@@ -40,6 +40,8 @@ The disc still contains the developers' CVS metadata (`CVS/`, `movie/CVS/`, …)
 - **Group table:** `lbl_800E2EF8` is 2,295 `{u16 first, u16 count}` groups, covering 15,053 files. `PackDiscLoader` (`src/shared/PackDiscLoader.inc`) loads one group per `Update`.
 - **Lookup:** `fn_800237F4` / `fn_80023908` open ids below 0x3C0F as `all.bin` at `off[id]`. Higher ids are opened by name through a pointer table that is filled at runtime. **Unconfirmed:** these are probably the loose BGM `.dsp` files.
 
+`tools/allbin.py` lists and extracts entries straight from the ISO (`info`, `list [--csv]`, `extract OUTDIR [--raw | --split] [--ids …]`). Concatenating the raw entries reproduces `all.bin` byte for byte, apart from 4 trailing zero bytes after the last entry.
+
 Rebuilding `all.bin` changes the offsets, so a repacker must also rewrite `lbl_800E52D4` in `main.dol`.
 
 ### Contents by magic
@@ -67,7 +69,14 @@ COMP is a custom LZSS format, decompressed in the game by `fn_80024718` / `fn_80
              distance = 13 bits back (8 KiB window, zero before start)
 ```
 
-**Unconfirmed:** unpacked COMP data seems to start with a sub-archive header, `u32 count, u32 dataStart (= 8 + 4*count), u32 offsets[]`. This is presumably the `pack: MAP` form.
+Every unpacked COMP payload (2,319 of 2,319) is a sub-archive, presumably the `pack: MAP` form:
+
+```
+u32 count
+u32 offsets[count + 1]   // offsets[0] = header size, offsets[count] = payload size
+```
+
+`tools/allbin.py extract --split` writes the members as `<id>/NNN.<ext>`. The members have no common magic; their first word looks like an id.
 
 ### CNDY scripts
 
@@ -96,7 +105,8 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 |---|---|
 | COMP decompressor | `tools/comp.py` |
 | COMP compressor | Not written. Output that uses only literals should be accepted. |
-| all.bin extract/repack (with main.dol offset rewrite) | Not written |
-| COMP sub-archive splitter | Format unconfirmed |
+| all.bin extractor | `tools/allbin.py` |
+| all.bin repacker (with main.dol offset rewrite) | Not written |
+| COMP sub-archive splitter | `tools/allbin.py extract --split` |
 | CNDY parser / text dumper | Not written. The main translation tool. |
 | TPL, DSP-ADPCM, HVQM4 decode | Existing third-party tools |
