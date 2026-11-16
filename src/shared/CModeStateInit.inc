@@ -2,7 +2,7 @@
 // Shared by alone and client; each src/<module>/CModeStateInit.cpp includes
 // this file.
 #include "game/ModeState.h"
-#include "game/ManualMsgSender.h"
+#include "game/NetConnectTask.h"
 
 extern "C" {
 #if defined(MODULE_ALONE)
@@ -29,7 +29,7 @@ public:
     static CModeStateInit* sInstance;
 
     /* 0x0C */ int mResult; // 0: pending, 1: ok, 2: failed
-    /* 0x10 */ ManualMsgSender mSender;
+    /* 0x10 */ NetConnectTask mConnect;
 };
 
 CModeStateInit* CModeStateInit::sInstance;
@@ -40,7 +40,7 @@ CModeStateInit::CModeStateInit(Mode* owner) : ModeState(0, owner) {
 
 void CModeStateInit::Enter() {
     mResult = 0;
-    mSender.Start(this, OnResult, 0, 0);
+    mConnect.Start(this, OnResult, 0, 0);
     Unk();
 }
 
@@ -50,7 +50,7 @@ void CModeStateInit::Update() {
     NetStartupUpdate();
     switch (mResult) {
     case 0:
-        mSender.Update();
+        mConnect.Update();
         break;
     }
 }
