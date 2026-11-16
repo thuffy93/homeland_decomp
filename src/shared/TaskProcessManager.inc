@@ -1,8 +1,35 @@
-// Per-frame update (process) task list. Shared by alone and client; each
-// src/<module>/CTaskProcessManager.cpp includes this file.
+// Per-frame update (process) task list. Shared by all four RELs; each
+// src/<module>/<class>.cpp includes this file.
 #include "game/TaskManager.h"
 
-#if defined(MODULE_ALONE)
+#if defined(MODULE_START)
+extern "C" {
+void fn_1_724C(void);
+void fn_8000A1A8(void);
+void fn_8000D768(void);
+void fn_800154E4(void);
+void fn_8001C124(void);
+void fn_8002A708(void);
+void fn_8002CBE4(void);
+void fn_80030AB0(void);
+void fn_800375F4(void);
+void fn_800376C0(void);
+}
+#define TASK_COUNT 10
+
+static TaskEntry sEntries[TASK_COUNT] = {
+    {(void*)fn_1_724C, NULL, 0x64, 2},
+    {(void*)fn_8001C124, NULL, 0xD3, 2},
+    {(void*)fn_800154E4, NULL, 0xC8, 2},
+    {(void*)fn_8000A1A8, NULL, 0xD2, 2},
+    {(void*)fn_800375F4, NULL, 0xDC, 2},
+    {(void*)fn_800376C0, NULL, 0xEB, 2},
+    {(void*)fn_80030AB0, NULL, 0xEF, 2},
+    {(void*)fn_8002CBE4, NULL, 0xF0, 2},
+    {(void*)fn_8000D768, NULL, 0xF1, 2},
+    {(void*)fn_8002A708, NULL, 0xFA, 2},
+};
+#elif defined(MODULE_ALONE)
 extern "C" {
 void fn_2_256C4(void);
 void fn_2_2A1CC(void);
@@ -92,24 +119,77 @@ static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_8000D768, NULL, 0xF1, 2},
     {(void*)fn_3_8418C, NULL, 0xFA, 2},
 };
+#elif defined(MODULE_SERVER)
+extern "C" {
+void fn_4_95890(void);
+void fn_8000A1A8(void);
+void fn_8000D768(void);
+void fn_800154E4(void);
+void fn_8001C124(void);
+void fn_8002CBE4(void);
+void fn_80030AB0(void);
+}
+#define TASK_COUNT 7
+
+static TaskEntry sEntries[TASK_COUNT] = {
+    {(void*)fn_4_95890, NULL, 0xB4, 2},
+    {(void*)fn_8001C124, NULL, 0xBE, 2},
+    {(void*)fn_8000D768, NULL, 0xDC, 2},
+    {(void*)fn_80030AB0, NULL, 0xD3, 2},
+    {(void*)fn_800154E4, NULL, 0xC8, 2},
+    {(void*)fn_8000A1A8, NULL, 0xD2, 2},
+    {(void*)fn_8002CBE4, NULL, 0xD7, 2},
+};
 #endif
 
-CTaskProcessManager gTaskProcessManager;
+TASK_PROCESS_MANAGER gTaskProcessManager;
 static TaskEntry* sRunOrder[TASK_COUNT];
 
-void CTaskProcessManager::Setup() {
+void TASK_PROCESS_MANAGER::Setup() {
     Init(sEntries, TASK_COUNT, sRunOrder);
 }
 
-void CTaskProcessManager::SetupGameTasks() {
+void TASK_PROCESS_MANAGER::SetupGameTasks() {
+#if defined(MODULE_START)
+    SetState(2, 1);
+    SetState(3, 1);
+    SetState(1, 1);
+    SetState(6, 1);
+    SetState(9, 1);
+    SetState(8, 1);
+#elif defined(MODULE_ALONE)
     SetState(10, 1);
     SetState(11, 1);
     SetState(3, 1);
     SetState(15, 1);
     SetState(17, 1);
-}
-
-void CTaskProcessManager::SetupResetTasks() {
+#elif defined(MODULE_CLIENT)
+    SetState(10, 1);
+    SetState(11, 1);
+    SetState(3, 1);
     SetState(15, 1);
     SetState(17, 1);
+#elif defined(MODULE_SERVER)
+    SetState(1, 1);
+    SetState(4, 1);
+    SetState(5, 1);
+    SetState(3, 1);
+    SetState(2, 1);
+#endif
 }
+
+void TASK_PROCESS_MANAGER::SetupResetTasks() {
+#if defined(MODULE_START)
+    SetState(6, 1);
+    SetState(8, 1);
+#elif defined(MODULE_ALONE)
+    SetState(15, 1);
+    SetState(17, 1);
+#elif defined(MODULE_CLIENT)
+    SetState(15, 1);
+    SetState(17, 1);
+#elif defined(MODULE_SERVER)
+    SetState(2, 1);
+#endif
+}
+

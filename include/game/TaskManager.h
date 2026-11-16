@@ -29,14 +29,26 @@ public:
     virtual void Execute(); // runs the active tasks in priority order
 };
 
-class CTaskProcessManager : public TaskManager {
+// Each module has its own process/draw manager classes.
+#if defined(MODULE_START)
+#define TASK_PROCESS_MANAGER StartTaskProcessManager
+#define TASK_DRAW_MANAGER StartTaskDrawManager
+#elif defined(MODULE_SERVER)
+#define TASK_PROCESS_MANAGER STaskProcessManager
+#define TASK_DRAW_MANAGER STaskDrawManager
+#else
+#define TASK_PROCESS_MANAGER CTaskProcessManager
+#define TASK_DRAW_MANAGER CTaskDrawManager
+#endif
+
+class TASK_PROCESS_MANAGER : public TaskManager {
 public:
     void Setup();
     void SetupGameTasks();
-    void SetupResetTasks(); // registers tasks 0xF and 0x11
+    void SetupResetTasks();
 };
 
-class CTaskDrawManager : public TaskManager {
+class TASK_DRAW_MANAGER : public TaskManager {
 public:
     void Setup();
     void SetupGameTasks();
@@ -44,7 +56,7 @@ public:
     virtual void Execute();
 };
 
-extern CTaskProcessManager gTaskProcessManager;
-extern CTaskDrawManager gTaskDrawManager;
+extern TASK_PROCESS_MANAGER gTaskProcessManager;
+extern TASK_DRAW_MANAGER gTaskDrawManager;
 
 #endif
