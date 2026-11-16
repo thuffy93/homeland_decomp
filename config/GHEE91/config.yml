@@ -1,0 +1,73 @@
+# Homeland — fan translation "English r3" (disc ID GHEE91, rev 1).
+# NOTE: This is a patched build, not Japanese retail (GHEJ91). Code changed by
+# the translation patch may never match compiler output.
+name: main
+object: sys/main.dol
+hash: 09172009944c6dd4e3678dc87cbc5a7c366347fd
+object_base: orig/GHEE91
+extract_objects: true
+
+symbols: config/GHEE91/symbols.txt
+splits: config/GHEE91/splits.txt
+
+# TODO: confirm compiler version (SDK libs date to 2004 -> likely GC/2.6-2.7)
+mw_comment_version: 10
+
+detect_objects: true
+detect_strings: true
+write_asm: true
+symbols_known: false
+fill_gaps: true
+export_all: true
+
+modules:
+- object: files/start.rel
+  hash: 8e169672fb16cc44a208f8b6cfda5cf4bad977ff
+  symbols: config/GHEE91/start/symbols.txt
+  splits: config/GHEE91/start/splits.txt
+  links: []
+- object: files/alone.rel
+  hash: f1515edd344f14d37d23e8dfbce4cd447db22de2
+  symbols: config/GHEE91/alone/symbols.txt
+  splits: config/GHEE91/alone/splits.txt
+  links: []
+  # Loops that branch back to their own function entry; the original
+  # linker resolved these in place, so suppress the generated REL14 relocs.
+  block_relocations:
+  - source: .text:0xB7CC
+  - source: .text:0xB7D8
+  - source: .text:0xB87C
+  - source: .text:0xB88C
+  - source: .text:0xB898
+  - source: .text:0xB978
+  - source: .text:0xBA1C
+  - source: .text:0xBA2C
+- object: files/client.rel
+  hash: facfb1527bb84c9eb4e8fa342387f24312b14355
+  symbols: config/GHEE91/client/symbols.txt
+  splits: config/GHEE91/client/splits.txt
+  links: []
+  # Loops that branch back to their own function entry; the original
+  # linker resolved these in place, so suppress the generated REL14 relocs.
+  block_relocations:
+  - source: .text:0xBFEC
+  - source: .text:0xBFF8
+  - source: .text:0xC0D8
+  - source: .text:0xC17C
+  - source: .text:0xC18C
+- object: files/server.rel
+  hash: 7858f9b3ec59e6511ab37ed5eb2acb36fffd19dd
+  symbols: config/GHEE91/server/symbols.txt
+  splits: config/GHEE91/server/splits.txt
+  links: []
+  # Loops that branch back to their own function entry; the original
+  # linker resolved these in place, so suppress the generated REL14 relocs.
+  block_relocations:
+  - source: .text:0xA394
+  - source: .text:0xA3A0
+  - source: .text:0xA444
+  - source: .text:0xA454
+  - source: .text:0xA460
+  - source: .text:0xA540
+  - source: .text:0xA5E4
+  - source: .text:0xA5F4
