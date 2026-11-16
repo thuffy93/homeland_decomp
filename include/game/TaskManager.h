@@ -3,15 +3,28 @@
 
 #include "types.h"
 
+// One slot of a task list. Tasks run in ascending priority order.
+struct TaskEntry {
+    /* 0x0 */ void* func; // void (*)() or void (*)(void* ctx)
+    /* 0x4 */ void* ctx;
+    /* 0x8 */ u8 priority;
+    /* 0xC */ int state; // 0: unused, 1: active, 2: inactive
+};
+
 // Base for the per-frame task lists. Data is declared before the virtuals,
 // so the vtable pointer lands at 0xC.
 class TaskManager {
 public:
-    /* 0x0 */ u8 unk0[0xC];
+    /* 0x0 */ TaskEntry* mEntries;
+    /* 0x4 */ TaskEntry** mRunOrder; // active entries sorted by priority
+    /* 0x8 */ u8 mCount;
     /* 0xC */ // vtable
 
-    // Sets every entry's state (+0xC of each 0x10-byte entry) to 2.
-    void MarkAllEntries();
+    void Init(TaskEntry* entries, u8 count, TaskEntry** runOrder);
+    void SetState(u8 index, int state);
+    void MarkAllEntries(); // marks every entry inactive
+    void Execute();
+    void Sort();
     virtual void Run();
 };
 
