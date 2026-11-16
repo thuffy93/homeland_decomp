@@ -3,26 +3,28 @@
 
 #include "types.h"
 
-// "Please wait" frame shown while a network operation is pending.
-class FrameNetWait {
-public:
-    /* 0x0 */ u8 unk0[2];
-    /* 0x2 */ u8 mFlags; // 0x20: error shown, 0x40: closed
-};
-
-// Base of the UI frames, allocated from the frame heap (main.dol).
+// Base of the UI frames (main.dol): allocated from the frame heap, with a
+// flags byte at +2 and a message code.
 class Frame {
 public:
     static void* operator new(u32 size);
+    void SetCode(int code);
+
+    /* 0x0 */ u8 unk0[2];
+    /* 0x2 */ u8 mFlags; // 0x20: error shown, 0x40: closed
+    /* 0x3 */ u8 unk3[0x129];
+};
+
+// "Please wait" frame shown while a network operation is pending.
+class FrameNetWait : public Frame {
+public:
+    FrameNetWait(int code);
 };
 
 // Network error dialog; calls back into its socket when dismissed.
 class NetErrorFrame : public Frame {
 public:
     NetErrorFrame(void* owner, void (*onClose)(void*), int code);
-    void SetCode(int code); // main.dol
-
-    u8 unk0[0x12C];
 };
 
 // Base of the client/server sockets. Data is declared before the virtuals, so
@@ -49,10 +51,11 @@ public:
 
     void ConnectTo(int a, int b, u32 ip, int d);
     void ConnectToAlt(int a, int b, u32 ip, int d);
-    void Unk3744();
+    void ScheduleError();
+    void ClearError();
     void ShowError(int code);
     static void OnErrorClosed(SocketBase* self);
-    void Unk3818();
+    void ShowWaitFrame(int code);
     void CloseWaitFrame();
 };
 

@@ -64,6 +64,7 @@ server/unk_001920.cpp:
 	.text       start:0x00001920 end:0x00001A04
 	.ctors      start:0x00000020 end:0x00000024
 	.rodata     start:0x00000068 end:0x00001830
+	.data       start:0x00000288 end:0x00000850
 	.bss        start:0x00000C48 end:0x00000CA0
 
 server/unk_001A04.cpp:
@@ -88,6 +89,7 @@ server/unk_002140.cpp:
 	.text       start:0x00002140 end:0x000023CC
 	.ctors      start:0x00000030 end:0x00000034
 	.rodata     start:0x000026D0 end:0x00002C50
+	.data       start:0x00000850 end:0x00001348
 	.bss        start:0x00000DA8 end:0x00000E00
 
 server/unk_0023CC.cpp:
@@ -112,7 +114,7 @@ server/SocketBase.cpp:
 	.text       start:0x00002E20 end:0x00003250
 	.ctors      start:0x00000040 end:0x00000044
 	.rodata     start:0x000042E0 end:0x000042E8
-	.data       start:0x00000288 end:0x00001398
+	.data       start:0x00001348 end:0x00001398
 	.bss        start:0x00000F08 end:0x00000F60
 
 server/unk_003250.cpp:

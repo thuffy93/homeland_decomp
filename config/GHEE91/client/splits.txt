@@ -89,6 +89,7 @@ client/unk_002484.cpp:
 	.text       start:0x00002484 end:0x00002640
 	.ctors      start:0x00000030 end:0x00000034
 	.rodata     start:0x000020F0 end:0x00002660
+	.data       start:0x00003E20 end:0x00004918
 	.bss        start:0x00000C88 end:0x00000CE0
 
 client/unk_002640.cpp:
@@ -113,7 +114,7 @@ client/SocketBase.cpp:
 	.text       start:0x00002E44 end:0x00003308
 	.ctors      start:0x00000040 end:0x00000044
 	.rodata     start:0x00003CF0 end:0x00003CF8
-	.data       start:0x00003E20 end:0x00004968
+	.data       start:0x00004918 end:0x00004968
 	.bss        start:0x00000DE8 end:0x00000E40
 
 client/unk_003308.cpp:
