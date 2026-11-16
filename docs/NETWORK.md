@@ -135,6 +135,20 @@ the fields.
   game message IDs; whether the bitmap selects encryption or validity is
   still open.
 
+## Endpoints
+
+| What | Address | Used by |
+|---|---|---|
+| Master server (Chunsoft lobby) | `njzbnpup.chunsoft.co.jp`, port **12417** (main.dol 0x800E2D10 / 0x804D9530) | client `unk_089E14.cpp`; server `SModeStateConnectTest.cpp`, `unk_0E1864.cpp` |
+| World host (a player's GameCube running `server.rel`) | its IP address, port **9003** (main.dol 0x804D9532) | client `CModeStateLoginServer`, `CModeStateWorldIn`; server `SNetStartupTask` |
+
+The socket class names fit this: `CSocketMS`/`SSocketMS` (Master Server)
+and `CSocketPS` (presumably Play Server, the world host). The TCP/IP stack
+is ACCESS's AVE-TCP from Nintendo's GameCube Network SDK ("avetcp.a
+Ver.1.27"), linked into main.dol, with PPP (modem) support alongside
+Ethernet. Its functions are not named yet, so the transport (TCP or UDP)
+is still unconfirmed.
+
 ## Connecting
 
 - `CModeGameInit` (client) starts the network startup task, then shows either
@@ -154,4 +168,7 @@ the fields.
 - Byte order inside the Blowfish key schedule (verify against a capture or
   by emulation).
 - The message ID table and handlers (`CSocketPS.cpp`, `SSocketMS*.cpp`).
-- How the world list was obtained before the official service shut down.
+- The master-server protocol: how a host registers its world and how a
+  client gets the world list (client `unk_089E14.cpp`, `CSocketMS*.cpp`;
+  server `SSocketMS*.cpp`). With direct-IP mode, a client can skip the
+  master server and connect straight to a host on port 9003.
