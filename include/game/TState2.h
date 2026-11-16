@@ -12,11 +12,11 @@ public:
     /* 0x0 */ T* mOwner;
     /* 0x4 */ // vtable
 
-    virtual void Unk08() {}
-    virtual void Unk0C() {}
-    virtual void Exit() {}
+    TState2(T* owner) : mOwner(owner) {}
 
-    /* 0x8 */ int mId;
+    virtual void Unk08() {}
+    virtual void Enter() {} // called right after becoming the current state
+    virtual void Exit() {}  // called before being replaced or destroyed
 };
 
 #endif

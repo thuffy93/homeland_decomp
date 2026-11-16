@@ -38,13 +38,13 @@ client/ModeState.cpp:
 	.ctors      start:0x00000010 end:0x00000014
 	.rodata     start:0x00000020 end:0x00000028
 	.data       start:0x00000070 end:0x000000D8
-	.bss        start:0x00000160 end:0x000001C0
+	.bss        start:0x00000160 end:0x000001B8
 
 client/unk_0009FC.cpp:
 	.text       start:0x000009FC end:0x00000EFC
 	.ctors      start:0x00000014 end:0x00000018
 	.rodata     start:0x00000028 end:0x00000030
-	.bss        start:0x000001C0 end:0x00000A78
+	.bss        start:0x000001C0 end:0x00000A78 align:32
 
 client/ModeReset.cpp:
 	.text       start:0x00000EFC end:0x00001244

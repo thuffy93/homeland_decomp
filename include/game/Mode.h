@@ -2,10 +2,8 @@
 #define GAME_MODE_H
 
 #include "types.h"
-#include "game/TState2.h"
 
-class Mode;
-typedef TState2<Mode> ModeStateBase;
+class ModeState;
 
 // Top-level game mode (boot, play, reset, ...). Defined in Mode.cpp of each
 // REL. RTTI shows no base class. The data members are declared before the
@@ -13,9 +11,9 @@ typedef TState2<Mode> ModeStateBase;
 class Mode {
 public:
     /* 0x000 */ int mId;
-    /* 0x004 */ ModeStateBase* mState; // current ModeState
+    /* 0x004 */ ModeState* mState; // current state
     /* 0x008 */ Mode* mOwner;
-    /* 0x00C */ u8 unk00C[0x400];
+    /* 0x00C */ u8 mStateBuf[2][0x200]; // see ModeState::operator new
     /* 0x40C */ // vtable
 
     Mode(int id);

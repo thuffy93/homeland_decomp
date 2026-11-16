@@ -1,6 +1,7 @@
 // Base class of the top-level game modes. Shared by all four RELs; each
 // src/<module>/Mode.cpp includes this file with MODULE_<NAME> defined.
 #include "game/Mode.h"
+#include "game/ModeState.h"
 
 // Module-local heap allocator and deallocator (not yet decompiled).
 #if defined(MODULE_START)
