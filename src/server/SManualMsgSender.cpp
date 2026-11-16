@@ -1,0 +1,53 @@
+// server: ManualMsgSender writing into the server stream object owned by
+// unk_06CE00.cpp.
+#include "game/ManualMsgSender.h"
+
+class ServerStream {
+public:
+    virtual void Unk08();
+    virtual void Unk0C();
+    virtual void WriteU16(u16 value);
+    virtual void WriteU32(u32 value);
+};
+
+extern "C" {
+extern ServerStream* lbl_4_bss_55854; // unk_06CE00.cpp
+u8 fn_4_6D3A8(u16 id);                // unk_06CE00.cpp
+void fn_4_6D424(void);
+void fn_4_EFD3C(ServerStream* stream, void* data, u32 size, int, int);
+}
+
+class SManualMsgSender : public ManualMsgSender {
+public:
+    ~SManualMsgSender();
+    SManualMsgSender();
+    virtual u8 BeginMsg(u16 id);
+    virtual void EndMsg();
+    virtual void WriteU16(u16 value);
+    virtual void WriteU32(u32 value);
+    virtual void WriteData(void* data, u32 size);
+};
+
+SManualMsgSender::~SManualMsgSender() {}
+
+SManualMsgSender::SManualMsgSender() : ManualMsgSender(0x16B, 0x16C, 0x16D) {}
+
+u8 SManualMsgSender::BeginMsg(u16 id) {
+    return fn_4_6D3A8(id);
+}
+
+void SManualMsgSender::EndMsg() {
+    fn_4_6D424();
+}
+
+void SManualMsgSender::WriteU16(u16 value) {
+    lbl_4_bss_55854->WriteU16(value);
+}
+
+void SManualMsgSender::WriteU32(u32 value) {
+    lbl_4_bss_55854->WriteU32(value);
+}
+
+void SManualMsgSender::WriteData(void* data, u32 size) {
+    fn_4_EFD3C(lbl_4_bss_55854, data, size, 0, 2);
+}

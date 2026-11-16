@@ -2378,14 +2378,14 @@ alone/unk_0A3084.cpp:
 	.text       start:0x000A3084 end:0x000A3814
 	.ctors      start:0x00000598 end:0x0000059C
 	.rodata     start:0x000505F8 end:0x00050600
-	.bss        start:0x0004AC38 end:0x0004ACB8
+	.bss        start:0x0004AC38 end:0x0004BCE0
 
 alone/SManualMsgSender.cpp:
 	.text       start:0x000A3814 end:0x000A3A80
 	.ctors      start:0x0000059C end:0x000005A0
 	.rodata     start:0x00050600 end:0x00050608
 	.data       start:0x00021F40 end:0x00021FA0
-	.bss        start:0x0004ACB8 end:0x0004BD38
+	.bss        start:0x0004BCE0 end:0x0004BD38
 
 alone/SManualMsgRecver.cpp:
 	.text       start:0x000A3A80 end:0x000A3C18
