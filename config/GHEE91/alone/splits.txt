@@ -2390,13 +2390,14 @@ alone/SManualMsgRecver.cpp:
 	.text       start:0x000A3A80 end:0x000A3C18
 	.ctors      start:0x000005A0 end:0x000005A4
 	.rodata     start:0x00050608 end:0x00050610
+	.data       start:0x00021FA0 end:0x00021FF8
 	.bss        start:0x0004BD38 end:0x0004BD90
 
 alone/StateClientNone.cpp:
 	.text       start:0x000A3C18 end:0x000A4454
 	.ctors      start:0x000005A4 end:0x000005A8
 	.rodata     start:0x00050610 end:0x00050638
-	.data       start:0x00021FA0 end:0x00022118
+	.data       start:0x00021FF8 end:0x00022118
 	.bss        start:0x0004BD90 end:0x0004BDE8
 
 alone/unk_0A4454.cpp:

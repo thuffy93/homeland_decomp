@@ -1488,13 +1488,14 @@ server/SManualMsgRecver.cpp:
 	.text       start:0x0006D858 end:0x0006DA14
 	.ctors      start:0x00000374 end:0x00000378
 	.rodata     start:0x000208E0 end:0x000208E8
+	.data       start:0x0000B4C8 end:0x0000B520
 	.bss        start:0x000568D8 end:0x00056930
 
 server/SSocketMS_2.cpp:
 	.text       start:0x0006DA14 end:0x000702E4
 	.ctors      start:0x00000378 end:0x0000037C
 	.rodata     start:0x000208E8 end:0x000208F0
-	.data       start:0x0000B4C8 end:0x0000B618
+	.data       start:0x0000B520 end:0x0000B618
 	.bss        start:0x00056930 end:0x00056988
 
 server/SSocketMS_3.cpp:
