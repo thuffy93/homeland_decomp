@@ -537,7 +537,7 @@ config.libs += [
         [
             Object(NonMatching, "start/unk_000000.cpp"),
             Object(NonMatching, "start/unk_000184.cpp"),
-            Object(NonMatching, "start/PackDiscLoader.cpp"),
+            Object(Matching, "start/PackDiscLoader.cpp"),
             Object(Matching, "start/Mode.cpp"),
             Object(Matching, "start/ModeManager.cpp"),
             Object(Matching, "start/ModeReset.cpp"),
@@ -566,7 +566,7 @@ config.libs += [
         [
             Object(NonMatching, "alone/unk_000000.cpp"),
             Object(NonMatching, "alone/unk_000184.cpp"),
-            Object(NonMatching, "alone/PackDiscLoader.cpp"),
+            Object(Matching, "alone/PackDiscLoader.cpp"),
             Object(Matching, "alone/Mode.cpp"),
             Object(Matching, "alone/ModeState.cpp"),
             Object(Matching, "alone/ModeManager.cpp"),
@@ -1249,7 +1249,7 @@ config.libs += [
         [
             Object(NonMatching, "client/unk_000000.cpp"),
             Object(NonMatching, "client/unk_000184.cpp"),
-            Object(NonMatching, "client/PackDiscLoader.cpp"),
+            Object(Matching, "client/PackDiscLoader.cpp"),
             Object(Matching, "client/Mode.cpp"),
             Object(Matching, "client/ModeState.cpp"),
             Object(Matching, "client/ModeManager.cpp"),
