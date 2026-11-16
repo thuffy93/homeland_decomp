@@ -257,6 +257,7 @@ _game_overrides = {
     "-RTTI off": "-RTTI on",
 }
 _cflags_game_nopch = [_game_overrides.get(flag, flag) for flag in cflags_base]
+_cflags_game_nopch.append("-i src")  # for shared module sources (src/shared/*.inc)
 _cflags_rel_nopch = [*_cflags_game_nopch, "-sdata 0", "-sdata2 0"]
 
 # Game code is compiled with a precompiled prefix header (include/prefix.pch++).
@@ -309,7 +310,7 @@ def Rel(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
         "mw_version": GAME_MW_VERSION,
-        "cflags": cflags_rel,
+        "cflags": [*cflags_rel, f"-DMODULE_{lib_name.upper()}"],
         "progress_category": "game",
         "objects": objects,
     }
@@ -539,7 +540,7 @@ config.libs += [
             Object(NonMatching, "start/PackDiscLoader.cpp"),
             Object(NonMatching, "start/Mode.cpp"),
             Object(NonMatching, "start/unk_000850.cpp"),
-            Object(NonMatching, "start/ModeReset.cpp"),
+            Object(Matching, "start/ModeReset.cpp"),
             Object(NonMatching, "start/TaskManager.cpp"),
             Object(NonMatching, "start/FramePlayDataInfo.cpp"),
             Object(NonMatching, "start/MenuSelectPlayData.cpp"),
@@ -1252,7 +1253,7 @@ config.libs += [
             Object(NonMatching, "client/Mode.cpp"),
             Object(NonMatching, "client/ModeState.cpp"),
             Object(NonMatching, "client/unk_0009FC.cpp"),
-            Object(NonMatching, "client/ModeReset.cpp"),
+            Object(Matching, "client/ModeReset.cpp"),
             Object(NonMatching, "client/TaskManager.cpp"),
             Object(NonMatching, "client/Item.cpp"),
             Object(NonMatching, "client/unk_001C90.cpp"),
@@ -1617,7 +1618,7 @@ config.libs += [
             Object(NonMatching, "server/Mode.cpp"),
             Object(NonMatching, "server/ModeState.cpp"),
             Object(NonMatching, "server/unk_0005F4.cpp"),
-            Object(NonMatching, "server/ModeReset.cpp"),
+            Object(Matching, "server/ModeReset.cpp"),
             Object(NonMatching, "server/TaskManager.cpp"),
             Object(NonMatching, "server/Item.cpp"),
             Object(NonMatching, "server/unk_001920.cpp"),

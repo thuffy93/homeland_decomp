@@ -10,21 +10,22 @@ public:
     /* 0x0 */ u8 unk0[0xC];
     /* 0xC */ // vtable
 
-    void fn_2_14B4();
+    // Sets every entry's state (+0xC of each 0x10-byte entry) to 2.
+    void MarkAllEntries();
     virtual void Run();
 };
 
 class CTaskProcessManager : public TaskManager {
 public:
-    void fn_2_923BC();
+    void SetupResetTasks(); // registers tasks 0xF and 0x11
 };
 
 class CTaskDrawManager : public TaskManager {
 public:
-    void fn_2_92170();
+    void SetupResetTasks();
 };
 
-extern CTaskProcessManager lbl_2_bss_46944;
-extern CTaskDrawManager lbl_2_bss_4687C;
+extern CTaskProcessManager gTaskProcessManager;
+extern CTaskDrawManager gTaskDrawManager;
 
 #endif
