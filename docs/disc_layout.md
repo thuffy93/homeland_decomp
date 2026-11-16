@@ -80,21 +80,43 @@ u32 offsets[count + 1]   // offsets[0] = header size, offsets[count] = payload s
 
 ### CNDY scripts
 
-The 654 CNDY entries are compiled event scripts, and **their string tables hold the game's NPC and event dialogue**: 42,373 strings, mostly Japanese, including about 200 lines that r3 translated. No CNDY data appears inside COMP sub-archives. The loader is alone `fn_2_119C28` (`unk_119C1C`); the layout below parses all 654 files exactly to their end.
+The 654 CNDY entries are compiled event scripts, and **their string tables hold the game's NPC and event dialogue**: 42,408 referenced strings, mostly Japanese, including about 200 lines that r3 translated. No CNDY data appears inside COMP sub-archives.
+
+All of this was established from the alone code and checked against all 654 files:
+
+- the loader `fn_2_119C28` (`unk_119C1C`);
+- the chunk parser `fn_2_11E11C`;
+- the interpreter dispatch `fn_2_11AD5C`, whose operand formats are in `.rodata` 0x2CF04;
+- value decoding `fn_2_1206C4` → `fn_2_11A280`.
+
+Every chunk's bytecode walks exactly to its end.
 
 ```
 "CNDY"
 u32 sym_count, u32 sym_size, char syms[sym_size]   // NUL-terminated names
-u8  sym_flags[sym_count] (padded to 4), u32 sym_values[sym_count]
-u32 str_count, u32 str_size, char strs[str_size]   // Shift-JIS, NUL-terminated
+u8  sym_hash[sym_count] (padded to 4)              // sorted ascending; binary-searched
+u32 sym_offset[sym_count]                          // offset of each name in syms
+u32 str_count                                      // number of distinct referenced strings
+u32 str_size, char strs[str_size]                  // Shift-JIS, NUL-terminated, padded to 4
 u32 chunk_count (<= 0xC0), u32 chunk_sizes[chunk_count] (low 16 bits)
-u8  chunks[]                                        // bytecode
+chunk: u32 name, parent, f0c; nA, u32[nA]; nB, {sym, argc, code_off}[nB];
+       mbase; nM, {sym, argc, code_off}[nM]; code_size, u8 code[]
 ```
 
-- Symbols are event, function and flag names such as `event_opening_03`, `menuSoloPlay` and `@bDidGreet`.
-- **`str_count`:** this is not the number of NUL-terminated strings. Its meaning is unconfirmed.
-- **Bytecode:** not decoded yet, and it is unconfirmed how it refers to strings. `tools/cndy.py` therefore keys each string by its byte offset in `strs`.
-- **Repacking:** reinserting text of a different length will need the bytecode's string references worked out first.
+**Symbols** are event, function and flag names such as `event_opening_03`, `menuSoloPlay` and `@bDidGreet`. Each one has an 8-bit hash: per byte, `h = h*0x53 + c; h ^= h>>8; h &= 0xFF`.
+
+**Bytecode format:**
+- Each instruction is a 1-byte opcode (< 0x3F) followed by its operands. Operand sizes per opcode are in the `FMT` table in `tools/cndy.py`.
+- Ops 0x13–0x15 are also followed by a u8 count and that many u32 values.
+- 0x25–0x27 are relative jumps.
+- 0x28–0x2D take a symbol id.
+
+**Values** are tagged u32s:
+- `0xFFFFFFFF` is nil.
+- A string is `((base + strs_offset) << 2) | 3`. Strings appear only as op 0x01 operands and in the 0x13–0x15 arrays.
+- Ids at or above 1000000 refer to the current script. Lower ids refer to the global script, which is loaded into a fixed slot and uses base 0 (entries 14753 and 14754).
+
+**Repacking text** therefore needs no code changes. Rebuild `strs`, rewrite each string value with its new offset, and update `str_count` and `str_size`. Chunk sizes, jumps and method offsets stay valid. `tools/cndy.py insert` does this. It was tested by rewriting every string in all 654 scripts (longer, shorter, with tags and newlines), then re-parsing and re-dumping. It has **not been tested in-game yet**.
 
 Text uses two control codes outside Shift-JIS, each followed by one argument byte. `tools/cndy.py` writes them as `{FE:xx}` / `{FD:xx}`:
 
@@ -130,5 +152,6 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 | all.bin repacker (with main.dol offset rewrite) | Not written |
 | COMP sub-archive splitter | `tools/allbin.py extract --split` |
 | CNDY text dumper | `tools/cndy.py dump OUTDIR` (per-script `.txt` plus `strings.tsv`) |
-| CNDY bytecode / text reinsertion | Not written. Needs the bytecode's string references. |
+| CNDY text reinsertion (any length) | `tools/cndy.py insert TSV OUTDIR` |
+| CNDY disassembler | `tools/cndy.py dis FILE` |
 | TPL, DSP-ADPCM, HVQM4 decode | Existing third-party tools |
