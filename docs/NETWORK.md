@@ -174,6 +174,25 @@ when the reply arrives.
 `u32` here also covers floats: the read function is the same 4-byte copy.
 The leading `s8` in most replies looks like a result code.
 
+## Client network objects
+
+`client/CNetStartupTask.cpp` owns the client's network globals in one static
+block (`.bss` 0x54B80). Its `__sinit` constructs, in order:
+
+| Offset | Object | Notes |
+|---|---|---|
+| +0x60 | `gSocketPS` (`CSocketPS`, 0x11B0 bytes) | `CSocket` base (vptr +0x14); a `CManualMsgRecver` base at +0x150 that embeds a 4 KiB reassembly buffer, a stream object (+0x1150) and its vptr (+0x1164) |
+| +0x1210 | network config (0x44 bytes) | copied from the saved network settings (main.dol 0x8017C848, 0x428 bytes) by `fn_3_746F8`; addressing mode 1-3 picks what is copied |
+| +0x1260 | `CNetStartupTask` (vptr +0x1C) | derives from `NetStartupTask`; its virtuals forward to the mps library with the config above |
+| +0x1280 | connect task | `fn_3_88DC8` ctor; started by `fn_3_74820(ctx, callback)` |
+| +0x12A8 | `gSocketMS` (`CSocketMS`, 0x2100 bytes) | `CSocket` base; an `ISocketMS` interface at +0x150 whose methods are the master-server requests |
+
+At startup (`fn_3_74380`) it fills the mps init config (buffer sizes from
+main.dol globals, the "abcdefgh" key, the message-ID table) and brings up
+the stack. `fn_3_74310` then initialises `gSocketPS` and `gSocketMS`, and
+each frame `fn_3_74918` updates the connect task, the startup task and both
+sockets.
+
 ## Connecting
 
 - `CModeGameInit` (client) starts the network startup task, then shows either
