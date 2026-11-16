@@ -1,0 +1,176 @@
+// Per-frame draw task list. Shared by alone and client; each
+// src/<module>/CTaskDrawManager.cpp includes this file.
+#include "game/TaskManager.h"
+
+#if defined(MODULE_ALONE)
+extern "C" {
+void fn_2_349C4(void);
+void fn_2_44AF0(void);
+void fn_2_74D58(void);
+void fn_2_762D0(void);
+void fn_2_8AB7C(void);
+void fn_2_8C35C(void);
+void fn_2_8C534(void);
+void fn_2_8E6BC(void);
+void fn_2_8E794(void);
+void fn_2_92640(void);
+void fn_2_95A4(void);
+void fn_2_9DF08(void);
+void fn_8000A3AC(void);
+void fn_8000A430(void);
+void fn_8000D818(void);
+void fn_8001C254(void);
+void fn_8002CBF4(void);
+void fn_80030B20(void);
+void fn_80030B80(void);
+void fn_80030BE0(void);
+void fn_80031D18(void);
+void fn_80037E6C(void);
+void fn_800390B0(void);
+void fn_2_21500(void*);
+extern u8 lbl_2_bss_6F0C[];
+extern u8 lbl_2_data_1B05C;
+}
+#define DRAW_ENABLED_FLAG lbl_2_data_1B05C
+#define DRAW_UNK_TASK_FN fn_2_21500
+#define DRAW_UNK_TASK_OBJ lbl_2_bss_6F0C
+#define TASK_COUNT 24
+
+static void UnkDrawTask();
+static TaskEntry sEntries[TASK_COUNT] = {
+    {(void*)fn_800390B0, NULL, 0x96, 2},
+    {(void*)fn_2_9DF08, NULL, 0xA0, 2},
+    {(void*)fn_2_8C35C, NULL, 0xA1, 2},
+    {(void*)fn_2_8E6BC, NULL, 0xA1, 2},
+    {(void*)fn_80037E6C, NULL, 0xAA, 2},
+    {(void*)fn_2_349C4, NULL, 0xB6, 2},
+    {(void*)fn_2_95A4, NULL, 0xC0, 2},
+    {(void*)fn_2_8AB7C, NULL, 0xBE, 2},
+    {(void*)fn_2_44AF0, NULL, 0xC3, 2},
+    {(void*)fn_2_74D58, NULL, 0xBD, 2},
+    {(void*)fn_2_8C534, NULL, 0xC9, 2},
+    {(void*)fn_2_8E794, NULL, 0xC9, 2},
+    {(void*)fn_8001C254, NULL, 0xDC, 2},
+    {(void*)UnkDrawTask, NULL, 0xCD, 2},
+    {(void*)fn_8000A3AC, NULL, 0xD2, 2},
+    {(void*)fn_2_92640, NULL, 0xD7, 2},
+    {(void*)fn_80030B20, NULL, 0xB9, 2},
+    {(void*)fn_80030B80, NULL, 0xC8, 2},
+    {(void*)fn_80030BE0, NULL, 0xE6, 2},
+    {(void*)fn_80031D18, NULL, 0xEF, 2},
+    {(void*)fn_2_762D0, NULL, 0xEF, 2},
+    {(void*)fn_8002CBF4, NULL, 0xF0, 2},
+    {(void*)fn_8000A430, NULL, 0xF1, 2},
+    {(void*)fn_8000D818, NULL, 0xF2, 2},
+};
+#elif defined(MODULE_CLIENT)
+extern "C" {
+void fn_3_292F8(void);
+void fn_3_59100(void);
+void fn_3_5A678(void);
+void fn_3_73F64(void);
+void fn_3_74964(void);
+void fn_3_82018(void);
+void fn_3_9E6C4(void);
+void fn_3_A328(void);
+void fn_8000A3AC(void);
+void fn_8000A430(void);
+void fn_8000D818(void);
+void fn_8001C254(void);
+void fn_8002CBF4(void);
+void fn_80030B20(void);
+void fn_80030B80(void);
+void fn_80030BE0(void);
+void fn_80031D18(void);
+void fn_80037E6C(void);
+void fn_800390B0(void);
+void fn_3_87F0C(void*);
+extern u8 lbl_3_bss_5C12C[];
+extern u8 lbl_3_data_1452C;
+}
+#define DRAW_ENABLED_FLAG lbl_3_data_1452C
+#define DRAW_UNK_TASK_FN fn_3_87F0C
+#define DRAW_UNK_TASK_OBJ lbl_3_bss_5C12C
+#define TASK_COUNT 20
+
+static void UnkDrawTask();
+static TaskEntry sEntries[TASK_COUNT] = {
+    {(void*)fn_800390B0, NULL, 0x96, 2},
+    {(void*)fn_3_82018, NULL, 0xA0, 2},
+    {(void*)fn_80037E6C, NULL, 0xAA, 2},
+    {(void*)fn_3_9E6C4, NULL, 0xB6, 2},
+    {(void*)fn_3_A328, NULL, 0xC0, 2},
+    {(void*)fn_3_73F64, NULL, 0xBE, 2},
+    {(void*)fn_3_292F8, NULL, 0xC3, 2},
+    {(void*)fn_3_59100, NULL, 0xBD, 2},
+    {(void*)fn_8001C254, NULL, 0xDC, 2},
+    {(void*)UnkDrawTask, NULL, 0xCD, 2},
+    {(void*)fn_8000A3AC, NULL, 0xD2, 2},
+    {(void*)fn_3_74964, NULL, 0xD7, 2},
+    {(void*)fn_80030B20, NULL, 0xB9, 2},
+    {(void*)fn_80030B80, NULL, 0xC8, 2},
+    {(void*)fn_80030BE0, NULL, 0xE6, 2},
+    {(void*)fn_80031D18, NULL, 0xEF, 2},
+    {(void*)fn_3_5A678, NULL, 0xEF, 2},
+    {(void*)fn_8002CBF4, NULL, 0xF0, 2},
+    {(void*)fn_8000A430, NULL, 0xF1, 2},
+    {(void*)fn_8000D818, NULL, 0xF2, 2},
+};
+#endif
+
+extern "C" {
+extern s8 lbl_804D7D60;
+void fn_80030724(u8);
+void fn_80030BE0(void);
+}
+
+CTaskDrawManager gTaskDrawManager;
+static TaskEntry* sRunOrder[TASK_COUNT];
+
+static void UnkDrawTask() {
+    DRAW_UNK_TASK_FN(DRAW_UNK_TASK_OBJ);
+}
+
+void CTaskDrawManager::Setup() {
+    Init(sEntries, TASK_COUNT, sRunOrder);
+    DRAW_ENABLED_FLAG = 1;
+}
+
+void CTaskDrawManager::SetupGameTasks() {
+#if defined(MODULE_ALONE)
+    SetState(14, 1);
+    SetState(22, 1);
+    SetState(12, 1);
+    SetState(16, 1);
+    SetState(17, 1);
+    SetState(18, 1);
+    SetState(23, 1);
+#elif defined(MODULE_CLIENT)
+    SetState(10, 1);
+    SetState(18, 1);
+    SetState(8, 1);
+    SetState(12, 1);
+    SetState(13, 1);
+    SetState(14, 1);
+    SetState(19, 1);
+#endif
+}
+
+void CTaskDrawManager::SetupResetTasks() {
+#if defined(MODULE_ALONE)
+    SetState(18, 1);
+    SetState(23, 1);
+#elif defined(MODULE_CLIENT)
+    SetState(14, 1);
+    SetState(19, 1);
+#endif
+}
+
+void CTaskDrawManager::Execute() {
+    fn_80030724(lbl_804D7D60 != 0);
+    if (lbl_804D7D60) {
+        fn_80030BE0();
+    } else {
+        TaskManager::Execute();
+    }
+}

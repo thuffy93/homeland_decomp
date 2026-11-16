@@ -31,14 +31,17 @@ public:
 
 class CTaskProcessManager : public TaskManager {
 public:
+    void Setup();
     void SetupGameTasks();
     void SetupResetTasks(); // registers tasks 0xF and 0x11
 };
 
 class CTaskDrawManager : public TaskManager {
 public:
+    void Setup();
     void SetupGameTasks();
     void SetupResetTasks();
+    virtual void Execute();
 };
 
 extern CTaskProcessManager gTaskProcessManager;

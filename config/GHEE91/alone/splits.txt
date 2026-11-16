@@ -2257,17 +2257,17 @@ alone/CStaticDiscLoader.cpp:
 	.text       start:0x00091C78 end:0x00092074
 	.ctors      start:0x00000550 end:0x00000554
 	.rodata     start:0x0004A620 end:0x0004A628
-	.data       start:0x00020068 end:0x000200C8
+	.data       start:0x00020068 end:0x00020118
 	.bss        start:0x000467D0 end:0x00046828
 
 alone/CTaskDrawManager.cpp:
 	.text       start:0x00092074 end:0x00092314
 	.ctors      start:0x00000554 end:0x00000558
 	.rodata     start:0x0004A628 end:0x0004A630
-	.data       start:0x000200C8 end:0x000202E0
+	.data       start:0x00020118 end:0x000202E0
 	.bss        start:0x00046828 end:0x000468F0
 
-alone/TaskManager_2.cpp:
+alone/CTaskProcessManager.cpp:
 	.text       start:0x00092314 end:0x000924FC
 	.ctors      start:0x00000558 end:0x0000055C
 	.rodata     start:0x0004A630 end:0x0004A638

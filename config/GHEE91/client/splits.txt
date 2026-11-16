@@ -1594,17 +1594,17 @@ client/CStaticDiscLoader.cpp:
 	.text       start:0x000614D4 end:0x000618D0
 	.ctors      start:0x000003C8 end:0x000003CC
 	.rodata     start:0x000363D8 end:0x000363E0
-	.data       start:0x00014D88 end:0x00014DE8
+	.data       start:0x00014D88 end:0x00014E38
 	.bss        start:0x0004C3C0 end:0x0004C418
 
 client/CTaskDrawManager.cpp:
 	.text       start:0x000618D0 end:0x00061B70
 	.ctors      start:0x000003CC end:0x000003D0
 	.rodata     start:0x000363E0 end:0x000363E8
-	.data       start:0x00014DE8 end:0x00014FC0
+	.data       start:0x00014E38 end:0x00014FC0
 	.bss        start:0x0004C418 end:0x0004C4D0
 
-client/TaskManager_2.cpp:
+client/CTaskProcessManager.cpp:
 	.text       start:0x00061B70 end:0x00061D58
 	.ctors      start:0x000003D0 end:0x000003D4
 	.rodata     start:0x000363E8 end:0x000363F0
