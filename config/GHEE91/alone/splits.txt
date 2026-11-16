@@ -1905,12 +1905,13 @@ alone/unk_076160.cpp:
 alone/unk_076564.cpp:
 	.text       start:0x00076564 end:0x00076648
 	.ctors      start:0x0000046C end:0x00000470
+	.rodata     start:0x0003ABA8 end:0x00048AB0
 	.bss        start:0x00045150 end:0x000451A8
 
 alone/unk_076648.cpp:
 	.text       start:0x00076648 end:0x00076E98
 	.ctors      start:0x00000470 end:0x00000474
-	.rodata     start:0x0003ABA8 end:0x00048AC0
+	.rodata     start:0x00048AB0 end:0x00048AC0
 	.bss        start:0x000451A8 end:0x00045200
 
 alone/CItem.cpp:

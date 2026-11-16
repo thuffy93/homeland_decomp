@@ -2468,12 +2468,13 @@ server/unk_09DB68.cpp:
 server/unk_09E444.cpp:
 	.text       start:0x0009E444 end:0x0009E528
 	.ctors      start:0x000005AC end:0x000005B0
+	.rodata     start:0x00029FE8 end:0x0002A140
 	.bss        start:0x00068C78 end:0x00068CD0
 
 server/unk_09E528.cpp:
 	.text       start:0x0009E528 end:0x000A0FB8
 	.ctors      start:0x000005B0 end:0x000005B4
-	.rodata     start:0x00029FE8 end:0x0002A800
+	.rodata     start:0x0002A140 end:0x0002A800
 	.data       start:0x00011680 end:0x00011BA0
 	.bss        start:0x00068CD0 end:0x00068DE0
 

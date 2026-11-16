@@ -94,50 +94,58 @@ client/unk_002484.cpp:
 client/unk_002640.cpp:
 	.text       start:0x00002640 end:0x00002724
 	.ctors      start:0x00000034 end:0x00000038
+	.rodata     start:0x00002660 end:0x000038B8
 	.bss        start:0x00000CE0 end:0x00000D38
 
 client/unk_002724.cpp:
 	.text       start:0x00002724 end:0x00002808
 	.ctors      start:0x00000038 end:0x0000003C
+	.rodata     start:0x000038B8 end:0x00003CD0
 	.bss        start:0x00000D38 end:0x00000D90
 
 client/unk_002808.cpp:
 	.text       start:0x00002808 end:0x00002E44
 	.ctors      start:0x0000003C end:0x00000040
+	.rodata     start:0x00003CD0 end:0x00003CF0
 	.bss        start:0x00000D90 end:0x00000DE8
 
 client/SocketBase.cpp:
 	.text       start:0x00002E44 end:0x00003308
 	.ctors      start:0x00000040 end:0x00000044
+	.rodata     start:0x00003CF0 end:0x00003CF8
 	.data       start:0x00003E20 end:0x00004968
 	.bss        start:0x00000DE8 end:0x00000E40
 
 client/unk_003308.cpp:
 	.text       start:0x00003308 end:0x00003610
 	.ctors      start:0x00000044 end:0x00000048
+	.rodata     start:0x00003CF8 end:0x000092E0
 	.data       start:0x00004968 end:0x000049B8
 	.bss        start:0x00000E40 end:0x00001098
 
 client/unk_003610.cpp:
 	.text       start:0x00003610 end:0x0000396C
 	.ctors      start:0x00000048 end:0x0000004C
+	.rodata     start:0x000092E0 end:0x000092E8
 	.bss        start:0x00001098 end:0x000010F0
 
 client/unk_00396C.cpp:
 	.text       start:0x0000396C end:0x00003BC0
 	.ctors      start:0x0000004C end:0x00000050
+	.rodata     start:0x000092E8 end:0x000092F0
 	.bss        start:0x000010F0 end:0x00001148
 
 client/ManualMsgSender.cpp:
 	.text       start:0x00003BC0 end:0x00004238
 	.ctors      start:0x00000050 end:0x00000054
+	.rodata     start:0x000092F0 end:0x000092F8
 	.data       start:0x000049B8 end:0x00004A48
 	.bss        start:0x00001148 end:0x000011A8
 
 client/FrameDialog.cpp:
 	.text       start:0x00004238 end:0x00004A24
 	.ctors      start:0x00000054 end:0x00000058
-	.rodata     start:0x00002660 end:0x00009310
+	.rodata     start:0x000092F8 end:0x00009310
 	.data       start:0x00004A48 end:0x00004AC0
 	.bss        start:0x000011A8 end:0x00001400
 
@@ -1477,12 +1485,13 @@ client/unk_05A508.cpp:
 client/unk_05A90C.cpp:
 	.text       start:0x0005A90C end:0x0005A9F0
 	.ctors      start:0x00000370 end:0x00000374
+	.rodata     start:0x00027090 end:0x00034F98
 	.bss        start:0x00049B28 end:0x00049B80
 
 client/unk_05A9F0.cpp:
 	.text       start:0x0005A9F0 end:0x0005B240
 	.ctors      start:0x00000374 end:0x00000378
-	.rodata     start:0x00027090 end:0x00034FA8
+	.rodata     start:0x00034F98 end:0x00034FA8
 	.bss        start:0x00049B80 end:0x00049BD8
 
 client/CItem.cpp:
