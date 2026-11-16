@@ -240,14 +240,43 @@ cflags_runtime = [
     "-inline auto",
 ]
 
+# Homeland game code flags.
+# Verified by exact matches on sample functions in main.dol and alone.rel:
+#   -O4,s          (size opt; -O4,p mis-codes bool conversions)
+#   -inline on     (no auto-inlining of same-TU functions)
+#   -fp_contract off (no fused fmadds/fnmsubs)
+#   -RTTI on       (vtables carry typeinfo pointers)
+# Codegen was identical for GC/1.3.2 through GC/2.7 on every sample; GC/2.6 is
+# the period-appropriate choice (2004 SDK). Revisit if a function discriminates.
+GAME_MW_VERSION = "GC/2.6"
+# Substitute (not append): mwcc accumulates "-inline auto" with "-inline on".
+_game_overrides = {
+    "-O4,p": "-O4,s",
+    "-inline auto": "-inline on",
+    "-fp_contract on": "-fp_contract off",
+    "-RTTI off": "-RTTI on",
+}
+cflags_game = [_game_overrides.get(flag, flag) for flag in cflags_base]
+
 # REL flags
 cflags_rel = [
-    *cflags_base,
+    *cflags_game,
     "-sdata 0",
     "-sdata2 0",
 ]
 
-config.linker_version = "GC/1.3.2"
+config.linker_version = GAME_MW_VERSION
+
+
+# Helper function for game code linked into main.dol
+def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": GAME_MW_VERSION,
+        "cflags": cflags_game,
+        "progress_category": "game",
+        "objects": objects,
+    }
 
 
 # Helper function for Dolphin libraries
@@ -265,7 +294,7 @@ def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 def Rel(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
-        "mw_version": "GC/1.3.2",
+        "mw_version": GAME_MW_VERSION,
         "cflags": cflags_rel,
         "progress_category": "game",
         "objects": objects,
@@ -298,8 +327,14 @@ config.libs = [
 ]
 
 
-# Game modules. Add objects here as they are split out.
+# Game code. Add objects here as they are split out.
 config.libs += [
+    GameLib(
+        "game",
+        [
+            Object(NonMatching, "game/angle.cpp"),  # code matches; .sbss order of header statics is reversed in orig
+        ],
+    ),
     Rel("start", []),
     Rel("alone", []),
     Rel("client", []),

@@ -12,3 +12,11 @@ Sections:
 	.sbss       type:bss align:32
 	.sdata2     type:rodata align:16
 	.sbss2      type:bss align:32
+
+game/angle.cpp:
+	.text       start:0x800082B4 end:0x80008738
+	.ctors      start:0x800E2490 end:0x800E2494
+	.rodata     start:0x800E2780 end:0x800E27C0
+	.bss        start:0x8017CD60 end:0x8017CD70
+	.sbss       start:0x804D6EE8 end:0x804D6F08
+	.sdata2     start:0x804D9088 end:0x804D90A8
