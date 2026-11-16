@@ -40,6 +40,8 @@ The disc still contains the developers' CVS metadata (`CVS/`, `movie/CVS/`, …)
 - **Group table:** `lbl_800E2EF8` is 2,295 `{u16 first, u16 count}` groups, covering 15,053 files. `PackDiscLoader` (`src/shared/PackDiscLoader.inc`) loads one group per `Update`.
 - **Lookup:** `fn_800237F4` / `fn_80023908` open ids below 0x3C0F as `all.bin` at `off[id]`. Higher ids are opened by name through a pointer table that is filled at runtime. **Unconfirmed:** these are probably the loose BGM `.dsp` files.
 
+`tools/allbin.py` lists and extracts entries straight from the ISO (`info`, `list [--csv]`, `extract OUTDIR [--raw | --split] [--ids …]`). Concatenating the raw entries reproduces `all.bin` byte for byte, apart from 4 trailing zero bytes after the last entry.
+
 Rebuilding `all.bin` changes the offsets, so a repacker must also rewrite `lbl_800E52D4` in `main.dol`.
 
 ### Contents by magic
@@ -67,11 +69,39 @@ COMP is a custom LZSS format, decompressed in the game by `fn_80024718` / `fn_80
              distance = 13 bits back (8 KiB window, zero before start)
 ```
 
-**Unconfirmed:** unpacked COMP data seems to start with a sub-archive header, `u32 count, u32 dataStart (= 8 + 4*count), u32 offsets[]`. This is presumably the `pack: MAP` form.
+Every unpacked COMP payload (2,319 of 2,319) is a sub-archive, presumably the `pack: MAP` form:
+
+```
+u32 count
+u32 offsets[count + 1]   // offsets[0] = header size, offsets[count] = payload size
+```
+
+`tools/allbin.py extract --split` writes the members as `<id>/NNN.<ext>`. The members have no common magic; their first word looks like an id.
 
 ### CNDY scripts
 
-The header is `"CNDY" 0x14 0x80`. It is followed by a symbol table (e.g. `Snow`, `MyZone`, `@th1`, `event_C_10_ENDING`) and then Shift-JIS strings. These look like event-script bytecode, so they are the likely home of untranslated dialogue. **Unconfirmed:** whether the Japanese text is player-facing or just dev comments.
+The 654 CNDY entries are compiled event scripts, and **their string tables hold the game's NPC and event dialogue**: 42,373 strings, mostly Japanese, including about 200 lines that r3 translated. No CNDY data appears inside COMP sub-archives. The loader is alone `fn_2_119C28` (`unk_119C1C`); the layout below parses all 654 files exactly to their end.
+
+```
+"CNDY"
+u32 sym_count, u32 sym_size, char syms[sym_size]   // NUL-terminated names
+u8  sym_flags[sym_count] (padded to 4), u32 sym_values[sym_count]
+u32 str_count, u32 str_size, char strs[str_size]   // Shift-JIS, NUL-terminated
+u32 chunk_count (<= 0xC0), u32 chunk_sizes[chunk_count] (low 16 bits)
+u8  chunks[]                                        // bytecode
+```
+
+- Symbols are event, function and flag names such as `event_opening_03`, `menuSoloPlay` and `@bDidGreet`.
+- **`str_count`:** this is not the number of NUL-terminated strings. Its meaning is unconfirmed.
+- **Bytecode:** not decoded yet, and it is unconfirmed how it refers to strings. `tools/cndy.py` therefore keys each string by its byte offset in `strs`.
+- **Repacking:** reinserting text of a different length will need the bytecode's string references worked out first.
+
+Text uses two control codes outside Shift-JIS, each followed by one argument byte. `tools/cndy.py` writes them as `{FE:xx}` / `{FD:xx}`:
+
+- `FE xx`: the common arguments are 05, 0A, 14, 1E, 28 and 32, which look like waits in frames.
+- `FD xx`: meaning unknown.
+
+`▼`, `▽`, `★` and `■` are ordinary Shift-JIS characters, probably page and end markers.
 
 ## Media
 
@@ -96,7 +126,9 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 |---|---|
 | COMP decompressor | `tools/comp.py` |
 | COMP compressor | Not written. Output that uses only literals should be accepted. |
-| all.bin extract/repack (with main.dol offset rewrite) | Not written |
-| COMP sub-archive splitter | Format unconfirmed |
-| CNDY parser / text dumper | Not written. The main translation tool. |
+| all.bin extractor | `tools/allbin.py` |
+| all.bin repacker (with main.dol offset rewrite) | Not written |
+| COMP sub-archive splitter | `tools/allbin.py extract --split` |
+| CNDY text dumper | `tools/cndy.py dump OUTDIR` (per-script `.txt` plus `strings.tsv`) |
+| CNDY bytecode / text reinsertion | Not written. Needs the bytecode's string references. |
 | TPL, DSP-ADPCM, HVQM4 decode | Existing third-party tools |
