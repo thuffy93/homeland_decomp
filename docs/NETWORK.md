@@ -149,6 +149,31 @@ Ver.1.27"), linked into main.dol, with PPP (modem) support alongside
 Ethernet. Its functions are not named yet, so the transport (TCP or UDP)
 is still unconfirmed.
 
+## Master-server messages (client side)
+
+From `client/CSocketMS.cpp` (not decompiled yet; field types come from the
+NetMessage calls, so names and meanings are still open). IDs 0x2000-0x2012
+are separate from the in-game range. A reply carries the same ID as its
+request; `CSocketMS` keeps the outstanding request ID at +0x150 and clears it
+when the reply arrives.
+
+| ID | Client sends (`fn_3_...`) | Client receives (handler) |
+|---|---|---|
+| 0x0040 | - | `7EF04` |
+| 0x2000 | `7E8D8`: s32, data, u8 (0), s8 | `7EF4C`: s8, u32, data, s8, s8, u32, string, u32, string |
+| 0x2002 | `7EDF0`: s16, s8, string, s8 x5 | `7F288`: s8, s8, u32 |
+| 0x2003 | - | `7F350`: u32, u32, u32, string, string, u16, s16, u32, u32, string, u32, string, s8, s8, u32, s8, u16; formats an IPv4 address (probably one world-list entry) |
+| 0x2005 | `7EBF8`: s8 | `7F13C`: s8 |
+| 0x2006 | `7EA90`: s32, u16 | `7F568`: s8, u32, u32; formats an IPv4 address |
+| 0x2007 | `7EB3C`: s32, s32, u16 | `7F0E0`: s8 |
+| 0x2009 | `7E9DC`: (empty) | `7F058`: s8, u32, u16 |
+| 0x2011 | `7EC94`: s32, u8, s32, u8, u8 | `7F1A0`: s8 |
+| 0x2012 | `7ED60`: (empty) | `7F1C8`: s8, u8, u32, u8, u8 |
+| 0x7001, 0x701D | - | ignored |
+
+`u32` here also covers floats: the read function is the same 4-byte copy.
+The leading `s8` in most replies looks like a result code.
+
 ## Connecting
 
 - `CModeGameInit` (client) starts the network startup task, then shows either
