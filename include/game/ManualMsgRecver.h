@@ -3,12 +3,13 @@
 
 #include "types.h"
 
-// Receives a message stream (interface; RTTI shows no data or base).
+// Reads fields of the current incoming message (interface; RTTI shows no data
+// or base). Used by the large-message reassembly.
 class ManualMsgRecver {
 public:
-    virtual void Begin(u32 arg) = 0;
-    virtual void End(u32 arg) = 0;
-    virtual void Receive(u8* data, u32 size) = 0;
+    virtual void ReadU16(u16* out) = 0;
+    virtual void ReadU32(u32* out) = 0;
+    virtual void ReadData(u8* out, u32 size) = 0;
 };
 
 #endif

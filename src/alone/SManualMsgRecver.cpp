@@ -1,40 +1,40 @@
-// alone: the server side runs locally, so received bytes go straight to the
-// main.dol cipher object.
+// alone: the server side runs locally, so fields are read straight from the
+// incoming main.dol stream.
 #include "game/ManualMsgRecver.h"
 
-class mpsCipher { // main.dol
+class mpsStream { // main.dol
 public:
-    void Feed(u8* p);
-    void Begin(u32 arg);
-    void End(u32 arg);
+    void ReadU8(u8* out);
+    void ReadU16(u16* out);
+    void ReadU32(u32* out);
 };
 
 extern "C" {
-extern mpsCipher* lbl_2_bss_49C0C; // GameObject.cpp
+extern mpsStream* lbl_2_bss_49C0C; // GameObject.cpp
 }
 
 class SManualMsgRecver : public ManualMsgRecver {
 public:
-    virtual void Begin(u32 arg);
-    virtual void End(u32 arg);
-    virtual void Receive(u8* data, u32 size);
+    virtual void ReadU16(u16* out);
+    virtual void ReadU32(u32* out);
+    virtual void ReadData(u8* out, u32 size);
 };
 
-void SManualMsgRecver::Begin(u32 arg) {
-    lbl_2_bss_49C0C->Begin(arg);
+void SManualMsgRecver::ReadU16(u16* out) {
+    lbl_2_bss_49C0C->ReadU16(out);
 }
 
-void SManualMsgRecver::End(u32 arg) {
-    lbl_2_bss_49C0C->End(arg);
+void SManualMsgRecver::ReadU32(u32* out) {
+    lbl_2_bss_49C0C->ReadU32(out);
 }
 
-void SManualMsgRecver::Receive(u8* data, u32 size) {
+void SManualMsgRecver::ReadData(u8* data, u32 size) {
     u8* p;
     u32 n;
     n = size;
     p = data;
     while (n--) {
-        lbl_2_bss_49C0C->Feed(p);
+        lbl_2_bss_49C0C->ReadU8(p);
         p++;
     }
 }

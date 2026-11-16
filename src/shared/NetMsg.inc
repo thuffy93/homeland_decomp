@@ -3,7 +3,7 @@
 #include "game/NetMsg.h"
 #include "game/SocketBase.h"
 #include "game/CManualMsgSender.h"
-#include "game/mpsClientCipherManager.h"
+#include "game/NetMessage.h"
 
 // The client socket (CSocketPS.cpp); only the fields used here.
 class CSocketPS : public SocketBase {
@@ -17,7 +17,7 @@ public:
     virtual void Unk28();
 
     /* 0x018 */ u8 unk18[4];
-    /* 0x01C */ mpsClientCipherManager* mConn;
+    /* 0x01C */ NetMessage* mConn;
     /* 0x020 */ u8 unk20[0x106];
     /* 0x126 */ s8 mClosing;
 };
@@ -33,13 +33,13 @@ extern CSocketPS lbl_3_bss_54BE0;
 }
 
 static s16 sMsgId = -1;
-static mpsClientCipherManager* sMsg;
+static NetMessage* sMsg;
 CManualMsgSender gManualMsgSender;
 static u8 sNetMsgFlag;
 
 u8 NetMsgBegin(u16 id) {
     CSocketPS* sock = &gSocketPS;
-    mpsClientCipherManager* conn = sock->mConn;
+    NetMessage* conn = sock->mConn;
     if (conn == NULL || sock->mClosing || !sock->IsConnected()) {
         return 0;
     }
