@@ -1,0 +1,88 @@
+# Code scope
+
+What makes up the code in `main.dol` and the RELs, and how the English patch affects matching. This was surveyed on 2026-11-16. Byte counts come from `splits.txt` and `symbols.txt`. Library boundaries and dedup figures are **estimates**.
+
+## The translation patch only changes data
+
+The target is the English fan translation, r3 ([DOL-Translations/homeland](https://github.com/DOL-Translations/homeland/releases/tag/r3), originally by krom). It is applied by a `bass` script that overwrites bytes at fixed ISO offsets in the Japanese **Rev 1** image:
+
+- It only rewrites text in place, writing strings and padding the rest with zeros. There are no code hooks, branches, appended code or relocation edits.
+- It writes one extra byte, the `E` of `GHEE91`, at disc offset 3.
+- None of the 637 patch writes touch `.text`. **Every function should be matchable.**
+
+The units below contain patched strings. Their code can match, but their data sections will differ from retail. The original Japanese bytes were zero-filled, so they can't be recovered from this disc. Counts are patch writes per unit.
+
+| Module | Units (writes) |
+|---|---|
+| main | `game/unk_800255B4` (19), `game/unk_8001BC04` (14), `game/unk_8002327C` (5), `game/unk_80016D5C` (3), `game/unk_800161CC` (2), `game/unk_80020B38` (2), `game/unk_80024F80` (1) |
+| start | `unk_0062EC` (6), `unk_006200` (5), `ModeStartSelectPlayData` (5), `ModeStartCreatePlayData` (5), `ModeStartLoadPlayData` (3), `FramePlayDataInfo_2` (2) |
+| alone | `SerLoader_2` (56), `MenuStrategyStatusMy` (15), `unk_001F0C` (12), `CAbio` (7), `MenuStatusSub_Strategy` (5), `Item` (3), `MenuLevelUp_Strategy` (3), `TakeBackBalloon` (3), `unk_002BC8` (3), `FrameEquipStatChange` (2), `FrameMenuShopMoney` (2), `CMoneyItem`, `CMyPlayer_2`, `unk_115430`, `CModeGameFigure` (1 each) |
+| client | `FrameEquipStatChange` (28), `unk_001C90` (12), `MenuStrategyStatusMy` (7), `MenuStatusSub_Strategy` (5), `CAbio_2` (4), `Creature` (3), `MenuLevelUp_Strategy` (3), `FrameMenuShopMoney` (2), `Item` (2), `CMoneyItem` (1) |
+| server | `unk_001920` (12), `MenuGodTechChaseStrategy` (4), `unk_00C160` (2), `TState_GodSystem` (1) |
+
+**Retargeting to retail is feasible.** You need GHEJ91 **Rev 1**: [Redump 40960](http://redump.org/disc/40960/), SHA-1 `5e74644701364263bdd016d2d54d25dee1436345`. Rev 0 ([Redump 2285](http://redump.org/disc/2285/)) may differ. Every byte outside the patched ranges is already retail, so the splits and symbols should carry over unchanged. Nobody publishes per-file hashes for the DOL or RELs.
+
+Later translation builds (r19+, Discord only) rely on Gecko codes at runtime. They don't change what is on disc.
+
+## main.dol (906 KB of code)
+
+| Region | Bytes | Notes |
+|---|---|---|
+| Homeland game/engine code, 0x800056A0–0x8004B0CC | 285 KB | The only split part (183 units, nearly all `unk_`). Contains Color, Angle, Frame, mpsCipher, MsgWriter and the Menu/Frame UI framework. |
+| Dolphin SDK, 0x8004B0CC–~0x80071F00 | 159 KB | OS, DB, EXI, SI, VI, PAD, AI, AR, ARQ, DSP, CARD, GX, NETCFG, DVD. Builds dated Apr–Nov 2004. |
+| ACCESS AVE-TCP 1.27 (May 18 2004), ~0x80072000–0x800A6000 | 214 KB | TCP/IP stack with PPP, IPv6, DNS and modem dial scripts |
+| SDK MDM (modem) + ETH (broadband adapter), to ~0x800ACA00 | ~42 KB | |
+| Unidentified middleware, ~0x800ACA00–0x800CD370 | ~130 KB | Called from the game's sound code and `start.rel`. **Unconfirmed:** possibly MusyX. |
+| MSL / Runtime | 63 KB | |
+| MetroTRK | 23 KB | |
+
+**Reuse outlook:**
+- MSL, Runtime and TRK should come from existing dtk projects.
+- The SDK should mostly come from a 2004-era SDK decomp. Expect minor revision diffs.
+- AVE-TCP, MDM and ETH (~256 KB) have no public matching source.
+
+## RELs
+
+- **Overlap:** alone is essentially client ∪ server. By unit name, alone shares 224 units with client and 227 with server. 29 units appear in all three.
+- **Dedup:** comparing function bodies with relocations masked, 539 of client's 718 KB is identical to alone, and 558 of server's 1031 KB. Most of the rest is the same classes compiled with `#ifdef` differences.
+- **Unique code:** estimated at 1.3–1.7 MB in the RELs, plus 285 KB in main. That makes **~1.6–2.0 MB of real game code**, against the 4.06 MB headline. This is why shared code goes in `src/shared/*.inc` and is matched in every module at once.
+- **HVQM4:** the video player (`HVQM4PlayerEx.c`, "HVQM4 1.5") is in `start.rel`, probably unit `unk_007DC4` (36 KB).
+
+## Symbol quality
+
+There is no map file and there are almost no assert strings. Unit and class names come from RTTI (e.g. `TMenuStrategyFix<void, MenuGray>`), but method names have to be worked out from vtables and behaviour.
+
+| Module | Named functions | Auto-named (`fn_`) |
+|---|---|---|
+| main | 335 (mostly SDK/MSL/TRK) | 3644 |
+| start | 52 | 228 |
+| alone | 132 | 9099 |
+| client | 120 | 4249 |
+| server | 78 | 6704 |
+
+These counts are as of 2026-11-16.
+
+## Largest subsystems (unique bytes)
+
+| Subsystem | Size | Difficulty |
+|---|---|---|
+| `S*` server simulation (SPlayer, SCreature, SZone, SMonster…) | 396 KB / 136 units | Hard: huge classes |
+| `C*` client side (CCreature, CSocketPS, CMyPlayer…) | 247 KB / 41 units | Hard: float/GX math |
+| main game framework/UI | 285 KB | Medium; other code depends on its headers |
+| `Menu*` | 110 KB / 53 units | Medium; a repetitive strategy pattern |
+| `MotionState*` | 95 KB / 103 units | Easy: small state classes |
+| `Phenomenon*` | 58 KB / 62 units | Easy |
+| mtStream / NetStream | 48 KB / 2 units | Probably easy, but large |
+| `State*`, `mps*`, `Effect*`, Ser loaders | 31–43 KB each | |
+| `unk_120990` (alone) / `unk_0B4B10` (server) | 70 KB | Probably hard |
+
+## Suggested order
+
+1. Import MSL, Runtime and TRK, then the SDK, from existing decomps. Identify the middleware.
+2. The main game framework, starting with its small units.
+3. The small REL class families as shared `.inc` files, matched in alone, client and server together: MotionState, Phenomenon, State, MoveAlgorithm, TargetFilter, Effect, Menu.
+4. Mid-size units: Ser loaders, mt streams, Appearance, God*.
+5. The big `S*` / `C*` classes, CSocketPS and the 70 KB monolith.
+6. Last, or left as asm: AVE-TCP, MDM, ETH and HVQM4PlayerEx.
+
+See also [disc_layout.md](disc_layout.md) for the non-code contents of the disc.

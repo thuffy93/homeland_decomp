@@ -1,6 +1,7 @@
 # Homeland — fan translation "English r3" (disc ID GHEE91, rev 1).
-# NOTE: This is a patched build, not Japanese retail (GHEJ91). Code changed by
-# the translation patch may never match compiler output.
+# NOTE: This is a patched build, not Japanese retail (GHEJ91). The patch only
+# rewrites strings in data sections (no .text changes), so all code is
+# matchable; see docs/code_scope.md for the affected units.
 name: main
 object: sys/main.dol
 hash: 09172009944c6dd4e3678dc87cbc5a7c366347fd
