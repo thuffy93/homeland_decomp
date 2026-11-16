@@ -1,0 +1,1088 @@
+[
+ {
+  "commit": "e003a80",
+  "subject": "Identify compiler flags; decompile game/angle.cpp",
+  "commit_date": "2026-11-16T12:03:52-07:00",
+  "recorded": "2026-11-16T13:53:27-07:00",
+  "dirty": false,
+  "overall": {
+   "total_code": 4062420,
+   "matched_code": 1156,
+   "fuzzy_match_percent": 0.0285,
+   "total_data": 7529415,
+   "matched_data": 68,
+   "total_functions": 24645,
+   "matched_functions": 11,
+   "total_units": 3331,
+   "complete_units": 0
+  },
+  "categories": {
+   "dol": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "fuzzy_match_percent": 0.1276,
+    "total_data": 4162249,
+    "matched_data": 68,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 380,
+    "complete_units": 0
+   },
+   "modules": {
+    "total_code": 3156500,
+    "matched_code": 0,
+    "fuzzy_match_percent": 0.0,
+    "total_data": 3367166,
+    "matched_data": 0,
+    "total_functions": 20666,
+    "matched_functions": 0,
+    "total_units": 2951,
+    "complete_units": 0
+   },
+   "game": {
+    "total_code": 1156,
+    "matched_code": 1156,
+    "fuzzy_match_percent": 100.0,
+    "total_data": 148,
+    "matched_data": 68,
+    "total_functions": 11,
+    "matched_functions": 11,
+    "total_units": 1,
+    "complete_units": 0
+   },
+   "sdk": {
+    "total_code": 0,
+    "matched_code": 0,
+    "fuzzy_match_percent": 100.0,
+    "total_data": 0,
+    "matched_data": 0,
+    "total_functions": 0,
+    "matched_functions": 0,
+    "total_units": 0,
+    "complete_units": 0
+   }
+  },
+  "modules": {
+   "main": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "total_data": 4162249,
+    "matched_data": 68,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 380,
+    "complete_units": 0
+   },
+   "start": {
+    "total_code": 68692,
+    "matched_code": 0,
+    "total_data": 67200,
+    "matched_data": 0,
+    "total_functions": 281,
+    "matched_functions": 0,
+    "total_units": 48,
+    "complete_units": 0
+   },
+   "alone": {
+    "total_code": 1359088,
+    "matched_code": 0,
+    "total_data": 1303728,
+    "matched_data": 0,
+    "total_functions": 9232,
+    "matched_functions": 0,
+    "total_units": 1323,
+    "complete_units": 0
+   },
+   "client": {
+    "total_code": 705324,
+    "matched_code": 0,
+    "total_data": 855072,
+    "matched_data": 0,
+    "total_functions": 4370,
+    "matched_functions": 0,
+    "total_units": 698,
+    "complete_units": 0
+   },
+   "server": {
+    "total_code": 1023396,
+    "matched_code": 0,
+    "total_data": 1141166,
+    "matched_data": 0,
+    "total_functions": 6783,
+    "matched_functions": 0,
+    "total_units": 882,
+    "complete_units": 0
+   }
+  },
+  "complete_units": []
+ },
+ {
+  "commit": "34bcf9c",
+  "subject": "Split main.dol game code into 183 TUs by static initializer",
+  "commit_date": "2026-11-16T12:28:49-07:00",
+  "recorded": "2026-11-16T13:53:27-07:00",
+  "dirty": false,
+  "overall": {
+   "total_code": 4062420,
+   "matched_code": 1156,
+   "fuzzy_match_percent": 0.0285,
+   "total_data": 7529415,
+   "matched_data": 68,
+   "total_functions": 24645,
+   "matched_functions": 11,
+   "total_units": 3152,
+   "complete_units": 0
+  },
+  "categories": {
+   "dol": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "fuzzy_match_percent": 0.1276,
+    "total_data": 4162249,
+    "matched_data": 68,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 0
+   },
+   "modules": {
+    "total_code": 3156500,
+    "matched_code": 0,
+    "fuzzy_match_percent": 0.0,
+    "total_data": 3367166,
+    "matched_data": 0,
+    "total_functions": 20666,
+    "matched_functions": 0,
+    "total_units": 2951,
+    "complete_units": 0
+   },
+   "game": {
+    "total_code": 285228,
+    "matched_code": 1156,
+    "fuzzy_match_percent": 0.4053,
+    "total_data": 3790556,
+    "matched_data": 68,
+    "total_functions": 1762,
+    "matched_functions": 11,
+    "total_units": 183,
+    "complete_units": 0
+   },
+   "sdk": {
+    "total_code": 0,
+    "matched_code": 0,
+    "fuzzy_match_percent": 100.0,
+    "total_data": 0,
+    "matched_data": 0,
+    "total_functions": 0,
+    "matched_functions": 0,
+    "total_units": 0,
+    "complete_units": 0
+   }
+  },
+  "modules": {
+   "main": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "total_data": 4162249,
+    "matched_data": 68,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 0
+   },
+   "start": {
+    "total_code": 68692,
+    "matched_code": 0,
+    "total_data": 67200,
+    "matched_data": 0,
+    "total_functions": 281,
+    "matched_functions": 0,
+    "total_units": 48,
+    "complete_units": 0
+   },
+   "alone": {
+    "total_code": 1359088,
+    "matched_code": 0,
+    "total_data": 1303728,
+    "matched_data": 0,
+    "total_functions": 9232,
+    "matched_functions": 0,
+    "total_units": 1323,
+    "complete_units": 0
+   },
+   "client": {
+    "total_code": 705324,
+    "matched_code": 0,
+    "total_data": 855072,
+    "matched_data": 0,
+    "total_functions": 4370,
+    "matched_functions": 0,
+    "total_units": 698,
+    "complete_units": 0
+   },
+   "server": {
+    "total_code": 1023396,
+    "matched_code": 0,
+    "total_data": 1141166,
+    "matched_data": 0,
+    "total_functions": 6783,
+    "matched_functions": 0,
+    "total_units": 882,
+    "complete_units": 0
+   }
+  },
+  "complete_units": []
+ },
+ {
+  "commit": "cdcd62a",
+  "subject": "Split start/alone/client/server RELs into TUs, named via RTTI",
+  "commit_date": "2026-11-16T12:33:39-07:00",
+  "recorded": "2026-11-16T13:53:28-07:00",
+  "dirty": false,
+  "overall": {
+   "total_code": 4062420,
+   "matched_code": 1156,
+   "fuzzy_match_percent": 0.0285,
+   "total_data": 7529415,
+   "matched_data": 68,
+   "total_functions": 24645,
+   "matched_functions": 11,
+   "total_units": 1716,
+   "complete_units": 0
+  },
+  "categories": {
+   "dol": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "fuzzy_match_percent": 0.1276,
+    "total_data": 4162249,
+    "matched_data": 68,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 0
+   },
+   "modules": {
+    "total_code": 3156500,
+    "matched_code": 0,
+    "fuzzy_match_percent": 0.0,
+    "total_data": 3367166,
+    "matched_data": 0,
+    "total_functions": 20666,
+    "matched_functions": 0,
+    "total_units": 1515,
+    "complete_units": 0
+   },
+   "game": {
+    "total_code": 3441728,
+    "matched_code": 1156,
+    "fuzzy_match_percent": 0.0336,
+    "total_data": 7157722,
+    "matched_data": 68,
+    "total_functions": 22428,
+    "matched_functions": 11,
+    "total_units": 1698,
+    "complete_units": 0
+   },
+   "sdk": {
+    "total_code": 0,
+    "matched_code": 0,
+    "fuzzy_match_percent": 100.0,
+    "total_data": 0,
+    "matched_data": 0,
+    "total_functions": 0,
+    "matched_functions": 0,
+    "total_units": 0,
+    "complete_units": 0
+   }
+  },
+  "modules": {
+   "main": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "total_data": 4162249,
+    "matched_data": 68,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 0
+   },
+   "start": {
+    "total_code": 68692,
+    "matched_code": 0,
+    "total_data": 67200,
+    "matched_data": 0,
+    "total_functions": 281,
+    "matched_functions": 0,
+    "total_units": 24,
+    "complete_units": 0
+   },
+   "alone": {
+    "total_code": 1359088,
+    "matched_code": 0,
+    "total_data": 1303728,
+    "matched_data": 0,
+    "total_functions": 9232,
+    "matched_functions": 0,
+    "total_units": 678,
+    "complete_units": 0
+   },
+   "client": {
+    "total_code": 705324,
+    "matched_code": 0,
+    "total_data": 855072,
+    "matched_data": 0,
+    "total_functions": 4370,
+    "matched_functions": 0,
+    "total_units": 361,
+    "complete_units": 0
+   },
+   "server": {
+    "total_code": 1023396,
+    "matched_code": 0,
+    "total_data": 1141166,
+    "matched_data": 0,
+    "total_functions": 6783,
+    "matched_functions": 0,
+    "total_units": 452,
+    "complete_units": 0
+   }
+  },
+  "complete_units": []
+ },
+ {
+  "commit": "f2d3883",
+  "subject": "Use a precompiled prefix header; angle.cpp now links matching",
+  "commit_date": "2026-11-16T12:38:00-07:00",
+  "recorded": "2026-11-16T13:53:28-07:00",
+  "dirty": false,
+  "overall": {
+   "total_code": 4062420,
+   "matched_code": 1156,
+   "fuzzy_match_percent": 0.0285,
+   "total_data": 7529415,
+   "matched_data": 100,
+   "total_functions": 24645,
+   "matched_functions": 11,
+   "total_units": 1716,
+   "complete_units": 1
+  },
+  "categories": {
+   "dol": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "fuzzy_match_percent": 0.1276,
+    "total_data": 4162249,
+    "matched_data": 100,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 1
+   },
+   "modules": {
+    "total_code": 3156500,
+    "matched_code": 0,
+    "fuzzy_match_percent": 0.0,
+    "total_data": 3367166,
+    "matched_data": 0,
+    "total_functions": 20666,
+    "matched_functions": 0,
+    "total_units": 1515,
+    "complete_units": 0
+   },
+   "game": {
+    "total_code": 3441728,
+    "matched_code": 1156,
+    "fuzzy_match_percent": 0.0336,
+    "total_data": 7157722,
+    "matched_data": 100,
+    "total_functions": 22428,
+    "matched_functions": 11,
+    "total_units": 1698,
+    "complete_units": 1
+   },
+   "sdk": {
+    "total_code": 0,
+    "matched_code": 0,
+    "fuzzy_match_percent": 100.0,
+    "total_data": 0,
+    "matched_data": 0,
+    "total_functions": 0,
+    "matched_functions": 0,
+    "total_units": 0,
+    "complete_units": 0
+   }
+  },
+  "modules": {
+   "main": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "total_data": 4162249,
+    "matched_data": 100,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 1
+   },
+   "start": {
+    "total_code": 68692,
+    "matched_code": 0,
+    "total_data": 67200,
+    "matched_data": 0,
+    "total_functions": 281,
+    "matched_functions": 0,
+    "total_units": 24,
+    "complete_units": 0
+   },
+   "alone": {
+    "total_code": 1359088,
+    "matched_code": 0,
+    "total_data": 1303728,
+    "matched_data": 0,
+    "total_functions": 9232,
+    "matched_functions": 0,
+    "total_units": 678,
+    "complete_units": 0
+   },
+   "client": {
+    "total_code": 705324,
+    "matched_code": 0,
+    "total_data": 855072,
+    "matched_data": 0,
+    "total_functions": 4370,
+    "matched_functions": 0,
+    "total_units": 361,
+    "complete_units": 0
+   },
+   "server": {
+    "total_code": 1023396,
+    "matched_code": 0,
+    "total_data": 1141166,
+    "matched_data": 0,
+    "total_functions": 6783,
+    "matched_functions": 0,
+    "total_units": 452,
+    "complete_units": 0
+   }
+  },
+  "complete_units": [
+   {
+    "name": "main/game/angle",
+    "functions": 11,
+    "code": 1156
+   }
+  ]
+ },
+ {
+  "commit": "5ae6d12",
+  "subject": "Decompile alone/ModeReset.cpp (matching); refine REL data ownership",
+  "commit_date": "2026-11-16T12:44:21-07:00",
+  "recorded": "2026-11-16T13:53:28-07:00",
+  "dirty": false,
+  "overall": {
+   "total_code": 4062420,
+   "matched_code": 1992,
+   "fuzzy_match_percent": 0.049,
+   "total_data": 7529415,
+   "matched_data": 184,
+   "total_functions": 24645,
+   "matched_functions": 18,
+   "total_units": 1716,
+   "complete_units": 2
+  },
+  "categories": {
+   "dol": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "fuzzy_match_percent": 0.1276,
+    "total_data": 4162249,
+    "matched_data": 100,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 1
+   },
+   "modules": {
+    "total_code": 3156500,
+    "matched_code": 836,
+    "fuzzy_match_percent": 0.0265,
+    "total_data": 3367166,
+    "matched_data": 84,
+    "total_functions": 20666,
+    "matched_functions": 7,
+    "total_units": 1515,
+    "complete_units": 1
+   },
+   "game": {
+    "total_code": 3441728,
+    "matched_code": 1992,
+    "fuzzy_match_percent": 0.0579,
+    "total_data": 7157722,
+    "matched_data": 184,
+    "total_functions": 22428,
+    "matched_functions": 18,
+    "total_units": 1698,
+    "complete_units": 2
+   },
+   "sdk": {
+    "total_code": 0,
+    "matched_code": 0,
+    "fuzzy_match_percent": 100.0,
+    "total_data": 0,
+    "matched_data": 0,
+    "total_functions": 0,
+    "matched_functions": 0,
+    "total_units": 0,
+    "complete_units": 0
+   }
+  },
+  "modules": {
+   "main": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "total_data": 4162249,
+    "matched_data": 100,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 1
+   },
+   "start": {
+    "total_code": 68692,
+    "matched_code": 0,
+    "total_data": 67200,
+    "matched_data": 0,
+    "total_functions": 281,
+    "matched_functions": 0,
+    "total_units": 24,
+    "complete_units": 0
+   },
+   "alone": {
+    "total_code": 1359088,
+    "matched_code": 836,
+    "total_data": 1303728,
+    "matched_data": 84,
+    "total_functions": 9232,
+    "matched_functions": 7,
+    "total_units": 678,
+    "complete_units": 1
+   },
+   "client": {
+    "total_code": 705324,
+    "matched_code": 0,
+    "total_data": 855072,
+    "matched_data": 0,
+    "total_functions": 4370,
+    "matched_functions": 0,
+    "total_units": 361,
+    "complete_units": 0
+   },
+   "server": {
+    "total_code": 1023396,
+    "matched_code": 0,
+    "total_data": 1141166,
+    "matched_data": 0,
+    "total_functions": 6783,
+    "matched_functions": 0,
+    "total_units": 452,
+    "complete_units": 0
+   }
+  },
+  "complete_units": [
+   {
+    "name": "alone/alone/ModeReset",
+    "functions": 7,
+    "code": 836
+   },
+   {
+    "name": "main/game/angle",
+    "functions": 11,
+    "code": 1156
+   }
+  ]
+ },
+ {
+  "commit": "16ee264",
+  "subject": "Decompile ModeReset in all four RELs (matching)",
+  "commit_date": "2026-11-16T12:46:09-07:00",
+  "recorded": "2026-11-16T13:53:28-07:00",
+  "dirty": false,
+  "overall": {
+   "total_code": 4062420,
+   "matched_code": 4528,
+   "fuzzy_match_percent": 0.1115,
+   "total_data": 7529415,
+   "matched_data": 436,
+   "total_functions": 24645,
+   "matched_functions": 40,
+   "total_units": 1716,
+   "complete_units": 5
+  },
+  "categories": {
+   "dol": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "fuzzy_match_percent": 0.1276,
+    "total_data": 4162249,
+    "matched_data": 100,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 1
+   },
+   "modules": {
+    "total_code": 3156500,
+    "matched_code": 3372,
+    "fuzzy_match_percent": 0.1068,
+    "total_data": 3367166,
+    "matched_data": 336,
+    "total_functions": 20666,
+    "matched_functions": 29,
+    "total_units": 1515,
+    "complete_units": 4
+   },
+   "game": {
+    "total_code": 3441728,
+    "matched_code": 4528,
+    "fuzzy_match_percent": 0.1316,
+    "total_data": 7157722,
+    "matched_data": 436,
+    "total_functions": 22428,
+    "matched_functions": 40,
+    "total_units": 1698,
+    "complete_units": 5
+   },
+   "sdk": {
+    "total_code": 0,
+    "matched_code": 0,
+    "fuzzy_match_percent": 100.0,
+    "total_data": 0,
+    "matched_data": 0,
+    "total_functions": 0,
+    "matched_functions": 0,
+    "total_units": 0,
+    "complete_units": 0
+   }
+  },
+  "modules": {
+   "main": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "total_data": 4162249,
+    "matched_data": 100,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 1
+   },
+   "start": {
+    "total_code": 68692,
+    "matched_code": 852,
+    "total_data": 67200,
+    "matched_data": 84,
+    "total_functions": 281,
+    "matched_functions": 7,
+    "total_units": 24,
+    "complete_units": 1
+   },
+   "alone": {
+    "total_code": 1359088,
+    "matched_code": 836,
+    "total_data": 1303728,
+    "matched_data": 84,
+    "total_functions": 9232,
+    "matched_functions": 7,
+    "total_units": 678,
+    "complete_units": 1
+   },
+   "client": {
+    "total_code": 705324,
+    "matched_code": 840,
+    "total_data": 855072,
+    "matched_data": 84,
+    "total_functions": 4370,
+    "matched_functions": 7,
+    "total_units": 361,
+    "complete_units": 1
+   },
+   "server": {
+    "total_code": 1023396,
+    "matched_code": 844,
+    "total_data": 1141166,
+    "matched_data": 84,
+    "total_functions": 6783,
+    "matched_functions": 8,
+    "total_units": 452,
+    "complete_units": 1
+   }
+  },
+  "complete_units": [
+   {
+    "name": "alone/alone/ModeReset",
+    "functions": 7,
+    "code": 836
+   },
+   {
+    "name": "client/client/ModeReset",
+    "functions": 7,
+    "code": 840
+   },
+   {
+    "name": "main/game/angle",
+    "functions": 11,
+    "code": 1156
+   },
+   {
+    "name": "server/server/ModeReset",
+    "functions": 8,
+    "code": 844
+   },
+   {
+    "name": "start/start/ModeReset",
+    "functions": 7,
+    "code": 852
+   }
+  ]
+ },
+ {
+  "commit": "29dca5a",
+  "subject": "Decompile Mode.cpp in all four RELs (matching)",
+  "commit_date": "2026-11-16T13:46:54-07:00",
+  "recorded": "2026-11-16T13:53:28-07:00",
+  "dirty": false,
+  "overall": {
+   "total_code": 4062420,
+   "matched_code": 6332,
+   "fuzzy_match_percent": 0.1559,
+   "total_data": 7529415,
+   "matched_data": 644,
+   "total_functions": 24645,
+   "matched_functions": 63,
+   "total_units": 1716,
+   "complete_units": 9
+  },
+  "categories": {
+   "dol": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "fuzzy_match_percent": 0.1276,
+    "total_data": 4162249,
+    "matched_data": 100,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 1
+   },
+   "modules": {
+    "total_code": 3156500,
+    "matched_code": 5176,
+    "fuzzy_match_percent": 0.164,
+    "total_data": 3367166,
+    "matched_data": 544,
+    "total_functions": 20666,
+    "matched_functions": 52,
+    "total_units": 1515,
+    "complete_units": 8
+   },
+   "game": {
+    "total_code": 3441728,
+    "matched_code": 6332,
+    "fuzzy_match_percent": 0.184,
+    "total_data": 7157722,
+    "matched_data": 644,
+    "total_functions": 22428,
+    "matched_functions": 63,
+    "total_units": 1698,
+    "complete_units": 9
+   },
+   "sdk": {
+    "total_code": 0,
+    "matched_code": 0,
+    "fuzzy_match_percent": 100.0,
+    "total_data": 0,
+    "matched_data": 0,
+    "total_functions": 0,
+    "matched_functions": 0,
+    "total_units": 0,
+    "complete_units": 0
+   }
+  },
+  "modules": {
+   "main": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "total_data": 4162249,
+    "matched_data": 100,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 1
+   },
+   "start": {
+    "total_code": 68692,
+    "matched_code": 1300,
+    "total_data": 67200,
+    "matched_data": 136,
+    "total_functions": 281,
+    "matched_functions": 12,
+    "total_units": 24,
+    "complete_units": 2
+   },
+   "alone": {
+    "total_code": 1359088,
+    "matched_code": 1288,
+    "total_data": 1303728,
+    "matched_data": 136,
+    "total_functions": 9232,
+    "matched_functions": 13,
+    "total_units": 678,
+    "complete_units": 2
+   },
+   "client": {
+    "total_code": 705324,
+    "matched_code": 1292,
+    "total_data": 855072,
+    "matched_data": 136,
+    "total_functions": 4370,
+    "matched_functions": 13,
+    "total_units": 361,
+    "complete_units": 2
+   },
+   "server": {
+    "total_code": 1023396,
+    "matched_code": 1296,
+    "total_data": 1141166,
+    "matched_data": 136,
+    "total_functions": 6783,
+    "matched_functions": 14,
+    "total_units": 452,
+    "complete_units": 2
+   }
+  },
+  "complete_units": [
+   {
+    "name": "alone/alone/Mode",
+    "functions": 6,
+    "code": 452
+   },
+   {
+    "name": "alone/alone/ModeReset",
+    "functions": 7,
+    "code": 836
+   },
+   {
+    "name": "client/client/Mode",
+    "functions": 6,
+    "code": 452
+   },
+   {
+    "name": "client/client/ModeReset",
+    "functions": 7,
+    "code": 840
+   },
+   {
+    "name": "main/game/angle",
+    "functions": 11,
+    "code": 1156
+   },
+   {
+    "name": "server/server/Mode",
+    "functions": 6,
+    "code": 452
+   },
+   {
+    "name": "server/server/ModeReset",
+    "functions": 8,
+    "code": 844
+   },
+   {
+    "name": "start/start/Mode",
+    "functions": 5,
+    "code": 448
+   },
+   {
+    "name": "start/start/ModeReset",
+    "functions": 7,
+    "code": 852
+   }
+  ]
+ },
+ {
+  "commit": "8b48b17",
+  "subject": "Decompile ModeState.cpp in alone/client/server (matching)",
+  "commit_date": "2026-11-16T13:51:22-07:00",
+  "recorded": "2026-11-16T13:53:28-07:00",
+  "dirty": false,
+  "overall": {
+   "total_code": 4062420,
+   "matched_code": 7464,
+   "fuzzy_match_percent": 0.1837,
+   "total_data": 7529399,
+   "matched_data": 968,
+   "total_functions": 24645,
+   "matched_functions": 83,
+   "total_units": 1716,
+   "complete_units": 12
+  },
+  "categories": {
+   "dol": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "fuzzy_match_percent": 0.1276,
+    "total_data": 4162249,
+    "matched_data": 100,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 1
+   },
+   "modules": {
+    "total_code": 3156500,
+    "matched_code": 6308,
+    "fuzzy_match_percent": 0.1998,
+    "total_data": 3367150,
+    "matched_data": 868,
+    "total_functions": 20666,
+    "matched_functions": 72,
+    "total_units": 1515,
+    "complete_units": 11
+   },
+   "game": {
+    "total_code": 3441728,
+    "matched_code": 7464,
+    "fuzzy_match_percent": 0.2169,
+    "total_data": 7157706,
+    "matched_data": 968,
+    "total_functions": 22428,
+    "matched_functions": 83,
+    "total_units": 1698,
+    "complete_units": 12
+   },
+   "sdk": {
+    "total_code": 0,
+    "matched_code": 0,
+    "fuzzy_match_percent": 100.0,
+    "total_data": 0,
+    "matched_data": 0,
+    "total_functions": 0,
+    "matched_functions": 0,
+    "total_units": 0,
+    "complete_units": 0
+   }
+  },
+  "modules": {
+   "main": {
+    "total_code": 905920,
+    "matched_code": 1156,
+    "total_data": 4162249,
+    "matched_data": 100,
+    "total_functions": 3979,
+    "matched_functions": 11,
+    "total_units": 201,
+    "complete_units": 1
+   },
+   "start": {
+    "total_code": 68692,
+    "matched_code": 1300,
+    "total_data": 67200,
+    "matched_data": 136,
+    "total_functions": 281,
+    "matched_functions": 12,
+    "total_units": 24,
+    "complete_units": 2
+   },
+   "alone": {
+    "total_code": 1359088,
+    "matched_code": 1684,
+    "total_data": 1303720,
+    "matched_data": 244,
+    "total_functions": 9232,
+    "matched_functions": 20,
+    "total_units": 678,
+    "complete_units": 3
+   },
+   "client": {
+    "total_code": 705324,
+    "matched_code": 1688,
+    "total_data": 855064,
+    "matched_data": 244,
+    "total_functions": 4370,
+    "matched_functions": 20,
+    "total_units": 361,
+    "complete_units": 3
+   },
+   "server": {
+    "total_code": 1023396,
+    "matched_code": 1636,
+    "total_data": 1141166,
+    "matched_data": 244,
+    "total_functions": 6783,
+    "matched_functions": 20,
+    "total_units": 452,
+    "complete_units": 3
+   }
+  },
+  "complete_units": [
+   {
+    "name": "alone/alone/Mode",
+    "functions": 6,
+    "code": 452
+   },
+   {
+    "name": "alone/alone/ModeReset",
+    "functions": 7,
+    "code": 836
+   },
+   {
+    "name": "alone/alone/ModeState",
+    "functions": 7,
+    "code": 396
+   },
+   {
+    "name": "client/client/Mode",
+    "functions": 6,
+    "code": 452
+   },
+   {
+    "name": "client/client/ModeReset",
+    "functions": 7,
+    "code": 840
+   },
+   {
+    "name": "client/client/ModeState",
+    "functions": 7,
+    "code": 396
+   },
+   {
+    "name": "main/game/angle",
+    "functions": 11,
+    "code": 1156
+   },
+   {
+    "name": "server/server/Mode",
+    "functions": 6,
+    "code": 452
+   },
+   {
+    "name": "server/server/ModeReset",
+    "functions": 8,
+    "code": 844
+   },
+   {
+    "name": "server/server/ModeState",
+    "functions": 6,
+    "code": 340
+   },
+   {
+    "name": "start/start/Mode",
+    "functions": 5,
+    "code": 448
+   },
+   {
+    "name": "start/start/ModeReset",
+    "functions": 7,
+    "code": 852
+   }
+  ]
+ }
+]

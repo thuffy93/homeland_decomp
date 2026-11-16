@@ -35,6 +35,13 @@ automatically to run the Windows compilers.
 The build splits the original binaries, relinks them, and verifies every output against
 `config/GHEE91/build.sha1`.
 
+## Progress
+
+After `ninja`, `python3 tools/progress.py` prints matched code, functions and complete units per
+module (`--units` lists the complete units). To log a commit, build it and run
+`python3 tools/progress.py --record`; this updates `progress/history.json`, which is committed.
+`--export DIR` writes `history.csv`, `modules.csv` and `units.csv` for the dashboard.
+
 ## Layout
 
 - `config/GHEE91/` — `config.yml`, plus per-module `symbols.txt` / `splits.txt`
