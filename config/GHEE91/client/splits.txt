@@ -574,19 +574,21 @@ client/StateCCPBindMenu.cpp:
 	.text       start:0x0003AD00 end:0x0003B28C
 	.ctors      start:0x00000160 end:0x00000164
 	.rodata     start:0x00025790 end:0x00025798
+	.data       start:0x00009758 end:0x000097E8
 	.bss        start:0x000460D0 end:0x00046128
 
 client/StateCCPEscaped.cpp:
 	.text       start:0x0003B28C end:0x0003B3BC
 	.ctors      start:0x00000164 end:0x00000168
 	.rodata     start:0x00025798 end:0x000257A0
+	.data       start:0x000097E8 end:0x00009878
 	.bss        start:0x00046128 end:0x00046180
 
 client/StateCCPHPZero.cpp:
 	.text       start:0x0003B3BC end:0x0003B62C
 	.ctors      start:0x00000168 end:0x0000016C
 	.rodata     start:0x000257A0 end:0x000257A8
-	.data       start:0x00009758 end:0x000098D0
+	.data       start:0x00009878 end:0x000098D0
 	.bss        start:0x00046180 end:0x000461D8
 
 client/StateCCPEvent.cpp:
@@ -793,44 +795,49 @@ client/MotionStateCCSpellAbsorbReflected.cpp:
 	.text       start:0x00041AC0 end:0x00041C28
 	.ctors      start:0x000001E4 end:0x000001E8
 	.rodata     start:0x00025A90 end:0x00025A98
+	.data       start:0x0000ACE0 end:0x0000AD88
 	.bss        start:0x00047078 end:0x000470D0
 
 client/MotionStateCCFearsomeBlocked.cpp:
 	.text       start:0x00041C28 end:0x00041E90
 	.ctors      start:0x000001E8 end:0x000001EC
 	.rodata     start:0x00025A98 end:0x00025AA0
-	.data       start:0x0000ACE0 end:0x0000AE68
+	.data       start:0x0000AD88 end:0x0000AE68
 	.bss        start:0x000470D0 end:0x00047128
 
 client/MotionStateCCDodged.cpp:
 	.text       start:0x00041E90 end:0x0004212C
 	.ctors      start:0x000001EC end:0x000001F0
 	.rodata     start:0x00025AA0 end:0x00025AC8
+	.data       start:0x0000AE68 end:0x0000AF38
 	.bss        start:0x00047128 end:0x00047180
 
 client/MotionStateCCGuardStart.cpp:
 	.text       start:0x0004212C end:0x000422D8
 	.ctors      start:0x000001F0 end:0x000001F4
 	.rodata     start:0x00025AC8 end:0x00025AD0
+	.data       start:0x0000AF38 end:0x0000B010
 	.bss        start:0x00047180 end:0x000471D8
 
 client/MotionStateCCPhAddExpMoney.cpp:
 	.text       start:0x000422D8 end:0x0004254C
 	.ctors      start:0x000001F4 end:0x000001F8
 	.rodata     start:0x00025AD0 end:0x00025AD8
+	.data       start:0x0000B010 end:0x0000B0E8
 	.bss        start:0x000471D8 end:0x00047230
 
 client/MotionStateCCPhImbibeItem.cpp:
 	.text       start:0x0004254C end:0x000426D0
 	.ctors      start:0x000001F8 end:0x000001FC
 	.rodata     start:0x00025AD8 end:0x00025AE0
+	.data       start:0x0000B0E8 end:0x0000B188
 	.bss        start:0x00047230 end:0x00047288
 
 client/MotionStateCCPhRevealForce.cpp:
 	.text       start:0x000426D0 end:0x000429A0
 	.ctors      start:0x000001FC end:0x00000200
 	.rodata     start:0x00025AE0 end:0x00025B08
-	.data       start:0x0000AE68 end:0x0000B1C8
+	.data       start:0x0000B188 end:0x0000B1C8
 	.bss        start:0x00047288 end:0x000472E0
 
 client/MotionStateCCFeatField.cpp:
@@ -851,19 +858,21 @@ client/MotionStateCCParamChanged.cpp:
 	.text       start:0x000438D4 end:0x00043B94
 	.ctors      start:0x00000208 end:0x0000020C
 	.rodata     start:0x00025B78 end:0x00025B80
+	.data       start:0x0000B4E0 end:0x0000B5B8
 	.bss        start:0x00047AA8 end:0x00047B00
 
 client/MotionStateCCParamNotChanged.cpp:
 	.text       start:0x00043B94 end:0x00043D1C
 	.ctors      start:0x0000020C end:0x00000210
 	.rodata     start:0x00025B80 end:0x00025B88
+	.data       start:0x0000B5B8 end:0x0000B660
 	.bss        start:0x00047B00 end:0x00047B58
 
 client/MotionStateCCMissCast.cpp:
 	.text       start:0x00043D1C end:0x00043F84
 	.ctors      start:0x00000210 end:0x00000214
 	.rodata     start:0x00025B88 end:0x00025B90
-	.data       start:0x0000B4E0 end:0x0000B738
+	.data       start:0x0000B660 end:0x0000B738
 	.bss        start:0x00047B58 end:0x00047BB0
 
 client/MotionStateCCSmallJump.cpp:
@@ -884,38 +893,42 @@ client/MotionStateCCFeatRedirectCreature.cpp:
 	.text       start:0x00044854 end:0x00044A0C
 	.ctors      start:0x0000021C end:0x00000220
 	.rodata     start:0x00025BF0 end:0x00025BF8
+	.data       start:0x0000B878 end:0x0000B9E8
 	.bss        start:0x00047C60 end:0x00047CB8
 
 client/MotionStateCCFeatWarp.cpp:
 	.text       start:0x00044A0C end:0x00044DDC
 	.ctors      start:0x00000220 end:0x00000224
 	.rodata     start:0x00025BF8 end:0x00025C48
+	.data       start:0x0000B9E8 end:0x0000BB50
 	.bss        start:0x00047CB8 end:0x00047D10
 
 client/MotionStateCCPlasmaDash.cpp:
 	.text       start:0x00044DDC end:0x000454AC
 	.ctors      start:0x00000224 end:0x00000228
 	.rodata     start:0x00025C48 end:0x00025C88
-	.data       start:0x0000B878 end:0x0000BC28
+	.data       start:0x0000BB50 end:0x0000BC28
 	.bss        start:0x00047D10 end:0x00047D68
 
 client/MotionStateCCPWarp.cpp:
 	.text       start:0x000454AC end:0x00045718
 	.ctors      start:0x00000228 end:0x0000022C
 	.rodata     start:0x00025C88 end:0x00025C90
+	.data       start:0x0000BC28 end:0x0000BCC0
 	.bss        start:0x00047D68 end:0x00047DC0
 
 client/MotionStateCSPReturn.cpp:
 	.text       start:0x00045718 end:0x000458A0
 	.ctors      start:0x0000022C end:0x00000230
 	.rodata     start:0x00025C90 end:0x00025CA0
+	.data       start:0x0000BCC0 end:0x0000BD60
 	.bss        start:0x00047DC0 end:0x00047E18
 
 client/MotionStateCCMES.cpp:
 	.text       start:0x000458A0 end:0x00045AA4
 	.ctors      start:0x00000230 end:0x00000234
 	.rodata     start:0x00025CA0 end:0x00025CA8
-	.data       start:0x0000BC28 end:0x0000BDF8
+	.data       start:0x0000BD60 end:0x0000BDF8
 	.bss        start:0x00047E18 end:0x00047E70
 
 client/MotionStateCCAction.cpp:
@@ -981,43 +994,49 @@ client/MotionStateCCFeatThroughWall.cpp:
 	.text       start:0x000487E8 end:0x00048BB8
 	.ctors      start:0x00000258 end:0x0000025C
 	.rodata     start:0x00025F78 end:0x00025F88
+	.data       start:0x0000CF38 end:0x0000D0A8
 	.bss        start:0x00048188 end:0x000481E0
 
 client/MotionStateCCSpellBlast.cpp:
 	.text       start:0x00048BB8 end:0x00048DB4
 	.ctors      start:0x0000025C end:0x00000260
 	.rodata     start:0x00025F88 end:0x00025F90
+	.data       start:0x0000D0A8 end:0x0000D210
 	.bss        start:0x000481E0 end:0x00048238
 
 client/MotionStateCCSpellFrost.cpp:
 	.text       start:0x00048DB4 end:0x00048FEC
 	.ctors      start:0x00000260 end:0x00000264
 	.rodata     start:0x00025F90 end:0x00025FA8
+	.data       start:0x0000D210 end:0x0000D378
 	.bss        start:0x00048238 end:0x00048290
 
 client/MotionStateCCSpellFire.cpp:
 	.text       start:0x00048FEC end:0x00049324
 	.ctors      start:0x00000264 end:0x00000268
 	.rodata     start:0x00025FA8 end:0x00025FF8
+	.data       start:0x0000D378 end:0x0000D4E0
 	.bss        start:0x00048290 end:0x000482E8
 
 client/MotionStateCCSpellAbsorb.cpp:
 	.text       start:0x00049324 end:0x00049944
 	.ctors      start:0x00000268 end:0x0000026C
 	.rodata     start:0x00025FF8 end:0x00026028
+	.data       start:0x0000D4E0 end:0x0000D648
 	.bss        start:0x000482E8 end:0x00048340
 
 client/MotionStateCCSpellPlasmaDash.cpp:
 	.text       start:0x00049944 end:0x00049AE8
 	.ctors      start:0x0000026C end:0x00000270
 	.rodata     start:0x00026028 end:0x00026030
+	.data       start:0x0000D648 end:0x0000D7B8
 	.bss        start:0x00048340 end:0x00048398
 
 client/MotionStateCCSpellDevilCurse.cpp:
 	.text       start:0x00049AE8 end:0x00049DFC
 	.ctors      start:0x00000270 end:0x00000274
 	.rodata     start:0x00026030 end:0x00026048
-	.data       start:0x0000CF38 end:0x0000D928
+	.data       start:0x0000D7B8 end:0x0000D928
 	.bss        start:0x00048398 end:0x000483F0
 
 client/MotionStateCCSpellDoppelganger.cpp:
@@ -1072,26 +1091,28 @@ client/MotionStateCCFeatBlock.cpp:
 	.text       start:0x0004BF0C end:0x0004C0C8
 	.ctors      start:0x00000290 end:0x00000294
 	.rodata     start:0x00026180 end:0x00026188
+	.data       start:0x0000E018 end:0x0000E180
 	.bss        start:0x000487C0 end:0x00048818
 
 client/MotionStateCCFeatUnfailingAttack.cpp:
 	.text       start:0x0004C0C8 end:0x0004C31C
 	.ctors      start:0x00000294 end:0x00000298
 	.rodata     start:0x00026188 end:0x00026190
-	.data       start:0x0000E018 end:0x0000E2F0
+	.data       start:0x0000E180 end:0x0000E2F0
 	.bss        start:0x00048818 end:0x00048870
 
 client/MotionStateCCFeatExploitToRecover.cpp:
 	.text       start:0x0004C31C end:0x0004C574
 	.ctors      start:0x00000298 end:0x0000029C
 	.rodata     start:0x00026190 end:0x000261A8
+	.data       start:0x0000E2F0 end:0x0000E460
 	.bss        start:0x00048870 end:0x000488C8
 
 client/MotionStateCCFeatExploitToRevival.cpp:
 	.text       start:0x0004C574 end:0x0004C768
 	.ctors      start:0x0000029C end:0x000002A0
 	.rodata     start:0x000261A8 end:0x000261B0
-	.data       start:0x0000E2F0 end:0x0000E5D0
+	.data       start:0x0000E460 end:0x0000E5D0
 	.bss        start:0x000488C8 end:0x00048920
 
 client/MotionStateCCFeatExploitToRecoverLifePow.cpp:
@@ -1147,13 +1168,14 @@ client/MotionStateCCFeatHeal.cpp:
 	.text       start:0x0004E114 end:0x0004E468
 	.ctors      start:0x000002BC end:0x000002C0
 	.rodata     start:0x000262E0 end:0x00026300
+	.data       start:0x0000EFF0 end:0x0000F158
 	.bss        start:0x00048B88 end:0x00048BE0
 
 client/MotionStateCCFeatConceal.cpp:
 	.text       start:0x0004E468 end:0x0004E618
 	.ctors      start:0x000002C0 end:0x000002C4
 	.rodata     start:0x00026300 end:0x00026308
-	.data       start:0x0000EFF0 end:0x0000F2C0
+	.data       start:0x0000F158 end:0x0000F2C0
 	.bss        start:0x00048BE0 end:0x00048C38
 
 client/MotionStateCCFeatBlowAround.cpp:
@@ -1167,13 +1189,14 @@ client/MotionStateCCFeatColdBreathRemotely.cpp:
 	.text       start:0x0004E884 end:0x0004EBBC
 	.ctors      start:0x000002C8 end:0x000002CC
 	.rodata     start:0x00026340 end:0x00026368
+	.data       start:0x0000F428 end:0x0000F598
 	.bss        start:0x00048C90 end:0x00048CE8
 
 client/MotionStateCCFeatZapWidely.cpp:
 	.text       start:0x0004EBBC end:0x0004ED68
 	.ctors      start:0x000002CC end:0x000002D0
 	.rodata     start:0x00026368 end:0x00026370
-	.data       start:0x0000F428 end:0x0000F700
+	.data       start:0x0000F598 end:0x0000F700
 	.bss        start:0x00048CE8 end:0x00048D40
 
 client/MotionStateCCFeatBarrage.cpp:
@@ -1215,13 +1238,14 @@ client/MotionStateCCFeatSlashAround.cpp:
 	.text       start:0x00050908 end:0x00050BD0
 	.ctors      start:0x000002E4 end:0x000002E8
 	.rodata     start:0x000264D8 end:0x000264E0
+	.data       start:0x0000FE28 end:0x0000FF98
 	.bss        start:0x00048EF8 end:0x00048F50
 
 client/MotionStateCCFeatDivide.cpp:
 	.text       start:0x00050BD0 end:0x00050E40
 	.ctors      start:0x000002E8 end:0x000002EC
 	.rodata     start:0x000264E0 end:0x000264E8
-	.data       start:0x0000FE28 end:0x00010230
+	.data       start:0x0000FF98 end:0x00010230
 	.bss        start:0x00048F50 end:0x00048FA8
 
 client/MotionStateCCDivideMove.cpp:
@@ -1234,25 +1258,28 @@ client/MotionStateCCFeatExchangeLife.cpp:
 	.text       start:0x00051124 end:0x00051390
 	.ctors      start:0x000002F0 end:0x000002F4
 	.rodata     start:0x000264F8 end:0x00026510
+	.data       start:0x00010230 end:0x000103A0
 	.bss        start:0x00049000 end:0x00049058
 
 client/MotionStateCCFeatEarthquake.cpp:
 	.text       start:0x00051390 end:0x000516F8
 	.ctors      start:0x000002F4 end:0x000002F8
 	.rodata     start:0x00026510 end:0x00026550
+	.data       start:0x000103A0 end:0x00010508
 	.bss        start:0x00049058 end:0x000490B0
 
 client/MotionStateCCFeatHighJumpKick.cpp:
 	.text       start:0x000516F8 end:0x00051FC0
 	.ctors      start:0x000002F8 end:0x000002FC
 	.rodata     start:0x00026550 end:0x00026630
+	.data       start:0x00010508 end:0x00010678
 	.bss        start:0x000490B0 end:0x00049108
 
 client/MotionStateCCFeatTeletransport.cpp:
 	.text       start:0x00051FC0 end:0x00052288
 	.ctors      start:0x000002FC end:0x00000300
 	.rodata     start:0x00026630 end:0x00026648
-	.data       start:0x00010230 end:0x000107F8
+	.data       start:0x00010678 end:0x000107F8
 	.bss        start:0x00049108 end:0x00049160
 
 client/MotionStateCCUseItem.cpp:
@@ -1350,25 +1377,28 @@ client/StateCMonsterMove.cpp:
 	.text       start:0x00054EE4 end:0x00054FD4
 	.ctors      start:0x00000334 end:0x00000338
 	.rodata     start:0x000267F8 end:0x00026800
+	.data       start:0x000116E8 end:0x00011778
 	.bss        start:0x000495D8 end:0x00049630
 
 client/StateCMonsterPreBind.cpp:
 	.text       start:0x00054FD4 end:0x000550C4
 	.ctors      start:0x00000338 end:0x0000033C
 	.rodata     start:0x00026800 end:0x00026808
+	.data       start:0x00011778 end:0x00011808
 	.bss        start:0x00049630 end:0x00049688
 
 client/StateCMonsterBind.cpp:
 	.text       start:0x000550C4 end:0x000551EC
 	.ctors      start:0x0000033C end:0x00000340
 	.rodata     start:0x00026808 end:0x00026810
+	.data       start:0x00011808 end:0x00011898
 	.bss        start:0x00049688 end:0x000496E0
 
 client/StateCMonsterBindEscape.cpp:
 	.text       start:0x000551EC end:0x00055370
 	.ctors      start:0x00000340 end:0x00000344
 	.rodata     start:0x00026810 end:0x00026818
-	.data       start:0x000116E8 end:0x00011928
+	.data       start:0x00011898 end:0x00011928
 	.bss        start:0x000496E0 end:0x00049738
 
 client/unk_055370.cpp:
@@ -1755,13 +1785,14 @@ client/MenuStrategyStatus.cpp:
 	.text       start:0x0006B6A0 end:0x0006BAFC
 	.ctors      start:0x00000424 end:0x00000428
 	.rodata     start:0x00036538 end:0x00036540
+	.data       start:0x00016600 end:0x00016658
 	.bss        start:0x0004CCE8 end:0x0004CD48
 
 client/MenuStrategyStatusMy.cpp:
 	.text       start:0x0006BAFC end:0x0006E350
 	.ctors      start:0x00000428 end:0x0000042C
 	.rodata     start:0x00036540 end:0x00036570
-	.data       start:0x00016600 end:0x00016B78
+	.data       start:0x00016658 end:0x00016B78
 	.bss        start:0x0004CD48 end:0x0004CDB8
 
 client/MenuStatusSub_Strategy.cpp:

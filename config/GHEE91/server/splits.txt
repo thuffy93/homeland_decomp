@@ -499,6 +499,7 @@ server/SPlayerNetIDArray.cpp:
 	.text       start:0x0002F5F0 end:0x0002F6FC
 	.ctors      start:0x00000130 end:0x00000134
 	.rodata     start:0x0001B1B8 end:0x0001B1C0
+	.data       start:0x00006130 end:0x000061C0
 	.bss        start:0x0004F908 end:0x0004F960
 
 server/unk_02F6FC.cpp:
@@ -517,7 +518,7 @@ server/SAccountPlayer.cpp:
 	.text       start:0x0002FB64 end:0x00035D48
 	.ctors      start:0x0000013C end:0x00000140
 	.rodata     start:0x0001B1D0 end:0x0001B1F0
-	.data       start:0x00006130 end:0x000065D8
+	.data       start:0x000061C0 end:0x000065D8
 	.bss        start:0x0004FA10 end:0x0004FC68
 
 server/SSubPlayer.cpp:
@@ -1048,13 +1049,14 @@ server/StateSCreatureNormal.cpp:
 	.text       start:0x0004C0E4 end:0x0004C360
 	.ctors      start:0x00000270 end:0x00000274
 	.rodata     start:0x0001DE08 end:0x0001DE10
+	.data       start:0x00008BE0 end:0x00008C78
 	.bss        start:0x00052708 end:0x00052760
 
 server/StateSCreatureDoAction.cpp:
 	.text       start:0x0004C360 end:0x0004CD38
 	.ctors      start:0x00000274 end:0x00000278
 	.rodata     start:0x0001DE10 end:0x0001DE18
-	.data       start:0x00008BE0 end:0x00008D30
+	.data       start:0x00008C78 end:0x00008D30
 	.bss        start:0x00052760 end:0x000527B8
 
 server/StateSCreatureAttack.cpp:
@@ -1131,25 +1133,28 @@ server/StateSPlayerEscaped.cpp:
 	.text       start:0x00050BB4 end:0x00050D64
 	.ctors      start:0x000002A0 end:0x000002A4
 	.rodata     start:0x0001E4D8 end:0x0001E4E0
+	.data       start:0x00009630 end:0x000096C8
 	.bss        start:0x00052C28 end:0x00052C80
 
 server/StateSPlayerWaitConnectHands.cpp:
 	.text       start:0x00050D64 end:0x00050F90
 	.ctors      start:0x000002A4 end:0x000002A8
 	.rodata     start:0x0001E4E0 end:0x0001E4E8
+	.data       start:0x000096C8 end:0x00009768
 	.bss        start:0x00052C80 end:0x00052CD8
 
 server/StateSPlayerWaitTurn.cpp:
 	.text       start:0x00050F90 end:0x000510F8
 	.ctors      start:0x000002A8 end:0x000002AC
 	.rodata     start:0x0001E4E8 end:0x0001E4F0
+	.data       start:0x00009768 end:0x00009800
 	.bss        start:0x00052CD8 end:0x00052D30
 
 server/StateSPlayerRequestConnectHands.cpp:
 	.text       start:0x000510F8 end:0x000519F0
 	.ctors      start:0x000002AC end:0x000002B0
 	.rodata     start:0x0001E4F0 end:0x0001E4F8
-	.data       start:0x00009630 end:0x00009930
+	.data       start:0x00009800 end:0x00009930
 	.bss        start:0x00052D30 end:0x00052D88
 
 server/MoveAlgorithm.cpp:
@@ -1163,13 +1168,14 @@ server/MoveAlgorithmNull.cpp:
 	.text       start:0x000533E4 end:0x00053518
 	.ctors      start:0x000002B4 end:0x000002B8
 	.rodata     start:0x0001EB58 end:0x0001EB60
+	.data       start:0x000099D0 end:0x00009A58
 	.bss        start:0x00052DE0 end:0x00052E38
 
 server/MoveAlgorithmWatch.cpp:
 	.text       start:0x00053518 end:0x0005370C
 	.ctors      start:0x000002B8 end:0x000002BC
 	.rodata     start:0x0001EB60 end:0x0001EB68
-	.data       start:0x000099D0 end:0x00009AE0
+	.data       start:0x00009A58 end:0x00009AE0
 	.bss        start:0x00052E38 end:0x00052E90
 
 server/MoveAlgorithmTowardPoint.cpp:
@@ -1911,13 +1917,14 @@ server/STechniqueFeatLeaveWorld.cpp:
 	.text       start:0x0008536C end:0x000854D0
 	.ctors      start:0x00000468 end:0x0000046C
 	.rodata     start:0x00022588 end:0x00022590
+	.data       start:0x0000DF90 end:0x0000E020
 	.bss        start:0x00058440 end:0x00058498
 
 server/STechniqueFeatMeditate.cpp:
 	.text       start:0x000854D0 end:0x00085700
 	.ctors      start:0x0000046C end:0x00000470
 	.rodata     start:0x00022590 end:0x00022598
-	.data       start:0x0000DF90 end:0x0000E0B0
+	.data       start:0x0000E020 end:0x0000E0B0
 	.bss        start:0x00058498 end:0x000584F0
 
 server/STechniqueFeatNormalizeBeam.cpp:
@@ -1959,19 +1966,21 @@ server/STechniqueFeatProvideInt.cpp:
 	.text       start:0x0008634C end:0x00086988
 	.ctors      start:0x00000484 end:0x00000488
 	.rodata     start:0x000225D0 end:0x000225F0
+	.data       start:0x0000E3E0 end:0x0000E5A8
 	.bss        start:0x000586A8 end:0x00058700
 
 server/STechniqueFeatProvidePow.cpp:
 	.text       start:0x00086988 end:0x00086B80
 	.ctors      start:0x00000488 end:0x0000048C
 	.rodata     start:0x000225F0 end:0x000225F8
+	.data       start:0x0000E5A8 end:0x0000E688
 	.bss        start:0x00058700 end:0x00058758
 
 server/STechniqueFeatRelocatorThrow.cpp:
 	.text       start:0x00086B80 end:0x00087050
 	.ctors      start:0x0000048C end:0x00000490
 	.rodata     start:0x000225F8 end:0x00022618
-	.data       start:0x0000E3E0 end:0x0000E720
+	.data       start:0x0000E688 end:0x0000E720
 	.bss        start:0x00058758 end:0x000587B0
 
 server/STechniqueFeatRemoteAttack.cpp:
@@ -2097,13 +2106,14 @@ server/STechniqueFeatSubPlayerReturn.cpp:
 	.text       start:0x0008BA58 end:0x0008BCA0
 	.ctors      start:0x000004D4 end:0x000004D8
 	.rodata     start:0x00023458 end:0x00023460
+	.data       start:0x0000F140 end:0x0000F1D8
 	.bss        start:0x00058D88 end:0x00058DE0
 
 server/STechniqueFeatTeleTransport.cpp:
 	.text       start:0x0008BCA0 end:0x0008BF24
 	.ctors      start:0x000004D8 end:0x000004DC
 	.rodata     start:0x00023460 end:0x00023468
-	.data       start:0x0000F140 end:0x0000F268
+	.data       start:0x0000F1D8 end:0x0000F268
 	.bss        start:0x00058DE0 end:0x00058E38
 
 server/STechniqueFeatThroughWall.cpp:
@@ -2972,6 +2982,7 @@ server/Creature.cpp:
 	.text       start:0x000E37D8 end:0x000E6B44
 	.ctors      start:0x000006EC end:0x000006F0
 	.rodata     start:0x0003CCE8 end:0x0003CDD0
+	.data       start:0x00017168 end:0x00017210
 	.bss        start:0x000BD320 end:0x000BD378
 
 server/unk_0E6B44.cpp:
@@ -3008,7 +3019,7 @@ server/MenuGodTechChaseStrategy.cpp:
 	.text       start:0x000E79D4 end:0x000E8184
 	.ctors      start:0x00000704 end:0x00000708
 	.rodata     start:0x0003CDF8 end:0x0003CE58
-	.data       start:0x00017168 end:0x00019A78
+	.data       start:0x00017210 end:0x00019A78
 	.bss        start:0x000BD730 end:0x000BD788
 
 server/mpsGameObject.cpp:
