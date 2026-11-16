@@ -9,8 +9,6 @@
 // mpsStream on local loopback queues (unk_01A960.cpp). Placeholder name.
 class NetMessage {
 public:
-    NetMessage* BeginSend();
-    u8 EndSend();
     u8 WriteS8(s8 value);
     u8 WriteU8(u8 value);
     u8 WriteS16(s16 value);
@@ -24,5 +22,11 @@ public:
     void ReadU16(u16* out);
     void ReadU32(u32* out);
 };
+
+// Session API of the message-passing ("mps") layer. Sessions are 1-based
+// handles; mpsBeginSend returns the session's outgoing message buffer and
+// mpsEndSend queues it for sending.
+NetMessage* mpsBeginSend(u32 session);
+u8 mpsEndSend(u32 session);
 
 #endif

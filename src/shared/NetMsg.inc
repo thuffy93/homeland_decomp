@@ -17,7 +17,7 @@ public:
     virtual void Unk28();
 
     /* 0x018 */ u8 unk18[4];
-    /* 0x01C */ NetMessage* mConn;
+    /* 0x01C */ u32 mSession; // mps session handle, 0 if none
     /* 0x020 */ u8 unk20[0x106];
     /* 0x126 */ s8 mClosing;
 };
@@ -39,21 +39,21 @@ static u8 sNetMsgFlag;
 
 u8 NetMsgBegin(u16 id) {
     CSocketPS* sock = &gSocketPS;
-    NetMessage* conn = sock->mConn;
-    if (conn == NULL || sock->mClosing || !sock->IsConnected()) {
+    u32 session = sock->mSession;
+    if (session == 0 || sock->mClosing || !sock->IsConnected()) {
         return 0;
     }
-    sMsg = conn->BeginSend();
+    sMsg = mpsBeginSend(session);
     sMsgId = id;
     sMsg->WriteU16(id);
     return 1;
 }
 
 void NetMsgEnd() {
-    if (gSocketPS.mConn == NULL) {
+    if (gSocketPS.mSession == 0) {
         while (true) {}
     }
-    gSocketPS.mConn->EndSend();
+    mpsEndSend(gSocketPS.mSession);
     sMsg = NULL;
 }
 
