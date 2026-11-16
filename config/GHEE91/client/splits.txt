@@ -1920,13 +1920,14 @@ client/CManualMsgRecver.cpp:
 	.text       start:0x0007E360 end:0x0007E4F8
 	.ctors      start:0x00000484 end:0x00000488
 	.rodata     start:0x00036868 end:0x00036870
+	.data       start:0x0001AF60 end:0x0001AFB8
 	.bss        start:0x00059120 end:0x00059178
 
 client/CSocketMS.cpp:
 	.text       start:0x0007E4F8 end:0x0007F704
 	.ctors      start:0x00000488 end:0x0000048C
 	.rodata     start:0x00036870 end:0x00036878
-	.data       start:0x0001AF60 end:0x0001B0F0
+	.data       start:0x0001AFB8 end:0x0001B0F0
 	.bss        start:0x00059178 end:0x000591D0
 
 client/CSocketMS_2.cpp:

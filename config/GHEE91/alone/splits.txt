@@ -2313,6 +2313,7 @@ alone/CManualMsgRecver.cpp:
 	.text       start:0x0009BAB0 end:0x0009BC48
 	.ctors      start:0x00000570 end:0x00000574
 	.rodata     start:0x0004A660 end:0x0004A668
+	.data       start:0x00021870 end:0x000218C8
 	.bss        start:0x00048DA8 end:0x00048E00
 
 alone/unk_09BC48.cpp:
@@ -2325,7 +2326,7 @@ alone/CZone.cpp:
 	.text       start:0x0009E40C end:0x0009EEF8
 	.ctors      start:0x00000578 end:0x0000057C
 	.rodata     start:0x0004A708 end:0x0004A710
-	.data       start:0x00021870 end:0x00021908
+	.data       start:0x000218C8 end:0x00021908
 	.bss        start:0x000496F8 end:0x00049788
 
 alone/unk_09EEF8.cpp:
