@@ -14,10 +14,23 @@ marked as such. Names in *italics* are placeholders (no RTTI).
 
 ## Layers (bottom to top)
 
-1. **Stream and cipher, main.dol and `mps*` classes.** `mpsStream`
-   (main.dol) writes typed values into a message buffer.
-   `mpsClientCipherManager` (client) owns the outgoing message and the cipher
-   that received bytes are fed through. *Not decompiled yet.*
+1. **Middleware library ("mt"/"mps").** In client it is one unsplit 42 KB
+   block (`client/mtStreamOutputBuffer.cpp`, 0xA1D68-0xAC32C), with no static
+   initializers to split on. Its RTTI names the classes:
+   `mtDynamicMemoryManager`, `mtStaticMemoryManager`, `mtStreamInputBuffer`,
+   `mtStreamOutputBuffer`, `mtNetStreamInputBuffer`,
+   `mtNetStreamOutputBuffer`, `mtCipherModule`, `mtBlowfishCipherModule`,
+   `mpsCipherManager`, `mpsCommunicationModule`, `mpsSendBuffer`,
+   `mpsReceiveBuffer` and `mpsPingManager`, plus a DHCP client and MSL
+   `basic_string`. The game-side wrapper is `mpsClientCipherManager`
+   (`client/mpsClientCipherManager.cpp`). *Neither is decompiled yet; the
+   facts below come from reading the assembly.*
+2. **Messages (`NetMessage`, placeholder name).** A byte buffer with a
+   cursor. Values are big-endian (client writes native order; main.dol's
+   `mpsStream` writes byte by byte, high byte first). Strings are
+   NUL-terminated. The session API takes 1-based session handles:
+   `mpsBeginSend(session)` returns the outgoing message, and
+   `mpsEndSend(session)` queues it.
 2. **`SocketBase`** (`src/shared/SocketBase.inc`, all three modules). Base of
    the sockets. It formats IPv4 addresses as dotted strings before calling the
    transport's `Connect`. It shows the error dialog (`NetErrorFrame`) after an
@@ -58,6 +71,33 @@ marked as such. Names in *italics* are placeholders (no RTTI).
    `Receive(data, size)`, which feeds every byte to the cipher manager (client)
    or the stream object (server).
 
+## Encryption
+
+- The cipher is **Blowfish with modified constants**. The P-array and
+  S-boxes are stored XOR 0xB2 and decoded on first use. The decoded tables
+  are the standard Blowfish constants with **every byte incremented by 1**
+  (P[0] = 0x25406B89 instead of 0x243F6A88). A stock Blowfish
+  implementation will not interoperate.
+- `mpsClientCipherManager` holds an `mpsCipherManager` (+0x4) and three
+  `mtBlowfishCipherModule`s (+0x34, +0x48, +0x5C).
+- **Handshake key.** `CNetStartupTask` passes `mpsClientCipherManager`'s init
+  a config whose key is the main.dol string **"abcdefgh"** (0x800E2E10, 8
+  bytes; a second copy at 0x800E2E1C is also passed). It is set on module
+  +0x34.
+- **Key exchange (receive side, `mpsCipherManager` vtable slot 3).** The
+  packet is decrypted with the handshake cipher, then parsed as: `u16
+  checksum`; `u16 n1` and `n1` bytes, which must equal a value this side
+  produced (an echo); `u16 n2` and `n2` bytes, the **session key**, passed to
+  `SetKey` on the session cipher; then a `u32` sequence seed. The checksum is
+  the XOR of the payload's 32-bit words, folded to 16 bits and byte-swapped.
+  The RNG is seeded from `OSGetTime`.
+- **Message-ID registry.** The init config also carries a table of 486
+  message IDs (client .rodata 0x4A7A0): 0x100-0x102, 0x104, 0x106-0x16E,
+  0x171-0x179 and 0x17B-0x2EA. It becomes a bitmap over [min, max]. The
+  table includes both senders' large-message IDs, so it lists the valid
+  game message IDs; whether the bitmap selects encryption or validity is
+  still open.
+
 ## Connecting
 
 - `CModeGameInit` (client) starts the network startup task, then shows either
@@ -71,7 +111,8 @@ marked as such. Names in *italics* are placeholders (no RTTI).
 
 ## Open questions
 
-- Byte order and field encoding inside `mpsStream` (main.dol).
-- What the cipher does, and its key exchange (`mpsClientCipherManager`).
+- The send side of the key exchange (what the client sends first) and the
+  packet framing below the message layer (`mpsSendBuffer`,
+  `mpsReceiveBuffer`, `mtNetStream*`).
 - The message ID table and handlers (`CSocketPS.cpp`, `SSocketMS*.cpp`).
 - How the world list was obtained before the official service shut down.
