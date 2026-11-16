@@ -1,4 +1,4 @@
-// 25 of 28 functions match (including the compiler-generated destructors of
+// 26 of 28 functions match (including the compiler-generated destructors of
 // the three global objects); see the NONMATCHING notes below.
 //
 // Client network root: owns the sockets and the startup task, configures the
@@ -289,12 +289,10 @@ bool NetIsUp() {
     return sNetStartupTask.mState == 2;
 }
 
-// NONMATCHING: the original forms &sNetConfig late and stores the first
-// field with stwu (one instruction shorter).
 static void LoadConfig() {
     memset(&sNetConfig, 0, sizeof(sNetConfig));
-    NetSettings* settings = &lbl_8017C848;
     sNetConfig.unk0 = 0;
+    NetSettings* settings = &lbl_8017C848;
     sNetConfig.unk4 = 0;
     sNetConfig.unk8 = settings->unkC;
     sNetConfig.unk3C = settings->unk4;
