@@ -85,13 +85,49 @@ marked as such. Names in *italics* are placeholders (no RTTI).
   a config whose key is the main.dol string **"abcdefgh"** (0x800E2E10, 8
   bytes; a second copy at 0x800E2E1C is also passed). It is set on module
   +0x34.
-- **Key exchange (receive side, `mpsCipherManager` vtable slot 3).** The
-  packet is decrypted with the handshake cipher, then parsed as: `u16
-  checksum`; `u16 n1` and `n1` bytes, which must equal a value this side
-  produced (an echo); `u16 n2` and `n2` bytes, the **session key**, passed to
-  `SetKey` on the session cipher; then a `u32` sequence seed. The checksum is
-  the XOR of the payload's 32-bit words, folded to 16 bits and byte-swapped.
-  The RNG is seeded from `OSGetTime`.
+- **Cipher mode.** ECB. The plaintext is zero-padded to a multiple of 8
+  bytes, and each 32-bit half of a block is byte-swapped before and after the
+  block cipher (the little-endian convention common in PC Blowfish code). The
+  key schedule looks standard; byte order inside it is not yet verified.
+- **Key storage.** `mtCipherModule` keeps its key XOR 0x17 in memory.
+  `SetKey` (vtable 0x10) stores it that way and `GetKey` (0x14) returns the
+  plain bytes.
+- **Modules** (from `mpsCipherManager`'s init):
+
+  | Field | `mpsClientCipherManager` member | Key |
+  |---|---|---|
+  | +0x4 handshake | +0x34 | "abcdefgh" |
+  | +0x8 client key | +0x5C | 16 bytes chosen by the client (RNG seeded from `OSGetTime`) |
+  | +0xC session key | +0x48 | 16 bytes received from the server |
+
+## Packets
+
+All multi-byte fields are big-endian. Every packet starts with a 16-bit
+**checksum**: XOR all 32-bit big-endian words of the bytes after the
+checksum (a trailing partial word is XORed bytewise into the top bytes),
+fold to 16 bits (`hi ^ lo`), then byte-swap.
+
+- **Client hello** (`mpsCipherManager` vtable 0xC, `fn_3_A6894`), encrypted
+  with the handshake key:
+  `u16 checksum | u16 n | n bytes client key | u32 sequence` (the sequence
+  starts at 1).
+- **Server reply** (handled by vtable 0x14, `fn_3_A5DC4`), decrypted with the
+  handshake key:
+  `u16 checksum | u16 n1 | n1 bytes (must equal the client key) | u16 n2 |
+  n2 bytes session key | u32 sequence`. The session key is set on the
+  session-key module.
+- **Data packet out** (vtable 0x1C, `fn_3_A588C`), encrypted with the
+  **client key**:
+  `u16 checksum | u32 sequence | u16 length | length bytes payload`. The
+  sequence increments per packet; past 0x80000000 a wrap flag is set.
+- **Data packet in** (vtable 0x20, `fn_3_A55DC`), decrypted with the
+  **session key**, same layout. Packets whose sequence is not greater than
+  the last accepted one are dropped (replay protection), as are bad
+  checksums and lengths.
+
+The payload is a message as written by `NetMsg` (see above): `u16 id`, then
+the fields.
+
 - **Message-ID registry.** The init config also carries a table of 486
   message IDs (client .rodata 0x4A7A0): 0x100-0x102, 0x104, 0x106-0x16E,
   0x171-0x179 and 0x17B-0x2EA. It becomes a bitmap over [min, max]. The
@@ -112,8 +148,10 @@ marked as such. Names in *italics* are placeholders (no RTTI).
 
 ## Open questions
 
-- The send side of the key exchange (what the client sends first) and the
-  packet framing below the message layer (`mpsSendBuffer`,
-  `mpsReceiveBuffer`, `mtNetStream*`).
+- Framing below the encrypted packets (`mpsSendBuffer`, `mpsReceiveBuffer`,
+  `mtNetStream*`): transport (TCP or UDP), length prefixes, and whether
+  several messages share one packet.
+- Byte order inside the Blowfish key schedule (verify against a capture or
+  by emulation).
 - The message ID table and handlers (`CSocketPS.cpp`, `SSocketMS*.cpp`).
 - How the world list was obtained before the official service shut down.
