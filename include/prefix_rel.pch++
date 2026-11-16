@@ -3,5 +3,5 @@
 #include "types.h"
 // REL TUs reserve 0x28 more bytes of zero-initialized .bss above the header
 // statics than DOL TUs do; placeholder until the real declaration is known.
-static u8 sUnkRelPrefixData[0x28];
+static u8 sUnkRelPrefixData[0x25];
 #include "prefix.pch++"
