@@ -1506,6 +1506,7 @@ client/unk_05C670.cpp:
 	.text       start:0x0005C670 end:0x0005C7B0
 	.ctors      start:0x00000394 end:0x00000398
 	.rodata     start:0x00034FE0 end:0x00034FE8
+	.data       start:0x00014800 end:0x00014820
 	.bss        start:0x00049FA0 end:0x00049FF8
 
 client/unk_05C7B0.cpp:
@@ -1536,7 +1537,7 @@ client/CModeGameInit.cpp:
 	.text       start:0x0005CE38 end:0x0005D9C8
 	.ctors      start:0x000003A8 end:0x000003AC
 	.rodata     start:0x00036390 end:0x00036398
-	.data       start:0x00014800 end:0x00014870
+	.data       start:0x00014820 end:0x00014870
 	.bss        start:0x0004A158 end:0x0004A1B0
 
 client/CModeGameMoveZone.cpp:

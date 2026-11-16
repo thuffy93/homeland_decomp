@@ -16,6 +16,7 @@ public:
 
     void UpdateFlowA();
     void UpdateFlowB();
+    static void OnNetStartup(CModeGameInit* self, bool ok); // client only
 
     static CModeGameInit* sInstance;
 
