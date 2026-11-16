@@ -23,13 +23,14 @@ start/PackDiscLoader.cpp:
 	.text       start:0x000002C0 end:0x00000690
 	.ctors      start:0x00000008 end:0x0000000C
 	.rodata     start:0x00000010 end:0x00000018
+	.data       start:0x00000000 end:0x00000040
 	.bss        start:0x000000B0 end:0x00000108
 
 start/Mode.cpp:
 	.text       start:0x00000690 end:0x00000850
 	.ctors      start:0x0000000C end:0x00000010
 	.rodata     start:0x00000018 end:0x00000020
-	.data       start:0x00000000 end:0x00000070
+	.data       start:0x00000040 end:0x00000070
 	.bss        start:0x00000108 end:0x00000160
 
 start/unk_000850.cpp:
@@ -73,6 +74,7 @@ start/SerLoader.cpp:
 	.text       start:0x0000169C end:0x000017C8
 	.ctors      start:0x00000028 end:0x0000002C
 	.rodata     start:0x00003A70 end:0x00003A78
+	.data       start:0x000000C0 end:0x00000110
 	.bss        start:0x00000F48 end:0x00000FA0
 
 start/unk_0017C8.cpp:
@@ -91,14 +93,14 @@ start/ModeStartSelectPlayData.cpp:
 	.text       start:0x00001BD0 end:0x00002D1C
 	.ctors      start:0x00000034 end:0x00000038
 	.rodata     start:0x00003A88 end:0x00003AD0
-	.data       start:0x000000C0 end:0x000002B0
+	.data       start:0x00000110 end:0x000002D8
 	.bss        start:0x00001050 end:0x00001418
 
 start/ModeStartLoadPlayData.cpp:
 	.text       start:0x00002D1C end:0x00003358
 	.ctors      start:0x00000038 end:0x0000003C
 	.rodata     start:0x00003AD0 end:0x00003AD8
-	.data       start:0x000002B0 end:0x000003D8
+	.data       start:0x000002D8 end:0x000003D8
 	.bss        start:0x00001418 end:0x00001478
 
 start/ModeStartCreatePlayData.cpp:
@@ -119,20 +121,21 @@ start/FramePlayDataInfo_2.cpp:
 	.text       start:0x00005B5C end:0x00005DE8
 	.ctors      start:0x00000044 end:0x00000048
 	.rodata     start:0x00003D10 end:0x00003D28
-	.data       start:0x00000598 end:0x000005C0
+	.data       start:0x00000598 end:0x00000600
 	.bss        start:0x000016F8 end:0x00001750
 
-start/unk_005DE8.cpp:
+start/TaskManager_2.cpp:
 	.text       start:0x00005DE8 end:0x00005FE0
 	.ctors      start:0x00000048 end:0x0000004C
 	.rodata     start:0x00003D28 end:0x00003D30
+	.data       start:0x00000600 end:0x000006F0
 	.bss        start:0x00001750 end:0x000017E0
 
 start/StartTaskDrawManager.cpp:
 	.text       start:0x00005FE0 end:0x00006200
 	.ctors      start:0x0000004C end:0x00000050
 	.rodata     start:0x00003D30 end:0x00003D44
-	.data       start:0x000005C0 end:0x00000808
+	.data       start:0x000006F0 end:0x00000808
 	.bss        start:0x000017E0 end:0x00001870
 
 start/unk_006200.cpp:

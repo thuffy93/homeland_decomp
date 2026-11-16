@@ -23,19 +23,21 @@ alone/PackDiscLoader.cpp:
 	.text       start:0x000002DC end:0x000006AC
 	.ctors      start:0x00000008 end:0x0000000C
 	.rodata     start:0x00000010 end:0x00000018
+	.data       start:0x00000000 end:0x00000040
 	.bss        start:0x000000B0 end:0x00000108
 
 alone/Mode.cpp:
 	.text       start:0x000006AC end:0x00000870
 	.ctors      start:0x0000000C end:0x00000010
 	.rodata     start:0x00000018 end:0x00000020
-	.data       start:0x00000000 end:0x00000070
+	.data       start:0x00000040 end:0x00000070
 	.bss        start:0x00000108 end:0x00000160
 
 alone/ModeState.cpp:
 	.text       start:0x00000870 end:0x000009FC
 	.ctors      start:0x00000010 end:0x00000014
 	.rodata     start:0x00000020 end:0x00000028
+	.data       start:0x00000070 end:0x000000D8
 	.bss        start:0x00000160 end:0x000001C0
 
 alone/unk_0009FC.cpp:
@@ -48,7 +50,7 @@ alone/ModeReset.cpp:
 	.text       start:0x000010F0 end:0x00001434
 	.ctors      start:0x00000018 end:0x0000001C
 	.rodata     start:0x00000030 end:0x00000038
-	.data       start:0x00000070 end:0x00000128
+	.data       start:0x000000D8 end:0x00000128
 	.bss        start:0x00000C40 end:0x00000C98
 
 alone/TaskManager.cpp:
@@ -155,14 +157,14 @@ alone/FrameNetWait_2.cpp:
 	.text       start:0x00004504 end:0x0000488C
 	.ctors      start:0x0000005C end:0x00000060
 	.rodata     start:0x000098F8 end:0x00009900
-	.data       start:0x000049F0 end:0x000049F8
+	.data       start:0x000049F0 end:0x00004A70
 	.bss        start:0x00001620 end:0x00001678
 
 alone/MenuText_Strategy.cpp:
 	.text       start:0x0000488C end:0x00004DC8
 	.ctors      start:0x00000060 end:0x00000064
 	.rodata     start:0x00009900 end:0x00009908
-	.data       start:0x000049F8 end:0x00004B08
+	.data       start:0x00004A70 end:0x00004B08
 	.bss        start:0x00001678 end:0x000016D0
 
 alone/MenuNumber_Strategy.cpp:
@@ -176,13 +178,14 @@ alone/MenuSpiral.cpp:
 	.text       start:0x00005640 end:0x0000584C
 	.ctors      start:0x00000068 end:0x0000006C
 	.rodata     start:0x00009940 end:0x00009948
+	.data       start:0x00004BA8 end:0x00004BF0
 	.bss        start:0x00001728 end:0x00001780
 
 alone/MenuChargeSheetStrategy.cpp:
 	.text       start:0x0000584C end:0x00005CC4
 	.ctors      start:0x0000006C end:0x00000070
 	.rodata     start:0x00009948 end:0x00009958
-	.data       start:0x00004BA8 end:0x00004C48
+	.data       start:0x00004BF0 end:0x00004C90
 	.bss        start:0x00001780 end:0x000017D8
 
 alone/MenuFrameChargeSheet.cpp:
@@ -195,20 +198,21 @@ alone/MenuFrameSpiral.cpp:
 	.text       start:0x00005DB4 end:0x00007930
 	.ctors      start:0x00000074 end:0x00000078
 	.rodata     start:0x00009960 end:0x00009A40
-	.data       start:0x00004C48 end:0x00004CC0
+	.data       start:0x00004C90 end:0x00004D18
 	.bss        start:0x00001830 end:0x00001910
 
 alone/MenuFrameChargeSheet_2.cpp:
 	.text       start:0x00007930 end:0x00007E40
 	.ctors      start:0x00000078 end:0x0000007C
 	.rodata     start:0x00009A40 end:0x00009A58
+	.data       start:0x00004D18 end:0x00004E28
 	.bss        start:0x00001910 end:0x00001968
 
 alone/Balloon.cpp:
 	.text       start:0x00007E40 end:0x0000AE94
 	.ctors      start:0x0000007C end:0x00000080
 	.rodata     start:0x00009A58 end:0x00009D20
-	.data       start:0x00004CC0 end:0x00004E70
+	.data       start:0x00004E28 end:0x00004E70
 	.bss        start:0x00001968 end:0x00001A18
 
 alone/unk_00AE94.cpp:
@@ -325,18 +329,21 @@ alone/CAbio.cpp:
 	.text       start:0x0000D62C end:0x00010E38
 	.ctors      start:0x000000C8 end:0x000000CC
 	.rodata     start:0x00017FC0 end:0x00018030
+	.data       start:0x00005E98 end:0x000090D0
 	.bss        start:0x000020F0 end:0x00002148
 
 alone/unk_010E38.cpp:
 	.text       start:0x00010E38 end:0x000115CC
 	.ctors      start:0x000000CC end:0x000000D0
 	.rodata     start:0x00018030 end:0x00018038
+	.data       start:0x000090D0 end:0x000090F0
 	.bss        start:0x00002148 end:0x000022A0
 
-alone/unk_0115CC.cpp:
+alone/TargetFilter.cpp:
 	.text       start:0x000115CC end:0x00012288
 	.ctors      start:0x000000D0 end:0x000000D4
 	.rodata     start:0x00018038 end:0x00018040
+	.data       start:0x000090F0 end:0x00009420
 	.bss        start:0x000022A0 end:0x000022F8
 
 alone/TargetFilterBind.cpp:
@@ -391,6 +398,7 @@ alone/TargetFilterGarlic.cpp:
 	.text       start:0x000136DC end:0x00013970
 	.ctors      start:0x000000F4 end:0x000000F8
 	.rodata     start:0x00018088 end:0x00018090
+	.data       start:0x00009420 end:0x00009470
 	.bss        start:0x000025B8 end:0x00002610
 
 alone/unk_013970.cpp:
@@ -403,6 +411,7 @@ alone/SerLoader.cpp:
 	.text       start:0x00013B0C end:0x000187F0
 	.ctors      start:0x000000FC end:0x00000100
 	.rodata     start:0x00018110 end:0x000181C0
+	.data       start:0x00009470 end:0x000094A0
 	.bss        start:0x00002668 end:0x000026C0
 
 alone/unk_0187F0.cpp:
@@ -415,6 +424,7 @@ alone/Appearance.cpp:
 	.text       start:0x0001A074 end:0x0001A39C
 	.ctors      start:0x00000104 end:0x00000108
 	.rodata     start:0x00018250 end:0x00018258
+	.data       start:0x000094A0 end:0x000094C8
 	.bss        start:0x00002718 end:0x00002770
 
 alone/unk_01A39C.cpp:
@@ -433,18 +443,21 @@ alone/unk_01A960.cpp:
 	.text       start:0x0001A960 end:0x0001AF7C
 	.ctors      start:0x00000110 end:0x00000114
 	.rodata     start:0x00023C88 end:0x00023C90
+	.data       start:0x000094C8 end:0x000094D0
 	.bss        start:0x00002820 end:0x00002888
 
 alone/mtNetStreamInputBuffer.cpp:
 	.text       start:0x0001AF7C end:0x0001B2A4
 	.ctors      start:0x00000114 end:0x00000118
 	.rodata     start:0x00023C90 end:0x00023C98
+	.data       start:0x000094D0 end:0x00009548
 	.bss        start:0x00002888 end:0x000028E0
 
 alone/unk_01B2A4.cpp:
 	.text       start:0x0001B2A4 end:0x0001B72C
 	.ctors      start:0x00000118 end:0x0000011C
 	.rodata     start:0x00023C98 end:0x00023CA0
+	.data       start:0x00009548 end:0x00009550
 	.bss        start:0x000028E0 end:0x00002C88
 
 alone/unk_01B72C.cpp:
@@ -504,12 +517,14 @@ alone/unk_01CDAC.cpp:
 	.text       start:0x0001CDAC end:0x0001D444
 	.ctors      start:0x00000140 end:0x00000144
 	.rodata     start:0x000319E0 end:0x00031A48
+	.data       start:0x00009550 end:0x000096C8
 	.bss        start:0x00006CA8 end:0x00006D00
 
 alone/Creature_2.cpp:
 	.text       start:0x0001D444 end:0x00020BBC
 	.ctors      start:0x00000144 end:0x00000148
 	.rodata     start:0x00031A48 end:0x00031B30
+	.data       start:0x000096C8 end:0x00009868
 	.bss        start:0x00006D00 end:0x00006D58
 
 alone/unk_020BBC.cpp:
@@ -540,12 +555,14 @@ alone/TakeBackBalloon.cpp:
 	.text       start:0x00021500 end:0x00021BDC
 	.ctors      start:0x00000158 end:0x0000015C
 	.rodata     start:0x00031B50 end:0x00031BA8
+	.data       start:0x00009868 end:0x0000C090
 	.bss        start:0x00006EB8 end:0x00007280
 
 alone/TakeBackBalloon_2.cpp:
 	.text       start:0x00021BDC end:0x000223B8
 	.ctors      start:0x0000015C end:0x00000160
 	.rodata     start:0x00031BA8 end:0x00031BB0
+	.data       start:0x0000C090 end:0x0000C0D0
 	.bss        start:0x00007280 end:0x000072D8
 
 alone/unk_0223B8.cpp:
@@ -558,18 +575,21 @@ alone/MenuFrameScrollView.cpp:
 	.text       start:0x00022CB0 end:0x00023178
 	.ctors      start:0x00000164 end:0x00000168
 	.rodata     start:0x00031BB8 end:0x00031BD0
+	.data       start:0x0000C0D0 end:0x0000C1E0
 	.bss        start:0x00007330 end:0x00007388
 
 alone/MenuJintoriMemberStrategy.cpp:
 	.text       start:0x00023178 end:0x00023A40
 	.ctors      start:0x00000168 end:0x0000016C
 	.rodata     start:0x00031BD0 end:0x00031C30
+	.data       start:0x0000C1E0 end:0x0000C2A0
 	.bss        start:0x00007388 end:0x000073E0
 
 alone/AppearanceCCreature.cpp:
 	.text       start:0x00023A40 end:0x0002809C
 	.ctors      start:0x0000016C end:0x00000170
 	.rodata     start:0x00031C30 end:0x00036424
+	.data       start:0x0000C2A0 end:0x0000C8E8
 	.bss        start:0x000073E0 end:0x00008958
 
 alone/unk_02809C.cpp:
@@ -588,12 +608,14 @@ alone/AppearanceCPlayer.cpp:
 	.text       start:0x00028264 end:0x00029C00
 	.ctors      start:0x00000178 end:0x0000017C
 	.rodata     start:0x00036698 end:0x00036730
+	.data       start:0x0000C8E8 end:0x0000C970
 	.bss        start:0x00008A08 end:0x00008A80
 
 alone/AppearanceCNpc.cpp:
 	.text       start:0x00029C00 end:0x00029F24
 	.ctors      start:0x0000017C end:0x00000180
 	.rodata     start:0x00036730 end:0x00036738
+	.data       start:0x0000C970 end:0x0000CA70
 	.bss        start:0x00008A80 end:0x00008AF8
 
 alone/unk_029F24.cpp:
@@ -606,156 +628,182 @@ alone/Effect.cpp:
 	.text       start:0x0002A39C end:0x0002A770
 	.ctors      start:0x00000184 end:0x00000188
 	.rodata     start:0x00036740 end:0x00036748
+	.data       start:0x0000CA70 end:0x0000CAD0
 	.bss        start:0x00009010 end:0x00009068
 
 alone/EffectCamera.cpp:
 	.text       start:0x0002A770 end:0x0002AC30
 	.ctors      start:0x00000188 end:0x0000018C
 	.rodata     start:0x00036748 end:0x00036750
+	.data       start:0x0000CAD0 end:0x0000CB20
 	.bss        start:0x00009068 end:0x000090C0
 
 alone/EffectCCr.cpp:
 	.text       start:0x0002AC30 end:0x0002B8B4
 	.ctors      start:0x0000018C end:0x00000190
 	.rodata     start:0x00036750 end:0x00036770
+	.data       start:0x0000CB20 end:0x0000CB78
 	.bss        start:0x000090C0 end:0x00009118
 
 alone/EffectCCrDirForCr.cpp:
 	.text       start:0x0002B8B4 end:0x0002BB0C
 	.ctors      start:0x00000190 end:0x00000194
 	.rodata     start:0x00036770 end:0x00036778
+	.data       start:0x0000CB78 end:0x0000CC00
 	.bss        start:0x00009118 end:0x00009170
 
 alone/EffectCCrShot.cpp:
 	.text       start:0x0002BB0C end:0x0002C010
 	.ctors      start:0x00000194 end:0x00000198
 	.rodata     start:0x00036778 end:0x00036798
+	.data       start:0x0000CC00 end:0x0000CC80
 	.bss        start:0x00009170 end:0x000091C8
 
 alone/EffectCCrBeam.cpp:
 	.text       start:0x0002C010 end:0x0002C490
 	.ctors      start:0x00000198 end:0x0000019C
 	.rodata     start:0x00036798 end:0x000367B0
+	.data       start:0x0000CC80 end:0x0000CD00
 	.bss        start:0x000091C8 end:0x00009220
 
 alone/EffectCCrSentinelBeam.cpp:
 	.text       start:0x0002C490 end:0x0002C948
 	.ctors      start:0x0000019C end:0x000001A0
 	.rodata     start:0x000367B0 end:0x000367D8
+	.data       start:0x0000CD00 end:0x0000CDC0
 	.bss        start:0x00009220 end:0x00009278
 
 alone/EffectCCrSentinelCounter.cpp:
 	.text       start:0x0002C948 end:0x0002CB78
 	.ctors      start:0x000001A0 end:0x000001A4
 	.rodata     start:0x000367D8 end:0x00036800
+	.data       start:0x0000CDC0 end:0x0000CE50
 	.bss        start:0x00009278 end:0x000092D0
 
 alone/EffectCCrFireShot.cpp:
 	.text       start:0x0002CB78 end:0x0002D040
 	.ctors      start:0x000001A4 end:0x000001A8
 	.rodata     start:0x00036800 end:0x00036828
+	.data       start:0x0000CE50 end:0x0000CED8
 	.bss        start:0x000092D0 end:0x00009328
 
 alone/EffectCCrIceShot.cpp:
 	.text       start:0x0002D040 end:0x0002D690
 	.ctors      start:0x000001A8 end:0x000001AC
 	.rodata     start:0x00036828 end:0x00036860
+	.data       start:0x0000CED8 end:0x0000CF60
 	.bss        start:0x00009328 end:0x00009380
 
 alone/EffectCCrFeatBlockGas.cpp:
 	.text       start:0x0002D690 end:0x0002DB40
 	.ctors      start:0x000001AC end:0x000001B0
 	.rodata     start:0x00036860 end:0x00036878
+	.data       start:0x0000CF60 end:0x0000CFE8
 	.bss        start:0x00009380 end:0x000093D8
 
 alone/EffectCCrShotRemoteAttack.cpp:
 	.text       start:0x0002DB40 end:0x0002E8B8
 	.ctors      start:0x000001B0 end:0x000001B4
 	.rodata     start:0x00036878 end:0x000368D0
+	.data       start:0x0000CFE8 end:0x0000D0A8
 	.bss        start:0x000093D8 end:0x00009430
 
 alone/EffectCCrShotBoomerang.cpp:
 	.text       start:0x0002E8B8 end:0x0002F268
 	.ctors      start:0x000001B4 end:0x000001B8
 	.rodata     start:0x000368D0 end:0x00036928
+	.data       start:0x0000D0A8 end:0x0000D168
 	.bss        start:0x00009430 end:0x00009488
 
 alone/EffectCCrShotHeal.cpp:
 	.text       start:0x0002F268 end:0x0002F860
 	.ctors      start:0x000001B8 end:0x000001BC
 	.rodata     start:0x00036928 end:0x00036960
+	.data       start:0x0000D168 end:0x0000D1F0
 	.bss        start:0x00009488 end:0x000094E0
 
 alone/EffectCCrShotExploitToRecover.cpp:
 	.text       start:0x0002F860 end:0x0002FE68
 	.ctors      start:0x000001BC end:0x000001C0
 	.rodata     start:0x00036960 end:0x00036998
+	.data       start:0x0000D1F0 end:0x0000D280
 	.bss        start:0x000094E0 end:0x00009538
 
 alone/EffectCCrShotThrow.cpp:
 	.text       start:0x0002FE68 end:0x000304D0
 	.ctors      start:0x000001C0 end:0x000001C4
 	.rodata     start:0x00036998 end:0x000369C8
+	.data       start:0x0000D280 end:0x0000D338
 	.bss        start:0x00009538 end:0x00009590
 
 alone/EffectCCrField.cpp:
 	.text       start:0x000304D0 end:0x000307C8
 	.ctors      start:0x000001C4 end:0x000001C8
 	.rodata     start:0x000369C8 end:0x000369D0
+	.data       start:0x0000D338 end:0x0000D3D0
 	.bss        start:0x00009590 end:0x000095E8
 
 alone/EffectCCrFieldReflectSingle.cpp:
 	.text       start:0x000307C8 end:0x00030A88
 	.ctors      start:0x000001C8 end:0x000001CC
 	.rodata     start:0x000369D0 end:0x000369E0
+	.data       start:0x0000D3D0 end:0x0000D470
 	.bss        start:0x000095E8 end:0x00009640
 
 alone/EffectCCrMeditate.cpp:
 	.text       start:0x00030A88 end:0x00030CD0
 	.ctors      start:0x000001CC end:0x000001D0
 	.rodata     start:0x000369E0 end:0x000369E8
+	.data       start:0x0000D470 end:0x0000D508
 	.bss        start:0x00009640 end:0x00009698
 
 alone/EffectCCrWarpOut.cpp:
 	.text       start:0x00030CD0 end:0x00030FF8
 	.ctors      start:0x000001D0 end:0x000001D4
 	.rodata     start:0x000369E8 end:0x00036A08
+	.data       start:0x0000D508 end:0x0000D590
 	.bss        start:0x00009698 end:0x000096F0
 
 alone/EffectCCrWeapon.cpp:
 	.text       start:0x00030FF8 end:0x0003145C
 	.ctors      start:0x000001D4 end:0x000001D8
 	.rodata     start:0x00036A08 end:0x00036A10
+	.data       start:0x0000D590 end:0x0000D610
 	.bss        start:0x000096F0 end:0x00009748
 
 alone/EffectCCrShield.cpp:
 	.text       start:0x0003145C end:0x0003188C
 	.ctors      start:0x000001D8 end:0x000001DC
 	.rodata     start:0x00036A10 end:0x00036A18
+	.data       start:0x0000D610 end:0x0000D690
 	.bss        start:0x00009748 end:0x000097A0
 
 alone/EffectFlash.cpp:
 	.text       start:0x0003188C end:0x00031BC4
 	.ctors      start:0x000001DC end:0x000001E0
 	.rodata     start:0x00036A18 end:0x00036A20
+	.data       start:0x0000D690 end:0x0000D6D8
 	.bss        start:0x000097A0 end:0x000097F8
 
 alone/EffectScreen.cpp:
 	.text       start:0x00031BC4 end:0x000323B4
 	.ctors      start:0x000001E0 end:0x000001E4
 	.rodata     start:0x00036A20 end:0x00036A48
+	.data       start:0x0000D6D8 end:0x0000D728
 	.bss        start:0x000097F8 end:0x00009850
 
 alone/EffectStd.cpp:
 	.text       start:0x000323B4 end:0x00032A20
 	.ctors      start:0x000001E4 end:0x000001E8
 	.rodata     start:0x00036A48 end:0x00036A60
+	.data       start:0x0000D728 end:0x0000D778
 	.bss        start:0x00009850 end:0x000098A8
 
 alone/unk_032A20.cpp:
 	.text       start:0x00032A20 end:0x0003338C
 	.ctors      start:0x000001E8 end:0x000001EC
 	.rodata     start:0x00036A60 end:0x00036AA8
+	.data       start:0x0000D778 end:0x0000D788
 	.bss        start:0x000098A8 end:0x00009960
 
 alone/unk_03338C.cpp:
@@ -764,10 +812,11 @@ alone/unk_03338C.cpp:
 	.rodata     start:0x00036AA8 end:0x00036AC8
 	.bss        start:0x00009960 end:0x000099B8
 
-alone/unk_033A58.cpp:
+alone/CellArray.cpp:
 	.text       start:0x00033A58 end:0x00033C8C
 	.ctors      start:0x000001F0 end:0x000001F4
 	.rodata     start:0x00036AC8 end:0x00036AD0
+	.data       start:0x0000D788 end:0x0000D7E8
 	.bss        start:0x000099B8 end:0x00009A10
 
 alone/unk_033C8C.cpp:
@@ -780,6 +829,7 @@ alone/unk_034830.cpp:
 	.text       start:0x00034830 end:0x00034FDC
 	.ctors      start:0x000001F8 end:0x000001FC
 	.rodata     start:0x00036B30 end:0x00036B90
+	.data       start:0x0000D7E8 end:0x0000D808
 	.bss        start:0x00009A68 end:0x00009AC8
 
 alone/unk_034FDC.cpp:
@@ -792,58 +842,63 @@ alone/CAbio_2.cpp:
 	.text       start:0x0003532C end:0x00035FE8
 	.ctors      start:0x00000200 end:0x00000204
 	.rodata     start:0x00036BB0 end:0x00036BB8
+	.data       start:0x0000D808 end:0x0000D980
 	.bss        start:0x00009B38 end:0x00009B90
 
 alone/CCitizen.cpp:
 	.text       start:0x00035FE8 end:0x00036364
 	.ctors      start:0x00000204 end:0x00000208
 	.rodata     start:0x00036BB8 end:0x00036BC0
+	.data       start:0x0000D980 end:0x0000DAC0
 	.bss        start:0x00009B90 end:0x00009BE8
 
 alone/CControllablePlayer.cpp:
 	.text       start:0x00036364 end:0x0003AE08
 	.ctors      start:0x00000208 end:0x0000020C
 	.rodata     start:0x00036BC0 end:0x00037458
-	.data       start:0x00005E98 end:0x00005EE0
+	.data       start:0x0000DAC0 end:0x0000E1C0
 	.bss        start:0x00009BE8 end:0x00009D20
 
 alone/CCreature.cpp:
 	.text       start:0x0003AE08 end:0x00043ED0
 	.ctors      start:0x0000020C end:0x00000210
 	.rodata     start:0x00037458 end:0x00037F00
+	.data       start:0x0000E1C0 end:0x0000E790
 	.bss        start:0x00009D20 end:0x00009D78
 
 alone/CMyPlayer.cpp:
 	.text       start:0x00043ED0 end:0x00045E84
 	.ctors      start:0x00000210 end:0x00000214
 	.rodata     start:0x00037F00 end:0x000385A0
+	.data       start:0x0000E790 end:0x0000E7D0
 	.bss        start:0x00009D78 end:0x00029A80
 
 alone/CMonster.cpp:
 	.text       start:0x00045E84 end:0x000473F8
 	.ctors      start:0x00000214 end:0x00000218
 	.rodata     start:0x000385A0 end:0x000385C8
+	.data       start:0x0000E7D0 end:0x0000EA58
 	.bss        start:0x00029A80 end:0x00029AD8
 
-alone/TmiSpiral.cpp:
+alone/CMyPlayer_2.cpp:
 	.text       start:0x000473F8 end:0x0004E07C
 	.ctors      start:0x00000218 end:0x0000021C
 	.rodata     start:0x000385C8 end:0x00038F20
-	.data       start:0x00005EE0 end:0x0000ECB0
+	.data       start:0x0000EA58 end:0x0000F090
 	.bss        start:0x00029AD8 end:0x0002B0D0
 
-alone/MIRingCHTurn.cpp:
+alone/CNetPlayer.cpp:
 	.text       start:0x0004E07C end:0x0004EBD4
 	.ctors      start:0x0000021C end:0x00000220
 	.rodata     start:0x00038F20 end:0x00038F28
-	.data       start:0x0000ECB0 end:0x0000F0A0
+	.data       start:0x0000F090 end:0x0000F230
 	.bss        start:0x0002B0D0 end:0x0002B128
 
-alone/CNetPlayer.cpp:
+alone/CPlayer.cpp:
 	.text       start:0x0004EBD4 end:0x000522F8
 	.ctors      start:0x00000220 end:0x00000224
 	.rodata     start:0x00038F28 end:0x00038FC8
-	.data       start:0x0000F0A0 end:0x0000F2B8
+	.data       start:0x0000F230 end:0x0000F2B8
 	.bss        start:0x0002B128 end:0x0002B180
 
 alone/CPlayerNetIDArray.cpp:
@@ -856,13 +911,14 @@ alone/CSubPlayer.cpp:
 	.text       start:0x00052400 end:0x00052A78
 	.ctors      start:0x00000228 end:0x0000022C
 	.rodata     start:0x00038FD0 end:0x00038FD8
-	.data       start:0x0000F2B8 end:0x0000F578
+	.data       start:0x0000F2B8 end:0x0000F828
 	.bss        start:0x0002B1D8 end:0x0002B258
 
 alone/CThoughtBeing.cpp:
 	.text       start:0x00052A78 end:0x00052DE0
 	.ctors      start:0x0000022C end:0x00000230
 	.rodata     start:0x00038FD8 end:0x00038FE8
+	.data       start:0x0000F828 end:0x0000F968
 	.bss        start:0x0002B258 end:0x0002B2C0
 
 alone/unk_052DE0.cpp:
@@ -883,10 +939,11 @@ alone/unk_0538FC.cpp:
 	.rodata     start:0x00039028 end:0x00039030
 	.bss        start:0x00041648 end:0x000416A0
 
-alone/RemoteBindCCrIteratorPl.cpp:
+alone/BindCCrIteratorPl.cpp:
 	.text       start:0x000539F0 end:0x00053CF0
 	.ctors      start:0x0000023C end:0x00000240
 	.rodata     start:0x00039030 end:0x00039038
+	.data       start:0x0000F968 end:0x0000F9C0
 	.bss        start:0x000416A0 end:0x000416F8
 
 alone/unk_053CF0.cpp:
@@ -899,7 +956,7 @@ alone/AmiRingRetreat.cpp:
 	.text       start:0x00053F6C end:0x00054B00
 	.ctors      start:0x00000244 end:0x00000248
 	.rodata     start:0x00039040 end:0x00039048
-	.data       start:0x0000F578 end:0x0000F9F8
+	.data       start:0x0000F9C0 end:0x0000FBA8
 	.bss        start:0x00041750 end:0x000417E0
 
 alone/unk_054B00.cpp:
@@ -912,13 +969,14 @@ alone/CCondition.cpp:
 	.text       start:0x0005548C end:0x00055E40
 	.ctors      start:0x0000024C end:0x00000250
 	.rodata     start:0x00039080 end:0x00039240
-	.data       start:0x0000F9F8 end:0x0000FC70
+	.data       start:0x0000FBA8 end:0x0000FC70
 	.bss        start:0x00041838 end:0x00041890
 
 alone/StateCCPBindEscape.cpp:
 	.text       start:0x00055E40 end:0x00055FF0
 	.ctors      start:0x00000250 end:0x00000254
 	.rodata     start:0x00039240 end:0x00039248
+	.data       start:0x0000FC70 end:0x0000FD00
 	.bss        start:0x00041890 end:0x000418E8
 
 alone/StateCCPBindMenu.cpp:
@@ -937,7 +995,7 @@ alone/StateCCPHPZero.cpp:
 	.text       start:0x000566AC end:0x0005691C
 	.ctors      start:0x0000025C end:0x00000260
 	.rodata     start:0x00039258 end:0x00039260
-	.data       start:0x0000FC70 end:0x0000FE78
+	.data       start:0x0000FD00 end:0x0000FE78
 	.bss        start:0x00041998 end:0x000419F0
 
 alone/StateCCPEvent.cpp:
@@ -1013,14 +1071,13 @@ alone/MotionStateCCreature.cpp:
 	.text       start:0x00058D74 end:0x00059384
 	.ctors      start:0x0000028C end:0x00000290
 	.rodata     start:0x000392C0 end:0x000392C8
-	.data       start:0x000103A0 end:0x00010678
+	.data       start:0x000103A0 end:0x00010810
 	.bss        start:0x00042108 end:0x00042160
 
 alone/MotionStateCCBlown.cpp:
 	.text       start:0x00059384 end:0x00059808
 	.ctors      start:0x00000290 end:0x00000294
 	.rodata     start:0x000392C8 end:0x000392D8
-	.data       start:0x00010678 end:0x00010778
 	.bss        start:0x00042160 end:0x000421B8
 
 alone/MotionStateCCNormal.cpp:
@@ -1033,96 +1090,112 @@ alone/MotionStateCCMotion.cpp:
 	.text       start:0x0005991C end:0x00059ABC
 	.ctors      start:0x00000298 end:0x0000029C
 	.rodata     start:0x000392E0 end:0x000392E8
+	.data       start:0x00010810 end:0x000108A8
 	.bss        start:0x00042210 end:0x00042268
 
 alone/MotionStateCCJump.cpp:
 	.text       start:0x00059ABC end:0x0005A010
 	.ctors      start:0x0000029C end:0x000002A0
 	.rodata     start:0x000392E8 end:0x00039320
+	.data       start:0x000108A8 end:0x00010940
 	.bss        start:0x00042268 end:0x000422C0
 
 alone/MotionStateCCYMove.cpp:
 	.text       start:0x0005A010 end:0x0005A4A4
 	.ctors      start:0x000002A0 end:0x000002A4
 	.rodata     start:0x00039320 end:0x00039350
+	.data       start:0x00010940 end:0x000109D8
 	.bss        start:0x000422C0 end:0x00042318
 
 alone/MotionStateCCGrow.cpp:
 	.text       start:0x0005A4A4 end:0x0005A7F0
 	.ctors      start:0x000002A4 end:0x000002A8
 	.rodata     start:0x00039350 end:0x00039398
+	.data       start:0x000109D8 end:0x00010AA8
 	.bss        start:0x00042318 end:0x00042370
 
 alone/MotionStateCCChangeSize.cpp:
 	.text       start:0x0005A7F0 end:0x0005AA48
 	.ctors      start:0x000002A8 end:0x000002AC
 	.rodata     start:0x00039398 end:0x000393A8
+	.data       start:0x00010AA8 end:0x00010B48
 	.bss        start:0x00042370 end:0x000423C8
 
 alone/MotionStateCCWarpOut.cpp:
 	.text       start:0x0005AA48 end:0x0005AD2C
 	.ctors      start:0x000002AC end:0x000002B0
 	.rodata     start:0x000393A8 end:0x000393D0
+	.data       start:0x00010B48 end:0x00010BE8
 	.bss        start:0x000423C8 end:0x00042420
 
 alone/MotionStateCCWarpIn.cpp:
 	.text       start:0x0005AD2C end:0x0005AFF0
 	.ctors      start:0x000002B0 end:0x000002B4
 	.rodata     start:0x000393D0 end:0x00039408
+	.data       start:0x00010BE8 end:0x00010C80
 	.bss        start:0x00042420 end:0x00042478
 
 alone/MotionStateCCHoleOut.cpp:
 	.text       start:0x0005AFF0 end:0x0005B3A8
 	.ctors      start:0x000002B4 end:0x000002B8
 	.rodata     start:0x00039408 end:0x00039430
+	.data       start:0x00010C80 end:0x00010D20
 	.bss        start:0x00042478 end:0x000424D0
 
 alone/MotionStateCCHoleIn.cpp:
 	.text       start:0x0005B3A8 end:0x0005B718
 	.ctors      start:0x000002B8 end:0x000002BC
 	.rodata     start:0x00039430 end:0x00039458
+	.data       start:0x00010D20 end:0x00010DB8
 	.bss        start:0x000424D0 end:0x00042528
 
 alone/MotionStateCCGetouted.cpp:
 	.text       start:0x0005B718 end:0x0005BB1C
 	.ctors      start:0x000002BC end:0x000002C0
 	.rodata     start:0x00039458 end:0x00039480
+	.data       start:0x00010DB8 end:0x00010E58
 	.bss        start:0x00042528 end:0x00042580
 
 alone/MotionStateCCGetoutedIn.cpp:
 	.text       start:0x0005BB1C end:0x0005BE78
 	.ctors      start:0x000002C0 end:0x000002C4
 	.rodata     start:0x00039480 end:0x000394B0
+	.data       start:0x00010E58 end:0x00010EF8
 	.bss        start:0x00042580 end:0x000425D8
 
 alone/MotionStateCCCycloneOut.cpp:
 	.text       start:0x0005BE78 end:0x0005C194
 	.ctors      start:0x000002C4 end:0x000002C8
 	.rodata     start:0x000394B0 end:0x000394E0
+	.data       start:0x00010EF8 end:0x00010F98
 	.bss        start:0x000425D8 end:0x00042630
 
 alone/MotionStateCCCycloneIn.cpp:
 	.text       start:0x0005C194 end:0x0005C514
 	.ctors      start:0x000002C8 end:0x000002CC
 	.rodata     start:0x000394E0 end:0x00039530
+	.data       start:0x00010F98 end:0x00011038
 	.bss        start:0x00042630 end:0x00042688
 
 alone/MotionStateCCVanish.cpp:
 	.text       start:0x0005C514 end:0x0005C6F0
 	.ctors      start:0x000002CC end:0x000002D0
 	.rodata     start:0x00039530 end:0x00039538
+	.data       start:0x00011038 end:0x000110D0
 	.bss        start:0x00042688 end:0x000426E0
 
 alone/MotionStateCCDamaged.cpp:
 	.text       start:0x0005C6F0 end:0x0005C998
 	.ctors      start:0x000002D0 end:0x000002D4
 	.rodata     start:0x00039538 end:0x00039540
+	.data       start:0x000110D0 end:0x000111A8
 	.bss        start:0x000426E0 end:0x00042738
 
 alone/MotionStateCCDamagedZapWidely.cpp:
 	.text       start:0x0005C998 end:0x0005CDB0
 	.ctors      start:0x000002D4 end:0x000002D8
 	.rodata     start:0x00039540 end:0x00039548
+	.data       start:0x000111A8 end:0x00011288
 	.bss        start:0x00042738 end:0x00042790
 
 alone/MotionStateCCSpellAbsorbReflected.cpp:
@@ -1135,6 +1208,7 @@ alone/MotionStateCCFearsomeBlocked.cpp:
 	.text       start:0x0005CF18 end:0x0005D180
 	.ctors      start:0x000002DC end:0x000002E0
 	.rodata     start:0x00039550 end:0x00039558
+	.data       start:0x00011288 end:0x00011410
 	.bss        start:0x000427E8 end:0x00042840
 
 alone/MotionStateCCDodged.cpp:
@@ -1165,13 +1239,14 @@ alone/MotionStateCCPhRevealForce.cpp:
 	.text       start:0x0005D9C0 end:0x0005DC90
 	.ctors      start:0x000002F0 end:0x000002F4
 	.rodata     start:0x00039598 end:0x000395C0
-	.data       start:0x00010778 end:0x00011770
+	.data       start:0x00011410 end:0x00011770
 	.bss        start:0x000429A0 end:0x000429F8
 
 alone/MotionStateCCFieldReflect.cpp:
 	.text       start:0x0005DC90 end:0x0005E634
 	.ctors      start:0x000002F4 end:0x000002F8
 	.rodata     start:0x000395C0 end:0x000395F8
+	.data       start:0x00011770 end:0x000118E8
 	.bss        start:0x000429F8 end:0x00042F90
 
 alone/MotionStateCCParamChanged.cpp:
@@ -1190,13 +1265,14 @@ alone/MotionStateCCMissCast.cpp:
 	.text       start:0x0005EA7C end:0x0005ECE4
 	.ctors      start:0x00000300 end:0x00000304
 	.rodata     start:0x00039608 end:0x00039610
+	.data       start:0x000118E8 end:0x00011B40
 	.bss        start:0x00043040 end:0x00043098
 
 alone/MotionStateCCSmallJump.cpp:
 	.text       start:0x0005ECE4 end:0x0005F19C
 	.ctors      start:0x00000304 end:0x00000308
 	.rodata     start:0x00039610 end:0x00039640
-	.data       start:0x00011770 end:0x00011BE0
+	.data       start:0x00011B40 end:0x00011BE0
 	.bss        start:0x00043098 end:0x000430F0
 
 alone/MotionStateCCRetreat.cpp:
@@ -1241,31 +1317,35 @@ alone/MotionStateCCMES.cpp:
 	.text       start:0x00060600 end:0x00060804
 	.ctors      start:0x00000320 end:0x00000324
 	.rodata     start:0x00039720 end:0x00039728
+	.data       start:0x00012030 end:0x00012200
 	.bss        start:0x00043300 end:0x00043358
 
 alone/MotionStateCCAction.cpp:
 	.text       start:0x00060804 end:0x00060CC0
 	.ctors      start:0x00000324 end:0x00000328
 	.rodata     start:0x00039728 end:0x00039738
+	.data       start:0x00012200 end:0x000122D0
 	.bss        start:0x00043358 end:0x000433B0
 
 alone/MotionStateCCActionWithMsg.cpp:
 	.text       start:0x00060CC0 end:0x00060E60
 	.ctors      start:0x00000328 end:0x0000032C
 	.rodata     start:0x00039738 end:0x00039740
+	.data       start:0x000122D0 end:0x000123E8
 	.bss        start:0x000433B0 end:0x00043408
 
 alone/MotionStateCCAttack.cpp:
 	.text       start:0x00060E60 end:0x000612F0
 	.ctors      start:0x0000032C end:0x00000330
 	.rodata     start:0x00039740 end:0x00039950
+	.data       start:0x000123E8 end:0x00012548
 	.bss        start:0x00043408 end:0x00043460
 
 alone/MotionStateCCTechnique.cpp:
 	.text       start:0x000612F0 end:0x00061D44
 	.ctors      start:0x00000330 end:0x00000334
 	.rodata     start:0x00039950 end:0x00039960
-	.data       start:0x00012030 end:0x00012908
+	.data       start:0x00012548 end:0x00012A20
 	.bss        start:0x00043460 end:0x000434B8
 
 alone/MotionStateCCTechBeam.cpp:
@@ -1290,13 +1370,14 @@ alone/MotionStateCCFeatField.cpp:
 	.text       start:0x0006241C end:0x000629AC
 	.ctors      start:0x00000340 end:0x00000344
 	.rodata     start:0x00039998 end:0x000399D0
-	.data       start:0x00012908 end:0x00012EE8
+	.data       start:0x00012A20 end:0x00013050
 	.bss        start:0x000435C0 end:0x00043618
 
 alone/MotionStateCCFeatPenetrateGuardAttack.cpp:
 	.text       start:0x000629AC end:0x00062CD0
 	.ctors      start:0x00000344 end:0x00000348
 	.rodata     start:0x000399D0 end:0x000399D8
+	.data       start:0x00013050 end:0x000131C8
 	.bss        start:0x00043618 end:0x00043670
 
 alone/MotionStateCCFeatBlock.cpp:
@@ -1309,6 +1390,7 @@ alone/MotionStateCCFeatUnfailingAttack.cpp:
 	.text       start:0x00062E8C end:0x000630E0
 	.ctors      start:0x0000034C end:0x00000350
 	.rodata     start:0x000399E0 end:0x000399E8
+	.data       start:0x000131C8 end:0x000134A0
 	.bss        start:0x000436C8 end:0x00043720
 
 alone/MotionStateCCFeatExploitToRecover.cpp:
@@ -1321,49 +1403,56 @@ alone/MotionStateCCFeatExploitToRevival.cpp:
 	.text       start:0x00063338 end:0x0006352C
 	.ctors      start:0x00000354 end:0x00000358
 	.rodata     start:0x00039A00 end:0x00039A08
+	.data       start:0x000134A0 end:0x00013780
 	.bss        start:0x00043778 end:0x000437D0
 
 alone/MotionStateCCFeatExploitToRecoverLifePow.cpp:
 	.text       start:0x0006352C end:0x00063720
 	.ctors      start:0x00000358 end:0x0000035C
 	.rodata     start:0x00039A08 end:0x00039A10
+	.data       start:0x00013780 end:0x000138F8
 	.bss        start:0x000437D0 end:0x00043828
 
 alone/MotionStateCCFeatAttackTwice.cpp:
 	.text       start:0x00063720 end:0x00063A9C
 	.ctors      start:0x0000035C end:0x00000360
 	.rodata     start:0x00039A10 end:0x00039A20
+	.data       start:0x000138F8 end:0x00013A68
 	.bss        start:0x00043828 end:0x00043880
 
 alone/MotionStateCCFeatCombo.cpp:
 	.text       start:0x00063A9C end:0x00063DD4
 	.ctors      start:0x00000360 end:0x00000364
 	.rodata     start:0x00039A20 end:0x00039A30
-	.data       start:0x00012EE8 end:0x00013AB8
+	.data       start:0x00013A68 end:0x00013BF0
 	.bss        start:0x00043880 end:0x000438D8
 
 alone/MotionStateCCFeatRemoteAttack.cpp:
 	.text       start:0x00063DD4 end:0x0006416C
 	.ctors      start:0x00000364 end:0x00000368
 	.rodata     start:0x00039A30 end:0x00039A48
+	.data       start:0x00013BF0 end:0x00013D60
 	.bss        start:0x000438D8 end:0x00043930
 
 alone/MotionStateCCFeatMeditate.cpp:
 	.text       start:0x0006416C end:0x000643DC
 	.ctors      start:0x00000368 end:0x0000036C
 	.rodata     start:0x00039A48 end:0x00039A50
+	.data       start:0x00013D60 end:0x00013EC8
 	.bss        start:0x00043930 end:0x00043988
 
 alone/MotionStateCCFeatTransform.cpp:
 	.text       start:0x000643DC end:0x00064A0C
 	.ctors      start:0x0000036C end:0x00000370
 	.rodata     start:0x00039A50 end:0x00039AD8
+	.data       start:0x00013EC8 end:0x00014030
 	.bss        start:0x00043988 end:0x000439E0
 
 alone/MotionStateCCFeatRevertDisguise.cpp:
 	.text       start:0x00064A0C end:0x00064ED8
 	.ctors      start:0x00000370 end:0x00000374
 	.rodata     start:0x00039AD8 end:0x00039B38
+	.data       start:0x00014030 end:0x000141A0
 	.bss        start:0x000439E0 end:0x00043A38
 
 alone/MotionStateCCFeatHeal.cpp:
@@ -1376,12 +1465,14 @@ alone/MotionStateCCFeatConceal.cpp:
 	.text       start:0x0006522C end:0x000653DC
 	.ctors      start:0x00000378 end:0x0000037C
 	.rodata     start:0x00039B58 end:0x00039B60
+	.data       start:0x000141A0 end:0x00014470
 	.bss        start:0x00043A90 end:0x00043AE8
 
 alone/MotionStateCCFeatBlowAround.cpp:
 	.text       start:0x000653DC end:0x00065648
 	.ctors      start:0x0000037C end:0x00000380
 	.rodata     start:0x00039B60 end:0x00039B98
+	.data       start:0x00014470 end:0x000145D8
 	.bss        start:0x00043AE8 end:0x00043B40
 
 alone/MotionStateCCFeatColdBreathRemotely.cpp:
@@ -1394,36 +1485,42 @@ alone/MotionStateCCFeatZapWidely.cpp:
 	.text       start:0x00065980 end:0x00065B2C
 	.ctors      start:0x00000384 end:0x00000388
 	.rodata     start:0x00039BC0 end:0x00039BC8
+	.data       start:0x000145D8 end:0x000148B0
 	.bss        start:0x00043B98 end:0x00043BF0
 
 alone/MotionStateCCFeatBarrage.cpp:
 	.text       start:0x00065B2C end:0x00065E10
 	.ctors      start:0x00000388 end:0x0000038C
 	.rodata     start:0x00039BC8 end:0x00039BD8
+	.data       start:0x000148B0 end:0x00014A18
 	.bss        start:0x00043BF0 end:0x00043C48
 
 alone/MotionStateCCFeatSentinelBeam.cpp:
 	.text       start:0x00065E10 end:0x00066808
 	.ctors      start:0x0000038C end:0x00000390
 	.rodata     start:0x00039BD8 end:0x00039C40
+	.data       start:0x00014A18 end:0x00014B88
 	.bss        start:0x00043C48 end:0x00043CA0
 
 alone/MotionStateCCFeatSentinelZapWidely.cpp:
 	.text       start:0x00066808 end:0x00066C48
 	.ctors      start:0x00000390 end:0x00000394
 	.rodata     start:0x00039C40 end:0x00039C98
+	.data       start:0x00014B88 end:0x00014CF8
 	.bss        start:0x00043CA0 end:0x00043CF8
 
 alone/MotionStateCCFeatSentinelFlash.cpp:
 	.text       start:0x00066C48 end:0x00067248
 	.ctors      start:0x00000394 end:0x00000398
 	.rodata     start:0x00039C98 end:0x00039CF0
+	.data       start:0x00014CF8 end:0x00014E68
 	.bss        start:0x00043CF8 end:0x00043D50
 
 alone/MotionStateCCFeatSpotRadiation.cpp:
 	.text       start:0x00067248 end:0x000676CC
 	.ctors      start:0x00000398 end:0x0000039C
 	.rodata     start:0x00039CF0 end:0x00039D30
+	.data       start:0x00014E68 end:0x00014FD8
 	.bss        start:0x00043D50 end:0x00043DA8
 
 alone/MotionStateCCFeatSlashAround.cpp:
@@ -1436,6 +1533,7 @@ alone/MotionStateCCFeatDivide.cpp:
 	.text       start:0x00067994 end:0x00067C04
 	.ctors      start:0x000003A0 end:0x000003A4
 	.rodata     start:0x00039D38 end:0x00039D40
+	.data       start:0x00014FD8 end:0x000153E0
 	.bss        start:0x00043E00 end:0x00043E58
 
 alone/MotionStateCCDivideMove.cpp:
@@ -1466,7 +1564,7 @@ alone/MotionStateCCFeatTeletransport.cpp:
 	.text       start:0x00068D84 end:0x0006904C
 	.ctors      start:0x000003B4 end:0x000003B8
 	.rodata     start:0x00039E88 end:0x00039EA0
-	.data       start:0x00013AB8 end:0x00015870
+	.data       start:0x000153E0 end:0x000159A8
 	.bss        start:0x00043FB8 end:0x00044010
 
 alone/MotionStateCCFeatThroughWall.cpp:
@@ -1479,20 +1577,21 @@ alone/MotionStateCCFeatRockstoneWidely.cpp:
 	.text       start:0x0006941C end:0x000697A4
 	.ctors      start:0x000003BC end:0x000003C0
 	.rodata     start:0x00039EB0 end:0x00039EC8
+	.data       start:0x000159A8 end:0x00015C88
 	.bss        start:0x00044068 end:0x000440C0
 
 alone/MotionStateCCFeatSearchTreasure.cpp:
 	.text       start:0x000697A4 end:0x00069B70
 	.ctors      start:0x000003C0 end:0x000003C4
 	.rodata     start:0x00039EC8 end:0x00039ED0
-	.data       start:0x00015870 end:0x00015CD0
+	.data       start:0x00015C88 end:0x00015E08
 	.bss        start:0x000440C0 end:0x00044118
 
 alone/MotionStateCCTechniqueOpMsg.cpp:
 	.text       start:0x00069B70 end:0x0006A4B0
 	.ctors      start:0x000003C4 end:0x000003C8
 	.rodata     start:0x00039ED0 end:0x00039ED8
-	.data       start:0x00015CD0 end:0x00019108
+	.data       start:0x00015E08 end:0x00016130
 	.bss        start:0x00044118 end:0x00044170
 
 alone/MotionStateCCSpellLightning.cpp:
@@ -1535,12 +1634,14 @@ alone/MotionStateCCSpellDevilCurse.cpp:
 	.text       start:0x0006BBCC end:0x0006BEE0
 	.ctors      start:0x000003E0 end:0x000003E4
 	.rodata     start:0x00039FD8 end:0x00039FF0
+	.data       start:0x00016130 end:0x00016B18
 	.bss        start:0x00044380 end:0x000443D8
 
 alone/MotionStateCCSpellDoppelganger.cpp:
 	.text       start:0x0006BEE0 end:0x0006CAFC
 	.ctors      start:0x000003E4 end:0x000003E8
 	.rodata     start:0x00039FF0 end:0x0003A060
+	.data       start:0x00016B18 end:0x00016B38
 	.bss        start:0x000443D8 end:0x00044598
 
 alone/MotionStateCCSpellWideDefault.cpp:
@@ -1553,91 +1654,105 @@ alone/MotionStateCCJumpOut.cpp:
 	.text       start:0x0006CCBC end:0x0006D1F4
 	.ctors      start:0x000003EC end:0x000003F0
 	.rodata     start:0x0003A078 end:0x0003A0B0
+	.data       start:0x00016B38 end:0x00016EB8
 	.bss        start:0x000445F0 end:0x00044648
 
 alone/MotionStateCCGolemAceOut.cpp:
 	.text       start:0x0006D1F4 end:0x0006D6F4
 	.ctors      start:0x000003F0 end:0x000003F4
 	.rodata     start:0x0003A0B0 end:0x0003A100
+	.data       start:0x00016EB8 end:0x00016F58
 	.bss        start:0x00044648 end:0x000446A0
 
 alone/MotionStateCCDroped.cpp:
 	.text       start:0x0006D6F4 end:0x0006DAB0
 	.ctors      start:0x000003F4 end:0x000003F8
 	.rodata     start:0x0003A100 end:0x0003A118
+	.data       start:0x00016F58 end:0x00016FF0
 	.bss        start:0x000446A0 end:0x000446F8
 
 alone/MotionStateCMFakeDead.cpp:
 	.text       start:0x0006DAB0 end:0x0006DCCC
 	.ctors      start:0x000003F8 end:0x000003FC
 	.rodata     start:0x0003A118 end:0x0003A120
+	.data       start:0x00016FF0 end:0x00017090
 	.bss        start:0x000446F8 end:0x00044750
 
 alone/MotionStateCCUseItem.cpp:
 	.text       start:0x0006DCCC end:0x0006E0E8
 	.ctors      start:0x000003FC end:0x00000400
 	.rodata     start:0x0003A120 end:0x0003A140
+	.data       start:0x00017090 end:0x000171B8
 	.bss        start:0x00044750 end:0x000447A8
 
 alone/MotionStateCCUseItemHealWidely.cpp:
 	.text       start:0x0006E0E8 end:0x0006E3B8
 	.ctors      start:0x00000400 end:0x00000404
 	.rodata     start:0x0003A140 end:0x0003A158
+	.data       start:0x000171B8 end:0x000172D8
 	.bss        start:0x000447A8 end:0x00044800
 
 alone/MotionStateCCUseItemBigBraveSwordNormal.cpp:
 	.text       start:0x0006E3B8 end:0x0006E664
 	.ctors      start:0x00000404 end:0x00000408
 	.rodata     start:0x0003A158 end:0x0003A170
+	.data       start:0x000172D8 end:0x00017460
 	.bss        start:0x00044800 end:0x00044858
 
 alone/MotionStateCCUseItemBigBraveSwordToDevil.cpp:
 	.text       start:0x0006E664 end:0x0006E874
 	.ctors      start:0x00000408 end:0x0000040C
 	.rodata     start:0x0003A170 end:0x0003A178
+	.data       start:0x00017460 end:0x000175E8
 	.bss        start:0x00044858 end:0x000448B0
 
 alone/MotionStateCCUseItemShieldBigBrave.cpp:
 	.text       start:0x0006E874 end:0x0006EB18
 	.ctors      start:0x0000040C end:0x00000410
 	.rodata     start:0x0003A178 end:0x0003A190
+	.data       start:0x000175E8 end:0x00017768
 	.bss        start:0x000448B0 end:0x00044908
 
 alone/MotionStateCCDevilTransform.cpp:
 	.text       start:0x0006EB18 end:0x0006EF48
 	.ctors      start:0x00000410 end:0x00000414
 	.rodata     start:0x0003A190 end:0x0003A1D0
+	.data       start:0x00017768 end:0x00017808
 	.bss        start:0x00044908 end:0x00044960
 
 alone/MotionStateCCUseToolBoomerang.cpp:
 	.text       start:0x0006EF48 end:0x0006F458
 	.ctors      start:0x00000414 end:0x00000418
 	.rodata     start:0x0003A1D0 end:0x0003A228
+	.data       start:0x00017808 end:0x00017928
 	.bss        start:0x00044960 end:0x000449B8
 
 alone/MotionStateCCThrowItem.cpp:
 	.text       start:0x0006F458 end:0x0006F788
 	.ctors      start:0x00000418 end:0x0000041C
 	.rodata     start:0x0003A228 end:0x0003A248
+	.data       start:0x00017928 end:0x00017A40
 	.bss        start:0x000449B8 end:0x00044A10
 
 alone/MotionStateCCThrow.cpp:
 	.text       start:0x0006F788 end:0x0006FA6C
 	.ctors      start:0x0000041C end:0x00000420
 	.rodata     start:0x0003A248 end:0x0003A260
+	.data       start:0x00017A40 end:0x00017B10
 	.bss        start:0x00044A10 end:0x00044A68
 
 alone/MotionStateCCReflectBySentinelShield.cpp:
 	.text       start:0x0006FA6C end:0x0006FEFC
 	.ctors      start:0x00000420 end:0x00000424
 	.rodata     start:0x0003A260 end:0x0003A288
+	.data       start:0x00017B10 end:0x00017BC0
 	.bss        start:0x00044A68 end:0x00044AC0
 
 alone/MotionStateCCRevive.cpp:
 	.text       start:0x0006FEFC end:0x000701D4
 	.ctors      start:0x00000424 end:0x00000428
 	.rodata     start:0x0003A288 end:0x0003A2B0
-	.data       start:0x00019108 end:0x00019B98
+	.data       start:0x00017BC0 end:0x00017C90
 	.bss        start:0x00044AC0 end:0x00044B18
 
 alone/StateCMonsterMove.cpp:
@@ -1662,49 +1777,55 @@ alone/StateCMonsterBindEscape.cpp:
 	.text       start:0x000704DC end:0x00070660
 	.ctors      start:0x00000434 end:0x00000438
 	.rodata     start:0x0003A2C8 end:0x0003A2D0
+	.data       start:0x00017C90 end:0x00017ED0
 	.bss        start:0x00044C20 end:0x00044C78
 
 alone/unk_070660.cpp:
 	.text       start:0x00070660 end:0x000729CC
 	.ctors      start:0x00000438 end:0x0000043C
 	.rodata     start:0x0003A2D0 end:0x0003A368
+	.data       start:0x00017ED0 end:0x00017F18
 	.bss        start:0x00044C78 end:0x00044CD8
 
 alone/unk_0729CC.cpp:
 	.text       start:0x000729CC end:0x00073284
 	.ctors      start:0x0000043C end:0x00000440
 	.rodata     start:0x0003A368 end:0x0003A398
-	.data       start:0x00019B98 end:0x00019CF0
 	.bss        start:0x00044CD8 end:0x00044D68
 
 alone/FrameEquipStatChange.cpp:
 	.text       start:0x00073284 end:0x00073798
 	.ctors      start:0x00000440 end:0x00000444
 	.rodata     start:0x0003A398 end:0x0003A3A8
+	.data       start:0x00017F18 end:0x00017FD8
 	.bss        start:0x00044D68 end:0x00044DC0
 
 alone/FrameMenuShopMoney.cpp:
 	.text       start:0x00073798 end:0x00073B68
 	.ctors      start:0x00000444 end:0x00000448
 	.rodata     start:0x0003A3A8 end:0x0003A3B0
+	.data       start:0x00017FD8 end:0x00018060
 	.bss        start:0x00044DC0 end:0x00044E18
 
 alone/FrameLevelUpTechnique.cpp:
 	.text       start:0x00073B68 end:0x00073F20
 	.ctors      start:0x00000448 end:0x0000044C
 	.rodata     start:0x0003A3B0 end:0x0003A3C8
+	.data       start:0x00018060 end:0x000181D0
 	.bss        start:0x00044E18 end:0x00044E70
 
 alone/FrameXButtonCaption.cpp:
 	.text       start:0x00073F20 end:0x00074118
 	.ctors      start:0x0000044C end:0x00000450
 	.rodata     start:0x0003A3C8 end:0x0003A3D0
+	.data       start:0x000181D0 end:0x00018288
 	.bss        start:0x00044E70 end:0x00044EC8
 
 alone/unk_074118.cpp:
 	.text       start:0x00074118 end:0x000748D0
 	.ctors      start:0x00000450 end:0x00000454
 	.rodata     start:0x0003A3D0 end:0x0003A3E0
+	.data       start:0x00018288 end:0x00018350
 	.bss        start:0x00044EC8 end:0x00044F28
 
 alone/unk_0748D0.cpp:
@@ -1731,10 +1852,11 @@ alone/unk_074B84.cpp:
 	.rodata     start:0x0003AAA0 end:0x0003AAD0
 	.bss        start:0x00045030 end:0x00045088
 
-alone/unk_074CB0.cpp:
+alone/SerLoader_2.cpp:
 	.text       start:0x00074CB0 end:0x00076160
 	.ctors      start:0x00000464 end:0x00000468
 	.rodata     start:0x0003AAD0 end:0x0003AB70
+	.data       start:0x00018350 end:0x0001B060
 	.bss        start:0x00045088 end:0x000450F0
 
 alone/unk_076160.cpp:
@@ -1758,24 +1880,28 @@ alone/CItem.cpp:
 	.text       start:0x00076E98 end:0x000771B0
 	.ctors      start:0x00000474 end:0x00000478
 	.rodata     start:0x00048AC0 end:0x00048AC8
+	.data       start:0x0001B060 end:0x0001B0A8
 	.bss        start:0x00045200 end:0x00045258
 
 alone/unk_0771B0.cpp:
 	.text       start:0x000771B0 end:0x00077528
 	.ctors      start:0x00000478 end:0x0000047C
 	.rodata     start:0x00048AC8 end:0x00048AD0
+	.data       start:0x0001B0A8 end:0x0001B0B8
 	.bss        start:0x00045258 end:0x000452B8
 
 alone/CBackpack.cpp:
 	.text       start:0x00077528 end:0x000779F8
 	.ctors      start:0x0000047C end:0x00000480
 	.rodata     start:0x00048AD0 end:0x00048AD8
+	.data       start:0x0001B0B8 end:0x0001B1A8
 	.bss        start:0x000452B8 end:0x00045368
 
 alone/CEquipment.cpp:
 	.text       start:0x000779F8 end:0x00077CF4
 	.ctors      start:0x00000480 end:0x00000484
 	.rodata     start:0x00048AD8 end:0x00048AE0
+	.data       start:0x0001B1A8 end:0x0001B218
 	.bss        start:0x00045368 end:0x000453C0
 
 alone/unk_077CF4.cpp:
@@ -1788,19 +1914,20 @@ alone/CToolItem.cpp:
 	.text       start:0x00077E10 end:0x0007801C
 	.ctors      start:0x00000488 end:0x0000048C
 	.rodata     start:0x00048AE8 end:0x00048AF0
+	.data       start:0x0001B218 end:0x0001B288
 	.bss        start:0x00045418 end:0x00045470
 
 alone/CMoneyItem.cpp:
 	.text       start:0x0007801C end:0x000782C8
 	.ctors      start:0x0000048C end:0x00000490
 	.rodata     start:0x00048AF0 end:0x00048AF8
+	.data       start:0x0001B288 end:0x0001B330
 	.bss        start:0x00045470 end:0x000455C8
 
 alone/unk_0782C8.cpp:
 	.text       start:0x000782C8 end:0x00078408
 	.ctors      start:0x00000490 end:0x00000494
 	.rodata     start:0x00048AF8 end:0x00048B00
-	.data       start:0x00019CF0 end:0x0001A2F0
 	.bss        start:0x000455C8 end:0x00045620
 
 alone/unk_078408.cpp:
@@ -1825,127 +1952,133 @@ alone/MenuFrameJintoriStatus.cpp:
 	.text       start:0x000786B4 end:0x000797AC
 	.ctors      start:0x000004A0 end:0x000004A4
 	.rodata     start:0x00049EA0 end:0x00049EF8
-	.data       start:0x0001A2F0 end:0x0001B358
+	.data       start:0x0001B330 end:0x0001B3E0
 	.bss        start:0x00045728 end:0x00045788
 
 alone/MenuBackpackStrategy.cpp:
 	.text       start:0x000797AC end:0x0007A4C4
 	.ctors      start:0x000004A4 end:0x000004A8
 	.rodata     start:0x00049EF8 end:0x00049F00
-	.data       start:0x0001B358 end:0x0001B410
+	.data       start:0x0001B3E0 end:0x0001B4E8
 	.bss        start:0x00045788 end:0x000457E0
 
 alone/MenuBackpackFeatImbibeItemStrategy.cpp:
 	.text       start:0x0007A4C4 end:0x0007A870
 	.ctors      start:0x000004A8 end:0x000004AC
 	.rodata     start:0x00049F00 end:0x00049F08
+	.data       start:0x0001B4E8 end:0x0001B630
 	.bss        start:0x000457E0 end:0x00045838
 
 alone/MenuBackpackFeatDuplicateItemStrategy.cpp:
 	.text       start:0x0007A870 end:0x0007AC18
 	.ctors      start:0x000004AC end:0x000004B0
 	.rodata     start:0x00049F08 end:0x00049F10
+	.data       start:0x0001B630 end:0x0001B780
 	.bss        start:0x00045838 end:0x00045890
 
 alone/MenuBackpackValuablesStrategy.cpp:
 	.text       start:0x0007AC18 end:0x0007B0A4
 	.ctors      start:0x000004B0 end:0x000004B4
 	.rodata     start:0x00049F10 end:0x00049F18
+	.data       start:0x0001B780 end:0x0001B8C0
 	.bss        start:0x00045890 end:0x000458E8
 
 alone/MenuBackpackTeleTransportStrategy.cpp:
 	.text       start:0x0007B0A4 end:0x0007B4CC
 	.ctors      start:0x000004B4 end:0x000004B8
 	.rodata     start:0x00049F18 end:0x00049F20
+	.data       start:0x0001B8C0 end:0x0001BA08
 	.bss        start:0x000458E8 end:0x00045940
 
-alone/MenuBackpackTeleTransportStrategy_2.cpp:
+alone/MenuItemKeeperValuablesStrategy.cpp:
 	.text       start:0x0007B4CC end:0x0007BD24
 	.ctors      start:0x000004B8 end:0x000004BC
 	.rodata     start:0x00049F20 end:0x00049F28
-	.data       start:0x0001B410 end:0x0001BA40
+	.data       start:0x0001BA08 end:0x0001BB00
 	.bss        start:0x00045940 end:0x00045998
 
 alone/MenuBackpackDropStrategy.cpp:
 	.text       start:0x0007BD24 end:0x0007C1CC
 	.ctors      start:0x000004BC end:0x000004C0
 	.rodata     start:0x00049F28 end:0x00049F30
+	.data       start:0x0001BB00 end:0x0001BC38
 	.bss        start:0x00045998 end:0x000459F0
 
 alone/MenuShopStrategy.cpp:
 	.text       start:0x0007C1CC end:0x0007CD68
 	.ctors      start:0x000004C0 end:0x000004C4
 	.rodata     start:0x00049F30 end:0x00049F50
-	.data       start:0x0001BA40 end:0x0001BD80
+	.data       start:0x0001BC38 end:0x0001BD80
 	.bss        start:0x000459F0 end:0x00045A70
 
 alone/MenuShopBuyStrategy.cpp:
 	.text       start:0x0007CD68 end:0x0007D99C
 	.ctors      start:0x000004C4 end:0x000004C8
 	.rodata     start:0x00049F50 end:0x00049F58
-	.data       start:0x0001BD80 end:0x0001BDA0
+	.data       start:0x0001BD80 end:0x0001BE98
 	.bss        start:0x00045A70 end:0x00045AC8
 
 alone/MenuShopSellStrategy.cpp:
 	.text       start:0x0007D99C end:0x0007E7D4
 	.ctors      start:0x000004C8 end:0x000004CC
 	.rodata     start:0x00049F58 end:0x00049F60
-	.data       start:0x0001BDA0 end:0x0001BED0
+	.data       start:0x0001BE98 end:0x0001BFF8
 	.bss        start:0x00045AC8 end:0x00045B20
 
-alone/MenuShopSellStrategy_2.cpp:
+alone/MenuBondItem_Strategy.cpp:
 	.text       start:0x0007E7D4 end:0x0007F1EC
 	.ctors      start:0x000004CC end:0x000004D0
 	.rodata     start:0x00049F60 end:0x00049F70
-	.data       start:0x0001BED0 end:0x0001C050
+	.data       start:0x0001BFF8 end:0x0001C098
 	.bss        start:0x00045B20 end:0x00045B80
 
 alone/MenuBondSubStrategy.cpp:
 	.text       start:0x0007F1EC end:0x0007F860
 	.ctors      start:0x000004D0 end:0x000004D4
 	.rodata     start:0x00049F70 end:0x00049F78
-	.data       start:0x0001C050 end:0x0001C108
+	.data       start:0x0001C098 end:0x0001C150
 	.bss        start:0x00045B80 end:0x00045BD8
 
 alone/MenuTechnique_Strategy.cpp:
 	.text       start:0x0007F860 end:0x000800CC
 	.ctors      start:0x000004D4 end:0x000004D8
 	.rodata     start:0x00049F78 end:0x00049F80
-	.data       start:0x0001C108 end:0x0001C290
+	.data       start:0x0001C150 end:0x0001C290
 	.bss        start:0x00045BD8 end:0x00045C30
 
 alone/MenuTechniqueSub.cpp:
 	.text       start:0x000800CC end:0x0008037C
 	.ctors      start:0x000004D8 end:0x000004DC
 	.rodata     start:0x00049F80 end:0x00049F90
+	.data       start:0x0001C290 end:0x0001C310
 	.bss        start:0x00045C30 end:0x00045C88
 
 alone/MenuMap_Strategy.cpp:
 	.text       start:0x0008037C end:0x000808EC
 	.ctors      start:0x000004DC end:0x000004E0
 	.rodata     start:0x00049F90 end:0x00049F98
-	.data       start:0x0001C290 end:0x0001C388
+	.data       start:0x0001C310 end:0x0001C3A8
 	.bss        start:0x00045C88 end:0x00045CE0
 
 alone/MenuGame.cpp:
 	.text       start:0x000808EC end:0x000812CC
 	.ctors      start:0x000004E0 end:0x000004E4
 	.rodata     start:0x00049F98 end:0x00049FA0
-	.data       start:0x0001C388 end:0x0001C3E0
+	.data       start:0x0001C3A8 end:0x0001C618
 	.bss        start:0x00045CE0 end:0x00045D70
 
-alone/MIRingGameReturnHome.cpp:
+alone/MenuRingPC.cpp:
 	.text       start:0x000812CC end:0x00081C4C
 	.ctors      start:0x000004E4 end:0x000004E8
 	.rodata     start:0x00049FA0 end:0x00049FB8
-	.data       start:0x0001C3E0 end:0x0001C640
+	.data       start:0x0001C618 end:0x0001C760
 	.bss        start:0x00045D70 end:0x00045DF8
 
-alone/MIRingPCPeculiarCommand.cpp:
+alone/MenuDirSelect_Strategy.cpp:
 	.text       start:0x00081C4C end:0x0008251C
 	.ctors      start:0x000004E8 end:0x000004EC
 	.rodata     start:0x00049FB8 end:0x00049FE0
-	.data       start:0x0001C640 end:0x0001C800
+	.data       start:0x0001C760 end:0x0001C800
 	.bss        start:0x00045DF8 end:0x00045E50
 
 alone/MenuTargetSelect_Strategy.cpp:
@@ -1965,21 +2098,21 @@ alone/MenuStrategyStatusMy.cpp:
 	.text       start:0x00082DBC end:0x00085660
 	.ctors      start:0x000004F4 end:0x000004F8
 	.rodata     start:0x00049FF0 end:0x0004A020
-	.data       start:0x0001C8A8 end:0x0001CD80
+	.data       start:0x0001C8A8 end:0x0001CE20
 	.bss        start:0x00045F08 end:0x00045F78
 
 alone/MenuStatusSub_Strategy.cpp:
 	.text       start:0x00085660 end:0x00085CAC
 	.ctors      start:0x000004F8 end:0x000004FC
 	.rodata     start:0x0004A020 end:0x0004A028
-	.data       start:0x0001CD80 end:0x0001CF40
+	.data       start:0x0001CE20 end:0x0001CF88
 	.bss        start:0x00045F78 end:0x00045FD0
 
 alone/MenuLevelUp_Strategy.cpp:
 	.text       start:0x00085CAC end:0x000865F8
 	.ctors      start:0x000004FC end:0x00000500
 	.rodata     start:0x0004A028 end:0x0004A058
-	.data       start:0x0001CF40 end:0x0001D098
+	.data       start:0x0001CF88 end:0x0001D0D0
 	.bss        start:0x00045FD0 end:0x00046030
 
 alone/unk_0865F8.cpp:
@@ -1988,11 +2121,11 @@ alone/unk_0865F8.cpp:
 	.rodata     start:0x0004A058 end:0x0004A060
 	.bss        start:0x00046030 end:0x00046088
 
-alone/Menu.cpp:
+alone/unk_086AD0.cpp:
 	.text       start:0x00086AD0 end:0x00086CCC
 	.ctors      start:0x00000504 end:0x00000508
 	.rodata     start:0x0004A060 end:0x0004A068
-	.data       start:0x0001D098 end:0x0001F410
+	.data       start:0x0001D0D0 end:0x0001F410
 	.bss        start:0x00046088 end:0x000460E0
 
 alone/MenuMoney_Strategy.cpp:
@@ -2006,48 +2139,49 @@ alone/MenuTeletalkStrategy.cpp:
 	.text       start:0x000872D4 end:0x000877CC
 	.ctors      start:0x0000050C end:0x00000510
 	.rodata     start:0x0004A088 end:0x0004A090
-	.data       start:0x0001F4B0 end:0x0001F508
+	.data       start:0x0001F4B0 end:0x0001F550
 	.bss        start:0x00046138 end:0x00046190
 
-alone/Menu_2.cpp:
+alone/unk_0877CC.cpp:
 	.text       start:0x000877CC end:0x00087BAC
 	.ctors      start:0x00000510 end:0x00000514
 	.rodata     start:0x0004A090 end:0x0004A098
-	.data       start:0x0001F508 end:0x0001F568
+	.data       start:0x0001F550 end:0x0001F568
 	.bss        start:0x00046190 end:0x00046228
 
 alone/MenuAccessoryBuyStrategy.cpp:
 	.text       start:0x00087BAC end:0x000884F8
 	.ctors      start:0x00000514 end:0x00000518
 	.rodata     start:0x0004A098 end:0x0004A0B8
-	.data       start:0x0001F568 end:0x0001F5F0
+	.data       start:0x0001F568 end:0x0001F640
 	.bss        start:0x00046228 end:0x00046280
 
 alone/MenuFigureBuyStrategy.cpp:
 	.text       start:0x000884F8 end:0x00088F0C
 	.ctors      start:0x00000518 end:0x0000051C
 	.rodata     start:0x0004A0B8 end:0x0004A0D8
-	.data       start:0x0001F5F0 end:0x0001F6F0
+	.data       start:0x0001F640 end:0x0001F710
 	.bss        start:0x00046280 end:0x000462D8
 
 alone/MenuGodTechniqueBuyStrategy.cpp:
 	.text       start:0x00088F0C end:0x00089838
 	.ctors      start:0x0000051C end:0x00000520
 	.rodata     start:0x0004A0D8 end:0x0004A0F8
-	.data       start:0x0001F6F0 end:0x0001F798
+	.data       start:0x0001F710 end:0x0001F7E8
 	.bss        start:0x000462D8 end:0x00046330
 
 alone/MenuJintoriStatus.cpp:
 	.text       start:0x00089838 end:0x00089A48
 	.ctors      start:0x00000520 end:0x00000524
 	.rodata     start:0x0004A0F8 end:0x0004A100
+	.data       start:0x0001F7E8 end:0x0001F838
 	.bss        start:0x00046330 end:0x00046388
 
 alone/MenuMasterTechListStrategy.cpp:
 	.text       start:0x00089A48 end:0x0008A008
 	.ctors      start:0x00000524 end:0x00000528
 	.rodata     start:0x0004A100 end:0x0004A110
-	.data       start:0x0001F798 end:0x0001F8E0
+	.data       start:0x0001F838 end:0x0001F8E0
 	.bss        start:0x00046388 end:0x000463E0
 
 alone/MenuStrategyVariable.cpp:
@@ -2080,14 +2214,14 @@ alone/CModeGameMoveZone.cpp:
 	.text       start:0x0008BB5C end:0x0008BFD0
 	.ctors      start:0x00000538 end:0x0000053C
 	.rodata     start:0x0004A1B8 end:0x0004A1C0
-	.data       start:0x0001F990 end:0x0001F9C8
+	.data       start:0x0001F990 end:0x0001FA08
 	.bss        start:0x00046580 end:0x000465D8
 
 alone/CModeGameFigure.cpp:
 	.text       start:0x0008BFD0 end:0x0008E404
 	.ctors      start:0x0000053C end:0x00000540
 	.rodata     start:0x0004A1C0 end:0x0004A2C8
-	.data       start:0x0001F9C8 end:0x0001FD78
+	.data       start:0x0001FA08 end:0x0001FD78
 	.bss        start:0x000465D8 end:0x00046630
 
 alone/CModeGameAccessory.cpp:
@@ -2132,36 +2266,39 @@ alone/CTaskDrawManager.cpp:
 	.data       start:0x000200C8 end:0x000202E0
 	.bss        start:0x00046828 end:0x000468F0
 
-alone/unk_092314.cpp:
+alone/TaskManager_2.cpp:
 	.text       start:0x00092314 end:0x000924FC
 	.ctors      start:0x00000558 end:0x0000055C
 	.rodata     start:0x0004A630 end:0x0004A638
+	.data       start:0x000202E0 end:0x00020458
 	.bss        start:0x000468F0 end:0x000469A0
 
 alone/CNetStartupTask.cpp:
 	.text       start:0x000924FC end:0x00092840
 	.ctors      start:0x0000055C end:0x00000560
 	.rodata     start:0x0004A638 end:0x0004A640
+	.data       start:0x00020458 end:0x000204C0
 	.bss        start:0x000469A0 end:0x00047C20
 
 alone/CSocket.cpp:
 	.text       start:0x00092840 end:0x00093524
 	.ctors      start:0x00000560 end:0x00000564
 	.rodata     start:0x0004A640 end:0x0004A648
+	.data       start:0x000204C0 end:0x00020530
 	.bss        start:0x00047C20 end:0x00047C78
 
 alone/CSocketPS.cpp:
 	.text       start:0x00093524 end:0x0009B438
 	.ctors      start:0x00000564 end:0x00000568
 	.rodata     start:0x0004A648 end:0x0004A650
-	.data       start:0x000202E0 end:0x00020570
+	.data       start:0x00020530 end:0x00021770
 	.bss        start:0x00047C78 end:0x00047CD0
 
 alone/SocketBase_2.cpp:
 	.text       start:0x0009B438 end:0x0009B85C
 	.ctors      start:0x00000568 end:0x0000056C
 	.rodata     start:0x0004A650 end:0x0004A658
-	.data       start:0x00020570 end:0x00021810
+	.data       start:0x00021770 end:0x00021810
 	.bss        start:0x00047CD0 end:0x00048D50
 
 alone/CManualMsgSender.cpp:
@@ -2187,6 +2324,7 @@ alone/CZone.cpp:
 	.text       start:0x0009E40C end:0x0009EEF8
 	.ctors      start:0x00000578 end:0x0000057C
 	.rodata     start:0x0004A708 end:0x0004A710
+	.data       start:0x00021870 end:0x00021908
 	.bss        start:0x000496F8 end:0x00049788
 
 alone/unk_09EEF8.cpp:
@@ -2223,13 +2361,14 @@ alone/SNetStartupTask.cpp:
 	.text       start:0x000A0E10 end:0x000A113C
 	.ctors      start:0x00000590 end:0x00000594
 	.rodata     start:0x000505E8 end:0x000505F0
+	.data       start:0x00021908 end:0x000219D0
 	.bss        start:0x00049B18 end:0x00049BA0
 
 alone/GameObject.cpp:
 	.text       start:0x000A113C end:0x000A3084
 	.ctors      start:0x00000594 end:0x00000598
 	.rodata     start:0x000505F0 end:0x000505F8
-	.data       start:0x00021870 end:0x00021F40
+	.data       start:0x000219D0 end:0x00021F40
 	.bss        start:0x00049BA0 end:0x0004AC38
 
 alone/unk_0A3084.cpp:
@@ -2288,33 +2427,35 @@ alone/SAbio.cpp:
 	.text       start:0x000A5264 end:0x000A5FF0
 	.ctors      start:0x000005B8 end:0x000005BC
 	.rodata     start:0x000525D8 end:0x00052C10
+	.data       start:0x000221D8 end:0x00022388
 	.bss        start:0x0004BF70 end:0x0004BFC8
 
 alone/SAbioBox.cpp:
 	.text       start:0x000A5FF0 end:0x000A73D0
 	.ctors      start:0x000005BC end:0x000005C0
 	.rodata     start:0x00052C10 end:0x00052C28
-	.data       start:0x000221D8 end:0x000223B8
+	.data       start:0x00022388 end:0x000225B0
 	.bss        start:0x0004BFC8 end:0x0004C020
 
 alone/SAbioBoxStable.cpp:
 	.text       start:0x000A73D0 end:0x000A78C0
 	.ctors      start:0x000005C0 end:0x000005C4
 	.rodata     start:0x00052C28 end:0x00052C30
-	.data       start:0x000223B8 end:0x000225B8
+	.data       start:0x000225B0 end:0x000227E8
 	.bss        start:0x0004C020 end:0x0004C170
 
 alone/SAbioBoxUnstable.cpp:
 	.text       start:0x000A78C0 end:0x000A7E10
 	.ctors      start:0x000005C4 end:0x000005C8
 	.rodata     start:0x00052C30 end:0x00052C38
+	.data       start:0x000227E8 end:0x00022A20
 	.bss        start:0x0004C170 end:0x0004C1C8
 
 alone/SCreature.cpp:
 	.text       start:0x000A7E10 end:0x000B29FC
 	.ctors      start:0x000005C8 end:0x000005CC
 	.rodata     start:0x00052C38 end:0x000534D8
-	.data       start:0x000225B8 end:0x00022F18
+	.data       start:0x00022A20 end:0x00022F18
 	.bss        start:0x0004C1C8 end:0x0004C260
 
 alone/SPlayer.cpp:
@@ -2352,47 +2493,49 @@ alone/SAccountPlayer.cpp:
 	.text       start:0x000BE1C8 end:0x000C399C
 	.ctors      start:0x000005E0 end:0x000005E4
 	.rodata     start:0x00053DC8 end:0x00053DE8
-	.data       start:0x000234B8 end:0x00023600
+	.data       start:0x000234B8 end:0x00023858
 	.bss        start:0x0004C418 end:0x0004C670
 
 alone/SSubPlayer.cpp:
 	.text       start:0x000C399C end:0x000C4520
 	.ctors      start:0x000005E4 end:0x000005E8
 	.rodata     start:0x00053DE8 end:0x00053E00
-	.data       start:0x00023600 end:0x00023870
+	.data       start:0x00023858 end:0x00023A68
 	.bss        start:0x0004C670 end:0x0004C6C8
 
 alone/SFellow.cpp:
 	.text       start:0x000C4520 end:0x000C4C80
 	.ctors      start:0x000005E8 end:0x000005EC
 	.rodata     start:0x00053E00 end:0x00053E08
+	.data       start:0x00023A68 end:0x00023C68
 	.bss        start:0x0004C6C8 end:0x0004C720
 
 alone/SMonster.cpp:
 	.text       start:0x000C4C80 end:0x000C7CE4
 	.ctors      start:0x000005EC end:0x000005F0
 	.rodata     start:0x00053E08 end:0x000544B8
-	.data       start:0x00023870 end:0x00023D00
+	.data       start:0x00023C68 end:0x00023EA8
 	.bss        start:0x0004C720 end:0x0004C778
 
 alone/SCitizen.cpp:
 	.text       start:0x000C7CE4 end:0x000C89F4
 	.ctors      start:0x000005F0 end:0x000005F4
 	.rodata     start:0x000544B8 end:0x00054AF8
+	.data       start:0x00023EA8 end:0x00024058
 	.bss        start:0x0004C778 end:0x0004C7D0
 
 alone/SThoughtBeing.cpp:
 	.text       start:0x000C89F4 end:0x000C8F48
 	.ctors      start:0x000005F4 end:0x000005F8
 	.rodata     start:0x00054AF8 end:0x00054B00
-	.data       start:0x00023D00 end:0x00024060
+	.data       start:0x00024058 end:0x00024218
 	.bss        start:0x0004C7D0 end:0x0004C828
 
-alone/Creature_3.cpp:
+alone/unk_0C8F48.cpp:
 	.text       start:0x000C8F48 end:0x000CA068
 	.ctors      start:0x000005F8 end:0x000005FC
 	.rodata     start:0x00054B00 end:0x00054B40
-	.data       start:0x00024060 end:0x00024260
+	.data       start:0x00024218 end:0x00024260
 	.bss        start:0x0004C828 end:0x00052A68
 
 alone/unk_0CA068.cpp:
@@ -2430,372 +2573,427 @@ alone/EventSPlayerLukiTransform.cpp:
 	.text       start:0x000CC4D8 end:0x000CC640
 	.ctors      start:0x00000610 end:0x00000614
 	.rodata     start:0x00054B70 end:0x00054B78
+	.data       start:0x000243A8 end:0x00024408
 	.bss        start:0x00052CD8 end:0x00052D30
 
 alone/Phenomenon.cpp:
 	.text       start:0x000CC640 end:0x000CC904
 	.ctors      start:0x00000614 end:0x00000618
 	.rodata     start:0x00054B78 end:0x00054B80
-	.data       start:0x000243A8 end:0x00024418
+	.data       start:0x00024408 end:0x00024418
 	.bss        start:0x00052D30 end:0x00053958
 
 alone/PhenomenonAddExp.cpp:
 	.text       start:0x000CC904 end:0x000CCC4C
 	.ctors      start:0x00000618 end:0x0000061C
 	.rodata     start:0x00054B80 end:0x00054B98
+	.data       start:0x00024418 end:0x00024508
 	.bss        start:0x00053958 end:0x000539B0
 
 alone/PhenomenonAddExpMoney.cpp:
 	.text       start:0x000CCC4C end:0x000CCF40
 	.ctors      start:0x0000061C end:0x00000620
 	.rodata     start:0x00054B98 end:0x00054BB0
+	.data       start:0x00024508 end:0x000245A0
 	.bss        start:0x000539B0 end:0x00053A08
 
 alone/PhenomenonDeath.cpp:
 	.text       start:0x000CCF40 end:0x000CD2A0
 	.ctors      start:0x00000620 end:0x00000624
 	.rodata     start:0x00054BB0 end:0x00054BF0
+	.data       start:0x000245A0 end:0x00024600
 	.bss        start:0x00053A08 end:0x00053A60
 
 alone/PhenomenonDamage.cpp:
 	.text       start:0x000CD2A0 end:0x000CE12C
 	.ctors      start:0x00000624 end:0x00000628
 	.rodata     start:0x00054BF0 end:0x00054C70
+	.data       start:0x00024600 end:0x00024660
 	.bss        start:0x00053A60 end:0x00053AB8
 
 alone/PhenomenonAbsorbLife.cpp:
 	.text       start:0x000CE12C end:0x000CE62C
 	.ctors      start:0x00000628 end:0x0000062C
 	.rodata     start:0x00054C70 end:0x00054CA0
+	.data       start:0x00024660 end:0x000246C8
 	.bss        start:0x00053AB8 end:0x00053B10
 
 alone/PhenomenonExchangeLife.cpp:
 	.text       start:0x000CE62C end:0x000CE864
 	.ctors      start:0x0000062C end:0x00000630
 	.rodata     start:0x00054CA0 end:0x00054CA8
+	.data       start:0x000246C8 end:0x00024730
 	.bss        start:0x00053B10 end:0x00053B68
 
 alone/PhenomenonAbsorbPow.cpp:
 	.text       start:0x000CE864 end:0x000CED08
 	.ctors      start:0x00000630 end:0x00000634
 	.rodata     start:0x00054CA8 end:0x00054CD8
+	.data       start:0x00024730 end:0x00024790
 	.bss        start:0x00053B68 end:0x00053BC0
 
 alone/PhenomenonDamageNormal.cpp:
 	.text       start:0x000CED08 end:0x000CEFAC
 	.ctors      start:0x00000634 end:0x00000638
 	.rodata     start:0x00054CD8 end:0x00054CE0
+	.data       start:0x00024790 end:0x00024828
 	.bss        start:0x00053BC0 end:0x00053C18
 
 alone/PhenomenonHealHp.cpp:
 	.text       start:0x000CEFAC end:0x000CF21C
 	.ctors      start:0x00000638 end:0x0000063C
 	.rodata     start:0x00054CE0 end:0x00054CE8
+	.data       start:0x00024828 end:0x00024888
 	.bss        start:0x00053C18 end:0x00053C70
 
 alone/PhenomenonHealHpComplete.cpp:
 	.text       start:0x000CF21C end:0x000CF44C
 	.ctors      start:0x0000063C end:0x00000640
 	.rodata     start:0x00054CE8 end:0x00054CF0
+	.data       start:0x00024888 end:0x000248F0
 	.bss        start:0x00053C70 end:0x00053CC8
 
 alone/PhenomenonHealHpPowComplete.cpp:
 	.text       start:0x000CF44C end:0x000CF68C
 	.ctors      start:0x00000640 end:0x00000644
 	.rodata     start:0x00054CF0 end:0x00054CF8
+	.data       start:0x000248F0 end:0x00024958
 	.bss        start:0x00053CC8 end:0x00053D20
 
 alone/PhenomenonHealPow.cpp:
 	.text       start:0x000CF68C end:0x000CF8A0
 	.ctors      start:0x00000644 end:0x00000648
 	.rodata     start:0x00054CF8 end:0x00054D00
+	.data       start:0x00024958 end:0x000249B8
 	.bss        start:0x00053D20 end:0x00053D78
 
 alone/PhenomenonHealPowComplete.cpp:
 	.text       start:0x000CF8A0 end:0x000CFA54
 	.ctors      start:0x00000648 end:0x0000064C
 	.rodata     start:0x00054D00 end:0x00054D08
+	.data       start:0x000249B8 end:0x00024A20
 	.bss        start:0x00053D78 end:0x00053DD0
 
 alone/PhenomenonDamagePow.cpp:
 	.text       start:0x000CFA54 end:0x000CFC80
 	.ctors      start:0x0000064C end:0x00000650
 	.rodata     start:0x00054D08 end:0x00054D10
+	.data       start:0x00024A20 end:0x00024A80
 	.bss        start:0x00053DD0 end:0x00053E28
 
 alone/PhenomenonLightning.cpp:
 	.text       start:0x000CFC80 end:0x000CFF4C
 	.ctors      start:0x00000650 end:0x00000654
 	.rodata     start:0x00054D10 end:0x00054D18
+	.data       start:0x00024A80 end:0x00024B10
 	.bss        start:0x00053E28 end:0x00053E80
 
 alone/PhenomenonWind.cpp:
 	.text       start:0x000CFF4C end:0x000D0224
 	.ctors      start:0x00000654 end:0x00000658
 	.rodata     start:0x00054D18 end:0x00054D20
+	.data       start:0x00024B10 end:0x00024BA0
 	.bss        start:0x00053E80 end:0x00053ED8
 
 alone/PhenomenonCold.cpp:
 	.text       start:0x000D0224 end:0x000D04F0
 	.ctors      start:0x00000658 end:0x0000065C
 	.rodata     start:0x00054D20 end:0x00054D28
+	.data       start:0x00024BA0 end:0x00024C30
 	.bss        start:0x00053ED8 end:0x00053F30
 
 alone/PhenomenonRevival.cpp:
 	.text       start:0x000D04F0 end:0x000D0728
 	.ctors      start:0x0000065C end:0x00000660
 	.rodata     start:0x00054D28 end:0x00054D30
+	.data       start:0x00024C30 end:0x00024C90
 	.bss        start:0x00053F30 end:0x00053F88
 
 alone/PhenomenonFire.cpp:
 	.text       start:0x000D0728 end:0x000D09CC
 	.ctors      start:0x00000660 end:0x00000664
 	.rodata     start:0x00054D30 end:0x00054D38
+	.data       start:0x00024C90 end:0x00024D20
 	.bss        start:0x00053F88 end:0x00053FE0
 
 alone/PhenomenonRevivalAbsolute.cpp:
 	.text       start:0x000D09CC end:0x000D0BC8
 	.ctors      start:0x00000664 end:0x00000668
 	.rodata     start:0x00054D38 end:0x00054D40
+	.data       start:0x00024D20 end:0x00024D88
 	.bss        start:0x00053FE0 end:0x00054038
 
 alone/PhenomenonRevealForce.cpp:
 	.text       start:0x000D0BC8 end:0x000D0D84
 	.ctors      start:0x00000668 end:0x0000066C
 	.rodata     start:0x00054D40 end:0x00054D48
+	.data       start:0x00024D88 end:0x00024DF0
 	.bss        start:0x00054038 end:0x00054090
 
 alone/PhenomenonTemporaryAddParam.cpp:
 	.text       start:0x000D0D84 end:0x000D1004
 	.ctors      start:0x0000066C end:0x00000670
 	.rodata     start:0x00054D48 end:0x00054D50
+	.data       start:0x00024DF0 end:0x00024E60
 	.bss        start:0x00054090 end:0x000540E8
 
 alone/PhenomenonTemporaryAddStr.cpp:
 	.text       start:0x000D1004 end:0x000D11CC
 	.ctors      start:0x00000670 end:0x00000674
 	.rodata     start:0x00054D50 end:0x00054D58
+	.data       start:0x00024E60 end:0x00024F08
 	.bss        start:0x000540E8 end:0x00054140
 
 alone/PhenomenonTemporaryAddAgi.cpp:
 	.text       start:0x000D11CC end:0x000D1394
 	.ctors      start:0x00000674 end:0x00000678
 	.rodata     start:0x00054D58 end:0x00054D60
+	.data       start:0x00024F08 end:0x00024FB0
 	.bss        start:0x00054140 end:0x00054198
 
 alone/PhenomenonTemporaryAddInt.cpp:
 	.text       start:0x000D1394 end:0x000D155C
 	.ctors      start:0x00000678 end:0x0000067C
 	.rodata     start:0x00054D60 end:0x00054D68
+	.data       start:0x00024FB0 end:0x00025058
 	.bss        start:0x00054198 end:0x000541F0
 
 alone/PhenomenonTemporarySubParam.cpp:
 	.text       start:0x000D155C end:0x000D1790
 	.ctors      start:0x0000067C end:0x00000680
 	.rodata     start:0x00054D68 end:0x00054D70
+	.data       start:0x00025058 end:0x000250C8
 	.bss        start:0x000541F0 end:0x00054248
 
 alone/PhenomenonTemporarySubStr.cpp:
 	.text       start:0x000D1790 end:0x000D1958
 	.ctors      start:0x00000680 end:0x00000684
 	.rodata     start:0x00054D70 end:0x00054D78
+	.data       start:0x000250C8 end:0x00025170
 	.bss        start:0x00054248 end:0x000542A0
 
 alone/PhenomenonTemporarySubAgi.cpp:
 	.text       start:0x000D1958 end:0x000D1B20
 	.ctors      start:0x00000684 end:0x00000688
 	.rodata     start:0x00054D78 end:0x00054D80
+	.data       start:0x00025170 end:0x00025218
 	.bss        start:0x000542A0 end:0x000542F8
 
 alone/PhenomenonTemporarySubInt.cpp:
 	.text       start:0x000D1B20 end:0x000D1CE8
 	.ctors      start:0x00000688 end:0x0000068C
 	.rodata     start:0x00054D80 end:0x00054D88
+	.data       start:0x00025218 end:0x000252C0
 	.bss        start:0x000542F8 end:0x00054350
 
 alone/PhenomenonTemporarySubAll.cpp:
 	.text       start:0x000D1CE8 end:0x000D2000
 	.ctors      start:0x0000068C end:0x00000690
 	.rodata     start:0x00054D88 end:0x00054D90
+	.data       start:0x000252C0 end:0x00025328
 	.bss        start:0x00054350 end:0x000543A8
 
 alone/PhenomenonCondition.cpp:
 	.text       start:0x000D2000 end:0x000D34AC
 	.ctors      start:0x00000690 end:0x00000694
 	.rodata     start:0x00054D90 end:0x00054F50
-	.data       start:0x00024418 end:0x00025370
+	.data       start:0x00025328 end:0x000253C0
 	.bss        start:0x000543A8 end:0x00054400
 
 alone/PhenomenonSealLetters.cpp:
 	.text       start:0x000D34AC end:0x000D37DC
 	.ctors      start:0x00000694 end:0x00000698
 	.rodata     start:0x00054F50 end:0x00054F80
+	.data       start:0x000253C0 end:0x00025428
 	.bss        start:0x00054400 end:0x00054458
 
 alone/PhenomenonZoneJumpOut.cpp:
 	.text       start:0x000D37DC end:0x000D3E60
 	.ctors      start:0x00000698 end:0x0000069C
 	.rodata     start:0x00054F80 end:0x000555B0
-	.data       start:0x00025370 end:0x00025460
+	.data       start:0x00025428 end:0x000254C8
 	.bss        start:0x00054458 end:0x000544B0
 
 alone/PhenomenonStealMoney.cpp:
 	.text       start:0x000D3E60 end:0x000D4278
 	.ctors      start:0x0000069C end:0x000006A0
 	.rodata     start:0x000555B0 end:0x000555F8
+	.data       start:0x000254C8 end:0x00025530
 	.bss        start:0x000544B0 end:0x00054508
 
 alone/PhenomenonStealItem.cpp:
 	.text       start:0x000D4278 end:0x000D4934
 	.ctors      start:0x000006A0 end:0x000006A4
 	.rodata     start:0x000555F8 end:0x00055628
+	.data       start:0x00025530 end:0x00025590
 	.bss        start:0x00054508 end:0x00054560
 
 alone/PhenomenonDemilitarize.cpp:
 	.text       start:0x000D4934 end:0x000D4CB8
 	.ctors      start:0x000006A4 end:0x000006A8
 	.rodata     start:0x00055628 end:0x00055630
+	.data       start:0x00025590 end:0x000255F8
 	.bss        start:0x00054560 end:0x000545B8
 
 alone/PhenomenonBlow.cpp:
 	.text       start:0x000D4CB8 end:0x000D53E0
 	.ctors      start:0x000006A8 end:0x000006AC
 	.rodata     start:0x00055630 end:0x00055668
+	.data       start:0x000255F8 end:0x00025658
 	.bss        start:0x000545B8 end:0x00054610
 
 alone/PhenomenonStrokeBlow.cpp:
 	.text       start:0x000D53E0 end:0x000D58E0
 	.ctors      start:0x000006AC end:0x000006B0
 	.rodata     start:0x00055668 end:0x00055678
+	.data       start:0x00025658 end:0x000256C0
 	.bss        start:0x00054610 end:0x00054668
 
 alone/PhenomenonRetreat.cpp:
 	.text       start:0x000D58E0 end:0x000D5BD8
 	.ctors      start:0x000006B0 end:0x000006B4
 	.rodata     start:0x00055678 end:0x00055680
+	.data       start:0x000256C0 end:0x00025720
 	.bss        start:0x00054668 end:0x000546C0
 
 alone/PhenomenonRedirectCreature.cpp:
 	.text       start:0x000D5BD8 end:0x000D5EB8
 	.ctors      start:0x000006B4 end:0x000006B8
 	.rodata     start:0x00055680 end:0x00055688
+	.data       start:0x00025720 end:0x00025788
 	.bss        start:0x000546C0 end:0x00054718
 
 alone/PhenomenonMoveLocDir.cpp:
 	.text       start:0x000D5EB8 end:0x000D6180
 	.ctors      start:0x000006B8 end:0x000006BC
 	.rodata     start:0x00055688 end:0x00055690
+	.data       start:0x00025788 end:0x000257F0
 	.bss        start:0x00054718 end:0x00054770
 
 alone/PhenomenonTransfer.cpp:
 	.text       start:0x000D6180 end:0x000D6520
 	.ctors      start:0x000006BC end:0x000006C0
 	.rodata     start:0x00055690 end:0x00055698
+	.data       start:0x000257F0 end:0x00025850
 	.bss        start:0x00054770 end:0x000547C8
 
 alone/PhenomenonImbibeItem.cpp:
 	.text       start:0x000D6520 end:0x000D66C4
 	.ctors      start:0x000006C0 end:0x000006C4
 	.rodata     start:0x00055698 end:0x000556A0
+	.data       start:0x00025850 end:0x000258B8
 	.bss        start:0x000547C8 end:0x00054820
 
 alone/PhenomenonDuplicateItem.cpp:
 	.text       start:0x000D66C4 end:0x000D6920
 	.ctors      start:0x000006C4 end:0x000006C8
 	.rodata     start:0x000556A0 end:0x000556A8
+	.data       start:0x000258B8 end:0x00025920
 	.bss        start:0x00054820 end:0x00054878
 
-alone/FriendKindFilterObj.cpp:
+alone/PhenomenonTransform.cpp:
 	.text       start:0x000D6920 end:0x000D6E7C
 	.ctors      start:0x000006C8 end:0x000006CC
 	.rodata     start:0x000556A8 end:0x000556B0
-	.data       start:0x00025460 end:0x00025970
+	.data       start:0x00025920 end:0x000259D0
 	.bss        start:0x00054878 end:0x000548D0
 
 alone/PhenomenonRevertDisguise.cpp:
 	.text       start:0x000D6E7C end:0x000D7120
 	.ctors      start:0x000006CC end:0x000006D0
 	.rodata     start:0x000556B0 end:0x000556B8
+	.data       start:0x000259D0 end:0x00025A38
 	.bss        start:0x000548D0 end:0x00054928
 
 alone/PhenomenonField.cpp:
 	.text       start:0x000D7120 end:0x000D72F8
 	.ctors      start:0x000006D0 end:0x000006D4
 	.rodata     start:0x000556B8 end:0x000556C0
+	.data       start:0x00025A38 end:0x00025A98
 	.bss        start:0x00054928 end:0x00054980
 
 alone/PhenomenonCopyStatus.cpp:
 	.text       start:0x000D72F8 end:0x000D752C
 	.ctors      start:0x000006D4 end:0x000006D8
 	.rodata     start:0x000556C0 end:0x000556C8
+	.data       start:0x00025A98 end:0x00025B00
 	.bss        start:0x00054980 end:0x000549D8
 
 alone/PhenomenonPlasmaDash.cpp:
 	.text       start:0x000D752C end:0x000D79AC
 	.ctors      start:0x000006D8 end:0x000006DC
 	.rodata     start:0x000556C8 end:0x000556D0
+	.data       start:0x00025B00 end:0x00025B68
 	.bss        start:0x000549D8 end:0x00054A38
 
 alone/PhenomenonSummonSubPlayer.cpp:
 	.text       start:0x000D79AC end:0x000D7C18
 	.ctors      start:0x000006DC end:0x000006E0
 	.rodata     start:0x000556D0 end:0x000556D8
+	.data       start:0x00025B68 end:0x00025BD0
 	.bss        start:0x00054A38 end:0x00054A90
 
 alone/PhenomenonCreateGolemAce.cpp:
 	.text       start:0x000D7C18 end:0x000D7F8C
 	.ctors      start:0x000006E0 end:0x000006E4
 	.rodata     start:0x000556D8 end:0x00055708
-	.data       start:0x00025970 end:0x00025C00
+	.data       start:0x00025BD0 end:0x00025C50
 	.bss        start:0x00054A90 end:0x00054AE8
 
 alone/PhenomenonDevilCurse.cpp:
 	.text       start:0x000D7F8C end:0x000D8580
 	.ctors      start:0x000006E4 end:0x000006E8
 	.rodata     start:0x00055708 end:0x00055D50
+	.data       start:0x00025C50 end:0x00025CB8
 	.bss        start:0x00054AE8 end:0x00054B40
 
 alone/PhenomenonTeleTransport.cpp:
 	.text       start:0x000D8580 end:0x000D8D1C
 	.ctors      start:0x000006E8 end:0x000006EC
 	.rodata     start:0x00055D50 end:0x00055D58
-	.data       start:0x00025C00 end:0x00025D38
+	.data       start:0x00025CB8 end:0x00025D78
 	.bss        start:0x00054B40 end:0x00054B98
 
 alone/PhenomenonCallEnemy.cpp:
 	.text       start:0x000D8D1C end:0x000D8F3C
 	.ctors      start:0x000006EC end:0x000006F0
 	.rodata     start:0x00055D58 end:0x00055D68
+	.data       start:0x00025D78 end:0x00025DD8
 	.bss        start:0x00054B98 end:0x00054BF0
 
 alone/PhenomenonThroughWall.cpp:
 	.text       start:0x000D8F3C end:0x000D9160
 	.ctors      start:0x000006F0 end:0x000006F4
 	.rodata     start:0x00055D68 end:0x00055D70
+	.data       start:0x00025DD8 end:0x00025E40
 	.bss        start:0x00054BF0 end:0x00054C48
 
 alone/PhenomenonDevilVeil.cpp:
 	.text       start:0x000D9160 end:0x000D9360
 	.ctors      start:0x000006F4 end:0x000006F8
 	.rodata     start:0x00055D70 end:0x00055D78
+	.data       start:0x00025E40 end:0x00025EA0
 	.bss        start:0x00054C48 end:0x00054CA0
 
 alone/PhenomenonDoppelganger.cpp:
 	.text       start:0x000D9360 end:0x000D9978
 	.ctors      start:0x000006F8 end:0x000006FC
 	.rodata     start:0x00055D78 end:0x000563D0
+	.data       start:0x00025EA0 end:0x00025F08
 	.bss        start:0x00054CA0 end:0x00054CF8
 
 alone/PhenomenonDivide.cpp:
 	.text       start:0x000D9978 end:0x000D9CE0
 	.ctors      start:0x000006FC end:0x00000700
 	.rodata     start:0x000563D0 end:0x00056A10
+	.data       start:0x00025F08 end:0x00025F68
 	.bss        start:0x00054CF8 end:0x00054D50
 
 alone/PhenomenonWarp.cpp:
 	.text       start:0x000D9CE0 end:0x000D9EF4
 	.ctors      start:0x00000700 end:0x00000704
 	.rodata     start:0x00056A10 end:0x00056A18
+	.data       start:0x00025F68 end:0x00025FC8
 	.bss        start:0x00054D50 end:0x00054DA8
 
 alone/unk_0D9EF4.cpp:
@@ -2814,13 +3012,14 @@ alone/AliveStateSCreatureHPZero.cpp:
 	.text       start:0x000DA1F4 end:0x000DA5DC
 	.ctors      start:0x0000070C end:0x00000710
 	.rodata     start:0x00056A28 end:0x00056A30
-	.data       start:0x00025D38 end:0x00026060
+	.data       start:0x00025FC8 end:0x00026060
 	.bss        start:0x00054E58 end:0x00054EB0
 
 alone/AliveStateSCreatureRevive.cpp:
 	.text       start:0x000DA5DC end:0x000DA7B8
 	.ctors      start:0x00000710 end:0x00000714
 	.rodata     start:0x00056A30 end:0x00056A38
+	.data       start:0x00026060 end:0x000260F8
 	.bss        start:0x00054EB0 end:0x00054F08
 
 alone/StateSCreatureNormal.cpp:
@@ -2833,68 +3032,77 @@ alone/StateSCreatureDoAction.cpp:
 	.text       start:0x000DAA34 end:0x000DB3D0
 	.ctors      start:0x00000718 end:0x0000071C
 	.rodata     start:0x00056A40 end:0x00056A48
+	.data       start:0x000260F8 end:0x00026248
 	.bss        start:0x00054F60 end:0x00054FB8
 
 alone/StateSCreatureAttack.cpp:
 	.text       start:0x000DB3D0 end:0x000DBB28
 	.ctors      start:0x0000071C end:0x00000720
 	.rodata     start:0x00056A48 end:0x000570C0
+	.data       start:0x00026248 end:0x00026338
 	.bss        start:0x00054FB8 end:0x00055010
 
 alone/StateSCreatureGuardStart.cpp:
 	.text       start:0x000DBB28 end:0x000DBD54
 	.ctors      start:0x00000720 end:0x00000724
 	.rodata     start:0x000570C0 end:0x000570C8
+	.data       start:0x00026338 end:0x00026430
 	.bss        start:0x00055010 end:0x00055068
 
 alone/StateSCreatureCanNotAction.cpp:
 	.text       start:0x000DBD54 end:0x000DBF3C
 	.ctors      start:0x00000724 end:0x00000728
 	.rodata     start:0x000570C8 end:0x000570D0
+	.data       start:0x00026430 end:0x00026528
 	.bss        start:0x00055068 end:0x000550C0
 
 alone/StateSCreatureEscape.cpp:
 	.text       start:0x000DBF3C end:0x000DC47C
 	.ctors      start:0x00000728 end:0x0000072C
 	.rodata     start:0x000570D0 end:0x000570D8
+	.data       start:0x00026528 end:0x00026618
 	.bss        start:0x000550C0 end:0x00055118
 
 alone/StateSCreatureUseItem.cpp:
 	.text       start:0x000DC47C end:0x000DCA68
 	.ctors      start:0x0000072C end:0x00000730
 	.rodata     start:0x000570D8 end:0x000570E0
-	.data       start:0x00026060 end:0x00026660
+	.data       start:0x00026618 end:0x00026728
 	.bss        start:0x00055118 end:0x00055170
 
 alone/StateSCreatureUseTechnique.cpp:
 	.text       start:0x000DCA68 end:0x000DCFC0
 	.ctors      start:0x00000730 end:0x00000734
 	.rodata     start:0x000570E0 end:0x000570E8
+	.data       start:0x00026728 end:0x00026820
 	.bss        start:0x00055170 end:0x000551C8
 
 alone/StateSAccountPlayerEquip.cpp:
 	.text       start:0x000DCFC0 end:0x000DD2B8
 	.ctors      start:0x00000734 end:0x00000738
 	.rodata     start:0x000570E8 end:0x000570F0
+	.data       start:0x00026820 end:0x00026918
 	.bss        start:0x000551C8 end:0x00055220
 
 alone/StateSCreatureEvent.cpp:
 	.text       start:0x000DD2B8 end:0x000DE3B8
 	.ctors      start:0x00000738 end:0x0000073C
 	.rodata     start:0x000570F0 end:0x000570F8
-	.data       start:0x00026660 end:0x00026928
+	.data       start:0x00026918 end:0x000269C0
 	.bss        start:0x00055220 end:0x00055278
 
 alone/StateSCreatureShowGift.cpp:
 	.text       start:0x000DE3B8 end:0x000DEDF0
 	.ctors      start:0x0000073C end:0x00000740
 	.rodata     start:0x000570F8 end:0x00057100
+	.data       start:0x000269C0 end:0x00026A58
 	.bss        start:0x00055278 end:0x000553D0
 
 alone/StateSMonsterMissSwing.cpp:
 	.text       start:0x000DEDF0 end:0x000DF044
 	.ctors      start:0x00000740 end:0x00000744
 	.rodata     start:0x00057100 end:0x00057108
+	.data       start:0x00026A58 end:0x00026B48
 	.bss        start:0x000553D0 end:0x00055428
 
 alone/StateSPlayerEscaped.cpp:
@@ -2919,14 +3127,14 @@ alone/StateSPlayerRequestConnectHands.cpp:
 	.text       start:0x000DF54C end:0x000DFE14
 	.ctors      start:0x00000750 end:0x00000754
 	.rodata     start:0x00057120 end:0x00057128
-	.data       start:0x00026928 end:0x00026D50
+	.data       start:0x00026B48 end:0x00026E48
 	.bss        start:0x00055530 end:0x00055588
 
-alone/StateSPlayerRequestConnectHands_2.cpp:
+alone/MoveAlgorithm.cpp:
 	.text       start:0x000DFE14 end:0x000E176C
 	.ctors      start:0x00000754 end:0x00000758
 	.rodata     start:0x00057128 end:0x00057788
-	.data       start:0x00026D50 end:0x00026E78
+	.data       start:0x00026E48 end:0x00026EE8
 	.bss        start:0x00055588 end:0x000555E0
 
 alone/MoveAlgorithmNull.cpp:
@@ -2939,34 +3147,35 @@ alone/MoveAlgorithmWatch.cpp:
 	.text       start:0x000E18A0 end:0x000E1A94
 	.ctors      start:0x0000075C end:0x00000760
 	.rodata     start:0x00057790 end:0x00057798
+	.data       start:0x00026EE8 end:0x00026FF8
 	.bss        start:0x00055638 end:0x00055690
 
 alone/MoveAlgorithmTowardPoint.cpp:
 	.text       start:0x000E1A94 end:0x000E1D6C
 	.ctors      start:0x00000760 end:0x00000764
 	.rodata     start:0x00057798 end:0x000577A0
-	.data       start:0x00026E78 end:0x000270A0
+	.data       start:0x00026FF8 end:0x000270A0
 	.bss        start:0x00055690 end:0x000556E8
 
 alone/MoveAlgorithmTowardCreature.cpp:
 	.text       start:0x000E1D6C end:0x000E2438
 	.ctors      start:0x00000764 end:0x00000768
 	.rodata     start:0x000577A0 end:0x000577C0
-	.data       start:0x000270A0 end:0x000270E8
+	.data       start:0x000270A0 end:0x00027178
 	.bss        start:0x000556E8 end:0x00055740
 
 alone/MoveAlgorithmTroubleStop.cpp:
 	.text       start:0x000E2438 end:0x000E2758
 	.ctors      start:0x00000768 end:0x0000076C
 	.rodata     start:0x000577C0 end:0x000577C8
-	.data       start:0x000270E8 end:0x00027180
+	.data       start:0x00027178 end:0x00027210
 	.bss        start:0x00055740 end:0x00055798
 
 alone/MoveAlgorithmWandering.cpp:
 	.text       start:0x000E2758 end:0x000E3464
 	.ctors      start:0x0000076C end:0x00000770
 	.rodata     start:0x000577C8 end:0x00057E18
-	.data       start:0x00027180 end:0x000272A8
+	.data       start:0x00027210 end:0x000272A8
 	.bss        start:0x00055798 end:0x000557F0
 
 alone/MoveAlgorithmMoveTo.cpp:
@@ -3029,218 +3238,252 @@ alone/STechnique.cpp:
 	.text       start:0x000E5FA0 end:0x000E8808
 	.ctors      start:0x00000790 end:0x00000794
 	.rodata     start:0x00058B28 end:0x00058B30
-	.data       start:0x00027748 end:0x00027B28
+	.data       start:0x00027748 end:0x00027B78
 	.bss        start:0x00055AF0 end:0x00055B48
 
 alone/STechniqueFeatDevilForceVeil.cpp:
 	.text       start:0x000E8808 end:0x000E8B0C
 	.ctors      start:0x00000794 end:0x00000798
 	.rodata     start:0x00058B30 end:0x00058B38
+	.data       start:0x00027B78 end:0x00027C10
 	.bss        start:0x00055B48 end:0x00055BA0
 
 alone/STechniqueFeatInvalid.cpp:
 	.text       start:0x000E8B0C end:0x000E8CB0
 	.ctors      start:0x00000798 end:0x0000079C
 	.rodata     start:0x00058B38 end:0x00058B40
+	.data       start:0x00027C10 end:0x00027CA0
 	.bss        start:0x00055BA0 end:0x00055BF8
 
 alone/STechniqueFeatAbsorb.cpp:
 	.text       start:0x000E8CB0 end:0x000E92C0
 	.ctors      start:0x0000079C end:0x000007A0
 	.rodata     start:0x00058B40 end:0x00058B48
+	.data       start:0x00027CA0 end:0x00027D30
 	.bss        start:0x00055BF8 end:0x00055C50
 
 alone/STechniqueFeatAttackTwice.cpp:
 	.text       start:0x000E92C0 end:0x000E96A0
 	.ctors      start:0x000007A0 end:0x000007A4
 	.rodata     start:0x00058B48 end:0x00058B60
+	.data       start:0x00027D30 end:0x00027E18
 	.bss        start:0x00055C50 end:0x00055CA8
 
 alone/STechniqueFeatBarrage.cpp:
 	.text       start:0x000E96A0 end:0x000E99A4
 	.ctors      start:0x000007A4 end:0x000007A8
 	.rodata     start:0x00058B60 end:0x00058B78
+	.data       start:0x00027E18 end:0x00027F00
 	.bss        start:0x00055CA8 end:0x00055D00
 
 alone/STechniqueFeatBlock.cpp:
 	.text       start:0x000E99A4 end:0x000EA0C4
 	.ctors      start:0x000007A8 end:0x000007AC
 	.rodata     start:0x00058B78 end:0x00058B90
+	.data       start:0x00027F00 end:0x00027F88
 	.bss        start:0x00055D00 end:0x00055D58
 
 alone/STechniqueFeatBlowAway.cpp:
 	.text       start:0x000EA0C4 end:0x000EACBC
 	.ctors      start:0x000007AC end:0x000007B0
 	.rodata     start:0x00058B90 end:0x00058C10
-	.data       start:0x00027B28 end:0x00027F98
+	.data       start:0x00027F88 end:0x00028028
 	.bss        start:0x00055D58 end:0x00055DB0
 
 alone/STechniqueFeatBoostHearing.cpp:
 	.text       start:0x000EACBC end:0x000EAEF8
 	.ctors      start:0x000007B0 end:0x000007B4
 	.rodata     start:0x00058C10 end:0x00058C18
+	.data       start:0x00028028 end:0x000280B8
 	.bss        start:0x00055DB0 end:0x00055E08
 
 alone/STechniqueFeatBreath.cpp:
 	.text       start:0x000EAEF8 end:0x000EB448
 	.ctors      start:0x000007B4 end:0x000007B8
 	.rodata     start:0x00058C18 end:0x00058C20
+	.data       start:0x000280B8 end:0x00028148
 	.bss        start:0x00055E08 end:0x00055E60
 
 alone/STechniqueFeatCallEnemy.cpp:
 	.text       start:0x000EB448 end:0x000EB660
 	.ctors      start:0x000007B8 end:0x000007BC
 	.rodata     start:0x00058C20 end:0x00058C28
+	.data       start:0x00028148 end:0x000281D8
 	.bss        start:0x00055E60 end:0x00055EB8
 
 alone/PhenomenonDummy.cpp:
 	.text       start:0x000EB660 end:0x000EBA00
 	.ctors      start:0x000007BC end:0x000007C0
 	.rodata     start:0x00058C28 end:0x00058C30
+	.data       start:0x000281D8 end:0x000282C0
 	.bss        start:0x00055EB8 end:0x00055F10
 
 alone/STechniqueFeatCombo.cpp:
 	.text       start:0x000EBA00 end:0x000EC014
 	.ctors      start:0x000007C0 end:0x000007C4
 	.rodata     start:0x00058C30 end:0x00058C48
+	.data       start:0x000282C0 end:0x000283A0
 	.bss        start:0x00055F10 end:0x00055F68
 
 alone/STechniqueFeatCountdown.cpp:
 	.text       start:0x000EC014 end:0x000EC40C
 	.ctors      start:0x000007C4 end:0x000007C8
 	.rodata     start:0x00058C48 end:0x00058C60
+	.data       start:0x000283A0 end:0x00028430
 	.bss        start:0x00055F68 end:0x00055FC0
 
 alone/STechniqueFeatDemilitarize.cpp:
 	.text       start:0x000EC40C end:0x000EC630
 	.ctors      start:0x000007C8 end:0x000007CC
 	.rodata     start:0x00058C60 end:0x00058C68
+	.data       start:0x00028430 end:0x000284C0
 	.bss        start:0x00055FC0 end:0x00056018
 
 alone/STechniqueFeatDirectAttack.cpp:
 	.text       start:0x000EC630 end:0x000ECD1C
 	.ctors      start:0x000007CC end:0x000007D0
 	.rodata     start:0x00058C68 end:0x000592D8
+	.data       start:0x000284C0 end:0x00028558
 	.bss        start:0x00056018 end:0x00056070
 
-alone/STechniqueFeatAttackTwice_2.cpp:
+alone/STechniqueFeatDirectAttackNTimes.cpp:
 	.text       start:0x000ECD1C end:0x000ED514
 	.ctors      start:0x000007D0 end:0x000007D4
 	.rodata     start:0x000592D8 end:0x00059948
+	.data       start:0x00028558 end:0x00028600
 	.bss        start:0x00056070 end:0x000560C8
 
 alone/STechniqueFeatDivide.cpp:
 	.text       start:0x000ED514 end:0x000ED7C0
 	.ctors      start:0x000007D4 end:0x000007D8
 	.rodata     start:0x00059948 end:0x00059950
+	.data       start:0x00028600 end:0x00028690
 	.bss        start:0x000560C8 end:0x00056120
 
 alone/STechniqueFeatEarthquake.cpp:
 	.text       start:0x000ED7C0 end:0x000EDB40
 	.ctors      start:0x000007D8 end:0x000007DC
 	.rodata     start:0x00059950 end:0x00059970
+	.data       start:0x00028690 end:0x00028720
 	.bss        start:0x00056120 end:0x00056178
 
 alone/STechniqueFeatWarp.cpp:
 	.text       start:0x000EDB40 end:0x000EDDC8
 	.ctors      start:0x000007DC end:0x000007E0
 	.rodata     start:0x00059970 end:0x00059978
+	.data       start:0x00028720 end:0x000287A8
 	.bss        start:0x00056178 end:0x000561D0
 
 alone/STechniqueFeatExchange.cpp:
 	.text       start:0x000EDDC8 end:0x000EE22C
 	.ctors      start:0x000007E0 end:0x000007E4
 	.rodata     start:0x00059978 end:0x00059980
+	.data       start:0x000287A8 end:0x00028838
 	.bss        start:0x000561D0 end:0x00056228
 
 alone/STechniqueFeatExchangeLife.cpp:
 	.text       start:0x000EE22C end:0x000EE48C
 	.ctors      start:0x000007E4 end:0x000007E8
 	.rodata     start:0x00059980 end:0x00059988
+	.data       start:0x00028838 end:0x000288C8
 	.bss        start:0x00056228 end:0x00056280
 
 alone/STechniqueFeatExploit.cpp:
 	.text       start:0x000EE48C end:0x000EE728
 	.ctors      start:0x000007E8 end:0x000007EC
 	.rodata     start:0x00059988 end:0x00059990
+	.data       start:0x000288C8 end:0x00028960
 	.bss        start:0x00056280 end:0x000562D8
 
 alone/STechniqueFeatExploitToBlindness.cpp:
 	.text       start:0x000EE728 end:0x000EEAAC
 	.ctors      start:0x000007EC end:0x000007F0
 	.rodata     start:0x00059990 end:0x00059998
+	.data       start:0x00028960 end:0x00028A40
 	.bss        start:0x000562D8 end:0x00056330
 
 alone/STechniqueFeatExploitToRecover.cpp:
 	.text       start:0x000EEAAC end:0x000EEDF0
 	.ctors      start:0x000007F0 end:0x000007F4
 	.rodata     start:0x00059998 end:0x000599B0
+	.data       start:0x00028A40 end:0x00028B18
 	.bss        start:0x00056330 end:0x00056388
 
 alone/STechniqueFeatExploitToRecoverLifePow.cpp:
 	.text       start:0x000EEDF0 end:0x000EF1C4
 	.ctors      start:0x000007F4 end:0x000007F8
 	.rodata     start:0x000599B0 end:0x000599C8
+	.data       start:0x00028B18 end:0x00028BF8
 	.bss        start:0x00056388 end:0x000563E0
 
 alone/STechniqueFeatExploitToRevival.cpp:
 	.text       start:0x000EF1C4 end:0x000EF53C
 	.ctors      start:0x000007F8 end:0x000007FC
 	.rodata     start:0x000599C8 end:0x000599D0
+	.data       start:0x00028BF8 end:0x00028CD0
 	.bss        start:0x000563E0 end:0x00056438
 
 alone/STechniqueFeatExploitToShot.cpp:
 	.text       start:0x000EF53C end:0x000EF81C
 	.ctors      start:0x000007FC end:0x00000800
 	.rodata     start:0x000599D0 end:0x000599E8
+	.data       start:0x00028CD0 end:0x00028DA8
 	.bss        start:0x00056438 end:0x00056490
 
 alone/STechniqueFeatFakeAffect.cpp:
 	.text       start:0x000EF81C end:0x000EFA3C
 	.ctors      start:0x00000800 end:0x00000804
 	.rodata     start:0x000599E8 end:0x000599F0
+	.data       start:0x00028DA8 end:0x00028E38
 	.bss        start:0x00056490 end:0x000564E8
 
 alone/STechniqueFeatField.cpp:
 	.text       start:0x000EFA3C end:0x000F01C8
 	.ctors      start:0x00000804 end:0x00000808
 	.rodata     start:0x000599F0 end:0x000599F8
+	.data       start:0x00028E38 end:0x00028EC0
 	.bss        start:0x000564E8 end:0x00056540
 
 alone/STechniqueFeatGetoutOther.cpp:
 	.text       start:0x000F01C8 end:0x000F0664
 	.ctors      start:0x00000808 end:0x0000080C
 	.rodata     start:0x000599F8 end:0x00059A00
+	.data       start:0x00028EC0 end:0x00028F50
 	.bss        start:0x00056540 end:0x00056598
 
 alone/STechniqueFeatGolemPunch.cpp:
 	.text       start:0x000F0664 end:0x000F0ADC
 	.ctors      start:0x0000080C end:0x00000810
 	.rodata     start:0x00059A00 end:0x00059A08
+	.data       start:0x00028F50 end:0x00029028
 	.bss        start:0x00056598 end:0x000565F0
 
 alone/STechniqueFeatBlowPunch.cpp:
 	.text       start:0x000F0ADC end:0x000F10FC
 	.ctors      start:0x00000810 end:0x00000814
 	.rodata     start:0x00059A08 end:0x00059A10
+	.data       start:0x00029028 end:0x000290B8
 	.bss        start:0x000565F0 end:0x00056648
 
 alone/STechniqueFeatHighJumpKick.cpp:
 	.text       start:0x000F10FC end:0x000F1674
 	.ctors      start:0x00000814 end:0x00000818
 	.rodata     start:0x00059A10 end:0x00059A40
+	.data       start:0x000290B8 end:0x00029148
 	.bss        start:0x00056648 end:0x000566A0
 
 alone/STechniqueFeatImbibeItem.cpp:
 	.text       start:0x000F1674 end:0x000F1BD8
 	.ctors      start:0x00000818 end:0x0000081C
 	.rodata     start:0x00059A40 end:0x00059A48
+	.data       start:0x00029148 end:0x000291D8
 	.bss        start:0x000566A0 end:0x000566F8
 
 alone/STechniqueFeatDuplicateItem.cpp:
 	.text       start:0x000F1BD8 end:0x000F1F90
 	.ctors      start:0x0000081C end:0x00000820
 	.rodata     start:0x00059A48 end:0x00059A50
+	.data       start:0x000291D8 end:0x00029268
 	.bss        start:0x000566F8 end:0x00056750
 
 alone/STechniqueFeatLeaveWorld.cpp:
@@ -3253,36 +3496,42 @@ alone/STechniqueFeatMeditate.cpp:
 	.text       start:0x000F20E8 end:0x000F230C
 	.ctors      start:0x00000824 end:0x00000828
 	.rodata     start:0x00059A58 end:0x00059A60
+	.data       start:0x00029268 end:0x00029388
 	.bss        start:0x000567A8 end:0x00056800
 
 alone/STechniqueFeatNormalizeBeam.cpp:
 	.text       start:0x000F230C end:0x000F2500
 	.ctors      start:0x00000828 end:0x0000082C
 	.rodata     start:0x00059A60 end:0x00059A68
+	.data       start:0x00029388 end:0x00029418
 	.bss        start:0x00056800 end:0x00056858
 
 alone/STechniqueFeatPenetrateGuardAttack.cpp:
 	.text       start:0x000F2500 end:0x000F279C
 	.ctors      start:0x0000082C end:0x00000830
 	.rodata     start:0x00059A68 end:0x00059A80
+	.data       start:0x00029418 end:0x000294F8
 	.bss        start:0x00056858 end:0x000568B0
 
 alone/STechniqueFeatPhasing.cpp:
 	.text       start:0x000F279C end:0x000F29B0
 	.ctors      start:0x00000830 end:0x00000834
 	.rodata     start:0x00059A80 end:0x00059A88
+	.data       start:0x000294F8 end:0x00029588
 	.bss        start:0x000568B0 end:0x00056908
 
 alone/STechniqueFeatProvide.cpp:
 	.text       start:0x000F29B0 end:0x000F2CB0
 	.ctors      start:0x00000834 end:0x00000838
 	.rodata     start:0x00059A88 end:0x00059A90
+	.data       start:0x00029588 end:0x00029628
 	.bss        start:0x00056908 end:0x00056960
 
 alone/STechniqueFeatProvideExp.cpp:
 	.text       start:0x000F2CB0 end:0x000F2F58
 	.ctors      start:0x00000838 end:0x0000083C
 	.rodata     start:0x00059A90 end:0x00059A98
+	.data       start:0x00029628 end:0x000296B8
 	.bss        start:0x00056960 end:0x000569B8
 
 alone/STechniqueFeatProvideInt.cpp:
@@ -3301,108 +3550,126 @@ alone/STechniqueFeatRelocatorThrow.cpp:
 	.text       start:0x000F378C end:0x000F3C5C
 	.ctors      start:0x00000844 end:0x00000848
 	.rodata     start:0x00059AC0 end:0x00059AE0
+	.data       start:0x000296B8 end:0x000299F8
 	.bss        start:0x00056A68 end:0x00056AC0
 
 alone/STechniqueFeatRemoteAttack.cpp:
 	.text       start:0x000F3C5C end:0x000F4350
 	.ctors      start:0x00000848 end:0x0000084C
 	.rodata     start:0x00059AE0 end:0x0005A150
+	.data       start:0x000299F8 end:0x00029A88
 	.bss        start:0x00056AC0 end:0x00056B18
 
 alone/STechniqueFeatRemoveField.cpp:
 	.text       start:0x000F4350 end:0x000F4550
 	.ctors      start:0x0000084C end:0x00000850
 	.rodata     start:0x0005A150 end:0x0005A158
+	.data       start:0x00029A88 end:0x00029B18
 	.bss        start:0x00056B18 end:0x00056B70
 
 alone/STechniqueFeatRetreat.cpp:
 	.text       start:0x000F4550 end:0x000F49E8
 	.ctors      start:0x00000850 end:0x00000854
 	.rodata     start:0x0005A158 end:0x0005A180
+	.data       start:0x00029B18 end:0x00029BA8
 	.bss        start:0x00056B70 end:0x00056BC8
 
 alone/STechniqueFeatRedirectCreature.cpp:
 	.text       start:0x000F49E8 end:0x000F4E10
 	.ctors      start:0x00000854 end:0x00000858
 	.rodata     start:0x0005A180 end:0x0005A1B0
+	.data       start:0x00029BA8 end:0x00029C40
 	.bss        start:0x00056BC8 end:0x00056C20
 
 alone/STechniqueFeatRevealInvisible.cpp:
 	.text       start:0x000F4E10 end:0x000F5004
 	.ctors      start:0x00000858 end:0x0000085C
 	.rodata     start:0x0005A1B0 end:0x0005A1B8
+	.data       start:0x00029C40 end:0x00029CD8
 	.bss        start:0x00056C20 end:0x00056C78
 
 alone/STechniqueFeatRevertDisguise.cpp:
 	.text       start:0x000F5004 end:0x000F53CC
 	.ctors      start:0x0000085C end:0x00000860
 	.rodata     start:0x0005A1B8 end:0x0005A1C0
+	.data       start:0x00029CD8 end:0x00029D70
 	.bss        start:0x00056C78 end:0x00056CD0
 
 alone/STechniqueFeatRockstoneWidely.cpp:
 	.text       start:0x000F53CC end:0x000F5B70
 	.ctors      start:0x00000860 end:0x00000864
 	.rodata     start:0x0005A1C0 end:0x0005A1D8
+	.data       start:0x00029D70 end:0x00029E08
 	.bss        start:0x00056CD0 end:0x00056D28
 
 alone/STechniqueFeatSealLetters.cpp:
 	.text       start:0x000F5B70 end:0x000F5DD0
 	.ctors      start:0x00000864 end:0x00000868
 	.rodata     start:0x0005A1D8 end:0x0005A240
+	.data       start:0x00029E08 end:0x00029E98
 	.bss        start:0x00056D28 end:0x00056D80
 
 alone/PhenomenonGeneric.cpp:
 	.text       start:0x000F5DD0 end:0x000F6200
 	.ctors      start:0x00000868 end:0x0000086C
 	.rodata     start:0x0005A240 end:0x0005A248
+	.data       start:0x00029E98 end:0x00029F90
 	.bss        start:0x00056D80 end:0x00056DD8
 
 alone/STechniqueFeatSentinelBeam.cpp:
 	.text       start:0x000F6200 end:0x000F6540
 	.ctors      start:0x0000086C end:0x00000870
 	.rodata     start:0x0005A248 end:0x0005A250
+	.data       start:0x00029F90 end:0x0002A020
 	.bss        start:0x00056DD8 end:0x00056E30
 
 alone/STechniqueFeatSentinelFlash.cpp:
 	.text       start:0x000F6540 end:0x000F6858
 	.ctors      start:0x00000870 end:0x00000874
 	.rodata     start:0x0005A250 end:0x0005A258
+	.data       start:0x0002A020 end:0x0002A0B0
 	.bss        start:0x00056E30 end:0x00056E88
 
 alone/STechniqueFeatSpotRadiation.cpp:
 	.text       start:0x000F6858 end:0x000F6E10
 	.ctors      start:0x00000874 end:0x00000878
 	.rodata     start:0x0005A258 end:0x0005A270
+	.data       start:0x0002A0B0 end:0x0002A140
 	.bss        start:0x00056E88 end:0x00056EE0
 
 alone/STechniqueFeatSentinelZapWidely.cpp:
 	.text       start:0x000F6E10 end:0x000F7148
 	.ctors      start:0x00000878 end:0x0000087C
 	.rodata     start:0x0005A270 end:0x0005A278
+	.data       start:0x0002A140 end:0x0002A1D8
 	.bss        start:0x00056EE0 end:0x00056F38
 
 alone/STechniqueFeatSlashAround.cpp:
 	.text       start:0x000F7148 end:0x000F7DB4
 	.ctors      start:0x0000087C end:0x00000880
 	.rodata     start:0x0005A278 end:0x0005A8F0
+	.data       start:0x0002A1D8 end:0x0002A268
 	.bss        start:0x00056F38 end:0x00056F90
 
 alone/STechniqueFeatSmallJump.cpp:
 	.text       start:0x000F7DB4 end:0x000F814C
 	.ctors      start:0x00000880 end:0x00000884
 	.rodata     start:0x0005A8F0 end:0x0005A900
+	.data       start:0x0002A268 end:0x0002A2F8
 	.bss        start:0x00056F90 end:0x00056FE8
 
 alone/STechniqueFeatStealItem.cpp:
 	.text       start:0x000F814C end:0x000F83D4
 	.ctors      start:0x00000884 end:0x00000888
 	.rodata     start:0x0005A900 end:0x0005A910
+	.data       start:0x0002A2F8 end:0x0002A388
 	.bss        start:0x00056FE8 end:0x00057040
 
 alone/STechniqueFeatStealMoney.cpp:
 	.text       start:0x000F83D4 end:0x000F865C
 	.ctors      start:0x00000888 end:0x0000088C
 	.rodata     start:0x0005A910 end:0x0005A920
+	.data       start:0x0002A388 end:0x0002A418
 	.bss        start:0x00057040 end:0x00057098
 
 alone/STechniqueFeatSubPlayerReturn.cpp:
@@ -3415,165 +3682,189 @@ alone/STechniqueFeatTeleTransport.cpp:
 	.text       start:0x000F888C end:0x000F8B10
 	.ctors      start:0x00000890 end:0x00000894
 	.rodata     start:0x0005A928 end:0x0005A930
+	.data       start:0x0002A418 end:0x0002A540
 	.bss        start:0x000570F0 end:0x00057148
 
 alone/STechniqueFeatThroughWall.cpp:
 	.text       start:0x000F8B10 end:0x000F8F48
 	.ctors      start:0x00000894 end:0x00000898
 	.rodata     start:0x0005A930 end:0x0005A948
+	.data       start:0x0002A540 end:0x0002A5D0
 	.bss        start:0x00057148 end:0x000571A0
 
 alone/STechniqueFeatTransfer.cpp:
 	.text       start:0x000F8F48 end:0x000F92FC
 	.ctors      start:0x00000898 end:0x0000089C
 	.rodata     start:0x0005A948 end:0x0005A958
+	.data       start:0x0002A5D0 end:0x0002A660
 	.bss        start:0x000571A0 end:0x000571F8
 
 alone/STechniqueFeatTransform.cpp:
 	.text       start:0x000F92FC end:0x000F9698
 	.ctors      start:0x0000089C end:0x000008A0
 	.rodata     start:0x0005A958 end:0x0005A960
+	.data       start:0x0002A660 end:0x0002A6F0
 	.bss        start:0x000571F8 end:0x00057250
 
 alone/STechniqueFeatUnbindize.cpp:
 	.text       start:0x000F9698 end:0x000F98DC
 	.ctors      start:0x000008A0 end:0x000008A4
 	.rodata     start:0x0005A960 end:0x0005A968
+	.data       start:0x0002A6F0 end:0x0002A780
 	.bss        start:0x00057250 end:0x000572A8
 
 alone/STechniqueFeatUnfailingAttack.cpp:
 	.text       start:0x000F98DC end:0x000F9B60
 	.ctors      start:0x000008A4 end:0x000008A8
 	.rodata     start:0x0005A968 end:0x0005A980
+	.data       start:0x0002A780 end:0x0002A858
 	.bss        start:0x000572A8 end:0x00057300
 
 alone/STechniqueFeatUseItem.cpp:
 	.text       start:0x000F9B60 end:0x000F9E7C
 	.ctors      start:0x000008A8 end:0x000008AC
 	.rodata     start:0x0005A980 end:0x0005A9A0
+	.data       start:0x0002A858 end:0x0002A8E8
 	.bss        start:0x00057300 end:0x00057358
 
 alone/STechniqueFeatVomitGel.cpp:
 	.text       start:0x000F9E7C end:0x000FA284
 	.ctors      start:0x000008AC end:0x000008B0
 	.rodata     start:0x0005A9A0 end:0x0005A9B8
+	.data       start:0x0002A8E8 end:0x0002A978
 	.bss        start:0x00057358 end:0x000573B0
 
 alone/STechniqueFeatYell.cpp:
 	.text       start:0x000FA284 end:0x000FA5EC
 	.ctors      start:0x000008B0 end:0x000008B4
 	.rodata     start:0x0005A9B8 end:0x0005A9D0
+	.data       start:0x0002A978 end:0x0002AA00
 	.bss        start:0x000573B0 end:0x00057408
 
 alone/STechniqueFeatZapWidely.cpp:
 	.text       start:0x000FA5EC end:0x000FAA0C
 	.ctors      start:0x000008B4 end:0x000008B8
 	.rodata     start:0x0005A9D0 end:0x0005A9E8
+	.data       start:0x0002AA00 end:0x0002AA90
 	.bss        start:0x00057408 end:0x00057460
 
-alone/TargetFilter_ConditionObjNotBind.cpp:
+alone/STechniqueSpellLightning.cpp:
 	.text       start:0x000FAA0C end:0x000FBA94
 	.ctors      start:0x000008B8 end:0x000008BC
 	.rodata     start:0x0005A9E8 end:0x0005B030
-	.data       start:0x00027F98 end:0x0002AB20
+	.data       start:0x0002AA90 end:0x0002AB98
 	.bss        start:0x00057460 end:0x00057578
 
 alone/STechniqueSpellBlast.cpp:
 	.text       start:0x000FBA94 end:0x000FC520
 	.ctors      start:0x000008BC end:0x000008C0
 	.rodata     start:0x0005B030 end:0x0005B6B0
+	.data       start:0x0002AB98 end:0x0002AC28
 	.bss        start:0x00057578 end:0x000575D0
 
 alone/STechniqueSpellFrost.cpp:
 	.text       start:0x000FC520 end:0x000FCB90
 	.ctors      start:0x000008C0 end:0x000008C4
 	.rodata     start:0x0005B6B0 end:0x0005BD20
+	.data       start:0x0002AC28 end:0x0002ACB8
 	.bss        start:0x000575D0 end:0x00057628
 
 alone/STechniqueSpellFire.cpp:
 	.text       start:0x000FCB90 end:0x000FD01C
 	.ctors      start:0x000008C4 end:0x000008C8
 	.rodata     start:0x0005BD20 end:0x0005BD58
+	.data       start:0x0002ACB8 end:0x0002AD40
 	.bss        start:0x00057628 end:0x00057680
 
 alone/STechniqueSpellHealLife.cpp:
 	.text       start:0x000FD01C end:0x000FD78C
 	.ctors      start:0x000008C8 end:0x000008CC
 	.rodata     start:0x0005BD58 end:0x0005BD60
+	.data       start:0x0002AD40 end:0x0002ADD0
 	.bss        start:0x00057680 end:0x000576D8
 
 alone/STechniqueSpellAbsorbLife.cpp:
 	.text       start:0x000FD78C end:0x000FDC3C
 	.ctors      start:0x000008CC end:0x000008D0
 	.rodata     start:0x0005BD60 end:0x0005BD68
+	.data       start:0x0002ADD0 end:0x0002AE60
 	.bss        start:0x000576D8 end:0x00057730
 
 alone/STechniqueSpellAbsorbPow.cpp:
 	.text       start:0x000FDC3C end:0x000FE090
 	.ctors      start:0x000008D0 end:0x000008D4
 	.rodata     start:0x0005BD68 end:0x0005BD70
+	.data       start:0x0002AE60 end:0x0002AEF0
 	.bss        start:0x00057730 end:0x00057788
 
 alone/STechniqueSpellRevival.cpp:
 	.text       start:0x000FE090 end:0x000FE510
 	.ctors      start:0x000008D4 end:0x000008D8
 	.rodata     start:0x0005BD70 end:0x0005BD78
+	.data       start:0x0002AEF0 end:0x0002AF80
 	.bss        start:0x00057788 end:0x000577E0
 
 alone/STechniqueSpellRevealForce.cpp:
 	.text       start:0x000FE510 end:0x000FE71C
 	.ctors      start:0x000008D8 end:0x000008DC
 	.rodata     start:0x0005BD78 end:0x0005BD80
+	.data       start:0x0002AF80 end:0x0002B010
 	.bss        start:0x000577E0 end:0x00057838
 
 alone/STechniqueSpellTemporaryParam.cpp:
 	.text       start:0x000FE71C end:0x000FF44C
 	.ctors      start:0x000008DC end:0x000008E0
 	.rodata     start:0x0005BD80 end:0x0005C3F8
+	.data       start:0x0002B010 end:0x0002B0A8
 	.bss        start:0x00057838 end:0x00057890
 
 alone/STechniqueChangeCondition.cpp:
 	.text       start:0x000FF44C end:0x001002B4
 	.ctors      start:0x000008E0 end:0x000008E4
 	.rodata     start:0x0005C3F8 end:0x0005C4B0
+	.data       start:0x0002B0A8 end:0x0002B138
 	.bss        start:0x00057890 end:0x000578E8
 
 alone/STechniqueSpellMove.cpp:
 	.text       start:0x001002B4 end:0x00100894
 	.ctors      start:0x000008E4 end:0x000008E8
 	.rodata     start:0x0005C4B0 end:0x0005C4B8
+	.data       start:0x0002B138 end:0x0002B1C0
 	.bss        start:0x000578E8 end:0x00057940
 
 alone/STechniqueSpellPlasmaDash.cpp:
 	.text       start:0x00100894 end:0x00100C30
 	.ctors      start:0x000008E8 end:0x000008EC
 	.rodata     start:0x0005C4B8 end:0x0005C4C0
+	.data       start:0x0002B1C0 end:0x0002B250
 	.bss        start:0x00057940 end:0x00057998
 
 alone/STechniqueSpellSummonGolem.cpp:
 	.text       start:0x00100C30 end:0x00100F5C
 	.ctors      start:0x000008EC end:0x000008F0
 	.rodata     start:0x0005C4C0 end:0x0005C500
-	.data       start:0x0002AB20 end:0x0002B268
+	.data       start:0x0002B250 end:0x0002B2F8
 	.bss        start:0x00057998 end:0x000579F0
 
 alone/STechniqueSpellDevilCurse.cpp:
 	.text       start:0x00100F5C end:0x00101254
 	.ctors      start:0x000008F0 end:0x000008F4
 	.rodata     start:0x0005C500 end:0x0005C508
+	.data       start:0x0002B2F8 end:0x0002B388
 	.bss        start:0x000579F0 end:0x00057A48
 
 alone/STechniqueSpellDoppelganger.cpp:
 	.text       start:0x00101254 end:0x001015C0
 	.ctors      start:0x000008F4 end:0x000008F8
 	.rodata     start:0x0005C508 end:0x0005C510
+	.data       start:0x0002B388 end:0x0002B418
 	.bss        start:0x00057A48 end:0x00057AA0
 
-alone/Technique.cpp:
+alone/unk_1015C0.cpp:
 	.text       start:0x001015C0 end:0x001023FC
 	.ctors      start:0x000008F8 end:0x000008FC
 	.rodata     start:0x0005C510 end:0x0005C518
-	.data       start:0x0002B268 end:0x0002B428
+	.data       start:0x0002B418 end:0x0002B428
 	.bss        start:0x00057AA0 end:0x00057C70
 
 alone/SZone.cpp:
@@ -3602,7 +3893,7 @@ alone/unk_107200.cpp:
 	.data       start:0x0002B6C0 end:0x0002B740
 	.bss        start:0x00057D78 end:0x00057DE8
 
-alone/SerLoader_2.cpp:
+alone/SerLoader_3.cpp:
 	.text       start:0x00107AB4 end:0x001088DC
 	.ctors      start:0x0000090C end:0x00000910
 	.rodata     start:0x0005C538 end:0x0005C540
@@ -3616,7 +3907,7 @@ alone/unk_1088DC.cpp:
 	.data       start:0x0002B7F8 end:0x0002B828
 	.bss        start:0x00057E40 end:0x00057F70
 
-alone/CellArray.cpp:
+alone/CellArray_2.cpp:
 	.text       start:0x0010BD68 end:0x0010C0D4
 	.ctors      start:0x00000914 end:0x00000918
 	.rodata     start:0x0005CD98 end:0x0005CDA0
@@ -3718,68 +4009,77 @@ alone/SItem.cpp:
 	.text       start:0x0010EF9C end:0x0010F9B0
 	.ctors      start:0x00000950 end:0x00000954
 	.rodata     start:0x0005CE68 end:0x0005CE70
-	.data       start:0x0002BB60 end:0x0002BBA8
+	.data       start:0x0002BB60 end:0x0002BBE8
 	.bss        start:0x00058780 end:0x000587D8
 
-alone/SItem_2.cpp:
+alone/unk_10F9B0.cpp:
 	.text       start:0x0010F9B0 end:0x0011044C
 	.ctors      start:0x00000954 end:0x00000958
 	.rodata     start:0x0005CE70 end:0x0005CE78
-	.data       start:0x0002BBA8 end:0x0002C840
+	.data       start:0x0002BBE8 end:0x0002BBF8
 	.bss        start:0x000587D8 end:0x00058838
 
 alone/SBackpack.cpp:
 	.text       start:0x0011044C end:0x001110C0
 	.ctors      start:0x00000958 end:0x0000095C
 	.rodata     start:0x0005CE78 end:0x0005CE80
+	.data       start:0x0002BBF8 end:0x0002BD00
 	.bss        start:0x00058838 end:0x000589A8
 
 alone/SEquipment.cpp:
 	.text       start:0x001110C0 end:0x00111500
 	.ctors      start:0x0000095C end:0x00000960
 	.rodata     start:0x0005CE80 end:0x0005CE88
+	.data       start:0x0002BD00 end:0x0002BD90
 	.bss        start:0x000589A8 end:0x00058A00
 
 alone/SToolItem.cpp:
 	.text       start:0x00111500 end:0x00112020
 	.ctors      start:0x00000960 end:0x00000964
 	.rodata     start:0x0005CE88 end:0x0005CE90
+	.data       start:0x0002BD90 end:0x0002BE98
 	.bss        start:0x00058A00 end:0x00058B58
 
 alone/SToolZoneJumpOut.cpp:
 	.text       start:0x00112020 end:0x001126A4
 	.ctors      start:0x00000964 end:0x00000968
 	.rodata     start:0x0005CE90 end:0x0005CE98
+	.data       start:0x0002BE98 end:0x0002BF58
 	.bss        start:0x00058B58 end:0x00058BB0
 
 alone/SToolGolemEgg.cpp:
 	.text       start:0x001126A4 end:0x00112950
 	.ctors      start:0x00000968 end:0x0000096C
 	.rodata     start:0x0005CE98 end:0x0005CEA0
+	.data       start:0x0002BF58 end:0x0002C018
 	.bss        start:0x00058BB0 end:0x00058C08
 
 alone/SToolGolemEggAce.cpp:
 	.text       start:0x00112950 end:0x00112BDC
 	.ctors      start:0x0000096C end:0x00000970
 	.rodata     start:0x0005CEA0 end:0x0005CEA8
+	.data       start:0x0002C018 end:0x0002C0D8
 	.bss        start:0x00058C08 end:0x00058C60
 
 alone/SMoneyItem.cpp:
 	.text       start:0x00112BDC end:0x00112DDC
 	.ctors      start:0x00000970 end:0x00000974
 	.rodata     start:0x0005CEA8 end:0x0005CEB0
+	.data       start:0x0002C0D8 end:0x0002C190
 	.bss        start:0x00058C60 end:0x00058CB8
 
 alone/SBondItem.cpp:
 	.text       start:0x00112DDC end:0x00112F64
 	.ctors      start:0x00000974 end:0x00000978
 	.rodata     start:0x0005CEB0 end:0x0005CEB8
+	.data       start:0x0002C190 end:0x0002C288
 	.bss        start:0x00058CB8 end:0x00058D10
 
 alone/SToolBoomerang.cpp:
 	.text       start:0x00112F64 end:0x001134CC
 	.ctors      start:0x00000978 end:0x0000097C
 	.rodata     start:0x0005CEB8 end:0x0005D4F8
+	.data       start:0x0002C288 end:0x0002C348
 	.bss        start:0x00058D10 end:0x00058D68
 
 alone/unk_1134CC.cpp:
@@ -3792,18 +4092,21 @@ alone/SWeapon.cpp:
 	.text       start:0x001135F4 end:0x00114200
 	.ctors      start:0x00000980 end:0x00000984
 	.rodata     start:0x0005D500 end:0x0005D518
+	.data       start:0x0002C348 end:0x0002C4F8
 	.bss        start:0x00058DC0 end:0x00058E18
 
 alone/SShield.cpp:
 	.text       start:0x00114200 end:0x00114BB0
 	.ctors      start:0x00000984 end:0x00000988
 	.rodata     start:0x0005D518 end:0x0005DB70
+	.data       start:0x0002C4F8 end:0x0002C608
 	.bss        start:0x00058E18 end:0x00058E70
 
 alone/SNecklace.cpp:
 	.text       start:0x00114BB0 end:0x00114DA4
 	.ctors      start:0x00000988 end:0x0000098C
 	.rodata     start:0x0005DB70 end:0x0005DB78
+	.data       start:0x0002C608 end:0x0002C6C8
 	.bss        start:0x00058E70 end:0x00058EC8
 
 alone/unk_114DA4.cpp:
@@ -3846,7 +4149,7 @@ alone/unk_115430.cpp:
 	.text       start:0x00115430 end:0x00115628
 	.ctors      start:0x000009A4 end:0x000009A8
 	.rodata     start:0x0005EF30 end:0x0005EFC8
-	.data       start:0x0002C840 end:0x0002C978
+	.data       start:0x0002C6C8 end:0x0002C978
 	.bss        start:0x000590D8 end:0x00059130
 
 alone/unk_115628.cpp:
@@ -3946,24 +4249,25 @@ alone/AmeCreature.cpp:
 	.data       start:0x0002D618 end:0x0002D658
 	.bss        start:0x000A9260 end:0x000A92B8
 
-alone/unk_11EBF0.cpp:
+alone/AmeInstance_2.cpp:
 	.text       start:0x0011EBF0 end:0x0011ED80
 	.ctors      start:0x000009E4 end:0x000009E8
 	.rodata     start:0x00061068 end:0x00061070
+	.data       start:0x0002D658 end:0x0002D698
 	.bss        start:0x000A92B8 end:0x000A9310
 
-alone/AmeInstance_2.cpp:
+alone/AmeInstance_3.cpp:
 	.text       start:0x0011ED80 end:0x0011F16C
 	.ctors      start:0x000009E8 end:0x000009EC
 	.rodata     start:0x00061070 end:0x00061078
-	.data       start:0x0002D658 end:0x0002D6C0
+	.data       start:0x0002D698 end:0x0002D720
 	.bss        start:0x000A9310 end:0x000A9368
 
-alone/AmeInstance_3.cpp:
+alone/unk_11F16C.cpp:
 	.text       start:0x0011F16C end:0x001204A8
 	.ctors      start:0x000009EC end:0x000009F0
 	.rodata     start:0x00061078 end:0x00061080
-	.data       start:0x0002D6C0 end:0x0002D9C8
+	.data       start:0x0002D720 end:0x0002D9C8
 	.bss        start:0x000A9368 end:0x000A93C0
 
 alone/unk_1204A8.cpp:
@@ -4187,18 +4491,18 @@ alone/unk_147768.cpp:
 	.data       start:0x0002F590 end:0x0002F598
 	.bss        start:0x000AAF70 end:0x000ABF68
 
-alone/unk_1498B4.cpp:
+alone/AmeInstance_4.cpp:
 	.text       start:0x001498B4 end:0x00149EB0
 	.ctors      start:0x00000A80 end:0x00000A84
 	.rodata     start:0x00061EA0 end:0x00061EA8
-	.data       start:0x0002F598 end:0x0002F5A0
+	.data       start:0x0002F598 end:0x0002F5E0
 	.bss        start:0x000ABF68 end:0x000ABFC0
 
 alone/AmeWord.cpp:
 	.text       start:0x00149EB0 end:0x0014A140
 	.ctors      start:0x00000A84 end:0x00000A88
 	.rodata     start:0x00061EA8 end:0x00061EB0
-	.data       start:0x0002F5A0 end:0x0002F628
+	.data       start:0x0002F5E0 end:0x0002F628
 	.bss        start:0x000ABFC0 end:0x000AC018
 
 alone/unk_14A140.cpp:
