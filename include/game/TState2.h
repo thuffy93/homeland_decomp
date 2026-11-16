@@ -14,7 +14,7 @@ public:
 
     TState2(T* owner) : mOwner(owner) {}
 
-    virtual void Unk08() {}
+    virtual void Update() {} // per frame
     virtual void Enter() {} // called right after becoming the current state
     virtual void Exit() {}  // called before being replaced or destroyed
 };

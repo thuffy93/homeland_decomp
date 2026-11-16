@@ -25,9 +25,9 @@ ModeState* ModeState::GetIfId(ModeState** current, int id) {
     return NULL;
 }
 
-void ModeState::UpdateCurrent(ModeState** current) {
+void ModeState::DrawCurrent(ModeState** current) {
     ModeState* state = *current;
     if (state != NULL) {
-        state->Update();
+        state->Draw();
     }
 }

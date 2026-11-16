@@ -4,6 +4,9 @@
 // src/<module>/ModeManager.cpp includes this file with MODULE_<NAME> defined.
 #include "game/Mode.h"
 #include "game/ModeReset.h"
+#if defined(MODULE_ALONE) || defined(MODULE_CLIENT)
+#include "game/CModeGameInit.h"
+#endif
 
 #define MODE_ID_RESET 9
 
@@ -40,17 +43,6 @@ public:
     virtual void Draw();
 
     /* 0x410 */ u8 unk410[0x14];
-};
-#elif defined(MODULE_ALONE) || defined(MODULE_CLIENT)
-class CModeGameInit : public Mode {
-public:
-    CModeGameInit(bool);
-    virtual void Enter();
-    virtual void Exit();
-    virtual void Update();
-    virtual void Draw();
-
-    /* 0x410 */ u8 unk410[0x8];
 };
 #elif defined(MODULE_SERVER)
 class SModeGameInit : public Mode {
@@ -189,13 +181,13 @@ void StartFirstMode() {
     case 11:
     case 12:
     case 13:
-        SetNextMode(new CModeGameInit(false));
+        SetNextMode(new CModeGameInit(0));
         break;
 #elif defined(MODULE_CLIENT)
     case 14:
     case 15:
     case 16:
-        SetNextMode(new CModeGameInit(false));
+        SetNextMode(new CModeGameInit(0));
         break;
 #elif defined(MODULE_SERVER)
     case 17:

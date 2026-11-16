@@ -1,7 +1,7 @@
 // Same prefix as prefix.pch++, precompiled separately with the REL flags
 // (-sdata 0 -sdata2 0). Kept as its own file so its depfile name is distinct.
 #include "types.h"
-// REL TUs reserve 0x2C more bytes of zero-initialized .bss above the header
+// REL TUs reserve 0x28 more bytes of zero-initialized .bss above the header
 // statics than DOL TUs do; placeholder until the real declaration is known.
-static u8 sUnkRelPrefixData[0x2C];
+static u8 sUnkRelPrefixData[0x28];
 #include "prefix.pch++"

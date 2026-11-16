@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "game/TState2.h"
+#include "game/Mode.h"
 
 class Mode;
 
@@ -15,14 +16,28 @@ public:
 
     static void* operator new(u32 size, Mode* mode);
 
-    virtual void Update() = 0;
     virtual void Draw() = 0;
+    virtual int GetStatus() = 0; // owners advance when this reports done
 
     // Helpers taking the address of a Mode's current-state pointer.
     static ModeState* GetIfId(ModeState** current, int id);
-    static void UpdateCurrent(ModeState** current);
+    static void DrawCurrent(ModeState** current);
 
     /* 0x8 */ int mId;
 };
+
+// Inlined at every state switch.
+inline void Mode::ChangeState(ModeState* state) {
+    if (state != NULL && mState == state) {
+        while (true) {}
+    }
+    if (mState != NULL) {
+        mState->Exit();
+    }
+    mState = state;
+    if (mState != NULL) {
+        mState->Enter();
+    }
+}
 
 #endif

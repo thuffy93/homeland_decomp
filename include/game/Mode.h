@@ -23,6 +23,8 @@ public:
     virtual void Update() = 0;
     virtual void Draw() = 0;
 
+    void ChangeState(ModeState* state); // defined in ModeState.h
+
     static void* operator new(u32 size);
     static void operator delete(void* p);
 };

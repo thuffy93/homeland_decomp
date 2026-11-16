@@ -897,7 +897,7 @@ config.libs += [
             Object(NonMatching, "alone/MenuStrategyVariable.cpp"),
             Object(NonMatching, "alone/unk_08A318.cpp"),
             Object(NonMatching, "alone/unk_08AF28.cpp"),
-            Object(NonMatching, "alone/CModeGameInit.cpp"),
+            Object(Matching, "alone/CModeGameInit.cpp"),
             Object(NonMatching, "alone/CModeGameMoveZone.cpp"),
             Object(NonMatching, "alone/CModeGameFigure.cpp"),
             Object(NonMatching, "alone/CModeGameAccessory.cpp"),
