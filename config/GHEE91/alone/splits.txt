@@ -95,6 +95,7 @@ alone/unk_002858.cpp:
 	.text       start:0x00002858 end:0x00002AE4
 	.ctors      start:0x00000034 end:0x00000038
 	.rodata     start:0x000026D8 end:0x00002C58
+	.data       start:0x00003E20 end:0x00004918
 	.bss        start:0x00000EA8 end:0x00000F00
 
 alone/unk_002AE4.cpp:
@@ -119,7 +120,7 @@ alone/SocketBase.cpp:
 	.text       start:0x00003538 end:0x00003930
 	.ctors      start:0x00000044 end:0x00000048
 	.rodata     start:0x000042E8 end:0x000042F0
-	.data       start:0x00003E20 end:0x00004968
+	.data       start:0x00004918 end:0x00004968
 	.bss        start:0x00001008 end:0x00001060
 
 alone/unk_003930.cpp:

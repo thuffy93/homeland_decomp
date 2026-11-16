@@ -581,7 +581,7 @@ config.libs += [
             Object(NonMatching, "alone/unk_002AE4.cpp"),
             Object(NonMatching, "alone/unk_002BC8.cpp"),
             Object(NonMatching, "alone/unk_002CAC.cpp"),
-            Object(NonMatching, "alone/SocketBase.cpp"),
+            Object(Matching, "alone/SocketBase.cpp"),
             Object(NonMatching, "alone/unk_003930.cpp"),
             Object(NonMatching, "alone/ManualMsgSender.cpp"),
             Object(NonMatching, "alone/unk_003EF4.cpp"),
