@@ -50,6 +50,7 @@ start/TaskManager.cpp:
 	.text       start:0x0000111C end:0x000013D8
 	.ctors      start:0x00000018 end:0x0000001C
 	.rodata     start:0x00000030 end:0x00000038
+	.data       start:0x000000C0 end:0x000000E0
 	.bss        start:0x00000BE8 end:0x00000C40
 
 start/FramePlayDataInfo.cpp:
@@ -74,7 +75,7 @@ start/SerLoader.cpp:
 	.text       start:0x0000169C end:0x000017C8
 	.ctors      start:0x00000028 end:0x0000002C
 	.rodata     start:0x00003A70 end:0x00003A78
-	.data       start:0x000000C0 end:0x00000110
+	.data       start:0x000000E0 end:0x00000110
 	.bss        start:0x00000F48 end:0x00000FA0
 
 start/unk_0017C8.cpp:

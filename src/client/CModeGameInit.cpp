@@ -150,13 +150,13 @@ void CModeGameInit::Update() {
         break;
     }
     TaskManager* process = &gTaskProcessManager;
-    process->Run();
+    process->Execute();
 }
 
 void CModeGameInit::Draw() {
     ModeState::DrawCurrent(&mState);
     TaskManager* draw = &gTaskDrawManager;
-    draw->Run();
+    draw->Execute();
 }
 
 void CModeGameInit::UpdateFlowA() {

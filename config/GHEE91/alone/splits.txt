@@ -57,13 +57,14 @@ alone/TaskManager.cpp:
 	.text       start:0x00001434 end:0x000016F0
 	.ctors      start:0x0000001C end:0x00000020
 	.rodata     start:0x00000038 end:0x00000040
+	.data       start:0x00000128 end:0x00000148
 	.bss        start:0x00000C98 end:0x00000CF0
 
 alone/Item.cpp:
 	.text       start:0x000016F0 end:0x00001F0C
 	.ctors      start:0x00000020 end:0x00000024
 	.rodata     start:0x00000040 end:0x00000070
-	.data       start:0x00000128 end:0x00003E20
+	.data       start:0x00000148 end:0x00003E20
 	.bss        start:0x00000CF0 end:0x00000D48
 
 alone/unk_001F0C.cpp:

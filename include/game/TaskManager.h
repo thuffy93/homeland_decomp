@@ -22,10 +22,11 @@ public:
 
     void Init(TaskEntry* entries, u8 count, TaskEntry** runOrder);
     void SetState(u8 index, int state);
+    TaskManager() {}
+
     void MarkAllEntries(); // marks every entry inactive
-    void Execute();
     void Sort();
-    virtual void Run();
+    virtual void Execute(); // runs the active tasks in priority order
 };
 
 class CTaskProcessManager : public TaskManager {

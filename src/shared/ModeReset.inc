@@ -84,10 +84,10 @@ void ModeReset::Update() {
         break;
     }
     TaskManager* process = &gTaskProcessManager;
-    process->Run();
+    process->Execute();
 }
 
 void ModeReset::Draw() {
     TaskManager* draw = &gTaskDrawManager;
-    draw->Run();
+    draw->Execute();
 }
