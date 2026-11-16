@@ -1951,7 +1951,7 @@ client/CSocketPS.cpp:
 	.data       start:0x00019BF8 end:0x0001AEF8
 	.bss        start:0x00057FF0 end:0x00058048
 
-client/SocketBase_2.cpp:
+client/NetMsg.cpp:
 	.text       start:0x0007DCE8 end:0x0007E10C
 	.ctors      start:0x0000047C end:0x00000480
 	.rodata     start:0x00036858 end:0x00036860
