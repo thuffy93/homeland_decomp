@@ -605,14 +605,14 @@ server/Phenomenon.cpp:
 	.text       start:0x0003DE30 end:0x0003E0F4
 	.ctors      start:0x00000170 end:0x00000174
 	.rodata     start:0x0001BF48 end:0x0001BF50
-	.data       start:0x00006EF0 end:0x00006F00
+	.data       start:0x00006EF0 end:0x00006F38
 	.bss        start:0x00050120 end:0x00051158
 
 server/PhenomenonAddExp.cpp:
 	.text       start:0x0003E0F4 end:0x0003E43C
 	.ctors      start:0x00000174 end:0x00000178
 	.rodata     start:0x0001BF50 end:0x0001BF68
-	.data       start:0x00006F00 end:0x00006FF0
+	.data       start:0x00006F38 end:0x00006FF0
 	.bss        start:0x00051158 end:0x000511B0
 
 server/PhenomenonAddExpMoney.cpp:
@@ -2412,26 +2412,28 @@ server/MenuRing.cpp:
 	.text       start:0x00098D44 end:0x0009A144
 	.ctors      start:0x00000588 end:0x0000058C
 	.rodata     start:0x00029E38 end:0x00029EA0
-	.data       start:0x00010E90 end:0x00011080
+	.data       start:0x00010E90 end:0x000110F0
 	.bss        start:0x0005A100 end:0x0005A1A8
 
 server/GodStateWorldView.cpp:
 	.text       start:0x0009A144 end:0x0009A414
 	.ctors      start:0x0000058C end:0x00000590
 	.rodata     start:0x00029EA0 end:0x00029EA8
+	.data       start:0x000110F0 end:0x00011190
 	.bss        start:0x0005A1A8 end:0x0005A200
 
 server/GodStateDungeonView.cpp:
 	.text       start:0x0009A414 end:0x0009A750
 	.ctors      start:0x00000590 end:0x00000594
 	.rodata     start:0x00029EA8 end:0x00029EB0
+	.data       start:0x00011190 end:0x00011230
 	.bss        start:0x0005A200 end:0x0005A258
 
 server/GodStateDetailView.cpp:
 	.text       start:0x0009A750 end:0x0009C27C
 	.ctors      start:0x00000594 end:0x00000598
 	.rodata     start:0x00029EB0 end:0x00029F10
-	.data       start:0x00011080 end:0x00011288
+	.data       start:0x00011230 end:0x00011288
 	.bss        start:0x0005A258 end:0x0005A2C0
 
 server/GodChargeSheet.cpp:

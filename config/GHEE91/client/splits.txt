@@ -597,70 +597,77 @@ client/StateCCPHPZero.cpp:
 	.text       start:0x0003B3BC end:0x0003B62C
 	.ctors      start:0x00000168 end:0x0000016C
 	.rodata     start:0x000257A0 end:0x000257A8
-	.data       start:0x00009878 end:0x000098D0
+	.data       start:0x00009878 end:0x00009930
 	.bss        start:0x00046180 end:0x000461D8
 
 client/StateCCPEvent.cpp:
 	.text       start:0x0003B62C end:0x0003B938
 	.ctors      start:0x0000016C end:0x00000170
 	.rodata     start:0x000257A8 end:0x000257B0
-	.data       start:0x000098D0 end:0x00009960
+	.data       start:0x00009930 end:0x000099C0
 	.bss        start:0x000461D8 end:0x00046448
 
 client/StateCCPNormal.cpp:
 	.text       start:0x0003B938 end:0x0003BC94
 	.ctors      start:0x00000170 end:0x00000174
 	.rodata     start:0x000257B0 end:0x000257B8
+	.data       start:0x000099C0 end:0x00009A50
 	.bss        start:0x00046448 end:0x000464A0
 
 client/StateCCPWaitConnectHands.cpp:
 	.text       start:0x0003BC94 end:0x0003BEBC
 	.ctors      start:0x00000174 end:0x00000178
 	.rodata     start:0x000257B8 end:0x000257C0
+	.data       start:0x00009A50 end:0x00009AE8
 	.bss        start:0x000464A0 end:0x000464F8
 
 client/StateCCPMeditate.cpp:
 	.text       start:0x0003BEBC end:0x0003C0E4
 	.ctors      start:0x00000178 end:0x0000017C
 	.rodata     start:0x000257C0 end:0x000257C8
+	.data       start:0x00009AE8 end:0x00009B78
 	.bss        start:0x000464F8 end:0x00046550
 
 client/StateCCPShowGift.cpp:
 	.text       start:0x0003C0E4 end:0x0003C414
 	.ctors      start:0x0000017C end:0x00000180
 	.rodata     start:0x000257C8 end:0x000257D0
+	.data       start:0x00009B78 end:0x00009C08
 	.bss        start:0x00046550 end:0x000465A8
 
 client/StateCCPWaitTalk.cpp:
 	.text       start:0x0003C414 end:0x0003C848
 	.ctors      start:0x00000180 end:0x00000184
 	.rodata     start:0x000257D0 end:0x000257D8
-	.data       start:0x00009960 end:0x00009C10
+	.data       start:0x00009C08 end:0x00009CA0
 	.bss        start:0x000465A8 end:0x00046610
 
 client/StateCCPWindMigration.cpp:
 	.text       start:0x0003C848 end:0x0003CC8C
 	.ctors      start:0x00000184 end:0x00000188
 	.rodata     start:0x000257D8 end:0x000257E0
+	.data       start:0x00009CA0 end:0x00009D38
 	.bss        start:0x00046610 end:0x00046668
 
 client/StateCCPMenuJintoriStatus.cpp:
 	.text       start:0x0003CC8C end:0x0003CEAC
 	.ctors      start:0x00000188 end:0x0000018C
 	.rodata     start:0x000257E0 end:0x000257E8
+	.data       start:0x00009D38 end:0x00009DD0
 	.bss        start:0x00046668 end:0x000466C0
 
 client/StateCCPWaitTeleTransport.cpp:
 	.text       start:0x0003CEAC end:0x0003D414
 	.ctors      start:0x0000018C end:0x00000190
 	.rodata     start:0x000257E8 end:0x000257F8
-	.data       start:0x00009C10 end:0x00009DF8
+	.data       start:0x00009DD0 end:0x00009E90
 	.bss        start:0x000466C0 end:0x00046940
 
 client/StateCCPWaitMessage.cpp:
 	.text       start:0x0003D414 end:0x0003D50C
 	.ctors      start:0x00000190 end:0x00000194
 	.rodata     start:0x000257F8 end:0x00025800
+	.data       start:0x00009E90 end:0x00009F20
 	.bss        start:0x00046940 end:0x00046998
 
 client/unk_03D50C.cpp:
@@ -673,7 +680,7 @@ client/MotionStateCCreature.cpp:
 	.text       start:0x0003DA84 end:0x0003E094
 	.ctors      start:0x00000198 end:0x0000019C
 	.rodata     start:0x00025808 end:0x00025810
-	.data       start:0x00009DF8 end:0x0000A268
+	.data       start:0x00009F20 end:0x0000A268
 	.bss        start:0x000469F0 end:0x00046A48
 
 client/MotionStateCCBlown.cpp:
@@ -846,14 +853,14 @@ client/MotionStateCCPhRevealForce.cpp:
 	.text       start:0x000426D0 end:0x000429A0
 	.ctors      start:0x000001FC end:0x00000200
 	.rodata     start:0x00025AE0 end:0x00025B08
-	.data       start:0x0000B188 end:0x0000B1C8
+	.data       start:0x0000B188 end:0x0000B2A0
 	.bss        start:0x00047288 end:0x000472E0
 
 client/MotionStateCCFeatField.cpp:
 	.text       start:0x000429A0 end:0x00042F54
 	.ctors      start:0x00000200 end:0x00000204
 	.rodata     start:0x00025B08 end:0x00025B40
-	.data       start:0x0000B1C8 end:0x0000B440
+	.data       start:0x0000B2A0 end:0x0000B440
 	.bss        start:0x000472E0 end:0x00047338
 
 client/MotionStateCCFieldReflect.cpp:
@@ -1052,20 +1059,21 @@ client/MotionStateCCSpellDoppelganger.cpp:
 	.text       start:0x00049DFC end:0x0004AA18
 	.ctors      start:0x00000274 end:0x00000278
 	.rodata     start:0x00026048 end:0x000260B8
-	.data       start:0x0000D928 end:0x0000D948
+	.data       start:0x0000D928 end:0x0000DAB8
 	.bss        start:0x000483F0 end:0x000485B0
 
 client/MotionStateCCSpellWideDefault.cpp:
 	.text       start:0x0004AA18 end:0x0004ABD8
 	.ctors      start:0x00000278 end:0x0000027C
 	.rodata     start:0x000260B8 end:0x000260D0
+	.data       start:0x0000DAB8 end:0x0000DC28
 	.bss        start:0x000485B0 end:0x00048608
 
 client/MotionStateCCJumpOut.cpp:
 	.text       start:0x0004ABD8 end:0x0004B110
 	.ctors      start:0x0000027C end:0x00000280
 	.rodata     start:0x000260D0 end:0x00026108
-	.data       start:0x0000D948 end:0x0000DCC8
+	.data       start:0x0000DC28 end:0x0000DCC8
 	.bss        start:0x00048608 end:0x00048660
 
 client/MotionStateCCGolemAceOut.cpp:
@@ -1940,14 +1948,14 @@ client/CSocketPS.cpp:
 	.text       start:0x00075A8C end:0x0007DCE8
 	.ctors      start:0x00000478 end:0x0000047C
 	.rodata     start:0x00036850 end:0x00036858
-	.data       start:0x00019BF8 end:0x0001AE68
+	.data       start:0x00019BF8 end:0x0001AEF8
 	.bss        start:0x00057FF0 end:0x00058048
 
 client/SocketBase_2.cpp:
 	.text       start:0x0007DCE8 end:0x0007E10C
 	.ctors      start:0x0000047C end:0x00000480
 	.rodata     start:0x00036858 end:0x00036860
-	.data       start:0x0001AE68 end:0x0001AF00
+	.data       start:0x0001AEF8 end:0x0001AF00
 	.bss        start:0x00058048 end:0x000590C8
 
 client/CManualMsgSender.cpp:

@@ -83,6 +83,11 @@ def main():
             # previous TU with .data must end at or before d[0]; candidates are TUs
             # after it (with no .data) up to ti-1
             prev_with_data = max([j for j in range(ti) if '.data' in units[j]['secs']], default=-1)
+            # the previous TU with .data may also own the block if its .data ends
+            # exactly where this TU's begins (the block is then appended to it)
+            lowest = prev_with_data
+            if prev_with_data >= 0 and units[prev_with_data]['secs']['.data'][1] == d[0]:
+                lowest = prev_with_data - 1
             # walk leading objects that form RTTI blocks
             a = d[0]
             block_end = None
@@ -98,7 +103,7 @@ def main():
                     # vtable: all function owners
                     owners = {text_owner(units, syms[f][1]) for f in fns}
                     owners.discard(None)
-                    own = [x for x in owners if prev_with_data < x < ti]
+                    own = [x for x in owners if lowest < x < ti]
                     if ti in owners or not own:
                         break
                     # the class's own TU is the latest one among its functions
@@ -145,7 +150,10 @@ def main():
                 src['secs']['.data'][0] = b
                 if src['secs']['.data'][0] >= src['secs']['.data'][1]:
                     del src['secs']['.data']
-                dst['secs']['.data'] = [a, b]
+                if '.data' in dst['secs'] and dst['secs']['.data'][1] == a:
+                    dst['secs']['.data'][1] = b
+                else:
+                    dst['secs']['.data'] = [a, b]
         if apply and moves:
             out = text
             for u in units:
