@@ -47,7 +47,7 @@ public:
     virtual void OnError(int code) = 0;
     virtual void Unk20() = 0;
     virtual void Unk24() = 0;
-    virtual void Unk28() = 0;
+    virtual void Init() = 0;
 
     void ConnectTo(int a, int b, u32 ip, int d);
     void ConnectToAlt(int a, int b, u32 ip, int d);

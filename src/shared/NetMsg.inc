@@ -14,7 +14,7 @@ public:
     virtual void OnError(int code);
     virtual void Unk20();
     virtual void Unk24();
-    virtual void Unk28();
+    virtual void Init();
 
     /* 0x018 */ u8 unk18[4];
     /* 0x01C */ u32 mSession; // mps session handle, 0 if none

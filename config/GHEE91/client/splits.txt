@@ -1935,14 +1935,14 @@ client/CNetStartupTask.cpp:
 	.ctors      start:0x00000470 end:0x00000474
 	.rodata     start:0x00036840 end:0x00036848
 	.data       start:0x00019B20 end:0x00019B88
-	.bss        start:0x00054B80 end:0x00057F40
+	.bss        start:0x00054B80 end:0x00057F98
 
 client/CSocket.cpp:
 	.text       start:0x00074E08 end:0x00075A8C
 	.ctors      start:0x00000474 end:0x00000478
 	.rodata     start:0x00036848 end:0x00036850
 	.data       start:0x00019B88 end:0x00019BF8
-	.bss        start:0x00057F40 end:0x00057FF0
+	.bss        start:0x00057F98 end:0x00057FF0
 
 client/CSocketPS.cpp:
 	.text       start:0x00075A8C end:0x0007DCE8

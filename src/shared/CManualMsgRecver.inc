@@ -1,6 +1,6 @@
 // Reads the current incoming client message. Shared by alone and
 // client; each src/<module>/CManualMsgRecver.cpp includes this file.
-#include "game/ManualMsgRecver.h"
+#include "game/CManualMsgRecver.h"
 
 #include "game/NetMessage.h"
 
@@ -14,12 +14,6 @@ extern NetMessage* lbl_3_bss_58044; // CSocketPS.cpp
 #endif
 }
 
-class CManualMsgRecver : public ManualMsgRecver {
-public:
-    virtual void ReadU16(u16* out);
-    virtual void ReadU32(u32* out);
-    virtual void ReadData(u8* out, u32 size);
-};
 
 void CManualMsgRecver::ReadU16(u16* out) {
     gCurrentMsg->ReadU16(out);
