@@ -22,7 +22,6 @@ public:
     virtual void Exit() = 0;
     virtual void Update() = 0;
     virtual void Draw() = 0;
-    virtual void Unk1C() = 0;
 
     static void* operator new(u32 size);
     static void operator delete(void* p);

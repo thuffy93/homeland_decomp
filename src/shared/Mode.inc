@@ -3,25 +3,9 @@
 #include "game/Mode.h"
 #include "game/ModeState.h"
 
-// Module-local heap allocator and deallocator (not yet decompiled).
-#if defined(MODULE_START)
-#define MODE_ALLOC fn_1_900
-#define MODE_FREE fn_1_960
-#elif defined(MODULE_ALONE)
-#define MODE_ALLOC fn_2_AAC
-#define MODE_FREE fn_2_B0C
-#elif defined(MODULE_CLIENT)
-#define MODE_ALLOC fn_3_AAC
-#define MODE_FREE fn_3_B0C
-#elif defined(MODULE_SERVER)
-#define MODE_ALLOC fn_4_6A4
-#define MODE_FREE fn_4_704
-#endif
-
-extern "C" {
-void* MODE_ALLOC(u32 size);
-void MODE_FREE(void* p);
-}
+// Two-slot allocator in ModeManager.cpp.
+void* AllocModeBuffer(u32 size);
+void FreeModeBuffer(void* p);
 
 Mode::Mode(int id) {
     mId = id;
@@ -40,9 +24,9 @@ Mode::~Mode() {
 }
 
 void* Mode::operator new(u32 size) {
-    return MODE_ALLOC(size);
+    return AllocModeBuffer(size);
 }
 
 void Mode::operator delete(void* p) {
-    MODE_FREE(p);
+    FreeModeBuffer(p);
 }

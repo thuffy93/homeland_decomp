@@ -40,7 +40,7 @@ alone/ModeState.cpp:
 	.data       start:0x00000070 end:0x000000D8
 	.bss        start:0x00000160 end:0x000001B8
 
-alone/unk_0009FC.cpp:
+alone/ModeManager.cpp:
 	.text       start:0x000009FC end:0x000010F0
 	.ctors      start:0x00000014 end:0x00000018
 	.rodata     start:0x00000028 end:0x00000030

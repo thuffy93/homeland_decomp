@@ -33,7 +33,7 @@ start/Mode.cpp:
 	.data       start:0x00000040 end:0x00000070
 	.bss        start:0x00000108 end:0x00000160
 
-start/unk_000850.cpp:
+start/ModeManager.cpp:
 	.text       start:0x00000850 end:0x00000DC8
 	.ctors      start:0x00000010 end:0x00000014
 	.rodata     start:0x00000020 end:0x00000028

@@ -1,7 +1,7 @@
 // Mode that tears the game down and resets the console.
 // Shared by all four RELs; each src/<module>/ModeReset.cpp includes this file
 // with MODULE_<NAME> defined.
-#include "game/Mode.h"
+#include "game/ModeReset.h"
 #include "game/TaskManager.h"
 
 extern "C" {
@@ -28,19 +28,6 @@ void fn_4_69EDC(void); // SNetStartupTask.cpp
 // the start of this TU in server.rel (referenced by unrelated vtables).
 extern "C" void fn_4_B4C(void) {}
 #endif
-
-class ModeReset : public Mode {
-public:
-    ModeReset(bool hotReset);
-    virtual ~ModeReset() {}
-    virtual void Enter();
-    virtual void Exit();
-    virtual void Update();
-    virtual void Draw();
-
-    /* 0x410 */ int mStep;
-    /* 0x414 */ s8 mHotReset;
-};
 
 ModeReset::ModeReset(bool hotReset) : Mode(9) {
     mHotReset = hotReset;
