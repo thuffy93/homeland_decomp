@@ -1,0 +1,6 @@
+// Project-wide prefix header. The original game code was built with a
+// precompiled prefix containing the common header: loading declarations from
+// a precompiled header is what makes mwcc lay out the per-TU header statics
+// (COLOR_*, VEC*_ZERO) in reverse declaration order while still constructing
+// them in declaration order, as seen in every TU's __sinit and .sbss/.bss.
+#include "game/common.h"

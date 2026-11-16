@@ -256,14 +256,28 @@ _game_overrides = {
     "-fp_contract on": "-fp_contract off",
     "-RTTI off": "-RTTI on",
 }
-cflags_game = [_game_overrides.get(flag, flag) for flag in cflags_base]
+_cflags_game_nopch = [_game_overrides.get(flag, flag) for flag in cflags_base]
+_cflags_rel_nopch = [*_cflags_game_nopch, "-sdata 0", "-sdata2 0"]
 
-# REL flags
-cflags_rel = [
-    *cflags_game,
-    "-sdata 0",
-    "-sdata2 0",
+# Game code is compiled with a precompiled prefix header (include/prefix.pch++).
+# Required to reproduce the reversed .sbss/.bss layout of the header statics.
+# One .mch per flag set, since REL code uses -sdata 0.
+config.precompiled_headers = [
+    {
+        "source": "include/prefix.pch++",
+        "output": "prefix.mch",
+        "mw_version": GAME_MW_VERSION,
+        "cflags": [*_cflags_game_nopch],
+    },
+    {
+        "source": "include/prefix_rel.pch++",
+        "output": "prefix_rel.mch",
+        "mw_version": GAME_MW_VERSION,
+        "cflags": [*_cflags_rel_nopch],
+    },
 ]
+cflags_game = [*_cflags_game_nopch, f"-prefix build/{config.version}/include/prefix.mch"]
+cflags_rel = [*_cflags_rel_nopch, f"-prefix build/{config.version}/include/prefix_rel.mch"]
 
 config.linker_version = GAME_MW_VERSION
 
@@ -343,7 +357,7 @@ config.libs += [
             Object(NonMatching, "game/unk_80007B20.cpp"),
             Object(NonMatching, "game/unk_80007CF4.cpp"),
             Object(NonMatching, "game/unk_800081BC.cpp"),
-            Object(NonMatching, "game/angle.cpp"),  # code matches; .sbss order of header statics is reversed in orig
+            Object(Matching, "game/angle.cpp"),
             Object(NonMatching, "game/unk_80008738.cpp"),
             Object(NonMatching, "game/unk_80008E84.cpp"),
             Object(NonMatching, "game/unk_800091C0.cpp"),
