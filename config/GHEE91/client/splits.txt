@@ -5,3 +5,2271 @@ Sections:
 	.rodata     type:rodata align:8
 	.data       type:data align:8
 	.bss        type:bss align:32
+
+client/unk_000000.cpp:
+	.text       start:0x00000000 end:0x00000184
+	.ctors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000000 end:0x00000008
+	.bss        start:0x00000000 end:0x00000058
+
+client/unk_000184.cpp:
+	.text       start:0x00000184 end:0x000002DC
+	.ctors      start:0x00000004 end:0x00000008
+	.dtors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000008 end:0x00000010
+	.bss        start:0x00000058 end:0x000000B0
+
+client/PackDiscLoader.cpp:
+	.text       start:0x000002DC end:0x000006AC
+	.ctors      start:0x00000008 end:0x0000000C
+	.rodata     start:0x00000010 end:0x00000018
+	.bss        start:0x000000B0 end:0x00000108
+
+client/Mode.cpp:
+	.text       start:0x000006AC end:0x00000870
+	.ctors      start:0x0000000C end:0x00000010
+	.rodata     start:0x00000018 end:0x00000020
+	.data       start:0x00000000 end:0x00000070
+	.bss        start:0x00000108 end:0x00000160
+
+client/ModeState.cpp:
+	.text       start:0x00000870 end:0x000009FC
+	.ctors      start:0x00000010 end:0x00000014
+	.rodata     start:0x00000020 end:0x00000028
+	.bss        start:0x00000160 end:0x000001C0
+
+client/unk_0009FC.cpp:
+	.text       start:0x000009FC end:0x00000EFC
+	.ctors      start:0x00000014 end:0x00000018
+	.rodata     start:0x00000028 end:0x00000030
+	.bss        start:0x000001C0 end:0x00000A78
+
+client/ModeReset.cpp:
+	.text       start:0x00000EFC end:0x00001244
+	.ctors      start:0x00000018 end:0x0000001C
+	.rodata     start:0x00000030 end:0x00000038
+	.data       start:0x00000070 end:0x00000128
+	.bss        start:0x00000A78 end:0x00000AD0
+
+client/TaskManager.cpp:
+	.text       start:0x00001244 end:0x00001500
+	.ctors      start:0x0000001C end:0x00000020
+	.rodata     start:0x00000038 end:0x00000040
+	.bss        start:0x00000AD0 end:0x00000B28
+
+client/Item.cpp:
+	.text       start:0x00001500 end:0x00001C90
+	.ctors      start:0x00000020 end:0x00000024
+	.rodata     start:0x00000040 end:0x00000070
+	.data       start:0x00000128 end:0x00003E20
+	.bss        start:0x00000B28 end:0x00000B80
+
+client/unk_001C90.cpp:
+	.text       start:0x00001C90 end:0x00001D74
+	.ctors      start:0x00000024 end:0x00000028
+	.rodata     start:0x00000070 end:0x00001838
+	.bss        start:0x00000B80 end:0x00000BD8
+
+client/unk_001D74.cpp:
+	.text       start:0x00001D74 end:0x000023A0
+	.ctors      start:0x00000028 end:0x0000002C
+	.rodata     start:0x00001838 end:0x00001840
+	.bss        start:0x00000BD8 end:0x00000C30
+
+client/unk_0023A0.cpp:
+	.text       start:0x000023A0 end:0x00002484
+	.ctors      start:0x0000002C end:0x00000030
+	.rodata     start:0x00001840 end:0x000020F0
+	.bss        start:0x00000C30 end:0x00000C88
+
+client/unk_002484.cpp:
+	.text       start:0x00002484 end:0x00002640
+	.ctors      start:0x00000030 end:0x00000034
+	.rodata     start:0x000020F0 end:0x00002660
+	.bss        start:0x00000C88 end:0x00000CE0
+
+client/unk_002640.cpp:
+	.text       start:0x00002640 end:0x00002724
+	.ctors      start:0x00000034 end:0x00000038
+	.bss        start:0x00000CE0 end:0x00000D38
+
+client/unk_002724.cpp:
+	.text       start:0x00002724 end:0x00002808
+	.ctors      start:0x00000038 end:0x0000003C
+	.bss        start:0x00000D38 end:0x00000D90
+
+client/unk_002808.cpp:
+	.text       start:0x00002808 end:0x00002E44
+	.ctors      start:0x0000003C end:0x00000040
+	.bss        start:0x00000D90 end:0x00000DE8
+
+client/SocketBase.cpp:
+	.text       start:0x00002E44 end:0x00003308
+	.ctors      start:0x00000040 end:0x00000044
+	.data       start:0x00003E20 end:0x00004968
+	.bss        start:0x00000DE8 end:0x00000E40
+
+client/unk_003308.cpp:
+	.text       start:0x00003308 end:0x00003610
+	.ctors      start:0x00000044 end:0x00000048
+	.data       start:0x00004968 end:0x000049B8
+	.bss        start:0x00000E40 end:0x00001098
+
+client/unk_003610.cpp:
+	.text       start:0x00003610 end:0x0000396C
+	.ctors      start:0x00000048 end:0x0000004C
+	.bss        start:0x00001098 end:0x000010F0
+
+client/unk_00396C.cpp:
+	.text       start:0x0000396C end:0x00003BC0
+	.ctors      start:0x0000004C end:0x00000050
+	.bss        start:0x000010F0 end:0x00001148
+
+client/ManualMsgSender.cpp:
+	.text       start:0x00003BC0 end:0x00004238
+	.ctors      start:0x00000050 end:0x00000054
+	.data       start:0x000049B8 end:0x00004A48
+	.bss        start:0x00001148 end:0x000011A8
+
+client/FrameDialog.cpp:
+	.text       start:0x00004238 end:0x00004A24
+	.ctors      start:0x00000054 end:0x00000058
+	.rodata     start:0x00002660 end:0x00009310
+	.data       start:0x00004A48 end:0x00004AC0
+	.bss        start:0x000011A8 end:0x00001400
+
+client/FrameNetWait.cpp:
+	.text       start:0x00004A24 end:0x00004DAC
+	.ctors      start:0x00000058 end:0x0000005C
+	.rodata     start:0x00009310 end:0x00009318
+	.data       start:0x00004AC0 end:0x00004AC8
+	.bss        start:0x00001400 end:0x00001458
+
+client/FrameAccountID.cpp:
+	.text       start:0x00004DAC end:0x00004FF4
+	.ctors      start:0x0000005C end:0x00000060
+	.rodata     start:0x00009318 end:0x00009320
+	.data       start:0x00004AC8 end:0x00004B50
+	.bss        start:0x00001458 end:0x000014B0
+
+client/MenuText_Strategy.cpp:
+	.text       start:0x00004FF4 end:0x00005530
+	.ctors      start:0x00000060 end:0x00000064
+	.rodata     start:0x00009320 end:0x00009328
+	.data       start:0x00004B50 end:0x00004C38
+	.bss        start:0x000014B0 end:0x00001508
+
+client/MenuNumber_Strategy.cpp:
+	.text       start:0x00005530 end:0x00005DA8
+	.ctors      start:0x00000064 end:0x00000068
+	.rodata     start:0x00009328 end:0x00009360
+	.data       start:0x00004C38 end:0x00004CD8
+	.bss        start:0x00001508 end:0x00001560
+
+client/unk_005DA8.cpp:
+	.text       start:0x00005DA8 end:0x00006148
+	.ctors      start:0x00000068 end:0x0000006C
+	.rodata     start:0x00009360 end:0x00009368
+	.data       start:0x00004CD8 end:0x00004D08
+	.bss        start:0x00001560 end:0x00001E08
+
+client/MenuSpiral.cpp:
+	.text       start:0x00006148 end:0x00006354
+	.ctors      start:0x0000006C end:0x00000070
+	.rodata     start:0x00009368 end:0x00009370
+	.bss        start:0x00001E08 end:0x00001E60
+
+client/MenuSwitchScroll.cpp:
+	.text       start:0x00006354 end:0x000065D0
+	.ctors      start:0x00000070 end:0x00000074
+	.rodata     start:0x00009370 end:0x00009378
+	.bss        start:0x00001E60 end:0x00001EB8
+
+client/MenuChargeSheetStrategy.cpp:
+	.text       start:0x000065D0 end:0x00006A48
+	.ctors      start:0x00000074 end:0x00000078
+	.rodata     start:0x00009378 end:0x00009388
+	.data       start:0x00004D08 end:0x00004E20
+	.bss        start:0x00001EB8 end:0x00001F10
+
+client/MenuFrameChargeSheet.cpp:
+	.text       start:0x00006A48 end:0x00006B38
+	.ctors      start:0x00000078 end:0x0000007C
+	.rodata     start:0x00009388 end:0x00009390
+	.bss        start:0x00001F10 end:0x00001F68
+
+client/MenuFrameSpiral.cpp:
+	.text       start:0x00006B38 end:0x000086B4
+	.ctors      start:0x0000007C end:0x00000080
+	.rodata     start:0x00009390 end:0x00009470
+	.data       start:0x00004E20 end:0x00004E98
+	.bss        start:0x00001F68 end:0x00002048
+
+client/MenuFrameChargeSheet_2.cpp:
+	.text       start:0x000086B4 end:0x00008BC4
+	.ctors      start:0x00000080 end:0x00000084
+	.rodata     start:0x00009470 end:0x00009488
+	.bss        start:0x00002048 end:0x000020A0
+
+client/Balloon.cpp:
+	.text       start:0x00008BC4 end:0x0000BBC0
+	.ctors      start:0x00000084 end:0x00000088
+	.rodata     start:0x00009488 end:0x00009750
+	.data       start:0x00004E98 end:0x00005048
+	.bss        start:0x000020A0 end:0x00002150
+
+client/unk_00BBC0.cpp:
+	.text       start:0x0000BBC0 end:0x0000BF88
+	.ctors      start:0x00000088 end:0x0000008C
+	.rodata     start:0x00009750 end:0x00009758
+	.bss        start:0x00002150 end:0x000021D0
+
+client/unk_00BF88.cpp:
+	.text       start:0x0000BF88 end:0x0000C2A0
+	.ctors      start:0x0000008C end:0x00000090
+	.rodata     start:0x00009758 end:0x00009760
+	.bss        start:0x000021D0 end:0x00002228
+
+client/unk_00C2A0.cpp:
+	.text       start:0x0000C2A0 end:0x0000C3C4
+	.ctors      start:0x00000090 end:0x00000094
+	.rodata     start:0x00009760 end:0x00009768
+	.bss        start:0x00002228 end:0x00002280
+
+client/unk_00C3C4.cpp:
+	.text       start:0x0000C3C4 end:0x0000C4D8
+	.ctors      start:0x00000094 end:0x00000098
+	.rodata     start:0x00009768 end:0x00009878
+	.data       start:0x00005048 end:0x00005090
+	.bss        start:0x00002280 end:0x000022D8
+
+client/CAbio.cpp:
+	.text       start:0x0000C4D8 end:0x0000C880
+	.ctors      start:0x00000098 end:0x0000009C
+	.rodata     start:0x00009878 end:0x00009AD8
+	.bss        start:0x000022D8 end:0x000023B0
+
+client/unk_00C880.cpp:
+	.text       start:0x0000C880 end:0x0000C964
+	.ctors      start:0x0000009C end:0x000000A0
+	.rodata     start:0x00009AD8 end:0x00009E98
+	.bss        start:0x000023B0 end:0x00002408
+
+client/unk_00C964.cpp:
+	.text       start:0x0000C964 end:0x0000CA48
+	.ctors      start:0x000000A0 end:0x000000A4
+	.rodata     start:0x00009E98 end:0x0000A678
+	.bss        start:0x00002408 end:0x00002460
+
+client/unk_00CA48.cpp:
+	.text       start:0x0000CA48 end:0x0000CB2C
+	.ctors      start:0x000000A4 end:0x000000A8
+	.rodata     start:0x0000A678 end:0x0000BA18
+	.bss        start:0x00002460 end:0x000024B8
+
+client/unk_00CB2C.cpp:
+	.text       start:0x0000CB2C end:0x0000CCA8
+	.ctors      start:0x000000A8 end:0x000000AC
+	.rodata     start:0x0000BA18 end:0x0000BA20
+	.bss        start:0x000024B8 end:0x00002510
+
+client/unk_00CCA8.cpp:
+	.text       start:0x0000CCA8 end:0x0000CD8C
+	.ctors      start:0x000000AC end:0x000000B0
+	.rodata     start:0x0000BA20 end:0x0000F448
+	.bss        start:0x00002510 end:0x00002568
+
+client/unk_00CD8C.cpp:
+	.text       start:0x0000CD8C end:0x0000CEE4
+	.ctors      start:0x000000B0 end:0x000000B4
+	.rodata     start:0x0000F448 end:0x00013F50
+	.bss        start:0x00002568 end:0x000025C0
+
+client/unk_00CEE4.cpp:
+	.text       start:0x0000CEE4 end:0x0000CFC8
+	.ctors      start:0x000000B4 end:0x000000B8
+	.rodata     start:0x00013F50 end:0x00014000
+	.bss        start:0x000025C0 end:0x00002618
+
+client/unk_00CFC8.cpp:
+	.text       start:0x0000CFC8 end:0x0000D0AC
+	.ctors      start:0x000000B8 end:0x000000BC
+	.rodata     start:0x00014000 end:0x000171B0
+	.bss        start:0x00002618 end:0x00002670
+
+client/unk_00D0AC.cpp:
+	.text       start:0x0000D0AC end:0x0000D3A8
+	.ctors      start:0x000000BC end:0x000000C0
+	.rodata     start:0x000171B0 end:0x000171B8
+	.bss        start:0x00002670 end:0x000026C8
+
+client/unk_00D3A8.cpp:
+	.text       start:0x0000D3A8 end:0x0000D48C
+	.ctors      start:0x000000C0 end:0x000000C4
+	.rodata     start:0x000171B8 end:0x00017428
+	.bss        start:0x000026C8 end:0x00002720
+
+client/CAbio_2.cpp:
+	.text       start:0x0000D48C end:0x00010BF8
+	.ctors      start:0x000000C4 end:0x000000C8
+	.rodata     start:0x00017428 end:0x00017498
+	.bss        start:0x00002720 end:0x00002778
+
+client/unk_010BF8.cpp:
+	.text       start:0x00010BF8 end:0x000110DC
+	.ctors      start:0x000000C8 end:0x000000CC
+	.rodata     start:0x00017498 end:0x000174A0
+	.bss        start:0x00002778 end:0x000028D0
+
+client/unk_0110DC.cpp:
+	.text       start:0x000110DC end:0x00011BB8
+	.ctors      start:0x000000CC end:0x000000D0
+	.rodata     start:0x000174A0 end:0x000174A8
+	.bss        start:0x000028D0 end:0x00002928
+
+client/TargetFilterBind.cpp:
+	.text       start:0x00011BB8 end:0x00011E08
+	.ctors      start:0x000000D0 end:0x000000D4
+	.rodata     start:0x000174A8 end:0x000174B0
+	.bss        start:0x00002928 end:0x00002980
+
+client/TargetFilterNear.cpp:
+	.text       start:0x00011E08 end:0x00012058
+	.ctors      start:0x000000D4 end:0x000000D8
+	.rodata     start:0x000174B0 end:0x000174B8
+	.bss        start:0x00002980 end:0x000029D8
+
+client/TargetFilterView.cpp:
+	.text       start:0x00012058 end:0x00012348
+	.ctors      start:0x000000D8 end:0x000000DC
+	.rodata     start:0x000174B8 end:0x000174C8
+	.bss        start:0x000029D8 end:0x00002A30
+
+client/TargetFilterViewIW.cpp:
+	.text       start:0x00012348 end:0x00012598
+	.ctors      start:0x000000DC end:0x000000E0
+	.rodata     start:0x000174C8 end:0x000174D0
+	.bss        start:0x00002A30 end:0x00002A88
+
+client/TargetFilterZone.cpp:
+	.text       start:0x00012598 end:0x000127CC
+	.ctors      start:0x000000E0 end:0x000000E4
+	.rodata     start:0x000174D0 end:0x000174D8
+	.bss        start:0x00002A88 end:0x00002AE0
+
+client/TargetFilterConnectable.cpp:
+	.text       start:0x000127CC end:0x00012A0C
+	.ctors      start:0x000000E4 end:0x000000E8
+	.rodata     start:0x000174D8 end:0x000174E0
+	.bss        start:0x00002AE0 end:0x00002B38
+
+client/TargetFilterConnectAll.cpp:
+	.text       start:0x00012A0C end:0x00012BEC
+	.ctors      start:0x000000E8 end:0x000000EC
+	.rodata     start:0x000174E0 end:0x000174E8
+	.bss        start:0x00002B38 end:0x00002B90
+
+client/TargetFilterProvideExp.cpp:
+	.text       start:0x00012BEC end:0x00012E30
+	.ctors      start:0x000000EC end:0x000000F0
+	.rodata     start:0x000174E8 end:0x000174F0
+	.bss        start:0x00002B90 end:0x00002BE8
+
+client/TargetFilterGarlic.cpp:
+	.text       start:0x00012E30 end:0x000130C4
+	.ctors      start:0x000000F0 end:0x000000F4
+	.rodata     start:0x000174F0 end:0x000174F8
+	.bss        start:0x00002BE8 end:0x00002C40
+
+client/unk_0130C4.cpp:
+	.text       start:0x000130C4 end:0x000131D0
+	.ctors      start:0x000000F4 end:0x000000F8
+	.rodata     start:0x000174F8 end:0x00017578
+	.bss        start:0x00002C40 end:0x00002C98
+
+client/SerLoader.cpp:
+	.text       start:0x000131D0 end:0x000172C4
+	.ctors      start:0x000000F8 end:0x000000FC
+	.rodata     start:0x00017578 end:0x00017628
+	.bss        start:0x00002C98 end:0x00002CF0
+
+client/unk_0172C4.cpp:
+	.text       start:0x000172C4 end:0x00018B48
+	.ctors      start:0x000000FC end:0x00000100
+	.rodata     start:0x00017628 end:0x000176B8
+	.bss        start:0x00002CF0 end:0x00002D48
+
+client/Appearance.cpp:
+	.text       start:0x00018B48 end:0x00018E70
+	.ctors      start:0x00000100 end:0x00000104
+	.rodata     start:0x000176B8 end:0x000176C0
+	.bss        start:0x00002D48 end:0x00002DA0
+
+client/unk_018E70.cpp:
+	.text       start:0x00018E70 end:0x00018F54
+	.ctors      start:0x00000104 end:0x00000108
+	.rodata     start:0x000176C0 end:0x000230D8
+	.bss        start:0x00002DA0 end:0x00002DF8
+
+client/unk_018F54.cpp:
+	.text       start:0x00018F54 end:0x00019434
+	.ctors      start:0x00000108 end:0x0000010C
+	.rodata     start:0x000230D8 end:0x000230F0
+	.bss        start:0x00002DF8 end:0x00002E50
+
+client/CAbio_3.cpp:
+	.text       start:0x00019434 end:0x0001A4E0
+	.ctors      start:0x0000010C end:0x00000110
+	.rodata     start:0x000230F0 end:0x000230F8
+	.bss        start:0x00002E50 end:0x00002EA8
+
+client/CCitizen.cpp:
+	.text       start:0x0001A4E0 end:0x0001A85C
+	.ctors      start:0x00000110 end:0x00000114
+	.rodata     start:0x000230F8 end:0x00023100
+	.bss        start:0x00002EA8 end:0x00002F00
+
+client/CControllablePlayer.cpp:
+	.text       start:0x0001A85C end:0x0001F300
+	.ctors      start:0x00000114 end:0x00000118
+	.rodata     start:0x00023100 end:0x00023998
+	.data       start:0x00005090 end:0x000050D8
+	.bss        start:0x00002F00 end:0x00003038
+
+client/CCreature.cpp:
+	.text       start:0x0001F300 end:0x000286D8
+	.ctors      start:0x00000118 end:0x0000011C
+	.rodata     start:0x00023998 end:0x00024440
+	.bss        start:0x00003038 end:0x00003090
+
+client/CMyPlayer.cpp:
+	.text       start:0x000286D8 end:0x0002A68C
+	.ctors      start:0x0000011C end:0x00000120
+	.rodata     start:0x00024440 end:0x00024AE0
+	.bss        start:0x00003090 end:0x0002E1B0
+
+client/CMonster.cpp:
+	.text       start:0x0002A68C end:0x0002BBC4
+	.ctors      start:0x00000120 end:0x00000124
+	.rodata     start:0x00024AE0 end:0x00024B08
+	.bss        start:0x0002E1B0 end:0x0002E208
+
+client/TmiSpiral.cpp:
+	.text       start:0x0002BBC4 end:0x00032D68
+	.ctors      start:0x00000124 end:0x00000128
+	.rodata     start:0x00024B08 end:0x00025468
+	.data       start:0x000050D8 end:0x000086A8
+	.bss        start:0x0002E208 end:0x0002F880
+
+client/MIRingCHTurn.cpp:
+	.text       start:0x00032D68 end:0x0003387C
+	.ctors      start:0x00000128 end:0x0000012C
+	.rodata     start:0x00025468 end:0x00025470
+	.data       start:0x000086A8 end:0x00008AB8
+	.bss        start:0x0002F880 end:0x0002F8D8
+
+client/CThoughtBeing.cpp:
+	.text       start:0x0003387C end:0x00033BD8
+	.ctors      start:0x0000012C end:0x00000130
+	.rodata     start:0x00025470 end:0x00025480
+	.bss        start:0x0002F8D8 end:0x0002F930
+
+client/CNetPlayer.cpp:
+	.text       start:0x00033BD8 end:0x00037304
+	.ctors      start:0x00000130 end:0x00000134
+	.rodata     start:0x00025480 end:0x00025520
+	.data       start:0x00008AB8 end:0x00008E10
+	.bss        start:0x0002F930 end:0x0002F988
+
+client/CPlayerNetIDArray.cpp:
+	.text       start:0x00037304 end:0x0003740C
+	.ctors      start:0x00000134 end:0x00000138
+	.rodata     start:0x00025520 end:0x00025528
+	.bss        start:0x0002F988 end:0x0002F9E0
+
+client/CSubPlayer.cpp:
+	.text       start:0x0003740C end:0x00037A84
+	.ctors      start:0x00000138 end:0x0000013C
+	.rodata     start:0x00025528 end:0x00025530
+	.data       start:0x00008E10 end:0x000090D0
+	.bss        start:0x0002F9E0 end:0x0002FA60
+
+client/MenuItemShortcut.cpp:
+	.text       start:0x00037A84 end:0x00037E70
+	.ctors      start:0x0000013C end:0x00000140
+	.rodata     start:0x00025530 end:0x00025538
+	.bss        start:0x0002FA60 end:0x00045DD0
+
+client/unk_037E70.cpp:
+	.text       start:0x00037E70 end:0x000385AC
+	.ctors      start:0x00000140 end:0x00000144
+	.rodata     start:0x00025538 end:0x00025570
+	.bss        start:0x00045DD0 end:0x00045E28
+
+client/unk_0385AC.cpp:
+	.text       start:0x000385AC end:0x000386A0
+	.ctors      start:0x00000144 end:0x00000148
+	.rodata     start:0x00025570 end:0x00025578
+	.bss        start:0x00045E28 end:0x00045E80
+
+client/RemoteBindCCrIteratorPl.cpp:
+	.text       start:0x000386A0 end:0x000389A0
+	.ctors      start:0x00000148 end:0x0000014C
+	.rodata     start:0x00025578 end:0x00025580
+	.bss        start:0x00045E80 end:0x00045ED8
+
+client/unk_0389A0.cpp:
+	.text       start:0x000389A0 end:0x00038C1C
+	.ctors      start:0x0000014C end:0x00000150
+	.rodata     start:0x00025580 end:0x00025588
+	.bss        start:0x00045ED8 end:0x00045F30
+
+client/AmiRingSingleCS.cpp:
+	.text       start:0x00038C1C end:0x00039810
+	.ctors      start:0x00000150 end:0x00000154
+	.rodata     start:0x00025588 end:0x00025590
+	.data       start:0x000090D0 end:0x00009410
+	.bss        start:0x00045F30 end:0x00045FC8
+
+client/unk_039810.cpp:
+	.text       start:0x00039810 end:0x0003A19C
+	.ctors      start:0x00000154 end:0x00000158
+	.rodata     start:0x00025590 end:0x000255C8
+	.bss        start:0x00045FC8 end:0x00046020
+
+client/CCondition.cpp:
+	.text       start:0x0003A19C end:0x0003AB50
+	.ctors      start:0x00000158 end:0x0000015C
+	.rodata     start:0x000255C8 end:0x00025788
+	.data       start:0x00009410 end:0x000096C8
+	.bss        start:0x00046020 end:0x00046078
+
+client/StateCCPBindEscape.cpp:
+	.text       start:0x0003AB50 end:0x0003AD00
+	.ctors      start:0x0000015C end:0x00000160
+	.rodata     start:0x00025788 end:0x00025790
+	.bss        start:0x00046078 end:0x000460D0
+
+client/StateCCPBindMenu.cpp:
+	.text       start:0x0003AD00 end:0x0003B28C
+	.ctors      start:0x00000160 end:0x00000164
+	.rodata     start:0x00025790 end:0x00025798
+	.bss        start:0x000460D0 end:0x00046128
+
+client/StateCCPEscaped.cpp:
+	.text       start:0x0003B28C end:0x0003B3BC
+	.ctors      start:0x00000164 end:0x00000168
+	.rodata     start:0x00025798 end:0x000257A0
+	.bss        start:0x00046128 end:0x00046180
+
+client/StateCCPHPZero.cpp:
+	.text       start:0x0003B3BC end:0x0003B62C
+	.ctors      start:0x00000168 end:0x0000016C
+	.rodata     start:0x000257A0 end:0x000257A8
+	.data       start:0x000096C8 end:0x000098D0
+	.bss        start:0x00046180 end:0x000461D8
+
+client/StateCCPEvent.cpp:
+	.text       start:0x0003B62C end:0x0003B938
+	.ctors      start:0x0000016C end:0x00000170
+	.rodata     start:0x000257A8 end:0x000257B0
+	.data       start:0x000098D0 end:0x00009960
+	.bss        start:0x000461D8 end:0x00046448
+
+client/StateCCPNormal.cpp:
+	.text       start:0x0003B938 end:0x0003BC94
+	.ctors      start:0x00000170 end:0x00000174
+	.rodata     start:0x000257B0 end:0x000257B8
+	.bss        start:0x00046448 end:0x000464A0
+
+client/StateCCPWaitConnectHands.cpp:
+	.text       start:0x0003BC94 end:0x0003BEBC
+	.ctors      start:0x00000174 end:0x00000178
+	.rodata     start:0x000257B8 end:0x000257C0
+	.bss        start:0x000464A0 end:0x000464F8
+
+client/StateCCPMeditate.cpp:
+	.text       start:0x0003BEBC end:0x0003C0E4
+	.ctors      start:0x00000178 end:0x0000017C
+	.rodata     start:0x000257C0 end:0x000257C8
+	.bss        start:0x000464F8 end:0x00046550
+
+client/StateCCPShowGift.cpp:
+	.text       start:0x0003C0E4 end:0x0003C414
+	.ctors      start:0x0000017C end:0x00000180
+	.rodata     start:0x000257C8 end:0x000257D0
+	.bss        start:0x00046550 end:0x000465A8
+
+client/StateCCPWaitTalk.cpp:
+	.text       start:0x0003C414 end:0x0003C848
+	.ctors      start:0x00000180 end:0x00000184
+	.rodata     start:0x000257D0 end:0x000257D8
+	.data       start:0x00009960 end:0x00009C10
+	.bss        start:0x000465A8 end:0x00046610
+
+client/StateCCPWindMigration.cpp:
+	.text       start:0x0003C848 end:0x0003CC8C
+	.ctors      start:0x00000184 end:0x00000188
+	.rodata     start:0x000257D8 end:0x000257E0
+	.bss        start:0x00046610 end:0x00046668
+
+client/StateCCPMenuJintoriStatus.cpp:
+	.text       start:0x0003CC8C end:0x0003CEAC
+	.ctors      start:0x00000188 end:0x0000018C
+	.rodata     start:0x000257E0 end:0x000257E8
+	.bss        start:0x00046668 end:0x000466C0
+
+client/StateCCPWaitTeleTransport.cpp:
+	.text       start:0x0003CEAC end:0x0003D414
+	.ctors      start:0x0000018C end:0x00000190
+	.rodata     start:0x000257E8 end:0x000257F8
+	.data       start:0x00009C10 end:0x00009DF8
+	.bss        start:0x000466C0 end:0x00046940
+
+client/StateCCPWaitMessage.cpp:
+	.text       start:0x0003D414 end:0x0003D50C
+	.ctors      start:0x00000190 end:0x00000194
+	.rodata     start:0x000257F8 end:0x00025800
+	.bss        start:0x00046940 end:0x00046998
+
+client/unk_03D50C.cpp:
+	.text       start:0x0003D50C end:0x0003DA84
+	.ctors      start:0x00000194 end:0x00000198
+	.rodata     start:0x00025800 end:0x00025808
+	.bss        start:0x00046998 end:0x000469F0
+
+client/MotionStateCCreature.cpp:
+	.text       start:0x0003DA84 end:0x0003E094
+	.ctors      start:0x00000198 end:0x0000019C
+	.rodata     start:0x00025808 end:0x00025810
+	.data       start:0x00009DF8 end:0x0000A0D0
+	.bss        start:0x000469F0 end:0x00046A48
+
+client/MotionStateCCBlown.cpp:
+	.text       start:0x0003E094 end:0x0003E518
+	.ctors      start:0x0000019C end:0x000001A0
+	.rodata     start:0x00025810 end:0x00025820
+	.data       start:0x0000A0D0 end:0x0000A1D0
+	.bss        start:0x00046A48 end:0x00046AA0
+
+client/MotionStateCCNormal.cpp:
+	.text       start:0x0003E518 end:0x0003E62C
+	.ctors      start:0x000001A0 end:0x000001A4
+	.rodata     start:0x00025820 end:0x00025828
+	.bss        start:0x00046AA0 end:0x00046AF8
+
+client/MotionStateCCMotion.cpp:
+	.text       start:0x0003E62C end:0x0003E7CC
+	.ctors      start:0x000001A4 end:0x000001A8
+	.rodata     start:0x00025828 end:0x00025830
+	.bss        start:0x00046AF8 end:0x00046B50
+
+client/MotionStateCCJump.cpp:
+	.text       start:0x0003E7CC end:0x0003ED20
+	.ctors      start:0x000001A8 end:0x000001AC
+	.rodata     start:0x00025830 end:0x00025868
+	.bss        start:0x00046B50 end:0x00046BA8
+
+client/MotionStateCCYMove.cpp:
+	.text       start:0x0003ED20 end:0x0003F1B4
+	.ctors      start:0x000001AC end:0x000001B0
+	.rodata     start:0x00025868 end:0x00025898
+	.bss        start:0x00046BA8 end:0x00046C00
+
+client/MotionStateCCGrow.cpp:
+	.text       start:0x0003F1B4 end:0x0003F500
+	.ctors      start:0x000001B0 end:0x000001B4
+	.rodata     start:0x00025898 end:0x000258E0
+	.bss        start:0x00046C00 end:0x00046C58
+
+client/MotionStateCCChangeSize.cpp:
+	.text       start:0x0003F500 end:0x0003F758
+	.ctors      start:0x000001B4 end:0x000001B8
+	.rodata     start:0x000258E0 end:0x000258F0
+	.bss        start:0x00046C58 end:0x00046CB0
+
+client/MotionStateCCWarpOut.cpp:
+	.text       start:0x0003F758 end:0x0003FA3C
+	.ctors      start:0x000001B8 end:0x000001BC
+	.rodata     start:0x000258F0 end:0x00025918
+	.bss        start:0x00046CB0 end:0x00046D08
+
+client/MotionStateCCWarpIn.cpp:
+	.text       start:0x0003FA3C end:0x0003FD00
+	.ctors      start:0x000001BC end:0x000001C0
+	.rodata     start:0x00025918 end:0x00025950
+	.bss        start:0x00046D08 end:0x00046D60
+
+client/MotionStateCCHoleOut.cpp:
+	.text       start:0x0003FD00 end:0x000400B8
+	.ctors      start:0x000001C0 end:0x000001C4
+	.rodata     start:0x00025950 end:0x00025978
+	.bss        start:0x00046D60 end:0x00046DB8
+
+client/MotionStateCCHoleIn.cpp:
+	.text       start:0x000400B8 end:0x00040428
+	.ctors      start:0x000001C4 end:0x000001C8
+	.rodata     start:0x00025978 end:0x000259A0
+	.bss        start:0x00046DB8 end:0x00046E10
+
+client/MotionStateCCGetouted.cpp:
+	.text       start:0x00040428 end:0x0004082C
+	.ctors      start:0x000001C8 end:0x000001CC
+	.rodata     start:0x000259A0 end:0x000259C8
+	.bss        start:0x00046E10 end:0x00046E68
+
+client/MotionStateCCGetoutedIn.cpp:
+	.text       start:0x0004082C end:0x00040B88
+	.ctors      start:0x000001CC end:0x000001D0
+	.rodata     start:0x000259C8 end:0x000259F8
+	.bss        start:0x00046E68 end:0x00046EC0
+
+client/MotionStateCCCycloneOut.cpp:
+	.text       start:0x00040B88 end:0x00040EA4
+	.ctors      start:0x000001D0 end:0x000001D4
+	.rodata     start:0x000259F8 end:0x00025A28
+	.bss        start:0x00046EC0 end:0x00046F18
+
+client/MotionStateCCCycloneIn.cpp:
+	.text       start:0x00040EA4 end:0x00041224
+	.ctors      start:0x000001D4 end:0x000001D8
+	.rodata     start:0x00025A28 end:0x00025A78
+	.bss        start:0x00046F18 end:0x00046F70
+
+client/MotionStateCCVanish.cpp:
+	.text       start:0x00041224 end:0x00041400
+	.ctors      start:0x000001D8 end:0x000001DC
+	.rodata     start:0x00025A78 end:0x00025A80
+	.bss        start:0x00046F70 end:0x00046FC8
+
+client/MotionStateCCDamaged.cpp:
+	.text       start:0x00041400 end:0x000416A8
+	.ctors      start:0x000001DC end:0x000001E0
+	.rodata     start:0x00025A80 end:0x00025A88
+	.bss        start:0x00046FC8 end:0x00047020
+
+client/MotionStateCCDamagedZapWidely.cpp:
+	.text       start:0x000416A8 end:0x00041AC0
+	.ctors      start:0x000001E0 end:0x000001E4
+	.rodata     start:0x00025A88 end:0x00025A90
+	.bss        start:0x00047020 end:0x00047078
+
+client/MotionStateCCSpellAbsorbReflected.cpp:
+	.text       start:0x00041AC0 end:0x00041C28
+	.ctors      start:0x000001E4 end:0x000001E8
+	.rodata     start:0x00025A90 end:0x00025A98
+	.bss        start:0x00047078 end:0x000470D0
+
+client/MotionStateCCFearsomeBlocked.cpp:
+	.text       start:0x00041C28 end:0x00041E90
+	.ctors      start:0x000001E8 end:0x000001EC
+	.rodata     start:0x00025A98 end:0x00025AA0
+	.bss        start:0x000470D0 end:0x00047128
+
+client/MotionStateCCDodged.cpp:
+	.text       start:0x00041E90 end:0x0004212C
+	.ctors      start:0x000001EC end:0x000001F0
+	.rodata     start:0x00025AA0 end:0x00025AC8
+	.bss        start:0x00047128 end:0x00047180
+
+client/MotionStateCCGuardStart.cpp:
+	.text       start:0x0004212C end:0x000422D8
+	.ctors      start:0x000001F0 end:0x000001F4
+	.rodata     start:0x00025AC8 end:0x00025AD0
+	.bss        start:0x00047180 end:0x000471D8
+
+client/MotionStateCCPhAddExpMoney.cpp:
+	.text       start:0x000422D8 end:0x0004254C
+	.ctors      start:0x000001F4 end:0x000001F8
+	.rodata     start:0x00025AD0 end:0x00025AD8
+	.bss        start:0x000471D8 end:0x00047230
+
+client/MotionStateCCPhImbibeItem.cpp:
+	.text       start:0x0004254C end:0x000426D0
+	.ctors      start:0x000001F8 end:0x000001FC
+	.rodata     start:0x00025AD8 end:0x00025AE0
+	.bss        start:0x00047230 end:0x00047288
+
+client/MotionStateCCPhRevealForce.cpp:
+	.text       start:0x000426D0 end:0x000429A0
+	.ctors      start:0x000001FC end:0x00000200
+	.rodata     start:0x00025AE0 end:0x00025B08
+	.data       start:0x0000A1D0 end:0x0000B1C8
+	.bss        start:0x00047288 end:0x000472E0
+
+client/MotionStateCCFeatField.cpp:
+	.text       start:0x000429A0 end:0x00042F54
+	.ctors      start:0x00000200 end:0x00000204
+	.rodata     start:0x00025B08 end:0x00025B40
+	.data       start:0x0000B1C8 end:0x0000B2D8
+	.bss        start:0x000472E0 end:0x00047338
+
+client/MotionStateCCFieldReflect.cpp:
+	.text       start:0x00042F54 end:0x000438D4
+	.ctors      start:0x00000204 end:0x00000208
+	.rodata     start:0x00025B40 end:0x00025B78
+	.bss        start:0x00047338 end:0x00047AA8
+
+client/MotionStateCCParamChanged.cpp:
+	.text       start:0x000438D4 end:0x00043B94
+	.ctors      start:0x00000208 end:0x0000020C
+	.rodata     start:0x00025B78 end:0x00025B80
+	.bss        start:0x00047AA8 end:0x00047B00
+
+client/MotionStateCCParamNotChanged.cpp:
+	.text       start:0x00043B94 end:0x00043D1C
+	.ctors      start:0x0000020C end:0x00000210
+	.rodata     start:0x00025B80 end:0x00025B88
+	.bss        start:0x00047B00 end:0x00047B58
+
+client/MotionStateCCMissCast.cpp:
+	.text       start:0x00043D1C end:0x00043F84
+	.ctors      start:0x00000210 end:0x00000214
+	.rodata     start:0x00025B88 end:0x00025B90
+	.bss        start:0x00047B58 end:0x00047BB0
+
+client/MotionStateCCSmallJump.cpp:
+	.text       start:0x00043F84 end:0x0004443C
+	.ctors      start:0x00000214 end:0x00000218
+	.rodata     start:0x00025B90 end:0x00025BC0
+	.data       start:0x0000B2D8 end:0x0000B7D8
+	.bss        start:0x00047BB0 end:0x00047C08
+
+client/MotionStateCCRetreat.cpp:
+	.text       start:0x0004443C end:0x00044854
+	.ctors      start:0x00000218 end:0x0000021C
+	.rodata     start:0x00025BC0 end:0x00025BF0
+	.data       start:0x0000B7D8 end:0x0000B878
+	.bss        start:0x00047C08 end:0x00047C60
+
+client/MotionStateCCFeatRedirectCreature.cpp:
+	.text       start:0x00044854 end:0x00044A0C
+	.ctors      start:0x0000021C end:0x00000220
+	.rodata     start:0x00025BF0 end:0x00025BF8
+	.bss        start:0x00047C60 end:0x00047CB8
+
+client/MotionStateCCFeatWarp.cpp:
+	.text       start:0x00044A0C end:0x00044DDC
+	.ctors      start:0x00000220 end:0x00000224
+	.rodata     start:0x00025BF8 end:0x00025C48
+	.bss        start:0x00047CB8 end:0x00047D10
+
+client/MotionStateCCPlasmaDash.cpp:
+	.text       start:0x00044DDC end:0x000454AC
+	.ctors      start:0x00000224 end:0x00000228
+	.rodata     start:0x00025C48 end:0x00025C88
+	.data       start:0x0000B878 end:0x0000BC28
+	.bss        start:0x00047D10 end:0x00047D68
+
+client/MotionStateCCPWarp.cpp:
+	.text       start:0x000454AC end:0x00045718
+	.ctors      start:0x00000228 end:0x0000022C
+	.rodata     start:0x00025C88 end:0x00025C90
+	.bss        start:0x00047D68 end:0x00047DC0
+
+client/MotionStateCSPReturn.cpp:
+	.text       start:0x00045718 end:0x000458A0
+	.ctors      start:0x0000022C end:0x00000230
+	.rodata     start:0x00025C90 end:0x00025CA0
+	.bss        start:0x00047DC0 end:0x00047E18
+
+client/MotionStateCCMES.cpp:
+	.text       start:0x000458A0 end:0x00045AA4
+	.ctors      start:0x00000230 end:0x00000234
+	.rodata     start:0x00025CA0 end:0x00025CA8
+	.bss        start:0x00047E18 end:0x00047E70
+
+client/MotionStateCCAction.cpp:
+	.text       start:0x00045AA4 end:0x00045F60
+	.ctors      start:0x00000234 end:0x00000238
+	.rodata     start:0x00025CA8 end:0x00025CB8
+	.bss        start:0x00047E70 end:0x00047EC8
+
+client/MotionStateCCActionWithMsg.cpp:
+	.text       start:0x00045F60 end:0x00046100
+	.ctors      start:0x00000238 end:0x0000023C
+	.rodata     start:0x00025CB8 end:0x00025CC0
+	.bss        start:0x00047EC8 end:0x00047F20
+
+client/MotionStateCCAttack.cpp:
+	.text       start:0x00046100 end:0x00046590
+	.ctors      start:0x0000023C end:0x00000240
+	.rodata     start:0x00025CC0 end:0x00025ED0
+	.bss        start:0x00047F20 end:0x00047F78
+
+client/MotionStateCCTechnique.cpp:
+	.text       start:0x00046590 end:0x00046FE4
+	.ctors      start:0x00000240 end:0x00000244
+	.rodata     start:0x00025ED0 end:0x00025EE0
+	.data       start:0x0000BC28 end:0x0000C500
+	.bss        start:0x00047F78 end:0x00047FD0
+
+client/MotionStateCCTechBeam.cpp:
+	.text       start:0x00046FE4 end:0x00047200
+	.ctors      start:0x00000244 end:0x00000248
+	.rodata     start:0x00025EE0 end:0x00025EE8
+	.bss        start:0x00047FD0 end:0x00048028
+
+client/MotionStateCCTechShot.cpp:
+	.text       start:0x00047200 end:0x00047420
+	.ctors      start:0x00000248 end:0x0000024C
+	.rodata     start:0x00025EE8 end:0x00025EF0
+	.bss        start:0x00048028 end:0x00048080
+
+client/MotionStateCCTechHealWidely.cpp:
+	.text       start:0x00047420 end:0x000476BC
+	.ctors      start:0x0000024C end:0x00000250
+	.rodata     start:0x00025EF0 end:0x00025F18
+	.bss        start:0x00048080 end:0x000480D8
+
+client/MotionStateCCSpellLightning.cpp:
+	.text       start:0x000476BC end:0x00047EA8
+	.ctors      start:0x00000250 end:0x00000254
+	.rodata     start:0x00025F18 end:0x00025F70
+	.bss        start:0x000480D8 end:0x00048130
+
+client/MotionStateCCTechniqueOpMsg.cpp:
+	.text       start:0x00047EA8 end:0x000487E8
+	.ctors      start:0x00000254 end:0x00000258
+	.rodata     start:0x00025F70 end:0x00025F78
+	.data       start:0x0000C500 end:0x000127F0
+	.bss        start:0x00048130 end:0x00048188
+
+client/MotionStateCCFeatThroughWall.cpp:
+	.text       start:0x000487E8 end:0x00048BB8
+	.ctors      start:0x00000258 end:0x0000025C
+	.rodata     start:0x00025F78 end:0x00025F88
+	.bss        start:0x00048188 end:0x000481E0
+
+client/MotionStateCCSpellBlast.cpp:
+	.text       start:0x00048BB8 end:0x00048DB4
+	.ctors      start:0x0000025C end:0x00000260
+	.rodata     start:0x00025F88 end:0x00025F90
+	.bss        start:0x000481E0 end:0x00048238
+
+client/MotionStateCCSpellFrost.cpp:
+	.text       start:0x00048DB4 end:0x00048FEC
+	.ctors      start:0x00000260 end:0x00000264
+	.rodata     start:0x00025F90 end:0x00025FA8
+	.bss        start:0x00048238 end:0x00048290
+
+client/MotionStateCCSpellFire.cpp:
+	.text       start:0x00048FEC end:0x00049324
+	.ctors      start:0x00000264 end:0x00000268
+	.rodata     start:0x00025FA8 end:0x00025FF8
+	.bss        start:0x00048290 end:0x000482E8
+
+client/MotionStateCCSpellAbsorb.cpp:
+	.text       start:0x00049324 end:0x00049944
+	.ctors      start:0x00000268 end:0x0000026C
+	.rodata     start:0x00025FF8 end:0x00026028
+	.bss        start:0x000482E8 end:0x00048340
+
+client/MotionStateCCSpellPlasmaDash.cpp:
+	.text       start:0x00049944 end:0x00049AE8
+	.ctors      start:0x0000026C end:0x00000270
+	.rodata     start:0x00026028 end:0x00026030
+	.bss        start:0x00048340 end:0x00048398
+
+client/MotionStateCCSpellDevilCurse.cpp:
+	.text       start:0x00049AE8 end:0x00049DFC
+	.ctors      start:0x00000270 end:0x00000274
+	.rodata     start:0x00026030 end:0x00026048
+	.bss        start:0x00048398 end:0x000483F0
+
+client/MotionStateCCSpellDoppelganger.cpp:
+	.text       start:0x00049DFC end:0x0004AA18
+	.ctors      start:0x00000274 end:0x00000278
+	.rodata     start:0x00026048 end:0x000260B8
+	.bss        start:0x000483F0 end:0x000485B0
+
+client/MotionStateCCSpellWideDefault.cpp:
+	.text       start:0x0004AA18 end:0x0004ABD8
+	.ctors      start:0x00000278 end:0x0000027C
+	.rodata     start:0x000260B8 end:0x000260D0
+	.bss        start:0x000485B0 end:0x00048608
+
+client/MotionStateCCJumpOut.cpp:
+	.text       start:0x0004ABD8 end:0x0004B110
+	.ctors      start:0x0000027C end:0x00000280
+	.rodata     start:0x000260D0 end:0x00026108
+	.bss        start:0x00048608 end:0x00048660
+
+client/MotionStateCCGolemAceOut.cpp:
+	.text       start:0x0004B110 end:0x0004B610
+	.ctors      start:0x00000280 end:0x00000284
+	.rodata     start:0x00026108 end:0x00026158
+	.bss        start:0x00048660 end:0x000486B8
+
+client/MotionStateCCDroped.cpp:
+	.text       start:0x0004B610 end:0x0004B9CC
+	.ctors      start:0x00000284 end:0x00000288
+	.rodata     start:0x00026158 end:0x00026170
+	.bss        start:0x000486B8 end:0x00048710
+
+client/MotionStateCMFakeDead.cpp:
+	.text       start:0x0004B9CC end:0x0004BBE8
+	.ctors      start:0x00000288 end:0x0000028C
+	.rodata     start:0x00026170 end:0x00026178
+	.bss        start:0x00048710 end:0x00048768
+
+client/MotionStateCCFeatPenetrateGuardAttack.cpp:
+	.text       start:0x0004BBE8 end:0x0004BF0C
+	.ctors      start:0x0000028C end:0x00000290
+	.rodata     start:0x00026178 end:0x00026180
+	.bss        start:0x00048768 end:0x000487C0
+
+client/MotionStateCCFeatBlock.cpp:
+	.text       start:0x0004BF0C end:0x0004C0C8
+	.ctors      start:0x00000290 end:0x00000294
+	.rodata     start:0x00026180 end:0x00026188
+	.bss        start:0x000487C0 end:0x00048818
+
+client/MotionStateCCFeatUnfailingAttack.cpp:
+	.text       start:0x0004C0C8 end:0x0004C31C
+	.ctors      start:0x00000294 end:0x00000298
+	.rodata     start:0x00026188 end:0x00026190
+	.bss        start:0x00048818 end:0x00048870
+
+client/MotionStateCCFeatExploitToRecover.cpp:
+	.text       start:0x0004C31C end:0x0004C574
+	.ctors      start:0x00000298 end:0x0000029C
+	.rodata     start:0x00026190 end:0x000261A8
+	.bss        start:0x00048870 end:0x000488C8
+
+client/MotionStateCCFeatExploitToRevival.cpp:
+	.text       start:0x0004C574 end:0x0004C768
+	.ctors      start:0x0000029C end:0x000002A0
+	.rodata     start:0x000261A8 end:0x000261B0
+	.data       start:0x000127F0 end:0x0001295C
+	.bss        start:0x000488C8 end:0x00048920
+
+client/MotionStateCCFeatExploitToRecoverLifePow.cpp:
+	.text       start:0x0004C768 end:0x0004C95C
+	.ctors      start:0x000002A0 end:0x000002A4
+	.rodata     start:0x000261B0 end:0x000261B8
+	.bss        start:0x00048920 end:0x00048978
+
+client/MotionStateCCFeatRemoteAttack.cpp:
+	.text       start:0x0004C95C end:0x0004CCF4
+	.ctors      start:0x000002A4 end:0x000002A8
+	.rodata     start:0x000261B8 end:0x000261D0
+	.bss        start:0x00048978 end:0x000489D0
+
+client/MotionStateCCFeatAttackTwice.cpp:
+	.text       start:0x0004CCF4 end:0x0004D070
+	.ctors      start:0x000002A8 end:0x000002AC
+	.rodata     start:0x000261D0 end:0x000261E0
+	.bss        start:0x000489D0 end:0x00048A28
+
+client/MotionStateCCFeatCombo.cpp:
+	.text       start:0x0004D070 end:0x0004D3A8
+	.ctors      start:0x000002AC end:0x000002B0
+	.rodata     start:0x000261E0 end:0x000261F0
+	.data       start:0x0001295C end:0x000129B8
+	.bss        start:0x00048A28 end:0x00048A80
+
+client/MotionStateCCFeatMeditate.cpp:
+	.text       start:0x0004D3A8 end:0x0004D618
+	.ctors      start:0x000002B0 end:0x000002B4
+	.rodata     start:0x000261F0 end:0x000261F8
+	.bss        start:0x00048A80 end:0x00048AD8
+
+client/MotionStateCCFeatTransform.cpp:
+	.text       start:0x0004D618 end:0x0004DC48
+	.ctors      start:0x000002B4 end:0x000002B8
+	.rodata     start:0x000261F8 end:0x00026280
+	.bss        start:0x00048AD8 end:0x00048B30
+
+client/MotionStateCCFeatRevertDisguise.cpp:
+	.text       start:0x0004DC48 end:0x0004E114
+	.ctors      start:0x000002B8 end:0x000002BC
+	.rodata     start:0x00026280 end:0x000262E0
+	.bss        start:0x00048B30 end:0x00048B88
+
+client/MotionStateCCFeatHeal.cpp:
+	.text       start:0x0004E114 end:0x0004E468
+	.ctors      start:0x000002BC end:0x000002C0
+	.rodata     start:0x000262E0 end:0x00026300
+	.bss        start:0x00048B88 end:0x00048BE0
+
+client/MotionStateCCFeatConceal.cpp:
+	.text       start:0x0004E468 end:0x0004E618
+	.ctors      start:0x000002C0 end:0x000002C4
+	.rodata     start:0x00026300 end:0x00026308
+	.bss        start:0x00048BE0 end:0x00048C38
+
+client/MotionStateCCFeatBlowAround.cpp:
+	.text       start:0x0004E618 end:0x0004E884
+	.ctors      start:0x000002C4 end:0x000002C8
+	.rodata     start:0x00026308 end:0x00026340
+	.bss        start:0x00048C38 end:0x00048C90
+
+client/MotionStateCCFeatColdBreathRemotely.cpp:
+	.text       start:0x0004E884 end:0x0004EBBC
+	.ctors      start:0x000002C8 end:0x000002CC
+	.rodata     start:0x00026340 end:0x00026368
+	.bss        start:0x00048C90 end:0x00048CE8
+
+client/MotionStateCCFeatZapWidely.cpp:
+	.text       start:0x0004EBBC end:0x0004ED68
+	.ctors      start:0x000002CC end:0x000002D0
+	.rodata     start:0x00026368 end:0x00026370
+	.bss        start:0x00048CE8 end:0x00048D40
+
+client/MotionStateCCFeatBarrage.cpp:
+	.text       start:0x0004ED68 end:0x0004F04C
+	.ctors      start:0x000002D0 end:0x000002D4
+	.rodata     start:0x00026370 end:0x00026380
+	.bss        start:0x00048D40 end:0x00048D98
+
+client/MotionStateCCFeatSentinelBeam.cpp:
+	.text       start:0x0004F04C end:0x0004FA44
+	.ctors      start:0x000002D4 end:0x000002D8
+	.rodata     start:0x00026380 end:0x000263E8
+	.bss        start:0x00048D98 end:0x00048DF0
+
+client/MotionStateCCFeatSentinelZapWidely.cpp:
+	.text       start:0x0004FA44 end:0x0004FE84
+	.ctors      start:0x000002D8 end:0x000002DC
+	.rodata     start:0x000263E8 end:0x00026440
+	.bss        start:0x00048DF0 end:0x00048E48
+
+client/MotionStateCCFeatSentinelFlash.cpp:
+	.text       start:0x0004FE84 end:0x00050484
+	.ctors      start:0x000002DC end:0x000002E0
+	.rodata     start:0x00026440 end:0x00026498
+	.bss        start:0x00048E48 end:0x00048EA0
+
+client/MotionStateCCFeatSpotRadiation.cpp:
+	.text       start:0x00050484 end:0x00050908
+	.ctors      start:0x000002E0 end:0x000002E4
+	.rodata     start:0x00026498 end:0x000264D8
+	.bss        start:0x00048EA0 end:0x00048EF8
+
+client/MotionStateCCFeatSlashAround.cpp:
+	.text       start:0x00050908 end:0x00050BD0
+	.ctors      start:0x000002E4 end:0x000002E8
+	.rodata     start:0x000264D8 end:0x000264E0
+	.bss        start:0x00048EF8 end:0x00048F50
+
+client/MotionStateCCFeatDivide.cpp:
+	.text       start:0x00050BD0 end:0x00050E40
+	.ctors      start:0x000002E8 end:0x000002EC
+	.rodata     start:0x000264E0 end:0x000264E8
+	.bss        start:0x00048F50 end:0x00048FA8
+
+client/MotionStateCCDivideMove.cpp:
+	.text       start:0x00050E40 end:0x00051124
+	.ctors      start:0x000002EC end:0x000002F0
+	.rodata     start:0x000264E8 end:0x000264F8
+	.bss        start:0x00048FA8 end:0x00049000
+
+client/MotionStateCCFeatExchangeLife.cpp:
+	.text       start:0x00051124 end:0x00051390
+	.ctors      start:0x000002F0 end:0x000002F4
+	.rodata     start:0x000264F8 end:0x00026510
+	.bss        start:0x00049000 end:0x00049058
+
+client/MotionStateCCFeatEarthquake.cpp:
+	.text       start:0x00051390 end:0x000516F8
+	.ctors      start:0x000002F4 end:0x000002F8
+	.rodata     start:0x00026510 end:0x00026550
+	.bss        start:0x00049058 end:0x000490B0
+
+client/MotionStateCCFeatHighJumpKick.cpp:
+	.text       start:0x000516F8 end:0x00051FC0
+	.ctors      start:0x000002F8 end:0x000002FC
+	.rodata     start:0x00026550 end:0x00026630
+	.bss        start:0x000490B0 end:0x00049108
+
+client/MotionStateCCFeatTeletransport.cpp:
+	.text       start:0x00051FC0 end:0x00052288
+	.ctors      start:0x000002FC end:0x00000300
+	.rodata     start:0x00026630 end:0x00026648
+	.bss        start:0x00049108 end:0x00049160
+
+client/MotionStateCCUseItem.cpp:
+	.text       start:0x00052288 end:0x000526A4
+	.ctors      start:0x00000300 end:0x00000304
+	.rodata     start:0x00026648 end:0x00026668
+	.bss        start:0x00049160 end:0x000491B8
+
+client/MotionStateCCUseItemHealWidely.cpp:
+	.text       start:0x000526A4 end:0x00052974
+	.ctors      start:0x00000304 end:0x00000308
+	.rodata     start:0x00026668 end:0x00026680
+	.bss        start:0x000491B8 end:0x00049210
+
+client/MotionStateCCUseItemBigBraveSwordNormal.cpp:
+	.text       start:0x00052974 end:0x00052C20
+	.ctors      start:0x00000308 end:0x0000030C
+	.rodata     start:0x00026680 end:0x00026698
+	.bss        start:0x00049210 end:0x00049268
+
+client/MotionStateCCUseItemBigBraveSwordToDevil.cpp:
+	.text       start:0x00052C20 end:0x00052E30
+	.ctors      start:0x0000030C end:0x00000310
+	.rodata     start:0x00026698 end:0x000266A0
+	.bss        start:0x00049268 end:0x000492C0
+
+client/MotionStateCCUseItemShieldBigBrave.cpp:
+	.text       start:0x00052E30 end:0x000530D4
+	.ctors      start:0x00000310 end:0x00000314
+	.rodata     start:0x000266A0 end:0x000266B8
+	.bss        start:0x000492C0 end:0x00049318
+
+client/MotionStateCCDevilTransform.cpp:
+	.text       start:0x000530D4 end:0x00053504
+	.ctors      start:0x00000314 end:0x00000318
+	.rodata     start:0x000266B8 end:0x000266F8
+	.bss        start:0x00049318 end:0x00049370
+
+client/MotionStateCCUseToolBoomerang.cpp:
+	.text       start:0x00053504 end:0x00053A14
+	.ctors      start:0x00000318 end:0x0000031C
+	.rodata     start:0x000266F8 end:0x00026750
+	.bss        start:0x00049370 end:0x000493C8
+
+client/MotionStateCCThrowItem.cpp:
+	.text       start:0x00053A14 end:0x00053D44
+	.ctors      start:0x0000031C end:0x00000320
+	.rodata     start:0x00026750 end:0x00026770
+	.bss        start:0x000493C8 end:0x00049420
+
+client/MotionStateCCThrow.cpp:
+	.text       start:0x00053D44 end:0x00054028
+	.ctors      start:0x00000320 end:0x00000324
+	.rodata     start:0x00026770 end:0x00026788
+	.bss        start:0x00049420 end:0x00049478
+
+client/MotionStateCCReflectBySentinelShield.cpp:
+	.text       start:0x00054028 end:0x000544B8
+	.ctors      start:0x00000324 end:0x00000328
+	.rodata     start:0x00026788 end:0x000267B0
+	.bss        start:0x00049478 end:0x000494D0
+
+client/MotionStateCCRevive.cpp:
+	.text       start:0x000544B8 end:0x00054790
+	.ctors      start:0x00000328 end:0x0000032C
+	.rodata     start:0x000267B0 end:0x000267D8
+	.bss        start:0x000494D0 end:0x00049528
+
+client/MotionStateCCFeatRockstoneWidely.cpp:
+	.text       start:0x00054790 end:0x00054B18
+	.ctors      start:0x0000032C end:0x00000330
+	.rodata     start:0x000267D8 end:0x000267F0
+	.bss        start:0x00049528 end:0x00049580
+
+client/MotionStateCCFeatSearchTreasure.cpp:
+	.text       start:0x00054B18 end:0x00054EE4
+	.ctors      start:0x00000330 end:0x00000334
+	.rodata     start:0x000267F0 end:0x000267F8
+	.data       start:0x000129B8 end:0x00012D90
+	.bss        start:0x00049580 end:0x000495D8
+
+client/StateCMonsterMove.cpp:
+	.text       start:0x00054EE4 end:0x00054FD4
+	.ctors      start:0x00000334 end:0x00000338
+	.rodata     start:0x000267F8 end:0x00026800
+	.bss        start:0x000495D8 end:0x00049630
+
+client/StateCMonsterPreBind.cpp:
+	.text       start:0x00054FD4 end:0x000550C4
+	.ctors      start:0x00000338 end:0x0000033C
+	.rodata     start:0x00026800 end:0x00026808
+	.bss        start:0x00049630 end:0x00049688
+
+client/StateCMonsterBind.cpp:
+	.text       start:0x000550C4 end:0x000551EC
+	.ctors      start:0x0000033C end:0x00000340
+	.rodata     start:0x00026808 end:0x00026810
+	.bss        start:0x00049688 end:0x000496E0
+
+client/StateCMonsterBindEscape.cpp:
+	.text       start:0x000551EC end:0x00055370
+	.ctors      start:0x00000340 end:0x00000344
+	.rodata     start:0x00026810 end:0x00026818
+	.bss        start:0x000496E0 end:0x00049738
+
+client/unk_055370.cpp:
+	.text       start:0x00055370 end:0x000576E4
+	.ctors      start:0x00000344 end:0x00000348
+	.rodata     start:0x00026818 end:0x000268B0
+	.data       start:0x00012D90 end:0x00013D18
+	.bss        start:0x00049738 end:0x00049798
+
+client/SerLoaderLinear.cpp:
+	.text       start:0x000576E4 end:0x00057F10
+	.ctors      start:0x00000348 end:0x0000034C
+	.rodata     start:0x000268B0 end:0x000268C0
+	.bss        start:0x00049798 end:0x000497F8
+
+client/unk_057F10.cpp:
+	.text       start:0x00057F10 end:0x00057FFC
+	.ctors      start:0x0000034C end:0x00000350
+	.rodata     start:0x000268C0 end:0x00026F58
+	.bss        start:0x000497F8 end:0x00049850
+
+client/unk_057FFC.cpp:
+	.text       start:0x00057FFC end:0x000580E0
+	.ctors      start:0x00000350 end:0x00000354
+	.rodata     start:0x00026F58 end:0x00026F60
+	.bss        start:0x00049850 end:0x000498A8
+
+client/unk_0580E0.cpp:
+	.text       start:0x000580E0 end:0x000581C4
+	.ctors      start:0x00000354 end:0x00000358
+	.rodata     start:0x00026F60 end:0x00026F80
+	.bss        start:0x000498A8 end:0x00049900
+
+client/FrameEquipStatChange.cpp:
+	.text       start:0x000581C4 end:0x000586D8
+	.ctors      start:0x00000358 end:0x0000035C
+	.rodata     start:0x00026F80 end:0x00026F90
+	.data       start:0x00013D18 end:0x00014278
+	.bss        start:0x00049900 end:0x00049958
+
+client/FrameMenuShopMoney.cpp:
+	.text       start:0x000586D8 end:0x00058AA8
+	.ctors      start:0x0000035C end:0x00000360
+	.rodata     start:0x00026F90 end:0x00026F98
+	.data       start:0x00014278 end:0x000142B0
+	.bss        start:0x00049958 end:0x000499B0
+
+client/FrameLevelUpTechnique.cpp:
+	.text       start:0x00058AA8 end:0x00058E60
+	.ctors      start:0x00000360 end:0x00000364
+	.rodata     start:0x00026F98 end:0x00026FB0
+	.data       start:0x000142B0 end:0x00014470
+	.bss        start:0x000499B0 end:0x00049A08
+
+client/FrameXButtonCaption.cpp:
+	.text       start:0x00058E60 end:0x00059058
+	.ctors      start:0x00000364 end:0x00000368
+	.rodata     start:0x00026FB0 end:0x00026FB8
+	.bss        start:0x00049A08 end:0x00049A60
+
+client/Frame.cpp:
+	.text       start:0x00059058 end:0x0005A508
+	.ctors      start:0x00000368 end:0x0000036C
+	.rodata     start:0x00026FB8 end:0x00027058
+	.data       start:0x00014470 end:0x00014530
+	.bss        start:0x00049A60 end:0x00049AC8
+
+client/unk_05A508.cpp:
+	.text       start:0x0005A508 end:0x0005A90C
+	.ctors      start:0x0000036C end:0x00000370
+	.rodata     start:0x00027058 end:0x00027090
+	.bss        start:0x00049AC8 end:0x00049B28
+
+client/unk_05A90C.cpp:
+	.text       start:0x0005A90C end:0x0005A9F0
+	.ctors      start:0x00000370 end:0x00000374
+	.bss        start:0x00049B28 end:0x00049B80
+
+client/unk_05A9F0.cpp:
+	.text       start:0x0005A9F0 end:0x0005B240
+	.ctors      start:0x00000374 end:0x00000378
+	.rodata     start:0x00027090 end:0x00034FA8
+	.bss        start:0x00049B80 end:0x00049BD8
+
+client/CItem.cpp:
+	.text       start:0x0005B240 end:0x0005B558
+	.ctors      start:0x00000378 end:0x0000037C
+	.rodata     start:0x00034FA8 end:0x00034FB0
+	.bss        start:0x00049BD8 end:0x00049C30
+
+client/Item_2.cpp:
+	.text       start:0x0005B558 end:0x0005B8D0
+	.ctors      start:0x0000037C end:0x00000380
+	.rodata     start:0x00034FB0 end:0x00034FB8
+	.data       start:0x00014530 end:0x00014588
+	.bss        start:0x00049C30 end:0x00049C90
+
+client/CBackpack.cpp:
+	.text       start:0x0005B8D0 end:0x0005BDA0
+	.ctors      start:0x00000380 end:0x00000384
+	.rodata     start:0x00034FB8 end:0x00034FC0
+	.bss        start:0x00049C90 end:0x00049D40
+
+client/CEquipment.cpp:
+	.text       start:0x0005BDA0 end:0x0005C09C
+	.ctors      start:0x00000384 end:0x00000388
+	.rodata     start:0x00034FC0 end:0x00034FC8
+	.bss        start:0x00049D40 end:0x00049D98
+
+client/unk_05C09C.cpp:
+	.text       start:0x0005C09C end:0x0005C1B8
+	.ctors      start:0x00000388 end:0x0000038C
+	.rodata     start:0x00034FC8 end:0x00034FD0
+	.bss        start:0x00049D98 end:0x00049DF0
+
+client/CToolItem.cpp:
+	.text       start:0x0005C1B8 end:0x0005C3C4
+	.ctors      start:0x0000038C end:0x00000390
+	.rodata     start:0x00034FD0 end:0x00034FD8
+	.bss        start:0x00049DF0 end:0x00049E48
+
+client/CMoneyItem.cpp:
+	.text       start:0x0005C3C4 end:0x0005C670
+	.ctors      start:0x00000390 end:0x00000394
+	.rodata     start:0x00034FD8 end:0x00034FE0
+	.data       start:0x00014588 end:0x00014770
+	.bss        start:0x00049E48 end:0x00049FA0
+
+client/unk_05C670.cpp:
+	.text       start:0x0005C670 end:0x0005C7B0
+	.ctors      start:0x00000394 end:0x00000398
+	.rodata     start:0x00034FE0 end:0x00034FE8
+	.bss        start:0x00049FA0 end:0x00049FF8
+
+client/unk_05C7B0.cpp:
+	.text       start:0x0005C7B0 end:0x0005C894
+	.ctors      start:0x00000398 end:0x0000039C
+	.rodata     start:0x00034FE8 end:0x00035398
+	.bss        start:0x00049FF8 end:0x0004A050
+
+client/unk_05C894.cpp:
+	.text       start:0x0005C894 end:0x0005C978
+	.ctors      start:0x0000039C end:0x000003A0
+	.rodata     start:0x00035398 end:0x000361D8
+	.bss        start:0x0004A050 end:0x0004A0A8
+
+client/unk_05C978.cpp:
+	.text       start:0x0005C978 end:0x0005CA5C
+	.ctors      start:0x000003A0 end:0x000003A4
+	.rodata     start:0x000361D8 end:0x00036388
+	.bss        start:0x0004A0A8 end:0x0004A100
+
+client/unk_05CA5C.cpp:
+	.text       start:0x0005CA5C end:0x0005CE38
+	.ctors      start:0x000003A4 end:0x000003A8
+	.rodata     start:0x00036388 end:0x00036390
+	.bss        start:0x0004A100 end:0x0004A158
+
+client/CModeGameInit.cpp:
+	.text       start:0x0005CE38 end:0x0005D9C8
+	.ctors      start:0x000003A8 end:0x000003AC
+	.rodata     start:0x00036390 end:0x00036398
+	.data       start:0x00014770 end:0x00014870
+	.bss        start:0x0004A158 end:0x0004A1B0
+
+client/CModeGameMoveZone.cpp:
+	.text       start:0x0005D9C8 end:0x0005DFA0
+	.ctors      start:0x000003AC end:0x000003B0
+	.rodata     start:0x00036398 end:0x000363A0
+	.data       start:0x00014870 end:0x000148A8
+	.bss        start:0x0004A1B0 end:0x0004A208
+
+client/CModeGame.cpp:
+	.text       start:0x0005DFA0 end:0x0005ECFC
+	.ctors      start:0x000003B0 end:0x000003B4
+	.rodata     start:0x000363A0 end:0x000363A8
+	.data       start:0x000148A8 end:0x00014A58
+	.bss        start:0x0004A208 end:0x0004A290
+
+client/CModeStateInit.cpp:
+	.text       start:0x0005ECFC end:0x0005EF44
+	.ctors      start:0x000003B4 end:0x000003B8
+	.rodata     start:0x000363A8 end:0x000363B0
+	.data       start:0x00014A58 end:0x00014AD8
+	.bss        start:0x0004A290 end:0x0004A2E8
+
+client/CModeStateSelectWorld.cpp:
+	.text       start:0x0005EF44 end:0x0005FC28
+	.ctors      start:0x000003B8 end:0x000003BC
+	.rodata     start:0x000363B0 end:0x000363C0
+	.data       start:0x00014AD8 end:0x00014BB8
+	.bss        start:0x0004A2E8 end:0x0004C2A8
+
+client/CModeStateWorldIn.cpp:
+	.text       start:0x0005FC28 end:0x00060908
+	.ctors      start:0x000003BC end:0x000003C0
+	.rodata     start:0x000363C0 end:0x000363C8
+	.data       start:0x00014BB8 end:0x00014C70
+	.bss        start:0x0004C2A8 end:0x0004C308
+
+client/CModeStateLoginServer.cpp:
+	.text       start:0x00060908 end:0x000610AC
+	.ctors      start:0x000003C0 end:0x000003C4
+	.rodata     start:0x000363C8 end:0x000363D0
+	.data       start:0x00014C70 end:0x00014CF8
+	.bss        start:0x0004C308 end:0x0004C360
+
+client/CModeStateInputServerIP.cpp:
+	.text       start:0x000610AC end:0x000614D4
+	.ctors      start:0x000003C4 end:0x000003C8
+	.rodata     start:0x000363D0 end:0x000363D8
+	.data       start:0x00014CF8 end:0x00014D88
+	.bss        start:0x0004C360 end:0x0004C3C0
+
+client/CStaticDiscLoader.cpp:
+	.text       start:0x000614D4 end:0x000618D0
+	.ctors      start:0x000003C8 end:0x000003CC
+	.rodata     start:0x000363D8 end:0x000363E0
+	.data       start:0x00014D88 end:0x00014DE8
+	.bss        start:0x0004C3C0 end:0x0004C418
+
+client/CTaskDrawManager.cpp:
+	.text       start:0x000618D0 end:0x00061B70
+	.ctors      start:0x000003CC end:0x000003D0
+	.rodata     start:0x000363E0 end:0x000363E8
+	.data       start:0x00014DE8 end:0x00014FC0
+	.bss        start:0x0004C418 end:0x0004C4D0
+
+client/unk_061B70.cpp:
+	.text       start:0x00061B70 end:0x00061D58
+	.ctors      start:0x000003D0 end:0x000003D4
+	.rodata     start:0x000363E8 end:0x000363F0
+	.bss        start:0x0004C4D0 end:0x0004C580
+
+client/MenuFrameJintoriStatus.cpp:
+	.text       start:0x00061D58 end:0x00062E50
+	.ctors      start:0x000003D4 end:0x000003D8
+	.rodata     start:0x000363F0 end:0x00036448
+	.data       start:0x00014FC0 end:0x00015140
+	.bss        start:0x0004C580 end:0x0004C5E0
+
+client/MenuBackpackStrategy.cpp:
+	.text       start:0x00062E50 end:0x00063B68
+	.ctors      start:0x000003D8 end:0x000003DC
+	.rodata     start:0x00036448 end:0x00036450
+	.data       start:0x00015140 end:0x000151F8
+	.bss        start:0x0004C5E0 end:0x0004C638
+
+client/MenuBackpackFeatImbibeItemStrategy.cpp:
+	.text       start:0x00063B68 end:0x00063F14
+	.ctors      start:0x000003DC end:0x000003E0
+	.rodata     start:0x00036450 end:0x00036458
+	.bss        start:0x0004C638 end:0x0004C690
+
+client/MenuBackpackFeatDuplicateItemStrategy.cpp:
+	.text       start:0x00063F14 end:0x000642BC
+	.ctors      start:0x000003E0 end:0x000003E4
+	.rodata     start:0x00036458 end:0x00036460
+	.bss        start:0x0004C690 end:0x0004C6E8
+
+client/MenuBackpackValuablesStrategy.cpp:
+	.text       start:0x000642BC end:0x00064748
+	.ctors      start:0x000003E4 end:0x000003E8
+	.rodata     start:0x00036460 end:0x00036468
+	.bss        start:0x0004C6E8 end:0x0004C740
+
+client/MenuBackpackTeleTransportStrategy.cpp:
+	.text       start:0x00064748 end:0x00064B70
+	.ctors      start:0x000003E8 end:0x000003EC
+	.rodata     start:0x00036468 end:0x00036470
+	.bss        start:0x0004C740 end:0x0004C798
+
+client/MenuBackpackTeleTransportStrategy_2.cpp:
+	.text       start:0x00064B70 end:0x000653C8
+	.ctors      start:0x000003EC end:0x000003F0
+	.rodata     start:0x00036470 end:0x00036478
+	.data       start:0x000151F8 end:0x00015828
+	.bss        start:0x0004C798 end:0x0004C7F0
+
+client/MenuBackpackDropStrategy.cpp:
+	.text       start:0x000653C8 end:0x00065870
+	.ctors      start:0x000003F0 end:0x000003F4
+	.rodata     start:0x00036478 end:0x00036480
+	.bss        start:0x0004C7F0 end:0x0004C848
+
+client/MenuShopStrategy.cpp:
+	.text       start:0x00065870 end:0x0006640C
+	.ctors      start:0x000003F4 end:0x000003F8
+	.rodata     start:0x00036480 end:0x000364A0
+	.data       start:0x00015828 end:0x00015B68
+	.bss        start:0x0004C848 end:0x0004C8C8
+
+client/MenuShopBuyStrategy.cpp:
+	.text       start:0x0006640C end:0x00067040
+	.ctors      start:0x000003F8 end:0x000003FC
+	.rodata     start:0x000364A0 end:0x000364A8
+	.data       start:0x00015B68 end:0x00015B88
+	.bss        start:0x0004C8C8 end:0x0004C920
+
+client/MenuShopSellStrategy.cpp:
+	.text       start:0x00067040 end:0x00067E78
+	.ctors      start:0x000003FC end:0x00000400
+	.rodata     start:0x000364A8 end:0x000364B0
+	.data       start:0x00015B88 end:0x00015CB8
+	.bss        start:0x0004C920 end:0x0004C978
+
+client/MenuShopSellStrategy_2.cpp:
+	.text       start:0x00067E78 end:0x00068890
+	.ctors      start:0x00000400 end:0x00000404
+	.rodata     start:0x000364B0 end:0x000364C0
+	.data       start:0x00015CB8 end:0x00015E38
+	.bss        start:0x0004C978 end:0x0004C9D8
+
+client/MenuBondSubStrategy.cpp:
+	.text       start:0x00068890 end:0x00068F04
+	.ctors      start:0x00000404 end:0x00000408
+	.rodata     start:0x000364C0 end:0x000364C8
+	.data       start:0x00015E38 end:0x00015EF0
+	.bss        start:0x0004C9D8 end:0x0004CA30
+
+client/MenuTechnique_Strategy.cpp:
+	.text       start:0x00068F04 end:0x00069770
+	.ctors      start:0x00000408 end:0x0000040C
+	.rodata     start:0x000364C8 end:0x000364D0
+	.data       start:0x00015EF0 end:0x00016078
+	.bss        start:0x0004CA30 end:0x0004CA88
+
+client/MenuTechniqueSub.cpp:
+	.text       start:0x00069770 end:0x00069A20
+	.ctors      start:0x0000040C end:0x00000410
+	.rodata     start:0x000364D0 end:0x000364E0
+	.bss        start:0x0004CA88 end:0x0004CAE0
+
+client/MenuMap_Strategy.cpp:
+	.text       start:0x00069A20 end:0x00069F90
+	.ctors      start:0x00000410 end:0x00000414
+	.rodata     start:0x000364E0 end:0x000364E8
+	.data       start:0x00016078 end:0x00016170
+	.bss        start:0x0004CAE0 end:0x0004CB38
+
+client/MenuGame.cpp:
+	.text       start:0x00069F90 end:0x0006A400
+	.ctors      start:0x00000414 end:0x00000418
+	.rodata     start:0x000364E8 end:0x000364F0
+	.data       start:0x00016170 end:0x000161C8
+	.bss        start:0x0004CB38 end:0x0004CBB0
+
+client/MIRingGameReturnHome.cpp:
+	.text       start:0x0006A400 end:0x0006A98C
+	.ctors      start:0x00000418 end:0x0000041C
+	.rodata     start:0x000364F0 end:0x00036508
+	.data       start:0x000161C8 end:0x00016398
+	.bss        start:0x0004CBB0 end:0x0004CC38
+
+client/MIRingPCPeculiarCommand.cpp:
+	.text       start:0x0006A98C end:0x0006B25C
+	.ctors      start:0x0000041C end:0x00000420
+	.rodata     start:0x00036508 end:0x00036530
+	.data       start:0x00016398 end:0x00016558
+	.bss        start:0x0004CC38 end:0x0004CC90
+
+client/MenuTargetSelect_Strategy.cpp:
+	.text       start:0x0006B25C end:0x0006B6A0
+	.ctors      start:0x00000420 end:0x00000424
+	.rodata     start:0x00036530 end:0x00036538
+	.data       start:0x00016558 end:0x00016600
+	.bss        start:0x0004CC90 end:0x0004CCE8
+
+client/MenuStrategyStatus.cpp:
+	.text       start:0x0006B6A0 end:0x0006BAFC
+	.ctors      start:0x00000424 end:0x00000428
+	.rodata     start:0x00036538 end:0x00036540
+	.bss        start:0x0004CCE8 end:0x0004CD48
+
+client/MenuStrategyStatusMy.cpp:
+	.text       start:0x0006BAFC end:0x0006E350
+	.ctors      start:0x00000428 end:0x0000042C
+	.rodata     start:0x00036540 end:0x00036570
+	.data       start:0x00016600 end:0x00016AD8
+	.bss        start:0x0004CD48 end:0x0004CDB8
+
+client/MenuStatusSub_Strategy.cpp:
+	.text       start:0x0006E350 end:0x0006E99C
+	.ctors      start:0x0000042C end:0x00000430
+	.rodata     start:0x00036570 end:0x00036578
+	.data       start:0x00016AD8 end:0x00016C98
+	.bss        start:0x0004CDB8 end:0x0004CE10
+
+client/MenuLevelUp_Strategy.cpp:
+	.text       start:0x0006E99C end:0x0006F2E8
+	.ctors      start:0x00000430 end:0x00000434
+	.rodata     start:0x00036578 end:0x000365A8
+	.data       start:0x00016C98 end:0x00016DF0
+	.bss        start:0x0004CE10 end:0x0004CE70
+
+client/unk_06F2E8.cpp:
+	.text       start:0x0006F2E8 end:0x0006F7C0
+	.ctors      start:0x00000434 end:0x00000438
+	.rodata     start:0x000365A8 end:0x000365B0
+	.bss        start:0x0004CE70 end:0x0004CEC8
+
+client/Menu.cpp:
+	.text       start:0x0006F7C0 end:0x0006F9BC
+	.ctors      start:0x00000438 end:0x0000043C
+	.rodata     start:0x000365B0 end:0x000365B8
+	.data       start:0x00016DF0 end:0x00019168
+	.bss        start:0x0004CEC8 end:0x0004CF20
+
+client/MenuMoney_Strategy.cpp:
+	.text       start:0x0006F9BC end:0x0006FFC4
+	.ctors      start:0x0000043C end:0x00000440
+	.rodata     start:0x000365B8 end:0x000365D8
+	.data       start:0x00019168 end:0x00019208
+	.bss        start:0x0004CF20 end:0x0004CF78
+
+client/MenuTeletalkStrategy.cpp:
+	.text       start:0x0006FFC4 end:0x000704BC
+	.ctors      start:0x00000440 end:0x00000444
+	.rodata     start:0x000365D8 end:0x000365E0
+	.data       start:0x00019208 end:0x00019260
+	.bss        start:0x0004CF78 end:0x0004CFD0
+
+client/Menu_2.cpp:
+	.text       start:0x000704BC end:0x0007089C
+	.ctors      start:0x00000444 end:0x00000448
+	.rodata     start:0x000365E0 end:0x000365E8
+	.data       start:0x00019260 end:0x000192C0
+	.bss        start:0x0004CFD0 end:0x0004D068
+
+client/MenuWorldFilterStrategy.cpp:
+	.text       start:0x0007089C end:0x00071564
+	.ctors      start:0x00000448 end:0x0000044C
+	.rodata     start:0x000365E8 end:0x00036728
+	.data       start:0x000192C0 end:0x00019820
+	.bss        start:0x0004D068 end:0x0004D0C8
+
+client/MenuJintoriStatus.cpp:
+	.text       start:0x00071564 end:0x00071774
+	.ctors      start:0x0000044C end:0x00000450
+	.rodata     start:0x00036728 end:0x00036730
+	.bss        start:0x0004D0C8 end:0x0004D120
+
+client/MenuMasterTechListStrategy.cpp:
+	.text       start:0x00071774 end:0x00071D34
+	.ctors      start:0x00000450 end:0x00000454
+	.rodata     start:0x00036730 end:0x00036740
+	.data       start:0x00019820 end:0x00019960
+	.bss        start:0x0004D120 end:0x0004D178
+
+client/WorldChargeSheet.cpp:
+	.text       start:0x00071D34 end:0x00072030
+	.ctors      start:0x00000454 end:0x00000458
+	.rodata     start:0x00036740 end:0x00036748
+	.data       start:0x00019960 end:0x000199C0
+	.bss        start:0x0004D178 end:0x00054900
+
+client/MenuWorldChargeSheetStrategy.cpp:
+	.text       start:0x00072030 end:0x00072470
+	.ctors      start:0x00000458 end:0x0000045C
+	.rodata     start:0x00036748 end:0x00036750
+	.data       start:0x000199C0 end:0x00019A20
+	.bss        start:0x00054900 end:0x00054958
+
+client/Menu_3.cpp:
+	.text       start:0x00072470 end:0x00072D60
+	.ctors      start:0x0000045C end:0x00000460
+	.rodata     start:0x00036750 end:0x00036778
+	.data       start:0x00019A20 end:0x00019A78
+	.bss        start:0x00054958 end:0x000549D0
+
+client/unk_072D60.cpp:
+	.text       start:0x00072D60 end:0x000730C4
+	.ctors      start:0x00000460 end:0x00000464
+	.rodata     start:0x00036778 end:0x000367A0
+	.data       start:0x00019A78 end:0x00019A80
+	.bss        start:0x000549D0 end:0x00054A30
+
+client/unk_0730C4.cpp:
+	.text       start:0x000730C4 end:0x000733F0
+	.ctors      start:0x00000464 end:0x00000468
+	.rodata     start:0x000367A0 end:0x000367A8
+	.data       start:0x00019A80 end:0x00019AC0
+	.bss        start:0x00054A30 end:0x00054A90
+
+client/MenuStrategyVariable.cpp:
+	.text       start:0x000733F0 end:0x00073700
+	.ctors      start:0x00000468 end:0x0000046C
+	.rodata     start:0x000367A8 end:0x000367B0
+	.data       start:0x00019AC0 end:0x00019B20
+	.bss        start:0x00054A90 end:0x00054AE8
+
+client/unk_073700.cpp:
+	.text       start:0x00073700 end:0x00074310
+	.ctors      start:0x0000046C end:0x00000470
+	.rodata     start:0x000367B0 end:0x00036840
+	.bss        start:0x00054AE8 end:0x00054B80
+
+client/CNetStartupTask.cpp:
+	.text       start:0x00074310 end:0x00074C84
+	.ctors      start:0x00000470 end:0x00000474
+	.rodata     start:0x00036840 end:0x00036848
+	.bss        start:0x00054B80 end:0x00057F40
+
+client/CSocket.cpp:
+	.text       start:0x00074C84 end:0x00075A8C
+	.ctors      start:0x00000474 end:0x00000478
+	.rodata     start:0x00036848 end:0x00036850
+	.bss        start:0x00057F40 end:0x00057FF0
+
+client/CSocketPS.cpp:
+	.text       start:0x00075A8C end:0x0007DCE8
+	.ctors      start:0x00000478 end:0x0000047C
+	.rodata     start:0x00036850 end:0x00036858
+	.data       start:0x00019B20 end:0x0001AE68
+	.bss        start:0x00057FF0 end:0x00058048
+
+client/SocketBase_2.cpp:
+	.text       start:0x0007DCE8 end:0x0007E10C
+	.ctors      start:0x0000047C end:0x00000480
+	.rodata     start:0x00036858 end:0x00036860
+	.data       start:0x0001AE68 end:0x0001AF00
+	.bss        start:0x00058048 end:0x000590C8
+
+client/CManualMsgSender.cpp:
+	.text       start:0x0007E10C end:0x0007E360
+	.ctors      start:0x00000480 end:0x00000484
+	.rodata     start:0x00036860 end:0x00036868
+	.data       start:0x0001AF00 end:0x0001AF60
+	.bss        start:0x000590C8 end:0x00059120
+
+client/CManualMsgRecver.cpp:
+	.text       start:0x0007E360 end:0x0007E4F8
+	.ctors      start:0x00000484 end:0x00000488
+	.rodata     start:0x00036868 end:0x00036870
+	.bss        start:0x00059120 end:0x00059178
+
+client/CSocketMS.cpp:
+	.text       start:0x0007E4F8 end:0x0007F704
+	.ctors      start:0x00000488 end:0x0000048C
+	.rodata     start:0x00036870 end:0x00036878
+	.data       start:0x0001AF60 end:0x0001B0F0
+	.bss        start:0x00059178 end:0x000591D0
+
+client/CSocketMS_2.cpp:
+	.text       start:0x0007F704 end:0x0007FB04
+	.ctors      start:0x0000048C end:0x00000490
+	.rodata     start:0x00036878 end:0x00036880
+	.bss        start:0x000591D0 end:0x0005B178
+
+client/unk_07FB04.cpp:
+	.text       start:0x0007FB04 end:0x0007FD90
+	.ctors      start:0x00000490 end:0x00000494
+	.rodata     start:0x00036880 end:0x00036888
+	.bss        start:0x0005B178 end:0x0005B1D0
+
+client/unk_07FD90.cpp:
+	.text       start:0x0007FD90 end:0x0008251C
+	.ctors      start:0x00000494 end:0x00000498
+	.rodata     start:0x00036888 end:0x00036928
+	.bss        start:0x0005B1D0 end:0x0005BB10
+
+client/CZone.cpp:
+	.text       start:0x0008251C end:0x00083008
+	.ctors      start:0x00000498 end:0x0000049C
+	.rodata     start:0x00036928 end:0x00036930
+	.data       start:0x0001B0F0 end:0x0001B190
+	.bss        start:0x0005BB10 end:0x0005BBC0
+
+client/unk_083008.cpp:
+	.text       start:0x00083008 end:0x000835A0
+	.ctors      start:0x0000049C end:0x000004A0
+	.rodata     start:0x00036930 end:0x00036938
+	.data       start:0x0001B190 end:0x0001B198
+	.bss        start:0x0005BBC0 end:0x0005BC28
+
+client/unk_0835A0.cpp:
+	.text       start:0x000835A0 end:0x00083738
+	.ctors      start:0x000004A0 end:0x000004A4
+	.rodata     start:0x00036938 end:0x0003C7F0
+	.bss        start:0x0005BC28 end:0x0005BC80
+
+client/unk_083738.cpp:
+	.text       start:0x00083738 end:0x0008381C
+	.ctors      start:0x000004A4 end:0x000004A8
+	.rodata     start:0x0003C7F0 end:0x0003C7F8
+	.bss        start:0x0005BC80 end:0x0005BCD8
+
+client/unk_08381C.cpp:
+	.text       start:0x0008381C end:0x00084644
+	.ctors      start:0x000004A8 end:0x000004AC
+	.rodata     start:0x0003C7F8 end:0x0003C800
+	.bss        start:0x0005BCD8 end:0x0005BD70
+
+client/unk_084644.cpp:
+	.text       start:0x00084644 end:0x00084904
+	.ctors      start:0x000004AC end:0x000004B0
+	.rodata     start:0x0003C800 end:0x0004A4F0
+	.data       start:0x0001B198 end:0x0001B1A0
+	.bss        start:0x0005BD70 end:0x0005BE18
+
+client/unk_084904.cpp:
+	.text       start:0x00084904 end:0x000849E8
+	.ctors      start:0x000004B0 end:0x000004B4
+	.rodata     start:0x0004A4F0 end:0x0004A4F8
+	.bss        start:0x0005BE18 end:0x0005BE70
+
+client/unk_0849E8.cpp:
+	.text       start:0x000849E8 end:0x00084C70
+	.ctors      start:0x000004B4 end:0x000004B8
+	.rodata     start:0x0004A4F8 end:0x0004A500
+	.bss        start:0x0005BE70 end:0x0005BEC8
+
+client/Creature.cpp:
+	.text       start:0x00084C70 end:0x00085308
+	.ctors      start:0x000004B8 end:0x000004BC
+	.rodata     start:0x0004A500 end:0x0004A508
+	.data       start:0x0001B1A0 end:0x0001DF10
+	.bss        start:0x0005BEC8 end:0x0005BF20
+
+client/Creature_2.cpp:
+	.text       start:0x00085308 end:0x00087960
+	.ctors      start:0x000004BC end:0x000004C0
+	.rodata     start:0x0004A508 end:0x0004A5F0
+	.bss        start:0x0005BF20 end:0x0005BF78
+
+client/unk_087960.cpp:
+	.text       start:0x00087960 end:0x00087A44
+	.ctors      start:0x000004C0 end:0x000004C4
+	.rodata     start:0x0004A5F0 end:0x0004A5F8
+	.bss        start:0x0005BF78 end:0x0005BFD0
+
+client/unk_087A44.cpp:
+	.text       start:0x00087A44 end:0x00087B7C
+	.ctors      start:0x000004C4 end:0x000004C8
+	.rodata     start:0x0004A5F8 end:0x0004A600
+	.bss        start:0x0005BFD0 end:0x0005C028
+
+client/unk_087B7C.cpp:
+	.text       start:0x00087B7C end:0x00087CEC
+	.ctors      start:0x000004C8 end:0x000004CC
+	.rodata     start:0x0004A600 end:0x0004A608
+	.bss        start:0x0005C028 end:0x0005C080
+
+client/unk_087CEC.cpp:
+	.text       start:0x00087CEC end:0x00087F0C
+	.ctors      start:0x000004CC end:0x000004D0
+	.rodata     start:0x0004A608 end:0x0004A610
+	.bss        start:0x0005C080 end:0x0005C0D8
+
+client/TakeBackBalloon.cpp:
+	.text       start:0x00087F0C end:0x000885E8
+	.ctors      start:0x000004D0 end:0x000004D4
+	.rodata     start:0x0004A610 end:0x0004A668
+	.bss        start:0x0005C0D8 end:0x0005C4A0
+
+client/TakeBackBalloon_2.cpp:
+	.text       start:0x000885E8 end:0x00088DC8
+	.ctors      start:0x000004D4 end:0x000004D8
+	.rodata     start:0x0004A668 end:0x0004A670
+	.bss        start:0x0005C4A0 end:0x0005C4F8
+
+client/unk_088DC8.cpp:
+	.text       start:0x00088DC8 end:0x00089100
+	.ctors      start:0x000004D8 end:0x000004DC
+	.rodata     start:0x0004A670 end:0x0004A678
+	.bss        start:0x0005C4F8 end:0x0005C550
+
+client/unk_089100.cpp:
+	.text       start:0x00089100 end:0x000896BC
+	.ctors      start:0x000004DC end:0x000004E0
+	.rodata     start:0x0004A678 end:0x0004A780
+	.bss        start:0x0005C550 end:0x0005C5A8
+
+client/unk_0896BC.cpp:
+	.text       start:0x000896BC end:0x00089E14
+	.ctors      start:0x000004E0 end:0x000004E4
+	.rodata     start:0x0004A780 end:0x0004A798
+	.bss        start:0x0005C5A8 end:0x0005C610
+
+client/unk_089E14.cpp:
+	.text       start:0x00089E14 end:0x0008B8F4
+	.ctors      start:0x000004E4 end:0x000004E8
+	.rodata     start:0x0004A798 end:0x0004A7A0
+	.bss        start:0x0005C610 end:0x0005CB80
+
+client/unk_08B8F4.cpp:
+	.text       start:0x0008B8F4 end:0x0008B9D8
+	.ctors      start:0x000004E8 end:0x000004EC
+	.rodata     start:0x0004A7A0 end:0x0004AB70
+	.bss        start:0x0005CB80 end:0x0005CBD8
+
+client/unk_08B9D8.cpp:
+	.text       start:0x0008B9D8 end:0x0008BB6C
+	.ctors      start:0x000004EC end:0x000004F0
+	.rodata     start:0x0004AB70 end:0x0004AB78
+	.bss        start:0x0005CBD8 end:0x0005CE30
+
+client/unk_08BB6C.cpp:
+	.text       start:0x0008BB6C end:0x0008BC50
+	.ctors      start:0x000004F0 end:0x000004F4
+	.rodata     start:0x0004AB78 end:0x0004ABD8
+	.bss        start:0x0005CE30 end:0x0005CE88
+
+client/unk_08BC50.cpp:
+	.text       start:0x0008BC50 end:0x0008BDC4
+	.ctors      start:0x000004F4 end:0x000004F8
+	.rodata     start:0x0004ABD8 end:0x0004ABE0
+	.bss        start:0x0005CE88 end:0x0005CEE0
+
+client/unk_08BDC4.cpp:
+	.text       start:0x0008BDC4 end:0x0008C2E4
+	.ctors      start:0x000004F8 end:0x000004FC
+	.rodata     start:0x0004ABE0 end:0x0004ABE8
+	.bss        start:0x0005CEE0 end:0x0005CF38
+
+client/MenuFrameScrollView.cpp:
+	.text       start:0x0008C2E4 end:0x0008C7AC
+	.ctors      start:0x000004FC end:0x00000500
+	.rodata     start:0x0004ABE8 end:0x0004AC00
+	.bss        start:0x0005CF38 end:0x0005CF90
+
+client/MenuGodTechChaseStrategy.cpp:
+	.text       start:0x0008C7AC end:0x0008CF5C
+	.ctors      start:0x00000500 end:0x00000504
+	.rodata     start:0x0004AC00 end:0x0004AC60
+	.data       start:0x0001DF10 end:0x0001E0C8
+	.bss        start:0x0005CF90 end:0x0005CFE8
+
+client/MenuJintoriMemberStrategy.cpp:
+	.text       start:0x0008CF5C end:0x0008D824
+	.ctors      start:0x00000504 end:0x00000508
+	.rodata     start:0x0004AC60 end:0x0004ACC0
+	.data       start:0x0001E0C8 end:0x0001E138
+	.bss        start:0x0005CFE8 end:0x0005D040
+
+client/AppearanceCCreature.cpp:
+	.text       start:0x0008D824 end:0x00091DAC
+	.ctors      start:0x00000508 end:0x0000050C
+	.rodata     start:0x0004ACC0 end:0x0004F4B4
+	.data       start:0x0001E138 end:0x0001E7D0
+	.bss        start:0x0005D040 end:0x0005E5B8
+
+client/unk_091DAC.cpp:
+	.text       start:0x00091DAC end:0x00091E90
+	.ctors      start:0x0000050C end:0x00000510
+	.rodata     start:0x0004F4B4 end:0x0004F4B8
+	.bss        start:0x0005E5B8 end:0x0005E610
+
+client/unk_091E90.cpp:
+	.text       start:0x00091E90 end:0x00091F74
+	.ctors      start:0x00000510 end:0x00000514
+	.rodata     start:0x0004F4B8 end:0x0004F728
+	.bss        start:0x0005E610 end:0x0005E668
+
+client/AppearanceCPlayer.cpp:
+	.text       start:0x00091F74 end:0x00093910
+	.ctors      start:0x00000514 end:0x00000518
+	.rodata     start:0x0004F728 end:0x0004F7C0
+	.data       start:0x0001E7D0 end:0x0001E7F0
+	.bss        start:0x0005E668 end:0x0005E6E0
+
+client/AppearanceCNpc.cpp:
+	.text       start:0x00093910 end:0x00093C34
+	.ctors      start:0x00000518 end:0x0000051C
+	.rodata     start:0x0004F7C0 end:0x0004F7C8
+	.data       start:0x0001E7F0 end:0x0001E8C8
+	.bss        start:0x0005E6E0 end:0x0005E758
+
+client/unk_093C34.cpp:
+	.text       start:0x00093C34 end:0x000940AC
+	.ctors      start:0x0000051C end:0x00000520
+	.rodata     start:0x0004F7C8 end:0x0004F7D0
+	.bss        start:0x0005E758 end:0x0005EC70
+
+client/Effect.cpp:
+	.text       start:0x000940AC end:0x00094480
+	.ctors      start:0x00000520 end:0x00000524
+	.rodata     start:0x0004F7D0 end:0x0004F7D8
+	.data       start:0x0001E8C8 end:0x0001E9B8
+	.bss        start:0x0005EC70 end:0x0005ECC8
+
+client/EffectCamera.cpp:
+	.text       start:0x00094480 end:0x00094940
+	.ctors      start:0x00000524 end:0x00000528
+	.rodata     start:0x0004F7D8 end:0x0004F7E0
+	.data       start:0x0001E9B8 end:0x0001EA08
+	.bss        start:0x0005ECC8 end:0x0005ED20
+
+client/EffectCCr.cpp:
+	.text       start:0x00094940 end:0x000955C4
+	.ctors      start:0x00000528 end:0x0000052C
+	.rodata     start:0x0004F7E0 end:0x0004F800
+	.bss        start:0x0005ED20 end:0x0005ED78
+
+client/EffectCCrDirForCr.cpp:
+	.text       start:0x000955C4 end:0x0009581C
+	.ctors      start:0x0000052C end:0x00000530
+	.rodata     start:0x0004F800 end:0x0004F808
+	.bss        start:0x0005ED78 end:0x0005EDD0
+
+client/EffectCCrBeam.cpp:
+	.text       start:0x0009581C end:0x00095C9C
+	.ctors      start:0x00000530 end:0x00000534
+	.rodata     start:0x0004F808 end:0x0004F820
+	.bss        start:0x0005EDD0 end:0x0005EE28
+
+client/EffectCCrSentinelBeam.cpp:
+	.text       start:0x00095C9C end:0x00096154
+	.ctors      start:0x00000534 end:0x00000538
+	.rodata     start:0x0004F820 end:0x0004F848
+	.bss        start:0x0005EE28 end:0x0005EE80
+
+client/EffectCCrSentinelCounter.cpp:
+	.text       start:0x00096154 end:0x00096384
+	.ctors      start:0x00000538 end:0x0000053C
+	.rodata     start:0x0004F848 end:0x0004F870
+	.bss        start:0x0005EE80 end:0x0005EED8
+
+client/EffectCCrShot.cpp:
+	.text       start:0x00096384 end:0x00096888
+	.ctors      start:0x0000053C end:0x00000540
+	.rodata     start:0x0004F870 end:0x0004F890
+	.bss        start:0x0005EED8 end:0x0005EF30
+
+client/EffectCCrFireShot.cpp:
+	.text       start:0x00096888 end:0x00096D50
+	.ctors      start:0x00000540 end:0x00000544
+	.rodata     start:0x0004F890 end:0x0004F8B8
+	.bss        start:0x0005EF30 end:0x0005EF88
+
+client/EffectCCrIceShot.cpp:
+	.text       start:0x00096D50 end:0x000973A0
+	.ctors      start:0x00000544 end:0x00000548
+	.rodata     start:0x0004F8B8 end:0x0004F8F0
+	.bss        start:0x0005EF88 end:0x0005EFE0
+
+client/EffectCCrFeatBlockGas.cpp:
+	.text       start:0x000973A0 end:0x00097850
+	.ctors      start:0x00000548 end:0x0000054C
+	.rodata     start:0x0004F8F0 end:0x0004F908
+	.bss        start:0x0005EFE0 end:0x0005F038
+
+client/EffectCCrShotRemoteAttack.cpp:
+	.text       start:0x00097850 end:0x000985C8
+	.ctors      start:0x0000054C end:0x00000550
+	.rodata     start:0x0004F908 end:0x0004F960
+	.bss        start:0x0005F038 end:0x0005F090
+
+client/EffectCCrShotBoomerang.cpp:
+	.text       start:0x000985C8 end:0x00098F78
+	.ctors      start:0x00000550 end:0x00000554
+	.rodata     start:0x0004F960 end:0x0004F9B8
+	.bss        start:0x0005F090 end:0x0005F0E8
+
+client/EffectCCrShotHeal.cpp:
+	.text       start:0x00098F78 end:0x00099570
+	.ctors      start:0x00000554 end:0x00000558
+	.rodata     start:0x0004F9B8 end:0x0004F9F0
+	.bss        start:0x0005F0E8 end:0x0005F140
+
+client/EffectCCrShotExploitToRecover.cpp:
+	.text       start:0x00099570 end:0x00099B78
+	.ctors      start:0x00000558 end:0x0000055C
+	.rodata     start:0x0004F9F0 end:0x0004FA28
+	.bss        start:0x0005F140 end:0x0005F198
+
+client/EffectCCrShotThrow.cpp:
+	.text       start:0x00099B78 end:0x0009A1E0
+	.ctors      start:0x0000055C end:0x00000560
+	.rodata     start:0x0004FA28 end:0x0004FA58
+	.bss        start:0x0005F198 end:0x0005F1F0
+
+client/EffectCCrField.cpp:
+	.text       start:0x0009A1E0 end:0x0009A4D8
+	.ctors      start:0x00000560 end:0x00000564
+	.rodata     start:0x0004FA58 end:0x0004FA60
+	.data       start:0x0001EA08 end:0x0001F260
+	.bss        start:0x0005F1F0 end:0x0005F248
+
+client/EffectCCrFieldReflectSingle.cpp:
+	.text       start:0x0009A4D8 end:0x0009A798
+	.ctors      start:0x00000564 end:0x00000568
+	.rodata     start:0x0004FA60 end:0x0004FA70
+	.data       start:0x0001F260 end:0x0001F2E8
+	.bss        start:0x0005F248 end:0x0005F2A0
+
+client/EffectCCrMeditate.cpp:
+	.text       start:0x0009A798 end:0x0009A9D0
+	.ctors      start:0x00000568 end:0x0000056C
+	.rodata     start:0x0004FA70 end:0x0004FA78
+	.data       start:0x0001F2E8 end:0x0001F380
+	.bss        start:0x0005F2A0 end:0x0005F2F8
+
+client/EffectCCrWarpOut.cpp:
+	.text       start:0x0009A9D0 end:0x0009ACF8
+	.ctors      start:0x0000056C end:0x00000570
+	.rodata     start:0x0004FA78 end:0x0004FA98
+	.bss        start:0x0005F2F8 end:0x0005F350
+
+client/EffectCCrWeapon.cpp:
+	.text       start:0x0009ACF8 end:0x0009B15C
+	.ctors      start:0x00000570 end:0x00000574
+	.rodata     start:0x0004FA98 end:0x0004FAA0
+	.bss        start:0x0005F350 end:0x0005F3A8
+
+client/EffectCCrShield.cpp:
+	.text       start:0x0009B15C end:0x0009B58C
+	.ctors      start:0x00000574 end:0x00000578
+	.rodata     start:0x0004FAA0 end:0x0004FAA8
+	.bss        start:0x0005F3A8 end:0x0005F400
+
+client/EffectFlash.cpp:
+	.text       start:0x0009B58C end:0x0009B8C4
+	.ctors      start:0x00000578 end:0x0000057C
+	.rodata     start:0x0004FAA8 end:0x0004FAB0
+	.data       start:0x0001F380 end:0x0001F5C0
+	.bss        start:0x0005F400 end:0x0005F458
+
+client/EffectScreen.cpp:
+	.text       start:0x0009B8C4 end:0x0009C0B4
+	.ctors      start:0x0000057C end:0x00000580
+	.rodata     start:0x0004FAB0 end:0x0004FAD8
+	.data       start:0x0001F5C0 end:0x0001F610
+	.bss        start:0x0005F458 end:0x0005F4B0
+
+client/EffectStd.cpp:
+	.text       start:0x0009C0B4 end:0x0009C720
+	.ctors      start:0x00000580 end:0x00000584
+	.rodata     start:0x0004FAD8 end:0x0004FAF0
+	.data       start:0x0001F610 end:0x0001F660
+	.bss        start:0x0005F4B0 end:0x0005F508
+
+client/unk_09C720.cpp:
+	.text       start:0x0009C720 end:0x0009D08C
+	.ctors      start:0x00000584 end:0x00000588
+	.rodata     start:0x0004FAF0 end:0x0004FB38
+	.data       start:0x0001F660 end:0x0001F670
+	.bss        start:0x0005F508 end:0x0005F5C0
+
+client/unk_09D08C.cpp:
+	.text       start:0x0009D08C end:0x0009D758
+	.ctors      start:0x00000588 end:0x0000058C
+	.rodata     start:0x0004FB38 end:0x0004FB58
+	.bss        start:0x0005F5C0 end:0x0005F618
+
+client/CellArray.cpp:
+	.text       start:0x0009D758 end:0x0009D98C
+	.ctors      start:0x0000058C end:0x00000590
+	.rodata     start:0x0004FB58 end:0x0004FB60
+	.data       start:0x0001F670 end:0x0001F6D0
+	.bss        start:0x0005F618 end:0x0005F670
+
+client/unk_09D98C.cpp:
+	.text       start:0x0009D98C end:0x0009E530
+	.ctors      start:0x00000590 end:0x00000594
+	.rodata     start:0x0004FB60 end:0x0004FBC0
+	.bss        start:0x0005F670 end:0x0005F6C8
+
+client/unk_09E530.cpp:
+	.text       start:0x0009E530 end:0x0009ECDC
+	.ctors      start:0x00000594 end:0x00000598
+	.rodata     start:0x0004FBC0 end:0x0004FC20
+	.data       start:0x0001F6D0 end:0x0001F6F0
+	.bss        start:0x0005F6C8 end:0x0005F728
+
+client/unk_09ECDC.cpp:
+	.text       start:0x0009ECDC end:0x0009F02C
+	.ctors      start:0x00000598 end:0x0000059C
+	.rodata     start:0x0004FC20 end:0x0004FC40
+	.bss        start:0x0005F728 end:0x0005F798
+
+client/mpsClientCipherManager.cpp:
+	.text       start:0x0009F02C end:0x000A1D68
+	.ctors      start:0x0000059C end:0x000005A0
+	.rodata     start:0x0004FC40 end:0x0004FC68
+	.data       start:0x0001F6F0 end:0x0001F780
+	.bss        start:0x0005F798 end:0x0005F808
+
+client/mtStreamOutputBuffer.cpp:
+	.text       start:0x000A1D68 end:0x000AC32C
+	.rodata     start:0x0004FC68 end:0x0004FFF0
+	.data       start:0x0001F780 end:0x00020D68
+	.bss        start:0x0005F808 end:0x0005F924

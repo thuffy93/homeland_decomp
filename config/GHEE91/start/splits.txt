@@ -5,3 +5,159 @@ Sections:
 	.rodata     type:rodata align:8
 	.data       type:data align:8
 	.bss        type:bss align:32
+
+start/unk_000000.cpp:
+	.text       start:0x00000000 end:0x00000184
+	.ctors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000000 end:0x00000008
+	.bss        start:0x00000000 end:0x00000058
+
+start/unk_000184.cpp:
+	.text       start:0x00000184 end:0x000002C0
+	.ctors      start:0x00000004 end:0x00000008
+	.dtors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000008 end:0x00000010
+	.bss        start:0x00000058 end:0x000000B0
+
+start/PackDiscLoader.cpp:
+	.text       start:0x000002C0 end:0x00000690
+	.ctors      start:0x00000008 end:0x0000000C
+	.rodata     start:0x00000010 end:0x00000018
+	.bss        start:0x000000B0 end:0x00000108
+
+start/Mode.cpp:
+	.text       start:0x00000690 end:0x00000850
+	.ctors      start:0x0000000C end:0x00000010
+	.rodata     start:0x00000018 end:0x00000020
+	.data       start:0x00000000 end:0x00000070
+	.bss        start:0x00000108 end:0x00000160
+
+start/unk_000850.cpp:
+	.text       start:0x00000850 end:0x00000DC8
+	.ctors      start:0x00000010 end:0x00000014
+	.rodata     start:0x00000020 end:0x00000028
+	.bss        start:0x00000160 end:0x00000B90
+
+start/ModeReset.cpp:
+	.text       start:0x00000DC8 end:0x0000111C
+	.ctors      start:0x00000014 end:0x00000018
+	.rodata     start:0x00000028 end:0x00000030
+	.data       start:0x00000070 end:0x000000C0
+	.bss        start:0x00000B90 end:0x00000BE8
+
+start/TaskManager.cpp:
+	.text       start:0x0000111C end:0x000013D8
+	.ctors      start:0x00000018 end:0x0000001C
+	.rodata     start:0x00000030 end:0x00000038
+	.bss        start:0x00000BE8 end:0x00000C40
+
+start/FramePlayDataInfo.cpp:
+	.text       start:0x000013D8 end:0x000014CC
+	.ctors      start:0x0000001C end:0x00000020
+	.rodata     start:0x00000038 end:0x00000040
+	.bss        start:0x00000C40 end:0x00000E98
+
+start/MenuSelectPlayData.cpp:
+	.text       start:0x000014CC end:0x000015B8
+	.ctors      start:0x00000020 end:0x00000024
+	.rodata     start:0x00000040 end:0x00000048
+	.bss        start:0x00000E98 end:0x00000EF0
+
+start/unk_0015B8.cpp:
+	.text       start:0x000015B8 end:0x0000169C
+	.ctors      start:0x00000024 end:0x00000028
+	.rodata     start:0x00000048 end:0x00003A70
+	.bss        start:0x00000EF0 end:0x00000F48
+
+start/SerLoader.cpp:
+	.text       start:0x0000169C end:0x000017C8
+	.ctors      start:0x00000028 end:0x0000002C
+	.rodata     start:0x00003A70 end:0x00003A78
+	.bss        start:0x00000F48 end:0x00000FA0
+
+start/unk_0017C8.cpp:
+	.text       start:0x000017C8 end:0x00001A50
+	.ctors      start:0x0000002C end:0x00000030
+	.rodata     start:0x00003A78 end:0x00003A80
+	.bss        start:0x00000FA0 end:0x00000FF8
+
+start/unk_001A50.cpp:
+	.text       start:0x00001A50 end:0x00001BD0
+	.ctors      start:0x00000030 end:0x00000034
+	.rodata     start:0x00003A80 end:0x00003A88
+	.bss        start:0x00000FF8 end:0x00001050
+
+start/ModeStartSelectPlayData.cpp:
+	.text       start:0x00001BD0 end:0x00002D1C
+	.ctors      start:0x00000034 end:0x00000038
+	.rodata     start:0x00003A88 end:0x00003AD0
+	.data       start:0x000000C0 end:0x000002B0
+	.bss        start:0x00001050 end:0x00001418
+
+start/ModeStartLoadPlayData.cpp:
+	.text       start:0x00002D1C end:0x00003358
+	.ctors      start:0x00000038 end:0x0000003C
+	.rodata     start:0x00003AD0 end:0x00003AD8
+	.data       start:0x000002B0 end:0x000003D8
+	.bss        start:0x00001418 end:0x00001478
+
+start/ModeStartCreatePlayData.cpp:
+	.text       start:0x00003358 end:0x0000566C
+	.ctors      start:0x0000003C end:0x00000040
+	.rodata     start:0x00003AD8 end:0x00003D08
+	.data       start:0x000003D8 end:0x00000490
+	.bss        start:0x00001478 end:0x000016A0
+
+start/MenuSelectPlayData_Strategy.cpp:
+	.text       start:0x0000566C end:0x00005B5C
+	.ctors      start:0x00000040 end:0x00000044
+	.rodata     start:0x00003D08 end:0x00003D10
+	.data       start:0x00000490 end:0x00000598
+	.bss        start:0x000016A0 end:0x000016F8
+
+start/FramePlayDataInfo_2.cpp:
+	.text       start:0x00005B5C end:0x00005DE8
+	.ctors      start:0x00000044 end:0x00000048
+	.rodata     start:0x00003D10 end:0x00003D28
+	.data       start:0x00000598 end:0x000005C0
+	.bss        start:0x000016F8 end:0x00001750
+
+start/unk_005DE8.cpp:
+	.text       start:0x00005DE8 end:0x00005FE0
+	.ctors      start:0x00000048 end:0x0000004C
+	.rodata     start:0x00003D28 end:0x00003D30
+	.bss        start:0x00001750 end:0x000017E0
+
+start/StartTaskDrawManager.cpp:
+	.text       start:0x00005FE0 end:0x00006200
+	.ctors      start:0x0000004C end:0x00000050
+	.rodata     start:0x00003D30 end:0x00003D44
+	.data       start:0x000005C0 end:0x00000808
+	.bss        start:0x000017E0 end:0x00001870
+
+start/unk_006200.cpp:
+	.text       start:0x00006200 end:0x000062EC
+	.ctors      start:0x00000050 end:0x00000054
+	.rodata     start:0x00003D44 end:0x00003D68
+	.data       start:0x00000808 end:0x00000830
+	.bss        start:0x00001870 end:0x000018C8
+
+start/unk_0062EC.cpp:
+	.text       start:0x000062EC end:0x000076C0
+	.ctors      start:0x00000054 end:0x00000058
+	.rodata     start:0x00003D68 end:0x00003D88
+	.data       start:0x00000830 end:0x000008B8
+	.bss        start:0x000018C8 end:0x00009990
+
+start/MModeMovie.cpp:
+	.text       start:0x000076C0 end:0x00007DC4
+	.ctors      start:0x00000058 end:0x0000005C
+	.rodata     start:0x00003D88 end:0x00003DF0
+	.data       start:0x000008B8 end:0x00000920
+	.bss        start:0x00009990 end:0x000099E8
+
+start/unk_007DC4.cpp:
+	.text       start:0x00007DC4 end:0x00010C54
+	.rodata     start:0x00003DF0 end:0x00003E08
+	.data       start:0x00000920 end:0x000023C0
+	.bss        start:0x000099E8 end:0x0000A458
