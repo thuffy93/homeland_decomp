@@ -1,7 +1,9 @@
 // Same prefix as prefix.pch++, precompiled separately with the REL flags
 // (-sdata 0 -sdata2 0). Kept as its own file so its depfile name is distinct.
 #include "types.h"
-// REL TUs reserve 0x28 more bytes of zero-initialized .bss above the header
-// statics than DOL TUs do; placeholder until the real declaration is known.
+// REL TUs have one more 0x25-byte header static in .bss than DOL TUs (it
+// sits right after the common statics; a TU's own small statics start at
+// +0x51, e.g. guarded local statics in MModeMovie.cpp and CPlayer.cpp).
+// Placeholder until the real declaration is known.
 static u8 sUnkRelPrefixData[0x25];
 #include "prefix.pch++"
