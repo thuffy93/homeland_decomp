@@ -132,6 +132,18 @@ def host_sends():
     return out
 
 
+def host_mentions():
+    """Fallback hint: host units that load the ID as any constant (IDs sent
+    with a computed or earlier-loaded ID). Returns {value: {unit}}."""
+    import glob
+    out = {}
+    for f in glob.glob(f'{ROOT}/build/GHEE91/server/asm/server/*.s'):
+        unit = f.rsplit('/', 1)[1][:-2]
+        for m in re.finditer(r'\tli r\d+, (0x[0-9a-f]+)\n', open(f).read()):
+            out.setdefault(int(m.group(1), 16), set()).add(unit)
+    return out
+
+
 def server_unit_of():
     spans, unit = [], None
     for l in open(f'{ROOT}/config/GHEE91/server/splits.txt'):
@@ -196,11 +208,14 @@ def main():
             print(f'| {k} | {d} |')
         print()
         print('"sent by" lists the host units that send the ID (a constant passed')
-        print('to the host\'s message begin, `fn_4_6D3A8`).')
+        print('to the host\'s message begin, `fn_4_6D3A8`). Entries marked `?` are')
+        print('only hints: units that load the ID as a constant somewhere (the ID is')
+        print('passed in another way there).')
         print()
         print('| ID | kind | reader fields (struct offsets) | handler | sent by (host) |')
         print('|---|---|---|---|---|')
     hs = host_sends()
+    hm = host_mentions()
     for i in range(0, len(words), 3):
         kind = int(words[i], 16) >> 24
         reader, handler = words[i + 1], words[i + 2]
@@ -212,7 +227,9 @@ def main():
         fields = decode_reader(fns[reader][1], fns) if rsize > 4 else []
         desc = ', '.join(fields) if fields else '(none)'
         h = f'{handler} ({hunit})' if hsize > 4 else '-'
-        by = ', '.join(sorted(hs.get(mid, ()))) or '-'
+        by = ', '.join(sorted(hs.get(mid, ())))
+        if not by:
+            by = ', '.join(u + '?' for u in sorted(hm.get(mid, ()))) or '-'
         if md:
             print(f'| {mid:#06x} | {kind} | {desc} | `{h}` | {by} |')
         else:
