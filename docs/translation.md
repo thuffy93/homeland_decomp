@@ -7,7 +7,8 @@ This page lists where Homeland's player-facing Japanese text lives, how much the
 | Where | Amount (unique) | r3 coverage | Status |
 |---|---|---|---|
 | CNDY event scripts in `all.bin` (NPC/event dialogue) | 42,408 strings | ~200 lines | **Editable at any length.** Confirmed in Dolphin. |
-| Code module data (`main.dol` + RELs): names, descriptions, menus, messages | 5,799 strings / 103 KB | ~157 strings (3%) | Needs a REL/DOL string tool |
+| Code module data, RELs: names, descriptions, menus, messages | 5,380 strings | ~157 strings (3%) | **Editable at any length** (`tools/relstr.py`). Confirmed in Dolphin. |
+| Code module data, `main.dol`: chat words, system/connect messages | ~335 strings / 6 KB | ~42 | Needs a DOL string tool |
 | Textures with drawn-in Japanese | ~178 images (~135 unique) | none | Needs a TPL encoder |
 | Movies (`movie/*.h4m`) | unknown | none | No decoder here; no public encoder |
 | `netcfg.dol` (Nintendo network setup app) | ~174 strings | none | Out of scope unless wanted |
@@ -70,12 +71,13 @@ No TPL appears inside COMP archives, so edited textures can be stored raw at the
 Work is listed in order of value per effort.
 
 1. **Script dialogue: ready now.** Use `tools/cndy.py dump` → edit `strings.tsv` → `insert` → `tools/allbin.py build-iso`.
-2. **REL/DOL string tool**, the next tool to build. It would dump code-module strings to a TSV keyed by module and address, and merge duplicates across alone, client and server. It would write new strings to new space and repoint references:
-   - in RELs, through the relocation tables (appending to a section, or adding one);
-   - in `main.dol`, through a free DOL section slot.
-
-   This covers items, creatures, techniques, messages and menus, and it fixes r3's clobbered strings along the way. Start with the ~2,400 strings that matter most in play: items, creatures, techniques and battle messages.
-3. **City list:** 2,845 entries, best handled by romanizing them with a script once tool 2 exists.
+2. **REL strings: ready now.** `tools/relstr.py dump strings.tsv --iso ISO` lists 5,380 distinct strings, one row each (alone/client/server copies share a row). Fill in the `translation` column, then run `tools/relstr.py insert strings.tsv rels/ --iso ISO`. Pass the printed `--file` arguments to `tools/allbin.py build-iso`.
+   - **How it works:** translations are appended to each module's `.data` and the string relocations are retargeted, so any length works.
+   - **What it skips:** fixed-size slots and data that only looks like text.
+   - **Tests:** all 5,380 strings were rewritten and played in Dolphin. The worst-case growth, every string made longer, is +282 KB for alone; the game ran fine with +512 KB.
+   - **Priorities:** start with items, creatures, techniques and battle messages. Rewriting r3's clobbered strings also fixes them.
+   - **Still to do:** `main.dol`'s ~335 strings need a DOL variant. It has no relocations, so it would put strings in a free DOL section and rewrite pointer words and `lis`/`addi` pairs.
+3. **City list:** 2,845 entries, best handled by romanizing them with a script and feeding the result through `relstr.py`.
 4. **Texture tool:** a TPL encoder plus a PNG → entry workflow, for 113 banners, 13 tiles and about 6 UI atlases.
 5. **Fonts and input:** test the 15175 atlas with English and decide whether it needs a VWF. Add Latin keyboard layouts for name entry and chat.
 6. **Movies:** check them for burned-in text with an HVQM4 decoder. With no encoder, any movie text likely stays as it is.
