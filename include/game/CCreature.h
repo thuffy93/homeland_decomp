@@ -13,6 +13,7 @@ class CreatureModel {
 public:
     void EffectOn();  // fn_3_92AE4
     void EffectOff(); // fn_3_92BF4
+    void SetScale(f32 scale); // fn_3_8E15C (placeholder)
 };
 
 // Parameters of a visual/sound effect started on a creature (0x28 bytes?).
@@ -105,7 +106,9 @@ public:
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
     /* 0x024 */ u8 unk24[4];
     /* 0x028 */ Vec2 mPos;
-    /* 0x030 */ u8 unk30[0x10];
+    /* 0x030 */ u8 unk30[0xC];
+    /* 0x03C */ s16 mWarpCount; // non-zero while warping (placeholder)
+    /* 0x03E */ u8 unk3E[2];
     /* 0x040 */ u8 mBlockLevel; // set by MotionStateCCFeatBlock (1-6)
     /* 0x041 */ u8 unk41[9];
     /* 0x04A */ s8 unk4A;
@@ -142,6 +145,8 @@ public:
     /* 0x300 */ CreatureModel* mModel;
     /* 0x304 */ u8 unk304[0x69];
     /* 0x36D */ u8 mFlags36D; // bit 0: hidden (blinks while vanishing)
+    /* 0x36E */ u8 unk36E[0xE];
+    /* 0x37C */ f32 mHeight; // vertical offset (warp rise/fall)
 };
 
 #endif

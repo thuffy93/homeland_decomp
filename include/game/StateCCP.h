@@ -39,8 +39,10 @@ public:
     u8 CanStartTalk();     // CMyPlayer_2 fn_3_2D4D8
     void StartTalk();      // opens the keyboard for a chat line (fn_3_2D510)
 
-    /* 0x36E */ u8 unk36E[0xAA];
+    /* 0x380 */ u8 unk380[0x98];
     /* 0x418 */ PlayerPad mPad;
+    /* 0x419 */ u8 unk419[0x2A];
+    /* 0x443 */ u8 mWarping;
 };
 
 // An action state of the local player (CControllablePlayer.cpp). GetId
