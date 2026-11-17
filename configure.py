@@ -1035,7 +1035,7 @@ config.libs += [
             Object(Matching, "game/TFHFCurveTransformVisibility.cpp"),
             Object(NonMatching, "game/unk_80036870.cpp"),
             Object(NonMatching, "game/unk_80039F94.cpp"),
-            Object(NonMatching, "game/unk_8003AC5C.cpp"),
+            Object(Matching, "game/unk_8003AC5C.cpp"),
             Object(Matching, "game/unk_8003B73C.cpp"),
             Object(Matching, "game/unk_8003B87C.cpp"),
             Object(Matching, "game/unk_8003CC18.cpp"),

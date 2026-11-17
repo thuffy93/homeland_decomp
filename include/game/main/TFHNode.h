@@ -44,13 +44,16 @@ public:
 };
 
 // Constraint nodes: a TFHNode type 1 whose subclasses reference the object
-// they constrain to. Load (unk_8003AC5C) is the key function.
+// they constrain to. It has no key function; the kept copies of its weak
+// vtable and Load are in unk_8003AC5C.
 class TFHNodeConstraint : public TFHNode {
 public:
     TFHNodeConstraint() {
         mType = 1;
     }
-    virtual void Load(DataStream* stream, u32* heap);
+    virtual void Load(DataStream* stream, u32* heap) {
+        TFHNode::Load(stream, heap);
+    }
 };
 
 #define TFH_NODE_CONSTRAINT(name)                                         \
@@ -94,6 +97,115 @@ public:
 
     /* 0x0C */ u32 m0C;
     /* 0x10 */ Color mColor;
+};
+
+// Placeholder layouts below: only the sizes (which TFHModule::Load and
+// CalcSize allocate) and the constructors are known so far.
+#define TFH_NODE_METHODS                                                  \
+    virtual void Load(DataStream* stream, u32* heap);                     \
+    virtual void CalcInstanceSize(u32* heap);                             \
+    virtual void* CreateInstance(u32* heap, TFHModelSubstance* owner);    \
+    static void CalcSize(u32* size, DataStream* stream);
+
+class TFHNodeMaterialStandard : public TFHNodeMaterial {
+public:
+    TFHNodeMaterialStandard();
+    virtual ~TFHNodeMaterialStandard();
+    TFH_NODE_METHODS
+
+    /* 0x14 */ u8 _14[0x48 - 0x14];
+};
+
+class TFHNodeMaterialEx : public TFHNodeMaterial {
+public:
+    TFH_NODE_METHODS
+
+    /* 0x14 */ u8 _14[0x34 - 0x14];
+};
+
+// Object nodes (camera, lights, polygon meshes); Load is in unk_8003AC5C.
+class TFHNodeObject : public TFHNode {
+public:
+    virtual void Load(DataStream* stream, u32* heap);
+};
+
+class TFHNodeObjectCamera : public TFHNodeObject {
+public:
+    TFHNodeObjectCamera();
+    TFH_NODE_METHODS
+
+    /* 0x0C */ u8 _0C[0x18 - 0xC];
+};
+
+class TFHNodeObjectLight : public TFHNodeObject {
+public:
+    TFHNodeObjectLight();
+    virtual void Load(DataStream* stream, u32* heap);
+    static void CalcSize(u32* size, DataStream* stream);
+
+    /* 0x0C */ u8 _0C[0x10 - 0xC];
+};
+
+class TFHNodeObjectLightAmbient : public TFHNodeObjectLight {
+public:
+    virtual void Load(DataStream* stream, u32* heap);
+    virtual void CalcInstanceSize(u32* heap);
+    virtual void* CreateInstance(u32* heap, TFHModelSubstance* owner);
+};
+
+class TFHNodeObjectLightPoint : public TFHNodeObjectLight {
+public:
+    TFH_NODE_METHODS
+
+    /* 0x10 */ u8 _10[0x24 - 0x10];
+};
+
+class TFHNodeObjectPolygon : public TFHNodeObject {
+public:
+    TFHNodeObjectPolygon();
+    TFH_NODE_METHODS
+
+    /* 0x0C */ u8 _0C[0x58 - 0xC];
+};
+
+class TFHNodeTexture : public TFHNode {
+public:
+    TFHNodeTexture();
+    TFH_NODE_METHODS
+
+    /* 0x0C */ u8 _0C[0x4C - 0xC];
+};
+
+class TFHNodeTransform : public TFHNode {
+public:
+    TFHNodeTransform();
+    virtual ~TFHNodeTransform();
+    TFH_NODE_METHODS
+
+    /* 0x0C */ u8 _0C[0x54 - 0xC];
+};
+
+class TFHNodeTransformJoint : public TFHNodeTransform {
+public:
+    TFH_NODE_METHODS
+
+    /* 0x54 */ u8 _54[0xB4 - 0x54];
+};
+
+// A module: the node list of one model file.
+class TFHModule : public TFHBase {
+public:
+    static void operator delete(void*) {
+        while (true) {}
+    }
+
+    virtual ~TFHModule();
+    void Load(DataStream* stream, u32* heap);
+    static void CalcSize(u32* size, DataStream* stream);
+
+    /* 0x4 */ u32 mId;
+    /* 0x8 */ u32 mCount;
+    /* 0xC */ TFHNode** mNodes;
 };
 
 #endif
