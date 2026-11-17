@@ -35,9 +35,9 @@ def fns_and_objs(asm):
     for line in asm.splitlines():
         if line.startswith('.section'):
             section = line.split()[1].rstrip(',')
-        m = re.match(r'\.fn (\S+), (\w+)', line)
-        if m:
-            fns.append(m.group(1).rstrip(','))
+        m = re.match(r'\.fn (".*?"|\S+), (\w+)', line)
+        if m and m.group(2) != 'weak':   # weak copies (inline dtors etc.) are dropped at link
+            fns.append(m.group(1).strip('"').rstrip(','))
         m = re.match(r'\.obj (\S+), (\w+)', line)
         if m:
             objs.append((section, m.group(1).rstrip(',')))

@@ -49,6 +49,16 @@ public:
     /* 0x10 */ u8 unk10[0x2C];
 };
 
+// A shot that drains life back to the caster (EffectCCrShotExploitToRecover.cpp).
+class EffectCCrShotExploitToRecover : public EffectCCr {
+public:
+    EffectCCrShotExploitToRecover(const EffectSpec* spec, CCreature* from, CCreature* to, u8 kind);
+    virtual ~EffectCCrShotExploitToRecover();
+    static int TravelFrames(CCreature* from, CCreature* to); // fn_3_999B4 (placeholder)
+
+    /* 0x10 */ u8 unk10[0x2C];
+};
+
 // Holds a newly created effect and deletes it at once if it could not
 // start. It has a (trivial) destructor, which keeps it on the stack: the
 // original stores the pointer, and its clearing, to memory.
