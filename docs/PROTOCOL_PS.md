@@ -119,7 +119,7 @@ Read so far (wire order):
 | ID | fields | sent when |
 |---|---|---|
 | 0x116 | own ID `u16`, target ID `u16`, `f32`, flag `s8`, position `f32 x, y`, facing `f32` | an action on another object (`CMyPlayer`); waits |
-| 0x13C | own ID `u16`, stick direction `f32` (angle), target ID `u16` | from `StateCCPNormal` (walking) when the player turns toward an object |
+| 0x13C | own ID `u16`, stick direction `f32` (angle), target ID `u16` | from `StateCCPNormal` (walking), only when the player's type is 0x4011; exact trigger not read yet |
 | 0x148 | own ID `u16`, angle `f32` | `CControllablePlayer`; waits |
 
 ## Session behaviour (from `CSocketPS`)
