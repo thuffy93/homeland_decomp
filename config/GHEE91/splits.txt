@@ -651,14 +651,14 @@ game/unk_80024600.cpp:
 	.sdata2     start:0x804D97C8 end:0x804D97D8
 
 game/unk_80024A3C.cpp:
-	.text       start:0x80024A3C end:0x80024E70
+	.text       start:0x80024A3C end:0x80024EB4
 	.ctors      start:0x800E25AC end:0x800E25B0
 	.bss        start:0x80312738 end:0x80312CB0
 	.sbss       start:0x804D7920 end:0x804D7940
 	.sdata2     start:0x804D97D8 end:0x804D97E0
 
-game/unk_80024E70.cpp:
-	.text       start:0x80024E70 end:0x80024F80
+game/unk_80024EB4.cpp:
+	.text       start:0x80024EB4 end:0x80024F80
 	.ctors      start:0x800E25B0 end:0x800E25B4
 	.bss        start:0x80312CB0 end:0x80312CC0
 	.sbss       start:0x804D7940 end:0x804D7960

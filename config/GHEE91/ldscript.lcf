@@ -35,4 +35,5 @@ FORCEFILES
     unk_80021834.o
     unk_800231B0.o
     unk_80032B5C.o
+    unk_80024EB4.o
 }
