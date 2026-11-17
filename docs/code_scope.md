@@ -29,9 +29,9 @@ Later translation builds (r19+, Discord only) rely on Gecko codes at runtime. Th
 | Region | Bytes | Notes |
 |---|---|---|
 | Homeland game/engine code, 0x800056A0–0x8004B0CC | 285 KB | The only split part (183 units, nearly all `unk_`). Contains Color, Angle, Frame, mpsCipher, MsgWriter and the Menu/Frame UI framework. |
-| Dolphin SDK, 0x8004B0CC–~0x80071F00 | 159 KB | OS, DB, EXI, SI, VI, PAD, AI, AR, ARQ, DSP, CARD, GX, NETCFG, DVD. Builds dated Apr–Nov 2004. |
-| ACCESS AVE-TCP 1.27 (May 18 2004), ~0x80072000–0x800A6000 | 214 KB | TCP/IP stack with PPP, IPv6, DNS and modem dial scripts |
-| SDK MDM (modem) + ETH (broadband adapter), to ~0x800ACA00 | ~42 KB | |
+| Dolphin SDK, 0x8004B0CC–0x80071F20 | 159 KB | The "4-20-2004" SDK (doldecomp/dolsdk2004, matching in TTYD), with OS/GX rebuilt Nov 2004. 96% named; see [sdk.md](sdk.md). |
+| ACCESS AVE-TCP 1.27 (May 18 2004), 0x80071F20–0x800A5970 | 214 KB | TCP/IP stack with PPP, IPv6, DNS and modem dial scripts. No public source; 39 API functions named from Nintendont signatures. |
+| SDK MDM (modem) + ETH (broadband adapter), 0x800A5970–0x800AC970 | 44 KB | MDM has no public source. ETH is partly matched by mkdd's `eth.c`, an older version. |
 | MusyX 2.0.3 (Factor 5 sound library), 0x800AC970–0x800CD370 | 130 KB | 348 functions in 23 units. Matching sources exist (Pokémon XD / AxioDL musyx); see [musyx.md](musyx.md). |
 | Runtime / MSL_C / OdemuExi2 | 63 KB | Identified; matching sources exist (pikmin2, mkgp2). See [runtime.md](runtime.md). |
 | MetroTRK | 23 KB | Identified; see [runtime.md](runtime.md). |

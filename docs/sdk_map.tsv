@@ -1,0 +1,1543 @@
+our_addr	size	name	unit	matched_in	note
+8004B0CC	8	PPCMfmsr	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004B0D4	8	PPCMtmsr	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004B0DC	8	PPCMfhid0	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004B0E4	8	PPCMthid0	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004B0EC	8	PPCMfl2cr	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004B0F4	8	PPCMtl2cr	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004B0FC	8	PPCMtdec	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms	alt:PPCSync(1)
+8004B104	8	PPCSync	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms	alt:PPCMfhid2(1)
+8004B10C	14	PPCHalt	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms	
+8004B120	8	PPCMtmmcr0	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:PPCMfhid2(1),PPCMthid2(1)
+8004B128	8	PPCMtmmcr1	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:PPCMthid2(1)
+8004B130	8	PPCMtpmc1	dolphin/base/PPCArch.c	ttyd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	alt:PPCMfpmc1(2),PPCMtwpar(1)
+8004B138	8	PPCMtpmc2	dolphin/base/PPCArch.c	ttyd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	alt:PPCMtpmc1(2)
+8004B140	8	PPCMtpmc3	dolphin/base/PPCArch.c	ttyd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	alt:PPCMtpmc2(1),PPCMfpmc2(1)
+8004B148	8	PPCMtpmc4	dolphin/base/PPCArch.c	ttyd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	alt:PPCMfpmc3(1),PPCMtpmc2(1),PPCMtwpar(1)
+8004B150	20	PPCMffpscr	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004B170	28	PPCMtfpscr	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:PPCDisableSpeculation(2)
+8004B198	8	PPCMfhid2	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:PPCSetFpNonIEEEMode(2)
+8004B1A0	8	PPCMthid2	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:PPCMtdec(1)
+8004B1A8	8	PPCMtwpar	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004B1B0	28	PPCDisableSpeculation	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004B1D8	8	PPCSetFpNonIEEEMode	dolphin/base/PPCArch.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004B1E0	128	__OSFPRInit	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:ClearArena(2)
+8004B308	28	OSGetConsoleType	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004B330	3C	InquiryCallback	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004B36C	4E0	OSInit	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+8004B84C	280	OSExceptionInit	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004BACC	24	__OSDBIntegrator	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004BAF0	4	__OSDBJump	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004BAF4	1C	__OSSetExceptionHandler	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004BB10	14	__OSGetExceptionHandler	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004BB24	9C	OSExceptionVector	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004BBC0	58	OSDefaultExceptionHandler	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004BC18	54	__OSPSInit	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004BC6C	14	__OSGetDIConfig	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004BC80	2C	OSRegisterVersion	dolphin/os/OS.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004BCAC	58	OSInitAlarm	dolphin/os/OSAlarm.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004BD04	10	OSCreateAlarm	dolphin/os/OSAlarm.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004BD14	250	InsertAlarm	dolphin/os/OSAlarm.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004BF64	68	OSSetAlarm	dolphin/os/OSAlarm.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004BFCC	7C	OSSetPeriodicAlarm	dolphin/os/OSAlarm.c	pokemon-xd,marioparty6,tp,mkdd	
+8004C048	11C	OSCancelAlarm	dolphin/os/OSAlarm.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C164	230	DecrementerExceptionCallback	dolphin/os/OSAlarm.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C394	50	DecrementerExceptionHandler	dolphin/os/OSAlarm.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C3E4	A0	OnReset	dolphin/os/OSAlarm.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004C484	8	OSGetArenaHi	dolphin/os/OSArena.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C48C	8	OSGetArenaLo	dolphin/os/OSArena.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C494	8	OSSetArenaHi	dolphin/os/OSArena.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C49C	8	OSSetArenaLo	dolphin/os/OSArena.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C4A4	2C	OSAllocFromArenaLo	dolphin/os/OSArena.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+8004C4D0	1BC	__OSInitAudioSystem	dolphin/os/OSAudioSystem.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C68C	D8	__OSStopAudioSystem	dolphin/os/OSAudioSystem.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C764	14	DCEnable	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C778	2C	DCInvalidateRange	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004C7A4	30	DCFlushRange	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:DCInvalidateRange(2)
+8004C7D4	30	DCStoreRange	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004C804	2C	DCFlushRangeNoSync	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004C830	2C	DCStoreRangeNoSync	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004C85C	34	ICInvalidateRange	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:DCFlushRange(2)
+8004C890	10	ICFlashInvalidate	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C8A0	14	ICEnable	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C8B4	28	LCDisable	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C8DC	98	L2GlobalInvalidate	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004C974	160	DMAErrorHandler	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004CAD4	F4	__OSCacheInit	dolphin/os/OSCache.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004CBC8	124	__OSLoadFPUContext	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004CCEC	128	__OSSaveFPUContext	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004CE14	8	OSSaveFPUContext	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004CE1C	5C	OSSetCurrentContext	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004CE78	C	OSGetCurrentContext	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004CE84	80	OSSaveContext	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004CF04	D8	OSLoadContext	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004CFDC	8	OSGetStackPointer	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004CFE4	24	OSClearContext	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004D008	BC	OSInitContext	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004D0C4	2A8	OSDumpContext	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004D36C	84	OSSwitchFPUContext	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004D3F0	48	__OSContextInit	dolphin/os/OSContext.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004D438	80	OSReport	dolphin/os/OSError.c	ttyd,marioparty6,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms	
+8004D4B8	12C	OSPanic	dolphin/os/OSError.c	ttyd,mssb-dtk,pikmin2,mkdd,fsa,sms,SFA-Decomp	alt:OSFillFPUContext(3)
+8004D5E4	218	OSSetErrorHandler	dolphin/os/OSError.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004D7FC	2E8	__OSUnhandledException	dolphin/os/OSError.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8004DAE4	188	PackArgs	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+8004DC6C	28	Run?	dolphin/os/OSExec.c		GUESS: refs have Run=0x3C; ours is 0x28+0x14 (dtk split, or Run+new helper)
+8004DC94	14	Run? (tail)	dolphin/os/OSExec.c		GUESS: see 8004DC6C
+8004DCA8	6C	ReadDisc	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+8004DD14	C	Callback	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+8004DD20	40	__OSGetExecParams	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+8004DD60	C4	GetApploaderPosition	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+8004DE24	484	__OSBootDolSimple	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+8004E2A8	19C	__OSBootDol	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	alt:GetFontCode(3)
+8004E444	90		dolphin/os/OSExec.c		unknown; not in any ref (new in Nov-2004 OS?); after __OSBootDol
+8004E4D4	174	GetFontCode	dolphin/os/OSFont.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	alt:Decode(3)
+8004E648	174	Decode	dolphin/os/OSFont.c	ttyd,pokemon-xd,mkgp2-decomp	
+8004E7BC	64	OSGetFontEncode	dolphin/os/OSFont.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+8004E820	324	ReadFont	dolphin/os/OSFont.c	ttyd,pokemon-xd,mkgp2-decomp	
+8004EB44	13C	ParseStringS	dolphin/os/OSFont.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+8004EC80	3AC	ExpandFontSheet	dolphin/os/OSFont.c	ttyd,mkgp2-decomp	
+8004F02C	20C	OSInitFont	dolphin/os/OSFont.c	ttyd,mkgp2-decomp	
+8004F238	170	OSGetFontTexture	dolphin/os/OSFont.c	ttyd,mkgp2-decomp	
+8004F3A8	14	OSDisableInterrupts	dolphin/os/OSInterrupt.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004F3BC	14	OSEnableInterrupts	dolphin/os/OSInterrupt.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004F3D0	24	OSRestoreInterrupts	dolphin/os/OSInterrupt.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004F3F4	1C	__OSSetInterruptHandler	dolphin/os/OSInterrupt.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004F410	14	__OSGetInterruptHandler	dolphin/os/OSInterrupt.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004F424	74	__OSInterruptInit	dolphin/os/OSInterrupt.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004F498	2D8	SetInterruptMask	dolphin/os/OSInterrupt.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004F770	88	__OSMaskInterrupts	dolphin/os/OSInterrupt.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004F7F8	88	__OSUnmaskInterrupts	dolphin/os/OSInterrupt.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004F880	344	__OSDispatchInterrupt	dolphin/os/OSInterrupt.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004FBC4	50	ExternalInterruptHandler	dolphin/os/OSInterrupt.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8004FC14	4	OSNotifyLink	dolphin/os/OSLink.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,marioparty5	
+8004FC18	4	OSNotifyUnlink	dolphin/os/OSLink.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,marioparty5	
+8004FC1C	2BC	Relocate	dolphin/os/OSLink.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,marioparty5	
+8004FED8	2E0	Link	dolphin/os/OSLink.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,marioparty5	
+800501B8	24	OSLink	dolphin/os/OSLink.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,marioparty5	
+800501DC	238	Undo	dolphin/os/OSLink.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,marioparty5	
+80050414	1D4	OSUnlink	dolphin/os/OSLink.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,marioparty5	
+800505E8	18	__OSModuleInit	dolphin/os/OSLink.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80050600	60	OSInitMessageQueue	dolphin/os/OSMessage.c	marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80050660	C8	OSSendMessage	dolphin/os/OSMessage.c	marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,mkgp2-decomp,sms,SFA-Decomp	
+80050728	DC	OSReceiveMessage	dolphin/os/OSMessage.c	marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,mkgp2-decomp,sms,SFA-Decomp	
+80050804	3C	OnReset	dolphin/os/OSMemory.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80050840	6C	MEMIntrruptHandler	dolphin/os/OSMemory.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800508AC	80	Config24MB	dolphin/os/OSMemory.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005092C	80	Config48MB	dolphin/os/OSMemory.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800509AC	18	RealMode	dolphin/os/OSMemory.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800509C4	118	__OSInitMemoryProtection	dolphin/os/OSMemory.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80050ADC	38	OSInitMutex	dolphin/os/OSMutex.c	tp,pikmin2,mkdd,fsa,sms	
+80050B14	DC	OSLockMutex	dolphin/os/OSMutex.c	tp,pikmin2,mkdd,fsa,sms	
+80050BF0	C8	OSUnlockMutex	dolphin/os/OSMutex.c	tp,pikmin2,mkdd,fsa,sms	
+80050CB8	70	__OSUnlockAllMutex	dolphin/os/OSMutex.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms	
+80050D28	70	__OSReboot	dolphin/os/OSReboot.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	alt:__OSUnlockAllMutex(1)
+80050D98	14	OSGetSaveRegion	dolphin/os/OSReboot.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+80050DAC	84	OSRegisterResetFunction	dolphin/os/OSReset.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80050E30	A8	__OSCallResetFunctions	dolphin/os/OSReset.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+80050ED8	70	Reset	dolphin/os/OSReset.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80050F48	68	KillThreads	dolphin/os/OSReset.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+80050FB0	48	__OSDoHotReset	dolphin/os/OSReset.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80050FF8	1B0		dolphin/os/OSReset.c		unknown 0x1B0 between __OSDoHotReset and OSResetSystem; not in any ref (new in Nov-2004 OS)
+800511A8	200	OSResetSystem	dolphin/os/OSReset.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+800513A8	38	OSGetResetCode	dolphin/os/OSReset.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
+800513E0	F4	__OSResetSWInterruptHandler	dolphin/os/OSResetSW.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800514D4	298	OSGetResetButtonState	dolphin/os/OSResetSW.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005176C	60	WriteSramCallback	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800517CC	118	WriteSram	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800518E4	13C	__OSInitSram	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80051A20	5C	__OSLockSram	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80051A7C	5C	__OSLockSramEx	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80051AD8	33C	UnlockSram	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80051E14	24	__OSUnlockSram	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80051E38	24	__OSUnlockSramEx	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80051E5C	10	__OSSyncSram	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80051E6C	124	__OSReadROM	dolphin/os/OSRtc.c	ttyd,pokemon-xd,pikmin2,mkgp2-decomp,sms,SFA-Decomp	
+80051F90	80	OSGetSoundMode	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80052010	84	OSGetWirelessID	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80052094	AC	OSSetWirelessID	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80052140	70	OSGetGbsMode	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:OSCheckStopwatch(2)
+800521B0	B8	OSSetGbsMode	dolphin/os/OSRtc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80052268	20	SystemCallVector	dolphin/os/OSSync.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80052288	64	__OSInitSystemCall	dolphin/os/OSSync.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800522EC	4	DefaultSwitchThreadCallback	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800522F0	158	__OSThreadInit	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80052448	10	OSInitThreadQueue	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80052458	C	OSGetCurrentThread	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80052464	1C	OSIsThreadSuspended	dolphin/os/OSThread.c	mssb-dtk	
+80052480	34	OSIsThreadTerminated	dolphin/os/OSThread.c	marioparty6,tp,pikmin2,mkdd,fsa,marioparty5,sms	
+800524B4	40	OSDisableScheduler	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800524F4	40	OSEnableScheduler	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80052534	68	UnsetRun	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005259C	3C	__OSGetEffectivePriority	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800525D8	1C0	SetEffectivePriority	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80052798	50	__OSPromoteThread	dolphin/os/OSThread.c	tp,pikmin2,mkdd,fsa,sms	
+800527E8	228	SelectThread	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80052A10	30	__OSReschedule	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80052A40	3C	OSYieldThread	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,pikmin2,mkdd,fsa,marioparty5,sms	
+80052A7C	1E8	OSCreateThread	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80052C64	E4	OSExitThread	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80052D48	1BC	OSCancelThread	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80052F04	140	OSJoinThread	dolphin/os/OSThread.c	sms	
+80053044	288	OSResumeThread	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800532CC	170	OSSuspendThread	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005343C	EC	OSSleepThread	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80053528	104	OSWakeupThread	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005362C	AC	OSClearStack	dolphin/os/OSThread.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800536D8	18	OSGetTime	dolphin/os/OSTime.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800536F0	8	OSGetTick	dolphin/os/OSTime.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800536F8	64	__OSGetSystemTime	dolphin/os/OSTime.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005375C	58	__OSTimeToSystemTime	dolphin/os/OSTime.c	pokemon-xd,marioparty6,tp,mkdd	
+800537B4	20	__init_user	dolphin/os/__ppc_eabi_init.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800537D4	54	__init_cpp	dolphin/os/__ppc_eabi_init.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80053828	20	_ExitProcess	dolphin/os/__ppc_eabi_init.c	ttyd,pokemon-xd,marioparty6,tp,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	alt:abort(1)
+80053848	F4	SetExiInterruptMask	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005393C	25C	EXIImm	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80053B98	A0	EXIImmEx	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80053C38	EC	EXIDma	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80053D24	24C	EXISync	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80053F70	48	EXIClearInterrupts	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80053FB8	7C	EXISetExiCallback	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80054034	174	__EXIProbe	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800541A8	80	EXIProbe	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80054228	B4	EXIProbeEx	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800542DC	10C	EXIAttach	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800543E8	BC	EXIDetach	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800544A4	12C	EXISelect	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800545D0	110	EXIDeselect	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800546E0	C8	EXIIntrruptHandler	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800547A8	218	TCIntrruptHandler	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800549C0	D0	EXTIntrruptHandler	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,SFA-Decomp	
+80054A90	1D4	EXIInit	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80054C64	F4	EXILock	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80054D58	DC	EXIUnlock	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80054E34	18	EXIGetState	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80054E4C	28	UnlockedHandler	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80054E74	3B0	EXIGetID	dolphin/exi/EXIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80055224	118	EXIGetType	dolphin/exi/EXIBios.c	ttyd,mkdd	
+8005533C	18C	ProbeBarnacle	dolphin/exi/EXIUart.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800554C8	1BC	__OSEnableBarnacle	dolphin/exi/EXIUart.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80055684	70	InitializeUART	dolphin/exi/EXIUart.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800556F4	200	WriteUARTN	dolphin/exi/EXIUart.c	ttyd,pokemon-xd,marioparty6,tp,sms,SFA-Decomp	
+800558F4	20	SIBusy	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80055914	3C	SIIsChanBusy	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80055950	2FC	CompleteTransfer	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80055C4C	344	SIInterruptHandler	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80055F90	98	SIEnablePollingInterrupt	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80056028	CC	SIRegisterPollingHandler	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800560F4	F4	SIUnregisterPollingHandler	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800561E8	B4	SIInit	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8005629C	20C	__SITransfer	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800564A8	7C	SIGetStatus	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80056524	14	SISetCommand	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80056538	10	SITransferCommands	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80056548	6C	SISetXY	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800565B4	9C	SIEnablePolling	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80056650	6C	SIDisablePolling	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800566BC	D4	SIGetResponseRaw	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80056790	C4	SIGetResponse	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80056854	8C	AlarmHandler	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800568E0	16C	SITransfer	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80056A4C	298	GetTypeCallback	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80056CE4	1C4	SIGetType	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80056EA8	13C	SIGetTypeAsync	dolphin/si/SIBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,sms,SFA-Decomp	alt:GetTypeCallback(1)
+80056FE4	E4	SISetSamplingRate	dolphin/si/SISamplingRate.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800570C8	24	SIRefreshSamplingRate	dolphin/si/SISamplingRate.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800570EC	28	DBInit	dolphin/db/db.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80057114	48	__DBExceptionDestinationAux	dolphin/db/db.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	alt:fn_8025591C(1)
+8005715C	10	__DBExceptionDestination	dolphin/db/db.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005716C	1C	__DBIsExceptionMarked	dolphin/db/db.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80057188	50	DBPrintf	dolphin/db/db.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800571D8	2C	PSMTXIdentity	dolphin/mtx/mtx.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80057204	34	PSMTXCopy	dolphin/mtx/mtx.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80057238	CC	PSMTXConcat	dolphin/mtx/mtx.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80057304	50	PSMTXTranspose	dolphin/mtx/mtx.c	pokemon-xd,marioparty6,mssb-dtk,pikmin2,mkdd,marioparty5,mkgp2-decomp,SFA-Decomp	
+80057354	F8	PSMTXInverse	dolphin/mtx/mtx.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005744C	C8	PSMTXInvXpose	dolphin/mtx/mtx.c	ttyd,pokemon-xd,marioparty6,marioparty5,mkgp2-decomp	
+80057514	70	PSMTXRotRad	dolphin/mtx/mtx.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80057584	B0	PSMTXRotTrig	dolphin/mtx/mtx.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80057634	34	PSMTXTrans	dolphin/mtx/mtx.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80057668	28	PSMTXScale	dolphin/mtx/mtx.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80057690	18C	C_MTXLookAt	dolphin/mtx/mtx.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,marioparty5,mkgp2-decomp,sms	
+8005781C	88	C_MTXLightOrtho	dolphin/mtx/mtx.c	ttyd,pokemon-xd,tp,mssb-dtk,pikmin2,mkdd,fsa,mkgp2-decomp,sms,SFA-Decomp	
+800578A4	54	PSMTXMultVec	dolphin/mtx/mtxvec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800578F8	8C	PSMTXMultVecArray	dolphin/mtx/mtxvec.c	marioparty6,tp,mssb-dtk,marioparty5,sms,SFA-Decomp	
+80057984	54	PSMTXMultVecSR	dolphin/mtx/mtxvec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800579D8	D0	C_MTXPerspective	dolphin/mtx/mtx44.c	ttyd,pokemon-xd,marioparty6,tp,pikmin2,mkdd,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80057AA8	98	C_MTXOrtho	dolphin/mtx/mtx44.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80057B40	78	PSMTX44MultVec	dolphin/mtx/mtx44vec.c	ttyd,marioparty6,mssb-dtk,mkdd	
+80057BB8	24	PSVECAdd	dolphin/mtx/vec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80057BDC	1C	PSVECScale	dolphin/mtx/vec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkdd,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80057BF8	44	PSVECNormalize	dolphin/mtx/vec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	alt:Vec3_Normalize(1)
+80057C3C	44	PSVECMag	dolphin/mtx/vec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	alt:Vec3_Magnitude(1)
+80057C80	3C	PSVECCrossProduct	dolphin/mtx/vec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:PSVECMag(2)
+80057CBC	274	__VIRetraceHandler	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80057F30	44	VISetPreRetraceCallback	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,SFA-Decomp	alt:VISetPostRetraceCallback(1)
+80057F74	A8	getTiming	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp	
+8005801C	204	__VIInit	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp	
+80058220	4B0	VIInit	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800586D0	54	VIWaitForRetrace	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80058724	2D4	setFbbRegs	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800589F8	1A0	setVerticalRegs	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80058B98	808	VIConfigure	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp	
+800593A0	130	VIFlush	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800594D0	6C	VISetNextFrameBuffer	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005953C	7C	VISetBlack	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800595B8	3C	GetCurrentDisplayPosition	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800595F4	68	getCurrentFieldEvenOdd	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005965C	9C	VIGetNextField	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800596F8	98	VIGetCurrentLine	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80059790	68	VIGetTvFormat	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800597F8	21C	__VIDisplayPositionToXY	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80059A14	60	__VIGetCurrentPosition	dolphin/vi/vi.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80059A74	1A4	UpdateOrigin	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms	alt:ClampCircle(1)
+80059C18	C4	PADOriginCallback	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80059CDC	CC	PADOriginUpdateCallback	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+80059DA8	D8	PADProbeCallback	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80059E80	32C	PADTypeAndStatusCallback	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005A1AC	140	PADReceiveCheckCallback	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8005A2EC	110	PADReset	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8005A3FC	114	PADRecalibrate	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8005A510	150	PADInit	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8005A660	300	PADRead	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8005A960	B8	PADControlMotor	dolphin/pad/Pad.c	ttyd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8005AA18	60	PADSetSpec	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005AA78	174	SPEC0_MakeStatus	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005ABEC	174	SPEC1_MakeStatus	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005AD60	470	SPEC2_MakeStatus	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8005B1D0	BC	OnReset	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8005B28C	60	SamplingHandler	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005B2EC	54	PADSetSamplingCallback	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005B340	7C	__PADDisableRecalibration	dolphin/pad/Pad.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B3BC	44	AIRegisterDMACallback	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B400	88	AIInitDMA	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B488	18	AIStartDMA	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B4A0	18	AIStopDMA	dolphin/ai/ai.c	pokemon-xd,marioparty6,tp,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,SFA-Decomp	alt:AIGetDMABytesLeft(1),AIResetStreamSampleCount(1)
+8005B4B8	D8	AISetStreamPlayState	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B590	10	AIGetStreamPlayState	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B5A0	E0	AISetDSPSampleRate	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B680	14	AIGetDSPSampleRate	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B694	D4	__AI_set_stream_sample_rate	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms	alt:AISetStreamSampleRate(1)
+8005B768	10	AIGetStreamSampleRate	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B778	1C	AISetStreamVolLeft	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B794	10	AIGetStreamVolLeft	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B7A4	1C	AISetStreamVolRight	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B7C0	10	AIGetStreamVolRight	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B7D0	16C	AIInit	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8005B93C	7C	__AISHandler	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005B9B8	AC	__AIDHandler	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8005BA64	58	__AICallbackStackSwitch	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005BABC	1E4	__AI_SRC_INIT	dolphin/ai/ai.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005BCA0	44	ARRegisterDMACallback	dolphin/ar/ar.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005BCE4	F0	ARStartDMA	dolphin/ar/ar.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005BDD4	C4	ARInit	dolphin/ar/ar.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8005BE98	C	ARReset	dolphin/ar/ar.c	mkgp2-decomp	
+8005BEA4	8	ARGetBaseAddress	dolphin/ar/ar.c	ttyd,pokemon-xd,marioparty6,mssb-dtk,pikmin2,mkdd,marioparty5,mkgp2-decomp,sms,SFA-Decomp	alt:ARGetSize(2)
+8005BEAC	8	ARGetSize	dolphin/ar/ar.c	ttyd,pokemon-xd,marioparty6,mssb-dtk,pikmin2,mkdd,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005BEB4	78	__ARHandler	dolphin/ar/ar.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005BF2C	17F4	__ARChecksize	dolphin/ar/ar.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8005D720	100	__ARQServiceQueueLo	dolphin/ar/arq.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005D820	4	__ARQCallbackHack	dolphin/ar/arq.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005D824	CC	__ARQInterruptServiceRoutine	dolphin/ar/arq.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005D8F0	70	ARQInit	dolphin/ar/arq.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8005D960	C		dolphin/ar/arq.c		unknown 0xC between ARQInit and ARQPostRequest; not in refs
+8005D96C	15C	ARQPostRequest	dolphin/ar/arq.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005DAC8	8	ARQGetChunkSize	dolphin/ar/arq.c	ttyd,pokemon-xd	
+8005DAD0	10	DSPCheckMailToDSP	dolphin/dsp/dsp.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005DAE0	10	DSPCheckMailFromDSP	dolphin/dsp/dsp.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005DAF0	18	DSPReadMailFromDSP	dolphin/dsp/dsp.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005DB08	14	DSPSendMailToDSP	dolphin/dsp/dsp.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005DB1C	C4	DSPInit	dolphin/dsp/dsp.c	ttyd,pokemon-xd,marioparty6,mssb-dtk,marioparty5,mkgp2-decomp	
+8005DBE0	70	DSPAddTask	dolphin/dsp/dsp.c	ttyd,pokemon-xd,mssb-dtk,mkgp2-decomp	
+8005DC50	40	DSPAssertInt	dolphin/dsp/dsp.c	tp,pikmin2,mkdd,fsa,sms	alt:DSPCancelTask(3),DSPHalt(3)
+8005DC90	50	__DSP_debug_printf	dolphin/dsp/dsp_debug.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005DCE0	424	__DSPHandler	dolphin/dsp/dsp_task.c	ttyd,pokemon-xd,marioparty6,mssb-dtk,marioparty5,mkgp2-decomp,SFA-Decomp	
+8005E104	1A0	__DSP_exec_task	dolphin/dsp/dsp_task.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005E2A4	18C	__DSP_boot_task	dolphin/dsp/dsp_task.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005E430	A0	__DSP_insert_task	dolphin/dsp/dsp_task.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms	alt:__DSP_add_task(1)
+8005E4D0	94	__DSP_remove_task	dolphin/dsp/dsp_task.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8005E564	4	__CARDDefaultApiCallback	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005E568	34	__CARDSyncCallback	dolphin/card/CARDBios.c	ttyd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005E59C	D8	__CARDExtHandler	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005E674	118	__CARDExiHandler	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005E78C	A8	__CARDTxHandler	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005E834	84	__CARDUnlockedHandler	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005E8B8	C0	__CARDEnableInterrupt	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005E978	F0	__CARDReadStatus	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005EA68	F0	__CARDReadVendorID	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp	
+8005EB58	AC	__CARDClearStatus	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005EC04	A4	TimeoutHandler	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005ECA8	2A0	Retry	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp	
+8005EF48	110	UnlockedCallback	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005F058	224	__CARDStart	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp	
+8005F27C	134	__CARDReadSegment	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005F3B0	13C	__CARDWritePage	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp	
+8005F4EC	110	__CARDEraseSector	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp	
+8005F5FC	AC	CARDInit	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8005F6A8	8	__CARDGetFontEncode	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8005F6B0	38	__CARDSetDiskID	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005F6E8	B8	__CARDGetControlBlock	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005F7A0	64	__CARDPutControlBlock	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005F804	30	CARDGetResultCode	dolphin/card/CARDBios.c	ttyd,pokemon-xd,mssb-dtk	
+8005F834	150	CARDFreeBlocks	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms	
+8005F984	84	CARDGetSectorSize	dolphin/card/CARDBios.c	marioparty6,marioparty5	
+8005FA08	98	__CARDSync	dolphin/card/CARDBios.c	ttyd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005FAA0	50	OnReset	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005FAF0	1C	CARDGetFastMode	dolphin/card/CARDBios.c	ttyd,pokemon-xd,marioparty6,tp	
+8005FB0C	16C	bitrev	dolphin/card/CARDUnlock.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005FC78	144	ReadArrayUnlock	dolphin/card/CARDUnlock.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005FDBC	C4	DummyLen	dolphin/card/CARDUnlock.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8005FE80	B58	__CARDUnlock	dolphin/card/CARDUnlock.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800609D8	70	InitCallback	dolphin/card/CARDUnlock.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80060A48	324	DoneCallback	dolphin/card/CARDUnlock.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80060D6C	DC	BlockReadCallback	dolphin/card/CARDRdwr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80060E48	64	__CARDRead	dolphin/card/CARDRdwr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80060EAC	E8	BlockWriteCallback	dolphin/card/CARDRdwr.c	ttyd,pokemon-xd,marioparty6,tp	
+80060F94	68	__CARDWrite	dolphin/card/CARDRdwr.c	ttyd,pokemon-xd,marioparty6,tp	
+80060FFC	8	__CARDGetFatBlock	dolphin/card/CARDBlock.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80061004	D4	WriteCallback	dolphin/card/CARDBlock.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800610D8	C8	EraseCallback	dolphin/card/CARDBlock.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800611A0	118	__CARDAllocBlock	dolphin/card/CARDBlock.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800612B8	9C	__CARDFreeBlock	dolphin/card/CARDBlock.c	ttyd,pokemon-xd,marioparty6,mssb-dtk,mkdd,marioparty5,SFA-Decomp	
+80061354	AC	__CARDUpdateFatBlock	dolphin/card/CARDBlock.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80061400	8	__CARDGetDirBlock	dolphin/card/CARDDir.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80061408	D0	WriteCallback	dolphin/card/CARDDir.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms	alt:WriteCallback2(1)
+800614D8	C8	EraseCallback	dolphin/card/CARDDir.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms	alt:EraseCallback2(1)
+800615A0	C4	__CARDUpdateDir	dolphin/card/CARDDir.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80061664	1B0	__CARDCheckSum	dolphin/card/CARDCheck.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80061814	284	VerifyID	dolphin/card/CARDCheck.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80061A98	240	VerifyDir	dolphin/card/CARDCheck.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80061CD8	284	VerifyFAT	dolphin/card/CARDCheck.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80061F5C	8C	__CARDVerify	dolphin/card/CARDCheck.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80061FE8	590	CARDCheckExAsync	dolphin/card/CARDCheck.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80062578	28	CARDCheckAsync	dolphin/card/CARDCheck.c	ttyd,pokemon-xd,mssb-dtk	
+800625A0	CC	IsCard	dolphin/card/CARDMount.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006266C	17C	CARDProbeEx	dolphin/card/CARDMount.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800627E8	454	DoMount	dolphin/card/CARDMount.c	ttyd,pokemon-xd,marioparty6,tp	
+80062C3C	138	__CARDMountCallback	dolphin/card/CARDMount.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,SFA-Decomp	
+80062D74	1A0	CARDMountAsync	dolphin/card/CARDMount.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80062F14	9C	DoUnmount	dolphin/card/CARDMount.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80062FB0	AC	CARDUnmount	dolphin/card/CARDMount.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006305C	144	FormatCallback	dolphin/card/CARDFormat.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800631A0	658	__CARDFormatRegionAsync	dolphin/card/CARDFormat.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800637F8	48	CARDFormatAsync	dolphin/card/CARDFormat.c	ttyd,pokemon-xd,mssb-dtk	
+80063840	68	__CARDCompareFileName	dolphin/card/CARDOpen.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800638A8	94	__CARDAccess	dolphin/card/CARDOpen.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8006393C	134	__CARDIsWritable	dolphin/card/CARDOpen.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+80063A70	F4	__CARDIsReadable	dolphin/card/CARDOpen.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+80063B64	150	__CARDGetFileNo	dolphin/card/CARDOpen.c	ttyd,pokemon-xd,marioparty6,mssb-dtk,mkdd,marioparty5,SFA-Decomp	
+80063CB4	104	CARDFastOpen	dolphin/card/CARDOpen.c	pokemon-xd,mkdd	
+80063DB8	11C	CARDOpen	dolphin/card/CARDOpen.c	ttyd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+80063ED4	54	CARDClose	dolphin/card/CARDOpen.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80063F28	8	__CARDIsOpened	dolphin/card/CARDOpen.c	ttyd,pokemon-xd,marioparty6,mssb-dtk,mkdd,marioparty5,SFA-Decomp	
+80063F30	130	CreateCallbackFat	dolphin/card/CARDCreate.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80064060	220	CARDCreateAsync	dolphin/card/CARDCreate.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80064280	1B8	__CARDSeek	dolphin/card/CARDRead.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80064438	130	ReadCallback	dolphin/card/CARDRead.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80064568	144	CARDReadAsync	dolphin/card/CARDRead.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+800646AC	170	WriteCallback	dolphin/card/CARDWrite.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms	alt:WriteCallback3(1)
+8006481C	B0	EraseCallback	dolphin/card/CARDWrite.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms	alt:EraseCallback3(1)
+800648CC	114	CARDWriteAsync	dolphin/card/CARDWrite.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+800649E0	A4	DeleteCallback	dolphin/card/CARDDelete.c	ttyd,pokemon-xd,marioparty6,mssb-dtk,mkdd,marioparty5,SFA-Decomp	
+80064A84	110	CARDDeleteAsync	dolphin/card/CARDDelete.c	ttyd,pokemon-xd,marioparty6,mssb-dtk,mkdd,marioparty5,SFA-Decomp	
+80064B94	48	CARDDelete	dolphin/card/CARDDelete.c	ttyd,marioparty6,mkdd,marioparty5,SFA-Decomp	alt:CARDWrite(4),CARDFastDelete(1)
+80064BDC	1F8	UpdateIconOffsets	dolphin/card/CARDStat.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+80064DD4	114	CARDGetStatus	dolphin/card/CARDStat.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+80064EE8	174	CARDSetStatusAsync	dolphin/card/CARDStat.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006505C	A4	__CARDGetStatusEx	dolphin/card/CARDStatEx.c	pokemon-xd,mssb-dtk	
+80065100	29C	__CARDSetStatusExAsync	dolphin/card/CARDStatEx.c	pokemon-xd,mssb-dtk	
+8006539C	C4	CARDGetSerialNo	dolphin/card/CARDNet.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,fsa,marioparty5,SFA-Decomp	
+80065460	40	CARDGetAttributes	dolphin/card/CARDNet.c	pokemon-xd	
+800654A0	E4	CARDSetAttributesAsync	dolphin/card/CARDNet.c	pokemon-xd,mssb-dtk	
+80065584	FC	__GXDefaultTexRegionCallback	dolphin/gx/GXInit.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80065680	24	__GXDefaultTlutRegionCallback	dolphin/gx/GXInit.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800656A4	190	__GXShutdown	dolphin/gx/GXInit.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80065834	1A4	__GXInitRevisionBits	dolphin/gx/GXInit.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk	
+800659D8	600	GXInit	dolphin/gx/GXInit.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk	
+80065FD8	938	__GXInitGX	dolphin/gx/GXInit.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80066910	134	GXCPInterruptHandler	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80066A44	6C	GXInitFifoBase	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80066AB0	70	GXInitFifoPtrs	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80066B20	C	GXInitFifoLimits	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80066B2C	128	GXSetCPUFifo	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80066C54	1A0	GXSetGPFifo	dolphin/gx/GXFifo.c	pokemon-xd,tp,mssb-dtk	
+80066DF4	44	GXSetBreakPtCallback	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,SFA-Decomp	
+80066E38	4C	__GXFifoInit	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80066E84	24	__GXFifoReadEnable	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80066EA8	24	__GXFifoReadDisable	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80066ECC	34	__GXFifoLink	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80066F00	30	__GXWriteFifoIntEnable	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80066F30	30	__GXWriteFifoIntReset	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80066F60	8	GXGetCPUFifo	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,pikmin2,mkdd,marioparty5,sms,SFA-Decomp	alt:GXGetCurrentGXThread(3),GXGetGPFifo(1)
+80066F68	26C	GXSetVtxDesc	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800671D4	288	GXSetVtxDescv	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006745C	BC	__GXSetVCD	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80067518	124	__GXCalculateVLim	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006763C	38	GXClearVtxDesc	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80067674	25C	GXSetVtxAttrFmt	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800678D0	280	GXSetVtxAttrFmtv	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80067B50	88	__GXSetVAT	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk	
+80067BD8	44	GXSetArray	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk	
+80067C1C	10	GXInvalidateVtxCache	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80067C2C	280	GXSetTexCoordGen2	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80067EAC	3C	GXSetNumTexGens	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80067EE8	94	GXSetMisc	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80067F7C	5C	GXFlush	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80067FD8	16C	__GXAbort	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068144	80	GXDrawDone	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms	
+800681C4	24	GXPixModeSync	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800681E8	14	GXPokeAlphaMode	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms	
+800681FC	20	GXPokeAlphaRead	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006821C	18	GXPokeAlphaUpdate	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068234	64	GXPokeBlendMode	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068298	18	GXPokeColorUpdate	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800682B0	24	GXPokeDstAlpha	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:GXPeekARGB(1),GXTexModeSync(1)
+800682D4	18	GXPokeDither	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800682EC	20	GXPokeZMode	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006830C	44	GXSetDrawSyncCallback	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms	
+80068350	88	GXTokenInterruptHandler	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms	alt:GXPokeBlendMode(1)
+800683D8	44	GXSetDrawDoneCallback	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006841C	80	GXFinishInterruptHandler	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006849C	74	__GXPEInit	dolphin/gx/GXMisc.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068510	80	__GXSetDirtyState	dolphin/gx/GXGeometry.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:__GXPEInit(2)
+80068590	D0	GXBegin	dolphin/gx/GXGeometry.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068660	88	__GXSendFlushPrim	dolphin/gx/GXGeometry.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800686E8	40	GXSetLineWidth	dolphin/gx/GXGeometry.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068728	40	GXSetPointSize	dolphin/gx/GXGeometry.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068768	48	GXEnableTexOffsets	dolphin/gx/GXGeometry.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800687B0	28	GXSetCullMode	dolphin/gx/GXGeometry.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk	
+800687D8	34	GXSetCoPlanar	dolphin/gx/GXGeometry.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006880C	24	__GXSetGenMode	dolphin/gx/GXGeometry.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80068830	144	GXAdjustForOverscan	dolphin/gx/GXFrameBuf.c	ttyd,marioparty6,mssb-dtk,marioparty5	
+80068974	7C	GXSetDispCopySrc	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800689F0	7C	GXSetTexCopySrc	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:GXSetCopyClamp(2)
+80068A6C	34	GXSetDispCopyDst	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068AA0	130	GXSetTexCopyDst	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068BD0	24	GXSetDispCopyFrame2Field	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068BF4	58	GXSetCopyClamp	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068C4C	238	GXGetYScaleFactor	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,pikmin2,mkdd,fsa,marioparty5,sms	
+80068E84	CC	GXSetDispCopyYScale	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068F50	78	GXSetCopyClear	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80068FC8	208	GXSetCopyFilter	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800691D0	14	GXSetDispCopyGamma	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800691E4	168	GXCopyDisp	dolphin/gx/GXFrameBuf.c	ttyd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006934C	18C	GXCopyTex	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800694D8	38	GXClearBoundingBox	dolphin/gx/GXFrameBuf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80069510	1C	GXInitLightAttn	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:GXSetDispCopyGamma(2)
+8006952C	190	GXInitLightSpot	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,pikmin2,marioparty5,mkgp2-decomp	alt:GXCopyTex(2)
+800696BC	D0	GXInitLightDistAttn	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,pikmin2,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006978C	10	GXInitLightPos	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006979C	1C	GXInitLightDir	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,marioparty5,mkgp2-decomp,SFA-Decomp	
+800697B8	E4	GXInitSpecularDir	dolphin/gx/GXLight.c	pokemon-xd,marioparty6,pikmin2,marioparty5	
+8006989C	C	GXInitLightColor	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800698A8	7C	GXLoadLightObjImm	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80069924	48	GXLoadLightObjIndx?	dolphin/gx/GXLight.c		GUESS: 0x48 after GXLoadLightObjImm; dead-stripped in all refs
+8006996C	E8	GXSetChanAmbColor	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk	
+80069A54	E8	GXSetChanMatColor	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk	
+80069B3C	3C	GXSetNumChans	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80069B78	B0	GXSetChanCtrl	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk	
+80069C28	15C	GXGetTexBufferSize	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80069D84	C8	__GetImageTileCount	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80069E4C	24C	GXInitTexObj	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006A098	48	GXInitTexObjCI	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms	
+8006A0E0	164	GXInitTexObjLOD	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006A244	8	GXGetTexObjFmt	dolphin/gx/GXTexture.c	marioparty6,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:GXInitTexObjTlut(1),GXInitTexObjUserData(1)
+8006A24C	C	GXGetTexObjData	dolphin/gx/GXTexture.c	ttyd	
+8006A258	10	GXGetTexObjWidth	dolphin/gx/GXTexture.c	ttyd,tp,mssb-dtk,sms,SFA-Decomp	
+8006A268	10	GXGetTexObjHeight	dolphin/gx/GXTexture.c	ttyd,tp,mssb-dtk,sms,SFA-Decomp	
+8006A278	8	GXGetTexObjFmt	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,tp,mssb-dtk,sms,SFA-Decomp	
+8006A280	18	GXGetTexObjMipMap	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006A298	17C	GXLoadTexObjPreLoaded	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006A414	54	GXLoadTexObj	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006A468	38	GXInitTlutObj	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006A4A0	98	GXLoadTlut	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006A538	F4	GXInitTexCacheRegion	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006A62C	38	GXInitTlutRegion	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006A664	48	GXInvalidateTexAll	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:GXInitTlutObj(1),GXInitTlutRegion(1)
+8006A6AC	14	GXSetTexRegionCallback	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006A6C0	14	GXSetTlutRegionCallback	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006A6D4	A0	__SetSURegs	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006A774	17C	__GXSetSUTexRegs	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006A8F0	354	__GXSetTmemConfig	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006AC44	6C	GXSetTevIndirect	dolphin/gx/GXBump.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006ACB0	144	GXSetIndTexCoordScale	dolphin/gx/GXBump.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006ADF4	24	GXSetNumIndStages	dolphin/gx/GXBump.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006AE18	48	GXSetTevDirect	dolphin/gx/GXBump.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006AE60	4	__GXUpdateBPMask	dolphin/gx/GXBump.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006AE64	30	__GXSetIndirectMask	dolphin/gx/GXBump.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006AE94	24	__GXFlushTextureState	dolphin/gx/GXBump.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006AEB8	8C	GXSetTevOp	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006AF44	44	GXSetTevColorIn	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006AF88	44	GXSetTevAlphaIn	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006AFCC	68	GXSetTevColorOp	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B034	68	GXSetTevAlphaOp	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B09C	60	GXSetTevColor	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk	
+8006B0FC	64	GXSetTevColorS10	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp	alt:GXSetTevKColor(1),GXSetTevIndWarp(1)
+8006B160	64	GXSetTevKColor	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp	
+8006B1C4	5C	GXSetTevKColorSel	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B220	5C	GXSetTevKAlphaSel	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B27C	48	GXSetTevSwapMode	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:GXSetTevIndRepeat(1)
+8006B2C4	80	GXSetTevSwapModeTable	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:GXSetTevColorIn(2)
+8006B344	44	GXSetAlphaCompare	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B388	8C	GXSetZTexture	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B414	19C	GXSetTevOrder	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B5B0	28	GXSetNumTevStages	dolphin/gx/GXTev.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B5D8	214	GXSetFog	dolphin/gx/GXPixel.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk	
+8006B7EC	124	GXSetFogRangeAdj	dolphin/gx/GXPixel.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B910	54	GXSetBlendMode	dolphin/gx/GXPixel.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B964	2C	GXSetColorUpdate	dolphin/gx/GXPixel.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B990	2C	GXSetAlphaUpdate	dolphin/gx/GXPixel.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B9BC	34	GXSetZMode	dolphin/gx/GXPixel.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006B9F0	34	GXSetZCompLoc	dolphin/gx/GXPixel.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:GXSetNumTevStages(2)
+8006BA24	D4	GXSetPixelFmt	dolphin/gx/GXPixel.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006BAF8	2C	GXSetDither	dolphin/gx/GXPixel.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006BB24	3C	GXSetDstAlpha	dolphin/gx/GXPixel.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006BB60	38	GXSetFieldMask	dolphin/gx/GXPixel.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006BB98	78	GXSetFieldMode	dolphin/gx/GXPixel.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:GXSetZMode(2)
+8006BC10	70	GXCallDisplayList	dolphin/gx/GXDisplayList.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006BC80	174	GXProject	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,marioparty5,mkgp2-decomp,sms	
+8006BDF4	A4	GXSetProjection	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006BE98	8C	GXSetProjectionv	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006BF24	48	GXGetProjectionv	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,marioparty5,mkgp2-decomp	
+8006BF6C	50	GXLoadPosMtxImm	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006BFBC	30	GXLoadPosMtxIndx?	dolphin/gx/GXTransform.c		GUESS: 0x30 after GXLoadPosMtxImm; dead-stripped in all refs
+8006BFEC	50	GXLoadNrmMtxImm	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006C03C	34	GXSetCurrentMtx	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:WriteMTXPS4x3(2)
+8006C070	B4	GXLoadTexMtxImm	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006C124	90	__GXSetViewport	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006C1B4	48	GXSetViewport	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006C1FC	24	GXGetViewportv	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,marioparty5,mkgp2-decomp	alt:WriteMTXPS4x2(2)
+8006C220	78	GXSetScissor	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006C298	40	GXSetScissorBoxOffset	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:GXLoadNrmMtxImm(2)
+8006C2D8	28	GXSetClipMode	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006C300	84	__GXSetMatrixIndex	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006C384	848	GXSetGPMetric	dolphin/gx/GXPerf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006CBCC	10	GXClearGPMetric	dolphin/gx/GXPerf.c	pokemon-xd,tp,pikmin2,mkdd	asm writes __cpReg+4
+8006CBDC	10	TEXGet	dolphin/texPalette/texPalette.c	mssb-dtk,mkgp2-decomp,ttyd(name+size)	asm: lwz 8(r3); slwi 3; add (TPL descriptor getter)
+8006CBEC	D4	TEXGetGXTexObjFromPalette	dolphin/texPalette/texPalette.c		GUESS: calls GXInitTexObj; mssb has it at 0xDC, ours 0xD4
+8006CCC0	108	TEXGetGXTexObjFromPaletteCI	dolphin/texPalette/texPalette.c		GUESS: next texPalette fn (CI variant, calls GXInitTexObjCI?)
+8006CDC8	4	EXI2_Init	dolphin/amcstubs/AmcExi2Stubs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006CDCC	4	EXI2_EnableInterrupts	dolphin/amcstubs/AmcExi2Stubs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006CDD0	8	EXI2_Poll	dolphin/amcstubs/AmcExi2Stubs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006CDD8	8	EXI2_ReadN	dolphin/amcstubs/AmcExi2Stubs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006CDE0	8	EXI2_WriteN	dolphin/amcstubs/AmcExi2Stubs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006CDE8	4	EXI2_Reserve	dolphin/amcstubs/AmcExi2Stubs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006CDEC	4	EXI2_Unreserve	dolphin/amcstubs/AmcExi2Stubs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006CDF0	8	AMC_IsStub	dolphin/amcstubs/AmcExi2Stubs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006CDF8	5C	NETCFG? (fn_8006CDF8 registers NETCFG version)	dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006CE54	3D4		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D228	78		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D2A0	A4		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D344	2C		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D370	3C		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D3AC	70		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D41C	40		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D45C	40		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D49C	40		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D4DC	2C		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D508	2C		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D534	318		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D84C	88		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D8D4	B8		dolphin/netcfg (no public source)		NETCFG lib; refs __NETCONFIG.INF (fn_8006D8D4)
+8006D98C	8	Hu_IsStub	dolphin/odenotstub/odenotstub.c	mkgp2-decomp	low-confidence (tiny, 1 ref)
+8006D994	40	__DVDInitWA	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006D9D4	2E0	__DVDInterruptHandler	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8006DCB4	84	AlarmHandler	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms	alt:AlarmHandler2(1)
+8006DD38	70	AlarmHandlerForTimeout	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006DDA8	110	Read	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006DEB8	80	SeekTwiceBeforeRead	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006DF38	298	DVDLowRead	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E1D0	94	DVDLowSeek	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E264	2C	DVDLowWaitCoverClose	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E290	A4	DVDLowReadDiskID	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E334	8C	DVDLowStopMotor	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E3C0	8C	DVDLowRequestError	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E44C	9C	DVDLowInquiry	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E4E8	98	DVDLowAudioStream	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E580	8C	DVDLowRequestAudioStatus	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E60C	9C	DVDLowAudioBufferConfig	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E6A8	BC	DVDLowReset	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E764	14	DVDLowBreak	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E778	1C	DVDLowClearCallback	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5	
+8006E794	44	__DVDLowSetWAType	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,sms,SFA-Decomp	
+8006E7D8	38	__DVDLowTestAlarm	dolphin/dvd/dvdlow.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:__DVDFSInit(2)
+8006E810	38	__DVDFSInit	dolphin/dvd/dvdfs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006E848	2F4	DVDConvertPathToEntrynum	dolphin/dvd/dvdfs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006EB3C	C8	DVDOpen	dolphin/dvd/dvdfs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006EC04	24	DVDClose	dolphin/dvd/dvdfs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006EC28	160	entryToPath	dolphin/dvd/dvdfs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006ED88	C4	DVDGetCurrentDir	dolphin/dvd/dvdfs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006EE4C	C0	DVDReadAsyncPrio	dolphin/dvd/dvdfs.c	pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006EF0C	30	cbForReadAsync	dolphin/dvd/dvdfs.c	pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006EF3C	4	defaultOptionalCommandChecker	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006EF40	D8	DVDInit	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+8006F018	94	stateReadingFST	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006F0AC	80	cbForStateReadingFST	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,sms,SFA-Decomp	
+8006F12C	AC	cbForStateError	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006F1D8	34	stateTimeout	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006F20C	28	stateGettingError	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006F234	B4	CategorizeError	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006F2E8	264	cbForStateGettingError	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+8006F54C	5C	cbForUnrecoveredError	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+8006F5A8	80	cbForUnrecoveredErrorRetry	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+8006F628	28	stateGoToRetry	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006F650	140	cbForStateGoToRetry	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+8006F790	E0	stateCheckID	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006F870	34	stateCheckID3	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+8006F8A4	34	stateCheckID2a	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:stateCheckID3(2)
+8006F8D8	68	cbForStateCheckID2a	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+8006F940	38	stateCheckID2	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006F978	FC	cbForStateCheckID3	dolphin/dvd/dvd.c	mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	alt:cbForStateCheckID1(4)
+8006FA74	D8	cbForStateCheckID2	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+8006FB4C	F0	cbForStateCheckID3	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+8006FC3C	44	AlarmHandler	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006FC80	D4	stateCoverClosed	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+8006FD54	30	stateCoverClosed_CMD	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006FD84	64	cbForStateCoverClosed	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+8006FDE8	28	stateMotorStopped	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8006FE10	EC	cbForStateMotorStopped	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+8006FEFC	2E8	stateReady	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+800701E4	340	stateBusy	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+80070524	658	cbForStateBusy	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp	
+80070B7C	DC	DVDReadAbsAsyncPrio	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80070C58	D0	DVDReadAbsAsyncForBS	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80070D28	D4	DVDReadDiskID	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80070DFC	BC	DVDCancelStreamAsync	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80070EB8	D0	DVDInquiryAsync	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80070F88	44	DVDReset	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80070FCC	4C	DVDGetCommandBlockStatus	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80071018	AC	DVDGetDriveStatus	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800710C4	10	DVDSetAutoInvalidation	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800710D4	50	DVDResume	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80071124	27C	DVDCancelAsync	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800713A0	AC	DVDCancel	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+8007144C	24	cbForCancelSync	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80071470	138		dolphin/dvd/dvd.c		unknown 0x138 between cbForCancelSync and DVDGetCurrentDiskID; not in refs
+800715A8	2C		dolphin/dvd/dvd.c		unknown 0x2C; not in refs
+800715D4	8	DVDGetCurrentDiskID	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800715DC	F8	DVDCheckDisk	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+800716D4	11C	__DVDPrepareResetAsync	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800717F0	38	__DVDTestAlarm	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:__DVDClearWaitingQueue(2)
+80071828	38	__DVDClearWaitingQueue	dolphin/dvd/dvdqueue.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80071860	68	__DVDPushWaitingQueue	dolphin/dvd/dvdqueue.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800718C8	A0	__DVDPopWaitingQueue	dolphin/dvd/dvdqueue.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80071968	58	__DVDCheckWaitingQueue	dolphin/dvd/dvdqueue.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+800719C0	60	__DVDDequeueWaitingQueue	dolphin/dvd/dvdqueue.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80071A20	11C	ErrorCode2Num	dolphin/dvd/dvderror.c	ttyd,pokemon-xd,marioparty6,tp,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80071B3C	7C	__DVDStoreErrorCode	dolphin/dvd/dvderror.c	ttyd,pokemon-xd,marioparty6,tp,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80071BB8	F8	DVDCompareDiskID	dolphin/dvd/dvdidutils.c	ttyd,pokemon-xd,marioparty6,tp,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80071CB0	30	__DVDPrintFatalMessage	dolphin/dvd/dvdFatal.c	ttyd,marioparty6,tp,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
+80071CE0	D8	cb	dolphin/dvd/fstload.c	ttyd,marioparty6,tp,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80071DB8	168	__fstLoad	dolphin/dvd/fstload.c	ttyd,marioparty6,tp,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
+80071F20	4		avetcp (AVE-TCP 1.27, no public source)		
+80071F24	8		avetcp (AVE-TCP 1.27, no public source)		
+80071F2C	6C		avetcp (AVE-TCP 1.27, no public source)		
+80071F98	4		avetcp (AVE-TCP 1.27, no public source)		
+80071F9C	A4		avetcp (AVE-TCP 1.27, no public source)		
+80072040	4		avetcp (AVE-TCP 1.27, no public source)		
+80072044	4C		avetcp (AVE-TCP 1.27, no public source)		
+80072090	8		avetcp (AVE-TCP 1.27, no public source)		
+80072098	38		avetcp (AVE-TCP 1.27, no public source)		
+800720D0	4		avetcp (AVE-TCP 1.27, no public source)		
+800720D4	19C		avetcp (AVE-TCP 1.27, no public source)		
+80072270	C		avetcp (AVE-TCP 1.27, no public source)		
+8007227C	30		avetcp (AVE-TCP 1.27, no public source)		
+800722AC	4		avetcp (AVE-TCP 1.27, no public source)		
+800722B0	C		avetcp (AVE-TCP 1.27, no public source)		
+800722BC	4		avetcp (AVE-TCP 1.27, no public source)		
+800722C0	70		avetcp (AVE-TCP 1.27, no public source)		
+80072330	8		avetcp (AVE-TCP 1.27, no public source)		
+80072338	8		avetcp (AVE-TCP 1.27, no public source)		
+80072340	60		avetcp (AVE-TCP 1.27, no public source)		
+800723A0	64		avetcp (AVE-TCP 1.27, no public source)		
+80072404	A4		avetcp (AVE-TCP 1.27, no public source)		
+800724A8	9C		avetcp (AVE-TCP 1.27, no public source)		
+80072544	D8		avetcp (AVE-TCP 1.27, no public source)		
+8007261C	108		avetcp (AVE-TCP 1.27, no public source)		
+80072724	8		avetcp (AVE-TCP 1.27, no public source)		
+8007272C	30		avetcp (AVE-TCP 1.27, no public source)		
+8007275C	6C		avetcp (AVE-TCP 1.27, no public source)		
+800727C8	78		avetcp (AVE-TCP 1.27, no public source)		
+80072840	1F4		avetcp (AVE-TCP 1.27, no public source)		
+80072A34	48		avetcp (AVE-TCP 1.27, no public source)		
+80072A7C	4		avetcp (AVE-TCP 1.27, no public source)		
+80072A80	8C		avetcp (AVE-TCP 1.27, no public source)		
+80072B0C	10		avetcp (AVE-TCP 1.27, no public source)		
+80072B1C	98		avetcp (AVE-TCP 1.27, no public source)		
+80072BB4	74		avetcp (AVE-TCP 1.27, no public source)		
+80072C28	DC		avetcp (AVE-TCP 1.27, no public source)		
+80072D04	1C8		avetcp (AVE-TCP 1.27, no public source)		
+80072ECC	30		avetcp (AVE-TCP 1.27, no public source)		
+80072EFC	114		avetcp (AVE-TCP 1.27, no public source)		
+80073010	E4		avetcp (AVE-TCP 1.27, no public source)		
+800730F4	C8		avetcp (AVE-TCP 1.27, no public source)		
+800731BC	10		avetcp (AVE-TCP 1.27, no public source)		
+800731CC	A8		avetcp (AVE-TCP 1.27, no public source)		
+80073274	4		avetcp (AVE-TCP 1.27, no public source)		
+80073278	2C		avetcp (AVE-TCP 1.27, no public source)		
+800732A4	4		avetcp (AVE-TCP 1.27, no public source)		
+800732A8	14		avetcp (AVE-TCP 1.27, no public source)		
+800732BC	4		avetcp (AVE-TCP 1.27, no public source)		
+800732C0	84		avetcp (AVE-TCP 1.27, no public source)		
+80073344	4		avetcp (AVE-TCP 1.27, no public source)		
+80073348	78		avetcp (AVE-TCP 1.27, no public source)		
+800733C0	4		avetcp (AVE-TCP 1.27, no public source)		
+800733C4	48		avetcp (AVE-TCP 1.27, no public source)		
+8007340C	4		avetcp (AVE-TCP 1.27, no public source)		
+80073410	28		avetcp (AVE-TCP 1.27, no public source)		
+80073438	4		avetcp (AVE-TCP 1.27, no public source)		
+8007343C	44		avetcp (AVE-TCP 1.27, no public source)		
+80073480	4		avetcp (AVE-TCP 1.27, no public source)		
+80073484	34		avetcp (AVE-TCP 1.27, no public source)		
+800734B8	4		avetcp (AVE-TCP 1.27, no public source)		
+800734BC	2C		avetcp (AVE-TCP 1.27, no public source)		
+800734E8	4		avetcp (AVE-TCP 1.27, no public source)		
+800734EC	18		avetcp (AVE-TCP 1.27, no public source)		
+80073504	10		avetcp (AVE-TCP 1.27, no public source)		
+80073514	80		avetcp (AVE-TCP 1.27, no public source)		
+80073594	4		avetcp (AVE-TCP 1.27, no public source)		
+80073598	18		avetcp (AVE-TCP 1.27, no public source)		
+800735B0	30		avetcp (AVE-TCP 1.27, no public source)		
+800735E0	AC		avetcp (AVE-TCP 1.27, no public source)		
+8007368C	28		avetcp (AVE-TCP 1.27, no public source)		
+800736B4	C		avetcp (AVE-TCP 1.27, no public source)		
+800736C0	180		avetcp (AVE-TCP 1.27, no public source)		
+80073840	60		avetcp (AVE-TCP 1.27, no public source)		
+800738A0	38		avetcp (AVE-TCP 1.27, no public source)		
+800738D8	4C		avetcp (AVE-TCP 1.27, no public source)		
+80073924	9C		avetcp (AVE-TCP 1.27, no public source)		
+800739C0	3F4		avetcp (AVE-TCP 1.27, no public source)		
+80073DB4	44		avetcp (AVE-TCP 1.27, no public source)		
+80073DF8	54		avetcp (AVE-TCP 1.27, no public source)		
+80073E4C	30		avetcp (AVE-TCP 1.27, no public source)		
+80073E7C	AC		avetcp (AVE-TCP 1.27, no public source)		
+80073F28	15C		avetcp (AVE-TCP 1.27, no public source)		
+80074084	50		avetcp (AVE-TCP 1.27, no public source)		
+800740D4	B4		avetcp (AVE-TCP 1.27, no public source)		
+80074188	20		avetcp (AVE-TCP 1.27, no public source)		
+800741A8	20		avetcp (AVE-TCP 1.27, no public source)		
+800741C8	C8		avetcp (AVE-TCP 1.27, no public source)		
+80074290	10C		avetcp (AVE-TCP 1.27, no public source)		
+8007439C	30		avetcp (AVE-TCP 1.27, no public source)		
+800743CC	F4		avetcp (AVE-TCP 1.27, no public source)		
+800744C0	48		avetcp (AVE-TCP 1.27, no public source)		
+80074508	20		avetcp (AVE-TCP 1.27, no public source)		
+80074528	20		avetcp (AVE-TCP 1.27, no public source)		
+80074548	24		avetcp (AVE-TCP 1.27, no public source)		
+8007456C	3C		avetcp (AVE-TCP 1.27, no public source)		
+800745A8	20		avetcp (AVE-TCP 1.27, no public source)		
+800745C8	4C		avetcp (AVE-TCP 1.27, no public source)		
+80074614	E4		avetcp (AVE-TCP 1.27, no public source)		
+800746F8	7C		avetcp (AVE-TCP 1.27, no public source)		
+80074774	20		avetcp (AVE-TCP 1.27, no public source)		
+80074794	EC		avetcp (AVE-TCP 1.27, no public source)		
+80074880	20		avetcp (AVE-TCP 1.27, no public source)		
+800748A0	20		avetcp (AVE-TCP 1.27, no public source)		
+800748C0	20		avetcp (AVE-TCP 1.27, no public source)		
+800748E0	20		avetcp (AVE-TCP 1.27, no public source)		
+80074900	20		avetcp (AVE-TCP 1.27, no public source)		
+80074920	20		avetcp (AVE-TCP 1.27, no public source)		
+80074940	20		avetcp (AVE-TCP 1.27, no public source)		
+80074960	20		avetcp (AVE-TCP 1.27, no public source)		
+80074980	88		avetcp (AVE-TCP 1.27, no public source)		
+80074A08	1A4		avetcp (AVE-TCP 1.27, no public source)		
+80074BAC	2C		avetcp (AVE-TCP 1.27, no public source)		
+80074BD8	B8		avetcp (AVE-TCP 1.27, no public source)		
+80074C90	4		avetcp (AVE-TCP 1.27, no public source)		
+80074C94	10		avetcp (AVE-TCP 1.27, no public source)		
+80074CA4	38		avetcp (AVE-TCP 1.27, no public source)		
+80074CDC	4		avetcp (AVE-TCP 1.27, no public source)		
+80074CE0	24		avetcp (AVE-TCP 1.27, no public source)		
+80074D04	70		avetcp (AVE-TCP 1.27, no public source)		
+80074D74	18C		avetcp (AVE-TCP 1.27, no public source)		
+80074F00	1C0		avetcp (AVE-TCP 1.27, no public source)		
+800750C0	14C		avetcp (AVE-TCP 1.27, no public source)		
+8007520C	1E0		avetcp (AVE-TCP 1.27, no public source)		
+800753EC	24C		avetcp (AVE-TCP 1.27, no public source)		
+80075638	FC		avetcp (AVE-TCP 1.27, no public source)		
+80075734	C8		avetcp (AVE-TCP 1.27, no public source)		
+800757FC	100		avetcp (AVE-TCP 1.27, no public source)		
+800758FC	100		avetcp (AVE-TCP 1.27, no public source)		
+800759FC	78	ppp_term	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+80075A74	F8	ppp_init	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+80075B6C	48		avetcp (AVE-TCP 1.27, no public source)		
+80075BB4	8C		avetcp (AVE-TCP 1.27, no public source)		
+80075C40	20		avetcp (AVE-TCP 1.27, no public source)		
+80075C60	EC	ppp_stop	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+80075D4C	D8	ppp_start	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+80075E24	17C	ppp_stat	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+80075FA0	1AC		avetcp (AVE-TCP 1.27, no public source)		
+8007614C	6C		avetcp (AVE-TCP 1.27, no public source)		
+800761B8	104		avetcp (AVE-TCP 1.27, no public source)		
+800762BC	8DC		avetcp (AVE-TCP 1.27, no public source)		
+80076B98	28		avetcp (AVE-TCP 1.27, no public source)		
+80076BC0	2C		avetcp (AVE-TCP 1.27, no public source)		
+80076BEC	134		avetcp (AVE-TCP 1.27, no public source)		
+80076D20	140		avetcp (AVE-TCP 1.27, no public source)		
+80076E60	28		avetcp (AVE-TCP 1.27, no public source)		
+80076E88	34		avetcp (AVE-TCP 1.27, no public source)		
+80076EBC	228		avetcp (AVE-TCP 1.27, no public source)		
+800770E4	A4		avetcp (AVE-TCP 1.27, no public source)		
+80077188	50		avetcp (AVE-TCP 1.27, no public source)		
+800771D8	F8		avetcp (AVE-TCP 1.27, no public source)		
+800772D0	3F0		avetcp (AVE-TCP 1.27, no public source)		
+800776C0	334		avetcp (AVE-TCP 1.27, no public source)		
+800779F4	148		avetcp (AVE-TCP 1.27, no public source)		
+80077B3C	34		avetcp (AVE-TCP 1.27, no public source)		
+80077B70	4C		avetcp (AVE-TCP 1.27, no public source)		
+80077BBC	140		avetcp (AVE-TCP 1.27, no public source)		
+80077CFC	F4		avetcp (AVE-TCP 1.27, no public source)		
+80077DF0	F4		avetcp (AVE-TCP 1.27, no public source)		
+80077EE4	8C		avetcp (AVE-TCP 1.27, no public source)		
+80077F70	24		avetcp (AVE-TCP 1.27, no public source)		
+80077F94	24		avetcp (AVE-TCP 1.27, no public source)		
+80077FB8	50		avetcp (AVE-TCP 1.27, no public source)		
+80078008	38		avetcp (AVE-TCP 1.27, no public source)		
+80078040	80		avetcp (AVE-TCP 1.27, no public source)		
+800780C0	44		avetcp (AVE-TCP 1.27, no public source)		
+80078104	68		avetcp (AVE-TCP 1.27, no public source)		
+8007816C	88		avetcp (AVE-TCP 1.27, no public source)		
+800781F4	B8		avetcp (AVE-TCP 1.27, no public source)		
+800782AC	110		avetcp (AVE-TCP 1.27, no public source)		
+800783BC	FC		avetcp (AVE-TCP 1.27, no public source)		
+800784B8	110		avetcp (AVE-TCP 1.27, no public source)		
+800785C8	190		avetcp (AVE-TCP 1.27, no public source)		
+80078758	A08		avetcp (AVE-TCP 1.27, no public source)		
+80079160	58		avetcp (AVE-TCP 1.27, no public source)		
+800791B8	74		avetcp (AVE-TCP 1.27, no public source)		
+8007922C	154		avetcp (AVE-TCP 1.27, no public source)		
+80079380	24		avetcp (AVE-TCP 1.27, no public source)		
+800793A4	8		avetcp (AVE-TCP 1.27, no public source)		
+800793AC	4		avetcp (AVE-TCP 1.27, no public source)		
+800793B0	6C		avetcp (AVE-TCP 1.27, no public source)		
+8007941C	78		avetcp (AVE-TCP 1.27, no public source)		
+80079494	C4		avetcp (AVE-TCP 1.27, no public source)		
+80079558	90		avetcp (AVE-TCP 1.27, no public source)		
+800795E8	174		avetcp (AVE-TCP 1.27, no public source)		
+8007975C	17C		avetcp (AVE-TCP 1.27, no public source)		
+800798D8	1D4		avetcp (AVE-TCP 1.27, no public source)		
+80079AAC	1EC		avetcp (AVE-TCP 1.27, no public source)		
+80079C98	7C		avetcp (AVE-TCP 1.27, no public source)		
+80079D14	38		avetcp (AVE-TCP 1.27, no public source)		
+80079D4C	38		avetcp (AVE-TCP 1.27, no public source)		
+80079D84	38		avetcp (AVE-TCP 1.27, no public source)		
+80079DBC	38		avetcp (AVE-TCP 1.27, no public source)		
+80079DF4	38		avetcp (AVE-TCP 1.27, no public source)		
+80079E2C	38		avetcp (AVE-TCP 1.27, no public source)		
+80079E64	48		avetcp (AVE-TCP 1.27, no public source)		
+80079EAC	28		avetcp (AVE-TCP 1.27, no public source)		
+80079ED4	10		avetcp (AVE-TCP 1.27, no public source)		
+80079EE4	AC		avetcp (AVE-TCP 1.27, no public source)		
+80079F90	38		avetcp (AVE-TCP 1.27, no public source)		
+80079FC8	24		avetcp (AVE-TCP 1.27, no public source)		
+80079FEC	80		avetcp (AVE-TCP 1.27, no public source)		
+8007A06C	18C		avetcp (AVE-TCP 1.27, no public source)		
+8007A1F8	1C0		avetcp (AVE-TCP 1.27, no public source)		
+8007A3B8	14C		avetcp (AVE-TCP 1.27, no public source)		
+8007A504	18C		avetcp (AVE-TCP 1.27, no public source)		
+8007A690	5F0		avetcp (AVE-TCP 1.27, no public source)		
+8007AC80	FC		avetcp (AVE-TCP 1.27, no public source)		
+8007AD7C	C8		avetcp (AVE-TCP 1.27, no public source)		
+8007AE44	1A4		avetcp (AVE-TCP 1.27, no public source)		
+8007AFE8	C0		avetcp (AVE-TCP 1.27, no public source)		
+8007B0A8	1A8		avetcp (AVE-TCP 1.27, no public source)		
+8007B250	244		avetcp (AVE-TCP 1.27, no public source)		
+8007B494	4		avetcp (AVE-TCP 1.27, no public source)		
+8007B498	140		avetcp (AVE-TCP 1.27, no public source)		
+8007B5D8	68		avetcp (AVE-TCP 1.27, no public source)		
+8007B640	50		avetcp (AVE-TCP 1.27, no public source)		
+8007B690	24		avetcp (AVE-TCP 1.27, no public source)		
+8007B6B4	10		avetcp (AVE-TCP 1.27, no public source)		
+8007B6C4	A4		avetcp (AVE-TCP 1.27, no public source)		
+8007B768	15C		avetcp (AVE-TCP 1.27, no public source)		
+8007B8C4	174		avetcp (AVE-TCP 1.27, no public source)		
+8007BA38	184		avetcp (AVE-TCP 1.27, no public source)		
+8007BBBC	1EC		avetcp (AVE-TCP 1.27, no public source)		
+8007BDA8	438		avetcp (AVE-TCP 1.27, no public source)		
+8007C1E0	AC		avetcp (AVE-TCP 1.27, no public source)		
+8007C28C	1D0		avetcp (AVE-TCP 1.27, no public source)		
+8007C45C	C0		avetcp (AVE-TCP 1.27, no public source)		
+8007C51C	28		avetcp (AVE-TCP 1.27, no public source)		
+8007C544	2C		avetcp (AVE-TCP 1.27, no public source)		
+8007C570	64		avetcp (AVE-TCP 1.27, no public source)		
+8007C5D4	6C		avetcp (AVE-TCP 1.27, no public source)		
+8007C640	40		avetcp (AVE-TCP 1.27, no public source)		
+8007C680	E0		avetcp (AVE-TCP 1.27, no public source)		
+8007C760	34		avetcp (AVE-TCP 1.27, no public source)		
+8007C794	8		avetcp (AVE-TCP 1.27, no public source)		
+8007C79C	44		avetcp (AVE-TCP 1.27, no public source)		
+8007C7E0	18C		avetcp (AVE-TCP 1.27, no public source)		
+8007C96C	F0		avetcp (AVE-TCP 1.27, no public source)		
+8007CA5C	40		avetcp (AVE-TCP 1.27, no public source)		
+8007CA9C	AF4		avetcp (AVE-TCP 1.27, no public source)		
+8007D590	20		avetcp (AVE-TCP 1.27, no public source)		
+8007D5B0	2C		avetcp (AVE-TCP 1.27, no public source)		
+8007D5DC	14		avetcp (AVE-TCP 1.27, no public source)		
+8007D5F0	24		avetcp (AVE-TCP 1.27, no public source)		
+8007D614	28		avetcp (AVE-TCP 1.27, no public source)		
+8007D63C	2C		avetcp (AVE-TCP 1.27, no public source)		
+8007D668	118		avetcp (AVE-TCP 1.27, no public source)		
+8007D780	134		avetcp (AVE-TCP 1.27, no public source)		
+8007D8B4	28		avetcp (AVE-TCP 1.27, no public source)		
+8007D8DC	2C		avetcp (AVE-TCP 1.27, no public source)		
+8007D908	180		avetcp (AVE-TCP 1.27, no public source)		
+8007DA88	B0		avetcp (AVE-TCP 1.27, no public source)		
+8007DB38	80		avetcp (AVE-TCP 1.27, no public source)		
+8007DBB8	70		avetcp (AVE-TCP 1.27, no public source)		
+8007DC28	32C		avetcp (AVE-TCP 1.27, no public source)		
+8007DF54	104		avetcp (AVE-TCP 1.27, no public source)		
+8007E058	C8		avetcp (AVE-TCP 1.27, no public source)		
+8007E120	34		avetcp (AVE-TCP 1.27, no public source)		
+8007E154	80		avetcp (AVE-TCP 1.27, no public source)		
+8007E1D4	40		avetcp (AVE-TCP 1.27, no public source)		
+8007E214	74		avetcp (AVE-TCP 1.27, no public source)		
+8007E288	90		avetcp (AVE-TCP 1.27, no public source)		
+8007E318	D4		avetcp (AVE-TCP 1.27, no public source)		
+8007E3EC	13C		avetcp (AVE-TCP 1.27, no public source)		
+8007E528	7C		avetcp (AVE-TCP 1.27, no public source)		
+8007E5A4	90		avetcp (AVE-TCP 1.27, no public source)		
+8007E634	C8		avetcp (AVE-TCP 1.27, no public source)		
+8007E6FC	194		avetcp (AVE-TCP 1.27, no public source)		
+8007E890	194		avetcp (AVE-TCP 1.27, no public source)		
+8007EA24	808		avetcp (AVE-TCP 1.27, no public source)		
+8007F22C	718		avetcp (AVE-TCP 1.27, no public source)		
+8007F944	8		avetcp (AVE-TCP 1.27, no public source)		
+8007F94C	D4		avetcp (AVE-TCP 1.27, no public source)		
+8007FA20	28		avetcp (AVE-TCP 1.27, no public source)		
+8007FA48	2C		avetcp (AVE-TCP 1.27, no public source)		
+8007FA74	10		avetcp (AVE-TCP 1.27, no public source)		
+8007FA84	7C		avetcp (AVE-TCP 1.27, no public source)		
+8007FB00	CC		avetcp (AVE-TCP 1.27, no public source)		
+8007FBCC	6C		avetcp (AVE-TCP 1.27, no public source)		
+8007FC38	24		avetcp (AVE-TCP 1.27, no public source)		
+8007FC5C	90		avetcp (AVE-TCP 1.27, no public source)		
+8007FCEC	1A4		avetcp (AVE-TCP 1.27, no public source)		
+8007FE90	1A4		avetcp (AVE-TCP 1.27, no public source)		
+80080034	374		avetcp (AVE-TCP 1.27, no public source)		
+800803A8	644		avetcp (AVE-TCP 1.27, no public source)		
+800809EC	144		avetcp (AVE-TCP 1.27, no public source)		
+80080B30	A4		avetcp (AVE-TCP 1.27, no public source)		
+80080BD4	88		avetcp (AVE-TCP 1.27, no public source)		
+80080C5C	2FC		avetcp (AVE-TCP 1.27, no public source)		
+80080F58	B4		avetcp (AVE-TCP 1.27, no public source)		
+8008100C	40C		avetcp (AVE-TCP 1.27, no public source)		
+80081418	30		avetcp (AVE-TCP 1.27, no public source)		
+80081448	58		avetcp (AVE-TCP 1.27, no public source)		
+800814A0	6C		avetcp (AVE-TCP 1.27, no public source)		
+8008150C	2E0		avetcp (AVE-TCP 1.27, no public source)		
+800817EC	54		avetcp (AVE-TCP 1.27, no public source)		
+80081840	9C		avetcp (AVE-TCP 1.27, no public source)		
+800818DC	10		avetcp (AVE-TCP 1.27, no public source)		
+800818EC	10		avetcp (AVE-TCP 1.27, no public source)		
+800818FC	10		avetcp (AVE-TCP 1.27, no public source)		
+8008190C	2EC		avetcp (AVE-TCP 1.27, no public source)		
+80081BF8	4C		avetcp (AVE-TCP 1.27, no public source)		
+80081C44	48		avetcp (AVE-TCP 1.27, no public source)		
+80081C8C	114		avetcp (AVE-TCP 1.27, no public source)		
+80081DA0	434		avetcp (AVE-TCP 1.27, no public source)		
+800821D4	60		avetcp (AVE-TCP 1.27, no public source)		
+80082234	20		avetcp (AVE-TCP 1.27, no public source)		
+80082254	20		avetcp (AVE-TCP 1.27, no public source)		
+80082274	20		avetcp (AVE-TCP 1.27, no public source)		
+80082294	B0		avetcp (AVE-TCP 1.27, no public source)		
+80082344	20		avetcp (AVE-TCP 1.27, no public source)		
+80082364	20		avetcp (AVE-TCP 1.27, no public source)		
+80082384	158		avetcp (AVE-TCP 1.27, no public source)		
+800824DC	274		avetcp (AVE-TCP 1.27, no public source)		
+80082750	E8		avetcp (AVE-TCP 1.27, no public source)		
+80082838	2C4		avetcp (AVE-TCP 1.27, no public source)		
+80082AFC	138		avetcp (AVE-TCP 1.27, no public source)		
+80082C34	188		avetcp (AVE-TCP 1.27, no public source)		
+80082DBC	1B4		avetcp (AVE-TCP 1.27, no public source)		
+80082F70	160		avetcp (AVE-TCP 1.27, no public source)		
+800830D0	EC		avetcp (AVE-TCP 1.27, no public source)		
+800831BC	DC		avetcp (AVE-TCP 1.27, no public source)		
+80083298	A0		avetcp (AVE-TCP 1.27, no public source)		
+80083338	88		avetcp (AVE-TCP 1.27, no public source)		
+800833C0	28C		avetcp (AVE-TCP 1.27, no public source)		
+8008364C	64		avetcp (AVE-TCP 1.27, no public source)		
+800836B0	34		avetcp (AVE-TCP 1.27, no public source)		
+800836E4	20		avetcp (AVE-TCP 1.27, no public source)		
+80083704	20		avetcp (AVE-TCP 1.27, no public source)		
+80083724	90	dix_term	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+800837B4	1D8	dix_init	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8008398C	27C		avetcp (AVE-TCP 1.27, no public source)		
+80083C08	270		avetcp (AVE-TCP 1.27, no public source)		
+80083E78	94		avetcp (AVE-TCP 1.27, no public source)		
+80083F0C	AC		avetcp (AVE-TCP 1.27, no public source)		
+80083FB8	158		avetcp (AVE-TCP 1.27, no public source)		
+80084110	DC		avetcp (AVE-TCP 1.27, no public source)		
+800841EC	F0		avetcp (AVE-TCP 1.27, no public source)		
+800842DC	A0		avetcp (AVE-TCP 1.27, no public source)		
+8008437C	50		avetcp (AVE-TCP 1.27, no public source)		
+800843CC	CC		avetcp (AVE-TCP 1.27, no public source)		
+80084498	25C		avetcp (AVE-TCP 1.27, no public source)		
+800846F4	10C		avetcp (AVE-TCP 1.27, no public source)		
+80084800	9C		avetcp (AVE-TCP 1.27, no public source)		
+8008489C	54		avetcp (AVE-TCP 1.27, no public source)		
+800848F0	AC		avetcp (AVE-TCP 1.27, no public source)		
+8008499C	88		avetcp (AVE-TCP 1.27, no public source)		
+80084A24	6C		avetcp (AVE-TCP 1.27, no public source)		
+80084A90	30		avetcp (AVE-TCP 1.27, no public source)		
+80084AC0	70		avetcp (AVE-TCP 1.27, no public source)		
+80084B30	8C		avetcp (AVE-TCP 1.27, no public source)		
+80084BBC	88		avetcp (AVE-TCP 1.27, no public source)		
+80084C44	84		avetcp (AVE-TCP 1.27, no public source)		
+80084CC8	9C		avetcp (AVE-TCP 1.27, no public source)		
+80084D64	9C		avetcp (AVE-TCP 1.27, no public source)		
+80084E00	84		avetcp (AVE-TCP 1.27, no public source)		
+80084E84	80		avetcp (AVE-TCP 1.27, no public source)		
+80084F04	50		avetcp (AVE-TCP 1.27, no public source)		
+80084F54	BC		avetcp (AVE-TCP 1.27, no public source)		
+80085010	80		avetcp (AVE-TCP 1.27, no public source)		
+80085090	7C		avetcp (AVE-TCP 1.27, no public source)		
+8008510C	7C		avetcp (AVE-TCP 1.27, no public source)		
+80085188	60		avetcp (AVE-TCP 1.27, no public source)		
+800851E8	60		avetcp (AVE-TCP 1.27, no public source)		
+80085248	60		avetcp (AVE-TCP 1.27, no public source)		
+800852A8	60		avetcp (AVE-TCP 1.27, no public source)		
+80085308	114		avetcp (AVE-TCP 1.27, no public source)		
+8008541C	A4	dns_term	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+800854C0	1F4	dns_init	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+800856B4	68	dns_close	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8008571C	22C	dns_get_addr	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+80085948	4D8	dns_open_addr	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+80085E20	178	dns_set_server	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+80085F98	A4		avetcp (AVE-TCP 1.27, no public source)		
+8008603C	1E4		avetcp (AVE-TCP 1.27, no public source)		
+80086220	178		avetcp (AVE-TCP 1.27, no public source)		
+80086398	78		avetcp (AVE-TCP 1.27, no public source)		
+80086410	108		avetcp (AVE-TCP 1.27, no public source)		
+80086518	198		avetcp (AVE-TCP 1.27, no public source)		
+800866B0	90		avetcp (AVE-TCP 1.27, no public source)		
+80086740	C0		avetcp (AVE-TCP 1.27, no public source)		
+80086800	BC		avetcp (AVE-TCP 1.27, no public source)		
+800868BC	A0		avetcp (AVE-TCP 1.27, no public source)		
+8008695C	17C		avetcp (AVE-TCP 1.27, no public source)		
+80086AD8	308		avetcp (AVE-TCP 1.27, no public source)		
+80086DE0	DC		avetcp (AVE-TCP 1.27, no public source)		
+80086EBC	CC		avetcp (AVE-TCP 1.27, no public source)		
+80086F88	F8		avetcp (AVE-TCP 1.27, no public source)		
+80087080	D4		avetcp (AVE-TCP 1.27, no public source)		
+80087154	90		avetcp (AVE-TCP 1.27, no public source)		
+800871E4	128		avetcp (AVE-TCP 1.27, no public source)		
+8008730C	D0		avetcp (AVE-TCP 1.27, no public source)		
+800873DC	F8		avetcp (AVE-TCP 1.27, no public source)		
+800874D4	170		avetcp (AVE-TCP 1.27, no public source)		
+80087644	90		avetcp (AVE-TCP 1.27, no public source)		
+800876D4	230		avetcp (AVE-TCP 1.27, no public source)		
+80087904	15C		avetcp (AVE-TCP 1.27, no public source)		
+80087A60	DC		avetcp (AVE-TCP 1.27, no public source)		
+80087B3C	68		avetcp (AVE-TCP 1.27, no public source)		
+80087BA4	164		avetcp (AVE-TCP 1.27, no public source)		
+80087D08	314		avetcp (AVE-TCP 1.27, no public source)		
+8008801C	190		avetcp (AVE-TCP 1.27, no public source)		
+800881AC	138		avetcp (AVE-TCP 1.27, no public source)		
+800882E4	3F0		avetcp (AVE-TCP 1.27, no public source)		
+800886D4	208		avetcp (AVE-TCP 1.27, no public source)		
+800888DC	154		avetcp (AVE-TCP 1.27, no public source)		
+80088A30	84		avetcp (AVE-TCP 1.27, no public source)		
+80088AB4	6C		avetcp (AVE-TCP 1.27, no public source)		
+80088B20	F8		avetcp (AVE-TCP 1.27, no public source)		
+80088C18	68		avetcp (AVE-TCP 1.27, no public source)		
+80088C80	78		avetcp (AVE-TCP 1.27, no public source)		
+80088CF8	60		avetcp (AVE-TCP 1.27, no public source)		
+80088D58	68		avetcp (AVE-TCP 1.27, no public source)		
+80088DC0	90		avetcp (AVE-TCP 1.27, no public source)		
+80088E50	DC		avetcp (AVE-TCP 1.27, no public source)		
+80088F2C	48		avetcp (AVE-TCP 1.27, no public source)		
+80088F74	9C		avetcp (AVE-TCP 1.27, no public source)		
+80089010	508		avetcp (AVE-TCP 1.27, no public source)		
+80089518	42C		avetcp (AVE-TCP 1.27, no public source)		
+80089944	CC		avetcp (AVE-TCP 1.27, no public source)		
+80089A10	4B8		avetcp (AVE-TCP 1.27, no public source)		
+80089EC8	B4		avetcp (AVE-TCP 1.27, no public source)		
+80089F7C	3C		avetcp (AVE-TCP 1.27, no public source)		
+80089FB8	88		avetcp (AVE-TCP 1.27, no public source)		
+8008A040	70		avetcp (AVE-TCP 1.27, no public source)		
+8008A0B0	124		avetcp (AVE-TCP 1.27, no public source)		
+8008A1D4	80		avetcp (AVE-TCP 1.27, no public source)		
+8008A254	48		avetcp (AVE-TCP 1.27, no public source)		
+8008A29C	74		avetcp (AVE-TCP 1.27, no public source)		
+8008A310	11C		avetcp (AVE-TCP 1.27, no public source)		
+8008A42C	50		avetcp (AVE-TCP 1.27, no public source)		
+8008A47C	BC		avetcp (AVE-TCP 1.27, no public source)		
+8008A538	194		avetcp (AVE-TCP 1.27, no public source)		
+8008A6CC	2B4		avetcp (AVE-TCP 1.27, no public source)		
+8008A980	2E4		avetcp (AVE-TCP 1.27, no public source)		
+8008AC64	34		avetcp (AVE-TCP 1.27, no public source)		
+8008AC98	138		avetcp (AVE-TCP 1.27, no public source)		
+8008ADD0	128		avetcp (AVE-TCP 1.27, no public source)		
+8008AEF8	2A4		avetcp (AVE-TCP 1.27, no public source)		
+8008B19C	94		avetcp (AVE-TCP 1.27, no public source)		
+8008B230	20		avetcp (AVE-TCP 1.27, no public source)		
+8008B250	88		avetcp (AVE-TCP 1.27, no public source)		
+8008B2D8	18		avetcp (AVE-TCP 1.27, no public source)		
+8008B2F0	5C		avetcp (AVE-TCP 1.27, no public source)		
+8008B34C	48		avetcp (AVE-TCP 1.27, no public source)		
+8008B394	28		avetcp (AVE-TCP 1.27, no public source)		
+8008B3BC	4C		avetcp (AVE-TCP 1.27, no public source)		
+8008B408	A0		avetcp (AVE-TCP 1.27, no public source)		
+8008B4A8	5E8		avetcp (AVE-TCP 1.27, no public source)		
+8008BA90	378		avetcp (AVE-TCP 1.27, no public source)		
+8008BE08	140		avetcp (AVE-TCP 1.27, no public source)		
+8008BF48	110		avetcp (AVE-TCP 1.27, no public source)		
+8008C058	1C4		avetcp (AVE-TCP 1.27, no public source)		
+8008C21C	2D4		avetcp (AVE-TCP 1.27, no public source)		
+8008C4F0	EC		avetcp (AVE-TCP 1.27, no public source)		
+8008C5DC	60		avetcp (AVE-TCP 1.27, no public source)		
+8008C63C	B0		avetcp (AVE-TCP 1.27, no public source)		
+8008C6EC	7C		avetcp (AVE-TCP 1.27, no public source)		
+8008C768	7C		avetcp (AVE-TCP 1.27, no public source)		
+8008C7E4	2D0		avetcp (AVE-TCP 1.27, no public source)		
+8008CAB4	5E4		avetcp (AVE-TCP 1.27, no public source)		
+8008D098	5C		avetcp (AVE-TCP 1.27, no public source)		
+8008D0F4	1A8		avetcp (AVE-TCP 1.27, no public source)		
+8008D29C	E0		avetcp (AVE-TCP 1.27, no public source)		
+8008D37C	50		avetcp (AVE-TCP 1.27, no public source)		
+8008D3CC	13C		avetcp (AVE-TCP 1.27, no public source)		
+8008D508	1B8		avetcp (AVE-TCP 1.27, no public source)		
+8008D6C0	408		avetcp (AVE-TCP 1.27, no public source)		
+8008DAC8	68C		avetcp (AVE-TCP 1.27, no public source)		
+8008E154	58C		avetcp (AVE-TCP 1.27, no public source)		
+8008E6E0	34		avetcp (AVE-TCP 1.27, no public source)		
+8008E714	218		avetcp (AVE-TCP 1.27, no public source)		
+8008E92C	230		avetcp (AVE-TCP 1.27, no public source)		
+8008EB5C	20		avetcp (AVE-TCP 1.27, no public source)		
+8008EB7C	20		avetcp (AVE-TCP 1.27, no public source)		
+8008EB9C	110		avetcp (AVE-TCP 1.27, no public source)		
+8008ECAC	138		avetcp (AVE-TCP 1.27, no public source)		
+8008EDE4	16C		avetcp (AVE-TCP 1.27, no public source)		
+8008EF50	16C		avetcp (AVE-TCP 1.27, no public source)		
+8008F0BC	16C		avetcp (AVE-TCP 1.27, no public source)		
+8008F228	194		avetcp (AVE-TCP 1.27, no public source)		
+8008F3BC	184		avetcp (AVE-TCP 1.27, no public source)		
+8008F540	188		avetcp (AVE-TCP 1.27, no public source)		
+8008F6C8	1A4		avetcp (AVE-TCP 1.27, no public source)		
+8008F86C	148		avetcp (AVE-TCP 1.27, no public source)		
+8008F9B4	D0		avetcp (AVE-TCP 1.27, no public source)		
+8008FA84	148		avetcp (AVE-TCP 1.27, no public source)		
+8008FBCC	48		avetcp (AVE-TCP 1.27, no public source)		
+8008FC14	64		avetcp (AVE-TCP 1.27, no public source)		
+8008FC78	54		avetcp (AVE-TCP 1.27, no public source)		
+8008FCCC	54		avetcp (AVE-TCP 1.27, no public source)		
+8008FD20	38		avetcp (AVE-TCP 1.27, no public source)		
+8008FD58	148		avetcp (AVE-TCP 1.27, no public source)		
+8008FEA0	1C		avetcp (AVE-TCP 1.27, no public source)		
+8008FEBC	148		avetcp (AVE-TCP 1.27, no public source)		
+80090004	44		avetcp (AVE-TCP 1.27, no public source)		
+80090048	1BC		avetcp (AVE-TCP 1.27, no public source)		
+80090204	1A4		avetcp (AVE-TCP 1.27, no public source)		
+800903A8	1A4		avetcp (AVE-TCP 1.27, no public source)		
+8009054C	40		avetcp (AVE-TCP 1.27, no public source)		
+8009058C	10C		avetcp (AVE-TCP 1.27, no public source)		
+80090698	1B8		avetcp (AVE-TCP 1.27, no public source)		
+80090850	198		avetcp (AVE-TCP 1.27, no public source)		
+800909E8	4C		avetcp (AVE-TCP 1.27, no public source)		
+80090A34	1B0		avetcp (AVE-TCP 1.27, no public source)		
+80090BE4	24		avetcp (AVE-TCP 1.27, no public source)		
+80090C08	2FC		avetcp (AVE-TCP 1.27, no public source)		
+80090F04	B4		avetcp (AVE-TCP 1.27, no public source)		
+80090FB8	A0		avetcp (AVE-TCP 1.27, no public source)		
+80091058	148		avetcp (AVE-TCP 1.27, no public source)		
+800911A0	264		avetcp (AVE-TCP 1.27, no public source)		
+80091404	170		avetcp (AVE-TCP 1.27, no public source)		
+80091574	150		avetcp (AVE-TCP 1.27, no public source)		
+800916C4	10C		avetcp (AVE-TCP 1.27, no public source)		
+800917D0	C0		avetcp (AVE-TCP 1.27, no public source)		
+80091890	4D0		avetcp (AVE-TCP 1.27, no public source)		
+80091D60	F4		avetcp (AVE-TCP 1.27, no public source)		
+80091E54	D0		avetcp (AVE-TCP 1.27, no public source)		
+80091F24	194		avetcp (AVE-TCP 1.27, no public source)		
+800920B8	D8		avetcp (AVE-TCP 1.27, no public source)		
+80092190	200		avetcp (AVE-TCP 1.27, no public source)		
+80092390	30C		avetcp (AVE-TCP 1.27, no public source)		
+8009269C	C8		avetcp (AVE-TCP 1.27, no public source)		
+80092764	13C		avetcp (AVE-TCP 1.27, no public source)		
+800928A0	378		avetcp (AVE-TCP 1.27, no public source)		
+80092C18	144		avetcp (AVE-TCP 1.27, no public source)		
+80092D5C	148		avetcp (AVE-TCP 1.27, no public source)		
+80092EA4	1B0		avetcp (AVE-TCP 1.27, no public source)		
+80093054	184		avetcp (AVE-TCP 1.27, no public source)		
+800931D8	200		avetcp (AVE-TCP 1.27, no public source)		
+800933D8	194		avetcp (AVE-TCP 1.27, no public source)		
+8009356C	C4		avetcp (AVE-TCP 1.27, no public source)		
+80093630	1B0		avetcp (AVE-TCP 1.27, no public source)		
+800937E0	C8		avetcp (AVE-TCP 1.27, no public source)		
+800938A8	D0		avetcp (AVE-TCP 1.27, no public source)		
+80093978	50		avetcp (AVE-TCP 1.27, no public source)		
+800939C8	10C		avetcp (AVE-TCP 1.27, no public source)		
+80093AD4	68		avetcp (AVE-TCP 1.27, no public source)		
+80093B3C	13C		avetcp (AVE-TCP 1.27, no public source)		
+80093C78	4DC		avetcp (AVE-TCP 1.27, no public source)		
+80094154	11C		avetcp (AVE-TCP 1.27, no public source)		
+80094270	FC		avetcp (AVE-TCP 1.27, no public source)		
+8009436C	EC		avetcp (AVE-TCP 1.27, no public source)		
+80094458	190		avetcp (AVE-TCP 1.27, no public source)		
+800945E8	B0		avetcp (AVE-TCP 1.27, no public source)		
+80094698	C8		avetcp (AVE-TCP 1.27, no public source)		
+80094760	19C		avetcp (AVE-TCP 1.27, no public source)		
+800948FC	34		avetcp (AVE-TCP 1.27, no public source)		
+80094930	48		avetcp (AVE-TCP 1.27, no public source)		
+80094978	88		avetcp (AVE-TCP 1.27, no public source)		
+80094A00	104		avetcp (AVE-TCP 1.27, no public source)		
+80094B04	64		avetcp (AVE-TCP 1.27, no public source)		
+80094B68	118		avetcp (AVE-TCP 1.27, no public source)		
+80094C80	88		avetcp (AVE-TCP 1.27, no public source)		
+80094D08	154		avetcp (AVE-TCP 1.27, no public source)		
+80094E5C	48		avetcp (AVE-TCP 1.27, no public source)		
+80094EA4	C0		avetcp (AVE-TCP 1.27, no public source)		
+80094F64	70		avetcp (AVE-TCP 1.27, no public source)		
+80094FD4	A8		avetcp (AVE-TCP 1.27, no public source)		
+8009507C	58		avetcp (AVE-TCP 1.27, no public source)		
+800950D4	19C		avetcp (AVE-TCP 1.27, no public source)		
+80095270	1AC		avetcp (AVE-TCP 1.27, no public source)		
+8009541C	11C		avetcp (AVE-TCP 1.27, no public source)		
+80095538	F0		avetcp (AVE-TCP 1.27, no public source)		
+80095628	2F0		avetcp (AVE-TCP 1.27, no public source)		
+80095918	18		avetcp (AVE-TCP 1.27, no public source)		
+80095930	A28		avetcp (AVE-TCP 1.27, no public source)		
+80096358	1EC		avetcp (AVE-TCP 1.27, no public source)		
+80096544	164		avetcp (AVE-TCP 1.27, no public source)		
+800966A8	50		avetcp (AVE-TCP 1.27, no public source)		
+800966F8	218		avetcp (AVE-TCP 1.27, no public source)		
+80096910	1754		avetcp (AVE-TCP 1.27, no public source)		
+80098064	1F0		avetcp (AVE-TCP 1.27, no public source)		
+80098254	B0		avetcp (AVE-TCP 1.27, no public source)		
+80098304	1C		avetcp (AVE-TCP 1.27, no public source)		
+80098320	14		avetcp (AVE-TCP 1.27, no public source)		
+80098334	C8		avetcp (AVE-TCP 1.27, no public source)		
+800983FC	C4		avetcp (AVE-TCP 1.27, no public source)		
+800984C0	60		avetcp (AVE-TCP 1.27, no public source)		
+80098520	5D4		avetcp (AVE-TCP 1.27, no public source)		
+80098AF4	7C		avetcp (AVE-TCP 1.27, no public source)		
+80098B70	154		avetcp (AVE-TCP 1.27, no public source)		
+80098CC4	11C		avetcp (AVE-TCP 1.27, no public source)		
+80098DE0	12C		avetcp (AVE-TCP 1.27, no public source)		
+80098F0C	290		avetcp (AVE-TCP 1.27, no public source)		
+8009919C	208		avetcp (AVE-TCP 1.27, no public source)		
+800993A4	110		avetcp (AVE-TCP 1.27, no public source)		
+800994B4	EC		avetcp (AVE-TCP 1.27, no public source)		
+800995A0	AC		avetcp (AVE-TCP 1.27, no public source)		
+8009964C	120		avetcp (AVE-TCP 1.27, no public source)		
+8009976C	AC		avetcp (AVE-TCP 1.27, no public source)		
+80099818	60		avetcp (AVE-TCP 1.27, no public source)		
+80099878	F0		avetcp (AVE-TCP 1.27, no public source)		
+80099968	244		avetcp (AVE-TCP 1.27, no public source)		
+80099BAC	54		avetcp (AVE-TCP 1.27, no public source)		
+80099C00	11C		avetcp (AVE-TCP 1.27, no public source)		
+80099D1C	19C		avetcp (AVE-TCP 1.27, no public source)		
+80099EB8	128		avetcp (AVE-TCP 1.27, no public source)		
+80099FE0	178		avetcp (AVE-TCP 1.27, no public source)		
+8009A158	110		avetcp (AVE-TCP 1.27, no public source)		
+8009A268	50		avetcp (AVE-TCP 1.27, no public source)		
+8009A2B8	50		avetcp (AVE-TCP 1.27, no public source)		
+8009A308	50		avetcp (AVE-TCP 1.27, no public source)		
+8009A358	90		avetcp (AVE-TCP 1.27, no public source)		
+8009A3E8	80		avetcp (AVE-TCP 1.27, no public source)		
+8009A468	8		avetcp (AVE-TCP 1.27, no public source)		
+8009A470	8		avetcp (AVE-TCP 1.27, no public source)		
+8009A478	24		avetcp (AVE-TCP 1.27, no public source)		
+8009A49C	10		avetcp (AVE-TCP 1.27, no public source)		
+8009A4AC	24		avetcp (AVE-TCP 1.27, no public source)		
+8009A4D0	390		avetcp (AVE-TCP 1.27, no public source)		
+8009A860	E8		avetcp (AVE-TCP 1.27, no public source)		
+8009A948	468		avetcp (AVE-TCP 1.27, no public source)		
+8009ADB0	2A8		avetcp (AVE-TCP 1.27, no public source)		
+8009B058	48C		avetcp (AVE-TCP 1.27, no public source)		
+8009B4E4	A4		avetcp (AVE-TCP 1.27, no public source)		
+8009B588	90		avetcp (AVE-TCP 1.27, no public source)		
+8009B618	124		avetcp (AVE-TCP 1.27, no public source)		
+8009B73C	418		avetcp (AVE-TCP 1.27, no public source)		
+8009BB54	7C0		avetcp (AVE-TCP 1.27, no public source)		
+8009C314	8C		avetcp (AVE-TCP 1.27, no public source)		
+8009C3A0	40		avetcp (AVE-TCP 1.27, no public source)		
+8009C3E0	9C		avetcp (AVE-TCP 1.27, no public source)		
+8009C47C	AC		avetcp (AVE-TCP 1.27, no public source)		
+8009C528	1E4		avetcp (AVE-TCP 1.27, no public source)		
+8009C70C	1B0		avetcp (AVE-TCP 1.27, no public source)		
+8009C8BC	88		avetcp (AVE-TCP 1.27, no public source)		
+8009C944	E4		avetcp (AVE-TCP 1.27, no public source)		
+8009CA28	154		avetcp (AVE-TCP 1.27, no public source)		
+8009CB7C	E0		avetcp (AVE-TCP 1.27, no public source)		
+8009CC5C	108		avetcp (AVE-TCP 1.27, no public source)		
+8009CD64	BC	some_if_init	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009CE20	54	avetcp_term	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009CE74	170	avetcp_init	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves); references avetcp version string
+8009CFE4	30		avetcp (AVE-TCP 1.27, no public source)		
+8009D014	30		avetcp (AVE-TCP 1.27, no public source)		
+8009D044	68		avetcp (AVE-TCP 1.27, no public source)		
+8009D0AC	8C		avetcp (AVE-TCP 1.27, no public source)		
+8009D138	98		avetcp (AVE-TCP 1.27, no public source)		
+8009D1D0	88	route4_add	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009D258	F8		avetcp (AVE-TCP 1.27, no public source)		
+8009D350	70	udp_close?	avetcp (AVE-TCP 1.27, no public source)	nintendont	GUESS: Nintendont PSO pattern matches 2 fns
+8009D3C0	1D4		avetcp (AVE-TCP 1.27, no public source)		
+8009D594	E4		avetcp (AVE-TCP 1.27, no public source)		
+8009D678	64		avetcp (AVE-TCP 1.27, no public source)		
+8009D6DC	70	udp_close?	avetcp (AVE-TCP 1.27, no public source)	nintendont	GUESS: Nintendont PSO pattern matches 2 fns
+8009D74C	240	udp_send	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009D98C	124	udp_open	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009DAB0	A8		avetcp (AVE-TCP 1.27, no public source)		
+8009DB58	E8		avetcp (AVE-TCP 1.27, no public source)		
+8009DC40	9C	tcp_cancel	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009DCDC	9C		avetcp (AVE-TCP 1.27, no public source)		
+8009DD78	260	tcp_receive	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009DFD8	E0		avetcp (AVE-TCP 1.27, no public source)		
+8009E0B8	358	tcp_send	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009E410	E0		avetcp (AVE-TCP 1.27, no public source)		
+8009E4F0	9C	tcp_setsockopt/tcp_getsockopt?	avetcp (AVE-TCP 1.27, no public source)	nintendont	GUESS: Nintendont PSO pattern, ambiguous pair
+8009E58C	9C	tcp_setsockopt/tcp_getsockopt?	avetcp (AVE-TCP 1.27, no public source)	nintendont	GUESS: Nintendont PSO pattern, ambiguous pair
+8009E628	A4	tcp_stat/tcp_getaddr?	avetcp (AVE-TCP 1.27, no public source)	nintendont	GUESS: Nintendont PSO pattern, ambiguous pair
+8009E6CC	A4	tcp_stat/tcp_getaddr?	avetcp (AVE-TCP 1.27, no public source)	nintendont	GUESS: Nintendont PSO pattern, ambiguous pair
+8009E770	6C	tcp_delete	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009E7DC	134	tcp_abort	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009E910	268	tcp_accept	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009EB78	D4		avetcp (AVE-TCP 1.27, no public source)		
+8009EC4C	128	tcp_listen	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009ED74	170	tcp_connect	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009EEE4	E8	tcp_bind	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009EFCC	4C	tcp_create	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009F018	140		avetcp (AVE-TCP 1.27, no public source)		
+8009F158	F4	if_up	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009F24C	F8	if_down	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009F344	100	if_config	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+8009F444	3C		avetcp (AVE-TCP 1.27, no public source)		
+8009F480	1A8		avetcp (AVE-TCP 1.27, no public source)		
+8009F628	2A8		avetcp (AVE-TCP 1.27, no public source)		
+8009F8D0	194		avetcp (AVE-TCP 1.27, no public source)		
+8009FA64	28C		avetcp (AVE-TCP 1.27, no public source)		
+8009FCF0	1F0		avetcp (AVE-TCP 1.27, no public source)		
+8009FEE0	27C		avetcp (AVE-TCP 1.27, no public source)		
+800A015C	420		avetcp (AVE-TCP 1.27, no public source)		
+800A057C	394		avetcp (AVE-TCP 1.27, no public source)		
+800A0910	80	DHCP_hostname	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+800A0990	8		avetcp (AVE-TCP 1.27, no public source)		
+800A0998	8		avetcp (AVE-TCP 1.27, no public source)		
+800A09A0	168		avetcp (AVE-TCP 1.27, no public source)		
+800A0B08	6C		avetcp (AVE-TCP 1.27, no public source)		
+800A0B74	74	DHCP_get_gateway	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+800A0BE8	E0	DHCP_get_dns	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+800A0CC8	2B8		avetcp (AVE-TCP 1.27, no public source)		
+800A0F80	54	DHCP_terminate	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+800A0FD4	34		avetcp (AVE-TCP 1.27, no public source)		
+800A1008	90	DHCP_request_nb	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+800A1098	280	DHCP_init	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+800A1318	C8		avetcp (AVE-TCP 1.27, no public source)		
+800A13E0	118		avetcp (AVE-TCP 1.27, no public source)		
+800A14F8	C8		avetcp (AVE-TCP 1.27, no public source)		
+800A15C0	118		avetcp (AVE-TCP 1.27, no public source)		
+800A16D8	30		avetcp (AVE-TCP 1.27, no public source)		
+800A1708	1C		avetcp (AVE-TCP 1.27, no public source)		
+800A1724	6C		avetcp (AVE-TCP 1.27, no public source)		
+800A1790	22C		avetcp (AVE-TCP 1.27, no public source)		
+800A19BC	254		avetcp (AVE-TCP 1.27, no public source)		
+800A1C10	8		avetcp (AVE-TCP 1.27, no public source)		
+800A1C18	4		avetcp (AVE-TCP 1.27, no public source)		
+800A1C1C	100		avetcp (AVE-TCP 1.27, no public source)		
+800A1D1C	150		avetcp (AVE-TCP 1.27, no public source)		
+800A1E6C	A0		avetcp (AVE-TCP 1.27, no public source)		
+800A1F0C	70		avetcp (AVE-TCP 1.27, no public source)		
+800A1F7C	8C		avetcp (AVE-TCP 1.27, no public source)		
+800A2008	40		avetcp (AVE-TCP 1.27, no public source)		
+800A2048	348		avetcp (AVE-TCP 1.27, no public source)		
+800A2390	80		avetcp (AVE-TCP 1.27, no public source)		
+800A2410	13C		avetcp (AVE-TCP 1.27, no public source)		
+800A254C	A8		avetcp (AVE-TCP 1.27, no public source)		
+800A25F4	188		avetcp (AVE-TCP 1.27, no public source)		
+800A277C	8		avetcp (AVE-TCP 1.27, no public source)		
+800A2784	8C		avetcp (AVE-TCP 1.27, no public source)		
+800A2810	20		avetcp (AVE-TCP 1.27, no public source)		
+800A2830	80		avetcp (AVE-TCP 1.27, no public source)		
+800A28B0	110		avetcp (AVE-TCP 1.27, no public source)		
+800A29C0	AC		avetcp (AVE-TCP 1.27, no public source)		
+800A2A6C	8C		avetcp (AVE-TCP 1.27, no public source)		
+800A2AF8	60		avetcp (AVE-TCP 1.27, no public source)		
+800A2B58	A4		avetcp (AVE-TCP 1.27, no public source)		
+800A2BFC	104		avetcp (AVE-TCP 1.27, no public source)		
+800A2D00	80		avetcp (AVE-TCP 1.27, no public source)		
+800A2D80	58		avetcp (AVE-TCP 1.27, no public source)		
+800A2DD8	3C		avetcp (AVE-TCP 1.27, no public source)		
+800A2E14	DC		avetcp (AVE-TCP 1.27, no public source)		
+800A2EF0	3C		avetcp (AVE-TCP 1.27, no public source)		
+800A2F2C	58		avetcp (AVE-TCP 1.27, no public source)		
+800A2F84	5C	GetEtherLinkState	avetcp (AVE-TCP 1.27, no public source)	nintendont	Nintendont PSO_SOPatterns signature match (len/loads/stores/calls/branches/moves)
+800A2FE0	D4		avetcp (AVE-TCP 1.27, no public source)		
+800A30B4	138		avetcp (AVE-TCP 1.27, no public source)		
+800A31EC	208		avetcp (AVE-TCP 1.27, no public source)		
+800A33F4	180		avetcp (AVE-TCP 1.27, no public source)		
+800A3574	78		avetcp (AVE-TCP 1.27, no public source)		
+800A35EC	C0		avetcp (AVE-TCP 1.27, no public source)		
+800A36AC	258		avetcp (AVE-TCP 1.27, no public source)		
+800A3904	280		avetcp (AVE-TCP 1.27, no public source)		
+800A3B84	80		avetcp (AVE-TCP 1.27, no public source)		
+800A3C04	124		avetcp (AVE-TCP 1.27, no public source)		
+800A3D28	1E4		avetcp (AVE-TCP 1.27, no public source)		
+800A3F0C	100		avetcp (AVE-TCP 1.27, no public source)		
+800A400C	A0		avetcp (AVE-TCP 1.27, no public source)		
+800A40AC	34		avetcp (AVE-TCP 1.27, no public source)		
+800A40E0	34		avetcp (AVE-TCP 1.27, no public source)		
+800A4114	204		avetcp (AVE-TCP 1.27, no public source)		
+800A4318	14C		avetcp (AVE-TCP 1.27, no public source)		
+800A4464	148		avetcp (AVE-TCP 1.27, no public source)		
+800A45AC	184		avetcp (AVE-TCP 1.27, no public source)		
+800A4730	8		avetcp (AVE-TCP 1.27, no public source)		
+800A4738	14		avetcp (AVE-TCP 1.27, no public source)		
+800A474C	28		avetcp (AVE-TCP 1.27, no public source)		
+800A4774	2C		avetcp (AVE-TCP 1.27, no public source)		
+800A47A0	3A0		avetcp (AVE-TCP 1.27, no public source)		
+800A4B40	C8		avetcp (AVE-TCP 1.27, no public source)		
+800A4C08	208		avetcp (AVE-TCP 1.27, no public source)		
+800A4E10	178		avetcp (AVE-TCP 1.27, no public source)		
+800A4F88	218		avetcp (AVE-TCP 1.27, no public source)		
+800A51A0	F8		avetcp (AVE-TCP 1.27, no public source)		
+800A5298	214		avetcp (AVE-TCP 1.27, no public source)		
+800A54AC	2DC		avetcp (AVE-TCP 1.27, no public source)		
+800A5788	114		avetcp (AVE-TCP 1.27, no public source)		
+800A589C	24		avetcp (AVE-TCP 1.27, no public source)		
+800A58C0	5C		avetcp (AVE-TCP 1.27, no public source)		
+800A591C	54		avetcp (AVE-TCP 1.27, no public source)		
+800A5970	24		dolphin/mdm (no public source)		referenced by MDMInit (callback) -> first MDM fn
+800A5994	1B8		dolphin/mdm (no public source)		
+800A5B4C	1C0		dolphin/mdm (no public source)		
+800A5D0C	5F4		dolphin/mdm (no public source)		
+800A6300	48C		dolphin/mdm (no public source)		refs MDM version string
+800A678C	194		dolphin/mdm (no public source)		
+800A6920	5FC	MDMInit?	dolphin/mdm (no public source)		calls OSRegisterVersion(MDM) + OSRegisterResetFunction
+800A6F1C	168		dolphin/mdm (no public source)		
+800A7084	A0		dolphin/mdm (no public source)		
+800A7124	13C		dolphin/mdm (no public source)		
+800A7260	590		dolphin/mdm (no public source)		
+800A77F0	74		dolphin/mdm (no public source)		
+800A7864	3C		dolphin/mdm (no public source)		
+800A78A0	12C		dolphin/mdm (no public source)		
+800A79CC	238		dolphin/mdm (no public source)		
+800A7C04	19C		dolphin/mdm (no public source)		
+800A7DA0	180		dolphin/mdm (no public source)		
+800A7F20	F4		dolphin/mdm (no public source)		
+800A8014	AC		dolphin/mdm (no public source)		
+800A80C0	9C		dolphin/mdm (no public source)		
+800A815C	A4		dolphin/mdm (no public source)		
+800A8200	50		dolphin/mdm (no public source)		
+800A8250	94		dolphin/mdm (no public source)		
+800A82E4	80		dolphin/mdm (no public source)		
+800A8364	8C	readcmdLong	dolphin/eth/eth.c	mkdd	
+800A83F0	19E4		dolphin/eth/eth.c		unknown; not in mkdd ETH (newer ETH, Aug 2004)
+800A9DD4	458	recvsub1	dolphin/eth/eth.c	mkdd(position)	GUESS: positional, size differs (mkdd 0x468)
+800AA22C	A4	readbuffer0	dolphin/eth/eth.c	mkdd	
+800AA2D0	AC	readbuffersub	dolphin/eth/eth.c	mkdd	
+800AA37C	148	readbuffer1	dolphin/eth/eth.c	mkdd(position)	GUESS: positional, size differs (mkdd 0x158)
+800AA4C4	F28	exiinthandler	dolphin/eth/eth.c	mkdd(position)	GUESS: positional, size differs (mkdd 0xF38)
+800AB3EC	8E8	ETHInit	dolphin/eth/eth.c	mkdd(position)	GUESS: positional, size differs (mkdd 0x868; ours calls OSRegisterVersion(ETH))
+800ABCD4	94	ETHSendAsync	dolphin/eth/eth.c	mkdd	
+800ABD68	100	sendsub1	dolphin/eth/eth.c	mkdd	
+800ABE68	28	ETHGetMACAddr	dolphin/eth/eth.c	mkdd	
+800ABE90	D4		dolphin/eth/eth.c		unknown; not in mkdd ETH (newer ETH, Aug 2004)
+800ABF64	64	ETHSetRecvCallback	dolphin/eth/eth.c	mkdd	
+800ABFC8	84	ETHGetLinkStateAsync	dolphin/eth/eth.c	mkdd	
+800AC04C	44	ETHSetProtoType	dolphin/eth/eth.c	mkdd	
+800AC090	174	HashIndex	dolphin/eth/eth.c	mkdd	
+800AC204	1B0	ETHAddMulticastAddress	dolphin/eth/eth.c	mkdd	
+800AC3B4	2C	unlockcallback	dolphin/eth/eth.c	mkdd	
+800AC3E0	30	lock	dolphin/eth/eth.c	mkdd	
+800AC410	560	unlock	dolphin/eth/eth.c	mkdd	
