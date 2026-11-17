@@ -17,7 +17,7 @@ if SERVER:
     # the host's game socket (split as server/GameObject.cpp): same table
     # layout, reads through mtNetStreamInputBuffer's virtuals
     ASM = f'{ROOT}/build/GHEE91/server/asm/server/GameObject.s'
-    TABLE, KINDS, FIRST = 'lbl_4_data_AEF0', 'lbl_4_data_AEC8', 0x100
+    TABLE, KINDS, FIRST = 'sPsMessages', 'sPsKindReaders', 0x100
 else:
     ASM = f'{ROOT}/build/GHEE91/client/asm/client/CSocketPS.s'
     TABLE, KINDS, FIRST = 'lbl_3_data_19C38', 'lbl_3_data_19BF8', 0x16B

@@ -9,7 +9,7 @@ registered game IDs unencrypted).
 ## How the client receives
 
 `CSocketPS` dispatches IDs **0x16B-0x2EA** through a 384-entry table
-(`lbl_3_data_19C38`, index = id - 0x16B, 12 bytes per entry):
+(`sPsMessages` in `client/CSocketPS.cpp`, index = id - 0x16B, 12 bytes per entry):
 `{u8 kind, reader, handler}`. For one message it
 
 1. runs the **kind's header reader** (`lbl_3_data_19BF8[kind]`; kinds 2-10
@@ -17,7 +17,7 @@ registered game IDs unencrypted).
 2. runs the **message reader**, which copies the fields from the current
    message (`lbl_3_bss_58044`) into a struct at `CSocketPS`+0x150, so its
    read sequence is the wire layout, and
-3. calls the **handler** (`fn_3_7D4DC`):
+3. calls the **handler** (`CSocketPS::CallHandler`):
    - 0x16B-0x17B: on the socket (session messages; 0x16B-0x16D are the
      large-message head/chunk/tail, see NETWORK.md),
    - 0x187-0x278: on the game object whose ID the header read
@@ -29,6 +29,30 @@ current hint of what the message does (`CCreature` = monsters/NPCs,
 `CMyPlayer`/`CPlayer` = players, `CZone` = the map). Field types come from
 the read calls; `@0x..` is the struct offset, `[n]` a fixed-count loop,
 `angle` a float normalised after reading.
+
+## How the host receives
+
+The host side is `GameObject` (`src/server/GameObject.cpp`, matching), the
+game-message sink of the server's mps session. For each message it looks up
+the sender's client record by connection ID (`gCurClient`), ignores IDs
+<= 0xFF, and asks `fn_4_70FDC(client, id)` whether that client may send the
+ID in its current state (dropped otherwise). Then, like the client, it runs
+the kind and message readers of `sPsMessages` (index = id - 0x100) into a
+4 KiB buffer; 0x100-0x102 are the large-message head/chunk/tail. The
+handler's target:
+
+| IDs | target |
+|---|---|
+| 0x108-0x10C | the sender's client record (session: keepalive, zone moves, ...) |
+| 0x10D-0x137 | the game object named by the leading `u16`, only if its type is 0x8011 (a player) |
+| 0x138-0x157 | that object, only if its type has bit 0x10 set |
+| 0x158-0x162 | that object, any type |
+| 0x166-0x167 | the object from `fn_4_57FA4(s16 id)` |
+| others | none (the handler gets the struct only) |
+
+Messages for an unknown object, or one of the wrong type, are dropped
+silently. A server reimplementation should apply the same checks: they are
+the host's only validation of who may act on what.
 
 ## Session behaviour (from `CSocketPS`)
 
@@ -469,7 +493,7 @@ Session messages handled by the socket itself (`fn_3_7D904`-`fn_3_7DBA4`):
 
 ## Client -> host
 
-From the host's reader table (`lbl_4_data_AEF0`, index = id - 0x100, same
+From the host's reader table (`sPsMessages` in server GameObject.cpp, index = id - 0x100, same
 `{kind, reader, handler}` layout; `tools/gen_ps_readers.py --server`).
 "sent from" lists the client units that send the ID with a constant.
 

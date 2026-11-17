@@ -1466,21 +1466,21 @@ server/STaskDrawManager.cpp:
 	.bss        start:0x000543D0 end:0x00054458
 
 server/SNetStartupTask.cpp:
-	.text       start:0x00069C9C end:0x0006A644
+	.text       start:0x00069C9C end:0x0006A70C
 	.ctors      start:0x00000364 end:0x00000368
 	.rodata     start:0x000208C0 end:0x000208C8
 	.data       start:0x0000AE60 end:0x0000AEC8
-	.bss        start:0x00054458 end:0x00054788
+	.bss        start:0x00054458 end:0x00054720
 
 server/GameObject.cpp:
-	.text       start:0x0006A644 end:0x0006CE00
+	.text       start:0x0006A70C end:0x0006CE74
 	.ctors      start:0x00000368 end:0x0000036C
 	.rodata     start:0x000208C8 end:0x000208D0
 	.data       start:0x0000AEC8 end:0x0000B468
-	.bss        start:0x00054788 end:0x000557B0
+	.bss        start:0x00054720 end:0x000557B0
 
 server/unk_06CE00.cpp:
-	.text       start:0x0006CE00 end:0x0006D5D0
+	.text       start:0x0006CE74 end:0x0006D5D0
 	.ctors      start:0x0000036C end:0x00000370
 	.rodata     start:0x000208D0 end:0x000208D8
 	.bss        start:0x000557B0 end:0x00056880

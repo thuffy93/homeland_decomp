@@ -206,7 +206,7 @@ def main():
         print()
         print('## Client -> host')
         print()
-        print('From the host\'s reader table (`lbl_4_data_AEF0`, index = id - 0x100, same')
+        print('From the host\'s reader table (`sPsMessages` in server GameObject.cpp, index = id - 0x100, same')
         print('`{kind, reader, handler}` layout; `tools/gen_ps_readers.py --server`).')
         print('"sent from" lists the client units that send the ID with a constant.')
         print()
