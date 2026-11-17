@@ -37,7 +37,10 @@ public:
 
 class EffectCCr : public Effect {
 public:
+    EffectCCr(const EffectSpec* spec, CCreature* on); // a plain effect on a creature
     virtual ~EffectCCr();
+
+    /* 0x10 */ u8 unk10[0x20];
 };
 
 // Shots and beams between two creatures (EffectCCr*.cpp).
@@ -46,7 +49,7 @@ public:
     EffectCCrShot(const EffectSpec* spec, CCreature* from, CCreature* to, int a, int b);
     virtual ~EffectCCrShot();
 
-    /* 0x10 */ u8 unk10[0x2C];
+    /* 0x30 */ u8 unk30[0xC];
 };
 
 // An effect on one creature facing another (EffectCCrDirForCr.cpp).
@@ -55,7 +58,7 @@ public:
     EffectCCrDirForCr(const EffectSpec* spec, CCreature* on, CCreature* toward);
     virtual ~EffectCCrDirForCr();
 
-    /* 0x10 */ u8 unk10[0x24];
+    /* 0x30 */ u8 unk30[0x4];
 };
 
 // A healing shot (EffectCCrShotHeal.cpp).
@@ -65,7 +68,7 @@ public:
     virtual ~EffectCCrShotHeal();
     static int TravelFrames(CCreature* from, CCreature* to); // fn_3_993C0 (placeholder)
 
-    /* 0x10 */ u8 unk10[0x2C];
+    /* 0x30 */ u8 unk30[0xC];
 };
 
 // The meditation aura (EffectCCrMeditate.cpp).
@@ -74,7 +77,15 @@ public:
     EffectCCrMeditate(CCreature* on);
     virtual ~EffectCCrMeditate();
 
-    /* 0x10 */ u8 unk10[0x20];
+};
+
+// Warp-out sparkles (EffectCCrWarpOut.cpp).
+class EffectCCrWarpOut : public EffectCCr {
+public:
+    EffectCCrWarpOut(const EffectSpec* spec, CCreature* on, int frames);
+    virtual ~EffectCCrWarpOut();
+
+    /* 0x30 */ u8 unk30[0x10];
 };
 
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
@@ -83,7 +94,7 @@ public:
     EffectCCrBeam(const EffectSpec* spec, CCreature* from, u16 node, int a);
     virtual ~EffectCCrBeam();
 
-    /* 0x10 */ u8 unk10[0x2C];
+    /* 0x30 */ u8 unk30[0xC];
 };
 
 // A shot that drains life back to the caster (EffectCCrShotExploitToRecover.cpp).
@@ -93,7 +104,7 @@ public:
     virtual ~EffectCCrShotExploitToRecover();
     static int TravelFrames(CCreature* from, CCreature* to); // fn_3_999B4 (placeholder)
 
-    /* 0x10 */ u8 unk10[0x2C];
+    /* 0x30 */ u8 unk30[0xC];
 };
 
 // Holds a newly created effect and deletes it at once if it could not
