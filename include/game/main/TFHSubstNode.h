@@ -3,6 +3,23 @@
 
 #include "game/main/TFHNode.h"
 
+// From dolphin/mtx.h (which drags in the SDK's libc headers).
+typedef f32 Mtx[3][4];
+typedef f32 (*MtxPtr)[4];
+typedef struct {
+    f32 x, y, z;
+} Vec;
+extern "C" {
+void PSMTXIdentity(Mtx m);
+void PSMTXCopy(const Mtx src, Mtx dst);
+void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
+u32 PSMTXInverse(const Mtx src, Mtx inv);
+void PSVECScale(const Vec* src, Vec* dst, f32 scale);
+void PSVECNormalize(const Vec* src, Vec* dst);
+f32 PSVECMag(const Vec* v);
+void PSVECCrossProduct(const Vec* a, const Vec* b, Vec* axb);
+}
+
 // TFH "substance" nodes: the per-instance objects a TFHNode creates with
 // CreateInstance. Class names come from their RTTI; method and member names
 // are guesses. TFHSubstNode has no key function: its vtable and inline
@@ -14,6 +31,11 @@ struct TFHSubstLink {
     /* 0x4 */ u32 mIndex;
     /* 0x8 */ TFHSubstNode* mTarget;
 };
+
+// Whether ref names link's node.
+inline bool TFHLinkMatches(const TFHReference& ref, const TFHSubstLink* link) {
+    return ref.mId == link->mId && (link->mIndex == 0xFFFFFFFF || ref.mIndex == link->mIndex);
+}
 
 class TFHSubstNode : public TFHBase {
 public:
@@ -99,35 +121,60 @@ public:
     /* 0x8 */ TFHModelSubstance* mOwner;
 };
 
+// The substance of a transform node (unk_80049620). Placeholder layout.
+class TFHSubstNodeTransform : public TFHSubstNodeModel {
+public:
+    void CalcWorldMatrix(MtxPtr out);
+
+    /* 0x0C */ u8 _0C[0x48 - 0xC];
+    /* 0x48 */ Mtx mMtx; // local matrix
+};
+
 class TFHSubstNodeConstraint : public TFHSubstNodeModel {
 public:
     TFHSubstNodeConstraint(TFHModelSubstance* owner) : TFHSubstNodeModel(owner) {}
     virtual ~TFHSubstNodeConstraint() {}
-    virtual void Vfunc28() = 0;
-    virtual void Vfunc2C() = 0;
-    virtual void Vfunc30() = 0;
+    virtual int Vfunc28() = 0;
+    virtual int Vfunc2C() = 0;
+    // Applies the constraint to mtx (the target's world matrix if world).
+    virtual void Vfunc30(MtxPtr mtx, u8 world) const = 0;
 };
 
-// One per TFHNodeConstraint* class (unk_80043010 .. unk_800442F8).
-#define TFH_SUBST_NODE_CONSTRAINT(name, node)                              \
+// One per TFHNodeConstraint* class (unk_80043010 .. unk_800442F8): the node
+// and the transform substance it constrains to.
+#define TFH_SUBST_NODE_CONSTRAINT(name, node, v2c)                         \
     class name : public TFHSubstNodeConstraint {                           \
     public:                                                                \
         name(node* n, u32* heap, TFHModelSubstance* owner);                \
-        virtual u32 GetId();                                               \
-        virtual void Update();                                             \
-        virtual void Vfunc28();                                            \
-        virtual void Vfunc2C();                                            \
-        virtual void Vfunc30();                                            \
+        virtual u32 GetId() {                                              \
+            return mNode->mId;                                             \
+        }                                                                  \
+        virtual void Update() {}                                           \
+        virtual void Vfunc14(TFHModelSubstance* model);                    \
+        virtual void Vfunc18(TFHSubstLink* link);                          \
+        virtual void Vfunc1C(TFHModelSubstance* model, u32 id);            \
+        virtual int Vfunc28();                                             \
+        virtual int Vfunc2C() {                                            \
+            v2c                                                            \
+        }                                                                  \
+        virtual void Vfunc30(MtxPtr mtx, u8 world) const;                      \
+                                                                           \
+        TFHSubstNodeTransform* GetTarget() const {                             \
+            if (mTarget == 0) {                                            \
+                while (true) {}                                            \
+            }                                                              \
+            return mTarget;                                                \
+        }                                                                  \
                                                                            \
         /* 0x0C */ node* mNode;                                            \
-        /* 0x10 */ void* mTarget;                                          \
+        /* 0x10 */ TFHSubstNodeTransform* mTarget;                         \
     };
 
-TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintAim, TFHNodeConstraintAim)
-TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintChild, TFHNodeConstraintChild)
-TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintOrient, TFHNodeConstraintOrient)
-TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintPoint, TFHNodeConstraintPoint)
-TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintScale, TFHNodeConstraintScale)
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintAim, TFHNodeConstraintAim, int kind = 0; if (mTarget != 0) kind = 2; return kind;)
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintChild, TFHNodeConstraintChild, int kind = 0; if (mTarget != 0) kind = 4; return kind;)
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintOrient, TFHNodeConstraintOrient, int kind = 0; if (mTarget != 0) kind = 2; return kind;)
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintPoint, TFHNodeConstraintPoint, return mTarget != 0;)
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintScale, TFHNodeConstraintScale, int kind = 0; if (mTarget != 0) kind = 3; return kind;)
 
 // Substances of the object nodes. Placeholder layouts.
 class TFHSubstNodeObjectCamera : public TFHSubstNodeModel {

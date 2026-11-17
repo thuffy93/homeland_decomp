@@ -54,6 +54,10 @@ public:
         while (true) {}
     }
 
+    bool IsSet() const {
+        return mId != 0xFFFFFFFF || mIndex != 0xFFFFFFFF;
+    }
+
     // The substance node this refers to in model (whose id must match).
     TFHSubstNode* Resolve(TFHModelSubstance* model, u32 id);
     void Load(DataStream* stream, u32* heap);
