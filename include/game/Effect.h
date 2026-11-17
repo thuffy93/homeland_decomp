@@ -152,6 +152,16 @@ public:
     /* 0x30 */ u8 unk30[0x24];
 };
 
+// A boomerang (EffectCCrShotBoomerang.cpp).
+class EffectCCrShotBoomerang : public EffectCCr {
+public:
+    EffectCCrShotBoomerang(const EffectSpec* spec, CCreature* from, CCreature* to, int a);
+    virtual ~EffectCCrShotBoomerang();
+    static int TravelFrames(CCreature* from, CCreature* to); // fn_3_98DBC (placeholder)
+
+    /* 0x30 */ u8 unk30[0x24];
+};
+
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
 class EffectCCrBeam : public EffectCCr {
 public:
