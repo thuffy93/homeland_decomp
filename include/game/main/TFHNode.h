@@ -134,7 +134,9 @@ public:
     TFHNodeObjectCamera();
     TFH_NODE_METHODS
 
-    /* 0x0C */ u8 _0C[0x18 - 0xC];
+    /* 0x0C */ f32 m0C; // three camera parameters (fov, near, far?)
+    /* 0x10 */ f32 m10;
+    /* 0x14 */ f32 m14;
 };
 
 class TFHNodeObjectLight : public TFHNodeObject {
@@ -143,7 +145,7 @@ public:
     virtual void Load(DataStream* stream, u32* heap);
     static void CalcSize(u32* size, DataStream* stream);
 
-    /* 0x0C */ u8 _0C[0x10 - 0xC];
+    /* 0x0C */ u32 m0C;
 };
 
 class TFHNodeObjectLightAmbient : public TFHNodeObjectLight {

@@ -123,4 +123,15 @@ TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintOrient, TFHNodeConstraintOrient)
 TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintPoint, TFHNodeConstraintPoint)
 TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintScale, TFHNodeConstraintScale)
 
+// Substances of the object nodes. Placeholder layouts.
+class TFHSubstNodeObjectCamera : public TFHSubstNodeModel {
+public:
+    TFHSubstNodeObjectCamera(TFHNodeObjectCamera* node, u32* heap, TFHModelSubstance* owner);
+    virtual ~TFHSubstNodeObjectCamera();
+    virtual u32 GetId();
+    virtual void Update();
+
+    /* 0x0C */ u8 _0C[0x30 - 0xC];
+};
+
 #endif
