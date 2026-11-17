@@ -51,6 +51,38 @@ REGISTERED = (set(range(0x100, 0x103)) | {0x104} | set(range(0x106, 0x16F))
               | set(range(0x171, 0x17A)) | set(range(0x17B, 0x2EB)))
 
 
+def own_player(oid, name):
+    """0x17C, the local player's own state (kind 1: no ID header). Field
+    order from the host's writer (SAccountPlayer fn_4_2FDBC) and the client's
+    reader; the client creates its player object from it (CMyPlayer
+    fn_3_29804 -> fn_3_28858, which hangs if that fails). Values are guesses:
+    the semantics of most fields are not known yet."""
+    m = Out(0x17C)
+    m.u16(oid)                          # object ID (creature +0x0)
+    m.b += struct.pack('>fff', 0.0, 0.0, 0.0)   # x, y (+0x28/+0x2C), angle (+0x50)
+    m.u16(0)                            # +0x2
+    m.u32(0)                            # 3 bytes from +0x21 (+ pad)
+    m.u8(0)                             # +0x44
+    m.s8(-1).s8(0)                      # +0x161 (client tests -1), +0x162
+    m.b += struct.pack('>ff', 0.0, 0.0)          # +0x58, +0x5C
+    m.s16(100).s16(100)                 # +0xE, +0x1A (likely HP, max HP)
+    m.u8(0)                             # +0x14
+    m.s32(0).u32(0)                     # +0x10, +0x1C
+    m.data(fixed(name, 46))             # character record (+0x490), name first (guess)
+    m.data(b'\0' * 4)                   # 4 bytes (virtual 0x154)
+    m.u32(0)                            # fn_4_C6A0(+0x16C)
+    m.data(b'\0' * 16)                  # 8 x u16 (fn_4_C77C)
+    m.data(b'\0' * 3)
+    m.s8(0).u8(0)                       # +0x4A, +0x40
+    m.s32(0).s16(0)                     # +0x5C0, +0x5C4
+    m.u16(0)                            # +0x24
+    m.u8(0)                             # +0x160
+    m.s8(0)                             # in state 3
+    m.s8(0).u8(0).s8(0)                 # +0x49, +0x5C6, +0x20
+    m.s32(0)                            # virtual 0x3C -> value
+    return m.b
+
+
 def fixed(s, n):
     b = s.encode('shift_jis', 'replace')[:n - 1]
     return b + b'\0' * (n - len(b))
@@ -60,6 +92,8 @@ class Host:
     def __init__(self, name, flag=0):
         self.name = name
         self.flag = flag
+        self.player_id = 1
+        self.zone = 0
         self.account = 1
         self.next_id = 0x100
 
@@ -172,8 +206,12 @@ class Conn:
             direct, account, name, b, c = r.u8(), r.s32(), r.data(13), r.s32(), r.u8()
             self.log(f'  login: account={account} '
                      f'name={name.split(b"\0")[0].decode("shift_jis", "replace")!r} b={b} c={c}')
-            # 0x170 (reader: u16, s32, u16, s32); all zero = success, unverified
-            self.send_msg(Out(0x170).u16(0).s32(0).u16(0).s32(0).b)
+            # 0x170 (reader: u16, s32, u16, s32). Client (CModeStateLoginServer
+            # fn_3_60E80): s32 @+4 == 0 -> success, s32 @+0xC = zone to load
+            # (SerLoaderLinear fn_3_576F4); when loaded it sends 0x109. The
+            # u16 @0 is not used there; send our object ID in case.
+            self.name = name.split(b"\0")[0].decode("shift_jis", "replace")
+            self.send_msg(Out(0x170).u16(self.host.player_id).s32(0).u16(0).s32(self.host.zone).b)
         elif mid == 0x104:
             self.log('  creation finished (client saved): next it should load the world')
         elif mid == 0x109:
@@ -184,6 +222,9 @@ class Conn:
             # mode (id 11) is current, else the client hangs; 0 = fade in).
             if not getattr(self, 'entered', False):
                 self.entered = True
+                # the local player object first: without it the game mode
+                # reads a null player (crash at 0x414, fn_3_706FC)
+                self.send_msg(own_player(self.host.player_id, getattr(self, 'name', 'player')))
                 self.send_msg(Out(0x2C2).b)
                 self.send_msg(Out(0x2C3).u8(0).b)
         elif mid == 0x108:
@@ -224,12 +265,14 @@ def main():
     ap.add_argument('--flag', type=int, default=0,
                     help='last byte of the 0x16F reply: 0 = client saves to the memory card '
                          'and then sends 0x104; 1 = client skips both')
+    ap.add_argument('--zone', type=int, default=0, help='zone number sent in 0x170')
     ap.add_argument('--selftest', action='store_true')
     args = ap.parse_args()
     if args.selftest:
         selftest()
         return
     host = Host(args.name, args.flag)
+    host.zone = args.zone
 
     async def serve():
         server = await asyncio.start_server(lambda r, w: Conn(host, r, w).run(), args.host, args.port)
