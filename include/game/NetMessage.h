@@ -20,6 +20,7 @@ public:
     u8 WriteString(const char* str);
 
     // Each read copies one value at the cursor and returns its argument.
+    f32* ReadF32(f32* out);
     u8* ReadU8(u8* out);
     u16* ReadU16(u16* out);
     u32* ReadU32(u32* out);
