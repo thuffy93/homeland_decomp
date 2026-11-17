@@ -8,6 +8,13 @@ extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 
 class CCreature;
 
+// Text shown floating over a creature (creature+0x24C; also used by the
+// 0x1B0 message). Placeholder names.
+class FloatText {
+public:
+    void Show(const char* text, const u32* color);
+};
+
 // Moves a creature to a point (creature+0x88); the 0x188 move message
 // drives it too. Placeholder names.
 class CreatureMover {
@@ -31,7 +38,11 @@ public:
     /* 0x088 */ CreatureMover mMover;
     /* 0x089 */ u8 unk89[0x19];
     /* 0x0A2 */ s8 mMoving; // non-zero while the mover runs
-    /* 0x0A3 */ u8 unkA3[0x25D];
+    /* 0x0A3 */ u8 unkA3[0x1A9];
+    /* 0x24C */ FloatText mFloatText;
+    /* 0x24D */ u8 unk24D[0x8F];
+    /* 0x2DC */ int unk2DC;
+    /* 0x2E0 */ u8 unk2E0[0x20];
     /* 0x300 */ void* mModel;
 };
 

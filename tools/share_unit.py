@@ -57,6 +57,44 @@ def vtables(asm):
     return out
 
 
+def bodies(asm):
+    """{function: [instruction text]} with the address comments stripped."""
+    out = {}
+    for m in re.finditer(r'\.fn (\S+),.*?\n(.*?)\.endfn', asm, re.S):
+        out[m.group(1).rstrip(',')] = [re.sub(r'^/\*.*?\*/\s*', '', l).strip()
+                                       for l in m.group(2).splitlines()
+                                       if l.strip() and not l.startswith('#')]
+    return out
+
+
+def refs(line):
+    """Symbols referenced by one instruction."""
+    out = []
+    for m in re.finditer(r'"([^"]+)"@|([A-Za-z_$][\w$<>,]*)@(?:ha|l|sda21|h)\b', line):
+        out.append(m.group(1) or m.group(2))
+    m = re.match(r'b(?:l)? ("?)([^\s"]+)\1$', line)
+    if m and not m.group(2).startswith('.L'):
+        out.append(m.group(2))
+    return out
+
+
+def extern_renames(orig, new, ren):
+    """Pair symbol references instruction by instruction in functions that
+    have the same length, and map unnamed original symbols (fn_/lbl_) to the
+    names the shared source uses."""
+    bo, bn = bodies(orig), bodies(new)
+    out = {}
+    for a, b in ren.items():
+        la, lb = bo.get(a), bn.get(b)
+        if not la or not lb or len(la) != len(lb):
+            continue
+        for x, y in zip(la, lb):
+            for ra, rb in zip(refs(x), refs(y)):
+                if ra != rb and re.match(r'(fn|lbl)_', ra) and not re.match(r'(fn|lbl)_|@', rb):
+                    out[ra] = rb
+    return out
+
+
 def set_config(unit, modules, status):
     p = ROOT / 'configure.py'
     s = p.read_text()
@@ -100,20 +138,24 @@ def rename(mod, unit):
                 x == y or x.startswith(('fn_', '0x')) for x, y in zip(wa2, wb))
             if b.startswith('__vt__') and same and not a.startswith('__vt__'):
                 ren[a] = b
-    p = ROOT / f'config/GHEE91/{mod}/symbols.txt'
-    s = p.read_text()
-    for a, b in ren.items():
-        if a == b:
-            continue
-        m = re.search(r'^' + re.escape(a) + r' = (.*)$', s, re.M)
-        if not m:
-            continue
-        rest = m.group(1)
-        if b.startswith('__sinit') and 'scope:local' not in rest:
-            rest = re.sub(r'(size:0x[0-9A-Fa-f]+)', r'\1 scope:local', rest)
-        s = s[:m.start()] + f'{b} = {rest}' + s[m.end():]
-        print(f'  {mod}: {a} -> {b}')
-    p.write_text(s)
+    ext = extern_renames(orig, new, ren)
+    for p in (ROOT / f'config/GHEE91/{mod}/symbols.txt', ROOT / 'config/GHEE91/symbols.txt'):
+        s = p.read_text()
+        for a, b in list(ren.items()) + list(ext.items()):
+            if a == b:
+                continue
+            m = re.search(r'^' + re.escape(a) + r' = (.*)$', s, re.M)
+            if not m:
+                continue
+            if re.search(r'^' + re.escape(b) + r' = ', s, re.M):
+                print(f'  {mod}: {b} already named; {a} left alone')
+                continue
+            rest = m.group(1)
+            if b.startswith('__sinit') and 'scope:local' not in rest:
+                rest = re.sub(r'(size:0x[0-9A-Fa-f]+)', r'\1 scope:local', rest)
+            s = s[:m.start()] + f'{b} = {rest}' + s[m.end():]
+            print(f'  {mod}: {a} -> {b}' + ('  (extern)' if a in ext else ''))
+        p.write_text(s)
 
 
 def report(unit, modules):
