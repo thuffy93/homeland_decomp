@@ -52,6 +52,7 @@ public:
     void SetColor(int on, const Color* color); // fn_3_18CF4 (placeholder)
     void SetVisible(int on); // fn_3_913E8 (placeholder)
     void SetPose(int pose);  // fn_3_8E42C (placeholder)
+    void PlayAnim(int a, int b, int c, int d, int e, int f); // fn_3_8E264 (placeholder)
 
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ // vtable
@@ -87,6 +88,7 @@ struct EffectParam {
 class Balloon {
 public:
     void Set(const void* message);
+    void Say(const void* name); // fn_3_B634 (placeholder)
 };
 
 // Text shown floating over a creature (creature+0x24C; also used by the
@@ -206,6 +208,7 @@ public:
     void EndMotion(int a);                      // fn_3_22DC4 (placeholder)
     void SetPart(int slot, int part);           // fn_3_354E0 (placeholder)
     void SetForm(int form);                     // fn_3_2150C (placeholder)
+    void SetCostume(int on);                    // fn_3_21564 (placeholder)
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;
@@ -236,7 +239,7 @@ public:
     /* 0x054 */ // vtable
     virtual void V08();
     virtual void V0C();
-    virtual void V10();
+    virtual const void* GetName(); // slot 0x10 (placeholder)
     virtual void V14();
     virtual void V18();
     virtual void V1C();

@@ -24,6 +24,12 @@ struct EffectSpec {
     /* 0x12 */ u16 unk12;
 };
 
+// A plain x/y/z scale (no constructor, so file-static constants stay in
+// .rodata).
+struct EffectScale {
+    f32 x, y, z;
+};
+
 // A visual effect object (Effect.cpp). Data is declared before the virtuals
 // so the vtable pointer lands at +0xC. mAlive is cleared when the effect
 // could not start, and the creator then deletes it (EffectPtr::Set).
@@ -126,11 +132,6 @@ public:
     /* 0x30 */ u8 unk30[0x20];
 };
 
-// A plain x/y/z scale (no constructor, so file-static constants stay in
-// .rodata).
-struct EffectScale {
-    f32 x, y, z;
-};
 
 // An ice bolt (EffectCCrIceShot.cpp).
 class EffectCCrIceShot : public EffectCCr {
@@ -160,6 +161,24 @@ public:
     static int TravelFrames(CCreature* from, CCreature* to); // fn_3_98DBC (placeholder)
 
     /* 0x30 */ u8 unk30[0x24];
+};
+
+// A free-standing effect at a position (EffectStd.cpp) and its spec.
+struct EffectStdSpec {
+    /* 0x00 */ int mId;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ EffectScale mPos;
+    /* 0x14 */ EffectScale mScale;
+    /* 0x20 */ u32 unk20;
+};
+
+class EffectStd : public Effect {
+public:
+    EffectStd(const EffectStdSpec* spec);
+    virtual ~EffectStd();
+
+    /* 0x10 */ u8 unk10[0x28];
 };
 
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
