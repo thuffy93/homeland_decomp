@@ -4,6 +4,7 @@
 #include "game/SocketBase.h"
 #include "game/CManualMsgRecver.h"
 #include "game/NetMessage.h"
+#include "game/SocketMS.h"
 
 // Client socket over an mps session (CSocket.cpp).
 class CSocket : public SocketBase {
@@ -19,7 +20,7 @@ public:
     /* 0x127 */ u8 unk127[0x29];
 
     virtual void Update();
-    virtual void Unk10();
+    virtual u8 Unk10();
     virtual u8 IsConnected();
     virtual void Connect(int a, int b, const char* host, int d);
     virtual void OnError(int code);
@@ -50,37 +51,6 @@ public:
     /* 0x1168 */ u8 unk1168[0x14];
     /* 0x117C */ u32 unk117C;
     /* 0x1180 */ u8 unk1180[0x30];
-};
-
-// Master-server requests (docs/NETWORK.md). Each stores its reply callback,
-// sends the message and marks it pending until the reply arrives.
-typedef void (*MsResultCallback)(void* ctx, int result);
-typedef void (*MsReplyCallback)(void* ctx, void* reply);
-
-struct MsCallback {
-    void* ctx;
-    MsReplyCallback fn;
-};
-struct MsResultCb {
-    void* ctx;
-    MsResultCallback fn;
-};
-
-// Master-server request interface (implemented by CSocketMS).
-class ISocketMS {
-public:
-    /* 0x00 */ u16 mPendingId; // request awaiting a reply, 0xFFFF if none
-    /* 0x08 */ s64 mSentTime;  // OSGetTime() when it was sent
-    /* 0x10 */ // vtable
-
-    virtual void Login(void* ctx, MsReplyCallback cb, s32 account, void* key, u8 sendAuth) = 0; // 0x2000
-    virtual void GetMatchingServer(void* ctx, MsReplyCallback cb) = 0;                           // 0x2009
-    virtual void JoinWorld(void* ctx, MsReplyCallback cb, s32 world, u16 token) = 0;            // 0x2006
-    virtual void Request2007(void* ctx, MsResultCallback cb, s32 a, s32 b, u16 c) = 0;
-    virtual void Request2005(void* ctx, MsResultCallback cb, int a) = 0;
-    virtual void Request2011(s32 a, int b, s32 c, int d, int e) = 0;
-    virtual void Request2012(void* ctx, MsReplyCallback cb) = 0;
-    virtual int Unk24() = 0;
 };
 
 // One Homeland in the master server's list (0x2003).
@@ -139,7 +109,7 @@ public:
     virtual void Request2005(void* ctx, MsResultCallback cb, int a);
     virtual void Request2011(s32 a, int b, s32 c, int d, int e);
     virtual void Request2012(void* ctx, MsReplyCallback cb);
-    virtual int Unk24();
+    virtual u8 Unk24();
 
     void ClearCallbacks();
     void SearchWorlds(void* ctx, MsReplyCallback cb, MsWorldSearch* search); // 0x2002

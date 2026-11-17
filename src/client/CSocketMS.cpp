@@ -256,7 +256,7 @@ void CSocketMS::Request2012(void* ctx, MsReplyCallback cb) {
     mSentTime = OSGetTime();
 }
 
-int CSocketMS::Unk24() {
+u8 CSocketMS::Unk24() {
     return 0;
 }
 

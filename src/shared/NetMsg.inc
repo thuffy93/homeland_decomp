@@ -8,7 +8,7 @@
 // The client socket (CSocketPS.cpp); only the fields used here.
 class CSocketPS : public SocketBase {
 public:
-    virtual void Unk10();
+    virtual u8 Unk10();
     virtual u8 IsConnected();
     virtual void Connect(int a, int b, const char* host, int d);
     virtual void OnError(int code);

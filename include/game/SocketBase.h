@@ -45,7 +45,7 @@ public:
     SocketBase(int errorCode);
     virtual ~SocketBase();
     virtual void Update();
-    virtual void Unk10() = 0;
+    virtual u8 Unk10() = 0;
     virtual u8 IsConnected() = 0;
     virtual void Connect(int a, int b, const char* host, int d) = 0;
     virtual void OnError(int code) = 0;
