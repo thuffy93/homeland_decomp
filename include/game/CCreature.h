@@ -15,6 +15,7 @@ public:
     void EffectOn();  // fn_3_92AE4
     void EffectOff(); // fn_3_92BF4
     void SetScale(f32 scale); // fn_3_8E15C (placeholder)
+    void SetScale3(f32 x, f32 y, f32 z); // fn_3_8E1C8 (placeholder)
 
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ // vtable
@@ -113,6 +114,7 @@ public:
     void SetFlagPair(int a, int b);             // fn_3_231CC (placeholder)
     void SetExpression(int a, int b);           // fn_3_248AC (placeholder)
     Vec3 GetPosition();                         // fn_3_20E94 (placeholder)
+    void StopMotionEffect();                    // fn_3_219F8 (placeholder)
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;
@@ -122,7 +124,9 @@ public:
     /* 0x000 */ u16 mId;   // network object ID
     /* 0x002 */ u16 unk2;  // model/kind (passed to motion lookups)
     /* 0x004 */ u16 mType; // e.g. 0x4011 for the local player kind
-    /* 0x006 */ u8 unk6[0x1D];
+    /* 0x006 */ u8 unk6[0x1B];
+    /* 0x021 */ u8 mFlags21; // 0x10: cleared while warping in (placeholder)
+    /* 0x022 */ u8 mFlags22; // 0x04: cleared while warping in (placeholder)
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
     /* 0x024 */ u8 unk24[4];
     /* 0x028 */ Vec2 mPos;
@@ -168,7 +172,7 @@ public:
     /* 0x366 */ u8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ u8 mTurnFree; // cleared while a feat spins the model (placeholder)
     /* 0x368 */ u8 unk368[5];
-    /* 0x36D */ u8 mFlags36D; // bit 0: hidden (blinks while vanishing)
+    /* 0x36D */ s8 mFlags36D; // bit 0: hidden (blinks while vanishing)
     /* 0x36E */ u8 unk36E[0xE];
     /* 0x37C */ f32 mHeight; // vertical offset (warp rise/fall)
 };

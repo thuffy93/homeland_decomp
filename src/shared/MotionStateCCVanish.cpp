@@ -1,7 +1,7 @@
 // A creature vanishes (alone and client): it blinks out over 60 frames
 // following a fixed 64-bit pattern, then stays hidden.
-// NONMATCHING: Update (98%): the original builds the mask high half first
-// and clears the flag with clrrwi (word mask) instead of a byte mask.
+// NONMATCHING: Update (99.7%): the original builds the 64-bit mask's high
+// half first.
 #include "game/StateCC.h"
 
 class MotionStateCCVanish : public MotionStateCCreature {
