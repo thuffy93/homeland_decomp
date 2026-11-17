@@ -57,8 +57,9 @@ def fixed(s, n):
 
 
 class Host:
-    def __init__(self, name):
+    def __init__(self, name, flag=0):
         self.name = name
+        self.flag = flag
         self.account = 1
         self.next_id = 0x100
 
@@ -157,15 +158,20 @@ class Conn:
             self.log(f'  create: direct={direct} account={account} '
                      f'name={name.split(b"\0")[0].decode("shift_jis", "replace")!r} '
                      f'a={a} {extra.hex()} b={b} password={password.split(b"\0")[0]!r}')
-            # 0x16F: s32 result 0, s32 host account, host name[13], s8 flag
+            # 0x16F: s32 result 0, s32 host account, host name[13], s8 flag.
+            # Client (CModeStateWorldIn fn_3_6024C): flag 0 -> save the game to
+            # the memory card, then send 0x104 (fn_3_60408) and go on (state
+            # 0xB); flag != 0 -> no save, no 0x104, straight to state 0xB.
             self.send_msg(Out(0x16F).s32(0).s32(self.host.account)
-                           .data(fixed(self.host.name, 13)).s8(0).b)
+                           .data(fixed(self.host.name, 13)).s8(self.host.flag).b)
         elif mid == 0x105:
             direct, account, name, b, c = r.u8(), r.s32(), r.data(13), r.s32(), r.u8()
             self.log(f'  login: account={account} '
                      f'name={name.split(b"\0")[0].decode("shift_jis", "replace")!r} b={b} c={c}')
             # 0x170 (reader: u16, s32, u16, s32); all zero = success, unverified
             self.send_msg(Out(0x170).u16(0).s32(0).u16(0).s32(0).b)
+        elif mid == 0x104:
+            self.log('  creation finished (client saved): next it should load the world')
         elif mid == 0x108:
             self.send_msg(Out(0x16E).b)
 
@@ -201,12 +207,15 @@ def main():
     ap.add_argument('--host', default='0.0.0.0')
     ap.add_argument('--port', type=int, default=PORT)
     ap.add_argument('--name', default='PCHost', help='host player name sent in 0x16F')
+    ap.add_argument('--flag', type=int, default=0,
+                    help='last byte of the 0x16F reply: 0 = client saves to the memory card '
+                         'and then sends 0x104; 1 = client skips both')
     ap.add_argument('--selftest', action='store_true')
     args = ap.parse_args()
     if args.selftest:
         selftest()
         return
-    host = Host(args.name)
+    host = Host(args.name, args.flag)
 
     async def serve():
         server = await asyncio.start_server(lambda r, w: Conn(host, r, w).run(), args.host, args.port)
