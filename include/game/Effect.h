@@ -140,6 +140,16 @@ public:
     /* 0x30 */ u8 unk30[0x54];
 };
 
+// A ranged attack shot (EffectCCrShotRemoteAttack.cpp).
+class EffectCCrShotRemoteAttack : public EffectCCr {
+public:
+    EffectCCrShotRemoteAttack(const EffectSpec* spec, CCreature* from, CCreature* to, int a);
+    virtual ~EffectCCrShotRemoteAttack();
+    static int TravelFrames(CCreature* from, CCreature* to); // fn_3_983E8 (placeholder)
+
+    /* 0x30 */ u8 unk30[0x24];
+};
+
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
 class EffectCCrBeam : public EffectCCr {
 public:

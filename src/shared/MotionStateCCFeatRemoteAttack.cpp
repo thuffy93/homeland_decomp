@@ -1,0 +1,60 @@
+// The "remote attack" feat (alone and client): a shot from the attack
+// motion's end to the single target, which is hit on arrival.
+// NONMATCHING: Enter and HitFrame: the frame + travel additions come out with
+// the operands (and the extsh register) the other way round.
+#include "game/StateCC.h"
+#include "game/Effect.h"
+
+int MotionLength(int motion, u16 kind); // fn_3_5B094 (placeholder)
+
+static const EffectSpec sRemoteAttackSpec = {0x663, 0, -1, 1.0f, 0, 2, 1, 0, 1, 0};
+
+class MotionStateCCFeatRemoteAttack : public MotionStateCCTechnique {
+public:
+    MotionStateCCFeatRemoteAttack(int technique, const ActionTargetList* targets);
+    virtual void Update(CCreature* owner);
+    virtual void Enter(CCreature* owner);
+    virtual int GetId();
+    int HitFrame(CCreature* owner, CCreature* target);
+};
+
+MotionStateCCFeatRemoteAttack::MotionStateCCFeatRemoteAttack(int technique, const ActionTargetList* targets)
+    : MotionStateCCTechnique(technique, targets) {
+    mMotion = 0x1C;
+}
+
+void MotionStateCCFeatRemoteAttack::Enter(CCreature* owner) {
+    if (mTargets.mCount != 1) {
+        HANG();
+    }
+    CCreature* target = FindCreature(mTargets[0].GetId());
+    mMode = 2;
+    Prepare(owner);
+    EffectSpec spec = sRemoteAttackSpec;
+    spec.unk4 = MotionLength(1, owner->unk2);
+    spec.mVariant = 0;
+    EffectPtr<EffectCCrShotRemoteAttack> shot;
+    shot.Set(new (4) EffectCCrShotRemoteAttack(&spec, owner, target, 0));
+    u16 kind = owner->unk2;
+    int travel = EffectCCrShotRemoteAttack::TravelFrames(owner, target);
+    s16 frame = (s16)MotionLength(1, kind) + travel;
+    mTargets[0].Apply(owner, frame, &mParam);
+}
+
+void MotionStateCCFeatRemoteAttack::Update(CCreature* owner) {
+    CCreature* target = FindCreature(mTargets[0].GetId());
+    s16 frame = mPlayer.CurFrame();
+    if (frame == (s16)HitFrame(owner, target)) {
+        mTargets[0].Trigger(owner);
+    }
+    MotionStateCCMES::Update(owner);
+}
+
+int MotionStateCCFeatRemoteAttack::HitFrame(CCreature* owner, CCreature* target) {
+    int travel = EffectCCrShotRemoteAttack::TravelFrames(owner, target);
+    return (s16)(travel + (s16)mPlayer.GetFrame());
+}
+
+int MotionStateCCFeatRemoteAttack::GetId() {
+    return 0x35;
+}
