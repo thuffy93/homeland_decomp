@@ -63,6 +63,8 @@ NIL = 0xFFFFFFFF
 # The global script is loaded into a fixed buffer (alone fn_2_119E78: 0x50000 - 0x2800);
 # fn_2_119C28 hangs if the contents exceed it.
 GLOBAL_BUFFER = 0x4D800
+# Whatever buffer local scripts use must hold the largest original one (entry 06859).
+LARGEST_LOCAL = 0x1B408
 
 # Operand formats per opcode (alone .rodata 0x2CF04).
 FMT = (["", "v", "", "", "", "b", "b", "b", "b", "b", "", "", "b", "b", "", "bs", "bs",
@@ -402,9 +404,9 @@ def cmd_insert(args):
         if c.base == 0 and len(new) > GLOBAL_BUFFER:
             raise SystemExit(f"{name}: {len(new):#x} bytes exceeds the global script buffer "
                              f"({GLOBAL_BUFFER:#x}); the loader would hang")
-        if len(new) > len(data):
-            print(f"warning: {name} grew {len(data):#x} -> {len(new):#x} bytes; the loader "
-                  f"buffer for local scripts is not yet known", file=sys.stderr)
+        if c.base != 0 and len(new) > LARGEST_LOCAL:
+            print(f"warning: {name} is {len(new):#x} bytes, larger than any original local "
+                  f"script ({LARGEST_LOCAL:#x}); it may not fit the loader's buffer", file=sys.stderr)
         with open(os.path.join(args.outdir, f"{name}.cndy"), "wb") as fh:
             fh.write(new)
         written += 1

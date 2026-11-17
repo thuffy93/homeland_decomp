@@ -2391,3 +2391,1718 @@ script	offset	text
 14754	0x60c4	Isaku stock 3: 
 14754	0x60d9	(Test) Isaku buyback item stock 1: 
 14754	0x6106	Showed "Cure-All" to Heko: 
+00041	0x0	Snacks are lined up here.
+00041	0x1a	A potted plant you've been raising with care.
+00041	0x41	Nobody seems to be here right now.
+00041	0x60	A finished jigsaw puzzle is on display.
+00041	0x8f	A poster you drew at school a while ago.
+00041	0xbc	A candy prize has been thrown away.
+00041	0xe0	It's not even lunchtime yet.
+00041	0xf6	A date is circled in red pen.
+00041	0x127	"Notice: Parents' Visiting Day"
+00041	0x14b	I came to get you~!▼
+00041	0x165	Yo, I'm here to pick you up~!▼
+00041	0x17a	Scenario counter up: after "Friend Arrives 1"
+00041	0x1a7	That face...▼
+00041	0x1b6	Don't tell me you forgot?{FE:05}★
+00041	0x1d2	Geez...▼
+00041	0x1df	Today we're getting ready\nfor the school festival!▼
+00041	0x213	Everybody might've\nstarted already.▼
+00041	0x238	Come on, come on!▽\n
+00041	0x246	Hurry up and get\nready to go!▼
+00041	0x26e	We've gotta get to school.▼
+00041	0x28c	Looks like you've got your bag,\nso we can head out, right?▼
+00041	0x2c2	Right!▼
+00041	0x2cd	Getting ready for the festival\nis kind of fun, huh?▼
+00041	0x2ff	Says you! You're not even\nready to go\nyet~!▼
+00041	0x33e	\nDon't tell me...▽\n
+00041	0x351	You forgot, didn't you?{FE:05}★
+00041	0x366	Today's the day we get ready\nfor the school festival!▼
+00041	0x39a	I bet everyone's\nwaiting for us.▼
+00041	0x3b7	Hurry up and get ready.▼
+00041	0x3cf	You're heading to\nschool empty-handed?▼
+00041	0x3fd	Your. Bag!▽\n
+00041	0x40d	You forgot it!▼
+00041	0x41c	Looks like you've got your bag,\nso we can head out, yeah?▼
+00041	0x452	Yeah!▼
+00041	0x45d	Getting ready for the festival\nis just so...▽
+00041	0x48b	Awesome!▼
+00041	0x498	Says you! You're not even\nready to go\nyet, dude!▼
+00041	0x4d5	Hurry up and\nget ready!▼
+00041	0x4f9	\nIf you keep dawdling,\neveryone's gonna be mad!▼
+00041	0x51f	Okay, let's get going!▼
+00041	0x539	All right!▽\n
+00041	0x543	Let's race to school!▼
+00041	0x55f	Scenario counter up: after "Friend Arrives 2"
+00085	0x0	The dresser is stuffed with junk.
+00085	0x2c	Lots of little things like\nhair clips and ribbons are stored here.
+00085	0x67	The table is a mess of well-read comics\nand half-finished card games.
+00085	0xba	A fortune-telling book and\na diary are lying here.
+00085	0xe9	The closet is crammed full of balls,\ntoys, clothes and hats.
+00085	0x13d	Clothes and hats are\nput away in the closet.
+00085	0x179	Your school bag.
+00085	0x195	It holds pencils, textbooks,\nand your homework notebook.
+00085	0x1d7	Take the bag?
+00085	0x1ed	Textbooks and comics are\nmixed together on the shelf.
+00085	0x21f	Textbooks are lined up\nneatly.
+00085	0x248	Scenario counter up: after "Daydream"
+00164	0x0	Friend has not been created.
+00164	0x19	Phew...▼
+00164	0x26	\nWe're super\nlate, huh?▼
+00164	0x4e	Uh-oh.▼
+00164	0x5d	\nEveryone's totally waiting!▼
+00164	0x7d	[ Quick Tip ]
+00164	0x9b	In a hurry? Walk faster!\nHold the B Button to walk quickly.
+00164	0x11e	It's gotten\nreally dark, huh.▼
+00164	0x147	Whoa...\nIt's pitch black.▼
+00164	0x166	Scenario counter up: after "The Old Schoolyard"
+00164	0x192	{FD:03}Oh...{FE:0F}▼
+00164	0x19f	Snow!▽
+00164	0x1aa	It's snow!▼
+00164	0x1b7	Snow!▽
+00164	0x1c2	It's snowing!▼
+00212	0x0	Warlock
+00212	0x9	Ugh...▼
+00212	0x1c	Whoo...?
+00212	0x27	Whoo...
+00212	0x32	Eeek...
+00212	0x3d	Hiro
+00212	0x51	We don't need\na dojo...▼
+00212	0x73	I can't keep up with\nthe teacher's hobbies...▼
+00212	0xa2	\nI wanted to do\na haunted house.▼
+00212	0xce	The teacher's all wrapped up\nin writing the script...▼
+00212	0xfd	You cut your finger?▼
+00212	0x111	\nA girl from another class\ngave me a bandage\nearlier.▼
+00212	0x14f	Finally, we're free...▼
+00212	0x16b	Koji
+00212	0x172	What? What?▼
+00212	0x184	Hey, do you know what\nMr. Yoshida's class is doing?{FE:05}★
+00212	0x1be	For real!?▼
+00212	0x1d7	\nAw, you're joking...▽\n
+00212	0x1f1	Doesn't anybody know?▼
+00212	0x20b	Huh!?▽
+00212	0x214	 For real!?▼
+00212	0x220	\nThe Giant Monster 
+00212	0x231	Bibingo!?▼
+00212	0x240	Oh, man...▼
+00212	0x24f	\nI really, really\nwanna know...▼
+00212	0x27b	Hey, do you know what\nMr. Yoshida's class is doing?▼
+00212	0x2b3	That class is done\nfor this year!▼
+00212	0x2d6	When you do this kind of work,\nyou lose tools\nall the time.▼
+00212	0x318	\nBut they usually turn up\nsomewhere close by.▼
+00212	0x356	\nLike inside the props.▼
+00212	0x373	You cut your finger?▼
+00212	0x386	\nI think a girl\nin my class\nhad a bandage...▼
+00212	0x3c7	Your class is still\nworking?▼
+00212	0x3f7	\nWe're heading home.▼
+00212	0x413	Kuu
+00212	0x41e	Are you gonna help?▼
+00212	0x435	How's your festival\nprep going?▼
+00212	0x45b	\nOur class is doing\na haunted house!▼
+00212	0x48a	The boys just goof off!▼
+00212	0x4a9	\nAnd then they always\ngo home without\ncleaning up!▽
+00212	0x4ea	 Hmph!▼
+00212	0x4f4	You have to be careful\nwhen you use scissors!▼
+00212	0x52a	Tadashi
+00212	0x531	What?▼
+00212	0x53c	\nYou wanna play rock-paper-scissors?▼
+00212	0x55b	Ahh...▽\n
+00212	0x567	I don't feel like it...▼
+00212	0x57e	\nI lost at rock-paper-scissors,\nso now I'm stuck\nmaking the sign...▼
+00212	0x5c0	Right now I'm figuring out\nhow to win at\nrock-paper-scissors!▼
+00212	0x601	\nI feel like I'm about\nto think of something...▼
+00212	0x633	Huh?▽
+00212	0x63a	 You cut your finger?▼
+00212	0x64d	\nI don't have\na bandage...▼
+00212	0x674	What do I do~!▽\n
+00212	0x686	The work's still\nnot finished!▼
+00212	0x6a9	Eeeeek!▼
+00212	0x6b6	Mikarin
+00212	0x6bf	I can't take my eyes off\nthis piece right now...▼
+00212	0x6ee	I have a feeling\nsomething amazing\nis about to happen...▼
+00212	0x732	{FD:02}Hee hee hee...▼
+00212	0x741	\n{FD:02}This is getting\ninteresting...▼
+00212	0x768	\n{FD:02}Hee hee hee...▼
+00212	0x778	I don't have\na bandage.▼
+00212	0x79c	Going out of your way\nto find one?\nThat's suuus-picious!▼
+00212	0x7d5	What a mess...\nCleaning up is gonna\nbe so much work...▼
+00212	0x80b	Emmy
+00212	0x819	Don't bug me!▼
+00212	0x82d	I was writing the\nfestival guide\nbut...▼
+00212	0x861	I messed up, so I'm\npainting it yellow\nto cover it up.▼
+00212	0x89c	W-{FE:0F}w-{FE:0F}what do I do...▼
+00212	0x8b7	\nThe letters are running,\nand now I can't see them...▼
+00212	0x8e7	A bandage?▼
+00212	0x8f8	\nI don't have one.▼
+00212	0x911	\nForget that,\nmy poster...▼
+00212	0x932	Th-This...?▼
+00212	0x942	\nIt's a poster where words\nappear if you stare at it.▼
+00212	0x972	\nIt's NOT\na mistake!▼
+00212	0x997	Mr. Yoshida
+00212	0x9a6	You want to help\nwith Bibingo?▼
+00212	0x9cb	Of course you do, of course!▼
+00212	0x9e5	But you're not\nin my class...▼
+00212	0xa15	Oh, what a shame!▼
+00212	0xa2f	Hm...?▼
+00212	0xa3a	\nI've still got\nwork to do, so\nI can't go home.▼
+00212	0xa6b	Curious about what\nmy class is doing?▽\n
+00212	0xa9e	Heh heh heh...▼
+00212	0xaaf	\nWe're putting on that classic\nmovie, "The Giant Monster\nBibingo," as a play!▼
+00212	0xaff	Frankly, we're going\nfor first prize!▼
+00212	0xb34	The Giant Monster Bibingo.▼
+00212	0xb50	Root{FE:0A} for{FE:0A} us,{FE:0A} o-{FE:0A}kay!▼
+00212	0xb74	Bibingo goes 
+00212	0xb80	KABOOM
+00212	0xb89	\nand bursts right out...▼
+00212	0xba1	Then that thing goes 
+00212	0xba9	KA-THOOM, and...▼
+00212	0xbbc	Then it's all ZZZAP...▼
+00212	0xbd6	 You cut your finger?▼
+00212	0xbe9	\nI saw somebody\nwith a bandage.▼
+00212	0xc18	Time to stop working\nand get ready\nto go home.▼
+00212	0xc4e	It's dark, so be\ncareful going home.▼
+00212	0xc75	What, you two are\nstill here?▼
+00212	0xc99	\nEveryone cleaned up\nand went home\nages ago.▼
+00212	0xccb	School
+00212	0xcd4	 - I have to find them!
+00212	0xce8	Scenario counter up: after "Trouble at School"
+00212	0xd10	A bottomless darkness spreads out...
+00212	0xd3b	Go into the hole?
+00212	0xd51	Ball game tournament trophies are on display.
+00212	0xd84	Choir contest trophies are on display.
+00212	0xdbb	A sticker is stuck here.
+00212	0xdd5	"No pranks!"
+00212	0xdeb	"Don't make noise in the halls.\n Don't run in the halls."
+00212	0xe25	A well-made jack-o'-lantern ghost prop.
+00212	0xe54	Some kind of costume is lying here.
+00212	0xe78	A creepy scythe is leaning here.
+00212	0xe9c	The book has lots of dog-eared pages.
+00212	0xec7	What a nuisance you were...▼
+00212	0xede	At last, it's back\nin my hands...▼
+00212	0xf01	One more...▼
+00212	0xf13	...Who are you?▼
+00212	0xf20	\nWhat are you...▽
+00212	0xf2e	doing...?▼
+00212	0xf41	...Who's there?▼
+00212	0xf50	\nIs somebody there...?▼
+00212	0xf6f	I'm in a good mood right now...▼
+00212	0xf90	Eek!!
+00212	0xf9b	Whoa!! 
+00212	0xfa7	Speak your wish...
+00212	0xfc1	That box is the Wish Box...▼
+00212	0xfdf	\nInside are the wishes\nand hopes I have stolen\nfrom people...▼
+00212	0x1029	\nUntil the day they\nbecome my power...▼
+00212	0x1060	\nNow, answer...▽\n
+00212	0x1076	What is your wish?▽\n
+00212	0x1093	What is your hope?▼
+00212	0x10a7	Stealing everyone's wishes\nand hopes is what\nYOU wish for...?▼
+00212	0x10ea	Stealing everyone's wishes\nand hopes is what\nyou wish for...?▼
+00212	0x113c	Wishes...▼
+00212	0x114b	That's not how wishes\nare supposed to come true...▼
+00212	0x117e	That's not how wishes\nshould come true...▼
+00212	0x11af	Heh heh heh...▼
+00212	0x11c0	\nEnough of your prattle...▼
+00212	0x11d4	\nJust make a wish...▼
+00212	0x11f1	If a wish can come\ntrue like that...▼
+00212	0x121a	Then it can't be\na real wish at all...▼
+00212	0x124f	Then it's not\na real wish at all!▼
+00212	0x127e	Foolish girl...▼
+00212	0x128f	\nSpouting such nonsense...▼
+00212	0x12b0	Foolish boy...▼
+00212	0x12bf	{FD:04}You rotten...\nPointy Hat...▼
+00212	0x12e7	{FD:04}I won't... let you\n...have your way...▼
+00212	0x1316	Still clinging to life...▼
+00212	0x132b	\nWhat can YOU do...▼
+00212	0x1348	\nLike the boy before you,\nyou shall become food\nfor the Wish Box...▼
+00212	0x138a	\nLike the girl before you,\nyou shall become food\nfor the Wish Box...▼
+00212	0x13ce	{FD:04}Not... for you...▼
+00212	0x13e7	\n{FD:04}Not... for... you...▼
+00212	0x1407	What...?▼
+00212	0x1416	No...▼
+00212	0x1425	No way...▼
+00212	0x1432	You can't, ever...▼
+00212	0x1449	\nEveryone's precious\nwishes and hopes...▽\n
+00212	0x1474	You can't steal them...▼
+00212	0x148d	Never...▼
+00212	0x14a2	Stealing them is never okay!▼
+00212	0x14c2	{FD:04}Stop... get away from...\nthe Wish Box...▼
+00212	0x14f2	\n{FD:04}Get away from it...▼
+00212	0x1508	What...?▼
+00212	0x1517	\nWhat did the girl do?▼
+00212	0x1532	\nWhat did the boy do?▼
+00212	0x154b	It can't be...▼
+00212	0x1558	Wish Box, show your\nhidden {FD:04}power here...▼
+00212	0x158e	The Wish Box\nhas been sealed...?▼
+00212	0x15ba	\nAre you saying that girl\nhad that kind\nof power...?▼
+00212	0x15f9	\nAbsurd...▼
+00212	0x1607	\nAre you saying that boy\nhad that kind\nof power...?▼
+00212	0x1644	Very well...▼
+00212	0x1653	\nPower this weak\nwon't last long...▼
+00212	0x1681	Ow, ow, ow...▼
+00212	0x1690	\nDang it...▽\n
+00212	0x16a3	That Pointy Hat creep\ngot away...▼
+00212	0x16cf	The one who vanished...\nwas that your friend?▼
+00212	0x16f9	I feel bad for you, but\nstay out of this.▼
+00212	0x1727	What's this...▼
+00212	0x173e	That voice just now...▼
+00212	0x174f	Isn't that your\nfriend?▼
+00212	0x1770	\nThe voice came from that key?▼
+00212	0x1789	That Pointy Hat creep was\nsaying something about\nthe box being sealed...▼
+00212	0x17d3	\nMaybe it has\nsomething to do with that...▼
+00212	0x1801	No time to\nstand around.▼
+00212	0x1827	I've gotta go\nafter him!▼
+00212	0x184a	See ya!▼
+00212	0x1865	Scenario counter up: after "The Chase"
+00212	0x1887	 Did you get hurt?▼
+00212	0x189d	Oh no!▼
+00212	0x18ac	Here, you can have this!▼
+00212	0x18be	Ch. 10: talked-to-teacher flag off
+00279	0x0	Warlock
+00279	0x9	Ugh...▼
+00279	0x1d	Whoo...?
+00279	0x28	Whoo...
+00279	0x33	Eeek...
+00279	0x3e	An unfinished skeleton prop.
+00279	0x65	The gloves are too flimsy to put on.
+00279	0x95	A papier-mache pumpkin mask.
+00279	0xc5	It looks very heavy.
+00279	0xdb	A hat made of paper.
+00279	0xf6	Colored paper, neatly glued together.
+00279	0x123	A castle made of cardboard.
+00279	0x144	It's been painted with care.
+00279	0x167	A poster with the festival schedule.
+00279	0x199	It's packed with events.
+00279	0x1b7	Friend has not been created.
+00279	0x1d0	Huh...?{FE:0F}▼
+00279	0x1df	\nNobody's here...▼
+00279	0x1f7	Oh...?{FE:0F}▼
+00279	0x206	\nNobody's here!▼
+00279	0x21a	And we hurried and everything...▼
+00279	0x236	Aw, come on!▼
+00279	0x245	\nWe rushed for nothing!▼
+00279	0x260	Well then...▼
+00279	0x26d	\nShould we just\nstart without them...▼
+00279	0x296	Oh well...▼
+00279	0x2a9	\nLet's start on our own.▼
+00279	0x2c4	When are the others\ngonna show up...▼
+00279	0x2eb	\nAt this rate we'll never finish.▼
+00279	0x30a	Right here...▽
+00279	0x317	fasten it...▽
+00279	0x322	and...▼
+00279	0x32b	\nNow just cut it...▼
+00279	0x346	There's so much\nto do...▼
+00279	0x36d	\nHonestly, those guys...▼
+00279	0x38e	\nReally...▼
+00279	0x39e	\nHonestly...▼
+00279	0x3be	Just cut it...▼
+00279	0x3d1	Scissors...{FE:14}scissors...▼
+00279	0x3ea	Huh...?▼
+00279	0x3f7	Huh?▼
+00279	0x400	We had scissors, right?▼
+00279	0x416	\nDid they get\nmixed up somewhere...▼
+00279	0x440	We had scissors, right?▼
+00279	0x456	\nDid they get mixed\nup somewhere...▼
+00279	0x47a	Wow!▽\n
+00279	0x487	Thank you!!▼
+00279	0x496	Oh!▼
+00279	0x49d	\nThanks!▼
+00279	0x4ad	They cut like a dream...▼
+00279	0x4c7	Whoosh...▽
+00279	0x4d0	Whoosh...▼
+00279	0x4dd	That should do it...▼
+00279	0x4f3	Perfect...▼
+00279	0x50f	Nnngh!▼
+00279	0x529	Nnnnnnnnngh!▼
+00279	0x561	Eek!{FE:0A}▼
+00279	0x56e	Yowch!!{FE:0A}▽
+00279	0x57b	 I got hurt!▼
+00279	0x589	Ow ow...▼
+00279	0x5a5	\nI'm...▽
+00279	0x5af	I'm bleeding!▼
+00279	0x5bd	\nWhoa whoa whoa!▽
+00279	0x5cb	 I'm bleeding!▼
+00279	0x5d9	I hurt myself...▼
+00279	0x5f0	\nOh no, what do I do...▼
+00279	0x60d	Wh▽
+00279	0x612	 wh▽
+00279	0x618	 what do I do!▼
+00279	0x628	What? What? What?!▼
+00279	0x63d	It's fine!▼
+00279	0x648	I can put it on myself!▼
+00279	0x660	Geez...▽
+00279	0x66b	You didn't have to...▼
+00279	0x67a	Thanks for finding\nme a bandage...▽
+00279	0x6ad	What?!▼
+00279	0x6ba	It's fine!{FE:1E}▼
+00279	0x6c7	I said I can put it on myself!!▼
+00279	0x6e1	I told you I can\nput it on myself...▼
+00279	0x708	Thanks for finding\nme a bandage, okay?▽
+00279	0x75e	{FD:02}You know what?▼
+00279	0x76b	{FD:02}I{FE:0F} have a feeling...▼
+00279	0x78b	{FD:02}our school festival show{FE:0F}\nis{FE:0A} gonna go great.▽
+00279	0x7c4	{FD:02}My grandma{FE:0F} told me\nsomething a long time ago.▼
+00279	0x7fb	\nIf there's a wish you\nreally want to come true...▼
+00279	0x82e	{FD:02}you try super, super hard{FE:0F}\nand let the wish grow\nbig inside your heart.▼
+00279	0x889	{FD:02}I think mine{FE:0F} has grown\npretty big by now.▼
+00279	0x8bc	{FD:02}Hey, y'know what?▼
+00279	0x8c9	{FD:02}I got a feeling...▼
+00279	0x8e3	{FD:02}our school festival show{FE:0F}\nis{FE:0A} gonna rock.▽
+00279	0x91e	{FD:02}My grandpa{FE:0F} told me\nthis a long time ago.▼
+00279	0x955	{FD:02}you try super, super hard{FE:0F}\nand make the wish grow\nhuge inside your heart.▼
+00279	0x9b0	{FD:02}I bet mine{FE:0F} has gotten\npretty huge by now.▼
+00279	0x9e9	Heave{FE:08}
+00279	0x9f6	-ho!▼
+00279	0x9fd	Oh my...{FE:0F} it's already\ngetting dark out.▼
+00279	0xa2e	Are they really not\ncoming after all...?▼
+00279	0xa5c	I'm{FE:0A}
+00279	0xa65	 gonna go take a look!▼
+00279	0xa7e	Upsy{FE:08}
+00279	0xa8b	-daisy!
+00279	0xa93	Aw, man!\nIt's already night!▼
+00279	0xab6	Those guys totally\nbailed on us!▼
+00279	0xae1	Urk!▼
+00279	0xaec	Gotta make a bathroom run!▼
+00279	0xb06	Used the Bandage
+00279	0xb1d	The cut healed
+00279	0xb63	Ow ow ow ow ow...▼
+00279	0xb76	ｲHand over that box...▼
+00279	0xb8f	You don't give up, do ya,\nPointy Hat!!▼
+00279	0xbb3	\nNo way I'm handing it over!▼
+00279	0xbcc	Nyah nyah nyaaah!▼
+00279	0xbe3	Foolish creature...▼
+00279	0xbfd	You won't escape...▼
+00279	0xc0e	Scenario counter up: after "Poltergeist 2"
+00279	0xc3e	No Friend has been created
+00279	0xc78	Hey...▼
+00279	0xc83	Are you okay?▼
+00279	0xc92	Let's go home!▼
+00279	0xca1	Hey...▼
+00279	0xcac	You okay?▼
+00279	0xcb9	All right! Let's head home!▼
+00279	0xccd	Scenario counter up: after "To Real World"
+00342	0x0	Chikkoro
+00342	0x10	Eek! Eek!
+00342	0x21	Whoa!▼
+00342	0x2f	Ah-ah-ah...
+00342	0x49	This is a secret, but...▼
+00342	0x69	\nAkkun may not look it,\nbut he's super\ncocky.▼
+00342	0xa7	\nJust call out to him\nand tease him a bit,\nand he'll get careless.▼
+00342	0xdf	\nMan, getting caught\nis so boring...▼
+00342	0x114	A kid in blue clothes\nran off outside\nthe village!▼
+00342	0x158	\nBut the Elder said\nit's dangerous to go\noutside the village now.▼
+00342	0x1a9	Where'd that kid in\nblue clothes go, I wonder?▼
+00342	0x1d8	So the kid in blue\nwas your friend!▼
+00342	0x200	\nLet's play together\nnext time!▽
+00342	0x225	Aww. What a letdown...▼
+00342	0x23e	Hey hey hey!\nHurry up and let's\nplay something!▼
+00342	0x270	I feel really\nsad all of a sudden...▼
+00342	0x29d	\nWhy? Why is that?▼
+00342	0x2b6	Sunny day, sunny day!\nYay! Yay!▼
+00342	0x2dc	Akkun
+00342	0x2e5	Run awaaay!
+00342	0x2f2	Can't catch meee!▼
+00342	0x312	What are you doing?\nYou gotta hold hands!▼
+00342	0x33c	Not that I'll ever get caught!▼
+00342	0x35a	Can't catch Chikkoro?▼
+00342	0x376	\nChikkoro's actually\na big scaredy-cat.▼
+00342	0x39a	\nIf you call out to him suddenly,\nI bet he'll jump out of his skin.▼
+00342	0x3d9	Not bad.\nNext time I won't go easy!▼
+00342	0x408	Just now, a kid in blue\nclothes suddenly fell\nout of the sky!▼
+00342	0x449	\nWhere was he hiding\nall this time?▼
+00342	0x474	You got rid of the\nBlack Cloud? For real?!▼
+00342	0x4a2	\nHey, are you maybe a friend\nof the Hero or something?!▼
+00342	0x4d8	Hey hey hey!▼
+00342	0x4e9	\nAnything fun happen?▼
+00342	0x50a	Hey hey, how come\nthe weather's gotten\nso weird?▼
+00342	0x546	\nDo you know why?▼
+00342	0x55f	You really are a friend\nof the Hero, aren't you?▼
+00342	0x593	\nRight? Am I right?▼
+00342	0x5aa	Pon
+00342	0x5af	Kyaa!
+00342	0x5b8	Once you're caught, you\nhave to wait right here.▼
+00342	0x5e8	\nI do hope this ends soon...▼
+00342	0x607	I ran so much,\nI'm all tired out.▼
+00342	0x62e	\nBut playing along once\nin a while is rather nice.▼
+00342	0x660	What was that "Pointy Hat"\nthe kid in blue clothes\nwas talking about?▼
+00342	0x6a8	\nDo you know?▼
+00342	0x6bd	I heard about it.▽\n
+00342	0x6cd	You got rid of\nthe Black Cloud, didn't you?▼
+00342	0x6fa	\nBut you don't look like\nanyone that amazing.▼
+00342	0x72a	Are you perhaps...▽
+00342	0x741	 lost,\nby any chance?▼
+00342	0x760	Surely you must\nknow something?▼
+00342	0x789	\nEveryone is so worried...▼
+00342	0x7a4	I heard about it.▼
+00342	0x7b3	\nThat you all pulled off\nsomething amazing.▼
+00342	0x7df	\nBut you still\ndon't look all\nthat amazing.▼
+00342	0x80e	Elder
+00342	0x819	The Demon King the whole\nworld feared should be gone...▼
+00342	0x850	\nAnd yet strange\nhappenings still\ngo on...▼
+00342	0x892	Feel free to use anything\nin the warehouse\nas you like.▼
+00342	0x8d5	\nIt's a mess in there, so\nbe careful not to get hurt.▼
+00342	0x911	Take care when you\nleave the village.▼
+00342	0x93f	\nIt's also important\nto keep a good\nrecord.▼
+00342	0x976	, my child,\nyou must never\npanic.▼
+00342	0x99a	, thanks to you,\nthe light has returned\nto Clotz Village.▼
+00342	0x9d3	\nThank you, truly.▼
+00342	0x9ee	Oh, 
+00342	0x9f9	\nHave you found any\nclues about your friend?▼
+00342	0xa23	\nDon't push yourself.\nRest now and then.▼
+00342	0xa55	My chest feels so tight...▼
+00342	0xa6b	\nFor some reason, I feel\nterribly\nhopeless...▼
+00342	0xaab	, my child...▼
+00342	0xab4	\nYou sparkle more now than\nwhen we first\nmet.▼
+00342	0xaf1	\nIt seems you've\nexperienced\nmany things on your journey.▼
+00342	0xb2e	Golbo
+00342	0xb35	According to my research,\nthe Black Cloud can\ndefinitely be cleared.▼
+00342	0xb84	\nJust wait.\nI'll clear it away in no time.▼
+00342	0xbba	\nThis goes like this...\nand that goes like that...▼
+00342	0xbe9	H▽
+00342	0xbee	 help me, please...▼
+00342	0xc06	\nI'm in such a state,\nI can't even stand up...▼
+00342	0xc37	\nCould you possibly\nlend me a hand...?▼
+00342	0xc64	Please...▽\n
+00342	0xc78	Just to the village...▼
+00342	0xc8e	Before "Golbo rescued", outside Clotz Plains
+00342	0xcb9	Before "Spring water", outside Clotz Inn
+00342	0xce0	With that Holy Light Water,\ncould you go clear\nthe Black Cloud for me?▼
+00342	0xd25	\nI'm so sorry to ask you\nfor everything like this...▼
+00342	0xd54	I see...▽\n
+00342	0xd66	So it hardly worked\non the Black Cloud...▼
+00342	0xd9e	\nLike the villagers say,\nsomething must've happened\nto Clotz's sacred tree...▼
+00342	0xde5	\nYou helped me out,\nand it was all for nothing. Sorry.▼
+00342	0xe18	So something terrible\nreally was happening\nin Everdark Cave.▼
+00342	0xe5e	\nBut I'm so glad the\nBlack Cloud is gone.▽\n
+00342	0xe91	It's all thanks to you.▼
+00342	0xeae	These ruins are said\nto be a sacred place linking\nthis world and the next.▼
+00342	0xef4	\nNext, I'll show you I can\nsolve the mystery of\nthis place!▼
+00342	0xf2c	{FD:02}Please go visit\n{FD:02}the friends who\n{FD:02}traveled with you...▼
+00342	0xf6e	\n{FD:02}I'm sure they'll\n{FD:02}lend you\n{FD:02}their strength...▼
+00342	0xfaa	Like you guys, I've decided\nto be brave and\ngive it my all!▼
+00342	0xfef	\nLearning what I don't know...▽\n
+00342	0x100a	That's where I'll start.▼
+00342	0x1026	If you could fill a canteen\nwith water from the spring...▼
+00342	0x105e	Dakkam
+00342	0x1067	I want to go check on\nthe Sacred Tree in\nEverdark Cave, but...▼
+00342	0x10b0	\nThat black cloud is in\nthe way, so I can't go\neast of the village.▼
+00342	0x10f2	\nI've got a funny feeling\nabout it...▼
+00342	0x111c	I heard the Sacred Tree\nis glowing again.▼
+00342	0x114b	\nStill, I can't believe you\nmade it out of that\nmonster-filled cave okay...▼
+00342	0x1192	I just went to see\nthe Sacred Tree.▼
+00342	0x11bf	\nIt was shining even\nbrighter than before!▼
+00342	0x11ee	I feel like the world is\nheading in a bad\ndirection, more and more...▼
+00342	0x1230	\nI just know it...\nI'm sure of it...▼
+00342	0x125c	I was thinking about what\nthings will be like in 100 years.▼
+00342	0x128c	\nI bet all kinds of things\nwill be happening.▼
+00342	0x12c0	\nI'm sure lots of good\nthings will happen too!▼
+00342	0x12f1	Melme
+00342	0x12f8	In Everdark Cave, east of\nthe village, there's\na Sacred Tree.▼
+00342	0x133b	\nIt's called the Tree of Light,\na mysterious tree that\ngives off a glow.▼
+00342	0x1376	The Sacred Tree lost its\nglow, and that's why the\nblack cloud covered us.▼
+00342	0x13c3	\nThanks to you, it looks like\nthe black cloud is gone\nwithout a trace!▼
+00342	0x140a	I'm taking care of\nthese flowers for\nthat special someone.▼
+00342	0x143c	\nHuh? You want to know\nwho it is?▼
+00342	0x1460	\nThat's a secret!▼
+00342	0x1478	I feel like my heart will\nwither away along with\nthe flowers...▼
+00342	0x14b4	Look!▼
+00342	0x14bd	\nThe flowers all look\nso happy!▼
+00342	0x14e1	Ossan
+00342	0x14ea	Wahh!!▼
+00342	0x14f9	Don't scare me like that...▼
+00342	0x1510	You know about that black\ncloud covering the outside?{FE:05}★
+00342	0x1547	Go take a look.▽\n
+00342	0x1557	What on earth is it...?▽
+00342	0x1577	Slice the darkness, zing-zing!▽\n
+00342	0x1597	The kid cuts through, zap-zap!▼
+00342	0x15b6	\nI made up a song\nall about you.▽
+00342	0x15e3	Well?▼
+00342	0x15ec	Everybody's warm and cozy!▽\n
+00342	0x160e	Bathed in light, all twinkly!▼
+00342	0x162f	\nI made up more of the song.\nMind if I sing it?▼
+00342	0x1668	\nIt's getting creepy\nagain, huh...▼
+00342	0x1691	\nI hope nothing\nhappens...▼
+00342	0x16b9	Bravely go, ka-BAM!\nShow 'em, ka-BOOM!\n
+00342	0x16de	 Ka-WHOOSH!▼
+00342	0x16ec	...Hey, wait a sec!\nI'll sing it for you\nsome other time!▼
+00342	0x1727	Hina
+00342	0x172c	The shop with the herb sign\nis the item shop,▽
+00342	0x174f	 and the one with the bed\nsign is the inn.▼
+00342	0x1772	\nAt the item shop you can buy\nherbs, weapons and other\nthings that help on trips.▼
+00342	0x17c5	\nAt the inn you can rest up\nand get your energy back.▼
+00342	0x17ff	\nI heard the inn in Clotz\nlets kids stay\nfor free!▼
+00342	0x1848	I heard the inn in Clotz\nlets kids stay\nfor free!▼
+00342	0x1890	I heard there are other inns\nthat let you stay\nfor free, too.▼
+00342	0x18c7	\nIf you get tired, don't\npush it. Get some rest.▼
+00342	0x18f3	Don't push yourself too hard.▼
+00342	0x190f	\nIf you get tired, rest\nright away.▽
+00342	0x192f	Okay?▼
+00342	0x1936	Just because there's peace now,\ndon't overdo it, okay?▼
+00342	0x1965	\nRest when it's time to rest.\nThat's really important!▼
+00342	0x1996	Tockle
+00342	0x199f	That's a raggedy one, ya see...▼
+00342	0x19b2	\nYa oughta sell it at the shop\nand buy a new weapon\nor shield, ya see.▼
+00342	0x1a04	Right now a black cloud's\nbillowin' all around\noutside the village, ya see.▼
+00342	0x1a48	\nIt's a real pickle, ya see.▼
+00342	0x1a5e	Could ya step outside a bit\nand see what's goin' on?▼
+00342	0x1a96	Oh?▽
+00342	0x1a9d	 Did ya find somethin'\nin the storehouse?▼
+00342	0x1aca	\n...Wait,▽
+00342	0x1ad6	 that's way too raggedy\nto be any use,\nya see...▼
+00342	0x1b14	\nHow 'bout this?▽
+00342	0x1b22	Why not sell it\nat the shop?▼
+00342	0x1b4b	\nThen use the money to buy\na weapon or shield.▼
+00342	0x1b77	\nWhat a brilliant idea, ya see!▼
+00342	0x1b94	Weapon and shield's both too raggedy.▼
+00342	0x1bb3	 Did ya get yerself\na weapon?▼
+00342	0x1bd5	 that's way too old\nto be any use,\nya see...▼
+00342	0x1c13	 Why not sell it\nat the shop?▼
+00342	0x1c3d	\nThen use the money\nto buy a new one.▼
+00342	0x1c6a	That weapon's way too raggedy.▼
+00342	0x1c84	\nYa oughta sell it at the shop\nand buy a new one,\nya see.▼
+00342	0x1ccc	 Did ya get yerself\na shield?▼
+00342	0x1cee	That shield's way too raggedy.▼
+00342	0x1d08	Got enough money to buy\na weapon or shield yet?▼
+00342	0x1d37	\nIf yer short on money,\nya oughta help out\nwith some jobs.▼
+00342	0x1d7e	\nYa can earn money,\na little at a time.▼
+00342	0x1db5	There's lots of danger\noutside the village.▼
+00342	0x1ddf	\nStay sharp out there,\nya see.▼
+00342	0x1e09	If I'm gettin' sleepy just\nstandin' here, it must be\n'cause there's peace now.▼
+00342	0x1e4a	You kids doin' okay?▼
+00342	0x1e68	\nMe, my body's so sluggish\nit's hard just\nstandin' here...▼
+00342	0x1ea6	I hear you kids pulled off\nsomethin' amazin', ya see.▼
+00342	0x1ee1	\nAh, I miss the days when\nyou were wearin' rags...▼
+00342	0x1f15	Rodolf
+00342	0x1f25	Huh...?★
+00342	0x1f34	The storehouse door\nwon't open!▼
+00342	0x1f56	\nDid somebody\nlock it...?▼
+00342	0x1f7a	Did something happen to the\nSacred Tree, so the black\ncloud covered Clotz?▼
+00342	0x1fc7	\nOr did the black cloud\ncover us, and that made\nthe Sacred Tree go wrong?▼
+00342	0x2015	\nOr are the Sacred Tree and\nthe cloud totally unrelated?▼
+00342	0x2050	\nIf I go to Everdark Cave,\nmaybe I'll solve it...▼
+00342	0x208c	\n...So, in the end,\nwhich one is it?▼
+00342	0x20b5	The Sacred Tree...\nThe black cloud...▼
+00342	0x20d5	\nBoth are full of mysteries.▼
+00342	0x20f0	Th-th-this is hard...▽\n
+00342	0x2106	But I can't stop\nthinking about it...▼
+00342	0x2129	\nDoes the Demon King show up\nwhen the world turns bad?▼
+00342	0x215c	\nOr does the world turn bad\nbecause of the Demon King?▼
+00342	0x218d	\nHmmmm... It's a mystery...▼
+00342	0x21a7	While I was thinking it over,\nmy body started feeling\nbetter somehow!▼
+00342	0x21f2	\nThey say thinking too much\nis bad for you, but\nit's pretty good, actually!▼
+00342	0x222d	You feel a breeze coming from the opening.
+00342	0x2252	But it seems there is nothing inside.
+00342	0x2277	Hi-yaah!
+00342	0x228f	Hup-pa!!
+00342	0x229f	Yo!▼
+00342	0x22a8	\nThanks for helpin' out\nthose Illumina folks!▼
+00342	0x22d3	It's me! Me, me!▼
+00342	0x22eb	\nIt's Fujin!▼
+00342	0x2303	Fujin
+00342	0x230c	\nThe god of wind who lives\nin the Wind God Stone!▼
+00342	0x233e	\nThanks for wakin' up\nthe townsfolk,\nI owe ya one!▼
+00342	0x2379	\nYou could say you\nfolks went and\nsaved me, too!▼
+00342	0x23be	\nSo here's the deal!▼
+00342	0x23cc	\nI've decided I'm gonna\nrepay you folks\nfor the favor!▼
+00342	0x240b	\nPrecious memories,\njoys and sorrows...▼
+00342	0x2437	\nEvery road you've traveled\nhas its own wind\nblowin' through it.▼
+00342	0x2474	\nFollowin' those winds\nis a snap for me.▼
+00342	0x24a1	\nWell, duh! I'm the\ngod of wind, after all.▼
+00342	0x24cc	So that's how it is.\nCall me anytime!▼
+00342	0x24fc	\nAnywhere that's stuck fast\nin your memories, I'll\ntake ya there!▼
+00342	0x254c	\nJust keep it a secret\nfrom the folks\nin town, got it?▼
+00342	0x257f	\nSee ya!▼
+00342	0x258b	...You guys!!▼
+00342	0x259e	\nYou're still alive!▼
+00342	0x25b6	\nThen ya coulda at least\ndropped me a line!▼
+00342	0x25e0	\nI was lonely, ya know!▼
+00342	0x25f8	You guys are up to\nsomethin' again, huh?▼
+00342	0x2621	\nThen I'll help out\ntoo, yippee!▼
+00342	0x264b	Alrighty, where\nd'ya wanna go?▼
+00342	0x266e	\nFujin'll\ntake ya there!▼
+00342	0x268f	Hey now?\nYou're already here!▼
+00342	0x26b1	You got it!▼
+00342	0x26be	\nLeave it to me!▼
+00342	0x26dd	\nHey now!\nAin't that a bit much?▼
+00342	0x2700	\nDraggin' your buddy around\nwhen they're\nin that shape?▼
+00342	0x273b	\nGo on! Hurry up\nand get 'em healed!▼
+00342	0x2765	Aw, c'mon, c'mon!\nDon't be such a stranger!▼
+00342	0x278c	\nWell then, call\nme again sometime!▼
+00342	0x27d6	Clotz Village
+00342	0x27e3	Scenario counter up: after "talk with elder"
+00342	0x280d	The storehouse seems to be locked.
+00342	0x2835	Quit playing tag?
+00342	0x284f	You lose, mister!▼
+00342	0x2869	You lose, miss!▼
+00342	0x2883	"Welcome to Clotz Village!"
+00342	0x28a1	There is a well.\nIt's a deep well with no bottom in sight.
+00342	0x28d4	"Inn this way"\n"Tired? Come on in!"
+00342	0x290b	"Clotz Shop"
+00342	0x2922	A strange mushroom you've never seen.
+00342	0x294d	"The storehouse is NOT a garbage dump!"\n \n                      The Elder
+00342	0x2999	The Sap Container is already full.
+00342	0x29bc	Could search without having a Sap Container
+00342	0x29f2	It looks like you can collect sap.
+00342	0x2a17	Collect sap?
+00342	0x2ab6	The container is full of sap!
+00342	0x2adf	The storehouse key turned!
+00342	0x2af8	Scenario counter up: after "storehouse opened"
+00342	0x2b1e	Hmm...?
+00342	0x2b2d	Don't recognize that face.▼
+00342	0x2b47	Anyhow...▼
+00342	0x2b5a	\nThe outside of the village\nis covered by a black cloud.\nHow did you get here?▼
+00342	0x2baa	Are you traveling with\nthat boy in blue clothes\nfrom earlier, perhaps?▼
+00342	0x2bf5	Oh my...▽
+00342	0x2c02	Pardon me. I am the\nelder of this village,\nClotz Village.▼
+00342	0x2c42	And what's your name?{FE:05}★
+00342	0x2c87	I see, I see.▽\n
+00342	0x2c9a	, is it?▼
+00342	0x2caa	\nWell then,
+00342	0x2cb5	,\nplease tell the boy\nin blue as well.▼
+00342	0x2ce7	\nTo be careful whenever\nyou leave the village.▼
+00342	0x2d17	Even if ya go outside,\nya can't go far, ya see!▼
+00342	0x2d45	\nA black cloud's billowin'\nall around outside\nthe village, ya see.▼
+00342	0x2d86	\nGolbo the scholar said\nhe'd do somethin' about it...▼
+00342	0x2db6	Hm?▼
+00342	0x2dbd	\nDid somebody call me?▼
+00342	0x2dcf	With this, that black\ncloud is as good\nas gone!▼
+00342	0x2e01	Hoppity-hop-hop!▼
+00342	0x2e18	Well, I'm just going to\nstep outside for a bit!▼
+00342	0x2e44	Farewell!▼
+00342	0x2e4d	Ah!▽
+00342	0x2e54	 Golbo!▼
+00342	0x2e64	\nNot dressed like that...!▼
+00342	0x2e7f	Gyaaaaaah!
+00342	0x2e93	Ow ow ow ow!!
+00342	0x2ea2	Eeeeeeek!
+00342	0x2eb3	Didn't I tell ya, ya see...▼
+00342	0x2ed0	There's monsters roamin'\naround outside the village.▼
+00342	0x2efe	\nYa gotta have at least\na weapon or shield or\nit's dangerous...▼
+00342	0x2f35	Scenario counter up: after "scholar Golbo"
+00342	0x2f5d	Somethin' feels creepy...▼
+00342	0x2f79	\nThe Hero beat the Demon\nKing, and things finally\ngot peaceful, too...▼
+00342	0x2fc3	I hope nothing\nhappens...▼
+00342	0x2fea	 Looks like yer all set\nfor yer trip, eh?▽\n
+00342	0x3015	Good, good.▼
+00342	0x302b	Scenario counter up: after "ready to set out"
+00342	0x3055	Hey, hey, hey now!▼
+00342	0x3078	Goin' outside lookin' like\nthat is dangerous, ya see!▼
+00342	0x30a9	\nYa'll end up like\nGolbo did just now!▼
+00342	0x30d9	Ya got a weapon and\nshield right there, don'tcha!▼
+00342	0x310c	\nEquip 'em properly, ya see!▼
+00342	0x312c	Ya got a weapon right\nthere, don'tcha!▼
+00342	0x3157	Ya got a shield right\nthere, don'tcha!▼
+00342	0x3182	There's monsters swarmin'\noutside the village, ya see!▼
+00342	0x31b4	\nIf ya really wanna go,\nya oughta go to the\nvillage storehouse.▼
+00342	0x31ef	\nThere's a sword and shield\nat least, so take 'em.▼
+00342	0x3222	Covered in dust, though!▼
+00342	0x323d	Yay!▼
+00342	0x324a	Do you know how to play?{FE:05}★
+00342	0x3269	Okay.▼
+00342	0x3272	\nThen let's get started.▼
+00342	0x328f	Ready, go!▼
+00342	0x32b3	Eek! Eek!
+00342	0x32c5	Phew...
+00342	0x32ce	The big one is It!★
+00342	0x32e8	The big one is It!▼
+00342	0x3302	Okay, I'll explain.▼
+00342	0x331c	\nIn tag, one person is It,\nand chases the others\nto catch them.▼
+00342	0x3362	...So, that means you're\nIt.▼
+00342	0x3387	We'll run away, so\ndo your best to\ncatch us.▼
+00342	0x33c2	\nTo catch someone, hold hands.▽\n
+00342	0x33e5	Catch everyone, and It...\nthat is, you, win.▼
+00342	0x341b	\nIf you give up and go into\na house or leave the\nvillage, It loses.▼
+00342	0x3468	\nYou can only go in the\nvillage. There's no time limit.▼
+00342	0x349f	...Got it?{FE:05}★
+00342	0x34b2	Akkun!\nLook out!!▼
+00342	0x34ce	Look out!\nChikkoro!!▼
+00342	0x34ee	Just one left, right?\nHurry up and catch 'em.▼
+00342	0x3518	\nStill, getting caught before\nChikkoro, of all people...▼
+00342	0x354f	Aw, man...\nI got caught!▼
+00342	0x356f	Hurry up and\ncatch Akkun!▼
+00342	0x3592	\nWe'll be waiting!▼
+00342	0x35ad	Whoa! Whoa!\nYou caught me!▼
+00342	0x35cc	Nope.▼
+00342	0x35d7	\nIf you get caught, you\nhave to wait right here.▼
+00342	0x3608	Aww...\nI got caught...▼
+00342	0x362a	That was so fun!▼
+00342	0x363f	Wow, you're really good!\nHere, this is for you!▼
+00342	0x3668	That was fast!\nHere, this is for you!▼
+00342	0x3685	Here, this is for you!▼
+00342	0x3695	Here, this is for you!▽\n
+00342	0x36a6	...Oh, wait. Your bag\nis full.▼
+00342	0x36d7	Too bad! I'll give you\nthe present next time!▼
+00342	0x370c	Thanks!\nThat was fun!▼
+00488	0x0	Chikkoro
+00488	0x10	Eek! Eek!
+00488	0x21	Whoa!▼
+00488	0x2f	Ah-ah-ah...
+00488	0x49	This is a secret, but...▼
+00488	0x69	\nAkkun may not look it,\nbut he's super\ncocky.▼
+00488	0xa7	\nJust call out to him\nand tease him a bit,\nand he'll get careless.▼
+00488	0xdf	\nMan, getting caught\nis so boring...▼
+00488	0x114	A kid in blue clothes\nran off outside\nthe village!▼
+00488	0x158	\nBut the Elder said\nit's dangerous to go\noutside the village now.▼
+00488	0x1a9	Where'd that kid in\nblue clothes go, I wonder?▼
+00488	0x1d8	So the kid in blue\nwas your friend!▼
+00488	0x200	\nLet's play together\nnext time!▽
+00488	0x225	Aww. What a letdown...▼
+00488	0x23e	Hey hey hey!\nHurry up and let's\nplay something!▼
+00488	0x270	I feel really\nsad all of a sudden...▼
+00488	0x29d	\nWhy? Why is that?▼
+00488	0x2b6	Sunny day, sunny day!\nYay! Yay!▼
+00488	0x2dc	Akkun
+00488	0x2e5	Run awaaay!
+00488	0x2f2	Can't catch meee!▼
+00488	0x312	What are you doing?\nYou gotta hold hands!▼
+00488	0x33c	Not that I'll ever get caught!▼
+00488	0x35a	Can't catch Chikkoro?▼
+00488	0x376	\nChikkoro's actually\na big scaredy-cat.▼
+00488	0x39a	\nIf you call out to him suddenly,\nI bet he'll jump out of his skin.▼
+00488	0x3d9	Not bad.\nNext time I won't go easy!▼
+00488	0x408	Just now, a kid in blue\nclothes suddenly fell\nout of the sky!▼
+00488	0x449	\nWhere was he hiding\nall this time?▼
+00488	0x474	You got rid of the\nBlack Cloud? For real?!▼
+00488	0x4a2	\nHey, are you maybe a friend\nof the Hero or something?!▼
+00488	0x4d8	Hey hey hey!▼
+00488	0x4e9	\nAnything fun happen?▼
+00488	0x50a	Hey hey, how come\nthe weather's gotten\nso weird?▼
+00488	0x546	\nDo you know why?▼
+00488	0x55f	You really are a friend\nof the Hero, aren't you?▼
+00488	0x593	\nRight? Am I right?▼
+00488	0x5aa	Pon
+00488	0x5af	Kyaa!
+00488	0x5b8	Once you're caught, you\nhave to wait right here.▼
+00488	0x5e8	\nI do hope this ends soon...▼
+00488	0x607	I ran so much,\nI'm all tired out.▼
+00488	0x62e	\nBut playing along once\nin a while is rather nice.▼
+00488	0x660	What was that "Pointy Hat"\nthe kid in blue clothes\nwas talking about?▼
+00488	0x6a8	\nDo you know?▼
+00488	0x6bd	I heard about it.▽\n
+00488	0x6cd	You got rid of\nthe Black Cloud, didn't you?▼
+00488	0x6fa	\nBut you don't look like\nanyone that amazing.▼
+00488	0x72a	Are you perhaps...▽
+00488	0x741	 lost,\nby any chance?▼
+00488	0x760	Surely you must\nknow something?▼
+00488	0x789	\nEveryone is so worried...▼
+00488	0x7a4	I heard about it.▼
+00488	0x7b3	\nThat you all pulled off\nsomething amazing.▼
+00488	0x7df	\nBut you still\ndon't look all\nthat amazing.▼
+00488	0x80e	Elder
+00488	0x819	The Demon King the whole\nworld feared should be gone...▼
+00488	0x850	\nAnd yet strange\nhappenings still\ngo on...▼
+00488	0x892	Feel free to use anything\nin the warehouse\nas you like.▼
+00488	0x8d5	\nIt's a mess in there, so\nbe careful not to get hurt.▼
+00488	0x911	Take care when you\nleave the village.▼
+00488	0x93f	\nIt's also important\nto keep a good\nrecord.▼
+00488	0x976	, my child,\nyou must never\npanic.▼
+00488	0x99a	, thanks to you,\nthe light has returned\nto Clotz Village.▼
+00488	0x9d3	\nThank you, truly.▼
+00488	0x9ee	Oh, 
+00488	0x9f9	\nHave you found any\nclues about your friend?▼
+00488	0xa23	\nDon't push yourself.\nRest now and then.▼
+00488	0xa55	My chest feels so tight...▼
+00488	0xa6b	\nFor some reason, I feel\nterribly\nhopeless...▼
+00488	0xaab	, my child...▼
+00488	0xab4	\nYou sparkle more now than\nwhen we first\nmet.▼
+00488	0xaf1	\nIt seems you've\nexperienced\nmany things on your journey.▼
+00488	0xb2e	Golbo
+00488	0xb35	According to my research,\nthe Black Cloud can\ndefinitely be cleared.▼
+00488	0xb84	\nJust wait.\nI'll clear it away in no time.▼
+00488	0xbba	\nThis goes like this...\nand that goes like that...▼
+00488	0xbe9	H▽
+00488	0xbee	 help me, please...▼
+00488	0xc06	\nI'm in such a state,\nI can't even stand up...▼
+00488	0xc37	\nCould you possibly\nlend me a hand...?▼
+00488	0xc64	Please...▽\n
+00488	0xc78	Just to the village...▼
+00488	0xc8e	Before "Golbo rescued", outside Clotz Plains
+00488	0xcb9	Before "Spring water", outside Clotz Inn
+00488	0xce0	With that Holy Light Water,\ncould you go clear\nthe Black Cloud for me?▼
+00488	0xd25	\nI'm so sorry to ask you\nfor everything like this...▼
+00488	0xd54	I see...▽\n
+00488	0xd66	So it hardly worked\non the Black Cloud...▼
+00488	0xd9e	\nLike the villagers say,\nsomething must've happened\nto Clotz's sacred tree...▼
+00488	0xde5	\nYou helped me out,\nand it was all for nothing. Sorry.▼
+00488	0xe18	So something terrible\nreally was happening\nin Everdark Cave.▼
+00488	0xe5e	\nBut I'm so glad the\nBlack Cloud is gone.▽\n
+00488	0xe91	It's all thanks to you.▼
+00488	0xeae	These ruins are said\nto be a sacred place linking\nthis world and the next.▼
+00488	0xef4	\nNext, I'll show you I can\nsolve the mystery of\nthis place!▼
+00488	0xf2c	{FD:02}Please go visit\n{FD:02}the friends who\n{FD:02}traveled with you...▼
+00488	0xf6e	\n{FD:02}I'm sure they'll\n{FD:02}lend you\n{FD:02}their strength...▼
+00488	0xfaa	Like you guys, I've decided\nto be brave and\ngive it my all!▼
+00488	0xfef	\nLearning what I don't know...▽\n
+00488	0x100a	That's where I'll start.▼
+00488	0x1026	If you could fill a canteen\nwith water from the spring...▼
+00488	0x105e	Dakkam
+00488	0x1067	I want to go check on\nthe Sacred Tree in\nEverdark Cave, but...▼
+00488	0x10b0	\nThat black cloud is in\nthe way, so I can't go\neast of the village.▼
+00488	0x10f2	\nI've got a funny feeling\nabout it...▼
+00488	0x111c	I heard the Sacred Tree\nis glowing again.▼
+00488	0x114b	\nStill, I can't believe you\nmade it out of that\nmonster-filled cave okay...▼
+00488	0x1192	I just went to see\nthe Sacred Tree.▼
+00488	0x11bf	\nIt was shining even\nbrighter than before!▼
+00488	0x11ee	I feel like the world is\nheading in a bad\ndirection, more and more...▼
+00488	0x1230	\nI just know it...\nI'm sure of it...▼
+00488	0x125c	I was thinking about what\nthings will be like in 100 years.▼
+00488	0x128c	\nI bet all kinds of things\nwill be happening.▼
+00488	0x12c0	\nI'm sure lots of good\nthings will happen too!▼
+00488	0x12f1	Melme
+00488	0x12f8	In Everdark Cave, east of\nthe village, there's\na Sacred Tree.▼
+00488	0x133b	\nIt's called the Tree of Light,\na mysterious tree that\ngives off a glow.▼
+00488	0x1376	The Sacred Tree lost its\nglow, and that's why the\nblack cloud covered us.▼
+00488	0x13c3	\nThanks to you, it looks like\nthe black cloud is gone\nwithout a trace!▼
+00488	0x140a	I'm taking care of\nthese flowers for\nthat special someone.▼
+00488	0x143c	\nHuh? You want to know\nwho it is?▼
+00488	0x1460	\nThat's a secret!▼
+00488	0x1478	I feel like my heart will\nwither away along with\nthe flowers...▼
+00488	0x14b4	Look!▼
+00488	0x14bd	\nThe flowers all look\nso happy!▼
+00488	0x14e1	Ossan
+00488	0x14ea	Wahh!!▼
+00488	0x14f9	Don't scare me like that...▼
+00488	0x1510	You know about that black\ncloud covering the outside?{FE:05}★
+00488	0x1547	Go take a look.▽\n
+00488	0x1557	What on earth is it...?▽
+00488	0x1577	Slice the darkness, zing-zing!▽\n
+00488	0x1597	The kid cuts through, zap-zap!▼
+00488	0x15b6	\nI made up a song\nall about you.▽
+00488	0x15e3	Well?▼
+00488	0x15ec	Everybody's warm and cozy!▽\n
+00488	0x160e	Bathed in light, all twinkly!▼
+00488	0x162f	\nI made up more of the song.\nMind if I sing it?▼
+00488	0x1668	\nIt's getting creepy\nagain, huh...▼
+00488	0x1691	\nI hope nothing\nhappens...▼
+00488	0x16b9	Bravely go, ka-BAM!\nShow 'em, ka-BOOM!\n
+00488	0x16de	 Ka-WHOOSH!▼
+00488	0x16ec	...Hey, wait a sec!\nI'll sing it for you\nsome other time!▼
+00488	0x1727	Hina
+00488	0x172c	The shop with the herb sign\nis the item shop,▽
+00488	0x174f	 and the one with the bed\nsign is the inn.▼
+00488	0x1772	\nAt the item shop you can buy\nherbs, weapons and other\nthings that help on trips.▼
+00488	0x17c5	\nAt the inn you can rest up\nand get your energy back.▼
+00488	0x17ff	\nI heard the inn in Clotz\nlets kids stay\nfor free!▼
+00488	0x1848	I heard the inn in Clotz\nlets kids stay\nfor free!▼
+00488	0x1890	I heard there are other inns\nthat let you stay\nfor free, too.▼
+00488	0x18c7	\nIf you get tired, don't\npush it. Get some rest.▼
+00488	0x18f3	Don't push yourself too hard.▼
+00488	0x190f	\nIf you get tired, rest\nright away.▽
+00488	0x192f	Okay?▼
+00488	0x1936	Just because there's peace now,\ndon't overdo it, okay?▼
+00488	0x1965	\nRest when it's time to rest.\nThat's really important!▼
+00488	0x1996	Tockle
+00488	0x199f	That's a raggedy one, ya see...▼
+00488	0x19b2	\nYa oughta sell it at the shop\nand buy a new weapon\nor shield, ya see.▼
+00488	0x1a04	Right now a black cloud's\nbillowin' all around\noutside the village, ya see.▼
+00488	0x1a48	\nIt's a real pickle, ya see.▼
+00488	0x1a5e	Could ya step outside a bit\nand see what's goin' on?▼
+00488	0x1a96	Oh?▽
+00488	0x1a9d	 Did ya find somethin'\nin the storehouse?▼
+00488	0x1aca	\n...Wait,▽
+00488	0x1ad6	 that's way too raggedy\nto be any use,\nya see...▼
+00488	0x1b14	\nHow 'bout this?▽
+00488	0x1b22	Why not sell it\nat the shop?▼
+00488	0x1b4b	\nThen use the money to buy\na weapon or shield.▼
+00488	0x1b77	\nWhat a brilliant idea, ya see!▼
+00488	0x1b94	Weapon and shield's both too raggedy.▼
+00488	0x1bb3	 Did ya get yerself\na weapon?▼
+00488	0x1bd5	 that's way too old\nto be any use,\nya see...▼
+00488	0x1c13	 Why not sell it\nat the shop?▼
+00488	0x1c3d	\nThen use the money\nto buy a new one.▼
+00488	0x1c6a	That weapon's way too raggedy.▼
+00488	0x1c84	\nYa oughta sell it at the shop\nand buy a new one,\nya see.▼
+00488	0x1ccc	 Did ya get yerself\na shield?▼
+00488	0x1cee	That shield's way too raggedy.▼
+00488	0x1d08	Got enough money to buy\na weapon or shield yet?▼
+00488	0x1d37	\nIf yer short on money,\nya oughta help out\nwith some jobs.▼
+00488	0x1d7e	\nYa can earn money,\na little at a time.▼
+00488	0x1db5	There's lots of danger\noutside the village.▼
+00488	0x1ddf	\nStay sharp out there,\nya see.▼
+00488	0x1e09	If I'm gettin' sleepy just\nstandin' here, it must be\n'cause there's peace now.▼
+00488	0x1e4a	You kids doin' okay?▼
+00488	0x1e68	\nMe, my body's so sluggish\nit's hard just\nstandin' here...▼
+00488	0x1ea6	I hear you kids pulled off\nsomethin' amazin', ya see.▼
+00488	0x1ee1	\nAh, I miss the days when\nyou were wearin' rags...▼
+00488	0x1f15	You feel a breeze coming from the opening.
+00488	0x1f3a	But it seems there is nothing inside.
+00488	0x1f5f	Hi-yaah!
+00488	0x1f77	Hup-pa!!
+00488	0x1f87	Yo!▼
+00488	0x1f90	\nThanks for helpin' out\nthose Illumina folks!▼
+00488	0x1fbb	It's me! Me, me!▼
+00488	0x1fd3	\nIt's Fujin!▼
+00488	0x1feb	Fujin
+00488	0x1ff4	\nThe god of wind who lives\nin the Wind God Stone!▼
+00488	0x2026	\nThanks for wakin' up\nthe townsfolk,\nI owe ya one!▼
+00488	0x2061	\nYou could say you\nfolks went and\nsaved me, too!▼
+00488	0x20a6	\nSo here's the deal!▼
+00488	0x20b4	\nI've decided I'm gonna\nrepay you folks\nfor the favor!▼
+00488	0x20f3	\nPrecious memories,\njoys and sorrows...▼
+00488	0x211f	\nEvery road you've traveled\nhas its own wind\nblowin' through it.▼
+00488	0x215c	\nFollowin' those winds\nis a snap for me.▼
+00488	0x2189	\nWell, duh! I'm the\ngod of wind, after all.▼
+00488	0x21b4	So that's how it is.\nCall me anytime!▼
+00488	0x21e4	\nAnywhere that's stuck fast\nin your memories, I'll\ntake ya there!▼
+00488	0x2234	\nJust keep it a secret\nfrom the folks\nin town, got it?▼
+00488	0x2267	\nSee ya!▼
+00488	0x2273	...You guys!!▼
+00488	0x2286	\nYou're still alive!▼
+00488	0x229e	\nThen ya coulda at least\ndropped me a line!▼
+00488	0x22c8	\nI was lonely, ya know!▼
+00488	0x22e0	You guys are up to\nsomethin' again, huh?▼
+00488	0x2309	\nThen I'll help out\ntoo, yippee!▼
+00488	0x2333	Alrighty, where\nd'ya wanna go?▼
+00488	0x2356	\nFujin'll\ntake ya there!▼
+00488	0x2377	Hey now?\nYou're already here!▼
+00488	0x2399	You got it!▼
+00488	0x23a6	\nLeave it to me!▼
+00488	0x23c5	\nHey now!\nAin't that a bit much?▼
+00488	0x23e8	\nDraggin' your buddy around\nwhen they're\nin that shape?▼
+00488	0x2423	\nGo on! Hurry up\nand get 'em healed!▼
+00488	0x244d	Aw, c'mon, c'mon!\nDon't be such a stranger!▼
+00488	0x2474	\nWell then, call\nme again sometime!▼
+00488	0x2494	Clotz Village
+00488	0x24a1	"Welcome to Clotz Village!"
+00488	0x24bf	There is a well.\nIt's a deep well with no bottom in sight.
+00488	0x24f2	"Inn this way"\n"Tired? Come on in!"
+00488	0x2529	"Clotz Shop"
+00488	0x2540	A strange mushroom you've never seen.
+00488	0x256b	"The storehouse is NOT a garbage dump!"\n \n                      The Elder
+00488	0x25bc	Friend has not been created.
+00488	0x25f8	Oh, it's you two!▼
+00488	0x2612	The news has reached\nus here in Clotz.▼
+00488	0x2642	\nThanks to you two,\nwe're all safe\nand sound...▼
+00488	0x2687	So you're\n
+00488	0x2695	?▼
+00488	0x269e	\nI'm so glad you're safe.▼
+00488	0x26b7	\nNo wonder
+00488	0x26c2	 was\nso desperate to\nchase after you...▼
+00488	0x26f0	Oh, that's right...▼
+00488	0x26ff	\nYou two,\ntake a look at this.▼
+00488	0x2721	Just a little while\nbefore you came back,\nthe altar began to glow.▼
+00488	0x276e	Lukist...▼
+00488	0x277d	Okay...▼
+00488	0x278a	Scenario counter up: after "Farewell"
+00488	0x27ac	Luki has not been created.
+00488	0x27c7	...What?▼
+00488	0x27d8	It's not like I...▼
+00488	0x27eb	\nI've got nothing\nto say to you now.▼
+00488	0x281b	\nIf you're going,\nthen just go already.▼
+00488	0x283f	\nMe and everybody else\nhave stuff to do, y'know.▼
+00488	0x286c	Now, now...▼
+00488	0x287f	\nWhat a stubborn boy.▼
+00488	0x2895	Both of you, take care\non your way home.▼
+00488	0x28be	I'll write you letters!▼
+00488	0x28d4	You{FE:05} can't even\nwrite, can you?▼
+00488	0x28f8	Oh yeah!▼
+00488	0x290e	Yay! Yay!▼
+00488	0x2922	\nIt's snow! It's snow!\nYay! Yay!▼
+00488	0x2949	.
+00488	0x2950	\nI'll never forget\nyou...▼
+00488	0x297c	No matter what happens,\nbe brave and\ndo your best!
+00488	0x29af	\nDon't worry. I'm sure\nyou'll be just fine!▼
+00488	0x29dc	Oh, Luki...▼
+00488	0x2a01	See ya...▼
+00488	0x2a10	Bye!★
+00488	0x2a1d	Farewell.★
+00488	0x2a2c	Bye-bye!★
+00488	0x2a3b	Goodbye.★
+00488	0x2a48	Everyone's wishes...
+00488	0x2a5e	Everyone's hopes...
+00488	0x2a74	I'll protect them forever...
+00488	0x2a91	So please don't forget...
+00488	0x2aad	this world...
+00488	0x2ac3	everyone here...
+00488	0x2ad4	and...
+00488	0x2ae1	me, too...
+00488	0x2af2	Even if my voice can't reach you,
+00488	0x2b0f	I'll always be right here...
+00488	0x2b2c	I'll keep protecting it all...
+00593	0x0	Rodolf
+00593	0x10	Huh...?★
+00593	0x1f	The storehouse door\nwon't open!▼
+00593	0x41	\nDid somebody\nlock it...?▼
+00593	0x68	Did something happen to the\nSacred Tree, so the black\ncloud covered Clotz?▼
+00593	0xb5	\nOr did the black cloud\ncover us, and that made\nthe Sacred Tree go wrong?▼
+00593	0x103	\nOr are the Sacred Tree and\nthe cloud totally unrelated?▼
+00593	0x13e	\nIf I go to Everdark Cave,\nmaybe I'll solve it...▼
+00593	0x17a	\n...So, in the end,\nwhich one is it?▼
+00593	0x1a3	The Sacred Tree...\nThe black cloud...▼
+00593	0x1c3	\nBoth are full of mysteries.▼
+00593	0x1de	Th-th-this is hard...▽\n
+00593	0x1f4	But I can't stop\nthinking about it...▼
+00593	0x217	\nDoes the Demon King show up\nwhen the world turns bad?▼
+00593	0x24a	\nOr does the world turn bad\nbecause of the Demon King?▼
+00593	0x27b	\nHmmmm... It's a mystery...▼
+00593	0x295	While I was thinking it over,\nmy body started feeling\nbetter somehow!▼
+00593	0x2e0	\nThey say thinking too much\nis bad for you, but\nit's pretty good, actually!▼
+00706	0x0	Elder
+00706	0xb	The Demon King the whole\nworld feared should be gone...▼
+00706	0x42	\nAnd yet strange\nhappenings still\ngo on...▼
+00706	0x87	Feel free to use anything\nin the warehouse\nas you like.▼
+00706	0xca	\nIt's a mess in there, so\nbe careful not to get hurt.▼
+00706	0x106	Take care when you\nleave the village.▼
+00706	0x134	\nIt's also important\nto keep a good\nrecord.▼
+00706	0x16b	, my child,\nyou must never\npanic.▼
+00706	0x18f	, thanks to you,\nthe light has returned\nto Clotz Village.▼
+00706	0x1c8	\nThank you, truly.▼
+00706	0x1e3	Oh, 
+00706	0x1ee	\nHave you found any\nclues about your friend?▼
+00706	0x218	\nDon't push yourself.\nRest now and then.▼
+00706	0x24a	My chest feels so tight...▼
+00706	0x260	\nFor some reason, I feel\nterribly\nhopeless...▼
+00706	0x2a0	, my child...▼
+00706	0x2a9	\nYou sparkle more now than\nwhen we first\nmet.▼
+00706	0x2e6	\nIt seems you've\nexperienced\nmany things on your journey.▼
+00706	0x323	Golbo
+00706	0x32a	According to my research,\nthe Black Cloud can\ndefinitely be cleared.▼
+00706	0x379	\nJust wait.\nI'll clear it away in no time.▼
+00706	0x3af	\nThis goes like this...\nand that goes like that...▼
+00706	0x3de	H▽
+00706	0x3e3	 help me, please...▼
+00706	0x3fb	\nI'm in such a state,\nI can't even stand up...▼
+00706	0x42c	\nCould you possibly\nlend me a hand...?▼
+00706	0x459	Please...▽\n
+00706	0x46d	Just to the village...▼
+00706	0x483	Before "Golbo rescued", outside Clotz Plains
+00706	0x4ae	Before "Spring water", outside Clotz Inn
+00706	0x4d5	With that Holy Light Water,\ncould you go clear\nthe Black Cloud for me?▼
+00706	0x51a	\nI'm so sorry to ask you\nfor everything like this...▼
+00706	0x549	I see...▽\n
+00706	0x55b	So it hardly worked\non the Black Cloud...▼
+00706	0x593	\nLike the villagers say,\nsomething must've happened\nto Clotz's sacred tree...▼
+00706	0x5da	\nYou helped me out,\nand it was all for nothing. Sorry.▼
+00706	0x60d	So something terrible\nreally was happening\nin Everdark Cave.▼
+00706	0x653	\nBut I'm so glad the\nBlack Cloud is gone.▽\n
+00706	0x686	It's all thanks to you.▼
+00706	0x6a3	These ruins are said\nto be a sacred place linking\nthis world and the next.▼
+00706	0x6e9	\nNext, I'll show you I can\nsolve the mystery of\nthis place!▼
+00706	0x721	{FD:02}Please go visit\n{FD:02}the friends who\n{FD:02}traveled with you...▼
+00706	0x763	\n{FD:02}I'm sure they'll\n{FD:02}lend you\n{FD:02}their strength...▼
+00706	0x79f	Like you guys, I've decided\nto be brave and\ngive it my all!▼
+00706	0x7e4	\nLearning what I don't know...▽\n
+00706	0x7ff	That's where I'll start.▼
+00706	0x81b	If you could fill a canteen\nwith water from the spring...▼
+00706	0x853	Honoko
+00706	0x85a	This is the Elder's\nhouse.▼
+00706	0x87f	\nI help out the Elder\naround here.▼
+00706	0x8b5	Cleaning the warehouse\nis really hard work.▼
+00706	0x8e5	\nEverybody just dumps\ntheir stuff in there.▼
+00706	0x918	Have you heard about\nthe Demon King?▼
+00706	0x937	\nThey say he attacked\nsome town or other on\nthe southern continent.▼
+00706	0x979	\nBut then a Hero\nshowed up and\ndefeated him!▼
+00706	0x9b3	Go see the\nfortune-teller!▼
+00706	0x9d5	\nWest of Clotz Village,▽\n
+00706	0x9ee	past the plains,▽\n
+00706	0xa05	in the town of Kanel.▼
+00706	0xa21	Have you met the Kanel\nfortune-teller yet?▼
+00706	0xa4c	\nI hear some people come\nall the way from the\nsouthern continent!▼
+00706	0xa8e	Somehow I feel\nreally sad...▼
+00706	0xabd	I'm so glad everyone's\nfeeling better!▼
+00706	0xae9	\nYou two did something\nagain, didn't you?▼
+00706	0xb13	\nI know\nall about it!▼
+00706	0xb32	Hm...?▽\n
+00706	0xb3e	The warehouse key?▼
+00706	0xb50	It's quite a mess in there,\nso be careful not to get hurt.▼
+00706	0xb8a	Scenario counter up: "Get warehouse key"
+00706	0xbb6	I see.\nSo that's what happened...▼
+00706	0xbe3	You're amazing!▼
+00706	0xbf9	Who'd have thought\na child like you would\nsave our village...▼
+00706	0xc41	\nWhat a remarkable child.▼
+00706	0xc5e	I hear the Hero who\ndefeated the Demon King\nwas a child, too.▼
+00706	0xc9b	\nWe grown-ups really\nneed to get our act\ntogether...▼
+00706	0xcd8	In any case, you are\nthis village's savior★.
+00706	0xd0d	If there's anything we can\ndo, don't hesitate to ask.\nWe'll gladly help.▼
+00706	0xd5c	Elder!▼
+00706	0xd72	Maybe that fortune-teller\ncould tell us\nsomething?
+00706	0xdae	I see...▽
+00706	0xdbd	You mean the fortune-\nteller in Kanel?▼
+00706	0xde7	\nWell, if you have no\nother leads, it might be\nworth paying her a visit.▼
+00706	0xe2b	Do it!▽\n
+00706	0xe3b	Go see the\nfortune-teller!▼
+00706	0xe5f	\nI bet you'll find out\nsomething about your friend!▼
+00706	0xe8e	\nShe's in the town of Kanel,\npast the plains\nwest of Clotz Village.▼
+00706	0xeda	It's a fair way\nto the town of Kanel.▼
+00706	0xf0b	Take this with you.▼
+00706	0xf23	May it help you on your trip.▼
+00706	0xf42	...Hmm, you seem to be\ncarrying a bit much.▼
+00706	0xf6b	Lighten your load,\nthen come get it.▼
+00743	0x0	Golbo
+00743	0x7	According to my research,\nthe Black Cloud can\ndefinitely be cleared.▼
+00743	0x56	\nJust wait.\nI'll clear it away in no time.▼
+00743	0x8c	\nThis goes like this...\nand that goes like that...▼
+00743	0xbe	H▽
+00743	0xc3	 help me, please...▼
+00743	0xdb	\nI'm in such a state,\nI can't even stand up...▼
+00743	0x10c	\nCould you possibly\nlend me a hand...?▼
+00743	0x139	Please...▽\n
+00743	0x14d	Just to the village...▼
+00743	0x163	Before "Golbo rescued", outside Clotz Plains
+00743	0x18e	Before "Spring water", outside Clotz Inn
+00743	0x1b5	With that Holy Light Water,\ncould you go clear\nthe Black Cloud for me?▼
+00743	0x1fa	\nI'm so sorry to ask you\nfor everything like this...▼
+00743	0x229	I see...▽\n
+00743	0x23b	So it hardly worked\non the Black Cloud...▼
+00743	0x273	\nLike the villagers say,\nsomething must've happened\nto Clotz's sacred tree...▼
+00743	0x2ba	\nYou helped me out,\nand it was all for nothing. Sorry.▼
+00743	0x2ed	So something terrible\nreally was happening\nin Everdark Cave.▼
+00743	0x333	\nBut I'm so glad the\nBlack Cloud is gone.▽\n
+00743	0x366	It's all thanks to you.▼
+00743	0x383	These ruins are said\nto be a sacred place linking\nthis world and the next.▼
+00743	0x3c9	\nNext, I'll show you I can\nsolve the mystery of\nthis place!▼
+00743	0x401	{FD:02}Please go visit\n{FD:02}the friends who\n{FD:02}traveled with you...▼
+00743	0x443	\n{FD:02}I'm sure they'll\n{FD:02}lend you\n{FD:02}their strength...▼
+00743	0x47f	Like you guys, I've decided\nto be brave and\ngive it my all!▼
+00743	0x4c4	\nLearning what I don't know...▽\n
+00743	0x4df	That's where I'll start.▼
+00743	0x4fb	If you could fill a canteen\nwith water from the spring...▼
+00743	0x533	Money:
+00743	0x541	Bol
+00743	0x54c	ｰBol
+00743	0x573	Save your adventure so far?\n(You can also save anytime with START.)
+00743	0x5cf	Hello, traveler.\nWelcome to our inn.▼
+00743	0x601	Will you stay the night?★
+00743	0x61b	One night is
+00743	0x624	 Bol.\nWill you stay the night?★
+00743	0x649	Then please, rest well...
+00743	0x663	Good morning!\nSee you soon.
+00743	0x692	Oh...{FE:0A} I'm sorry, but you\ndon't seem to have enough.▼
+00743	0x6ca	\nWe hope to see\nyou again.▼
+00743	0x6f2	I see.\nSee you soon.
+00743	0x719	I had a dream that lots\nof travelers came to\nvisit Clotz Village.▼
+00743	0x75c	\nMaybe that day\nwill come someday.▼
+00743	0x79c	I can't believe\nit came to this...▼
+00743	0x7c2	■\nIf only I could finish\nthe Holy Light Water, that\nblack cloud would be...▼
+00743	0x805	\nAll I need is spring water...▽\n
+00743	0x821	If only I had that...▼
+00743	0x837	Um...▽
+00743	0x842	Um...▼
+00743	0x84d	\nCould you maybe\nhelp me out, just\na teeny bit...?▼
+00743	0x892	Scenario counter up: after "Rescue Golbo"
+00743	0x8ba	There's a canteen in\nthat treasure chest there.▼
+00743	0x8ec	\nCould you use it to\nfetch some spring water\nfor me...?▼
+00743	0x92c	Oh!▽
+00743	0x935	 This is spring\nwater, all right!▼
+00743	0x957	Now I just soak a leaf\nfrom the sacred tree in\nthe spring water...▼
+00743	0x999	It might be dangerous,\nso please stand back!▼
+00743	0x9f4	All right!▽
+00743	0x9fd	 Good!▽\n
+00743	0xa0a	The water's glowing!▼
+00743	0xa24	I did it!▼
+00743	0xa31	Holy Light Water!▼
+00743	0xa46	If I bring this close to\nthat black cloud, I'm sure\nit'll vanish...▼
+00743	0xa84	What?▽\n
+00743	0xa90	I feel dizzy...▼
+00743	0xa9f	Sorry, take this...!▼
+00743	0xab9	Ugh...!▽
+00743	0xac9	It's no good...▽
+00743	0xad6	My whole body\nstill hurts...▽\n
+00743	0xafa	How pathetic... Ugh...▼
+00743	0xb15	...▼
+00743	0xb20	\nI know it's a lot to ask,\nbut please!▼
+00743	0xb44	Could you use that\nHoly Light Water to clear\naway the black cloud?{FE:05}★
+00743	0xb8b	Yeah... of course.▽\n
+00743	0xba1	That's asking way too much.▼
+00743	0xbbd	\nBut I'm begging you,\nplease!▼
+00743	0xbe6	Thank you...▽\n
+00743	0xbf8	I'm so sorry for\nputting you through all this...▼
+00743	0xc26	\nI'll repay you\nsomeday, I promise...▼
+00743	0xc4b	Scenario counter up: after "Golbo Secret Weapon"
+00783	0x0	Chikkoro
+00783	0x10	Eek! Eek!
+00783	0x21	Whoa!▼
+00783	0x2f	Ah-ah-ah...
+00783	0x49	This is a secret, but...▼
+00783	0x69	\nAkkun may not look it,\nbut he's super\ncocky.▼
+00783	0xa7	\nJust call out to him\nand tease him a bit,\nand he'll get careless.▼
+00783	0xdf	\nMan, getting caught\nis so boring...▼
+00783	0x114	A kid in blue clothes\nran off outside\nthe village!▼
+00783	0x158	\nBut the Elder said\nit's dangerous to go\noutside the village now.▼
+00783	0x1a9	Where'd that kid in\nblue clothes go, I wonder?▼
+00783	0x1d8	So the kid in blue\nwas your friend!▼
+00783	0x200	\nLet's play together\nnext time!▽
+00783	0x225	Aww. What a letdown...▼
+00783	0x23e	Hey hey hey!\nHurry up and let's\nplay something!▼
+00783	0x270	I feel really\nsad all of a sudden...▼
+00783	0x29d	\nWhy? Why is that?▼
+00783	0x2b6	Sunny day, sunny day!\nYay! Yay!▼
+00783	0x2dc	Akkun
+00783	0x2e5	Run awaaay!
+00783	0x2f2	Can't catch meee!▼
+00783	0x312	What are you doing?\nYou gotta hold hands!▼
+00783	0x33c	Not that I'll ever get caught!▼
+00783	0x35a	Can't catch Chikkoro?▼
+00783	0x376	\nChikkoro's actually\na big scaredy-cat.▼
+00783	0x39a	\nIf you call out to him suddenly,\nI bet he'll jump out of his skin.▼
+00783	0x3d9	Not bad.\nNext time I won't go easy!▼
+00783	0x408	Just now, a kid in blue\nclothes suddenly fell\nout of the sky!▼
+00783	0x449	\nWhere was he hiding\nall this time?▼
+00783	0x474	You got rid of the\nBlack Cloud? For real?!▼
+00783	0x4a2	\nHey, are you maybe a friend\nof the Hero or something?!▼
+00783	0x4d8	Hey hey hey!▼
+00783	0x4e9	\nAnything fun happen?▼
+00783	0x50a	Hey hey, how come\nthe weather's gotten\nso weird?▼
+00783	0x546	\nDo you know why?▼
+00783	0x55f	You really are a friend\nof the Hero, aren't you?▼
+00783	0x593	\nRight? Am I right?▼
+00783	0x5aa	Pon
+00783	0x5af	Kyaa!
+00783	0x5b8	Once you're caught, you\nhave to wait right here.▼
+00783	0x5e8	\nI do hope this ends soon...▼
+00783	0x607	I ran so much,\nI'm all tired out.▼
+00783	0x62e	\nBut playing along once\nin a while is rather nice.▼
+00783	0x660	What was that "Pointy Hat"\nthe kid in blue clothes\nwas talking about?▼
+00783	0x6a8	\nDo you know?▼
+00783	0x6bd	I heard about it.▽\n
+00783	0x6cd	You got rid of\nthe Black Cloud, didn't you?▼
+00783	0x6fa	\nBut you don't look like\nanyone that amazing.▼
+00783	0x72a	Are you perhaps...▽
+00783	0x741	 lost,\nby any chance?▼
+00783	0x760	Surely you must\nknow something?▼
+00783	0x789	\nEveryone is so worried...▼
+00783	0x7a4	I heard about it.▼
+00783	0x7b3	\nThat you all pulled off\nsomething amazing.▼
+00783	0x7df	\nBut you still\ndon't look all\nthat amazing.▼
+00783	0x80f	Clotz Village
+00783	0x81c	There's a mysterious altar.
+00783	0x83a	Scenario counter up: after "Arrive in Clotz"
+00783	0x864	Hey! Look!▼
+00783	0x874	\nThe altar's light\nhas gone out!▼
+00783	0x89e	You're right...\nI wonder why?▼
+00783	0x8ba	That's weird.▼
+00783	0x8c5	Oh well, whatever!▼
+00783	0x8d5	Then don't bring it up.▼
+00783	0x8ed	More importantly!\nWho was that guy in\nthe blue clothes earlier?!▼
+00783	0x931	The kid yelling about\nsome Pointy Hat?▼
+00783	0x961	I wonder what he meant\nby Pointy Hat...▼
+00783	0x98b	Maybe it's the Demon King\nthat came out of the grave
+00783	0x9ac	\nor something!▼
+00783	0x9c0	Don't say creepy stuff\nwith a smile on your face.▼
+00783	0x9f0	The Hero defeated\nthe Demon King, remember?▼
+00783	0xa17	That's right!▽\n
+00783	0xa23	The Hero is so awesome!▼
+00783	0xa3f	Chikkoro!▽\n
+00783	0xa4d	Let's go play Hero\nover there!▼
+00862	0x0	Golbo
+00862	0x7	According to my research,\nthe Black Cloud can\ndefinitely be cleared.▼
+00862	0x56	\nJust wait.\nI'll clear it away in no time.▼
+00862	0x8c	\nThis goes like this...\nand that goes like that...▼
+00862	0xbe	H▽
+00862	0xc3	 help me, please...▼
+00862	0xdb	\nI'm in such a state,\nI can't even stand up...▼
+00862	0x10c	\nCould you possibly\nlend me a hand...?▼
+00862	0x139	Please...▽\n
+00862	0x14d	Just to the village...▼
+00862	0x163	Before "Golbo rescued", outside Clotz Plains
+00862	0x18e	Before "Spring water", outside Clotz Inn
+00862	0x1b5	With that Holy Light Water,\ncould you go clear\nthe Black Cloud for me?▼
+00862	0x1fa	\nI'm so sorry to ask you\nfor everything like this...▼
+00862	0x229	I see...▽\n
+00862	0x23b	So it hardly worked\non the Black Cloud...▼
+00862	0x273	\nLike the villagers say,\nsomething must've happened\nto Clotz's sacred tree...▼
+00862	0x2ba	\nYou helped me out,\nand it was all for nothing. Sorry.▼
+00862	0x2ed	So something terrible\nreally was happening\nin Everdark Cave.▼
+00862	0x333	\nBut I'm so glad the\nBlack Cloud is gone.▽\n
+00862	0x366	It's all thanks to you.▼
+00862	0x383	These ruins are said\nto be a sacred place linking\nthis world and the next.▼
+00862	0x3c9	\nNext, I'll show you I can\nsolve the mystery of\nthis place!▼
+00862	0x401	{FD:02}Please go visit\n{FD:02}the friends who\n{FD:02}traveled with you...▼
+00862	0x443	\n{FD:02}I'm sure they'll\n{FD:02}lend you\n{FD:02}their strength...▼
+00862	0x47f	Like you guys, I've decided\nto be brave and\ngive it my all!▼
+00862	0x4c4	\nLearning what I don't know...▽\n
+00862	0x4df	That's where I'll start.▼
+00862	0x4fb	If you could fill a canteen\nwith water from the spring...▼
+00862	0x533	Pyah!?
+00862	0x53e	Pip!
+00862	0x545	Peep?
+00862	0x54e	Pi-pip...
+00862	0x559	Pi-peee...
+00862	0x564	Ngeh!
+00862	0x56f	Byabya!
+00862	0x57c	Pyondeke!
+00862	0x589	Gueh!?
+00862	0x594	Gyareh?
+00862	0x59f	Gyah!
+00862	0x5a8	Gueh...
+00862	0x5b3	Gugiii...
+00862	0x5be	Gegyagya!
+00862	0x5ce	Couldn't hand it over
+00862	0x5ee	Nn........{FE:0F}▼
+00862	0x60b	Huh...?▽\n
+00862	0x619	What happened to me...?▼
+00862	0x637	I came back\nto Endeparna...▼
+00862	0x659	I rushed outside and\ngot lost in the clouds...▼
+00862	0x698	Aaaaah!!▽\n
+00862	0x6aa	Stupid, stupid, stupid!▼
+00862	0x6bb	Pointy Hat\n
+00862	0x6cd	got away from meee!!▼
+00862	0x6ec	Dang it!▼
+00862	0x6fb	Huh?!▼
+00862	0x706	What are YOU doing here?▼
+00862	0x721	Don't tell me...▽\n
+00862	0x72f	You followed\nPointy Hat here?▼
+00862	0x753	Geez...▽\n
+00862	0x763	You're unbelievable...▽\n
+00862	0x77b	Not thinking ahead at all...▼
+00862	0x797	Wait a sec...▽\n
+00862	0x7a9	Do you have some kind of plan?▼
+00862	0x7c5	Hey........▼
+00862	0x7d4	You do!?▽
+00862	0x7e5	 You do, don't you!▽\n
+00862	0x7f6	You've got a lead, right!?{FE:05}★
+00862	0x812	Liar!▽\n
+00862	0x823	Your face totally says\nyou've got something!!▼
+00862	0x84a	You do, right!▽
+00862	0x859	 You've got\nsome kind of lead!!{FE:05}★
+00862	0x87d	I knew it!▼
+00862	0x89b	All right!▽
+00862	0x8a4	 I've decided!▼
+00862	0x8b0	Team up with me!▽
+00862	0x8c5	 Okay?▼
+00862	0x8cd	\nYou look kinda weak,\nso I'll help you out.▽
+00862	0x8fc	Okay?▼
+00862	0x903	So team up with me.▽\n
+00862	0x920	Just shut up and team up.▼
+00862	0x93e	\nGot it?▽
+00862	0x94a	 Good?▼
+00862	0x956	Luki
+00862	0x95b	My name's Luki.▽\n
+00862	0x975	And your name...▽
+00862	0x98b	 was\n
+00862	0x98f	...right?▼
+00862	0x9a0	Scenario counter up: after "Luki appears"
+00958	0x0	Golbo
+00958	0x7	According to my research,\nthe Black Cloud can\ndefinitely be cleared.▼
+00958	0x56	\nJust wait.\nI'll clear it away in no time.▼
+00958	0x8c	\nThis goes like this...\nand that goes like that...▼
+00958	0xbe	H▽
+00958	0xc3	 help me, please...▼
+00958	0xdb	\nI'm in such a state,\nI can't even stand up...▼
+00958	0x10c	\nCould you possibly\nlend me a hand...?▼
+00958	0x139	Please...▽\n
+00958	0x14d	Just to the village...▼
+00958	0x163	Before "Golbo rescued", outside Clotz Plains
+00958	0x18e	Before "Spring water", outside Clotz Inn
+00958	0x1b5	With that Holy Light Water,\ncould you go clear\nthe Black Cloud for me?▼
+00958	0x1fa	\nI'm so sorry to ask you\nfor everything like this...▼
+00958	0x229	I see...▽\n
+00958	0x23b	So it hardly worked\non the Black Cloud...▼
+00958	0x273	\nLike the villagers say,\nsomething must've happened\nto Clotz's sacred tree...▼
+00958	0x2ba	\nYou helped me out,\nand it was all for nothing. Sorry.▼
+00958	0x2ed	So something terrible\nreally was happening\nin Everdark Cave.▼
+00958	0x333	\nBut I'm so glad the\nBlack Cloud is gone.▽\n
+00958	0x366	It's all thanks to you.▼
+00958	0x383	These ruins are said\nto be a sacred place linking\nthis world and the next.▼
+00958	0x3c9	\nNext, I'll show you I can\nsolve the mystery of\nthis place!▼
+00958	0x401	{FD:02}Please go visit\n{FD:02}the friends who\n{FD:02}traveled with you...▼
+00958	0x443	\n{FD:02}I'm sure they'll\n{FD:02}lend you\n{FD:02}their strength...▼
+00958	0x47f	Like you guys, I've decided\nto be brave and\ngive it my all!▼
+00958	0x4c4	\nLearning what I don't know...▽\n
+00958	0x4df	That's where I'll start.▼
+00958	0x4fb	If you could fill a canteen\nwith water from the spring...▼
+00958	0x533	Pyah!?
+00958	0x53e	Pip!
+00958	0x545	Peep?
+00958	0x54e	Pi-pip...
+00958	0x559	Pi-peee...
+00958	0x564	Ngeh!
+00958	0x56f	Byabya!
+00958	0x57c	Pyondeke!
+00958	0x589	Gueh!?
+00958	0x594	Gyareh?
+00958	0x59f	Gyah!
+00958	0x5a8	Gueh...
+00958	0x5b3	Gugiii...
+00958	0x5be	Gegyagya!
+00958	0x5cd	This cloud seems a little lighter in color.
+00958	0x5f9	Scenario counter up: after "Power of Light"
+00958	0x626	I'm saved...▽\n
+00958	0x638	Thank you so much...▽\n
+00958	0x654	Really, truly...▼
+00958	0x670	Your hands...▼
+00958	0x681	\nThey give off a\nstrange feeling...▼
+00958	0x6ab	\nLike they could ｸconnect\nheartsｰ, somehow...\nA strange feeling...▼
+00958	0x6f7	\nI can't really explain it,\nbut they're warm hands\nthat make me feel safe...▼
+00958	0x742	Th...▼
+00958	0x74b	\nThere are monsters that way...▼
+00958	0x766	\nPlease...▽\n
+00958	0x77d	Part of the black cloud vanished!
+01133	0x0	Bone Warrior
+01133	0xb	Warlock
+01133	0x14	Ugh...▼
+01133	0x22	Pyah!?
+01133	0x2d	Pip!
+01133	0x34	Peep?
+01133	0x3d	Pi-pip...
+01133	0x48	Pi-peee...
+01133	0x53	Ngeh!
+01133	0x5e	Byabya!
+01133	0x6b	Pyondeke!
+01133	0x78	Gueh!?
+01133	0x83	Gyareh?
+01133	0x8e	Gyah!
+01133	0x97	Gueh...
+01133	0xa2	Gugiii...
+01133	0xad	Gegyagya!
+01133	0xf1	Well, well...★
+01133	0xff	The brat from before...▼
+01133	0x119	The little girl from before...▼
+01133	0x135	You came all this way\nto follow me...?▼
+01133	0x162	Heh heh heh...▼
+01133	0x173	I'd love to say "Welcome"...{FE:1E}\nbut...▼
+01133	0x1a5	Unfortunately, I'm\nquite busy...▼
+01133	0x1c8	\nThanks to your friends,\nthe Wish Box still\nisn't working right...▼
+01133	0x21b	Hegege?▼
+01133	0x226	Why don't you play\nwith him instead...▼
+01133	0x24b	\nLowly creatures like you\nshould get along fine...▼
+01133	0x285	\nHeh heh heh...▼
+01133	0x297	{FD:02}Hege...?▼
+01133	0x2cc	{FD:03}Gugegegege...{FE:1E}Burp...{FE:0A}▼
+01133	0x312	{FD:03}Me... eat... food...{FE:32}\nYou...{FE:2D}in way...▼
+01133	0x345	Light...{FE:0F}lots...▽\n
+01133	0x361	Eat...{FE:0F}if me eat...▽\n
+01133	0x37b	Me...{FE:0F}strong...▼
+01133	0x390	Scenario counter up: after "Clotz Monster"
+01133	0x3bc	Boss event hook = OFF
+01133	0x3d7	{FD:03}Gugegegege...▼
+01199	0x0	The Tree of Light came back to life!
+01199	0x1c	Scenario counter up: after "Monster defeated"
+01199	0x42	Everdark Depths
+01504	0x0	Golbo
+01504	0x7	According to my research,\nthe Black Cloud can\ndefinitely be cleared.▼
+01504	0x56	\nJust wait.\nI'll clear it away in no time.▼
+01504	0x8c	\nThis goes like this...\nand that goes like that...▼
+01504	0xbe	H▽
+01504	0xc3	 help me, please...▼
+01504	0xdb	\nI'm in such a state,\nI can't even stand up...▼
+01504	0x10c	\nCould you possibly\nlend me a hand...?▼
+01504	0x139	Please...▽\n
+01504	0x14d	Just to the village...▼
+01504	0x163	Before "Golbo rescued", outside Clotz Plains
+01504	0x18e	Before "Spring water", outside Clotz Inn
+01504	0x1b5	With that Holy Light Water,\ncould you go clear\nthe Black Cloud for me?▼
+01504	0x1fa	\nI'm so sorry to ask you\nfor everything like this...▼
+01504	0x229	I see...▽\n
+01504	0x23b	So it hardly worked\non the Black Cloud...▼
+01504	0x273	\nLike the villagers say,\nsomething must've happened\nto Clotz's sacred tree...▼
+01504	0x2ba	\nYou helped me out,\nand it was all for nothing. Sorry.▼
+01504	0x2ed	So something terrible\nreally was happening\nin Everdark Cave.▼
+01504	0x333	\nBut I'm so glad the\nBlack Cloud is gone.▽\n
+01504	0x366	It's all thanks to you.▼
+01504	0x383	These ruins are said\nto be a sacred place linking\nthis world and the next.▼
+01504	0x3c9	\nNext, I'll show you I can\nsolve the mystery of\nthis place!▼
+01504	0x401	{FD:02}Please go visit\n{FD:02}the friends who\n{FD:02}traveled with you...▼
+01504	0x443	\n{FD:02}I'm sure they'll\n{FD:02}lend you\n{FD:02}their strength...▼
+01504	0x47f	Like you guys, I've decided\nto be brave and\ngive it my all!▼
+01504	0x4c4	\nLearning what I don't know...▽\n
+01504	0x4df	That's where I'll start.▼
+01504	0x4fb	If you could fill a canteen\nwith water from the spring...▼
+01504	0x533	Dorothy
+01504	0x53c	Ugh...▼
+01504	0x547	The path you must take...▽\n
+01504	0x562	You should already have\na clue to it.▼
+01504	0x592	\nPlease show it\nto me.▼
+01504	0x5b7	Join forces with\nthe friends who\ntraveled with you...▼
+01504	0x5fc	\nWith your courage,\nyou can surely drive\nthe darkness away...▼
+01504	0x645	Luki
+01504	0x64a	{FD:03}Th...▼
+01504	0x677	{FD:03}Thank goodness...▼
+01504	0x688	\n{FD:03}It's just like\n{FD:03}Dorothy said...▼
+01504	0x6b1	Hey! Are you okay?▼
+01504	0x6cb	{FD:02}I'm...{FE:04}fine...▼
+01504	0x6ea	\n{FD:02}More importantly...▼
+01504	0x6fc	\n{FD:02}I have a message\n{FD:02}from Dorothy...▼
+01504	0x725	Dorothy...▼
+01504	0x734	\nThe fortune-teller\nin Kanel, right...?▼
+01504	0x756	{FD:02}That's right...▼
+01504	0x767	\n{FD:02}Here is her message.▼
+01504	0x78a	\n{FD:04}ｸThe friends you traveled withｰ\n{FD:04}will lend you their strength...▼
+01504	0x7c9	\n{FD:04}Go and seek them out."{FE:0A}...▼
+01504	0x7ee	The friends we traveled with...▼
+01504	0x80b	\nThey'll lend us\ntheir strength...?▼
+01504	0x833	Scenario counter up: after "Wake in Wish Valley"
+01504	0x863	Kanel Rainbow
+11835	0x1	Lukist
+11835	0xa	This is a tale of the Demon King and the Hero...
+11835	0x32	A story from long, long ago.
+11835	0x50	But what if the hero
+11835	0x66	had been you...?
+11835	0x7f	What kind of story
+11835	0x99	would it have become...?
+11835	0xb2	Now, calm your heart
+11835	0xca	and slowly close your eyes...
+11835	0x108	The wishes of people\nare strange things indeed...▼
+11835	0x133	ｸI want courageｰ{FE:1E}{FD:02}... is it?▼
+11835	0x157	From such a small hope,\nsuch great strength\nis born...▼
+11835	0x195	{FD:02}Hope grows,\nand strength is born...▼
+11835	0x1c1	\nWhat is it that makes\nhope grow so large...?▼
+11835	0x1f0	"I want courage"▼
+11835	0x206	This strength, born\nof a tiny hope...▼
+11835	0x236	\nWill it someday\nguide me...?▼
+11835	0x262	Someday...▼
+11835	0x295	{FD:02}What is this...?▼
+11835	0x2a6	Something is blocking\nthe power flowing to\nthis Valley of Wishes...▼
+11835	0x2e5	What...▽\n
+11835	0x2f3	is about to happen...?▼
+11835	0x30e	{FD:02}This feeling...▼
+11835	0x321	{FD:02}Could it be{FE:0A}... again?▼
+11835	0x337	{FD:02}That cursed box that turns\nhope stolen from people\ninto its own power...▼
+11835	0x389	{FD:02}Has it been revived?▼
+11835	0x3ab	{FD:02}Fools...▼
+11835	0x3bc	{FD:02}If people's wishes and\nhopes are stolen away▼
+11835	0x3eb	\nthey can never reach\nthis Valley of Wishes...▼
+11835	0x41b	{FD:03}And in time, the Valley\nof Wishes will wither...▼
+11835	0x444	{FD:02}Wishes are the source\nthat holds up the world...▼
+11835	0x46f	{FD:02}When this Valley of\nWishes withers, the world\nitself will perish...▼
+11835	0x4ae	{FD:02}O cursed\nsorcerers...▼
+11835	0x4d0	How long will you repeat\nthe same mistakes...?▼
+11835	0x511	{FD:02}O people...▼
+11835	0x520	{FD:02}The day of judgment{FE:0A} is near...▼
+11835	0x540	{FD:02}Protecting wishes\nis my duty...▼
+11835	0x56e	{FD:02}Stealing wishes and hopes\nto turn them into evil power...\nI will not allow it...▼
+11835	0x5b6	{FD:02}What is it that makes\nhope grow so large...?▼
+11835	0x5e5	\nEven I do not\nknow that yet...▼
+11835	0x60e	\nIf it is something precious,\ndeeply bound\nto wishes...▼
+11835	0x64c	{FD:02}Then I{FE:0A} wish to know...▼
+11835	0x668	{FD:02}Why do people's wishes and\nhopes turn into such power...?▼
+11835	0x6a7	\nWhat manner of\ncreatures are people...?▼
+11835	0x6cf	{FD:02}But{FE:0A} for now,\nthere is work to be done...▼
+11835	0x6f8	I am the Wish Keeper...
+11835	0x716	Fewer lines passed than narration expects
+11835	0x74f	The one who watches over wishes...
+11835	0x769	Luki
+11835	0x76e	Of all times to be\ndreaming, huh...▼
+11835	0x799	I'm not totally sure,\nbut I figured it out...▼
+11835	0x7bd	\nWho I{FE:0A} am...▼
+11835	0x7da	\nWhy I{FE:0A} was born...▼
+11835	0x810	Lukist, the Wish Keeper,\nmade just one wish\nbefore he died...▼
+11835	0x858	\nLukist wanted\nto know.▼
+11835	0x87e	\nWhy wishes and hope\nturn into power▼
+11835	0x8a9	\nand shine with\nsuch a bright light...▼
+11835	0x8cd	\nHe wanted to know\nthe answer...▼
+11835	0x8fb	\nThe secret of how hope\ngrows big and\nturns into power...▼
+11835	0x94e	I was born from\nLukist's wish.▼
+11835	0x97a	\nTo find the answer.▼
+11835	0x995	\n"You are me."▼
+11835	0x9ac	\nThat's what Lukist meant\nwhen he said that\nto me at Kiro Mine.▼
+11835	0xa11	Everyone we met on our\ntrip was wishing to protect\nsomething precious to them.▼
+11835	0xa68	\nWatching them, I figured it out.▼
+11835	0xa89	What makes hope grow big\nand turns it\ninto power...▼
+11835	0xac3	\nThere was only\none thing...▼
+11835	0xb27	"A believing heart"▼
+11835	0xb44	\nI feel like you're\nthe one who\ntaught me that.▼
+11835	0xb9a	I wonder if you've\nforgotten by now...▼
+11835	0xbc5	\nThe wish you made\nwhen you were little.▼
+11835	0xbef	\n"I want courage"▼
+11835	0xc06	\nIt was a small wish...▼
+11835	0xc23	\nBut...▽
+11835	0xc2f	I could feel\nstrong power in it...▼
+11835	0xc4d	\nThat wish had your\n"believing heart"\ninside it, didn't it?▼
+11835	0xc93	\nNow...▼
+11835	0xc9f	\nThat wish from back then\nhas given me\nthe answer.▼
+11835	0xcdb	{FD:03}Lukist...▼
+11835	0xcec	\nPlease...▼
+11835	0xcfe	\nI still want\nto watch...▼
+11835	0xd1e	...▼
+11835	0xd27	\nthe courage\nthat keeps growing...▼
+11835	0xd46	{FD:02}This is...▼
+11835	0xd55	It is something that
+11835	0xd65	 turns the heart you have raised
+11835	0xd7b	into courage...
+11835	0xd92	And it lets your traveling companions
+11835	0xdb0	share their strength with you...
+11835	0xdd7	\nThis is surely\nyour wish...▼
+11835	0xdfc	{FD:02}Your courage...▼
+11835	0xe16	Take the sword and shield?
+11835	0xe31	...Hm?▼
+11835	0xe3c	What is it?▼
+11835	0xe71	When the heart runs dry,
+11835	0xe85	all comes to an end...
+11835	0xe98	If you grow proud,
+11835	0xea9	the sword will swiftly
+11835	0xebb	bring disaster...
+11835	0xed3	...
+11835	0xeda	Never misjudge the moment
+11835	0xef9	when you must show courage...
+11835	0xf13	 obtained!
+11835	0xf33	Thank you...
+12558	0x0	Golbo
+12558	0x7	According to my research,\nthe Black Cloud can\ndefinitely be cleared.▼
+12558	0x56	\nJust wait.\nI'll clear it away in no time.▼
+12558	0x8c	\nThis goes like this...\nand that goes like that...▼
+12558	0xbe	H▽
+12558	0xc3	 help me, please...▼
+12558	0xdb	\nI'm in such a state,\nI can't even stand up...▼
+12558	0x10c	\nCould you possibly\nlend me a hand...?▼
+12558	0x139	Please...▽\n
+12558	0x14d	Just to the village...▼
+12558	0x163	Before "Golbo rescued", outside Clotz Plains
+12558	0x18e	Before "Spring water", outside Clotz Inn
+12558	0x1b5	With that Holy Light Water,\ncould you go clear\nthe Black Cloud for me?▼
+12558	0x1fa	\nI'm so sorry to ask you\nfor everything like this...▼
+12558	0x229	I see...▽\n
+12558	0x23b	So it hardly worked\non the Black Cloud...▼
+12558	0x273	\nLike the villagers say,\nsomething must've happened\nto Clotz's sacred tree...▼
+12558	0x2ba	\nYou helped me out,\nand it was all for nothing. Sorry.▼
+12558	0x2ed	So something terrible\nreally was happening\nin Everdark Cave.▼
+12558	0x333	\nBut I'm so glad the\nBlack Cloud is gone.▽\n
+12558	0x366	It's all thanks to you.▼
+12558	0x383	These ruins are said\nto be a sacred place linking\nthis world and the next.▼
+12558	0x3c9	\nNext, I'll show you I can\nsolve the mystery of\nthis place!▼
+12558	0x401	{FD:02}Please go visit\n{FD:02}the friends who\n{FD:02}traveled with you...▼
+12558	0x443	\n{FD:02}I'm sure they'll\n{FD:02}lend you\n{FD:02}their strength...▼
+12558	0x47f	Like you guys, I've decided\nto be brave and\ngive it my all!▼
+12558	0x4c4	\nLearning what I don't know...▽\n
+12558	0x4df	That's where I'll start.▼
+12558	0x4fb	If you could fill a canteen\nwith water from the spring...▼
+12558	0x533	Elder
+12558	0x53e	The Demon King the whole\nworld feared should be gone...▼
+12558	0x575	\nAnd yet strange\nhappenings still\ngo on...▼
+12558	0x5b7	Feel free to use anything\nin the warehouse\nas you like.▼
+12558	0x5fa	\nIt's a mess in there, so\nbe careful not to get hurt.▼
+12558	0x636	Take care when you\nleave the village.▼
+12558	0x664	\nIt's also important\nto keep a good\nrecord.▼
+12558	0x69b	, my child,\nyou must never\npanic.▼
+12558	0x6bf	, thanks to you,\nthe light has returned\nto Clotz Village.▼
+12558	0x6f8	\nThank you, truly.▼
+12558	0x713	Oh, 
+12558	0x71e	\nHave you found any\nclues about your friend?▼
+12558	0x748	\nDon't push yourself.\nRest now and then.▼
+12558	0x77a	My chest feels so tight...▼
+12558	0x790	\nFor some reason, I feel\nterribly\nhopeless...▼
+12558	0x7d0	, my child...▼
+12558	0x7d9	\nYou sparkle more now than\nwhen we first\nmet.▼
+12558	0x816	\nIt seems you've\nexperienced\nmany things on your journey.▼
+12558	0x853	Honoko
+12558	0x85a	This is the Elder's\nhouse.▼
+12558	0x87f	\nI help out the Elder\naround here.▼
+12558	0x8b5	Cleaning the warehouse\nis really hard work.▼
+12558	0x8e5	\nEverybody just dumps\ntheir stuff in there.▼
+12558	0x918	Have you heard about\nthe Demon King?▼
+12558	0x937	\nThey say he attacked\nsome town or other on\nthe southern continent.▼
+12558	0x979	\nBut then a Hero\nshowed up and\ndefeated him!▼
+12558	0x9b3	Go see the\nfortune-teller!▼
+12558	0x9d5	\nWest of Clotz Village,▽\n
+12558	0x9ee	past the plains,▽\n
+12558	0xa05	in the town of Kanel.▼
+12558	0xa21	Have you met the Kanel\nfortune-teller yet?▼
+12558	0xa4c	\nI hear some people come\nall the way from the\nsouthern continent!▼
+12558	0xa8e	Somehow I feel\nreally sad...▼
+12558	0xabd	I'm so glad everyone's\nfeeling better!▼
+12558	0xae9	\nYou two did something\nagain, didn't you?▼
+12558	0xb13	\nI know\nall about it!▼
+12558	0xb33	Scenario counter up: after "Miracle of Clotz"
+12558	0xb81	Oh!▽\n
+12558	0xb89	Thank goodness!▽
+12558	0xb96	 Don't make an old\nman worry like that...▼
+12558	0xbbf	Golbo said you might've\ngone to Everdark Cave.▼
+12558	0xc09	\nThe Elder was worried,\nso he came looking.▼
+12558	0xc39	Well, well, I'm just glad you're safe.▼
+12558	0xc5a	\nNow, come along with me...▼
+12558	0xc78	What is this light...?▼
+12558	0xce2	All the black clouds vanished!
+12558	0xd03	What in the world\nhappened here...?▼
+12558	0xd55	Could it be{FE:14}
+12558	0xd67	you did this...?▼
+12558	0xd7c	What happened!?▽\n
+12558	0xd97	Come back to the village\nand tell me everything!▼
