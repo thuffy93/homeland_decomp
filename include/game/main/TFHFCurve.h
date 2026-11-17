@@ -26,18 +26,24 @@ public:
     virtual ~TFHBase() {}
 };
 
-// The objects a TFHReference resolves into. Placeholder layout.
-struct TFHRefTable {
-    /* 0x0 */ u8 _0[8];
-    /* 0x8 */ void** mItems;
-    /* 0xC */ u32 mCount;
+class TFHSubstNode;
 
-    void* Get(u32 i) const {
+// The instance of a model (unk_80039F94): the TFHSubstNode built for each
+// node of its module, which TFHReferences resolve into. Placeholder layout.
+class TFHModelSubstance : public TFHBase {
+public:
+    virtual ~TFHModelSubstance();
+
+    TFHSubstNode* GetNode(u32 i) const {
         if (!(i < mCount)) {
             while (true) {}
         }
-        return mItems[i];
+        return mNodes[i];
     }
+
+    /* 0x4 */ void* m4;
+    /* 0x8 */ TFHSubstNode** mNodes;
+    /* 0xC */ u32 mCount;
 };
 
 // Reference to another TFH object by (id, index); see unk_80042580.
@@ -48,7 +54,8 @@ public:
         while (true) {}
     }
 
-    void* Resolve(TFHRefTable* table, u32 id);
+    // The substance node this refers to in model (whose id must match).
+    TFHSubstNode* Resolve(TFHModelSubstance* model, u32 id);
     void Load(DataStream* stream, u32* heap);
     static void CalcSize(u32* size, DataStream* stream);
 

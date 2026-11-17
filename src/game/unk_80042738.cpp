@@ -14,8 +14,8 @@ TFHSubstFCurve::TFHSubstFCurve(TFHFCurve* curve, u32* heap) : mCurve(curve), mTa
 
 TFHSubstFCurve::~TFHSubstFCurve() {}
 
-int TFHSubstFCurve::Bind(TFHRefTable* table, u32 id) {
-    void* target = mCurve->mRef.Resolve(table, id);
+int TFHSubstFCurve::Bind(TFHModelSubstance* model, u32 id) {
+    TFHSubstNode* target = mCurve->mRef.Resolve(model, id);
     if (target != 0) {
         mTarget = target;
         return 0;

@@ -59,10 +59,10 @@ void TFHSubstNodeAnimation::WrapTime() {
     }
 }
 
-int TFHSubstNodeAnimation::Bind(TFHRefTable* table, u32 id) {
+int TFHSubstNodeAnimation::Bind(TFHModelSubstance* model, u32 id) {
     int result = -1;
     for (u32 i = 0; i < mNode->mCurveCount; i++) {
-        if (mCurves[i]->Bind(table, id) >= 0) {
+        if (mCurves[i]->Bind(model, id) >= 0) {
             result = 0;
         }
     }

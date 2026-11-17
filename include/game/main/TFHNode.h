@@ -3,7 +3,6 @@
 
 #include "game/main/TFHFCurve.h"
 
-class TFHModelSubstance;
 
 // A plain RGBA color (like GXColor). Unlike Color it has no constructors,
 // so mwcc copies it as one word.

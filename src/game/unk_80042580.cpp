@@ -3,9 +3,9 @@
 // functions. TFH objects embed it (e.g. at +0xC in the constraint nodes).
 #include "game/main/TFHFCurve.h"
 
-void* TFHReference::Resolve(TFHRefTable* table, u32 id) {
-    if (mId != 0xFFFFFFFF && mId == id && mIndex < table->mCount) {
-        return table->Get(mIndex);
+TFHSubstNode* TFHReference::Resolve(TFHModelSubstance* model, u32 id) {
+    if (mId != 0xFFFFFFFF && mId == id && mIndex < model->mCount) {
+        return model->GetNode(mIndex);
     }
     return 0;
 }

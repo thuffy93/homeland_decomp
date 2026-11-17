@@ -7,6 +7,14 @@
 // CreateInstance. Class names come from their RTTI; method and member names
 // are guesses. TFHSubstNode has no key function: its vtable and inline
 // virtuals are weak, and the kept copies are the first ones (unk_80039F94).
+// An explicit binding: the node (id, index) to bind to target (index
+// 0xFFFFFFFF: any).
+struct TFHSubstLink {
+    /* 0x0 */ u32 mId;
+    /* 0x4 */ u32 mIndex;
+    /* 0x8 */ TFHSubstNode* mTarget;
+};
+
 class TFHSubstNode : public TFHBase {
 public:
     static void operator delete(void*) {
@@ -17,9 +25,11 @@ public:
     virtual ~TFHSubstNode() {}
     virtual u32 GetId() = 0;
     virtual void Update() = 0;
-    virtual void Vfunc14(void* owner) {}
-    virtual void Vfunc18(void* arg) {}
-    virtual void Vfunc1C(void* arg, u32 id) {}
+    // Resolve references to nodes of the same model / to an explicit
+    // target / to nodes of another model with the given id.
+    virtual void Vfunc14(TFHModelSubstance* model) {}
+    virtual void Vfunc18(TFHSubstLink* link) {}
+    virtual void Vfunc1C(TFHModelSubstance* model, u32 id) {}
     virtual void Vfunc20() {
         Vfunc24();
         mFlags &= ~2;
@@ -45,7 +55,7 @@ public:
     virtual ~TFHSubstFCurve();
 
     static void CalcSize(u32* size, TFHFCurve* curve);
-    int Bind(TFHRefTable* table, u32 id);
+    int Bind(TFHModelSubstance* model, u32 id);
     int CollectUnbound(u32* count, u32* ids, u32 max);
 
     void Apply(f32 time) {
@@ -69,7 +79,7 @@ public:
     virtual void Update();
 
     void WrapTime();
-    int Bind(TFHRefTable* table, u32 id);
+    int Bind(TFHModelSubstance* model, u32 id);
     int CollectUnbound(u32* count, u32* ids, u32 max);
     static void CalcSize(u32* size, TFHNodeAnimation* node);
 
