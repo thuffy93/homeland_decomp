@@ -9,11 +9,18 @@ extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 class CCreature;
 
 // A creature's 3D model (creature+0x300). Placeholder names.
+// The vtable pointer is at +8.
 class CreatureModel {
 public:
     void EffectOn();  // fn_3_92AE4
     void EffectOff(); // fn_3_92BF4
     void SetScale(f32 scale); // fn_3_8E15C (placeholder)
+
+    /* 0x0 */ u8 unk0[8];
+    /* 0x8 */ // vtable
+    virtual void V08();
+    virtual void V0C();
+    virtual void SetAngle(f32 angle); // slot 0x10 (placeholder)
 };
 
 // Parameters of a visual/sound effect started on a creature (0x28 bytes?).
@@ -69,6 +76,15 @@ public:
     /* 0x90 */ int unk90;
 };
 
+// Something at creature+0x58 that plays reactions/sounds (fn_3_3A2D0).
+// Placeholder names.
+class CreatureReaction {
+public:
+    void Play(int id, int flag);
+
+    /* 0x00 */ u8 unk0[0x30];
+};
+
 // Moves a creature to a point (creature+0x88); the 0x188 move message
 // drives it too. Placeholder names.
 class CreatureMover {
@@ -93,6 +109,7 @@ public:
     void StartEffect(const EffectParam* param); // fn_3_24678
     void SetMotionEnd(int frame);               // fn_3_462DC (placeholder)
     void SetFlagPair(int a, int b);             // fn_3_231CC (placeholder)
+    void SetExpression(int a, int b);           // fn_3_248AC (placeholder)
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;
@@ -133,7 +150,7 @@ public:
     virtual void V44();
     virtual void V48();
     virtual int V4C();
-    /* 0x058 */ u8 unk58[0x30];
+    /* 0x058 */ CreatureReaction mReaction;
     /* 0x088 */ CreatureMover mMover;
     /* 0x089 */ u8 unk89[0x19];
     /* 0x0A2 */ s8 mMoving; // non-zero while the mover runs
@@ -143,7 +160,9 @@ public:
     /* 0x2E8 */ f32 mFacing2E8;
     /* 0x2EC */ u8 unk2EC[0x14];
     /* 0x300 */ CreatureModel* mModel;
-    /* 0x304 */ u8 unk304[0x69];
+    /* 0x304 */ u8 unk304[0x63];
+    /* 0x367 */ u8 mTurnFree; // cleared while a feat spins the model (placeholder)
+    /* 0x368 */ u8 unk368[5];
     /* 0x36D */ u8 mFlags36D; // bit 0: hidden (blinks while vanishing)
     /* 0x36E */ u8 unk36E[0xE];
     /* 0x37C */ f32 mHeight; // vertical offset (warp rise/fall)

@@ -23,13 +23,16 @@ public:
     void Start(int motion, CCreature* creature);
     int GetFrame(); // fn_3_5B040 (placeholder)
     int GetEndFrame(); // fn_3_5B078 (placeholder)
+    // Callers narrow the result again (`s16 f = CurFrame();`), which leaves
+    // an extsh before the second use.
+    int CurFrame() const { return mCurFrame; }
     u8 IsDone();
     void Stop();
 
     /* 0x00 */ u8 unk0[0xA];
     /* 0x0A */ s16 mTick; // 0 on the motion's first frame (placeholder)
     /* 0x0C */ u8 unkC[0x80];
-    /* 0x8C */ s16 mMsgFrame; // frame to show the state's message on (placeholder)
+    /* 0x8C */ s16 mCurFrame; // current frame (placeholder)
     /* 0x8E */ u8 unk8E[2];
 };
 

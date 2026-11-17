@@ -1,7 +1,6 @@
 // A spell or technique fails (alone and client): plays the motion and, on
 // the message frame, shows why it failed above the caster.
-// NONMATCHING: the constructor (savegpr setup scheduling) and Update, where
-// the original re-extends both s16 values before the compare.
+// NONMATCHING: the constructor (savegpr setup scheduling).
 #include "game/StateCC.h"
 
 extern "C" const char* const gMsgMissCast4; // placeholder names
@@ -29,7 +28,7 @@ void MotionStateCCMissCast::Enter(CCreature* owner) {
 }
 
 void MotionStateCCMissCast::Update(CCreature* owner) {
-    s16 frame = mPlayer.mMsgFrame;
+    s16 frame = mPlayer.CurFrame();
     if (frame == (s16)mPlayer.GetFrame()) {
         ShowMessage(owner);
     }
