@@ -40,7 +40,7 @@ void MotionStateCCFeatRevertDisguise::Enter(CCreature* owner) {
 
 void MotionStateCCFeatRevertDisguise::Update(CCreature* owner) {
     if (mTargets[0].mDisguise.mRevert || (mTargets[0].mFlags & 1)) {
-        owner->EndMotion(0);
+        owner->ChangeMotion(0);
         return;
     }
     s16 frame = mPlayer.CurFrame();

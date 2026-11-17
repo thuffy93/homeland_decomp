@@ -169,7 +169,7 @@ struct CreatureMotionMachine {
 class CreatureMover {
 public:
     void Start(CCreature* creature, const Vec2* to, const f32* angle, int a, int b, int c, f32 speed);
-    void Stop(); // fn_3_3843C (placeholder)
+    void Stop(CCreature* creature); // fn_3_3843C (placeholder)
 };
 
 inline bool operator!=(const Vec2& a, const Vec2& b) {
@@ -205,7 +205,7 @@ public:
     void PlayLoopMotion(int motion);            // fn_3_20D28 (placeholder)
     f32 GroundY();                              // fn_3_211B8 (placeholder)
     void ResetModel();                          // fn_3_216C4 (placeholder)
-    void EndMotion(int a);                      // fn_3_22DC4 (placeholder)
+    void ChangeMotion(MotionStateCCreature* state); // fn_3_22DC4: switch to a new motion state (placeholder)
     void SetPart(int slot, int part);           // fn_3_354E0 (placeholder)
     void SetForm(int form);                     // fn_3_2150C (placeholder)
     void SetCostume(int on);                    // fn_3_21564 (placeholder)

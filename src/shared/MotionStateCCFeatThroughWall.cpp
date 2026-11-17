@@ -23,7 +23,7 @@ void MotionStateCCFeatThroughWall::Enter(CCreature* owner) {
     Vec2 to;
     to.x = target.mMove.mPos[0];
     to.y = target.mMove.mPos[1];
-    owner->mMover.Stop();
+    owner->mMover.Stop(owner);
     CreatureEffect(owner, 1, 2, 1, 0, 0, 1);
     f32 angle;
     fn_800087E0(&angle, &owner->mPos, &to);

@@ -68,7 +68,7 @@ void MotionStateCCRetreat::Update(CCreature* owner) {
         if (mFrame >= mDelay) {
             mPhase = 1;
             mFrame = 0;
-            owner->mMover.Stop();
+            owner->mMover.Stop(owner);
             if (!(owner->mFlags23 & 0x10)) {
                 owner->mFacing = mFacing;
             }

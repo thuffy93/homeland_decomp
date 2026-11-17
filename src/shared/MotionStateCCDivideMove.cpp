@@ -1,0 +1,52 @@
+// A clone made by the "divide" feat (alone and client): hidden until its
+// frame, then it appears at the leader and walks to its own spot.
+#include "game/StateCC.h"
+
+void CreatureEffect(CCreature* creature, int a, int b, int c, int d, int e, int f); // CCreature.cpp
+extern "C" f32 fn_8000874C(const Vec2* from, const Vec2* to);           // distance
+extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // move along an angle
+
+void MotionStateCCDivideMove::Enter(CCreature* owner) {
+    owner->mFlags36D |= 1;
+    owner->mModel->SetVisible(0);
+    owner->mMover.Stop(owner);
+    CCreature* leader = FindCreature(mLeader);
+    if (!leader) {
+        HANG();
+    }
+    mFrom = leader->mPos;
+}
+
+void MotionStateCCDivideMove::Update(CCreature* owner) {
+    if (owner->mMoving) {
+        owner->ToIdleMotion();
+        return;
+    }
+    if (mFrame == mAppear) {
+        owner->mFlags36D &= ~1;
+        owner->mModel->SetVisible(1);
+        CreatureEffect(owner, 8, 2, 1, 0, 0x1E, 1);
+        CCreature* leader = FindCreature(mLeader);
+        if (leader) {
+            mFrom = leader->mPos;
+        }
+        owner->mPos = mFrom;
+    } else if (mFrame > mAppear && mSteps >= 1) {
+        f32 dir;
+        f32 angle;
+        fn_800087E0(&angle, &owner->mPos, &mTo);
+        dir = angle;
+        fn_800088D0(&owner->mPos, &dir, fn_8000874C(&owner->mPos, &mTo) / mSteps);
+        mSteps--;
+    }
+    mFrame++;
+}
+
+void MotionStateCCDivideMove::Exit(CCreature* owner) {
+    owner->mFlags36D &= ~1;
+    owner->mModel->SetVisible(1);
+}
+
+int MotionStateCCDivideMove::GetId() {
+    return 0x50;
+}

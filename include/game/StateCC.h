@@ -242,4 +242,32 @@ public:
     /* 0x3F0 */ int mItem;
 };
 
+// Allocates a motion state for a creature (fn_3_3DA84). Placeholder.
+void* operator new(u32 size, CCreature* owner);
+
+// A clone made by MotionStateCCFeatDivide (MotionStateCCDivideMove.cpp):
+// hidden until its frame, then appears at the leader and walks to its own
+// spot in 15 steps.
+class MotionStateCCDivideMove : public MotionStateCCMES {
+public:
+    MotionStateCCDivideMove(u16 leader, const Vec2& to, int appear) : MotionStateCCMES(0xE1) {
+        mLeader = leader;
+        mTo = to;
+        mAppear = appear;
+        mSteps = 15;
+        mFrame = 0;
+    }
+    virtual void Update(CCreature* owner);
+    virtual void Enter(CCreature* owner);
+    virtual void Exit(CCreature* owner);
+    virtual int GetId();
+
+    /* 0x98 */ u16 mLeader;
+    /* 0x9C */ Vec2 mFrom;
+    /* 0xA4 */ Vec2 mTo;
+    /* 0xAC */ s16 mAppear;
+    /* 0xAE */ s16 mSteps;
+    /* 0xB0 */ s16 mFrame;
+};
+
 #endif

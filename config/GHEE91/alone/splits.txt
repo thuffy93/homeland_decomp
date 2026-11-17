@@ -1564,13 +1564,14 @@ alone/MotionStateCCFeatDivide.cpp:
 	.text       start:0x00067994 end:0x00067C04
 	.ctors      start:0x000003A0 end:0x000003A4
 	.rodata     start:0x00039D38 end:0x00039D40
-	.data       start:0x00015148 end:0x000153E0
+	.data       start:0x00015148 end:0x00015308
 	.bss        start:0x00043E00 end:0x00043E58
 
 alone/MotionStateCCDivideMove.cpp:
 	.text       start:0x00067C04 end:0x00067EE8
 	.ctors      start:0x000003A4 end:0x000003A8
 	.rodata     start:0x00039D40 end:0x00039D50
+	.data       start:0x00015308 end:0x000153E0
 	.bss        start:0x00043E58 end:0x00043EB0
 
 alone/MotionStateCCFeatExchangeLife.cpp:
