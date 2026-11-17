@@ -152,7 +152,7 @@ is still unconfirmed.
 ## Master-server messages (client side)
 
 From `client/CSocketMS.cpp` (not decompiled yet; field types come from the
-NetMessage calls, so names and meanings are still open). IDs 0x2000-0x2012
+NetMessage calls, so names and meanings are still open). IDs 0x2000-0x201B
 are separate from the in-game range. A reply carries the same ID as its
 request; `CSocketMS` keeps the outstanding request ID at +0x150 and clears it
 when the reply arrives.
@@ -173,6 +173,91 @@ when the reply arrives.
 
 `u32` here also covers floats: the read function is the same 4-byte copy.
 The leading `s8` in most replies looks like a result code.
+
+## Master-server messages (host side)
+
+From `server/SSocketMS_2.cpp` (server REL, `fn_4_...`). The host talks to
+the same master server over the same session layer. It writes through the
+virtual `mtNetStreamOutputBuffer` interface rather than the client's
+`NetMessage` wrappers, so its field types come from vtable slots:
+
+| Slot | Output | Input |
+|---|---|---|
+| 0x0C | u8 | u8 |
+| 0x10 | u16 | u16 |
+| 0x14 | u32 | u32 |
+| 0x18 | f32 | s8 |
+| 0x1C | f64 | s16 |
+| 0x20 | s8 | s32 |
+| 0x24 | s16 | f32 |
+| 0x28 | s32 | f64 |
+| 0x2C | string | string |
+
+`fn_4_EFD3C` writes raw data. A send is `fn_4_F60FC` (reset), then the ID
+stored at +4, then `fn_4_F61C0` (open stream), the fields, and `fn_4_F616C`
+(close). It sets the pending ID at `SSocketMS`+0x18 and the send time
+(`OSGetTime`) at +0x20, the same scheme as the client. Incoming messages
+are dispatched by `fn_4_6E188`; IDs it doesn't list are dropped.
+
+| ID | Host sends | Host receives (handler) |
+|---|---|---|
+| 0x2000 | `6E76C`: s32, data[16], u8 = **1**, s8 | `6F588`: s8, s32, s8, s8, s32, s32 |
+| 0x2001 | `6EE58`: see below | `6FC28`: s8 |
+| 0x2004 | `6F160`: s8, s8 | `6FD08`: s8 |
+| 0x2005 | `6EBA8`: s8 | `6FA88`: s8 |
+| 0x2006 | `6E994`: s32, s16 | `6F908`: s8, u32, u32; formats an IPv4 address |
+| 0x2007 | `6EA9C`: s32, s32, s16 | `6FA18`: s8 |
+| 0x2008 | `6F250`: (empty) | `6FD78`: s8, s8, s32 |
+| 0x2009 | `6E8C0`: (empty) | `6F854`: s8, u32, u16 |
+| 0x200F | `6F050`: s32, s8, s8 | `6FC98`: s8 |
+| 0x2010 | `6F740`: s32, u16 (only as the answer below) | `6F740`: s8, s32, u16, then immediately sends 0x2010 back with the s32 and u16 |
+| 0x2011 | `6EC78`: s32, u8, s32, u8, u8 | `6FAF8`: s8 |
+| 0x2012 | `6EDB0`: (empty) | `6FB2C`: s8, u8, s32, u8, u8 |
+| 0x2013 | - | `6FEF4`: s8, s32 |
+| 0x2014 | `6F3E0`: u32 | `6FE84`: s8 |
+| 0x2015 | `6F2EC`: s8, s32 | `6FF80`: s8 |
+| 0x2016 | - | `70070`: s8 |
+| 0x201B | `6F4D8`: string | `6F9E4`: s8 |
+| 0x701D | - | `6FFB4`: s16, s32 |
+| 0x7001, other | - | ignored |
+
+What this shows about the protocol:
+
+- **Login (0x2000) is shared.** The host and the client send the same
+  layout. The u8 after the 16-byte data block is 0 from a client and 1 from
+  a host, so it marks the role. The last s8 comes from main.dol
+  `fn_800214EC`, which returns 6 or 2 depending on a byte set at boot
+  (`lbl_804D6D59`); probably a version or region code.
+- **Some messages are common to both roles:** 0x2005, 0x2006, 0x2007,
+  0x2009, 0x2011 and 0x2012 have the same request layouts on the host and
+  the client.
+- **Only the client uses** 0x2002 and 0x2003 (the world list).
+- **Only the host uses** 0x2001 (world registration), 0x2004, 0x2008,
+  0x200F, 0x2010 and 0x2013-0x201B.
+- **0x2010 is the only exchange the master server starts.** The host echoes
+  the s32 and u16 back without setting a pending ID. It looks like a
+  keepalive or a "player is joining" notice; it is the one message a
+  replacement master server must send unprompted.
+
+### 0x2001: world registration
+
+| # | Type | Source |
+|---|---|---|
+| 1 | s8 | argument |
+| 2 | u32 | `fn_4_E81A8` (mps player system; probably the host's address) |
+| 3 | string | main.dol `0x8017CCD0` (16 bytes, built at boot from the Shift-JIS string "ホームランド"; probably a game identifier) |
+| 4 | s16 | world record +0x00 |
+| 5 | s8 | world record +0x78 |
+| 6 | string | world record +0x02 (world name?) |
+| 7 | string | world record +0x13 (comment?) |
+| 8 | s8 | `fn_4_145F4` (player count?) |
+| 9 | s32 | main.dol `0x804D6DB8` |
+| 10 | s8 | world record +0x7C != 0 (password flag?) |
+| 11 | u8 | `fn_800214EC` (same byte as in login) |
+
+The client's world-list entry (0x2003) carries matching strings, a u16
+port and an IPv4 address, so it is most likely the master server's copy of
+this record plus the host's address.
 
 ## Client network objects
 
@@ -212,6 +297,9 @@ sockets.
 - Byte order inside the Blowfish key schedule (verify against a capture or
   by emulation).
 - The message ID table and handlers (`CSocketPS.cpp`, `SSocketMS*.cpp`).
+- Field meanings for the master-server messages (both tables above give
+  only types). Next sources: the callers of the `SSocketMS` send functions,
+  and the client's world-list UI that consumes 0x2003.
 - The master-server protocol: how a host registers its world and how a
   client gets the world list (client `unk_089E14.cpp`, `CSocketMS*.cpp`;
   server `SSocketMS*.cpp`). With direct-IP mode, a client can skip the
