@@ -62,7 +62,9 @@ public:
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
     /* 0x024 */ u8 unk24[4];
     /* 0x028 */ Vec2 mPos;
-    /* 0x030 */ u8 unk30[0x1A];
+    /* 0x030 */ u8 unk30[0x10];
+    /* 0x040 */ u8 mBlockLevel; // set by MotionStateCCFeatBlock (1-6)
+    /* 0x041 */ u8 unk41[9];
     /* 0x04A */ s8 unk4A;
     /* 0x04B */ u8 unk4B[5];
     /* 0x050 */ f32 mFacing;
