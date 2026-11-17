@@ -140,7 +140,7 @@ handler column names these from RTTI: 0x10E/0x113 `StateSCreatureShowGift`,
 `StateSCreatureCanNotAction`, 0x148 `StateSCreatureEscape`, 0x149/0x14A
 `StateSCreatureUseItem` (use an item), 0x14F
 `StateSPlayerRequestConnectHands`. All of them can send the creature state
-messages of their common base (0x188, 0x1A7, 0x1AE, 0x1B0, 0x1B6, 0x1BC,
+messages of their common base (0x188, 0x1A7, 0x1AE, 0x1B0, 0x1B6, 0x1B7, 0x1BC,
 0x1C8, 0x1CA), so those are the generic "a creature's state changed"
 updates; the action-specific extras are 0x1DD/0x1DE/0x248/0x249 (show
 gift), 0x20B (equip), 0x19D/0x1B8 (escape), 0x238/0x2C5/0x2CB (use item),
