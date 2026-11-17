@@ -357,10 +357,11 @@ game/unk_800176F0.cpp:
 	.sbss       start:0x804D7370 end:0x804D7390
 	.sdata2     start:0x804D9388 end:0x804D9390
 
-game/unk_80017894.cpp:
+game/OSAlloc.cpp:
 	.text       start:0x80017894 end:0x80017D84
 	.ctors      start:0x800E2518 end:0x800E251C
 	.bss        start:0x801A8AF0 end:0x801A8B00
+	.sdata      start:0x804D56B8 end:0x804D56C0
 	.sbss       start:0x804D7390 end:0x804D73C0
 	.sdata2     start:0x804D9390 end:0x804D9398
 
@@ -390,7 +391,7 @@ game/unk_80018CF0.cpp:
 	.ctors      start:0x800E2528 end:0x800E252C
 	.data       start:0x800F73D8 end:0x800F7418
 	.bss        start:0x801ACA18 end:0x801ACA28
-	.sdata      start:0x804D56B8 end:0x804D56D0
+	.sdata      start:0x804D56C0 end:0x804D56D0
 	.sbss       start:0x804D7428 end:0x804D7448
 	.sdata2     start:0x804D93B0 end:0x804D93B8
 
