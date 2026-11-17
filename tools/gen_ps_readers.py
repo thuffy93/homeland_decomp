@@ -13,7 +13,13 @@ import re, sys
 
 ROOT = __file__.rsplit('/tools/', 1)[0]
 SERVER = '--server' in sys.argv
-if SERVER:
+ALONE = '--alone' in sys.argv
+if ALONE:
+    # alone.rel's copy of CSocketPS (local play): same tables, its own
+    # message structs (and its own NetMessage S8/S16/S32/F32 reads)
+    ASM = f'{ROOT}/build/GHEE91/alone/asm/alone/CSocketPS.s'
+    TABLE, KINDS, FIRST = 'sPsMessages', 'sPsKindReaders', 0x16B
+elif SERVER:
     # the host's game socket (split as server/GameObject.cpp): same table
     # layout, reads through mtNetStreamInputBuffer's virtuals
     ASM = f'{ROOT}/build/GHEE91/server/asm/server/GameObject.s'
@@ -120,7 +126,7 @@ def gen(fn, L, name):
             s, e, kind = lp
             seg = L[s:e + 1]
             calls = [re.match(r'bl (\S+)', x).group(1) for x in seg if x.startswith('bl ')]
-            if calls == ['ReadF32__10NetMessageFPf', 'NormalizeAngle__Ff']:
+            if len(calls) == 2 and READS.get(calls[0], ('',))[0] == 'ReadF32' and calls[1] == 'NormalizeAngle__Ff':
                 ptr = next((re.match(r'stfs f1, 0x0\((r\d+)\)$', x).group(1) for x in seg if re.match(r'stfs f1, 0x0\(', x)), None)
                 cnt = next((re.match(r'cmplwi (r\d+), 0x0$', x).group(1) for x in seg if re.match(r'cmplwi r\d+, 0x0$', x)), None)
                 base, n = reg.get(ptr), reg.get(cnt)
