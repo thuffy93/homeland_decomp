@@ -10,17 +10,6 @@ static const ActionParam sUseItemParam = {6, 0};
 static const EffectSpec sWeaponSpec = {0x62F, 0, 0, 1.0f, 4, 0, 1, 0, 0x101, 0};
 static EffectSpec sShieldSpec = {0x62F, 0, 0, 1.0f, 4, 0, 1, 0, 0x101, 0};
 
-class MotionStateCCUseItem : public MotionStateCCAction {
-public:
-    MotionStateCCUseItem(int item, const ActionTargetList* targets);
-    virtual void Enter(CCreature* owner);
-    virtual int GetId();
-    static void ShowWeapon(CCreature* owner);
-    static void ShowShield(CCreature* owner, s16 start);
-
-    /* 0x3F0 */ int mItem;
-};
-
 MotionStateCCUseItem::MotionStateCCUseItem(int item, const ActionTargetList* targets)
     : MotionStateCCAction(targets, &sUseItemParam, 0xE1, 0) {
     mItem = item;

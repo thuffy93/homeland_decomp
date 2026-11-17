@@ -230,4 +230,16 @@ public:
     /* 0x432 */ char mMessage[0x3E];
 };
 
+// Using an item (MotionStateCCUseItem.cpp).
+class MotionStateCCUseItem : public MotionStateCCAction {
+public:
+    MotionStateCCUseItem(int item, const ActionTargetList* targets);
+    virtual void Enter(CCreature* owner);
+    virtual int GetId();
+    static void ShowWeapon(CCreature* owner);
+    static void ShowShield(CCreature* owner, s16 start);
+
+    /* 0x3F0 */ int mItem;
+};
+
 #endif
