@@ -8,6 +8,13 @@ extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 
 class CCreature;
 
+// Speech/emote balloon over a creature (Balloon.cpp; the 0x1A7 message
+// uses it too). Placeholder names.
+class Balloon {
+public:
+    void Set(const void* message);
+};
+
 // Text shown floating over a creature (creature+0x24C; also used by the
 // 0x1B0 message). Placeholder names.
 extern "C" const u32 gFloatTextColor;
@@ -46,6 +53,7 @@ class CCreature {
 public:
     void SetModelFlag(u8 value); // byte in the object at +0x300 (fn_3_206A8)
     void ToIdleMotion();         // back to the idle motion (fn_3_22E50)
+    Balloon* GetBalloon();       // fn_3_1F8FC
 
     /* 0x000 */ u16 mId;   // network object ID
     /* 0x002 */ u8 unk2[2];

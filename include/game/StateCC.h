@@ -25,7 +25,9 @@ public:
     u8 IsDone();
     void Stop();
 
-    /* 0x00 */ u8 unk0[0x90];
+    /* 0x00 */ u8 unk0[0xA];
+    /* 0x0A */ s16 mTick; // 0 on the motion's first frame (placeholder)
+    /* 0x0C */ u8 unkC[0x84];
 };
 
 // A motion state that plays one motion ("MES"), then returns the creature
@@ -105,6 +107,18 @@ public:
     /* 0x098 */ ActionTargetList mTargets;
     /* 0x3E4 */ ActionParam mParam;
     /* 0x3EC */ int mMode;
+};
+
+// An action motion that also shows a message in the creature's speech
+// balloon when it starts (MotionStateCCActionWithMsg.cpp).
+class MotionStateCCActionWithMsg : public MotionStateCCAction {
+public:
+    MotionStateCCActionWithMsg(const ActionTargetList* targets, const ActionParam* param, int motion, int mode,
+                               const void* message);
+    virtual void Update(CCreature* owner);
+    virtual int GetId();
+
+    /* 0x3F0 */ const void* mMessage;
 };
 
 #endif
