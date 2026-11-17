@@ -22,6 +22,7 @@ public:
     MotionPlayer();
     void Start(int motion, CCreature* creature);
     int GetFrame(); // fn_3_5B040 (placeholder)
+    int GetEndFrame(); // fn_3_5B078 (placeholder)
     u8 IsDone();
     void Stop();
 
@@ -67,6 +68,7 @@ public:
     ActionTarget();                                // CAbio_3.cpp
     ActionTarget& operator=(const ActionTarget& o); // CCreature.cpp
     void Apply(CCreature* actor, int frame, const ActionParam* param); // CAbio_2.cpp
+    void Trigger(CCreature* actor);                                     // fn_3_DA94 (placeholder)
     u16 GetId() const { return mId; }
 
     /* 0x00 */ int mKind;

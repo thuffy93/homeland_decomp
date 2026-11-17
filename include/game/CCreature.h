@@ -8,6 +8,13 @@ extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 
 class CCreature;
 
+// A creature's 3D model (creature+0x300). Placeholder names.
+class CreatureModel {
+public:
+    void EffectOn();  // fn_3_92AE4
+    void EffectOff(); // fn_3_92BF4
+};
+
 // Parameters of a visual/sound effect started on a creature (0x28 bytes?).
 // Placeholder names.
 struct EffectParam {
@@ -83,6 +90,8 @@ public:
     Balloon* GetBalloon();       // fn_3_1F8FC
     u16 GetId() const { return mId; }
     void StartEffect(const EffectParam* param); // fn_3_24678
+    void SetMotionEnd(int frame);               // fn_3_462DC (placeholder)
+    void SetFlagPair(int a, int b);             // fn_3_231CC (placeholder)
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;
@@ -130,7 +139,7 @@ public:
     /* 0x2E0 */ u8 unk2E0[0x8];
     /* 0x2E8 */ f32 mFacing2E8;
     /* 0x2EC */ u8 unk2EC[0x14];
-    /* 0x300 */ void* mModel;
+    /* 0x300 */ CreatureModel* mModel;
 };
 
 #endif
