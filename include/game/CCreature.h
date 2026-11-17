@@ -26,6 +26,16 @@ struct ItemInfo {
 };
 extern ItemInfo gItemTable[];
 
+// Model dimensions by model ID (CCreature::unk2), 0x18 bytes each.
+// Placeholder names.
+struct CreatureModelInfo {
+    /* 0x00 */ u8 unk0[0xC];
+    /* 0x0C */ f32 mLength;
+    /* 0x10 */ f32 mScale;
+    /* 0x14 */ u8 unk14[4];
+};
+extern const CreatureModelInfo gModelInfo[];
+
 // Creature kind by model ID (CCreature::unk2). Placeholder name.
 extern const u8 gCreatureKindTable[];
 
@@ -40,6 +50,7 @@ public:
     int GetWeaponKind(); // fn_3_90C6C (placeholder)
     void SetGlow(f32 strength); // fn_3_8E454 (placeholder)
     void SetColor(int on, const Color* color); // fn_3_18CF4 (placeholder)
+    void SetVisible(int on); // fn_3_913E8 (placeholder)
 
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ // vtable

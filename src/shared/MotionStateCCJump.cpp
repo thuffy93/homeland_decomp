@@ -110,7 +110,7 @@ void MotionStateCCJump::Exit(CCreature* owner) {
     owner->mHeight = mTo.y - owner->GroundY();
     CameraFollow* follow = &gCamera.mFollow;
     if (owner->mType == 0x4011 && follow->mHeld == 0) {
-        follow->Follow(owner, follow->mFocus, 0, 0);
+        follow->Follow(owner, &follow->mFocus, 0, 0);
     }
 }
 
