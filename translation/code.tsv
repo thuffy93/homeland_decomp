@@ -1,0 +1,315 @@
+text	translation	where
+かみさま	God	alone:4:0x3f40 client:4:0x3948 server:4:0x3f38
+しこうのそんざい（かみさまプレイに ひつよう）	The supreme being (needed for Play as God)	alone:4:0x41dc client:4:0x3be4 server:4:0x41d4
+エラーコード:[%d]\n%s	Error code:[%d]\n%s	alone:5:0x4968 client:5:0x4968 server:5:0x1398
+はこぶね	Ark	alone:5:0x58e8 server:5:0x23f0 server:5:0xa85c
+ビッグかみさまのま	Big God's Chamber	alone:5:0x5908 server:5:0x2410
+なし	None	alone:5:0x9550 client:5:0x19710 client:5:0x1dd98 server:4:0x2a820 server:5:0x1200c server:5:0x16ff0
+通信虫	Comm Bug	alone:5:0xb268 client:5:0x1cd40 server:5:0x18c10
+通信虫 灰色	Comm Bug Gray	alone:5:0xb270 client:5:0x1cd48 server:5:0x18c18
+通信虫 青	Comm Bug Blue	alone:5:0xb27c client:5:0x1cd54 server:5:0x18c24
+通信虫 長老	Comm Bug Elder	alone:5:0xb288 client:5:0x1cd60 server:5:0x18c30
+通信虫 長老 灰色	Comm Bug Elder Gray	alone:5:0xb294 client:5:0x1cd6c server:5:0x18c3c
+通信虫 ワル	Comm Bug Rascal	alone:5:0xb2a8 client:5:0x1cd80 server:5:0x18c50
+通信虫 ワル 灰色	Comm Bug Rascal Gray	alone:5:0xb2b4 client:5:0x1cd8c server:5:0x18c5c
+通信虫 チビ(男の子)	Comm Bug Kid (boy)	alone:5:0xb2c8 client:5:0x1cda0 server:5:0x18c70
+通信虫 チビ(男の子) 深緑	Comm Bug Kid (boy) Green	alone:5:0xb2dc client:5:0x1cdb4 server:5:0x18c84
+通信虫 チビ(女の子)	Comm Bug Kid (girl)	alone:5:0xb2f8 client:5:0x1cdd0 server:5:0x18ca0
+通信虫 チビ(女の子) 深緑	Comm Bug Kid (girl) Green	alone:5:0xb30c client:5:0x1cde4 server:5:0x18cb4
+通信虫 ノッポ	Comm Bug Beanpole	alone:5:0xb328 client:5:0x1ce00 server:5:0x18cd0
+通信虫 ノッポ オレンジ	Comm Bug Beanpole Orange	alone:5:0xb338 client:5:0x1ce10 server:5:0x18ce0
+通信虫 ノッポ 灰色	Comm Bug Beanpole Gray	alone:5:0xb350 client:5:0x1ce28 server:5:0x18cf8
+%sチーム   %sにん	Team %s   %s ppl	alone:5:0xc1e0 client:5:0x1e0c8
+すばやさ	Speed	alone:5:0x17f38 alone:5:0x1cfb4 client:5:0x141d8 client:5:0x16d0c main:0x800f794c
+かしこさ	Wisdom	alone:5:0x17f44 alone:5:0x1cfc0 client:5:0x141e4 client:5:0x16d18 main:0x800f77cc
+ふかく ねむっている…	Sound asleep...	alone:5:0x184c8 alone:5:0x2c71c client:5:0x11bb0 server:5:0x10a1c
+げんざい イベントがおこなわれていて\nログインできません。\nおわるまで しばらく おまちください。	An event is in progress, so\nyou can't log in right now.\nPlease wait until it ends.	alone:5:0x1a584 client:5:0x13eec
+［かみさまのマスコット］\n　てんくうから せかいをみおろす しこうのそんざい。\n　げかいを たすけたり じゃましたりする わざをあやつる。	[God mascot]\n The supreme being who looks down on the world from the heavens.\n Wields powers to help or hinder the mortal world.	alone:5:0x1ad08
+かみさまプレイに でかけています。	Out playing as God.	alone:5:0x1adcc
+てん	pts	alone:5:0x1b350 client:5:0x15138 client:5:0x1696c=7 server:5:0x10834
+もうどく	Bad poison	alone:5:0x1ca48 client:5:0x167a0 main:0x800f7bd4
+　ちから	 Power	alone:5:0x1cfa8 client:5:0x16d00
+ボル	Bol	alone:5:0x1f410 client:5:0x19168 main:0x804d5b30
+クリアポイント：	Clear Points:	alone:5:0x1f56c alone:5:0x1f644 alone:5:0x1f714
+%sさんが ログインしました。	%s has logged in.	alone:5:0x22128 server:5:0xb7f8
+クエスター	Quester	alone:5:0x2422c server:5:0x4e44
+%sさんからボルが おくられました。	%s sent you some Bol.	alone:5:0x25cb8 server:5:0x87a0
+わたせなかった	Couldn't hand it over	alone:5:0x2c6c8 server:5:0x109c8
+ほかのひとにわたすつもりらしい	They seem to mean it for someone else	alone:5:0x2c6d8 server:5:0x109d8
+これいじょう もてない	Can't carry any more	alone:5:0x2c6f8 server:5:0x109f8
+%sをだした	Put out %s	alone:5:0x2c710 server:5:0x10a10
+くちがふうじられている	Your mouth is sealed	alone:5:0x2c734 server:5:0x10a34
+すべてのクエスターがドラクロになった！	All the Questers turned into Dracros!	alone:5:0x2c74c server:5:0x10a68
+%sさんとの きずなが むすばれました。	You formed a bond with %s.	alone:5:0x2c774 server:5:0x10a90
+てつなぎちょうから %sさんが きえました。	%s vanished from your Friend book.	alone:5:0x2c79c server:5:0x10ab8
+%sが おババにとどけられた。	%s was delivered to Granny.	alone:5:0x2c7c8 server:5:0x10ae4
+だが すなになってきえてしまった。	But it turned to sand and vanished.	alone:5:0x2c7f4 server:5:0x10b10
+%sは すなになってきえてしまった。	%s turned to sand and vanished.	alone:5:0x2c818 server:5:0x10b34
+*接続に失敗しました。\nネットワーク設定が間違っている可能性があります。	*Connection failed.\nYour network settings may be wrong.	alone:4:0x6370=127 client:4:0x5d78=127 server:4:0x6368=127
+*接続に失敗しました。\nしばらく待ってから再度接続してください。	*Connection failed.\nPlease wait a while and try again.	alone:4:0x63f0=127 alone:4:0x6470=127 client:4:0x5df8=127 client:4:0x5e78=127 server:4:0x63e8=127 server:4:0x6468=127
+*接続に失敗しました。\nサーバーが見つかりませんでした。	*Connection failed.\nThe server could not be found.	alone:4:0x64f0=127 client:4:0x5ef8=127 server:4:0x64e8=127
+*接続要求がタイムアウトしたため、接続に失敗しました。\nしばらく待ってから再度接続してください。	*The connection request timed out.\nPlease wait a while and try again.	alone:4:0x6570=127 client:4:0x5f78=127 server:4:0x6568=127
+*サーバーからの応答がありません。\nしばらく待ってから再度接続してください。	*No response from the server.\nPlease wait a while and try again.	alone:4:0x65f0=127 client:4:0x5ff8=127 server:4:0x65e8=127
+接続をキャンセルしました。	Connection canceled.	alone:4:0x6670=127 client:4:0x6078=127 server:4:0x6668=127
+*サーバーへの接続が切断されました。	*Disconnected from the server.	alone:4:0x66f0=127 client:4:0x60f8=127 server:4:0x66e8=127
+*システムエラー\nサーバーへの接続が切断されました。	*System error\nDisconnected from the server.	alone:4:0x6770=127 client:4:0x6178=127 server:4:0x6768=127
+*サーバーにログインできません。\nネットワーク設定が間違っている可能性があります。	*Can't log in to the server.\nYour network settings may be wrong.	alone:4:0x67f0=127 client:4:0x61f8=127 server:4:0x67e8=127
+サーバーが接続できない状態です。\nしばらく待ってから再度接続してください。	The server can't accept connections.\nPlease wait a while and try again.	alone:4:0x6870=127 alone:4:0x68f0=127 client:4:0x6278=127 client:4:0x62f8=127 server:4:0x6868=127 server:4:0x68e8=127
+プレイヤーがいっぱいで、これ以上入場できません。\n別のホームランドを選択してください。	This Homeland is full of players.\nPlease choose another Homeland.	alone:4:0x6970=127 client:4:0x6378=127 server:4:0x6968=127
+*すでに同じプレイヤーが存在しています。\n２重ログインは行えません。	*The same player already exists.\nYou can't log in twice.	alone:4:0x69f0=127 alone:4:0x6a70=127 client:4:0x63f8=127 client:4:0x6478=127 server:4:0x69e8=127 server:4:0x6a68=127
+前回サーバーで情報が保存されませんでした。\n自宅から「マスコットたいじょう」を選び\n再度ホームランドを選択してください。	Your info wasn't saved on the server last time.\nAt home, choose "Withdraw mascot",\nthen choose a Homeland again.	alone:4:0x6b70=127 client:4:0x6578=127 server:4:0x6b68=127
+このホームランドは もう入場できません。\n別のホームランドを選択してください。	You can no longer enter this Homeland.\nPlease choose another Homeland.	alone:4:0x6c70=127 alone:4:0x6ef0=127 client:4:0x6678=127 client:4:0x68f8=127 server:4:0x6c68=127 server:4:0x6ee8=127
+このホームランドは 停止中です。\nログインできませんでした。	This Homeland is paused.\nCouldn't log in.	alone:4:0x6cf0=127 client:4:0x66f8=127 server:4:0x6ce8=127
+*すでに同じプレイヤーがログインしています。\n２重ログインはできません。しばらく待ってから再度接続してください。	*The same player is already logged in.\nYou can't log in twice. Please wait and try again.	alone:4:0x6d70=127 client:4:0x6778=127 server:4:0x6d68=127
+*アカウントIDが、ゲームサーバーと同じアカウントIDです。\n正しいデータで再度接続してください。	*Account ID matches the game server's.\nReconnect with the correct data.	alone:4:0x6df0=127 client:4:0x67f8=127 server:4:0x6de8=127
+ネットワーク接続中はディスクカバーを開けてはいけません。\n通信切断しました。	Don't open the disc cover while connected.\nDisconnected.	alone:4:0x6f70=127 client:4:0x6978=127 server:4:0x6f68=127
+ディスクエラーが起きました。\n通信切断しました。	A disc error occurred.\nDisconnected.	alone:4:0x6ff0=127 client:4:0x69f8=127 server:4:0x6fe8=127
+通信切断しました。\nネットワーク接続中はメモリーカードを抜いてはいけません。	Disconnected.\nDon't remove the Memory Card while connected.	alone:4:0x7070=127 client:4:0x6a78=127 server:4:0x7068=127
+通信切断しました。\nメモリーカードエラーが起きました。	Disconnected.\nA Memory Card error occurred.	alone:4:0x70f0=127 client:4:0x6af8=127 server:4:0x70e8=127
+通信切断しました。\nネットワークケーブルがささっていないかもしれません。	Disconnected.\nThe network cable may be unplugged.	alone:4:0x7170=127 client:4:0x6b78=127 server:4:0x7168=127
+デバッグによる切断	Disconnected by debug	alone:4:0x71f0=127 client:4:0x6bf8=127 server:4:0x71e8=127
+正常に切断されました。	Disconnected normally.	alone:4:0x7270=127 client:4:0x6c78=127 server:4:0x7268=127
+かみさまに おいだされてしまったので\nにゅうじょうすることが できません。	The God kicked you out,\nso you can't enter.	alone:4:0x72f0=127 client:4:0x6cf8=127 server:4:0x72e8=127
+かみさまに おいだされてしまったので\nログインすることが できません。	The God kicked you out,\nso you can't log in.	alone:4:0x7370=127 client:4:0x6d78=127 server:4:0x7368=127
+マッチングサーバーとの接続が切断されました。\n問題が発生した場合は、しばらく待ってから再度接続してください。	Lost connection to the matching server.\nIf there's a problem, wait a while and try again.	alone:4:0x73f0=127 client:4:0x6df8=127 server:4:0x73e8=127
+*マッチングサーバーにアカウントが存在しません。	*No account exists on the matching server.	alone:4:0x7470=127 client:4:0x6e78=127 server:4:0x7468=127
+*マッチングサーバーのアカウントがいっぱいです。\nユーザーサポートへ連絡してください。	*The matching server's accounts are full.\nPlease contact user support.	alone:4:0x74f0=127 client:4:0x6ef8=127 server:4:0x74e8=127
+*ホームランドの公開に失敗しました。\n自宅から「ホームランドをこわす」を選び\n再度ホームランドを作成してください。	*Failed to publish the Homeland.\nAt home, choose "Destroy Homeland"\nand create it again.	alone:4:0x7570=127 alone:4:0x7670=127 client:4:0x6f78=127 client:4:0x7078=127 server:4:0x7568=127 server:4:0x7668=127
+*ホームランドの公開に失敗しました。\nルーターおよびファイヤーウォールの設定を見直してください。	*Failed to publish the Homeland.\nCheck your router and firewall settings.	alone:4:0x75f0=127 client:4:0x6ff8=127 server:4:0x75e8=127
+ホームランドの公開に失敗しました。\nホームランドを破棄してから1時間たたないと再公開できません。	Failed to publish the Homeland.\nYou can't republish until 1 hour after destroying it.	alone:4:0x76f0=127 client:4:0x70f8=127 server:4:0x76e8=127
+現在、このホームランドは停止中です。	This Homeland is currently paused.	alone:4:0x7770=127 client:4:0x7178=127 server:4:0x7768=127
+入場していたホームランドはなくなりました。\n自宅から「マスコットたいじょう」を選び\n新しいホームランドを選択してください。	The Homeland you were in is gone.\nAt home, choose "Withdraw mascot"\nand choose a new Homeland.	alone:4:0x77f0=127 client:4:0x71f8=127 server:4:0x77e8=127
+*かみさまになることができないようです。\nルーターおよびファイヤーウォールの設定を見直してください。	*It seems you can't become a God.\nCheck your router and firewall settings.	alone:4:0x7870=127 client:4:0x7278=127 server:4:0x7868=127
+*システムエラー\n公開されていないホームランドを更新しました。	*System error\nUpdated an unpublished Homeland.	alone:4:0x78f0=127 client:4:0x72f8=127 server:4:0x78e8=127
+*システムエラー\n公開されていないロビーを更新しました。	*System error\nUpdated an unpublished lobby.	alone:4:0x7970=127 client:4:0x7378=127 server:4:0x7968=127
+ホームランドを公開していないのに、破棄しようとしました。\nユーザーサポートへ連絡してください。	Tried to destroy an unpublished Homeland.\nPlease contact user support.	alone:4:0x79f0=127 client:4:0x73f8=127 server:4:0x79e8=127
+*公開中のホームランドを破棄しようとしました。	*Tried to destroy a published Homeland.	alone:4:0x7a70=127 client:4:0x7478=127 server:4:0x7a68=127
+*接続可能なマッチングサーバが存在しません。\nしばらく待ってから再度接続してください。	*No matching server is available.\nPlease wait a while and try again.	alone:4:0x7af0=127 client:4:0x74f8=127 server:4:0x7ae8=127
+*マッチングサーバーへの要求に失敗しました。	*Request to the matching server failed.	alone:4:0x7bf0=127 client:4:0x75f8=127 server:4:0x7be8=127
+マッチングサーバーと切断しました\nしばらく待ってから再度接続してください。	Disconnected from the matching server.\nPlease wait a while and try again.	alone:4:0x7c70=127 client:4:0x7678=127 server:4:0x7c68=127
+マッチングサーバーから切断されました。\nゲームは そのままつづけられます。	Disconnected from the matching server.\nThe game can continue as is.	alone:4:0x7cf0=127 client:4:0x76f8=127 server:4:0x7ce8=127
+マッチングサーバーのメンテナンスを行なっております\n詳しくはホームランドの公式サイトをご覧ください。	The matching server is under maintenance.\nSee the official Homeland site for details.	alone:4:0x7d70=127 client:4:0x7778=127 server:4:0x7d68=127
+通信プレイ用のマッチングサービスは準備中となっております。\nサービス開始までお待ちくださいますようお願い申し上げます。	The matching service for online play is not ready yet.\nPlease wait until the service starts.	alone:4:0x7df0=127 client:4:0x77f8=127 server:4:0x7de8=127
+マッチングサーバの不明なエラー	Unknown matching server error	alone:4:0x7e70=127 client:4:0x7878=127 server:4:0x7e68=127
+不明なエラー	Unknown error	alone:4:0x7ef0=131 client:4:0x78f8=131 server:4:0x7ee8=131
+アクセサリーをぜんぶはずしますか？	Remove all accessories?	alone:4:0x4a5c0=34
+てぶれ	Shaky	alone:5:0x1c930=6 client:5:0x16688=6 main:0x804d5800
+こんらん	Confused	alone:5:0x1c944=8 client:5:0x1669c=8 main:0x800f7898
+どんそく	Slowed	alone:5:0x1c95c=8 client:5:0x166b4=8 main:0x800f7a90
+かなしばり	Paralyzed	alone:5:0x1c974=10 client:5:0x166cc=10 main:0x800f77f0
+すいみん	Asleep	alone:5:0x1c98c=8 client:5:0x166e4=8
+とうめい	Unseen	alone:5:0x1c9a4=8 client:5:0x166fc=8 main:0x800f7a60
+もうもく	Blind	alone:5:0x1c9bc=8 client:5:0x16714=8
+なんちょう	Deaf	alone:5:0x1c9d4=10 client:5:0x1672c=10
+じごくみみ	Sharp ears	alone:5:0x1c9ec=10 client:5:0x16744=10
+くちふうじ	Silenced	alone:5:0x1ca04=10 client:5:0x1675c=10 main:0x800f785c
+もじふうじ	No letters	alone:5:0x1ca1c=10 client:5:0x16774=10
+どく	Psn	alone:5:0x1ca34=4 client:5:0x1678c=4
+ライフ:%3d/%3d	Life:%3d/%3d	alone:5:0x1ce44=15 client:5:0x16b9c=15
+  さいだい	  Max	alone:5:0x1cfdc=10 client:5:0x16d34=10
+ネットでぼうけん：	Online Adventure:	client:5:0x4a48 server:5:0x1478
+かみさまプレイ：	Play as God:	client:5:0x4a5c server:5:0x148c
+ＩＰアドレス：	IP address:	client:5:0x4a84 server:5:0x14d4
+こべつコード	Personal code	client:5:0x4b40 server:5:0x1590
+しばらくそうさがなかったので\nじどうでログアウトしました。	No input for a while, so\nyou were logged out automatically.	client:5:0x138dc
+ホームランドが１つもみつかりませんでした。	No Homelands were found.	client:5:0x13bb4
+%sけんの ホームランドが みつかりました。	Found %s Homelands.	client:5:0x13be0
+わざカーソル	Skill cursor	client:5:0x13d28 server:5:0x10920
+ログアウトしたあと あなたのマスコットは\nるすばんとなって このせかいに のこります。\nあなたの るすばんを なかまにできるひとは？	After you log out, your mascot stays\nin this world as a house-sitter.\nWho can recruit your house-sitter?	client:5:0x13d6c
+このホームランドへの にゅうじょうをやめますか？	Stop entering this Homeland?	client:5:0x13e90
+このホームランドは プレイヤーがまんいんです	This Homeland is full of players	client:5:0x13ec0
+けいけん:	Exp:	client:5:0x16a10
+ちいき：	Region:	client:5:0x192e0
+はんい：	Range:	client:5:0x192ec
+なまえ：	Name:	client:5:0x192f8 server:5:0x11bc0
+さんかしゃ：	Players:	client:5:0x19304
+けいか：	Elapsed:	client:5:0x19314
+あいことば：	Password:	client:5:0x19320 server:5:0x11be8 server:5:0x11d98
+ゆうせんど：	Priority:	client:5:0x19330
+これでＯＫ	OK, search	client:5:0x19344 server:5:0x11dd4
+ホームランドをさがす てがかりになる ゲームキューブのばしょ。\nこのちいきを ちゅうしんに さがします。	The GameCube location used as a clue for finding Homelands.\nSearches centered on this region.	client:5:0x19380
+ちいきから どのくらいとおくまで さがすかを きめます。	Sets how far from the region to search.	client:5:0x193e4
+かみさまプレイヤーの なまえにふくまれる もじで さがします。	Searches by letters in the God player's name.	client:5:0x1941c
+ぼうけんにさんかしている プレイヤーのかずで さがします。	Searches by the number of players on the adventure.	client:5:0x19458
+ホームランドでの ぼうけんが はじまってから\nどのくらいじかんが たっているかで さがします。	Searches by how long it's been since the\nadventure in the Homeland began.	client:5:0x19494
+せっていした てがかりをもとに ホームランドをさがします。	Searches for Homelands using the clues you set.	client:5:0x19594
+ホームランドをさがさずに へやにもどります。	Return to your room without searching.	client:5:0x195d0
+をふくむ	 (contains)	client:5:0x19624
+きにしない	Any	client:5:0x19634
+おなじちいき	Same region	client:5:0x19644
+ちいきから ちかいじゅん	Nearest first	client:5:0x19654
+　５人みまん	 Under 5	client:5:0x1966c
+１０人みまん	Under 10	client:5:0x1967c
+１０人いじょう	10 or more	client:5:0x1968c
+２０人いじょう	20 or more	client:5:0x1969c
+３０人いじょう	30 or more	client:5:0x196ac
+はじまるまえ	Not started	client:5:0x196bc
+　１じかんみまん	 Under 1 hr	client:5:0x196cc
+　５じかんみまん	 Under 5 hrs	client:5:0x196e0
+１０じかんみまん	Under 10 hrs	client:5:0x196f4
+あり	Yes	client:5:0x19708 server:5:0x12014
+さんかしゃのおおさ	Most players	client:5:0x19718
+さんかしゃのすくなさ	Fewest players	client:5:0x1972c
+いせかいのあたらしさ	Newest world	client:5:0x19744
+みちびきすうのおおさ	Most guided	client:5:0x1975c
+だれでもＯＫ	Anyone	client:5:0x19a80
+きずなのひと	Bonded only	client:5:0x19a90
+だれにもダメ	No one	client:5:0x19aa0
+あと %sびょうで ちゅうだんします。	Pausing in %s seconds.	client:5:0x1ae38 server:5:0x10bf0
+クリアポイント	Clear Points	client:5:0x1695c=15
+@パウ:	@POW:	client:5:0x169b9=6
+つぎのレベルまで:	To next level:	client:5:0x169c4=19
+こんかいのげんてん:	Current penalty:	client:5:0x169d8=19
+もどる	Back	client:5:0x19350=47 server:5:0x11de0=43 main:0x804d5840
+%02dじかん %02dふん %02dびょう	%02dh %02dm %02ds	server:4:0x2a800
+できます	Allowed	server:5:0x14a8
+できません	Not allowed	server:5:0x14b4
+%sさんが せかいに にゅうじょうしました。	%s entered the world.	server:5:0x622c
+%sさんが せかいから たいじょうしました。	%s left the world.	server:5:0x6258
+しばらくお待ちください	Please wait	server:5:0xa86c
+%sさんが ログアウトしました。	%s has logged out.	server:5:0xb618
+コメント	Comment	server:5:0x10140
+いますぐ	Right now	server:5:0x1014c
+１０ぷんご	In 10 min	server:5:0x10158
+２０ぷんご	In 20 min	server:5:0x10164
+３０ぷんご	In 30 min	server:5:0x10170
+４０ぷんご	In 40 min	server:5:0x1017c
+５０ぷんご	In 50 min	server:5:0x10188
+６０ぷんご	In 60 min	server:5:0x10194
+＜あいことば なし＞	<No password>	server:5:0x101a0
+かいしじかんを さいせっていします。	Reset the start time.	server:5:0x101b4
+このホームランドを とじます。\nよろしいですか？	Close this Homeland.\nIs that okay?	server:5:0x1021c
+はこぶねをとじて せかいをかいしします。よろしいですか？	Close the Ark and start the world. Okay?	server:5:0x1024c
+あなたのホームランドの じこしょうかい	Your Homeland's introduction	server:5:0x10284 server:5:0x11e9c
+じけんぼ	Incident log	server:5:0x102ac
+かみわざ	Miracles	server:5:0x102b8 main:0x800f780c
+おりる	Descend	server:5:0x102c4
+のぼる	Ascend	server:5:0x102cc
+ついせき	Follow	server:5:0x102d4
+けいじ	Notices	server:5:0x102e0
+だれもいないので おりられません。	Nobody's there, so you can't descend.	server:5:0x102e8
+うまく おりられませんでした。	Couldn't descend properly.	server:5:0x10390
+すべてのプレイヤーが ログアウトしました。	All players have logged out.	server:5:0x103b0
+%sが ひらきました。	%s opened.	server:5:0x103dc
+じけんぼが まだありません。	No incident log yet.	server:5:0x103f0
+かみわざに しっぱいしました。	The Miracle failed.	server:5:0x1040c
+ここには まものをおけません。	You can't place monsters here.	server:5:0x1042c
+これいじょう つづらをおけません。	You can't place any more chests.	server:5:0x1044c
+ここには つづらをおけません。	You can't place a chest here.	server:5:0x10470
+まだ だれもいないようです。	Nobody seems to be here yet.	server:5:0x10490
+パウが たりません。	Not enough POW.	server:5:0x104ac
+これいじょう かいふくできません。	Can't heal any more.	server:5:0x104c0
+これいじょう ちからをあげられません。	Can't raise their power any more.	server:5:0x104e4
+ちからをあげられませんでした。	Couldn't raise their power.	server:5:0x1050c
+そこにはいません。	Not there.	server:5:0x1052c
+これいじょう まものをおけません。	You can't place any more monsters.	server:5:0x10540
+いまは てをだせないようです。	You can't interfere right now.	server:5:0x10564
+いまは きろくできません。	Can't save right now.	server:5:0x10584
+イベントちゅうは ちゅうだんできません。	You can't pause during an event.	server:5:0x105a0
+まものをさそう クエスターを しめしてください。	Point to the Quester to lure monsters to.	server:5:0x10620
+まものをおく ばしょを しめしてください。	Point to where to place monsters.	server:5:0x10650
+いかずちをおとす あいてを しめしてください。	Point to who to strike with lightning.	server:5:0x1067c
+いきかえらせる あいてを しめしてください。	Point to who to revive.	server:5:0x106ac
+ちからをあげる あいてを しめしてください。	Point to who to power up.	server:5:0x106d8
+かいふくする あいてを しめしてください。	Point to who to heal.	server:5:0x10704
+つづらをおくばしょを しめしてください。	Point to where to place a chest.	server:5:0x10730
+みみうちする クエスターを しめしてください。	Point to the Quester to whisper to.	server:5:0x10758
+かみさまから こじんてきな みみうちがとどいた。	A private whisper arrived from God.	server:5:0x10788
+こじんてきな みみうちを%sにおくった。	Sent a private whisper to %s.	server:5:0x107b8
+こんかいのげんてんが %D％になった。	The current penalty is now %D%.	server:5:0x107e0
+いまは おいだせません。	You can't kick anyone out right now.	server:5:0x1083c
+%sさんを ゲームに さんかできないように\nログアウトさせて おいだしますか？	Log %s out and kick them out\nso they can't join the game?	server:5:0x10854
+%sさんを おいだしました。\n（ＩＤ：%s）\nホームランドを ちゅうだんするまで ゆうこうです。	Kicked out %s.\n(ID: %s)\nThis lasts until you pause the Homeland.	server:5:0x108a0
+[チュンソフトからきんきゅうのおしらせ]	[Urgent notice from Chunsoft]	server:5:0x108f8
+ボリューム	Volume	server:5:0x10938
+しんどう	Rumble	server:5:0x10944
+てつなぎちょうから メッセージが とどいた。	A message arrived via the Friend book.	server:5:0x10950
+てつなぎちょうで メッセージをとどけた。 	Delivered a message via the Friend book.	server:5:0x1097c
+メッセージは とどかなかった。	The message didn't get through.	server:5:0x109a8
+ログインして いきかえった	Logged in and revived	server:5:0x10a4c
+１０ぷんごに かいし	Start in 10 min	server:5:0x10f28
+２０ぷんごに かいし	Start in 20 min	server:5:0x10f3c
+３０ぷんごに かいし	Start in 30 min	server:5:0x10f50
+４０ぷんごに かいし	Start in 40 min	server:5:0x10f64
+５０ぷんごに かいし	Start in 50 min	server:5:0x10f78
+６０ぷんごに かいし	Start in 60 min	server:5:0x10f8c
+いますぐ かいし	Start right now	server:5:0x10fa0
+けいかじかん：	Elapsed time:	server:5:0x11bcc
+にんずう：	Players:	server:5:0x11bdc
+しょざいち：	Location:	server:5:0x11d88
+コメント：	Comment:	server:5:0x11da8
+スタート：	Start:	server:5:0x11db8
+くりかえし：	Repeat:	server:5:0x11dc4
+ホームランドをつくる あなたのゲームキューブが あるところ	Where the GameCube creating the Homeland is	server:5:0x11e0c
+このあいことばを しっているひとだけが\nあなたのホームランドに はいれるようにします	Only people who know this password\ncan enter your Homeland	server:5:0x11e48
+じっさいに ぼうけんが できるようになるまでの まちじかん	Wait time until the adventure can actually start	server:5:0x11ec4
+ぼうけんが おわりをむかえたとき\nすぐにまた ホームランドをつくって はじめるかどうか	When the adventure reaches its end, whether to\nimmediately make a new Homeland and start again	server:5:0x11efc
+このせっていで あなたのホームランドを つくります	Create your Homeland with these settings	server:5:0x11f50
+ホームランドをつくらずに へやにもどります	Return to your room without creating a Homeland	server:5:0x11f84
+たいしょうとなる プレイヤーがいません	There are no players to target	server:5:0x12484
+Mビッグかみさまのま	MBig God's Chamber	server:4:0x279a9=19
+ひとり	1 ppl	server:5:0x11250=7
+ふたり	2 ppl	server:5:0x11258=7
+にん	 ppl	server:5:0x11260=7
+ かくれています。	 are hiding.	server:5:0x11268=19
+イベント中	In event	server:5:0x1127c=10
+みちびきすう：	Guided:	server:5:0x11bf8=14
+かみさまパウ	God POW	main:0x800f77fc
+しゅうりょう	Quit	main:0x800f78f0 main:0x800f99a8
+せっていしました	Settings saved	main:0x800f8720
+ディスクカバーが ひらいています。\nゲームをつづけるには、ディスクカバーをとじてください。	The Disc Cover is open.\nPlease close the Disc Cover to continue.	main:0x800f8754
+ホームランドのディスクを セットしてください。	Please insert the Homeland Game Disc.	main:0x800f87b0
+ディスクを うまくよめませんでした。\nゲームキューブ本体の取扱説明書を およみください。	The disc could not be read.\nPlease read the Nintendo GameCube Instruction Booklet.	main:0x800f87e0
+スロットＡにメモリーカードがささっていません。	There is no Memory Card in Slot A.	main:0x800f88dc
+スロットＡにメモリーカードがささってません\nこのまま ぼうけんを はじめると\nぼうけんを きろくすることが できません。	There's no Memory Card in Slot A.\nIf you start your adventure like this,\nyou won't be able to save it.	main:0x800f890c
+スロットＡのメモリーカードに あきがありません。\nぼうけんを きろくするには\nファイル１つと%dブロックの あきがいります。	The Memory Card in Slot A is full.\nTo save your adventure you need\n1 file and %d free blocks.	main:0x800f8980
+スロットＡのメモリーカードは こわれてつかえないようです。	The Memory Card in Slot A seems to be damaged.	main:0x800f8c0c
+このままゲームをはじめると　セーブすることができません。	If you start the game now, you won't be able to save.	main:0x800f8c48
+スロットＡのメモリーカードに\nゲームを はじめたときのデータがないので\nぼうけんを きろくすることが できません。	The Memory Card in Slot A doesn't have\nthe data from when you started the game,\nso your adventure can't be saved.	main:0x800f8c84
+スロットＡのメモリーカードに\nゲームを はじめたときのデータがないので\nぼうけんを よみこむことが できません。	The Memory Card in Slot A doesn't have\nthe data from when you started the game,\nso your adventure can't be loaded.	main:0x800f8cf4
+ＲＯＭバージョンがことなるデータです。けしますか？	This data is from a different ROM version. Erase it?	main:0x800f8e9c
+データがこわれています。 けしますか？	This data is corrupted. Erase it?	main:0x800f8ed0
+メモリーカード内に 異常なホームランドの記録を\n検出したため 修復を試みます。	Abnormal Homeland data was found on the\nMemory Card. Attempting to repair it.	main:0x800f8ef8
+あと %2d分%2d秒 で おわります	Ends in %2dm %2ds	main:0x800f8f78
+ブロードバンドアダプタを つかって\nネットワークに せつぞくしますか？	Connect to the network using\nthe Broadband Adapter?	main:0x800f8f98
+ネットワークに接続しています(Ｂボタンで中止)\n通信中は本体の電源を切らないでください。\n不特定多数の方が参加するネットワークプレイでは\nマナーと節度をもってお遊びください。\n当社は通信プレイによる直接的・間接的損害について\nいかなる責任も負いません。	Connecting to the network (B to cancel)\nDon't turn off the power while connected.\nPlease play with good manners in network\nplay, where many unknown people join.\nWe accept no responsibility for any direct\nor indirect damages from online play.	main:0x800f8fdc
+ネットワーク接続のテスト中です。\n通信中はゲームキューブの電源を切らないでください。\n接続をキャンセルする場合はＢボタンを押してください。	Testing the network connection.\nDon't turn off the GameCube while connected.\nPress the B Button to cancel.	main:0x800f90d4
+ゲームサーバーに接続しています(Ｂボタンで中止)\n通信中は本体の電源を切らないでください。\n不特定多数の方が参加するネットワークプレイでは\nマナーと節度をもってお遊びください。\n当社は通信プレイによる直接的・間接的損害について\nいかなる責任も負いません。	Connecting to the game server (B to cancel)\nDon't turn off the power while connected.\nPlease play with good manners in network\nplay, where many unknown people join.\nWe accept no responsibility for any direct\nor indirect damages from online play.	main:0x800f9160
+マッチングサーバーに接続しています(Bボタンで中止)\n通信中は本体の電源を切らないでください。\n不特定多数の方が参加するネットワークプレイでは\nマナーと節度をもってお遊びください。\n当社は通信プレイによる直接的・間接的損害について\nいかなる責任も負いません。	Connecting to matching server (B to cancel)\nDon't turn off the power while connected.\nPlease play with good manners in network\nplay, where many unknown people join.\nWe accept no responsibility for any direct\nor indirect damages from online play.	main:0x800f9258
+マッチングサーバーにアクセスしています。\nしばらくおまちください。	Accessing the matching server.\nPlease wait a moment.	main:0x800f9354
+ネットワークを切断しています。\nしばらくお待ちください。	Disconnecting from the network.\nPlease wait.	main:0x800f9398
+プロバイダの接続パスワードをいれてください	Enter your provider's connection password	main:0x800f93d0
+ネットワーク設定で、PPPoEのパスワードがセーブされていません。\nいまからパスワードを入力する必要があります。	The PPPoE password isn't saved in your network\nsettings. You need to enter it now.	main:0x800f93fc
+ネットワーク設定で、PPPoEのパスワードをセーブすると、\n毎回、パスワードを入力する必要はなくなります。	If you save the PPPoE password in network settings,\nyou won't have to enter it every time.	main:0x800f9468
+接続先のＧＡＭＥＣＵＢＥのＩＰアドレスをにゅうりょくしてください	Enter the IP address of the GAMECUBE to connect to	main:0x800f964c
+接続するのをやめますか？	Stop connecting?	main:0x800f9690
+あなたが おとずれていた %sさんの\nホームランドが エンディングをむかえました。	The Homeland of %s you were visiting\nhas reached its ending.	main:0x800f96ac
+あなたが おとずれていた %sさんの\nホームランドは なくなっているようです。	The Homeland of %s you were visiting\nseems to be gone.	main:0x800f96fc
+あなたが せんたくしたホームランドは\nなくなっているようです。\nもういちど せんたくしなおしてください。	The Homeland you chose\nseems to be gone.\nPlease choose again.	main:0x800f9748
+%sさんの ホームランドは ていしちゅうです。	%s's Homeland is paused.	main:0x800f97b0
+ホームランドが かいしされるまで まちますか？	Wait until the Homeland starts?	main:0x800f97dc
+みつかったら コントローラのしんどうでおしらせしますか？	Rumble the controller when it's found?	main:0x800f980c
+いぜんプレイしていた ホームランドが\nかいしされるのを まっています。\nＢボタンでキャンセルできます。	Waiting for the Homeland you played\nbefore to start.\nPress the B Button to cancel.	main:0x800f9844
+クリアポイント %dてんを かくとくした。	Earned %d Clear Points.	main:0x800f98c8
+%sのマスコットのつくりかたを おぼえた。	Learned how to make the %s mascot.	main:0x800f98f0
+アクセサリ %sを もらった。	Received the accessory %s.	main:0x800f9918
+りれきは まだありません。	No history yet.	main:0x800f9934
+イベントがはじまったためシャットダウンはキャンセルされました。	Shutdown canceled because an event started.	main:0x800f9950
+はじめる	Start	main:0x800f99b8
+ログアウト	Log out	main:0x800f99c4
+おいだす	Kick out	main:0x800f99dc
+きろくできませんが ぼうけんを ちゅうだんしますか？	You can't save, but pause the adventure anyway?	main:0x800f9a98
+そのような ばしょでは ちゅうだんも できません。	You can't pause in a place like this.	main:0x800f9acc
+へやに もどりますか？ (つうしんは せつだんされます)	Return to your room? (You'll be disconnected)	main:0x800f9ba4
+ちかくに まものがいるときは きろくできません。	You can't save while monsters are nearby.	main:0x800f9bd8
+うまく あいてに おくれなかった。	Couldn't send it to them.	main:0x800f9c08
+%sは これいじょう もてない。	%s can't carry any more.	main:0x800f9c2c
+このもちものは おくれないようだ。	This item can't be sent.	main:0x800f9c4c
+るすばんには おくれなかった。	Can't send to a house-sitter.	main:0x800f9c70
+だれもいません	No one's here	main:0x800f9c90
+のじゅもん	 spell	main:0x800f9ca0
+%s だった	It was %s	main:0x800f9cac
+ホームランド	Homeland	main:0x800f4360=12
+スロットＡのメモリーカードは\nデータがこわれているので しょきかが ひつようで{82}It is now initialized.	The Memory Card in Slot A is corrupted\nand must be formatted. Is that okay?	main:0x800f8b20=99
+スロットＡにメモリーカードいがいのもThe memory card in Slot A is used to record the adventure.\nPlease do not turn off the power or remove the card.	Something other than a Memory Card\nis inserted in Slot A.	main:0x800f8d60=151
+gＡのメモリーカードに ぼうけんを きろくしています。\nカードをぬいたり でんげんをきったりしないでください。	Saving your adventure to the Memory Card in Slot A.\nDon't remove the card or turn off the power.	main:0x800f8e13=108

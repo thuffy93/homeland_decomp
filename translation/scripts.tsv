@@ -1,0 +1,327 @@
+script	offset	text
+00086	0x152	Go to another world
+00086	0x161	Make Quester Goods
+00086	0x17a	Change name
+00086	0x189	Explanations
+00086	0x192	Back
+00086	0x199	What would you like to do?{FE:05}★
+00086	0x1b6	Solo Adventure
+00086	0x1c7	Online Adventure
+00086	0x1d8	Play as God
+00086	0x1e7	Check status
+00086	0x1fc	!Solo Adventure
+00086	0x20e	!Online Adventure
+00086	0x220	!Play as God
+00086	0x230	Solo Adventure:
+00086	0x26b	Waiting to resume
+00086	0x278	Ready to start
+00086	0x287	×(Network setup required)
+00086	0x2ab	Waiting to log in
+00086	0x2b8	Start adventure
+00086	0x2cb	Resume adventure
+00086	0x2e2	Withdraw mascot
+00086	0x2f7	!Start adventure
+00086	0x30b	!Resume adventure
+00086	0x323	!Withdraw mascot
+00086	0x4bf	About Solo Adventure
+00086	0x4d4	How to start
+00086	0x4e9	Pausing and resuming
+00086	0xac1	Find a Homeland
+00086	0xad6	Log in
+00086	0xae3	!Find a Homeland
+00086	0xaf9	!Log in
+00086	0xc15	About Online Adventure
+00086	0xc2a	Friend book
+00086	0xc39	Log out
+00086	0xc44	House-sitting
+00086	0xc4d	Log in
+00086	0xc56	Withdrawing mascots
+00086	0xc6d	Connection trouble
+00086	0xc7e	Online manners
+00086	0x1aba	Create a Homeland
+00086	0x1acf	Resume as God
+00086	0x1ae6	Destroy Homeland
+00086	0x1afb	!Create a Homeland
+00086	0x1b11	!Resume as God
+00086	0x1b29	!Destroy Homeland
+00086	0x1ec6	About God play
+00086	0x1ed9	Miracles
+00086	0x1ee2	God POW
+00086	0x1eef	Clear points
+00086	0x1efe	Manners for Gods
+00086	0x2a3f	What will you make?{FE:05}★
+00086	0x2a59	Mascot
+00086	0x2cc0	Change your name?
+00086	0x2ec6	New name
+00086	0x2fac	Really change it?{FE:05}★
+00086	0x300d	About Homeland
+00086	0x301e	About clear points
+00086	0x3031	About mascots
+00086	0x3040	About accessories
+00086	0x304f	Repeating adventures
+00086	0x410c	Choose a mascot
+00086	0x411f	Choose an accessory
+00086	0x7	Whoa!{FE:05}\nYour mascot is already\nout in the other world.▼
+00086	0x46	\nYou can only have one mascot\nto change into per world.▼
+00086	0x94	\nSo if you want to continue,\nturn back to yourself first,\nthen talk to me again.▼
+00086	0xe5	Hello,\n
+00086	0xf1	!▽\n
+00086	0xfb	Oh my!\nLook at you!▼
+00086	0x118	\nYou're going to create\na Homeland\nas its God, aren't you!▼
+00086	0x243	\nOnline Adventure:
+00086	0x257	\n　Play as God:
+00086	0x339	You have to transform first!▼
+00086	0x359	\nThat's{FE:05} Quester basics.▼
+00086	0x37c	Well then, let me guide you\nto the Quester Park!▼
+00086	0x3cf	If you withdraw your mascot,\nthe record of your adventure in\nthe other world will be lost.▼
+00086	0x42d	Is it okay to lose\nyour adventure record?{FE:05}★
+00086	0x461	Done.{FE:05}\nEverything is back to normal.▼
+00086	0x484	An explanation? Then
+00086	0x49d	\nplease take this Quester Book.▼
+00086	0x4fe	In ｻSolo Adventureｰ you become a\nQuester, a champion of justice, and\nadventure through the world of Endeparna.
+00086	0x565	All over Endeparna,\nall sorts of incidents are happening.\nQuesters listen closely to what people say\nand solve these incidents one by one.
+00086	0x5f8	As you travel the world solving\nall kinds of incidents, at some point\nyou may run into a big incident.
+00086	0x66a	Once you safely solve that big incident,\nyour duty as a Quester is fulfilled\nand the adventure comes to an end.
+00086	0x6d8	Then, depending on how well you did,\nyou'll receive a reward\nfrom the Big God.
+00086	0x722	To start an adventure, first pick a\nｻmascotｰ from the wardrobe and\ntransform into the form you like.
+00086	0x786	Once transformed, choose ｻStart adventureｰ\nand you can set off to another world.
+00086	0x7db	To ｻpauseｰ partway through an adventure,\nchoose ｻPauseｰ from the game menu.\nYour adventure is saved and you\ncan return to your own room.
+00086	0x883	Only your soul comes back\nto the room; your mascot\nstays behind in the other world.
+00086	0x8e2	To ｻresumeｰ your adventure\nwhere you left off,\nchoose ｻResume adventureｰ.\nYou'll resume from the spot\nwhere your mascot was left.
+00086	0x986	To quit an adventure you've started,\nchoose ｻWithdraw mascotｰ.\nYour mascot is brought back from the\nother world to your room's wardrobe.
+00086	0xa1f	But be careful: once you withdraw\na mascot, your adventure record in\nthat world is gone, and you can no\nlonger ｻresumeｰ where you left off.
+00086	0xb07	Well then, let's go and\npick a Homeland.▽\n
+00086	0xb3a	Let me show you the way!▼
+00086	0xb51	Whoa!{FE:05}\nYou're already out\nin another form, you know?▼
+00086	0xb85	\nIf you want to start\nyour adventure over,\njust tell me so.▼
+00086	0xbce	Done.{FE:05}\nEverything is back to normal.▼
+00086	0xbf0	\nPlease take this\nQuester Book 2.▼
+00086	0xc8f	In ｻOnline Adventureｰ, just like\nSolo Adventure, you become a Quester,\na champion of justice, and adventure\nthrough the world of Endeparna.
+00086	0xd11	The difference from Solo Adventure\nis that you visit a Homeland where\nsomeone else is the God,\nwatching over the world.
+00086	0xd8a	And in that Homeland,\nyou have the chance to meet\nQuesters other than yourself.
+00086	0xddf	If lots of Questers join forces,\nthey might solve incidents that\nnobody could solve alone.
+00086	0xe5a	To start an ｻOnline Adventureｰ, first\npick a ｻmascotｰ from the wardrobe and\ntransform into the form you like.
+00086	0xec8	Once transformed, choose\nｻFind a Homelandｰ to open\nthe Homeland search screen.\nIt lists Homelands run by\nGods all over the country.
+00086	0xf78	Some of these Homelands are worlds\nwhere the adventure hasn't begun yet,\nand some are already underway.
+00086	0xff2	But even in a world that's underway,\nother Questers can lend you a hand\nso you'll get stronger quickly.\nNothing to worry about.
+00086	0x107f	Choose the Homeland you want\nto adventure in from this list\nand you can set off to another world.
+00086	0x10e7	When you start an Online Adventure,\nyou'll be given a tool called\nthe ｻFriend bookｰ.
+00086	0x1134	The ｻFriend bookｰ records the names\nof people you've held hands with\nand formed a ｻbondｰ with.
+00086	0x11a0	With this book, you can instantly\nwarp to Questers you share a\nｻbondｰ with, or send them\nmessages.
+00086	0x122c	But to form a ｻbondｰ,\nboth of you must take each other's hand.\nHolding hands one-sidedly won't form\na ｻbondｰ, so keep that in mind.
+00086	0x12c4	If you ｻLog outｰ partway through\nan Online Adventure, you leave your\nmascot where it is and return\nto your own room.
+00086	0x1342	But unlike Solo Adventure, time in\nthe other world keeps passing\nwhile you're ｻlogged outｰ.
+00086	0x13b7	So another Quester might solve\nan incident while you're away.
+00086	0x140a	Note that only the ｻGodｰ who runs\nthat world can save the\nadventure record of an online world.
+00086	0x1478	If you ｻLog outｰ during an Online Adventure,\nyour mascot is left behind in that world.\nAn empty mascot like that\nis called a ｻhouse-sitterｰ.
+00086	0x1515	You can recruit a ｻhouse-sitterｰ\nas a companion. A companion house-sitter\nwill fight alongside you and heal you.
+00086	0x159a	You can have up to ｻ4 companionsｰ,\nbut some ｻhouse-sittersｰ are set\nso they can't be recruited.
+00086	0x1606	If you ｻLog inｰ, you can return to\nthe Homeland, but things there have\nprobably changed since you ｻlogged outｰ.
+00086	0x1699	That's because time in the Homeland\nkeeps passing while you're ｻlogged outｰ.
+00086	0x16fe	Your mascot left in the other world\nmay have become a ｻhouse-sitterｰ and\ntraveled together with other Questers.
+00086	0x1775	So when you return, you may find\nyourself somewhere you've never seen,\nor fighting monsters as someone's companion.
+00086	0x1800	This is mostly used when, during an\nadventure in one Homeland, you want\nto go to a different Homeland.
+00086	0x187a	But be careful: once you withdraw a\nmascot, all the items and experience\nfrom that world are lost.
+00086	0x1901	If your connection drops during\nan Online Adventure, your mascot\nstays behind in the Homeland.
+00086	0x1967	Choose ｻLog inｰ and you can\nreturn to the Homeland.
+00086	0x19ac	In ｻOnline Adventureｰ you get\nthe chance to meet lots of people.
+00086	0x19ed	Just as it makes you happy,\n
+00086	0x1a10	, to be helped or treated kindly,\nother Questers are really happy\nwhen someone is kind to them too.
+00086	0x1a68	Even if you can't see their faces,\nlet's try to make\nhappy memories together.
+00086	0x1b3f	You need to transform into\nthe form of a ｻGodｰ first!▼
+00086	0x1b75	\nThat's{FE:05} God basics.▼
+00086	0x1b96	Well then,\nlet's go and create\nyour Homeland.▼
+00086	0x1bd1	\nLet me show you the way!▼
+00086	0x1be9	Whoa!{FE:05}\nYou can't be a ｻGodｰ\nin the form of a mortal.▼
+00086	0x1c2c	\nIf you meant to go\non a normal adventure,\njust tell me so.▼
+00086	0x1c76	What!?▽\n
+00086	0x1c82	You're going to destroy the\nHomeland you worked so hard on?▼
+00086	0x1cb4	\nDo you know what happens\nif you destroy it?▽
+00086	0x1ce6	If you destroy it, any other\nQuesters who were there\nwill be kicked out.▼
+00086	0x1d31	\nIn other words, they have to\nquit partway and start\ntheir adventure over.▼
+00086	0x1d7b	\nAlso, you won't get the\nClear Points for guiding\nQuesters to the end.▼
+00086	0x1dc5	\n...Well,{FE:05} if there aren't\nany Questers there,\nit's fine.▼
+00086	0x1e07	\nOh,{FE:05} and once you destroy it,▼
+00086	0x1e2b	\nyou can't make a new one\nfor about an hour,\nso be careful.▼
+00086	0x1e79	So, do you still want\nto destroy it?{FE:07}★
+00086	0x1ea5	\nPlease take this God Book.▼
+00086	0x1f0f	In God play, you create your own\nｻHomelandｰ, become the ｻGodｰ of that\nworld, and watch over it\nfrom the heavens.
+00086	0x1f99	From above the clouds, a ｻGodｰ can watch\nQuesters adventure and help them out.\nSometimes you can even be mean to them.
+00086	0x2026	To create a Homeland, first pick the\nｻGod mascotｰ from the wardrobe\nand transform into a ｻGodｰ.
+00086	0x2093	Once transformed, choose ｻCreate a Homelandｰ\nto make your very own ｻHomelandｰ and\nbecome the ｻGodｰ of that world.
+00086	0x2117	Wait a while, and Questers from\nall over the country will come\nto visit the ｻHomelandｰ you made.
+00086	0x2189	To ｻpauseｰ partway through God play,\nchoose ｻPauseｰ from the game menu.\nThe state of the world is saved and\nyou can return to your own room.
+00086	0x2237	If you ｻpauseｰ God play,\nthe Questers in that world have\nto pause their adventures too.
+00086	0x22a3	Also, while you're ｻpausedｰ,\nno new Questers can come in.
+00086	0x22f9	Before you ｻpauseｰ, it's best to tell\nthe Questers when you'll ｻresumeｰ\nnext, and then ｻpauseｰ.
+00086	0x236d	To ｻresumeｰ God play again,\nchoose ｻResume as Godｰ.\nYou'll continue from where you paused.
+00086	0x2407	A skill only a God can use: ｻMiraclesｰ.\nDrop treasure chests on the mortal world,\nstrike with lightning... As long as your\nGod POW allows, you can do as you like.
+00086	0x24a4	To unlock more kinds of ｻMiraclesｰ,\nyou need Clear Points. Once you've\nsaved some up, try making them with\nｻMake Quester Goodsｰ.
+00086	0x253d	Using Miracles takes a source of power:\nｻGod POWｰ.
+00086	0x2585	ｻGod POWｰ builds up when Questers in\nthe mortal world defeat monsters.\nQuesters can also send it to you\nthrough the ｻGod Phoneｰ.
+00086	0x2615	Each time you use a Miracle,\nyour ｻGod POWｰ goes down by that much.
+00086	0x2658	When a Quester solves a big incident and\nfulfills their duty, that world's God also\nreceives ｻClear Pointsｰ from the Big God.
+00086	0x26e2	As a God, the more Questers you guide,\nthe more ｻClear Pointsｰ you receive.
+00086	0x273c	If you really want to remake\na Homeland you've created,\nchoose ｻDestroy Homelandｰ.
+00086	0x27a8	But any Questers in that world are\nkicked out, and you get no Clear Points.
+00086	0x2806	Cleaning up also takes time, so you\ncan't make a new Homeland until\nｻabout an hour after destroying itｰ.
+00086	0x2881	Being a God comes with the big\nresponsibility of running a ｻHomelandｰ.
+00086	0x28d0	If the God ｻpausesｰ, the Questers in\nthat world have to pause their adventures,\nand if you ｻdestroy the Homelandｰ,\nthe Questers are thrown out of the world.
+00086	0x297f	Questers' adventures depend greatly\non how their God behaves.\nSo please make sure everyone has fun.
+00086	0x2a07	Now then, let's make\nQuester Goods with\nyour Clear Points.▼
+00086	0x2a64	It looks like you've already\nmade every mascot.▼
+00086	0x2a9b	Oh?{FE:05}\nThere don't seem to be\nany mascots you can make.▼
+00086	0x2ad4	Added to your wardrobe's\nmascot case: ｻ
+00086	0x2af2	 mascotｰ!
+00086	0x2b0f	Your God mascot now holds\nthe power of ｻ
+00086	0x2b28	ｰ!
+00086	0x2b3f	It looks like you've already\nmade every Miracle.▼
+00086	0x2b70	Now, for Miracles...▽\n
+00086	0x2b87	Oh?▼
+00086	0x2b92	\nYou don't have\na God mascot yet.▼
+00086	0x2bbe	\nYou can't make Miracles\nuntil you've made\na God mascot, you know.▼
+00086	0x2c0d	Change your name,{FE:05} is it?▼
+00086	0x2c29	\nThe rule is that you can\nonly change your name\nonce.▼
+00086	0x2c6d	\nOnce you change it,\nyou can never change it again.▽\n
+00086	0x2ca2	Is that still okay?{FE:05}★
+00086	0x2cd6	Understood.▽\n
+00086	0x2ce8	Names are really\nimportant, after all.▼
+00086	0x2d13	Then, your new...{FE:05}Huh?▼
+00086	0x2d2f	\nOh no,
+00086	0x2d3a	!\nIt looks like you left a mascot\nout in the other world!▼
+00086	0x2d74	\nActually, changing your name here\nwon't reach a mascot\nthat's over there.▼
+00086	0x2dc5	\nSo please bring all\nyour mascots back first,\nthen ask me again.▼
+00086	0x2e10	\nBy the way,
+00086	0x2e1b	's\nmascots are...▼
+00086	0x2e35	ｻSolo Adventure▼
+00086	0x2e49	ｻOnline Adventure▼
+00086	0x2e5d	ｻPlay as God▼
+00086	0x2e6f	:
+00086	0x2e73	 of them\nare in the other world.▼
+00086	0x2e96	Then please tell me\nyour new name.{FE:05}★
+00086	0x2ed9	Oh?▽
+00086	0x2ee5	ｰ is\nthe same as before.▼
+00086	0x2f0b	\nThen I'll leave\nyour name as it is.▼
+00086	0x2f3a	So, you've decided not to\nchange your name after all.▼
+00086	0x2f68	Changing your name from ｻ
+00086	0x2f73	ｰ\nto ｻ
+00086	0x2f7b	ｰ.▼
+00086	0x2f8c	\nSorry to nag, but this is the last time.▽\n
+00086	0x2fd1	. Change it?
+00086	0x2fdd	Understood.▼
+00086	0x2fee	\nPlease take this Basics Book.▼
+00086	0x3064	A ｻHomelandｰ is a world where Questers\ntravel. There are as many Homelands\nin this world as there are stars.
+00086	0x30df	And many Questers like you\nare out there doing great things.
+00086	0x3123	ｻClear Pointsｰ are a token of thanks from\nthe people of a Homeland. The more incidents\nyou solve, the more the Big God gives you.
+00086	0x31ae	Once you save up ｻClear Pointsｰ, you can\nmake Quester Goods.\nYou can check how many points you have\nunder ｻPointsｰ in the menu.
+00086	0x3241	A ｻmascotｰ is the body you use\nwhen adventuring in another world.\nEach kind has its own\nspecial traits.
+00086	0x32c0	You can make new mascots\nwith Clear Points. But if you don't\nknow how, you can't make them\nno matter how many points you have.
+00086	0x334f	The Big God teaches you how to make\nthem when you reach the endings\nof various adventures.
+00086	0x33af	ｻAccessoriesｰ are Quester Goods\nfor a little extra style.\nThe Big God gives them to you when\nyou reach the endings of adventures.
+00086	0x343f	An adventure in Endeparna\nreaches its ending when you\nsolve a big incident.
+00086	0x3493	Once a world has reached its ending,\nyou can't continue\nthe adventure there.
+00086	0x34e0	But if you adventure again from the start\nand get involved in events you couldn't\nsolve last time, you can open up a\nｻhistoryｰ different from before.
+00086	0x357a	Adventure again and again,\nand enjoy all kinds of ｻhistoriesｰ.
+00086	0x35be	I'm very sorry.▼
+00086	0x35d7	\nIt looks like you're not\nquite ready to adventure\nover the network.▼
+00086	0x3620	ｻOnline Adventureｰ can't be played unless\nyou're connected to a network with the\nBroadband Adapter (sold separately).
+00086	0x368a	To play ｻOnline Adventureｰ,\nyou need to do the ｻnetwork setupｰ first.
+00086	0x36df	The ｻnetwork setupｰ is on the\nname-select screen that comes\nafter the title screen.
+00086	0x3733	See the instruction manual for details.
+00086	0x375d	Welcome back,\n
+00086	0x376d	!▼
+00086	0x3776	\nGood work on your first\nmission as a Quester.\nYou must be tired.▼
+00086	0x37b2	By the way, did you get\nｻClear Pointsｰ\nfrom the Big God?▼
+00086	0x37f4	\nIf you collect lots of\nClear Points, you can make\nｻQuester Goodsｰ, you know.▼
+00086	0x3843	Why not try making\na mascot?{FE:10}★
+00086	0x3879	What!?▼
+00086	0x3884	\nIf you transform into\na mascot you made,\nit'll be even more fun!▼
+00086	0x38c4	Then let's go ahead\nand make one!▼
+00086	0x38ed	\nOh!▽\n
+00086	0x38f6	Wait,{FE:05} before that!▼
+00086	0x390a	\nMaking a mascot takes\na lot of Clear Points,\nso...▼
+00086	0x3951	\njust this once,\nI'll give you a bonus\nmyself.▼
+00086	0x3991	Received 150 bonus Clear Points!
+00086	0x39c0	Now then,\nchoose the mascot\nyou want to make.▼
+00086	0x39f5	Oh?▼
+00086	0x3a00	Want to stop for now\nand make one later?{FE:0A}★
+00086	0x3a37	Now you have one more\nmascot you can\ntransform into.▼
+00086	0x3a70	\nThis is how you make goods:\nwith Clear Points you earn\nby going on adventures.▼
+00086	0x3ac1	\nThe Big God teaches you\nhow to make them at the\nend of an adventure.▼
+00086	0x3b0f	I see.▽\n
+00086	0x3b1f	Then just tell me\nwhenever you want to make one.▼
+00086	0x3b59	\nYou can make them anytime\nby choosing\nｻMake Quester Goodsｰ.▼
+00086	0x3b9e	By the way,\n
+00086	0x3ba8	.▼
+00086	0x3bb1	\nWere there any incidents\nyou didn't solve\nin your last adventure?▼
+00086	0x3bf9	\nIf you had solved them,\nI wonder what\nwould have happened...▼
+00086	0x3c36	\n...Aren't you curious?▽\n
+00086	0x3c51	You're curious, right?▼
+00086	0x3c66	\nHeh heh heh...▽\n
+00086	0x3c77	Leave it to me.▼
+00086	0x3c8c	\nI've made it so you can\nadventure in that era\nas many times as you like!▼
+00086	0x3cd7	\nAdventure again and again\nand experience all\nkinds of histories.▼
+00086	0x3d1f	\nAnd as you keep traveling,\nyou may meet\nother Questers too.▼
+00086	0x3d76	\nWhen you do, join forces\nand protect the peace\nof the world, okay?▼
+00086	0x3dbe	\nIf there's anything\nyou don't understand,\njust ask me anytime.▼
+00086	0x3e05	#Switch connection
+00086	0x3e18	This switches how you\nconnect to the\nnetwork.▼
+00086	0x3e4d	Your current connection is\nｻvia matching serverｰ.▼
+00086	0x3e92	\nSwitch to an\nｻIP address directｰ connection?▼
+00086	0x3ec5	Your current connection is\nｻIP address directｰ.▼
+00086	0x3f04	\nSwitch to a connection\nｻvia matching serverｰ?▼
+00086	0x3f3e	ｺNoteｰ: Switching the connection method\nis saved to the Memory Card immediately.
+00086	0x3f93	Also, after switching, saved progress in\nｻOnline Adventureｰ and ｻPlay as Godｰ\ncan no longer be used, so be careful.
+00086	0x4020	Connect by ｻIP address directｰ instead?
+00086	0x4050	Switched to an\nｻIP address directｰ connection.▼
+00086	0x4087	Connect ｻvia matching serverｰ instead?
+00086	0x40bd	Switched to a connection\nｻvia matching serverｰ.▼
+00086	0x4103	Ahhh▼
+00086	0x4132	Select a mascot that can wear\naccessories first, then choose.
+00086	0x4206	The closet!!
+00086	0x42b6	Closet
+00086	0x4962	A book you received from the Big God.\nIt seems to be about the era 100 years\nago, when the Demon King was around.
+00086	0x49cf	You can't read it\nwhile transformed.
+00086	0x49f1	"The Tale of the Demon King and the Hero"
+00086	0x4a12	Continue reading
+00086	0x4a21	Read from the start
+00086	0x4a36	Stop
+00086	0x4a3d	Continue reading?
+00086	0x4a54	Your save data will be erased.\nIs that okay?
+00086	0x4a86	Are you really sure?
+00086	0x4aa1	A book that lets you experience the tale\nof when the Demon King was in the world.
+00086	0x4ae5	For one or two players.\nNetwork play is not supported.
+00086	0x4b37	Read from the start
+00086	0x4b46	Read it from the start?
+00086	0x4b61	Back in your room.
+00086	0x4c0c	\nA book has arrived\nfrom the Big God.▼
+00086	0x4c4e	Here. I put the book\non the low table.▼
+00086	0x4c7d	\nIf you open that book,\nyou can experience the era\nof the Demon King.▼
+00086	0x4cc3	\nIt's a story from a full\n100 years before the era\nyou usually adventure in.▼
+00086	0x4d05	\nWhat on earth was happening\nin Endeparna\n100 years ago...?▼
+00086	0x4d4a	\nRead this book\nand you'll find out!▼
+00086	0x4d76	■\nRead it whenever\nyou like.\nI'll leave it here for good.▼
+00086	0x4dc0	You can now read the mysterious book!
+00086	0x4de4	ｼTutorial cleared! (temp)
+00086	0x4e2e	...
+00086	0x4e33	...
+00086	0x4e39	!▼
+00086	0x5419	Understood...▼
+00086	0x542e	\nThen I'll go and\nclean things up.▼
+00086	0x5456	I see...{FE:05}\nUnderstood...▼
+00086	0x547c	\nIt'll take a little\nwhile, but▼
+00086	0x54a4	\nby the time I come\nback here, everything\nwill be back to normal.▼
+00086	0x54e8	Then let's make\nit together!▽\n
+00086	0x550c	Lend me a hand!▼
+00086	0x5524	Here I go!▼
+00086	0x5538	{FD:04}Moonya... Moonya...\nMoonya... Moonya...▼
+00086	0x5568	\nOonya... Maanya...\nReenya... Roonya...▼
+00086	0x5597	Hiyaaah!★
+00086	0x55a4	Ooh, it's done!▽\n
+00086	0x55bb	Let's put it in\nthe wardrobe right away.▼
+00086	0x55e4	Here we go!▼
+00086	0x55fc	Honyahara Polodere~{FE:1E}\n
+00086	0x5615	 Awawa\n
+00086	0x561e	 Oyoyo!★
+00086	0x562a	There... *pant pant*\nFrom today on, you are\n
+00086	0x565c	!▼
