@@ -36,6 +36,11 @@ public:
 
 // Connection to the world host (CSocketPS.cpp). Also reassembles large
 // messages through its CManualMsgRecver member.
+struct PsCallback {
+    void* ctx;
+    void (*fn)(void* ctx, void* reply);
+};
+
 class CSocketPS : public CSocket {
 public:
     CSocketPS();
@@ -47,10 +52,31 @@ public:
     virtual void OnMessage(NetMessage* msg);
     virtual void Unk38();
 
+    u8 CheckTimeout();
+    void OnLibraryMessage(u16 id, u16 value, NetMessage* msg);
+    void OnGameMessage(u16 id, NetMessage* msg);
+    void Dispatch(u16 id, struct PsMessageEntry* entry, void (**kindReader)(u8*));
+    void DispatchLarge(u16 id, struct PsMessageEntry* entry, void (**kindReader)(u8*));
+    void OnManualMessage(u16 id, NetMessage* msg);
+    void CallHandler(u16 id, struct PsMessageEntry* entry, void (**kindReader)(u8*), int large);
+    void EnterWorld(void* ctx, void (*cb)(void*, void*), s32 account, void* name, u16 a, s32 b, void* password);
+    void Send105(void* ctx, void (*cb)(void*, void*), s32 a, void* name, s32 b, u8 c);
+    void FinishEnter(void* reply);
+    void Finish105(void* reply);
+    void OnLibrary0();
+    void SendPong(u16 value);
+
     /* 0x0150 */ CManualMsgRecver mRecver;
-    /* 0x1168 */ u8 unk1168[0x14];
-    /* 0x117C */ u32 unk117C;
-    /* 0x1180 */ u8 unk1180[0x30];
+    /* 0x1168 */ s64 mLastSend;  // OSGetTime() of the last 0x108
+    /* 0x1170 */ s64 mLastRecv;  // of the last 0x16E
+    /* 0x1178 */ s64 mRtt;       // ms between them
+    /* 0x1180 */ s64 mMaxRtt;
+    /* 0x1188 */ int mSlowReplies; // RTT >= 2000 ms
+    /* 0x118C */ int unk118C;
+    /* 0x1190 */ u8 unk1190[0xC];
+    /* 0x119C */ int mNotice;      // from 0x176, -1 after 0x177
+    /* 0x11A0 */ PsCallback mEnterCb;
+    /* 0x11A8 */ PsCallback m105Cb;
 };
 
 // One Homeland in the master server's list (0x2003).

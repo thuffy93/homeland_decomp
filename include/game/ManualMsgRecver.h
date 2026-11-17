@@ -20,6 +20,12 @@ public:
     /* 0x1000 */ MsgReader mReader;
     /* 0x1014 */ // vtable
 
+    ManualMsgRecver();
+    void ReadSmall();   // a message small enough to arrive whole
+    void BeginLarge();  // head: remember the real ID
+    void ReadChunk();   // chunk: append to the buffer
+    u16 GetLargeId() { return *(u16*)&mReader.unk0[0x10]; }
+
     virtual void ReadU16(u16* out) = 0;
     virtual void ReadU32(u32* out) = 0;
     virtual void ReadData(u8* out, u32 size) = 0;

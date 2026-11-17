@@ -364,7 +364,7 @@ void NetUpdate() {
 // in ours, after its first byte in the original.
 void NetDrawStatus() {
     Color color = lbl_804D994C;
-    if (gSocketPS.mState == 5 && fn_3_8BCD0(gSocketPS.unk117C)) {
+    if (gSocketPS.mState == 5 && fn_3_8BCD0((u32)gSocketPS.mRtt)) {
         color = lbl_804D9948;
     }
     fn_8002F108();
