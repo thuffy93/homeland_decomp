@@ -7,8 +7,8 @@
 void TFHNodeConstraintAim::Load(DataStream* stream, u32* heap) {
     TFHNode::Load(stream, heap);
     mTarget.Load(stream, heap);
-    stream->Read(&m18, 4);
-    stream->Read(&m1C, 4);
+    stream->Read(&mAimAxis, 4);
+    stream->Read(&mUpAxis, 4);
 }
 
 void TFHNodeConstraintAim::CalcInstanceSize(u32* heap) {

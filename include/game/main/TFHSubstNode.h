@@ -158,7 +158,7 @@ public:
 
 // One per TFHNodeConstraint* class (unk_80043010 .. unk_800442F8): the node
 // and the transform substance it constrains to.
-#define TFH_SUBST_NODE_CONSTRAINT(name, node, v2c)                         \
+#define TFH_SUBST_NODE_CONSTRAINT(name, node, v2c, extra)                       \
     class name : public TFHSubstNodeConstraint {                           \
     public:                                                                \
         name(node* n, u32* heap, TFHModelSubstance* owner);                \
@@ -182,15 +182,20 @@ public:
             return mTarget;                                                \
         }                                                                  \
                                                                            \
+        extra                                                              \
+                                                                           \
         /* 0x0C */ node* mNode;                                            \
         /* 0x10 */ TFHSubstNodeTransform* mTarget;                         \
     };
 
-TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintAim, TFHNodeConstraintAim, int kind = 0; if (mTarget != 0) kind = 2; return kind;)
-TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintChild, TFHNodeConstraintChild, int kind = 0; if (mTarget != 0) kind = 4; return kind;)
-TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintOrient, TFHNodeConstraintOrient, int kind = 0; if (mTarget != 0) kind = 2; return kind;)
-TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintPoint, TFHNodeConstraintPoint, return mTarget != 0 ? 1 : 0;)
-TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintScale, TFHNodeConstraintScale, int kind = 0; if (mTarget != 0) kind = 3; return kind;)
+// The aim constraint's extra member builds the rotation that points axis
+// aimAxis along aim, with axis upAxis towards up (axes 3-5: negated 0-2).
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintAim, TFHNodeConstraintAim, int kind = 0; if (mTarget != 0) kind = 2; return kind;,
+    void CalcAimMatrix(MtxPtr out, const Vec& aim, const Vec& up, int aimAxis, int upAxis) const;)
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintChild, TFHNodeConstraintChild, int kind = 0; if (mTarget != 0) kind = 4; return kind;, )
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintOrient, TFHNodeConstraintOrient, int kind = 0; if (mTarget != 0) kind = 2; return kind;, )
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintPoint, TFHNodeConstraintPoint, return mTarget != 0 ? 1 : 0;, )
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintScale, TFHNodeConstraintScale, int kind = 0; if (mTarget != 0) kind = 3; return kind;, )
 
 // Substances of the object nodes. Placeholder layouts.
 class TFHSubstNodeObjectCamera : public TFHSubstNodeModel {

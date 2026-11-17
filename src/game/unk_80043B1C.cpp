@@ -5,32 +5,6 @@
 #define NODE TFHNodeConstraintOrient
 #include "game/TFHSubstNodeConstraint.inc"
 
-// Normalizes the three row vectors of m's rotation part.
-static inline void NormalizeRows(Mtx m) {
-    Vec v;
-    v.x = m[0][0];
-    v.y = m[0][1];
-    v.z = m[0][2];
-    PSVECNormalize(&v, &v);
-    m[0][0] = v.x;
-    m[0][1] = v.y;
-    m[0][2] = v.z;
-    v.x = m[1][0];
-    v.y = m[1][1];
-    v.z = m[1][2];
-    PSVECNormalize(&v, &v);
-    m[1][0] = v.x;
-    m[1][1] = v.y;
-    m[1][2] = v.z;
-    v.x = m[2][0];
-    v.y = m[2][1];
-    v.z = m[2][2];
-    PSVECNormalize(&v, &v);
-    m[2][0] = v.x;
-    m[2][1] = v.y;
-    m[2][2] = v.z;
-}
-
 void TFHSubstNodeConstraintOrient::Vfunc30(MtxPtr mtx, u8 world) const {
     Mtx targetMtx;
     Mtx rot;

@@ -77,7 +77,8 @@ TFH_NODE_CONSTRAINT(TFHNodeConstraintOrient)
 TFH_NODE_CONSTRAINT(TFHNodeConstraintPoint)
 TFH_NODE_CONSTRAINT(TFHNodeConstraintScale)
 
-// The aim constraint also stores two words (axes?).
+// The aim constraint also stores the two axes it aligns (0-2: x, y, z;
+// 3-5: their negations).
 class TFHNodeConstraintAim : public TFHNodeConstraint {
 public:
     virtual void Load(DataStream* stream, u32* heap);
@@ -86,8 +87,8 @@ public:
     static void CalcSize(u32* size, DataStream* stream);
 
     /* 0x0C */ TFHReference mTarget;
-    /* 0x18 */ u32 m18;
-    /* 0x1C */ u32 m1C;
+    /* 0x18 */ int mAimAxis;
+    /* 0x1C */ int mUpAxis;
 };
 
 // Material nodes: TFHNode type 5 with a word and a color (white on load).
