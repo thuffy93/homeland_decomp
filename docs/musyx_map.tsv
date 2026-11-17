@@ -46,7 +46,7 @@ our_addr	size	name	unit	size_matched_in	note
 800B3DCC	58	sndSeqMute	musyx/runtime/seq_api.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800B3E24	68	sndSeqVolume	musyx/runtime/seq_api.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800B3E8C	1C	seqGetMIDIPriority	musyx/runtime/seq_api.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
-800B3EA8	A4	seqGetInstanceForVoice	musyx/runtime/seq_api.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	ambiguous: seqGetInstanceForVoice(3)/seqGetInstancesForVoice(1)
+800B3EA8	A4	seqGetInstanceForVoice	musyx/runtime/seq_api.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	resolved: 2.0.3 source name (compiled match)
 800B3F4C	60	sndFXCtrl	musyx/runtime/snd_synthapi.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800B3FAC	40	sndFXKeyOff	musyx/runtime/snd_synthapi.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800B3FEC	88	sndFXStartEx	musyx/runtime/snd_synthapi.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
@@ -133,8 +133,8 @@ our_addr	size	name	unit	size_matched_in	note
 800BCA08	104	mcmdTremoloSelect	musyx/runtime/synthmacros.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800BCB0C	104	mcmdFilterSwitchSelect	musyx/runtime/synthmacros.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800BCC10	104	mcmdFilterParameterSelect	musyx/runtime/synthmacros.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
-800BCD14	17C	mcmdAuxAFXSelect	musyx/runtime/synthmacros.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	ambiguous: mcmdAuxBFXSelect(1)/mcmdAuxAFXSelect(3)
-800BCE90	17C	mcmdAuxBFXSelect	musyx/runtime/synthmacros.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	ambiguous: mcmdAuxAFXSelect(1)/mcmdAuxBFXSelect(3)
+800BCD14	17C	mcmdAuxBFXSelect	musyx/runtime/synthmacros.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	resolved: 2.0.3 source defines AuxB before AuxA (compiled match)
+800BCE90	17C	mcmdAuxAFXSelect	musyx/runtime/synthmacros.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	resolved: 2.0.3 source defines AuxB before AuxA (compiled match)
 800BD00C	164	mcmdPortamento	musyx/runtime/synthmacros.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800BD170	68	varGet	musyx/runtime/synthmacros.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800BD1D8	220	mcmdVarCalculation	musyx/runtime/synthmacros.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
@@ -158,7 +158,7 @@ our_addr	size	name	unit	size_matched_in	note
 800BF814	114	vidMakeNew	musyx/runtime/synthvoice.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800BF928	50	vidGetInternalId	musyx/runtime/synthvoice.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800BF978	54	vidGetPublicId	musyx/runtime/synthvoice.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
-800BF9CC	24C	voiceSetPriority	musyx/runtime/synthvoice.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	ambiguous: voiceSetPriority(3)/voiceSetPrioriety(1)
+800BF9CC	24C	voiceSetPriority	musyx/runtime/synthvoice.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	resolved: 2.0.3 source name (compiled match)
 800BFC18	388	voiceAllocateFind	musyx/runtime/synthvoice.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800BFFA0	110	voiceAllocate	musyx/runtime/synthvoice.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800C00B0	78	voiceAllocatePeek	musyx/runtime/synthvoice.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
@@ -252,8 +252,8 @@ our_addr	size	name	unit	size_matched_in	note
 800CA42C	48	inpGetTremolo	musyx/runtime/snd_midictrl.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800CA474	48	inpGetFilterSwitch	musyx/runtime/snd_midictrl.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800CA4BC	48	inpGetFilterParameter	musyx/runtime/snd_midictrl.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
-800CA504	B4	inpGetAuxA	musyx/runtime/snd_midictrl.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	ambiguous: inpGetAuxB(1)/inpGetAuxA(3)
-800CA5B8	B4	inpGetAuxB	musyx/runtime/snd_midictrl.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	ambiguous: inpGetAuxA(1)/inpGetAuxB(3)
+800CA504	B4	inpGetAuxB	musyx/runtime/snd_midictrl.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	resolved: 2.0.3 source defines inpGetAuxB before inpGetAuxA (compiled match)
+800CA5B8	B4	inpGetAuxA	musyx/runtime/snd_midictrl.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	resolved: 2.0.3 source defines inpGetAuxB before inpGetAuxA (compiled match)
 800CA66C	2C4	inpInit	musyx/runtime/snd_midictrl.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800CA930	70	inpTranslateExCtrl	musyx/runtime/snd_midictrl.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800CA9A0	FC	inpGetExCtrl	musyx/runtime/snd_midictrl.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
@@ -307,7 +307,7 @@ our_addr	size	name	unit	size_matched_in	note
 800CBF6C	20	hwSyncSampleMem	musyx/runtime/hardware.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800CBF8C	4	hwFrameDone	musyx/runtime/hardware.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800CBF90	1C	sndSetHooks	musyx/runtime/hardware.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
-800CBFAC	C	hwDisableHRTF	musyx/runtime/hardware.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	ambiguous: hwDisableHRTF(3)/hwEnableCompressor(1)
+800CBFAC	C	hwDisableHRTF	musyx/runtime/hardware.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	resolved: stores 0 to dspHRTFOn (compiled match)
 800CBFB8	C	hwEnableCompressor	musyx/runtime/hardware.c	pokemon-xd,ttyd,mssb-dtk	
 800CBFC4	28	hwGetVirtualSampleID	musyx/runtime/hardware.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	
 800CBFEC	20	hwVoiceInStartup	musyx/runtime/hardware.c	pokemon-xd,ttyd,mssb-dtk,mkgp2-decomp	

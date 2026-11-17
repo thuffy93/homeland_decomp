@@ -507,6 +507,65 @@ config.libs += [
     ),
 ]
 
+# MusyX 2.0.3 sound library (Factor 5). Sources from AxioDL/musyx (commit
+# 2a0e01ae; license in src/musyx/LICENSE) as vendored by Decomp-Robot/pokemon-xd.
+# Flags copy XD's "runtime" lib: its base flags (== cflags_base) plus the MusyX
+# extras. See docs/musyx.md.
+cflags_musyx = [
+    *cflags_base,
+    "-i include/musyx/msl",
+    "-i include/libc",
+    "-D__GEKKO__",
+    "-DMUSY_VERSION_MAJOR=2",
+    "-DMUSY_VERSION_MINOR=0",
+    "-DMUSY_VERSION_PATCH=3",
+    "-fp_contract off",
+]
+
+
+def MusyXLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": "GC/1.3.2r",
+        "cflags": cflags_musyx,
+        "progress_category": "sdk",
+        "objects": objects,
+    }
+
+
+config.libs += [
+    MusyXLib(
+        "musyx",
+        [
+            Object(Matching, "musyx/runtime/seq.c"),
+            Object(Matching, "musyx/runtime/synth.c"),
+            Object(Matching, "musyx/runtime/seq_api.c"),
+            Object(Matching, "musyx/runtime/snd_synthapi.c"),
+            Object(Matching, "musyx/runtime/stream.c"),
+            Object(Matching, "musyx/runtime/synthdata.c"),
+            Object(Matching, "musyx/runtime/synthmacros.c"),
+            Object(Matching, "musyx/runtime/synthvoice.c"),
+            Object(Matching, "musyx/runtime/synth_ac.c"),
+            Object(Matching, "musyx/runtime/synth_dbtab.c"),
+            Object(Matching, "musyx/runtime/synth_adsr.c"),
+            Object(Matching, "musyx/runtime/synth_vsamples.c"),
+            Object(Matching, "musyx/runtime/s_data.c"),
+            Object(Matching, "musyx/runtime/hw_dspctrl.c"),
+            Object(Matching, "musyx/runtime/hw_volconv.c"),
+            Object(Matching, "musyx/runtime/snd3d.c"),
+            Object(Matching, "musyx/runtime/snd_init.c"),
+            Object(Matching, "musyx/runtime/snd_math.c"),
+            Object(Matching, "musyx/runtime/snd_midictrl.c"),
+            Object(Matching, "musyx/runtime/snd_service.c"),
+            Object(Matching, "musyx/runtime/hardware.c"),
+            Object(Matching, "musyx/runtime/dsp_import.c"),
+            Object(Matching, "musyx/runtime/hw_aramdma.c"),
+            Object(Matching, "musyx/runtime/hw_dolphin.c"),
+            Object(Matching, "musyx/runtime/hw_memory.c"),
+        ],
+    ),
+]
+
 
 # Game code. Add objects here as they are split out.
 config.libs += [

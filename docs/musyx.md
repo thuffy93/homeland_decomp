@@ -5,7 +5,7 @@ The unidentified library in `main.dol` is **Factor 5's MusyX GameCube runtime, v
 ## Where it is
 
 - **Code:** `.text` 0x800AC970–0x800CD370 (0x20A00 bytes, 348 functions), from `seqStartPlay` up to `__va_arg`.
-- **DSP microcode:** `.data` `lbl_80179C80` (0x1EC0 bytes) is the MusyX `dspSlave`, byte-identical to the 2.0.1–2.0.3 variant in AxioDL/musyx `dsp_import.c`. Its length variable (`dspSlaveLength`) should be in `.sdata`.
+- **DSP microcode:** `.data` `dspSlave` (0x80179C80, 0x1EC0 bytes) is byte-identical to the 2.0.1–2.0.3 variant in AxioDL/musyx `dsp_import.c`. Its length variable, `dspSlaveLength`, is at `.sdata` 0x804D6C90.
 - **`DSPInitCode`** (`.data` 0x80173350) is ordinary Dolphin SDK `dsp.c` data, not part of MusyX.
 
 ## Evidence
@@ -25,10 +25,10 @@ The unidentified library in `main.dol` is **Factor 5's MusyX GameCube runtime, v
 
 [`musyx_map.tsv`](musyx_map.tsv) maps each of our addresses to a name and unit. Its columns are address, size, name, unit, the references that matched, and a note.
 
-Seven rows are flagged ambiguous; check them against the asm before renaming:
-- adjacent same-size pairs: `mcmdAuxA/BFXSelect`, `inpGetAuxA/B`;
-- spelling variants: `voiceSetPrioriety`;
-- `hwDisableHRTF` vs `hwEnableCompressor` at 0x800CBFAC.
+Seven rows were flagged ambiguous. Compiling the 2.0.3 source settled them (their notes now say `resolved`):
+- The 2.0.3 source defines the B variant before the A variant. So 0x800BCD14 is `mcmdAuxBFXSelect` and 0x800BCE90 is `mcmdAuxAFXSelect`, and 0x800CA504 is `inpGetAuxB` and 0x800CA5B8 is `inpGetAuxA`. The vote had them the other way round.
+- The source spells it `voiceSetPriority` and `seqGetInstanceForVoice`.
+- 0x800CBFAC is `hwDisableHRTF`: it stores 0 to `dspHRTFOn`. `hwEnableHRTF` was dead-stripped.
 
 ## Units (.text ranges)
 
@@ -73,7 +73,43 @@ The data-section ranges still have to be worked out by following references. Pok
   - **doldecomp/ttyd:** 2.0.3, built with GC/1.3.2. Partly matching, and the only reference that exercises the 7 functions XD dropped.
   - **naari3/mkgp2-decomp:** 2.0.2, all units matching.
 
-## Import plan
+## Imported (matching)
+
+All 25 MusyX objects are split, built from source and marked `Matching`: the 23 code units above, plus `synth_dbtab.c` and `dsp_import.c`, which hold only data. The build check still reports 5 files OK.
+
+- **Totals:** 133,632 code bytes (0x20A00), 348/348 functions and 180,952 data bytes, all at 100% in `report.json`. Game-code progress is unchanged.
+- **The 7 functions XD dropped** (`seqKillInstancesByGroupID`, `sndPopGroup`, and the rest) are in XD's vendored source and match as-is. TTYD's copy wasn't needed.
+
+### Sources and flags
+
+- **Sources:** `src/musyx/runtime/*.c` come from Decomp-Robot/pokemon-xd `src/ext/musyx_sdk/`, which vendors AxioDL/musyx at commit 2a0e01ae. The license file is `src/musyx/LICENSE`.
+- **Headers:** `include/musyx/*.h`. Three libc shims sit in `include/musyx/msl/`, and only this library searches that directory:
+  - XD's `math.h` shim;
+  - `float.h` and `stdint.h` from XD's dolphin_sdk libc.
+- **Flags:** the `MusyXLib` helper in `configure.py` uses `GC/1.3.2r` with `cflags_base`, the same as XD's base flags. It adds `-D__GEKKO__`, `-DMUSY_VERSION_MAJOR=2 -DMUSY_VERSION_MINOR=0 -DMUSY_VERSION_PATCH=3` and `-fp_contract off`. The game and SDK flags are unchanged.
+- **One source change:** in `synthdata.c`, Homeland's `dataMacSubTabmem` has 2048 entries (0x4000 bytes), while XD's has 4096. The code is identical; only `.bss` differs.
+
+### Data layout
+
+Each unit's data ranges come from following asm references. Object section sizes alone were not enough: the linker strips constants that only dead functions use. For example, `snd_synthapi`'s `.sdata2`, 4 bytes of `snd_math`'s `.sdata2` and 0x50 bytes of `snd3d`'s `.bss` are gone. Data symbols in `symbols.txt` now use the linked ELF's names, sizes and scopes.
+
+| Section | MusyX range | Order |
+|---|---|---|
+| `.rodata` | 800F5838–800F5AB0 | hw_dspctrl, snd_midictrl, snd_service, hardware |
+| `.data` | 80176730–8017BB40 | seq, synthmacros, synth_ac, synth_dbtab, *(AX table)*, hw_dspctrl, hw_volconv, snd_midictrl, snd_service, dsp_import |
+| `.bss` | 804A9EE0–804D21E0 | seq … hw_dolphin, the same order as `.text` |
+| `.sdata` | 804D6C78–804D6C98 | snd_service, hardware, dsp_import (`dspSlaveLength`) |
+| `.sbss` | 804D8DD8–804D8FA8 | seq … hw_dolphin |
+| `.sdata2` | 804D9FA8–804DA158 | seq … hardware |
+
+Notes on the layout:
+
+- **The AX compressor table:** `.data` 0x80177760–0x801791A0 is `__AXCompressorTable` (0x1A40 bytes). It comes from the Dolphin SDK's `AXComp.c`, which sits inside the MusyX link order, as in XD. It is named but still unsplit.
+  - `synth_dbtab.c`'s `.data` must end at 0x80177750, not 0x80177760. The 0x10 bytes of padding belong to the auto-generated gap; if the split covers them, the linker packs the table 0x10 bytes early.
+- **A false pointer:** the 4 bytes at `.data` 0x800F8680, inside the game's `lbl_800F8650`, read as 0x804D204F. That value looks like a pointer into `hw_dolphin.c`'s `.bss`, but it is text. `config.yml` now blocks that relocation; without the block, the link fails on `lbl_804D204F`.
+- **`sqrtConsts`:** this symbol (0x800F5980, in `snd_service`) is declared explicitly. Code only references `sqrtConsts+8`, so without the declaration dtk would stretch `inpWarmMIDIDefaults` over the `.rodata` split boundary.
+
+## Import plan (original)
 
 1. Rename the 348 functions in `config/GHEE91/symbols.txt` from `musyx_map.tsv`, after resolving the seven ambiguous rows. Name `dspSlave` (0x80179C80) and find `dspSlaveLength`.
 2. Add splits `musyx/runtime/<unit>.c` with the ranges above, plus `dsp_import.c` (the ucode in `.data`) and `synth_dbtab.c` (data only). Work out each unit's data ranges.

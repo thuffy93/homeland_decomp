@@ -10,6 +10,10 @@ extract_objects: true
 
 symbols: config/GHEE91/symbols.txt
 splits: config/GHEE91/splits.txt
+# 0x804D204F at .data 0x800F8680 is text (in game data lbl_800F8650), not a
+# pointer into MusyX hw_dolphin.c's .bss.
+block_relocations:
+- source: .data:0x800F8680
 
 # TODO: confirm compiler version (SDK libs date to 2004 -> likely GC/2.6-2.7)
 mw_comment_version: 10

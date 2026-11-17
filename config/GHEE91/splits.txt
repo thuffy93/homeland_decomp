@@ -1615,3 +1615,130 @@ dolphin/dvd/fstload.c:
 	.bss        start:0x804887D8 end:0x80488848
 	.sdata      start:0x804D6AA0 end:0x804D6AB0
 	.sbss       start:0x804D8AC0 end:0x804D8AD0
+
+musyx/runtime/seq.c:
+	.text       start:0x800AC970 end:0x800B08D4
+	.data       start:0x80176730 end:0x80176780
+	.bss        start:0x804A9EE0 end:0x804B7820
+	.sbss       start:0x804D8DD8 end:0x804D8DF8
+	.sdata2     start:0x804D9FA8 end:0x804D9FC8
+
+musyx/runtime/synth.c:
+	.text       start:0x800B08D4 end:0x800B3D4C
+	.bss        start:0x804B7820 end:0x804B8E08
+	.sbss       start:0x804D8DF8 end:0x804D8E40
+	.sdata2     start:0x804D9FC8 end:0x804DA008
+
+musyx/runtime/seq_api.c:
+	.text       start:0x800B3D4C end:0x800B3F4C
+
+musyx/runtime/snd_synthapi.c:
+	.text       start:0x800B3F4C end:0x800B42A0
+
+musyx/runtime/stream.c:
+	.text       start:0x800B42A0 end:0x800B87C4
+	.bss        start:0x804B8E08 end:0x804BA808
+	.sbss       start:0x804D8E40 end:0x804D8E50
+	.sdata2     start:0x804DA008 end:0x804DA020
+
+musyx/runtime/synthdata.c:
+	.text       start:0x800B87C4 end:0x800BA4D0
+	.bss        start:0x804BA808 end:0x804C5040
+	.sbss       start:0x804D8E50 end:0x804D8EA0
+
+musyx/runtime/synthmacros.c:
+	.text       start:0x800BA4D0 end:0x800BF3B8
+	.data       start:0x80176780 end:0x80176BC8
+	.bss        start:0x804C5040 end:0x804C5060
+	.sbss       start:0x804D8EA0 end:0x804D8EC0
+	.sdata2     start:0x804DA020 end:0x804DA048
+
+musyx/runtime/synthvoice.c:
+	.text       start:0x800BF3B8 end:0x800C1198
+	.bss        start:0x804C5060 end:0x804C6020
+	.sbss       start:0x804D8EC0 end:0x804D8ED8
+
+musyx/runtime/synth_ac.c:
+	.text       start:0x800C1198 end:0x800C12B8
+	.data       start:0x80176BC8 end:0x80176FC8
+	.sdata2     start:0x804DA048 end:0x804DA060
+
+musyx/runtime/synth_dbtab.c:
+	.data       start:0x80176FC8 end:0x80177750
+
+musyx/runtime/synth_adsr.c:
+	.text       start:0x800C12B8 end:0x800C1A78
+	.sdata2     start:0x804DA060 end:0x804DA088
+
+musyx/runtime/synth_vsamples.c:
+	.text       start:0x800C1A78 end:0x800C2410
+	.bss        start:0x804C6020 end:0x804C6B70
+
+musyx/runtime/s_data.c:
+	.text       start:0x800C2410 end:0x800C3020
+	.bss        start:0x804C6B70 end:0x804C7188
+	.sbss       start:0x804D8ED8 end:0x804D8EE8
+
+musyx/runtime/hw_dspctrl.c:
+	.text       start:0x800C3020 end:0x800C6690
+	.rodata     start:0x800F5838 end:0x800F5870
+	.data       start:0x801791A0 end:0x801791B8
+	.bss        start:0x804C7188 end:0x804C7868
+	.sbss       start:0x804D8EE8 end:0x804D8F28
+
+musyx/runtime/hw_volconv.c:
+	.text       start:0x800C6690 end:0x800C6D80
+	.data       start:0x801791B8 end:0x801793E0
+	.sdata2     start:0x804DA088 end:0x804DA0C0
+
+musyx/runtime/snd3d.c:
+	.text       start:0x800C6D80 end:0x800C86A4
+	.bss        start:0x804C7868 end:0x804C8A68
+	.sbss       start:0x804D8F28 end:0x804D8F48
+	.sdata2     start:0x804DA0C0 end:0x804DA110
+
+musyx/runtime/snd_init.c:
+	.text       start:0x800C86A4 end:0x800C8810
+
+musyx/runtime/snd_math.c:
+	.text       start:0x800C8810 end:0x800C8970
+	.sdata2     start:0x804DA110 end:0x804DA128
+
+musyx/runtime/snd_midictrl.c:
+	.text       start:0x800C8970 end:0x800CAC80
+	.rodata     start:0x800F5870 end:0x800F5980
+	.data       start:0x801793E0 end:0x80179470
+	.bss        start:0x804C8A68 end:0x804CF868
+	.sbss       start:0x804D8F48 end:0x804D8F50
+
+musyx/runtime/snd_service.c:
+	.text       start:0x800CAC80 end:0x800CAF54
+	.rodata     start:0x800F5980 end:0x800F59B0
+	.data       start:0x80179470 end:0x80179C80
+	.sdata      start:0x804D6C78 end:0x804D6C80
+	.sdata2     start:0x804DA128 end:0x804DA130
+
+musyx/runtime/hardware.c:
+	.text       start:0x800CAF54 end:0x800CC00C
+	.rodata     start:0x800F59B0 end:0x800F5AB0
+	.bss        start:0x804CF868 end:0x804CF878
+	.sdata      start:0x804D6C80 end:0x804D6C90
+	.sbss       start:0x804D8F50 end:0x804D8F58
+	.sdata2     start:0x804DA130 end:0x804DA158
+
+musyx/runtime/dsp_import.c:
+	.data       start:0x80179C80 end:0x8017BB40
+	.sdata      start:0x804D6C90 end:0x804D6C98
+
+musyx/runtime/hw_aramdma.c:
+	.text       start:0x800CC00C end:0x800CCD94
+	.bss        start:0x804CF878 end:0x804D0180
+	.sbss       start:0x804D8F58 end:0x804D8F78
+
+musyx/runtime/hw_dolphin.c:
+	.text       start:0x800CCD94 end:0x800CD2E4
+	.bss        start:0x804D0180 end:0x804D21E0
+	.sbss       start:0x804D8F78 end:0x804D8FA8
+
+musyx/runtime/hw_memory.c:
+	.text       start:0x800CD2E4 end:0x800CD370
