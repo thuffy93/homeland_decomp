@@ -31,7 +31,7 @@ class Effect {
 public:
     /* 0x0 */ u8 unk0[0xA];
     /* 0xA */ s8 mAlive;
-    /* 0xB */ u8 unkB;
+    /* 0xB */ u8 mPersist; // set to keep the effect after its creator ends (placeholder)
     /* 0xC */ // vtable
     virtual ~Effect();
 };
