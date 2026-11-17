@@ -44,6 +44,8 @@ public:
     /* 0x418 */ PlayerPad mPad;
     /* 0x419 */ u8 unk419[0x2A];
     /* 0x443 */ u8 mWarping;
+    /* 0x444 */ u8 unk444[0x2A4];
+    /* 0x6E8 */ void* mMenu; // the menu system (main.dol), placeholder
 };
 
 // An action state of the local player (CControllablePlayer.cpp). GetId
