@@ -2,6 +2,7 @@
 #define GAME_CCREATURE_H
 
 #include "types.h"
+#include "game/TState.h"
 
 // Facing angle from one point toward another (main.dol, atan2-based).
 extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
@@ -132,7 +133,19 @@ class MotionStateCCreature;
 // Runs the creature's motion states (creature+0x398); the vtable pointer
 // is at +0x10. Placeholder names.
 struct CreatureMotionMachine {
-    /* 0x00 */ u8 unk0[0x10];
+    void Change(TState<CCreature>* state) {
+        if (mCurrent) {
+            mCurrent->Exit(mOwner);
+        }
+        mCurrent = state;
+        if (mCurrent) {
+            mCurrent->Enter(mOwner);
+        }
+    }
+
+    /* 0x00 */ TState<CCreature>* mCurrent;
+    /* 0x04 */ CCreature* mOwner;
+    /* 0x08 */ u8 unk8[8];
     /* 0x10 */ // vtable
     virtual MotionStateCCreature* Current(); // slot 0x08
 };
@@ -172,6 +185,7 @@ public:
     void StopMotionEffect();                    // fn_3_219F8 (placeholder)
     void OnLanded();                            // fn_3_2A9B0 (placeholder)
     void Knockback(int a, int frames, f32 distance, f32 power); // fn_3_248F4 (placeholder)
+    f32 WalkSpeed(int a);                       // fn_3_87460 (placeholder)
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;
