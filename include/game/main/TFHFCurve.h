@@ -12,10 +12,11 @@
 // animated property, some through TFHFCurveMaterialColor or
 // TFHFCurveMaterialTexture (which add the index of the channel they drive).
 
-// Root of the TFH object classes. Its deleting destructor frees through
-// fn_80032A70.
+// Root of the TFH object classes. Its operator delete (unk_80032A70) frees
+// to the game heap.
 class TFHBase {
 public:
+    static void operator delete(void* p);
     virtual ~TFHBase() {}
 };
 
@@ -30,34 +31,55 @@ public:
     /* 0x8 */ u32 mIndex;
 };
 
-// One key of a curve (0xC bytes).
+// One key of a curve (0xC bytes). Frames are tenths of a time unit.
 struct TFHFCurveKey {
     /* 0x0 */ f32 mValue;
     /* 0x4 */ u16 mFrame;
-    /* 0x6 */ s8 m6;
-    /* 0x7 */ s8 m7;
-    /* 0x8 */ s32 mInterp; // 0: step, 1: linear, 2: spline
+    /* 0x6 */ s8 mInAngle;  // spline tangent angles, divided by
+    /* 0x7 */ s8 mOutAngle; // TFHFCurveData::mAngleScale to get radians
+    /* 0x8 */ s32 mInterp;  // 0: step, 1: linear, 2: spline
 };
 
 struct TFHFCurveData {
     /* 0x0 */ u32 mCount;
-    /* 0x4 */ f32 m4;
+    /* 0x4 */ f32 mAngleScale;
     /* 0x8 */ TFHFCurveKey* mKeys;
+
+    TFHFCurveKey* GetKeys() {
+        if (mKeys == 0) {
+            while (true) {}
+        }
+        return mKeys;
+    }
+    u32 GetCount() {
+        if (mCount == 0) {
+            while (true) {}
+        }
+        return mCount;
+    }
+
+    // Binary search for the key at time. Returns true with its index on an
+    // exact hit; otherwise *index is the insertion point.
+    bool FindKey(u32* index, f32 time) const;
 };
 
 // Per-instance playback state (the curve reports 0x34 bytes for it).
 struct TFHFCurveState {
     /* 0x00 */ TFHFCurveKey* mKey;
-    /* 0x04 */ s32 mIndex;
-    /* 0x08 */ s32 mSegment;
+    /* 0x04 */ u32 mIndex;   // index of mKey
+    /* 0x08 */ u32 mSegment; // first key of the cached spline segment
     /* 0x0C */ f32 mStart;
     /* 0x10 */ u8 _10[4];
-    /* 0x14 */ f32 mA;
-    /* 0x18 */ f32 mB;
+    /* 0x14 */ f32 mA; // spline segment: mA*x^3 + mB*x^2 + mC*x + mD
+    /* 0x18 */ f32 mB; // with x = time - mStart
     /* 0x1C */ f32 mC;
     /* 0x20 */ f32 mD;
 
-    void Reset(); // 0x80033130
+    void Reset();
+    // Hermite segment through (t[0], v[0]) and (t[3], v[3]), with the
+    // tangents given by the control points 1 and 2.
+    void InitSpline(f32* t, f32* v);
+    f32 EvalSpline(f32 time);
 };
 
 class TFHFCurve : public TFHBase {

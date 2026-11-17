@@ -1003,7 +1003,7 @@ config.libs += [
             Object(NonMatching, "game/unk_800321D4.cpp"),
             Object(Matching, "game/unk_80032A70.cpp"),
             Object(Matching, "game/unk_80032B5C.cpp"),
-            Object(NonMatching, "game/TFHFCurve.cpp"),
+            Object(Matching, "game/TFHFCurve.cpp"),
             Object(Matching, "game/TFHFCurveMaterialColor.cpp"),
             Object(Matching, "game/TFHFCurveMaterialColorA.cpp"),
             Object(Matching, "game/TFHFCurveMaterialColorB.cpp"),
