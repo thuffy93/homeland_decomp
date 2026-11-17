@@ -325,3 +325,2069 @@ script	offset	text
 00086	0x561e	 Oyoyo!★
 00086	0x562a	There... *pant pant*\nFrom today on, you are\n
 00086	0x565c	!▼
+14753	0x0	No BGM set for this zone (not a bug, TODO)
+14753	0x31	:Forgot BGM require. (2nd Solo: shows on load)
+14753	0x72	No waitMoveEnd on non-EventMode Creature
+14753	0xe9	ｼWhere to?
+14753	0xf5	ｼCan't join hands right now.
+14753	0x113	ｼSomeone unseen joined hands!
+14753	0x12d	ｼEnemy spotted!
+14753	0x135	ｼThey found me!
+14753	0x141	ｼYou called?
+14753	0x14b	ｼI think a bell rang.
+14753	0x15f	ｼArrived!
+14753	0x165	ｼWall's in the way.
+14753	0x16d	ｼOut of my way!
+14753	0x175	ｼGot away!
+14753	0x183	＃Reacting from afar
+14753	0x1c4	ｼ(Umm...?)
+14753	0x1d4	 is flustered.
+14753	0x1f4	State not COND_ADDED_STR/AGI/INT given
+14753	0x2bb	 can't be used now.
+14753	0x2ca	 turned on a new target.
+14753	0x338	∇The flow of the world has changed!
+14753	0x356	Big God: "Mofofo... my children.\n  If you grow tired, take a break.\n  Gods, do tell all when you'll resume."
+14753	0x3e1	 obtained!
+14753	0x3f0	 obtained!
+14753	0x403	 was a Dracro, so\n
+14753	0x41a	 couldn't be obtained!
+14753	0x434	: 
+14753	0x438	 Bol obtained!
+14753	0x44a	 Bol lost!
+14753	0x46b	＃Wall in the way
+14753	0x47a	＃Creature in the way
+14753	0x48e	＃Arrived
+14753	0x49b	＃Self-care
+14753	0x4b8	Ook ook!
+14753	0x4c6	Take that!
+14753	0x4cf	Hrraaah!
+14753	0x4dc	Woooah!
+14753	0x4e7	Hnnnnngh!
+14753	0x4f8	Whew!
+14753	0x501	Whewww!!
+14753	0x50e	Fwoooooo!!
+14753	0x51f	Hsssss!
+14753	0x52a	Beep beep... Got it.
+14753	0x539	Beep beep... Fusion.
+14753	0x54e	Bzzt-krrk!
+14753	0x55b	Hah!
+14753	0x562	Hup!
+14753	0x569	Pah!
+14753	0x570	Pa-pa-pah!
+14753	0x57b	Hiyah!
+14753	0x582	ｼYah!
+14753	0x58a	ｼWhoa!
+14753	0x592	ｼUh-oh...
+14753	0x5ba	＃Team trouble
+14753	0x5de	Remembers the sad melody\nthat Perijit\nused to play.
+14753	0x620	That was tasty!
+14753	0x62d	"Where all the fish\n  fix their gaze lies\n  a sun that has lost its shine.
+14753	0x67b	"Join as one the three\n  lights floating in the dark.
+14753	0x6ac	"Then shall the sun's\n  shine return once more."
+14753	0x6e5	 logged in.
+14753	0x6f6	 logged out.
+14753	0x709	Hyah!
+14753	0x712	Whoa!
+14753	0x719	Gotta run...
+14753	0x72f	I'm about to drop...
+14753	0x73e	Thank you
+14753	0x749	's\ncompanion right now.
+14753	0x764	Yes, what is it?{FE:05}★
+14753	0x775	Check equipment
+14753	0x786	Check skills
+14753	0x795	Remove from team
+14753	0x7a6	Weapon: 
+14753	0x7af	\nShield: 
+14753	0x7b9	\nMisc:
+14753	0x7c3	If you have good equipment,\nplease hand it over.
+14753	0x7ef	Remove from your team?
+14753	0x809	Can't do that with monsters nearby.
+14753	0x836	 parted ways.
+14753	0x841	If you part, the mascot will vanish\nwith its gear and level. Is that OK?
+14753	0x891	Call me again sometime.{FE:1E}■
+14753	0x8ad	I can't accompany anyone\nwho isn't in my\nｻFriend bookｰ.
+14753	0x8e6	I've been told\nnot to join\nanyone's team.
+14753	0x91c	's house-sitter,\nLevel 
+14753	0x933	.\nShall I come along?{FE:05}★
+14753	0x953	Oh?{FE:05}\nYou already have lots of teammates,\nso I can't come along.▼
+14753	0x997	's companion now.
+14753	0x9a9	I'll do my best.
+14753	0x9b8	's companion\nright now, so\nI can't.
+14753	0x9e7	's\ncompanion... so....
+14753	0xa09	I can't join hands with\nanyone who's not in my\nｻFriend bookｰ.▼
+14753	0xa46	...Not in my\nｻFriend bookｰ, so...▼
+14753	0xa6e	I was told not to join\nhands with anyone while\nI'm house-sitting.▼
+14753	0xab5	...Told... no...\njoining hands...▼
+14753	0xae5	Thank you very much.
+14753	0xaf9	Couldn't hand it over
+14753	0xb08	I can't accept things\nthat aren't equipment.
+14753	0xb34	I can't accept equipment\nfrom someone not on my team.
+14753	0xb66	I can't accept anything\nworth less than\nwhat I have now.▼
+14753	0xb9f	That's kind, but\nmy bag is full, so\nI can't take it.▼
+14753	0xbe0	 obtained
+14753	0xbed	Thank you.
+14753	0xbfa	Yes
+14753	0xc06	 was used.
+14753	0xc11	Nothing happened
+14753	0xc27	Can't record unless your team is nearby.
+14753	0xc54	Can't record with monsters nearby.
+14753	0xc7e	    ｻ[ Big God Phone ]        ｰ\nA phone for making requests to God.\nUsable in ｻNet Adventureｰ.
+14753	0xceb	            ｻ[ God Phone ]ｰ\nPlease leave your request message.\nOffering Bol raises God's POW.
+14753	0xd61	Message to God
+14753	0xd78	Bol to offer (you have 
+14753	0xd96	 Bol)
+14753	0xda9	The message and 
+14753	0xdb7	 POW were sent to God.\n"
+14753	0xddd	 offered 
+14753	0xde3	 POW.
+14753	0xe02	 offered POW to God.
+14753	0xe25	Your message was sent to God.\n"
+14753	0xe51	 sent a phone message.
+14753	0xe9e	*Your deeds earned a little praise (+
+14753	0xec4	*Your deeds earned great praise! (+
+14753	0xeea	*Your deeds earned huge praise!! (+
+14753	0xf14	Your items are full. Please drop something.
+14753	0xf44	Ook?
+14753	0xf4b	Ook-ook-oooh!
+14753	0xf58	ｼHello, I was made\nｼfrom the Citizen\nｼclass▼
+14753	0xf91	Hi, I was made from global/ThoughtBeing
+14753	0xfcf	(Hyah!)
+14753	0xfdc	(Hmm...)
+14753	0xfe9	Ugh...
+14753	0xff0	(Huh?!)
+14753	0xffb	(Move it!)
+14753	0x1008	Huh?
+14753	0x1011	ｼHere I come!
+14753	0x101b	ｼHm...
+14753	0x1023	ｼKah!
+14753	0x102b	ｼNot good...
+14753	0x1037	＃Bold of you to talk to a monster
+14753	0x105e	Fire
+14753	0x1061	Ice
+14753	0x1064	Wind
+14753	0x1067	Thunder
+14753	0x106a	Chloroform!
+14753	0x1079	Normal Guy
+14753	0x1080	Rock Man
+14753	0x1085	Poison Man
+14753	0x108a	Ice Man
+14753	0x108f	Thunder Man
+14753	0x1094	Magma
+14753	0x109b	Lovey-Dovey
+14753	0x10a4	Evil
+14753	0x10a7	Stinky Gel!
+14753	0x10b8	Sticky Gel!
+14753	0x10cb	Sour Gel!
+14753	0x10de	Fire Punch
+14753	0x10e7	Thunder Punch
+14753	0x10f0	Ice Punch
+14753	0x10f9	Poison Punch
+14753	0x1102	Sure Punch
+14753	0x110d	*Lower All Stats
+14753	0x1120	*Restore Life
+14753	0x112d	*Drunken Fist, of all things
+14753	0x1144	Relocate
+14753	0x114d	Shuffle!
+14753	0x115a	Get lost!
+14753	0x1167	Everyone get lost!
+14753	0x117a	Pardon me, comin' through!
+14753	0x118b	Come on now
+14753	0x1194	Ook! Nice explosion...
+14753	0x11a9	Copy Spell
+14753	0x11b4	Copy Power
+14753	0x11c1	Copy Wisdom
+14753	0x11cc	Copy Speed
+14753	0x11d9	Break Train
+14753	0x11e6	Release Hands
+14753	0x11f3	Break Guard
+14753	0x11fc	Clear Status
+14753	0x1205	Fire Breath
+14753	0x120c	Scorching Flame
+14753	0x1215	Freezing Breath
+14753	0x1220	Seal Text
+14753	0x1229	Loud Voice!
+14753	0x1230	Fake Hit
+14753	0x123b	Shaky Roar
+14753	0x1248	Paralyzing Roar
+14753	0x1255	Power Up
+14753	0x1262	Earthquake
+14753	0x1267	One-Two!
+14753	0x1272	Fusion Heat!
+14753	0x1279	Dismantle!
+14753	0x1280	Pierce!
+14753	0x1287	Meteor Kick
+14753	0x1292	Nullify Physical
+14753	0x129f	Unbound State
+14753	0x12b0	Poison Needle
+14753	0x12b5	Toxic Needle
+14753	0x12bc	Steal Bol
+14753	0x12c5	Steal Item
+14753	0x12d2	Disarm
+14753	0x12db	Use Item
+14753	0x12e8	Reflect Barrier
+14753	0x12f3	Reflect Barrier x3
+14753	0x1302	Closed today for personal reasons
+14753	0x1315	Break Barrier
+14753	0x1320	Super Field (not really used)
+14753	0x1347	Parry Barrier x3
+14753	0x135c	Rest 1/2
+14753	0x1367	Rest 2/2
+14753	0x1372	Confuse Gas
+14753	0x137b	Wide Confuse Gas
+14753	0x138a	Blind Gas
+14753	0x1393	Wide Blind Gas
+14753	0x13a2	Wide Sleep Gas
+14753	0x13b1	Wide Silence Gas
+14753	0x13c2	Wide Poison Gas
+14753	0x13cf	Wide Toxic Gas
+14753	0x13de	Temp Power Up
+14753	0x13ef	Temp Speed Up
+14753	0x1400	Temp Wisdom Up
+14753	0x140f	Temp Power Down
+14753	0x1420	Wide Temp Power Down
+14753	0x1435	Temp Speed Down
+14753	0x1446	Wide Temp Speed Down
+14753	0x145b	Temp Wisdom Down
+14753	0x146a	Wide Temp Wisdom Down
+14753	0x147d	Fireball
+14753	0x1484	Fireball+
+14753	0x148e	Fireball Max
+14753	0x149a	Ranged Fireball
+14753	0x14a5	Ranged Fireball+
+14753	0x14b3	Shock x2
+14753	0x14bc	Shock x3
+14753	0x14c5	Shock x4
+14753	0x14ce	Ranged Shock x1
+14753	0x14db	All Shock x6
+14753	0x14e8	Strong Wind
+14753	0x14ed	Gale
+14753	0x14f2	Single Chill
+14753	0x14f9	Wide Chill
+14753	0x1502	Wide Chill+
+14753	0x150e	All Chill
+14753	0x1517	All Chill+
+14753	0x1523	Life Drain
+14753	0x152e	Ranged Life Drain
+14753	0x153d	POW Drain
+14753	0x1546	Area POW Drain
+14753	0x1553	Mettari
+14753	0x155c	Beam
+14753	0x1563	Spinning Beam
+14753	0x156e	Flash
+14753	0x1579	Let me heal you
+14753	0x158a	Scouter
+14753	0x1595	Skill
+14753	0x1598	 couldn't be used...
+14753	0x15ad	Inhale, inhale
+14753	0x15be	Libra
+14753	0x15c7	Swap Places
+14753	0x15d2	Ranged Fireball!
+14753	0x15df	Silenced or text-sealed
+14753	0x15f8	Looks like not enough POW
+14753	0x160b	Couldn't cast (bug)
+14753	0x1622	Ice everywhere!
+14753	0x162d	Freezing Wave
+14753	0x163c	Meteor Kick
+14753	0x164b	Found you!
+14753	0x1656	Trying to pass through walls
+14753	0x1663	Kettle about to get found
+14753	0x1678	Invisible guy spotted!
+14753	0x1687	I sense an invisible guy
+14753	0x16a4	Attack
+14753	0x16a9	Ignore
+14753	0x16ae	Undo Transform
+14753	0x16b7	Player Transform
+14753	0x16c6	Object Transform
+14753	0x16d1	Monster Transform
+14753	0x16e0	I'll pass this time
+14753	0x16f5	I'm the boss!
+14753	0x1702	ｼYou searched but found nothing.
+14753	0x1728	Hi, I was made from global/Babbler
+14753	0x1761	Can't get a good grip
+14753	0x1772	Gyah gyah
+14753	0x177b	You really mean to open it?
+14753	0x1794	Of course
+14753	0x179f	Never mind
+14753	0x17ac	You coward!
+14753	0x17bd	Is what you seek{FE:14}\nthis "Fragrant Horse Dung"{FE:0A}\nor the "Horse Dung DX"?{FE:1E}
+14753	0x181c	The Fragrant Horse Dung
+14753	0x1835	The Deluxe, of course!
+14753	0x184e	Just regular horse dung?
+14753	0x1867	Dude, ur way 2 in the way!
+14753	0x1880	There's no such dung, YO!
+14753	0x1897	A real man goes Deluxe!
+14753	0x18b2	Honest fool! Take this!
+14753	0x18cd	So sad.../30w
+14753	0x18e2	Ugo!?
+14753	0x18eb	Uga uga!
+14753	0x18f8	Hmph.. Ugo?
+14753	0x1908	Hmph!
+14753	0x1911	Ugaaaah!
+14753	0x1920	Rolling Bomber!
+14753	0x1935	Fugo...
+14753	0x193e	Ugoh...
+14753	0x1949	Uga ugaaa!
+14753	0x1958	Bring it on!
+14753	0x1967	Hmph.. Tch
+14753	0x1975	Dwrah!
+14753	0x1980	Prepare yourself!
+14753	0x198d	Sei!.. Tch
+14753	0x199b	Sei!
+14753	0x19a4	Uryaa!
+14753	0x19af	Fwoooooh!
+14753	0x19bc	Ugaaah!
+14753	0x19c7	Uga!
+14753	0x19d0	Hnn!
+14753	0x19d9	ｼThank you.
+14753	0x19e7	ｼThank you.{FE:05}\nBut I can't hold things.▼
+14753	0x1a16	ｼThank you.{FE:05} But\nI can't equip that.▼
+14753	0x1a4a	ｼBy the way, I have some gear.\nWant it?★
+14753	0x1a72	ｼLooks like you can't carry it▼
+14753	0x1a8b	ｼThat's everything!▼
+14753	0x1aa6	ｼI still have more gear.\nCome get it later▼
+14753	0x1acd	ｼOh, okay▼
+14753	0x1ad8	Talk
+14753	0x1ae5	Part ways
+14753	0x1aee	Part ways?
+14753	0x1afd	Can't part ways with monsters nearby.
+14753	0x1b27	 parted ways.
+14753	0x1b35	Call on me\nanytime.▼
+14753	0x1b5f	Let's keep our spirits up!▼
+14753	0x1b77	 joined the team!
+14753	0x1b8b	ｼHello.\nShall I join your team?{FE:05}★
+14753	0x1bb6	ｼWhat's up?{FE:05}★
+14753	0x1bc6	ｼCall me anytime
+14753	0x1bde	ｼNice to meet you
+14753	0x1be8	ｼToo many teammates.\nMaybe next time
+14753	0x1c09	Ugh...
+14753	0x1c1b	All the sounds are collected!
+14753	0x1c38	You haven't collected anything yet.
+14753	0x1c56	Sound of Water
+14753	0x1c61	Sound of Fire
+14753	0x1c6e	Piano Sound
+14753	0x1c7b	Music Box Sound
+14753	0x1c8c	Bug Chirps
+14753	0x1c97	Sleeping Breath
+14753	0x1c9e	Checked gen = 
+14753	0x1cae	Stepped gen = 
+14753	0x1cbc	In event
+14753	0x1ccb	 ppl: 
+14753	0x1cd0	 ppl talking 
+14753	0x1cda	 ppl in event
+14753	0x1cf4	As long as courage lives in your heart,
+14753	0x1d0e	miracles will happen...
+14753	0x1d22	Rise up, 
+14753	0x1d4f	Recorded the "Oath Song"!
+14753	0x1d73	Slung the School Bag over your shoulder.
+14753	0x1d92	Got spring water!
+14753	0x1dae	Fewer lines passed than narration expects
+14753	0x1de7	You can't leave your team behind.
+14753	0x1e54	Actor 
+14753	0x1e5c	 has not been created
+14753	0x1e72	Luki has not been created.
+14753	0x1e96	\nThey can't\nhear us...?▼
+14753	0x1ebf	I knew it!▼
+14753	0x1ece	\nThese guys\ncan't see us!▼
+14753	0x1efa	\nHow did this happen...▼
+14753	0x1f15	Debug: Stop here for a while?
+14753	0x1f33	Bibi
+14753	0x1f38	Hal
+14753	0x1f3d	?▼
+14753	0x1f46	\nHow long are you\ngoing to goof off?▼
+14753	0x1f6c	Hey, you...▼
+14753	0x1f7d	\nQuit playing around\nand help out a bit.▼
+14753	0x1fa7	\nHonestly...▼
+14753	0x1fb7	Yeah, yeah.▼
+14753	0x1fc4	\nDon't get so fired up\nthat you hurt yourself.▼
+14753	0x1fe7	Okay, okay.▼
+14753	0x1ffd	\nLet's work hard on it.▼
+14753	0x2018	What's that?▼
+14753	0x2028	Oh? Thanks!▼
+14753	0x203c	W{FE:0F} what?▽\n
+14753	0x204b	What's wrong?▼
+14753	0x205a	Wh{FE:0F} what!?{FE:1E}
+14753	0x206c	 All of a sudden...▼
+14753	0x207c	...Fine, whatever.▼
+14753	0x208d	It's not like...▽
+14753	0x209a	Fine, I guess...▼
+14753	0x20b2	\nThanks...▼
+14753	0x20c2	\nWhat is it...▼
+14753	0x20d7	Hehe...▼
+14753	0x20e4	Geez, what is it...▼
+14753	0x20f8	\nHere!!▼
+14753	0x2111	Geez!▽
+14753	0x211a	 We're going\nto school, so don't\nforget your bag!▼
+14753	0x2154	You're heading to\nschool empty-handed?▼
+14753	0x2182	Your. Bag!▽\n
+14753	0x2192	You forgot it!▼
+14753	0x21a1	Looks like you're ready!▼
+14753	0x21be	Looks like you're all set!▼
+14753	0x21db	Where we're meeting?▼
+14753	0x21f0	\nThe library room!▼
+14753	0x2206	\nThe library... right?▼
+14753	0x2220	Where are the scissors...▼
+14753	0x2238	Huh...?▼
+14753	0x2245	\nWhere'd the scissors go...▼
+14753	0x225a	Ow ow...▼
+14753	0x2267	\nI bet nobody has\na bandage...▼
+14753	0x229a	Ooh... ow ow ow...▼
+14753	0x22b3	\nIsn't anybody around\nwith a bandage...▼
+14753	0x22eb	\nThank you so,\nso much...▼
+14753	0x230d	Hey▽
+14753	0x2314	 Really, thanks.\n
+14753	0x232b	Are you okay saying goodbye?▼
+14753	0x2343	\nEveryone was good to 
+14753	0x234c	,\nweren't they?▼
+14753	0x236c	You okay?▼
+14753	0x2379	,\nright?▼
+14753	0x2395	Let's go home, okay?▼
+14753	0x23a7	Let's get home.▼
+14753	0x23bd	It's kinda chilly, huh.▼
+14753	0x23dd	 You okay?▼
+14753	0x23ed	Brr... cold!▼
+14753	0x2400	\nYou alright?▼
+14753	0x2415	What is it?▼
+14753	0x2420	What?▼
+14753	0x2429	Wow... thanks!
+14753	0x243c	Oh? Thanks!
+14753	0x244e	Luki
+14753	0x2453	Oh? Nice!{FE:0A}■
+14753	0x2469	?\nNah, never mind.▼
+14753	0x247e	Something wrong?{FE:05}
+14753	0x2491	Hm▽
+14753	0x2496	 Hmmm...▼
+14753	0x24a4	It's overflowing with\ngentle, warm light...▼
+14753	0x24d4	\nIt's come back▽
+14753	0x24e6	 - hope.▼
+14753	0x24f4	Got anything I can equip?\nHand it over and\nI'll equip it myself.▼
+14753	0x2539	If you're feeding me\nnonsense, you'll be\nsorry!▼
+14753	0x256f	...Geez!▼
+14753	0x257e	\nYou've gotta be kidding!▼
+14753	0x2598	You came to this town\nbecause you've got\nsome kind of lead, right?▼
+14753	0x25ce	\nSomeone you want\nto see?▼
+14753	0x25ed	If it's got to do\nwith your lead,\nI'll lend a hand.▼
+14753	0x2635	Monsters again...!▼
+14753	0x264b	Hey!▼
+14753	0x2654	\nDon't just space out!▼
+14753	0x266a	Where'd that doctor\ngo off to at a\ntime like this?▼
+14753	0x26a0	One after another,\nevery last one...▼
+14753	0x26c9	Looks like that\nsolves the problem.▼
+14753	0x26f5	Hey! You really\ndo have a lead, right?▼
+14753	0x2721	Maybe this time\nit'll work out.▼
+14753	0x274c	Overthinking it\nwon't get you an answer!▼
+14753	0x2781	This is no time\nfor idle chatter!▼
+14753	0x27ab	C'mon, c'mon, let's\nwrap this job up.▼
+14753	0x27d8	We did it!▼
+14753	0x27e5	\nNow that fortune-teller\nwill perk up for sure!▼
+14753	0x2818	C'mon!▼
+14753	0x2821	\nStop standing around\nand hurry up and\nget it done!▼
+14753	0x2858	The guy in charge\nof the tunnel search...▼
+14753	0x2880	\nFrom the general store...▼
+14753	0x2892	\nWhat was his name?▼
+14753	0x28a8	Let's talk to that\nslacker employee\nold Abram mentioned.▼
+14753	0x28ee	Hey, you handle it.▼
+14753	0x2900	\nI'm no good\nat this stuff.▼
+14753	0x2922	I can't deal with\nthat library lady...▼
+14753	0x294e	Now what?▼
+14753	0x295f	\nYou took a book\nsomebody else borrowed...▼
+14753	0x298f	Going out of your way\nto return a book\nsomeone else borrowed...▼
+14753	0x29c6	\nAre you a softie\nor just a fool...▼
+14753	0x29ed	You'd solved\nthe riddle?▼
+14753	0x2a0c	\nBet it was luck, huh?▼
+14753	0x2a25	Who'd have thought\nthere was a tunnel\nunder the library...▼
+14753	0x2a5e	We can't go on\nunless we open the\nunderpass door.▼
+14753	0x2a92	That Pog guy...\nkinda feel sorry for him...▼
+14753	0x2ac4	This doesn't seem to be\nIllumina Town...▼
+14753	0x2af5	What?▼
+14753	0x2b00	\nIs some kind of\nincident going on?▼
+14753	0x2b28	Able to vanish...\nweird bunch, huh.▼
+14753	0x2b57	The grown-ups are\nacting strange... huh.▼
+14753	0x2b7f	\nWell, that's true.▼
+14753	0x2b94	Things are getting\npretty weird.▼
+14753	0x2bc3	\nWill the ones who got\ncaught be okay?▼
+14753	0x2bea	What were we\ndoing again?▼
+14753	0x2c0d	Didn't this same thing\nhappen just now...?▼
+14753	0x2c38	\nYou alright?▼
+14753	0x2c52	\nAnything feel off?▼
+14753	0x2c71	Able to vanish...\nweird bunch, huh...▼
+14753	0x2ca2	\n...Wait, didn't I\nthink that before...▼
+14753	0x2cca	The grown-ups really\nare acting strange...▼
+14753	0x2cf7	This happened\nbefore, didn't it...?▼
+14753	0x2d1c	\nNo, it totally did!\nI'm sure of it!▼
+14753	0x2d48	Feels like this same\nthing just happened...▼
+14753	0x2d6f	\nNo, maybe it's\na little different...▼
+14753	0x2d9b	These guys can\nvanish, right?▼
+14753	0x2dcb	\nIf I could do that,\nI'd pull pranks all day.▼
+14753	0x2dfc	The reason Uru\nwent all weird...▼
+14753	0x2e27	\nLooks like it's that\nmonster that ran off.▼
+14753	0x2e55	Will this put things\nback the way they were...?▼
+14753	0x2e7c	C'mon, quit spacing out,\nlet's hurry on.▼
+14753	0x2eaa	I was just\na little tired.▼
+14753	0x2ec6	\nNothing to\nworry about.▼
+14753	0x2eeb	That Wind Cape place...\nyou can't get through\nwithout wind power, right?▼
+14753	0x2f2a	\nSo what do we do?▼
+14753	0x2f45	You sure do some\nweird stuff sometimes.▼
+14753	0x2f72	Someone with more power\nthan Kururu or Fuu...▼
+14753	0x2fa4	\nDoes someone like\nthat really exist...▼
+14753	0x2fc9	Let's go!▼
+14753	0x2fd6	\nTo smash the monster\nat the Wind God Stone!▼
+14753	0x3000	The Wind God Stone\nsure got possessed by\na nasty one.▼
+14753	0x3039	It'll be fine.▼
+14753	0x304a	\nThe Wind Clan can\ndefinitely do it.▼
+14753	0x3072	Finally, the\nsouthern continent.▼
+14753	0x3095	\nLet's stay sharp!▼
+14753	0x30b3	Every town's the same.▼
+14753	0x30cd	\nHope is fading away.\nThat's how it feels▼
+14753	0x30fc	Hey...▼
+14753	0x3107	\nShould we really leave\nthat Perijit guy alone?▼
+14753	0x313a	What was that monster\ntrying to tell Perijit?▼
+14753	0x316e	Hope is fading\nfrom the town of Kiro.▼
+14753	0x319b	\nBecause of that, weird\nDark Orbs started appearing\noutside of town...▼
+14753	0x31e1	\nThen we just need\nto bring hope back.▼
+14753	0x3211	That Boen guy\ndied, right?▼
+14753	0x323b	\nThen we've got to find\nsomeone else who can\nplay the organ.▼
+14753	0x3283	Isn't there something\nwe can do...▼
+14753	0x32af	What are you gonna do\nwith a recording of\nthe organ, anyway?▼
+14753	0x32ed	That monster\nfollowed us!▼
+14753	0x330f	Looks like hope's\nback in Kiro.▼
+14753	0x333a	\nHeh... that's great.▼
+14753	0x3352	I said I'm sorry\nfor worrying you.▼
+14753	0x3376	Where on earth...?▼
+14753	0x338d	I...▼
+14753	0x3398	\nI feel like I know\nthat Lukist guy...▼
+14753	0x33cb	Did we just see\nmemories drifting\nthrough Eldorola...?▼
+14753	0x3410	Kiro Mine...▼
+14753	0x3423	\nI feel like the reason\nfor my journey\nis there...▼
+14753	0x345e	Galleon had his reason\nto live, and Lukist\nhad his...▼
+14753	0x34aa	I'm me...▼
+14753	0x34be	\nNobody else...▼
+14753	0x34d9	That kid earlier said\nsomething about\nsorcerers, right...?▼
+14753	0x3511	I believe what Palomo\nand the others said.▼
+14753	0x353d	I won't let that\nPointy Hat have his way!▼
+14753	0x356c	Pointy Hat is the one\nguy I absolutely\ncan't lose to!▼
+14753	0x35aa	Is it over...?▼
+14753	0x35c6	I can feel it...▼
+14753	0x35d5	\nA horrid mass of power\nfull of the sorcerers'\nhatred and rage...▼
+14753	0x3624	No hesitation.▼
+14753	0x3637	\nLet's go on!▼
+14753	0x364a	\nI believe in\nyour courage!▼
+14753	0x3672	There's no way we can\nget past that guy.▼
+14753	0x36a3	\nUnless we could turn\ninvisible or something...▼
+14753	0x36d4	Hyaa!
+14753	0x36dd	Ngh..!
+14753	0x36e8	No choice!
+14753	0x36f5	Ow ow...
+14753	0x3700	Hah... hah...
+14753	0x3711	Thanks.
+14753	0x371e	Yuon
+14753	0x3725	Much obliged.{FE:0A}■
+14753	0x3734	No, I'm fine.▼
+14753	0x3748	Lead them as far from\nthe castle as you can!▼
+14753	0x376f	I believed my mission\nwas to save as many\nlives as I could...▼
+14753	0x37b9	\nYet look at me now...▼
+14753	0x37d8	\nThe girl with the lovely\nsinging voice who once\nsaved my life...▼
+14753	0x3826	\nI swore it\nto her...▼
+14753	0x384c	Don't interfere!▼
+14753	0x3860	I am prepared.▼
+14753	0x3878	All I can do now is\nsave as many lives\nas I can...▼
+14753	0x38be	Would you please\nallow me to join\nyour team?{FE:0A}★
+14753	0x38fb	What is it?{FE:05}
+14753	0x3908	I see...▼
+14753	0x3915	\nBut I'll spare\nno help.▼
+14753	0x3941	\nCall on me\nanytime.▼
+14753	0x3961	Thank you.▼
+14753	0x3970	\nI swear to fight until\nmy life burns out.▼
+14753	0x399c	You have enough teammates.▼
+14753	0x39ba	\nCall on me again.▼
+14753	0x39d5	Farewell for now.▼
+14753	0x39e5	Hah!!
+14753	0x39ee	Tch...!
+14753	0x39f9	It can't be helped...
+14753	0x3a08	Not from this...
+14753	0x3a19	Ngh........
+14753	0x3a26	Barakina
+14753	0x3a2f	Much appreciated!{FE:0A}■
+14753	0x3a47	Kind of you, but\nI can't accept that.▼
+14753	0x3a6b	ｼScript bug
+14753	0x3a7b	Don't fight in a way\nyou'd be ashamed to show.▼
+14753	0x3aac	Hm...?▼
+14753	0x3ab7	This is...!!▼
+14753	0x3ac8	\nCould it be my father's...▼
+14753	0x3adf	You beat it?▼
+14753	0x3af0	The Demon Swordsman...{FE:0A}★
+14753	0x3b07	Oh...▼
+14753	0x3b12	\nYou really mean it.▼
+14753	0x3b2b	\nI'll judge for myself\nwhether your strength\nis the real thing.▼
+14753	0x3b65	Just as I thought...▼
+14753	0x3b74	\nKids like you could never\nhave beaten the\nDemon Swordsman...▼
+14753	0x3bb9	\nBut this is without a doubt\nmy father's keepsake...▼
+14753	0x3be8	\nWhat's going on...?▼
+14753	0x3c0d	\n{FD:02}Heh heh heh...▼
+14753	0x3c21	Ahahahahaha!▼
+14753	0x3c38	\nThat's a good one!▼
+14753	0x3c4a	\nA masterpiece!▼
+14753	0x3c5a	\nThe Demon Swordsman\nthat beat my father...▼
+14753	0x3c7f	\nAnd you're saying some kids\nbeat that Demon Swordsman?▼
+14753	0x3caf	As a joke, that's\nnot funny...▼
+14753	0x3cd5	But if you insist it's\ntrue, let me see it\nwith my own eyes...{FE:0A}★
+14753	0x3d18	What is it?▼
+14753	0x3d25	So you came to say you\nbeat the Demon Swordsman\nyourselves, after all?{FE:0A}★
+14753	0x3d68	\nThen I'll judge you.▼
+14753	0x3d83	\nWhat's going on...▼
+14753	0x3d99	Have you ever seen a monster\ncalled the Demon Swordsman?▼
+14753	0x3dd3	\nThat thing killed my father.▼
+14753	0x3def	I've trained every day\nto surpass my\nfather...▼
+14753	0x3e2e	And yet...▼
+14753	0x3e3f	To surpass my father,\nI'll defeat that fiend!▼
+14753	0x3e72	\nSorry, but whatever\nhappens to the world\nis none of my business!▼
+14753	0x3eac	\nI'll beat the Demon Swordsman\nand take back my\nfather's keepsake...▼
+14753	0x3ee4	\nNo matter what!▼
+14753	0x3ef4	You never learn.▼
+14753	0x3f09	You want to show me\na fight that badly?{FE:0A}★
+14753	0x3f36	Hmph...▼
+14753	0x3f41	Fine.▼
+14753	0x3f50	\nWhether you truly have\nthe strength to beat\nthe Demon Swordsman...▼
+14753	0x3f9d	\nI'll see it with my own eyes.▼
+14753	0x3fba	How many friends do you\nneed before you're happy?▼
+14753	0x3fe6	\nI'm not moving around\nin a big crowd.▼
+14753	0x4011	Don't regret this...▼
+14753	0x4028	Haaaaah!!
+14753	0x4037	Didn't feel it!!
+14753	0x4044	Regroup!
+14753	0x4053	Is that all...
+14753	0x4060	Ugh...
+14753	0x4069	What's the big idea?
+14753	0x407a	Dota
+14753	0x407f	Whoa!!▼
+14753	0x408c	\n...Oh wait, it's just\na Grunt Card...▼
+14753	0x40be	\nI don't need your pity,\nreally...▼
+14753	0x40e6	\n...Oh wait, there's\nnothing here...▼
+14753	0x4118	\nI can only accept\ncards...▼
+14753	0x413b	No no no no!▼
+14753	0x4150	\nJust one card is\nplenty!▼
+14753	0x4179	\nPlenty and then some, sir!▼
+14753	0x419b	Whaaat is it?▼
+14753	0x41ac	W{FE:05}w{FE:05}w{FE:05}w{FE:05}w{FE:05}wait...▼
+14753	0x41c9	Hmmm...▼
+14753	0x41e5	Hah hah hah!!!!▼
+14753	0x41fc	\nThat was close...!!▼
+14753	0x4210	\nI was so happy I\nalmost dropped dead,\nI'm telling you!!▼
+14753	0x4255	But taking something like\nthis makes me feel\nkinda guilty, y'know...▼
+14753	0x429a	I've got no money, but if\nthere's anything I can do\nto help, just say so...{FE:0A}★
+14753	0x42dc	Gwahahaha!{FE:0A}■
+14753	0x42ed	Meh...▼
+14753	0x42fc	While I was asleep here,\nmy trading partner came\nby, it seems...▼
+14753	0x4347	\nThey saw me sleeping and\nwent home, y'know...▼
+14753	0x4381	\nSo I missed out on a\nprecious Rare Card,\nI'm telling you...▼
+14753	0x43cb	\nI want a Rare Card, y'know...▼
+14753	0x43ed	\nI've lost all motivation...▼
+14753	0x440f	I'll tag along\nanywhere you go, sir!▼
+14753	0x4434	To thank you for the Rare\nCard, if there's anything\nI can do to help, just say!{FE:0A}★
+14753	0x4477	Yes yes?{FE:05}
+14753	0x4484	Is that so?▼
+14753	0x4493	\nBut I still feel\nkinda guilty...▼
+14753	0x44b7	\nIf you change your mind,\njust give me a shout...▼
+14753	0x44e8	Yes yes! 
+14753	0x44f4	With pleasure!!▼
+14753	0x4505	Yikes!▼
+14753	0x4512	\nYou've got a full party!\nLet's do it another\ntime, y'know...▼
+14753	0x454c	Goodbyeeee!▼
+14753	0x4561	Choaaah!
+14753	0x456e	Wah-ah-ah!
+14753	0x457f	Hyeeee!
+14753	0x458c	Whew... whew...
+14753	0x45a1	Heh... heh...
+14753	0x45b2	Oho!
+14753	0x45bb	Waaah...\nI can't get a\nrare caaard...▼
+14753	0x45ea	\nMumble mumble...▼
+14753	0x45fe	Glen
+14753	0x4612	It doesn't seem to be\nwhat I'm looking for...▼
+14753	0x4641	Oh, thank you!{FE:0A}■
+14753	0x4655	You'd better hold\non to that.▼
+14753	0x467c	Kiro Mine, huh...▼
+14753	0x4691	\nI might be able to\nhelp you there, but...▼
+14753	0x46c5	\nUntil I find what\nI'm searching for...▼
+14753	0x46e8	I'm all right now.▼
+14753	0x4706	\nFor a while, I think I'll\nstay here and keep\nmy son company.▼
+14753	0x474e	I'll walk forward,\nlooking ahead.▼
+14753	0x476f	\nSo I can tell my son\nabout myself...▼
+14753	0x479d	Galleon...▼
+14753	0x47ac	\nI'll put you at rest now...▼
+14753	0x47c7	Let's go on together, unafraid.▼
+14753	0x47e3	I've been thinking all along.▼
+14753	0x47fd	\nThat maybe I've overlooked\nthe truth of what\nhappened here...▼
+14753	0x484b	If the answer lies on\nyour journey, I'd like\nto come with you.{FE:0A}★
+14753	0x4897	Have I overlooked\nthe truth of what\nhappened here?▼
+14753	0x48e0	What's the matter?{FE:05}
+14753	0x48f1	I see. That's a shame.▼
+14753	0x4907	\nIf you change your mind,\ncall on me again.▼
+14753	0x4932	\nLet's go on together, unafraid.▼
+14753	0x494f	You seem to be surrounded\nby good friends.▼
+14753	0x497c	\nI'll join you next\ntime around.▼
+14753	0x49ae	Take good care of yourself.▼
+14753	0x49ca	Hah!
+14753	0x49d3	Ugh...!
+14753	0x49de	Curses...
+14753	0x49e9	Not here...
+14753	0x49fc	Most appreciated.
+14753	0x4a10	By the way...▼
+14753	0x4a1f	Shall I return the\nequipment I've been\nholding for you?★
+14753	0x4a4c	\nYour bag is full.▼
+14753	0x4a69	\nI'll keep it safe,\nso come get it\nwhenever you like.▼
+14753	0x4aa5	That's everything I\nwas holding for you\nreturned.▼
+14753	0x4ad8	\nThank you.\nYou were a big help.▼
+14753	0x4af7	I'm still holding\nsome things for you.▼
+14753	0x4b20	\nLet me know when\nyou need them.▼
+14753	0x4b4a	Understood.▼
+14753	0x4b57	\nThen I'll keep\nholding on to it.▼
+14753	0x4b7b	Pococha
+14753	0x4b84	After "Meeting Pococha", not in Uru Ruins
+14753	0x4bb4	After "Kids Captured", not in Kids' Hideout
+14753	0x4be8	Before/after "Mirror Swap" War00_00
+14753	0x4c0d	Before/after "Mirror Swap" War01_00
+14753	0x4c32	Before/after "Mirror Swap" War01_01
+14753	0x4c57	Before/after "Mirror Swap" War01_02
+14753	0x4c7c	Before/after "Mirror Swap" War02_00
+14753	0x4ca1	What? What's wrong?{FE:05}
+14753	0x4cbb	Before/after "Mirror Swap" War03_02
+14753	0x4ce0	Before/after "Mirror Swap" War11_00
+14753	0x4d05	Before/after "Mirror Swap" War11_01
+14753	0x4d2a	Before/after "Mirror Swap" War13_00
+14753	0x4d4f	Everyone's back to\nbeing nice again!▼
+14753	0x4d76	\nThank you, really, really,\nREALLY thank you!▼
+14753	0x4da5	\nIf you're ever in trouble,\nit's my turn to\nhelp you out!▼
+14753	0x4de7	I'm deciding what\nto play next!▼
+14753	0x4e18	We can't let them pray!▼
+14753	0x4e3c	\nBut how do we\nstop them...▼
+14753	0x4e64	Why'd you bring out\nanother mirror?▼
+14753	0x4e91	\nHey, what are you gonna do?▼
+14753	0x4ea6	What's the monster that\ncame out of the mirror?▼
+14753	0x4ece	\nHey, hey, what is it?▼
+14753	0x4ee5	Monsters moved into\nGod's Cave!▼
+14753	0x4f18	\nI'm n{FE:04}n{FE:04}not scared!\nNot one bit!▼
+14753	0x4f48	Now God will be\nhappy too!▼
+14753	0x4f71	I'll do my best!!▼
+14753	0x4f89	Isn't there something\nI can help with?▼
+14753	0x4fb3	I think I could be\na little useful...{FE:0A}★
+14753	0x4fe6	I can kind of\nsense it...▼
+14753	0x5007	\nSomething far, far away\nis sucking the energy\nout of everyone...▼
+14753	0x504a	\nYou're going there...\naren't you?▼
+14753	0x5070	\nPlease!▼
+14753	0x507e	Take me with you!\nI want to save everyone!{FE:0A}★
+14753	0x50ae	Something far, far away\nis sucking the energy\nout of everyone...▼
+14753	0x50f0	\nI want to save everyone.▼
+14753	0x510e	Take me with you too.\nPlease!{FE:0A}★
+14753	0x513b	Whaaat?{FE:05}
+14753	0x5146	Okay...▼
+14753	0x5153	\nSorry for asking so much.▼
+14753	0x516c	Really!?▼
+14753	0x5179	\nI'll do my best!!▼
+14753	0x5192	Wow! So many friends.▼
+14753	0x51b0	\nI'll come another time!▼
+14753	0x51cd	Bye!▼
+14753	0x51da	If we don't stop the prayer,\nsomething terrible will happen.▽\n
+14753	0x5213	That's what I feel.▼
+14753	0x522c	Take that!
+14753	0x5237	Eek!
+14753	0x5240	Run awaaay!
+14753	0x524d	Owww...
+14753	0x525c	I'm gonna die...
+14753	0x526f	Hee hee! Thanks!
+14753	0x5283	Yay! Thanks!{FE:0A}■
+14753	0x529b	I don't need that!▼
+14753	0x52b3	Oh...▼
+14753	0x52bc	Should I give back\nthe things I\nborrowed?★
+14753	0x52e5	Huh? You've got\ntoo much stuff!▼
+14753	0x5308	\nYou can't carry it,\nso I'll hold on to it!▼
+14753	0x5335	That's everything I\nborrowed, all returned!▼
+14753	0x5360	\nThanks for everything!▼
+14753	0x5377	I'm still holding\nsome stuff, so come\nget it anytime!▼
+14753	0x53b2	Hmm...▼
+14753	0x53bf	\nThen I'll\nhold on to it!▼
+14753	0x53df	Bow
+14753	0x53e4	Thanks.\nI'll use it well.{FE:0A}■
+14753	0x5406	I don't need that.▼
+14753	0x5422	I can't really use it,\nso here you go.▼
+14753	0x5447	I didn't mean to\ntrick you or anything.▼
+14753	0x5475	\nDon't hold it against me...▼
+14753	0x5490	The Wind God has\nabandoned this town...▼
+14753	0x54c1	Unless everyone's hearts\nchange, nothing\nwill change...▼
+14753	0x54fe	What's up?{FE:05}
+14753	0x550d	What everyone forgot wasn't\nthe power of wind, but\nthe will to believe...▼
+14753	0x5553	\nYou guys are the ones\nwho taught us that.▼
+14753	0x5585	I want to travel\nall over the world.▼
+14753	0x55b2	\nUsing my own wind\npower, of course.▼
+14753	0x55e4	I don't want to lose\nto Kururu and Fuu...▼
+14753	0x5608	\nThat's how I feel.▼
+14753	0x561c	We won't lose to\nany hardship!▼
+14753	0x5648	Everyone got their\nwind power back, but...▼
+14753	0x567b	\nWhy again...▼
+14753	0x568f	\nYou guys know\nsomething, don't you?▼
+14753	0x56b5	Then won't you\ntake me with you?{FE:0A}★
+14753	0x56e2	Is something\nhappening again?▼
+14753	0x5705	If you know something,\nwon't you take\nme with you?{FE:0A}★
+14753	0x5748	\nCall me anytime.▼
+14753	0x5765	That's what I like to hear!▼
+14753	0x577a	\nCount on me!▼
+14753	0x5790	Looks like you've\ngot enough friends.▼
+14753	0x57bb	\nI'll stay here and\nprotect everyone.▼
+14753	0x57f2	See ya!▼
+14753	0x57fd	Take this!
+14753	0x5806	Whoa!
+14753	0x580f	No good...!
+14753	0x581c	I'll do it...
+14753	0x5829	Huff... huff...
+14753	0x583a	Sorry... thanks.
+14753	0x584f	Oh, right...▼
+14753	0x585c	Want me to return the\nequipment I borrowed\nnow?★
+14753	0x588c	Don't push it.▼
+14753	0x589f	\nYour bag is full.▼
+14753	0x58bc	\nI'll hold on to\nit for now.▼
+14753	0x58e4	That's everything I\nborrowed returned.▼
+14753	0x5910	\nSorry for putting\nyou out.▼
+14753	0x5932	I'm still borrowing some\nstuff, so call me anytime.▼
+14753	0x5966	Really?▼
+14753	0x596f	\nThen I'll keep it.▼
+14753	0x5986	Fuu
+14753	0x598b	Let's take a break~▼
+14753	0x59ab	\nRushing won't make your\nwind power get stronger\nall of a sudden~▼
+14753	0x59f9	Il's great wind\nhas stopped...?▼
+14753	0x5a23	\nReally...?▼
+14753	0x5a35	What?▽\n
+14753	0x5a41	You wanna have a wind\npower match with me?▼
+14753	0x5a6e	\nIf I lose, I'll go\nwith you to\nWind Cape.▼
+14753	0x5aae	\nGive me 1 Squad Card\nfor 1 match.▼
+14753	0x5ae2	Huh?{FE:05}
+14753	0x5ae9	It's all thanks to me!▼
+14753	0x5b00	\nAhem!▼
+14753	0x5b0e	I can't lose to Kururu!▼
+14753	0x5b29	\nI'm still training\ntoo!▼
+14753	0x5b4d	I don't want that.▽\n
+14753	0x5b6c	I want Squad Cards.▼
+14753	0x5b8a	I dunno.▼
+14753	0x5b9e	For me? Really?{FE:0A}■
+14753	0x5bb8	Don't waaant it...▼
+14753	0x5bc9	I don't want that.▼
+14753	0x5be3	I-{FE:04}I-{FE:04}I'm n-not scared\nor anything!▼
+14753	0x5c12	Gotta find the\nbracelet's owner!▼
+14753	0x5c39	O{FE:04}o{FE:04}okay!▼
+14753	0x5c4c	\nI'll do my best too!▼
+14753	0x5c69	I won't run away anymore!▼
+14753	0x5c87	I'm scared...▼
+14753	0x5c94	\nA big shadow\nkeeps glaring at me...▼
+14753	0x5cbe	\nBut I won't run\naway anymore!▼
+14753	0x5ce9	Is there anything I can do?\nIf there is, let me\njoin your party!{FE:0A}★
+14753	0x5d27	I won't run\naway anymore!▼
+14753	0x5d4a	\nBut I'll be waiting!▼
+14753	0x5d67	Thanks!\nI'll do my best!▼
+14753	0x5d87	Huh?▼
+14753	0x5d92	\nDon't you have tons of friends?\nI'll go next time.▼
+14753	0x5dd0	Then I'm going home!▼
+14753	0x5dea	Yikes!
+14753	0x5df3	Eeek!
+14753	0x5dfc	Hiiiee!!
+14753	0x5e09	Gasp... gasp...
+14753	0x5e1a	I'm... dying...
+14753	0x5e27	Feels good.
+14753	0x5e3d	\nOh yeah, I've still got\nsome equipment I'm\nholding for you!▼
+14753	0x5e77	Want it back?★
+14753	0x5e86	Huh, what?▼
+14753	0x5e93	\nYour bag is full!▼
+14753	0x5eae	\nOh well...\nI'll hold on\nto it.▼
+14753	0x5ee5	All set!▼
+14753	0x5ef9	\nEverything I borrowed\nis all returned!▼
+14753	0x5f20	\nYou helped a lot.\nThanks!▼
+14753	0x5f45	I'm still borrowing\nsome stuff, so call\nme anytime.▼
+14753	0x5f7c	You don't want it?▼
+14753	0x5f89	\nThen I'll\nkeep it.▼
+14753	0x5fab	Kururu
+14753	0x5fb2	I've never seen it...▼
+14753	0x5fd0	Not yet! I won't lose!▼
+14753	0x5fea	What is it?{FE:05}
+14753	0x5ff9	Yay! Yay!▼
+14753	0x600d	\nIl's great wind\nis blowing!▼
+14753	0x6030	\nWe did our best!▼
+14753	0x604f	Not yet!▼
+14753	0x605c	\nI'll get stronger than Big\nBro Djinn and be the\nbest wind user ever!▼
+14753	0x60a3	We've gotta hurry and\nsave Big Bro Jin!▼
+14753	0x60d2	Who could make it all\nthe way to the\nWind God Stone...▼
+14753	0x6113	We can do it,\nI know it!▼
+14753	0x6134	I'll save everyone,\nno matter what!▼
+14753	0x615b	The wind tells me.▼
+14753	0x6179	\nThat something's coming.▼
+14753	0x6198	\nI think this time it's my\nturn to save everyone.▼
+14753	0x61cd	\nYou're going south, right?▼
+14753	0x61e8	I'll do my best, so\nlet me join you! Please!{FE:0A}★
+14753	0x6218	The wind tells me.\nThat something's coming.▼
+14753	0x6252	I want to save everyone.\nI'll do my best, so let me\njoin you! Please!{FE:0A}★
+14753	0x6298	Okay.▼
+14753	0x62a7	\nCall me if anything comes up!▼
+14753	0x62c6	Thank you!▼
+14753	0x62d5	\nI'll save everyone,\nno matter what!▼
+14753	0x62ff	You've got lots of friends.▼
+14753	0x631d	\nCall me again.▼
+14753	0x6330	Call me again!▼
+14753	0x6342	Yaah!!
+14753	0x634b	Whoa...!
+14753	0x6358	Whoa-whoa-whoa!
+14753	0x6365	Gotta hang in there...
+14753	0x6378	I might be done for...
+14753	0x638a	Wow! Thanks!
+14753	0x639c	Really? Is it okay?{FE:0A}■
+14753	0x63b2	Seems I'm fine without it.▼
+14753	0x63d2	I don't think I can use that.▼
+14753	0x63ef	Oh yeah...▼
+14753	0x63fe	\nYou lent me some\nequipment, right?▽\n
+14753	0x6427	Should I give it back?★
+14753	0x643e	Huh?▼
+14753	0x6449	\nYour bag looks\nfull.▼
+14753	0x6468	\nThen I'll\nkeep it.▼
+14753	0x6486	Here!▼
+14753	0x648f	\nThat's everything\nI borrowed returned.▼
+14753	0x64be	\nThanks a lot.▼
+14753	0x64d4	I'm still holding\nstuff I borrowed.▼
+14753	0x64fc	\nCome get it anytime.▼
+14753	0x6517	Then I'll keep it.▼
+14753	0x6531	Fujin
+14753	0x6541	Gyaaaaaaaarsh!▼
+14753	0x6565	Don't worry.\nI'm not gonna do anything.▼
+14753	0x658e	Perry... want to see...▼
+14753	0x65a7	Hogya...?{FE:05}
+14753	0x65b6	Sanc-tuary...▽\n
+14753	0x65c6	Take... me...▽\n
+14753	0x65d8	Pleaa-se...▼
+14753	0x65e9	Nigya...?▼
+14753	0x65f8	Gyash! Gyaaaaarsh!▼
+14753	0x6613	Gyaaaaan!!
+14753	0x6626	Pigya!
+14753	0x662f	Gyagyagya!
+14753	0x6642	Ngigi...
+14753	0x664d	Gubuu...
+14753	0x6658	Gyagya!
+14753	0x6663	Nel
+14753	0x6668	Thank you very much.{FE:0A}■
+14753	0x6683	That's for 
+14753	0x668b	\nto keep, please.▼
+14753	0x66a9	What is it?{FE:05}
+14753	0x66ba	Please take me\nto Dorothy.▼
+14753	0x66ea	The Healing Flower\nshould bloom in the very\ndepths of the forest.▼
+14753	0x6726	Now, let's hurry,\npick the Healing\nFlower and go back.▼
+14753	0x675b	With the Healing Flower,\nDorothy will surely\nbe all right.▼
+14753	0x679d	It seems Dorothy\nis waiting for you.▼
+14753	0x67c3	Let's do our best.\nFor all hope.▼
+14753	0x67f2	If you're going to the\nforest, I'll come with you.▼
+14753	0x6826	I may be of some\nhelp to you.{FE:05}★
+14753	0x6853	The people suffer,\nand the forest weeps...▼
+14753	0x687f	\nWhat covers the world is\ndeep despair and sorrow...▼
+14753	0x68b5	\nAt this rate, the world...▼
+14753	0x68d2	I'm begging you.▼
+14753	0x68e5	Please let me\nhelp you too.{FE:0A}★
+14753	0x6916	\nPlease.▼
+14753	0x6928	I see...▼
+14753	0x6939	Thank you...▼
+14753	0x694a	\nLet's do our best.\nFor all hope.▼
+14753	0x697a	You have so many\nreliable friends.▼
+14753	0x69b1	\nIf you call on me again,\nI will come with you.▼
+14753	0x69e4	Yah!
+14753	0x69eb	Nn...!
+14753	0x69f4	Hurry!
+14753	0x69fd	I'm sorry...
+14753	0x6a0c	Great nature can heal\neven a weary body...▼
+14753	0x6a4a	Won't you listen to the\nvoice of nature and\nheal your body?{FE:05}★
+14753	0x6a8c	Then close your eyes\nand calm your heart...▼
+14753	0x6ab6	You're all right now.▼
+14753	0x6acb	\nPlease be careful...▼
+14753	0x6ae6	I'll be waiting anytime.▼
+14753	0x6b04	Shall I return the\nequipment I've been\nkeeping for you?★
+14753	0x6b3c	It seems your bag\nis full.▼
+14753	0x6b60	\nI'll keep holding\non to it for now.▼
+14753	0x6b90	That's everything I\nwas keeping for you.▼
+14753	0x6bbd	\nThank you so much\nfor everything.▼
+14753	0x6be5	I'm still keeping\nsome things for\nyou.▼
+14753	0x6c11	\nPlease call on me\nwhen you need them.▼
+14753	0x6c3d	I see.▼
+14753	0x6c4c	\nThen I'll keep\nholding on to it.▼
+14753	0x6c78	Azel
+14753	0x6c7f	What are these things!!▼
+14753	0x6c99	Out of my way!▼
+14753	0x6ca6	Sieg
+14753	0x6cad	Ugh! I can't believe this...▼
+14753	0x6ccd	Like I'd run away!▼
+14753	0x6ce2	\nWe're the only ones\nwho can do this!▼
+14753	0x6d08	Perselka
+14753	0x6d13	Dammit!!▼
+14753	0x6d26	\nSo Palomo's story\nwas true after all!?▼
+14753	0x6d54	I'm ready for this!▼
+14753	0x6d6c	\nI can't run away!▼
+14753	0x6d88	What do you want?
+14753	0x6d95	Join Hands
+14753	0x6d9e	Equip (with acting)
+14753	0x6db3	Equip (no acting)
+14753	0x6dc8	No equip (with acting)
+14753	0x6de1	No equip (no acting)
+14753	0x6dfa	Equip offered, wait 0.5 sec
+14753	0x6e1b	Equip offered, wait 10 sec
+14753	0x6e3a	Miyamoto test
+14753	0x6e45	I want to see the skill list
+14753	0x6e56	Nothing
+14753	0x6e5d	See ya
+14753	0x6e66	Used for events etc.
+14753	0x6e77	For gear changed by next meeting
+14753	0x6ea4	For gear removed by next meeting
+14753	0x6ecb	How was it? My skill
+14753	0x6ee4	/If you've got no business, don't talk to me
+14753	0x6efc	Sorry, I'm escorting someone else now
+14753	0x6f1f	/Let me join you
+14753	0x6f31	What do you want to do?
+14753	0x6f42	Tell me how many times we talked
+14753	0x6f55	Do nothing
+14753	0x6f62	 times talked to
+14753	0x6f71	Mine is a "blowing" power,\nso moving this rock\nis a bit much for me...▼
+14753	0x6fc1	How about that? Amazing, huh?▼
+14754	0x0	Zone has no BGM (not a bug, unfinished)
+14754	0x31	:BGM require missing. (Shows on load in 2nd Solo)
+14754	0x72	waitMoveEnd needs a Creature in EventMode
+14754	0xe9	ｼWhere to?
+14754	0xf5	ｼCan't hold hands here, it seems
+14754	0x113	ｼSomeone unseen took my hand
+14754	0x12d	ｼEnemy found
+14754	0x135	ｼSpotted!
+14754	0x141	ｼYou called?
+14754	0x14b	ｼSounds like the bell rang
+14754	0x15f	ｼArrived
+14754	0x165	ｼWall in the way
+14754	0x16d	ｼOut of my way
+14754	0x175	ｼGot away!
+14754	0x183	＃Ranged reaction
+14754	0x1c4	ｼ(Um...?)
+14754	0x1d4	is flustered
+14754	0x1f4	Condition not COND_ADDED_STR/AGI/INT given
+14754	0x2bb	 can't be used now
+14754	0x2ca	 changed targets
+14754	0x338	∇The flow of the world has changed!
+14754	0x356	Big God: "Mofofo... Everyone.\n  If you're tired, take a break for now.\n  God, tell them when you'll resume."
+14754	0x3e1	 obtained!
+14754	0x3f0	 obtained!
+14754	0x403	 was a Dracro, so\n
+14754	0x41a	 could not be obtained!
+14754	0x434	: 
+14754	0x438	 Bol obtained!
+14754	0x44a	 Bol lost!
+14754	0x46b	＃Wall in the way
+14754	0x47a	＃Creature in the way
+14754	0x48e	＃Arrived
+14754	0x49b	＃Self-care
+14754	0x4b8	Uho-uho!
+14754	0x4c6	Take that!
+14754	0x4cf	Nuohrya!
+14754	0x4dc	Uoooh!
+14754	0x4e7	Nuooooooh!
+14754	0x4f8	Phew!
+14754	0x501	Phhew!!
+14754	0x50e	Fwoooooo!!
+14754	0x51f	Sssss!
+14754	0x52a	Beep... Get
+14754	0x539	Beep... Fusion
+14754	0x54e	Bzzzt-zzt!
+14754	0x55b	Hah!
+14754	0x562	Hah!
+14754	0x569	Pah!
+14754	0x570	Pa-pa-pah!
+14754	0x57b	Hyah!
+14754	0x582	ｼYah!
+14754	0x58a	ｼWhoa
+14754	0x592	ｼUh-oh...
+14754	0x5ba	＃Party trouble
+14754	0x5de	It remembers the sad\nmelody that Perijit\nused to play.
+14754	0x620	That was tasty
+14754	0x62d	"Where all the fish\n  turn their gaze lies\n  the sun that lost its glow.
+14754	0x67b	"Join as one the three\n  lights floating in darkness.
+14754	0x6ac	"Then once more the sun\n  shall regain its glow."
+14754	0x6e5	Logged in
+14754	0x6f6	Logged out
+14754	0x709	Yaah!
+14754	0x712	Whoa
+14754	0x719	Gotta run...
+14754	0x72f	I'm gonna fall...
+14754	0x73e	Thank you
+14754	0x749	 is who I'm\nwith right now.
+14754	0x764	What is it?{FE:05}★
+14754	0x775	Check Equipment
+14754	0x786	Check Moves
+14754	0x795	Remove from Party
+14754	0x7a6	Weapon:  
+14754	0x7af	\nShield:  
+14754	0x7b9	\nAccessory:
+14754	0x7c3	If you have good gear,\nplease hand it over.
+14754	0x7ef	Remove from party?
+14754	0x809	Can't do that with monsters nearby.
+14754	0x836	 has parted ways
+14754	0x841	If we part, the mascot will vanish\nalong with its gear and level. OK?
+14754	0x891	Call me again sometime.{FE:1E}■
+14754	0x8ad	I can't go with anyone\nwho isn't in my\nｻFriend bookｰ.
+14754	0x8e6	I was told not to\njoin anyone's\nparty.
+14754	0x91c	's house-sitter,\nLevel 
+14754	0x933	.\nShall I come along?{FE:05}★
+14754	0x953	Oh?{FE:05}\nYou already have lots of\ncompanions, so I can't come.▼
+14754	0x997	 joined the party
+14754	0x9a9	I'll do my best.
+14754	0x9b8	's companion\nalready, so\nI can't.
+14754	0x9e7	's companion...\nso... I can't....
+14754	0xa09	I can't hold hands with\nanyone who isn't in\nmy ｻFriend bookｰ.▼
+14754	0xa46	...You're not in my\nｻFriend bookｰ, so....▼
+14754	0xa6e	I was told not to hold\nhands with anyone while\nI'm house-sitting.▼
+14754	0xab5	...Told me... no holding\nhands... so....▼
+14754	0xae5	Thank you very much.
+14754	0xaf9	Couldn't hand it over
+14754	0xb08	I can't accept anything\nthat isn't equipment.
+14754	0xb34	I can't take equipment from\nsomeone who isn't in my party.
+14754	0xb66	I can't take anything\nworth less than\nwhat I have equipped.▼
+14754	0xb9f	Thank you, but my\ninventory is full, so\nI can't take it.▼
+14754	0xbe0	 obtained
+14754	0xbed	Thank you.
+14754	0xc06	 used
+14754	0xc11	Nothing happened
+14754	0xc27	Can't record without companions nearby.
+14754	0xc54	Can't record with monsters nearby.
+14754	0xc7e	    ｻ[ Big God Phone ]        ｰ\nA phone for making requests to God.\nUse it in ｻNet Adventureｰ.
+14754	0xceb	            ｻ[ God Phone ]ｰ\nPlease leave your request.\nOffering Bol increases God's POW.
+14754	0xd61	Message to God
+14754	0xd78	Bol to offer (you have 
+14754	0xd96	 Bol)
+14754	0xda9	Message and 
+14754	0xdb7	 POW were sent to God.\n"
+14754	0xddd	 offered 
+14754	0xde3	 POW.
+14754	0xe02	 offered POW to God.
+14754	0xe25	Your message was sent to God.\n"
+14754	0xe51	 sent you a phone message.
+14754	0xe9e	*Your efforts were noted a bit (+
+14754	0xec4	*Your efforts were noted a lot! (+
+14754	0xeea	*Your efforts were hugely noted!! (+
+14754	0xf14	Too many items. Please drop one.
+14754	0xf44	Uho?
+14754	0xf4b	Uhohooo!
+14754	0xf58	ｼHello, I was\nｼcreated from the\nｼCitizen class▼
+14754	0xf91	Hi, I was made from global/ThoughtBeing
+14754	0xfcf	(Hyah!)
+14754	0xfdc	(Hmm...)
+14754	0xfe9	Grr...
+14754	0xff0	(Huh?!)
+14754	0xffb	(Move it!)
+14754	0x1008	Huh?
+14754	0x1011	ｼHere I go!
+14754	0x101b	ｼHmm...
+14754	0x1023	ｼHah!
+14754	0x102b	ｼNot good...
+14754	0x1037	＃You've got guts talking to a monster
+14754	0x105e	Fire
+14754	0x1061	Ice
+14754	0x1064	Wind
+14754	0x1067	Thunder
+14754	0x106a	Chloroform!
+14754	0x1079	Plain Guy
+14754	0x1080	Rock Man
+14754	0x1085	Poison Man
+14754	0x108a	Ice Man
+14754	0x108f	Thunder Man
+14754	0x1094	Magma
+14754	0x109b	Lovey-Dovey
+14754	0x10a4	Evil
+14754	0x10a7	Stinky gel!
+14754	0x10b8	Sticky gel!
+14754	0x10cb	Sour gel!
+14754	0x10de	Fire Punch
+14754	0x10e7	Thunder Punch
+14754	0x10f0	Ice Punch
+14754	0x10f9	Poison Punch
+14754	0x1102	Sure Punch
+14754	0x110d	*All Stats Down
+14754	0x1120	*Life Recovery
+14754	0x112d	*Waterbird Fist
+14754	0x1144	Relocate
+14754	0x114d	Shuffle!
+14754	0x115a	Get lost!
+14754	0x1167	Everybody get lost!
+14754	0x117a	Pardon me!
+14754	0x118b	Come on now
+14754	0x1194	Uho! Nice explosion...
+14754	0x11a9	Spell Copy
+14754	0x11b4	Power Copy
+14754	0x11c1	Wisdom Copy
+14754	0x11cc	Speed Copy
+14754	0x11d9	Break Train
+14754	0x11e6	Release Hands
+14754	0x11f3	Break Guard
+14754	0x11fc	Cure Status
+14754	0x1205	Fire Breath
+14754	0x120c	Scorching Flame
+14754	0x1215	Freezing Breath
+14754	0x1220	Seal Text
+14754	0x1229	Shout!
+14754	0x1230	Fake Hit
+14754	0x123b	Shaky Roar
+14754	0x1248	Paralyze Roar
+14754	0x1255	Power Up
+14754	0x1262	Earthquake
+14754	0x1267	One-two!
+14754	0x1272	Nuclear Heat!
+14754	0x1279	Disassemble!
+14754	0x1280	Pierce!
+14754	0x1287	Meteor Kick
+14754	0x1292	Phys. Immune
+14754	0x129f	Unbound State
+14754	0x12b0	Poison Needle
+14754	0x12b5	Toxic Needle
+14754	0x12bc	Steal Bol
+14754	0x12c5	Steal Item
+14754	0x12d2	Disarm
+14754	0x12db	Use Item
+14754	0x12e8	Reflect Barrier
+14754	0x12f3	Reflect Barrier x3
+14754	0x1302	Closed today, sorry
+14754	0x1315	Break Barrier
+14754	0x1320	Super Field (unused move)
+14754	0x1347	Parry Barrier x3
+14754	0x135c	Rest 1/2
+14754	0x1367	Rest 2/2
+14754	0x1372	Confuse Gas
+14754	0x137b	Wide Confuse Gas
+14754	0x138a	Blind Gas
+14754	0x1393	Wide Blind Gas
+14754	0x13a2	Wide Sleep Gas
+14754	0x13b1	Wide Silence Gas
+14754	0x13c2	Wide Poison Gas
+14754	0x13cf	Wide Toxic Gas
+14754	0x13de	Temp Power Up
+14754	0x13ef	Temp Speed Up
+14754	0x1400	Temp Wisdom Up
+14754	0x140f	Temp Power Down
+14754	0x1420	Wide Temp Power Down
+14754	0x1435	Temp Speed Down
+14754	0x1446	Wide Temp Speed Down
+14754	0x145b	Temp Wisdom Down
+14754	0x146a	Wide Temp Wisdom Down
+14754	0x147d	Fireball
+14754	0x1484	Fireball Strong
+14754	0x148e	Fireball Max
+14754	0x149a	Ranged Fireball
+14754	0x14a5	Ranged Fireball Strong
+14754	0x14b3	Lightning x2
+14754	0x14bc	Lightning x3
+14754	0x14c5	Lightning x4
+14754	0x14ce	Ranged Lightning x1
+14754	0x14db	All Lightning x6
+14754	0x14e8	Strong Wind
+14754	0x14ed	Gale
+14754	0x14f2	Single Chill
+14754	0x14f9	Wide Chill
+14754	0x1502	Wide Chill Strong
+14754	0x150e	All Chill
+14754	0x1517	All Chill Strong
+14754	0x1523	Life Drain
+14754	0x152e	Ranged Life Drain
+14754	0x153d	POW Drain
+14754	0x1546	Area POW Drain
+14754	0x1553	Mettari
+14754	0x155c	Beam
+14754	0x1563	Spin Beam
+14754	0x156e	Flash
+14754	0x1579	Let me heal you
+14754	0x158a	Scouter
+14754	0x1595	Move
+14754	0x1598	 couldn't be used...
+14754	0x15ad	Inhale, inhale
+14754	0x15be	Libra
+14754	0x15c7	Swap places!
+14754	0x15d2	Ranged Fireball!
+14754	0x15df	Silenced or text sealed
+14754	0x15f8	Not enough POW, looks like
+14754	0x160b	Couldn't cast (bug)
+14754	0x1622	Ice everywhere!
+14754	0x162d	Freezing Wave!
+14754	0x163c	Meteor Kick!!
+14754	0x164b	Found you!
+14754	0x1656	Trying to pass through walls
+14754	0x1663	A kettle about to be found
+14754	0x1678	Invisible guy spotted!
+14754	0x1687	I sense an invisible guy here
+14754	0x16a4	Attack
+14754	0x16a9	Ignore
+14754	0x16ae	Undo Transform
+14754	0x16b7	Player Transform
+14754	0x16c6	Object Transform
+14754	0x16d1	Monster Transform
+14754	0x16e0	I'll pass this time
+14754	0x16f5	I'm the boss!
+14754	0x1702	ｼYou searched but found nothing.
+14754	0x1728	Hi, I was made from global/Babbler
+14754	0x1761	Can't get a grip on it
+14754	0x1772	Gyah-gyah
+14754	0x177b	Do you really mean to open it?
+14754	0x1794	Of course
+14754	0x179f	Never mind
+14754	0x17ac	You coward!
+14754	0x17bd	Is what you seek{FE:14}\nthis "Fragrant Horse Dung"{FE:0A}\nor this "Horse Dung DX"?{FE:1E}
+14754	0x181c	The fragrant horse dung
+14754	0x1835	Deluxe, of course!
+14754	0x184e	Just regular horse dung?
+14754	0x1867	Like, U R so in the way!
+14754	0x1880	No such dung, YO!
+14754	0x1897	A real man goes Deluxe!
+14754	0x18b2	Honest fool, take this!
+14754	0x18cd	Sadface.../30w
+14754	0x18e2	Ugo!?
+14754	0x18eb	Uga-uga!
+14754	0x18f8	Hmph... Ugo?
+14754	0x1908	Hmph!
+14754	0x1911	Uggaaah!
+14754	0x1920	Rolling Bomber!
+14754	0x1935	Fgoh...
+14754	0x193e	Ugohh...
+14754	0x1949	Uga-ugaah!
+14754	0x1958	Bring it on!
+14754	0x1967	Hmph... Tch
+14754	0x1975	Doryah!
+14754	0x1980	Brace yourself!
+14754	0x198d	Sei... Tch
+14754	0x199b	Sei!
+14754	0x19a4	Uryaa!
+14754	0x19af	Fooooh!
+14754	0x19bc	Ugaah!
+14754	0x19c7	Uga!
+14754	0x19d0	Nnh!
+14754	0x19d9	Examined gen = 
+14754	0x19e9	Stepped on gen = 
+14754	0x19f7	In event
+14754	0x1a06	 people: 
+14754	0x1a0b	 talking 
+14754	0x1a15	 in event
+14754	0x1ae6	 opened 
+14754	0x1aea	's lamp!
+14754	0x1b00	∇The Dracros were reborn as Questers!
+14754	0x1b33	All Exp and items were confiscated! 
+14754	0x1b65	Add/Remove Party
+14754	0x1b78	Hold Hands
+14754	0x1b85	Enter official house-sit mode
+14754	0x1b9e	Check Moves
+14754	0x1bad	[Linked to player_debug.ame]
+14754	0x1bd0	ｼCurrently another player's companion
+14754	0x1bee	ｼLeft the party
+14754	0x1c04	ｼJoined the party
+14754	0x1c16	ｼCan't join the party now
+14754	0x1c2e	This is 
+14754	0x1c36	 Team's camp.\nIt's down to 1 point, so it can't be retaken.
+14754	0x1c79	 Team's camp.\nCapture it to earn 
+14754	0x1ca0	 points.
+14754	0x1cb2	This camp hasn't been captured yet.\nCapture it to earn 
+14754	0x1cf0	Team 
+14754	0x1cf8	 captured a camp!\n
+14754	0x1d08	 points gained, for a total of 
+14754	0x1d29	 points!
+14754	0x1d34	Festa: "Now, camps left: just 
+14754	0x1d57	!
+14754	0x1d60	!! A Moving Finale !!
+14754	0x1d79	 points: 
+14754	0x1d86	And so the Warring Age came to a close...
+14754	0x1daf	"Unification Era" is now playable
+14754	0x1de0	Demon Sanctum
+14754	0x1def	 was turned into a Dracro!
+14754	0x1e05	Gained demonic power and the Dracron spell!
+14754	0x1e34	The Friend book was rewritten.
+14754	0x1e5a	Only one Quester left who isn't a Dracro.
+14754	0x1e8a	Only two Questers left who aren't Dracros.
+14754	0x1eba	Questers left who aren't Dracros: 
+14754	0x1ee2	.
+14754	0x1ee9	 became one of the Dracros!
+14754	0x1f0a	Clotz Plains
+14754	0x1f1b	Kanel Road
+14754	0x1f2a	Illumina Road
+14754	0x1f3b	Balk Desert
+14754	0x1f48	Cocotte Woods
+14754	0x1f57	Kiro Plains
+14754	0x1f64	Balk Road
+14754	0x1f73	Aprikant Plains
+14754	0x1f88	Palmara Plains
+14754	0x1f9b	Polka Woods
+14754	0x1fb5	Turn on the switch?
+14754	0x1fcd	The password is...
+14754	0x1fde	∇The guard robot has stopped!
+14754	0x2002	 spotted! Under arrest!\nPrior offenses: 
+14754	0x2026	 
+14754	0x2048	Bee-beep!\nｻ
+14754	0x2055	ｰ confirmed!
+14754	0x2064	Arrest! Arrest!
+14754	0x207a	 was caught by the guard robot!
+14754	0x210a	BOX1_Thief ∬
+14754	0x2115	BOX1_Well ∬
+14754	0x2120	BOX1_Well_Thief ∬
+14754	0x212e	BOX2A_Junk ∬
+14754	0x213a	BOX2A_Junk_Haunt ∬
+14754	0x214b	BOX2A_Blue ∬
+14754	0x2157	BOX2A_Lost ∬
+14754	0x2163	BOX2A_Lost_Junk ∬
+14754	0x2172	BOX2A_Lost_Junk_Haunt ∬
+14754	0x2186	BOX2B_Boron ∬
+14754	0x2192	BOX2B_Boron_Junk ∬
+14754	0x21a1	BOX2B_Boron_Junk_Haunt ∬
+14754	0x21b5	BOX2B_Boron_Notice ∬
+14754	0x21c4	BOX2B_Boron_Notice_Chased ∬
+14754	0x21d6	BOX2B_Blue ∬
+14754	0x21e2	BOX2B_Lost ∬
+14754	0x21ee	BOX2B_Lost_Boron ∬
+14754	0x21fd	BOX2B_Lost_Boron_Junk ∬
+14754	0x220f	BOX2B_Lost_Boron_Junk_Haunt ∬
+14754	0x2226	BOX2B_Lost_Boron_Notice ∬
+14754	0x2238	BOX2B_Lost_Boron_Notice_Chased ∬
+14754	0x2256	BOX2C_Notice ∬
+14754	0x2262	BOX2C_Notice_Chased ∬
+14754	0x2271	BOX2C_Blue ∬
+14754	0x227d	BOX2C_Lost ∬
+14754	0x2289	BOX2C_Lost_Notice ∬
+14754	0x2298	BOX2C_Lost_Notice_Chased ∬
+14754	0x22b3	BOX2D_Blue ∬
+14754	0x22bf	BOX2D_Lost ∬
+14754	0x22cb	BOX3A_Flute ∬
+14754	0x22d7	BOX3A_Flute_Hood ∬
+14754	0x22e6	BOX3A_Thief ∬
+14754	0x22f2	BOX3A_Thief_Flute ∬
+14754	0x2301	BOX3A_Thief_Flute_Hood ∬
+14754	0x2313	BOX3A_Well ∬
+14754	0x231f	BOX3A_Well_Flute ∬
+14754	0x232e	BOX3A_Well_Flute_Hood ∬
+14754	0x2340	BOX3A_Thief_Well ∬
+14754	0x234f	BOX3A_Thief_Well_Flute ∬
+14754	0x2361	BOX3A_Thief_Well_Flute_Hood ∬
+14754	0x237f	BOX3B_Flute ∬
+14754	0x238b	BOX3B_Flute_HoodB ∬
+14754	0x239c	BOX3B_Well ∬
+14754	0x23a8	BOX3B_Well_Flute ∬
+14754	0x23b7	BOX3B_Well_Flute_HoodB ∬
+14754	0x23d4	BOX3C_Flute ∬
+14754	0x23e0	BOX3C_Flute_HoodC ∬
+14754	0x23f1	BOX3C_Thief ∬
+14754	0x23fd	BOX3C_Thief_Flute ∬
+14754	0x240c	BOX3C_Thief_Flute_HoodC ∬
+14754	0x2420	BOX3D_Flute ∬
+14754	0x242c	BOX3D_Flute_Meteor ∬
+14754	0x243f	BOX3D_Flute_Meteor_ElzaUp ∬
+14754	0x2457	BOX3D_Flute_Meteor_ElzaUp_Key ∬
+14754	0x2472	BOX3D_Flute_Meteor_ElzaUp_Smith ∬
+14754	0x248d	BOX3D_Flute_Meteor_ElzaUp_Smith_Kidnap ∬
+14754	0x24ab	BOX3D_Thief ∬
+14754	0x24b7	BOX3D_Thief_Flute ∬
+14754	0x24c6	BOX3D_Thief_Flute_Meteor ∬
+14754	0x24dc	BOX3D_Thief_Flute_Meteor_ElzaUp ∬
+14754	0x24f7	BOX3D_Thief_Flute_Meteor_ElzaUp_Key ∬
+14754	0x2515	BOX3D_Thief_Flute_Meteor_ElzaUp_Smith ∬
+14754	0x2533	BOX3D_Thief_Flute_Meteor_ElzaUp_Smith_Kidnap ∬
+14754	0x2554	BOX3E_Flute ∬
+14754	0x2560	BOX3E_Flute_Meteor ∬
+14754	0x2573	BOX3E_Flute_Meteor_ElzaUp ∬
+14754	0x258b	BOX3E_Flute_Meteor_ElzaUp_Key ∬
+14754	0x25a6	BOX3E_Flute_Meteor_ElzaUp_Ikatchi ∬
+14754	0x25c1	BOX3E_Well ∬
+14754	0x25cd	BOX3E_Well_Flute ∬
+14754	0x25dc	BOX3E_Well_Flute_Meteor ∬
+14754	0x25f2	BOX3E_Well_Flute_Meteor_ElzaUp ∬
+14754	0x260d	BOX3E_Well_Flute_Meteor_ElzaUp_Key ∬
+14754	0x262b	BOX3E_Well_Flute_Meteor_ElzaUp_Ikatchi ∬
+14754	0x2649	BOX4A_FC-OK ∬
+14754	0x265b	BOX4A_FC-NG ∬
+14754	0x266d	BOX4A_Thief ∬
+14754	0x2679	BOX4A_Thief_FC-OK ∬
+14754	0x268e	BOX4A_Thief_FC-NG ∬
+14754	0x26a3	BOX4B_Thief ∬
+14754	0x26af	BOX4B_Thief_Junk ∬
+14754	0x26be	BOX4B_Thief_Camp ∬
+14754	0x26cd	BOX4B_Thief_Junk_Camp ∬
+14754	0x26df	BOX4B_Well ∬
+14754	0x26eb	BOX4B_Well_Junk ∬
+14754	0x26fa	BOX4B_Well_Camp ∬
+14754	0x2709	BOX4B_Well_Junk_Camp ∬
+14754	0x271b	BOX4B_Thief_Well ∬
+14754	0x272a	BOX4B_Thief_Well_Junk ∬
+14754	0x273c	BOX4B_Thief_Well_Camp ∬
+14754	0x274e	BOX4B_Thief_Well_Junk_Camp ∬
+14754	0x2763	BOX4C_FC-OK ∬
+14754	0x2775	BOX4C_FC-NG ∬
+14754	0x2787	BOX4C_Thief ∬
+14754	0x2793	BOX4C_Thief_FC-OK ∬
+14754	0x27a8	BOX4C_Thief_FC-NG ∬
+14754	0x27bd	BOX4D_FC-OK ∬
+14754	0x27cf	BOX4D_FC-NG ∬
+14754	0x27e1	BOX4D_Well ∬
+14754	0x27ed	BOX4D_Well_FC-OK ∬
+14754	0x2802	BOX4D_Well_FC-NG ∬
+14754	0x2817	Editing First Contact directly may break things.\nUse only if you know the quest flow.
+14754	0x2889	Voice in the Well:
+14754	0x2894	Petty Thief Case:
+14754	0x28a1	Lost Donsaku:
+14754	0x28b2	Uru Treasure:
+14754	0x28bd	Boron Deal:
+14754	0x28cc	Silly Thing:
+14754	0x28df	Haunted House:
+14754	0x28ee	Theft Notice:
+14754	0x28fb	Hunted Traveler:
+14754	0x290a	Blue Chest:
+14754	0x2915	Draora Arc:
+14754	0x2922	Phantom Land Polka:
+14754	0x2933	Polka Flute Theft:
+14754	0x2946	Polka Sanctuary:
+14754	0x2955	Key Festival:
+14754	0x2960	Ikatchi Freed:
+14754	0x296f	Balk Locksmith:
+14754	0x2980	Kidnapping:
+14754	0x298b	Elza Opened
+14754	0x2996	Hooded Man Hunt:
+14754	0x29a7	Hooded Man Hunt BOX3B:
+14754	0x29c2	Hooded Man Hunt BOX3C:
+14754	0x29dd	Darkness Arc:
+14754	0x29e6	Classic Arc:
+14754	0x29ef	Demon King Returns!? Arc:
+14754	0x2a00	First Contact OK:
+14754	0x2a1b	First Contact Failed:
+14754	0x2a36	Camp Battle Opening:
+14754	0x2a47	Dwarf Arc:
+14754	0x2a50	Camp Battle Arc:
+14754	0x2a5b	Doc & Golem Arc:
+14754	0x2a70	Jailbreak Arc:
+14754	0x2a79	Boron Gathering Arc:
+14754	0x2a8a	Ikatchi vs Squid King Arc:
+14754	0x2aa5	Mover's Helper 1:
+14754	0x2ab8	Mover's Helper 2:
+14754	0x2acb	Photo:
+14754	0x2ad8	Rescue Ukkun:
+14754	0x2ae7	Shrine Monster:
+14754	0x2afc	Holo Woods Phantom:
+14754	0x2b11	Tunnel Guard:
+14754	0x2b20	Mountain Path Phantom:
+14754	0x2b31	Nomsan's Treat:
+14754	0x2b42	Main ∬
+14754	0x2b4a	One-Shot ∬
+14754	0x2b52	Other ∬
+14754	0x2b5c	Check Main Quest Flags
+14754	0x2b73	Edit Main Quests ∬
+14754	0x2b8b	Clotz ∬
+14754	0x2b97	Kanel ∬
+14754	0x2ba1	Uru/Illumina ∬
+14754	0x2bb3	Others ∬
+14754	0x2bbf	Holo Woods Phantom ∬
+14754	0x2bd5	Nomsan's Treat ∬
+14754	0x2be7	Delivery Help 1 ∬
+14754	0x2bf9	Delivery Help 2 ∬
+14754	0x2c0b	Delivery Help 3 ∬
+14754	0x2c1d	Pure Water GET ∬
+14754	0x2c30	Give Boron ∬
+14754	0x2c40	Return Love Letter ∬
+14754	0x2c52	Dirty Ring ∬
+14754	0x2c62	Tunnel Guard ∬
+14754	0x2c72	Return Mirror ∬
+14754	0x2c80	Return Knife ∬
+14754	0x2c8c	Unreadable Book ∬
+14754	0x2c9a	Defeat Draora ∬
+14754	0x2caa	Treasure Appraisal ∬
+14754	0x2cb6	Dust in Eye ∬
+14754	0x2cc2	Gift of the Wind ∬
+14754	0x2cd0	Shrine Monster (Stage 2) ∬
+14754	0x2cf2	Shrine Monster (Stage 3+) ∬
+14754	0x2d18	Il's Wings Restored ∬
+14754	0x2d2c	Uru Labyrinth Paradaikans ∬
+14754	0x2d46	Photo ∬
+14754	0x2d54	Lost Item ∬
+14754	0x2d5e	Hot Spring Water GET ∬
+14754	0x2d73	Present ∬
+14754	0x2d81	Stuck! ∬
+14754	0x2d8f	Flower Field Soil ∬
+14754	0x2d9d	Mountain Path Phantom ∬
+14754	0x2daf	Vault Treasure ∬
+14754	0x2dbd	Half-Read Book ∬
+14754	0x2dcd	Check 1
+14754	0x2dd8	Check 2
+14754	0x2de3	Isaku's Stock ∬
+14754	0x2df7	Tama's Delivery ∬
+14754	0x2e0b	Palmara Golem ∬
+14754	0x2e21	Part 1 ∬
+14754	0x2e2b	Part 2 ∬
+14754	0x2e35	~~ Arc ∬
+14754	0x2e3f	Tutorial (BOX0) ∬
+14754	0x2e5d	Voice in the Well ∬
+14754	0x2e69	Petty Thief Case ∬
+14754	0x2e77	Lost Donsaku ∬
+14754	0x2e89	Uru Treasure ∬
+14754	0x2e95	Boron Deal ∬
+14754	0x2ea5	Silly Thing ∬
+14754	0x2eb9	Haunted House ∬
+14754	0x2ec9	Theft Notice ∬
+14754	0x2ed7	Hunted Traveler ∬
+14754	0x2ee7	Blue Chest ∬
+14754	0x2ef3	Phantom Land Polka ∬
+14754	0x2f05	Polka Flute Theft ∬
+14754	0x2f17	Hooded Man Hunt ∬
+14754	0x2f29	Hooded Man Hunt BOX3-B ∬
+14754	0x2f47	Hooded Man Hunt BOX3-C ∬
+14754	0x2f65	Meteorite ∬
+14754	0x2f73	Elza Rises ∬
+14754	0x2f81	Key Festival ∬
+14754	0x2f8d	Ikatchi Freed ∬
+14754	0x2f9d	Balk Locksmith ∬
+14754	0x2faf	Kidnapping ∬
+14754	0x2fbb	Elza Opened ∬
+14754	0x2fc9	First Contact ∬
+14754	0x2fe1	Draora Arc ∬
+14754	0x2fef	Darkness Arc ∬
+14754	0x2ff9	Classic Arc ∬
+14754	0x3003	Demon King Returns!? Arc ∬
+14754	0x3015	Dwarf Arc ∬
+14754	0x301f	Camp Battle Arc ∬
+14754	0x302b	Doc & Golem Arc ∬
+14754	0x3041	Jailbreak Arc ∬
+14754	0x304b	Boron Arc ∬
+14754	0x3059	Ikatchi Arc ∬
+14754	0x3067	Demon Clan Arc ∬
+14754	0x3071	Chloro's Treasure ∬
+14754	0x307f	BOX Init
+14754	0x308a	Polka Flute Theft ∬
+14754	0x309e	Hooded Man Hunt Box3-B ∬
+14754	0x30bc	Hooded Man Hunt Box3-C ∬
+14754	0x30da	Boron Part Mystery Arc ∬
+14754	0x30f2	Camp Battle Declaration ∬
+14754	0x3100	Ikatchi vs Squid King Arc ∬
+14754	0x311a	Check
+14754	0x311f	Reset
+14754	0x3126	Done
+14754	0x312b	Tutorial (BOX0)
+14754	0x3146	Flag: 
+14754	0x314f	Counter: 
+14754	0x315a	After getting Tomachu
+14754	0x316d	How to skip the Demon ending (info)
+14754	0x3198	Force-start Demon arc
+14754	0x31ab	Force-end Demon arc
+14754	0x31be	Toggle trigger check method
+14754	0x31d7	Check Demon password
+14754	0x31ec	Demon candidates: 
+14754	0x31fb	Event continue flag: 
+14754	0x3210	Tomachu counter: 
+14754	0x3225	In debug command "Constants" -> "Misc",
+14754	0x3256	set "SCENARIO_DEVIL_NO_ENDING" to true
+14754	0x3285	to keep the game from reaching the ending.
+14754	0x32b6	Demon arc started
+14754	0x32c9	Demon arc ended
+14754	0x32dc	Trigger check: Counter (debug)
+14754	0x3309	Trigger check: Event join flag (release)
+14754	0x333e	This time's Demon PASS is "
+14754	0x3351	".
+14754	0x335a	Check flags
+14754	0x3365	Step 1: Got the Guzzler Pot
+14754	0x3388	Step 2: The spring dried up
+14754	0x33a3	Step 3: Saved Morbon [Done]
+14754	0x33c0	Voice in the Well
+14754	0x33c9	Talked to Clotz man: 
+14754	0x33de	Talked to Chibi: 
+14754	0x33ed	Talked to Peko: 
+14754	0x33fc	Step 1: Found Netcho [Done]
+14754	0x341b	Other: Got info from 3 people
+14754	0x3434	Prep: Get Pure Water
+14754	0x344a	The Petty Thief
+14754	0x3455	Talked to Kanel vendor A: 
+14754	0x346e	Talked to Kanel lady: 
+14754	0x3487	Talked to library staff A: 
+14754	0x349e	Got Pure Water: 
+14754	0x34b0	Step 1: Found Rick (also gives key)
+14754	0x34e1	Step 2: Brodin appeared
+14754	0x34fe	Step 3: Beat Brodin [Done]
+14754	0x351d	Chloro's Treasure
+14754	0x3528	Rick's location: 
+14754	0x353b	Step 1: Heard from Donsaku's mom
+14754	0x355a	Step 2: Heard from the librarian
+14754	0x3573	Step 3: Heard of Donsaku at Mystery Club
+14754	0x3596	Step 4: Found the library's secret
+14754	0x35b9	Step 5: Found Donsaku [Done]
+14754	0x35d8	Lost Donsaku
+14754	0x35e7	Step 1: Took Morbon's request
+14754	0x360a	Step 2: Trade event with Netcho ended
+14754	0x3635	Step 3: Gave Morbon Fake Boron Part [Done]
+14754	0x3666	Boron Trade
+14754	0x3673	Step 1: Got the Photo
+14754	0x368e	Step 2: Gave Ticktack the Photo [Done]
+14754	0x36bd	Worthless Stuff
+14754	0x36ce	Got Photo: 
+14754	0x36df	Step 1: Oh-Yeah asked you to clean
+14754	0x3708	Step 2: Opened the room with the key
+14754	0x3729	Step 3: Beat Banaba's room monster [Done]
+14754	0x3754	Haunted Mansion
+14754	0x3761	Prep: Get Hot Spring Water
+14754	0x377e	Theft Notice
+14754	0x3789	Got Hot Spring Water: 
+14754	0x379d	Step 1: Gave block toy, Aprikant shed open
+14754	0x37e0	Step 2: Took Ikatchi's request
+14754	0x3801	Step 3: Got hammer from Balk Knight B
+14754	0x382c	Step 4: Found hidden room on Mt. Trek
+14754	0x3853	Step 5: Bakura Golem appeared
+14754	0x3874	Step 6: Bakura arrested [Done]
+14754	0x3893	Step 7: Saw Ikatchi off (optional)
+14754	0x38bc	The Hunted Traveler
+14754	0x38c9	Step 1: Gigi recovered
+14754	0x38de	Step 2: Took Tenshi's request
+14754	0x38fb	Step 3: Heard Donsaku's story
+14754	0x3918	Step 4: Got password from Donsaku
+14754	0x393b	Step 5: Draora stole the chest [Done]
+14754	0x3960	The Blue Chest
+14754	0x3969	Step 1: Saw Draora talk event
+14754	0x398a	Draora Arc
+14754	0x3995	Step 1: Furabo recovered
+14754	0x39ac	Step 2: Furabo asked a favor
+14754	0x39cb	Step 3: Took the Polka Flute
+14754	0x39e6	Step 4: Used flute on Mt. Trek (boss)
+14754	0x3a15	Step 5: Beat flower boss, got earth power
+14754	0x3a42	Step 6: Polka's curse lifted [Done]
+14754	0x3a63	Other: Get Earth Drop
+14754	0x3a82	Phantom Land Polka
+14754	0x3a91	Polka Flute Theft
+14754	0x3aa2	Flag: 
+14754	0x3aad	The Hooded Man's Trail
+14754	0x3abc	Step 1: Saw Nameless event (mugensodungeon)
+14754	0x3af1	Step 2: Beat Nameless
+14754	0x3b08	Step 3: Gave Babacha the Mugensou Drop
+14754	0x3b35	Step 4: Got Belbera's Gem from Belbera
+14754	0x3b62	Step 5: Gave Keel Belbera's Gem [Done]
+14754	0x3b93	Hooded Man's Trail Box3-B
+14754	0x3bae	Step 1: Found Nameless at Kiro church
+14754	0x3bd1	Step 2: Beat Nameless [Done]
+14754	0x3bee	Hooded Man's Trail Box3-C
+14754	0x3c09	Step 1: Pineko woke up
+14754	0x3c22	Step 2: Got Whale Conch
+14754	0x3c3b	Step 3: Called Whale Isle
+14754	0x3c54	Step 4: Opened gate to Dream World
+14754	0x3c77	Step 5: Opened gate to Dreampool
+14754	0x3c9e	Step 6: Nameless became a giant
+14754	0x3cbd	Main Arc
+14754	0x3cc4	Dream Chime counter: 
+14754	0x3cdb	Waking Chime counter: 
+14754	0x3cf4	Step 1: Heard Babacha & Marin (all gathered)
+14754	0x3d27	Step 2: Got all fragments (last one = event)
+14754	0x3d66	Step 3: Final boss can be fought
+14754	0x3d8f	Darkness Arc
+14754	0x3d96	Soul Fragments given: 
+14754	0x3db3	Step 1: Got Amber from Ticktack
+14754	0x3ddc	Step 2: Great Demon King revived
+14754	0x3df5	Step 3: Great Demon King can be fought
+14754	0x3e1c	Great Demon King Revived!? Arc
+14754	0x3e2b	Step 1: Path to crash site opened
+14754	0x3e4a	Step 2: Beat crash site boss
+14754	0x3e69	Step 3: Robots finished meteorite survey
+14754	0x3e92	Step 4: Robots headed toward Elza [Done]
+14754	0x3ebd	Meteorite
+14754	0x3ec8	Step 1: Elza rose up
+14754	0x3ee1	Step 2: Elza's door won't open [Done]
+14754	0x3f10	Elza Rises
+14754	0x3f1b	Step 1: 10 helpers gathered
+14754	0x3f38	Step 2: Took on arranging stalls
+14754	0x3f57	Step 3: Took on finding sponsors
+14754	0x3f7a	Step 4: Mini quests done, ready to declare
+14754	0x3fad	Step 5: Festa declared Key Festival [Done]
+14754	0x3fda	Other: Set to 9 flyers received
+14754	0x3ffd	Other: Set to 4 favorites given
+14754	0x4020	Key Festival
+14754	0x4029	Mini quest - Flyers: 
+14754	0x4042	Mini quest - Tama's stall: 
+14754	0x4061	Mini quest - Sponsors: 
+14754	0x4080	Mini quest - Sponsor favorites: 
+14754	0x409f	Step 1: Did petition event, can see Ikatchi
+14754	0x40e0	Step 2: Bought Horse Whistle from Kurige
+14754	0x4115	Step 3: Found thieves' hideout
+14754	0x4134	Step 4: Can talk to thieves and fight
+14754	0x4165	Step 5: Beat the thieves
+14754	0x4180	Step 6: Arranged Ikatchi's release
+14754	0x41a9	Step 7: Ikatchi released [Done]
+14754	0x41cc	Free Ikatchi
+14754	0x41d9	Beat Bakura: 
+14754	0x41e8	Beat Gyaro: 
+14754	0x41f7	Beat Hopper: 
+14754	0x4208	Step 1: Heard Balk resident A
+14754	0x422b	Step 2: Took Sakamba's request
+14754	0x4248	Step 3: Got letter from Kimi
+14754	0x426d	Step 4: Gave Kimi's letter to jail guard
+14754	0x429e	Step 5: Got the jail key
+14754	0x42bd	Step 6: Let Gyaro escape
+14754	0x42d6	Step 7: Got Horse Whistle from Bakura [Done]
+14754	0x42ff	The Balk Locksmith
+14754	0x430e	Step 1: Found thieves' hideout
+14754	0x432d	Step 2: Heard Bakura at the hideout
+14754	0x4350	Step 3: Solved desert ruins 4F puzzle
+14754	0x4377	Step 4: Kidnapping solved [Done]
+14754	0x4396	The Kidnapping
+14754	0x439f	Grave boss 1 dead: 
+14754	0x43b0	Grave boss 2 dead: 
+14754	0x43c1	Grave boss 3 dead: 
+14754	0x43d2	Grave boss 4 dead: 
+14754	0x43e3	Grave boss 5 dead: 
+14754	0x43f4	Grave boss 6 dead: 
+14754	0x4405	Crest Fragment counter: 
+14754	0x4422	Crest Fragment placement: 
+14754	0x443b	Crest Fragment 1 placed: 
+14754	0x4456	Crest Fragment 2 placed: 
+14754	0x4471	Crest Fragment 3 placed: 
+14754	0x448c	Crest Fragment 4 placed: 
+14754	0x44a7	Crest Fragment 5 placed: 
+14754	0x44c2	Crest Fragment 1 taken: 
+14754	0x44dd	Crest Fragment 2 taken: 
+14754	0x44f8	Crest Fragment 3 taken: 
+14754	0x4513	Crest Fragment 4 taken: 
+14754	0x452e	Crest Fragment 5 taken: 
+14754	0x4549	Step 1: Romsite appeared
+14754	0x4560	Step 2: Can enter Romsite
+14754	0x458b	Step 3: Can access the computer
+14754	0x45b6	Step 4: Data recovery succeeded [Done]
+14754	0x45d3	Step 5: Data recovery failed [Done]
+14754	0x45f0	First Contact
+14754	0x4605	Success flag: 
+14754	0x4612	Failure flag: 
+14754	0x461f	Unit 1 netID: 
+14754	0x462f	Unit 2 netID: 
+14754	0x463f	Unit 3 netID: 
+14754	0x464f	Unit 4 netID: 
+14754	0x465f	Step 1: Thieves headed to Arijiji Cave
+14754	0x4688	Step 2: Brodin vanished to Aprikant
+14754	0x46b5	Step 3: Took the Magic Essence
+14754	0x46d0	Step 4: Aprikant hit by shrinking magic
+14754	0x46fb	Little People Arc
+14754	0x4702	Intro flag: 
+14754	0x4713	Step 1: Pre-territory call, all to Romsite
+14754	0x474e	Step 2: Festa declared Territory Contest [Done]
+14754	0x477d	Territory Declaration
+14754	0x4788	[Ref] First Contact counter: 
+14754	0x47af	Step 1: Post-opening, all to Balk Castle
+14754	0x47ee	Step 2: 1 territory left (pre-ending)
+14754	0x4821	Reset (same as Step 1)
+14754	0x4838	Balk Castle
+14754	0x4845	Everything but Clotz Plains
+14754	0x4858	 has been set as captured
+14754	0x4871	Territory Arc
+14754	0x487a	Step 1: Can go from Elza control room to Remul
+14754	0x48b9	Step 2: Talked to Captain Golem (1st)
+14754	0x48dc	Step 3: Beat Captain Golem (1st)
+14754	0x48ff	Step 4: Saw Doc talk, part 1
+14754	0x4920	Step 5: Saw Doc talk, part 2
+14754	0x4941	Step 6: Got Neuron IC from Doc
+14754	0x496c	Step 7: Talked to Captain Golem (2nd)
+14754	0x498f	Step 8: Beat Captain Golem (2nd)
+14754	0x49b2	Step 9: Noticed Neuron IC was lost
+14754	0x49d9	Step 10: Found Neuron IC, can fight Mudd
+14754	0x4a18	Doc and Golem Arc
+14754	0x4a2b	Remul dungeon object gen reset: 
+14754	0x4a5f	Checked Remul dungeon 3F target point 1: 
+14754	0x4a9a	Checked Remul dungeon 3F target point 2: 
+14754	0x4ad5	Checked Remul dungeon 3F target point 3: 
+14754	0x4b10	Checked Remul dungeon 3F target point 4: 
+14754	0x4b4b	Checked Remul dungeon 3F target point 5: 
+14754	0x4b86	Checked Remul dungeon 3F target point 6: 
+14754	0x4bc1	Step 1: Fool-the-guard event (end)
+14754	0x4be4	Step 2: Queen revival event (end)
+14754	0x4c03	Step 3: Tower 4F arrival event (start)
+14754	0x4c28	Step 4: Tower 4F arrival event (end)
+14754	0x4c4d	Step 5: Elza escape event (start)
+14754	0x4c6e	Step 6: Elza escape event (zone move)
+14754	0x4c95	Step 7: Elza escape event (end)
+14754	0x4cb7	Step 8: Elza escape failed event
+14754	0x4cd6	Other: Force start (debug)
+14754	0x4cf4	Other: Toggle handling when caught
+14754	0x4d15	Jailbreak Arc
+14754	0x4d1c	Not sent back when caught (debug): 
+14754	0x4d3f	When caught = debug behavior
+14754	0x4d60	When caught = release behavior
+14754	0x4d7d	Step 1: Bakura (and co.) headed to treasure pit
+14754	0x4daa	Step 2: Got treasure pit entrance opened
+14754	0x4dd5	Step 3: First tried Boron Part chest
+14754	0x4e0e	Step 4: Opened the last chest
+14754	0x4e27	Step 5: Saw last Boron Part found event
+14754	0x4e54	Step 6: Threatened by Wakazo's minions
+14754	0x4e75	Step 7: Broke all the machines (devices)
+14754	0x4e9c	Step 8: Saw event before VS Wakazo
+14754	0x4ec1	If you run this command, be sure to\nrun "Reset Ghosts & Chests" in the\ntreasuresdungeon zone script.
+14754	0x4f36	Boron Arc
+14754	0x4f41	Ghost B1 items taken: 
+14754	0x4f58	Ghost C4 hometown name: 
+14754	0x4f67	Ghost A1 gone: 
+14754	0x4f74	Ghost A3 gone: 
+14754	0x4f81	Ghost A5 gone: 
+14754	0x4f8e	Ghost B1 gone: 
+14754	0x4f9b	Ghost B3 gone: 
+14754	0x4fa8	Ghost B4 gone: 
+14754	0x4fb5	Ghost B5 gone: 
+14754	0x4fc2	Ghost C4 gone: 
+14754	0x4fcf	Ghost C5 gone: 
+14754	0x4fdc	Ghost D3 gone: 
+14754	0x4fe9	Ghost D5 gone: 
+14754	0x4ff6	Ghost E1 gone: 
+14754	0x5003	Ghost E4 gone: 
+14754	0x5010	Ghost F3 gone: 
+14754	0x501d	Ghost F4 gone: 
+14754	0x502a	Ghost F5 gone: 
+14754	0x5037	Ghost F6 gone: 
+14754	0x5044	Spawner 8F_A destroyed: 
+14754	0x5057	Spawner 8F_B destroyed: 
+14754	0x506a	Spawner 8F_C destroyed: 
+14754	0x507d	Spawner 8F_D destroyed: 
+14754	0x5090	Spawner 9F_A destroyed: 
+14754	0x50a3	Spawner 9F_B destroyed: 
+14754	0x50b6	Spawner 9F_C destroyed: 
+14754	0x50c9	Spawner 9F_D destroyed: 
+14754	0x50dc	Spawner 9F_E destroyed: 
+14754	0x50ef	Spawner 9F_F destroyed: 
+14754	0x5102	Spawner 9F_G destroyed: 
+14754	0x5115	Step 1: Ikatchi and co. headed to Uru
+14754	0x5138	Step 2: Ikatchi and co. entered Uru Labyrinth
+14754	0x5163	Step 3: Ikatchi taken to Uru Labyrinth 8F
+14754	0x5190	Step 4: Now in battle with Squid King
+14754	0x51b7	Ikatchi Arc
+14754	0x51c2	Step 1: Bought Palmara Soil (resident A)
+14754	0x51fb	Step 2: Gave "Palmara Soil" to stubborn man
+14754	0x522e	Step 3: Got "Flower Bed Soil" on Mt. Trek slope
+14754	0x5269	Step 4: Gave Flower Bed Soil to Bobotail [Done]
+14754	0x52a2	Flower Bed Soil
+14754	0x52ad	Check Uru Labyrinth chests
+14754	0x52c0	Reset Uru Labyrinth chests
+14754	0x52d5	Treasure appraisal isn't flag-managed, but
+14754	0x52fe	Uru Labyrinth chests are flag-managed
+14754	0x5323	1F #1: 
+14754	0x5330	1F #2: 
+14754	0x533d	1F #3: 
+14754	0x534a	2F #1: 
+14754	0x5357	2F #2: 
+14754	0x5364	2F #3: 
+14754	0x5371	3F #1: 
+14754	0x537e	3F #2: 
+14754	0x538b	3F #3: 
+14754	0x5398	Step 1: Got Hot Spring Water [Done]
+14754	0x53c1	Get Hot Spring Water
+14754	0x53d3	This quest leads into Theft Notice / Present
+14754	0x540e	Step 1: Got Pure Water [Done]
+14754	0x5435	Get Pure Water
+14754	0x5445	This quest is part of The Petty Thief
+14754	0x5472	Step 1: Took Pascal's request
+14754	0x5491	Step 2: Talked to Pascal outside the shrine
+14754	0x54b4	Step 3: Saw the event inside the shrine
+14754	0x54d7	Step 4: Talked to Bagel (got doll info)
+14754	0x5500	Step 5: Found the doll at Wind Cape
+14754	0x551f	Step 6: Saved Sairon [Done]
+14754	0x553e	Step 7: Killed Sairon [Failed]
+14754	0x555d	The Shrine Monster
+14754	0x5570	Doll geo: 
+14754	0x557a	State 1: Untouched / partway through
+14754	0x55a7	State 2: Up to getting the doll
+14754	0x55ca	State 3: Saved Sairon [Done]
+14754	0x55e9	State 4: Killed Sairon [Failed]
+14754	0x5608	The Dirty Ring
+14754	0x5615	The Unreadable Book
+14754	0x5620	Step 1: Picked up the Half-Read Book
+14754	0x563f	Step 2: Gave Half-Read Book (quest clear)
+14754	0x566e	The Half-Read Book
+14754	0x567b	Il's Wings Restored
+14754	0x568c	Change Clear Points stock
+14754	0x56a7	Paradaika people's remaining Clear Points
+14754	0x56ca	Return the Mirror
+14754	0x56d5	Defeat Draora
+14754	0x56e2	Step 1: Got favorite food from Clotz woman C
+14754	0x570a	Step 2: Delivered favorite food to Nomsan [Done]
+14754	0x572f	Nomsan's Treat
+14754	0x573e	Rescue Ukkun
+14754	0x574b	Step 1: Got the Photo [Done]
+14754	0x576e	Photo
+14754	0x5779	Present
+14754	0x5784	Holo Forest Monster
+14754	0x5797	Hand Over Boron
+14754	0x57a4	Return the Love Letter
+14754	0x57b3	Mountain Path Monster
+14754	0x57c2	Tunnel Guardian
+14754	0x57cf	Older guardian defeated: 
+14754	0x57e2	Younger guardian defeated: 
+14754	0x57f5	Delivery Help 1
+14754	0x5804	Took Jet's request: 
+14754	0x581d	Delivery Help 2
+14754	0x582c	Delivery Help 3
+14754	0x583b	Gift of the Wind
+14754	0x5846	Are all rocks cleared away?
+14754	0x589c	Rocks cleared: 
+14754	0x58b3	Return the Kitchen Knife
+14754	0x58bc	Lost Item
+14754	0x58c3	Something in the Eye
+14754	0x58cc	Not implemented
+14754	0x58d3	Isaku stock (Boron Parts etc.) Inverted logic!
+14754	0x590c	Stock 1: 
+14754	0x5915	Stock 2: 
+14754	0x591e	Stock 3: 
+14754	0x5927	Buyback item stock (count, max 5)
+14754	0x5954	Buyback item 1 stock: 
+14754	0x5969	Buyback item 2 stock: 
+14754	0x597e	Related flags have been reset.
+14754	0x599f	Tama's Delivery
+14754	0x59b0	Delivering: 
+14754	0x59b9	Delivering player: 
+14754	0x59ce	Delivery spot 1 best sec: 
+14754	0x59e0	Delivery spot 2 best sec: 
+14754	0x59f2	Delivery spot 3 best sec: 
+14754	0x5a04	Palmara Golems
+14754	0x5a19	Growth type pattern: 
+14754	0x5a2c	No. 1 owner: 
+14754	0x5a3b	No. 2 owner: 
+14754	0x5a4a	No. 3 owner: 
+14754	0x5a59	No. 4 owner: 
+14754	0x5a68	No. 5 owner: 
+14754	0x5a77	No. 6 owner: 
+14754	0x5a86	No. 1 growth: 
+14754	0x5a95	No. 2 growth: 
+14754	0x5aa4	No. 3 growth: 
+14754	0x5ab3	No. 4 growth: 
+14754	0x5ac2	No. 5 growth: 
+14754	0x5ad1	No. 6 growth: 
+14754	0x5ae0	No. 1 favorite pattern: 
+14754	0x5af3	No. 2 favorite pattern: 
+14754	0x5b06	No. 3 favorite pattern: 
+14754	0x5b19	No. 4 favorite pattern: 
+14754	0x5b2c	No. 5 favorite pattern: 
+14754	0x5b3f	No. 6 favorite pattern: 
+14754	0x5b52	Voice in the Well clear          : 
+14754	0x5b76	The Petty Thief clear            : 
+14754	0x5b9a	Lost Donsaku clear               : 
+14754	0x5bbe	Uru Treasure clear               : 
+14754	0x5be2	Boron Trade clear                : 
+14754	0x5c06	Worthless Stuff clear            : 
+14754	0x5c2a	Haunted Mansion clear            : 
+14754	0x5c4e	Theft Notice clear               : 
+14754	0x5c72	The Hunted Traveler clear        : 
+14754	0x5c96	The Blue Chest clear             : 
+14754	0x5cba	Draora Arc clear                 : 
+14754	0x5cde	Phantom Land Polka clear         : 
+14754	0x5d02	Polka Flute Theft clear          : 
+14754	0x5d26	Hooded Man's Trail clear         : 
+14754	0x5d4a	Hooded Man Box3-B clear          : 
+14754	0x5d6e	Hooded Man Box3-C clear          : 
+14754	0x5d92	Darkness Arc clear               : 
+14754	0x5db6	Main Arc clear                   : 
+14754	0x5dda	Great Demon King Revived!? Arc   : 
+14754	0x5dfe	Meteorite clear                  : 
+14754	0x5e22	Elza Rises clear                 : 
+14754	0x5e46	Key Festival clear               : 
+14754	0x5e6a	Free Ikatchi clear               : 
+14754	0x5e8e	The Balk Locksmith clear         : 
+14754	0x5eb2	The Kidnapping clear             : 
+14754	0x5ed6	Elza Liberation clear            : 
+14754	0x5efa	First Contact success clear      : 
+14754	0x5f1e	First Contact failure clear      : 
+14754	0x5f42	Territory Opening clear          : 
+14754	0x5f66	Little People Arc clear          : 
+14754	0x5f8a	Territory Arc clear              : 
+14754	0x5fae	Doc and Golem Arc clear          : 
+14754	0x5fd2	Jailbreak Arc clear              : 
+14754	0x5ff6	Boron Arc clear                  : 
+14754	0x601a	Ikatchi Arc clear                : 
+14754	0x603e	Demon Arc clear flag             : 
+14754	0x6062	--Clotz--
+14754	0x606f	Gave love letter to old man C: 
+14754	0x608f	--Kanel--
+14754	0x609a	Isaku stock 1: 
+14754	0x60af	Isaku stock 2: 
+14754	0x60c4	Isaku stock 3: 
+14754	0x60d9	(Test) Isaku buyback item stock 1: 
+14754	0x6106	Showed "Cure-All" to Heko: 

@@ -60,6 +60,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 LOCAL = 1000000
 STR_LIMIT = 0x500000
 NIL = 0xFFFFFFFF
+# The global script is loaded into a fixed buffer (alone fn_2_119E78: 0x50000 - 0x2800);
+# fn_2_119C28 hangs if the contents exceed it.
+GLOBAL_BUFFER = 0x4D800
 
 # Operand formats per opcode (alone .rodata 0x2CF04).
 FMT = (["", "v", "", "", "", "b", "b", "b", "b", "b", "", "", "b", "b", "", "bs", "bs",
@@ -396,6 +399,12 @@ def cmd_insert(args):
         for (_, o_old), (_, o_new) in zip(c.string_sites(), check.string_sites()):
             if check.cstr(o_new) != changed.get(o_old, c.cstr(o_old)):
                 raise SystemExit(f"{name}: verification failed at {o_old:#x}")
+        if c.base == 0 and len(new) > GLOBAL_BUFFER:
+            raise SystemExit(f"{name}: {len(new):#x} bytes exceeds the global script buffer "
+                             f"({GLOBAL_BUFFER:#x}); the loader would hang")
+        if len(new) > len(data):
+            print(f"warning: {name} grew {len(data):#x} -> {len(new):#x} bytes; the loader "
+                  f"buffer for local scripts is not yet known", file=sys.stderr)
         with open(os.path.join(args.outdir, f"{name}.cndy"), "wb") as fh:
             fh.write(new)
         written += 1
