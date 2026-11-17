@@ -71,8 +71,8 @@ our_addr	size	name	unit	matched_in	note
 800D1F78	4	__end_critical_region	PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/critical_regions.gamecube.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd	alt: __kill_critical_regionsx2
 800D1F7C	4	__begin_critical_region	PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/critical_regions.gamecube.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd	
 800D1F80	4	__kill_critical_regions	PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/critical_regions.gamecube.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd,sms,melee	
-800D1F84	24	tolower	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ctype.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5	size differs in SFA-Decomp:28,sms:28,melee:28
-800D1FA8	24	toupper	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ctype.c		by code: __upper_map lookup, EOF passthrough (ref toupper is 0x28); size differs in sms:28,melee:28
+800D1F84	24	toupper	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ctype.c		by code: upper-map lookup (8017BFE8); the references put tolower first, but here tolower is 800D1FA8 (confirmed by dvdfs.c)
+800D1FA8	24	tolower	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ctype.c		by code: lower-map lookup (8017BEE8); the compiled dvdfs.c calls it as tolower (ref tolower is 0x28)
 800D1FCC	18	islower	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ctype.c		GUESS: tests __ctype_map bit 0x40; bfbb isprint is same size (0x18), check flag
 800D1FE4	30C	__fwrite	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/direct_io.c	tp,pikmin2,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,SFA-Decomp	
 800D22F0	7C	fwrite	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/direct_io.c	tp,pikmin2,ttyd,bfbb,mssb-dtk,pokemon-xd	size differs in tww:20,marioparty6:20,marioparty5:20,SFA-Decomp:20,sms:2DC,melee:2DC

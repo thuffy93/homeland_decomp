@@ -28,7 +28,6 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
   - an unknown 0x90 function in OSExec (8004E444);
   - `Run`, 0x3C in every reference, is split here into 0x28 + 0x14;
   - guessed GX names: `GXLoadLightObjIndx` and `GXLoadPosMtxIndx`;
-  - two unknown DVD functions (80071470, 800715A8);
 - **NETCFG, MDM and ETH are dated Aug 2 2004.** Our ETH is newer than Mario Kart: Double Dash's: `ETHInit` is 0x8E8 bytes there against 0x868.
 
 ## Libraries
@@ -52,7 +51,7 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
 | amcstubs | 8006CDC8 | 8006CDF8 | 8/8 | TTYD 100% |
 | **netcfg** | 8006CDF8 | 8006D98C | 0/15 | no public source |
 | odenotstub | 8006D98C | 8006D994 | 1/1 | |
-| dvd | 8006D994 | 80071F20 | 87/89 | TP / MP6 86/89 |
+| dvd | 8006D994 | 80071F20 | 89/89 | TP / MP6 86/89 |
 | **AVE-TCP 1.27** | 80071F20 | 800A5970 | 39/768 | Nintendont signatures only |
 | **mdm** | 800A5970 | 800A8364 | `MDMInit` (guess) at 800A6920 | no public source |
 | eth | 800A8364 | 800AC970 | 14/20, plus 4 guesses | mkdd `eth.c` |
@@ -106,10 +105,20 @@ These units are compiled from source and match byte-for-byte, code and data. The
 | `dolphin/card/CARDNet.c` | 0x1E8 | 3 |
 | `dolphin/amcstubs/AmcExi2Stubs.c` | 0x30 | 8 |
 | `dolphin/odenotstub/odenotstub.c` | 0x8 | 1 |
+| `dolphin/dvd/dvdlow.c` | 0xE7C | 21 |
+| `dolphin/dvd/dvdfs.c` | 0x72C | 8 |
+| `dolphin/dvd/dvd.c` | 0x28EC | 49 |
+| `dolphin/dvd/dvdqueue.c` | 0x1F8 | 5 |
+| `dolphin/dvd/dvderror.c` | 0x198 | 2 |
+| `dolphin/dvd/dvdidutils.c` | 0xF8 | 1 |
+| `dolphin/dvd/dvdFatal.c` | 0x30 | 1 |
+| `dolphin/dvd/fstload.c` | 0x240 | 2 |
 
-The flags are in `cflags_dolphin` in `configure.py` and copy TTYD's SDK flags; card adds `-char signed`, as TTYD does. The functions that are missing here (for example `PPCMfwpar`, `VIGetRetraceCount` and `SIProbe`) are dead-stripped by the linker. The data symbols in `symbols.txt` for these units were renamed to the names in the linked ELF.
+The flags are in `cflags_dolphin` in `configure.py` and copy TTYD's SDK flags; card and dvd add `-char signed`, as TTYD does. The functions that are missing here (for example `PPCMfwpar`, `VIGetRetraceCount` and `SIProbe`) are dead-stripped by the linker. The data symbols in `symbols.txt` for these units were renamed to the names in the linked ELF.
 
-Compiling the sources settled two names that the majority vote got wrong or left open: 8005D960 is `ARQReset` and 8005DC50 is `DSPCancelTask` (not `DSPAssertInt`, which is dead-stripped here).
+Compiling the sources settled names that the majority vote got wrong or left open: 8005D960 is `ARQReset`, 8005DC50 is `DSPCancelTask` (not `DSPAssertInt`, which is dead-stripped here), and 80071470 and 800715A8 are `DVDCancelAll` (with `DVDCancelAllAsync` inlined) and `cbForCancelAllSync`. It also showed that MSL's `tolower` and `toupper` were swapped in `symbols.txt` (see [runtime.md](runtime.md)).
+
+One source edit: `dvd.c` declares `BB2` and `CurrDiskID` with `ATTRIBUTE_ALIGN(32)`, as Pokémon XD's copy does. Without it `dvd.c`'s `.bss` starts 0x10 too early.
 
 ## Import plan
 
@@ -117,7 +126,7 @@ Compiling the sources settled two names that the majority vote got wrong or left
    - `mw_version "GC/1.2.5n"`;
    - TTYD's `cflags_base`: `-O4,p -inline auto -enum int -fp hardware -char unsigned -Cpp_exceptions off -pragma "cats off"`;
    - `-DDOLPHIN_SDK -DSDK_REVISION=1`.
-2. Apply names from `sdk_map.tsv` and split the units from `sdk_units.txt`. Start with the libraries that match TTYD fully: base, exi, si, db, vi, pad and amcstubs. Then ai, mtx, card and dsp.
-3. For OS, GX and DVD, diff against zeldaret/tp's newer sources to cover the Nov 2004 changes.
+2. Apply names from `sdk_map.tsv` and split the units from `sdk_units.txt`. Done for every Dolphin SDK library except OS, GX and texPalette.
+3. For OS and GX, diff against zeldaret/tp's newer sources to cover the Nov 2004 changes.
 4. Port ETH from doldecomp/mkdd `libs/dolphin/eth/eth.c` and adapt it to the Aug 2004 version.
 5. Leave AVE-TCP, MDM and NETCFG as asm. Use the Nintendont names only as anchors.

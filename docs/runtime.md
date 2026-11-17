@@ -53,7 +53,7 @@ The data, rodata and bss ranges still have to be worked out by following referen
   - `__setjmp` in `Gecko_setjmp.c` (800CDF08).
   - The order of `labs` and `abs` (800D1E60/70): the two bodies are byte-identical.
   - `islower` (800D1FCC).
-- **Named from code, not matched in a reference:** `toupper` (0x24 here, 0x28 in the references), `atoi`, `vsnprintf`.
+- **Named from code, not matched in a reference:** `toupper` and `tolower` (0x24 each here, 0x28 in the references, and in the opposite order: `toupper` is 800D1F84 and `tolower` 800D1FA8, as the compiled `dvdfs.c` confirms), `atoi`, `vsnprintf`.
 - **Not located yet:** `.ctors` / `.dtors`, `__init_user` and `_ExitProcess` (`__ppc_eabi_init`). They lie outside this range.
 
 ## Sources and compilers

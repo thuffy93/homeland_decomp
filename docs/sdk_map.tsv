@@ -712,8 +712,8 @@ our_addr	size	name	unit	matched_in	note
 80071124	27C	DVDCancelAsync	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
 800713A0	AC	DVDCancel	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
 8007144C	24	cbForCancelSync	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
-80071470	138		dolphin/dvd/dvd.c		unknown 0x138 between cbForCancelSync and DVDGetCurrentDiskID; not in refs
-800715A8	2C		dolphin/dvd/dvd.c		unknown 0x2C; not in refs
+80071470	138	DVDCancelAll	dolphin/dvd/dvd.c		confirmed by compiling dolsdk2004 dvd.c (DVDCancelAllAsync inlined)
+800715A8	2C	cbForCancelAllSync	dolphin/dvd/dvd.c		confirmed by compiling dolsdk2004 dvd.c
 800715D4	8	DVDGetCurrentDiskID	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
 800715DC	F8	DVDCheckDisk	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
 800716D4	11C	__DVDPrepareResetAsync	dolphin/dvd/dvd.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	

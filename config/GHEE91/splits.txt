@@ -1574,3 +1574,44 @@ dolphin/amcstubs/AmcExi2Stubs.c:
 
 dolphin/odenotstub/odenotstub.c:
 	.text       start:0x8006D98C end:0x8006D994
+
+dolphin/dvd/dvdlow.c:
+	.text       start:0x8006D994 end:0x8006E810
+	.bss        start:0x80488640 end:0x80488720
+	.sdata      start:0x804D6A78 end:0x804D6A80
+	.sbss       start:0x804D8A00 end:0x804D8A48
+
+dolphin/dvd/dvdfs.c:
+	.text       start:0x8006E810 end:0x8006EF3C
+	.data       start:0x80175BC0 end:0x80175CF8
+	.sdata      start:0x804D6A80 end:0x804D6A88
+	.sbss       start:0x804D8A48 end:0x804D8A68
+
+dolphin/dvd/dvd.c:
+	.text       start:0x8006EF3C end:0x80071828
+	.data       start:0x80175CF8 end:0x80175E80
+	.bss        start:0x80488720 end:0x804887B8
+	.sdata      start:0x804D6A88 end:0x804D6AA0
+	.sbss       start:0x804D8A68 end:0x804D8AB8
+
+dolphin/dvd/dvdqueue.c:
+	.text       start:0x80071828 end:0x80071A20
+	.bss        start:0x804887B8 end:0x804887D8
+
+dolphin/dvd/dvderror.c:
+	.text       start:0x80071A20 end:0x80071BB8
+	.data       start:0x80175E80 end:0x80175EC8
+
+dolphin/dvd/dvdidutils.c:
+	.text       start:0x80071BB8 end:0x80071CB0
+
+dolphin/dvd/dvdFatal.c:
+	.text       start:0x80071CB0 end:0x80071CE0
+	.sbss       start:0x804D8AB8 end:0x804D8AC0
+
+dolphin/dvd/fstload.c:
+	.text       start:0x80071CE0 end:0x80071F20
+	.data       start:0x80175EC8 end:0x80175F38
+	.bss        start:0x804887D8 end:0x80488848
+	.sdata      start:0x804D6AA0 end:0x804D6AB0
+	.sbss       start:0x804D8AC0 end:0x804D8AD0
