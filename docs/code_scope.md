@@ -33,8 +33,8 @@ Later translation builds (r19+, Discord only) rely on Gecko codes at runtime. Th
 | ACCESS AVE-TCP 1.27 (May 18 2004), ~0x80072000–0x800A6000 | 214 KB | TCP/IP stack with PPP, IPv6, DNS and modem dial scripts |
 | SDK MDM (modem) + ETH (broadband adapter), to ~0x800ACA00 | ~42 KB | |
 | MusyX 2.0.3 (Factor 5 sound library), 0x800AC970–0x800CD370 | 130 KB | 348 functions in 23 units. Matching sources exist (Pokémon XD / AxioDL musyx); see [musyx.md](musyx.md). |
-| MSL / Runtime | 63 KB | |
-| MetroTRK | 23 KB | |
+| Runtime / MSL_C / OdemuExi2 | 63 KB | Identified; matching sources exist (pikmin2, mkgp2). See [runtime.md](runtime.md). |
+| MetroTRK | 23 KB | Identified; see [runtime.md](runtime.md). |
 
 **Reuse outlook:**
 - MSL, Runtime and TRK should come from existing dtk projects.
