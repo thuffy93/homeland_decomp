@@ -136,6 +136,16 @@ public:
     /* 0x78 */ u8 _78[0x114 - 0x78];
 };
 
+class TFHSubstNodeTransformJoint : public TFHSubstNodeTransform {
+public:
+    TFHSubstNodeTransformJoint(TFHNodeTransformJoint* node, u32* heap, TFHModelSubstance* owner)
+        : TFHSubstNodeTransform(node, heap, owner), m114(0) {}
+    virtual void Update();
+
+    /* 0x114 */ u8 m114;
+    /* 0x115 */ u8 _115[0x148 - 0x115];
+};
+
 class TFHSubstNodeConstraint : public TFHSubstNodeModel {
 public:
     TFHSubstNodeConstraint(TFHModelSubstance* owner) : TFHSubstNodeModel(owner) {}

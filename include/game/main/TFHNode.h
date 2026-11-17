@@ -254,7 +254,8 @@ class TFHNodeTransformJoint : public TFHNodeTransform {
 public:
     TFH_NODE_METHODS
 
-    /* 0x54 */ u8 _54[0xB4 - 0x54];
+    /* 0x54 */ f32 m54[3][4];
+    /* 0x84 */ f32 mJointRot[3][4]; // from the joint angles (x, y, z)
 };
 
 // A module: the node list of one model file.
