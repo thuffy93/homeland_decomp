@@ -114,6 +114,24 @@ below). The kind byte gives the target: kind 2 messages (0x10D-0x137) start
 with the player's own object ID and are handled by the host's
 `SAccountPlayer`; kind 3 (0x138-0x157) go to its `SPlayer`.
 
+`StateCCPWaitMessage` itself does nothing (state ID 8); a host message ends
+it. Handlers that release a waiting player back to `StateCCPNormal`:
+
+- **0x268** (kind 6: the player's object ID only): "if waiting, return to
+  normal". The generic answer, sent by the host's `SAccountPlayer` and
+  `SPlayer` (for 0x111, 0x119, 0x11A, and via a shared helper 0x139,
+  0x151, 0x152).
+- **0x25F**: as 0x268, or into `StateCCPWaitConnectHands` if the player can
+  join hands (the reply to 0x14B).
+- 0x212/0x213 (`CPlayer`), 0x25F/0x266 (`CControllablePlayer`), 0x2C4
+  (`CZone`), and several `TmiSpiral` messages (0x21C-0x21E, 0x241, 0x249)
+  also return the player to normal.
+
+The "host sends" column of the client -> host table gives each request's
+likely reply where the host's handler sends it directly; many pairs are
+one-to-one (0x13D -> 0x1FE, 0x13F -> 0x200, 0x143 -> 0x206, 0x144 -> 0x20E,
+0x14C -> 0x262, 0x154 -> 0x1F9, 0x158 -> 0x1AB, 0x168 -> 0x2E6, ...).
+
 Read so far (wire order):
 
 | ID | fields | sent when |
@@ -573,106 +591,109 @@ From the host's reader table (`sPsMessages` in server GameObject.cpp, index = id
 "waits" marks requests after which the client blocks in
 `StateCCPWaitMessage` until the host answers: a host must always reply.
 
-| ID | kind | fields | host handler | sent from (callers) | waits |
-|---|---|---|---|---|---|
-| 0x0103 | 0 | u8@0x0, s32@0x4, u8[0xd]@0x8, u16@0x16, u8[0x4]@0x18, s32@0x1c, u8[0x11]@0x20 | `fn_4_718BC` (unk_071734.cpp) | CSocketPS (from CModeStateWorldIn) |  |
-| 0x0104 | 0 | (none) | `fn_4_718EC` (unk_071734.cpp) | CModeStateWorldIn |  |
-| 0x0105 | 0 | u8@0x0, s32@0x4, u8[0xd]@0x8, s32@0x18, u8@0x1c | `fn_4_7191C` (unk_071734.cpp) | CSocketPS (from CModeStateLoginServer) |  |
-| 0x0106 | 0 | (none) | `fn_4_7194C` (unk_071734.cpp) | - |  |
-| 0x0107 | 0 | u8[0x1ec]@0x0 | - | - |  |
-| 0x0108 | 1 | (none) | `fn_4_714B8` (StateClientNone.cpp) | CSocketPS |  |
-| 0x0109 | 1 | (none) | `fn_4_71508` (StateClientNone.cpp) | CModeGameMoveZone, CModeStateLoginServer |  |
-| 0x010a | 1 | (none) | `fn_4_71574` (StateClientNone.cpp) | CModeGameMoveZone (from CZone) |  |
-| 0x010b | 1 | (none) | `fn_4_715A0` (StateClientNone.cpp) | CModeGame (from CSocketPS) |  |
-| 0x010c | 1 | (none) | `fn_4_715E8` (StateClientNone.cpp) | CModeGame |  |
-| 0x010d | 2 | (none) | `fn_4_33AA8` (SAccountPlayer.cpp) | MenuBackpackStrategy |  |
-| 0x010e | 2 | u16@0x2, s32@0x4, u16@0x8 | `fn_4_33B28` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  |
-| 0x010f | 2 | u16@0x2, s32@0x4, u16@0x8 | `fn_4_33E40` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  |
-| 0x0110 | 2 | (none) | `fn_4_34380` (SAccountPlayer.cpp) | StateCCPShowGift |  |
-| 0x0111 | 2 | u16@0x2 | `fn_4_343A0` (SAccountPlayer.cpp) | AmiRingSingleCS | yes |
-| 0x0112 | 2 | u16@0x2 | `fn_4_344E0` (SAccountPlayer.cpp) | CMyPlayer_2 |  |
-| 0x0113 | 2 | (none) | `fn_4_3469C` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  |
-| 0x0114 | 2 | (none) | `fn_4_34C58` (SAccountPlayer.cpp) | CMyPlayer_2 (from AmiRingSingleCS) | yes |
-| 0x0115 | 2 | u16@0x2, s8@0x4 | `fn_4_347F4` (SAccountPlayer.cpp) | CMyPlayer_2 (from MIRingPCPeculiarCommand, MenuDirSelect_Strategy) | yes |
-| 0x0116 | 2 | u16@0x2, f32@0x4, s8@0x8, f32@0xc, f32@0x10, angle@0x14 | `fn_4_3380C` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) | yes |
-| 0x0117 | 2 | u16@0x2, s32@0x4, u8[*(s32*)(p + 0x4)]@0x8 | `fn_4_3584C` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  |
-| 0x0118 | 2 | s32@0x4, s32@0x8, u8[*(s32*)(p + 0x8)]@0xc | `fn_4_358B4` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  |
-| 0x0119 | 2 | u16@0x2 | `fn_4_358E0` (SAccountPlayer.cpp) | AmiRingSingleCS | yes |
-| 0x011a | 2 | u16@0x2 | `fn_4_359E8` (SAccountPlayer.cpp) | AmiRingSingleCS | yes |
-| 0x011b | 2 | (none) | `fn_4_348A0` (SAccountPlayer.cpp) | StateCCPWaitTeleTransport |  |
-| 0x011c | 2 | u16@0x2, s32@0x4, u16@0x8 | `fn_4_34B1C` (SAccountPlayer.cpp) | StateCCPWaitTeleTransport (from MenuTeletalkStrategy) | yes |
-| 0x011d | 2 | (none) | `fn_4_35AD8` (SAccountPlayer.cpp) | - |  |
-| 0x011e | 2 | u16@0x2 | `fn_4_35AE4` (SAccountPlayer.cpp) | - |  |
-| 0x011f | 2 | s32@0x4 | `fn_4_34C00` (SAccountPlayer.cpp) | CMyPlayer_2, StateCCPWindMigration, unk_06F2E8, unk_06F7C0, unk_0704BC (from MenuShopStrategy) |  |
-| 0x0120 | 2 | s32@0x4, u8[*(s32*)(p + 0x4)]@0x8 | `fn_4_34C28` (SAccountPlayer.cpp) | CMyPlayer_2 |  |
-| 0x0121 | 2 | u16@0x2 | `fn_4_34F24` (SAccountPlayer.cpp) | MenuBondItem_Strategy (from CMyPlayer_2, TmiSpiral) |  |
-| 0x0122 | 2 | u16@0x2, u16@0x4 | `fn_4_35010` (SAccountPlayer.cpp) | MenuBondItem_Strategy |  |
-| 0x0123 | 2 | s16@0x2, u16@0x4, u16@0x6, s32@0x8, u8[*(s32*)(p + 0x8)]@0xc | `fn_4_3506C` (SAccountPlayer.cpp) | StateCCPWaitTalk |  |
-| 0x0124 | 2 | s8@0x2, u16[*(s8*)(p + 0x2)]@0x4, s32@0x18 | `fn_4_35288` (SAccountPlayer.cpp) | CMyPlayer_2 (from MenuShopBuyStrategy) |  |
-| 0x0125 | 2 | s8@0x2, u16[*(s8*)(p + 0x2)]@0x4, s32@0x18 | `fn_4_352BC` (SAccountPlayer.cpp) | CMyPlayer_2 (from MenuShopSellStrategy) |  |
-| 0x0126 | 2 | u8@0x2 | `fn_4_352F0` (SAccountPlayer.cpp) | - |  |
-| 0x0127 | 2 | u8@0x2 | `fn_4_35318` (SAccountPlayer.cpp) | - |  |
-| 0x0128 | 2 | s32@0x4 | `fn_4_35340` (SAccountPlayer.cpp) | - |  |
-| 0x0129 | 2 | s32@0x4 | `fn_4_35368` (SAccountPlayer.cpp) | MenuBackpackValuablesStrategy |  |
-| 0x012a | 2 | u16@0x2 | `fn_4_353DC` (SAccountPlayer.cpp) | MenuItemKeeperValuablesStrategy |  |
-| 0x012b | 2 | s32@0x4, u16@0x8 | `fn_4_3546C` (SAccountPlayer.cpp) | MenuBackpackDropStrategy |  |
-| 0x012c | 2 | (none) | `fn_4_35514` (SAccountPlayer.cpp) | MenuWorldChargeSheetStrategy |  |
-| 0x012d | 2 | u16@0x2 | `fn_4_3553C` (SAccountPlayer.cpp) | CMyPlayer_2 |  |
-| 0x012e | 2 | (none) | `fn_4_35564` (SAccountPlayer.cpp) | MenuJintoriMemberStrategy |  |
-| 0x012f | 2 | (none) | `fn_4_3558C` (SAccountPlayer.cpp) | CModeGame |  |
-| 0x0130 | 2 | (none) | `fn_4_355AC` (SAccountPlayer.cpp) | CMyPlayer_2 |  |
-| 0x0131 | 2 | s32@0x4 | `fn_4_355E4` (SAccountPlayer.cpp) | - |  |
-| 0x0132 | 2 | s32@0x4 | `fn_4_3560C` (SAccountPlayer.cpp) | - |  |
-| 0x0133 | 2 | u16@0x2, u32@0x4 | `fn_4_35784` (SAccountPlayer.cpp) | - |  |
-| 0x0134 | 2 | u16@0x2 | - | - |  |
-| 0x0135 | 2 | u8@0x2 | `fn_4_35824` (SAccountPlayer.cpp) | - |  |
-| 0x0136 | 2 | (none) | `fn_4_35AF0` (SAccountPlayer.cpp) | StateCCPMeditate |  |
-| 0x0137 | 2 | (none) | `fn_4_35B20` (SAccountPlayer.cpp) | - |  |
-| 0x0138 | 3 | u8@0x2, f32@0x4, f32@0x8, angle@0xc | `fn_4_2DA74` (SPlayer_2.cpp) | CCreature (from CControllablePlayer) |  |
-| 0x0139 | 3 | (none) | `fn_4_2DBF8` (SPlayer_2.cpp) | - |  |
-| 0x013a | 3 | u8@0x2, f32@0x4, f32@0x8, angle@0xc | `fn_4_2DD88` (SPlayer_2.cpp) | CCreature (from CControllablePlayer) |  |
-| 0x013b | 3 | (none) | `fn_4_2DF0C` (SPlayer_2.cpp) | - |  |
-| 0x013c | 3 | angle@0x4, u16@0x8 | `fn_4_2E074` (SPlayer_2.cpp) | CControllablePlayer (from StateCCPNormal) |  |
-| 0x013d | 3 | (none) | `fn_4_2E134` (SPlayer_2.cpp) | CMyPlayer_2 (from AmiRingSingleCS, StateCCPMeditate, StateCCPShowGift, StateCCPWaitConnectHands, TmiSpiral) |  |
-| 0x013e | 3 | u16@0x2 | `fn_4_2E1B0` (SPlayer_2.cpp) | - |  |
-| 0x013f | 3 | s16@0x2, u16[*(s16*)(p + 0x2)]@0x4 | `fn_4_2E268` (SPlayer_2.cpp) | CMyPlayer_2 |  |
-| 0x0140 | 3 | (none) | `fn_4_2E410` (SPlayer_2.cpp) | CMyPlayer_2 (from TmiSpiral) |  |
-| 0x0141 | 3 | s16@0x2, u16[*(s16*)(p + 0x2)]@0x4 | `fn_4_2E334` (SPlayer_2.cpp) | CMyPlayer_2 (from TmiSpiral) |  |
-| 0x0142 | 3 | (none) | `fn_4_2E498` (SPlayer_2.cpp) | CMyPlayer_2, StateCCPEvent (from TmiSpiral) |  |
-| 0x0143 | 3 | u16@0x2, f32@0x4, f32@0x8 | `fn_4_2E514` (SPlayer_2.cpp) | CControllablePlayer |  |
-| 0x0144 | 3 | (none) | `fn_4_2E930` (SPlayer_2.cpp) | StateCCPWaitTalk |  |
-| 0x0145 | 3 | u16@0x2 | `fn_4_2E994` (SPlayer_2.cpp) | CControllablePlayer (from StateCCPBindMenu) | yes |
-| 0x0146 | 3 | (none) | `fn_4_2EAD0` (SPlayer_2.cpp) | CControllablePlayer (from StateCCPBindMenu) | yes |
-| 0x0147 | 3 | u8@0x2 | `fn_4_2EA30` (SPlayer_2.cpp) | CControllablePlayer, StateCCPBindMenu | yes |
-| 0x0148 | 3 | angle@0x4 | `fn_4_2EB2C` (SPlayer_2.cpp) | CControllablePlayer | yes |
-| 0x0149 | 3 | u16@0x2, u16@0x4, u16@0x6, u16@0x8, u32@0xc | `fn_4_2EBC4` (SPlayer_2.cpp) | CMyPlayer_2 (from StateCCPWindMigration, TmiSpiral) | yes |
-| 0x014a | 3 | u16@0x2, u16@0x4, u16@0x6 | `fn_4_2EC70` (SPlayer_2.cpp) | CMyPlayer_2 (from TmiSpiral) | yes |
-| 0x014b | 3 | u8@0x2, u16@0x4, u16@0x6, u32@0x8 | `fn_4_2EDBC` (SPlayer_2.cpp) | CControllablePlayer, CMyPlayer_2 (from MenuBackpackFeatImbibeItemStrategy, StateCCPWindMigration, TmiSpiral) | yes |
-| 0x014c | 3 | (none) | `fn_4_2ED20` (SPlayer_2.cpp) | StateCCPWindMigration |  |
-| 0x014d | 3 | (none) | `fn_4_2ED44` (SPlayer_2.cpp) | StateCCPMenuJintoriStatus |  |
-| 0x014e | 3 | u16@0x2 | `fn_4_2ED64` (SPlayer_2.cpp) | CControllablePlayer | yes |
-| 0x014f | 3 | u16@0x2 | `fn_4_2EE9C` (SPlayer_2.cpp) | CNetPlayer | yes |
-| 0x0150 | 3 | (none) | `fn_4_2EF34` (SPlayer_2.cpp) | CNetPlayer, StateCCPBindMenu | yes |
-| 0x0151 | 3 | (none) | `fn_4_2EF5C` (SPlayer_2.cpp) | CNetPlayer |  |
-| 0x0152 | 3 | (none) | `fn_4_2EF7C` (SPlayer_2.cpp) | StateCCPWaitConnectHands |  |
-| 0x0153 | 3 | u8@0x2 | `fn_4_2EFA0` (SPlayer_2.cpp) | unk_0730C4 (from Menu_3, unk_072470, unk_072D60) |  |
-| 0x0154 | 3 | s32@0x4 | `fn_4_2EFAC` (SPlayer_2.cpp) | - |  |
-| 0x0155 | 3 | s32@0x4 | `fn_4_2F108` (SPlayer_2.cpp) | - |  |
-| 0x0156 | 3 | u8@0x2, u8@0x3 | - | - |  |
-| 0x0157 | 3 | u32@0x4 | `fn_4_2F1AC` (SPlayer_2.cpp) | - |  |
-| 0x0158 | 4 | u16@0x2 | `fn_4_2344C` (SCreature.cpp) | Balloon |  |
-| 0x0159 | 4 | u16@0x2 | `fn_4_2346C` (SCreature.cpp) | Balloon, StateCCPEvent |  |
-| 0x015a | 4 | u16@0x2 | `fn_4_234B0` (SCreature.cpp) | CCreature (from CPlayer) |  |
-| 0x015b | 4 | u16@0x2 | `fn_4_234D4` (SCreature.cpp) | CControllablePlayer | yes |
-| 0x015c | 4 | s8@0x2 | `fn_4_23550` (SCreature.cpp) | CNetPlayer |  |
-| 0x015d | 4 | s16@0x2 | `fn_4_23660` (SCreature.cpp) | - |  |
-| 0x015e | 4 | s16@0x2 | `fn_4_23714` (SCreature.cpp) | - |  |
-| 0x015f | 4 | s8@0x2 | `fn_4_2377C` (SCreature.cpp) | - |  |
-| 0x0160 | 4 | u8[0x80]@0x2 | `fn_4_23840` (SCreature.cpp) | - |  |
-| 0x0162 | 5 | u16@0x2 | `fn_4_3B22C` (SThoughtBeing.cpp) | CThoughtBeing |  |
-| 0x0163 | 6 | u16@0x0, s16@0x2, s16@0x4, f32@0x8, f32@0xc, u8[0xd]@0x10 | - | - |  |
-| 0x0164 | 6 | u16@0x0, u16@0x2 | - | - |  |
-| 0x0166 | 7 | u16@0x2, s16@0x4 | `fn_4_5C4E4` (SZone.cpp) | - |  |
-| 0x0167 | 7 | u16@0x2 | `fn_4_5C594` (SZone.cpp) | - |  |
-| 0x0168 | 8 | (none) | `fn_4_6546C` (SSocketMS.cpp) | unk_083008 (from CModeGame) |  |
-| 0x0169 | 8 | (none) | `fn_4_65428` (SSocketMS.cpp) | unk_083008 |  |
+"host sends" lists the host->client IDs the handler sends within three
+direct calls (virtual calls not followed; "-" may just mean that).
+
+| ID | kind | fields | host handler | sent from (callers) | waits | host sends |
+|---|---|---|---|---|---|---|
+| 0x0103 | 0 | u8@0x0, s32@0x4, u8[0xd]@0x8, u16@0x16, u8[0x4]@0x18, s32@0x1c, u8[0x11]@0x20 | `fn_4_718BC` (unk_071734.cpp) | CSocketPS (from CModeStateWorldIn) |  | - |
+| 0x0104 | 0 | (none) | `fn_4_718EC` (unk_071734.cpp) | CModeStateWorldIn |  | - |
+| 0x0105 | 0 | u8@0x0, s32@0x4, u8[0xd]@0x8, s32@0x18, u8@0x1c | `fn_4_7191C` (unk_071734.cpp) | CSocketPS (from CModeStateLoginServer) |  | - |
+| 0x0106 | 0 | (none) | `fn_4_7194C` (unk_071734.cpp) | - |  | 0x0171, 0x01fc |
+| 0x0107 | 0 | u8[0x1ec]@0x0 | - | - |  | - |
+| 0x0108 | 1 | (none) | `fn_4_714B8` (StateClientNone.cpp) | CSocketPS |  | 0x016e |
+| 0x0109 | 1 | (none) | `fn_4_71508` (StateClientNone.cpp) | CModeGameMoveZone, CModeStateLoginServer |  | 0x01fc, 0x02c2, 0x02c3 |
+| 0x010a | 1 | (none) | `fn_4_71574` (StateClientNone.cpp) | CModeGameMoveZone (from CZone) |  | - |
+| 0x010b | 1 | (none) | `fn_4_715A0` (StateClientNone.cpp) | CModeGame (from CSocketPS) |  | - |
+| 0x010c | 1 | (none) | `fn_4_715E8` (StateClientNone.cpp) | CModeGame |  | - |
+| 0x010d | 2 | (none) | `fn_4_33AA8` (SAccountPlayer.cpp) | MenuBackpackStrategy |  | 0x0220 |
+| 0x010e | 2 | u16@0x2, s32@0x4, u16@0x8 | `fn_4_33B28` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  | 0x01b0, 0x01dd, 0x0240, 0x0249 |
+| 0x010f | 2 | u16@0x2, s32@0x4, u16@0x8 | `fn_4_33E40` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  | 0x01b0, 0x01df, 0x020b, 0x0237, 0x0238, 0x023a |
+| 0x0110 | 2 | (none) | `fn_4_34380` (SAccountPlayer.cpp) | StateCCPShowGift |  | - |
+| 0x0111 | 2 | u16@0x2 | `fn_4_343A0` (SAccountPlayer.cpp) | AmiRingSingleCS | yes | 0x01b0, 0x01de, 0x01df, 0x023a, 0x0268 |
+| 0x0112 | 2 | u16@0x2 | `fn_4_344E0` (SAccountPlayer.cpp) | CMyPlayer_2 |  | 0x01f3, 0x020b, 0x0238 |
+| 0x0113 | 2 | (none) | `fn_4_3469C` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  | - |
+| 0x0114 | 2 | (none) | `fn_4_34C58` (SAccountPlayer.cpp) | CMyPlayer_2 (from AmiRingSingleCS) | yes | 0x0171, 0x0172, 0x021e, 0x023a, 0x023b, 0x023c |
+| 0x0115 | 2 | u16@0x2, s8@0x4 | `fn_4_347F4` (SAccountPlayer.cpp) | CMyPlayer_2 (from MIRingPCPeculiarCommand, MenuDirSelect_Strategy) | yes | - |
+| 0x0116 | 2 | u16@0x2, f32@0x4, s8@0x8, f32@0xc, f32@0x10, angle@0x14 | `fn_4_3380C` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) | yes | 0x0172, 0x018a, 0x01d7, 0x01dc, 0x021c, 0x021d, 0x02c5, 0x02cb, 0x02cc, 0x02cd, 0x02ce |
+| 0x0117 | 2 | u16@0x2, s32@0x4, u8[*(s32*)(p + 0x4)]@0x8 | `fn_4_3584C` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  | - |
+| 0x0118 | 2 | s32@0x4, s32@0x8, u8[*(s32*)(p + 0x8)]@0xc | `fn_4_358B4` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  | - |
+| 0x0119 | 2 | u16@0x2 | `fn_4_358E0` (SAccountPlayer.cpp) | AmiRingSingleCS | yes | 0x0268 |
+| 0x011a | 2 | u16@0x2 | `fn_4_359E8` (SAccountPlayer.cpp) | AmiRingSingleCS | yes | 0x0188, 0x0268 |
+| 0x011b | 2 | (none) | `fn_4_348A0` (SAccountPlayer.cpp) | StateCCPWaitTeleTransport |  | - |
+| 0x011c | 2 | u16@0x2, s32@0x4, u16@0x8 | `fn_4_34B1C` (SAccountPlayer.cpp) | StateCCPWaitTeleTransport (from MenuTeletalkStrategy) | yes | - |
+| 0x011d | 2 | (none) | `fn_4_35AD8` (SAccountPlayer.cpp) | - |  | - |
+| 0x011e | 2 | u16@0x2 | `fn_4_35AE4` (SAccountPlayer.cpp) | - |  | - |
+| 0x011f | 2 | s32@0x4 | `fn_4_34C00` (SAccountPlayer.cpp) | CMyPlayer_2, StateCCPWindMigration, unk_06F2E8, unk_06F7C0, unk_0704BC (from MenuShopStrategy) |  | - |
+| 0x0120 | 2 | s32@0x4, u8[*(s32*)(p + 0x4)]@0x8 | `fn_4_34C28` (SAccountPlayer.cpp) | CMyPlayer_2 |  | - |
+| 0x0121 | 2 | u16@0x2 | `fn_4_34F24` (SAccountPlayer.cpp) | MenuBondItem_Strategy (from CMyPlayer_2, TmiSpiral) |  | - |
+| 0x0122 | 2 | u16@0x2, u16@0x4 | `fn_4_35010` (SAccountPlayer.cpp) | MenuBondItem_Strategy |  | 0x0171 |
+| 0x0123 | 2 | s16@0x2, u16@0x4, u16@0x6, s32@0x8, u8[*(s32*)(p + 0x8)]@0xc | `fn_4_3506C` (SAccountPlayer.cpp) | StateCCPWaitTalk |  | 0x0171 |
+| 0x0124 | 2 | s8@0x2, u16[*(s8*)(p + 0x2)]@0x4, s32@0x18 | `fn_4_35288` (SAccountPlayer.cpp) | CMyPlayer_2 (from MenuShopBuyStrategy) |  | - |
+| 0x0125 | 2 | s8@0x2, u16[*(s8*)(p + 0x2)]@0x4, s32@0x18 | `fn_4_352BC` (SAccountPlayer.cpp) | CMyPlayer_2 (from MenuShopSellStrategy) |  | - |
+| 0x0126 | 2 | u8@0x2 | `fn_4_352F0` (SAccountPlayer.cpp) | - |  | - |
+| 0x0127 | 2 | u8@0x2 | `fn_4_35318` (SAccountPlayer.cpp) | - |  | - |
+| 0x0128 | 2 | s32@0x4 | `fn_4_35340` (SAccountPlayer.cpp) | - |  | - |
+| 0x0129 | 2 | s32@0x4 | `fn_4_35368` (SAccountPlayer.cpp) | MenuBackpackValuablesStrategy |  | 0x0238 |
+| 0x012a | 2 | u16@0x2 | `fn_4_353DC` (SAccountPlayer.cpp) | MenuItemKeeperValuablesStrategy |  | 0x0171, 0x0237 |
+| 0x012b | 2 | s32@0x4, u16@0x8 | `fn_4_3546C` (SAccountPlayer.cpp) | MenuBackpackDropStrategy |  | 0x020b, 0x0238 |
+| 0x012c | 2 | (none) | `fn_4_35514` (SAccountPlayer.cpp) | MenuWorldChargeSheetStrategy |  | - |
+| 0x012d | 2 | u16@0x2 | `fn_4_3553C` (SAccountPlayer.cpp) | CMyPlayer_2 |  | - |
+| 0x012e | 2 | (none) | `fn_4_35564` (SAccountPlayer.cpp) | MenuJintoriMemberStrategy |  | - |
+| 0x012f | 2 | (none) | `fn_4_3558C` (SAccountPlayer.cpp) | CModeGame |  | - |
+| 0x0130 | 2 | (none) | `fn_4_355AC` (SAccountPlayer.cpp) | CMyPlayer_2 |  | - |
+| 0x0131 | 2 | s32@0x4 | `fn_4_355E4` (SAccountPlayer.cpp) | - |  | 0x023a |
+| 0x0132 | 2 | s32@0x4 | `fn_4_3560C` (SAccountPlayer.cpp) | - |  | 0x01c3, 0x01f5 |
+| 0x0133 | 2 | u16@0x2, u32@0x4 | `fn_4_35784` (SAccountPlayer.cpp) | - |  | 0x0171, 0x0237 |
+| 0x0134 | 2 | u16@0x2 | - | - |  | - |
+| 0x0135 | 2 | u8@0x2 | `fn_4_35824` (SAccountPlayer.cpp) | - |  | 0x0217 |
+| 0x0136 | 2 | (none) | `fn_4_35AF0` (SAccountPlayer.cpp) | StateCCPMeditate |  | 0x01c3 |
+| 0x0137 | 2 | (none) | `fn_4_35B20` (SAccountPlayer.cpp) | - |  | - |
+| 0x0138 | 3 | u8@0x2, f32@0x4, f32@0x8, angle@0xc | `fn_4_2DA74` (SPlayer_2.cpp) | CCreature (from CControllablePlayer) |  | 0x018a |
+| 0x0139 | 3 | (none) | `fn_4_2DBF8` (SPlayer_2.cpp) | - |  | 0x0210, 0x0268 |
+| 0x013a | 3 | u8@0x2, f32@0x4, f32@0x8, angle@0xc | `fn_4_2DD88` (SPlayer_2.cpp) | CCreature (from CControllablePlayer) |  | 0x0188 |
+| 0x013b | 3 | (none) | `fn_4_2DF0C` (SPlayer_2.cpp) | - |  | - |
+| 0x013c | 3 | angle@0x4, u16@0x8 | `fn_4_2E074` (SPlayer_2.cpp) | CControllablePlayer (from StateCCPNormal) |  | 0x0188, 0x01a4, 0x020a |
+| 0x013d | 3 | (none) | `fn_4_2E134` (SPlayer_2.cpp) | CMyPlayer_2 (from AmiRingSingleCS, StateCCPMeditate, StateCCPShowGift, StateCCPWaitConnectHands, TmiSpiral) |  | 0x01fe |
+| 0x013e | 3 | u16@0x2 | `fn_4_2E1B0` (SPlayer_2.cpp) | - |  | 0x01ff |
+| 0x013f | 3 | s16@0x2, u16[*(s16*)(p + 0x2)]@0x4 | `fn_4_2E268` (SPlayer_2.cpp) | CMyPlayer_2 |  | 0x0200 |
+| 0x0140 | 3 | (none) | `fn_4_2E410` (SPlayer_2.cpp) | CMyPlayer_2 (from TmiSpiral) |  | 0x0202 |
+| 0x0141 | 3 | s16@0x2, u16[*(s16*)(p + 0x2)]@0x4 | `fn_4_2E334` (SPlayer_2.cpp) | CMyPlayer_2 (from TmiSpiral) |  | 0x0201 |
+| 0x0142 | 3 | (none) | `fn_4_2E498` (SPlayer_2.cpp) | CMyPlayer_2, StateCCPEvent (from TmiSpiral) |  | 0x01ae |
+| 0x0143 | 3 | u16@0x2, f32@0x4, f32@0x8 | `fn_4_2E514` (SPlayer_2.cpp) | CControllablePlayer |  | 0x0206 |
+| 0x0144 | 3 | (none) | `fn_4_2E930` (SPlayer_2.cpp) | StateCCPWaitTalk |  | 0x020e |
+| 0x0145 | 3 | u16@0x2 | `fn_4_2E994` (SPlayer_2.cpp) | CControllablePlayer (from StateCCPBindMenu) | yes | - |
+| 0x0146 | 3 | (none) | `fn_4_2EAD0` (SPlayer_2.cpp) | CControllablePlayer (from StateCCPBindMenu) | yes | - |
+| 0x0147 | 3 | u8@0x2 | `fn_4_2EA30` (SPlayer_2.cpp) | CControllablePlayer, StateCCPBindMenu | yes | - |
+| 0x0148 | 3 | angle@0x4 | `fn_4_2EB2C` (SPlayer_2.cpp) | CControllablePlayer | yes | - |
+| 0x0149 | 3 | u16@0x2, u16@0x4, u16@0x6, u16@0x8, u32@0xc | `fn_4_2EBC4` (SPlayer_2.cpp) | CMyPlayer_2 (from StateCCPWindMigration, TmiSpiral) | yes | - |
+| 0x014a | 3 | u16@0x2, u16@0x4, u16@0x6 | `fn_4_2EC70` (SPlayer_2.cpp) | CMyPlayer_2 (from TmiSpiral) | yes | - |
+| 0x014b | 3 | u8@0x2, u16@0x4, u16@0x6, u32@0x8 | `fn_4_2EDBC` (SPlayer_2.cpp) | CControllablePlayer, CMyPlayer_2 (from MenuBackpackFeatImbibeItemStrategy, StateCCPWindMigration, TmiSpiral) | yes | 0x025f |
+| 0x014c | 3 | (none) | `fn_4_2ED20` (SPlayer_2.cpp) | StateCCPWindMigration |  | 0x0262 |
+| 0x014d | 3 | (none) | `fn_4_2ED44` (SPlayer_2.cpp) | StateCCPMenuJintoriStatus |  | 0x0263 |
+| 0x014e | 3 | u16@0x2 | `fn_4_2ED64` (SPlayer_2.cpp) | CControllablePlayer | yes | 0x0212, 0x0213, 0x027a, 0x027c |
+| 0x014f | 3 | u16@0x2 | `fn_4_2EE9C` (SPlayer_2.cpp) | CNetPlayer | yes | - |
+| 0x0150 | 3 | (none) | `fn_4_2EF34` (SPlayer_2.cpp) | CNetPlayer, StateCCPBindMenu | yes | 0x01d7, 0x01dc, 0x0211 |
+| 0x0151 | 3 | (none) | `fn_4_2EF5C` (SPlayer_2.cpp) | CNetPlayer |  | 0x01d6, 0x01d7, 0x01da, 0x01dc, 0x0210, 0x0211, 0x0268 |
+| 0x0152 | 3 | (none) | `fn_4_2EF7C` (SPlayer_2.cpp) | StateCCPWaitConnectHands |  | 0x0210, 0x0268 |
+| 0x0153 | 3 | u8@0x2 | `fn_4_2EFA0` (SPlayer_2.cpp) | unk_0730C4 (from Menu_3, unk_072470, unk_072D60) |  | - |
+| 0x0154 | 3 | s32@0x4 | `fn_4_2EFAC` (SPlayer_2.cpp) | - |  | 0x01f9 |
+| 0x0155 | 3 | s32@0x4 | `fn_4_2F108` (SPlayer_2.cpp) | - |  | - |
+| 0x0156 | 3 | u8@0x2, u8@0x3 | - | - |  | - |
+| 0x0157 | 3 | u32@0x4 | `fn_4_2F1AC` (SPlayer_2.cpp) | - |  | - |
+| 0x0158 | 4 | u16@0x2 | `fn_4_2344C` (SCreature.cpp) | Balloon |  | 0x01ab |
+| 0x0159 | 4 | u16@0x2 | `fn_4_2346C` (SCreature.cpp) | Balloon, StateCCPEvent |  | 0x01ab, 0x0243 |
+| 0x015a | 4 | u16@0x2 | `fn_4_234B0` (SCreature.cpp) | CCreature (from CPlayer) |  | 0x018c, 0x01d7, 0x01dc |
+| 0x015b | 4 | u16@0x2 | `fn_4_234D4` (SCreature.cpp) | CControllablePlayer | yes | 0x0240 |
+| 0x015c | 4 | s8@0x2 | `fn_4_23550` (SCreature.cpp) | CNetPlayer |  | 0x01e0 |
+| 0x015d | 4 | s16@0x2 | `fn_4_23660` (SCreature.cpp) | - |  | 0x01f9 |
+| 0x015e | 4 | s16@0x2 | `fn_4_23714` (SCreature.cpp) | - |  | - |
+| 0x015f | 4 | s8@0x2 | `fn_4_2377C` (SCreature.cpp) | - |  | 0x0194 |
+| 0x0160 | 4 | u8[0x80]@0x2 | `fn_4_23840` (SCreature.cpp) | - |  | - |
+| 0x0162 | 5 | u16@0x2 | `fn_4_3B22C` (SThoughtBeing.cpp) | CThoughtBeing |  | - |
+| 0x0163 | 6 | u16@0x0, s16@0x2, s16@0x4, f32@0x8, f32@0xc, u8[0xd]@0x10 | - | - |  | - |
+| 0x0164 | 6 | u16@0x0, u16@0x2 | - | - |  | - |
+| 0x0166 | 7 | u16@0x2, s16@0x4 | `fn_4_5C4E4` (SZone.cpp) | - |  | - |
+| 0x0167 | 7 | u16@0x2 | `fn_4_5C594` (SZone.cpp) | - |  | - |
+| 0x0168 | 8 | (none) | `fn_4_6546C` (SSocketMS.cpp) | unk_083008 (from CModeGame) |  | 0x02e6 |
+| 0x0169 | 8 | (none) | `fn_4_65428` (SSocketMS.cpp) | unk_083008 |  | - |

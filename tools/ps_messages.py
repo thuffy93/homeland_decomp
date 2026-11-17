@@ -170,6 +170,47 @@ def host_sends():
     return out
 
 
+def host_replies(handlers, depth=3):
+    """For each host handler: the host->client IDs sent within `depth`
+    direct calls (virtual calls are not followed). {handler: set(ids)}"""
+    import glob
+    fb = {}
+    for f in glob.glob(f'{ROOT}/build/GHEE91/server/asm/server/*.s'):
+        for name, (_, body) in functions(open(f).read()).items():
+            fb[name] = body
+    calls = {n: {m.group(1) for m in (re.match(r'bl (\S+)$', l) for l in b) if m} for n, b in fb.items()}
+    def sent(L):
+        out = set()
+        for i, l in enumerate(L):
+            m = re.match(r'li r3, (0x[0-9a-f]+)$', l)
+            if not m:
+                continue
+            for x in L[i + 1:i + 20]:
+                if re.match(r'\S+ r3,', x) or x.endswith(':'):
+                    break
+                if x.startswith('bl '):
+                    if x == 'bl fn_4_6D3A8':
+                        out.add(int(m.group(1), 16))
+                    break
+        return out
+    sends_of = {}
+    out = {}
+    for h in handlers:
+        if h not in fb:
+            continue
+        seen, frontier = {h}, {h}
+        for _ in range(depth):
+            frontier = set().union(*(calls.get(x, set()) for x in frontier)) - seen
+            seen |= frontier
+        ids = set()
+        for x in seen:
+            if x not in sends_of:
+                sends_of[x] = sent(fb.get(x, []))
+            ids |= sends_of[x]
+        out[h] = ids
+    return out
+
+
 def host_mentions():
     """Fallback hint: host units that load the ID as any constant (IDs sent
     with a computed or earlier-loaded ID). Returns {value: {unit}}."""
@@ -283,6 +324,7 @@ def main():
     sunit = server_unit_of()
     senders = sends()
     cctx = client_context(senders)
+    hrep = host_replies(stbl[2::3])
     if md:
         print()
         print('## Client -> host')
@@ -294,8 +336,11 @@ def main():
         print('"waits" marks requests after which the client blocks in')
         print('`StateCCPWaitMessage` until the host answers: a host must always reply.')
         print()
-        print('| ID | kind | fields | host handler | sent from (callers) | waits |')
-        print('|---|---|---|---|---|---|')
+        print('"host sends" lists the host->client IDs the handler sends within three')
+        print('direct calls (virtual calls not followed; "-" may just mean that).')
+        print()
+        print('| ID | kind | fields | host handler | sent from (callers) | waits | host sends |')
+        print('|---|---|---|---|---|---|---|')
     for i in range(0, len(stbl), 3):
         mid = 0x100 + i // 3
         reader, handler = stbl[i + 1], stbl[i + 2]
@@ -320,10 +365,11 @@ def main():
         if callers:
             snd += ' (from ' + ', '.join(callers) + ')'
         rep = 'yes' if waits else ''
+        replies = ', '.join(f'{x:#06x}' for x in sorted(hrep.get(handler, ()))) or '-'
         desc = ', '.join(fields) or '(none)'
         kind = int(stbl[i], 16) >> 24
         if md:
-            print(f'| {mid:#06x} | {kind} | {desc} | {h} | {snd} | {rep} |')
+            print(f'| {mid:#06x} | {kind} | {desc} | {h} | {snd} | {rep} | {replies} |')
         else:
             print(f'C->S {mid:#06x} k{kind} {desc} -> {h} [{snd}]')
 
