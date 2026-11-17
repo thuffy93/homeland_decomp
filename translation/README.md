@@ -11,4 +11,8 @@ Work-in-progress English text for Homeland. The tools that apply it are describe
   - Locations ending in `=N` are overwritten in place, so the translation must be at most N bytes.
   - Done so far: everything around going online. That covers the network connection, Homeland search and filter, login and logout, every connection error message, memory card and disc messages, God-mode hosting, and status effects.
 
+- `cities.tsv`: the world-location picker's 2,845 place names, made by `tools/romaji.py cities DUMP.tsv translation/cities.tsv`.
+  - Hepburn romanization with no macrons, plus a City/Town/Village/Ward suffix. Prefectures are given by name, and the overseas regions in English.
+  - Apply it with `tools/relstr.py insert translation/code.tsv OUT/ --add translation/cities.tsv --iso ISO`.
+
 Line style: keep each line to about 40 half-width characters. Don't add lines beyond the original count. Keep `{FE:xx}` waits and the `▼ ▽ ★ ■` markers where they were. `ｻ…ｰ` are the font's quote brackets around key terms.
