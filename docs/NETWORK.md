@@ -332,7 +332,7 @@ client the host's address, which it then connects to (port 9003,
 | 0x18 | 0x2005 |
 | 0x1C | 0x2011 |
 | 0x20 | 0x2012 |
-| 0x24 | 0x2002 request world list |
+| 0x24 | stub returning 0 (`fn_3_7EDE8`); 0x2002 (`fn_3_7EDF0`) is called directly from `fn_3_7F8E4`-area code in `CSocketMS_2.cpp` |
 
 ## Client network objects
 
