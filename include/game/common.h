@@ -6,6 +6,7 @@
 // RGBA8 color. The constructor is out-of-line (fn_80007CF4).
 struct Color {
     u8 r, g, b, a;
+    Color() {}
     Color(u8 r, u8 g, u8 b, u8 a);
 };
 

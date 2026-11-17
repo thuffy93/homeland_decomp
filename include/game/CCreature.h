@@ -38,6 +38,7 @@ public:
     void SetScale3(f32 x, f32 y, f32 z); // fn_3_8E1C8 (placeholder)
     int GetWeaponKind(); // fn_3_90C6C (placeholder)
     void SetGlow(f32 strength); // fn_3_8E454 (placeholder)
+    void SetColor(int on, const Color* color); // fn_3_18CF4 (placeholder)
 
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ // vtable
@@ -170,6 +171,7 @@ public:
     Vec3 GetPosition();                         // fn_3_20E94 (placeholder)
     void StopMotionEffect();                    // fn_3_219F8 (placeholder)
     void OnLanded();                            // fn_3_2A9B0 (placeholder)
+    void Knockback(int a, int frames, f32 distance, f32 power); // fn_3_248F4 (placeholder)
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;
