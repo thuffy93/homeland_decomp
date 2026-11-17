@@ -42,7 +42,24 @@ The disc still contains the developers' CVS metadata (`CVS/`, `movie/CVS/`, …)
 
 `tools/allbin.py` lists and extracts entries straight from the ISO (`info`, `list [--csv]`, `extract OUTDIR [--raw | --split] [--ids …]`). Concatenating the raw entries reproduces `all.bin` byte for byte, apart from 4 trailing zero bytes after the last entry.
 
-Rebuilding `all.bin` changes the offsets, so a repacker must also rewrite `lbl_800E52D4` in `main.dol`.
+Rebuilding `all.bin` changes the offsets, so the offset table `lbl_800E52D4` in `main.dol` must be rewritten too. `tools/allbin.py` does both:
+
+- **`repack REPLACE_DIR OUT_ALLBIN OUT_DOL`** writes loose files.
+- **`build-iso REPLACE_DIR OUT_ISO`** copies the disc and writes the new `all.bin` in place if it fits. Otherwise it goes into the free space, about 597 MB, between the FST and the first file at 0x23B8F974. It also updates the FST entry and patches the table in `main.dol`.
+- **Replacements** are files named `<id>.<ext>` holding the entry as stored. A COMP entry needs COMP data.
+
+**Checks so far:**
+- With no replacements, the output ISO is byte-identical to the original.
+- With replacements, a script check confirmed every entry and found no other byte changes, both in place and moved.
+- **Tested in Dolphin (2026-11-16)** with `all.bin` moved to 0x1A0000: 31,155 dialogue strings across 434 scripts were rewritten, and the edited text displayed in game.
+
+Translation pipeline:
+
+```
+tools/cndy.py dump work/ --iso ISO                # edit work/strings.tsv
+tools/cndy.py insert work/strings.tsv repl/ --iso ISO
+tools/allbin.py --iso ISO build-iso repl/ out.iso
+```
 
 ### Contents by magic
 
@@ -116,7 +133,7 @@ chunk: u32 name, parent, f0c; nA, u32[nA]; nB, {sym, argc, code_off}[nB];
 - A string is `((base + strs_offset) << 2) | 3`. Strings appear only as op 0x01 operands and in the 0x13–0x15 arrays.
 - Ids at or above 1000000 refer to the current script. Lower ids refer to the global script, which is loaded into a fixed slot and uses base 0 (entries 14753 and 14754).
 
-**Repacking text** therefore needs no code changes. Rebuild `strs`, rewrite each string value with its new offset, and update `str_count` and `str_size`. Chunk sizes, jumps and method offsets stay valid. `tools/cndy.py insert` does this. It was tested by rewriting every string in all 654 scripts (longer, shorter, with tags and newlines), then re-parsing and re-dumping. It has **not been tested in-game yet**.
+**Repacking text** therefore needs no code changes. Rebuild `strs`, rewrite each string value with its new offset, and update `str_count` and `str_size`. Chunk sizes, jumps and method offsets stay valid. `tools/cndy.py insert` does this. It was tested by rewriting every string in all 654 scripts (longer, shorter, with tags and newlines), then re-parsing and re-dumping. It has been confirmed in Dolphin: edited dialogue displays in game.
 
 Text uses two control codes outside Shift-JIS, each followed by one argument byte. `tools/cndy.py` writes them as `{FE:xx}` / `{FD:xx}`:
 
@@ -149,7 +166,7 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 | COMP decompressor | `tools/comp.py` |
 | COMP compressor | Not written. Output that uses only literals should be accepted. |
 | all.bin extractor | `tools/allbin.py` |
-| all.bin repacker (with main.dol offset rewrite) | Not written |
+| all.bin repacker (with main.dol offset rewrite) | `tools/allbin.py repack` / `build-iso` |
 | COMP sub-archive splitter | `tools/allbin.py extract --split` |
 | CNDY text dumper | `tools/cndy.py dump OUTDIR` (per-script `.txt` plus `strings.tsv`) |
 | CNDY text reinsertion (any length) | `tools/cndy.py insert TSV OUTDIR` |
