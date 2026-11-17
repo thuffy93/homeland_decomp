@@ -15,12 +15,6 @@ void fn_80029D18(int sound);   // play a system sound (main.dol)
 void fn_800318A8();            // (main.dol)
 }
 
-// The local player (CMyPlayer.cpp). Placeholder names.
-class CMyPlayer : public CControllablePlayer {
-public:
-    void OnHPZero(); // fn_3_2FFE8
-};
-CMyPlayer* ToMyPlayer(CControllablePlayer* player); // fn_3_322B4: hangs unless kind 0x4011
 void ResetPlayerView();                             // fn_3_28E9C
 
 // Menu window frame parts (AmiRingSingleCS.cpp; also used by CMyPlayer's

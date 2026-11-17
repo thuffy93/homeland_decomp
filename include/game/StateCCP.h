@@ -65,6 +65,7 @@ public:
     u8 IsBusy();           // fn_3_33F18, in CPlayer.cpp (placeholder)
     u8 CanWalk();          // fn_3_1AE24 (placeholder)
     int GetInputMode();    // fn_3_1C30C (placeholder)
+    void UseTechnique(int technique, const int* cls, CCreature* target, int arg); // fn_3_1DC68 (placeholder)
 
     // Player virtuals after CCreature's (slots 0xA0-0x12C). Placeholders.
     virtual void VA0();
@@ -115,6 +116,17 @@ public:
     /* 0x444 */ u8 unk444[0x2A4];
     /* 0x6E8 */ void* mMenu; // the menu system (main.dol), placeholder
 };
+
+// The local player's own class (CMyPlayer.cpp). Placeholder names.
+class CMyPlayer : public CControllablePlayer {
+public:
+    void OnHPZero(); // fn_3_2FFE8
+    void UseItemTechnique(CControllablePlayer* owner, struct CItem* item, int a, int choice); // fn_3_2D1F0
+
+    /* 0x6EC */ u8 unk6EC[0x98];
+    /* 0x784 */ void* mRemoteMenu; // menu system used for another player's request
+};
+CMyPlayer* ToMyPlayer(CControllablePlayer* player); // fn_3_322B4: hangs unless kind 0x4011
 
 // An action state of the local player (CControllablePlayer.cpp). GetId
 // identifies the state (0 by default); e.g. 8 = StateCCPWaitMessage, which
