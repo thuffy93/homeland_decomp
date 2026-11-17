@@ -104,7 +104,8 @@ marked as such. Names in *italics* are placeholders (no RTTI).
 
 All multi-byte fields are big-endian. Every packet starts with a 16-bit
 **checksum**: XOR all 32-bit big-endian words of the bytes after the
-checksum (a trailing partial word is XORed bytewise into the top bytes),
+checksum (each leftover byte when the length is not a multiple of 4 is
+XORed into the top byte of the accumulator),
 fold to 16 bits (`hi ^ lo`), then byte-swap.
 
 - **Client hello** (`mpsCipherManager` vtable 0xC, `fn_3_A6894`), encrypted
@@ -135,6 +136,55 @@ the fields.
   game message IDs; whether the bitmap selects encryption or validity is
   still open.
 
+## Framing
+
+Established from the mps library (client `mtStreamOutputBuffer.cpp` and
+`mpsClientCipherManager.cpp`); implemented by `tools/msserver.py`.
+
+- **Transport:** TCP. `fn_3_A7244` sends from the session's send ring and
+  `fn_3_A6EFC` receives into its receive ring, at most 0x2000 bytes per call.
+- **Frames:** `u16 length` (big-endian) then `length` bytes of body
+  (`fn_3_A81F4` writes them, `fn_3_A7DCC` reads them; a length of 0 or above
+  the buffer size is an error).
+- **Body:** a per-session header of `+0x80` bytes (config field +0x10: 2 for
+  the world-host session, 0 for the master-server session), then a
+  `u16 outer id`:
+
+  | Outer ID | Direction | Content |
+  |---|---|---|
+  | 0x34 | client -> server | hello, encrypted with the handshake key |
+  | 0x35 | server -> client | handshake reply, handshake key |
+  | 0x36 | client -> server | confirm: `u16 checksum, u16 n, n bytes session key`, handshake key |
+  | 0x30 | both | encrypted data packet (client key outgoing, session key incoming) |
+  | 0x31 | client -> server | random filler bytes (sent after data when a flag is set) |
+  | registered game IDs | both | **sent unencrypted**: `mpsEndSend` (`fn_3_A0B54`) skips encryption when the message ID is in the registered-ID bitmap |
+
+  The 0x35 reply's checksum covers `n1, key1, n2, key2, seq`. The client
+  checks the echoed key, installs the session key, sets its last accepted
+  sequence to `seq - 1`, and answers with 0x36.
+- **Which traffic is encrypted:** both sessions have encryption enabled
+  (config byte +0x00 = 1, main.dol `0x804D9564` and `0x804D956C`). Only the
+  world-host session has the 486-ID table, so in-game messages with those
+  IDs travel in plain text. Everything on the master-server session is
+  wrapped in 0x30.
+- **Keepalive:** the communication module also queues a raw 2-byte body
+  (`u16 2`, `fn_3_A6DE4` via `fn_3_ABAB4`) on a timer, outside the cipher.
+- **Tables:** the decoded Blowfish tables equal the standard pi-derived
+  constants with every byte +1 (mod 256), checked against the client's data;
+  `tools/msserver.py` computes them, so it needs no game files.
+
+Master-server reply layouts the stub relies on:
+
+| ID | Reply fields (client handler) |
+|---|---|
+| 0x2000 | s8 result, s32, data[16], u8, s8, s32 len + string, s32 len + string (`7EF4C`) |
+| 0x2002 | s8 result, s8 world count (stored at +0x19C; 0 completes at once), u32 (`7F288`); then one 0x2003 per world, at most about 50 |
+| 0x2006 | s8 result, u32 host IPv4, u32 (`7F568`) |
+
+Strings sent by the master server are an s32 length followed by
+NUL-terminated bytes. Strings written by the GameCube (`mtNetStream`
+slot 0x2C) are NUL-terminated with no length.
+
 ## Endpoints
 
 | What | Address | Used by |
@@ -146,8 +196,9 @@ The socket class names fit this: `CSocketMS`/`SSocketMS` (Master Server)
 and `CSocketPS` (presumably Play Server, the world host). The TCP/IP stack
 is ACCESS's AVE-TCP from Nintendo's GameCube Network SDK ("avetcp.a
 Ver.1.27"), linked into main.dol, with PPP (modem) support alongside
-Ethernet. Its functions are not named yet, so the transport (TCP or UDP)
-is still unconfirmed.
+Ethernet. Its functions are not named yet, but the mps code shuts sockets
+down (modes 1 and 2) and checks connection states, so the transport is
+**TCP** (see "Framing" below).
 
 ## Master-server messages (client side)
 
@@ -366,16 +417,19 @@ sockets.
 
 ## Open questions
 
-- Framing below the encrypted packets (`mpsSendBuffer`, `mpsReceiveBuffer`,
-  `mtNetStream*`): transport (TCP or UDP), length prefixes, and whether
-  several messages share one packet.
-- Byte order inside the Blowfish key schedule (verify against a capture or
-  by emulation).
-- The message ID table and handlers (`CSocketPS.cpp`, `SSocketMS*.cpp`).
-- Field meanings for the master-server messages (both tables above give
-  only types). Next sources: the callers of the `SSocketMS` send functions,
-  and the client's world-list UI that consumes 0x2003.
-- The master-server protocol: how a host registers its world and how a
-  client gets the world list (client `unk_089E14.cpp`, `CSocketMS*.cpp`;
-  server `SSocketMS*.cpp`). With direct-IP mode, a client can skip the
-  master server and connect straight to a host on port 9003.
+- Not yet tested against a real client: `tools/msserver.py` implements the
+  protocol as read from the code. The Blowfish core matches the standard
+  test vectors, and the tables, half-word byte swap, padding and checksum
+  were each checked against the assembly, but nothing has talked to a
+  GameCube yet.
+- Login reply semantics (the meaning of the s32, the 16-byte block and the
+  two strings), and the result codes the client accepts.
+- 0x2004, 0x2005, 0x2007-0x2009, 0x200F-0x2016, 0x201B and 0x701D: field
+  meanings, and whether the host or client stalls without a real answer.
+- 0x2010 (the one message the master server starts): when it is expected,
+  and what its s32 and u16 are.
+- The join token (+0x16 of a world-list entry) and the second u32 of the
+  0x2006 reply.
+- Whether the comm-level keepalive (`u16 2`) must be answered.
+- The world-host session (port 9003): the 2-byte per-frame header, and the
+  game message handlers (`CSocketPS.cpp`, server side).
