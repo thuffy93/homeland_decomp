@@ -1,7 +1,5 @@
 // The "exchange life" feat (alone and client): a shot from the target to
 // the caster and one back.
-// Matches (3/3); kept NonMatching until main.dol names fn_80017D98
-// (operator new(u32, int)) so the link resolves __nw__FUli.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 

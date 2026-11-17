@@ -5,7 +5,7 @@
 
 class CCreature;
 
-// Global allocator taking a heap/arena ID (main.dol fn_80017D98).
+// Global allocator taking a heap/arena ID (main.dol 0x80017D98).
 void* operator new(u32 size, int heap);
 
 // How an effect looks (0x14 bytes); usually copied from a file-static
