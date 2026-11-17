@@ -316,6 +316,13 @@ def handle(lobby, conn, payload):
         # Result codes 21/23 set it to 3/4 with two message strings.
         status = 1 if role else 0
         out.append(Writer(0x2000).s8(0).s32(acct).data(blob).u8(0).s8(status).string('').string('').b)
+        if role:
+            # After login the host waits up to 10 s (main.dol 0x804D9580) for
+            # the master server to send 0x2010 (unk_0E1864 fn_4_E2E34 polls
+            # ISocketMS slot 0x24 = "0x2010 received"); otherwise error 1050.
+            # It echoes the s32 and u16 back.
+            conn.ping_token = random.randint(1, 0x7FFFFFFF)
+            out.append(Writer(0x2010).s8(0).s32(conn.ping_token).u16(0).b)
     elif mid == 0x2001:
         cont, ip, name, loc, delay = r.s8(), r.u32(), r.cstr(), r.s16(), r.s8()
         pw, comment, players, guidance, rep, ver = r.cstr(), r.cstr(), r.s8(), r.s32(), r.s8(), r.u8()
@@ -337,6 +344,10 @@ def handle(lobby, conn, payload):
         # fn_3_8A474), then drops this connection. Point it back at ourselves.
         log(f'matching-server request -> {ip_str(conn.local_ip)}:{conn.local_port}')
         out.append(Writer(0x2009).s8(0).u32(conn.local_ip).u16(conn.local_port).b)
+    elif mid == 0x2010:
+        tok, val = r.s32(), r.u16()
+        ok = tok == getattr(conn, 'ping_token', None)
+        log(f'0x2010 echo from host: {tok} {val} ({"matches" if ok else "unexpected"}), no reply')
     elif mid == 0x0002:
         # keepalive the host sends when its connection is idle
         # (mpsPlayerServerSystem fn_4_ECD4C); answer in kind
