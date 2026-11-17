@@ -7,9 +7,6 @@
 extern "C" {
 double cos(double x);
 double sin(double x);
-// TFHReference load/skip (unk_80042580).
-void fn_800425C8(TFHReference* ref, DataStream* stream);
-void fn_80042634(u32* size, DataStream* stream);
 }
 
 f32 TFHFCurve::Evaluate(TFHFCurveData* data, TFHFCurveState* state, f32 time) {
@@ -116,11 +113,11 @@ f32 TFHFCurve::Evaluate(TFHFCurveData* data, TFHFCurveState* state, f32 time) {
 }
 
 void TFHFCurve::Load(DataStream* stream, u32* heap) {
-    fn_800425C8(&mRef, stream);
+    mRef.Load(stream, heap);
 }
 
 void TFHFCurve::CalcSize(u32* size, DataStream* stream) {
-    fn_80042634(size, stream);
+    TFHReference::CalcSize(size, stream);
 }
 
 void TFHFCurve::CalcDataSize(u32* size, DataStream* stream) {

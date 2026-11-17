@@ -5,8 +5,8 @@
 
 // TFH "substance" nodes: the per-instance objects a TFHNode creates with
 // CreateInstance. Class names come from their RTTI; method and member names
-// are guesses. TFHSubstNode's out-of-line virtuals are in unk_80039F94,
-// which owns its vtable.
+// are guesses. TFHSubstNode has no key function: its vtable and inline
+// virtuals are weak, and the kept copies are the first ones (unk_80039F94).
 class TFHSubstNode : public TFHBase {
 public:
     static void operator delete(void*) {
@@ -17,11 +17,14 @@ public:
     virtual ~TFHSubstNode() {}
     virtual u32 GetId() = 0;
     virtual void Update() = 0;
-    virtual void Vfunc14(void* owner);
-    virtual void Vfunc18(void* arg);
-    virtual void Vfunc1C(void* arg, u32 id);
-    virtual void Vfunc20();
-    virtual void Vfunc24();
+    virtual void Vfunc14(void* owner) {}
+    virtual void Vfunc18(void* arg) {}
+    virtual void Vfunc1C(void* arg, u32 id) {}
+    virtual void Vfunc20() {
+        Vfunc24();
+        mFlags &= ~2;
+    }
+    virtual void Vfunc24() {}
 
     // Shared "set up successfully" flag. It is a real one-byte object in
     // .sdata2 (first emitted in unk_8003F5BC), so mwcc reloads it every time.
@@ -33,10 +36,6 @@ public:
     /* 0x4 */ u8 mFlags; // bit 0: set up successfully
     /* 0x5 */ u8 mType;  // the source node's type
 };
-
-struct TFHRef;
-struct TFHRefTable;
-extern "C" void* fn_80042580(TFHRef* ref, TFHRefTable* table, u32 id);
 
 // One f-curve bound to the object it animates, with its playback state
 // (unk_80042738).
@@ -84,5 +83,44 @@ public:
     /* 0x14 */ f32 mSpeed;
     /* 0x18 */ bool mLoop;
 };
+
+// Substances of the model's scene nodes; mOwner is the model instance.
+class TFHSubstNodeModel : public TFHSubstNode {
+public:
+    TFHSubstNodeModel(TFHModelSubstance* owner) : mOwner(owner) {}
+    virtual ~TFHSubstNodeModel() {}
+
+    /* 0x8 */ TFHModelSubstance* mOwner;
+};
+
+class TFHSubstNodeConstraint : public TFHSubstNodeModel {
+public:
+    TFHSubstNodeConstraint(TFHModelSubstance* owner) : TFHSubstNodeModel(owner) {}
+    virtual ~TFHSubstNodeConstraint() {}
+    virtual void Vfunc28() = 0;
+    virtual void Vfunc2C() = 0;
+    virtual void Vfunc30() = 0;
+};
+
+// One per TFHNodeConstraint* class (unk_80043010 .. unk_800442F8).
+#define TFH_SUBST_NODE_CONSTRAINT(name, node)                              \
+    class name : public TFHSubstNodeConstraint {                           \
+    public:                                                                \
+        name(node* n, u32* heap, TFHModelSubstance* owner);                \
+        virtual u32 GetId();                                               \
+        virtual void Update();                                             \
+        virtual void Vfunc28();                                            \
+        virtual void Vfunc2C();                                            \
+        virtual void Vfunc30();                                            \
+                                                                           \
+        /* 0x0C */ node* mNode;                                            \
+        /* 0x10 */ void* mTarget;                                          \
+    };
+
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintAim, TFHNodeConstraintAim)
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintChild, TFHNodeConstraintChild)
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintOrient, TFHNodeConstraintOrient)
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintPoint, TFHNodeConstraintPoint)
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintScale, TFHNodeConstraintScale)
 
 #endif

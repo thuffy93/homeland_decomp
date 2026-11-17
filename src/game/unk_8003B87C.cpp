@@ -74,7 +74,7 @@ void TFHNodeAnimation::CalcInstanceSize(u32* heap) {
     TFHSubstNodeAnimation::CalcSize(heap, this);
 }
 
-void* TFHNodeAnimation::CreateInstance(u32* heap) {
+void* TFHNodeAnimation::CreateInstance(u32* heap, TFHModelSubstance* owner) {
     TFHSubstNodeAnimation* inst = new (heap) TFHSubstNodeAnimation(this, heap);
     if (inst != 0 && !(inst->mFlags & 1)) {
         inst->~TFHSubstNodeAnimation();

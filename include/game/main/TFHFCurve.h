@@ -26,6 +26,20 @@ public:
     virtual ~TFHBase() {}
 };
 
+// The objects a TFHReference resolves into. Placeholder layout.
+struct TFHRefTable {
+    /* 0x0 */ u8 _0[8];
+    /* 0x8 */ void** mItems;
+    /* 0xC */ u32 mCount;
+
+    void* Get(u32 i) const {
+        if (!(i < mCount)) {
+            while (true) {}
+        }
+        return mItems[i];
+    }
+};
+
 // Reference to another TFH object by (id, index); see unk_80042580.
 class TFHReference : public TFHBase {
 public:
@@ -33,6 +47,10 @@ public:
     static void operator delete(void*) {
         while (true) {}
     }
+
+    void* Resolve(TFHRefTable* table, u32 id);
+    void Load(DataStream* stream, u32* heap);
+    static void CalcSize(u32* size, DataStream* stream);
 
     /* 0x4 */ u32 mId;
     /* 0x8 */ u32 mIndex;
