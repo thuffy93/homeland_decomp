@@ -227,9 +227,28 @@ public:
 class TFHNodeTexture : public TFHNode {
 public:
     TFHNodeTexture();
+    virtual ~TFHNodeTexture();
     TFH_NODE_METHODS
 
-    /* 0x0C */ u8 _0C[0x4C - 0xC];
+    /* 0x0C */ u32 m0C;
+    /* 0x10 */ u32 m10;
+    /* 0x14 */ u32 m14;
+    /* 0x18 */ u32 m18;
+    /* 0x1C */ u32 m1C;
+    /* 0x20 */ u32 m20;
+    /* 0x24 */ u32 mPaletteCount;
+    /* 0x28 */ u32 mImageRows;  // image size = mImageRows * mImagePitch
+    /* 0x2C */ u32 mImagePitch;
+    /* 0x30 */ u8* mImage;      // in the second (texture) heap
+    /* 0x34 */ u32 m34;
+    /* 0x38 */ u32 mPaletteEntries; // 16-bit entries
+    /* 0x3C */ u32 mPaletteStride;  // palette size rounded up to 32 bytes
+    /* 0x40 */ u8* mPalettes;       // in the second (texture) heap
+    /* 0x44 */ u16 mWidth;
+    /* 0x46 */ u16 mHeight;
+    /* 0x48 */ u8 m48;
+    /* 0x49 */ u8 m49;
+    /* 0x4A */ u8 m4A;
 };
 
 class TFHNodeTransform : public TFHNode {

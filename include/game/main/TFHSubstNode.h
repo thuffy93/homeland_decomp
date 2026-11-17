@@ -203,6 +203,22 @@ public:
     /* 0x0C */ u8 _0C[0x30 - 0xC];
 };
 
+class TFHSubstNodeTexture : public TFHSubstNodeModel {
+public:
+    TFHSubstNodeTexture(TFHNodeTexture* node, u32* heap, TFHModelSubstance* owner)
+        : TFHSubstNodeModel(owner), mNode(node), m3C(0xFFFFFFFF), m40(0xFFFFFFFF) {
+        mType = mNode->mType;
+        SetReady();
+    }
+    virtual u32 GetId();
+    virtual void Update();
+
+    /* 0x0C */ TFHNodeTexture* mNode;
+    /* 0x10 */ u8 _10[0x3C - 0x10];
+    /* 0x3C */ u32 m3C;
+    /* 0x40 */ u32 m40;
+};
+
 // Placeholder: the real base is TFHSubstNodeMaterial (vtable kept in
 // unk_8003E6B8).
 class TFHSubstNodeMaterialStandard : public TFHSubstNodeModel {
