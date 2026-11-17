@@ -158,6 +158,7 @@ public:
     void SetExpression(int a, int b);           // fn_3_248AC (placeholder)
     Vec3 GetPosition();                         // fn_3_20E94 (placeholder)
     void StopMotionEffect();                    // fn_3_219F8 (placeholder)
+    void OnLanded();                            // fn_3_2A9B0 (placeholder)
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;
