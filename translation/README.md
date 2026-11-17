@@ -20,4 +20,8 @@ Work-in-progress English text for Homeland. The tools that apply it are describe
   - Apply it with `--add translation/game.tsv` in the same `relstr.py insert` command.
 - `GLOSSARY.md`: the established terms and formatting rules. Follow it when adding or changing translations.
 
+- `banners.tsv`: the 137 area-name banners (entry, image, Japanese, English). Render them with `tools/banner.py batch translation/banners.tsv OUT/ --iso ISO`.
+- `maplabels.tsv`: the 34 minimap tiles' place-name bubbles (entry, label, bounding box, Japanese, English; `(same as N)` rows reuse tile N's text). Render them with `tools/maplabels.py apply translation/maplabels.tsv OUT/ --iso ISO`.
+  - Put the resulting `.tpl` files in build-iso's REPLACE_DIR alongside the script `.cndy` files.
+
 Line style: keep each line to about 40 half-width characters. Don't add lines beyond the original count. Keep `{FE:xx}` waits and the `▼ ▽ ★ ■` markers where they were. `ｻ…ｰ` are the font's quote brackets around key terms.
