@@ -1,19 +1,13 @@
-// main.dol 0x8003B73C-0x8003B87C: load and skip the 4-byte field at +4 of a
-// TFH object. fn_8003B73C is the slot at +0xC of TFHNode's vtable (0x801716BC,
-// in unk_8003B87C), so this is probably TFHNode's (or TFHBase's) loader. The
-// third argument the callers pass is unused. Names stay at their addresses
-// until the classes are worked out.
-#include "game/main/DataStream.h"
+// main.dol 0x8003B73C-0x8003B87C: TFHNode::Load and CalcSize, which read and
+// skip the node id. Load is TFHNode's key function, so this unit owns the
+// TFHNode vtable and RTTI; the inline destructor it emits is a weak copy of
+// the one at 0x8003AD14 (unk_8003AC5C) and is dropped at link.
+#include "game/main/TFHNode.h"
 
-struct TFHObjectHead {
-    /* 0x0 */ void* mVtable;
-    /* 0x4 */ u32 mId;
-};
-
-extern "C" void fn_8003B73C(TFHObjectHead* obj, DataStream* stream) {
-    stream->Read(&obj->mId, 4);
+void TFHNode::Load(DataStream* stream, u32* heap) {
+    stream->Read(&mId, 4);
 }
 
-extern "C" void fn_8003B778(TFHObjectHead* obj, DataStream* stream) {
+void TFHNode::CalcSize(u32* size, DataStream* stream) {
     stream->Seek(4, 0);
 }

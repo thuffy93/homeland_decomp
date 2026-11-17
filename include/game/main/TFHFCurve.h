@@ -13,9 +13,15 @@
 // TFHFCurveMaterialTexture (which add the index of the channel they drive).
 
 // Root of the TFH object classes. Its operator delete (unk_80032A70) frees
-// to the game heap.
+// to the game heap. Loaded objects are placement-constructed in a load heap
+// (a bump pointer) with new (heap) T.
 class TFHBase {
 public:
+    static void* operator new(unsigned long size, u32* heap) {
+        void* p = (void*)*heap;
+        *heap += size;
+        return p;
+    }
     static void operator delete(void* p);
     virtual ~TFHBase() {}
 };
@@ -23,6 +29,7 @@ public:
 // Reference to another TFH object by (id, index); see unk_80042580.
 class TFHReference : public TFHBase {
 public:
+    TFHReference() : mId(0xFFFFFFFF), mIndex(0xFFFFFFFF) {}
     static void operator delete(void*) {
         while (true) {}
     }
@@ -104,6 +111,10 @@ public:
 
 class TFHFCurveStandard : public TFHFCurve {
 public:
+    TFHFCurveStandard() {
+        mData.mCount = 0;
+        mData.mKeys = 0;
+    }
     virtual ~TFHFCurveStandard();
     virtual u32 GetStateSize() const { return 0x34; }
     virtual void InitState(TFHFCurveState* state) const { state->Reset(); }
