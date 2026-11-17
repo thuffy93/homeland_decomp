@@ -75,6 +75,7 @@ public:
     ActionTarget& operator=(const ActionTarget& o); // CCreature.cpp
     void Apply(CCreature* actor, int frame, const ActionParam* param); // CAbio_2.cpp
     void Trigger(CCreature* actor);                                     // fn_3_DA94 (placeholder)
+    u8 IsHit();                                                         // fn_3_DA70 (placeholder)
     u16 GetId() const { return mId; }
 
     /* 0x00 */ int mKind;

@@ -21,7 +21,7 @@ void MotionStateCCFeatUnfailingAttack::Enter(CCreature* owner) {
     if (owner->mType & 0x10) {
         owner->mModel->EffectOn();
     }
-    owner->SetMotionEnd(mPlayer.GetEndFrame());
+    owner->PlayAttackSound(mPlayer.GetEndFrame());
     owner->SetFlagPair(1, 1);
 }
 

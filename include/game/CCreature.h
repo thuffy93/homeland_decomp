@@ -8,6 +8,23 @@ extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 
 class CCreature;
 
+// Placeholder shapes of what CCreature's virtuals return.
+struct CreatureWeapon {
+    /* 0x0 */ u16 mItem; // item ID, 0 = bare hands
+};
+struct CreatureStatus {
+    /* 0x0 */ u8 unk0[0xB];
+    /* 0xB */ u8 mState; // 0x21 = normal (placeholder)
+};
+
+// Item table (0x18 bytes per item, by item ID - 1). Placeholder names.
+struct ItemInfo {
+    /* 0x00 */ u8 unk0[3];
+    /* 0x03 */ u8 mWeaponKind;
+    /* 0x04 */ u8 unk4[0x14];
+};
+extern ItemInfo gItemTable[];
+
 // A creature's 3D model (creature+0x300). Placeholder names.
 // The vtable pointer is at +8.
 class CreatureModel {
@@ -16,6 +33,7 @@ public:
     void EffectOff(); // fn_3_92BF4
     void SetScale(f32 scale); // fn_3_8E15C (placeholder)
     void SetScale3(f32 x, f32 y, f32 z); // fn_3_8E1C8 (placeholder)
+    int GetWeaponKind(); // fn_3_90C6C (placeholder)
 
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ // vtable
@@ -115,7 +133,11 @@ public:
     Balloon* GetBalloon();       // fn_3_1F8FC
     u16 GetId() const { return mId; }
     void StartEffect(const EffectParam* param); // fn_3_24678
-    void SetMotionEnd(int frame);               // fn_3_462DC (placeholder)
+    // Plays the weapon swing sound, `frame` frames from now plus the
+    // weapon's own delay (MotionStateCCAttack.cpp).
+    void PlayAttackSound(int frame);
+    u8 UseAltSwing();                           // fn_3_8738C (placeholder)
+    void StartAttack(int swing, CCreature* target); // fn_3_23A9C (placeholder)
     void SetFlagPair(int a, int b);             // fn_3_231CC (placeholder)
     void SetExpression(int a, int b);           // fn_3_248AC (placeholder)
     Vec3 GetPosition();                         // fn_3_20E94 (placeholder)
@@ -161,9 +183,10 @@ public:
     virtual void V38();
     virtual void V3C();
     virtual void V40();
-    virtual void V44();
+    virtual struct CreatureWeapon* GetWeapon(); // slot 0x44 (placeholder)
     virtual void V48();
     virtual int V4C();
+    virtual struct CreatureStatus* GetStatus(); // slot 0x50 (placeholder)
     /* 0x058 */ CreatureReaction mReaction;
     /* 0x088 */ CreatureMover mMover;
     /* 0x089 */ u8 unk89[0x19];
