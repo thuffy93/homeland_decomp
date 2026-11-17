@@ -1,17 +1,17 @@
 # Translation map
 
-This page lists where Homeland's player-facing Japanese text lives, how much there is, and what is needed to change each kind. It is based on surveys of the GHEE91 (r3) disc made on 2026-11-16. Disc formats are described in [disc_layout.md](disc_layout.md).
+This page lists where Homeland's player-facing Japanese text lives, how much there is, and what is needed to change each kind. It is based on surveys of the GHEE91 (r3) disc made on 2026-11-16. The work it planned is done: see [Status](#status) for what was translated and how to build the English disc. Disc formats are described in [disc_layout.md](disc_layout.md).
 
 ## Summary
 
 | Where | Amount (unique) | r3 coverage | Status |
 |---|---|---|---|
-| CNDY event scripts in `all.bin` (NPC/event dialogue) | 42,408 strings | ~200 lines | **Editable at any length.** Confirmed in Dolphin. |
-| Code module data, RELs: names, descriptions, menus, messages | 5,380 strings | ~157 strings (3%) | **Editable at any length** (`tools/relstr.py`). Confirmed in Dolphin. |
-| Code module data, `main.dol`: chat words, system/connect messages | ~335 strings / 6 KB | ~42 | Needs a DOL string tool |
-| Textures with drawn-in Japanese | ~178 images (~135 unique) | none | Needs a TPL encoder |
-| Movies (`movie/*.h4m`) | unknown | none | No decoder here; no public encoder |
-| `netcfg.dol` (Nintendo network setup app) | ~174 strings | none | Out of scope unless wanted |
+| CNDY event scripts in `all.bin` (NPC/event dialogue) | 42,408 strings | ~200 lines | **Translated** (all 599 scripts) |
+| Code module data, RELs: names, descriptions, menus, messages | 5,380 strings | ~157 strings (3%) | **Translated** |
+| Code module data, `main.dol`: chat words, system/connect messages | ~335 strings / 6 KB | ~42 | **Translated** |
+| Textures with drawn-in Japanese | ~178 images (~135 unique) | none | **Translated**, except the name-entry keyboard |
+| Movies (`movie/*.h4m`) | unknown | none | Not translated; no public HVQM4 encoder |
+| `netcfg.dol` (Nintendo network setup app) | ~174 strings | none | Not translated |
 | Rest of `all.bin` (11,409 raw entries + 2,319 COMP archives) | **none** | | Nothing to do |
 
 Every raw entry and every COMP archive member was scanned for Shift-JIS text, and none was found. Apart from the scripts, `all.bin` holds no text. `opening.bnr` is already in English.
@@ -43,7 +43,7 @@ r3 overwrote strings in place. About 14 of its English strings ran past their sl
 
 ### Text input
 
-Name entry and chat use kana soft-keyboard layouts from main (`unk_80020638` / `unk_800207C4` / `unk_80020950`). There is also a full-width ↔ ASCII table in main `unk_8001BC04`. Letting players type English needs new layouts, which is a code and data change, not a string swap.
+Name entry and chat use a phone-style multi-tap soft keyboard with four modes: 123, かな, カナ and ABC. Each key's cycle is a list of 2-byte characters ending in a zero unit, reached through pointer tables in `main.dol` (0x800E2C58 and a similar one at 0x800E2C98). ABC mode already types upper-case full-width letters. The build repoints the first table's letter keys so they continue into lower case (ＡＢＣａｂｃ). That is **not yet confirmed in game**. The key cycles are not text and must never be translated; `relstr.py` skips them.
 
 ## Textures
 
@@ -61,25 +61,35 @@ No TPL appears inside COMP archives, so edited textures can be stored raw at the
 ## Fonts
 
 - **IPL ROM font:** main `Font.cpp` (`fn_8002D31C`) loads the Shift-JIS ROM font through `OSInitFont` into a 0x120F00-byte buffer. That font includes half-width ASCII, and r3's ASCII strings display, so Latin text works here.
-- **Custom bitmap atlas:** entry 15175 image 12, IA4 512×281, about 24 px cells. It has symbols, digits, A–Z, a–z, hiragana and katakana in Shift-JIS order, with no kanji. The glyphs look fixed-width.
-  - **Unconfirmed:** it probably draws chat/balloon text.
-  - English there would read better with a width table (VWF) or narrower Latin glyphs. That means finding the code that maps characters to cells.
+- **Speech-balloon bitmap font:** entry 15175 image 12, IA4 512×281, made of 18×18 glyph cells on a 20 px grid, 25 per row. It has symbols, full-width digits and letters, hiragana and katakana in Shift-JIS order.
+  - Its lookup, `fn_8002E5A0`, only handled two-byte characters and drew single bytes as blanks. A patch in the new `main.dol` section maps ASCII to the full-width cells.
+  - The caller (`fn_8002E2DC`) advances single-byte characters by half a cell. `tools/balloonfont.py` therefore redraws the cells ASCII uses as narrow glyphs in the left half, so English is spaced correctly.
 - **Icon strip:** entry 15175 image 11 holds inline icon glyphs.
 
-## Plan
+## Status
 
-Work is listed in order of value per effort.
+Everything a player normally reads is in English. The data is in `translation/` (see its README) and the tools are in `tools/`.
 
-1. **Script dialogue: ready now.** Use `tools/cndy.py dump` → edit `strings.tsv` → `insert` → `tools/allbin.py build-iso`.
-2. **REL strings: ready now.** `tools/relstr.py dump strings.tsv --iso ISO` lists 5,380 distinct strings, one row each (alone/client/server copies share a row). Fill in the `translation` column, then run `tools/relstr.py insert strings.tsv rels/ --iso ISO`. Pass the printed `--file` arguments to `tools/allbin.py build-iso`.
-   - **How it works:** translations are appended to each module's `.data` and the string relocations are retargeted, so any length works.
-   - **What it skips:** fixed-size slots and data that only looks like text.
-   - **Tests:** all 5,380 strings were rewritten and played in Dolphin. The worst-case growth, every string made longer, is +282 KB for alone; the game ran fine with +512 KB.
-   - **Priorities:** start with items, creatures, techniques and battle messages. Rewriting r3's clobbered strings also fixes them.
-   - **Still to do:** `main.dol`'s ~335 strings need a DOL variant. It has no relocations, so it would put strings in a free DOL section and rewrite pointer words and `lis`/`addi` pairs.
-3. **City list:** 2,845 entries, best handled by romanizing them with a script and feeding the result through `relstr.py`.
-4. **Texture tool:** a TPL encoder plus a PNG → entry workflow, for 113 banners, 13 tiles and about 6 UI atlases.
-5. **Fonts and input:** test the 15175 atlas with English and decide whether it needs a VWF. Add Latin keyboard layouts for name entry and chat.
-6. **Movies:** check them for burned-in text with an HVQM4 decoder. With no encoder, any movie text likely stays as it is.
+**Building the English disc** takes one command, about 2½ minutes:
 
-Decompiling a unit makes its strings ordinary source. That is the long-term route, but the translation does not have to wait for it.
+```
+tools/build_english.py OUT.iso [--iso orig/GHEE91/homeland.iso]
+```
+
+It runs these steps:
+- `cndy.py insert` for the scripts;
+- `relstr.py insert` for the code modules, which also applies the `main.dol` patches (string section, heap move, balloon-font ASCII and lower-case keyboard);
+- `banner.py`, `maplabels.py`, `uitext.py` and `balloonfont.py` for the textures;
+- `allbin.py build-iso` to write the disc.
+
+Re-running it on the same disc gives a byte-identical result.
+
+**Not translated:**
+- the name-entry keyboard picture, whose kana must match what the code types;
+- the movies;
+- `netcfg.dol`;
+- about 139 script lines of monster glyph-speech, left as is on purpose.
+
+**Still to check in game:**
+- that ABC-mode lower case appears in name entry;
+- messages the game assembles from fragments (prices, counts, names), where the join order was guessed.
