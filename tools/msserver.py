@@ -310,7 +310,12 @@ def handle(lobby, conn, payload):
         acct, blob, role, ver = r.s32(), r.data(16), r.u8(), r.s8()
         conn.role = 'host' if role else 'client'
         log(f'login role={conn.role} acct={acct} data={blob.hex()} ver={ver}')
-        out.append(Writer(0x2000).s8(0).s32(acct).data(blob).u8(0).s8(0).string('').string('').b)
+        # The s8 after the u8 is a status the host checks after login
+        # (unk_0E1864 fn_4_E2044 stores it at +0x5c; fn_4_E21B8 only finishes
+        # successfully for 1 or 3, otherwise world creation quietly fails).
+        # Result codes 21/23 set it to 3/4 with two message strings.
+        status = 1 if role else 0
+        out.append(Writer(0x2000).s8(0).s32(acct).data(blob).u8(0).s8(status).string('').string('').b)
     elif mid == 0x2001:
         cont, ip, name, loc, delay = r.s8(), r.u32(), r.cstr(), r.s16(), r.s8()
         pw, comment, players, guidance, rep, ver = r.cstr(), r.cstr(), r.s8(), r.s32(), r.s8(), r.u8()
