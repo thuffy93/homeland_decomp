@@ -52,6 +52,22 @@ the read calls; `@0x..` is the struct offset, `[n]` a fixed-count loop,
 - **Large messages** 0x16B-0x16D are reassembled by the socket's
   `CManualMsgRecver` and then dispatched with the real ID.
 
+Session messages handled by the socket itself (`fn_3_7D904`-`fn_3_7DBA4`):
+
+| ID | effect |
+|---|---|
+| 0x16E | time/ping report: the client measures ms since its last `0x108`, counts replies slower than 2000 ms (+0x1188) and keeps the maximum (+0x1180) |
+| 0x16F | answer to `0x103` (enter world): passed to the callback |
+| 0x170 | answer to `0x105`: passed to the callback |
+| 0x171 | show a text message (s32 length, bytes, u16 at +0x196) in the message window (`fn_8000C7D8`) |
+| 0x172 | show a built-in message by index (`lbl_3_data_14118[s32]`) |
+| 0x173 | close the message window (`fn_8000C980`) |
+| 0x174 | set a message-window value (s16; negative values hang) |
+| 0x175 | show the "please wait" frame |
+| 0x176 | show a formatted notice with the player name (`lbl_8017CCB0`) and keep the s32 at +0x119C (affects the 0x406 error code on disconnect) |
+| 0x177 | reset +0x119C to -1 |
+| 0x178 | if the current mode is 11, call `fn_3_5E81C` |
+
 ## Host -> client
 
 | kind | common header read first |
