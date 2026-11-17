@@ -124,6 +124,22 @@ public:
     /* 0x30 */ u8 unk30[0x20];
 };
 
+// A plain x/y/z scale (no constructor, so file-static constants stay in
+// .rodata).
+struct EffectScale {
+    f32 x, y, z;
+};
+
+// An ice bolt (EffectCCrIceShot.cpp).
+class EffectCCrIceShot : public EffectCCr {
+public:
+    EffectCCrIceShot(const EffectSpec* spec, CCreature* from, CCreature* to, const EffectScale* scale);
+    virtual ~EffectCCrIceShot();
+    static int TravelFrames(CCreature* from, CCreature* to); // fn_3_971EC (placeholder)
+
+    /* 0x30 */ u8 unk30[0x54];
+};
+
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
 class EffectCCrBeam : public EffectCCr {
 public:
