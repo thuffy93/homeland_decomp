@@ -550,6 +550,9 @@ def main():
     ap.add_argument('--dns-bind', metavar='IP',
                     help='address for the DNS server to listen on (default: the --dns answer '
                          'address; binding 0.0.0.0 clashes with systemd-resolved on port 53)')
+    ap.add_argument('--local-world', metavar='NAME',
+                    help='advertise a world hosted on this machine (run tools/psserver.py '
+                         'for its port 9003)')
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--no-reload', action='store_true',
                     help='do not restart automatically when this script changes')
@@ -558,6 +561,11 @@ def main():
         selftest()
         return
     lobby = Lobby(args.worlds)
+    if args.local_world:
+        ip = lan_ip()
+        w = lobby.add({'ip': ip, 'name': args.local_world, 'comment': 'tools/psserver.py',
+                       'connected': 1, 'registered': 1})
+        print(f'local world {w["id"]} "{args.local_world}" at {ip}:{WORLD_PORT}', flush=True)
 
     async def serve():
         if args.dns:
