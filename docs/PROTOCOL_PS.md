@@ -154,6 +154,25 @@ Read so far (wire order):
 | 0x13C | own ID `u16`, stick direction `f32` (angle), target ID `u16` | from `StateCCPNormal` (walking), only when the player's type is 0x4011; exact trigger not read yet |
 | 0x148 | own ID `u16`, angle `f32` | `CControllablePlayer`; waits |
 
+## Player movement
+
+The client reports its own position from `CCreature` (`fn_3_20730`, called
+by `CControllablePlayer`), only when the position, the facing or the move
+type changed since the last report (last sent values kept at
+creature+0x370..0x386):
+
+| ID | when | body (after the player's object ID) | host |
+|---|---|---|---|
+| 0x138 | move type != 0, player alone | `u8` type, `f32 x, y`, facing | applies it, broadcasts 0x18A |
+| 0x13A | move type 0, player alone | same | applies it, broadcasts 0x188 |
+| 0x139 | move type != 0, with linked creatures | large message (`ManualMsgSender`): `s16` ID, `u8` type, `u32` count, then one entry per linked creature | |
+| 0x13B | move type 0, with linked creatures | same as 0x139 | |
+
+"Linked creatures" are the others moving with the player (iterated with
+`fn_3_385AC`, e.g. a hand-holding chain); the large form carries all of their
+positions in one message. 0x188 and 0x18A have the same body, so other
+clients see a player's movement exactly like a monster's.
+
 ## Creature state updates (host -> client)
 
 The messages every creature action sends (all kind 2: they start with the
