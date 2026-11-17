@@ -72,6 +72,9 @@ public:
     virtual f32 GetEndTime() const = 0;
     virtual void Load(DataStream* stream, u32* heap);
 
+    static void CalcSize(u32* size, DataStream* stream);
+    static void CalcDataSize(u32* size, DataStream* stream);
+    void LoadData(DataStream* stream, u32* heap, TFHFCurveData* data);
     f32 Evaluate(TFHFCurveData* data, TFHFCurveState* state, f32 time);
 
     /* 0x4 */ TFHReference mRef;
@@ -112,10 +115,6 @@ public:
     /* 0x1C */ u32 mIndex;
 };
 
-struct TFHVec2 {
-    f32 x, y;
-};
-
 // The object the material curves animate. Placeholder: only the slots the
 // curves call are named.
 class TFHMaterialTarget {
@@ -131,10 +130,10 @@ public:
     virtual void SetTextureIndex(u32 index, u32 value);     // +0x28
     virtual void Vfunc2C();
     virtual void Vfunc30();
-    virtual void GetTextureTiling(u32 index, TFHVec2& out);    // +0x34
-    virtual void SetTextureTiling(u32 index, const TFHVec2& value);  // +0x38
-    virtual void GetTextureOffset(u32 index, TFHVec2& out);    // +0x3C
-    virtual void SetTextureOffset(u32 index, const TFHVec2& value);  // +0x40
+    virtual void GetTextureTiling(u32 index, Vec2& out);    // +0x34
+    virtual void SetTextureTiling(u32 index, const Vec2& value);  // +0x38
+    virtual void GetTextureOffset(u32 index, Vec2& out);    // +0x3C
+    virtual void SetTextureOffset(u32 index, const Vec2& value);  // +0x40
     virtual void SetTextureRotation(u32 index, f32 value);  // +0x44
     virtual void SetColorA(u32 index, int value);           // +0x48
     virtual void SetColorR(u32 index, int value);           // +0x4C
@@ -171,16 +170,21 @@ struct TFHPolygonTarget {
     }
 };
 
+struct TFHVec3 {
+    f32 x, y, z;
+};
+
 // The node the TFHFCurveTransform* curves animate. Placeholder layout.
 struct TFHTransformTarget {
     /* 0x000 */ u8 _000[0x20];
-    /* 0x020 */ Vec3 mPos;
-    /* 0x02C */ Vec3 mRot; // radians, kept in [0, 2pi]
-    /* 0x038 */ Vec3 mScale;
+    /* 0x020 */ TFHVec3 mPos;
+    /* 0x02C */ TFHVec3 mRot; // radians, kept in [0, 2pi]
+    /* 0x038 */ TFHVec3 mScale;
     /* 0x044 */ u8 _044[0x110 - 0x44];
     /* 0x110 */ bool mVisible;
     /* 0x111 */ u8 _111[2];
     /* 0x113 */ s8 mAnimated;
+
 };
 
 #define TFH_FCURVE_LEAF(name, base)                                       \

@@ -3,7 +3,7 @@
 void TFHFCurveTransformScaleY::Apply(void* target, TFHFCurveState* state, f32 time) {
     TFHTransformTarget* node = (TFHTransformTarget*)target;
     if (node->mAnimated) {
-        Vec3 v = node->mScale;
+        TFHVec3 v = node->mScale;
         v.y = Evaluate(&mData, state, time);
         node->mScale = v;
     }
