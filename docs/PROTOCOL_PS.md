@@ -201,8 +201,8 @@ message-window text message (`s32`, text, `u16` length; client
 - **mode 2**: broadcast to every client (and the host's own window) with a
   sound.
 
-The hand-holding book (てつなぎちょう) is the game's friend list; holding
-hands with someone adds them to it.
+The hand-holding book (てつなぎちょう) is the game's friend list (how
+entries are added is not read yet).
 
 ## Creature state updates (host -> client)
 
