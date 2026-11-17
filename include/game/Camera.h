@@ -8,6 +8,7 @@
 // names.
 struct CameraField {
     f32 GroundY(const Vec3* pos, f32 fallback); // fn_3_14148
+    u8 HasGround(const Vec3* pos);              // fn_3_141B4
 };
 
 class CCreature;

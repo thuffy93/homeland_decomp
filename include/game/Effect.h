@@ -112,6 +112,18 @@ public:
     virtual ~EffectCCrShield();
 };
 
+// A thrown object, at a creature or at a point (EffectCCrShotThrow.cpp).
+class EffectCCrShotThrow : public EffectCCr {
+public:
+    EffectCCrShotThrow(const EffectSpec* spec, CCreature* from, CCreature* to, int a);
+    EffectCCrShotThrow(const EffectSpec* spec, CCreature* from, const Vec3* to);
+    EffectCCrShotThrow(const EffectSpec* spec, CCreature* from, const Vec3* to, int frames);
+    virtual ~EffectCCrShotThrow();
+    static int TravelFrames(CCreature* from, CCreature* to); // fn_3_99FB8 (placeholder)
+
+    /* 0x30 */ u8 unk30[0x20];
+};
+
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
 class EffectCCrBeam : public EffectCCr {
 public:
