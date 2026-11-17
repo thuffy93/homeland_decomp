@@ -112,13 +112,56 @@ public:
     virtual void* CreateInstance(u32* heap, TFHModelSubstance* owner);    \
     static void CalcSize(u32* size, DataStream* stream);
 
+// A texture reference with one word (8 bytes).
+struct TFHTexRef {
+    /* 0x0 */ TFHReference* mRef;
+    /* 0x4 */ u32 m4;
+};
+
+// A texture's UV transform (0x18 bytes; 0x15 bytes in the file).
+struct TFHTexXform {
+    /* 0x00 */ u8 m00;
+    /* 0x04 */ Vec2 mTiling;
+    /* 0x0C */ Vec2 mOffset;
+    /* 0x14 */ f32 mRotation;
+};
+
+// A texture with its transform.
+struct TFHTexLayer {
+    /* 0x00 */ TFHTexRef mTex;
+    /* 0x08 */ TFHTexXform mXform;
+};
+
+// One texture slot of a standard material.
+struct TFHTexSlot {
+    /* 0x00 */ TFHTexRef mTex;
+    /* 0x08 */ u32 m08;
+    /* 0x0C */ TFHTexXform mXform;
+};
+
 class TFHNodeMaterialStandard : public TFHNodeMaterial {
 public:
     TFHNodeMaterialStandard();
     virtual ~TFHNodeMaterialStandard();
     TFH_NODE_METHODS
 
-    /* 0x14 */ u8 _14[0x48 - 0x14];
+    /* 0x14 */ u32 m14;
+    /* 0x18 */ u32 m18;
+    /* 0x1C */ u32 mWordCount;
+    /* 0x20 */ u32* mWords;
+    /* 0x24 */ u32 m24;
+    /* 0x28 */ u32 m28;
+    /* 0x2C */ s8 mHasLayerA;
+    /* 0x2D */ s8 mHasLayerC;
+    /* 0x2E */ s8 m2E;
+    /* 0x2F */ s8 m2F;
+    /* 0x30 */ u8 mHasTexB;
+    /* 0x31 */ u8 mSlotCount;
+    /* 0x34 */ u8* mBlock; // slots and layers, carved from the load heap
+    /* 0x38 */ TFHTexSlot* mSlots;
+    /* 0x3C */ TFHTexLayer* mLayerA;
+    /* 0x40 */ TFHTexRef* mTexB;
+    /* 0x44 */ TFHTexLayer* mLayerC;
 };
 
 class TFHNodeMaterialEx : public TFHNodeMaterial {

@@ -187,6 +187,19 @@ public:
     /* 0x0C */ u8 _0C[0x30 - 0xC];
 };
 
+// Placeholder: the real base is TFHSubstNodeMaterial (vtable kept in
+// unk_8003E6B8).
+class TFHSubstNodeMaterialStandard : public TFHSubstNodeModel {
+public:
+    TFHSubstNodeMaterialStandard(TFHNodeMaterialStandard* node, u32* heap, TFHModelSubstance* owner);
+    virtual ~TFHSubstNodeMaterialStandard();
+    virtual u32 GetId();
+    virtual void Update();
+    static void CalcSize(u32* size, TFHNodeMaterialStandard* node);
+
+    /* 0x0C */ u8 _0C[0x3C - 0xC];
+};
+
 class TFHSubstNodeObject : public TFHSubstNodeModel {
 public:
     TFHSubstNodeObject(TFHModelSubstance* owner) : TFHSubstNodeModel(owner) {}
