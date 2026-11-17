@@ -186,6 +186,9 @@ public:
     void OnLanded();                            // fn_3_2A9B0 (placeholder)
     void Knockback(int a, int frames, f32 distance, f32 power); // fn_3_248F4 (placeholder)
     f32 WalkSpeed(int a);                       // fn_3_87460 (placeholder)
+    void SnapToGround();                        // fn_3_20E18 (placeholder)
+    f32 GroundHeight();                         // fn_3_20F44 (placeholder)
+    void PlayLoopMotion(int motion);            // fn_3_20D28 (placeholder)
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;
