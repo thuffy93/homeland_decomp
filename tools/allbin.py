@@ -15,7 +15,7 @@ Usage:
   tools/allbin.py [...] list [--csv]
   tools/allbin.py [...] extract OUTDIR [--raw | --split] [--ids 0-99,120]
   tools/allbin.py [...] repack REPLACE_DIR OUT_ALLBIN OUT_DOL
-  tools/allbin.py --iso ISO build-iso REPLACE_DIR OUT_ISO
+  tools/allbin.py --iso ISO build-iso REPLACE_DIR OUT_ISO [--file alone.rel=PATH ...]
 
 extract writes one file per entry plus manifest.csv. COMP entries are
 decompressed unless --raw is given. Files are named <id>.<ext>, where ext
@@ -116,6 +116,27 @@ class Source:
                     for k in range(1, n) if fst[k * 12] == 0)
                 return struct.unpack(">II", e[4:12])
         raise SystemExit(f"{name} not found in FST")
+
+    def fst_files(self):
+        """{path: (fst_entry_offset, data_offset, size)} for every file on the disc."""
+        fst = self._read(self.fst_off, self.fst_size)
+        n = struct.unpack(">I", fst[8:12])[0]
+        strtab = n * 12
+        out = {}
+        dirs = [(n, "")]  # (end index, path prefix)
+        for i in range(1, n):
+            while dirs and i >= dirs[-1][0]:
+                dirs.pop()
+            e = fst[i * 12:i * 12 + 12]
+            name_off = int.from_bytes(e[1:4], "big")
+            nm = fst[strtab + name_off:fst.index(b"\0", strtab + name_off)].decode("ascii", "replace")
+            prefix = dirs[-1][1] if dirs else ""
+            a, b = struct.unpack(">II", e[4:12])
+            if e[0]:
+                dirs.append((b, prefix + nm + "/"))
+            else:
+                out[prefix + nm] = (self.fst_off + i * 12, a, b)
+        return out
 
     def dol_offset(self, addr, size):
         """File offset in main.dol of the bytes at addr..addr+size."""
@@ -321,31 +342,51 @@ def cmd_repack(src, offsets, _group_of, args):
 def cmd_build_iso(src, offsets, _group_of, args):
     if not hasattr(src, "fst_entry"):
         raise SystemExit("build-iso needs --iso")
+    files = src.fst_files()
+    extra = []
+    for spec in args.file or []:
+        name, _, path = spec.partition("=")
+        if name not in files or not path:
+            raise SystemExit(f"--file {spec}: expected DISC_PATH=LOCAL_PATH with a file on the disc")
+        if name == "all.bin":
+            raise SystemExit("all.bin is rebuilt from REPLACE_DIR; don't pass it with --file")
+        extra.append((name, path))
+
     repl = load_replacements(args.replace_dir)
     tmp = args.out_iso + ".allbin.tmp"
     with open(tmp, "wb") as fh:
         new, size = write_allbin(src, offsets, repl, fh)
-    try:
-        if size <= src.allbin_size:
-            where = src.allbin_off
+    jobs = [("all.bin", tmp, size)] + [(n, p, os.path.getsize(p)) for n, p in extra]
+
+    # Grown files go into the free space between the FST and the first file.
+    cursor = (src.fst_off + src.fst_size + 0x7FFF) & ~0x7FFF
+    plan = []
+    for name, path, nsize in jobs:
+        entry, off, osize = files[name]
+        if nsize <= osize:
+            where = off
         else:
-            fst_end = src.fst_off + src.fst_size
-            where = (fst_end + 0x7FFF) & ~0x7FFF
-            if where + size > src.first_file:
-                raise SystemExit(f"new all.bin ({size:#x} bytes) doesn't fit on the disc")
+            where = cursor
+            cursor = (cursor + nsize + 0x7FFF) & ~0x7FFF
+            if cursor > src.first_file:
+                raise SystemExit(f"{name} ({nsize:#x} bytes) doesn't fit in the disc's free space")
+        plan.append((name, path, nsize, entry, off, osize, where))
+    try:
         shutil.copyfile(src.f.name, args.out_iso)
-        with open(args.out_iso, "r+b") as iso, open(tmp, "rb") as nb:
-            iso.seek(where)
-            shutil.copyfileobj(nb, iso, 1 << 22)
-            iso.seek(src.fst_entry + 4)
-            iso.write(struct.pack(">II", where, size))
+        with open(args.out_iso, "r+b") as iso:
+            for name, path, nsize, entry, off, osize, where in plan:
+                with open(path, "rb") as fh:
+                    iso.seek(where)
+                    shutil.copyfileobj(fh, iso, 1 << 22)
+                iso.seek(entry + 4)
+                iso.write(struct.pack(">II", where, nsize))
+                how = "in place" if where == off else f"moved to {where:#x}"
+                print(f"  {name}: {osize:#x} -> {nsize:#x} bytes ({how})")
             iso.seek(src.dol_off)
             iso.write(patched_dol(src, new))
     finally:
         os.remove(tmp)
-    moved = "in place" if where == src.allbin_off else f"moved to {where:#x}"
-    print(f"replaced {len(repl)} entries; all.bin {src.allbin_size:#x} -> {size:#x} bytes "
-          f"({moved}); wrote {args.out_iso}")
+    print(f"replaced {len(repl)} all.bin entries and {len(extra)} disc files; wrote {args.out_iso}")
 
 
 def main():
@@ -370,6 +411,8 @@ def main():
     bp = sub.add_parser("build-iso", help="write a disc image with all.bin rebuilt")
     bp.add_argument("replace_dir")
     bp.add_argument("out_iso")
+    bp.add_argument("--file", action="append", metavar="DISC_PATH=LOCAL_PATH",
+                    help="also replace a disc file, e.g. alone.rel=new/alone.rel (repeatable)")
     args = p.parse_args()
     if hasattr(signal, "SIGPIPE"):
         signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # quiet `| head`
