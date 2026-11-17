@@ -39,7 +39,7 @@ TSV.
 Usage:
   tools/relstr.py dump OUT.tsv [--iso ISO | --rel-dir DIR --dol DOL]
       One row per distinct string: text, translation (empty), where.
-  tools/relstr.py insert TSV OUTDIR [--iso ISO | --rel-dir DIR --dol DOL]
+  tools/relstr.py insert TSV OUTDIR [--add TSV ...] [--iso ISO | --rel-dir DIR --dol DOL]
       Writes OUTDIR/<module>.rel (and OUTDIR/main.dol) for every module with
       a translated string, and prints the build-iso --file arguments.
 """
@@ -397,6 +397,8 @@ def patch_module(data: bytes, tr: dict, name="rel"):
 
 def cmd_insert(args):
     tr = read_translations(args.tsv)
+    for extra in args.add or []:
+        tr.update(read_translations(extra))
     rels = load_rels(args)
     os.makedirs(args.outdir, exist_ok=True)
     files = []
@@ -437,6 +439,8 @@ def main():
         else:
             sp.add_argument("tsv")
             sp.add_argument("outdir")
+            sp.add_argument("--add", action="append", metavar="TSV",
+                            help="more translation TSVs to apply (repeatable)")
         g = sp.add_mutually_exclusive_group()
         g.add_argument("--iso")
         g.add_argument("--rel-dir", help="directory holding start/alone/client/server.rel")
