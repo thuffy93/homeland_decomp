@@ -264,11 +264,11 @@ class TFHNodeObjectLightPoint : public TFHNodeObjectLight {
 public:
     TFH_NODE_METHODS
 
-    /* 0x10 */ u32 m10;
-    /* 0x14 */ f32 m14; // overwritten with 20.0f after loading
-    /* 0x18 */ u32 m18;
-    /* 0x1C */ u32 m1C;
-    /* 0x20 */ f32 m20;
+    /* 0x10 */ int mDistFunc;      // GXDistAttnFn; 0: no distance attenuation
+    /* 0x14 */ f32 mRefDistance;   // overwritten with 20.0f after loading
+    /* 0x18 */ f32 mRefBrightness;
+    /* 0x1C */ int mSpotFunc;      // GXSpotFn; 0: not a spot light
+    /* 0x20 */ f32 mCutoff;        // spot angle, in radians
 };
 
 class TFHNodeObjectPolygon;

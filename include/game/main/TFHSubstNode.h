@@ -296,7 +296,8 @@ public:
     // The transform node the object hangs from (called by unk_80049620).
     virtual void SetTransform(TFHSubstNodeTransform* transform) {}
     virtual void ClearTransform() {}
-    virtual int Vfunc30() {
+    // Called for each object hanging from a drawn transform node.
+    virtual int Submit(TFHSubstNodeTransform* transform) {
         return 0;
     }
 };
@@ -343,8 +344,10 @@ public:
     TFHSubstNodeObjectLight(TFHModelSubstance* owner, TFHColor color, u8 kind)
         : TFHSubstNodeObject(owner), mColor(color), mKind(kind) {}
     virtual ~TFHSubstNodeObjectLight() {}
-    virtual void Vfunc34() = 0;
-    virtual int Vfunc38() {
+    // Sets up a GX light at transform's position (in view space).
+    virtual void InitLightObj(GXLightObj* obj, TFHSubstNodeTransform* transform) = 0;
+    // Loads a specular light towards eye as GX light `light`.
+    virtual int LoadSpecular(TFHSubstNodeTransform* transform, f32 shininess, u32 light, const Vec* eye) {
         return -1;
     }
 
@@ -362,8 +365,8 @@ public:
     }
     virtual u32 GetId();
     virtual void Update();
-    virtual int Vfunc30();
-    virtual void Vfunc34();
+    virtual int Submit(TFHSubstNodeTransform* transform);
+    virtual void InitLightObj(GXLightObj* obj, TFHSubstNodeTransform* transform);
 
     /* 0x14 */ TFHNodeObjectLightAmbient* mNode;
 };
@@ -373,11 +376,12 @@ public:
     TFHSubstNodeObjectLightPoint(TFHNodeObjectLightPoint* node, u32* heap, TFHModelSubstance* owner);
     virtual u32 GetId();
     virtual void Update();
-    virtual int Vfunc30();
-    virtual void Vfunc34();
+    virtual int Submit(TFHSubstNodeTransform* transform);
+    virtual void InitLightObj(GXLightObj* obj, TFHSubstNodeTransform* transform);
+    virtual int LoadSpecular(TFHSubstNodeTransform* transform, f32 shininess, u32 light, const Vec* eye);
 
     /* 0x14 */ TFHNodeObjectLightPoint* mNode;
-    /* 0x18 */ f32 m18;
+    /* 0x18 */ f32 mCutoff;
 };
 
 #endif

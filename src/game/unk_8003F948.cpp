@@ -4,12 +4,12 @@
 
 void TFHNodeObjectLightPoint::Load(DataStream* stream, u32* heap) {
     TFHNodeObjectLight::Load(stream, heap);
-    stream->Read(&m10, 4);
-    stream->Read(&m14, 4);
-    m14 = 20.0f;
-    stream->Read(&m18, 4);
-    stream->Read(&m1C, 4);
-    stream->Read(&m20, 4);
+    stream->Read(&mDistFunc, 4);
+    stream->Read(&mRefDistance, 4);
+    mRefDistance = 20.0f;
+    stream->Read(&mRefBrightness, 4);
+    stream->Read(&mSpotFunc, 4);
+    stream->Read(&mCutoff, 4);
 }
 
 void TFHNodeObjectLightPoint::CalcInstanceSize(u32* heap) {

@@ -7,12 +7,12 @@
 // Applies an ambient light color (unk_80036870).
 extern "C" void fn_800387AC(TFHColor* color, u8 kind);
 
-int TFHSubstNodeObjectLightAmbient::Vfunc30() {
+int TFHSubstNodeObjectLightAmbient::Submit(TFHSubstNodeTransform* transform) {
     fn_800387AC(&mColor, mKind);
     return 0;
 }
 
-void TFHSubstNodeObjectLightAmbient::Vfunc34() {
+void TFHSubstNodeObjectLightAmbient::InitLightObj(GXLightObj* obj, TFHSubstNodeTransform* transform) {
     while (true) {}
 }
 

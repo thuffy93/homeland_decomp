@@ -56,6 +56,10 @@ typedef struct _GXTlutObj {
     u32 dummy[3];
 } GXTlutObj;
 
+typedef struct _GXLightObj {
+    u32 dummy[16];
+} GXLightObj;
+
 extern "C" {
 void GXInitTexObj(GXTexObj* obj, void* image, u16 width, u16 height, u32 format, u32 wrapS, u32 wrapT, u8 mipmap);
 void GXInitTexObjCI(GXTexObj* obj, void* image, u16 width, u16 height, u32 format, u32 wrapS, u32 wrapT, u8 mipmap,
@@ -66,6 +70,16 @@ void GXInitTexObjTlut(GXTexObj* obj, u32 tlutName);
 void GXLoadTexObj(GXTexObj* obj, u32 id);
 void GXInitTlutObj(GXTlutObj* obj, void* lut, u32 format, u16 entries);
 void GXLoadTlut(GXTlutObj* obj, u32 tlutName);
+void GXInitLightAttn(GXLightObj* obj, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
+void GXInitLightSpot(GXLightObj* obj, f32 cutoff, u32 spotFunc);
+void GXInitLightDistAttn(GXLightObj* obj, f32 refDistance, f32 refBrightness, u32 distFunc);
+void GXInitLightPos(GXLightObj* obj, f32 x, f32 y, f32 z);
+void GXInitLightDir(GXLightObj* obj, f32 nx, f32 ny, f32 nz);
+void GXInitSpecularDir(GXLightObj* obj, f32 nx, f32 ny, f32 nz);
+void GXLoadLightObjImm(GXLightObj* obj, u32 light);
 }
+
+#define GXInitLightShininess(lobj, shininess) \
+    (GXInitLightAttn(lobj, 0.0F, 0.0F, 1.0F, (shininess) / 2.0F, 0.0F, 1.0F - (shininess) / 2.0F))
 
 #endif
