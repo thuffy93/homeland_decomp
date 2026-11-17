@@ -15,6 +15,8 @@ SDA_BASE = 0x804DD320    # r13
 SDA2_BASE = 0x804E1020   # r2
 ARENA_LO = 0x804EC780    # __ArenaLo
 ARENA_LO_PAIR = 0x8004B484  # OSInit: lis r3, __ArenaLo@ha; addi r3, r3, __ArenaLo@l
+STACK_ARENA_PAIR = 0x8004B4BC  # OSInit debug path: lis/addi _stack_addr, rounded up to 32
+BOOTINFO_ARENA_BNE = 0x8004B480  # OSInit: bne -> use BootInfo->arenaLo instead
 
 
 class Dol:
@@ -105,10 +107,21 @@ class Dol:
         return v & 0xFFFFFFFF
 
     def set_arena_lo(self, value):
+        """Make every OSInit path start the heap at value (32-byte aligned).
+
+        OSInit picks the arena start three ways: BootInfo->arenaLo if set,
+        else __ArenaLo; then, if the BI2 debug flag is < 2 (as Dolphin and
+        retail boots leave it), _stack_addr rounded up. That last one is
+        below the new section, so all three are redirected to value."""
+        if self.u32(STACK_ARENA_PAIR) != 0x3C60804F or self.u32(STACK_ARENA_PAIR + 4) != 0x3863A780 \
+                or self.u32(BOOTINFO_ARENA_BNE) != 0x40820010:
+            raise ValueError("unexpected OSInit arena code; wrong main.dol?")
         lo = value & 0xFFFF
         ha = ((value >> 16) + (1 if lo & 0x8000 else 0)) & 0xFFFF
-        self.write_u32(ARENA_LO_PAIR, 0x3C600000 | ha)
-        self.write_u32(ARENA_LO_PAIR + 4, 0x38630000 | lo)
+        for pair in (ARENA_LO_PAIR, STACK_ARENA_PAIR):
+            self.write_u32(pair, 0x3C600000 | ha)
+            self.write_u32(pair + 4, 0x38630000 | lo)
+        self.write_u32(BOOTINFO_ARENA_BNE, 0x60000000)  # nop: always use our constant
 
     def add_data_section(self, addr, payload: bytes):
         """Append payload as a new data section loaded at addr."""
