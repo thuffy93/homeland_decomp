@@ -82,4 +82,18 @@ public:
     /* 0x1C */ u32 m1C;
 };
 
+// Material nodes: TFHNode type 5 with a word and a color (white on load).
+class TFHNodeMaterial : public TFHNode {
+public:
+    TFHNodeMaterial() {
+        mType = 5;
+    }
+    virtual void Load(DataStream* stream, u32* heap);
+
+    static void CalcSize(u32* size, DataStream* stream);
+
+    /* 0x0C */ u32 m0C;
+    /* 0x10 */ Color mColor;
+};
+
 #endif
