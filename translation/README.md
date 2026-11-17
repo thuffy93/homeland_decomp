@@ -15,4 +15,8 @@ Work-in-progress English text for Homeland. The tools that apply it are describe
   - Hepburn romanization with no macrons, plus a City/Town/Village/Ward suffix. Prefectures are given by name, and the overseas regions in English.
   - Apply it with `tools/relstr.py insert translation/code.tsv OUT/ --add translation/cities.tsv --iso ISO`.
 
+- `game.tsv`: gameplay text from the code modules, 2,413 strings. It covers items, accessories, creatures and NPCs, areas, techniques and spells, Miracles, and battle, menu and system messages.
+  - Apply it with `--add translation/game.tsv` in the same `relstr.py insert` command.
+- `GLOSSARY.md`: the established terms and formatting rules. Follow it when adding or changing translations.
+
 Line style: keep each line to about 40 half-width characters. Don't add lines beyond the original count. Keep `{FE:xx}` waits and the `▼ ▽ ★ ■` markers where they were. `ｻ…ｰ` are the font's quote brackets around key terms.

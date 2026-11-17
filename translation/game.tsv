@@ -1,0 +1,2414 @@
+text	translation	where
+正体不明	Unknown	alone:4:0x70 client:4:0x70 server:4:0x68
+テスト用ナイフ	Test Knife	alone:4:0x7c client:4:0x7c server:4:0x74
+テスト用最強ナイフ	Test Max Knife	alone:4:0x8c client:4:0x8c server:4:0x84
+テスト用最弱ナイフ	Test Min Knife	alone:4:0xa0 client:4:0xa0 server:4:0x98
+こんぼう	Club	alone:4:0xdc client:4:0xdc server:4:0xd4
+にゅうもんステッキ	Novice Wand	alone:4:0xe8 client:4:0xe8 server:4:0xe0
+ﾜほうのきのえだ	Magic Branch	alone:4:0x105=18 client:4:0x105=18 server:4:0xfd=18
+きづち	Mallet	alone:4:0x118 client:4:0x118 server:4:0x110
+けん	Sword	alone:4:0x120 client:4:0x120 server:4:0x118
+いしオノ	Stone Axe	alone:4:0x128 client:4:0x128 server:4:0x120
+みならいステッキ	Trainee Wand	alone:4:0x134 client:4:0x134 server:4:0x12c
+ばいぞうパンチ	Double Punch	alone:4:0x148 client:4:0x148 server:4:0x140
+まほうステッキ	Magic Wand	alone:4:0x158 client:4:0x158 server:4:0x150
+おおきづち	Big Mallet	alone:4:0x168 client:4:0x168 server:4:0x160
+するどいオノ	Sharp Axe	alone:4:0x174 client:4:0x174 server:4:0x16c
+とうこんグローブ	Fighting Glove	alone:4:0x184 client:4:0x184 server:4:0x17c
+くちどめステッキ	Hush Wand	alone:4:0x198 client:4:0x198 server:4:0x190
+いたいこんぼう	Spiked Club	alone:4:0x1ac client:4:0x1ac server:4:0x1a4
+すずしいおうぎ	Cool Fan	alone:4:0x1bc client:4:0x1bc server:4:0x1b4
+ヒカリのきのえだ	Light Branch	alone:4:0x1cc client:4:0x1cc server:4:0x1c4
+かぎヅメ	Claw	alone:4:0x1e0 client:4:0x1e0 server:4:0x1d8
+まさかり	Broadaxe	alone:4:0x1ec client:4:0x1ec server:4:0x1e4
+らいげきのつえ	Thunder Staff	alone:4:0x1f8 client:4:0x1f8 server:4:0x1f0
+せんしのけん	Warrior Sword	alone:4:0x208 client:4:0x208 server:4:0x200
+かえんじゅのつえ	Flame Staff	alone:4:0x218 client:4:0x218 server:4:0x210
+げんしのこんぼう	Primeval Club	alone:4:0x22c client:4:0x22c server:4:0x224
+きゅうしょナイフ	Vital Knife	alone:4:0x240 client:4:0x240 server:4:0x238
+ナタ	Machete	alone:4:0x254 client:4:0x254 server:4:0x24c
+くじゃくのおうぎ	Peacock Fan	alone:4:0x25c client:4:0x25c server:4:0x254
+だいちのつえ	Earth Staff	alone:4:0x270 client:4:0x270 server:4:0x268
+どくのツメ	Poison Claw	alone:4:0x280 client:4:0x280 server:4:0x278
+はがねのオノ	Steel Axe	alone:4:0x28c client:4:0x28c server:4:0x284
+でんげきナックル	Shock Knuckle	alone:4:0x29c client:4:0x29c server:4:0x294
+ごうりきのナタ	Mighty Machete	alone:4:0x2b0 client:4:0x2b0 server:4:0x2a8
+きしのけん	Knight Sword	alone:4:0x2c0 client:4:0x2c0 server:4:0x2b8
+もうどくのツメ	Toxic Claw	alone:4:0x2cc client:4:0x2cc server:4:0x2c4
+まなびナイフ	Study Knife	alone:4:0x2dc client:4:0x2dc server:4:0x2d4
+ゆらゆらソード	Wobbly Sword	alone:4:0x2ec client:4:0x2ec server:4:0x2e4
+ボルソード	Bol Sword	alone:4:0x2fc client:4:0x2fc server:4:0x2f4
+ビッグハンマー	Big Hammer	alone:4:0x308 client:4:0x308 server:4:0x300
+さいしゅうおうぎ	Ultimate Fan	alone:4:0x318 client:4:0x318 server:4:0x310
+せいさいてっけん	Justice Fist	alone:4:0x32c client:4:0x32c server:4:0x324
+バイオレンスなオノ	Violent Axe	alone:4:0x340 client:4:0x340 server:4:0x338
+おにのかなぼう	Ogre Club	alone:4:0x354 client:4:0x354 server:4:0x34c
+ライフブレード	Life Blade	alone:4:0x364 client:4:0x364 server:4:0x35c
+パウブレード	POW Blade	alone:4:0x374 client:4:0x374 server:4:0x36c
+ゆうきのつるぎ小	Brave Sword S	alone:4:0x384 client:4:0x384 server:4:0x37c
+ゆうきのつるぎ	Brave Sword	alone:4:0x398 client:4:0x398 server:4:0x390
+おうぞくのけん	Royal Sword	alone:4:0x3a8 client:4:0x3a8 server:4:0x3a0
+たくみのひけん	Master's Sword	alone:4:0x3b8 client:4:0x3b8 server:4:0x3b0
+テストきのたて	Test Wood Shield	alone:4:0x3c8 client:4:0x3c8 server:4:0x3c0
+テストつよいきのたて	Test Strong Shld	alone:4:0x3d8 client:4:0x3d8 server:4:0x3d0
+テストよわいきのたて	Test Weak Shield	alone:4:0x3f0 client:4:0x3f0 server:4:0x3e8
+ワックスシールド	Wax Shield	alone:4:0x440 client:4:0x440 server:4:0x438
+どらのたて	Gong Shield	alone:4:0x454 client:4:0x454 server:4:0x44c
+まほうのたて	Magic Shield	alone:4:0x460 client:4:0x460 server:4:0x458
+ガラスのたて	Glass Shield	alone:4:0x470 client:4:0x470 server:4:0x468
+まどろみだいこ	Drowsy Drum	alone:4:0x480 client:4:0x480 server:4:0x478
+とげとげのたて	Spiky Shield	alone:4:0x490 client:4:0x490 server:4:0x488
+マトのたて	Target Shield	alone:4:0x4a0 client:4:0x4a0 server:4:0x498
+はやてのたて	Gale Shield	alone:4:0x4ac client:4:0x4ac server:4:0x4a4
+せいれいのたて	Spirit Shield	alone:4:0x4bc client:4:0x4bc server:4:0x4b4
+フェイントシールド	Feint Shield	alone:4:0x4cc client:4:0x4cc server:4:0x4c4
+はぐるまのたて	Gear Shield	alone:4:0x4e0 client:4:0x4e0 server:4:0x4d8
+にらみシールド	Glare Shield	alone:4:0x4f0 client:4:0x4f0 server:4:0x4e8
+どくよけのたて	Antidote Shield	alone:4:0x500 client:4:0x500 server:4:0x4f8
+しゅくふくのたて	Blessed Shield	alone:4:0x510 client:4:0x510 server:4:0x508
+きしのたて	Knight Shield	alone:4:0x524 client:4:0x524 server:4:0x51c
+ハイテクシールド	Hi-Tech Shield	alone:4:0x530 client:4:0x530 server:4:0x528
+パウシールド	POW Shield	alone:4:0x544 client:4:0x544 server:4:0x53c
+かざきりのたて	Windcut Shield	alone:4:0x554 client:4:0x554 server:4:0x54c
+ホカホカシールド	Toasty Shield	alone:4:0x564 client:4:0x564 server:4:0x55c
+アルミのたて	Aluminum Shield	alone:4:0x578 client:4:0x578 server:4:0x570
+ドラゴンプレート	Dragon Plate	alone:4:0x588 client:4:0x588 server:4:0x580
+ヒカリのキのたて	Light Shield	alone:4:0x59c client:4:0x59c server:4:0x594
+おうぞくのたて	Royal Shield	alone:4:0x5b0 client:4:0x5b0 server:4:0x5a8
+ゆうきのたて小	Brave Shield S	alone:4:0x5c0 client:4:0x5c0 server:4:0x5b8
+ゆうきのたて	Brave Shield	alone:4:0x5d0 client:4:0x5d0 server:4:0x5c8
+くびかざり	Necklace	alone:4:0x5e0 client:4:0x5e0 server:4:0x5d8
+戦士のネックレス	Warrior Necklace	alone:4:0x5ec client:4:0x5ec server:4:0x5e4
+ルビーネックレス	Ruby Necklace	alone:4:0x600 client:4:0x600 server:4:0x5f8
+十字架	Cross	alone:4:0x614 client:4:0x614 server:4:0x60c
+呪いのネックレス	Cursed Necklace	alone:4:0x61c client:4:0x61c server:4:0x614
+さんごのバッジ	Coral Badge	alone:4:0x630 client:4:0x630 server:4:0x628
+ヒスイのバッジ	Jade Badge	alone:4:0x640 client:4:0x640 server:4:0x638
+キバのバッジ	Fang Badge	alone:4:0x650 client:4:0x650 server:4:0x648
+クールペンダント	Cool Pendant	alone:4:0x660 client:4:0x660 server:4:0x658
+はやてのバッジ	Gale Badge	alone:4:0x674 client:4:0x674 server:4:0x66c
+かりゅうどバッジ	Hunter Badge	alone:4:0x684 client:4:0x684 server:4:0x67c
+ヒスイのペンダント	Jade Pendant	alone:4:0x698 client:4:0x698 server:4:0x690
+あおぞらバッジ	Blue Sky Badge	alone:4:0x6ac client:4:0x6ac server:4:0x6a4
+キバのペンダント	Fang Pendant	alone:4:0x6bc client:4:0x6bc server:4:0x6b4
+はやてのペンダント	Gale Pendant	alone:4:0x6d0 client:4:0x6d0 server:4:0x6c8
+さんごのペンダント	Coral Pendant	alone:4:0x6e4 client:4:0x6e4 server:4:0x6dc
+くぎょうのしるし	Penance Mark	alone:4:0x6f8 client:4:0x6f8 server:4:0x6f0
+あったかブローチ	Warm Brooch	alone:4:0x70c client:4:0x70c server:4:0x704
+ハンターペンダント	Hunter Pendant	alone:4:0x720 client:4:0x720 server:4:0x718
+きかざるのおまもり	Hear-No Charm	alone:4:0x734 client:4:0x734 server:4:0x72c
+みざるのおまもり	See-No Charm	alone:4:0x748 client:4:0x748 server:4:0x740
+じゅんけつワッペン	Purity Patch	alone:4:0x75c client:4:0x75c server:4:0x754
+みどりのはね	Green Feather	alone:4:0x770 client:4:0x770 server:4:0x768
+ユルのおまもり	Loose Charm	alone:4:0x780 client:4:0x780 server:4:0x778
+アロマバッジ	Aroma Badge	alone:4:0x790 client:4:0x790 server:4:0x788
+もれどめシール	Leak-Stop Seal	alone:4:0x7a0 client:4:0x7a0 server:4:0x798
+いわざるのおまもり	Speak-No Charm	alone:4:0x7b0 client:4:0x7b0 server:4:0x7a8
+まほうのリング	Magic Ring	alone:4:0x7c4 client:4:0x7c4 server:4:0x7bc
+エルドラのリング	Eldra Ring	alone:4:0x7d4 client:4:0x7d4 server:4:0x7cc
+ヒスイのメダル	Jade Medal	alone:4:0x7e8 client:4:0x7e8 server:4:0x7e0
+キバのメダル	Fang Medal	alone:4:0x7f8 client:4:0x7f8 server:4:0x7f0
+はやてのメダル	Gale Medal	alone:4:0x808 client:4:0x808 server:4:0x800
+バックパック	Backpack	alone:4:0x818 alone:5:0x1768 client:4:0x818 client:5:0x1768 server:4:0x810
+ふっかつのいしＤ	Revive Stone D	alone:4:0x830 client:4:0x830 server:4:0x828
+ふっかつのいし	Revive Stone	alone:4:0x844 client:4:0x844 server:4:0x83c
+かいふくやくＳ	Potion S	alone:4:0x870 client:4:0x870 server:4:0x868
+いのちのみず	Water of Life	alone:4:0x880 client:4:0x880 server:4:0x878
+いやしシャワー	Healing Shower	alone:4:0x890 client:4:0x890 server:4:0x888
+トマチュウ	Tomachu	alone:4:0x8a0 client:4:0x8a0 server:4:0x898
+パウヤンのタネ	POW Seed	alone:4:0x8ac client:4:0x8ac server:4:0x8a4
+ほしパウヤン	Dried POW	alone:4:0x8bc client:4:0x8bc server:4:0x8b4
+のうしゅくパウヤン	Concentrated POW	alone:4:0x8cc client:4:0x8cc server:4:0x8c4
+ゴンゾのひやく	Gonzo's Remedy	alone:4:0x8e0 client:4:0x8e0 server:4:0x8d8
+ゴーレムだま	Golem Orb	alone:4:0x8f0 client:4:0x8f0 server:4:0x8e8
+どくゴだま	Poison Golem Orb	alone:4:0x900 client:4:0x900 server:4:0x8f8
+マグマゴだま	Magma Golem Orb	alone:4:0x90c client:4:0x90c server:4:0x904
+アイスゴだま	Ice Golem Orb	alone:4:0x91c client:4:0x91c server:4:0x914
+エレキゴだま	Elec Golem Orb	alone:4:0x92c client:4:0x92c server:4:0x924
+ラブゴだま	Love Golem Orb	alone:4:0x93c client:4:0x93c server:4:0x934
+エースのもと	Ace Essence	alone:4:0x948 client:4:0x948 server:4:0x940
+ばんのうやく	Cure-All	alone:4:0x968 client:4:0x968 server:4:0x960
+かぜわたりのはね	Windwalk Feather	alone:4:0x978 client:4:0x978 server:4:0x970
+トビットそう	Hopwort	alone:4:0x98c client:4:0x98c server:4:0x984
+ひざしのみちびき	Sunlight Guide	alone:4:0x99c client:4:0x99c server:4:0x994
+きんきゅうバッチ	Emergency Badge	alone:4:0x9b0 client:4:0x9b0 server:4:0x9a8
+てつなぎちょう	Friend book	alone:4:0x9c4 client:4:0x9c4 server:4:0x9bc main:0x800f7a14
+ぎんのすず	Silver Bell	alone:4:0x9d4 client:4:0x9d4 server:4:0x9cc
+ブーメラン	Boomerang	alone:4:0x9e0 client:4:0x9e0 server:4:0x9d8
+ブルーメラン	Bluemerang	alone:4:0x9ec client:4:0x9ec server:4:0x9e4
+しろメラン	Whitemerang	alone:4:0x9fc client:4:0x9fc server:4:0x9f4
+きゅうけつメラン	Vampmerang	alone:4:0xa08 client:4:0xa08 server:4:0xa00
+おうさまブーメラン	King Boomerang	alone:4:0xa1c client:4:0xa1c server:4:0xa14
+にんにく	Garlic	alone:4:0xa30 client:4:0xa30 server:4:0xa28
+てつのしずく	Iron Drop	alone:4:0xa3c client:4:0xa3c server:4:0xa34
+どうのしずく	Copper Drop	alone:4:0xa4c client:4:0xa4c server:4:0xa44
+ぎんのしずく	Silver Drop	alone:4:0xa5c client:4:0xa5c server:4:0xa54
+きんのしずく	Gold Drop	alone:4:0xa6c client:4:0xa6c server:4:0xa64
+プラチナのしずく	Platinum Drop	alone:4:0xa7c client:4:0xa7c server:4:0xa74
+ダイヤのしずく	Diamond Drop	alone:4:0xa90 client:4:0xa90 server:4:0xa88
+いたぎん	Silver Plate	alone:4:0xaa0 client:4:0xaa0 server:4:0xa98
+いたきん	Gold Plate	alone:4:0xaac client:4:0xaac server:4:0xaa4
+いたプラチナ	Platinum Plate	alone:4:0xab8 client:4:0xab8 server:4:0xab0
+いたダイヤ	Diamond Plate	alone:4:0xac8 client:4:0xac8 server:4:0xac0
+ジントリコーダー	Turf Recorder	alone:4:0xad4 client:4:0xad4 server:4:0xacc
+あかカード	Red Card	alone:4:0xafc client:4:0xafc server:4:0xaf4
+しろカード	White Card	alone:4:0xb08 client:4:0xb08 server:4:0xb00
+みどカード	Green Card	alone:4:0xb14 client:4:0xb14 server:4:0xb0c
+ももカード	Pink Card	alone:4:0xb20 client:4:0xb20 server:4:0xb18
+ベトベトがみ	Sticky Paper	alone:4:0xb2c client:4:0xb2c server:4:0xb24
+せいかい５ポイント	5 Quiz Points	alone:4:0xb3c client:4:0xb3c server:4:0xb34
+せいかいポイント	Quiz Points	alone:4:0xb50 client:4:0xb50 server:4:0xb48
+かいどくしょ	Decoder Book	alone:4:0xb64 client:4:0xb64 server:4:0xb5c
+こだいのしずく	Ancient Drop	alone:4:0xb74 client:4:0xb74 server:4:0xb6c
+せんでんビラ	Flyer	alone:4:0xb84 client:4:0xb84 server:4:0xb7c
+タマちゃんのでまえ	Tama's Delivery	alone:4:0xb94 alone:4:0xba8 alone:4:0xbbc client:4:0xb94 client:4:0xba8 client:4:0xbbc server:4:0xb8c server:4:0xba0 server:4:0xbb4
+でまえサイン	Delivery Sign	alone:4:0xbd0 alone:4:0xbe0 alone:4:0xbf0 client:4:0xbd0 client:4:0xbe0 client:4:0xbf0 server:4:0xbc8 server:4:0xbd8 server:4:0xbe8
+ナゾのたから	Mystery Treasure	alone:4:0xc00 alone:4:0xc10 client:4:0xc00 client:4:0xc10 server:4:0xbf8 server:4:0xc08
+せいなるともしび	Sacred Flame	alone:4:0xc20 client:4:0xc20 server:4:0xc18
+はんにんのにがおえ	Culprit Sketch	alone:4:0xc34 client:4:0xc34 server:4:0xc2c
+ふくびきけん	Lottery Ticket	alone:4:0xc48 client:4:0xc48 server:4:0xc40
+おうぞくのしるし	Royal Crest	alone:4:0xc58 client:4:0xc58 server:4:0xc50
+いしのカギ	Stone Key	alone:4:0xc6c client:4:0xc6c server:4:0xc64
+アリジジのカギ	Arijiji's Key	alone:4:0xc8c client:4:0xc8c server:4:0xc84
+いちみのあかし	Gang Token	alone:4:0xc9c client:4:0xc9c server:4:0xc94
+うけとりサイン	Receipt Sign	alone:4:0xcac alone:4:0xcbc alone:4:0xccc client:4:0xcac client:4:0xcbc client:4:0xccc server:4:0xca4 server:4:0xcb4 server:4:0xcc4
+うつつフウリン	Waking Chime	alone:4:0xcdc client:4:0xcdc server:4:0xcd4
+ウマぶえ	Horse Whistle	alone:4:0xcec alone:4:0xcf8 client:4:0xcec client:4:0xcf8 server:4:0xce4 server:4:0xcf0
+ウルのカギ	Uru Key	alone:4:0xd04 client:4:0xd04 server:4:0xcfc
+うわばみのつぼ	Guzzler Pot	alone:4:0xd10 client:4:0xd10 server:4:0xd08
+おはなばたけのつち	Flower Bed Soil	alone:4:0xd20 client:4:0xd20 server:4:0xd18
+おれたポルカのふえ	Broken Flute	alone:4:0xd34 client:4:0xd34 server:4:0xd2c
+おんせんのみず	Hot Spring Water	alone:4:0xd48 client:4:0xd48 server:4:0xd40
+カネルのカギ	Kanel Key	alone:4:0xd58 client:4:0xd58 server:4:0xd50
+カネルのひやく	Kanel Remedy	alone:4:0xd68 alone:4:0x13a4 client:4:0xd68 client:4:0x13a4 server:4:0xd60 server:4:0x139c
+キミちゃんのてがみ	Kimi's Letter	alone:4:0xd78 client:4:0xd78 server:4:0xd70
+きよめのみず	Pure Water	alone:4:0xd8c client:4:0xd8c server:4:0xd84
+キレイなゆびわ	Pretty Ring	alone:4:0xd9c client:4:0xd9c server:4:0xd94
+キロのカギ	Kiro Key	alone:4:0xdac client:4:0xdac server:4:0xda4
+クジラほらがい	Whale Conch	alone:4:0xdb8 client:4:0xdb8 server:4:0xdb0
+クローツのカギ	Clotz Key	alone:4:0xdc8 client:4:0xdc8 server:4:0xdc0
+こづつみ	Parcel	alone:4:0xdd8 alone:4:0xde4 alone:4:0xdf0 client:4:0xdd8 client:4:0xde4 client:4:0xdf0 server:4:0xdd0 server:4:0xddc server:4:0xde8
+こなごなのコハク	Shattered Amber	alone:4:0xdfc client:4:0xdfc server:4:0xdf4
+コハクうけとりしょ	Amber Receipt	alone:4:0xe10 client:4:0xe10 server:4:0xe08
+スポンサーのいらい	Sponsor Request	alone:4:0xe24 client:4:0xe24 server:4:0xe1c
+そろばん	Abacus	alone:4:0xe38 client:4:0xe38 server:4:0xe30
+だいちのしずく	Earth Drop	alone:4:0xe44 client:4:0xe44 server:4:0xe3c
+たからばこのカギ	Chest Key	alone:4:0xe54 client:4:0xe54 server:4:0xe4c
+たましいのカケラ	Soul Fragment	alone:4:0xe68 alone:4:0xe7c alone:4:0xe90 alone:4:0xea4 alone:4:0xeb8 alone:4:0xecc client:4:0xe68 client:4:0xe7c client:4:0xe90 client:4:0xea4 client:4:0xeb8 client:4:0xecc server:4:0xe60 server:4:0xe74 server:4:0xe88 server:4:0xe9c server:4:0xeb0 server:4:0xec4
+タマちゃんのサイン	Tama's Sign	alone:4:0xee0 client:4:0xee0 server:4:0xed8
+つばさのカケラ	Wing Fragment	alone:4:0xef4 client:4:0xef4 server:4:0xeec
+デッカイほうせき	Huge Gem	alone:4:0xf04 client:4:0xf04 server:4:0xefc
+どうぐやのサイン	Shop Sign	alone:4:0xf18 client:4:0xf18 server:4:0xf10
+ドゥミーのかがみ	Dumee's Mirror	alone:4:0xf2c client:4:0xf2c server:4:0xf24
+にせボローンパーツ	Fake Boron Part	alone:4:0xf40 client:4:0xf40 server:4:0xf38
+ニューロンＩＣ	Neuron IC	alone:4:0xf54 client:4:0xf54 server:4:0xf4c
+のみすけのつぼ	Tippler Pot	alone:4:0xf64 client:4:0xf64 server:4:0xf5c
+ノムサンのこうぶつ	Nomsan's Treat	alone:4:0xf74 client:4:0xf74 server:4:0xf6c
+バナバのへやのカギ	Banaba's Key	alone:4:0xf88 client:4:0xf88 server:4:0xf80
+パルマーラのカギ	Palmara Key	alone:4:0xf9c client:4:0xf9c server:4:0xf94
+パルマーラのつち	Palmara Soil	alone:4:0xfb0 client:4:0xfb0 server:4:0xfa8
+ハンマー	Hammer	alone:4:0xfc4 client:4:0xfc4 server:4:0xfbc
+びっくりトマチュウ	Super Tomachu	alone:4:0xfd0 client:4:0xfd0 server:4:0xfc8
+プランター	Planter	alone:4:0xfe4 client:4:0xfe4 server:4:0xfdc
+ブロックのおもちゃ	Toy Blocks	alone:4:0xff0 client:4:0xff0 server:4:0xfe8
+ブロマイド	Photo	alone:4:0x1004 client:4:0x1004 server:4:0xffc
+ベルベラのほうせき	Belbera's Gem	alone:4:0x1010 client:4:0x1010 server:4:0x1008
+ほうちょう	Kitchen Knife	alone:4:0x1024 client:4:0x1024 server:4:0x101c
+ほうもつこパス	Treasury Pass	alone:4:0x1030 client:4:0x1030 server:4:0x1028
+ほこらのにんぎょう	Shrine Doll	alone:4:0x1040 client:4:0x1040 server:4:0x1038
+ポルカのカギ	Polka Key	alone:4:0x1054 client:4:0x1054 server:4:0x104c
+ポルカのふえ	Polka Flute	alone:4:0x1064 alone:4:0x1074 client:4:0x1064 client:4:0x1074 server:4:0x105c server:4:0x106c
+ボローンパーツ	Boron Part	alone:4:0x1084 client:4:0x1084 server:4:0x107c
+まおうのコハク	Demon King Amber	alone:4:0x1094 client:4:0x1094 server:4:0x108c
+まほうのもと	Magic Essence	alone:4:0x10a4 client:4:0x10a4 server:4:0x109c
+ムゲンソウのしずく	Mugensou Drop	alone:4:0x10b4 client:4:0x10b4 server:4:0x10ac
+もんしょうのカケラ	Crest Fragment	alone:4:0x10c8 alone:4:0x10dc alone:4:0x10f0 alone:4:0x1104 alone:4:0x1118 client:4:0x10c8 client:4:0x10dc client:4:0x10f0 client:4:0x1104 client:4:0x1118 server:4:0x10c0 server:4:0x10d4 server:4:0x10e8 server:4:0x10fc server:4:0x1110
+やたいのいらい	Stall Request	alone:4:0x112c client:4:0x112c server:4:0x1124
+ヤミのけいてん１	Dark Scripture 1	alone:4:0x113c client:4:0x113c server:4:0x1134
+ヤミのけいてん２	Dark Scripture 2	alone:4:0x1150 client:4:0x1150 server:4:0x1148
+ヤミのけいてん３	Dark Scripture 3	alone:4:0x1164 client:4:0x1164 server:4:0x115c
+ヤミのけいてん４	Dark Scripture 4	alone:4:0x1178 client:4:0x1178 server:4:0x1170
+ゆめフウリン	Dream Chime	alone:4:0x118c client:4:0x118c server:4:0x1184
+よごれたゆびわ	Dirty Ring	alone:4:0x119c client:4:0x119c server:4:0x1194
+よみかけのほん	Half-Read Book	alone:4:0x11ac client:4:0x11ac server:4:0x11a4
+よめないほん	Unreadable Book	alone:4:0x11bc client:4:0x11bc server:4:0x11b4
+ラブレター	Love Letter	alone:4:0x11cc client:4:0x11cc server:4:0x11c4
+ろうやのカギ	Jail Key	alone:4:0x11d8 client:4:0x11d8 server:4:0x11d0
+キリンのカギ	Giraffe Key	alone:4:0x11e8 client:4:0x11e8 server:4:0x11e0
+ネコのカギ	Cat Key	alone:4:0x11f8 client:4:0x11f8 server:4:0x11f0
+ネズミのカギ	Mouse Key	alone:4:0x1204 client:4:0x1204 server:4:0x11fc
+キツネのカギ	Fox Key	alone:4:0x1214 client:4:0x1214 server:4:0x120c
+タヌキのカギ	Raccoon Key	alone:4:0x1224 client:4:0x1224 server:4:0x121c
+スズメのカギ	Sparrow Key	alone:4:0x1234 client:4:0x1234 server:4:0x122c
+パンダのカギ	Panda Key	alone:4:0x1244 client:4:0x1244 server:4:0x123c
+ウシのカギ	Cow Key	alone:4:0x1254 client:4:0x1254 server:4:0x124c
+ヒツジのカギ	Sheep Key	alone:4:0x1260 client:4:0x1260 server:4:0x1258
+ヤギのカギ	Goat Key	alone:4:0x1270 client:4:0x1270 server:4:0x1268
+キジのカギ	Pheasant Key	alone:4:0x127c client:4:0x127c server:4:0x1274
+ラクダのカギ	Camel Key	alone:4:0x1288 client:4:0x1288 server:4:0x1280
+リスのカギ	Squirrel Key	alone:4:0x1298 client:4:0x1298 server:4:0x1290
+フクロウのカギ	Owl Key	alone:4:0x12a4 client:4:0x12a4 server:4:0x129c
+トラのカギ	Tiger Key	alone:4:0x12b4 client:4:0x12b4 server:4:0x12ac
+イヌのカギ	Dog Key	alone:4:0x12c0 client:4:0x12c0 server:4:0x12b8
+カバのカギ	Hippo Key	alone:4:0x12cc client:4:0x12cc server:4:0x12c4
+ウサギのカギ	Rabbit Key	alone:4:0x12d8 client:4:0x12d8 server:4:0x12d0
+ヒョウのカギ	Leopard Key	alone:4:0x12e8 client:4:0x12e8 server:4:0x12e0
+こうざんのカギ	Mine Key	alone:4:0x130c client:4:0x130c server:4:0x1304
+あおいみずがめ	Blue Water Jar	alone:4:0x131c client:4:0x131c server:4:0x1314
+アブラムのサイン	Abram's Sign	alone:4:0x132c client:4:0x132c server:4:0x1324
+あんごうぶん	Cipher Text	alone:4:0x1340 client:4:0x1340 server:4:0x1338
+いやしのはな	Healing Flower	alone:4:0x1350 client:4:0x1350 server:4:0x1348
+おとどけもの	Delivery	alone:4:0x1360 client:4:0x1360 server:4:0x1358
+かじやのハンマー	Smith's Hammer	alone:4:0x1370 client:4:0x1370 server:4:0x1368
+かぜのおまもり	Wind Charm	alone:4:0x1384 client:4:0x1384 server:4:0x137c
+かぜのたより	Wind Letter	alone:4:0x1394 client:4:0x1394 server:4:0x138c
+としょかんのほん	Library Book	alone:4:0x13b4 client:4:0x13b4 server:4:0x13ac
+クロのおくりもの	Kuro's Gift	alone:4:0x13c8 client:4:0x13c8 server:4:0x13c0
+ちいさなカギ	Small Key	alone:4:0x13dc client:4:0x13dc server:4:0x13d4
+ゴルボのすいとう	Golbo's Canteen	alone:4:0x13ec alone:4:0x1400 client:4:0x13ec client:4:0x1400 server:4:0x13e4 server:4:0x13f8
+カギ	Key	alone:4:0x1414 client:4:0x1414 server:4:0x140c
+じゅえきいれ	Sap Container	alone:4:0x141c alone:4:0x142c client:4:0x141c client:4:0x142c server:4:0x1414 server:4:0x1424
+そうこのカギ	Storehouse Key	alone:4:0x143c client:4:0x143c server:4:0x1434
+そよかぜドロップ	Breeze Drop	alone:4:0x144c client:4:0x144c server:4:0x1444
+ハサミ	Scissors	alone:4:0x1460 client:4:0x1460 server:4:0x1458
+えいゆうのけん	Hero Sword	alone:4:0x1468 client:4:0x1468 server:4:0x1460
+えいゆうのたて	Hero Shield	alone:4:0x1478 client:4:0x1478 server:4:0x1470
+パチンコだま	Slingshot Ammo	alone:4:0x1488 client:4:0x1488 server:4:0x1480
+パレンのジュース	Paren Juice	alone:4:0x1498 client:4:0x1498 server:4:0x1490
+バンソウコウ	Bandage	alone:4:0x14ac client:4:0x14ac server:4:0x14a4
+ヒカリのせいすい	Holy Light Water	alone:4:0x14bc client:4:0x14bc server:4:0x14b4
+ふるびたきのたて	Old Wood Shield	alone:4:0x14d0 client:4:0x14d0 server:4:0x14c8
+ふるびたきのぼう	Old Wood Stick	alone:4:0x14e4 client:4:0x14e4 server:4:0x14dc
+ラブラブリング	Love Love Ring	alone:4:0x14f8 client:4:0x14f8 server:4:0x14f0
+ともだちバッヂ	Friend Badge	alone:4:0x1508 client:4:0x1508 server:4:0x1500
+ろっかくプレート	Hexagon Plate	alone:4:0x1518 client:4:0x1518 server:4:0x1510
+ふるいカガミ	Old Mirror	alone:4:0x152c client:4:0x152c server:4:0x1524
+そらいろのうでわ	Sky Bracelet	alone:4:0x153c client:4:0x153c server:4:0x1534
+ふるびたカギ	Old Key	alone:4:0x1550 client:4:0x1550 server:4:0x1548
+うつしがい	Echo Shell	alone:4:0x1560 alone:4:0x156c client:4:0x1560 client:4:0x156c server:4:0x1558 server:4:0x1564
+しょうかいじょう	Intro Letter	alone:4:0x1578 client:4:0x1578 server:4:0x1570
+こわれたうまぶえ	Broken Whistle	alone:4:0x158c client:4:0x158c server:4:0x1584
+うまぶえ	Horse Whistle	alone:4:0x15a0 client:4:0x15a0 server:4:0x1598
+ロングホーン	Long Horn	alone:4:0x15ac client:4:0x15ac server:4:0x15a4
+とどけもの	Package	alone:4:0x15bc client:4:0x15bc server:4:0x15b4
+つうこうしょう	Pass	alone:4:0x15c8 client:4:0x15c8 server:4:0x15c0
+キーラへのてがみ	Letter to Kiira	alone:4:0x15d8 client:4:0x15d8 server:4:0x15d0
+いせきのてがかり	Ruins Clue	alone:4:0x15ec client:4:0x15ec server:4:0x15e4
+つるはし	Pickaxe	alone:4:0x1600 client:4:0x1600 server:4:0x15f8
+おたから	Treasure	alone:4:0x160c client:4:0x160c server:4:0x1604
+ちいさなゆびわ	Small Ring	alone:4:0x1618 client:4:0x1618 server:4:0x1610
+ほんのたましい	Book Soul	alone:4:0x1628 client:4:0x1628 server:4:0x1620
+にくのたましい	Meat Soul	alone:4:0x1638 client:4:0x1638 server:4:0x1630
+クギのたましい	Nail Soul	alone:4:0x1648 client:4:0x1648 server:4:0x1640
+パンのたましい	Bread Soul	alone:4:0x1658 client:4:0x1658 server:4:0x1650
+かみのたましい	Paper Soul	alone:4:0x1668 client:4:0x1668 server:4:0x1660
+ふでのたましい	Brush Soul	alone:4:0x1678 client:4:0x1678 server:4:0x1670
+てがみのたましい	Letter Soul	alone:4:0x1688 client:4:0x1688 server:4:0x1680
+ほのおのたましい	Flame Soul	alone:4:0x169c client:4:0x169c server:4:0x1694
+カバン	School Bag	alone:4:0x16b0 client:4:0x16b0 server:4:0x16a8
+せんたいカード	Squad Card	alone:4:0x16b8 client:4:0x16b8 server:4:0x16b0
+スーパーカード	Super Card	alone:4:0x16c8 client:4:0x16c8 server:4:0x16c0
+ヒーローカード	Hero Card	alone:4:0x16d8 client:4:0x16d8 server:4:0x16d0
+ひみつカード	Secret Card	alone:4:0x16e8 client:4:0x16e8 server:4:0x16e0
+キックカード	Kick Card	alone:4:0x16f8 client:4:0x16f8 server:4:0x16f0
+きめわざカード	Finisher Card	alone:4:0x1708 client:4:0x1708 server:4:0x1700
+おうえんカード	Cheer Card	alone:4:0x1718 client:4:0x1718 server:4:0x1710
+あくしゅカード	Handshake Card	alone:4:0x1728 client:4:0x1728 server:4:0x1720
+レッドカード	Red Card	alone:4:0x1738 client:4:0x1738 server:4:0x1730
+ブルーカード	Blue Card	alone:4:0x1748 client:4:0x1748 server:4:0x1740
+イエローカード	Yellow Card	alone:4:0x1758 client:4:0x1758 server:4:0x1750
+グリーンカード	Green Card	alone:4:0x1768 client:4:0x1768 server:4:0x1760
+ピンクカード	Pink Card	alone:4:0x1778 client:4:0x1778 server:4:0x1770
+マスターカード	Master Card	alone:4:0x1788 client:4:0x1788 server:4:0x1780
+ロボカード	Robo Card	alone:4:0x1798 client:4:0x1798 server:4:0x1790
+にせものカード	Fake Card	alone:4:0x17a4 client:4:0x17a4 server:4:0x179c
+ボスカード	Boss Card	alone:4:0x17b4 client:4:0x17b4 server:4:0x17ac
+だいかんぶカード	Top Brass Card	alone:4:0x17c0 client:4:0x17c0 server:4:0x17b8
+わるものカード	Villain Card	alone:4:0x17d4 client:4:0x17d4 server:4:0x17cc
+ザコカード	Grunt Card	alone:4:0x17e4 client:4:0x17e4 server:4:0x17dc
+ちょうレアカード	Ultra Rare Card	alone:4:0x17f0 client:4:0x17f0 server:4:0x17e8
+おうけのひほう	Royal Treasure	alone:4:0x1804 client:4:0x1804 server:4:0x17fc
+すいもんのカギ	Floodgate Key	alone:4:0x1814 client:4:0x1814 server:4:0x180c
+こうもんのカギ	Back Gate Key	alone:4:0x1824 client:4:0x1824 server:4:0x181c
+はなのかんむり	Flower Crown	alone:4:0x2c58 client:4:0x2660 server:4:0x2c50
+ドラゴンクラウン	Dragon Crown	alone:4:0x2c68 client:4:0x2670 server:4:0x2c60
+きんのおうかん	Gold Crown	alone:4:0x2c7c client:4:0x2684 server:4:0x2c74
+つの	Horns	alone:4:0x2c8c client:4:0x2694 server:4:0x2c84
+や	Arrow	alone:4:0x2c94 client:4:0x269c server:4:0x2c8c main:0x804d5998
+ふりふりりぼん	Frilly Ribbon	alone:4:0x2c98 client:4:0x26a0 server:4:0x2c90
+ばにーちゃん	Bunny Ears	alone:4:0x2ca8 client:4:0x26b0 server:4:0x2ca0
+ティアラ	Tiara	alone:4:0x2cb8 client:4:0x26c0 server:4:0x2cb0
+サタンのはねかざり	Satan Plume	alone:4:0x2cc4 client:4:0x26cc server:4:0x2cbc
+かとりせんこう	Bug Coil	alone:4:0x2cd8 client:4:0x26e0 server:4:0x2cd0
+しろのぼうし	White Hat	alone:4:0x2ce8 client:4:0x26f0 server:4:0x2ce0
+あおのキャップ	Blue Cap	alone:4:0x2cf8 client:4:0x2700 server:4:0x2cf0
+シルクハット	Silk Hat	alone:4:0x2d08 client:4:0x2710 server:4:0x2d00
+あんこくきしのかざり	Dark Knight Gem	alone:4:0x2d18 client:4:0x2720 server:4:0x2d10
+なないろもひかん	Rainbow Mohawk	alone:4:0x2d30 client:4:0x2738 server:4:0x2d28
+ピンクのめがね	Pink Glasses	alone:4:0x2d44 client:4:0x274c server:4:0x2d3c
+ドラゴンマスク	Dragon Mask	alone:4:0x2d54 client:4:0x275c server:4:0x2d4c
+きんのますく	Gold Mask	alone:4:0x2d64 client:4:0x276c server:4:0x2d5c
+あんこくきしのマスク	Dark Knight Mask	alone:4:0x2d74 client:4:0x277c server:4:0x2d6c
+でんしょくめがね	Light-Up Glasses	alone:4:0x2d8c client:4:0x2794 server:4:0x2d84
+くるくるめがね	Swirly Glasses	alone:4:0x2da0 client:4:0x27a8 server:4:0x2d98
+サングラス	Sunglasses	alone:4:0x2db0 client:4:0x27b8 server:4:0x2da8
+ザマスめがね	Snooty Glasses	alone:4:0x2dbc client:4:0x27c4 server:4:0x2db4
+いにしえマスク	Ancient Mask	alone:4:0x2dcc client:4:0x27d4 server:4:0x2dc4
+たんていめがね	Detective Glass	alone:4:0x2ddc client:4:0x27e4 server:4:0x2dd4
+へんしんセット	Disguise Kit	alone:4:0x2dec client:4:0x27f4 server:4:0x2de4
+パイプ	Pipe	alone:4:0x2dfc client:4:0x2804 server:4:0x2df4
+おかねもちのひげ	Rich Man's Beard	alone:4:0x2e04 client:4:0x280c server:4:0x2dfc
+やみのくちあて	Dark Muzzle	alone:4:0x2e18 client:4:0x2820 server:4:0x2e10
+ぶたのはな	Pig Nose	alone:4:0x2e28 client:4:0x2830 server:4:0x2e20
+ビーズのくびかざり	Bead Necklace	alone:4:0x2e34 client:4:0x283c server:4:0x2e2c
+せんしのあかし	Warrior Emblem	alone:4:0x2e48 client:4:0x2850 server:4:0x2e40
+しんじゅのくびかざり	Pearl Necklace	alone:4:0x2e58 client:4:0x2860 server:4:0x2e50
+どくろのくびかざり	Skull Necklace	alone:4:0x2e70 client:4:0x2878 server:4:0x2e68
+なふだ	Name Tag	alone:4:0x2e84 client:4:0x288c server:4:0x2e7c
+みずたまちょうネクタイ	Polka Dot Bowtie	alone:4:0x2e8c client:4:0x2894 server:4:0x2e84
+ドラゴンのむねあて	Dragon Cuirass	alone:4:0x2ea4 client:4:0x28ac server:4:0x2e9c
+おうぞくのむねあて	Royal Cuirass	alone:4:0x2eb8 client:4:0x28c0 server:4:0x2eb0
+あんこくきしのむねあて	Dark Cuirass	alone:4:0x2ecc client:4:0x28d4 server:4:0x2ec4
+じょうまえ	Padlock	alone:4:0x2ee4 client:4:0x28ec server:4:0x2edc
+フリルのレース	Frilly Lace	alone:4:0x2ef0 client:4:0x28f8 server:4:0x2ee8
+エンブレム	Emblem	alone:4:0x2f00 client:4:0x2908 server:4:0x2ef8
+ライオンフェイス	Lion Face	alone:4:0x2f0c client:4:0x2914 server:4:0x2f04
+デビルフェイス	Devil Face	alone:4:0x2f20 client:4:0x2928 server:4:0x2f18
+メーター	Meter	alone:4:0x2f30 client:4:0x2938 server:4:0x2f28
+てんしのはね	Angel Wings	alone:4:0x2f3c client:4:0x2944 server:4:0x2f34
+ドラゴンのはね	Dragon Wings	alone:4:0x2f4c client:4:0x2954 server:4:0x2f44
+たかのはね	Hawk Wings	alone:4:0x2f5c client:4:0x2964 server:4:0x2f54
+サタンウイング	Satan Wings	alone:4:0x2f68 client:4:0x2970 server:4:0x2f60
+らんどせる	School Backpack	alone:4:0x2f78 client:4:0x2980 server:4:0x2f70
+キュートマント	Cute Cape	alone:4:0x2f84 client:4:0x298c server:4:0x2f7c
+きしのマント	Knight Cape	alone:4:0x2f94 client:4:0x299c server:4:0x2f8c
+おうぞくのマント	Royal Cape	alone:4:0x2fa4 client:4:0x29ac server:4:0x2f9c
+あんこくきしのマント	Dark Knight Cape	alone:4:0x2fb8 client:4:0x29c0 server:4:0x2fb0
+ぜんまい	Windup Key	alone:4:0x2fd0 client:4:0x29d8 server:4:0x2fc8
+もんしろちょう	Cabbage White	alone:4:0x2fdc client:4:0x29e4 server:4:0x2fd4
+ヒーローのマント	Hero Cape	alone:4:0x2fec client:4:0x29f4 server:4:0x2fe4
+こんじきあげは	Gold Swallowtail	alone:4:0x3000 client:4:0x2a08 server:4:0x2ff8
+りぼん	Ribbon	alone:4:0x3010 client:4:0x2a18 server:4:0x3008
+ヘリコプター	Helicopter	alone:4:0x3018 client:4:0x2a20 server:4:0x3010
+あたま：くさばなで あんだ いいにおいがする かんむり	Head: Sweet-smelling wildflower crown	alone:4:0x3028 client:4:0x2a30 server:4:0x3020
+あたま：でんせつの ドラゴンから とれた かんむり	Head: A crown from a legendary dragon	alone:4:0x305c client:4:0x2a64 server:4:0x3054
+あたま：ゆいしょただしき おうけの かんむり	Head: Crown of an ancient royal line	alone:4:0x308c client:4:0x2a94 server:4:0x3084
+あたま：どうもうな けものから とれた ２ほんづの	Head: Two horns from a fierce beast	alone:4:0x30b8 client:4:0x2ac0 server:4:0x30b0
+あたま：あたまにさしても いたくない ふしぎな や	Head: A strange arrow that doesn't hurt	alone:4:0x30e8 client:4:0x2af0 server:4:0x30e0
+あたま：おおきなかわいい ピンクのリボン	Head: A big, cute pink ribbon	alone:4:0x3118 client:4:0x2b20 server:4:0x3110
+あたま：ピンとたった ２ほんのうさぎの みみ	Head: Two perky bunny ears	alone:4:0x3140 client:4:0x2b48 server:4:0x3138
+あたま：こうきで あいらしい ハートつき かみかざり	Head: A noble hair clip with a heart	alone:4:0x316c client:4:0x2b74 server:4:0x3164
+あたま：じゃあくのしょうちょう  あくまの みみ	Head: Symbol of evil - a devil's ears	alone:4:0x31a0 client:4:0x2ba8 server:4:0x3198
+あたま：ぐるぐるうずまき なつのひつじゅひん	Head: A swirly coil, a summer must-have	alone:4:0x31d0 client:4:0x2bd8 server:4:0x31c8
+あたま：じゅんぱくに ピンクのおびの せいそな ぼうし	Head: A pure white hat with a pink band	alone:4:0x31fc client:4:0x2c04 server:4:0x31f4
+あたま：グルグルマークいりの あおいキャップぼう	Head: A blue cap with a swirl mark	alone:4:0x3230 client:4:0x2c38 server:4:0x3228
+あたま：しんしのあかし くろい たかぼうし	Head: A gentleman's tall black hat	alone:4:0x3260 client:4:0x2c68 server:4:0x3258
+あたま：まりょくをたかめる おでこのかざり	Head: Forehead jewel that boosts magic	alone:4:0x328c client:4:0x2c94 server:4:0x3284
+あたま：にじいろに いろどられた つけモヒカン	Head: A rainbow-colored clip-on mohawk	alone:4:0x32b8 client:4:0x2cc0 server:4:0x32b0
+かお：ピンクのフレームが ワンポイントにさいてき	Face: Pink frames make a cute accent	alone:4:0x32e8 client:4:0x2cf0 server:4:0x32e0
+かお：でんせつのドラゴンから とれた かめん	Face: A mask from a legendary dragon	alone:4:0x3318 client:4:0x2d20 server:4:0x3310
+かお：おうけにつたわる おうごんのかめん	Face: A royal heirloom golden mask	alone:4:0x3344 client:4:0x2d4c server:4:0x333c
+かお：まりょくをたかめる やみのかめん	Face: A dark mask that boosts magic	alone:4:0x336c client:4:0x2d74 server:4:0x3364
+かお：ふちのライトが ピカピカひかる にんきものメガネ	Face: Popular glasses with flashing rims	alone:4:0x3394 client:4:0x2d9c server:4:0x338c
+かお：うずまきもように めがまわる おもしろめがね	Face: Funny glasses that make you dizzy	alone:4:0x33cc client:4:0x2dd4 server:4:0x33c4
+かお：だんじょけんよう くろのサングラス	Face: Black sunglasses for anyone	alone:4:0x3400 client:4:0x2e08 server:4:0x33f8
+かお：りょうはじが つりあがった あかいろインテリめがね	Face: Red, pointy smarty-pants glasses	alone:4:0x3428 client:4:0x2e30 server:4:0x3420
+かお：こだいの まつりごとにつかわれた かめん	Face: A mask used in ancient rituals	alone:4:0x3460 client:4:0x2e68 server:4:0x3458
+かお：かたほうの めだけ よくみえる せんもんかのメガネ	Face: Expert's glasses for one sharp eye	alone:4:0x3490 client:4:0x2e98 server:4:0x3488
+かお：メガネとハナとヒゲがついた おとくなパーティグッズ	Face: Glasses-nose-mustache party set	alone:4:0x34c8 client:4:0x2ed0 server:4:0x34c0
+かお：おとなの たしなみ きのパイプ	Face: A wooden pipe for grown-ups	alone:4:0x3500 client:4:0x2f08 server:4:0x34f8
+かお：しろくて フサフサ おおきな ひげ	Face: A big, white, bushy beard	alone:4:0x3524 client:4:0x2f2c server:4:0x351c
+かお：けもののようにとびだした じゃあくなつけぐち	Face: Evil fake mouth with beast fangs	alone:4:0x354c client:4:0x2f54 server:4:0x3544
+かお：キュートな ブタさんの つけばな	Face: A cute fake piggy nose	alone:4:0x3580 client:4:0x2f88 server:4:0x3578
+むね：アオとピンクのビーズであんだ くびかざり	Chest: A blue and pink bead necklace	alone:4:0x35a8 client:4:0x2fb0 server:4:0x35a0
+むね：ゆうきが わいてくる せんしのもんしょう	Chest: A warrior's crest of courage	alone:4:0x35d8 client:4:0x2fe0 server:4:0x35d0
+むね：たくさんの つぶのおおきい しんじゅのわ	Chest: A ring of many big pearls	alone:4:0x3608 client:4:0x3010 server:4:0x3600
+むね：むねのところに ドクロがついた くびかざり	Chest: A necklace with a skull on it	alone:4:0x3638 client:4:0x3040 server:4:0x3630
+むね：１ねん サクラぐみの なふだ	Chest: Name tag of Class 1, Cherry Group	alone:4:0x3668 client:4:0x3070 server:4:0x3660
+むね：しろじにみずたま ハデめの ちょうネクタイ	Chest: A flashy white polka dot bowtie	alone:4:0x368c client:4:0x3094 server:4:0x3684
+むね：でんせつのドラゴンから とれた むねあて	Chest: Plate from a legendary dragon	alone:4:0x36bc client:4:0x30c4 server:4:0x36b4
+むね：おうごんに あかくぬられた おうけのむねあて	Chest: A gold and red royal breastplate	alone:4:0x36ec client:4:0x30f4 server:4:0x36e4
+むね：まりょくのかかった むねの ぼうぐ	Chest: Enchanted chest armor	alone:4:0x3720 client:4:0x3128 server:4:0x3718
+むね：おおきなカギあなで がっちりガード	Chest: A big keyhole for a solid guard	alone:4:0x3748 client:4:0x3150 server:4:0x3740
+むね：むねにつける すかしのはいった しろいぬの	Chest: White openwork chest cloth	alone:4:0x3770 client:4:0x3178 server:4:0x3768
+むね：ゆいしょただしい いえがらのあかし	Chest: Proof of a distinguished family	alone:4:0x37a0 client:4:0x31a8 server:4:0x3798
+むね：むねにつける おうごんのしし	Chest: A golden lion worn on the chest	alone:4:0x37c8 client:4:0x31d0 server:4:0x37c0
+むね：じゃあくな かおのもようの むねかざり	Chest: An ornament with an evil face	alone:4:0x37ec client:4:0x31f4 server:4:0x37e4
+むね：いろいろわかる むねのメーター	Chest: A chest meter that tells you lots	alone:4:0x3818 client:4:0x3220 server:4:0x3810
+せなか：しんせいな てんしの しろい はね	Back: The holy white wings of an angel	alone:4:0x383c client:4:0x3244 server:4:0x3834
+せなか：でんせつの ドラゴンのはね	Back: The wings of a legendary dragon	alone:4:0x3864 client:4:0x326c server:4:0x385c
+せなか：ちゃいろの おおきな タカのはね	Back: Big brown hawk wings	alone:4:0x3888 client:4:0x3290 server:4:0x3880
+せなか：じゃあくなまものの くろい はね	Back: The black wings of an evil monster	alone:4:0x38b0 client:4:0x32b8 server:4:0x38a8
+せなか：まっかな おろしたてランドセル	Back: A brand-new bright red school pack	alone:4:0x38d8 client:4:0x32e0 server:4:0x38d0
+せなか：きいろじに ピンクのハートがついた かわいいマント	Back: Cute yellow cape with pink hearts	alone:4:0x3900 client:4:0x3308 server:4:0x38f8
+せなか：くらいのたかい フードつきのあおいマント	Back: A high-rank blue cape with a hood	alone:4:0x393c client:4:0x3344 server:4:0x3934
+せなか：きんいろのそうしょくが はいった きひんあるマント	Back: A noble cape with gold trim	alone:4:0x396c client:4:0x3374 server:4:0x3964
+せなか：まりょくを おびた やみのマント	Back: A dark cape charged with magic	alone:4:0x39a8 client:4:0x33b0 server:4:0x39a0
+せなか：せなかに つける おおきな ゼンマイ	Back: A big windup key for your back	alone:4:0x39d0 client:4:0x33d8 server:4:0x39c8
+せなか：シンプルな モンシロちょうのはね	Back: Simple white butterfly wings	alone:4:0x39fc client:4:0x3404 server:4:0x39f4
+せなか：まっかにもえる せいぎのマント	Back: A blazing red cape of justice	alone:4:0x3a24 client:4:0x342c server:4:0x3a1c
+せなか：こがねいろした アゲハちょうのはね	Back: Golden swallowtail butterfly wings	alone:4:0x3a4c client:4:0x3454 server:4:0x3a44
+せなか：せなかにつける おおきな オレンジいろのリボン	Back: A big orange ribbon for your back	alone:4:0x3a78 client:4:0x3480 server:4:0x3a70
+せなか：まよこにして せなかにつける ヘリコプターのはね	Back: Helicopter blades worn sideways	alone:4:0x3ab0 client:4:0x34b8 server:4:0x3aa8
+UnitTest用ナイフ	UnitTest Knife	alone:5:0x894 client:5:0x894
+UnitTest用ナイフ2	UnitTest Knife 2	alone:5:0x8a8 client:5:0x8a8
+UnitTest用ナイフ3	UnitTest Knife 3	alone:5:0x8bc client:5:0x8bc
+じょうぶな カシノキでできた ぼう	A sturdy stick made of oak	alone:5:0x8ec client:5:0x8ec
+まっすぐ かたくのばされた たけのぼう	A straight, hardened bamboo rod	alone:5:0x910 client:5:0x910
+おおきなかたい きのねっこ	A big, hard tree root	alone:5:0x938 client:5:0x938
+じゅもんのパウを １ せつやくできる	Saves 1 POW on spells	alone:5:0x954 client:5:0x954
+ひらくと じょうひんなかおり	Opens to give off a refined scent	alone:5:0x978 client:5:0x978
+あたるとおおきいが はずれやすい	Hits hard, but misses a lot	alone:5:0x994 client:5:0x994
+みじかめの あつかいやすい けん	A short, easy-to-handle sword	alone:5:0x9b4 client:5:0x9b4
+ぼうに いしをゆわえた ぶき	A weapon of a stone tied to a stick	alone:5:0x9d4 client:5:0x9d4
+たしかなてごたえの チャンスがふえる	More chances for critical hits	alone:5:0x9f0 client:5:0x9f0
+じゅもんのパウを ２ せつやくできる	Saves 2 POW on spells	alone:5:0xa14 client:5:0xa14
+あたるとデカいが やっぱりはずれやすい	Hits huge, but still misses a lot	alone:5:0xa38 client:5:0xa38
+とがったいしを ゆわえた オノ	An axe with a sharp stone tied on	alone:5:0xa60 client:5:0xa60
+たしかなてごたえが すこしでやすい	Critical hits come a bit more often	alone:5:0xa80 client:5:0xa80
+あたれば たまにくちふうじ	Sometimes silences when it hits	alone:5:0xaa4 client:5:0xaa4
+いたそうなトゲトゲをつけた こんぼう	A club with painful-looking spikes	alone:5:0xac0 client:5:0xac0
+つかうと つむじかぜをおこす ：１１パウ	Use to raise a whirlwind: 11 POW	alone:5:0xae4 client:5:0xae4
+つかうと ライフが すこしかいふく ：８パウ	Use to restore a little Life: 8 POW	alone:5:0xb0c client:5:0xb0c
+かぎじょうの ３つのツメで ひっかく	Scratches with three hooked claws	alone:5:0xb38 client:5:0xb38
+はさきが てつでできた オノ	An axe with an iron blade	alone:5:0xb5c client:5:0xb5c
+つかうと いかずちをよぶ ：１５パウ	Use to call down lightning: 15 POW	alone:5:0xb78 client:5:0xb78
+ちからがます りょうばのけん	A double-edged sword that adds Power	alone:5:0xb9c client:5:0xb9c
+つかうと ほのおが とびだす ：１３パウ	Use to shoot out flames: 13 POW	alone:5:0xbb8 client:5:0xbb8
+げんせいりんの いまではレアな きのねっこ	A rare root from a primeval forest	alone:5:0xbe0 client:5:0xbe0
+たまにきゅうしょをついて いちげきでたおす	Can hit a weak spot for a one-hit KO	alone:5:0xc0c client:5:0xc0c
+こがたの ばんのうナタ	A small, all-purpose machete	alone:5:0xc38 client:5:0xc38
+そのゆうがさが ふれたものを まどわす	Its grace confuses all it touches	alone:5:0xc50 client:5:0xc50
+つかうと ケガをなおせる ：１４パウ	Use to heal wounds: 14 POW	alone:5:0xc78 client:5:0xc78
+ツメのさきに どくが しこまれた ぶき	A weapon with poison in its claws	alone:5:0xc9c client:5:0xc9c
+よりじょうぶにきたえられた てつのオノ	An iron axe forged to be tougher	alone:5:0xcc0 client:5:0xcc0
+いなずまをおびた こぶしをくりだす	Throws a lightning-charged punch	alone:5:0xce8 client:5:0xce8
+ちからじまんの おおきなナタ	A big machete for the strong	alone:5:0xd0c client:5:0xd0c
+ちからわきあがる たたかいのけん	A battle sword surging with power	alone:5:0xd28 client:5:0xd28
+もうどくをあたえる  きょうふのツメ	A fearsome claw that inflicts Bad poison	alone:5:0xd48 client:5:0xd48
+そうびするだけで けいけんちが おおめにたまる	Just equip it to earn more Exp	alone:5:0xd6c client:5:0xd6c
+たまに あいてを ねむらせる	Sometimes puts foes to sleep	alone:5:0xd9c client:5:0xd9c
+そうびするだけで おかねが おおめにたまる	Just equip it to earn more money	alone:5:0xdb8 client:5:0xdb8
+でっかくあてる！ きゅうきょくのハンマー	Hit it big! The ultimate hammer	alone:5:0xde4 client:5:0xde4
+いっしそうでんの わざでつくられた ひおうぎ	A fan made with secret family arts	alone:5:0xe0c client:5:0xe0c
+いちげきひっさつ せいぎのてっけん	A fist of justice for a one-hit KO	alone:5:0xe38 client:5:0xe38
+なくこもだまる かげきなオノ	A savage axe that silences anyone	alone:5:0xe5c client:5:0xe5c
+しゅういにいかずちをおとす ：１８パウ	Drops lightning all around: 18 POW	alone:5:0xe78 client:5:0xe78
+たくわえたライフぶん かいふく	Heals by the Life you stored	alone:5:0xea0 client:5:0xea0
+たくわえたパウぶん かいふく	Heals by the POW you stored	alone:5:0xec0 client:5:0xec0
+おもいがこめられた かがやくつるぎ	A shining sword full of feelings	alone:5:0xedc client:5:0xedc
+ちからがみなぎる おうけでんしょうのつるぎ	The royal sword, brimming with power	alone:5:0xf00 client:5:0xf00
+２０ねんのさいげつをかけた まぼろしのめいとう	A legendary blade 20 years in the making	alone:5:0xf2c client:5:0xf2c
+UnitTestようきのたて	UnitTest Wood Shield	alone:5:0xf5c client:5:0xf5c
+UnitTestようつよいきのたて	UnitTest Strong Wood Shield	alone:5:0xf74 client:5:0xf74
+UnitTestようよわいきのたて	UnitTest Weak Wood Shield	alone:5:0xf90 client:5:0xf90
+かわをなめした シンプルな たて	A simple tanned leather shield	alone:5:0xfac client:5:0xfac
+てつくずを くっつけた たて	A shield of scrap iron stuck together	alone:5:0xfcc client:5:0xfcc
+いちまいいわでできた たて	A shield made of a single rock	alone:5:0xfe8 client:5:0xfe8
+よく きたえられた たて	A well-forged shield	alone:5:0x1004 client:5:0x1004
+ワックスこうかで こうげきをすべらせる たて	A waxed shield that deflects attacks	alone:5:0x101c client:5:0x101c
+ジャーン！ ちょっとよけにくくなる たて	Bwong! Makes you a bit harder to dodge	alone:5:0x1048 client:5:0x1048
+つかうと まものの うごきをとめる ：８パウ	Use to stop monsters moving: 8 POW	alone:5:0x1070 client:5:0x1070
+ねむりをさそうドンドコドン	A sleepy boom-boom drum beat	alone:5:0x109c client:5:0x109c
+こうげきうけると とげでやりかえす たて	Strikes back with spikes when hit	alone:5:0x10b8 client:5:0x10b8
+めいちゅう！ ねらわれやすくなる たて	Bullseye! Makes you a bigger target	alone:5:0x10e0 client:5:0x10e0
+すばやさがあがる たて	A shield that raises Speed	alone:5:0x1108 client:5:0x1108
+あれっ？ たたかいから にげやすくなる たて	Huh? Makes it easier to flee battle	alone:5:0x1120 client:5:0x1120
+ゴゴゴゴゴ… ちからがあがる たて	Rumble... A shield that raises Power	alone:5:0x114c client:5:0x114c
+こうげきうけると にらみかえす たて	Glares back when you're attacked	alone:5:0x1170 client:5:0x1170
+からだに どくがまわらなくなる たて	Keeps poison from spreading	alone:5:0x1194 client:5:0x1194
+つかうと ケガをなおせる ：１１パウ	Use to heal wounds: 11 POW	alone:5:0x11b8 client:5:0x11b8
+くらいのたかさをしめす たて	A shield that shows your rank	alone:5:0x11dc client:5:0x11dc
+かがくのちからで あたりにくくなる たて	Science makes you harder to hit	alone:5:0x11f8 client:5:0x11f8
+ダメージうけるとパウがふえる ふしぎなたて	Odd shield that adds POW when hit	alone:5:0x1220 client:5:0x1220
+いたいかぜを じょうずにうけながす たて	Deftly turns away cutting winds	alone:5:0x124c client:5:0x124c
+れいきから みをまもる たて ホッカホカ	Keeps out the cold, nice and toasty	alone:5:0x1274 client:5:0x1274
+でんげきを ぶんさんさせる アルミせいのたて	Aluminum shield that spreads shocks	alone:5:0x129c client:5:0x129c
+ほのおから みをまもる うろこでできた たて	A scale shield that guards from fire	alone:5:0x12c8 client:5:0x12c8
+おうけにつたわる すごいたて	An amazing shield of the royal line	alone:5:0x12f4 client:5:0x12f4
+おもいがこめられた かがやくたて	A shining shield full of feelings	alone:5:0x1310 client:5:0x1310
+お洒落さんの必需品	A must-have for the fashionable	alone:5:0x1330 client:5:0x1330
+攻撃力と命中率がアップ。	Attack and accuracy up	alone:5:0x1344 client:5:0x1344
+高級なのだ	It's very high-class	alone:5:0x1360 client:5:0x1360
+防御力と回避率がアップ	Defense and evasion up	alone:5:0x136c client:5:0x136c
+パラメータダウン	Lowers stats	alone:5:0x1384 client:5:0x1384
+すこしだけ みをまもってくれる バッジ	A badge that protects you a little	alone:5:0x1398 client:5:0x1398
+すこしだけ かしこくなる バッジ	A badge that makes you a bit wiser	alone:5:0x13c0 client:5:0x13c0
+すこしだけ ちからがわいてくる バッジ	A badge that gives a little Power	alone:5:0x13e0 client:5:0x13e0
+ほのおをやわらげる つめたいペンダント	A cold pendant that softens fire	alone:5:0x1408 client:5:0x1408
+すこしだけ すばやくなる バッジ	A badge that makes you a bit faster	alone:5:0x1430 client:5:0x1430
+すこし こうげきがあたりやすくなる バッジ	A badge that helps you hit a bit more	alone:5:0x1450 client:5:0x1450
+かしこくなるペンダント	A pendant that makes you wiser	alone:5:0x147c client:5:0x147c
+でんげきを きゅうしゅうするペンダント	A pendant that absorbs shocks	alone:5:0x1494 client:5:0x1494
+ちからが モリモリわいてくるペンダント	A pendant that pumps up your Power	alone:5:0x14bc client:5:0x14bc
+どうさが すばやくなるペンダント	A pendant that makes you move faster	alone:5:0x14e4 client:5:0x14e4
+ダメージをやわらげるペンダント	A pendant that softens damage	alone:5:0x1504 client:5:0x1504
+いたみを けいけんにかえる きんだんのしるし	Forbidden mark that turns pain to Exp	alone:5:0x1524 client:5:0x1524
+れいきを あたたかいねつでやわらげる ブローチ	A brooch that warms away the cold	alone:5:0x1550 client:5:0x1550
+ひょうてきに ねらいがさだまる ペンダント	A pendant that helps you aim	alone:5:0x1580 client:5:0x1580
+みみが きこえなくなる やまいを おさえる	Guards against becoming Deaf	alone:5:0x15ac client:5:0x15ac
+めが みえなくなる やまいを おさえる	Guards against becoming Blind	alone:5:0x15d4 client:5:0x15d4
+どくが まわりにくくなる じゅんけつのしるし	A purity mark that slows poison	alone:5:0x15f8 client:5:0x15f8
+いたいかぜを うけながす はねかざり	A feather charm that turns cutting winds	alone:5:0x1624 client:5:0x1624
+ホネまでゆるめて うごきのいじょうをふせぐ	Loosens you up to prevent paralysis	alone:5:0x1648 client:5:0x1648
+じょうひんな かおりながもち てぶれをふせぐ	A lasting fine scent keeps hands steady	alone:5:0x1674 client:5:0x1674
+ライフやパウが うばわれるのを おさえる	Keeps Life and POW from being stolen	alone:5:0x16a0 client:5:0x16a0
+くちが きけなくなる やまいを おさえる	Guards against becoming Silenced	alone:5:0x16c8 client:5:0x16c8
+ずのうにピキーンと かしこさアップ	A brain-zinging Wisdom boost	alone:5:0x16f0 client:5:0x16f0
+ぜんしんに ちからが ガンガンわきあがる	Power surges through your whole body	alone:5:0x1714 client:5:0x1714
+あらふしぎ どうさがシュバシュバ はやくなる	Whoosh! Your moves get super fast	alone:5:0x173c client:5:0x173c
+たおれてもいきかえる	Revives you if you fall	alone:5:0x1788 client:5:0x1788
+おおきくライフを　１５０かいふく	Restores a big 150 Life	alone:5:0x17b8 client:5:0x17b8
+おおきくライフを　３００かいふく	Restores a big 300 Life	alone:5:0x17dc client:5:0x17dc
+ライフをかんぜんにかいふく	Fully restores Life	alone:5:0x1800 client:5:0x1800
+あたりいちめんに ライフかいふく	Restores Life all around	alone:5:0x181c client:5:0x181c
+おいしくてだいにんきの カネルめいぶつ	Kanel's tasty, popular specialty	alone:5:0x183c client:5:0x183c
+パウを　５０かいふく	Restores 50 POW	alone:5:0x1864 client:5:0x1864
+おおきくパウを　１５０かいふく	Restores a big 150 POW	alone:5:0x187c client:5:0x187c
+パウをかんぜんかいふく	Fully restores POW	alone:5:0x189c client:5:0x189c
+ゴンゾにもらった かいふくやく	A remedy from Gonzo	alone:5:0x18b4 client:5:0x18b4
+ゴーレムをうむ	Creates a Golem	alone:5:0x18d4 client:5:0x18d4
+どくゴーレムをうむ	Creates a Poison Golem	alone:5:0x18e4 client:5:0x18e4
+マグマゴーレムをうむ	Creates a Magma Golem	alone:5:0x18f8 client:5:0x18f8
+アイスゴーレムをうむ	Creates an Ice Golem	alone:5:0x1910 client:5:0x1910
+エレキゴーレムをうむ	Creates an Elec Golem	alone:5:0x1928 client:5:0x1928
+ラブゴーレムをうむ	Creates a Love Golem	alone:5:0x1940 client:5:0x1940
+あくまのワザからうまれた きんだんのつぶて	Forbidden pebble born of demon arts	alone:5:0x1954 client:5:0x1954
+どくをけす	Cures poison	alone:5:0x1980 client:5:0x1980
+からだをせいじょうにもどす	Cures all ailments	alone:5:0x198c client:5:0x198c
+まちにかえる	Returns you to town	alone:5:0x19a8 client:5:0x19a8
+あなから ひざしのもとへ ぬけでる	Lets you out of a hole into sunlight	alone:5:0x19b8 client:5:0x19b8
+こまったときには きんきゅうコード１１９	For emergencies, code 119	alone:5:0x19dc client:5:0x19dc
+てつなぎでむすんだ きずなをかきこむ てちょう	A notebook of bonds from joining hands	alone:5:0x1a04 client:5:0x1a04
+ねいろを きいたものは こえをだしてしまう	Anyone who hears it will cry out	alone:5:0x1a34 client:5:0x1a34
+パウをつかって はなれたてきを こうげき	Uses POW to attack far-off foes	alone:5:0x1a60 client:5:0x1a60
+れいきでこうげきするブーメラン	A boomerang that attacks with cold	alone:5:0x1a88 client:5:0x1a88
+かぜのちからでこうげきするブーメラン	A boomerang that attacks with wind	alone:5:0x1aa8 client:5:0x1aa8
+あてたてきの ライフをうばう ブーメラン	A boomerang that drains a foe's Life	alone:5:0x1ad0 client:5:0x1ad0
+きゅうしょをねらえるブーメラン	A boomerang that hits weak spots	alone:5:0x1af8 client:5:0x1af8
+こだいからある きょうそうやく。 ライフを１００かいふくする	Ancient tonic. Restores 100 Life	alone:5:0x1b18 client:5:0x1b18
+１００ボルの ねうちがある こうぶつ	An ore worth 100 Bol	alone:5:0x1b54 client:5:0x1b54
+５００ボルの ねうちがある こうぶつ	An ore worth 500 Bol	alone:5:0x1b78 client:5:0x1b78
+１０００ボルの ねうちがある こうぶつ	An ore worth 1000 Bol	alone:5:0x1b9c client:5:0x1b9c
+２０００ボルの ねうちがある こうぶつ	An ore worth 2000 Bol	alone:5:0x1bc4 client:5:0x1bc4
+５０００ボルの ねうちがある こうぶつ	An ore worth 5000 Bol	alone:5:0x1bec client:5:0x1bec
+１００００ボルの ねうちがある こうぶつ	An ore worth 10000 Bol	alone:5:0x1c14 client:5:0x1c14
+いたじょうに かこうされた ぎん（ねうち １０００ボル）	Silver made into a plate (1000 Bol)	alone:5:0x1c3c client:5:0x1c3c
+いたじょうに かこうされた きん（ねうち ２０００ボル）	Gold made into a plate (2000 Bol)	alone:5:0x1c74 client:5:0x1c74
+いたじょうに かこうされた プラチナ（ねうち ５０００ボル）	Platinum made into a plate (5000 Bol)	alone:5:0x1cac client:5:0x1cac
+いたじょうに かこうされた ダイヤ（ねうち １００００ボル）	Diamond made into a plate (10000 Bol)	alone:5:0x1ce8 client:5:0x1ce8
+チームごとの じんとりじょうきょうが わかる	Shows each team's turf status	alone:5:0x1d24 client:5:0x1d24
+メニューを見やすくするためのセパレータ、ゲーム中では使用しません	Menu separator, not used in the game	alone:5:0x1d50 client:5:0x1d50
+３まいそろえて チビッコだいおうのところへ もっていこう！	Bring all 3 to the Kid King!	alone:5:0x1d94 client:5:0x1d94
+ベトベトしていて すてられない！	It's sticky, you can't throw it away!	alone:5:0x1dd0 client:5:0x1dd0
+クイズのせいかいポイント ５てんぶん	Worth 5 quiz points	alone:5:0x1df0 client:5:0x1df0
+クイズに せいかいして もらった とくてん	Points earned for right quiz answers	alone:5:0x1e14 client:5:0x1e14
+パラダイカのもじが よめるようになる	Lets you read Paradaika letters	alone:5:0x1e3c client:5:0x1e3c
+なかなかてにはいらない とてもめずらしいしずく	A very rare, hard-to-find drop	alone:5:0x1e60 client:5:0x1e60
+エルザでかいさいされるカギまつりのせんでんビラ	Flyer for Elza's Key Festival	alone:5:0x1e90 client:5:0x1e90
+でまえさきは ホロのこみちのたびびとだ！	Deliver to the traveler on Holo Lane!	alone:5:0x1ec0 client:5:0x1ec0
+でまえさきは キャプテンプーヤンだ！	Deliver to Captain Puyan!	alone:5:0x1ee8 client:5:0x1ee8
+でまえさきは ポルカのアナさんだ！	Deliver to Ana in Polka!	alone:5:0x1f0c client:5:0x1f0c
+ホロのたびびとのサイン ココットのでまえクンに ほうこくだ！	Holo traveler's sign. Report to Cocotte!	alone:5:0x1f30 client:5:0x1f30
+キャプテンプーヤンのサイン ココットのでまえクンに ほうこくだ！	Capt. Puyan's sign. Report to Cocotte!	alone:5:0x1f6c client:5:0x1f6c
+ポルカのアナさんのサイン ココットのでまえクンに ほうこくだ！	Ana of Polka's sign. Report to Cocotte!	alone:5:0x1fac client:5:0x1fac
+ウルのコブランさんに かんていしてもらおう！	Have Kobran in Uru appraise it!	alone:5:0x1fec client:5:0x1fec
+せいなるひかりで まわりを あかるくする	Lights up the area with holy light	alone:5:0x2018 client:5:0x2018
+まちのひとにみせて はんにんをさがそう！	Show townsfolk and find the culprit!	alone:5:0x2040 client:5:0x2040
+ふくびきじょで いっかいクジがひける	Draw once at the lottery hall	alone:5:0x2068 client:5:0x2068
+パルマーラおうぞくの もんしょう	Crest of the Palmara royal family	alone:5:0x208c client:5:0x208c
+いしで つくられたカギ	A key made of stone	alone:5:0x20ac client:5:0x20ac
+アリジジのどうくつのおうごんのまをひらくカギ	Opens Arijiji Cave's golden room	alone:5:0x20c4 client:5:0x20c4
+ギャロをたすけたあかし かぎしサカンバに わたそう	Proof you saved Gallo. Give to Sakamba	alone:5:0x20f4 client:5:0x20f4
+クローツどうぐやさんのサイン イルミナのジェットにわたそう	Clotz shop sign. Give to Illumina's Jet	alone:5:0x2128 client:5:0x2128
+ウルのロットさんのサイン イルミナのジェットにわたそう	Lot's sign (Uru). Give to Illumina's Jet	alone:5:0x2164 client:5:0x2164
+としょかんししょさんのサイン イルミナのジェットにわたそう	Librarian's sign. Give to Illumina's Jet	alone:5:0x219c client:5:0x219c
+ふしぎなねいろのフウリン	A wind chime with a strange tone	alone:5:0x21d8 client:5:0x21d8
+とうぞくバクラからもらった ふえ	A whistle from the thief Bakura	alone:5:0x21f4 client:5:0x21f4
+とうぞくだんアジトのとびらをひらく ふえ	Opens the door to the thieves' hideout	alone:5:0x2214 client:5:0x2214
+ウルへのトビラをひらくカギ	A key that opens the door to Uru	alone:5:0x223c client:5:0x223c
+いずみのみずをすいこむ ふしぎなつぼ	A strange pot that drinks spring water	alone:5:0x2258 client:5:0x2258
+トレックやまでしか てにはいらない まぼろしのつち	Phantom soil found only on Mt. Trek	alone:5:0x227c client:5:0x227c
+こわれてしまった ポルカのふえ	Polka's flute, broken	alone:5:0x22b0 client:5:0x22b0
+びようとけんこうによい おんせんのみず	Hot spring water, good for beauty	alone:5:0x22d0 client:5:0x22d0
+カネルへのトビラをひらくカギ	A key that opens the door to Kanel	alone:5:0x22f8 client:5:0x22f8
+どんなびょうきも なおしてしまうくすり	Medicine that cures any illness	alone:5:0x2318 client:5:0x2318
+ろうやのみはりばんへの おもいが つづられたてがみ	A letter of love for the jail guard	alone:5:0x2340 client:5:0x2340
+きよめのいずみの せいなるみず	Holy water from the Spring of Purity	alone:5:0x2374 client:5:0x2374
+キラキラかがやく すてきなゆびわ	A lovely, sparkling ring	alone:5:0x2394 client:5:0x2394
+キロへのトビラをひらくカギ	A key that opens the door to Kiro	alone:5:0x23b4 client:5:0x23b4
+クジラじまをよぶという ふしぎなほらがい	A strange conch said to call Whale Isle	alone:5:0x23d0 client:5:0x23d0
+クローツへのトビラをひらくカギ	A key that opens the door to Clotz	alone:5:0x23f8 client:5:0x23f8
+クローツどうぐやさんへとどける こづつみ	Parcel for the Clotz item shop	alone:5:0x2418 client:5:0x2418
+ウルのロットさんへとどける こづつみ	Parcel for Lot in Uru	alone:5:0x2440 client:5:0x2440
+カネルとしょかんのししょさんへとどける こづつみ	Parcel for Kanel's librarian	alone:5:0x2464 client:5:0x2464
+こなごなになった まおうのコハク	The Demon King's amber, smashed	alone:5:0x2494 client:5:0x2494
+コハクをとどけたしょうめい チックタックきょうだいに わたそう	Amber delivery proof. Give to Tick-Tacks	alone:5:0x24b4 client:5:0x24b4
+おまつりスポンサーのおねがい バルクのどうぐやさんにわたそう	Festival sponsor's request for Balk shop	alone:5:0x24f4 client:5:0x24f4
+キロのろてんしょうの わすれもの	Left behind by a Kiro street vendor	alone:5:0x2530 client:5:0x2530
+だいちのちからが やどっている ふしぎなほうせき	A strange gem with the power of earth	alone:5:0x2550 client:5:0x2550
+ウルめいきゅうの たからばこのカギ	Key to a treasure chest in Uru Labyrinth	alone:5:0x2580 client:5:0x2580
+バラバラになってしまった キールのたましいのカケラ	Fragment of Keel's shattered soul	alone:5:0x25a4 client:5:0x25a4
+おまつりやたいのサイン フェスタにわたそう	Festival stall sign. Give to Festa	alone:5:0x25d8 client:5:0x25d8
+イルのつばさをうごかすために ひつようなもの	Needed to move Il's wings	alone:5:0x2604 client:5:0x2604
+モルボンからたのまれた とりひきに ひつようなほうせき	Gem Morbon needs for a trade	alone:5:0x2630 client:5:0x2630
+おまつりスポンサーのサイン フェスタにわたそう	Festival sponsor's sign. Give to Festa	alone:5:0x2668 client:5:0x2668
+カネルのおんなのこドゥミーのかがみ	Mirror of Dumee, a girl in Kanel	alone:5:0x2698 client:5:0x2698
+モルボンにわたして あやまろう	Give to Morbon and apologize	alone:5:0x26bc client:5:0x26bc
+ハカセから たくされた だいじなパーツ	An important part entrusted by Doc	alone:5:0x26dc client:5:0x26dc
+カネルのノムサンのこうぶつ	A favorite food of Nomsan in Kanel	alone:5:0x2704 client:5:0x2704
+キロのバナバのへやのカギ	Key to Banaba's room in Kiro	alone:5:0x2720 client:5:0x2720
+パルマーラへのトビラをひらくカギ	A key that opens the door to Palmara	alone:5:0x273c client:5:0x273c
+えいようたっぷりな パルマーラのつち	Palmara's nutrient-rich soil	alone:5:0x2760 client:5:0x2760
+カッチン！ カッチン！ これでカベをたたいてみよう！	Clink! Clink! Try hitting walls with it!	alone:5:0x2784 client:5:0x2784
+１００ねん じゅくせいしたトマチュウ	A Tomachu aged for 100 years	alone:5:0x27b8 client:5:0x27b8
+オヤジじるしの とくせいプランター	Pop's special homemade planter	alone:5:0x27dc client:5:0x27dc
+ちまたでだいにんきの おもちゃ	The hottest toy around	alone:5:0x2800 client:5:0x2800
+オクサマーがポーズをとっている しゃしん	A photo of Okusama posing	alone:5:0x2820 client:5:0x2820
+ベルベラが たいせつにしていた ほうせき	A gem Belbera held dear	alone:5:0x2848 client:5:0x2848
+カネルのかじやから ぬすまれたほうちょう	A kitchen knife stolen from Kanel smithy	alone:5:0x2870 client:5:0x2870
+ポルカのほうもつこに じゆうにはいれる	Free entry to Polka's treasury	alone:5:0x2898 client:5:0x2898
+トモダチのほこらに そなえてあった にんぎょう	A doll offered at the Friend Shrine	alone:5:0x28c0 client:5:0x28c0
+ポルカへのトビラをひらくカギ	A key that opens the door to Polka	alone:5:0x28f0 client:5:0x28f0
+だいちのちからをためて フラボにわたそう！	Store earth power and give it to Furabo!	alone:5:0x2910 client:5:0x2910
+だいちのちからがみなぎっている！	Brimming with the power of earth!	alone:5:0x293c client:5:0x293c
+せかいに４つあるとされる ナゾのパーツ	One of 4 mystery parts in the world	alone:5:0x2960 client:5:0x2960
+ぶきみなかたちをしたコハク チックタックきょうだいからあずかった	Eerie amber left by the Tick-Tacks	alone:5:0x2988 client:5:0x2988
+アプリカントでまつ ブロディンにわたそう	Give to Brodin waiting in Aprikant	alone:5:0x29c8 client:5:0x29c8
+つよい れいりょくをもつ しずく	A drop with strong spirit power	alone:5:0x29f0 client:5:0x29f0
+さばくのいせきの もんしょうのカケラ	Crest fragment from the desert ruins	alone:5:0x2a10 client:5:0x2a10
+おまつりやたいのおねがい ココットむらのタマちゃんにわたそう	Stall request. Give to Tama in Cocotte	alone:5:0x2a34 client:5:0x2a34
+じゃあくなもじで かかれた おしえのしょもつ １かんめ	Teachings in evil script, Volume 1	alone:5:0x2a70 client:5:0x2a70
+じゃあくなもじで かかれた おしえのしょもつ ２かんめ	Teachings in evil script, Volume 2	alone:5:0x2aa4 client:5:0x2aa4
+じゃあくなもじで かかれた おしえのしょもつ ３かんめ	Teachings in evil script, Volume 3	alone:5:0x2ad8 client:5:0x2ad8
+じゃあくなもじで かかれた おしえのしょもつ ４かんめ	Teachings in evil script, Volume 4	alone:5:0x2b0c client:5:0x2b0c
+きよらかなみずで あらったらキレイになるかも？	Wash it in pure water to clean it?	alone:5:0x2b40 client:5:0x2b40
+しおりがはさんである よみかけのほん	A half-read book with a bookmark in it	alone:5:0x2b70 client:5:0x2b70
+じょうねつてきなラブレター	A passionate love letter	alone:5:0x2ba4 client:5:0x2ba4
+バルクちかろうのカギ	Key to the Balk dungeon	alone:5:0x2bc0 client:5:0x2bc0
+キリンのかたちをしたカギ	A key shaped like a giraffe	alone:5:0x2bd8 client:5:0x2bd8
+ネコのかたちをしたカギ	A key shaped like a cat	alone:5:0x2bf4 client:5:0x2bf4
+ネズミのかたちをしたカギ	A key shaped like a mouse	alone:5:0x2c0c client:5:0x2c0c
+キツネのかたちをしたカギ	A key shaped like a fox	alone:5:0x2c28 client:5:0x2c28
+タヌキのかたちをしたカギ	A key shaped like a raccoon	alone:5:0x2c44 client:5:0x2c44
+スズメのかたちをしたカギ	A key shaped like a sparrow	alone:5:0x2c60 client:5:0x2c60
+パンダのかたちをしたカギ	A key shaped like a panda	alone:5:0x2c7c client:5:0x2c7c
+ウシのかたちをしたカギ	A key shaped like a cow	alone:5:0x2c98 client:5:0x2c98
+ヒツジのかたちをしたカギ	A key shaped like a sheep	alone:5:0x2cb0 client:5:0x2cb0
+ヤギのかたちをしたカギ	A key shaped like a goat	alone:5:0x2ccc client:5:0x2ccc
+キジのかたちをしたカギ	A key shaped like a pheasant	alone:5:0x2ce4 client:5:0x2ce4
+ラクダのかたちをしたカギ	A key shaped like a camel	alone:5:0x2cfc client:5:0x2cfc
+リスのかたちをしたカギ	A key shaped like a squirrel	alone:5:0x2d18 client:5:0x2d18
+フクロウのかたちをしたカギ	A key shaped like an owl	alone:5:0x2d30 client:5:0x2d30
+トラのかたちをしたカギ	A key shaped like a tiger	alone:5:0x2d4c client:5:0x2d4c
+イヌのかたちをしたカギ	A key shaped like a dog	alone:5:0x2d64 client:5:0x2d64
+カバのかたちをしたカギ	A key shaped like a hippo	alone:5:0x2d7c client:5:0x2d7c
+ウサギのかたちをしたカギ	A key shaped like a rabbit	alone:5:0x2d94 client:5:0x2d94
+ヒョウのかたちをしたカギ	A key shaped like a leopard	alone:5:0x2db0 client:5:0x2db0
+キロこうざんの おおきなカギ	The big key to Kiro Mine	alone:5:0x2dcc client:5:0x2dcc
+いずみでひろった みずがめ	A water jar found at the spring	alone:5:0x2de8 client:5:0x2de8
+アブラムさんからもらった ちょうさのきょかしょ	A survey permit from Abram	alone:5:0x2e04 client:5:0x2e04
+かくしトンネルのあんごうぶん	Cipher for the hidden tunnel	alone:5:0x2e34 client:5:0x2e34
+つよい いやしのチカラをもつ やくそう	An herb with strong healing power	alone:5:0x2e54 client:5:0x2e54
+ネリーニへの おとどけもの	A delivery for Nerini	alone:5:0x2e7c client:5:0x2e7c
+バゴーンと いっぱつ きぶんそうかい！	Bang! One swing and you feel great!	alone:5:0x2e98 client:5:0x2e98
+ぎしきをやりなおせる ふしぎな おまもり	A strange charm to redo the ritual	alone:5:0x2ec0 client:5:0x2ec0
+ビュウをよびだす	Summons Byuu	alone:5:0x2ee8 client:5:0x2ee8
+どんなやまいも なおしてしまう クスリ	Medicine that cures any illness	alone:5:0x2efc client:5:0x2efc
+としょかんから かりっぱなしの ほん	A book never returned to the library	alone:5:0x2f24 client:5:0x2f24
+クロがかくしていた ちいさなつつみ	A small bundle Kuro had hidden	alone:5:0x2f48 client:5:0x2f48
+かすかなヒカリをはなつ ふしぎなカギ	A strange key giving off a faint light	alone:5:0x2f6c client:5:0x2f6c
+ゴルボからかりた すいとう	A canteen borrowed from Golbo	alone:5:0x2f90 client:5:0x2f90
+つめたくすんだ いずみのみずが はいっている	Holds cold, clear spring water	alone:5:0x2fac client:5:0x2fac
+やどやの２かいで ひろったカギ	A key found on the inn's 2nd floor	alone:5:0x2fd8 client:5:0x2fd8
+じゅえきをあつめる いれもの	A container for collecting sap	alone:5:0x2ff8 client:5:0x2ff8
+じゅえきで いっぱいになっている	Filled to the brim with sap	alone:5:0x3014 client:5:0x3014
+ちょうろうから かりた そうこのカギ	Storehouse key borrowed from the elder	alone:5:0x3034 client:5:0x3034
+スースーする アメ	A minty candy	alone:5:0x3058 client:5:0x3058
+かみこうさくの ひつじゅひん	A must for paper crafts	alone:5:0x306c client:5:0x306c
+（仮）トレック開放に使うけん	(Temp) Sword used to open Trek	alone:5:0x3088 client:5:0x3088
+（仮）トレック開放に使うたて	(Temp) Shield used to open Trek	alone:5:0x30a8 client:5:0x30a8
+（仮）パチンコ	(Temp) Slingshot	alone:5:0x30c8 client:5:0x30c8
+クローツむら とくさんの おいしいジュース	Clotz Village's tasty local juice	alone:5:0x30d8 client:5:0x30d8
+ケガをしたとき つかってみよう	Try it when you get hurt	alone:5:0x3104 client:5:0x3104
+やみをふりはらうチカラをもった せいすい	Holy water that drives away darkness	alone:5:0x3124 client:5:0x3124
+ぼろぼろになった きのたて	A worn-out wooden shield	alone:5:0x314c client:5:0x314c
+ぼろぼろになった きのぼう	A worn-out wooden stick	alone:5:0x3168 client:5:0x3168
+えいえんのあいをちかう ゆびわ	A ring that vows eternal love	alone:5:0x3184 client:5:0x3184
+ともだちのあかし	Proof of friendship	alone:5:0x31a4 client:5:0x31a4
+おしおきべやのカギ	Key to the punishment room	alone:5:0x31b8 client:5:0x31b8
+つかいふるされた おおきなカガミ	A big, well-used mirror	alone:5:0x31cc client:5:0x31cc
+かぜのみさきに おちていた うでわ	A bracelet found on Wind Cape	alone:5:0x31ec client:5:0x31ec
+まものがもっていた カギ	A key a monster had	alone:5:0x3210 client:5:0x3210
+ろくおんできる かい	A shell that can record sound	alone:5:0x3228 client:5:0x3228
+ちかいのきょくを ろくおんした かい	A shell with the Oath Song recorded	alone:5:0x323c client:5:0x323c
+（仮）ドタのしょうかいじょう	(Temp) Dota's letter of introduction	alone:5:0x3260 client:5:0x3260
+（仮）	(Temp)	alone:5:0x3280 client:5:0x3280
+（仮）モンスターから とれた かたいツノ	(Temp) A hard horn from a monster	alone:5:0x3288 client:5:0x3288
+（仮）だいじんへ あてた とどけもの	(Temp) A delivery for the minister	alone:5:0x32b0 client:5:0x32b0
+（仮）バルクじょうの つうこうしょう	(Temp) A pass for Balk Castle	alone:5:0x32d4 client:5:0x32d4
+（仮）あおの きしたちへ あてた てがみ	(Temp) A letter to the Blue Knights	alone:5:0x32f8 client:5:0x32f8
+（仮）アゼルがつかんだ てがかり	(Temp) A clue Azel found	alone:5:0x3320 client:5:0x3320
+つちを ほるための どうぐ	A tool for digging up the ground	alone:5:0x3340 client:5:0x3340
+（仮）オアシスの おたから	(Temp) The oasis treasure	alone:5:0x335c client:5:0x335c
+（仮）ガレオンがしゅうりにだしていたゆびわ	(Temp) Ring Galleon had repaired	alone:5:0x3378 client:5:0x3378
+（仮）エルドローラのたましい	(Temp) Eldorola's soul	alone:5:0x33a4 client:5:0x33a4
+がっこうの つうがくようカバン	A school bag for going to class	alone:5:0x33c4 client:5:0x33c4
+みかいふうの オメンジャーカード	A sealed Maskranger card	alone:5:0x33e4 client:5:0x33e4
+「５にんそろってオメンジャー！がんばれオメンジャー」	"Five together, Maskrangers! Go!"	alone:5:0x3404 client:5:0x3404
+「みんなのヒーローオメンジャー あくはゆるさないぞ」	"Everyone's heroes! Evil, beware!"	alone:5:0x343c client:5:0x343c
+「オメンジャー４８のひみつ まだまだなぞがおおい」	"48 Maskranger secrets, still unsolved"	alone:5:0x3470 client:5:0x3470
+「うなれオメンジャーキック！よいこはまねしないでね」	"Maskranger Kick! Kids, don't try this!"	alone:5:0x34a4 client:5:0x34a4
+「さくれつオメンバズーカ！てきはこっぱみじんだ」	"Mask Bazooka! Foes blown to bits!"	alone:5:0x34dc client:5:0x34dc
+「きみも しょうねんオメンジャーたいに はいろう！」	"Join the Junior Maskrangers too!"	alone:5:0x3510 client:5:0x3510
+「ボクとあくしゅ！てつなぎでパワーアップだ」	"Shake my hand! Join hands to power up!"	alone:5:0x3544 client:5:0x3544
+「ねっけつかんのレッドメンジャー もえるコムコムだ」	"Hot-blooded Red, a fiery Komkom"	alone:5:0x3574 client:5:0x3574
+「キザなブルーメンジャー イケメンのフレイぞく」	"Slick Blue, a handsome Frey"	alone:5:0x35a8 client:5:0x35a8
+「イエローメンジャーはちからもちのガント カレーずき」	"Yellow: a strong Gant who loves curry"	alone:5:0x35d8 client:5:0x35d8
+「グリーンメンジャーはポルカぞく ＩＱ２００のてんさい」	"Green is a Polka genius, IQ 200"	alone:5:0x3610 client:5:0x3610
+「ピンクメンジャーはキララのおんなのこ おふろずき」	"Pink is a Kirara girl who loves baths"	alone:5:0x3648 client:5:0x3648
+「ししょうのオメンマスター ユニコーンでけんのたつじん」	"Mask Master, unicorn sword master"	alone:5:0x367c client:5:0x367c
+「くだけ！オメンジャーロボ がったいへんけいだ」	"Smash! Maskranger Robo, combine!"	alone:5:0x36b4 client:5:0x36b4
+「にせものオメンジャー よくみるとマフラーがきいろい」	"Fake Maskranger - his scarf is yellow"	alone:5:0x36e4 client:5:0x36e4
+「あくのそしきのボス わるいことばかりかんがえている」	"Evil boss, always plotting bad deeds"	alone:5:0x371c client:5:0x371c
+「あくのだいかんぶたち オメンジャーのしゅくてきだ」	"Evil top brass, Maskrangers' archfoes"	alone:5:0x3754 client:5:0x3754
+「あくじをはたらくかいじん わるいことがだいすき」	"Villain monsters who love doing bad"	alone:5:0x3788 client:5:0x3788
+「ザコわるものはとてもよわい かずでしょうぶだ」	"Grunts are weak, but come in numbers"	alone:5:0x37bc client:5:0x37bc
+「オメンジャーの じきひつサインいり！」	"Signed by the Maskrangers themselves!"	alone:5:0x37ec client:5:0x37ec
+おうけにつたわる せいなるオーブ	A holy orb passed down by royals	alone:5:0x3814 client:5:0x3814
+かいはつようイベントアイテム	Event item for development	alone:5:0x3834 client:5:0x3834
+ものとこうかん	Trade item	client:5:0x1778
+フレイ	Frey	alone:4:0x3ebc alone:5:0x9884 client:4:0x38c4 client:5:0x1b35c server:4:0x3eb4 server:5:0x1722c
+キララ	Kirara	alone:4:0x3ec4 alone:5:0x988c client:4:0x38cc client:5:0x1b364 server:4:0x3ebc server:5:0x17234
+ポルカ	Polka	alone:4:0x3ecc alone:5:0x9894 client:4:0x38d4 client:5:0x1b36c server:4:0x3ec4 server:5:0x1723c
+ココット	Cocotte	alone:4:0x3ee0 alone:5:0x98a8 client:4:0x38e8 client:5:0x1b380 server:4:0x3ed8 server:5:0x17250
+クロン	Kron	alone:4:0x3eec alone:5:0x98b4 client:4:0x38f4 client:5:0x1b38c server:4:0x3ee4 server:5:0x1725c
+ネンドゥー	Nendoo	alone:4:0x3ef4 alone:5:0x98bc client:4:0x38fc client:5:0x1b394 server:4:0x3eec server:5:0x17264
+ミステカ	Misteca	alone:4:0x3f00 alone:5:0x98c8 client:4:0x3908 client:5:0x1b3a0 server:4:0x3ef8 server:5:0x17270
+ロボ	Robo	alone:4:0x3f0c alone:5:0x98d4 client:4:0x3914 client:5:0x1b3ac server:4:0x3f04 server:5:0x1727c
+ユニコーン	Unicorn	alone:4:0x3f1c alone:5:0x98e4 client:4:0x3924 client:5:0x1b3bc server:4:0x3f14 server:5:0x1728c
+コムコム	Komkom	alone:4:0x3f28 alone:5:0x98f0 client:4:0x3930 client:5:0x1b3c8 server:4:0x3f20 server:5:0x17298
+パラダイカ	Paradaika	alone:4:0x3f34 alone:5:0x98fc client:4:0x393c client:5:0x1b3d4 server:4:0x3f2c server:5:0x172a4
+せいちょうして こせいをはっきする	Grows up and shows its own personality	alone:4:0x3f4c client:4:0x3954 server:4:0x3f44
+いろんな ねんりきを つかいこなす ほのおのしゅぞく	Fire tribe that masters many psychic powers	alone:4:0x3f70 client:4:0x3978 server:4:0x3f68
+バリアをはって じゅもんをふせぐ ほうせきしゅぞく	Gem tribe that blocks spells with barriers	alone:4:0x3fa4 client:4:0x39ac server:4:0x3f9c
+だいちのちからを じょうずにひきだす みどりのしゅぞく	Green tribe that draws out the earth's power	alone:4:0x3fd8 client:4:0x39e0 server:4:0x3fd0
+キズや どくを よくなおす にんぎょうしゅぞく	Doll tribe that heals wounds and poison well	alone:4:0x4010 client:4:0x3a18 server:4:0x4008
+からにこもって ちからを はっきする タマゴしゅぞく	Egg tribe that shows its power in its shell	alone:4:0x403c client:4:0x3a44 server:4:0x4034
+ふいたりすったり かぜのつかいて タイフウしゅぞく	Typhoon tribe that blows and sucks the wind	alone:4:0x4070 client:4:0x3a78 server:4:0x4068
+かたちをかえて いろいろへんしんする ネンドぞく	Clay tribe that changes shape to transform	alone:4:0x40a4 client:4:0x3aac server:4:0x409c
+みえなくなって てきをあざむく とうめいしゅぞく	Invisible tribe that vanishes to fool foes	alone:4:0x40d4 client:4:0x3adc server:4:0x40cc
+どうぐを あやつるのが とくいな ロボットぞく	Robot tribe skilled at handling tools	alone:4:0x4104 client:4:0x3b0c server:4:0x40fc
+ガッツと こんじょうの ちからもち たてものぞく	Building tribe, strong with guts and grit	alone:4:0x4130 client:4:0x3b38 server:4:0x4128
+はやてのような けんの たつじん	A master swordsman, swift as the wind	alone:4:0x4160 client:4:0x3b68 server:4:0x4158
+アンテナつかって でんぱを とばす むししゅぞく	Bug tribe that sends signals by antenna	alone:4:0x4180 client:4:0x3b88 server:4:0x4178
+ふしぎな めをもつ ナゾのイカがたしゅぞく	Mysterious squid tribe with strange eyes	alone:4:0x41b0 client:4:0x3bb8 server:4:0x41a8
+カニさん	Mr. Crab	alone:4:0x9d50 client:4:0x9768 server:4:0x9ab8
+トラさん	Mr. Tiger	alone:4:0x9d5c client:4:0x9774 server:4:0x9ac4
+カエルさん	Mr. Frog	alone:4:0x9d68 client:4:0x9780 server:4:0x9ad0
+くまさん	Mr. Bear	alone:4:0x9d74 client:4:0x978c server:4:0x9adc
+うさぎさん	Mr. Rabbit	alone:4:0x9d80 client:4:0x9798 server:4:0x9ae8
+とこやみのどうくつ	Everdark Cave	alone:4:0x9d8c client:4:0x97a4 server:4:0x9af4
+クローツへいげん	Clotz Plains	alone:4:0x9da0 alone:5:0x4e88 client:4:0x97b8 server:4:0x9b08 server:5:0x1990
+カネルへいげん	Kanel Plains	alone:4:0x9db4 alone:5:0x4f0c client:4:0x97cc server:4:0x9b1c server:5:0x1a14
+ちかどう	Tunnel	alone:4:0x9dc4 client:4:0x97dc server:4:0x9b2c
+ウルめいきゅう	Uru Labyrinth	alone:4:0x9dd0 client:4:0x97e8 server:4:0x9b38
+かぜのみさき	Wind Cape	alone:4:0x9de0 alone:5:0x51a8 client:4:0x97f8 server:4:0x9b48 server:5:0x1cb0
+キロのいわば	Kiro Crags	alone:4:0x9df0 alone:5:0x51e4 client:4:0x9808 server:4:0x9b58 server:5:0x1cec
+ググールのどうくつ	Gugool Cave	alone:4:0x9e00 client:4:0x9818 server:4:0x9b68
+キロこうざん	Kiro Mine	alone:4:0x9e14 client:4:0x982c server:4:0x9b7c
+トレックやま	Mt. Trek	alone:4:0x9e24 alone:5:0x53b4 client:4:0x983c server:4:0x9b8c server:5:0x1ebc
+ポルカのみさき	Polka Cape	alone:4:0x9e34 alone:5:0x54b0 client:4:0x984c server:4:0x9b9c server:5:0x1fb8
+さばくのいせき	Desert Ruins	alone:4:0x9e44 client:4:0x985c server:4:0x9bac
+エルザ	Elza	alone:4:0x9e54 alone:5:0x55f4 client:4:0x986c server:4:0x9bbc server:5:0x20fc
+エルザタワー１０かい	Elza Tower 10F	alone:4:0x5f9b0 server:4:0x2c578
+エルザタワー７かい	Elza Tower 7F	alone:4:0x5f9c8 server:4:0x2c590
+エルザタワー４かい	Elza Tower 4F	alone:4:0x5f9dc server:4:0x2c5a4
+かり	Temp	alone:5:0x4e70 server:5:0x1978
+クローツむら	Clotz Village	alone:5:0x4e78 alone:5:0x1afe8 client:5:0x14148 server:5:0x1980
+きよめのいずみ	Pure Spring	alone:5:0x4e9c server:5:0x19a4
+いずみのどうくつ	Spring Cave	alone:5:0x4eac server:5:0x19b4
+トコヤミのおくち	Everdark Depths	alone:5:0x4ec0 server:5:0x19c8
+トコヤミのどうくつ	Everdark Cave	alone:5:0x4ed4 server:5:0x19dc
+ホロのこみち	Holo Path	alone:5:0x4ee8 server:5:0x19f0
+ホロのもりのおく	Deep Holo Woods	alone:5:0x4ef8 server:5:0x1a00
+カネルはんとう	Kanel Peninsula	alone:5:0x4f1c server:5:0x1a24
+カネルかいどう	Kanel Road	alone:5:0x4f2c server:5:0x1a34
+にじのいせき	Rainbow Ruins	alone:5:0x4f3c server:5:0x1a44
+いやしのもり	Healing Woods	alone:5:0x4f4c server:5:0x1a54
+もりのおく	Deep Woods	alone:5:0x4f5c server:5:0x1a64
+もりのどうくつ １かい	Forest Cave 1F	alone:5:0x4f68 server:5:0x1a70
+もりのどうくつ ２かい	Forest Cave 2F	alone:5:0x4f80 server:5:0x1a88
+どうくつ おくち	Cave Depths	alone:5:0x4f98 server:5:0x1aa0
+めいかいのもり １かい	Underworld Woods 1F	alone:5:0x4fa8 server:5:0x1ab0
+めいかいのもり ２かい	Underworld Woods 2F	alone:5:0x4fc0 server:5:0x1ac8
+カネルのまち	Kanel Town	alone:5:0x4fd8 alone:5:0x1b010 client:5:0x14170 server:5:0x1ae0
+カネルとしょかん １かい	Kanel Library 1F	alone:5:0x4fe8 server:5:0x1af0
+カネルとしょかん ２かい	Kanel Library 2F	alone:5:0x5000 server:5:0x1b08
+カネルとしょかん ちか１かい	Kanel Library B1	alone:5:0x5018 server:5:0x1b20
+カネルとしょかん ちかどう	Kanel Library Tunnel	alone:5:0x5034 server:5:0x1b3c
+ちかどう カネルがわ	Tunnel Kanel Side	alone:5:0x5050 server:5:0x1b58
+ちかどう しょもつこ	Tunnel Archive	alone:5:0x5064 server:5:0x1b6c
+ちかどう ウルがわ	Tunnel Uru Side	alone:5:0x5078 server:5:0x1b80
+ウルいせき	Uru Ruins	alone:5:0x508c alone:5:0x1b020 client:5:0x14180 server:5:0x1b94
+ウルめいきゅう いりぐち	Uru Labyrinth Entrance	alone:5:0x5098 server:5:0x1ba0
+ウルめいきゅう １かい	Uru Labyrinth 1F	alone:5:0x50b0 server:5:0x1bb8
+ウルめいきゅう ２かい	Uru Labyrinth 2F	alone:5:0x50c8 server:5:0x1bd0
+ウルめいきゅう ３かい	Uru Labyrinth 3F	alone:5:0x50e0 server:5:0x1be8
+ウルめいきゅう ４かい	Uru Labyrinth 4F	alone:5:0x50f8 server:5:0x1c00
+ウルめいきゅう ５かい	Uru Labyrinth 5F	alone:5:0x5110 server:5:0x1c18
+ウルめいきゅう ６かい	Uru Labyrinth 6F	alone:5:0x5128 server:5:0x1c30
+ウルめいきゅう ７かい	Uru Labyrinth 7F	alone:5:0x5140 server:5:0x1c48
+ウルめいきゅう ８かい	Uru Labyrinth 8F	alone:5:0x5158 server:5:0x1c60
+イルミナかいどう	Illumina Road	alone:5:0x5170 server:5:0x1c78
+トモダチのほこら	Friendship Shrine	alone:5:0x5184 server:5:0x1c8c
+イルミナのまち	Illumina Town	alone:5:0x5198 alone:5:0x1b02c client:5:0x1418c server:5:0x1ca0
+キロのまち	Kiro Town	alone:5:0x51b8 alone:5:0x1b03c client:5:0x1419c server:5:0x1cc0
+バケモノやしき	Haunted Mansion	alone:5:0x51c4 server:5:0x1ccc
+キロへいげん	Kiro Plains	alone:5:0x51d4 server:5:0x1cdc
+キロのぬまち	Kiro Marsh	alone:5:0x51f4 server:5:0x1cfc
+エルドローラ	Eldorola	alone:5:0x5204 server:5:0x1d0c main:0x800f7cd4
+バルクかいどう	Balk Road	alone:5:0x5214 server:5:0x1d1c
+キロかいどう	Kiro Road	alone:5:0x5224 server:5:0x1d2c
+アプリカントかいどう	Aprikant Road	alone:5:0x5234 server:5:0x1d3c
+キロこうざん あと	Kiro Mine Ruins	alone:5:0x524c server:5:0x1d54
+キロこうざん １かい	Kiro Mine 1F	alone:5:0x5260 server:5:0x1d68
+キロこうざん ２かい	Kiro Mine 2F	alone:5:0x5274 server:5:0x1d7c
+キロこうざん ３かい	Kiro Mine 3F	alone:5:0x5288 server:5:0x1d90
+キロこうざん ４かい	Kiro Mine 4F	alone:5:0x529c server:5:0x1da4
+だいくうどう	Great Cavern	alone:5:0x52b0 server:5:0x1db8
+キロこうざん おくち	Kiro Mine Depths	alone:5:0x52c0 server:5:0x1dc8
+アプリカントへいげん	Aprikant Plains	alone:5:0x52d4 server:5:0x1ddc
+パルマーラへいげん	Palmara Plains	alone:5:0x52ec server:5:0x1df4
+おうけのたに	Royal Valley	alone:5:0x5300 server:5:0x1e08
+ググールのどうくつ １かい	Gugool Cave 1F	alone:5:0x5310 server:5:0x1e18
+ググールのどうくつ ２かい	Gugool Cave 2F	alone:5:0x532c server:5:0x1e34
+アプリカント	Aprikant	alone:5:0x5348 server:5:0x1e50 main:0x800f7cac
+ちびっこ アプリカント	Little Aprikant	alone:5:0x5358 server:5:0x1e60
+アプリカント そうこ	Aprikant Warehouse	alone:5:0x5370 server:5:0x1e78
+アプリカントタワー	Aprikant Tower	alone:5:0x5384 server:5:0x1e8c
+チビッコめいろ	Kiddie Maze	alone:5:0x5398 server:5:0x1ea0
+パルマーラ	Palmara	alone:5:0x53a8 server:5:0x1eb0 main:0x800f7d40
+１かい ぬけみち	1F Shortcut	alone:5:0x53c4 server:5:0x1ecc
+２かい ぬけみち	2F Shortcut	alone:5:0x53d4 server:5:0x1edc
+３かい ぬけみち	3F Shortcut	alone:5:0x53e4 server:5:0x1eec
+トレックやま さんぷく	Mt. Trek Slopes	alone:5:0x53f4 server:5:0x1efc
+トレックやま ５かい	Mt. Trek 5F	alone:5:0x540c server:5:0x1f14
+トレックやま ６かい	Mt. Trek 6F	alone:5:0x5420 server:5:0x1f28
+トレックやま ７かい	Mt. Trek 7F	alone:5:0x5434 server:5:0x1f3c
+トレックやま ちょうじょう	Mt. Trek Summit	alone:5:0x5448 server:5:0x1f50
+ポルカへつづくみち	Road to Polka	alone:5:0x5464 server:5:0x1f6c
+ポルカのもり きた	Polka Woods North	alone:5:0x5478 server:5:0x1f80
+ポルカのもり みなみ	Polka Woods South	alone:5:0x548c server:5:0x1f94
+ポルカのむら	Polka Village	alone:5:0x54a0 server:5:0x1fa8
+ついらくげんば	Crash Site	alone:5:0x54c0 server:5:0x1fc8
+バルクさばく	Balk Desert	alone:5:0x54d0 server:5:0x1fd8
+とうぞくだんアジト	Bandit Hideout	alone:5:0x54e0 server:5:0x1fe8
+さばくのいせき １かい	Desert Ruins 1F	alone:5:0x54f4 server:5:0x1ffc
+さばくのいせき ２かい	Desert Ruins 2F	alone:5:0x550c server:5:0x2014
+ぎしきのま	Altar Room	alone:5:0x5524 server:5:0x202c
+バルクのまち	Balk Town	alone:5:0x5530 alone:5:0x1b048 client:5:0x141a8 server:5:0x2038
+バルクのしろ	Balk Castle	alone:5:0x5540 server:5:0x2048
+エントランス	Entrance	alone:5:0x5550 server:5:0x2058
+えっけんのま	Throne Room	alone:5:0x5560 server:5:0x2068
+ほうもつこ	Treasury	alone:5:0x5570 server:5:0x2078
+ちかろう	Dungeon	alone:5:0x557c server:5:0x2084
+かくしつうろ	Secret Path	alone:5:0x5588 server:5:0x2090
+ココットのもり	Cocotte Woods	alone:5:0x5598 server:5:0x20a0
+ココットむら いりぐち	Cocotte Village Entry	alone:5:0x55a8 server:5:0x20b0
+ココットむら	Cocotte Village	alone:5:0x55c0 server:5:0x20c8
+アリジジのどうくつ	Arijiji Cave	alone:5:0x55d0 server:5:0x20d8
+アリジジホール	Arijiji Hall	alone:5:0x55e4 server:5:0x20ec
+エルザ いりぐち	Elza Entrance	alone:5:0x55fc server:5:0x2104
+エルザ ひろま	Elza Plaza	alone:5:0x560c server:5:0x2114
+コントロールルーム	Control Room	alone:5:0x561c server:5:0x2124
+エルザタワー １かい	Elza Tower 1F	alone:5:0x5630 server:5:0x2138
+エルザタワー ２かい	Elza Tower 2F	alone:5:0x5644 server:5:0x214c
+エルザタワー ３かい	Elza Tower 3F	alone:5:0x5658 server:5:0x2160
+エルザタワー ４かい	Elza Tower 4F	alone:5:0x566c server:5:0x2174
+エルザタワー ５かい	Elza Tower 5F	alone:5:0x5680 server:5:0x2188
+エルザタワー ６かい	Elza Tower 6F	alone:5:0x5694 server:5:0x219c
+エルザタワー ７かい	Elza Tower 7F	alone:5:0x56a8 server:5:0x21b0
+エルザタワー ８かい	Elza Tower 8F	alone:5:0x56bc server:5:0x21c4
+エルザタワー ９かい	Elza Tower 9F	alone:5:0x56d0 server:5:0x21d8
+エルザタワー １０かい	Elza Tower 10F	alone:5:0x56e4 server:5:0x21ec
+ロムサイト	Romsite	alone:5:0x56fc server:5:0x2204
+ロムサイト ないぶ	Romsite Interior	alone:5:0x5708 server:5:0x2210
+レムル	Remul	alone:5:0x571c server:5:0x2224
+ハカセのいえ	Professor's House	alone:5:0x5724 server:5:0x222c
+レムルのたに １かい	Remul Valley 1F	alone:5:0x5734 server:5:0x223c
+レムルのたに ２かい	Remul Valley 2F	alone:5:0x5748 server:5:0x2250
+レムルのたに ３かい	Remul Valley 3F	alone:5:0x575c server:5:0x2264
+レムルのたに ４かい	Remul Valley 4F	alone:5:0x5770 server:5:0x2278
+クジラじま	Whale Isle	alone:5:0x5784 server:5:0x228c
+ユメのせかい	Dream World	alone:5:0x5790 server:5:0x2298
+ユメダマリへつづくみち	Road to Dreampool	alone:5:0x57a0 server:5:0x22a8
+ユメダマリ	Dreampool	alone:5:0x57b8 server:5:0x22c0
+ユメダマリへのみち みずいろ	Dreampool Path Aqua	alone:5:0x57c4 server:5:0x22cc
+ユメダマリへのみち きいろ	Dreampool Path Yellow	alone:5:0x57e0 server:5:0x22e8
+ユメダマリへのみち あお	Dreampool Path Blue	alone:5:0x57fc server:5:0x2304
+ユメダマリへのみち むらさき	Dreampool Path Purple	alone:5:0x5814 server:5:0x231c
+ユメダマリへのみち あか	Dreampool Path Red	alone:5:0x5830 server:5:0x2338
+ユメダマリへのみち みどり	Dreampool Path Green	alone:5:0x5848 server:5:0x2350
+ユメダマリへのみち いりぐち	Dreampool Path Entrance	alone:5:0x5864 server:5:0x236c
+ムゲンソウのどうくつ １かい	Mugenso Cave 1F	alone:5:0x5880 server:5:0x2388
+ムゲンソウのどうくつ ２かい	Mugenso Cave 2F	alone:5:0x589c server:5:0x23a4
+ムゲンソウのどうくつ ３かい	Mugenso Cave 3F	alone:5:0x58b8 server:5:0x23c0
+ドラクロのせいち	Dracro Sanctum	alone:5:0x58d4 server:5:0x23dc
+クエスターパーク	Quester Park	alone:5:0x58f4 server:5:0x23fc main:0x800f7cf0
+ドラクロおうのま	Dracro King Hall	alone:5:0x591c server:5:0x2424
+じぶん	Self	alone:5:0x9558 client:5:0x1dda0 server:5:0x16ff8
+みかた	Ally	alone:5:0x9560 client:5:0x1dda8 server:5:0x17000
+てき	Enemy	alone:5:0x9568 client:5:0x1ddb0 server:5:0x17008
+＊動かせる岩	*Movable Rock	alone:5:0x9570 client:5:0x1ddb8 server:5:0x17010
+まわりぜんいん	Everyone Nearby	alone:5:0x9580 client:5:0x1ddc8 server:5:0x17020
+まわりのみかた	Nearby Allies	alone:5:0x9590 client:5:0x1ddd8 server:5:0x17030
+まわりのてき	Nearby Enemies	alone:5:0x95a0 client:5:0x1dde8 server:5:0x17040
+はなれたあいて	Distant Target	alone:5:0x95b0 client:5:0x1ddf8 server:5:0x17050
+はなれたみかた	Distant Ally	alone:5:0x95c0 client:5:0x1de08 server:5:0x17060
+はなれたてき	Distant Enemy	alone:5:0x95d0 client:5:0x1de18 server:5:0x17070
+＊離れた動かせる岩	*Distant Movable Rock	alone:5:0x95e0 client:5:0x1de28 server:5:0x17080
+あたりいちめん	Whole Area	alone:5:0x95f4 client:5:0x1de3c server:5:0x17094
+こうはんいのみかた	Wide-Area Allies	alone:5:0x9604 client:5:0x1de4c server:5:0x170a4
+こうはんいのてき	Wide-Area Enemies	alone:5:0x9618 client:5:0x1de60 server:5:0x170b8
+すべてのてき	All Enemies	alone:5:0x962c client:5:0x1de74 server:5:0x170cc
+まわりのてきのだれか	A Nearby Enemy	alone:5:0x963c client:5:0x1de84 server:5:0x170dc
+こうはんいのてきのだれか	A Wide-Area Enemy	alone:5:0x9654 client:5:0x1de9c server:5:0x170f4
+まわりのたおれたみかた	Nearby Fallen Allies	alone:5:0x9670 client:5:0x1deb8 server:5:0x17110
+たおれている みかた	Fallen Ally	alone:5:0x9688 client:5:0x1ded0 server:5:0x17128
+たおれている あいて	Fallen Target	alone:5:0x969c client:5:0x1dee4 server:5:0x1713c
+広範囲の味方生死問わず	Wide Allies, Alive or Dead	alone:5:0x96b0 client:5:0x1def8 server:5:0x17150
+正体不明生物	Unknown Creature	alone:5:0x9868 client:5:0x1b340 server:5:0x17210
+ブロック	Block	alone:5:0x9878 client:4:0x38b8 client:5:0x1b350 server:4:0x3ea8 server:5:0x17220
+ピノック	Pinock	alone:5:0x989c client:4:0x38dc client:5:0x1b374 server:4:0x3ecc server:5:0x17244
+ガント	Gant	alone:5:0x98dc client:4:0x391c client:5:0x1b3b4 server:4:0x3f0c server:5:0x17284
+ハル	Hal	alone:5:0x9908 client:5:0x1b3e0 server:5:0x172b0
+ビビ	Bibi	alone:5:0x9910 client:5:0x1b3e8 server:5:0x172b8
+ルキ	Luki	alone:5:0x9918 client:5:0x1b3f0 server:5:0x172c0
+ルキスーパー	Luki Super	alone:5:0x9920 client:5:0x1b3f8 server:5:0x172c8
+ユオン	Yuon	alone:5:0x9930 client:5:0x1b408 server:5:0x172d8
+バラキナ	Barakina	alone:5:0x9938 client:5:0x1b410 server:5:0x172e0
+ドタ	Dota	alone:5:0x9944 client:5:0x1b41c server:5:0x172ec
+グレン	Glen	alone:5:0x994c client:5:0x1b424 server:5:0x172f4
+ポコチャ	Pococha	alone:5:0x9954 client:5:0x1b42c server:5:0x172fc
+ボウ	Bow	alone:5:0x9960 client:5:0x1b438 server:5:0x17308
+フウ	Fuu	alone:5:0x9968 client:5:0x1b440 server:5:0x17310
+クルル	Kururu	alone:5:0x9970 client:5:0x1b448 server:5:0x17318
+つぼのせい	Pot Spirit	alone:5:0x9978 client:5:0x1b450 server:5:0x17320
+ボーエン	Boen	alone:5:0x9984 client:5:0x1b45c server:5:0x1732c
+ネル	Nel	alone:5:0x9990 client:5:0x1b468 server:5:0x17338
+アゼル	Azel	alone:5:0x9998 client:5:0x1b470 server:5:0x17340
+ジーク	Sieg	alone:5:0x99a0 client:5:0x1b478 server:5:0x17348
+ペルセルカ	Perselka	alone:5:0x99a8 client:5:0x1b480 server:5:0x17350
+ゴーレム	Golem	alone:5:0x99b4 client:5:0x1b48c server:5:0x1735c
+どくゴーレム	Poison Golem	alone:5:0x99c0 client:5:0x1b498 server:5:0x17368
+エレキゴーレム	Electro Golem	alone:5:0x99d0 client:5:0x1b4a8 server:5:0x17378
+マグマゴーレム	Magma Golem	alone:5:0x99e0 client:5:0x1b4b8 server:5:0x17388
+アイスゴーレム	Ice Golem	alone:5:0x99f0 client:5:0x1b4c8 server:5:0x17398
+ラブゴーレム	Love Golem	alone:5:0x9a00 client:5:0x1b4d8 server:5:0x173a8
+テスト用(PhHit1)	Test (PhHit1)	alone:5:0x9a10 client:5:0x1b4e8 server:5:0x173b8
+テスト用(PhHit2)	Test (PhHit2)	alone:5:0x9a24 client:5:0x1b4fc server:5:0x173cc
+ニッケラ	Nickella	alone:5:0x9a38 client:5:0x1b510 server:5:0x173e0
+ガリウミー	Galliumy	alone:5:0x9a44 client:5:0x1b51c server:5:0x173ec
+リチウムス	Lithiums	alone:5:0x9a50 client:5:0x1b528 server:5:0x173f8
+コバルトン	Cobalton	alone:5:0x9a5c client:5:0x1b534 server:5:0x17404
+ヒライセキのまもの	Meteorite Monster	alone:5:0x9a68 client:5:0x1b540 server:5:0x17410
+プラチノ	Platino	alone:5:0x9a7c client:5:0x1b554 server:5:0x17424
+ジルクローム	Zirchrome	alone:5:0x9a88 client:5:0x1b560 server:5:0x17430
+キョニッケラ	Mega Nickella	alone:5:0x9a98 client:5:0x1b570 server:5:0x17440
+ゴルドラーム	Goldram	alone:5:0x9aa8 client:5:0x1b580 server:5:0x17450
+ウルトラミル	Ultra Mil	alone:5:0x9ac0 client:5:0x1b598 server:5:0x17468
+ジャイアントミル	Giant Mil	alone:5:0x9ad0 client:5:0x1b5a8 server:5:0x17478
+ミルのゆめ	Mil's Dream	alone:5:0x9ae4 client:5:0x1b5bc server:5:0x1748c
+ホロのばけもの	Holo Phantom	alone:5:0x9af0 client:5:0x1b5c8 server:5:0x17498
+ウルトラアミル	Ultra Amil	alone:5:0x9b08 client:5:0x1b5e0 server:5:0x174b0
+アミルのゆめ	Amil's Dream	alone:5:0x9b18 client:5:0x1b5f0 server:5:0x174c0
+パミル	Pamil	alone:5:0x9b28 client:5:0x1b600 server:5:0x174d0
+ウルトラパミル	Ultra Pamil	alone:5:0x9b30 client:5:0x1b608 server:5:0x174d8
+パミルのゆめ	Pamil's Dream	alone:5:0x9b40 client:5:0x1b618 server:5:0x174e8
+トコヤミのかいぶつ	Everdark Beast	alone:5:0x9b50 client:5:0x1b628 server:5:0x174f8
+ウギーチーフテン	Oogie Chieftain	alone:5:0x9b64 client:5:0x1b63c server:5:0x1750c
+ウギー	Oogie	alone:5:0x9b78 client:5:0x1b650 server:5:0x17520
+ギャモン	Gammon	alone:5:0x9b80 client:5:0x1b658 server:5:0x17528
+ペトラ	Petra	alone:5:0x9b8c client:5:0x1b664 server:5:0x17534
+ディノス	Dinos	alone:5:0x9b94 client:5:0x1b66c server:5:0x1753c
+きょだいディノス	Giant Dinos	alone:5:0x9ba0 client:5:0x1b678 server:5:0x17548
+ヘルディガー	Hell Digger	alone:5:0x9bb4 client:5:0x1b68c server:5:0x1755c
+ボスディガー	Boss Digger	alone:5:0x9bc4 client:5:0x1b69c server:5:0x1756c
+ブルビースト	Bull Beast	alone:5:0x9bd4 client:5:0x1b6ac server:5:0x1757c
+ディアブロン	Diablon	alone:5:0x9be4 client:5:0x1b6bc server:5:0x1758c
+ガルボーグ	Galborg	alone:5:0x9bf4 client:5:0x1b6cc server:5:0x1759c
+ララガー	Lalagar	alone:5:0x9c00 client:5:0x1b6d8 server:5:0x175a8
+カパタルト	Kapatart	alone:5:0x9c0c client:5:0x1b6e4 server:5:0x175b4
+ニョキポリス	Sproutopolis	alone:5:0x9c18 client:5:0x1b6f0 server:5:0x175c0
+デカポリス	Megapolis	alone:5:0x9c28 client:5:0x1b700 server:5:0x175d0
+ストロンガー	Stronger	alone:5:0x9c34 client:5:0x1b70c server:5:0x175dc
+まおう	Demon King	alone:5:0x9c44 client:5:0x1b71c server:5:0x175ec
+くろいまおう	Black Demon King	alone:5:0x9c4c client:5:0x1b724 server:5:0x175f4
+しろいまおう	White Demon King	alone:5:0x9c5c client:5:0x1b734 server:5:0x17604
+ウィック	Wick	alone:5:0x9c6c client:5:0x1b744 server:5:0x17614
+ウィッククロウ	Wick Claw	alone:5:0x9c78 client:5:0x1b750 server:5:0x17620
+デイラー	Daylar	alone:5:0x9c88 client:5:0x1b760 server:5:0x17630
+ビッグデイラー	Big Daylar	alone:5:0x9c94 client:5:0x1b76c server:5:0x1763c
+デイラーエース	Daylar Ace	alone:5:0x9ca4 client:5:0x1b77c server:5:0x1764c
+サーデン	Sarden	alone:5:0x9cb4 client:5:0x1b78c server:5:0x1765c
+ハイパーサーデン	Hyper Sarden	alone:5:0x9cc0 client:5:0x1b798 server:5:0x17668
+デオドラン	Deodoran	alone:5:0x9cd4 client:5:0x1b7ac server:5:0x1767c
+もりのかいぶつ	Forest Beast	alone:5:0x9ce0 client:5:0x1b7b8 server:5:0x17688
+アーゾ	Arzo	alone:5:0x9cf0 client:5:0x1b7c8 server:5:0x17698
+アラメット	Aramet	alone:5:0x9cf8 client:5:0x1b7d0 server:5:0x176a0
+マッキン	Makkin	alone:5:0x9d04 client:5:0x1b7dc server:5:0x176ac
+フュージ	Fusie	alone:5:0x9d10 client:5:0x1b7e8 server:5:0x176b8
+ググールフュージ	Gugool Fusie	alone:5:0x9d1c client:5:0x1b7f4 server:5:0x176c4
+クイーンフュージ	Queen Fusie	alone:5:0x9d30 client:5:0x1b808 server:5:0x176d8
+マウナロア	Mauna Loa	alone:5:0x9d44 client:5:0x1b81c server:5:0x176ec
+エニグマ	Enigma	alone:5:0x9d50 client:5:0x1b828 server:5:0x176f8
+ゾット	Zott	alone:5:0x9d5c client:5:0x1b834 server:5:0x17704
+ベルゾット	Belzott	alone:5:0x9d64 client:5:0x1b83c server:5:0x1770c
+コハクのけしん	Amber Avatar	alone:5:0x9d70 client:5:0x1b848 server:5:0x17718
+あくりょう	Evil Spirit	alone:5:0x9d80 client:5:0x1b858 server:5:0x17728
+ボイド	Void	alone:5:0x9d8c client:5:0x1b864 server:5:0x17734
+ボイドＸＬ	Void XL	alone:5:0x9d94 client:5:0x1b86c server:5:0x1773c
+カガミのかいぶつ	Mirror Beast	alone:5:0x9da0 client:5:0x1b878 server:5:0x17748
+ニル	Nil	alone:5:0x9db4 client:5:0x1b88c server:5:0x1775c
+キニル	Kinil	alone:5:0x9dbc client:5:0x1b894 server:5:0x17764
+スニル	Snil	alone:5:0x9dc4 client:5:0x1b89c server:5:0x1776c
+くらやみおばけ	Dark Ghost	alone:5:0x9dcc client:5:0x1b8a4 server:5:0x17774
+ゴーレムのゆめ	Golem's Dream	alone:5:0x9ddc client:5:0x1b8b4 server:5:0x17784
+サンドバッグ	Sandbag	alone:5:0x9dec client:5:0x1b8c4 server:5:0x17794
+いわゴーレム	Rock Golem	alone:5:0x9dfc client:5:0x1b8d4 server:5:0x177a4
+マグマゴーレムＪ	Magma Golem J	alone:5:0x9e0c client:5:0x1b8e4 server:5:0x177b4
+ゴーレムエース	Golem Ace	alone:5:0x9e20 client:5:0x1b8f8 server:5:0x177c8
+やみゴーレム	Dark Golem	alone:5:0x9e30 client:5:0x1b908 server:5:0x177d8
+エビルゴーレム	Evil Golem	alone:5:0x9e40 client:5:0x1b918 server:5:0x177e8
+たいちょうゴーレム	Captain Golem	alone:5:0x9e50 client:5:0x1b928 server:5:0x177f8
+デモンゴーレム	Demon Golem	alone:5:0x9e64 client:5:0x1b93c server:5:0x1780c
+こうていゴーレム	Emperor Golem	alone:5:0x9e74 client:5:0x1b94c server:5:0x1781c
+マドルゴーレム	Mudd Golem	alone:5:0x9e88 client:5:0x1b960 server:5:0x17830
+バクラゴーレム	Bakura Golem	alone:5:0x9e98 client:5:0x1b970 server:5:0x17840
+みはりゴーレム	Sentry Golem	alone:5:0x9ea8 client:5:0x1b980 server:5:0x17850
+モンゴレ	Mongole	alone:5:0x9eb8 client:5:0x1b990 server:5:0x17860
+プリゾー	Prizo	alone:5:0x9ec4 client:5:0x1b99c server:5:0x1786c
+プリゾーγ	Prizo Gamma	alone:5:0x9ed0 client:5:0x1b9a8 server:5:0x17878
+プリゾーα	Prizo Alpha	alone:5:0x9edc client:5:0x1b9b4 server:5:0x17884
+きんかく	Gold Horn	alone:5:0x9ee8 client:5:0x1b9c0 server:5:0x17890
+ぎんかく	Silver Horn	alone:5:0x9ef4 client:5:0x1b9cc server:5:0x1789c
+プリゾーマックス	Prizo Max	alone:5:0x9f00 client:5:0x1b9d8 server:5:0x178a8
+みさきのかいぶつ	Cape Beast	alone:5:0x9f14 client:5:0x1b9ec server:5:0x178bc
+プリゾマイト	Prizomite	alone:5:0x9f28 client:5:0x1ba00 server:5:0x178d0
+プリゾマスター	Prizomaster	alone:5:0x9f38 client:5:0x1ba10 server:5:0x178e0
+ゴルドン	Goldon	alone:5:0x9f48 client:5:0x1ba20 server:5:0x178f0
+なんぶゴルドン	Southern Goldon	alone:5:0x9f54 client:5:0x1ba2c server:5:0x178fc
+アイスゴールドン	Ice Goldon	alone:5:0x9f64 client:5:0x1ba3c server:5:0x1790c
+ふぶきゴールドン	Blizzard Goldon	alone:5:0x9f78 client:5:0x1ba50 server:5:0x17920
+アイスゴールドンＪ	Ice Goldon J	alone:5:0x9f8c client:5:0x1ba64 server:5:0x17934
+オラゴン	Oragon	alone:5:0x9fa0 client:5:0x1ba78 server:5:0x17948
+しまゴルドン	Striped Goldon	alone:5:0x9fac client:5:0x1ba84 server:5:0x17954
+ダークゴルドン	Dark Goldon	alone:5:0x9fbc client:5:0x1ba94 server:5:0x17964
+ゴルドンロード	Goldon Lord	alone:5:0x9fcc client:5:0x1baa4 server:5:0x17974
+ゲッコーゴルドン	Gekko Goldon	alone:5:0x9fdc client:5:0x1bab4 server:5:0x17984
+フランボワ	Framboise	alone:5:0x9ff0 client:5:0x1bac8 server:5:0x17998
+メガフランボワ	Mega Framboise	alone:5:0x9ffc client:5:0x1bad4 server:5:0x179a4
+タルレザン	Tarlezan	alone:5:0xa00c client:5:0x1bae4 server:5:0x179b4
+タルレザンＪ	Tarlezan J	alone:5:0xa018 client:5:0x1baf0 server:5:0x179c0
+マーロン	Marron	alone:5:0xa028 client:5:0x1bb00 server:5:0x179d0
+ババロワ	Bavarois	alone:5:0xa034 client:5:0x1bb0c server:5:0x179dc
+ピエリ	Pieri	alone:5:0xa040 client:5:0x1bb18 server:5:0x179e8
+コサック	Cossack	alone:5:0xa048 client:5:0x1bb20 server:5:0x179f0
+サック	Sack	alone:5:0xa054 client:5:0x1bb2c server:5:0x179fc
+かいぞくサック	Pirate Sack	alone:5:0xa05c client:5:0x1bb34 server:5:0x17a04
+ジャンボサック	Jumbo Sack	alone:5:0xa06c client:5:0x1bb44 server:5:0x17a14
+じじいサック	Geezer Sack	alone:5:0xa07c client:5:0x1bb54 server:5:0x17a24
+ようへいサック	Mercenary Sack	alone:5:0xa08c client:5:0x1bb64 server:5:0x17a34
+ヨッコラ	Heaver	alone:5:0xa09c client:5:0x1bb74 server:5:0x17a44
+ドッコイ	Hoister	alone:5:0xa0a8 client:5:0x1bb80 server:5:0x17a50
+キングドッコイ	King Hoister	alone:5:0xa0b4 client:5:0x1bb8c server:5:0x17a5c
+スッタカ	Scamper	alone:5:0xa0c4 client:5:0x1bb9c server:5:0x17a6c
+ヨヨヨイ	Cheerio	alone:5:0xa0d0 client:5:0x1bba8 server:5:0x17a78
+ブンバイエ	Bombaye	alone:5:0xa0dc client:5:0x1bbb4 server:5:0x17a84
+キングブンバイエ	King Bombaye	alone:5:0xa0e8 client:5:0x1bbc0 server:5:0x17a90
+テールン	Tailon	alone:5:0xa0fc client:5:0x1bbd4 server:5:0x17aa4
+ギロテールン	Guillotailon	alone:5:0xa108 client:5:0x1bbe0 server:5:0x17ab0
+カブトテールン	Beetle Tailon	alone:5:0xa118 client:5:0x1bbf0 server:5:0x17ac0
+オニテールン	Ogre Tailon	alone:5:0xa128 client:5:0x1bc00 server:5:0x17ad0
+やしゃテールン	Yaksha Tailon	alone:5:0xa138 client:5:0x1bc10 server:5:0x17ae0
+ガーリア	Garia	alone:5:0xa148 client:5:0x1bc20 server:5:0x17af0
+レッドガーリア	Red Garia	alone:5:0xa154 client:5:0x1bc2c server:5:0x17afc
+アークガーリア	Arch Garia	alone:5:0xa164 client:5:0x1bc3c server:5:0x17b0c
+ガーゴリア	Gargoria	alone:5:0xa174 client:5:0x1bc4c server:5:0x17b1c
+バニラス	Vanillas	alone:5:0xa180 client:5:0x1bc58 server:5:0x17b28
+カースガリアーダ	Curse Gariada	alone:5:0xa18c client:5:0x1bc64 server:5:0x17b34
+やまのヌシ	Mountain Lord	alone:5:0xa1a0 client:5:0x1bc78 server:5:0x17b48
+ワカーゾ	Wakazo	alone:5:0xa1ac client:5:0x1bc84 server:5:0x17b54
+ガリアーダ	Gariada	alone:5:0xa1b8 client:5:0x1bc90 server:5:0x17b60
+レッドガリアーダ	Red Gariada	alone:5:0xa1c4 client:5:0x1bc9c server:5:0x17b6c
+アークガリアーダ	Arch Gariada	alone:5:0xa1d8 client:5:0x1bcb0 server:5:0x17b80
+モルボン	Morbon	alone:5:0xa1ec client:5:0x1bcc4 server:5:0x17b94
+メメ	Meme	alone:5:0xa1f8 client:5:0x1bcd0 server:5:0x17ba0
+トト	Toto	alone:5:0xa200 client:5:0x1bcd8 server:5:0x17ba8
+ミョミョ	Myomyo	alone:5:0xa208 client:5:0x1bce0 server:5:0x17bb0
+ミヨミヨ	Miyomiyo	alone:5:0xa214 client:5:0x1bcec server:5:0x17bbc
+チュチュ	Chuchu	alone:5:0xa220 client:5:0x1bcf8 server:5:0x17bc8
+ビョビョ	Byobyo	alone:5:0xa22c client:5:0x1bd04 server:5:0x17bd4
+ナナシ	Nameless	alone:5:0xa238 client:5:0x1bd10 server:5:0x17be0
+さまよえるせんし	Wandering Warrior	alone:5:0xa240 client:5:0x1bd18 server:5:0x17be8
+ピヨコ	Peepy	alone:5:0xa254 client:5:0x1bd2c server:5:0x17bfc
+ミントン	Minton	alone:5:0xa25c client:5:0x1bd34 server:5:0x17c04
+ワンタン	Wonton	alone:5:0xa268 client:5:0x1bd40 server:5:0x17c10
+ほこらのまもの	Shrine Monster	alone:5:0xa274 client:5:0x1bd4c server:5:0x17c1c
+きょだいワンタン	Giant Wonton	alone:5:0xa284 client:5:0x1bd5c server:5:0x17c2c
+じゅもんつかい	Spell User	alone:5:0xa298 client:5:0x1bd70 server:5:0x17c40
+まほうつかい	Magic User	alone:5:0xa2a8 client:5:0x1bd80 server:5:0x17c50
+まほうし	Magus	alone:5:0xa2b8 client:5:0x1bd90 server:5:0x17c60
+あくまほうし	Dark Magus	alone:5:0xa2c4 client:5:0x1bd9c server:5:0x17c6c
+メイジ	Mage	alone:5:0xa2d4 client:5:0x1bdac server:5:0x17c7c
+ハイメイジ	High Mage	alone:5:0xa2dc client:5:0x1bdb4 server:5:0x17c84
+チビッコだいおう	Kiddie King	alone:5:0xa2e8 client:5:0x1bdc0 server:5:0x17c90
+ソーサラー	Sorcerer	alone:5:0xa2fc client:5:0x1bdd4 server:5:0x17ca4
+ドルイド	Druid	alone:5:0xa308 client:5:0x1bde0 server:5:0x17cb0
+ブロディン	Brodin	alone:5:0xa314 client:5:0x1bdec server:5:0x17cbc
+ウィザード	Wizard	alone:5:0xa320 client:5:0x1bdf8 server:5:0x17cc8
+やみへいし	Dark Soldier	alone:5:0xa32c client:5:0x1be04 server:5:0x17cd4
+やみせんし	Dark Warrior	alone:5:0xa338 client:5:0x1be10 server:5:0x17ce0
+ぼうれいけんし	Wraith Swordsman	alone:5:0xa344 client:5:0x1be1c server:5:0x17cec
+ほろびのきし	Doom Knight	alone:5:0xa354 client:5:0x1be2c server:5:0x17cfc
+＃ぼしょのばんにん	#Grave Keeper	alone:5:0xa364 client:5:0x1be3c server:5:0x17d0c
+のろいのせんし	Cursed Warrior	alone:5:0xa378 client:5:0x1be50 server:5:0x17d20
+しにがみのきし	Death Knight	alone:5:0xa388 client:5:0x1be60 server:5:0x17d30
+いせきのばんにん	Ruins Guardian	alone:5:0xa398 client:5:0x1be70 server:5:0x17d40
+まじんけんし	Demon Swordsman	alone:5:0xa3ac client:5:0x1be84 server:5:0x17d54
+ボゲた	Bogeta	alone:5:0xa3bc client:5:0x1be94 server:5:0x17d64
+ボゲごろう	Bogegoro	alone:5:0xa3c4 client:5:0x1be9c server:5:0x17d6c
+ボゲいちろう	Bogeichiro	alone:5:0xa3d0 client:5:0x1bea8 server:5:0x17d78
+ボゲあきデビル	Bogeaki Devil	alone:5:0xa3e0 client:5:0x1beb8 server:5:0x17d88
+ボゲゆき	Bogeyuki	alone:5:0xa3f0 client:5:0x1bec8 server:5:0x17d98
+イカキング	Squid King	alone:5:0xa3fc client:5:0x1bed4 server:5:0x17da4
+ショイカー	Shoiker	alone:5:0xa408 client:5:0x1bee0 server:5:0x17db0
+まどうし	Warlock	alone:5:0xa414 client:5:0x1beec server:5:0x17dbc
+バクラ	Bakura	alone:5:0xa420 client:5:0x1bef8 server:5:0x17dc8
+ギャロ	Gyaro	alone:5:0xa434 client:5:0x1bf0c server:5:0x17ddc
+ロムサイトクルー	Romsite Crew	alone:5:0xa43c client:5:0x1bf14 server:5:0x17de4
+積木ブロック	Toy Block	alone:5:0xa450 client:5:0x1bf28 server:5:0x17df8
+積木ブロック 赤	Toy Block Red	alone:5:0xa460 client:5:0x1bf38 server:5:0x17e08
+小人用 積木ブロック 赤	Mini Toy Block Red	alone:5:0xa470 client:5:0x1bf48 server:5:0x17e18
+積木ブロック 黄	Toy Block Yellow	alone:5:0xa488 client:5:0x1bf60 server:5:0x17e30
+小人用 積木ブロック 黄	Mini Toy Block Yellow	alone:5:0xa498 client:5:0x1bf70 server:5:0x17e40
+積木ブロック 青	Toy Block Blue	alone:5:0xa4b0 client:5:0x1bf88 server:5:0x17e58
+小人用 積木ブロック 青	Mini Toy Block Blue	alone:5:0xa4c0 client:5:0x1bf98 server:5:0x17e68
+積木ブロック ピンク	Toy Block Pink	alone:5:0xa4d8 client:5:0x1bfb0 server:5:0x17e80
+小人用 積木ブロック ピンク	Mini Toy Block Pink	alone:5:0xa4ec client:5:0x1bfc4 server:5:0x17e94
+積木ブロック ピンク 小	Toy Block Pink Small	alone:5:0xa508 client:5:0x1bfe0 server:5:0x17eb0
+積木ブロック 水色	Toy Block Aqua	alone:5:0xa520 client:5:0x1bff8 server:5:0x17ec8
+小人用 積木ブロック 水色	Mini Toy Block Aqua	alone:5:0xa534 client:5:0x1c00c server:5:0x17edc
+積木ブロック 水色 小	Toy Block Aqua Small	alone:5:0xa550 client:5:0x1c028 server:5:0x17ef8
+ブロック 女	Block Female	alone:5:0xa568 client:5:0x1c040 server:5:0x17f10
+小人用 ブロック 女	Mini Block Female	alone:5:0xa574 client:5:0x1c04c server:5:0x17f1c
+ブロック 女 オレンジ	Block Female Orange	alone:5:0xa588 client:5:0x1c060 server:5:0x17f30
+小人用 ブロック 女 オレンジ	Mini Block Female Orange	alone:5:0xa5a0 client:5:0x1c078 server:5:0x17f48
+ブロック 巨大	Block Giant	alone:5:0xa5bc client:5:0x1c094 server:5:0x17f64
+小人用 ブロック 巨大	Mini Block Giant	alone:5:0xa5cc client:5:0x1c0a4 server:5:0x17f74
+ブロック 巨大 灰色	Block Giant Gray	alone:5:0xa5e4 client:5:0x1c0bc server:5:0x17f8c
+小人用 ブロック 巨大 灰色	Mini Block Giant Gray	alone:5:0xa5f8 client:5:0x1c0d0 server:5:0x17fa0
+ブロック ワル	Block Baddie	alone:5:0xa614 client:5:0x1c0ec server:5:0x17fbc
+小人用 ブロック ワル	Mini Block Baddie	alone:5:0xa624 client:5:0x1c0fc server:5:0x17fcc
+ブロック ワル 赤	Block Baddie Red	alone:5:0xa63c client:5:0x1c114 server:5:0x17fe4
+ブロック チビ	Block Kid	alone:5:0xa650 client:5:0x1c128 server:5:0x17ff8
+小人用 ブロック チビ	Mini Block Kid	alone:5:0xa660 client:5:0x1c138 server:5:0x18008
+火の精	Fire Sprite	alone:5:0xa678 client:5:0x1c150 server:5:0x18020
+火の精 黄	Fire Sprite Yellow	alone:5:0xa680 client:5:0x1c158 server:5:0x18028
+火の精の親	Fire Sprite's Parent	alone:5:0xa68c client:5:0x1c164 server:5:0x18034
+火の精の子供	Fire Sprite's Child	alone:5:0xa698 client:5:0x1c170 server:5:0x18040
+火の精 大人	Fire Sprite Adult	alone:5:0xa6a8 client:5:0x1c180 server:5:0x18050
+火の精 大人 緑	Fire Sprite Adult Green	alone:5:0xa6b4 client:5:0x1c18c server:5:0x1805c
+火の精 大人 オレンジ	Fire Sprite Adult Orange	alone:5:0xa6c4 client:5:0x1c19c server:5:0x1806c
+火の精 大人 白	Fire Sprite Adult White	alone:5:0xa6dc client:5:0x1c1b4 server:5:0x18084
+火の精 子供	Fire Sprite Child	alone:5:0xa6ec client:5:0x1c1c4 server:5:0x18094
+宝石	Gem	alone:5:0xa6f8 client:5:0x1c1d0 server:5:0x180a0
+宝石 青	Gem Blue	alone:5:0xa700 client:5:0x1c1d8 server:5:0x180a8
+宝石 チビ(男女兼)	Gem Kid (M/F)	alone:5:0xa708 client:5:0x1c1e0 server:5:0x180b0
+宝石 チビ(男女兼) 緑	Gem Kid (M/F) Green	alone:5:0xa71c client:5:0x1c1f4 server:5:0x180c4
+宝石 デブ(男女兼)	Gem Chubby (M/F)	alone:5:0xa734 client:5:0x1c20c server:5:0x180dc
+宝石 デブ(男女兼) ピンク	Gem Chubby (M/F) Pink	alone:5:0xa748 client:5:0x1c220 server:5:0x180f0
+宝石 デブ(男女兼) 黄	Gem Chubby (M/F) Yellow	alone:5:0xa764 client:5:0x1c23c server:5:0x1810c
+宝石 老人(男女兼)	Gem Old (M/F)	alone:5:0xa77c client:5:0x1c254 server:5:0x18124
+宝石 老人(男女兼) 灰色	Gem Old (M/F) Gray	alone:5:0xa790 client:5:0x1c268 server:5:0x18138
+宝石 子供(男女兼)	Gem Child (M/F)	alone:5:0xa7a8 client:5:0x1c280 server:5:0x18150
+宝石 女の子	Gem Girl	alone:5:0xa7bc client:5:0x1c294 server:5:0x18164
+宝石 チビ(男女兼) 緑 影無し	Gem Kid (M/F) Green No Shadow	alone:5:0xa7c8 client:5:0x1c2a0 server:5:0x18170
+宝石 子供(男女兼) 影無し	Gem Child (M/F) No Shadow	alone:5:0xa7e4 client:5:0x1c2bc server:5:0x1818c
+植物	Plant	alone:5:0xa800 client:5:0x1c2d8 server:5:0x181a8
+植物 灰色	Plant Gray	alone:5:0xa808 client:5:0x1c2e0 server:5:0x181b0
+仲間植物	Partner Plant	alone:5:0xa814 client:5:0x1c2ec server:5:0x181bc
+仲間植物 赤	Partner Plant Red	alone:5:0xa820 client:5:0x1c2f8 server:5:0x181c8
+植物 若者(男)	Plant Youth (M)	alone:5:0xa82c client:5:0x1c304 server:5:0x181d4
+植物 若者(女)	Plant Youth (F)	alone:5:0xa83c client:5:0x1c314 server:5:0x181e4
+植物 老人	Plant Old	alone:5:0xa84c client:5:0x1c324 server:5:0x181f4
+植物 老人 白	Plant Old White	alone:5:0xa858 client:5:0x1c330 server:5:0x18200
+植物 ノッポ	Plant Tall	alone:5:0xa868 client:5:0x1c340 server:5:0x18210
+植物 ノッポ 小	Plant Tall Small	alone:5:0xa874 client:5:0x1c34c server:5:0x1821c
+植物 ノッポ ボルドー	Plant Tall Bordeaux	alone:5:0xa884 client:5:0x1c35c server:5:0x1822c
+植物 ノッポ 緑	Plant Tall Green	alone:5:0xa89c client:5:0x1c374 server:5:0x18244
+人型	Humanoid	alone:5:0xa8ac client:5:0x1c384 server:5:0x18254
+人型 母	Humanoid Mother	alone:5:0xa8b4 client:5:0x1c38c server:5:0x1825c
+人型 母 白	Humanoid Mother White	alone:5:0xa8bc client:5:0x1c394 server:5:0x18264
+人型 長老	Humanoid Elder	alone:5:0xa8c8 client:5:0x1c3a0 server:5:0x18270
+人型 長老 灰色	Humanoid Elder Gray	alone:5:0xa8d4 client:5:0x1c3ac server:5:0x1827c
+人型 仲間1	Humanoid Partner1	alone:5:0xa8e4 client:5:0x1c3bc server:5:0x1828c
+人型 仲間1 白	Humanoid Partner1 White	alone:5:0xa8f0 client:5:0x1c3c8 server:5:0x18298
+人型 仲間2	Humanoid Partner2	alone:5:0xa900 client:5:0x1c3d8 server:5:0x182a8
+人型 仲間2 フード	Humanoid Partner2 Hood	alone:5:0xa90c client:5:0x1c3e4 server:5:0x182b4
+人型 仲間2 フード 灰色	Humanoid Partner2 Hood Gray	alone:5:0xa920 client:5:0x1c3f8 server:5:0x182c8
+人型 仲間2 フード 魔道士	Humanoid Partner2 Hood Mage	alone:5:0xa938 client:5:0x1c410 server:5:0x182e0
+人型 男(若者)	Humanoid Male (Youth)	alone:5:0xa954 client:5:0x1c42c server:5:0x182fc
+人型 男(若者) 紫	Humanoid Male (Youth) Purple	alone:5:0xa964 client:5:0x1c43c server:5:0x1830c
+人型 男(若者) ベージュ	Humanoid Male (Youth) Beige	alone:5:0xa978 client:5:0x1c450 server:5:0x18320
+人型 女(若者)	Humanoid Female (Youth)	alone:5:0xa990 client:5:0x1c468 server:5:0x18338
+人型 子供(男の子）	Humanoid Child (Boy)	alone:5:0xa9a0 client:5:0x1c478 server:5:0x18348
+人型 子供(男の子） 赤	Humanoid Child (Boy) Red	alone:5:0xa9b4 client:5:0x1c48c server:5:0x1835c
+人型 子供(男の子） 青	Humanoid Child (Boy) Blue	alone:5:0xa9cc client:5:0x1c4a4 server:5:0x18374
+人型 子供（女の子）	Humanoid Child (Girl)	alone:5:0xa9e4 client:5:0x1c4bc server:5:0x1838c
+人型 子供（女の子） 赤	Humanoid Child (Girl) Red	alone:5:0xa9f8 client:5:0x1c4d0 server:5:0x183a0
+人型 男(中年)	Humanoid Male (Middle-Aged)	alone:5:0xaa10 client:5:0x1c4e8 server:5:0x183b8
+＃小人 衝突小	#Mini Small Collision	alone:5:0xaa20 client:5:0x1c4f8 server:5:0x183c8
+＃小人 衝突変わらず	#Mini Same Collision	alone:5:0xaa30 client:5:0x1c508 server:5:0x183d8
+人型 男(中年) 青	Humanoid Male (Middle-Aged) Blue	alone:5:0xaa44 client:5:0x1c51c server:5:0x183ec
+人型 女(中年)	Humanoid Female (Middle-Aged)	alone:5:0xaa58 client:5:0x1c530 server:5:0x18400
+卵	Egg	alone:5:0xaa68 client:5:0x1c540 server:5:0x18410
+卵 ピンク	Egg Pink	alone:5:0xaa6c client:5:0x1c544 server:5:0x18414
+卵 白	Egg White	alone:5:0xaa78 client:5:0x1c550 server:5:0x18420
+タマゴ チビ(男の子)	Egg Kid (Boy)	alone:5:0xaa80 client:5:0x1c558 server:5:0x18428
+タマゴ チビ(男の子) オレンジ	Egg Kid (Boy) Orange	alone:5:0xaa94 client:5:0x1c56c server:5:0x1843c
+タマゴ チビ(男の子) 白	Egg Kid (Boy) White	alone:5:0xaab4 client:5:0x1c58c server:5:0x1845c
+タマゴ チビ(女の子)	Egg Kid (Girl)	alone:5:0xaacc client:5:0x1c5a4 server:5:0x18474
+タマゴ チビ(女の子) 緑	Egg Kid (Girl) Green	alone:5:0xaae0 client:5:0x1c5b8 server:5:0x18488
+タマゴ ワル	Egg Baddie	alone:5:0xaaf8 client:5:0x1c5d0 server:5:0x184a0
+タマゴ ワル 紫	Egg Baddie Purple	alone:5:0xab04 client:5:0x1c5dc server:5:0x184ac
+台風	Typhoon	alone:5:0xab14 client:5:0x1c5ec server:5:0x184bc
+台風 水色	Typhoon Aqua	alone:5:0xab1c client:5:0x1c5f4 server:5:0x184c4
+台風 橙	Typhoon Orange	alone:5:0xab28 client:5:0x1c600 server:5:0x184d0
+台風 橙 小	Typhoon Orange Small	alone:5:0xab30 client:5:0x1c608 server:5:0x184d8
+台風 ワル	Typhoon Baddie	alone:5:0xab3c client:5:0x1c614 server:5:0x184e4
+台風 ワル 黒	Typhoon Baddie Black	alone:5:0xab48 client:5:0x1c620 server:5:0x184f0
+台風 ワル 白	Typhoon Baddie White	alone:5:0xab58 client:5:0x1c630 server:5:0x18500
+台風 男の子	Typhoon Boy	alone:5:0xab68 client:5:0x1c640 server:5:0x18510
+台風 男の子 小	Typhoon Boy Small	alone:5:0xab74 client:5:0x1c64c server:5:0x1851c
+台風 男の子 オリーブ	Typhoon Boy Olive	alone:5:0xab84 client:5:0x1c65c server:5:0x1852c
+台風 男の子 オリーブ やや小	Typhoon Boy Olive Smallish	alone:5:0xab9c client:5:0x1c674 server:5:0x18544
+台風 男の子 黄	Typhoon Boy Yellow	alone:5:0xabb8 client:5:0x1c690 server:5:0x18560
+台風 男の子 黄 小	Typhoon Boy Yellow Small	alone:5:0xabc8 client:5:0x1c6a0 server:5:0x18570
+台風 男の子 オレンジ	Typhoon Boy Orange	alone:5:0xabdc client:5:0x1c6b4 server:5:0x18584
+台風 男の子 オレンジ やや小	Typhoon Boy Orange Smallish	alone:5:0xabf4 client:5:0x1c6cc server:5:0x1859c
+台風 男の子 黄緑	Typhoon Boy Yellow-Green	alone:5:0xac10 client:5:0x1c6e8 server:5:0x185b8
+台風 男の子 黄緑 小	Typhoon Boy Yellow-Green Small	alone:5:0xac24 client:5:0x1c6fc server:5:0x185cc
+台風 男の子 黄緑 やや小	Typhoon Boy Yellow-Green Smallish	alone:5:0xac38 client:5:0x1c710 server:5:0x185e0
+ジン	Djinn	alone:5:0xac50 client:5:0x1c728 server:5:0x185f8
+台風 女の子	Typhoon Girl	alone:5:0xac58 client:5:0x1c730 server:5:0x18600
+台風 女の子 黄	Typhoon Girl Yellow	alone:5:0xac64 client:5:0x1c73c server:5:0x1860c
+粘土	Clay	alone:5:0xac74 client:5:0x1c74c server:5:0x1861c
+粘土 黄緑	Clay Yellow-Green	alone:5:0xac7c client:5:0x1c754 server:5:0x18624
+仲間粘土	Partner Clay	alone:5:0xac88 client:5:0x1c760 server:5:0x18630
+仲間粘土 茶	Partner Clay Brown	alone:5:0xac94 client:5:0x1c76c server:5:0x1863c
+仲間粘土 緑	Partner Clay Green	alone:5:0xaca0 client:5:0x1c778 server:5:0x18648
+ネンド ワル	Clay Baddie	alone:5:0xacac client:5:0x1c784 server:5:0x18654
+ネンド ワル 紺	Clay Baddie Navy	alone:5:0xacb8 client:5:0x1c790 server:5:0x18660
+ネンド ワル オリーブ	Clay Baddie Olive	alone:5:0xacc8 client:5:0x1c7a0 server:5:0x18670
+ゴンゾ	Gonzo	alone:5:0xace0 client:5:0x1c7b8 server:5:0x18688
+ネンド まじめ(男女兼)	Clay Serious (M/F)	alone:5:0xace8 client:5:0x1c7c0 server:5:0x18690
+ネンド まじめ(男女兼) 青	Clay Serious (M/F) Blue	alone:5:0xad00 client:5:0x1c7d8 server:5:0x186a8
+ネンド まじめ(男女兼) 水色	Clay Serious (M/F) Aqua	alone:5:0xad1c client:5:0x1c7f4 server:5:0x186c4
+ネンド まじめ(男女兼) 黄	Clay Serious (M/F) Yellow	alone:5:0xad38 client:5:0x1c810 server:5:0x186e0
+ドロシー	Dorothy	alone:5:0xad54 client:5:0x1c82c server:5:0x186fc
+ネンド まじめ 司書	Clay Serious Librarian	alone:5:0xad60 client:5:0x1c838 server:5:0x18708
+ネンド 老人	Clay Old	alone:5:0xad74 client:5:0x1c84c server:5:0x1871c
+ネンド 老人 白	Clay Old White	alone:5:0xad80 client:5:0x1c858 server:5:0x18728
+ネンド 子供	Clay Child	alone:5:0xad90 client:5:0x1c868 server:5:0x18738
+ネンド 子供 黄	Clay Child Yellow	alone:5:0xad9c client:5:0x1c874 server:5:0x18744
+ネンド 子供 灰色	Clay Child Gray	alone:5:0xadac client:5:0x1c884 server:5:0x18754
+ネンド 子供 灰色 小	Clay Child Gray Small	alone:5:0xadc0 client:5:0x1c898 server:5:0x18768
+透明人間	Invisible Man	alone:5:0xadd4 client:5:0x1c8ac server:5:0x1877c
+透明人間 青	Invisible Man Blue	alone:5:0xade0 client:5:0x1c8b8 server:5:0x18788
+透明人間 青 小	Invisible Man Blue Small	alone:5:0xadec client:5:0x1c8c4 server:5:0x18794
+透明人間 青 大	Invisible Man Blue Large	alone:5:0xadfc client:5:0x1c8d4 server:5:0x187a4
+透明 男	Invisible Male	alone:5:0xae0c client:5:0x1c8e4 server:5:0x187b4
+透明 男 小	Invisible Male Small	alone:5:0xae14 client:5:0x1c8ec server:5:0x187bc
+透明 男 大	Invisible Male Large	alone:5:0xae20 client:5:0x1c8f8 server:5:0x187c8
+透明 男 黒	Invisible Male Black	alone:5:0xae2c client:5:0x1c904 server:5:0x187d4
+透明 おばさん	Invisible Auntie	alone:5:0xae38 client:5:0x1c910 server:5:0x187e0
+透明 男 白	Invisible Male White	alone:5:0xae48 client:5:0x1c920 server:5:0x187f0
+透明 女	Invisible Female	alone:5:0xae54 client:5:0x1c92c server:5:0x187fc
+透明 女 小	Invisible Female Small	alone:5:0xae5c client:5:0x1c934 server:5:0x18804
+透明 女 緑	Invisible Female Green	alone:5:0xae68 client:5:0x1c940 server:5:0x18810
+透明 子供	Invisible Child	alone:5:0xae74 client:5:0x1c94c server:5:0x1881c
+透明 子供 黄	Invisible Child Yellow	alone:5:0xae80 client:5:0x1c958 server:5:0x18828
+透明 子供 青	Invisible Child Blue	alone:5:0xae90 client:5:0x1c968 server:5:0x18838
+透明 子供 緑	Invisible Child Green	alone:5:0xaea0 client:5:0x1c978 server:5:0x18848
+ロボット	Robot	alone:5:0xaeb0 client:5:0x1c988 server:5:0x18858
+ロボット 王子	Robot Prince	alone:5:0xaebc client:5:0x1c994 server:5:0x18864
+ロボット 王妃	Robot Queen	alone:5:0xaecc client:5:0x1c9a4 server:5:0x18874
+ロボット 工作員	Robot Operative	alone:5:0xaedc client:5:0x1c9b4 server:5:0x18884
+ロボット 工作員 茶	Robot Operative Brown	alone:5:0xaeec client:5:0x1c9c4 server:5:0x18894
+ロボット 工作員 赤	Robot Operative Red	alone:5:0xaf00 client:5:0x1c9d8 server:5:0x188a8
+みはりロボ	Sentry Robo	alone:5:0xaf14 client:5:0x1c9ec server:5:0x188bc
+ロボット 兵士	Robot Soldier	alone:5:0xaf20 client:5:0x1c9f8 server:5:0x188c8
+ロボット 兵士 茶	Robot Soldier Brown	alone:5:0xaf30 client:5:0x1ca08 server:5:0x188d8
+ロボット 兵士 赤	Robot Soldier Red	alone:5:0xaf44 client:5:0x1ca1c server:5:0x188ec
+ロボット 発明家	Robot Inventor	alone:5:0xaf58 client:5:0x1ca30 server:5:0x18900
+ロボット 発明家 黄	Robot Inventor Yellow	alone:5:0xaf68 client:5:0x1ca40 server:5:0x18910
+ロボット 炎無効化	Robot Fire-Immune	alone:5:0xaf7c client:5:0x1ca54 server:5:0x18924
+ロボット 毒無効化	Robot Poison-Immune	alone:5:0xaf90 client:5:0x1ca68 server:5:0x18938
+ロボット 雷無効化	Robot Thunder-Immune	alone:5:0xafa4 client:5:0x1ca7c server:5:0x1894c
+天使 神様	Angel God	alone:5:0xafb8 client:5:0x1ca90 server:5:0x18960
+天使 神様 イベント使用	Angel God (Event)	alone:5:0xafc4 client:5:0x1ca9c server:5:0x1896c
+天使 執事	Angel Butler	alone:5:0xafdc client:5:0x1cab4 server:5:0x18984
+天使 執事 茶	Angel Butler Brown	alone:5:0xafe8 client:5:0x1cac0 server:5:0x18990
+建物	Building	alone:5:0xaff8 client:5:0x1cad0 server:5:0x189a0
+建物 灰色	Building Gray	alone:5:0xb000 client:5:0x1cad8 server:5:0x189a8
+建物巨人	Building Giant	alone:5:0xb00c client:5:0x1cae4 server:5:0x189b4
+建物巨人 白	Building Giant White	alone:5:0xb018 client:5:0x1caf0 server:5:0x189c0
+建物 王様	Building King	alone:5:0xb024 client:5:0x1cafc server:5:0x189cc
+建物 大臣	Building Minister	alone:5:0xb030 client:5:0x1cb08 server:5:0x189d8
+建物 男(まじめ)	Building Man (Serious)	alone:5:0xb03c client:5:0x1cb14 server:5:0x189e4
+建物 男(フランク)	Building Man (Casual)	alone:5:0xb04c client:5:0x1cb24 server:5:0x189f4
+建物 男(フランク) 緑	Building Man (Casual) Green	alone:5:0xb060 client:5:0x1cb38 server:5:0x18a08
+建物 少年	Building Boy	alone:5:0xb078 client:5:0x1cb50 server:5:0x18a20
+建物 兵士	Building Soldier	alone:5:0xb084 client:5:0x1cb5c server:5:0x18a2c
+ユニコーン 茶	Unicorn Brown	alone:5:0xb090 client:5:0x1cb68 server:5:0x18a38
+ユニコーン 赤	Unicorn Red	alone:5:0xb0a0 client:5:0x1cb78 server:5:0x18a48
+ユニコーン 黒	Unicorn Black	alone:5:0xb0b0 client:5:0x1cb88 server:5:0x18a58
+ユニコーン 緑	Unicorn Green	alone:5:0xb0c0 client:5:0x1cb98 server:5:0x18a68
+ユニコーン ベージュ	Unicorn Beige	alone:5:0xb0d0 client:5:0x1cba8 server:5:0x18a78
+仲間ユニコーン	Partner Unicorn	alone:5:0xb0e4 client:5:0x1cbbc server:5:0x18a8c
+ユニコーン 仲間の弟	Unicorn Partner's Brother	alone:5:0xb0f4 client:5:0x1cbcc server:5:0x18a9c
+ユニコーン 王様	Unicorn King	alone:5:0xb108 client:5:0x1cbe0 server:5:0x18ab0
+ユニコーン 王子	Unicorn Prince	alone:5:0xb118 client:5:0x1cbf0 server:5:0x18ac0
+ユニコーン 兵士	Unicorn Soldier	alone:5:0xb128 client:5:0x1cc00 server:5:0x18ad0
+ユニコーン 兵士 紫	Unicorn Soldier Purple	alone:5:0xb138 client:5:0x1cc10 server:5:0x18ae0
+ユニコーン 兵士 赤	Unicorn Soldier Red	alone:5:0xb14c client:5:0x1cc24 server:5:0x18af4
+ユニコーン 兵士 赤 大	Unicorn Soldier Red Large	alone:5:0xb160 client:5:0x1cc38 server:5:0x18b08
+ユニコーン 兵士 灰色	Unicorn Soldier Gray	alone:5:0xb178 client:5:0x1cc50 server:5:0x18b20
+ユニコーン 兵士 青	Unicorn Soldier Blue	alone:5:0xb190 client:5:0x1cc68 server:5:0x18b38
+ユニコーン 老人	Unicorn Old	alone:5:0xb1a4 client:5:0x1cc7c server:5:0x18b4c
+ユニコーン 老人 灰色	Unicorn Old Gray	alone:5:0xb1b4 client:5:0x1cc8c server:5:0x18b5c
+ユニコーン 老人 白	Unicorn Old White	alone:5:0xb1cc client:5:0x1cca4 server:5:0x18b74
+ユニコーン 少年	Unicorn Boy	alone:5:0xb1e0 client:5:0x1ccb8 server:5:0x18b88
+ユニコーン 少年 灰色	Unicorn Boy Gray	alone:5:0xb1f0 client:5:0x1ccc8 server:5:0x18b98
+ユニコーン 少年 赤	Unicorn Boy Red	alone:5:0xb208 client:5:0x1cce0 server:5:0x18bb0
+ユニコーン 若者	Unicorn Youth	alone:5:0xb21c client:5:0x1ccf4 server:5:0x18bc4
+ユニコーン 若者 赤	Unicorn Youth Red	alone:5:0xb22c client:5:0x1cd04 server:5:0x18bd4
+ユニコーン 若者 緑	Unicorn Youth Green	alone:5:0xb240 client:5:0x1cd18 server:5:0x18be8
+ユニコーン 若者 小	Unicorn Youth Small	alone:5:0xb254 client:5:0x1cd2c server:5:0x18bfc
+宇宙人	Alien	alone:5:0xb364 client:5:0x1ce3c server:5:0x18d0c
+宇宙人 リーダー	Alien Leader	alone:5:0xb36c client:5:0x1ce44 server:5:0x18d14
+宇宙人 マッチョ	Alien Macho	alone:5:0xb37c client:5:0x1ce54 server:5:0x18d24
+宇宙人 マッチョ 黒	Alien Macho Black	alone:5:0xb38c client:5:0x1ce64 server:5:0x18d34
+宇宙人 マッチョ 小	Alien Macho Small	alone:5:0xb3a0 client:5:0x1ce78 server:5:0x18d48
+宇宙人 ヤセ(女)	Alien Skinny (F)	alone:5:0xb3b4 client:5:0x1ce8c server:5:0x18d5c
+宇宙人 ヤセノッポ	Alien Skinny Tall	alone:5:0xb3c4 client:5:0x1ce9c server:5:0x18d6c
+宇宙人 ヤセノッポ 黒	Alien Skinny Tall Black	alone:5:0xb3d8 client:5:0x1ceb0 server:5:0x18d80
+黒ルキ	Black Luki	alone:5:0xb3f0 client:5:0x1cec8 server:5:0x18d98
+白ルキ	White Luki	alone:5:0xb3f8 client:5:0x1ced0 server:5:0x18da0
+ルキスト	Lukist	alone:5:0xb400 client:5:0x1ced8 server:5:0x18da8
+なぞのフード	Hooded Stranger	alone:5:0xb40c client:5:0x1cee4 server:5:0x18db4
+アイオーヌ	Aione	alone:5:0xb41c client:5:0x1cef4 server:5:0x18dc4
+ミニまおう	Mini Demon King	alone:5:0xb428 client:5:0x1cf00 server:5:0x18dd0
+主人公	Protagonist	alone:5:0xb434 client:5:0x1cf0c server:5:0x18ddc
+女の子	Girl	alone:5:0xb43c client:5:0x1cf14 server:5:0x18de4
+先生	Teacher	alone:5:0xb444 client:5:0x1cf1c server:5:0x18dec
+友達 男の子	Friend Boy	alone:5:0xb44c client:5:0x1cf24 server:5:0x18df4
+友達 男の子 たれ目	Friend Boy Droopy Eyes	alone:5:0xb458 client:5:0x1cf30 server:5:0x18e00
+友達 男の子 ロンゲ	Friend Boy Long Hair	alone:5:0xb46c client:5:0x1cf44 server:5:0x18e14
+友達 女の子	Friend Girl	alone:5:0xb480 client:5:0x1cf58 server:5:0x18e28
+友達 女の子 めがね	Friend Girl Glasses	alone:5:0xb48c client:5:0x1cf64 server:5:0x18e34
+友達 女の子 つり目	Friend Girl Sharp Eyes	alone:5:0xb4a0 client:5:0x1cf78 server:5:0x18e48
+ドラクロ	Dracro	alone:5:0xb4b4 client:5:0x1cf8c server:5:0x18e5c
+ホワイトゴーレム	White Golem	alone:5:0xb4c0 client:5:0x1cf98 server:5:0x18e68
+プチゴーレム	Petit Golem	alone:5:0xb4d4 client:5:0x1cfac server:5:0x18e7c
+ミニゴーレム	Mini Golem	alone:5:0xb4e4 client:5:0x1cfbc server:5:0x18e8c
+スモールゴーレム	Small Golem	alone:5:0xb4f4 client:5:0x1cfcc server:5:0x18e9c
+ベトベトクイナ	Goopy Rail	alone:5:0xb508 client:5:0x1cfe0 server:5:0x18eb0
+ホスト	Host	alone:5:0xb518 client:5:0x1cff0 server:5:0x18ec0
+ひかりのたま	Light Orb	alone:5:0xb520 client:5:0x1cff8 server:5:0x18ec8
+かがみ	Mirror	alone:5:0xb530 client:5:0x1d008 server:5:0x18ed8
+意識体ふつう	Mind Form Normal	alone:5:0xb538 client:5:0x1d010 server:5:0x18ee0
+意識体ふつう　小	Mind Form Normal Small	alone:5:0xb548 client:5:0x1d020 server:5:0x18ef0
+意識体ふつう　やや大	Mind Form Normal Largish	alone:5:0xb55c client:5:0x1d034 server:5:0x18f04
+意識体黒	Mind Form Black	alone:5:0xb574 client:5:0x1d04c server:5:0x18f1c
+意識体黒　大	Mind Form Black Large	alone:5:0xb580 client:5:0x1d058 server:5:0x18f28
+たからばこ	Treasure Chest	alone:5:0xb590 client:5:0x1d068 server:5:0x18f38 main:0x800f79a4
+おとしもの	Lost Item	alone:5:0xb59c client:5:0x1d074 server:5:0x18f44
+こだいのいわ	Ancient Rock	alone:5:0xb5a8 client:5:0x1d080 server:5:0x18f50
+こだいのおおいわ	Ancient Boulder	alone:5:0xb5b8 client:5:0x1d090 server:5:0x18f60
+れんしゅういわ	Practice Rock	alone:5:0xb5cc client:5:0x1d0a4 server:5:0x18f74
+タル	Barrel	alone:5:0xb5dc client:5:0x1d0b4 server:5:0x18f84
+はこ	Box	alone:5:0xb5e4 client:5:0x1d0bc server:5:0x18f8c
+かぜのおくりもの	Gift of the Wind	alone:5:0xb5f0 client:5:0x1d0c8 server:5:0x18f98
+メロンパン	Melon Bread	alone:5:0xb604 client:5:0x1d0dc server:5:0x18fac
+バラキナの魂	Barakina's Soul	alone:5:0xb610 client:5:0x1d0e8 server:5:0x18fb8
+バニキスの魂	Banikis's Soul	alone:5:0xb620 client:5:0x1d0f8 server:5:0x18fc8
+ブラックホール	Black Hole	alone:5:0xb630 client:5:0x1d108 server:5:0x18fd8
+かぎ	Key	alone:5:0xb640 client:5:0x1d118 server:5:0x18fe8
+魔王 光	Demon King Light	alone:5:0xb648 client:5:0x1d120 server:5:0x18ff0
+魂 青 小	Soul Blue Small	alone:5:0xb650 client:5:0x1d128 server:5:0x18ff8
+ググールの岩	Gugool Rock	alone:5:0xb65c client:5:0x1d134 server:5:0x19004
+石版	Stone Tablet	alone:5:0xb66c client:5:0x1d144 server:5:0x19014
+スタートちてん	Starting Point	alone:5:0x2ce10 server:5:0x14300
+Mクローツむら	MClotz Vlg.	server:4:0x26bc9=13
+Mクローツへいげん	MClotz Plains	server:4:0x26bf9=17
+Mきよめのいずみ	MPure Spring	server:4:0x26c29=15 server:4:0x26c59=15
+Mいずみのどうくつ	MSpring Cave	server:4:0x26c89=17
+Mトコヤミのどうくつ	MEverdark Cave	server:4:0x26cb9=19
+Mホロのこみち	MHolo Path	server:4:0x26ce9=13
+Mホロのもりのおく	MDeep Holo Woods	server:4:0x26d19=17
+Mカネルへいげん	MKanel Plains	server:4:0x26d49=15
+Mカネルはんとう	MKanel Penin.	server:4:0x26d79=15
+Mカネルかいどう	MKanel Road	server:4:0x26da9=15
+Mにじのいせき	MRainbow Ruin	server:4:0x26dd9=13
+Mいやしのもり	MHealing Wood	server:4:0x26e09=13
+Mもりのおく	MDeep Woods	server:4:0x26e39=11
+Mカネルのまち	MKanel Town	server:4:0x26e69=13
+Mちかどう	MTunnel	server:4:0x26e99=9
+Mウルいせき	MUru Ruins	server:4:0x26ec9=11
+Mウルめいきゅう	MUru Labyrinth	server:4:0x26ef9=15
+Mイルミナかいどう	MIllumina Road	server:4:0x26f29=17
+Mイルミナのまち	MIllumina Town	server:4:0x26f59=15
+Mかぜのみさき	MWind Cape	server:4:0x26f89=13
+Mキロのまち	MKiro Town	server:4:0x26fb9=11
+Mキロへいげん	MKiro Plains	server:4:0x26fe9=13
+Mキロのいわば	MKiro Crags	server:4:0x27019=13
+Mキロのぬまち	MKiro Marsh	server:4:0x27049=13
+Mエルドローラ	MEldorola	server:4:0x27079=13
+Mバルクかいどう	MBalk Road	server:4:0x270a9=15
+Mキロかいどう	MKiro Road	server:4:0x270d9=13
+Mアプリカントかいどう	MAprikant Road	server:4:0x27109=21
+Mキロこうざん あと	MKiro Mine Ruins	server:4:0x27139=18
+Mキロこうざん	MKiro Mine	server:4:0x27169=13
+Mアプリカントへいげん	MAprikant Plains	server:4:0x27199=21
+Mパルマーラへいげん	MPalmara Plains	server:4:0x271c9=19
+Mググールのどうくつ	MGugool Cave	server:4:0x271f9=19
+Mアプリカント	MAprikant	server:4:0x27229=13
+Mチビッコ アプリカント	MLittle Aprikant	server:4:0x27259=22
+Mチビッコめいろ	MKiddie Maze	server:4:0x27289=15
+Mパルマーラ	MPalmara	server:4:0x272b9=11
+Mトレックやま	MMt. Trek	server:4:0x272e9=13 server:4:0x27319=13
+Mポルカへつづくみち	MRoad to Polka	server:4:0x27349=19
+Mポルカのもり きた	MPolka Woods North	server:4:0x27379=18
+Mポルカのもり みなみ	MPolka Woods South	server:4:0x273a9=20
+Mポルカのむら	MPolka Vlg.	server:4:0x273d9=13
+Mポルカのみさき	MPolka Cape	server:4:0x27409=15
+Mついらくげんば	MCrash Site	server:4:0x27439=15
+6バルクさばく	6Balk Desert	server:4:0x27469=13
+Mさばくのいせき	MDesert Ruins	server:4:0x27499=15
+Mバルクのまち	MBalk Town	server:4:0x274c9=13
+Mバルクのしろ	MBalk Castle	server:4:0x274f9=13
+Mココットのもり	MCocotte Woods	server:4:0x27529=15
+Mココットむら	MCocotte Vlg.	server:4:0x27559=13
+Mアリジジのどうくつ	MArijiji Cave	server:4:0x27589=19
+Mエルザ	MElza	server:4:0x275b9=7 server:4:0x275e9=7
+Mエルザ ないぶ	MElza Interior	server:4:0x27619=14
+Mエルザタワー	MElza Tower	server:4:0x27649=13
+Mロムサイト	MRomsite	server:4:0x27679=11
+Mロムサイト ないぶ	MRomsite Interior	server:4:0x276a9=18
+Mレムル	MRemul	server:4:0x276d9=7
+Mレムルのたに	MRemul Valley	server:4:0x27709=13
+Mクジラじま	MWhale Isle	server:4:0x27739=11
+Mユメのせかい	MDream World	server:4:0x27769=13 server:4:0x27799=13 server:4:0x277c9=13 server:4:0x277f9=13 server:4:0x27829=13 server:4:0x27859=13
+Mユメダマリ	MDreampool	server:4:0x27889=11
+Mユメダマリへのみち	MDreampool Path	server:4:0x278b9=19
+Mムゲンソウのどうくつ	MMugenso Cave	server:4:0x278e9=21
+Mドラクロのせいち	MDracro Sanctum	server:4:0x27919=17
+Mはこぶね	MArk	server:4:0x27949=9
+Mクエスターパーク	MQuester Park	server:4:0x27979=17
+Mドラクロおうのま	MDracro King Hall	server:4:0x279d9=17
+Oトコヤミのおくち	OEverdark Depths	server:4:0x27aa1=17
+Oトコヤミのどうくつ	OEverdark Cave	server:4:0x27ad1=19
+Oもりのおく	ODeep Woods	server:4:0x27b01=11
+Oもりのどうくつ １かい	OForest Cave 1F	server:4:0x27b31=22
+Oもりのどうくつ ２かい	OForest Cave 2F	server:4:0x27b61=22
+Oどうくつ おくち	OCave Depths	server:4:0x27b91=16
+Oちかどう カネルがわ	OTunnel Kanel Side	server:4:0x27bc1=20
+Oちかどう しょもつこ	OTunnel Archive	server:4:0x27bf1=20
+Oちかどう ウルがわ	OTunnel Uru Side	server:4:0x27c21=18
+Oウルめいきゅう いりぐち	OUru Labyrinth Entrance	server:4:0x27c51=24
+Oウルめいきゅう １かい	OUru Labyrinth 1F	server:4:0x27c81=22
+Oウルめいきゅう ２かい	OUru Labyrinth 2F	server:4:0x27cb1=22
+Oウルめいきゅう ３かい	OUru Labyrinth 3F	server:4:0x27ce1=22
+Oウルめいきゅう ４かい	OUru Labyrinth 4F	server:4:0x27d11=22
+Oウルめいきゅう ５かい	OUru Labyrinth 5F	server:4:0x27d41=22
+Oウルめいきゅう ６かい	OUru Labyrinth 6F	server:4:0x27d71=22
+Oウルめいきゅう ７かい	OUru Labyrinth 7F	server:4:0x27da1=22
+Oウルめいきゅう ８かい	OUru Labyrinth 8F	server:4:0x27dd1=22
+Oキロこうざん １かい	OKiro Mine 1F	server:4:0x27e01=20
+Oキロこうざん ２かい	OKiro Mine 2F	server:4:0x27e31=20
+Oキロこうざん ３かい	OKiro Mine 3F	server:4:0x27e61=20
+Oキロこうざん ４かい	OKiro Mine 4F	server:4:0x27e91=20
+Oだいくうどう	OGreat Cavern	server:4:0x27ec1=13
+Oキロこうざん おくち	OKiro Mine Depths	server:4:0x27ef1=20
+Oググールのどうくつ １かい	OGugool Cave 1F	server:4:0x27f21=26
+Oググールのどうくつ ２かい	OGugool Cave 2F	server:4:0x27f51=26
+Oアプリカントタワー	OAprikant Tower	server:4:0x27f81=19
+Oチビッコめいろ	OKiddie Maze	server:4:0x27fb1=15
+O１かい ぬけみち	O1F Shortcut	server:4:0x27fe1=16
+O２かい ぬけみち	O2F Shortcut	server:4:0x28011=16
+O３かい ぬけみち	O3F Shortcut	server:4:0x28041=16
+Oトレックやま さんぷく	OMt. Trek Slopes	server:4:0x28071=22
+Oトレックやま ５かい	OMt. Trek 5F	server:4:0x280a1=20
+Oトレックやま ６かい	OMt. Trek 6F	server:4:0x280d1=20
+Oトレックやま ７かい	OMt. Trek 7F	server:4:0x28101=20
+Oトレックやま ちょうじょう	OMt. Trek Summit	server:4:0x28131=26
+Oさばくのいせき １かい	ODesert Ruins 1F	server:4:0x28161=22
+Oさばくのいせき ２かい	ODesert Ruins 2F	server:4:0x28191=22
+Oぎしきのま	OAltar Room	server:4:0x281c1=11
+Oバルクのしろ	OBalk Castle	server:4:0x281f1=13
+Oエントランス	OEntrance	server:4:0x28221=13
+Oえっけんのま	OThrone Room	server:4:0x28251=13
+Oほうもつこ	OTreasury	server:4:0x28281=11
+Oちかろう	ODungeon	server:4:0x282b1=9
+Oかくしつうろ	OSecret Path	server:4:0x282e1=13
+Oココットむら いりぐち	OCocotte Village Entry	server:4:0x28311=22
+Oココットむら	OCocotte Vlg.	server:4:0x28341=13
+Oエルザ いりぐち	OElza Entrance	server:4:0x28371=16
+Oエルザ ひろま	OElza Plaza	server:4:0x283a1=14
+Oコントロールルーム	OControl Room	server:4:0x283d1=19
+Oエルザタワー １かい	OElza Tower 1F	server:4:0x28401=20
+Oエルザタワー ２かい	OElza Tower 2F	server:4:0x28431=20
+Oエルザタワー ３かい	OElza Tower 3F	server:4:0x28461=20
+Oエルザタワー ４かい	OElza Tower 4F	server:4:0x28491=20
+Oエルザタワー ５かい	OElza Tower 5F	server:4:0x284c1=20
+Oエルザタワー ６かい	OElza Tower 6F	server:4:0x284f1=20
+Oエルザタワー ７かい	OElza Tower 7F	server:4:0x28521=20
+Oエルザタワー ８かい	OElza Tower 8F	server:4:0x28551=20
+Oエルザタワー ９かい	OElza Tower 9F	server:4:0x28581=20
+Oエルザタワー １０かい	OElza Tower 10F	server:4:0x285b1=22
+Oレムルのたに １かい	ORemul Valley 1F	server:4:0x285e1=20
+Oレムルのたに ２かい	ORemul Valley 2F	server:4:0x28611=20
+Oレムルのたに ３かい	ORemul Valley 3F	server:4:0x28641=20
+Oレムルのたに ４かい	ORemul Valley 4F	server:4:0x28671=20
+Oユメのせかい	ODream World	server:4:0x286a1=13 server:4:0x286d1=13
+Oユメダマリへつづくみち	ORoad to Dreampool	server:4:0x28701=23
+Oユメダマリ	ODreampool	server:4:0x28731=11
+Oユメダマリへのみち みずいろ	ODreampool Path Aqua	server:4:0x28761=28
+Oユメダマリへのみち きいろ	ODreampool Path Yellow	server:4:0x28791=26
+Oユメダマリへのみち あお	ODreampool Path Blue	server:4:0x287c1=24
+Oユメダマリへのみち むらさき	ODreampool Path Purple	server:4:0x287f1=28
+Oユメダマリへのみち あか	ODreampool Path Red	server:4:0x28821=24
+Oユメダマリへのみち みどり	ODreampool Path Green	server:4:0x28851=26
+Oユメダマリへのみち いりぐち	ODreampool Path Entrance	server:4:0x28881=28
+Oムゲンソウのどうくつ １かい	OMugenso Cave 1F	server:4:0x288b1=28
+Oムゲンソウのどうくつ ２かい	OMugenso Cave 2F	server:4:0x288e1=28
+Oムゲンソウのどうくつ ３かい	OMugenso Cave 3F	server:4:0x28911=28
+バグ技	Bug Skill	alone:5:0x73a8 client:5:0x50d8 server:5:0x3e80
+むこうなわざ	Null Skill	alone:5:0x73b0 client:5:0x50e0 server:5:0x3e88
+いせかいをはなれる	Leave Otherworld	alone:5:0x73c0 client:5:0x50f0 server:5:0x3e98
+つちにかえる	Return to Earth	alone:5:0x73d4 client:5:0x5104 server:5:0x3eac
+かいふく	Recover	alone:5:0x73fc client:5:0x512c server:5:0x3ed4 main:0x800f77b4
+ぜんかいふく	Full Recover	alone:5:0x7408 client:5:0x5138 server:5:0x3ee0
+いやしのひかり	Healing Light	alone:5:0x7418 client:5:0x5148 server:5:0x3ef0
+かいふくのひかり	Restoring Light	alone:5:0x7428 client:5:0x5158 server:5:0x3f00
+ふっかつ	Resurrect	alone:5:0x743c client:5:0x516c server:5:0x3f14
+じょうか	Purify	alone:5:0x7448 client:5:0x5178 server:5:0x3f20
+めいそう	Meditate	alone:5:0x7454 client:5:0x5184 server:5:0x3f2c
+ごうりきのねん	Power Prayer	alone:5:0x7460 client:5:0x5190 server:5:0x3f38
+かそくのねん	Speed Prayer	alone:5:0x7470 client:5:0x51a0 server:5:0x3f48
+ちりょくのねん	Wisdom Prayer	alone:5:0x7480 client:5:0x51b0 server:5:0x3f58
+かつりょくのねん	Vigor Prayer	alone:5:0x7490 client:5:0x51c0 server:5:0x3f68
+しゅげんのねん	Ascetic Prayer	alone:5:0x74a4 client:5:0x51d4 server:5:0x3f7c
+てっぺきのまもり	Iron Wall	alone:5:0x74b4 client:5:0x51e4 server:5:0x3f8c
+しびれるまもり	Numbing Guard	alone:5:0x74c8 client:5:0x51f8 server:5:0x3fa0
+きょうふのまもり	Fear Guard	alone:5:0x74d8 client:5:0x5208 server:5:0x3fb0
+とまどうまもり	Confusing Guard	alone:5:0x74ec client:5:0x521c server:5:0x3fc4
+ねむたいまもり	Sleepy Guard	alone:5:0x74fc client:5:0x522c server:5:0x3fd4
+くちどめのまもり	Silencing Guard	alone:5:0x750c client:5:0x523c server:5:0x3fe4
+ぶったたき	Smash	alone:5:0x7520 client:5:0x5250 server:5:0x3ff8
+ドこんじょう	Grit	alone:5:0x7534 client:5:0x5264 server:5:0x400c
+とっぷう	Blast	alone:5:0x7544 client:5:0x5274 server:5:0x401c
+だいとっぷう	Big Blast	alone:5:0x7550 client:5:0x5280 server:5:0x4028
+ハリケーン	Hurricane	alone:5:0x7560 client:5:0x5290 server:5:0x4038
+すいよせ	Pull	alone:5:0x756c client:5:0x529c server:5:0x4044
+アイテムクレーン	Item Crane	alone:5:0x7578 client:5:0x52a8 server:5:0x4050
+ぶっしつてんそう	Item Transfer	alone:5:0x758c client:5:0x52bc server:5:0x4064
+ききみみ	Big Ears	alone:5:0x75a0 client:5:0x52d0 server:5:0x4078
+おたからエコー	Treasure Echo	alone:5:0x75ac client:5:0x52dc server:5:0x4084
+ピーは	Beep Wave	alone:5:0x75bc client:5:0x52ec server:5:0x4094
+ぼうがいたんぱ	Jamming Wave	alone:5:0x75c4 client:5:0x52f4 server:5:0x409c
+こんらんでんぱ	Chaos Wave	alone:5:0x75d4 client:5:0x5304 server:5:0x40ac
+アイテムフュージョン	Item Fusion	alone:5:0x75e4 client:5:0x5314 server:5:0x40bc
+アイテムデュープ	Item Dupe	alone:5:0x75fc client:5:0x532c server:5:0x40d4
+いあい	Quick Draw	alone:5:0x7610 client:5:0x5340 server:5:0x40e8
+かいてんぎり	Spin Slash	alone:5:0x7618 client:5:0x5348 server:5:0x40f0
+はどうけん	Wave Sword	alone:5:0x7628 client:5:0x5358 server:5:0x4100
+はんしゃバリア	Reflect Wall	alone:5:0x7634 client:5:0x5364 server:5:0x410c
+はんしゃバリア３	Reflect Wall x3	alone:5:0x7644 client:5:0x5374 server:5:0x411c
+うけながしバリア	Parry Wall	alone:5:0x7658 client:5:0x5388 server:5:0x4130
+うけながしバリア３	Parry Wall x3	alone:5:0x766c client:5:0x539c server:5:0x4144
+ぞうふくフィールド	Amp Field	alone:5:0x7680 client:5:0x53b0 server:5:0x4158
+スーパーフィールド	Super Field	alone:5:0x7694 client:5:0x53c4 server:5:0x416c
+バリアかいじょ	Dispel Barrier	alone:5:0x76a8 client:5:0x53d8 server:5:0x4180
+みどりのいやし	Green Healing	alone:5:0x76b8 client:5:0x53e8 server:5:0x4190
+もくよく	Bathe	alone:5:0x76c8 client:5:0x53f8 server:5:0x41a0
+いのちのめぐみ	Gift of Life	alone:5:0x76d4 client:5:0x5404 server:5:0x41ac
+みずのつぶて	Water Pellet	alone:5:0x76e4 client:5:0x5414 server:5:0x41bc
+だいちのさじん	Sand Blast	alone:5:0x76f4 client:5:0x5424 server:5:0x41cc
+てきばけ	Monster Guise	alone:5:0x7704 client:5:0x5434 server:5:0x41dc
+えんかくてきばけ	Remote Guise	alone:5:0x7710 client:5:0x5440 server:5:0x41e8
+ものばけ	Object Guise	alone:5:0x7724 client:5:0x5454 server:5:0x41fc
+たからばこばけ	Chest Guise	alone:5:0x7730 client:5:0x5460 server:5:0x4208
+したいばけ	Corpse Guise	alone:5:0x7740 client:5:0x5470 server:5:0x4218
+モンスターがなかまにばける	Ally Guise	alone:5:0x774c client:5:0x547c server:5:0x4224
+すがたばけ	Disguise	alone:5:0x7768 client:5:0x5498 server:5:0x4240
+しょうたいだし	Unmask	alone:5:0x7774 client:5:0x54a4 server:5:0x424c
+きえる	Vanish	alone:5:0x7784 client:5:0x54b4 server:5:0x425c
+とうめいにする	Make Unseen	alone:5:0x778c client:5:0x54bc server:5:0x4264
+すがたをみせる	Reappear	alone:5:0x779c client:5:0x54cc server:5:0x4274
+さかさビジョン	Inverse Vision	alone:5:0x77ac client:5:0x54dc server:5:0x4284
+場所替え	Relocate	alone:5:0x77bc client:5:0x54ec server:5:0x4294
+場所交換	Swap Places	alone:5:0x77c8 client:5:0x54f8 server:5:0x42a0
+引き寄せ	Pull In	alone:5:0x77d4 client:5:0x5504 server:5:0x42ac
+複数場所交換	Multi Swap	alone:5:0x77e0 client:5:0x5510 server:5:0x42b8
+一体離し	Push Away	alone:5:0x77f0 client:5:0x5520 server:5:0x42c8
+複数離し	Multi Push	alone:5:0x77fc client:5:0x552c server:5:0x42d4
+東投げ	Throw East	alone:5:0x7808 client:5:0x5538 server:5:0x42e0
+西投げ	Throw West	alone:5:0x7810 client:5:0x5540 server:5:0x42e8
+南投げ	Throw South	alone:5:0x7818 client:5:0x5548 server:5:0x42f0
+北投げ	Throw North	alone:5:0x7820 client:5:0x5550 server:5:0x42f8
+文字封じ	Seal Text	alone:5:0x7828 client:5:0x5558 server:5:0x4300
+大声	Loud Voice	alone:5:0x7834 client:5:0x5564 server:5:0x430c
+効果を受けた振り	Fake Effect	alone:5:0x783c client:5:0x556c server:5:0x4314
+くさいジェル	Stinky Gel	alone:5:0x7850 client:5:0x5580 server:5:0x4328
+ねばねばジェル	Sticky Gel	alone:5:0x7860 client:5:0x5590 server:5:0x4338
+すっぱいジェル	Sour Gel	alone:5:0x7870 client:5:0x55a0 server:5:0x4348
+カウントダウン大噴火	Countdown Erupt	alone:5:0x7880 client:5:0x55b0 server:5:0x4358
+炎の息	Fire Breath	alone:5:0x7898 client:5:0x55c8 server:5:0x4370
+灼熱の炎	Scorching Flame	alone:5:0x78a0 client:5:0x55d0 server:5:0x4378
+凍てつく息	Freezing Breath	alone:5:0x78ac client:5:0x55dc server:5:0x4384
+凍てつく波動	Freezing Wave	alone:5:0x78b8 client:5:0x55e8 server:5:0x4390
+物理攻撃無効化	Phys Immunity	alone:5:0x78c8 client:5:0x55f8 server:5:0x43a0
+バインド不能化	Bind Immunity	alone:5:0x78d8 client:5:0x5608 server:5:0x43b0
+透明見破り	See Unseen	alone:5:0x78e8 client:5:0x5618 server:5:0x43c0
+壁抜け	Wall Pass	alone:5:0x78f4 client:5:0x5624 server:5:0x43cc
+手ぶれ雄たけび	Shaky Roar	alone:5:0x78fc client:5:0x562c server:5:0x43d4
+金縛り雄たけび	Paralyze Roar	alone:5:0x790c client:5:0x563c server:5:0x43e4
+パワーアップ	Power Up	alone:5:0x791c client:5:0x564c server:5:0x43f4
+２かい攻撃	Double Attack	alone:5:0x792c client:5:0x565c server:5:0x4404
+炎コンボ	Fire Combo	alone:5:0x7938 client:5:0x5668 server:5:0x4410
+雷コンボ	Thunder Combo	alone:5:0x7944 client:5:0x5674 server:5:0x441c
+風コンボ	Wind Combo	alone:5:0x7950 client:5:0x5680 server:5:0x4428
+手つなぎ解除	Release Hands	alone:5:0x795c client:5:0x568c server:5:0x4434
+トレイン解除	Break Train	alone:5:0x796c client:5:0x569c server:5:0x4444
+防御解除	Break Guard	alone:5:0x797c client:5:0x56ac server:5:0x4454
+特殊状態解除	Clear Status	alone:5:0x7988 client:5:0x56b8 server:5:0x4460
+毒パンチ	Poison Punch	alone:5:0x7998 client:5:0x56c8 server:5:0x4470
+猛毒パンチ	Toxic Punch	alone:5:0x79a4 client:5:0x56d4 server:5:0x447c
+炎パンチ	Fire Punch	alone:5:0x79b0 client:5:0x56e0 server:5:0x4488
+雷パンチ	Thunder Punch	alone:5:0x79bc client:5:0x56ec server:5:0x4494
+冷パンチ	Ice Punch	alone:5:0x79c8 client:5:0x56f8 server:5:0x44a0
+必中パンチ	Sure Punch	alone:5:0x79d4 client:5:0x5704 server:5:0x44ac
+吹き飛ばしパンチ	Blast Punch	alone:5:0x79e0 client:5:0x5710 server:5:0x44b8
+ダブルラリアット	Double Lariat	alone:5:0x79f4 client:5:0x5724 server:5:0x44cc
+アイテム使う	Use Item	alone:5:0x7a08 client:5:0x5738 server:5:0x44e0
+装備解除	Unequip	alone:5:0x7a18 client:5:0x5748 server:5:0x44f0
+金盗み	Steal Bol	alone:5:0x7a24 client:5:0x5754 server:5:0x44fc
+混乱ガス	Confuse Gas	alone:5:0x7a2c client:5:0x575c server:5:0x4504
+周囲に混乱ガス	Wide Confuse Gas	alone:5:0x7a38 client:5:0x5768 server:5:0x4510
+盲目ガス	Blind Gas	alone:5:0x7a48 client:5:0x5778 server:5:0x4520
+周囲に盲目ガス	Wide Blind Gas	alone:5:0x7a54 client:5:0x5784 server:5:0x452c
+周囲に睡眠ガス	Wide Sleep Gas	alone:5:0x7a64 client:5:0x5794 server:5:0x453c
+周囲に口封じガス	Wide Silence Gas	alone:5:0x7a74 client:5:0x57a4 server:5:0x454c
+周囲に毒ガス	Wide Poison Gas	alone:5:0x7a88 client:5:0x57b8 server:5:0x4560
+周囲に猛毒ガス	Wide Toxic Gas	alone:5:0x7a98 client:5:0x57c8 server:5:0x4570
+墨吐き	Ink Spit	alone:5:0x7aa8 client:5:0x57d8 server:5:0x4580
+ちからをコピー	Copy Power	alone:5:0x7ab0 client:5:0x57e0 server:5:0x4588
+素早さををコピー	Copy Speed	alone:5:0x7ac0 client:5:0x57f0 server:5:0x4598
+賢さをコピー	Copy Wisdom	alone:5:0x7ad4 client:5:0x5804 server:5:0x45ac
+相手の呪文を使う	Mimic Spell	alone:5:0x7ae4 client:5:0x5814 server:5:0x45bc
+全パラメータ下げ	All Stats Down	alone:5:0x7af8 client:5:0x5828 server:5:0x45d0
+ライフ回復	Life Recovery	alone:5:0x7b0c client:5:0x583c server:5:0x45e4
+なんとすいちょうけん	Waterbird Fist	alone:5:0x7b18 client:5:0x5848 server:5:0x45f0
+メッタ斬り	Frenzy Slash	alone:5:0x7b30 client:5:0x5860 server:5:0x4608
+ビーム	Beam	alone:5:0x7b3c client:5:0x586c server:5:0x4614
+周囲に打撃ダメージ	Area Strike	alone:5:0x7b44 client:5:0x5874 server:5:0x461c
+フラッシュ	Flash	alone:5:0x7b58 client:5:0x5888 server:5:0x4630
+極太レーザー	Mega Laser	alone:5:0x7b64 client:5:0x5894 server:5:0x463c
+なかまをよぶ	Call Allies	alone:5:0x7b74 client:5:0x58a4 server:5:0x464c
+おいだし	Expel	alone:5:0x7b84 client:5:0x58b4 server:5:0x465c
+しりぞく	Retreat	alone:5:0x7b90 client:5:0x58c0 server:5:0x4668
+岩石落とし	Rockfall	alone:5:0x7b9c client:5:0x58cc server:5:0x4674
+火山弾	Lava Bomb	alone:5:0x7ba8 client:5:0x58d8 server:5:0x4680
+分裂	Split	alone:5:0x7bb0 client:5:0x58e0 server:5:0x4688
+ライフ交換	Life Swap	alone:5:0x7bb8 client:5:0x58e8 server:5:0x4690
+闇の波動	Dark Wave	alone:5:0x7bc4 client:5:0x58f4 server:5:0x469c
+地震	Earthquake	alone:5:0x7bd0 client:5:0x5900 server:5:0x46a8
+流星キック	Meteor Kick	alone:5:0x7bd8 client:5:0x5908 server:5:0x46b0
+ヴェールをまとう	Veil	alone:5:0x7be4 client:5:0x5914 server:5:0x46bc
+敵変更のため移動	Move to Retarget	alone:5:0x7bf8 client:5:0x5928 server:5:0x46d0
+場所移動	Move	alone:5:0x7c0c client:5:0x593c server:5:0x46e4
+かぜわたり	Windwalk	alone:5:0x7c18 client:5:0x5948 server:5:0x46f0
+いかづち	Lightning	alone:5:0x7c24 client:5:0x5954 server:5:0x46fc
+いかづちグレート	Great Lightning	alone:5:0x7c30 client:5:0x5960 server:5:0x4708
+いかづちローヤル	Royal Lightning	alone:5:0x7c44 client:5:0x5974 server:5:0x471c
+ちからあげ	Strengthen	alone:5:0x7c58 client:5:0x5988 server:5:0x4730
+いやしのかぜ	Healing Wind	alone:5:0x7c64 client:5:0x5994 server:5:0x473c
+ふっかつのいと	Revival Thread	alone:5:0x7c74 alone:5:0x2ca9c client:5:0x59a4 server:5:0x474c server:5:0x1170c
+おおきくふく	Big Blow	alone:5:0x7c84 client:5:0x59b4 server:5:0x475c
+ちいさくふく	Small Blow	alone:5:0x7c94 client:5:0x59c4 server:5:0x476c
+すう	Inhale	alone:5:0x7ca4 client:5:0x59d4 server:5:0x477c
+だっしゅつ	Escape	alone:5:0x7cac client:5:0x59dc server:5:0x4784
+プ	Heal	alone:5:0x7cb8 client:5:0x59e8 server:5:0x4790
+プユ	Heal+	alone:5:0x7cbc client:5:0x59ec server:5:0x4794
+プユトン	Mega Heal	alone:5:0x7cc4 client:5:0x59f4 server:5:0x479c
+プユーナ	Group Heal	alone:5:0x7cd0 client:5:0x5a00 server:5:0x47a8
+プユターナ	Mega Group Heal	alone:5:0x7cdc client:5:0x5a0c server:5:0x47b4
+ホ	Fire	alone:5:0x7ce8 client:5:0x5a18 server:5:0x47c0 main:0x804d5a88
+ホノ	Flame	alone:5:0x7cec client:5:0x5a1c server:5:0x47c4
+ホノン	Inferno	alone:5:0x7cf4 client:5:0x5a24 server:5:0x47cc
+ホドン	Fireball	alone:5:0x7cfc client:5:0x5a2c server:5:0x47d4
+ホノドン	Mega Fireball	alone:5:0x7d04 client:5:0x5a34 server:5:0x47dc
+イ	Zap	alone:5:0x7d10 client:5:0x5a40 server:5:0x47e8 main:0x804d5a18
+イズ	Bolt	alone:5:0x7d14 client:5:0x5a44 server:5:0x47ec
+イズナ	Thunder	alone:5:0x7d1c client:5:0x5a4c server:5:0x47f4
+ギズナ	Mega Thunder	alone:5:0x7d24 client:5:0x5a54 server:5:0x47fc
+ギガズナ	Giga Thunder	alone:5:0x7d2c client:5:0x5a5c server:5:0x4804
+ラ	Revive	alone:5:0x7d38 client:5:0x5a68 server:5:0x4810 main:0x804d5aac
+ラー	Full Revive	alone:5:0x7d3c client:5:0x5a6c server:5:0x4814
+ク	Wind	alone:5:0x7d44 client:5:0x5a74 server:5:0x481c main:0x804d5a30
+クウ	Gale	alone:5:0x7d48 client:5:0x5a78 server:5:0x4820
+クウガ	Tempest	alone:5:0x7d50 client:5:0x5a80 server:5:0x4828
+ゼ	Freeze	alone:5:0x7d58 client:5:0x5a88 server:5:0x4830
+ゼロ	Frost	alone:5:0x7d5c client:5:0x5a8c server:5:0x4834
+ゼロス	Deep Freeze	alone:5:0x7d64 client:5:0x5a94 server:5:0x483c
+ミゼロ	Blizzard	alone:5:0x7d6c client:5:0x5a9c server:5:0x4844
+ミゼロス	Mega Blizzard	alone:5:0x7d74 client:5:0x5aa4 server:5:0x484c
+キュ	Drain	alone:5:0x7d80 client:5:0x5ab0 server:5:0x4858
+キュポ	Mega Drain	alone:5:0x7d88 client:5:0x5ab8 server:5:0x4860
+ウ	POW Drain	alone:5:0x7d90 client:5:0x5ac0 server:5:0x4868 main:0x804d5a1c
+ウパ	POW Drain All	alone:5:0x7d94 client:5:0x5ac4 server:5:0x486c
+タップ	Power Boost	alone:5:0x7d9c client:5:0x5acc server:5:0x4874
+ピップ	Speed Boost	alone:5:0x7da4 client:5:0x5ad4 server:5:0x487c
+チップ	Wisdom Boost	alone:5:0x7dac client:5:0x5adc server:5:0x4884
+タヘナ	Power Down	alone:5:0x7db4 client:5:0x5ae4 server:5:0x488c
+タヘナン	Power Down All	alone:5:0x7dbc client:5:0x5aec server:5:0x4894
+ピヘナ	Speed Down	alone:5:0x7dc8 client:5:0x5af8 server:5:0x48a0
+ピヘナン	Speed Down All	alone:5:0x7dd0 client:5:0x5b00 server:5:0x48a8
+チヘナ	Wisdom Down	alone:5:0x7ddc client:5:0x5b0c server:5:0x48b4
+チヘナン	Wisdom Down All	alone:5:0x7de4 client:5:0x5b14 server:5:0x48bc
+ノウ	Scan	alone:5:0x7df0 client:5:0x5b20 server:5:0x48c8
+ノウチ	Scan All	alone:5:0x7df8 client:5:0x5b28 server:5:0x48d0
+ヒャア	Paralyze	alone:5:0x7e00 client:5:0x5b30 server:5:0x48d8
+ズズ	Sleep	alone:5:0x7e08 client:5:0x5b38 server:5:0x48e0
+チャコ	Silence	alone:5:0x7e10 client:5:0x5b40 server:5:0x48e8
+ノロ	Slow	alone:5:0x7e18 client:5:0x5b48 server:5:0x48f0
+サラ	Cleanse	alone:5:0x7e20 client:5:0x5b50 server:5:0x48f8
+サラサ	Cleanse+	alone:5:0x7e28 client:5:0x5b58 server:5:0x4900
+ルレロ	Cure All	alone:5:0x7e30 client:5:0x5b60 server:5:0x4908
+バア	Reveal	alone:5:0x7e38 client:5:0x5b68 server:5:0x4910
+ワッチ	Exit	alone:5:0x7e40 client:5:0x5b70 server:5:0x4918 main:0x804d5898=6
+トビット	Return	alone:5:0x7e48 client:5:0x5b78 server:5:0x4920 main:0x800f7d1c
+ギュン	Warp	alone:5:0x7e54 client:5:0x5b84 server:5:0x492c
+ゾーン外テレパシー	Out-of-Zone Telepathy	alone:5:0x7e5c client:5:0x5b8c server:5:0x4934
+ゾーン移動前準備	Pre-Zone-Move Setup	alone:5:0x7e70 client:5:0x5ba0 server:5:0x4948
+イデゴム	Idegom	alone:5:0x7e84 client:5:0x5bb4 server:5:0x495c
+パラ	Para	alone:5:0x7e90 client:5:0x5bc0 server:5:0x4968
+ドラクロン	Dracron	alone:5:0x7e98 client:5:0x5bc8 server:5:0x4970
+内部処理：アイテム使用	Internal: Use Item	alone:5:0x7ea4 client:5:0x5bd4 server:5:0x497c
+内部処理：攻撃	Internal: Attack	alone:5:0x7ebc client:5:0x5bec server:5:0x4994
+内部処理：逃げる	Internal: Flee	alone:5:0x7ecc client:5:0x5bfc server:5:0x49a4
+内部処理：防御	Internal: Defend	alone:5:0x7ee0 client:5:0x5c10 server:5:0x49b8
+内部処理：何もしない	Internal: Do Nothing	alone:5:0x7ef0 client:5:0x5c20 server:5:0x49c8
+内部処理：生物に向かって移動	Internal: Move to Creature	alone:5:0x7f08 client:5:0x5c38 server:5:0x49e0
+内部処理：生物の近くまで移動	Internal: Approach Creature	alone:5:0x7f28 client:5:0x5c58 server:5:0x4a00
+バグ技説明	Bug skill description	alone:5:0x7f48 client:5:0x5c78
+かいはつよう	For development	alone:5:0x7f54 client:5:0x5c84
+(せつめい)	(Description)	alone:5:0x7f64 client:5:0x5c94
+つちにかえって いなくなる	Returns to the earth and disappears	alone:5:0x7f70 client:5:0x5ca0
+ライフをすごくかいふく	Greatly restores Life	alone:5:0x7fc4 client:5:0x5cf4
+ライフをかんぜんかいふく	Fully restores Life	alone:5:0x7fdc client:5:0x5d0c
+あたりのライフをかいふく	Restores Life all around	alone:5:0x7ff8 client:5:0x5d28
+あたりのライフをすごくかいふく	Greatly restores Life all around	alone:5:0x8014 client:5:0x5d44
+たおれてもふっかつする	Revives you even if you fall	alone:5:0x8034 client:5:0x5d64
+からだのいじょうを すべてなおす	Cures all ailments of the body	alone:5:0x804c client:5:0x5d7c
+じっとしてパウをかいふく	Stay still to restore POW	alone:5:0x806c client:5:0x5d9c
+ちからを ひとにあたえる	Gives your Power to someone	alone:5:0x8088 client:5:0x5db8
+すばやさを ひとにあたえる	Gives your Speed to someone	alone:5:0x80a0 client:5:0x5dd0
+かしこさを ひとにあたえる	Gives your Wisdom to someone	alone:5:0x80bc client:5:0x5dec
+パウを ひとにあたえる	Gives your POW to someone	alone:5:0x80d8 client:5:0x5e08
+けいけんちを ひとにあたえる	Gives your Exp to someone	alone:5:0x80f0 client:5:0x5e20
+からにこもって こうげきを うけつけない	Hide in your shell, immune to attacks	alone:5:0x810c client:5:0x5e3c
+こうげきしたあいての てをしびれさせる	Numbs the hands of those who attack you	alone:5:0x8134 client:5:0x5e64
+こうげきしたあいてを うごけなくする	Freezes in place those who attack you	alone:5:0x815c client:5:0x5e8c
+こうげきしたあいてを こんらんさせる	Confuses those who attack you	alone:5:0x8180 client:5:0x5eb0
+こうげきしたあいてを ねむらせる	Puts to sleep those who attack you	alone:5:0x81a4 client:5:0x5ed4
+こうげきしたあいての くちをふうじる	Silences those who attack you	alone:5:0x81c4 client:5:0x5ef4
+ぼうぎょすら つらぬくこうげき	An attack that pierces even defense	alone:5:0x81e8 client:5:0x5f18
+おおきくちからをあげる	Greatly raises Power	alone:5:0x8218 client:5:0x5f48
+ふきとばす	Blows away	alone:5:0x8230 client:5:0x5f60
+おおきく ふきとばす	Blows far away	alone:5:0x823c client:5:0x5f6c
+まわりのてきを ふきとばす	Blows away nearby enemies	alone:5:0x8250 client:5:0x5f80
+ちかくに すいよせる	Pulls in close	alone:5:0x826c client:5:0x5f9c
+まものの もちものを ひとつぬすむ	Steals one item from a monster	alone:5:0x8280 client:5:0x5fb0
+はなれたあいてに もちものを１こおくる	Sends 1 item to someone far away	alone:5:0x82a4 client:5:0x5fd4
+よくきこえる じごくみみに なる	Gives you super hearing	alone:5:0x82cc client:5:0x5ffc
+たからのありかをさがす	Searches for treasure	alone:5:0x82ec client:5:0x601c
+ふしぎな はちょうで こんらんさせる	Confuses with strange waves	alone:5:0x8304 client:5:0x6034
+まわりのてきを こんらんさせる	Confuses nearby enemies	alone:5:0x8328 client:5:0x6058
+ひろくいちめんの てきを こんらんさせる	Confuses enemies over a wide area	alone:5:0x8348 client:5:0x6078
+もちものをとかして やくだてる	Melts down items into something useful	alone:5:0x8370 client:5:0x60a0
+ボルをとかして おなじもちものを つくる	Melts Bol to make a copy of an item	alone:5:0x8390 client:5:0x60c0
+かならずあたる こんしんのいちげき	An all-out blow that never misses	alone:5:0x83b8 client:5:0x60e8
+いちどに まわりをこうげき (けんがひつよう)	Attacks all around at once (needs sword)	alone:5:0x83dc client:5:0x610c
+はどうで とおくにこうげき (けんがひつよう)	Attacks far off with a wave (needs sword)	alone:5:0x8408 client:5:0x6138
+じゅもんをはんしゃする バリアをはる	Puts up a barrier that reflects spells	alone:5:0x8434 client:5:0x6164
+はんしゃバリアを ３まいはる	Puts up 3 Reflect Walls	alone:5:0x8458 client:5:0x6188
+じゅもんをうけながす バリアをはる	Puts up a barrier that deflects spells	alone:5:0x8474 client:5:0x61a4
+うけながしバリアを ３まいはる	Puts up 3 Parry Walls	alone:5:0x8498 client:5:0x61c8
+じゅもんのこうかが ひろがるバリアをはる	A barrier that widens spell effects	alone:5:0x84b8 client:5:0x61e8
+じゅもんのこうかが おおきくひろがるバリア	A barrier that greatly widens spell effects	alone:5:0x84e0 client:5:0x6210
+バリアを かいじょする	Removes barriers	alone:5:0x850c client:5:0x623c
+あしもとの くさきのちからで ライフかいふく	Restores Life with the plants underfoot	alone:5:0x8524 client:5:0x6254
+あしもとの みずのちからで かんぜんかいふく	Fully restores with the water underfoot	alone:5:0x8550 client:5:0x6280
+あしもとの くさきのちからで よみがえる	Revives with the plants underfoot	alone:5:0x857c client:5:0x62ac
+［ボツになったわざ］	[Scrapped skill]	alone:5:0x85a4 client:5:0x62d4
+あしもとの すなをとばして めをくらませる	Kicks up sand to blind	alone:5:0x85bc client:5:0x62ec
+まものに ばける	Disguise as a monster	alone:5:0x85e8 client:5:0x6318
+とおくの まものに ばける	Disguise as a faraway monster	alone:5:0x85f8 client:5:0x6328
+くさや いわなどの ものに ばける	Disguise as grass, rocks and such	alone:5:0x8614 client:5:0x6344
+［スクリプト専用］	[Script only]	alone:5:0x8634 client:5:0x6364
+［モンスター用:宝箱に化ける］	[Monster: disguise as chest]	alone:5:0x8648 client:5:0x6378
+［モンスター用:死体に化ける］	[Monster: disguise as corpse]	alone:5:0x8668 client:5:0x6398
+［モンスター用］	[For monsters]	alone:5:0x8688 client:5:0x63b8
+ばけるのやめて もとどおり	Stop disguising and return to normal	alone:5:0x869c client:5:0x63cc
+［プログラム内部用］	[Program internal]	alone:5:0x86b8 client:5:0x63e8
+じぶんのすがたをけす	Makes yourself invisible	alone:5:0x86d0 client:5:0x6400
+ひとのすがたをけす	Makes someone invisible	alone:5:0x86e8 client:5:0x6418
+とうめいやめて すがたをみせる	Stop being Unseen and reappear	alone:5:0x86fc client:5:0x642c
+とうめいなものを みやぶれる ふしぎなしかい	Strange sight that sees the invisible	alone:5:0x871c client:5:0x644c
+［モンスター専用］	[Monster only]	alone:5:0x8748 client:5:0x6478
+［ひかりのたま用］	[For light orb]	alone:5:0x875c client:5:0x648c
+かぜにのって とおくのまちへとぶ	Ride the wind to a faraway town	alone:5:0x8770 client:5:0x64a0
+［神さまプレイ用］	[For God play]	alone:5:0x8790 client:5:0x64c0
+くさきのちからをかりて よみがえる	Revive with the power of plants	alone:5:0x87a4 client:5:0x64d4
+おおきないわも ふきとばす	Blows away even big rocks	alone:5:0x87c8 client:5:0x64f8
+いわを ふきとばす	Blows away rocks	alone:5:0x87e4 client:5:0x6514
+いわを ちかくによせる	Pulls rocks in close	alone:5:0x87f8 client:5:0x6528
+おくがいへ ぬけでる	Escapes to the outdoors	alone:5:0x8810 client:5:0x6540
+まわりのてき ぜんいんをこうげきする	Attacks all nearby enemies	alone:5:0x8824 client:5:0x6554
+みかたのライフを かいふくする	Restores an ally's Life	alone:5:0x8848 client:5:0x6578
+みかたのライフを すごくかいふくする	Greatly restores an ally's Life	alone:5:0x8868 client:5:0x6598
+みかたのライフを ものすごくかいふく	Hugely restores an ally's Life	alone:5:0x888c client:5:0x65bc
+みかたおおぜいのライフを かいふくする	Restores Life of many allies	alone:5:0x88b0 client:5:0x65e0
+みかたおおぜいのライフを すごくかいふく	Greatly restores Life of many allies	alone:5:0x88d8 client:5:0x6608
+ひを あびせる	Hits with fire	alone:5:0x8900 client:5:0x6630
+ほのおを ぶつける	Hurls flames	alone:5:0x8910 client:5:0x6640
+れっかで やきつくす	Burns up with raging fire	alone:5:0x8924 client:5:0x6654
+ほのおを とおくにとばす	Shoots flames far away	alone:5:0x8938 client:5:0x6668
+れっかで とおくも こがす	Scorches far off with raging fire	alone:5:0x8950 client:5:0x6680
+ちかくに かみなりを ２ほん おとす	Drops 2 lightning bolts nearby	alone:5:0x896c client:5:0x669c
+こうはんいに いなずまを ２ほん おとす	Drops 2 lightning bolts over a wide area	alone:5:0x8990 client:5:0x66c0
+こうはんいに いかずちを ３ぼん おとす	Drops 3 thunderbolts over a wide area	alone:5:0x89b8 client:5:0x66e8
+こうはんいに いなずまを ４ほん おとす	Drops 4 lightning bolts over a wide area	alone:5:0x89e0 client:5:0x6710
+こうはんいに はげしいいかずちを おとす	Drops fierce thunder over a wide area	alone:5:0x8a08 client:5:0x6738
+みかたを たまに いきかえらせる	Sometimes revives an ally	alone:5:0x8a30 client:5:0x6760
+みかたを かくじつに いきかえらせる	Surely revives an ally	alone:5:0x8a50 client:5:0x6780
+かまかぜをおこす	Raises a cutting wind	alone:5:0x8a74 client:5:0x67a4
+つよい かまかぜをおこす	Raises a strong cutting wind	alone:5:0x8a88 client:5:0x67b8
+はげしい かまかぜをおこす	Raises a fierce cutting wind	alone:5:0x8aa0 client:5:0x67d0
+あいてを こおらせる	Freezes the target	alone:5:0x8abc client:5:0x67ec
+ちかくのてきを こおりつかせる	Freezes nearby enemies	alone:5:0x8ad0 client:5:0x6800
+ちかくのてきを とうけつさせる	Deep-freezes nearby enemies	alone:5:0x8af0 client:5:0x6820
+いちめんを こおらせる	Freezes everything around	alone:5:0x8b10 client:5:0x6840
+いちめんを とうけつさせる	Deep-freezes everything around	alone:5:0x8b28 client:5:0x6858
+てきのライフを すいとる	Drains an enemy's Life	alone:5:0x8b44 client:5:0x6874
+てきのライフを おおきくすいとる	Drains a lot of an enemy's Life	alone:5:0x8b5c client:5:0x688c
+てきの パウをすいとる	Drains an enemy's POW	alone:5:0x8b7c client:5:0x68ac
+まわりのてきの パウをすいとる	Drains POW from nearby enemies	alone:5:0x8b94 client:5:0x68c4
+すこしのあいだ ちからをあげる	Raises Power for a while	alone:5:0x8bb4 client:5:0x68e4
+すこしのあいだ すばやさをあげる	Raises Speed for a while	alone:5:0x8bd4 client:5:0x6904
+すこしのあいだ かしこさをあげる	Raises Wisdom for a while	alone:5:0x8bf4 client:5:0x6924
+てきの ちからをさげる	Lowers an enemy's Power	alone:5:0x8c14 client:5:0x6944
+あたりいちめん てきの ちからをさげる	Lowers the Power of all enemies around	alone:5:0x8c2c client:5:0x695c
+てきの すばやさをさげる	Lowers an enemy's Speed	alone:5:0x8c54 client:5:0x6984
+あたりいちめん てきの すばやさをさげる	Lowers the Speed of all enemies around	alone:5:0x8c6c client:5:0x699c
+てきの かしこさをさげる	Lowers an enemy's Wisdom	alone:5:0x8c94 client:5:0x69c4
+あたりいちめん てきの かしこさをさげる	Lowers the Wisdom of all enemies around	alone:5:0x8cac client:5:0x69dc
+てきのライフを しらべる	Checks an enemy's Life	alone:5:0x8cd4 client:5:0x6a04
+いろんなもののライフを いちどにしらべる	Checks the Life of many things at once	alone:5:0x8cec client:5:0x6a1c
+ひろいはんいで てきを かなしばりにする	Paralyzes enemies over a wide area	alone:5:0x8d14 client:5:0x6a44
+ひろいはんいで てきを ねむらせる	Puts enemies to sleep over a wide area	alone:5:0x8d3c client:5:0x6a6c
+てきのくちを ふうじる	Silences an enemy	alone:5:0x8d60 client:5:0x6a90
+ひろいはんいで てきのいどうを おそくする	Slows enemies over a wide area	alone:5:0x8d78 client:5:0x6aa8
+からだから どくを とりさる	Removes poison from the body	alone:5:0x8da4 client:5:0x6ad4
+からだから つよいどくを とりさる	Removes bad poison from the body	alone:5:0x8dc0 client:5:0x6af0
+わるいじょうたいを すべてなおす	Cures all bad conditions	alone:5:0x8de4 client:5:0x6b14
+とうめいやへんげを みやぶる	Sees through invisibility and disguises	alone:5:0x8e04 client:5:0x6b34
+ひのあたるところへ ぬけでる(フリーのとき)	Escape to the sunlight (when Free)	alone:5:0x8e20 client:5:0x6b50
+さいごにたずねた まちにもどる(フリーのとき)	Return to the last town visited (when Free)	alone:5:0x8e4c client:5:0x6b7c
+くうかんをねじまげ はしりぬける	Twists space to dash through it	alone:5:0x8e78 client:5:0x6ba8
+［ボツ技？］	[Scrapped skill?]	alone:5:0x8e98 client:5:0x6bc8
+まかいにさそう まぞくののろい	A demon's curse that lures to the Demon World	alone:5:0x8ea8 client:5:0x6bd8
+executeが対応しないPhenomenonです。_type:%d	Phenomenon not supported by execute. _type:%d	alone:5:0x8f0c client:5:0x6c3c
+ライフが いれかわった！	The Life was swapped!	alone:5:0x9038 client:5:0x6d68
+みみうち	Whisper	alone:5:0x2ca1c server:5:0x1168c
+いかずち	Lightning	alone:5:0x2ca28 server:5:0x11698
+いかずちグレート	Great Lightning	alone:5:0x2ca34 server:5:0x116a4
+いかずちロイヤル	Royal Lightning	alone:5:0x2ca48 server:5:0x116b8
+まものよせ	Lure Monsters	alone:5:0x2ca5c server:5:0x116cc
+まものしょうかん	Summon Monster	alone:5:0x2ca68 server:5:0x116d8
+ごうりきのカツ	Power Shout	alone:5:0x2ca7c server:5:0x116ec
+いやしのヒカリ	Healing Light	alone:5:0x2ca8c server:5:0x116fc
+いやしのつづら	Healing Chest	alone:5:0x2caac server:5:0x1171c
+かいふくのつづら	Recovery Chest	alone:5:0x2cabc server:5:0x1172c
+げんきのつづら	Energy Chest	alone:5:0x2cad0 server:5:0x11740
+あくまのつづら	Devil Chest	alone:5:0x2cae0 server:5:0x11750
+つちのけしん	Earth Avatar	alone:5:0x2caf0 server:5:0x11760
+いしのけしん	Stone Avatar	alone:5:0x2cb00 server:5:0x11770
+どくのけしん	Poison Avatar	alone:5:0x2cb10 server:5:0x11780
+いかずちのけしん	Thunder Avatar	alone:5:0x2cb20 server:5:0x11790
+まぐまのけしん	Magma Avatar	alone:5:0x2cb34 server:5:0x117a4
+こおりのけしん	Ice Avatar	alone:5:0x2cb44 server:5:0x117b4
+あいのけしん	Love Avatar	alone:5:0x2cb54 server:5:0x117c4
+じゃあくのけしん	Evil Avatar	alone:5:0x2cb64 server:5:0x117d4
+いきなり：じんとり	Now: Land Grab	alone:5:0x2cb78 server:5:0x117e8
+いきなり：だつごく	Now: Jailbreak	alone:5:0x2cb8c server:5:0x117fc
+だれかひとりに こえを とどける	Sends your voice to one person	alone:5:0x2cba0 server:5:0x11810
+いかずちを おとす	Drops lightning	alone:5:0x2cbc0 server:5:0x11830
+グレートな いかずちを おとす	Drops great lightning	alone:5:0x2cbd4 server:5:0x11844
+ロイヤルな いかずちを さずける	Bestows royal lightning	alone:5:0x2cbf4 server:5:0x11864
+クエスターに まものを ひきよせる	Draws monsters to Questers	alone:5:0x2cc14 server:5:0x11884
+まものを うみだす	Creates monsters	alone:5:0x2cc38 server:5:0x118a8
+ちからを あげる	Raises Power	alone:5:0x2cc4c server:5:0x118bc
+きずついたライフを かいふくする	Restores lost Life	alone:5:0x2cc5c server:5:0x118cc
+いきかえらせる	Brings back to life	alone:5:0x2cc7c server:5:0x118ec
+いやしけい たからばこを さずける	Bestows a healing treasure chest	alone:5:0x2cc8c server:5:0x118fc
+かいふくけい たからばこを さずける	Bestows a recovery treasure chest	alone:5:0x2ccb0 server:5:0x11920
+げんきけい たからばこを さずける	Bestows an energy treasure chest	alone:5:0x2ccd4 server:5:0x11944
+じゃあくけい たからばこを さずける	Bestows an evil treasure chest	alone:5:0x2ccf8 server:5:0x11968
+ゴーレムを おく	Places a Golem	alone:5:0x2cd1c server:5:0x1198c
+いわゴーレムを おく	Places a Rock Golem	alone:5:0x2cd2c server:5:0x1199c
+どくゴーレムを おく	Places a Poison Golem	alone:5:0x2cd40 server:5:0x119b0
+エレキゴーレムを おく	Places an Elec Golem	alone:5:0x2cd54 server:5:0x119c4
+マグマゴーレムを おく	Places a Magma Golem	alone:5:0x2cd6c server:5:0x119dc
+アイスゴーレムを おく	Places an Ice Golem	alone:5:0x2cd84 server:5:0x119f4
+ラブゴーレムを おく	Places a Love Golem	alone:5:0x2cd9c server:5:0x11a0c
+エビルゴーレムを おく	Places an Evil Golem	alone:5:0x2cdb0 server:5:0x11a20
+じんとりたいかいが できるようになる	Enables the Land Grab tournament	alone:5:0x2cdc8 server:5:0x11a38
+エルザのだつごくが できるようになる	Enables Elza's jailbreak	alone:5:0x2cdec server:5:0x11a5c
+ガッツ	Guts	client:5:0x525c server:5:0x4004
+ちからをあげる	Raises Power	client:5:0x5f38
+すでに おなじなまえの クエスターが います。\nくべつするための １もじを きめてください。	A Quester with that name already exists.\nPick one letter to tell you apart.	alone:4:0x6af0=127 client:4:0x64f8=127 server:4:0x6ae8=127
+現在入場できません。\n５分ほど後にもう一度試してみてください。	Can't enter right now.\nPlease try again in about 5 minutes.	alone:4:0x6bf0=127 client:4:0x65f8=127 server:4:0x6be8=127
+あいことばが ちがいます。\nもういちど いれなおしてください。	Wrong password.\nPlease enter it again.	alone:4:0x6e70=127 client:4:0x6878=127 server:4:0x6e68=127
+ベータテストまでもうしばらくお待ちください。\n	Please wait a little longer for the beta test.\n	alone:4:0x7b70=127 client:4:0x7578=127 server:4:0x7b68=127
+\n*続けて電話を掛けることができない	\n*Can't place calls back to back	alone:4:0x899b=34 client:4:0x83a3=34 server:4:0x8993=34
+てつなぎのちからで つよいこうげき： %sパウ	Linked power attack: %s POW	alone:5:0xdac0 client:5:0x7470
+%sをすてますか？	Drop %s?	alone:5:0xeb30=16 client:5:0x850c=16
+%s ：%s＋%sパウ	%s: %s+%s POW	alone:5:0xec94 client:5:0x8670
+ちから	Power	alone:5:0x17f30 client:5:0x141d0 main:0x804d57f8
+つよさは かわらない	Strength unchanged	alone:5:0x17f64 client:5:0x14204
+ﾉげられなかった	Couldn't escape	alone:5:0x183fd=18
+ｽしかな てごたえ！	Solid hit!	alone:5:0x18421=18 client:5:0x11b09=18
+きゅうしょをつかれた！	Hit a weak spot!	alone:5:0x18434 client:5:0x11b1c
+こうげきを うけつけない！	Immune to attacks!	alone:5:0x1844c client:5:0x11b34
+ｱうかが なかった	No effect	alone:5:0x18479=18
+pウがたりない！	Not enough POW!	alone:5:0x1849d=18 client:5:0x11b85=18
+からだがうごかない！	Can't move!	alone:5:0x184b0 client:5:0x11b98
+どくで%sダメージ	%s poison damage	alone:5:0x184e0 client:5:0x11bc8
+もうどくで%sダメージ	%s bad poison damage	alone:5:0x184f4 client:5:0x11bdc
+マグマで%sダメージ	%s magma damage	alone:5:0x1850c client:5:0x11bf4
+エレキで%sダメージ	%s electric damage	alone:5:0x18520 client:5:0x11c08
+となえられなかった！	Couldn't cast!	alone:5:0x18534 client:5:0x11c1c
+うまくじゅもんをいえなかった！	Fumbled the spell!	alone:5:0x1854c client:5:0x11c34
+どうしていいかわからなかった	Didn't know what to do	alone:5:0x1856c client:5:0x11c54
+じっとみつめている	Is staring intently	alone:5:0x1858c client:5:0x11c74
+いしきを うしなった	Lost consciousness	alone:5:0x185a0 client:5:0x11c88
+%sは ちからつきてしまった。	%s ran out of strength.	alone:5:0x185b4 client:5:0x11c9c
+うまく ふっかつできなかった	Failed to revive	alone:5:0x185d0 client:5:0x11cb8
+ライフが%Dへった	Life fell by %D	alone:5:0x185ec client:5:0x11cd4
+パウが%Dへった	POW fell by %D	alone:5:0x18600 client:5:0x11ce8
+ライフを%Dきゅうしゅうした	Drained %D Life	alone:5:0x18610 client:5:0x11cf8
+パウを%Dきゅうしゅうした	Drained %D POW	alone:5:0x1862c client:5:0x11d14
+%Dボルぬすんだ	Stole %D Bol	alone:5:0x18648 client:5:0x11d30
+%sをぬすんだ	Stole %s	alone:5:0x18658 client:5:0x11d40
+これいじょうぬすめない	Can't steal any more	alone:5:0x18668 client:5:0x11d50
+うまくぬすめなかった	Failed to steal	alone:5:0x18680 client:5:0x11d68
+%sをつかった\nしかしこうかがなかった	Used %s\nBut it had no effect	alone:5:0x18698 client:5:0x11d80
+%sをつかった	Used %s	alone:5:0x186bc client:5:0x11da4
+もちものをもっていない	Has no items	alone:5:0x186cc client:5:0x11db4
+ぶきを はずされた	Weapon knocked off	alone:5:0x186e4 client:5:0x11dcc
+たてを はずされた	Shield knocked off	alone:5:0x186f8 client:5:0x11de0
+こものを はずされた	Accessory knocked off	alone:5:0x1870c client:5:0x11df4
+うまくはずせなかった	Failed to knock it off	alone:5:0x18720 client:5:0x11e08
+バリアがなくなった	Barrier is gone	alone:5:0x18738 client:5:0x11e20
+バリアがへった	Barrier weakened	alone:5:0x1874c client:5:0x11e34
+じゅもんを はねかえした！	Reflected the spell!	alone:5:0x1875c client:5:0x11e44
+じゅもんを うけながした！	Deflected the spell!	alone:5:0x18778 client:5:0x11e60
+じゅもんを ひろげた！	Spread the spell!	alone:5:0x18794 client:5:0x11e7c
+じゅもんを おおきくひろげた！	Spread the spell wide!	alone:5:0x187ac client:5:0x11e94
+じゃあくなベールを まとった	Wrapped in an evil veil	alone:5:0x187cc client:5:0x11eb4
+じゃあくなベールが きえた	The evil veil faded	alone:5:0x187e8 client:5:0x11ed0
+うまく つなげなかった	Couldn't link hands	alone:5:0x18814 client:5:0x11efc
+うまく とどかない	Can't reach	alone:5:0x1882c client:5:0x11f14
+うまく つなげない	Can't link hands	alone:5:0x18840 client:5:0x11f28
+てが ふさがっている	Hands are full	alone:5:0x18854 client:5:0x11f3c
+リーダーからは さしだせない	The leader can't offer a hand	alone:5:0x18868 client:5:0x11f50
+あいてが いなかった	Nobody was there	alone:5:0x18884 client:5:0x11f6c
+もう てをつないでいる	Already holding hands	alone:5:0x18898 client:5:0x11f80
+ゴーレムは じぶんとしか てをつなげない	Golems can only hold hands with you	alone:5:0x188b0 client:5:0x11f98
+てつなぎちゅうは ものをはこべない	Can't carry things while holding hands	alone:5:0x188d8 client:5:0x11fc0
+それは はこべない	Can't carry that	alone:5:0x188fc client:5:0x11fe4
+ものをはこんでいると てをつなげない	Can't hold hands while carrying things	alone:5:0x18910 client:5:0x11ff8
+いまはつなげない	Can't link hands now	alone:5:0x18934 client:5:0x1201c
+できなかった	Couldn't do it	alone:5:0x18948 client:5:0x12030
+きずなをむすんでいない	No bond formed	alone:5:0x18958 client:5:0x12040
+てつなぎをとかれてしまった！	Hands were pulled apart!	alone:5:0x18970 client:5:0x12058
+てをはなした	Let go of hands	alone:5:0x18990 client:5:0x12078
+はんてんできない	Can't flip	alone:5:0x189a0 client:5:0x12088
+%Iをとかした	Melted %I	alone:5:0x189cc client:5:0x120b4
+けんを そうびしていません	No sword equipped	alone:5:0x189dc client:5:0x120c4
+ひんしでないと つかえない	Only usable when near death	alone:5:0x189f8 client:5:0x120e0
+このばしょではうまくつかえない	Doesn't work well here	alone:5:0x18a14 client:5:0x120fc
+へんしんが とけた！	Transformation wore off!	alone:5:0x18a34 client:5:0x1211c
+うっそーん	No waaay	alone:5:0x18a48 client:5:0x12130
+くさいジェル！	Stinky Gel!	alone:5:0x18a54 client:5:0x1213c
+ねばねばジェル！	Sticky Gel!	alone:5:0x18a64 client:5:0x1214c
+すっぱいジェル！	Sour Gel!	alone:5:0x18a78 client:5:0x12160
+ほのおの いき！	Fire Breath!	alone:5:0x18a8c client:5:0x12174
+しゃくねつの いき！	Scorching Breath!	alone:5:0x18a9c client:5:0x12184
+こおりの いき！	Ice Breath!	alone:5:0x18ab0 client:5:0x12198
+とどろく おたけび！	Thunderous Roar!	alone:5:0x18ac0 client:5:0x121a8
+おののく おたけび！	Terrifying Roar!	alone:5:0x18ad4 client:5:0x121bc
+ちからの おたけび！	Power Roar!	alone:5:0x18ae8 client:5:0x121d0
+うつしとった！\n%sのちからを	Copied\n%s's Power!	alone:5:0x18afc client:5:0x121e4
+うつしとった！\n%sのすばやさを	Copied\n%s's Speed!	alone:5:0x18b18 client:5:0x12200
+うつしとった！\n%sのかしこさを	Copied\n%s's Wisdom!	alone:5:0x18b38 client:5:0x12220
+%sのきおくをしらべた！	Read %s's memory!	alone:5:0x18b58 client:5:0x12240
+しかしじゅもんをしらなかった	But it knew no spells	alone:5:0x18b70 client:5:0x12258
+フェイジングした	Phased out	alone:5:0x18b90 client:5:0x12278
+フォースフィールドをはった	Raised a Force Field	alone:5:0x18ba4 client:5:0x1228c
+きまずいビーム！	Awkward Beam!	alone:5:0x18bc0 client:5:0x122a8
+なかまわれビーム！	Rift Beam!	alone:5:0x18bd4 client:5:0x122bc
+きんしかんビーム！	Ban Beam!	alone:5:0x18be8 client:5:0x122d0
+ぼうぎょをくずされてしまった！	Defense was broken!	alone:5:0x18bfc client:5:0x122e4
+すすぎビーム！	Rinse Beam!	alone:5:0x18c1c client:5:0x12304
+なかまをよんだ！	Called for help!	alone:5:0x18c2c client:5:0x12314
+はんしゃバリア！	Reflect Barrier!	alone:5:0x18c40 client:5:0x12328
+はんしゃバリア×２！	Reflect Barrier x2!	alone:5:0x18c54 client:5:0x1233c
+はんしゃバリア×３！	Reflect Barrier x3!	alone:5:0x18c6c client:5:0x12354
+うけながしバリア！	Deflect Barrier!	alone:5:0x18c84 client:5:0x1236c
+うけながしバリア×２！	Deflect Barrier x2!	alone:5:0x18c98 client:5:0x12380
+うけながしバリア×３！	Deflect Barrier x3!	alone:5:0x18cb0 client:5:0x12398
+ぞうふくフィールドをはった	Raised a Boost Field	alone:5:0x18cc8 client:5:0x123b0
+スーパーフィールドをはった	Raised a Super Field	alone:5:0x18ce4 client:5:0x123cc
+こんらんガスを ふんしゃ！	Sprayed Confusion Gas!	alone:5:0x18d00 client:5:0x123e8
+こんらんガスを まきちらした	Spread Confusion Gas	alone:5:0x18d1c client:5:0x12404
+めつぶしガスを ふんしゃ！	Sprayed Blinding Gas!	alone:5:0x18d38 client:5:0x12420
+めつぶしガスを まきちらした！	Spread Blinding Gas!	alone:5:0x18d54 client:5:0x1243c
+さいみんガスを まきちらした！	Spread Sleeping Gas!	alone:5:0x18d74 client:5:0x1245c
+くちふうじガスを まきちらした	Spread Silencing Gas	alone:5:0x18d94 client:5:0x1247c
+どくのガスを まきちらした！	Spread Poison Gas!	alone:5:0x18db4 client:5:0x1249c
+もうどくガスを まきちらした！	Spread Bad Poison Gas!	alone:5:0x18dd0 client:5:0x124b8
+シャッフール しょうしゃ	Fired the Shuffler	alone:5:0x18df0 client:5:0x124d8
+ズラスール しょうしゃ	Fired the Shifter	alone:5:0x18e08 client:5:0x124f0
+イレカエール しょうしゃ	Fired the Swapper	alone:5:0x18e20 client:5:0x12508
+ヒキヨセール しょうしゃ	Fired the Puller	alone:5:0x18e38 client:5:0x12520
+トバスール しょうしゃ	Fired the Flinger	alone:5:0x18e50 client:5:0x12538
+ブンリール しょうしゃ	Fired the Splitter	alone:5:0x18e68 client:5:0x12550
+どくの こうげき	Poison Attack	alone:5:0x18e80 client:5:0x12568
+もうどく こうげき	Bad Poison Attack	alone:5:0x18e90 client:5:0x12578
+ほのおの こうげき	Fire Attack	alone:5:0x18ea4 client:5:0x1258c
+いかずち こうげき	Thunder Attack	alone:5:0x18eb8 client:5:0x125a0
+いてつく こうげき	Freezing Attack	alone:5:0x18ecc client:5:0x125b4
+ひっちゅうこうげき	Sure-Hit Attack	alone:5:0x18ee0 client:5:0x125c8
+ふきとばし こうげき	Blast-Away Attack	alone:5:0x18ef4 client:5:0x125dc
+ふところを まさぐった	Rummaged in pockets	alone:5:0x18f08 client:5:0x125f0
+にもつを まさぐった	Rummaged in bags	alone:5:0x18f20 client:5:0x12608
+するりと てをさしこんだ	Slipped a hand in	alone:5:0x18f34 client:5:0x1261c
+ディメンションビーム！	Dimension Beam!	alone:5:0x18f4c client:5:0x12634
+こうそく４だんぎり！	Rapid 4-Slash!	alone:5:0x18f64 client:5:0x1264c
+ラぬきで のろいをかけた！	Cast a no-RA curse!	alone:5:0x18f7c client:5:0x12664
+おおごえを はりあげた！	Let out a loud shout!	alone:5:0x18f98 client:5:0x12680
+ひかりが すべてをけしさる！	Light erases everything!	alone:5:0x18fb0 client:5:0x12698
+ダメージを はねかえす！	Reflects damage!	alone:5:0x18fcc client:5:0x126b4
+ねっせんしょうしゃ！	Heat Ray!	alone:5:0x18fe4 client:5:0x126cc
+ちからをうばう のろいを かけた！	Cast a power-sapping curse!	alone:5:0x18ffc client:5:0x126e4
+じゃあくな いのりをささげた	Offered an evil prayer	alone:5:0x19020 client:5:0x12708
+だいふんか した！	Erupted!	alone:5:0x1903c client:5:0x12724
+ほのおのいわを はいた！	Spat flaming rocks!	alone:5:0x19050 client:5:0x12738
+ちょうやく だいじしん！	Leaping Quake!	alone:5:0x19068 client:5:0x12750
+りゅうせいキック！	Meteor Kick!	alone:5:0x19080 client:5:0x12768
+かいてんぎり！	Spin Slash!	alone:5:0x19094 client:5:0x1277c
+うまくいかなかった	It didn't work	alone:5:0x190a4 client:5:0x1278c
+%sをふやした	Duplicated %s	alone:5:0x190b8 client:5:0x127a0
+もちものを ふやせなかった	Couldn't duplicate the item	alone:5:0x190c8 client:5:0x127b0
+%sボルかかります。よろしいですか？	It costs %s Bol. Is that OK?	alone:5:0x190e4 client:5:0x127cc
+ポート２にコントローラがつながっていません	No controller in port 2	alone:5:0x19120 client:5:0x12808
+いまはつかえない	Can't use it now	alone:5:0x1914c client:5:0x12834
+ここではつかえない	Can't use it here	alone:5:0x19160 client:5:0x12848
+パウがたりません	Not enough POW	alone:5:0x19174 client:5:0x1285c
+しっぱいした	Failed	alone:5:0x19188 client:5:0x12870
+なかまをおいてはいけない	Can't leave your team behind	alone:5:0x19198 client:5:0x12880
+いまはできない	Can't do that now	alone:5:0x191b4 client:5:0x1289c
+いまはでられない	Can't leave now	alone:5:0x191c4 client:5:0x128ac
+（未実装）ジャンプアウト失敗ワッチ系でこれがでたらバグ	(Unimplemented) Jump-out fail: bug if seen	alone:5:0x191d8 client:5:0x128c0
+びくともしなかった	It didn't budge	alone:5:0x19210 client:5:0x1290c
+おくるあいてが いないようだ。	There seems to be no one to send to.	alone:5:0x19224 client:5:0x12920
+いのちのめぐみをつかった	Used Gift of Life	alone:5:0x19244 client:5:0x12940
+ひっさつのファイアーコンボ！	Special Fire Combo!	alone:5:0x19260 client:5:0x1295c
+ひっさつのサンダーコンボ！	Special Thunder Combo!	alone:5:0x19280 client:5:0x1297c
+ひっさつのハリケーンコンボ！	Special Hurricane Combo!	alone:5:0x1929c client:5:0x12998
+とびさきが みつからなかった。	No destination found.	alone:5:0x192bc client:5:0x129b8
+てつなぎで パワーアップ！	Powered up by holding hands!	alone:5:0x192dc client:5:0x129d8
+%sを うけついだ！	Inherited %s!	alone:5:0x192f8 client:5:0x129f4
+とくぎを%dコ うけついだ！	Inherited %d skills!	alone:5:0x1930c client:5:0x12a08
+とくちょうを%dコ うけついだ！	Inherited %d traits!	alone:5:0x19328 client:5:0x12a24
+ほのおにつよい とくちょうを みにつけた！	Gained the Fire Resist trait!	alone:5:0x19348 client:5:0x12a44
+れいきにつよい とくちょうを みにつけた！	Gained the Cold Resist trait!	alone:5:0x19374 client:5:0x12a70
+しっぷうにつよい とくちょうを みにつけた！	Gained the Wind Resist trait!	alone:5:0x193a0 client:5:0x12a9c
+でんげきにつよい とくちょうを みにつけた！	Gained the Shock Resist trait!	alone:5:0x193cc client:5:0x12ac8
+ねむらなくなる とくちょうを みにつけた！	Gained the Sleepless trait!	alone:5:0x193f8 client:5:0x12af4
+どくをうけない とくちょうを みにつけた！	Gained the Poison Immune trait!	alone:5:0x19424 client:5:0x12b20
+ほのおにつよい とくちょうを うけついだ！	Inherited the Fire Resist trait!	alone:5:0x19450 client:5:0x12b4c
+れいきにつよい とくちょうを うけついだ！	Inherited the Cold Resist trait!	alone:5:0x1947c client:5:0x12b78
+しっぷうにつよい とくちょうを うけついだ！	Inherited the Wind Resist trait!	alone:5:0x194a8 client:5:0x12ba4
+でんげきに つよい とくちょうを うけついだ！	Inherited the Shock Resist trait!	alone:5:0x194d4 client:5:0x12bd0
+ねむらなくなる とくちょうを うけついだ！	Inherited the Sleepless trait!	alone:5:0x19500 client:5:0x12bfc
+どくをうけない とくちょうを うけついだ！	Inherited the Poison Immune trait!	alone:5:0x1952c client:5:0x12c28
+ちから すばやさ かしこさ があがった！	Power, Speed and Wisdom rose!	alone:5:0x19558 client:5:0x12c54
+てごたえを えやすい とくちょうを うけついだ！	Inherited the Solid Hit trait!	alone:5:0x19580 client:5:0x12c7c
+とうめいかをみやぶる とくちょうを うけついだ！	Inherited the See Unseen trait!	alone:5:0x195b0 client:5:0x12cac
+でんげきにつよい とくちょうを うけついだ！	Inherited the Shock Resist trait!	alone:5:0x195e0 client:5:0x12cdc
+どくにつよい とくちょうを うけついだ！	Inherited the Poison Resist trait!	alone:5:0x1960c client:5:0x12d08
+おたからは %sコ あるようだ	There seem to be %s treasures	alone:5:0x19634 client:5:0x12d30
+おたからは ないようだ	There seems to be no treasure	alone:5:0x19650 client:5:0x12d4c
+しんごうが かきけされた	The signal was drowned out	alone:5:0x19668 client:5:0x12d64
+もちものを おくった	Sent the item	alone:5:0x19680 client:5:0x12d7c
+おくれなかった	Couldn't send it	alone:5:0x19694 client:5:0x12d90
+そとへ でますか？	Go outside?	alone:5:0x196a4 client:5:0x12da0
+まちにもどりますか？	Return to town?	alone:5:0x196b8 client:5:0x12db4
+ろうやにもどりますか？	Return to the jail?	alone:5:0x196d0 client:5:0x12dcc
+もちものを すてられなかった。	Couldn't drop the item.	alone:5:0x196e8 client:5:0x12de4
+ぶき	Weapon	alone:5:0x19708 client:5:0x12e04
+たて	Shield	alone:5:0x19710 client:5:0x12e0c
+こもの	Accessory	alone:5:0x19718 client:5:0x12e14 main:0x804d57c0
+まもののちかくでは つかえない	Can't use it near monsters	alone:5:0x19720 client:5:0x12e1c
+%sをうけとった	Received %s	alone:5:0x19740 client:5:0x12e3c
+%sをつけた	Equipped %s	alone:5:0x19760 client:5:0x12e5c
+%sをすてた	Dropped %s	alone:5:0x1977c client:5:0x12e78
+Ｂボタンをおしてください	Please press the B Button	alone:5:0x19788 client:5:0x12e84
+まものが とびだした！	A monster jumped out!	alone:5:0x197dc client:5:0x12ed8
+わながしかけられていた！	It was a trap!	alone:5:0x197f4 client:5:0x12ef0
+ライフを かいふく	Restores Life	alone:5:0x19810 client:5:0x12f0c
+パウを かいふく	Restores POW	alone:5:0x19824 client:5:0x12f20
+どくを けしさる	Cures poison	alone:5:0x19834 client:5:0x12f30
+わるいものを けしさる	Cures ailments	alone:5:0x19844 client:5:0x12f40
+うまく うごかなかった	It didn't work right	alone:5:0x1985c client:5:0x12f58
+なにも でてこなかった	Nothing came out	alone:5:0x19874 client:5:0x12f70
+ひょうかが %sあがった！	Rating rose by %s!	alone:5:0x1988c client:5:0x12f88
+もうからっぽだ	It's empty now	alone:5:0x198a4 client:5:0x12fa0
+まだ あきません。\nあと %dにん。	Won't open yet.\n%d more people needed.	alone:5:0x198b4 client:5:0x12fb0
+まだ あきません。\nあと ひとり！	Won't open yet.\nOne more person!	alone:5:0x198d4 client:5:0x12fd0
+まだ あきません。\nあと ふたり。	Won't open yet.\nTwo more people.	alone:5:0x198f4 client:5:0x12ff0
+ちからがたりなくて あかない	Not strong enough to open it	alone:5:0x19914 client:5:0x13010
+ほかのだれかがあけています	Someone else is opening it	alone:5:0x19930 client:5:0x1302c
+あかりをつけた	Lit the light	alone:5:0x1994c client:5:0x13048
+あかりをけした	Put out the light	alone:5:0x1995c client:5:0x13058
+ふしぎとゆうきが わいてきた	Felt strangely brave	alone:5:0x1996c client:5:0x13068
+ゆうきをこめて かまえなおした	Took a brave new stance	alone:5:0x19988 client:5:0x13084
+けんには ゆうきがみちている	The sword is full of courage	alone:5:0x199a8 client:5:0x130a4
+けいけんちが たりません	Not enough Exp	alone:5:0x199c4 client:5:0x130c0
+けいけんちをうしなって つるぎのちからに かえます	Lose Exp to power up the sword	alone:5:0x199dc client:5:0x130d8
+けいけんちをうしなって なかまを いきかえらせます	Lose Exp to revive a teammate	alone:5:0x19a10 client:5:0x1310c
+ここではだせない	Can't put it out here	alone:5:0x19a44 client:5:0x13140
+おけなかった	Couldn't place it	alone:5:0x19a58 client:5:0x13154
+これいじょう だせない	Can't put out any more	alone:5:0x19a68 client:5:0x13164
+%Dかいふくした	Recovered %D	alone:5:0x19a80 client:5:0x1317c
+かんぜんかいふくした	Fully recovered	alone:5:0x19a90 client:5:0x1318c
+めちゃくちゃげんきになった	Feeling super energetic	alone:5:0x19aa8 client:5:0x131a4
+パウが%Dかいふくした	Recovered %D POW	alone:5:0x19ac4 client:5:0x131c0
+パウを%Dうしなった	Lost %D POW	alone:5:0x19adc client:5:0x131d8
+%sを おぼえた！	Learned %s!	alone:5:0x19af0 client:5:0x131ec
+けいけん%Dをえた	Gained %D Exp	alone:5:0x19b00 client:5:0x131fc
+けいけんち%Dをなくした	Lost %D Exp	alone:5:0x19b14 client:5:0x13210
+レベルが%Dにあがった！	Rose to level %D!	alone:5:0x19b2c client:5:0x13228
+レベルが%Dにさがった！	Fell to level %D!	alone:5:0x19b44 client:5:0x13240
+いきかえった！	Revived!	alone:5:0x19b5c client:5:0x13258
+Dボルとけいけん%D	%D Bol, %D Exp	alone:5:0x19b99=18 client:5:0x13295=18
+%Dのろわれた	Cursed %D	alone:5:0x19bac client:5:0x132a8
+てつなぎのろいにかかった	Under a hand-link curse	alone:5:0x19bbc client:5:0x132b8
+てつなぎのろいがとけた	Hand-link curse lifted	alone:5:0x19bd8 client:5:0x132d4
+じゅんばんまち…	Waiting for turn...	alone:5:0x19bf0 client:5:0x132ec
+%sの レベルが %Dにあがった！	%s rose to level %D!	alone:5:0x19c18
+ライフが%Dあがった	Life rose by %D	alone:5:0x19c38
+パウが%Dあがった	POW rose by %D	alone:5:0x19c4c
+すばやさが%Dあがった	Speed rose by %D	alone:5:0x19c74 client:5:0x13328
+かしこさが%Dあがった	Wisdom rose by %D	alone:5:0x19c8c client:5:0x13340
+%sは %sを おぼえた！	%s learned %s!	alone:5:0x19ca4
+テブレになった	Got the shakes	alone:5:0x19cbc client:5:0x13358
+こんらんした	Became confused	alone:5:0x19ccc client:5:0x13368
+あしがおそくなった	Slowed down	alone:5:0x19cdc client:5:0x13378
+かなしばりになった	Was paralyzed	alone:5:0x19cf0 client:5:0x1338c
+ねむった	Fell asleep	alone:5:0x19d04 client:5:0x133a0
+とうめいがみえるようになった	Can now see the Unseen	alone:5:0x19d10 client:5:0x133ac
+もうもくになった	Went blind	alone:5:0x19d30 client:5:0x133cc
+みみがきこえにくくなった	Went deaf	alone:5:0x19d44 client:5:0x133e0
+みみがよくきこえるようになった	Hearing grew sharp	alone:5:0x19d60 client:5:0x133fc
+くちがふうじられた	Was silenced	alone:5:0x19d80 client:5:0x1341c
+なにかのもじがふうじられた	A letter was sealed	alone:5:0x19d94 client:5:0x13430
+どくをうけた	Was poisoned	alone:5:0x19db0 client:5:0x1344c
+もうどくをうけた	Was badly poisoned	alone:5:0x19dc0 client:5:0x1345c
+へんしんした	Transformed	alone:5:0x19dd4 client:5:0x13470
+ちからが%Dさがった	Power fell by %D	alone:5:0x19de4 client:5:0x13480
+すばやさが%Dさがった	Speed fell by %D	alone:5:0x19df8 client:5:0x13494
+かしこさが%Dさがった	Wisdom fell by %D	alone:5:0x19e10 client:5:0x134ac
+テブレがなおった	The shakes stopped	alone:5:0x19e28 client:5:0x134c4
+こんらんがなおった	No longer confused	alone:5:0x19e3c client:5:0x134d8
+あしがふつうにもどった	Speed back to normal	alone:5:0x19e50 client:5:0x134ec
+かなしばりがとけた	No longer paralyzed	alone:5:0x19e68 client:5:0x13504
+ねむりからさめた	Woke up	alone:5:0x19e7c client:5:0x13518
+とうめいがとけた	No longer unseen	alone:5:0x19e90 client:5:0x1352c
+とうめいがみえなくなった	Can't see the Unseen now	alone:5:0x19ea4 client:5:0x13540
+もうもくがなおった	Sight restored	alone:5:0x19ec0 client:5:0x1355c
+なんちょうがなおった	Hearing restored	alone:5:0x19ed4 client:5:0x13570
+じごくみみではなくなった	Hearing back to normal	alone:5:0x19eec client:5:0x13588
+くちふうじがとけた	Silence lifted	alone:5:0x19f08 client:5:0x135a4
+もじふうじがとけた	Letter seal lifted	alone:5:0x19f1c client:5:0x135b8
+どくからかいふくした	Recovered from poison	alone:5:0x19f30 client:5:0x135cc
+もうどくからかいふくした	Recovered from bad poison	alone:5:0x19f48 client:5:0x135e4
+すばやさがもとにもどった	Speed back to normal	alone:5:0x19f7c client:5:0x13618
+かしこさがもとにもどった	Wisdom back to normal	alone:5:0x19f98 client:5:0x13634
+おびえなかった	Wasn't scared	alone:5:0x19fb4 client:5:0x13650
+こんらんしなかった	Wasn't confused	alone:5:0x19fc4 client:5:0x13660
+おそくならなかった	Wasn't slowed	alone:5:0x19fd8 client:5:0x13674
+ねむらなかった	Didn't fall asleep	alone:5:0x19fec client:5:0x13688
+もうもくに ならなかった	Didn't go blind	alone:5:0x19ffc client:5:0x13698
+きこえにくく ならなかった	Didn't go deaf	alone:5:0x1a014 client:5:0x136b0
+くちは ふうじられなかった	Wasn't silenced	alone:5:0x1a030 client:5:0x136cc
+もじふうじに ならなかった	Letters weren't sealed	alone:5:0x1a04c client:5:0x136e8
+どくを うけなかった	Wasn't poisoned	alone:5:0x1a068 client:5:0x13704
+もうどくに ならなかった	Wasn't badly poisoned	alone:5:0x1a07c client:5:0x13718
+しびれなかった	Wasn't paralyzed	alone:5:0x1a094 client:5:0x13730
+もうどくには きかない	Immune to bad poison	alone:5:0x1a0a8 client:5:0x13744
+ここではうまくいかなかった	It didn't work here	alone:5:0x1a0c0 client:5:0x1375c
+うまく うごけるようになった	Can move freely again	alone:5:0x1a0dc client:5:0x13778
+どくが きえた	Poison is gone	alone:5:0x1a0f8 client:5:0x13794
+バリアをといた	Removed the barrier	alone:5:0x1a108 client:5:0x137a4
+すべてのじょうたいがもどった	All status returned to normal	alone:5:0x1a118 client:5:0x137b4
+みえるようになった	Can see again	alone:5:0x1a138 client:5:0x137d4
+もらう	Receive	alone:5:0x1a194 client:5:0x13830
+あきらめて やりなおします（タイトルにもどります）	Give up and start over (returns to title)	alone:5:0x1a1e8
+ちからつきて やりなおしたことに なりますが\nひきあげますか？ (おかねは へります)	This counts as running out of strength.\nReturn anyway? (You will lose money)	alone:5:0x1a21c client:5:0x1388c
+こうかん	Trade	alone:5:0x1a2c8 client:5:0x13974
+きずなを むすんでいません	No bond formed	alone:5:0x1a2d4 client:5:0x13980
+しらべています	Searching...	alone:5:0x1a2f0 client:5:0x1399c
+みんなにつたえる	Tell Everyone	alone:5:0x1a300 client:5:0x139ac
+ことばをつたえる	Send Message	alone:5:0x1a314 client:5:0x139c0
+ちかくにいく	Go Nearby	alone:5:0x1a328 client:5:0x139d4
+きずなをたつ	Break Bond	alone:5:0x1a338 client:5:0x139e4
+%sさんとの きずなを たちきりますか？	Break your bond with %s?	alone:5:0x1a348 client:5:0x139f4
+そのあいてだけに ことばをつたえる	Send a message to just this person	alone:5:0x1a370 client:5:0x13a1c
+あいての となりにいどうする ：４０パウ	Move next to this person: 40 POW	alone:5:0x1a394 client:5:0x13a40
+あいてとの きずなをたちきって てちょうからけす	Break the bond and erase them from the book	alone:5:0x1a3bc client:5:0x13a68
+なにもおぼえていません	Remembers nothing	alone:5:0x1a3ec client:5:0x13a98
+はんてん	Flip	alone:5:0x1a41c client:5:0x13ac8
+せつめい	Info	alone:5:0x1a438 client:5:0x13ae4
+ﾂくる	Make	alone:5:0x1a495=5
+きぜつ	Fainted	alone:5:0x1a4a8 client:5:0x13b4c
+ほのお につよい	Fire Resist	alone:5:0x1a4b0 client:5:0x13b54
+れいき につよい	Cold Resist	alone:5:0x1a4c0 client:5:0x13b64
+かぜ につよい	Wind Resist	alone:5:0x1a4d0 client:5:0x13b74
+でんげき につよい	Shock Resist	alone:5:0x1a4e0 client:5:0x13b84
+ねむらない	Sleepless	alone:5:0x1a4f4 client:5:0x13b98
+どくにならない	Poison Immune	alone:5:0x1a500 client:5:0x13ba4
+たいしょうが　みつかりません	No target found	alone:5:0x1a510 client:5:0x13c9c
+もっていない	Don't have it	alone:5:0x1a530 client:5:0x13cbc
+［フレイのマスコット］\n　キロのまちにすむ ほのおのしゅぞく。ほのおにも つよいが\n　ひとに ちからをわけあたえる のうりょくを もっている。	[Frey's mascot]\n A fire tribe from Kilo. Strong vs fire,\n they can share their power with others.	alone:5:0x1a670
+［キララのマスコット］\n　キロのまちにすむ キラキラひかる ほうせきしゅぞく。\n　じゅもんにつよい バリアをはる のうりょくをもっている。	[Kirara's mascot]\n A sparkly jewel tribe from the town of Kilo.\n They can raise barriers strong vs spells.	alone:5:0x1a6f8
+［ポルカのマスコット］\n　ポルカのむらにすむ みどりのしゅぞく。\n　どんなところでも よみがえる のうりょくをもっている。	[Polka's mascot]\n A green tribe from the village of Polka.\n They can revive anywhere at all.	alone:5:0x1a780
+［ココットのマスコット］\n　ココットむらにすむ ちいさなタマゴのしゅぞく。\n　カラにとじこもると いろんなこうかを はっきする。	[Cocotte's mascot]\n A tiny egg tribe from Cocotte Village.\n Shut in their shells, they have many effects.	alone:5:0x1a87c
+［クロンのマスコット］\n　イルミナにすむ たいふうのしゅぞく。\n　ふいたり すったり かぜをあやつる ちからをもっている。	[Kron's mascot]\n A whirlwind tribe from Illumina.\n They control the wind, blowing and sucking.	alone:5:0x1a8f8
+［ネンドゥーのマスコット］\n　カネルのまちにすむ ネンドのしゅぞく。\n　まものや まわりのものにばける のうりょくをもっている。	[Nendoo's mascot]\n A clay tribe from the town of Kaneru.\n They can disguise as monsters and objects.	alone:5:0x1a970
+［ミステカのマスコット］\n　ウルいせきにすむ ふくをきている とうめいしゅぞく。\n　ふくをぬいで みえなくなる のうりょく(？)をもっている。	[Misteca's mascot]\n An invisible tribe in clothes from Uru Ruins.\n They can strip and vanish (or can they?).	alone:5:0x1a9ec
+［ロボのマスコット］\n　おおむかしにエルザをつくった ロボットしゅぞく。\n　きようなてさきで どうぐをぬすんで べんりにつかえる。	[Robo's mascot]\n The robot tribe that built Elza long ago.\n Nimble hands steal handy tools.	alone:5:0x1aa74
+［ユニコーンのマスコット］\n　バルクのまちにすむ けだかい きしのしゅぞく。\n　すばやいうごきで てきをけちらす けんのつかいて。	[Unicorn's mascot]\n A noble knight tribe from the town of Balk.\n Swift swordsmen who scatter their foes.	alone:5:0x1ab7c
+［コムコムのマスコット］\n　にじのいせきにつどう アンテナむしのしゅぞく。\n　でんぱをとばして おたからをさがす ちからをもっている。	[Komkom's mascot]\n An antenna-bug tribe of the Rainbow Ruins.\n They send out waves to find treasure.	alone:5:0x1abfc
+［パラダイカのマスコット］\n　ナゾにつつまれた ふしぎな めをもつ イカがたしゅぞく。\n　おおきなずのうで じゅもんこうげきを つかいこなす。	[Paradaika's mascot]\n A mysterious squid tribe with strange eyes.\n Their big brains master spell attacks.	alone:5:0x1ac80
+はなしかけられなかった。	Couldn't talk to them.	alone:5:0x1adf0 client:5:0x13f50
+イベントが おこなわれていて はいれません。\nおわりしだい おつたえします。	An event is in progress; you can't enter.\nWe'll let you know when it's over.	alone:5:0x1ae0c client:5:0x13f6c
+イベントが おわったようです。	The event seems to be over.	alone:5:0x1ae58 client:5:0x13fb8
+なかまを おいては いけません。	You can't leave your team behind.	alone:5:0x1ae78 client:5:0x13fd8
+(不要)古い「絆の証」用メッセージ	(Unused) Old "Bond Token" message	alone:5:0x1aecc client:5:0x1402c
+(不要)きずなのあかしはこわれてしまった・・・	(Unused) The Bond Token broke...	alone:5:0x1aef0 client:5:0x14050
+ゴーレムがつくれなかった！	Couldn't make a Golem!	alone:5:0x1af20 client:5:0x14080
+ゴーレムをだせるばしょがなかった！	No room to put out a Golem!	alone:5:0x1af3c client:5:0x1409c
+るすばんが いて はんてん できませんでした。	Couldn't flip: a house-sitter is here.	alone:5:0x1af60 client:5:0x140c0
+ぜんいん うごけないと はんてん できません。	Can't flip unless everyone is still.	alone:5:0x1af8c client:5:0x140ec
+ホロのきゅうけいじょ	Holo Rest Stop	alone:5:0x1aff8 client:5:0x14158
+%sさんから ぶっしつてんそうで\n%sが とどけられました。	%s sent you %s\nby matter transfer.	alone:5:0x25cdc server:5:0x87c4
+%s ：%sパウ	%s: %s POW	client:5:0x8680
+うまく にげられた！	Got away safely!	client:5:0x11ad0
+にげられなかった	Couldn't escape	client:5:0x11ae4
+ｩが なかった	No effect	client:5:0x11b65=14
+てをさしだした	Offered a hand	client:5:0x11eec
+おいだされました。	You were kicked out.	client:5:0x128f8
+    で せいとん	    Sort	client:5:0x12ea0
+かんがえちゅう…	Thinking...	client:5:0x13300
+ちからが%Dあがった	Power rose by %D	client:5:0x13314
+ちからがもとにもどった	Power back to normal	client:5:0x13600
+つよさ	Stats	client:5:0x137e8
+ポイント	Points	client:5:0x137f0
+もちもの	Items	client:5:0x137fc
+わざ	Skills	client:5:0x13808
+たずねる	Ask	client:5:0x13810
+しらべる	Examine	client:5:0x13824
+いう	Say	client:5:0x13838
+てつなぎ	Hold Hands	client:5:0x13840
+きもち	Feelings	client:5:0x1384c
+やりすごす	Pass	client:5:0x13920
+もちものをもっていません	You have no items	client:5:0x1392c
+つかう	Use	client:5:0x13948
+すてる	Drop	client:5:0x13960
+さしだす	Offer	client:5:0x13968
+てをつなぐ	Hold Hands	client:5:0x13ab0
+てをはなす	Let Go	client:5:0x13abc
+ｹいじょう	Normal	client:5:0x13b41=10
+%sけん みつかったうち ５０けんに しぼりました	Found %s; narrowed to 50	client:5:0x13c0c
+あいことば を いれてください	Please enter the password	client:5:0x13c3c
+%2d／%2d人	%2d/%2d people	client:5:0x13c5c
+みちびきすう%5d人	Guided %5d	client:5:0x13c68
+かいし%2d分まえ	Starts in %2d min	client:5:0x13c7c
+%2d：%2dけいか	%2d:%2d elapsed	client:5:0x13c8c
+じけんぼが うまくみられませんでした。	Couldn't load the incident list.	client:5:0x13ccc
+もういちど しらべてみてください。	Please try searching again.	client:5:0x13cf4
+せんとうズーム	Battle Zoom	client:5:0x13d18
+ＢＧＭボリューム	BGM Volume	client:5:0x13d38
+ＳＥボリューム	SE Volume	client:5:0x13d4c
+るすばんなかま	House-sitters	client:5:0x13d5c
+いかり	Anger	client:5:0x13dec
+わらい	Laugh	client:5:0x13df4
+おどろき	Surprise	client:5:0x13dfc
+ショック	Shock	client:5:0x13e08
+おちこみ	Gloomy	client:5:0x13e14
+あわてる	Panic	client:5:0x13e20
+はてな	Huh?	client:5:0x13e2c
+あせ	Sweat	client:5:0x13e34
+なまえをくべつするための １もじを きめてください	Pick one letter to tell your name apart	client:5:0x13e3c
+このなまえで よろしいですか？	Use this name?	client:5:0x13e70
+こみあっているようです。しばらくおまちください。	It's crowded. Please wait a while.	client:5:0x13ff8
+あいことばを しっているひとだけが\nさんかできるようにしているか どうかで さがします。	Search by whether only people who know\nthe password can join.	client:5:0x194f0
+てがかりをもとにさがして みつかったときに\nさらに ５０けんにしぼりこみます。	If too many are found by the hints,\nnarrow it down to 50 more.	client:5:0x19548
+　オフ∬	  Off∬	main:0x800f8714
+∫きおく　　	∫Memory  	main:0x800f8734
+　リセット∬	  Reset∬	main:0x800f8744
+ほんたいのパワーボタンをおして でんげんをオフにし\nゲームキューブ本体の取扱説明書のしじに したがってください。	Press the console's POWER Button to turn it\noff and follow the GameCube manual.	main:0x800f8854=111
+いますか？	inserted?	main:0x800f8b14=11
+ﾜす。 よろしいですか？	Is that OK?	main:0x800f8b84=23
+されました。	done.	main:0x800f8bfc=15
+あと %2d分%2d秒 で はじまります\nプレイヤー %2d 人	Starts in %2d min %2d sec\nPlayers: %2d	main:0x800f8f44
+任天堂は、あなたの個人認証情報が他人に使用された結果により生じる、\nあなたが受ける損害について、一切責任を負いません。	Nintendo is not liable for any damage you\nsuffer if others use your personal auth info.	main:0x800f94d0
+ウェーブバード(DOL-004)による操作は、\nあなたの個人認証情報が他人にもれるおそれがありますので、\n通常のコントローラ(DOL-003)につなぎかえてから入力してください	Using the WaveBird (DOL-004) may leak your\npersonal auth info. Please switch to a standard\ncontroller (DOL-003) before entering it.	main:0x800f9548
+ウェーブバードを使用することにより、あなたが損害を受けたとしても、\n任天堂は一切責任を負いません。	Nintendo is not responsible for any damage\nyou suffer from using the WaveBird.	main:0x800f95e8
+【あなたがえた ほうしゅう】\n	[Your Rewards]\n	main:0x800f98a8
+※２Ｐゴーレムは きろくされませんので\n　ｻちゅうだんｰすると きえてしまいます。	*The 2P Golem isn't saved, so it will\n vanish if you ｻSuspendｰ.	main:0x800f9a28=79
+ぼうけんを きろくして へやに もどりますか？\n※２Ｐゴーレムは きろくされませんので\n　ｻちゅうだんｰすると きえてしまいます。	Save your adventure and return to your room?\n*The 2P Golem isn't saved, so it will\n vanish if you ｻSuspendｰ.	main:0x800f9b28
+なんびょうか かぞえたあとに きろくしておわります。\nよろしいですか？	Will save after a few seconds and quit.\nIs that OK?	server:5:0x101d8
+うまく ついせきできませんでした。\nいどうちゅうだったようです。	Couldn't track them.\nThey seem to be on the move.	server:5:0x1030c
+うまく ついせきできませんでした。\nおくないに かくれているようです。	Couldn't track them.\nThey seem to be hiding indoors.	server:5:0x1034c
+じけんはっせいの じゅんびが できました。\nパークのヒスチンに はなせば はっせいします。	The incident is ready to start.\nTalk to Hischin in the Park to start it.	server:5:0x105c8
+%s（%sパウ）を おこします。\nよろしいですか？	Wake %s (%s POW)?\nIs that OK?	server:5:0x10804
