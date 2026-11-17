@@ -1,0 +1,21 @@
+#ifndef GAME_MAIN_MPSSTREAM_H
+#define GAME_MAIN_MPSSTREAM_H
+
+// Big-endian field reader/writer in main.dol (0x800186D4-0x80018BB8). The
+// name and method names are the ones already in symbols.txt; the REL sources
+// declare their own partial copies of this class.
+class mpsStream {
+public:
+    void ReadS8(s8* out);
+    void ReadU8(u8* out);
+    void ReadU16(u16* out);
+    void ReadU32(u32* out);
+    void WriteS8(s8 value);
+    void WriteU8(u8 value);
+    void WriteS16(s16 value);
+    void WriteU32(u32 value);
+    void WriteFloat(f32 value);
+    void WriteData(void* data, u32 size);
+};
+
+#endif
