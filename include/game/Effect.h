@@ -25,7 +25,7 @@ struct EffectSpec {
 
 // A visual effect object (Effect.cpp). Data is declared before the virtuals
 // so the vtable pointer lands at +0xC. mAlive is cleared when the effect
-// could not start, and the creator then deletes it (DropIfDead).
+// could not start, and the creator then deletes it (EffectRequest::Keep).
 class Effect {
 public:
     /* 0x0 */ u8 unk0[0xA];
@@ -70,13 +70,5 @@ struct EffectRequest {
         }
     }
 };
-
-template <class T>
-inline void DropIfDead(T*& effect) {
-    if (effect && !effect->mAlive) {
-        delete effect;
-        effect = 0;
-    }
-}
 
 #endif
