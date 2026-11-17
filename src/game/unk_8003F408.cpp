@@ -9,7 +9,7 @@ TFHNodeObjectLight::TFHNodeObjectLight() {
 
 void TFHNodeObjectLight::Load(DataStream* stream, u32* heap) {
     TFHNode::Load(stream, heap);
-    stream->Read(&m0C, 4);
+    stream->Read(&mColor, 4);
 }
 
 void TFHNodeObjectLight::CalcSize(u32* size, DataStream* stream) {

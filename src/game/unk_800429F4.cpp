@@ -1,7 +1,7 @@
 // main.dol 0x800429F4-0x80043010: TFHSubstNodeAnimation, the playback of a
 // TFHNodeAnimation. It binds one TFHSubstFCurve per curve of the node and
 // advances a clock that stops or loops at the node's end time.
-#include "game/main/TFHSubstNode.h"
+#include "game/main/TFHSubstNodeReady.h"
 
 extern "C" double fmod(double, double);
 

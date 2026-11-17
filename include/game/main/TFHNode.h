@@ -5,6 +5,12 @@
 
 class TFHModelSubstance;
 
+// A plain RGBA color (like GXColor). Unlike Color it has no constructors,
+// so mwcc copies it as one word.
+struct TFHColor {
+    u8 r, g, b, a;
+};
+
 // TFH scene-graph nodes. Class names come from their RTTI; method and member
 // names are guesses. TFHNode's key function is Load (unk_8003B73C), which
 // therefore owns its vtable.
@@ -145,12 +151,14 @@ public:
     virtual void Load(DataStream* stream, u32* heap);
     static void CalcSize(u32* size, DataStream* stream);
 
-    /* 0x0C */ u32 m0C;
+    /* 0x0C */ TFHColor mColor;
 };
 
 class TFHNodeObjectLightAmbient : public TFHNodeObjectLight {
 public:
-    virtual void Load(DataStream* stream, u32* heap);
+    virtual void Load(DataStream* stream, u32* heap) {
+        TFHNodeObjectLight::Load(stream, heap);
+    }
     virtual void CalcInstanceSize(u32* heap);
     virtual void* CreateInstance(u32* heap, TFHModelSubstance* owner);
 };
@@ -159,7 +167,11 @@ class TFHNodeObjectLightPoint : public TFHNodeObjectLight {
 public:
     TFH_NODE_METHODS
 
-    /* 0x10 */ u8 _10[0x24 - 0x10];
+    /* 0x10 */ u32 m10;
+    /* 0x14 */ f32 m14; // overwritten with 20.0f after loading
+    /* 0x18 */ u32 m18;
+    /* 0x1C */ u32 m1C;
+    /* 0x20 */ f32 m20;
 };
 
 class TFHNodeObjectPolygon : public TFHNodeObject {

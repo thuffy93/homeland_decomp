@@ -26,12 +26,8 @@ public:
     }
     virtual void Vfunc24() {}
 
-    // Shared "set up successfully" flag. It is a real one-byte object in
-    // .sdata2 (first emitted in unk_8003F5BC), so mwcc reloads it every time.
-    void SetReady() {
-        static const u8 ready = 1;
-        mFlags |= ready;
-    }
+    // Sets the "set up successfully" flag; defined in TFHSubstNodeReady.h.
+    inline void SetReady();
 
     /* 0x4 */ u8 mFlags; // bit 0: set up successfully
     /* 0x5 */ u8 mType;  // the source node's type
@@ -132,6 +128,59 @@ public:
     virtual void Update();
 
     /* 0x0C */ u8 _0C[0x30 - 0xC];
+};
+
+class TFHSubstNodeObject : public TFHSubstNodeModel {
+public:
+    TFHSubstNodeObject(TFHModelSubstance* owner) : TFHSubstNodeModel(owner) {}
+    virtual ~TFHSubstNodeObject() {}
+    virtual void Vfunc28() {}
+    virtual void Vfunc2C() {}
+    virtual int Vfunc30() {
+        return 0;
+    }
+};
+
+class TFHSubstNodeObjectLight : public TFHSubstNodeObject {
+public:
+    TFHSubstNodeObjectLight(TFHModelSubstance* owner, TFHColor color, u8 kind)
+        : TFHSubstNodeObject(owner), mColor(color), mKind(kind) {}
+    virtual ~TFHSubstNodeObjectLight() {}
+    virtual void Vfunc34() = 0;
+    virtual int Vfunc38() {
+        return -1;
+    }
+
+    /* 0x0C */ TFHColor mColor;
+    /* 0x10 */ u8 mKind; // 3
+};
+
+// Methods in unk_80047BB0.
+class TFHSubstNodeObjectLightAmbient : public TFHSubstNodeObjectLight {
+public:
+    TFHSubstNodeObjectLightAmbient(TFHNodeObjectLightAmbient* node, u32* heap, TFHModelSubstance* owner)
+        : TFHSubstNodeObjectLight(owner, node->mColor, 3), mNode(node) {
+        mType = mNode->mType;
+        SetReady();
+    }
+    virtual u32 GetId();
+    virtual void Update();
+    virtual int Vfunc30();
+    virtual void Vfunc34();
+
+    /* 0x14 */ TFHNodeObjectLightAmbient* mNode;
+};
+
+class TFHSubstNodeObjectLightPoint : public TFHSubstNodeObjectLight {
+public:
+    TFHSubstNodeObjectLightPoint(TFHNodeObjectLightPoint* node, u32* heap, TFHModelSubstance* owner);
+    virtual u32 GetId();
+    virtual void Update();
+    virtual int Vfunc30();
+    virtual void Vfunc34();
+
+    /* 0x14 */ TFHNodeObjectLightPoint* mNode;
+    /* 0x18 */ f32 m18;
 };
 
 #endif
