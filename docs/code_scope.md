@@ -36,6 +36,8 @@ Later translation builds (r19+, Discord only) rely on Gecko codes at runtime. Th
 | Runtime / MSL_C / OdemuExi2 | 63 KB | Identified; matching sources exist (pikmin2, mkgp2). See [runtime.md](runtime.md). |
 | MetroTRK | 23 KB | Identified; see [runtime.md](runtime.md). |
 
+**Library names applied (2026-11-17):** 1,088 library functions in `config/GHEE91/symbols.txt` were renamed from `sdk_map.tsv`, `runtime_map.tsv` and `musyx_map.tsv`. Guesses, ambiguous rows and duplicate static names (e.g. `AlarmHandler`) were left as `fn_`. The build still matches.
+
 **Reuse outlook:**
 - MSL, Runtime and TRK should come from existing dtk projects.
 - The SDK should mostly come from a 2004-era SDK decomp. Expect minor revision diffs.

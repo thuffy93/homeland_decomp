@@ -11,7 +11,7 @@ extern const int lbl_804D965C;  // socket error code
 extern const int lbl_804D9580;  // request timeout, seconds
 s64 OSGetTime();
 int fn_800214EC();              // version/region byte (6 or 2)
-int fn_800D660C(const char* a, const char* b); // strcmp
+int strcmp(const char* a, const char* b); // strcmp
 void fn_8001B72C(char* dst, const char* src, int n);
 void* memset(void* p, int c, u32 n);
 int sprintf(char* buf, const char* fmt, ...);
@@ -413,7 +413,7 @@ void CSocketMS::OnWorldEntry(NetMessage* msg) {
         HANG();
     }
     msg->ReadString(entry->password);
-    if (fn_800D660C(entry->password, "0") == 0) {
+    if (strcmp(entry->password, "0") == 0) {
         entry->password[0] = 0;
     }
     msg->ReadS32(&len);

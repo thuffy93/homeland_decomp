@@ -80,7 +80,7 @@ u8 fn_80023DA8(void);
 void fn_800252E0(void);
 void fn_800295EC(int, int, int);
 void fn_800376C0(void);
-int fn_800514D4(void);
+int OSGetResetButtonState(void);
 #if defined(MODULE_ALONE)
 void fn_2_1CA10(int, int);
 void fn_2_729CC(void);
@@ -237,7 +237,7 @@ void UpdateModeManager() {
             sResetRequested = 1;
             lbl_804D78C4 = 0;
         }
-        if (fn_800514D4() != 0) {
+        if (OSGetResetButtonState() != 0) {
             sResetRequested = 1;
         } else if (sResetRequested && lbl_804D7984 == 0) {
             sResetRequested = 0;

@@ -113,7 +113,7 @@ void fn_80021BFC(int);
 void MS_SHOW_MESSAGE(const char* text, int a, const char* title, void* ctx, void (*cb)(MsConnect*));
 void MS_SHOW_GUIDANCE(int a, s32 b, int c, int d, void* ctx, void (*cb)(MsConnect*));
 s64 OSGetTime();
-char* fn_800D67A4(char* dst, const char* src); // strcpy
+char* strcpy(char* dst, const char* src); // strcpy
 void* memset(void* p, int c, u32 n);
 void* memcpy(void* dst, const void* src, u32 n);
 int sprintf(char* buf, const char* fmt, ...);
@@ -162,7 +162,7 @@ void MsConnect::Reset() {
     mStartTime = 0;
     mJoinResult = -1;
     if (lbl_8017C660.valid) {
-        fn_800D67A4(mWorldName, lbl_8017C660.name);
+        strcpy(mWorldName, lbl_8017C660.name);
     } else {
         mWorldName[0] = 0;
     }
@@ -409,7 +409,7 @@ void MsConnect::OnLogin(MsConnect* self, MsLoginReplyData* reply) {
         }
         if (!self->mJoin) {
             self->mStatus = reply->status;
-            fn_800D67A4(sLoginText1, reply->text1);
+            strcpy(sLoginText1, reply->text1);
         } else {
             self->mStatus = 0;
             sLoginText1[0] = 0;
@@ -424,14 +424,14 @@ void MsConnect::OnLogin(MsConnect* self, MsLoginReplyData* reply) {
         goto error;
     case 21:
         self->mStatus = 3;
-        fn_800D67A4(sLoginText2, reply->text2);
-        fn_800D67A4(sLoginText1, reply->text1);
+        strcpy(sLoginText2, reply->text2);
+        strcpy(sLoginText1, reply->text1);
         self->mState = 14;
         break;
     case 23:
         self->mStatus = 4;
-        fn_800D67A4(sLoginText2, reply->text2);
-        fn_800D67A4(sLoginText1, reply->text1);
+        strcpy(sLoginText2, reply->text2);
+        strcpy(sLoginText1, reply->text1);
         self->mState = 14;
         break;
     default:
@@ -731,7 +731,7 @@ void MsConnect::StateMessage() {
 
 void MsConnect::StateConfirm() {
     int layer = fn_80015538(0);
-    fn_800D67A4(sConfirmText, lbl_804D9688);
+    strcpy(sConfirmText, lbl_804D9688);
     sConfirmTextPtr = sConfirmText;
     new SelectDialog(&sDialogPos, this, layer, OnConfirm, 1, &sConfirmTextPtr, 1, 0);
     mState = 30;
@@ -761,7 +761,7 @@ int MsConnect::OnConfirm(MsConnect* self, int choice) {
 
 void MsConnect::StateConfirm2() {
     int layer = fn_80015538(0);
-    fn_800D67A4(sConfirmText2, lbl_804D968C);
+    strcpy(sConfirmText2, lbl_804D968C);
     sConfirmText2Ptr = sConfirmText2;
     new SelectDialog(&sDialogPos, this, layer, OnConfirm2, 1, &sConfirmText2Ptr, 1, 0);
     mState = 32;

@@ -130,7 +130,7 @@ u32 strlen(const char* s);
 int fn_80021388(NetSettings* settings);
 void* fn_800182A8(int heap, void* p);
 void fn_80018378(void* p);
-void fn_80052A40(void);
+void OSYieldThread(void);
 void fn_8002D210(int);
 void fn_8002F108(void);
 void fn_8002FAA4(int, int, Color);
@@ -261,7 +261,7 @@ void NetShutdown() {
         sStarted = 0;
     }
     for (int i = 0; i < 100; i++) {
-        fn_80052A40();
+        OSYieldThread();
     }
     if (sHeap != NULL) {
         fn_80018378(sHeap);

@@ -24,8 +24,8 @@ u8 fn_80023CDC();
 void fn_8002D210(int);
 void fn_8000D6F4(const char* text, int buttons, void* ctx, void (*cb)(SSocketMS*));
 void fn_8000C728(void* frame, const char* text, int a);
-char* fn_800D67A4(char* dst, const char* src); // strcpy
-void fn_80052A40();
+char* strcpy(char* dst, const char* src); // strcpy
+void OSYieldThread();
 const char* fn_4_3250(int code);
 int fn_4_145F4();                 // registered player count
 void* memset(void* p, int c, u32 n);
@@ -386,7 +386,7 @@ void SSocketMS::Connect(int ctx, int cb, const char* host, int port) {
     }
     mConnecting = 1;
     mState = 1;
-    fn_800D67A4(mHost, host);
+    strcpy(mHost, host);
     mPort = port;
     mConnectCb.ctx = (void*)ctx;
     mConnectCb.fn = (SocketResultCallback)cb;
@@ -415,7 +415,7 @@ void SSocketMS::OnError(int code) {
     sys->Disconnect();
     mSubState = 0;
     for (int i = 0; i < 100; i++) {
-        fn_80052A40();
+        OSYieldThread();
     }
     if (sys->mBusy != 0) {
         HANG();

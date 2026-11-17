@@ -5,7 +5,7 @@
 
 extern "C" {
 int fn_800214A8(int result);                     // result code -> error code
-char* fn_800CD498(char* dst, const char* src, u32 n); // strncpy
+char* __copy(char* dst, const char* src, u32 n); // strncpy
 }
 
 WorldPublisher::WorldPublisher(SSocketMS* socket, ISocketMS* ms) {
@@ -21,8 +21,8 @@ void WorldPublisher::Publish(void* ctx, void (*cb)(void*, int), const MsWorldRec
     mCtx = ctx;
     mCb = cb;
     mWorld.location = world->location;
-    fn_800CD498(mWorld.password, world->password, sizeof(mWorld.password));
-    fn_800CD498(mWorld.comment, world->comment, sizeof(mWorld.comment));
+    __copy(mWorld.password, world->password, sizeof(mWorld.password));
+    __copy(mWorld.comment, world->comment, sizeof(mWorld.comment));
     mWorld.startDelay = world->startDelay;
     mWorld.repeat = world->repeat;
     mResumed = resumed;
