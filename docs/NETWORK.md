@@ -241,23 +241,41 @@ What this shows about the protocol:
 
 ### 0x2001: world registration
 
-| # | Type | Source |
+The host sends this when it creates a world (`SModeStateServerWorldCreate`)
+or resumes one (`SModeStateWorldContinue`). The settings come from the
+world-creation menu (`MenuWorldCreateStrategy`), which stores them in a
+0x80-byte world record at main.dol `0x8017C690`:
+
+| Offset | Type | Menu item | Meaning |
+|---|---|---|---|
+| +0x00 | s16 | しょざいち (location) | where the host's GameCube is: index into a 2942-entry town table (`fn_4_E0308`), which maps to one of 49 prefecture names (`fn_4_E02A0`, `fn_4_E0340`); 5000 = unset |
+| +0x02 | char[0x11] | あいことば (password) | up to 8 characters; empty means none. "Only people who know this password can enter your Homeland." |
+| +0x13 | char[0x65] | コメント (comment) | up to 50 characters; "your Homeland's self-introduction" |
+| +0x78 | s32 | スタート (start) | delay before adventures can begin: 0 = right away, 1-6 = 10-60 minutes |
+| +0x7C | u8 | くりかえし (repeat) | when the adventure ends, immediately create a new Homeland and start again (なし/あり = no/yes) |
+
+Message fields:
+
+| # | Type | Value |
 |---|---|---|
-| 1 | s8 | argument |
-| 2 | u32 | `fn_4_E81A8` (mps player system; probably the host's address) |
-| 3 | string | main.dol `0x8017CCD0` (16 bytes, built at boot from the Shift-JIS string "ホームランド"; probably a game identifier) |
-| 4 | s16 | world record +0x00 |
-| 5 | s8 | world record +0x78 |
-| 6 | string | world record +0x02 (world name?) |
-| 7 | string | world record +0x13 (comment?) |
-| 8 | s8 | `fn_4_145F4` (player count?) |
-| 9 | s32 | main.dol `0x804D6DB8` |
-| 10 | s8 | world record +0x7C != 0 (password flag?) |
+| 1 | s8 | 0 = new world, 1 = continued world |
+| 2 | u32 | the host's own IPv4 address (mps global `lbl_4_bss_BD8A8`, also formatted as `a.b.c.d` by `fn_4_F40DC`) |
+| 3 | string | host player name (main.dol `0x8017CCD0`, 16 bytes; shown as なまえ on the world-status screen; the default is built from "ホームランド") |
+| 4 | s16 | location (+0x00) |
+| 5 | s8 | start delay (+0x78) |
+| 6 | string | password (+0x02), sent to the master server in clear inside the session cipher |
+| 7 | string | comment (+0x13) |
+| 8 | s8 | registered player count (`fn_4_145F4` counts every player entry; `fn_4_14688` counts only connected ones, and the status screen shows connected/registered) |
+| 9 | s32 | main.dol `0x804D6DB8`, shown as みちびきすう ("guidance count") on the world-status screen |
+| 10 | s8 | repeat flag (+0x7C != 0) |
 | 11 | u8 | `fn_800214EC` (same byte as in login) |
 
 The client's world-list entry (0x2003) carries matching strings, a u16
 port and an IPv4 address, so it is most likely the master server's copy of
-this record plus the host's address.
+this record plus the host's address. Field 2 being the host's own address
+suggests the master server hands that address to clients as-is, which
+would break behind NAT; a replacement server should substitute the
+address it sees the connection come from.
 
 ## Client network objects
 
