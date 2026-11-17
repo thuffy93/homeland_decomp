@@ -85,8 +85,8 @@ class Conn:
         manager, client fn_3_A06F4) skips a 2-byte per-session header before
         the outer ID and hands CSocketPS::OnMessage the frame from its start,
         which reads that header as the u16 'value' and then the ID. Registered
-        IDs go in plain text; others in a 0x30 packet whose payload is the
-        u16 id and fields."""
+        IDs go in plain text; others in a 0x30 packet whose decrypted payload
+        is again u16 value, u16 id, fields."""
         payload = bytes(payload)
         mid = struct.unpack('>H', payload[:2])[0]
         hdr = struct.pack('>H', value)
@@ -95,6 +95,10 @@ class Conn:
             self.log(f'send 0x{mid:04X} plain {body.hex()}')
             self.writer.write(struct.pack('>H', len(body)) + body)
         else:
+            # The client decrypts into a buffer and reads the ID at the same
+            # header offset (fn_3_A06F4: lhzx id, buf, hdrlen), so the
+            # encrypted payload carries the value too: u16 value, u16 id, fields.
+            payload = hdr + payload
             self.log(f'send 0x{mid:04X} encrypted {payload.hex()}')
             inner = struct.pack('>IH', self.session.out_seq, len(payload)) + payload
             self.session.out_seq += 1
@@ -195,7 +199,7 @@ def selftest():
     p = c.session.server.decrypt(f[6:])
     seq, ln = struct.unpack('>IH', p[2:8])
     payload = ms.unseal(p, 6 + ln)[6:6 + ln]
-    assert payload[:2] == b'\x01\x6f' and len(payload) == 2 + 4 + 4 + 13 + 1, payload.hex()
+    assert payload[:4] == b'\x00\x00\x01\x6f' and len(payload) == 4 + 4 + 4 + 13 + 1, payload.hex()
     # 0x108 keepalive (bare 2-byte frame from the client) -> plain 0x16E
     c.on_payload(bytes.fromhex('0108'))
     assert sent.pop() == bytes.fromhex('0004' '0000' '016e')
