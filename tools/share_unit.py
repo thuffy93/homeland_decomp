@@ -123,7 +123,9 @@ def rename(mod, unit):
     ren = {}
     if len(fo_main) != len(fn_main):
         print(f'  {mod}: {len(fo_main)} original vs {len(fn_main)} compiled functions; '
-              'pairing the leading ones only — check by hand')
+              'not renaming (an inline or weak function differs); compiled: '
+              + ', '.join(fn_main))
+        return
     for a, b in zip(fo_main, fn_main):
         ren[a] = b
     for a, b in zip(fo[len(fo_main):], sinit):

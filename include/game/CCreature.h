@@ -140,6 +140,8 @@ public:
     /* 0x2E8 */ f32 mFacing2E8;
     /* 0x2EC */ u8 unk2EC[0x14];
     /* 0x300 */ CreatureModel* mModel;
+    /* 0x304 */ u8 unk304[0x69];
+    /* 0x36D */ u8 mFlags36D; // bit 0: hidden (blinks while vanishing)
 };
 
 #endif
