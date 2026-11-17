@@ -1,6 +1,6 @@
 // The "remote attack" feat (alone and client): a shot from the attack
 // motion's end to the single target, which is hit on arrival.
-// NONMATCHING: Enter and HitFrame: the frame + travel additions come out with
+// NONMATCHING: Enter (97.7%): the length + travel addition comes out with
 // the operands (and the extsh register) the other way round.
 #include "game/StateCC.h"
 #include "game/Effect.h"
@@ -15,7 +15,7 @@ public:
     virtual void Update(CCreature* owner);
     virtual void Enter(CCreature* owner);
     virtual int GetId();
-    int HitFrame(CCreature* owner, CCreature* target);
+    s16 HitFrame(CCreature* owner, CCreature* target);
 };
 
 MotionStateCCFeatRemoteAttack::MotionStateCCFeatRemoteAttack(int technique, const ActionTargetList* targets)
@@ -50,9 +50,10 @@ void MotionStateCCFeatRemoteAttack::Update(CCreature* owner) {
     MotionStateCCMES::Update(owner);
 }
 
-int MotionStateCCFeatRemoteAttack::HitFrame(CCreature* owner, CCreature* target) {
+s16 MotionStateCCFeatRemoteAttack::HitFrame(CCreature* owner, CCreature* target) {
     int travel = EffectCCrShotRemoteAttack::TravelFrames(owner, target);
-    return (s16)(travel + (s16)mPlayer.GetFrame());
+    s16 now = mPlayer.GetFrame();
+    return now + travel;
 }
 
 int MotionStateCCFeatRemoteAttack::GetId() {
