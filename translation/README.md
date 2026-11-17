@@ -1,0 +1,9 @@
+# Translation data
+
+Work-in-progress English text for Homeland. The tools that apply it are described in [docs/translation.md](../docs/translation.md).
+
+- `scripts.tsv`: CNDY script text, with columns `script`, `offset`, `text`. Offsets are those in the original GHEE91 (r3) disc; the file only lists strings that differ from it.
+  - Apply it with `tools/cndy.py insert translation/scripts.tsv OUT/ --iso ISO`.
+  - Done so far: the starting room, script 00086. That covers the Angel's menus, every help explanation, mascot and Quester Goods creation, the name change, network connection switching, and the Demon King book.
+
+Line style: keep each line to about 40 half-width characters. Don't add lines beyond the original count. Keep `{FE:xx}` waits and the `▼ ▽ ★ ■` markers where they were. `ｻ…ｰ` are the font's quote brackets around key terms.
