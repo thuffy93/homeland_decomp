@@ -29,7 +29,6 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
   - `Run`, 0x3C in every reference, is split here into 0x28 + 0x14;
   - guessed GX names: `GXLoadLightObjIndx` and `GXLoadPosMtxIndx`;
   - two unknown DVD functions (80071470, 800715A8);
-  - an unknown 0xC function in ARQ (8005D960).
 - **NETCFG, MDM and ETH are dated Aug 2 2004.** Our ETH is newer than Mario Kart: Double Dash's: `ETHInit` is 0x8E8 bytes there against 0x868.
 
 ## Libraries
@@ -45,7 +44,7 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
 | vi | 80057CBC | 80059A74 | 19/19 | TTYD 100% |
 | pad | 80059A74 | 8005B3BC | 19/19 | TTYD 100% |
 | ai | 8005B3BC | 8005BCA0 | 19/19 | XD / MP6 / TP 100% |
-| ar + arq | 8005BCA0 | 8005DAD0 | 14/15 | TTYD / XD 13/15 |
+| ar + arq | 8005BCA0 | 8005DAD0 | 15/15 | TTYD / XD 13/15 |
 | dsp | 8005DAD0 | 8005E564 | 13/13 | TTYD / XD 12/13 |
 | card | 8005E564 | 80065584 | 93/93 | XD 88/93 |
 | gx | 80065584 | 8006CBDC | 162/164 | TTYD 159/164 |
@@ -76,10 +75,25 @@ These units are compiled from source and match byte-for-byte, code and data. The
 | `dolphin/si/SIBios.c` | 0x16F0 | 22 |
 | `dolphin/si/SISamplingRate.c` | 0x108 | 2 |
 | `dolphin/db/db.c` | 0xEC | 5 |
+| `dolphin/mtx/mtx.c` | 0x6CC | 12 |
+| `dolphin/mtx/mtxvec.c` | 0x134 | 3 |
+| `dolphin/mtx/mtx44.c` | 0x168 | 2 |
+| `dolphin/mtx/mtx44vec.c` | 0x78 | 1 |
+| `dolphin/mtx/vec.c` | 0x104 | 5 |
 | `dolphin/vi/vi.c` | 0x1DB8 | 19 |
 | `dolphin/pad/Pad.c` | 0x1948 | 19 |
+| `dolphin/ai/ai.c` | 0x8E4 | 19 |
+| `dolphin/ar/ar.c` | 0x1A80 | 8 |
+| `dolphin/ar/arq.c` | 0x3B0 | 7 |
+| `dolphin/dsp/dsp.c` | 0x1C0 | 7 |
+| `dolphin/dsp/dsp_debug.c` | 0x50 | 1 |
+| `dolphin/dsp/dsp_task.c` | 0x884 | 5 |
+| `dolphin/amcstubs/AmcExi2Stubs.c` | 0x30 | 8 |
+| `dolphin/odenotstub/odenotstub.c` | 0x8 | 1 |
 
 The flags are in `cflags_dolphin` in `configure.py` and copy TTYD's SDK flags. The functions that are missing here (for example `PPCMfwpar`, `VIGetRetraceCount` and `SIProbe`) are dead-stripped by the linker. The data symbols in `symbols.txt` for these units were renamed to the names in the linked ELF.
+
+Compiling the sources settled two names that the majority vote got wrong or left open: 8005D960 is `ARQReset` and 8005DC50 is `DSPCancelTask` (not `DSPAssertInt`, which is dead-stripped here).
 
 ## Import plan
 

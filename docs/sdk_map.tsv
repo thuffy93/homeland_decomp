@@ -340,7 +340,7 @@ our_addr	size	name	unit	matched_in	note
 8005D820	4	__ARQCallbackHack	dolphin/ar/arq.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
 8005D824	CC	__ARQInterruptServiceRoutine	dolphin/ar/arq.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
 8005D8F0	70	ARQInit	dolphin/ar/arq.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
-8005D960	C		dolphin/ar/arq.c		unknown 0xC between ARQInit and ARQPostRequest; not in refs
+8005D960	C	ARQReset	dolphin/ar/arq.c		confirmed by compiling dolsdk2004 arq.c
 8005D96C	15C	ARQPostRequest	dolphin/ar/arq.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
 8005DAC8	8	ARQGetChunkSize	dolphin/ar/arq.c	ttyd,pokemon-xd	
 8005DAD0	10	DSPCheckMailToDSP	dolphin/dsp/dsp.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
@@ -349,7 +349,7 @@ our_addr	size	name	unit	matched_in	note
 8005DB08	14	DSPSendMailToDSP	dolphin/dsp/dsp.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
 8005DB1C	C4	DSPInit	dolphin/dsp/dsp.c	ttyd,pokemon-xd,marioparty6,mssb-dtk,marioparty5,mkgp2-decomp	
 8005DBE0	70	DSPAddTask	dolphin/dsp/dsp.c	ttyd,pokemon-xd,mssb-dtk,mkgp2-decomp	
-8005DC50	40	DSPAssertInt	dolphin/dsp/dsp.c	tp,pikmin2,mkdd,fsa,sms	alt:DSPCancelTask(3),DSPHalt(3)
+8005DC50	40	DSPCancelTask	dolphin/dsp/dsp.c	tp,pikmin2,mkdd,fsa,sms	confirmed by compiling dolsdk2004 dsp.c (majority vote said DSPAssertInt)
 8005DC90	50	__DSP_debug_printf	dolphin/dsp/dsp_debug.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
 8005DCE0	424	__DSPHandler	dolphin/dsp/dsp_task.c	ttyd,pokemon-xd,marioparty6,mssb-dtk,marioparty5,mkgp2-decomp,SFA-Decomp	
 8005E104	1A0	__DSP_exec_task	dolphin/dsp/dsp_task.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	

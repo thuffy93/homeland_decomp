@@ -1448,6 +1448,25 @@ dolphin/db/db.c:
 	.data       start:0x801749B8 end:0x801749D0
 	.sbss       start:0x804D8848 end:0x804D8850
 
+dolphin/mtx/mtx.c:
+	.text       start:0x800571D8 end:0x800578A4
+	.sdata      start:0x804D6998 end:0x804D69A0
+	.sdata2     start:0x804D9D90 end:0x804D9DA0
+
+dolphin/mtx/mtxvec.c:
+	.text       start:0x800578A4 end:0x800579D8
+
+dolphin/mtx/mtx44.c:
+	.text       start:0x800579D8 end:0x80057B40
+	.sdata2     start:0x804D9DA0 end:0x804D9DB8
+
+dolphin/mtx/mtx44vec.c:
+	.text       start:0x80057B40 end:0x80057BB8
+
+dolphin/mtx/vec.c:
+	.text       start:0x80057BB8 end:0x80057CBC
+	.sdata2     start:0x804D9DB8 end:0x804D9DC0
+
 dolphin/vi/vi.c:
 	.text       start:0x80057CBC end:0x80059A74
 	.data       start:0x801749D0 end:0x80174DB8
@@ -1461,3 +1480,41 @@ dolphin/pad/Pad.c:
 	.bss        start:0x80487BB8 end:0x80487C08
 	.sdata      start:0x804D69B0 end:0x804D69D0
 	.sbss       start:0x804D88B8 end:0x804D88E8
+
+dolphin/ai/ai.c:
+	.text       start:0x8005B3BC end:0x8005BCA0
+	.data       start:0x80174E10 end:0x80174E58
+	.sdata      start:0x804D69D0 end:0x804D69D8
+	.sbss       start:0x804D88E8 end:0x804D8928
+
+dolphin/ar/ar.c:
+	.text       start:0x8005BCA0 end:0x8005D720
+	.data       start:0x80174E58 end:0x80174EA0
+	.sdata      start:0x804D69D8 end:0x804D69E0
+	.sbss       start:0x804D8928 end:0x804D8948
+
+dolphin/ar/arq.c:
+	.text       start:0x8005D720 end:0x8005DAD0
+	.data       start:0x80174EA0 end:0x80174EE8
+	.sdata      start:0x804D69E0 end:0x804D69E8
+	.sbss       start:0x804D8948 end:0x804D8970
+
+dolphin/dsp/dsp.c:
+	.text       start:0x8005DAD0 end:0x8005DC90
+	.data       start:0x80174EE8 end:0x80174F68
+	.sdata      start:0x804D69E8 end:0x804D69F0
+	.sbss       start:0x804D8970 end:0x804D8978
+
+dolphin/dsp/dsp_debug.c:
+	.text       start:0x8005DC90 end:0x8005DCE0
+
+dolphin/dsp/dsp_task.c:
+	.text       start:0x8005DCE0 end:0x8005E564
+	.data       start:0x80174F68 end:0x801750A8
+	.sbss       start:0x804D8978 end:0x804D8990
+
+dolphin/amcstubs/AmcExi2Stubs.c:
+	.text       start:0x8006CDC8 end:0x8006CDF8
+
+dolphin/odenotstub/odenotstub.c:
+	.text       start:0x8006D98C end:0x8006D994

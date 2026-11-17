@@ -410,6 +410,16 @@ config.libs += [
         ],
     ),
     DolphinLib(
+        "mtx",
+        [
+            Object(Matching, "dolphin/mtx/mtx.c"),
+            Object(Matching, "dolphin/mtx/mtxvec.c"),
+            Object(Matching, "dolphin/mtx/mtx44.c"),
+            Object(Matching, "dolphin/mtx/mtx44vec.c"),
+            Object(Matching, "dolphin/mtx/vec.c"),
+        ],
+    ),
+    DolphinLib(
         "vi",
         [
             Object(Matching, "dolphin/vi/vi.c"),
@@ -422,6 +432,42 @@ config.libs += [
             Object(Matching, "dolphin/pad/Pad.c"),
         ],
         ["-i src/dolphin/si"],
+    ),
+    DolphinLib(
+        "ai",
+        [
+            Object(Matching, "dolphin/ai/ai.c"),
+        ],
+        ["-i src/dolphin/gx"],
+    ),
+    DolphinLib(
+        "ar",
+        [
+            Object(Matching, "dolphin/ar/ar.c"),
+            Object(Matching, "dolphin/ar/arq.c"),
+        ],
+        ["-i src/dolphin/ar"],
+    ),
+    DolphinLib(
+        "dsp",
+        [
+            Object(Matching, "dolphin/dsp/dsp.c"),
+            Object(Matching, "dolphin/dsp/dsp_debug.c"),
+            Object(Matching, "dolphin/dsp/dsp_task.c"),
+        ],
+        ["-i src/dolphin/dsp"],
+    ),
+    DolphinLib(
+        "amcstubs",
+        [
+            Object(Matching, "dolphin/amcstubs/AmcExi2Stubs.c"),
+        ],
+    ),
+    DolphinLib(
+        "odenotstub",
+        [
+            Object(Matching, "dolphin/odenotstub/odenotstub.c"),
+        ],
     ),
 ]
 
