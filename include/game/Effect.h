@@ -49,6 +49,15 @@ public:
     /* 0x10 */ u8 unk10[0x2C];
 };
 
+// An effect on one creature facing another (EffectCCrDirForCr.cpp).
+class EffectCCrDirForCr : public EffectCCr {
+public:
+    EffectCCrDirForCr(const EffectSpec* spec, CCreature* on, CCreature* toward);
+    virtual ~EffectCCrDirForCr();
+
+    /* 0x10 */ u8 unk10[0x24];
+};
+
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
 class EffectCCrBeam : public EffectCCr {
 public:
@@ -71,6 +80,14 @@ public:
 // Holds a newly created effect and deletes it at once if it could not
 // start. It has a (trivial) destructor, which keeps it on the stack: the
 // original stores the pointer, and its clearing, to memory.
+// The same check on a plain local pointer (no store to the stack).
+template <class T>
+inline void DropIfDead(T* effect) {
+    if (effect && !effect->mAlive) {
+        delete effect;
+    }
+}
+
 template <class T>
 class EffectPtr {
 public:
