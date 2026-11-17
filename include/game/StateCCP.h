@@ -37,6 +37,24 @@ inline u8 PadAnyFaceHeld(PlayerPad* pad) {
     return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons & 0xF) != 0 : 0;
 }
 
+// The local player's HUD tracker (unk_039810.cpp). Placeholder names.
+class PlayerHud {
+public:
+    void Update(); // fn_3_398C0
+    void Close();  // fn_3_39B18
+};
+
+// Per-player data returned by CControllablePlayer::GetData. Placeholder.
+// The data before the HUD is 0x20 smaller in the alone module.
+struct PlayerData {
+#ifdef MODULE_ALONE
+    /* 0x0000 */ u8 unk0[0xB140];
+#else
+    /* 0x0000 */ u8 unk0[0xB160];
+#endif
+    /* 0xB160 */ PlayerHud mHud; // alone: 0xB140
+};
+
 // The local player (CControllablePlayer.cpp). Only the fields used so far.
 class CControllablePlayer : public CCreature {
 public:
@@ -44,10 +62,55 @@ public:
     u8 CanStartTalk();     // CMyPlayer_2 fn_3_2D4D8
     void StartTalk();      // opens the keyboard for a chat line (fn_3_2D510)
     void CancelInput();    // fn_3_33EA4, in CPlayer.cpp (placeholder)
+    u8 IsBusy();           // fn_3_33F18, in CPlayer.cpp (placeholder)
+    u8 CanWalk();          // fn_3_1AE24 (placeholder)
+    int GetInputMode();    // fn_3_1C30C (placeholder)
+
+    // Player virtuals after CCreature's (slots 0xA0-0x12C). Placeholders.
+    virtual void VA0();
+    virtual void VA4();
+    virtual void VA8();
+    virtual void VAC();
+    virtual void VB0();
+    virtual void VB4();
+    virtual void VB8();
+    virtual void VBC();
+    virtual void VC0();
+    virtual void VC4();
+    virtual void VC8();
+    virtual void VCC();
+    virtual void VD0();
+    virtual void VD4();
+    virtual void VD8();
+    virtual void VDC();
+    virtual void VE0();
+    virtual void VE4();
+    virtual void VE8();
+    virtual void VEC();
+    virtual void VF0();
+    virtual void VF4();
+    virtual void VF8();
+    virtual void VFC();
+    virtual void V100();
+    virtual void V104();
+    virtual void V108();
+    virtual void V10C();
+    virtual struct PlayerData* GetData();                       // slot 0x110
+    virtual void StartWalk();                                   // slot 0x114
+    virtual void Walk(const Vec2* from, const Vec2* to, u8 a);  // slot 0x118
+    virtual void V11C();
+    virtual void V120();
+    virtual void OpenMainMenu();                                // slot 0x124
+    virtual void V128();
+    virtual u8 IsActing();                                      // slot 0x12C
 
     /* 0x3AC */ u8 unk3AC[0x6C];
     /* 0x418 */ PlayerPad mPad;
-    /* 0x420 */ u8 unk420[0x23];
+    /* 0x420 */ u8 unk420[0xC];
+    /* 0x42C */ u8 mWalkFlag;
+    /* 0x42D */ u8 unk42D;
+    /* 0x42E */ u16 mTarget42E; // 0xFFFF: none
+    /* 0x430 */ u8 unk430[0x13];
     /* 0x443 */ u8 mWarping;
     /* 0x444 */ u8 unk444[0x2A4];
     /* 0x6E8 */ void* mMenu; // the menu system (main.dol), placeholder
