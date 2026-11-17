@@ -1,7 +1,7 @@
 // main.dol 0x8003B87C-0x8003CC18: TFHNodeAnimation, the node that owns the
 // f-curves animating one object. Load is the curve factory: each curve's type
 // id picks the TFHFCurve leaf class, constructed in place in the load heap.
-#include "game/main/TFHNode.h"
+#include "game/main/TFHSubstNode.h"
 
 TFHNodeAnimation::TFHNodeAnimation() : mCurveCount(0), mCurves(0), mEndTime(0.0f) {
     mType = 7;
@@ -70,14 +70,14 @@ void TFHNodeAnimation::Load(DataStream* stream, u32* heap) {
 }
 
 void TFHNodeAnimation::CalcInstanceSize(u32* heap) {
-    *heap += sizeof(TFHAnimInstance);
-    TFHAnimInstance::CalcSize(heap, this);
+    *heap += sizeof(TFHSubstNodeAnimation);
+    TFHSubstNodeAnimation::CalcSize(heap, this);
 }
 
 void* TFHNodeAnimation::CreateInstance(u32* heap) {
-    TFHAnimInstance* inst = new (heap) TFHAnimInstance(this, heap);
+    TFHSubstNodeAnimation* inst = new (heap) TFHSubstNodeAnimation(this, heap);
     if (inst != 0 && !(inst->mFlags & 1)) {
-        inst->~TFHAnimInstance();
+        inst->~TFHSubstNodeAnimation();
         inst = 0;
     }
     return inst;

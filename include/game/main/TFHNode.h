@@ -25,21 +25,6 @@ public:
     /* 0x8 */ u8 mType;
 };
 
-class TFHNodeAnimation;
-
-// Per-instance playback state of a TFHNodeAnimation (0x1C bytes, built in
-// unk_800429F4). Placeholder: only what TFHNodeAnimation uses is declared.
-class TFHAnimInstance : public TFHBase {
-public:
-    TFHAnimInstance(TFHNodeAnimation* node, u32* heap);
-    virtual ~TFHAnimInstance();
-
-    static void CalcSize(u32* heap, TFHNodeAnimation* node);
-
-    /* 0x4 */ u8 mFlags; // bit 0: set up successfully
-    /* 0x5 */ u8 _05[0x1C - 0x5];
-};
-
 // A node holding the f-curves that animate one object.
 class TFHNodeAnimation : public TFHNode {
 public:
