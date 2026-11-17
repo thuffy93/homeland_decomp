@@ -32,7 +32,7 @@ Later translation builds (r19+, Discord only) rely on Gecko codes at runtime. Th
 | Dolphin SDK, 0x8004B0CC–~0x80071F00 | 159 KB | OS, DB, EXI, SI, VI, PAD, AI, AR, ARQ, DSP, CARD, GX, NETCFG, DVD. Builds dated Apr–Nov 2004. |
 | ACCESS AVE-TCP 1.27 (May 18 2004), ~0x80072000–0x800A6000 | 214 KB | TCP/IP stack with PPP, IPv6, DNS and modem dial scripts |
 | SDK MDM (modem) + ETH (broadband adapter), to ~0x800ACA00 | ~42 KB | |
-| Unidentified middleware, ~0x800ACA00–0x800CD370 | ~130 KB | Called from the game's sound code and `start.rel`. **Unconfirmed:** possibly MusyX. |
+| MusyX 2.0.3 (Factor 5 sound library), 0x800AC970–0x800CD370 | 130 KB | 348 functions in 23 units. Matching sources exist (Pokémon XD / AxioDL musyx); see [musyx.md](musyx.md). |
 | MSL / Runtime | 63 KB | |
 | MetroTRK | 23 KB | |
 
@@ -78,7 +78,7 @@ These counts are as of 2026-11-16.
 
 ## Suggested order
 
-1. Import MSL, Runtime and TRK, then the SDK, from existing decomps. Identify the middleware.
+1. Import MSL, Runtime and TRK, then the SDK, from existing decomps. Import MusyX following [musyx.md](musyx.md).
 2. The main game framework, starting with its small units.
 3. The small REL class families as shared `.inc` files, matched in alone, client and server together: MotionState, Phenomenon, State, MoveAlgorithm, TargetFilter, Effect, Menu.
 4. Mid-size units: Ser loaders, mt streams, Appearance, God*.
