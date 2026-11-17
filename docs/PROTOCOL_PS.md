@@ -173,6 +173,37 @@ creature+0x370..0x386):
 positions in one message. 0x188 and 0x18A have the same body, so other
 clients see a player's movement exactly like a monster's.
 
+## Chat
+
+The talk request 0x123 (from `StateCCPWaitTalk`) carries:
+
+| field | |
+|---|---|
+| `u16` | the sender's object ID |
+| `s16` mode | 0 = to one friend, 1 = to all friends, 2 = to everyone |
+| `u16` | object ID of the addressed player (mode 0) |
+| `u16` | account/net ID of the addressed player (mode 0) |
+| `s32` length, then that many bytes | the line, built by the client as `name + "：「" + typed text`, NUL included, under 0x73 bytes |
+
+The host (`SAccountPlayer`, `fn_4_3506C`) relays it as 0x171, the
+message-window text message (`s32`, text, `u16` length; client
+`PsOn_0171`):
+
+- **mode 0**: if the target is a player and online, the target gets
+  "てつなぎちょうから メッセージが とどいた。" ("a message arrived through the
+  hand-holding book") followed by the line; the sender gets
+  "てつなぎちょうで メッセージをとどけた。" ("delivered through the hand-holding
+  book") and the line. Otherwise the sender gets "メッセージは とどかなかった。"
+  ("the message did not arrive").
+- **mode 1**: the sender gets the "delivered" line; every online player in
+  the sender's hand-holding book (the 35-entry friend list at player+0x638)
+  gets the "arrived" line and the text.
+- **mode 2**: broadcast to every client (and the host's own window) with a
+  sound.
+
+The hand-holding book (てつなぎちょう) is the game's friend list; holding
+hands with someone adds them to it.
+
 ## Creature state updates (host -> client)
 
 The messages every creature action sends (all kind 2: they start with the
