@@ -1,8 +1,7 @@
 // The "blast" spells (alone and client): targets are hit 4 frames apart,
 // in list order.
-// NONMATCHING: GetHitFrame (92%): the original caches the target count in a
-// register and bounds-checks each index against that copy (signed), with
-// the element address formed before the ID load.
+// NONMATCHING: GetHitFrame (97.6%): the original forms the element address
+// with add + lhz 0xA0 (ours: addi + lhzx); see MotionStateCCFeatSlashAround.
 #include "game/StateCC.h"
 
 class MotionStateCCSpellBlast : public MotionStateCCTechnique {
@@ -18,6 +17,7 @@ void MotionStateCCSpellBlast::Enter(CCreature* owner) {
 }
 
 int MotionStateCCSpellBlast::GetHitFrame(CCreature* owner, CCreature* target) {
+    int count;
     int frame;
     switch (mTechnique) {
     case 0xC1:
@@ -33,8 +33,12 @@ int MotionStateCCSpellBlast::GetHitFrame(CCreature* owner, CCreature* target) {
         frame = 0x36;
         break;
     }
-    for (u32 i = 0; i < mTargets.mCount; i++) {
-        if (FindCreature(mTargets[i].mId) == target) {
+    count = mTargets.mCount;
+    for (u32 i = 0; i < count; i++) {
+        if ((int)i >= count) {
+            HANG();
+        }
+        if (FindCreature(mTargets.mItems[i].GetId()) == target) {
             return frame;
         }
         frame += 4;
