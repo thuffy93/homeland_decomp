@@ -47,4 +47,25 @@ typedef struct _GXVtxDescList {
     GXAttrType type;
 } GXVtxDescList;
 
+// Opaque GX objects (dolphin/gx/GXStruct.h).
+typedef struct _GXTexObj {
+    u32 dummy[8];
+} GXTexObj;
+
+typedef struct _GXTlutObj {
+    u32 dummy[3];
+} GXTlutObj;
+
+extern "C" {
+void GXInitTexObj(GXTexObj* obj, void* image, u16 width, u16 height, u32 format, u32 wrapS, u32 wrapT, u8 mipmap);
+void GXInitTexObjCI(GXTexObj* obj, void* image, u16 width, u16 height, u32 format, u32 wrapS, u32 wrapT, u8 mipmap,
+                    u32 tlutName);
+void GXInitTexObjLOD(GXTexObj* obj, u32 minFilt, u32 magFilt, f32 minLod, f32 maxLod, f32 lodBias, u8 biasClamp,
+                     u8 doEdgeLod, u32 maxAniso);
+void GXInitTexObjTlut(GXTexObj* obj, u32 tlutName);
+void GXLoadTexObj(GXTexObj* obj, u32 id);
+void GXInitTlutObj(GXTlutObj* obj, void* lut, u32 format, u16 entries);
+void GXLoadTlut(GXTlutObj* obj, u32 tlutName);
+}
+
 #endif

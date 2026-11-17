@@ -5,7 +5,7 @@
 
 extern "C" void DCStoreRange(void* addr, u32 size);
 
-TFHNodeTexture::TFHNodeTexture() : mImageRows(0), mImage(0), mPaletteEntries(0), mPalettes(0) {
+TFHNodeTexture::TFHNodeTexture() : mImageCount(0), mImages(0), mPaletteEntries(0), mPalettes(0) {
     mType = 6;
 }
 
@@ -13,28 +13,28 @@ TFHNodeTexture::~TFHNodeTexture() {}
 
 void TFHNodeTexture::Load(DataStream* stream, u32* heap) {
     TFHNode::Load(stream, heap);
-    stream->Read(&m0C, 4);
-    stream->Read(&m10, 4);
-    stream->Read(&m14, 4);
-    stream->Read(&m18, 4);
-    stream->Read(&m1C, 4);
-    stream->Read(&m48, 1);
-    stream->Read(&m49, 1);
-    stream->Read(&m4A, 1);
+    stream->Read(&mWrapS, 4);
+    stream->Read(&mWrapT, 4);
+    stream->Read(&mMinFilter, 4);
+    stream->Read(&mMagFilter, 4);
+    stream->Read(&mLodBias, 4);
+    stream->Read(&mEdgeLod, 1);
+    stream->Read(&mMinLod, 1);
+    stream->Read(&mMaxLod, 1);
     stream->Read(&mPaletteCount, 4);
     u8 b;
     stream->Read(&b, 1);
-    m34 = b;
+    mTlutFormat = b;
     stream->Read(&mPaletteEntries, 4);
     mPaletteStride = (mPaletteEntries * 2 + 0x1F) & ~0x1F;
     stream->Read(&mWidth, 2);
     stream->Read(&mHeight, 2);
-    stream->Read(&m20, 4);
-    stream->Read(&mImageRows, 4);
-    stream->Read(&mImagePitch, 4);
-    mImage = (u8*)heap[1];
-    heap[1] += mImagePitch * mImageRows;
-    stream->Read(mImage, mImagePitch * mImageRows);
+    stream->Read(&mFormat, 4);
+    stream->Read(&mImageCount, 4);
+    stream->Read(&mImageSize, 4);
+    mImages = (u8*)heap[1];
+    heap[1] += mImageSize * mImageCount;
+    stream->Read(mImages, mImageSize * mImageCount);
     if (mPaletteEntries != 0) {
         mPalettes = (u8*)heap[1];
         heap[1] += mPaletteStride * mPaletteCount;
@@ -42,7 +42,7 @@ void TFHNodeTexture::Load(DataStream* stream, u32* heap) {
             stream->Read(mPalettes + mPaletteStride * i, mPaletteEntries * 2);
         }
     }
-    DCStoreRange(mImage, mImagePitch * mImageRows);
+    DCStoreRange(mImages, mImageSize * mImageCount);
     DCStoreRange(mPalettes, mPaletteStride * mPaletteCount);
 }
 

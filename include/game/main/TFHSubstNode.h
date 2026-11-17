@@ -211,17 +211,22 @@ public:
 class TFHSubstNodeTexture : public TFHSubstNodeModel {
 public:
     TFHSubstNodeTexture(TFHNodeTexture* node, u32* heap, TFHModelSubstance* owner)
-        : TFHSubstNodeModel(owner), mNode(node), m3C(0xFFFFFFFF), m40(0xFFFFFFFF) {
+        : TFHSubstNodeModel(owner), mNode(node), mImage(0xFFFFFFFF), mPalette(0xFFFFFFFF) {
         mType = mNode->mType;
         SetReady();
     }
     virtual u32 GetId();
     virtual void Update();
 
+    // Loads image `image` with palette `palette` into texture map `map`
+    // (unk_80049388); the GX objects are rebuilt only when they change.
+    void Load(u32 map, u32 image, u32 palette);
+
     /* 0x0C */ TFHNodeTexture* mNode;
-    /* 0x10 */ u8 _10[0x3C - 0x10];
-    /* 0x3C */ u32 m3C;
-    /* 0x40 */ u32 m40;
+    /* 0x10 */ GXTexObj mTexObj;
+    /* 0x30 */ GXTlutObj mTlutObj;
+    /* 0x3C */ u32 mImage;
+    /* 0x40 */ u32 mPalette;
 };
 
 // Substances of the material nodes. TFHSubstNodeMaterial has no key
