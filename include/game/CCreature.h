@@ -8,6 +8,28 @@ extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 
 class CCreature;
 
+// Parameters of a visual/sound effect started on a creature (0x28 bytes?).
+// Placeholder names.
+struct EffectParam {
+    /* 0x00 */ int mId;
+    /* 0x04 */ s16 unk4;
+    /* 0x08 */ int unk8;
+    /* 0x0C */ int unkC;
+    /* 0x10 */ int unk10;
+    /* 0x14 */ s8 unk14;
+    /* 0x18 */ int unk18;
+    /* 0x1C */ u8 unk1C[0xC]; // size inferred from callers' stack frames
+
+    EffectParam(int id, s8 b) {
+        unk8 = 0xAE;
+        mId = id;
+        unkC = 0;
+        unk10 = 0;
+        unk14 = b;
+        unk18 = 0;
+    }
+};
+
 // Speech/emote balloon over a creature (Balloon.cpp; the 0x1A7 message
 // uses it too). Placeholder names.
 class Balloon {
@@ -60,6 +82,7 @@ public:
     void ToIdleMotion();         // back to the idle motion (fn_3_22E50)
     Balloon* GetBalloon();       // fn_3_1F8FC
     u16 GetId() const { return mId; }
+    void StartEffect(const EffectParam* param); // fn_3_24678
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;
@@ -67,7 +90,7 @@ public:
     }
 
     /* 0x000 */ u16 mId;   // network object ID
-    /* 0x002 */ u8 unk2[2];
+    /* 0x002 */ u16 unk2;  // model/kind (passed to motion lookups)
     /* 0x004 */ u16 mType; // e.g. 0x4011 for the local player kind
     /* 0x006 */ u8 unk6[0x1D];
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
