@@ -90,7 +90,7 @@ def sends():
     out = {}
     for f in sorted(glob.glob(f'{ROOT}/build/GHEE91/client/asm/client/*.s')):
         unit = f.rsplit('/', 1)[1][:-2]
-        for _, (_, body) in functions(open(f).read()).items():
+        for fname, (_, body) in functions(open(f).read()).items():
             li, cur = {}, None
             for l in body:
                 m = re.match(r'li (r\d+), (0x[0-9a-f]+)$', l)
@@ -106,10 +106,46 @@ def sends():
                     cur.append(WRITES[c])
                 elif c == 'NetMsgEnd__Fv' and cur is not None:
                     if cur[0] is not None:
-                        out.setdefault(cur[0], set()).add((', '.join(cur[1:]) or '(empty)', unit))
+                        out.setdefault(cur[0], set()).add((', '.join(cur[1:]) or '(empty)', unit, fname))
                     cur = None
                 li = {}
     return out
+
+
+def client_context(senders):
+    """For each client->host ID: the units that call its sender functions,
+    and whether a sender switches the player to StateCCPWaitMessage (the
+    client then blocks until the host answers)."""
+    import glob
+    calls, waits = {}, set()
+    wait_vt = None
+    texts = [open(f).read() for f in glob.glob(f'{ROOT}/build/GHEE91/client/asm/client/*.s')]
+    for t in texts:
+        m = re.search(r'\.obj (\S+), \w+\n\t\.string "StateCCPWaitMessage"', t)
+        if m:
+            name = m.group(1)
+            for t2 in texts:
+                r = re.search(r'\.obj (\S+), \w+\n\t\.4byte ' + re.escape(name) + r'\n', t2)
+                if r:
+                    for t3 in texts:
+                        v = re.search(r'\.obj (\S+), \w+\n\t\.4byte ' + re.escape(r.group(1)) + r'\n', t3)
+                        if v:
+                            wait_vt = v.group(1)
+    for f in glob.glob(f'{ROOT}/build/GHEE91/client/asm/client/*.s'):
+        unit = f.rsplit('/', 1)[1][:-2]
+        for fname, (_, body) in functions(open(f).read()).items():
+            for l in body:
+                m = re.match(r'bl (\S+)$', l)
+                if m:
+                    calls.setdefault(m.group(1), set()).add(unit)
+            if wait_vt and any(wait_vt + '@l' in l for l in body):
+                waits.add(fname)
+    ctx = {}
+    for mid, entries in senders.items():
+        fns = {e[2] for e in entries}
+        callers = set().union(*(calls.get(fn, set()) for fn in fns)) - {e[1] for e in entries}
+        ctx[mid] = (sorted(callers), any(fn in waits for fn in fns))
+    return ctx
 
 
 def host_sends():
@@ -246,6 +282,7 @@ def main():
     stbl = re.findall(r'\.4byte (\S+)', re.search(r'\.obj ' + g.TABLE + r', \w+\n(.*?)\.endobj', stext, re.S).group(1))
     sunit = server_unit_of()
     senders = sends()
+    cctx = client_context(senders)
     if md:
         print()
         print('## Client -> host')
@@ -254,8 +291,11 @@ def main():
         print('`{kind, reader, handler}` layout; `tools/gen_ps_readers.py --server`).')
         print('"sent from" lists the client units that send the ID with a constant.')
         print()
-        print('| ID | kind | fields | host handler | sent from |')
-        print('|---|---|---|---|---|')
+        print('"waits" marks requests after which the client blocks in')
+        print('`StateCCPWaitMessage` until the host answers: a host must always reply.')
+        print()
+        print('| ID | kind | fields | host handler | sent from (callers) | waits |')
+        print('|---|---|---|---|---|---|')
     for i in range(0, len(stbl), 3):
         mid = 0x100 + i // 3
         reader, handler = stbl[i + 1], stbl[i + 2]
@@ -275,11 +315,15 @@ def main():
         if hs <= 4 and not fields and mid not in senders:
             continue
         h = f'`{handler}` ({hu})' if hs > 4 else '-'
-        snd = ', '.join(sorted({u for _, u in senders.get(mid, ())})) or '-'
+        snd = ', '.join(sorted({e[1] for e in senders.get(mid, ())})) or '-'
+        callers, waits = cctx.get(mid, ([], False))
+        if callers:
+            snd += ' (from ' + ', '.join(callers) + ')'
+        rep = 'yes' if waits else ''
         desc = ', '.join(fields) or '(none)'
         kind = int(stbl[i], 16) >> 24
         if md:
-            print(f'| {mid:#06x} | {kind} | {desc} | {h} | {snd} |')
+            print(f'| {mid:#06x} | {kind} | {desc} | {h} | {snd} | {rep} |')
         else:
             print(f'C->S {mid:#06x} k{kind} {desc} -> {h} [{snd}]')
 
