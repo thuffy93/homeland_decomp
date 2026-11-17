@@ -417,13 +417,36 @@ sockets.
 - `CModeStateInit` waits for the connect sequence (*`NetConnectTask`*) to
   report success or failure.
 
+## Tested against the real client (2026-11-16)
+
+`tools/msserver.py` in WSL, with the English r3 ISO in Dolphin (built-in
+broadband adapter). The master-server host name was replaced in memory with
+the server's IP (a Dolphin patch writing "172.25.235.176" over main.dol
+`0x800E2D10`; the resolver `fn_3_A9C38` accepts dotted IPs without DNS).
+Observed sequence for "search for a Homeland":
+
+1. Connect to port 12417; handshake 0x34/0x35/0x36 succeeds.
+2. `0x7000` (two 4-byte zero blobs), then `0x2009`. The reply's IP and port
+   are the matching server; the client disconnects and reconnects there.
+3. On the second connection: `0x7000`, then login `0x2000` with account
+   `-1` and 16 zero bytes, role 0, version byte 6. The stub's echo reply is
+   accepted.
+4. `0x2002` world-list request (`s16 0, s8 0, ... 06`); the reply plus two
+   `0x2003` entries showed up as selectable worlds.
+5. Choosing a world sends `0x2006` (world ID, token). The reply's address
+   is used for the world-host connection (port 9003), which failed as
+   expected for a fake world, and the client returned to the search screen.
+
+Error codes seen while getting here: **21000** (internal 1000, host name
+could not be resolved) and **9989** (10000 + AVE-TCP error -11, the
+connection broke; here because the 0x2009 reply pointed at a dead address).
+The display code is `20000 + n` for n >= 1000 and `10000 + n` for the
+library's negative codes (`fn_3_3308`).
+
 ## Open questions
 
-- Not yet tested against a real client: `tools/msserver.py` implements the
-  protocol as read from the code. The Blowfish core matches the standard
-  test vectors, and the tables, half-word byte swap, padding and checksum
-  were each checked against the assembly, but nothing has talked to a
-  GameCube yet.
+- Hosting through the stub (0x2001 registration from a real host, and a
+  client joining it on port 9003) is untested.
 - Login reply semantics (the meaning of the s32, the 16-byte block and the
   two strings), and the result codes the client accepts.
 - 0x2004, 0x2005, 0x2007-0x2009, 0x200F-0x2016, 0x201B and 0x701D: field
