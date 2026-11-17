@@ -89,6 +89,7 @@ class Balloon {
 public:
     void Set(const void* message);
     void Say(const void* name); // fn_3_B634 (placeholder)
+    void Clear();               // fn_3_8CAC (placeholder)
 };
 
 // Text shown floating over a creature (creature+0x24C; also used by the
@@ -100,6 +101,7 @@ public:
     void Show(const char* text, const u32* color);
     void ShowNumber(int value, int kind); // fn_3_73A48 (placeholder)
     void ShowParam(const char* text, const u32* color); // fn_3_73860 (placeholder)
+    void Clear();                                       // fn_3_73730 (placeholder)
     void ShowParamColored(const char* const& text, const u32& color) {
         unk90 = 0;
         u32 c = color;
@@ -232,7 +234,9 @@ public:
     /* 0x03C */ s16 mWarpCount; // non-zero while warping (placeholder)
     /* 0x03E */ u8 unk3E[2];
     /* 0x040 */ u8 mBlockLevel; // set by MotionStateCCFeatBlock (1-6)
-    /* 0x041 */ u8 unk41[9];
+    /* 0x041 */ u8 unk41[7];
+    /* 0x048 */ u8 unk48;
+    /* 0x049 */ u8 unk49;
     /* 0x04A */ s8 unk4A;
     /* 0x04B */ u8 unk4B[5];
     /* 0x050 */ f32 mFacing;

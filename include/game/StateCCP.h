@@ -28,6 +28,10 @@ inline u8 PadCancelHeld(PlayerPad* pad) {
     return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 9) & 1 : 0;
 }
 
+inline u8 PadConfirmHeld(PlayerPad* pad) {
+    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 8) & 1 : 0;
+}
+
 inline u8 PadAnyFaceHeld(PlayerPad* pad) {
     return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons & 0xF) != 0 : 0;
 }
