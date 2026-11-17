@@ -38,6 +38,7 @@ public:
     void ReturnToNormal(); // back to StateCCPNormal (fn_3_1C1EC)
     u8 CanStartTalk();     // CMyPlayer_2 fn_3_2D4D8
     void StartTalk();      // opens the keyboard for a chat line (fn_3_2D510)
+    void CancelInput();    // fn_3_33EA4, in CPlayer.cpp (placeholder)
 
     /* 0x3AC */ u8 unk3AC[0x6C];
     /* 0x418 */ PlayerPad mPad;

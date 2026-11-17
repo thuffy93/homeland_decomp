@@ -258,6 +258,20 @@ public:
     virtual void V5C();
     virtual void V60();
     virtual u8 IsAlly(CCreature* other);        // slot 0x64 (placeholder)
+    virtual void V68();
+    virtual void V6C();
+    virtual void V70();
+    virtual void V74();
+    virtual void V78();
+    virtual void V7C();
+    virtual void V80();
+    virtual void V84();
+    virtual void V88();
+    virtual void V8C();
+    virtual void V90();
+    virtual void V94();
+    virtual void V98();
+    virtual void SetControl(int a, int b, int c, int d); // slot 0x9C (placeholder)
     /* 0x058 */ CreatureReaction mReaction;
     /* 0x088 */ CreatureMover mMover;
     /* 0x089 */ u8 unk89[0x19];
