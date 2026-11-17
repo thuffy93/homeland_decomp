@@ -190,6 +190,9 @@ public:
     f32 GroundHeight();                         // fn_3_20F44 (placeholder)
     void PlayLoopMotion(int motion);            // fn_3_20D28 (placeholder)
     f32 GroundY();                              // fn_3_211B8 (placeholder)
+    void ResetModel();                          // fn_3_216C4 (placeholder)
+    void EndMotion(int a);                      // fn_3_22DC4 (placeholder)
+    void SetPart(int slot, int part);           // fn_3_354E0 (placeholder)
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;

@@ -89,6 +89,10 @@ public:
             f32 mFacing;
         } mFace;
         ActionMove mMove; // kind 0x2B
+        struct {
+            u8 mParts[4]; // model parts to restore
+            s8 mRevert;
+        } mDisguise;
         u8 mRaw[0x14];
     };
 };
