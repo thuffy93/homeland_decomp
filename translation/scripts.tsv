@@ -78,7 +78,7 @@ script	offset	text
 00086	0x461	Done.{FE:05}\nEverything is back to normal.▼
 00086	0x484	An explanation? Then
 00086	0x49d	\nplease take this Quester Book.▼
-00086	0x4fe	In ｻSolo Adventureｰ you become a\nQuester, a champion of justice, and\nadventure through the world of Endeparna.
+00086	0x4fe	In ｻSolo Adventureｰ you become a\nQuester, a champion of justice, and\nexplore the world of Endeparna.
 00086	0x565	All over Endeparna,\nall sorts of incidents are happening.\nQuesters listen closely to what people say\nand solve these incidents one by one.
 00086	0x5f8	As you travel the world solving\nall kinds of incidents, at some point\nyou may run into a big incident.
 00086	0x66a	Once you safely solve that big incident,\nyour duty as a Quester is fulfilled\nand the adventure comes to an end.
@@ -282,7 +282,7 @@ script	offset	text
 00086	0x42b6	Closet
 00086	0x4962	A book you received from the Big God.\nIt seems to be about the era 100 years\nago, when the Demon King was around.
 00086	0x49cf	You can't read it\nwhile transformed.
-00086	0x49f1	"The Tale of the Demon King and the Hero"
+00086	0x49f1	"Tale of the Demon King and the Hero"
 00086	0x4a12	Continue reading
 00086	0x4a21	Read from the start
 00086	0x4a36	Stop
@@ -1335,7 +1335,7 @@ script	offset	text
 14753	0x6e77	For gear changed by next meeting
 14753	0x6ea4	For gear removed by next meeting
 14753	0x6ecb	How was it? My skill
-14753	0x6ee4	/If you've got no business, don't talk to me
+14753	0x6ee4	/No business? Then don't talk to me
 14753	0x6efc	Sorry, I'm escorting someone else now
 14753	0x6f1f	/Let me join you
 14753	0x6f31	What do you want to do?
@@ -1688,7 +1688,7 @@ script	offset	text
 14754	0x1d57	!
 14754	0x1d60	!! A Moving Finale !!
 14754	0x1d79	 points: 
-14754	0x1d86	And so the Warring Age came to a close...
+14754	0x1d86	And so the Warring Age came to an end...
 14754	0x1daf	"Unification Era" is now playable
 14754	0x1de0	Demon Sanctum
 14754	0x1def	 was turned into a Dracro!
@@ -2285,7 +2285,7 @@ script	offset	text
 14754	0x566e	The Half-Read Book
 14754	0x567b	Il's Wings Restored
 14754	0x568c	Change Clear Points stock
-14754	0x56a7	Paradaika people's remaining Clear Points
+14754	0x56a7	Paradaika folk's remaining Clear Points
 14754	0x56ca	Return the Mirror
 14754	0x56d5	Defeat Draora
 14754	0x56e2	Step 1: Got favorite food from Clotz woman C
@@ -2392,7 +2392,7 @@ script	offset	text
 14754	0x60d9	(Test) Isaku buyback item stock 1: 
 14754	0x6106	Showed "Cure-All" to Heko: 
 00041	0x0	Snacks are lined up here.
-00041	0x1a	A potted plant you've been raising with care.
+00041	0x1a	A potted plant you've raised with care.
 00041	0x41	Nobody seems to be here right now.
 00041	0x60	A finished jigsaw puzzle is on display.
 00041	0x8f	A poster you drew at school a while ago.
@@ -2989,7 +2989,7 @@ script	offset	text
 00342	0x218d	\nHmmmm... It's a mystery...▼
 00342	0x21a7	While I was thinking it over,\nmy body started feeling\nbetter somehow!▼
 00342	0x21f2	\nThey say thinking too much\nis bad for you, but\nit's pretty good, actually!▼
-00342	0x222d	You feel a breeze coming from the opening.
+00342	0x222d	You feel a breeze from the opening.
 00342	0x2252	But it seems there is nothing inside.
 00342	0x2277	Hi-yaah!
 00342	0x228f	Hup-pa!!
@@ -3034,7 +3034,7 @@ script	offset	text
 00342	0x284f	You lose, mister!▼
 00342	0x2869	You lose, miss!▼
 00342	0x2883	"Welcome to Clotz Village!"
-00342	0x28a1	There is a well.\nIt's a deep well with no bottom in sight.
+00342	0x28a1	There is a well.\nA deep well with no bottom in sight.
 00342	0x28d4	"Inn this way"\n"Tired? Come on in!"
 00342	0x290b	"Clotz Shop"
 00342	0x2922	A strange mushroom you've never seen.
@@ -3323,7 +3323,7 @@ script	offset	text
 00488	0x1e68	\nMe, my body's so sluggish\nit's hard just\nstandin' here...▼
 00488	0x1ea6	I hear you kids pulled off\nsomethin' amazin', ya see.▼
 00488	0x1ee1	\nAh, I miss the days when\nyou were wearin' rags...▼
-00488	0x1f15	You feel a breeze coming from the opening.
+00488	0x1f15	You feel a breeze from the opening.
 00488	0x1f3a	But it seems there is nothing inside.
 00488	0x1f5f	Hi-yaah!
 00488	0x1f77	Hup-pa!!
@@ -3363,7 +3363,7 @@ script	offset	text
 00488	0x2474	\nWell then, call\nme again sometime!▼
 00488	0x2494	Clotz Village
 00488	0x24a1	"Welcome to Clotz Village!"
-00488	0x24bf	There is a well.\nIt's a deep well with no bottom in sight.
+00488	0x24bf	There is a well.\nA deep well with no bottom in sight.
 00488	0x24f2	"Inn this way"\n"Tired? Come on in!"
 00488	0x2529	"Clotz Shop"
 00488	0x2540	A strange mushroom you've never seen.
@@ -3923,7 +3923,7 @@ script	offset	text
 01504	0x833	Scenario counter up: after "Wake in Wish Valley"
 01504	0x863	Kanel Rainbow
 11835	0x1	Lukist
-11835	0xa	This is a tale of the Demon King and the Hero...
+11835	0xa	A tale of the Demon King and the Hero...
 11835	0x32	A story from long, long ago.
 11835	0x50	But what if the hero
 11835	0x66	had been you...?
@@ -4692,7 +4692,7 @@ script	offset	text
 01898	0x35cb	\nThat's good, that's good.\nWhat a relief~...▼
 01898	0x3601	I heard it\non the grapevine~...▼
 01898	0x3630	\nSeems somethin' baaad\nis happenin'~...▼
-01898	0x3667	You feel a breeze coming from the opening.
+01898	0x3667	You feel a breeze from the opening.
 01898	0x368c	But it seems there is nothing inside.
 01898	0x36b1	Hi-yaah!
 01898	0x36c9	Hup-pa!!
@@ -5838,7 +5838,7 @@ script	offset	text
 02771	0x1b3e	My sweet Keel...
 02771	0x1b52	Why do you interfere...
 02771	0x1b66	Hahahaha...
-02771	0x1b7e	You feel a breeze coming from the opening.
+02771	0x1b7e	You feel a breeze from the opening.
 02771	0x1ba3	But it seems there is nothing inside.
 02771	0x1bc8	Hi-yaah!
 02771	0x1be0	Hup-pa!!
@@ -5885,7 +5885,7 @@ script	offset	text
 02771	0x21c1	"Moon House"
 02771	0x21d0	"Time House"
 02771	0x21df	"Rainbow House"\nThe road between Uru and Kanel
-02771	0x2209	It looks like a pedestal for placing something.
+02771	0x2209	It looks like a pedestal for something.
 02771	0x2230	A pedestal for the ritual mirror.
 02771	0x2259	There's a mysterious altar.
 02771	0x2277	There's a hexagonal hollow in the door.
@@ -5894,7 +5894,7 @@ script	offset	text
 02771	0x22ee	A strange power seems to keep you\nfrom leaving the village.
 02771	0x2323	It's very quiet.
 02771	0x233a	You hear whispering from somewhere.\nIt seems to be coming from inside this house.
-02771	0x2395	There's a window big enough to climb through.
+02771	0x2395	There's a window you could climb through.
 02771	0x23bf	Only friends allowed...▼
 02771	0x23e6	Pococha
 02771	0x23ef	Is that you?▼
@@ -5970,9 +5970,9 @@ script	offset	text
 02771	0x2d22	Pococha: reached unintended path Err00
 02771	0x2d4e	All right!▽
 02771	0x2d57	 Get in!▼
-02771	0x2d63	They say that God made everything in this\nvillage - us, the grass, the flowers, the flow\nof time and the flow of the wind.▼
+02771	0x2d63	They say God made everything in this village\n- us, the grass, the flowers, the flow of\ntime and the flow of the wind.▼
 02771	0x2de9	The grown-ups always said that when God gets\nangry, disaster falls on the village.▼
-02771	0x2e43	Lately monsters have started showing up here,\nand the grown-ups say, "It's proof that\nGod is angry."▼
+02771	0x2e43	Lately monsters keep showing up here,\nand the grown-ups say, "It's proof that\nGod is angry."▼
 02771	0x2ec3	So everyone's been praying together\nto calm God's anger.▼
 02771	0x2f14	But those prayers are really fishy.▼
 02771	0x2f45	They pray to a holy mirror, but it looks\nlike the mirror is sucking something\nout of them.▼
@@ -6360,7 +6360,7 @@ script	offset	text
 03198	0x148	My sweet Keel...
 03198	0x15c	Why do you interfere...
 03198	0x170	Hahahaha...
-03198	0x188	Round 2: after "Got Real Mirror" (success)
+03198	0x188	Round 2: after "Got Real Mirror" (OK)
 03198	0x1af	It's empty now
 03198	0x1be	 found!
 03198	0x1cb	Guard
@@ -6874,7 +6874,7 @@ script	offset	text
 03668	0x2bdb	A rock with strange markings.
 03668	0x2bf7	Looks like wind power could move this.
 03668	0x2c23	It seems to have some special mechanism.
-03668	0x2c4d	You feel a breeze coming from the opening.
+03668	0x2c4d	You feel a breeze from the opening.
 03668	0x2c72	But it seems there is nothing inside.
 03668	0x2c97	Hi-yaah!
 03668	0x2caf	Hup-pa!!
@@ -8009,7 +8009,7 @@ script	offset	text
 04294	0x2528	*Blush*▼
 04294	0x2531	I've decided to\nlive a long life...▼
 04294	0x2553	\nFor Boen's sake, too...▽
-04294	0x256d	You feel a breeze coming from the opening.
+04294	0x256d	You feel a breeze from the opening.
 04294	0x2592	But it seems there is nothing inside.
 04294	0x25b7	Hi-yaah!
 04294	0x25cf	Hup-pa!!
@@ -8075,7 +8075,7 @@ script	offset	text
 04294	0x2e11	 quietly listened to the crack.
 04294	0x2e38	Faint bug chirps can be heard.
 04294	0x2e5f	The Echo Shell already seems\nto remember the water sound.
-04294	0x2e99	The Echo Shell memorized the water sound!
+04294	0x2e99	The Echo Shell recorded the water sound!
 04294	0x2ec2	The Echo Shell already seems\nto remember the bug chirps.
 04294	0x2f00	The Echo Shell memorized the bug chirps!
 04294	0x2f29	genID check: else branch taken
@@ -8107,7 +8107,7 @@ script	offset	text
 04628	0x1e9	I had a dream that lots\nof travelers came to\nvisit Clotz Village.▼
 04628	0x22c	\nMaybe that day\nwill come someday.▼
 04628	0x26a	 quietly listened to the traveler.
-04628	0x293	Faint snoring can be heard from the traveler.
+04628	0x293	You hear faint snoring from the traveler.
 04628	0x2bf	The Echo Shell already seems\nto remember the snoring.
 04628	0x2f5	The Echo Shell memorized the snoring!
 04748	0x0	Perijit
@@ -8491,7 +8491,7 @@ script	offset	text
 05181	0x290a	Try playing the pipe organ?
 05181	0x292e	You couldn't play it well.
 05181	0x2948	A sad melody is playing.
-05181	0x2994	Long, long ago, when all this\nwas wasteland as far as the eye could see▼
+05181	0x2994	Long, long ago, when all this\nwas wasteland as far as you could see▼
 05181	0x29d3	\na band of musicians appeared\nfrom out of nowhere...▼
 05181	0x2a05	\nThat's our ancestors I'm talking about.▼
 05181	0x2a2c	\nThe band built a giant organ\nin the town and kept playing\nbeautiful music on it...▼
@@ -9141,9 +9141,9 @@ script	offset	text
 06026	0x295	Somebody help meee!!▼
 06026	0x2b1	Scenario counter up: after "Dota in Danger"
 06026	0x2d9	Luki has not been created
-06026	0x2f2	Monster 00 surrounding Dota was not created
-06026	0x31d	Monster 01 surrounding Dota was not created
-06026	0x348	Monster 02 surrounding Dota was not created
+06026	0x2f2	Monster 00 around Dota was not created
+06026	0x31d	Monster 01 around Dota was not created
+06026	0x348	Monster 02 around Dota was not created
 06026	0x3f2	Thank you so much!▼
 06026	0x42c	ｼMy name is Dota.▼
 06026	0x447	Dota
@@ -9701,7 +9701,7 @@ script	offset	text
 08189	0x1771	So I made a wish
 08189	0x178c	to the king before me...
 08189	0x1799	I begged him for one last bit
-08189	0x17b3	of strength to drive the monsters away...
+08189	0x17b3	of strength to drive monsters away...
 08189	0x17d7	And then a miracle happened...
 08189	0x17f4	What little remained
 08189	0x1810	of my soul became one
@@ -9829,7 +9829,7 @@ script	offset	text
 08285	0x10b7	BEGONE...
 08285	0x10c4	PERISH...
 08285	0x10d1	Dark Soldier
-08285	0x10dc	You feel a breeze coming from the opening.
+08285	0x10dc	You feel a breeze from the opening.
 08285	0x1101	But it seems there is nothing inside.
 08285	0x1126	Hi-yaah!
 08285	0x113e	Hup-pa!!
@@ -10121,7 +10121,7 @@ script	offset	text
 00280	0x1b	) Second Play
 00343	0x1b	) Second Play
 00422	0x1b	) First Play
-00423	0x0	∇You gave a festival flyer to a townsperson!
+00423	0x0	∇Gave a festival flyer to a townsperson!
 00423	0x29	Morbon
 00423	0x3f	Pleeease sell it to me~.
 00423	0x52	I'm begging you~.
@@ -10298,7 +10298,7 @@ script	offset	text
 00423	0x247b	...mumble...\nwhere was I...reading...?▼
 00423	0x24a9	...mumble...\nwhere's...the book...mumble.▼
 00423	0x24d5	There's a book at your feet. Pick it up?
-00423	0x2504	Your bag is full, so you couldn't take it.
+00423	0x2504	Your bag is full; you couldn't take it.
 00423	0x2529	Hack
 00423	0x2530	They say a Quester used a\nstrange pot to save someone\nfrom the bottom of the spring.▼
 00423	0x2582	\nIf I'd known that pot had\nthat kind of power,\nI would've saved him!▼
@@ -10693,7 +10693,7 @@ script	offset	text
 00863	0x75	Gueh...
 00863	0x80	Gugiii...
 00863	0x8b	Gegyagya!
-00863	0x9a	Say the password and return to the Sanctuary?
+00863	0x9a	Say the password and go to the Sanctuary?
 00863	0xc7	You sense something evil...
 00863	0xf0	Nothing happened.
 00863	0x10a	∇Whale Isle appeared on the Clotz Plains!
@@ -10768,7 +10768,7 @@ script	offset	text
 01083	0x404	The pot drank lots of water\nand looks satisfied.
 01083	0x44d	∇The Pure Spring dried up!
 01107	0x1b	) First Play
-01108	0x0	∇You gave a festival flyer to a townsperson!
+01108	0x0	∇Gave a festival flyer to a townsperson!
 01108	0x29	Morbon
 01108	0x3f	Pleeease sell it to me~.
 01108	0x52	I'm begging you~.
@@ -10848,7 +10848,7 @@ script	offset	text
 01108	0x1011	Here's a little\nsomething as thanks.▼
 01108	0x1036	Whoops, no time to waste.\nI'm meeting someone at\nthe Uru Ruins.▼
 01108	0x1085	\nSee you.\nThanks again, really!▼
-01108	0x10ab	∇Rescued Morbon from the bottom of the spring!
+01108	0x10ab	∇Rescued Morbon from the spring's bottom!
 01134	0x1b	) Second Play
 01200	0x0	Pyah!?
 01200	0xb	Pip!
@@ -10972,7 +10972,7 @@ script	offset	text
 01316	0x407	Okay.\nMe sing with heart.▼
 01316	0x429	You healed?\nYou come back again.▼
 01316	0x451	You come back.▼
-01316	0x465	You feel a breeze coming from the opening.
+01316	0x465	You feel a breeze from the opening.
 01316	0x48a	But it seems there is nothing inside.
 01316	0x4af	Hi-yaah!
 01316	0x4c7	Hup-pa!!
@@ -11193,7 +11193,7 @@ script	offset	text
 01380	0x220	You who seek the Underworld gate:\noffer the blood of devil, king,\nand gecko unto my chalice.
 01380	0x284	Enter the ｻUnderworld Woodsｰ?
 01380	0x2a6	My chalice is filled with blood.\nO fearless fool, the gate to\nthe Underworld now opens.
-01380	0x30b	The Underworld Woods on Kanel Peninsula opened!
+01380	0x30b	Kanel Peninsula's Underworld Woods opened!
 01455	0x0	Chee?!
 01455	0x9	Chee?
 01455	0x10	Cheee
@@ -11233,7 +11233,7 @@ script	offset	text
 01455	0x422	 Bol. Will you sell it?
 01455	0x436	Ace Essence Shop
 01455	0x44f	Ace! Ace!\nGot ｻAce Essenceｰ here~!
-01455	0x483	Say the password and return to the Sanctuary?
+01455	0x483	Say the password and go to the Sanctuary?
 01455	0x4b0	You sense something evil...
 01455	0x4d9	Nothing happened.
 01505	0x0	Elder
@@ -12649,7 +12649,7 @@ script	offset	text
 02358	0x243	?\nTake it?
 02358	0x257	H-{FE:05}hey! You there!▼
 02358	0x26c	Mumble mumble...\nThief...▼
-02358	0x28e	Your bag is full, so you couldn't take it.
+02358	0x28e	Your bag is full; you couldn't take it.
 02391	0x0	Henne
 02391	0x7	...I'm sorry, but...\nit's...too late...\n...mumble...▼
 02391	0x4b	A forbidden place.▼
@@ -12699,7 +12699,7 @@ script	offset	text
 02430	0x44b	Hm? You're looking\nfor Donsaku?▼
 02430	0x470	\nYes, Donsaku definitely\ncame to the library.▼
 02430	0x4ab	\nBut after reading a while,\nhe headed toward the\nｻMystery Clubｰ.▼
-02430	0x4f8	∇Found a clue to the lost boy at the library!
+02430	0x4f8	∇Found a lost-child clue at the library!
 02430	0x520	Oh, Jet Delivery!\nThanks for coming.▼
 02430	0x551	■\nYes.\n
 02430	0x55c	Signed for.▼
@@ -13313,7 +13313,7 @@ script	offset	text
 02856	0xb36	The Land Capsule holds\nthe memories of the\nworld of Paradaika.▼
 02856	0xb7e	\nIf it's used, this world\nwill turn into\nParadaika...▼
 02856	0xbc1	\nPlease, stop the\nSquid King's rampage!▼
-02856	0xbf4	∇You gave a festival flyer to a townsperson!
+02856	0xbf4	∇Gave a festival flyer to a townsperson!
 02856	0xc1d	Morbon
 02856	0xc33	Pleeease sell it to me~.
 02856	0xc46	I'm begging you~.
@@ -15049,7 +15049,7 @@ script	offset	text
 03581	0x50d	A doll...?▼
 03581	0x520	\nI get it, it's because\nBig Bro and Bagel took this...▼
 03581	0x553	\nIf we return it to the shrine,\nmaybe he'll be forgiven!▼
-03581	0x57e	Say the password and return to the Sanctuary?
+03581	0x57e	Say the password and go to the Sanctuary?
 03581	0x5ab	You sense something evil...
 03581	0x5d4	Nothing happened.
 03581	0x618	Oh, Quester!\nThe shrine is in the back.▼
@@ -15120,7 +15120,7 @@ script	offset	text
 03633	0x8bc	Woof...
 03633	0x8c7	Grrr...
 03633	0x8d0	Aaa... Eh...\nGulll...!▼
-03633	0x8fa	∇Defeated the monster at the Friendship Shrine!
+03633	0x8fa	∇Defeated the Friendship Shrine monster!
 03633	0x923	It looks like a place for offerings.
 03633	0x946	A doll has been offered here.
 03633	0x962	You put the doll back.
@@ -15196,7 +15196,7 @@ script	offset	text
 03723	0x38b	What a pickle. I run the item\nshop over in Kiro, you know.▼
 03723	0x3c6	\nI came here to stock up\non goods, but I've been\nstuck ever since. Sheesh.▼
 03723	0x40f	A forbidden place.▼
-03723	0x422	∇You gave a festival flyer to a townsperson!
+03723	0x422	∇Gave a festival flyer to a townsperson!
 03723	0x44b	Morbon
 03723	0x461	Pleeease sell it to me~.
 03723	0x474	I'm begging you~.
@@ -16063,10 +16063,10 @@ script	offset	text
 04260	0x126c	Thanks so much!▼
 04260	0x1281	This is the last gift\nthis time around.▼
 04260	0x12b0	\nThanks to everyone, I\ncollected a whole bunch.\nThanks so much!▼
-04260	0x12f7	∇All the Gifts of the Wind have been collected!
+04260	0x12f7	∇All the Gifts of the Wind were collected!
 04295	0x1b	) Second Play
 04439	0x1b	) First Play
-04440	0x0	∇You gave a festival flyer to a townsperson!
+04440	0x0	∇Gave a festival flyer to a townsperson!
 04440	0x29	Tick
 04440	0x41	Sooo junky!
 04440	0x50	You're not getting this one!
@@ -16624,7 +16624,7 @@ script	offset	text
 04629	0x8c0	Use that as a clue\nto find the real culprit!\nPlease, I'm begging you!▼
 04629	0x908	I got out of jail\nall thanks to\nthe Quester.▼
 04629	0x949	Oh. Thank you for\nyour help that time.▼
-04629	0x970	∇You gave a festival flyer to a townsperson!
+04629	0x970	∇Gave a festival flyer to a townsperson!
 04629	0x999	Morbon
 04629	0x9af	Pleeease sell it to me~.
 04629	0x9c2	I'm begging you~.
@@ -17062,7 +17062,7 @@ script	offset	text
 04970	0x340	 gently put an ear to the brazier.
 04970	0x367	A faint sound comes from the brazier.
 04970	0x38f	The Echo Shell seems to already\nremember the sound of fire.
-04970	0x3cb	The Echo Shell memorized the sound of fire!
+04970	0x3cb	The Echo Shell recorded the sound of fire!
 04971	0x0	Oh-Yeah
 04971	0xb	I was renting a room in\nthe building next door\nto a man named Banaba...▼
 04971	0x58	\nHe brought in something\nweird, and now it's a\nhaunted mansion!▼
@@ -17170,8 +17170,8 @@ script	offset	text
 05105	0x26e	 gently put an ear to the music box.
 05105	0x299	A faint sound comes from the music box.
 05105	0x2c5	The Echo Shell seems to already\nremember the music box's sound.
-05105	0x305	The Echo Shell memorized the music box's sound!
-05106	0x0	∇You gave a festival flyer to a townsperson!
+05105	0x305	The Echo Shell recorded the music box's sound!
+05106	0x0	∇Gave a festival flyer to a townsperson!
 05106	0x29	Tick
 05106	0x41	Sooo junky!
 05106	0x50	You're not getting this one!
@@ -17360,7 +17360,7 @@ script	offset	text
 05182	0x486	...sniff, sniff...\nI want to see my son...\nOh, Keel...▼
 05182	0x4c3	Please! Bring my son...{FE:0A}\nｻKeelｰ's soul\nhere to me.▼
 05182	0x514	\nThen with the Mugenso's\npower, ｻKeelｰ and I can\ngo to the other world.▼
-05182	0x56c	∇You gave a festival flyer to a townsperson!
+05182	0x56c	∇Gave a festival flyer to a townsperson!
 05182	0x595	Tick
 05182	0x5a5	Sooo junky!
 05182	0x5b4	You're not getting this one!
@@ -17495,11 +17495,11 @@ script	offset	text
 05182	0x1eab	 The Demon King's\nback, and it's a disaster!▼
 05182	0x1eda	\nLooks like he's getting ready\nto take over the world deep\ninside ｻKiro Mineｰ.▼
 05182	0x1f28	\nIf we don't beat him soon,\nsomething terrible\nis gonna happen!▼
-05182	0x1f69	You already have one, so you don't need it.
+05182	0x1f69	You already have one; you don't need it.
 05182	0x1f94	You need 2 free inventory slots.
 05182	0x1fcb	∇An evil spirit appeared in Mugenso Cave!
 05182	0x1ffd	Will you accept this amber?
-05182	0x201b	Your bag is full, so you couldn't take it.
+05182	0x201b	Your bag is full; you couldn't take it.
 05182	0x2040	It's giving off an eerie light...!
 05182	0x208c	...Hand over the Demon King Amber!{FE:28}\nI need that gem's\nmagic power!▼
 05182	0x20e2	Then bring us\nsomething silly!▼
@@ -17552,7 +17552,7 @@ script	offset	text
 05182	0x2b06	 handed out!
 05182	0x2b16	 couldn't be carried.
 05182	0x2b35	Kiro Town Chapel
-05182	0x2b49	∇All the Soul Fragments have been gathered!
+05182	0x2b49	∇All the Soul Fragments were gathered!
 05182	0x2b8b	...Oh!{FE:1E}\nAt last, all of\nhis soul is together!▼
 05182	0x2bcb	I'm so glad...▼
 05182	0x2be0	\nNow then, let us\nhead to\nMugenso Cave.▼
@@ -17665,7 +17665,7 @@ script	offset	text
 05304	0x44c	!
 05304	0x451	That's the last Soul Fragment!
 05304	0x46f	Your inventory was full, so\nthe soul you caught got away!
-05304	0x4b9	Say the password and return to the Sanctuary?
+05304	0x4b9	Say the password and go to the Sanctuary?
 05304	0x4e6	You sense something evil...
 05304	0x50f	Nothing happened.
 05304	0x529	∇The Demon King was revived in Kiro Mine!
@@ -17979,7 +17979,7 @@ script	offset	text
 05414	0x20d	Help me!!
 05414	0x21c	No no!
 05414	0x227	Hup!
-05414	0x230	∇You gave a festival flyer to a townsperson!
+05414	0x230	∇Gave a festival flyer to a townsperson!
 05414	0x259	Tick
 05414	0x271	Sooo junky!
 05414	0x280	You're not getting this one!
@@ -18246,7 +18246,7 @@ script	offset	text
 05910	0x529	Ah!
 05910	0x52e	Yah... huh?
 05910	0x53c	Yah!
-05910	0x543	∇You gave a festival flyer to a townsperson!
+05910	0x543	∇Gave a festival flyer to a townsperson!
 05910	0x56c	Bakura
 05910	0x58c	Ha ha ha!!
 05910	0x5b4	...Heh heh...▽
@@ -18769,7 +18769,7 @@ script	offset	text
 05910	0x6c4c	I wonder if they still\nhaven't cleared\nthe landslide.▼
 05910	0x6c7c	\n...Huh?\nA man wearing a hood?▼
 05910	0x6ca5	\nNope.\nI don't think anyone\nlike that came by here...▼
-05910	0x6ce3	Say the password and return to the Sanctuary?
+05910	0x6ce3	Say the password and go to the Sanctuary?
 05910	0x6d10	You sense something evil...
 05910	0x6d39	Nothing happened.
 05910	0x6d53	"Healer"
@@ -20035,7 +20035,7 @@ script	offset	text
 06513	0x36c	had offered me Tomachus...
 06513	0x386	With my power, freshly awakened,
 06513	0x3a9	it seems I cannot summon them all.
-06513	0x3d3	Sorry, but some of you will have to miss out...
+06513	0x3d3	Sorry, but some of you will have to give up...
 06513	0x402	Now then, I shall grant a reward.
 06513	0x41f	Come to my sacred ground!
 06513	0x440	∇ Too weak to do it now. To Dracro:\n     ...Sorry... (from the Dracro King)
@@ -20371,7 +20371,7 @@ script	offset	text
 06577	0x314e	Go to the Dream World?
 06577	0x316a	Go up to Quester Park?
 06577	0x31c7	Aprikant
-06577	0x31d4	Say the password and return to the Sanctuary?
+06577	0x31d4	Say the password and go to the Sanctuary?
 06577	0x3201	You sense something evil...
 06577	0x322a	Nothing happened.
 06577	0x3244	It's too dark to read well.
@@ -20518,7 +20518,7 @@ script	offset	text
 06653	0xbbc	!
 06653	0xbc1	That's the last Soul Fragment!
 06653	0xbdf	Your inventory was full, so\nthe soul you caught got away!
-06653	0xc29	Say the password and return to the Sanctuary?
+06653	0xc29	Say the password and go to the Sanctuary?
 06653	0xc56	You sense something evil...
 06653	0xc7f	Nothing happened.
 06653	0xc99	It's dark and dangerous ahead!
@@ -20538,10 +20538,10 @@ script	offset	text
 06713	0x1e6	Something seems to have been displayed.
 06713	0x204	The ｻRoyal Swordｰ is enshrined here.\nTake it?
 06713	0x237	It's already been taken.
-06713	0x24d	A mysterious power keeps you from taking it!
+06713	0x24d	A mysterious power stops you taking it!
 06713	0x292	Return the ｻRoyal Shieldｰ?
 06713	0x2b4	The ｻRoyal Shieldｰ is enshrined here.\nTake it?
-06713	0x2e7	A mysterious power stops you from taking it!
+06713	0x2e7	A strange power stops you taking it!
 06753	0x1b	) First Play
 06754	0x0	Pyah!?
 06754	0xb	Pip!
@@ -20702,7 +20702,7 @@ script	offset	text
 06859	0xc23	Brodin
 06859	0xc2e	Ah!\nYou're a Quester, right?▼
 06859	0xc4d	\nDid you bring me\nthe ｻMagic Essenceｰ?▼
-06859	0xc78	∇You gave a festival flyer to a townsperson!
+06859	0xc78	∇Gave a festival flyer to a townsperson!
 06859	0xca1	Brocco
 06859	0xcc9	Please, I'm counting on you!
 06859	0xcdc	Ikatchi...\nI hope he's okay...▼
@@ -21265,7 +21265,7 @@ script	offset	text
 06928	0xaf6	Red!\nWhat are we gonna do about him!▼
 06928	0xb19	Looks like monsters\ndon't show up when\nsomeone's nearby.▼
 06928	0xb51	\nRather than waiting where\nmonsters might pop up,\nit's better to stay away!▼
-06928	0xba4	∇You gave a festival flyer to a townsperson!
+06928	0xba4	∇Gave a festival flyer to a townsperson!
 06928	0xbcd	Brocco
 06928	0xbf5	Please, I'm counting on you!
 06928	0xc08	Ikatchi...\nI hope he's okay...▼
@@ -21671,7 +21671,7 @@ script	offset	text
 06966	0xd73	Oh no!\nLord Ashipai's\nbeen taken away!
 06966	0xda7	\nThat Surumezo! He must\nhave headed for\nthe Main Bridge.▼
 06966	0xdea	\nPlease, Quester!\nStop Surumezo... no,\nstop the Squid King!▼
-06966	0xe37	∇You gave a festival flyer to a townsperson!
+06966	0xe37	∇Gave a festival flyer to a townsperson!
 06966	0xe60	Toitoi
 06966	0xe77	Please, I'm counting on you!
 06966	0xe8a	...Mmf...I'm so glad.\nIkatchi...mmf...▼
@@ -21727,7 +21727,7 @@ script	offset	text
 06966	0x18c0	Ah, that's...▼
 06966	0x18d0	Everything awful that\nhappened to Ikatchi was\nall this guy's fault.▼
 07022	0x1b	) First Play
-07023	0x0	∇You gave a festival flyer to a townsperson!
+07023	0x0	∇Gave a festival flyer to a townsperson!
 07023	0x29	Brocco
 07023	0x51	Please, I'm counting on you!
 07023	0x64	Ikatchi...\nI hope he's okay...▼
@@ -22413,7 +22413,7 @@ script	offset	text
 07114	0xc99	I knew it...\nEveryone always\nforgets about me...▼
 07114	0xcdb	Rats...!\nThat stupid ladybug!\nYou'll pay for this!▼
 07114	0xd10	\nI'm never, ever\nhelping that one\nout again!▼
-07114	0xd4d	∇You gave a festival flyer to a townsperson!
+07114	0xd4d	∇Gave a festival flyer to a townsperson!
 07114	0xd76	Balk Knight
 07114	0xd81	We're looking for a thief\nnamed ｻBakuraｰ.▼
 07114	0xdb9	\nHe stole Balk's national\ntreasure and is on\nthe run.▼
@@ -22622,7 +22622,7 @@ script	offset	text
 07189	0x1b	) First Play
 07190	0x1b	) Second Play
 07239	0x1b	) First Play
-07240	0x0	∇You gave a festival flyer to a townsperson!
+07240	0x0	∇Gave a festival flyer to a townsperson!
 07240	0x29	Balk Knight
 07240	0x34	Hmmm...
 07240	0x3f	That Bakura...
@@ -22978,7 +22978,7 @@ script	offset	text
 07392	0x2045	\nWe're sorry to ask\nsuch a selfish favor!▼
 07392	0x2073	\nBut Polka's future\ndepends on this\nflute!▼
 07392	0x20ac	■\nWe're counting on you,\nQuester!{FE:14} We'll wait in\nthe ｻPolka Forestｰ!▼
-07392	0x20f9	∇Furabo and the others headed to Polka Forest!
+07392	0x20f9	∇Furabo's group headed to Polka Forest!
 07450	0x1b	) First Play
 07451	0x0	Kyao?!
 07451	0xb	Kyaao..??
@@ -23003,7 +23003,7 @@ script	offset	text
 07451	0xe7	Ah!
 07451	0xec	Yah... huh?
 07451	0xfa	Yah!
-07451	0x101	∇You gave a festival flyer to a townsperson!
+07451	0x101	∇Gave a festival flyer to a townsperson!
 07451	0x12a	Bakura
 07451	0x14a	Ha ha ha!!
 07451	0x172	...Heh heh...▽
@@ -23175,9 +23175,9 @@ script	offset	text
 07451	0x1c33	Shff, shff
 07451	0x1c40	Gyagya.▼
 07451	0x1c4d	\nYOU WRECK OUR BEDS!\nGET OUT!!▼
-07451	0x1c7a	∇Monsters appeared on the slopes of Mt. Trek!
+07451	0x1c7a	∇Monsters appeared on Mt. Trek's slopes!
 07451	0x1cc5	Gyaaaahhh!!▼
-07451	0x1cf4	∇The Polka Flute filled with the earth's power!
+07451	0x1cf4	∇The Polka Flute filled with earth's power!
 07451	0x1d23	∇Defeated the lord of Mt. Trek!
 07513	0x1b	) First Play
 07514	0x0	Mmm moo...
@@ -23379,7 +23379,7 @@ script	offset	text
 07631	0x5b	Ah!
 07631	0x60	Yah... huh?
 07631	0x6e	Yah!
-07631	0x75	∇You gave a festival flyer to a townsperson!
+07631	0x75	∇Gave a festival flyer to a townsperson!
 07631	0x9e	Bakura
 07631	0xbe	Ha ha ha!!
 07631	0xe6	...Heh heh...▽
@@ -23554,7 +23554,7 @@ script	offset	text
 07680	0x5b	Ah!
 07680	0x60	Yah... huh?
 07680	0x6e	Yah!
-07680	0x75	∇You gave a festival flyer to a townsperson!
+07680	0x75	∇Gave a festival flyer to a townsperson!
 07680	0x9e	Bakura
 07680	0xbe	Ha ha ha!!
 07680	0xe6	...Heh heh...▽
@@ -23843,7 +23843,7 @@ script	offset	text
 07727	0x21eb	Ikatchi headed for Kiro's Rocks!
 07727	0x2210	Morbon moved into Banaba's room!
 07727	0x2236	Morbon set out for Balk!
-07727	0x225a	Ikatchi was taken away by the Balk Knights!
+07727	0x225a	The Balk Knights took Ikatchi away!
 07770	0x1b	) First Play
 07771	0x0	Gah?!
 07771	0x9	Grr-gah?
@@ -24237,7 +24237,7 @@ script	offset	text
 07809	0x3f64	Whoaaa.\nEveryone has leaves\ngrowing on them!▼
 07809	0x3f8d	Yikes!\nIf I look away, I'll\nfall right off!▼
 07809	0x3fbc	Wow!\nSo cool!▼
-07809	0x3fd4	Say the password and return to the Sanctuary?
+07809	0x3fd4	Say the password and go to the Sanctuary?
 07809	0x4001	You sense something evil...
 07809	0x402a	Nothing happened.
 07809	0x4044	∇Called to the Polka Woods.
@@ -25135,7 +25135,7 @@ script	offset	text
 07980	0x46c	Ah!
 07980	0x471	Yah... huh?
 07980	0x47f	Yah!
-07980	0x486	∇You gave a festival flyer to a townsperson!
+07980	0x486	∇Gave a festival flyer to a townsperson!
 07980	0x4af	Bakura
 07980	0x4cf	Ha ha ha!!
 07980	0x4f7	...Heh heh...▽
@@ -25306,7 +25306,7 @@ script	offset	text
 07980	0x2500	What! Why, this is\nBakura the thief!▼
 07980	0x2525	\nHe's the leader of a\nfamous gang around here.▼
 07980	0x255b	This is Bakura the thief.\nI hear a Quester\ncaught him!▼
-07980	0x25a2	Say the password and return to the Sanctuary?
+07980	0x25a2	Say the password and go to the Sanctuary?
 07980	0x25cf	You sense something evil...
 07980	0x25f8	Nothing happened.
 07980	0x2612	∇Elza rose up west of the Balk Desert!
@@ -25364,7 +25364,7 @@ script	offset	text
 08058	0x5b	Ah!
 08058	0x60	Yah... huh?
 08058	0x6e	Yah!
-08058	0x75	∇You gave a festival flyer to a townsperson!
+08058	0x75	∇Gave a festival flyer to a townsperson!
 08058	0x9e	Bakura
 08058	0xbe	Ha ha ha!!
 08058	0xe6	...Heh heh...▽
@@ -25458,7 +25458,7 @@ script	offset	text
 08058	0x1153	What're you scared of!?{FE:1E}\nHurry up and\ntake this guy down!!
 08058	0x1197	You got it!!
 08058	0x11a4	Y-you got it!!
-08058	0x11b4	∇Bakura's gang attacked you in their hideout!
+08058	0x11b4	∇Bakura's gang attacked at their hideout!
 08058	0x11ff	Gwaaargh.{FE:14}
 08058	0x120e	Eeeeek!\nHave mercy!{FE:1E}
 08058	0x1228	Ngh...{FE:14}You...\nyou're no ordinary kid.▼
@@ -25671,7 +25671,7 @@ script	offset	text
 08190	0x2ad	Ah!
 08190	0x2b2	Yah... huh?
 08190	0x2c0	Yah!
-08190	0x2c7	∇You gave a festival flyer to a townsperson!
+08190	0x2c7	∇Gave a festival flyer to a townsperson!
 08190	0x2f0	Bakura
 08190	0x310	Ha ha ha!!
 08190	0x338	...Heh heh...▽
@@ -25790,7 +25790,7 @@ script	offset	text
 08190	0x1688	...Wait,{FE:0A} this thing...\ndon't tell me...{FE:14}
 08190	0x16b4	I-I-I-I...{FE:0F}\n
 08190	0x16c6	It's heeeere!!!▼
-08190	0x16df	∇The statue in the Desert Ruins began to move!
+08190	0x16df	∇The Desert Ruins statue began to move!
 08190	0x1725	∇Defeated the statue in the Desert Ruins!
 08190	0x174d	∇Summoned to the Altar Room.
 08190	0x1767	Awesome!▼
@@ -25801,7 +25801,7 @@ script	offset	text
 08190	0x1872	Don't be stupid!\nNo time to go back\nfor that! Run!▼
 08286	0x1b	) Second Play
 08399	0x1b	) First Play
-08400	0x0	∇You gave a festival flyer to a townsperson!
+08400	0x0	∇Gave a festival flyer to a townsperson!
 08400	0x29	Brocco
 08400	0x51	Please, I'm counting on you!
 08400	0x64	Ikatchi...\nI hope he's okay...▼
@@ -26416,7 +26416,7 @@ script	offset	text
 08513	0x39b	Ace! Ace!\nGot ｻAce Essenceｰ here~!
 08513	0x3cf	Ah! Wait a moment,\ncustomer!▼
 08513	0x3f8	\nIt's the Centennial Festival\nsale right now, so here's\na Lottery Ticket for you.▼
-08513	0x443	∇You gave a festival flyer to a townsperson!
+08513	0x443	∇Gave a festival flyer to a townsperson!
 08513	0x475	Here's a Lottery Ticket\nas a little bonus.▼
 08513	0x4ab	\nTake it to the lottery hall\nand you get one draw.▼
 08513	0x4e7	Ah, for that, could you ask\nthe clerk over there?▼
@@ -26463,7 +26463,7 @@ script	offset	text
 08536	0x1c2	I see.\nSee you soon.
 08536	0x1e9	I had a dream that lots\nof travelers came to\nvisit Clotz Village.▼
 08536	0x22c	\nMaybe that day\nwill come someday.▼
-08537	0x0	∇You gave a festival flyer to a townsperson!
+08537	0x0	∇Gave a festival flyer to a townsperson!
 08537	0x29	Morbon
 08537	0x3f	Pleeease sell it to me~.
 08537	0x52	I'm begging you~.
@@ -26764,7 +26764,7 @@ script	offset	text
 08586	0x5b	Ah!
 08586	0x60	Yah... huh?
 08586	0x6e	Yah!
-08586	0x75	∇You gave a festival flyer to a townsperson!
+08586	0x75	∇Gave a festival flyer to a townsperson!
 08586	0x9e	Bakura
 08586	0xbe	Ha ha ha!!
 08586	0xe6	...Heh heh...▽
@@ -26935,7 +26935,7 @@ script	offset	text
 08612	0x36e	 Bol. Will you sell it?
 08612	0x382	Ah! Wait a moment,\ncustomer!▼
 08612	0x3ab	\nIt's the Centennial Festival\nsale right now, so here's\na Lottery Ticket for you.▼
-08612	0x3f6	∇You gave a festival flyer to a townsperson!
+08612	0x3f6	∇Gave a festival flyer to a townsperson!
 08612	0x41f	Weapon Shop
 08612	0x426	Hm? A festival flyer?\nHeh. So there's a Key\nFestival over in Elza.▼
 08612	0x475	I already got one.▼
@@ -26976,7 +26976,7 @@ script	offset	text
 08612	0xbd3	\nBut who knew the door\nwould really open?▼
 08612	0xc04	How do you use\nｻAce Essenceｰ, anyway?▼
 08612	0xc31	\nMaybe the robots\nwould tell me?▼
-08636	0x0	∇You gave a festival flyer to a townsperson!
+08636	0x0	∇Gave a festival flyer to a townsperson!
 08636	0x29	Cocotan
 08636	0x32	My friend Scienzo\nis a traveler from\nthe future!▼
 08636	0x75	\nOne day he just\nshowed up at my\nhouse.▼
@@ -27010,7 +27010,7 @@ script	offset	text
 08663	0xf2	Eep eep eep...▼
 08663	0x101	\nWhat do I do...▼
 08663	0x113	\nWhat do I dooooo!▼
-08664	0x0	∇You gave a festival flyer to a townsperson!
+08664	0x0	∇Gave a festival flyer to a townsperson!
 08664	0x29	Berima
 08664	0x32	Heh heh. I hear Bakura's\ngang got caught.\nHeh heh. Serves 'em right.▼
 08664	0x78	Heh heh.\nHow's it going?▼
@@ -27052,7 +27052,7 @@ script	offset	text
 08664	0x669	\nIn front of the entrance,\nblow the ｻHorse Whistleｰ\nand it should open up.▼
 08685	0x0	Gida
 08685	0x5	ｼTemp line▼
-08686	0x0	∇You gave a festival flyer to a townsperson!
+08686	0x0	∇Gave a festival flyer to a townsperson!
 08686	0x2a	I came here from\nｻCocotte Villageｰ!▼
 08686	0x58	\nCocotte Village is on the\npeninsula south past\nthe Balk Desert.▼
 08686	0xa7	I hear Sol next door\nhas a dad who's\ngone missing.▼
@@ -27088,7 +27088,7 @@ script	offset	text
 08709	0x1a3	A forbidden place.▼
 08709	0x1b6	Heh heh.\nSorry. So sorry.▼
 08709	0x1da	Ah... this is...\nUh... it's nothing.▼
-08709	0x20a	∇You gave a festival flyer to a townsperson!
+08709	0x20a	∇Gave a festival flyer to a townsperson!
 08709	0x233	Sol
 08709	0x238	Oh no. My dad left\nthe house and never\ncame back...▼
 08709	0x282	\nMaybe it's because\nof what I said...▼
@@ -27108,7 +27108,7 @@ script	offset	text
 08729	0x0	Paro
 08729	0x5	ｼTemp line▼
 08729	0x16	Bell
-08730	0x0	∇You gave a festival flyer to a townsperson!
+08730	0x0	∇Gave a festival flyer to a townsperson!
 08730	0x2a	ｻMr. Sakambaｰ lives\nnext door. Lately he seems\nworried about something.▼
 08730	0x71	\nI just saw him deep\nin thought at the ｻtavernｰ.▼
 08730	0xad	Mr. Sakamba next door\nis never home.▼
@@ -27121,7 +27121,7 @@ script	offset	text
 08730	0x1e1	Looks like that festival\nis already over.▼
 08730	0x20c	That's Bakura the thief.\nNo idea where he is.▼
 08771	0x0	Balk Town Room 13
-08772	0x0	∇You gave a festival flyer to a townsperson!
+08772	0x0	∇Gave a festival flyer to a townsperson!
 08772	0x29	Roitof
 08772	0x32	I am one who studies\ndreams. Would you like\nto hear what I have to say?{FE:07}★
 08772	0x7f	After many years of\nresearch, I have learned\nthere is a world of dreams.▼
@@ -27135,7 +27135,7 @@ script	offset	text
 08772	0x22e	That's Bakura the thief.\nNo idea where he is, though.▼
 08772	0x26b	That's Bakura the thief.\nI hear a Quester\ncaught him.▼
 08792	0x0	Balk Town Room 15
-08793	0x0	∇You gave a festival flyer to a townsperson!
+08793	0x0	∇Gave a festival flyer to a townsperson!
 08793	0x2a	Look at this room!\nBakura stole\neverything!!▼
 08793	0x6b	\nThat thief Bakura is a\ndisgrace to us Unicorns!\nUnforgivable!!▼
 08793	0xb4	\n...Well, to be exact,\nnot the black treasure\nchest, but...▼
@@ -27201,7 +27201,7 @@ script	offset	text
 08815	0x431	Oh no!\nLord Ashipai's\nbeen taken away!
 08815	0x465	\nThat Surumezo! He must\nhave headed for\nthe Main Bridge.▼
 08815	0x4a8	\nPlease, Quester!\nStop Surumezo... no,\nstop the Squid King!▼
-08815	0x4f5	∇You gave a festival flyer to a townsperson!
+08815	0x4f5	∇Gave a festival flyer to a townsperson!
 08815	0x51e	Gen
 08815	0x527	We're twin brothers, the\noldest folks in\nEndeparna.▼
 08815	0x56c	\nAnd we're still\nsetting the record!▼
@@ -27235,7 +27235,7 @@ script	offset	text
 08843	0xdd	\nOur ancestors truly did\nbattle the warlocks\nof ancient times.▼
 08843	0x12d	I wonder if the\nyoung king is safe...▼
 08843	0x159	\nThe royal family must\nbe saved, no matter what...\nYuon, we're counting on you!▼
-08844	0x0	∇You gave a festival flyer to a townsperson!
+08844	0x0	∇Gave a festival flyer to a townsperson!
 08844	0x2a	Business has been bad\nlately. I'm flat\nbroke.▼
 08844	0x6f	\nAh... I miss the days\nwhen Bakura came\nto rob us.▼
 08844	0xab	Huh. So they're holding a\nKey Festival in Elza.▼
@@ -27432,7 +27432,7 @@ script	offset	text
 08866	0x1f63	You got no money.▼
 08866	0x1f79	Okay, then no.▼
 08866	0x1f8c	∇Got celebrity chef Tama's autograph!
-08866	0x1fbc	∇You gave a festival flyer to a townsperson!
+08866	0x1fbc	∇Gave a festival flyer to a townsperson!
 08866	0x1fe5	Tick
 08866	0x1ffd	Sooo junky!
 08866	0x200c	You're not getting this one!
@@ -27854,7 +27854,7 @@ script	offset	text
 08866	0x698b	 earned Clear Points:
 08866	0x69a3	 Team
 08912	0x1b	) First Play
-08913	0x0	∇You gave a festival flyer to a townsperson!
+08913	0x0	∇Gave a festival flyer to a townsperson!
 08913	0x29	Balk Knight
 08913	0x34	Hmmm...
 08913	0x3f	That Bakura...
@@ -27911,7 +27911,7 @@ script	offset	text
 08913	0xa2f	This is the treasury.\nNo one may enter\nwithout permission.▼
 08913	0xa65	Hey, hey! You can't\njust walk in here.▼
 08938	0x1b	) First Play
-08939	0x0	∇You gave a festival flyer to a townsperson!
+08939	0x0	∇Gave a festival flyer to a townsperson!
 08939	0x29	Brocco
 08939	0x51	Please, I'm counting on you!
 08939	0x64	Ikatchi...\nI hope he's okay...▼
@@ -28055,7 +28055,7 @@ script	offset	text
 09015	0x5b	Ah!
 09015	0x60	Yah... huh?
 09015	0x6e	Yah!
-09015	0x75	∇You gave a festival flyer to a townsperson!
+09015	0x75	∇Gave a festival flyer to a townsperson!
 09015	0x9e	Bakura
 09015	0xbe	Ha ha ha!!
 09015	0xe6	...Heh heh...▽
@@ -28287,7 +28287,7 @@ script	offset	text
 09015	0x2c24	Festa gave up on the festival.
 09015	0x2c46	Bakura the thief was arrested!
 09015	0x2c66	Bakura and crew ran off somewhere!
-09015	0x2c85	Your bag is full, so you couldn't take it.
+09015	0x2c85	Your bag is full; you couldn't take it.
 09015	0x2caa	It's locked.
 09015	0x2cc0	Hey, hey! You're not\nallowed in here.▼
 09015	0x2d13	Hm, what's this?{FE:14}\nWhat? From Kimi!?
@@ -28356,7 +28356,7 @@ script	offset	text
 09068	0xd5	PERISH...
 09068	0xf7	Your bag is full! You can't carry it!
 09104	0x1b	) First Play
-09105	0x0	∇You gave a festival flyer to a townsperson!
+09105	0x0	∇Gave a festival flyer to a townsperson!
 09105	0x29	Morbon
 09105	0x3f	Pleeease sell it to me~.
 09105	0x52	I'm begging you~.
@@ -28423,7 +28423,7 @@ script	offset	text
 09105	0xd26	 Bol!{FE:07}★
 09105	0xd37	Ohh! You'll give it to me!\nThank you! Here's your\npayment.▼
 09105	0xd7a	P-please!\nThe future of this world\ndepends on that!▼
-09105	0xdc1	Say the password and return to the Sanctuary?
+09105	0xdc1	Say the password and go to the Sanctuary?
 09105	0xdee	You sense something evil...
 09105	0xe17	Nothing happened.
 09105	0xe3d	Jump into the hole?
@@ -28865,7 +28865,7 @@ script	offset	text
 09192	0x1d6	Ah!
 09192	0x1db	Yah... huh?
 09192	0x1e9	Yah!
-09192	0x1f0	∇You gave a festival flyer to a townsperson!
+09192	0x1f0	∇Gave a festival flyer to a townsperson!
 09192	0x219	Bakura
 09192	0x239	Ha ha ha!!
 09192	0x261	...Heh heh...▽
@@ -29456,7 +29456,7 @@ script	offset	text
 09322	0x5b	Ah!
 09322	0x60	Yah... huh?
 09322	0x6e	Yah!
-09322	0x75	∇You gave a festival flyer to a townsperson!
+09322	0x75	∇Gave a festival flyer to a townsperson!
 09322	0x9e	Bakura
 09322	0xbe	Ha ha ha!!
 09322	0xe6	...Heh heh...▽
@@ -29914,7 +29914,7 @@ script	offset	text
 09383	0x36e	 Bol. Will you sell it?
 09383	0x382	Ace Essence Shop
 09383	0x39b	Ace! Ace!\nGot ｻAce Essenceｰ here~!
-09383	0x3cf	∇You gave a festival flyer to a townsperson!
+09383	0x3cf	∇Gave a festival flyer to a townsperson!
 09383	0x3f8	Tick
 09383	0x410	Sooo junky!
 09383	0x41f	You're not getting this one!
@@ -30582,7 +30582,7 @@ script	offset	text
 09523	0x5b	Ah!
 09523	0x60	Yah... huh?
 09523	0x6e	Yah!
-09523	0x75	∇You gave a festival flyer to a townsperson!
+09523	0x75	∇Gave a festival flyer to a townsperson!
 09523	0x9e	Bakura
 09523	0xbe	Ha ha ha!!
 09523	0xe6	...Heh heh...▽
@@ -30850,7 +30850,7 @@ script	offset	text
 09553	0x5b	Ah!
 09553	0x60	Yah... huh?
 09553	0x6e	Yah!
-09553	0x75	∇You gave a festival flyer to a townsperson!
+09553	0x75	∇Gave a festival flyer to a townsperson!
 09553	0x9e	Bakura
 09553	0xbe	Ha ha ha!!
 09553	0xe6	...Heh heh...▽
@@ -32300,7 +32300,7 @@ script	offset	text
 10376	0x96d	\nQUEEN ZAMAS'S\nSPEAKER IS A LITTLE\nBROKEN, I THINK.▼
 10376	0x9ac	We're kinda busy right now,\nso please come back later!▼
 10376	0x9df	Mudd Golem
-10376	0x9fc	Your bag is full, so you couldn't take it.
+10376	0x9fc	Your bag is full; you couldn't take it.
 10376	0xa3f	I had a hunch,\nand sure enough, it's you.▼
 10376	0xa75	\nGTN-03 and\nPKN-08...{FE:1E}\nWhat'd you come here for?▼
 10376	0xabc	LISTEN WELL, MUDD!{FE:14}\nDOC SHUT HIMSELF\nDOWN FOR YOU.▼
@@ -32691,7 +32691,7 @@ script	offset	text
 11092	0xada	This is my true form!
 11092	0xaff	Taste it for yourself!
 11092	0xb11	The power of Nameless,
-11092	0xb2f	who has always protected the Dream World!
+11092	0xb2f	who has always guarded the Dream World!
 11092	0xb47	Here I come, Quester!!
 11092	0xb5d	∇Nameless showed his true form in Dreampool!
 11092	0xbb1	∇Defeated Nameless in Dreampool!
@@ -33969,7 +33969,7 @@ script	offset	text
 12044	0x2170	Oh...!\nThat is surely\na Soul Fragment!▼
 12044	0x21a1	\nHurry and give it to\nhis mother, Belbera,\nright there.▼
 12044	0x21f0	∇An evil spirit appeared in Mugenso Cave!
-12044	0x2222	The flowers have been taken, roots and all...
+12044	0x2222	The flowers were taken, roots and all...
 12044	0x2247	A strange, shining flower.
 12044	0x2268	Somebody do something\nabout that hooded guy!▼
 12044	0x228e	There's a drop of dew on the Mugenso. Take it?
@@ -34609,7 +34609,7 @@ script	offset	text
 12364	0x42be	Misteca
 12364	0x42c7	Unicorn
 12364	0x42d2	Robo
-12364	0x42d7	But there were no mascots you could call.
+12364	0x42d7	But there were no mascots to call.
 12364	0x4300	Which mascot to call? (Money:
 12364	0x4328	ｰ Bol)
 12364	0x4335	 Bol)
@@ -34959,7 +34959,7 @@ script	offset	text
 12724	0x5b	Ah!
 12724	0x60	Yah... huh?
 12724	0x6e	Yah!
-12724	0x75	∇You gave a festival flyer to a townsperson!
+12724	0x75	∇Gave a festival flyer to a townsperson!
 12724	0x9e	Bakura
 12724	0xbe	Ha ha ha!!
 12724	0xe6	...Heh heh...▽
@@ -35527,7 +35527,7 @@ script	offset	text
 12939	0x22	Today's weather is fine
 12939	0x31	Monday is morning assembly
 12939	0x42	And so one story ends, and each life begins anew.
-12939	0x7d	We aren't lonely. The warmth of everyone's hands, which will never fade,
+12939	0x7d	We aren't lonely. The never-fading warmth of everyone's hands,
 12939	0xbc	will keep giving us courage.
 12939	0xdd	Just then
 12939	0xe6	The Maid Saw It!
@@ -36398,15 +36398,15 @@ script	offset	text
 13443	0x11d	Dark Soldier: 1st Warrior's Grave boss
 13443	0x139	Dark Soldier Big Sword+Shield
 13443	0x146	Dark Soldier Big Sword+Big Shield
-13443	0x155	Dark Soldier Big Sword+Big Shield (2nd Grave boss 6)
+13443	0x155	Dark Sldr BigSword+Shield (2nd Grave B6)
 13443	0x172	Dark Soldier Magic Sword+Shield
-13443	0x181	Dark Soldier Sword+Shield (Land Grab boss)
+13443	0x181	Dark Soldier Swd+Shield (Land Grab boss)
 13443	0x196	Bone Warrior 1st time
 13443	0x1a2	Bone Warrior 2nd time
 13443	0x1ae	Bone Warrior 3rd time
 13443	0x1ba	Bone Warrior 4th time
-13443	0x1c6	Demon King (shadowless needs Sword of Courage)
-13443	0x1e1	Fake Demon King (2nd Demon Lord Revival boss)
+13443	0x1c6	Demon King (no shadow: Sword of Courage)
+13443	0x1e1	Fake Demon King (2nd DemonLord Rev boss)
 13444	0x7	Ohhh...
 13444	0x12	Big Spin Slash!
 13444	0x25	Uuu...
@@ -36432,15 +36432,15 @@ script	offset	text
 13444	0x11d	Dark Soldier: 1st Warrior's Grave boss
 13444	0x139	Dark Soldier Big Sword+Shield
 13444	0x146	Dark Soldier Big Sword+Big Shield
-13444	0x155	Dark Soldier Big Sword+Big Shield (2nd Grave boss 6)
+13444	0x155	Dark Sldr BigSword+Shield (2nd Grave B6)
 13444	0x172	Dark Soldier Magic Sword+Shield
-13444	0x181	Dark Soldier Sword+Shield (Land Grab boss)
+13444	0x181	Dark Soldier Swd+Shield (Land Grab boss)
 13444	0x196	Bone Warrior 1st time
 13444	0x1a2	Bone Warrior 2nd time
 13444	0x1ae	Bone Warrior 3rd time
 13444	0x1ba	Bone Warrior 4th time
-13444	0x1c6	Demon King (shadowless needs Sword of Courage)
-13444	0x1e1	Fake Demon King (2nd Demon Lord Revival boss)
+13444	0x1c6	Demon King (no shadow: Sword of Courage)
+13444	0x1e1	Fake Demon King (2nd DemonLord Rev boss)
 13485	0xb	Charging power
 13485	0x1f	Take this!
 13485	0x28	Haaaaaah......
@@ -36573,7 +36573,7 @@ script	offset	text
 13517	0x339	But you are already\nregistered, it seems.
 13517	0x35d	Current participants:\n
 13517	0x36d	 in all.
-13517	0x37e	collectParticipants was scrapped as too dangerous
+13517	0x37e	collectParticipants scrapped as too dangerous
 13517	0x3ae	Norisuke
 13517	0x3b7	What do you want?★
 13517	0x3ca	Check mascots
@@ -37034,7 +37034,7 @@ script	offset	text
 13626	0x485	Simple
 13626	0x48a	Jaguar style
 13626	0x495	A moving ending was planned here, but
-13626	0x4bc	memory's tight, so here's a quick summary.
+13626	0x4bc	memory is tight, so I'll keep it short.
 13626	0x4e5	Felled by the Demon King, 
 13626	0x4f9	 seemed done for, but
 13626	0x503	ate a stray Revive Stone and revived!

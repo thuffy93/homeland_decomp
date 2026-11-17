@@ -24,7 +24,7 @@ text	translation	where
 かしこさ	Wisdom	alone:5:0x17f44 alone:5:0x1cfc0 client:5:0x141e4 client:5:0x16d18 main:0x800f77cc
 ふかく ねむっている…	Sound asleep...	alone:5:0x184c8 alone:5:0x2c71c client:5:0x11bb0 server:5:0x10a1c
 げんざい イベントがおこなわれていて\nログインできません。\nおわるまで しばらく おまちください。	An event is in progress, so\nyou can't log in right now.\nPlease wait until it ends.	alone:5:0x1a584 client:5:0x13eec
-［かみさまのマスコット］\n　てんくうから せかいをみおろす しこうのそんざい。\n　げかいを たすけたり じゃましたりする わざをあやつる。	[God mascot]\n The supreme being who looks down on the world from the heavens.\n Wields powers to help or hinder the mortal world.	alone:5:0x1ad08
+［かみさまのマスコット］\n　てんくうから せかいをみおろす しこうのそんざい。\n　げかいを たすけたり じゃましたりする わざをあやつる。	[God mascot]\n The supreme being watching the world from the sky.\n Wields powers to help or hinder the mortal world.	alone:5:0x1ad08
 かみさまプレイに でかけています。	Out playing as God.	alone:5:0x1adcc
 てん	pts	alone:5:0x1b350 client:5:0x15138 client:5:0x1696c=7 server:5:0x10834
 もうどく	Bad poison	alone:5:0x1ca48 client:5:0x167a0 main:0x800f7bd4
@@ -57,7 +57,7 @@ text	translation	where
 サーバーが接続できない状態です。\nしばらく待ってから再度接続してください。	The server can't accept connections.\nPlease wait a while and try again.	alone:4:0x6870=127 alone:4:0x68f0=127 client:4:0x6278=127 client:4:0x62f8=127 server:4:0x6868=127 server:4:0x68e8=127
 プレイヤーがいっぱいで、これ以上入場できません。\n別のホームランドを選択してください。	This Homeland is full of players.\nPlease choose another Homeland.	alone:4:0x6970=127 client:4:0x6378=127 server:4:0x6968=127
 *すでに同じプレイヤーが存在しています。\n２重ログインは行えません。	*The same player already exists.\nYou can't log in twice.	alone:4:0x69f0=127 alone:4:0x6a70=127 client:4:0x63f8=127 client:4:0x6478=127 server:4:0x69e8=127 server:4:0x6a68=127
-前回サーバーで情報が保存されませんでした。\n自宅から「マスコットたいじょう」を選び\n再度ホームランドを選択してください。	Your info wasn't saved on the server last time.\nAt home, choose "Withdraw mascot",\nthen choose a Homeland again.	alone:4:0x6b70=127 client:4:0x6578=127 server:4:0x6b68=127
+前回サーバーで情報が保存されませんでした。\n自宅から「マスコットたいじょう」を選び\n再度ホームランドを選択してください。	Info wasn't saved on the server last time.\nAt home, choose "Withdraw mascot",\nthen choose a Homeland again.	alone:4:0x6b70=127 client:4:0x6578=127 server:4:0x6b68=127
 このホームランドは もう入場できません。\n別のホームランドを選択してください。	You can no longer enter this Homeland.\nPlease choose another Homeland.	alone:4:0x6c70=127 alone:4:0x6ef0=127 client:4:0x6678=127 client:4:0x68f8=127 server:4:0x6c68=127 server:4:0x6ee8=127
 このホームランドは 停止中です。\nログインできませんでした。	This Homeland is paused.\nCouldn't log in.	alone:4:0x6cf0=127 client:4:0x66f8=127 server:4:0x6ce8=127
 *すでに同じプレイヤーがログインしています。\n２重ログインはできません。しばらく待ってから再度接続してください。	*The same player is already logged in.\nYou can't log in twice. Please wait and try again.	alone:4:0x6d70=127 client:4:0x6778=127 server:4:0x6d68=127
@@ -245,7 +245,7 @@ text	translation	where
 じっさいに ぼうけんが できるようになるまでの まちじかん	Wait time until the adventure can actually start	server:5:0x11ec4
 ぼうけんが おわりをむかえたとき\nすぐにまた ホームランドをつくって はじめるかどうか	When the adventure reaches its end, whether to\nimmediately make a new Homeland and start again	server:5:0x11efc
 このせっていで あなたのホームランドを つくります	Create your Homeland with these settings	server:5:0x11f50
-ホームランドをつくらずに へやにもどります	Return to your room without creating a Homeland	server:5:0x11f84
+ホームランドをつくらずに へやにもどります	Return to room without making a Homeland	server:5:0x11f84
 たいしょうとなる プレイヤーがいません	There are no players to target	server:5:0x12484
 Mビッグかみさまのま	MBig God's Chamber	server:4:0x279a9=19
 ひとり	1 ppl	server:5:0x11250=7
@@ -259,7 +259,7 @@ Mビッグかみさまのま	MBig God's Chamber	server:4:0x279a9=19
 せっていしました	Settings saved	main:0x800f8720
 ディスクカバーが ひらいています。\nゲームをつづけるには、ディスクカバーをとじてください。	The Disc Cover is open.\nPlease close the Disc Cover to continue.	main:0x800f8754
 ホームランドのディスクを セットしてください。	Please insert the Homeland Game Disc.	main:0x800f87b0
-ディスクを うまくよめませんでした。\nゲームキューブ本体の取扱説明書を およみください。	The disc could not be read.\nPlease read the Nintendo GameCube Instruction Booklet.	main:0x800f87e0
+ディスクを うまくよめませんでした。\nゲームキューブ本体の取扱説明書を およみください。	The disc could not be read.\nSee the Nintendo GameCube Instruction Booklet.	main:0x800f87e0
 スロットＡにメモリーカードがささっていません。	There is no Memory Card in Slot A.	main:0x800f88dc
 スロットＡにメモリーカードがささってません\nこのまま ぼうけんを はじめると\nぼうけんを きろくすることが できません。	There's no Memory Card in Slot A.\nIf you start your adventure like this,\nyou won't be able to save it.	main:0x800f890c
 スロットＡのメモリーカードに あきがありません。\nぼうけんを きろくするには\nファイル１つと%dブロックの あきがいります。	The Memory Card in Slot A is full.\nTo save your adventure you need\n1 file and %d free blocks.	main:0x800f8980
@@ -267,7 +267,7 @@ Mビッグかみさまのま	MBig God's Chamber	server:4:0x279a9=19
 このままゲームをはじめると　セーブすることができません。	If you start the game now, you won't be able to save.	main:0x800f8c48
 スロットＡのメモリーカードに\nゲームを はじめたときのデータがないので\nぼうけんを きろくすることが できません。	The Memory Card in Slot A doesn't have\nthe data from when you started the game,\nso your adventure can't be saved.	main:0x800f8c84
 スロットＡのメモリーカードに\nゲームを はじめたときのデータがないので\nぼうけんを よみこむことが できません。	The Memory Card in Slot A doesn't have\nthe data from when you started the game,\nso your adventure can't be loaded.	main:0x800f8cf4
-ＲＯＭバージョンがことなるデータです。けしますか？	This data is from a different ROM version. Erase it?	main:0x800f8e9c
+ＲＯＭバージョンがことなるデータです。けしますか？	This data is from another ROM version. Erase it?	main:0x800f8e9c
 データがこわれています。 けしますか？	This data is corrupted. Erase it?	main:0x800f8ed0
 メモリーカード内に 異常なホームランドの記録を\n検出したため 修復を試みます。	Abnormal Homeland data was found on the\nMemory Card. Attempting to repair it.	main:0x800f8ef8
 あと %2d分%2d秒 で おわります	Ends in %2dm %2ds	main:0x800f8f78

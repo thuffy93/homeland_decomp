@@ -62,6 +62,7 @@ MODULES = ("start", "alone", "client", "server")
 STRING_SECTIONS = (4, 5)   # .rodata, .data
 DATA_SECTION = 5
 MAX_PAD = 16
+KEYBOARD_TABLES = (0x800E2B80, 0x800E2D10)  # main.dol soft-keyboard key tables
 
 
 def load_rels(args):
@@ -203,8 +204,10 @@ def rel_inplace(rel: Rel, strings):
 def dol_inplace(dol: Dol, strings):
     from dol import DATA_SLOTS
     out = {}
+    # never touch the soft-keyboard key cycles (2-byte units, not text)
+    keys = {dol.u32(w) for w in range(KEYBOARD_TABLES[0], KEYBOARD_TABLES[1], 4)}
     for _, o, a, size in dol.sections(DATA_SLOTS):
-        skip = {x - a for x in strings if a <= x < a + size}
+        skip = {x - a for x in strings if a <= x < a + size} | {x - a for x in keys if a <= x < a + size}
         for off, v in find_inplace(bytes(dol.data[o:o + size]), skip).items():
             out[a + off] = v
     return out
@@ -250,7 +253,12 @@ def find_dol_strings(dol: Dol):
                 or ((nxt := c_string(b, k)) and (is_sjis_text(nxt) or is_ascii_sentence(nxt)))):
             continue
         pairs = [r for r in code.get(a, []) if r[0] == "pair"]
-        out[a] = (s, words[a], pairs)
+        # The soft-keyboard tables point at key cycles made of 2-byte units;
+        # repointing a key to translated (ASCII) text would make it type junk.
+        ptrs = [w for w in words[a] if not KEYBOARD_TABLES[0] <= w < KEYBOARD_TABLES[1]]
+        if not ptrs and not pairs:
+            continue
+        out[a] = (s, ptrs, pairs)
     return out
 
 
