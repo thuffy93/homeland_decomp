@@ -211,6 +211,37 @@ def host_replies(handlers, depth=3):
     return out
 
 
+def host_actions(handlers):
+    """Requests that start a host-side action: the handler allocates it
+    (fn_4_4B818) and calls its constructor; name the class by the vtable the
+    constructor stores (RTTI). {handler: [class names]}"""
+    import glob
+    fb, objs = {}, {}
+    for f in glob.glob(f'{ROOT}/build/GHEE91/server/asm/**/*.s', recursive=True):
+        t = open(f).read()
+        for name, (_, body) in functions(t).items():
+            fb[name] = body
+        for m in re.finditer(r'\.obj (\S+), \w+\n(.*?)\.endobj', t, re.S):
+            objs[m.group(1)] = m.group(2)
+    def rtti(vt):
+        w = re.findall(r'\.4byte (\S+)', objs.get(vt, ''))
+        w2 = re.findall(r'\.4byte (\S+)', objs.get(w[0], '')) if w else []
+        m = re.search(r'\.string "([^"]*)"', objs.get(w2[0], '')) if w2 else None
+        return m.group(1) if m else None
+    out = {}
+    for h in handlers:
+        cs = [m.group(1) for m in (re.match(r'bl (\S+)$', l) for l in fb.get(h, [])) if m]
+        names = []
+        for j, c in enumerate(cs[:-1]):
+            if c == 'fn_4_4B818':
+                vts = [v for v in re.findall(r'addi r\d+, r\d+, (\w+)@l', '\n'.join(fb.get(cs[j + 1], []))) if rtti(v)]
+                if vts and rtti(vts[-1]) not in names:
+                    names.append(rtti(vts[-1]))
+        if names:
+            out[h] = names
+    return out
+
+
 def host_mentions():
     """Fallback hint: host units that load the ID as any constant (IDs sent
     with a computed or earlier-loaded ID). Returns {value: {unit}}."""
@@ -325,6 +356,7 @@ def main():
     senders = sends()
     cctx = client_context(senders)
     hrep = host_replies(stbl[2::3])
+    hact = host_actions(stbl[2::3])
     if md:
         print()
         print('## Client -> host')
@@ -360,6 +392,8 @@ def main():
         if hs <= 4 and not fields and mid not in senders:
             continue
         h = f'`{handler}` ({hu})' if hs > 4 else '-'
+        if handler in hact:
+            h += ' starts ' + ', '.join(f'`{a}`' for a in hact[handler])
         snd = ', '.join(sorted({e[1] for e in senders.get(mid, ())})) or '-'
         callers, waits = cctx.get(mid, ([], False))
         if callers:
