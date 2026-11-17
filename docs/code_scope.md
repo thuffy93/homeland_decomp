@@ -47,14 +47,23 @@ Later translation builds (r19+, Discord only) rely on Gecko codes at runtime. Th
 
 A scan on 2026-11-17 compared these ranges against 18 reference symbol maps. It also compiled all of dolsdk2004 with both the game's flags and the SDK's flags and compared masked opcodes. The results are in [`library_scan.tsv`](library_scan.tsv), with guesses marked `GUESS`.
 
-- **`OSAlloc` in main, 0x80017894–0x80017CA4 (10 functions).**
-  - 8 are an exact match to dolsdk2004 `os/OSAlloc.c` built with the **game's** flags (GC/2.6, `-O4,s`).
-  - 2 are modified variants used only by `unk_80017D84`.
-  - The current split probably needs a boundary at 0x80017CA4.
-- **HVQM4 in `start.rel` (`unk_007DC4`, 0x7DC4–0x10C54).**
-  - **Decoder** (`hvqm4dec.c`, 0x7DC4–0xD584, 36 functions, 22 KB): sources exist in SomeJakeGuy/lm-decomp `libs/hvqm4` (from Pikmin 1) and lsw1-decomp. 14 functions (6.9 KB) match with GC/2.6 and SDK flags (`-O4,p`), and 8 more are close. The rest are probably HVQM4 1.5 changes.
-  - **Sound decoders** (0xD584–0xDE88, 8 functions): probably lsw1-decomp's HVQM4DecSnd/Adpcm/Pcm16. These names are guesses.
-  - **Player** (`HVQM4PlayerEx.c`, 0xDE88–0x10C54, ~11 KB): no usable source.
+- **`OSAlloc` in main: `game/OSAlloc.cpp`, 0x80017894–0x80017D84. Matching, 12/12 functions (0x4F0 bytes).**
+  - It is one game TU, not a library object: it has the per-TU header statics and `__sinit` (0x80017CB8) like every other game unit, so the old `unk_80017894` became this unit whole. It also owns `__OSCurrHeap` (.sdata 0x804D56B8).
+  - 8 functions are dolsdk2004 `os/OSAlloc.c` (doldecomp, MIT) release bodies, built with the **game's** flags (GC/2.6, `-O4,s`) as C++ with C linkage. A ninth, `OSDestroyHeap` (0x80017CA4), is the older SDK body that only sets `size = -1`.
+  - 2 are game additions, used only by `unk_80017D84`: `OSReferentCellSize` (whole cell size) and `OSAllocFromHeapTail` (searches the free list from its end and carves from the top of the cell). The names are guesses.
+- **HVQM4 1.5 in `start.rel` (was `unk_007DC4`).** Sources are based on ShulkMaster/mk-da `src/hvqm4` (CC0-1.0, commit 3d6f177), the same code that SomeJakeGuy/lm-decomp `libs/hvqm4` (from projectPiki/pikmin, CC0) and ellierocks767/lsw1-decomp carry. They build with GC/1.3.2 and mk-da's SDK-style flags (`-O4,p`, `-fp_contract off`) plus the REL's `-sdata 0 -sdata2 0` (`cflags_hvqm4`). `HVQM4Pcm16` matches with GC/1.3.2 but not with GC/1.2.5 or GC/2.6. GC/1.3.2–2.7 score the same on the decoder.
+  - **`hvqm4/hvqm4dec.c`** (0x7DC4–0xD584, 22 KB): NonMatching, **27/36 functions, 0x3C04/0x57C0 bytes**. Homeland's build is a variant of 1.5:
+    - `VideoState` is 0x81A0 bytes, with two more 70×38 tables `nestMin`/`nestMax` built by the new `MakeNestMinMax`. `GetAotBasis`/`GetAotSumOne` read the basis range from them instead of scanning the 16 samples.
+    - `IntraAotBlock`, `GetAotSum`, `GetMCAotSum` and `GetMCAotSumOne` are out-of-line functions again. `GetAotSum` needs an old-style definition to reproduce how `IntraAotBlock` passes `nbasis`.
+    - The four `_MotionComp_xx` copies are hand-written word-wise assembly (written as `asm` functions).
+    - `MCBlockDecMCNest` picks the nest window by orientation.
+    - `spread_PB_descMap` needs a volatile read in `initMCBproc`/`initMCBtype` to reload the stream pointer.
+    - Not matching yet (all equivalent apart from register allocation or scheduling): `IpicDcvDec` (0.20), `GetAotBasis` (0.83), `GetAotSumOne` (0.64), `IpicPlaneDec` (0.52, two extra register copies), `PrediAotBlock` (0.41), `MCBlockDecMCNest` (0.58), `MCBlockDecDCNest` (0.44), `HVQM4InitDecoder` (0.88), `HVQM4SetBuffer` (0.96, a u8 mask on the `h_shift` compare).
+  - **Sound decoders** (0xD584–0xDE88), four TUs as in mk-da:
+    - `HVQM4Pcm16.c` and `HVQM4DecSnd.c` are **Matching** (2/2 and 3/3).
+    - `HVQM4DecSnd` allocates a 0x24-byte context through `HVQM4Alloc`/`HVQM4Free` (0x10BFC/0x10C28, hooks at the end of the player code; the names are guesses) and keeps a copy of the format byte at +0x20.
+    - `HVQM4Adpcm.c` (0/2) and `HVQM4Adp8x.c` (0/1) are mk-da's source, NonMatching on register allocation.
+  - **Player** (`start/unk_00DE88.cpp`, 0xDE88–0x10C54, ~11 KB): still asm. mk-da also has `HVQM4PlayerEx.c`, so it could be a starting point.
 - **Minor:** `Font.cpp` (`unk_8002D31C`) contains a near-copy of DEMOPuts `LoadSheet` (0x8002D390).
 - **Nothing else.** The TFH* model/f-curve system and TCellArray are Chunsoft's own code. The alone, client and server RELs contain no library code.
 
@@ -63,7 +72,7 @@ A scan on 2026-11-17 compared these ranges against 18 reference symbol maps. It 
 - **Overlap:** alone is essentially client ∪ server. By unit name, alone shares 224 units with client and 227 with server. 29 units appear in all three.
 - **Dedup:** comparing function bodies with relocations masked, 539 of client's 718 KB is identical to alone, and 558 of server's 1031 KB. Most of the rest is the same classes compiled with `#ifdef` differences.
 - **Unique code:** estimated at 1.3–1.7 MB in the RELs, plus 285 KB in main. That makes **~1.6–2.0 MB of real game code**, against the 4.06 MB headline. This is why shared code goes in `src/shared/*.inc` and is matched in every module at once.
-- **HVQM4:** the video player (`HVQM4PlayerEx.c`, "HVQM4 1.5") is in `start.rel`, probably unit `unk_007DC4` (36 KB).
+- **HVQM4:** the decoder, sound decoders and video player ("HVQM4 1.5") are in `start.rel`. See [Library code inside the game ranges](#library-code-inside-the-game-ranges).
 
 ## Symbol quality
 

@@ -836,6 +836,56 @@ config.libs += [
 ]
 
 
+# HVQM4 1.5 movie decoder (Hudson Soft middleware), linked into start.rel.
+# Sources from ShulkMaster/mk-da src/hvqm4 (CC0), which also underlies
+# SomeJakeGuy/lm-decomp libs/hvqm4 and ellierocks767/lsw1-decomp; Homeland's
+# build has its own changes. See docs/code_scope.md. Flags are the SDK-style
+# ones mk-da uses (-O4,p, auto-inlining, -fp_contract off) with GC/1.3.2
+# (HVQM4Pcm16 needs it), plus the REL module's -sdata 0 -sdata2 0.
+cflags_hvqm4 = [
+    "-nodefaults",
+    "-proc gekko",
+    "-align powerpc",
+    "-enum int",
+    "-fp hardware",
+    "-Cpp_exceptions off",
+    "-O4,p",
+    "-inline auto",
+    '-pragma "cats off"',
+    '-pragma "warn_notinlined off"',
+    "-maxerrors 1",
+    "-nosyspath",
+    "-fp_contract off",
+    "-multibyte",
+    "-char unsigned",
+    "-i include/hvqm4",
+    "-i include",
+    "-i include/libc",
+    f"-i build/{config.version}/include",
+    f"-DBUILD_VERSION={version_num}",
+    f"-DVERSION_{config.version}",
+    "-DDEBUG=1" if args.debug else "-DNDEBUG=1",
+    "-sdata 0",
+    "-sdata2 0",
+]
+
+config.libs += [
+    {
+        "lib": "hvqm4",
+        "mw_version": "GC/1.3.2",
+        "cflags": cflags_hvqm4,
+        "progress_category": "sdk",
+        "objects": [
+            Object(NonMatching, "hvqm4/hvqm4dec.c"),
+            Object(NonMatching, "hvqm4/HVQM4Adpcm.c"),
+            Object(Matching, "hvqm4/HVQM4Pcm16.c"),
+            Object(NonMatching, "hvqm4/HVQM4Adp8x.c"),
+            Object(Matching, "hvqm4/HVQM4DecSnd.c"),
+        ],
+    },
+]
+
+
 # Game code. Add objects here as they are split out.
 config.libs += [
     GameLib(
@@ -1052,7 +1102,8 @@ config.libs += [
             Object(NonMatching, "start/unk_006200.cpp"),
             Object(NonMatching, "start/unk_0062EC.cpp"),
             Object(NonMatching, "start/MModeMovie.cpp"),
-            Object(NonMatching, "start/unk_007DC4.cpp"),
+            # 0x7DC4-0xDE88 is the HVQM4 decoder: see the hvqm4 lib.
+            Object(NonMatching, "start/unk_00DE88.cpp"),
         ],
     ),
     Rel(
