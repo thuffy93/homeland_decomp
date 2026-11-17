@@ -793,7 +793,7 @@ UnitTestようよわいきのたて	UnitTest Weak Wood Shield	alone:5:0xf90 clie
 いろんな ねんりきを つかいこなす ほのおのしゅぞく	Fire tribe that masters many psychic powers	alone:4:0x3f70 client:4:0x3978 server:4:0x3f68
 バリアをはって じゅもんをふせぐ ほうせきしゅぞく	Gem tribe that blocks spells with barriers	alone:4:0x3fa4 client:4:0x39ac server:4:0x3f9c
 だいちのちからを じょうずにひきだす みどりのしゅぞく	Green tribe that draws out the earth's power	alone:4:0x3fd8 client:4:0x39e0 server:4:0x3fd0
-キズや どくを よくなおす にんぎょうしゅぞく	Doll tribe that heals wounds and poison well	alone:4:0x4010 client:4:0x3a18 server:4:0x4008
+キズや どくを よくなおす にんぎょうしゅぞく	Doll tribe that heals wounds and poison	alone:4:0x4010 client:4:0x3a18 server:4:0x4008
 からにこもって ちからを はっきする タマゴしゅぞく	Egg tribe that shows its power in its shell	alone:4:0x403c client:4:0x3a44 server:4:0x4034
 ふいたりすったり かぜのつかいて タイフウしゅぞく	Typhoon tribe that blows and sucks the wind	alone:4:0x4070 client:4:0x3a78 server:4:0x4068
 かたちをかえて いろいろへんしんする ネンドぞく	Clay tribe that changes shape to transform	alone:4:0x40a4 client:4:0x3aac server:4:0x409c
@@ -935,7 +935,7 @@ UnitTestようよわいきのたて	UnitTest Weak Wood Shield	alone:5:0xf90 clie
 ロムサイト	Romsite	alone:5:0x56fc server:5:0x2204
 ロムサイト ないぶ	Romsite Interior	alone:5:0x5708 server:5:0x2210
 レムル	Remul	alone:5:0x571c server:5:0x2224
-ハカセのいえ	Professor's House	alone:5:0x5724 server:5:0x222c
+ハカセのいえ	Doc's House	alone:5:0x5724 server:5:0x222c
 レムルのたに １かい	Remul Valley 1F	alone:5:0x5734 server:5:0x223c
 レムルのたに ２かい	Remul Valley 2F	alone:5:0x5748 server:5:0x2250
 レムルのたに ３かい	Remul Valley 3F	alone:5:0x575c server:5:0x2264
@@ -1860,7 +1860,7 @@ Oムゲンソウのどうくつ ３かい	OMugenso Cave 3F	server:4:0x28911=28
 じゅもんをうけながす バリアをはる	Puts up a barrier that deflects spells	alone:5:0x8474 client:5:0x61a4
 うけながしバリアを ３まいはる	Puts up 3 Parry Walls	alone:5:0x8498 client:5:0x61c8
 じゅもんのこうかが ひろがるバリアをはる	A barrier that widens spell effects	alone:5:0x84b8 client:5:0x61e8
-じゅもんのこうかが おおきくひろがるバリア	A barrier that greatly widens spell effects	alone:5:0x84e0 client:5:0x6210
+じゅもんのこうかが おおきくひろがるバリア	Barrier that greatly widens spell effects	alone:5:0x84e0 client:5:0x6210
 バリアを かいじょする	Removes barriers	alone:5:0x850c client:5:0x623c
 あしもとの くさきのちからで ライフかいふく	Restores Life with the plants underfoot	alone:5:0x8524 client:5:0x6254
 あしもとの みずのちからで かんぜんかいふく	Fully restores with the water underfoot	alone:5:0x8550 client:5:0x6280
@@ -1942,8 +1942,8 @@ Oムゲンソウのどうくつ ３かい	OMugenso Cave 3F	server:4:0x28911=28
 さいごにたずねた まちにもどる(フリーのとき)	Return to the last town visited (when Free)	alone:5:0x8e4c client:5:0x6b7c
 くうかんをねじまげ はしりぬける	Twists space to dash through it	alone:5:0x8e78 client:5:0x6ba8
 ［ボツ技？］	[Scrapped skill?]	alone:5:0x8e98 client:5:0x6bc8
-まかいにさそう まぞくののろい	A demon's curse that lures to the Demon World	alone:5:0x8ea8 client:5:0x6bd8
-executeが対応しないPhenomenonです。_type:%d	Phenomenon not supported by execute. _type:%d	alone:5:0x8f0c client:5:0x6c3c
+まかいにさそう まぞくののろい	A demon curse luring to the Demon World	alone:5:0x8ea8 client:5:0x6bd8
+executeが対応しないPhenomenonです。_type:%d	Phenomenon unsupported by execute. _type:%d	alone:5:0x8f0c client:5:0x6c3c
 ライフが いれかわった！	The Life was swapped!	alone:5:0x9038 client:5:0x6d68
 みみうち	Whisper	alone:5:0x2ca1c server:5:0x1168c
 いかずち	Lightning	alone:5:0x2ca28 server:5:0x11698
@@ -2406,7 +2406,7 @@ Dボルとけいけん%D	%D Bol, %D Exp	alone:5:0x19b99=18 client:5:0x13295=18
 ウェーブバードを使用することにより、あなたが損害を受けたとしても、\n任天堂は一切責任を負いません。	Nintendo is not responsible for any damage\nyou suffer from using the WaveBird.	main:0x800f95e8
 【あなたがえた ほうしゅう】\n	[Your Rewards]\n	main:0x800f98a8
 ※２Ｐゴーレムは きろくされませんので\n　ｻちゅうだんｰすると きえてしまいます。	*The 2P Golem isn't saved, so it will\n vanish if you ｻSuspendｰ.	main:0x800f9a28=79
-ぼうけんを きろくして へやに もどりますか？\n※２Ｐゴーレムは きろくされませんので\n　ｻちゅうだんｰすると きえてしまいます。	Save your adventure and return to your room?\n*The 2P Golem isn't saved, so it will\n vanish if you ｻSuspendｰ.	main:0x800f9b28
+ぼうけんを きろくして へやに もどりますか？\n※２Ｐゴーレムは きろくされませんので\n　ｻちゅうだんｰすると きえてしまいます。	Save adventure and return to your room?\n*The 2P Golem isn't saved, so it will\n vanish if you ｻSuspendｰ.	main:0x800f9b28
 なんびょうか かぞえたあとに きろくしておわります。\nよろしいですか？	Will save after a few seconds and quit.\nIs that OK?	server:5:0x101d8
 うまく ついせきできませんでした。\nいどうちゅうだったようです。	Couldn't track them.\nThey seem to be on the move.	server:5:0x1030c
 うまく ついせきできませんでした。\nおくないに かくれているようです。	Couldn't track them.\nThey seem to be hiding indoors.	server:5:0x1034c

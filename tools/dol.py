@@ -226,6 +226,39 @@ def ascii_font_patch(dol: "Dol", base):
     return blob
 
 
+# --- Lower-case letters on the soft keyboard ------------------------------
+#
+# The name/chat soft keyboard is a phone-style multi-tap pad. Each key's
+# cycle is a list of 2-byte characters ending in a zero unit, reached through
+# a pointer table (the first at 0x800E2C58; a second, similar one at
+# 0x800E2C98). In ABC mode the letter keys cycle through upper-case
+# full-width letters only. This repoints the eight letter keys of the first
+# table to cycles that continue into lower case (ＡＢＣ -> ＡＢＣａｂｃ).
+
+KEYBOARD_TABLE = 0x800E2C58
+KEYBOARD_LETTER_KEYS = {  # pointer word address -> original cycle
+    0x800E2C60: "ＡＢＣ", 0x800E2C64: "ＤＥＦ", 0x800E2C6C: "ＧＨＩ", 0x800E2C70: "ＪＫＬ",
+    0x800E2C74: "ＭＮＯ", 0x800E2C7C: "ＰＱＲＳ", 0x800E2C80: "ＴＵＶ", 0x800E2C84: "ＷＸＹＺ",
+}
+
+
+def keyboard_patch(dol: "Dol", base):
+    """Return the new cycle strings (to load at base) and repoint the keys."""
+    blob = bytearray()
+    for word, upper in KEYBOARD_LETTER_KEYS.items():
+        cur = dol.u32(word)
+        if dol.read(cur, len(upper.encode("cp932"))) != upper.encode("cp932"):
+            raise ValueError(f"unexpected keyboard cycle at {word:#x}; wrong main.dol?")
+        lower = "".join(chr(ord(c) + 0x20) for c in upper)  # Ａ (FF21) -> ａ (FF41)
+        while len(blob) % 4:
+            blob.append(0)
+        dol.write_u32(word, base + len(blob))
+        blob += (upper + lower).encode("cp932") + b"\0\0"
+    while len(blob) % 4:
+        blob.append(0)
+    return bytes(blob)
+
+
 def patch_pair(dol: Dol, lis_addr, lo_addr, op, value):
     """Rewrite a lis/addi (op 14) or lis/ori (op 24) pair to form value."""
     lo = value & 0xFFFF

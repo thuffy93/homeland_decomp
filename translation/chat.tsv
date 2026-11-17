@@ -1,0 +1,142 @@
+text	translation	where
+こみあっているようです。Please wait a moment.	It seems busy. Please wait a moment.	alone:5:0x1ae98
+ %3d . %3d . %3d . %3d  決定 	 %3d . %3d . %3d . %3d  OK 	client:5:0x1dbb4
+あげよう	I'll give	main:0x800f7694
+いきかえらせて	Revive me	main:0x800f76dc
+いきたい	Want to go	main:0x800f76ec
+いきてる	Alive	main:0x800f76f8
+いきます	I'm going	main:0x800f7714
+いってくる	Be right back	main:0x800f7720
+いませんか？	Anyone there?	main:0x800f772c
+うってくる	Going to sell	main:0x800f773c
+うんがわるい	Unlucky	main:0x800f7748
+おつかれさまで	Good work	main:0x800f7758
+おなじく	Same here	main:0x800f7768
+おねがい	Please	main:0x800f7774
+おもいます	I think	main:0x800f7780
+おもしろい	Fun	main:0x800f778c
+おわった	Done	main:0x800f7798
+おわりました	Finished	main:0x800f77a4
+かいもの	Shopping	main:0x800f77c0
+かせいだ	Earned	main:0x800f77d8
+かってくる	Going to buy	main:0x800f77e4
+がほしいです	I want	main:0x800f7818
+がんばって	Good luck	main:0x800f7828
+がんばれ～	You can do it~	main:0x800f7834
+きめましょう	Let's decide	main:0x800f7840
+ください	Please	main:0x800f7850
+けいけんち	Exp	main:0x800f7868
+こっちには	Over here	main:0x800f7880
+ごめんなさい	Sorry	main:0x800f78a4
+さいかい	Resume	main:0x800f78b4
+さいだん	Altar	main:0x800f78c0
+さんせい	Agreed	main:0x800f78cc
+しにそう	Almost dead	main:0x800f78d8
+しました	Did it	main:0x800f78e4
+じっとしてて	Hold still	main:0x800f7900
+じゅもん	Spell	main:0x800f7910
+じゅんばん	Your turn	main:0x800f791c
+じょうたい	Status	main:0x800f7928
+じょうほう	Info	main:0x800f7934
+すいません	Excuse me	main:0x800f7940
+すばらしい	Wonderful	main:0x800f7958
+せきあけます	Leaving my seat	main:0x800f7964
+せんとう	Battle	main:0x800f7974
+そっちは	Over there?	main:0x800f7980
+たいじょう	Leave	main:0x800f798c
+たおします	I'll beat it	main:0x800f7998
+たすけて～	Help me~	main:0x800f79b0
+たすけます	I'll help	main:0x800f79bc
+たりない	Not enough	main:0x800f79c8
+ちゅうだん	Pause	main:0x800f79d4
+ちょっとだけ	Just a bit	main:0x800f79e0
+ってなに？	What's that?	main:0x800f79f0
+つきました	Arrived	main:0x800f79fc
+てきます	Coming	main:0x800f7a08
+てました	Was doing	main:0x800f7a24
+できる？	Can you?	main:0x800f7a30
+でしょう	Probably	main:0x800f7a3c
+ですか？	Is it?	main:0x800f7a48
+ではでは	Well then	main:0x800f7a54
+どうする？	What now?	main:0x800f7a6c
+どこいく？	Where to?	main:0x800f7a78
+どこでも	Anywhere	main:0x800f7a84
+なげます	Throwing	main:0x800f7a9c
+なにが？	What?	main:0x800f7aa8
+なにを？	What to?	main:0x800f7ab4
+にゅうじょう	Enter	main:0x800f7ac0
+はなれて	Get away	main:0x800f7ad0
+はやくはやく	Hurry hurry	main:0x800f7adc
+はんしゃ	Reflect	main:0x800f7aec
+はんたい	Disagree	main:0x800f7af8
+ばいかけや	Doubler	main:0x800f7b04
+ばっちり	Perfect	main:0x800f7b10
+ひだりうえ	Upper left	main:0x800f7b1c
+ひだりした	Lower left	main:0x800f7b28
+びっくりした	Wow, surprised	main:0x800f7b34
+ましょう	Let's	main:0x800f7b50
+ませんか？	Won't you?	main:0x800f7b5c
+またこんどね	See you next time	main:0x800f7b68
+まちがえた	Oops, wrong	main:0x800f7b78
+まってます	Waiting	main:0x800f7b84
+みぎうえ	Upper right	main:0x800f7b90
+みぎした	Lower right	main:0x800f7b9c
+むずかしい	Tough	main:0x800f7ba8
+もういちど	One more time	main:0x800f7bb4
+もうだいじょうぶ	All good now	main:0x800f7bc0
+もってない	Don't have	main:0x800f7be0
+もってます	I have	main:0x800f7bec
+やったー	Yay!	main:0x800f7bf8
+やばいかも	Uh oh	main:0x800f7c04
+やめてください	Please stop	main:0x800f7c10
+やりますか？	Shall we?	main:0x800f7c2c
+ゆっくり	Slowly	main:0x800f7c3c
+よろしくおねがいします	Nice to meet you	main:0x800f7c48
+らくしょう	Easy	main:0x800f7c60
+りょうかい	Roger	main:0x800f7c6c
+りません	Not	main:0x800f7c78
+りました	Done	main:0x800f7c84
+わすれてた	I forgot	main:0x800f7c90
+アクセサリー	Accessory	main:0x800f7c9c
+イベント	Event	main:0x800f7cbc
+イルミナ	Illumina	main:0x800f7cc8
+オーケー	OK	main:0x800f7ce4 main:0x800f8398
+クリアー	Clear	main:0x800f7d04
+クローツ	Clotz	main:0x800f7d10
+バイバイ	Bye bye	main:0x800f7d28
+パウぎれ	Out of POW	main:0x800f7d34
+ペンダント	Pendant	main:0x800f7d4c
+マスコット	Mascot	main:0x800f7d58
+モンスター	Monster	main:0x800f7d64
+ラッキー	Lucky	main:0x800f7d70
+レベルアップ	Level up	main:0x800f7d7c
+ワハハハハ	Wahahaha	main:0x800f7d8c
+ありがとう	Thanks	main:0x800f83a4 main:0x800f848c
+たすけてー	Help!	main:0x800f83b0 main:0x800f8498
+かみさま～	God~	main:0x800f83bc main:0x800f84a4
+あげて	Raise	main:0x804d5788
+あはは	Ahaha	main:0x804d5790
+いこう	Let's go	main:0x804d57a0
+かせぐ	Earn	main:0x804d57b0
+ここで	Here	main:0x804d57b8
+さげて	Lower	main:0x804d57c8
+しんだ	Fainted	main:0x804d57d0
+せかい	World	main:0x804d57d8
+だれか	Someone	main:0x804d57e8
+だれも	No one	main:0x804d57f0
+でした	Was	main:0x804d5808
+どこに	Where?	main:0x804d5810
+なぜ？	Why?	main:0x804d5818
+ひどい	Mean	main:0x804d5820
+トイレ	Bathroom	main:0x804d5828
+まもの	Monster	main:0x804d5830
+みんな	Everyone	main:0x804d5838
+わーい	Yay	main:0x804d5850
+わかり	Got it	main:0x804d5858
+ウル	Uru	main:0x804d5860
+カネル	Kanel	main:0x804d5868
+キロ	Kiro	main:0x804d5870
+ナイス	Nice	main:0x804d5878
+バッヂ	Badge	main:0x804d5880
+バルク	Balk	main:0x804d5888
+パーク	Park	main:0x804d5890
