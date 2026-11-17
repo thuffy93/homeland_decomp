@@ -59,7 +59,7 @@ public:
     void DispatchLarge(u16 id, struct PsMessageEntry* entry, void (**kindReader)(u8*));
     void OnManualMessage(u16 id, NetMessage* msg);
     void CallHandler(u16 id, struct PsMessageEntry* entry, void (**kindReader)(u8*), int large);
-    void EnterWorld(void* ctx, void (*cb)(void*, void*), s32 account, void* name, u16 a, s32 b, void* password);
+    void EnterWorld(void* ctx, void (*cb)(void*, void*), s32 account, void* name, int a, s32 b, void* password);
     void Send105(void* ctx, void (*cb)(void*, void*), s32 a, void* name, s32 b, u8 c);
     void FinishEnter(void* reply);
     void Finish105(void* reply);
