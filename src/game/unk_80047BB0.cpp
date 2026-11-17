@@ -1,34 +1,23 @@
-// main.dol 0x80047BB0-0x80047CBC: four virtuals of a class whose vtable sits
-// in the .data split of unk_80049620. The class is not identified, so they are
-// written as free functions with their address names.
+// main.dol 0x80047BB0-0x80047CBC: TFHSubstNodeObjectLightAmbient, the
+// substance of an ambient light. GetId is its key function, so this unit
+// holds its RTTI and vtable; the kept copy of its (weak) destructor is in
+// unk_8003F5BC.
+#include "game/main/TFHSubstNode.h"
 
-struct Unk80047BB0Inner {
-    /* 0x0 */ u32 m0;
-    /* 0x4 */ u32 m4;
-};
+// Applies an ambient light color (unk_80036870).
+extern "C" void fn_800387AC(TFHColor* color, u8 kind);
 
-struct Unk80047BB0 {
-    /* 0x00 */ u8 _00[0xC];
-    /* 0x0C */ u8 mC[4];
-    /* 0x10 */ u8 m10;
-    /* 0x14 */ Unk80047BB0Inner* m14;
-};
-
-extern "C" {
-void fn_800387AC(void* p, u8 v);
-
-int fn_80047BB0(Unk80047BB0* self) {
-    fn_800387AC(&self->mC, self->m10);
+int TFHSubstNodeObjectLightAmbient::Vfunc30() {
+    fn_800387AC(&mColor, mKind);
     return 0;
 }
 
-void fn_80047BDC() {
+void TFHSubstNodeObjectLightAmbient::Vfunc34() {
     while (true) {}
 }
 
-u32 fn_80047BE0(Unk80047BB0* self) {
-    return self->m14->m4;
+u32 TFHSubstNodeObjectLightAmbient::GetId() {
+    return mNode->mId;
 }
 
-void fn_80047BEC() {}
-}
+void TFHSubstNodeObjectLightAmbient::Update() {}
