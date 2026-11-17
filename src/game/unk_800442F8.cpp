@@ -11,8 +11,28 @@ static Vec sAxisZ;
 static Vec sAxisY;
 static Vec sAxisX;
 
+static inline void GetScale(Mtx scale, Mtx m) {
+    Vec ax = sAxisX;
+    Vec ay = sAxisY;
+    Vec az = sAxisZ;
+    ax.x = m[0][0];
+    ax.y = m[1][0];
+    ax.z = m[2][0];
+    ay.x = m[0][1];
+    ay.y = m[1][1];
+    ay.z = m[2][1];
+    az.x = m[0][2];
+    az.y = m[1][2];
+    az.z = m[2][2];
+    f32 y;
+    f32 x = PSVECMag(&ax);
+    y = PSVECMag(&ay);
+    PSMTXScale(scale, x, y, PSVECMag(&az));
+}
+
 void TFHSubstNodeConstraintScale::Vfunc30(MtxPtr mtx, u8 world) const {
     Mtx targetMtx;
+    Mtx scale;
     TFHSubstNodeTransform* target = mTarget;
     if (target == 0) {
         while (true) {}
@@ -22,21 +42,6 @@ void TFHSubstNodeConstraintScale::Vfunc30(MtxPtr mtx, u8 world) const {
     } else {
         PSMTXCopy(target->mMtx, targetMtx);
     }
-    Vec ax = sAxisX;
-    Vec ay = sAxisY;
-    Vec az = sAxisZ;
-    Mtx scale;
-    ax.x = targetMtx[0][0];
-    ax.y = targetMtx[1][0];
-    ax.z = targetMtx[2][0];
-    ay.x = targetMtx[0][1];
-    ay.y = targetMtx[1][1];
-    ay.z = targetMtx[2][1];
-    az.x = targetMtx[0][2];
-    az.y = targetMtx[1][2];
-    az.z = targetMtx[2][2];
-    f32 x = PSVECMag(&ax);
-    f32 y = PSVECMag(&ay);
-    PSMTXScale(scale, x, y, PSVECMag(&az));
+    GetScale(scale, targetMtx);
     PSMTXConcat(mtx, scale, mtx);
 }
