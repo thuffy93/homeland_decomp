@@ -270,12 +270,37 @@ Message fields:
 | 10 | s8 | repeat flag (+0x7C != 0) |
 | 11 | u8 | `fn_800214EC` (same byte as in login) |
 
-The client's world-list entry (0x2003) carries matching strings, a u16
-port and an IPv4 address, so it is most likely the master server's copy of
-this record plus the host's address. Field 2 being the host's own address
-suggests the master server hands that address to clients as-is, which
-would break behind NAT; a replacement server should substitute the
-address it sees the connection come from.
+Field 2 being the host's own address suggests the master server hands that
+address to clients as-is, which would break behind NAT; a replacement
+server should substitute the address it sees the connection come from.
+
+### 0x2003: world-list entry (client side)
+
+`fn_3_7F350` (client `CSocketMS.cpp`) reads one entry per 0x2003 message
+into a 0xA0-byte slot (`CSocketMS`+0x1A4 + i * 0xA0). When the count at
++0x20E8 reaches the expected total (+0x19C, presumably from the 0x2002
+reply), it calls a completion callback and clears the list. Each string is
+preceded by an s32 length that the client range-checks (it hangs if the
+length is too large), followed by NUL-terminated bytes.
+
+| Slot offset | Wire | Likely meaning (matched against 0x2001) |
+|---|---|---|
+| +0x00 | s32 | world or entry ID |
+| +0x04 | u32 | host IPv4 address (formatted `%d.%d.%d.%d`) |
+| +0x08 | s32 len (max 13) + string | host player name |
+| +0x16 | u16 | port? |
+| +0x18 | s16 | location |
+| +0x1C | s32 | start delay or time remaining? |
+| +0x20 | s32 len (max 0x11) + string | password; the string "0" is stored as empty (no password) |
+| +0x31 | s32 len (max 0x101) + string | comment |
+| +0x96 | s8 | player count? |
+| +0x97 | s8 | player count? |
+| +0x98 | s32 | guidance count? |
+| +0x9C | s8, stored as (value == 1) | repeat flag? |
+| +0x9E | u16 | ? |
+
+The password reaches every client in the world list, so the check happens
+on the client or the host, not on the master server.
 
 ## Client network objects
 
