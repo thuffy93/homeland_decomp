@@ -1,8 +1,8 @@
 // A reflected "absorb" spell hits its caster (alone and client).
 #include "game/StateCC.h"
 
-void SpellAbsorbEffect(CCreature* creature, u8 kind, int amount); // fn_3_496DC (placeholder)
-void SpellAbsorbFinish(CCreature* creature, u8 kind);             // fn_3_49770 (placeholder)
+void SpellAbsorbEffect(CCreature* creature, int kind, int amount); // fn_3_496DC (placeholder)
+void SpellAbsorbFinish(CCreature* creature, int kind);             // fn_3_49770 (placeholder)
 
 class MotionStateCCSpellAbsorbReflected : public MotionStateCCreature {
 public:
