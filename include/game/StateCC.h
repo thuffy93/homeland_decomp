@@ -161,23 +161,31 @@ struct TechniqueClass {
     /* 0x6 */ u16 unk6;
 };
 
-extern "C" {
-extern const TechniqueInfo lbl_3_rodata_A678[];
-extern TechniqueClass lbl_3_data_1B1A0[];
-}
+extern const TechniqueInfo gTechniqueInfo[];
+extern TechniqueClass gTechniqueClass[];
+
+// Per-item kind data (6 bytes per item ID). Placeholder names.
+struct ItemKind {
+    /* 0x0 */ u8 unk0[2];
+    /* 0x2 */ u8 mTechniqueClass;
+    /* 0x3 */ u8 unk3[3];
+};
+extern const ItemKind gItemKind[];
+int ItemCategory(int item); // fn_3_154C (placeholder)
+int ItemSubtype(int item);  // fn_3_15B8 (placeholder)
 
 inline const TechniqueInfo& GetTechnique(int id) {
     if (id < 1 || id >= 0xFB) {
         HANG();
     }
-    return lbl_3_rodata_A678[id];
+    return gTechniqueInfo[id];
 }
 
 inline TechniqueClass& GetTechniqueClass(int cls) {
     if (cls >= 0x1F) {
         HANG();
     }
-    return lbl_3_data_1B1A0[cls];
+    return gTechniqueClass[cls];
 }
 
 // A technique motion: picks its motion from the technique ID and, for

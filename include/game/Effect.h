@@ -99,6 +99,19 @@ public:
     /* 0x30 */ u8 unk30[0x44];
 };
 
+// A weapon / shield shown on a creature when an item is used
+// (EffectCCrWeapon.cpp, EffectCCrShield.cpp).
+class EffectCCrWeapon : public EffectCCr {
+public:
+    EffectCCrWeapon(const EffectSpec* spec, CCreature* on);
+    virtual ~EffectCCrWeapon();
+};
+class EffectCCrShield : public EffectCCr {
+public:
+    EffectCCrShield(const EffectSpec* spec, CCreature* on);
+    virtual ~EffectCCrShield();
+};
+
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
 class EffectCCrBeam : public EffectCCr {
 public:

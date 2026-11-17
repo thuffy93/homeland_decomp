@@ -26,7 +26,7 @@ static inline u8 InRange(int v, int lo, int hi) {
 }
 
 static inline u8 IsMagicKind(const int& cls) {
-    u16 f = lbl_3_data_1B1A0[cls].mFlags;
+    u16 f = gTechniqueClass[cls].mFlags;
     u8 r = 0;
     if ((u32)(f & 0x3000) == 0x1000 && (u32)(f & 3) == 1) {
         r = 1;
@@ -37,7 +37,7 @@ static inline u8 IsMagicKind(const int& cls) {
 static inline u8 CanHit(int cls) {
     GetTechniqueClass(cls);
     u8 r = 1;
-    if (!IsMagicKind(cls) && !(lbl_3_data_1B1A0[cls].mFlags & 0x40)) {
+    if (!IsMagicKind(cls) && !(gTechniqueClass[cls].mFlags & 0x40)) {
         r = 0;
     }
     return r;
