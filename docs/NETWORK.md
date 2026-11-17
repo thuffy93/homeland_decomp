@@ -205,8 +205,9 @@ down (modes 1 and 2) and checks connection states, so the transport is
 
 ## Master-server messages (client side)
 
-From `client/CSocketMS.cpp` (not decompiled yet; field types come from the
-NetMessage calls, so names and meanings are still open). IDs 0x2000-0x201B
+From `client/CSocketMS.cpp` (**decompiled, matching**: `src/client/CSocketMS.cpp`;
+the request API, reply structs and world-list layout are declared in
+`include/game/CSocket.h`). Field meanings beyond the types are partly open. IDs 0x2000-0x201B
 are separate from the in-game range. A reply carries the same ID as its
 request; `CSocketMS` keeps the outstanding request ID at +0x150 and clears it
 when the reply arrives.
