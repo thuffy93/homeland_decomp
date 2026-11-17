@@ -224,8 +224,65 @@ public:
     /* 0x40 */ u32 m40;
 };
 
-// Placeholder: the real base is TFHSubstNodeMaterial (vtable kept in
-// unk_8003E6B8).
+// Substances of the material nodes. TFHSubstNodeMaterial has no key
+// function; the kept copies of its weak vtable, GetId and destructor are in
+// unk_8003E6B8. The pure virtuals' signatures are placeholders.
+class TFHSubstNodeMaterial : public TFHSubstNodeModel {
+public:
+    TFHSubstNodeMaterial(TFHModelSubstance* owner) : TFHSubstNodeModel(owner) {}
+    // Declared before the destructor: mwcc emits the weak copies in
+    // declaration order.
+    virtual u32 GetId() {
+        return mNode->mId;
+    }
+    virtual ~TFHSubstNodeMaterial() {}
+    virtual void Vfunc28() = 0;
+    virtual void Vfunc2C() = 0;
+    virtual void Vfunc30() = 0;
+    virtual void Vfunc34() = 0;
+    virtual void Vfunc38() = 0;
+    virtual void Vfunc3C() = 0;
+    virtual void Vfunc40() = 0;
+    virtual void Vfunc44() = 0;
+    virtual void Vfunc48() = 0;
+    virtual void Vfunc4C() = 0;
+    virtual void Vfunc50() = 0;
+    virtual void Vfunc54() = 0;
+    virtual void Vfunc58() = 0;
+    virtual void Vfunc5C() = 0;
+
+    /* 0x0C */ TFHNodeMaterial* mNode;
+};
+
+// The substance of an extended material (unk_80046844). Placeholder layout.
+class TFHSubstNodeMaterialEx : public TFHSubstNodeMaterial {
+public:
+    TFHSubstNodeMaterialEx(TFHNodeMaterialEx* node, u32* heap, TFHModelSubstance* owner);
+    virtual void Update();
+    virtual void Vfunc14(TFHModelSubstance* model);
+    virtual void Vfunc18(TFHSubstLink* link);
+    virtual void Vfunc1C(TFHModelSubstance* model, u32 id);
+    virtual void Vfunc24();
+    virtual void Vfunc28();
+    virtual void Vfunc2C();
+    virtual void Vfunc30();
+    virtual void Vfunc34();
+    virtual void Vfunc38();
+    virtual void Vfunc3C();
+    virtual void Vfunc40();
+    virtual void Vfunc44();
+    virtual void Vfunc48();
+    virtual void Vfunc4C();
+    virtual void Vfunc50();
+    virtual void Vfunc54();
+    virtual void Vfunc58();
+    virtual void Vfunc5C();
+    static void CalcSize(u32* size, TFHNodeMaterialEx* node);
+
+    /* 0x10 */ u8 _10[0x34 - 0x10];
+};
+
+// Placeholder: the real base is TFHSubstNodeMaterial.
 class TFHSubstNodeMaterialStandard : public TFHSubstNodeModel {
 public:
     TFHSubstNodeMaterialStandard(TFHNodeMaterialStandard* node, u32* heap, TFHModelSubstance* owner);
