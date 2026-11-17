@@ -1,7 +1,7 @@
 // The "exchange life" feat (alone and client): a shot from the target to
 // the caster and one back.
-// NONMATCHING: Enter (91.7%): ours keeps &shot.mSpec in a saved register;
-// the original recomputes sp+0xC for each use (one saved register fewer).
+// Matches (3/3); kept NonMatching until main.dol names fn_80017D98
+// (operator new(u32, int)) so the link resolves __nw__FUli.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -15,15 +15,16 @@ public:
 
 void MotionStateCCFeatExchangeLife::Enter(CCreature* owner) {
     MotionStateCCTechnique::Enter(owner);
-    EffectRequest<EffectCCrShot> shot(sExchangeLifeSpec);
+    EffectSpec spec = sExchangeLifeSpec;
+    EffectPtr<EffectCCrShot> shot;
     CCreature* target = FindCreature(mTargets[0].mId);
     if (!target) {
         HANG();
     }
-    shot.mSpec.mVariant = 6;
-    shot.Start(target, owner, 4, 0xF);
-    shot.mSpec.mVariant = 7;
-    shot.Start(owner, target, 4, 0xF);
+    spec.mVariant = 6;
+    shot.Set(new (4) EffectCCrShot(&spec, target, owner, 4, 0xF));
+    spec.mVariant = 7;
+    shot.Set(new (4) EffectCCrShot(&spec, owner, target, 4, 0xF));
 }
 
 int MotionStateCCFeatExchangeLife::GetId() {

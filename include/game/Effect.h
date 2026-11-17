@@ -25,7 +25,7 @@ struct EffectSpec {
 
 // A visual effect object (Effect.cpp). Data is declared before the virtuals
 // so the vtable pointer lands at +0xC. mAlive is cleared when the effect
-// could not start, and the creator then deletes it (EffectRequest::Keep).
+// could not start, and the creator then deletes it (EffectPtr::Set).
 class Effect {
 public:
     /* 0x0 */ u8 unk0[0xA];
@@ -49,26 +49,23 @@ public:
     /* 0x10 */ u8 unk10[0x2C];
 };
 
-// A new effect and the spec it was made from. The spec's address goes to
-// the effect's constructor, so the whole request stays in memory. Keep()
-// deletes the effect at once if it could not start.
+// Holds a newly created effect and deletes it at once if it could not
+// start. It has a (trivial) destructor, which keeps it on the stack: the
+// original stores the pointer, and its clearing, to memory.
 template <class T>
-struct EffectRequest {
-    T* mEffect;
-    EffectSpec mSpec;
-
-    EffectRequest(const EffectSpec& spec) : mSpec(spec) {}
-    // For effects made as T(spec, from, to, a, b).
-    void Start(CCreature* from, CCreature* to, int a, int b) {
-        mEffect = new (4) T(&mSpec, from, to, a, b);
-        Keep();
-    }
-    void Keep() {
+class EffectPtr {
+public:
+    EffectPtr() {}
+    ~EffectPtr() {}
+    void Set(T* effect) {
+        mEffect = effect;
         if (mEffect && !mEffect->mAlive) {
             delete mEffect;
             mEffect = 0;
         }
     }
+
+    T* mEffect;
 };
 
 #endif
