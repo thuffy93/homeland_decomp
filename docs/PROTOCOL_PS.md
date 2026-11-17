@@ -216,10 +216,20 @@ creature's object ID; client handlers in `CCreature.cpp`):
 | 0x1AE | - | clear the balloon | `StateSCreatureDoAction`, `SPlayer` |
 | 0x1B0 | `s32`, `u8` | show a floating message over the creature (creature+0x24C) | `SCreature`, `SAccountPlayer`, `StateSCreatureShowGift` |
 | 0x1B6 | `u8` flag | reset the creature's action; if set: "ぼうぎょをくずされてしまった！" ("guard broken!") and sound 0x74 | `SCreature` |
-| 0x1B7 | `u8` | (not read) | `StateSCreatureDoAction`, `StateSCreatureCanNotAction` |
+| 0x1B7 | `u8` reason | the creature can't act; the reason selects the text: "からだがうごかない！" (can't move), "ふかく ねむっている…" (fast asleep), "どうしていいかわからなかった" (confused), "となえられなかった！"/"うまくじゅもんをいえなかった！" (spell failed), ... | `StateSCreatureDoAction`, `StateSCreatureCanNotAction` |
 | 0x1BC | `u8` flag | reset its appearance; same guard-broken message if set | `SCreature` |
 | 0x1C8 | `u8` condition | set a condition (status effect) in `CCondition` | `SCondition` |
 | 0x1CA | `u8` type, `s16`, `s16` amount | condition damage: the first `s16` goes to a creature virtual (likely the new HP); type 11 shows "どくで%sダメージ" (poison), 12 "もうどくで%sダメージ" (strong poison) with the amount | `SCondition` |
+
+Combat and actions, by the host state that sends them: `StateSCreatureAttack`
+0x1B4 (`u16` target, `s16`, `s32`, `u8`), `StateSCreatureGuardStart` 0x1B5,
+`StateSCreatureUseTechnique` 0x1C0 (`s16`, `u8`, `u8`), `StateSCreatureEscape`
+0x1B8 (`s8`, position, angle), `StateSPlayerEscaped` 0x261,
+`StateSMonsterMissSwing` 0x26A. Conditions: 0x1C6/0x1C7 apply one (texts
+"どくをうけた" poisoned, "こんらんした" confused, "ねむった" fell asleep, stat
+ups...), 0x1C8 cures one, 0x1CA/0x1CB deal condition damage (poison, magma,
+electricity) and barrier/invisibility changes. See the "client text" column
+of the host -> client table for the rest.
 
 0x188 is the movement update for every non-player creature (monsters,
 citizens, objects) and for players moved by the host.
@@ -287,384 +297,387 @@ to the host's message begin, `fn_4_6D3A8`). Entries marked `?` are
 only hints: units that load the ID as a constant somewhere (the ID is
 passed in another way there).
 
-| ID | kind | reader fields (struct offsets) | handler | sent by (host) |
-|---|---|---|---|---|
-| 0x016e | 0 | (none) | `PsOn_016E__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientNone |
-| 0x016f | 0 | s32, s32@0x4, u8[13]@0x8, s8@0x15 | `PsOn_016F__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientCreateAccount |
-| 0x0170 | 0 | u16, s32@0x4, u16@0x8, s32@0xc | `PsOn_0170__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientLogin |
-| 0x0171 | 0 | s32, u8@0x4, u16@0x196 | `PsOn_0171__FP9CSocketPSPUc (CSocketPS.cpp)` | PhenomenonTeleTransport, unk_013804, unk_09E528 |
-| 0x0172 | 0 | s32 | `PsOn_0172__FP9CSocketPSPUc (CSocketPS.cpp)` | SAccountPlayer, SPlayer, StateSCreatureEvent, unk_0D1578 |
-| 0x0173 | 0 | (none) | `PsOn_0173__FP9CSocketPSPUc (CSocketPS.cpp)` | unk_013804 |
-| 0x0174 | 0 | s32 | `PsOn_0174__FP9CSocketPSPUc (CSocketPS.cpp)` | unk_013804 |
-| 0x0175 | 0 | (none) | `PsOn_0175__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientLogin |
-| 0x0176 | 0 | s32 | `PsOn_0176__FP9CSocketPSPUc (CSocketPS.cpp)` | GodState, TState_GodSystem |
-| 0x0177 | 0 | (none) | `PsOn_0177__FP9CSocketPSPUc (CSocketPS.cpp)` | GodState, TState_GodSystem |
-| 0x0178 | 0 | s32, s32@0x4, u8@0x8, u8@0x9 | `PsOn_0178__FP9CSocketPSPUc (CSocketPS.cpp)` | SModeStateWorldClear |
-| 0x017a | 0 | u8[492] | `-` | - |
-| 0x017b | 0 | s8 | `-` | - |
-| 0x017c | 1 | u16, f32@0x4, f32@0x8, angle@0xc, u16@0x10, u32@0x14, u8@0x18, s8@0x19, s8@0x1a, f32@0x1c, f32@0x20, s16@0x24, s16@0x26, u8@0x28, s32@0x2c, u32@0x30, u8[46]@0x34, u8[4]@0x62, u32@0x68, u16[8]@0x6c, s8[3]@0x7c, s8@0x7f, u8@0x80, s32@0x84, s16@0x88, u16@0x8a, u8@0x8c, s8@0x8d, s8@0x8e, u8@0x8f, s8@0x90, s32@0x94 | `fn_3_29804 (CMyPlayer.cpp)` | SAccountPlayer |
-| 0x017d | 1 | u16, f32@0x4, f32@0x8, angle@0xc, u16@0x10, u32@0x14, u8@0x18, s8@0x19, s8@0x1a, f32@0x1c, f32@0x20, s16@0x24, s16@0x26, u8@0x28, u8[46]@0x29, u32@0x58, s8@0x5c | `fn_3_29B20 (CMyPlayer.cpp)` | SSubPlayer |
-| 0x017e | 1 | u16, f32@0x4, f32@0x8, angle@0xc, u16@0x10, u32@0x14, u8@0x18, s8@0x19, s8@0x1a, f32@0x1c, f32@0x20, u8@0x24, s16@0x26, s16@0x28, u8@0x2a, s32@0x2c, u8[13]@0x30, u16[3]@0x3e, s32@0x44, u8[4]@0x48, u32@0x4c, u8@0x50, u16@0x52, u8@0x54, s8@0x55, u8@0x56, u8@0x57 | `fn_3_29C0C (CMyPlayer.cpp)` | SPlayer_2 |
-| 0x017f | 1 | u16, f32@0x4, f32@0x8, angle@0xc, f32@0x10, u16@0x14, u32@0x18, u8@0x1c, s8@0x1d, s8@0x1e, f32@0x20, f32@0x24, u8@0x28, s16@0x2a, u32@0x2c, s8@0x30, s8@0x31, u8@0x32, u16@0x34, u8@0x36, s8@0x37 | `fn_3_2A088 (CMyPlayer.cpp)` | SMonster |
-| 0x0180 | 1 | u16, f32@0x4, f32@0x8, angle@0xc, f32@0x10, u16@0x14, u32@0x18, u8@0x1c, s8@0x1d, s8@0x1e, f32@0x20, f32@0x24, u8@0x28, s16@0x2a, u16@0x2c, u32@0x30, u16@0x34, u8@0x36, s8@0x37, s8@0x38 | `fn_3_2A16C (CMyPlayer.cpp)` | SCitizen |
-| 0x0181 | 1 | u16, f32@0x4, f32@0x8, angle@0xc, u16@0x10, u32@0x14, u8@0x18, s8@0x19, s8@0x1a, f32@0x1c, f32@0x20, u8@0x24 | `fn_3_2A234 (CMyPlayer.cpp)` | SThoughtBeing |
-| 0x0182 | 1 | u16, f32@0x4, f32@0x8, angle@0xc, u16@0x10, u32@0x14, u8@0x18, s8@0x19, s8@0x1a, f32@0x1c, f32@0x20, u8@0x24, u16@0x26, u16@0x28 | `fn_3_2A2A4 (CMyPlayer.cpp)` | SAbioBox, SAbio_2 |
-| 0x0183 | 1 | (none) | `fn_3_2A328 (CMyPlayer.cpp)` | unk_05E8AC? |
-| 0x0184 | 1 | (none) | `fn_3_2A3C4 (CMyPlayer.cpp)` | unk_05E8AC? |
-| 0x0185 | 1 | (none) | `fn_3_2A470 (CMyPlayer.cpp)` | unk_05E8AC? |
-| 0x0186 | 1 | (none) | `fn_3_2A51C (CMyPlayer.cpp)` | GodCmiRingChase?, STechniqueFeatBlock? |
-| 0x0187 | 2 | (none) | `fn_3_24988 (CCreature.cpp)` | SZone |
-| 0x0188 | 2 | u8@0x2, f32@0x4, f32@0x8, angle@0xc | `fn_3_249A8 (CCreature.cpp)` | MoveAlgorithm, MoveAlgorithmAttention, SAbioBox, SCreature, SPlayer_2, StateSPlayerRequestConnectHands_2 |
-| 0x0189 | 2 | (none) | `fn_3_24C14 (CCreature.cpp)` | SPlayer_2? |
-| 0x018a | 2 | u8@0x2, f32@0x4, f32@0x8, angle@0xc | `fn_3_24A44 (CCreature.cpp)` | MoveAlgorithm, MoveAlgorithmWandering, SPlayer_2, StateSPlayerRequestConnectHands_2 |
-| 0x018b | 2 | (none) | `fn_3_24D78 (CCreature.cpp)` | SPlayer_2? |
-| 0x018c | 2 | f32@0x4, f32@0x8, angle@0xc, f32@0x10, s8@0x14 | `fn_3_249F0 (CCreature.cpp)` | SCreature |
-| 0x018d | 2 | f32@0x4, f32@0x8 | `fn_3_24A8C (CCreature.cpp)` | MoveAlgorithm, StateSPlayerRequestConnectHands_2 |
-| 0x018e | 2 | f32@0x4, f32@0x8, angle@0xc | `fn_3_24B04 (CCreature.cpp)` | MoveAlgorithmFollow |
-| 0x018f | 2 | f32@0x4, f32@0x8, angle@0xc | `fn_3_24B84 (CCreature.cpp)` | MoveAlgorithmSlide |
-| 0x0190 | 2 | f32@0x4, f32@0x8, angle@0xc | `fn_3_24BCC (CCreature.cpp)` | MoveAlgorithmBackTo |
-| 0x0191 | 2 | f32@0x4, f32@0x8, angle@0xc | `fn_3_24EDC (CCreature.cpp)` | - |
-| 0x0192 | 2 | (none) | `fn_3_24F24 (CCreature.cpp)` | - |
-| 0x0193 | 2 | s8@0x2 | `-` | - |
-| 0x0194 | 2 | s8@0x2 | `fn_3_25000 (CCreature.cpp)` | SCreature, unk_0CAEA0 |
-| 0x0195 | 2 | s8@0x2 | `fn_3_2502C (CCreature.cpp)` | unk_0CAEA0 |
-| 0x0196 | 2 | s8@0x2 | `fn_3_25058 (CCreature.cpp)` | SCreature |
-| 0x0197 | 2 | s8@0x2 | `fn_3_2510C (CCreature.cpp)` | SCreature |
-| 0x0198 | 2 | s8@0x2 | `fn_3_25138 (CCreature.cpp)` | MoveAlgorithmBackTo |
-| 0x0199 | 2 | f32@0x4 | `fn_3_255BC (CCreature.cpp)` | SCreature |
-| 0x019a | 2 | s16@0x2 | `fn_3_25508 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x019b | 2 | s16@0x2 | `fn_3_25538 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x019c | 2 | s32@0x4, s16@0x8, s16@0xa | `fn_3_2555C (CCreature.cpp)` | SCreature |
-| 0x019d | 2 | angle@0x4 | `fn_3_255C8 (CCreature.cpp)` | SCreature |
-| 0x019e | 2 | angle@0x4 | `fn_3_25648 (CCreature.cpp)` | SCreature |
-| 0x019f | 2 | angle@0x4, f32@0x8 | `fn_3_256C8 (CCreature.cpp)` | SCreature |
-| 0x01a0 | 2 | s16@0x2, angle@0x4, f32@0x8 | `fn_3_25744 (CCreature.cpp)` | SCreature |
-| 0x01a1 | 2 | angle@0x4 | `fn_3_25838 (CCreature.cpp)` | SCreature |
-| 0x01a2 | 2 | (none) | `fn_3_2585C (CCreature.cpp)` | SCreature |
-| 0x01a3 | 2 | f32@0x4, f32@0x8, angle@0xc | `fn_3_2586C (CCreature.cpp)` | SCreature |
-| 0x01a4 | 2 | f32@0x4, f32@0x8, angle@0xc, u16@0x10, f32@0x14, f32@0x18, angle@0x1c | `fn_3_258D0 (CCreature.cpp)` | SCreature |
-| 0x01a5 | 2 | u16@0x2 | `fn_3_25958 (CCreature.cpp)` | MoveAlgorithmAttention |
-| 0x01a6 | 2 | s32@0x4, u8@0x8 | `-` | - |
-| 0x01a7 | 2 | s32@0x4, u8@0x8 | `fn_3_25170 (CCreature.cpp)` | SCreature |
-| 0x01a8 | 2 | s32@0x4, u8@0x8, s8@0x9e | `fn_3_251B8 (CCreature.cpp)` | unk_03BC38 |
-| 0x01a9 | 2 | s32@0x4, u8@0x8, u16@0x9e, s8@0xa0, s8@0xa1 | `fn_3_2520C (CCreature.cpp)` | unk_03BC38 |
-| 0x01aa | 2 | s32@0x4, u8@0x8 | `fn_3_252BC (CCreature.cpp)` | SCreature |
-| 0x01ab | 2 | (none) | `fn_3_25298 (CCreature.cpp)` | unk_03BC38 |
-| 0x01ac | 2 | (none) | `fn_3_25300 (CCreature.cpp)` | unk_03BC38 |
-| 0x01ad | 2 | (none) | `fn_3_25324 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x01ae | 2 | (none) | `fn_3_2534C (CCreature.cpp)` | SPlayer_2, StateSCreatureDoAction, unk_0CAEA0 |
-| 0x01af | 2 | s8@0x2, s8@0x3 | `fn_3_2538C (CCreature.cpp)` | SCreature |
-| 0x01b0 | 2 | s32@0x4, u8@0x8 | `fn_3_25418 (CCreature.cpp)` | SAccountPlayer, SCreature, StateSCreatureShowGift |
-| 0x01b1 | 2 | (none) | `fn_3_25458 (CCreature.cpp)` | StateSCreatureEvent |
-| 0x01b2 | 2 | (none) | `fn_3_254A4 (CCreature.cpp)` | SCreature |
-| 0x01b3 | 2 | s16@0x2, s16@0x4 | `fn_3_254D0 (CCreature.cpp)` | SCreature |
-| 0x01b4 | 2 | u16@0x2, s16@0x4, s32@0x8, u8@0xc | `fn_3_26360 (CCreature.cpp)` | StateSCreatureAttack |
-| 0x01b5 | 2 | (none) | `fn_3_24474 (CCreature.cpp)` | StateSCreatureGuardStart |
-| 0x01b6 | 2 | u8@0x2 | `fn_3_24534 (CCreature.cpp)` | SCreature |
-| 0x01b7 | 2 | u8@0x2 | `fn_3_266D0 (CCreature.cpp)` | StateSCreatureCanNotAction, StateSCreatureDoAction |
-| 0x01b8 | 2 | s8@0x2, f32@0x4, f32@0x8, angle@0xc | `fn_3_267C0 (CCreature.cpp)` | StateSCreatureEscape |
-| 0x01b9 | 2 | s16@0x2, s32@0x4, u8@0x8 | `fn_3_26830 (CCreature.cpp)` | SCreature |
-| 0x01ba | 2 | s16@0x2, s32@0x4, u8@0x8 | `fn_3_268F4 (CCreature.cpp)` | SShield |
-| 0x01bb | 2 | u8@0x2, s16@0x4, s32@0x8, u8@0xc | `fn_3_269BC (CCreature.cpp)` | STechniqueFeatBlock |
-| 0x01bc | 2 | u8@0x2 | `fn_3_26D60 (CCreature.cpp)` | SCreature |
-| 0x01bd | 2 | (none) | `fn_3_26E44 (CCreature.cpp)` | STechniqueFeatField? |
-| 0x01be | 2 | (none) | `fn_3_25964 (CCreature.cpp)` | SItem? |
-| 0x01bf | 2 | (none) | `fn_3_25BCC (CCreature.cpp)` | STechnique? |
-| 0x01c0 | 2 | s16@0x2, u8@0x4, u8@0x5 | `fn_3_25D34 (CCreature.cpp)` | StateSCreatureUseTechnique |
-| 0x01c1 | 2 | u8@0x2, s8@0x3 | `fn_3_25DA0 (CCreature.cpp)` | SCreature |
-| 0x01c2 | 2 | (none) | `fn_3_25F60 (CCreature.cpp)` | STechniqueFeatMeditate |
-| 0x01c3 | 2 | (none) | `fn_3_25F8C (CCreature.cpp)` | SCreature |
-| 0x01c4 | 2 | u8@0x2 | `fn_3_25FB8 (CCreature.cpp)` | STechniqueFeatFakeAffect |
-| 0x01c5 | 2 | u16@0x2, s8@0x4 | `fn_3_261F4 (CCreature.cpp)` | STechniqueFeatAbsorb |
-| 0x01c6 | 2 | u8@0x2 | `fn_3_26F08 (CCreature.cpp)` | SCondition |
-| 0x01c7 | 2 | u8@0x2, s8@0x3, s8@0x4 | `fn_3_26F58 (CCreature.cpp)` | - |
-| 0x01c8 | 2 | u8@0x2 | `fn_3_26FE4 (CCreature.cpp)` | SCondition |
-| 0x01c9 | 2 | (none) | `fn_3_27030 (CCreature.cpp)` | SCondition |
-| 0x01ca | 2 | u8@0x2, s16@0x4, s16@0x6, u8@0x8 | `fn_3_27054 (CCreature.cpp)` | SCondition |
-| 0x01cb | 2 | s16@0x2, s16@0x4, u8@0x6, u8@0x7 | `fn_3_27184 (CCreature.cpp)` | SCreature |
-| 0x01cc | 2 | u8@0x2 | `fn_3_272B4 (CCreature.cpp)` | SCreature |
-| 0x01cd | 2 | s8@0x2 | `fn_3_272E4 (CCreature.cpp)` | SCreature, SPlayer_2 |
-| 0x01ce | 2 | (none) | `fn_3_27310 (CCreature.cpp)` | SCreature |
-| 0x01cf | 2 | s8@0x2 | `fn_3_27320 (CCreature.cpp)` | SCreature |
-| 0x01d0 | 2 | s8@0x2 | `fn_3_2734C (CCreature.cpp)` | SCreature |
-| 0x01d1 | 2 | s8@0x2 | `fn_3_27378 (CCreature.cpp)` | SCreature |
-| 0x01d2 | 2 | s8@0x2 | `fn_3_273A4 (CCreature.cpp)` | PlayerNetIDArray, SCreature, SZone |
-| 0x01d3 | 2 | s8@0x2, s8@0x3 | `fn_3_273F4 (CCreature.cpp)` | SCreature |
-| 0x01d4 | 2 | s8@0x2 | `fn_3_2748C (CCreature.cpp)` | SCreature |
-| 0x01d5 | 2 | s8@0x2 | `fn_3_274B8 (CCreature.cpp)` | SCreature |
-| 0x01d6 | 2 | angle@0x4, f32@0x8, f32@0xc, u16@0x10, angle@0x14, f32@0x18, f32@0x1c, s8@0x20 | `fn_3_274E4 (CCreature.cpp)` | SCreature |
-| 0x01d7 | 2 | angle@0x4, u8@0x8, u8@0x9 | `fn_3_27624 (CCreature.cpp)` | SCreature |
-| 0x01d8 | 2 | u8@0x2, s32@0x4, angle@0x0 | `fn_3_27720 (CCreature.cpp)` | SCreature |
-| 0x01d9 | 2 | (none) | `fn_3_2784C (CCreature.cpp)` | SPlayer_2? |
-| 0x01da | 2 | u32@0x4, u16@0x8 | `fn_3_27A54 (CCreature.cpp)` | SPlayer_2 |
-| 0x01db | 2 | u16@0x2, s8@0x4 | `fn_3_27AE8 (CCreature.cpp)` | SCreature |
-| 0x01dc | 2 | s8@0x2, s16@0x4, s16@0x6, s8@0x8 | `fn_3_27B1C (CCreature.cpp)` | PhenomenonDoppelganger, SCreature |
-| 0x01dd | 2 | s8@0x2 | `fn_3_27BF0 (CCreature.cpp)` | SCreature, StateSCreatureShowGift, unk_0CAEA0 |
-| 0x01de | 2 | s8@0x2 | `fn_3_27C2C (CCreature.cpp)` | SCreature, StateSCreatureEvent, StateSCreatureShowGift, unk_0CAEA0 |
-| 0x01df | 2 | u16@0x2 | `fn_3_27C68 (CCreature.cpp)` | SAccountPlayer, StateSCreatureShowGift |
-| 0x01e0 | 2 | s8@0x2, s16@0x4 | `fn_3_27D00 (CCreature.cpp)` | SCreature, unk_0CAEA0 |
-| 0x01e1 | 2 | (none) | `fn_3_27D30 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x01e2 | 2 | u8@0x2, s16@0x4, s16@0x6 | `fn_3_27D50 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x01e3 | 2 | u8@0x2 | `fn_3_27DD0 (CCreature.cpp)` | SCitizen, unk_0CAEA0 |
-| 0x01e4 | 2 | (none) | `fn_3_27DF8 (CCreature.cpp)` | StateSCreatureEvent |
-| 0x01e5 | 2 | s8@0x2 | `fn_3_27E1C (CCreature.cpp)` | SCreature |
-| 0x01e6 | 2 | (none) | `fn_3_27E48 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x01e7 | 2 | u32@0x4, s16@0x8, s16@0xa, f32@0xc, u8@0x10, u8@0x11, u8@0x12, u8@0x13, s8@0x14, s8@0x15 | `fn_3_27E94 (CCreature.cpp)` | SCitizen, unk_0CAEA0 |
-| 0x01e8 | 2 | f32@0x4, f32@0x8, f32@0xc, s16@0x10, s8@0x12 | `fn_3_28078 (CCreature.cpp)` | SCreature |
-| 0x01e9 | 2 | f32@0x4, s16@0x8, f32@0xc, f32@0x10, s8@0x14, u8@0x15 | `fn_3_28184 (CCreature.cpp)` | SCreature |
-| 0x01ea | 2 | f32@0x4 | `fn_3_27FB8 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x01eb | 2 | s32@0x4, f32@0x8, f32@0xc | `fn_3_28014 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x01ec | 2 | f32@0x4, f32@0x8, s16@0xc | `fn_3_28210 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x01ed | 2 | f32@0x4, f32@0x8, s16@0xc | `fn_3_28244 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x01ee | 2 | (none) | `fn_3_28278 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x01ef | 2 | (none) | `fn_3_28298 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x01f0 | 2 | u32@0x4, f32@0x8, f32@0xc, f32@0x10 | `fn_3_28314 (CCreature.cpp)` | unk_0CAEA0 |
-| 0x01f1 | 2 | u8@0x2 | `fn_3_28380 (CCreature.cpp)` | SCreature |
-| 0x01f2 | 2 | u8@0x2 | `fn_3_283A4 (CCreature.cpp)` | SCreature |
-| 0x01f3 | 2 | s32@0x4, u8@0x8, s16@0xa | `fn_3_283C8 (CCreature.cpp)` | SAccountPlayer, SCitizen, SToolItem, unk_0CAEA0 |
-| 0x01f4 | 2 | s8@0x2 | `fn_3_28410 (CCreature.cpp)` | SAccountPlayer, SMonster, SPlayer_2, SSubPlayer, unk_0AADA8 |
-| 0x01f5 | 2 | u8@0x2, u32@0x4, s32@0x8, u8@0xc | `fn_3_28420 (CCreature.cpp)` | SAccountPlayer, SCreature |
-| 0x01f6 | 2 | (none) | `fn_3_284AC (CCreature.cpp)` | STechniqueFeatSubPlayerReturn |
-| 0x01f7 | 2 | (none) | `fn_3_284E4 (CCreature.cpp)` | STechniqueFeatSubPlayerReturn |
-| 0x01f8 | 2 | f32@0x4 | `fn_3_28518 (CCreature.cpp)` | SPlayer_2 |
-| 0x01f9 | 2 | s16@0x2 | `fn_3_28590 (CCreature.cpp)` | PhenomenonDivide, SCreature, SPlayer_2 |
-| 0x01fa | 3 | u8[13]@0x2 | `fn_3_33458 (CNetPlayer.cpp)` | unk_0369DC |
-| 0x01fb | 3 | s8@0x2 | `fn_3_3347C (CNetPlayer.cpp)` | StateClientLogin |
-| 0x01fc | 3 | s8@0x2 | `fn_3_334A8 (CNetPlayer.cpp)` | SAccountPlayer, StateClientLogin |
-| 0x01fd | 3 | s8@0x2 | `fn_3_33530 (CNetPlayer.cpp)` | SPlayer_2 |
-| 0x01fe | 3 | (none) | `fn_3_3353C (CNetPlayer.cpp)` | SPlayer_2 |
-| 0x01ff | 3 | u16@0x2 | `fn_3_3358C (CNetPlayer.cpp)` | SPlayer_2 |
-| 0x0200 | 3 | s16@0x2, u16@0x4 | `fn_3_335B0 (CNetPlayer.cpp)` | SPlayer_2 |
-| 0x0201 | 3 | s16@0x2, u16@0x4 | `fn_3_335D4 (CNetPlayer.cpp)` | SPlayer_2 |
-| 0x0202 | 3 | (none) | `fn_3_33630 (CNetPlayer.cpp)` | SPlayer_2 |
-| 0x0203 | 4 | f32@0x4, f32@0x8, angle@0xc | `fn_3_35B80 (CPlayer.cpp)` | PlayerNetIDArray |
-| 0x0204 | 4 | s8@0x2, u8@0x3 | `fn_3_35C84 (CPlayer.cpp)` | unk_0E7110 |
-| 0x0205 | 4 | s8@0x2, s8@0x3, u8@0x4, s8@0x32 | `fn_3_35DCC (CPlayer.cpp)` | unk_0E7110 |
-| 0x0206 | 4 | f32@0x4, f32@0x8, angle@0xc, u16@0x10, f32@0x14, f32@0x18, angle@0x1c, u8@0x20 | `fn_3_36278 (CPlayer.cpp)` | SPlayer_2 |
-| 0x0207 | 4 | (none) | `fn_3_36300 (CPlayer.cpp)` | SPlayer_2? |
-| 0x0208 | 4 | u16@0x2 | `fn_3_364F4 (CPlayer.cpp)` | SPlayer_2 |
-| 0x0209 | 4 | (none) | `fn_3_3654C (CPlayer.cpp)` | SPlayer_2 |
-| 0x020a | 4 | u16@0x2 | `fn_3_36578 (CPlayer.cpp)` | SPlayer_2 |
-| 0x020b | 4 | u16@0x2, u16@0x4, s8@0x6, s8@0x7 | `fn_3_365F4 (CPlayer.cpp)` | SPlayer_2 |
-| 0x020c | 4 | u8@0x2 | `fn_3_36B10 (CPlayer.cpp)` | unk_0D0D2C |
-| 0x020d | 4 | u32@0x4, s16@0x8, s16@0xa, f32@0xc, u8@0x10, u8@0x11, u8@0x12, u8@0x13, s8@0x14, s8@0x15 | `fn_3_369C0 (CPlayer.cpp)` | unk_0D0D2C |
-| 0x020e | 4 | (none) | `fn_3_36AC4 (CPlayer.cpp)` | SPlayer_2 |
-| 0x020f | 4 | angle@0x4 | `fn_3_36B38 (CPlayer.cpp)` | StateSPlayerWaitConnectHands |
-| 0x0210 | 4 | u8@0x2 | `fn_3_36B68 (CPlayer.cpp)` | SPlayer_2, StateSPlayerRequestConnectHands, StateSPlayerWaitConnectHands |
-| 0x0211 | 4 | u32@0x4, s32@0x8, u8@0xc, s8@0x1f | `fn_3_35F30 (CPlayer.cpp)` | SPlayer_2 |
-| 0x0212 | 4 | f32@0x4, f32@0x8, angle@0xc, u16@0x10, f32@0x14, f32@0x18 | `fn_3_36F14 (CPlayer.cpp)` | SAbio_2 |
-| 0x0213 | 4 | (none) | `fn_3_3702C (CPlayer.cpp)` | SAbio_2 |
-| 0x0214 | 4 | f32@0x4, f32@0x8, angle@0xc | `fn_3_36B98 (CPlayer.cpp)` | SSubPlayer |
-| 0x0215 | 4 | s32@0x4 | `fn_3_36C24 (CPlayer.cpp)` | SWeapon |
-| 0x0216 | 4 | s32@0x4, u8@0x8 | `fn_3_36C8C (CPlayer.cpp)` | SCreature |
-| 0x0217 | 4 | u8[4]@0x2 | `-` | SAccountPlayer |
-| 0x0218 | 4 | s8@0x2, s16@0x4 | `fn_3_36D18 (CPlayer.cpp)` | SPlayer_2 |
-| 0x0219 | 4 | s8@0x2, u16@0x4 | `fn_3_370A0 (CPlayer.cpp)` | SPlayer_2 |
-| 0x021a | 4 | s8@0x2, s8@0x3 | `fn_3_37134 (CPlayer.cpp)` | SAccountPlayer |
-| 0x021b | 4 | u16@0x2 | `fn_3_3719C (CPlayer.cpp)` | PhenomenonDevilCurse |
-| 0x021c | 5 | s8@0x2 | `fn_3_2C9A8 (CMyPlayer_2.cpp)` | SAccountPlayer |
-| 0x021d | 5 | (none) | `fn_3_2CA5C (CMyPlayer_2.cpp)` | SAccountPlayer, unk_0D1578 |
-| 0x021e | 5 | u8 | `fn_3_30934 (CMyPlayer_2.cpp)` | SAccountPlayer |
-| 0x021f | 5 | u16@0x2, s32@0x4, u8@0x8, u16@0xa, u16@0x26, u8@0x42 | `fn_3_30720 (CMyPlayer_2.cpp)` | SAccountPlayer |
-| 0x0220 | 5 | (none) | `fn_3_3087C (CMyPlayer_2.cpp)` | SAccountPlayer |
-| 0x0221 | 5 | u16@0x2 | `fn_3_308CC (CMyPlayer_2.cpp)` | - |
-| 0x0222 | 5 | (none) | `fn_3_30960 (CMyPlayer_2.cpp)` | unk_0DBC38? |
-| 0x0223 | 5 | (none) | `fn_3_30AF4 (CMyPlayer_2.cpp)` | unk_0DBC38? |
-| 0x0224 | 5 | (none) | `fn_3_32278 (CMyPlayer_2.cpp)` | - |
-| 0x0225 | 5 | s16@0x2, s16@0x4, s32@0x8, u8@0xc | `fn_3_30D84 (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x0226 | 5 | s16@0x2, s16@0x4 | `fn_3_30E58 (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x0227 | 5 | (none) | `fn_3_30D64 (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x0228 | 5 | s8@0x2, u16@0x4, s32@0x24 | `fn_3_30F00 (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x0229 | 5 | (none) | `fn_3_30F9C (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x022a | 5 | s32@0x4, u8@0x8 | `fn_3_31004 (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x022b | 5 | f32@0x4, s16@0x8, s16@0xa, s32@0xc, s32@0x10, u8@0x14, s32@0x90, u8@0x94, u8@0xd1 | `fn_3_31290 (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x022c | 5 | s16@0x2, s16@0x4, s32@0x8, s32@0xc, s32@0x10 | `fn_3_31114 (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x022d | 5 | s16@0x2, s16@0x4, s32@0x8, u8@0xc | `fn_3_31364 (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x022e | 5 | (none) | `fn_3_31398 (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x022f | 5 | s16@0x2, s16@0x4, s32@0x8, u8@0xc | `fn_3_313BC (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x0230 | 5 | s16@0x2, s16@0x4 | `fn_3_314E8 (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x0231 | 5 | u8@0x2 | `fn_3_3157C (CMyPlayer_2.cpp)` | - |
-| 0x0232 | 5 | u8@0x2 | `fn_3_315BC (CMyPlayer_2.cpp)` | - |
-| 0x0236 | 5 | s8@0x2 | `fn_3_31624 (CMyPlayer_2.cpp)` | SAccountPlayer |
-| 0x0237 | 5 | u16@0x2, u16@0x4, u8@0x6 | `fn_3_31654 (CMyPlayer_2.cpp)` | SBackpack |
-| 0x0238 | 5 | u16@0x2, s8@0x4 | `fn_3_316D8 (CMyPlayer_2.cpp)` | SAccountPlayer, SBackpack |
-| 0x0239 | 5 | (none) | `fn_3_31764 (CMyPlayer_2.cpp)` | SBackpack |
-| 0x023a | 5 | s32@0x4 | `fn_3_317B0 (CMyPlayer_2.cpp)` | SAccountPlayer |
-| 0x023b | 5 | s32@0x4, s16@0x8 | `fn_3_31980 (CMyPlayer_2.cpp)` | SAccountPlayer |
-| 0x023c | 5 | u8@0x2 | `fn_3_31994 (CMyPlayer_2.cpp)` | SAccountPlayer |
-| 0x023d | 5 | (none) | `fn_3_31D8C (CMyPlayer_2.cpp)` | SAccountPlayer? |
-| 0x023e | 5 | (none) | `fn_3_31DBC (CMyPlayer_2.cpp)` | unk_09E528? |
-| 0x023f | 5 | (none) | `fn_3_31EB0 (CMyPlayer_2.cpp)` | unk_0DBC38? |
-| 0x0240 | 5 | u16@0x2, s8@0x4 | `fn_3_317D4 (CMyPlayer_2.cpp)` | SCreature |
-| 0x0241 | 5 | (none) | `fn_3_31888 (CMyPlayer_2.cpp)` | - |
-| 0x0242 | 5 | s8@0x2 | `fn_3_318A8 (CMyPlayer_2.cpp)` | StateSCreatureEvent |
-| 0x0243 | 5 | s8@0x2 | `fn_3_31914 (CMyPlayer_2.cpp)` | StateSCreatureEvent |
-| 0x0244 | 5 | (none) | `fn_3_319A0 (CMyPlayer_2.cpp)` | SAccountPlayer? |
-| 0x0245 | 5 | (none) | `fn_3_31A34 (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x0246 | 5 | u8[251]@0x2 | `fn_3_31AE0 (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x0247 | 5 | s8@0x2 | `fn_3_31B9C (CMyPlayer_2.cpp)` | unk_0DBC38 |
-| 0x0248 | 5 | u16@0x2, s8@0x4 | `fn_3_31C98 (CMyPlayer_2.cpp)` | StateSCreatureShowGift |
-| 0x0249 | 5 | (none) | `fn_3_31D6C (CMyPlayer_2.cpp)` | SAccountPlayer, StateSCreatureShowGift |
-| 0x024a | 5 | (none) | `fn_3_31C5C (CMyPlayer_2.cpp)` | STechniqueFeatLeaveWorld |
-| 0x024b | 5 | (none) | `fn_3_31C7C (CMyPlayer_2.cpp)` | unk_0D1578 |
-| 0x024c | 5 | f32@0x4, f32@0x8, f32@0xc, s32@0x10, s32@0x14 | `fn_3_2CAC0 (CMyPlayer_2.cpp)` | unk_0D1578 |
-| 0x024d | 5 | f32@0x4, f32@0x8, f32@0xc, s32@0x10, s32@0x14 | `fn_3_2CAF8 (CMyPlayer_2.cpp)` | unk_0D1578 |
-| 0x024e | 5 | u16@0x2, s32@0x4, s32@0x8 | `fn_3_2CB64 (CMyPlayer_2.cpp)` | unk_0D1578 |
-| 0x024f | 5 | f32@0x4, s32@0x8, s32@0xc | `fn_3_2CC18 (CMyPlayer_2.cpp)` | unk_0D1578 |
-| 0x0250 | 5 | s32@0x4, s32@0x8 | `fn_3_2CC54 (CMyPlayer_2.cpp)` | unk_0D1578 |
-| 0x0251 | 5 | f32@0x4, s32@0x8, s32@0xc | `fn_3_2CC90 (CMyPlayer_2.cpp)` | unk_0D1578 |
-| 0x0252 | 5 | s32@0x4, s32@0x8 | `fn_3_2CCCC (CMyPlayer_2.cpp)` | unk_0D1578 |
-| 0x0253 | 5 | f32@0x4, s32@0x8, s32@0xc | `fn_3_2CD08 (CMyPlayer_2.cpp)` | unk_0D1578 |
-| 0x0254 | 5 | s32@0x4, s32@0x8 | `fn_3_2CD44 (CMyPlayer_2.cpp)` | unk_0D1578 |
-| 0x0255 | 5 | f32@0x4 | `fn_3_2CD84 (CMyPlayer_2.cpp)` | unk_0D1578 |
-| 0x0256 | 5 | s16@0x2 | `fn_3_31F90 (CMyPlayer_2.cpp)` | unk_09D27C |
-| 0x0257 | 5 | s16@0x2, u8@0x4 | `fn_3_32090 (CMyPlayer_2.cpp)` | unk_09D27C |
-| 0x0258 | 5 | s8@0x2, s16@0x4 | `fn_3_320C4 (CMyPlayer_2.cpp)` | unk_09D27C |
-| 0x0259 | 5 | (none) | `fn_3_32150 (CMyPlayer_2.cpp)` | - |
-| 0x025a | 5 | u16@0x2 | `-` | unk_0D1578 |
-| 0x025b | 5 | u16@0x2 | `-` | unk_0D1578 |
-| 0x025c | 5 | u16@0x2 | `-` | unk_0D1578 |
-| 0x025d | 5 | s16@0x2 | `fn_3_2CDB4 (CMyPlayer_2.cpp)` | unk_0D1578 |
-| 0x025e | 6 | s16@0x2 | `fn_3_1E7DC (CControllablePlayer.cpp)` | SPlayer_2 |
-| 0x025f | 6 | (none) | `fn_3_1E804 (CControllablePlayer.cpp)` | SPlayer_2 |
-| 0x0260 | 6 | s8@0x2 | `fn_3_1E8D8 (CControllablePlayer.cpp)` | SPlayer_2 |
-| 0x0261 | 6 | (none) | `fn_3_1EBB0 (CControllablePlayer.cpp)` | StateSPlayerEscaped |
-| 0x0262 | 6 | s8@0x2, u8@0x3 | `fn_3_1E990 (CControllablePlayer.cpp)` | SPlayer_2 |
-| 0x0263 | 6 | s8@0x2, s8@0x3, s8@0x10 | `fn_3_1EAD8 (CControllablePlayer.cpp)` | unk_0AADA8 |
-| 0x0264 | 6 | u8@0x2 | `fn_3_1E8E4 (CControllablePlayer.cpp)` | STechnique |
-| 0x0265 | 6 | s32@0x4 | `fn_3_1EC18 (CControllablePlayer.cpp)` | SAccountPlayer, StateSCreatureEvent |
-| 0x0266 | 6 | s8@0x2 | `fn_3_1EC3C (CControllablePlayer.cpp)` | StateSCreatureEvent |
-| 0x0267 | 6 | s8@0x2 | `fn_3_1ED68 (CControllablePlayer.cpp)` | unk_0D0D2C |
-| 0x0268 | 6 | (none) | `fn_3_1EDB8 (CControllablePlayer.cpp)` | SAccountPlayer, SPlayer_2 |
-| 0x0269 | 7 | (none) | `fn_3_377B4 (CSubPlayer.cpp)` | AliveStateSCreatureHPZero |
-| 0x026a | 8 | u16@0x2 | `fn_3_2B674 (CMonster.cpp)` | StateSMonsterMissSwing |
-| 0x026b | 8 | (none) | `fn_3_2B78C (CMonster.cpp)` | SMonster |
-| 0x026c | 8 | u16@0x2 | `fn_3_2B7AC (CMonster.cpp)` | SMonster |
-| 0x026d | 8 | u16@0x2 | `fn_3_2B7F8 (CMonster.cpp)` | SMonster |
-| 0x026e | 8 | (none) | `fn_3_2B844 (CMonster.cpp)` | SMonster? |
-| 0x026f | 8 | (none) | `fn_3_2B9BC (CMonster.cpp)` | AliveStateSCreatureHPZero |
-| 0x0270 | 9 | (none) | `fn_3_1969C (CAbio_3.cpp)` | SAbioBoxUnstable |
-| 0x0271 | 9 | (none) | `fn_3_196FC (CAbio_3.cpp)` | SAbioBox |
-| 0x0272 | 9 | u16@0x2, u16@0x4, u8@0x6 | `fn_3_19748 (CAbio_3.cpp)` | SAbioBox |
-| 0x0273 | 9 | u16@0x2, s8@0x4 | `fn_3_198C4 (CAbio_3.cpp)` | SAbioBox |
-| 0x0274 | 9 | u16@0x2, u16@0x4 | `fn_3_1996C (CAbio_3.cpp)` | SAbioBox |
-| 0x0275 | 9 | (none) | `fn_3_19A00 (CAbio_3.cpp)` | SAbioBox? |
-| 0x0276 | 9 | u16@0x2, u8@0x4, u8@0x5 | `fn_3_19DD4 (CAbio_3.cpp)` | SAbioBox |
-| 0x0277 | 9 | f32@0x4, f32@0x8, angle@0xc | `fn_3_19EE4 (CAbio_3.cpp)` | SAbio_2 |
-| 0x0278 | 10 | u8[21]@0x2 | `fn_3_1A6DC (CCitizen.cpp)` | SCitizen |
-| 0x0279 | 11 | s8 | `fn_3_802E8 (unk_07FD90.cpp)` | unk_05E8AC |
-| 0x027a | 11 | u16, s8@0x2, s8@0x3, s32@0x4 | `fn_3_802F8 (unk_07FD90.cpp)` | SZone |
-| 0x027b | 11 | u16, u16@0x2, u16@0x4, u16@0x6, u16@0x8 | `fn_3_803D0 (unk_07FD90.cpp)` | SZone |
-| 0x027c | 11 | u16 | `fn_3_804C0 (unk_07FD90.cpp)` | SZone |
-| 0x027d | 11 | u16, u16@0x2 | `fn_3_8052C (unk_07FD90.cpp)` | SZone |
-| 0x027e | 11 | u16, f32@0x4 | `fn_3_805B8 (unk_07FD90.cpp)` | SZone |
-| 0x027f | 11 | f32 | `fn_3_80600 (unk_07FD90.cpp)` | - |
-| 0x0280 | 11 | u16, f32@0x4, f32@0x8 | `fn_3_80644 (unk_07FD90.cpp)` | unk_05E8AC, unk_0C6868 |
-| 0x0281 | 11 | u16 | `fn_3_806C4 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x0282 | 11 | u16, u8@0x2, u8@0x3 | `fn_3_806F0 (unk_07FD90.cpp)` | SZone, unk_05E8AC |
-| 0x0283 | 11 | (none) | `fn_3_80734 (unk_07FD90.cpp)` | SZone |
-| 0x0284 | 11 | (none) | `fn_3_8075C (unk_07FD90.cpp)` | unk_05D7D4 |
-| 0x0285 | 11 | s8, s8@0x1 | `fn_3_8077C (unk_07FD90.cpp)` | unk_05D7D4 |
-| 0x0286 | 11 | u8 | `fn_3_807B8 (unk_07FD90.cpp)` | SZone |
-| 0x0287 | 11 | u8, u16@0x2 | `fn_3_807DC (unk_07FD90.cpp)` | SZone |
-| 0x0288 | 11 | f32, f32@0x4, f32@0x8, f32@0xc, f32@0x10, f32@0x14, f32@0x18 | `fn_3_80878 (unk_07FD90.cpp)` | SZone, unk_05E8AC |
-| 0x0289 | 11 | f32, f32@0x4, f32@0x8, s32@0xc, s32@0x10 | `fn_3_808D0 (unk_07FD90.cpp)` | SZone |
-| 0x028a | 11 | f32, f32@0x4, f32@0x8, s32@0xc, s32@0x10 | `fn_3_80928 (unk_07FD90.cpp)` | SZone |
-| 0x028b | 11 | u16, s32@0x4, s32@0x8 | `fn_3_809B0 (unk_07FD90.cpp)` | SZone |
-| 0x028c | 11 | s32, s32@0x4 | `fn_3_80A78 (unk_07FD90.cpp)` | SZone |
-| 0x028d | 11 | f32, s32@0x4, s32@0x8 | `fn_3_80B34 (unk_07FD90.cpp)` | SZone |
-| 0x028e | 11 | s32, s32@0x4 | `fn_3_80B70 (unk_07FD90.cpp)` | SZone |
-| 0x028f | 11 | f32, s32@0x4, s32@0x8 | `fn_3_80BAC (unk_07FD90.cpp)` | SZone |
-| 0x0290 | 11 | s32, s32@0x4 | `fn_3_80BE8 (unk_07FD90.cpp)` | SZone |
-| 0x0291 | 11 | f32, s32@0x4, s32@0x8 | `fn_3_80E58 (unk_07FD90.cpp)` | SZone |
-| 0x0292 | 11 | f32 | `fn_3_80C24 (unk_07FD90.cpp)` | SZone |
-| 0x0293 | 11 | f32, f32@0x4, f32@0x8, f32@0xc, f32@0x10, f32@0x14, s32@0x18, s32@0x1c | `fn_3_80C54 (unk_07FD90.cpp)` | SZone |
-| 0x0294 | 11 | s32, s32@0x4 | `fn_3_80CF4 (unk_07FD90.cpp)` | SZone |
-| 0x0295 | 11 | f32, f32@0x4, f32@0x8 | `fn_3_80808 (unk_07FD90.cpp)` | SZone |
-| 0x0296 | 11 | f32 | `fn_3_80DF4 (unk_07FD90.cpp)` | SZone |
-| 0x0297 | 11 | s32, s32@0x4 | `fn_3_80E2C (unk_07FD90.cpp)` | SZone |
-| 0x0298 | 11 | f32 | `fn_3_80E94 (unk_07FD90.cpp)` | SZone |
-| 0x0299 | 11 | s8 | `fn_3_80EC4 (unk_07FD90.cpp)` | SZone |
-| 0x029a | 11 | s8 | `fn_3_80F20 (unk_07FD90.cpp)` | - |
-| 0x029b | 11 | (none) | `fn_3_80F9C (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x029c | 11 | s32, s32@0x4 | `fn_3_80FBC (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x029d | 11 | s32 | `fn_3_80FFC (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x029e | 11 | s32, s32@0x4, s32@0x8, s32@0xc | `fn_3_81014 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x029f | 11 | u16 | `fn_3_81058 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02a0 | 11 | s32 | `fn_3_8107C (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02a1 | 11 | s32, s32@0x4 | `fn_3_8108C (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02a2 | 11 | s32 | `fn_3_810A8 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02a3 | 11 | (none) | `fn_3_810FC (unk_07FD90.cpp)` | unk_0C6868? |
-| 0x02a4 | 11 | s32 | `fn_3_80F7C (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02a5 | 11 | s32 | `fn_3_8114C (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02a6 | 11 | s32 | `fn_3_8117C (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02a7 | 11 | s32 | `fn_3_811B0 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02a8 | 11 | s32 | `fn_3_81248 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02a9 | 11 | s32 | `fn_3_8127C (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02aa | 11 | s16, u8@0x2, u8@0x3, u8@0x4, u8@0x5, u8@0x6 | `fn_3_81314 (unk_07FD90.cpp)` | SZone, unk_05E8AC |
-| 0x02ab | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u16@0xc | `fn_3_81380 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02ac | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u16@0xc | `fn_3_813D8 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02ad | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u8@0xc | `fn_3_81430 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02ae | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u8@0xc | `fn_3_814D4 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02af | 11 | s32, f32@0x4, u8@0x8, u16@0xa | `fn_3_81578 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02b0 | 11 | s32, f32@0x4, u8@0x8, u16@0xa | `fn_3_81640 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02b1 | 11 | s8 | `fn_3_81708 (unk_07FD90.cpp)` | unk_05E8AC |
-| 0x02b2 | 11 | s8 | `fn_3_8172C (unk_07FD90.cpp)` | unk_05E8AC |
-| 0x02b3 | 11 | (none) | `fn_3_8173C (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02b4 | 11 | (none) | `fn_3_81760 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02b5 | 11 | (none) | `fn_3_81784 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02b6 | 11 | s8 | `fn_3_817A8 (unk_07FD90.cpp)` | SZone, unk_05E8AC |
-| 0x02b7 | 11 | s8 | `fn_3_817C4 (unk_07FD90.cpp)` | SZone, unk_05E8AC |
-| 0x02b8 | 11 | u8, u8@0x1, u8@0x2, u8@0x3, u8@0x4, u8@0x5, s16@0x6 | `fn_3_817F8 (unk_07FD90.cpp)` | SZone, unk_05E8AC |
-| 0x02b9 | 11 | u8, u8@0x1, u8@0x2, u8@0x3, u8@0x4, u8@0x5, s16@0x6 | `fn_3_819C8 (unk_07FD90.cpp)` | SZone, unk_05E8AC |
-| 0x02ba | 11 | u32, s16@0x4, s16@0x6, f32@0x8, f32@0xc, f32@0x10, f32@0x14, u8@0x18, s8@0x19 | `fn_3_81B98 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02bb | 11 | u32, s16@0x4, s16@0x6, u16@0x8, f32@0xc, f32@0x10, u8@0x14, s8@0x15 | `fn_3_81CAC (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02bc | 11 | u32, s16@0x4, s16@0x6, u8@0x8 | `fn_3_81E2C (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02bd | 11 | u32, s16@0x4 | `fn_3_81EDC (unk_07FD90.cpp)` | unk_0C6868, unk_0D1578 |
-| 0x02be | 11 | (none) | `fn_3_81F70 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02bf | 11 | (none) | `fn_3_81F90 (unk_07FD90.cpp)` | unk_0C6868 |
-| 0x02c0 | 11 | s8 | `fn_3_81FB0 (unk_07FD90.cpp)` | unk_057D80 |
-| 0x02c1 | 11 | s8 | `fn_3_81FC0 (unk_07FD90.cpp)` | unk_057D80 |
-| 0x02c2 | 12 | (none) | `fn_3_8260C (CZone.cpp)` | StateClientLogin |
-| 0x02c3 | 12 | u8 | `fn_3_82644 (CZone.cpp)` | StateClientLogin |
-| 0x02c4 | 12 | (none) | `fn_3_826BC (CZone.cpp)` | StateClientLogin |
-| 0x02c5 | 12 | s16, u8@0x2, s32@0x4, u16@0x8 | `fn_3_82758 (CZone.cpp)` | PlayerNetIDArray |
-| 0x02c6 | 12 | (none) | `fn_3_82854 (CZone.cpp)` | PlayerNetIDArray |
-| 0x02c7 | 12 | (none) | `fn_3_829F4 (CZone.cpp)` | PlayerNetIDArray |
-| 0x02c8 | 12 | u8, s32@0x4, u16@0x8 | `fn_3_82A6C (CZone.cpp)` | PlayerNetIDArray |
-| 0x02c9 | 12 | (none) | `fn_3_82BBC (CZone.cpp)` | PlayerNetIDArray |
-| 0x02ca | 12 | (none) | `fn_3_82CD8 (CZone.cpp)` | PlayerNetIDArray |
-| 0x02cb | 12 | u8, s32@0x4, u16@0x8 | `fn_3_82CE8 (CZone.cpp)` | PlayerNetIDArray |
-| 0x02cc | 12 | s32, u16@0x4 | `fn_3_82D74 (CZone.cpp)` | PlayerNetIDArray |
-| 0x02cd | 12 | u8, s32@0x4, u16@0x8 | `fn_3_82DF0 (CZone.cpp)` | PlayerNetIDArray |
-| 0x02ce | 12 | s32, u16@0x4 | `fn_3_82E70 (CZone.cpp)` | PlayerNetIDArray |
-| 0x02cf | 13 | u8, u8@0x1, s32@0x4, u8@0x8, u8@0x9, s32@0xc, u8@0x10, u8@0x11, s32@0x14, u8@0x18, u8@0x19, u8@0x1a, s32@0x1c, u8@0x20, s8@0x21, s8@0x22, s8@0x23 | `fn_3_83AC8 (unk_08381C.cpp)` | unk_0A9C5C? |
-| 0x02d0 | 13 | u8, u8@0x1, s32@0x4 | `fn_3_83998 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02d1 | 13 | u8, u8@0x1, s32@0x4 | `fn_3_839D8 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02d2 | 13 | u8, u8@0x1, s32@0x4 | `fn_3_83A18 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02d3 | 13 | u8 | `fn_3_83A58 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02d4 | 13 | u8, u8@0x1, s32@0x4 | `fn_3_83A7C (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02d5 | 13 | u8, s32@0x4 | `fn_3_83BA4 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02d6 | 13 | s32 | `fn_3_83C0C (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02d7 | 13 | s8 | `fn_3_83C80 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02d8 | 13 | s32 | `fn_3_83CAC (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02d9 | 13 | (none) | `fn_3_83CDC (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02da | 13 | s8 | `fn_3_83D08 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02db | 13 | u8, s32@0x4 | `fn_3_83E44 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02dc | 13 | s32 | `fn_3_83E70 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02dd | 13 | u16, u8@0x2, u8@0x3, s16@0x4, s8@0x6 | `fn_3_84304 (unk_08381C.cpp)` | GodCmiRingChase, unk_09E528, unk_0A9C5C |
-| 0x02de | 13 | u16 | `fn_3_8434C (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02df | 13 | (none) | `fn_3_84370 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02e0 | 13 | u16, u8@0x2, u8@0x3, u8@0x4, s16@0x6 | `fn_3_84390 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02e1 | 13 | u16, u8@0x2 | `fn_3_843C8 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02e2 | 13 | u16, u8@0x2, u8@0x3 | `fn_3_843F4 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02e3 | 13 | u8 | `fn_3_84424 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02e4 | 13 | s32, u16@0x4 | `fn_3_84434 (unk_08381C.cpp)` | unk_0A9C5C |
-| 0x02e5 | 13 | (none) | `fn_3_844AC (unk_08381C.cpp)` | - |
-| 0x02e6 | 14 | s32 | `fn_3_831BC (unk_083008.cpp)` | SSocketMS |
-| 0x02e7 | 14 | (none) | `fn_3_83248 (unk_083008.cpp)` | SSocketMS |
-| 0x02e8 | 14 | s8, s32@0x4 | `fn_3_83350 (unk_083008.cpp)` | SSocketMS |
-| 0x02e9 | 14 | (none) | `fn_3_8344C (unk_083008.cpp)` | SSocketMS |
+"client text" quotes strings the client handler shows (itself and
+its direct callees), the quickest hint of what a message does.
+
+| ID | kind | reader fields (struct offsets) | handler | sent by (host) | client text |
+|---|---|---|---|---|---|
+| 0x016e | 0 | (none) | `PsOn_016E__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientNone |  |
+| 0x016f | 0 | s32, s32@0x4, u8[13]@0x8, s8@0x15 | `PsOn_016F__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientCreateAccount |  |
+| 0x0170 | 0 | u16, s32@0x4, u16@0x8, s32@0xc | `PsOn_0170__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientLogin |  |
+| 0x0171 | 0 | s32, u8@0x4, u16@0x196 | `PsOn_0171__FP9CSocketPSPUc (CSocketPS.cpp)` | PhenomenonTeleTransport, unk_013804, unk_09E528 |  |
+| 0x0172 | 0 | s32 | `PsOn_0172__FP9CSocketPSPUc (CSocketPS.cpp)` | SAccountPlayer, SPlayer, StateSCreatureEvent, unk_0D1578 | はなしかけられなかった。 |
+| 0x0173 | 0 | (none) | `PsOn_0173__FP9CSocketPSPUc (CSocketPS.cpp)` | unk_013804 |  |
+| 0x0174 | 0 | s32 | `PsOn_0174__FP9CSocketPSPUc (CSocketPS.cpp)` | unk_013804 |  |
+| 0x0175 | 0 | (none) | `PsOn_0175__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientLogin | げんざい イベントがおこなわれていて ログインできません。 おわるまで しばらく おまちください。 |
+| 0x0176 | 0 | s32 | `PsOn_0176__FP9CSocketPSPUc (CSocketPS.cpp)` | GodState, TState_GodSystem | あと %sびょうで ちゅうだんします。 |
+| 0x0177 | 0 | (none) | `PsOn_0177__FP9CSocketPSPUc (CSocketPS.cpp)` | GodState, TState_GodSystem |  |
+| 0x0178 | 0 | s32, s32@0x4, u8@0x8, u8@0x9 | `PsOn_0178__FP9CSocketPSPUc (CSocketPS.cpp)` | SModeStateWorldClear |  |
+| 0x017a | 0 | u8[492] | `-` | - |  |
+| 0x017b | 0 | s8 | `-` | - |  |
+| 0x017c | 1 | u16, f32@0x4, f32@0x8, angle@0xc, u16@0x10, u32@0x14, u8@0x18, s8@0x19, s8@0x1a, f32@0x1c, f32@0x20, s16@0x24, s16@0x26, u8@0x28, s32@0x2c, u32@0x30, u8[46]@0x34, u8[4]@0x62, u32@0x68, u16[8]@0x6c, s8[3]@0x7c, s8@0x7f, u8@0x80, s32@0x84, s16@0x88, u16@0x8a, u8@0x8c, s8@0x8d, s8@0x8e, u8@0x8f, s8@0x90, s32@0x94 | `fn_3_29804 (CMyPlayer.cpp)` | SAccountPlayer |  |
+| 0x017d | 1 | u16, f32@0x4, f32@0x8, angle@0xc, u16@0x10, u32@0x14, u8@0x18, s8@0x19, s8@0x1a, f32@0x1c, f32@0x20, s16@0x24, s16@0x26, u8@0x28, u8[46]@0x29, u32@0x58, s8@0x5c | `fn_3_29B20 (CMyPlayer.cpp)` | SSubPlayer |  |
+| 0x017e | 1 | u16, f32@0x4, f32@0x8, angle@0xc, u16@0x10, u32@0x14, u8@0x18, s8@0x19, s8@0x1a, f32@0x1c, f32@0x20, u8@0x24, s16@0x26, s16@0x28, u8@0x2a, s32@0x2c, u8[13]@0x30, u16[3]@0x3e, s32@0x44, u8[4]@0x48, u32@0x4c, u8@0x50, u16@0x52, u8@0x54, s8@0x55, u8@0x56, u8@0x57 | `fn_3_29C0C (CMyPlayer.cpp)` | SPlayer_2 |  |
+| 0x017f | 1 | u16, f32@0x4, f32@0x8, angle@0xc, f32@0x10, u16@0x14, u32@0x18, u8@0x1c, s8@0x1d, s8@0x1e, f32@0x20, f32@0x24, u8@0x28, s16@0x2a, u32@0x2c, s8@0x30, s8@0x31, u8@0x32, u16@0x34, u8@0x36, s8@0x37 | `fn_3_2A088 (CMyPlayer.cpp)` | SMonster |  |
+| 0x0180 | 1 | u16, f32@0x4, f32@0x8, angle@0xc, f32@0x10, u16@0x14, u32@0x18, u8@0x1c, s8@0x1d, s8@0x1e, f32@0x20, f32@0x24, u8@0x28, s16@0x2a, u16@0x2c, u32@0x30, u16@0x34, u8@0x36, s8@0x37, s8@0x38 | `fn_3_2A16C (CMyPlayer.cpp)` | SCitizen |  |
+| 0x0181 | 1 | u16, f32@0x4, f32@0x8, angle@0xc, u16@0x10, u32@0x14, u8@0x18, s8@0x19, s8@0x1a, f32@0x1c, f32@0x20, u8@0x24 | `fn_3_2A234 (CMyPlayer.cpp)` | SThoughtBeing |  |
+| 0x0182 | 1 | u16, f32@0x4, f32@0x8, angle@0xc, u16@0x10, u32@0x14, u8@0x18, s8@0x19, s8@0x1a, f32@0x1c, f32@0x20, u8@0x24, u16@0x26, u16@0x28 | `fn_3_2A2A4 (CMyPlayer.cpp)` | SAbioBox, SAbio_2 |  |
+| 0x0183 | 1 | (none) | `fn_3_2A328 (CMyPlayer.cpp)` | unk_05E8AC? |  |
+| 0x0184 | 1 | (none) | `fn_3_2A3C4 (CMyPlayer.cpp)` | unk_05E8AC? |  |
+| 0x0185 | 1 | (none) | `fn_3_2A470 (CMyPlayer.cpp)` | unk_05E8AC? |  |
+| 0x0186 | 1 | (none) | `fn_3_2A51C (CMyPlayer.cpp)` | GodCmiRingChase?, STechniqueFeatBlock? |  |
+| 0x0187 | 2 | (none) | `fn_3_24988 (CCreature.cpp)` | SZone |  |
+| 0x0188 | 2 | u8@0x2, f32@0x4, f32@0x8, angle@0xc | `fn_3_249A8 (CCreature.cpp)` | MoveAlgorithm, MoveAlgorithmAttention, SAbioBox, SCreature, SPlayer_2, StateSPlayerRequestConnectHands_2 |  |
+| 0x0189 | 2 | (none) | `fn_3_24C14 (CCreature.cpp)` | SPlayer_2? |  |
+| 0x018a | 2 | u8@0x2, f32@0x4, f32@0x8, angle@0xc | `fn_3_24A44 (CCreature.cpp)` | MoveAlgorithm, MoveAlgorithmWandering, SPlayer_2, StateSPlayerRequestConnectHands_2 |  |
+| 0x018b | 2 | (none) | `fn_3_24D78 (CCreature.cpp)` | SPlayer_2? |  |
+| 0x018c | 2 | f32@0x4, f32@0x8, angle@0xc, f32@0x10, s8@0x14 | `fn_3_249F0 (CCreature.cpp)` | SCreature |  |
+| 0x018d | 2 | f32@0x4, f32@0x8 | `fn_3_24A8C (CCreature.cpp)` | MoveAlgorithm, StateSPlayerRequestConnectHands_2 |  |
+| 0x018e | 2 | f32@0x4, f32@0x8, angle@0xc | `fn_3_24B04 (CCreature.cpp)` | MoveAlgorithmFollow |  |
+| 0x018f | 2 | f32@0x4, f32@0x8, angle@0xc | `fn_3_24B84 (CCreature.cpp)` | MoveAlgorithmSlide |  |
+| 0x0190 | 2 | f32@0x4, f32@0x8, angle@0xc | `fn_3_24BCC (CCreature.cpp)` | MoveAlgorithmBackTo |  |
+| 0x0191 | 2 | f32@0x4, f32@0x8, angle@0xc | `fn_3_24EDC (CCreature.cpp)` | - |  |
+| 0x0192 | 2 | (none) | `fn_3_24F24 (CCreature.cpp)` | - |  |
+| 0x0193 | 2 | s8@0x2 | `-` | - |  |
+| 0x0194 | 2 | s8@0x2 | `fn_3_25000 (CCreature.cpp)` | SCreature, unk_0CAEA0 |  |
+| 0x0195 | 2 | s8@0x2 | `fn_3_2502C (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x0196 | 2 | s8@0x2 | `fn_3_25058 (CCreature.cpp)` | SCreature | てつなぎのろいにかかった / てつなぎのろいがとけた |
+| 0x0197 | 2 | s8@0x2 | `fn_3_2510C (CCreature.cpp)` | SCreature |  |
+| 0x0198 | 2 | s8@0x2 | `fn_3_25138 (CCreature.cpp)` | MoveAlgorithmBackTo |  |
+| 0x0199 | 2 | f32@0x4 | `fn_3_255BC (CCreature.cpp)` | SCreature |  |
+| 0x019a | 2 | s16@0x2 | `fn_3_25508 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x019b | 2 | s16@0x2 | `fn_3_25538 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x019c | 2 | s32@0x4, s16@0x8, s16@0xa | `fn_3_2555C (CCreature.cpp)` | SCreature |  |
+| 0x019d | 2 | angle@0x4 | `fn_3_255C8 (CCreature.cpp)` | SCreature |  |
+| 0x019e | 2 | angle@0x4 | `fn_3_25648 (CCreature.cpp)` | SCreature |  |
+| 0x019f | 2 | angle@0x4, f32@0x8 | `fn_3_256C8 (CCreature.cpp)` | SCreature |  |
+| 0x01a0 | 2 | s16@0x2, angle@0x4, f32@0x8 | `fn_3_25744 (CCreature.cpp)` | SCreature |  |
+| 0x01a1 | 2 | angle@0x4 | `fn_3_25838 (CCreature.cpp)` | SCreature |  |
+| 0x01a2 | 2 | (none) | `fn_3_2585C (CCreature.cpp)` | SCreature |  |
+| 0x01a3 | 2 | f32@0x4, f32@0x8, angle@0xc | `fn_3_2586C (CCreature.cpp)` | SCreature |  |
+| 0x01a4 | 2 | f32@0x4, f32@0x8, angle@0xc, u16@0x10, f32@0x14, f32@0x18, angle@0x1c | `fn_3_258D0 (CCreature.cpp)` | SCreature |  |
+| 0x01a5 | 2 | u16@0x2 | `fn_3_25958 (CCreature.cpp)` | MoveAlgorithmAttention |  |
+| 0x01a6 | 2 | s32@0x4, u8@0x8 | `-` | - |  |
+| 0x01a7 | 2 | s32@0x4, u8@0x8 | `fn_3_25170 (CCreature.cpp)` | SCreature |  |
+| 0x01a8 | 2 | s32@0x4, u8@0x8, s8@0x9e | `fn_3_251B8 (CCreature.cpp)` | unk_03BC38 |  |
+| 0x01a9 | 2 | s32@0x4, u8@0x8, u16@0x9e, s8@0xa0, s8@0xa1 | `fn_3_2520C (CCreature.cpp)` | unk_03BC38 |  |
+| 0x01aa | 2 | s32@0x4, u8@0x8 | `fn_3_252BC (CCreature.cpp)` | SCreature |  |
+| 0x01ab | 2 | (none) | `fn_3_25298 (CCreature.cpp)` | unk_03BC38 |  |
+| 0x01ac | 2 | (none) | `fn_3_25300 (CCreature.cpp)` | unk_03BC38 |  |
+| 0x01ad | 2 | (none) | `fn_3_25324 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x01ae | 2 | (none) | `fn_3_2534C (CCreature.cpp)` | SPlayer_2, StateSCreatureDoAction, unk_0CAEA0 |  |
+| 0x01af | 2 | s8@0x2, s8@0x3 | `fn_3_2538C (CCreature.cpp)` | SCreature |  |
+| 0x01b0 | 2 | s32@0x4, u8@0x8 | `fn_3_25418 (CCreature.cpp)` | SAccountPlayer, SCreature, StateSCreatureShowGift |  |
+| 0x01b1 | 2 | (none) | `fn_3_25458 (CCreature.cpp)` | StateSCreatureEvent | じゅんばんまち… |
+| 0x01b2 | 2 | (none) | `fn_3_254A4 (CCreature.cpp)` | SCreature |  |
+| 0x01b3 | 2 | s16@0x2, s16@0x4 | `fn_3_254D0 (CCreature.cpp)` | SCreature |  |
+| 0x01b4 | 2 | u16@0x2, s16@0x4, s32@0x8, u8@0xc | `fn_3_26360 (CCreature.cpp)` | StateSCreatureAttack |  |
+| 0x01b5 | 2 | (none) | `fn_3_24474 (CCreature.cpp)` | StateSCreatureGuardStart |  |
+| 0x01b6 | 2 | u8@0x2 | `fn_3_24534 (CCreature.cpp)` | SCreature | ぼうぎょをくずされてしまった！ |
+| 0x01b7 | 2 | u8@0x2 | `fn_3_266D0 (CCreature.cpp)` | StateSCreatureCanNotAction, StateSCreatureDoAction | からだがうごかない！ / ふかく ねむっている… / どうしていいかわからなかった / となえられなかった！ / うまくじゅもんをいえなかった！ / じっとみつめている |
+| 0x01b8 | 2 | s8@0x2, f32@0x4, f32@0x8, angle@0xc | `fn_3_267C0 (CCreature.cpp)` | StateSCreatureEscape |  |
+| 0x01b9 | 2 | s16@0x2, s32@0x4, u8@0x8 | `fn_3_26830 (CCreature.cpp)` | SCreature | executeが対応しないPhenomenonです。_type:%d |
+| 0x01ba | 2 | s16@0x2, s32@0x4, u8@0x8 | `fn_3_268F4 (CCreature.cpp)` | SShield | executeが対応しないPhenomenonです。_type:%d |
+| 0x01bb | 2 | u8@0x2, s16@0x4, s32@0x8, u8@0xc | `fn_3_269BC (CCreature.cpp)` | STechniqueFeatBlock | executeが対応しないPhenomenonです。_type:%d |
+| 0x01bc | 2 | u8@0x2 | `fn_3_26D60 (CCreature.cpp)` | SCreature | ぼうぎょをくずされてしまった！ |
+| 0x01bd | 2 | (none) | `fn_3_26E44 (CCreature.cpp)` | STechniqueFeatField? |  |
+| 0x01be | 2 | (none) | `fn_3_25964 (CCreature.cpp)` | SItem? | %sをつかった しかしこうかがなかった / 正体不明 / もちものをもっていない / %sをつかった |
+| 0x01bf | 2 | (none) | `fn_3_25BCC (CCreature.cpp)` | STechnique? |  |
+| 0x01c0 | 2 | s16@0x2, u8@0x4, u8@0x5 | `fn_3_25D34 (CCreature.cpp)` | StateSCreatureUseTechnique |  |
+| 0x01c1 | 2 | u8@0x2, s8@0x3 | `fn_3_25DA0 (CCreature.cpp)` | SCreature | （未実装）ジャンプアウト失敗ワッチ系でこれがでたらバグ / パウがたりません / しっぱいした / なかまをおいてはいけない / いまはできない / いまはでられない / いまはつかえない / ここではつかえない |
+| 0x01c2 | 2 | (none) | `fn_3_25F60 (CCreature.cpp)` | STechniqueFeatMeditate |  |
+| 0x01c3 | 2 | (none) | `fn_3_25F8C (CCreature.cpp)` | SCreature |  |
+| 0x01c4 | 2 | u8@0x2 | `fn_3_25FB8 (CCreature.cpp)` | STechniqueFeatFakeAffect | かんぜんかいふくした |
+| 0x01c5 | 2 | u16@0x2, s8@0x4 | `fn_3_261F4 (CCreature.cpp)` | STechniqueFeatAbsorb | %sのきおくをしらべた！ / しかしじゅもんをしらなかった |
+| 0x01c6 | 2 | u8@0x2 | `fn_3_26F08 (CCreature.cpp)` | SCondition | くちがふうじられた / テブレになった / こんらんした / あしがおそくなった / かなしばりになった / ねむった / もうもくになった / みみがきこえにくくなった / みみがよくきこえるようになった / なにかのもじがふうじられた / どくをうけた / もうどくをうけた / ちからが%Dあがった / すば... |
+| 0x01c7 | 2 | u8@0x2, s8@0x3, s8@0x4 | `fn_3_26F58 (CCreature.cpp)` | - | くちがふうじられた / テブレになった / こんらんした / あしがおそくなった / かなしばりになった / ねむった / もうもくになった / みみがきこえにくくなった / みみがよくきこえるようになった / なにかのもじがふうじられた / どくをうけた / もうどくをうけた / ちからが%Dあがった / すば... |
+| 0x01c8 | 2 | u8@0x2 | `fn_3_26FE4 (CCreature.cpp)` | SCondition | こんらんがなおった / テブレがなおった / あしがふつうにもどった / かなしばりがとけた / ねむりからさめた / とうめいがとけた / もうもくがなおった / なんちょうがなおった / じごくみみではなくなった / もじふうじがとけた / くちふうじがとけた / もうどくからかいふくした / ちからがもとに... |
+| 0x01c9 | 2 | (none) | `fn_3_27030 (CCreature.cpp)` | SCondition |  |
+| 0x01ca | 2 | u8@0x2, s16@0x4, s16@0x6, u8@0x8 | `fn_3_27054 (CCreature.cpp)` | SCondition | どくで%sダメージ / もうどくで%sダメージ / ﾌ@ ﾌ / とうめいがとけた / バリアがなくなった / バリアがへった |
+| 0x01cb | 2 | s16@0x2, s16@0x4, u8@0x6, u8@0x7 | `fn_3_27184 (CCreature.cpp)` | SCreature | どくで%sダメージ / マグマで%sダメージ / エレキで%sダメージ / ﾌ@ ﾌ / とうめいがとけた / バリアがなくなった / バリアがへった |
+| 0x01cc | 2 | u8@0x2 | `fn_3_272B4 (CCreature.cpp)` | SCreature | とうめいがとけた / バリアがなくなった / バリアがへった |
+| 0x01cd | 2 | s8@0x2 | `fn_3_272E4 (CCreature.cpp)` | SCreature, SPlayer_2 |  |
+| 0x01ce | 2 | (none) | `fn_3_27310 (CCreature.cpp)` | SCreature |  |
+| 0x01cf | 2 | s8@0x2 | `fn_3_27320 (CCreature.cpp)` | SCreature |  |
+| 0x01d0 | 2 | s8@0x2 | `fn_3_2734C (CCreature.cpp)` | SCreature |  |
+| 0x01d1 | 2 | s8@0x2 | `fn_3_27378 (CCreature.cpp)` | SCreature |  |
+| 0x01d2 | 2 | s8@0x2 | `fn_3_273A4 (CCreature.cpp)` | PlayerNetIDArray, SCreature, SZone |  |
+| 0x01d3 | 2 | s8@0x2, s8@0x3 | `fn_3_273F4 (CCreature.cpp)` | SCreature | あかりをつけた / あかりをけした |
+| 0x01d4 | 2 | s8@0x2 | `fn_3_2748C (CCreature.cpp)` | SCreature |  |
+| 0x01d5 | 2 | s8@0x2 | `fn_3_274B8 (CCreature.cpp)` | SCreature |  |
+| 0x01d6 | 2 | angle@0x4, f32@0x8, f32@0xc, u16@0x10, angle@0x14, f32@0x18, f32@0x1c, s8@0x20 | `fn_3_274E4 (CCreature.cpp)` | SCreature |  |
+| 0x01d7 | 2 | angle@0x4, u8@0x8, u8@0x9 | `fn_3_27624 (CCreature.cpp)` | SCreature | てつなぎをとかれてしまった！ / てをはなした |
+| 0x01d8 | 2 | u8@0x2, s32@0x4, angle@0x0 | `fn_3_27720 (CCreature.cpp)` | SCreature | てつなぎをとかれてしまった！ |
+| 0x01d9 | 2 | (none) | `fn_3_2784C (CCreature.cpp)` | SPlayer_2? |  |
+| 0x01da | 2 | u32@0x4, u16@0x8 | `fn_3_27A54 (CCreature.cpp)` | SPlayer_2 | ﾌ@ ﾌ / はんてんできない |
+| 0x01db | 2 | u16@0x2, s8@0x4 | `fn_3_27AE8 (CCreature.cpp)` | SCreature |  |
+| 0x01dc | 2 | s8@0x2, s16@0x4, s16@0x6, s8@0x8 | `fn_3_27B1C (CCreature.cpp)` | PhenomenonDoppelganger, SCreature | てつなぎで パワーアップ！ |
+| 0x01dd | 2 | s8@0x2 | `fn_3_27BF0 (CCreature.cpp)` | SCreature, StateSCreatureShowGift, unk_0CAEA0 |  |
+| 0x01de | 2 | s8@0x2 | `fn_3_27C2C (CCreature.cpp)` | SCreature, StateSCreatureEvent, StateSCreatureShowGift, unk_0CAEA0 |  |
+| 0x01df | 2 | u16@0x2 | `fn_3_27C68 (CCreature.cpp)` | SAccountPlayer, StateSCreatureShowGift | 正体不明 / %sをうけとった |
+| 0x01e0 | 2 | s8@0x2, s16@0x4 | `fn_3_27D00 (CCreature.cpp)` | SCreature, unk_0CAEA0 |  |
+| 0x01e1 | 2 | (none) | `fn_3_27D30 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x01e2 | 2 | u8@0x2, s16@0x4, s16@0x6 | `fn_3_27D50 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x01e3 | 2 | u8@0x2 | `fn_3_27DD0 (CCreature.cpp)` | SCitizen, unk_0CAEA0 |  |
+| 0x01e4 | 2 | (none) | `fn_3_27DF8 (CCreature.cpp)` | StateSCreatureEvent |  |
+| 0x01e5 | 2 | s8@0x2 | `fn_3_27E1C (CCreature.cpp)` | SCreature |  |
+| 0x01e6 | 2 | (none) | `fn_3_27E48 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x01e7 | 2 | u32@0x4, s16@0x8, s16@0xa, f32@0xc, u8@0x10, u8@0x11, u8@0x12, u8@0x13, s8@0x14, s8@0x15 | `fn_3_27E94 (CCreature.cpp)` | SCitizen, unk_0CAEA0 |  |
+| 0x01e8 | 2 | f32@0x4, f32@0x8, f32@0xc, s16@0x10, s8@0x12 | `fn_3_28078 (CCreature.cpp)` | SCreature |  |
+| 0x01e9 | 2 | f32@0x4, s16@0x8, f32@0xc, f32@0x10, s8@0x14, u8@0x15 | `fn_3_28184 (CCreature.cpp)` | SCreature |  |
+| 0x01ea | 2 | f32@0x4 | `fn_3_27FB8 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x01eb | 2 | s32@0x4, f32@0x8, f32@0xc | `fn_3_28014 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x01ec | 2 | f32@0x4, f32@0x8, s16@0xc | `fn_3_28210 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x01ed | 2 | f32@0x4, f32@0x8, s16@0xc | `fn_3_28244 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x01ee | 2 | (none) | `fn_3_28278 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x01ef | 2 | (none) | `fn_3_28298 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x01f0 | 2 | u32@0x4, f32@0x8, f32@0xc, f32@0x10 | `fn_3_28314 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x01f1 | 2 | u8@0x2 | `fn_3_28380 (CCreature.cpp)` | SCreature |  |
+| 0x01f2 | 2 | u8@0x2 | `fn_3_283A4 (CCreature.cpp)` | SCreature |  |
+| 0x01f3 | 2 | s32@0x4, u8@0x8, s16@0xa | `fn_3_283C8 (CCreature.cpp)` | SAccountPlayer, SCitizen, SToolItem, unk_0CAEA0 |  |
+| 0x01f4 | 2 | s8@0x2 | `fn_3_28410 (CCreature.cpp)` | SAccountPlayer, SMonster, SPlayer_2, SSubPlayer, unk_0AADA8 |  |
+| 0x01f5 | 2 | u8@0x2, u32@0x4, s32@0x8, u8@0xc | `fn_3_28420 (CCreature.cpp)` | SAccountPlayer, SCreature | executeが対応しないPhenomenonです。_type:%d |
+| 0x01f6 | 2 | (none) | `fn_3_284AC (CCreature.cpp)` | STechniqueFeatSubPlayerReturn |  |
+| 0x01f7 | 2 | (none) | `fn_3_284E4 (CCreature.cpp)` | STechniqueFeatSubPlayerReturn |  |
+| 0x01f8 | 2 | f32@0x4 | `fn_3_28518 (CCreature.cpp)` | SPlayer_2 |  |
+| 0x01f9 | 2 | s16@0x2 | `fn_3_28590 (CCreature.cpp)` | PhenomenonDivide, SCreature, SPlayer_2 |  |
+| 0x01fa | 3 | u8[13]@0x2 | `fn_3_33458 (CNetPlayer.cpp)` | unk_0369DC |  |
+| 0x01fb | 3 | s8@0x2 | `fn_3_3347C (CNetPlayer.cpp)` | StateClientLogin |  |
+| 0x01fc | 3 | s8@0x2 | `fn_3_334A8 (CNetPlayer.cpp)` | SAccountPlayer, StateClientLogin |  |
+| 0x01fd | 3 | s8@0x2 | `fn_3_33530 (CNetPlayer.cpp)` | SPlayer_2 |  |
+| 0x01fe | 3 | (none) | `fn_3_3353C (CNetPlayer.cpp)` | SPlayer_2 |  |
+| 0x01ff | 3 | u16@0x2 | `fn_3_3358C (CNetPlayer.cpp)` | SPlayer_2 |  |
+| 0x0200 | 3 | s16@0x2, u16@0x4 | `fn_3_335B0 (CNetPlayer.cpp)` | SPlayer_2 |  |
+| 0x0201 | 3 | s16@0x2, u16@0x4 | `fn_3_335D4 (CNetPlayer.cpp)` | SPlayer_2 |  |
+| 0x0202 | 3 | (none) | `fn_3_33630 (CNetPlayer.cpp)` | SPlayer_2 |  |
+| 0x0203 | 4 | f32@0x4, f32@0x8, angle@0xc | `fn_3_35B80 (CPlayer.cpp)` | PlayerNetIDArray |  |
+| 0x0204 | 4 | s8@0x2, u8@0x3 | `fn_3_35C84 (CPlayer.cpp)` | unk_0E7110 | %sを おぼえた！ / バグ技 |
+| 0x0205 | 4 | s8@0x2, s8@0x3, u8@0x4, s8@0x32 | `fn_3_35DCC (CPlayer.cpp)` | unk_0E7110 | %sを おぼえた！ / バグ技 |
+| 0x0206 | 4 | f32@0x4, f32@0x8, angle@0xc, u16@0x10, f32@0x14, f32@0x18, angle@0x1c, u8@0x20 | `fn_3_36278 (CPlayer.cpp)` | SPlayer_2 |  |
+| 0x0207 | 4 | (none) | `fn_3_36300 (CPlayer.cpp)` | SPlayer_2? |  |
+| 0x0208 | 4 | u16@0x2 | `fn_3_364F4 (CPlayer.cpp)` | SPlayer_2 |  |
+| 0x0209 | 4 | (none) | `fn_3_3654C (CPlayer.cpp)` | SPlayer_2 |  |
+| 0x020a | 4 | u16@0x2 | `fn_3_36578 (CPlayer.cpp)` | SPlayer_2 | Ｃａｎ’ｔ　Ｇｏ |
+| 0x020b | 4 | u16@0x2, u16@0x4, s8@0x6, s8@0x7 | `fn_3_365F4 (CPlayer.cpp)` | SPlayer_2 | 正体不明 / Ｅｑｕｉｐ / %sをつけた / Ｕｎｅｑｕｉｐ |
+| 0x020c | 4 | u8@0x2 | `fn_3_36B10 (CPlayer.cpp)` | unk_0D0D2C |  |
+| 0x020d | 4 | u32@0x4, s16@0x8, s16@0xa, f32@0xc, u8@0x10, u8@0x11, u8@0x12, u8@0x13, s8@0x14, s8@0x15 | `fn_3_369C0 (CPlayer.cpp)` | unk_0D0D2C |  |
+| 0x020e | 4 | (none) | `fn_3_36AC4 (CPlayer.cpp)` | SPlayer_2 | かんがえちゅう… |
+| 0x020f | 4 | angle@0x4 | `fn_3_36B38 (CPlayer.cpp)` | StateSPlayerWaitConnectHands |  |
+| 0x0210 | 4 | u8@0x2 | `fn_3_36B68 (CPlayer.cpp)` | SPlayer_2, StateSPlayerRequestConnectHands, StateSPlayerWaitConnectHands |  |
+| 0x0211 | 4 | u32@0x4, s32@0x8, u8@0xc, s8@0x1f | `fn_3_35F30 (CPlayer.cpp)` | SPlayer_2 | ほのおにつよい とくちょうを みにつけた！ / れいきにつよい とくちょうを みにつけた！ / しっぷうにつよい とくちょうを みにつけた！ / でんげきにつよい とくちょうを みにつけた！ / ねむらなくなる とくちょうを みにつけた！ / どくをうけない とくちょうを みにつけた！ / しっぷうにつよい とく... |
+| 0x0212 | 4 | f32@0x4, f32@0x8, angle@0xc, u16@0x10, f32@0x14, f32@0x18 | `fn_3_36F14 (CPlayer.cpp)` | SAbio_2 |  |
+| 0x0213 | 4 | (none) | `fn_3_3702C (CPlayer.cpp)` | SAbio_2 |  |
+| 0x0214 | 4 | f32@0x4, f32@0x8, angle@0xc | `fn_3_36B98 (CPlayer.cpp)` | SSubPlayer |  |
+| 0x0215 | 4 | s32@0x4 | `fn_3_36C24 (CPlayer.cpp)` | SWeapon |  |
+| 0x0216 | 4 | s32@0x4, u8@0x8 | `fn_3_36C8C (CPlayer.cpp)` | SCreature |  |
+| 0x0217 | 4 | u8[4]@0x2 | `-` | SAccountPlayer |  |
+| 0x0218 | 4 | s8@0x2, s16@0x4 | `fn_3_36D18 (CPlayer.cpp)` | SPlayer_2 |  |
+| 0x0219 | 4 | s8@0x2, u16@0x4 | `fn_3_370A0 (CPlayer.cpp)` | SPlayer_2 |  |
+| 0x021a | 4 | s8@0x2, s8@0x3 | `fn_3_37134 (CPlayer.cpp)` | SAccountPlayer |  |
+| 0x021b | 4 | u16@0x2 | `fn_3_3719C (CPlayer.cpp)` | PhenomenonDevilCurse |  |
+| 0x021c | 5 | s8@0x2 | `fn_3_2C9A8 (CMyPlayer_2.cpp)` | SAccountPlayer |  |
+| 0x021d | 5 | (none) | `fn_3_2CA5C (CMyPlayer_2.cpp)` | SAccountPlayer, unk_0D1578 |  |
+| 0x021e | 5 | u8 | `fn_3_30934 (CMyPlayer_2.cpp)` | SAccountPlayer |  |
+| 0x021f | 5 | u16@0x2, s32@0x4, u8@0x8, u16@0xa, u16@0x26, u8@0x42 | `fn_3_30720 (CMyPlayer_2.cpp)` | SAccountPlayer |  |
+| 0x0220 | 5 | (none) | `fn_3_3087C (CMyPlayer_2.cpp)` | SAccountPlayer |  |
+| 0x0221 | 5 | u16@0x2 | `fn_3_308CC (CMyPlayer_2.cpp)` | - |  |
+| 0x0222 | 5 | (none) | `fn_3_30960 (CMyPlayer_2.cpp)` | unk_0DBC38? |  |
+| 0x0223 | 5 | (none) | `fn_3_30AF4 (CMyPlayer_2.cpp)` | unk_0DBC38? |  |
+| 0x0224 | 5 | (none) | `fn_3_32278 (CMyPlayer_2.cpp)` | - |  |
+| 0x0225 | 5 | s16@0x2, s16@0x4, s32@0x8, u8@0xc | `fn_3_30D84 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x0226 | 5 | s16@0x2, s16@0x4 | `fn_3_30E58 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x0227 | 5 | (none) | `fn_3_30D64 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x0228 | 5 | s8@0x2, u16@0x4, s32@0x24 | `fn_3_30F00 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x0229 | 5 | (none) | `fn_3_30F9C (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x022a | 5 | s32@0x4, u8@0x8 | `fn_3_31004 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x022b | 5 | f32@0x4, s16@0x8, s16@0xa, s32@0xc, s32@0x10, u8@0x14, s32@0x90, u8@0x94, u8@0xd1 | `fn_3_31290 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x022c | 5 | s16@0x2, s16@0x4, s32@0x8, s32@0xc, s32@0x10 | `fn_3_31114 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x022d | 5 | s16@0x2, s16@0x4, s32@0x8, u8@0xc | `fn_3_31364 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x022e | 5 | (none) | `fn_3_31398 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x022f | 5 | s16@0x2, s16@0x4, s32@0x8, u8@0xc | `fn_3_313BC (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x0230 | 5 | s16@0x2, s16@0x4 | `fn_3_314E8 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x0231 | 5 | u8@0x2 | `fn_3_3157C (CMyPlayer_2.cpp)` | - |  |
+| 0x0232 | 5 | u8@0x2 | `fn_3_315BC (CMyPlayer_2.cpp)` | - |  |
+| 0x0236 | 5 | s8@0x2 | `fn_3_31624 (CMyPlayer_2.cpp)` | SAccountPlayer |  |
+| 0x0237 | 5 | u16@0x2, u16@0x4, u8@0x6 | `fn_3_31654 (CMyPlayer_2.cpp)` | SBackpack |  |
+| 0x0238 | 5 | u16@0x2, s8@0x4 | `fn_3_316D8 (CMyPlayer_2.cpp)` | SAccountPlayer, SBackpack | もちものを すてられなかった。 |
+| 0x0239 | 5 | (none) | `fn_3_31764 (CMyPlayer_2.cpp)` | SBackpack |  |
+| 0x023a | 5 | s32@0x4 | `fn_3_317B0 (CMyPlayer_2.cpp)` | SAccountPlayer |  |
+| 0x023b | 5 | s32@0x4, s16@0x8 | `fn_3_31980 (CMyPlayer_2.cpp)` | SAccountPlayer |  |
+| 0x023c | 5 | u8@0x2 | `fn_3_31994 (CMyPlayer_2.cpp)` | SAccountPlayer |  |
+| 0x023d | 5 | (none) | `fn_3_31D8C (CMyPlayer_2.cpp)` | SAccountPlayer? |  |
+| 0x023e | 5 | (none) | `fn_3_31DBC (CMyPlayer_2.cpp)` | unk_09E528? |  |
+| 0x023f | 5 | (none) | `fn_3_31EB0 (CMyPlayer_2.cpp)` | unk_0DBC38? |  |
+| 0x0240 | 5 | u16@0x2, s8@0x4 | `fn_3_317D4 (CMyPlayer_2.cpp)` | SCreature |  |
+| 0x0241 | 5 | (none) | `fn_3_31888 (CMyPlayer_2.cpp)` | - |  |
+| 0x0242 | 5 | s8@0x2 | `fn_3_318A8 (CMyPlayer_2.cpp)` | StateSCreatureEvent |  |
+| 0x0243 | 5 | s8@0x2 | `fn_3_31914 (CMyPlayer_2.cpp)` | StateSCreatureEvent |  |
+| 0x0244 | 5 | (none) | `fn_3_319A0 (CMyPlayer_2.cpp)` | SAccountPlayer? |  |
+| 0x0245 | 5 | (none) | `fn_3_31A34 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x0246 | 5 | u8[251]@0x2 | `fn_3_31AE0 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x0247 | 5 | s8@0x2 | `fn_3_31B9C (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x0248 | 5 | u16@0x2, s8@0x4 | `fn_3_31C98 (CMyPlayer_2.cpp)` | StateSCreatureShowGift |  |
+| 0x0249 | 5 | (none) | `fn_3_31D6C (CMyPlayer_2.cpp)` | SAccountPlayer, StateSCreatureShowGift |  |
+| 0x024a | 5 | (none) | `fn_3_31C5C (CMyPlayer_2.cpp)` | STechniqueFeatLeaveWorld |  |
+| 0x024b | 5 | (none) | `fn_3_31C7C (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x024c | 5 | f32@0x4, f32@0x8, f32@0xc, s32@0x10, s32@0x14 | `fn_3_2CAC0 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x024d | 5 | f32@0x4, f32@0x8, f32@0xc, s32@0x10, s32@0x14 | `fn_3_2CAF8 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x024e | 5 | u16@0x2, s32@0x4, s32@0x8 | `fn_3_2CB64 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x024f | 5 | f32@0x4, s32@0x8, s32@0xc | `fn_3_2CC18 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x0250 | 5 | s32@0x4, s32@0x8 | `fn_3_2CC54 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x0251 | 5 | f32@0x4, s32@0x8, s32@0xc | `fn_3_2CC90 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x0252 | 5 | s32@0x4, s32@0x8 | `fn_3_2CCCC (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x0253 | 5 | f32@0x4, s32@0x8, s32@0xc | `fn_3_2CD08 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x0254 | 5 | s32@0x4, s32@0x8 | `fn_3_2CD44 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x0255 | 5 | f32@0x4 | `fn_3_2CD84 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x0256 | 5 | s16@0x2 | `fn_3_31F90 (CMyPlayer_2.cpp)` | unk_09D27C |  |
+| 0x0257 | 5 | s16@0x2, u8@0x4 | `fn_3_32090 (CMyPlayer_2.cpp)` | unk_09D27C |  |
+| 0x0258 | 5 | s8@0x2, s16@0x4 | `fn_3_320C4 (CMyPlayer_2.cpp)` | unk_09D27C | じけんぼが うまくみられませんでした。 / もういちど しらべてみてください。 |
+| 0x0259 | 5 | (none) | `fn_3_32150 (CMyPlayer_2.cpp)` | - | おいだされました。 |
+| 0x025a | 5 | u16@0x2 | `-` | unk_0D1578 |  |
+| 0x025b | 5 | u16@0x2 | `-` | unk_0D1578 |  |
+| 0x025c | 5 | u16@0x2 | `-` | unk_0D1578 |  |
+| 0x025d | 5 | s16@0x2 | `fn_3_2CDB4 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x025e | 6 | s16@0x2 | `fn_3_1E7DC (CControllablePlayer.cpp)` | SPlayer_2 |  |
+| 0x025f | 6 | (none) | `fn_3_1E804 (CControllablePlayer.cpp)` | SPlayer_2 |  |
+| 0x0260 | 6 | s8@0x2 | `fn_3_1E8D8 (CControllablePlayer.cpp)` | SPlayer_2 |  |
+| 0x0261 | 6 | (none) | `fn_3_1EBB0 (CControllablePlayer.cpp)` | StateSPlayerEscaped |  |
+| 0x0262 | 6 | s8@0x2, u8@0x3 | `fn_3_1E990 (CControllablePlayer.cpp)` | SPlayer_2 | とびさきが みつからなかった。 / クローツむら |
+| 0x0263 | 6 | s8@0x2, s8@0x3, s8@0x10 | `fn_3_1EAD8 (CControllablePlayer.cpp)` | unk_0AADA8 |  |
+| 0x0264 | 6 | u8@0x2 | `fn_3_1E8E4 (CControllablePlayer.cpp)` | STechnique | けんを そうびしていません / ひんしでないと つかえない / このばしょではうまくつかえない |
+| 0x0265 | 6 | s32@0x4 | `fn_3_1EC18 (CControllablePlayer.cpp)` | SAccountPlayer, StateSCreatureEvent |  |
+| 0x0266 | 6 | s8@0x2 | `fn_3_1EC3C (CControllablePlayer.cpp)` | StateSCreatureEvent |  |
+| 0x0267 | 6 | s8@0x2 | `fn_3_1ED68 (CControllablePlayer.cpp)` | unk_0D0D2C |  |
+| 0x0268 | 6 | (none) | `fn_3_1EDB8 (CControllablePlayer.cpp)` | SAccountPlayer, SPlayer_2 |  |
+| 0x0269 | 7 | (none) | `fn_3_377B4 (CSubPlayer.cpp)` | AliveStateSCreatureHPZero |  |
+| 0x026a | 8 | u16@0x2 | `fn_3_2B674 (CMonster.cpp)` | StateSMonsterMissSwing |  |
+| 0x026b | 8 | (none) | `fn_3_2B78C (CMonster.cpp)` | SMonster |  |
+| 0x026c | 8 | u16@0x2 | `fn_3_2B7AC (CMonster.cpp)` | SMonster |  |
+| 0x026d | 8 | u16@0x2 | `fn_3_2B7F8 (CMonster.cpp)` | SMonster |  |
+| 0x026e | 8 | (none) | `fn_3_2B844 (CMonster.cpp)` | SMonster? | executeが対応しないPhenomenonです。_type:%d |
+| 0x026f | 8 | (none) | `fn_3_2B9BC (CMonster.cpp)` | AliveStateSCreatureHPZero |  |
+| 0x0270 | 9 | (none) | `fn_3_1969C (CAbio_3.cpp)` | SAbioBoxUnstable |  |
+| 0x0271 | 9 | (none) | `fn_3_196FC (CAbio_3.cpp)` | SAbioBox | もうからっぽだ |
+| 0x0272 | 9 | u16@0x2, u16@0x4, u8@0x6 | `fn_3_19748 (CAbio_3.cpp)` | SAbioBox | Ｇｏｔ / 正体不明 / Ｎｏ　Ｓｐａｃｅ / ﾌ@ ﾌ / もうからっぽだ |
+| 0x0273 | 9 | u16@0x2, s8@0x4 | `fn_3_198C4 (CAbio_3.cpp)` | SAbioBox | まものが とびだした！ / なにも でてこなかった |
+| 0x0274 | 9 | u16@0x2, u16@0x4 | `fn_3_1996C (CAbio_3.cpp)` | SAbioBox | ひょうかが %sあがった！ |
+| 0x0275 | 9 | (none) | `fn_3_19A00 (CAbio_3.cpp)` | SAbioBox? | わながしかけられていた！ / ライフを かいふく / パウを かいふく / どくを けしさる / わるいものを けしさる / うまく うごかなかった / executeが対応しないPhenomenonです。_type:%d |
+| 0x0276 | 9 | u16@0x2, u8@0x4, u8@0x5 | `fn_3_19DD4 (CAbio_3.cpp)` | SAbioBox | まだ あきません。 あと ひとり！ / まだ あきません。 あと ふたり。 / まだ あきません。 あと %dにん。 / ちからがたりなくて あかない / ほかのだれかがあけています |
+| 0x0277 | 9 | f32@0x4, f32@0x8, angle@0xc | `fn_3_19EE4 (CAbio_3.cpp)` | SAbio_2 |  |
+| 0x0278 | 10 | u8[21]@0x2 | `fn_3_1A6DC (CCitizen.cpp)` | SCitizen |  |
+| 0x0279 | 11 | s8 | `fn_3_802E8 (unk_07FD90.cpp)` | unk_05E8AC |  |
+| 0x027a | 11 | u16, s8@0x2, s8@0x3, s32@0x4 | `fn_3_802F8 (unk_07FD90.cpp)` | SZone |  |
+| 0x027b | 11 | u16, u16@0x2, u16@0x4, u16@0x6, u16@0x8 | `fn_3_803D0 (unk_07FD90.cpp)` | SZone |  |
+| 0x027c | 11 | u16 | `fn_3_804C0 (unk_07FD90.cpp)` | SZone |  |
+| 0x027d | 11 | u16, u16@0x2 | `fn_3_8052C (unk_07FD90.cpp)` | SZone |  |
+| 0x027e | 11 | u16, f32@0x4 | `fn_3_805B8 (unk_07FD90.cpp)` | SZone |  |
+| 0x027f | 11 | f32 | `fn_3_80600 (unk_07FD90.cpp)` | - |  |
+| 0x0280 | 11 | u16, f32@0x4, f32@0x8 | `fn_3_80644 (unk_07FD90.cpp)` | unk_05E8AC, unk_0C6868 |  |
+| 0x0281 | 11 | u16 | `fn_3_806C4 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x0282 | 11 | u16, u8@0x2, u8@0x3 | `fn_3_806F0 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
+| 0x0283 | 11 | (none) | `fn_3_80734 (unk_07FD90.cpp)` | SZone |  |
+| 0x0284 | 11 | (none) | `fn_3_8075C (unk_07FD90.cpp)` | unk_05D7D4 |  |
+| 0x0285 | 11 | s8, s8@0x1 | `fn_3_8077C (unk_07FD90.cpp)` | unk_05D7D4 |  |
+| 0x0286 | 11 | u8 | `fn_3_807B8 (unk_07FD90.cpp)` | SZone |  |
+| 0x0287 | 11 | u8, u16@0x2 | `fn_3_807DC (unk_07FD90.cpp)` | SZone |  |
+| 0x0288 | 11 | f32, f32@0x4, f32@0x8, f32@0xc, f32@0x10, f32@0x14, f32@0x18 | `fn_3_80878 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
+| 0x0289 | 11 | f32, f32@0x4, f32@0x8, s32@0xc, s32@0x10 | `fn_3_808D0 (unk_07FD90.cpp)` | SZone |  |
+| 0x028a | 11 | f32, f32@0x4, f32@0x8, s32@0xc, s32@0x10 | `fn_3_80928 (unk_07FD90.cpp)` | SZone |  |
+| 0x028b | 11 | u16, s32@0x4, s32@0x8 | `fn_3_809B0 (unk_07FD90.cpp)` | SZone |  |
+| 0x028c | 11 | s32, s32@0x4 | `fn_3_80A78 (unk_07FD90.cpp)` | SZone |  |
+| 0x028d | 11 | f32, s32@0x4, s32@0x8 | `fn_3_80B34 (unk_07FD90.cpp)` | SZone |  |
+| 0x028e | 11 | s32, s32@0x4 | `fn_3_80B70 (unk_07FD90.cpp)` | SZone |  |
+| 0x028f | 11 | f32, s32@0x4, s32@0x8 | `fn_3_80BAC (unk_07FD90.cpp)` | SZone |  |
+| 0x0290 | 11 | s32, s32@0x4 | `fn_3_80BE8 (unk_07FD90.cpp)` | SZone |  |
+| 0x0291 | 11 | f32, s32@0x4, s32@0x8 | `fn_3_80E58 (unk_07FD90.cpp)` | SZone |  |
+| 0x0292 | 11 | f32 | `fn_3_80C24 (unk_07FD90.cpp)` | SZone |  |
+| 0x0293 | 11 | f32, f32@0x4, f32@0x8, f32@0xc, f32@0x10, f32@0x14, s32@0x18, s32@0x1c | `fn_3_80C54 (unk_07FD90.cpp)` | SZone |  |
+| 0x0294 | 11 | s32, s32@0x4 | `fn_3_80CF4 (unk_07FD90.cpp)` | SZone |  |
+| 0x0295 | 11 | f32, f32@0x4, f32@0x8 | `fn_3_80808 (unk_07FD90.cpp)` | SZone |  |
+| 0x0296 | 11 | f32 | `fn_3_80DF4 (unk_07FD90.cpp)` | SZone |  |
+| 0x0297 | 11 | s32, s32@0x4 | `fn_3_80E2C (unk_07FD90.cpp)` | SZone |  |
+| 0x0298 | 11 | f32 | `fn_3_80E94 (unk_07FD90.cpp)` | SZone |  |
+| 0x0299 | 11 | s8 | `fn_3_80EC4 (unk_07FD90.cpp)` | SZone |  |
+| 0x029a | 11 | s8 | `fn_3_80F20 (unk_07FD90.cpp)` | - |  |
+| 0x029b | 11 | (none) | `fn_3_80F9C (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x029c | 11 | s32, s32@0x4 | `fn_3_80FBC (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x029d | 11 | s32 | `fn_3_80FFC (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x029e | 11 | s32, s32@0x4, s32@0x8, s32@0xc | `fn_3_81014 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x029f | 11 | u16 | `fn_3_81058 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02a0 | 11 | s32 | `fn_3_8107C (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02a1 | 11 | s32, s32@0x4 | `fn_3_8108C (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02a2 | 11 | s32 | `fn_3_810A8 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02a3 | 11 | (none) | `fn_3_810FC (unk_07FD90.cpp)` | unk_0C6868? |  |
+| 0x02a4 | 11 | s32 | `fn_3_80F7C (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02a5 | 11 | s32 | `fn_3_8114C (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02a6 | 11 | s32 | `fn_3_8117C (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02a7 | 11 | s32 | `fn_3_811B0 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02a8 | 11 | s32 | `fn_3_81248 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02a9 | 11 | s32 | `fn_3_8127C (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02aa | 11 | s16, u8@0x2, u8@0x3, u8@0x4, u8@0x5, u8@0x6 | `fn_3_81314 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
+| 0x02ab | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u16@0xc | `fn_3_81380 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02ac | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u16@0xc | `fn_3_813D8 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02ad | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u8@0xc | `fn_3_81430 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02ae | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u8@0xc | `fn_3_814D4 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02af | 11 | s32, f32@0x4, u8@0x8, u16@0xa | `fn_3_81578 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02b0 | 11 | s32, f32@0x4, u8@0x8, u16@0xa | `fn_3_81640 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02b1 | 11 | s8 | `fn_3_81708 (unk_07FD90.cpp)` | unk_05E8AC |  |
+| 0x02b2 | 11 | s8 | `fn_3_8172C (unk_07FD90.cpp)` | unk_05E8AC |  |
+| 0x02b3 | 11 | (none) | `fn_3_8173C (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02b4 | 11 | (none) | `fn_3_81760 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02b5 | 11 | (none) | `fn_3_81784 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02b6 | 11 | s8 | `fn_3_817A8 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
+| 0x02b7 | 11 | s8 | `fn_3_817C4 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
+| 0x02b8 | 11 | u8, u8@0x1, u8@0x2, u8@0x3, u8@0x4, u8@0x5, s16@0x6 | `fn_3_817F8 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
+| 0x02b9 | 11 | u8, u8@0x1, u8@0x2, u8@0x3, u8@0x4, u8@0x5, s16@0x6 | `fn_3_819C8 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
+| 0x02ba | 11 | u32, s16@0x4, s16@0x6, f32@0x8, f32@0xc, f32@0x10, f32@0x14, u8@0x18, s8@0x19 | `fn_3_81B98 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02bb | 11 | u32, s16@0x4, s16@0x6, u16@0x8, f32@0xc, f32@0x10, u8@0x14, s8@0x15 | `fn_3_81CAC (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02bc | 11 | u32, s16@0x4, s16@0x6, u8@0x8 | `fn_3_81E2C (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02bd | 11 | u32, s16@0x4 | `fn_3_81EDC (unk_07FD90.cpp)` | unk_0C6868, unk_0D1578 |  |
+| 0x02be | 11 | (none) | `fn_3_81F70 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02bf | 11 | (none) | `fn_3_81F90 (unk_07FD90.cpp)` | unk_0C6868 |  |
+| 0x02c0 | 11 | s8 | `fn_3_81FB0 (unk_07FD90.cpp)` | unk_057D80 |  |
+| 0x02c1 | 11 | s8 | `fn_3_81FC0 (unk_07FD90.cpp)` | unk_057D80 |  |
+| 0x02c2 | 12 | (none) | `fn_3_8260C (CZone.cpp)` | StateClientLogin |  |
+| 0x02c3 | 12 | u8 | `fn_3_82644 (CZone.cpp)` | StateClientLogin |  |
+| 0x02c4 | 12 | (none) | `fn_3_826BC (CZone.cpp)` | StateClientLogin |  |
+| 0x02c5 | 12 | s16, u8@0x2, s32@0x4, u16@0x8 | `fn_3_82758 (CZone.cpp)` | PlayerNetIDArray |  |
+| 0x02c6 | 12 | (none) | `fn_3_82854 (CZone.cpp)` | PlayerNetIDArray |  |
+| 0x02c7 | 12 | (none) | `fn_3_829F4 (CZone.cpp)` | PlayerNetIDArray |  |
+| 0x02c8 | 12 | u8, s32@0x4, u16@0x8 | `fn_3_82A6C (CZone.cpp)` | PlayerNetIDArray |  |
+| 0x02c9 | 12 | (none) | `fn_3_82BBC (CZone.cpp)` | PlayerNetIDArray |  |
+| 0x02ca | 12 | (none) | `fn_3_82CD8 (CZone.cpp)` | PlayerNetIDArray |  |
+| 0x02cb | 12 | u8, s32@0x4, u16@0x8 | `fn_3_82CE8 (CZone.cpp)` | PlayerNetIDArray |  |
+| 0x02cc | 12 | s32, u16@0x4 | `fn_3_82D74 (CZone.cpp)` | PlayerNetIDArray |  |
+| 0x02cd | 12 | u8, s32@0x4, u16@0x8 | `fn_3_82DF0 (CZone.cpp)` | PlayerNetIDArray |  |
+| 0x02ce | 12 | s32, u16@0x4 | `fn_3_82E70 (CZone.cpp)` | PlayerNetIDArray |  |
+| 0x02cf | 13 | u8, u8@0x1, s32@0x4, u8@0x8, u8@0x9, s32@0xc, u8@0x10, u8@0x11, s32@0x14, u8@0x18, u8@0x19, u8@0x1a, s32@0x1c, u8@0x20, s8@0x21, s8@0x22, s8@0x23 | `fn_3_83AC8 (unk_08381C.cpp)` | unk_0A9C5C? |  |
+| 0x02d0 | 13 | u8, u8@0x1, s32@0x4 | `fn_3_83998 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02d1 | 13 | u8, u8@0x1, s32@0x4 | `fn_3_839D8 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02d2 | 13 | u8, u8@0x1, s32@0x4 | `fn_3_83A18 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02d3 | 13 | u8 | `fn_3_83A58 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02d4 | 13 | u8, u8@0x1, s32@0x4 | `fn_3_83A7C (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02d5 | 13 | u8, s32@0x4 | `fn_3_83BA4 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02d6 | 13 | s32 | `fn_3_83C0C (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02d7 | 13 | s8 | `fn_3_83C80 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02d8 | 13 | s32 | `fn_3_83CAC (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02d9 | 13 | (none) | `fn_3_83CDC (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02da | 13 | s8 | `fn_3_83D08 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02db | 13 | u8, s32@0x4 | `fn_3_83E44 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02dc | 13 | s32 | `fn_3_83E70 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02dd | 13 | u16, u8@0x2, u8@0x3, s16@0x4, s8@0x6 | `fn_3_84304 (unk_08381C.cpp)` | GodCmiRingChase, unk_09E528, unk_0A9C5C |  |
+| 0x02de | 13 | u16 | `fn_3_8434C (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02df | 13 | (none) | `fn_3_84370 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02e0 | 13 | u16, u8@0x2, u8@0x3, u8@0x4, s16@0x6 | `fn_3_84390 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02e1 | 13 | u16, u8@0x2 | `fn_3_843C8 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02e2 | 13 | u16, u8@0x2, u8@0x3 | `fn_3_843F4 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02e3 | 13 | u8 | `fn_3_84424 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02e4 | 13 | s32, u16@0x4 | `fn_3_84434 (unk_08381C.cpp)` | unk_0A9C5C |  |
+| 0x02e5 | 13 | (none) | `fn_3_844AC (unk_08381C.cpp)` | - |  |
+| 0x02e6 | 14 | s32 | `fn_3_831BC (unk_083008.cpp)` | SSocketMS |  |
+| 0x02e7 | 14 | (none) | `fn_3_83248 (unk_083008.cpp)` | SSocketMS |  |
+| 0x02e8 | 14 | s8, s32@0x4 | `fn_3_83350 (unk_083008.cpp)` | SSocketMS |  |
+| 0x02e9 | 14 | (none) | `fn_3_8344C (unk_083008.cpp)` | SSocketMS |  |
 
 ## Client -> host
 

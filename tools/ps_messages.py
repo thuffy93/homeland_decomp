@@ -242,6 +242,58 @@ def host_actions(handlers):
     return out
 
 
+def client_texts(handlers):
+    """Japanese strings each client handler references (itself and the
+    client functions it calls directly): the clearest hint of what the
+    message does. {handler: [str]}"""
+    import glob
+    objs, fb = {}, {}
+    for f in glob.glob(f'{ROOT}/build/GHEE91/client/asm/**/*.s', recursive=True):
+        t = open(f).read()
+        for m in re.finditer(r'\.obj (\S+), \w+\n(.*?)\.endobj', t, re.S):
+            objs[m.group(1)] = m.group(2)
+        for name, (_, body) in functions(t).items():
+            fb[name] = '\n'.join(body)
+    def raw(b):
+        by = b''
+        for x in re.findall(r'\.(4byte|byte|2byte|string) (\S+(?: [^#]*)?)', b):
+            kind, v = x[0], x[1].strip()
+            if kind == 'string':
+                by += v.strip('"').encode('latin1', 'replace') + b'\0'
+            elif v.startswith('0x'):
+                n = {'4byte': 4, '2byte': 2, 'byte': 1}[kind]
+                by += int(v, 16).to_bytes(n, 'big')
+            else:
+                by += b'\xff' * 4
+        return by
+    def jstr(lbl):
+        b = objs.get(lbl)
+        if b is None:
+            return None
+        w = re.findall(r'\.4byte (lbl\S+)', b)
+        if w and w[0] in objs:
+            b = objs[w[0]]
+        sb = raw(b).split(b'\0')[0]
+        try:
+            d = sb.decode('shift_jis')
+        except UnicodeDecodeError:
+            return None
+        return d if len(d) >= 2 and any(ord(c) > 0x3000 for c in d) else None
+    out = {}
+    for h in handlers:
+        if h not in fb:
+            continue
+        texts = []
+        for fn in [h] + re.findall(r'bl (fn_3_\w+)', fb[h]):
+            for lbl in re.findall(r'(lbl_3_\w+)@l', fb.get(fn, '')):
+                j = jstr(lbl)
+                if j and j not in texts:
+                    texts.append(j)
+        if texts:
+            out[h] = texts
+    return out
+
+
 def host_mentions():
     """Fallback hint: host units that load the ID as any constant (IDs sent
     with a computed or earlier-loaded ID). Returns {value: {unit}}."""
@@ -322,10 +374,14 @@ def main():
         print('only hints: units that load the ID as a constant somewhere (the ID is')
         print('passed in another way there).')
         print()
-        print('| ID | kind | reader fields (struct offsets) | handler | sent by (host) |')
-        print('|---|---|---|---|---|')
+        print('"client text" quotes strings the client handler shows (itself and')
+        print('its direct callees), the quickest hint of what a message does.')
+        print()
+        print('| ID | kind | reader fields (struct offsets) | handler | sent by (host) | client text |')
+        print('|---|---|---|---|---|---|')
     hs = host_sends()
     hm = host_mentions()
+    ct = client_texts(words[2::3])
     for i in range(0, len(words), 3):
         kind = int(words[i], 16) >> 24
         reader, handler = words[i + 1], words[i + 2]
@@ -340,8 +396,11 @@ def main():
         by = ', '.join(sorted(hs.get(mid, ())))
         if not by:
             by = ', '.join(u + '?' for u in sorted(hm.get(mid, ()))) or '-'
+        txt = ' / '.join(t.replace('\n', ' ').replace('|', '/') for t in ct.get(handler, []))
+        if len(txt) > 160:
+            txt = txt[:157] + '...'
         if md:
-            print(f'| {mid:#06x} | {kind} | {desc} | `{h}` | {by} |')
+            print(f'| {mid:#06x} | {kind} | {desc} | `{h}` | {by} | {txt} |')
         else:
             print(f'{mid:#06x} k{kind} {desc}  -> {h}  [{by}]')
     # client -> host: the host's own reader table (server GameObject.cpp)
