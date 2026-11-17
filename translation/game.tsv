@@ -221,7 +221,7 @@ text	translation	where
 ボローンパーツ	Boron Part	alone:4:0x1084 client:4:0x1084 server:4:0x107c
 まおうのコハク	Demon King Amber	alone:4:0x1094 client:4:0x1094 server:4:0x108c
 まほうのもと	Magic Essence	alone:4:0x10a4 client:4:0x10a4 server:4:0x109c
-ムゲンソウのしずく	Mugensou Drop	alone:4:0x10b4 client:4:0x10b4 server:4:0x10ac
+ムゲンソウのしずく	Mugenso Drop	alone:4:0x10b4 client:4:0x10b4 server:4:0x10ac
 もんしょうのカケラ	Crest Fragment	alone:4:0x10c8 alone:4:0x10dc alone:4:0x10f0 alone:4:0x1104 alone:4:0x1118 client:4:0x10c8 client:4:0x10dc client:4:0x10f0 client:4:0x1104 client:4:0x1118 server:4:0x10c0 server:4:0x10d4 server:4:0x10e8 server:4:0x10fc server:4:0x1110
 やたいのいらい	Stall Request	alone:4:0x112c client:4:0x112c server:4:0x1124
 ヤミのけいてん１	Dark Scripture 1	alone:4:0x113c client:4:0x113c server:4:0x1134
@@ -599,7 +599,7 @@ UnitTestようよわいきのたて	UnitTest Weak Wood Shield	alone:5:0xf90 clie
 いたじょうに かこうされた ダイヤ（ねうち １００００ボル）	Diamond made into a plate (10000 Bol)	alone:5:0x1ce8 client:5:0x1ce8
 チームごとの じんとりじょうきょうが わかる	Shows each team's turf status	alone:5:0x1d24 client:5:0x1d24
 メニューを見やすくするためのセパレータ、ゲーム中では使用しません	Menu separator, not used in the game	alone:5:0x1d50 client:5:0x1d50
-３まいそろえて チビッコだいおうのところへ もっていこう！	Bring all 3 to the Kid King!	alone:5:0x1d94 client:5:0x1d94
+３まいそろえて チビッコだいおうのところへ もっていこう！	Bring all 3 to the Kiddie King!	alone:5:0x1d94 client:5:0x1d94
 ベトベトしていて すてられない！	It's sticky, you can't throw it away!	alone:5:0x1dd0 client:5:0x1dd0
 クイズのせいかいポイント ５てんぶん	Worth 5 quiz points	alone:5:0x1df0 client:5:0x1df0
 クイズに せいかいして もらった とくてん	Points earned for right quiz answers	alone:5:0x1e14 client:5:0x1e14
@@ -619,7 +619,7 @@ UnitTestようよわいきのたて	UnitTest Weak Wood Shield	alone:5:0xf90 clie
 パルマーラおうぞくの もんしょう	Crest of the Palmara royal family	alone:5:0x208c client:5:0x208c
 いしで つくられたカギ	A key made of stone	alone:5:0x20ac client:5:0x20ac
 アリジジのどうくつのおうごんのまをひらくカギ	Opens Arijiji Cave's golden room	alone:5:0x20c4 client:5:0x20c4
-ギャロをたすけたあかし かぎしサカンバに わたそう	Proof you saved Gallo. Give to Sakamba	alone:5:0x20f4 client:5:0x20f4
+ギャロをたすけたあかし かぎしサカンバに わたそう	Proof you saved Gyaro. Give to Sakamba	alone:5:0x20f4 client:5:0x20f4
 クローツどうぐやさんのサイン イルミナのジェットにわたそう	Clotz shop sign. Give to Illumina's Jet	alone:5:0x2128 client:5:0x2128
 ウルのロットさんのサイン イルミナのジェットにわたそう	Lot's sign (Uru). Give to Illumina's Jet	alone:5:0x2164 client:5:0x2164
 としょかんししょさんのサイン イルミナのジェットにわたそう	Librarian's sign. Give to Illumina's Jet	alone:5:0x219c client:5:0x219c
@@ -643,7 +643,7 @@ UnitTestようよわいきのたて	UnitTest Weak Wood Shield	alone:5:0xf90 clie
 ウルのロットさんへとどける こづつみ	Parcel for Lot in Uru	alone:5:0x2440 client:5:0x2440
 カネルとしょかんのししょさんへとどける こづつみ	Parcel for Kanel's librarian	alone:5:0x2464 client:5:0x2464
 こなごなになった まおうのコハク	The Demon King's amber, smashed	alone:5:0x2494 client:5:0x2494
-コハクをとどけたしょうめい チックタックきょうだいに わたそう	Amber delivery proof. Give to Tick-Tacks	alone:5:0x24b4 client:5:0x24b4
+コハクをとどけたしょうめい チックタックきょうだいに わたそう	Amber delivery proof. Give to Tick-Tack	alone:5:0x24b4 client:5:0x24b4
 おまつりスポンサーのおねがい バルクのどうぐやさんにわたそう	Festival sponsor's request for Balk shop	alone:5:0x24f4 client:5:0x24f4
 キロのろてんしょうの わすれもの	Left behind by a Kiro street vendor	alone:5:0x2530 client:5:0x2530
 だいちのちからが やどっている ふしぎなほうせき	A strange gem with the power of earth	alone:5:0x2550 client:5:0x2550
@@ -673,7 +673,7 @@ UnitTestようよわいきのたて	UnitTest Weak Wood Shield	alone:5:0xf90 clie
 だいちのちからをためて フラボにわたそう！	Store earth power and give it to Furabo!	alone:5:0x2910 client:5:0x2910
 だいちのちからがみなぎっている！	Brimming with the power of earth!	alone:5:0x293c client:5:0x293c
 せかいに４つあるとされる ナゾのパーツ	One of 4 mystery parts in the world	alone:5:0x2960 client:5:0x2960
-ぶきみなかたちをしたコハク チックタックきょうだいからあずかった	Eerie amber left by the Tick-Tacks	alone:5:0x2988 client:5:0x2988
+ぶきみなかたちをしたコハク チックタックきょうだいからあずかった	Eerie amber left by the Tick-Tack	alone:5:0x2988 client:5:0x2988
 アプリカントでまつ ブロディンにわたそう	Give to Brodin waiting in Aprikant	alone:5:0x29c8 client:5:0x29c8
 つよい れいりょくをもつ しずく	A drop with strong spirit power	alone:5:0x29f0 client:5:0x29f0
 さばくのいせきの もんしょうのカケラ	Crest fragment from the desert ruins	alone:5:0x2a10 client:5:0x2a10
@@ -1301,7 +1301,7 @@ UnitTestようよわいきのたて	UnitTest Weak Wood Shield	alone:5:0xf90 clie
 台風 男の子 黄緑	Typhoon Boy Yellow-Green	alone:5:0xac10 client:5:0x1c6e8 server:5:0x185b8
 台風 男の子 黄緑 小	Typhoon Boy Yellow-Green Small	alone:5:0xac24 client:5:0x1c6fc server:5:0x185cc
 台風 男の子 黄緑 やや小	Typhoon Boy Yellow-Green Smallish	alone:5:0xac38 client:5:0x1c710 server:5:0x185e0
-ジン	Djinn	alone:5:0xac50 client:5:0x1c728 server:5:0x185f8
+ジン	Jin	alone:5:0xac50 client:5:0x1c728 server:5:0x185f8
 台風 女の子	Typhoon Girl	alone:5:0xac58 client:5:0x1c730 server:5:0x18600
 台風 女の子 黄	Typhoon Girl Yellow	alone:5:0xac64 client:5:0x1c73c server:5:0x1860c
 粘土	Clay	alone:5:0xac74 client:5:0x1c74c server:5:0x1861c
