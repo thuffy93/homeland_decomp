@@ -49,6 +49,15 @@ public:
     /* 0x10 */ u8 unk10[0x2C];
 };
 
+// A beam from a creature to a point on another (EffectCCrBeam.cpp).
+class EffectCCrBeam : public EffectCCr {
+public:
+    EffectCCrBeam(const EffectSpec* spec, CCreature* from, u16 node, int a);
+    virtual ~EffectCCrBeam();
+
+    /* 0x10 */ u8 unk10[0x2C];
+};
+
 // A shot that drains life back to the caster (EffectCCrShotExploitToRecover.cpp).
 class EffectCCrShotExploitToRecover : public EffectCCr {
 public:

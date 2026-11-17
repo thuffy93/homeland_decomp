@@ -209,4 +209,17 @@ public:
     /* 0x3F0 */ const void* mMessage;
 };
 
+// A technique that shows an operation message (MotionStateCCTechniqueOpMsg.cpp).
+// Placeholder layout.
+class MotionStateCCTechniqueOpMsg : public MotionStateCCTechnique {
+public:
+    virtual void Update(CCreature* owner);
+    virtual void Enter(CCreature* owner);
+    virtual int GetId();
+    void ShowOpMessage(CCreature* owner); // fn_3_48078: shows mMessage if any
+
+    /* 0x3F4 */ u8 unk3F4[0x3E];
+    /* 0x432 */ char mMessage[0x3E];
+};
+
 #endif

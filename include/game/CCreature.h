@@ -258,7 +258,9 @@ public:
     /* 0x0A3 */ u8 mHurt; // set while a damage motion plays (placeholder)
     /* 0x0A4 */ u8 unkA4[0x1A8];
     /* 0x24C */ FloatText mFloatText;
-    /* 0x2E0 */ u8 unk2E0[0x8];
+    /* 0x2E0 */ u8 unk2E0[4];
+    /* 0x2E4 */ u16 mBeamNode; // where beams attach (placeholder)
+    /* 0x2E6 */ u8 unk2E6[2];
     /* 0x2E8 */ f32 mFacing2E8;
     /* 0x2EC */ u8 unk2EC[0x14];
     /* 0x300 */ CreatureModel* mModel;
