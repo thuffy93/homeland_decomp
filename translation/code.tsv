@@ -216,7 +216,7 @@ text	translation	where
 みみうちする クエスターを しめしてください。	Point to the Quester to whisper to.	server:5:0x10758
 かみさまから こじんてきな みみうちがとどいた。	A private whisper arrived from God.	server:5:0x10788
 こじんてきな みみうちを%sにおくった。	Sent a private whisper to %s.	server:5:0x107b8
-こんかいのげんてんが %D％になった。	The current penalty is now %D%.	server:5:0x107e0
+こんかいのげんてんが %D％になった。	The current penalty is now %D percent.	server:5:0x107e0
 いまは おいだせません。	You can't kick anyone out right now.	server:5:0x1083c
 %sさんを ゲームに さんかできないように\nログアウトさせて おいだしますか？	Log %s out and kick them out\nso they can't join the game?	server:5:0x10854
 %sさんを おいだしました。\n（ＩＤ：%s）\nホームランドを ちゅうだんするまで ゆうこうです。	Kicked out %s.\n(ID: %s)\nThis lasts until you pause the Homeland.	server:5:0x108a0
