@@ -2,12 +2,12 @@
 
 This covers `.text` 0x8004B0CC–0x800AC970: the Dolphin SDK, followed by the network libraries. It was mapped on 2026-11-17 by comparing it with 12 public dtk decomps.
 
-- **Dolphin SDK core:** 96% of functions and 97% of bytes have names.
+- **Dolphin SDK core:** every function has a name, and every SDK unit is now compiled from source (see [Imported (matching)](#imported-matching)).
 - **Network code:** the network-settings library (NETCFG), the AVE-TCP stack and the modem driver (MDM) have no public source. The broadband-adapter driver (ETH) has a partial reference in Mario Kart: Double Dash.
 
 ## Files
 
-- [`sdk_map.tsv`](sdk_map.tsv) maps all 1,542 functions to a name and unit. Its columns are address, size, name, unit, the references that matched, and a note.
+- [`sdk_map.tsv`](sdk_map.tsv) maps all 1,541 functions to a name and unit. Its columns are address, size, name, unit, the references that matched, and a note.
   - Guesses are marked `GUESS` or end in `?`.
   - 59 rows have an `alt:` note where a minority of references disagreed. Most are tiny 8-byte accessors.
   - None of the 175 names already in `symbols.txt` conflict with the map.
@@ -23,11 +23,11 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
 
 - **Release:** our EXI, SI, PAD, AI, AR, ARQ, DSP, CARD and DVD builds are dated Apr 5 2004, and AVE-TCP reports `SDKVER 20Apr2004`. That is the "4-20-2004" SDK that **doldecomp/dolsdk2004** decompiles.
 - **doldecomp/ttyd** vendors that SDK as `libs/dolsdk2004`, with every SDK object marked Matching. It is the best single reference.
-- **OS and GX are a Nov 10 2004 rebuild,** newer than any reference. Most of the leftovers are there:
-  - an unknown 0x1B0 function in OSReset.c (80050FF8);
-  - an unknown 0x90 function in OSExec (8004E444);
-  - `Run`, 0x3C in every reference, is split here into 0x28 + 0x14;
-  - guessed GX names: `GXLoadLightObjIndx` and `GXLoadPosMtxIndx`;
+- **OS and GX are a Nov 10 2004 rebuild** (OS 06:26:41, GX 06:27:12). dolsdk2004 already supports it: its sources select that build with `SDK_REVISION=2`, as zeldaret/tp does for its GameCube SDK. Compiling them resolved every leftover of the vote:
+  - 80050FF8 (0x1B0) is `__OSShutdownDevices`, and 8004E444 (0x90) is `OSExecv` with `ExecCommon` inlined. Both are dead-stripped in the 12 references.
+  - `Run` (8004DC6C) is one 0x3C function. dtk had split it at its inner `blr`, which jumps to the loaded image.
+  - `GXLoadLightObjIndx` and `GXLoadPosMtxIndx` are confirmed. 8006A244 is `GXInitTexObjTlut` (the vote said `GXGetTexObjFmt`), and 80066F60 is `GXGetGPFifo` (the vote said `GXGetCPUFifo`).
+  - texPalette's two guesses, `TEXGetGXTexObjFromPalette` and `TEXGetGXTexObjFromPaletteCI`, are confirmed.
 - **NETCFG, MDM and ETH are dated Aug 2 2004.** Our ETH is newer than Mario Kart: Double Dash's: `ETHInit` is 0x8E8 bytes there against 0x868.
 
 ## Libraries
@@ -35,7 +35,7 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
 | Library | Start | End | Named | Best reference |
 |---|---|---|---|---|
 | base | 8004B0CC | 8004B1E0 | 22/22 | TTYD 100% |
-| os | 8004B1E0 | 80053848 | 166/170 | TP 156, TTYD 154 |
+| os | 8004B1E0 | 80053848 | 169/169 | TTYD (rev 2) 100% |
 | exi | 80053848 | 800558F4 | 28/28 | TTYD 100% |
 | si | 800558F4 | 800570EC | 24/24 | TTYD 100% |
 | db | 800570EC | 800571D8 | 5/5 | TTYD 100% |
@@ -46,8 +46,8 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
 | ar + arq | 8005BCA0 | 8005DAD0 | 15/15 | TTYD / XD 13/15 |
 | dsp | 8005DAD0 | 8005E564 | 13/13 | TTYD / XD 12/13 |
 | card | 8005E564 | 80065584 | 93/93 | XD 88/93 |
-| gx | 80065584 | 8006CBDC | 162/164 | TTYD 159/164 |
-| texPalette | 8006CBDC | 8006CDC8 | 1/3, plus 2 guesses | |
+| gx | 80065584 | 8006CBDC | 164/164 | TTYD (rev 2) 100% |
+| texPalette | 8006CBDC | 8006CDC8 | 3/3 | TTYD 100% |
 | amcstubs | 8006CDC8 | 8006CDF8 | 8/8 | TTYD 100% |
 | **netcfg** | 8006CDF8 | 8006D98C | 0/15 | no public source |
 | odenotstub | 8006D98C | 8006D994 | 1/1 | |
@@ -64,11 +64,32 @@ The data, rodata and bss ranges and per-object compiler flags were not checked.
 
 ## Imported (matching)
 
-These units are compiled from source and match byte-for-byte, code and data. The sources and headers come from doldecomp/ttyd's `libs/dolsdk2004` (MIT), which vendors doldecomp/dolsdk2004. They live in `src/dolphin/<lib>/`, `include/dolphin/`, `include/dolphin.h`, `include/cmath.h` and `include/libc/`.
+These units are compiled from source and match byte-for-byte, code and data. The sources and headers come from doldecomp/ttyd's `libs/dolsdk2004` (MIT), which vendors doldecomp/dolsdk2004. They live in `src/dolphin/<lib>/`, `include/dolphin/`, `include/dolphin.h`, `include/cmath.h`, `include/libc/` and `include/charPipeline/` (for texPalette).
 
 | Unit | Code | Functions |
 |---|---|---|
 | `dolphin/base/PPCArch.c` | 0x114 | 22 |
+| `dolphin/os/OS.c` | 0xACC | 14 |
+| `dolphin/os/OSAlarm.c` | 0x7D8 | 9 |
+| `dolphin/os/OSArena.c` | 0x4C | 5 |
+| `dolphin/os/OSAudioSystem.c` | 0x294 | 2 |
+| `dolphin/os/OSCache.c` | 0x464 | 13 |
+| `dolphin/os/OSContext.c` | 0x870 | 13 |
+| `dolphin/os/OSError.c` | 0x6AC | 4 |
+| `dolphin/os/OSExec.c` | 0x9F0 | 9 |
+| `dolphin/os/OSFont.c` | 0xED4 | 8 |
+| `dolphin/os/OSInterrupt.c` | 0x86C | 11 |
+| `dolphin/os/OSLink.c` | 0x9EC | 8 |
+| `dolphin/os/OSMessage.c` | 0x204 | 3 |
+| `dolphin/os/OSMemory.c` | 0x2D8 | 6 |
+| `dolphin/os/OSMutex.c` | 0x24C | 4 |
+| `dolphin/os/OSReboot.c` | 0x84 | 2 |
+| `dolphin/os/OSReset.c` | 0x634 | 8 |
+| `dolphin/os/OSResetSW.c` | 0x38C | 2 |
+| `dolphin/os/OSRtc.c` | 0xAFC | 15 |
+| `dolphin/os/OSSync.c` | 0x84 | 2 |
+| `dolphin/os/OSThread.c` | 0x13EC | 24 |
+| `dolphin/os/OSTime.c` | 0xDC | 4 |
 | `dolphin/exi/EXIBios.c` (`-O3,p`) | 0x1AF4 | 24 |
 | `dolphin/exi/EXIUart.c` | 0x5B8 | 4 |
 | `dolphin/si/SIBios.c` | 0x16F0 | 22 |
@@ -103,6 +124,21 @@ These units are compiled from source and match byte-for-byte, code and data. The
 | `dolphin/card/CARDStat.c` | 0x480 | 3 |
 | `dolphin/card/CARDStatEx.c` | 0x340 | 2 |
 | `dolphin/card/CARDNet.c` | 0x1E8 | 3 |
+| `dolphin/gx/GXInit.c` | 0x138C | 6 |
+| `dolphin/gx/GXFifo.c` | 0x658 | 14 |
+| `dolphin/gx/GXAttr.c` | 0xF80 | 12 |
+| `dolphin/gx/GXMisc.c` | 0x628 | 18 |
+| `dolphin/gx/GXGeometry.c` | 0x320 | 9 |
+| `dolphin/gx/GXFrameBuf.c` | 0xCE0 | 15 |
+| `dolphin/gx/GXLight.c` | 0x718 | 13 |
+| `dolphin/gx/GXTexture.c` | 0x101C | 23 |
+| `dolphin/gx/GXBump.c` | 0x274 | 7 |
+| `dolphin/gx/GXTev.c` | 0x720 | 16 |
+| `dolphin/gx/GXPixel.c` | 0x638 | 12 |
+| `dolphin/gx/GXDisplayList.c` | 0x70 | 1 |
+| `dolphin/gx/GXTransform.c` | 0x704 | 16 |
+| `dolphin/gx/GXPerf.c` | 0x858 | 2 |
+| `dolphin/texPalette/texPalette.c` | 0x1EC | 3 |
 | `dolphin/amcstubs/AmcExi2Stubs.c` | 0x30 | 8 |
 | `dolphin/odenotstub/odenotstub.c` | 0x8 | 1 |
 | `dolphin/dvd/dvdlow.c` | 0xE7C | 21 |
@@ -113,12 +149,19 @@ These units are compiled from source and match byte-for-byte, code and data. The
 | `dolphin/dvd/dvdidutils.c` | 0xF8 | 1 |
 | `dolphin/dvd/dvdFatal.c` | 0x30 | 1 |
 | `dolphin/dvd/fstload.c` | 0x240 | 2 |
+| `dolphin/ax/AXComp.c` (`.data` only: `__AXCompressorTable`, 0x1A40) | 0 | 0 |
 
-The flags are in `cflags_dolphin` in `configure.py` and copy TTYD's SDK flags; card and dvd add `-char signed`, as TTYD does. The functions that are missing here (for example `PPCMfwpar`, `VIGetRetraceCount` and `SIProbe`) are dead-stripped by the linker. The data symbols in `symbols.txt` for these units were renamed to the names in the linked ELF.
+The flags are in `cflags_dolphin` in `configure.py` and copy TTYD's SDK flags; card and dvd add `-char signed`, as TTYD does. OS and GX build with `cflags_dolphin_rev2` (`-DSDK_REVISION=2`, the Nov 10 2004 build), and OS also adds `-D__GEKKO__` like TTYD's os lib; without it the asm functions in `OS.c`, `OSCache.c`, `OSSync.c` and others drop out and scheduling around them changes. The functions that are missing here (for example `PPCMfwpar`, `VIGetRetraceCount` and `SIProbe`) are dead-stripped by the linker. The data symbols in `symbols.txt` for these units were renamed to the names in the linked ELF.
 
-Compiling the sources settled names that the majority vote got wrong or left open: 8005D960 is `ARQReset`, 8005DC50 is `DSPCancelTask` (not `DSPAssertInt`, which is dead-stripped here), and 80071470 and 800715A8 are `DVDCancelAll` (with `DVDCancelAllAsync` inlined) and `cbForCancelAllSync`. It also showed that MSL's `tolower` and `toupper` were swapped in `symbols.txt` (see [runtime.md](runtime.md)).
+Compiling the sources settled names that the majority vote got wrong or left open: 8005D960 is `ARQReset`, 8005DC50 is `DSPCancelTask` (not `DSPAssertInt`, which is dead-stripped here), 80071470 and 800715A8 are `DVDCancelAll` (with `DVDCancelAllAsync` inlined) and `cbForCancelAllSync`, and the OS/GX/texPalette leftovers listed under [Which SDK](#which-sdk) are resolved. It also showed that MSL's `tolower` and `toupper` were swapped in `symbols.txt` (see [runtime.md](runtime.md)).
 
-One source edit: `dvd.c` declares `BB2` and `CurrDiskID` with `ATTRIBUTE_ALIGN(32)`, as Pokémon XD's copy does. Without it `dvd.c`'s `.bss` starts 0x10 too early.
+One source edit: `dvd.c` declares `BB2` and `CurrDiskID` with `ATTRIBUTE_ALIGN(32)`, as Pokémon XD's copy does. Without it `dvd.c`'s `.bss` starts 0x10 too early. The OS, GX and texPalette sources are unmodified.
+
+Data layout notes for OS, GX and texPalette:
+- The linker strips unreferenced data objects, so many units' data is shorter than their object's. For example, GXFrameBuf keeps only the four render modes the game uses (`GXNtsc480IntDf`, `GXMpal480IntDf`, `GXPal528IntDf` and `GXEurgb60Hz480IntDf`). Each split starts at the unit's first surviving object.
+- GXPerf's `.data` ends at 0x80175B68. NETCFG's data follows it.
+- The game's own data sits just before OS: `.data` 0x80173060–0x80173148 and `.sdata` 0x804D6920–0x804D6950.
+- `AXComp.c` is a data-only unit inside MusyX's link order, between `synth_dbtab.c` and `synth_adsr.c`, as in Pokémon XD. The 0x10 bytes of padding before the table stay in the auto-generated gap (see [musyx.md](musyx.md)).
 
 ## Import plan
 
@@ -126,7 +169,7 @@ One source edit: `dvd.c` declares `BB2` and `CurrDiskID` with `ATTRIBUTE_ALIGN(3
    - `mw_version "GC/1.2.5n"`;
    - TTYD's `cflags_base`: `-O4,p -inline auto -enum int -fp hardware -char unsigned -Cpp_exceptions off -pragma "cats off"`;
    - `-DDOLPHIN_SDK -DSDK_REVISION=1`.
-2. Apply names from `sdk_map.tsv` and split the units from `sdk_units.txt`. Done for every Dolphin SDK library except OS, GX and texPalette.
-3. For OS and GX, diff against zeldaret/tp's newer sources to cover the Nov 2004 changes.
+2. Apply names from `sdk_map.tsv` and split the units from `sdk_units.txt`. Done for every Dolphin SDK library, plus `AXComp.c`.
+3. Build OS and GX with `SDK_REVISION=2`. Done.
 4. Port ETH from doldecomp/mkdd `libs/dolphin/eth/eth.c` and adapt it to the Aug 2004 version.
 5. Leave AVE-TCP, MDM and NETCFG as asm. Use the Nintendont names only as anchors.

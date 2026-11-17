@@ -315,15 +315,26 @@ cflags_dolphin = [
     "-DDEBUG=1" if args.debug else "-DNDEBUG=1",
 ]
 
+# OS and GX are the Nov 10 2004 rebuild, which dolsdk2004 (and zeldaret/tp)
+# select with SDK_REVISION=2. TTYD's os lib also defines __GEKKO__ (it enables
+# the asm functions in OS.c, OSCache.c, OSSync.c, ...).
+cflags_dolphin_rev2 = [
+    *[x for x in cflags_dolphin if x != "-DSDK_REVISION=1"],
+    "-DSDK_REVISION=2",
+]
+
 
 # Helper function for Dolphin libraries
 def DolphinLib(
-    lib_name: str, objects: List[Object], extra_cflags: List[str] = []
+    lib_name: str,
+    objects: List[Object],
+    extra_cflags: List[str] = [],
+    base_cflags: List[str] = cflags_dolphin,
 ) -> Dict[str, Any]:
     return {
         "lib": lib_name,
         "mw_version": "GC/1.2.5n",
-        "cflags": [*cflags_dolphin, *extra_cflags],
+        "cflags": [*base_cflags, *extra_cflags],
         "progress_category": "sdk",
         "objects": objects,
     }
@@ -365,11 +376,33 @@ config.libs += [
     DolphinLib(
         "os",
         [
+            Object(Matching, "dolphin/os/OS.c"),
+            Object(Matching, "dolphin/os/OSAlarm.c"),
+            Object(Matching, "dolphin/os/OSArena.c"),
+            Object(Matching, "dolphin/os/OSAudioSystem.c"),
+            Object(Matching, "dolphin/os/OSCache.c"),
+            Object(Matching, "dolphin/os/OSContext.c"),
+            Object(Matching, "dolphin/os/OSError.c"),
+            Object(Matching, "dolphin/os/OSExec.c"),
+            Object(Matching, "dolphin/os/OSFont.c"),
+            Object(Matching, "dolphin/os/OSInterrupt.c"),
+            Object(Matching, "dolphin/os/OSLink.c"),
+            Object(Matching, "dolphin/os/OSMessage.c"),
+            Object(Matching, "dolphin/os/OSMemory.c"),
+            Object(Matching, "dolphin/os/OSMutex.c"),
+            Object(Matching, "dolphin/os/OSReboot.c"),
+            Object(Matching, "dolphin/os/OSReset.c"),
+            Object(Matching, "dolphin/os/OSResetSW.c"),
+            Object(Matching, "dolphin/os/OSRtc.c"),
+            Object(Matching, "dolphin/os/OSSync.c"),
+            Object(Matching, "dolphin/os/OSThread.c"),
+            Object(Matching, "dolphin/os/OSTime.c"),
             # From zeldaret/tp, whose .init layout Homeland shares.
             Object(Matching, "dolphin/os/__ppc_eabi_init.cpp"),
             Object(Matching, "dolphin/os/__start.c"),
         ],
-        ["-i src/dolphin/os"],
+        ["-D__GEKKO__", "-i src/dolphin/dvd", "-i src/dolphin/os"],
+        cflags_dolphin_rev2,
     ),
     DolphinLib(
         "exi",
@@ -468,6 +501,33 @@ config.libs += [
         ["-char signed", "-i src/dolphin", "-i src/dolphin/card", "-i src/dolphin/os"],
     ),
     DolphinLib(
+        "gx",
+        [
+            Object(Matching, "dolphin/gx/GXInit.c"),
+            Object(Matching, "dolphin/gx/GXFifo.c"),
+            Object(Matching, "dolphin/gx/GXAttr.c"),
+            Object(Matching, "dolphin/gx/GXMisc.c"),
+            Object(Matching, "dolphin/gx/GXGeometry.c"),
+            Object(Matching, "dolphin/gx/GXFrameBuf.c"),
+            Object(Matching, "dolphin/gx/GXLight.c"),
+            Object(Matching, "dolphin/gx/GXTexture.c"),
+            Object(Matching, "dolphin/gx/GXBump.c"),
+            Object(Matching, "dolphin/gx/GXTev.c"),
+            Object(Matching, "dolphin/gx/GXPixel.c"),
+            Object(Matching, "dolphin/gx/GXDisplayList.c"),
+            Object(Matching, "dolphin/gx/GXTransform.c"),
+            Object(Matching, "dolphin/gx/GXPerf.c"),
+        ],
+        ["-i src/dolphin/gx"],
+        cflags_dolphin_rev2,
+    ),
+    DolphinLib(
+        "texPalette",
+        [
+            Object(Matching, "dolphin/texPalette/texPalette.c"),
+        ],
+    ),
+    DolphinLib(
         "amcstubs",
         [
             Object(Matching, "dolphin/amcstubs/AmcExi2Stubs.c"),
@@ -562,6 +622,15 @@ config.libs += [
             Object(Matching, "musyx/runtime/hw_dolphin.c"),
             Object(Matching, "musyx/runtime/hw_memory.c"),
         ],
+    ),
+    # The SDK's AX compressor table (.data only). It is linked inside MusyX's
+    # link order, between synth_dbtab.c and synth_adsr.c, as in Pokemon XD.
+    DolphinLib(
+        "ax",
+        [
+            Object(Matching, "dolphin/ax/AXComp.c"),
+        ],
+        ["-i src/dolphin/ax"],
     ),
 ]
 

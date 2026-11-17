@@ -82,15 +82,14 @@ our_addr	size	name	unit	matched_in	note
 8004D5E4	218	OSSetErrorHandler	dolphin/os/OSError.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
 8004D7FC	2E8	__OSUnhandledException	dolphin/os/OSError.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
 8004DAE4	188	PackArgs	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
-8004DC6C	28	Run?	dolphin/os/OSExec.c		GUESS: refs have Run=0x3C; ours is 0x28+0x14 (dtk split, or Run+new helper)
-8004DC94	14	Run? (tail)	dolphin/os/OSExec.c		GUESS: see 8004DC6C
+8004DC6C	3C	Run	dolphin/os/OSExec.c		compiled match: one 0x3C function (its mtlr/blr jumps to the loaded image; dtk had split it there)
 8004DCA8	6C	ReadDisc	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
 8004DD14	C	Callback	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
 8004DD20	40	__OSGetExecParams	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
 8004DD60	C4	GetApploaderPosition	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
 8004DE24	484	__OSBootDolSimple	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
 8004E2A8	19C	__OSBootDol	dolphin/os/OSExec.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	alt:GetFontCode(3)
-8004E444	90		dolphin/os/OSExec.c		unknown; not in any ref (new in Nov-2004 OS?); after __OSBootDol
+8004E444	90	OSExecv	dolphin/os/OSExec.c		compiled match (ExecCommon inlined); dead-stripped in the refs
 8004E4D4	174	GetFontCode	dolphin/os/OSFont.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	alt:Decode(3)
 8004E648	174	Decode	dolphin/os/OSFont.c	ttyd,pokemon-xd,mkgp2-decomp	
 8004E7BC	64	OSGetFontEncode	dolphin/os/OSFont.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
@@ -138,7 +137,7 @@ our_addr	size	name	unit	matched_in	note
 80050ED8	70	Reset	dolphin/os/OSReset.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
 80050F48	68	KillThreads	dolphin/os/OSReset.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
 80050FB0	48	__OSDoHotReset	dolphin/os/OSReset.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
-80050FF8	1B0		dolphin/os/OSReset.c		unknown 0x1B0 between __OSDoHotReset and OSResetSystem; not in any ref (new in Nov-2004 OS)
+80050FF8	1B0	__OSShutdownDevices	dolphin/os/OSReset.c		compiled match; dead-stripped in the refs
 800511A8	200	OSResetSystem	dolphin/os/OSReset.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
 800513A8	38	OSGetResetCode	dolphin/os/OSReset.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkgp2-decomp	
 800513E0	F4	__OSResetSWInterruptHandler	dolphin/os/OSResetSW.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
@@ -468,7 +467,7 @@ our_addr	size	name	unit	matched_in	note
 80066ECC	34	__GXFifoLink	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
 80066F00	30	__GXWriteFifoIntEnable	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
 80066F30	30	__GXWriteFifoIntReset	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
-80066F60	8	GXGetCPUFifo	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,pikmin2,mkdd,marioparty5,sms,SFA-Decomp	alt:GXGetCurrentGXThread(3),GXGetGPFifo(1)
+80066F60	8	GXGetGPFifo	dolphin/gx/GXFifo.c	ttyd,pokemon-xd,marioparty6,pikmin2,mkdd,marioparty5,sms,SFA-Decomp	compiled match; was GXGetCPUFifo by vote
 80066F68	26C	GXSetVtxDesc	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
 800671D4	288	GXSetVtxDescv	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,mkdd,fsa,marioparty5,mkgp2-decomp	
 8006745C	BC	__GXSetVCD	dolphin/gx/GXAttr.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
@@ -531,7 +530,7 @@ our_addr	size	name	unit	matched_in	note
 800697B8	E4	GXInitSpecularDir	dolphin/gx/GXLight.c	pokemon-xd,marioparty6,pikmin2,marioparty5	
 8006989C	C	GXInitLightColor	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
 800698A8	7C	GXLoadLightObjImm	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
-80069924	48	GXLoadLightObjIndx?	dolphin/gx/GXLight.c		GUESS: 0x48 after GXLoadLightObjImm; dead-stripped in all refs
+80069924	48	GXLoadLightObjIndx	dolphin/gx/GXLight.c		compiled match; dead-stripped in the refs
 8006996C	E8	GXSetChanAmbColor	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk	
 80069A54	E8	GXSetChanMatColor	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk	
 80069B3C	3C	GXSetNumChans	dolphin/gx/GXLight.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
@@ -541,7 +540,7 @@ our_addr	size	name	unit	matched_in	note
 80069E4C	24C	GXInitTexObj	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
 8006A098	48	GXInitTexObjCI	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms	
 8006A0E0	164	GXInitTexObjLOD	dolphin/gx/GXTexture.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
-8006A244	8	GXGetTexObjFmt	dolphin/gx/GXTexture.c	marioparty6,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:GXInitTexObjTlut(1),GXInitTexObjUserData(1)
+8006A244	8	GXInitTexObjTlut	dolphin/gx/GXTexture.c	marioparty6,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	compiled match; was GXGetTexObjFmt by vote
 8006A24C	C	GXGetTexObjData	dolphin/gx/GXTexture.c	ttyd	
 8006A258	10	GXGetTexObjWidth	dolphin/gx/GXTexture.c	ttyd,tp,mssb-dtk,sms,SFA-Decomp	
 8006A268	10	GXGetTexObjHeight	dolphin/gx/GXTexture.c	ttyd,tp,mssb-dtk,sms,SFA-Decomp	
@@ -600,7 +599,7 @@ our_addr	size	name	unit	matched_in	note
 8006BE98	8C	GXSetProjectionv	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
 8006BF24	48	GXGetProjectionv	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,marioparty5,mkgp2-decomp	
 8006BF6C	50	GXLoadPosMtxImm	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
-8006BFBC	30	GXLoadPosMtxIndx?	dolphin/gx/GXTransform.c		GUESS: 0x30 after GXLoadPosMtxImm; dead-stripped in all refs
+8006BFBC	30	GXLoadPosMtxIndx	dolphin/gx/GXTransform.c		compiled match; dead-stripped in the refs
 8006BFEC	50	GXLoadNrmMtxImm	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
 8006C03C	34	GXSetCurrentMtx	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	alt:WriteMTXPS4x3(2)
 8006C070	B4	GXLoadTexMtxImm	dolphin/gx/GXTransform.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
@@ -614,8 +613,8 @@ our_addr	size	name	unit	matched_in	note
 8006C384	848	GXSetGPMetric	dolphin/gx/GXPerf.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp	
 8006CBCC	10	GXClearGPMetric	dolphin/gx/GXPerf.c	pokemon-xd,tp,pikmin2,mkdd	asm writes __cpReg+4
 8006CBDC	10	TEXGet	dolphin/texPalette/texPalette.c	mssb-dtk,mkgp2-decomp,ttyd(name+size)	asm: lwz 8(r3); slwi 3; add (TPL descriptor getter)
-8006CBEC	D4	TEXGetGXTexObjFromPalette	dolphin/texPalette/texPalette.c		GUESS: calls GXInitTexObj; mssb has it at 0xDC, ours 0xD4
-8006CCC0	108	TEXGetGXTexObjFromPaletteCI	dolphin/texPalette/texPalette.c		GUESS: next texPalette fn (CI variant, calls GXInitTexObjCI?)
+8006CBEC	D4	TEXGetGXTexObjFromPalette	dolphin/texPalette/texPalette.c		confirmed by compiling dolsdk2004 texPalette.c
+8006CCC0	108	TEXGetGXTexObjFromPaletteCI	dolphin/texPalette/texPalette.c		confirmed by compiling dolsdk2004 texPalette.c
 8006CDC8	4	EXI2_Init	dolphin/amcstubs/AmcExi2Stubs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
 8006CDCC	4	EXI2_EnableInterrupts	dolphin/amcstubs/AmcExi2Stubs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	
 8006CDD0	8	EXI2_Poll	dolphin/amcstubs/AmcExi2Stubs.c	ttyd,pokemon-xd,marioparty6,tp,mssb-dtk,pikmin2,mkdd,fsa,marioparty5,mkgp2-decomp,sms,SFA-Decomp	

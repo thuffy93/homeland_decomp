@@ -104,7 +104,7 @@ Each unit's data ranges come from following asm references. Object section sizes
 
 Notes on the layout:
 
-- **The AX compressor table:** `.data` 0x80177760–0x801791A0 is `__AXCompressorTable` (0x1A40 bytes). It comes from the Dolphin SDK's `AXComp.c`, which sits inside the MusyX link order, as in XD. It is named but still unsplit.
+- **The AX compressor table:** `.data` 0x80177760–0x801791A0 is `__AXCompressorTable` (0x1A40 bytes). It comes from the Dolphin SDK's `AXComp.c`, which sits inside the MusyX link order, as in XD. It is split as `dolphin/ax/AXComp.c` and compiled from dolsdk2004 (see [sdk.md](sdk.md)).
   - `synth_dbtab.c`'s `.data` must end at 0x80177750, not 0x80177760. The 0x10 bytes of padding belong to the auto-generated gap; if the split covers them, the linker packs the table 0x10 bytes early.
 - **A false pointer:** the 4 bytes at `.data` 0x800F8680, inside the game's `lbl_800F8650`, read as 0x804D204F. That value looks like a pointer into `hw_dolphin.c`'s `.bss`, but it is text. `config.yml` now blocks that relocation; without the block, the link fails on `lbl_804D204F`.
 - **`sqrtConsts`:** this symbol (0x800F5980, in `snd_service`) is declared explicitly. Code only references `sqrtConsts+8`, so without the declaration dtk would stretch `inpWarmMIDIDefaults` over the `.rodata` split boundary.
