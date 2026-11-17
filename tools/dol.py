@@ -126,6 +126,93 @@ class Dol:
         return slot, len(payload)
 
 
+# --- ASCII support for the bitmap font ------------------------------------
+#
+# fn_8002E5A0 (main, Font) maps a Shift-JIS character to a glyph cell in the
+# game's own bitmap font (all.bin entry 15175, used by speech balloons). It
+# only looks up two-byte characters; any single byte draws as a blank cell,
+# so plain-ASCII English shows up as an empty balloon. The patch below sends
+# printable ASCII through the same lookup as its full-width equivalent
+# (A -> Ａ) and advances the text pointer by one byte instead of two.
+
+FONT_SINGLE_BRANCH = 0x8002E654   # beq .L_8002E6FC  (single byte -> blank glyph)
+FONT_SINGLE_ORIG = 0x418200A8
+FONT_LOOKUP_LOOP = 0x8002E6E8     # glyph table search; expects r7 = code, r4 = 0
+FONT_DOUBLE_CONT = 0x8002E658     # original double-byte path
+FONT_DEFAULT = 0x8002E6FC         # blank-glyph path
+FONT_ADVANCE = 0x8002E6B8         # addi r26, r26, 2  (after a glyph is found)
+FONT_ADVANCE_ORIG = 0x3B5A0002
+
+
+def _b(pc, target):
+    return 0x48000000 | ((target - pc) & 0x03FFFFFC)
+
+
+def _ascii_to_sjis(c):
+    special = {0x20: 0x8140, 0x22: 0x8168, 0x27: 0x8166, 0x2D: 0x817C, 0x5C: 0x815F,
+               0x7E: 0x8160}
+    if c in special:
+        return special[c]
+    try:
+        return int.from_bytes(chr(c + 0xFEE0).encode("cp932"), "big")
+    except UnicodeEncodeError:
+        return 0x8140
+
+
+def ascii_font_patch(dol: "Dol", base):
+    """Patch fn_8002E5A0 and return the code+table blob to load at base."""
+    if dol.u32(FONT_SINGLE_BRANCH) != FONT_SINGLE_ORIG or dol.u32(FONT_ADVANCE) != FONT_ADVANCE_ORIG:
+        raise ValueError("unexpected code in the font lookup; wrong or already patched main.dol?")
+    cave1 = base
+    code = []
+
+    def emit(ins):
+        code.append(ins)
+
+    def pc():
+        return base + 4 * len(code)
+
+    # cave1: reached instead of "beq blank" with cr0 from clrlwi. r3 (1 = two-byte)
+    emit(0x41820008)                              # beq +8         (single byte)
+    emit(_b(pc(), FONT_DOUBLE_CONT))              # b double-byte path
+    emit(0x281F0020)                              # cmplwi r31, 0x20
+    i_blt = len(code); emit(0)                    # blt default
+    emit(0x281F007E)                              # cmplwi r31, 0x7e
+    i_bgt = len(code); emit(0)                    # bgt default
+    i_lis = len(code); emit(0)                    # lis r7, table@ha
+    i_addi = len(code); emit(0)                   # addi r7, r7, table@l
+    emit(0x389FFFE0)                              # addi r4, r31, -0x20
+    emit(0x5484083C)                              # slwi r4, r4, 1
+    emit(0x7CE7222E)                              # lhzx r7, r7, r4
+    emit(0x38800000)                              # li r4, 0
+    emit(_b(pc(), FONT_LOOKUP_LOOP))              # b lookup loop
+    default = pc()
+    emit(_b(pc(), FONT_DEFAULT))                  # default: b blank-glyph path
+    # cave2: replaces "addi r26, r26, 2" after a glyph is found
+    cave2 = pc()
+    emit(0x3B5A0001)                              # addi r26, r26, 1
+    emit(0x281F0080)                              # cmplwi r31, 0x80
+    emit(0x41800008)                              # blt +8
+    emit(0x3B5A0001)                              # addi r26, r26, 1
+    emit(_b(pc(), FONT_ADVANCE + 4))              # b back
+
+    code[i_blt] = 0x41800000 | ((default - (base + 4 * i_blt)) & 0xFFFC)
+    code[i_bgt] = 0x41810000 | ((default - (base + 4 * i_bgt)) & 0xFFFC)
+    table = base + 4 * len(code)
+    lo = table & 0xFFFF
+    ha = ((table >> 16) + (1 if lo & 0x8000 else 0)) & 0xFFFF
+    code[i_lis] = 0x3CE00000 | ha
+    code[i_addi] = 0x38E70000 | lo
+
+    blob = struct.pack(f">{len(code)}I", *code)
+    blob += struct.pack(">95H", *(_ascii_to_sjis(c) for c in range(0x20, 0x7F)))
+    blob += b"\0" * (-len(blob) % 4)
+
+    dol.write_u32(FONT_SINGLE_BRANCH, _b(FONT_SINGLE_BRANCH, cave1))
+    dol.write_u32(FONT_ADVANCE, _b(FONT_ADVANCE, cave2))
+    return blob
+
+
 def patch_pair(dol: Dol, lis_addr, lo_addr, op, value):
     """Rewrite a lis/addi (op 14) or lis/ori (op 24) pair to form value."""
     lo = value & 0xFFFF

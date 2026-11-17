@@ -28,7 +28,9 @@ tools/dol.py): pointer words in data sections and lis/addi pairs in code.
 Translations go into a new DOL data section placed at the old __ArenaLo, and
 OSInit's __ArenaLo constant is raised past it so the heap starts after the
 strings. Strings that code reaches through r13/r2 small-data addressing can't
-move and are not listed.
+move and are not listed. The new section also carries a patch that lets the
+bitmap font used by speech balloons draw plain ASCII (see dol.py), so
+main.dol is always rebuilt by insert.
 
 Text uses the same encoding as tools/cndy.py: Shift-JIS decoded to Unicode,
 {FE:xx}/{FD:xx} control codes, {xx} for other bytes, \\n for newlines in the
@@ -52,7 +54,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cndy import decode, encode, tsv_escape, tsv_unescape  # noqa: E402
-from dol import ARENA_LO, Dol, patch_pair  # noqa: E402
+from dol import ARENA_LO, Dol, ascii_font_patch, patch_pair  # noqa: E402
 from rel import DATA_RELOCS, Rel  # noqa: E402
 
 MODULES = ("start", "alone", "client", "server")
@@ -263,9 +265,9 @@ def patch_main(data: bytes, tr: dict):
             write_inplace(dol.data, dol.file_offset(a), tr[s], cap, f"main:{a:#x}")
             nfixed += 1
     todo = {a: tr[s] for a, (s, _, _) in strings.items() if s in tr}
-    if not todo:
-        return (bytes(dol.data), 0, 0, 0, nfixed) if nfixed else None
-    payload = bytearray()
+    # The new section always starts with the bitmap-font ASCII patch, so
+    # plain-English text shows up in speech balloons.
+    payload = bytearray(ascii_font_patch(dol, ARENA_LO))
     placed = {}
     for a in sorted(todo):
         t = todo[a]
@@ -410,7 +412,7 @@ def cmd_insert(args):
         print(f"{m}: {nstr} strings, {nrefs} references repointed; .data +{grow:#x} bytes; "
               f"{nfixed} replaced in place")
     if "main" in rels:
-        res = patch_main(rels["main"], tr)
+        res = patch_main(rels["main"], tr)  # always: carries the font patch
         if res:
             new, nstr, nrefs, grow, nfixed = res
             path = os.path.join(args.outdir, "main.dol")
