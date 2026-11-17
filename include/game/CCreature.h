@@ -22,9 +22,14 @@ public:
     void Start(CCreature* creature, const Vec2* to, const f32* angle, int a, int b, int c, f32 speed);
 };
 
+inline bool operator!=(const Vec2& a, const Vec2& b) {
+    return a.x != b.x || a.y != b.y;
+}
+
 // A creature on the client (CCreature.cpp): players, monsters, citizens,
-// objects. Only the fields used so far; it has a vtable at +0x54 that is not
-// declared yet.
+// objects. Only the fields used so far. Data is declared before the
+// virtuals so the vtable pointer lands at +0x54; virtual names are
+// placeholders (slot = vtable offset).
 class CCreature {
 public:
     void SetModelFlag(u8 value); // byte in the object at +0x300 (fn_3_206A8)
@@ -33,9 +38,32 @@ public:
     /* 0x000 */ u16 mId;   // network object ID
     /* 0x002 */ u8 unk2[2];
     /* 0x004 */ u16 mType; // e.g. 0x4011 for the local player kind
-    /* 0x006 */ u8 unk6[0x22];
+    /* 0x006 */ u8 unk6[0x1D];
+    /* 0x023 */ u8 mFlags23; // 0x10: facing locked
+    /* 0x024 */ u8 unk24[4];
     /* 0x028 */ Vec2 mPos;
-    /* 0x030 */ u8 unk30[0x58];
+    /* 0x030 */ u8 unk30[0x20];
+    /* 0x050 */ f32 mFacing;
+    /* 0x054 */ // vtable
+    virtual void V08();
+    virtual void V0C();
+    virtual void V10();
+    virtual void V14();
+    virtual void V18();
+    virtual void V1C();
+    virtual void V20();
+    virtual void V24();
+    virtual void V28();
+    virtual void V2C();
+    virtual void V30();
+    virtual void V34();
+    virtual void V38();
+    virtual void V3C();
+    virtual void V40();
+    virtual void V44();
+    virtual void V48();
+    virtual int V4C();
+    /* 0x058 */ u8 unk58[0x30];
     /* 0x088 */ CreatureMover mMover;
     /* 0x089 */ u8 unk89[0x19];
     /* 0x0A2 */ s8 mMoving; // non-zero while the mover runs
@@ -43,7 +71,9 @@ public:
     /* 0x24C */ FloatText mFloatText;
     /* 0x24D */ u8 unk24D[0x8F];
     /* 0x2DC */ int unk2DC;
-    /* 0x2E0 */ u8 unk2E0[0x20];
+    /* 0x2E0 */ u8 unk2E0[0x8];
+    /* 0x2E8 */ f32 mFacing2E8;
+    /* 0x2EC */ u8 unk2EC[0x14];
     /* 0x300 */ void* mModel;
 };
 

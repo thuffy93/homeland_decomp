@@ -21,6 +21,7 @@ class MotionPlayer {
 public:
     MotionPlayer();
     void Start(int motion, CCreature* creature);
+    int GetFrame(); // fn_3_5B040 (placeholder)
     u8 IsDone();
     void Stop();
 
@@ -42,6 +43,68 @@ public:
 
     /* 0x04 */ MotionPlayer mPlayer;
     /* 0x94 */ int mMotion;
+};
+
+// Parameters passed when an action hits a target (8 bytes; {1, 0x9C} by
+// default). Placeholder names.
+struct ActionParam {
+    int a;
+    int b;
+};
+
+// One target of an action (0x1C bytes); its object ID is at +4.
+class ActionTarget {
+public:
+    ActionTarget();                                // CAbio_3.cpp
+    ActionTarget& operator=(const ActionTarget& o); // CCreature.cpp
+    void Apply(CCreature* actor, int frame, const ActionParam* param); // CAbio_2.cpp
+
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ u16 mId;
+    /* 0x06 */ u8 unk6[0x16];
+};
+
+#define HANG() while (true) {}
+
+// Up to 30 targets with a count and a checked index. The assignment
+// operators are defined in MotionStateCCAction.cpp.
+struct ActionTargetArray {
+    /* 0x000 */ int mCount;
+    /* 0x004 */ ActionTarget mItems[30];
+
+    ActionTargetArray() { mCount = 0; }
+    ActionTargetArray& operator=(const ActionTargetArray& o);
+    ActionTarget& operator[](int i) {
+        if (i >= mCount) {
+            HANG();
+        }
+        return mItems[i];
+    }
+};
+
+struct ActionTargetList : public ActionTargetArray {
+    ActionTargetList& operator=(const ActionTargetList& o);
+};
+
+u8 IsActionBlocked(int value); // unk_010BF8.cpp (fn_3_10C44), placeholder name
+CCreature* FindCreature(u16 id);        // by network object ID
+void AngleBetween(f32* angle, CCreature* from, CCreature* to);
+
+// An action motion: plays its motion, turns toward the first target (mode
+// 1: by position, 2: creature to creature) and applies itself to every
+// target (MotionStateCCAction.cpp).
+class MotionStateCCAction : public MotionStateCCMES {
+public:
+    MotionStateCCAction(const ActionTargetList* targets, const ActionParam* param, int motion, int mode);
+    virtual void Enter(CCreature* owner);
+    virtual int GetId();
+    void FaceTarget(CCreature* owner);
+    void ApplyTargets(CCreature* owner);
+    static void ApplyDefault(CCreature* actor, ActionTargetArray* targets);
+
+    /* 0x098 */ ActionTargetList mTargets;
+    /* 0x3E4 */ ActionParam mParam;
+    /* 0x3EC */ int mMode;
 };
 
 #endif
