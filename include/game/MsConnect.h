@@ -17,6 +17,7 @@ public:
     void Reset();
     void Start(void* ctx, void (*cb)(void*, int), s8 login);
     void StartJoin(void* ctx, void (*cb)(void*, int), s32 world, u16 token);
+    void StartNoAnnounce(void* ctx, void (*cb)(void*, int), s8 login); // server
     void Update();
     void StateShowWait();
     void StateWait();
