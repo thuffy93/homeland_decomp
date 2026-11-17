@@ -30,6 +30,28 @@ current hint of what the message does (`CCreature` = monsters/NPCs,
 the read calls; `@0x..` is the struct offset, `[n]` a fixed-count loop,
 `angle` a float normalised after reading.
 
+## Session behaviour (from `CSocketPS`)
+
+- **Message prefix.** `OnMessage` (`fn_3_7D218`) reads two `u16`s before
+  the fields: a value, then the ID. IDs up to 0xFF are library messages
+  (`fn_3_7D2A4`): 0 is ignored, and **0x40 is a ping**, answered at once
+  with a library message `u16 0x41, u16 <the value>` (`fn_3_7D8A0`).
+  Larger IDs go through the table below. This is the "2-byte per-frame
+  header" noted in NETWORK.md.
+- **Keepalive and timeouts** (`fn_3_7D0D0`, every frame while connected):
+  every `lbl_804D9574` seconds the client sends `0x108` (no fields); if no
+  message has arrived for `lbl_804D9578` seconds it fails with error 0x3ED;
+  if either of two main.dol counters (`fn_80023E2C`, `fn_8002549C`) reaches
+  `lbl_804D957C` it fails with 0x3EF.
+- **Entering a world** (`fn_3_7D648`): `0x103` = u8 direct-IP flag, s32
+  account, data[13] (player name), u16, data[4] (bytes from main.dol
+  `0x8017C838`), s32, data[17] (password). The answer is delivered through
+  the callback at `CSocketPS`+0x11A0 (`fn_3_7D7FC`).
+- **`0x105`** (`fn_3_7D740`, only in state 2): u8 direct-IP flag, s32,
+  data[13], s32, u8; answered through the callback at +0x11A8.
+- **Large messages** 0x16B-0x16D are reassembled by the socket's
+  `CManualMsgRecver` and then dispatched with the real ID.
+
 ## Host -> client
 
 | kind | common header read first |
