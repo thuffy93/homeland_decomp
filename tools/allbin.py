@@ -14,6 +14,8 @@ Usage:
   tools/allbin.py [--iso ISO | --dol DOL --allbin BIN] info
   tools/allbin.py [...] list [--csv]
   tools/allbin.py [...] extract OUTDIR [--raw | --split] [--ids 0-99,120]
+  tools/allbin.py [...] repack REPLACE_DIR OUT_ALLBIN OUT_DOL
+  tools/allbin.py --iso ISO build-iso REPLACE_DIR OUT_ISO
 
 extract writes one file per entry plus manifest.csv. COMP entries are
 decompressed unless --raw is given. Files are named <id>.<ext>, where ext
@@ -21,11 +23,20 @@ comes from the (decompressed) content's magic; an unpacked COMP payload with
 no known magic is written as <id>.unc. Every unpacked COMP payload seen so far
 is a sub-archive (u32 count, u32 offsets[count + 1]); --split writes its
 members as <id>/NNN.<ext> instead.
+
+repack / build-iso rebuild all.bin with entries replaced by files in
+REPLACE_DIR named <id>.<ext> (decimal id, e.g. 00086.cndy from cndy.py
+insert). Each file is the entry exactly as stored: a COMP entry must be
+replaced by COMP data (no compressor exists yet). The all.bin offset table in
+main.dol is rewritten to match. build-iso copies the disc image, writes the
+new all.bin in place if it fits (else into the free space before the first
+file), updates its FST entry and patches main.dol in place.
 """
 
 import argparse
 import csv
 import os
+import shutil
 import signal
 import struct
 import sys
@@ -67,6 +78,7 @@ class Source:
             self.f = open(iso, "rb")
             hdr = self._read(0, 0x440)
             dol_off, fst_off, fst_size = struct.unpack(">III", hdr[0x420:0x42C])
+            self.dol_off, self.fst_off, self.fst_size = dol_off, fst_off, fst_size
             self.dol = self._read_dol(dol_off)
             self.allbin_off, self.allbin_size = self._fst_lookup(fst_off, fst_size, "all.bin")
         else:
@@ -98,17 +110,26 @@ class Source:
             name_off = int.from_bytes(e[1:4], "big")
             nm = fst[strtab + name_off:fst.index(b"\0", strtab + name_off)].decode("ascii", "replace")
             if nm == name:
+                self.fst_entry = fst_off + i * 12
+                self.first_file = min(
+                    struct.unpack(">I", fst[k * 12 + 4:k * 12 + 8])[0]
+                    for k in range(1, n) if fst[k * 12] == 0)
                 return struct.unpack(">II", e[4:12])
         raise SystemExit(f"{name} not found in FST")
 
-    def dol_bytes(self, addr, size):
+    def dol_offset(self, addr, size):
+        """File offset in main.dol of the bytes at addr..addr+size."""
         offs = struct.unpack(">18I", self.dol[0x00:0x48])
         addrs = struct.unpack(">18I", self.dol[0x48:0x90])
         sizes = struct.unpack(">18I", self.dol[0x90:0xD8])
         for o, a, s in zip(offs, addrs, sizes):
             if s and a <= addr and addr + size <= a + s:
-                return self.dol[o + addr - a:o + addr - a + size]
+                return o + addr - a
         raise SystemExit(f"address {addr:#x} not in main.dol")
+
+    def dol_bytes(self, addr, size):
+        o = self.dol_offset(addr, size)
+        return self.dol[o:o + size]
 
     def entry(self, off, size):
         return self._read(self.allbin_off + off, size)
@@ -239,6 +260,94 @@ def cmd_extract(src, offsets, group_of, args):
           + (f" ({errors} COMP errors)" if errors else ""))
 
 
+def load_replacements(directory):
+    repl = {}
+    for fn in sorted(os.listdir(directory)):
+        path = os.path.join(directory, fn)
+        stem, ext = os.path.splitext(fn)
+        if not os.path.isfile(path) or not stem.isdigit():
+            continue
+        if ext in (".unc", ".csv"):
+            raise SystemExit(f"{fn}: replacements must be stored entries, not unpacked COMP data")
+        i = int(stem)
+        if not 0 <= i < ENTRY_COUNT:
+            raise SystemExit(f"{fn}: id out of range")
+        if i in repl:
+            raise SystemExit(f"{fn}: more than one replacement for entry {i}")
+        repl[i] = path
+    return repl
+
+
+def write_allbin(src, offsets, repl, out):
+    """Stream the rebuilt all.bin to file object out; return new offsets."""
+    new = []
+    pos = 0
+    for i in range(ENTRY_COUNT):
+        off, size = offsets[i], offsets[i + 1] - offsets[i]
+        if i in repl:
+            with open(repl[i], "rb") as fh:
+                data = fh.read()
+            orig_comp = src.entry(off, 4) == b"COMP"
+            if orig_comp and not data.startswith(b"COMP"):
+                raise SystemExit(f"entry {i} is COMP-compressed; its replacement must be too")
+            data += b"\0" * (-len(data) % 4)
+        else:
+            data = src.entry(off, size)
+        new.append(pos)
+        out.write(data)
+        pos += len(data)
+    new.append(pos)
+    tail = src.allbin_size - offsets[-1]  # 4 zero bytes on the original disc
+    out.write(b"\0" * tail)
+    return new, pos + tail
+
+
+def patched_dol(src, new_offsets):
+    dol = bytearray(src.dol)
+    o = src.dol_offset(OFFSET_TABLE, 4 * (ENTRY_COUNT + 1))
+    dol[o:o + 4 * (ENTRY_COUNT + 1)] = struct.pack(f">{ENTRY_COUNT + 1}I", *new_offsets)
+    return bytes(dol)
+
+
+def cmd_repack(src, offsets, _group_of, args):
+    repl = load_replacements(args.replace_dir)
+    with open(args.out_allbin, "wb") as fh:
+        new, size = write_allbin(src, offsets, repl, fh)
+    with open(args.out_dol, "wb") as fh:
+        fh.write(patched_dol(src, new))
+    print(f"replaced {len(repl)} entries; all.bin {src.allbin_size:#x} -> {size:#x} bytes")
+
+
+def cmd_build_iso(src, offsets, _group_of, args):
+    if not hasattr(src, "fst_entry"):
+        raise SystemExit("build-iso needs --iso")
+    repl = load_replacements(args.replace_dir)
+    tmp = args.out_iso + ".allbin.tmp"
+    with open(tmp, "wb") as fh:
+        new, size = write_allbin(src, offsets, repl, fh)
+    try:
+        if size <= src.allbin_size:
+            where = src.allbin_off
+        else:
+            fst_end = src.fst_off + src.fst_size
+            where = (fst_end + 0x7FFF) & ~0x7FFF
+            if where + size > src.first_file:
+                raise SystemExit(f"new all.bin ({size:#x} bytes) doesn't fit on the disc")
+        shutil.copyfile(src.f.name, args.out_iso)
+        with open(args.out_iso, "r+b") as iso, open(tmp, "rb") as nb:
+            iso.seek(where)
+            shutil.copyfileobj(nb, iso, 1 << 22)
+            iso.seek(src.fst_entry + 4)
+            iso.write(struct.pack(">II", where, size))
+            iso.seek(src.dol_off)
+            iso.write(patched_dol(src, new))
+    finally:
+        os.remove(tmp)
+    moved = "in place" if where == src.allbin_off else f"moved to {where:#x}"
+    print(f"replaced {len(repl)} entries; all.bin {src.allbin_size:#x} -> {size:#x} bytes "
+          f"({moved}); wrote {args.out_iso}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--iso", help=f"disc image (default {DEFAULT_ISO})")
@@ -254,6 +363,13 @@ def main():
     ep.add_argument("--split", action="store_true",
                     help="split unpacked COMP sub-archives into <id>/NNN.<ext> folders")
     ep.add_argument("--ids", help="e.g. 0-99,120")
+    rp = sub.add_parser("repack", help="write a rebuilt all.bin and main.dol")
+    rp.add_argument("replace_dir")
+    rp.add_argument("out_allbin")
+    rp.add_argument("out_dol")
+    bp = sub.add_parser("build-iso", help="write a disc image with all.bin rebuilt")
+    bp.add_argument("replace_dir")
+    bp.add_argument("out_iso")
     args = p.parse_args()
     if hasattr(signal, "SIGPIPE"):
         signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # quiet `| head`
@@ -265,7 +381,8 @@ def main():
     src = Source(iso=None if args.dol else (args.iso or DEFAULT_ISO),
                  dol=args.dol, allbin=args.allbin)
     offsets, group_of = load_index(src)
-    {"info": cmd_info, "list": cmd_list, "extract": cmd_extract}[args.cmd](
+    {"info": cmd_info, "list": cmd_list, "extract": cmd_extract,
+     "repack": cmd_repack, "build-iso": cmd_build_iso}[args.cmd](
         src, offsets, group_of, args)
 
 

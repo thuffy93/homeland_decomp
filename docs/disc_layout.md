@@ -42,7 +42,24 @@ The disc still contains the developers' CVS metadata (`CVS/`, `movie/CVS/`, …)
 
 `tools/allbin.py` lists and extracts entries straight from the ISO (`info`, `list [--csv]`, `extract OUTDIR [--raw | --split] [--ids …]`). Concatenating the raw entries reproduces `all.bin` byte for byte, apart from 4 trailing zero bytes after the last entry.
 
-Rebuilding `all.bin` changes the offsets, so a repacker must also rewrite `lbl_800E52D4` in `main.dol`.
+Rebuilding `all.bin` changes the offsets, so the offset table `lbl_800E52D4` in `main.dol` must be rewritten too. `tools/allbin.py` does both:
+
+- **`repack REPLACE_DIR OUT_ALLBIN OUT_DOL`** writes loose files.
+- **`build-iso REPLACE_DIR OUT_ISO`** copies the disc and writes the new `all.bin` in place if it fits. Otherwise it goes into the free space, about 597 MB, between the FST and the first file at 0x23B8F974. It also updates the FST entry and patches the table in `main.dol`.
+- **Replacements** are files named `<id>.<ext>` holding the entry as stored. A COMP entry needs COMP data.
+
+**Checks so far:**
+- With no replacements, the output ISO is byte-identical to the original.
+- With replacements, a script check confirmed every entry and found no other byte changes, both in place and moved.
+- Running the result in a game or emulator has **not been tested yet**.
+
+Translation pipeline:
+
+```
+tools/cndy.py dump work/ --iso ISO                # edit work/strings.tsv
+tools/cndy.py insert work/strings.tsv repl/ --iso ISO
+tools/allbin.py --iso ISO build-iso repl/ out.iso
+```
 
 ### Contents by magic
 
@@ -149,7 +166,7 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 | COMP decompressor | `tools/comp.py` |
 | COMP compressor | Not written. Output that uses only literals should be accepted. |
 | all.bin extractor | `tools/allbin.py` |
-| all.bin repacker (with main.dol offset rewrite) | Not written |
+| all.bin repacker (with main.dol offset rewrite) | `tools/allbin.py repack` / `build-iso` |
 | COMP sub-archive splitter | `tools/allbin.py extract --split` |
 | CNDY text dumper | `tools/cndy.py dump OUTDIR` (per-script `.txt` plus `strings.tsv`) |
 | CNDY text reinsertion (any length) | `tools/cndy.py insert TSV OUTDIR` |
