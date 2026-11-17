@@ -183,7 +183,8 @@ void MsConnect::Reset() {
 
 void MsConnect::Start(void* ctx, void (*cb)(void*, int), s8 login) {
     s32 account = lbl_804D6DBC;
-    if (account != fn_80005F9C()) {
+    s32 saved = fn_80005F9C();
+    if (saved != account) {
         HANG();
     }
     if (IsDirectIPMode() != 0) {
