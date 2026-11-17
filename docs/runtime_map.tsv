@@ -28,7 +28,7 @@ our_addr	size	name	unit	matched_in	note
 800CD6F4	30	__ptmf_test	PowerPC_EABI_Support/Runtime/Src/ptmf.c	tp,pikmin2,mkgp2-decomp,tww,marioparty6,sms	
 800CD724	3C	__ptmf_cmpr	PowerPC_EABI_Support/Runtime/Src/ptmf.c	tp,tww,marioparty6	
 800CD760	28	__ptmf_scall	PowerPC_EABI_Support/Runtime/Src/ptmf.c	tp,pikmin2,mkgp2-decomp,tww,marioparty6,sms	
-800CD788	28	__ptmf_scall4	PowerPC_EABI_Support/Runtime/Src/ptmf.c		GUESS: r4-this variant of __ptmf_scall (code shape); not named in any ref
+800CD788	28	__ptmf_scall4	PowerPC_EABI_Support/Runtime/Src/ptmf.c		confirmed: matches __ptmf_scall4 (this in r4) compiled from ptmf.c; called from the RELs
 800CD7B0	5C	__cvt_fp2unsigned	PowerPC_EABI_Support/Runtime/Src/runtime.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,pkmn-colosseum,SFA-Decomp,sms,melee	alt: fn_802715A4x1
 800CD80C	4C	__save_fpr	PowerPC_EABI_Support/Runtime/Src/runtime.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,pkmn-colosseum,SFA-Decomp	
 800CD858	4C	__restore_fpr	PowerPC_EABI_Support/Runtime/Src/runtime.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,pkmn-colosseum,SFA-Decomp	
@@ -45,7 +45,7 @@ our_addr	size	name	unit	matched_in	note
 800CDE8C	8	GetR2__Fv	PowerPC_EABI_Support/Runtime/Src/__init_cpp_exceptions.cpp	pikmin2,mkgp2-decomp,bfbb,tww,marioparty6,marioparty5,SFA-Decomp,sms	alt: GetR2x2
 800CDE94	34	__fini_cpp_exceptions	PowerPC_EABI_Support/Runtime/Src/__init_cpp_exceptions.cpp	tp,pikmin2,mkgp2-decomp,bfbb,mssb-dtk,tww,marioparty6,marioparty5,SFA-Decomp,sms,melee	alt: __unregister_fragmentx1
 800CDEC8	40	__init_cpp_exceptions	PowerPC_EABI_Support/Runtime/Src/__init_cpp_exceptions.cpp	pikmin2,mkgp2-decomp,bfbb,mssb-dtk,tww,marioparty6,marioparty5,SFA-Decomp,sms,melee	size differs in tp:3C
-800CDF08	104	__setjmp	PowerPC_EABI_Support/Runtime/Src/Gecko_setjmp.c		GUESS: saves LR/CR/r1/r2/r13-31/FPSCR + f14-31 incl. psq -> Gecko setjmp; no ref names it at this size; size differs in melee:74
+800CDF08	104	__setjmp	PowerPC_EABI_Support/Runtime/Src/Gecko_setjmp.c		confirmed: matches forecast's Gecko_setjmp.c __setjmp (longjmp dead-stripped)
 800CE00C	34	__unregister_fragment	PowerPC_EABI_Support/Runtime/Src/Gecko_ExceptionPPC.cp	tp,pikmin2,mkgp2-decomp,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,SFA-Decomp,sms,melee	alt: __register_fragmentx1,gm_801BA5C0x1
 800CE040	34	__register_fragment	PowerPC_EABI_Support/Runtime/Src/Gecko_ExceptionPPC.cp	tp,pikmin2,mkgp2-decomp,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,SFA-Decomp	alt: gm_801BA61Cx1; size differs in sms:3C,melee:3C
 800CE074	B8	__sys_free	PowerPC_EABI_Support/Runtime/Src/GCN_mem_alloc.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5	size differs in SFA-Decomp:A0
@@ -64,8 +64,8 @@ our_addr	size	name	unit	matched_in	note
 800D0358	10C	__equals_dec	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Src/ansi_fp.c	pikmin2,ttyd,bfbb,pokemon-xd	alt: exitx2
 800D0464	1784	__two_exp	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Src/ansi_fp.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd	size differs in tww:340,marioparty5:340,SFA-Decomp:340
 800D1BE8	278	__timesdec	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Src/ansi_fp.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd	size differs in tww:28C,marioparty5:28C,SFA-Decomp:28C
-800D1E60	10	labs	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/arith.c	tww	GUESS order: labs/abs byte-identical 0x10 bodies; tww source order is div,labs,abs
-800D1E70	10	abs	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/arith.c	tp,pikmin2,mkgp2-decomp,bfbb,pokemon-xd,tww,marioparty6,marioparty5	GUESS order: labs/abs byte-identical 0x10 bodies; tww source order is div,labs,abs
+800D1E60	10	labs	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/arith.c	tww	confirmed by the matching build (arith.c order labs, abs)
+800D1E70	10	abs	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/arith.c	tp,pikmin2,mkgp2-decomp,bfbb,pokemon-xd,tww,marioparty6,marioparty5	confirmed by the matching build (arith.c order labs, abs)
 800D1E80	C4	__flush_buffer	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/buffer_io.c	tp,pikmin2,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,SFA-Decomp	size differs in sms:CC,melee:CC
 800D1F44	34	__prep_buffer	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/buffer_io.c	tp,pikmin2,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,SFA-Decomp,sms,melee	
 800D1F78	4	__end_critical_region	PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/critical_regions.gamecube.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd	alt: __kill_critical_regionsx2
@@ -73,7 +73,7 @@ our_addr	size	name	unit	matched_in	note
 800D1F80	4	__kill_critical_regions	PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/critical_regions.gamecube.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd,sms,melee	
 800D1F84	24	toupper	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ctype.c		by code: upper-map lookup (8017BFE8); the references put tolower first, but here tolower is 800D1FA8 (confirmed by dvdfs.c)
 800D1FA8	24	tolower	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ctype.c		by code: lower-map lookup (8017BEE8); the compiled dvdfs.c calls it as tolower (ref tolower is 0x28)
-800D1FCC	18	islower	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ctype.c		GUESS: tests __ctype_map bit 0x40; bfbb isprint is same size (0x18), check flag
+800D1FCC	18	islower	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ctype.c		confirmed: matches islower compiled out of line from ctype.c
 800D1FE4	30C	__fwrite	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/direct_io.c	tp,pikmin2,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,SFA-Decomp	
 800D22F0	7C	fwrite	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/direct_io.c	tp,pikmin2,ttyd,bfbb,mssb-dtk,pokemon-xd	size differs in tww:20,marioparty6:20,marioparty5:20,SFA-Decomp:20,sms:2DC,melee:2DC
 800D236C	138	fflush	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/file_io.c	tp,pikmin2,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,SFA-Decomp	
@@ -126,7 +126,7 @@ our_addr	size	name	unit	matched_in	note
 800D7884	C0	atoi	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/strtoul.c	bfbb,pokemon-xd	by code: __strtoul(base 10, LONG_MAX) w/ __StringRead; bfbb atoi 0xC0
 800D7944	40C	__strtoull	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/strtoul.c	pikmin2,ttyd,bfbb	
 800D7D50	378	__strtoul	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/strtoul.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,pokemon-xd,tww	size differs in sms:348,melee:348
-800D80C8	8	__close_console	PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/uart_console_io_gcn.c	tp,bfbb,tww,marioparty6,marioparty5,sms,melee	size differs in pikmin2:84,ttyd:84,mssb-dtk:84,pokemon-xd:84,pkmn-colosseum:84,SFA-Decomp:84
+800D80C8	8	__close_console	PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/uart_console_io_gcn.c	tp,bfbb,tww,marioparty6,marioparty5,sms,melee	tp body (return 0); TRK 2.0 mslsupp.c has no __close_console
 800D80D0	D0	__write_console	PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/uart_console_io_gcn.c	tp,pikmin2,ttyd,mssb-dtk,pokemon-xd	size differs in bfbb:C4,tww:C4,marioparty6:C4,marioparty5:C4,SFA-Decomp:98,sms:98,melee:98
 800D81A0	88	fwide	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wchar_io.c	tp,pikmin2,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,SFA-Decomp	size differs in sms:80,melee:80
 800D8228	310	__ieee754_acos	PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_acos.c	mkgp2-decomp,bfbb,tww,marioparty6,marioparty5	size differs in tp:23C,ttyd:23C,mssb-dtk:23C,pokemon-xd:23C
@@ -269,7 +269,7 @@ our_addr	size	name	unit	matched_in	note
 800E0C68	8	TRKPositionFile	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Processor/ppc/Export/targsupp.s	tp,pikmin2,ttyd,mssb-dtk,pokemon-xd,marioparty6,marioparty5,pkmn-colosseum,SFA-Decomp	
 800E0C70	1B8	TRKSaveExtended1Block	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Processor/ppc/Generic/mpc_7xx_603e.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,pkmn-colosseum,SFA-Decomp,sms,melee	
 800E0E28	1B8	TRKRestoreExtended1Block	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Processor/ppc/Generic/mpc_7xx_603e.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,pkmn-colosseum,SFA-Decomp,sms,melee	
-800E0FE0	98	InitMetroTRK	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c	tp,pikmin2,mkgp2-decomp,ttyd,mssb-dtk,pokemon-xd,pkmn-colosseum	true size 0x98: dtk split the trailing blr at 800E1074 into gap_03_800E1074; fix size in symbols.txt; size differs in bfbb:94,tww:94,marioparty6:94,marioparty5:94,SFA-Decomp:94,sms:94,melee:94
+800E0FE0	98	InitMetroTRK	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c	tp,pikmin2,mkgp2-decomp,ttyd,mssb-dtk,pokemon-xd,pkmn-colosseum	size 0x98 (symbols.txt fixed); dtk had split the trailing blr into a gap
 800E1078	94	InitMetroTRK_BBA	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c	tp,pikmin2,mkgp2-decomp,ttyd,mssb-dtk,pokemon-xd,pkmn-colosseum	alt: InitMetroTRKx2; size differs in bfbb:4,marioparty6:4,marioparty5:4
 800E110C	4C	TRKInitializeTarget	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,pkmn-colosseum,SFA-Decomp	size differs in sms:50,melee:50
 800E1158	12C	__TRK_copy_vectors	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c	tp,pikmin2,mkgp2-decomp,ttyd,mssb-dtk,pokemon-xd,pkmn-colosseum	size differs in sms:94,melee:94
@@ -292,7 +292,7 @@ our_addr	size	name	unit	matched_in	note
 800E18AC	34	TRKTargetContinue	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/targcont.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,pkmn-colosseum,SFA-Decomp,sms,melee	
 800E18E0	10	GetUseSerialIO	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/target_options.c	tp,pikmin2,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,SFA-Decomp	alt: TRKCommGetStatex1
 800E18F0	C	SetUseSerialIO	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/target_options.c	tp,pikmin2,mkgp2-decomp,ttyd,bfbb,mssb-dtk,tww,marioparty6,marioparty5,SFA-Decomp	alt: TRKSetUseSerialIOx1,TRKCommSetStatex1
-800E18FC	BC	__TRK_write_console	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Export/mslsupp.c	tp,pikmin2,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,SFA-Decomp	
+800E18FC	BC	__TRK_write_console	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Export/mslsupp.c	tp,pikmin2,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5,SFA-Decomp	this TRK 2.0 build has no __close_console in mslsupp.c (MSL_C's 8-byte stub is used)
 800E19B8	BC	__read_console	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Export/mslsupp.c	tp,pikmin2,ttyd,bfbb,mssb-dtk,pokemon-xd,tww,marioparty6,marioparty5	size differs in sms:E0,melee:E0
 800E1A74	8	udp_cc_post_stop	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/UDP_Stubs.c	tp,pikmin2,mkgp2-decomp,ttyd,mssb-dtk,pokemon-xd,pkmn-colosseum	
 800E1A7C	8	udp_cc_pre_continue	TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/UDP_Stubs.c	tp,pikmin2,mkgp2-decomp,ttyd,mssb-dtk,pokemon-xd,pkmn-colosseum	

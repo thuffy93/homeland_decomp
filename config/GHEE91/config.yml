@@ -14,6 +14,10 @@ splits: config/GHEE91/splits.txt
 # pointer into MusyX hw_dolphin.c's .bss.
 block_relocations:
 - source: .data:0x800F8680
+# 0x80004000 and 0x80005000 in game .data (lbl_800FFF00) are flag constants,
+# not pointers into the TRK exception vectors (__exception.s) in .init.
+- target: .init:0x80004000
+- target: .init:0x80005000
 
 # TODO: confirm compiler version (SDK libs date to 2004 -> likely GC/2.6-2.7)
 mw_comment_version: 10

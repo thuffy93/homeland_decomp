@@ -230,16 +230,6 @@ elif args.warn == "off":
 elif args.warn == "error":
     cflags_base.append("-W error")
 
-# Metrowerks library flags
-cflags_runtime = [
-    *cflags_base,
-    "-use_lmw_stmw on",
-    "-str reuse,pool,readonly",
-    "-gccinc",
-    "-common off",
-    "-inline auto",
-]
-
 # Homeland game code flags.
 # Verified by exact matches on sample functions in main.dol and alone.rel:
 #   -O4,s          (size opt; -O4,p mis-codes bool conversions)
@@ -362,18 +352,7 @@ def MatchingFor(*versions):
 
 config.warn_missing_config = True
 config.warn_missing_source = False
-config.libs = [
-    {
-        "lib": "Runtime.PPCEABI.H",
-        "mw_version": config.linker_version,
-        "cflags": cflags_runtime,
-        "progress_category": "sdk",  # str | List[str]
-        "objects": [
-            Object(NonMatching, "Runtime.PPCEABI.H/global_destructor_chain.c"),
-            Object(NonMatching, "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"),
-        ],
-    },
-]
+config.libs = []
 
 # Dolphin SDK libraries linked into main.dol (in link order).
 config.libs += [
@@ -382,6 +361,15 @@ config.libs += [
         [
             Object(Matching, "dolphin/base/PPCArch.c"),
         ],
+    ),
+    DolphinLib(
+        "os",
+        [
+            # From zeldaret/tp, whose .init layout Homeland shares.
+            Object(Matching, "dolphin/os/__ppc_eabi_init.cpp"),
+            Object(Matching, "dolphin/os/__start.c"),
+        ],
+        ["-i src/dolphin/os"],
     ),
     DolphinLib(
         "exi",
@@ -492,6 +480,17 @@ config.libs += [
         ],
     ),
     DolphinLib(
+        "OdemuExi2",
+        [
+            # Linked after MSL_C, before TRK. Flags as in TTYD.
+            Object(
+                Matching,
+                "dolphin/OdemuExi2/DebuggerDriver.c",
+                cflags=[*cflags_dolphin, "-inline auto,deferred"],
+            ),
+        ],
+    ),
+    DolphinLib(
         "dvd",
         [
             Object(Matching, "dolphin/dvd/dvdlow.c"),
@@ -563,6 +562,207 @@ config.libs += [
             Object(Matching, "musyx/runtime/hw_dolphin.c"),
             Object(Matching, "musyx/runtime/hw_memory.c"),
         ],
+    ),
+]
+
+
+# CodeWarrior runtime libraries: Runtime.PPCEABI.H, MSL_C, OdemuExi2 and
+# MetroTRK (TRK_MINNOW_DOLPHIN). Sources from projectPiki/pikmin2 (CC0), which
+# matches them with GC/2.6 and these flags (its cflags_runtime plus "-inline
+# deferred"). See docs/runtime.md. include/PowerPC_EABI_Support/include holds the
+# libc and pikmin2-style root headers these sources expect. It comes before
+# "include", so it wins over the game's types.h and libc headers, and only these
+# libs see it.
+cflags_runtime = [
+    "-nodefaults",
+    "-proc gekko",
+    "-align powerpc",
+    "-enum int",
+    "-fp hardware",
+    "-Cpp_exceptions off",
+    "-O4,p",
+    "-inline auto",
+    '-pragma "cats off"',
+    '-pragma "warn_notinlined off"',
+    "-maxerrors 1",
+    "-nosyspath",
+    "-RTTI off",
+    "-fp_contract on",
+    "-str reuse",
+    "-multibyte",
+    "-i include/PowerPC_EABI_Support/include",
+    "-i include",
+    f"-i build/{config.version}/include",
+    f"-DBUILD_VERSION={version_num}",
+    f"-DVERSION_{config.version}",
+    "-DDEBUG=1" if args.debug else "-DNDEBUG=1",
+    "-use_lmw_stmw on",
+    "-str reuse,readonly",
+    "-common off",
+    "-inline auto",
+    "-inline deferred",
+]
+
+
+def RuntimeLib(
+    lib_name: str, objects: List[Object], cflags: List[str] = cflags_runtime
+) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": "GC/2.6",
+        "cflags": cflags,
+        "progress_category": "sdk",
+        "objects": objects,
+    }
+
+
+config.libs += [
+    RuntimeLib(
+        "Runtime.PPCEABI.H",
+        [
+            Object(Matching, "Runtime.PPCEABI.H/__mem.c"),
+            Object(Matching, "Runtime.PPCEABI.H/__va_arg.c"),
+            Object(Matching, "Runtime.PPCEABI.H/global_destructor_chain.c"),
+            Object(Matching, "Runtime.PPCEABI.H/CPlusLibPPC.cp"),
+            Object(
+                Matching,
+                "Runtime.PPCEABI.H/NMWException.cp",
+                extra_cflags=["-Cpp_exceptions on"],
+            ),
+            Object(Matching, "Runtime.PPCEABI.H/ptmf.c"),
+            Object(Matching, "Runtime.PPCEABI.H/runtime.c"),
+            Object(Matching, "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"),
+            Object(Matching, "Runtime.PPCEABI.H/Gecko_setjmp.c"),
+            Object(
+                Matching,
+                "Runtime.PPCEABI.H/Gecko_ExceptionPPC.cp",
+                extra_cflags=["-Cpp_exceptions on"],
+            ),
+            Object(Matching, "Runtime.PPCEABI.H/GCN_mem_alloc.c"),
+        ],
+    ),
+    RuntimeLib(
+        "MSL_C",
+        [
+            Object(Matching, "MSL_C/PPC_EABI/abort_exit.c"),
+            Object(Matching, "MSL_C/MSL_Common/alloc.c"),
+            Object(Matching, "MSL_C/MSL_Common/errno.c"),
+            Object(Matching, "MSL_C/MSL_Common/ansi_files.c"),
+            Object(
+                Matching,
+                "MSL_C/MSL_Common_Embedded/ansi_fp.c",
+                extra_cflags=["-str pool"],
+            ),
+            Object(Matching, "MSL_C/MSL_Common/arith.c"),
+            Object(Matching, "MSL_C/MSL_Common/buffer_io.c"),
+            Object(Matching, "MSL_C/PPC_EABI/critical_regions.gamecube.c"),
+            Object(Matching, "MSL_C/MSL_Common/ctype.c"),
+            Object(
+                Matching, "MSL_C/MSL_Common/locale.c", extra_cflags=["-str pool"]
+            ),
+            Object(Matching, "MSL_C/MSL_Common/direct_io.c"),
+            Object(Matching, "MSL_C/MSL_Common/file_io.c"),
+            Object(Matching, "MSL_C/MSL_Common/FILE_POS.c"),
+            Object(
+                Matching,
+                "MSL_C/MSL_Common/mbstring.c",
+                extra_cflags=["-inline noauto,deferred"],
+            ),
+            Object(Matching, "MSL_C/MSL_Common/mem.c"),
+            Object(Matching, "MSL_C/MSL_Common/mem_funcs.c"),
+            Object(Matching, "MSL_C/MSL_Common/misc_io.c"),
+            Object(
+                Matching, "MSL_C/MSL_Common/printf.c", extra_cflags=["-str pool"]
+            ),
+            Object(Matching, "MSL_C/MSL_Common/qsort.c"),
+            Object(Matching, "MSL_C/MSL_Common/rand.c"),
+            Object(Matching, "MSL_C/MSL_Common/float.c"),
+            Object(Matching, "MSL_C/MSL_Common/scanf.c"),
+            Object(Matching, "MSL_C/MSL_Common/signal.c"),
+            Object(Matching, "MSL_C/MSL_Common/string.c"),
+            Object(Matching, "MSL_C/MSL_Common/strtold.c"),
+            Object(Matching, "MSL_C/MSL_Common/strtoul.c"),
+            Object(Matching, "MSL_C/PPC_EABI/uart_console_io_gcn.c"),
+            Object(Matching, "MSL_C/MSL_Common/wchar_io.c"),
+            *(
+                Object(Matching, f"MSL_C/MSL_Common_Embedded/Math/Double_precision/{f}.c")
+                for f in [
+                    "e_acos",
+                    "e_asin",
+                    "e_atan2",
+                    "e_exp",
+                    "e_fmod",
+                    "e_log",
+                    "e_log10",
+                    "e_pow",
+                    "e_rem_pio2",
+                    "k_cos",
+                    "k_rem_pio2",
+                    "k_sin",
+                    "k_tan",
+                    "s_atan",
+                    "s_ceil",
+                    "s_copysign",
+                    "s_cos",
+                    "s_floor",
+                    "s_frexp",
+                    "s_ldexp",
+                    "s_modf",
+                    "s_sin",
+                    "s_tan",
+                    "w_acos",
+                    "w_asin",
+                    "w_atan2",
+                    "w_exp",
+                    "w_fmod",
+                    "w_log10",
+                    "w_pow",
+                ]
+            ),
+            Object(Matching, "MSL_C/PPC_EABI/math_ppc.c"),
+        ],
+    ),
+    RuntimeLib(
+        "TRK_MINNOW_DOLPHIN",
+        [
+            Object(Matching, "TRK_MINNOW_DOLPHIN/mainloop.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/nubevent.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/nubinit.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/msg.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/msgbuf.c"),
+            Object(
+                Matching, "TRK_MINNOW_DOLPHIN/serpoll.c", extra_cflags=["-sdata 8"]
+            ),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/usr_put.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/dispatch.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/msghndlr.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/support.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/mutex_TRK.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/notify.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/flush_cache.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/mem_TRK.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/targimpl.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/targsupp.s"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/mpc_7xx_603e.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/__exception.s"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/dolphin_trk.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/main_TRK.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/dolphin_trk_glue.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/targcont.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/target_options.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/mslsupp.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/UDP_Stubs.c"),
+            Object(
+                Matching, "TRK_MINNOW_DOLPHIN/ddh/main.c", extra_cflags=["-sdata 8"]
+            ),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/CircleBuffer.c"),
+            Object(
+                Matching, "TRK_MINNOW_DOLPHIN/gdev/main.c", extra_cflags=["-sdata 8"]
+            ),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/MWTrace.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/MWCriticalSection_gc.cpp"),
+        ],
+        [*cflags_runtime, "-sdata 0", "-sdata2 0"],
     ),
 ]
 

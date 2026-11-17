@@ -1420,6 +1420,13 @@ game/unk_8004ADE4.cpp:
 dolphin/base/PPCArch.c:
 	.text       start:0x8004B0CC end:0x8004B1E0
 
+dolphin/os/__ppc_eabi_init.cpp:
+	.text       start:0x800537B4 end:0x80053848
+
+dolphin/os/__start.c:
+	.init       start:0x80003100 end:0x80003458
+	.sbss       start:0x804D8810 end:0x804D8818
+
 dolphin/exi/EXIBios.c:
 	.text       start:0x80053848 end:0x8005533C
 	.data       start:0x801746F8 end:0x80174808
@@ -1742,3 +1749,407 @@ musyx/runtime/hw_dolphin.c:
 
 musyx/runtime/hw_memory.c:
 	.text       start:0x800CD2E4 end:0x800CD370
+
+Runtime.PPCEABI.H/__va_arg.c:
+	.text       start:0x800CD370 end:0x800CD438
+
+Runtime.PPCEABI.H/global_destructor_chain.c:
+	.text       start:0x800CD438 end:0x800CD498
+	.dtors      start:0x800E2768 end:0x800E276C
+	.sbss       start:0x804D8FA8 end:0x804D8FB0
+
+Runtime.PPCEABI.H/CPlusLibPPC.cp:
+	.text       start:0x800CD498 end:0x800CD4C8
+
+Runtime.PPCEABI.H/NMWException.cp:
+	extab       start:0x80005600 end:0x80005628
+	extabindex  start:0x80005640 end:0x80005664
+	.text       start:0x800CD4C8 end:0x800CD6F4
+
+Runtime.PPCEABI.H/ptmf.c:
+	.text       start:0x800CD6F4 end:0x800CD7B0
+	.rodata     start:0x800F5AB0 end:0x800F5AC0
+
+Runtime.PPCEABI.H/runtime.c:
+	.text       start:0x800CD7B0 end:0x800CDE8C
+	.rodata     start:0x800F5AC0 end:0x800F5AD8
+
+Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
+	.text       start:0x800CDE8C end:0x800CDF08
+	.ctors      start:0x800E2460 end:0x800E2464
+	.dtors      start:0x800E2760 end:0x800E2768
+	.sdata      start:0x804D6C98 end:0x804D6CA0
+
+Runtime.PPCEABI.H/Gecko_setjmp.c:
+	.text       start:0x800CDF08 end:0x800CE00C
+
+Runtime.PPCEABI.H/Gecko_ExceptionPPC.cp:
+	.text       start:0x800CE00C end:0x800CE074
+	.bss        start:0x804D21E0 end:0x804D21F0
+
+Runtime.PPCEABI.H/GCN_mem_alloc.c:
+	.text       start:0x800CE074 end:0x800CE12C
+	.rodata     start:0x800F5AD8 end:0x800F5B50
+
+MSL_C/PPC_EABI/abort_exit.c:
+	.text       start:0x800CE12C end:0x800CE2B8
+	.bss        start:0x804D21F0 end:0x804D22F0
+	.sbss       start:0x804D8FB0 end:0x804D8FC0
+
+MSL_C/MSL_Common/alloc.c:
+	.text       start:0x800CE2B8 end:0x800CE76C
+	.rodata     start:0x800F5B50 end:0x800F5B68
+	.bss        start:0x804D22F0 end:0x804D2328
+	.sbss       start:0x804D8FC0 end:0x804D8FC8
+
+MSL_C/MSL_Common/errno.c:
+	.sbss       start:0x804D8FC8 end:0x804D8FD0
+
+MSL_C/MSL_Common/ansi_files.c:
+	.text       start:0x800CE76C end:0x800CE884
+	.data       start:0x8017BB40 end:0x8017BC80
+	.bss        start:0x804D2328 end:0x804D2628
+
+MSL_C/MSL_Common_Embedded/ansi_fp.c:
+	.text       start:0x800CE884 end:0x800D1E60
+	.rodata     start:0x800F5B68 end:0x800F5C48
+	.data       start:0x8017BC80 end:0x8017BDE8
+	.sdata2     start:0x804DA158 end:0x804DA188
+
+MSL_C/MSL_Common/arith.c:
+	.text       start:0x800D1E60 end:0x800D1E80
+
+MSL_C/MSL_Common/buffer_io.c:
+	.text       start:0x800D1E80 end:0x800D1F78
+
+MSL_C/PPC_EABI/critical_regions.gamecube.c:
+	.text       start:0x800D1F78 end:0x800D1F84
+
+MSL_C/MSL_Common/ctype.c:
+	.text       start:0x800D1F84 end:0x800D1FE4
+	.data       start:0x8017BDE8 end:0x8017C0E8
+
+MSL_C/MSL_Common/locale.c:
+	.rodata     start:0x800F5C48 end:0x800F5C50
+	.data       start:0x8017C0E8 end:0x8017C120
+
+MSL_C/MSL_Common/direct_io.c:
+	.text       start:0x800D1FE4 end:0x800D236C
+
+MSL_C/MSL_Common/file_io.c:
+	.text       start:0x800D236C end:0x800D2660
+
+MSL_C/MSL_Common/FILE_POS.c:
+	.text       start:0x800D2660 end:0x800D29B0
+
+MSL_C/MSL_Common/mbstring.c:
+	.text       start:0x800D29B0 end:0x800D2CD4
+	.sdata2     start:0x804DA188 end:0x804DA190
+
+MSL_C/MSL_Common/mem.c:
+	.text       start:0x800D2CD4 end:0x800D2E44
+
+MSL_C/MSL_Common/mem_funcs.c:
+	.text       start:0x800D2E44 end:0x800D3114
+
+MSL_C/MSL_Common/misc_io.c:
+	.text       start:0x800D3114 end:0x800D3124
+
+MSL_C/MSL_Common/printf.c:
+	.text       start:0x800D3124 end:0x800D5300
+	.rodata     start:0x800F5C50 end:0x800F5C78
+	.data       start:0x8017C120 end:0x8017C350
+	.sdata      start:0x804D6CA0 end:0x804D6CA8
+	.sdata2     start:0x804DA190 end:0x804DA198
+
+MSL_C/MSL_Common/qsort.c:
+	.text       start:0x800D5300 end:0x800D546C
+
+MSL_C/MSL_Common/rand.c:
+	.text       start:0x800D546C end:0x800D5494
+	.sdata      start:0x804D6CA8 end:0x804D6CB0
+
+MSL_C/MSL_Common/float.c:
+	.sdata      start:0x804D6CB0 end:0x804D6CE8
+
+MSL_C/MSL_Common/scanf.c:
+	.text       start:0x800D5494 end:0x800D64DC
+	.rodata     start:0x800F5C78 end:0x800F5CA0
+	.data       start:0x8017C350 end:0x8017C420
+
+MSL_C/MSL_Common/signal.c:
+	.text       start:0x800D64DC end:0x800D659C
+	.bss        start:0x804D2628 end:0x804D2640
+
+MSL_C/MSL_Common/string.c:
+	.text       start:0x800D659C end:0x800D6878
+
+MSL_C/MSL_Common/strtold.c:
+	.text       start:0x800D6878 end:0x800D7884
+	.rodata     start:0x800F5CA0 end:0x800F5CD8
+	.sdata2     start:0x804DA198 end:0x804DA1B0
+
+MSL_C/MSL_Common/strtoul.c:
+	.text       start:0x800D7884 end:0x800D80C8
+	.data       start:0x8017C420 end:0x8017C4A8
+
+MSL_C/PPC_EABI/uart_console_io_gcn.c:
+	.text       start:0x800D80C8 end:0x800D81A0
+	.sbss       start:0x804D8FD0 end:0x804D8FD8
+
+MSL_C/MSL_Common/wchar_io.c:
+	.text       start:0x800D81A0 end:0x800D8228
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_acos.c:
+	.text       start:0x800D8228 end:0x800D8538
+	.sdata2     start:0x804DA1B0 end:0x804DA240
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_asin.c:
+	.text       start:0x800D8538 end:0x800D879C
+	.sdata2     start:0x804DA240 end:0x804DA2D8
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_atan2.c:
+	.text       start:0x800D879C end:0x800D8A2C
+	.sdata2     start:0x804DA2D8 end:0x804DA330
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_exp.c:
+	.text       start:0x800D8A2C end:0x800D8C50
+	.rodata     start:0x800F5CD8 end:0x800F5D08
+	.sdata2     start:0x804DA330 end:0x804DA3A8
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_fmod.c:
+	.text       start:0x800D8C50 end:0x800D8F8C
+	.rodata     start:0x800F5D08 end:0x800F5D18
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_log.c:
+	.text       start:0x800D8F8C end:0x800D9208
+	.sbss       start:0x804D8FD8 end:0x804D8FE0
+	.sdata2     start:0x804DA3A8 end:0x804DA428
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_log10.c:
+	.text       start:0x800D9208 end:0x800D9318
+	.sbss       start:0x804D8FE0 end:0x804D8FE8
+	.sdata2     start:0x804DA428 end:0x804DA458
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_pow.c:
+	.text       start:0x800D9318 end:0x800D9BCC
+	.rodata     start:0x800F5D18 end:0x800F5D48
+	.sdata2     start:0x804DA458 end:0x804DA568
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/e_rem_pio2.c:
+	.text       start:0x800D9BCC end:0x800D9F6C
+	.rodata     start:0x800F5D48 end:0x800F5ED0
+	.sdata2     start:0x804DA568 end:0x804DA5C0
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/k_cos.c:
+	.text       start:0x800D9F6C end:0x800DA060
+	.sdata2     start:0x804DA5C0 end:0x804DA608
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/k_rem_pio2.c:
+	.text       start:0x800DA060 end:0x800DAEB4
+	.rodata     start:0x800F5ED0 end:0x800F5F20
+	.sdata2     start:0x804DA608 end:0x804DA648
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/k_sin.c:
+	.text       start:0x800DAEB4 end:0x800DAF54
+	.sdata2     start:0x804DA648 end:0x804DA680
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/k_tan.c:
+	.text       start:0x800DAF54 end:0x800DB168
+	.rodata     start:0x800F5F20 end:0x800F5F88
+	.sdata2     start:0x804DA680 end:0x804DA6B8
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/s_atan.c:
+	.text       start:0x800DB168 end:0x800DB380
+	.rodata     start:0x800F5F88 end:0x800F6020
+	.sdata2     start:0x804DA6B8 end:0x804DA6E0
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/s_ceil.c:
+	.text       start:0x800DB380 end:0x800DB4C4
+	.sdata2     start:0x804DA6E0 end:0x804DA6F0
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/s_copysign.c:
+	.text       start:0x800DB4C4 end:0x800DB4EC
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/s_cos.c:
+	.text       start:0x800DB4EC end:0x800DB5C0
+	.sdata2     start:0x804DA6F0 end:0x804DA6F8
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/s_floor.c:
+	.text       start:0x800DB5C0 end:0x800DB708
+	.sdata2     start:0x804DA6F8 end:0x804DA708
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/s_frexp.c:
+	.text       start:0x800DB708 end:0x800DB794
+	.sdata2     start:0x804DA708 end:0x804DA710
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/s_ldexp.c:
+	.text       start:0x800DB794 end:0x800DB958
+	.sdata2     start:0x804DA710 end:0x804DA738
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/s_modf.c:
+	.text       start:0x800DB958 end:0x800DBA54
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/s_sin.c:
+	.text       start:0x800DBA54 end:0x800DBB2C
+	.sdata2     start:0x804DA738 end:0x804DA740
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/s_tan.c:
+	.text       start:0x800DBB2C end:0x800DBBA4
+	.sdata2     start:0x804DA740 end:0x804DA748
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_acos.c:
+	.text       start:0x800DBBA4 end:0x800DBBC4
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_asin.c:
+	.text       start:0x800DBBC4 end:0x800DBBE4
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_atan2.c:
+	.text       start:0x800DBBE4 end:0x800DBC04
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_exp.c:
+	.text       start:0x800DBC04 end:0x800DBC24
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_fmod.c:
+	.text       start:0x800DBC24 end:0x800DBC44
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_log10.c:
+	.text       start:0x800DBC44 end:0x800DBC64
+
+MSL_C/MSL_Common_Embedded/Math/Double_precision/w_pow.c:
+	.text       start:0x800DBC64 end:0x800DBC84
+
+MSL_C/PPC_EABI/math_ppc.c:
+	.text       start:0x800DBC84 end:0x800DBCF0
+
+dolphin/OdemuExi2/DebuggerDriver.c:
+	.text       start:0x800DBCF0 end:0x800DC770
+	.sdata      start:0x804D6CE8 end:0x804D6CE9
+	.sbss       start:0x804D8FE8 end:0x804D9000
+
+TRK_MINNOW_DOLPHIN/mainloop.c:
+	.text       start:0x800DC770 end:0x800DC868
+
+TRK_MINNOW_DOLPHIN/nubevent.c:
+	.text       start:0x800DC868 end:0x800DCA90
+	.bss        start:0x804D2640 end:0x804D2668
+
+TRK_MINNOW_DOLPHIN/nubinit.c:
+	.text       start:0x800DCA90 end:0x800DCC28
+	.rodata     start:0x800F6020 end:0x800F6050
+	.bss        start:0x804D2668 end:0x804D2670
+
+TRK_MINNOW_DOLPHIN/msg.c:
+	.text       start:0x800DCC28 end:0x800DCC6C
+	.rodata     start:0x800F6050 end:0x800F6078
+
+TRK_MINNOW_DOLPHIN/msgbuf.c:
+	.text       start:0x800DCC6C end:0x800DD4A8
+	.rodata     start:0x800F6078 end:0x800F6098
+	.bss        start:0x804D2670 end:0x804D4020
+
+TRK_MINNOW_DOLPHIN/serpoll.c:
+	.text       start:0x800DD4A8 end:0x800DD760
+	.rodata     start:0x800F6098 end:0x800F6228
+	.bss        start:0x804D4020 end:0x804D4038
+	.sbss       start:0x804D9000 end:0x804D9008
+
+TRK_MINNOW_DOLPHIN/usr_put.c:
+	.text       start:0x800DD760 end:0x800DD7EC
+
+TRK_MINNOW_DOLPHIN/dispatch.c:
+	.text       start:0x800DD7EC end:0x800DD964
+	.rodata     start:0x800F6228 end:0x800F6268
+	.data       start:0x8017C4A8 end:0x8017C518
+
+TRK_MINNOW_DOLPHIN/msghndlr.c:
+	.text       start:0x800DD964 end:0x800DE934
+	.rodata     start:0x800F6268 end:0x800F6450
+	.data       start:0x8017C518 end:0x8017C550
+	.bss        start:0x804D4038 end:0x804D4040
+
+TRK_MINNOW_DOLPHIN/support.c:
+	.text       start:0x800DE934 end:0x800DF068
+	.rodata     start:0x800F6450 end:0x800F64F8
+
+TRK_MINNOW_DOLPHIN/mutex_TRK.c:
+	.text       start:0x800DF068 end:0x800DF080
+
+TRK_MINNOW_DOLPHIN/notify.c:
+	.text       start:0x800DF080 end:0x800DF118
+
+TRK_MINNOW_DOLPHIN/flush_cache.c:
+	.text       start:0x800DF118 end:0x800DF150
+
+Runtime.PPCEABI.H/__mem.c:
+	.init       start:0x80003458 end:0x80003590
+
+TRK_MINNOW_DOLPHIN/mem_TRK.c:
+	.init       start:0x80003590 end:0x800035E4
+	.text       start:0x800DF150 end:0x800DF208
+
+TRK_MINNOW_DOLPHIN/targimpl.c:
+	.text       start:0x800DF208 end:0x800E0C48
+	.rodata     start:0x800F64F8 end:0x800F6590
+	.data       start:0x8017C550 end:0x8017C580
+	.bss        start:0x804D4040 end:0x804D45C0
+
+TRK_MINNOW_DOLPHIN/targsupp.s:
+	.text       start:0x800E0C50 end:0x800E0C70 align:16
+
+TRK_MINNOW_DOLPHIN/mpc_7xx_603e.c:
+	.text       start:0x800E0C70 end:0x800E0FE0
+
+TRK_MINNOW_DOLPHIN/__exception.s:
+	.init       start:0x800035E4 end:0x80005518
+
+TRK_MINNOW_DOLPHIN/dolphin_trk.c:
+	.init       start:0x80005518 end:0x80005544
+	.text       start:0x800E0FE0 end:0x800E12FC
+	.data       start:0x8017C580 end:0x8017C5C0
+	.bss        start:0x804D45C0 end:0x804D45C8
+
+TRK_MINNOW_DOLPHIN/main_TRK.c:
+	.text       start:0x800E12FC end:0x800E1354
+	.rodata     start:0x800F6590 end:0x800F65A0
+	.bss        start:0x804D45C8 end:0x804D45D0
+
+TRK_MINNOW_DOLPHIN/dolphin_trk_glue.c:
+	.text       start:0x800E1354 end:0x800E18AC
+	.rodata     start:0x800F65A0 end:0x800F66A8
+	.data       start:0x8017C5C0 end:0x8017C5E8
+	.bss        start:0x804D45D0 end:0x804D45D8
+
+TRK_MINNOW_DOLPHIN/targcont.c:
+	.text       start:0x800E18AC end:0x800E18E0
+
+TRK_MINNOW_DOLPHIN/target_options.c:
+	.text       start:0x800E18E0 end:0x800E18FC
+	.bss        start:0x804D45D8 end:0x804D45E0
+
+TRK_MINNOW_DOLPHIN/mslsupp.c:
+	.text       start:0x800E18FC end:0x800E1A74
+
+TRK_MINNOW_DOLPHIN/UDP_Stubs.c:
+	.text       start:0x800E1A74 end:0x800E1ABC
+
+TRK_MINNOW_DOLPHIN/ddh/main.c:
+	.text       start:0x800E1ABC end:0x800E1E00
+	.rodata     start:0x800F66A8 end:0x800F6788
+	.bss        start:0x804D45E0 end:0x804D4E00
+	.sbss       start:0x804D9008 end:0x804D9010
+
+TRK_MINNOW_DOLPHIN/CircleBuffer.c:
+	.text       start:0x800E1E00 end:0x800E2068
+
+TRK_MINNOW_DOLPHIN/gdev/main.c:
+	.text       start:0x800E2068 end:0x800E23B4
+	.rodata     start:0x800F6788 end:0x800F6868
+	.bss        start:0x804D4E00 end:0x804D531C
+	.sbss       start:0x804D9010 end:0x804D9014
+
+TRK_MINNOW_DOLPHIN/MWTrace.c:
+	.text       start:0x800E23B4 end:0x800E2404
+
+TRK_MINNOW_DOLPHIN/MWCriticalSection_gc.cpp:
+	.text       start:0x800E2404 end:0x800E245C
