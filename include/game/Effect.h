@@ -67,6 +67,15 @@ public:
     /* 0x10 */ u8 unk10[0x2C];
 };
 
+// The meditation aura (EffectCCrMeditate.cpp).
+class EffectCCrMeditate : public EffectCCr {
+public:
+    EffectCCrMeditate(CCreature* on);
+    virtual ~EffectCCrMeditate();
+
+    /* 0x10 */ u8 unk10[0x20];
+};
+
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
 class EffectCCrBeam : public EffectCCr {
 public:

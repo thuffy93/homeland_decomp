@@ -51,6 +51,7 @@ public:
     void SetGlow(f32 strength); // fn_3_8E454 (placeholder)
     void SetColor(int on, const Color* color); // fn_3_18CF4 (placeholder)
     void SetVisible(int on); // fn_3_913E8 (placeholder)
+    void SetPose(int pose);  // fn_3_8E42C (placeholder)
 
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ // vtable
