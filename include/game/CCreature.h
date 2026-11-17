@@ -24,6 +24,11 @@ public:
     void Show(const char* text, const u32* color);
     // Callers take the FloatText pointer into a local first (see
     // MotionStateCCGuardStart.cpp); text and colour go by reference.
+    void ShowDefault(const char* text) {
+        unk90 = 0;
+        u32 c = gFloatTextColor;
+        Show(text, &c);
+    }
     void ShowColored(const char* const& text, const u32& color) {
         unk90 = 0;
         u32 c = color;
@@ -54,6 +59,12 @@ public:
     void SetModelFlag(u8 value); // byte in the object at +0x300 (fn_3_206A8)
     void ToIdleMotion();         // back to the idle motion (fn_3_22E50)
     Balloon* GetBalloon();       // fn_3_1F8FC
+    u16 GetId() const { return mId; }
+    void SetFacing(f32 facing) {
+        if (!(mFlags23 & 0x10)) {
+            mFacing = facing;
+        }
+    }
 
     /* 0x000 */ u16 mId;   // network object ID
     /* 0x002 */ u8 unk2[2];

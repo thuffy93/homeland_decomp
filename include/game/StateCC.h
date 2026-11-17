@@ -60,10 +60,16 @@ public:
     ActionTarget();                                // CAbio_3.cpp
     ActionTarget& operator=(const ActionTarget& o); // CCreature.cpp
     void Apply(CCreature* actor, int frame, const ActionParam* param); // CAbio_2.cpp
+    u16 GetId() const { return mId; }
 
     /* 0x00 */ u8 unk0[4];
     /* 0x04 */ u16 mId;
-    /* 0x06 */ u8 unk6[0x16];
+    /* 0x06 */ u8 mFlags;
+    /* 0x07 */ u8 unk7;
+    /* 0x08 */ s8 mHasFacing;
+    /* 0x09 */ u8 unk9[3];
+    /* 0x0C */ f32 mFacing;
+    /* 0x10 */ u8 unk10[0xC];
 };
 
 #define HANG() while (true) {}
