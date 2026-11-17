@@ -12,8 +12,8 @@ public:
     virtual u8 IsConnected();
     virtual void Connect(int a, int b, const char* host, int d);
     virtual void OnError(int code);
-    virtual void Unk20();
-    virtual void Unk24();
+    virtual void SetDisconnectCallback(void* ctx, void* cb);
+    virtual void ClearDisconnectCallback();
     virtual void Init();
 
     /* 0x018 */ u8 unk18[4];

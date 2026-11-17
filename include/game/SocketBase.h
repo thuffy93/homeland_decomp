@@ -12,7 +12,9 @@ public:
 
     /* 0x0 */ u8 unk0[2];
     /* 0x2 */ u8 mFlags; // 0x20: error shown, 0x40: closed
-    /* 0x3 */ u8 unk3[0x129];
+    /* 0x003 */ u8 unk3[0x126];
+    /* 0x129 */ u8 unk129;
+    /* 0x12A */ s16 mTimer; // frames since it was shown
 };
 
 // "Please wait" frame shown while a network operation is pending.
@@ -47,8 +49,9 @@ public:
     virtual u8 IsConnected() = 0;
     virtual void Connect(int a, int b, const char* host, int d) = 0;
     virtual void OnError(int code) = 0;
-    virtual void Unk20() = 0;
-    virtual void Unk24() = 0;
+    // Called as cb(ctx, errorCode, flag) when the connection drops.
+    virtual void SetDisconnectCallback(void* ctx, void* cb) = 0;
+    virtual void ClearDisconnectCallback() = 0;
 
     void ConnectTo(int a, int b, u32 ip, int d);
     void ConnectToAlt(int a, int b, u32 ip, int d);
