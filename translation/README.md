@@ -1,6 +1,6 @@
 # Translation data
 
-Work-in-progress English text for Homeland. The tools that apply it are described in [docs/translation.md](../docs/translation.md).
+English text for Homeland. To build the English disc, run `tools/build_english.py OUT.iso`, which applies everything below. The details are in [docs/translation.md](../docs/translation.md).
 
 - `scripts.tsv`: CNDY script text, with columns `script`, `offset`, `text`. Offsets are those in the original GHEE91 (r3) disc; the file only lists strings that differ from it.
   - Apply it with `tools/cndy.py insert translation/scripts.tsv OUT/ --iso ISO`.
