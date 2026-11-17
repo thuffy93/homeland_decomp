@@ -5,6 +5,7 @@
 #include "game/SocketBase.h"
 #include "game/SocketMS.h"
 #include "game/NetMessage.h"
+#include "game/MsConnect.h"
 
 // --- mps server library (server mtStreamOutputBuffer.cpp; placeholder names) ---
 
@@ -224,6 +225,30 @@ public:
     /* 0x1C8 */ int mConnecting;
     /* 0x1CC */ int mError;
     /* 0x1D0 */ u8 unk1D0[8];
+};
+
+// Publishes the host's world (server SSocketMS_3.cpp; placeholder name):
+// runs the session sequence, registers the world with 0x2001 and reports
+// 0 (published) or 1 (failed). Used by SModeStateServerWorldCreate and
+// SModeStateWorldContinue.
+class WorldPublisher {
+public:
+    WorldPublisher(SSocketMS* socket, ISocketMS* ms);
+    void Publish(void* ctx, void (*cb)(void*, int), const MsWorldRecord* world, int resumed);
+    void Update();
+    static void OnSessionReady(WorldPublisher* self, int result);
+    static void OnRegistered(WorldPublisher* self, int result);
+    static void OnDisconnected(WorldPublisher* self, int code, u8 flag);
+    void OnPublished();
+    void OnFailed();
+
+    /* 0x000 */ MsConnect mSession;
+    /* 0x090 */ SSocketMS* mSocket;
+    /* 0x094 */ int mState;
+    /* 0x098 */ void* mCtx;
+    /* 0x09C */ void (*mCb)(void*, int);
+    /* 0x0A0 */ MsWorldRecord mWorld;
+    /* 0x120 */ int mResumed;
 };
 
 #endif
