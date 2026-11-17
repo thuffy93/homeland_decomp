@@ -88,10 +88,26 @@ These units are compiled from source and match byte-for-byte, code and data. The
 | `dolphin/dsp/dsp.c` | 0x1C0 | 7 |
 | `dolphin/dsp/dsp_debug.c` | 0x50 | 1 |
 | `dolphin/dsp/dsp_task.c` | 0x884 | 5 |
+| `dolphin/card/CARDBios.c` | 0x15A8 | 28 |
+| `dolphin/card/CARDUnlock.c` | 0x1260 | 6 |
+| `dolphin/card/CARDRdwr.c` | 0x290 | 4 |
+| `dolphin/card/CARDBlock.c` | 0x404 | 6 |
+| `dolphin/card/CARDDir.c` | 0x264 | 4 |
+| `dolphin/card/CARDCheck.c` | 0xF3C | 7 |
+| `dolphin/card/CARDMount.c` | 0xABC | 7 |
+| `dolphin/card/CARDFormat.c` | 0x7E4 | 3 |
+| `dolphin/card/CARDOpen.c` | 0x6F0 | 9 |
+| `dolphin/card/CARDCreate.c` | 0x350 | 2 |
+| `dolphin/card/CARDRead.c` | 0x42C | 3 |
+| `dolphin/card/CARDWrite.c` | 0x334 | 3 |
+| `dolphin/card/CARDDelete.c` | 0x1FC | 3 |
+| `dolphin/card/CARDStat.c` | 0x480 | 3 |
+| `dolphin/card/CARDStatEx.c` | 0x340 | 2 |
+| `dolphin/card/CARDNet.c` | 0x1E8 | 3 |
 | `dolphin/amcstubs/AmcExi2Stubs.c` | 0x30 | 8 |
 | `dolphin/odenotstub/odenotstub.c` | 0x8 | 1 |
 
-The flags are in `cflags_dolphin` in `configure.py` and copy TTYD's SDK flags. The functions that are missing here (for example `PPCMfwpar`, `VIGetRetraceCount` and `SIProbe`) are dead-stripped by the linker. The data symbols in `symbols.txt` for these units were renamed to the names in the linked ELF.
+The flags are in `cflags_dolphin` in `configure.py` and copy TTYD's SDK flags; card adds `-char signed`, as TTYD does. The functions that are missing here (for example `PPCMfwpar`, `VIGetRetraceCount` and `SIProbe`) are dead-stripped by the linker. The data symbols in `symbols.txt` for these units were renamed to the names in the linked ELF.
 
 Compiling the sources settled two names that the majority vote got wrong or left open: 8005D960 is `ARQReset` and 8005DC50 is `DSPCancelTask` (not `DSPAssertInt`, which is dead-stripped here).
 

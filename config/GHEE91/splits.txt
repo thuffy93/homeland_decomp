@@ -1513,6 +1513,62 @@ dolphin/dsp/dsp_task.c:
 	.data       start:0x80174F68 end:0x801750A8
 	.sbss       start:0x804D8978 end:0x804D8990
 
+dolphin/card/CARDBios.c:
+	.text       start:0x8005E564 end:0x8005FB0C
+	.data       start:0x801750A8 end:0x80175100
+	.bss        start:0x80487C08 end:0x80487E48
+	.sdata      start:0x804D69F0 end:0x804D69F8
+	.sbss       start:0x804D8990 end:0x804D8998
+
+dolphin/card/CARDUnlock.c:
+	.text       start:0x8005FB0C end:0x80060D6C
+	.data       start:0x80175100 end:0x80175260
+	.sdata      start:0x804D69F8 end:0x804D6A00
+
+dolphin/card/CARDRdwr.c:
+	.text       start:0x80060D6C end:0x80060FFC
+
+dolphin/card/CARDBlock.c:
+	.text       start:0x80060FFC end:0x80061400
+
+dolphin/card/CARDDir.c:
+	.text       start:0x80061400 end:0x80061664
+
+dolphin/card/CARDCheck.c:
+	.text       start:0x80061664 end:0x800625A0
+
+dolphin/card/CARDMount.c:
+	.text       start:0x800625A0 end:0x8006305C
+	.data       start:0x80175260 end:0x801752A0
+
+dolphin/card/CARDFormat.c:
+	.text       start:0x8006305C end:0x80063840
+
+dolphin/card/CARDOpen.c:
+	.text       start:0x80063840 end:0x80063F30
+
+dolphin/card/CARDCreate.c:
+	.text       start:0x80063F30 end:0x80064280
+
+dolphin/card/CARDRead.c:
+	.text       start:0x80064280 end:0x800646AC
+
+dolphin/card/CARDWrite.c:
+	.text       start:0x800646AC end:0x800649E0
+
+dolphin/card/CARDDelete.c:
+	.text       start:0x800649E0 end:0x80064BDC
+
+dolphin/card/CARDStat.c:
+	.text       start:0x80064BDC end:0x8006505C
+
+dolphin/card/CARDStatEx.c:
+	.text       start:0x8006505C end:0x8006539C
+
+dolphin/card/CARDNet.c:
+	.text       start:0x8006539C end:0x80065584
+	.sdata      start:0x804D6A00 end:0x804D6A08
+
 dolphin/amcstubs/AmcExi2Stubs.c:
 	.text       start:0x8006CDC8 end:0x8006CDF8
 

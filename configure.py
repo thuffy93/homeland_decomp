@@ -458,6 +458,28 @@ config.libs += [
         ["-i src/dolphin/dsp"],
     ),
     DolphinLib(
+        "card",
+        [
+            Object(Matching, "dolphin/card/CARDBios.c"),
+            Object(Matching, "dolphin/card/CARDUnlock.c"),
+            Object(Matching, "dolphin/card/CARDRdwr.c"),
+            Object(Matching, "dolphin/card/CARDBlock.c"),
+            Object(Matching, "dolphin/card/CARDDir.c"),
+            Object(Matching, "dolphin/card/CARDCheck.c"),
+            Object(Matching, "dolphin/card/CARDMount.c"),
+            Object(Matching, "dolphin/card/CARDFormat.c"),
+            Object(Matching, "dolphin/card/CARDOpen.c"),
+            Object(Matching, "dolphin/card/CARDCreate.c"),
+            Object(Matching, "dolphin/card/CARDRead.c"),
+            Object(Matching, "dolphin/card/CARDWrite.c"),
+            Object(Matching, "dolphin/card/CARDDelete.c"),
+            Object(Matching, "dolphin/card/CARDStat.c"),
+            Object(Matching, "dolphin/card/CARDStatEx.c"),
+            Object(Matching, "dolphin/card/CARDNet.c"),
+        ],
+        ["-char signed", "-i src/dolphin", "-i src/dolphin/card", "-i src/dolphin/os"],
+    ),
+    DolphinLib(
         "amcstubs",
         [
             Object(Matching, "dolphin/amcstubs/AmcExi2Stubs.c"),
