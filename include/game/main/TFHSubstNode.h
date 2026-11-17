@@ -173,7 +173,7 @@ public:
 TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintAim, TFHNodeConstraintAim, int kind = 0; if (mTarget != 0) kind = 2; return kind;)
 TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintChild, TFHNodeConstraintChild, int kind = 0; if (mTarget != 0) kind = 4; return kind;)
 TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintOrient, TFHNodeConstraintOrient, int kind = 0; if (mTarget != 0) kind = 2; return kind;)
-TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintPoint, TFHNodeConstraintPoint, return mTarget != 0;)
+TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintPoint, TFHNodeConstraintPoint, return mTarget != 0 ? 1 : 0;)
 TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintScale, TFHNodeConstraintScale, int kind = 0; if (mTarget != 0) kind = 3; return kind;)
 
 // Substances of the object nodes. Placeholder layouts.
