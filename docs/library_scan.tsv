@@ -1,0 +1,113 @@
+our_module	our_addr	size	name	unit	matched_in	note
+main	0x80017894	0x20	DLAddFront	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
+main	0x800178B4	0x34	DLExtract	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
+main	0x800178E8	0xAC	DLInsert	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
+main	0x80017994	0x8	OSReferentSize?	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	GUESS: variant (lwz -0x18), 0.80
+main	0x8001799C	0xEC	OSAllocFromHeap	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
+main	0x80017A88	0xCC	OSAllocFromHeap variant?	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	GUESS: game-modified alloc w/ 0x40 split, 0.80; called from unk_80017D84
+main	0x80017B54	0x5C	OSFreeToHeap	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
+main	0x80017BB0	0x10	OSSetCurrentHeap	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
+main	0x80017BC0	0x70	OSInitAlloc	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
+main	0x80017C30	0x74	OSCreateHeap	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
+main	0x8002D390	0x110	LoadSheet	game/unk_8002D31C (Font.cpp)	dolsdk2004 src/demo/DEMOPuts.c	GUESS: 0.94; rest of unit is game ROM-font code, only this helper copied
+start	0x7DC4	0x614	_readTree	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.84 (version diff)
+start	0x83D8	0x60	getByte	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	1.00
+start	0x8438	0x40	getBit	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	1.00
+start	0x8478	0x70	readTree	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.89 (version diff)
+start	0x84E8	0x2BC	Ipic_BasisNumDec	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.98
+start	0x87A4	0x1D8	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.37); 1.5-only or heavily changed
+start	0x897C	0x3A0	MakeNest	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	1.00
+start	0x8D1C	0x118	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.14); 1.5-only or heavily changed
+start	0x8E34	0x1B0	WeightImBlock	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	1.00
+start	0x8FE4	0x228	IntraAotBlock	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.89 (version diff)
+start	0x920C	0x278	GetAotSum	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.90 (version diff)
+start	0x9484	0x2A0	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.15); 1.5-only or heavily changed
+start	0x9724	0x308	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.11); 1.5-only or heavily changed
+start	0x9A2C	0x144	IpicBlockDec	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.96
+start	0x9B70	0xDC	IpicLineDec	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	1.00
+start	0x9C4C	0xF4	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.62); 1.5-only or heavily changed
+start	0x9D40	0x24	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.38); 1.5-only or heavily changed
+start	0x9D64	0x124	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.09); 1.5-only or heavily changed
+start	0x9E88	0x114	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.05); 1.5-only or heavily changed
+start	0x9F9C	0x174	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.07); 1.5-only or heavily changed
+start	0xA110	0x3F4	decode_PB_cc	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	1.00
+start	0xA504	0x6A8	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.38); 1.5-only or heavily changed
+start	0xABAC	0x278	GetAotSum	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	1.00
+start	0xAE24	0x3EC	ReadBasisNibble	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.92 (version diff)
+start	0xB210	0x18C	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.16); 1.5-only or heavily changed
+start	0xB39C	0x208	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.56); 1.5-only or heavily changed
+start	0xB5A4	0x1B0	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.54); 1.5-only or heavily changed
+start	0xB754	0x5C8	spread_PB_descMap	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.88 (version diff)
+start	0xBD1C	0x5F4	?	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	GUESS: unmatched decoder fn (best 0.48); 1.5-only or heavily changed
+start	0xC310	0x224	HVQM4InitDecoder	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.91 (version diff)
+start	0xC534	0x24	HVQM4InitSeqObj	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	1.00
+start	0xC558	0x68	HVQM4BuffSize	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.98
+start	0xC5C0	0x6C4	HVQM4SetBuffer	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.76 (version diff)
+start	0xCC84	0x454	HVQM4DecodeIpic	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.98
+start	0xD0D8	0x24	HVQM4DecodePpic	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	1.00
+start	0xD0FC	0x488	HVQM4DecodeBpic	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.98
+start	0xD584	0x224	?	HVQM4DecSnd/Adpcm/Pcm16/Adp8x (hvqm4decsnd)	lsw1-decomp src/dolphin/hvqm4	GUESS: 0.62 best=fn_80189934
+start	0xD7A8	0x260	?	HVQM4DecSnd/Adpcm/Pcm16/Adp8x (hvqm4decsnd)	lsw1-decomp src/dolphin/hvqm4	GUESS: 0.79 best=fn_80189B30
+start	0xDA08	0xC0	?	HVQM4DecSnd/Adpcm/Pcm16/Adp8x (hvqm4decsnd)	lsw1-decomp src/dolphin/hvqm4	GUESS: 0.64 best=HVQM4DecodePcm16Ch2
+start	0xDAC8	0xE8	?	HVQM4DecSnd/Adpcm/Pcm16/Adp8x (hvqm4decsnd)	lsw1-decomp src/dolphin/hvqm4	GUESS: 0.60 best=HVQM4DecodePcm16Ch2
+start	0xDBB0	0xF8	?	HVQM4DecSnd/Adpcm/Pcm16/Adp8x (hvqm4decsnd)	lsw1-decomp src/dolphin/hvqm4	GUESS: 0.77 best=fn_80189FFC
+start	0xDCA8	0x58	HVQM4DecSoundCreate	HVQM4DecSnd/Adpcm/Pcm16/Adp8x (hvqm4decsnd)	lsw1-decomp src/dolphin/hvqm4	GUESS: 0.88 best=HVQM4DecSoundCreate
+start	0xDD00	0x34	HVQM4DecSoundClose	HVQM4DecSnd/Adpcm/Pcm16/Adp8x (hvqm4decsnd)	lsw1-decomp src/dolphin/hvqm4	GUESS: 0.89 best=HVQM4DecSoundClose
+start	0xDD34	0x154	HVQM4DecSoundDecode	HVQM4DecSnd/Adpcm/Pcm16/Adp8x (hvqm4decsnd)	lsw1-decomp src/dolphin/hvqm4	GUESS: 0.88 best=HVQM4DecSoundDecode
+start	0xDE88	0xB4	fn_1_DE88 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xDF3C	0x2C	fn_1_DF3C -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xDF68	0x1C	fn_1_DF68 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xDF84	0x254	fn_1_DF84 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xE1D8	0x19C	fn_1_E1D8 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xE374	0x1BC	fn_1_E374 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xE530	0x458	fn_1_E530 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xE988	0x3B8	fn_1_E988 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xED40	0x144	fn_1_ED40 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xEE84	0x5A4	fn_1_EE84 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF428	0x8	fn_1_F428 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF430	0x8C	fn_1_F430 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF4BC	0x28	fn_1_F4BC -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF4E4	0x8	fn_1_F4E4 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF4EC	0x8	fn_1_F4EC -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF4F4	0x8	fn_1_F4F4 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF4FC	0x8	fn_1_F4FC -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF504	0x8	fn_1_F504 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF50C	0xEC	fn_1_F50C -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF5F8	0x8	fn_1_F5F8 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF600	0x8	fn_1_F600 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF608	0x24	?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	trivial stub similarity 0.94, ignore
+start	0xF62C	0xE0	fn_1_F62C -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF70C	0xC	fn_1_F70C -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF718	0x10	fn_1_F718 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF728	0x14	fn_1_F728 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF73C	0x10C	fn_1_F73C -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF848	0x24	?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	trivial stub similarity 0.94, ignore
+start	0xF86C	0x68	fn_1_F86C -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF8D4	0x70	fn_1_F8D4 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF944	0x74	fn_1_F944 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xF9B8	0x7C	fn_1_F9B8 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xFA34	0x38	fn_1_FA34 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xFA6C	0x8	fn_1_FA6C -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xFA74	0x14C	fn_1_FA74 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xFBC0	0x24	?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	trivial stub similarity 0.94, ignore
+start	0xFBE4	0x6C	fn_1_FBE4 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xFC50	0xD4	fn_1_FC50 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xFD24	0x74	fn_1_FD24 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xFD98	0x7C	fn_1_FD98 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xFE14	0x38	fn_1_FE14 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xFE4C	0x8	fn_1_FE4C -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xFE54	0x10	fn_1_FE54 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xFE64	0x1A0	fn_1_FE64 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0x10004	0x94	fn_1_10004 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0x10098	0x324	fn_1_10098 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0x103BC	0x154	fn_1_103BC -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0x10510	0xA8	fn_1_10510 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0x105B8	0x40C	fn_1_105B8 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0x109C4	0x1B0	fn_1_109C4 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0x10B74	0x8	fn_1_10B74 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0x10B7C	0x20	?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	trivial stub similarity 1.00, ignore
+start	0x10B9C	0x10	fn_1_10B9C -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0x10BAC	0x28	fn_1_10BAC -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0x10BD4	0x28	fn_1_10BD4 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0x10BFC	0x2C	fn_1_10BFC -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0x10C28	0x2C	fn_1_10C28 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source

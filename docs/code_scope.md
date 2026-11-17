@@ -43,6 +43,21 @@ Later translation builds (r19+, Discord only) rely on Gecko codes at runtime. Th
 - The SDK should mostly come from a 2004-era SDK decomp. Expect minor revision diffs.
 - AVE-TCP, MDM and ETH (~256 KB) have no public matching source.
 
+## Library code inside the game ranges
+
+A scan on 2026-11-17 compared these ranges against 18 reference symbol maps. It also compiled all of dolsdk2004 with both the game's flags and the SDK's flags and compared masked opcodes. The results are in [`library_scan.tsv`](library_scan.tsv), with guesses marked `GUESS`.
+
+- **`OSAlloc` in main, 0x80017894–0x80017CA4 (10 functions).**
+  - 8 are an exact match to dolsdk2004 `os/OSAlloc.c` built with the **game's** flags (GC/2.6, `-O4,s`).
+  - 2 are modified variants used only by `unk_80017D84`.
+  - The current split probably needs a boundary at 0x80017CA4.
+- **HVQM4 in `start.rel` (`unk_007DC4`, 0x7DC4–0x10C54).**
+  - **Decoder** (`hvqm4dec.c`, 0x7DC4–0xD584, 36 functions, 22 KB): sources exist in SomeJakeGuy/lm-decomp `libs/hvqm4` (from Pikmin 1) and lsw1-decomp. 14 functions (6.9 KB) match with GC/2.6 and SDK flags (`-O4,p`), and 8 more are close. The rest are probably HVQM4 1.5 changes.
+  - **Sound decoders** (0xD584–0xDE88, 8 functions): probably lsw1-decomp's HVQM4DecSnd/Adpcm/Pcm16. These names are guesses.
+  - **Player** (`HVQM4PlayerEx.c`, 0xDE88–0x10C54, ~11 KB): no usable source.
+- **Minor:** `Font.cpp` (`unk_8002D31C`) contains a near-copy of DEMOPuts `LoadSheet` (0x8002D390).
+- **Nothing else.** The TFH* model/f-curve system and TCellArray are Chunsoft's own code. The alone, client and server RELs contain no library code.
+
 ## RELs
 
 - **Overlap:** alone is essentially client ∪ server. By unit name, alone shares 224 units with client and 227 with server. 29 units appear in all three.
