@@ -176,6 +176,16 @@ class Conn:
             self.send_msg(Out(0x170).u16(0).s32(0).u16(0).s32(0).b)
         elif mid == 0x104:
             self.log('  creation finished (client saved): next it should load the world')
+        elif mid == 0x109:
+            # Host StateClientLogin fn_4_727B4 (login state 2, once the client is
+            # ready): tells the others 0x1FC, attaches the player to the zone,
+            # then sends this client 0x2C2 (CZone fn_3_8260C: finish the login
+            # state -> game mode) and 0x2C3 u8 0 (fn_3_82644: asserts the game
+            # mode (id 11) is current, else the client hangs; 0 = fade in).
+            if not getattr(self, 'entered', False):
+                self.entered = True
+                self.send_msg(Out(0x2C2).b)
+                self.send_msg(Out(0x2C3).u8(0).b)
         elif mid == 0x108:
             self.send_msg(Out(0x16E).b)
 
