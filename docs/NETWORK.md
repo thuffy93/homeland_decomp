@@ -449,6 +449,15 @@ second Dolphin instance:
    then `0x2004` (two zero bytes), answered with `s8 0`.
 4. It stays connected, sending the `0x0002` keepalive every 5 s.
 
+Joining the hosted world from a second instance: the world appeared in
+the list next to the fake ones, and the client sent `0x2006` with the right
+world ID and token. The stub answered with the host's address and port
+9003, and the connection to the host failed (error 9989). Windows showed no
+listening socket on 9003: the host instance used Dolphin's built-in (HLE)
+broadband adapter, which did not expose the game's listening socket. The
+next step is a network mode that accepts incoming connections (TAP mode, a
+second PC or real hardware), not further master-server work.
+
 Error codes seen while getting here: **21000** (internal 1000, host name
 could not be resolved) and **9989** (10000 + AVE-TCP error -11, the
 connection broke; here because the 0x2009 reply pointed at a dead address).
@@ -457,8 +466,9 @@ library's negative codes (`fn_3_3308`).
 
 ## Open questions
 
-- Hosting through the stub (0x2001 registration from a real host, and a
-  client joining it on port 9003) is untested.
+- The world-host connection (port 9003) between two instances: blocked by
+  Dolphin's built-in adapter not accepting incoming connections (see
+  "Tested against the real client").
 - Login reply semantics (the meaning of the s32, the 16-byte block and the
   two strings), and the result codes the client accepts.
 - 0x2004, 0x2005, 0x2007-0x2009, 0x200F-0x2016, 0x201B and 0x701D: field
