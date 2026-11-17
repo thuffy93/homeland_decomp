@@ -1301,7 +1301,7 @@ UnitTestようよわいきのたて	UnitTest Weak Wood Shield	alone:5:0xf90 clie
 台風 男の子 黄緑	Typhoon Boy Yellow-Green	alone:5:0xac10 client:5:0x1c6e8 server:5:0x185b8
 台風 男の子 黄緑 小	Typhoon Boy Yellow-Green Small	alone:5:0xac24 client:5:0x1c6fc server:5:0x185cc
 台風 男の子 黄緑 やや小	Typhoon Boy Yellow-Green Smallish	alone:5:0xac38 client:5:0x1c710 server:5:0x185e0
-ジン	Djinn	alone:5:0xac50 client:5:0x1c728 server:5:0x185f8
+ジン	Jin	alone:5:0xac50 client:5:0x1c728 server:5:0x185f8
 台風 女の子	Typhoon Girl	alone:5:0xac58 client:5:0x1c730 server:5:0x18600
 台風 女の子 黄	Typhoon Girl Yellow	alone:5:0xac64 client:5:0x1c73c server:5:0x1860c
 粘土	Clay	alone:5:0xac74 client:5:0x1c74c server:5:0x1861c

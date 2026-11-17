@@ -1208,7 +1208,7 @@ script	offset	text
 14753	0x600d	\nIl's great wind\nis blowing!▼
 14753	0x6030	\nWe did our best!▼
 14753	0x604f	Not yet!▼
-14753	0x605c	\nI'll get stronger than Big\nBro Djinn and be the\nbest wind user ever!▼
+14753	0x605c	\nI'll get stronger than Big\nBro Jin and be the\nbest wind user ever!▼
 14753	0x60a3	We've gotta hurry and\nsave Big Bro Jin!▼
 14753	0x60d2	Who could make it all\nthe way to the\nWind God Stone...▼
 14753	0x6113	We can do it,\nI know it!▼
@@ -6207,3 +6207,3910 @@ script	offset	text
 05865	0x2fd	Say hi for me.▼
 05865	0x315	\nWell, I'm off.▼
 05865	0x32e	Luki
+00001	0x0	Friend has not been created.
+00001	0x19	Scenario counter up: after "Epilogue"
+02930	0x0	Sukezo
+02930	0x9	We can't pray to a\ncreepy mirror like this!▼
+02930	0x41	Before "Kids Caught", not in hideout
+02930	0x6b	Talked at an unexpected timing
+02930	0x8e	Who'd have thought that\nraggedy old mirror\nwas the real one...▼
+02930	0xce	\nW-▽
+02930	0xd4	 Well, I kinda had\na hunch all along!▼
+02930	0x101	God wasn't in the\ncave, was he?▼
+02930	0x12c	H-hey... c'mon!▽\n
+02930	0x13e	S-s-say something!▼
+02930	0x156	The Elder's always\nnagging us to read!\nSo annoying!▼
+02930	0x18f	\nWhat's fun about books\nthat are all words?\nI don't get it!▼
+02930	0x1ce	Everyone's here, but\nI still feel lonely...▼
+02930	0x1f9	\nWhy is that...?▼
+02930	0x20d	Roche
+02930	0x216	Bwoffo~!▼
+02930	0x225	\nFobufobufo~!▼
+02930	0x23d	Bufan! Bufuun!▼
+02930	0x254	Bufofo...▼
+02930	0x265	Bufooo!▼
+02930	0x272	Bwoffo...▼
+02930	0x27f	Bufofofofo!▼
+02930	0x296	Miel
+02930	0x29f	Stop ze prayer!\nNo good, no good-desu!▼
+02930	0x2c8	\nIt is ze scary mirror-desu!▼
+02930	0x2e5	I am so glad ze Elder\nis back to normal-desu!▼
+02930	0x318	\nBut ze monster\nmay come back\nagain-desu!▼
+02930	0x350	Somesing terrible was\nhappening in zis village-desu!▼
+02930	0x385	\nI will follow your\nexample and try\nmy best too-desu!▼
+02930	0x3c7	How about going to\nze Labyrinth-desu?▼
+02930	0x3ee	\nOf course, it is a secret\nfrom ze grown-ups-desu!▼
+02930	0x41e	Everyone has lost\ntheir pep-desu...▼
+02930	0x445	\nSomehow I feel\nlonely-desu...▼
+02930	0x466	Kiriko
+02930	0x46d	I don't know why, but\nI feel like we have to\nstop the prayer...▼
+02930	0x4b7	\nWhat about you? Doesn't\nthe mirror look weird?▼
+02930	0x4e8	I'm scared...▼
+02930	0x4fc	\nThat monster might\nmake everyone in the\nvillage weird again...▼
+02930	0x53f	I love this village\nand everyone in it\nsooo much!▼
+02930	0x572	\nSo I love you guys\nfor protecting it all\nsooo much too!▼
+02930	0x5ae	Us kids get scolded\nby grown-ups no matter\nwhat we do.▼
+02930	0x5ef	\nBut we really do\nthink about stuff,\nyou know!▼
+02930	0x628	It's like all my\nhappy feelings\nshriveled up...▼
+02930	0x664	\nI'm so, so scared...▼
+02930	0x680	Elder
+02930	0x68b	Don't get in my way!\nI'm busy right now!▼
+02930	0x6c0	\nIf I find those brats,\nthey're in for it!▼
+02930	0x6f1	You're STILL here?!▼
+02930	0x707	\nGet out of this\nvillage, now!▼
+02930	0x729	Seems we were living\nthe same stretch of time\nover and over, eh.▼
+02930	0x76e	\nAnd only the children\nnoticed, even if they\ndidn't know it...▼
+02930	0x7b5	\nWe put them through\nsuch a hard time.▼
+02930	0x7e1	Don't be scared anymore!▼
+02930	0x801	\nSeems we treated\nyou folks pretty\nterribly, didn't we.▼
+02930	0x842	\nPlease forgive us.▼
+02930	0x85f	I want those kids to\nread books too, but they\njust aren't interested.▼
+02930	0x8b0	\nWell, I'll think of\nsome way or other.▼
+02930	0x8dd	I don't know why, but my\nheart feels like it's\ndrying up. Awful feeling...▼
+02930	0x92c	\nAre you folks all right?▼
+02930	0x949	Goro
+02930	0x94e	Where the heck did\nthose brats run off to...?▼
+02930	0x97e	Those little rascals,\nmaking all this trouble...▼
+02930	0x9a4	I don't remember\na thing...▼
+02930	0x9c7	\nDid I do anything\nweird or anything?▼
+02930	0x9f0	To think my heart was\nbeing whittled away\nwithout me noticing...▼
+02930	0xa35	\nI'm really grateful to you\nand to the kids, too.\nThanks a bunch.▼
+02930	0xa7f	Those little pranksters!\nScribbling on the walls!\nWait till I catch 'em!▼
+02930	0xad0	\nWell, I guess kids are\nbetter off with a bit\nof spunk like that.▼
+02930	0xb0b	All of a sudden I feel\nkind of uneasy...▼
+02930	0xb32	\nAnd I've got no strength...▼
+02930	0xb4f	Mammo
+02930	0xb56	Something's fishy-mo...▼
+02930	0xb6b	\nI'm sure I heard\nPococha's voice\nsomewhere-mo!▼
+02930	0xba2	Nobody gets in the way of\nthe prayer, EVER-mo!▼
+02930	0xbd3	I don't know why, but\nI'm super duper\ntired-mo...▼
+02930	0xc0e	From now on, keep your\nheart strong so monsters\ncan't fool you-mo!▼
+02930	0xc5a	Lisa is such a klutz-mo!\nShe's always tripping\non the stairs-mo!▼
+02930	0xc98	\nBut Mona, on the other hand...▼
+02930	0xcb5	All of a sudden I just\nfeel like crying-mo...▼
+02930	0xce0	\nFor some reason I got\nall sad-mo...▼
+02930	0xd0c	A creepy-looking mirror.
+02930	0xd27	Go outside?
+02930	0xd39	Pococha isn't here
+02930	0xd4c	Luki isn't here
+02930	0xd6c	Hey, welcome!▽\n
+02930	0xd7f	Hang on a sec.▼
+02930	0xd95	\nWe're in the middle of\nsomething important.▼
+02930	0xdc2	Listen to the kids?
+02930	0xde5	So we snuck off\nwith the mirror!▼
+02930	0xe17	\nIf the praying keeps up...\nI'm not really sure, but...▽\n
+02930	0xe4a	something bad will happen!▼
+02930	0xe60	So that's why we\nswiped the mirror.▼
+02930	0xe94	\nAnyway, this mirror is\nbad news, I'm telling ya!▼
+02930	0xecb	Luki has not been created
+02930	0xee4	Hm? Who are you again?▽\n
+02930	0xef9	Oh well, whatever.\nJust hang on a sec.▼
+02930	0xf25	\nWe're talking about\nsomething important.▼
+02930	0xf50	Scenario counter up: after "Kids' Hideout"
+02930	0xf7e	Round 2: after "Kids' Hideout" (success)
+02930	0xfa1	Round 2: after "Kids' Hideout" (failure)
+02930	0xfc4	Sub-scenario counter bug croro_in_o_01.ame
+02930	0xff1	So what{FE:0F} do we do now?▼
+02930	0x100b	What are we gonna do?▼
+02930	0x1055	Let's hide it somewhere!▼
+02930	0x1073	Zat's right-desu!▼
+02930	0x1082	Ze prayer is absolutely\nno good-desu!
+02930	0x10a5	{FE:14}\nNo good, no good-desu!▼
+02930	0x10bb	Prayer?
+02930	0x10c9	They say God lives\nin the cave in\nthis village.▼
+03133	0x0	Elder
+03133	0xb	Don't get in my way!\nI'm busy right now!▼
+03133	0x40	\nIf I find those brats,\nthey're in for it!▼
+03133	0x74	You're STILL here?!▼
+03133	0x8a	\nGet out of this\nvillage, now!▼
+03133	0xac	Seems we were living\nthe same stretch of time\nover and over, eh.▼
+03133	0xf1	\nAnd only the children\nnoticed, even if they\ndidn't know it...▼
+03133	0x138	\nWe put them through\nsuch a hard time.▼
+03133	0x164	Don't be scared anymore!▼
+03133	0x184	\nSeems we treated\nyou folks pretty\nterribly, didn't we.▼
+03133	0x1c5	\nPlease forgive us.▼
+03133	0x1e2	I want those kids to\nread books too, but they\njust aren't interested.▼
+03133	0x233	\nWell, I'll think of\nsome way or other.▼
+03133	0x260	I don't know why, but my\nheart feels like it's\ndrying up. Awful feeling...▼
+03133	0x2af	\nAre you folks all right?▼
+03133	0x2cc	Go downstairs?
+03198	0x7	Nyuuuun
+03198	0x12	Nyubaaa!
+03198	0x24	Nyu?!
+03198	0x2d	Nya-what?
+03198	0x36	Nyanyai...
+03198	0x45	Nyanyai BAH!
+03198	0x57	Nyaooon!
+03198	0x66	Nyah!
+03198	0x6f	Ju?!
+03198	0x78	Jubaaa!
+03198	0x85	Jupaaa!
+03198	0x92	Jajai...
+03198	0xa1	Jujujuju...
+03198	0xb6	Life Reverse!
+03198	0xc7	Fubababa...
+03198	0xd6	Fubaa!
+03198	0xe1	Baah!
+03198	0xea	Bub bub bub...
+03198	0xfb	Bwah
+03198	0x102	Hahaha...
+03198	0x10f	Futile...
+03198	0x125	Come with me...
+03198	0x139	I won't hand her over...
+03198	0x148	My sweet Keel...
+03198	0x15c	Why do you interfere...
+03198	0x170	Hahahaha...
+03198	0x188	Round 2: after "Got Real Mirror" (success)
+03198	0x1af	It's empty now
+03198	0x1be	 found!
+03198	0x1cb	Guard
+03198	0x1ff	HEYYYYY!▼
+03198	0x210	\n...Um, did everybody\nkinda forget about me?▼
+03198	0x246	It's quiet here,\nand nice and cool. It's\nactually a great hideout!▼
+03198	0x282	What was I doing\ndown here...▼
+03198	0x2a3	\nI want to remember,\nbut my head just\nwon't work right...▼
+03198	0x2ef	Hey!
+03198	0x2f8	You can't just barge in\nhere and play around!▼
+03390	0x7	Nyuuuun
+03390	0x12	Nyubaaa!
+03390	0x24	Nyu?!
+03390	0x2d	Nya-what?
+03390	0x36	Nyanyai...
+03390	0x45	Nyanyai BAH!
+03390	0x57	Nyaooon!
+03390	0x66	Nyah!
+03390	0x6f	Ju?!
+03390	0x78	Jubaaa!
+03390	0x85	Jupaaa!
+03390	0x92	Jajai...
+03390	0xa1	Jujujuju...
+03390	0xb6	Life Reverse!
+03390	0xc7	Fubababa...
+03390	0xd6	Fubaa!
+03390	0xe1	Baah!
+03390	0xea	Bub bub bub...
+03390	0xfb	Bwah
+03390	0x102	Hahaha...
+03390	0x10f	Futile...
+03390	0x125	Come with me...
+03390	0x139	I won't hand her over...
+03390	0x148	My sweet Keel...
+03390	0x15c	Why do you interfere...
+03390	0x170	Hahahaha...
+03390	0x189	Luki has not been created.
+03390	0x1b4	Hey! Look!▼
+03390	0x1c4	\nAren't those the things that\ncame out of the mirror?!▼
+03390	0x217	I see...▼
+03390	0x226	\nSo you're the ones who've\nbeen sneaking around the\nvillage making trouble...▼
+03390	0x266	\nYou even twisted\nthe flow of time...▼
+03390	0x290	Fubaba...▼
+03390	0x29f	HUNGRY... BEAT YOU...\nTHEN EAT MORE HEARTS...\nFUBABABA...▼
+03390	0x2ec	Get real.▼
+03390	0x2fb	\nWe're not losing to you.▼
+03390	0x31a	Fubababa!▼
+03390	0x33a	Scenario counter up: after "Boss Battle A"
+03390	0x360	Boss event hook = OFF
+03390	0x3bf	Did you just hear something?▼
+03390	0x3df	\nDon't tell me...▽\n
+03390	0x3f2	Was that really God...?▼
+03390	0x40c	Nah, couldn't be.▼
+03390	0x419	Uru Ruins
+03580	0x0	Gyagya?!
+03580	0xd	Gya...o?
+03580	0x18	Gyao!
+03580	0x21	Gya-bye!
+03580	0x2e	Gyaaaaooo!
+03580	0x3f	Gyaa...
+03580	0x4a	Shh?!
+03580	0x53	Shh... shi?
+03580	0x5f	Shishi...
+03580	0x6a	Fssh!
+03580	0x73	Shashasha...
+03580	0x84	Shh-shh!
+03580	0x8f	Shiii!
+03580	0x117	Gih...
+03580	0x120	Gihaah!
+03580	0x12b	Bah!
+03580	0x132	Gibaaaah!
+03580	0x141	Frenzy Slash!
+03580	0x14e	Gyaah!
+03580	0x159	Whirlwind Cut!
+03580	0x168	Luki
+03580	0x16d	Bone Warrior
+03632	0x0	Jin
+03632	0x5	Why would the bracelet's\nowner have power and\nkeep it hidden...?▼
+03632	0x4e	Anyone in the Wind Clan\nshould be able to use\nthe power of wind.▼
+03632	0x90	\nBut without enough\nheart, the power just\nstops working.▼
+03632	0xcc	\nDon't give up, you two!▼
+03632	0xe7	Kururu▽
+03632	0xf0	 And Fuu...▼
+03632	0x102	\nSomewhere in this town\nis someone with power\ngreater than yours...▼
+03632	0x14d	\nFind them, and ask\nfor their help...▼
+03632	0x17d	Bow...▽
+03632	0x188	So it was you...▼
+03632	0x19d	\nPlease look after\nKururu and Fuu...▼
+03632	0x1c6	This town wasn't\ndead after all.▼
+03632	0x1ee	\nEveryone got their pride back.▼
+03632	0x210	\nAll thanks to you.▼
+03632	0x228	The way these kids are\ngrowing up is amazing.▼
+03632	0x25b	\nBut they've got a long way to go!▼
+03632	0x26e	I've got a terrible\nfeeling about this...▼
+03632	0x291	\nLike danger is closing\nin on the world...▼
+03632	0x2c7	Looks like wind power could move this.
+03632	0x2f3	Time:
+03632	0x2f8	 sec
+03632	0x2ff	It had no effect
+03632	0x311	Come back again, okay?▼
+03632	0x322	The time right now is
+03632	0x331	 seconds.▼
+03632	0x33c	\nEven while we're\nstanding here talking,\nthe clock's ticking.▼
+03632	0x378	Fuu
+03632	0x38d	Huh?▽
+03632	0x396	 Il's great wind\nreally stopped?!▼
+03632	0x3c6	\nIf Il's great wind\nhas stopped, then...▼
+03632	0x3f7	Something must have\nhappened at Wind Cape!▼
+03632	0x428	\nOh no! We've gotta go\nhelp Big Bro Jin!!▼
+03632	0x45f	Hey!★
+03632	0x468	▼\nFuu, you'll come\nwith us, right?▼■
+03632	0x496	I don't wanna...▽\n
+03632	0x4af	I don't wanna go\nto Wind Cape...▼
+03632	0x4d9	Fuu...▼
+03632	0x4e8	Luki
+03632	0x4ed	What a wimp.▼
+03632	0x52b	Don't worry about me.\nI'm totally fine now.▼
+03632	0x556	Hey...▼
+03632	0x561	\nYou really won't?▼
+03632	0x584	Why are you being\nsuch a mope, huh?▼
+03632	0x5b0	Oh, I get it. You're\nscared of Wind Cape, right?▼
+03632	0x5e0	I'm NOT scared!!▼
+03632	0x5f9	Then you're not confident?▼
+03632	0x613	I'm plenty confident!!▼
+03632	0x62c	Doesn't look like it~▼
+03632	0x646	Does too!▼
+03632	0x653	Does not!▼
+03632	0x660	Grrrrrrr!!▼
+03632	0x675	\nAnd my wind power\nis way better than\nKururu's, too!▼
+03632	0x6b2	Oh, really~?▼
+03632	0x6c3	\nSounds pretty fishy~▼
+03632	0x6dd	You're making fun of me!▼
+03632	0x6f7	Then Kururu, let's have a contest!▼
+03632	0x716	\nIf I win, nobody gets\nto say anything to me!▼
+03632	0x74e	And if Kururu wins?▼
+03632	0x764	I'll do whatever\nyou say.▼
+03632	0x787	\nI'm gonna win anyway, so\nyou two can team up\nfor all I care.▼
+03632	0x7d5	\nWhy don't you\ngive them a hand?▼
+03632	0x801	Really?▼
+03632	0x80c	\nYou'll help us?▼
+03632	0x824	Don't worry.▼
+03632	0x839	's mysterious\npower will make it a snap.▼
+03632	0x85f	Come on, let's start!▼
+03632	0x877	Ready?▽
+03632	0x882	 It's a race to\npush this rock!▼
+03632	0x8ad	\nGet the rock to the\nother side and you win!▼
+03632	0x8e2	\nYou two can work\ntogether, I don't mind!▼
+03632	0x91d	\nIf you wanna run away,\njust leave the shrine\nany time you like!▼
+03632	0x95e	\nGot it?▼
+03632	0x971	Geez...▽\n
+03632	0x97d	Listen properly...▼
+03632	0x997	\nGot it?▽
+03632	0x9a3	\nYou two can work\ntogether, I don't care.▼
+03632	0x9da	\nIf you wanna run away,\njust leave the shrine\nwhenever.▼
+03632	0xa17	Okay, I'll go first.▼
+03632	0xa34	\nReady...▽
+03632	0xa42	Go!{FE:1E}■
+03632	0xa51	First, push it left...▼
+03632	0xa71	It didn't budge
+03632	0xa84	Hey{FE:0A}\nit's not moving at all!▼
+03632	0xaa6	I-I'm better at\nsucking in than\nblowing out, okay?!▼
+03632	0xad7	Watch closely!{FE:0A}\nNow for the real thing.▼
+03632	0xb04	Wow, Fuu, you're\nso amazing!▼
+03632	0xb25	\nI can't suck in\nwind at all.▼
+03632	0xb47	Ahem!▼
+03632	0xb54	\nBut{FE:0A}\na contest is a contest.▽\n
+03632	0xb74	I won't go easy on you!▼
+03632	0xb8c	Rocks won't move\nunless you push them\nalong the rails.▼
+03632	0xbc6	Okay▽\n
+03632	0xbce	Almost at the goal▼
+03632	0xbe8	Fuu's time: 60 sec
+03632	0xc00	Huff, huff...▽\n
+03632	0xc10	How about that...▽\n
+03632	0xc26	Your turn...▼
+03632	0xc40	Scenario counter up: after "Scaredy Fuu"
+03632	0xc80	Hehe! Pleasure doing business.▼
+03632	0xc98	\nNow let's get right\nto the contest!▼
+03632	0xcc0	Ready...▽
+03632	0xcc9	 Go!▼
+03632	0xcd7	What{FE:05}\ngiving up already?{FE:05}★
+03632	0xcfd	Running away?▼
+03632	0xd0c	Then I win\nthis round!{FE:05}★
+03632	0xd41	Goooal!
+03632	0xd4e	Time:
+03632	0xd57	 seconds▼
+03632	0xd60	I give up...▽\n
+03632	0xd70	I lose...▼
+03632	0xd88	\nA promise is a promise!▼
+03632	0xda3	\nI'll go with you\nto Wind Cape!▼
+03632	0xdc9	Fuu!▼
+03632	0xdd6	■\nMy little puffs\nof wind power...▼
+03632	0xe02	\nAnd Fuu's sucking-in\nwind power...▼
+03632	0xe2a	\nWe'll be okay!\nWe can do this!▼
+03632	0xe54	Scenario counter up: after "Kururu & Fuu Join"
+03632	0xe88	Looks like I win...▼
+03632	0xea4	\nDon't make that face.▽\n
+03632	0xebe	I'll take you on\nany time...▼
+03632	0xee9	\nBut it'll cost you a\nfee of 1 Squad Card\neach time!▼
+03632	0xf2b	Kururu
+03632	0xf32	Bow
+03632	0xf37	Big Rock Left
+03632	0xf42	Scenario counter up: after "Found Bow"
+03632	0xf68	Big Rock Right
+03632	0xfa2	This...▽
+03632	0xfad	Did you drop it?▼
+03632	0xfd0	Please!▽
+03632	0xfdd	 We need you\nto help us!▼
+03632	0x1008	Why do you use wind\npower for the sake of\ngrown-ups like that?▼
+03632	0x1056	\nI won't...▼
+03632	0x106b	\nNot for grown-ups who\nonly think about\nslacking off...▼
+03632	0x10b2	That's not it...▼
+03632	0x10c1	We're not using wind\npower for the\ngrown-ups.▼
+03632	0x1104	\nWe just want to try hard\nto beat our weak selves.▼
+03632	0x113c	That's right.▽
+03632	0x1147	Grown-ups have\nnothing to do with us.▼
+03632	0x1174	I made up my mind.▼
+03632	0x118a	\nI'm gonna try hard so I\ncan keep smiling\nfrom now on.▼
+03632	0x11c7	\nIt's a little scary now,\nbut if I can smile forever\nand ever, I can do it.▼
+03632	0x1214	You guys are strong.▼
+03632	0x122c	Stronger than me, blaming\ngrown-ups and getting blown\naround by a coward's wind.▼
+03632	0x126e	Bow...▼
+03632	0x127d	I want to get stronger.▼
+03632	0x1297	\nStronger than anyone.▼
+03632	0x12a7	And to do that, I'll\nhave to beat you guys.▼
+03632	0x12dd	Heh heh...▼
+03632	0x12e8	We're not gonna lose. No way.▼
+03632	0x1304	Scenario counter up: after "Third Ally"
+03632	0x132c	We need to hurry\nto Wind Cape...▼
+03632	0x1353	What's wrong?▼
+03668	0x0	Jin
+03668	0x5	Why would the bracelet's\nowner have power and\nkeep it hidden...?▼
+03668	0x4e	Anyone in the Wind Clan\nshould be able to use\nthe power of wind.▼
+03668	0x90	\nBut without enough\nheart, the power just\nstops working.▼
+03668	0xcc	\nDon't give up, you two!▼
+03668	0xe7	Kururu▽
+03668	0xf0	 And Fuu...▼
+03668	0x102	\nSomewhere in this town\nis someone with power\ngreater than yours...▼
+03668	0x14d	\nFind them, and ask\nfor their help...▼
+03668	0x17d	Bow...▽
+03668	0x188	So it was you...▼
+03668	0x19d	\nPlease look after\nKururu and Fuu...▼
+03668	0x1c6	This town wasn't\ndead after all.▼
+03668	0x1ee	\nEveryone got their pride back.▼
+03668	0x210	\nAll thanks to you.▼
+03668	0x228	The way these kids are\ngrowing up is amazing.▼
+03668	0x25b	\nBut they've got a long way to go!▼
+03668	0x26e	I've got a terrible\nfeeling about this...▼
+03668	0x291	\nLike danger is closing\nin on the world...▼
+03668	0x2c7	Byuu
+03668	0x2ce	Hm...?▼
+03668	0x2d9	\nI've seen it somewhere...▼
+03668	0x2f4	\nSomewhere real close, too...▼
+03668	0x313	One hop to the\nsouthern continent!▼
+03668	0x337	\nIl's Wings are right this way!▼
+03668	0x356	My son's running the\ncounter over there, so\nthanks{FE:0A} a{FE:0A} mil{FE:0A}lion!!▼
+03668	0x39e	I never imagined the day\nIl's great wind would\nstop...▼
+03668	0x3e3	\nWhat are we\nsupposed to do now...▼
+03668	0x407	At a time like this,\nwhere in the world\ndid Bow run off to...▼
+03668	0x44d	We made fun of the kids,\nbut the real fools\nwere us grown-ups.▼
+03668	0x494	\nWho'd have thought the\nwind would stop...▼
+03668	0x4bf	What?!▽\n
+03668	0x4d1	Il's great wind is dying?!\nWhat in the world?!▼
+03668	0x509	\nArgh!! That's it!!\nI'll see it with my\nown eyes, THEN think!!▼
+03668	0x540	When you're ready,\nstep inside the circle.▼
+03668	0x56f	Wahaha!▼
+03668	0x57a	\nBack already?!\nYou're welcome any time!▼
+03668	0x5b3	Il's great wind?▽\n
+03668	0x5c5	Running great.\nCouldn't be better.▼
+03668	0x5eb	\nI had a partner, long ago.\nI'm gonna work hard\nenough for both of us.▼
+03668	0x63a	It's not that I don't want to try...▼
+03668	0x65a	\nI just feel like\nthrowing it all away...▼
+03668	0x68d	\nDarn it! What's wrong with me!▼
+03668	0x6ae	Ken
+03668	0x6b5	Huh? I feel like I've\nseen it... or maybe not...▼
+03668	0x6e3	Byuu and his bragging\nsure are a pain.▼
+03668	0x712	\nHe always tells the\nsame old stories.▼
+03668	0x747	Pathetic...▼
+03668	0x758	\nJust because we've got no\nwind power, we can't do\na thing at a time like this...▼
+03668	0x79e	At least Jin is safe,\nbut...▽\n
+03668	0x7d3	What do we do now...▼
+03668	0x7f1	Il's great wind?!▼
+03668	0x808	\nI see...▽
+03668	0x816	Now I get it.▽\n
+03668	0x829	The great wind isn't fading\nbecause of some monster.▼
+03668	0x865	\nIt's because our hearts\nforgot what's important\nand got weak...▼
+03668	0x8ac	We really had forgotten\nwhat matters most,\nhuh.▼
+03668	0x8e8	\nThanks for helping\nus remember.▼
+03668	0x90d	Byuu had a partner\nlong ago, but he died\nin an accident...▼
+03668	0x952	\nEver since, Byuu's been\nforcing himself to act cheerful...▼
+03668	0x98d	\nBut not anymore.\nLooks like he's finally\nback to his old self...▼
+03668	0x9d7	\nTch... Drank too much.\nMy eyes are sweating...▼
+03668	0xa05	I thought a drink\nwould calm me down...▼
+03668	0xa30	\nBut this gloomy\nfeeling...▽
+03668	0xa54	 doesn't seem to\nbe my imagination...▼
+03668	0xa75	Harry
+03668	0xa7c	Huh? There's only 1, right?▼
+03668	0xa8e	\nI'm fine, I'm seeing\njust fine, I tell ya!▼
+03668	0xaba	Huh? That's not what you meant?▼
+03668	0xada	Pwah! The best!▼
+03668	0xaf2	\nWhat is? Why, my life!▼
+03668	0xb12	When I was a kid,\nI could use wind\npower just fine...▼
+03668	0xb51	\nWhy can't I\ndo it anymore...▼
+03668	0xb81	Have we really\nlost our\nwind power...?▼
+03668	0xbbb	I see...▽
+03668	0xbc8	Just as I thought...▼
+03668	0xbd9	\nWe never should have\nleft it all to Jin.▼
+03668	0xc10	\nI'm going too...▽
+03668	0xc23	 I'm part of the\nWind Clan, too...▼
+03668	0xc4a	What we should really fear\nisn't losing\nIl's great wind.▼
+03668	0xc95	\nIt's us no longer\nbeing ourselves.▼
+03668	0xcc7	Since then, I've been\ncareful not to drink too much.▼
+03668	0xcf0	\nIf I can't use wind\npower when it counts,\nI'm no good at all.▼
+03668	0xd31	Must've had too much...▼
+03668	0xd4a	\nIt's like a pair of\nyellow eyes is\nglaring at me...▼
+03668	0xd82	Ida
+03668	0xd89	Looking for the owner?▼
+03668	0xda5	\nSorry, I never really paid\nattention, so I dunno.▼
+03668	0xdd9	Us Wind Clan folks do\na ritual called the\nWind God Rite. Didja know?▼
+03668	0xe26	\nWe use wind power\nto head for Wind Cape.▼
+03668	0xe5e	\nThe way to Wind Cape\nis south of the\nplaza.▼
+03668	0xe9b	Il's great wind stopped?\nWhat in the world\nhappened?▼
+03668	0xedb	\nThis time, I don't\nhave a very good\nfeeling about it.▼
+03668	0xf0e	Is it true there's a\nmonster at Wind Cape?▼
+03668	0xf42	\nWhy would a monster\nmove into a place like that?▼
+03668	0xf77	So something really\nwas wrong.▼
+03668	0xfa2	\nLooks like we caused\nyou folks a lot of\ntrouble, too.▼
+03668	0xfdd	\nSorry about that. From\nhere on, it's our turn.▼
+03668	0x1011	Don't rush, don't fuss,\njust have fun with it.▼
+03668	0x103e	\nJust don't lose sight\nof yourself, okay?▽
+03668	0x106e	Right!▼
+03668	0x1075	That Jin sure\nlooks out for people.▼
+03668	0x109c	\nNo, really, he's something.▼
+03668	0x10b9	My body won't move\nthe way I want...▼
+03668	0x10e4	\nOr maybe the truth is,\nI don't want it to move...▼
+03668	0x111d	Top
+03668	0x1124	A bracelet, huh?▼
+03668	0x1133	\nHm? I feel like I've\nseen it somewhere...▼
+03668	0x1155	\nWas it the plaza...?▼
+03668	0x116f	Go to the Cape and\nyou'll find out what\nhappened to Il's great wind.▼
+03668	0x11b6	\nBut right now, Jin's the\nonly one with wind power.▼
+03668	0x11e8	\nWell, if we leave it\nto him, we'll be fine.▼
+03668	0x1216	This is terrible...▼
+03668	0x1229	\nJin...▼
+03668	0x1235	\nWhat on earth happened?▼
+03668	0x1254	Without our wind power,\nwe can't go\nto the Cape...▼
+03668	0x1293	\nWe leaned on Jin too much,\nand now we're paying for it...▼
+03668	0x12c8	I see...▼
+03668	0x12d5	\nAll right, I get it!▼
+03668	0x12ea	\nWe'll show 'em the\nWind Clan isn't just\nJin alone!▼
+03668	0x1329	After all this, the town\nof Illumina will revive.▼
+03668	0x135a	\nWe'll take back our pride\nas the Wind Clan, and be\none with the wind again.▼
+03668	0x13a7	Jin said we should patrol\nthe Wind God Stone.▼
+03668	0x13d8	\nEven if I said no, he'd\njust go alone, so I\ndecided to go too.▼
+03668	0x1420	Nothing seemed wrong\nwith the Wind God Stone...▼
+03668	0x144f	\nWhat now...?▼
+03668	0x1466	Tiron
+03668	0x146f	What a lovely bracelet.▼
+03668	0x1489	\nI feel I've seen it before,\nbut I just can't recall.▼
+03668	0x14c6	\nI'm sorry.▼
+03668	0x14d8	Lovely weather, isn't it?▼
+03668	0x14ec	\nBut Il's great wind seems\na little tired today.▼
+03668	0x1527	Do you know Wind Cape?▼
+03668	0x1543	\nThey say it's where Il's\ngreat wind is born.▼
+03668	0x1578	Il's great wind...\nWhy did it stop\nblowing, I wonder...▼
+03668	0x15ba	What? The great wind\nhas disappeared?▼
+03668	0x15e9	\nSo you're all going to\ncall it back? I see.▼
+03668	0x1618	\nI'll get ready right away.▼
+03668	0x1638	So the great wind left\nbecause the Wind God\nStone was dirty, hm?▼
+03668	0x1687	How refreshing!▼
+03668	0x16a0	\nIl's great wind looks\nhappy and full of energy.▼
+03668	0x16d4	Sniff, sniff...▼
+03668	0x16e3	\nFor some reason, I just\nfeel so sad...▼
+03668	0x1709	\nWhat has happened\nto me...?▼
+03668	0x172c	Furara
+03668	0x173c	\nHmm, I've never seen it.▼
+03668	0x1757	Lord Jin is going to\nWind Cape on behalf\nof the whole town.▼
+03668	0x17a0	\nHe's so dependable...\nSuch a wonderful man...▽
+03668	0x17cc	*Blush*▼
+03668	0x17d5	I'm so worried about Lord\nJin, who went to Wind Cape...▼
+03668	0x180d	\nBecause, you see... I...▽\n
+03668	0x1825	Oh my! I mustn't!▼
+03668	0x1843	Is Lord Jin's body\nall right, I wonder...▼
+03668	0x187a	\nTo think that strong,\nsturdy body of his\ngot hurt... But how...?▼
+03668	0x18c2	Huh?▽
+03668	0x18c9	 You need the power\nof the wind?▼
+03668	0x18ee	\nOh my... Could I\nreally do it...?▼
+03668	0x1915	\nNo...▼
+03668	0x1923	\nThis is no time\nfor second thoughts.▼
+03668	0x194e	\nI shall do it.▼
+03668	0x1967	You did it, darlings.▼
+03668	0x197a	\nThe brave sight of you\nyoung ones is burned\ninto my memory...▽
+03668	0x19c3	I've obtained a\nmarvelous scent.▼
+03668	0x19ea	\nIt's called "Whirligig."▼
+03668	0x1a08	\nI intend to give it to\nLord Jin as a gift.▼
+03668	0x1a34	Perhaps I think of Lord\nJin too much... My\nheart aches so...▼
+03668	0x1a70	\nIt hurts...▼
+03668	0x1a80	Rin
+03668	0x1a85	That's...▼
+03668	0x1a97	\nI think a boy was\nwearing one like it...▼
+03668	0x1aba	Il's wings are the only\nway to cross over to\nthe southern continent.▼
+03668	0x1afc	\nBut right now, they can't fly.▼
+03668	0x1b1a	\nIt seems something\nhas gone wrong with\nIl's great wind.▼
+03668	0x1b5a	To think Il's great\nwind would stop...▼
+03668	0x1b86	\nPerhaps something happened\nat Wind Cape, where the\ngreat wind is born...▼
+03668	0x1bd4	I can't believe that\nhappened to Jin...▼
+03668	0x1c05	\nWhat on earth is going\non at Wind Cape?▼
+03668	0x1c38	What? That happened\nto the Wind God\nStone...?▼
+03668	0x1c85	\nI'll give it a try.▼
+03668	0x1c9e	\nI'll believe in the\nwind power inside me...!▼
+03668	0x1cd2	The children have\ntaught us a lesson.▼
+03668	0x1cf4	\nAt some point, we all\nlost sight of who\nwe really are...▼
+03668	0x1d42	How happy we'd be if\nlife could just go on\npeacefully like this.▼
+03668	0x1d89	I have the strangest\nfeeling that something\nunseen is watching me...▼
+03668	0x1dce	\nI'm so uneasy, I\ncan't stand it...▼
+03668	0x1dfa	Dera
+03668	0x1dff	...?\nNope, no idea...▼
+03668	0x1e1c	We're the Wind Clan.\nWe have the power\nof the wind.▼
+03668	0x1e5f	\nI can't use it, but\nso what? Who cares.▼
+03668	0x1e8e	Hey! What happened to Jin!?▼
+03668	0x1ead	\nDon't you guys know\nanything about him!?▼
+03668	0x1edb	Jin is such an idiot!\nAlways showing off!▼
+03668	0x1f10	\nIf he comes back hurt,\nwhat was the point!?▼
+03668	0x1f47	\nNo point at all...▼
+03668	0x1f57	Huh...?▼
+03668	0x1f62	\nAt Wind Cape...?▼
+03668	0x1f7a	Hmph...▼
+03668	0x1f87	\nHmph, hmph, HMPH!▼
+03668	0x1fa1	\nI can do it too, you know!▼
+03668	0x1fc2	I only did it for\nmyself, that's all...▼
+03668	0x1ff1	\nIt's not like I did it\nfor the town or... anything.▼
+03668	0x2025	Ugh! That woman!▼
+03668	0x203d	\nJust because she got\nsome fancy scented wind...▼
+03668	0x206f	\nSo annoying!▼
+03668	0x207d	Hah... hah...▼
+03668	0x2090	\nWhy is this...?▼
+03668	0x20a6	\nMy chest hurts...▼
+03668	0x20bf	Nuba
+03668	0x20c6	If you think I'll eat\njust anything, you've\ngot another think coming...▼
+03668	0x20fa	It's not food?▼
+03668	0x2111	When Il's great wind\ndoesn't blow strong,\nI get so hungry...▼
+03668	0x2154	\nI want to eat a quince wind...▽\n
+03668	0x2176	A Paren wind would be nice too...▼
+03668	0x2196	If Il's great wind stops\nblowing, I can't eat\nany yummy winds...▼
+03668	0x21db	Is it okay for us to\nkeep relying on Jin?▼
+03668	0x2212	\nHow do you learn to use\nthe power of the wind...?▼
+03668	0x2250	Huh...?▽
+03668	0x225b	 No way...▽\n
+03668	0x226a	I had no idea that\nwas going on...▼
+03668	0x228c	\nI don't know if I can,\nbut I'll do my best!▼
+03668	0x22c0	\nNo yummy winds\nto eat? No way!\nNot happening!▼
+03668	0x22f0	No hard work,\nno yummy food.▼
+03668	0x2323	\nThat's how it goes, right?▼
+03668	0x233b	I wonder if southern\nwinds taste good?▼
+03668	0x236a	\nJust imagining it\nmakes me hungry...▼
+03668	0x239a	I never wanna eat\nanother candy again...▼
+03668	0x23c7	\nThe yellow candies\nare chasing me...\nwaaah...▼
+03668	0x23fd	Mock
+03668	0x2404	That is surely...▼
+03668	0x2417	\nA traditional craft of\nthe Wind Clan, no?▼
+03668	0x2448	\nYes.▽
+03668	0x2450	 Fine workmanship.▼
+03668	0x246a	I study the winds\nof the whole world.▼
+03668	0x249a	\nI came all the way from\nthe southern continent...▼
+03668	0x24d4	\nWho knew the wind would\nstop and strand me here...▼
+03668	0x2504	\nAt this rate, the wind\ncurrents of the whole\nworld will be affected...▼
+03668	0x2545	If you're looking for the\nshop boy, he's not here.▼
+03668	0x2567	\nHe said if the wind won't\nblow, there's no point.▼
+03668	0x259b	I don't have the\npower of the wind.▼
+03668	0x25c0	\nSo I'll stay right here\nand pray with all my might.▼
+03668	0x25f9	\nPlease, God, protect us...▼
+03668	0x2616	How wonderful.▼
+03668	0x262b	\nThe bond of the heart\nbetween Il's great wind\nand Illumina's people...▼
+03668	0x266e	\nIt was worth coming all\nthe way to the north.▼
+03668	0x26a3	I've fallen in love\nwith this town!▼
+03668	0x26c8	\nI plan to stay right\nhere and keep\nstudying the wind.▼
+03668	0x2708	What is this aching\nfeeling, I wonder...▼
+03668	0x2735	\nI feel lonely for\nno reason at all...▼
+03668	0x275b	Gatekeeper
+03668	0x2764	Whatchamacallit?▼
+03668	0x2777	\nI feel like I've seen it,\nbut maybe not...▼
+03668	0x279c	\nTry showing it around!▼
+03668	0x27bb	\nAsking around is the best!▼
+03668	0x27d6	Yah! Yah! Yah!▼
+03668	0x27ed	\nWelcome to Illumina!▼
+03668	0x2806	\nThis is the town of Il's\ngreat wind, which flies you\nto the southern continent!▼
+03668	0x284f	\nThe wind's a bit weak now,\nso we can't fly, though!▼
+03668	0x2889	\nNo rushing is the best!▼
+03668	0x28a6	Is that kid okay now?▼
+03668	0x28be	\nLet them rest\nfor a while!▼
+03668	0x28e6	\nWhen you're tired,\nsleep is the best!▼
+03668	0x290c	Looking all better!\nGood, good!▼
+03668	0x2938	\nHealth really\nis the best!▼
+03668	0x295c	All heading out\ntogether?▼
+03668	0x297f	\nBeing friends really\nis the best!▼
+03668	0x29a3	Meeting at the secret\nbase outside town?▼
+03668	0x29d0	\nLooks like someone's\nalready waiting there.▼
+03668	0x29fe	\nPlaying together\nis the best!▼
+03668	0x2a22	Joining forces to\ntake on some\ntrouble, huh?▼
+03668	0x2a5d	\nTeamwork is the best!▼
+03668	0x2a7c	Eh?▼
+03668	0x2a83	\nUh-huh, uh-huh...▼
+03668	0x2a93	\nGot it!▼
+03668	0x2aa9	\nWhen times are tough,\nhelping each other is best!▼
+03668	0x2ad7	\nA good wind is blowing!▼
+03668	0x2af4	\nOf all the winds in the\nworld, Il's great wind\nis the best!▼
+03668	0x2b31	\nHow've you been?▼
+03668	0x2b43	\nHealth is the best!▼
+03668	0x2b5a	I'm feeling really\nworn out somehow...▼
+03668	0x2b81	\nAt times like this, resting\nis best! ...But, well...▼
+03668	0x2bb9	It can't be pulled.
+03668	0x2bdb	A rock with strange markings.
+03668	0x2bf7	Looks like wind power could move this.
+03668	0x2c23	It seems to have some special mechanism.
+03668	0x2c4d	You feel a breeze coming from the opening.
+03668	0x2c72	But it seems there is nothing inside.
+03668	0x2c97	Hi-yaah!
+03668	0x2caf	Hup-pa!!
+03668	0x2cbf	Yo!▼
+03668	0x2cc8	\nThanks for helpin' out\nthose Illumina folks!▼
+03668	0x2cf3	It's me! Me, me!▼
+03668	0x2d0b	\nIt's Fujin!▼
+03668	0x2d25	Fujin
+03668	0x2d2e	\nThe god of wind who lives\nin the Wind God Stone!▼
+03668	0x2d60	\nThanks for wakin' up\nthe townsfolk,\nI owe ya one!▼
+03668	0x2d9b	\nYou could say you\nfolks went and\nsaved me, too!▼
+03668	0x2de0	\nSo here's the deal!▼
+03668	0x2dee	\nI've decided I'm gonna\nrepay you folks\nfor the favor!▼
+03668	0x2e2d	\nPrecious memories,\njoys and sorrows...▼
+03668	0x2e59	\nEvery road you've traveled\nhas its own wind\nblowin' through it.▼
+03668	0x2e96	\nFollowin' those winds\nis a snap for me.▼
+03668	0x2ec3	\nWell, duh! I'm the\ngod of wind, after all.▼
+03668	0x2eee	So that's how it is.\nCall me anytime!▼
+03668	0x2f1e	\nAnywhere that's stuck fast\nin your memories, I'll\ntake ya there!▼
+03668	0x2f6e	\nJust keep it a secret\nfrom the folks\nin town, got it?▼
+03668	0x2fa1	\nSee ya!▼
+03668	0x2fad	...You guys!!▼
+03668	0x2fc0	\nYou're still alive!▼
+03668	0x2fd8	\nThen ya coulda at least\ndropped me a line!▼
+03668	0x3002	\nI was lonely, ya know!▼
+03668	0x301a	You guys are up to\nsomethin' again, huh?▼
+03668	0x3043	\nThen I'll help out\ntoo, yippee!▼
+03668	0x306d	Alrighty, where\nd'ya wanna go?▼
+03668	0x3090	\nFujin'll\ntake ya there!▼
+03668	0x30b1	Hey now?\nYou're already here!▼
+03668	0x30d3	You got it!▼
+03668	0x30e0	\nLeave it to me!▼
+03668	0x30ff	\nHey now!\nAin't that a bit much?▼
+03668	0x3122	\nDraggin' your buddy around\nwhen they're\nin that shape?▼
+03668	0x315d	\nGo on! Hurry up\nand get 'em healed!▼
+03668	0x3187	Aw, c'mon, c'mon!\nDon't be such a stranger!▼
+03668	0x31ae	\nWell then, call\nme again sometime!▼
+03668	0x31ce	Town of Illumina
+03668	0x31dd	No one seems to be home.
+03668	0x31ee	Ride Il's wings to Kiro?
+03668	0x324a	There's a mysterious altar.
+03668	0x3268	"Traveler's Shop"\nGet your travel gear here!
+03668	0x3297	"Inn"\nSweet dreams in the wind's embrace...
+03668	0x32c0	"House for Sale"\nCome be the wind!
+03668	0x32e8	"Tavern"\nFine drinks aplenty
+03668	0x3309	"Boy's House"\nGrow your wind power
+03668	0x3336	"Young Man's House"\nSpread your wings, Wind Clan
+03668	0x3361	The gate needs a special power to open.
+03668	0x339b	Fuu and I always try\nour wind power on the\ndoor, but...▼
+03668	0x33e8	It's never opened.▼
+03668	0x3404	If we could just\ncombine our power,\nmaybe it would open...▼
+03668	0x3448	Luki
+03668	0x344d	Gatekeeper
+03668	0x3462	{FD:02}What...?
+03668	0x3471	{FE:05}\nMy head...{FE:05}{FD:03}suddenly...▼
+03668	0x3491	Hey, are you okay?▼
+03668	0x34ab	The inn's right there.\nLet him get some rest!▼
+03668	0x34d9	\nAt times like this,\nresting is the best!\nDon't push it!▼
+03668	0x354a	Wanna ride\nIl's wings?▼
+03668	0x356c	\nThen sign here.▼
+03668	0x358d	Um...▼
+03668	0x3598	Can't we ride\nIl's wings yet?▼
+03668	0x35d4	\nWho knows...▼
+03668	0x35e2	\nI don't really get\nthat wind stuff.▼
+03668	0x360e	\nSorry.▼
+03668	0x361c	Aww...▼
+03668	0x3639	No no no no!
+03668	0x364f	\nNot at aaall!▼
+03668	0x366f	\nIl's wings will always\ndeliver a comfy trip\nthrough the skies!▼
+03668	0x36c5	Ahem!{FE:14}
+03668	0x36d2	 And now...▼
+03668	0x36e2	To the southern continennnt...▼
+03668	0x3703	Bon voyaaaaage!!▼
+03668	0x3724	Bwahaha!!▼
+03668	0x3735	\nIl's great wind seems\na bit out of sorts!▼
+03668	0x376a	\nSorryyyy.▼
+03668	0x3780	\nBwahaha!!▼
+03668	0x3792	Whaaa...▼
+03668	0x379f	Guess it's no good.▼
+03668	0x37bd	Hey! If it isn't Jin!▼
+03668	0x37d7	I'm off to look into\nthings at Wind Cape.▼
+03668	0x380b	\nThe Wind God Stone is\nwhere the wind is born...▼
+03668	0x3836	\nIf I look into it, I'm sure\nI'll find something out.▼
+03668	0x3863	Good luck out there!▼
+03668	0x387a	\nAfter all, you're the only\none who can use the\npower of the wind!▼
+03668	0x38b5	That's not true.▼
+03668	0x38d0	\nKururu and the others\nwill be fine wind users\nbefore long.▼
+03668	0x3912	Those brats?▼
+03668	0x3926	Well then.▼
+03668	0x3933	Anyway! That's how it is!▼
+03668	0x394f	\nCome back later!▼
+03668	0x396a	\nI'm gonna go take\na little break!▼
+03668	0x399a	Scenario counter up: after "Il's Wings Won't Fly"
+03668	0x39c8	This event was merged with "Wind Ferry"
+03668	0x39ef	Kururu
+03668	0x39f6	Fuu
+03668	0x39fb	Be careful!!▼
+03668	0x3a0f	\nDon't overdo it!!▼
+03668	0x3a25	Don't worry, just wait.▽\n
+03668	0x3a40	I'll find the cause\nand be right back.▼
+03668	0x3a6c	Is he really, really\ngonna be okay...?▼
+03668	0x3a97	I'm gonna train too!▼
+03668	0x3aad	Ah...▽
+03668	0x3ab6	Wait up, Kururu!▼
+03668	0x3ac8	Scenario counter up: after "Arrive in Illumina"
+03668	0x3af2	Woman A
+03668	0x3af7	Woman B
+03668	0x3afc	Man C
+03668	0x3b01	Man E
+03668	0x3b18	Child A
+03668	0x3b1f	It opened! It opened!\nFuu! It opened!▼
+03668	0x3b4b	B{FE:03}b{FE:03}b{FE:03}bring it on...▼
+03668	0x3b6e	\nI{FE:03}I{FE:03}I{FE:03}I'm not scared...▼
+03668	0x3b8e	\nn{FE:03}n{FE:03}n{FE:03}not one bit!!▼
+03668	0x3bac	Big Bro Jin gave me\nthis to take along\nfor the wind ritual.▼
+03668	0x3bf9	\nHe said if you mess\nup the ritual steps▼
+03668	0x3c1b	\nand want to start over,\nyou use this.▼
+03668	0x3c4c	Gyaaaaah!!▼
+03668	0x3c61	{FD:04}It opened...▼
+03668	0x3c78	I dunno why, but you\nseem reliable, so\nI'll give this to you!▼
+03668	0x3cbc	\nJin gave it to me,\nsaying to use it if I\ngot stuck at Wind Cape...▼
+03668	0x3d02	He said if you mess\nup the ritual steps▼
+03668	0x3d23	\nand want to start over,\nyou use this.▼
+03668	0x3d50	Whoa! It opened!▼
+03668	0x3d6a	\nAmazing...▼
+03668	0x3d78	\nThat's amazing!!▼
+03668	0x3d88	Oh, right...▼
+03668	0x3d95	\nBig Bro Jin gave me\nthis to take along\nfor the wind ritual.▼
+03668	0x3de3	Scenario counter up: after "To Wind Cape!"
+03668	0x3e0f	Scenario counter up: after "Monster Beaten, But..."
+03668	0x3e41	I need you to go\ncall out to everyone\nin town!▼
+03668	0x3e71	\nI'll stay here\nand guide them!▼
+03668	0x3e95	Come on{FE:0A}, to the cape!▼
+03668	0x3eaf	I think everyone's here!▽\n
+03668	0x3ed1	We'd better hurry too!▼
+03668	0x3ee9	This isn't nearly\nenough yet!▼
+03668	0x3f0c	There's gotta be more somewhere!▼
+03668	0x3f2b	Where are you going?▼
+03668	0x3f3c	\nShouldn't we deal with\nthe Wind God Stone\nfirst?▼
+03668	0x3fbd	Scenario counter up: after "The Great Wind Revives"
+03668	0x4007	Ride this, and you'll be\non the southern continent\nin no time.▼
+03668	0x403e	You all set?★
+03668	0x4057	When you're ready,\nhop inside.▼
+03668	0x407e	All right!▽\n
+03668	0x408a	Then all aboard!▼
+03668	0x40a4	Bow
+03668	0x40a9	You kids really\nhelped us out.\nThanks.▼
+03668	0x40e1	Thank you.▼
+03668	0x40f0	Thanks!▼
+03668	0x40fd	Thank youuu!▼
+03668	0x410c	We'll ride the next\ngreat wind!▽\n
+03668	0x4132	Get ready...▼
+03668	0x4156	Here it comes, here it comes...▼
+03668	0x4169	Bye-bye!▼
+03668	0x4176	Heave-ho!! Let's gooo!!★
+03668	0x41a7	Scenario counter up: after "Farewell"
+03668	0x41d8	May the world stay gentle
+03668	0x41f1	and warm forever...
+03782	0x0	Hello, traveler.\nWhat can I do for you?★
+03782	0x48	Thank you very much.▽\n
+03782	0x7c	Oh...{FE:05}I'm sorry.\nYou don't have enough money.▼
+03782	0xb5	Oh...{FE:05}Your bag seems\nto be full.▼
+03782	0xe3	\nIf there's anything you don't\nneed, I can buy it...▼
+03782	0x111	\nWhat would you like to do?▽\n
+03782	0x13f	, I'd pay\n
+03782	0x145	 Bol for it.\nIs that all right?{FE:05}★
+03782	0x16c	I'm terribly sorry, but\n
+03782	0x184	 is\nsomething I can't buy.▼
+03782	0x1ca	 for 
+03782	0x1ce	 Bol. Will you sell it?
+03782	0x1e2	Weapon Shop
+03782	0x1e9	Hmm...▼
+03782	0x1f6	\nI don't think we can\nbuy that kind of thing...▼
+03782	0x229	Huh? That's not it?▼
+03782	0x239	Really? You serious!?▼
+03782	0x251	\nThis is no time to be\nrunning a shop!▼
+03782	0x27b	\nBack in the day, I was\na pretty great wind\nuser myself, y'know!▼
+03782	0x2ce	Well, in that case...▼
+03782	0x2e1	\n10 Bol... no, 20 Bol,\nI could buy it for...▼
+03782	0x30b	Not enough wind power,\nhuh? I see...▼
+03782	0x336	\nRegretting what I didn't\ndo just isn't my style!▼
+03782	0x360	Weapon Shop
+03782	0x367	Item Shop
+03782	0x36e	Let's go!▼
+03782	0x379	You bet!▼
+03810	0x0	Jin
+03810	0x5	Why would the bracelet's\nowner have power and\nkeep it hidden...?▼
+03810	0x4e	Anyone in the Wind Clan\nshould be able to use\nthe power of wind.▼
+03810	0x90	\nBut without enough\nheart, the power just\nstops working.▼
+03810	0xcc	\nDon't give up, you two!▼
+03810	0xe7	Kururu▽
+03810	0xf0	 And Fuu...▼
+03810	0x102	\nSomewhere in this town\nis someone with power\ngreater than yours...▼
+03810	0x14d	\nFind them, and ask\nfor their help...▼
+03810	0x17d	Bow...▽
+03810	0x188	So it was you...▼
+03810	0x19d	\nPlease look after\nKururu and Fuu...▼
+03810	0x1c6	This town wasn't\ndead after all.▼
+03810	0x1ee	\nEveryone got their pride back.▼
+03810	0x210	\nAll thanks to you.▼
+03810	0x228	The way these kids are\ngrowing up is amazing.▼
+03810	0x25b	\nBut they've got a long way to go!▼
+03810	0x26e	I've got a terrible\nfeeling about this...▼
+03810	0x291	\nLike danger is closing\nin on the world...▼
+03810	0x2c7	Money:
+03810	0x2d5	Bol
+03810	0x2e0	ｰBol
+03810	0x307	Save your adventure so far?\n(You can also save anytime with START.)
+03810	0x363	Hello, traveler.\nWelcome to our inn.▼
+03810	0x395	Will you stay the night?★
+03810	0x3af	One night is
+03810	0x3b8	 Bol.\nWill you stay the night?★
+03810	0x3dd	Then please, rest well...
+03810	0x3f7	Good morning!\nSee you soon.
+03810	0x426	Oh...{FE:0A} I'm sorry, but you\ndon't seem to have enough.▼
+03810	0x45e	\nWe hope to see\nyou again.▼
+03810	0x486	I see.\nSee you soon.
+03810	0x4ad	I had a dream that lots\nof travelers came to\nvisit Clotz Village.▼
+03810	0x4f0	\nMaybe that day\nwill come someday.▼
+03810	0x532	\nThat's not quite\nenough for a room...▼
+03810	0x560	Huh? That's not what you meant?▼
+03810	0x580	What's that?\nIs that true?▼
+03810	0x5a2	\nWell, then I've got\nno choice but to go! Okay!▼
+03810	0x5dc	Ida
+03810	0x5e3	Looking for the owner?▼
+03810	0x5ff	\nSorry, I never really paid\nattention, so I dunno.▼
+03810	0x633	Us Wind Clan folks do\na ritual called the\nWind God Rite. Didja know?▼
+03810	0x680	\nWe use wind power\nto head for Wind Cape.▼
+03810	0x6b8	\nThe way to Wind Cape\nis south of the\nplaza.▼
+03810	0x6f5	Il's great wind stopped?\nWhat in the world\nhappened?▼
+03810	0x735	\nThis time, I don't\nhave a very good\nfeeling about it.▼
+03810	0x768	Is it true there's a\nmonster at Wind Cape?▼
+03810	0x79c	\nWhy would a monster\nmove into a place like that?▼
+03810	0x7d1	So something really\nwas wrong.▼
+03810	0x7fc	\nLooks like we caused\nyou folks a lot of\ntrouble, too.▼
+03810	0x837	\nSorry about that. From\nhere on, it's our turn.▼
+03810	0x86b	Don't rush, don't fuss,\njust have fun with it.▼
+03810	0x898	\nJust don't lose sight\nof yourself, okay?▽
+03810	0x8c8	Right!▼
+03810	0x8cf	That Jin sure\nlooks out for people.▼
+03810	0x8f6	\nNo, really, he's something.▼
+03810	0x913	My body won't move\nthe way I want...▼
+03810	0x93e	\nOr maybe the truth is,\nI don't want it to move...▼
+03810	0x977	It can't be pulled.
+03810	0x999	A rock with strange markings.
+03810	0x9b5	Looks like wind power could move this.
+03810	0x9e1	Luki
+03810	0xa0c	Oh? You're awake?▼
+03810	0xa24	\nEven you, his companion,\nsuddenly fell asleep.▼
+03810	0xa57	\nYou must've been really tired.▼
+03810	0xa77	Let him rest a while,\nhon. And don't worry\nabout the bill.▼
+03810	0xab8	\nCute kids get s{FE:0A}pe{FE:0A}ci{FE:0A}al treatment.▼
+03810	0xaed	Sorry...▼
+03810	0xb06	At a time like this...▼
+03810	0xb20	\nThe thing is, I don't\nreally know who I am...▼
+03810	0xb4c	\nBefore I knew it, I was\nchasing the Wish Box...▼
+03810	0xb7e	\nI felt like then, I\nmight find some answers...▼
+03810	0xbbf	\nWhy am I even telling\nyou all this?▼
+03810	0xbf0	\nSorry...\nI'm gonna sleep for a bit...▼
+03810	0xc16	Scenario counter up: after "Luki collapses"
+03810	0xc3e	Kururu
+03810	0xc45	Fuu
+03810	0xc4a	What on earth happened?▼
+03810	0xc69	A monster...▽\n
+03810	0xc79	A monster has possessed\nthe Wind God Stone.▼
+03810	0xca8	The Wind God Stone?▼
+03810	0xcb9	Yes...▼
+03810	0xcc4	\nIt's where Il's great wind\nis born... the Wind God Stone...▼
+03810	0xcfb	\nBecause of that monster,\nIl's great wind\nhas died down...▼
+03810	0xd35	\nThere's still time...▽\n
+03810	0xd54	I have to go...▽\n
+03810	0xd6f	Ugh...▼
+03810	0xd7c	We'll go!▼
+03810	0xd8e	That's right!▽
+03810	0xd9b	 We can\ntotally do it!▼
+03810	0xdbd	You can't...▼
+03810	0xdca	\nCould you even move\nthat boulder?▼
+03810	0xdf5	\nThe road ahead\nwill take that much\npower, and more...▼
+03810	0xe33	Big Bro Jin!▽\n
+03810	0xe47	I still\nwant to do it!▼
+03810	0xe68	\nEven if I'm not strong,\nI'm doing it!▼
+03810	0xe91	\nBecause I'm weak...▽\n
+03810	0xea4	I'm doing it so that\nI can get stronger!▼
+03810	0xed4	M-▽
+03810	0xed9	 me▽
+03810	0xedf	 me too!▼
+03810	0xeed	You guys...▼
+03810	0xefe	\n...All right.▽\n
+03810	0xf13	I'll put my faith in you.▼
+03810	0xf2d	Looks like we've got no choice.▼
+03810	0xf47	But first, go find\nyour friend...▼
+03810	0xf71	\nThis was lying near the\nWind God Stone.\nIt's still new...▼
+03810	0xfba	Near the Wind God Stone?\nThat means...▼
+03810	0xfe1	Oh, right...▼
+03810	0xfee	Scenario counter up: after "Jin found"
+03810	0x1014	Luki has not been created
+03810	0x102d	I see...▽
+03810	0x103c	So that's how it is...▼
+03810	0x1051	Fine... I'm going too...▼
+03810	0x106f	Hey, are you okay?▼
+03810	0x1087	Yeah... I'm okay.▼
+03870	0x0	Byuu
+03870	0x7	Hm...?▼
+03870	0x12	\nI've seen it somewhere...▼
+03870	0x2d	\nSomewhere real close, too...▼
+03870	0x4f	One hop to the\nsouthern continent!▼
+03870	0x73	\nIl's Wings are right this way!▼
+03870	0x92	My son's running the\ncounter over there, so\nthanks{FE:0A} a{FE:0A} mil{FE:0A}lion!!▼
+03870	0xda	I never imagined the day\nIl's great wind would\nstop...▼
+03870	0x11f	\nWhat are we\nsupposed to do now...▼
+03870	0x143	At a time like this,\nwhere in the world\ndid Bow run off to...▼
+03870	0x189	We made fun of the kids,\nbut the real fools\nwere us grown-ups.▼
+03870	0x1d0	\nWho'd have thought the\nwind would stop...▼
+03870	0x1fb	What?!▽\n
+03870	0x20d	Il's great wind is dying?!\nWhat in the world?!▼
+03870	0x245	\nArgh!! That's it!!\nI'll see it with my\nown eyes, THEN think!!▼
+03870	0x27c	When you're ready,\nstep inside the circle.▼
+03870	0x2ab	Wahaha!▼
+03870	0x2b6	\nBack already?!\nYou're welcome any time!▼
+03870	0x2ef	Il's great wind?▽\n
+03870	0x301	Running great.\nCouldn't be better.▼
+03870	0x327	\nI had a partner, long ago.\nI'm gonna work hard\nenough for both of us.▼
+03870	0x376	It's not that I don't want to try...▼
+03870	0x396	\nI just feel like\nthrowing it all away...▼
+03870	0x3c9	\nDarn it! What's wrong with me!▼
+03870	0x3f4	Ken
+03870	0x3fb	Huh? I feel like I've\nseen it... or maybe not...▼
+03870	0x429	Byuu and his bragging\nsure are a pain.▼
+03870	0x458	\nHe always tells the\nsame old stories.▼
+03870	0x48d	Pathetic...▼
+03870	0x49e	\nJust because we've got no\nwind power, we can't do\na thing at a time like this...▼
+03870	0x4e4	At least Jin is safe,\nbut...▽\n
+03870	0x519	What do we do now...▼
+03870	0x537	Il's great wind?!▼
+03870	0x54e	\nI see...▽
+03870	0x55c	Now I get it.▽\n
+03870	0x56f	The great wind isn't fading\nbecause of some monster.▼
+03870	0x5ab	\nIt's because our hearts\nforgot what's important\nand got weak...▼
+03870	0x5f2	We really had forgotten\nwhat matters most,\nhuh.▼
+03870	0x62e	\nThanks for helping\nus remember.▼
+03870	0x653	Byuu had a partner\nlong ago, but he died\nin an accident...▼
+03870	0x698	\nEver since, Byuu's been\nforcing himself to act cheerful...▼
+03870	0x6d3	\nBut not anymore.\nLooks like he's finally\nback to his old self...▼
+03870	0x71d	\nTch... Drank too much.\nMy eyes are sweating...▼
+03870	0x74b	I thought a drink\nwould calm me down...▼
+03870	0x776	\nBut this gloomy\nfeeling...▽
+03870	0x79a	 doesn't seem to\nbe my imagination...▼
+03870	0x7bb	Harry
+03870	0x7c2	Huh? There's only 1, right?▼
+03870	0x7d4	\nI'm fine, I'm seeing\njust fine, I tell ya!▼
+03870	0x800	Huh? That's not what you meant?▼
+03870	0x820	Pwah! The best!▼
+03870	0x838	\nWhat is? Why, my life!▼
+03870	0x858	When I was a kid,\nI could use wind\npower just fine...▼
+03870	0x897	\nWhy can't I\ndo it anymore...▼
+03870	0x8c7	Have we really\nlost our\nwind power...?▼
+03870	0x901	I see...▽
+03870	0x90e	Just as I thought...▼
+03870	0x91f	\nWe never should have\nleft it all to Jin.▼
+03870	0x956	\nI'm going too...▽
+03870	0x969	 I'm part of the\nWind Clan, too...▼
+03870	0x990	What we should really fear\nisn't losing\nIl's great wind.▼
+03870	0x9db	\nIt's us no longer\nbeing ourselves.▼
+03870	0xa0d	Since then, I've been\ncareful not to drink too much.▼
+03870	0xa36	\nIf I can't use wind\npower when it counts,\nI'm no good at all.▼
+03870	0xa77	Must've had too much...▼
+03870	0xa90	\nIt's like a pair of\nyellow eyes is\nglaring at me...▼
+03870	0xac8	Top
+03870	0xacf	A bracelet, huh?▼
+03870	0xade	\nHm? I feel like I've\nseen it somewhere...▼
+03870	0xb00	\nWas it the plaza...?▼
+03870	0xb1a	Go to the Cape and\nyou'll find out what\nhappened to Il's great wind.▼
+03870	0xb61	\nBut right now, Jin's the\nonly one with wind power.▼
+03870	0xb93	\nWell, if we leave it\nto him, we'll be fine.▼
+03870	0xbc1	This is terrible...▼
+03870	0xbd4	\nJin...▼
+03870	0xbe0	\nWhat on earth happened?▼
+03870	0xbff	Without our wind power,\nwe can't go\nto the Cape...▼
+03870	0xc3e	\nWe leaned on Jin too much,\nand now we're paying for it...▼
+03870	0xc73	I see...▼
+03870	0xc80	\nAll right, I get it!▼
+03870	0xc95	\nWe'll show 'em the\nWind Clan isn't just\nJin alone!▼
+03870	0xcd4	After all this, the town\nof Illumina will revive.▼
+03870	0xd05	\nWe'll take back our pride\nas the Wind Clan, and be\none with the wind again.▼
+03870	0xd52	Jin said we should patrol\nthe Wind God Stone.▼
+03870	0xd83	\nEven if I said no, he'd\njust go alone, so I\ndecided to go too.▼
+03870	0xdcb	Nothing seemed wrong\nwith the Wind God Stone...▼
+03870	0xdfa	\nWhat now...?▼
+03870	0xe11	Wahaha!▼
+03870	0xe20	\nDon't rush me so!▼
+03870	0xe39	\nIl's Wings can't\nfly just yet.▼
+03870	0xe71	If Il's great wind don't\nblow nice and strong, Il's\nWings ain't gonna fly.▼
+03870	0xec0	\nStill, y'know...▽
+03870	0xed3	 why'd the\ngreat wind go and get\nso weak all of a sudden?▼
+03870	0xf0c	Us worryin' about it\nain't gonna change a thing.▼
+03870	0xf41	\nThe only one who can reach\nWind Cape, where the great\nwind is born, is Jin.▼
+03870	0xfc8	You said it!▼
+03870	0xfd7	We've all gone\nsoft and rusty...▼
+03870	0x1007	We couldn't squeeze out\neven a teeny bit\nof wind power!▼
+03870	0x103a	That's right!▽
+03870	0x1047	 So it's best\nto leave it to the young'uns\nand not push ourselves.▼
+03870	0x1083	Yup.▽
+03870	0x1090	Jin's our only\nhope, honest!▼
+03870	0x10b1	Bow
+03870	0x10d1	Oh? Takin' a break?▼
+03870	0x10f6	What's this, what's this!▼
+03870	0x110c	\nWhat a gloomy mug!▼
+03870	0x1128	Hey Bow, you've been\ntraining your\nwind power, right?▼
+03870	0x1167	\nSo? Can you use\nwind power yet?▼
+03870	0x1194	Not really...▼
+03870	0x11a1	Dawdle around and Fuu and\nlittle Kururu are gonna\nbeat you to it!▼
+03870	0x11e8	\nI'm going back to the shop.▼
+03870	0x11fe	Uh-oh...▼
+03870	0x120d	Well, anyhow...▼
+03870	0x1223	\nUntil Jin gets back from\nWind Cape, Il's Wings\nain't movin'. That's that.▼
+03870	0x129b	This is bad!▼
+03870	0x12aa	What's got you so riled up?▼
+03870	0x12c0	\nHere, here, have a drink\nand settle down.▼
+03870	0x12f2	This is no time\nfor that nonsense!▼
+03870	0x131d	\nThe wind...▼
+03870	0x132b	The wind... what about it?▼
+03870	0x1344	The wind...▼
+03870	0x1351	\nIl's great wind...\nit's stopped...!▼
+03870	0x1384	What?!▼
+03870	0x13a8	Scenario counter up: after "Wind stops"
+03870	0x13ce	You said it!★
+03870	0x13dd	Man A
+03870	0x13e2	Man B
+03870	0x13e7	Let's go!!▼
+03870	0x1422	All right!▼
+03870	0x1456	Let's do this!★
+04030	0x0	Shh?!
+04030	0x9	Shh... shi?
+04030	0x15	Shishi...
+04030	0x20	Fssh!
+04030	0x29	Shashasha...
+04030	0x3a	Shh-shh!
+04030	0x45	Shiii!
+04030	0x4e	Bub?!
+04030	0x57	Bwoh?
+04030	0x62	Buh!
+04030	0x69	Buuuuuuh!
+04030	0x76	Bwoh!
+04030	0x7f	Bweee...
+04030	0x8a	Pyah!?
+04030	0x95	Pip!
+04030	0x9c	Peep?
+04030	0xa5	Pi-pip...
+04030	0xb0	Pi-peee...
+04030	0xbb	Ngeh!
+04030	0xc6	Byabya!
+04030	0xd3	Pyondeke!
+04030	0xe0	Gueh!?
+04030	0xeb	Gyareh?
+04030	0xf6	Gyah!
+04030	0xff	Gueh...
+04030	0x10a	Gugiii...
+04030	0x115	Gegyagya!
+04030	0x124	Gyagya?!
+04030	0x131	Gya...o?
+04030	0x13c	Gyao!
+04030	0x145	Gya-bye!
+04030	0x152	Gyaaaaooo!
+04030	0x163	Gyaa...
+04030	0x16e	Looks like wind power could move this.
+04030	0x19a	Jin
+04030	0x19f	Why would the bracelet's\nowner have power and\nkeep it hidden...?▼
+04030	0x1e8	Anyone in the Wind Clan\nshould be able to use\nthe power of wind.▼
+04030	0x22a	\nBut without enough\nheart, the power just\nstops working.▼
+04030	0x266	\nDon't give up, you two!▼
+04030	0x281	Kururu▽
+04030	0x28a	 And Fuu...▼
+04030	0x29c	\nSomewhere in this town\nis someone with power\ngreater than yours...▼
+04030	0x2e7	\nFind them, and ask\nfor their help...▼
+04030	0x317	Bow...▽
+04030	0x322	So it was you...▼
+04030	0x337	\nPlease look after\nKururu and Fuu...▼
+04030	0x360	This town wasn't\ndead after all.▼
+04030	0x388	\nEveryone got their pride back.▼
+04030	0x3aa	\nAll thanks to you.▼
+04030	0x3c2	The way these kids are\ngrowing up is amazing.▼
+04030	0x3f5	\nBut they've got a long way to go!▼
+04030	0x408	I've got a terrible\nfeeling about this...▼
+04030	0x42b	\nLike danger is closing\nin on the world...▼
+04030	0x461	What do I do...▼
+04030	0x472	This is bad...▼
+04030	0x483	Retry this floor?
+04030	0x4ac	Luki
+04030	0x4b1	Kururu
+04030	0x4b8	Fuu
+04030	0x4ec	Big Bro Jin!!▼
+04030	0x515	Kururu... is that{FE:08} you?▽\n
+04030	0x529	What are you doing here...?▼
+04030	0x543	I came to save\nyou, Big Bro!▼
+04030	0x56a	I'm sorry...▽\n
+04030	0x57a	But you'd better\nturn back...▽
+04030	0x59d	Ugh...▼
+04030	0x5a8	Big Bro?!▼
+04030	0x5b9	\nBig Bro Jin?!▼
+04030	0x5cf	This boulder won't budge.▼
+04030	0x5ec	\nWithout more power,\nwe might not get any\nfarther anyway...▼
+04030	0x638	Let's head back to\nIllumina Town for now!▼
+04030	0x664	Big Boulder
+04209	0x0	Gatekeeper
+04209	0x9	Whatchamacallit?▼
+04209	0x1c	\nI feel like I've seen it,\nbut maybe not...▼
+04209	0x41	\nTry showing it around!▼
+04209	0x60	\nAsking around is the best!▼
+04209	0x7e	Yah! Yah! Yah!▼
+04209	0x95	\nWelcome to Illumina!▼
+04209	0xae	\nThis is the town of Il's\ngreat wind, which flies you\nto the southern continent!▼
+04209	0xf7	\nThe wind's a bit weak now,\nso we can't fly, though!▼
+04209	0x131	\nNo rushing is the best!▼
+04209	0x14e	Is that kid okay now?▼
+04209	0x166	\nLet them rest\nfor a while!▼
+04209	0x18e	\nWhen you're tired,\nsleep is the best!▼
+04209	0x1b4	Looking all better!\nGood, good!▼
+04209	0x1e0	\nHealth really\nis the best!▼
+04209	0x204	All heading out\ntogether?▼
+04209	0x227	\nBeing friends really\nis the best!▼
+04209	0x24b	Meeting at the secret\nbase outside town?▼
+04209	0x278	\nLooks like someone's\nalready waiting there.▼
+04209	0x2a6	\nPlaying together\nis the best!▼
+04209	0x2ca	Joining forces to\ntake on some\ntrouble, huh?▼
+04209	0x305	\nTeamwork is the best!▼
+04209	0x324	Eh?▼
+04209	0x32b	\nUh-huh, uh-huh...▼
+04209	0x33b	\nGot it!▼
+04209	0x351	\nWhen times are tough,\nhelping each other is best!▼
+04209	0x37f	\nA good wind is blowing!▼
+04209	0x39c	\nOf all the winds in the\nworld, Il's great wind\nis the best!▼
+04209	0x3d9	\nHow've you been?▼
+04209	0x3eb	\nHealth is the best!▼
+04209	0x402	I'm feeling really\nworn out somehow...▼
+04209	0x429	\nAt times like this, resting\nis best! ...But, well...▼
+04209	0x46b	Ken
+04209	0x472	Huh? I feel like I've\nseen it... or maybe not...▼
+04209	0x4a0	Byuu and his bragging\nsure are a pain.▼
+04209	0x4cf	\nHe always tells the\nsame old stories.▼
+04209	0x504	Pathetic...▼
+04209	0x515	\nJust because we've got no\nwind power, we can't do\na thing at a time like this...▼
+04209	0x55b	At least Jin is safe,\nbut...▽\n
+04209	0x590	What do we do now...▼
+04209	0x5ae	What?!▽\n
+04209	0x5c0	Il's great wind?!▼
+04209	0x5d7	\nI see...▽
+04209	0x5e5	Now I get it.▽\n
+04209	0x5f8	The great wind isn't fading\nbecause of some monster.▼
+04209	0x634	\nIt's because our hearts\nforgot what's important\nand got weak...▼
+04209	0x67b	We really had forgotten\nwhat matters most,\nhuh.▼
+04209	0x6b7	\nThanks for helping\nus remember.▼
+04209	0x6dc	Byuu had a partner\nlong ago, but he died\nin an accident...▼
+04209	0x721	\nEver since, Byuu's been\nforcing himself to act cheerful...▼
+04209	0x75c	\nBut not anymore.\nLooks like he's finally\nback to his old self...▼
+04209	0x7a6	\nTch... Drank too much.\nMy eyes are sweating...▼
+04209	0x7d4	I thought a drink\nwould calm me down...▼
+04209	0x7ff	\nBut this gloomy\nfeeling...▽
+04209	0x823	 doesn't seem to\nbe my imagination...▼
+04209	0x844	Harry
+04209	0x84b	Huh? There's only 1, right?▼
+04209	0x85d	\nI'm fine, I'm seeing\njust fine, I tell ya!▼
+04209	0x889	Huh? That's not what you meant?▼
+04209	0x8a9	Pwah! The best!▼
+04209	0x8c1	\nWhat is? Why, my life!▼
+04209	0x8e1	When I was a kid,\nI could use wind\npower just fine...▼
+04209	0x920	\nWhy can't I\ndo it anymore...▼
+04209	0x950	Have we really\nlost our\nwind power...?▼
+04209	0x98a	I see...▽
+04209	0x997	Just as I thought...▼
+04209	0x9a8	\nWe never should have\nleft it all to Jin.▼
+04209	0x9df	\nI'm going too...▽
+04209	0x9f2	 I'm part of the\nWind Clan, too...▼
+04209	0xa19	What we should really fear\nisn't losing\nIl's great wind.▼
+04209	0xa64	\nIt's us no longer\nbeing ourselves.▼
+04209	0xa96	Since then, I've been\ncareful not to drink too much.▼
+04209	0xabf	\nIf I can't use wind\npower when it counts,\nI'm no good at all.▼
+04209	0xb00	Must've had too much...▼
+04209	0xb19	\nIt's like a pair of\nyellow eyes is\nglaring at me...▼
+04209	0xb51	Ida
+04209	0xb58	Looking for the owner?▼
+04209	0xb74	\nSorry, I never really paid\nattention, so I dunno.▼
+04209	0xba8	Us Wind Clan folks do\na ritual called the\nWind God Rite. Didja know?▼
+04209	0xbf5	\nWe use wind power\nto head for Wind Cape.▼
+04209	0xc2d	\nThe way to Wind Cape\nis south of the\nplaza.▼
+04209	0xc6a	Il's great wind stopped?\nWhat in the world\nhappened?▼
+04209	0xcaa	\nThis time, I don't\nhave a very good\nfeeling about it.▼
+04209	0xcdd	Is it true there's a\nmonster at Wind Cape?▼
+04209	0xd11	\nWhy would a monster\nmove into a place like that?▼
+04209	0xd46	So something really\nwas wrong.▼
+04209	0xd71	\nLooks like we caused\nyou folks a lot of\ntrouble, too.▼
+04209	0xdac	\nSorry about that. From\nhere on, it's our turn.▼
+04209	0xde0	Don't rush, don't fuss,\njust have fun with it.▼
+04209	0xe0d	\nJust don't lose sight\nof yourself, okay?▽
+04209	0xe3d	Right!▼
+04209	0xe44	That Jin sure\nlooks out for people.▼
+04209	0xe6b	\nNo, really, he's something.▼
+04209	0xe88	My body won't move\nthe way I want...▼
+04209	0xeb3	\nOr maybe the truth is,\nI don't want it to move...▼
+04209	0xeec	Top
+04209	0xef3	A bracelet, huh?▼
+04209	0xf02	\nHm? I feel like I've\nseen it somewhere...▼
+04209	0xf24	\nWas it the plaza...?▼
+04209	0xf3e	Go to the Cape and\nyou'll find out what\nhappened to Il's great wind.▼
+04209	0xf85	\nBut right now, Jin's the\nonly one with wind power.▼
+04209	0xfb7	\nWell, if we leave it\nto him, we'll be fine.▼
+04209	0xfe5	This is terrible...▼
+04209	0xff8	\nJin...▼
+04209	0x1004	\nWhat on earth happened?▼
+04209	0x1023	Without our wind power,\nwe can't go\nto the Cape...▼
+04209	0x1062	\nWe leaned on Jin too much,\nand now we're paying for it...▼
+04209	0x1097	I see...▼
+04209	0x10a4	\nAll right, I get it!▼
+04209	0x10b9	\nWe'll show 'em the\nWind Clan isn't just\nJin alone!▼
+04209	0x10f8	After all this, the town\nof Illumina will revive.▼
+04209	0x1129	\nWe'll take back our pride\nas the Wind Clan, and be\none with the wind again.▼
+04209	0x1176	Jin said we should patrol\nthe Wind God Stone.▼
+04209	0x11a7	\nEven if I said no, he'd\njust go alone, so I\ndecided to go too.▼
+04209	0x11ef	Nothing seemed wrong\nwith the Wind God Stone...▼
+04209	0x121e	\nWhat now...?▼
+04209	0x1235	Tiron
+04209	0x123e	What a lovely bracelet.▼
+04209	0x1258	\nI feel I've seen it before,\nbut I just can't recall.▼
+04209	0x1295	\nI'm sorry.▼
+04209	0x12a7	Lovely weather, isn't it?▼
+04209	0x12bb	\nBut Il's great wind seems\na little tired today.▼
+04209	0x12f6	Do you know Wind Cape?▼
+04209	0x1312	\nThey say it's where Il's\ngreat wind is born.▼
+04209	0x1347	Il's great wind...\nWhy did it stop\nblowing, I wonder...▼
+04209	0x1389	What? The great wind\nhas disappeared?▼
+04209	0x13b8	\nSo you're all going to\ncall it back? I see.▼
+04209	0x13e7	\nI'll get ready right away.▼
+04209	0x1407	So the great wind left\nbecause the Wind God\nStone was dirty, hm?▼
+04209	0x1456	How refreshing!▼
+04209	0x146f	\nIl's great wind looks\nhappy and full of energy.▼
+04209	0x14a3	Sniff, sniff...▼
+04209	0x14b2	\nFor some reason, I just\nfeel so sad...▼
+04209	0x14d8	\nWhat has happened\nto me...?▼
+04209	0x14fb	Furara
+04209	0x150b	\nHmm, I've never seen it.▼
+04209	0x1526	Lord Jin is going to\nWind Cape on behalf\nof the whole town.▼
+04209	0x156f	\nHe's so dependable...\nSuch a wonderful man...▽
+04209	0x159b	*Blush*▼
+04209	0x15a4	I'm so worried about Lord\nJin, who went to Wind Cape...▼
+04209	0x15dc	\nBecause, you see... I...▽\n
+04209	0x15f4	Oh my! I mustn't!▼
+04209	0x1612	Is Lord Jin's body\nall right, I wonder...▼
+04209	0x1649	\nTo think that strong,\nsturdy body of his\ngot hurt... But how...?▼
+04209	0x1691	Huh?▽
+04209	0x1698	 You need the power\nof the wind?▼
+04209	0x16bd	\nOh my... Could I\nreally do it...?▼
+04209	0x16e4	\nNo...▼
+04209	0x16f2	\nThis is no time\nfor second thoughts.▼
+04209	0x171d	\nI shall do it.▼
+04209	0x1736	You did it, darlings.▼
+04209	0x1749	\nThe brave sight of you\nyoung ones is burned\ninto my memory...▽
+04209	0x1792	I've obtained a\nmarvelous scent.▼
+04209	0x17b9	\nIt's called "Whirligig."▼
+04209	0x17d7	\nI intend to give it to\nLord Jin as a gift.▼
+04209	0x1803	Perhaps I think of Lord\nJin too much... My\nheart aches so...▼
+04209	0x183f	\nIt hurts...▼
+04209	0x184f	Rin
+04209	0x1854	That's...▼
+04209	0x1866	\nI think a boy was\nwearing one like it...▼
+04209	0x1889	Il's wings are the only\nway to cross over to\nthe southern continent.▼
+04209	0x18cb	\nBut right now, they can't fly.▼
+04209	0x18e9	\nIt seems something\nhas gone wrong with\nIl's great wind.▼
+04209	0x1929	To think Il's great\nwind would stop...▼
+04209	0x1955	\nPerhaps something happened\nat Wind Cape, where the\ngreat wind is born...▼
+04209	0x19a3	I can't believe that\nhappened to Jin...▼
+04209	0x19d4	\nWhat on earth is going\non at Wind Cape?▼
+04209	0x1a07	What? That happened\nto the Wind God\nStone...?▼
+04209	0x1a54	\nI'll give it a try.▼
+04209	0x1a6d	\nI'll believe in the\nwind power inside me...!▼
+04209	0x1aa1	The children have\ntaught us a lesson.▼
+04209	0x1ac3	\nAt some point, we all\nlost sight of who\nwe really are...▼
+04209	0x1b11	How happy we'd be if\nlife could just go on\npeacefully like this.▼
+04209	0x1b58	I have the strangest\nfeeling that something\nunseen is watching me...▼
+04209	0x1b9d	\nI'm so uneasy, I\ncan't stand it...▼
+04209	0x1bc9	Dera
+04209	0x1bce	...?\nNope, no idea...▼
+04209	0x1beb	We're the Wind Clan.\nWe have the power\nof the wind.▼
+04209	0x1c2e	\nI can't use it, but\nso what? Who cares.▼
+04209	0x1c5d	Hey! What happened to Jin!?▼
+04209	0x1c7c	\nDon't you guys know\nanything about him!?▼
+04209	0x1caa	Jin is such an idiot!\nAlways showing off!▼
+04209	0x1cdf	\nIf he comes back hurt,\nwhat was the point!?▼
+04209	0x1d16	\nNo point at all...▼
+04209	0x1d26	Huh...?▼
+04209	0x1d31	\nAt Wind Cape...?▼
+04209	0x1d49	Hmph...▼
+04209	0x1d56	\nHmph, hmph, HMPH!▼
+04209	0x1d70	\nI can do it too, you know!▼
+04209	0x1d91	I only did it for\nmyself, that's all...▼
+04209	0x1dc0	\nIt's not like I did it\nfor the town or... anything.▼
+04209	0x1df4	Ugh! That woman!▼
+04209	0x1e0c	\nJust because she got\nsome fancy scented wind...▼
+04209	0x1e3e	\nSo annoying!▼
+04209	0x1e4c	Hah... hah...▼
+04209	0x1e5f	\nWhy is this...?▼
+04209	0x1e75	\nMy chest hurts...▼
+04209	0x1e8e	Jin
+04209	0x1e93	Why would the bracelet's\nowner have power and\nkeep it hidden...?▼
+04209	0x1ed9	Anyone in the Wind Clan\nshould be able to use\nthe power of wind.▼
+04209	0x1f1b	\nBut without enough\nheart, the power just\nstops working.▼
+04209	0x1f57	\nDon't give up, you two!▼
+04209	0x1f72	Kururu▽
+04209	0x1f7b	 And Fuu...▼
+04209	0x1f8d	\nSomewhere in this town\nis someone with power\ngreater than yours...▼
+04209	0x1fd8	\nFind them, and ask\nfor their help...▼
+04209	0x2008	Bow...▽
+04209	0x2013	So it was you...▼
+04209	0x2028	\nPlease look after\nKururu and Fuu...▼
+04209	0x2051	This town wasn't\ndead after all.▼
+04209	0x2079	\nEveryone got their pride back.▼
+04209	0x209b	\nAll thanks to you.▼
+04209	0x20b3	The way these kids are\ngrowing up is amazing.▼
+04209	0x20e6	\nBut they've got a long way to go!▼
+04209	0x20f9	I've got a terrible\nfeeling about this...▼
+04209	0x211c	\nLike danger is closing\nin on the world...▼
+04209	0x2148	Byuu
+04209	0x214f	Hm...?▼
+04209	0x215a	\nI've seen it somewhere...▼
+04209	0x2175	\nSomewhere real close, too...▼
+04209	0x2194	One hop to the\nsouthern continent!▼
+04209	0x21b8	\nIl's Wings are right this way!▼
+04209	0x21d7	My son's running the\ncounter over there, so\nthanks{FE:0A} a{FE:0A} mil{FE:0A}lion!!▼
+04209	0x221f	I never imagined the day\nIl's great wind would\nstop...▼
+04209	0x2264	\nWhat are we\nsupposed to do now...▼
+04209	0x2288	At a time like this,\nwhere in the world\ndid Bow run off to...▼
+04209	0x22ce	We made fun of the kids,\nbut the real fools\nwere us grown-ups.▼
+04209	0x2315	\nWho'd have thought the\nwind would stop...▼
+04209	0x2340	Il's great wind is dying?!\nWhat in the world?!▼
+04209	0x2378	\nArgh!! That's it!!\nI'll see it with my\nown eyes, THEN think!!▼
+04209	0x23af	When you're ready,\nstep inside the circle.▼
+04209	0x23de	Wahaha!▼
+04209	0x23e9	\nBack already?!\nYou're welcome any time!▼
+04209	0x2422	Il's great wind?▽\n
+04209	0x2434	Running great.\nCouldn't be better.▼
+04209	0x245a	\nI had a partner, long ago.\nI'm gonna work hard\nenough for both of us.▼
+04209	0x24a9	It's not that I don't want to try...▼
+04209	0x24c9	\nI just feel like\nthrowing it all away...▼
+04209	0x24fc	\nDarn it! What's wrong with me!▼
+04209	0x251d	Nuba
+04209	0x2524	If you think I'll eat\njust anything, you've\ngot another think coming...▼
+04209	0x2558	It's not food?▼
+04209	0x256f	When Il's great wind\ndoesn't blow strong,\nI get so hungry...▼
+04209	0x25b2	\nI want to eat a quince wind...▽\n
+04209	0x25d4	A Paren wind would be nice too...▼
+04209	0x25f4	If Il's great wind stops\nblowing, I can't eat\nany yummy winds...▼
+04209	0x2639	Is it okay for us to\nkeep relying on Jin?▼
+04209	0x2670	\nHow do you learn to use\nthe power of the wind...?▼
+04209	0x26ae	Huh...?▽
+04209	0x26b9	 No way...▽\n
+04209	0x26c8	I had no idea that\nwas going on...▼
+04209	0x26ea	\nI don't know if I can,\nbut I'll do my best!▼
+04209	0x271e	\nNo yummy winds\nto eat? No way!\nNot happening!▼
+04209	0x274e	No hard work,\nno yummy food.▼
+04209	0x2781	\nThat's how it goes, right?▼
+04209	0x2799	I wonder if southern\nwinds taste good?▼
+04209	0x27c8	\nJust imagining it\nmakes me hungry...▼
+04209	0x27f8	I never wanna eat\nanother candy again...▼
+04209	0x2825	\nThe yellow candies\nare chasing me...\nwaaah...▼
+04209	0x285b	Hello, traveler.\nWhat can I do for you?★
+04209	0x28a3	Thank you very much.▽\n
+04209	0x28d7	Oh...{FE:05}I'm sorry.\nYou don't have enough money.▼
+04209	0x2910	Oh...{FE:05}Your bag seems\nto be full.▼
+04209	0x293e	\nIf there's anything you don't\nneed, I can buy it...▼
+04209	0x296c	\nWhat would you like to do?▽\n
+04209	0x299a	, I'd pay\n
+04209	0x29a0	 Bol for it.\nIs that all right?{FE:05}★
+04209	0x29c7	I'm terribly sorry, but\n
+04209	0x29df	 is\nsomething I can't buy.▼
+04209	0x2a25	 for 
+04209	0x2a29	 Bol. Will you sell it?
+04209	0x2a3d	Weapon Shop
+04209	0x2a44	Hmm...▼
+04209	0x2a51	\nI don't think we can\nbuy that kind of thing...▼
+04209	0x2a81	Huh? That's not it?▼
+04209	0x2a91	Really? You serious!?▼
+04209	0x2aa9	\nThis is no time to be\nrunning a shop!▼
+04209	0x2ad3	\nBack in the day, I was\na pretty great wind\nuser myself, y'know!▼
+04209	0x2b1c	Well, in that case...▼
+04209	0x2b2f	\n10 Bol... no, 20 Bol,\nI could buy it for...▼
+04209	0x2b59	Not enough wind power,\nhuh? I see...▼
+04209	0x2b84	\nRegretting what I didn't\ndo just isn't my style!▼
+04209	0x2bae	Money:
+04209	0x2bbc	Bol
+04209	0x2bc7	ｰBol
+04209	0x2bee	Save your adventure so far?\n(You can also save anytime with START.)
+04209	0x2c4a	Hello, traveler.\nWelcome to our inn.▼
+04209	0x2c7c	Will you stay the night?★
+04209	0x2c96	One night is
+04209	0x2c9f	 Bol.\nWill you stay the night?★
+04209	0x2cc4	Then please, rest well...
+04209	0x2cde	Good morning!\nSee you soon.
+04209	0x2d0d	Oh...{FE:0A} I'm sorry, but you\ndon't seem to have enough.▼
+04209	0x2d45	\nWe hope to see\nyou again.▼
+04209	0x2d6d	I see.\nSee you soon.
+04209	0x2d94	I had a dream that lots\nof travelers came to\nvisit Clotz Village.▼
+04209	0x2dd7	\nMaybe that day\nwill come someday.▼
+04209	0x2e3a	What's that?\nIs that true?▼
+04209	0x2e5c	\nWell, then I've got\nno choice but to go! Okay!▼
+04209	0x2e96	It can't be pulled.
+04209	0x2eb8	A rock with strange markings.
+04209	0x2ed4	Looks like wind power could move this.
+04209	0x2f00	Zom?
+04209	0x2f07	Zoeh... Zom?
+04209	0x2f17	Zoahezoahee!
+04209	0x2f28	Zomaa!
+04209	0x2f31	Zomazomaa!
+04209	0x2f3e	Zomee!
+04209	0x2f47	Zomizomee!
+04209	0x2f54	Zozo...
+04209	0x2f5f	Zoehh!
+04209	0x2f6a	Eeeee...
+04209	0x2f77	Eeeeh...
+04209	0x2f82	Mweeh!
+04209	0x2f8b	Mweee!
+04209	0x2f94	Eeeeh!
+04209	0x2f9f	Gold Horn, here I come!
+04209	0x2fb1	Hyaah... hm?!
+04209	0x2fc2	Hyaah!
+04209	0x2fcd	Come forth, come forth!
+04209	0x2fdd	Hmmmn!
+04209	0x2fe6	Silver Horn, here I come!
+04209	0x2ff8	Hoorah... oh?
+04209	0x3009	Hoorah!
+04209	0x3014	Luki
+04209	0x3019	Bow
+04209	0x301e	Fuu
+04209	0x3023	Kururu
+04209	0x3066	This is the end\nof Wind Cape.▼
+04209	0x308d	So this is the\nWind God Stone?▼
+04209	0x30ae	Yaaaaay!\nWe made it!▼
+04209	0x30db	B-b-b-but...▼
+04209	0x30f1	D-d-d-doesn't something\nseem weird here?▼
+04209	0x312a	Whoa! Whoa! Whoa!▼
+04209	0x314f	Eeee... Eeeeeeee...▼
+04209	0x316c	Looks like it's raring to go.▼
+04209	0x3189	\nYou kids stay back!▼
+04209	0x31a6	You kids stay back!▼
+04209	0x31c2	DON'T... INTERFERE...▼
+04209	0x31f8	Scenario counter up: "Wind God Stone monster"
+04209	0x3220	Boss event hook = OFF
+04209	0x324b	Strange...▼
+04209	0x325c	The haze isn't clearing.▼
+04209	0x3274	Can't we all blow\nthat haze away together?▼
+04209	0x32b2	I see...▼
+04209	0x32c1	Let's try!▼
+04209	0x32d7	No way...▼
+04209	0x32e4	\nOur power alone\nisn't nearly enough!▼
+04209	0x3317	What now...?▼
+04209	0x3328	Why not get the folks\nin town to help out?▼
+04209	0x335d	Oh...!▼
+04209	0x336e	That's it!
+04209	0x337c	If everyone does it...
+04209	0x338f	That's it!▼
+04209	0x339c	\nLet's join our powers!▼
+04209	0x33c1	The Wind Clan...▼
+04209	0x33da	\nThey're weak...▼
+04209	0x33ea	They're scaredy-cats...▼
+04209	0x33ff	They're stubborn, but...▼
+04209	0x3412	They're all amazing folks.\nBelieve in them.▼
+04209	0x3439	Let's ask them!▼
+04209	0x344e	Let's ask everyone\nin Illumina!▼
+04209	0x3477	Then we'll stay\nhere and keep\nan eye on this thing.▼
+04209	0x34ac	\nGo call\neveryone!▼
+04209	0x34ca	Got it!▼
+04209	0x34d7	Let's go,
+04209	0x34e1	,\nLuki!▼
+04209	0x34f3	Inn
+04209	0x34f8	Weapon Shop
+04209	0x34ff	Item Shop
+04209	0x3506	Gatekeeper
+04209	0x350b	Kururina, now Dela
+04209	0x351e	Customer A
+04209	0x3523	Customer B
+04209	0x3528	Let's all use our power\nto save\nIl's great wind!▼
+04209	0x3560	Everyone has cast\naside their doubts...▼
+04209	0x3586	\nAs the Wind Clan,\nthey believe in\ntheir power...▼
+04209	0x35bd	Everyone, let's begin...▼
+04209	0x35e1	Not yet! Not yet!!▼
+04209	0x35f4	We're losing to the kids!▼
+04209	0x3610	Me too!▼
+04209	0x361f	Dad...▼
+04209	0x362e	\nAll right!▼
+04209	0x363c	Everyone...▼
+04209	0x3649	I can still give\nit my all too!▼
+04209	0x3670	Go for it!! Everyone!!▼
+04209	0x36b4	This feeling...▼
+04209	0x36c6	It's so familiar...▼
+04209	0x36d7	So gentle...▼
+04209	0x36e6	The wind...▼
+04209	0x36f3	\nThe wind is coming back...▼
+04294	0x0	Perijit
+04294	0xb	The song Boen and I\npromised each other...▼
+04294	0x34	\nIf only the Echo Shell\ncould carry its sound\nto him...▼
+04294	0x75	What am I\nsupposed to do...▼
+04294	0x96	I just want to...▼
+04294	0xa9	\nforget about Boen...▼
+04294	0xc6	I really wanted\nBoen to hear it.▼
+04294	0xef	\nThe song we\npromised each other...▼
+04294	0x115	\nWind...▼
+04294	0x123	\nPlease carry it\nto him...▼
+04294	0x147	The town is\nfilled with joy...▼
+04294	0x170	\nThank you so much...▼
+04294	0x18d	I'll help him so the\norgan's sound never\nfades away.▼
+04294	0x1d0	No matter what happens,\nI won't run away\nanymore...▼
+04294	0x205	Meil
+04294	0x20c	I feel like I can hear\nwater flowing somewhere...▼
+04294	0x247	\nBut that can't be.\nEvery sound has vanished\nfrom this town.▼
+04294	0x29d	No doubt about it!▼
+04294	0x2ae	\nThat was the monster that\nstole the town's sound!▼
+04294	0x2e2	Just my imagination?▼
+04294	0x2f1	\nI thought I heard water\nright close by...▼
+04294	0x322	\nNo way...▼
+04294	0x332	A sad melody drifts\nfrom the chapel...▼
+04294	0x36a	\nMaybe it's Perijit's\nfeelings for\nBoen...▼
+04294	0x39e	Abababababa!▼
+04294	0x3af	\nWhoa! Whoa! Whoa!▼
+04294	0x3c7	Hey! Can you hear it?!\nThe sound of the town!▼
+04294	0x3f3	\nHow 'bout that! How 'BOUT it!\nAin't it something!▼
+04294	0x41f	Thanks to you, this town\nis getting lively again.▼
+04294	0x456	I've had enough of\nfeeling the way\nI did back then...▼
+04294	0x48f	\nWe must protect the\norgan's sound, no matter what...▼
+04294	0x4c2	Pou
+04294	0x4c7	I know, see. Why all the\nsound disappeared\nfrom the town.▼
+04294	0x50f	\nA monster took the\nsound away, it seems.\nWell, that's what I heard.▼
+04294	0x554	Even monsters have\ntheir reasons, see.▼
+04294	0x581	\nSomeone should just\ngo ask the monster.▼
+04294	0x5af	\nNot me, though.▼
+04294	0x5c2	Is that an Echo Shell?▼
+04294	0x5da	\nCame to take my\nbeautiful voice, did you?▼
+04294	0x606	\nToo bad, but it can't\nrecord talking voices.▼
+04294	0x63c	\nVoices it can record are\nlike sleep-talk and snores,\nstuff you don't mean to do.▼
+04294	0x68c	I can hear a\nsad melody, see...▼
+04294	0x6b7	\nIt's full of\npainful feelings...▼
+04294	0x6e3	Hic-hiiiic!!▼
+04294	0x6f8	If you're trying to scare me,\nit won't work, see.▼
+04294	0x732	Hmm hmm hmm...\nHah hah hah...▼
+04294	0x752	\nOh, don't stop me!\nThis fluttering heart!▼
+04294	0x785	I got invited to\nthe sound gathering.▼
+04294	0x7a9	\nIt's to celebrate the\nsound coming back, see.▼
+04294	0x7cf	I was thinking about\nwhat hope really is...▼
+04294	0x7fa	\nBut now I just\ndon't care anymore...▼
+04294	0x823	Juu
+04294	0x82a	That organ in the chapel\nis really wonderful, y'know.▼
+04294	0x863	\nIts beautiful sound\nused to cheer us\nall up, y'know.▼
+04294	0x8ac	\nNow we can't hear it, y'know.▼
+04294	0x8cb	Have you seen the monster?▼
+04294	0x8e8	\nTo think it'd show\nup right in town...\nWhat a shock, y'know.▼
+04294	0x920	The kid over there keeps\nnagging me to be quiet, y'know.▼
+04294	0x95b	\nMaybe there's something\nmaking noise, huh.▼
+04294	0x98a	Some kind of heartbreaking\nlove song is coming\nfrom the chapel, huh...▼
+04294	0x9cd	\nIt makes my heart ache, huh...▼
+04294	0x9ee	Ubwaaaah!▼
+04294	0x9fd	That was a real shock.\nNo scaring each other, y'know.▼
+04294	0xa38	Ta-larilari-la\nRi-larilariiiii!▼
+04294	0xa60	\nAh...! Oh, gosh! Ah!▼
+04294	0xa7c	Gathering sounds is\npretty fun, y'know.▼
+04294	0xaa8	\nI'm gathering sounds\nwith Pou, y'know.▼
+04294	0xad4	Yes...▼
+04294	0xadf	\nThere's no such thing as\nhope in this world, y'know...▼
+04294	0xb0b	\nThe sky looks hopeless▽\n
+04294	0xb25	y'know...▼
+04294	0xb34	Garne
+04294	0xb3b	Boen was a wonderful\norgan player.▼
+04294	0xb6f	\nGoodness! You didn't know?▼
+04294	0xb8c	\nHis sweetheart's name\nis Perijit.▼
+04294	0xbba	\nHe's the only one who can\nplay the chapel organ.▼
+04294	0xbef	Goodness!! It's terrible!▼
+04294	0xc0d	\nPerijit chased the\nmonster right out\nof town!▼
+04294	0xc4f	Goodness!!\nWhat happened?▼
+04294	0xc6d	\nPerijit came home\nin tears!▼
+04294	0xc9b	Goodness!!\nYou're collecting sounds?▼
+04294	0xcc2	\nI can tell!\nI mean, that's\nan Echo Shell, isn't it?▼
+04294	0xcf1	\nI heard something\non my way to\nthe chapel.▼
+04294	0xd2d	Goodness...▼
+04294	0xd3a	\nA faint melody from\nthe chapel.\nIs that Perijit...?▼
+04294	0xd7e	Goodness!!▼
+04294	0xd8b	\nWhat a clever fake!\nDon't overdo the pranks!▼
+04294	0xdc6	It's been so long\nsince my heart\nfelt this calm...▼
+04294	0xdf8	\nWhat a beautiful\nmelody...▼
+04294	0xe20	Goodness!▼
+04294	0xe2b	\nI'll give you a kiss! Mwah!▼
+04294	0xe48	\nI've never seen the sky\nthis color before...▼
+04294	0xe76	Marin
+04294	0xe7d	The organ in the chapel\nis a mysterious instrument\nyou play with your heart.▼
+04294	0xecc	\nThey say before this town\nwas built, its sound even\nhealed the barren land.▼
+04294	0xf1a	There's... no doubt...▼
+04294	0xf37	\nIt was the monster\nthat stole the sound...▼
+04294	0xf5b	That's an Echo Shell, isn't it?▼
+04294	0xf77	\nBoen used to\ncollect sounds often, too.▼
+04294	0xfaa	\nIf only some sound\nwere left somewhere\nin town...▼
+04294	0xfe8	A sad melody coming\nfrom the chapel...▼
+04294	0x101a	\nThe tears just\nwell up on their own...▼
+04294	0x1042	I wonder why...▼
+04294	0x1053	\nThat child seems to\nhave such sad eyes...▼
+04294	0x1086	\nWhat a lovely melody...▼
+04294	0x10a6	\nI will never\nforget this day...▼
+04294	0x10dd	The tale of the organ\nhealing the barren land...▼
+04294	0x110a	\nPerhaps it's not\njust a legend after all.▼
+04294	0x1139	I-it hurts...▼
+04294	0x114c	\nHow did this happen...▼
+04294	0x1167	Maiya
+04294	0x116e	Could that child be...!!▼
+04294	0x1185	Why would a monster know\nPerijit's nickname...?▼
+04294	0x11b3	Perijit...▼
+04294	0x11c4	\nYou must've been lonely...▼
+04294	0x11de	\nIt must've been hard...▼
+04294	0x11f6	\nThis melody is how\nthat child feels\nright now...▼
+04294	0x1227	What about the other child?▼
+04294	0x123c	\nDid you two have a fight?▼
+04294	0x1257	Perijit's\nhappy face...▼
+04294	0x127d	\nI'm so glad...▼
+04294	0x1297	The barren land means\npeople's hearts.\nMusic is what waters them.▼
+04294	0x12e3	As long as Boen\ndoesn't give up,\nwe'll never give up...▼
+04294	0x1328	\nThat's what we swore\nthe day you came...▼
+04294	0x1355	Pal
+04294	0x135a	{FE:14}\nI'm sure I heard it\naround here...▼
+04294	0x1386	N-n-n-nothing! It's nothing!\nI said it's n-nothing!▼
+04294	0x13ba	I don't care one bit\nabout monsters!▼
+04294	0x13e4	\nThe bugs went\noff somewhere...▼
+04294	0x140a	Please, I'm begging you,\nbe quiet!▼
+04294	0x1430	\nI can't hear them unless\nI listen really closely!▼
+04294	0x145c	Back when Boen played\nthe organ for us,\nthere were lots of bugs...▼
+04294	0x14a9	Waaaaah!▼
+04294	0x14b8	Ahh...\nShhh! Shhh!▼
+04294	0x14d9	\nDon't make me yell!\nThe bugs will run away!▼
+04294	0x150d	Your friend wandered off\nall wobbly a little while ago.▼
+04294	0x1544	\nLooked like they went\ntoward the marsh.▼
+04294	0x1565	The sound came back to\ntown, and so did the bugs!▼
+04294	0x1595	The bugs... are all gone.▼
+04294	0x15b4	\nIt's all because of\nthe yellow eyeball...▼
+04294	0x15dd	Merchant
+04294	0x15e8	Nnnanananaa~...▼
+04294	0x15fd	\nI'm a singing\ntraveling merchant~!▼
+04294	0x1627	\nI came to this town\nthinking it'd be\nperfect for me...▼
+04294	0x1665	\nBut no sound at all?\nThat's just cruel...▼
+04294	0x168c	Gyowawawawaaaaah!▼
+04294	0x16a5	\nDowawawawaaaaah!▼
+04294	0x16bd	\nThis is, um...\nvocal practice~!▼
+04294	0x16eb	Whew, that just now\nreally freaked me out~.▼
+04294	0x170c	\nEven if my singing\nis lovely, it won't\nwork on monsters.▼
+04294	0x174f	Hey, hey~!▼
+04294	0x175e	\nYou came to take\nmy beautiful\nsinging voice, right?▼
+04294	0x1794	\n...No?▼
+04294	0x17a6	Nruru-rira-raa-ra...▼
+04294	0x17bd	\nWhat a very\nsad tone...▼
+04294	0x17e1	\nIt makes my chest\nfeel all tight...▼
+04294	0x1807	\nEek-eek-eek...\nHeeeelp meee!▼
+04294	0x182c	Tararirira-nra...▼
+04294	0x1843	\nWhat a lovely tone...▼
+04294	0x185f	It's no match for\nmy singing voice!▼
+04294	0x1883	I'm thinking of quitting\nmerchanting and singing~.▼
+04294	0x18b7	\nNmomomamari-ra...▼
+04294	0x18cf	I won't let anyone put out\nmy little flame\nof hope!▼
+04294	0x1904	\nBaborarira-ra!\nBogebore-baaan!▼
+04294	0x1929	\nHuff, huff...▼
+04294	0x1939	\nI sang it out!▼
+04294	0x194d	Hello, traveler.\nWhat can I do for you?★
+04294	0x1995	Thank you very much.▽\n
+04294	0x19c9	Oh...{FE:05}I'm sorry.\nYou don't have enough money.▼
+04294	0x1a02	Oh...{FE:05}Your bag seems\nto be full.▼
+04294	0x1a30	\nIf there's anything you don't\nneed, I can buy it...▼
+04294	0x1a5e	\nWhat would you like to do?▽\n
+04294	0x1a8c	, I'd pay\n
+04294	0x1a92	 Bol for it.\nIs that all right?{FE:05}★
+04294	0x1ab9	I'm terribly sorry, but\n
+04294	0x1ad1	 is\nsomething I can't buy.▼
+04294	0x1b17	 for 
+04294	0x1b1b	 Bol. Will you sell it?
+04294	0x1b2f	Weapon Shop
+04294	0x1b3f	Money:
+04294	0x1b4d	Bol
+04294	0x1b58	ｰBol
+04294	0x1b7f	Save your adventure so far?\n(You can also save anytime with START.)
+04294	0x1bdb	Hello, traveler.\nWelcome to our inn.▼
+04294	0x1c0d	Will you stay the night?★
+04294	0x1c27	One night is
+04294	0x1c30	 Bol.\nWill you stay the night?★
+04294	0x1c55	Then please, rest well...
+04294	0x1c6f	Good morning!\nSee you soon.
+04294	0x1c9e	Oh...{FE:0A} I'm sorry, but you\ndon't seem to have enough.▼
+04294	0x1cd6	\nWe hope to see\nyou again.▼
+04294	0x1cfe	I see.\nSee you soon.
+04294	0x1d25	I had a dream that lots\nof travelers came to\nvisit Clotz Village.▼
+04294	0x1d68	\nMaybe that day\nwill come someday.▼
+04294	0x1da4	Only Mr. Boen can\nplay the chapel organ.▼
+04294	0x1de8	\nA mere student like me\ncould never take\nmy teacher's place...▼
+04294	0x1e26	\nIf only I hadn't slacked off\nand had really learned\nfrom him, then maybe...▼
+04294	0x1e6d	Is that an Echo Shell?\nThat brings back memories...▼
+04294	0x1e9a	\nMy teacher and I used to\ngo out collecting\nsounds all the time...▼
+04294	0x1eda	The melody that drifted\nout of the chapel...▼
+04294	0x1f05	\nMy teacher composed it\nespecially for\nPerijit...▼
+04294	0x1f4a	\nWill it never reach\nhim now...?▼
+04294	0x1f7a	Waaaaahhh!▼
+04294	0x1f8b	Hey! Please don't\ndo that kind of thing!▼
+04294	0x1fb6	Phew, you scared me...▼
+04294	0x1fce	Teacher! You're safe...▼
+04294	0x1fed	\nPlease forgive this\nuseless student of yours...▼
+04294	0x2020	This time, I'll truly learn\nthe heart of music\nfrom you, Teacher.▼
+04294	0x206b	The organ is played\nwith the heart...▼
+04294	0x2092	\nI don't feel I could play it\nwith the heart I have now...▼
+04294	0x20cb	Boen
+04294	0x20d4	I'd given up on seeing Perry,\nand on ever playing\nthe organ again...▼
+04294	0x211b	\nI really don't know\nhow to thank you.▼
+04294	0x214c	From now on, Perijit and I\nwill go through life\nhand in hand.▼
+04294	0x2188	All hope will be\ncut off...▼
+04294	0x21a8	\nThat's the dream I had...▼
+04294	0x21c7	\nEver since, my heart\nhas felt so\nuneasy...▼
+04294	0x21fd	Silvia
+04294	0x2206	Quiet town, isn't it?▼
+04294	0x221e	\nNot long ago, it was\na lively, bustling\nlittle town.▼
+04294	0x2259	\nBeautiful music used\nto flow from the chapel...▼
+04294	0x2288	\nI suppose we'll never\nhear it again...▼
+04294	0x22b4	Eeeeeeeek!!▼
+04294	0x22c9	\nMon-mon-mon-monster!!▼
+04294	0x22e1	\nEeek! Eeeek!▼
+04294	0x22fa	A monster,\nright here in town...▼
+04294	0x2321	\nI suppose this town\nis done for at last...▼
+04294	0x234b	Oh, is that an\nEcho Shell you have?▼
+04294	0x2372	\nCome to think of it,\nI thought I heard a noise\nat the inn.▼
+04294	0x23ac	\nNot a soul\nbelieved me, though.▼
+04294	0x23d8	Poor Perijit...▼
+04294	0x23f6	\nWhen Boen was around,\nshe never once\nstopped smiling...▼
+04294	0x2438	Oh... oh...▼
+04294	0x244b	\nTo think I'd hear\nthat music once more...▼
+04294	0x2478	\nLooks like I'll have to\nlive a good while longer.▼
+04294	0x24a8	I tried playing the organ\nonce, but it just\nwouldn't come out right.▼
+04294	0x24e7	\nBut Boen told me it was\na lovely song\nall the same...▽
+04294	0x2528	*Blush*▼
+04294	0x2531	I've decided to\nlive a long life...▼
+04294	0x2553	\nFor Boen's sake, too...▽
+04294	0x256d	You feel a breeze coming from the opening.
+04294	0x2592	But it seems there is nothing inside.
+04294	0x25b7	Hi-yaah!
+04294	0x25cf	Hup-pa!!
+04294	0x25df	Yo!▼
+04294	0x25e8	\nThanks for helpin' out\nthose Illumina folks!▼
+04294	0x2613	It's me! Me, me!▼
+04294	0x262b	\nIt's Fujin!▼
+04294	0x2645	Fujin
+04294	0x264e	\nThe god of wind who lives\nin the Wind God Stone!▼
+04294	0x2680	\nThanks for wakin' up\nthe townsfolk,\nI owe ya one!▼
+04294	0x26bb	\nYou could say you\nfolks went and\nsaved me, too!▼
+04294	0x2700	\nSo here's the deal!▼
+04294	0x270e	\nI've decided I'm gonna\nrepay you folks\nfor the favor!▼
+04294	0x274d	\nPrecious memories,\njoys and sorrows...▼
+04294	0x2779	\nEvery road you've traveled\nhas its own wind\nblowin' through it.▼
+04294	0x27b6	\nFollowin' those winds\nis a snap for me.▼
+04294	0x27e3	\nWell, duh! I'm the\ngod of wind, after all.▼
+04294	0x280e	So that's how it is.\nCall me anytime!▼
+04294	0x283e	\nAnywhere that's stuck fast\nin your memories, I'll\ntake ya there!▼
+04294	0x288e	\nJust keep it a secret\nfrom the folks\nin town, got it?▼
+04294	0x28c1	\nSee ya!▼
+04294	0x28cd	...You guys!!▼
+04294	0x28e0	\nYou're still alive!▼
+04294	0x28f8	\nThen ya coulda at least\ndropped me a line!▼
+04294	0x2922	\nI was lonely, ya know!▼
+04294	0x293a	You guys are up to\nsomethin' again, huh?▼
+04294	0x2963	\nThen I'll help out\ntoo, yippee!▼
+04294	0x298d	Alrighty, where\nd'ya wanna go?▼
+04294	0x29b0	\nFujin'll\ntake ya there!▼
+04294	0x29d1	Hey now?\nYou're already here!▼
+04294	0x29f3	You got it!▼
+04294	0x2a00	\nLeave it to me!▼
+04294	0x2a1f	\nHey now!\nAin't that a bit much?▼
+04294	0x2a42	\nDraggin' your buddy around\nwhen they're\nin that shape?▼
+04294	0x2a7d	\nGo on! Hurry up\nand get 'em healed!▼
+04294	0x2aa7	Aw, c'mon, c'mon!\nDon't be such a stranger!▼
+04294	0x2ace	\nWell then, call\nme again sometime!▼
+04294	0x2aee	ｼCome on!
+04294	0x2af8	Boen seems to be holding back
+04294	0x2b17	ｼCome on, come on!
+04294	0x2b25	Boen still seems to be holding back
+04294	0x2b4a	ｼCome on, come on, come on!
+04294	0x2b5c	Boen is STILL holding back
+04294	0x2b85	Kiro Town
+04294	0x2b90	No one seems to be home.
+04294	0x2ba1	Ride Il's Wings to Illumina?
+04294	0x2c01	"Inn"\nLet our healing ripples soothe you...
+04294	0x2c2b	"Item Shop"\nMoisten up your life!
+04294	0x2c50	"Weapon Shop"\nFor nerve, grit, and\nthe toughness to take a hit!
+04294	0x2c82	"Maiya's House"
+04294	0x2c93	"Boen the Musician"\nSongs made just for you
+04294	0x2cc9	"Sanga's House"\nAway for a while
+04294	0x2cf0	"Sanga's House"
+04294	0x2d01	"Takt's House"
+04294	0x2d12	"Tellur's House"
+04294	0x2d23	"Chirori's House"\nOut at the moment.\nInquiries: please visit the chapel.
+04294	0x2d63	"Chirori's House"
+04294	0x2d74	"Croa's House"
+04294	0x2d85	There's a mysterious altar.
+04294	0x2da3	Antiques are lined up here.
+04294	0x2dc2	 quietly listened to the fountain.
+04294	0x2deb	A faint sound comes from the water.
+04294	0x2e11	 quietly listened to the crack.
+04294	0x2e38	Faint bug chirps can be heard.
+04294	0x2e5f	The Echo Shell already seems\nto remember the water sound.
+04294	0x2e99	The Echo Shell memorized the water sound!
+04294	0x2ec2	The Echo Shell already seems\nto remember the bug chirps.
+04294	0x2f00	The Echo Shell memorized the bug chirps!
+04294	0x2f29	genID check: else branch taken
+04294	0x2f3d	Luki
+04294	0x2f67	We're heeere!
+04294	0x2f7b	What a strangely quiet town...▼
+04294	0x2f9a	Scenario counter up: after "Kiro Arrival"
+04294	0x2fc5	Won't{FE:08} for{FE:08}give{FE:08} you{FE:08}.{FE:08}.{FE:08}.{FE:08}▼
+04294	0x2fe4	\nI'll never{FE:18} forgive you!!\n
+04294	0x3004	\nDon't go!\nPerijit!\n
+04294	0x3030	Scenario counter up: after "Memories of Boen"
+04294	0x3082	Are you by any chance\nlooking for a friend?▼
+04294	0x30b5	\nIf it's the boy in blue, he\njust passed by here, I think?▼
+04294	0x30ed	\nHe seemed a bit\nwobbly, though...▼
+04294	0x311d	Scenario counter up: after "Luki Vanished"
+04628	0x0	Money:
+04628	0xe	Bol
+04628	0x19	ｰBol
+04628	0x40	Save your adventure so far?\n(You can also save anytime with START.)
+04628	0x9c	Hello, traveler.\nWelcome to our inn.▼
+04628	0xce	Will you stay the night?★
+04628	0xe8	One night is
+04628	0xf1	 Bol.\nWill you stay the night?★
+04628	0x116	Then please, rest well...
+04628	0x130	Good morning!\nSee you soon.
+04628	0x162	Oh...{FE:0A} I'm sorry, but you\ndon't seem to have enough.▼
+04628	0x19a	\nWe hope to see\nyou again.▼
+04628	0x1c2	I see.\nSee you soon.
+04628	0x1e9	I had a dream that lots\nof travelers came to\nvisit Clotz Village.▼
+04628	0x22c	\nMaybe that day\nwill come someday.▼
+04628	0x26a	 quietly listened to the traveler.
+04628	0x293	Faint snoring can be heard from the traveler.
+04628	0x2bf	The Echo Shell already seems\nto remember the snoring.
+04628	0x2f5	The Echo Shell memorized the snoring!
+04748	0x0	Perijit
+04748	0xb	The song Boen and I\npromised each other...▼
+04748	0x34	\nIf only the Echo Shell\ncould carry its sound\nto him...▼
+04748	0x75	What am I\nsupposed to do...▼
+04748	0x96	I just want to...▼
+04748	0xa9	\nforget about Boen...▼
+04748	0xc6	I really wanted\nBoen to hear it.▼
+04748	0xef	\nThe song we\npromised each other...▼
+04748	0x115	\nWind...▼
+04748	0x123	\nPlease carry it\nto him...▼
+04748	0x147	The town is\nfilled with joy...▼
+04748	0x170	\nThank you so much...▼
+04748	0x18d	I'll help him so the\norgan's sound never\nfades away.▼
+04748	0x1d0	No matter what happens,\nI won't run away\nanymore...▼
+04748	0x205	Boen
+04748	0x20e	I'd given up on seeing Perry,\nand on ever playing\nthe organ again...▼
+04748	0x255	\nI really don't know\nhow to thank you.▼
+04748	0x286	From now on, Perijit and I\nwill go through life\nhand in hand.▼
+04748	0x2c2	All hope will be\ncut off...▼
+04748	0x2e2	\nThat's the dream I had...▼
+04748	0x301	\nEver since, my heart\nhas felt so\nuneasy...▼
+04748	0x337	Maiya
+04748	0x33e	Could that child be...!!▼
+04748	0x355	Why would a monster know\nPerijit's nickname...?▼
+04748	0x383	Perijit...▼
+04748	0x394	\nYou must've been lonely...▼
+04748	0x3ae	\nIt must've been hard...▼
+04748	0x3c6	\nThis melody is how\nthat child feels\nright now...▼
+04748	0x3f7	What about the other child?▼
+04748	0x40c	\nDid you two have a fight?▼
+04748	0x427	Perijit's\nhappy face...▼
+04748	0x44d	\nI'm so glad...▼
+04748	0x467	The barren land means\npeople's hearts.\nMusic is what waters them.▼
+04748	0x4b3	As long as Boen\ndoesn't give up,\nwe'll never give up...▼
+04748	0x4f8	\nThat's what we swore\nthe day you came...▼
+04748	0x525	Garne
+04748	0x52c	Boen was a wonderful\norgan player.▼
+04748	0x560	\nGoodness! You didn't know?▼
+04748	0x57d	\nHis sweetheart's name\nis Perijit.▼
+04748	0x5ab	\nHe's the only one who can\nplay the chapel organ.▼
+04748	0x5e0	Goodness!! It's terrible!▼
+04748	0x5fe	\nPerijit chased the\nmonster right out\nof town!▼
+04748	0x640	Goodness!!\nWhat happened?▼
+04748	0x65e	\nPerijit came home\nin tears!▼
+04748	0x68c	Goodness!!\nYou're collecting sounds?▼
+04748	0x6b3	\nI can tell!\nI mean, that's\nan Echo Shell, isn't it?▼
+04748	0x6e2	\nI heard something\non my way to\nthe chapel.▼
+04748	0x71e	Goodness...▼
+04748	0x72b	\nA faint melody from\nthe chapel.\nIs that Perijit...?▼
+04748	0x76f	Goodness!!▼
+04748	0x77c	\nWhat a clever fake!\nDon't overdo the pranks!▼
+04748	0x7b7	It's been so long\nsince my heart\nfelt this calm...▼
+04748	0x7e9	\nWhat a beautiful\nmelody...▼
+04748	0x811	Goodness!▼
+04748	0x81c	\nI'll give you a kiss! Mwah!▼
+04748	0x839	\nI've never seen the sky\nthis color before...▼
+04748	0x867	Handwritten sheet music.
+04748	0x87d	It seems Boen wrote it.
+04748	0x89f	 quietly listened to the piano.
+04748	0x8c6	A faint sound comes from the piano.
+04748	0x8ee	The Echo Shell already seems\nto remember the piano sound.
+04748	0x92a	The Echo Shell memorized the piano sound!
+04748	0x955	Luki has not been created.
+04748	0x981	Are you travelers?▼
+04748	0x996	If you're looking for Boen\nthe organist, he's\nnot here anymore...▼
+04748	0x9d6	That day...{FE:14}▼
+04748	0x9e5	\nHe was attacked by\nthe monster that stole\nthe organ's music...
+04748	0xa1e	Stole the organ's\nmusic...?▼
+04748	0xa42	Yes{FE:0A}, this town's\nprecious organ.▼
+04748	0xa73	It vanished!?▼
+04748	0xa80	Yep, gone without a trace.▼
+04748	0xa96	\nAlong with every last\nsound in this town...▼
+04748	0xac7	\nThe monster probably\nbrought it here to steal\nthe town's sounds...▼
+04748	0xb0d	And because of that,\nsound vanished from this town...▼
+04748	0xb39	This land has always\nbeen held up by\nthe power of music...▼
+04748	0xb7b	\nNow that it's gone,\neverything here is surely\ngoing to wither and die...▽
+04748	0xbbc	Us included...▼
+04748	0xbdc	Perijit!▼
+04748	0xbeb	It's terrible!▼
+04748	0xc26	That monster that stole\nthe town's sounds...\nit's shown up again!{FE:0A}▼
+04748	0xc64	{FD:03}Auntie...▽\n
+04748	0xc76	Is that{FE:05} true?▼
+04748	0xc8c	You think I'd joke
+04748	0xca4	\nabout something like this?!▼
+04748	0xcb6	I've gotta tell\neveryone!▼
+04748	0xd05	Perijit!!
+04748	0xd30	The monster called you\n"Perry"? Is that true?▼
+04748	0xd62	{FD:02}That's impossible...▽\n
+04748	0xd79	The only one who ever\ncalled you that was...▼
+04748	0xda6	That's right...{FE:3C}\nonly Boen...▼
+04748	0xdcc	So why would a monster...▼
+04748	0xdea	I don't know!{FE:05}
+04748	0xdfa	 I don't know, I don't know!{FE:14}▽\n
+04748	0xe14	How could I possibly know?!▼
+04748	0xe2f	Scenario counter up: after "Maiya and Perijit"
+04748	0xe6c	{FD:02}This is...▽
+04748	0xe7d	Could it be...▼
+04748	0xe8e	That's it...▼
+04748	0xf0c	What is it?▼
+04748	0xf19	\nWhat's wrong?▼
+04748	0xf2d	{FD:03}Why now, of all times...▼
+04748	0xf47	{FD:03}I just want to{FE:0A} forget it all...▼
+04748	0xf67	{FD:03}Say...
+04748	0xf86	{FD:02}I have a favor\nto ask of you...▼
+04748	0xfad	{FD:03}This...▽\n
+04748	0xfbd	I'd like you to take it...▼
+04748	0xfd6	{FD:03}It's called an Echo Shell...▼
+04748	0xff3	{FD:02}A mysterious seashell\nthat remembers sounds...▼
+04748	0x1021	\nBoen often used it\nto collect sounds...▼
+04748	0x1052	{FD:03}With a face as\ninnocent as a child's...▼
+04748	0x107b	{FD:02}I still remember it{FE:0A} even now...▼
+04748	0x109b	\nLike it was only yesterday...▼
+04748	0x10b7	{FD:02}I want to forget...▼
+04748	0x10ca	{FD:02}Even though I want to forget...▼
+04748	0x10e1	Scenario counter up: after "Echo Shell Found"
+04748	0x110d	Did you need me...?▼
+04748	0x119d	The organ's sound\ncame back.▼
+04748	0x11c0	Is that really true...?▼
+04748	0x11d5	But it's no good.▼
+04748	0x11e9	\nThere's nobody who\ncan play the organ...▼
+04748	0x1219	So that's why you came to me...?▼
+04748	0x1231	I...▼
+04748	0x123e	\nWhat a fool I've been...▼
+04748	0x1250	There was never any way\nI could forget\nabout him...▼
+04748	0x1289	\nI almost betrayed even\nthe feelings he\nleft behind for me.▼
+04748	0x12d5	\nI'll give it a try...▼
+04748	0x12f0	\nI'll try to pass Boen's\nfeelings on to the organ!▼
+04748	0x1323	Scenario counter up: after "Perijit's Resolve"
+04748	0x1351	It seems to be locked
+04748	0x1379	\nDon't touch that\ntreasure chest!▼
+05181	0x0	Perijit
+05181	0xb	The song Boen and I\npromised each other...▼
+05181	0x34	\nIf only the Echo Shell\ncould carry its sound\nto him...▼
+05181	0x75	What am I\nsupposed to do...▼
+05181	0x96	I just want to...▼
+05181	0xa9	\nforget about Boen...▼
+05181	0xc6	I really wanted\nBoen to hear it.▼
+05181	0xef	\nThe song we\npromised each other...▼
+05181	0x115	\nWind...▼
+05181	0x123	\nPlease carry it\nto him...▼
+05181	0x147	The town is\nfilled with joy...▼
+05181	0x170	\nThank you so much...▼
+05181	0x18d	I'll help him so the\norgan's sound never\nfades away.▼
+05181	0x1d0	No matter what happens,\nI won't run away\nanymore...▼
+05181	0x206	Chirori
+05181	0x20d	To bring back the organ's\nmusic, we need\nthe power of sound.▼
+05181	0x254	\nHowever...▼
+05181	0x262	\nNow that sound has left\nthe town, there's no way\nto revive the organ...▼
+05181	0x2b4	Why would the monster that\nstole the town's sounds\nshow up again now...?▼
+05181	0x2f7	\nIf only enough sound\nwere left in this town\nto fill the Echo Shell...▼
+05181	0x33c	So getting the music back\nwasn't enough\nafter all...▼
+05181	0x36e	\nBut someone who truly\nknew Boen's heart\nmight just...▼
+05181	0x3ad	So Boen really was\nthe only one who\ncould play the organ...▼
+05181	0x3ed	\nBut he's already...▼
+05181	0x407	To think I'd hear this\nbeautiful music again\nin my lifetime...▼
+05181	0x44f	\nOh, what a lucky\nperson I am...▼
+05181	0x47e	The chapel, its sound restored,\nbrings happiness to us all.▼
+05181	0x4b1	The organ's music\nhas not been lost...▼
+05181	0x4e0	\nBut I can sense a\nsubtle change in it...▼
+05181	0x511	Kres
+05181	0x518	If the organ's music\ndoesn't come back soon,\nthe town will fall to darkness...▼
+05181	0x56a	Huh? A monster in town?▼
+05181	0x583	If the organ gets its\nmusic back, a small\nhope will be born...▼
+05181	0x5cb	The sound finally came back,\nbut now no one\ncan even play it...▼
+05181	0x60b	\nBut someone who heard\nBoen play up close\nmight just...▼
+05181	0x655	I can feel Perijit's\nheart coming through...▼
+05181	0x686	\nJust a little more...▼
+05181	0x698	\nThat's how it feels...▼
+05181	0x6b5	\nBoen...▼
+05181	0x6c9	It's a miracle...▼
+05181	0x6da	\nYou all made a\nmiracle happen...▼
+05181	0x706	The organ's music\ngives us the power\nof hope.▼
+05181	0x745	I can feel sorrow and\nhatred spreading across\nthe whole sky...▼
+05181	0x787	\nWhat on earth is happening...▼
+05181	0x79e	Ecle
+05181	0x7a5	Even if the organ's\nmusic could be restored...▼
+05181	0x7d7	\nThis organ is a strange\ninstrument played by the heart...▼
+05181	0x810	\nAnd Boen, its only player,\nvanished that day\nalong with the music...▼
+05181	0x857	What else does the monster\nmean to take\nfrom this town...▼
+05181	0x89c	An Echo Shell can\ncapture all\nkinds of sounds.▼
+05181	0x8d9	\nVoices of living things,\nsounds of nature, music...▼
+05181	0x90b	\nOnce, you could hear\nall of them right\nhere in this town...▼
+05181	0x94a	Boen is\ngone now...▼
+05181	0x96b	\nIsn't there anyone who\ncan pass his heart\non to the organ...?▼
+05181	0x9ba	That Boen is actually\nalive and will come\nsave the town...▼
+05181	0x9f7	\nThat could never\nhappen, could it...▼
+05181	0xa1f	Am I dreaming...?▼
+05181	0xa4a	\nI can't... stop crying...▼
+05181	0xa6a	I can feel all my worry\nand doubt fading\nfrom my heart...▼
+05181	0xaa3	Not just Kiro Town...\nsomething much bigger...▼
+05181	0xad2	\nYes, something strange is\nhappening to the world...▼
+05181	0xb03	Melte
+05181	0xb0a	There is only one way\nto bring back\nthe organ's music...▼
+05181	0xb4a	\nThe lives of the people...\ntheir ordinary days...▼
+05181	0xb7f	\nTo offer the organ the\nlittle sounds found\nin the midst of them...▼
+05181	0xbc3	What is going to\nbecome of\nour town...▼
+05181	0xbf9	If any sound is left in town,\nwhatever it is, it should\ngive the organ power...▼
+05181	0xc4b	\nThere must still be plenty\nof hope left somewhere\nin this town...▼
+05181	0xc91	Thanks to you,\nthe organ got its\nsound back, and yet...▼
+05181	0xcd2	\nWe have to think\nof something...▼
+05181	0xcfc	The melody\nPerijit plays...▼
+05181	0xd27	\nIt's so sad...▼
+05181	0xd3e	\nMaybe it really is\nno good without\nBoen...▼
+05181	0xd7e	It feels nostalgic,\nyet brand new...\nsuch a strange feeling...▼
+05181	0xdbd	\nWhat a gentle sound...▼
+05181	0xde6	You're the ones who\nbrought us peace.▼
+05181	0xe13	Wh...▽
+05181	0xe1c	 Something bad seems\nto be happening...▼
+05181	0xe4b	\nI can strongly feel\neyes watching from the dark...▼
+05181	0xe7c	Boen
+05181	0xe85	I'd given up on seeing Perry,\nand on ever playing\nthe organ again...▼
+05181	0xecc	\nI really don't know\nhow to thank you.▼
+05181	0xefd	From now on, Perijit and I\nwill go through life\nhand in hand.▼
+05181	0xf39	All hope will be\ncut off...▼
+05181	0xf59	\nThat's the dream I had...▼
+05181	0xf78	\nEver since, my heart\nhas felt so\nuneasy...▼
+05181	0xfae	Maiya
+05181	0xfb5	Could that child be...!!▼
+05181	0xfcc	Why would a monster know\nPerijit's nickname...?▼
+05181	0xffa	Perijit...▼
+05181	0x100b	\nYou must've been lonely...▼
+05181	0x1025	\nIt must've been hard...▼
+05181	0x103d	\nThis melody is how\nthat child feels\nright now...▼
+05181	0x106e	What about the other child?▼
+05181	0x1083	\nDid you two have a fight?▼
+05181	0x109e	Perijit's\nhappy face...▼
+05181	0x10c4	\nI'm so glad...▼
+05181	0x10de	The barren land means\npeople's hearts.\nMusic is what waters them.▼
+05181	0x112a	As long as Boen\ndoesn't give up,\nwe'll never give up...▼
+05181	0x116f	\nThat's what we swore\nthe day you came...▼
+05181	0x119c	Meil
+05181	0x11a3	I feel like I can hear\nwater flowing somewhere...▼
+05181	0x11de	\nBut that can't be.\nEvery sound has vanished\nfrom this town.▼
+05181	0x1234	No doubt about it!▼
+05181	0x1245	\nThat was the monster that\nstole the town's sound!▼
+05181	0x1279	Just my imagination?▼
+05181	0x1288	\nI thought I heard water\nright close by...▼
+05181	0x12b9	\nNo way...▼
+05181	0x12c9	A sad melody drifts\nfrom the chapel...▼
+05181	0x1301	\nMaybe it's Perijit's\nfeelings for\nBoen...▼
+05181	0x1335	Abababababa!▼
+05181	0x1346	\nWhoa! Whoa! Whoa!▼
+05181	0x135e	Hey! Can you hear it?!\nThe sound of the town!▼
+05181	0x138a	\nHow 'bout that! How 'BOUT it!\nAin't it something!▼
+05181	0x13b6	Thanks to you, this town\nis getting lively again.▼
+05181	0x13ed	I've had enough of\nfeeling the way\nI did back then...▼
+05181	0x1426	\nWe must protect the\norgan's sound, no matter what...▼
+05181	0x1459	Hello, traveler.\nWhat can I do for you?★
+05181	0x14a1	Thank you very much.▽\n
+05181	0x14d5	Oh...{FE:05}I'm sorry.\nYou don't have enough money.▼
+05181	0x150e	Oh...{FE:05}Your bag seems\nto be full.▼
+05181	0x153c	\nIf there's anything you don't\nneed, I can buy it...▼
+05181	0x156a	\nWhat would you like to do?▽\n
+05181	0x1598	, I'd pay\n
+05181	0x159e	 Bol for it.\nIs that all right?{FE:05}★
+05181	0x15c5	I'm terribly sorry, but\n
+05181	0x15dd	 is\nsomething I can't buy.▼
+05181	0x1623	 for 
+05181	0x1627	 Bol. Will you sell it?
+05181	0x1644	Money:
+05181	0x1652	Bol
+05181	0x165d	ｰBol
+05181	0x1684	Save your adventure so far?\n(You can also save anytime with START.)
+05181	0x16e0	Hello, traveler.\nWelcome to our inn.▼
+05181	0x1712	Will you stay the night?★
+05181	0x172c	One night is
+05181	0x1735	 Bol.\nWill you stay the night?★
+05181	0x175a	Then please, rest well...
+05181	0x1774	Good morning!\nSee you soon.
+05181	0x17a3	Oh...{FE:0A} I'm sorry, but you\ndon't seem to have enough.▼
+05181	0x17db	\nWe hope to see\nyou again.▼
+05181	0x1803	I see.\nSee you soon.
+05181	0x182a	I had a dream that lots\nof travelers came to\nvisit Clotz Village.▼
+05181	0x186d	\nMaybe that day\nwill come someday.▼
+05181	0x18a7	I know, see. Why all the\nsound disappeared\nfrom the town.▼
+05181	0x18ef	\nA monster took the\nsound away, it seems.\nWell, that's what I heard.▼
+05181	0x1934	Even monsters have\ntheir reasons, see.▼
+05181	0x1961	\nSomeone should just\ngo ask the monster.▼
+05181	0x198f	\nNot me, though.▼
+05181	0x19a2	Is that an Echo Shell?▼
+05181	0x19ba	\nCame to take my\nbeautiful voice, did you?▼
+05181	0x19e6	\nToo bad, but it can't\nrecord talking voices.▼
+05181	0x1a1c	\nVoices it can record are\nlike sleep-talk and snores,\nstuff you don't mean to do.▼
+05181	0x1a6c	I can hear a\nsad melody, see...▼
+05181	0x1a97	\nIt's full of\npainful feelings...▼
+05181	0x1ac3	Hic-hiiiic!!▼
+05181	0x1ad8	If you're trying to scare me,\nit won't work, see.▼
+05181	0x1b12	Hmm hmm hmm...\nHah hah hah...▼
+05181	0x1b32	\nOh, don't stop me!\nThis fluttering heart!▼
+05181	0x1b65	I got invited to\nthe sound gathering.▼
+05181	0x1b89	\nIt's to celebrate the\nsound coming back, see.▼
+05181	0x1baf	I was thinking about\nwhat hope really is...▼
+05181	0x1bda	\nBut now I just\ndon't care anymore...▼
+05181	0x1c03	Juu
+05181	0x1c0a	That organ in the chapel\nis really wonderful, y'know.▼
+05181	0x1c43	\nIts beautiful sound\nused to cheer us\nall up, y'know.▼
+05181	0x1c8c	\nNow we can't hear it, y'know.▼
+05181	0x1cab	Have you seen the monster?▼
+05181	0x1cc8	\nTo think it'd show\nup right in town...\nWhat a shock, y'know.▼
+05181	0x1d00	The kid over there keeps\nnagging me to be quiet, y'know.▼
+05181	0x1d3b	\nMaybe there's something\nmaking noise, huh.▼
+05181	0x1d6a	Some kind of heartbreaking\nlove song is coming\nfrom the chapel, huh...▼
+05181	0x1dad	\nIt makes my heart ache, huh...▼
+05181	0x1dce	Ubwaaaah!▼
+05181	0x1ddd	That was a real shock.\nNo scaring each other, y'know.▼
+05181	0x1e18	Ta-larilari-la\nRi-larilariiiii!▼
+05181	0x1e40	\nAh...! Oh, gosh! Ah!▼
+05181	0x1e5c	Gathering sounds is\npretty fun, y'know.▼
+05181	0x1e88	\nI'm gathering sounds\nwith Pou, y'know.▼
+05181	0x1eb4	Yes...▼
+05181	0x1ebf	\nThere's no such thing as\nhope in this world, y'know...▼
+05181	0x1eeb	\nThe sky looks hopeless▽\n
+05181	0x1f05	y'know...▼
+05181	0x1f14	Garne
+05181	0x1f1b	Boen was a wonderful\norgan player.▼
+05181	0x1f4f	\nGoodness! You didn't know?▼
+05181	0x1f6c	\nHis sweetheart's name\nis Perijit.▼
+05181	0x1f9a	\nHe's the only one who can\nplay the chapel organ.▼
+05181	0x1fcf	Goodness!! It's terrible!▼
+05181	0x1fed	\nPerijit chased the\nmonster right out\nof town!▼
+05181	0x202f	Goodness!!\nWhat happened?▼
+05181	0x204d	\nPerijit came home\nin tears!▼
+05181	0x207b	Goodness!!\nYou're collecting sounds?▼
+05181	0x20a2	\nI can tell!\nI mean, that's\nan Echo Shell, isn't it?▼
+05181	0x20d1	\nI heard something\non my way to\nthe chapel.▼
+05181	0x210d	Goodness...▼
+05181	0x211a	\nA faint melody from\nthe chapel.\nIs that Perijit...?▼
+05181	0x215e	Goodness!!▼
+05181	0x216b	\nWhat a clever fake!\nDon't overdo the pranks!▼
+05181	0x21a6	It's been so long\nsince my heart\nfelt this calm...▼
+05181	0x21d8	\nWhat a beautiful\nmelody...▼
+05181	0x2200	Goodness!▼
+05181	0x220b	\nI'll give you a kiss! Mwah!▼
+05181	0x2228	\nI've never seen the sky\nthis color before...▼
+05181	0x2256	Takt
+05181	0x225d	Only Mr. Boen can\nplay the chapel organ.▼
+05181	0x22a1	\nA mere student like me\ncould never take\nmy teacher's place...▼
+05181	0x22df	\nIf only I hadn't slacked off\nand had really learned\nfrom him, then maybe...▼
+05181	0x2326	Is that an Echo Shell?\nThat brings back memories...▼
+05181	0x2353	\nMy teacher and I used to\ngo out collecting\nsounds all the time...▼
+05181	0x2393	The melody that drifted\nout of the chapel...▼
+05181	0x23be	\nMy teacher composed it\nespecially for\nPerijit...▼
+05181	0x2403	\nWill it never reach\nhim now...?▼
+05181	0x2433	Waaaaahhh!▼
+05181	0x2444	Hey! Please don't\ndo that kind of thing!▼
+05181	0x246f	Phew, you scared me...▼
+05181	0x2487	Teacher! You're safe...▼
+05181	0x24a6	\nPlease forgive this\nuseless student of yours...▼
+05181	0x24d9	This time, I'll truly learn\nthe heart of music\nfrom you, Teacher.▼
+05181	0x2524	The organ is played\nwith the heart...▼
+05181	0x254b	\nI don't feel I could play it\nwith the heart I have now...▼
+05181	0x2584	Weapon Shop
+05181	0x258b	Merchant
+05181	0x2596	Nnnanananaa~...▼
+05181	0x25ab	\nI'm a singing\ntraveling merchant~!▼
+05181	0x25d5	\nI came to this town\nthinking it'd be\nperfect for me...▼
+05181	0x2613	\nBut no sound at all?\nThat's just cruel...▼
+05181	0x263a	Gyowawawawaaaaah!▼
+05181	0x2653	\nDowawawawaaaaah!▼
+05181	0x266b	\nThis is, um...\nvocal practice~!▼
+05181	0x2699	Whew, that just now\nreally freaked me out~.▼
+05181	0x26ba	\nEven if my singing\nis lovely, it won't\nwork on monsters.▼
+05181	0x26fd	Hey, hey~!▼
+05181	0x270c	\nYou came to take\nmy beautiful\nsinging voice, right?▼
+05181	0x2742	\n...No?▼
+05181	0x2754	Nruru-rira-raa-ra...▼
+05181	0x276b	\nWhat a very\nsad tone...▼
+05181	0x278f	\nIt makes my chest\nfeel all tight...▼
+05181	0x27b5	\nEek-eek-eek...\nHeeeelp meee!▼
+05181	0x27da	Tararirira-nra...▼
+05181	0x27f1	\nWhat a lovely tone...▼
+05181	0x280d	It's no match for\nmy singing voice!▼
+05181	0x2831	I'm thinking of quitting\nmerchanting and singing~.▼
+05181	0x2865	\nNmomomamari-ra...▼
+05181	0x287d	I won't let anyone put out\nmy little flame\nof hope!▼
+05181	0x28b2	\nBaborarira-ra!\nBogebore-baaan!▼
+05181	0x28d7	\nHuff, huff...▼
+05181	0x28e7	\nI sang it out!▼
+05181	0x290a	Try playing the pipe organ?
+05181	0x292e	You couldn't play it well.
+05181	0x2948	A sad melody is playing.
+05181	0x2994	Long, long ago, when all this\nwas wasteland as far as the eye could see▼
+05181	0x29d3	\na band of musicians appeared\nfrom out of nowhere...▼
+05181	0x2a05	\nThat's our ancestors I'm talking about.▼
+05181	0x2a2c	\nThe band built a giant organ\nin the town and kept playing\nbeautiful music on it...▼
+05181	0x2a87	\nAnd then this wasteland\nwas filled with lush green\nand plenty of water...▼
+05181	0x2adb	But one day...▼
+05181	0x2aed	A single monster appeared\nfrom out of nowhere.▼
+05181	0x2b1f	\nThe monster stole the sound\nfrom the organ, the very\nlife of this town...▼
+05181	0x2b5d	Boen just had\nbad luck...▼
+05181	0x2b80	\nRunning right into the\nmonster in the chapel...▼
+05181	0x2bb0	After the monster left, a\nstrange glowing box was\nleft behind in the chapel...▼
+05181	0x2bfd	\nThat box almost seemed\nto have a will of its own...▼
+05181	0x2c52	Right in front of everyone,\nit sucked a bunch of light\nout of the organ and vanished...▼
+05181	0x2cc4	Luki
+05181	0x2cd0	What{FE:0F}, a monster!!▼
+05181	0x2ce8	It's okay!!
+05181	0x2cfc	Perijit!▼
+05181	0x2d0b	\nThat song you used to play...\n
+05181	0x2d27	 played it\nfor this guy.▼
+05181	0x2d44	\nAnd then this guy started\ncrying that it wanted to see you.
+05181	0x2d85	What'll you do?▼
+05181	0x2d92	Go on{FE:07}, go to him...▼
+05181	0x2da8	I'll...▼
+05181	0x2db7	\nI'll be right here...▼
+05181	0x2dcd	Oh...!▼
+05181	0x2dda	\nThe organ has\nbegun to play\nbeautiful music...!▼
+05181	0x2e10	That's amazing!▼
+05181	0x2e1d	\nThe music's getting\nstronger and stronger!▼
+05181	0x2e53	A little while before\nsound vanished from the town...▼
+05181	0x2e7a	\nI met a traveling\nsorcerer...▼
+05181	0x2ea3	\nHe lent me\na certain thing...▽\n
+05181	0x2ed1	It was the Wish Box...▼
+05181	0x2ef1	\nI had lost sight of myself\nso badly that I had to\ncling to a thing like that...▼
+05181	0x2f3e	That one day my talent\nwould wither away...▽
+05181	0x2f68	dry up...▽\n
+05181	0x2f76	and I'd lose everything...▼
+05181	0x2f96	\nI couldn't overcome\nthat fear...▼
+05181	0x2fc1	\nI was scared to\nplay my music...▼
+05181	0x2feb	\nI was just scared...▼
+05181	0x3006	The Wish Box took\neverything from me,\nas if mocking me...▼
+05181	0x3052	\nMy precious music...▼
+05181	0x306e	\nThe town I loved...▼
+05181	0x3087	\nThe person I loved...▼
+05181	0x30a0	\nThat box wasn't made to\ngrant wishes. It was made\nto take things away...▼
+05181	0x30f3	\nBut it was all because\nI was weak...▼
+05181	0x311d	\nMy weak heart is what\ncaused it all...▼
+05181	0x3147	\nI'll regret it forever...▼
+05181	0x3168	\nI made everyone suffer...▼
+05181	0x3185	What should I do...?▼
+05181	0x319a	\nHow can I ever\nbe forgiven...?▼
+05181	0x31c0	{FD:02}Welcome home.▼
+05181	0x31d5	Welcome back!
+05181	0x31e0	Welcome home!
+05181	0x31f1	No one is going\nto blame you.
+05181	0x3216	\nEveryone's feelings\nwill hold you up...▼
+05181	0x3245	\nAnd you just need to\nanswer them with\nyour own feelings...▼
+05181	0x3281	{FD:02}Thank...{FE:09} you...▼
+05181	0x3298	{FD:02}I was dreaming\na long, long dream...▼
+05181	0x32c4	\n{FD:01}I lost sight of the light\nand wandered in darkness...▼
+05181	0x32fb	\nBut{FE:05} I came back...▼
+05181	0x3316	\nWith my hope restored...\nto this warm place...▼
+05181	0x334d	{FD:02}I'm home...▼
+05181	0x335e	Welcome home...▼
+05181	0x3373	Boen...▼
+05181	0x3393	We did it!
+05181	0x339f	That creepy black orb\noutside of town\nis gone!
+05181	0x33e6	Scenario counter up: after "The Player"
+05181	0x340e	The whole organ is happily vibrating.
+05181	0x3443	A faint sound comes from inside the organ.\nIt seems to need just a little more sound.
+05181	0x34a1	The whole organ seems to start breathing.\nIt seems to need some more sound.
+05181	0x34f9	You feel a faint warmth from the keys.\nIt still needs a lot more sound.
+05181	0x3554	A giant organ that has lost its sound.
+05181	0x3588	You gave sound to the organ!
+05181	0x35a4	Scenario counter up: after "Echo Shell Done"
+05181	0x35d0	No new sounds could be copied from the organ.
+05181	0x3603	Scenario counter up: after "Copy Kiro's Song"
+05181	0x3631	Oh!▽
+05181	0x363a	 The organ's tone has come\nback, just a little...!▼
+05181	0x366b	\nNow if only someone\ncould play it...▼
+05181	0x369d	Scenario counter up: after "Faint Hope"
+05303	0x0	Perijit
+05303	0xb	The song Boen and I\npromised each other...▼
+05303	0x34	\nIf only the Echo Shell\ncould carry its sound\nto him...▼
+05303	0x75	What am I\nsupposed to do...▼
+05303	0x96	I just want to...▼
+05303	0xa9	\nforget about Boen...▼
+05303	0xc6	I really wanted\nBoen to hear it.▼
+05303	0xef	\nThe song we\npromised each other...▼
+05303	0x115	\nWind...▼
+05303	0x123	\nPlease carry it\nto him...▼
+05303	0x147	The town is\nfilled with joy...▼
+05303	0x170	\nThank you so much...▼
+05303	0x18d	I'll help him so the\norgan's sound never\nfades away.▼
+05303	0x1d0	No matter what happens,\nI won't run away\nanymore...▼
+05303	0x205	La-la?
+05303	0x20e	Hup... Whoa?
+05303	0x21d	Li-lu-le-lo~
+05303	0x228	Yikes!
+05303	0x231	Waaah-waaah!
+05303	0x240	Help me!!
+05303	0x24f	No no!
+05303	0x25a	Hup!
+05303	0x263	Shh?!
+05303	0x26c	Shh... shi?
+05303	0x278	Shishi...
+05303	0x283	Fssh!
+05303	0x28c	Shashasha...
+05303	0x29d	Shh-shh!
+05303	0x2a8	Shiii!
+05303	0x2b1	Gyagya?!
+05303	0x2be	Gya...o?
+05303	0x2c9	Gyao!
+05303	0x2d2	Gya-bye!
+05303	0x2df	Gyaaaaooo!
+05303	0x2f0	Gyaa...
+05303	0x2fb	Boen
+05303	0x304	I'd given up on seeing Perry,\nand on ever playing\nthe organ again...▼
+05303	0x34b	\nI really don't know\nhow to thank you.▼
+05303	0x37c	From now on, Perijit and I\nwill go through life\nhand in hand.▼
+05303	0x3b8	All hope will be\ncut off...▼
+05303	0x3d8	\nThat's the dream I had...▼
+05303	0x3f7	\nEver since, my heart\nhas felt so\nuneasy...▼
+05303	0x42d	ｼCome on!
+05303	0x437	Boen seems to be holding back
+05303	0x456	ｼCome on, come on!
+05303	0x464	Boen still seems to be holding back
+05303	0x489	ｼCome on, come on, come on!
+05303	0x49b	Boen is STILL holding back
+05303	0x4c4	Luki has not been created.
+05303	0x4df	Oh, no...▼
+05303	0x4f2	\nThe land is about to be\nswallowed by darkness...▼
+05303	0x520	\nIt's proof that it's\nlosing its power...▼
+05303	0x553	Hey!▽
+05303	0x55c	{FE:0A} Look!▼
+05303	0x568	Scenario counter up: after "Chasing Perijit 2"
+05363	0x0	La-la?
+05363	0x9	Hup... Whoa?
+05363	0x18	Li-lu-le-lo~
+05363	0x23	Yikes!
+05363	0x2c	Waaah-waaah!
+05363	0x3b	Help me!!
+05363	0x4a	No no!
+05363	0x55	Hup!
+05363	0x5e	Gyagya?!
+05363	0x6b	Gya...o?
+05363	0x76	Gyao!
+05363	0x7f	Gya-bye!
+05363	0x8c	Gyaaaaooo!
+05363	0x9d	Gyaa...
+05363	0xa8	Perijit
+05363	0xb3	The song Boen and I\npromised each other...▼
+05363	0xdc	\nIf only the Echo Shell\ncould carry its sound\nto him...▼
+05363	0x11d	What am I\nsupposed to do...▼
+05363	0x13e	I just want to...▼
+05363	0x151	\nforget about Boen...▼
+05363	0x16e	I really wanted\nBoen to hear it.▼
+05363	0x197	\nThe song we\npromised each other...▼
+05363	0x1bd	\nWind...▼
+05363	0x1cb	\nPlease carry it\nto him...▼
+05363	0x1ef	The town is\nfilled with joy...▼
+05363	0x218	\nThank you so much...▼
+05363	0x235	I'll help him so the\norgan's sound never\nfades away.▼
+05363	0x278	No matter what happens,\nI won't run away\nanymore...▼
+05363	0x2ad	Boen
+05363	0x2b6	I'd given up on seeing Perry,\nand on ever playing\nthe organ again...▼
+05363	0x2fd	\nI really don't know\nhow to thank you.▼
+05363	0x32e	From now on, Perijit and I\nwill go through life\nhand in hand.▼
+05363	0x36a	All hope will be\ncut off...▼
+05363	0x38a	\nThat's the dream I had...▼
+05363	0x3a9	\nEver since, my heart\nhas felt so\nuneasy...▼
+05363	0x3df	ｼCome on!
+05363	0x3e9	Boen seems to be holding back
+05363	0x408	ｼCome on, come on!
+05363	0x416	Boen still seems to be holding back
+05363	0x43b	ｼCome on, come on, come on!
+05363	0x44d	Boen is STILL holding back
+05363	0x476	"Here lies Boen the musician"
+05363	0x4c1	Give back the organ's sound!!▽\n
+05363	0x4e3	Give back the town's sound!!▼
+05363	0x52a	{FD:02}Boen...{FD:01}{FE:3C}\nGive him back to me!!▼
+05363	0x55b	Why would you do\nsomething so cruel...?▼
+05363	0x584	Please...{FE:0F} let me\nsee him again...▼
+05363	0x5a9	What...?▽\n
+05363	0x5b7	Are you crying...?▼
+05363	0x5cb	{FD:03}......ry......
+05363	0x5df	\n...Perry...▼
+05363	0x61d	{FD:02}Perry...▼
+05363	0x62c	How do you know\nthat name...?▼
+05363	0x667	No...▼
+05363	0x672	\nThat's impossible...▼
+05363	0x68f	It can't be...
+05363	0x69a	\nIt can't be!!!
+05363	0x6e2	Scenario counter up: after "Perijit in Danger"
+05363	0x721	Luki
+05363	0x726	No effect...{FE:0F} huh.▼
+05363	0x73d	{FD:02}...y...▼
+05363	0x748	{FD:03}Per...{FE:0A}ry...
+05363	0x75b	I want to see you...▼
+05363	0x76a	\nPerry...▽
+05363	0x778	Perry...▼
+05363	0x785	Scenario counter up: after "Returning Memories"
+05413	0x0	La-la?
+05413	0x9	Hup... Whoa?
+05413	0x18	Li-lu-le-lo~
+05413	0x23	Yikes!
+05413	0x2c	Waaah-waaah!
+05413	0x3b	Help me!!
+05413	0x4a	No no!
+05413	0x55	Hup!
+05413	0x5e	Gyagya?!
+05413	0x6b	Gya...o?
+05413	0x76	Gyao!
+05413	0x7f	Gya-bye!
+05413	0x8c	Gyaaaaooo!
+05413	0x9d	Gyaa...
+05413	0xa8	Gih...
+05413	0xb1	Gihaah!
+05413	0xbc	Bah!
+05413	0xc3	Gibaaaah!
+05413	0xd2	Frenzy Slash!
+05413	0xdf	Gyaah!
+05413	0xea	Whirlwind Cut!
+05413	0x10a	Hekekeke!▼
+05413	0x11a	Scared ya?{FE:0F}
+05413	0x129	 Scaaared ya?▼
+05413	0x13b	■\nHekekekekekekeke!▼
+05413	0x153	Ahh! That felt great!▼
+05413	0x16b	\nSince I feel so good,\nI'll tell you something!▼
+05413	0x199	\nThe town up ahead...▼
+05413	0x1b3	\nI hear they show up a lot...▽\n
+05413	0x1d3	{FD:03}Guys like me...▼
+05413	0x1ec	Ha! Says the ghost!!
+05413	0x206	Anyway... a crazy\nincident happened in\nthat town, y'know.▼
+05413	0x245	Hey, are you maybe\nlooking for a kid\nin blue clothes?▼
+05413	0x27e	\nHe went by a bit ago.▼
+05413	0x295	\nProbably up ahead.▼
+05413	0x2b6	\nIf he's still alive, that is.▼
+05413	0x2ce	Hekekekekekekeke!▼
+05413	0x2e3	What happened\nin this town, you ask?▼
+05413	0x306	\nWell, I just\ncan't tell ya that!▼
+05413	0x332	C'mon, you...\nAct a little annoyed!▼
+05413	0x35b	\nYou're not surprised, so now\nI kinda WANT to tell you!▼
+05413	0x393	\nListen up...▼
+05413	0x3a5	\nThe town up ahead\nis called Eldorola...▼
+05413	0x3d3	\nLong, long ago, a terrible\nincident took place...▼
+05413	0x408	Curious?!\nC'mon, you're curious, right?!▼
+05413	0x42f	You think I'm annoying, huh?!▼
+05413	0x44e	\nNo, it's fine. I get it...▼
+05413	0x46e	\nJust my luck that the last\nperson I'd meet is a grump\nlike you...▼
+05413	0x4c1	\nI'll go now... Bye...▼
+05413	0x4e0	Just kidding!▼
+05413	0x4ed	Hekekekekekeke!▼
+05413	0x500	Ahhhhh! What fun!!▼
+05413	0x51c	\nOhhhhh! So fun!!▼
+05413	0x539	\nMy heart feels so fulfilled!▼
+05413	0x556	The soul found peace and quietly faded away...
+05413	0x58f	Scenario counter up: after "Prankster Soul"
+05413	0x5b7	Bone Warrior
+05473	0x0	Galleon
+05473	0x9	ｼTemp line!▼
+05473	0x1c	ｼThis is a temp line.▼
+05473	0x2e	Pog
+05473	0x33	Zog
+05473	0x38	Warlock
+05473	0x41	Ugh...▼
+05473	0x4d	Kiro Town
+05473	0x58	Luki has not been created
+05473	0x82	Ugh...▼
+05473	0x8b	Hmmm...▼
+05473	0x98	I don't remember at all\nhow I got here...▼
+05473	0xd4	Still, this town...▼
+05473	0xf0	Somehow, it feels\nfamiliar...▼
+05473	0x115	Scenario counter up: after "Town of Beginnings"
+05473	0x13f	ｼLet me look around\nthis town a bit.▼
+05473	0x167	ｼAll finished?\nLet's look around\nthis town together.▼
+05473	0x1a5	Luki has not been created.
+05473	0x1c0	Glen has not been created.
+05473	0x1dd	Can I help you...?▼
+05473	0x1ec	Whatcha doing?▼
+05473	0x1fd	That's none of your business...
+05473	0x217	Geez.
+05473	0x222	\nWhat a grouch.▼
+05473	0x236	Let's go!▼
+05473	0x243	{FD:02}I'm sorry...
+05473	0x267	I see, you're going to Balk.▼
+05473	0x283	\nBut lava pouring out of\nKiro Mine should be\nblocking the way...▼
+05473	0x2c7	We really need\nto get through.\nIs there any way?▼
+05473	0x2fd	Okay...▼
+05473	0x30a	ｸFire-resistantｰ as I am,\neven I can't cross that lava.▼
+05473	0x346	\nThe most I can stand\nis the heat of Kiro Mine...▼
+05473	0x37f	\nSorry I can't help.▼
+05473	0x39a	It's fine, it's fine!▼
+05473	0x3b0	This town's people,\nits buildings, its warmth...\nall of it is gone...▼
+05473	0x3f6	\nEven the life of\nmy son, Kuro...▼
+05473	0x420	I dream about my son...▼
+05473	0x43e	\nA dream of that day...▼
+05473	0x454	Luki
+05473	0x459	Glen
+05473	0x460	So that's why you're\nsearching the rubble?▼
+05473	0x48d	What on earth happened\nin this town?▼
+05473	0x4b7	That day...▽
+05473	0x4c7	The day the warlock\ncame back...▼
+05473	0x4ee	\nA beginning and an end\nboth arrived...▼
+05473	0x514	A warlock...!?▼
+05473	0x527	The man who made\nthe Wish Box...▼
+05473	0x54b	Zog the warlock...
+05473	0x564	Pointy Hat!!▼
+05473	0x57b	\nHe's the one who did\nthis to the town!?▼
+05473	0x5aa	He may well have been\nthe one who caused it\nall to begin...▼
+05473	0x5e3	But it was a cold-eyed Demon\nKing who wiped it all away...
+05473	0x61c	Demon King...▽
+05473	0x629	Lukist...
+05473	0x636	{FD:02}Demon King...▽\n
+05473	0x646	Lukist...▼
+05473	0x655	What's wrong?▽
+05473	0x662	 Are you okay?▼
+05473	0x676	Scenario counter up: after "Glen's Sorrow"
+05473	0x6a2	Hey...!▼
+05473	0x6af	{FD:03}What is this...!?▼
+05473	0x6c9	{FD:03}The town...▼
+05473	0x6d8	What happened to the town!?▼
+05473	0x6f6	Let's find everyone!▼
+05473	0x784	Hey, you guys!!▼
+05473	0x793	Ugh... uhh...▼
+05473	0x7a6	I...▼
+05473	0x7b1	\nI feel like I have to\ngo to a place called\nKiro Mine...▼
+05473	0x7f8	\nThere's something there\nthat I've forgotten...▼
+05473	0x823	\nI think the trouble at\nthe mine has something\nto do with it, too.▼
+05473	0x861	Scenario counter up: after "Sorrow Begins"
+05473	0x88d	{FD:02}This is...▼
+05473	0x89c	\nNo way...▼
+05473	0x8aa	Dear Dad,
+05473	0x8b7	I want to be a strong
+05473	0x8cf	warrior just like you.
+05473	0x8ef	I'll try hard so nobody
+05473	0x90d	calls me a crybaby.
+05473	0x91a	So please teach me
+05473	0x933	lots and lots of things.
+05473	0x94f	I love you, Dad!!
+05473	0x974	{FD:03}That day...▼
+05473	0x983	\nSo this is what he was\nso desperately hiding\nso I wouldn't find it...▼
+05473	0x9c7	Kuro...▼
+05473	0x9d2	I understand...▼
+05473	0x9e3	\nI'll make it reach you,\nso watch me closely...▼
+05473	0xa16	You're heading to\nKiro Mine, right...?▼
+05473	0xa3a	Will you let me help?▼
+05473	0xa55	Scenario counter up: after "Glen's Help"
+05630	0x0	Touch the Dark Wall?
+05685	0x0	Bone Warrior
+05685	0xb	Zog
+05685	0x10	Galleon
+05685	0x19	ｼTemp line!▼
+05685	0x2c	ｼThis is a temp line.▼
+05685	0x64	{FD:05}You... can't...{FE:08} have... it...▼
+05685	0x81	{FD:05}The... Wish... Box...▽\n
+05685	0x9f	is... mine...▼
+05685	0xbc	Are you all right!?▼
+05685	0xcf	{FD:03}Galleon, is that you...▼
+05685	0xe2	What happened!?▼
+05685	0xf6	The town...▼
+05685	0x103	\nNo, more importantly...\nwhere is everyone...?▼
+05685	0x132	He...▼
+05685	0x141	{FD:02}Lukist...{FE:0A}\ndid this, didn't he...?▼
+05685	0x1a1	{FD:02}It was no use...▼
+05685	0x1b4	{FD:02}The whole town...{FE:0C} everyone...▼
+05685	0x1f5	{FD:03}Kuro too...{FE:3C} he's dead...{FE:0A}▼
+05685	0x23b	Blast iiiiiiit!!!▼
+05685	0x258	{FD:02}He's a Demon King\nfrom the Demon World...▼
+05685	0x281	\nTo steal the Wish Box,\nhe wiped out\neveryone in town...▼
+05685	0x2c2	{FD:02}I'll never...{FE:08}{FD:03} for...give...▼
+05685	0x2dd	{FD:02}Galleon...▼
+05685	0x2ee	Use this...▼
+05685	0x302	He's strong...▼
+05685	0x316	\nIf you're going to fight,\nuse this...▼
+05685	0x339	This is...▼
+05685	0x346	Good...▼
+05685	0x357	\nI've swapped its soul...▼
+05685	0x374	\nNow your anger\nwill become power...▼
+05685	0x3a3	\nDefeat...▼
+05685	0x3b1	\nthe Demon King...▼
+05685	0x3c1	Scenario counter up: after "Kuro's Treasure"
+05685	0x3e9	Something is lying in the back.\nBut your bag is full, so you can't carry it.
+05685	0x45d	Those who were left behind
+05685	0x473	held new hope in their hearts
+05685	0x48d	and quietly made a wish.
+05781	0x0	Galleon
+05781	0x9	ｼTemp line!▼
+05781	0x1c	ｼThis is a temp line.▼
+05781	0x2e	Aria
+05781	0x35	Galleon's right.▼
+05781	0x51	\nMy wish has already\ncome true, after all.▼
+05781	0x82	\nAs long as I have time\nto spend with Galleon,\nthat's enough...▼
+05781	0xc2	Zog
+05781	0xc8	Lukist
+05781	0xd1	Kuro
+05781	0xe3	\nI hope Dad\ncomes home soon!▼
+05781	0x10f	\nBut first I gotta\nhave Lukist look at it!▼
+05781	0x13f	I wish Lukist\nwould hurry up and come~▼
+05781	0x164	Nokotchi
+05781	0x16d	I wonder if that warlock\ncan really make it...▼
+05781	0x19a	\nNo way...▼
+05781	0x1aa	\nWell, maybe he could...▼
+05781	0x1c1	\nIf he does make it,\nwhat should I do...▼
+05781	0x1e4	\nMaybe I'll have it make me king?▼
+05781	0x205	\nOr better yet,\nmake me God?▼
+05781	0x232	\nNo, there's an even\nbetter way!▼
+05781	0x260	\nI'll have it let me\ngrant wishes\nforever!▼
+05781	0x299	\nThen I'll make everybody\nin the whole world\nmy servants!▼
+05781	0x2de	\nHeh...!▽
+05781	0x2ec	 Heh heh heh heh!▼
+05781	0x2fc	The world is as good as mine!▼
+05781	0x31b	\nThat warlock had better\nhurry up and get back!▼
+05781	0x351	ｼTemp line▼
+05781	0x35f	Maris
+05781	0x366	I wish Galleon would\nfall in love with me!▼
+05781	0x399	\nHmm...▽
+05781	0x3a7	Too weak...▼
+05781	0x3b8	\nGalleon! Be mine\nfor the rest of your life!▼
+05781	0x3ed	A little more!▼
+05781	0x3fe	\nMay Galleon never be\ninterested in any girl\nbut me!▼
+05781	0x442	Oh, that's right!▼
+05781	0x44d	\nAll girls but me,\njust vanish!▼
+05781	0x477	\nYes! This might be it!▼
+05781	0x491	\nHe-he-he...▼
+05781	0x4a3	Oh! I wish that warlock\nwould hurry back!▼
+05781	0x4d7	Jigi
+05781	0x4dc	Oh my, there I went and\nfell asleep while thinking\nup my wish.▼
+05781	0x523	Has that warlock Zog\nnot come back yet?▼
+05781	0x555	Is the Wish Box\nstill not\nfinished?▼
+05781	0x589	\nI don't want it to make\nme live pointlessly long.▼
+05781	0x5b7	I do wish it would\nhurry up and grant\nmy wish.▼
+05781	0x5f8	Kara
+05781	0x5ff	Mm{FE:04}hm{FE:04}hm!▼
+05781	0x612	\nI'll just hide the\nold ones here...▼
+05781	0x63a	\nI'll ask the Wish Box\nfor some new jewels!▼
+05781	0x671	\nI wanna sparkle\nforeverrr!▼
+05781	0x697	Or maybe I'll charm the\nwarlock and make him\nmy very own warlock...▼
+05781	0x6da	\nKufufufu...!▼
+05781	0x6ee	A mysterious monument.\nA title is carved into it.
+05781	0x728	"That Which Holds Up the World"
+05781	0x740	Something has been left here.\nIt looks like a letter.
+05781	0x794	My son was trying\nto give me something...▼
+05781	0x7f4	The dream always ends the same.\nMy son's hand never\nreaches me...▼
+05781	0x83f	I can't get his sad face\nout of my head...▼
+05781	0x87b	If I don't take it from him,\nhe'll stay sad\nforever.▼
+05781	0x8c5	Luki
+05781	0x8ea	Lukist...?▼
+05781	0x8ff	Hey, Lukist!▼
+05781	0x916	Jeez!{FE:0F}▽
+05781	0x921	 Stop spacing out\nand give that back already!
+05781	0x94e	Did I do it right?▼
+05781	0x964	Hey hey hey!▼
+05781	0x975	Yes, it's fine...▼
+05781	0x98f	Really!?▼
+05781	0x99c	Yay!!
+05781	0x9a9	So Dad\nwon't find it...▼
+05781	0x9d2	■Right here...▽\n
+05781	0x9e2	Like this...▽\n
+05781	0x9f2	And... hide it!▼
+05781	0xa05	Lukist!▼
+05781	0xa16	\nDon't you dare\ntell my dad!▼
+05781	0xa3f	\nI'm gonna give it to him\nlater and surprise him!▼
+05781	0xa65	What is your wish?▼
+05781	0xa79	\nTo surprise him?▽\n
+05781	0xa92	To make him happy?▼
+05781	0xaa9	I dunno about that stuff.▼
+05781	0xac5	I just want to give it
+05781	0xadb	\nto my dad!▼
+05781	0xaf3	That is your wish?▼
+05781	0xb07	Yep.▼
+05781	0xb14	I love my dad
+05781	0xb24	\nso much!▼
+05781	0xb38	Bye-bye, Lukist!▼
+05781	0xb54	\nDon't go fighting
+05781	0xb67	\nwith everyone too much!▼
+05781	0xb82	Why did I feel such\nstrong power from\na wish like that...?▼
+05781	0xbc0	\nI don't understand...▼
+05781	0xbef	Why are you invisible?
+05781	0xc0f	Huh!?▼
+05781	0xc18	\nYou can see us!?▼
+05781	0xc2a	Beats us.\nWe don't know either.▼
+05781	0xc4e	{FD:03}This feeling...▽
+05781	0xc61	Somewhere before...▼
+05781	0xc70	{FD:02}"I want courage"...{FE:0A}\nhave you ever wished that?▽
+05781	0xca2	{FD:02}I see...▼
+05781	0xcb1	\n{FD:01}That wish from back then...▽
+05781	0xccc	{FE:0A}\nI thought perhaps...▼
+05781	0xcfb	What a weirdo...▼
+05781	0xd0c	Lukiiist!▼
+05781	0xd2f	Hurry, hurry!▼
+05781	0xd43	Zog the warlock\nis back!
+05781	0xd6e	Scenario counter up: after "Meeting Lukist"
+05781	0xdac	So now any wish\ncan come true!▼
+05781	0xdd8	It seems▽
+05781	0xde3	 all of you...\nhave misunderstood\nsomething...▼
+05781	0xe1e	The wishes granted\nwill not be yours.▼
+05781	0xe4b	\nThey will be mine.▼
+05781	0xe5e	{FD:02}I shall put your grubby\nwishes and hopes\nto good use...▼
+05781	0xea6	\n{FD:02}Be honored...{FE:05}▼
+05781	0xec2	Now...★
+05781	0xef3	Heh heh heh...▼
+05781	0xf04	Vanished just from having\nits wish taken...▼
+05781	0xf33	\nWhat a puny\ncreature...▼
+05781	0xf5b	Now, hand over
+05781	0xf9d	your wishes!▼■
+05781	0xfc1	{FD:02}Heh heh heh...▼
+05781	0xfd4	{FD:02}Running is useless...▼
+05781	0xfeb	{FD:02}Now then...▼
+05781	0xff8	What?{FE:0F} Who are you?
+05781	0x100c	{FD:03}My magic was canceled out...?▼
+05781	0x102e	Just who are you...
+05781	0x1042	{FD:03}I've come to destroy you...
+05781	0x1055	{FD:07}Ohhhh!{FD:01}
+05781	0x1064	\nHelp from the heavens!▼
+05781	0x107d	That man...▼
+05781	0x108c	Teach that man\na lesson!▼
+05781	0x10ab	Yes?{FE:0A} Please?▼
+05781	0x10b9	We're begging you!▼
+05781	0x10c8	He's{FE:0F}
+05781	0x10d2	an evil warlock!▼
+05781	0x10e9	{FD:03}You people...
+05781	0x10fc	{FD:02}were about to make\nwishes on that box...?▼
+05781	0x112d	Ah...!▼
+05781	0x1138	Is that it?▼
+05781	0x1149	Fine, I get it!▼
+05781	0x115c	If you beat the warlock,\nyou can make\nyour wish first!▽
+05781	0x11a7	 Okay?▼
+05781	0x11af	Yes,{FE:06}
+05781	0x11bb	yes indeed!▼
+05781	0x11c8	Wish as much\n
+05781	0x11dd	as you like!▼
+05781	0x1201	Kuhahahahaha!!▼
+05781	0x1216	\nBecome my power!!▼
+05781	0x1331	Kuro! Run!▼
+05781	0x134d	Kuro!!▼
+05781	0x1388	Miss!!▼
+05781	0x139b	{FD:03}Dad...▼
+05781	0x13ae	{FD:03}Help me...▽
+05781	0x13bf	Dad...▼
+05781	0x145f	Why don't you save him?▼
+05781	0x1473	{FD:02}My purpose is\nto destroy you.▼
+05781	0x14a0	\nNothing else\ninterests me.▼
+05781	0x14c1	{FD:02}Wishes and hopes\nmust never be stolen...▼
+05781	0x14ee	{FD:02}And to misuse them\nfor evil is something\nthat must never be...▼
+05781	0x152b	Who are you...?▼
+05781	0x153e	I am the Wish Keeper...▼
+05781	0x155e	\nThe one who watches over wishes...▼
+05781	0x157b	Watches over?▼
+05781	0x1588	\nYou?▼
+05781	0x1596	{FD:03}Heh heh heh...▼
+05781	0x15a9	\n{FD:02}What a funny joke.▼
+05781	0x15c8	From wicked wishes\nis born darkness...▼
+05781	0x15f0	\nGetting rid of it\nis also my duty...▼
+05781	0x1617	I've heard that story somewhere...
+05781	0x162f	{FD:03}Could it...▽
+05781	0x163a	It can't be...▼
+05781	0x1647	{FD:03}The ones who once\ndestroyed my clan were...▼
+05781	0x1674	{FD:02}You are about to repeat\nthe same mistake\nthey made...▼
+05781	0x16b7	I will remove you\nand cleanse the Wish Box\nwith the power of the land.▼
+05781	0x16fd	Curse youuuuuu!!!
+05991	0x0	Gah?!
+05991	0x9	Grr-gah?
+05991	0x14	Gaaaaah!
+05991	0x21	Grrr!
+05991	0x2a	Nngah...
+05991	0x35	Gaah!
+05991	0x3e	Gaaah!
+05991	0x49	Gwaaaaaah!!!
+05991	0x5e	Gwoooaaah!!
+05991	0x71	Gah!!
+05991	0x7a	Shh?!
+05991	0x83	Shh... shi?
+05991	0x8f	Shishi...
+05991	0x9a	Fssh!
+05991	0xa3	Shashasha...
+05991	0xb4	Shh-shh!
+05991	0xbf	Shiii!
+05991	0xc8	Yah?!
+05991	0xd3	Whoa whoa?
+05991	0xde	Hiyah!
+05991	0xe9	Hup!
+05991	0xf4	Whoops...
+05991	0xff	Traveler
+05991	0x108	Why are you\nleaving him behind?▼
+05991	0x127	\nIf you're planning\nsomething, wouldn't it be\nbetter with your friend?▼
+05991	0x16f	It's too hot to go in.
+05991	0x187	I could go on ahead\nwith no trouble at all.▼
+05991	0x1b6	\nIf only this power\ncould somehow help\nyou reach your goal...▼
+05991	0x1ff	"Kiro Mine"
+05991	0x210	Even I can't\nget through
+05991	0x230	here after all...▼
+05991	0x243	\nThat magma is like\nGalleon's fierce\nhatred itself...▼
+05991	0x283	\nIs his heart still\nwandering, unable\nto find peace...?▼
+05991	0x2c8	Luki
+05991	0x2cd	Glen
+05991	0x2ed	What the heck happened?▼
+05991	0x30b	Look at that.▼
+05991	0x327	Maybe Galleon's hatred\nhas finally faded...▼
+05991	0x368	I'm glad I could\nbe of help to you.▼
+05991	0x391	\nI hope we meet\nagain someday.▼
+05991	0x3b3	Take care, now!▼
+05991	0x3cd	Scenario counter up: after "End of Ch. 08"
+06026	0x0	Gah?!
+06026	0x9	Grr-gah?
+06026	0x14	Gaaaaah!
+06026	0x21	Grrr!
+06026	0x2a	Nngah...
+06026	0x35	Gaah!
+06026	0x3e	Gaaah!
+06026	0x49	Gwaaaaaah!!!
+06026	0x5e	Gwoooaaah!!
+06026	0x71	Gah!!
+06026	0x7a	Shh?!
+06026	0x83	Shh... shi?
+06026	0x8f	Shishi...
+06026	0x9a	Fssh!
+06026	0xa3	Shashasha...
+06026	0xb4	Shh-shh!
+06026	0xbf	Shiii!
+06026	0xc8	Yah?!
+06026	0xd3	Whoa whoa?
+06026	0xde	Hiyah!
+06026	0xe9	Hup!
+06026	0xf4	Whoops...
+06026	0xff	Shah?!
+06026	0x10a	Shaaah!
+06026	0x115	Sha-shah!
+06026	0x122	Shahaaaaah!
+06026	0x135	Shoeeh...
+06026	0x142	Shagrrrr!!
+06026	0x153	Shaah!
+06026	0x15e	Shah shah!!
+06026	0x16f	Shagaaaaah!
+06026	0x182	Here I come!
+06026	0x18b	Hup.. whoa
+06026	0x197	Toh!
+06026	0x1a0	Hup hup!
+06026	0x1ab	Rah rah rahhh!
+06026	0x1c0	Oryaaah!
+06026	0x1cf	Hup!
+06026	0x1d6	Shah!
+06026	0x1df	Shau! Shao! Shahaaah!
+06026	0x200	Shoh!
+06026	0x21b	Traveler
+06026	0x22a	Luki has not been created.
+06026	0x245	Hey{FE:0A} look!
+06026	0x272	{FD:0A}He-he-he-he-he{FD:01}help meeee!!▼
+06026	0x295	Somebody help meee!!▼
+06026	0x2b1	Scenario counter up: after "Dota in Danger"
+06026	0x2d9	Luki has not been created
+06026	0x2f2	Monster 00 surrounding Dota was not created
+06026	0x31d	Monster 01 surrounding Dota was not created
+06026	0x348	Monster 02 surrounding Dota was not created
+06026	0x3f2	Thank you so much!▼
+06026	0x42c	ｼMy name is Dota.▼
+06026	0x447	Dota
+06026	0x44c	ｼYou're not hurt, are you?▼
+06026	0x463	Those guys looked\nlike real nasty types.▼
+06026	0x48f	They sure are!▼
+06026	0x4a0	\nLately they've suddenly\nstarted attacking...\nwhere did they come from...▼
+06026	0x4f3	{FD:02}Could it be{FE:14} because of that...▼
+06026	0x50f	Because of what?▼
+06026	0x51c	Ah! No!{FE:0F}\nIt's nothing!▼
+06026	0x541	Oh, right...▽\n
+06026	0x54f	I can't just stand here!▼
+06026	0x569	I'm worried about everyone\nin town, so I'm going back!▼
+06026	0x5a8	Scenario counter up: after "Dota Rescued"
+06056	0x0	Mmm moo...
+06056	0xc	Mmmoooooo!!
+06056	0x22	Mmoo?
+06056	0x29	Moo... mmoo?
+06056	0x38	Moo!
+06056	0x41	Gah!
+06056	0x48	Gaah
+06056	0x56	Gaah!
+06056	0x5f	Bub?!
+06056	0x68	Bwoh?
+06056	0x73	Buh!
+06056	0x7a	Buuuuuuh!
+06056	0x87	Bwoh!
+06056	0x90	Bweee...
+06056	0x9b	Yah?!
+06056	0xa6	Whoa whoa?
+06056	0xb1	Hiyah!
+06056	0xbc	Hup!
+06056	0xc7	Whoops...
+06056	0xd2	Bone Warrior
+06410	0x0	Bone Warrior
+06410	0xb	Galleon
+06410	0x14	ｼTemp line!▼
+06410	0x27	ｼThis is a temp line.▼
+06410	0x3a	Lukist
+06410	0x43	Zog
+06410	0x48	Gih...
+06410	0x51	Gihaah!
+06410	0x5c	Bah!
+06410	0x63	Gibaaaah!
+06410	0x72	Frenzy Slash!
+06410	0x7f	Gyaah!
+06410	0x8a	Whirlwind Cut!
+06410	0xbf	Why...▼
+06410	0xcc	\nWhy did you do it...?▼
+06410	0xeb	No one may take away\nwishes or hopes...▼
+06410	0x11d	\nAnd to misuse them...\nthat must never,\never happen...▼
+06410	0x159	And so...▼
+06410	0x166	So{FE:0A} that's why you\ndestroyed my town...?▼
+06410	0x18d	{FD:02}If any more wishes\nand hopes are stolen...▼
+06410	0x1c1	\nthe world itself will fade...▼
+06410	0x1e1	And taking what I\nheld dear... isn't that\ntaking hope, too...?▼
+06410	0x230	Taken?▼
+06410	0x23d	\nI did...?▼
+06410	0x24f	You took away\nmy hope...▼
+06410	0x276	You took it!!▼
+06410	0x289	Am I wrong...?▼
+06410	0x29a	{FD:03}Answer me...▼
+06410	0x2ab	Answer me!!▼
+06410	0x2ba	I protect this world's...▽\n
+06410	0x2d7	wishes...▼
+06410	0x2ed	\n{FD:02}That is all...▼
+06410	0x306	{FD:02}Out of my way...▼
+06410	0x319	\nDon't interfere...▼
+06410	0x32f	{FD:02}Even if...
+06410	0x33f	{FD:02}no matter what you are...▽\n
+06410	0x362	it doesn't matter to me...▼
+06410	0x37e	You stole our hope,\nand I'll never forgive you!▼
+06410	0x3b6	I'll...{FE:14}
+06410	0x3c5	destroy you!!▼■
+06410	0x3d4	Lukist (White Demon King)
+06410	0x3e5	Galleon (Bone Warrior)
+06410	0x423	Gaaaaaaaaaah!!{FE:0A}
+06410	0x43e	Galleon...▼
+06410	0x44d	\nRuled by hatred, you've\nbecome a monster...▼
+06410	0x47f	\nHeh heh heh...▼
+06410	0x491	\nTo think you actually\ndefeated him...▼
+06410	0x4b7	\nHere is your reward...▼
+06410	0x4d0	Your own soul...▼
+06410	0x4ea	\nThough as you are now,\nmy voice probably\nwon't reach you...▼
+06410	0x52c	Now then...▼
+06410	0x537	I was nearly\nwiped out...▼
+06410	0x568	\nBut now I can\ngain power...▼
+06410	0x596	"I want courage."
+06410	0x5aa	That strong wish
+06410	0x5bc	I felt back then...
+06410	0x5ce	Someday, I too...
+06410	0x5e4	Demon King's Blue Light
+06410	0x5f1	Luki
+06410	0x5f6	Glen
+06410	0x627	Found it...▼
+06410	0x634	This is it...▼
+06410	0x641	I know this stone\ntablet well...▼
+06410	0x6a0	Galleon...
+06410	0x6b2	{FD:02}I'll set you free now...▼
+06410	0x71a	Scenario counter up: after "The Wandering Hero"
+06410	0x746	Boss event hook = OFF
+06410	0x761	Bone Warrior
+06410	0x779	{FD:03}Gh... Ghh...▼
+06410	0x794	White Galleon
+06410	0x79f	Was this...▼
+06410	0x7ac	\nreally for the best...?▼
+06410	0x7e8	Luki...
+06410	0x7f1	...Who's there!?▼
+06410	0x802	You are me...
+06410	0x816	I'm you...?▼
+06410	0x832	\nWhat are you talking about?▼
+06410	0x84b	But that voice...▼
+06410	0x85f	Could you be\nthat Lukist guy...?▼
+06410	0x885	I want you to find...
+06410	0x898	the answer that I
+06410	0x8b4	could never find...
+06410	0x8c1	The answer that\nyou couldn't find...?▼
+06410	0x8fd	\nI don't know what\nyou're getting at, but...▼
+06410	0x925	I'm me!▼
+06410	0x937	\nI'll just do things\nmy own way!▼
+06410	0x956	That is fine...
+06410	0x98c	We've got\nthings we\nhave to do...▼
+06410	0x9c1	There's no time\nto hesitate.▼
+06410	0x9e1	You two had better\nget out of here,\nand fast.▼
+06410	0xa2f	Those who were left behind
+06410	0xa45	A new hope,
+06410	0xa58	carried in each heart...
+06410	0xa70	and quietly made a wish.
+07979	0x0	Jilba
+07979	0x7	This is Jilba
+07979	0x12	Oga
+07979	0x19	Boss
+07979	0x22	There's gotta be jewels here!\nI'll keep digging like crazy!▼
+07979	0x5b	\nNo youngster's gonna beat me!▼
+07979	0x7c	Take a look at that.\nThose dancing, sparkling lights...▼
+07979	0xab	\nAin't it pretty?\nThat's all I need...▽\n
+07979	0xd7	That's my jewel.▼
+07979	0xed	Palomo
+07979	0xf4	Nobody believes me...▼
+07979	0x112	\nEven though it's true...▼
+07979	0x12c	My dad is hurt, but he\nstill says he wants to\nhelp the knights...▼
+07979	0x177	\nHe should just leave\npeople like that alone...▼
+07979	0x1b3	Something terrible\nhappened to Balk...▼
+07979	0x1d9	\nLots and lots of\npeople are gone...▼
+07979	0x20c	\nI'm scared...▼
+07979	0x223	Soldier
+07979	0x22a	I'm keeping watch\nover the desert here.▼
+07979	0x251	\nFor some reason,\nthe monsters have grown\nvicious lately.▼
+07979	0x295	\nPlease be careful when\nyou're out and about.▼
+07979	0x2c7	Ever since the oasis\nappeared, I can see a\nsparkling flow in the desert.▼
+07979	0x313	\nIt's as if the Desert\nJewel were leading\nus somewhere...▼
+07979	0x35b	\nHow lovely...▼
+07979	0x36b	Balk Castle has been\ntaken by a giant\nshadow monster...▼
+07979	0x3b2	\nWhat on earth\nshould we do...▼
+07979	0x3e6	Hello, traveler.\nWhat can I do for you?★
+07979	0x42e	Thank you very much.▽\n
+07979	0x462	Oh...{FE:05}I'm sorry.\nYou don't have enough money.▼
+07979	0x49b	Oh...{FE:05}Your bag seems\nto be full.▼
+07979	0x4c9	\nIf there's anything you don't\nneed, I can buy it...▼
+07979	0x4f7	\nWhat would you like to do?▽\n
+07979	0x525	, I'd pay\n
+07979	0x52b	 Bol for it.\nIs that all right?{FE:05}★
+07979	0x552	I'm terribly sorry, but\n
+07979	0x56a	 is\nsomething I can't buy.▼
+07979	0x5b0	 for 
+07979	0x5b4	 Bol. Will you sell it?
+07979	0x5c8	Weapon Shop
+07979	0x5d8	Money:
+07979	0x5e6	Bol
+07979	0x5f1	ｰBol
+07979	0x618	Save your adventure so far?\n(You can also save anytime with START.)
+07979	0x674	Hello, traveler.\nWelcome to our inn.▼
+07979	0x6a6	Will you stay the night?★
+07979	0x6c0	One night is
+07979	0x6c9	 Bol.\nWill you stay the night?★
+07979	0x6ee	Then please, rest well...
+07979	0x708	Good morning!\nSee you soon.
+07979	0x737	Oh...{FE:0A} I'm sorry, but you\ndon't seem to have enough.▼
+07979	0x76f	\nWe hope to see\nyou again.▼
+07979	0x797	I see.\nSee you soon.
+07979	0x7be	I had a dream that lots\nof travelers came to\nvisit Clotz Village.▼
+07979	0x801	\nMaybe that day\nwill come someday.▼
+07979	0x83f	The late king was\na good king...▼
+07979	0x867	\nSadly, his life\nwas a short one...▼
+07979	0x890	\nHow could I abandon\nthis town that the\nlate king loved...▼
+07979	0x8cc	Legends aren't\nalways just made-up\nstories, you know.▼
+07979	0x910	\nOur ancestors truly did\nbattle the warlocks\nof ancient times.▼
+07979	0x960	I wonder if the\nyoung king is safe...▼
+07979	0x98c	\nThe royal family must\nbe saved, no matter what...\nYuon, we're counting on you!▼
+07979	0x9d1	Monba
+07979	0x9d8	Hmph. Balk is the\ngreatest city in the world.▼
+07979	0xa04	\nAfter all, it has\nthe strongest\nknights in the world.▼
+07979	0xa3f	\nI can't understand those\nwho ran off and left it.▼
+07979	0xa70	Perhaps the Desert Jewel\nmeans the Balk knights.▼
+07979	0xaa4	\nHmm. That must be it.▼
+07979	0xac0	Eep eep eep...▼
+07979	0xacf	\nWhat do I do...▼
+07979	0xae1	\nWhat do I dooooo!▼
+07979	0xaf9	Gah?!
+07979	0xb02	Grr-gah?
+07979	0xb0d	Gaaaaah!
+07979	0xb1a	Grrr!
+07979	0xb23	Nngah...
+07979	0xb2e	Gaah!
+07979	0xb37	Gaaah!
+07979	0xb42	Gwaaaaaah!!!
+07979	0xb57	Gwoooaaah!!
+07979	0xb6a	Gah!!
+07979	0xb73	Bub?!
+07979	0xb7c	Bwoh?
+07979	0xb87	Buh!
+07979	0xb8e	Buuuuuuh!
+07979	0xb9b	Bwoh!
+07979	0xba4	Bweee...
+07979	0xbaf	Shah?!
+07979	0xbba	Shaaah!
+07979	0xbc5	Sha-shah!
+07979	0xbd2	Shahaaaaah!
+07979	0xbe5	Shoeeh...
+07979	0xbf2	Shagrrrr!!
+07979	0xc03	Shaah!
+07979	0xc0e	Shah shah!!
+07979	0xc1f	Shagaaaaah!
+07979	0xc32	Here I come!
+07979	0xc3b	Hup.. whoa
+07979	0xc47	Toh!
+07979	0xc50	Hup hup!
+07979	0xc5b	Rah rah rahhh!
+07979	0xc70	Oryaaah!
+07979	0xc7f	Hup!
+07979	0xc86	Shah!
+07979	0xc8f	Shau! Shao! Shahaaah!
+07979	0xcb0	Shoh!
+07979	0xcbb	Shh?!
+07979	0xcc4	Shh... shi?
+07979	0xcd0	Shishi...
+07979	0xcdb	Fssh!
+07979	0xce4	Shashasha...
+07979	0xcf5	Shh-shh!
+07979	0xd00	Shiii!
+07979	0xd0e	ｼWall's in the way.
+07979	0xd16	ｼOut of my way!
+07979	0xd1e	Heeey!▼
+07979	0xd29	An announcement\nfrom the lookout towerrr!▼
+07979	0xd4f	\nThe monsters around hereee\nare super viciousss!▼
+07979	0xd7f	\nWhen you're out walkinggg,\n\ndon't push yourself too harrrd!▼
+07979	0xdb5	Scenario counter up: after "Balk Lookout"
+07979	0xe2f	Gotta be careful\nnot to get spotted...▼
+07979	0xe77	Hot again today...
+07979	0xe8e	Which way was it...
+07979	0xea3	This way, this way
+07979	0xeb0	It's been dangerous lately...
+07979	0xeca	Nobody's following me, right...
+07979	0xee5	Good, good
+07979	0xeee	Faster if I run, I guess...
+07979	0xf0c	Let's give it a shot!
+07979	0xf1f	Huff huff...
+07979	0xf2c	Such a slave driver...
+07979	0xf48	Hey now...▼
+07979	0xf57	Whoa
+07979	0xf5e	Ugh.........
+07979	0xf6f	Ugh......
+07979	0xf7c	Ugh..
+07979	0xf85	Ugh
+07979	0xf8c	Hm...?▼
+07979	0xf97	Eep eep eep...!▼
+07979	0xfaa	Gotta... gotta run...▼
+07979	0xfc3	Oh! The monsters are gone▼
+07979	0xfe0	Lucky!!▼
+07979	0xfef	Wait, who are you!▼
+07979	0x1005	You've been tailing me, huh..▼
+07979	0x1021	Shoo, shoo!▼
+07979	0x102e	Hm!
+07979	0x1035	Hmmm!
+07979	0x1040	There!
+07979	0x104b	Just kidding
+07979	0x1056	You dummy!▼
+07979	0x105f	\nNow I lost sight of him!▼
+07979	0x1079	\nWhat now?▼
+07979	0x108b	Hey! What're you doing!▼
+07979	0x10a3	\nSneaking around\nfollowing people!▼
+07979	0x10cf	\nShoo shoo shoo!▼
+07979	0x10df	If I do this...▼
+07979	0x10f2	Failed again...▽\n
+07979	0x1109	I'm done for today!▼
+07979	0x1123	Found a secret entrance!
+07979	0x1141	Scenario counter up: after "Enter Oasis Dungeon"
+07979	0x1175	Ahh...★
+07979	0x1183	My dream of getting rich\noff the Desert Jewel...▼
+07979	0x11b5	\nAhh...▼
+07979	0x11c1	What's that?★
+07979	0x11d5	Some kind of sparkly wind.▼
+07979	0x11f5	\nMaybe there's crushed-up\njewels mixed in...▼
+07979	0x122d	\nBoo hoo...▼
+07979	0x123b	Hey...▼
+07979	0x1246	\nThat wind...▼
+07979	0x125b	T-t-t-terrible news!▼
+07979	0x1275	A whole bunch of scary\nmonsters have attacked\nBalk!▼
+07979	0x12ba	The townsfolk are\ntaking shelter up\non that hill!▼
+07979	0x1350	The weapon shop, item shop,▽\n
+07979	0x136d	and the inn are there too!▼
+07979	0x1389	\nYou'd better hurry\nto the cave too!▼
+07979	0x13bd	Lookout
+07979	0x13c8	Scenario counter up: after "Oasis Revived!"
+07979	0x13f4	I'm the last one▼
+07979	0x1406	Hurry, inside!▼
+08057	0x0	Palomo
+08057	0x7	Nobody believes me...▼
+08057	0x25	\nEven though it's true...▼
+08057	0x42	My dad is hurt, but he\nstill says he wants to\nhelp the knights...▼
+08057	0x8d	\nHe should just leave\npeople like that alone...▼
+08057	0xc9	Something terrible\nhappened to Balk...▼
+08057	0xef	\nLots and lots of\npeople are gone...▼
+08057	0x122	\nI'm scared...▼
+08057	0x139	Kiira
+08057	0x140	Sorry I can't\nget up...▼
+08057	0x168	\nMy body won't move...▼
+08057	0x185	"Where the Desert\n Jewel leads, there\n the temple sleeps..."▼
+08057	0x1c8	\nThat's as much\nas I know...▼
+08057	0x1f6	Ugh...▼
+08057	0x201	\nHave you found the\ndesert ruins yet...?▼
+08057	0x22a	\nOld documents say there\nare strange walls you\ncan walk right through...▼
+08057	0x26a	\nA trick worthy of\na warlock temple...▼
+08057	0x29a	Darkness suddenly spread\nfrom the desert ruins and\ncovered everything.▼
+08057	0x2ea	\nEven Balk Castle, the\nsymbol of our town...▼
+08057	0x31f	Hello, traveler.\nWhat can I do for you?★
+08057	0x367	Thank you very much.▽\n
+08057	0x39b	Oh...{FE:05}I'm sorry.\nYou don't have enough money.▼
+08057	0x3d4	Oh...{FE:05}Your bag seems\nto be full.▼
+08057	0x402	\nIf there's anything you don't\nneed, I can buy it...▼
+08057	0x430	\nWhat would you like to do?▽\n
+08057	0x45e	, I'd pay\n
+08057	0x464	 Bol for it.\nIs that all right?{FE:05}★
+08057	0x48b	I'm terribly sorry, but\n
+08057	0x4a3	 is\nsomething I can't buy.▼
+08057	0x4e9	 for 
+08057	0x4ed	 Bol. Will you sell it?
+08057	0x501	Weapon Shop
+08057	0x511	Money:
+08057	0x51f	Bol
+08057	0x52a	ｰBol
+08057	0x551	Save your adventure so far?\n(You can also save anytime with START.)
+08057	0x5ad	Hello, traveler.\nWelcome to our inn.▼
+08057	0x5df	Will you stay the night?★
+08057	0x5f9	One night is
+08057	0x602	 Bol.\nWill you stay the night?★
+08057	0x627	Then please, rest well...
+08057	0x641	Good morning!\nSee you soon.
+08057	0x670	Oh...{FE:0A} I'm sorry, but you\ndon't seem to have enough.▼
+08057	0x6a8	\nWe hope to see\nyou again.▼
+08057	0x6d0	I see.\nSee you soon.
+08057	0x6f7	I had a dream that lots\nof travelers came to\nvisit Clotz Village.▼
+08057	0x73a	\nMaybe that day\nwill come someday.▼
+08057	0x778	More monsters keep\nshowing up in the desert...▼
+08057	0x79f	\nEveryone's gone\nand left town.▼
+08057	0x7c7	\nWhat's gonna\nhappen to Balk?▼
+08057	0x7ed	The Desert Jewel?▼
+08057	0x802	\nThere was a guy talking\nabout that over\na drink, I think...▼
+08057	0x842	\nSaid he broke his\npickaxe again or something...▼
+08057	0x86c	I was in such a rush,\nI ran out of town\nwithout taking anything.▼
+08057	0x8a9	\nI miss the days when\nthe tavern was lively...▼
+08057	0x8de	I've given up on\never running a\ntavern again...▼
+08057	0x91c	\nIt's hopeless...▼
+08057	0x92c	\nNot after what\nhappened to the town...▼
+08057	0x95c	Merchant
+08057	0x967	Lookout
+08057	0x97e	What's the matter...?▼
+08057	0x995	Hm...?▼
+08057	0x9a0	You're...!!▼
+08057	0x9b1	It's been a while.▼
+08057	0x9c6	I can't bear to\nface you...▼
+08057	0x9ef	That day, I swore to you\nthat I would save as\nmany lives as I could...▼
+08057	0xa3b	\nAnd yet...▼
+08057	0xa4d	It's not certain\nthat they can't\nbe saved yet...▼
+08057	0xa85	Huh...?▼
+08057	0xa90	The people's souls\nhave not vanished\nfrom Balk.▼
+08057	0xacd	\nThey are only trapped\ninside the darkness.▼
+08057	0xafe	Is that true?▼
+08057	0xb0d	There's no doubt.▼
+08057	0xb24	So that's how it is...▼
+08057	0xb39	\nThen I'll cast\naside my doubts!▼
+08057	0xb57	\nTo save as many\nlives as I can, I'll\ngive everything I have!▼
+08057	0xb98	Would you please\nallow me to join\nyour team?{FE:0A}★
+08057	0xbd5	Thank you.▼
+08057	0xbe4	\nI swear to fight until\nmy life burns out.▼
+08057	0xc10	I see...▼
+08057	0xc1d	\nBut I'll spare\nno help.▼
+08057	0xc49	\nCall on me\nanytime.▼
+08189	0x0	Fools...
+08189	0xd	Tch...
+08189	0x16	Hah!
+08189	0x1d	Hngh!
+08189	0x37	Ohhh...
+08189	0x42	Big Spin Slash!
+08189	0x55	Uuu...
+08189	0x5e	BEGONE...
+08189	0x6b	PERISH...
+08189	0x78	Warlock
+08189	0x81	Ugh...▼
+08189	0x8f	Kiira
+08189	0xb3	It seems to be locked.
+08189	0xfc	Luki
+08189	0x127	\nLong ago...★\n
+08189	0x136	▼\nSomewhere in the Balk Desert\nstood a temple of warlocks...★\n
+08189	0x177	▼\nThey were said to be a clan\nthat wielded strange magic.★\n
+08189	0x1b7	\nBut one day...★\n
+08189	0x1df	By chance or by fate,
+08189	0x1f5	\nthey created a terrible\nseed of disaster...▼
+08189	0x238	\nThey called it...▼
+08189	0x259	the Wish Box...▼
+08189	0x26e	What?!▼
+08189	0x2a6	People, nature, flowers, light...▼
+08189	0x2cc	\nHope dwells in all things.▼
+08189	0x2f1	\nA terrible device that\nsteals the precious power\nof hope to grant one's greed...▼
+08189	0x354	\nThat is the Wish Box.▼
+08189	0x36d	But then, the clan\nsuddenly vanished...▼
+08189	0x39f	\nNo one knows why...▼
+08189	0x3be	\nBut every old document\nmentions the same\nwords: White Demon King...▼
+08189	0x417	White Demon King...?▼
+08189	0x42c	Yes...▼
+08189	0x437	\nIt seems the warlocks\nwere destroyed by that\nWhite Demon King...▼
+08189	0x485	\nThey touched something\nthat must not be touched...▼
+08189	0x4ba	\nAnd for that, the White\nDemon King destroyed them...▼
+08189	0x4e8	\nMaybe that's what happened.\nThe truth is a mystery...▼
+08189	0x555	So you found this place...▼
+08189	0x571	We've got you cornered.▼
+08189	0x5a9	{FD:02}Well{FE:2D} have you, now?{FE:05}▼
+08189	0x5c7	Why are you trying\nto repeat your\nclan's mistake?▼
+08189	0x609	{FD:02}Mistake...?▽
+08189	0x61f	{FD:02}I won't repeat anything.▼
+08189	0x63a	{FD:02}My clan's mistake was\nperishing without ever\nusing the Wish Box...▼
+08189	0x680	{FD:02}I am merely trying\nto set right my\nclan's mistake.▼
+08189	0x6c3	We won't
+08189	0x6ce	..{FE:14}let you do that.▼
+08189	0x6df	So you insist on\ngetting in the way of my wish?▼
+08189	0x717	Even if you turn other\npeople's wishes and\nhopes into power...▼
+08189	0x783	we'll never let you\nmisuse that power.▼
+08189	0x7d8	Never...▼
+08189	0x7e9	\nWe'll never forgive you!▼
+08189	0x806	\nWe'll stop you\nas many times as it takes!▼
+08189	0x829	Did the Keeper of the Valley\nof Wishes put you up to this?▼
+08189	0x85b	Then what of him...▼
+08189	0x86d	\nWhat about Lukist,\nthe Wish Keeper?▼
+08189	0x894	The very one who should know\nhow precious wishes are\ndestroyed towns and people...▼
+08189	0x8d7	\nIs that forgivable?▼
+08189	0x8f4	Of course it isn't...▼
+08189	0x90f	\nThat's why Lukist vanished.▼
+08189	0x92c	{FD:02}Heh heh heh...▼
+08189	0x93f	\n{FD:01}It seems that time\nis drawing near...▼
+08189	0x969	What...?▼
+08189	0x976	{FD:02}Do you believe that all\nwishes and hopes are\nfull of light?▽
+08189	0x9bc	\nYou know the truth,\nyet you look away\nand cover your ears...▼
+08189	0x9fd	\nWhy?▼
+08189	0xa09	\nIsn't it because you want\nto pretend you can't see\nthe darkness within them?▼
+08189	0xa51	\nIf you didn't, every\nwish and hope would\nbe dyed in darkness...▼
+08189	0xaa4	\nIsn't that what\nfrightens you?▼
+08189	0xace	But...▼
+08189	0xad9	\nNo more holding back...▼
+08189	0xafa	\nI will dye every wish and\nhope in Darkness, and\nrule over the world.▼
+08189	0xb46	Then go ahead and wish.▼
+08189	0xb62	\nWish with wishes dyed\nin Darkness... with hope...▼
+08189	0xb8e	No!{FE:05}▼
+08189	0xbb9	{FD:02}The reason wishes and\nhopes turn into power...▼
+08189	0xbe6	{FD:02}isn't because they're Light...▽\n
+08189	0xc07	or because they're Darkness...▼
+08189	0xc4d	That's not the reason!▼
+08189	0xc67	What turns wishes\nand hopes into power...▼
+08189	0xc93	\nis...▼
+08189	0xca1	What a shame...▼
+08189	0xcb4	I wanted to share\nthat joy with you...▼
+08189	0xce7	\nBut it seems that's impossible.▼
+08189	0xd03	{FD:02}Farewell...▼
+08189	0xd16	Foolish child of man...▼
+08189	0xd3c	Scenario counter up: after "Battle with the Warlock"
+08189	0xd68	Boss event hook = OFF
+08189	0xdc3	{FD:04}No...▼
+08189	0xdd2	{FD:04}That I...{FE:1E}of all people...▼
+08189	0xded	{FD:04}Ugh..{FE:1E}ngh...▼
+08189	0xe00	Zog...
+08189	0xe0b	Fewer lines passed than narration expects
+08189	0xe44	{FD:04}Who...{FE:0A}are you...▼
+08189	0xe8e	{FD:02}Come with us...▼
+08189	0xeb7	{FD:02}You stealing\nthe Wish Box\nfrom your brother...▼
+08189	0xef1	{FD:02}You killing\nLukist...▼
+08189	0xf1a	{FD:02}You gathering wishes\nfrom all over the world...▼
+08189	0xf54	{FD:02}All of it...{FE:0A}\nwas our guidance...▼
+08189	0xf7c	Wh..{FE:14}what...?▼
+08189	0xf8f	{FD:02}And...▼
+08189	0xf9e	\nYou coming here...▼
+08189	0xfd7	{FD:02}You dying here...▼
+08189	0xff1	\nAll of it is our guidance...▼
+08189	0x100a	{FD:04}It's..{FE:08}a..{FE:0F}{FD:02}lie...▼
+08189	0x1025	Come with us...
+08189	0x103d	{FD:03}No..{FE:0A}I...▼
+08189	0x1058	{FD:02}I...▼
+08189	0x1069	Aaaaaaagh!▼
+08189	0x107c	Were those...▼
+08189	0x1089	\nthe ghosts of the\nsorcerers who made\nthe Wish Box...?▼
+08189	0x10c2	Scenario counter up: after "The Warlock's End"
+08189	0x1139	I'm sorry I made you\nworry so, so much...▼
+08189	0x1169	\nBut I just knew\nyou'd come for me...▼
+08189	0x1198	I missed you...▼
+08189	0x11ad	Sorry...▼
+08189	0x11ba	\nI put you in danger\nso many times...▼
+08189	0x11e9	\nI'm really sorry.▼
+08189	0x11fe	\nBut{FE:08} I'm glad\nwe met again...▼
+08189	0x1221	Nice to meet you...▼
+08189	0x1234	\nOr maybe not quite.▼
+08189	0x1251	Yeah.▼
+08189	0x125e	\nWe met once\nin your world.▼
+08189	0x1287	Hmm, no...▼
+08189	0x1294	\nI feel like we met\neven before that...▼
+08189	0x12bd	Well...▼
+08189	0x12c8	\nI mean... I feel like\nwe met a long\ntime before that...▼
+08189	0x1306	Anyway...▼
+08189	0x131d	Hey ★
+08189	0x1327	\nwhat did you wish for, anyway?▼■\n
+08189	0x134b	{FD:02}I'm sorry...▼
+08189	0x135c	I just wanted\nto protect\neveryone's wishes...▼
+08189	0x1395	{FD:02}Back then...▼
+08189	0x13a6	I...▼
+08189	0x13b1	\nI wanted to protect\neveryone's wishes.▼
+08189	0x13df	I see...▼
+08189	0x13f0	Maybe all of this\nwasn't just a\ncoincidence...■
+08189	0x142b	Now all we have to do\nis smash the Wish Box\nand it's all over...▼
+08189	0x146b	The Wish Box...!!
+08189	0x1487	Hope into Darkness...
+08189	0x149b	The world into our hands...
+08189	0x14b1	It can't be...▼
+08189	0x14be	\nThey totally tricked us...▼
+08189	0x14d7	Our ambition...
+08189	0x14ed	and our hatred...
+08189	0x14fc	shall never fade...
+08189	0x1510	They shall live on forever...
+08189	0x152b	in eternal Darkness...
+08189	0x156a	No way...!!▼
+08189	0x157b	\nBut we just freed them\nfrom the Wish Box...!!▼
+08189	0x15af	Eek!
+08189	0x15b8	Whoa!
+08189	0x15c1	They never meant\nto set anything free\nin the first place...!!▼
+08189	0x1601	Dang it!!▼
+08189	0x161e	{FD:03}De....str..oy...▼
+08189	0x1633	{FD:03}De..str...oy...▼
+08189	0x1648	{FD:03}Me......▼
+08189	0x165d	{FD:03}Destroy me...▼
+08189	0x166e	{FD:03}Such regret...▼
+08189	0x167d	\nThis..is..the..end...▼
+08189	0x16b8	Ooooooooohhh!!▼
+08189	0x16e4	When the Demon Swordsman came
+08189	0x16fe	to attack my homeland, I fought him,
+08189	0x1718	and I was defeated...
+08189	0x172e	But I could not die and leave
+08189	0x174a	my people and my town
+08189	0x1764	in danger...
+08189	0x1771	So I made a wish
+08189	0x178c	to the king before me...
+08189	0x1799	I begged him for one last bit
+08189	0x17b3	of strength to drive the monsters away...
+08189	0x17d7	And then a miracle happened...
+08189	0x17f4	What little remained
+08189	0x1810	of my soul became one
+08189	0x182a	with the Demon Swordsman...
+08189	0x183d	I meant to end my life and take
+08189	0x185b	the Demon Swordsman with me...
+08189	0x186f	But the Demon Swordsman's Darkness
+08189	0x1889	was terribly deep...
+08189	0x18a9	In the blink of an eye, my soul
+08189	0x18ca	was swallowed up by
+08189	0x18ec	the Demon Swordsman's Darkness...
+08189	0x18fb	Had you not defeated me,
+08189	0x191b	I might have destroyed everything I love
+08189	0x1937	with my own hands...
+08189	0x1963	I thank you...
+08189	0x1972	Thank you...
+08189	0x1981	Now I can rest in peace...
+08285	0x0	Azel
+08285	0x7	Fool. You drank too much.▼
+08285	0x20	The Desert Jewel, huh...▼
+08285	0x39	\nI hear it's a gem\nthe sorcerers filled\nwith magic.▼
+08285	0x72	\nNo idea if\nthat's true, though.▼
+08285	0x95	Most of the knights\nwere swallowed up by the\nDarkness that hit town...▼
+08285	0xde	Only Yuon and I\nare left...▼
+08285	0x105	Palomo
+08285	0x10c	Nobody believes me...▼
+08285	0x12a	\nEven though it's true...▼
+08285	0x144	My dad is hurt, but he\nstill says he wants to\nhelp the knights...▼
+08285	0x18f	\nHe should just leave\npeople like that alone...▼
+08285	0x1cb	Something terrible\nhappened to Balk...▼
+08285	0x1f1	\nLots and lots of\npeople are gone...▼
+08285	0x224	\nI'm scared...▼
+08285	0x23b	Perselka
+08285	0x246	The Desert Ruins, huh?\nHeh heh heh...▼
+08285	0x26c	\nIf a place like that existed,\nwe knights would've gone\nand checked it out long ago.▼
+08285	0x2b4	Speaking of gems, I heard\nthere's some folks digging\nreal hard in the ground.▼
+08285	0x304	\nNever heard of anyone\nfinding a gem, though.▼
+08285	0x334	Sieg
+08285	0x33b	The Desert Ruins, huh?▼
+08285	0x352	\nThat kid's dad\nresearches the desert, right?\nMaybe it's actually true.▼
+08285	0x3a8	\nNo way...▼
+08285	0x3b8	The Desert Jewel?▼
+08285	0x3cd	\nOh yeah, there was\nsomeone going around\nasking about that...▼
+08285	0x402	\nI didn't know either, so\nall I could tell 'em was\nwhere the item shop is.▼
+08285	0x44c	Lance
+08285	0x453	Desert Ruins\naside...▼
+08285	0x473	\nIt sounds like Palomo's dad\nreally was attacked\nby someone.▼
+08285	0x4b7	Desert Ruins and\na Desert Jewel...▼
+08285	0x4df	\nI'll admit, it does get\nmy heart racing a bit.▼
+08285	0x515	Looks like what Palomo\nsaid was true...!!▼
+08285	0x54a	I cannot leave\nthis post!▼
+08285	0x571	Kiira
+08285	0x578	Sorry I can't\nget up...▼
+08285	0x5a0	\nMy body won't move...▼
+08285	0x5bd	"Where the Desert\n Jewel leads, there\n the temple sleeps..."▼
+08285	0x600	\nThat's as much\nas I know...▼
+08285	0x62e	Ugh...▼
+08285	0x639	\nHave you found the\ndesert ruins yet...?▼
+08285	0x662	\nOld documents say there\nare strange walls you\ncan walk right through...▼
+08285	0x6a2	\nA trick worthy of\na warlock temple...▼
+08285	0x6d2	Darkness suddenly spread\nfrom the desert ruins and\ncovered everything.▼
+08285	0x722	\nEven Balk Castle, the\nsymbol of our town...▼
+08285	0x757	Gariba
+08285	0x75e	Well, a little traveler.▼
+08285	0x778	\nWhat do you think?\nPretty town, isn't it?▼
+08285	0x798	They say the sorcerers who\nfought our ancestors\nlived in a temple, but...▼
+08285	0x7e9	\nThere's nothing like that\naround here. Not even ruins.▼
+08285	0x81b	\nI bet it was just a story\nmade up to get kids\nto go to sleep.▼
+08285	0x863	Raaaaah!▼
+08285	0x872	\nI'll prooootect Balk!!▼
+08285	0x893	No retreat! Never! Never!▼
+08285	0x8b0	Deena
+08285	0x8b9	This main street goes\nall the way to the castle.▼
+08285	0x8e8	\nIt's not there\nto lead enemies in.▼
+08285	0x90f	\nIt's so the knights\ncan rush out of town\nand stop the enemy.▼
+08285	0x950	\nAnd what if the\nenemy gets inside?▽\n
+08285	0x974	Don't say scary stuff.▼
+08285	0x98c	Long, long ago,\nthey say gems turned up\nall over around here.▼
+08285	0x9d0	\nThey say there were\nendless fights with the\nsorcerers over them...▼
+08285	0xa11	When Kiira was attacked,\nI should've seen\nthis coming... Darn it!▼
+08285	0xa59	I stand firm!▼
+08285	0xa64	\nI'll fight to the end!▼
+08285	0xa7b	Berg
+08285	0xa82	Lots of water here, see?\nIt's been a busy town forever.▼
+08285	0xabb	\nAccording to old records,\nthere used to be another\noasis to the south.▼
+08285	0xb08	\nBut sadly, it seems\nto have dried up.▼
+08285	0xb38	\nI think I read about\nthat in old records.▼
+08285	0xb5e	\nWasn't it a gem the\nancient sorcerers\nfilled with magic?▼
+08285	0xbac	Old records say the\nsorcerers controlled\nmonsters from a temple!▼
+08285	0xbfc	\nCould this be the\nsorcerers' doing...!?▼
+08285	0xc20	I can't!▼
+08285	0xc2b	\nIf I leave now...!▼
+08285	0xc4a	Jio
+08285	0xc51	The desert monsters\nhave turned vicious.▼
+08285	0xc82	\nLots of people\nhave left town.▼
+08285	0xcac	\nWhat will become\nof this country...▼
+08285	0xcd4	The Desert Jewel?\nIt must mean this very\nBalk Castle!▼
+08285	0xd20	No one gets\npast heeeeere!▼
+08285	0xd51	I won't run!! I won't hide!!▼
+08285	0xd6b	Baou
+08285	0xd72	The king is a real problem.▼
+08285	0xd92	\nHe's so scared of monsters,\nhe won't see anyone.▼
+08285	0xdc3	\nNo wonder people are\nworried and leaving...▼
+08285	0xdfc	The Desert Jewel?\nIt must mean this very\ntown of Balk!▼
+08285	0xe48	If I go down, you go too!▼
+08285	0xe5c	\nTo defend is my honor!▼
+08285	0xe73	Go!▼
+08285	0xe7c	\nWe'll guard\nthis place!!▼
+08285	0xe9c	Hello, traveler.\nWhat can I do for you?★
+08285	0xee4	Thank you very much.▽\n
+08285	0xf18	Oh...{FE:05}I'm sorry.\nYou don't have enough money.▼
+08285	0xf51	Oh...{FE:05}Your bag seems\nto be full.▼
+08285	0xf7f	\nIf there's anything you don't\nneed, I can buy it...▼
+08285	0xfad	\nWhat would you like to do?▽\n
+08285	0xfdb	, I'd pay\n
+08285	0xfe1	 Bol for it.\nIs that all right?{FE:05}★
+08285	0x1008	I'm terribly sorry, but\n
+08285	0x1020	 is\nsomething I can't buy.▼
+08285	0x1066	 for 
+08285	0x106a	 Bol. Will you sell it?
+08285	0x107e	Merchant
+08285	0x1090	Ohhh...
+08285	0x109b	Big Spin Slash!
+08285	0x10ae	Uuu...
+08285	0x10b7	BEGONE...
+08285	0x10c4	PERISH...
+08285	0x10d1	Dark Soldier
+08285	0x10dc	You feel a breeze coming from the opening.
+08285	0x1101	But it seems there is nothing inside.
+08285	0x1126	Hi-yaah!
+08285	0x113e	Hup-pa!!
+08285	0x114e	Yo!▼
+08285	0x1157	\nThanks for helpin' out\nthose Illumina folks!▼
+08285	0x1182	It's me! Me, me!▼
+08285	0x119a	\nIt's Fujin!▼
+08285	0x11b4	Fujin
+08285	0x11bd	\nThe god of wind who lives\nin the Wind God Stone!▼
+08285	0x11ef	\nThanks for wakin' up\nthe townsfolk,\nI owe ya one!▼
+08285	0x122a	\nYou could say you\nfolks went and\nsaved me, too!▼
+08285	0x126f	\nSo here's the deal!▼
+08285	0x127d	\nI've decided I'm gonna\nrepay you folks\nfor the favor!▼
+08285	0x12bc	\nPrecious memories,\njoys and sorrows...▼
+08285	0x12e8	\nEvery road you've traveled\nhas its own wind\nblowin' through it.▼
+08285	0x1325	\nFollowin' those winds\nis a snap for me.▼
+08285	0x1352	\nWell, duh! I'm the\ngod of wind, after all.▼
+08285	0x137d	So that's how it is.\nCall me anytime!▼
+08285	0x13ad	\nAnywhere that's stuck fast\nin your memories, I'll\ntake ya there!▼
+08285	0x13fd	\nJust keep it a secret\nfrom the folks\nin town, got it?▼
+08285	0x1430	\nSee ya!▼
+08285	0x143c	...You guys!!▼
+08285	0x144f	\nYou're still alive!▼
+08285	0x1467	\nThen ya coulda at least\ndropped me a line!▼
+08285	0x1491	\nI was lonely, ya know!▼
+08285	0x14a9	You guys are up to\nsomethin' again, huh?▼
+08285	0x14d2	\nThen I'll help out\ntoo, yippee!▼
+08285	0x14fc	Alrighty, where\nd'ya wanna go?▼
+08285	0x151f	\nFujin'll\ntake ya there!▼
+08285	0x1540	Hey now?\nYou're already here!▼
+08285	0x1562	You got it!▼
+08285	0x156f	\nLeave it to me!▼
+08285	0x158e	\nHey now!\nAin't that a bit much?▼
+08285	0x15b1	\nDraggin' your buddy around\nwhen they're\nin that shape?▼
+08285	0x15ec	\nGo on! Hurry up\nand get 'em healed!▼
+08285	0x1616	Aw, c'mon, c'mon!\nDon't be such a stranger!▼
+08285	0x163d	\nWell then, call\nme again sometime!▼
+08285	0x165d	[ Caution ]
+08285	0x166c	If you fall inside the Demon Castle,\nｻRetryｰ won't take you back to town.\nYou'll restart from your last save.
+08285	0x16ee	Also, you can't ｼSaveｰ\ninside the Demon Castle.\nPlease save before you go in.
+08285	0x1748	Save to the Memory Card?
+08285	0x176a	Enter the Demon Castle?
+08285	0x1784	You can't leave your team behind.
+08285	0x17a3	No one seems to be home.
+08285	0x17e0	Town of Balk
+08285	0x17ed	"Tavern"\nNow serving Tomachu
+08285	0x180f	"Inn"\nSleep: the oasis of life
+08285	0x1837	"Item Shop"\nSpecial orders welcome
+08285	0x1857	"Weapon Shop"\nOfficial supplier to\nthe Balk Knights!
+08285	0x1884	"Dabi's House"
+08285	0x1893	"Monba's House"
+08285	0x18a4	"Sef's House"
+08285	0x18b3	"Hizuma's House"
+08285	0x18c4	"Denbo's House"\nI'm at Onbo's house
+08285	0x18ea	"Onbo's House"\nI'm at Denbo's house
+08285	0x1910	"Buchiko's House"\nNot coming back
+08285	0x192e	"Makko's House"\nDon't look for me
+08285	0x1954	"Kiira's House"
+08285	0x1965	"Darbal's House"
+08285	0x1978	There's a mysterious altar.
+08285	0x19ef	Raaaah!
+08285	0x19fc	Hah!!
+08285	0x1a05	Haaaah!!
+08285	0x1a12	Ugh!
+08285	0x1a1b	Hngh!
+08285	0x1a24	Hiyah!
+08285	0x1a2d	No Fellow Perselka
+08285	0x1a48	No Dark Soldier fighting Perselka
+08285	0x1a69	Hooooh!
+08285	0x1a74	No Fellow Sieg
+08285	0x1a8b	No Dark Soldier fighting Sieg
+08285	0x1aa8	Take that!
+08285	0x1ab3	Luki
+08285	0x1ac8	Hey! Excuse me!▼
+08285	0x1adc	\nListen to me already!!▼
+08285	0x1af9	Okay, okay...▼
+08285	0x1b11	\nSo a warlock's dancing\nin the desert, was it?▼
+08285	0x1b41	No! Jeez!▼
+08285	0x1b55	Listen properly!★
+08285	0x1b6b	▼\nI said the Desert Ruins!!▼■\n
+08285	0x1b8e	Right, right.▼
+08285	0x1ba8	\nSo a warlock, in those\nDesert Ruins...▼
+08285	0x1bd0	\nis dancing, was it?▼
+08285	0x1bea	I never said one word\nabout dancing!▼
+08285	0x1c20	\nUgh! Ugh! Ugh!★\n
+08285	0x1c39	▼\nA warlock is up to something\nbad at the Desert Ruins!▼■\n
+08285	0x1c7b	The Desert Ruins?\nThat's a place from\nold legends, right?▼
+08285	0x1cb1	\nWhere great sorcerers\nlived or whatever...▼
+08285	0x1ce5	\nBut nobody's ever\nactually seen it.▼
+08285	0x1d0d	\nKnow why?▼
+08285	0x1d24	\nBecause no such place\nreally exists.▼
+08285	0x1d54	It does! It really does!▼
+08285	0x1d70	\nThe Desert Ruins\nreally exist!!▼
+08285	0x1d97	\nMy dad said so!▼
+08285	0x1db6	Then could you tell me\nwhere these so-called\nDesert Ruins are?▼
+08285	0x1dfb	\nThen we, the mighty\nBalk Knights, will go\nbeat that warlock.▼
+08285	0x1e47	..{FE:0C}..{FE:0C}Forget it!!▼
+08285	0x1e7b	Scenario counter up: after "Meeting Palomo"
+08285	0x1ea9	Hey. Listen to me!
+08285	0x1ec2	Hey, c'mon!
+08285	0x1efc	{FD:02}This is...!!▼
+08285	0x1f0f	Oh, no...▼
+08285	0x1f22	Scenario counter up: after "Balk, City of Darkness"
+08285	0x1f59	But many things that were lost
+08285	0x1f71	could never be brought back
+08285	0x1f8b	to how they used to be
+08512	0x0	Oga
+08512	0x7	Jilba
+08512	0xe	Hello, traveler.\nWhat can I do for you?★
+08512	0x56	Thank you very much.▽\n
+08512	0x8a	Oh...{FE:05}I'm sorry.\nYou don't have enough money.▼
+08512	0xc3	Oh...{FE:05}Your bag seems\nto be full.▼
+08512	0xf1	\nIf there's anything you don't\nneed, I can buy it...▼
+08512	0x11f	\nWhat would you like to do?▽\n
+08512	0x14d	, I'd pay\n
+08512	0x153	 Bol for it.\nIs that all right?{FE:05}★
+08512	0x17a	I'm terribly sorry, but\n
+08512	0x192	 is\nsomething I can't buy.▼
+08512	0x1d8	 for 
+08512	0x1dc	 Bol. Will you sell it?
+08512	0x20f	Sorry!▼
+08512	0x21c	\nThis old guy's in\na bit of a hurry!▼
+08512	0x249	Man, you folks\nnever learn, huh...▼
+08512	0x270	\nHow many pickaxes are\nyou gonna break, huh?▼
+08512	0x29e	\nHere!▼
+08512	0x2aa	\nA brand-new pickaxe!▼
+08512	0x2c5	Mind your own business!▼
+08512	0x2da	\nSee ya!▼
+08512	0x2f6	Hey!▼
+08512	0x2ff	Let's follow\nthat guy!★
+08512	0x323	I bet he knows\nsomething about\nthe Desert Jewel...▼
+08611	0x0	Hello, traveler.\nWhat can I do for you?★
+08611	0x48	Thank you very much.▽\n
+08611	0x7c	Oh...{FE:05}I'm sorry.\nYou don't have enough money.▼
+08611	0xb5	Oh...{FE:05}Your bag seems\nto be full.▼
+08611	0xe3	\nIf there's anything you don't\nneed, I can buy it...▼
+08611	0x111	\nWhat would you like to do?▽\n
+08611	0x13f	, I'd pay\n
+08611	0x145	 Bol for it.\nIs that all right?{FE:05}★
+08611	0x16c	I'm terribly sorry, but\n
+08611	0x184	 is\nsomething I can't buy.▼
+08611	0x1ca	 for 
+08611	0x1ce	 Bol. Will you sell it?
+08611	0x1e2	Weapon Shop
+08611	0x1e9	Jinny
+08611	0x1f0	Hmmm...▼
+08611	0x1fd	\nA weapon that sweeps,\nor a weapon that stabs...▼
+08611	0x232	\nThat is the question.▼
+08611	0x24c	The Desert Jewel, huh...▼
+08611	0x267	\nOn the tip of a spear,\nthat'd look mighty strong.▼
+08611	0x29b	Ugh... what a mess...▼
+08611	0x2b5	\nIf only I had a weapon\nworthy of my eye...▼
+08611	0x2de	I'm busy right now!▼
+08611	0x2f2	\nCome back later!▼
+08611	0x306	Luki has not been created.
+08814	0x0	Palomo
+08814	0x7	Nobody believes me...▼
+08814	0x25	\nEven though it's true...▼
+08814	0x42	My dad is hurt, but he\nstill says he wants to\nhelp the knights...▼
+08814	0x8d	\nHe should just leave\npeople like that alone...▼
+08814	0xc9	Something terrible\nhappened to Balk...▼
+08814	0xef	\nLots and lots of\npeople are gone...▼
+08814	0x122	\nI'm scared...▼
+08814	0x139	Kiira
+08814	0x140	Sorry I can't\nget up...▼
+08814	0x168	\nMy body won't move...▼
+08814	0x185	"Where the Desert\n Jewel leads, there\n the temple sleeps..."▼
+08814	0x1c8	\nThat's as much\nas I know...▼
+08814	0x1f6	Ugh...▼
+08814	0x201	\nHave you found the\ndesert ruins yet...?▼
+08814	0x22a	\nOld documents say there\nare strange walls you\ncan walk right through...▼
+08814	0x26a	\nA trick worthy of\na warlock temple...▼
+08814	0x29a	Darkness suddenly spread\nfrom the desert ruins and\ncovered everything.▼
+08814	0x2ea	\nEven Balk Castle, the\nsymbol of our town...▼
+08814	0x31f	Luki
+08814	0x324	What?▼
+08814	0x32d	\nDo you want something?▼
+08814	0x344	I heard you earlier.▼
+08814	0x35c	\nSomething about the Desert\nRuins and a warlock...▼
+08814	0x394	\nBut it's true...▼\nA warlock came to our house\nand stole my dad's\nresearch notes...▼■\n
+08814	0x3f7	Palomo...▼
+08814	0x404	Dad!▼
+08814	0x413	\nYou have to stay in bed!▼
+08814	0x42c	But at this rate,\nsomething terrible\nwill happen...▼
+08814	0x466	\nThe warlock must not get\nnear the Desert Ruins...▼
+08814	0x49f	\nHe means to bring\nthe seeds of disaster...▼
+08814	0x4cb	What do you mean?▼
+08814	0x4de	But now their descendant\nis trying to repeat\nthe same mistake...▼
+08814	0x52c	\nThat warlock said...▼
+08814	0x54c	\nthe Wish Box, with wishes\nand hopes gathered from\nall over the world▼
+08814	0x58a	\nis already full...▼
+08814	0x5a6	\nAnd now all that's left is\nto head for the Desert Ruins...▼
+08814	0x5d6	Dang it!!
+08814	0x5e8	\nThat Pointy Hat guy!!\nDoing whatever he wants!!▼
+08814	0x61f	All the weird stuff in\nthe towns and villages\nwas his doing!▼
+08814	0x662	Hey! Isn't there any clue\nto the Desert Ruins!?▼
+08814	0x698	\nWe gotta stop Pointy Hat!▼
+08814	0x6b7	\nIt's the Desert Ruins...▽\n
+08814	0x6d5	In other words, a clue to where\nthe sorcerers' temple is...▼
+08814	0x711	The Desert Jewel...▼
+08814	0x728	People searching for\nthe Desert Jewel\noften visit this town.▼
+08814	0x76a	\nThere should be a chance\nto find at least\na small clue...▼
+08814	0x7a5	Scenario counter up: after "Palomo's Story"
+11144	0x0	Luki has not been created
+11144	0x19	What...?▼
+11144	0x2b	So warm...▼
+11144	0x3c	Kind of... nostalgic...▼
+11144	0x5c	Luki...
+11144	0x65	That voice just now...▼
+11144	0x77	Whoa...!▼
+11479	0x33	I can feel it...▼
+11479	0x42	\nA terrible Darkness\nis spreading...▼
+11479	0x6a	No doubt about it.▼
+11479	0x7b	\nThe Demon King is up ahead!▼
+11479	0x98	Scenario counter up: after "Graveyard of Wishes"
+11761	0x0	Gah!
+11761	0x7	Bah!
+11761	0xe	Kah!
+11761	0x15	Shaaaah!
+11761	0x27	 swung both arms wildly!
+11761	0x43	Gwoaaah...
+11761	0x50	Muoooh...!
+11761	0x61	Baaaah!
+11761	0x82	What's this...?▼
+11761	0xae	Dye hope in Darkness...\nThe world into our hands...▼
+11761	0xe2	Even if hope\nis dyed in Darkness...▼
+11761	0x109	courage will turn it\nback into wishes!▼
+11761	0x13b	Believe!
+11761	0x14d	Scenario counter up: after "The Demon King Returns"
+11761	0x1bb	\nDid we... do it...?▼
+11761	0x28f	Debug: See the rest of this event?
+11814	0x1	Lukist
+12128	0x0	Boss
+12128	0x9	There's gotta be jewels here!\nI'll keep digging like crazy!▼
+12128	0x42	\nNo youngster's gonna beat me!▼
+12128	0x63	Take a look at that.\nThose dancing, sparkling lights...▼
+12128	0x92	\nAin't it pretty?\nThat's all I need...▽\n
+12128	0xbe	That's my jewel.▼
+12128	0xd4	Oga
+12128	0xdb	This is Jilba
+12128	0xe6	Makko
+12128	0xed	It's Makko
+12128	0xf8	Jilba
+12128	0xff	Bord
+12128	0x106	It's Bord
+12128	0x111	The pickaxe broke
+12128	0x129	Struck an underground spring!
+12128	0x173	Hm?{FE:0A} What's that?▼
+12128	0x202	Debug: See the rest of this event?
+12128	0x224	You can hear water flowing from\nthe other side of the wall.
+12255	0x1	Lukist
+12255	0xa	Warlock
+12255	0x13	Ugh...▼
+12255	0x21	Pog
+12255	0x26	Zog
+12255	0x2b	Aria
+12255	0x32	Galleon's right.▼
+12255	0x4e	\nMy wish has already\ncome true, after all.▼
+12255	0x7f	\nAs long as I have time\nto spend with Galleon,\nthat's enough...▼
+12255	0xbf	ｼTemp line!▼
+12255	0xcf	DESTROY THE WORLD!▼
+12255	0xe5	I'LL GET YOUUUU!!▼
+12255	0xfe	IF IT WON'T GO\nMY WAY, THEN JUST\nSMASH IT ALLLLL!!▼
+12255	0x13c	LET ME EAT\nYOUR HEART...▼
+12255	0x15f	I WANNA BECOME\nA MONSTER NOOOW!▼
+12255	0x182	THIS ISN'T THE VALLEY\nOF WISHES! MWEHEHEHEHE!▼
+12255	0x1ba	YOU BETRAYED ME!!▼
+12255	0x20a	Let the Valley of Wishes
+12255	0x22a	vanish without a trace...
+12255	0x247	Mom... Uncle... Auntie...
+12255	0x26c	That is my wish...
+12255	0x298	Luki has not been created
+12255	0x304	What in the...▽\n
+12255	0x314	world happened?▼
+12255	0x327	Where are we...▼
+12255	0x359	How vexing...
+12255	0x368	That hope, so
+12255	0x37d	brimming with light...
+12255	0x38c	I'll turn it to darkness, here and now!!
+12255	0x3ac	Fewer lines passed than narration expects
+12642	0x35	The Wish Box vanishing
+12642	0x51	brought new hope
+12642	0x67	to the people of the world
+12642	0x88	Scenario counter up: after "Fading Evil"
