@@ -25,6 +25,9 @@ struct ItemInfo {
 };
 extern ItemInfo gItemTable[];
 
+// Creature kind by model ID (CCreature::unk2). Placeholder name.
+extern const u8 gCreatureKindTable[];
+
 // A creature's 3D model (creature+0x300). Placeholder names.
 // The vtable pointer is at +8.
 class CreatureModel {
@@ -34,6 +37,7 @@ public:
     void SetScale(f32 scale); // fn_3_8E15C (placeholder)
     void SetScale3(f32 x, f32 y, f32 z); // fn_3_8E1C8 (placeholder)
     int GetWeaponKind(); // fn_3_90C6C (placeholder)
+    void SetGlow(f32 strength); // fn_3_8E454 (placeholder)
 
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ // vtable
@@ -132,6 +136,7 @@ public:
     void ToIdleMotion();         // back to the idle motion (fn_3_22E50)
     Balloon* GetBalloon();       // fn_3_1F8FC
     u16 GetId() const { return mId; }
+    int Kind() const { return gCreatureKindTable[unk2]; }
     void StartEffect(const EffectParam* param); // fn_3_24678
     // Plays the weapon swing sound, `frame` frames from now plus the
     // weapon's own delay (MotionStateCCAttack.cpp).
