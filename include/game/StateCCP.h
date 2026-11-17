@@ -3,18 +3,22 @@
 
 #include "types.h"
 
-class CControllablePlayer;
+// The local player (CControllablePlayer.cpp).
+class CControllablePlayer {
+public:
+    void ReturnToNormal(); // back to StateCCPNormal (fn_3_1C1EC)
+};
 
 // State of an owner object T (the player's action states use
-// TState<CControllablePlayer>). Objects are only the vtable pointer; the
-// base virtuals are defined in CControllablePlayer.cpp (all empty).
-// Slot names are placeholders.
+// TState<CControllablePlayer>). The vtable pointer comes first; states add
+// their own data after it. The base virtuals are defined in
+// CControllablePlayer.cpp (all empty). Slot names are placeholders.
 template <class T>
 class TState {
 public:
-    virtual void Update(); // slot 0x08
-    virtual void Enter();  // slot 0x0C
-    virtual void Exit();   // slot 0x10
+    virtual void Update(T* owner); // slot 0x08, per frame
+    virtual void Enter(T* owner);  // slot 0x0C
+    virtual void Exit(T* owner);   // slot 0x10
 };
 
 // An action state of the local player (CControllablePlayer.cpp). GetId

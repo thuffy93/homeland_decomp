@@ -5,17 +5,17 @@
 
 class StateCCPWaitMessage : public ActionStateCCP {
 public:
-    virtual void Update();
-    virtual void Enter();
-    virtual void Exit();
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
     virtual int GetId();
 };
 
-void StateCCPWaitMessage::Enter() {}
+void StateCCPWaitMessage::Enter(CControllablePlayer* owner) {}
 
-void StateCCPWaitMessage::Exit() {}
+void StateCCPWaitMessage::Exit(CControllablePlayer* owner) {}
 
-void StateCCPWaitMessage::Update() {}
+void StateCCPWaitMessage::Update(CControllablePlayer* owner) {}
 
 int StateCCPWaitMessage::GetId() {
     return 8;
