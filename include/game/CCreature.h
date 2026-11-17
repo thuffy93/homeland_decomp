@@ -90,6 +90,10 @@ public:
     void Set(const void* message);
     void Say(const void* name); // fn_3_B634 (placeholder)
     void Clear();               // fn_3_8CAC (placeholder)
+
+    /* 0x000 */ u8 unk0[0x100];
+    /* 0x100 */ int unk100;
+    /* 0x104 */ u8 unk104;
 };
 
 // Text shown floating over a creature (creature+0x24C; also used by the
