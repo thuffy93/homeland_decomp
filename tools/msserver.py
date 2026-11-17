@@ -503,6 +503,29 @@ class DnsResponder(asyncio.DatagramProtocol):
         self.transport.sendto(resp, addr)
 
 
+async def watch_and_reload():
+    """Re-exec the server when this file changes, so fixes take effect
+    without a manual restart (open connections are dropped)."""
+    path = os.path.abspath(__file__)
+    mtime = os.path.getmtime(path)
+    while True:
+        await asyncio.sleep(1)
+        try:
+            m = os.path.getmtime(path)
+        except OSError:
+            continue
+        if m != mtime:
+            await asyncio.sleep(0.5)    # let the write finish
+            try:
+                compile(open(path).read(), path, 'exec')
+            except SyntaxError as e:
+                print(f'[reload] not reloading, syntax error: {e}', flush=True)
+                mtime = m
+                continue
+            print('[reload] msserver.py changed, restarting', flush=True)
+            os.execv(sys.executable, [sys.executable, path] + sys.argv[1:])
+
+
 def lan_ip():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
@@ -527,6 +550,8 @@ def main():
                     help='address for the DNS server to listen on (default: the --dns answer '
                          'address; binding 0.0.0.0 clashes with systemd-resolved on port 53)')
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--no-reload', action='store_true',
+                    help='do not restart automatically when this script changes')
     args = ap.parse_args()
     if args.selftest:
         selftest()
@@ -542,6 +567,8 @@ def main():
         server = await asyncio.start_server(
             lambda r, w: Conn(lobby, r, w).run(), args.host, args.port)
         print(f'listening on {args.host}:{args.port}', flush=True)
+        if not args.no_reload:
+            asyncio.get_running_loop().create_task(watch_and_reload())
         async with server:
             await server.serve_forever()
     asyncio.run(serve())
