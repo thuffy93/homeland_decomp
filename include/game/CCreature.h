@@ -62,6 +62,11 @@ public:
     void Show(const char* text, const u32* color);
     void ShowNumber(int value, int kind); // fn_3_73A48 (placeholder)
     void ShowParam(const char* text, const u32* color); // fn_3_73860 (placeholder)
+    void ShowParamColored(const char* const& text, const u32& color) {
+        unk90 = 0;
+        u32 c = color;
+        ShowParam(text, &c);
+    }
     // Callers take the FloatText pointer into a local first (see
     // MotionStateCCGuardStart.cpp); text and colour go by reference.
     void ShowDefault(const char* text) {
@@ -124,7 +129,9 @@ public:
     /* 0x000 */ u16 mId;   // network object ID
     /* 0x002 */ u16 unk2;  // model/kind (passed to motion lookups)
     /* 0x004 */ u16 mType; // e.g. 0x4011 for the local player kind
-    /* 0x006 */ u8 unk6[0x1B];
+    /* 0x006 */ u8 unk6[8];
+    /* 0x00E */ s16 mHp; // placeholder
+    /* 0x010 */ u8 unk10[0x11];
     /* 0x021 */ u8 mFlags21; // 0x10: cleared while warping in (placeholder)
     /* 0x022 */ u8 mFlags22; // 0x04: cleared while warping in (placeholder)
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
