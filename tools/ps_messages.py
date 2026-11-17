@@ -124,7 +124,9 @@ def host_sends():
             m = re.match(r'li r3, (0x[0-9a-f]+)$', l)
             if not m:
                 continue
-            for x in L[i + 1:i + 4]:
+            for x in L[i + 1:i + 20]:
+                if re.match(r'\S+ r3,', x) or x.endswith(':'):
+                    break
                 if x.startswith('bl '):
                     if x == 'bl fn_4_6D3A8':
                         out.setdefault(int(m.group(1), 16), set()).add(unit)
