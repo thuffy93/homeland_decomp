@@ -63,6 +63,7 @@ class EffectCCrShotHeal : public EffectCCr {
 public:
     EffectCCrShotHeal(const EffectSpec* spec, CCreature* from, CCreature* to, u8 kind);
     virtual ~EffectCCrShotHeal();
+    static int TravelFrames(CCreature* from, CCreature* to); // fn_3_993C0 (placeholder)
 
     /* 0x10 */ u8 unk10[0x2C];
 };
