@@ -124,10 +124,16 @@ public:
 // The substance of a transform node (unk_80049620). Placeholder layout.
 class TFHSubstNodeTransform : public TFHSubstNodeModel {
 public:
+    TFHSubstNodeTransform(TFHNodeTransform* node, u32* heap, TFHModelSubstance* owner);
+    virtual ~TFHSubstNodeTransform();
+    virtual u32 GetId();
+    virtual void Update();
+    static void CalcSize(u32* size, TFHNodeTransform* node);
     void CalcWorldMatrix(MtxPtr out);
 
     /* 0x0C */ u8 _0C[0x48 - 0xC];
     /* 0x48 */ Mtx mMtx; // local matrix
+    /* 0x78 */ u8 _78[0x114 - 0x78];
 };
 
 class TFHSubstNodeConstraint : public TFHSubstNodeModel {

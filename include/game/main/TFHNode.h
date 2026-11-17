@@ -238,7 +238,16 @@ public:
     virtual ~TFHNodeTransform();
     TFH_NODE_METHODS
 
-    /* 0x0C */ u8 _0C[0x54 - 0xC];
+    /* 0x0C */ u32 mRefCountA;
+    /* 0x10 */ u32 mRefCountB;
+    /* 0x14 */ TFHReference* mRefsA; // carved from the load heap
+    /* 0x18 */ TFHReference* mRefsB;
+    /* 0x1C */ TFHReference mParent;
+    /* 0x28 */ TFHVec3 mPos;
+    /* 0x34 */ TFHVec3 mRot;
+    /* 0x40 */ TFHVec3 mScale;
+    /* 0x4C */ u32 m4C;
+    /* 0x50 */ u32 m50;
 };
 
 class TFHNodeTransformJoint : public TFHNodeTransform {

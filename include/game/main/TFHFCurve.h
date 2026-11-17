@@ -22,6 +22,9 @@ public:
         *heap += size;
         return p;
     }
+    static void* operator new(unsigned long size, void* p) {
+        return p;
+    }
     static void operator delete(void* p);
     virtual ~TFHBase() {}
 };
