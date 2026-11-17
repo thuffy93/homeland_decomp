@@ -4,7 +4,7 @@ Work-in-progress English text for Homeland. The tools that apply it are describe
 
 - `scripts.tsv`: CNDY script text, with columns `script`, `offset`, `text`. Offsets are those in the original GHEE91 (r3) disc; the file only lists strings that differ from it.
   - Apply it with `tools/cndy.py insert translation/scripts.tsv OUT/ --iso ISO`.
-  - Done so far: the starting room (script 00086) and the two global scripts (14753, 14754), story chapters 1-2 (the real-world prologue and the arrival in Clotz, 18 scripts), which hold shared NPC reactions, item pickups, system notices, Big God's speeches and the developer debug menus.
+  - Done so far: the starting room (script 00086) and the two global scripts (14753, 14754), story chapters 1-4 (prologue, Clotz, Kanel and Dorothy, the Healing Woods, Uru time loop, Pog and Zog; 36 scripts), which hold shared NPC reactions, item pickups, system notices, Big God's speeches and the developer debug menus.
   - Earlier note on 00086: That covers the Angel's menus, every help explanation, mascot and Quester Goods creation, the name change, network connection switching, and the Demon King book.
 
 - `code.tsv`: code-module text (`main.dol` and the RELs), with columns `text`, `translation`, `where`.
