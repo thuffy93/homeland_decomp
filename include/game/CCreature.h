@@ -10,9 +10,21 @@ class CCreature;
 
 // Text shown floating over a creature (creature+0x24C; also used by the
 // 0x1B0 message). Placeholder names.
+extern "C" const u32 gFloatTextColor;
+
 class FloatText {
 public:
     void Show(const char* text, const u32* color);
+    // Callers take the FloatText pointer into a local first (see
+    // MotionStateCCGuardStart.cpp); text and colour go by reference.
+    void ShowColored(const char* const& text, const u32& color) {
+        unk90 = 0;
+        u32 c = color;
+        Show(text, &c);
+    }
+
+    /* 0x00 */ u8 unk0[0x90];
+    /* 0x90 */ int unk90;
 };
 
 // Moves a creature to a point (creature+0x88); the 0x188 move message
@@ -42,7 +54,9 @@ public:
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
     /* 0x024 */ u8 unk24[4];
     /* 0x028 */ Vec2 mPos;
-    /* 0x030 */ u8 unk30[0x20];
+    /* 0x030 */ u8 unk30[0x1A];
+    /* 0x04A */ s8 unk4A;
+    /* 0x04B */ u8 unk4B[5];
     /* 0x050 */ f32 mFacing;
     /* 0x054 */ // vtable
     virtual void V08();
@@ -69,8 +83,6 @@ public:
     /* 0x0A2 */ s8 mMoving; // non-zero while the mover runs
     /* 0x0A3 */ u8 unkA3[0x1A9];
     /* 0x24C */ FloatText mFloatText;
-    /* 0x24D */ u8 unk24D[0x8F];
-    /* 0x2DC */ int unk2DC;
     /* 0x2E0 */ u8 unk2E0[0x8];
     /* 0x2E8 */ f32 mFacing2E8;
     /* 0x2EC */ u8 unk2EC[0x14];
