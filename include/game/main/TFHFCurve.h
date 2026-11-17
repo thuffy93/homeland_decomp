@@ -112,6 +112,10 @@ public:
     /* 0x1C */ u32 mIndex;
 };
 
+struct TFHVec2 {
+    f32 x, y;
+};
+
 // The object the material curves animate. Placeholder: only the slots the
 // curves call are named.
 class TFHMaterialTarget {
@@ -127,15 +131,56 @@ public:
     virtual void SetTextureIndex(u32 index, u32 value);     // +0x28
     virtual void Vfunc2C();
     virtual void Vfunc30();
-    virtual void GetTextureTiling(u32 index, Vec2* out);    // +0x34
-    virtual void SetTextureTiling(u32 index, Vec2* value);  // +0x38
-    virtual void GetTextureOffset(u32 index, Vec2* out);    // +0x3C
-    virtual void SetTextureOffset(u32 index, Vec2* value);  // +0x40
+    virtual void GetTextureTiling(u32 index, TFHVec2& out);    // +0x34
+    virtual void SetTextureTiling(u32 index, const TFHVec2& value);  // +0x38
+    virtual void GetTextureOffset(u32 index, TFHVec2& out);    // +0x3C
+    virtual void SetTextureOffset(u32 index, const TFHVec2& value);  // +0x40
     virtual void SetTextureRotation(u32 index, f32 value);  // +0x44
     virtual void SetColorA(u32 index, int value);           // +0x48
     virtual void SetColorR(u32 index, int value);           // +0x4C
     virtual void SetColorG(u32 index, int value);           // +0x50
     virtual void SetColorB(u32 index, int value);           // +0x54
+};
+
+// The light the TFHFCurveObjectLight* curves animate. Placeholder layout.
+struct TFHLightTarget {
+    /* 0x00 */ u8 _00[0xC];
+    /* 0x0C */ Color mColor;
+    /* 0x10 */ u8 _10[0x18 - 0x10];
+    /* 0x18 */ f32 mCutoff; // spot cutoff angle, kept in (0, pi/2]
+};
+
+// The object TFHFCurveObjectPolygonBlendWeight animates: a blend-shape
+// weight array, bounds-checked against the shape's count. Placeholder layout.
+struct TFHBlendShape {
+    /* 0x00 */ u8 _00[0x3A];
+    /* 0x3A */ u8 mWeightCount;
+};
+
+struct TFHPolygonTarget {
+    /* 0x00 */ u8 _00[0xC];
+    /* 0x0C */ TFHBlendShape* mShape;
+    /* 0x10 */ u8 _10[0x1C - 0x10];
+    /* 0x1C */ f32* mWeights;
+
+    void SetWeight(u8 i, f32 w) {
+        if (!(i < mShape->mWeightCount)) {
+            while (true) {}
+        }
+        mWeights[i] = w;
+    }
+};
+
+// The node the TFHFCurveTransform* curves animate. Placeholder layout.
+struct TFHTransformTarget {
+    /* 0x000 */ u8 _000[0x20];
+    /* 0x020 */ Vec3 mPos;
+    /* 0x02C */ Vec3 mRot; // radians, kept in [0, 2pi]
+    /* 0x038 */ Vec3 mScale;
+    /* 0x044 */ u8 _044[0x110 - 0x44];
+    /* 0x110 */ bool mVisible;
+    /* 0x111 */ u8 _111[2];
+    /* 0x113 */ s8 mAnimated;
 };
 
 #define TFH_FCURVE_LEAF(name, base)                                       \
@@ -148,5 +193,35 @@ TFH_FCURVE_LEAF(TFHFCurveMaterialColorA, TFHFCurveMaterialColor)
 TFH_FCURVE_LEAF(TFHFCurveMaterialColorB, TFHFCurveMaterialColor)
 TFH_FCURVE_LEAF(TFHFCurveMaterialColorG, TFHFCurveMaterialColor)
 TFH_FCURVE_LEAF(TFHFCurveMaterialColorR, TFHFCurveMaterialColor)
+TFH_FCURVE_LEAF(TFHFCurveMaterialTextureIndex, TFHFCurveMaterialTexture)
+TFH_FCURVE_LEAF(TFHFCurveMaterialTextureTilingU, TFHFCurveMaterialTexture)
+TFH_FCURVE_LEAF(TFHFCurveMaterialTextureTilingV, TFHFCurveMaterialTexture)
+TFH_FCURVE_LEAF(TFHFCurveMaterialTextureOffsetU, TFHFCurveMaterialTexture)
+TFH_FCURVE_LEAF(TFHFCurveMaterialTextureOffsetV, TFHFCurveMaterialTexture)
+TFH_FCURVE_LEAF(TFHFCurveMaterialTextureRotation, TFHFCurveMaterialTexture)
+TFH_FCURVE_LEAF(TFHFCurveObjectLightColA, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveObjectLightColB, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveObjectLightColG, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveObjectLightColR, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveObjectLightPointCutoff, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveTransformPosX, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveTransformPosY, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveTransformPosZ, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveTransformRotationX, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveTransformRotationY, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveTransformRotationZ, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveTransformScaleX, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveTransformScaleY, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveTransformScaleZ, TFHFCurveStandard)
+TFH_FCURVE_LEAF(TFHFCurveTransformVisibility, TFHFCurveStandard)
+
+class TFHFCurveObjectPolygonBlendWeight : public TFHFCurveStandard {
+public:
+    virtual void Load(DataStream* stream, u32* heap);
+    virtual void Apply(void* target, TFHFCurveState* state, f32 time);
+    static void CalcSize(u32* size, DataStream* stream);
+
+    /* 0x1C */ u8 mIndex;
+};
 
 #endif
