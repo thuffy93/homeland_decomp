@@ -1083,19 +1083,21 @@ alone/MotionStateCCreature.cpp:
 	.text       start:0x00058D74 end:0x00059384
 	.ctors      start:0x0000028C end:0x00000290
 	.rodata     start:0x000392C0 end:0x000392C8
-	.data       start:0x000104C8 end:0x00010810
+	.data       start:0x000104C8 end:0x000106E0
 	.bss        start:0x00042108 end:0x00042160
 
 alone/MotionStateCCBlown.cpp:
 	.text       start:0x00059384 end:0x00059808
 	.ctors      start:0x00000290 end:0x00000294
 	.rodata     start:0x000392C8 end:0x000392D8
+	.data       start:0x000106E0 end:0x00010778
 	.bss        start:0x00042160 end:0x000421B8
 
 alone/MotionStateCCNormal.cpp:
 	.text       start:0x00059808 end:0x0005991C
 	.ctors      start:0x00000294 end:0x00000298
 	.rodata     start:0x000392D8 end:0x000392E0
+	.data       start:0x00010778 end:0x00010810
 	.bss        start:0x000421B8 end:0x00042210
 
 alone/MotionStateCCMotion.cpp:
