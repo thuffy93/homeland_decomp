@@ -47,7 +47,7 @@ public:
     }
 
     TFHSubstFCurve(TFHFCurve* curve, u32* heap);
-    virtual ~TFHSubstFCurve() {}
+    virtual ~TFHSubstFCurve();
 
     static void CalcSize(u32* size, TFHFCurve* curve);
     int Bind(TFHRefTable* table, u32 id);
