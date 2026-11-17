@@ -19,8 +19,8 @@ public:
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ // vtable
     virtual void V08();
-    virtual void V0C();
-    virtual void SetAngle(f32 angle); // slot 0x10 (placeholder)
+    virtual void SetPosition(const Vec3* pos); // slot 0x0C (placeholder)
+    virtual void SetAngle(f32 angle);          // slot 0x10 (placeholder)
 };
 
 // Parameters of a visual/sound effect started on a creature (0x28 bytes?).
@@ -59,6 +59,8 @@ extern "C" const u32 gFloatTextColor;
 class FloatText {
 public:
     void Show(const char* text, const u32* color);
+    void ShowNumber(int value, int kind); // fn_3_73A48 (placeholder)
+    void ShowParam(const char* text, const u32* color); // fn_3_73860 (placeholder)
     // Callers take the FloatText pointer into a local first (see
     // MotionStateCCGuardStart.cpp); text and colour go by reference.
     void ShowDefault(const char* text) {
@@ -110,6 +112,7 @@ public:
     void SetMotionEnd(int frame);               // fn_3_462DC (placeholder)
     void SetFlagPair(int a, int b);             // fn_3_231CC (placeholder)
     void SetExpression(int a, int b);           // fn_3_248AC (placeholder)
+    Vec3 GetPosition();                         // fn_3_20E94 (placeholder)
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;
@@ -154,13 +157,15 @@ public:
     /* 0x088 */ CreatureMover mMover;
     /* 0x089 */ u8 unk89[0x19];
     /* 0x0A2 */ s8 mMoving; // non-zero while the mover runs
-    /* 0x0A3 */ u8 unkA3[0x1A9];
+    /* 0x0A3 */ u8 mHurt; // set while a damage motion plays (placeholder)
+    /* 0x0A4 */ u8 unkA4[0x1A8];
     /* 0x24C */ FloatText mFloatText;
     /* 0x2E0 */ u8 unk2E0[0x8];
     /* 0x2E8 */ f32 mFacing2E8;
     /* 0x2EC */ u8 unk2EC[0x14];
     /* 0x300 */ CreatureModel* mModel;
-    /* 0x304 */ u8 unk304[0x63];
+    /* 0x304 */ u8 unk304[0x62];
+    /* 0x366 */ u8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ u8 mTurnFree; // cleared while a feat spins the model (placeholder)
     /* 0x368 */ u8 unk368[5];
     /* 0x36D */ u8 mFlags36D; // bit 0: hidden (blinks while vanishing)
