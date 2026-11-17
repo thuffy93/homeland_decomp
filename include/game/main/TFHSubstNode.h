@@ -248,6 +248,18 @@ public:
     }
 };
 
+// The substance of a polygon mesh (unk_80048174). Placeholder layout.
+class TFHSubstNodeObjectPolygon : public TFHSubstNodeObject {
+public:
+    TFHSubstNodeObjectPolygon(TFHNodeObjectPolygon* node, u32* heap, TFHModelSubstance* owner);
+    virtual ~TFHSubstNodeObjectPolygon();
+    virtual u32 GetId();
+    virtual void Update();
+    static void CalcSize(u32* size, TFHNodeObjectPolygon* node);
+
+    /* 0x0C */ u8 _0C[0x2C - 0xC];
+};
+
 class TFHSubstNodeObjectLight : public TFHSubstNodeObject {
 public:
     TFHSubstNodeObjectLight(TFHModelSubstance* owner, TFHColor color, u8 kind)

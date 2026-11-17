@@ -247,17 +247,65 @@ public:
     /* 0x18 */ u8 m18;
 };
 
+// A morph target of a polygon mesh: replacement positions and normals.
+struct TFHMorph {
+    /* 0x0 */ u32 m0;
+    /* 0x4 */ TFHVec3* mPositions;
+    /* 0x8 */ TFHVec3* mNormals;
+};
+
+// A group of (byte, word) pairs of a polygon mesh.
+struct TFHPolyGroupEntry {
+    /* 0x0 */ u8 m0;
+    /* 0x4 */ u32 m4;
+};
+
+struct TFHPolyGroup {
+    /* 0x0 */ u8 mCount;
+    /* 0x4 */ TFHPolyGroupEntry* mEntries;
+};
+
+// One distinct vertex descriptor of a mesh's primitives.
+struct TFHVtxDescEntry {
+    /* 0x00 */ u32 mSize;
+    /* 0x04 */ GXVtxDescList mList[13];
+};
+
+// A polygon mesh (type 4, unk_8003FC80): vertex arrays in the second heap,
+// morph targets, groups and primitives carved from the load heap.
 class TFHNodeObjectPolygon : public TFHNodeObject {
 public:
     TFHNodeObjectPolygon();
+    virtual ~TFHNodeObjectPolygon();
     TFH_NODE_METHODS
+    f32 CalcRadius();
 
-    /* 0x0C */ u8 _0C[0x3C - 0xC];
+    /* 0x0C */ TFHReference* mRefsA;
+    /* 0x10 */ TFHReference* mRefsB;
+    /* 0x14 */ TFHVec3* mPositions;
+    /* 0x18 */ TFHVec3* mNormals;
+    /* 0x1C */ Vec2* mTexCoords;
+    /* 0x20 */ TFHColor* mColors;
+    /* 0x24 */ TFHPolyGroup* mGroups;
+    /* 0x28 */ TFHVtxDescEntry* mVtxDescs; // one per primitive at most
+    /* 0x2C */ u32 mVtxDescCount;
+    /* 0x30 */ TFHMorph* mMorphs;
+    /* 0x34 */ u32 m34;
+    /* 0x38 */ u8 mRefCountA;
+    /* 0x39 */ u8 mRefCountB;
+    /* 0x3A */ u8 mMorphCount;
     /* 0x3C */ u16 mPosCount;
     /* 0x3E */ u16 mNrmCount;
     /* 0x40 */ u16 mTexCoordCount;
     /* 0x42 */ u16 mColorCount;
-    /* 0x44 */ u8 _44[0x58 - 0x44];
+    /* 0x44 */ u16 mGroupCount;
+    /* 0x46 */ u16 mPrimCount;
+    /* 0x48 */ TFHPrimitive* mPrims;
+    /* 0x4C */ u8 mMaxNormals; // the most any primitive uses
+    /* 0x4D */ u8 mMaxTexCoords;
+    /* 0x4E */ u8 mMaxColors;
+    /* 0x50 */ f32 mRadius; // computed from the positions if 0
+    /* 0x54 */ s8 m54;
 };
 
 class TFHNodeTexture : public TFHNode {
