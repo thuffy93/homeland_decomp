@@ -438,6 +438,17 @@ Observed sequence for "search for a Homeland":
    is used for the world-host connection (port 9003), which failed as
    expected for a fake world, and the client returned to the search screen.
 
+Hosting ("god play" -> create a Homeland), confirmed the same day with a
+second Dolphin instance:
+
+1. Redirect via `0x2009` as above, then login `0x2000` with role 1.
+2. The server sends `0x2010` (s8 0, s32 token, u16 0); the host echoes it.
+   The login status byte must be 0 (1 fails with internal error 1049).
+3. The host sends `0x2001` (registration; the world showed up with the
+   host's name, location 5000 = unset, its LAN address 192.168.1.224) and
+   then `0x2004` (two zero bytes), answered with `s8 0`.
+4. It stays connected, sending the `0x0002` keepalive every 5 s.
+
 Error codes seen while getting here: **21000** (internal 1000, host name
 could not be resolved) and **9989** (10000 + AVE-TCP error -11, the
 connection broke; here because the 0x2009 reply pointed at a dead address).
