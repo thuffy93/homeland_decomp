@@ -115,6 +115,17 @@ public:
     /* 0x00 */ u8 unk0[0x30];
 };
 
+// The creature's active status conditions (creature+0x304). Placeholder
+// names.
+struct CreatureConditions {
+    int Find(int id); // fn_3_10E78: index of `id` in mIds
+    int Count() const { return mCount; }
+    int Id(int i) const { return mIds[i]; }
+
+    /* 0x00 */ u8 mIds[0x30];
+    /* 0x30 */ s16 mCount;
+};
+
 // Moves a creature to a point (creature+0x88); the 0x188 move message
 // drives it too. Placeholder names.
 class CreatureMover {
@@ -205,7 +216,8 @@ public:
     /* 0x2E8 */ f32 mFacing2E8;
     /* 0x2EC */ u8 unk2EC[0x14];
     /* 0x300 */ CreatureModel* mModel;
-    /* 0x304 */ u8 unk304[0x62];
+    /* 0x304 */ CreatureConditions mConditions;
+    /* 0x336 */ u8 unk336[0x30];
     /* 0x366 */ u8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ u8 mTurnFree; // cleared while a feat spins the model (placeholder)
     /* 0x368 */ u8 unk368[5];
