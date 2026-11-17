@@ -332,6 +332,10 @@ def handle(lobby, conn, payload):
         # fn_3_8A474), then drops this connection. Point it back at ourselves.
         log(f'matching-server request -> {ip_str(conn.local_ip)}:{conn.local_port}')
         out.append(Writer(0x2009).s8(0).u32(conn.local_ip).u16(conn.local_port).b)
+    elif mid == 0x0002:
+        # keepalive the host sends when its connection is idle
+        # (mpsPlayerServerSystem fn_4_ECD4C); answer in kind
+        out.append(Writer(0x0002).b)
     elif mid == 0x7000:
         # mps-level message sent before some requests: u16 len + data, twice.
         # The client ignores 0x7001/0x701D, so no reply is sent.
