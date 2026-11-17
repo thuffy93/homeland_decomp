@@ -189,6 +189,7 @@ public:
     void SnapToGround();                        // fn_3_20E18 (placeholder)
     f32 GroundHeight();                         // fn_3_20F44 (placeholder)
     void PlayLoopMotion(int motion);            // fn_3_20D28 (placeholder)
+    f32 GroundY();                              // fn_3_211B8 (placeholder)
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;

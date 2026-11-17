@@ -48,10 +48,10 @@ void MotionStateCCFeatEarthquake::Update(CCreature* owner) {
             f32 shake = 3.0f + (-1.0f / 15.0f) * (Gap(owner, gLocalPlayer) - 5.0f);
             shake = shake < 3.0f ? shake : 3.0f;
             shake = shake > 1.0f ? shake : 1.0f;
-            camera->mShaking = 1;
-            camera->mShake = (f32)(20 - frame) * (shake / 20.0f);
+            camera->mFollow.mShaking = 1;
+            camera->mFollow.mShake = (f32)(20 - frame) * (shake / 20.0f);
         } else if (frame == 20) {
-            camera->mShaking = 0;
+            camera->mFollow.mShaking = 0;
         }
     }
     if ((s16)mPlayer.CurFrame() == 0) {
@@ -62,7 +62,7 @@ void MotionStateCCFeatEarthquake::Update(CCreature* owner) {
 }
 
 void MotionStateCCFeatEarthquake::Exit(CCreature* owner) {
-    gCamera.mShaking = 0;
+    gCamera.mFollow.mShaking = 0;
     MotionStateCCMES::Exit(owner);
 }
 
