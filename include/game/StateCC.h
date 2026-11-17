@@ -15,4 +15,33 @@ public:
     virtual void ShowMessage(CCreature* owner); // slot 0x1C; the base hangs (must be overridden)
 };
 
+// Plays a motion (animation sequence) on a creature (unk_05A9F0.cpp).
+// Placeholder names.
+class MotionPlayer {
+public:
+    MotionPlayer();
+    void Start(int motion, CCreature* creature);
+    u8 IsDone();
+    void Stop();
+
+    /* 0x00 */ u8 unk0[0x90];
+};
+
+// A motion state that plays one motion ("MES"), then returns the creature
+// to its idle motion (MotionStateCCMES.cpp). Motion 0xE1 means none.
+// ShowMessage is an empty override (defined in MotionStateCCGrow.cpp's
+// part of the module).
+class MotionStateCCMES : public MotionStateCCreature {
+public:
+    MotionStateCCMES(int motion);
+    virtual void Update(CCreature* owner);
+    virtual void Enter(CCreature* owner);
+    virtual void Exit(CCreature* owner);
+    virtual int GetId();
+    virtual void ShowMessage(CCreature* owner);
+
+    /* 0x04 */ MotionPlayer mPlayer;
+    /* 0x94 */ int mMotion;
+};
+
 #endif

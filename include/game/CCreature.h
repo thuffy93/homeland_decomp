@@ -28,6 +28,7 @@ public:
 class CCreature {
 public:
     void SetModelFlag(u8 value); // byte in the object at +0x300 (fn_3_206A8)
+    void ToIdleMotion();         // back to the idle motion (fn_3_22E50)
 
     /* 0x000 */ u16 mId;   // network object ID
     /* 0x002 */ u8 unk2[2];
