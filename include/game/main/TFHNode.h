@@ -2,6 +2,7 @@
 #define GAME_MAIN_TFHNODE_H
 
 #include "game/main/TFHFCurve.h"
+#include "game/main/TFHGX.h"
 
 
 // A plain RGBA color (like GXColor). Unlike Color it has no constructors,
@@ -217,12 +218,46 @@ public:
     /* 0x20 */ f32 m20;
 };
 
+class TFHNodeObjectPolygon;
+
+// One display list of a polygon mesh (unk_80042090) with the vertex
+// attributes it uses.
+class TFHPrimitive : public TFHBase {
+public:
+    static void operator delete(void*) {
+        while (true) {}
+    }
+
+    TFHPrimitive() : mMtxCount(0), mDListSize(0), mMtxIds(0), mDList(0) {}
+    virtual ~TFHPrimitive();
+    void Load(DataStream* stream, u32* heap);
+    // Fills list (size bytes) with the vertex descriptor; returns its size.
+    u32 GetVtxDesc(GXVtxDescList* list, u32 size, TFHNodeObjectPolygon* mesh);
+    static void CalcSize(u32* size, DataStream* stream);
+
+    /* 0x04 */ u8 mHasNormals;
+    /* 0x05 */ u8 mTexCoordCount;
+    /* 0x06 */ u8 mColorCount;
+    /* 0x07 */ u8 mMtxCount;
+    /* 0x08 */ u32 mDListSize;
+    /* 0x0C */ u16* mMtxIds;    // carved from the load heap
+    /* 0x10 */ u8 m10;
+    /* 0x11 */ u8 mVtxDescIndex; // into the mesh's vertex descriptors
+    /* 0x14 */ void* mDList;    // in the second (texture) heap
+    /* 0x18 */ u8 m18;
+};
+
 class TFHNodeObjectPolygon : public TFHNodeObject {
 public:
     TFHNodeObjectPolygon();
     TFH_NODE_METHODS
 
-    /* 0x0C */ u8 _0C[0x58 - 0xC];
+    /* 0x0C */ u8 _0C[0x3C - 0xC];
+    /* 0x3C */ u16 mPosCount;
+    /* 0x3E */ u16 mNrmCount;
+    /* 0x40 */ u16 mTexCoordCount;
+    /* 0x42 */ u16 mColorCount;
+    /* 0x44 */ u8 _44[0x58 - 0x44];
 };
 
 class TFHNodeTexture : public TFHNode {
