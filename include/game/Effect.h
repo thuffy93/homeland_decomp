@@ -58,6 +58,15 @@ public:
     /* 0x10 */ u8 unk10[0x24];
 };
 
+// A healing shot (EffectCCrShotHeal.cpp).
+class EffectCCrShotHeal : public EffectCCr {
+public:
+    EffectCCrShotHeal(const EffectSpec* spec, CCreature* from, CCreature* to, u8 kind);
+    virtual ~EffectCCrShotHeal();
+
+    /* 0x10 */ u8 unk10[0x2C];
+};
+
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
 class EffectCCrBeam : public EffectCCr {
 public:
