@@ -197,16 +197,6 @@ TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintOrient, TFHNodeConstraintOrient,
 TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintPoint, TFHNodeConstraintPoint, return mTarget != 0 ? 1 : 0;, )
 TFH_SUBST_NODE_CONSTRAINT(TFHSubstNodeConstraintScale, TFHNodeConstraintScale, int kind = 0; if (mTarget != 0) kind = 3; return kind;, )
 
-// Substances of the object nodes. Placeholder layouts.
-class TFHSubstNodeObjectCamera : public TFHSubstNodeModel {
-public:
-    TFHSubstNodeObjectCamera(TFHNodeObjectCamera* node, u32* heap, TFHModelSubstance* owner);
-    virtual ~TFHSubstNodeObjectCamera();
-    virtual u32 GetId();
-    virtual void Update();
-
-    /* 0x0C */ u8 _0C[0x30 - 0xC];
-};
 
 class TFHSubstNodeTexture : public TFHSubstNodeModel {
 public:
@@ -303,11 +293,37 @@ class TFHSubstNodeObject : public TFHSubstNodeModel {
 public:
     TFHSubstNodeObject(TFHModelSubstance* owner) : TFHSubstNodeModel(owner) {}
     virtual ~TFHSubstNodeObject() {}
-    virtual void Vfunc28() {}
-    virtual void Vfunc2C() {}
+    // The transform node the object hangs from (called by unk_80049620).
+    virtual void SetTransform(TFHSubstNodeTransform* transform) {}
+    virtual void ClearTransform() {}
     virtual int Vfunc30() {
         return 0;
     }
+};
+
+// The substance of a camera (unk_800476E8): it looks down the -Z axis of
+// its transform node, or at mTarget if mHasTarget.
+class TFHSubstNodeObjectCamera : public TFHSubstNodeObject {
+public:
+    TFHSubstNodeObjectCamera(TFHNodeObjectCamera* node, u32* heap, TFHModelSubstance* owner);
+    virtual ~TFHSubstNodeObjectCamera();
+    virtual u32 GetId();
+    virtual void Update();
+    virtual void SetTransform(TFHSubstNodeTransform* transform);
+    virtual void ClearTransform();
+
+    // Sets the renderer's projection and view matrices.
+    void Apply();
+    // The (normalized) view direction.
+    void GetDirection(Vec* out, u8 world);
+
+    /* 0x0C */ TFHNodeObjectCamera* mNode;
+    /* 0x10 */ TFHSubstNodeTransform* mTransform;
+    /* 0x14 */ int mProjection; // 1: orthographic
+    /* 0x18 */ f32 mDistance;   // orthographic: the view plane's distance
+    /* 0x1C */ f32 mFov;        // vertical, in radians
+    /* 0x20 */ Vec mTarget;
+    /* 0x2C */ u8 mHasTarget;
 };
 
 // The substance of a polygon mesh (unk_80048174). Placeholder layout.

@@ -8,9 +8,9 @@ TFHNodeObjectCamera::TFHNodeObjectCamera() {
 
 void TFHNodeObjectCamera::Load(DataStream* stream, u32* heap) {
     TFHNode::Load(stream, heap);
-    stream->Read(&m0C, 4);
-    stream->Read(&m10, 4);
-    stream->Read(&m14, 4);
+    stream->Read(&mNear, 4);
+    stream->Read(&mFar, 4);
+    stream->Read(&mFov, 4);
 }
 
 void TFHNodeObjectCamera::CalcInstanceSize(u32* heap) {

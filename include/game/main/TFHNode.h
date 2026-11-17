@@ -237,9 +237,9 @@ public:
     TFHNodeObjectCamera();
     TFH_NODE_METHODS
 
-    /* 0x0C */ f32 m0C; // three camera parameters (fov, near, far?)
-    /* 0x10 */ f32 m10;
-    /* 0x14 */ f32 m14;
+    /* 0x0C */ f32 mNear;
+    /* 0x10 */ f32 mFar;
+    /* 0x14 */ f32 mFov; // vertical, in radians
 };
 
 class TFHNodeObjectLight : public TFHNodeObject {
