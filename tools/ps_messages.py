@@ -17,14 +17,14 @@ READS = {
     'ReadS32__10NetMessageFPl': 's32', 'ReadU32__10NetMessageFPUl': 'u32',
     'ReadS16__10NetMessageFPs': 's16', 'ReadU16__10NetMessageFPUs': 'u16',
     'ReadS8__10NetMessageFPSc': 's8', 'ReadU8__10NetMessageFPUc': 'u8',
-    'fn_3_9F1C4': 'f32', 'ReadString__10NetMessageFPc': 'string',
+    'fn_3_9F1C4': 'f32', 'ReadF32__10NetMessageFPf': 'f32', 'ReadString__10NetMessageFPc': 'string',
     'ReadData__10NetMessageFPvUs': 'data',
 }
 
 
 def functions(text):
     out = {}
-    for m in re.finditer(r'\| size: (0x[0-9A-Fa-f]+)\n\.fn ([^,]+),.*?\n(.*?)\.endfn', text, re.S):
+    for m in re.finditer(r'\| size: (0x[0-9A-Fa-f]+)\n(?:#[^\n]*\n)?\.fn ([^,]+),.*?\n(.*?)\.endfn', text, re.S):
         body = [re.sub(r'^/\*.*?\*/\s*', '', l).strip() for l in m.group(3).splitlines()]
         out[m.group(2)] = (int(m.group(1), 16), [l for l in body if l])
     return out
