@@ -283,6 +283,8 @@ class Lobby:
 
     def add(self, w):
         w = dict(w)
+        if isinstance(w.get('ip'), str):
+            w['ip'] = struct.unpack('>I', socket.inet_aton(w['ip']))[0]
         w.setdefault('id', self.next_id)
         self.next_id = max(self.next_id, w['id'] + 1)
         self.worlds[w['id']] = w
@@ -428,11 +430,63 @@ def selftest():
     print('selftest ok')
 
 
+MASTER_HOST = b'njzbnpup.chunsoft.co.jp'
+
+
+class DnsResponder(asyncio.DatagramProtocol):
+    """Answers A queries for the master-server name with a fixed address.
+
+    Every other name gets NXDOMAIN (logged, so we learn what else the game
+    looks up)."""
+
+    def __init__(self, answer_ip):
+        self.answer = socket.inet_aton(answer_ip)
+
+    def connection_made(self, transport):
+        self.transport = transport
+
+    def datagram_received(self, q, addr):
+        try:
+            qid, flags, qd = struct.unpack('>HHH', q[:6])
+            i, labels = 12, []
+            while q[i]:
+                labels.append(q[i + 1:i + 1 + q[i]])
+                i += 1 + q[i]
+            qtype = struct.unpack('>H', q[i + 1:i + 3])[0]
+            question = q[12:i + 5]
+            name = b'.'.join(labels).lower()
+        except (IndexError, struct.error):
+            return
+        hit = name == MASTER_HOST and qtype == 1
+        print(f'[dns] {addr[0]} asks {name.decode(errors="replace")} type {qtype}: '
+              f'{"-> " + socket.inet_ntoa(self.answer) if hit else "NXDOMAIN"}', flush=True)
+        rflags = 0x8180 if hit else 0x8183
+        resp = struct.pack('>HHHHHH', qid, rflags | (flags & 0x0100), 1, 1 if hit else 0, 0, 0) + question
+        if hit:
+            resp += struct.pack('>HHHIH', 0xC00C, 1, 1, 60, 4) + self.answer
+        self.transport.sendto(resp, addr)
+
+
+def lan_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(('192.0.2.1', 9))   # no packet is sent; picks the outgoing interface
+        return s.getsockname()[0]
+    except OSError:
+        return '127.0.0.1'
+    finally:
+        s.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--host', default='0.0.0.0')
     ap.add_argument('--port', type=int, default=PORT)
     ap.add_argument('--worlds', help='JSON list of fake worlds to advertise')
+    ap.add_argument('--dns', nargs='?', const='auto', metavar='IP',
+                    help='also run a DNS server on UDP 53 that resolves the master-server '
+                         'name to IP (default: this machine\'s LAN address)')
+    ap.add_argument('--dns-port', type=int, default=53)
     ap.add_argument('--selftest', action='store_true')
     args = ap.parse_args()
     if args.selftest:
@@ -441,6 +495,11 @@ def main():
     lobby = Lobby(args.worlds)
 
     async def serve():
+        if args.dns:
+            ip = lan_ip() if args.dns == 'auto' else args.dns
+            await asyncio.get_running_loop().create_datagram_endpoint(
+                lambda: DnsResponder(ip), local_addr=(args.host, args.dns_port))
+            print(f'dns on {args.host}:{args.dns_port}: {MASTER_HOST.decode()} -> {ip}', flush=True)
         server = await asyncio.start_server(
             lambda r, w: Conn(lobby, r, w).run(), args.host, args.port)
         print(f'listening on {args.host}:{args.port}', flush=True)

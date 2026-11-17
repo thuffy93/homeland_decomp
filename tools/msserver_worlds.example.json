@@ -1,0 +1,6 @@
+[
+  {"ip": "192.0.2.10", "name": "TestHost", "comment": "fake world from msserver.py",
+   "location": 5000, "minutes": 15, "connected": 1, "registered": 3, "guidance": 0},
+  {"ip": "192.0.2.11", "name": "Locked", "password": "abc", "comment": "has a password",
+   "location": 5000, "minutes": -5, "connected": 0, "registered": 1, "guidance": 2, "repeat": true}
+]
