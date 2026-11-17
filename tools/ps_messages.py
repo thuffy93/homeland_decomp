@@ -112,6 +112,27 @@ def sends():
     return out
 
 
+def server_unit_of():
+    spans, unit = [], None
+    for l in open(f'{ROOT}/config/GHEE91/server/splits.txt'):
+        if l and not l[0].isspace() and l.rstrip().endswith(':'):
+            unit = l.strip()[:-1]
+        m = re.match(r'\s+\.text\s+start:0x([0-9A-F]+) end:0x([0-9A-F]+)', l)
+        if m and unit:
+            spans.append((int(m.group(1), 16), int(m.group(2), 16), unit.split('/')[-1]))
+    addr = {}
+    for l in open(f'{ROOT}/config/GHEE91/server/symbols.txt'):
+        m = re.match(r'"?([^"=\s]+)"? = \.text:0x([0-9A-F]+); // type:function size:0x([0-9A-F]+)', l)
+        if m:
+            addr[m.group(1)] = (int(m.group(2), 16), int(m.group(3), 16))
+    def find(sym):
+        if sym not in addr:
+            return None, 0
+        a, size = addr[sym]
+        return next((u for s0, s1, u in spans if s0 <= a < s1), None), size
+    return find
+
+
 def unit_of():
     """address -> (unit name) for client .text, from splits.txt"""
     spans = []
@@ -171,18 +192,52 @@ def main():
             print(f'| {mid:#06x} | {kind} | {desc} | `{h}` |')
         else:
             print(f'{mid:#06x} k{kind} {desc}  -> {h}')
+    # client -> host: the host's own reader table (server GameObject.cpp)
+    sys.argv.append('--server')
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('g', f'{ROOT}/tools/gen_ps_readers.py')
+    g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    stext = open(g.ASM).read()
+    stbl = re.findall(r'\.4byte (\S+)', re.search(r'\.obj ' + g.TABLE + r', \w+\n(.*?)\.endobj', stext, re.S).group(1))
+    sunit = server_unit_of()
+    senders = sends()
     if md:
         print()
         print('## Client -> host')
         print()
-        print('| ID | fields | sent from |')
-        print('|---|---|---|')
-    for mid, variants in sorted(sends().items()):
-        for fields, unit in sorted(variants):
-            if md:
-                print(f'| {mid:#06x} | {fields} | {unit} |')
-            else:
-                print(f'C->S {mid:#06x} {fields}  ({unit})')
+        print('From the host\'s reader table (`lbl_4_data_AEF0`, index = id - 0x100, same')
+        print('`{kind, reader, handler}` layout; `tools/gen_ps_readers.py --server`).')
+        print('"sent from" lists the client units that send the ID with a constant.')
+        print()
+        print('| ID | kind | fields | host handler | sent from |')
+        print('|---|---|---|---|---|')
+    for i in range(0, len(stbl), 3):
+        mid = 0x100 + i // 3
+        reader, handler = stbl[i + 1], stbl[i + 2]
+        fields = []
+        if reader != '0x00000000':
+            code = g.gen(reader, g.body_of(stext, reader), 'x')
+            for l in code.splitlines():
+                m = re.search(r'Read(\w+)\(\((\w+)\*\)\(?p(?: \+ (0x[0-9a-f]+))?', l)
+                if m and 'ReadArray' in l:
+                    n = re.search(r', (.+)\);$', l).group(1)
+                    fields.append(f'{m.group(2)}[{n}]@{m.group(3) or "0x0"}')
+                elif m:
+                    fields.append(f'{m.group(2)}@{m.group(3) or "0x0"}')
+                elif 'NormalizeAngle' in l:
+                    fields.append('angle@' + re.search(r'p \+ (0x[0-9a-f]+)', l).group(1))
+        hu, hs = sunit(handler)
+        if hs <= 4 and not fields and mid not in senders:
+            continue
+        h = f'`{handler}` ({hu})' if hs > 4 else '-'
+        snd = ', '.join(sorted({u for _, u in senders.get(mid, ())})) or '-'
+        desc = ', '.join(fields) or '(none)'
+        kind = int(stbl[i], 16) >> 24
+        if md:
+            print(f'| {mid:#06x} | {kind} | {desc} | {h} | {snd} |')
+        else:
+            print(f'C->S {mid:#06x} k{kind} {desc} -> {h} [{snd}]')
 
 
 main()

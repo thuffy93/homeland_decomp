@@ -12,8 +12,23 @@
 import re, sys
 
 ROOT = __file__.rsplit('/tools/', 1)[0]
-ASM = f'{ROOT}/build/GHEE91/client/asm/client/CSocketPS.s'
+SERVER = '--server' in sys.argv
+if SERVER:
+    # the host's game socket (split as server/GameObject.cpp): same table
+    # layout, reads through mtNetStreamInputBuffer's virtuals
+    ASM = f'{ROOT}/build/GHEE91/server/asm/server/GameObject.s'
+    TABLE, KINDS, FIRST = 'lbl_4_data_AEF0', 'lbl_4_data_AEC8', 0x100
+else:
+    ASM = f'{ROOT}/build/GHEE91/client/asm/client/CSocketPS.s'
+    TABLE, KINDS, FIRST = 'lbl_3_data_19C38', 'lbl_3_data_19BF8', 0x16B
+# mtNetStreamInputBuffer vtable slots
+SLOTS = {0x0C: ('ReadU8', 'u8', 1), 0x10: ('ReadU16', 'u16', 2), 0x14: ('ReadU32', 'u32', 4),
+         0x18: ('ReadS8', 's8', 1), 0x1C: ('ReadS16', 's16', 2), 0x20: ('ReadS32', 's32', 4),
+         0x24: ('ReadF32', 'f32', 4), 0x28: ('ReadF64', 'f64', 8)}
 READS = {
+    '@vread0xc': ('ReadU8', 'u8', 1), '@vread0x10': ('ReadU16', 'u16', 2), '@vread0x14': ('ReadU32', 'u32', 4),
+    '@vread0x18': ('ReadS8', 's8', 1), '@vread0x1c': ('ReadS16', 's16', 2), '@vread0x20': ('ReadS32', 's32', 4),
+    '@vread0x24': ('ReadF32', 'f32', 4), '@vread0x28': ('ReadF64', 'f64', 8),
     'ReadS32__10NetMessageFPl': ('ReadS32', 's32', 4), 'ReadU32__10NetMessageFPUl': ('ReadU32', 'u32', 4),
     'ReadS16__10NetMessageFPs': ('ReadS16', 's16', 2), 'ReadU16__10NetMessageFPUs': ('ReadU16', 'u16', 2),
     'ReadS8__10NetMessageFPSc': ('ReadS8', 's8', 1), 'ReadU8__10NetMessageFPUc': ('ReadU8', 'u8', 1),
@@ -23,7 +38,22 @@ READS = {
 
 def body_of(text, fn):
     m = re.search(r'\.fn ' + re.escape(fn) + r',.*?\n(.*?)\.endfn', text, re.S)
-    return [re.sub(r'^/\*.*?\*/\s*', '', l).strip() for l in m.group(1).splitlines() if l.strip()]
+    L = [re.sub(r'^/\*.*?\*/\s*', '', l).strip() for l in m.group(1).splitlines() if l.strip()]
+    # turn virtual reads (lwz r12, SLOT(r12); mtctr; bctrl) into pseudo calls
+    out, slot = [], None
+    for l in L:
+        mm = re.match(r'lwz r12, (0x[0-9a-f]+)\(r12\)$', l)
+        if mm:
+            slot = int(mm.group(1), 16)
+            continue
+        if l.startswith('lwz r12, 0x0(') or l == 'mtctr r12':
+            continue
+        if l == 'bctrl' and slot in SLOTS:
+            out.append(f'bl @vread{slot:#x}')
+            slot = None
+            continue
+        out.append(l)
+    return out
 
 
 def gen(fn, L, name):
@@ -174,16 +204,16 @@ def gen(fn, L, name):
 
 def main():
     text = open(ASM).read()
-    tbl = re.findall(r'\.4byte (\S+)', re.search(r'\.obj lbl_3_data_19C38, \w+\n(.*?)\.endobj', text, re.S).group(1))
-    kinds = re.findall(r'\.4byte (\S+)', re.search(r'\.obj lbl_3_data_19BF8, \w+\n(.*?)\.endobj', text, re.S).group(1))
+    tbl = re.findall(r'\.4byte (\S+)', re.search(r'\.obj ' + TABLE + r', \w+\n(.*?)\.endobj', text, re.S).group(1))
+    kinds = re.findall(r'\.4byte (\S+)', re.search(r'\.obj ' + KINDS + r', \w+\n(.*?)\.endobj', text, re.S).group(1))
     names = {}
     for k, f in enumerate(kinds):
-        if f.startswith('fn_'):
+        if f.startswith(('fn_', 'PsRead')):
             names.setdefault(f, f'PsReadKind{k:02d}')
     for idx in range(0, len(tbl), 3):
         f = tbl[idx + 1]
-        if f.startswith('fn_'):
-            names.setdefault(f, f'PsRead_{0x16B + idx // 3:04X}')
+        if f.startswith(('fn_', 'PsRead')):
+            names.setdefault(f, f'PsRead_{FIRST + idx // 3:04X}')
     order = [m.group(1) for m in re.finditer(r'\.fn ([^,]+),', text)]
     for f in order:
         if f in names:
@@ -191,4 +221,5 @@ def main():
     sys.stderr.write(f'{len(names)} readers\n')
 
 
-main()
+if __name__ == '__main__':
+    main()
