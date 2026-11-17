@@ -180,6 +180,8 @@ Master-server reply layouts the stub relies on:
 | 0x2000 | s8 result, s32, data[16], u8, s8, s32 len + string, s32 len + string (`7EF4C`) |
 | 0x2002 | s8 result, s8 world count (stored at +0x19C; 0 completes at once), u32 (`7F288`); then one 0x2003 per world, at most about 50 |
 | 0x2006 | s8 result, u32 host IPv4, u32 (`7F568`) |
+| 0x2009 | s8 result, u32 IPv4, u16 port (`7F058`): the **matching server** to use. The connect sequence (`unk_089E14` `fn_3_8A36C` -> `fn_3_8A474`) stores them, drops the connection and calls `SocketBase::ConnectTo(ip, port)`. So port 12417 is a directory server that redirects. |
+| 0x7000 | (client -> server, library-level, `fn_3_AC234`) u16 len + data, twice; sent before some requests (4 zero bytes each on first contact). The client ignores 0x7001 and 0x701D, and no reply is needed. |
 
 Strings sent by the master server are an s32 length followed by
 NUL-terminated bytes. Strings written by the GameCube (`mtNetStream`

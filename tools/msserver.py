@@ -327,10 +327,11 @@ def handle(lobby, conn, payload):
         out.append(Writer(0x2002).s8(0).s8(len(ws)).u32(0).b)
         out += [lobby.entry(w) for w in ws]
     elif mid == 0x2009:
-        # empty request from both roles before anything else; the reply is
-        # s8, u32, u16 -- most likely the address the server sees (NAT check)
-        log(f'address check -> {ip_str(conn.peer_ip)}:{conn.peer_port}')
-        out.append(Writer(0x2009).s8(0).u32(conn.peer_ip).u16(conn.peer_port).b)
+        # "which matching server?": the client stores the u32/u16 and calls
+        # SocketBase::ConnectTo(ip, port) with them (unk_089E14 fn_3_8A36C ->
+        # fn_3_8A474), then drops this connection. Point it back at ourselves.
+        log(f'matching-server request -> {ip_str(conn.local_ip)}:{conn.local_port}')
+        out.append(Writer(0x2009).s8(0).u32(conn.local_ip).u16(conn.local_port).b)
     elif mid == 0x7000:
         # mps-level message sent before some requests: u16 len + data, twice.
         # The client ignores 0x7001/0x701D, so no reply is sent.
@@ -360,6 +361,9 @@ class Conn:
         except OSError:
             self.peer_ip = 0
         self.peer_port = peer[1]
+        local = writer.get_extra_info('sockname') or ('0.0.0.0', PORT)
+        self.local_ip = struct.unpack('>I', socket.inet_aton(local[0]))[0]
+        self.local_port = local[1]
         self.role = '?'
         self.world = None
         self.session = Session(self.send_frame, self.log)
@@ -425,6 +429,7 @@ def selftest():
 
     class C:
         peer_ip, peer_port, role, world = 0x7F000001, 1234, '?', None
+        local_ip, local_port = 0x7F000001, PORT
         log = staticmethod(lambda m: print('  conn:', m))
     for payload in srv.on_frame(struct.pack('>H', 0x30) + cbf.encrypt(seal(body))):
         for reply in handle(lobby, C, payload):
