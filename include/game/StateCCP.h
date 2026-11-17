@@ -3,10 +3,29 @@
 
 #include "types.h"
 
-// The local player (CControllablePlayer.cpp).
+// Facing angle from one point toward another (main.dol, atan2-based).
+extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
+
+class CControllablePlayer;
+
+// Moves a creature to a point (creature+0x88); the 0x188 move message
+// drives it too. Placeholder names.
+class CreatureMover {
+public:
+    void Start(CControllablePlayer* creature, const Vec2* to, const f32* angle, int a, int b, int c, f32 speed);
+};
+
+// The local player (CControllablePlayer.cpp). Only the fields used so far.
 class CControllablePlayer {
 public:
     void ReturnToNormal(); // back to StateCCPNormal (fn_3_1C1EC)
+
+    /* 0x00 */ u8 unk0[0x28];
+    /* 0x28 */ Vec2 mPos;
+    /* 0x30 */ u8 unk30[0x58];
+    /* 0x88 */ CreatureMover mMover;
+    /* 0x89 */ u8 unk89[0x19];
+    /* 0xA2 */ s8 mMoving; // non-zero while the mover runs
 };
 
 // State of an owner object T (the player's action states use
