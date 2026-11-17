@@ -283,21 +283,28 @@ reply), it calls a completion callback and clears the list. Each string is
 preceded by an s32 length that the client range-checks (it hangs if the
 length is too large), followed by NUL-terminated bytes.
 
-| Slot offset | Wire | Likely meaning (matched against 0x2001) |
+| Slot offset | Wire | Meaning (from `CModeStateSelectWorld` drawing code, `fn_3_5F828`) |
 |---|---|---|
 | +0x00 | s32 | world or entry ID |
 | +0x04 | u32 | host IPv4 address (formatted `%d.%d.%d.%d`) |
-| +0x08 | s32 len (max 13) + string | host player name |
-| +0x16 | u16 | port? |
-| +0x18 | s16 | location |
-| +0x1C | s32 | start delay or time remaining? |
-| +0x20 | s32 len (max 0x11) + string | password; the string "0" is stored as empty (no password) |
-| +0x31 | s32 len (max 0x101) + string | comment |
-| +0x96 | s8 | player count? |
-| +0x97 | s8 | player count? |
-| +0x98 | s32 | guidance count? |
-| +0x9C | s8, stored as (value == 1) | repeat flag? |
-| +0x9E | u16 | ? |
+| +0x08 | s32 len (max 13) + string | host player name (drawn as the row title) |
+| +0x16 | u16 | port? (not drawn) |
+| +0x18 | s16 | location (drawn via `fn_3_847AC`, the town-name lookup) |
+| +0x1C | s32 | minutes since the adventure started; negative = starts in that many minutes ("かいし%2d分まえ", otherwise "%2d：%2dけいか") |
+| +0x20 | s32 len (max 0x11) + string | password; "0" is stored as empty. A non-empty password shows a lock icon and makes the client ask for it (8 characters) before joining. |
+| +0x31 | s32 len (max 0x101) + string | comment (shown for the highlighted world, 0x33 bytes per line) |
+| +0x96 | s8 | players, first number of "%2d／%2d人" |
+| +0x97 | s8 | players, second number; the client refuses to join when it is >= 35 ("this Homeland is full") |
+| +0x98 | s32 | guidance count, "みちびきすう%5d人" |
+| +0x9C | s8, stored as (value == 1) | repeat flag (draws an icon) |
+| +0x9E | u16 | host latency in ms. `fn_3_8BC50` takes the larger of this and the client's own value (`+0x1F4C` of the list state) and `fn_3_8BC88` picks a signal icon: < 200, < 500, < 1000, worse |
+
+Mapping to 0x2001: +0x96/+0x97 are probably connected/registered counts
+(the host's own status screen shows connected/registered, and registration
+only sends the registered count, so the master server must count
+connections itself or get them later). The latency most likely comes from
+the 0x2010 echo, which lets the master server time a round trip to the
+host.
 
 The password reaches every client in the world list, so the check happens
 on the client or the host, not on the master server.
