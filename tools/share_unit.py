@@ -141,7 +141,10 @@ def rename(mod, unit):
             if b.startswith('__vt__') and same and not a.startswith('__vt__'):
                 ren[a] = b
     ext = extern_renames(orig, new, ren)
-    for p in (ROOT / f'config/GHEE91/{mod}/symbols.txt', ROOT / 'config/GHEE91/symbols.txt'):
+    # Only the module's own symbols: main.dol's symbols.txt is worked on
+    # separately (main.dol game code), so REL code names main functions in
+    # its own declarations and leaves that file alone.
+    for p in (ROOT / f'config/GHEE91/{mod}/symbols.txt',):
         s = p.read_text()
         for a, b in list(ren.items()) + list(ext.items()):
             if a == b:
