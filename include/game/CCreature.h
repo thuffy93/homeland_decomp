@@ -156,7 +156,9 @@ public:
     /* 0x000 */ u16 mId;   // network object ID
     /* 0x002 */ u16 unk2;  // model/kind (passed to motion lookups)
     /* 0x004 */ u16 mType; // e.g. 0x4011 for the local player kind
-    /* 0x006 */ u8 unk6[8];
+    /* 0x006 */ u8 unk6[2];
+    /* 0x008 */ f32 mRadius; // placeholder
+    /* 0x00C */ u8 unkC[2];
     /* 0x00E */ s16 mHp; // placeholder
     /* 0x010 */ u8 unk10[0x11];
     /* 0x021 */ u8 mFlags21; // 0x10: cleared while warping in (placeholder)
