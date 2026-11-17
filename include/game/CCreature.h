@@ -253,6 +253,11 @@ public:
     virtual void V48();
     virtual int V4C();
     virtual struct CreatureStatus* GetStatus(); // slot 0x50 (placeholder)
+    virtual void V54();
+    virtual void V58();
+    virtual void V5C();
+    virtual void V60();
+    virtual u8 IsAlly(CCreature* other);        // slot 0x64 (placeholder)
     /* 0x058 */ CreatureReaction mReaction;
     /* 0x088 */ CreatureMover mMover;
     /* 0x089 */ u8 unk89[0x19];

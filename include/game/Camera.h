@@ -24,6 +24,7 @@ struct CameraFollow {
     void SetDistance(f32 distance, int frames, int a);            // fn_3_180A0
     void SetPitch(f32 pitch, int frames, int a);                  // fn_3_18130
     void SetRoll(f32 roll, int frames, int a);                    // fn_3_181A8
+    void Reset();                                                 // fn_3_183F4
 
     /* 0x00 */ u8 unk0[8];
     /* 0x08 */ u8 mMode; // 2 = scripted (placeholder)
