@@ -154,6 +154,26 @@ Read so far (wire order):
 | 0x13C | own ID `u16`, stick direction `f32` (angle), target ID `u16` | from `StateCCPNormal` (walking), only when the player's type is 0x4011; exact trigger not read yet |
 | 0x148 | own ID `u16`, angle `f32` | `CControllablePlayer`; waits |
 
+## Creature state updates (host -> client)
+
+The messages every creature action sends (all kind 2: they start with the
+creature's object ID; client handlers in `CCreature.cpp`):
+
+| ID | fields after the ID | client effect | host senders |
+|---|---|---|---|
+| 0x188 | `u8` move type, `f32 x, y`, angle | move the creature to (x, y) facing the angle (its mover, creature+0x88) | `MoveAlgorithm*`, `SCreature`, `SPlayer`, `SAbioBox` |
+| 0x1A7 | `s32`, `u8` | show the creature's speech/emote balloon (`Balloon`) | `SCreature` |
+| 0x1AE | - | clear the balloon | `StateSCreatureDoAction`, `SPlayer` |
+| 0x1B0 | `s32`, `u8` | show a floating message over the creature (creature+0x24C) | `SCreature`, `SAccountPlayer`, `StateSCreatureShowGift` |
+| 0x1B6 | `u8` flag | reset the creature's action; if set: "ぼうぎょをくずされてしまった！" ("guard broken!") and sound 0x74 | `SCreature` |
+| 0x1B7 | `u8` | (not read) | `StateSCreatureDoAction`, `StateSCreatureCanNotAction` |
+| 0x1BC | `u8` flag | reset its appearance; same guard-broken message if set | `SCreature` |
+| 0x1C8 | `u8` condition | set a condition (status effect) in `CCondition` | `SCondition` |
+| 0x1CA | `u8` type, `s16`, `s16` amount | condition damage: the first `s16` goes to a creature virtual (likely the new HP); type 11 shows "どくで%sダメージ" (poison), 12 "もうどくで%sダメージ" (strong poison) with the amount | `SCondition` |
+
+0x188 is the movement update for every non-player creature (monsters,
+citizens, objects) and for players moved by the host.
+
 ## Session behaviour (from `CSocketPS`)
 
 - **Message prefix.** `OnMessage` (`fn_3_7D218`) reads two `u16`s before
