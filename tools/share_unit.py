@@ -48,7 +48,7 @@ def vtables(asm):
     """{vtable symbol: [function names in it]}"""
     out = {}
     for m in re.finditer(r'\.obj (\S+), \w+\n(.*?)\.endobj', asm, re.S):
-        words = re.findall(r'\.4byte (\S+)', m.group(2))
+        words = [w.strip('"') for w in re.findall(r'\.4byte (.+)', m.group(2))]
         if len(words) >= 3 and words[1] == '0x00000000':
             w = words[2:]
             while w and w[-1] == '0x00000000':
@@ -144,6 +144,9 @@ def main():
     r = run(['ninja'] + [f'build/GHEE91/src/{m}/{a.unit}.o' for m in a.modules])
     if r.returncode:
         sys.exit(r.stdout[-3000:])
+    # regenerate the split asm (symbol names) before pairing; a link failure
+    # here (e.g. a vtable not named yet) does not matter
+    run(['ninja'])
     if not a.no_rename:
         for m in a.modules:
             rename(m, a.unit)
