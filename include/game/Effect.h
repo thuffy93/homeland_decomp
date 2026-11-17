@@ -2,6 +2,7 @@
 #define GAME_EFFECT_H
 
 #include "types.h"
+#include "game/common.h"
 
 class CCreature;
 
@@ -86,6 +87,16 @@ public:
     virtual ~EffectCCrWarpOut();
 
     /* 0x30 */ u8 unk30[0x10];
+};
+
+// A fireball (EffectCCrFireShot.cpp).
+class EffectCCrFireShot : public EffectCCr {
+public:
+    EffectCCrFireShot(const EffectSpec* spec, CCreature* from, CCreature* to, const Vec3* scale);
+    virtual ~EffectCCrFireShot();
+    static int TravelFrames(CCreature* from, CCreature* to); // fn_3_96B9C (placeholder)
+
+    /* 0x30 */ u8 unk30[0x44];
 };
 
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
