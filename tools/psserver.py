@@ -7,15 +7,14 @@
 # session messages it knows (enter/login/keepalive) and logs everything else
 # in full, so each run shows what the client expects next.
 #
-# Transport: the same mps framing and Blowfish handshake as the master
-# server (tools/msserver.py, reused here), with one difference documented in
-# NETWORK.md: the world-host session has a 2-byte per-session header before
-# the outer ID. Whether the client sends it on the handshake frames too is not
-# known, so the header is detected from the client's first frame and mirrored.
-# In-game messages with registered IDs travel unencrypted (outer ID = the
-# header value, then the game ID); 0x30-wrapped data is also accepted.
-#
-# Game payload (CSocketPS::OnMessage): u16 value, u16 id, then the fields.
+# Transport (seen with the real client, 2026-11-17): the same mps framing and
+# Blowfish handshake as the master server (tools/msserver.py, reused here).
+# Client -> host frames carry no header: registered game IDs arrive as the bare
+# u16 id + fields, others (0x103, 0x105: they hold the password) in 0x30
+# packets whose payload is u16 id + fields. Host -> client frames start with a
+# 2-byte per-session header that the client's library skips to find the outer
+# ID and that CSocketPS::OnMessage then reads as the u16 'value'
+# (client fn_3_A06F4).
 #
 # Run with msserver.py --local-world so the master server offers a world
 # that points at this machine:
@@ -43,11 +42,13 @@ NAMES = {
 
 
 class Out(ms.Writer):
-    """A game message: u16 value, u16 id, fields."""
+    """A game message payload: u16 id, fields."""
 
-    def __init__(self, mid, value=0):
-        super().__init__(mid)
-        self.b = bytearray(struct.pack('>HH', value, mid))
+
+# IDs the world session sends unencrypted (client .rodata 0x4A7A0, NETWORK.md);
+# all others go in 0x30 packets.
+REGISTERED = (set(range(0x100, 0x103)) | {0x104} | set(range(0x106, 0x16F))
+              | set(range(0x171, 0x17A)) | set(range(0x17B, 0x2EB)))
 
 
 def fixed(s, n):
@@ -74,15 +75,30 @@ class Conn:
         print(f'[{time.strftime("%H:%M:%S")} {self.tag}] {m}', flush=True)
 
     def send_frame(self, body):
-        body = (self.header or b'') + body
+        # handshake frames (msserver.Session): the client accepted these
+        # without a per-session header
         self.writer.write(struct.pack('>H', len(body)) + body)
 
-    def send_game(self, payload):
-        """Unencrypted game message: the payload already starts with the
-        u16 value (which takes the header's place) and the id."""
+    def send_msg(self, payload, value=0):
+        """Host -> client game message. The client's receive (mps cipher
+        manager, client fn_3_A06F4) skips a 2-byte per-session header before
+        the outer ID and hands CSocketPS::OnMessage the frame from its start,
+        which reads that header as the u16 'value' and then the ID. Registered
+        IDs go in plain text; others in a 0x30 packet whose payload is the
+        u16 id and fields."""
         payload = bytes(payload)
-        self.log(f'send 0x{struct.unpack(">H", payload[2:4])[0]:04X} {payload.hex()}')
-        self.writer.write(struct.pack('>H', len(payload)) + payload)
+        mid = struct.unpack('>H', payload[:2])[0]
+        hdr = struct.pack('>H', value)
+        if mid in REGISTERED:
+            body = hdr + payload
+            self.log(f'send 0x{mid:04X} plain {body.hex()}')
+            self.writer.write(struct.pack('>H', len(body)) + body)
+        else:
+            self.log(f'send 0x{mid:04X} encrypted {payload.hex()}')
+            inner = struct.pack('>IH', self.session.out_seq, len(payload)) + payload
+            self.session.out_seq += 1
+            body = hdr + struct.pack('>H', 0x30) + self.session.server.encrypt(ms.seal(inner))
+            self.writer.write(struct.pack('>H', len(body)) + body)
 
     def strip_header(self, body):
         if self.header is None:
@@ -92,7 +108,7 @@ class Conn:
                 self.header = body[:2]
             else:
                 self.header = b''
-            self.log(f'per-session header: {self.header.hex() or "none"}')
+            self.log(f'client header on handshake: {self.header.hex() or "none"}')
         if self.header and body[:len(self.header)] == self.header:
             return body[len(self.header):]
         return body
@@ -108,16 +124,15 @@ class Conn:
                     self.log(f'handshake frame {body[:2].hex()} ({len(body)} bytes)')
                     for payload in self.session.on_frame(body):
                         self.on_payload(payload)
-                elif len(raw) >= 4 and struct.unpack('>H', raw[2:4])[0] == 0x30 and self.header:
-                    for payload in self.session.on_frame(raw[2:]):
-                        self.log(f'0x30 payload {payload.hex()}')
-                        self.on_payload(payload)
-                elif len(raw) >= 2 and struct.unpack('>H', raw[:2])[0] == 0x30 and not self.header:
-                    for payload in self.session.on_frame(raw):
-                        self.log(f'0x30 payload {payload.hex()}')
-                        self.on_payload(payload)
                 else:
-                    self.on_payload(raw)
+                    # client -> host: no header; 0x30 packets carry u16 id +
+                    # fields, registered IDs come as the bare u16 id + fields
+                    body = self.strip_header(raw)
+                    if len(body) >= 2 and struct.unpack('>H', body[:2])[0] == 0x30:
+                        for payload in self.session.on_frame(body):
+                            self.on_payload(payload, encrypted=True)
+                    else:
+                        self.on_payload(body)
                 await self.writer.drain()
         except asyncio.IncompleteReadError:
             pass
@@ -127,16 +142,15 @@ class Conn:
             self.writer.close()
             self.log('closed')
 
-    def on_payload(self, p):
-        if len(p) < 4:
+    def on_payload(self, p, encrypted=False):
+        if len(p) < 2:
             self.log(f'short payload {p.hex()}')
             return
-        value, mid = struct.unpack('>HH', p[:4])
-        r = ms.Reader(p[4:])
-        self.log(f'recv 0x{mid:04X} value={value} {NAMES.get(mid, "")}: {p[4:].hex()}')
-        if mid == 0x40:
-            # library ping: answer 0x41 with the value (CSocketPS::SendPong)
-            self.send_game(Out(0x41).u16(value).b)
+        mid = struct.unpack('>H', p[:2])[0]
+        r = ms.Reader(p[2:])
+        self.log(f'recv 0x{mid:04X}{" (encrypted)" if encrypted else ""} {NAMES.get(mid, "")}: {p[2:].hex()}')
+        if mid == 0x41:
+            self.log('  pong')
         elif mid == 0x103:
             direct, account, name = r.u8(), r.s32(), r.data(13)
             a, extra, b, password = r.u16(), r.data(4), r.s32(), r.data(17)
@@ -144,16 +158,16 @@ class Conn:
                      f'name={name.split(b"\0")[0].decode("shift_jis", "replace")!r} '
                      f'a={a} {extra.hex()} b={b} password={password.split(b"\0")[0]!r}')
             # 0x16F: s32 result 0, s32 host account, host name[13], s8 flag
-            self.send_game(Out(0x16F).s32(0).s32(self.host.account)
+            self.send_msg(Out(0x16F).s32(0).s32(self.host.account)
                            .data(fixed(self.host.name, 13)).s8(0).b)
         elif mid == 0x105:
             direct, account, name, b, c = r.u8(), r.s32(), r.data(13), r.s32(), r.u8()
             self.log(f'  login: account={account} '
                      f'name={name.split(b"\0")[0].decode("shift_jis", "replace")!r} b={b} c={c}')
             # 0x170 (reader: u16, s32, u16, s32); all zero = success, unverified
-            self.send_game(Out(0x170).u16(0).s32(0).u16(0).s32(0).b)
+            self.send_msg(Out(0x170).u16(0).s32(0).u16(0).s32(0).b)
         elif mid == 0x108:
-            self.send_game(Out(0x16E).b)
+            self.send_msg(Out(0x16E).b)
 
 
 def selftest():
@@ -165,23 +179,20 @@ def selftest():
         def get_extra_info(self, k): return ('127.0.0.1', 1)
     c = Conn(host, None, W())
     c.log = lambda m: print('  ', m)
-    # header detection
-    assert c.strip_header(b'\x00\x00\x00\x34rest') == b'\x00\x34rest' and c.header == b'\x00\x00'
-    c2 = Conn(host, None, W())
-    c2.log = lambda m: None
-    assert c2.strip_header(b'\x00\x34rest') == b'\x00\x34rest' and c2.header == b''
-    # session replies
-    name = fixed('Tester', 13)
-    req = struct.pack('>HH', 0, 0x103) + bytes([0]) + struct.pack('>i', 7) + name \
-        + struct.pack('>H', 1) + b'\0' * 4 + struct.pack('>i', 0) + fixed('', 17)
-    c.on_payload(req)
-    reply = sent.pop()
-    n = struct.unpack('>H', reply[:2])[0]
-    assert struct.unpack('>HH', reply[2:6]) == (0, 0x16F) and n == len(reply) - 2
-    c.on_payload(struct.pack('>HH', 0, 0x108))
-    assert struct.unpack('>HH', sent.pop()[2:6]) == (0, 0x16E)
-    c.on_payload(struct.pack('>HH', 9, 0x40))
-    assert struct.unpack('>HHH', sent.pop()[2:8]) == (0, 0x41, 9)
+    c.session.server = ms.Blowfish(b'0123456789abcdef')
+    # 0x103 as the real client sent it (decrypted 0x30 payload, 2026-11-17)
+    c.on_payload(bytes.fromhex('010300ffffffff825882520000000000000000000001ffffffff00000001'
+                               '0000000000000000000000000000000000'), encrypted=True)
+    f = sent.pop()
+    n, hdr, oid = struct.unpack('>HHH', f[:6])
+    assert n == len(f) - 2 and hdr == 0 and oid == 0x30      # 0x16F is not registered
+    p = c.session.server.decrypt(f[6:])
+    seq, ln = struct.unpack('>IH', p[2:8])
+    payload = ms.unseal(p, 6 + ln)[6:6 + ln]
+    assert payload[:2] == b'\x01\x6f' and len(payload) == 2 + 4 + 4 + 13 + 1, payload.hex()
+    # 0x108 keepalive (bare 2-byte frame from the client) -> plain 0x16E
+    c.on_payload(bytes.fromhex('0108'))
+    assert sent.pop() == bytes.fromhex('0004' '0000' '016e')
     print('selftest ok')
 
 

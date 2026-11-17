@@ -162,6 +162,15 @@ Established from the mps library (client `mtStreamOutputBuffer.cpp` and
   The 0x35 reply's checksum covers `n1, key1, n2, key2, seq`. The client
   checks the echoed key, installs the session key, sets its last accepted
   sequence to `seq - 1`, and answers with 0x36.
+- **World-host session, observed (2026-11-17, `tools/psserver.py`):** the
+  handshake frames carry no header in either direction. Client -> host game
+  messages carry none either: a registered ID arrives as a bare `u16 id` +
+  fields (the keepalive is the 2-byte frame `01 08`), others (0x103, 0x105:
+  they carry the password) as 0x30 packets with `u16 id` + fields inside.
+  Host -> client: the client's receive (`fn_3_A06F4`) skips the 2-byte
+  per-session header to read the outer ID, then hands `CSocketPS::OnMessage`
+  the frame from its start, which reads the header as the `u16` value and
+  then the ID; for 0x30 packets the inner ID is read at the same offset.
 - **Which traffic is encrypted:** both sessions have encryption enabled
   (config byte +0x00 = 1, main.dol `0x804D9564` and `0x804D956C`). Only the
   world-host session has the 486-ID table, so in-game messages with those
