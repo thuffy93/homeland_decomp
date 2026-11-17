@@ -1416,3 +1416,48 @@ game/unk_8004ADE4.cpp:
 	.bss        start:0x80486C78 end:0x80486CA0
 	.sbss       start:0x804D8730 end:0x804D8750
 	.sdata2     start:0x804D9D80 end:0x804D9D88
+
+dolphin/base/PPCArch.c:
+	.text       start:0x8004B0CC end:0x8004B1E0
+
+dolphin/exi/EXIBios.c:
+	.text       start:0x80053848 end:0x8005533C
+	.data       start:0x801746F8 end:0x80174808
+	.bss        start:0x804877B0 end:0x80487870
+	.sdata      start:0x804D6988 end:0x804D6990
+	.sbss       start:0x804D8818 end:0x804D8820
+
+dolphin/exi/EXIUart.c:
+	.text       start:0x8005533C end:0x800558F4
+	.sbss       start:0x804D8820 end:0x804D8830
+
+dolphin/si/SIBios.c:
+	.text       start:0x800558F4 end:0x80056FE4
+	.data       start:0x80174808 end:0x80174920
+	.bss        start:0x80487870 end:0x80487A70
+	.sdata      start:0x804D6990 end:0x804D6998
+	.sbss       start:0x804D8830 end:0x804D8840
+
+dolphin/si/SISamplingRate.c:
+	.text       start:0x80056FE4 end:0x800570EC
+	.data       start:0x80174920 end:0x801749B8
+	.sbss       start:0x804D8840 end:0x804D8848
+
+dolphin/db/db.c:
+	.text       start:0x800570EC end:0x800571D8
+	.data       start:0x801749B8 end:0x801749D0
+	.sbss       start:0x804D8848 end:0x804D8850
+
+dolphin/vi/vi.c:
+	.text       start:0x80057CBC end:0x80059A74
+	.data       start:0x801749D0 end:0x80174DB8
+	.bss        start:0x80487A70 end:0x80487BB8
+	.sdata      start:0x804D69A0 end:0x804D69B0
+	.sbss       start:0x804D8850 end:0x804D88B8
+
+dolphin/pad/Pad.c:
+	.text       start:0x80059A74 end:0x8005B3BC
+	.data       start:0x80174DB8 end:0x80174E10
+	.bss        start:0x80487BB8 end:0x80487C08
+	.sdata      start:0x804D69B0 end:0x804D69D0
+	.sbss       start:0x804D88B8 end:0x804D88E8

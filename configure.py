@@ -294,12 +294,46 @@ def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
+# Dolphin SDK ("4-20-2004", sources from doldecomp/dolsdk2004 as vendored by
+# doldecomp/ttyd). Mirrors TTYD's SDK cflags exactly; kept separate from
+# cflags_base so game code flags are untouched.
+cflags_dolphin = [
+    "-nodefaults",
+    "-proc gekko",
+    "-align powerpc",
+    "-enum int",
+    "-multibyte",
+    "-char unsigned",
+    "-fp hardware",
+    "-Cpp_exceptions off",
+    '-pragma "cats off"',
+    "-O4,p",
+    "-inline auto",
+    '-pragma "warn_notinlined off"',
+    '-pragma "warn_padding off"',
+    "-once",
+    "-maxerrors 1",
+    "-nosyspath",
+    "-i include",
+    "-i include/libc",
+    f"-i build/{config.version}/include",
+    f"-DBUILD_VERSION={version_num}",
+    f"-DVERSION_{config.version}",
+    "-DSDK_REVISION=1",
+    "-DDOLPHIN_SDK",
+    "-sym on",
+    "-DDEBUG=1" if args.debug else "-DNDEBUG=1",
+]
+
+
 # Helper function for Dolphin libraries
-def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+def DolphinLib(
+    lib_name: str, objects: List[Object], extra_cflags: List[str] = []
+) -> Dict[str, Any]:
     return {
         "lib": lib_name,
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": [*cflags_dolphin, *extra_cflags],
         "progress_category": "sdk",
         "objects": objects,
     }
@@ -339,6 +373,56 @@ config.libs = [
             Object(NonMatching, "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"),
         ],
     },
+]
+
+# Dolphin SDK libraries linked into main.dol (in link order).
+config.libs += [
+    DolphinLib(
+        "base",
+        [
+            Object(Matching, "dolphin/base/PPCArch.c"),
+        ],
+    ),
+    DolphinLib(
+        "exi",
+        [
+            Object(
+                Matching,
+                "dolphin/exi/EXIBios.c",
+                cflags=[*[x for x in cflags_dolphin if x != "-O4,p"], "-O3,p", "-i src/dolphin/os"],
+            ),
+            Object(Matching, "dolphin/exi/EXIUart.c"),
+        ],
+        ["-i src/dolphin/os"],
+    ),
+    DolphinLib(
+        "si",
+        [
+            Object(Matching, "dolphin/si/SIBios.c"),
+            Object(Matching, "dolphin/si/SISamplingRate.c"),
+        ],
+        ["-i src/dolphin/os"],
+    ),
+    DolphinLib(
+        "db",
+        [
+            Object(Matching, "dolphin/db/db.c"),
+        ],
+    ),
+    DolphinLib(
+        "vi",
+        [
+            Object(Matching, "dolphin/vi/vi.c"),
+        ],
+        ["-i src/dolphin/gx", "-i src/dolphin/os", "-i src/dolphin/vi"],
+    ),
+    DolphinLib(
+        "pad",
+        [
+            Object(Matching, "dolphin/pad/Pad.c"),
+        ],
+        ["-i src/dolphin/si"],
+    ),
 ]
 
 

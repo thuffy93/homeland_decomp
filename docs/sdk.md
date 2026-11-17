@@ -64,6 +64,23 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
 
 The data, rodata and bss ranges and per-object compiler flags were not checked.
 
+## Imported (matching)
+
+These units are compiled from source and match byte-for-byte, code and data. The sources and headers come from doldecomp/ttyd's `libs/dolsdk2004` (MIT), which vendors doldecomp/dolsdk2004. They live in `src/dolphin/<lib>/`, `include/dolphin/`, `include/dolphin.h`, `include/cmath.h` and `include/libc/`.
+
+| Unit | Code | Functions |
+|---|---|---|
+| `dolphin/base/PPCArch.c` | 0x114 | 22 |
+| `dolphin/exi/EXIBios.c` (`-O3,p`) | 0x1AF4 | 24 |
+| `dolphin/exi/EXIUart.c` | 0x5B8 | 4 |
+| `dolphin/si/SIBios.c` | 0x16F0 | 22 |
+| `dolphin/si/SISamplingRate.c` | 0x108 | 2 |
+| `dolphin/db/db.c` | 0xEC | 5 |
+| `dolphin/vi/vi.c` | 0x1DB8 | 19 |
+| `dolphin/pad/Pad.c` | 0x1948 | 19 |
+
+The flags are in `cflags_dolphin` in `configure.py` and copy TTYD's SDK flags. The functions that are missing here (for example `PPCMfwpar`, `VIGetRetraceCount` and `SIProbe`) are dead-stripped by the linker. The data symbols in `symbols.txt` for these units were renamed to the names in the linked ELF.
+
 ## Import plan
 
 1. Vendor doldecomp/dolsdk2004; the TTYD copy is proven to match. Add DolphinLib-style libs to `configure.py` with these settings:
