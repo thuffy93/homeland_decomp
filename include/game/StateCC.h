@@ -109,6 +109,57 @@ public:
     /* 0x3EC */ int mMode;
 };
 
+// A technique (feat, spell, ...) definition: main.dol 0x803?A678 table,
+// 0x14 bytes per entry, IDs 1-0xFA. Placeholder names.
+struct TechniqueInfo {
+    /* 0x00 */ u8 unk0[0x10];
+    /* 0x10 */ int mClass;
+};
+
+// A technique class (31 entries, 8 bytes). Flags: (f & 3) == 1 faces the
+// target; (f & 0x3000) == 0x1000 with kind 1, or 0x40, lets it hit.
+struct TechniqueClass {
+    /* 0x0 */ u32 unk0;
+    /* 0x4 */ u16 mFlags;
+    /* 0x6 */ u16 unk6;
+};
+
+extern "C" {
+extern const TechniqueInfo lbl_3_rodata_A678[];
+extern TechniqueClass lbl_3_data_1B1A0[];
+}
+
+inline const TechniqueInfo& GetTechnique(int id) {
+    if (id < 1 || id >= 0xFB) {
+        HANG();
+    }
+    return lbl_3_rodata_A678[id];
+}
+
+inline TechniqueClass& GetTechniqueClass(int cls) {
+    if (cls >= 0x1F) {
+        HANG();
+    }
+    return lbl_3_data_1B1A0[cls];
+}
+
+// A technique motion: picks its motion from the technique ID and, for
+// hitting techniques, starts the hit on the first target
+// (MotionStateCCTechnique.cpp). GetHitFrame's default is defined with
+// MotionStateCCFeatField.
+class MotionStateCCTechnique : public MotionStateCCAction {
+public:
+    MotionStateCCTechnique(int technique, const ActionTargetList* targets);
+    virtual void Enter(CCreature* owner);
+    virtual int GetId();
+    virtual int GetHitFrame(CCreature* owner, CCreature* target); // slot 0x20
+    void Prepare(CCreature* owner);
+    void ApplyTargetsAtHitFrame(CCreature* owner);
+    int Technique() const { return mTechnique; }
+
+    /* 0x3F0 */ int mTechnique;
+};
+
 // An action motion that also shows a message in the creature's speech
 // balloon when it starts (MotionStateCCActionWithMsg.cpp).
 class MotionStateCCActionWithMsg : public MotionStateCCAction {
