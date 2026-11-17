@@ -599,7 +599,7 @@ UnitTestようよわいきのたて	UnitTest Weak Wood Shield	alone:5:0xf90 clie
 いたじょうに かこうされた ダイヤ（ねうち １００００ボル）	Diamond made into a plate (10000 Bol)	alone:5:0x1ce8 client:5:0x1ce8
 チームごとの じんとりじょうきょうが わかる	Shows each team's turf status	alone:5:0x1d24 client:5:0x1d24
 メニューを見やすくするためのセパレータ、ゲーム中では使用しません	Menu separator, not used in the game	alone:5:0x1d50 client:5:0x1d50
-３まいそろえて チビッコだいおうのところへ もっていこう！	Bring all 3 to the Kid King!	alone:5:0x1d94 client:5:0x1d94
+３まいそろえて チビッコだいおうのところへ もっていこう！	Bring all 3 to the Kiddie King!	alone:5:0x1d94 client:5:0x1d94
 ベトベトしていて すてられない！	It's sticky, you can't throw it away!	alone:5:0x1dd0 client:5:0x1dd0
 クイズのせいかいポイント ５てんぶん	Worth 5 quiz points	alone:5:0x1df0 client:5:0x1df0
 クイズに せいかいして もらった とくてん	Points earned for right quiz answers	alone:5:0x1e14 client:5:0x1e14
@@ -619,7 +619,7 @@ UnitTestようよわいきのたて	UnitTest Weak Wood Shield	alone:5:0xf90 clie
 パルマーラおうぞくの もんしょう	Crest of the Palmara royal family	alone:5:0x208c client:5:0x208c
 いしで つくられたカギ	A key made of stone	alone:5:0x20ac client:5:0x20ac
 アリジジのどうくつのおうごんのまをひらくカギ	Opens Arijiji Cave's golden room	alone:5:0x20c4 client:5:0x20c4
-ギャロをたすけたあかし かぎしサカンバに わたそう	Proof you saved Gallo. Give to Sakamba	alone:5:0x20f4 client:5:0x20f4
+ギャロをたすけたあかし かぎしサカンバに わたそう	Proof you saved Gyaro. Give to Sakamba	alone:5:0x20f4 client:5:0x20f4
 クローツどうぐやさんのサイン イルミナのジェットにわたそう	Clotz shop sign. Give to Illumina's Jet	alone:5:0x2128 client:5:0x2128
 ウルのロットさんのサイン イルミナのジェットにわたそう	Lot's sign (Uru). Give to Illumina's Jet	alone:5:0x2164 client:5:0x2164
 としょかんししょさんのサイン イルミナのジェットにわたそう	Librarian's sign. Give to Illumina's Jet	alone:5:0x219c client:5:0x219c
