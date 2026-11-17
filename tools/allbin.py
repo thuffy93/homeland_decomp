@@ -323,9 +323,17 @@ def write_allbin(src, offsets, repl, out):
     return new, pos + tail
 
 
-def patched_dol(src, new_offsets):
-    dol = bytearray(src.dol)
+def patched_dol(src, new_offsets, base=None):
+    """main.dol (src's, or base bytes) with the all.bin offset table replaced."""
+    dol = bytearray(src.dol if base is None else base)
     o = src.dol_offset(OFFSET_TABLE, 4 * (ENTRY_COUNT + 1))
+    if base is not None and dol[:0xE4] != bytearray(src.dol[:0xE4]):
+        # header may differ (extra sections); the table's section must not move
+        offs = struct.unpack_from(">18I", dol, 0)
+        addrs = struct.unpack_from(">18I", dol, 0x48)
+        sizes = struct.unpack_from(">18I", dol, 0x90)
+        o = next(off + OFFSET_TABLE - a for off, a, sz in zip(offs, addrs, sizes)
+                 if sz and a <= OFFSET_TABLE < a + sz)
     dol[o:o + 4 * (ENTRY_COUNT + 1)] = struct.pack(f">{ENTRY_COUNT + 1}I", *new_offsets)
     return bytes(dol)
 
@@ -344,8 +352,13 @@ def cmd_build_iso(src, offsets, _group_of, args):
         raise SystemExit("build-iso needs --iso")
     files = src.fst_files()
     extra = []
+    new_dol = None
     for spec in args.file or []:
         name, _, path = spec.partition("=")
+        if name == "main.dol" and path:
+            with open(path, "rb") as fh:
+                new_dol = fh.read()
+            continue
         if name not in files or not path:
             raise SystemExit(f"--file {spec}: expected DISC_PATH=LOCAL_PATH with a file on the disc")
         if name == "all.bin":
@@ -360,6 +373,11 @@ def cmd_build_iso(src, offsets, _group_of, args):
 
     # Grown files go into the free space between the FST and the first file.
     cursor = (src.fst_off + src.fst_size + 0x7FFF) & ~0x7FFF
+    dol_bytes = patched_dol(src, new, new_dol)
+    dol_where = src.dol_off
+    if len(dol_bytes) > src.fst_off - src.dol_off:
+        dol_where = cursor
+        cursor = (cursor + len(dol_bytes) + 0x7FFF) & ~0x7FFF
     plan = []
     for name, path, nsize in jobs:
         entry, off, osize = files[name]
@@ -382,11 +400,18 @@ def cmd_build_iso(src, offsets, _group_of, args):
                 iso.write(struct.pack(">II", where, nsize))
                 how = "in place" if where == off else f"moved to {where:#x}"
                 print(f"  {name}: {osize:#x} -> {nsize:#x} bytes ({how})")
-            iso.seek(src.dol_off)
-            iso.write(patched_dol(src, new))
+            iso.seek(dol_where)
+            iso.write(dol_bytes)
+            if dol_where != src.dol_off:
+                iso.seek(0x420)
+                iso.write(struct.pack(">I", dol_where))
+            if new_dol is not None:
+                how = "in place" if dol_where == src.dol_off else f"moved to {dol_where:#x}"
+                print(f"  main.dol: {len(src.dol):#x} -> {len(dol_bytes):#x} bytes ({how})")
     finally:
         os.remove(tmp)
-    print(f"replaced {len(repl)} all.bin entries and {len(extra)} disc files; wrote {args.out_iso}")
+    nfiles = len(extra) + (new_dol is not None)
+    print(f"replaced {len(repl)} all.bin entries and {nfiles} disc files; wrote {args.out_iso}")
 
 
 def main():
@@ -412,7 +437,8 @@ def main():
     bp.add_argument("replace_dir")
     bp.add_argument("out_iso")
     bp.add_argument("--file", action="append", metavar="DISC_PATH=LOCAL_PATH",
-                    help="also replace a disc file, e.g. alone.rel=new/alone.rel (repeatable)")
+                    help="also replace a disc file, e.g. alone.rel=new/alone.rel or "
+                         "main.dol=new/main.dol (repeatable)")
     args = p.parse_args()
     if hasattr(signal, "SIGPIPE"):
         signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # quiet `| head`
