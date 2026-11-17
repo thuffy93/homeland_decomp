@@ -23,6 +23,7 @@ public:
     void Start(int motion, CCreature* creature);
     int GetFrame(); // fn_3_5B040 (placeholder)
     int GetEndFrame(); // fn_3_5B078 (placeholder)
+    s16 GetLength();   // fn_3_5B05C (placeholder)
     // Callers narrow the result again (`s16 f = CurFrame();`), which leaves
     // an extsh before the second use.
     int CurFrame() const { return mCurFrame; }
