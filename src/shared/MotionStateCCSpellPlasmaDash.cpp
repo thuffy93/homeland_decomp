@@ -11,8 +11,8 @@ public:
 void MotionStateCCSpellPlasmaDash::Enter(CCreature* owner) {
     MotionStateCCMES::Enter(owner);
     if (mTargets.mCount > 0 && mTargets[0].GetId() == owner->GetId() && !(mTargets[0].mFlags & 1) &&
-        mTargets[0].mHasFacing) {
-        owner->SetFacing(mTargets[0].mFacing);
+        mTargets[0].mFace.mHasFacing) {
+        owner->SetFacing(mTargets[0].mFace.mFacing);
     }
     ApplyTargets(owner);
 }

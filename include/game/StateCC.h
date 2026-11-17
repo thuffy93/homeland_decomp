@@ -54,6 +54,13 @@ struct ActionParam {
     int b;
 };
 
+// Kind 0x2B target data: move to a point.
+struct ActionMove {
+    f32 mPos[2];
+    f32 mAngle;
+    u8 mStay;
+};
+
 // One target of an action (0x1C bytes); its object ID is at +4.
 class ActionTarget {
 public:
@@ -62,14 +69,19 @@ public:
     void Apply(CCreature* actor, int frame, const ActionParam* param); // CAbio_2.cpp
     u16 GetId() const { return mId; }
 
-    /* 0x00 */ u8 unk0[4];
+    /* 0x00 */ int mKind;
     /* 0x04 */ u16 mId;
     /* 0x06 */ u8 mFlags;
     /* 0x07 */ u8 unk7;
-    /* 0x08 */ s8 mHasFacing;
-    /* 0x09 */ u8 unk9[3];
-    /* 0x0C */ f32 mFacing;
-    /* 0x10 */ u8 unk10[0xC];
+    /* 0x08 */ union {
+        struct {
+            s8 mHasFacing;
+            u8 pad[3];
+            f32 mFacing;
+        } mFace;
+        ActionMove mMove; // kind 0x2B
+        u8 mRaw[0x14];
+    };
 };
 
 #define HANG() while (true) {}
@@ -83,6 +95,12 @@ struct ActionTargetArray {
     ActionTargetArray() { mCount = 0; }
     ActionTargetArray& operator=(const ActionTargetArray& o);
     ActionTarget& operator[](int i) {
+        if (i >= mCount) {
+            HANG();
+        }
+        return mItems[i];
+    }
+    const ActionTarget& operator[](int i) const {
         if (i >= mCount) {
             HANG();
         }
