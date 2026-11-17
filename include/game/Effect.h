@@ -41,7 +41,9 @@ public:
     EffectCCr(const EffectSpec* spec, CCreature* on); // a plain effect on a creature
     virtual ~EffectCCr();
 
-    /* 0x10 */ u8 unk10[0x20];
+    /* 0x10 */ u8 unk10[0x18];
+    /* 0x28 */ u8 mFollow; // follows the creature (placeholder)
+    /* 0x29 */ u8 unk29[7];
 };
 
 // Shots and beams between two creatures (EffectCCr*.cpp).

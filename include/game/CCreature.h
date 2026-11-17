@@ -205,6 +205,7 @@ public:
     void ResetModel();                          // fn_3_216C4 (placeholder)
     void EndMotion(int a);                      // fn_3_22DC4 (placeholder)
     void SetPart(int slot, int part);           // fn_3_354E0 (placeholder)
+    void SetForm(int form);                     // fn_3_2150C (placeholder)
     void SetFacing(f32 facing) {
         if (!(mFlags23 & 0x10)) {
             mFacing = facing;
