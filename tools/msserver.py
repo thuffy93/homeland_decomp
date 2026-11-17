@@ -487,6 +487,9 @@ def main():
                     help='also run a DNS server on UDP 53 that resolves the master-server '
                          'name to IP (default: this machine\'s LAN address)')
     ap.add_argument('--dns-port', type=int, default=53)
+    ap.add_argument('--dns-bind', metavar='IP',
+                    help='address for the DNS server to listen on (default: the --dns answer '
+                         'address; binding 0.0.0.0 clashes with systemd-resolved on port 53)')
     ap.add_argument('--selftest', action='store_true')
     args = ap.parse_args()
     if args.selftest:
@@ -498,8 +501,8 @@ def main():
         if args.dns:
             ip = lan_ip() if args.dns == 'auto' else args.dns
             await asyncio.get_running_loop().create_datagram_endpoint(
-                lambda: DnsResponder(ip), local_addr=(args.host, args.dns_port))
-            print(f'dns on {args.host}:{args.dns_port}: {MASTER_HOST.decode()} -> {ip}', flush=True)
+                lambda: DnsResponder(ip), local_addr=(args.dns_bind or ip, args.dns_port))
+            print(f'dns on {args.dns_bind or ip}:{args.dns_port}: {MASTER_HOST.decode()} -> {ip}', flush=True)
         server = await asyncio.start_server(
             lambda r, w: Conn(lobby, r, w).run(), args.host, args.port)
         print(f'listening on {args.host}:{args.port}', flush=True)
