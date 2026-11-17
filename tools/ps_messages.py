@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+# Extract the in-game (port 9003) message table from client CSocketPS.cpp.
+#
+# The client dispatches incoming messages 0x16B-0x2EA through a 384-entry
+# table at .data lbl_3_data_19C38: {u8 kind, reader, handler} per ID
+# (index = id - 0x16B). Each reader copies the message's fields from the
+# current NetMessage into a struct with Read* calls, so its call sequence is
+# the wire layout. This prints one line per ID with a real reader or
+# handler: field types (with struct offsets) and the handler symbol.
+#
+# usage: python3 tools/ps_messages.py [--md]   (needs `ninja` asm output)
+import re, sys
+
+ROOT = __file__.rsplit('/tools/', 1)[0]
+ASM = f'{ROOT}/build/GHEE91/client/asm/client/CSocketPS.s'
+READS = {
+    'ReadS32__10NetMessageFPl': 's32', 'ReadU32__10NetMessageFPUl': 'u32',
+    'ReadS16__10NetMessageFPs': 's16', 'ReadU16__10NetMessageFPUs': 'u16',
+    'ReadS8__10NetMessageFPSc': 's8', 'ReadU8__10NetMessageFPUc': 'u8',
+    'fn_3_9F1C4': 'f32', 'ReadString__10NetMessageFPc': 'string',
+    'ReadData__10NetMessageFPvUs': 'data',
+}
+
+
+def functions(text):
+    out = {}
+    for m in re.finditer(r'\| size: (0x[0-9A-Fa-f]+)\n\.fn ([^,]+),.*?\n(.*?)\.endfn', text, re.S):
+        body = [re.sub(r'^/\*.*?\*/\s*', '', l).strip() for l in m.group(3).splitlines()]
+        out[m.group(2)] = (int(m.group(1), 16), [l for l in body if l])
+    return out
+
+
+def decode_reader(body, fns, depth=0):
+    """Return a list of field descriptions from a reader body."""
+    fields = []
+    lastoff = {}
+    labels = {l[:-1]: i for i, l in enumerate(body) if l.endswith(':')}
+    loop_count = None
+    for i, l in enumerate(body):
+        m = re.match(r'addi (r\d+), (r\d+), (0x[0-9a-f]+)', l)
+        if m:
+            # r1-relative: a stack temporary, converted before it is stored
+            lastoff[m.group(1)] = None if m.group(2) == 'r1' else int(m.group(3), 16)
+        m = re.match(r'mr (r\d+), (r\d+)', l)
+        if m and m.group(2) in lastoff:
+            lastoff[m.group(1)] = lastoff[m.group(2)]
+        m = re.match(r'li (r\d+), (0x[0-9a-f]+)$', l)
+        if m and int(m.group(2), 16) > 1:
+            loop_count = int(m.group(2), 16)
+        m = re.match(r'bl (\S+)', l)
+        if not m:
+            continue
+        callee = m.group(1)
+        if callee == 'NormalizeAngle__Ff' and fields:
+            fields[-1] = fields[-1].replace('f32', 'angle', 1)
+            nxt = next((re.match(r'stfs f1, (0x[0-9a-f]+)\(r\d+\)', body[j]) for j in range(i + 1, min(i + 3, len(body)))
+                        if re.match(r'stfs f1', body[j])), None)
+            if nxt:
+                fields[-1] += f'@{nxt.group(1)}'
+            continue
+        if callee in READS:
+            # a read inside a backwards-branching block is a fixed-count loop
+            inloop = any(re.match(r'b\w* (\.L_\w+)', body[j]) and labels.get(re.match(r'b\w* (\.L_\w+)', body[j]).group(1), 1e9) <= i
+                         for j in range(i, min(i + 8, len(body))))
+            off = lastoff.get('r4', None)
+            t = READS[callee]
+            if inloop and loop_count:
+                t = f'{t}[{loop_count + 1}]'
+            fields.append(t if off is None else f'{t}@{off:#x}')
+        elif callee in fns and depth < 2 and fns[callee][0] < 0x400:
+            sub = decode_reader(fns[callee][1], fns, depth + 1)
+            if sub:
+                fields.append('{' + ', '.join(sub) + '}')
+        lastoff.pop('r4', None)
+    return fields
+
+
+WRITES = {
+    'NetMsgWriteS8__FSc': 's8', 'NetMsgWriteU8__FUc': 'u8', 'NetMsgWriteS16__Fs': 's16',
+    'NetMsgWriteU16__FUs': 'u16', 'NetMsgWriteS32__Fl': 's32', 'NetMsgWriteU32__FUl': 'u32',
+    'NetMsgWriteFloat__Ff': 'f32', 'NetMsgWriteVec2__FPC4Vec2': 'vec2', 'NetMsgWriteFloatPtr__FPCf': 'f32',
+    'NetMsgWriteData__FPvUl': 'data', 'NetMsgWriteU16Array__FPUsUl': 'u16[]',
+}
+
+
+def sends():
+    """Client -> host messages: NetMsgBegin(id) ... NetMsgEnd() sequences
+    with a constant id, from every client unit. Returns {id: {(fields, unit)}}."""
+    import glob
+    out = {}
+    for f in sorted(glob.glob(f'{ROOT}/build/GHEE91/client/asm/client/*.s')):
+        unit = f.rsplit('/', 1)[1][:-2]
+        for _, (_, body) in functions(open(f).read()).items():
+            li, cur = {}, None
+            for l in body:
+                m = re.match(r'li (r\d+), (0x[0-9a-f]+)$', l)
+                if m:
+                    li[m.group(1)] = int(m.group(2), 16)
+                m = re.match(r'bl (\S+)', l)
+                if not m:
+                    continue
+                c = m.group(1)
+                if c == 'NetMsgBegin__FUs':
+                    cur = [li.get('r3')]
+                elif c in WRITES and cur is not None:
+                    cur.append(WRITES[c])
+                elif c == 'NetMsgEnd__Fv' and cur is not None:
+                    if cur[0] is not None:
+                        out.setdefault(cur[0], set()).add((', '.join(cur[1:]) or '(empty)', unit))
+                    cur = None
+                li = {}
+    return out
+
+
+def unit_of():
+    """address -> (unit name) for client .text, from splits.txt"""
+    spans = []
+    unit = None
+    for l in open(f'{ROOT}/config/GHEE91/client/splits.txt'):
+        if l and not l[0].isspace() and l.rstrip().endswith(':'):
+            unit = l.strip()[:-1]
+        m = re.match(r'\s+\.text\s+start:0x([0-9A-F]+) end:0x([0-9A-F]+)', l)
+        if m and unit:
+            spans.append((int(m.group(1), 16), int(m.group(2), 16), unit.split('/')[-1]))
+    addr = {}
+    for l in open(f'{ROOT}/config/GHEE91/client/symbols.txt'):
+        m = re.match(r'"?([^"=\s]+)"? = \.text:0x([0-9A-F]+); // type:function size:0x([0-9A-F]+)', l)
+        if m:
+            addr[m.group(1)] = (int(m.group(2), 16), int(m.group(3), 16))
+    def find(sym):
+        if sym not in addr:
+            return None, 0
+        a, size = addr[sym]
+        for s0, s1, u in spans:
+            if s0 <= a < s1:
+                return u, size
+        return None, size
+    return find
+
+
+def main():
+    text = open(ASM).read()
+    find = unit_of()
+    fns = functions(text)
+    m = re.search(r'\.obj lbl_3_data_19C38, \w+\n(.*?)\.endobj', text, re.S)
+    words = re.findall(r'\.4byte (\S+)', m.group(1))
+    md = '--md' in sys.argv
+    km = re.search(r'\.obj lbl_3_data_19BF8, \w+\n(.*?)\.endobj', text, re.S)
+    kinds = re.findall(r'\.4byte (\S+)', km.group(1))
+    kdesc = {k: ', '.join(decode_reader(fns[f][1], fns)) or '-' for k, f in enumerate(kinds) if f in fns}
+    if md:
+        print('| kind | common header read first |')
+        print('|---|---|')
+        for k, d in kdesc.items():
+            print(f'| {k} | {d} |')
+        print()
+        print('| ID | kind | reader fields (struct offsets) | handler |')
+        print('|---|---|---|---|')
+    for i in range(0, len(words), 3):
+        kind = int(words[i], 16) >> 24
+        reader, handler = words[i + 1], words[i + 2]
+        rsize = fns.get(reader, (0,))[0]
+        hunit, hsize = find(handler)
+        if rsize <= 4 and hsize <= 4:
+            continue
+        mid = 0x16B + i // 3
+        fields = decode_reader(fns[reader][1], fns) if rsize > 4 else []
+        desc = ', '.join(fields) if fields else '(none)'
+        h = f'{handler} ({hunit})' if hsize > 4 else '-'
+        if md:
+            print(f'| {mid:#06x} | {kind} | {desc} | `{h}` |')
+        else:
+            print(f'{mid:#06x} k{kind} {desc}  -> {h}')
+    if md:
+        print()
+        print('## Client -> host')
+        print()
+        print('| ID | fields | sent from |')
+        print('|---|---|---|')
+    for mid, variants in sorted(sends().items()):
+        for fields, unit in sorted(variants):
+            if md:
+                print(f'| {mid:#06x} | {fields} | {unit} |')
+            else:
+                print(f'C->S {mid:#06x} {fields}  ({unit})')
+
+
+main()

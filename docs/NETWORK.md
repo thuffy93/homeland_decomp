@@ -479,5 +479,6 @@ library's negative codes (`fn_3_3308`).
 - The join token (+0x16 of a world-list entry) and the second u32 of the
   0x2006 reply.
 - Whether the comm-level keepalive (`u16 2`) must be answered.
-- The world-host session (port 9003): the 2-byte per-frame header, and the
-  game message handlers (`CSocketPS.cpp`, server side).
+- The world-host session (port 9003): the 2-byte per-frame header. The
+  message tables (formats and handler classes) are in `PROTOCOL_PS.md`;
+  their meanings are mostly open.
