@@ -177,7 +177,7 @@ Master-server reply layouts the stub relies on:
 
 | ID | Reply fields (client handler) |
 |---|---|
-| 0x2000 | s8 result, s32, data[16], u8, s8, s32 len + string, s32 len + string (`7EF4C`) |
+| 0x2000 | s8 result, s32, data[16], u8, s8 status, s32 len + string, s32 len + string (`7EF4C`; host `fn_4_6F588`). The u8 is stored at `SSocketMS`+0x144 and used x30 (`fn_4_700E0`). Status: in the host's world-creation login (`unk_0E1864` `fn_4_E2D90`) result 0 with status 1 fails with internal error 1049; otherwise (result 0 or 23) the host moves to waiting for 0x2010. In the other login path (`fn_4_E2044` -> `fn_4_E2670`) a non-zero status shows the strings as an announcement. Send 0. |
 | 0x2002 | s8 result, s8 world count (stored at +0x19C; 0 completes at once), u32 (`7F288`); then one 0x2003 per world, at most about 50 |
 | 0x2006 | s8 result, u32 host IPv4, u32 (`7F568`) |
 | 0x2009 | s8 result, u32 IPv4, u16 port (`7F058`): the **matching server** to use. The connect sequence (`unk_089E14` `fn_3_8A36C` -> `fn_3_8A474`) stores them, drops the connection and calls `SocketBase::ConnectTo(ip, port)`. So port 12417 is a directory server that redirects. |

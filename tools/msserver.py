@@ -310,11 +310,12 @@ def handle(lobby, conn, payload):
         acct, blob, role, ver = r.s32(), r.data(16), r.u8(), r.s8()
         conn.role = 'host' if role else 'client'
         log(f'login role={conn.role} acct={acct} data={blob.hex()} ver={ver}')
-        # The s8 after the u8 is a status the host checks after login
-        # (unk_0E1864 fn_4_E2044 stores it at +0x5c; fn_4_E21B8 only finishes
-        # successfully for 1 or 3, otherwise world creation quietly fails).
-        # Result codes 21/23 set it to 3/4 with two message strings.
-        status = 1 if role else 0
+        # The s8 after the u8 is a status byte. In the host's world-creation
+        # sequence (unk_0E1864 fn_4_E2D90) result 0 with status 1 is an error
+        # (internal 1049); anything else moves on to wait for 0x2010. In the
+        # host's other login path (fn_4_E2044 -> fn_4_E2670) a non-zero status
+        # shows the two strings as an announcement. So send 0.
+        status = 0
         out.append(Writer(0x2000).s8(0).s32(acct).data(blob).u8(0).s8(status).string('').string('').b)
         if role:
             # After login the host waits up to 10 s (main.dol 0x804D9580) for
