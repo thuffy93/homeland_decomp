@@ -25,7 +25,7 @@ public:
     virtual void OnError(int code);
     virtual void Unk20();
     virtual void Unk24();
-    virtual void Init();
+    virtual void Init(); // introduced here, slot 0x28
     virtual void Unk2C();
     virtual void Unk30();
     virtual void OnMessage(NetMessage* msg) = 0;

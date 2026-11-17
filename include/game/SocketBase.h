@@ -28,7 +28,9 @@ public:
 };
 
 // Base of the client/server sockets. Data is declared before the virtuals, so
-// the vptr lands at 0x14.
+// the vptr lands at 0x14. It has 8 virtual slots (0x08-0x24); the zero word
+// after them in __vt__10SocketBase is padding (SSocketMS's vtable shows the
+// slot count). Init is introduced by CSocket.
 class SocketBase {
 public:
     /* 0x00 */ u8 mConnectFlag;
@@ -47,7 +49,6 @@ public:
     virtual void OnError(int code) = 0;
     virtual void Unk20() = 0;
     virtual void Unk24() = 0;
-    virtual void Init() = 0;
 
     void ConnectTo(int a, int b, u32 ip, int d);
     void ConnectToAlt(int a, int b, u32 ip, int d);
