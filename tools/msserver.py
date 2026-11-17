@@ -326,6 +326,16 @@ def handle(lobby, conn, payload):
         ws = list(lobby.worlds.values())[:50]
         out.append(Writer(0x2002).s8(0).s8(len(ws)).u32(0).b)
         out += [lobby.entry(w) for w in ws]
+    elif mid == 0x2009:
+        # empty request from both roles before anything else; the reply is
+        # s8, u32, u16 -- most likely the address the server sees (NAT check)
+        log(f'address check -> {ip_str(conn.peer_ip)}:{conn.peer_port}')
+        out.append(Writer(0x2009).s8(0).u32(conn.peer_ip).u16(conn.peer_port).b)
+    elif mid == 0x7000:
+        # mps-level message sent before some requests: u16 len + data, twice.
+        # The client ignores 0x7001/0x701D, so no reply is sent.
+        n1 = r.u16(); d1 = r.data(n1); n2 = r.u16(); d2 = r.data(n2)
+        log(f'0x7000 blobs: {d1.hex()} / {d2.hex()} (no reply)')
     elif mid == 0x2006:
         wid, token = r.s32(), r.u16()
         w = lobby.worlds.get(wid)
@@ -349,6 +359,7 @@ class Conn:
             self.peer_ip = struct.unpack('>I', socket.inet_aton(peer[0]))[0]
         except OSError:
             self.peer_ip = 0
+        self.peer_port = peer[1]
         self.role = '?'
         self.world = None
         self.session = Session(self.send_frame, self.log)
@@ -413,7 +424,7 @@ def selftest():
     body = struct.pack('>IH', 2, len(req)) + req
 
     class C:
-        peer_ip, role, world = 0x7F000001, '?', None
+        peer_ip, peer_port, role, world = 0x7F000001, 1234, '?', None
         log = staticmethod(lambda m: print('  conn:', m))
     for payload in srv.on_frame(struct.pack('>H', 0x30) + cbf.encrypt(seal(body))):
         for reply in handle(lobby, C, payload):
