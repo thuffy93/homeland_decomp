@@ -1,0 +1,152 @@
+#ifndef GAME_MAIN_TFHFCURVE_H
+#define GAME_MAIN_TFHFCURVE_H
+
+#include "game/main/DataStream.h"
+
+// TFH animation f-curves. The class names come from their RTTI; every curve
+// class has its own TU in main.dol, in alphabetical order (TFHFCurve.cpp at
+// 0x80032C28 through TFHFCurveTransformVisibility.cpp at 0x800366DC). Method
+// and member names are guesses.
+//
+// Hierarchy: TFHBase <- TFHFCurve <- TFHFCurveStandard <- one leaf class per
+// animated property, some through TFHFCurveMaterialColor or
+// TFHFCurveMaterialTexture (which add the index of the channel they drive).
+
+// Root of the TFH object classes. Its deleting destructor frees through
+// fn_80032A70.
+class TFHBase {
+public:
+    virtual ~TFHBase() {}
+};
+
+// Reference to another TFH object by (id, index); see unk_80042580.
+class TFHReference : public TFHBase {
+public:
+    static void operator delete(void*) {
+        while (true) {}
+    }
+
+    /* 0x4 */ u32 mId;
+    /* 0x8 */ u32 mIndex;
+};
+
+// One key of a curve (0xC bytes).
+struct TFHFCurveKey {
+    /* 0x0 */ f32 mValue;
+    /* 0x4 */ u16 mFrame;
+    /* 0x6 */ s8 m6;
+    /* 0x7 */ s8 m7;
+    /* 0x8 */ s32 mInterp; // 0: step, 1: linear, 2: spline
+};
+
+struct TFHFCurveData {
+    /* 0x0 */ u32 mCount;
+    /* 0x4 */ f32 m4;
+    /* 0x8 */ TFHFCurveKey* mKeys;
+};
+
+// Per-instance playback state (the curve reports 0x34 bytes for it).
+struct TFHFCurveState {
+    /* 0x00 */ TFHFCurveKey* mKey;
+    /* 0x04 */ s32 mIndex;
+    /* 0x08 */ s32 mSegment;
+    /* 0x0C */ f32 mStart;
+    /* 0x10 */ u8 _10[4];
+    /* 0x14 */ f32 mA;
+    /* 0x18 */ f32 mB;
+    /* 0x1C */ f32 mC;
+    /* 0x20 */ f32 mD;
+
+    void Reset(); // 0x80033130
+};
+
+class TFHFCurve : public TFHBase {
+public:
+    static void operator delete(void*) {
+        while (true) {}
+    }
+
+    virtual u32 GetStateSize() const = 0;
+    virtual void InitState(TFHFCurveState* state) const = 0;
+    virtual void Apply(void* target, TFHFCurveState* state, f32 time) = 0;
+    virtual f32 GetEndTime() const = 0;
+    virtual void Load(DataStream* stream, u32* heap);
+
+    f32 Evaluate(TFHFCurveData* data, TFHFCurveState* state, f32 time);
+
+    /* 0x4 */ TFHReference mRef;
+};
+
+class TFHFCurveStandard : public TFHFCurve {
+public:
+    virtual ~TFHFCurveStandard();
+    virtual u32 GetStateSize() const { return 0x34; }
+    virtual void InitState(TFHFCurveState* state) const { state->Reset(); }
+    virtual f32 GetEndTime() const {
+        if (mData.mCount != 0) {
+            return mData.mKeys[mData.mCount - 1].mFrame / 10.0f;
+        }
+        return 0.0f;
+    }
+    virtual void Load(DataStream* stream, u32* heap);
+
+    static void CalcSize(u32* size, DataStream* stream);
+
+    /* 0x10 */ TFHFCurveData mData;
+};
+
+// Curves that drive one channel (mIndex) of a material.
+class TFHFCurveMaterialColor : public TFHFCurveStandard {
+public:
+    virtual void Load(DataStream* stream, u32* heap);
+    static void CalcSize(u32* size, DataStream* stream);
+
+    /* 0x1C */ u32 mIndex;
+};
+
+class TFHFCurveMaterialTexture : public TFHFCurveStandard {
+public:
+    virtual void Load(DataStream* stream, u32* heap);
+    static void CalcSize(u32* size, DataStream* stream);
+
+    /* 0x1C */ u32 mIndex;
+};
+
+// The object the material curves animate. Placeholder: only the slots the
+// curves call are named.
+class TFHMaterialTarget {
+public:
+    virtual void Vfunc08();
+    virtual void Vfunc0C();
+    virtual void Vfunc10();
+    virtual void Vfunc14();
+    virtual void Vfunc18();
+    virtual void Vfunc1C();
+    virtual void Vfunc20();
+    virtual void Vfunc24();
+    virtual void SetTextureIndex(u32 index, u32 value);     // +0x28
+    virtual void Vfunc2C();
+    virtual void Vfunc30();
+    virtual void GetTextureTiling(u32 index, Vec2* out);    // +0x34
+    virtual void SetTextureTiling(u32 index, Vec2* value);  // +0x38
+    virtual void GetTextureOffset(u32 index, Vec2* out);    // +0x3C
+    virtual void SetTextureOffset(u32 index, Vec2* value);  // +0x40
+    virtual void SetTextureRotation(u32 index, f32 value);  // +0x44
+    virtual void SetColorA(u32 index, int value);           // +0x48
+    virtual void SetColorR(u32 index, int value);           // +0x4C
+    virtual void SetColorG(u32 index, int value);           // +0x50
+    virtual void SetColorB(u32 index, int value);           // +0x54
+};
+
+#define TFH_FCURVE_LEAF(name, base)                                       \
+    class name : public base {                                            \
+    public:                                                               \
+        virtual void Apply(void* target, TFHFCurveState* state, f32 time); \
+    };
+
+TFH_FCURVE_LEAF(TFHFCurveMaterialColorA, TFHFCurveMaterialColor)
+TFH_FCURVE_LEAF(TFHFCurveMaterialColorB, TFHFCurveMaterialColor)
+TFH_FCURVE_LEAF(TFHFCurveMaterialColorG, TFHFCurveMaterialColor)
+TFH_FCURVE_LEAF(TFHFCurveMaterialColorR, TFHFCurveMaterialColor)
+
+#endif
