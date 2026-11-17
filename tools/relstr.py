@@ -29,7 +29,8 @@ Translations go into a new DOL data section placed at the old __ArenaLo, and
 OSInit's __ArenaLo constant is raised past it so the heap starts after the
 strings. Strings that code reaches through r13/r2 small-data addressing can't
 move and are not listed. The new section also carries a patch that lets the
-bitmap font used by speech balloons draw plain ASCII (see dol.py), so
+bitmap font used by speech balloons draw plain ASCII, and lower-case
+letters for the soft keyboard (see dol.py), so
 main.dol is always rebuilt by insert.
 
 Text uses the same encoding as tools/cndy.py: Shift-JIS decoded to Unicode,
@@ -54,7 +55,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cndy import decode, encode, tsv_escape, tsv_unescape  # noqa: E402
-from dol import ARENA_LO, Dol, ascii_font_patch, patch_pair  # noqa: E402
+from dol import ARENA_LO, Dol, ascii_font_patch, keyboard_patch, patch_pair  # noqa: E402
 from rel import DATA_RELOCS, Rel  # noqa: E402
 
 MODULES = ("start", "alone", "client", "server")
@@ -268,6 +269,7 @@ def patch_main(data: bytes, tr: dict):
     # The new section always starts with the bitmap-font ASCII patch, so
     # plain-English text shows up in speech balloons.
     payload = bytearray(ascii_font_patch(dol, ARENA_LO))
+    payload += keyboard_patch(dol, ARENA_LO + len(payload))
     placed = {}
     for a in sorted(todo):
         t = todo[a]
