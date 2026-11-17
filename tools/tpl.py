@@ -231,8 +231,14 @@ def encode_cmpr(img):
 def to5a3(px):
     r, g, b, a = (px[:, k].astype(np.int32) for k in range(4))
     opaque = (r >> 3 << 10) | (g >> 3 << 5) | (b >> 3) | 0x8000
-    trans = ((a * 7 + 127) // 255 << 12) | (r >> 4 << 8) | (g >> 4 << 4) | (b >> 4)
-    return np.where(a >= 0xF8, opaque, trans).astype(">u2")
+    trans = ((a * 7 + 127) // 255 << 12) | (((r + 8) // 17) << 8) | (((g + 8) // 17) << 4) | ((b + 8) // 17)
+    use_opaque = a >= 0xF8
+    # Opaque pixels can also be stored in the 4-bit mode with alpha 7; keep
+    # that form when it reproduces the colour exactly and the 5-bit one doesn't.
+    exact_trans = (a == 255) & (r % 17 == 0) & (g % 17 == 0) & (b % 17 == 0)
+    exact_opaque = (np.abs(c5a3(opaque)[:, :3].astype(np.int32) - px[:, :3]).max(-1) == 0)
+    use_opaque &= ~(exact_trans & ~exact_opaque)
+    return np.where(use_opaque, opaque, trans).astype(">u2")
 
 
 def encode_image(rgba, w, h, fmt):
