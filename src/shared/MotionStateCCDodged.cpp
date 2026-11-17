@@ -1,7 +1,7 @@
 // A creature dodges (alone and client): shows the "dodged" message and, for
 // the first five frames, sways the model sideways from its position.
 // NONMATCHING: Update (91%): the original keeps the raw frame in a saved
-// register and sign-extends it at each use; the skip flag lands in r0.
+// register and sign-extends it at each use, and the skip flag lands in r0.
 #include "game/StateCC.h"
 
 f32 NormalizeAngle(f32 angle);
@@ -32,10 +32,7 @@ void MotionStateCCDodged::Enter(CCreature* owner) {
 }
 
 void MotionStateCCDodged::Update(CCreature* owner) {
-    u8 skip = 0;
-    if (owner->unk2 == 0x10E || owner->unk2 == 0x10F) {
-        skip = 1;
-    }
+    bool skip = owner->unk2 == 0x10E || owner->unk2 == 0x10F;
     if (!skip) {
         s16 frame = mPlayer.CurFrame();
         if (frame >= 0 && frame < 5) {

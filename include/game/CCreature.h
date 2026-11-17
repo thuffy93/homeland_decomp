@@ -126,11 +126,22 @@ struct CreatureConditions {
     /* 0x30 */ s16 mCount;
 };
 
+class MotionStateCCreature;
+
+// Runs the creature's motion states (creature+0x398); the vtable pointer
+// is at +0x10. Placeholder names.
+struct CreatureMotionMachine {
+    /* 0x00 */ u8 unk0[0x10];
+    /* 0x10 */ // vtable
+    virtual MotionStateCCreature* Current(); // slot 0x08
+};
+
 // Moves a creature to a point (creature+0x88); the 0x188 move message
 // drives it too. Placeholder names.
 class CreatureMover {
 public:
     void Start(CCreature* creature, const Vec2* to, const f32* angle, int a, int b, int c, f32 speed);
+    void Stop(); // fn_3_3843C (placeholder)
 };
 
 inline bool operator!=(const Vec2& a, const Vec2& b) {
@@ -225,6 +236,8 @@ public:
     /* 0x36D */ s8 mFlags36D; // bit 0: hidden (blinks while vanishing)
     /* 0x36E */ u8 unk36E[0xE];
     /* 0x37C */ f32 mHeight; // vertical offset (warp rise/fall)
+    /* 0x380 */ u8 unk380[0x18];
+    /* 0x398 */ CreatureMotionMachine mMotions;
 };
 
 #endif

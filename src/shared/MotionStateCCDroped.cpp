@@ -1,7 +1,5 @@
 // A creature is dropped in (alone and client): it falls from above,
 // growing from half size, for a number of frames.
-// NONMATCHING: Enter/Exit (99%): the original keeps the player flag in r0
-// and the counter in r3 (as in MotionStateCCDodged::Update).
 #include "game/StateCC.h"
 #include "game/StateCCP.h"
 
@@ -47,10 +45,7 @@ void MotionStateCCDroped::Enter(CCreature* owner) {
     mSpeed = 0.25f * (mFrames / 2);
     fn_8002A3F8(0xFD, owner->GetPosition(), 100, 0, 1);
     owner->mWarpCount++;
-    u8 player = 0;
-    if (owner->mType == 0x4011 || owner->mType == 0x4012) {
-        player = 1;
-    }
+    bool player = owner->mType == 0x4011 || owner->mType == 0x4012;
     if (player) {
         ((CControllablePlayer*)owner)->mWarping = 1;
     }
@@ -64,10 +59,7 @@ void MotionStateCCDroped::Exit(CCreature* owner) {
         owner->OnLanded();
     }
     owner->mWarpCount--;
-    u8 player = 0;
-    if (owner->mType == 0x4011 || owner->mType == 0x4012) {
-        player = 1;
-    }
+    bool player = owner->mType == 0x4011 || owner->mType == 0x4012;
     if (player) {
         ((CControllablePlayer*)owner)->mWarping = 0;
     }

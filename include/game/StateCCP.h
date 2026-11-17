@@ -39,7 +39,7 @@ public:
     u8 CanStartTalk();     // CMyPlayer_2 fn_3_2D4D8
     void StartTalk();      // opens the keyboard for a chat line (fn_3_2D510)
 
-    /* 0x380 */ u8 unk380[0x98];
+    /* 0x3AC */ u8 unk3AC[0x6C];
     /* 0x418 */ PlayerPad mPad;
     /* 0x419 */ u8 unk419[0x2A];
     /* 0x443 */ u8 mWarping;
