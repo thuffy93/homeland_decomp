@@ -288,7 +288,7 @@ length is too large), followed by NUL-terminated bytes.
 | +0x00 | s32 | world or entry ID |
 | +0x04 | u32 | host IPv4 address (formatted `%d.%d.%d.%d`) |
 | +0x08 | s32 len (max 13) + string | host player name (drawn as the row title) |
-| +0x16 | u16 | port? (not drawn) |
+| +0x16 | u16 | join token: not drawn, sent back with the world ID in the 0x2006 join request |
 | +0x18 | s16 | location (drawn via `fn_3_847AC`, the town-name lookup) |
 | +0x1C | s32 | minutes since the adventure started; negative = starts in that many minutes ("かいし%2d分まえ", otherwise "%2d：%2dけいか") |
 | +0x20 | s32 len (max 0x11) + string | password; "0" is stored as empty. A non-empty password shows a lock icon and makes the client ask for it (8 characters) before joining. |
@@ -308,6 +308,31 @@ host.
 
 The password reaches every client in the world list, so the check happens
 on the client or the host, not on the master server.
+
+### Joining a world (client)
+
+`CModeGameInit` takes the selected entry (`GetSelectedWorld`) into
+`CModeStateWorldIn`, which copies the entry's ID (+0x00), address (+0x04),
+token (+0x16) and password (+0x20). It then starts the master-server
+sequence (`fn_3_7FB4C` -> `fn_3_89FD8`, client `unk_089E14.cpp`). After
+logging in, that sequence calls `ISocketMS` slot 0x10 with the world ID and
+token, which is message **0x2006** (`fn_3_7EA90`: s32, u16). The reply
+(`7F568`: s8 result, u32, u32, formatted as an IPv4 address) gives the
+client the host's address, which it then connects to (port 9003,
+`CSocketPS`).
+
+`ISocketMS` vtable order on the client (thunks `fn_3_7F704`-`7F73C`):
+
+| Slot | Message |
+|---|---|
+| 0x08 | 0x2000 login |
+| 0x0C | 0x2009 |
+| 0x10 | 0x2006 join world |
+| 0x14 | 0x2007 |
+| 0x18 | 0x2005 |
+| 0x1C | 0x2011 |
+| 0x20 | 0x2012 |
+| 0x24 | 0x2002 request world list |
 
 ## Client network objects
 
