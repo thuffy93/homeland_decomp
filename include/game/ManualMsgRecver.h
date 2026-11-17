@@ -6,9 +6,15 @@
 // Read cursor for a reassembled message (main.dol).
 class MsgReader {
 public:
-    ~MsgReader();
+    MsgReader(void* buf, int size) { Init(buf, size); }
+    void Init(void* buf, int size);
 
-    u8 unk0[0x14];
+    /* 0x00 */ u8* mBase;
+    /* 0x04 */ u8* mCursor;
+    /* 0x08 */ int mSize;
+    /* 0x0C */ // vtable
+    virtual ~MsgReader();
+    /* 0x10 */ u16 mId;
 };
 
 // Reassembles a large message (see ManualMsgSender) in a 4 KiB buffer and
@@ -24,7 +30,7 @@ public:
     void ReadSmall();   // a message small enough to arrive whole
     void BeginLarge();  // head: remember the real ID
     void ReadChunk();   // chunk: append to the buffer
-    u16 GetLargeId() { return *(u16*)&mReader.unk0[0x10]; }
+    u16 GetLargeId() { return mReader.mId; }
 
     virtual void ReadU16(u16* out) = 0;
     virtual void ReadU32(u32* out) = 0;
