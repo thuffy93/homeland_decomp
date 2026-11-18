@@ -2,8 +2,8 @@
 // sellable ones (kind flag 8) can be picked, a picked item can be put back,
 // and their prices add up to the money gained. Selling sends the picked
 // items' network IDs and the total. The list follows backpack changes.
-// NONMATCHING: OnChanged (99.6%), DrawItem (98.8%), IsPicked (98.6%),
-// CanPick (86.3%) and ItemIdAt (85.7%, prologue scheduling).
+// NONMATCHING: OnChanged (99.6%: the add's operand order) and DrawItem
+// (98.8%: the stack slot of the equipped mark's colour).
 #include "game/MenuShop.h"
 #include "game/MenuBackpack.h"
 #include "game/main/Pad.h"
@@ -66,7 +66,7 @@ public:
     virtual int Input(int sel, PlayerPad* pad);
     virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
     virtual void UpdateMoney();
-    virtual int ItemIdAt(int index);
+    virtual int ItemIdAt(int index) const;
     virtual void SetConfirmed();
     virtual u8 EndIndex();
     virtual void Setup();
@@ -85,7 +85,7 @@ public:
     virtual ~MenuShopSellStrategy();
     virtual void OnChanged();
 
-    bool IsPicked(u8 index);
+    bool IsPicked(u8 index) const;
     bool Reselect(u16 index);
 
     /* 0x24 */ // MyBackpackObserver
@@ -207,7 +207,7 @@ void MenuShopSellStrategy::UpdateMoney() {
     mMoney->Set(((CMyPlayer*)mOwner)->GetMoney(), ((CMyPlayer*)mOwner)->GetMoney() + mTotal);
 }
 
-int MenuShopSellStrategy::ItemIdAt(int index) {
+int MenuShopSellStrategy::ItemIdAt(int index) const {
     Item* item = ItemAt(&mBackpack->mList, index);
     if (!item) {
         while (true) {
@@ -291,10 +291,10 @@ const char* MenuShopSellStrategy::PickedLine(u8 index) {
     return FindItem(mPickIds[index])->GetName();
 }
 
-bool MenuShopSellStrategy::IsPicked(u8 index) {
-    u16 netId = ItemAt(&mBackpack->mList, index)->mNetId;
+bool MenuShopSellStrategy::IsPicked(u8 index) const {
+    const u16 netId = ItemAt(&mBackpack->mList, index)->mNetId;
     for (int i = 0; i < mPicked; i++) {
-        if (netId == mPickIds[i]) {
+        if (mPickIds[i] == netId) {
             return 1;
         }
     }
@@ -307,10 +307,10 @@ bool MenuShopSellStrategy::CanPick(int index) {
         while (true) {
         }
     }
-    if (item->mFlags & 8) {
-        return !IsPicked(index);
+    if ((item->mFlags & 8) == 0) {
+        return 0;
     }
-    return 0;
+    return IsPicked(index) == 0;
 }
 
 const char* MenuShopSellStrategy::ConfirmLabel(int index) {

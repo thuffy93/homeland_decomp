@@ -21,7 +21,7 @@ public:
     virtual int Close();
 
     virtual void UpdateMoney() = 0;                 // slot 0x14
-    virtual int ItemIdAt(int index) = 0;            // slot 0x18
+    virtual int ItemIdAt(int index) const = 0;            // slot 0x18
     virtual void SetConfirmed();                    // slot 0x1C
     virtual u8 EndIndex() = 0;                      // slot 0x20
     virtual void Setup() = 0;                       // slot 0x24

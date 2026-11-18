@@ -58,7 +58,7 @@ public:
 
     virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
     virtual void UpdateMoney();
-    virtual int ItemIdAt(int index);
+    virtual int ItemIdAt(int index) const;
     virtual void SetConfirmed();
     virtual u8 EndIndex();
     virtual void Setup();
@@ -214,7 +214,7 @@ void MenuShopBuyStrategy::UpdateMoney() {
     mMoney->Set(((CMyPlayer*)mOwner)->GetMoney(), ((CMyPlayer*)mOwner)->GetMoney() - mTotal);
 }
 
-int MenuShopBuyStrategy::ItemIdAt(int index) {
+int MenuShopBuyStrategy::ItemIdAt(int index) const {
     return mIds[index];
 }
 
