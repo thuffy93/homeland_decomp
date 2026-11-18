@@ -2097,14 +2097,14 @@ alone/MenuBondSubStrategy.cpp:
 	.bss        start:0x00045B80 end:0x00045BD8
 
 alone/MenuTechnique_Strategy.cpp:
-	.text       start:0x0007F860 end:0x000800CC
+	.text       start:0x0007F860 end:0x000800DC
 	.ctors      start:0x000004D4 end:0x000004D8
 	.rodata     start:0x00049F78 end:0x00049F80
 	.data       start:0x0001C150 end:0x0001C290
 	.bss        start:0x00045BD8 end:0x00045C30
 
 alone/MenuTechniqueSub.cpp:
-	.text       start:0x000800CC end:0x0008037C
+	.text       start:0x000800DC end:0x0008037C
 	.ctors      start:0x000004D8 end:0x000004DC
 	.rodata     start:0x00049F80 end:0x00049F90
 	.data       start:0x0001C290 end:0x0001C310
