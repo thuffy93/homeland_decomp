@@ -210,9 +210,16 @@ class TFHSubstNodeTransformJoint : public TFHSubstNodeTransform {
 public:
     TFHSubstNodeTransformJoint(TFHNodeTransformJoint* node, u32* heap, TFHModelSubstance* owner)
         : TFHSubstNodeTransform(node, heap, owner), mSkinValid(0) {}
-    virtual void Update();
+    virtual void Vfunc20();
+    // The rotation of mRot applied to the node's joint orientation.
+    virtual void CalcRotation(MtxPtr out) const;
 
-    // The skinning matrix, computed on first use each frame (unk_8004AB40).
+    TFHNodeTransformJoint* GetNode() const {
+        return (TFHNodeTransformJoint*)mNode;
+    }
+
+    // The skinning matrix, computed on first use each frame (unk_8004AB40,
+    // which has the class's vtable).
     void CalcSkinMatrix();
     MtxPtr GetSkinMatrix() {
         if (!mSkinValid) {

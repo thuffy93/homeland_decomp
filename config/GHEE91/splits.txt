@@ -1524,7 +1524,9 @@ game/unk_80049620.cpp:
 game/unk_8004AB40.cpp:
 	.text       start:0x8004AB40 end:0x8004ADE4
 	.ctors      start:0x800E2738 end:0x800E273C
+	.data       start:0x80173060 end:0x80173148
 	.bss        start:0x80486C68 end:0x80486C78
+	.sdata      start:0x804D6920 end:0x804D6950
 	.sbss       start:0x804D8710 end:0x804D8730
 	.sdata2     start:0x804D9D78 end:0x804D9D80
 
