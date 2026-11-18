@@ -2,12 +2,6 @@
 // client).
 #include "game/RelFrame.h"
 
-class FrameXButtonCaption : public FrameAttachmentCaption {
-public:
-    virtual ~FrameXButtonCaption();
-    virtual void Draw();
-};
-
 extern "C" {
 void fn_8002F108();                                      // begin 2D drawing (main.dol)
 void fn_8002FAA4(int a, int b, TextColor color);         // (main.dol)

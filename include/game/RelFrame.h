@@ -28,6 +28,9 @@ public:
     }
     void Init(s16 x, s16 y, s16 a, u16 width, u16 height, int flags);
     void SetSize(u16 width, u16 height);
+    void Move(s16 x, s16 y);
+    // Really FrameText::SetText(const char*); the REL code names it this way.
+    void SetCode(int code);
     // Draws the window background.
     void BeginDraw();
     // Draws text at (x, y) inside the window.
@@ -51,6 +54,7 @@ public:
 class FrameText : public Frame {
 public:
     FrameText(const char* text);
+    FrameText(s16 x, s16 y, const char* text);
     virtual void Update();
     virtual void Draw();
 
@@ -62,10 +66,22 @@ public:
 
 class FrameAttachmentCaption : public FrameText {
 public:
+    FrameAttachmentCaption(s16 x, s16 y, const char* text, Menu* menu) : FrameText(x, y, text) {
+        mMenu = menu;
+    }
     virtual ~FrameAttachmentCaption() {}
     virtual bool IsVisible() const;
 
     /* 0x120 */ Menu* mMenu;
+};
+
+// A caption with the X-button icon at its left (FrameXButtonCaption.cpp).
+class FrameXButtonCaption : public FrameAttachmentCaption {
+public:
+    FrameXButtonCaption(s16 x, s16 y, const char* text, Menu* menu)
+        : FrameAttachmentCaption(x, y, text, menu) {}
+    virtual ~FrameXButtonCaption();
+    virtual void Draw();
 };
 
 #endif

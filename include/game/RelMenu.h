@@ -11,6 +11,8 @@
 
 #include "game/RelFrame.h"
 
+struct PlayerPad;
+
 class MenuStack;
 class Menu;
 
@@ -39,6 +41,12 @@ public:
     virtual ~MenuFrame();
     virtual void Update();
     virtual void Draw();
+    virtual void SetCursor(int cursor); // slot 0x18
+    virtual int Close();                // slot 0x1C
+    virtual int Input(PlayerPad* pad);  // slot 0x20
+
+    // Sets the item text size and colour.
+    void BeginText() const;
 
     /* 0x18 */ Menu* mMenu;
     /* 0x1C */ void* mStrategy;
@@ -60,7 +68,32 @@ public:
     /* 0x40 */ s8 mTimeoutFixed;
 };
 
-struct PlayerPad;
+struct MenuGrid;
+class MenuStrategy;
+
+// A frame laying its items out in rows and columns.
+class MenuFrameRowCol : public MenuFrame {
+public:
+    MenuFrameRowCol() {}
+    virtual ~MenuFrameRowCol() {}
+    virtual void Draw();
+    virtual int Input(PlayerPad* pad);
+    virtual void SetCount(int count); // slot 0x24
+
+    /* 0x44 */ u8 _44[0x5C - 0x44];
+};
+
+// A row/column frame that scrolls through more items than it shows.
+class MenuFrameScroll : public MenuFrameRowCol {
+public:
+    MenuFrameScroll(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy) {
+        Init(pos, grid, menu, strategy);
+    }
+    virtual ~MenuFrameScroll();
+    void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
+
+    /* 0x5C */ u8 _5C[0x68 - 0x5C];
+};
 
 // How a menu reacts to the pad: mResult is the chosen item, -1 when
 // cancelled.

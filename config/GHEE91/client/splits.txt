@@ -1682,14 +1682,14 @@ client/MenuFrameJintoriStatus.cpp:
 	.bss        start:0x0004C580 end:0x0004C5E0
 
 client/MenuBackpackStrategy.cpp:
-	.text       start:0x00062E50 end:0x00063B68
+	.text       start:0x00062E50 end:0x00063B78
 	.ctors      start:0x000003D8 end:0x000003DC
 	.rodata     start:0x00036448 end:0x00036450
 	.data       start:0x000151C8 end:0x000152D0
 	.bss        start:0x0004C5E0 end:0x0004C638
 
 client/MenuBackpackFeatImbibeItemStrategy.cpp:
-	.text       start:0x00063B68 end:0x00063F14
+	.text       start:0x00063B78 end:0x00063F14
 	.ctors      start:0x000003DC end:0x000003E0
 	.rodata     start:0x00036450 end:0x00036458
 	.data       start:0x000152D0 end:0x00015418
