@@ -10,6 +10,10 @@ public:
     void ReadU8(u8* out);
     void ReadU16(u16* out);
     void ReadU32(u32* out);
+    void ReadU16s(u16* out, u32 count);
+    void ReadU32s(u32* out, u32 count);
+    void ReadVec2(f32* v);
+    void ReadAngle(f32* out); // normalized to the angle range
     void WriteS8(s8 value);
     void WriteU8(u8 value);
     void WriteS16(s16 value);
