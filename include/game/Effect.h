@@ -64,6 +64,7 @@ public:
     /* 0xC */ // vtable
     Effect(); // fn_3_94164
     virtual ~Effect();
+    virtual u8 Update() = 0; // slot 0x0C: per frame; nonzero when finished (placeholder)
 };
 
 class EffectCCr : public Effect {
@@ -78,7 +79,7 @@ public:
     void Init(const EffectSpec* spec, CCreature* on);  // fn_3_949B0 (placeholder)
     virtual ~EffectCCr() {}
     // Placeholder names for the virtuals after the destructor.
-    virtual void V0C();    // slot 0x0C
+    virtual u8 Update();   // slot 0x0C
     virtual u8 Draw();     // slot 0x10
     virtual u8 GetRotation(EffectScale* out); // slot 0x14
     virtual void GetScale(EffectScale* out);  // slot 0x18
@@ -152,6 +153,20 @@ public:
     virtual u8 IsDone();
 
     /* 0x30 */ CCreature* mSource;
+};
+
+// A white screen flash with a camera shake at a point (EffectFlash.cpp).
+class EffectFlash : public Effect {
+public:
+    EffectFlash(int frame, Vec3 pos);
+    virtual ~EffectFlash();
+    virtual u8 Update();
+    virtual u8 Draw();                   // slot 0x10
+    virtual u8 Begin(const Vec3* pos);   // slot 0x14
+    void Setup(int start, const Vec3* pos);
+
+    /* 0x10 */ s16 mStart;
+    /* 0x14 */ Vec3 mPos;
 };
 
 // The meditation aura (EffectCCrMeditate.cpp).
@@ -255,6 +270,7 @@ class EffectStd : public Effect {
 public:
     EffectStd(const EffectStdSpec* spec);
     virtual ~EffectStd();
+    virtual u8 Update();
 
     /* 0x10 */ u8 unk10[0x28];
 };

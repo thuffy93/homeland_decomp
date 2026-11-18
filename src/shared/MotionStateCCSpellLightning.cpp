@@ -17,15 +17,6 @@ struct Angle {
     Vec2 ToVec2() const;
 };
 
-// The caster's flash (EffectFlash.cpp). Placeholder.
-class EffectFlash : public Effect {
-public:
-    EffectFlash(int frame, Vec3 pos);
-    virtual ~EffectFlash();
-
-    /* 0x10 */ u8 unk10[0x10];
-};
-
 static const EffectSpec sSpec = {0x6A7, 0, 0, 1.0f, 0, 1, 1, 0, 1, 0};
 static const EffectStdSpec sBoltSpec = {0x6A7, 0, 0, {0.0f, 0.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, 0, 1, 0};
 static const EffectSpec sRemoteSpec = {0x6A7, 0, 0, 1.0f, 0, 1, 1, 0, 1, 0};
