@@ -3,9 +3,6 @@
 // loaded from the ids the animation leaves unbound. The REL effects call
 // these functions by address (include/game/Effect.h: EffectModelGroup).
 // Names are guesses.
-// NONMATCHING: fn_800324D0 (the inlined list Find/Erase): the original returns
-// the found iterator through a stack temporary and copies it; ours keeps it
-// in registers.
 #include "game/main/TFHSubstNode.h"
 
 extern "C" {
@@ -80,10 +77,11 @@ struct ModelEntry {
 };
 
 struct ModelList {
+    // Trivially copyable: Remove's Erase(Find(v)) then returns the found
+    // iterator through a stack temporary and copies it into Erase's parameter.
     struct Iterator {
         Iterator() {}
         Iterator(ModelList* list, ModelEntry* entry) : mList(list), mEntry(entry) {}
-        Iterator(const Iterator& o) : mList(o.mList), mEntry(o.mEntry) {}
         ModelEntry& operator*() {
             if (!mEntry) {
                 while (true) {
@@ -110,7 +108,10 @@ struct ModelList {
         return Iterator(0, 0);
     }
 
-    void Erase(Iterator it) {
+    bool Erase(Iterator it) {
+        if (!it.mList) {
+            return false;
+        }
         ModelEntry** p = &mHead;
         while (*p) {
             if (*p == it.mEntry) {
@@ -119,11 +120,14 @@ struct ModelList {
                     it.mEntry->mUsed = 0;
                     it.mEntry->mNext = 0;
                 }
-                return;
+                return true;
             }
             p = &(*p)->mNext;
         }
+        return false;
     }
+
+    bool Remove(TFHModelSubstance* model) { return Erase(Find(model)); }
 
     /* 0x0 */ ModelEntry* mHead;
     /* 0x4 */ u8 _4[0x2EF0 - 0x4];
@@ -223,10 +227,7 @@ extern "C" void fn_800324D0(ModelGroup* group) {
     for (u32 i = 0; i < group->mCount; i++) {
         TFHModelSubstance* part = group->mParts[i];
         if (part) {
-            ModelList::Iterator it = lbl_80461DEC.Find(part);
-            if (it.mList) {
-                lbl_80461DEC.Erase(it);
-            }
+            lbl_80461DEC.Remove(part);
         }
     }
 }

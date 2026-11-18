@@ -1000,7 +1000,7 @@ config.libs += [
             Object(NonMatching, "game/unk_8002EFF4.cpp"),
             Object(NonMatching, "game/unk_800308CC.cpp"),
             Object(NonMatching, "game/unk_800317C8.cpp"),
-            Object(NonMatching, "game/unk_800321D4.cpp"),
+            Object(Matching, "game/unk_800321D4.cpp"),
             Object(Matching, "game/unk_80032A70.cpp"),
             Object(Matching, "game/unk_80032B5C.cpp"),
             Object(Matching, "game/TFHFCurve.cpp"),
