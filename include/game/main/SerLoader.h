@@ -1,0 +1,53 @@
+#ifndef GAME_MAIN_SERLOADER_H
+#define GAME_MAIN_SERLOADER_H
+
+// Serial loaders: sequential readers over a data source. SerLoader and
+// SerLoaderBuffered are in unk_800199FC, SerLoaderMem in unk_80019C8C,
+// SerLoaderDisk in unk_80019FA8, SerLoaderAMem in unk_8001A1A4 and
+// SerLoaderPackTfhFile in unk_8001A354. Class names come from their RTTI;
+// method and member names are guesses.
+
+extern "C" void fn_80018378(void* p); // frees to the game heap
+
+class SerLoader {
+public:
+    static void operator delete(void* p) {
+        fn_80018378(p);
+    }
+
+    SerLoader(u32 arg) : m0(arg) {}
+
+    /* 0x0 */ u32 m0;
+    /* 0x4 */ // vtable (data members are declared first)
+
+    virtual ~SerLoader() {}
+    virtual void Read(void* dst, u32 size) = 0;
+    virtual bool IsEnd() = 0;
+    virtual void Vfunc14() = 0;
+    // Moves the read position by offset (from the start if whence is 1).
+    virtual void Seek(int offset, int whence) = 0;
+};
+
+// A loader reading from a buffer of mSize bytes.
+class SerLoaderBuffered : public SerLoader {
+public:
+    SerLoaderBuffered(u32 size, u32 arg);
+    virtual ~SerLoaderBuffered() {}
+    virtual void Read(void* dst, u32 size);
+    virtual bool IsEnd();
+    virtual void Vfunc14();
+    virtual void Seek(int offset, int whence);
+
+    /* 0x08 */ u32 mSize;
+    /* 0x0C */ u8* mBuffer;
+    /* 0x10 */ u32 mPos;
+};
+
+// A loader over data copied in from ARAM.
+class SerLoaderAMem : public SerLoaderBuffered {
+public:
+    SerLoaderAMem(u32 aramAddr, u32 size, void* buffer, u32 arg);
+    virtual ~SerLoaderAMem();
+};
+
+#endif
