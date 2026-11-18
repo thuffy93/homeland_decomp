@@ -43,6 +43,15 @@ public:
     /* 0x10 */ u32 mPos;
 };
 
+// A loader over a disc file, read whole into a block of the given heap.
+class SerLoaderDisk : public SerLoaderBuffered {
+public:
+    SerLoaderDisk(int file, u32 arg, int heap);
+    virtual ~SerLoaderDisk();
+
+    /* 0x14 */ void* mData;
+};
+
 // A loader over data copied in from ARAM.
 class SerLoaderAMem : public SerLoaderBuffered {
 public:
