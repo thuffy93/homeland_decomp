@@ -2,8 +2,7 @@
 // prices; picked items go into the basket, and a mark shows items that
 // would raise the player's attack or defence. Buying sends the basket's
 // item IDs and total.
-// NONMATCHING: DrawItem (91.3%), IsBetter (91.0%: the ID address) and
-// OnFull (82.8%: the original copies the returned MenuPoint as one word).
+// NONMATCHING: DrawItem (91.3%) and IsBetter (91.0%: the ID address).
 #include "game/MenuShop.h"
 #include "game/Item.h"
 #include "game/main/Pad.h"
@@ -272,11 +271,13 @@ bool MenuShopBuyStrategy::IsPicked(u8 index) {
 void MenuShopBuyStrategy::OnSpecial(int index) {}
 
 void MenuShopBuyStrategy::OnFull() {
-    MenuPoint pos = MenuText::Place(MenuPoint(0x140, 0xF0), gMsgShopFull, 0x14);
+    // (the point is copied once more before the call, as in the original)
+    MenuPoint pos = MenuText::Place(MenuPoint(MenuPoint(0x140, 0xF0)), gMsgShopFull, 0x14);
     MenuText* text = new MenuText(pos, this, StackOf(mMenu), 0, 0);
     strcpy(text->mText, gMsgShopFull);
-    u16 height = MenuText::TextHeight(text->mText, text->mFrame->mFontSize);
-    text->mFrame->SetSize(MenuText::TextWidth(text->mText, text->mFrame->mFontSize), height);
+    int height = MenuText::TextHeight(text->mText, text->mFrame->mFontSize);
+    int width = MenuText::TextWidth(text->mText, text->mFrame->mFontSize);
+    text->mFrame->SetSize(width, height);
     if (lbl_804D6DA4) {
         text->SetTimeout(300, 0);
     }

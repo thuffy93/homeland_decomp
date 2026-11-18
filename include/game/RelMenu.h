@@ -26,6 +26,9 @@ struct MenuPoint {
         x = ax;
         y = ay;
     }
+    MenuPoint(const MenuPoint& other) {
+        *(u32*)this = *(const u32*)&other;
+    }
     u16 x;
     u16 y;
 };
@@ -47,7 +50,7 @@ public:
     virtual ~MenuFrame();
     virtual void Update();
     virtual void Draw();
-    virtual void SetCursor(int cursor); // slot 0x18
+    virtual void SetCursor(int cursor) { mCursor = cursor; } // slot 0x18
     virtual int Close();                // slot 0x1C
     virtual int Input(PlayerPad* pad);  // slot 0x20
 
@@ -103,6 +106,7 @@ public:
 // A row/column frame that scrolls through more items than it shows.
 class MenuFrameScroll : public MenuFrameRowCol {
 public:
+    MenuFrameScroll() {}
     MenuFrameScroll(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy) {
         Init(pos, grid, menu, strategy);
     }
