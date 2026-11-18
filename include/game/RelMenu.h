@@ -68,8 +68,20 @@ public:
     /* 0x40 */ s8 mTimeoutFixed;
 };
 
-struct MenuGrid;
 class MenuStrategy;
+
+// A row/column layout description.
+struct MenuGrid {
+    // Sizes the window for count items of chars characters.
+    void Set(u16 count, s16 rows, s16 cols, int chars, int fontSize);
+
+    /* 0x0 */ u16 mCount;
+    /* 0x2 */ u16 mFontSize;
+    /* 0x4 */ u16 mWidth;
+    /* 0x6 */ u16 mHeight;
+    /* 0x8 */ s16 mRows;
+    /* 0xA */ s16 mCols;
+};
 
 // A frame laying its items out in rows and columns.
 class MenuFrameRowCol : public MenuFrame {
@@ -143,7 +155,7 @@ public:
         Handler mHandler;
     };
     struct Desc {
-        /* 0x00 */ u16 mGrid[6]; // a MenuGrid
+        /* 0x00 */ MenuGrid mGrid;
         /* 0x0C */ const Item* mItems;
         /* 0x10 */ CancelHandler mCancel;
     };

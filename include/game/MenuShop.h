@@ -29,7 +29,7 @@ public:
     virtual u8 MaxPicked();                         // slot 0x28
     virtual void Pick(u8 index) = 0;                // slot 0x2C
     virtual void Unpick() = 0;                      // slot 0x30
-    virtual void V34() = 0;                         // slot 0x34
+    virtual int LastPickedId() = 0;                 // slot 0x34
     virtual u8 PickedCount() = 0;                   // slot 0x38
     virtual const char* PickedLine(u8 index) = 0;   // slot 0x3C
     virtual bool CanPick(int index);                // slot 0x40
