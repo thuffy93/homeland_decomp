@@ -338,7 +338,9 @@ game/unk_80015418.cpp:
 game/unk_80015EAC.cpp:
 	.text       start:0x80015EAC end:0x800161CC
 	.ctors      start:0x800E2500 end:0x800E2504
+	.data       start:0x800F7178 end:0x800F71A8
 	.bss        start:0x801A7010 end:0x801A72C8
+	.sdata      start:0x804D55E8 end:0x804D5600
 	.sbss       start:0x804D72C0 end:0x804D72E0
 	.sdata2     start:0x804D9358 end:0x804D9360
 
@@ -346,39 +348,43 @@ game/unk_800161CC.cpp:
 	.text       start:0x800161CC end:0x800168CC
 	.ctors      start:0x800E2504 end:0x800E2508
 	.rodata     start:0x800E27F0 end:0x800E2808
-	.data       start:0x800F7178 end:0x800F71F8
+	.data       start:0x800F71A8 end:0x800F7218
 	.bss        start:0x801A72C8 end:0x801A72D8
-	.sdata      start:0x804D55E8 end:0x804D5620
+	.sdata      start:0x804D5600 end:0x804D5638
 	.sbss       start:0x804D72E0 end:0x804D7300
 	.sdata2     start:0x804D9360 end:0x804D9370
 
 game/unk_800168CC.cpp:
 	.text       start:0x800168CC end:0x80016B04
 	.ctors      start:0x800E2508 end:0x800E250C
+	.data       start:0x800F7218 end:0x800F7248
 	.bss        start:0x801A72D8 end:0x801A72E8
+	.sdata      start:0x804D5638 end:0x804D5650
 	.sbss       start:0x804D7300 end:0x804D7320
 	.sdata2     start:0x804D9370 end:0x804D9378
 
 game/unk_80016B04.cpp:
 	.text       start:0x80016B04 end:0x80016D5C
 	.ctors      start:0x800E250C end:0x800E2510
-	.data       start:0x800F71F8 end:0x800F7270
+	.data       start:0x800F7248 end:0x800F72C0
 	.bss        start:0x801A72E8 end:0x801A72F8
+	.sdata      start:0x804D5650 end:0x804D5670
 	.sbss       start:0x804D7320 end:0x804D7350
 	.sdata2     start:0x804D9378 end:0x804D9380
 
 game/unk_80016D5C.cpp:
 	.text       start:0x80016D5C end:0x800176F0
 	.ctors      start:0x800E2510 end:0x800E2514
+	.data       start:0x800F72C0 end:0x800F7390
 	.bss        start:0x801A72F8 end:0x801A7308
-	.sdata      start:0x804D5620 end:0x804D56A8
+	.sdata      start:0x804D5670 end:0x804D56A8
 	.sbss       start:0x804D7350 end:0x804D7370
 	.sdata2     start:0x804D9380 end:0x804D9388
 
 game/unk_800176F0.cpp:
 	.text       start:0x800176F0 end:0x80017894
 	.ctors      start:0x800E2514 end:0x800E2518
-	.data       start:0x800F7270 end:0x800F73D8
+	.data       start:0x800F7390 end:0x800F73D8
 	.bss        start:0x801A7308 end:0x801A8AF0
 	.sdata      start:0x804D56A8 end:0x804D56B8
 	.sbss       start:0x804D7370 end:0x804D7390
