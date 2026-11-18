@@ -176,7 +176,8 @@ extern TechniqueClass gTechniqueClass[];
 struct ItemKind {
     /* 0x0 */ u8 unk0[2];
     /* 0x2 */ u8 mTechniqueClass;
-    /* 0x3 */ u8 unk3[3];
+    /* 0x3 */ u8 unk3;
+    /* 0x4 */ u16 mFlags;
 };
 extern const ItemKind gItemKind[];
 int ItemCategory(int item); // fn_3_154C (placeholder)
