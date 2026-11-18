@@ -16,6 +16,7 @@ struct PlayerPad;
 class MenuStack;
 class Menu;
 class MenuStrategy;
+struct MenuPos;
 
 extern "C" void* fn_80013694(unsigned long size); // Menu's operator new (main.dol)
 
@@ -48,8 +49,9 @@ public:
     // Sets up the window at pos, size big, items fontSize pixels high.
     void Init(const MenuPoint& pos, const MenuPoint& size, Menu* menu, MenuStrategy* strategy, u16 fontSize);
     virtual ~MenuFrame();
-    virtual void Update();
+    virtual void Update(); // the REL's copy is in MenuFrameChargeSheet.cpp
     virtual void Draw();
+    virtual bool IsVisible() const;
     virtual void SetCursor(int cursor) { mCursor = cursor; } // slot 0x18
     virtual int Close();                // slot 0x1C
     virtual int Input(PlayerPad* pad);  // slot 0x20
@@ -99,8 +101,17 @@ public:
     virtual void Draw();
     virtual int Input(PlayerPad* pad);
     virtual void SetCount(int count); // slot 0x24
+    virtual void GetRowCol(int* row, int* col, int index);
+    virtual int HasCursorColumn(); // the REL's copy is in MenuFrameChargeSheet.cpp
+    virtual int GetFirstItem();
+    virtual void DrawCursor(); // slot 0x34
+    virtual void DrawBar(const MenuPos& pos);
 
-    /* 0x44 */ u8 _44[0x5C - 0x44];
+    /* 0x44 */ u8 _44[0x4A - 0x44];
+    /* 0x4A */ s16 mPageRows; // rows shown
+    /* 0x4C */ u8 _4C[0x56 - 0x4C];
+    /* 0x56 */ u8 mSmoothScroll;
+    /* 0x58 */ f32 mScrollOffset; // pixels, eased back to 0
 };
 
 // A row/column frame that scrolls through more items than it shows.
@@ -110,11 +121,19 @@ public:
     MenuFrameScroll(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy) {
         Init(pos, grid, menu, strategy);
     }
-    virtual ~MenuFrameScroll();
+    virtual ~MenuFrameScroll() {}
+    virtual void Draw();
+    virtual void SetCursor(int cursor);
+    virtual int Input(PlayerPad* pad);
+    virtual void SetCount(int count);
+    virtual void GetRowCol(int* row, int* col, int index);
+    virtual int GetFirstItem();
+    virtual void DrawCursor();
     void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
 
-    /* 0x5C */ u8 _5C[0x60 - 0x5C];
-    /* 0x60 */ u8 m60;
+    /* 0x5C */ s16 mItemCount;
+    /* 0x5E */ s16 mTop; // first row shown
+    /* 0x60 */ s8 mPaging; // page up/down with the triggers
     /* 0x64 */ f32 mScrollSpeed;
 };
 

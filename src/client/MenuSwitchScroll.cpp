@@ -1,6 +1,4 @@
 // A MenuSwitch in a scrolling frame (client).
-// NONMATCHING: the constructor (97.4%, the 3.0 constant load is scheduled
-// one instruction later).
 #include "game/RelMenu.h"
 
 class MenuSwitchScroll : public MenuSwitch {
@@ -16,7 +14,7 @@ MenuSwitchScroll::MenuSwitchScroll(const MenuPoint& pos, void* user, MenuStack* 
     mUser = user;
     mDesc = *desc;
     MenuFrameScroll* frame = new MenuFrameScroll(pos, &desc->mGrid, this, &mStrategy);
-    frame->m60 = a;
+    frame->mPaging = a;
     frame->mShowCursor = showCursor;
     frame->mScrollSpeed = speed / 3.0f;
     mFrame = frame;
