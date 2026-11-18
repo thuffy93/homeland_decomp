@@ -43,6 +43,37 @@ public:
     /* 0x18 */ Menu* mMenu;
     /* 0x1C */ void* mStrategy;
     /* 0x20 */ void* mCaption;
+    /* 0x24 */ int mStyle;
+    /* 0x28 */ int mPadMode;
+    /* 0x2C */ u8 mAnimate;
+    /* 0x2D */ u8 mShowArrow;
+    /* 0x2E */ s16 mArrowTimer;
+    /* 0x30 */ s16 mArrowFrame;
+    /* 0x32 */ u16 mFontSize;
+    /* 0x34 */ s16 mCursor;
+    /* 0x36 */ u8 mWrap;
+    /* 0x37 */ u8 mShowCursor;
+    /* 0x38 */ s16 mTimeout;
+    /* 0x3A */ s16 mTimeLeft;
+    /* 0x3C */ u16 mOpenTimer;
+    /* 0x3E */ u16 mFrameFlags; // 1: focused
+    /* 0x40 */ s8 mTimeoutFixed;
+};
+
+struct PlayerPad;
+
+// How a menu reacts to the pad: mResult is the chosen item, -1 when
+// cancelled.
+class MenuStrategy {
+public:
+    MenuStrategy() : mResult(-2) {}
+
+    /* 0x0 */ int mResult;
+    /* 0x4 */ // vtable
+
+    virtual int Input(int sel, PlayerPad* pad);
+    virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
+    virtual int Close();
 };
 
 class Menu {

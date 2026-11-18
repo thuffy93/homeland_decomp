@@ -1,0 +1,63 @@
+// A menu strategy whose items can be unselectable (alone and client):
+// subclasses say which items can be chosen and draw them; unselectable items
+// are drawn in the grey colour and confirming one plays the error sound.
+#include "game/RelMenu.h"
+#include "game/main/Pad.h"
+
+extern "C" {
+void GXSetChanMatColor(int chan, TextColor color);
+extern TextColor lbl_804D919C; // item colour (main.dol), placeholder
+extern TextColor lbl_804D91A0; // greyed-out item colour, placeholder
+}
+
+class MenuStrategyVariable : public MenuStrategy {
+public:
+    typedef int (*SelectHandler)(void* user, int sel);
+    typedef int (*CancelHandler)(void* user);
+
+    MenuStrategyVariable(void* user, SelectHandler onSelect, CancelHandler onCancel);
+
+    virtual int Input(int sel, PlayerPad* pad);
+    virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
+    virtual bool IsSelectable(int index) const = 0;                                // slot 0x14
+    virtual void DrawEntry(int index, const MenuPoint& pos, MenuFrame* frame) const = 0; // slot 0x18
+
+    /* 0x08 */ void* mUser;
+    /* 0x0C */ SelectHandler mOnSelect;
+    /* 0x10 */ CancelHandler mOnCancel;
+};
+
+MenuStrategyVariable::MenuStrategyVariable(void* user, SelectHandler onSelect, CancelHandler onCancel) {
+    mUser = user;
+    mOnSelect = onSelect;
+    mOnCancel = onCancel;
+}
+
+void MenuStrategyVariable::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
+    bool selectable = IsSelectable(index);
+    bool lit = (frame->mFrameFlags & 1) && selectable;
+    GXSetChanMatColor(4, lit ? lbl_804D919C : lbl_804D91A0);
+    DrawEntry(index, pos, frame);
+}
+
+int MenuStrategyVariable::Input(int sel, PlayerPad* pad) {
+    if (PadConfirmHeld(pad)) {
+        if (IsSelectable(sel)) {
+            mResult = sel;
+            fn_80029D18(0x10);
+            if (mOnSelect) {
+                return mOnSelect(mUser, sel);
+            }
+            return 1;
+        }
+        fn_80029D18(0x12);
+    } else if (PadCancelHeld(pad)) {
+        mResult = -1;
+        fn_80029D18(3);
+        if (mOnCancel) {
+            return mOnCancel(mUser);
+        }
+        return 1;
+    }
+    return 0;
+}

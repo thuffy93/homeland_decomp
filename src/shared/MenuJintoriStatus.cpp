@@ -10,9 +10,7 @@ public:
     MenuFrameJintoriStatus(const MenuPoint& pos, Menu* menu);
     void Open(int a, int b);
 
-    /* 0x24 */ u8 unk24[0x18];
-    /* 0x3C */ s16 m3C;
-    /* 0x3E */ u8 unk3E[0x3E];
+    /* 0x44 */ u8 unk44[0x38];
 };
 
 class MenuJintoriStatus : public Menu {
@@ -33,7 +31,7 @@ MenuJintoriStatus::MenuJintoriStatus(void* user, void* stack, MenuCallback onClo
     mOnCancel = onCancel;
     mFrame = new MenuFrameJintoriStatus(MenuPoint(0x84, 0x64), this);
     Show();
-    ((MenuFrameJintoriStatus*)mFrame)->m3C = 4;
+    mFrame->mOpenTimer = 4;
 }
 
 void MenuJintoriStatus::Open(int a, int b) {

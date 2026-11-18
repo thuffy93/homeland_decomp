@@ -10,7 +10,7 @@ public:
     void Init(const void* center, void* user, void* layout, Menu* menu, int a, int b);
     virtual ~MenuFrameSpiral();
 
-    /* 0x24 */ u8 unk24[0xB0];
+    /* 0x44 */ u8 unk44[0x90];
 };
 
 class MenuSpiral : public Menu {
