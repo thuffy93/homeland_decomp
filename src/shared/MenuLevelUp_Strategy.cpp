@@ -2,8 +2,6 @@
 // the gains in life and power and in force, agility and mind, and (in its
 // own frame) the techniques learned. It closes by itself after 90 frames
 // or on cancel.
-// NONMATCHING: DrawItem (96.6%: the player pointer's load, a loop register
-// swap and the order of the x additions in the stat rows).
 #include "game/RelMenu.h"
 #include "game/CCreature.h"
 #include "game/StateCCP.h"
@@ -168,10 +166,12 @@ static const StatRows kStatRows = {{
 }};
 
 void MenuLevelUp::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
-    CCreature* player = gLocalPlayer;
+    CLevelUpCreature* player = (CLevelUpCreature*)gLocalPlayer;
+    StatRow* row;
+    int i;
     LevelUpInfo info;
     char buf[0x20];
-    ((CLevelUpCreature*)player)->GetLevelUp(&info, mMenu->mFrom, mMenu->mTo);
+    player->GetLevelUp(&info, mMenu->mFrom, mMenu->mTo);
     int len = strlen(player->GetName());
     MenuPoint label(pos.x + (0x122 - len * 10) / 2, pos.y - 0x14);
     ((Strategy*)this)->DrawLabel(player->GetName(), label);
@@ -219,12 +219,12 @@ void MenuLevelUp::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame*
     rows.mRows[0].mValue = info.mForce;
     rows.mRows[1].mValue = info.mAgility;
     rows.mRows[2].mValue = info.mMind;
-    for (int i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++) {
         GXSetChanMatColor(4, lbl_804D5C8C);
-        StatRow* row = &rows.mRows[i];
+        row = &rows.mRows[i];
         int x = fn_8002DF28(pos.x + row->mX, pos.y + row->mY, 0, row->mName);
         if (row->mValue < 100) {
-            x += fn_8002DF28(pos.x + (row->mX + x), pos.y + row->mY, 0, ":");
+            x += fn_8002DF28(pos.x + row->mX + x, pos.y + row->mY, 0, ":");
         }
         GXSetChanMatColor(4, lbl_804D5C98);
         if (row->mValue < 100) {
@@ -232,7 +232,7 @@ void MenuLevelUp::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame*
         } else {
             sprintf(buf, "%+4d", row->mValue);
         }
-        fn_8002DF28(pos.x + (row->mX + x), pos.y + row->mY, 0, buf);
+        fn_8002DF28(pos.x + row->mX + x, pos.y + row->mY, 0, buf);
         CheckLength(buf);
     }
 }
