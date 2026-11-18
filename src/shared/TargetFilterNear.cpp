@@ -1,0 +1,37 @@
+// Targets within reach of the owner (alone and client).
+#include "game/TargetFilter.h"
+
+f32 ReachDistance(CCreature* a, CCreature* b); // fn_3_86090 (placeholder)
+
+void TargetFilterNear::Collect(CCreature** out, TargetPredicate* predicate) {
+    Clear(out);
+    for (CreatureIter it = AreaCreatures(mOwner->GetCamera()); it.mCur < it.mEnd; it.Next()) {
+        CCreature* c = *it.mCur;
+#ifdef MODULE_ALONE
+        CCreature* server = AsServerCreature(c);
+        if (server && ServerStateId(server) == 2) {
+            continue;
+        }
+#endif
+        if (mMode == 0 && c->mHp <= 0) {
+            continue;
+        }
+        if (mMode == 1 && (!c->mActive49 || (c->mFlags22 & 0x80))) {
+            continue;
+        }
+        if (2.1f < ReachDistance(mOwner, c)) {
+            continue;
+        }
+        if (predicate && !predicate->Test(c)) {
+            continue;
+        }
+        if (!Accept(c)) {
+            continue;
+        }
+        Add(out, c);
+    }
+}
+
+u8 TargetFilterNear::Unk08() {
+    return 0;
+}

@@ -288,7 +288,7 @@ public:
     /* 0x040 */ u8 mBlockLevel; // set by MotionStateCCFeatBlock (1-6)
     /* 0x041 */ u8 unk41[7];
     /* 0x048 */ u8 unk48;
-    /* 0x049 */ u8 unk49;
+    /* 0x049 */ s8 mActive49; // placeholder
     /* 0x04A */ s8 unk4A;
     /* 0x04B */ u8 unk4B[5];
     /* 0x050 */ f32 mFacing;

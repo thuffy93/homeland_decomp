@@ -9,6 +9,7 @@
 struct CameraField {
     f32 GroundY(const Vec3* pos, f32 fallback); // fn_3_14148
     u8 HasGround(const Vec3* pos);              // fn_3_141B4
+    u8 IsBlocked(const Vec2* from, const Vec2* to); // fn_3_16C9C: line of sight blocked (placeholder)
 };
 
 class CCreature;

@@ -4,6 +4,40 @@
 #include "game/CCreature.h"
 
 void* operator new(u32 size, int heap);
+struct Camera;
+
+// Walks the creatures in an area (unk_00BF88.cpp). Placeholder names.
+struct CreatureIter {
+    CreatureIter(Camera* area); // fn_3_BF88
+    void Next();                // fn_3_BFC8: skips empty and inactive slots
+
+    CCreature** mBegin;
+    CCreature** mEnd;
+    CCreature** mCur;
+};
+
+#ifdef MODULE_ALONE
+// The host's creature state (alone, SCreature+0x244). Placeholder.
+class ServerCreatureState {
+public:
+    virtual void V08();
+    virtual void V0C();
+    virtual void V10();
+    virtual int GetId(); // slot 0x14
+};
+
+inline CCreature* AsServerCreature(CCreature* c) {
+    return (c->mType & 0x8000) ? c : 0;
+}
+inline int ServerStateId(CCreature* server) {
+    ServerCreatureState* state = *(ServerCreatureState**)((u8*)server + 0x244);
+    return state ? state->GetId() : 0;
+}
+#endif
+
+inline CreatureIter AreaCreatures(Camera* area) {
+    return CreatureIter(area);
+}
 
 // Extra test applied to each candidate (vtable slot 0x08). Placeholder.
 class TargetPredicate {
