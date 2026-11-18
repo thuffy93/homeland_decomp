@@ -20,6 +20,9 @@ block_relocations:
 # not pointers into the TRK exception vectors (__exception.s) in .init.
 - target: .init:0x80004000
 - target: .init:0x80005000
+# 0x803380FF in lbl_8016D330 (unk_8002D31C) is a colour, not a pointer into
+# the save data buffer lbl_8031CF80.
+- target: .bss:0x803380FF
 
 # TODO: confirm compiler version (SDK libs date to 2004 -> likely GC/2.6-2.7)
 mw_comment_version: 10

@@ -30,6 +30,25 @@ public:
     /* 0x04 */ int mStep; // 0: waiting for the card
 };
 
+// Writes a new save file (unk_800267D8): the system area and two copies of
+// the slot areas.
+class MemoryCardStateCreate : public MemoryCardState {
+public:
+    // The result: 0 or a CARD error code (negative).
+    typedef void (*Callback)(int result);
+
+    MemoryCardStateCreate(int chan, const char* fileName, Callback callback);
+    virtual ~MemoryCardStateCreate();
+    virtual void Update();
+
+    void Finish(int result);
+
+    /* 0x08 */ char mFileName[0x20];
+    /* 0x28 */ Callback mCallback;
+    /* 0x2C */ u8 _2C[4];
+    /* 0x30 */ u8* mData;
+};
+
 // Deletes a file (unk_80026FA8).
 class MemoryCardStateRemove : public MemoryCardState {
 public:

@@ -1,11 +1,12 @@
 // main.dol 0x800265A4-0x800267D8: helpers over the save data buffer at
-// 0x8031CF80 (unk_80024F80): the four slot areas, clearing it, and the
+// 0x8031CF80 (defined here): the four slot areas, clearing it, and the
 // player name stored in it. Names are guesses.
 
 #include "game/main/MemoryCard.h"
 
 extern "C" {
-extern u8 lbl_8031CF80[];
+// The save data buffer (memory card image).
+u8 lbl_8031CF80[0x20000] __attribute__((aligned(32)));
 void* fn_80024FBC(void);
 void fn_80024FF0(void* p);
 void* memset(void* dst, int c, unsigned long n);
