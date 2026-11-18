@@ -12,8 +12,7 @@
 
 #include "game/main/Pad.h"
 
-// fn_800138D0 (unk_800135C0): whether the menu's strategy is active.
-extern "C" bool fn_800138D0(void* menu);
+class Menu; // game/main/Menu.h
 
 // A text color (passed by value).
 struct TextColor {
@@ -97,7 +96,7 @@ public:
     virtual ~FrameAttachmentCaption();
     virtual bool IsVisible() const;
 
-    /* 0x120 */ void* mMenu;
+    /* 0x120 */ Menu* mMenu;
 };
 
 // A one-line notice shown for mTimer frames (unk_8000D380).

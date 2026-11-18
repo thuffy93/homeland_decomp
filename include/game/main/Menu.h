@@ -1,0 +1,107 @@
+#ifndef GAME_MAIN_MENU_H
+#define GAME_MAIN_MENU_H
+
+// The menus of main.dol (unk_800135C0 through unk_80016D5C) and the frames
+// they draw in (MenuFrame, unk_8000DAF0 onwards). Class names come from their
+// RTTI; method and member names are guesses.
+//
+// A Menu is the logic (0x10 bytes plus subclass data, from the menu heap); it
+// owns a MenuFrame (the window, from the frame heap) and sits on a player's
+// MenuStack.
+
+#include "game/main/Frame.h"
+
+class Menu;
+class MenuFrame;
+
+// A point or size in screen pixels.
+struct MenuPoint {
+    u16 x;
+    u16 y;
+};
+
+// A player's open menus (unk_80015418; no RTTI). Only the fields used so far.
+class MenuStack {
+public:
+    /* 0x00 */ u8 _00[0x7C];
+    /* 0x7C */ PlayerPad mPad;
+    /* 0x84 */ s8 mFocused;
+};
+
+extern "C" {
+// unk_80009558 (MenuManager): the menu heap and the list of live menus.
+void* fn_8000996C(unsigned long size);
+void fn_80009998(void* p);
+void fn_800099E0(Menu* menu);
+void fn_80009A98(Menu* menu);
+
+// unk_80015418 (MenuStack).
+void fn_80015558(MenuStack* stack, Menu* menu); // push
+void fn_800156A4(MenuStack* stack, Menu* menu); // remove
+void fn_800158C4(MenuStack* stack, Menu* menu);
+void fn_800159E8(MenuStack* stack, Menu* menu);
+Menu* fn_80015AAC(MenuStack* stack, Menu* menu, int offset);
+
+// unk_8000DAF0 (MenuFrame).
+void fn_8000DFBC(MenuFrame* frame);
+int fn_8000DFE4(MenuFrame* frame, PlayerPad* pad);
+
+// Menu's operator new (the REL code calls it by this name).
+void* fn_80013694(unsigned long size);
+}
+
+// The window of a menu (unk_8000DAF0).
+class MenuFrame : public Frame {
+public:
+    static void* operator new(unsigned long size);
+
+    MenuFrame() {
+        mMenu = 0;
+        m1C = 0;
+        m20 = 0;
+    }
+
+    virtual ~MenuFrame();
+    virtual void Update();
+    virtual void Draw();
+    virtual bool IsVisible() const;
+    virtual void Vfunc18();
+    virtual void Vfunc1C();
+    // Reacts to the pad: 0 nothing, 1 close, 2 back, 3 chosen.
+    virtual int Input(PlayerPad* pad);
+
+    /* 0x18 */ Menu* mMenu;
+    /* 0x1C */ void* m1C;
+    /* 0x20 */ int m20;
+    /* 0x24 */ int m24;
+    /* 0x28 */ int mPadMode;
+    /* 0x2C */ u8 _2C[0x3E - 0x2C];
+    /* 0x3E */ u16 mFrameFlags; // 1: focused
+};
+
+// Base of the menus (unk_800135C0).
+class Menu {
+public:
+    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    static void operator delete(void* p);
+
+    Menu(MenuStack* stack);
+
+    void SetFocus(bool focus);
+    void Close();
+    void Show();
+    void Hide();
+    bool IsShown();
+    void Refresh();
+
+    /* 0x0 */ u32 mFlags; // 1: focused, 2: closed, 4: shown, 8: skip a frame
+    /* 0x4 */ MenuStack* mStack;
+    /* 0x8 */ MenuFrame* mFrame;
+    /* 0xC */ // vtable (data members are declared first)
+
+    virtual ~Menu();
+    virtual void Update();
+    virtual bool Vfunc10();
+};
+
+#endif
