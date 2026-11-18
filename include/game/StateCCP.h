@@ -6,31 +6,10 @@
 #include "game/CCreature.h"
 #include "game/TState.h"
 
-// Controller button state (main.dol 0x8030A138, 0x28 bytes per port).
-struct PadStatus {
-    /* 0x00 */ u8 unk0[0x10];
-    /* 0x10 */ u32 mButtons;
-    /* 0x14 */ u8 unk14[0x14];
-};
+#include "game/main/Pad.h"
 
 extern "C" {
-extern PadStatus lbl_8030A138[];
 void fn_80021EEC(int a, struct PlayerPad* pad);  // update the pad (main.dol)
-u8 fn_80022DE0(struct PlayerPad* pad);           // pad usable (main.dol)
-}
-
-// A player's controller (CControllablePlayer+0x418). Placeholder names.
-struct PlayerPad {
-    /* 0x0 */ u8 mPort;
-    /* 0x1 */ u8 unk1[7];
-};
-
-inline u8 PadCancelHeld(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 9) & 1 : 0;
-}
-
-inline u8 PadConfirmHeld(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 8) & 1 : 0;
 }
 
 inline u8 PadAnyFaceHeld(PlayerPad* pad) {

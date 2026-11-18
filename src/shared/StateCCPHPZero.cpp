@@ -2,13 +2,12 @@
 // menu (main.dol's list window, with the shared menu frame parts);
 // otherwise the player's own handler runs. Leaving clears the menu, or for
 // other players the balloon and floating text.
-// NONMATCHING: Update (81%): the menu is really built with a new-expression
-// (the constructor is main.dol fn_800168CC, not named from REL code yet);
-// the argument set-up is scheduled differently.
+// NONMATCHING: Update (85%): the MenuRing argument set-up is scheduled
+// differently.
 #include "game/StateCCP.h"
+#include "game/main/Menu.h"
 
 extern "C" {
-void* fn_80013694(u32 size);   // menu object allocator (main.dol)
 void* fn_80015A68(void* menu); // the menu open on top, if any (main.dol)
 void fn_80015854(void* menu);  // close the open menus (main.dol)
 void fn_80029D18(int sound);   // play a system sound (main.dol)
@@ -25,31 +24,11 @@ struct MenuPart {
 };
 extern MenuPart gMenuPartA, gMenuPartB, gMenuPartC, gMenuPartD, gMenuPartE, gMenuPartF, gMenuPartG;
 
-struct MenuLayout {
-    MenuPart* mParts[8];
-    void (*mCallback)();
-    f32 mWidth;
-};
-
-struct MenuPoint {
-    MenuPoint() {}
-    MenuPoint(s16 ax, s16 ay) {
-        x = ax;
-        y = ay;
-    }
-    s16 x;
-    s16 y;
-};
-
-extern "C" void fn_800168CC(void* menu, const MenuPoint& size, CMyPlayer* owner, void* system,
-                            MenuLayout* layout, int a, int b, const MenuPoint& pos, int* c);
-
 MenuLayout sHPZeroLayout = {
     {&gMenuPartG, 0, &gMenuPartB, &gMenuPartD, &gMenuPartF, &gMenuPartA, &gMenuPartC, &gMenuPartE},
     0,
     116.0f,
 };
-int sHPZeroUnk = 0;
 
 class StateCCPHPZero : public ActionStateCCP {
 public:
@@ -57,6 +36,14 @@ public:
     virtual void Enter(CControllablePlayer* owner);
     virtual void Exit(CControllablePlayer* owner);
     virtual int GetId();
+};
+
+// A MenuPoint built in place for an argument.
+struct Point : MenuPoint {
+    Point(u16 ax, u16 ay) {
+        x = ax;
+        y = ay;
+    }
 };
 
 static inline PlayerPad* PadOf(CControllablePlayer* p) { return &p->mPad; }
@@ -74,16 +61,7 @@ void StateCCPHPZero::Update(CControllablePlayer* owner) {
     fn_80021EEC(1, &owner->mPad);
     if (PadConfirmHeld(PadOf(me))) {
         fn_80029D18(0x14);
-        void* menu = fn_80013694(0x10);
-        if (menu) {
-            MenuPoint pos;
-            pos.x = 0;
-            pos.y = 0;
-            MenuPoint size;
-            size.x = 0x140;
-            size.y = 0xF0;
-            fn_800168CC(menu, size, me, me->mMenu, &sHPZeroLayout, 4, 1, pos, &sHPZeroUnk);
-        }
+        new MenuRing(Point(0x140, 0xF0), me, (MenuStack*)me->mMenu, &sHPZeroLayout, 4, 1, Point(0, 0), "");
     } else {
         me->OnHPZero();
     }
