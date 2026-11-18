@@ -133,10 +133,11 @@ public:
 };
 
 // The items of a shortcut menu: a grid plus its entries.
+class MenuShortcutItem;
 struct MenuShortcutDesc : MenuGrid {
     /* 0x0C */ void* mItems;
-    /* 0x10 */ void* mTable;
-    /* 0x14 */ void* mHandler;
+    /* 0x10 */ MenuShortcutItem** mTable;
+    /* 0x14 */ int (*mCancel)(void* user);
 };
 
 // A row/column frame whose cursor jumps between items (unk_8000FBE4).
@@ -210,17 +211,37 @@ public:
     virtual int GetResult();
 };
 
-// The pad handling of a shortcut menu (unk_80013120).
+// An entry of a shortcut menu (subclasses elsewhere; no RTTI here).
+class MenuShortcutItem {
+public:
+    virtual void Draw(const MenuPoint& pos, MenuFrame* frame);
+    virtual int Run(void* user);
+    virtual void DrawButton(const MenuPoint& pos);
+    // The pad buttons that choose this entry directly (0: none).
+    virtual u32 GetButton();
+    virtual bool IsUsable(void* user);
+};
+
+// The pad handling of a shortcut menu (unk_80013120): besides confirm on
+// the cursor, each entry's own buttons choose it.
 class MenuStrategyShortcut : public MenuStrategy {
 public:
-    MenuStrategyShortcut(int count, void* table, Menu* menu, void* user, void* handler);
+    typedef int (*CancelHandler)(void* user);
+
+    MenuStrategyShortcut(int count, MenuShortcutItem** table, Menu* menu, void* user,
+                         CancelHandler cancel);
+
+    int Choose(int sel);
+
+    virtual int Input(int sel, PlayerPad* pad);
+    virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
 
     /* 0x08 */ int mCount;
     /* 0x0C */ Menu* mMenu;
     /* 0x10 */ void* mUser;
-    /* 0x14 */ void* mTable;
-    /* 0x18 */ u8 m18;
-    /* 0x1C */ void* mHandler;
+    /* 0x14 */ MenuShortcutItem** mTable;
+    /* 0x18 */ u8 mShowButtons;
+    /* 0x1C */ CancelHandler mCancel;
 };
 
 // A menu of shortcuts (unk_80015FB8).
@@ -329,6 +350,15 @@ extern TextColor lbl_804D5C8C; // normal
 extern TextColor lbl_804D5CA4; // greyed out
 
 extern "C" void GXSetChanMatColor(u32 chan, TextColor color);
+
+// Item colors (unk_8000DAF0).
+extern const TextColor lbl_804D919C; // lit
+extern const TextColor lbl_804D91A0; // unlit
+
+// Sets the color of a menu item's text.
+inline void MenuSetItemColor(bool lit) {
+    GXSetChanMatColor(4, lit ? lbl_804D919C : lbl_804D91A0);
+}
 
 // A fixed list whose items can be greyed out: mEnabled[i] == 0 disables
 // item i.

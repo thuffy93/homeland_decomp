@@ -2,10 +2,6 @@
 // items can be enabled and relabelled by per-item checks.
 #include "game/main/Menu.h"
 
-// Item colors (unk_8000DAF0).
-extern const TextColor lbl_804D919C; // enabled, focused
-extern const TextColor lbl_804D91A0; // disabled or unfocused
-
 MenuScrollVariableStrategy::MenuScrollVariableStrategy(MenuScrollVariable* menu, void* user,
                                                        const Desc* desc) {
     mMenu = menu;
@@ -27,7 +23,7 @@ bool MenuScrollVariableStrategy::IsEnabled(int index) const {
 void MenuScrollVariableStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     const char* label = mItems[index].mLabel;
     bool enabled = mItems[index].mCheck ? mItems[index].mCheck(mUser, mMenu, index, &label) : true;
-    GXSetChanMatColor(4, (frame->mFrameFlags & 1) && enabled ? lbl_804D919C : lbl_804D91A0);
+    MenuSetItemColor((frame->mFrameFlags & 1) && enabled);
     fn_8002DF28(pos.x, pos.y, 0, label);
 }
 
