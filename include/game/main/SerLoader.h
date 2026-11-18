@@ -23,7 +23,8 @@ public:
     virtual ~SerLoader() {}
     virtual void Read(void* dst, u32 size) = 0;
     virtual bool IsEnd() = 0;
-    virtual void Vfunc14() = 0;
+    // The read position.
+    virtual u32 Tell() = 0;
     // Moves the read position by offset (from the start if whence is 1).
     virtual void Seek(int offset, int whence) = 0;
 };
@@ -35,12 +36,45 @@ public:
     virtual ~SerLoaderBuffered() {}
     virtual void Read(void* dst, u32 size);
     virtual bool IsEnd();
-    virtual void Vfunc14();
+    virtual u32 Tell();
     virtual void Seek(int offset, int whence);
 
     /* 0x08 */ u32 mSize;
     /* 0x0C */ u8* mBuffer;
     /* 0x10 */ u32 mPos;
+};
+
+// One block of a SerLoaderMem.
+struct SerMemSegment {
+    /* 0x0 */ u8* mStart;
+    /* 0x4 */ u32 mSize;
+};
+
+// A loader over a list of memory blocks (ending with a null one), read as
+// one stream.
+class SerLoaderMem : public SerLoader {
+public:
+    // The destructor and Tell are inline: their copies come after the
+    // other methods in unk_80019C8C, as the vtable needs them.
+    virtual ~SerLoaderMem() {}
+    virtual void Read(void* dst, u32 size);
+    virtual bool IsEnd();
+    virtual u32 Tell() {
+        return mPos;
+    }
+    virtual void Seek(int offset, int whence);
+
+    void Skip(u32 size);
+    void Rewind() {
+        mSegment = mSegments;
+        mCur = mSegment->mStart;
+        mPos = 0;
+    }
+
+    /* 0x08 */ SerMemSegment* mSegments;
+    /* 0x0C */ SerMemSegment* mSegment;
+    /* 0x10 */ u8* mCur; // null at the end
+    /* 0x14 */ u32 mPos;
 };
 
 // A loader over a disc file, read whole into a block of the given heap.
