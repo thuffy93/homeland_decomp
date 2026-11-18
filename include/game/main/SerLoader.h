@@ -36,7 +36,9 @@ public:
     virtual ~SerLoaderBuffered() {}
     virtual void Read(void* dst, u32 size);
     virtual bool IsEnd();
-    virtual u32 Tell();
+    virtual u32 Tell() {
+        return mPos;
+    }
     virtual void Seek(int offset, int whence);
 
     /* 0x08 */ u32 mSize;
