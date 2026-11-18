@@ -165,7 +165,9 @@ public:
     /* 0x4 */ // vtable
 
     virtual int Input(int sel, PlayerPad* pad);
-    virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
+    // The REL's copy is emitted by MenuShopStrategy.cpp, which does not
+    // override it.
+    virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {}
     virtual int Close();
 };
 

@@ -236,4 +236,3 @@ static int OnYesNo(void* user, int result) {
     return 1;
 }
 
-void MenuShopStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {}

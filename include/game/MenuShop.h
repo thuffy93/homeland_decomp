@@ -18,7 +18,6 @@ public:
     void Init();
 
     virtual int Input(int sel, PlayerPad* pad);
-    virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
     virtual int Close();
 
     virtual void UpdateMoney() = 0;                 // slot 0x14
