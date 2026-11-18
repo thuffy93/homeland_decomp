@@ -41,7 +41,7 @@ void MemoryCardStateLoad::Update() {
     if (!lbl_804D798C) {
         {
             u8* slot = SaveGetSlot(mSlot);
-            MsgReader reader(slot, -1);
+            MemReader reader(slot, -1);
             mCallback(0, &reader);
         }
         delete this;
@@ -116,7 +116,7 @@ void MemoryCardStateLoad::Update() {
         case -0x7E:
         case -0x7F: {
             u8* slot = SaveGetSlot(mSlot);
-            MsgReader reader(slot, -1);
+            MemReader reader(slot, -1);
             mCallback(LastResult(), &reader);
             break;
         }

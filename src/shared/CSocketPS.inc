@@ -133,7 +133,7 @@ void CSocketPS::CallHandler(u16 id, PsMessageEntry* entry, PsReader* kind, int l
             return;
         }
     }
-    MsgReader reader(mRecver.mBuffer, -1);
+    MemReader reader(mRecver.mBuffer, -1);
     void* arg = large == 0 ? (void*)msg : (void*)&reader;
     if (target) {
         entry->handler(target, arg);

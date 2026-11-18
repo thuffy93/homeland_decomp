@@ -4,16 +4,16 @@
 #include "types.h"
 
 // Read cursor for a reassembled message (main.dol).
-class MsgReader {
+class MemReader {
 public:
-    MsgReader(void* buf, int size) { Init(buf, size); }
+    MemReader(void* buf, int size) { Init(buf, size); }
     void Init(void* buf, int size);
 
     /* 0x00 */ u8* mBase;
     /* 0x04 */ u8* mCursor;
     /* 0x08 */ int mSize;
     /* 0x0C */ // vtable
-    virtual ~MsgReader();
+    virtual ~MemReader();
 };
 
 // Reassembles a large message (see ManualMsgSender) in a 4 KiB buffer and
@@ -22,7 +22,7 @@ public:
 class ManualMsgRecver {
 public:
     /* 0x0000 */ u8 mBuffer[0x1000];
-    /* 0x1000 */ MsgReader mReader;
+    /* 0x1000 */ MemReader mReader;
     /* 0x1010 */ u16 mLargeId; // real ID of the message being reassembled
     /* 0x1014 */ // vtable
 

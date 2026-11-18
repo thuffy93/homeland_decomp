@@ -19,7 +19,7 @@ public:
     void WriteVec2(const f32* v);
     void WriteF32(const f32* v);
 
-    // The same cursor as MsgReader/MsgWriter (ManualMsgRecver.h,
+    // The same cursor as MemReader/MsgWriter (ManualMsgRecver.h,
     // ManualMsgSender.h).
     /* 0x0 */ u8* mBegin;
     /* 0x4 */ u8* mCur;

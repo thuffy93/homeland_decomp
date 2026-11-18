@@ -65,7 +65,7 @@ public:
     /* 0x28 */ Callback mCallback;
 };
 
-class MsgReader;
+class MemReader;
 
 // Reads a save file into the save data buffer and hands one slot to the
 // callback (unk_80027654).
@@ -73,7 +73,7 @@ class MemoryCardStateLoad : public MemoryCardState {
 public:
     // The result: 0 (or a checksum/name error, still with the slot), or a
     // CARD error code with no reader.
-    typedef void (*Callback)(int result, MsgReader* reader);
+    typedef void (*Callback)(int result, MemReader* reader);
 
     MemoryCardStateLoad(int chan, const char* fileName, int slot, Callback callback);
     virtual void Update();

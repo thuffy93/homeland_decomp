@@ -1021,7 +1021,7 @@ void GameObject::CallHandler(u16 id, PsMessageEntry* entry, PsReader* kind, Clie
     } else if (id >= 0x166 && id <= 0x167) {
         target = fn_4_57FA4(*(s16*)msg);
     }
-    MsgReader reader(msg, -1);
+    MemReader reader(msg, -1);
     void* arg;
     if (large == 0) {
         arg = msg;
