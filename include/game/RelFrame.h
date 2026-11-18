@@ -22,6 +22,17 @@ public:
     static void* operator new(unsigned long size);
     static void operator delete(void* p);
 
+    Frame() {}
+    Frame(s16 x, s16 y, s16 a, u16 width, u16 height, int flags) {
+        Init(x, y, a, width, height, flags);
+    }
+    void Init(s16 x, s16 y, s16 a, u16 width, u16 height, int flags);
+    void SetSize(u16 width, u16 height);
+    // Draws the window background.
+    void BeginDraw();
+    // Draws text at (x, y) inside the window.
+    void DrawText(int x, int y, const char* text, TextColor color, int size);
+
     /* 0x00 */ s16 m0;
     /* 0x02 */ u8 mFlags; // 0x20: hidden
     /* 0x03 */ u8 _03;
