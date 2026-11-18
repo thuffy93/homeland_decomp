@@ -262,7 +262,7 @@ public:
 
     virtual int Input(int sel, PlayerPad* pad);
     virtual int Close();
-    virtual void DrawItem(int index, const MenuPoint& pos);
+    virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
 
     /* 0x08 */ M* mMenu;
     /* 0x0C */ T* mUser;
@@ -298,7 +298,7 @@ int TMenuStrategyFix<T, M>::Close() {
 }
 
 template <class T, class M>
-void TMenuStrategyFix<T, M>::DrawItem(int index, const MenuPoint& pos) {
+void TMenuStrategyFix<T, M>::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index >= 0) {
         fn_8002DF28(pos.x, pos.y, 0, mItems[index].mLabel);
     }
@@ -341,7 +341,7 @@ public:
     }
 
     virtual int Input(int sel, PlayerPad* pad);
-    virtual void DrawItem(int index, const MenuPoint& pos);
+    virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
 
     /* 0x18 */ const s8* mEnabled;
 };
@@ -356,7 +356,7 @@ int TMenuStrategyGray<T, M>::Input(int sel, PlayerPad* pad) {
 }
 
 template <class T, class M>
-void TMenuStrategyGray<T, M>::DrawItem(int index, const MenuPoint& pos) {
+void TMenuStrategyGray<T, M>::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index >= 0) {
         GXSetChanMatColor(4, mEnabled[index] ? lbl_804D5C8C : lbl_804D5CA4);
         fn_8002DF28(pos.x, pos.y, 0, this->mItems[index].mLabel);
@@ -389,6 +389,52 @@ public:
     /* 0x10 */ Strategy mStrategy;
 };
 
+class MenuScrollVariable;
+
+// The pad handling of MenuScrollVariable: each item may have a check that
+// enables it and can change its label.
+class MenuScrollVariableStrategy : public MenuStrategy {
+public:
+    typedef bool (*Check)(void* user, MenuScrollVariable* menu, s16 index, const char** label);
+    typedef int (*Handler)(void* user, MenuScrollVariable* menu);
+    typedef int (*CancelHandler)(void* user, MenuScrollVariable* menu);
+    struct Item {
+        const char* mLabel;
+        Check mCheck;
+        Handler mHandler;
+    };
+    struct Desc : MenuGrid {
+        /* 0x0C */ const Item* mItems;
+        /* 0x10 */ CancelHandler mCancel;
+    };
+
+    MenuScrollVariableStrategy(MenuScrollVariable* menu, void* user, const Desc* desc);
+
+    bool IsEnabled(int index) const;
+
+    virtual int Input(int sel, PlayerPad* pad);
+    virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
+    virtual int Close();
+
+    /* 0x08 */ MenuScrollVariable* mMenu;
+    /* 0x0C */ void* mUser;
+    /* 0x10 */ const Item* mItems;
+    /* 0x14 */ CancelHandler mCancel;
+};
+
+// A scrolling menu whose items can be disabled or relabelled
+// (unk_80014EE4).
+class MenuScrollVariable : public Menu {
+public:
+    typedef MenuScrollVariableStrategy::Desc Desc;
+
+    MenuScrollVariable(const MenuPoint& pos, void* user, MenuStack* stack, const Desc* desc);
+    virtual ~MenuScrollVariable() {}
+    virtual int GetResult() { return mStrategy.mResult; }
+
+    /* 0x10 */ MenuScrollVariableStrategy mStrategy;
+};
+
 // Called with the choice of a yes/no menu: 0 cancelled, 1 yes, 2 no, 3
 // closed.
 typedef int (*MenuYesNoCallback)(void* user, int choice);
@@ -400,7 +446,7 @@ public:
     class Strategy : public MenuStrategy {
     public:
         virtual int Input(int sel, PlayerPad* pad);
-        virtual void DrawItem(int index, const MenuPoint& pos);
+        virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
         virtual int Close();
 
         void Init(void* user, MenuYesNoCallback callback, u8 cancelable);

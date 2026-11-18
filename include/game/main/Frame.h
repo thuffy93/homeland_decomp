@@ -13,6 +13,7 @@
 #include "game/main/Pad.h"
 
 class Menu; // game/main/Menu.h
+class MenuFrame;
 struct MenuPoint;
 
 // A text color (passed by value).
@@ -144,7 +145,7 @@ public:
     // Confirm chooses sel, cancel gives -1; true when either happened.
     virtual int Input(int sel, PlayerPad* pad);
     // Draws item index at pos (empty by default; unk_8000DAF0).
-    virtual void DrawItem(int index, const MenuPoint& pos);
+    virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
     virtual int Close();
 };
 

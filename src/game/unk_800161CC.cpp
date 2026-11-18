@@ -2,11 +2,6 @@
 // optional series of text pages shown above it.
 #include "game/main/Menu.h"
 
-extern "C" {
-// Draws text at (x, y) on the 2D layer (unk_8002D31C).
-void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
-}
-
 // The translation patch wrote the English labels over the original Japanese
 // ones, NUL-padding them to the original lengths.
 static const char* const sLabels[] = {"Yes\0\0\0\0", "No\0\0\0\0\0"};
@@ -109,7 +104,7 @@ int MenuYesNo::Strategy::Input(int sel, PlayerPad* pad) {
     return mCallback(mUser, choice);
 }
 
-void MenuYesNo::Strategy::DrawItem(int index, const MenuPoint& pos) {
+void MenuYesNo::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     fn_8002DF28(pos.x, pos.y, 0, sLabels[index]);
 }
 
