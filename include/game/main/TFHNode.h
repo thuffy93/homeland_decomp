@@ -166,17 +166,17 @@ public:
     /* 0x44 */ TFHTexLayer* mLayerC;
 };
 
-// The three record arrays of an extended material (unk_8003E6B8). Field
-// meanings are unknown.
+// The three record arrays of an extended material (unk_8003E6B8): its
+// lighting channels, TEV stages and textures, in GX terms (unk_80046844).
 struct TFHMatExA {
-    /* 0x00 */ u32 m00;
-    /* 0x04 */ u32 m04;
-    /* 0x08 */ u32 mWordCount;
-    /* 0x0C */ u32* mWords; // carved from the load heap
-    /* 0x10 */ u8 m10;
-    /* 0x14 */ u32 m14;
-    /* 0x18 */ u32 m18;
-    /* 0x1C */ u32 m1C;
+    /* 0x00 */ int mLighting;  // 0 lit, 1 lit by nearby lights, 2 fixed, 3 off
+    /* 0x04 */ Color mMatColor;
+    /* 0x08 */ u32 mAmbCount;  // ambient colors (one per variant)
+    /* 0x0C */ Color* mAmbColors; // carved from the load heap
+    /* 0x10 */ s8 mSceneAmbient; // modulate by the scene's ambient color
+    /* 0x14 */ u32 mMatSrc;
+    /* 0x18 */ u32 mAmbSrc;
+    /* 0x1C */ f32 mRange;     // of mLighting 1
 };
 
 struct TFHMatExB {
@@ -187,7 +187,7 @@ struct TFHMatExB {
     /* 0x10 */ u32 m10;
     /* 0x14 */ u32 m14;
     /* 0x18 */ u32 m18;
-    /* 0x1C */ u8 m1C;
+    /* 0x1C */ s8 m1C;
     /* 0x20 */ u32 m20;
     /* 0x24 */ u32 m24;
     /* 0x28 */ u32 m28;
@@ -196,20 +196,20 @@ struct TFHMatExB {
     /* 0x34 */ u32 m34;
     /* 0x38 */ u32 m38;
     /* 0x3C */ u32 m3C;
-    /* 0x40 */ u8 m40;
+    /* 0x40 */ s8 m40;
     /* 0x44 */ u32 m44;
     /* 0x48 */ u32 m48;
-    /* 0x4C */ u32 m4C;
+    /* 0x4C */ int m4C;
 }; // 0x4A bytes in the file
 
 // A texture reference with its parameters.
 struct TFHMatExTex {
     /* 0x00 */ TFHReference* mRef; // built in the load heap
-    /* 0x04 */ u32 m04;
-    /* 0x08 */ u32 m08;
-    /* 0x0C */ f32 m0C[2];
-    /* 0x14 */ f32 m14[2];
-    /* 0x1C */ u32 m1C;
+    /* 0x04 */ u32 mImage;
+    /* 0x08 */ int mTexGen; // 0-3: texcoord n, 4: environment, 5/6: color 0/1
+    /* 0x0C */ Vec2 mTiling;
+    /* 0x14 */ Vec2 mOffset;
+    /* 0x1C */ f32 mRotation;
 };
 
 class TFHNodeMaterialEx : public TFHNodeMaterial {
@@ -219,8 +219,8 @@ public:
     /* 0x14 */ u32 mCountA;
     /* 0x18 */ TFHMatExA* mA;
     /* 0x1C */ u32 mCountB;
-    /* 0x20 */ u32 m20;
-    /* 0x24 */ u32 m24;
+    /* 0x20 */ Color mTevColor0;
+    /* 0x24 */ Color mTevColor1;
     /* 0x28 */ TFHMatExB* mB;
     /* 0x2C */ u32 mTexCount;
     /* 0x30 */ TFHMatExTex* mTexs;

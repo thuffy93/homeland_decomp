@@ -257,18 +257,18 @@ public:
         return mNode->mId;
     }
     virtual ~TFHSubstNodeMaterial() {}
-    virtual void SetTextureIndex(u32 index, u32 value) = 0;
-    virtual void Vfunc2C() = 0;
-    virtual void Vfunc30() = 0;
-    virtual void GetTextureTiling(u32 index, Vec2& out) = 0;
-    virtual void SetTextureTiling(u32 index, const Vec2& value) = 0;
-    virtual void GetTextureOffset(u32 index, Vec2& out) = 0;
-    virtual void SetTextureOffset(u32 index, const Vec2& value) = 0;
-    virtual void SetTextureRotation(u32 index, f32 value) = 0;
-    virtual void SetColorA(u32 index, int value) = 0;
-    virtual void SetColorR(u32 index, int value) = 0;
-    virtual void SetColorG(u32 index, int value) = 0;
-    virtual void SetColorB(u32 index, int value) = 0;
+    virtual void SetTextureIndex(int index, u32 value) = 0;
+    virtual void Vfunc2C(u32 value) = 0;
+    virtual void Vfunc30(u32 value) = 0;
+    virtual void GetTextureTiling(int index, Vec2& out) = 0;
+    virtual void SetTextureTiling(int index, const Vec2& value) = 0;
+    virtual void GetTextureOffset(int index, Vec2& out) = 0;
+    virtual void SetTextureOffset(int index, const Vec2& value) = 0;
+    virtual void SetTextureRotation(int index, f32 value) = 0;
+    virtual void SetColorA(int index, u8 value) = 0;
+    virtual void SetColorR(int index, u8 value) = 0;
+    virtual void SetColorG(int index, u8 value) = 0;
+    virtual void SetColorB(int index, u8 value) = 0;
     // Whether the material can be drawn (its textures are bound).
     virtual bool IsDrawable() = 0;
     // Sets up the material's texture stages from state.
@@ -294,7 +294,15 @@ public:
     /* 0x21 */ u8 m21;
 };
 
-// The substance of an extended material (unk_80046844). Placeholder layout.
+// The animatable state of one texture of an extended material.
+struct TFHExTexture {
+    /* 0x00 */ TFHSubstNodeTexture* mTex;
+    /* 0x04 */ u32 mImage;
+    /* 0x08 */ TFHUVXform mUV;
+};
+
+// The substance of an extended material (unk_80046844): GX channel, texture
+// and TEV setup straight from the node's records.
 class TFHSubstNodeMaterialEx : public TFHSubstNodeMaterial {
 public:
     TFHSubstNodeMaterialEx(TFHNodeMaterialEx* node, u32* heap, TFHModelSubstance* owner);
@@ -303,23 +311,33 @@ public:
     virtual void Vfunc18(TFHSubstLink* link);
     virtual void Vfunc1C(TFHModelSubstance* model, u32 id);
     virtual void Vfunc24();
-    virtual void SetTextureIndex(u32 index, u32 value);
-    virtual void Vfunc2C();
-    virtual void Vfunc30();
-    virtual void GetTextureTiling(u32 index, Vec2& out);
-    virtual void SetTextureTiling(u32 index, const Vec2& value);
-    virtual void GetTextureOffset(u32 index, Vec2& out);
-    virtual void SetTextureOffset(u32 index, const Vec2& value);
-    virtual void SetTextureRotation(u32 index, f32 value);
-    virtual void SetColorA(u32 index, int value);
-    virtual void SetColorR(u32 index, int value);
-    virtual void SetColorG(u32 index, int value);
-    virtual void SetColorB(u32 index, int value);
+    virtual void SetTextureIndex(int index, u32 value);
+    virtual void Vfunc2C(u32 value);
+    virtual void Vfunc30(u32 value);
+    virtual void GetTextureTiling(int index, Vec2& out);
+    virtual void SetTextureTiling(int index, const Vec2& value);
+    virtual void GetTextureOffset(int index, Vec2& out);
+    virtual void SetTextureOffset(int index, const Vec2& value);
+    virtual void SetTextureRotation(int index, f32 value);
+    virtual void SetColorA(int index, u8 value);
+    virtual void SetColorR(int index, u8 value);
+    virtual void SetColorG(int index, u8 value);
+    virtual void SetColorB(int index, u8 value);
     virtual bool IsDrawable();
     virtual void SetupTev(TFHTevState* state);
     static void CalcSize(u32* size, TFHNodeMaterialEx* node);
 
-    /* 0x24 */ u8 _24[0x34 - 0x24];
+    TFHNodeMaterialEx* GetNode() const {
+        return (TFHNodeMaterialEx*)mNode;
+    }
+    // Texture channels are 11-14, color channels 1-4.
+    TFHExTexture* GetTexture(int index);
+    Color* GetColor(int index);
+
+    /* 0x24 */ Color* mMatColors; // one per lighting channel
+    /* 0x28 */ TFHExTexture* mTextures;
+    /* 0x2C */ Color mTevColor0;
+    /* 0x30 */ Color mTevColor1;
 };
 
 // Placeholder: the real base is TFHSubstNodeMaterial.

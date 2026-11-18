@@ -49,6 +49,7 @@ public:
     /* 0xC */ u32 mCount;
     /* 0x10 */ u8 _10[0x15 - 0x10];
     /* 0x15 */ s8 m15; // drawn in the translucent pass only
+    /* 0x16 */ u8 mLightMask;
 };
 
 // Reference to another TFH object by (id, index); see unk_80042580.

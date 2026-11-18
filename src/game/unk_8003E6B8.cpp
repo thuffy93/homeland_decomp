@@ -10,23 +10,23 @@ void TFHNodeMaterialEx::Load(DataStream* stream, u32* heap) {
     stream->Read(&mCountA, 4);
     stream->Read(&mCountB, 4);
     stream->Read(&mTexCount, 4);
-    stream->Read(&m20, 4);
-    stream->Read(&m24, 4);
+    stream->Read(&mTevColor0, 4);
+    stream->Read(&mTevColor1, 4);
     mA = (TFHMatExA*)*heap;
     *heap += (mCountA * sizeof(TFHMatExA) + 3) & ~3;
     for (u32 i = 0; i < mCountA; i++) {
         TFHMatExA* a = &mA[i];
-        stream->Read(&a->m00, 4);
-        stream->Read(&a->m04, 4);
-        stream->Read(&a->mWordCount, 4);
-        stream->Read(&a->m10, 1);
-        stream->Read(&a->m14, 4);
-        stream->Read(&a->m18, 4);
-        stream->Read(&a->m1C, 4);
-        a->mWords = (u32*)*heap;
-        *heap += (a->mWordCount * 4 + 3) & ~3;
-        for (u32 j = 0; j < a->mWordCount; j++) {
-            stream->Read(&a->mWords[j], 4);
+        stream->Read(&a->mLighting, 4);
+        stream->Read(&a->mMatColor, 4);
+        stream->Read(&a->mAmbCount, 4);
+        stream->Read(&a->mSceneAmbient, 1);
+        stream->Read(&a->mMatSrc, 4);
+        stream->Read(&a->mAmbSrc, 4);
+        stream->Read(&a->mRange, 4);
+        a->mAmbColors = (Color*)*heap;
+        *heap += (a->mAmbCount * 4 + 3) & ~3;
+        for (u32 j = 0; j < a->mAmbCount; j++) {
+            stream->Read(&a->mAmbColors[j], 4);
         }
     }
     mB = (TFHMatExB*)*heap;
@@ -60,11 +60,11 @@ void TFHNodeMaterialEx::Load(DataStream* stream, u32* heap) {
         TFHMatExTex* tex = &mTexs[i];
         tex->mRef = new (heap) TFHReference;
         tex->mRef->Load(stream, heap);
-        stream->Read(&tex->m04, 4);
-        stream->Read(&tex->m08, 4);
-        stream->Read(tex->m0C, 8);
-        stream->Read(tex->m14, 8);
-        stream->Read(&tex->m1C, 4);
+        stream->Read(&tex->mImage, 4);
+        stream->Read(&tex->mTexGen, 4);
+        stream->Read(&tex->mTiling, 8);
+        stream->Read(&tex->mOffset, 8);
+        stream->Read(&tex->mRotation, 4);
     }
     if (mCountA == 0 && mTexCount == 0) {
         while (true) {}
