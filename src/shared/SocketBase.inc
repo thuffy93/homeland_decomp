@@ -92,7 +92,7 @@ void SocketBase::ShowError(int code) {
     if (mErrorFrame != NULL) {
         mErrorFrame->SetCode(code);
     } else {
-        mErrorFrame = new NetErrorFrame(this, (void (*)(void*))OnErrorClosed, code);
+        mErrorFrame = new FrameNetWait(this, (void (*)(void*))OnErrorClosed, code);
     }
 }
 

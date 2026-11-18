@@ -17,16 +17,13 @@ public:
     /* 0x12A */ s16 mTimer; // frames since it was shown
 };
 
-// "Please wait" frame shown while a network operation is pending.
+// A network message window (FrameNetWait.cpp): "please wait" while an
+// operation is pending, or, with a close callback, an error that cancel
+// dismisses. `code` is really the message text.
 class FrameNetWait : public Frame {
 public:
     FrameNetWait(int code);
-};
-
-// Network error dialog; calls back into its socket when dismissed.
-class NetErrorFrame : public Frame {
-public:
-    NetErrorFrame(void* owner, void (*onClose)(void*), int code);
+    FrameNetWait(void* owner, void (*onClose)(void*), int code);
 };
 
 // Base of the client/server sockets. Data is declared before the virtuals, so
@@ -36,7 +33,7 @@ public:
 class SocketBase {
 public:
     /* 0x00 */ u8 mConnectFlag;
-    /* 0x04 */ NetErrorFrame* mErrorFrame;
+    /* 0x04 */ FrameNetWait* mErrorFrame;
     /* 0x08 */ s16 mErrorDelay; // frames until mErrorCode is shown
     /* 0x0C */ int mErrorCode;
     /* 0x10 */ FrameNetWait* mWaitFrame;

@@ -5,10 +5,11 @@
 // built on them. It differs from main.dol's own headers
 // (include/game/main/Menu.h, Frame.h) where the REL objects show it:
 // Menu::GetResult is inline (its weak copy, GetResult__4MenuFv, fills that
-// slot in about forty REL menu vtables) and Frame/MenuFrame have inline
-// constructors. Do not include it together with game/main/Menu.h.
+// slot in about forty REL menu vtables) and MenuFrame has an inline
+// constructor. The frame classes are in game/RelFrame.h. Do not include it
+// together with game/main/Menu.h.
 
-#include "types.h"
+#include "game/RelFrame.h"
 
 class MenuStack;
 class Menu;
@@ -24,23 +25,6 @@ struct MenuPoint {
     }
     u16 x;
     u16 y;
-};
-
-class Frame {
-public:
-    /* 0x00 */ s16 m0;
-    /* 0x02 */ u8 mFlags;
-    /* 0x03 */ u8 _03;
-    /* 0x04 */ int mX;
-    /* 0x08 */ int mY;
-    /* 0x0C */ int mRight;
-    /* 0x10 */ int mBottom;
-    /* 0x14 */ // vtable
-
-    virtual ~Frame();
-    virtual void Update() = 0;
-    virtual void Draw() = 0;
-    virtual bool IsVisible() const;
 };
 
 class MenuFrame : public Frame {

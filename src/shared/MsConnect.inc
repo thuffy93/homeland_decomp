@@ -279,7 +279,7 @@ void MsConnect::Update() {
             StateConfirm2();
             break;
         case 34:
-            mErrorFrame = new NetErrorFrame(this, (void (*)(void*))OnErrorClosed, lbl_804D9690);
+            mErrorFrame = new FrameNetWait(this, (void (*)(void*))OnErrorClosed, lbl_804D9690);
             StateRejoin();
             break;
         case 35:
