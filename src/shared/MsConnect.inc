@@ -399,7 +399,7 @@ void MsConnect::StateLoginNew() {
     mState = 13;
 }
 
-void MsConnect::OnLogin(MsConnect* self, MsLoginReplyData* reply) {
+void MsConnect::OnLogin(MsConnect* self, const MsLoginReplyData* reply) {
     switch (reply->result) {
     case 0:
         self->mSaved = 1;
@@ -521,7 +521,7 @@ void MsConnect::StateJoin() {
     }
 }
 
-void MsConnect::OnJoin(MsConnect* self, MsJoinReplyData* reply) {
+void MsConnect::OnJoin(MsConnect* self, const MsJoinReplyData* reply) {
     SavedWorld* saved = &lbl_8017C660;
     self->mJoinReply = *reply;
     switch (reply->result) {
@@ -553,7 +553,7 @@ void MsConnect::OnJoin(MsConnect* self, MsJoinReplyData* reply) {
     }
 }
 
-void MsConnect::On2012(MsConnect* self, Ms2012ReplyData* reply) {
+void MsConnect::On2012(MsConnect* self, const Ms2012ReplyData* reply) {
     self->m2012Reply = *reply;
     if (reply->result == 0) {
         self->mJoinResult = 1;
@@ -791,7 +791,7 @@ void MsConnect::StateRejoin() {
     mState = 36;
 }
 
-void MsConnect::OnRejoin(MsConnect* self, MsJoinReplyData* reply) {
+void MsConnect::OnRejoin(MsConnect* self, const MsJoinReplyData* reply) {
     switch (reply->result) {
     case 0:
         if (self->mErrorFrame) {
@@ -853,7 +853,7 @@ void MsConnect::StateRelogin() {
     mState = 41;
 }
 
-void MsConnect::OnRelogin(MsConnect* self, MsLoginReplyData* reply) {
+void MsConnect::OnRelogin(MsConnect* self, const MsLoginReplyData* reply) {
     if (reply->result == 0 && reply->status == 1) {
         self->mSocket->OnError(0x419);
     } else if (reply->result == 0 || reply->result == 23) {
