@@ -340,16 +340,54 @@ public:
     /* 0x30 */ Color mTevColor1;
 };
 
-// Placeholder: the real base is TFHSubstNodeMaterial.
-class TFHSubstNodeMaterialStandard : public TFHSubstNodeModel {
+// An environment map texture of a standard material.
+struct TFHTexBinding {
+    /* 0x0 */ TFHSubstNodeTexture* mTex;
+    /* 0x4 */ u32 mImage;
+};
+
+// The substance of a standard material (unk_80045260): up to eight texture
+// slots, the rasterized color, an environment map and a specular light,
+// built into TEV stages. Texture channels are 0-7 (slots), 8 (specular
+// map), 9 (environment map) and 10.
+class TFHSubstNodeMaterialStandard : public TFHSubstNodeMaterial {
 public:
     TFHSubstNodeMaterialStandard(TFHNodeMaterialStandard* node, u32* heap, TFHModelSubstance* owner);
     virtual ~TFHSubstNodeMaterialStandard();
-    virtual u32 GetId();
     virtual void Update();
+    virtual void Vfunc14(TFHModelSubstance* model);
+    virtual void Vfunc18(TFHSubstLink* link);
+    virtual void Vfunc1C(TFHModelSubstance* model, u32 id);
+    virtual void Vfunc24();
+    virtual void SetTextureIndex(int index, u32 value);
+    virtual void Vfunc2C(u32 value);
+    virtual void Vfunc30(u32 value);
+    virtual void GetTextureTiling(int index, Vec2& out);
+    virtual void SetTextureTiling(int index, const Vec2& value);
+    virtual void GetTextureOffset(int index, Vec2& out);
+    virtual void SetTextureOffset(int index, const Vec2& value);
+    virtual void SetTextureRotation(int index, f32 value);
+    virtual void SetColorA(int index, u8 value);
+    virtual void SetColorR(int index, u8 value);
+    virtual void SetColorG(int index, u8 value);
+    virtual void SetColorB(int index, u8 value);
+    virtual bool IsDrawable();
+    virtual void SetupTev(TFHTevState* state);
     static void CalcSize(u32* size, TFHNodeMaterialStandard* node);
 
-    /* 0x0C */ u8 _0C[0x3C - 0xC];
+    TFHNodeMaterialStandard* GetNode() const {
+        return (TFHNodeMaterialStandard*)mNode;
+    }
+    TFHUVXform* GetUV(int index);
+    const TFHUVXform* GetUV(int index) const;
+    Color* GetColor(int index);
+
+    /* 0x24 */ Color mDiffuse;
+    /* 0x28 */ u8* mBlock; // the textures below, carved from the load heap
+    /* 0x2C */ TFHExTexture* mSlots;
+    /* 0x30 */ TFHExTexture* mLayerA; // the specular map
+    /* 0x34 */ TFHTexBinding* mTexB;  // the environment map
+    /* 0x38 */ TFHExTexture* mLayerC;
 };
 
 class TFHSubstNodeObject : public TFHSubstNodeModel {

@@ -122,7 +122,7 @@ struct TFHTexRef {
 
 // A texture's UV transform (0x18 bytes; 0x15 bytes in the file).
 struct TFHTexXform {
-    /* 0x00 */ u8 m00;
+    /* 0x00 */ u8 mTexCoord;
     /* 0x04 */ Vec2 mTiling;
     /* 0x0C */ Vec2 mOffset;
     /* 0x14 */ f32 mRotation;
@@ -137,7 +137,7 @@ struct TFHTexLayer {
 // One texture slot of a standard material.
 struct TFHTexSlot {
     /* 0x00 */ TFHTexRef mTex;
-    /* 0x08 */ u32 m08;
+    /* 0x08 */ u32 mBlend; // TEV mode, via gTFHBlendModes (unk_80036870)
     /* 0x0C */ TFHTexXform mXform;
 };
 
@@ -147,17 +147,17 @@ public:
     virtual ~TFHNodeMaterialStandard();
     TFH_NODE_METHODS
 
-    /* 0x14 */ u32 m14;
-    /* 0x18 */ u32 m18;
-    /* 0x1C */ u32 mWordCount;
-    /* 0x20 */ u32* mWords;
-    /* 0x24 */ u32 m24;
-    /* 0x28 */ u32 m28;
+    /* 0x14 */ Color mTevColor;
+    /* 0x18 */ Color mDiffuse;
+    /* 0x1C */ u32 mAmbCount;  // ambient colors (one per variant)
+    /* 0x20 */ Color* mAmbColors;
+    /* 0x24 */ Color mSpecular;
+    /* 0x28 */ f32 mSpecRange;
     /* 0x2C */ s8 mHasLayerA;
     /* 0x2D */ s8 mHasLayerC;
-    /* 0x2E */ s8 m2E;
-    /* 0x2F */ s8 m2F;
-    /* 0x30 */ u8 mHasTexB;
+    /* 0x2E */ s8 mLit;
+    /* 0x2F */ s8 mVertexColor;
+    /* 0x30 */ u8 mHasTexB; // also the environment map's strength
     /* 0x31 */ u8 mSlotCount;
     /* 0x34 */ u8* mBlock; // slots and layers, carved from the load heap
     /* 0x38 */ TFHTexSlot* mSlots;

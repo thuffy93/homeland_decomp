@@ -1168,7 +1168,7 @@ game/TFHFCurveTransformVisibility.cpp:
 game/unk_80036870.cpp:
 	.text       start:0x80036870 end:0x80039F94
 	.ctors      start:0x800E269C end:0x800E26A0
-	.rodata     start:0x800F4DE0 end:0x800F4E50
+	.rodata     start:0x800F4DE0 end:0x800F4E60
 	.data       start:0x80170380 end:0x80171420 align:32
 	.bss        start:0x80460BF8 end:0x804869E8
 	.sdata      start:0x804D6238 end:0x804D6240

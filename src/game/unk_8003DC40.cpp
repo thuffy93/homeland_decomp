@@ -10,7 +10,7 @@ static void SkipTexRef(u32* size, DataStream* stream);
 static void SkipTexXform(u32* size, DataStream* stream);
 
 TFHNodeMaterialStandard::TFHNodeMaterialStandard()
-    : mWords(0), mBlock(0), mSlots(0), mLayerA(0), mTexB(0), mLayerC(0) {}
+    : mAmbColors(0), mBlock(0), mSlots(0), mLayerA(0), mTexB(0), mLayerC(0) {}
 
 TFHNodeMaterialStandard::~TFHNodeMaterialStandard() {
     if (mBlock != 0) {
@@ -33,20 +33,20 @@ TFHNodeMaterialStandard::~TFHNodeMaterialStandard() {
 
 void TFHNodeMaterialStandard::Load(DataStream* stream, u32* heap) {
     TFHNodeMaterial::Load(stream, heap);
-    stream->Read(&m14, 4);
-    stream->Read(&m18, 4);
-    stream->Read(&m24, 4);
-    stream->Read(&m28, 4);
+    stream->Read(&mTevColor, 4);
+    stream->Read(&mDiffuse, 4);
+    stream->Read(&mSpecular, 4);
+    stream->Read(&mSpecRange, 4);
     stream->Read(&mHasTexB, 1);
-    stream->Read(&mWordCount, 4);
+    stream->Read(&mAmbCount, 4);
     stream->Read(&mSlotCount, 1);
     stream->Read(&mHasLayerA, 1);
     stream->Read(&mHasLayerC, 1);
-    stream->Read(&m2E, 1);
-    stream->Read(&m2F, 1);
-    mWords = (u32*)*heap;
-    *heap += (mWordCount * 4 + 3) & ~3;
-    stream->Read(mWords, mWordCount * 4);
+    stream->Read(&mLit, 1);
+    stream->Read(&mVertexColor, 1);
+    mAmbColors = (Color*)*heap;
+    *heap += (mAmbCount * 4 + 3) & ~3;
+    stream->Read(mAmbColors, mAmbCount * 4);
     u32 offA;
     u32 offB;
     u32 offC;
@@ -70,7 +70,7 @@ void TFHNodeMaterialStandard::Load(DataStream* stream, u32* heap) {
             mSlots = (TFHTexSlot*)mBlock;
             for (u8 i = 0; i < mSlotCount; i++) {
                 LoadTexRef(stream, heap, &mSlots[i].mTex.mRef, &mSlots[i].mTex.m4);
-                stream->Read(&mSlots[i].m08, 4);
+                stream->Read(&mSlots[i].mBlend, 4);
                 LoadTexXform(stream, heap, &mSlots[i].mXform);
             }
         }
@@ -160,7 +160,7 @@ static void LoadTexRef(DataStream* stream, u32* heap, TFHReference** ref, u32* v
 }
 
 static void LoadTexXform(DataStream* stream, u32* heap, TFHTexXform* xform) {
-    stream->Read(&xform->m00, 1);
+    stream->Read(&xform->mTexCoord, 1);
     stream->Read(&xform->mTiling, 8);
     stream->Read(&xform->mOffset, 8);
     stream->Read(&xform->mRotation, 4);
