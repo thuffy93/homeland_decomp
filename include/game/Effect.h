@@ -171,7 +171,9 @@ struct EffectStdSpec {
     /* 0x06 */ s16 unk6;
     /* 0x08 */ EffectScale mPos;
     /* 0x14 */ EffectScale mScale;
-    /* 0x20 */ u32 unk20;
+    /* 0x20 */ u8 mVariant;
+    /* 0x21 */ u8 unk21;
+    /* 0x22 */ u16 unk22;
 };
 
 class EffectStd : public Effect {

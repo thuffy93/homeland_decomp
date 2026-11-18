@@ -213,6 +213,7 @@ public:
     f32 WalkSpeed(int a);                       // fn_3_87460 (placeholder)
     void SnapToGround();                        // fn_3_20E18 (placeholder)
     f32 GroundHeight();                         // fn_3_20F44 (placeholder)
+    f32 CenterHeight();                         // fn_3_21258 (placeholder)
     void PlayLoopMotion(int motion);            // fn_3_20D28 (placeholder)
     f32 GroundY();                              // fn_3_211B8 (placeholder)
     void ResetModel();                          // fn_3_216C4 (placeholder)
