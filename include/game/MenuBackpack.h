@@ -7,6 +7,8 @@
 #include "game/RelMenu.h"
 #include "game/Item.h"
 
+extern "C" long labs(long n);
+
 class MyBackpackObserver;
 
 // The items in a backpack (main list at Backpack+0x18).
