@@ -14,6 +14,8 @@
 extern s8 gKtieCol; // lbl_804D7632
 extern s8 gKtieRow; // lbl_804D7633
 extern int gKtieKana; // lbl_804D7624: 1 while entering kana
+extern s8 gKtieOptions[4];
+extern int gKtieDefaultMode;
 // Per-mode settings (unk_8001BC04's .data, initially -1).
 extern int gKtieModeConfig[3];
 
@@ -25,7 +27,9 @@ public:
     virtual bool IsReady();
     // The character (SJIS) at position index of the reel at (col, row).
     virtual u16 GetChar(s8 col, s8 row, s8 index) = 0;
-    virtual void Input(s8 col, s8 row, s8 index);
+    // GetChar with a following (han)dakuten mark applied to the previous
+    // character.
+    virtual u16 ComposeChar(s8 col, s8 row, s8 index);
     virtual const char* GetString(s8 col, s8 row, s8 index);
     virtual int GetReelLength() = 0;
     virtual int GetReelWidth() = 0;
@@ -57,6 +61,16 @@ public:
     KtieEditorKatakana();
     virtual bool IsReady();
     virtual const char* const* GetReel(s8 row, s8 col);
+};
+
+class KtieEditorAlphabetL : public KtieEditor {
+public:
+    KtieEditorAlphabetL();
+    virtual u16 GetChar(s8 col, s8 row, s8 index);
+    // The shifted character.
+    virtual u16 ComposeChar(s8 col, s8 row, s8 index);
+    virtual int GetReelLength();
+    virtual int GetReelWidth();
 };
 
 #endif
