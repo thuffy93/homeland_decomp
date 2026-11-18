@@ -18,7 +18,7 @@ f32 fn_80008F34(const Vec3* from, const Vec3* to);            // angle from one 
 void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);  // move along an angle
 }
 f32 NormalizeAngle(f32 angle);
-f32 CreatureDistance(CCreature* a, CCreature* b); // fn_3_86090 (placeholder)
+f32 ReachDistance(CCreature* a, CCreature* b); // fn_3_86090; distance between the creatures' edges? (placeholder)
 extern const char* const gMsgHighJumpKick;      // placeholder name
 
 static const u32 sUnk[6] = {0, 0, 6, 0, 0xEBEBEBE6, 0x10101010};
@@ -119,7 +119,7 @@ void MotionStateCCFeatHighJumpKick::Update(CCreature* owner) {
     case 1: {
         int remain = mHitAt - mFrame;
         CCreature* target = FindCreature(mTargets[1].mId);
-        f32 dist = CreatureDistance(owner, target);
+        f32 dist = ReachDistance(owner, target);
         f32 dir;
         f32 a;
         AngleBetween(&a, owner, target);
@@ -210,7 +210,7 @@ void MotionStateCCFeatHighJumpKick::Exit(CCreature* owner) {
 }
 
 int MotionStateCCFeatHighJumpKick::GetHitFrame(CCreature* owner, CCreature* target) {
-    s16 n = (f32)ceil(CreatureDistance(owner, target) / 3.75f);
+    s16 n = (f32)ceil(ReachDistance(owner, target) / 3.75f);
     return (s16)(MaxS16(MinS16(n, 6), 1) + 0x24);
 }
 
