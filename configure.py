@@ -983,7 +983,7 @@ config.libs += [
             Object(Matching, "game/unk_80026FA8.cpp"),
             Object(Matching, "game/unk_80027274.cpp"),
             Object(Matching, "game/unk_80027654.cpp"),
-            Object(NonMatching, "game/unk_80027B98.cpp"),
+            Object(Matching, "game/unk_80027B98.cpp"),
             Object(Matching, "game/unk_80027FC0.cpp"),
             Object(Matching, "game/unk_80028354.cpp"),
             Object(NonMatching, "game/unk_8002843C.cpp"),

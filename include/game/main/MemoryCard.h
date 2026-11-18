@@ -85,6 +85,24 @@ public:
     /* 0x2C */ Callback mCallback;
 };
 
+// Asks twice whether to format the card, then formats it (unk_80027B98).
+class MemoryCardStateFormat : public MemoryCardState {
+public:
+    // The result: 0 (formatted, or cancelled at the second question) or -6
+    // (cancelled at the first).
+    typedef void (*Callback)(int result);
+
+    MemoryCardStateFormat(Callback callback);
+    virtual void Update();
+
+    static int OnConfirm(void* user, int choice);
+    static int OnReconfirm(void* user, int choice);
+    void ShowResult(int result);
+    static void OnResultClosed(void*);
+
+    /* 0x08 */ Callback mCallback;
+};
+
 // Deletes a file (unk_80026FA8).
 class MemoryCardStateRemove : public MemoryCardState {
 public:
