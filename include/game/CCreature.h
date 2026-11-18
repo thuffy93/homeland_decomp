@@ -258,6 +258,18 @@ public:
     void SnapToGround();                        // fn_3_20E18 (placeholder)
     f32 GroundHeight();                         // fn_3_20F44 (placeholder)
     f32 CenterHeight();                         // fn_3_21258 (placeholder)
+    // Stats (Creature_2.cpp; placeholders). The Base* getters exclude
+    // equipment and effects.
+    int GetMaxHp();          // fn_3_85544
+    int GetMaxPower();       // fn_3_85FC4
+    u8 GetForce();           // fn_3_85740
+    u8 GetAgility();         // fn_3_857F8
+    u8 GetMind();            // fn_3_85894
+    u8 GetBaseForce();       // fn_3_85930
+    u8 GetBaseAgility();     // fn_3_859E0
+    u8 GetBaseMind();        // fn_3_85A60
+    int GetAttack(int hand); // fn_3_85AE0
+    int GetDefense();        // fn_3_85D18
     void ShowFieldReflect(int kind, int frame); // fn_3_20380 (placeholder)
     void EndFieldReflect();                     // fn_3_24938 (placeholder)
     u8 FieldCheckA();                           // fn_3_201E0 (placeholder)
@@ -282,7 +294,9 @@ public:
     /* 0x008 */ f32 mRadius; // placeholder
     /* 0x00C */ u8 unkC[2];
     /* 0x00E */ s16 mHp; // placeholder
-    /* 0x010 */ u8 unk10[0x11];
+    /* 0x010 */ u8 unk10[0xA];
+    /* 0x01A */ s16 mPower; // placeholder
+    /* 0x01C */ u8 unk1C[5];
     /* 0x021 */ u8 mFlags21; // 0x10: cleared while warping in (placeholder)
     /* 0x022 */ u8 mFlags22; // 0x04: cleared while warping in (placeholder)
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
