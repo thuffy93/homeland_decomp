@@ -111,6 +111,27 @@ public:
     /* 0x40 */ u8 _40[0x5C - 0x40];
 };
 
+// A row/column frame that scrolls through more items than it shows
+// (unk_8000F21C).
+class MenuFrameScroll : public MenuFrameRowCol {
+public:
+    MenuFrameScroll(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy) {
+        Init(pos, grid, menu, strategy);
+    }
+    virtual ~MenuFrameScroll();
+    virtual void Draw();
+    virtual void SetCursor(int cursor);
+    virtual int Input(PlayerPad* pad);
+    virtual void Vfunc24();
+    virtual void Vfunc2C();
+    virtual void Vfunc30();
+    virtual void Vfunc34();
+
+    void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
+
+    /* 0x5C */ u8 _5C[0x68 - 0x5C];
+};
+
 // The items of a shortcut menu: a grid plus its entries.
 struct MenuShortcutDesc : MenuGrid {
     /* 0x0C */ void* mItems;
@@ -352,6 +373,18 @@ public:
              const s8* enabled);
     virtual ~MenuGray() {}
     virtual int GetResult() { return mStrategy.mResult; }
+
+    /* 0x10 */ Strategy mStrategy;
+};
+
+// A fixed list menu that scrolls (unk_80014AE4).
+class MenuScroll : public Menu {
+public:
+    typedef TMenuStrategyFix<void, MenuScroll> Strategy;
+    typedef TMenuFixDesc<void, MenuScroll> Desc;
+
+    MenuScroll(const MenuPoint& pos, void* user, MenuStack* stack, const Desc* desc);
+    virtual ~MenuScroll() {}
 
     /* 0x10 */ Strategy mStrategy;
 };
