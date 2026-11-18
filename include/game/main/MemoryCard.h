@@ -14,13 +14,12 @@ extern s32 lbl_804D79B8; // its channel
 void fn_80025650(int chan);
 int fn_80025660(void); // -1 while busy, else the result
 int fn_80025834(const char* fileName);
+// unk_8002327C: whether a file belongs to this game.
+u8 fn_80023E78(const char* company, const char* gameName);
 }
 
 class MemoryCardState {
 public:
-    // The result: 0 or a CARD error code (negative).
-    typedef void (*Callback)(int result);
-
     // The state buffer (unk_800265A4).
     static void* operator new(unsigned long size);
     static void operator delete(void* p);
@@ -30,16 +29,43 @@ public:
 
     /* 0x04 */ int mStep; // 0: waiting for the card
     /* 0x08 */ char mFileName[0x20];
-    /* 0x28 */ Callback mCallback;
 };
 
 // Deletes a file (unk_80026FA8).
 class MemoryCardStateRemove : public MemoryCardState {
 public:
+    // The result: 0 or a CARD error code (negative).
+    typedef void (*Callback)(int result);
+
     MemoryCardStateRemove(int chan, const char* fileName, Callback callback);
     virtual void Update();
 
     void Remove();
+
+    /* 0x28 */ Callback mCallback;
+};
+
+// A file found on the card.
+struct MemoryCardFile {
+    /* 0x00 */ char mName[0x20];
+    /* 0x20 */ s64 mTime;
+};
+
+// Lists this game's files whose names start with (or, if exact, are) the
+// given name (unk_80026C24).
+class MemoryCardStateFind : public MemoryCardState {
+public:
+    typedef void (*Callback)(int result, MemoryCardFile* files, int count);
+
+    MemoryCardStateFind(int chan, const char* fileName, Callback callback, int exact);
+    virtual void Update();
+
+    void Find();
+
+    /* 0x028 */ int mExact;
+    /* 0x02C */ int mCount;
+    /* 0x030 */ MemoryCardFile mFiles[10];
+    /* 0x1C0 */ Callback mCallback;
 };
 
 #endif
