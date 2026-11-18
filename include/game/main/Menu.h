@@ -465,6 +465,49 @@ public:
     /* 0x10 */ MenuScrollVariableStrategy mStrategy;
 };
 
+// A menu whose items each switch between values with left/right
+// (unk_80014334); everything is done through the description's callbacks.
+class MenuSwitch : public Menu {
+public:
+    class Strategy : public MenuStrategy {
+    public:
+        Strategy(MenuSwitch* menu) : mMenu(menu) {}
+
+        virtual int Input(int sel, PlayerPad* pad);
+        virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
+
+        /* 0x08 */ MenuSwitch* mMenu;
+    };
+
+    // dir: 1 right, 2 right with the stick, 3 left, 4 left with the stick.
+    typedef void (*SwitchHandler)(MenuSwitch* menu, void* user, int sel, u32 dir);
+    typedef void (*DrawHandler)(MenuSwitch* menu, void* user, int index, const MenuPoint& pos);
+    typedef int (*ConfirmHandler)(MenuSwitch* menu, void* user, int sel);
+    typedef int (*CancelHandler)(MenuSwitch* menu, void* user);
+    struct Desc {
+        /* 0x00 */ MenuGrid mGrid;
+        /* 0x0C */ SwitchHandler mSwitch;
+        /* 0x10 */ DrawHandler mDraw;
+        /* 0x14 */ ConfirmHandler mConfirm;
+        /* 0x18 */ CancelHandler mCancel;
+    };
+
+    MenuSwitch(const MenuPoint& pos, void* user, MenuStack* stack, const Desc* desc,
+               void (*onClose)(MenuSwitch*), const u8* enabled);
+    MenuSwitch(MenuStack* stack);
+    virtual ~MenuSwitch();
+
+    // Sets up the text drawing of an item (call from mDraw).
+    void BeginText() const;
+    u8 IsEnabled(int index);
+
+    /* 0x10 */ void* mUser;
+    /* 0x14 */ Strategy mStrategy;
+    /* 0x20 */ Desc mDesc;
+    /* 0x3C */ void (*mOnClose)(MenuSwitch* menu);
+    /* 0x40 */ const u8* mEnabled;
+};
+
 // Called with the choice of a yes/no menu: 0 cancelled, 1 yes, 2 no, 3
 // closed.
 typedef int (*MenuYesNoCallback)(void* user, int choice);

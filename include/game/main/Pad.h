@@ -7,9 +7,13 @@
 
 // Controller button state (0x28 bytes per port).
 struct PadStatus {
-    /* 0x00 */ u8 unk0[0x10];
-    /* 0x10 */ u32 mButtons;
-    /* 0x14 */ u8 unk14[0x14];
+    /* 0x00 */ u8 unk0[2];
+    /* 0x02 */ s8 mStickX;
+    /* 0x03 */ u8 unk3[9];
+    /* 0x0C */ u32 mPressed; // went down this frame
+    /* 0x10 */ u32 mButtons; // held
+    /* 0x14 */ u32 mRepeat;  // auto-repeating
+    /* 0x18 */ u8 unk18[0x10];
 };
 
 // A player's controller.
