@@ -18,6 +18,8 @@
 #
 # usage: tools/share_unit.py StateCCPEscaped [--modules alone client]
 #                            [--status Matching|NonMatching] [--no-rename]
+#        tools/share_unit.py unk_0130C4 --local [--modules client]
+#   (--local: a one-module unit whose source is src/<module>/<unit>.cpp)
 import argparse, json, re, subprocess, sys
 from pathlib import Path
 
@@ -95,7 +97,7 @@ def extern_renames(orig, new, ren):
     return out
 
 
-def set_config(unit, modules, status):
+def set_config(unit, modules, status, local=False):
     p = ROOT / 'configure.py'
     s = p.read_text()
     for mod in modules:
@@ -104,7 +106,8 @@ def set_config(unit, modules, status):
         if not m:
             sys.exit(f'{mod}/{unit}.cpp not in configure.py')
         st = status or m.group(1)
-        s = s[:m.start()] + f'Object({st}, "{mod}/{unit}.cpp", source="shared/{unit}.cpp")' + s[m.end():]
+        src = '' if local else f', source="shared/{unit}.cpp"'
+        s = s[:m.start()] + f'Object({st}, "{mod}/{unit}.cpp"{src})' + s[m.end():]
     p.write_text(s)
 
 
@@ -183,10 +186,17 @@ def main():
     ap.add_argument('--modules', nargs='+', default=['alone', 'client'])
     ap.add_argument('--status', choices=['Matching', 'NonMatching'])
     ap.add_argument('--no-rename', action='store_true')
+    ap.add_argument('--local', action='store_true',
+                    help='one module, source in src/<module>/<unit>.cpp (not shared)')
     a = ap.parse_args()
-    if not (ROOT / f'src/shared/{a.unit}.cpp').exists():
+    if a.local:
+        if len(a.modules) != 1:
+            a.modules = ['client']
+        if not (ROOT / f'src/{a.modules[0]}/{a.unit}.cpp').exists():
+            sys.exit(f'write src/{a.modules[0]}/{a.unit}.cpp first')
+    elif not (ROOT / f'src/shared/{a.unit}.cpp').exists():
         sys.exit(f'write src/shared/{a.unit}.cpp first')
-    set_config(a.unit, a.modules, a.status)
+    set_config(a.unit, a.modules, a.status, a.local)
     run(['python3', 'configure.py'])
     r = run(['ninja'] + [f'build/GHEE91/src/{m}/{a.unit}.o' for m in a.modules])
     if r.returncode:
