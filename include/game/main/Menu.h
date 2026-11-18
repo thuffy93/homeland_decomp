@@ -239,40 +239,49 @@ public:
         mCancel = desc->mCancel;
     }
 
-    virtual int Input(int sel, PlayerPad* pad) {
-        if (PadConfirmHeld(pad)) {
-            mResult = sel;
-            fn_80029D18(0x10);
-            if (mItems[sel].mHandler) {
-                return mItems[sel].mHandler(mUser, mMenu, sel);
-            }
-            return 3;
-        }
-        if (PadCancelHeld(pad)) {
-            int result = mCancel ? mCancel(mUser, mMenu) : 1;
-            if (result) {
-                fn_80029D18(3);
-            }
-            mResult = -1;
-            return result;
-        }
-        return 0;
-    }
-    virtual int Close() {
-        mResult = -3;
-        return mCancel ? mCancel(mUser, mMenu) : 1;
-    }
-    virtual void DrawItem(int index, const MenuPoint& pos) {
-        if (index >= 0) {
-            fn_8002DF28(pos.x, pos.y, 0, mItems[index].mLabel);
-        }
-    }
+    virtual int Input(int sel, PlayerPad* pad);
+    virtual int Close();
+    virtual void DrawItem(int index, const MenuPoint& pos);
 
     /* 0x08 */ M* mMenu;
     /* 0x0C */ T* mUser;
     /* 0x10 */ const Item* mItems;
     /* 0x14 */ CancelHandler mCancel;
 };
+
+template <class T, class M>
+int TMenuStrategyFix<T, M>::Input(int sel, PlayerPad* pad) {
+    if (PadConfirmHeld(pad)) {
+        mResult = sel;
+        fn_80029D18(0x10);
+        if (mItems[sel].mHandler) {
+            return mItems[sel].mHandler(mUser, mMenu, sel);
+        }
+        return 3;
+    }
+    if (PadCancelHeld(pad)) {
+        int result = mCancel ? mCancel(mUser, mMenu) : 1;
+        if (result) {
+            fn_80029D18(3);
+        }
+        mResult = -1;
+        return result;
+    }
+    return 0;
+}
+
+template <class T, class M>
+int TMenuStrategyFix<T, M>::Close() {
+    mResult = -3;
+    return mCancel ? mCancel(mUser, mMenu) : 1;
+}
+
+template <class T, class M>
+void TMenuStrategyFix<T, M>::DrawItem(int index, const MenuPoint& pos) {
+    if (index >= 0) {
+        fn_8002DF28(pos.x, pos.y, 0, mItems[index].mLabel);
+    }
+}
 
 // The description of a fixed list menu: its grid, items and cancel handler.
 template <class T, class M>
@@ -289,6 +298,59 @@ public:
 
     MenuFix(const MenuPoint& pos, void* user, MenuStack* stack, const Desc* desc);
     virtual ~MenuFix() {}
+    virtual int GetResult() { return mStrategy.mResult; }
+
+    /* 0x10 */ Strategy mStrategy;
+};
+
+// Text colors (unk_8002D31C).
+extern TextColor lbl_804D5C8C; // normal
+extern TextColor lbl_804D5CA4; // greyed out
+
+extern "C" void GXSetChanMatColor(u32 chan, TextColor color);
+
+// A fixed list whose items can be greyed out: mEnabled[i] == 0 disables
+// item i.
+template <class T, class M>
+class TMenuStrategyGray : public TMenuStrategyFix<T, M> {
+public:
+    TMenuStrategyGray(M* menu, T* user, const TMenuFixDesc<T, M>* desc, const s8* enabled)
+        : TMenuStrategyFix<T, M>(menu, user, desc) {
+        mEnabled = enabled;
+    }
+
+    virtual int Input(int sel, PlayerPad* pad);
+    virtual void DrawItem(int index, const MenuPoint& pos);
+
+    /* 0x18 */ const s8* mEnabled;
+};
+
+template <class T, class M>
+int TMenuStrategyGray<T, M>::Input(int sel, PlayerPad* pad) {
+    if (PadConfirmHeld(pad) && !mEnabled[sel]) {
+        fn_80029D18(0x12);
+        return 0;
+    }
+    return TMenuStrategyFix<T, M>::Input(sel, pad);
+}
+
+template <class T, class M>
+void TMenuStrategyGray<T, M>::DrawItem(int index, const MenuPoint& pos) {
+    if (index >= 0) {
+        GXSetChanMatColor(4, mEnabled[index] ? lbl_804D5C8C : lbl_804D5CA4);
+        fn_8002DF28(pos.x, pos.y, 0, this->mItems[index].mLabel);
+    }
+}
+
+// A fixed list menu with greyed-out items (unk_80013DF0).
+class MenuGray : public Menu {
+public:
+    typedef TMenuStrategyGray<void, MenuGray> Strategy;
+    typedef TMenuFixDesc<void, MenuGray> Desc;
+
+    MenuGray(const MenuPoint& pos, void* user, MenuStack* stack, const Desc* desc,
+             const s8* enabled);
+    virtual ~MenuGray() {}
     virtual int GetResult() { return mStrategy.mResult; }
 
     /* 0x10 */ Strategy mStrategy;
