@@ -1,6 +1,6 @@
 // Pooled items (alone and client).
-// NONMATCHING: the constructor and CanUse differ only in prologue/epilogue
-// scheduling (one load placed before/after the LR save or restore).
+// NONMATCHING: the constructor (99.4%: the epilogue reloads the link
+// register before restoring r31 and r30 in the original).
 #include "game/Item.h"
 
 extern "C" u16 fn_800197F8(CellArray* pool, void* p); // the cell's ID (main.dol), placeholder
@@ -25,7 +25,7 @@ void CItem::operator delete(void* p) {
     pool->Free(pool->IndexOf(p));
 }
 
-u8 CItem::CanUse(const ItemUse* use) {
+u8 CItem::CanUse(const ItemUse* use) const {
     u8 state = mState;
     if (state & 2) {
         return 0;

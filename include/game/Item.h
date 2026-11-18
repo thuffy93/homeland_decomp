@@ -22,7 +22,7 @@ public:
     /* 0x8 */ int unk8;
     /* 0xC */ // vtable
     virtual const char* GetName(); // slot 0x08
-    virtual u8 IsFlag0();          // slot 0x0C: mFlags & 1
+    virtual u8 IsFlag0() const;    // slot 0x0C: mFlags & 1
     // No destructor: CItem's virtual destructor is the next slot (0x10).
 };
 
@@ -37,7 +37,7 @@ class CItem : public Item {
 public:
     CItem(u16 netId, int id);
     virtual ~CItem();
-    virtual u8 CanUse(const ItemUse* use); // slot 0x14
+    virtual u8 CanUse(const ItemUse* use) const; // slot 0x14
     static void* operator new(u32 size);
     static void operator delete(void* p);
 
