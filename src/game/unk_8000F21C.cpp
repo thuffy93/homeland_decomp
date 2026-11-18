@@ -87,7 +87,7 @@ int MenuFrameScroll::Input(PlayerPad* pad) {
     if (mMoveTimer != 0) {
         mMoveTimer--;
     }
-    UpdateScroll();
+    fn_8000F920(this);
     int row;
     int col;
     u8 moved = false;
@@ -183,22 +183,22 @@ int MenuFrameScroll::Input(PlayerPad* pad) {
     return mStrategy ? mStrategy->Input(mCursor, pad) : 0;
 }
 
-void MenuFrameScroll::UpdateScroll() {
-    if (!m56) {
+void fn_8000F920(MenuFrameScroll* frame) {
+    if (!frame->m56) {
         return;
     }
-    if (0.0f == mScrollY) {
+    if (0.0f == frame->mScrollY) {
         return;
     }
-    if (mScrollY < 0.0f) {
-        mScrollY += mScrollStep;
-        if (mScrollY >= 0.0f) {
-            mScrollY = 0.0f;
+    if (frame->mScrollY < 0.0f) {
+        frame->mScrollY += frame->mScrollStep;
+        if (frame->mScrollY >= 0.0f) {
+            frame->mScrollY = 0.0f;
         }
     } else {
-        mScrollY -= mScrollStep;
-        if (mScrollY <= 0.0f) {
-            mScrollY = 0.0f;
+        frame->mScrollY -= frame->mScrollStep;
+        if (frame->mScrollY <= 0.0f) {
+            frame->mScrollY = 0.0f;
         }
     }
 }

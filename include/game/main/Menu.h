@@ -181,8 +181,6 @@ public:
     virtual void DrawCursor();
 
     void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
-    // Moves mScrollY back to 0 by mScrollStep.
-    void UpdateScroll();
 
     /* 0x5C */ s16 mLines;      // rows of items in all
     /* 0x5E */ s16 mTop;        // first row shown
@@ -190,9 +188,11 @@ public:
     /* 0x64 */ f32 mScrollStep; // smooth scrolling speed
 };
 
+// The REL code calls these by their address names.
 extern "C" {
-// Whether a scrolling frame has rows out of view (the REL code calls it by
-// this name).
+// Moves mScrollY back to 0 by mScrollStep.
+void fn_8000F920(MenuFrameScroll* frame);
+// Whether a scrolling frame has rows out of view.
 bool fn_8000FA7C(MenuFrameScroll* frame);
 }
 
