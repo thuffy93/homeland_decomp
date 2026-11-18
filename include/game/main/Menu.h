@@ -65,7 +65,7 @@ public:
     virtual void Update();
     virtual void Draw();
     virtual bool IsVisible() const;
-    virtual void Vfunc18();
+    virtual void SetCursor(int cursor);
     virtual void Vfunc1C();
     // Reacts to the pad: 0 nothing, 1 close, 2 back, 3 chosen.
     virtual int Input(PlayerPad* pad);
@@ -75,7 +75,10 @@ public:
     /* 0x20 */ int m20;
     /* 0x24 */ int m24;
     /* 0x28 */ int mPadMode;
-    /* 0x2C */ u8 _2C[0x3E - 0x2C];
+    /* 0x2C */ u8 _2C[0x32 - 0x2C];
+    /* 0x32 */ u16 mFontSize;
+    /* 0x34 */ s16 mCursor;
+    /* 0x36 */ u8 _36[0x3E - 0x36];
     /* 0x3E */ u16 mFrameFlags; // 1: focused
 };
 
@@ -207,6 +210,45 @@ public:
 
     /* 0x10 */ MenuStrategyShortcut mStrategy;
     /* 0x30 */ u8 m30;
+};
+
+// Called with the choice of a yes/no menu: 0 cancelled, 1 yes, 2 no, 3
+// closed.
+typedef bool (*MenuYesNoCallback)(void* user, int choice);
+
+// A yes/no menu (unk_800161CC), optionally preceded by a series of pages of
+// text that "yes" steps through.
+class MenuYesNo : public Menu {
+public:
+    class Strategy : public MenuStrategy {
+    public:
+        virtual bool Input(int sel, PlayerPad* pad);
+        virtual void DrawItem(int index, const MenuPoint& pos);
+        virtual bool Close();
+
+        void Init(void* user, MenuYesNoCallback callback, u8 cancelable);
+        void Init(void* user, MenuYesNoCallback callback, u8 cancelable, MenuYesNo* menu,
+                  int count, const char** pages, u8 defaultYes);
+
+        /* 0x08 */ void* mUser;
+        /* 0x0C */ u8 mCancelable;
+        /* 0x10 */ MenuYesNoCallback mCallback;
+        /* 0x14 */ MenuYesNo* mMenu;
+        /* 0x18 */ const char** mPages;
+        /* 0x1C */ int mCount;
+        /* 0x20 */ u8 mDefaultYes;
+    };
+
+    MenuYesNo(const MenuPoint& pos, void* user, MenuStack* stack, MenuYesNoCallback callback,
+              u8 cancelable, u8 defaultYes);
+    MenuYesNo(const MenuPoint& pos, void* user, MenuStack* stack, MenuYesNoCallback callback,
+              int count, const char** pages, u8 cancelable, u8 defaultYes);
+    virtual ~MenuYesNo();
+
+    void SetText(const char* text);
+
+    /* 0x10 */ Strategy mStrategy;
+    /* 0x34 */ FrameText* mText;
 };
 
 // A menu of items laid out on a ring around a point (unk_800168CC). The REL

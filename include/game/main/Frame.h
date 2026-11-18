@@ -13,6 +13,7 @@
 #include "game/main/Pad.h"
 
 class Menu; // game/main/Menu.h
+struct MenuPoint;
 
 // A text color (passed by value).
 struct TextColor {
@@ -34,6 +35,8 @@ public:
     // Sets up the window (unk_8000A81C): at (x, y), or centered there.
     void Init(s16 x, s16 y, s16 id, u16 width, u16 height, int centered);
     void SetSize(u16 width, u16 height);
+    // Moves the window, keeping its size (fn_8000AA9C).
+    void Move(s16 x, s16 y);
     // Draws the window background.
     void BeginDraw();
     // Really FrameText::SetText(const char*) (unk_8000B738); the REL code
@@ -140,7 +143,8 @@ public:
 
     // Confirm chooses sel, cancel gives -1; true when either happened.
     virtual bool Input(int sel, PlayerPad* pad);
-    virtual void Vfunc0C(); // unk_8000DAF0
+    // Draws item index at pos (empty by default; unk_8000DAF0).
+    virtual void DrawItem(int index, const MenuPoint& pos);
     virtual bool Close();
 };
 
