@@ -133,6 +133,8 @@ public:
 // -1 when cancelled.
 class MenuStrategy {
 public:
+    MenuStrategy() { mResult = -2; }
+
     /* 0x0 */ int mResult;
     /* 0x4 */ // vtable (data members are declared first)
 

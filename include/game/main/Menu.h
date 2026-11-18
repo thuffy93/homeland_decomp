@@ -79,6 +79,58 @@ public:
     /* 0x3E */ u16 mFrameFlags; // 1: focused
 };
 
+// The grid of a row/column menu (12 bytes; often copied from .rodata).
+struct MenuGrid {
+    /* 0x0 */ u16 mCount;
+    /* 0x2 */ u16 mFontSize;
+    /* 0x4 */ u16 mWidth;
+    /* 0x6 */ u16 mHeight;
+    /* 0x8 */ s16 mRows;
+    /* 0xA */ s16 mCols;
+};
+
+// A row/column menu frame (unk_8000E38C).
+class MenuFrameRowCol : public MenuFrame {
+public:
+    MenuFrameRowCol() {}
+    MenuFrameRowCol(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy) {
+        Init(pos, grid, menu, strategy);
+    }
+    virtual ~MenuFrameRowCol();
+    virtual void Draw();
+    virtual int Input(PlayerPad* pad);
+    virtual void Vfunc24();
+    virtual void Vfunc28();
+    virtual void Vfunc2C();
+
+    void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
+
+    /* 0x40 */ u8 _40[0x5C - 0x40];
+};
+
+// The items of a shortcut menu: a grid plus its entries.
+struct MenuShortcutDesc : MenuGrid {
+    /* 0x0C */ void* mItems;
+    /* 0x10 */ void* mTable;
+    /* 0x14 */ void* mHandler;
+};
+
+// A row/column frame whose cursor jumps between items (unk_8000FBE4).
+class MenuFrameDiscrete : public MenuFrameRowCol {
+public:
+    MenuFrameDiscrete(const MenuPoint& pos, const MenuShortcutDesc* desc, Menu* menu,
+                      MenuStrategy* strategy) {
+        Init(pos, desc, menu, strategy);
+    }
+    virtual ~MenuFrameDiscrete();
+    virtual void Draw();
+    virtual int Input(PlayerPad* pad);
+
+    void Init(const MenuPoint& pos, const MenuShortcutDesc* desc, Menu* menu, MenuStrategy* strategy);
+
+    /* 0x5C */ u8 _5C[0x70 - 0x5C];
+};
+
 // The layout of a ring menu: its items around the ring, the callback run on
 // a choice and the ring's radius. The items are MenuItemRing objects
 // (unk_800111BC; not declared yet).
@@ -132,6 +184,29 @@ public:
     virtual ~Menu();
     virtual void Update();
     virtual bool Vfunc10();
+};
+
+// The pad handling of a shortcut menu (unk_80013120).
+class MenuStrategyShortcut : public MenuStrategy {
+public:
+    MenuStrategyShortcut(int count, void* table, Menu* menu, void* user, void* handler);
+
+    /* 0x08 */ int mCount;
+    /* 0x0C */ Menu* mMenu;
+    /* 0x10 */ void* mUser;
+    /* 0x14 */ void* mTable;
+    /* 0x18 */ u8 m18;
+    /* 0x1C */ void* mHandler;
+};
+
+// A menu of shortcuts (unk_80015FB8).
+class MenuShortcut : public Menu {
+public:
+    MenuShortcut(const MenuPoint& pos, void* user, MenuStack* stack, const MenuShortcutDesc* desc);
+    virtual ~MenuShortcut();
+
+    /* 0x10 */ MenuStrategyShortcut mStrategy;
+    /* 0x30 */ u8 m30;
 };
 
 // A menu of items laid out on a ring around a point (unk_800168CC). The REL
