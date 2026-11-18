@@ -322,7 +322,7 @@ public:
     virtual void V70();
     virtual u8 V74();
     virtual u8 V78();
-    virtual void V7C();
+    virtual CCreature* Resolve(int a); // slot 0x7C (placeholder)
     virtual void V80();
     virtual struct Camera* GetCamera(); // slot 0x84 (placeholder)
     virtual void V88();
