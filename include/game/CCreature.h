@@ -301,7 +301,7 @@ public:
     /* 0x054 */ // vtable
     virtual void V08();
     virtual void V0C();
-    virtual const void* GetName(); // slot 0x10 (placeholder)
+    virtual const char* GetName(); // slot 0x10 (placeholder)
     virtual u8 IsFriendOf(CCreature* other); // slot 0x14 (placeholder)
     virtual void V18();
     virtual void V1C();
