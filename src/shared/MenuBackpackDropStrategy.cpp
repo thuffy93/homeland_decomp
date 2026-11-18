@@ -6,7 +6,6 @@
 #include "game/MenuBackpack.h"
 #include "game/NetMsg.h"
 
-extern "C" Item* fn_3_1DD8(const ItemList* list, int index); // item by list position
 
 class MenuBackpackDropStrategy : public MenuBackpackStrategy {
 public:
@@ -47,7 +46,7 @@ MenuBackpackDropStrategy::MenuBackpackDropStrategy(Menu* menu, BackpackOwner* ow
 }
 
 bool MenuBackpackDropStrategy::CanChoose(int index) const {
-    return (fn_3_1DD8(&mOwner->mBackpack->mList, index)->mFlags >> 2) & 1;
+    return (ItemAt(&mOwner->mBackpack->mList, index)->mFlags >> 2) & 1;
 }
 
 // Tells the host which item to drop (-1: none).
@@ -66,7 +65,7 @@ int MenuBackpackDropStrategy::Choose(int index) {
         index = -1;
         netId = -1;
     } else {
-        netId = fn_3_1DD8(&mOwner->mBackpack->mList, index)->mNetId;
+        netId = ItemAt(&mOwner->mBackpack->mList, index)->mNetId;
     }
     SendDrop(mOwner->mId, index, netId);
     return 1;

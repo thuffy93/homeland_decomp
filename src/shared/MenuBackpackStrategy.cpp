@@ -8,7 +8,7 @@
 
 extern "C" {
 const char* fn_3_1538(u16 id);                       // an item's description
-Item* fn_3_1DD8(const ItemList* list, int index);    // item by list position
+
 int fn_3_1F1C(const ItemList* list, Item* item);     // list position of an item
 int fn_3_1FB8(const ItemList* list, int id, int a);  // position of an item ID
 u8 fn_3_2C5B0(BackpackOwner* owner, int* slot, Item* item); // equipped in slot
@@ -211,7 +211,7 @@ Item* MenuBackpackStrategy::GetItem(int index) const {
     if (fn_3_2D0CC(mOwner) && index >= MoneyIndex()) {
         index++;
     }
-    return fn_3_1DD8(&mOwner->mBackpack->mList, index);
+    return ItemAt(&mOwner->mBackpack->mList, index);
 }
 
 int MenuBackpackStrategy::Count() const {

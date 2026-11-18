@@ -17,6 +17,8 @@ struct ItemList {
     /* 0x5 */ u8 mCount;
 };
 
+Item* ItemAt(const ItemList* list, int index); // item by list position (Item.cpp)
+
 struct Backpack {
     /* 0x00 */ u8 _0[0x18];
     /* 0x18 */ ItemList mList;

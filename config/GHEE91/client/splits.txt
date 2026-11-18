@@ -1710,14 +1710,14 @@ client/MenuBackpackValuablesStrategy.cpp:
 	.bss        start:0x0004C6E8 end:0x0004C740
 
 client/MenuBackpackTeleTransportStrategy.cpp:
-	.text       start:0x00064750 end:0x00064B70
+	.text       start:0x00064750 end:0x00064B78
 	.ctors      start:0x000003E8 end:0x000003EC
 	.rodata     start:0x00036468 end:0x00036470
 	.data       start:0x000156A8 end:0x000157F0
 	.bss        start:0x0004C740 end:0x0004C798
 
 client/MenuItemKeeperValuablesStrategy.cpp:
-	.text       start:0x00064B70 end:0x000653D8
+	.text       start:0x00064B78 end:0x000653D8
 	.ctors      start:0x000003EC end:0x000003F0
 	.rodata     start:0x00036470 end:0x00036478
 	.data       start:0x000157F0 end:0x000158E8

@@ -2041,14 +2041,14 @@ alone/MenuBackpackValuablesStrategy.cpp:
 	.bss        start:0x00045890 end:0x000458E8
 
 alone/MenuBackpackTeleTransportStrategy.cpp:
-	.text       start:0x0007B0AC end:0x0007B4CC
+	.text       start:0x0007B0AC end:0x0007B4D4
 	.ctors      start:0x000004B4 end:0x000004B8
 	.rodata     start:0x00049F18 end:0x00049F20
 	.data       start:0x0001B8C0 end:0x0001BA08
 	.bss        start:0x000458E8 end:0x00045940
 
 alone/MenuItemKeeperValuablesStrategy.cpp:
-	.text       start:0x0007B4CC end:0x0007BD34
+	.text       start:0x0007B4D4 end:0x0007BD34
 	.ctors      start:0x000004B8 end:0x000004BC
 	.rodata     start:0x00049F20 end:0x00049F28
 	.data       start:0x0001BA08 end:0x0001BB00
