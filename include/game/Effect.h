@@ -320,13 +320,18 @@ public:
 };
 
 // A boomerang (EffectCCrShotBoomerang.cpp).
-class EffectCCrShotBoomerang : public EffectCCr {
+class EffectCCrShotBoomerang : public EffectCCrShot {
 public:
-    EffectCCrShotBoomerang(const EffectSpec* spec, CCreature* from, CCreature* to, int a);
+    EffectCCrShotBoomerang(const EffectSpec* spec, CCreature* from, CCreature* to, int joint);
+    virtual u8 Draw(void* scene);
+    virtual u8 IsDone();
+    static int TravelFrames(CCreature* from, CCreature* to);
     virtual ~EffectCCrShotBoomerang();
-    static int TravelFrames(CCreature* from, CCreature* to); // fn_3_98DBC (placeholder)
 
-    /* 0x30 */ u8 unk30[0x24];
+    /* 0x3C */ f32 mSpin;      // turn about its own axis
+    /* 0x40 */ f32 mSpeedOut;  // speed along the throw, in the throw's frame
+    /* 0x44 */ f32 mSpeedSide; // sideways speed of the curve
+    /* 0x48 */ Vec3 mTargetPos;
 };
 
 // A free-standing effect at a position (EffectStd.cpp) and its spec.

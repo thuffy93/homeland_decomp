@@ -89,6 +89,7 @@ public:
     void Shake(f32 strength); // fn_3_8E39C (placeholder)
     f32 Scale();              // fn_3_8E0B8 (placeholder)
     void GetJoint(Vec3* out, int joint); // fn_3_90CF8 (placeholder)
+    Vec3 Position(); // fn_3_8E080: the root bone's position (placeholder)
 
     /* 0x000C */ u8 unkC[0xBC3C];
     /* 0xBC48 */ s8 mPose48; // 4 while the shield is raised (placeholder)
