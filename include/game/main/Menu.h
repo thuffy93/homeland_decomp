@@ -32,8 +32,8 @@ extern "C" {
 // unk_80009558 (MenuManager): the menu heap and the list of live menus.
 void* fn_8000996C(unsigned long size);
 void fn_80009998(void* p);
-void fn_800099E0(Menu* menu);
-void fn_80009A98(Menu* menu);
+bool fn_800099E0(Menu* menu);
+bool fn_80009A98(Menu* menu);
 
 // unk_80015418 (MenuStack).
 void fn_80015558(MenuStack* stack, Menu* menu); // push

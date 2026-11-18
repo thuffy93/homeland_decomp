@@ -1,7 +1,7 @@
 #ifndef GAME_MAIN_FRAME_H
 #define GAME_MAIN_FRAME_H
 
-// The UI frames (windows) of main.dol, unk_80009CF0 through unk_800135C0.
+// The UI frames (windows) of main.dol, unk_80009DEC through unk_800135C0.
 // Class names come from their RTTI; method and member names are guesses.
 // The REL code's view of Frame is in include/game/SocketBase.h.
 //
@@ -58,7 +58,7 @@ public:
     virtual ~Frame();
     virtual void Update() = 0;
     virtual void Draw() = 0;
-    // Whether the frame is shown (unk_80009CF0).
+    // Whether the frame is shown (unk_80009DEC).
     virtual bool IsVisible() const;
 };
 

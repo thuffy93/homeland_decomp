@@ -5,7 +5,7 @@
 #include "game/main/Menu.h"
 
 extern "C" {
-void* fn_80009DEC(unsigned long size); // the frame heap (unk_80009CF0)
+void* fn_80009DEC(unsigned long size); // the frame heap (unk_80009DEC)
 // Draws a window background (unk_8000A81C).
 void fn_8000AF08(int a, TextColor color, int style, const int* rect);
 // 2D drawing (unk_8002D31C, unk_8002EF60).
