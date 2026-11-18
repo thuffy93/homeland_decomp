@@ -212,6 +212,88 @@ public:
     /* 0x30 */ u8 m30;
 };
 
+extern "C" {
+// Draws text at (x, y) on the 2D layer (unk_8002D31C).
+void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+}
+
+template <class T, class M>
+struct TMenuFixDesc;
+
+// The pad handling of a fixed list menu: each item has a label and a handler
+// run when it is chosen; cancel runs the cancel handler (or just closes).
+template <class T, class M>
+class TMenuStrategyFix : public MenuStrategy {
+public:
+    typedef int (*Handler)(T* user, M* menu, int sel);
+    typedef int (*CancelHandler)(T* user, M* menu);
+    struct Item {
+        const char* mLabel;
+        Handler mHandler;
+    };
+
+    TMenuStrategyFix(M* menu, T* user, const TMenuFixDesc<T, M>* desc) {
+        mMenu = menu;
+        mUser = user;
+        mItems = desc->mItems;
+        mCancel = desc->mCancel;
+    }
+
+    virtual int Input(int sel, PlayerPad* pad) {
+        if (PadConfirmHeld(pad)) {
+            mResult = sel;
+            fn_80029D18(0x10);
+            if (mItems[sel].mHandler) {
+                return mItems[sel].mHandler(mUser, mMenu, sel);
+            }
+            return 3;
+        }
+        if (PadCancelHeld(pad)) {
+            int result = mCancel ? mCancel(mUser, mMenu) : 1;
+            if (result) {
+                fn_80029D18(3);
+            }
+            mResult = -1;
+            return result;
+        }
+        return 0;
+    }
+    virtual int Close() {
+        mResult = -3;
+        return mCancel ? mCancel(mUser, mMenu) : 1;
+    }
+    virtual void DrawItem(int index, const MenuPoint& pos) {
+        if (index >= 0) {
+            fn_8002DF28(pos.x, pos.y, 0, mItems[index].mLabel);
+        }
+    }
+
+    /* 0x08 */ M* mMenu;
+    /* 0x0C */ T* mUser;
+    /* 0x10 */ const Item* mItems;
+    /* 0x14 */ CancelHandler mCancel;
+};
+
+// The description of a fixed list menu: its grid, items and cancel handler.
+template <class T, class M>
+struct TMenuFixDesc : MenuGrid {
+    /* 0x0C */ const typename TMenuStrategyFix<T, M>::Item* mItems;
+    /* 0x10 */ typename TMenuStrategyFix<T, M>::CancelHandler mCancel;
+};
+
+// A fixed list menu (unk_800139F4).
+class MenuFix : public Menu {
+public:
+    typedef TMenuStrategyFix<void, MenuFix> Strategy;
+    typedef TMenuFixDesc<void, MenuFix> Desc;
+
+    MenuFix(const MenuPoint& pos, void* user, MenuStack* stack, const Desc* desc);
+    virtual ~MenuFix() {}
+    virtual int GetResult() { return mStrategy.mResult; }
+
+    /* 0x10 */ Strategy mStrategy;
+};
+
 // Called with the choice of a yes/no menu: 0 cancelled, 1 yes, 2 no, 3
 // closed.
 typedef int (*MenuYesNoCallback)(void* user, int choice);
