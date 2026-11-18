@@ -297,7 +297,8 @@ public:
     /* 0x2EC */ u8 unk2EC[0x14];
     /* 0x300 */ CreatureModel* mModel;
     /* 0x304 */ CreatureConditions mConditions;
-    /* 0x336 */ u8 unk336[0x30];
+    /* 0x336 */ s16 mConditionMax; // placeholder
+    /* 0x338 */ u8 unk338[0x2E];
     /* 0x366 */ u8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ u8 mTurnFree; // cleared while a feat spins the model (placeholder)
     /* 0x368 */ u8 unk368[5];

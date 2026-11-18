@@ -49,7 +49,8 @@ public:
 
     /* 0x10 */ u8 unk10[0x18];
     /* 0x28 */ u8 mFollow; // follows the creature (placeholder)
-    /* 0x29 */ u8 unk29[7];
+    /* 0x29 */ Color mColor; // placeholder
+    /* 0x2D */ u8 unk2D[3];
 };
 
 // Shots and beams between two creatures (EffectCCr*.cpp).
