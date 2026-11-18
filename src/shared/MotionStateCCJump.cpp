@@ -1,8 +1,6 @@
 // A creature jumps to a point (alone and client): a parabola that peaks a
 // given height above the higher end and lands after a number of frames;
 // for the local player the camera moves to the landing point meanwhile.
-// NONMATCHING: Enter: the camera focus height adds (ground + offset) with the
-// operands the other way round (fadds f1, f1, f30).
 #include "game/StateCC.h"
 #include "game/Camera.h"
 
@@ -75,7 +73,9 @@ void MotionStateCCJump::Enter(CCreature* owner) {
         f32 z = to.z;
         f32 height = follow->mHeight;
         Vec2 xz;
-        Vec3 focus(to.x, GroundYAt(fn_80008738(&xz, &to)) + height, z);
+        f32 y = GroundYAt(fn_80008738(&xz, &to));
+        y += height;
+        Vec3 focus(to.x, y, z);
         follow->MoveTo(&focus, mFrames - 1, -1);
     }
 }
