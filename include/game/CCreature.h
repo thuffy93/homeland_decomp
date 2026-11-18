@@ -87,6 +87,8 @@ public:
     virtual void SetAngle(f32 angle);          // slot 0x10 (placeholder)
 
     void Shake(f32 strength); // fn_3_8E39C (placeholder)
+    f32 Scale();              // fn_3_8E0B8 (placeholder)
+    void GetJoint(Vec3* out, int joint); // fn_3_90CF8 (placeholder)
 
     /* 0x000C */ u8 unkC[0xBC3C];
     /* 0xBC48 */ s8 mPose48; // 4 while the shield is raised (placeholder)
@@ -320,7 +322,7 @@ public:
     virtual u8 V78();
     virtual void V7C();
     virtual void V80();
-    virtual void V84();
+    virtual struct Camera* GetCamera(); // slot 0x84 (placeholder)
     virtual void V88();
     virtual void V8C();
     virtual void V90();

@@ -1,0 +1,223 @@
+// The high jump kick (alone and client): the creature leaps up (a height
+// table), homes in on the target's joint until the hit frame, then flies
+// in an arc to the landing point the host chose (the move target).
+// NONMATCHING: Enter (97%): register allocation (the original keeps the owner
+// in r31 above the locals). Update (99.8%): the homing step's y/z position
+// components swap float registers.
+#include "game/StateCC.h"
+#include "game/Camera.h"
+
+void CreatureEffect(CCreature* creature, int a, int b, int c, int d, int e, int f); // CCreature.cpp
+extern "C" {
+double __frsqrte(double);
+double ceil(double);
+void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+void fn_80008E84(Vec3* out, const Vec2* in);                  // (x, 0, y) from a Vec2
+Vec2* fn_80008738(Vec2* out, const Vec3* in);                 // (x, z) of a Vec3
+f32 fn_80008F34(const Vec3* from, const Vec3* to);            // angle from one point to another
+void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);  // move along an angle
+}
+f32 NormalizeAngle(f32 angle);
+f32 CreatureDistance(CCreature* a, CCreature* b); // fn_3_86090 (placeholder)
+extern const char* const gMsgHighJumpKick;      // placeholder name
+
+static const u32 sUnk[6] = {0, 0, 6, 0, 0xEBEBEBE6, 0x10101010};
+
+// Rise (before the model's scale) by frame.
+static const f32 sRise[34] = {
+    0.0f,       0.0f,       0.0f,       0.0f,       0.10531f,   0.376147f,  1.620828f,  3.534899f,  5.084271f,
+    6.409607f,  7.532799f,  8.473668f,  9.257884f,  9.906488f,  10.437858f, 10.886967f, 11.21716f,  11.342299f,
+    11.308437f, 11.211878f, 11.065579f, 10.881509f, 10.671762f, 10.34368f,  9.958966f,  9.775161f,  9.808079f,
+    9.891381f,  9.99734f,   10.104328f, 10.186619f, 10.219537f, 10.109768f, 10.0f,
+};
+
+// sqrtf with literal Newton constants (see MotionStateCCYMove.cpp).
+static inline f32 SqrtF(f32 x) {
+    volatile f32 y;
+    if (x > 0.0f) {
+        double guess = __frsqrte((double)x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
+    }
+    return x;
+}
+
+static inline f32 Max(f32 a, f32 b) { return a > b ? a : b; }
+static inline s16 MinS16(s16 a, s16 b) { return a < b ? a : b; }
+static inline s16 MaxS16(s16 a, s16 b) { return a > b ? a : b; }
+
+class MotionStateCCFeatHighJumpKick : public MotionStateCCTechnique {
+public:
+    virtual void Update(CCreature* owner);
+    virtual void Enter(CCreature* owner);
+    virtual void Exit(CCreature* owner);
+    virtual int GetId();
+    virtual int Unk18();
+    virtual int GetHitFrame(CCreature* owner, CCreature* target);
+
+    /* 0x3F4 */ int mPhase;
+    /* 0x3F8 */ f32 mVx;
+    /* 0x3FC */ f32 mVy;
+    /* 0x400 */ f32 mVz;
+    /* 0x404 */ f32 mGravity;
+    /* 0x408 */ s16 mFrame;
+    /* 0x40A */ s16 mHitAt;
+};
+
+void MotionStateCCFeatHighJumpKick::Enter(CCreature* owner) {
+    mTargets[0];
+    if (mTargets[0].mKind != 0x2C) {
+        HANG();
+    }
+    if (!mTargets[0].mMove.mStay) {
+        if (mTargets.mCount != 2) {
+            HANG();
+        }
+        ActionTarget& t = mTargets[1];
+        CCreature* target = FindCreature(t.mId);
+        int frame = GetHitFrame(owner, target);
+        mTargets[1];
+        t.Apply(owner, frame, &mParam);
+        mPhase = 0;
+        mFrame = 0;
+        mHitAt = frame - 2;
+        owner->mMover.Stop(owner);
+        owner->mHeight = 0.0f;
+        f32 a;
+        AngleBetween(&a, owner, target);
+        if (!(owner->mFlags23 & 0x10)) {
+            owner->mFacing = a;
+        }
+        CreatureEffect(owner, 0x85, 2, 1, 0, 0, 1);
+        fn_8002A3F8(0x20A, owner->GetPosition(), 100, 0, 1);
+    } else {
+        if (mTargets.mCount != 1) {
+            HANG();
+        }
+        mPhase = 3;
+    }
+}
+
+void MotionStateCCFeatHighJumpKick::Update(CCreature* owner) {
+    switch (mPhase) {
+    case 0:
+        if (mFrame >= 0x22) {
+            mPhase = 1;
+            CreatureEffect(owner, 0x86, 2, 1, 0, 0, 1);
+            owner->mHeight = 10.0f * owner->mModel->Scale();
+        } else {
+            owner->mHeight = sRise[mFrame] * owner->mModel->Scale();
+        }
+        if (mFrame == 0) {
+            FloatText* text = &owner->mFloatText;
+            text->ShowParamColored(gMsgHighJumpKick, gFloatTextColor);
+        }
+        break;
+    case 1: {
+        int remain = mHitAt - mFrame;
+        CCreature* target = FindCreature(mTargets[1].mId);
+        f32 dist = CreatureDistance(owner, target);
+        f32 dir;
+        f32 a;
+        AngleBetween(&a, owner, target);
+        dir = a;
+        Vec2 xz;
+        xz.x = owner->mPos.x;
+        xz.y = owner->mPos.y;
+        fn_800088D0(&xz, &dir, dist);
+        Vec3 joint;
+        target->mModel->GetJoint(&joint, 5);
+        Vec3 at;
+        at.x = xz.x;
+        at.y = joint.y;
+        at.z = xz.y;
+        if (remain <= 0) {
+            Vec3 land;
+            fn_80008E84(&land, (const Vec2*)mTargets[0].mMove.mPos);
+            owner->GetCamera()->GetField()->HasGround(&land);
+            mPhase = 2;
+            CreatureEffect(owner, 0x87, 2, 1, 0, 0, 1);
+            Vec2 p;
+            fn_80008738(&p, &at);
+            owner->mPos.x = p.x;
+            owner->mPos.y = p.y;
+            owner->mHeight = at.y - owner->GroundY();
+            f32 facing = NormalizeAngle(fn_80008F34(&land, &at));
+            if (!(owner->mFlags23 & 0x10)) {
+                owner->mFacing = facing;
+            }
+            f32 top = 5.0f + Max(at.y, land.y);
+            f32 rise = top - at.y;
+            f32 ratio = SqrtF((rise - (land.y - at.y)) / rise);
+            f32 t = 35.0f / (1.0f + ratio);
+            mVx = (land.x - at.x) / 35.0f;
+            mVz = (land.z - at.z) / 35.0f;
+            mVy = 2.0f * rise / t;
+            mGravity = -mVy / t;
+        } else {
+            f32 k = 1.0f / (f32)(remain + 1);
+            Vec3 pos = owner->GetPosition();
+            Vec3 next = pos;
+            next.x = pos.x + k * (at.x - pos.x);
+            next.y = pos.y + k * (at.y - pos.y);
+            next.z = pos.z + k * (at.z - pos.z);
+            Vec2 p;
+            fn_80008738(&p, &next);
+            owner->mPos.x = p.x;
+            owner->mPos.y = p.y;
+            owner->mHeight = next.y - owner->GroundY();
+            if (!(owner->mFlags23 & 0x10)) {
+                owner->mFacing = dir;
+            }
+        }
+        break;
+    }
+    case 2:
+        if (mFrame < mHitAt + 0x23) {
+            Vec3 pos = owner->GetPosition();
+            Vec3 next = pos;
+            next.x += mVx;
+            next.z += mVz;
+            next.y += mVy + 0.5f * mGravity;
+            mVy = mVy + mGravity;
+            Vec2 p;
+            fn_80008738(&p, &next);
+            owner->mPos.x = p.x;
+            owner->mPos.y = p.y;
+            owner->mHeight = next.y - owner->GroundY();
+            break;
+        }
+    case 3:
+        owner->mMotions.Change(0);
+        return;
+    }
+    mFrame++;
+}
+
+void MotionStateCCFeatHighJumpKick::Exit(CCreature* owner) {
+    owner->StopMotionEffect();
+    const ActionMove& move = mTargets[0].mMove;
+    owner->mPos.x = move.mPos[0];
+    owner->mPos.y = move.mPos[1];
+    owner->mHeight = 0.0f;
+    const f32& angle = mTargets[0].mMove.mAngle;
+    if (!(owner->mFlags23 & 0x10)) {
+        owner->mFacing = angle;
+    }
+}
+
+int MotionStateCCFeatHighJumpKick::GetHitFrame(CCreature* owner, CCreature* target) {
+    s16 n = (f32)ceil(CreatureDistance(owner, target) / 3.75f);
+    return (s16)(MaxS16(MinS16(n, 6), 1) + 0x24);
+}
+
+int MotionStateCCFeatHighJumpKick::GetId() {
+    return 0x53;
+}
+
+int MotionStateCCFeatHighJumpKick::Unk18() {
+    return 1;
+}
