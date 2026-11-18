@@ -6,7 +6,7 @@
 
 extern "C" {
 void* fn_80009DEC(unsigned long size); // the frame heap (unk_80009DEC)
-// Draws a window background (unk_8000A81C).
+// Draws a window background (unk_8000A918).
 void fn_8000AF08(int a, TextColor color, int style, const int* rect);
 // 2D drawing (unk_8002D31C, unk_8002EF60).
 void fn_8002E174(int a, int width, int height);

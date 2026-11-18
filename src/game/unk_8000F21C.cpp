@@ -6,7 +6,7 @@
 #include "game/main/Menu.h"
 
 extern "C" {
-// Draws a scroll bar along the right edge of rect (unk_8000A81C).
+// Draws a scroll bar along the right edge of rect (unk_8000A918).
 void fn_8000B338(s16 visible, s16 total, s16 top, u8 flag, const int* rect, TextColor color);
 }
 

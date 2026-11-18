@@ -133,7 +133,7 @@ game/unk_80009558.cpp:
 	.sdata2     start:0x804D9118 end:0x804D9120
 
 game/unk_80009DEC.cpp:
-	.text       start:0x80009DEC end:0x8000A81C
+	.text       start:0x80009DEC end:0x8000A918
 	.ctors      start:0x800E24A4 end:0x800E24A8
 	.data       start:0x800F6948 end:0x800F69A0
 	.bss        start:0x8017E918 end:0x801A6CB0
@@ -141,8 +141,8 @@ game/unk_80009DEC.cpp:
 	.sbss       start:0x804D6F98 end:0x804D6FC8
 	.sdata2     start:0x804D9120 end:0x804D9128
 
-game/unk_8000A81C.cpp:
-	.text       start:0x8000A81C end:0x8000B738
+game/unk_8000A918.cpp:
+	.text       start:0x8000A918 end:0x8000B738
 	.ctors      start:0x800E24A8 end:0x800E24AC
 	.data       start:0x800F69A0 end:0x800F69B8
 	.bss        start:0x801A6CB0 end:0x801A6CC0

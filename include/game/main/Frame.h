@@ -21,7 +21,7 @@ struct TextColor {
     u8 r, g, b, a;
 };
 
-// Base of the frames. The destructor and vtable are in unk_8000A81C, the
+// Base of the frames. The destructor and vtable are in unk_8000A918, the
 // frame heap's operator new and delete too.
 class Frame {
 public:
@@ -33,7 +33,7 @@ public:
         Init(x, y, id, width, height, centered);
     }
 
-    // Sets up the window (unk_8000A81C): at (x, y), or centered there.
+    // Sets up the window (unk_8000A918): at (x, y), or centered there.
     void Init(s16 x, s16 y, s16 id, u16 width, u16 height, int centered);
     void SetSize(u16 width, u16 height);
     // Moves the window, keeping its size (fn_8000AA9C).
