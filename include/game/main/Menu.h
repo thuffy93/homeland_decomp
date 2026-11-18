@@ -206,7 +206,12 @@ public:
 
     void Init(const MenuPoint& pos, const MenuShortcutDesc* desc, Menu* menu, MenuStrategy* strategy);
 
-    /* 0x5C */ u8 _5C[0x70 - 0x5C];
+    /* 0x5C */ void* mCells;  // s8 per cell, nonzero if it holds an item
+    /* 0x60 */ u8 mCanSlide;     // button 9 toggles between the positions
+    /* 0x61 */ bool mSlid;       // at mAway
+    /* 0x62 */ MenuPoint mPos;   // current position (slides to the target)
+    /* 0x66 */ MenuPoint mAway;
+    /* 0x6A */ MenuPoint mHome;
 };
 
 // An item of a ring menu. Its virtuals are inline: the kept copies are in
