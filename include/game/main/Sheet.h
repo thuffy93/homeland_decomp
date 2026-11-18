@@ -13,10 +13,10 @@ public:
 
     // Line i (from the oldest), or "" if out of range.
     virtual const char* GetLine(int i);
-    virtual const char* GetLine2(int i);
+    virtual u16 GetLine2(int i); // the tag of line i
     virtual char* GetEntry(int i) = 0;
     virtual int GetCapacity() = 0;
-    virtual void SetTag(int i, u16 tag) = 0;
+    virtual void SetTag(int i, int tag) = 0;
     virtual u16 GetTag(int i) = 0;
 
     // Appends text (len bytes), wrapping it into lines.
@@ -27,10 +27,10 @@ class SysMsgSheet : public ChargeSheet {
 public:
     // Line i, counted back from the newest.
     virtual const char* GetLine(int i);
-    virtual const char* GetLine2(int i);
+    virtual u16 GetLine2(int i); // the tag of line i
     virtual char* GetEntry(int i);
     virtual int GetCapacity();
-    virtual void SetTag(int i, u16 tag);
+    virtual void SetTag(int i, int tag);
     virtual u16 GetTag(int i);
 
     void Load(u16 len, const char* text, int arg);

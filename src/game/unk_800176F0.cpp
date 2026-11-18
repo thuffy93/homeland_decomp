@@ -12,7 +12,7 @@ const char* SysMsgSheet::GetLine(int i) {
     return ChargeSheet::GetLine(mHead - i - 1);
 }
 
-const char* SysMsgSheet::GetLine2(int i) {
+u16 SysMsgSheet::GetLine2(int i) {
     return ChargeSheet::GetLine2(mHead - i - 1);
 }
 
@@ -24,7 +24,7 @@ int SysMsgSheet::GetCapacity() {
     return 100;
 }
 
-void SysMsgSheet::SetTag(int i, u16 tag) {
+void SysMsgSheet::SetTag(int i, int tag) {
     mTags[i] = tag;
 }
 
