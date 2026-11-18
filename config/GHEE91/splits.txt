@@ -449,35 +449,45 @@ game/unk_80019524.cpp:
 game/unk_800199FC.cpp:
 	.text       start:0x800199FC end:0x80019C8C
 	.ctors      start:0x800E2534 end:0x800E2538
+	.data       start:0x800F7458 end:0x800F74C0
 	.bss        start:0x801ACA48 end:0x801ACA58
+	.sdata      start:0x804D56E0 end:0x804D56F0
 	.sbss       start:0x804D7488 end:0x804D74A8
 	.sdata2     start:0x804D93C8 end:0x804D93D0
 
 game/unk_80019C8C.cpp:
 	.text       start:0x80019C8C end:0x80019FA8
 	.ctors      start:0x800E2538 end:0x800E253C
+	.data       start:0x800F74C0 end:0x800F7508
 	.bss        start:0x801ACA58 end:0x801ACA68
+	.sdata      start:0x804D56F0 end:0x804D5700
 	.sbss       start:0x804D74A8 end:0x804D74C8
 	.sdata2     start:0x804D93D0 end:0x804D93D8
 
 game/unk_80019FA8.cpp:
 	.text       start:0x80019FA8 end:0x8001A1A4
 	.ctors      start:0x800E253C end:0x800E2540
+	.data       start:0x800F7508 end:0x800F7578
 	.bss        start:0x801ACA68 end:0x801ACA78
+	.sdata      start:0x804D5700 end:0x804D5718
 	.sbss       start:0x804D74C8 end:0x804D74E8
 	.sdata2     start:0x804D93D8 end:0x804D93E0
 
 game/unk_8001A1A4.cpp:
 	.text       start:0x8001A1A4 end:0x8001A354
 	.ctors      start:0x800E2540 end:0x800E2544
+	.data       start:0x800F7578 end:0x800F75E8
 	.bss        start:0x801ACA78 end:0x801ACA88
+	.sdata      start:0x804D5718 end:0x804D5730
 	.sbss       start:0x804D74E8 end:0x804D7508
 	.sdata2     start:0x804D93E0 end:0x804D93E8
 
 game/unk_8001A354.cpp:
 	.text       start:0x8001A354 end:0x8001A608
 	.ctors      start:0x800E2544 end:0x800E2548
+	.data       start:0x800F75E8 end:0x800F7660
 	.bss        start:0x801ACA88 end:0x801ACA98
+	.sdata      start:0x804D5730 end:0x804D5748
 	.sbss       start:0x804D7508 end:0x804D7528
 	.sdata2     start:0x804D93E8 end:0x804D93F0
 
@@ -499,7 +509,7 @@ game/unk_8001AEA8.cpp:
 	.text       start:0x8001AEA8 end:0x8001B364
 	.ctors      start:0x800E2550 end:0x800E2554
 	.bss        start:0x801ACAC0 end:0x80304B20
-	.sdata      start:0x804D56E0 end:0x804D5750
+	.sdata      start:0x804D5748 end:0x804D5750
 	.sbss       start:0x804D7568 end:0x804D75A8
 	.sdata2     start:0x804D9430 end:0x804D9440
 	.sbss2      start:0x804DA760 end:0x804DA768
@@ -514,7 +524,7 @@ game/unk_8001B364.cpp:
 game/unk_8001B4AC.cpp:
 	.text       start:0x8001B4AC end:0x8001BC04
 	.ctors      start:0x800E2558 end:0x800E255C
-	.data       start:0x800F7458 end:0x800F7688
+	.data       start:0x800F7660 end:0x800F7688
 	.bss        start:0x80304B30 end:0x80304B40
 	.sdata      start:0x804D5750 end:0x804D5788
 	.sbss       start:0x804D75D0 end:0x804D75F0
