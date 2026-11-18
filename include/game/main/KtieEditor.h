@@ -1,0 +1,62 @@
+#ifndef GAME_MAIN_KTIEEDITOR_H
+#define GAME_MAIN_KTIEEDITOR_H
+
+// The phone-keypad ("keitai") text entry of main.dol: KtieEditor
+// (unk_8001BC04) and its input modes, one TU each: KtieEditorReelWord
+// (unk_800203F4), KtieEditorHiragana (unk_80020638), KtieEditorKatakana
+// (unk_800207C4), KtieEditorAlphabetL (unk_80020950) and one more reel mode
+// (unk_80020B38, whose RTTI name the fan translation overwrote). Class names
+// come from their RTTI; method and member names are guesses. The editor
+// state is static (globals in unk_8001BC04); the mode objects only carry a
+// vtable.
+
+// The cursor on the 4x4 grid of reels.
+extern s8 gKtieCol; // lbl_804D7632
+extern s8 gKtieRow; // lbl_804D7633
+extern int gKtieKana; // lbl_804D7624: 1 while entering kana
+// Per-mode settings (unk_8001BC04's .data, initially -1).
+extern int gKtieModeConfig[3];
+
+class KtieEditor {
+public:
+    static void* operator new(unsigned long size);
+    KtieEditor();
+
+    virtual bool IsReady();
+    // The character (SJIS) at position index of the reel at (col, row).
+    virtual u16 GetChar(s8 col, s8 row, s8 index) = 0;
+    virtual void Input(s8 col, s8 row, s8 index);
+    virtual const char* GetString(s8 col, s8 row, s8 index);
+    virtual int GetReelLength() = 0;
+    virtual int GetReelWidth() = 0;
+};
+
+// A mode whose reels are null-terminated lists of strings.
+class KtieEditorReelWord : public KtieEditor {
+public:
+    virtual u16 GetChar(s8 col, s8 row, s8 index);
+    virtual const char* GetString(s8 col, s8 row, s8 index);
+    virtual int GetReelLength();
+    virtual int GetReelWidth();
+    // The reel (a null-terminated list) at (col, row).
+    virtual const char* const* GetReel(s8 row, s8 col) = 0;
+
+    // An empty reel.
+    static const char* const sEmptyReel[1];
+};
+
+class KtieEditorHiragana : public KtieEditorReelWord {
+public:
+    KtieEditorHiragana();
+    virtual bool IsReady();
+    virtual const char* const* GetReel(s8 row, s8 col);
+};
+
+class KtieEditorKatakana : public KtieEditorReelWord {
+public:
+    KtieEditorKatakana();
+    virtual bool IsReady();
+    virtual const char* const* GetReel(s8 row, s8 col);
+};
+
+#endif
