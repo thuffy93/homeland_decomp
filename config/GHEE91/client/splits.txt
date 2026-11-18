@@ -981,31 +981,35 @@ client/MotionStateCCTechBeam.cpp:
 	.text       start:0x00046FE4 end:0x00047200
 	.ctors      start:0x00000244 end:0x00000248
 	.rodata     start:0x00025EE0 end:0x00025EE8
+	.data       start:0x0000C618 end:0x0000C7D8
 	.bss        start:0x00047FD0 end:0x00048028
 
 client/MotionStateCCTechShot.cpp:
 	.text       start:0x00047200 end:0x00047420
 	.ctors      start:0x00000248 end:0x0000024C
 	.rodata     start:0x00025EE8 end:0x00025EF0
+	.data       start:0x0000C7D8 end:0x0000C940
 	.bss        start:0x00048028 end:0x00048080
 
 client/MotionStateCCTechHealWidely.cpp:
 	.text       start:0x00047420 end:0x000476BC
 	.ctors      start:0x0000024C end:0x00000250
 	.rodata     start:0x00025EF0 end:0x00025F18
+	.data       start:0x0000C940 end:0x0000CAA8
 	.bss        start:0x00048080 end:0x000480D8
 
 client/MotionStateCCSpellLightning.cpp:
 	.text       start:0x000476BC end:0x00047EA8
 	.ctors      start:0x00000250 end:0x00000254
 	.rodata     start:0x00025F18 end:0x00025F70
+	.data       start:0x0000CAA8 end:0x0000CC10
 	.bss        start:0x000480D8 end:0x00048130
 
 client/MotionStateCCTechniqueOpMsg.cpp:
 	.text       start:0x00047EA8 end:0x000487E8
 	.ctors      start:0x00000254 end:0x00000258
 	.rodata     start:0x00025F70 end:0x00025F78
-	.data       start:0x0000C618 end:0x0000CF38
+	.data       start:0x0000CC10 end:0x0000CF38
 	.bss        start:0x00048130 end:0x00048188
 
 client/MotionStateCCFeatThroughWall.cpp:
