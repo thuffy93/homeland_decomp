@@ -28,12 +28,18 @@ public:
     static void operator delete(void* p);
 
     Frame() {}
+    Frame(s16 x, s16 y, s16 id, u16 width, u16 height, int centered) {
+        Init(x, y, id, width, height, centered);
+    }
 
     // Sets up the window (unk_8000A81C): at (x, y), or centered there.
     void Init(s16 x, s16 y, s16 id, u16 width, u16 height, int centered);
     void SetSize(u16 width, u16 height);
     // Draws the window background.
     void BeginDraw();
+    // Really FrameText::SetText(const char*) (unk_8000B738); the REL code
+    // names it this way.
+    void SetCode(int code);
     // Draws text at (x, y) inside the window.
     void DrawText(int x, int y, const char* text, TextColor color, int size);
 
@@ -70,6 +76,10 @@ public:
     FrameText(s16 x, s16 y, const char* text, int centered);
     // Sized to fit text, centered on the screen.
     FrameText(const char* text);
+
+    // Word-wraps text to width characters, at most three lines.
+    void SetWrappedText(const char* text, u32 width);
+    void SetAutoSize(bool autoSize);
 
     virtual void Update();
     virtual void Draw();
