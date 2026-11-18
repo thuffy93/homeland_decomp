@@ -1,4 +1,4 @@
-// main.dol 0x800317C8-0x800321D4: the message log: up to 15 lines of text on
+// main.dol 0x800317CC-0x800321D4: the message log: up to 15 lines of text on
 // screen that fade in one after another (or type out a character at a time)
 // and fade out together. Names are guesses.
 // NONMATCHING: fn_800318E0, fn_80031A0C and fn_80031D18 differ in register
@@ -61,8 +61,6 @@ static inline void SetTextSize(s16 size) {
     lbl_804D7CE6 = 2;
     lbl_804D7CDC = size << 4;
 }
-
-extern "C" void fn_800317C8() {}
 
 extern "C" void fn_800317CC() {
     fn_800320F4(1, 1, 0, 0);
