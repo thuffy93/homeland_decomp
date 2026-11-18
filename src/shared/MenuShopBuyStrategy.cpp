@@ -2,14 +2,17 @@
 // prices; picked items go into the basket, and a mark shows items that
 // would raise the player's attack or defence. Buying sends the basket's
 // item IDs and total.
-// NONMATCHING: DrawItem (91.3%) and IsBetter (91.0%: the ID address).
+// NONMATCHING: DrawItem (98.9%: the stack slot of the better-item mark's
+// colour).
 #include "game/MenuShop.h"
 #include "game/Item.h"
 #include "game/main/Pad.h"
+#include "game/CCreature.h"
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int fn_8002DFF0(s16 x, s16 y, int value); // draw a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void fn_8002F108();
 void fn_8002FAA4(int a, int b, TextColor color);
@@ -29,8 +32,6 @@ extern TextColor lbl_804D5CAC; // "end" colour with a basket
 
 int ItemSubtype(int item);                                  // fn_3_15B8
 CItem* CreateItem(u16 netId, int id);                       // (CItem)
-int AttackPower(BackpackOwner* owner, int a);               // CMyPlayer (placeholder)
-int DefensePower(BackpackOwner* owner);                     // CMyPlayer (placeholder)
 CItem* EquipItem(BackpackOwner* owner, CItem* item);        // CMyPlayer (placeholder)
 void BuyItems(BackpackOwner* owner, u8 count, u16* ids, int total); // CMyPlayer (placeholder)
 
@@ -167,6 +168,8 @@ void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
         fn_8002FC38();
         frame->BeginText();
     }
+    GXSetChanMatColor(4, color);
+    fn_8002DFF0(pos.x + 0x108, pos.y, mPrices[index]);
 }
 
 u8 MenuShopBuyStrategy::PickedCount() {
@@ -178,7 +181,8 @@ u8 MenuShopBuyStrategy::EndIndex() {
 }
 
 bool MenuShopBuyStrategy::IsBetter(int index) const {
-    const u16* id = &mIds[index];
+    const u16* ids = mIds;
+    const u16* id = &ids[index];
     int subtype = ItemSubtype(*id);
     if (subtype == -1 || subtype == 2) {
         return 0;
@@ -188,25 +192,27 @@ bool MenuShopBuyStrategy::IsBetter(int index) const {
         while (true) {
         }
     }
-    s16 before;
+    int before;
     if (subtype == 0) {
-        before = AttackPower(mOwner, 1);
+        before = (s16)((CCreature*)mOwner)->GetAttack(1);
     } else {
-        before = DefensePower(mOwner);
+        before = (s16)((CCreature*)mOwner)->GetDefense();
     }
     CItem* old = EquipItem(mOwner, item);
-    s16 after;
+    int after;
     if (subtype == 0) {
-        after = AttackPower(mOwner, 1);
+        after = (s16)((CCreature*)mOwner)->GetAttack(1);
     } else {
-        after = DefensePower(mOwner);
+        after = (s16)((CCreature*)mOwner)->GetDefense();
     }
     if (old) {
         EquipItem(mOwner, old);
     } else {
         EquipItem(mOwner, item);
     }
-    delete item;
+    if (item) {
+        delete item;
+    }
     return before < after;
 }
 
