@@ -69,7 +69,7 @@ void MenuFrame::Init(const MenuPoint& pos, const MenuPoint& size, Menu* menu,
     mStrategy = strategy;
     mCaption = 0;
     SetTimeout(0, 0);
-    m37 = 1;
+    mShowCursor = 1;
 }
 
 void MenuFrame::DrawWindow() {

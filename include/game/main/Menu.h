@@ -96,8 +96,8 @@ public:
     /* 0x30 */ s16 mArrowFrame;
     /* 0x32 */ u16 mFontSize;
     /* 0x34 */ s16 mCursor;
-    /* 0x36 */ u8 _36;
-    /* 0x37 */ u8 m37;
+    /* 0x36 */ u8 mWrap;       // the cursor wraps around
+    /* 0x37 */ u8 mShowCursor; // draw the cursor bar
     /* 0x38 */ s16 mTimeout;
     /* 0x3A */ s16 mTimeLeft;
     /* 0x3C */ u16 mOpenTimer;
@@ -107,6 +107,9 @@ public:
 
 // The grid of a row/column menu (12 bytes; often copied from .rodata).
 struct MenuGrid {
+    // Sizes the window for count items of chars characters (unused).
+    void Set(u16 count, s16 rows, s16 cols, int chars, int fontSize);
+
     /* 0x0 */ u16 mCount;
     /* 0x2 */ u16 mFontSize;
     /* 0x4 */ u16 mWidth;
@@ -115,23 +118,50 @@ struct MenuGrid {
     /* 0xA */ s16 mCols;
 };
 
-// A row/column menu frame (unk_8000E38C).
+// A screen position with signed coordinates.
+struct MenuPos {
+    s16 x;
+    s16 y;
+};
+
+// A row/column menu frame (unk_8000E38C): mRows x mCols cells of
+// mItemWidth x mItemHeight, the item cursor (mCursor) moved with the pad.
 class MenuFrameRowCol : public MenuFrame {
 public:
     MenuFrameRowCol() {}
     MenuFrameRowCol(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy) {
         Init(pos, grid, menu, strategy);
     }
-    virtual ~MenuFrameRowCol();
+    virtual ~MenuFrameRowCol() {}
     virtual void Draw();
     virtual int Input(PlayerPad* pad);
-    virtual void Vfunc24();
-    virtual void Vfunc28();
-    virtual void Vfunc2C();
+    virtual void SetCount(int count);
+    virtual void GetRowCol(int* row, int* col, int index);
+    // Whether the items leave room for the cursor arrow on their left.
+    virtual bool HasCursorColumn() { return true; }
+    // The item shown in the top left cell.
+    virtual int GetFirstItem() { return 0; }
+    virtual void DrawCursor();
+    // Draws the highlight bar behind the cursor's row.
+    virtual void DrawBar(const MenuPos& pos);
 
     void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
+    int ColsInRow(int row);
+    int RowsInCol(int col);
+    // Draws the cursor arrow at pos (sliding while it moves).
+    void DrawArrow(const MenuPoint& pos);
 
-    /* 0x44 */ u8 _44[0x5C - 0x44];
+    /* 0x44 */ u16 mItemWidth;
+    /* 0x46 */ u16 mItemHeight;
+    /* 0x48 */ u16 mCount;
+    /* 0x4A */ s16 mRows;
+    /* 0x4C */ s16 mCols;
+    /* 0x4E */ s16 mBarInset;
+    /* 0x50 */ s16 mMoveTimer;
+    /* 0x52 */ s16 mMoveDY;
+    /* 0x54 */ s16 mMoveDX;
+    /* 0x56 */ u8 m56;
+    /* 0x58 */ f32 mScrollY;
 };
 
 // A row/column frame that scrolls through more items than it shows
@@ -145,10 +175,10 @@ public:
     virtual void Draw();
     virtual void SetCursor(int cursor);
     virtual int Input(PlayerPad* pad);
-    virtual void Vfunc24();
-    virtual void Vfunc2C();
-    virtual void Vfunc30();
-    virtual void Vfunc34();
+    virtual void SetCount(int count);
+    virtual void GetRowCol(int* row, int* col, int index);
+    virtual int GetFirstItem();
+    virtual void DrawCursor();
 
     void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
 
