@@ -23,6 +23,9 @@ block_relocations:
 # 0x803380FF in lbl_8016D330 (unk_8002D31C) is a colour, not a pointer into
 # the save data buffer lbl_8031CF80.
 - target: .bss:0x803380FF
+# addi r0, r29, 0x5C00 in fn_800AB3EC (EXI code) is a constant offset, not a
+# pointer near unk_80005794's __sinit.
+- source: .text:0x800ABA18
 
 # TODO: confirm compiler version (SDK libs date to 2004 -> likely GC/2.6-2.7)
 mw_comment_version: 10
