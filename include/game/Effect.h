@@ -37,19 +37,32 @@ struct EffectScale {
 struct EffectModelRef {
     EffectModelRef(class Effect* effect); // fn_3_94258
     struct EffectModel* Get();            // fn_3_94268
+    void Next();                          // to the effect's next model
+    u8 Done();                            // Get() == 0
 
     class Effect* mEffect;
     int mIndex;
 };
 
 // An effect model instance (main.dol). Placeholder.
+struct EffectModelInstance;
+struct EffectModelDef {
+    /* 0x0 */ u8 unk0[0xC];
+    /* 0xC */ u32 mChildCount;
+};
 struct EffectModelInstance {
-    /* 0x000 */ u8 unk0[0x20];
+    /* 0x000 */ u8 unk0[0xC];
+    /* 0x00C */ EffectModelDef* mDef;
+    /* 0x010 */ u8 unk10[4];
+    /* 0x014 */ EffectModelInstance** mChildren;
+    /* 0x018 */ u8 unk18[8];
     /* 0x020 */ EffectScale mPos;
     /* 0x02C */ u8 unk2C[0xC];
     /* 0x038 */ EffectScale mScale;
     /* 0x044 */ u8 unk44[0xCC];
     /* 0x110 */ u8 mShown;
+
+    EffectModelInstance* Child(u32 i) { return i < mDef->mChildCount ? mChildren[i] : 0; }
 };
 struct EffectModelData {
     /* 0x0 */ u8 unk0[4];
@@ -107,7 +120,9 @@ public:
     /* 0x10 */ u8 unk10[8];
     /* 0x18 */ s16 mStart; // placeholder
     /* 0x1A */ s16 mEnd;   // placeholder
-    /* 0x1C */ u8 unk1C[9];
+    /* 0x1C */ u8 unk1C[5];
+    /* 0x21 */ u8 mMode;   // placeholder
+    /* 0x22 */ u8 unk22[3];
     /* 0x25 */ s8 mCheckField; // only while the creature passes FieldCheckB (placeholder)
     /* 0x26 */ u8 unk26[2];
     /* 0x28 */ u8 mFollow; // follows the creature (placeholder)
@@ -228,6 +243,10 @@ class EffectCCrShield : public EffectCCr {
 public:
     EffectCCrShield(const EffectSpec* spec, CCreature* on);
     virtual ~EffectCCrShield();
+    virtual u8 IsDone();
+    void GetShieldPos(Vec3* out);
+    void GetShieldScale(Vec3* out);
+    EffectModel* ShieldModel();
 };
 
 // A thrown object, at a creature or at a point (EffectCCrShotThrow.cpp).
