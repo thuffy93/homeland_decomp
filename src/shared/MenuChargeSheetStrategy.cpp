@@ -9,16 +9,6 @@ int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void fn_8002E798(u16 tag); // sets the text colour of a sheet line's tag (main.dol)
 }
 
-// The charge sheet's frame (MenuFrameChargeSheet.cpp).
-class MenuFrameChargeSheet : public MenuFrameScroll {
-public:
-    MenuFrameChargeSheet(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy) {
-        Init(pos, grid, menu, strategy);
-    }
-    void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
-    virtual ~MenuFrameChargeSheet();
-};
-
 class MenuChargeSheetStrategy : public MenuStrategy {
 public:
     MenuChargeSheetStrategy(Menu* menu, ChargeSheet* sheet);

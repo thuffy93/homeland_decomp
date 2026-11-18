@@ -6,14 +6,6 @@
 
 extern "C" void fn_8002F108();
 
-class MenuFrameChargeSheet : public MenuFrameScroll {
-public:
-    void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
-    virtual ~MenuFrameChargeSheet();
-    virtual int Input(PlayerPad* pad);
-    virtual void DrawCursor();
-};
-
 static inline u8 PadRepeat(PlayerPad* pad, int bit) {
     return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
 }

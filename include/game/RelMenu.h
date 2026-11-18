@@ -58,6 +58,8 @@ public:
 
     // Sets the item text size and colour.
     void BeginText() const;
+    // Closes the frame's menu after frames frames.
+    void SetTimeout(s16 frames, s8 fixed);
 
     /* 0x18 */ Menu* mMenu;
     /* 0x1C */ void* mStrategy;
@@ -138,6 +140,19 @@ public:
     /* 0x5E */ s16 mTop; // first row shown
     /* 0x60 */ s8 mPaging; // page up/down with the triggers
     /* 0x64 */ f32 mScrollSpeed;
+};
+
+// The charge sheet's frame (MenuFrameChargeSheet_2.cpp): no cursor; the
+// shoulder buttons and triggers scroll.
+class MenuFrameChargeSheet : public MenuFrameScroll {
+public:
+    MenuFrameChargeSheet(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy) {
+        Init(pos, grid, menu, strategy);
+    }
+    void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
+    virtual ~MenuFrameChargeSheet();
+    virtual int Input(PlayerPad* pad);
+    virtual void DrawCursor();
 };
 
 // How a menu reacts to the pad: mResult is the chosen item, -1 when
