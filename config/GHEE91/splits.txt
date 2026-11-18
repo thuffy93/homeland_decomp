@@ -816,7 +816,7 @@ game/unk_8002843C.cpp:
 	.sdata2     start:0x804D9840 end:0x804D9848
 
 game/unk_800287C0.cpp:
-	.text       start:0x800287C0 end:0x8002A3E4
+	.text       start:0x800287C0 end:0x8002A3F8
 	.ctors      start:0x800E25E4 end:0x800E25E8
 	.rodata     start:0x800F43A0 end:0x800F44A8
 	.data       start:0x8016C7D0 end:0x8016D2C8
@@ -826,7 +826,7 @@ game/unk_800287C0.cpp:
 	.sdata2     start:0x804D9848 end:0x804D9860
 
 game/unk_8002A3E4.cpp:
-	.text       start:0x8002A3E4 end:0x8002A6D0
+	.text       start:0x8002A3F8 end:0x8002A6D0
 	.ctors      start:0x800E25E8 end:0x800E25EC
 	.bss        start:0x8033E310 end:0x8033E320
 	.sbss       start:0x804D7BA0 end:0x804D7BC0
