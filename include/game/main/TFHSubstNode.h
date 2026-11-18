@@ -53,6 +53,17 @@ inline void TFHBindLinks(T** nodes, TFHReference* refs, u32 count, u32 id, u32 i
     }
 }
 
+// Resolves the nodes refs name in model.
+template <class T>
+inline void TFHResolveRefs(T** nodes, TFHReference* refs, u32 count, TFHModelSubstance* model, u32 id) {
+    for (u32 i = 0; i < count; i++, refs++) {
+        TFHSubstNode* target = refs->Resolve(model, id);
+        if (target != 0) {
+            nodes[i] = (T*)target;
+        }
+    }
+}
+
 class TFHSubstNode : public TFHBase {
 public:
     static void operator delete(void*) {

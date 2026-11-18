@@ -269,15 +269,6 @@ void TFHSubstNodeObjectPolygon::Vfunc14(TFHModelSubstance* model) {
     }
 }
 
-template <class T>
-static inline void ResolveRefs(T** nodes, TFHReference* refs, u8 count, TFHModelSubstance* model, u32 id) {
-    for (u32 i = 0; i < count; i++, refs++) {
-        TFHSubstNode* target = refs->Resolve(model, id);
-        if (target != 0) {
-            nodes[i] = (T*)target;
-        }
-    }
-}
 
 void TFHSubstNodeObjectPolygon::Vfunc18(TFHSubstLink* link) {
     if (mMaterials != 0) {
@@ -290,10 +281,10 @@ void TFHSubstNodeObjectPolygon::Vfunc18(TFHSubstLink* link) {
 
 void TFHSubstNodeObjectPolygon::Vfunc1C(TFHModelSubstance* model, u32 id) {
     if (mMaterials != 0) {
-        ResolveRefs(mMaterials, mNode->mRefsA, mNode->mRefCountA, model, id);
+        TFHResolveRefs(mMaterials, mNode->mRefsA, mNode->mRefCountA, model, id);
     }
     if (mJoints != 0) {
-        ResolveRefs(mJoints, mNode->mRefsB, mNode->mRefCountB, model, id);
+        TFHResolveRefs(mJoints, mNode->mRefsB, mNode->mRefCountB, model, id);
     }
 }
 

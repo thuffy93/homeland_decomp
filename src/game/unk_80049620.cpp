@@ -259,16 +259,8 @@ void TFHSubstNodeTransform::Vfunc1C(TFHModelSubstance* model, u32 id) {
             }
         }
     }
-    TFHSubstNodeConstraint** cons = mConstraints;
-    if (cons != 0) {
-        u32 count = mNode->mRefCountB;
-        TFHReference* ref = mNode->mRefsB;
-        for (u32 i = 0; i < count; i++, ref++) {
-            TFHSubstNode* target = ref->Resolve(model, id);
-            if (target != 0) {
-                cons[i] = (TFHSubstNodeConstraint*)target;
-            }
-        }
+    if (mConstraints != 0) {
+        TFHResolveRefs(mConstraints, mNode->mRefsB, mNode->mRefCountB, model, id);
     }
     TFHSubstNode* target = mNode->mObject.Resolve(model, id);
     if (target != 0) {
