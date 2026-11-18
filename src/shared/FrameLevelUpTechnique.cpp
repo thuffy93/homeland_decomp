@@ -1,9 +1,8 @@
 // The list of techniques learned on levelling up (alone and client): a
 // scrolling frame with its own strategy, showing the last 7 and hidden
 // while the list is empty.
-// NONMATCHING: the strategy's Set (95.6%, the original keeps a copy of the
-// shown count for SetCount) and the constructor (70.1%, scheduling and a
-// register swap between the zero and the row count).
+// NONMATCHING: the strategy's Set (99.4%: the advanced technique pointer
+// gets r7 instead of staying in r5).
 #include "game/RelMenu.h"
 
 extern "C" int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
@@ -46,9 +45,9 @@ void FrameLevelUpTechniqueStrategy::Set(int count, const u8* techs) {
     mCount = count;
     int n = mCount < 7 ? mCount : 7;
     int skip = mCount - 7;
+    s32 shown = n;
     techs += skip < 0 ? 0 : skip;
-    int i;
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         mTechs[i] = *techs++;
     }
     static const u8 kHidden = 0x20;
@@ -57,13 +56,12 @@ void FrameLevelUpTechniqueStrategy::Set(int count, const u8* techs) {
     } else {
         mFrame->mFlags &= ~0x20;
     }
-    ((MenuFrameRowCol*)mFrame)->SetCount(i);
+    ((MenuFrameRowCol*)mFrame)->SetCount(shown);
 }
 
 FrameLevelUpTechnique::FrameLevelUpTechnique() : mStrategy(this) {
-    static const MenuGrid kGrid = {0, 0x14, 0x164, 0, 0, 1};
+    MenuGrid grid = {0, 0x14, 0x164, 0, 0, 1};
     static const int kRows[1] = {7}; // rows shown
-    MenuGrid grid = kGrid;
     grid.mHeight = kRows[0] * 0x17 + 0x10;
     grid.mRows = kRows[0];
     MenuFrameScroll::Init(MenuPoint(0x14, 0x4C), &grid, 0, &mStrategy);
