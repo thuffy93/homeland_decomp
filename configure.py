@@ -996,7 +996,7 @@ config.libs += [
             Object(Matching, "game/unk_8002CA60.cpp"),
             Object(NonMatching, "game/unk_8002CBA0.cpp"),
             Object(NonMatching, "game/unk_8002D31C.cpp"),
-            Object(NonMatching, "game/unk_8002E8E8.cpp"),
+            Object(Matching, "game/unk_8002E8E8.cpp"),
             Object(NonMatching, "game/unk_8002EFF4.cpp"),
             Object(NonMatching, "game/unk_800308CC.cpp"),
             Object(NonMatching, "game/unk_800317C8.cpp"),
