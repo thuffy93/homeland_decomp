@@ -24,21 +24,6 @@ inline void* operator new(u32 size, void* p) {
     return p;
 }
 
-// Field effects (EffectCCrField.cpp, EffectCCrFieldReflectSingle.cpp).
-class EffectCCrField : public EffectCCr {
-public:
-    EffectCCrField(CCreature* owner, int kind, int a, int b, s16 frames);
-
-    /* 0x30 */ u8 unk30[4];
-};
-
-class EffectCCrFieldReflectSingle : public EffectCCr {
-public:
-    EffectCCrFieldReflectSingle(CCreature* owner, CCreature* source, int kind, int delay);
-
-    /* 0x30 */ u8 unk30[4];
-};
-
 static const ActionParam sParam = {3, 0};
 static const EffectSpec sSpec15 = {0x681, 0, 0, 1.0f, 0, 1, 1, 0, 1, 0};
 static const EffectSpec sSpec16 = {0x682, 0, 0, 1.0f, 0, 1, 1, 0, 1, 0};

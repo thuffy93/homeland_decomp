@@ -95,7 +95,7 @@ public:
     /* 0xBC49 */ u8 unkBC49[0x24];
     /* 0xBC6D */ u8 mShadowOn2; // cleared while hidden by a doppelganger (placeholder)
     /* 0xBC6E */ u8 unkBC6E[0xF];
-    /* 0xBC7D */ u8 mShadowOn; // cleared while a field feat plays (placeholder)
+    /* 0xBC7D */ s8 mShadowOn; // cleared while a field feat plays (placeholder)
     /* 0xBC7E */ u8 unkBC7E[6];
     /* 0xBC84 */ f32 mShieldTurn;  // placeholder
     /* 0xBC88 */ f32 mShieldGlow;  // placeholder
@@ -256,6 +256,8 @@ public:
     f32 CenterHeight();                         // fn_3_21258 (placeholder)
     void ShowFieldReflect(int kind, int frame); // fn_3_20380 (placeholder)
     void EndFieldReflect();                     // fn_3_24938 (placeholder)
+    u8 FieldCheckA();                           // fn_3_201E0 (placeholder)
+    u8 FieldCheckB();                           // fn_3_201A8 (placeholder)
     void PlayLoopMotion(int motion);            // fn_3_20D28 (placeholder)
     f32 GroundY();                              // fn_3_211B8 (placeholder)
     void ResetModel();                          // fn_3_216C4 (placeholder)

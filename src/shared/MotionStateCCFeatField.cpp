@@ -18,14 +18,6 @@ struct FieldInfo {
 };
 const FieldInfo* GetFieldInfo(int technique);
 
-// The field effect (EffectCCrField.cpp). Placeholder.
-class EffectCCrField : public EffectCCr {
-public:
-    EffectCCrField(CCreature* owner, int kind, int a, int b, s16 frames);
-
-    /* 0x30 */ u8 unk30[4];
-};
-
 // Field messages (unk_057F10.cpp). Placeholder names.
 extern const char* const gMsgField2B_1;
 extern const char* const gMsgField2B_2;

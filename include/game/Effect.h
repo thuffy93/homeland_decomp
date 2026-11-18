@@ -62,12 +62,20 @@ public:
     /* 0xA */ s8 mAlive;
     /* 0xB */ u8 mPersist; // set to keep the effect after its creator ends (placeholder)
     /* 0xC */ // vtable
+    Effect(); // fn_3_94164
     virtual ~Effect();
 };
 
 class EffectCCr : public Effect {
 public:
     EffectCCr(const EffectSpec* spec, CCreature* on); // a plain effect on a creature
+    EffectCCr() {                                      // set up later with Init
+        mColor.r = 0;
+        mColor.g = 0;
+        mColor.b = 0;
+        mColor.a = 0;
+    }
+    void Init(const EffectSpec* spec, CCreature* on);  // fn_3_949B0 (placeholder)
     virtual ~EffectCCr() {}
     // Placeholder names for the virtuals after the destructor.
     virtual void V0C();    // slot 0x0C
@@ -123,6 +131,27 @@ public:
     virtual u8 Draw();
 
     /* 0x30 */ f32 mAngle;
+};
+
+// Field effects (EffectCCrField.cpp, EffectCCrFieldReflectSingle.cpp).
+// gFieldVariants gives the effect variant for field kinds 0x13-0x16.
+extern const u8 gFieldVariants[4];
+
+class EffectCCrField : public EffectCCr {
+public:
+    EffectCCrField(CCreature* owner, int kind, int show, int start, s16 frames);
+    virtual ~EffectCCrField();
+    virtual u8 IsDone();
+
+    /* 0x30 */ s8 mShow;
+};
+
+class EffectCCrFieldReflectSingle : public EffectCCr {
+public:
+    EffectCCrFieldReflectSingle(CCreature* owner, CCreature* source, int kind, int delay);
+    virtual u8 IsDone();
+
+    /* 0x30 */ CCreature* mSource;
 };
 
 // The meditation aura (EffectCCrMeditate.cpp).
