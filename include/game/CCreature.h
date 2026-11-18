@@ -272,8 +272,8 @@ public:
     virtual void V68();
     virtual void V6C();
     virtual void V70();
-    virtual void V74();
-    virtual void V78();
+    virtual u8 V74();
+    virtual u8 V78();
     virtual void V7C();
     virtual void V80();
     virtual void V84();

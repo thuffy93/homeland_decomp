@@ -127,7 +127,13 @@ public:
 
     /* 0x6EC */ u8 unk6EC[4];
     /* 0x6F0 */ struct PlayerBag* mBag;
-    /* 0x6F4 */ u8 unk6F4[0x90];
+    /* 0x6F4 */ u8 unk6F4[6];
+    /* 0x6FA */ u8 mBindersDown; // set while no binder holding the player is alive
+    /* 0x6FB */ u8 unk6FB[0x32];
+    /* 0x72D */ u8 unk72D;
+    /* 0x72E */ u8 unk72E[2];
+    /* 0x730 */ u32 unk730;
+    /* 0x734 */ u8 unk734[0x50];
     /* 0x784 */ void* mRemoteMenu; // menu system used for another player's request
 };
 CMyPlayer* ToMyPlayer(CControllablePlayer* player); // fn_3_322B4: hangs unless kind 0x4011
@@ -137,7 +143,7 @@ CMyPlayer* ToMyPlayer(CControllablePlayer* player); // fn_3_322B4: hangs unless 
 // the client sits in while waiting for the host's answer to a request.
 class ActionStateCCP : public TState<CControllablePlayer> {
 public:
-    virtual int GetId(); // slot 0x14
+    virtual int GetId() { return 0; } // slot 0x14
 };
 
 // Allocates a player state (fn_3_1A85C) and switches to it (fn_3_1C36C).
