@@ -181,9 +181,20 @@ public:
     virtual void DrawCursor();
 
     void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
+    // Moves mScrollY back to 0 by mScrollStep.
+    void UpdateScroll();
 
-    /* 0x5C */ u8 _5C[0x68 - 0x5C];
+    /* 0x5C */ s16 mLines;      // rows of items in all
+    /* 0x5E */ s16 mTop;        // first row shown
+    /* 0x60 */ s8 mPaging;      // left/right turn pages
+    /* 0x64 */ f32 mScrollStep; // smooth scrolling speed
 };
+
+extern "C" {
+// Whether a scrolling frame has rows out of view (the REL code calls it by
+// this name).
+bool fn_8000FA7C(MenuFrameScroll* frame);
+}
 
 // The items of a shortcut menu: a grid plus its entries.
 class MenuShortcutItem;

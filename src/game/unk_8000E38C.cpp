@@ -1,6 +1,6 @@
 // main.dol 0x8000E38C-0x8000F21C: MenuFrameRowCol, a menu window whose items
 // sit in a grid of rows and columns, with a pad-driven cursor.
-// NONMATCHING: DrawCursor (94%) and Draw (99.8%): the cursor/bar positions
+// NONMATCHING: DrawCursor (99%) and Draw (99.8%): the cursor/bar positions
 // add mX and mY in a different order (register allocation only).
 #include "game/main/Menu.h"
 
@@ -217,7 +217,7 @@ void MenuFrameRowCol::DrawCursor() {
     int row;
     int col;
     GetRowCol(&row, &col, mCursor);
-    DrawArrow(MenuSize(mX + col * (mItemWidth + 16) + 8, mY + 8 + mItemHeight * row + (mItemHeight - mFontSize) / 2));
+    DrawArrow(MenuSize(mX + 8 + col * (mItemWidth + 16), mY + 8 + mItemHeight * row + (mItemHeight - mFontSize) / 2));
 }
 
 void MenuFrameRowCol::Draw() {
