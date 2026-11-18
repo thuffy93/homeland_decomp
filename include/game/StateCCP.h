@@ -123,7 +123,11 @@ public:
     void OnHPZero(); // fn_3_2FFE8
     void UseItemTechnique(CControllablePlayer* owner, struct CItem* item, int a, int choice); // fn_3_2D1F0
 
-    /* 0x6EC */ u8 unk6EC[0x98];
+    int GetMoney(); // fn_3_2C58C (placeholder)
+
+    /* 0x6EC */ u8 unk6EC[4];
+    /* 0x6F0 */ struct PlayerBag* mBag;
+    /* 0x6F4 */ u8 unk6F4[0x90];
     /* 0x784 */ void* mRemoteMenu; // menu system used for another player's request
 };
 CMyPlayer* ToMyPlayer(CControllablePlayer* player); // fn_3_322B4: hangs unless kind 0x4011
@@ -134,6 +138,20 @@ CMyPlayer* ToMyPlayer(CControllablePlayer* player); // fn_3_322B4: hangs unless 
 class ActionStateCCP : public TState<CControllablePlayer> {
 public:
     virtual int GetId(); // slot 0x14
+};
+
+// Allocates a player state (fn_3_1A85C) and switches to it (fn_3_1C36C).
+// Placeholders.
+void* operator new(u32 size, CControllablePlayer* owner);
+void ChangeState(CControllablePlayer* owner, ActionStateCCP* state);
+
+// Waits for the host's answer to a request (StateCCPWaitMessage.cpp).
+class StateCCPWaitMessage : public ActionStateCCP {
+public:
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
 };
 
 #endif

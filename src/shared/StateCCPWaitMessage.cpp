@@ -3,14 +3,6 @@
 // others, see docs/PROTOCOL_PS.md "Player requests").
 #include "game/StateCCP.h"
 
-class StateCCPWaitMessage : public ActionStateCCP {
-public:
-    virtual void Update(CControllablePlayer* owner);
-    virtual void Enter(CControllablePlayer* owner);
-    virtual void Exit(CControllablePlayer* owner);
-    virtual int GetId();
-};
-
 void StateCCPWaitMessage::Enter(CControllablePlayer* owner) {}
 
 void StateCCPWaitMessage::Exit(CControllablePlayer* owner) {}
