@@ -10,6 +10,8 @@
 // MenuFrameScroll, MenuFrameDiscrete, ...; MenuStrategy <-
 // MenuStrategyShortcut.
 
+#include "game/main/Pad.h"
+
 // fn_800138D0 (unk_800135C0): whether the menu's strategy is active.
 extern "C" bool fn_800138D0(void* menu);
 
@@ -49,6 +51,19 @@ public:
 
     /* 0x018 */ u8 _018[0x120 - 0x18];
     /* 0x120 */ void* mMenu;
+};
+
+// How a menu reacts to the pad (unk_80012F64): mResult is the chosen item,
+// -1 when cancelled.
+class MenuStrategy {
+public:
+    /* 0x0 */ int mResult;
+    /* 0x4 */ // vtable (data members are declared first)
+
+    // Confirm chooses sel, cancel gives -1; true when either happened.
+    virtual bool Input(int sel, PlayerPad* pad);
+    virtual void Vfunc0C(); // unk_8000DAF0
+    virtual bool Close();
 };
 
 #endif
