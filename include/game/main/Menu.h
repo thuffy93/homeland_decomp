@@ -79,6 +79,36 @@ public:
     /* 0x3E */ u16 mFrameFlags; // 1: focused
 };
 
+// The layout of a ring menu: its items around the ring, the callback run on
+// a choice and the ring's radius. The items are MenuItemRing objects
+// (unk_800111BC; not declared yet).
+struct MenuLayout {
+    /* 0x00 */ void* mItems[8];
+    /* 0x20 */ void* mCallback;
+    /* 0x24 */ f32 mRadius;
+};
+
+// The window of a ring menu (unk_800111BC).
+class MenuFrameRing : public MenuFrame {
+public:
+    MenuFrameRing(const MenuPoint& center, void* user, MenuLayout* layout, Menu* menu, int dir,
+                  u8 flag, const MenuPoint& offset, const char* caption) {
+        Init(center, user, layout, menu, dir, flag, offset, caption);
+    }
+    virtual ~MenuFrameRing();
+    virtual void Draw();
+    virtual void Vfunc1C();
+    virtual int Input(PlayerPad* pad);
+
+    void Init(const MenuPoint& center, void* user, MenuLayout* layout, Menu* menu, int dir,
+              u8 flag, const MenuPoint& offset, const char* caption);
+    void SetCenter(const MenuPoint& center);
+
+    /* 0x040 */ u8 _040[0xB4 - 0x40];
+    /* 0x0B4 */ u8 mLocked;
+    /* 0x0B5 */ u8 _0B5[0x138 - 0xB5];
+};
+
 // Base of the menus (unk_800135C0).
 class Menu {
 public:
@@ -102,6 +132,19 @@ public:
     virtual ~Menu();
     virtual void Update();
     virtual bool Vfunc10();
+};
+
+// A menu of items laid out on a ring around a point (unk_800168CC). The REL
+// code calls the constructor fn_800168CC.
+class MenuRing : public Menu {
+public:
+    MenuRing(const MenuPoint& center, void* user, MenuStack* stack, MenuLayout* layout, int dir,
+             u8 flag, const MenuPoint& offset, const char* caption);
+    virtual ~MenuRing();
+
+    void Lock();
+    void SetCenter(const MenuPoint& center);
+    MenuFrameRing* GetFrame() { return static_cast<MenuFrameRing*>(mFrame); }
 };
 
 #endif
