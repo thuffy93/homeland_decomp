@@ -109,7 +109,10 @@ public:
 
     /* 0x44 */ u8 _44[0x4A - 0x44];
     /* 0x4A */ s16 mPageRows; // rows shown
-    /* 0x4C */ u8 _4C[0x56 - 0x4C];
+    /* 0x4C */ s16 mCols;
+    /* 0x4E */ u8 _4E[0x50 - 0x4E];
+    /* 0x50 */ s16 mInputDelay;
+    /* 0x52 */ u8 _52[0x56 - 0x52];
     /* 0x56 */ u8 mSmoothScroll;
     /* 0x58 */ f32 mScrollOffset; // pixels, eased back to 0
 };
