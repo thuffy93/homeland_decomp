@@ -15,6 +15,11 @@
 // fn_800138D0 (unk_800135C0): whether the menu's strategy is active.
 extern "C" bool fn_800138D0(void* menu);
 
+// A text color (passed by value).
+struct TextColor {
+    u8 r, g, b, a;
+};
+
 // Base of the frames. The destructor and vtable are in unk_8000A81C, the
 // frame heap's operator new and delete too.
 class Frame {
@@ -22,14 +27,26 @@ public:
     static void* operator new(unsigned long size);
     static void operator delete(void* p);
 
-    /* 0x00 */ u8 _00[2];
+    Frame() {}
+
+    // Sets up the window (unk_8000A81C).
+    void Init(int width, int height, int x, int y, int arg, int arg2);
+    // Draws the window background.
+    void BeginDraw();
+    // Draws text at (x, y) inside the window.
+    void DrawText(int x, int y, const char* text, TextColor color, int size);
+
+    /* 0x00 */ s16 m0;
     /* 0x02 */ u8 mFlags; // 0x20: hidden
-    /* 0x03 */ u8 _03[0x14 - 0x3];
+    /* 0x03 */ u8 _03;
+    /* 0x04 */ int mX;
+    /* 0x08 */ int mY;
+    /* 0x0C */ u8 _0C[0x14 - 0xC];
     /* 0x14 */ // vtable (data members are declared first)
 
     virtual ~Frame();
-    virtual void Vfunc0C() = 0;
-    virtual void Vfunc10() = 0;
+    virtual void Update() = 0;
+    virtual void Draw() = 0;
     // Whether the frame is shown (unk_80009CF0).
     virtual bool IsVisible() const;
 };
@@ -38,8 +55,8 @@ public:
 // implicit.
 class FrameText : public Frame {
 public:
-    virtual void Vfunc0C();
-    virtual void Vfunc10();
+    virtual void Update();
+    virtual void Draw();
 };
 
 // A caption attached to a menu (unk_8000BF78): visible only while the
@@ -51,6 +68,20 @@ public:
 
     /* 0x018 */ u8 _018[0x120 - 0x18];
     /* 0x120 */ void* mMenu;
+};
+
+// A one-line notice shown for mTimer frames (unk_8000D380).
+class FrameNotice : public Frame {
+public:
+    FrameNotice();
+    virtual ~FrameNotice();
+    virtual void Update();
+    virtual void Draw();
+
+    void Reset();
+
+    /* 0x18 */ char mText[0x80];
+    /* 0x98 */ int mTimer;
 };
 
 // How a menu reacts to the pad (unk_80012F64): mResult is the chosen item,
