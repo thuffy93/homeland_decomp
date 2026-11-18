@@ -1,0 +1,73 @@
+// A glow on a creature's weapon (alone and client): each frame the effect's
+// models follow the weapon model's position (midway between two of its nodes)
+// and scale.
+// NONMATCHING: GetWeaponPos (97.7%): the original adds the y, z, then x
+// components; every order tried here gives x first or a different schedule.
+#include "game/Effect.h"
+#include "game/StateCC.h"
+
+extern "C" void fn_8003A9B4(EffectModel* model, int node, f32 out[3][4]); // node world matrix (main.dol)
+extern "C" void PSVECScale(const Vec3* src, Vec3* dst, f32 scale);
+
+EffectCCrWeapon::EffectCCrWeapon(const EffectSpec* spec, CCreature* on) : EffectCCr(spec, on) {
+    if (!(on->mType & 0x10)) {
+        HANG();
+    }
+}
+
+u8 EffectCCrWeapon::IsDone() {
+    if (!Owner()) {
+        return 1;
+    }
+    if (mMode == 0 || mMode == 2) {
+        Vec3 pos;
+        GetWeaponPos(&pos);
+        EffectModelRef it = EffectModelRef(this);
+        for (; !it.Done(); it.Next()) {
+            *(Vec3*)&it.Get()->Instance()->mPos = pos;
+        }
+    }
+    Vec3 scale;
+    GetWeaponScale(&scale);
+    EffectModelRef it = EffectModelRef(this);
+    for (; !it.Done(); it.Next()) {
+        *(Vec3*)&it.Get()->Instance()->mScale = scale;
+    }
+    return 0;
+}
+
+void EffectCCrWeapon::GetWeaponPos(Vec3* out) {
+    EffectModel* weapon = WeaponModel();
+    if (weapon) {
+        f32 b[3][4];
+        f32 a[3][4];
+        fn_8003A9B4(weapon, 2, b);
+        fn_8003A9B4(weapon, 1, a);
+        Vec3 mid(a[0][3] + b[0][3], a[1][3] + b[1][3], a[2][3] + b[2][3]);
+        PSVECScale(&mid, out, 0.5f);
+    }
+}
+
+void EffectCCrWeapon::GetWeaponScale(Vec3* out) {
+    EffectModel* weapon = WeaponModel();
+    if (weapon) {
+        EffectModelInstance* part = weapon->Instance()->Child(0);
+        out->x = part->mScale.x;
+        out->y = part->mScale.y;
+        out->z = part->mScale.z;
+    }
+}
+
+EffectModel* EffectCCrWeapon::WeaponModel() {
+    CCreature* owner = Owner();
+    if (!(owner && owner->mModel)) {
+        HANG();
+    }
+    CreatureModel* model = owner->mModel;
+    if (!model) {
+        HANG();
+    }
+    return model->mWeaponModel;
+}
+
+EffectCCrWeapon::~EffectCCrWeapon() {}

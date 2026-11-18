@@ -100,7 +100,8 @@ public:
     /* 0xBC84 */ f32 mShieldTurn;  // placeholder
     /* 0xBC88 */ f32 mShieldGlow;  // placeholder
     /* 0xBC8C */ f32 mShieldFade;  // placeholder
-    /* 0xBC90 */ u8 unkBC90[0x138AC - 0xBC90];
+    /* 0xBC90 */ u8 unkBC90[0x138A8 - 0xBC90];
+    /* 0x138A8 */ struct EffectModel* mWeaponModel; // placeholder
     /* 0x138AC */ struct EffectModel* mShieldModel; // placeholder
 };
 

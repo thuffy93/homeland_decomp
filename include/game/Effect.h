@@ -243,6 +243,10 @@ class EffectCCrWeapon : public EffectCCr {
 public:
     EffectCCrWeapon(const EffectSpec* spec, CCreature* on);
     virtual ~EffectCCrWeapon();
+    virtual u8 IsDone();
+    void GetWeaponPos(Vec3* out);
+    void GetWeaponScale(Vec3* out);
+    EffectModel* WeaponModel();
 };
 class EffectCCrShield : public EffectCCr {
 public:
