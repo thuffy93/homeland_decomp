@@ -2,21 +2,23 @@
 // 0x8031CF80 (unk_80024F80): the four slot areas, clearing it, and the
 // player name stored in it. Names are guesses.
 
+#include "game/main/MemoryCard.h"
+
 extern "C" {
 extern u8 lbl_8031CF80[];
-void fn_80024FBC(void);
-void fn_80024FF0(void);
+void* fn_80024FBC(void);
+void fn_80024FF0(void* p);
 void* memset(void* dst, int c, unsigned long n);
 unsigned long strlen(const char* s);
 int strcmp(const char* a, const char* b);
 }
 
-void SaveFunc0() {
-    fn_80024FBC();
+void* MemoryCardState::operator new(unsigned long size) {
+    return fn_80024FBC();
 }
 
-void SaveFunc1() {
-    fn_80024FF0();
+void MemoryCardState::operator delete(void* p) {
+    fn_80024FF0(p);
 }
 
 u8* SaveGetSlot(int slot) {
