@@ -1,8 +1,6 @@
 // The sentinel's wide zap (alone and client): targets are hit in order of
 // their angle from the sentinel (a sweep), with an effect and sounds; when
 // the local player is an ally the camera is pulled back to watch.
-// NONMATCHING: Enter (99.9%): the camera pointer goes in r26 here, r28 in
-// the original.
 #include "game/StateCC.h"
 #include "game/Camera.h"
 #include "game/Effect.h"
@@ -30,6 +28,15 @@ MotionStateCCFeatSentinelZapWidely::MotionStateCCFeatSentinelZapWidely(int techn
     mCameraMoved = 0;
 }
 
+// The camera pull-back shared by the sentinel feats.
+static inline void PullBackCamera() {
+    CameraFollow* follow = &gCamera.mFollow;
+    follow->SetDistance(250.0f, 9, -1);
+    follow->SetPitch(-40.0f, 9, -1);
+    Vec3 offset(0.0f, 5.0f, -10.0f);
+    follow->MoveTo(&offset, 9, -1);
+}
+
 void MotionStateCCFeatSentinelZapWidely::Enter(CCreature* owner) {
     EffectPtr<EffectCCr> zap;
     Prepare(owner);
@@ -52,11 +59,7 @@ void MotionStateCCFeatSentinelZapWidely::Enter(CCreature* owner) {
     fn_80029A78(0x1EB, 100, 0x40, 0, 0, 0);
     fn_80029A78(0x1E8, 100, 0x40, 0x72, 0, 0);
     if (owner->IsAlly(gLocalPlayer)) {
-        CameraFollow* follow = &gCamera.mFollow;
-        follow->SetDistance(250.0f, 9, -1);
-        follow->SetPitch(-40.0f, 9, -1);
-        Vec3 offset(0.0f, 5.0f, -10.0f);
-        follow->MoveTo(&offset, 9, -1);
+        PullBackCamera();
         mCameraMoved = 1;
     }
 }

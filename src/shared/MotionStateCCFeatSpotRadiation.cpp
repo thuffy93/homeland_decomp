@@ -2,8 +2,6 @@
 // hit frame, with one radiation effect on the first; the local player is
 // frozen meanwhile, and for kind 0x72 casters allied with it the camera
 // pulls back to watch.
-// NONMATCHING: Enter: register allocation after the loop (the original reuses
-// r26/r27 for the player and camera pointers).
 #include "game/StateCC.h"
 #include "game/StateCCP.h"
 #include "game/Camera.h"
@@ -41,11 +39,21 @@ void MotionStateCCFeatSpotRadiation::Update(CCreature* owner) {
     MotionStateCCMES::Update(owner);
 }
 
+// The camera pull-back shared by the sentinel feats.
+static inline void PullBackCamera() {
+    CameraFollow* follow = &gCamera.mFollow;
+    follow->SetDistance(250.0f, 9, -1);
+    follow->SetPitch(-40.0f, 9, -1);
+    Vec3 offset(0.0f, 5.0f, -10.0f);
+    follow->MoveTo(&offset, 9, -1);
+}
+
 void MotionStateCCFeatSpotRadiation::Enter(CCreature* owner) {
     Prepare(owner);
     fn_80029A78(0x1EA, 100, 0x40, 0, 0, 0);
     EffectSpec spec = sRadiationSpec;
     spec.unk4 = mPlayer.GetFrame() - 10;
+    CCreature* player;
     for (u32 i = 0; i < mTargets.mCount; i++) {
         ActionTarget& t = mTargets[i];
         CCreature* target = FindCreature(t.mId);
@@ -55,18 +63,13 @@ void MotionStateCCFeatSpotRadiation::Enter(CCreature* owner) {
             DropIfDead(new (4) EffectCCr(&spec, target));
         }
     }
-    CCreature* player;
     if ((player = gLocalPlayer) != 0) {
         ((CControllablePlayer*)player)->mWarping = 1;
         ((CControllablePlayer*)player)->CancelInput();
         player->SetControl(0, 0, 0, 0);
     }
     if (owner->Kind() == 0x72 && owner->IsAlly(player)) {
-        CameraFollow* follow = &gCamera.mFollow;
-        follow->SetDistance(250.0f, 9, -1);
-        follow->SetPitch(-40.0f, 9, -1);
-        Vec3 offset(0.0f, 5.0f, -10.0f);
-        follow->MoveTo(&offset, 9, -1);
+        PullBackCamera();
         mCameraMoved = 1;
     }
 }
