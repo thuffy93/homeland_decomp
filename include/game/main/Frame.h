@@ -29,8 +29,9 @@ public:
 
     Frame() {}
 
-    // Sets up the window (unk_8000A81C).
-    void Init(int width, int height, int x, int y, int arg, int arg2);
+    // Sets up the window (unk_8000A81C): at (x, y), or centered there.
+    void Init(s16 x, s16 y, s16 id, u16 width, u16 height, int centered);
+    void SetSize(u16 width, u16 height);
     // Draws the window background.
     void BeginDraw();
     // Draws text at (x, y) inside the window.
@@ -41,7 +42,8 @@ public:
     /* 0x03 */ u8 _03;
     /* 0x04 */ int mX;
     /* 0x08 */ int mY;
-    /* 0x0C */ u8 _0C[0x14 - 0xC];
+    /* 0x0C */ int mRight;
+    /* 0x10 */ int mBottom;
     /* 0x14 */ // vtable (data members are declared first)
 
     virtual ~Frame();
@@ -82,6 +84,22 @@ public:
 
     /* 0x18 */ char mText[0x80];
     /* 0x98 */ int mTimer;
+};
+
+// A window listing lines of text (unk_8000C100).
+class FrameTextArray : public Frame {
+public:
+    FrameTextArray(s16 x, s16 y, const char** lines, int count);
+    virtual ~FrameTextArray();
+    virtual void Update();
+    virtual void Draw();
+
+    void SetLines(const char** lines, int count);
+    int CalcWidth(int length);
+    int CalcHeight();
+
+    /* 0x18 */ const char** mLines;
+    /* 0x1C */ int mCount;
 };
 
 // How a menu reacts to the pad (unk_80012F64): mResult is the chosen item,
