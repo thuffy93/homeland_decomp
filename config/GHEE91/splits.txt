@@ -99,14 +99,14 @@ game/angle.cpp:
 	.ctors      start:0x800E2490 end:0x800E2494
 	.rodata     start:0x800E2780 end:0x800E27C0
 	.bss        start:0x8017CD60 end:0x8017CD70
-	.sbss       start:0x804D6EE8 end:0x804D6F08
+	.sbss       start:0x804D6EE8 end:0x804D6F10
 	.sdata2     start:0x804D9088 end:0x804D90A8
 
 game/unk_80008738.cpp:
 	.text       start:0x80008738 end:0x80008E84
 	.ctors      start:0x800E2494 end:0x800E2498
 	.bss        start:0x8017CD70 end:0x8017CD80
-	.sbss       start:0x804D6F08 end:0x804D6F30
+	.sbss       start:0x804D6F10 end:0x804D6F30
 	.sdata2     start:0x804D90A8 end:0x804D90E0
 
 game/unk_80008E84.cpp:

@@ -26,6 +26,10 @@ f32 NormalizeAngle(f32 a);
 // Angular step between the 16 directions. Referenced from alone/server RELs.
 extern const f32 DIR_ANGLE_STEP = PI / 8;
 
+// The largest float, set by unk_80005794's game init (sbss after this
+// unit's header statics, so it was defined here).
+f32 lbl_804D6F08;
+
 // 16-way direction -> angle. (Index -1 means "no direction".)
 static const f32 sDirAngles[16] = {
     0.0f * PI / 8, 1.0f * PI / 8, 2.0f * PI / 8, 3.0f * PI / 8,
