@@ -18,6 +18,7 @@ struct ItemList {
 };
 
 Item* ItemAt(const ItemList* list, int index); // item by list position (Item.cpp)
+const char* ItemDescription(int id);            // (Item.cpp)
 
 struct Backpack {
     /* 0x00 */ u8 _0[0x18];

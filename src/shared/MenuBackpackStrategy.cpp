@@ -7,7 +7,6 @@
 #include "game/NetMsg.h"
 
 extern "C" {
-const char* fn_3_1538(u16 id);                       // an item's description
 
 int fn_3_1F1C(const ItemList* list, Item* item);     // list position of an item
 int fn_3_1FB8(const ItemList* list, int id, int a);  // position of an item ID
@@ -134,7 +133,7 @@ int MenuBackpackStrategy::Cancel() {
 
 void MenuBackpackStrategy::ShowCaption(Item* item) {
     if (item) {
-        mCaption->SetCode((int)fn_3_1538(item->mId));
+        mCaption->SetCode((int)ItemDescription(item->mId));
     } else {
         mCaption->SetCode((int)"");
     }
