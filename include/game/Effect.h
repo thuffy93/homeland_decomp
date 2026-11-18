@@ -33,11 +33,32 @@ struct EffectScale {
 // A visual effect object (Effect.cpp). Data is declared before the virtuals
 // so the vtable pointer lands at +0xC. mAlive is cleared when the effect
 // could not start, and the creator then deletes it (EffectPtr::Set).
+// A handle on an effect's model (Effect.cpp). Placeholder names.
+struct EffectModelRef {
+    EffectModelRef(class Effect* effect); // fn_3_94258
+    struct EffectModel* Get();            // fn_3_94268
+
+    class Effect* mEffect;
+    int mIndex;
+};
+
+// An effect model instance (main.dol). Placeholder.
+struct EffectModelInstance {
+    /* 0x00 */ u8 unk0[0x38];
+    /* 0x38 */ EffectScale mScale;
+};
+struct EffectModel {
+    /* 0x0 */ u8 unk0[8];
+    /* 0x8 */ EffectModelInstance** mInstance;
+
+    EffectModelInstance* Instance() { return mInstance ? *mInstance : 0; }
+};
+
 class Effect {
 public:
     /* 0x0 */ u8 unk0[4];
     /* 0x4 */ void* mModel; // the effect's model (main.dol), placeholder
-    /* 0x8 */ u8 unk8[2];
+    /* 0x8 */ s16 mTime; // frames since start (placeholder)
     /* 0xA */ s8 mAlive;
     /* 0xB */ u8 mPersist; // set to keep the effect after its creator ends (placeholder)
     /* 0xC */ // vtable
@@ -51,13 +72,16 @@ public:
     // Placeholder names for the virtuals after the destructor.
     virtual void V0C();    // slot 0x0C
     virtual u8 Draw();     // slot 0x10
-    virtual void V14();    // slot 0x14
-    virtual void V18();    // slot 0x18
+    virtual u8 GetRotation(EffectScale* out); // slot 0x14
+    virtual void GetScale(EffectScale* out);  // slot 0x18
     virtual u8 IsDone();   // slot 0x1C
     virtual void V20();    // slot 0x20
     CCreature* Owner();    // fn_3_94B50 (placeholder)
 
-    /* 0x10 */ u8 unk10[0x18];
+    /* 0x10 */ u8 unk10[8];
+    /* 0x18 */ s16 mStart; // placeholder
+    /* 0x1A */ s16 mEnd;   // placeholder
+    /* 0x1C */ u8 unk1C[0xC];
     /* 0x28 */ u8 mFollow; // follows the creature (placeholder)
     /* 0x29 */ Color mColor; // placeholder
     /* 0x2D */ u8 unk2D[3];
@@ -76,9 +100,9 @@ public:
 class EffectCCrDirForCr : public EffectCCr {
 public:
     EffectCCrDirForCr(const EffectSpec* spec, CCreature* on, CCreature* toward);
-    virtual ~EffectCCrDirForCr();
+    virtual u8 GetRotation(EffectScale* out);
 
-    /* 0x30 */ u8 unk30[0x4];
+    /* 0x30 */ u16 mToward;
 };
 
 // A healing shot (EffectCCrShotHeal.cpp).
@@ -114,8 +138,10 @@ class EffectCCrWarpOut : public EffectCCr {
 public:
     EffectCCrWarpOut(const EffectSpec* spec, CCreature* on, int frames);
     virtual ~EffectCCrWarpOut();
+    virtual u8 IsDone();
 
-    /* 0x30 */ u8 unk30[0x10];
+    /* 0x30 */ EffectScale mGrow;
+    /* 0x3C */ s16 mFrames;
 };
 
 // A fireball (EffectCCrFireShot.cpp).
