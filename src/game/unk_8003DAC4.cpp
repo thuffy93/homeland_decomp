@@ -5,7 +5,7 @@
 
 void TFHNodeMaterial::Load(DataStream* stream, u32* heap) {
     TFHNode::Load(stream, heap);
-    stream->Read(&m0C, 4);
+    stream->Read(&mBlendMode, 4);
     mColor.r = 0xFF;
     mColor.g = 0xFF;
     mColor.b = 0xFF;

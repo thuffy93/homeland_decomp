@@ -102,7 +102,7 @@ public:
 
     static void CalcSize(u32* size, DataStream* stream);
 
-    /* 0x0C */ u32 m0C;
+    /* 0x0C */ int mBlendMode; // see fn_800389A0 (unk_80036870)
     /* 0x10 */ Color mColor;
 };
 

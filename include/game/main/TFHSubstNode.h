@@ -231,39 +231,67 @@ public:
     /* 0x40 */ u32 mPalette;
 };
 
-// Substances of the material nodes. TFHSubstNodeMaterial has no key
-// function; the kept copies of its weak vtable, GetId and destructor are in
-// unk_8003E6B8. The pure virtuals' signatures are placeholders.
+// The texture-stage state a material's SetupTev advances.
+struct TFHTevState {
+    /* 0x0 */ u32 mTexGen;
+    /* 0x4 */ u32 mStage;
+};
+
+// A texture's UV transform as the material substances keep it.
+struct TFHUVXform {
+    /* 0x00 */ Vec2 mTiling;
+    /* 0x08 */ Vec2 mOffset;
+    /* 0x10 */ f32 mRotation;
+};
+
+// Substances of the material nodes; the non-virtual methods are in
+// unk_800446DC. TFHSubstNodeMaterial's vtable is weak; the kept copies of
+// it, GetId and the destructor are in unk_8003E6B8. The virtuals from 0x28
+// are the ones the material f-curves call (see TFHMaterialTarget).
 class TFHSubstNodeMaterial : public TFHSubstNodeModel {
 public:
-    TFHSubstNodeMaterial(TFHModelSubstance* owner) : TFHSubstNodeModel(owner) {}
+    TFHSubstNodeMaterial(TFHNodeMaterial* node, u32* heap, TFHModelSubstance* owner);
     // Declared before the destructor: mwcc emits the weak copies in
     // declaration order.
     virtual u32 GetId() {
         return mNode->mId;
     }
     virtual ~TFHSubstNodeMaterial() {}
-    virtual void Vfunc28() = 0;
+    virtual void SetTextureIndex(u32 index, u32 value) = 0;
     virtual void Vfunc2C() = 0;
     virtual void Vfunc30() = 0;
-    virtual void Vfunc34() = 0;
-    virtual void Vfunc38() = 0;
-    virtual void Vfunc3C() = 0;
-    virtual void Vfunc40() = 0;
-    virtual void Vfunc44() = 0;
-    virtual void Vfunc48() = 0;
-    virtual void Vfunc4C() = 0;
-    virtual void Vfunc50() = 0;
-    virtual void Vfunc54() = 0;
-    virtual void Vfunc58() = 0;
-    virtual void Vfunc5C() = 0;
+    virtual void GetTextureTiling(u32 index, Vec2& out) = 0;
+    virtual void SetTextureTiling(u32 index, const Vec2& value) = 0;
+    virtual void GetTextureOffset(u32 index, Vec2& out) = 0;
+    virtual void SetTextureOffset(u32 index, const Vec2& value) = 0;
+    virtual void SetTextureRotation(u32 index, f32 value) = 0;
+    virtual void SetColorA(u32 index, int value) = 0;
+    virtual void SetColorR(u32 index, int value) = 0;
+    virtual void SetColorG(u32 index, int value) = 0;
+    virtual void SetColorB(u32 index, int value) = 0;
+    // Whether the material can be drawn (its textures are bound).
+    virtual bool IsDrawable() = 0;
+    // Sets up the material's texture stages from state.
+    virtual void SetupTev(TFHTevState* state) = 0;
 
-    // The draw pass (0: opaque, 1: translucent), cached (unk_800446DC).
+    // The draw pass (0: opaque, 1: translucent), cached.
     int GetPass();
-    // Sets up GX for drawing with this material (unk_800446DC).
+    // Sets up GX for drawing with this material.
     void Apply();
+    // Texture coordinate generation for a UV transform / an environment map.
+    static void SetUVTexGen(u32 texgen, u32 texcoord, const TFHUVXform* xf);
+    void SetEnvTexGen(u32 texgen, MtxPtr mtx);
+    // One TEV stage: 0 modulates a by b, 1 blends a to b by b's alpha, 3
+    // passes b, 4 passes a.
+    static void SetTevStage(int stage, int mode, u32 a, u32 b, u32 out);
 
     /* 0x0C */ TFHNodeMaterial* mNode;
+    /* 0x10 */ int mColorMode; // how mColor applies: 0 modulate, 1 blend
+    /* 0x14 */ TFHColor mColor;
+    /* 0x18 */ u32 m18;
+    /* 0x1C */ int mPass; // 4: not computed yet
+    /* 0x20 */ s8 mEnvMap;
+    /* 0x21 */ u8 m21;
 };
 
 // The substance of an extended material (unk_80046844). Placeholder layout.
@@ -275,23 +303,23 @@ public:
     virtual void Vfunc18(TFHSubstLink* link);
     virtual void Vfunc1C(TFHModelSubstance* model, u32 id);
     virtual void Vfunc24();
-    virtual void Vfunc28();
+    virtual void SetTextureIndex(u32 index, u32 value);
     virtual void Vfunc2C();
     virtual void Vfunc30();
-    virtual void Vfunc34();
-    virtual void Vfunc38();
-    virtual void Vfunc3C();
-    virtual void Vfunc40();
-    virtual void Vfunc44();
-    virtual void Vfunc48();
-    virtual void Vfunc4C();
-    virtual void Vfunc50();
-    virtual void Vfunc54();
-    virtual void Vfunc58();
-    virtual void Vfunc5C();
+    virtual void GetTextureTiling(u32 index, Vec2& out);
+    virtual void SetTextureTiling(u32 index, const Vec2& value);
+    virtual void GetTextureOffset(u32 index, Vec2& out);
+    virtual void SetTextureOffset(u32 index, const Vec2& value);
+    virtual void SetTextureRotation(u32 index, f32 value);
+    virtual void SetColorA(u32 index, int value);
+    virtual void SetColorR(u32 index, int value);
+    virtual void SetColorG(u32 index, int value);
+    virtual void SetColorB(u32 index, int value);
+    virtual bool IsDrawable();
+    virtual void SetupTev(TFHTevState* state);
     static void CalcSize(u32* size, TFHNodeMaterialEx* node);
 
-    /* 0x10 */ u8 _10[0x34 - 0x10];
+    /* 0x24 */ u8 _24[0x34 - 0x24];
 };
 
 // Placeholder: the real base is TFHSubstNodeMaterial.
