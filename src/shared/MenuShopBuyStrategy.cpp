@@ -40,18 +40,6 @@ public:
     int GetMoney();
 };
 
-// A menu showing a message (MenuText_Strategy.cpp).
-class MenuText : public Menu {
-public:
-    MenuText(const MenuPoint& pos, void* user, MenuStack* stack, int a, int b);
-    static MenuPoint Place(MenuPoint pos, const char* text, int fontSize);
-    static u16 TextHeight(const char* text, s16 fontSize);
-    static u16 TextWidth(const char* text, s16 fontSize);
-
-    /* 0x10 */ char mText[0xB8];
-    /* 0xC8 */ u8 _C8[0xE0 - 0xC8];
-};
-
 extern const char* const gMsgShopEnd;
 extern const char* const gMsgShopBuy;
 extern const char* const gMsgShopMore;

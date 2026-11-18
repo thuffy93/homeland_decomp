@@ -15,6 +15,7 @@ struct PlayerPad;
 
 class MenuStack;
 class Menu;
+class MenuStrategy;
 
 extern "C" void* fn_80013694(unsigned long size); // Menu's operator new (main.dol)
 
@@ -38,6 +39,11 @@ public:
         mStrategy = 0;
         mCaption = 0;
     }
+    MenuFrame(const MenuPoint& pos, const MenuPoint& size, Menu* menu, MenuStrategy* strategy, u16 fontSize) {
+        Init(pos, size, menu, strategy, fontSize);
+    }
+    // Sets up the window at pos, size big, items fontSize pixels high.
+    void Init(const MenuPoint& pos, const MenuPoint& size, Menu* menu, MenuStrategy* strategy, u16 fontSize);
     virtual ~MenuFrame();
     virtual void Update();
     virtual void Draw();
@@ -68,7 +74,6 @@ public:
     /* 0x40 */ s8 mTimeoutFixed;
 };
 
-class MenuStrategy;
 
 // A row/column layout description.
 struct MenuGrid {
@@ -183,6 +188,36 @@ public:
 };
 
 typedef int (*MenuYesNoCallback)(void* user, int result);
+
+// A menu showing a message (MenuText_Strategy.cpp); confirm or cancel runs
+// the owner's callback with 0 or -1.
+class MenuText : public Menu {
+public:
+    typedef int (*Callback)(void* user, int result);
+
+    class Strategy : public MenuStrategy {
+    public:
+        Strategy(MenuText* menu, void* user, Callback callback, s16 delay);
+        virtual int Input(int sel, PlayerPad* pad);
+        virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
+        virtual int Close();
+
+        /* 0x08 */ MenuText* mMenu;
+        /* 0x0C */ void* mUser;
+        /* 0x10 */ Callback mCallback;
+        /* 0x14 */ s16 mDelay; // frames before input is taken
+    };
+
+    MenuText(const MenuPoint& pos, void* user, MenuStack* stack, Callback callback, s16 delay);
+    virtual ~MenuText() {}
+    // The window position that centres text on pos.
+    static MenuPoint Place(MenuPoint pos, const char* text, int fontSize);
+    static int TextHeight(const char* text, int fontSize);
+    static int TextWidth(const char* text, int fontSize);
+
+    /* 0x10 */ char mText[0xB8];
+    /* 0xC8 */ Strategy mStrategy;
+};
 
 // A yes/no question (main.dol unk_800161CC).
 class MenuYesNo : public Menu {
