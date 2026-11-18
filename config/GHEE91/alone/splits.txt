@@ -2027,14 +2027,14 @@ alone/MenuBackpackFeatImbibeItemStrategy.cpp:
 	.bss        start:0x000457E0 end:0x00045838
 
 alone/MenuBackpackFeatDuplicateItemStrategy.cpp:
-	.text       start:0x0007A878 end:0x0007AC18
+	.text       start:0x0007A878 end:0x0007AC20
 	.ctors      start:0x000004AC end:0x000004B0
 	.rodata     start:0x00049F08 end:0x00049F10
 	.data       start:0x0001B630 end:0x0001B780
 	.bss        start:0x00045838 end:0x00045890
 
 alone/MenuBackpackValuablesStrategy.cpp:
-	.text       start:0x0007AC18 end:0x0007B0A4
+	.text       start:0x0007AC20 end:0x0007B0A4
 	.ctors      start:0x000004B0 end:0x000004B4
 	.rodata     start:0x00049F10 end:0x00049F18
 	.data       start:0x0001B780 end:0x0001B8C0

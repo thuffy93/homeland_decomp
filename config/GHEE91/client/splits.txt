@@ -1696,14 +1696,14 @@ client/MenuBackpackFeatImbibeItemStrategy.cpp:
 	.bss        start:0x0004C638 end:0x0004C690
 
 client/MenuBackpackFeatDuplicateItemStrategy.cpp:
-	.text       start:0x00063F1C end:0x000642BC
+	.text       start:0x00063F1C end:0x000642C4
 	.ctors      start:0x000003E0 end:0x000003E4
 	.rodata     start:0x00036458 end:0x00036460
 	.data       start:0x00015418 end:0x00015568
 	.bss        start:0x0004C690 end:0x0004C6E8
 
 client/MenuBackpackValuablesStrategy.cpp:
-	.text       start:0x000642BC end:0x00064748
+	.text       start:0x000642C4 end:0x00064748
 	.ctors      start:0x000003E4 end:0x000003E8
 	.rodata     start:0x00036460 end:0x00036468
 	.data       start:0x00015568 end:0x000156A8
