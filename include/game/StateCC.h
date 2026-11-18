@@ -97,6 +97,10 @@ public:
             u8 mKind;
             s8 mLevel;
         } mField; // field feats
+        struct {
+            u8 pad[0xC];
+            u16 mIds[3]; // 0xFFFF: none
+        } mClones; // doppelganger
         u8 mRaw[0x14];
     };
 };

@@ -92,7 +92,9 @@ public:
 
     /* 0x000C */ u8 unkC[0xBC3C];
     /* 0xBC48 */ s8 mPose48; // 4 while the shield is raised (placeholder)
-    /* 0xBC49 */ u8 unkBC49[0x34];
+    /* 0xBC49 */ u8 unkBC49[0x24];
+    /* 0xBC6D */ u8 mShadowOn2; // cleared while hidden by a doppelganger (placeholder)
+    /* 0xBC6E */ u8 unkBC6E[0xF];
     /* 0xBC7D */ u8 mShadowOn; // cleared while a field feat plays (placeholder)
     /* 0xBC7E */ u8 unkBC7E[6];
     /* 0xBC84 */ f32 mShieldTurn;  // placeholder
