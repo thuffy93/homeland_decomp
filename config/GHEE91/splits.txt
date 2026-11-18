@@ -1215,22 +1215,22 @@ game/TFHFCurveTransformVisibility.cpp:
 	.sdata2     start:0x804D9B58 end:0x804D9B68
 
 game/unk_80036870.cpp:
-	.text       start:0x80036870 end:0x80039F94
+	.text       start:0x80036870 end:0x8003A200
 	.ctors      start:0x800E269C end:0x800E26A0
 	.rodata     start:0x800F4DE0 end:0x800F4E60
-	.data       start:0x80170380 end:0x80171420 align:32
+	.data       start:0x80170380 end:0x80171508 align:32
 	.bss        start:0x80460BF8 end:0x804869E8
-	.sdata      start:0x804D6238 end:0x804D6240
+	.sdata      start:0x804D6238 end:0x804D6268
 	.sbss       start:0x804D81D8 end:0x804D8250
 	.sdata2     start:0x804D9B68 end:0x804D9BE8
 	.sbss2      start:0x804DA778 end:0x804DA780
 
-game/unk_80039F94.cpp:
-	.text       start:0x80039F94 end:0x8003AC5C
+game/unk_8003A200.cpp:
+	.text       start:0x8003A200 end:0x8003AC5C
 	.ctors      start:0x800E26A0 end:0x800E26A4
-	.data       start:0x80171420 end:0x80171588
+	.data       start:0x80171508 end:0x80171588
 	.bss        start:0x804869E8 end:0x804869F8
-	.sdata      start:0x804D6240 end:0x804D6288
+	.sdata      start:0x804D6268 end:0x804D6288
 	.sbss       start:0x804D8250 end:0x804D8270
 	.sdata2     start:0x804D9BE8 end:0x804D9BF0
 

@@ -30,11 +30,17 @@ public:
 };
 
 class TFHSubstNode;
+class TFHModule;
 
-// The instance of a model (unk_80039F94): the TFHSubstNode built for each
-// node of its module, which TFHReferences resolve into. Placeholder layout.
+// The instance of a model (unk_8003A200): the TFHSubstNode built for each
+// node of its module, which TFHReferences resolve into.
 class TFHModelSubstance : public TFHBase {
 public:
+    static void operator delete(void*) {
+        while (true) {}
+    }
+
+    TFHModelSubstance(TFHModule* module, u32* heap);
     virtual ~TFHModelSubstance();
 
     TFHSubstNode* GetNode(u32 i) const {
@@ -44,12 +50,17 @@ public:
         return mNodes[i];
     }
 
-    /* 0x4 */ void* m4;
-    /* 0x8 */ TFHSubstNode** mNodes;
-    /* 0xC */ u32 mCount;
-    /* 0x10 */ u8 _10[0x15 - 0x10];
+    /* 0x00 */ // vtable
+    /* 0x04 */ TFHModule* mModule;
+    /* 0x08 */ TFHSubstNode** mNodes;
+    /* 0x0C */ u32 mCount; // the module's nodes but the type-7 ones
+    /* 0x10 */ u8 _10[4];
+    /* 0x14 */ u8 m14;
     /* 0x15 */ s8 m15; // drawn in the translucent pass only
     /* 0x16 */ u8 mLightMask;
+    /* 0x18 */ int m18;
+    /* 0x1C */ f32 m1C;
+    /* 0x20 */ f32 m20;
 };
 
 // Reference to another TFH object by (id, index); see unk_80042580.

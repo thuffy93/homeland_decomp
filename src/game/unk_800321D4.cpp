@@ -181,7 +181,7 @@ extern "C" int fn_800322AC(ModelGroup* group, TFHModelSubstance* model) {
     if (!slot) {
         return -1;
     }
-    if (group->mAnim->Bind(model, ((TFHAnimData*)model->m4)->mId) < 0) {
+    if (group->mAnim->Bind(model, ((TFHAnimData*)model->mModule)->mId) < 0) {
         return -1;
     }
     *slot = model;

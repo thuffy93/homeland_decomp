@@ -23,7 +23,7 @@ void PSVECCrossProduct(const Vec* a, const Vec* b, Vec* axb);
 // TFH "substance" nodes: the per-instance objects a TFHNode creates with
 // CreateInstance. Class names come from their RTTI; method and member names
 // are guesses. TFHSubstNode has no key function: its vtable and inline
-// virtuals are weak, and the kept copies are the first ones (unk_80039F94).
+// virtuals are weak, and the kept copies are the first ones (unk_8003A200).
 // An explicit binding: the node (id, index) to bind to target (index
 // 0xFFFFFFFF: any).
 struct TFHSubstLink {
