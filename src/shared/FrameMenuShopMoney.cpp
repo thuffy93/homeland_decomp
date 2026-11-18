@@ -22,18 +22,6 @@ static u8 sUnkC = 1;
 static f64 sUnk10 = 3.0;
 static f64 sUnk18 = 0.5;
 
-class FrameMenuShopMoney : public Frame {
-public:
-    FrameMenuShopMoney();
-    virtual void Draw();
-    void Set(int money, int after);
-    virtual ~FrameMenuShopMoney();
-    virtual void Update();
-
-    /* 0x18 */ int mMoney;
-    /* 0x1C */ int mAfter;
-};
-
 FrameMenuShopMoney::FrameMenuShopMoney() : Frame(0x8E, 0x5A, 0, 0, 0, 0) {
     SetSize(0, 0x2C);
 }

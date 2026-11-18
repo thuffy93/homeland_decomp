@@ -116,6 +116,8 @@ public:
 
     Menu(MenuStack* stack);
     void Show();
+    // Closes the menu after frames frames (see MenuFrame::SetTimeout).
+    void SetTimeout(s16 frames, s8 fixed);
 
     /* 0x0 */ u32 mFlags;
     /* 0x4 */ MenuStack* mStack;
@@ -125,6 +127,58 @@ public:
     virtual ~Menu();
     virtual void Update();
     virtual int GetResult() { return 0; }
+};
+
+class MenuScrollVariable;
+
+// The pad handling of MenuScrollVariable (main.dol unk_80014EE4).
+class MenuScrollVariableStrategy : public MenuStrategy {
+public:
+    typedef bool (*Check)(void* user, MenuScrollVariable* menu, s16 index, const char** label);
+    typedef int (*Handler)(void* user, MenuScrollVariable* menu);
+    typedef int (*CancelHandler)(void* user, MenuScrollVariable* menu);
+    struct Item {
+        const char* mLabel;
+        Check mCheck;
+        Handler mHandler;
+    };
+    struct Desc {
+        /* 0x00 */ u16 mGrid[6]; // a MenuGrid
+        /* 0x0C */ const Item* mItems;
+        /* 0x10 */ CancelHandler mCancel;
+    };
+
+    virtual int Input(int sel, PlayerPad* pad);
+    virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
+    virtual int Close();
+
+    /* 0x08 */ MenuScrollVariable* mMenu;
+    /* 0x0C */ void* mUser;
+    /* 0x10 */ const Item* mItems;
+    /* 0x14 */ CancelHandler mCancel;
+};
+
+// A scrolling menu whose items can be disabled or relabelled.
+class MenuScrollVariable : public Menu {
+public:
+    typedef MenuScrollVariableStrategy::Desc Desc;
+
+    MenuScrollVariable(const MenuPoint& pos, void* user, MenuStack* stack, const Desc* desc);
+    virtual ~MenuScrollVariable() {}
+    virtual int GetResult() { return mStrategy.mResult; }
+
+    /* 0x10 */ MenuScrollVariableStrategy mStrategy;
+};
+
+typedef int (*MenuYesNoCallback)(void* user, int result);
+
+// A yes/no question (main.dol unk_800161CC).
+class MenuYesNo : public Menu {
+public:
+    MenuYesNo(const MenuPoint& pos, void* user, MenuStack* stack, MenuYesNoCallback callback, u8 a, u8 b);
+    void SetText(const char* text);
+
+    /* 0x10 */ u8 _10[0x38 - 0x10];
 };
 
 #endif

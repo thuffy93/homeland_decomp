@@ -75,6 +75,32 @@ public:
     /* 0x120 */ Menu* mMenu;
 };
 
+// A window listing lines of text (main.dol unk_8000C100).
+class FrameTextArray : public Frame {
+public:
+    FrameTextArray(s16 x, s16 y, const char** lines, int count);
+    virtual ~FrameTextArray();
+    virtual void Update();
+    virtual void Draw();
+    void SetLines(const char** lines, int count);
+
+    /* 0x18 */ const char** mLines;
+    /* 0x1C */ int mCount;
+};
+
+// The shop menus' money window (FrameMenuShopMoney.cpp).
+class FrameMenuShopMoney : public Frame {
+public:
+    FrameMenuShopMoney();
+    virtual void Draw();
+    void Set(int money, int after);
+    virtual ~FrameMenuShopMoney();
+    virtual void Update();
+
+    /* 0x18 */ int mMoney;
+    /* 0x1C */ int mAfter;
+};
+
 // A caption with the X-button icon at its left (FrameXButtonCaption.cpp).
 class FrameXButtonCaption : public FrameAttachmentCaption {
 public:
