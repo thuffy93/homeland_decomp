@@ -10,6 +10,7 @@
 // MenuStack.
 
 #include "game/main/Frame.h"
+#include "game/main/MenuList.h"
 
 class Menu;
 class MenuFrame;
@@ -20,10 +21,23 @@ struct MenuPoint {
     u16 y;
 };
 
-// A player's open menus (unk_80015418; no RTTI). Only the fields used so far.
-class MenuStack {
+// A player's open menus, bottom first (unk_80015418; no RTTI).
+class MenuStack : public MenuList {
 public:
-    /* 0x00 */ u8 _00[0x7C];
+    MenuStack() { mFocused = 1; }
+
+    // The top menu (the end if none).
+    Iterator Last() {
+        Iterator it = Begin();
+        while (it.HasNext()) {
+            ++it;
+        }
+        return it;
+    }
+
+    // MenuList::Advance again (unk_80015418 has its own copy).
+    Iterator Advance(Iterator it, s16 n, bool wrap);
+
     /* 0x7C */ PlayerPad mPad;
     /* 0x84 */ s8 mFocused;
 };
@@ -36,11 +50,11 @@ bool fn_800099E0(Menu* menu);
 bool fn_80009A98(Menu* menu);
 
 // unk_80015418 (MenuStack).
-void fn_80015558(MenuStack* stack, Menu* menu); // push
+bool fn_80015558(MenuStack* stack, Menu* menu); // push
 void fn_800156A4(MenuStack* stack, Menu* menu); // remove
 void fn_800158C4(MenuStack* stack, Menu* menu);
 void fn_800159E8(MenuStack* stack, Menu* menu);
-Menu* fn_80015AAC(MenuStack* stack, Menu* menu, int offset);
+Menu* fn_80015AAC(MenuStack* stack, Menu* menu, s16 offset);
 
 // Menu's operator new (the REL code calls it by this name).
 void* fn_80013694(unsigned long size);
