@@ -1,0 +1,113 @@
+// A sentinel reflects an attack with its shield (alone and client): the
+// shield bone turns toward the attacker a step at a time; when the
+// reflect frame comes, a message, sound and counter effect play.
+// NONMATCHING: Update (99%): register swap only (model r27 / bone r26 in the
+// original, the reverse here).
+#include "game/StateCC.h"
+#include "game/Effect.h"
+
+void CreatureEffect(CCreature* creature, int a, int b, int c, int d, int e, int f); // CCreature.cpp
+extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+extern "C" CCreature* fn_8001983C(void* objects, u16 id);                  // object by ID (main.dol)
+extern "C" double fmod(double x, double y);
+extern u8 gObjectTable[];                         // placeholder name
+extern const char* const gMsgShieldReflect;       // placeholder name
+
+// The counter effect (EffectCCrSentinelCounter.cpp). Placeholder.
+class EffectCCrSentinelCounter : public EffectCCr {
+public:
+    EffectCCrSentinelCounter(CCreature* owner, f32 angle);
+
+    /* 0x30 */ u8 unk30[4];
+};
+
+static const u32 sUnk0[2] = {0xEBEBEBE6, 0x10101010};
+
+static inline f32 WrapAngle(f32 a) {
+    while (a < 0.0f) {
+        a += 6.2831855f;
+    }
+    while (a > 6.2831855f) {
+        a -= 6.2831855f;
+    }
+    return a;
+}
+
+class MotionStateCCReflectBySentinelShield : public MotionStateCCreature {
+public:
+    MotionStateCCReflectBySentinelShield(s16 frames, u16 attacker);
+    virtual void Update(CCreature* owner);
+    virtual void Enter(CCreature* owner);
+    virtual void Exit(CCreature* owner);
+    virtual int GetId();
+
+    /* 0x4 */ u16 mAttacker;
+    /* 0x6 */ s16 mFrame;
+    /* 0x8 */ s16 mFrames;
+};
+
+MotionStateCCReflectBySentinelShield::MotionStateCCReflectBySentinelShield(s16 frames, u16 attacker) {
+    mAttacker = attacker;
+    mFrames = frames;
+}
+
+void MotionStateCCReflectBySentinelShield::Enter(CCreature* owner) {
+    if (owner->Kind() != 0x71) {
+        HANG();
+    }
+    mFrame = 0;
+    CreatureModel* model = owner->mModel;
+    model->mShieldTurn = 0.0f;
+    model->mShieldFade = 0.0f;
+    model->mShieldGlow = 1.0f;
+}
+
+void MotionStateCCReflectBySentinelShield::Update(CCreature* owner) {
+    EffectPtr<EffectCCrSentinelCounter> effect;
+    CreatureModel* model = owner->mModel;
+    CCreature* attacker = fn_8001983C(gObjectTable, mAttacker);
+    f32 angle = 0.0f;
+    if (attacker) {
+        f32 a;
+        AngleBetween(&a, owner, attacker);
+        angle = a;
+        ModelBone* bone = model->mSkeleton->Bone(0x2D);
+        BoneRot rot = bone->mRot;
+        f32 y = rot.y;
+        f32 d = WrapAngle((1.0471976f + a) - y);
+        d = fmod(d, 2.0943952f);
+        f32 turned = y + d;
+        if (d > 0.34906587f) {
+            rot.y += 0.34906587f;
+        } else {
+            rot.y = turned;
+        }
+        bone->mRot = rot;
+        bone->mRot.x = WrapAngle(bone->mRot.x);
+        bone->mRot.y = WrapAngle(bone->mRot.y);
+        bone->mRot.z = WrapAngle(bone->mRot.z);
+    }
+    if (mFrame >= mFrames) {
+        if (mFrame == mFrames) {
+            FloatText* text = &owner->mFloatText;
+            text->ShowParamColored(gMsgShieldReflect, gFloatTextColor);
+            CreatureEffect(owner, 4, 2, 0, 1, 0, 1);
+            fn_8002A3F8(0x1E6, attacker->GetPosition(), 100, 0, 1);
+            effect.Set(new (4) EffectCCrSentinelCounter(owner, angle));
+            if (effect.mEffect) {
+                effect.mEffect->mFollow = 1;
+            }
+        } else if (model->mPose48 != 4) {
+            owner->ToIdleMotion();
+        }
+    }
+    mFrame++;
+}
+
+void MotionStateCCReflectBySentinelShield::Exit(CCreature* owner) {
+    owner->mModel->mShieldGlow = 0.0f;
+}
+
+int MotionStateCCReflectBySentinelShield::GetId() {
+    return 0x2A;
+}

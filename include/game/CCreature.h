@@ -39,6 +39,30 @@ extern const CreatureModelInfo gModelInfo[];
 // Creature kind by model ID (CCreature::unk2). Placeholder name.
 extern const u8 gCreatureKindTable[];
 
+// A model bone (main.dol). Placeholder.
+struct BoneRot {
+    f32 x, y, z;
+};
+
+struct ModelBone {
+    /* 0x00 */ u8 unk0[0x2C];
+    /* 0x2C */ BoneRot mRot; // plain struct: copies by words
+};
+
+struct ModelSkeleton {
+    /* 0x0 */ u8 unk0[8];
+    /* 0x8 */ ModelBone** mBones;
+    /* 0xC */ u32 mCount;
+
+    ModelBone* Bone(u32 i) {
+        if (i >= mCount) {
+            while (true) {
+            }
+        }
+        return mBones[i];
+    }
+};
+
 // A creature's 3D model (creature+0x300). Placeholder names.
 // The vtable pointer is at +8.
 class CreatureModel {
@@ -54,7 +78,8 @@ public:
     void SetPose(int pose);  // fn_3_8E42C (placeholder)
     void PlayAnim(int a, int b, int c, int d, int e, int f); // fn_3_8E264 (placeholder)
 
-    /* 0x0 */ u8 unk0[8];
+    /* 0x0 */ ModelSkeleton* mSkeleton;
+    /* 0x4 */ u8 unk4[4];
     /* 0x8 */ // vtable
     virtual void V08();
     virtual void SetPosition(const Vec3* pos); // slot 0x0C (placeholder)
@@ -62,8 +87,14 @@ public:
 
     void Shake(f32 strength); // fn_3_8E39C (placeholder)
 
-    /* 0x000C */ u8 unkC[0xBC71];
+    /* 0x000C */ u8 unkC[0xBC3C];
+    /* 0xBC48 */ s8 mPose48; // 4 while the shield is raised (placeholder)
+    /* 0xBC49 */ u8 unkBC49[0x34];
     /* 0xBC7D */ u8 mShadowOn; // cleared while a field feat plays (placeholder)
+    /* 0xBC7E */ u8 unkBC7E[6];
+    /* 0xBC84 */ f32 mShieldTurn;  // placeholder
+    /* 0xBC88 */ f32 mShieldGlow;  // placeholder
+    /* 0xBC8C */ f32 mShieldFade;  // placeholder
 };
 
 // Parameters of a visual/sound effect started on a creature (0x28 bytes?).
