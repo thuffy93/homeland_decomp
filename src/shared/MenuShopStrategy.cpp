@@ -1,14 +1,10 @@
 // The shop menus' common strategy (alone and client).
-// NONMATCHING: Input (95.6%) and Confirm (87.8%): the original loads the menu
-// stack before building the position argument (as in StateCCPHPZero).
 #include "game/MenuShop.h"
 #include "game/main/Pad.h"
 
-extern "C" {
-void fn_3_2FEB8(BackpackOwner* owner); // leave the shop (CMyPlayer)
-void fn_3_2FE6C(BackpackOwner* owner); // back out of the shop (CMyPlayer)
-extern int lbl_804D6DA4;               // menus time out (main.dol), placeholder
-}
+void LeaveShop(BackpackOwner* owner);     // CMyPlayer (placeholder)
+void BackOutOfShop(BackpackOwner* owner); // CMyPlayer (placeholder)
+extern "C" int lbl_804D6DA4;              // menus time out (main.dol), placeholder
 const char* ItemDescription(int id); // (Item.cpp)
 
 extern const char* const gMsgShopConfirm;
@@ -23,13 +19,11 @@ static int OnMore(void* user, MenuScrollVariable* menu);
 static int OnConfirmCancel(void* user, MenuScrollVariable* menu);
 static int OnYesNo(void* user, int result);
 
-static MenuScrollVariableStrategy::Item sConfirmItems[2] = {
-    {0, 0, OnCommit},
-    {0, 0, OnMore},
-};
-static const MenuScrollVariableStrategy::Desc sConfirmDesc = {
-    {2, 0x14, 0x9C, 0x3E, 2, 1}, sConfirmItems, OnConfirmCancel};
 static const char* sLines[11];
+
+static inline MenuStack* StackOf(Menu* menu) {
+    return menu->mStack;
+}
 
 void MenuShopVariable::Update() {
     MenuScrollVariable::Update();
@@ -72,6 +66,13 @@ void MenuShopStrategy::Init() {
     }
 }
 
+static MenuScrollVariableStrategy::Item sConfirmItems[2] = {
+    {0, 0, OnCommit},
+    {0, 0, OnMore},
+};
+static const MenuScrollVariableStrategy::Desc sConfirmDesc = {
+    {2, 0x14, 0x9C, 0x3E, 2, 1}, sConfirmItems, OnConfirmCancel};
+
 MenuShopStrategy::~MenuShopStrategy() {
     if (mMoney) {
         mMoney->mFlags |= kShopFrameClosed;
@@ -88,7 +89,7 @@ MenuShopStrategy::~MenuShopStrategy() {
 }
 
 int MenuShopStrategy::Close() {
-    fn_3_2FEB8(mOwner);
+    LeaveShop(mOwner);
     return 3;
 }
 
@@ -107,7 +108,7 @@ int MenuShopStrategy::Input(int sel, PlayerPad* pad) {
                 return 0;
             }
             fn_80029D18(0x10);
-            MenuYesNo* question = new MenuYesNo(MenuPoint(0xDC, 0xFA), this, mMenu->mStack, OnYesNo, 1, 1);
+            MenuYesNo* question = new MenuYesNo(MenuPoint(0xDC, 0xFA), this, StackOf(mMenu), OnYesNo, 1, 1);
             question->SetText(gMsgShopConfirm);
             if (lbl_804D6DA4) {
                 question->SetTimeout(300, 0);
@@ -140,7 +141,7 @@ int MenuShopStrategy::Input(int sel, PlayerPad* pad) {
             return 0;
         }
         fn_80029D18(3);
-        fn_3_2FE6C(mOwner);
+        BackOutOfShop(mOwner);
         return 1;
     }
     return 0;
@@ -185,7 +186,7 @@ void MenuShopStrategy::Confirm() {
         sConfirmItems[i].mLabel = ConfirmLabel(i);
     }
     s16 y = mLines->mBottom + 6;
-    MenuShopVariable* menu = new MenuShopVariable(MenuPoint(0x158, y), this, mMenu->mStack, &sConfirmDesc);
+    MenuShopVariable* menu = new MenuShopVariable(MenuPoint(0x158, y), this, StackOf(mMenu), &sConfirmDesc);
     if (lbl_804D6DA4) {
         menu->SetTimeout(300, 0);
     }
@@ -199,7 +200,7 @@ static int OnConfirmCancel(void* user, MenuScrollVariable* menu) {
     }
     shop->Unpick();
     if (menu->GetResult() == -3) {
-        fn_3_2FEB8(shop->mOwner);
+        LeaveShop(shop->mOwner);
         return 3;
     }
     return 1;
@@ -229,7 +230,7 @@ static int OnYesNo(void* user, int result) {
     case 2:
         return 1;
     case 3:
-        fn_3_2FEB8(shop->mOwner);
+        LeaveShop(shop->mOwner);
         return 3;
     }
     return 1;
