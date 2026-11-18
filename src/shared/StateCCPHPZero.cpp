@@ -2,8 +2,6 @@
 // menu (main.dol's list window, with the shared menu frame parts);
 // otherwise the player's own handler runs. Leaving clears the menu, or for
 // other players the balloon and floating text.
-// NONMATCHING: Update (85%): the MenuRing argument set-up is scheduled
-// differently.
 #include "game/StateCCP.h"
 #include "game/main/Menu.h"
 
@@ -46,6 +44,10 @@ struct Point : MenuPoint {
     }
 };
 
+static inline MenuStack* StackOf(CMyPlayer* p) {
+    return (MenuStack*)p->mMenu;
+}
+
 static inline PlayerPad* PadOf(CControllablePlayer* p) { return &p->mPad; }
 
 void StateCCPHPZero::Enter(CControllablePlayer* owner) {}
@@ -61,7 +63,7 @@ void StateCCPHPZero::Update(CControllablePlayer* owner) {
     fn_80021EEC(1, &owner->mPad);
     if (PadConfirmHeld(PadOf(me))) {
         fn_80029D18(0x14);
-        new MenuRing(Point(0x140, 0xF0), me, (MenuStack*)me->mMenu, &sHPZeroLayout, 4, 1, Point(0, 0), "");
+        new MenuRing(Point(0x140, 0xF0), me, StackOf(me), &sHPZeroLayout, 4, 1, Point(0, 0), "");
     } else {
         me->OnHPZero();
     }
