@@ -13,14 +13,6 @@ extern "C" double fmod(double x, double y);
 extern u8 gObjectTable[];                         // placeholder name
 extern const char* const gMsgShieldReflect;       // placeholder name
 
-// The counter effect (EffectCCrSentinelCounter.cpp). Placeholder.
-class EffectCCrSentinelCounter : public EffectCCr {
-public:
-    EffectCCrSentinelCounter(CCreature* owner, f32 angle);
-
-    /* 0x30 */ u8 unk30[4];
-};
-
 static const u32 sUnk0[2] = {0xEBEBEBE6, 0x10101010};
 
 static inline f32 WrapAngle(f32 a) {

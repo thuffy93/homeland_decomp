@@ -10,7 +10,7 @@
 // attacks, spells, items, damage reactions, ... Slot names are placeholders.
 class MotionStateCCreature : public TState<CCreature> {
 public:
-    virtual int GetId();                        // slot 0x14, 0 by default
+    virtual int GetId() { return 0; }           // slot 0x14; inline (weak copy in the first file that calls it)
     virtual int Unk18();                        // slot 0x18, 0 by default
     virtual void ShowMessage(CCreature* owner); // slot 0x1C; the base hangs (must be overridden)
 };

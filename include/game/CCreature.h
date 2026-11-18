@@ -212,7 +212,7 @@ struct CreatureMotionMachine {
     /* 0x04 */ CCreature* mOwner;
     /* 0x08 */ u8 unk8[8];
     /* 0x10 */ // vtable
-    virtual MotionStateCCreature* Current(); // slot 0x08
+    virtual MotionStateCCreature* Current() { return (MotionStateCCreature*)mCurrent; } // slot 0x08; inline (weak copy in the first caller)
 };
 
 // Moves a creature to a point (creature+0x88); the 0x188 move message

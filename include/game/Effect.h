@@ -35,7 +35,9 @@ struct EffectScale {
 // could not start, and the creator then deletes it (EffectPtr::Set).
 class Effect {
 public:
-    /* 0x0 */ u8 unk0[0xA];
+    /* 0x0 */ u8 unk0[4];
+    /* 0x4 */ void* mModel; // the effect's model (main.dol), placeholder
+    /* 0x8 */ u8 unk8[2];
     /* 0xA */ s8 mAlive;
     /* 0xB */ u8 mPersist; // set to keep the effect after its creator ends (placeholder)
     /* 0xC */ // vtable
@@ -45,7 +47,15 @@ public:
 class EffectCCr : public Effect {
 public:
     EffectCCr(const EffectSpec* spec, CCreature* on); // a plain effect on a creature
-    virtual ~EffectCCr();
+    virtual ~EffectCCr() {}
+    // Placeholder names for the virtuals after the destructor.
+    virtual void V0C();    // slot 0x0C
+    virtual u8 Draw();     // slot 0x10
+    virtual void V14();    // slot 0x14
+    virtual void V18();    // slot 0x18
+    virtual u8 IsDone();   // slot 0x1C
+    virtual void V20();    // slot 0x20
+    CCreature* Owner();    // fn_3_94B50 (placeholder)
 
     /* 0x10 */ u8 unk10[0x18];
     /* 0x28 */ u8 mFollow; // follows the creature (placeholder)
@@ -81,12 +91,22 @@ public:
     /* 0x30 */ u8 unk30[0xC];
 };
 
+// The counter flash of a sentinel's shield, turned to an angle
+// (EffectCCrSentinelCounter.cpp).
+class EffectCCrSentinelCounter : public EffectCCr {
+public:
+    EffectCCrSentinelCounter(CCreature* owner, f32 angle);
+    virtual u8 Draw();
+
+    /* 0x30 */ f32 mAngle;
+};
+
 // The meditation aura (EffectCCrMeditate.cpp).
 class EffectCCrMeditate : public EffectCCr {
 public:
     EffectCCrMeditate(CCreature* on);
     virtual ~EffectCCrMeditate();
-
+    virtual u8 IsDone();
 };
 
 // Warp-out sparkles (EffectCCrWarpOut.cpp).
