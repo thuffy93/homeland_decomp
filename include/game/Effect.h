@@ -57,7 +57,7 @@ struct EffectModelInstance {
     /* 0x014 */ EffectModelInstance** mChildren;
     /* 0x018 */ u8 unk18[8];
     /* 0x020 */ EffectScale mPos;
-    /* 0x02C */ u8 unk2C[0xC];
+    /* 0x02C */ EffectScale mRot;
     /* 0x038 */ EffectScale mScale;
     /* 0x044 */ u8 unk44[0xCC];
     /* 0x110 */ u8 mShown;
@@ -114,7 +114,7 @@ public:
     virtual u8 GetRotation(EffectScale* out); // slot 0x14
     virtual void GetScale(EffectScale* out);  // slot 0x18
     virtual u8 IsDone();   // slot 0x1C
-    virtual void V20();    // slot 0x20
+    virtual u8 V20(const Vec3* pos); // slot 0x20: shakes the camera near pos
     CCreature* Owner();    // fn_3_94B50 (placeholder)
 
     /* 0x10 */ u8 unk10[8];
@@ -133,10 +133,15 @@ public:
 // Shots and beams between two creatures (EffectCCr*.cpp).
 class EffectCCrShot : public EffectCCr {
 public:
-    EffectCCrShot(const EffectSpec* spec, CCreature* from, CCreature* to, int a, int b);
+    EffectCCrShot(const EffectSpec* spec, CCreature* from, CCreature* to, int joint, int frames);
     virtual ~EffectCCrShot();
+    virtual u8 IsDone();
+    virtual u8 V20(const Vec3* pos);
+    void Move(EffectModel* model, const Vec3* to, f32 t);
 
-    /* 0x30 */ u8 unk30[0xC];
+    /* 0x30 */ u16 mTarget; // object ID of the creature hit
+    /* 0x34 */ int mJoint;  // the joint it flies to
+    /* 0x38 */ int mFrames; // flight time
 };
 
 // An effect on one creature facing another (EffectCCrDirForCr.cpp).
