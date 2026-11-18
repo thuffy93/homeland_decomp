@@ -109,7 +109,9 @@ public:
     virtual ~MenuFrameScroll();
     void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
 
-    /* 0x5C */ u8 _5C[0x68 - 0x5C];
+    /* 0x5C */ u8 _5C[0x60 - 0x5C];
+    /* 0x60 */ u8 m60;
+    /* 0x64 */ f32 mScrollSpeed;
 };
 
 // How a menu reacts to the pad: mResult is the chosen item, -1 when
@@ -188,6 +190,36 @@ public:
 };
 
 typedef int (*MenuYesNoCallback)(void* user, int result);
+
+// A menu whose items each switch between values with left/right; see
+// game/main/Menu.h for the handlers.
+class MenuSwitch : public Menu {
+public:
+    class Strategy : public MenuStrategy {
+    public:
+        virtual int Input(int sel, PlayerPad* pad);
+        virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
+
+        /* 0x08 */ MenuSwitch* mMenu;
+    };
+
+    struct Desc {
+        /* 0x00 */ MenuGrid mGrid;
+        /* 0x0C */ void* mSwitch;
+        /* 0x10 */ void* mDraw;
+        /* 0x14 */ void* mConfirm;
+        /* 0x18 */ void* mCancel;
+    };
+
+    MenuSwitch(MenuStack* stack);
+    virtual ~MenuSwitch();
+
+    /* 0x10 */ void* mUser;
+    /* 0x14 */ Strategy mStrategy;
+    /* 0x20 */ Desc mDesc;
+    /* 0x3C */ void (*mOnClose)(MenuSwitch* menu);
+    /* 0x40 */ const u8* mEnabled;
+};
 
 // A menu showing a message (MenuText_Strategy.cpp); confirm or cancel runs
 // the owner's callback with 0 or -1.
