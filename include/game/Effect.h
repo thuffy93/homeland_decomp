@@ -120,7 +120,8 @@ public:
     /* 0x10 */ u8 unk10[8];
     /* 0x18 */ s16 mStart; // placeholder
     /* 0x1A */ s16 mEnd;   // placeholder
-    /* 0x1C */ u8 unk1C[5];
+    /* 0x1C */ u8 unk1C[4];
+    /* 0x20 */ u8 mOwnerJoint; // placeholder
     /* 0x21 */ u8 mMode;   // placeholder
     /* 0x22 */ u8 unk22[3];
     /* 0x25 */ s8 mCheckField; // only while the creature passes FieldCheckB (placeholder)
@@ -156,11 +157,15 @@ public:
 // A healing shot (EffectCCrShotHeal.cpp).
 class EffectCCrShotHeal : public EffectCCr {
 public:
-    EffectCCrShotHeal(const EffectSpec* spec, CCreature* from, CCreature* to, u8 kind);
+    EffectCCrShotHeal(const EffectSpec* spec, CCreature* from, CCreature* to, u8 joint);
     virtual ~EffectCCrShotHeal();
-    static int TravelFrames(CCreature* from, CCreature* to); // fn_3_993C0 (placeholder)
+    virtual u8 IsDone();
+    virtual u8 V20(const Vec3* pos);
+    static int TravelFrames(CCreature* from, CCreature* to);
 
-    /* 0x30 */ u8 unk30[0xC];
+    /* 0x30 */ u16 mTarget; // object ID of the creature healed
+    /* 0x34 */ int mJoint;  // the joint it flies to
+    /* 0x38 */ int mFrames; // flight time
 };
 
 // The counter flash of a sentinel's shield, turned to an angle
