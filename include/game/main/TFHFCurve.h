@@ -47,6 +47,8 @@ public:
     /* 0x4 */ void* m4;
     /* 0x8 */ TFHSubstNode** mNodes;
     /* 0xC */ u32 mCount;
+    /* 0x10 */ u8 _10[0x15 - 0x10];
+    /* 0x15 */ s8 m15; // drawn in the translucent pass only
 };
 
 // Reference to another TFH object by (id, index); see unk_80042580.
@@ -59,6 +61,11 @@ public:
 
     bool IsSet() const {
         return mId != 0xFFFFFFFF || mIndex != 0xFFFFFFFF;
+    }
+
+    // A node of the same model, by index.
+    bool IsLocal() const {
+        return mId == 0xFFFFFFFF && mIndex != 0xFFFFFFFF;
     }
 
     // The substance node this refers to in model (whose id must match).

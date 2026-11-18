@@ -60,6 +60,8 @@ public:
 
     // Sets the "set up successfully" flag; defined in TFHSubstNodeReady.h.
     inline void SetReady();
+    // Sets the "updated" flag; defined in TFHSubstNodeUpdated.h.
+    inline void SetUpdated();
 
     /* 0x4 */ u8 mFlags; // bit 0: set up successfully
     /* 0x5 */ u8 mType;  // the source node's type
@@ -139,11 +141,21 @@ public:
 class TFHSubstNodeTransformJoint : public TFHSubstNodeTransform {
 public:
     TFHSubstNodeTransformJoint(TFHNodeTransformJoint* node, u32* heap, TFHModelSubstance* owner)
-        : TFHSubstNodeTransform(node, heap, owner), m114(0) {}
+        : TFHSubstNodeTransform(node, heap, owner), mSkinValid(0) {}
     virtual void Update();
 
-    /* 0x114 */ u8 m114;
-    /* 0x115 */ u8 _115[0x148 - 0x115];
+    // The skinning matrix, computed on first use each frame (unk_8004AB40).
+    void CalcSkinMatrix();
+    MtxPtr GetSkinMatrix() {
+        if (!mSkinValid) {
+            CalcSkinMatrix();
+            mSkinValid = 1;
+        }
+        return mSkinMtx;
+    }
+
+    /* 0x114 */ u8 mSkinValid;
+    /* 0x118 */ Mtx mSkinMtx;
 };
 
 class TFHSubstNodeConstraint : public TFHSubstNodeModel {
@@ -246,6 +258,11 @@ public:
     virtual void Vfunc58() = 0;
     virtual void Vfunc5C() = 0;
 
+    // The draw pass (0: opaque, 1: translucent), cached (unk_800446DC).
+    int GetPass();
+    // Sets up GX for drawing with this material (unk_800446DC).
+    void Apply();
+
     /* 0x0C */ TFHNodeMaterial* mNode;
 };
 
@@ -327,16 +344,54 @@ public:
     /* 0x2C */ u8 mHasTarget;
 };
 
-// The substance of a polygon mesh (unk_80048174). Placeholder layout.
+class TFHSubstNodeObjectPolygon;
+
+// The instance of one primitive of a polygon mesh (unk_8004ADE4). Its
+// destructor, the key function, is in unk_80048174.
+class TFHSubstPrimitive : public TFHBase {
+public:
+    static void operator delete(void*) {
+        while (true) {}
+    }
+
+    TFHSubstPrimitive(TFHPrimitive* prim, u32* heap);
+    virtual ~TFHSubstPrimitive();
+    bool IsInPass(int pass, TFHSubstNodeObjectPolygon* mesh);
+    void Draw(TFHSubstNodeObjectPolygon* mesh);
+    static void CalcSize(u32* size, TFHPrimitive* prim);
+
+    /* 0x4 */ TFHPrimitive* mPrim;
+    /* 0x8 */ void* mDList; // a copy in the second heap, if the primitive asks
+};
+
+// The substance of a polygon mesh (unk_80048174): the bound materials and
+// joints, morphed vertex arrays and the skinning matrices.
 class TFHSubstNodeObjectPolygon : public TFHSubstNodeObject {
 public:
     TFHSubstNodeObjectPolygon(TFHNodeObjectPolygon* node, u32* heap, TFHModelSubstance* owner);
     virtual ~TFHSubstNodeObjectPolygon();
     virtual u32 GetId();
     virtual void Update();
+    virtual void Vfunc14(TFHModelSubstance* model);
+    virtual void Vfunc18(TFHSubstLink* link);
+    virtual void Vfunc1C(TFHModelSubstance* model, u32 id);
+    virtual void Vfunc24();
+    virtual int Submit(TFHSubstNodeTransform* transform);
+
+    bool IsInPass(int pass);
+    void Draw(int pass);
+    // Loads the skinning matrices of group into matrix slot `slot`.
+    void LoadGroupMtx(u32 slot, u16 group);
     static void CalcSize(u32* size, TFHNodeObjectPolygon* node);
 
-    /* 0x0C */ u8 _0C[0x2C - 0xC];
+    /* 0x0C */ TFHNodeObjectPolygon* mNode;
+    /* 0x10 */ TFHSubstNodeMaterial** mMaterials; // from mNode->mRefsA
+    /* 0x14 */ TFHSubstNodeTransformJoint** mJoints; // from mNode->mRefsB
+    /* 0x18 */ TFHSubstPrimitive** mPrims;
+    /* 0x1C */ f32* mMorphWeights;
+    /* 0x20 */ TFHVec3* mPositions; // morphed copies in the second heap
+    /* 0x24 */ TFHVec3* mNormals;
+    /* 0x28 */ Mtx* mGroupMtx; // per group: position and normal matrix
 };
 
 class TFHSubstNodeObjectLight : public TFHSubstNodeObject {

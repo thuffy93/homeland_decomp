@@ -294,23 +294,23 @@ public:
     /* 0x07 */ u8 mMtxCount;
     /* 0x08 */ u32 mDListSize;
     /* 0x0C */ u16* mMtxIds;    // carved from the load heap
-    /* 0x10 */ u8 m10;
+    /* 0x10 */ u8 mMaterial;     // index into the mesh's mRefsA (materials)
     /* 0x11 */ u8 mVtxDescIndex; // into the mesh's vertex descriptors
     /* 0x14 */ void* mDList;    // in the second (texture) heap
-    /* 0x18 */ u8 m18;
+    /* 0x18 */ s8 mCopyDList;    // copy the display list into the second heap
 };
 
 // A morph target of a polygon mesh: replacement positions and normals.
 struct TFHMorph {
-    /* 0x0 */ u32 m0;
+    /* 0x0 */ f32 mWeight; // initial weight
     /* 0x4 */ TFHVec3* mPositions;
     /* 0x8 */ TFHVec3* mNormals;
 };
 
-// A group of (byte, word) pairs of a polygon mesh.
+// A group of weighted joints of a polygon mesh: one skinning matrix.
 struct TFHPolyGroupEntry {
-    /* 0x0 */ u8 m0;
-    /* 0x4 */ u32 m4;
+    /* 0x0 */ u8 mJoint; // index into the mesh's mRefsB (joints)
+    /* 0x4 */ f32 mWeight;
 };
 
 struct TFHPolyGroup {

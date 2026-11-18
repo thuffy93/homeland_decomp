@@ -9,13 +9,13 @@ extern "C" void DCStoreRange(void* addr, u32 size);
 TFHPrimitive::~TFHPrimitive() {}
 
 void TFHPrimitive::Load(DataStream* stream, u32* heap) {
-    stream->Read(&m10, 1);
+    stream->Read(&mMaterial, 1);
     stream->Read(&mHasNormals, 1);
     stream->Read(&mTexCoordCount, 1);
     stream->Read(&mColorCount, 1);
     stream->Read(&mMtxCount, 1);
     stream->Read(&mDListSize, 4);
-    stream->Read(&m18, 1);
+    stream->Read(&mCopyDList, 1);
     if (mMtxCount != 0) {
         mMtxIds = (u16*)heap[0];
         heap[0] += (mMtxCount * 2 + 3) & ~3;

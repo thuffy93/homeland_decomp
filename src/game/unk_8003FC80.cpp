@@ -94,7 +94,7 @@ void TFHNodeObjectPolygon::Load(DataStream* stream, u32* heap) {
         memset(mMorphs, 0, mMorphCount * sizeof(TFHMorph));
         *heap += (mMorphCount * sizeof(TFHMorph) + 3) & ~3;
         for (u32 i = 0; i < mMorphCount; i++) {
-            stream->Read(&mMorphs[i].m0, 4);
+            stream->Read(&mMorphs[i].mWeight, 4);
             mMorphs[i].mPositions = (TFHVec3*)*heap;
             *heap += (mPosCount * sizeof(TFHVec3) + 3) & ~3;
             if (mNrmCount != 0) {
@@ -123,8 +123,8 @@ void TFHNodeObjectPolygon::Load(DataStream* stream, u32* heap) {
         for (u32 i = 0; i < mGroupCount; i++) {
             TFHPolyGroupEntry* entry = mGroups[i].mEntries;
             for (u8 j = 0; j < mGroups[i].mCount; j++, entry++) {
-                stream->Read(&entry->m0, 1);
-                stream->Read(&entry->m4, 4);
+                stream->Read(&entry->mJoint, 1);
+                stream->Read(&entry->mWeight, 4);
             }
         }
     }
