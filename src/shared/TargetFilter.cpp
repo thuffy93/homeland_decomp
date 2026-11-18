@@ -88,7 +88,7 @@ TargetFilter* TargetFilter::Create(int kind, CCreature* owner, int heap) {
     }
 }
 
-#ifdef MODULE_ALONE
+#ifdef TARGETFILTER_HOST
 extern "C" u8 lbl_801ACAA4[];                         // random generator (main.dol)
 extern "C" u32 fn_8001A988(void* rng, int lo, int hi); // random in [lo, hi] (main.dol)
 
@@ -116,7 +116,7 @@ struct CreatureList {
 // One bit per list slot.
 struct SlotBits {
     SlotBits() {
-        for (int i = 5; i >= 0; i--) {
+        for (int i = (TargetFilter::kMax + 7) / 8 - 1; i >= 0; i--) {
             mBits[i] = 0;
         }
     }
@@ -135,7 +135,7 @@ struct SlotBits {
         mBits[i >> 3] |= 1 << (i & 7);
     }
 
-    s8 mBits[6];
+    s8 mBits[(TargetFilter::kMax + 7) / 8];
 };
 
 // Picks count different creatures of a list at random (all of them when
@@ -169,6 +169,7 @@ void TargetFilter::PickRandom(CCreature** out, CCreature** list, u32 count) {
 }
 #endif
 
+#ifndef MODULE_SERVER // not in the server
 void TargetFilter::FromList(CCreature** out, CCreature** list) {
     Clear(out);
     for (CreatureListIt it(list); it.More(); it.Next()) {
@@ -179,6 +180,7 @@ void TargetFilter::FromList(CCreature** out, CCreature** list) {
         }
     }
 }
+#endif
 
 void TargetFilter::FromListInRange(CCreature** out, CCreature** list, f32 range) {
     Clear(out);

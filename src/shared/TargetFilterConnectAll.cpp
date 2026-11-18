@@ -13,7 +13,7 @@ void TargetFilterConnectAll::Collect(CCreature** out, TargetPredicate* predicate
         if (!c) {
             break;
         }
-#ifdef MODULE_ALONE
+#ifdef TARGETFILTER_HOST
         CCreature* server = AsServerCreature(c);
         if (server && ServerStateId(server) == 2) {
             continue;

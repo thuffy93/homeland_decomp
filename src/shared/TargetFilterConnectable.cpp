@@ -8,7 +8,7 @@ void TargetFilterConnectable::Collect(CCreature** out, TargetPredicate* predicat
     Clear(out);
     for (CreatureIter it = AreaCreatures(mOwner->GetCamera()); it.mCur < it.mEnd; it.Next()) {
         CCreature* c = *it.mCur;
-#ifdef MODULE_ALONE
+#ifdef TARGETFILTER_HOST
         CCreature* server = AsServerCreature(c);
         if (server && ServerStateId(server) == 2) {
             continue;

@@ -16,8 +16,13 @@ struct CreatureIter {
     CCreature** mCur;
 };
 
-#ifdef MODULE_ALONE
-// The host's creature state (alone, SCreature+0x244). Placeholder.
+// The host modules (alone and server) skip host creatures in some states.
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
+#define TARGETFILTER_HOST 1
+#endif
+
+#ifdef TARGETFILTER_HOST
+// The host's creature state (alone and server, SCreature+0x244). Placeholder.
 class ServerCreatureState {
 public:
     virtual void V08();
@@ -52,7 +57,7 @@ public:
 // 0x10 kinds 0x257-0x259. Placeholder names.
 class TargetFilter {
 public:
-    // List size: 65 creatures in client, 48 in alone.
+    // List size: 65 creatures in client and server, 48 in alone.
 #ifdef MODULE_ALONE
     enum { kMax = 48 };
 #else
@@ -64,8 +69,8 @@ public:
         mFlags = flags;
     }
     static TargetFilter* Create(int kind, CCreature* owner, int heap);
-#ifdef MODULE_ALONE
-    static void PickRandom(CCreature** out, CCreature** list, u32 count); // alone only
+#ifdef TARGETFILTER_HOST
+    static void PickRandom(CCreature** out, CCreature** list, u32 count); // alone and server
 #endif
 
     void FromList(CCreature** out, CCreature** list);
