@@ -346,55 +346,63 @@ alone/TargetFilter.cpp:
 	.text       start:0x000115CC end:0x00012288
 	.ctors      start:0x000000D0 end:0x000000D4
 	.rodata     start:0x00018038 end:0x00018040
-	.data       start:0x000090F0 end:0x00009420
+	.data       start:0x000090F0 end:0x00009188
 	.bss        start:0x000022A0 end:0x000022F8
 
 alone/TargetFilterBind.cpp:
 	.text       start:0x00012288 end:0x000124D8
 	.ctors      start:0x000000D4 end:0x000000D8
 	.rodata     start:0x00018040 end:0x00018048
+	.data       start:0x00009188 end:0x000091D8
 	.bss        start:0x000022F8 end:0x00002350
 
 alone/TargetFilterNear.cpp:
 	.text       start:0x000124D8 end:0x0001277C
 	.ctors      start:0x000000D8 end:0x000000DC
 	.rodata     start:0x00018048 end:0x00018050
+	.data       start:0x000091D8 end:0x00009228
 	.bss        start:0x00002350 end:0x000023A8
 
 alone/TargetFilterView.cpp:
 	.text       start:0x0001277C end:0x00012AB8
 	.ctors      start:0x000000DC end:0x000000E0
 	.rodata     start:0x00018050 end:0x00018060
+	.data       start:0x00009228 end:0x00009278
 	.bss        start:0x000023A8 end:0x00002400
 
 alone/TargetFilterViewIW.cpp:
 	.text       start:0x00012AB8 end:0x00012D54
 	.ctors      start:0x000000E0 end:0x000000E4
 	.rodata     start:0x00018060 end:0x00018068
+	.data       start:0x00009278 end:0x000092C8
 	.bss        start:0x00002400 end:0x00002458
 
 alone/TargetFilterZone.cpp:
 	.text       start:0x00012D54 end:0x00012FD4
 	.ctors      start:0x000000E4 end:0x000000E8
 	.rodata     start:0x00018068 end:0x00018070
+	.data       start:0x000092C8 end:0x00009318
 	.bss        start:0x00002458 end:0x000024B0
 
 alone/TargetFilterConnectable.cpp:
 	.text       start:0x00012FD4 end:0x00013260
 	.ctors      start:0x000000E8 end:0x000000EC
 	.rodata     start:0x00018070 end:0x00018078
+	.data       start:0x00009318 end:0x00009370
 	.bss        start:0x000024B0 end:0x00002508
 
 alone/TargetFilterConnectAll.cpp:
 	.text       start:0x00013260 end:0x00013498
 	.ctors      start:0x000000EC end:0x000000F0
 	.rodata     start:0x00018078 end:0x00018080
+	.data       start:0x00009370 end:0x000093C8
 	.bss        start:0x00002508 end:0x00002560
 
 alone/TargetFilterProvideExp.cpp:
 	.text       start:0x00013498 end:0x000136DC
 	.ctors      start:0x000000F0 end:0x000000F4
 	.rodata     start:0x00018080 end:0x00018088
+	.data       start:0x000093C8 end:0x00009420
 	.bss        start:0x00002560 end:0x000025B8
 
 alone/TargetFilterGarlic.cpp:

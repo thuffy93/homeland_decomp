@@ -342,55 +342,63 @@ client/TargetFilter.cpp:
 	.text       start:0x000110DC end:0x00011BB8
 	.ctors      start:0x000000CC end:0x000000D0
 	.rodata     start:0x000174A0 end:0x000174A8
-	.data       start:0x00006E20 end:0x00007150
+	.data       start:0x00006E20 end:0x00006EB8
 	.bss        start:0x000028D0 end:0x00002928
 
 client/TargetFilterBind.cpp:
 	.text       start:0x00011BB8 end:0x00011E08
 	.ctors      start:0x000000D0 end:0x000000D4
 	.rodata     start:0x000174A8 end:0x000174B0
+	.data       start:0x00006EB8 end:0x00006F08
 	.bss        start:0x00002928 end:0x00002980
 
 client/TargetFilterNear.cpp:
 	.text       start:0x00011E08 end:0x00012058
 	.ctors      start:0x000000D4 end:0x000000D8
 	.rodata     start:0x000174B0 end:0x000174B8
+	.data       start:0x00006F08 end:0x00006F58
 	.bss        start:0x00002980 end:0x000029D8
 
 client/TargetFilterView.cpp:
 	.text       start:0x00012058 end:0x00012348
 	.ctors      start:0x000000D8 end:0x000000DC
 	.rodata     start:0x000174B8 end:0x000174C8
+	.data       start:0x00006F58 end:0x00006FA8
 	.bss        start:0x000029D8 end:0x00002A30
 
 client/TargetFilterViewIW.cpp:
 	.text       start:0x00012348 end:0x00012598
 	.ctors      start:0x000000DC end:0x000000E0
 	.rodata     start:0x000174C8 end:0x000174D0
+	.data       start:0x00006FA8 end:0x00006FF8
 	.bss        start:0x00002A30 end:0x00002A88
 
 client/TargetFilterZone.cpp:
 	.text       start:0x00012598 end:0x000127CC
 	.ctors      start:0x000000E0 end:0x000000E4
 	.rodata     start:0x000174D0 end:0x000174D8
+	.data       start:0x00006FF8 end:0x00007048
 	.bss        start:0x00002A88 end:0x00002AE0
 
 client/TargetFilterConnectable.cpp:
 	.text       start:0x000127CC end:0x00012A0C
 	.ctors      start:0x000000E4 end:0x000000E8
 	.rodata     start:0x000174D8 end:0x000174E0
+	.data       start:0x00007048 end:0x000070A0
 	.bss        start:0x00002AE0 end:0x00002B38
 
 client/TargetFilterConnectAll.cpp:
 	.text       start:0x00012A0C end:0x00012BEC
 	.ctors      start:0x000000E8 end:0x000000EC
 	.rodata     start:0x000174E0 end:0x000174E8
+	.data       start:0x000070A0 end:0x000070F8
 	.bss        start:0x00002B38 end:0x00002B90
 
 client/TargetFilterProvideExp.cpp:
 	.text       start:0x00012BEC end:0x00012E30
 	.ctors      start:0x000000EC end:0x000000F0
 	.rodata     start:0x000174E8 end:0x000174F0
+	.data       start:0x000070F8 end:0x00007150
 	.bss        start:0x00002B90 end:0x00002BE8
 
 client/TargetFilterGarlic.cpp:
