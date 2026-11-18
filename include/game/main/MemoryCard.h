@@ -28,7 +28,6 @@ public:
     virtual void Update() = 0;
 
     /* 0x04 */ int mStep; // 0: waiting for the card
-    /* 0x08 */ char mFileName[0x20];
 };
 
 // Deletes a file (unk_80026FA8).
@@ -42,6 +41,7 @@ public:
 
     void Remove();
 
+    /* 0x08 */ char mFileName[0x20];
     /* 0x28 */ Callback mCallback;
 };
 
@@ -62,10 +62,29 @@ public:
 
     void Find();
 
+    /* 0x008 */ char mFileName[0x20];
     /* 0x028 */ int mExact;
     /* 0x02C */ int mCount;
     /* 0x030 */ MemoryCardFile mFiles[10];
     /* 0x1C0 */ Callback mCallback;
+};
+
+// Loads the network settings file (unk_80027FC0) into a heap buffer that
+// lives as long as the state.
+class MemoryCardStateNetConfigLoad : public MemoryCardState {
+public:
+    typedef void (*Callback)(int result, void* data, u32 size);
+
+    MemoryCardStateNetConfigLoad(int chan, Callback callback);
+    virtual ~MemoryCardStateNetConfigLoad();
+    virtual void Update();
+
+    void Finish(int result);
+
+    /* 0x08 */ Callback mCallback;
+    /* 0x0C */ u8 _0C[4];
+    /* 0x10 */ void* mData;
+    /* 0x14 */ u32 mSize;
 };
 
 #endif
