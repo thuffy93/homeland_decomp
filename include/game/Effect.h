@@ -44,14 +44,31 @@ struct EffectModelRef {
 
 // An effect model instance (main.dol). Placeholder.
 struct EffectModelInstance {
-    /* 0x00 */ u8 unk0[0x38];
-    /* 0x38 */ EffectScale mScale;
+    /* 0x000 */ u8 unk0[0x20];
+    /* 0x020 */ EffectScale mPos;
+    /* 0x02C */ u8 unk2C[0xC];
+    /* 0x038 */ EffectScale mScale;
+    /* 0x044 */ u8 unk44[0xCC];
+    /* 0x110 */ u8 mShown;
+};
+struct EffectModelData {
+    /* 0x0 */ u8 unk0[4];
+    /* 0x4 */ int mId;
 };
 struct EffectModel {
-    /* 0x0 */ u8 unk0[8];
-    /* 0x8 */ EffectModelInstance** mInstance;
+    /* 0x0 */ u8 unk0[4];
+    /* 0x4 */ EffectModelData* mData;
+    /* 0x8 */ EffectModelInstance** mInstance; // one per part
+    /* 0xC */ u32 mCount;
 
     EffectModelInstance* Instance() { return mInstance ? *mInstance : 0; }
+    EffectModelInstance* Part(u32 i) {
+        if (i >= mCount) {
+            while (true) {
+            }
+        }
+        return mInstance[i];
+    }
 };
 
 class Effect {
@@ -80,7 +97,7 @@ public:
     virtual ~EffectCCr() {}
     // Placeholder names for the virtuals after the destructor.
     virtual u8 Update();   // slot 0x0C
-    virtual u8 Draw();     // slot 0x10
+    virtual u8 Draw(void* scene); // slot 0x10
     virtual u8 GetRotation(EffectScale* out); // slot 0x14
     virtual void GetScale(EffectScale* out);  // slot 0x18
     virtual u8 IsDone();   // slot 0x1C
@@ -90,7 +107,9 @@ public:
     /* 0x10 */ u8 unk10[8];
     /* 0x18 */ s16 mStart; // placeholder
     /* 0x1A */ s16 mEnd;   // placeholder
-    /* 0x1C */ u8 unk1C[0xC];
+    /* 0x1C */ u8 unk1C[9];
+    /* 0x25 */ s8 mCheckField; // only while the creature passes FieldCheckB (placeholder)
+    /* 0x26 */ u8 unk26[2];
     /* 0x28 */ u8 mFollow; // follows the creature (placeholder)
     /* 0x29 */ Color mColor; // placeholder
     /* 0x2D */ u8 unk2D[3];
@@ -129,7 +148,7 @@ public:
 class EffectCCrSentinelCounter : public EffectCCr {
 public:
     EffectCCrSentinelCounter(CCreature* owner, f32 angle);
-    virtual u8 Draw();
+    virtual u8 Draw(void* scene);
 
     /* 0x30 */ f32 mAngle;
 };
@@ -278,10 +297,14 @@ public:
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
 class EffectCCrBeam : public EffectCCr {
 public:
-    EffectCCrBeam(const EffectSpec* spec, CCreature* from, u16 node, int a);
+    EffectCCrBeam(const EffectSpec* spec, CCreature* from, u16 target, int joint);
     virtual ~EffectCCrBeam();
+    virtual u8 Draw(void* scene);
+    virtual u8 IsDone();
 
-    /* 0x30 */ u8 unk30[0xC];
+    /* 0x30 */ u16 mTarget; // object ID the beam reaches to
+    /* 0x34 */ int mJoint;  // the target's joint
+    /* 0x38 */ EffectModel* mBeam;
 };
 
 // A shot that drains life back to the caster (EffectCCrShotExploitToRecover.cpp).

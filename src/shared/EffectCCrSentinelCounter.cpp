@@ -10,8 +10,8 @@ EffectCCrSentinelCounter::EffectCCrSentinelCounter(CCreature* owner, f32 angle) 
     mAngle = angle;
 }
 
-u8 EffectCCrSentinelCounter::Draw() {
-    if (!EffectCCr::Draw()) {
+u8 EffectCCrSentinelCounter::Draw(void* scene) {
+    if (!EffectCCr::Draw(scene)) {
         return 0;
     }
     if (!mModel) {
