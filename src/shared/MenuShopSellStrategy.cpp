@@ -1,0 +1,339 @@
+// The shop's sell menu (alone and client): the player's backpack items;
+// sellable ones (kind flag 8) can be picked, a picked item can be put back,
+// and their prices add up to the money gained. Selling sends the picked
+// items' network IDs and the total. The list follows backpack changes.
+// NONMATCHING: OnChanged (99.6%), DrawItem (98.8%), IsPicked (98.6%),
+// CanPick (86.3%) and ItemIdAt (85.7%, prologue scheduling).
+#include "game/MenuShop.h"
+#include "game/MenuBackpack.h"
+#include "game/main/Pad.h"
+
+extern "C" {
+int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int fn_8002DFF0(s16 x, s16 y, int value); // draw a number (main.dol)
+void GXSetChanMatColor(int chan, TextColor color);
+void fn_8002F108();
+void fn_8002FAA4(int a, int b, TextColor color);
+void fn_8002FD0C(u8* texture, s16 x, s16 y, int w, int h, int flags);
+void fn_8002FC38();
+Item* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
+int fn_3_1F1C(const ItemList* list, Item* item); // list position of an item
+extern u8 gItemPool[];
+extern s16 lbl_804D7CDC; // text layout (main.dol), placeholder
+extern s16 lbl_804D7CE6;
+extern u8 lbl_800F45A8[];      // the "equipped" mark
+extern TextColor lbl_804D919C; // item colour
+extern TextColor lbl_804D91A0; // greyed-out item colour
+extern TextColor lbl_804D91A4; // mark colour, unfocused
+extern TextColor lbl_804D5400; // mark colour, focused
+extern TextColor lbl_804D5CA8; // picked item colour
+extern TextColor lbl_804D5CAC; // "end" colour with a basket
+}
+
+Item* FindItem(u16 netId);                                         // (CItem)
+void SortItems(const ItemList* list);                              // (Item.cpp)
+void SellItems(BackpackOwner* owner, u8 count, u16* netIds, int total); // CMyPlayer (placeholder)
+
+class CMyPlayer {
+public:
+    int GetMoney();
+};
+
+// An item kind's static data (6 bytes; gItemKind in StateCC.h).
+struct ItemPrice {
+    /* 0x0 */ u16 mPrice;
+    /* 0x2 */ u8 _2[4];
+};
+extern const ItemPrice gItemKind[];
+
+extern const char* const gMsgBackpackEmpty;
+extern const char* const gMsgShopSell;
+extern const char* const gMsgShopSellEnd;
+extern const char* const gMsgShopMore;
+
+static inline void SetColor(const TextColor& color) {
+    GXSetChanMatColor(4, color);
+}
+
+static inline u8 PadButton10Held(PlayerPad* pad) {
+    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 10) & 1 : 0;
+}
+
+class MenuShopSellStrategy : public MenuShopStrategy, public MyBackpackObserver {
+public:
+    MenuShopSellStrategy(Menu* menu, BackpackOwner* owner);
+
+    virtual int Input(int sel, PlayerPad* pad);
+    virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
+    virtual void UpdateMoney();
+    virtual int ItemIdAt(int index);
+    virtual void SetConfirmed();
+    virtual u8 EndIndex();
+    virtual void Setup();
+    virtual void Pick(u8 index);
+    virtual void Unpick();
+    virtual int LastPickedId();
+    virtual u8 PickedCount();
+    virtual const char* PickedLine(u8 index);
+    virtual bool CanPick(int index);
+    virtual bool IsSpecial(int index);
+    virtual void OnSpecial(int index);
+    virtual void OnFull();
+    virtual const char* ConfirmLabel(int index);
+    virtual void Commit();
+
+    virtual ~MenuShopSellStrategy();
+    virtual void OnChanged();
+
+    bool IsPicked(u8 index);
+    bool Reselect(u16 index);
+
+    /* 0x24 */ // MyBackpackObserver
+    /* 0x28 */ Backpack* mBackpack;
+    /* 0x2C */ s8 mPicked;
+    /* 0x2E */ u16 mPickIds[10]; // network IDs
+    /* 0x44 */ int mTotal;
+    /* 0x48 */ u16 mSelected;    // item pool index, 0xFFFF: none
+};
+
+class MenuShopSell : public Menu {
+public:
+    MenuShopSell(BackpackOwner* owner, MenuStack* stack);
+    virtual ~MenuShopSell();
+
+    /* 0x10 */ MenuShopSellStrategy mStrategy;
+};
+
+MenuShopSell::MenuShopSell(BackpackOwner* owner, MenuStack* stack) : Menu(stack), mStrategy(this, owner) {
+    MenuPoint pos(0x14, 0x8C);
+    MenuGrid grid;
+    grid.Set(owner->mBackpack->mList.mCount, 0xC, 1, 8, 0x14);
+    grid.mWidth = 0x134;
+    mFrame = new MenuFrameScroll(pos, &grid, this, &mStrategy);
+    Show();
+    mFrame->mWrap = 1;
+    ((u8*)mFrame)[0x60] = 0;
+    mStrategy.Init();
+}
+
+MenuShopSellStrategy::MenuShopSellStrategy(Menu* menu, BackpackOwner* owner) : MenuShopStrategy(menu, owner) {
+    mSelected = 0xFFFF;
+    mBackpack = owner->mBackpack;
+    mOwner->SetObserver(this);
+}
+
+MenuShopSellStrategy::~MenuShopSellStrategy() {
+    mOwner->mObserver = 0;
+}
+
+void MenuShopSellStrategy::OnChanged() {
+    ((MenuFrameRowCol*)mMenu->mFrame)->SetCount(mBackpack->mList.mCount + (mConfirmed ? 1 : 0));
+    if (mSelected != 0xFFFF) {
+        Reselect(mSelected);
+    }
+}
+
+int MenuShopSellStrategy::Input(int sel, PlayerPad* pad) {
+    if (sel == EndIndex()) {
+        mSelected = 0xFFFF;
+    } else {
+        mSelected = ((CItem*)ItemAt(&mBackpack->mList, sel))->mIndex;
+    }
+    if (PadButton10Held(pad)) {
+        fn_80029D18(0x10);
+        SortItems(&mBackpack->mList);
+        Reselect(mSelected);
+    }
+    return MenuShopStrategy::Input(sel, pad);
+}
+
+void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
+    frame->BeginText();
+    lbl_804D7CDC = 0x140;
+    lbl_804D7CE6 = 2;
+    if (index < 0) {
+        SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
+        fn_8002DF28(pos.x, pos.y, 0, gMsgBackpackEmpty);
+        return;
+    }
+    MenuShopSellStrategy* self = (MenuShopSellStrategy*)this;
+    if (index == self->EndIndex()) {
+        if (!mConfirmed) {
+            while (true) {
+            }
+        }
+        if (self->PickedCount()) {
+            GXSetChanMatColor(4, lbl_804D5CAC);
+        } else {
+            GXSetChanMatColor(4, lbl_804D91A0);
+        }
+        fn_8002DF28(pos.x, pos.y, 0, gMsgShopSellEnd);
+        return;
+    }
+    Item* item = ItemAt(&mBackpack->mList, index);
+    if (!item) {
+        return;
+    }
+    if ((frame->mFrameFlags & 1) && self->CanPick(index)) {
+        GXSetChanMatColor(4, lbl_804D919C);
+    } else {
+        GXSetChanMatColor(4, lbl_804D91A0);
+    }
+    if (self->IsPicked(index)) {
+        GXSetChanMatColor(4, lbl_804D5CA8);
+    }
+    int width = fn_8002DF28(pos.x, pos.y, 0, item->GetName());
+    u16 fontSize = frame->mFontSize;
+    int priceWidth = 0;
+    if (item->mFlags & 8) {
+        priceWidth = fn_8002DFF0(pos.x + 0xFD, pos.y, gItemKind[item->mId].mPrice);
+    }
+    if (item->mState & 1) {
+        s16 x = pos.x + width;
+        s16 y = pos.y - (0x18 - fontSize) / 2;
+        fn_8002F108();
+        fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+        int room = pos.x + 0xFD - priceWidth - x;
+        fn_8002FD0C(lbl_800F45A8, x, y, (s16)(room > 0x38 ? 0x38 : room), 0x18, 0);
+        fn_8002FC38();
+    }
+}
+
+u8 MenuShopSellStrategy::PickedCount() {
+    return mPicked;
+}
+
+void MenuShopSellStrategy::UpdateMoney() {
+    mMoney->Set(((CMyPlayer*)mOwner)->GetMoney(), ((CMyPlayer*)mOwner)->GetMoney() + mTotal);
+}
+
+int MenuShopSellStrategy::ItemIdAt(int index) {
+    Item* item = ItemAt(&mBackpack->mList, index);
+    if (!item) {
+        while (true) {
+        }
+    }
+    return item->mId;
+}
+
+void MenuShopSellStrategy::SetConfirmed() {
+    mConfirmed = 1;
+    ((MenuFrameRowCol*)mMenu->mFrame)->SetCount(mBackpack->mList.mCount + 1);
+}
+
+u8 MenuShopSellStrategy::EndIndex() {
+    return mBackpack->mList.mCount;
+}
+
+void MenuShopSellStrategy::Setup() {
+    mPicked = 0;
+    mTotal = 0;
+}
+
+void MenuShopSellStrategy::Pick(u8 index) {
+    if (mPicked + 1 > 10) {
+        while (true) {
+        }
+    }
+    Item* item = ItemAt(&mBackpack->mList, index);
+    mPickIds[mPicked] = item->mNetId;
+    mTotal += gItemKind[item->mId].mPrice;
+    mPicked++;
+    UpdateMoney();
+    UpdateLines();
+}
+
+void MenuShopSellStrategy::Unpick() {
+    if (mPicked <= 0) {
+        while (true) {
+        }
+    }
+    mTotal -= gItemKind[FindItem(mPickIds[mPicked - 1])->mId].mPrice;
+    mPicked--;
+    UpdateMoney();
+    UpdateLines();
+}
+
+int MenuShopSellStrategy::LastPickedId() {
+    return FindItem(mPickIds[mPicked - 1])->mId;
+}
+
+void MenuShopSellStrategy::OnSpecial(int index) {
+    if (mPicked <= 0) {
+        while (true) {
+        }
+    }
+    Item* item = ItemAt(&mBackpack->mList, index);
+    int i;
+    for (i = 0; i < mPicked; i++) {
+        if (mPickIds[i] == item->mNetId) {
+            break;
+        }
+    }
+    if (i >= mPicked) {
+        while (true) {
+        }
+    }
+    for (int j = i; j < mPicked - 1; j++) {
+        mPickIds[j] = mPickIds[j + 1];
+    }
+    mTotal -= gItemKind[item->mId].mPrice;
+    mPicked--;
+    UpdateMoney();
+    UpdateLines();
+}
+
+void MenuShopSellStrategy::OnFull() {
+    fn_80029D18(0x11);
+}
+
+const char* MenuShopSellStrategy::PickedLine(u8 index) {
+    return FindItem(mPickIds[index])->GetName();
+}
+
+bool MenuShopSellStrategy::IsPicked(u8 index) {
+    u16 netId = ItemAt(&mBackpack->mList, index)->mNetId;
+    for (int i = 0; i < mPicked; i++) {
+        if (netId == mPickIds[i]) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+bool MenuShopSellStrategy::CanPick(int index) {
+    Item* item = ItemAt(&mBackpack->mList, index);
+    if (!item) {
+        while (true) {
+        }
+    }
+    if (item->mFlags & 8) {
+        return !IsPicked(index);
+    }
+    return 0;
+}
+
+const char* MenuShopSellStrategy::ConfirmLabel(int index) {
+    static const char* sLabels[3] = {gMsgShopSell, gMsgShopSellEnd, gMsgShopMore};
+    return sLabels[index];
+}
+
+void MenuShopSellStrategy::Commit() {
+    SellItems(mOwner, mPicked, mPickIds, mTotal);
+}
+
+bool MenuShopSellStrategy::Reselect(u16 index) {
+    Item* item = fn_8001983C(gItemPool, index);
+    if (item) {
+        MenuFrame* frame = mMenu->mFrame;
+        frame->SetCursor(fn_3_1F1C(&mBackpack->mList, item));
+        return 1;
+    }
+    return 0;
+}
+
+bool MenuShopSellStrategy::IsSpecial(int index) {
+    return IsPicked(index);
+}
+
+MenuShopSell::~MenuShopSell() {}

@@ -2076,14 +2076,14 @@ alone/MenuShopBuyStrategy.cpp:
 	.bss        start:0x00045A70 end:0x00045AC8
 
 alone/MenuShopSellStrategy.cpp:
-	.text       start:0x0007D99C end:0x0007E7D4
+	.text       start:0x0007D99C end:0x0007E7E4
 	.ctors      start:0x000004C8 end:0x000004CC
 	.rodata     start:0x00049F58 end:0x00049F60
 	.data       start:0x0001BE98 end:0x0001BFF8
 	.bss        start:0x00045AC8 end:0x00045B20
 
 alone/MenuBondItem_Strategy.cpp:
-	.text       start:0x0007E7D4 end:0x0007F1EC
+	.text       start:0x0007E7E4 end:0x0007F1EC
 	.ctors      start:0x000004CC end:0x000004D0
 	.rodata     start:0x00049F60 end:0x00049F70
 	.data       start:0x0001BFF8 end:0x0001C098
