@@ -67,7 +67,12 @@ public:
     /* 0x1A */ s8 mShow;
 };
 
+// One slot per creature (65 in client, 48 in alone).
+#ifdef MODULE_ALONE
+static u32 sPool[48][7];
+#else
 static u32 sPool[65][7];
+#endif
 
 MotionStateCCFieldReflect::MotionStateCCFieldReflect(CCreature* owner, int kind, int technique, CCreature* caster,
                                                      s8 show, const ActionTargetList* targets) {
