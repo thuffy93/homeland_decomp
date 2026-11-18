@@ -16,5 +16,3 @@ void MenuRing::Lock() {
 void MenuRing::SetCenter(const MenuPoint& center) {
     GetFrame()->SetCenter(center);
 }
-
-MenuRing::~MenuRing() {}

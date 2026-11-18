@@ -1,7 +1,7 @@
 #ifndef GAME_MAIN_MENU_H
 #define GAME_MAIN_MENU_H
 
-// The menus of main.dol (unk_800135C0 through unk_80016D5C) and the frames
+// The menus of main.dol (unk_800135C0 through unk_80016B04) and the frames
 // they draw in (MenuFrame, unk_8000DAF0 onwards). Class names come from their
 // RTTI; method and member names are guesses.
 //
@@ -154,6 +154,23 @@ public:
     void Init(const MenuPoint& pos, const MenuShortcutDesc* desc, Menu* menu, MenuStrategy* strategy);
 
     /* 0x5C */ u8 _5C[0x70 - 0x5C];
+};
+
+// An item of a ring menu. Its virtuals are inline: the kept copies are in
+// unk_800111BC (after its first virtual calls), the vtable in unk_80016B04.
+class MenuItemRing {
+public:
+    MenuItemRing() : m0(0) {}
+
+    /* 0x0 */ int m0;
+    /* 0x4 */ // vtable (data members are declared first)
+
+    virtual const char* GetLabel(void* user) = 0;
+    virtual void Update(void* user, Menu* menu) {}
+    virtual int IsEnabled(void* user) { return 1; }
+    // Runs the item (menu is the ring menu); returns the menu code.
+    virtual int Run(void* user, Menu* menu) = 0;
+    virtual const char* GetHelp(void* user) { return 0; }
 };
 
 // The layout of a ring menu: its items around the ring, the callback run on
@@ -553,11 +570,29 @@ class MenuRing : public Menu {
 public:
     MenuRing(const MenuPoint& center, void* user, MenuStack* stack, MenuLayout* layout, int dir,
              u8 flag, const MenuPoint& offset, const char* caption);
-    virtual ~MenuRing();
+    virtual ~MenuRing() {}
 
     void Lock();
     void SetCenter(const MenuPoint& center);
     MenuFrameRing* GetFrame() { return static_cast<MenuFrameRing*>(mFrame); }
+};
+
+class MenuRingYesNo;
+
+// Called with the choice of a ring yes/no menu: 0 cancelled, 1 yes, 2 no,
+// 3 closed.
+typedef int (*MenuRingYesNoCallback)(void* user, int choice, MenuRingYesNo* menu);
+
+// A yes/no menu on a ring (unk_80016B04): "yes" and "no" sit on opposite
+// sides, swapped when swap is set.
+class MenuRingYesNo : public MenuRing {
+public:
+    MenuRingYesNo(const MenuPoint& center, void* user, MenuStack* stack,
+                  MenuRingYesNoCallback callback, u8 flag, u8 swap, const MenuPoint& offset,
+                  const char* caption);
+    virtual ~MenuRingYesNo() {}
+
+    /* 0x10 */ MenuRingYesNoCallback mCallback;
 };
 
 #endif
