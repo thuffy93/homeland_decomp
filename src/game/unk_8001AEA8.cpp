@@ -2,8 +2,7 @@
 // swap: the render mode, GX FIFO and two external frame buffers, and the
 // pre-retrace callback that shows a finished frame every sInterval retraces.
 // unk_8001AD78 calls fn_8001AEA8(2); the REL's ModeReset calls fn_8001B09C.
-// Names are guesses. Draft: RetraceCallback's interval test compiles to blt
-// where the original has bge/b (one instruction longer).
+// Names are guesses.
 
 // From dolphin/gx and dolphin/vi (the SDK headers need the SDK's libc).
 struct GXRenderModeObj {
@@ -71,17 +70,18 @@ void fn_8001B09C(void);
 
 #define XFB_SIZE 0x8C000
 
-static GXRenderModeObj sRenderMode;
+// Read by other units under its address name.
+GXRenderModeObj lbl_801ACACC; // the render mode
 static u8 sFifo[0x40000] __attribute__((aligned(32)));
 static u8 sXfbMemory[XFB_SIZE * 2];
 static u32 sInterval = 1; // retraces per frame
 static u32 sFrame;
-static u32 sRetraceCount;
+u32 lbl_804D758C; // retraces so far (the RELs' ModeManager reads it)
 static u32 sLastSwap;
 static u8 sSwapPending;
 static u8 sSwapDone;
 static void* sXfb[2];
-static u8 sClearOnCopy;
+u8 lbl_804D75A0; // clear the EFB on copy (set by unk_800308CC)
 static s8 sManualSwap;
 
 static void RetraceCallback(u32 count);
@@ -91,34 +91,34 @@ extern "C" void fn_8001AEA8(u32 interval) {
     sSwapPending = 0;
     sInterval = interval;
     sFrame = 0;
-    sRetraceCount = 0;
+    lbl_804D758C = 0;
     sLastSwap = 0;
     sSwapDone = 0;
-    sClearOnCopy = 1;
+    lbl_804D75A0 = 1;
     sManualSwap = 0;
     VIInit();
-    GXAdjustForOverscan(&GXNtsc480IntDf, &sRenderMode, 0, 16);
-    VIConfigure(&sRenderMode);
+    GXAdjustForOverscan(&GXNtsc480IntDf, &lbl_801ACACC, 0, 16);
+    VIConfigure(&lbl_801ACACC);
     GXInit(sFifo, sizeof(sFifo));
-    u16 xfbHeight = GXSetDispCopyYScale(GXGetYScaleFactor(sRenderMode.efbHeight, sRenderMode.xfbHeight));
-    GXSetDispCopySrc(0, 0, sRenderMode.fbWidth, sRenderMode.efbHeight);
-    GXSetDispCopyDst(sRenderMode.fbWidth, xfbHeight);
-    GXSetCopyFilter(sRenderMode.aa, sRenderMode.sample_pattern, GX_TRUE, sRenderMode.vfilter);
-    if (sRenderMode.aa) {
+    u16 xfbHeight = GXSetDispCopyYScale(GXGetYScaleFactor(lbl_801ACACC.efbHeight, lbl_801ACACC.xfbHeight));
+    GXSetDispCopySrc(0, 0, lbl_801ACACC.fbWidth, lbl_801ACACC.efbHeight);
+    GXSetDispCopyDst(lbl_801ACACC.fbWidth, xfbHeight);
+    GXSetCopyFilter(lbl_801ACACC.aa, lbl_801ACACC.sample_pattern, GX_TRUE, lbl_801ACACC.vfilter);
+    if (lbl_801ACACC.aa) {
         GXSetPixelFmt(GX_PF_RGB565_Z16, GX_ZC_LINEAR);
     } else {
         GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
     }
     GXSetDispCopyGamma(GX_GM_1_0);
-    GXSetViewport(0.0f, 0.0f, sRenderMode.fbWidth, sRenderMode.efbHeight, 0.0f, 1.0f);
-    GXSetScissor(0, 0, sRenderMode.fbWidth, sRenderMode.efbHeight);
-    if ((u32)(((u16)(sRenderMode.fbWidth + 15) & ~15) * sRenderMode.xfbHeight * 2) != XFB_SIZE) {
+    GXSetViewport(0.0f, 0.0f, lbl_801ACACC.fbWidth, lbl_801ACACC.efbHeight, 0.0f, 1.0f);
+    GXSetScissor(0, 0, lbl_801ACACC.fbWidth, lbl_801ACACC.efbHeight);
+    if ((u32)(((u16)(lbl_801ACACC.fbWidth + 15) & ~15) * lbl_801ACACC.xfbHeight * 2) != XFB_SIZE) {
         while (true) {
         }
     }
     sXfb[0] = sXfbMemory;
     sXfb[1] = sXfbMemory + XFB_SIZE;
-    static const GXColor clear = {0, 0, 0, 0};
+    GXColor clear = {0, 0, 0, 0};
     GXSetCopyClear(clear, 0xFFFFFF);
     GXCopyDisp(sXfb[0], GX_TRUE);
     VISetPreRetraceCallback(RetraceCallback);
@@ -127,7 +127,7 @@ extern "C" void fn_8001AEA8(u32 interval) {
 
 extern "C" void fn_8001B09C(void) {
     VISetBlack(1);
-    static const GXColor clear = {0, 0, 0, 0};
+    GXColor clear = {0, 0, 0, 0};
     GXSetCopyClear(clear, 0xFFFFFF);
     GXCopyDisp(sXfb[sFrame & 1], GX_TRUE);
     EndFrame();
@@ -139,7 +139,7 @@ extern "C" void fn_8001B09C(void) {
 void EndFrame() {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetColorUpdate(GX_TRUE);
-    GXCopyDisp(sXfb[sFrame & 1], sClearOnCopy);
+    GXCopyDisp(sXfb[sFrame & 1], lbl_804D75A0);
     GXDrawDone();
     sSwapDone = 0;
     sSwapPending = 1;
@@ -152,23 +152,18 @@ void EndFrame() {
     }
 }
 
-static inline int SwapDue() {
-    if (sRetraceCount - sLastSwap < sInterval) {
-        return 0;
-    }
-    return 1;
-}
-
 static void RetraceCallback(u32 count) {
-    sRetraceCount++;
-    if (sSwapPending && SwapDue()) {
-        VISetNextFrameBuffer(sXfb[sFrame & 1]);
-        VIFlush();
-        sLastSwap = sRetraceCount;
-        sFrame++;
-        sSwapPending = 0;
-        sSwapDone = 1;
+    lbl_804D758C++;
+    if (!sSwapPending || lbl_804D758C - sLastSwap < sInterval) {
+        return;
     }
+    VISetNextFrameBuffer(sXfb[sFrame & 1]);
+    VIFlush();
+    sLastSwap = lbl_804D758C;
+    sFrame++;
+    sSwapPending = 0;
+    sSwapDone = 1;
+
 }
 
 void InvalidateCaches() {
