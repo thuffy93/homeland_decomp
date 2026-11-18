@@ -1,7 +1,7 @@
 // main.dol 0x8002A3F8-0x8002A6D0: playing a sound effect at a position in
 // the world, quieter with distance from the camera's target and panned by its
-// horizontal offset. Draft: the clamp of the distance factor (bge/b/fmr)
-// and the FPR allocation of the pan section still differ. (The two constructors at 0x8002A3E4 that open this
+// horizontal offset. Draft: the FPR allocation of the pan section differs
+// (the original keeps the offset in f3). (The two constructors at 0x8002A3E4 that open this
 // unit's address range are unk_800287C0's.)
 #include "game/main/TFHSubstNode.h"
 #include "fake_tgmath.h"
@@ -22,18 +22,10 @@ static inline Vec3 Sub(const Vec3& a, const Vec3& b) {
     return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline f32 Min(f32 a, f32 b) {
-    if (a < b) {
-        return a;
-    }
-    return b;
-}
-
-static inline f32 Max(f32 a, f32 b) {
-    if (a > b) {
-        return a;
-    }
-    return b;
+static inline f32 Clamp01(f32 v) {
+    v = v < 1.0f ? v : 1.0f;
+    v = v > 0.0f ? v : 0.0f;
+    return v;
 }
 
 static inline void Sub(Vec* out, const Vec& a, const Vec& b) {
@@ -56,9 +48,7 @@ extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 att
     if (attenuate) {
         Vec3 d(pos.x - x, pos.y - y, pos.z - z);
         Vec3* p = &d;
-        f32 k = (50.0f - Length(*p)) / 30.0f;
-        k = Min(k, 1.0f);
-        k = Max(k, 0.0f);
+        f32 k = Clamp01((50.0f - Length(*p)) / 30.0f);
         if (k <= 0.0f) {
             return;
         }
