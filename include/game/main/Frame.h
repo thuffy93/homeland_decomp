@@ -54,11 +54,30 @@ public:
 };
 
 // A frame showing text; its methods are in unk_8000B738. The destructor is
-// implicit.
+// implicit. Sizes are in pixels; cols/lines measure the window in characters.
 class FrameText : public Frame {
 public:
+    // A fixed-size window at (x, y).
+    FrameText(s16 x, s16 y, u16 width, u16 height, const char* text);
+    // cols characters wide, as tall as text.
+    FrameText(s16 x, s16 y, int cols, const char* text);
+    // cols characters wide and lines lines tall, initially empty (main.dol
+    // fn_8000B874; the REL's StateCCPWaitTalk builds one with (0x44, 0x64,
+    // 0x15, 2)).
+    FrameText(s16 x, s16 y, int cols, int lines);
+    // Sized to fit text (the size follows later text changes).
+    FrameText(s16 x, s16 y, const char* text);
+    FrameText(s16 x, s16 y, const char* text, int centered);
+    // Sized to fit text, centered on the screen.
+    FrameText(const char* text);
+
     virtual void Update();
     virtual void Draw();
+
+    /* 0x018 */ char mText[0x100];
+    /* 0x118 */ bool mAutoSize;
+    /* 0x11A */ u16 mWidth;
+    /* 0x11C */ u16 mHeight;
 };
 
 // A caption attached to a menu (unk_8000BF78): visible only while the
@@ -68,7 +87,6 @@ public:
     virtual ~FrameAttachmentCaption();
     virtual bool IsVisible() const;
 
-    /* 0x018 */ u8 _018[0x120 - 0x18];
     /* 0x120 */ void* mMenu;
 };
 
