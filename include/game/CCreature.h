@@ -262,9 +262,9 @@ public:
     // equipment and effects.
     int GetMaxHp();          // fn_3_85544
     int GetMaxPower();       // fn_3_85FC4
-    u8 GetForce();           // fn_3_85740
-    u8 GetAgility();         // fn_3_857F8
-    u8 GetMind();            // fn_3_85894
+    int GetForce();           // fn_3_85740
+    int GetAgility();         // fn_3_857F8
+    int GetMind();            // fn_3_85894
     u8 GetBaseForce();       // fn_3_85930
     u8 GetBaseAgility();     // fn_3_859E0
     u8 GetBaseMind();        // fn_3_85A60

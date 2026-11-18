@@ -1,9 +1,9 @@
 // The status sub-screen (alone and client): a creature's name, life and
 // power, its force, agility and mind (coloured by whether they are above or
 // below their base values), and its attack and defence.
-// NONMATCHING: DrawItem (93.7%: the original narrows the stats and
-// sign-extends life and power at each use, not when they are read) and the
-// static initializer (94.0%, scheduling).
+// NONMATCHING: DrawItem (96.6%: the original sign-extends life and power
+// again when passing them, and narrows the stat compare's arguments in a
+// different order) and the static initializer (94.0%, scheduling).
 #include "game/RelMenu.h"
 #include "game/CCreature.h"
 #include "game/main/Pad.h"
@@ -30,6 +30,7 @@ class MenuStrategyStatus : public MenuStrategy {
 public:
     virtual int Input(int sel, PlayerPad* pad);
     void SetCompareColor(int now, int before);
+    void CompareStat(u8 now, u8 before) { SetCompareColor(now, before); }
     void DrawLabel(const char* text, const MenuPoint& pos);
     void DrawLine(const MenuPoint& pos, int width);
 
@@ -86,24 +87,24 @@ void MenuStatusSub::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     fn_8002FFD4();
     GXSetChanMatColor(4, lbl_804D5C8C);
 
-    s16 hp = mCreature->mHp;
+    int hp = mCreature->mHp;
     sprintf(buf, "\x83\x89\x83\x43\x83\x74:%3d/%3d", (s16)hp, (s16)mCreature->GetMaxHp());
     fn_8002DF28(pos.x, pos.y, 0, buf);
-    s16 power = mCreature->mPower;
+    int power = mCreature->mPower;
     sprintf(buf, "  \x83\x70\x83\x45:%3d/%3d", (s16)power, (s16)mCreature->GetMaxPower());
     fn_8002DF28(pos.x, pos.y + 0x14, 0, buf);
 
-    u8 v = mCreature->GetForce();
-    sprintf(buf, "           %3d", v);
-    ((Strategy*)this)->SetCompareColor(v, mCreature->GetBaseForce());
+    int v = mCreature->GetForce();
+    sprintf(buf, "           %3d", v & 0xFF);
+    ((Strategy*)this)->CompareStat(v, mCreature->GetBaseForce());
     fn_8002DF28(pos.x, pos.y + 0x32, 0, buf);
     v = mCreature->GetAgility();
-    sprintf(buf, "           %3d", v);
-    ((Strategy*)this)->SetCompareColor(v, mCreature->GetBaseAgility());
+    sprintf(buf, "           %3d", v & 0xFF);
+    ((Strategy*)this)->CompareStat(v, mCreature->GetBaseAgility());
     fn_8002DF28(pos.x, pos.y + 0x46, 0, buf);
     v = mCreature->GetMind();
-    sprintf(buf, "           %3d", v);
-    ((Strategy*)this)->SetCompareColor(v, mCreature->GetBaseMind());
+    sprintf(buf, "           %3d", v & 0xFF);
+    ((Strategy*)this)->CompareStat(v, mCreature->GetBaseMind());
     fn_8002DF28(pos.x, pos.y + 0x5A, 0, buf);
 
     fn_8002DF28(pos.x, pos.y + 0x32, 0, "   Force:");
