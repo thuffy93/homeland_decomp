@@ -213,7 +213,7 @@ Item* MenuBackpackStrategy::GetItem(int index) const {
     return ItemAt(&mOwner->mBackpack->mList, index);
 }
 
-int MenuBackpackStrategy::Count() const {
+int MenuBackpackStrategy::Count() {
     int count = mOwner->mBackpack->mList.mCount;
     if (fn_3_2D0CC(mOwner) && MoneyIndex() >= 0) {
         count = count > 0 ? count - 1 : 0;
@@ -221,7 +221,7 @@ int MenuBackpackStrategy::Count() const {
     return count;
 }
 
-int MenuBackpackStrategy::IndexOf(Item* item) const {
+int MenuBackpackStrategy::IndexOf(Item* item) {
     int index = fn_3_1F1C(&mOwner->mBackpack->mList, item);
     if (fn_3_2D0CC(mOwner)) {
         if (index > MoneyIndex()) {

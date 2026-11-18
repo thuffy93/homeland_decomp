@@ -40,7 +40,7 @@ public:
 
     void ShowCaption(int index);
     u16 KeptId(int index) const;
-    int Count() const;
+    int Count();
 
     /* 0x00C */ u8 mKept[0xFB]; // per valuable (item IDs 0x77 on); 2: kept
     /* 0x108 */ Menu* mMenu;
@@ -171,7 +171,7 @@ u16 MenuItemKeeperValuablesStrategy::KeptId(int index) const {
     return 0;
 }
 
-int MenuItemKeeperValuablesStrategy::Count() const {
+int MenuItemKeeperValuablesStrategy::Count() {
     int n = 0;
     for (int i = 0; i < 0xFB; i++) {
         int id = 0x77 + i;

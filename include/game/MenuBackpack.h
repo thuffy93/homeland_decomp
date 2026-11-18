@@ -68,8 +68,8 @@ public:
     virtual int Choose(int index);                 // slot 0x30
     virtual int Cancel();                          // slot 0x34
     virtual Item* GetItem(int index) const;        // slot 0x38
-    virtual int Count() const;                     // slot 0x3C
-    virtual int IndexOf(Item* item) const;         // slot 0x40
+    virtual int Count();                     // slot 0x3C
+    virtual int IndexOf(Item* item);         // slot 0x40
 
     void ShowCaption(Item* item);
     bool Reselect(u16 index);

@@ -1,15 +1,13 @@
 // The valuables page of the backpack (alone and client): the player's
 // valuables instead of the items; choosing one (or cancelling, as -1) is
 // sent to the host (message 0x129).
-// NONMATCHING: Count and IndexOf (81.7%): the original loads the owner
-// after saving the link register (prologue scheduling, as in CItem).
 #include "game/MenuBackpack.h"
 #include "game/NetMsg.h"
 
 extern "C" {
-Item* fn_3_1DFC(const ItemList* list, int index);  // valuable by position
-int fn_3_2054(const ItemList* list);               // number of valuables
-int fn_3_1F50(const ItemList* list, Item* item);   // position of a valuable
+Item* ValuableAt(const ItemList* list, int index);  // valuable by position
+int ValuableCount(const ItemList* list);               // number of valuables
+int ValuableIndexOf(const ItemList* list, Item* item);   // position of a valuable
 }
 
 class MenuBackpackValuablesStrategy : public MenuBackpackStrategy {
@@ -20,15 +18,15 @@ public:
     virtual int Choose(int index);
     virtual int Cancel();
     virtual Item* GetItem(int index) const;
-    virtual int Count() const;
-    virtual int IndexOf(Item* item) const;
+    virtual int Count();
+    virtual int IndexOf(Item* item);
     virtual int Close();
 };
 
 class MenuBackpackValuables : public Menu {
 public:
     MenuBackpackValuables(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid);
-    virtual ~MenuBackpackValuables();
+    virtual ~MenuBackpackValuables() {}
 
     /* 0x10 */ MenuBackpackValuablesStrategy mStrategy;
 };
@@ -68,15 +66,15 @@ int MenuBackpackValuablesStrategy::Cancel() {
 }
 
 Item* MenuBackpackValuablesStrategy::GetItem(int index) const {
-    return fn_3_1DFC(&mOwner->mBackpack->mList, index);
+    return ValuableAt(&mOwner->mBackpack->mList, index);
 }
 
-int MenuBackpackValuablesStrategy::Count() const {
-    return fn_3_2054(&mOwner->mBackpack->mList);
+int MenuBackpackValuablesStrategy::Count() {
+    return ValuableCount(&mOwner->mBackpack->mList);
 }
 
-int MenuBackpackValuablesStrategy::IndexOf(Item* item) const {
-    return fn_3_1F50(&mOwner->mBackpack->mList, item);
+int MenuBackpackValuablesStrategy::IndexOf(Item* item) {
+    return ValuableIndexOf(&mOwner->mBackpack->mList, item);
 }
 
 int MenuBackpackValuablesStrategy::Close() {
@@ -84,4 +82,3 @@ int MenuBackpackValuablesStrategy::Close() {
     return Cancel();
 }
 
-MenuBackpackValuables::~MenuBackpackValuables() {}
