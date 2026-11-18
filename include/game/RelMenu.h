@@ -178,6 +178,8 @@ public:
 
     Menu(MenuStack* stack);
     void Show();
+    // Closes the menu.
+    void Close();
     // Closes the menu after frames frames (see MenuFrame::SetTimeout).
     void SetTimeout(s16 frames, s8 fixed);
 
