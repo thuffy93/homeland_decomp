@@ -23,7 +23,7 @@ public:
     virtual void V08();
     virtual void V0C();
     virtual void V10();
-    virtual int GetId(); // slot 0x14
+    virtual int GetId() { return 0; } // slot 0x14; inline (weak copy in TargetFilterNear)
 };
 
 inline CCreature* AsServerCreature(CCreature* c) {

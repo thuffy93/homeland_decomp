@@ -316,14 +316,14 @@ public:
     virtual void V58();
     virtual void V5C();
     virtual void V60();
-    virtual u8 IsAlly(CCreature* other);        // slot 0x64 (placeholder)
+    virtual u8 IsAlly(CCreature* other) { return 0; } // slot 0x64 (placeholder); inline: a weak copy lands in the first file that calls it
     virtual void V68();
     virtual void V6C();
     virtual void V70();
     virtual u8 V74();
     virtual u8 V78();
     virtual CCreature* Resolve(int a); // slot 0x7C (placeholder)
-    virtual void V80();
+    virtual u8 CanConnect() { return 0; } // slot 0x80 (placeholder); inline, as IsAlly
     virtual struct Camera* GetCamera(); // slot 0x84 (placeholder)
     virtual void V88();
     virtual void V8C();
