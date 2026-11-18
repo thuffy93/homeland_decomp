@@ -73,6 +73,8 @@ struct EffectModel {
     /* 0x4 */ EffectModelData* mData;
     /* 0x8 */ EffectModelInstance** mInstance; // one per part
     /* 0xC */ u32 mCount;
+    /* 0x10 */ u8 unk10[5];
+    /* 0x15 */ u8 mFlag15; // placeholder
 
     EffectModelInstance* Instance() { return mInstance ? *mInstance : 0; }
     EffectModelInstance* Part(u32 i) {
@@ -83,14 +85,30 @@ struct EffectModel {
         return mInstance[i];
     }
 };
+// An animated group of effect models (main.dol). Placeholder.
+struct EffectModelGroup {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ class TFHSubstNodeAnimation* mAnim;
+    /* 0x08 */ u8 unk8[0x28];
+    /* 0x30 */ u32 mCount;
+    /* 0x34 */ EffectModel* mParts[1];
+
+    EffectModel* Part(u32 i) {
+        if (i >= mCount) {
+            while (true) {
+            }
+        }
+        return mParts[i];
+    }
+};
 
 class Effect {
 public:
-    /* 0x0 */ u8 unk0[4];
-    /* 0x4 */ void* mModel; // the effect's model (main.dol), placeholder
+    /* 0x0 */ struct EffectModel* mPlain;     // a single unanimated model, or
+    /* 0x4 */ struct EffectModelGroup* mModel; // an animated model group (main.dol), placeholder
     /* 0x8 */ s16 mTime; // frames since start (placeholder)
     /* 0xA */ s8 mAlive;
-    /* 0xB */ u8 mPersist; // set to keep the effect after its creator ends (placeholder)
+    /* 0xB */ s8 mPersist; // set to keep the effect after its creator ends (placeholder)
     /* 0xC */ // vtable
     Effect(); // fn_3_94164
     virtual ~Effect();
@@ -326,10 +344,23 @@ struct EffectStdSpec {
 class EffectStd : public Effect {
 public:
     EffectStd(const EffectStdSpec* spec);
-    virtual ~EffectStd();
+    void Init(const EffectStdSpec* spec);
     virtual u8 Update();
+    virtual void Start(const Vec3* pos);    // slot 0x10: creates the model
+    u8 Finished();
+    virtual u8 IsDone();                    // slot 0x14
+    virtual u8 Shake(const Vec3* pos);      // slot 0x18: shakes the camera near pos
+    virtual ~EffectStd();
 
-    /* 0x10 */ u8 unk10[0x28];
+    /* 0x10 */ u32 mId;
+    /* 0x14 */ s16 mDelay;
+    /* 0x16 */ s16 mDuration; // 0: until the animation ends; <0: forever
+    /* 0x18 */ EffectScale mPos;
+    /* 0x24 */ EffectScale mScale;
+    /* 0x30 */ u8 mVariant;
+    /* 0x31 */ s8 mFlag31;
+    /* 0x32 */ u8 unk32[2];
+    /* 0x34 */ s8 mNoShake; // placeholder
 };
 
 // A beam from a creature to a point on another (EffectCCrBeam.cpp).
