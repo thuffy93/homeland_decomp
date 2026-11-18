@@ -49,6 +49,22 @@ public:
     /* 0x30 */ u8* mData;
 };
 
+// Writes the save data buffer back to an existing save file (unk_80027274):
+// both copies of the slot areas, then the system area if it changed.
+class MemoryCardStateSave : public MemoryCardState {
+public:
+    typedef void (*Callback)(int result);
+
+    MemoryCardStateSave(int chan, const char* fileName, Callback callback);
+    virtual ~MemoryCardStateSave();
+    virtual void Update();
+
+    void Finish(int result);
+
+    /* 0x08 */ char mFileName[0x20];
+    /* 0x28 */ Callback mCallback;
+};
+
 // Deletes a file (unk_80026FA8).
 class MemoryCardStateRemove : public MemoryCardState {
 public:
