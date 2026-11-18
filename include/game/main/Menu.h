@@ -186,7 +186,7 @@ public:
 
     virtual ~Menu();
     virtual void Update();
-    virtual bool Vfunc10();
+    virtual int GetResult();
 };
 
 // The pad handling of a shortcut menu (unk_80013120).
@@ -214,7 +214,7 @@ public:
 
 // Called with the choice of a yes/no menu: 0 cancelled, 1 yes, 2 no, 3
 // closed.
-typedef bool (*MenuYesNoCallback)(void* user, int choice);
+typedef int (*MenuYesNoCallback)(void* user, int choice);
 
 // A yes/no menu (unk_800161CC), optionally preceded by a series of pages of
 // text that "yes" steps through.
@@ -222,9 +222,9 @@ class MenuYesNo : public Menu {
 public:
     class Strategy : public MenuStrategy {
     public:
-        virtual bool Input(int sel, PlayerPad* pad);
+        virtual int Input(int sel, PlayerPad* pad);
         virtual void DrawItem(int index, const MenuPoint& pos);
-        virtual bool Close();
+        virtual int Close();
 
         void Init(void* user, MenuYesNoCallback callback, u8 cancelable);
         void Init(void* user, MenuYesNoCallback callback, u8 cancelable, MenuYesNo* menu,

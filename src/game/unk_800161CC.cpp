@@ -75,7 +75,7 @@ void MenuYesNo::Strategy::Init(void* user, MenuYesNoCallback callback, u8 cancel
     mDefaultYes = defaultYes;
 }
 
-bool MenuYesNo::Strategy::Input(int sel, PlayerPad* pad) {
+int MenuYesNo::Strategy::Input(int sel, PlayerPad* pad) {
     int choice;
     if (PadConfirmHeld(pad)) {
         int c = 2;
@@ -113,7 +113,7 @@ void MenuYesNo::Strategy::DrawItem(int index, const MenuPoint& pos) {
     fn_8002DF28(pos.x, pos.y, 0, sLabels[index]);
 }
 
-bool MenuYesNo::Strategy::Close() {
+int MenuYesNo::Strategy::Close() {
     if (!mCancelable) {
         return false;
     }

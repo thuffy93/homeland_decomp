@@ -2,7 +2,7 @@
 // a menu.
 #include "game/main/Frame.h"
 
-bool MenuStrategy::Input(int sel, PlayerPad* pad) {
+int MenuStrategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
         fn_80029D18(0x10);
         mResult = sel;
@@ -16,7 +16,7 @@ bool MenuStrategy::Input(int sel, PlayerPad* pad) {
     return false;
 }
 
-bool MenuStrategy::Close() {
+int MenuStrategy::Close() {
     mResult = -3;
     return true;
 }

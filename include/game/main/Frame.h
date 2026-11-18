@@ -142,10 +142,10 @@ public:
     /* 0x4 */ // vtable (data members are declared first)
 
     // Confirm chooses sel, cancel gives -1; true when either happened.
-    virtual bool Input(int sel, PlayerPad* pad);
+    virtual int Input(int sel, PlayerPad* pad);
     // Draws item index at pos (empty by default; unk_8000DAF0).
     virtual void DrawItem(int index, const MenuPoint& pos);
-    virtual bool Close();
+    virtual int Close();
 };
 
 #endif

@@ -105,6 +105,6 @@ void Menu::Refresh() {
     fn_8000DFBC(mFrame);
 }
 
-bool Menu::Vfunc10() {
+int Menu::GetResult() {
     return false;
 }
