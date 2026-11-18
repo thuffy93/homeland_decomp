@@ -21,7 +21,7 @@ const FieldInfo* GetFieldInfo(int technique);
 // The field effect (EffectCCrField.cpp). Placeholder.
 class EffectCCrField : public EffectCCr {
 public:
-    EffectCCrField(CCreature* owner, u8 kind, int a, int b, s16 frames);
+    EffectCCrField(CCreature* owner, int kind, int a, int b, s16 frames);
 
     /* 0x30 */ u8 unk30[4];
 };

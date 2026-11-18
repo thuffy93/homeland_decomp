@@ -105,7 +105,7 @@ public:
     virtual void V128();
     virtual u8 IsActing();                                      // slot 0x12C
 
-    /* 0x3AC */ u8 unk3AC[0x6C];
+    /* 0x3B4 */ u8 unk3B4[0x64];
     /* 0x418 */ PlayerPad mPad;
     /* 0x420 */ u8 unk420[0xC];
     /* 0x42C */ u8 mWalkFlag;

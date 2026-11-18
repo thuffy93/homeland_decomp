@@ -16,6 +16,7 @@ struct CreatureWeapon {
 struct CreatureStatus {
     /* 0x0 */ u8 unk0[0xB];
     /* 0xB */ u8 mState; // 0x21 = normal (placeholder)
+    /* 0xC */ u8 mFieldKind; // field reflect kind (placeholder)
 };
 
 // Item table (0x18 bytes per item, by item ID - 1). Placeholder names.
@@ -103,12 +104,16 @@ struct EffectParam {
     /* 0x00 */ int mId;
     /* 0x04 */ s16 unk4;
     /* 0x08 */ int unk8;
-    /* 0x0C */ int unkC;
+    /* 0x0C */ union {
+        int unkC;
+        u8 mTechnique;
+    };
     /* 0x10 */ int unk10;
     /* 0x14 */ s8 unk14;
     /* 0x18 */ int unk18;
     /* 0x1C */ u8 unk1C[0xC]; // size inferred from callers' stack frames
 
+    EffectParam() {}
     EffectParam(int id, s8 b) {
         unk8 = 0xAE;
         mId = id;
@@ -245,6 +250,8 @@ public:
     void SnapToGround();                        // fn_3_20E18 (placeholder)
     f32 GroundHeight();                         // fn_3_20F44 (placeholder)
     f32 CenterHeight();                         // fn_3_21258 (placeholder)
+    void ShowFieldReflect(int kind, int frame); // fn_3_20380 (placeholder)
+    void EndFieldReflect();                     // fn_3_24938 (placeholder)
     void PlayLoopMotion(int motion);            // fn_3_20D28 (placeholder)
     f32 GroundY();                              // fn_3_211B8 (placeholder)
     void ResetModel();                          // fn_3_216C4 (placeholder)
@@ -344,6 +351,8 @@ public:
     /* 0x37C */ f32 mHeight; // vertical offset (warp rise/fall)
     /* 0x380 */ u8 unk380[0x18];
     /* 0x398 */ CreatureMotionMachine mMotions;
+    /* 0x3AC */ u8 unk3AC[4];
+    /* 0x3B0 */ MotionStateCCreature* mReflect; // field reflect running beside the motions (placeholder)
 };
 
 #endif
