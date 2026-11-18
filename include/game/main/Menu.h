@@ -42,10 +42,6 @@ void fn_800158C4(MenuStack* stack, Menu* menu);
 void fn_800159E8(MenuStack* stack, Menu* menu);
 Menu* fn_80015AAC(MenuStack* stack, Menu* menu, int offset);
 
-// unk_8000DAF0 (MenuFrame).
-void fn_8000DFBC(MenuFrame* frame);
-int fn_8000DFE4(MenuFrame* frame, PlayerPad* pad);
-
 // Menu's operator new (the REL code calls it by this name).
 void* fn_80013694(unsigned long size);
 }
@@ -57,29 +53,56 @@ public:
 
     MenuFrame() {
         mMenu = 0;
-        m1C = 0;
-        m20 = 0;
+        mStrategy = 0;
+        mCaption = 0;
     }
+
+    // Sets up the window at pos, size big, items fontSize pixels high.
+    void Init(const MenuPoint& pos, const MenuPoint& size, Menu* menu, MenuStrategy* strategy,
+              u16 fontSize);
+    // Draws the window (with its opening animation and the "more" arrow).
+    void DrawWindow();
+    // Sets the item text size and color.
+    void BeginText() const;
+    // Draws an icon in the window's color.
+    void DrawIcon(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
+    // Closes the menu after frames frames (0: never); unless fixed, any
+    // button press restarts the count.
+    void SetTimeout(s16 frames, s8 fixed);
+    void ResetTimeout();
+    // Counts the timeout down; closes the menu when it runs out.
+    int CheckTimeout(PlayerPad* pad);
+    // Shows a caption at (x, y).
+    void SetCaption(s16 x, s16 y, const char* text);
 
     virtual ~MenuFrame();
     virtual void Update();
     virtual void Draw();
     virtual bool IsVisible() const;
     virtual void SetCursor(int cursor);
-    virtual void Vfunc1C();
+    // Cancels the menu (through the strategy).
+    virtual int Close();
     // Reacts to the pad: 0 nothing, 1 close, 2 back, 3 chosen.
     virtual int Input(PlayerPad* pad);
 
     /* 0x18 */ Menu* mMenu;
-    /* 0x1C */ void* m1C;
-    /* 0x20 */ int m20;
-    /* 0x24 */ int m24;
+    /* 0x1C */ MenuStrategy* mStrategy;
+    /* 0x20 */ FrameText* mCaption;
+    /* 0x24 */ int mStyle;
     /* 0x28 */ int mPadMode;
-    /* 0x2C */ u8 _2C[0x32 - 0x2C];
+    /* 0x2C */ u8 mAnimate;   // play the opening animation
+    /* 0x2D */ u8 mShowArrow; // the bobbing "more" arrow
+    /* 0x2E */ s16 mArrowTimer;
+    /* 0x30 */ s16 mArrowFrame;
     /* 0x32 */ u16 mFontSize;
     /* 0x34 */ s16 mCursor;
-    /* 0x36 */ u8 _36[0x3E - 0x36];
+    /* 0x36 */ u8 _36;
+    /* 0x37 */ u8 m37;
+    /* 0x38 */ s16 mTimeout;
+    /* 0x3A */ s16 mTimeLeft;
+    /* 0x3C */ u16 mOpenTimer;
     /* 0x3E */ u16 mFrameFlags; // 1: focused
+    /* 0x40 */ s8 mTimeoutFixed;
 };
 
 // The grid of a row/column menu (12 bytes; often copied from .rodata).
@@ -108,7 +131,7 @@ public:
 
     void Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy);
 
-    /* 0x40 */ u8 _40[0x5C - 0x40];
+    /* 0x44 */ u8 _44[0x5C - 0x44];
 };
 
 // A row/column frame that scrolls through more items than it shows
@@ -191,14 +214,14 @@ public:
     }
     virtual ~MenuFrameRing();
     virtual void Draw();
-    virtual void Vfunc1C();
+    virtual int Close();
     virtual int Input(PlayerPad* pad);
 
     void Init(const MenuPoint& center, void* user, MenuLayout* layout, Menu* menu, int dir,
               u8 flag, const MenuPoint& offset, const char* caption);
     void SetCenter(const MenuPoint& center);
 
-    /* 0x040 */ u8 _040[0xB4 - 0x40];
+    /* 0x044 */ u8 _044[0xB4 - 0x44];
     /* 0x0B4 */ u8 mLocked;
     /* 0x0B5 */ u8 _0B5[0x138 - 0xB5];
 };
@@ -216,7 +239,8 @@ public:
     void Show();
     void Hide();
     bool IsShown();
-    void Refresh();
+    // Closes the menu after frames frames (see MenuFrame::SetTimeout).
+    void SetTimeout(s16 frames, s8 fixed);
 
     /* 0x0 */ u32 mFlags; // 1: focused, 2: closed, 4: shown, 8: skip a frame
     /* 0x4 */ MenuStack* mStack;

@@ -39,7 +39,7 @@ void Menu::Update() {
         return;
     }
     fn_80021EEC(mFrame->mPadMode, pad);
-    int result = fn_8000DFE4(mFrame, pad);
+    int result = mFrame->CheckTimeout(pad);
     if (result == 0) {
         result = mFrame->Input(pad);
     }
@@ -101,8 +101,8 @@ bool Menu::IsShown() {
     return shown;
 }
 
-void Menu::Refresh() {
-    fn_8000DFBC(mFrame);
+void Menu::SetTimeout(s16 frames, s8 fixed) {
+    mFrame->SetTimeout(frames, fixed);
 }
 
 int Menu::GetResult() {

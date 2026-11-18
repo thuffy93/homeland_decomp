@@ -24,6 +24,7 @@ struct PlayerPad {
 
 extern "C" {
 extern PadStatus lbl_8030A138[];
+extern PadStatus lbl_8030A1E8; // all zero, for an unusable pad
 u8 fn_80022DE0(PlayerPad* pad); // pad usable
 void fn_80029D18(int sound);    // plays a system sound
 }
@@ -34,6 +35,11 @@ inline u8 PadCancelHeld(PlayerPad* pad) {
 
 inline u8 PadConfirmHeld(PlayerPad* pad) {
     return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 8) & 1 : 0;
+}
+
+// The pad's state, or an empty one when it is unusable.
+inline PadStatus* PadGetStatus(PlayerPad* pad) {
+    return fn_80022DE0(pad) ? &lbl_8030A138[pad->mPort] : &lbl_8030A1E8;
 }
 
 // Whether any of the buttons in mask is held.
