@@ -55,7 +55,7 @@ void CLS::Vfunc1C(TFHModelSubstance* model, u32 id) {
     }
 }
 
-int CLS::Vfunc28() {
+bool CLS::Vfunc28() {
     if (mTarget != 0 && !(mTarget->mFlags & 2)) {
         return 0;
     }

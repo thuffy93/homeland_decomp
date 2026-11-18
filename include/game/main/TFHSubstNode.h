@@ -37,6 +37,22 @@ inline bool TFHLinkMatches(const TFHReference& ref, const TFHSubstLink* link) {
     return ref.mId == link->mId && (link->mIndex == 0xFFFFFFFF || ref.mIndex == link->mIndex);
 }
 
+class TFHSubstNode;
+
+inline bool TFHLinkMatches(const TFHReference& ref, u32 id, u32 index) {
+    return ref.mId == id && (index == 0xFFFFFFFF || ref.mIndex == index);
+}
+
+// Binds the nodes refs name to link's target.
+template <class T>
+inline void TFHBindLinks(T** nodes, TFHReference* refs, u32 count, u32 id, u32 index, TFHSubstNode* target) {
+    for (u32 i = 0; i < count; i++) {
+        if (TFHLinkMatches(refs[i], id, index)) {
+            nodes[i] = (T*)target;
+        }
+    }
+}
+
 class TFHSubstNode : public TFHBase {
 public:
     static void operator delete(void*) {
@@ -123,19 +139,60 @@ public:
     /* 0x8 */ TFHModelSubstance* mOwner;
 };
 
-// The substance of a transform node (unk_80049620). Placeholder layout.
+class TFHSubstNodeConstraint;
+class TFHSubstNodeObject;
+
+// The substance of a transform node (unk_80049620): its children, the
+// constraints on it and the object it carries, the animatable pose and the
+// matrices built from them.
 class TFHSubstNodeTransform : public TFHSubstNodeModel {
 public:
     TFHSubstNodeTransform(TFHNodeTransform* node, u32* heap, TFHModelSubstance* owner);
     virtual ~TFHSubstNodeTransform();
     virtual u32 GetId();
     virtual void Update();
+    virtual void Vfunc14(TFHModelSubstance* model);
+    virtual void Vfunc18(TFHSubstLink* link);
+    virtual void Vfunc1C(TFHModelSubstance* model, u32 id);
+    virtual void Vfunc20();
+    virtual void Vfunc24();
+    // The rotation matrix of mRot (x, then y, then z).
+    virtual void CalcRotation(MtxPtr out) const;
     static void CalcSize(u32* size, TFHNodeTransform* node);
-    void CalcWorldMatrix(MtxPtr out);
 
-    /* 0x0C */ u8 _0C[0x48 - 0xC];
-    /* 0x48 */ Mtx mMtx; // local matrix
-    /* 0x78 */ u8 _78[0x114 - 0x78];
+    // The view, inverse view and normal matrices from mMtx (unk_80036870).
+    MtxPtr CalcViewMatrices();
+    // mMtx with the parents' world matrices applied.
+    void CalcWorldMatrix(MtxPtr out) const;
+    // The local (world: with the parents') matrix under the constraints in
+    // cons (point, orient/aim, scale, child).
+    void CalcMatrix(MtxPtr out, TFHSubstNodeConstraint* const* cons, u8 world) const;
+    // Asks the renderer to update this node again later; false after ten
+    // tries.
+    bool Defer();
+    void SetLayer(u32 layer);
+    void SetAnimated(s8 animated);
+    void ResetPose();
+
+    /* 0x00C */ TFHNodeTransform* mNode;
+    /* 0x010 */ TFHSubstNodeTransform* mParent;
+    /* 0x014 */ TFHSubstNodeTransform** mChildren;  // from mNode->mRefsA
+    /* 0x018 */ TFHSubstNodeConstraint** mConstraints; // from mNode->mRefsB
+    /* 0x01C */ TFHSubstNodeObject* mObject;
+    /* 0x020 */ TFHVec3 mPos;
+    /* 0x02C */ TFHVec3 mRot;
+    /* 0x038 */ TFHVec3 mScale;
+    /* 0x044 */ u8 _044[4];
+    /* 0x048 */ Mtx mMtx;     // local matrix
+    /* 0x078 */ Mtx mViewMtx;
+    /* 0x0A8 */ Mtx mInvViewMtx;
+    /* 0x0D8 */ Mtx mNrmMtx;
+    /* 0x108 */ u32 mLayer;
+    /* 0x10C */ u32 mLayerSum; // the parents' layers added
+    /* 0x110 */ u8 mVisible;
+    /* 0x111 */ u8 mDrawn;    // visible, and the parents too
+    /* 0x112 */ u8 mRetries;
+    /* 0x113 */ s8 mAnimated;
 };
 
 class TFHSubstNodeTransformJoint : public TFHSubstNodeTransform {
@@ -162,7 +219,7 @@ class TFHSubstNodeConstraint : public TFHSubstNodeModel {
 public:
     TFHSubstNodeConstraint(TFHModelSubstance* owner) : TFHSubstNodeModel(owner) {}
     virtual ~TFHSubstNodeConstraint() {}
-    virtual int Vfunc28() = 0;
+    virtual bool Vfunc28() = 0;
     virtual int Vfunc2C() = 0;
     // Applies the constraint to mtx (the target's world matrix if world).
     virtual void Vfunc30(MtxPtr mtx, u8 world) const = 0;
@@ -181,7 +238,7 @@ public:
         virtual void Vfunc14(TFHModelSubstance* model);                    \
         virtual void Vfunc18(TFHSubstLink* link);                          \
         virtual void Vfunc1C(TFHModelSubstance* model, u32 id);            \
-        virtual int Vfunc28();                                             \
+        virtual bool Vfunc28();                                            \
         virtual int Vfunc2C() {                                            \
             v2c                                                            \
         }                                                                  \

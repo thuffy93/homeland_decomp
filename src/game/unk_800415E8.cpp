@@ -5,7 +5,7 @@
 #include "game/main/TFHSubstNode.h"
 
 TFHNodeTransform::TFHNodeTransform()
-    : mRefCountA(0), mRefCountB(0), mRefsA(0), mRefsB(0), m50(0) {
+    : mRefCountA(0), mRefCountB(0), mRefsA(0), mRefsB(0), mBillboard(0) {
     mType = 0;
 }
 
@@ -23,11 +23,11 @@ void TFHNodeTransform::Load(DataStream* stream, u32* heap) {
     stream->Read(&mPos, sizeof(TFHVec3));
     stream->Read(&mRot, sizeof(TFHVec3));
     stream->Read(&mScale, sizeof(TFHVec3));
-    mParent.Load(stream, heap);
+    mObject.Load(stream, heap);
     stream->Read(&mRefCountA, 4);
     stream->Read(&mRefCountB, 4);
-    stream->Read(&m4C, 4);
-    stream->Read(&m50, 4);
+    stream->Read(&mLayer, 4);
+    stream->Read(&mBillboard, 4);
     if (mRefCountA != 0) {
         mRefsA = (TFHReference*)*heap;
         *heap += mRefCountA * sizeof(TFHReference);

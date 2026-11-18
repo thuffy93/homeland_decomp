@@ -269,23 +269,6 @@ void TFHSubstNodeObjectPolygon::Vfunc14(TFHModelSubstance* model) {
     }
 }
 
-static inline bool TFHLinkMatches(const TFHReference& ref, u32 id, u32 index) {
-    return ref.mId == id && (index == 0xFFFFFFFF || ref.mIndex == index);
-}
-
-// Binds the nodes refs name to link's target / to nodes of another model.
-template <class T>
-static inline void BindLinks(T** nodes, TFHReference* refs, u8 count, TFHSubstLink* link) {
-    u32 index = link->mIndex;
-    u32 id = link->mId;
-    T* target = (T*)link->mTarget;
-    for (u32 i = 0; i < count; i++) {
-        if (TFHLinkMatches(refs[i], id, index)) {
-            nodes[i] = target;
-        }
-    }
-}
-
 template <class T>
 static inline void ResolveRefs(T** nodes, TFHReference* refs, u8 count, TFHModelSubstance* model, u32 id) {
     for (u32 i = 0; i < count; i++, refs++) {
@@ -298,10 +281,10 @@ static inline void ResolveRefs(T** nodes, TFHReference* refs, u8 count, TFHModel
 
 void TFHSubstNodeObjectPolygon::Vfunc18(TFHSubstLink* link) {
     if (mMaterials != 0) {
-        BindLinks(mMaterials, mNode->mRefsA, mNode->mRefCountA, link);
+        TFHBindLinks(mMaterials, mNode->mRefsA, mNode->mRefCountA, link->mId, link->mIndex, link->mTarget);
     }
     if (mJoints != 0) {
-        BindLinks(mJoints, mNode->mRefsB, mNode->mRefCountB, link);
+        TFHBindLinks(mJoints, mNode->mRefsB, mNode->mRefCountB, link->mId, link->mIndex, link->mTarget);
     }
 }
 
