@@ -2,8 +2,6 @@
 // one 40 frames later), and the screen flashes from black to white and
 // back over frames 92-135; the camera pulls back when the local player is
 // an ally.
-// NONMATCHING: Enter (99.9%): the camera pointer goes in r25 here, r27 in the
-// original (as in MotionStateCCFeatSentinelZapWidely).
 #include "game/StateCC.h"
 #include "game/Camera.h"
 #include "game/Effect.h"
@@ -49,6 +47,7 @@ MotionStateCCFeatSentinelFlash::MotionStateCCFeatSentinelFlash(int technique, co
 void MotionStateCCFeatSentinelFlash::Enter(CCreature* owner) {
     Prepare(owner);
     u32 last;
+    CameraFollow* follow;
     int frame = mPlayer.GetFrame();
     last = mTargets.mCount - 1;
     for (u32 i = 0; i < last; i++) {
@@ -66,7 +65,7 @@ void MotionStateCCFeatSentinelFlash::Enter(CCreature* owner) {
     }
     fn_80029A78(0x1E9, 100, 0x40, 0, 0, 0);
     if (owner->IsAlly(gLocalPlayer)) {
-        CameraFollow* follow = &gCamera.mFollow;
+        follow = &gCamera.mFollow;
         follow->SetDistance(250.0f, 9, -1);
         follow->SetPitch(-40.0f, 9, -1);
         Vec3 offset(0.0f, 5.0f, -10.0f);
