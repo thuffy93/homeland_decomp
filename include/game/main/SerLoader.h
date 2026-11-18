@@ -52,6 +52,20 @@ public:
     /* 0x14 */ void* mData;
 };
 
+// A loader over the entry with a given id of a TFH pack file (read whole
+// into heap 4).
+class SerLoaderPackTfhFile : public SerLoaderBuffered {
+public:
+    SerLoaderPackTfhFile(int file, u32 id, u32 arg);
+    virtual ~SerLoaderPackTfhFile();
+
+    // The big-endian word at offset of the file.
+    u32 ReadU32(u32 offset);
+
+    /* 0x14 */ u8* mData;
+    /* 0x18 */ u32 mFileSize;
+};
+
 // A loader over data copied in from ARAM.
 class SerLoaderAMem : public SerLoaderBuffered {
 public:
