@@ -87,7 +87,6 @@ void EffectCCrShot::Move(EffectModel* model, const Vec3* to, f32 t) {
     }
 }
 
-EffectCCrShot::~EffectCCrShot() {}
 
 u8 EffectCCrShot::V20(const Vec3* pos) {
     return 0;

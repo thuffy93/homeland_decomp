@@ -135,7 +135,7 @@ public:
 class EffectCCrShot : public EffectCCr {
 public:
     EffectCCrShot(const EffectSpec* spec, CCreature* from, CCreature* to, int joint, int frames);
-    virtual ~EffectCCrShot();
+    virtual ~EffectCCrShot() {}
     virtual u8 IsDone();
     virtual u8 V20(const Vec3* pos);
     void Move(EffectModel* model, const Vec3* to, f32 t);
@@ -264,15 +264,20 @@ public:
 };
 
 // A thrown object, at a creature or at a point (EffectCCrShotThrow.cpp).
-class EffectCCrShotThrow : public EffectCCr {
+class EffectCCrShotThrow : public EffectCCrShot {
 public:
-    EffectCCrShotThrow(const EffectSpec* spec, CCreature* from, CCreature* to, int a);
+    EffectCCrShotThrow(const EffectSpec* spec, CCreature* from, CCreature* to, int joint);
     EffectCCrShotThrow(const EffectSpec* spec, CCreature* from, const Vec3* to);
     EffectCCrShotThrow(const EffectSpec* spec, CCreature* from, const Vec3* to, int frames);
+    virtual u8 IsDone();
+    static int TravelFrames(CCreature* from, CCreature* to);
+    static int TravelFrames(CCreature* from, const Vec3* to);
+    static int FramesFor(f32 distance); // 20 per 25 units, 4..20
     virtual ~EffectCCrShotThrow();
-    static int TravelFrames(CCreature* from, CCreature* to); // fn_3_99FB8 (placeholder)
 
-    /* 0x30 */ u8 unk30[0x20];
+    /* 0x3C */ EffectScale mDest;   // where it lands
+    /* 0x48 */ f32 mStartY;         // hand height at the throw
+    /* 0x4C */ f32 mHeight;         // arc height: half the distance
 };
 
 
