@@ -1717,21 +1717,21 @@ client/MenuBackpackTeleTransportStrategy.cpp:
 	.bss        start:0x0004C740 end:0x0004C798
 
 client/MenuItemKeeperValuablesStrategy.cpp:
-	.text       start:0x00064B70 end:0x000653C8
+	.text       start:0x00064B70 end:0x000653D8
 	.ctors      start:0x000003EC end:0x000003F0
 	.rodata     start:0x00036470 end:0x00036478
 	.data       start:0x000157F0 end:0x000158E8
 	.bss        start:0x0004C798 end:0x0004C7F0
 
 client/MenuBackpackDropStrategy.cpp:
-	.text       start:0x000653C8 end:0x00065870
+	.text       start:0x000653D8 end:0x00065878
 	.ctors      start:0x000003F0 end:0x000003F4
 	.rodata     start:0x00036478 end:0x00036480
 	.data       start:0x000158E8 end:0x00015A20
 	.bss        start:0x0004C7F0 end:0x0004C848
 
 client/MenuShopStrategy.cpp:
-	.text       start:0x00065870 end:0x0006640C
+	.text       start:0x00065878 end:0x0006640C
 	.ctors      start:0x000003F4 end:0x000003F8
 	.rodata     start:0x00036480 end:0x000364A0
 	.data       start:0x00015A20 end:0x00015B68
