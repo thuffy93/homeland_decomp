@@ -93,6 +93,10 @@ public:
             u8 mParts[4]; // model parts to restore
             s8 mRevert;
         } mDisguise;
+        struct {
+            u8 mKind;
+            s8 mLevel;
+        } mField; // field feats
         u8 mRaw[0x14];
     };
 };

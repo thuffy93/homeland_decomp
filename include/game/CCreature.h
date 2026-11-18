@@ -59,6 +59,11 @@ public:
     virtual void V08();
     virtual void SetPosition(const Vec3* pos); // slot 0x0C (placeholder)
     virtual void SetAngle(f32 angle);          // slot 0x10 (placeholder)
+
+    void Shake(f32 strength); // fn_3_8E39C (placeholder)
+
+    /* 0x000C */ u8 unkC[0xBC71];
+    /* 0xBC7D */ u8 mShadowOn; // cleared while a field feat plays (placeholder)
 };
 
 // Parameters of a visual/sound effect started on a creature (0x28 bytes?).
