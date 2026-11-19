@@ -274,6 +274,55 @@ public:
     /* 0x38 */ int mCondA;
 };
 
+// The element damages (element 0-4); Apply is PhenomenonDamage's, and
+// GetAmount is the damage without the random spread, up to the target's
+// max HP.
+#define PHENOMENON_DAMAGE_BODY()             \
+    PHENOMENON_DECLARE();                    \
+    virtual int GetAmount(u8 clamp)
+
+class PhenomenonDamageNormal : public PhenomenonDamage {
+public:
+    PhenomenonDamageNormal(int type, int amount, s16 power);
+    PHENOMENON_DAMAGE_BODY();
+};
+
+class PhenomenonFire : public PhenomenonDamage {
+public:
+    PhenomenonFire(int type, int amount, s16 power);
+    PHENOMENON_DAMAGE_BODY();
+};
+
+class PhenomenonWind : public PhenomenonDamage {
+public:
+    PhenomenonWind(int type, int amount, s16 power, u8 withCondition, int condB, const AttackInfo& info);
+    PHENOMENON_DAMAGE_BODY();
+};
+
+class PhenomenonLightning : public PhenomenonDamage {
+public:
+    PhenomenonLightning(int type, int amount, s16 power, int condB, const AttackInfo& info);
+    PHENOMENON_DAMAGE_BODY();
+};
+
+class PhenomenonCold : public PhenomenonDamage {
+public:
+    PhenomenonCold(int type, int amount, s16 power, int condB, const AttackInfo& info);
+    PHENOMENON_DAMAGE_BODY();
+};
+
+// Defines Apply, GetAmount, GetId and Clone of an element damage.
+#define PHENOMENON_DAMAGE_DEFINE(T, id)                        \
+    void T::Apply(PhenomenonResult* out) {                     \
+        PhenomenonDamage::Apply(out);                          \
+    }                                                          \
+    int T::GetAmount(u8 clamp) {                               \
+        int amount = CalcDamage(clamp ? 1 : 0, 0);     \
+        int max = (s16)mTarget->Base()->GetMaxHp();            \
+        return amount < max ? amount : max;                    \
+    }                                                          \
+    PHENOMENON_DEFINE(T, id)
+
 // Uses up an item (the backpack's imbibe feat). Placeholder names.
 class PhenomenonImbibeItem : public Phenomenon {
 public:
