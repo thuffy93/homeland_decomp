@@ -1,7 +1,5 @@
 // A creature vanishes (alone and client): it blinks out over 60 frames
 // following a fixed 64-bit pattern, then stays hidden.
-// NONMATCHING: Update (99.7%): the original builds the 64-bit mask's high
-// half first.
 #include "game/StateCC.h"
 
 class MotionStateCCVanish : public MotionStateCCreature {
@@ -26,7 +24,7 @@ void MotionStateCCVanish::Update(CCreature* owner) {
         owner->ToIdleMotion();
         return;
     }
-    if ((0x8000000000000000ULL >> mFrame) & 0xB77FFFFF82082112ULL) {
+    if ((0x8000000000000000ULL >> mFrame) & 0x82082112B77FFFFFULL) {
         owner->mFlags36D |= 1;
     } else {
         owner->mFlags36D &= ~1;
