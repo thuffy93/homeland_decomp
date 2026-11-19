@@ -93,7 +93,7 @@ public:
 
 extern "C" {
 extern SSocketMS lbl_4_bss_54548;     // the master-server socket (SNetStartupTask.cpp)
-extern u8 lbl_4_bss_56AF0[];          // client records
+extern u8 gClientRecords[];          // client records
 extern u8 lbl_4_bss_4F4F0[];          // game objects
 extern s8 lbl_4_bss_54520;
 ClientRecord* fn_80019178(void* records, u16 id);
@@ -940,7 +940,7 @@ void GameObjectStop() {
 }
 
 void GameObject::OnReceive(mpsMessage* msg) {
-    gCurClient = fn_80019178(lbl_4_bss_56AF0, *(u16*)((u8*)msg + 0x54));
+    gCurClient = fn_80019178(gClientRecords, *(u16*)((u8*)msg + 0x54));
     if (gCurClient) {
         sCurMsg = msg->Reader();
         Dispatch(msg);
@@ -1053,7 +1053,7 @@ int GameObject::Unk20(void* a) {
 }
 
 int GameObject::OnDisconnect(int id) {
-    ClientRecord* client = fn_80019178(lbl_4_bss_56AF0, id);
+    ClientRecord* client = fn_80019178(gClientRecords, id);
     if (client == 0 || client->mClosing) {
         return 0;
     }

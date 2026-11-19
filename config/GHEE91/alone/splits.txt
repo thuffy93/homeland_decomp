@@ -2462,13 +2462,13 @@ alone/unk_0A4454.cpp:
 	.ctors      start:0x000005A8 end:0x000005AC
 	.rodata     start:0x00050638 end:0x00050640
 	.data       start:0x00022118 end:0x00022128
-	.bss        start:0x0004BDE8 end:0x0004BE48
+	.bss        start:0x0004BDE8 end:0x0004BE68
 
 alone/unk_0A4794.cpp:
 	.text       start:0x000A4794 end:0x000A489C
 	.ctors      start:0x000005AC end:0x000005B0
 	.rodata     start:0x00050640 end:0x00050648
-	.bss        start:0x0004BE48 end:0x0004BEC0
+	.bss        start:0x0004BE68 end:0x0004BEC0
 
 alone/StateClientLogin.cpp:
 	.text       start:0x000A489C end:0x000A5180
