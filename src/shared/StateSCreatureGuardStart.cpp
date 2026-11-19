@@ -7,7 +7,7 @@ StateSCreatureGuardStart::StateSCreatureGuardStart(SCreature* owner) {
     mKey.mKind = 6;
 }
 
-u8 StateSCreatureGuardStart::IsBlocked(SCreature* owner) {
+bool StateSCreatureGuardStart::IsBlocked(SCreature* owner) {
     if (owner->CanGuard()) {
         return StateSCreatureDoAction::IsBlocked(owner);
     }

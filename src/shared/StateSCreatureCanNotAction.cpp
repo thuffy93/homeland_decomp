@@ -31,6 +31,6 @@ int StateSCreatureCanNotAction::GetId() {
     return 6;
 }
 
-u8 StateSCreatureCanNotAction::IsBlocked(SCreature* owner) {
+bool StateSCreatureCanNotAction::IsBlocked(SCreature* owner) {
     return 0;
 }

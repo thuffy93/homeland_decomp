@@ -139,7 +139,7 @@ void StateSCreatureDoAction::UpdateRecover(SCreature* owner) {
     }
 }
 
-u8 StateSCreatureDoAction::IsBlocked(SCreature* owner) {
+bool StateSCreatureDoAction::IsBlocked(SCreature* owner) {
     if (IsActionLocked(owner->V4C())) {
         return 1;
     }

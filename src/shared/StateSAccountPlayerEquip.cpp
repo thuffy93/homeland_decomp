@@ -8,7 +8,7 @@ StateSAccountPlayerEquip::StateSAccountPlayerEquip(SCreature* owner, u16 slot, u
     mKey.mKind = 6;
 }
 
-u8 StateSAccountPlayerEquip::IsBlocked(SCreature* owner) {
+bool StateSAccountPlayerEquip::IsBlocked(SCreature* owner) {
     if (StateSCreatureDoAction::IsBlocked(owner)) {
         return 1;
     }
@@ -20,7 +20,7 @@ u8 StateSAccountPlayerEquip::IsBlocked(SCreature* owner) {
         return 0;
     }
     SItem* item = bag->Find(mSlot);
-    return item == 0;
+    return (u8)(item == 0);
 }
 
 void StateSAccountPlayerEquip::Act(SCreature* owner) {

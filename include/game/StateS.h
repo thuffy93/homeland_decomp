@@ -12,9 +12,15 @@ public:
     void OnIdle();        // fn_2_B85CC (placeholder)
     void EndTurnWait();   // fn_2_B8398 (placeholder)
 
+    void BA1E8(); // fn_2_BA1E8 (placeholder)
+
     /* 0x45C */ u8 unk45C[0x4E5 - 0x45C];
     /* 0x4E5 */ u8 mWaitingTurn;
-    /* 0x4E6 */ u8 unk4E6[0x5A2 - 0x4E6];
+    /* 0x4E6 */ u8 unk4E6[0x500 - 0x4E6];
+    /* 0x500 */ SCreature* mLeader; // placeholder
+    /* 0x504 */ u8 unk504[0x518 - 0x504];
+    /* 0x518 */ int m518; // placeholder
+    /* 0x51C */ u8 unk51C[0x5A2 - 0x51C];
     /* 0x5A2 */ s16 mIdleTime; // placeholder
     /* 0x5A4 */ u8 unk5A4[0x5AC - 0x5A4];
     /* 0x5AC */ u8 mTurnFlag; // placeholder
@@ -66,7 +72,7 @@ public:
     virtual void Start(SCreature* owner);      // slot 0x1C
     virtual void UpdateAct(SCreature* owner);  // slot 0x20
     virtual void UpdateRecover(SCreature* owner); // slot 0x24
-    virtual u8 IsBlocked(SCreature* owner);    // slot 0x28
+    virtual bool IsBlocked(SCreature* owner);    // slot 0x28
     virtual void Fail(SCreature* owner);       // slot 0x2C
     virtual void Act(SCreature* owner) = 0;    // slot 0x30
     virtual void Finish(SCreature* owner);     // slot 0x34
@@ -86,7 +92,7 @@ s16 VariantB(int id, int kind); // Variants114DA4.cpp (the motion length here)
 class StateSCreatureGuardStart : public StateSCreatureDoAction {
 public:
     StateSCreatureGuardStart(SCreature* owner);
-    virtual u8 IsBlocked(SCreature* owner);
+    virtual bool IsBlocked(SCreature* owner);
     virtual void Act(SCreature* owner);
     virtual int GetId();
 };
@@ -97,7 +103,7 @@ public:
     StateSCreatureCanNotAction(SCreature* owner, int reason, u16 target);
     virtual void Act(SCreature* owner);
     virtual int GetId();
-    virtual u8 IsBlocked(SCreature* owner);
+    virtual bool IsBlocked(SCreature* owner);
     /* 0x1C */ int mReason;
 };
 
@@ -116,11 +122,25 @@ int ItemSubtype(int item); // (as in StateCC.h)
 class StateSAccountPlayerEquip : public StateSCreatureDoAction {
 public:
     StateSAccountPlayerEquip(SCreature* owner, u16 slot, u8 equip);
-    virtual u8 IsBlocked(SCreature* owner);
+    virtual bool IsBlocked(SCreature* owner);
     virtual void Act(SCreature* owner);
     virtual int GetId();
     /* 0x1C */ u16 mSlot;
     /* 0x1E */ s8 mEquip;
+};
+
+// Escaping from a fight (a monster tries all 16 directions). Placeholder
+// names.
+class StateSCreatureEscape : public StateSCreatureDoAction {
+public:
+    StateSCreatureEscape(SCreature* owner, Angle dir);
+    virtual bool IsBlocked(SCreature* owner);
+    virtual void Act(SCreature* owner);
+    virtual void Finish(SCreature* owner);
+    virtual int GetId();
+    /* 0x1C */ u8 unk1C[4];
+    /* 0x20 */ Angle mDir;
+    /* 0x24 */ s8 mEscaped;
 };
 
 // Standing still, ready to act. Placeholder names.

@@ -3,6 +3,7 @@
 
 #include "game/CCreature.h"
 #include "game/TState.h"
+#include "game/Angle.h"
 
 #ifndef HANG
 #define HANG() while (true) {}
@@ -128,6 +129,41 @@ public:
 class MoveAlgorithm {
 public:
     static void Call(SCreature* caller, SCreature* called, s8 near, f32 range); // fn_2_E1548
+    // Built in the owner's free move buffer (SCreature.cpp).
+    static void* operator new(u32 size, SCreature* owner); // fn_2_B224C
+};
+
+// Stands still near a creature (MoveAlgorithmTroubleStop.cpp). Placeholder.
+class MoveAlgorithmTroubleStop : public MoveAlgorithm {
+public:
+    MoveAlgorithmTroubleStop(SCreature* owner, SCreature* target); // fn_2_E2438
+    u8 unk0[0x1C];
+};
+
+// Runs away from creatures (MoveAlgorithmRunAway.cpp). Placeholder.
+class MoveAlgorithmRunAway : public MoveAlgorithm {
+public:
+    MoveAlgorithmRunAway(SCreature* owner, s16 range); // fn_2_E5098
+    u8 unk0[0x2C];
+};
+
+// A fixed-size list of host creatures (returned by value). Placeholder names.
+struct SCreatureList {
+#ifdef MODULE_SERVER
+    enum { MAX = 35 };
+#else
+    enum { MAX = 18 };
+#endif
+    SCreatureList() {}
+    SCreature* operator[](int i) {
+        if (i >= mCount) {
+            HANG();
+        }
+        return mItems[i];
+    }
+
+    /* 0x0 */ int mCount;
+    /* 0x4 */ SCreature* mItems[MAX];
 };
 
 // A creature on the host (alone and server; SCreature.cpp). It shares the
@@ -166,6 +202,9 @@ public:
     int GetGroup(SCreature** out);            // fn_2_A8C08: the creatures acting with it
     u8 HasCB4BC();                            // fn_2_CB4BC (SCondition.cpp)
     void Face(SCreature* target);             // fn_2_AE01C
+    // A free spot in the given direction (placeholder).
+    u8 FindEscapePos(Angle* dir, Vec2* out);  // fn_2_AC5D0
+    void SetMove(class MoveAlgorithm* move);  // fn_2_AF510 (placeholder)
     // Applies p to this creature (sets its target and source).
     void Receive(Phenomenon* p, PhenomenonResult* out, SCreature* by); // fn_2_ABF94
     void AddExp(int exp);                     // fn_2_AF870
@@ -252,7 +291,7 @@ public:
     virtual void VD8();
     virtual void VDC();
     virtual void VE0();
-    virtual void VE4();
+    virtual void OnWatchedEscaped(SCreature* who); // slot 0xE4 (placeholder)
     virtual void VE8();
     virtual void VEC();
     virtual void VF0();
@@ -260,6 +299,16 @@ public:
     virtual void VF8();
     virtual void Escape(); // slot 0xFC (placeholder)
     virtual struct SBag* GetBag(); // slot 0x100 (placeholder)
+    virtual void V104();
+    virtual void V108();
+    virtual void V10C();
+    virtual void V110();
+    virtual void V114();
+    virtual void OnEscaped(); // slot 0x118 (placeholder)
+    virtual void V11C();
+    virtual void V120();
+    // The creatures watching this one (placeholder).
+    virtual SCreatureList GetWatchers(int a); // slot 0x124
     /* 0x058 */ u8 unk58[0xFC - 0x58];
     /* 0x0FC */ Vec2 mLastPos; // placeholder
     /* 0x104 */ u8 unk104[0x110 - 0x104];
