@@ -1,7 +1,6 @@
 // The "earthquake" feat (alone and client): shakes the camera for 20 frames
 // after the stomp, harder the closer the local player is; targets are hit
 // later the further away they are.
-// NONMATCHING: Update (99.5%): float regswap (f2/f3) around the clamp.
 #include "game/StateCC.h"
 #include "game/Camera.h"
 
@@ -45,7 +44,9 @@ void MotionStateCCFeatEarthquake::Update(CCreature* owner) {
     Camera* camera = &gCamera;
     if (frame >= 0) {
         if (frame < 20) {
-            f32 shake = 3.0f + (-1.0f / 15.0f) * (Gap(owner, gLocalPlayer) - 5.0f);
+            f32 radius = owner->mRadius;
+            f32 gap = CreatureDistance(owner, gLocalPlayer) - radius;
+            f32 shake = 3.0f + (-1.0f / 15.0f) * (gap - 5.0f);
             shake = shake < 3.0f ? shake : 3.0f;
             shake = shake > 1.0f ? shake : 1.0f;
             camera->mFollow.mShaking = 1;
