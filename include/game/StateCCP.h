@@ -53,7 +53,7 @@ public:
     virtual void VAC();
     virtual void VB0();
     virtual void VB4();
-    virtual void VB8();
+    virtual class SlotArray3* VB8(); // the equipment slots (placeholder)
     virtual void VBC();
     virtual void VC0();
     virtual void VC4();
