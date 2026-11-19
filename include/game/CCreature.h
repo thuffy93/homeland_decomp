@@ -246,6 +246,22 @@ inline bool operator!=(const Vec2& a, const Vec2& b) {
 // objects. Only the fields used so far. Data is declared before the
 // virtuals so the vtable pointer lands at +0x54; virtual names are
 // placeholders (slot = vtable offset).
+// Up to 35 creatures (CCreature::VA4). Placeholder names.
+struct BinderList {
+    BinderList() { mCount = 0; }
+
+    /* 0x00 */ int mCount;
+    /* 0x04 */ CCreature* mItems[35];
+
+    void Add(CCreature* creature) {
+        mItems[mCount++] = creature;
+        if (mCount > 35) {
+            while (true) {
+            }
+        }
+    }
+};
+
 // The name shown over a creature (CCreature+0xA8). Placeholder names.
 struct NameLabel {
     void SetText(const char* text); // fn_3_B634
@@ -325,7 +341,8 @@ public:
     /* 0x021 */ u8 mFlags21; // 0x10: cleared while warping in (placeholder)
     /* 0x022 */ u8 mFlags22; // 0x04: cleared while warping in (placeholder)
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
-    /* 0x024 */ u8 unk24[4];
+    /* 0x024 */ u16 m24; // a monster's name index while it is in state 0x11 (placeholder)
+    /* 0x026 */ u8 unk26[2];
     /* 0x028 */ Vec2 mPos;
     /* 0x030 */ f32 m30; // set by the constructor (placeholder)
     /* 0x034 */ u8 unk34[8];
@@ -336,7 +353,8 @@ public:
     /* 0x048 */ u8 unk48;
     /* 0x049 */ s8 mActive49; // placeholder
     /* 0x04A */ s8 unk4A;
-    /* 0x04B */ u8 unk4B[5];
+    /* 0x04B */ u8 m4B; // placeholder
+    /* 0x04C */ u8 unk4C[4];
     /* 0x050 */ f32 mFacing;
     /* 0x054 */ // vtable
     virtual ~CCreature();
@@ -365,7 +383,7 @@ public:
     virtual u8 IsAlly(CCreature* other) { return 0; } // slot 0x64 (placeholder); inline: a weak copy lands in the first file that calls it
     virtual void V68();
     virtual u8 V6C();
-    virtual void V70();
+    virtual u8 V70();
     virtual u8 V74();
     virtual u8 V78();
     virtual CCreature* Resolve(int a); // slot 0x7C (placeholder)
@@ -377,11 +395,11 @@ public:
     virtual void V94();
     virtual void V98();
     virtual void SetControl(int a, int b, int c, int d); // slot 0x9C (placeholder)
-    virtual void VA0();
-    virtual void VA4();
+    virtual u8 VA0();
+    virtual struct BinderList VA4(int flags); // the creatures binding it (flags 1, 2), placeholder
     virtual void VA8();
     virtual void VAC();
-    virtual void VB0();
+    virtual void VB0(const Vec2* to);
     virtual void VB4();
     virtual class SlotArray3* VB8(); // the equipment slots (players only; placeholder)
     virtual void VBC();
@@ -405,7 +423,8 @@ public:
     /* 0x2E4 */ u16 mBeamNode; // where beams attach (placeholder)
     /* 0x2E6 */ u8 unk2E6[2];
     /* 0x2E8 */ f32 mFacing2E8;
-    /* 0x2EC */ u8 unk2EC[0x14];
+    /* 0x2EC */ u8 unk2EC[0xC];
+    /* 0x2F8 */ Vec2 mMoveTo; // where a monster is led to (placeholder)
     /* 0x300 */ Appearance* mModel;
     /* 0x304 */ CreatureConditions mConditions;
     /* 0x336 */ s16 mConditionMax; // placeholder

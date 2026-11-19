@@ -71,8 +71,8 @@ public:
     virtual int VD0();
     virtual void VE0();
     virtual void VE4();
-    virtual void VE8();
-    virtual void VEC();
+    virtual void VE8(CCreature* monster);
+    virtual void VEC(CCreature* monster);
     virtual void VF0();
     virtual void VF4();
     virtual void VF8();

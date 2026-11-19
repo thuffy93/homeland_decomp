@@ -475,17 +475,17 @@ client/CCreature.cpp:
 	.bss        start:0x00003038 end:0x00003090
 
 client/CMyPlayer.cpp:
-	.text       start:0x000286D8 end:0x0002A68C
+	.text       start:0x000286D8 end:0x0002A6E0
 	.ctors      start:0x0000011C end:0x00000120
 	.rodata     start:0x00024440 end:0x00024AE0
-	.data       start:0x00008140 end:0x00008180
+	.data       start:0x00008140 end:0x000081E0
 	.bss        start:0x00003090 end:0x0002E1B0
 
 client/CMonster.cpp:
-	.text       start:0x0002A68C end:0x0002BBC4
+	.text       start:0x0002A6E0 end:0x0002BBC4
 	.ctors      start:0x00000120 end:0x00000124
 	.rodata     start:0x00024AE0 end:0x00024B08
-	.data       start:0x00008180 end:0x00008408
+	.data       start:0x000081E0 end:0x00008408
 	.bss        start:0x0002E1B0 end:0x0002E208
 
 client/CMyPlayer_2.cpp:
