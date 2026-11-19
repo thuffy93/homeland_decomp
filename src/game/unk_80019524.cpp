@@ -3,8 +3,7 @@
 // left by two plus a 2-bit generation that changes each time the cell is
 // freed, so stale IDs stop resolving. The REL sources call fn_800197F8 (ID
 // of a cell) and fn_8001983C (cell by ID) by address. Other names are
-// guesses. Draft: only InitGenerations differs (register allocation of its
-// bounds checks).
+// guesses.
 #include "game/main/CellArray.h"
 
 extern "C" {
@@ -66,13 +65,20 @@ void ObjArray::Create(int heap, s32 cellSize, s32 count, int arg) {
 
 void ObjArray::InitGenerations() {
     mGenerations = mCells + ((mCellSize * mCount + 3) & ~3) + ((mCount + 3) & ~3);
-    CELL_ASSERT((u32)mCount <= 0x3FFF);
-    s32 size = CalcObjSize(mCellSize, mCount);
-    u8* generations = mGenerations;
+    // The declaration order sets the register allocation.
+    s32 count;
+    s32 flags; // the used flags' size (CalcObjSize written out)
+    u8* generations;
+    s32 size;
+    count = mCount;
+    CELL_ASSERT((u32)count <= 0x3FFF);
+    flags = (count + 3) & ~3;
+    size = flags + (flags + ((mCellSize * count + 3) & ~3));
+    generations = mGenerations;
     CELL_ASSERT(((u32)generations & 3) == 0);
-    CELL_ASSERT(generations + mCount <= mCells + size);
-    for (int i = mCount; i != 0;) {
-        mGenerations[--i] = 0;
+    CELL_ASSERT(generations + count <= mCells + size);
+    while (count != 0) {
+        mGenerations[--count] = 0;
     }
 }
 
