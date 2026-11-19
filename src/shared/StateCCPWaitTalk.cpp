@@ -35,23 +35,11 @@ char* strcat(char* dst, const char* src);
 unsigned long strlen(const char* s);
 }
 
-class StateCCPWaitTalk : public ActionStateCCP {
-public:
-    virtual void Update(CControllablePlayer* owner);
-    virtual void Enter(CControllablePlayer* owner);
-    virtual void Exit(CControllablePlayer* owner);
-    virtual int GetId();
-    void Save(WaitTalkSave* out);
-    void Load(WaitTalkSave* in);
-
-    /* 0x4 */ s8 mNoEntry; // placeholder
-};
-
 static CControllablePlayer* sOwner;
-static u16 sA;
-static u16 sB;
-static FrameText* sFrame;
-static int sC;
+u16 StateCCPWaitTalk::sA;
+u16 StateCCPWaitTalk::sB;
+FrameText* StateCCPWaitTalk::sFrame;
+int StateCCPWaitTalk::sC;
 static s16 sTimer;
 
 extern const u8 kFrameClose;
@@ -89,7 +77,7 @@ void StateCCPWaitTalk::Exit(CControllablePlayer* owner) {
 }
 
 static void OnChange() {
-    sFrame->SetWrappedText(fn_8001C28C(), 0x2B);
+    StateCCPWaitTalk::sFrame->SetWrappedText(fn_8001C28C(), 0x2B);
 }
 
 static void OnDone(int result) {
@@ -104,9 +92,9 @@ static void OnDone(int result) {
         }
         s32 size = strlen(line) + 1;
         u16 id = sOwner->mId;
-        u16 b = sB;
-        s16 c = sC;
-        u16 a = sA;
+        u16 b = StateCCPWaitTalk::sB;
+        s16 c = StateCCPWaitTalk::sC;
+        u16 a = StateCCPWaitTalk::sA;
         if (NetMsgBegin(0x123)) {
             NetMsgWriteU16(id);
             NetMsgWriteS16(c);

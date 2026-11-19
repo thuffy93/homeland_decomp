@@ -132,6 +132,36 @@ public:
 void* operator new(u32 size, CControllablePlayer* owner);
 void ChangeState(CControllablePlayer* owner, ActionStateCCP* state);
 
+class FrameText;
+struct WaitTalkSave;
+
+// The local player is typing a chat line (StateCCPWaitTalk.cpp). The
+// statics are shared with the bond item menu, which starts this state for
+// a talk with a target.
+class StateCCPWaitTalk : public ActionStateCCP {
+public:
+    StateCCPWaitTalk() {}
+    StateCCPWaitTalk(u16 target) {
+        sA = target;
+        sFrame = 0;
+        sC = 0;
+        mNoEntry = 0;
+    }
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+    void Save(WaitTalkSave* out);
+    void Load(WaitTalkSave* in);
+
+    static u16 sA; // the talk target's ID (placeholder)
+    static u16 sB;
+    static FrameText* sFrame;
+    static int sC;
+
+    /* 0x4 */ s8 mNoEntry; // placeholder
+};
+
 // Waits for the host's answer to a request (StateCCPWaitMessage.cpp).
 class StateCCPWaitMessage : public ActionStateCCP {
 public:
