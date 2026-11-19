@@ -101,8 +101,8 @@ NetObject* fn_8001983C(void* objects, u16 id);
 u8 fn_4_70FDC(ClientRecord* client, int id);   // may this client send id now?
 void* fn_4_57FA4(s16 id);
 void fn_4_13250();
-void fn_4_7184C(void* a);
-int fn_4_71878(void* a);
+void NewClientOrHang(void* a);
+int CloseClient(void* a);
 void fn_4_14F00();
 void fn_4_14F04();
 void fn_4_14F08();
@@ -201,11 +201,11 @@ void fn_4_71508();
 void fn_4_71574();
 void fn_4_715A0();
 void fn_4_715E8();
-void fn_4_718BC();
-void fn_4_718EC();
-void fn_4_7191C();
-void fn_4_7194C();
-void fn_4_71978();
+void CurClientSetA();
+void CurClientSetB();
+void CurClientSetC();
+void CloseCurClient();
+void ClientManagerNop();
 }
 
 f32 NormalizeAngle(f32 angle);
@@ -812,11 +812,11 @@ PsMessageEntry sPsMessages[107] = {
     {0, 0, (PsHandler)PsHandlerStub0}, // 0x100
     {0, 0, (PsHandler)PsHandlerStub1}, // 0x101
     {0, 0, (PsHandler)PsHandlerStub2}, // 0x102
-    {0, PsRead_0103, (PsHandler)fn_4_718BC}, // 0x103
-    {0, PsRead_0104, (PsHandler)fn_4_718EC}, // 0x104
-    {0, PsRead_0105, (PsHandler)fn_4_7191C}, // 0x105
-    {0, PsRead_0106, (PsHandler)fn_4_7194C}, // 0x106
-    {0, PsRead_0107, (PsHandler)fn_4_71978}, // 0x107
+    {0, PsRead_0103, (PsHandler)CurClientSetA}, // 0x103
+    {0, PsRead_0104, (PsHandler)CurClientSetB}, // 0x104
+    {0, PsRead_0105, (PsHandler)CurClientSetC}, // 0x105
+    {0, PsRead_0106, (PsHandler)CloseCurClient}, // 0x106
+    {0, PsRead_0107, (PsHandler)ClientManagerNop}, // 0x107
     {1, PsRead_0108, (PsHandler)fn_4_714B8}, // 0x108
     {1, PsRead_0109, (PsHandler)fn_4_71508}, // 0x109
     {1, PsRead_010A, (PsHandler)fn_4_71574}, // 0x10a
@@ -1044,12 +1044,12 @@ int GameObject::Unk1C(void* a) {
     if (!lbl_4_bss_54520) {
         return 0;
     }
-    fn_4_7184C(a);
+    NewClientOrHang(a);
     return 1;
 }
 
 int GameObject::Unk20(void* a) {
-    return fn_4_71878(a);
+    return CloseClient(a);
 }
 
 int GameObject::OnDisconnect(int id) {
