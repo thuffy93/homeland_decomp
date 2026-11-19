@@ -1430,7 +1430,7 @@ config.libs += [
             Object(NonMatching, "alone/MenuStatusSub_Strategy.cpp", source="shared/MenuStatusSub_Strategy.cpp"),
             Object(Matching, "alone/MenuLevelUp_Strategy.cpp", source="shared/MenuLevelUp_Strategy.cpp"),
             Object(NonMatching, "alone/unk_0865F8.cpp"),
-            Object(NonMatching, "alone/unk_086AD0.cpp"),
+            Object(Matching, "alone/unk_086AD0.cpp"),
             Object(NonMatching, "alone/MenuMoney_Strategy.cpp"),
             Object(Matching, "alone/MenuTeletalkStrategy.cpp", source="shared/MenuTeletalkStrategy.cpp"),
             Object(NonMatching, "alone/unk_0877CC.cpp"),
