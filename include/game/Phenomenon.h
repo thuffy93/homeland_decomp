@@ -172,6 +172,38 @@ PHENOMENON_PARAM_CLASS(PhenomenonTemporarySubInt, PhenomenonTemporarySubParam);
         return (ParamResult*)&out->mValue;                    \
     }
 
+// Piecewise-linear lookup in a 4-point table (xs ascending), clamped at
+// both ends.
+inline f32 PhenomenonInterp(const f32* xs, const f32* ys, f32 x) {
+    int i;
+    for (i = 0; i < 4; i++) {
+        if (x <= xs[i]) {
+            break;
+        }
+    }
+    if (i == 0) {
+        return ys[i];
+    }
+    if (i == 4) {
+        return ys[3];
+    }
+    f32 y1 = ys[i];
+    f32 x1 = xs[i];
+    f32 y0 = ys[i - 1];
+    f32 x0 = xs[i - 1];
+    return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+}
+
+// Seals the target's letters (spells), resisted by INT.
+class PhenomenonSealLetters : public Phenomenon {
+public:
+    PhenomenonSealLetters(u16 letters, int resist, s16 kind);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ u16 mLetters;
+    /* 0x12 */ s16 mKind;
+    /* 0x14 */ int mResist;
+};
+
 // Uses up an item (the backpack's imbibe feat). Placeholder names.
 class PhenomenonImbibeItem : public Phenomenon {
 public:

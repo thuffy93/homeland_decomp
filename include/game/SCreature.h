@@ -26,6 +26,8 @@ public:
 struct SCondition {
     int AddTemporary(int param, s16 time, int amount); // fn_2_CB82C: nonzero on failure
     void SetField(u8 kind, u8 a, u8 b);               // fn_2_CBE60
+    int IsSealed(s16 kind);                           // fn_2_CBC3C (placeholder)
+    u16 Seal(u16 letters);                            // fn_2_10F30 (unk_010E38.cpp; placeholder)
 
     s8& Param(int i) {
         if (i < 13 || i > 15) {
@@ -85,6 +87,7 @@ public:
     void Heal(s16 amount, SCreature* by, s16 power); // fn_2_A8754
     void Halt(int a, int b);                  // fn_2_A90B0
     void AddExp(int exp);                     // fn_2_AF870
+    f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
     // (Creature base)
     void AddPower(int amount); // alone fn_2_1E344 (placeholder)
 
