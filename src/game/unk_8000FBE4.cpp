@@ -108,5 +108,3 @@ int MenuFrameDiscrete::Input(PlayerPad* pad) {
 void MenuFrameDiscrete::Draw() {
     MenuFrameRowCol::Draw();
 }
-
-MenuFrameDiscrete::~MenuFrameDiscrete() {}
