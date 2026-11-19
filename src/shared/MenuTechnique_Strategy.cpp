@@ -2,9 +2,7 @@
 // with the ones the player cannot use now greyed out. It follows changes
 // to the technique list, keeping the cursor on the chosen technique.
 // NONMATCHING: the strategy's constructor (99.4%) and Refresh (99.8%) (the
-// bit array's zero is loaded one instruction later), and DrawEntry (98.9%:
-// the original copies the green colour as a word through the pointer
-// Color's constructor returns).
+// bit array's zero is loaded one instruction later).
 #include "game/RelMenu.h"
 #include "game/StateCCP.h"
 #include "game/common.h"
@@ -27,10 +25,6 @@ static inline void SetColor(const TextColor& color) {
 // Techniques 0x9D-0xAF are drawn in green when usable.
 static inline bool IsSpecialTechnique(int id) {
     return id >= 0x9D && id <= 0xAF;
-}
-
-static inline const TextColor& AsTextColor(const Color& color) {
-    return *(const TextColor*)&color;
 }
 
 #include "game/MenuTechnique.h"
@@ -132,7 +126,7 @@ void MenuTechnique::Strategy::DrawEntry(int index, const MenuPoint& pos, MenuFra
         return;
     }
     if (IsSpecialTechnique(id) && IsSelectable(index)) {
-        TextColor color = AsTextColor(Color(0, 0x80, 0, 0xFF));
+        TextColor color = *(const TextColor*)&Color(0, 0x80, 0, 0xFF);
         GXSetChanMatColor(4, color);
     }
     const char* name = AbioName(id);
