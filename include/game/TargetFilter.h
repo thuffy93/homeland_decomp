@@ -22,20 +22,15 @@ struct CreatureIter {
 #endif
 
 #ifdef TARGETFILTER_HOST
-// The host's creature state (alone and server, SCreature+0x244). Placeholder.
-class ServerCreatureState {
-public:
-    virtual void V08();
-    virtual void V0C();
-    virtual void V10();
-    virtual int GetId() { return 0; } // slot 0x14; inline (weak copy in TargetFilterNear)
-};
+// The host's creature state (SCreature+0x244) is ActionStateSCreature
+// (StateS.h); its inline GetId gets a weak copy in TargetFilterNear.
+#include "game/StateS.h"
 
 inline CCreature* AsServerCreature(CCreature* c) {
     return (c->mType & 0x8000) ? c : 0;
 }
 inline int ServerStateId(CCreature* server) {
-    ServerCreatureState* state = *(ServerCreatureState**)((u8*)server + 0x244);
+    ActionStateSCreature* state = *(ActionStateSCreature**)((u8*)server + 0x244);
     return state ? state->GetId() : 0;
 }
 #endif
