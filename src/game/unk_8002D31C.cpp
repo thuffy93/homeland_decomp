@@ -481,17 +481,20 @@ extern "C" int fn_8002DF28(s16 x, int y, s16 z, const char* format, ...) {
 // Draws a number in full-width digits, right-aligned at x. Returns its width.
 extern "C" int fn_8002DFF0(s16 x, int y, int value) {
     char digit[3] = "\x82\x4F";
-    s16 right = x + (s16)(-lbl_804D7CDC / 16 + 5);
-    u32 negative = (u32)value >> 31;
-    s16 offset = 0;
+    u32 negative;
+    int right;
+    s16 offset;
+    right = (s16)(-lbl_804D7CDC / 16 + 5) + x;
+    negative = (u32)value >> 31;
+    offset = 0;
 
     do {
         digit[1] = value % 10 + 0x4F;
-        offset = offset - fn_8002DF28(offset + right, y, 0, digit);
+        offset -= fn_8002DF28(offset + right, y, 0, digit);
         value /= 10;
     } while (value != 0);
     if (negative) {
-        offset = offset - fn_8002DF28(offset + right, y, 0, "\x81\x7C");
+        offset -= fn_8002DF28(offset + right, y, 0, "\x81\x7C");
     }
     return -offset;
 }
