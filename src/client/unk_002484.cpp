@@ -1,6 +1,27 @@
-// The item table (client): each item's flags and stats, and its list of
+// The item table (client, alone and server): each item's flags and stats, and its list of
 // stat bonuses.
 #include "game/CCreature.h"
+
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
+int GetItemBonus(int item, int kind, int def);
+
+// The hosts also read bonuses as rates (percent / 100).
+f32 GetItemBonusRate(int item, int kind) {
+    return GetItemBonus(item, kind, 100) / 100.0f;
+}
+
+// The product of a kind's rates over the three equipped items.
+f32 ItemBonusRateProduct(const u16* items, int kind) {
+    f32 rate = 1.0f;
+    for (int i = 0; i < 3; i++) {
+        int item = items[i];
+        if (item != 0) {
+            rate *= GetItemBonusRate(item, kind);
+        }
+    }
+    return rate;
+}
+#endif
 
 static const ItemBonus sBonus20F0[] = {{7, 200}, {14, 0}};
 static const ItemBonus sBonus2100[] = {{8, 200}, {14, 0}};
