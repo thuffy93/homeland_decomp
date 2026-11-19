@@ -222,19 +222,12 @@ static inline void SetFontVtxFmt(void) {
     GXSetVtxAttrFmt(0, 13, 1, 3, 0);
 }
 
-// The offset centring a narrower glyph in its cell.
-static inline int CenterOffset(int width) {
-    f32 f = lbl_804D7CDC * (24 - width) * 0.5f / 24.0f;
-    int offset = f > 0.0f ? (int)(0.5f + f) : 0;
-    return offset;
-}
-
 // Draws one character code.
 extern "C" void fn_8002D59C(s16 x, s16 y, s16 z, u16 code) {
+    s32 width;
     void* image;
     s32 fx;
     s32 fy;
-    s32 width;
     int offset;
 
     if (lbl_804D7CD8 == 0) {
@@ -244,7 +237,12 @@ extern "C" void fn_8002D59C(s16 x, s16 y, s16 z, u16 code) {
     fn_8002DD7C((const char*)&code, &image, &fx, &fy, &width);
     fn_8002D390(image, 0, lbl_804D7CD8->sheetFormat);
     if (code >= 0xFF) {
-        offset = CenterOffset(width);
+        f32 f = (f32)lbl_804D7CDC * (f32)(24 - width) / 2.0f / 24.0f;
+        if (f > 0.0f) {
+            offset = 0.5f + f;
+        } else {
+            offset = 0;
+        }
         if (offset <= 0) {
             offset = 0;
         }
@@ -351,10 +349,10 @@ extern "C" void fn_8002E798(u16 color);
 
 // Draws text; returns its width in pixels.
 extern "C" int fn_8002D9D8(s16 x, int y, s16 z, const char* text) {
+    s32 width;
     void* image;
     s32 fx;
     s32 fy;
-    s32 width;
     char c;
 
     if (lbl_804D7CD8 == 0) {
@@ -414,7 +412,12 @@ extern "C" int fn_8002D9D8(s16 x, int y, s16 z, const char* text) {
         fn_8002D390(image, 0, lbl_804D7CD8->sheetFormat);
         int offset;
         if (narrow == 0) {
-            offset = CenterOffset(width);
+            f32 f = (f32)lbl_804D7CDC * (f32)(24 - width) / 2.0f / 24.0f;
+            if (f > 0.0f) {
+                offset = 0.5f + f;
+            } else {
+                offset = 0;
+            }
             if (offset <= 0 || code == 0x8140) {
                 offset = 0;
             }
@@ -548,10 +551,10 @@ extern "C" void fn_8002E4CC(int x, int y, int z, int xChar, int yChar);
 
 // Draws text in the game's own font; returns its width in pixels.
 extern "C" int fn_8002E2DC(s16 x, int y, s16 z, const char* text) {
+    s32 width;
     void* image;
     s32 fx;
     s32 fy;
-    s32 width;
     char c;
 
     if (lbl_804D7CD8 == 0) {
