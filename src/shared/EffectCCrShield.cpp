@@ -61,7 +61,7 @@ EffectModel* EffectCCrShield::ShieldModel() {
     if (!model) {
         HANG();
     }
-    return model->mShieldModel;
+    return (EffectModel*)model->mSlotModels[1];
 }
 
 EffectCCrShield::~EffectCCrShield() {}

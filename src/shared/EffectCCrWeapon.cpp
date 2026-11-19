@@ -67,7 +67,7 @@ EffectModel* EffectCCrWeapon::WeaponModel() {
     if (!model) {
         HANG();
     }
-    return model->mWeaponModel;
+    return (EffectModel*)model->mSlotModels[0];
 }
 
 EffectCCrWeapon::~EffectCCrWeapon() {}

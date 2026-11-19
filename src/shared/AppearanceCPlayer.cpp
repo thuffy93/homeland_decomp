@@ -1,0 +1,701 @@
+// A player's model (alone and client), from a pool of 35 cells. It holds:
+// - the weapon and shield models, reloaded when the equipment changes
+//   (after a delay per slot);
+// - the sword trail, a ring of eight tip/base points smoothed into a strip;
+// - up to four models attached for motions, and one held model;
+// - a 60-frame flash between two model variants.
+// Names are placeholders.
+// NONMATCHING (client; alone not wired up yet): 21/28 functions match.
+// Close: V18, LoadSlot, RefreshSlot, EffectOn, UpdateTrail, UpdateTint
+// (85-94%, register choices and branch shapes).
+#include "game/CCreature.h"
+#include "game/main/CellArray.h"
+#include "game/main/TFHFCurve.h"
+#include "game/main/TFHSubstNode.h"
+
+extern "C" {
+TFHModelSubstance* fn_80036FB8(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
+void fn_80037130(TFHModelSubstance* model);                                 // (main.dol)
+void fn_800370C8(TFHModelSubstance* model);                                 // frees a model (main.dol)
+void fn_8003A934(TFHModelSubstance* model, int anim);
+void fn_8003A570(TFHModelSubstance* model, ModelSkeleton* parent, u32 flags);
+void fn_8003A4E8(ModelSkeleton* model, u32 flags, int anim, TFHSubstNodeTransform* node);
+void fn_8003A9B4(TFHModelSubstance* model, int joint, Mtx out); // a joint's world matrix
+void fn_8003A888(TFHModelSubstance* model, int on);
+void fn_8003A8D0(TFHModelSubstance* model, const Color* color);
+void fn_8003A418(ModelSkeleton* model, u8 variant);
+void fn_800091C0(const void* p0, const void* p1, const void* p2, const void* p3, void* out,
+                 f32 t); // a Catmull-Rom point (main.dol)
+void DCStoreRangeNoSync(void* start, u32 size);
+void PSMTXMultVec(const Mtx m, const void* src, void* dst);
+long labs(long n);
+u8 fn_3_22EF4(CCreature* player);   // (CCreature.cpp)
+u8 fn_3_20074(CCreature* creature); // (CCreature.cpp)
+extern const u8 lbl_3_rodata_4F4B8[]; // the model variant of each model ID
+}
+int ItemSubtype(int item);
+extern CCreature* gLocalPlayer;
+
+struct PlayerMotionInfo {
+    /* 0x0 */ u32 mModel;
+    /* 0x4 */ u8 mAnim;
+};
+struct PlayerMotionPose {
+    /* 0x00 */ f32 mValues[7];
+};
+const PlayerMotionInfo* GetPlayerMotion(int i);
+const PlayerMotionPose* GetPlayerMotionPose(int i, int kind);
+
+// An equipment model's pose on each player kind (weapons by kind, then the
+// shield), and each item's model and animation.
+struct ItemPose {
+    f32 mPos[3];
+    f32 mRot[3];
+    f32 mScale;
+};
+extern const ItemPose lbl_3_rodata_35398[][5];
+struct ItemModel {
+    u32 mModel;
+    int mAnim;
+};
+extern const ItemModel lbl_3_rodata_34FE8[];
+
+// The sword trail of each weapon (0: none).
+struct WeaponTrail {
+    int mKind;
+    Color mColor;
+};
+extern const WeaponTrail lbl_3_rodata_361D8[0x35];
+
+template <class T>
+class TCellArray : public CellArray {
+public:
+    ~TCellArray() {}
+};
+
+// A typed walk over a pool's used cells; see AppearanceCNpc.cpp.
+template <class T>
+class TCellIterator : public CellArray::Iterator {
+public:
+    TCellIterator(CellArray* array) : CellArray::Iterator(array) {}
+    T* Get() const { return (T*)CellArray::Iterator::Get(); }
+
+    /* 0x8 */ u32 unk8;
+};
+
+// Unreferenced constants that open this unit's .rodata, as in
+// MotionStateCCUseToolBoomerang.
+static const u32 sUnk0[2] = {0xEBEBEBE6, 0x10101010};
+static const u32 sUnk8[2] = {0, 0};
+static const u32 sUnk10[2] = {6, 0};
+
+static TCellArray<AppearanceCPlayer> sCells;
+
+static inline TFHSubstNodeTransform* Root(TFHModelSubstance* model) {
+    return model->mNodes ? (TFHSubstNodeTransform*)model->mNodes[0] : 0;
+}
+
+static inline TFHSubstNodeTransform* Root(ModelSkeleton* model) {
+    return model->mBones ? (TFHSubstNodeTransform*)model->mBones[0] : 0;
+}
+
+static inline TFHSubstNodeTransform* Child(TFHSubstNodeTransform* node, u32 i) {
+    if (i < node->mNode->mRefCountA) {
+        return node->mChildren[i];
+    }
+    return 0;
+}
+
+static inline f32 WrapAngle(f32 a) {
+    while (a < 0.0f) {
+        a += 6.2831855f;
+    }
+    while (a > 6.2831855f) {
+        a -= 6.2831855f;
+    }
+    return a;
+}
+
+// Poses an attached model's first child node.
+static inline void PoseChild(TFHSubstNodeTransform* root, const f32* pose) {
+    TFHSubstNodeTransform* node = Child(root, 0);
+    node->mPos.x = pose[0];
+    node->mPos.y = pose[1];
+    node->mPos.z = pose[2];
+    node->mRot.x = pose[3];
+    node->mRot.y = pose[4];
+    node->mRot.z = pose[5];
+    node->mRot.x = WrapAngle(node->mRot.x);
+    node->mRot.y = WrapAngle(node->mRot.y);
+    node->mRot.z = WrapAngle(node->mRot.z);
+    node->mScale.x = node->mScale.y = node->mScale.z = pose[6];
+}
+
+AppearanceCPlayer::AppearanceCPlayer(CCreature* owner) : AppearanceCCreature(owner) {
+    mEffect = 0;
+    mWeaponShow = 0;
+    mShieldShow = 0;
+    mWeaponVisible = 0;
+    mShieldVisible = 1;
+    mTrailReset = 1;
+    mBlink = 0;
+    mHeldKind = 0xFF;
+    mHeld = 0;
+    for (int i = 0; i < 2; i++) {
+        mSlotTimers[i] = 1;
+        mSlotItems[i] = 0;
+        mSlotModels[i] = 0;
+    }
+    for (int i = 0; i < 4; i++) {
+        mMotionModels[i] = 0;
+    }
+    mFlash = 0;
+    mFlashFrame = 0;
+}
+
+AppearanceCPlayer::~AppearanceCPlayer() {
+    for (u32 i = 0; i < 2; i++) {
+        if (mSlotModels[i]) {
+            fn_800370C8(mSlotModels[i]);
+            mSlotModels[i] = 0;
+        }
+    }
+    for (u32 i = 0; i < 4; i++) {
+        if (mMotionModels[i]) {
+            fn_800370C8(mMotionModels[i]);
+            mMotionModels[i] = 0;
+        }
+    }
+    if (mEffect) {
+        fn_800370C8(mEffect);
+        mEffect = 0;
+    }
+    if (mHeld) {
+        fn_800370C8(mHeld);
+        mHeld = 0;
+    }
+}
+
+void* AppearanceCPlayer::operator new(unsigned long size) {
+    return sCells.Alloc(size);
+}
+
+void AppearanceCPlayer::operator delete(void* p) {
+    CellArray& cells = sCells;
+    cells.Free(cells.IndexOf(p));
+}
+
+void AppearanceCPlayer::InitPool() {
+    sCells.Create(2, sizeof(AppearanceCPlayer), 35, (int)"AppearanceCPlayer");
+}
+
+void AppearanceCPlayer::ReleasePool() {
+    sCells.Release();
+}
+
+void AppearanceCPlayer::V14() {
+    AppearanceCCreature::V14();
+    if (mMode == 0) {
+        UpdateSlotTimers();
+        UpdateVisibility();
+    }
+    if (mMode != 2 && mHeld) {
+        static const TrailPoint kHeldOffset = {0.0f, 3.0f, 50.0f};
+        TrailPoint pos = kHeldOffset;
+        Mtx m;
+        Root(mSkeleton)->CalcWorldMatrix(m);
+        PSMTXMultVec(m, &pos, &pos);
+        TFHSubstNodeTransform* held = Root(mHeld);
+        held->mPos.x = pos.x;
+        held->mPos.y = pos.y;
+        held->mPos.z = pos.z;
+        Root(mHeld)->mVisible = 0;
+    }
+    UpdateFlash();
+}
+
+void AppearanceCPlayer::UpdateAll() {
+    for (TCellIterator<AppearanceCPlayer> it(&sCells); !it.IsEnd(); it.Next()) {
+        it.Get()->V18();
+    }
+}
+
+void AppearanceCPlayer::V18() {
+    AppearanceCCreature::V18();
+    if (mMode != 2) {
+        bool shown;
+        bool hidden = false;
+        if (m50 == 5 && !fn_3_22EF4(gLocalPlayer)) {
+            hidden = true;
+        }
+        shown = false;
+        if (mShadowOn2 && fn_3_20074(mOwner)) {
+            shown = true;
+        }
+        if (mSlotModels[0]) {
+            bool on = false;
+            bool wanted = false;
+            if (mWeaponVisible && shown) {
+                wanted = true;
+            }
+            if (wanted && !hidden) {
+                on = true;
+            }
+            Root(mSlotModels[0])->mVisible = on;
+        }
+        if (mSlotModels[1]) {
+            bool on = false;
+            bool wanted = false;
+            if (mShieldVisible && shown) {
+                wanted = true;
+            }
+            if (wanted && !hidden) {
+                on = true;
+            }
+            Root(mSlotModels[1])->mVisible = on;
+        }
+        for (int i = 0; i < 4; i++) {
+            if (mMotionModels[i]) {
+                Root(mMotionModels[i])->mVisible = shown && !hidden;
+            }
+        }
+    }
+    UpdateTint();
+    UpdateTrail();
+}
+
+void AppearanceCPlayer::LoadSlot(int item) {
+    if (mMode == 2) {
+        while (true) {
+        }
+    }
+    int slot = ItemSubtype(item);
+    if (slot == 2) {
+        return;
+    }
+    if (mSlotModels[slot]) {
+        while (true) {
+        }
+    }
+    int anim = lbl_3_rodata_34FE8[item - 1].mAnim;
+    mSlotItems[slot] = item;
+    u32 model = lbl_3_rodata_34FE8[item - 1].mModel;
+    switch (slot) {
+    case 0:
+        mSlotModels[slot] = fn_80036FB8(model, mSlotBuffers[0], 0x1400, 4);
+        if (!mSlotModels[slot]) {
+            while (true) {
+            }
+        }
+        break;
+    case 1:
+        mSlotModels[slot] = fn_80036FB8(model, mSlotBuffers[1], 0x1400, 4);
+        if (!mSlotModels[slot]) {
+            while (true) {
+            }
+        }
+        break;
+    default:
+        while (true) {
+        }
+    }
+    fn_80037130(mSlotModels[slot]);
+    fn_8003A934(mSlotModels[slot], anim);
+    fn_8003A570(mSlotModels[slot], mSkeleton, 0x80000003);
+    u8 kind = gCreatureKindTable[mKind];
+    const f32* pose;
+    switch (slot) {
+    case 0:
+        switch (gItemTable[item - 1].mWeaponKind) {
+        case 5:
+            pose = (const f32*)&lbl_3_rodata_35398[kind][1];
+            break;
+        case 0x10:
+            pose = (const f32*)&lbl_3_rodata_35398[kind][2];
+            break;
+        case 0xC:
+            pose = (const f32*)&lbl_3_rodata_35398[kind][4];
+            break;
+        default:
+            pose = (const f32*)&lbl_3_rodata_35398[kind][0];
+            break;
+        }
+        break;
+    case 1:
+        pose = (const f32*)&lbl_3_rodata_35398[kind][3];
+        break;
+    }
+    PoseChild(Root(mSlotModels[slot]), pose);
+}
+
+void AppearanceCPlayer::FreeSlot(int slot) {
+    if (slot != 2 && mSlotModels[slot]) {
+        mSlotItems[slot] = 0;
+        fn_800370C8(mSlotModels[slot]);
+        mSlotModels[slot] = 0;
+    }
+}
+
+void AppearanceCPlayer::SetSlotTimer(int slot, s16 frames) {
+    if (slot != 2) {
+        mSlotTimers[slot] = frames;
+        if (mSlotTimers[slot] == 0) {
+            RefreshSlot(slot);
+        }
+    }
+}
+
+void AppearanceCPlayer::UpdateSlotTimers() {
+    for (u8 i = 0; i < 2; i++) {
+        if (mSlotTimers[i] > 0) {
+            if (--mSlotTimers[i] == 0) {
+                RefreshSlot(i);
+            }
+        }
+    }
+}
+
+void AppearanceCPlayer::RefreshSlot(int slot) {
+    if (mOwner->GetWeapon()) {
+        int item = ((u16*)mOwner->GetWeapon())[slot];
+        if (mSlotItems[slot] != item) {
+            if (item != 0) {
+                if (mSlotItems[slot] != 0) {
+                    FreeSlot(slot);
+                }
+                LoadSlot(item);
+            } else {
+                FreeSlot(slot);
+            }
+        }
+    }
+}
+
+void AppearanceCPlayer::SetWeaponShow(int show) {
+    if (show >= 3) {
+        while (true) {
+        }
+    }
+    mWeaponShow = show;
+}
+
+void AppearanceCPlayer::SetShieldShow(int show) {
+    mShieldShow = show;
+}
+
+// Only players have a trail; the motion states call these on any model.
+void Appearance::EffectOn() {
+    AppearanceCPlayer* self = (AppearanceCPlayer*)this;
+    if (self->mEffect) {
+        fn_800370C8(self->mEffect);
+        self->mEffect = 0;
+    }
+    if (!self->mSlotModels[0]) {
+        return;
+    }
+    u32 index = self->mSlotItems[0] - 1;
+    if (index >= 0x35) {
+        while (true) {
+        }
+    }
+    const WeaponTrail* trail = &lbl_3_rodata_361D8[index];
+    u32 id;
+    switch (trail->mKind) {
+    case 0:
+        return;
+    case 1:
+        id = 0x70000003;
+        break;
+    case 2:
+        id = 0x70000002;
+        break;
+    case 3:
+        id = 0x70000001;
+        break;
+    }
+    self->mEffect = fn_80036FB8(id, 0, 0, 4);
+    if (self->mEffect) {
+        fn_80037130(self->mEffect);
+        fn_8003A8D0(self->mEffect, &trail->mColor);
+    }
+}
+
+void Appearance::EffectOff() {
+    AppearanceCPlayer* self = (AppearanceCPlayer*)this;
+    if (self->mEffect) {
+        fn_800370C8(self->mEffect);
+        self->mEffect = 0;
+    }
+}
+
+void AppearanceCPlayer::UpdateVisibility() {
+    switch (mWeaponShow) {
+    case 0:
+        mWeaponVisible = mOwner->V6C();
+        break;
+    case 1:
+        mWeaponVisible = 1;
+        break;
+    case 2:
+        mWeaponVisible = 0;
+        break;
+    }
+    switch (mShieldShow) {
+    case 0:
+        mShieldVisible = 1;
+        break;
+    case 1:
+        mShieldVisible = 0;
+        break;
+    }
+    if (mKind == 6 && (u8)mPose48 == 7) {
+        mWeaponVisible = 0;
+        mShieldVisible = 0;
+    }
+}
+
+// The trail strip's geometry node: its vertex count and vertices.
+struct TrailGeometryDef {
+    u8 unk0[0x3C];
+    u16 mVertexCount;
+};
+struct TrailGeometry {
+    u8 unk0[0xC];
+    TrailGeometryDef* mDef;
+    u8 unk10[0x10];
+    AppearanceCPlayer::TrailPoint* mVertices;
+};
+
+void AppearanceCPlayer::UpdateTrail() {
+    TFHModelSubstance* weapon = mSlotModels[0];
+    if (!mEffect || !weapon || !Root(weapon)->mVisible) {
+        mTrailReset = 1;
+        if (mEffect) {
+            Root(mEffect)->mVisible = 0;
+        }
+        return;
+    }
+    TFHSubstNodeTransform* root = Root(mSkeleton);
+    Mtx tipMtx;
+    Mtx baseMtx;
+    fn_8003A9B4(weapon, 2, tipMtx);
+    fn_8003A9B4(weapon, 1, baseMtx);
+    f32 tipX = tipMtx[0][3] - root->mPos.x;
+    f32 tipY = tipMtx[1][3] - root->mPos.y;
+    f32 tipZ = tipMtx[2][3] - root->mPos.z;
+    f32 baseX = baseMtx[0][3] - root->mPos.x;
+    f32 baseY = baseMtx[1][3] - root->mPos.y;
+    f32 baseZ = baseMtx[2][3] - root->mPos.z;
+    if (mTrailReset) {
+        mTrailReset = 0;
+        for (int i = 0; i < 8; i++) {
+            mTrailTip[i].x = tipX;
+            mTrailTip[i].y = tipY;
+            mTrailTip[i].z = tipZ;
+            mTrailBase[i].x = baseX;
+            mTrailBase[i].y = baseY;
+            mTrailBase[i].z = baseZ;
+        }
+    } else {
+        for (int i = 7; i > 0; i--) {
+            mTrailBase[i] = mTrailBase[i - 1];
+            mTrailTip[i] = mTrailTip[i - 1];
+        }
+        mTrailTip[0].x = tipX;
+        mTrailTip[0].y = tipY;
+        mTrailTip[0].z = tipZ;
+        mTrailBase[0].x = baseX;
+        mTrailBase[0].y = baseY;
+        mTrailBase[0].z = baseZ;
+    }
+    TrailPoint* vertices = ((TrailGeometry*)mEffect->GetNode(1))->mVertices;
+    for (u32 seg = 0; seg < 8; seg++) {
+        f32 t = 0.0f;
+        for (u32 k = 0; k < 4; k++) {
+            int prev = (int)seg - 1 < 0 ? 0 : seg - 1;
+            int next = (int)seg + 1 >= 8 ? 8 : seg + 1;
+            int next2 = (int)seg + 2 >= 8 ? 8 : seg + 2;
+            u32 v = k + seg * 4;
+            fn_800091C0(&mTrailTip[prev], &mTrailTip[seg], &mTrailTip[next], &mTrailTip[next2], &vertices[v * 2],
+                        t);
+            fn_800091C0(&mTrailBase[prev], &mTrailBase[seg], &mTrailBase[next], &mTrailBase[next2],
+                        &vertices[v * 2 + 1], t);
+            t += 0.25f;
+        }
+    }
+    TrailGeometry* geometry = (TrailGeometry*)mEffect->GetNode(1);
+    DCStoreRangeNoSync(geometry->mVertices, geometry->mDef->mVertexCount * 0xC);
+    TFHSubstNodeTransform* effect = Root(mEffect);
+    effect->mPos.x = root->mPos.x;
+    effect->mPos.y = root->mPos.y;
+    effect->mPos.z = root->mPos.z;
+    Root(mEffect)->mVisible = 1;
+}
+
+// Items that tint the weapon.
+struct WeaponTint {
+    u16 mItem;
+    u8 mColor[4];
+};
+
+void AppearanceCPlayer::UpdateTint() {
+    static const WeaponTint kTints[2] = {{0x30, {0xFF, 0x00, 0x00, 0x00}}, {0x31, {0xFF, 0xFF, 0x00, 0x00}}};
+    TFHModelSubstance* weapon = mSlotModels[0];
+    if (!weapon || !Root(weapon)->mVisible) {
+        return;
+    }
+    if (!mOwner->V3C()) {
+        while (true) {
+        }
+    }
+    static const u32 kDefaultTint = 0xFFFFFF00;
+    Color color = *(const Color*)&kDefaultTint;
+    for (u32 i = 0; i < 2; i++) {
+        if (kTints[i].mItem == mOwner->GetWeapon()->mItem) {
+            color.r = kTints[i].mColor[0];
+            color.g = kTints[i].mColor[1];
+            color.b = kTints[i].mColor[2];
+            color.a = kTints[i].mColor[3];
+            break;
+        }
+    }
+    f32 glow = 0.0f;
+    if (*mOwner->V3C() > 0) {
+        glow = 1.0f - (f32)labs(mBlink - 10) / 10.0f;
+        mBlink++;
+        if (mBlink >= 20) {
+            mBlink = 0;
+        }
+    } else {
+        mBlink = 0;
+    }
+    color.a = 200.0f * glow;
+    fn_8003A888(weapon, 1);
+    fn_8003A8D0(weapon, &color);
+}
+
+void AppearanceCPlayer::SetMotionModel(int slot, int motion) {
+    if (mMotionModels[slot]) {
+        fn_800370C8(mMotionModels[slot]);
+        mMotionModels[slot] = 0;
+    }
+    if (motion == 0xFF) {
+        return;
+    }
+    const PlayerMotionInfo* info = GetPlayerMotion(motion);
+    mMotionModels[slot] = fn_80036FB8(info->mModel, mMotionBuffers[slot], 0x1400, 4);
+    if (!mMotionModels[slot]) {
+        return;
+    }
+    fn_80037130(mMotionModels[slot]);
+    fn_8003A570(mMotionModels[slot], mSkeleton, 0x80000003);
+    const PlayerMotionPose* pose = GetPlayerMotionPose(motion, mKind);
+    TFHModelSubstance* model = mMotionModels[slot];
+    TFHSubstNodeTransform* root = Root(model);
+    TFHSubstNodeTransform* node = Child(root, 0);
+    fn_8003A934(model, info->mAnim);
+    node->mPos.x = pose->mValues[0];
+    node->mPos.y = pose->mValues[1];
+    node->mPos.z = pose->mValues[2];
+    node->mRot.x = pose->mValues[3];
+    node->mRot.y = pose->mValues[4];
+    node->mRot.z = pose->mValues[5];
+    node->mRot.x = WrapAngle(node->mRot.x);
+    node->mRot.y = WrapAngle(node->mRot.y);
+    node->mRot.z = WrapAngle(node->mRot.z);
+    node->mScale.x = node->mScale.y = node->mScale.z = pose->mValues[6];
+}
+
+void AppearanceCPlayer::Hold(u8 which) {
+    if (mMode == 2) {
+        while (true) {
+        }
+    }
+    TFHSubstNodeTransform* hand;
+    int anim;
+    switch (which) {
+    case 1:
+        hand = (TFHSubstNodeTransform*)mSkeleton->Bone(7);
+        anim = 4;
+        break;
+    case 0:
+        hand = (TFHSubstNodeTransform*)mSkeleton->Bone(8);
+        anim = 5;
+        break;
+    default:
+        while (true) {
+        }
+    }
+    mHeld = fn_80036FB8(0x70000009, mHeldBuffer, 0x400, 4);
+    fn_80037130(mHeld);
+    mHeldKind = which;
+    fn_8003A4E8(mSkeleton, 0x80000000, anim, Root(mHeld));
+    hand->SetAnimated(0);
+    hand->ResetPose();
+}
+
+void AppearanceCPlayer::Release() {
+    if (mMode == 2) {
+        while (true) {
+        }
+    }
+    TFHSubstNodeTransform* hand;
+    int anim;
+    switch (mHeldKind) {
+    case 1:
+        hand = (TFHSubstNodeTransform*)mSkeleton->Bone(7);
+        anim = 4;
+        break;
+    case 0:
+        hand = (TFHSubstNodeTransform*)mSkeleton->Bone(8);
+        anim = 5;
+        break;
+    default:
+        return;
+    }
+    fn_8003A4E8(mSkeleton, 0x80000000, anim, 0);
+    hand->SetAnimated(1);
+    hand->ResetPose();
+    mHeldKind = 0xFF;
+    if (mHeld) {
+        fn_800370C8(mHeld);
+        mHeld = 0;
+    }
+}
+
+void AppearanceCPlayer::StartFlash() {
+    mFlash = 1;
+    mFlashFrame = 0;
+}
+
+void AppearanceCPlayer::UpdateFlash() {
+    static const s8 kFlashPattern[60] = {
+        1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    };
+    if (!mFlash) {
+        return;
+    }
+    if (mFlashFrame < 0) {
+        while (true) {
+        }
+    }
+    if (mFlashFrame >= 60) {
+        while (true) {
+        }
+    }
+    mKind = 0x11;
+    int model = mOwner->unk2;
+    if (model == 0x12) {
+        if (kFlashPattern[mFlashFrame]) {
+            mKind = 0x12;
+        }
+    } else if (!kFlashPattern[mFlashFrame]) {
+        mKind = 0x12;
+    }
+    fn_8003A418(mSkeleton, lbl_3_rodata_4F4B8[mKind]);
+    mSkeleton->mLength = gModelInfo[mKind].mLength;
+    mFlashFrame++;
+    if (mFlashFrame >= 60) {
+        mFlash = 0;
+    }
+}

@@ -63,6 +63,8 @@ struct ModelSkeleton {
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ ModelBone** mBones;
     /* 0xC */ u32 mCount;
+    /* 0x10 */ u8 unk10[0xC];
+    /* 0x1C */ f32 mLength; // the model's length (CreatureModelInfo::mLength)
 
     ModelBone* Bone(u32 i) {
         if (i >= mCount) {
@@ -78,8 +80,8 @@ struct ModelSkeleton {
 // The vtable pointer is at +8.
 class Appearance {
 public:
-    void EffectOn();  // fn_3_92AE4
-    void EffectOff(); // fn_3_92BF4
+    void EffectOn();  // the sword trail on (AppearanceCPlayer.cpp)
+    void EffectOff(); // and off
     void SetScale(f32 scale); // fn_3_8E15C (placeholder)
     void SetScale3(f32 x, f32 y, f32 z); // fn_3_8E1C8 (placeholder)
     int GetWeaponKind(); // fn_3_90C6C (placeholder)
@@ -114,11 +116,17 @@ public:
     virtual void V14();
     virtual void V18(); // per frame (AppearanceCNpc::UpdateAll)
 
-    /* 0x000C */ u8 unkC[0xBC3C];
+    /* 0x000C */ u8 unkC[0xBC40 - 0xC];
+    /* 0xBC40 */ CCreature* mOwner;
+    /* 0xBC44 */ int mKind; // model ID (CCreature::unk2), 0x11/0x12 while flashing
     /* 0xBC48 */ s8 mPose48; // 4 while the shield is raised (placeholder)
-    /* 0xBC49 */ u8 unkBC49[0x24];
-    /* 0xBC6D */ u8 mShadowOn2; // cleared while hidden by a doppelganger (placeholder)
-    /* 0xBC6E */ u8 unkBC6E[0xF];
+    /* 0xBC49 */ u8 unkBC49[7];
+    /* 0xBC50 */ int m50; // 5: shown only to some (placeholder)
+    /* 0xBC54 */ u8 unkBC54[0x19];
+    /* 0xBC6D */ s8 mShadowOn2; // cleared while hidden by a doppelganger (placeholder)
+    /* 0xBC6E */ u8 unkBC6E[2];
+    /* 0xBC70 */ int mMode; // 2: no attached models
+    /* 0xBC74 */ u8 unkBC74[9];
     /* 0xBC7D */ s8 mShadowOn; // cleared while a field feat plays (placeholder)
     /* 0xBC7E */ u8 unkBC7E[6];
     /* 0xBC84 */ f32 mShieldTurn;  // placeholder
@@ -143,9 +151,57 @@ public:
 // models. Placeholder names.
 class AppearanceCPlayer : public AppearanceCCreature {
 public:
-    /* 0x0BCA0 */ u8 unkBCA0[0x138A8 - 0xBCA0];
-    /* 0x138A8 */ struct EffectModel* mWeaponModel; // placeholder
-    /* 0x138AC */ struct EffectModel* mShieldModel; // placeholder
+    // A sword-trail point.
+    struct TrailPoint {
+        f32 x, y, z;
+    };
+
+    AppearanceCPlayer(CCreature* owner);
+    virtual ~AppearanceCPlayer();
+    static void* operator new(unsigned long size);
+    static void operator delete(void* p);
+    static void InitPool();
+    static void ReleasePool();
+    static void UpdateAll();
+    virtual void V14();
+    virtual void V18();
+
+    void LoadSlot(int item);
+    void FreeSlot(int slot);
+    void SetSlotTimer(int slot, s16 frames);
+    void UpdateSlotTimers();
+    void RefreshSlot(int slot);
+    void SetWeaponShow(int show);
+    void SetShieldShow(int show);
+    void UpdateVisibility();
+    void UpdateTrail();
+    void UpdateTint();
+    void SetMotionModel(int slot, int motion);
+    void Hold(u8 which);
+    void Release();
+    void StartFlash();
+    void UpdateFlash();
+
+    /* 0x0BCA0 */ u8 mSlotBuffers[2][0x1400];
+    /* 0x0E4A0 */ u8 mHeldBuffer[0x400];
+    /* 0x0E8A0 */ u8 mMotionBuffers[4][0x1400];
+    /* 0x138A0 */ s16 mSlotTimers[2]; // frames until the slot is refreshed
+    /* 0x138A4 */ u16 mSlotItems[2];
+    /* 0x138A8 */ class TFHModelSubstance* mSlotModels[2]; // weapon, shield
+    /* 0x138B0 */ class TFHModelSubstance* mEffect;        // the sword trail
+    /* 0x138B4 */ TrailPoint mTrailBase[8];
+    /* 0x13914 */ TrailPoint mTrailTip[8];
+    /* 0x13974 */ int mWeaponShow; // 0: while acting, 1: always, 2: never
+    /* 0x13978 */ int mShieldShow; // 0: always, 1: never
+    /* 0x1397C */ s8 mWeaponVisible;
+    /* 0x1397D */ s8 mShieldVisible;
+    /* 0x1397E */ s8 mTrailReset;
+    /* 0x13980 */ s16 mBlink;
+    /* 0x13984 */ class TFHModelSubstance* mMotionModels[4];
+    /* 0x13994 */ u8 mHeldKind; // 0xFF: none
+    /* 0x13998 */ class TFHModelSubstance* mHeld;
+    /* 0x1399C */ s16 mFlashFrame;
+    /* 0x1399E */ s8 mFlash;
 };
 
 // Parameters of a visual/sound effect started on a creature (0x28 bytes?).
@@ -440,7 +496,7 @@ public:
     virtual void V30();
     virtual void V34();
     virtual void V38();
-    virtual void V3C();
+    virtual int* V3C(); // placeholder
     virtual void V40();
     virtual struct CreatureWeapon* GetWeapon(); // slot 0x44 (placeholder)
     virtual u16* V48(); // the equipped item IDs (players only; placeholder)
