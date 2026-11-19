@@ -52,7 +52,7 @@ void MotionStateCCHoleOut::Update(CCreature* owner) {
         return;
     }
     Vec3 pos = owner->GetPosition();
-    CreatureModel* model = owner->mModel;
+    Appearance* model = owner->mModel;
     if (mFrame >= 25) {
         if (mFrame < 35) {
             pos.y -= mFrame - 25;

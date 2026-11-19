@@ -48,7 +48,7 @@ void MotionStateCCReflectBySentinelShield::Enter(CCreature* owner) {
         HANG();
     }
     mFrame = 0;
-    CreatureModel* model = owner->mModel;
+    Appearance* model = owner->mModel;
     model->mShieldTurn = 0.0f;
     model->mShieldFade = 0.0f;
     model->mShieldGlow = 1.0f;
@@ -56,7 +56,7 @@ void MotionStateCCReflectBySentinelShield::Enter(CCreature* owner) {
 
 void MotionStateCCReflectBySentinelShield::Update(CCreature* owner) {
     EffectPtr<EffectCCrSentinelCounter> effect;
-    CreatureModel* model = owner->mModel;
+    Appearance* model = owner->mModel;
     CCreature* attacker = fn_8001983C(gObjectTable, mAttacker);
     f32 angle = 0.0f;
     if (attacker) {

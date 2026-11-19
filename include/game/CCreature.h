@@ -54,7 +54,8 @@ struct BoneRot {
 };
 
 struct ModelBone {
-    /* 0x00 */ u8 unk0[0x2C];
+    /* 0x00 */ u8 unk0[0x20];
+    /* 0x20 */ f32 mPos[3];
     /* 0x2C */ BoneRot mRot; // plain struct: copies by words
 };
 
@@ -70,11 +71,12 @@ struct ModelSkeleton {
         }
         return mBones[i];
     }
+    ModelBone* Root() { return mBones ? mBones[0] : 0; }
 };
 
 // A creature's 3D model (creature+0x300). Placeholder names.
 // The vtable pointer is at +8.
-class CreatureModel {
+class Appearance {
 public:
     void EffectOn();  // fn_3_92AE4
     void EffectOff(); // fn_3_92BF4
@@ -88,9 +90,10 @@ public:
     void PlayAnim(int a, int b, int c, int d, int e, int f); // fn_3_8E264 (placeholder)
 
     /* 0x0 */ ModelSkeleton* mSkeleton;
-    /* 0x4 */ u8 unk4[4];
+    /* 0x4 */ u8 mTinted; // set by SetColor unless untinted white
+    /* 0x5 */ u8 unk5[3];
     /* 0x8 */ // vtable
-    virtual void V08();
+    virtual ~Appearance();
     virtual void SetPosition(const Vec3* pos); // slot 0x0C (placeholder)
     virtual void SetAngle(f32 angle);          // slot 0x10 (placeholder)
 
@@ -371,7 +374,7 @@ public:
     /* 0x2E6 */ u8 unk2E6[2];
     /* 0x2E8 */ f32 mFacing2E8;
     /* 0x2EC */ u8 unk2EC[0x14];
-    /* 0x300 */ CreatureModel* mModel;
+    /* 0x300 */ Appearance* mModel;
     /* 0x304 */ CreatureConditions mConditions;
     /* 0x336 */ s16 mConditionMax; // placeholder
     /* 0x338 */ u8 unk338[0x2E];

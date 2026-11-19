@@ -57,7 +57,7 @@ EffectModel* EffectCCrShield::ShieldModel() {
     if (!(owner && owner->mModel)) {
         HANG();
     }
-    CreatureModel* model = owner->mModel;
+    Appearance* model = owner->mModel;
     if (!model) {
         HANG();
     }
