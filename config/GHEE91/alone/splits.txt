@@ -878,17 +878,17 @@ alone/CCreature.cpp:
 	.bss        start:0x00009D20 end:0x00009D78
 
 alone/CMyPlayer.cpp:
-	.text       start:0x00043ED0 end:0x00045E84
+	.text       start:0x00043ED0 end:0x00045F1C
 	.ctors      start:0x00000210 end:0x00000214
 	.rodata     start:0x00037F00 end:0x000385A0
-	.data       start:0x0000E790 end:0x0000E7D0
+	.data       start:0x0000E790 end:0x0000E830
 	.bss        start:0x00009D78 end:0x00029A80
 
 alone/CMonster.cpp:
-	.text       start:0x00045E84 end:0x000473F8
+	.text       start:0x00045F1C end:0x000473F8
 	.ctors      start:0x00000214 end:0x00000218
 	.rodata     start:0x000385A0 end:0x000385C8
-	.data       start:0x0000E7D0 end:0x0000EA58
+	.data       start:0x0000E830 end:0x0000EA58
 	.bss        start:0x00029A80 end:0x00029AD8
 
 alone/CMyPlayer_2.cpp:

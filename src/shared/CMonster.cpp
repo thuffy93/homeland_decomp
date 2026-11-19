@@ -1,7 +1,7 @@
 // A monster on the client (alone and client): its action states (moving,
 // about to bind, binding, escaping), the players binding it, and the host
 // messages about it. Names are placeholders.
-// NONMATCHING (client; alone not wired up yet): 36/39 functions match.
+// NONMATCHING (alone and client): 36/39 functions match.
 // - VB0: the message address loads early.
 // - OnMonsterAttack: &target->mPos is formed later.
 // - ToCreature: an extra blr after the hang loop.
@@ -14,14 +14,15 @@
 #include "game/ManualMsgRecver.h"
 
 extern "C" {
-u8 fn_3_34140(CCreature* obj, CMonster* monster); // obj binds the monster (CPlayer.cpp)
-u8 fn_3_33F3C(CCreature* obj, CMonster* monster); // obj is about to bind it
-void fn_3_33FD8(CCreature* obj, CMonster* monster);
-void fn_3_34B20(CCreature* obj, CMonster* monster);
-u8 fn_3_35270(CCreature* obj, CMonster* monster);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-extern const char* lbl_3_rodata_268C0; // shown when it escapes
 }
+extern const char* gMsgMonsterEscaped; // shown when it escapes
+// The players' binding of a monster (CPlayer.cpp). Placeholder names.
+u8 BindsMonster(CCreature* obj, CMonster* monster);
+u8 PreBindsMonster(CCreature* obj, CMonster* monster);
+void UpdatePreBind(CCreature* obj, CMonster* monster);
+void UpdateBind(CCreature* obj, CMonster* monster);
+u8 HoldsMonster(CCreature* obj, CMonster* monster);
 extern const char* gCitizenNames[0x26C];
 CCreature* FindCreature(u16 id);
 CControllablePlayer* ControllerOf(CCreature* creature);
@@ -96,6 +97,13 @@ public:
 
     /* 0x4 */ s16 mFrame;
 };
+
+// The object table's creature slots.
+#ifdef MODULE_ALONE
+#define kObjectSlots 0x12
+#else
+#define kObjectSlots 0x23
+#endif
 
 static const ActionParam sHitParam = {6, 0};
 
@@ -174,11 +182,11 @@ void CCreature::OnLanded() {
 u8 CMonster::VA0() {
     CCreature* obj;
     u8 count = 0;
-    ObjectRange range = ObjectRange(&gCamera, 0, 0x23);
+    ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots);
     while (range.mCur < range.mEnd) {
         obj = *range.mCur;
         range.Next();
-        if (fn_3_34140(obj, this)) {
+        if (BindsMonster(obj, this)) {
             count++;
         }
     }
@@ -188,11 +196,11 @@ u8 CMonster::VA0() {
 u8 CMonster::CountPreBinders() {
     CCreature* obj;
     u8 count = 0;
-    ObjectRange range = ObjectRange(&gCamera, 0, 0x23);
+    ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots);
     while (range.mCur < range.mEnd) {
         obj = *range.mCur;
         range.Next();
-        if (fn_3_33F3C(obj, this)) {
+        if (PreBindsMonster(obj, this)) {
             count++;
         }
     }
@@ -218,11 +226,11 @@ void CMonster::EndPreBind() {
 }
 
 u8 CMonster::HasPreBinder() {
-    ObjectRange range = ObjectRange(&gCamera, 0, 0x23);
+    ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots);
     while (range.mCur < range.mEnd) {
         CCreature* obj = *range.mCur;
         range.Next();
-        if (fn_3_33F3C(obj, this)) {
+        if (PreBindsMonster(obj, this)) {
             return 1;
         }
     }
@@ -230,14 +238,14 @@ u8 CMonster::HasPreBinder() {
 }
 
 void CMonster::UpdateBinders() {
-    ObjectRange range = ObjectRange(&gCamera, 0, 0x23);
+    ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots);
     while (range.mCur < range.mEnd) {
         CCreature* obj = *range.mCur;
         range.Next();
-        if (fn_3_34140(obj, this)) {
-            fn_3_34B20(obj, this);
-        } else if (fn_3_33F3C(obj, this)) {
-            fn_3_33FD8(obj, this);
+        if (BindsMonster(obj, this)) {
+            UpdateBind(obj, this);
+        } else if (PreBindsMonster(obj, this)) {
+            UpdatePreBind(obj, this);
         }
     }
 }
@@ -253,8 +261,8 @@ void CMonster::EndBind() {
 }
 
 u8 CMonster::V6C() {
-    for (ObjectRange range = ObjectRange(&gCamera, 0, 0x23); range.mCur < range.mEnd; range.Next()) {
-        if (fn_3_34140(*range.mCur, this)) {
+    for (ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots); range.mCur < range.mEnd; range.Next()) {
+        if (BindsMonster(*range.mCur, this)) {
             return 1;
         }
     }
@@ -263,7 +271,7 @@ u8 CMonster::V6C() {
 
 u8 CMonster::IsBoundBy(CCreature* other) {
     if (other->mType & 0x10) {
-        return fn_3_34140(other, this);
+        return BindsMonster(other, this);
     }
     return 0;
 }
@@ -285,11 +293,11 @@ void TState<CMonster>::Update(CMonster* owner) {}
 
 BinderList CMonster::VA4(int flags) {
     BinderList list;
-    for (ObjectRange range = ObjectRange(&gCamera, 0, 0x23); range.mCur < range.mEnd; range.Next()) {
-        if ((flags & 1) && fn_3_34140(*range.mCur, this)) {
+    for (ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots); range.mCur < range.mEnd; range.Next()) {
+        if ((flags & 1) && BindsMonster(*range.mCur, this)) {
             list.Add(*range.mCur);
         }
-        if ((flags & 2) && fn_3_35270(*range.mCur, this)) {
+        if ((flags & 2) && HoldsMonster(*range.mCur, this)) {
             list.Add(*range.mCur);
         }
     }
@@ -302,12 +310,12 @@ void CMonster::VA8() {
 
 void CMonster::VB0(const Vec2* to) {
     mStates.Change(new (this) StateCMonsterBindEscape(this, to));
-    mFloatText.ShowColored(lbl_3_rodata_268C0, gFloatTextColor);
+    mFloatText.ShowColored(gMsgMonsterEscaped, gFloatTextColor);
 }
 
 u8 CMonster::V70() {
-    for (ObjectRange range = ObjectRange(&gCamera, 0, 0x23); range.mCur < range.mEnd; range.Next()) {
-        if (fn_3_35270(*range.mCur, this)) {
+    for (ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots); range.mCur < range.mEnd; range.Next()) {
+        if (HoldsMonster(*range.mCur, this)) {
             return 1;
         }
     }

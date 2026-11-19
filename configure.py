@@ -1242,7 +1242,7 @@ config.libs += [
             Object(NonMatching, "alone/CControllablePlayer.cpp"),
             Object(NonMatching, "alone/CCreature.cpp"),
             Object(NonMatching, "alone/CMyPlayer.cpp"),
-            Object(NonMatching, "alone/CMonster.cpp"),
+            Object(NonMatching, "alone/CMonster.cpp", source="shared/CMonster.cpp"),
             Object(NonMatching, "alone/CMyPlayer_2.cpp"),
             Object(NonMatching, "alone/CNetPlayer.cpp"),
             Object(NonMatching, "alone/CPlayer.cpp"),

@@ -246,16 +246,22 @@ inline bool operator!=(const Vec2& a, const Vec2& b) {
 // objects. Only the fields used so far. Data is declared before the
 // virtuals so the vtable pointer lands at +0x54; virtual names are
 // placeholders (slot = vtable offset).
-// Up to 35 creatures (CCreature::VA4). Placeholder names.
+// Up to as many creatures as the object table holds (CCreature::VA4).
+// Placeholder names.
+#ifdef MODULE_ALONE
+#define BINDER_LIST_MAX 18
+#else
+#define BINDER_LIST_MAX 35
+#endif
 struct BinderList {
     BinderList() { mCount = 0; }
 
     /* 0x00 */ int mCount;
-    /* 0x04 */ CCreature* mItems[35];
+    /* 0x04 */ CCreature* mItems[BINDER_LIST_MAX];
 
     void Add(CCreature* creature) {
         mItems[mCount++] = creature;
-        if (mCount > 35) {
+        if (mCount > BINDER_LIST_MAX) {
             while (true) {
             }
         }
