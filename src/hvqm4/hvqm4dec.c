@@ -2034,20 +2034,20 @@ static void MCBlockDecDCNest(VideoState* ws, MCHandler* mch)
   int blocks;
   int i;
 
-  for (c = 0; c < HVQM_PLANE_COUNT; c++) {
-    pmc         = &mch->pln[c];
-    sip         = &ws->pln[c];
+  pmc = mch->pln;
+  sip = ws->pln;
+  for (c = 0; c < HVQM_PLANE_COUNT; c++, pmc++, sip++) {
     dataP       = pmc->data;
-    plane_width = sip->plane_width;
-    w           = sip->nblocks_hb;
     bofsP       = sip->bibUscan;
+    w           = sip->nblocks_hb;
     iofsP       = sip->imgUscan;
     blocks      = sip->nblocks_mcb;
+    plane_width = sip->plane_width;
     for (i = 0; i < blocks; i++) {
       // dst is a 4x4 region
       int bofs = *bofsP++;
       u8* cP   = pmc->blk_top + *iofsP++;
-      u8 dc    = dataP[bofs].dcv;
+      int dc   = dataP[bofs].dcv;
       // block type:
       // 0: weighted
       // 6: literal block

@@ -120,9 +120,9 @@ static int* _dect[3] = {
 void HVQM4DecodeAdp8xCh2(HVQM4AdpcmState* state, const u8* code, s16* out,
                        u32 flags, u32 samples, int track) {
   static int play_track;
-  int initial;
   int* table;
   u32 bytes;
+  int initial;
   int sample1;
   int sample2;
   if (code == NULL) {
