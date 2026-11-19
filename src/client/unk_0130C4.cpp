@@ -1,9 +1,10 @@
-// Frames a creature takes to drop (by drop kind, 15 kinds). Used by
+// Frames a creature takes to drop (by drop kind, 15 kinds; client, alone
+// and server). Used by
 // MotionStateCCJumpOut. Placeholder names.
 #include "types.h"
 
 struct DropInfo {
-    int unk0;
+    int mDelay;
     int mFrames;
 };
 
@@ -18,3 +19,26 @@ int DropFrames(int kind) {
     }
     return 0;
 }
+
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
+// The hosts also read each kind's delay, and its drop time at least 30
+// frames (none for kinds 11 and 14).
+int DropDelay(int kind) {
+    if (kind < 15) {
+        return sDrops[kind].mDelay;
+    }
+    return 0;
+}
+
+int DropFramesAtLeast30(int kind) {
+    if (kind == 11 || kind == 14) {
+        return 0;
+    }
+    int frames = DropFrames(kind);
+    return frames > 30 ? frames : 30;
+}
+
+int DropDelay2(int kind) {
+    return DropDelay(kind);
+}
+#endif
