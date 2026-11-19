@@ -2581,7 +2581,7 @@ config.libs += [
             Object(NonMatching, "server/unk_0D9D04.cpp"),
             Object(NonMatching, "server/unk_0DA0C0.cpp"),
             Object(NonMatching, "server/unk_0DB1CC.cpp"),
-            Object(NonMatching, "server/unk_0DB568.cpp"),
+            Object(Matching, "server/unk_0DB568.cpp"),
             Object(NonMatching, "server/unk_0DB65C.cpp"),
             Object(NonMatching, "server/unk_0DB7BC.cpp"),
             Object(NonMatching, "server/unk_0DBC38.cpp"),
