@@ -2093,7 +2093,7 @@ config.libs += [
             Object(NonMatching, "client/unk_08381C.cpp"),
             Object(NonMatching, "client/unk_084644.cpp"),
             Object(NonMatching, "client/unk_084904.cpp"),
-            Object(NonMatching, "client/unk_0849E8.cpp"),
+            Object(Matching, "client/unk_0849E8.cpp"),
             Object(NonMatching, "client/Creature.cpp"),
             Object(NonMatching, "client/Creature_2.cpp"),
             Object(NonMatching, "client/unk_087960.cpp"),
