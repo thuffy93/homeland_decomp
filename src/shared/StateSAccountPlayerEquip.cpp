@@ -40,9 +40,9 @@ void StateSAccountPlayerEquip::Act(SCreature* owner) {
     }
     if (mEquip) {
         if (ItemSubtype(item->mId) == 0) {
-            mTimer = HostMotionLength(0x8F, player->unk2);
+            mTimer = VariantB(0x8F, player->unk2);
         } else if (ItemSubtype(item->mId) == 1) {
-            mTimer = HostMotionLength(0x90, player->unk2);
+            mTimer = VariantB(0x90, player->unk2);
         } else {
             mTimer = 0;
         }
