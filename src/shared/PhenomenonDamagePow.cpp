@@ -8,7 +8,7 @@ PhenomenonDamagePow::PhenomenonDamagePow(int amount, int resist)
 void PhenomenonDamagePow::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
     if (mTarget == mSource || (u8)mTarget->Base()->GetMind() < mResist) {
-        mTarget->AddPower(-mAmount);
+        mTarget->Base()->AddPower(-mAmount);
     } else {
         mAmount = 0;
     }

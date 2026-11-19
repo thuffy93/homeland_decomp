@@ -69,15 +69,12 @@ public:
 // in this project, so Base() gives the CCreature view for those calls.
 // Host fields past the base are placeholders found by the Phenomenon/StateS
 // classes.
-// TODO: the methods marked "(Creature base)" live in the shared Creature
-// code (alone 0x1D000-0x21000) and belong on CCreature (CCreature.h).
 class SCreature {
 public:
     CCreature* Base() { return (CCreature*)this; }
 
-    // (Creature base)
-    void SetPower(int power); // alone fn_2_1E254 (placeholder)
-    u8 IsUndead();            // alone fn_2_2088C: healing hurts it (placeholder)
+    // The Creature-base methods (SetPower, AddPower, IsUndead, ...) are
+    // CCreature's; call them through Base().
 
     // Host (SCreature.cpp); placeholders.
     void RestoreHp(SCreature* by, s16 power); // fn_2_A8828: heals to full
@@ -88,8 +85,6 @@ public:
     void Halt(int a, int b);                  // fn_2_A90B0
     void AddExp(int exp);                     // fn_2_AF870
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
-    // (Creature base)
-    void AddPower(int amount); // alone fn_2_1E344 (placeholder)
 
     int AliveStateId() { return mAliveState ? mAliveState->GetId() : 0; }
 

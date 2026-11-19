@@ -5,7 +5,7 @@ PhenomenonHealPow::PhenomenonHealPow(s16 amount) : Phenomenon(0x5A, 0x21), mAmou
 
 void PhenomenonHealPow::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
-    mTarget->AddPower(mAmount);
+    mTarget->Base()->AddPower(mAmount);
     out->mValue = mAmount;
     out->mValueC = mTarget->mPower;
 }

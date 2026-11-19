@@ -4,7 +4,7 @@
 
 void PhenomenonHealHpPowComplete::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
-    if (!mTarget->IsUndead()) {
+    if (!mTarget->Base()->IsUndead()) {
         mTarget->RestoreHp(mSource, mPower);
         out->mValue = mTarget->mHp;
     } else {
@@ -17,7 +17,7 @@ void PhenomenonHealHpPowComplete::Apply(PhenomenonResult* out) {
         out->mValueC = mTarget->mHp;
         return;
     }
-    mTarget->SetPower(mTarget->Base()->GetMaxPower());
+    ((CCreature*)mTarget)->SetPower(mTarget->Base()->GetMaxPower());
     out->mValueC = mTarget->mPower;
 }
 

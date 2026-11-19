@@ -3,7 +3,7 @@
 
 void PhenomenonHealPowComplete::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
-    mTarget->SetPower(mTarget->Base()->GetMaxPower());
+    ((CCreature*)mTarget)->SetPower(mTarget->Base()->GetMaxPower());
     out->mValue = mTarget->mPower;
 }
 

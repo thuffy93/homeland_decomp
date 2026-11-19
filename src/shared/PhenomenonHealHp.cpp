@@ -12,7 +12,7 @@ PhenomenonHealHp::PhenomenonHealHp(s16 amount, s16 power) : Phenomenon(0x5A, 0x2
 void PhenomenonHealHp::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
     SCreature* target = mTarget;
-    if (mNoHarm || !target->IsUndead()) {
+    if (mNoHarm || !target->Base()->IsUndead()) {
         mTarget->Heal(mAmount, mSource, mPower);
         out->mValue = mAmount;
         out->mValueC = mTarget->mHp;

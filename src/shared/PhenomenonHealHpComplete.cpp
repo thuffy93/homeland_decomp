@@ -4,7 +4,7 @@
 
 void PhenomenonHealHpComplete::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
-    if (mNoHarm || !mTarget->IsUndead()) {
+    if (mNoHarm || !mTarget->Base()->IsUndead()) {
         mTarget->RestoreHp(mSource, mPower);
         out->mValue = mTarget->mHp;
     } else {
