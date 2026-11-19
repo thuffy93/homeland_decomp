@@ -19,6 +19,22 @@ public:
     virtual int GetId(); // slot 0x14: 2 = dead (placeholder)
 };
 
+// The parameter block of a host creature (SCreature+0x16C). Parameter
+// indices 13-15 are STR, AGI and INT. Placeholder names.
+struct SCreatureParams {
+    int AddTemporary(int param, s16 time, int amount); // fn_2_CB82C: nonzero on failure
+
+    s8& Param(int i) {
+        if (i < 13 || i > 15) {
+            HANG();
+        }
+        return mParams[i - 13];
+    }
+
+    /* 0x00 */ u8 unk0[0x22];
+    /* 0x22 */ s8 mParams[3]; // STR, AGI, INT
+};
+
 // A creature on the host (alone and server; SCreature.cpp). It shares the
 // "Creature" base (fields up to 0x54, vtable at +0x54, the stat getters in
 // Creature_2) with the client's CCreature, which is how that base is named
@@ -53,7 +69,9 @@ public:
     /* 0x022 */ u8 mFlags22; // 0x80: cannot be revived (placeholder)
     /* 0x023 */ u8 unk23[0x26];
     /* 0x049 */ s8 mActive49;
-    /* 0x04A */ u8 unk4A[0x258 - 0x4A];
+    /* 0x04A */ u8 unk4A[0x16C - 0x4A];
+    /* 0x16C */ SCreatureParams mParams;
+    /* 0x191 */ u8 unk191[0x258 - 0x191];
     /* 0x258 */ AliveStateSCreature* mAliveState;
 };
 

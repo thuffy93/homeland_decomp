@@ -44,7 +44,7 @@ public:
     virtual int V14() { return 0; }                 // slot 0x14; inline (weak copy in SCreature)
     virtual void ApplyAgain(PhenomenonResult* out); // slot 0x18
     virtual void ApplyQuiet(PhenomenonResult* out); // slot 0x1C
-    virtual int V20() { return 0; }                 // slot 0x20; inline (weak copy in SCreature)
+    virtual int GetAmount(u8 clamp) { return 0; }   // slot 0x20; inline (weak copy in SCreature)
 };
 
 #define PHENOMENON_DECLARE()               \
@@ -93,5 +93,64 @@ public:
     PhenomenonRevealForce();
     PHENOMENON_DECLARE();
 };
+
+// A parameter (STR, AGI or INT) and how much it changed.
+struct ParamResult {
+    s8 mValue;
+    s8 mDelta; // -0x80 for no change (Sub)
+};
+
+// Temporarily raises a parameter (13-15: STR, AGI, INT) of the target.
+class PhenomenonTemporaryAddParam : public Phenomenon {
+public:
+    PhenomenonTemporaryAddParam(int amount, int time, int param);
+    virtual int GetId();
+    virtual void Apply(PhenomenonResult* out);
+    virtual int GetAmount(u8 clamp);                       // up to 0x7F with clamp
+    virtual ParamResult* ResultData(PhenomenonResult* out) = 0; // slot 0x24
+
+    /* 0x10 */ int mAmount;
+    /* 0x14 */ int mTime;
+    /* 0x18 */ int mParam;
+};
+
+#define PHENOMENON_PARAM_CLASS(T, Base)                       \
+    class T : public Base {                                   \
+    public:                                                   \
+        T(int amount, int time);                              \
+        virtual int GetId();                                  \
+        virtual Phenomenon* Clone() const;                    \
+        virtual ParamResult* ResultData(PhenomenonResult* out); \
+    }
+
+PHENOMENON_PARAM_CLASS(PhenomenonTemporaryAddStr, PhenomenonTemporaryAddParam);
+PHENOMENON_PARAM_CLASS(PhenomenonTemporaryAddAgi, PhenomenonTemporaryAddParam);
+PHENOMENON_PARAM_CLASS(PhenomenonTemporaryAddInt, PhenomenonTemporaryAddParam);
+
+// Temporarily lowers a parameter of the target.
+class PhenomenonTemporarySubParam : public Phenomenon {
+public:
+    PhenomenonTemporarySubParam(int amount, int time, int param);
+    virtual void Apply(PhenomenonResult* out);
+    virtual int GetId();
+    virtual int GetAmount(u8 clamp);
+    virtual ParamResult* ResultData(PhenomenonResult* out) = 0; // slot 0x24
+
+    /* 0x10 */ int mAmount;
+    /* 0x14 */ int mTime;
+    /* 0x18 */ int mParam;
+};
+
+PHENOMENON_PARAM_CLASS(PhenomenonTemporarySubStr, PhenomenonTemporarySubParam);
+PHENOMENON_PARAM_CLASS(PhenomenonTemporarySubAgi, PhenomenonTemporarySubParam);
+PHENOMENON_PARAM_CLASS(PhenomenonTemporarySubInt, PhenomenonTemporarySubParam);
+
+// Defines a parameter phenomenon's constructor, GetId, Clone and ResultData.
+#define PHENOMENON_PARAM_DEFINE(T, Base, param, id)            \
+    T::T(int amount, int time) : Base(amount, time, param) {} \
+    PHENOMENON_DEFINE(T, id)                                  \
+    ParamResult* T::ResultData(PhenomenonResult* out) {       \
+        return (ParamResult*)&out->mValue;                    \
+    }
 
 #endif
