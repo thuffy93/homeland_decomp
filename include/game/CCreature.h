@@ -355,7 +355,7 @@ public:
     virtual void V3C();
     virtual void V40();
     virtual struct CreatureWeapon* GetWeapon(); // slot 0x44 (placeholder)
-    virtual void V48();
+    virtual u16* V48(); // the equipped item IDs (players only; placeholder)
     virtual int V4C();
     virtual struct CreatureStatus* GetStatus(); // slot 0x50 (placeholder)
     virtual void V54();
