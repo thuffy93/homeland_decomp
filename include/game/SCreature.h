@@ -75,6 +75,9 @@ public:
     int Damage(SCreature* by, s16 amount, s16 power, u8* result, u8 show); // fn_2_AB454
     void Revive(int a, s16 power);            // fn_2_ABC7C
     void SetDevilVeil(u8 on, s16 time);       // fn_2_B013C
+    void Heal(s16 amount, SCreature* by, s16 power); // fn_2_A8754
+    // (Creature base)
+    void AddPower(int amount); // alone fn_2_1E344 (placeholder)
 
     int AliveStateId() { return mAliveState ? mAliveState->GetId() : 0; }
 
@@ -93,7 +96,14 @@ public:
     /* 0x028 */ Vec2 mPos;
     /* 0x030 */ u8 unk30[0x19];
     /* 0x049 */ s8 mActive49;
-    /* 0x04A */ u8 unk4A[0x110 - 0x4A];
+    /* 0x04A */ u8 unk4A[0x54 - 0x4A];
+    /* 0x054 */ // vtable (Creature's; placeholder names)
+    virtual ~SCreature();
+    virtual void V0C();
+    virtual const char* GetName();          // slot 0x10
+    virtual u8 IsFriendOf(SCreature* other); // slot 0x14
+    virtual void SetHp(int hp);              // slot 0x18
+    /* 0x058 */ u8 unk58[0x110 - 0x58];
     /* 0x110 */ SZone* mZone;
     /* 0x114 */ u8 unk114[0x16C - 0x114];
     /* 0x16C */ SCondition mParams;

@@ -17,6 +17,7 @@ struct PhenomenonResult {
         u16 mItem;
         s8 mBytes[4];
         f32 mX;
+        s16 mHalf8;
     };
     /* 0xC */ union {
         int mValueC;
@@ -48,7 +49,7 @@ public:
     virtual int GetId() = 0;                        // slot 0x08
     virtual Phenomenon* Clone() const = 0;          // slot 0x0C
     virtual void Apply(PhenomenonResult* out);      // slot 0x10
-    virtual int V14() { return 0; }                 // slot 0x14; inline (weak copy in SCreature)
+    virtual u8 V14() { return 0; }                  // slot 0x14; inline (weak copy in SCreature)
     virtual void ApplyAgain(PhenomenonResult* out); // slot 0x18
     virtual void ApplyQuiet(PhenomenonResult* out); // slot 0x1C
     virtual int GetAmount(u8 clamp) { return 0; }   // slot 0x20; inline (weak copy in SCreature)
@@ -229,6 +230,48 @@ public:
     PhenomenonSummonSubPlayer(int item);
     PHENOMENON_DECLARE();
     /* 0x10 */ int mItem; // 0x84-0x89
+};
+
+class PhenomenonHealHp : public Phenomenon {
+public:
+    PhenomenonHealHp(s16 amount, s16 power);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ s16 mAmount;
+    /* 0x12 */ s8 mNoHarm;
+};
+
+class PhenomenonHealPow : public Phenomenon {
+public:
+    PhenomenonHealPow(s16 amount);
+    PHENOMENON_DECLARE();
+    virtual u8 V14();
+    /* 0x10 */ s16 mAmount;
+    /* 0x12 */ s8 unk12;
+};
+
+// Drains power, unless the target's INT reaches mResist.
+class PhenomenonDamagePow : public Phenomenon {
+public:
+    PhenomenonDamagePow(int amount, int resist);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ int mAmount;
+    /* 0x14 */ int mResist;
+};
+
+// Swaps the HP of the source and the target.
+class PhenomenonExchangeLife : public Phenomenon {
+public:
+    PhenomenonExchangeLife();
+    PHENOMENON_DECLARE();
+};
+
+struct ExchangeLifeResult {
+    /* 0x0 */ u8 unk0[8];
+    /* 0x8 */ u16 mSourceId;
+    /* 0xA */ s16 mSourceHp;
+    /* 0xC */ s16 mTargetHp;
+    /* 0xE */ s16 mOldSourceHp;
+    /* 0x10 */ s16 mOldTargetHp;
 };
 
 #endif
