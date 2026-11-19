@@ -3,6 +3,7 @@
 
 #include "game/TState.h"
 #include "game/SCreature.h"
+#include "game/FrameTimer.h"
 
 // A host player (SPlayer.cpp). Placeholder names.
 class SPlayer : public SCreature {
@@ -150,6 +151,38 @@ public:
     virtual void Enter(SCreature* owner);
     virtual void Exit(SCreature* owner);
     virtual int GetId();
+};
+
+// A creature whose HP reached zero: after a delay it dies (or a player is
+// sent back), then it is removed. Phases: 0 done, 1 waiting, 2 dying,
+// 3 removing. Placeholder names.
+class AliveStateSCreatureHPZero : public AliveStateSCreature {
+public:
+    AliveStateSCreatureHPZero(s16 frames);
+    virtual void Enter(SCreature* owner);
+    virtual void Exit(SCreature* owner);
+    virtual void Update(SCreature* owner);
+    void Reset();
+    void UpdateWait(SCreature* owner);
+    void UpdateDying(SCreature* owner);
+    void UpdateRemove(SCreature* owner);
+    virtual int GetId();
+
+    /* 0x04 */ FrameTimer mTimer;
+    /* 0x0C */ s16 mWait;
+    /* 0x10 */ int mPhase;
+};
+
+// A creature coming back to life after a delay. Placeholder names.
+class AliveStateSCreatureRevive : public AliveStateSCreature {
+public:
+    AliveStateSCreatureRevive(int arg, s16 frames);
+    virtual void Update(SCreature* owner);
+    virtual int GetId();
+
+    /* 0x04 */ int mArg;
+    /* 0x08 */ FrameTimer mTimer;
+    /* 0x10 */ int mPhase;
 };
 
 #endif

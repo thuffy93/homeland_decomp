@@ -2,6 +2,7 @@
 #define GAME_SCREATURE_H
 
 #include "game/CCreature.h"
+#include "game/TState.h"
 
 #ifndef HANG
 #define HANG() while (true) {}
@@ -41,18 +42,15 @@ struct SStateMachine {
 };
 
 // A host creature's life state (SCreature+0x258; AliveStateSCreature*.cpp).
-// Placeholder.
-class AliveStateSCreature {
+// Placeholder names.
+class AliveStateSCreature : public TState<SCreature> {
 public:
     // Built in the owner's free life-state buffer (unk_0DA074.cpp).
     static void* operator new(u32 size, SCreature* owner);
     // The current state, which must have the given ID.
     static AliveStateSCreature* Expect(SStateMachine<AliveStateSCreature>* machine, int id);
 
-    virtual void V08();
-    virtual void V0C();
-    virtual void V10();
-    virtual int GetId(); // slot 0x14: 2 = dead (placeholder)
+    virtual int GetId(); // slot 0x14: 2 = HP zero, 3 = reviving (placeholder)
 };
 
 // A host creature's conditions and parameter block (SCreature+0x16C;
@@ -153,6 +151,7 @@ public:
     void Heal(s16 amount, SCreature* by, s16 power); // fn_2_A8754
     void Halt(int a, int b);                  // fn_2_A90B0
     void Kill(SCreature* by, s16 power);      // fn_2_AB4FC
+    void EndHpZero();                         // fn_2_A82D4 (placeholder)
     // Placeholders used by the action states.
     void EndTarget(u16 target);               // fn_2_AA640
     void StartAction();                       // fn_2_AD2A0
@@ -247,9 +246,9 @@ public:
     virtual void VC0();
     virtual void VC4();
     virtual void VC8();
-    virtual void VCC();
-    virtual void VD0();
-    virtual void VD4();
+    virtual void OnHpZero();       // slot 0xCC (placeholder)
+    virtual void OnDying();        // slot 0xD0 (placeholder)
+    virtual void OnRevive(int a);  // slot 0xD4 (placeholder)
     virtual void VD8();
     virtual void VDC();
     virtual void VE0();

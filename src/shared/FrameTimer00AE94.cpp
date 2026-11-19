@@ -1,17 +1,9 @@
 // A timer in mode frames (alone unk_00AE94, server unk_009B48). Names are
 // placeholders.
-#include "types.h"
+#include "game/FrameTimer.h"
 
 int GetModeFrameCount();
 
-struct FrameTimer {
-    FrameTimer(s16 frames);
-    void Start(s16 frames);
-    u8 IsDone();
-
-    u32 mStart;
-    s16 mFrames;
-};
 
 FrameTimer::FrameTimer(s16 frames) {
     Start(frames);
