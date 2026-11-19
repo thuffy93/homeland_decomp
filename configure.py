@@ -2084,7 +2084,7 @@ config.libs += [
             Object(Matching, "client/CManualMsgRecver.cpp"),
             Object(Matching, "client/CSocketMS.cpp"),
             Object(NonMatching, "client/CSocketMS_2.cpp"),
-            Object(NonMatching, "client/unk_07FB04.cpp"),
+            Object(Matching, "client/unk_07FB04.cpp"),
             Object(NonMatching, "client/unk_07FD90.cpp"),
             Object(NonMatching, "client/CZone.cpp"),
             Object(NonMatching, "client/unk_083008.cpp"),
