@@ -76,6 +76,8 @@ public:
     void Revive(int a, s16 power);            // fn_2_ABC7C
     void SetDevilVeil(u8 on, s16 time);       // fn_2_B013C
     void Heal(s16 amount, SCreature* by, s16 power); // fn_2_A8754
+    void Halt(int a, int b);                  // fn_2_A90B0
+    void AddExp(int exp);                     // fn_2_AF870
     // (Creature base)
     void AddPower(int amount); // alone fn_2_1E344 (placeholder)
 
@@ -86,7 +88,8 @@ public:
     /* 0x004 */ u16 mType;
     /* 0x006 */ u8 unk6[8];
     /* 0x00E */ s16 mHp;
-    /* 0x010 */ u8 unk10[5];
+    /* 0x010 */ int mExp;
+    /* 0x014 */ u8 unk14;
     /* 0x015 */ u8 mBaseParams[3]; // STR, AGI, INT (placeholder)
     /* 0x018 */ u8 unk18[2];
     /* 0x01A */ s16 mPower;
@@ -97,7 +100,8 @@ public:
     /* 0x028 */ Vec2 mPos;
     /* 0x030 */ u8 unk30[0x19];
     /* 0x049 */ s8 mActive49;
-    /* 0x04A */ u8 unk4A[0x50 - 0x4A];
+    /* 0x04A */ s8 unk4A;
+    /* 0x04B */ u8 unk4B[0x50 - 0x4B];
     /* 0x050 */ f32 mFacing;
     /* 0x054 */ // vtable (Creature's; placeholder names)
     virtual ~SCreature();
@@ -105,6 +109,30 @@ public:
     virtual const char* GetName();          // slot 0x10
     virtual u8 IsFriendOf(SCreature* other); // slot 0x14
     virtual void SetHp(int hp);              // slot 0x18
+    virtual void V1C();
+    virtual void V20();
+    virtual void V24();
+    virtual void V28();
+    virtual void V2C();
+    virtual void V30();
+    virtual void V34();
+    virtual void V38();
+    virtual void V3C();
+    virtual void V40();
+    virtual CreatureWeapon* GetWeapon(); // slot 0x44
+    virtual void V48();
+    virtual void V4C();
+    virtual void V50();
+    virtual void V54();
+    virtual void V58();
+    virtual void V5C();
+    virtual void V60();
+    virtual void V64();
+    virtual void V68();
+    virtual void V6C();
+    virtual void V70();
+    virtual u8 V74(); // slot 0x74
+    virtual u8 V78(); // slot 0x78
     /* 0x058 */ u8 unk58[0x110 - 0x58];
     /* 0x110 */ SZone* mZone;
     /* 0x114 */ u8 unk114[0x16C - 0x114];
@@ -114,6 +142,25 @@ public:
     /* 0x25C */ u8 unk25C[0x458 - 0x25C];
     /* 0x458 */ s16 mNoWarp; // > 0: cannot warp (placeholder)
 };
+
+// A fellow (SFellow.cpp). Placeholder.
+class SFellow {
+public:
+    /* 0x000 */ u8 unk0[0x500];
+    /* 0x500 */ u32 mOwner; // placeholder
+};
+SFellow* FellowOf(SCreature* creature); // fn_2_C4B88 (SFellow.cpp; placeholder)
+
+// An account player's money (SAccountPlayer.cpp). Placeholder names.
+class SAccountPlayer : public SCreature {
+public:
+    void AddMoney(int amount, int a); // fn_2_BF2E0
+    int GetMoney();                   // fn_2_BF238
+};
+
+inline SAccountPlayer* AsAccountPlayer(SCreature* c) {
+    return c->mType == 0x8011 ? (SAccountPlayer*)c : 0;
+}
 
 // Checks that a creature is an account player (type 0x8011; SAccountPlayer.cpp).
 SAccountPlayer* ToAccountPlayer(SCreature* creature); // fn_2_C388C

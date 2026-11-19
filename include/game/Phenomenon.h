@@ -4,6 +4,8 @@
 #include "types.h"
 #include "game/SCreature.h"
 
+f32 NormalizeAngle(f32 angle);
+
 // What a phenomenon reports about its target (filled by Apply). The layout
 // past mFlags depends on the phenomenon. Placeholder names.
 struct PhenomenonResult {
@@ -302,6 +304,44 @@ public:
     /* 0x10 */ Vec2 mTo;
     /* 0x18 */ f32 mFacing;
     /* 0x1C */ u8 mValid;
+};
+
+class PhenomenonTransfer : public Phenomenon {
+public:
+    PhenomenonTransfer(const Vec2& to, const f32& facing);
+    PhenomenonTransfer();
+    PHENOMENON_DECLARE();
+    /* 0x10 */ Vec2 mTo;
+    /* 0x18 */ f32 mFacing;
+    /* 0x1C */ u8 mValid;
+};
+
+// Experience (and money) given to a player.
+class PhenomenonAddExp : public Phenomenon {
+public:
+    PhenomenonAddExp(int exp);
+    PHENOMENON_DECLARE();
+    virtual u8 V14();
+    /* 0x10 */ int mExp;
+    /* 0x14 */ s8 unk14;
+};
+
+class PhenomenonAddExpMoney : public PhenomenonAddExp {
+public:
+    PhenomenonAddExpMoney(int exp, int money);
+    PHENOMENON_DECLARE();
+    virtual u8 V14();
+    /* 0x18 */ int mMoney;
+};
+
+struct AddExpResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ int mExp;
+    /* 0x0C */ int mTotalExp;
+    /* 0x10 */ s16 mHp;
+    /* 0x12 */ s16 mPower;
+    /* 0x14 */ int mMoney;
+    /* 0x18 */ int mTotalMoney;
 };
 
 struct ExchangeLifeResult {
