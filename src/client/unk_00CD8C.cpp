@@ -1,8 +1,6 @@
-// Per-class level tables (32 classes x 50 levels). gLevelExp is read by
+// Per-class level tables (32 classes x 50 levels; client, alone and server). gLevelExp is read by
 // Creature_2 and the status menu; GetLevelStats copies one level's stats.
 // Placeholder names.
-// NONMATCHING: GetLevelStats (68%): the original folds the class -1 into the
-// load displacement (-0x190) but keeps the level -1 as a subi.
 #include "types.h"
 
 struct LevelStats {
@@ -1909,6 +1907,49 @@ static const LevelStats sLevelStats[32][50] = {
     },
 };
 
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
+// The hosts' per-class base value and 13 rates (read by unk_00D0AC.cpp's
+// GetKindBase and GetKindRate).
+struct ClassStats {
+    u8 mBase;
+    u8 mRates[13];
+};
+extern const ClassStats gClassStats[0x20] = {
+    {3, {80, 80, 80, 80, 120, 120, 80, 120, 120, 120, 80, 120, 120}},
+    {3, {20, 70, 70, 140, 90, 100, 80, 100, 100, 100, 120, 50, 80}},
+    {3, {120, 64, 48, 64, 80, 100, 100, 120, 100, 120, 120, 60, 120}},
+    {3, {130, 80, 48, 120, 120, 100, 80, 120, 100, 100, 80, 0, 100}},
+    {3, {80, 80, 80, 80, 100, 100, 100, 100, 100, 100, 100, 100, 100}},
+    {3, {125, 64, 80, 128, 60, 120, 120, 120, 100, 100, 100, 100, 120}},
+    {3, {80, 30, 64, 72, 80, 100, 120, 120, 100, 100, 140, 100, 140}},
+    {3, {100, 64, 64, 80, 100, 100, 120, 120, 120, 100, 120, 80, 80}},
+    {3, {80, 128, 80, 80, 120, 120, 120, 120, 80, 100, 120, 140, 140}},
+    {3, {64, 64, 140, 64, 80, 80, 80, 100, 100, 100, 100, 60, 80}},
+    {5, {80, 80, 80, 80, 120, 80, 120, 80, 120, 120, 120, 60, 60}},
+    {3, {72, 72, 72, 72, 80, 100, 60, 80, 60, 60, 80, 50, 50}},
+    {3, {120, 64, 56, 120, 100, 80, 80, 120, 80, 80, 80, 120, 140}},
+    {3, {80, 80, 80, 80, 80, 120, 80, 140, 0, 80, 80, 120, 80}},
+    {3, {80, 80, 80, 80, 100, 100, 100, 100, 100, 100, 100, 100, 100}},
+    {3, {80, 80, 80, 80, 100, 100, 100, 100, 100, 100, 100, 100, 100}},
+    {3, {80, 80, 80, 80, 100, 80, 120, 80, 120, 120, 100, 120, 40}},
+    {100, {50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50}},
+    {3, {72, 72, 72, 72, 80, 100, 60, 80, 60, 60, 80, 50, 50}},
+    {3, {80, 80, 80, 80, 120, 80, 120, 80, 120, 120, 120, 60, 60}},
+    {3, {80, 80, 80, 80, 120, 120, 80, 120, 120, 120, 80, 120, 120}},
+    {3, {25, 90, 100, 140, 90, 100, 80, 100, 100, 100, 120, 50, 80}},
+    {0, {70, 120, 70, 70, 120, 120, 120, 120, 80, 100, 120, 140, 140}},
+    {3, {70, 20, 56, 63, 80, 100, 120, 120, 100, 100, 140, 100, 140}},
+    {3, {70, 20, 56, 63, 80, 100, 120, 120, 100, 100, 140, 100, 140}},
+    {3, {70, 20, 56, 63, 80, 100, 120, 120, 100, 100, 140, 100, 140}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {3, {125, 125, 125, 125, 100, 85, 55, 125, 85, 85, 85, 125, 85}},
+    {3, {130, 80, 48, 120, 120, 100, 80, 120, 100, 100, 80, 0, 100}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+};
+#endif
+
 void GetLevelStats(int cls, u8 level, LevelStats* out) {
     if (cls < 1 || cls > 32) {
         while (true) {
@@ -1918,10 +1959,9 @@ void GetLevelStats(int cls, u8 level, LevelStats* out) {
         while (true) {
         }
     }
-    const LevelStats* s = &sLevelStats[0][0] + (level - 1) + (cls - 1) * 50;
-    out->mHp = s->mHp;
-    out->mMp = s->mMp;
-    out->mA = s->mA;
-    out->mB = s->mB;
-    out->mC = s->mC;
+    out->mHp = sLevelStats[cls - 1][(u32)(level - 1)].mHp;
+    out->mMp = sLevelStats[cls - 1][(u32)(level - 1)].mMp;
+    out->mA = sLevelStats[cls - 1][(u32)(level - 1)].mA;
+    out->mB = sLevelStats[cls - 1][(u32)(level - 1)].mB;
+    out->mC = sLevelStats[cls - 1][(u32)(level - 1)].mC;
 }
