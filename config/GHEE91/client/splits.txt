@@ -2207,21 +2207,21 @@ client/unk_091E90.cpp:
 	.bss        start:0x0005E610 end:0x0005E668
 
 client/AppearanceCPlayer.cpp:
-	.text       start:0x00091F74 end:0x00093910
+	.text       start:0x00091F74 end:0x00093954
 	.ctors      start:0x00000514 end:0x00000518
 	.rodata     start:0x0004F728 end:0x0004F7C0
-	.data       start:0x0001E7D0 end:0x0001E858
+	.data       start:0x0001E7D0 end:0x0001E8B8
 	.bss        start:0x0005E668 end:0x0005E6E0
 
 client/AppearanceCNpc.cpp:
-	.text       start:0x00093910 end:0x00093C34
+	.text       start:0x00093954 end:0x00093C78
 	.ctors      start:0x00000518 end:0x0000051C
 	.rodata     start:0x0004F7C0 end:0x0004F7C8
-	.data       start:0x0001E858 end:0x0001E958
+	.data       start:0x0001E8B8 end:0x0001E998
 	.bss        start:0x0005E6E0 end:0x0005E758
 
 client/unk_093C34.cpp:
-	.text       start:0x00093C34 end:0x000940AC
+	.text       start:0x00093C78 end:0x000940AC
 	.ctors      start:0x0000051C end:0x00000520
 	.rodata     start:0x0004F7C8 end:0x0004F7D0
 	.bss        start:0x0005E758 end:0x0005EC70
@@ -2230,7 +2230,7 @@ client/Effect.cpp:
 	.text       start:0x000940AC end:0x00094480
 	.ctors      start:0x00000520 end:0x00000524
 	.rodata     start:0x0004F7D0 end:0x0004F7D8
-	.data       start:0x0001E958 end:0x0001E9B8
+	.data       start:0x0001E998 end:0x0001E9B8
 	.bss        start:0x0005EC70 end:0x0005ECC8
 
 client/EffectCamera.cpp:

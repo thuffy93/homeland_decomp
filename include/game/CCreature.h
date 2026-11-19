@@ -107,6 +107,8 @@ public:
 // creature-level effects; 0xBCA0 bytes. Placeholder names.
 class AppearanceCCreature : public Appearance {
 public:
+    AppearanceCCreature(CCreature* owner);
+    virtual ~AppearanceCCreature();
     virtual void SetPosition(const Vec3* pos);
     virtual void SetAngle(f32 angle);
     virtual void V14();
@@ -129,7 +131,12 @@ public:
 class AppearanceCNpc : public AppearanceCCreature {
 public:
     AppearanceCNpc(CCreature* owner);
+    virtual ~AppearanceCNpc();
     static void* operator new(unsigned long size);
+    static void operator delete(void* p);
+    static void InitPool();
+    static void ReleasePool();
+    static void UpdateAll();
 };
 
 // A player's model (AppearanceCPlayer.cpp), with the weapon and shield

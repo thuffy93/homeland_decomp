@@ -616,21 +616,21 @@ alone/unk_028180.cpp:
 	.bss        start:0x000089B0 end:0x00008A08
 
 alone/AppearanceCPlayer.cpp:
-	.text       start:0x00028264 end:0x00029C00
+	.text       start:0x00028264 end:0x00029C44
 	.ctors      start:0x00000178 end:0x0000017C
 	.rodata     start:0x00036698 end:0x00036730
-	.data       start:0x0000C8E8 end:0x0000C970
+	.data       start:0x0000C8E8 end:0x0000C9D0
 	.bss        start:0x00008A08 end:0x00008A80
 
 alone/AppearanceCNpc.cpp:
-	.text       start:0x00029C00 end:0x00029F24
+	.text       start:0x00029C44 end:0x00029F68
 	.ctors      start:0x0000017C end:0x00000180
 	.rodata     start:0x00036730 end:0x00036738
-	.data       start:0x0000C970 end:0x0000CA70
+	.data       start:0x0000C9D0 end:0x0000CAB0
 	.bss        start:0x00008A80 end:0x00008AF8
 
 alone/unk_029F24.cpp:
-	.text       start:0x00029F24 end:0x0002A39C
+	.text       start:0x00029F68 end:0x0002A39C
 	.ctors      start:0x00000180 end:0x00000184
 	.rodata     start:0x00036738 end:0x00036740
 	.bss        start:0x00008AF8 end:0x00009010
@@ -639,7 +639,7 @@ alone/Effect.cpp:
 	.text       start:0x0002A39C end:0x0002A770
 	.ctors      start:0x00000184 end:0x00000188
 	.rodata     start:0x00036740 end:0x00036748
-	.data       start:0x0000CA70 end:0x0000CAD0
+	.data       start:0x0000CAB0 end:0x0000CAD0
 	.bss        start:0x00009010 end:0x00009068
 
 alone/EffectCamera.cpp:
