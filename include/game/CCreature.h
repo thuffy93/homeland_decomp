@@ -338,7 +338,7 @@ public:
     virtual void V60();
     virtual u8 IsAlly(CCreature* other) { return 0; } // slot 0x64 (placeholder); inline: a weak copy lands in the first file that calls it
     virtual void V68();
-    virtual void V6C();
+    virtual u8 V6C();
     virtual void V70();
     virtual u8 V74();
     virtual u8 V78();
