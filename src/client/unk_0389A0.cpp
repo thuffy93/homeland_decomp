@@ -41,7 +41,11 @@ int CompareId(const void* a, const void* b);
 
 PartyList::PartyList() {
     mCount = 0;
+#ifdef MODULE_ALONE
+    ObjectRange range = ObjectRange(&gCamera, 0, 0x12); // alone has 18 player slots
+#else
     ObjectRange range = ObjectRange(&gCamera, 0, 0x23);
+#endif
     for (; range.mCur < range.mEnd; range.Next()) {
         PartyObject* obj = *range.mCur;
         if (obj->mType == 0x4013 && obj->mInParty) {

@@ -1253,7 +1253,7 @@ config.libs += [
             Object(NonMatching, "alone/unk_0531C0.cpp"),
             Object(Matching, "alone/unk_0538FC.cpp"),
             Object(Matching, "alone/BindCCrIteratorPl.cpp", source="shared/BindCCrIteratorPl.cpp"),
-            Object(NonMatching, "alone/unk_053CF0.cpp"),
+            Object(Matching, "alone/unk_053CF0.cpp"),
             Object(NonMatching, "alone/AmiRingRetreat.cpp"),
             Object(NonMatching, "alone/unk_054B00.cpp"),
             Object(NonMatching, "alone/CCondition.cpp"),
