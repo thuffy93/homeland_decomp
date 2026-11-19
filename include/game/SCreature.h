@@ -46,6 +46,13 @@ class SZone {
 public:
     void GetWarpPos(u16 model, Vec2* out); // fn_2_10335C
     SCreature* Find(u16 id);               // fn_2_103EFC
+
+#ifdef MODULE_SERVER
+    /* 0x000 */ u8 unk0[0x518];
+#else
+    /* 0x000 */ u8 unk0[0x4D8];
+#endif
+    /* 0x4D8 / 0x518 */ int mFrames; // frames this tick (placeholder)
 };
 
 // Movement helpers (MoveAlgorithm.cpp). Placeholder names.
@@ -133,6 +140,39 @@ public:
     virtual void V70();
     virtual u8 V74(); // slot 0x74
     virtual u8 V78(); // slot 0x78
+    virtual void V7C();
+    virtual void V80();
+    virtual void V84();
+    virtual void V88();
+    virtual void V8C();
+    virtual void V90();
+    virtual void V94();
+    virtual void V98();
+    virtual void V9C();
+    virtual void VA0();
+    virtual void VA4();
+    virtual void VA8();
+    virtual void VAC();
+    virtual void VB0();
+    virtual void VB4();
+    virtual void VB8();
+    virtual void VBC();
+    virtual void VC0();
+    virtual void VC4();
+    virtual void VC8();
+    virtual void VCC();
+    virtual void VD0();
+    virtual void VD4();
+    virtual void VD8();
+    virtual void VDC();
+    virtual void VE0();
+    virtual void VE4();
+    virtual void VE8();
+    virtual void VEC();
+    virtual void VF0();
+    virtual void VF4();
+    virtual void VF8();
+    virtual void Escape(); // slot 0xFC (placeholder)
     /* 0x058 */ u8 unk58[0x110 - 0x58];
     /* 0x110 */ SZone* mZone;
     /* 0x114 */ u8 unk114[0x16C - 0x114];

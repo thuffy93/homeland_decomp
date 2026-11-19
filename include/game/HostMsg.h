@@ -1,0 +1,43 @@
+#ifndef GAME_HOSTMSG_H
+#define GAME_HOSTMSG_H
+
+#include "types.h"
+
+// The host's outgoing message stream (alone unk_0A3084.cpp: main.dol's
+// mpsStream; server unk_06CE00.cpp: a stream object with virtual writers).
+// src/alone and src/server SManualMsgSender.cpp declare these by their
+// address names, so the shared sources map to those names here.
+#ifdef MODULE_SERVER
+class HostStream {
+public:
+    virtual void Unk08();
+    virtual void Unk0C();
+    virtual void WriteU16(u16 value);
+    virtual void WriteU32(u32 value);
+};
+#define gHostStream lbl_4_bss_55854
+#define BeginHostMsg fn_4_6D3A8
+#define EndHostMsg fn_4_6D424
+#else
+#include "game/main/mpsStream.h"
+typedef mpsStream HostStream;
+#define gHostStream lbl_2_bss_4ACB8
+#define BeginHostMsg fn_2_A35EC
+#define EndHostMsg fn_2_A3668
+#endif
+
+extern "C" {
+extern HostStream* gHostStream;
+u8 BeginHostMsg(u16 id); // nonzero when the message can be written
+void EndHostMsg(void);
+}
+
+inline void HostWriteU16(u16 value) {
+#ifdef MODULE_SERVER
+    gHostStream->WriteU16(value);
+#else
+    gHostStream->WriteS16(value);
+#endif
+}
+
+#endif

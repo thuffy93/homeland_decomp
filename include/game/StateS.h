@@ -29,6 +29,18 @@ public:
     virtual u8 V18() { return 0; }    // slot 0x18; inline (weak copy in SCreature)
 };
 
+// Tells the clients that a player left (unk_0A3084.cpp). Placeholder.
+void HostSendEscaped(SPlayer* player); // fn_2_A31D0
+
+// A player that escaped, removed after a delay. Placeholder names.
+class StateSPlayerEscaped : public ActionStateSCreature {
+public:
+    virtual void Update(SCreature* owner);
+    virtual void Enter(SCreature* owner);
+    virtual int GetId();
+    /* 0x4 */ s16 mTimer;
+};
+
 // A player waiting for its turn. Placeholder names.
 class StateSPlayerWaitTurn : public ActionStateSCreature {
 public:
