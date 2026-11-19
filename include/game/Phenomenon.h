@@ -25,7 +25,13 @@ struct PhenomenonResult {
         int mValueC;
         f32 mY;
     };
-    /* 0x10 */ u8 mFailed; // placeholder
+    /* 0x10 */ union {
+        u8 mFailed; // placeholder
+        int mDamage; // PhenomenonDamage
+    };
+    /* 0x14 */ u8 mCondition;   // PhenomenonDamage: the condition caused (0x21: none)
+    /* 0x15 */ u8 mDamageFlags; // PhenomenonDamage: 1 immune, 2 hit, 4 critical, 8 guarded, 0x10 killed
+    /* 0x16 */ u8 unk16[6];
 };
 
 // Something that happens to a creature on the host (Phenomenon*.cpp): a
@@ -211,6 +217,61 @@ public:
     PhenomenonDeath(int resist, s16 power);
     PHENOMENON_DECLARE();
     /* 0x10 */ int mResist;
+};
+
+// A weighted choice of up to three values (PhenomenonCondition.cpp).
+// Placeholder names.
+struct AttackInfo {
+    AttackInfo() { mWeights[0] = mWeights[1] = mWeights[2] = 0; }
+    AttackInfo(s16 v0, s8 w0, s16 v1, s8 w1, s16 v2, s8 w2); // asserts w0 != 0
+    s16 Choose(); // picks a value by weight
+
+    /* 0x0 */ s16 mValues[3];
+    /* 0x6 */ s8 mWeights[3];
+};
+
+// Gives the target a condition (poison, sleep...) drawn from an AttackInfo.
+// Placeholder names.
+class PhenomenonCondition : public Phenomenon {
+public:
+    PhenomenonCondition(int kind, int a, int b, const AttackInfo& info);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ int mKind10;
+    /* 0x14 */ int mB;
+    /* 0x18 */ AttackInfo mInfo;
+    /* 0x24 */ int mA;
+};
+
+// Damage of a kind (0-3: ?, physical, magic, fixed) and an element (0-4:
+// none, then the four resist rates), with an optional critical hit, an
+// instant-death roll and a condition. Placeholder names.
+class PhenomenonDamage : public Phenomenon {
+public:
+    PhenomenonDamage(int type, int element, int amount, s16 power);
+    PHENOMENON_DECLARE();
+    virtual void ApplyAgain(PhenomenonResult* out);
+    void SetCritical(u8 chance);
+    void SetCondition(int kind, const AttackInfo& info, int a, int b);
+    void ScaleCondition(int damage);
+    int CalcDamage(int mode, u8 critical); // mode 2: the real roll
+
+    // PhenomenonResult::mDamageFlags
+    static const u8 kImmune = 1;
+    static const u8 kHit = 2;
+    static const u8 kCritical = 4;
+    static const u8 kGuarded = 8;
+    static const u8 kKilled = 0x10;
+
+    /* 0x10 */ int mType;
+    /* 0x14 */ int mElement;
+    /* 0x18 */ int mAmount;
+    /* 0x1C */ u8 mCritical; // percent
+    /* 0x1D */ u8 mDamageFlags; // 1: ignore guard, 2: cannot miss, 4: random vs. sentinels
+    /* 0x20 */ int mDeathResist;
+    /* 0x24 */ int mCondKind; // 0x21: none
+    /* 0x28 */ AttackInfo mCondInfo;
+    /* 0x34 */ int mCondB;
+    /* 0x38 */ int mCondA;
 };
 
 // Uses up an item (the backpack's imbibe feat). Placeholder names.

@@ -38,7 +38,7 @@ struct SCondition {
         return mParams[i - 13];
     }
 
-    /* 0x00 */ u8 unk0[0x22];
+    /* 0x00 */ u8 mStatus[0x22]; // condition states (placeholder)
     /* 0x22 */ s8 mParams[3]; // STR, AGI, INT
     /* 0x25 */ u8 unk25[0x52 - 0x25];
     /* 0x52 */ u8 mField; // placeholder
@@ -103,12 +103,15 @@ public:
     /* 0x015 */ u8 mBaseParams[3]; // STR, AGI, INT (placeholder)
     /* 0x018 */ u8 unk18[2];
     /* 0x01A */ s16 mPower;
-    /* 0x01C */ u8 unk1C[6];
+    /* 0x01C */ u32 mResistFlags; // element guards (placeholder)
+    /* 0x020 */ u8 unk20[2];
     /* 0x022 */ u8 mFlags22; // 0x80: cannot be revived (placeholder)
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
     /* 0x024 */ u8 unk24[4];
     /* 0x028 */ Vec2 mPos;
-    /* 0x030 */ u8 unk30[0x19];
+    /* 0x030 */ u8 unk30[0x10];
+    /* 0x040 */ u8 mState40; // 1: invulnerable? (placeholder)
+    /* 0x041 */ u8 unk41[8];
     /* 0x049 */ s8 mActive49;
     /* 0x04A */ s8 unk4A;
     /* 0x04B */ u8 unk4B[0x50 - 0x4B];
@@ -119,8 +122,8 @@ public:
     virtual const char* GetName();          // slot 0x10
     virtual u8 IsFriendOf(SCreature* other); // slot 0x14
     virtual void SetHp(int hp);              // slot 0x18
-    virtual void V1C();
-    virtual void V20();
+    virtual int GetHitBonus();   // slot 0x1C (placeholder)
+    virtual int GetEvadeBonus(); // slot 0x20 (placeholder)
     virtual void V24();
     virtual void V28();
     virtual void V2C();
