@@ -39,7 +39,7 @@ struct RenderMode {
     u8 _08[0x54 - 0x8];
 };
 extern RenderMode lbl_801ACACC;
-extern int lbl_804D6DA4;
+extern volatile int lbl_804D6DA4; // offline (unk_80005D38)
 struct ScreenLayer {
     int mType;
 };
