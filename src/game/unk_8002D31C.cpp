@@ -555,24 +555,28 @@ extern "C" int fn_8002E2DC(s16 x, int y, s16 z, const char* text) {
     void* image;
     s32 fx;
     s32 fy;
-    char c;
 
     if (lbl_804D7CD8 == 0) {
         return 0;
     }
     SetFontVtxFmt();
-    s16 px = x << 4;
-    s16 py = y << 4;
-    s16 pz = z << 4;
-    int advance = 0;
-    while ((c = *text) != 0) {
-        if (c == '\n') {
+    int narrow;
+    s16 px;
+    int advance;
+    s16 py;
+    s16 pz;
+    px = x << 4;
+    py = y << 4;
+    pz = z << 4;
+    advance = 0;
+    while (*text != 0) {
+        if (*text == '\n') {
             advance = 0;
             text++;
-            py = py + lbl_804D7CE6 + lbl_804D7CDC;
+            py = lbl_804D7CDC + (lbl_804D7CE6 + py);
             continue;
         }
-        int narrow = !IsLeadByte((u8)c);
+        narrow = !IsLeadByte((u8)*text);
         text = fn_8002E5A0(text, &image, &fx, &fy, &width);
         fn_8002D390(image, 0, 2);
         fn_8002E4CC(px + advance, py, pz, fx, fy);
