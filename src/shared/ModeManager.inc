@@ -92,9 +92,11 @@ void fn_2_14B598(void);
 #elif defined(MODULE_SERVER)
 void fn_4_5E0FC(void);
 void fn_4_DFCA4(void);
-void fn_4_E0540(int, int);
 #endif
 }
+#ifdef MODULE_SERVER
+int FramesSince(int from, int to); // unk_0E0540.cpp
+#endif
 
 #define HANG() while (true) {}
 
@@ -357,6 +359,6 @@ int GetModeFrameCount() {
 }
 
 void UnkModeFrameFunc(int x) {
-    fn_4_E0540(x, GetModeFrameCount());
+    FramesSince(x, GetModeFrameCount());
 }
 #endif

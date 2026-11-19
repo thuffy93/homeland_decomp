@@ -2593,7 +2593,7 @@ config.libs += [
             Object(NonMatching, "server/unk_0DFBB8.cpp"),
             Object(NonMatching, "server/unk_0E0210.cpp"),
             Object(NonMatching, "server/unk_0E045C.cpp"),
-            Object(NonMatching, "server/unk_0E0540.cpp"),
+            Object(Matching, "server/unk_0E0540.cpp"),
             Object(NonMatching, "server/NetStartupTask.cpp"),
             Object(NonMatching, "server/unk_0E0F4C.cpp"),
             Object(NonMatching, "server/unk_0E12A8.cpp"),
