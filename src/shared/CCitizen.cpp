@@ -9,16 +9,6 @@ char* strcpy(char* dst, const char* src);
 }
 extern const char* gCitizenNames[0x26C];
 
-// An NPC's appearance (AppearanceCNpc.cpp); opaque here, since the
-// Appearance declaration in CCreature.h carries the player's layout.
-class AppearanceCNpc {
-public:
-    AppearanceCNpc(CCreature* owner);
-    static void* operator new(unsigned long size);
-
-    u8 unk0[0xBCA0];
-};
-
 class CCitizen : public CCreature {
 public:
     CCitizen(int id, int name, int a, int b, int c, int d, f32 e);
@@ -38,7 +28,7 @@ public:
 
 CCitizen::CCitizen(int id, int name, int a, int b, int c, int d, f32 e) : CCreature(id, 0x4040, name, a, b, c, d, 0) {
     m30 = e;
-    mModel = (Appearance*)new AppearanceCNpc(this);
+    mModel = new AppearanceCNpc(this);
     InitModel(unk2, 0);
     if (name == 0) {
         while (true) {
@@ -67,7 +57,7 @@ void CCitizen::VBC() {
         delete mModel;
         mModel = 0;
     }
-    mModel = (Appearance*)new AppearanceCNpc(this);
+    mModel = new AppearanceCNpc(this);
     if (!mModel) {
         while (true) {
         }

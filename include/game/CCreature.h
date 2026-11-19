@@ -101,6 +101,16 @@ public:
     f32 Scale();              // fn_3_8E0B8 (placeholder)
     void GetJoint(Vec3* out, int joint); // fn_3_90CF8 (placeholder)
     Vec3 Position(); // fn_3_8E080: the root bone's position (placeholder)
+};
+
+// A creature's model (AppearanceCCreature.cpp): the skeleton's data and the
+// creature-level effects; 0xBCA0 bytes. Placeholder names.
+class AppearanceCCreature : public Appearance {
+public:
+    virtual void SetPosition(const Vec3* pos);
+    virtual void SetAngle(f32 angle);
+    virtual void V14();
+    virtual void V18(); // per frame (AppearanceCNpc::UpdateAll)
 
     /* 0x000C */ u8 unkC[0xBC3C];
     /* 0xBC48 */ s8 mPose48; // 4 while the shield is raised (placeholder)
@@ -112,7 +122,21 @@ public:
     /* 0xBC84 */ f32 mShieldTurn;  // placeholder
     /* 0xBC88 */ f32 mShieldGlow;  // placeholder
     /* 0xBC8C */ f32 mShieldFade;  // placeholder
-    /* 0xBC90 */ u8 unkBC90[0x138A8 - 0xBC90];
+    /* 0xBC90 */ u8 unkBC90[0x10];
+};
+
+// An NPC's model (AppearanceCNpc.cpp), allocated from its own cell pool.
+class AppearanceCNpc : public AppearanceCCreature {
+public:
+    AppearanceCNpc(CCreature* owner);
+    static void* operator new(unsigned long size);
+};
+
+// A player's model (AppearanceCPlayer.cpp), with the weapon and shield
+// models. Placeholder names.
+class AppearanceCPlayer : public AppearanceCCreature {
+public:
+    /* 0x0BCA0 */ u8 unkBCA0[0x138A8 - 0xBCA0];
     /* 0x138A8 */ struct EffectModel* mWeaponModel; // placeholder
     /* 0x138AC */ struct EffectModel* mShieldModel; // placeholder
 };
@@ -435,7 +459,7 @@ public:
     /* 0x2E8 */ f32 mFacing2E8;
     /* 0x2EC */ u8 unk2EC[0xC];
     /* 0x2F8 */ Vec2 mMoveTo; // where a monster is led to (placeholder)
-    /* 0x300 */ Appearance* mModel;
+    /* 0x300 */ AppearanceCCreature* mModel;
     /* 0x304 */ CreatureConditions mConditions;
     /* 0x336 */ s16 mConditionMax; // placeholder
     /* 0x338 */ u8 unk338[0x2E];

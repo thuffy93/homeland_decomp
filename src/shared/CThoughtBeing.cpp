@@ -9,16 +9,6 @@ f32 ReachDistance(CCreature* a, CCreature* b);
 extern CCreature* gLocalPlayer;
 extern CCreature* gSubPlayer; // the second local player (placeholder)
 
-// An NPC's appearance (AppearanceCNpc.cpp); opaque here, since the
-// Appearance declaration in CCreature.h carries the player's layout.
-class AppearanceCNpc {
-public:
-    AppearanceCNpc(CCreature* owner);
-    static void* operator new(unsigned long size);
-
-    u8 unk0[0xBCA0];
-};
-
 // Tells the server that a player came within reach of the creature.
 static inline void SendNear(int id, int playerId) {
     if (NetMsgBegin(0x162)) {
@@ -41,7 +31,7 @@ public:
 };
 
 CThoughtBeing::CThoughtBeing(int id, int a, int b, int c, int d) : CCreature(id, 0x4100, a, b, c, d, 999, 0) {
-    mModel = (Appearance*)new AppearanceCNpc(this);
+    mModel = new AppearanceCNpc(this);
     InitModel(unk2, 0);
     for (int i = 0; i < 2; i++) {
         mNear[i] = 0;

@@ -28,16 +28,6 @@ CCreature* FindCreature(u16 id);
 CControllablePlayer* ControllerOf(CCreature* creature);
 f32 CreatureDistance(CCreature* a, CCreature* b);
 
-// An NPC's appearance (AppearanceCNpc.cpp); opaque here, since the
-// Appearance declaration in CCreature.h carries the player's layout.
-class AppearanceCNpc {
-public:
-    AppearanceCNpc(CCreature* owner);
-    static void* operator new(unsigned long size);
-
-    u8 unk0[0xBCA0];
-};
-
 // A walk over a range of the object table (unk_00BF88).
 struct ObjectRange {
     ObjectRange(void* table, int from, int count);
@@ -120,7 +110,7 @@ void* ActionStateCMonster::operator new(unsigned long size, CMonster* owner) {
 
 CMonster::CMonster(int id, int a, int b, int c, int d, int e, f32 f) : CCreature(id, 0x4020, a, b, c, d, e, 0) {
     m30 = f;
-    mModel = (Appearance*)new AppearanceCNpc(this);
+    mModel = new AppearanceCNpc(this);
     InitModel(unk2, 0);
     mStates.mOwner = this;
     mStates.mState = 0;
@@ -327,7 +317,7 @@ void CMonster::VBC() {
         delete mModel;
         mModel = 0;
     }
-    mModel = (Appearance*)new AppearanceCNpc(this);
+    mModel = new AppearanceCNpc(this);
     if (!mModel) {
         while (true) {
         }
