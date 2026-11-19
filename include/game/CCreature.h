@@ -324,7 +324,7 @@ public:
     /* 0x04B */ u8 unk4B[5];
     /* 0x050 */ f32 mFacing;
     /* 0x054 */ // vtable
-    virtual void V08();
+    virtual ~CCreature();
     virtual void V0C();
     virtual const char* GetName(); // slot 0x10 (placeholder)
     virtual u8 IsFriendOf(CCreature* other); // slot 0x14 (placeholder)
@@ -362,6 +362,22 @@ public:
     virtual void V94();
     virtual void V98();
     virtual void SetControl(int a, int b, int c, int d); // slot 0x9C (placeholder)
+    virtual void VA0();
+    virtual void VA4();
+    virtual void VA8();
+    virtual void VAC();
+    virtual void VB0();
+    virtual void VB4();
+    virtual class SlotArray3* VB8(); // the equipment slots (players only; placeholder)
+    virtual void VBC();
+    virtual void VC0();
+    virtual void VC4();
+    virtual void VC8();
+    virtual void VCC();
+    virtual void VD0() = 0;
+    virtual void VD4();
+    virtual void VD8();
+    virtual void VDC();
     /* 0x058 */ CreatureReaction mReaction;
     /* 0x088 */ CreatureMover mMover;
     /* 0x089 */ u8 unk89[0x19];

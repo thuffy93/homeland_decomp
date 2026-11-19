@@ -66,23 +66,9 @@ public:
     int GetInputMode();    // fn_3_1C30C (placeholder)
     void UseTechnique(int technique, const int* cls, CCreature* target, int arg); // fn_3_1DC68 (placeholder)
 
-    // Player virtuals after CCreature's (slots 0xA0-0x12C). Placeholders.
-    virtual void VA0();
-    virtual void VA4();
-    virtual void VA8();
-    virtual void VAC();
-    virtual void VB0();
-    virtual void VB4();
-    virtual class SlotArray3* VB8(); // the equipment slots (placeholder)
-    virtual void VBC();
-    virtual void VC0();
-    virtual void VC4();
-    virtual void VC8();
-    virtual void VCC();
+    // Player virtuals after CCreature's (slots 0xE0-0x12C), plus the
+    // override of CCreature's pure VD0. Placeholders.
     virtual void VD0();
-    virtual void VD4();
-    virtual void VD8();
-    virtual void VDC();
     virtual void VE0();
     virtual void VE4();
     virtual void VE8();
