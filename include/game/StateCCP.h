@@ -68,7 +68,7 @@ public:
 
     // Player virtuals after CCreature's (slots 0xE0-0x12C), plus the
     // override of CCreature's pure VD0. Placeholders.
-    virtual void VD0();
+    virtual int VD0();
     virtual void VE0();
     virtual void VE4();
     virtual void VE8();
@@ -90,7 +90,6 @@ public:
     virtual void V128();
     virtual u8 IsActing();                                      // slot 0x12C
 
-    /* 0x3B4 */ u8 unk3B4[4];
     /* 0x3B8 */ BindList mBinders; // the creatures binding this player
     /* 0x3FC */ u8 unk3FC[0x15];
     /* 0x411 */ s8 mNoExp; // placeholder

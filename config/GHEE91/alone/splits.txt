@@ -919,14 +919,14 @@ alone/CPlayerNetIDArray.cpp:
 	.bss        start:0x0002B180 end:0x0002B1D8
 
 alone/CSubPlayer.cpp:
-	.text       start:0x00052400 end:0x00052A78
+	.text       start:0x00052400 end:0x00052A84
 	.ctors      start:0x00000228 end:0x0000022C
 	.rodata     start:0x00038FD0 end:0x00038FD8
 	.data       start:0x0000F2B8 end:0x0000F828
 	.bss        start:0x0002B1D8 end:0x0002B258
 
 alone/CThoughtBeing.cpp:
-	.text       start:0x00052A78 end:0x00052DE0
+	.text       start:0x00052A84 end:0x00052DE0
 	.ctors      start:0x0000022C end:0x00000230
 	.rodata     start:0x00038FD8 end:0x00038FE8
 	.data       start:0x0000F828 end:0x0000F968

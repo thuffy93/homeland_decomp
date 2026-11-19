@@ -248,6 +248,10 @@ inline bool operator!=(const Vec2& a, const Vec2& b) {
 // placeholders (slot = vtable offset).
 class CCreature {
 public:
+    CCreature(int id, int flags, int a, int b, int c, int d, int e, int f); // fn_3_1F300 (placeholder args)
+    static void operator delete(void* p);                                   // fn_3_1F8B4
+    void InitModel(int model, int a); // fn_3_21738 (placeholder)
+    void UpdateModel();               // fn_3_217D4 (placeholder)
     void SetModelFlag(u8 value); // byte in the object at +0x300 (fn_3_206A8)
     void ToIdleMotion();         // back to the idle motion (fn_3_22E50)
     Balloon* GetBalloon();       // fn_3_1F8FC
@@ -346,7 +350,7 @@ public:
     virtual void V54();
     virtual void V58();
     virtual void V5C();
-    virtual void V60();
+    virtual int V60();
     virtual u8 IsAlly(CCreature* other) { return 0; } // slot 0x64 (placeholder); inline: a weak copy lands in the first file that calls it
     virtual void V68();
     virtual u8 V6C();
@@ -374,7 +378,7 @@ public:
     virtual void VC4();
     virtual void VC8();
     virtual void VCC();
-    virtual void VD0() = 0;
+    virtual int VD0() = 0;
     virtual void VD4();
     virtual void VD8();
     virtual void VDC();
@@ -404,6 +408,7 @@ public:
     /* 0x398 */ CreatureMotionMachine mMotions;
     /* 0x3AC */ u8 unk3AC[4];
     /* 0x3B0 */ MotionStateCCreature* mReflect; // field reflect running beside the motions (placeholder)
+    /* 0x3B4 */ u8 unk3B4[4];
 };
 
 #endif
