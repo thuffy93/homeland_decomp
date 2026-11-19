@@ -14,8 +14,15 @@ struct PhenomenonResult {
     /* 0x8 */ union {
         int mValue;
         u8 mSuccess;
+        u16 mItem;
+        s8 mBytes[4];
+        f32 mX;
     };
-    /* 0xC */ int mValueC;
+    /* 0xC */ union {
+        int mValueC;
+        f32 mY;
+    };
+    /* 0x10 */ u8 mFailed; // placeholder
 };
 
 // Something that happens to a creature on the host (Phenomenon*.cpp): a
@@ -59,6 +66,15 @@ public:
     }                                      \
     Phenomenon* T::Clone() const {         \
         return new T(*this);               \
+    }
+
+// The same, Clone first.
+#define PHENOMENON_DEFINE_CG(T, id)        \
+    Phenomenon* T::Clone() const {         \
+        return new T(*this);               \
+    }                                      \
+    int T::GetId() {                       \
+        return id;                         \
     }
 
 class PhenomenonHealHpComplete : public Phenomenon {
@@ -152,5 +168,67 @@ PHENOMENON_PARAM_CLASS(PhenomenonTemporarySubInt, PhenomenonTemporarySubParam);
     ParamResult* T::ResultData(PhenomenonResult* out) {       \
         return (ParamResult*)&out->mValue;                    \
     }
+
+// Uses up an item (the backpack's imbibe feat). Placeholder names.
+class PhenomenonImbibeItem : public Phenomenon {
+public:
+    PHENOMENON_DECLARE();
+    /* 0x10 */ u16 mItem;
+};
+
+class PhenomenonDevilVeil : public Phenomenon {
+public:
+    PhenomenonDevilVeil(s16 time, s8 on);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ s16 mTime;
+    /* 0x12 */ s8 mOn;
+};
+
+// Moves the target to its zone's warp point.
+class PhenomenonWarp : public Phenomenon {
+public:
+    PhenomenonWarp();
+    PHENOMENON_DECLARE();
+};
+
+class PhenomenonField : public Phenomenon {
+public:
+    PHENOMENON_DECLARE();
+    /* 0x10 */ u8 mField;
+    /* 0x11 */ u8 mArg1;
+    /* 0x12 */ u8 mArg2;
+};
+
+// Calls a creature of the zone to the caller.
+class PhenomenonCallEnemy : public Phenomenon {
+public:
+    PhenomenonCallEnemy(SCreature* caller, u16 id, s8 near);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ SCreature* mCaller;
+    /* 0x14 */ u16 mCalledId;
+    /* 0x16 */ s8 mNear;
+};
+
+class PhenomenonThroughWall : public Phenomenon {
+public:
+    PhenomenonThroughWall(Vec2* to);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ Vec2 mTo; // __float_min when there is nowhere to go
+};
+
+// Copies one of the target's parameters (0 STR, 1 AGI, 2 INT) to the source.
+class PhenomenonCopyStatus : public Phenomenon {
+public:
+    PhenomenonCopyStatus(int param);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ int mParam;
+};
+
+class PhenomenonSummonSubPlayer : public Phenomenon {
+public:
+    PhenomenonSummonSubPlayer(int item);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ int mItem; // 0x84-0x89
+};
 
 #endif
