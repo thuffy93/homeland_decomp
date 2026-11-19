@@ -11,7 +11,7 @@
 class HostStream {
 public:
     virtual void Unk08();
-    virtual void Unk0C();
+    virtual void WriteU8(u8 value);
     virtual void WriteU16(u16 value);
     virtual void WriteU32(u32 value);
 };
@@ -38,6 +38,10 @@ inline void HostWriteU16(u16 value) {
 #else
     gHostStream->WriteS16(value);
 #endif
+}
+
+inline void HostWriteU8(u8 value) {
+    gHostStream->WriteU8(value);
 }
 
 #endif

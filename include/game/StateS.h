@@ -12,6 +12,8 @@ public:
 
     /* 0x45C */ u8 unk45C[0x4E5 - 0x45C];
     /* 0x4E5 */ u8 mWaitingTurn;
+    /* 0x4E6 */ u8 unk4E6[0x5AC - 0x4E6];
+    /* 0x5AC */ u8 mTurnFlag; // placeholder
 };
 
 // Checks that a creature is a player (type & 0x10; SPlayer.cpp,
@@ -32,6 +34,46 @@ public:
 
     virtual int GetId() { return 0; } // slot 0x14
     virtual u8 V18() { return 0; }    // slot 0x18; inline (weak copy in SCreature)
+};
+
+u8 IsActionBlocked(int value); // unk_010BF8.cpp (as in StateCC.h)
+u8 IsActionLocked(int value);  // fn_2_10EDC (unk_010BF8.cpp; placeholder)
+extern const IdPair gNoIdPair; // placeholder
+
+#ifdef MODULE_SERVER
+// Server-only bookkeeping of acting creatures. Placeholder names.
+struct SActingList {
+    void Remove(u16 id); // fn_4_96A24
+};
+extern SActingList gActingList; // lbl_4_bss_59AB0
+#endif
+
+// The base of the host action states that do something (attack, guard,
+// use an item...): waits for its turn in the zone's queue, acts, then
+// recovers. Phases: 0 waiting, 2 acting, 3 recovering, 4 done, 5 failed.
+// Placeholder names.
+class StateSCreatureDoAction : public ActionStateSCreature {
+public:
+    StateSCreatureDoAction();
+    virtual void Update(SCreature* owner);
+    virtual void Enter(SCreature* owner);
+    virtual void Exit(SCreature* owner);
+    virtual u8 V18();
+    virtual void Start(SCreature* owner);      // slot 0x1C
+    virtual void UpdateAct(SCreature* owner);  // slot 0x20
+    virtual void UpdateRecover(SCreature* owner); // slot 0x24
+    virtual u8 IsBlocked(SCreature* owner);    // slot 0x28
+    virtual void Fail(SCreature* owner);       // slot 0x2C
+    virtual void Act(SCreature* owner) = 0;    // slot 0x30
+    virtual void Finish(SCreature* owner);     // slot 0x34
+    void FaceTarget(SCreature* owner);
+    bool IsTargetGone(SCreature* owner);
+
+    /* 0x04 */ ActionKey mKey;
+    /* 0x10 */ s16 mTimer;
+    /* 0x12 */ s16 mWait;
+    /* 0x14 */ int mPhase;
+    /* 0x18 */ int mMsgMode; // 0: tell the clients about a failure
 };
 
 // Tells the clients that a player left (unk_0A3084.cpp). Placeholder.

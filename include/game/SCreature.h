@@ -63,6 +63,8 @@ struct SCondition {
     void SetField(u8 kind, u8 a, u8 b);               // fn_2_CBE60
     int IsSealed(s16 kind);                           // fn_2_CBC3C (placeholder)
     u16 Seal(u16 letters);                            // fn_2_10F30 (unk_010E38.cpp; placeholder)
+    void Tick(s16* time);                             // fn_2_CB5B4 (placeholder)
+    void TickCB53C();                                 // fn_2_CB53C (placeholder)
 
     s8& Param(int i) {
         if (i < 13 || i > 15) {
@@ -78,11 +80,42 @@ struct SCondition {
     /* 0x53 */ u8 unk53[0x60 - 0x53];
 };
 
+// Who acts and on whom (a host action state's +0x4). Placeholder names.
+struct ActionKey {
+    /* 0x0 */ u16 mActorId;
+    /* 0x2 */ u16 mTargetId; // 0xFFFF: none
+    /* 0x4 */ u8 mData[8];
+};
+
+// A pair of IDs a monster remembers (SMonster+0x486/0x48A). Placeholder.
+struct IdPair {
+    u16 a;
+    u16 b;
+};
+inline bool operator==(const IdPair& x, const IdPair& y) {
+    return x.a == y.a && x.b == y.b;
+}
+
+// The zone's turn queue of actions (SZone+0x2D6D4/0x2D714). Placeholder
+// names.
+struct SActionQueue {
+    void Add(ActionKey* key);                      // fn_2_CA0BC
+    void AddFor(ActionKey* key, IdPair* pair);     // fn_2_CA198
+    u8 IsTurn(ActionKey* key);                     // fn_2_CA2BC
+};
+
 // The zone a host creature is in (SZone.cpp). Placeholder names.
 class SZone {
 public:
     void GetWarpPos(u16 model, Vec2* out); // fn_2_10335C
     SCreature* Find(u16 id);               // fn_2_103EFC
+    void* FindObject(u16 id);              // fn_2_103FA8 (placeholder)
+    void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
+#ifdef MODULE_SERVER
+    SActionQueue* Actions() { return (SActionQueue*)((u8*)this + 0x2D714); }
+#else
+    SActionQueue* Actions() { return (SActionQueue*)((u8*)this + 0x2D6D4); }
+#endif
 
 #ifdef MODULE_SERVER
     /* 0x000 */ u8 unk0[0x518];
@@ -119,6 +152,20 @@ public:
     void Heal(s16 amount, SCreature* by, s16 power); // fn_2_A8754
     void Halt(int a, int b);                  // fn_2_A90B0
     void Kill(SCreature* by, s16 power);      // fn_2_AB4FC
+    // Placeholders used by the action states.
+    void EndTarget(u16 target);               // fn_2_AA640
+    void StartAction();                       // fn_2_AD2A0
+    void ClearB101C();                        // fn_2_B101C
+    void ClearB1058();                        // fn_2_B1058
+    void StopGuard(int a);                    // fn_2_AB2B0
+    void StopState40(int a);                  // fn_2_AB334
+    s8* Pending1();                           // fn_2_B1014
+    void Run1(s8* p);                         // fn_2_B0DA4
+    s8* Pending2();                           // fn_2_B1050
+    void Run2(s8* p);                         // fn_2_B10AC
+    int GetGroup(SCreature** out);            // fn_2_A8C08: the creatures acting with it
+    u8 HasCB4BC();                            // fn_2_CB4BC (SCondition.cpp)
+    void Face(SCreature* target);             // fn_2_AE01C
     // Applies p to this creature (sets its target and source).
     void Receive(Phenomenon* p, PhenomenonResult* out, SCreature* by); // fn_2_ABF94
     void AddExp(int exp);                     // fn_2_AF870
@@ -167,8 +214,8 @@ public:
     virtual void V40();
     virtual CreatureWeapon* GetWeapon(); // slot 0x44
     virtual void V48();
-    virtual void V4C();
-    virtual void V50();
+    virtual int V4C();
+    virtual struct SCreatureStatus* GetStatus(); // slot 0x50
     virtual void V54();
     virtual void V58();
     virtual void V5C();
@@ -193,9 +240,9 @@ public:
     virtual void VA8();
     virtual void VAC();
     virtual void VB0();
-    virtual void VB4();
+    virtual void Act(u16 target, u8* data); // slot 0xB4 (placeholder)
     virtual void VB8();
-    virtual void VBC();
+    virtual void ActFailed(u16 target);     // slot 0xBC (placeholder)
     virtual void VC0();
     virtual void VC4();
     virtual void VC8();
@@ -214,14 +261,43 @@ public:
     virtual void Escape(); // slot 0xFC (placeholder)
     /* 0x058 */ u8 unk58[0x110 - 0x58];
     /* 0x110 */ SZone* mZone;
-    /* 0x114 */ u8 unk114[0x16C - 0x114];
+    /* 0x114 */ u8 unk114[0x154 - 0x114];
+    /* 0x154 */ int m154;
+    /* 0x158 */ u8 unk158[0xC];
+    /* 0x164 */ u8 mActing; // placeholder
+    /* 0x165 */ u8 unk165[7];
     /* 0x16C */ SCondition mParams;
     /* 0x1CC */ u8 unk1CC[0x244 - 0x1CC];
     /* 0x244 */ SStateMachine<ActionStateSCreature> mActionStates;
     /* 0x258 */ SStateMachine<AliveStateSCreature> mAliveStates;
     /* 0x26C */ u8 unk26C[0x458 - 0x26C];
     /* 0x458 */ s16 mNoWarp; // > 0: cannot warp (placeholder)
+    /* 0x45A */ s16 m45A;
 };
+
+// A creature's status block (GetStatus). Placeholder names.
+struct SCreatureStatus {
+    /* 0x0 */ u8 unk0[2];
+    /* 0x2 */ u8 mKind;
+    /* 0x3 */ u8 unk3[3];
+    /* 0x6 */ u8 mRank;
+};
+
+// A monster (SMonster.cpp; type & 0x20). Placeholder names.
+class SMonster : public SCreature {
+public:
+#ifdef MODULE_SERVER
+    /* 0x45C */ u8 unk45C[0x48A - 0x45C];
+#else
+    /* 0x45C */ u8 unk45C[0x486 - 0x45C];
+#endif
+    /* 0x486 / 0x48A */ IdPair mPair;
+    /* 0x48A / 0x48E */ u16 mLastId;
+};
+
+inline SMonster* AsMonster(SCreature* c) {
+    return (c->mType & 0x20) ? (SMonster*)c : 0;
+}
 
 // A fellow (SFellow.cpp). Placeholder.
 class SFellow {
@@ -236,6 +312,13 @@ class SAccountPlayer : public SCreature {
 public:
     void AddMoney(int amount, int a); // fn_2_BF2E0
     int GetMoney();                   // fn_2_BF238
+
+#ifdef MODULE_SERVER
+    /* 0x45C */ u8 unk45C[0x680 - 0x45C];
+#else
+    /* 0x45C */ u8 unk45C[0x65E - 0x45C];
+#endif
+    /* 0x65E / 0x680 */ s16 mBusy; // >= 0: busy (placeholder)
 };
 
 inline SAccountPlayer* AsAccountPlayer(SCreature* c) {
