@@ -25,6 +25,11 @@ inline SPlayer* ToPlayer(SCreature* creature) {
 // TState<SCreature> virtuals are empty. Placeholder names.
 class ActionStateSCreature : public TState<SCreature> {
 public:
+    // Built in the owner's free action-state buffer (unk_0D9EF4.cpp).
+    static void* operator new(u32 size, SCreature* owner);
+    // The current state, which must have the given ID.
+    static ActionStateSCreature* Expect(SStateMachine<ActionStateSCreature>* machine, int id);
+
     virtual int GetId() { return 0; } // slot 0x14
     virtual u8 V18() { return 0; }    // slot 0x18; inline (weak copy in SCreature)
 };

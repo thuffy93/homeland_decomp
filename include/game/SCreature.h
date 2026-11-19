@@ -12,10 +12,43 @@ class SAccountPlayer;
 class Phenomenon;
 struct PhenomenonResult;
 
+class ActionStateSCreature;
+class AliveStateSCreature;
+
+// Runs one kind of a host creature's states (SCreature+0x244: action,
+// +0x258: life). New states are built in whichever of the two buffers the
+// current state is not using. The vtable pointer is at +0x10. Placeholder
+// names.
+template <class S>
+struct SStateMachine {
+    /* 0x00 */ S* mCurrent;
+    /* 0x04 */ SCreature* mOwner;
+    /* 0x08 */ u8* mBufA;
+    /* 0x0C */ u8* mBufB;
+    /* 0x10 */ // vtable
+    virtual S* Current(); // slot 0x08
+
+    // The buffer not in use (size: at most the buffers' size).
+    u8* FreeBuffer(u32 size) {
+        if (size > (u32)(mBufB - mBufA)) {
+            HANG();
+        }
+        if (mCurrent != (S*)mBufA) {
+            return mBufA;
+        }
+        return mBufB;
+    }
+};
+
 // A host creature's life state (SCreature+0x258; AliveStateSCreature*.cpp).
 // Placeholder.
 class AliveStateSCreature {
 public:
+    // Built in the owner's free life-state buffer (unk_0DA074.cpp).
+    static void* operator new(u32 size, SCreature* owner);
+    // The current state, which must have the given ID.
+    static AliveStateSCreature* Expect(SStateMachine<AliveStateSCreature>* machine, int id);
+
     virtual void V08();
     virtual void V0C();
     virtual void V10();
@@ -91,7 +124,7 @@ public:
     void AddExp(int exp);                     // fn_2_AF870
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
 
-    int AliveStateId() { return mAliveState ? mAliveState->GetId() : 0; }
+    int AliveStateId() { return mAliveStates.mCurrent ? mAliveStates.mCurrent->GetId() : 0; }
 
     /* 0x000 */ u16 mId; // network object ID
     /* 0x002 */ u16 unk2;
@@ -183,9 +216,10 @@ public:
     /* 0x110 */ SZone* mZone;
     /* 0x114 */ u8 unk114[0x16C - 0x114];
     /* 0x16C */ SCondition mParams;
-    /* 0x1CC */ u8 unk1CC[0x258 - 0x1CC];
-    /* 0x258 */ AliveStateSCreature* mAliveState;
-    /* 0x25C */ u8 unk25C[0x458 - 0x25C];
+    /* 0x1CC */ u8 unk1CC[0x244 - 0x1CC];
+    /* 0x244 */ SStateMachine<ActionStateSCreature> mActionStates;
+    /* 0x258 */ SStateMachine<AliveStateSCreature> mAliveStates;
+    /* 0x26C */ u8 unk26C[0x458 - 0x26C];
     /* 0x458 */ s16 mNoWarp; // > 0: cannot warp (placeholder)
 };
 
