@@ -71,12 +71,13 @@ struct ActionMove {
 // One target of an action (0x1C bytes); its object ID is at +4.
 class ActionTarget {
 public:
-    ActionTarget();                                // CAbio_3.cpp
+    ActionTarget() { mFlags = 0; unk7 = 0; } // copy in CAbio_3.cpp
     ActionTarget& operator=(const ActionTarget& o); // CCreature.cpp
     void Apply(CCreature* actor, int frame, const ActionParam* param); // CAbio_2.cpp
     void Trigger(CCreature* actor);                                     // fn_3_DA94 (placeholder)
     u8 IsHit();                                                         // fn_3_DA70 (placeholder)
     u16 GetId() const { return mId; }
+    void Read(class mpsStream* stream); // fn_3_D48C (CAbio_2.cpp)
 
     /* 0x00 */ int mKind;
     /* 0x04 */ u16 mId;
@@ -131,6 +132,7 @@ struct ActionTargetArray {
 
 struct ActionTargetList : public ActionTargetArray {
     ActionTargetList& operator=(const ActionTargetList& o);
+    void Add(const ActionTarget& target); // fn_3_26440 (CCreature.cpp)
 };
 
 u8 IsActionBlocked(int value); // unk_010BF8.cpp (fn_3_10C44), placeholder name
