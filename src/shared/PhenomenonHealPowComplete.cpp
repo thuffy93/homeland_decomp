@@ -7,10 +7,4 @@ void PhenomenonHealPowComplete::Apply(PhenomenonResult* out) {
     out->mValue = mTarget->mPower;
 }
 
-int PhenomenonHealPowComplete::GetId() {
-    return 0x16;
-}
-
-Phenomenon* PhenomenonHealPowComplete::Clone() const {
-    return new PhenomenonHealPowComplete(*this);
-}
+PHENOMENON_DEFINE(PhenomenonHealPowComplete, 0x16)

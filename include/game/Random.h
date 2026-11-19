@@ -1,0 +1,20 @@
+#ifndef GAME_RANDOM_H
+#define GAME_RANDOM_H
+
+#include "types.h"
+
+// The game's random number generator (main.dol unk_8001A608.cpp).
+struct Random {
+    u32 s1;
+    u32 s2;
+    u32 s3;
+};
+
+extern "C" {
+extern Random lbl_801ACAA4; // the game's generator
+bool fn_8001A740(Random* r, int percent);   // true with the given chance
+int fn_8001A938(Random* r, int lo, int hi); // lo..hi
+u32 fn_8001A988(Random* r, u32 lo, u32 hi); // lo..hi
+}
+
+#endif

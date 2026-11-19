@@ -10,15 +10,19 @@ struct PhenomenonResult {
     /* 0x0 */ int mType; // the phenomenon's GetId
     /* 0x4 */ u16 mCreatureId;
     /* 0x6 */ u8 mFlags; // 1: no effect; 4: set by ApplyQuiet (placeholders)
-    /* 0x7 */ u8 unk7;
-    /* 0x8 */ int mValue;
+    /* 0x7 */ u8 mDamageResult;
+    /* 0x8 */ union {
+        int mValue;
+        u8 mSuccess;
+    };
     /* 0xC */ int mValueC;
 };
 
 // Something that happens to a creature on the host (Phenomenon*.cpp): a
 // heal, damage, a stat change... Allocated from a cell pool of 0x3C-byte
 // cells (Phenomenon.cpp). Data is declared before the virtuals so the vtable
-// pointer lands at +0xC. Placeholder names.
+// pointer lands at +0xC. Clone is const (the copy loads are scheduled ahead
+// of the stores). Placeholder names.
 class Phenomenon {
 public:
     Phenomenon(s16 power, u8 kind) : mPower(power), mKind(kind) {}
@@ -34,20 +38,60 @@ public:
     /* 0xA */ u8 mKind;
     /* 0xC */ // vtable
 
-    virtual int GetId() = 0;                     // slot 0x08
-    virtual Phenomenon* Clone() const = 0;            // slot 0x0C
-    virtual void Apply(PhenomenonResult* out);   // slot 0x10
-    virtual int V14() { return 0; }              // slot 0x14; inline (weak copy in SCreature)
+    virtual int GetId() = 0;                        // slot 0x08
+    virtual Phenomenon* Clone() const = 0;          // slot 0x0C
+    virtual void Apply(PhenomenonResult* out);      // slot 0x10
+    virtual int V14() { return 0; }                 // slot 0x14; inline (weak copy in SCreature)
     virtual void ApplyAgain(PhenomenonResult* out); // slot 0x18
     virtual void ApplyQuiet(PhenomenonResult* out); // slot 0x1C
-    virtual int V20() { return 0; }              // slot 0x20; inline (weak copy in SCreature)
+    virtual int V20() { return 0; }                 // slot 0x20; inline (weak copy in SCreature)
+};
+
+#define PHENOMENON_DECLARE()               \
+    virtual int GetId();                   \
+    virtual Phenomenon* Clone() const;     \
+    virtual void Apply(PhenomenonResult* out)
+
+// Defines GetId and Clone after Apply (their order in every unit).
+#define PHENOMENON_DEFINE(T, id)           \
+    int T::GetId() {                       \
+        return id;                         \
+    }                                      \
+    Phenomenon* T::Clone() const {         \
+        return new T(*this);               \
+    }
+
+class PhenomenonHealHpComplete : public Phenomenon {
+public:
+    PHENOMENON_DECLARE();
+    /* 0x10 */ s8 mNoHarm; // heal even creatures that healing hurts (placeholder)
+};
+
+class PhenomenonHealHpPowComplete : public Phenomenon {
+public:
+    PHENOMENON_DECLARE();
 };
 
 class PhenomenonHealPowComplete : public Phenomenon {
 public:
-    virtual int GetId();
-    virtual Phenomenon* Clone() const;
-    virtual void Apply(PhenomenonResult* out);
+    PHENOMENON_DECLARE();
+};
+
+class PhenomenonRevival : public Phenomenon {
+public:
+    PHENOMENON_DECLARE();
+    /* 0x10 */ s8 mChance; // percent
+};
+
+class PhenomenonRevivalAbsolute : public Phenomenon {
+public:
+    PHENOMENON_DECLARE();
+};
+
+class PhenomenonRevealForce : public Phenomenon {
+public:
+    PhenomenonRevealForce();
+    PHENOMENON_DECLARE();
 };
 
 #endif

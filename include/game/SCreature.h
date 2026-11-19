@@ -7,6 +7,18 @@
 #define HANG() while (true) {}
 #endif
 
+class SCreature;
+
+// A host creature's life state (SCreature+0x258; AliveStateSCreature*.cpp).
+// Placeholder.
+class AliveStateSCreature {
+public:
+    virtual void V08();
+    virtual void V0C();
+    virtual void V10();
+    virtual int GetId(); // slot 0x14: 2 = dead (placeholder)
+};
+
 // A creature on the host (alone and server; SCreature.cpp). It shares the
 // "Creature" base (fields up to 0x54, vtable at +0x54, the stat getters in
 // Creature_2) with the client's CCreature, which is how that base is named
@@ -21,7 +33,14 @@ public:
 
     // (Creature base)
     void SetPower(int power); // alone fn_2_1E254 (placeholder)
-    u8 IsHpFull();            // alone fn_2_2088C (placeholder)
+    u8 IsUndead();            // alone fn_2_2088C: healing hurts it (placeholder)
+
+    // Host (SCreature.cpp); placeholders.
+    void RestoreHp(SCreature* by, s16 power); // fn_2_A8828: heals to full
+    int Damage(SCreature* by, s16 amount, s16 power, u8* result, u8 show); // fn_2_AB454
+    void Revive(int a, s16 power);            // fn_2_ABC7C
+
+    int AliveStateId() { return mAliveState ? mAliveState->GetId() : 0; }
 
     /* 0x000 */ u16 mId; // network object ID
     /* 0x002 */ u16 unk2;
@@ -31,9 +50,11 @@ public:
     /* 0x010 */ u8 unk10[0xA];
     /* 0x01A */ s16 mPower;
     /* 0x01C */ u8 unk1C[6];
-    /* 0x022 */ u8 mFlags22;
+    /* 0x022 */ u8 mFlags22; // 0x80: cannot be revived (placeholder)
     /* 0x023 */ u8 unk23[0x26];
     /* 0x049 */ s8 mActive49;
+    /* 0x04A */ u8 unk4A[0x258 - 0x4A];
+    /* 0x258 */ AliveStateSCreature* mAliveState;
 };
 
 #endif
