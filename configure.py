@@ -2069,7 +2069,7 @@ config.libs += [
             Object(Matching, "client/MenuWorldFilterStrategy.cpp"),
             Object(Matching, "client/MenuJintoriStatus.cpp", source="shared/MenuJintoriStatus.cpp"),
             Object(Matching, "client/MenuMasterTechListStrategy.cpp", source="shared/MenuMasterTechListStrategy.cpp"),
-            Object(NonMatching, "client/WorldChargeSheet.cpp"),
+            Object(Matching, "client/WorldChargeSheet.cpp"),
             Object(Matching, "client/MenuWorldChargeSheetStrategy.cpp"),
             Object(NonMatching, "client/unk_072470.cpp"),
             Object(NonMatching, "client/unk_072D60.cpp"),

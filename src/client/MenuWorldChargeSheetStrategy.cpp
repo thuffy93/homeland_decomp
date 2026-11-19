@@ -20,7 +20,7 @@ public:
     virtual void SetTag(int i, int tag);
     virtual u16 GetTag(int i);
     void Reset();
-    bool IsDone();
+    u8 IsDone();
 };
 extern WorldChargeSheet gWorldChargeSheet;
 
