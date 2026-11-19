@@ -1,7 +1,8 @@
 // main.dol 0x8000E38C-0x8000F21C: MenuFrameRowCol, a menu window whose items
 // sit in a grid of rows and columns, with a pad-driven cursor.
-// NONMATCHING: DrawCursor (99%) and Draw (99.8%): the cursor/bar positions
-// add mX and mY in a different order (register allocation only).
+// NONMATCHING: Draw (99.8%): the original loads mX before mY for the bar
+// position (register allocation only). Building the positions through
+// constructors with int parameters (MenuPointI, MenuPosI) fixed DrawCursor.
 #include "game/main/Menu.h"
 
 extern "C" {
@@ -40,6 +41,22 @@ static inline const TextColor& WindowColor(const MenuFrame* frame) {
 
 struct MenuPosT : MenuPos {
     MenuPosT(s16 ax, s16 ay) {
+        x = ax;
+        y = ay;
+    }
+};
+
+// A point built in place from int coordinates.
+struct MenuPointI : MenuPoint {
+    MenuPointI(int ax, int ay) {
+        x = ax;
+        y = ay;
+    }
+};
+
+// A position built in place from int coordinates.
+struct MenuPosI : MenuPos {
+    MenuPosI(int ax, int ay) {
         x = ax;
         y = ay;
     }
@@ -217,7 +234,7 @@ void MenuFrameRowCol::DrawCursor() {
     int row;
     int col;
     GetRowCol(&row, &col, mCursor);
-    DrawArrow(MenuSize(mX + 8 + col * (mItemWidth + 16), mY + 8 + mItemHeight * row + (mItemHeight - mFontSize) / 2));
+    DrawArrow(MenuPointI(mX + 8 + col * (mItemWidth + 16), mY + 8 + mItemHeight * row + (mItemHeight - mFontSize) / 2));
 }
 
 void MenuFrameRowCol::Draw() {
@@ -236,7 +253,7 @@ void MenuFrameRowCol::Draw() {
     int col;
     GetRowCol(&row, &col, mCursor);
     if (mCols == 1) {
-        DrawBar(MenuPosT(mX + 8 + (u16)(mFontSize / 2), mY + 8 + mItemHeight * row + (mItemHeight - mFontSize) / 2));
+        DrawBar(MenuPosI(mX + 8 + (u16)(mFontSize / 2), mY + 8 + mItemHeight * row + (mItemHeight - mFontSize) / 2));
         BeginText();
     }
     int h = labs(mBottom - mY);
