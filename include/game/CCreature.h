@@ -246,7 +246,17 @@ inline bool operator!=(const Vec2& a, const Vec2& b) {
 // objects. Only the fields used so far. Data is declared before the
 // virtuals so the vtable pointer lands at +0x54; virtual names are
 // placeholders (slot = vtable offset).
-class CCreature {
+// The name shown over a creature (CCreature+0xA8). Placeholder names.
+struct NameLabel {
+    void SetText(const char* text); // fn_3_B634
+
+    /* 0x000 */ u8 unk0[0x1A4];
+};
+
+// CCreature's base, named by its RTTI; it adds no members here.
+class Creature {};
+
+class CCreature : public Creature {
 public:
     CCreature(int id, int flags, int a, int b, int c, int d, int e, int f); // fn_3_1F300 (placeholder args)
     static void operator delete(void* p);                                   // fn_3_1F8B4
@@ -317,7 +327,8 @@ public:
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
     /* 0x024 */ u8 unk24[4];
     /* 0x028 */ Vec2 mPos;
-    /* 0x030 */ u8 unk30[0xC];
+    /* 0x030 */ f32 m30; // set by the constructor (placeholder)
+    /* 0x034 */ u8 unk34[8];
     /* 0x03C */ s16 mWarpCount; // non-zero while warping (placeholder)
     /* 0x03E */ u8 unk3E[2];
     /* 0x040 */ u8 mBlockLevel; // set by MotionStateCCFeatBlock (1-6)
@@ -387,7 +398,8 @@ public:
     /* 0x089 */ u8 unk89[0x19];
     /* 0x0A2 */ s8 mMoving; // non-zero while the mover runs
     /* 0x0A3 */ u8 mHurt; // set while a damage motion plays (placeholder)
-    /* 0x0A4 */ u8 unkA4[0x1A8];
+    /* 0x0A4 */ u8 unkA4[4];
+    /* 0x0A8 */ NameLabel mLabel; // the name shown over the creature
     /* 0x24C */ FloatText mFloatText;
     /* 0x2E0 */ u8 unk2E0[4];
     /* 0x2E4 */ u16 mBeamNode; // where beams attach (placeholder)
