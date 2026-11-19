@@ -23,7 +23,7 @@ struct CellArrayView {
     s32 mCellSize;
 };
 struct PoolIter {
-    PoolIter() {}
+    PoolIter(void* array, int start, int count, int kind); // CellIters00C77C.cpp
 
     CellArrayView* mArray;
     int unk4;
@@ -33,7 +33,6 @@ struct PoolIter {
 
     void Next();
 };
-PoolIter MakePoolIter(void* array, int start, int count, int flags);
 
 #ifdef MODULE_SERVER
 #define PLAYER_MAX 35
@@ -138,7 +137,7 @@ int WorldFlagB() {
 }
 
 void RefreshActivePlayers() {
-    PoolIter it = MakePoolIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
+    PoolIter it = PoolIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
     for (; it.mIndex < it.mEnd; it.Next()) {
         void* player = it.mArray->mCells + it.mIndex * it.mArray->mCellSize;
         if (PlayerIsActive(player, 0)) {
