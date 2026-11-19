@@ -1,11 +1,9 @@
 // A monster on the client (alone and client): its action states (moving,
 // about to bind, binding, escaping), the players binding it, and the host
 // messages about it. Names are placeholders.
-// NONMATCHING (client; alone not wired up yet): 34/39 functions match.
-// - StartPreBind: the sum's add operands are swapped.
+// NONMATCHING (client; alone not wired up yet): 36/39 functions match.
 // - VB0: the message address loads early.
 // - OnMonsterAttack: &target->mPos is formed later.
-// - OnMonsterHit: small differences.
 // - ToCreature: an extra blr after the hang loop.
 #include "game/StateCMonster.h"
 #include "game/StateCC.h"
@@ -206,8 +204,7 @@ void CMonster::StartPreBind(void* by, const Vec2* to, const f32* angle, u8 slow)
         while (true) {
         }
     }
-    int n = CountPreBinders();
-    if (n + VA0() == 1) {
+    if (VA0() + CountPreBinders() == 1) {
         mMoveTo = *to;
         mMover.Start(this, &mMoveTo, angle, 1, 0, slow ? 0 : 1, 2.0f);
         mStates.Change(new (this) StateCMonsterPreBind);
@@ -335,7 +332,8 @@ struct MonsterMsg {
     /* 0x2 */ u16 mId;
 };
 
-static inline bool PosDiffers(const Vec2& a, const Vec2& b) {
+static inline bool PosDiffers(const Vec2& a, const Vec2* pb) {
+    const Vec2& b = *pb;
     bool differs = false;
     if (a.x != b.x || a.y != b.y) {
         differs = true;
@@ -345,7 +343,11 @@ static inline bool PosDiffers(const Vec2& a, const Vec2& b) {
 
 // Turns the monster toward the target, unless its facing is locked.
 static inline void FaceTo(CCreature* creature, const Vec2* to) {
-    if (PosDiffers(creature->mPos, *to)) {
+    bool differs = false;
+    if (creature->mPos.x != to->x || creature->mPos.y != to->y) {
+        differs = true;
+    }
+    if (differs) {
         f32 angle;
         fn_800087E0(&angle, &creature->mPos, to);
         if (!(creature->mFlags23 & 0x10)) {
@@ -405,7 +407,7 @@ void OnMonsterHit(CMonster* monster, mpsStream* stream) {
     if (!(monster->mFlags23 & 2)) {
         EffectSpec spec = {0x5F5, 0, 0, 1.0f, 4, 1, 1, 3, 0x101, 0};
         EffectCCr* effect = new (4) EffectCCr(&spec, monster);
-        if (effect && !effect->mAlive && effect) {
+        if (effect && !effect->mAlive) {
             delete effect;
         }
     }
