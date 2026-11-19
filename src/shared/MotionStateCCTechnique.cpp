@@ -1,11 +1,20 @@
 // MotionStateCCTechnique: base of the technique motions (feats, spells,
 // ...) (alone and client).
-// NONMATCHING (4/6): the constructor (97%) keeps the switch value in r4
-// and does not reload mTechnique in the default case; Prepare (80%): the
+// NONMATCHING (4/6): the constructor (99.2%) keeps the switch value in r4
+// (the original has it in r3, which the jump-table address then clobbers,
+// so its default case reloads mTechnique; switching on a local, an accessor
+// or the member all give r4); Prepare (80%): the
 // original spills the technique class index to the stack after the bounds
 // check and reloads it for the 0x40 test, indexing the table from
 // &table[0].mFlags (tried by-value, reference and pointer helpers).
 #include "game/StateCC.h"
+
+static inline int TechniqueClassIndex(int id) {
+    if (id < 1 || id >= 0xFB) {
+        HANG();
+    }
+    return gTechniqueInfo[id].mClass;
+}
 
 void TechniqueSpecialBegin(int value, CCreature* creature, int a); // fn_3_5C25C (placeholder)
 int TechniqueSpecialGet();                                         // fn_3_1608
@@ -468,7 +477,7 @@ MotionStateCCTechnique::MotionStateCCTechnique(int technique, const ActionTarget
         }
         break;
     }
-    if ((u32)(GetTechniqueClass(GetTechnique(mTechnique).mClass).mFlags & 3) == 1) {
+    if ((u32)(TechniqueClassFlags(TechniqueClassIndex(mTechnique)) & 3) == 1) {
         mMode = 1;
     }
 }
