@@ -4,6 +4,8 @@
 // waited mDelay frames; -1 waits for a button). A line that times out
 // scrolls up out of the window. A callback can wait for a button press.
 // Names are guesses; the functions the RELs call keep their fn_ names.
+// NONMATCHING: AddLine (epilogue scheduling only: the original keeps
+// `addi r11,r1,32` right before _restgpr_28).
 #include "game/main/Frame.h"
 #include "game/main/Pad.h"
 #include "game/main/Sheet.h"
@@ -128,7 +130,7 @@ inline u8 PadButton11Held(PlayerPad* pad) {
 
 FrameSystemMessage::FrameSystemMessage(s16 lines, u8 flag)
     : Frame(0x46, 0x1AC - lines * 20 + (lines - 1) * 4, 0, 500, lines * 20 + 16, 0) {
-    if (lines > 4) {
+    if ((int)lines > 4) {
         mMaxLines = 4;
     } else {
         mMaxLines = lines;
@@ -415,10 +417,10 @@ void FrameSystemMessage::Draw() {
             TextColor color = fn_8002E7E0(mScrollColor);
             DrawText(16, mScroll - 16, mScrollText, color, 20);
         }
-        s16 k = 0;
+        s16 k;
         s16 index = 0;
         s16 row = 0;
-        for (; k < 5; k++, index++) {
+        for (k = index; k < 5; k++, index++) {
             if (index < 0) {
                 index = 4;
             }
