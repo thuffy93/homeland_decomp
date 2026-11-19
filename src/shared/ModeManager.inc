@@ -82,7 +82,6 @@ void fn_800295EC(int, int, int);
 void fn_800376C0(void);
 int OSGetResetButtonState(void);
 #if defined(MODULE_ALONE)
-void fn_2_1CA10(int, int);
 void fn_2_729CC(void);
 void fn_2_9F1D4(int);
 void fn_2_9F8C0(void);
@@ -94,8 +93,8 @@ void fn_4_5E0FC(void);
 void fn_4_DFCA4(void);
 #endif
 }
-#ifdef MODULE_SERVER
-int FramesSince(int from, int to); // unk_0E0540.cpp
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
+int FramesSince(int from, int to); // the main loop (alone unk_01CA10, server unk_0E0540)
 #endif
 
 #define HANG() while (true) {}
@@ -333,7 +332,7 @@ int GetModeFrameCount() {
 }
 
 void UnkModeFrameFunc(int x) {
-    fn_2_1CA10(x, GetModeFrameCount());
+    FramesSince(x, GetModeFrameCount());
 }
 
 void StartUnkTimer() {
