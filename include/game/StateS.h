@@ -76,6 +76,36 @@ public:
     /* 0x18 */ int mMsgMode; // 0: tell the clients about a failure
 };
 
+s16 VariantB(int id, int kind); // Variants114DA4.cpp (the motion length here)
+
+// Raises the guard. Placeholder names.
+class StateSCreatureGuardStart : public StateSCreatureDoAction {
+public:
+    StateSCreatureGuardStart(SCreature* owner);
+    virtual u8 IsBlocked(SCreature* owner);
+    virtual void Act(SCreature* owner);
+    virtual int GetId();
+};
+
+// Cannot act (the reason is sent to the clients). Placeholder names.
+class StateSCreatureCanNotAction : public StateSCreatureDoAction {
+public:
+    StateSCreatureCanNotAction(SCreature* owner, int reason, u16 target);
+    virtual void Act(SCreature* owner);
+    virtual int GetId();
+    virtual u8 IsBlocked(SCreature* owner);
+    /* 0x1C */ int mReason;
+};
+
+// A monster swinging at nothing (its target is mTarget). Placeholder names.
+class StateSMonsterMissSwing : public StateSCreatureDoAction {
+public:
+    StateSMonsterMissSwing(SCreature* owner, u16 target);
+    virtual void Act(SCreature* owner);
+    virtual int GetId();
+    /* 0x1C */ u16 mTarget;
+};
+
 // Tells the clients that a player left (unk_0A3084.cpp). Placeholder.
 void HostSendEscaped(SPlayer* player); // fn_2_A31D0
 

@@ -167,7 +167,7 @@ void StateSCreatureDoAction::Fail(SCreature* owner) {
 }
 
 void StateSCreatureDoAction::Finish(SCreature* owner) {
-    owner->Act(mKey.mTargetId, mKey.mData);
+    owner->Act(mKey.mTargetId, &mKey.mKind);
 }
 
 void StateSCreatureDoAction::FaceTarget(SCreature* owner) {

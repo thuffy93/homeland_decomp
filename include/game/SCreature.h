@@ -84,7 +84,8 @@ struct SCondition {
 struct ActionKey {
     /* 0x0 */ u16 mActorId;
     /* 0x2 */ u16 mTargetId; // 0xFFFF: none
-    /* 0x4 */ u8 mData[8];
+    /* 0x4 */ int mKind; // what the action is (6: guard)
+    /* 0x8 */ int mArg;
 };
 
 // A pair of IDs a monster remembers (SMonster+0x486/0x48A). Placeholder.
@@ -222,7 +223,7 @@ public:
     virtual void V60();
     virtual void V64();
     virtual void V68();
-    virtual void V6C();
+    virtual u8 CanGuard(); // slot 0x6C (placeholder)
     virtual void V70();
     virtual u8 V74(); // slot 0x74
     virtual u8 V78(); // slot 0x78
@@ -240,7 +241,7 @@ public:
     virtual void VA8();
     virtual void VAC();
     virtual void VB0();
-    virtual void Act(u16 target, u8* data); // slot 0xB4 (placeholder)
+    virtual void Act(u16 target, int* kind); // slot 0xB4 (placeholder)
     virtual void VB8();
     virtual void ActFailed(u16 target);     // slot 0xBC (placeholder)
     virtual void VC0();
