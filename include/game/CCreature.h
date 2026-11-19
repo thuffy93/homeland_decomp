@@ -277,6 +277,35 @@ inline bool operator!=(const Vec2& a, const Vec2& b) {
 // objects. Only the fields used so far. Data is declared before the
 // virtuals so the vtable pointer lands at +0x54; virtual names are
 // placeholders (slot = vtable offset).
+// Base stats of the NPC and monster kinds (unk_00CEE4, unk_00CFC8 /
+// alone unk_00CED4). Placeholder names.
+struct NpcStats {
+    /* 0x00 */ s16 mHp;
+    /* 0x02 */ s16 mMp;
+    /* 0x04 */ u8 mA;
+    /* 0x05 */ u8 mB;
+    /* 0x06 */ u8 mC;
+    /* 0x07 */ u8 unk7[0xE - 7];
+    /* 0x0E */ u8 mBase;
+    /* 0x0F */ u8 mRates[13];
+};
+extern const NpcStats gNpcStats[6]; // kinds 0x21-0x26 (client unk_00CEE4)
+
+struct MonsterStats {
+    /* 0x00 */ u8 unk0[0xC];
+    /* 0x0C */ s16 mHp;
+    /* 0x0E */ s16 mMp;
+    /* 0x10 */ u8 unk10;
+    /* 0x11 */ u8 mA;
+    /* 0x12 */ u8 mB;
+    /* 0x13 */ u8 mC;
+    /* 0x14 */ u8 unk14[0x1A - 0x14];
+    /* 0x1A */ u8 mBase;
+    /* 0x1B */ u8 mRates[13];
+    /* 0x28 */ u8 unk28[0x2C - 0x28];
+};
+extern const MonsterStats gMonsterStats[]; // kinds 0x27-0x147
+
 // Up to as many creatures as the object table holds (CCreature::VA4).
 // Placeholder names.
 #ifdef MODULE_ALONE
