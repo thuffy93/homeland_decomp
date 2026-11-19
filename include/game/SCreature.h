@@ -260,6 +260,7 @@ public:
     virtual void VF4();
     virtual void VF8();
     virtual void Escape(); // slot 0xFC (placeholder)
+    virtual struct SBag* GetBag(); // slot 0x100 (placeholder)
     /* 0x058 */ u8 unk58[0x110 - 0x58];
     /* 0x110 */ SZone* mZone;
     /* 0x114 */ u8 unk114[0x154 - 0x114];
@@ -274,6 +275,17 @@ public:
     /* 0x26C */ u8 unk26C[0x458 - 0x26C];
     /* 0x458 */ s16 mNoWarp; // > 0: cannot warp (placeholder)
     /* 0x45A */ s16 m45A;
+};
+
+// An item held by a host creature. Placeholder names.
+struct SItem {
+    /* 0x0 */ u16 unk0;
+    /* 0x2 */ u16 mId;
+};
+
+// A host creature's items (GetBag). Placeholder names.
+struct SBag {
+    SItem* Find(u16 slot); // fn_2_110C7C
 };
 
 // A creature's status block (GetStatus). Placeholder names.
@@ -311,6 +323,8 @@ SFellow* FellowOf(SCreature* creature); // fn_2_C4B88 (SFellow.cpp; placeholder)
 // An account player's money (SAccountPlayer.cpp). Placeholder names.
 class SAccountPlayer : public SCreature {
 public:
+    void Equip(SItem* item, int a);   // fn_2_B48BC (placeholder)
+    void Unequip(SItem* item, int a); // fn_2_B4A0C (placeholder)
     void AddMoney(int amount, int a); // fn_2_BF2E0
     int GetMoney();                   // fn_2_BF238
 

@@ -106,6 +106,19 @@ public:
     /* 0x1C */ u16 mTarget;
 };
 
+int ItemSubtype(int item); // (as in StateCC.h)
+
+// An account player equipping or taking off an item. Placeholder names.
+class StateSAccountPlayerEquip : public StateSCreatureDoAction {
+public:
+    StateSAccountPlayerEquip(SCreature* owner, u16 slot, u8 equip);
+    virtual u8 IsBlocked(SCreature* owner);
+    virtual void Act(SCreature* owner);
+    virtual int GetId();
+    /* 0x1C */ u16 mSlot;
+    /* 0x1E */ s8 mEquip;
+};
+
 // Tells the clients that a player left (unk_0A3084.cpp). Placeholder.
 void HostSendEscaped(SPlayer* player); // fn_2_A31D0
 
