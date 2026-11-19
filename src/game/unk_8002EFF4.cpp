@@ -440,15 +440,21 @@ extern "C" void fn_8002FCA4(const TexRect& uv, f32 x0, f32 y0, f32 x1, f32 y1, f
 // One textured quad showing the top-left w x h pixels of the rectangle (of
 // a 256x256 texture), cropped rather than scaled.
 extern "C" void fn_8002FD0C(const TexRect* uv, s16 x, s16 y, s16 w, s16 h, s16 z) {
-    s16 tw = 256.0f * (uv->u1 - uv->u0);
-    s16 th = 256.0f * (uv->v1 - uv->v0);
+    s16 tw;
+    s16 th;
+    int x1;
+    int y1;
+    tw = 256.0f * (uv->u1 - uv->u0);
+    th = 256.0f * (uv->v1 - uv->v0);
+    x1 = x + w;
+    y1 = y + h;
     Pos3s16(x, y, z);
     TexCoord2f32(uv->u0, uv->v0);
-    Pos3s16(x + w, y, z);
+    Pos3s16(x1, y, z);
     TexCoord2f32(uv->u0 + w * (uv->u1 - uv->u0) / tw, uv->v0);
-    Pos3s16(x + w, y + h, z);
+    Pos3s16(x1, y1, z);
     TexCoord2f32(uv->u0 + w * (uv->u1 - uv->u0) / tw, uv->v0 + h * (uv->v1 - uv->v0) / th);
-    Pos3s16(x, y + h, z);
+    Pos3s16(x, y1, z);
     TexCoord2f32(uv->u0, uv->v0 + h * (uv->v1 - uv->v0) / th);
 }
 
