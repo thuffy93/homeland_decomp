@@ -1,0 +1,75 @@
+# main.dol game code: status and open problems
+
+This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19, after 16 batches of decompilation. **65.7% of main.dol's code matches** (600 KB of 914 KB), and the whole game is at 27.1%. All the off-the-shelf libraries are imported and matching; see [sdk.md](sdk.md), [musyx.md](musyx.md), [runtime.md](runtime.md) and [code_scope.md](code_scope.md). The batches stopped because the remaining units were costing a lot for little progress: three of the last four batches matched only 1–2 units each.
+
+## Units still NonMatching (34)
+
+### Can never match on this disc
+- `unk_80016B04` (MenuRingYesNo) and `unk_80020B38`: the r3 translation patch overwrote bytes inside their compiler-generated RTTI. MenuRingYesNo is already 100% in code and data. Both would match against a retail GHEJ91 disc.
+
+### Data only
+- `unk_800210A4` and `unk_800215D0`: they hold only orphan `.sdata2` constants.
+
+### Never attempted, or barely started (large)
+- `unk_8002327C`: about 475 KB of `.data` tables, ending with jump tables.
+- `unk_8001BC04`: 18 KB, the chat word list and the soft-keyboard tables.
+- `unk_80036870`: the 14 KB TFH renderer. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known.
+- `unk_800111BC`: about 7.6 KB, three float-heavy functions.
+
+### Near-misses
+These differ only in register allocation or scheduling unless noted.
+
+| Unit | What it is | State |
+|---|---|---|
+| `unk_8002EFF4` | 2D drawing on the GX FIFO | 34/35; fn_8002F674 differs only in temporary registers |
+| `unk_8000C408` | FrameSystemMessage | 12/14; AddLine epilogue scheduling (`addi r11,r1,32` placed earlier in ours) |
+| `unk_800255B4` | memory card driver | 32/33; r30/r31 swap from a hoisted `&sFileInfo.fileNo` |
+| `unk_80015418` | MenuStack | 19/20; prologue order in fn_80015AAC |
+| `unk_8000F21C` | MenuFrameScroll | Input: `row` is CSE'd, so `mLines - 1` gets r3 first |
+| `unk_8000DAF0`, `unk_8000E38C`, `unk_80010248` | MenuFrame, MenuFrameRowCol, MenuFrameWorldCreate | mY is loaded before mX (and the right edge computed before the left). This is register allocation, not evaluation order: a named local for x didn't fix it |
+| `unk_800287C0` | MusyX sound groups, music channels, effect slots | 52/57, regalloc |
+| `unk_80024600` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
+| `unk_8002CBA0` | loading screen | a callee-saved permutation from strength-reduced temporaries |
+| `unk_800317CC` | message log | regalloc in 3 functions |
+| `unk_8002D31C` | Font.cpp | 14/22; mostly regalloc, plus structural differences in fn_8002D9D8, fn_8002DD7C and fn_8002E5A0 |
+| `unk_8002A3E4`, `unk_80007CF4`, `unk_800091C0` | positioned sound, colour lerp, spline point | float register and scheduling differences |
+| TFHFCurveMaterialTexture{Tiling,Offset}{U,V}, TFHFCurveObjectPolygonBlendWeight | f-curve leaves | 99.4–99.8%; the vtable load is scheduled before `mIndex` in ours |
+| `unk_800446DC`, `unk_80045260`, `unk_80046844`, `unk_80048174`, `unk_80049620` | TFH material, transform and polygon substances | the Vfunc18 link-binding loop keeps link fields in compiler temporaries in the original |
+
+## Lessons
+
+The details are in the commit messages (`git log -- src/game include/game/main`).
+
+### How mwcc allocates registers
+Found with `tools/mwcc_debug.sh`:
+- **Coloring order:** named variables first, then temporaries from the highest virtual register down. Values the front end's CSE reused are colored last.
+- **CSE'd values:** a swap involving a CSE'd value needs a source change that stops the CSE. Reordering declarations won't fix it.
+- **Leaf functions:** the first-declared local gets the lowest volatile register.
+
+### Functions emitted at the end of the TU
+Each of these moves a function to the end of the translation unit:
+- an implicit `operator=`;
+- an implicit copy constructor, including copying a Color or a MsgWriter;
+- an inline member of a class template that hasn't been instantiated yet.
+
+Use user-declared special members or macro-generated plain classes instead.
+
+### Pooled-list Find/Erase
+- The iterator must be trivially copyable.
+- `Erase` takes it by value.
+- Removal goes through an inline `bool Remove(const T& v) { return Erase(Find(v)); }`.
+
+See `include/game/main/MenuList.h` and `PoolList.inc`.
+
+### Splits
+- A unit's `.data` runs from the end of the previous unit's vtable to the end of its own.
+- An inline constructor called from a `__sinit` is emitted right after it.
+- `__sinit`-only units go in FORCEFILES (`config/GHEE91/ldscript.lcf`).
+- Unreferenced functions that must survive go in `force_active:` in `config.yml`, because dtk strips the flag from `symbols.txt`.
+
+### Don't trust objdiff alone
+objdiff can show 100% for a function while the DOL still differs, because of weak inline placement. Only the SHA check proves a match.
+
+## Coordination with the REL work
+
+REL code calls many main.dol functions by their `fn_`/`lbl_` names. Before renaming a main.dol symbol, grep `src/` and `include/`. A name shared with the RELs is changed in one commit that renames the symbol and updates the REL sources together (as with `__nw__FUli`, the MenuRing constructor and MemReader).
