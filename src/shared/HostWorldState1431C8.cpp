@@ -1,11 +1,10 @@
 // World-state accessors and two script builtins of the host (alone
 // unk_1431C8, server unk_0D7EF8). The callees are not decompiled yet; all
 // names are placeholders.
-// NONMATCHING: SelectNthLargest (99%): code and frame match, but the
-// stack slots of the returned-value temporaries are in a different order
-// (original, low to high: the Make(1) temp, the four count temps in
-// reverse, then the second loop's value and element temps). Inline
-// helpers, named temps and top-level locals were tried.
+// NONMATCHING: SelectNthLargest (99.9%): code and frame match; the first
+// slot write's value temporaries and the second loop's count temporary
+// sit in swapped stack slots. The slot write goes through an inline (as in
+// CreatureArray14A140.cpp), which fixed the rest.
 #include "types.h"
 
 #define HANG() while (true) {}
@@ -184,6 +183,10 @@ static int CompareDescending(const void* a, const void* b) {
     return -(x != y);
 }
 
+static inline void SetSlotRaw(ScriptObject* obj, int index, int raw) {
+    SetScriptSlot(obj, index, ScriptValue::Make(raw));
+}
+
 static inline int ScriptCount(ScriptObject* obj) {
     return GetScriptSlot(obj, 0).ToInt();
 }
@@ -221,11 +224,11 @@ void SelectNthLargest(void* dstId, void* srcId, int n) {
             }
         }
     }
-    SetScriptSlot(dst, 0, ScriptInt(0));
+    SetSlotRaw(dst, 0, 1);
     if (found) {
         int count = 0;
         for (int i = 0; i < ScriptCount(src); i++) {
-            if (value == ScriptElementInt(src, i)) {
+            if (value == GetScriptElement(src, i).ToInt()) {
                 SetScriptElement(dst, count++, ScriptInt(i));
             }
         }
