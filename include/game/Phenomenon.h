@@ -265,6 +265,45 @@ public:
     PHENOMENON_DECLARE();
 };
 
+// Where a moved creature ended up.
+struct MoveResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ Vec2 mPos;
+    /* 0x10 */ f32 mFacing;
+    /* 0x14 */ u8 mFailed;
+    /* 0x15 */ u8 mReason; // Transfer (placeholder)
+};
+
+// Pushes the target back to mTo, facing away from it.
+class PhenomenonRetreat : public Phenomenon {
+public:
+    PhenomenonRetreat(const Vec2& to);
+    PhenomenonRetreat();
+    PHENOMENON_DECLARE();
+    /* 0x10 */ Vec2 mTo;
+    /* 0x18 */ u8 mValid;
+};
+
+class PhenomenonRedirectCreature : public Phenomenon {
+public:
+    PhenomenonRedirectCreature(const Vec2& to);
+    PhenomenonRedirectCreature();
+    PHENOMENON_DECLARE();
+    /* 0x10 */ Vec2 mTo;
+    /* 0x18 */ u8 mValid;
+};
+
+// Puts the target at mTo, facing mFacing.
+class PhenomenonMoveLocDir : public Phenomenon {
+public:
+    PhenomenonMoveLocDir(const Vec2& to, const f32& facing);
+    PhenomenonMoveLocDir();
+    PHENOMENON_DECLARE();
+    /* 0x10 */ Vec2 mTo;
+    /* 0x18 */ f32 mFacing;
+    /* 0x1C */ u8 mValid;
+};
+
 struct ExchangeLifeResult {
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ u16 mSourceId;

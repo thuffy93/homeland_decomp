@@ -92,11 +92,13 @@ public:
     /* 0x01A */ s16 mPower;
     /* 0x01C */ u8 unk1C[6];
     /* 0x022 */ u8 mFlags22; // 0x80: cannot be revived (placeholder)
-    /* 0x023 */ u8 unk23[5];
+    /* 0x023 */ u8 mFlags23; // 0x10: facing locked
+    /* 0x024 */ u8 unk24[4];
     /* 0x028 */ Vec2 mPos;
     /* 0x030 */ u8 unk30[0x19];
     /* 0x049 */ s8 mActive49;
-    /* 0x04A */ u8 unk4A[0x54 - 0x4A];
+    /* 0x04A */ u8 unk4A[0x50 - 0x4A];
+    /* 0x050 */ f32 mFacing;
     /* 0x054 */ // vtable (Creature's; placeholder names)
     virtual ~SCreature();
     virtual void V0C();
