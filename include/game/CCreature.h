@@ -36,10 +36,12 @@ extern ItemInfo gItemTable[];
 // Model dimensions by model ID (CCreature::unk2), 0x18 bytes each.
 // Placeholder names.
 struct CreatureModelInfo {
-    /* 0x00 */ u8 unk0[0xC];
+    /* 0x00 */ f32 mSpeed;
+    /* 0x04 */ u8 unk4[4];
+    /* 0x08 */ f32 mMass;
     /* 0x0C */ f32 mLength;
     /* 0x10 */ f32 mScale;
-    /* 0x14 */ u8 unk14[4];
+    /* 0x14 */ f32 mSize; // times mScale
 };
 extern const CreatureModelInfo gModelInfo[];
 
