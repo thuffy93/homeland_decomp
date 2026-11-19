@@ -610,17 +610,17 @@ server/EventSPlayerLukiTransform.cpp:
 	.bss        start:0x000500C8 end:0x00050120
 
 server/Phenomenon.cpp:
-	.text       start:0x0003DE30 end:0x0003E0F4
+	.text       start:0x0003DE30 end:0x0003E138
 	.ctors      start:0x00000170 end:0x00000174
 	.rodata     start:0x0001BF48 end:0x0001BF50
-	.data       start:0x00006EF0 end:0x00006F38
+	.data       start:0x00006EF0 end:0x00006F90
 	.bss        start:0x00050120 end:0x00051158
 
 server/PhenomenonAddExp.cpp:
-	.text       start:0x0003E0F4 end:0x0003E43C
+	.text       start:0x0003E138 end:0x0003E43C
 	.ctors      start:0x00000174 end:0x00000178
 	.rodata     start:0x0001BF50 end:0x0001BF68
-	.data       start:0x00006F38 end:0x00006FF0
+	.data       start:0x00006F90 end:0x00006FF0
 	.bss        start:0x00051158 end:0x000511B0
 
 server/PhenomenonAddExpMoney.cpp:
