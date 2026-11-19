@@ -20,10 +20,16 @@ struct CreatureStatus {
 };
 
 // Item table (0x18 bytes per item, by item ID - 1). Placeholder names.
+// One of an item's stat bonuses; kind 14 ends the list.
+struct ItemBonus {
+    /* 0x0 */ int mKind;
+    /* 0x4 */ int mValue;
+};
 struct ItemInfo {
     /* 0x00 */ u8 unk0[3];
     /* 0x03 */ u8 mWeaponKind;
-    /* 0x04 */ u8 unk4[0x14];
+    /* 0x04 */ u8 unk4[0x10];
+    /* 0x14 */ const ItemBonus* mBonuses;
 };
 extern ItemInfo gItemTable[];
 
