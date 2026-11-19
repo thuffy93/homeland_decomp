@@ -35,6 +35,26 @@ struct PlayerData {
 };
 
 // The local player (CControllablePlayer.cpp). Only the fields used so far.
+// One creature binding a player: its object ID and how it binds (1 near,
+// 2 remote). Placeholder names.
+struct BindEntry {
+    /* 0x0 */ u16 mId;
+    /* 0x4 */ int mKind;
+};
+
+struct BindList {
+    /* 0x00 */ BindEntry mItems[8];
+    /* 0x40 */ int mCount;
+
+    const BindEntry& operator[](int i) const {
+        if (i < 0 || i >= mCount) {
+            while (true) {
+            }
+        }
+        return mItems[i];
+    }
+};
+
 class CControllablePlayer : public CCreature {
 public:
     void ReturnToNormal(); // back to StateCCPNormal (fn_3_1C1EC)
@@ -84,7 +104,9 @@ public:
     virtual void V128();
     virtual u8 IsActing();                                      // slot 0x12C
 
-    /* 0x3B4 */ u8 unk3B4[0x5D];
+    /* 0x3B4 */ u8 unk3B4[4];
+    /* 0x3B8 */ BindList mBinders; // the creatures binding this player
+    /* 0x3FC */ u8 unk3FC[0x15];
     /* 0x411 */ s8 mNoExp; // placeholder
     /* 0x412 */ u8 unk412[6];
     /* 0x418 */ PlayerPad mPad;

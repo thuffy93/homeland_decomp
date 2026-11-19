@@ -29,7 +29,6 @@ void StruggleBind(CControllablePlayer* player);             // fn_3_1C488 (place
 // Walks the creatures binding a player (BindCCrIteratorPl.cpp). Placeholder.
 class BindCCrIteratorPl {
 public:
-    BindCCrIteratorPl(CControllablePlayer* player); // fn_3_3883C
     u8 Done();                                      // fn_3_38704
     void Next();                                    // fn_3_38724
     CCreature* Get();                               // fn_3_3880C
@@ -37,6 +36,13 @@ public:
     /* 0x0 */ void* mVtbl;
     /* 0x4 */ CControllablePlayer* mPlayer;
     /* 0x8 */ s8 mIndex;
+    /* 0xC */ int mKind;
+};
+
+// The creatures binding a player from near.
+class NearBindCCrIteratorPl : public BindCCrIteratorPl {
+public:
+    NearBindCCrIteratorPl(CControllablePlayer* player); // fn_3_3883C
 };
 
 class StateCCPBindMenu : public ActionStateCCP {
@@ -130,7 +136,7 @@ void StateCCPBindMenu::Enter(CControllablePlayer* owner) {
     CMyPlayer* me = MyPlayerOrNull(owner);
     if (me) {
         me->mBindersDown = 1;
-        for (BindCCrIteratorPl it(me); !it.Done(); it.Next()) {
+        for (NearBindCCrIteratorPl it(me); !it.Done(); it.Next()) {
             CCreature* binder = it.Get();
             if (binder && binder->mHp > 0) {
                 me->mBindersDown = 0;
