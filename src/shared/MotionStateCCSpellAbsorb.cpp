@@ -3,8 +3,6 @@
 // that gave something, and 24 frames in the total is shown above the
 // caster. Also defines the absorb message and effect helpers shared with
 // MotionStateCCSpellAbsorbReflected.
-// NONMATCHING: TotalAbsorbed: register allocation of the counter, total and
-// index.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -38,7 +36,7 @@ public:
     /* 0x3FC */ int mLastKind;
 };
 
-static int TotalAbsorbed(const ActionTargetList* targets);
+int TotalAbsorbed(const ActionTargetList* targets);
 
 void MotionStateCCSpellAbsorb::Enter(CCreature* owner) {
     Prepare(owner);
@@ -101,22 +99,25 @@ void MotionStateCCSpellAbsorb::Update(CCreature* owner) {
     MotionStateCCMES::Update(owner);
 }
 
-static int TotalAbsorbed(const ActionTargetList* targets) {
+int TotalAbsorbed(const ActionTargetList* targets) {
     int count = targets->mCount;
-    u32 i = 0;
-    int total = 0;
+    const ActionTarget* t;
+    int total;
+    u32 i;
+    total = 0;
+    i = 0;
     for (; i < count; i++) {
         if ((int)i >= count) {
             HANG();
         }
-        const ActionTarget& t = targets->mItems[i];
-        switch (t.mKind) {
+        t = &targets->mItems[i];
+        switch (t->mKind) {
         case 0xA:
             if ((int)i >= count) {
                 HANG();
             }
             {
-                const AbsorbTarget* a = (const AbsorbTarget*)t.mRaw;
+                const AbsorbTarget* a = (const AbsorbTarget*)t->mRaw;
                 if (a->mGave) {
                     total += a->mAmount;
                 }
@@ -127,7 +128,7 @@ static int TotalAbsorbed(const ActionTargetList* targets) {
                 HANG();
             }
             {
-                const AbsorbTarget* a = (const AbsorbTarget*)t.mRaw;
+                const AbsorbTarget* a = (const AbsorbTarget*)t->mRaw;
                 if (a->mGave) {
                     total += a->mAmount;
                 }
