@@ -278,6 +278,10 @@ public:
     static void operator delete(void* p);                                   // fn_3_1F8B4
     void InitModel(int model, int a); // fn_3_21738 (placeholder)
     void UpdateModel();               // fn_3_217D4 (placeholder)
+    // Host-side helpers, in alone and server (placeholders).
+    void SetPower(int power);  // alone fn_2_1E254
+    void AddPower(int amount); // alone fn_2_1E344
+    u8 IsUndead();             // alone fn_2_2088C: healing hurts it
     void SetModelFlag(u8 value); // byte in the object at +0x300 (fn_3_206A8)
     void ToIdleMotion();         // back to the idle motion (fn_3_22E50)
     Balloon* GetBalloon();       // fn_3_1F8FC
