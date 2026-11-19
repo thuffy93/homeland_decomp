@@ -197,6 +197,15 @@ inline TechniqueClass& GetTechniqueClass(int cls) {
     return gTechniqueClass[cls];
 }
 
+// The flags alone, returned by value (the form the item and technique motions
+// use; a reference return addresses the table differently).
+inline u16 TechniqueClassFlags(int cls) {
+    if (cls >= 0x1F) {
+        HANG();
+    }
+    return gTechniqueClass[cls].mFlags;
+}
+
 // A technique motion: picks its motion from the technique ID and, for
 // hitting techniques, starts the hit on the first target
 // (MotionStateCCTechnique.cpp). GetHitFrame's default is defined with

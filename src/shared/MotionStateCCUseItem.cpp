@@ -1,8 +1,6 @@
 // Using an item (alone and client): the motion depends on the item; items
 // of category 4 show a weapon (subtype 0) or a shield (subtype 1) on the
 // user. Base of the special item uses (UseItemBigBrave*).
-// NONMATCHING: the constructor (99.8%): register naming in the technique-class
-// lookup.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -45,7 +43,7 @@ MotionStateCCUseItem::MotionStateCCUseItem(int item, const ActionTargetList* tar
             break;
         }
     }
-    if ((u32)(GetTechniqueClass(gItemKind[mItem].mTechniqueClass).mFlags & 3) == 1) {
+    if ((u32)(TechniqueClassFlags(gItemKind[mItem].mTechniqueClass) & 3) == 1) {
         mMode = 1;
     }
 }
