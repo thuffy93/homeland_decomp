@@ -77,7 +77,7 @@ extern s8 gWorldFlagA;
 extern int gWorldId;
 extern s8 gWorldFlagB;
 extern s8 gWorldFlagC;
-extern u8 gPlayerNetIds[];
+extern u8 gNetObjects[];
 
 static char sNameChar[0x24];
 
@@ -138,7 +138,7 @@ int WorldFlagB() {
 }
 
 void RefreshActivePlayers() {
-    PoolIter it = MakePoolIter(gPlayerNetIds, 0, PLAYER_MAX, 0x8011);
+    PoolIter it = MakePoolIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
     for (; it.mIndex < it.mEnd; it.Next()) {
         void* player = it.mArray->mCells + it.mIndex * it.mArray->mCellSize;
         if (PlayerIsActive(player, 0)) {

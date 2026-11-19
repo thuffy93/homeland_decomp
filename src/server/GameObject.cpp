@@ -94,7 +94,7 @@ public:
 extern "C" {
 extern SSocketMS lbl_4_bss_54548;     // the master-server socket (SNetStartupTask.cpp)
 extern u8 gClientRecords[];          // client records
-extern u8 lbl_4_bss_4F4F0[];          // game objects
+extern u8 gNetObjects[];          // game objects
 extern s8 lbl_4_bss_54520;
 ClientRecord* fn_80019178(void* records, u16 id);
 NetObject* fn_8001983C(void* objects, u16 id);
@@ -1004,7 +1004,7 @@ void GameObject::CallHandler(u16 id, PsMessageEntry* entry, PsReader* kind, Clie
     if (id >= 0x108 && id <= 0x10C) {
         target = client;
     } else if (id >= 0x10D && id <= 0x162) {
-        NetObject* obj = fn_8001983C(lbl_4_bss_4F4F0, *(u16*)msg);
+        NetObject* obj = fn_8001983C(gNetObjects, *(u16*)msg);
         if (!obj) {
             return;
         }
