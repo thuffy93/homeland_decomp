@@ -204,6 +204,15 @@ public:
     /* 0x14 */ int mResist;
 };
 
+// Kills the target outright, resisted by INT (mResist 100000: certain,
+// except for a few creature kinds).
+class PhenomenonDeath : public Phenomenon {
+public:
+    PhenomenonDeath(int resist, s16 power);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ int mResist;
+};
+
 // Uses up an item (the backpack's imbibe feat). Placeholder names.
 class PhenomenonImbibeItem : public Phenomenon {
 public:

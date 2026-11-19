@@ -9,6 +9,8 @@
 
 class SCreature;
 class SAccountPlayer;
+class Phenomenon;
+struct PhenomenonResult;
 
 // A host creature's life state (SCreature+0x258; AliveStateSCreature*.cpp).
 // Placeholder.
@@ -83,6 +85,9 @@ public:
     void SetDevilVeil(u8 on, s16 time);       // fn_2_B013C
     void Heal(s16 amount, SCreature* by, s16 power); // fn_2_A8754
     void Halt(int a, int b);                  // fn_2_A90B0
+    void Kill(SCreature* by, s16 power);      // fn_2_AB4FC
+    // Applies p to this creature (sets its target and source).
+    void Receive(Phenomenon* p, PhenomenonResult* out, SCreature* by); // fn_2_ABF94
     void AddExp(int exp);                     // fn_2_AF870
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
 
