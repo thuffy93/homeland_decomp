@@ -1,8 +1,9 @@
-// A one-call forwarder (server: unk_0D7DF4). Names are placeholders.
+// Reads a cell of the current grid (CurrentGrid11A3EC.cpp) (server: unk_0D7DF4).
+// Names are placeholders.
 #include "types.h"
 
-extern "C" void fn_2_11A45C();
+int CurrentGridCell(int row, int col);
 
-void ForwardUnk1430C4() {
-    fn_2_11A45C();
+int GridCellAt(int row, int col) {
+    return CurrentGridCell(row, col);
 }
