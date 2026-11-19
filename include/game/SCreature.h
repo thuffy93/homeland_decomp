@@ -224,7 +224,7 @@ public:
     virtual void V64();
     virtual void V68();
     virtual u8 CanGuard(); // slot 0x6C (placeholder)
-    virtual void V70();
+    virtual u8 V70();
     virtual u8 V74(); // slot 0x74
     virtual u8 V78(); // slot 0x78
     virtual void V7C();
@@ -261,13 +261,16 @@ public:
     virtual void VF8();
     virtual void Escape(); // slot 0xFC (placeholder)
     virtual struct SBag* GetBag(); // slot 0x100 (placeholder)
-    /* 0x058 */ u8 unk58[0x110 - 0x58];
+    /* 0x058 */ u8 unk58[0xFC - 0x58];
+    /* 0x0FC */ Vec2 mLastPos; // placeholder
+    /* 0x104 */ u8 unk104[0x110 - 0x104];
     /* 0x110 */ SZone* mZone;
     /* 0x114 */ u8 unk114[0x154 - 0x114];
     /* 0x154 */ int m154;
     /* 0x158 */ u8 unk158[0xC];
     /* 0x164 */ u8 mActing; // placeholder
-    /* 0x165 */ u8 unk165[7];
+    /* 0x165 */ s8 m165;
+    /* 0x166 */ u8 unk166[6];
     /* 0x16C */ SCondition mParams;
     /* 0x1CC */ u8 unk1CC[0x244 - 0x1CC];
     /* 0x244 */ SStateMachine<ActionStateSCreature> mActionStates;

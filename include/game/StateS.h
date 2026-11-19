@@ -8,11 +8,14 @@
 class SPlayer : public SCreature {
 public:
     u8 IsTurnWaitDone();  // fn_2_B82A0 (placeholder)
+    void OnIdle();        // fn_2_B85CC (placeholder)
     void EndTurnWait();   // fn_2_B8398 (placeholder)
 
     /* 0x45C */ u8 unk45C[0x4E5 - 0x45C];
     /* 0x4E5 */ u8 mWaitingTurn;
-    /* 0x4E6 */ u8 unk4E6[0x5AC - 0x4E6];
+    /* 0x4E6 */ u8 unk4E6[0x5A2 - 0x4E6];
+    /* 0x5A2 */ s16 mIdleTime; // placeholder
+    /* 0x5A4 */ u8 unk5A4[0x5AC - 0x5A4];
     /* 0x5AC */ u8 mTurnFlag; // placeholder
 };
 
@@ -117,6 +120,15 @@ public:
     virtual int GetId();
     /* 0x1C */ u16 mSlot;
     /* 0x1E */ s8 mEquip;
+};
+
+// Standing still, ready to act. Placeholder names.
+class StateSCreatureNormal : public ActionStateSCreature {
+public:
+    virtual void Update(SCreature* owner);
+    virtual void Enter(SCreature* owner);
+    virtual int GetId();
+    /* 0x4 */ s16 mTimer;
 };
 
 // Tells the clients that a player left (unk_0A3084.cpp). Placeholder.
