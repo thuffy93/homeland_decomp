@@ -204,6 +204,23 @@ int fn_3_1D5C8(CControllablePlayer* player, int choice, MenuRingYesNo* menu);
 int fn_3_1D470(CControllablePlayer* player, Menu* menu, CCreature* target);
 }
 static MenuPoint sYesNoCenter;
+s16 TechniqueCost(CCreature* creature, int technique); // (CAbio.cpp)
+extern const s8 gWeaponTableA[17];
+extern const f32 gWeaponTableB[17];
+extern const f32 gWeaponTableC[17];
+extern const int gWeaponTableD[17];
+extern const f32 gWeaponTableE[17];
+extern "C" {
+u8 fn_3_8614C(CCreature* creature); // the weapon's kind (placeholder)
+u8 fn_3_876C0(CCreature* creature); // (placeholder)
+}
+static inline bool IsSpell(int technique) {
+    bool spell = false;
+    if (technique >= 0xB0 && technique <= 0xF0) {
+        spell = true;
+    }
+    return spell;
+}
 
 // A technique's class, checked.
 static inline int TechniqueClassOf(int id) {
@@ -1262,4 +1279,178 @@ extern "C" int fn_3_1D5C8(CControllablePlayer* player, int choice, MenuRingYesNo
     default:
         return 1;
     }
+}
+
+// Copies the techniques to the menus once the countdown ends.
+extern "C" void fn_3_1D67C(CControllablePlayer* player) {
+    if (player->m4B8 == 0) {
+        player->mTechsShown = player->mTechs;
+        player->m4B8 = -1;
+    }
+    if (player->m4B8 > 0) {
+        player->m4B8--;
+    }
+}
+
+// Whether the player can use a technique now.
+u8 CTechniqueUser::CanUseTechnique(int id) {
+    if (mPower < TechniqueCost(this, id)) {
+        return 0;
+    }
+    if (mReaction.m2 == 3 && !IsSpell(id) && id != 4) {
+        return 0;
+    }
+    if (mReaction.m6 == 10 && id == 4) {
+        return 0;
+    }
+    if (V74() && id != 4) {
+        return 0;
+    }
+    if (mActive49 && id != 4 && id != 0x34) {
+        return 0;
+    }
+    if (mReaction.mKind == 0x10 && id != 4 && (u32)(id - 0x3F) > 1) {
+        return 0;
+    }
+    if (mReaction.mKind == 0x11 && ((u32)(id - 0x37) <= 1 || id == 0x39)) {
+        return 0;
+    }
+    if (GetTechnique(id).mClass == 4 && !V6C()) {
+        return 0;
+    }
+    switch (id) {
+    case 2:
+    case 0x37:
+    case 0x38:
+    case 0x3A:
+    case 0x3B:
+    case 0x3E:
+    case 0xE2: {
+        u8 held = 0;
+        if (V74() || V78()) {
+            held = 1;
+        }
+        if (held) {
+            return 0;
+        }
+        break;
+    }
+    case 0x39: {
+        u8 held = 0;
+        if (V74() || V78()) {
+            held = 1;
+        }
+        if (held) {
+            return 0;
+        }
+        if (V6C()) {
+            return 0;
+        }
+        break;
+    }
+    case 0x3F:
+    case 0x40:
+        if (mReaction.mKind == 0x21) {
+            return 0;
+        }
+        break;
+    case 0x31:
+    case 0x9F:
+        if (mReaction.mC == 0x21) {
+            return 0;
+        }
+        break;
+    case 0x29:
+    case 0x2A:
+    case 0xAA:
+        if (!fn_3_876C0(this)) {
+            return 0;
+        }
+        break;
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    case 0x17:
+    case 0xA3:
+        if (!V6C()) {
+            return 0;
+        }
+        break;
+    case 0xC:
+    case 0x9D:
+        if (V6C()) {
+            return 0;
+        }
+        break;
+    case 0x34:
+    case 0xA0:
+        if (!mActive49 && gWeaponTableA[fn_3_8614C(this)] == -1) {
+            return 0;
+        }
+        break;
+    case 0x33:
+        if (-1.0f == gWeaponTableC[fn_3_8614C(this)]) {
+            return 0;
+        }
+        break;
+    case 0x32:
+        if (-1.0f == gWeaponTableB[fn_3_8614C(this)]) {
+            return 0;
+        }
+        break;
+    case 0x36:
+        if (gWeaponTableD[fn_3_8614C(this)] == -1) {
+            return 0;
+        }
+        break;
+    case 0x35:
+        if (-1.0f == gWeaponTableE[fn_3_8614C(this)]) {
+            return 0;
+        }
+        break;
+    case 0xE0:
+    case 0xE1:
+        if (V6C()) {
+            return 0;
+        }
+        break;
+    case 0x41:
+    case 0xA5:
+        if (mReaction.m3 == 5) {
+            return 0;
+        }
+        break;
+    case 0x43:
+    case 0xA6:
+        if (mReaction.m3 != 5) {
+            return 0;
+        }
+        break;
+    }
+    return 1;
+}
+
+// Asks the host to use a technique (message 0x14B).
+void CControllablePlayer::UseTechnique(int technique, const int* cls, CCreature* target, int arg) {
+    if ((gTechniqueClass[*cls].mFlags & 3) == 1 && !target) {
+        while (true) {
+        }
+    }
+    u16 targetId = 0xFFFF;
+    if (target) {
+        targetId = target->mId;
+    }
+    u16 id = mId;
+    u16 kind = *cls;
+    if (NetMsgBegin(0x14B)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteU8(technique);
+        NetMsgWriteU16(kind);
+        NetMsgWriteU16(targetId);
+        NetMsgWriteU32(arg);
+        NetMsgEnd();
+    }
+    ChangeState(this, new (this) StateCCPWaitMessage);
 }

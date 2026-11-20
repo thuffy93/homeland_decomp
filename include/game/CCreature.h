@@ -360,9 +360,15 @@ class CreatureReaction {
 public:
     void Play(int id, int flag);
 
-    /* 0x00 */ u8 unk0[0xB];
+    /* 0x00 */ u8 unk0[2];
+    /* 0x02 */ u8 m2; // 3: bound tight (placeholder)
+    /* 0x03 */ u8 m3; // placeholder
+    /* 0x04 */ u8 unk4[2];
+    /* 0x06 */ u8 m6; // placeholder
+    /* 0x07 */ u8 unk7[4];
     /* 0x0B */ u8 mKind; // placeholder
-    /* 0x0C */ u8 unkC[0x24];
+    /* 0x0C */ u8 mC;    // placeholder
+    /* 0x0D */ u8 unkD[0x23];
 };
 
 // The creature's active status conditions (creature+0x304). Placeholder
