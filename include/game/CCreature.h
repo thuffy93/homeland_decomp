@@ -435,7 +435,8 @@ struct NpcStats {
 extern const NpcStats gNpcStats[6]; // kinds 0x21-0x26 (client unk_00CEE4)
 
 struct MonsterStats {
-    /* 0x00 */ u8 unk0[0xC];
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ int mMoney; // the money it carries
     /* 0x0C */ s16 mHp;
     /* 0x0E */ s16 mMp;
     /* 0x10 */ u8 unk10;
