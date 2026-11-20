@@ -1833,6 +1833,14 @@ extern "C" void fn_3_220CC(CCreature* c, int technique, const ActionTargetList* 
     }
 }
 
+template <>
+void TState<CCreature>::Enter(CCreature* owner) {
+}
+
+template <>
+void TState<CCreature>::Exit(CCreature* owner) {
+}
+
 void CCreature::ChangeMotion(MotionStateCCreature* state) {
     mMotions.Change(state);
 }
@@ -2080,4 +2088,230 @@ extern "C" void fn_3_2360C(CCreature* c) {
         PF(c, f32, 0x2EC) = 31.415928f;
         PF(c, f32, 0x2F0) = 31.415928f;
     }
+}
+
+// Intersects the arcs [a0, a1] and [b0, b1] (either may be none).
+extern "C" void fn_3_2385C(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f32 b0, f32 b1) {
+    if (31.415928f == a0 || 31.415928f == a1) {
+        *lo = b0;
+        *hi = b1;
+        return;
+    }
+    if (31.415928f == b0 || 31.415928f == b1) {
+        *lo = a0;
+        *hi = a1;
+        return;
+    }
+    if (a0 > a1) {
+        a1 += 6.2831855f;
+    }
+    if (b0 > b1) {
+        b1 += 6.2831855f;
+    }
+    if (a1 < b0) {
+        a0 += 6.2831855f;
+        a1 += 6.2831855f;
+    } else if (b1 < a0) {
+        b0 += 6.2831855f;
+        b1 += 6.2831855f;
+    }
+    *lo = a0 >= b0 ? a0 : b0;
+    *hi = a1 <= b1 ? a1 : b1;
+    if (*lo > *hi) {
+        *hi = 31.415928f;
+        *lo = 31.415928f;
+        return;
+    }
+    *lo = WrapAngle(*lo);
+    *hi = WrapAngle(*hi);
+}
+
+extern "C" void fn_3_83E94();
+
+// After letting go: the chain it leads drops its model flag.
+extern "C" void fn_3_239A4(CCreature* c, u8 held, u8 holding) {
+    if (held) {
+        if (c->V74()) {
+            while (true) {
+            }
+        }
+        PointerSlot it;
+        it.Set(c);
+        while (it.mPtr) {
+            CCreature* m = (CCreature*)it.Get();
+            if (m->mMoving) {
+                m->unkA4[0] = 0;
+            } else {
+                m->SetModelFlag(0);
+            }
+            ((CreatureRef*)&it)->Refresh();
+        }
+    }
+    fn_3_83E94();
+}
+
+// Whether the camera may move for the creature (not in some areas).
+u8 CanControlCamera(CCreature* c) {
+    int area = *(int*)((u8*)c->GetCamera() + 0x104);
+    if (area == 4 || area == 0x22 || area == 0x5C || area == 0xE9) {
+        return 0;
+    }
+    return 1;
+}
+
+static inline u8 IsGolemAce(u16 kind) {
+    u8 is = 0;
+    if (kind == 0x10E || kind == 0x10F) {
+        is = 1;
+    }
+    return is;
+}
+
+extern CCreature* gSubPlayer;
+extern "C" {
+s16 fn_3_5B0BC(int motion, u16 kind); // the attack camera's frames (placeholder)
+int fn_3_5B0E4(int motion, u16 kind);
+int fn_3_5B10C(int motion, u16 kind);
+int fn_3_5B134(int motion, u16 kind);
+void fn_80008F8C(Vec3* pos, const f32* angle, f32 distance); // move along an angle
+void fn_3_9DBD4(void* view, CCreature* c, const Vec3* eye, const Vec3* at, int frames, int length, int a, int b,
+                f32 yaw, int d); // starts an attack camera (placeholder)
+}
+int MotionLength(int motion, u16 kind);
+
+// An attack's camera, for the local player's (or its ally's) attacks.
+void CCreature::StartAttack(int motion, CCreature* target) {
+    s16 frames = fn_3_5B0BC(motion, unk2);
+    if (!CanControlCamera(this)) {
+        return;
+    }
+    if (IsGolemAce(unk2)) {
+        return;
+    }
+    if (target && IsGolemAce(target->unk2)) {
+        return;
+    }
+    if (frames <= 0 || gSubPlayer) {
+        return;
+    }
+    u8 bound = 0;
+    if (V74() || V78()) {
+        bound = 1;
+    }
+    if (bound) {
+        return;
+    }
+    if (V6C() && VA0() != 1) {
+        return;
+    }
+    u8 show = 0;
+    if (mType == 0x4011) {
+        show = 1;
+    } else if (IsAlly(gLocalPlayer) && gLocalPlayer->VA0() == 1) {
+        show = 1;
+    }
+    if (!show) {
+        return;
+    }
+    Vec3 eye;
+    fn_80008E84(&eye, &mPos);
+    Vec3 at;
+    fn_80008E84(&at, &mPos);
+    f32 facing = mFacing;
+    f32 yaw = 6.2831855f - facing;
+    f32 dist = mRadius * 1.5f;
+    if (!V6C()) {
+        fn_80008F8C(&eye, &facing, dist);
+        yaw += 0.34906587f;
+        f32 back = NormalizeAngle(3.1415927f + facing);
+        fn_80008F8C(&at, &back, 1.5f * dist);
+    } else {
+        fn_80008F8C(&eye, &facing, dist);
+        if (facing < 3.1415927f) {
+            yaw += 0.7853982f;
+        } else {
+            yaw -= 0.7853982f;
+        }
+    }
+    yaw = NormalizeAngle(yaw);
+    eye.y = 2.0f + GroundY();
+    f32 back = NormalizeAngle(3.1415927f + facing);
+    fn_80008F8C(&at, &back, 1.5f * dist);
+    at.y = GroundY();
+    int d = fn_3_5B134(motion, unk2);
+    int b = fn_3_5B10C(motion, unk2);
+    int a = fn_3_5B0E4(motion, unk2);
+    int length = MotionLength(motion, unk2);
+    fn_3_9DBD4((u8*)gLocalPlayer + 0x72C, this, &eye, &at, frames, length, a, b, yaw, d);
+}
+
+Camera* CCreature::GetCamera() {
+    return &gCamera;
+}
+
+extern "C" {
+void fn_3_1FC20(CCreature* c);
+void fn_3_24408(CCreature* c);
+void fn_3_37FF4(CreatureMover* mover, CCreature* c); // per frame (placeholder)
+void fn_3_3D6B0(void* p);
+void fn_800398CC(f32 sight); // (main.dol, placeholder)
+void fn_3_21004(CCreature* c);
+void fn_3_20B18(CCreature* c);
+}
+
+// Per frame: stats, moving, motions, facing, blinking, the local
+// player's sight, and the hidden flags.
+void CCreature::VDC() {
+    fn_3_1FC20(this);
+    fn_3_1FFE4(this);
+    fn_3_24408(this);
+    fn_3_37FF4(&mMover, this);
+    if (!mMoving) {
+        unk368 = 0;
+    }
+    fn_3_3D6B0(m3AC);
+    if (mMotions.mCurrent) {
+        mMotions.mCurrent->Update(mMotions.mOwner);
+    }
+    if (mReflect) {
+        mReflect->Update(this);
+    }
+    fn_3_21004(this);
+    fn_3_20B18(this);
+    if (unk387[0]) {
+        unk387[0]--;
+    }
+    if (mType == 0x4011) {
+        f32 step = CF(f32, 0x38C);
+        if (step != 0.0f) {
+            CF(f32, 0x388) += step;
+            if (CF(f32, 0x388) <= 0.0f) {
+                CF(f32, 0x388) = 0.0f;
+                CF(f32, 0x38C) = 0.0f;
+            } else if (CF(f32, 0x388) >= 1.0f) {
+                CF(f32, 0x388) = 1.0f;
+                CF(f32, 0x38C) = 0.0f;
+            }
+        }
+        fn_800398CC(CF(f32, 0x388));
+    }
+    if (mFlags21 & 0x10) {
+        mFlags36D |= 2;
+    } else {
+        mFlags36D &= ~2;
+    }
+    if (mFlags21 & 0x20) {
+        mFlags36D |= 4;
+    } else {
+        mFlags36D &= ~4;
+    }
+    if (mFlags21 & 0x40) {
+        mFlags36D |= 8;
+    } else {
+        mFlags36D &= ~8;
+    }
+}
+
+template <>
+void TState<CCreature>::Update(CCreature* owner) {
 }
