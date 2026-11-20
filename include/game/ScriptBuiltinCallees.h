@@ -714,10 +714,10 @@ u32 Find__5SZoneFUs(void*, u16);
 #define SBC_103EFC Find__5SZoneFUs
 int SetFlag538__5SZoneFv(void*);
 #define SBC_104260 SetFlag538__5SZoneFv
-int fn_4_5AE98(int, u16, u8, int);
-#define SBC_1044B8 fn_4_5AE98
-int fn_4_5AF54(int);
-#define SBC_104550 fn_4_5AF54
+int Send282__5SZoneFUsii(int, u16, u8, int);
+#define SBC_1044B8 Send282__5SZoneFUsii
+int Send283__5SZoneFv(int);
+#define SBC_104550 Send283__5SZoneFv
 int Obj4E0B04__5SZoneFv(int, int, int);
 #define SBC_104744 Obj4E0B04__5SZoneFv
 int fn_4_5B16C(int, int, int);
@@ -3651,10 +3651,10 @@ u32 Find__5SZoneFUs(void*, u16);
 #define SBC_103EFC Find__5SZoneFUs
 int SetFlag538__5SZoneFv(void*);
 #define SBC_104260 SetFlag538__5SZoneFv
-int fn_2_1044B8(int, u16, u8, int);
-#define SBC_1044B8 fn_2_1044B8
-int fn_2_104550(int);
-#define SBC_104550 fn_2_104550
+int Send282__5SZoneFUsii(int, u16, u8, int);
+#define SBC_1044B8 Send282__5SZoneFUsii
+int Send283__5SZoneFv(int);
+#define SBC_104550 Send283__5SZoneFv
 int Obj4E0B04__5SZoneFv(int, int, int);
 #define SBC_104744 Obj4E0B04__5SZoneFv
 int fn_2_104768(int, int, int);

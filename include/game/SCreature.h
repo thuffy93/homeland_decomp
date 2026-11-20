@@ -203,6 +203,25 @@ public:
     void SetFlag538();
     void Obj4E0B04();
     u8 HasEvent();
+    // Batch 13 (placeholders).
+    bool CanSleep();                      // fn_2_10412C: no player in it, not locked
+    void Sleep();                         // fn_2_1041BC: mState = kStateSleeping
+    void PlacePlayers(SCreature** creatures, int count); // fn_2_10426C: onPlacePlayers
+    // Players entering: the zone script `name`, or the jailbreak capture.
+    void EnterPlayers(SCreature** creatures, int count, int arg, u8 script, const char* name); // fn_2_104310
+    void LeaveHero(SCreature* hero);      // fn_2_10443C: onLeaveHero
+    void Send282(u16 a, int b, int c);    // fn_2_1044B8 (message 0x282)
+    void Send283();                       // fn_2_104550 (message 0x283)
+    void GenEvent(SCreature* by, u16 kind, u8 own); // fn_2_104598: onGenEvent
+
+    // mState values.
+    enum {
+        kStateNew = 0,      // just built
+        kStateLoading = 1,  // Load: the zone's files are loading
+        kStateLoaded = 2,   // OnDiscLoaded
+        kStateRunning = 3,  // Start: the zone (and its script) runs
+        kStateSleeping = 4, // Sleep: stopped while no player is in it
+    };
 
     // The zone's script instance and threads (placeholders).
 #ifdef MODULE_SERVER
@@ -234,7 +253,7 @@ public:
 #else
     /* 0x000 */ u8 unk0[0x4D0];
 #endif
-    /* 0x4D0 / 0x510 */ int mState; // 0: new, 1: loading, 2: disc loaded (placeholder)
+    /* 0x4D0 / 0x510 */ int mState; // kState* (placeholder names)
     /* 0x4D4 / 0x514 */ int unk4D4;
     /* 0x4D8 / 0x518 */ int mFrames; // frames this tick (placeholder)
     /* 0x4DC / 0x51C */ u32 mFrameStart; // GetModeFrameCount at ResetFrames
