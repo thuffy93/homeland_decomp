@@ -4,6 +4,9 @@
 // are at 73-99.9%. Most misses are the binder list walks. The .data can't
 // match: this unit emits a weak __vt__15BindCCrIterator that the linker
 // dropped (it kept the copy at 0x7894), shifting what follows.
+#ifdef MODULE_ALONE
+#include "alone/CPlayer.h"
+#endif
 #include "game/StateCCP.h"
 #include "game/StateCMonster.h"
 #include "game/Camera.h"

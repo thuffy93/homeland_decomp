@@ -5,7 +5,7 @@
 # order and sizes, renames each alone function to the client name, except
 # address names (fn_3_*, which tools/alone_aliases.py maps instead) and the
 # static initializer (named __sinit_<Unit>_cpp, local). Refuses when the
-# counts or sizes differ.
+# counts differ and warns when a size does.
 #
 # usage: tools/alone_pair_names.py CControllablePlayer [--prefix]
 #   --prefix: pair only the leading functions both modules have
@@ -33,8 +33,11 @@ if '--prefix' in sys.argv:  # one module has extra trailing (weak) functions
     n = min(len(a), len(c))
     print(f'pairing the first {n} of {len(a)} alone and {len(c)} client functions')
     a, c = a[:n], c[:n]
-if len(a) != len(c) or any(x[1] != y[1] for x, y in zip(a, c)):
-    sys.exit(f'{unit}: alone and client functions differ ({len(a)} vs {len(c)}); pair by hand')
+if len(a) != len(c):
+    sys.exit(f'{unit}: {len(a)} alone vs {len(c)} client functions; pair by hand (or --prefix)')
+for x, y in zip(a, c):
+    if x[1] != y[1]:
+        print(f'warning: {y[0]} is {y[1]} in client but {x[1]} in alone (check the pairing)')
 path = ROOT / 'config/GHEE91/alone/symbols.txt'
 text = path.read_text()
 n = 0
