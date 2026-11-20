@@ -21,7 +21,7 @@ public:
     virtual void V168();
     virtual SCreature* GetHandsLeader(); // slot 0x16C (placeholder)
 
-    /* 0x45C */ u8 unk45C[0x4E5 - 0x45C];
+    /* 0x47C */ u8 unk47C[0x4E5 - 0x47C];
     /* 0x4E5 */ u8 mWaitingTurn;
     /* 0x4E6 */ u8 unk4E6[0x500 - 0x4E6];
     /* 0x500 */ SCreature* mLeader; // placeholder

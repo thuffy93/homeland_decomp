@@ -79,7 +79,7 @@ struct SCondition {
     /* 0x22 */ s8 mParams[3]; // STR, AGI, INT
     /* 0x25 */ u8 unk25[0x52 - 0x25];
     /* 0x52 */ u8 mField; // placeholder
-    /* 0x53 */ u8 unk53[0x60 - 0x53];
+    /* 0x53 */ u8 unk53;
 };
 
 // Who acts and on whom (a host action state's +0x4). Placeholder names.
@@ -438,24 +438,60 @@ public:
     virtual void V14C(); // slot 0x14C: an event ended (placeholder)
     virtual u8 V150();   // slot 0x150 (placeholder)
     virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
-    /* 0x058 */ u8 unk58[0xFC - 0x58];
+    // The layout below comes from the constructor (alone fn_2_A7E10), which
+    // is the same in alone and the server. SCreature is 0x47C bytes; the
+    // subclasses' fields start there.
+    /* 0x058 */ u8 unk58[0x60 - 0x58];
+    /* 0x060 */ u8 mScriptObj[0xFC - 0x60]; // the script instance (ScriptSelf; built by fn_2_11E9A8)
     /* 0x0FC */ Vec2 mLastPos; // placeholder
-    /* 0x104 */ u8 unk104[0x110 - 0x104];
+    /* 0x104 */ u8 unk104[0x10C - 0x104];
+    /* 0x10C */ u16 m10C;
+    /* 0x10E */ u8 unk10E[2];
     /* 0x110 */ SZone* mZone;
-    /* 0x114 */ u8 unk114[0x154 - 0x114];
+    /* 0x114 */ int m114; // -1 at first
+    /* 0x118 */ u8 unk118[0x154 - 0x118];
     /* 0x154 */ int m154;
-    /* 0x158 */ u8 unk158[0xC];
+    /* 0x158 */ u16 m158[2]; // 0xFFFF at first
+    /* 0x15C */ u16 m15C;
+    /* 0x15E */ u16 m15E;
+    /* 0x160 */ u8 m160;  // 0x3F at first
+    /* 0x161 */ s8 m161;  // -1 at first
+    /* 0x162 */ u8 m162;
+    /* 0x163 */ u8 m163;
     /* 0x164 */ u8 mActing; // placeholder
     /* 0x165 */ s8 m165;
     /* 0x166 */ s16 m166; // set to -60 by meditation (placeholder)
-    /* 0x168 */ u8 unk168[4];
-    /* 0x16C */ SCondition mParams;
-    /* 0x1CC */ u8 unk1CC[0x244 - 0x1CC];
+    /* 0x168 */ u8 m168;  // 1 at first
+    /* 0x169 */ u8 m169;
+    /* 0x16A */ u8 m16A;
+    /* 0x16B */ u8 unk16B;
+    /* 0x16C */ SCondition mParams; // built by fn_2_CB340(this+0x16C, owner)
+    /* 0x1C0 */ u8 m1C0[0x244 - 0x1C0]; // built by fn_2_CA990(this+0x1C0, owner)
     /* 0x244 */ SStateMachine<ActionStateSCreature> mActionStates;
     /* 0x258 */ SStateMachine<AliveStateSCreature> mAliveStates;
-    /* 0x26C */ u8 unk26C[0x458 - 0x26C];
+    /* 0x26C */ MoveAlgorithm* mMove; // (a TState2 machine: +0x270 owner)
+    /* 0x270 */ SCreature* mMoveOwner;
+    /* 0x274 */ u8 unk274[0x394 - 0x274];
+    /* 0x394 */ Vec2 mTrail[3]; // the last positions (all mPos at first)
+    /* 0x3AC */ int m3AC;
+    /* 0x3B0 */ u8 unk3B0[4];
+    /* 0x3B4 */ int m3B4;
+    /* 0x3B8 */ u8 unk3B8[0x3FC - 0x3B8];
+    /* 0x3FC */ int m3FC[7];
+    /* 0x418 */ u8 m418[8];
+    /* 0x420 */ int m420;
+    /* 0x424 */ u8 m424[2][0x14]; // two 0x14-byte entries (ctor fn_2_A8130, dtor fn_2_A80E8)
+    /* 0x44C */ int m44C;   // 4 at first
+    /* 0x450 */ u8* m450;   // this+0x418 at first
+    /* 0x454 */ u8 m454;
+    /* 0x455 */ u8 unk455[3];
     /* 0x458 */ s16 mNoWarp; // > 0: cannot warp (placeholder)
     /* 0x45A */ s16 m45A;
+    /* 0x45C */ int m45C;
+    /* 0x460 */ ZoneJump mZoneJump; // GetZoneJump; mId 0xFFFF: none
+    /* 0x474 */ u16 m474; // 0xFFFF at first
+    /* 0x476 */ u8 unk476[2];
+    /* 0x478 */ int m478;
 };
 
 // What a host creature has equipped (GetEquipSlots). Placeholder names.
@@ -491,9 +527,9 @@ class SMonster : public SCreature {
 public:
     bool CanBeVeiled(); // fn_2_C7B60: flag 0x40 at +0x23 clear (placeholder)
 #ifdef MODULE_SERVER
-    /* 0x45C */ u8 unk45C[0x48A - 0x45C];
+    /* 0x47C */ u8 unk47C[0x48A - 0x47C];
 #else
-    /* 0x45C */ u8 unk45C[0x486 - 0x45C];
+    /* 0x47C */ u8 unk47C[0x486 - 0x47C];
 #endif
     /* 0x486 / 0x48A */ IdPair mPair;
     /* 0x48A / 0x48E */ u16 mLastId;
@@ -531,7 +567,7 @@ public:
     // Moves the player to a map at a position (placeholder).
     void WarpTo(int map, int a, int b, Vec2* pos, f32* angle); // fn_2_BF710
 
-    /* 0x45C */ u8 unk45C[0x4E4 - 0x45C];
+    /* 0x47C */ u8 unk47C[0x4E4 - 0x47C];
     /* 0x4E4 */ s8 mHandsReady; // set by a hands request (placeholder)
     /* 0x4E5 */ u8 unk4E5[0x4EC - 0x4E5];
     /* 0x4EC */ void* m4EC; // placeholder (SItem::FinishSpecial needs it set)
