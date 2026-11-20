@@ -92,6 +92,52 @@ int fn_4_57FA4(void*);
 #define SBC_1017EC fn_4_57FA4
 void* fn_4_5F920(void);
 #define SBC_108964 fn_4_5F920
+int fn_4_A9C98(void*, int, u8, int);
+#define SBC_115D70 fn_4_A9C98
+int fn_4_A9D58(void*, int, u8, int);
+#define SBC_115E0C fn_4_A9D58
+int fn_4_A9E18(void*, int, u8, int);
+#define SBC_115EA8 fn_4_A9E18
+int fn_4_A9ED8(void*, int);
+#define SBC_115F44 fn_4_A9ED8
+int fn_4_A9F40(void*, int, u8, int);
+#define SBC_115FA0 fn_4_A9F40
+int fn_4_AA008(void*, u8, int);
+#define SBC_116044 fn_4_AA008
+int fn_4_AA09C(void*, int);
+#define SBC_1160C0 fn_4_AA09C
+int fn_4_AA108(void*, u8);
+#define SBC_116120 fn_4_AA108
+int fn_4_AA170(void*, int);
+#define SBC_11617C fn_4_AA170
+int fn_4_AA1DC(void*);
+#define SBC_1161DC fn_4_AA1DC
+int fn_4_AA21C(void*, u8);
+#define SBC_11621C fn_4_AA21C
+int fn_4_AA284(void*, u8, int);
+#define SBC_116278 fn_4_AA284
+int fn_4_AA314(void*, int);
+#define SBC_1162F0 fn_4_AA314
+int fn_4_AA378(void*, int, u8, u8, s16, int);
+#define SBC_116348 fn_4_AA378
+int fn_4_AA474(void*, int, u8, u8, int);
+#define SBC_11640C fn_4_AA474
+int fn_4_AA568(void*, int);
+#define SBC_1164C8 fn_4_AA568
+int fn_4_AA5CC(void*);
+#define SBC_116524 fn_4_AA5CC
+int fn_4_AA604(void*, int, u8, u8, u8, s16);
+#define SBC_11655C fn_4_AA604
+int fn_4_AA700(void*, int, u8);
+#define SBC_116620 fn_4_AA700
+int fn_4_AA790(void*, int, u8, u8);
+#define SBC_11669C fn_4_AA790
+int fn_4_AA844(void*, u8);
+#define SBC_116730 fn_4_AA844
+int fn_4_AA8AC(int, s16*);
+#define SBC_11678C fn_4_AA8AC
+int fn_4_AA8F4(void);
+#define SBC_1167D4 fn_4_AA8F4
 int fn_4_C5CEC(int);
 #define SBC_131B6C fn_4_C5CEC
 void fn_4_C5D20(int);
@@ -1394,58 +1440,58 @@ int HostWorldTest__FPv(const char*);
 #define SBC_1426CC HostWorldTest__FPv
 const char* HostWorldField1C__Fv(void);
 #define SBC_142704 HostWorldField1C__Fv
-void fn_4_D753C(int, int, int);
-#define SBC_14280C fn_4_D753C
-void fn_4_D7588(int, int, int);
-#define SBC_142858 fn_4_D7588
-void fn_4_D75D4(int, int, int);
-#define SBC_1428A4 fn_4_D75D4
-void fn_4_D7620(int);
-#define SBC_1428F0 fn_4_D7620
-void fn_4_D7660(int, int, int);
-#define SBC_142930 fn_4_D7660
-void fn_4_D76AC(int);
-#define SBC_14297C fn_4_D76AC
-void fn_4_D76EC(int, int);
-#define SBC_1429BC fn_4_D76EC
-void fn_4_D7730(int);
-#define SBC_142A00 fn_4_D7730
-void fn_4_D777C(int);
-#define SBC_142A4C fn_4_D777C
-void fn_4_D77BC(void);
-#define SBC_142A8C fn_4_D77BC
-void fn_4_D77FC(int, int);
-#define SBC_142ACC fn_4_D77FC
-void fn_4_D7840(int);
-#define SBC_142B10 fn_4_D7840
-void fn_4_D7880(int, int, int, int);
-#define SBC_142B50 fn_4_D7880
-void fn_4_D78E8(int, int, int);
-#define SBC_142BB8 fn_4_D78E8
-void fn_4_D7940(int);
-#define SBC_142C10 fn_4_D7940
-void fn_4_D7980(void);
-#define SBC_142C50 fn_4_D7980
-void fn_4_D79C0(int, int, int, int);
-#define SBC_142C90 fn_4_D79C0
-void fn_4_D7A28(int, int, int, int, int);
-#define SBC_142CF8 fn_4_D7A28
-void fn_4_D7AA0(int, int);
-#define SBC_142D70 fn_4_D7AA0
-void fn_4_D7AF4(int, int, int);
-#define SBC_142DC4 fn_4_D7AF4
-void fn_4_D7B50(int);
-#define SBC_142E20 fn_4_D7B50
-void fn_4_D7B90(void);
-#define SBC_142E60 fn_4_D7B90
-void fn_4_D7BD4(int, ScriptValue*);
-#define SBC_142EA4 fn_4_D7BD4
-void fn_4_D7C54(void);
-#define SBC_142F24 fn_4_D7C54
-void fn_4_D7C74(int);
-#define SBC_142F44 fn_4_D7C74
-void fn_4_D7CC0(int, int);
-#define SBC_142F90 fn_4_D7CC0
+void UiScript14280C__Fiii(int, int, int);
+#define SBC_14280C UiScript14280C__Fiii
+void UiScript142858__Fiii(int, int, int);
+#define SBC_142858 UiScript142858__Fiii
+void UiScript1428A4__Fiii(int, int, int);
+#define SBC_1428A4 UiScript1428A4__Fiii
+void UiScript1428F0__Fi(int);
+#define SBC_1428F0 UiScript1428F0__Fi
+void UiScript142930__Fiii(int, int, int);
+#define SBC_142930 UiScript142930__Fiii
+void UiScript14297C__Fi(int);
+#define SBC_14297C UiScript14297C__Fi
+void UiScript1429BC__Fii(int, int);
+#define SBC_1429BC UiScript1429BC__Fii
+void UiScript142A00__Fi(int);
+#define SBC_142A00 UiScript142A00__Fi
+void UiScript142A4C__Fi(int);
+#define SBC_142A4C UiScript142A4C__Fi
+void UiScript142A8C__Fv(void);
+#define SBC_142A8C UiScript142A8C__Fv
+void UiScript142ACC__Fii(int, int);
+#define SBC_142ACC UiScript142ACC__Fii
+void UiScript142B10__Fi(int);
+#define SBC_142B10 UiScript142B10__Fi
+void UiScript142B50__Fiiii(int, int, int, int);
+#define SBC_142B50 UiScript142B50__Fiiii
+void UiScript142BB8__Fiii(int, int, int);
+#define SBC_142BB8 UiScript142BB8__Fiii
+void UiScript142C10__Fi(int);
+#define SBC_142C10 UiScript142C10__Fi
+void UiScript142C50__Fv(void);
+#define SBC_142C50 UiScript142C50__Fv
+void UiScript142C90__Fiiii(int, int, int, int);
+#define SBC_142C90 UiScript142C90__Fiiii
+void UiScript142CF8__Fiiiii(int, int, int, int, int);
+#define SBC_142CF8 UiScript142CF8__Fiiiii
+void UiScript142D70__Fii(int, int);
+#define SBC_142D70 UiScript142D70__Fii
+void UiScript142DC4__Fiii(int, int, int);
+#define SBC_142DC4 UiScript142DC4__Fiii
+void UiScript142E20__Fi(int);
+#define SBC_142E20 UiScript142E20__Fi
+void UiScript142E60__Fv(void);
+#define SBC_142E60 UiScript142E60__Fv
+void UiScript142EA4__FiP11ScriptValue(int, ScriptValue*);
+#define SBC_142EA4 UiScript142EA4__FiP11ScriptValue
+void UiScript142F24__Fv(void);
+#define SBC_142F24 UiScript142F24__Fv
+void UiScript142F44__Fi(int);
+#define SBC_142F44 UiScript142F44__Fi
+void UiScript142F90__Fii(int, int);
+#define SBC_142F90 UiScript142F90__Fii
 int GridCellAt__Fii(int, int);
 #define SBC_1430C4 GridCellAt__Fii
 void SetWorldFlag__Fi(int);
@@ -1929,6 +1975,52 @@ int fn_2_1017EC(void*);
 #define SBC_1017EC fn_2_1017EC
 void* fn_2_108964(void);
 #define SBC_108964 fn_2_108964
+int fn_2_115D70(void*, int, u8, int);
+#define SBC_115D70 fn_2_115D70
+int fn_2_115E0C(void*, int, u8, int);
+#define SBC_115E0C fn_2_115E0C
+int fn_2_115EA8(void*, int, u8, int);
+#define SBC_115EA8 fn_2_115EA8
+int fn_2_115F44(void*, int);
+#define SBC_115F44 fn_2_115F44
+int fn_2_115FA0(void*, int, u8, int);
+#define SBC_115FA0 fn_2_115FA0
+int fn_2_116044(void*, u8, int);
+#define SBC_116044 fn_2_116044
+int fn_2_1160C0(void*, int);
+#define SBC_1160C0 fn_2_1160C0
+int fn_2_116120(void*, u8);
+#define SBC_116120 fn_2_116120
+int fn_2_11617C(void*, int);
+#define SBC_11617C fn_2_11617C
+int fn_2_1161DC(void*);
+#define SBC_1161DC fn_2_1161DC
+int fn_2_11621C(void*, u8);
+#define SBC_11621C fn_2_11621C
+int fn_2_116278(void*, u8, int);
+#define SBC_116278 fn_2_116278
+int fn_2_1162F0(void*, int);
+#define SBC_1162F0 fn_2_1162F0
+int fn_2_116348(void*, int, u8, u8, s16, int);
+#define SBC_116348 fn_2_116348
+int fn_2_11640C(void*, int, u8, u8, int);
+#define SBC_11640C fn_2_11640C
+int fn_2_1164C8(void*, int);
+#define SBC_1164C8 fn_2_1164C8
+int fn_2_116524(void*);
+#define SBC_116524 fn_2_116524
+int fn_2_11655C(void*, int, u8, u8, u8, s16);
+#define SBC_11655C fn_2_11655C
+int fn_2_116620(void*, int, u8);
+#define SBC_116620 fn_2_116620
+int fn_2_11669C(void*, int, u8, u8);
+#define SBC_11669C fn_2_11669C
+int fn_2_116730(void*, u8);
+#define SBC_116730 fn_2_116730
+int fn_2_11678C(int, s16*);
+#define SBC_11678C fn_2_11678C
+int fn_2_1167D4(void);
+#define SBC_1167D4 fn_2_1167D4
 int fn_2_131B6C(int);
 #define SBC_131B6C fn_2_131B6C
 void fn_2_131B74(int);
@@ -3231,58 +3323,58 @@ int HostWorldTest__FPv(const char*);
 #define SBC_1426CC HostWorldTest__FPv
 const char* HostWorldField1C__Fv(void);
 #define SBC_142704 HostWorldField1C__Fv
-void fn_2_14280C(int, int, int);
-#define SBC_14280C fn_2_14280C
-void fn_2_142858(int, int, int);
-#define SBC_142858 fn_2_142858
-void fn_2_1428A4(int, int, int);
-#define SBC_1428A4 fn_2_1428A4
-void fn_2_1428F0(int);
-#define SBC_1428F0 fn_2_1428F0
-void fn_2_142930(int, int, int);
-#define SBC_142930 fn_2_142930
-void fn_2_14297C(int);
-#define SBC_14297C fn_2_14297C
-void fn_2_1429BC(int, int);
-#define SBC_1429BC fn_2_1429BC
-void fn_2_142A00(int);
-#define SBC_142A00 fn_2_142A00
-void fn_2_142A4C(int);
-#define SBC_142A4C fn_2_142A4C
-void fn_2_142A8C(void);
-#define SBC_142A8C fn_2_142A8C
-void fn_2_142ACC(int, int);
-#define SBC_142ACC fn_2_142ACC
-void fn_2_142B10(int);
-#define SBC_142B10 fn_2_142B10
-void fn_2_142B50(int, int, int, int);
-#define SBC_142B50 fn_2_142B50
-void fn_2_142BB8(int, int, int);
-#define SBC_142BB8 fn_2_142BB8
-void fn_2_142C10(int);
-#define SBC_142C10 fn_2_142C10
-void fn_2_142C50(void);
-#define SBC_142C50 fn_2_142C50
-void fn_2_142C90(int, int, int, int);
-#define SBC_142C90 fn_2_142C90
-void fn_2_142CF8(int, int, int, int, int);
-#define SBC_142CF8 fn_2_142CF8
-void fn_2_142D70(int, int);
-#define SBC_142D70 fn_2_142D70
-void fn_2_142DC4(int, int, int);
-#define SBC_142DC4 fn_2_142DC4
-void fn_2_142E20(int);
-#define SBC_142E20 fn_2_142E20
-void fn_2_142E60(void);
-#define SBC_142E60 fn_2_142E60
-void fn_2_142EA4(int, ScriptValue*);
-#define SBC_142EA4 fn_2_142EA4
-void fn_2_142F24(void);
-#define SBC_142F24 fn_2_142F24
-void fn_2_142F44(int);
-#define SBC_142F44 fn_2_142F44
-void fn_2_142F90(int, int);
-#define SBC_142F90 fn_2_142F90
+void UiScript14280C__Fiii(int, int, int);
+#define SBC_14280C UiScript14280C__Fiii
+void UiScript142858__Fiii(int, int, int);
+#define SBC_142858 UiScript142858__Fiii
+void UiScript1428A4__Fiii(int, int, int);
+#define SBC_1428A4 UiScript1428A4__Fiii
+void UiScript1428F0__Fi(int);
+#define SBC_1428F0 UiScript1428F0__Fi
+void UiScript142930__Fiii(int, int, int);
+#define SBC_142930 UiScript142930__Fiii
+void UiScript14297C__Fi(int);
+#define SBC_14297C UiScript14297C__Fi
+void UiScript1429BC__Fii(int, int);
+#define SBC_1429BC UiScript1429BC__Fii
+void UiScript142A00__Fi(int);
+#define SBC_142A00 UiScript142A00__Fi
+void UiScript142A4C__Fi(int);
+#define SBC_142A4C UiScript142A4C__Fi
+void UiScript142A8C__Fv(void);
+#define SBC_142A8C UiScript142A8C__Fv
+void UiScript142ACC__Fii(int, int);
+#define SBC_142ACC UiScript142ACC__Fii
+void UiScript142B10__Fi(int);
+#define SBC_142B10 UiScript142B10__Fi
+void UiScript142B50__Fiiii(int, int, int, int);
+#define SBC_142B50 UiScript142B50__Fiiii
+void UiScript142BB8__Fiii(int, int, int);
+#define SBC_142BB8 UiScript142BB8__Fiii
+void UiScript142C10__Fi(int);
+#define SBC_142C10 UiScript142C10__Fi
+void UiScript142C50__Fv(void);
+#define SBC_142C50 UiScript142C50__Fv
+void UiScript142C90__Fiiii(int, int, int, int);
+#define SBC_142C90 UiScript142C90__Fiiii
+void UiScript142CF8__Fiiiii(int, int, int, int, int);
+#define SBC_142CF8 UiScript142CF8__Fiiiii
+void UiScript142D70__Fii(int, int);
+#define SBC_142D70 UiScript142D70__Fii
+void UiScript142DC4__Fiii(int, int, int);
+#define SBC_142DC4 UiScript142DC4__Fiii
+void UiScript142E20__Fi(int);
+#define SBC_142E20 UiScript142E20__Fi
+void UiScript142E60__Fv(void);
+#define SBC_142E60 UiScript142E60__Fv
+void UiScript142EA4__FiP11ScriptValue(int, ScriptValue*);
+#define SBC_142EA4 UiScript142EA4__FiP11ScriptValue
+void UiScript142F24__Fv(void);
+#define SBC_142F24 UiScript142F24__Fv
+void UiScript142F44__Fi(int);
+#define SBC_142F44 UiScript142F44__Fi
+void UiScript142F90__Fii(int, int);
+#define SBC_142F90 UiScript142F90__Fii
 int GridCellAt__Fii(int, int);
 #define SBC_1430C4 GridCellAt__Fii
 void SetWorldFlag__Fi(int);
