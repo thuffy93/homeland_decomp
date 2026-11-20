@@ -1,0 +1,34 @@
+# Code generation for wrapper-style units
+
+Tools that turn simple wrapper functions into C++ straight from the
+assembly. They were used for the host script APIs (`src/shared/WorldApi13689C.cpp`,
+`HostApi13CB64.cpp`, `ZoneApi132450.cpp`, `ScriptApi131E50.cpp`).
+
+- `show.sh <mod>/<unit>` prints a unit's asm without frame boilerplate.
+- `genwrap.py` simulates registers for functions that are call chains:
+  parameters, getter calls, casts, `!= 0`, field loads, member offsets,
+  virtual calls (through generated `VT<offset>` classes), global reads, and
+  one `if ((u8)call) { ... }` that runs to the end of the function. Other
+  functions are skipped.
+- `wrapdrive.py <alone unit> <server unit> <prefix> <source> <comment>` runs
+  it on both modules. It pairs callees and data labels with the server twin,
+  adds rows to `config/GHEE91/script_callees.tsv` (functions and `DATA`),
+  writes `src/shared/<source>.cpp` (server bodies under `#ifdef
+  MODULE_SERVER` where they differ), and renames the generated functions in
+  both symbols.txt files by alone address (`<prefix><address>`).
+- `rerun.sh` (same arguments) resets symbols and the callee table to HEAD,
+  runs the driver, builds, and prints per-module results. Commit after each
+  unit, because the next run resets uncommitted config.
+- `pairrename.py <unit> <mod> <orig asm>` pairs a compiled object's
+  functions with the original's in order and renames them (skipping weak
+  ScriptValue ctor copies). It's for hand-written units where share_unit's
+  count check fails.
+
+Callees are never renamed: sources call `SBC_<alone address>(...)` and
+read data as `SBD_<alone address>`, and `tools/gen_script_callees.py`
+(run by configure.py) maps those to the current names in symbols.txt.
+Temporary files go to `build/codegen` (or `$CODEGEN_TMP`).
+
+Rules found while matching: inline a call's result only when it is the first
+argument of the next call (otherwise the original used a named local); a
+`!= 0` result is returned as `bool`; casts of comparisons need parentheses.

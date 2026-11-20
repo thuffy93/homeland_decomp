@@ -72,8 +72,8 @@ extern int gScriptManager;
 #define SBD_A8FBC gScriptManager
 int Halt__9SCreatureFii(int, int, int);
 #define SBC_A90B0 Halt__9SCreatureFii
-int fn_4_19BF4(int, int);
-#define SBC_A94FC fn_4_19BF4
+int StopSpell__9SCreatureFi(int, int);
+#define SBC_A94FC StopSpell__9SCreatureFi
 int fn_4_19EB0(int);
 #define SBC_A9784 fn_4_19EB0
 int fn_4_1A4CC(int, u16, u8);
@@ -2305,8 +2305,8 @@ extern int gScriptManager;
 #define SBD_A8FBC gScriptManager
 int Halt__9SCreatureFii(int, int, int);
 #define SBC_A90B0 Halt__9SCreatureFii
-int fn_2_A94FC(int, int);
-#define SBC_A94FC fn_2_A94FC
+int StopSpell__9SCreatureFi(int, int);
+#define SBC_A94FC StopSpell__9SCreatureFi
 int fn_2_A9784(int);
 #define SBC_A9784 fn_2_A9784
 int fn_2_A9DA0(int, u16, u8);
