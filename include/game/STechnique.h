@@ -39,6 +39,15 @@ struct TechniqueParam {
 class STechnique : public Technique {
 public:
     STechnique(int id, int kind, u16 target);
+    STechnique(const TechniqueParam& param) {
+        mKind = -1;
+        mId = param.mId;
+        if (param.mKind >= 0x1F) {
+            HANG();
+        }
+        mKind = param.mKind;
+        mTarget = param.mTarget;
+    }
 
     // Sends the technique to the clients after applying it to its targets.
     void Broadcast(SCreature* owner);
