@@ -117,6 +117,18 @@ public:
     int Rate(SCreature* owner, bool flag);
 };
 
+// The provide feats (STechniqueFeatProvide*.cpp): the owner gives some of a
+// stat to the target. Placeholder names.
+class STechniqueFeatProvide : public STechnique {
+public:
+    STechniqueFeatProvide(TechniqueParam& param);
+    virtual void Execute(SCreature* owner, s16* time);
+    virtual Phenomenon* MakeTake(int amount) = 0;                 // slot 0x24: taken from the owner
+    virtual Phenomenon* MakeGive(int amount) = 0;                 // slot 0x28: given to the target
+    virtual int Amount(SCreature* owner, SCreature* target) = 0;  // slot 0x2C
+    virtual int Have(SCreature* owner) = 0;                       // slot 0x30
+};
+
 // Damage clamped to 0..999 (inlines on s16, as the attacks' code shows).
 inline s16 MinS16(s16 a, s16 b) { return a < b ? a : b; }
 inline s16 MaxS16(s16 a, s16 b) { return a > b ? a : b; }

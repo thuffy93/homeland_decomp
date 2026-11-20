@@ -1,7 +1,7 @@
 // Restores some of the target's power. Placeholder names.
 #include "game/Phenomenon.h"
 
-PhenomenonHealPow::PhenomenonHealPow(s16 amount) : Phenomenon(0x5A, 0x21), mAmount(amount), unk12(0) {}
+PhenomenonHealPow::PhenomenonHealPow(int amount) : Phenomenon(0x5A, 0x21), mAmount(amount), unk12(0) {}
 
 void PhenomenonHealPow::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);

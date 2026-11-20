@@ -470,7 +470,7 @@ public:
 
 class PhenomenonHealPow : public Phenomenon {
 public:
-    PhenomenonHealPow(s16 amount);
+    PhenomenonHealPow(int amount);
     PHENOMENON_DECLARE();
     virtual u8 V14();
     /* 0x10 */ s16 mAmount;
