@@ -1,0 +1,248 @@
+// Host-side script API on the current zone (alone unk_132450, server unk_0C6868).
+// Generated from the assembly: simple call chains only; the callees are
+// reached through game/ScriptBuiltinCallees.h by their alone address.
+// Function names are placeholders (their alone address).
+// NONMATCHING: the other functions of this unit are not written yet.
+#include "types.h"
+#include "game/ScriptBuiltinCallees.h"
+
+int Zone133230() {
+#ifdef MODULE_SERVER
+    return SBC_B5C4(*(int*)((u8*)SBC_11AA58() + 0x104));
+#else
+    return SBC_B5C4(*(int*)((u8*)SBC_11AA58() + 0xC0));
+#endif
+}
+
+int Zone133310() {
+    return (s16)SBC_20CF4(SBC_11AA58());
+}
+
+int Zone13363C() {
+#ifdef MODULE_SERVER
+    return *(int*)((u8*)SBC_11AA58() + 0x104);
+#else
+    return *(int*)((u8*)SBC_11AA58() + 0xC0);
+#endif
+}
+
+int Zone133660(int p0) {
+    return SBC_105F00(SBC_11AA58(), (u16)p0, 0, 0, 0);
+}
+
+int Zone1336A0(int p0, int p1) {
+    return SBC_105F00(SBC_11AA58(), (u16)p0, 1, (u8)(p1 != 0), 0);
+}
+
+int Zone1336F4(int p0) {
+    return SBC_10621C(SBC_11AA58(), (u16)p0);
+}
+
+int Zone133728(int p0) {
+    return SBC_1062B0(SBC_11AA58(), (u16)p0);
+}
+
+int Zone13375C(int p0, int p1) {
+    return SBC_106324(SBC_11AA58(), (u16)p0, (u16)p1);
+}
+
+int Zone13384C(int p0, f32 fp0) {
+    return SBC_106474(SBC_11AA58(), (u16)p0, fp0);
+}
+
+int Zone133890() {
+    return *(int*)((u8*)SBC_B1AC(SBC_11AA58()) + 0x4);
+}
+
+int Zone133D00(int p0, int p1, int p2) {
+    return SBC_1044B8(SBC_11AA58(), (u16)p0, (u8)(p1 != 0), p2);
+}
+
+int Zone133D54() {
+    return SBC_104550(SBC_11AA58());
+}
+
+int Zone133D78(int p0, int p1, int p2) {
+    return SBC_103B2C(SBC_11AA58(), (u16)p0, p1, p2);
+}
+
+int Zone133DC4(int p0, int p1, int p2, int p3) {
+#ifdef MODULE_SERVER
+    int t0 = SBC_11AA58();
+    int t1 = SBC_119FB0((int)((u8*)t0 + 0x580), p1);
+    return SBC_103BC8(t0, (u16)p0, t1, p2, p3);
+#else
+    int t0 = SBC_11AA58();
+    int t1 = SBC_119FB0((int)((u8*)t0 + 0x540), p1);
+    return SBC_103BC8(t0, (u16)p0, t1, p2, p3);
+#endif
+}
+
+int Zone133E30(int p0, int p1) {
+    return SBC_103C40(SBC_11AA58(), (u16)p0, p1);
+}
+
+int Zone133E74(int p0, int p1) {
+    return SBC_103DDC(SBC_11AA58(), (u16)p0, p1);
+}
+
+int Zone133EB8() {
+    return (u8)SBC_103EC4(SBC_11AA58());
+}
+
+int Zone133FC4(int p0) {
+    return SBC_101B6C(p0, 1);
+}
+
+int Zone134178() {
+#ifdef MODULE_SERVER
+    return (u8)(*(int*)((u8*)SBC_11AA58() + 0x524) != 0);
+#else
+    return (u8)(*(int*)((u8*)SBC_11AA58() + 0x4E4) != 0);
+#endif
+}
+
+int Zone1341A8(int p0, int p1) {
+#ifdef MODULE_SERVER
+    return SBC_106DB4((int)((u8*)SBC_11AA58() + 0x520), p0, p1);
+#else
+    return SBC_106DB4((int)((u8*)SBC_11AA58() + 0x4E0), p0, p1);
+#endif
+}
+
+int Zone13424C(int p0) {
+    return SBC_104850(SBC_11AA58(), (u16)p0);
+}
+
+int Zone134280() {
+    return SBC_104910(SBC_11AA58(), 1);
+}
+
+int Zone1342A8(int p0) {
+    int t0 = SBC_11AA58();
+    int t2 = SBC_BD92C(SBC_11EA74(p0));
+    return SBC_1049FC(t0, 1, t2);
+}
+
+int Zone1342F8() {
+    return SBC_104910(SBC_11AA58(), 0);
+}
+
+int Zone135228() {
+#ifdef MODULE_SERVER
+    return SBC_1091D4(*(int*)((u8*)SBC_11AA58() + 0x104), 0, 0, 4);
+#else
+    return SBC_1091D4(*(int*)((u8*)SBC_11AA58() + 0xC0), 0, 0, 4);
+#endif
+}
+
+int Zone13525C() {
+#ifdef MODULE_SERVER
+    return SBC_1091D4(*(int*)((u8*)SBC_11AA58() + 0x104), 0, 0, 3);
+#else
+    return SBC_1091D4(*(int*)((u8*)SBC_11AA58() + 0xC0), 0, 0, 3);
+#endif
+}
+
+int Zone135290(int p0) {
+    SBC_11AA58();
+    return SBC_1091D4(p0, 0, 0, 4);
+}
+
+int Zone135320() {
+#ifdef MODULE_SERVER
+    int t0 = SBC_11AA58();
+    SBC_1091D4(*(int*)((u8*)t0 + 0x104), 0, 0, 4);
+    return SBC_106D88((int)((u8*)t0 + 0x520));
+#else
+    int t0 = SBC_11AA58();
+    SBC_1091D4(*(int*)((u8*)t0 + 0xC0), 0, 0, 4);
+    return SBC_106D88((int)((u8*)t0 + 0x4E0));
+#endif
+}
+
+void Zone1354AC(int p0, int p1, int p2, int p3) {
+    SBC_135504(*(int*)((u8*)SBC_11AA58() + 0xC0), p0, p1, p2, p3);
+}
+
+int Zone135504(int p0, int p1, int p2, int p3, int p4) {
+    return SBC_1094D4(p0, p1, 0, p3, (u8)(p4 != 0), (u16)p2);
+}
+
+int Zone1359B0(int p0, int p1) {
+    return SBC_109C58(p0, 0, 0, (u16)p1);
+}
+
+int Zone1359E0(int p0) {
+    return SBC_1091D4(p0, 0, 0, 3);
+}
+
+int Zone135C18(int p0, int p1, int p2) {
+    int t0 = SBC_11AA58();
+    int t2 = SBC_11EA74(SBC_11EAB0(p0));
+    return SBC_104E80(t0, t2, p1, p2);
+}
+
+int Zone135C80(int p0, int p1) {
+    return SBC_104F20(SBC_11AA58(), p0, p1);
+}
+
+int Zone135D34(int p0, int p1) {
+    return SBC_105170(SBC_11AA58(), p0, p1);
+}
+
+int Zone135D78(int p0, int p1, f32 fp0) {
+    return SBC_104FA4(SBC_11AA58(), p0, p1, fp0);
+}
+
+int Zone135DCC(int p0, int p1) {
+    return SBC_105048(SBC_11AA58(), p0, p1);
+}
+
+int Zone135E10(int p0, int p1, f32 fp0) {
+    return SBC_105434(SBC_11AA58(), p0, p1, fp0);
+}
+
+int Zone135EB4(f32 fp0) {
+    return SBC_1051F4(SBC_11AA58(), fp0);
+}
+
+int Zone135F70(int p0, int p1) {
+    return SBC_1053C0(SBC_11AA58(), p0, p1);
+}
+
+int Zone13601C(f32 fp0) {
+    return SBC_1055A0(SBC_11AA58(), fp0);
+}
+
+int Zone136050() {
+    return SBC_105614(SBC_11AA58(), 0, 0);
+}
+
+int Zone13607C(f32 fp0) {
+    return SBC_105434(SBC_11AA58(), 0, 0, fp0);
+}
+
+int Zone1360B8(f32 fp0) {
+    return SBC_105688(SBC_11AA58(), fp0);
+}
+
+int Zone1360EC(int p0) {
+    return SBC_1056EC(SBC_11AA58(), p0);
+}
+
+int Zone136120(int p0) {
+    return SBC_1059E0(SBC_11AA58(), (u8)(p0 != 0));
+}
+
+int Zone13615C(int p0) {
+    return SBC_105A58(SBC_11AA58(), (u8)(p0 != 0));
+}
+
+int Zone1362A8(int p0) {
+    return SBC_105D30(SBC_11AA58(), p0);
+}
+
+int Zone1362DC(int p0) {
+    return SBC_105D5C(SBC_11AA58(), p0);
+}
