@@ -4,12 +4,11 @@
 // calls its handler through a member-function table. gScriptManager is the
 // run record: the running thread, a running flag and the jump buffer that
 // script errors longjmp to. Names are placeholders.
-// NONMATCHING (draft): opcodes 48+ and the call machinery (CallMember,
-// CallLocal, CallClass, Increment, Print, Unwind, ScriptCallAll,
-// ScriptObjStop) are not written yet. Step addresses its three tables from
-// one base (the start of this file's .data), which our compile doesn't
-// reproduce from separate statics; the value-temporary forms of the store
-// opcodes are still off.
+// NONMATCHING: all functions are written; the remaining misses are mostly
+// the forms of value temporaries in the pop/store opcodes and the frame
+// layout of a few larger functions. The handler table is a member-pointer
+// array with an initializer, which MWCC fills in __sinit; that also makes
+// it address this file's statics from one base, as the original does.
 #include "types.h"
 
 extern "C" {
@@ -28,10 +27,12 @@ struct ScriptValue {
     int Tag() const { return mRaw & 3; }
 };
 extern ScriptValue gScriptNil;
+extern ScriptValue gScriptEmpty;
+extern ScriptValue gScriptUnnamed;
+const char* ScriptValueString(const ScriptValue* v, void* context);
 
 struct ScriptObject;
 struct ScriptInstance;
-class ScriptClass;
 void* ScriptValueText(ScriptValue* v);
 ScriptValue GetScriptSlot(ScriptObject* obj, int index);
 ScriptValue GetScriptElement(ScriptObject* obj, int index);
@@ -55,10 +56,71 @@ int ScriptGlobalSet(int a, int b, ScriptValue* v);        // alone 0x1472D8
 ScriptValue ScriptGlobalGet(int a, int b);                // alone 0x1474AC
 
 struct ThreadClock {
-    u8 unk0[0x4D8];
-    int mFrameTicks;
-    u8 unk4DC[0x540 - 0x4DC];
-    u8 mStrings[1];
+    /* 0x000 */ u8 unk0[0x4D8];
+    /* 0x4D8 */ int mFrameTicks;
+    /* 0x4DC */ u8 unk4DC[4];
+    /* 0x4E0 */ u8 m4E0[0xC];
+    /* 0x4EC */ void* mOwnerThread;
+    /* 0x4F0 */ u8 m4F0;
+    /* 0x4F1 */ u8 unk4F1[0x540 - 0x4F1];
+    /* 0x540 */ u8 mStrings[1];
+};
+void ClockCall106E58(void* p);                               // alone 0x106E58
+void ClockNotify(ThreadClock* clock, void* thread, int how); // alone 0x104768
+void ThreadsCall11F01C(void* b, void* thread);               // alone 0x11F01C
+
+struct WorldObjectView {
+    u8 unk0[0x244];
+    struct Sub {
+        virtual void V0();
+        virtual void V4();
+        virtual void V8();
+        virtual void VC();
+        virtual int GetKind();
+    }* mSub;
+};
+int SubWaitId(void* sub);                                    // alone 0xDDE58
+void SubThreadEnded(void* sub, void* thread, int a);         // alone 0xDDFC8
+struct ObjectRange {
+    void Next();
+
+    /* 0x0 */ WorldObjectView** mBegin;
+    /* 0x4 */ WorldObjectView** mEnd;
+    /* 0x8 */ WorldObjectView** mCur;
+};
+ObjectRange FullObjectRange(void* table);
+
+extern "C" char* strcpy(char* dst, const char* src);
+extern int lbl_804D6DA4;                                     // main.dol: a mode flag
+struct NamedObject {
+    u8 unk0[0x54];
+    struct VTable {
+        u8 unk0[0x10];
+        const char* (*GetName)(NamedObject* self);
+    }* mVtable;
+};
+NamedObject* PlayerC9C70();                                  // alone 0xC9C70
+NamedObject* PlayerC9CAC();                                  // alone 0xC9CAC
+void CreatureNameB1064(void* creature, char* out);           // alone 0xB1064
+void ScriptValueFormat(ScriptValue* v, char* out, void* context);
+int ScriptFormatAll(void* context, int count, ScriptValue* values, char* out, int size);
+class ScriptClass;
+struct ScriptMemberRef {
+    const char* mName;
+    u8* mCode;
+    int mArgCount;
+};
+ScriptClass* ScriptClassAt(void* image, int index);
+class ScriptClass {
+public:
+    bool FindMethod(u32 id, ScriptMemberRef* out);
+    bool FindVariable(u32 id, ScriptMemberRef* out);
+    bool GetVariable(int index, ScriptMemberRef* out);
+    bool FindVariableByName(const char* name, ScriptMemberRef* out);
+};
+struct ScriptInstanceView {
+    u8 unk0[8];
+    ScriptClass* mClass;
 };
 
 class ScriptStack {
@@ -108,6 +170,7 @@ public:
 class AmeThreadArray {
 public:
     void* Alloc(u32 size);
+    void Remove(void* p);
     int IdOf(void* p);
 
     /* 0x0000 */ u8 unk0[0x9224];
@@ -143,7 +206,7 @@ public:
     void Suspend();
     void Sleep(f32 seconds);
     int Step();
-    int OpNop();
+    int OpNop(int* args);
     int OpPushZero(int* args);
     int OpPushOne(int* args);
     int OpPushByte(int* args);
@@ -165,9 +228,9 @@ public:
     int OpLoadGlobal(int* args);
     int OpStoreElement(int* args);
     int OpLoadElement(int* args);
-    int OpIncSlot(int* args);
-    int OpIncLocal(int* args);
-    int OpIncArg(int* args);
+    int OpFillSlot(int* args);
+    int OpFillLocal(int* args);
+    int OpFillArg(int* args);
     int OpDrop(int* args);
     int OpAdd(int* args);
     int OpSub(int* args);
@@ -194,7 +257,19 @@ public:
     int OpCallBuiltin(int* args);
     int OpPrint(int* args);
     int OpReturn(int* args);
-    void Increment(ScriptValue v);                             // alone 0x11CD60
+    int OpReturnEmpty(int* args);
+    int OpEnd(int* args);
+    int OpEndEmpty(int* args);
+    int OpMessage1(int* args);
+    int OpMessage2(int* args);
+    int OpMessage3(int* args);
+    int OpClearText(int* args);
+    int OpAppendValue(int* args);
+    int OpAppendName(int* args);
+    int OpAppendInitial(int* args);
+    int OpAppendPlayerName(int* args);
+    int OpPushUnnamed(int* args);
+    void FillArray(ScriptValue v);                             // alone 0x11CD60
     void CallMember(ScriptInstance* self, int name, s8 argc);  // alone 0x11CB5C
     void CallLocal(ScriptInstance* self, int name, s8 argc);   // alone 0x11CC64
     void CallClass(int cls, int name, s8 argc);                // alone 0x11CA34
@@ -241,9 +316,8 @@ public:
     /* 0x248 */ u8 mPending;
     /* 0x24C */ int mWait;
     /* 0x250 */ ScriptWait mWaits[4];
-    /* 0x270 */ u8 m270;
-    /* 0x271 */ u8 unk271[0x370 - 0x271];
-    /* 0x370 */ int m370;
+    /* 0x270 */ char mText[0x100];
+    /* 0x370 */ int mTextLength;
     /* 0x374 */ const char* mName;
 };
 
@@ -302,8 +376,8 @@ void ScriptObj::Init(AmeThreadArray* array, const char* name, ScriptInstance* se
         mWaits[i].mB = 0;
         mWaits[i].mA = 0;
     }
-    m270 = 0;
-    m370 = 0;
+    mText[0] = 0;
+    mTextLength = 0;
 }
 
 int ScriptObj::Read16() {
@@ -529,6 +603,11 @@ typedef int (ScriptObj::*OpHandler)(int* args);
 
 #define OP_COUNT 0x3F
 
+// Data at the start of this file's .data that nothing here reads: three
+// RGBA colors, a flag and two doubles (3.0 and 0.5, as in sqrtf).
+u32 gScriptThreadColors[4] = {0xA40025FF, 0xFFD63FFF, 0x67CC67FF, 0x01000000};
+double gScriptThreadConsts[2] = {3.0, 0.5};
+
 static u8 sOpArgCount[0x40] = {
     0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 2, 2, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 3, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
@@ -539,7 +618,71 @@ static const char* sOpArgTypes[OP_COUNT] = {
     "0", "0", "0", "0", "0", "i", "i", "i", "ib", "ib", "iib", "ib", "ib", "ib", "b", "0",
     "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "b",
 };
-static OpHandler sOpHandlers[OP_COUNT];
+static OpHandler sOpHandlers[OP_COUNT] = {
+    (OpHandler)&ScriptObj::OpNop,
+    (OpHandler)&ScriptObj::OpPushRaw,
+    (OpHandler)&ScriptObj::OpDup,
+    (OpHandler)&ScriptObj::OpOver,
+    (OpHandler)&ScriptObj::OpSwap,
+    (OpHandler)&ScriptObj::OpPushNils,
+    (OpHandler)&ScriptObj::OpStoreArg,
+    (OpHandler)&ScriptObj::OpLoadArg,
+    (OpHandler)&ScriptObj::OpStoreLocal,
+    (OpHandler)&ScriptObj::OpLoadLocal,
+    (OpHandler)&ScriptObj::OpLoadLocalAt,
+    (OpHandler)&ScriptObj::OpPushArgCount,
+    (OpHandler)&ScriptObj::OpStoreSlot,
+    (OpHandler)&ScriptObj::OpLoadSlot,
+    (OpHandler)&ScriptObj::OpPushSelf,
+    (OpHandler)&ScriptObj::OpStoreGlobal,
+    (OpHandler)&ScriptObj::OpLoadGlobal,
+    (OpHandler)&ScriptObj::OpStoreElement,
+    (OpHandler)&ScriptObj::OpLoadElement,
+    (OpHandler)&ScriptObj::OpFillSlot,
+    (OpHandler)&ScriptObj::OpFillLocal,
+    (OpHandler)&ScriptObj::OpFillArg,
+    (OpHandler)&ScriptObj::OpDrop,
+    (OpHandler)&ScriptObj::OpAdd,
+    (OpHandler)&ScriptObj::OpSub,
+    (OpHandler)&ScriptObj::OpMul,
+    (OpHandler)&ScriptObj::OpDiv,
+    (OpHandler)&ScriptObj::OpNeg,
+    (OpHandler)&ScriptObj::OpGreater,
+    (OpHandler)&ScriptObj::OpLess,
+    (OpHandler)&ScriptObj::OpGreaterEqual,
+    (OpHandler)&ScriptObj::OpLessEqual,
+    (OpHandler)&ScriptObj::OpEqual,
+    (OpHandler)&ScriptObj::OpNotEqual,
+    (OpHandler)&ScriptObj::OpAnd,
+    (OpHandler)&ScriptObj::OpOr,
+    (OpHandler)&ScriptObj::OpNot,
+    (OpHandler)&ScriptObj::OpJump,
+    (OpHandler)&ScriptObj::OpJumpIfTrue,
+    (OpHandler)&ScriptObj::OpJumpIfFalse,
+    (OpHandler)&ScriptObj::OpCallSelf,
+    (OpHandler)&ScriptObj::OpCallSelfLocal,
+    (OpHandler)&ScriptObj::OpCallClass,
+    (OpHandler)&ScriptObj::OpCallObject,
+    (OpHandler)&ScriptObj::OpCallObjectRotated,
+    (OpHandler)&ScriptObj::OpCallBuiltin,
+    (OpHandler)&ScriptObj::OpPrint,
+    (OpHandler)&ScriptObj::OpReturn,
+    (OpHandler)&ScriptObj::OpReturnEmpty,
+    (OpHandler)&ScriptObj::OpEnd,
+    (OpHandler)&ScriptObj::OpEndEmpty,
+    (OpHandler)&ScriptObj::OpMessage1,
+    (OpHandler)&ScriptObj::OpMessage2,
+    (OpHandler)&ScriptObj::OpMessage3,
+    (OpHandler)&ScriptObj::OpClearText,
+    (OpHandler)&ScriptObj::OpAppendValue,
+    (OpHandler)&ScriptObj::OpAppendName,
+    (OpHandler)&ScriptObj::OpAppendInitial,
+    (OpHandler)&ScriptObj::OpAppendPlayerName,
+    (OpHandler)&ScriptObj::OpPushUnnamed,
+    (OpHandler)&ScriptObj::OpPushZero,
+    (OpHandler)&ScriptObj::OpPushOne,
+    (OpHandler)&ScriptObj::OpPushByte,
+};
 
 int ScriptObj::Step() {
     u8 op = *mPc++;
@@ -547,14 +690,15 @@ int ScriptObj::Step() {
         while (true) {
         }
     }
-    int args[4];
+    int args[3];
     for (int i = 0; i < sOpArgCount[op]; i++) {
         args[i] = ReadArg(sOpArgTypes[op][i]);
     }
-    return (this->*sOpHandlers[op])(args);
+    OpHandler h = sOpHandlers[op];
+    return (this->*h)(args);
 }
 
-int ScriptObj::OpNop() {
+int ScriptObj::OpNop(int* args) {
     return 0;
 }
 
@@ -700,18 +844,18 @@ int ScriptObj::OpLoadElement(int* args) {
     return 0;
 }
 
-int ScriptObj::OpIncSlot(int* args) {
-    Increment(GetScriptSlot((ScriptObject*)mSelf, args[0]));
+int ScriptObj::OpFillSlot(int* args) {
+    FillArray(GetScriptSlot((ScriptObject*)mSelf, args[0]));
     return 0;
 }
 
-int ScriptObj::OpIncLocal(int* args) {
-    Increment(*mStack.At(mFrame + args[0]));
+int ScriptObj::OpFillLocal(int* args) {
+    FillArray(*mStack.At(mFrame + args[0]));
     return 0;
 }
 
-int ScriptObj::OpIncArg(int* args) {
-    Increment(*mStack.At(mFrame + (mArgCount + args[0])));
+int ScriptObj::OpFillArg(int* args) {
+    FillArray(*mStack.At(mFrame + (mArgCount + args[0])));
     return 0;
 }
 
@@ -852,4 +996,387 @@ int ScriptObj::OpReturn(int* args) {
         }
     }
     return 3;
+}
+
+int ScriptObj::OpReturnEmpty(int* args) {
+    mStack.Push(gScriptEmpty);
+    return OpReturn(args);
+}
+
+int ScriptObj::OpEnd(int* args) {
+    ScriptValue result = mStack.Pop();
+    mStack.mTop -= mStack.mTop;
+    mStack.Push(result);
+    return 3;
+}
+
+int ScriptObj::OpEndEmpty(int* args) {
+    mStack.Push(gScriptEmpty);
+    return OpEnd(args);
+}
+
+static inline ScriptValue PopTag(ScriptStack& stack, int tag) {
+    ScriptValue v = stack.Pop();
+    if (v.Tag() != tag) {
+        while (true) {
+        }
+    }
+    return v;
+}
+
+// The message ops pop and check their arguments; the display itself is
+// not in this build.
+int ScriptObj::OpMessage1(int* args) {
+    char text[0x40];
+    ScriptValue n = mStack.Pop();
+    ScriptValue s = mStack.Pop();
+    if (n.Tag() != 1) {
+        while (true) {
+        }
+    }
+    if (s.Tag() != 3) {
+        while (true) {
+        }
+    }
+    n.ToInt();
+    ScriptValueFormat(&s, text, mStrings);
+    return 0;
+}
+
+int ScriptObj::OpMessage2(int* args) {
+    ScriptValue m;
+    char text[0x40];
+    ScriptValue n = mStack.Pop();
+    ScriptValue s = mStack.Pop();
+    if (n.Tag() != 1) {
+        while (true) {
+        }
+    }
+    if (s.Tag() != 3) {
+        while (true) {
+        }
+    }
+    n.ToInt();
+    ScriptValueFormat(&s, text, mStrings);
+    m = mStack.Pop();
+    if (m.Tag() != 1) {
+        while (true) {
+        }
+    }
+    m.ToInt();
+    return 0;
+}
+
+int ScriptObj::OpMessage3(int* args) {
+    char text[0x40];
+    char text2[0x400];
+    ScriptValue n = mStack.Pop();
+    ScriptValue s = mStack.Pop();
+    if (n.Tag() != 1) {
+        while (true) {
+        }
+    }
+    if (s.Tag() != 3) {
+        while (true) {
+        }
+    }
+    n.ToInt();
+    ScriptValueFormat(&s, text, mStrings);
+    ScriptValue s2 = mStack.Pop();
+    ScriptValue m = mStack.Pop();
+    if (m.Tag() != 1) {
+        while (true) {
+        }
+    }
+    if (s2.Tag() != 3) {
+        while (true) {
+        }
+    }
+    ScriptValueFormat(&s2, text2, mStrings);
+    m.ToInt();
+    return 0;
+}
+
+int ScriptObj::OpClearText(int* args) {
+    mTextLength = 0;
+    mText[0] = 0;
+    return 0;
+}
+
+int ScriptObj::OpAppendValue(int* args) {
+    ScriptValue v;
+    v = mStack.Pop();
+    ScriptValueFormat(&v, &mText[mTextLength], mStrings);
+    while (mText[mTextLength] != 0) {
+        mTextLength++;
+    }
+    return 0;
+}
+
+static inline void SpeakerName(ScriptObj* t, char* out) {
+    if (lbl_804D6DA4 == 0) {
+        NamedObject* p = PlayerC9C70();
+        strcpy(out, p->mVtable->GetName(p));
+    } else {
+        int* self = (int*)t->mSelf;
+        if (*self != 4) {
+            while (true) {
+            }
+        }
+        CreatureNameB1064(WorldLookup(self), out);
+    }
+}
+
+int ScriptObj::OpAppendName(int* args) {
+    char name[0x14];
+    SpeakerName(this, name);
+    strcpy(&mText[mTextLength], name);
+    while (mText[mTextLength] != 0) {
+        mTextLength++;
+    }
+    return 0;
+}
+
+static inline bool IsLeadByte(u16 c) {
+    return (c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xEF) || c == 0xFD || c == 0xFE || c >= 0x100;
+}
+
+int ScriptObj::OpAppendInitial(int* args) {
+    char name[0x14];
+    SpeakerName(this, name);
+    if (name[0] != 0) {
+        mText[mTextLength++] = name[0];
+        if (IsLeadByte((s8)name[0])) {
+            mText[mTextLength++] = name[1];
+        }
+    }
+    return 0;
+}
+
+int ScriptObj::OpAppendPlayerName(int* args) {
+    if (lbl_804D6DA4 != 0) {
+        while (true) {
+        }
+    }
+    NamedObject* p = PlayerC9CAC();
+    strcpy(&mText[mTextLength], p->mVtable->GetName(p));
+    while (mText[mTextLength] != 0) {
+        mTextLength++;
+    }
+    return 0;
+}
+
+int ScriptObj::OpPushUnnamed(int* args) {
+    mStack.Push(gScriptUnnamed);
+    return 0;
+}
+
+static inline void SaveFrame(ScriptObj* t) {
+    ScriptFrame f;
+    f.mSelf = t->mSelf;
+    f.mFrame = t->mFrame;
+    f.mArgCount = t->mArgCount;
+    f.mPc = t->mPc;
+    if ((u32)t->mDepth >= 10) {
+        while (true) {
+        }
+    }
+    t->mFrames[t->mDepth++] = f;
+}
+
+// Callers pass the running thread as an AmeThreadArray*.
+void ScriptCallAll(AmeThreadArray* threads, void* selfp, int argc, ScriptValue* argv) {
+    ScriptObj* t = (ScriptObj*)threads;
+    ScriptInstance* self = (ScriptInstance*)selfp;
+    if (self == 0) {
+        while (true) {
+        }
+    }
+    if (argc < 1) {
+        while (true) {
+        }
+    }
+    SaveFrame(t);
+    ScriptMemberRef ref;
+    if (!((ScriptInstanceView*)self)->mClass->FindVariableByName(ScriptValueString(&argv[0], t->mStrings), &ref)) {
+        while (true) {
+        }
+    }
+    if (ref.mArgCount >= 0 && ref.mArgCount != argc - 1) {
+        while (true) {
+        }
+    }
+    int n = argc - 1;
+    for (int i = 0; i < n; i++) {
+        t->mStack.Push(argv[i + 1]);
+    }
+    t->mSelf = self;
+    t->mFrame = t->mStack.mTop - n;
+    t->mArgCount = n;
+    t->mPc = ref.mCode;
+}
+
+int ScriptObj::PopArgCount() {
+    int n = mArgCount;
+    int top = mStack.mTop;
+    if ((u32)(top + n) >= ScriptStack::SIZE) {
+        while (true) {
+        }
+    }
+    int from = mFrame;
+    for (int i = 0; i < n; i++) {
+        mStack.Push(mStack.mStack[from + i]);
+    }
+    return n;
+}
+
+static inline void EnterFrame(ScriptObj* t, ScriptInstance* self, int n, ScriptMemberRef& ref) {
+    if (ref.mArgCount >= 0 && ref.mArgCount != n) {
+        while (true) {
+        }
+    }
+    t->mSelf = self;
+    int frame = t->mStack.mTop - n;
+    if (frame < t->mFrame) {
+        while (true) {
+        }
+    }
+    t->mFrame = frame;
+    t->mArgCount = n;
+    t->mPc = ref.mCode;
+}
+
+void ScriptObj::CallClass(int cls, int name, s8 argc) {
+    int n = argc;
+    if (n == -1) {
+        n = PopArgCount();
+    }
+    SaveFrame(this);
+    ScriptClass* c = ScriptClassAt(mStrings, cls);
+    ScriptName(mStrings, name);
+    if (c) {
+        ScriptMemberRef ref;
+        if (!c->FindMethod(name, &ref)) {
+            while (true) {
+            }
+        }
+        EnterFrame(this, 0, n, ref);
+    }
+}
+
+void ScriptObj::CallMember(ScriptInstance* self, int name, s8 argc) {
+    int n = argc;
+    if (n == -1) {
+        n = PopArgCount();
+    }
+    SaveFrame(this);
+    ScriptName(mStrings, name);
+    ScriptMemberRef ref;
+    if (!((ScriptInstanceView*)self)->mClass->FindVariable(name, &ref)) {
+        while (true) {
+        }
+    }
+    EnterFrame(this, self, n, ref);
+}
+
+void ScriptObj::CallLocal(ScriptInstance* self, int index, s8 argc) {
+    int n = argc;
+    if (n == -1) {
+        n = PopArgCount();
+    }
+    SaveFrame(this);
+    ScriptMemberRef ref;
+    if (!((ScriptInstanceView*)self)->mClass->GetVariable(index, &ref)) {
+        while (true) {
+        }
+    }
+    EnterFrame(this, self, n, ref);
+}
+
+void ScriptObj::FillArray(ScriptValue v) {
+    if (v.Tag() != 0) {
+        while (true) {
+        }
+    }
+    ScriptObject* obj = (ScriptObject*)ScriptValueText(&v);
+    u8 n = *mPc++;
+    SetScriptSlot(obj, 0, ScriptValue::Make((n << 2) | 1));
+    for (u32 i = 0; i < n; i++) {
+        SetScriptElement(obj, i, ScriptValue::Make(Read32()));
+    }
+}
+
+void ScriptObjStop(ScriptObj* t) {
+    int state = t->mState;
+    if (state == 5) {
+        return;
+    }
+    t->mState = 5;
+    ThreadClock* clock = t->mArray->mA;
+    if (clock->mOwnerThread == t) {
+        if (state == 3) {
+            ClockNotify(clock, t, 1);
+        } else {
+            clock->m4F0 = 1;
+            ClockCall106E58(clock->m4E0);
+            ClockNotify(clock, t, 2);
+            clock->m4F0 = 0;
+        }
+    } else {
+        t->Unwind(1);
+    }
+    for (int i = 0; i < 4; i++) {
+        ScriptWait* w = &t->mWaits[i];
+        if (w->mA != 0) {
+            ScriptWait saved = *w;
+            w->mA = 0;
+            w->mB = 0;
+            ((void (*)(ScriptObj*))saved.mA)(t);
+        }
+    }
+    ThreadsCall11F01C(t->mArray->mB, t);
+    t->mArray->Remove(t);
+}
+
+void ScriptObj::Unwind(int a) {
+    if ((u32)mId == 0xFFFF) {
+        return;
+    }
+    ObjectRange range = FullObjectRange(mArray->mA);
+    for (; range.mCur < range.mEnd; range.Next()) {
+        WorldObjectView* obj = *range.mCur;
+        int kind = obj->mSub ? obj->mSub->GetKind() : 0;
+        if (kind == 2) {
+            WorldObjectView::Sub* sub = obj->mSub;
+            if ((u32)SubWaitId(sub) == (u32)mId) {
+                SubThreadEnded(sub, this, a);
+            }
+        }
+    }
+}
+
+void ScriptObj::Print(int n) {
+    if (n >= 16) {
+        while (true) {
+        }
+    }
+    ScriptValue values[16];
+    for (int i = 0; i < n; i++) {
+        values[i] = mStack.Peek(n - i - 1);
+    }
+    mStack.mTop -= n;
+    char text[0x100];
+    ScriptFormatAll(mStrings, n, values, text, sizeof(text));
+}
+
+ScriptValue ScriptStack::Peek(int depth) {
+    if (depth < 0) {
+        while (true) {
+        }
+    }
+    if (depth >= mTop) {
+        while (true) {
+        }
+    }
+    return mStack[mTop - depth - 1];
 }
