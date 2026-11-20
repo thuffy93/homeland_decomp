@@ -397,7 +397,7 @@ void* operator new(u32 size, CControllablePlayer* owner) {
     return a;
 }
 
-CControllablePlayer::CControllablePlayer(int id, int type, int a, int b, int c, int d, int e, s16 f,
+CControllablePlayer::CControllablePlayer(int id, int type, int a, int b, int c, int d, int e, int f,
                                          const u8* techs)
     : CPlayer(id, type, a, b, c, d, e, f) {
     mMenu = 0;

@@ -8,6 +8,7 @@
 #include "game/StateCC.h"
 #include "game/MenuTechnique.h"
 #include "game/RelMenu.h"
+#include "game/common.h"
 
 // The local player list (unk_037A84). Placeholder names.
 struct LocalPlayers;
@@ -67,6 +68,8 @@ public:
 class MotionStateCCVanish : public MotionStateCCreature {
 public:
     MotionStateCCVanish();
+
+    /* 0x4 */ s16 mFrame;
 };
 
 class CSubPlayer : public CControllablePlayer {
@@ -185,7 +188,7 @@ u8 CSubPlayer::IsActing() {
 extern "C" void SubPlayerVanish(CSubPlayer* player) {
     player->mActive49 = 0;
     player->m4B = 1;
-    player->ChangeMotion(new (player) MotionStateCCVanish);
+    player->ChangeMotion(new ((CCreature*)player) MotionStateCCVanish);
 }
 
 CSubPlayer::~CSubPlayer() {
