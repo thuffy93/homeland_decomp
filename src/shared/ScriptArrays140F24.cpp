@@ -3,8 +3,6 @@
 // nils and remove values. Names are placeholders.
 // NONMATCHING:
 // - ScriptArrayFilter (90%): register allocation and declaration order.
-// - ScriptArrayRemove (96%): the original keeps the compared value and the
-//   slot read in stack temporaries, not registers.
 #include "types.h"
 
 struct ScriptValue {
@@ -15,7 +13,7 @@ struct ScriptValue {
     static ScriptValue Make(int raw);
     int ToInt() const;
     bool IsNil() const { return (u32)mRaw == 0xFFFFFFFF; }
-    bool operator==(const ScriptValue& other) const { return (u32)mRaw == (u32)other.mRaw; }
+    bool operator==(ScriptValue other) const { return (u32)mRaw == (u32)other.mRaw; }
 };
 extern ScriptValue gScriptNil;
 
@@ -196,8 +194,7 @@ void ScriptArrayRemove(int n, ScriptValue* values) {
     int count = ScriptCount(obj);
     for (int j = 0; j < n; j++) {
         for (int i = 0; i < count; i++) {
-            ScriptValue v = values[j];
-            if ((u32)GetScriptSlot(obj, i + 1).mRaw == (u32)v.mRaw) {
+            if (GetScriptSlot(obj, i + 1) == values[j]) {
                 PutSlot(obj, i + 1, gScriptNil);
             }
         }
