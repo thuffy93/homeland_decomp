@@ -63,6 +63,8 @@ public:
     int RateImpl(SCreature* owner, bool flag); // fn_2_E85AC
     // Sends the message to the clients.
     void Send(SCreature* owner, TechniqueMsg* msg);
+    // After Execute (StateSCreatureUseTechnique; alone 0xE8508, placeholder).
+    void Started(SCreature* owner);
 
     /* 0x0 */ int mId;
     /* 0x4 */ int mKind; // < 0x1F

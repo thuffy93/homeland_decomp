@@ -17,6 +17,7 @@ public:
     virtual void WriteFloat(f32 value);
     virtual void Unk1C();
     virtual void WriteS8(s8 value);
+    virtual void WriteS16(s16 value);
 };
 #define gHostStream lbl_4_bss_55854
 #define BeginHostMsg fn_4_6D3A8
@@ -41,6 +42,10 @@ inline void HostWriteU16(u16 value) {
 #else
     gHostStream->WriteS16(value);
 #endif
+}
+
+inline void HostWriteS16(s16 value) {
+    gHostStream->WriteS16(value);
 }
 
 inline void HostWriteS8(s8 value) {
