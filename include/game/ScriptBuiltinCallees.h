@@ -8,10 +8,26 @@ struct ScriptValue;
 
 extern "C" {
 #ifdef MODULE_SERVER
+int fn_4_208D8(void*);
+#define SBC_AFC04 fn_4_208D8
+int fn_4_2096C(void*);
+#define SBC_AFC80 fn_4_2096C
 int fn_4_232E8(void*, void*, bool);
 #define SBC_B2358 fn_4_232E8
 int fn_4_23380(void*, void*, void*, bool);
 #define SBC_B23F0 fn_4_23380
+int fn_4_39DD4(void*, int, int);
+#define SBC_C6D84 fn_4_39DD4
+int fn_4_3A074(void*, int, int);
+#define SBC_C6FF4 fn_4_3A074
+int fn_4_3A0DC(void*, int);
+#define SBC_C705C fn_4_3A0DC
+int fn_4_3A654(void*, int);
+#define SBC_C75D4 fn_4_3A654
+int fn_4_3AB9C(void*);
+#define SBC_C7B00 fn_4_3AB9C
+int fn_4_3AC18(void*);
+#define SBC_C7B7C fn_4_3AC18
 int fn_4_7C688(void*, void*, bool);
 #define SBC_E9538 fn_4_7C688
 int fn_4_7C98C(void*, void*, bool);
@@ -1224,38 +1240,38 @@ void PlayerScriptC4ADC__Fi(int);
 #define SBC_140158 PlayerScriptC4ADC__Fi
 int PlayerFlagBit__Fv(int);
 #define SBC_14019C PlayerFlagBit__Fv
-void fn_4_D4FD8(void);
-#define SBC_1402A8 fn_4_D4FD8
-int fn_4_D5014(void*);
-#define SBC_1402E4 fn_4_D5014
-void fn_4_D5074(void*);
-#define SBC_140344 fn_4_D5074
-void fn_4_D50C8(void);
-#define SBC_140398 fn_4_D50C8
-int fn_4_D50F4(void*);
-#define SBC_1403C4 fn_4_D50F4
-void fn_4_D5150(void*);
-#define SBC_140420 fn_4_D5150
-void fn_4_D5250(void*);
-#define SBC_140520 fn_4_D5250
-void fn_4_D52A0(void);
-#define SBC_140570 fn_4_D52A0
-void fn_4_D52D4(void);
-#define SBC_1405A4 fn_4_D52D4
-void fn_4_D5308(void);
-#define SBC_1405D8 fn_4_D5308
-int fn_4_D5344(void);
-#define SBC_140614 fn_4_D5344
-void fn_4_D53A0(void);
-#define SBC_140670 fn_4_D53A0
-void fn_4_D53EC(void);
-#define SBC_1406BC fn_4_D53EC
-void fn_4_D5424(f32);
-#define SBC_1406F4 fn_4_D5424
-void fn_4_D5484(int, int);
-#define SBC_140754 fn_4_D5484
-int fn_4_D54C8(void);
-#define SBC_140798 fn_4_D54C8
+void BrainSetHomeHere__Fv(void);
+#define SBC_1402A8 BrainSetHomeHere__Fv
+int BrainC6D84__FPv(void*);
+#define SBC_1402E4 BrainC6D84__FPv
+void BrainC6FF4__FPv(void*);
+#define SBC_140344 BrainC6FF4__FPv
+void BrainC705C__Fv(void);
+#define SBC_140398 BrainC705C__Fv
+int BrainRelation__FPv(void*);
+#define SBC_1403C4 BrainRelation__FPv
+void BrainRelatedCreatures__FP11ScriptValue(void*);
+#define SBC_140420 BrainRelatedCreatures__FP11ScriptValue
+void BrainC75D4__FPv(void*);
+#define SBC_140520 BrainC75D4__FPv
+void BrainAFC04__Fv(void);
+#define SBC_140570 BrainAFC04__Fv
+void BrainAFC80__Fv(void);
+#define SBC_1405A4 BrainAFC80__Fv
+void BrainSetFlag2__Fv(void);
+#define SBC_1405D8 BrainSetFlag2__Fv
+int BrainOrderPending__Fv(void);
+#define SBC_140614 BrainOrderPending__Fv
+void BrainClearOrder__Fv(void);
+#define SBC_140670 BrainClearOrder__Fv
+void BrainSet4B0__Fv(void);
+#define SBC_1406BC BrainSet4B0__Fv
+void BrainSet4B4__Ff(f32);
+#define SBC_1406F4 BrainSet4B4__Ff
+void BrainSetOrder__Fii(int, int);
+#define SBC_140754 BrainSetOrder__Fii
+int BrainC7B00__Fv(void);
+#define SBC_140798 BrainC7B00__Fv
 int ScriptCreateObject__FiP11ScriptValue(int, ScriptValue*);
 #define SBC_1408A8 ScriptCreateObject__FiP11ScriptValue
 int ScriptObjIsState2__Fi(int);
@@ -1825,10 +1841,26 @@ f32 AddOneAndAHalf__Fi(int);
 int ScaleInt__Fif(int, f32);
 #define SBC_147130 ScaleInt__Fif
 #else
+int fn_2_AFC04(void*);
+#define SBC_AFC04 fn_2_AFC04
+int fn_2_AFC80(void*);
+#define SBC_AFC80 fn_2_AFC80
 int fn_2_B2358(void*, void*, bool);
 #define SBC_B2358 fn_2_B2358
 int fn_2_B23F0(void*, void*, void*, bool);
 #define SBC_B23F0 fn_2_B23F0
+int fn_2_C6D84(void*, int, int);
+#define SBC_C6D84 fn_2_C6D84
+int fn_2_C6FF4(void*, int, int);
+#define SBC_C6FF4 fn_2_C6FF4
+int fn_2_C705C(void*, int);
+#define SBC_C705C fn_2_C705C
+int fn_2_C75D4(void*, int);
+#define SBC_C75D4 fn_2_C75D4
+int fn_2_C7B00(void*);
+#define SBC_C7B00 fn_2_C7B00
+int fn_2_C7B7C(void*);
+#define SBC_C7B7C fn_2_C7B7C
 int fn_2_E9538(void*, void*, bool);
 #define SBC_E9538 fn_2_E9538
 int fn_2_E983C(void*, void*, bool);
@@ -3041,38 +3073,38 @@ void PlayerScriptC4ADC__Fi(int);
 #define SBC_140158 PlayerScriptC4ADC__Fi
 int PlayerFlagBit__Fv(int);
 #define SBC_14019C PlayerFlagBit__Fv
-void fn_2_1402A8(void);
-#define SBC_1402A8 fn_2_1402A8
-int fn_2_1402E4(void*);
-#define SBC_1402E4 fn_2_1402E4
-void fn_2_140344(void*);
-#define SBC_140344 fn_2_140344
-void fn_2_140398(void);
-#define SBC_140398 fn_2_140398
-int fn_2_1403C4(void*);
-#define SBC_1403C4 fn_2_1403C4
-void fn_2_140420(void*);
-#define SBC_140420 fn_2_140420
-void fn_2_140520(void*);
-#define SBC_140520 fn_2_140520
-void fn_2_140570(void);
-#define SBC_140570 fn_2_140570
-void fn_2_1405A4(void);
-#define SBC_1405A4 fn_2_1405A4
-void fn_2_1405D8(void);
-#define SBC_1405D8 fn_2_1405D8
-int fn_2_140614(void);
-#define SBC_140614 fn_2_140614
-void fn_2_140670(void);
-#define SBC_140670 fn_2_140670
-void fn_2_1406BC(void);
-#define SBC_1406BC fn_2_1406BC
-void fn_2_1406F4(f32);
-#define SBC_1406F4 fn_2_1406F4
-void fn_2_140754(int, int);
-#define SBC_140754 fn_2_140754
-int fn_2_140798(void);
-#define SBC_140798 fn_2_140798
+void BrainSetHomeHere__Fv(void);
+#define SBC_1402A8 BrainSetHomeHere__Fv
+int BrainC6D84__FPv(void*);
+#define SBC_1402E4 BrainC6D84__FPv
+void BrainC6FF4__FPv(void*);
+#define SBC_140344 BrainC6FF4__FPv
+void BrainC705C__Fv(void);
+#define SBC_140398 BrainC705C__Fv
+int BrainRelation__FPv(void*);
+#define SBC_1403C4 BrainRelation__FPv
+void BrainRelatedCreatures__FP11ScriptValue(void*);
+#define SBC_140420 BrainRelatedCreatures__FP11ScriptValue
+void BrainC75D4__FPv(void*);
+#define SBC_140520 BrainC75D4__FPv
+void BrainAFC04__Fv(void);
+#define SBC_140570 BrainAFC04__Fv
+void BrainAFC80__Fv(void);
+#define SBC_1405A4 BrainAFC80__Fv
+void BrainSetFlag2__Fv(void);
+#define SBC_1405D8 BrainSetFlag2__Fv
+int BrainOrderPending__Fv(void);
+#define SBC_140614 BrainOrderPending__Fv
+void BrainClearOrder__Fv(void);
+#define SBC_140670 BrainClearOrder__Fv
+void BrainSet4B0__Fv(void);
+#define SBC_1406BC BrainSet4B0__Fv
+void BrainSet4B4__Ff(f32);
+#define SBC_1406F4 BrainSet4B4__Ff
+void BrainSetOrder__Fii(int, int);
+#define SBC_140754 BrainSetOrder__Fii
+int BrainC7B00__Fv(void);
+#define SBC_140798 BrainC7B00__Fv
 int ScriptCreateObject__FiP11ScriptValue(int, ScriptValue*);
 #define SBC_1408A8 ScriptCreateObject__FiP11ScriptValue
 int ScriptObjIsState2__Fi(int);
