@@ -1,7 +1,7 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: in progress. 62 of 71 functions written, 49 match. Close (98-100%:
+// NONMATCHING: in progress. 63 of 71 functions written, 49 match. Close (98-100%:
 // GetJoint, JointPosition, Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
 // constructors; ~90%: ScaledSize, PoseOffset, HeadPosition, and the block
 // pool's Free and Alloc).
@@ -10,6 +10,7 @@
 #include "game/Effect.h"
 #include "game/main/TFHFCurve.h"
 #include "game/main/TFHSubstNode.h"
+#include "game/main/SerLoader.h"
 
 f32 GetMassRatio(int a, int b);
 
@@ -923,6 +924,117 @@ void AppearanceCCreature::Detach(u16 held) {
     if (mBC78) {
         fn_800370C8(mBC78);
         mBC78 = 0;
+    }
+}
+
+// --- A seventh batch. ---
+
+extern "C" u32 fn_8001A988(void* rng, int lo, int hi); // a random number in [lo, hi] (main.dol)
+extern "C" u8 lbl_801ACAA4[];                        // the game's random generator
+extern s8 gAnimLoops[16]; // whether each standard animation loops
+const AnimOverride* FindAnimOverride(int model, int anim);
+
+void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
+    bool noModel = false;
+    if (mMode == 2 && mKind == 0) {
+        noModel = true;
+    }
+    if (noModel) {
+        return;
+    }
+    if (!(u8)force && anim == *(u8*)&mPose48) {
+        return;
+    }
+    if (mAnim) {
+        fn_80037360(mAnim);
+        mAnim = 0;
+    }
+    if (mBC24) {
+        gModelCache->Free(mBC24);
+        mBC24 = 0;
+    }
+    *(u8*)&mPose48 = anim;
+    mHeight = PoseOffset();
+    u32 id = AnimationId(mKind, anim);
+    if (id == 0xFFFFFFFF) {
+        return;
+    }
+    if (anim < 16) {
+        u32 addr;
+        u32 size;
+        bool found;
+        u32 i;
+        for (i = 0; i < gArenaA.mCount; i++) {
+            if (id == gArenaA.mEntries[i].mKey) {
+                break;
+            }
+        }
+        if (i >= gArenaA.mCount) {
+            addr = 0;
+            size = addr;
+            found = addr;
+        } else {
+            found = true;
+            addr = gArenaA.mEntries[i].mAddr;
+            size = gArenaA.mEntries[i].mSize;
+        }
+        if (!found) {
+            for (i = 0; i < gArenaB.mCount; i++) {
+                if (id == gArenaB.mEntries[i].mKey) {
+                    break;
+                }
+            }
+            if (i >= gArenaB.mCount) {
+                addr = 0;
+                size = addr;
+            } else {
+                addr = gArenaB.mEntries[i].mAddr;
+                size = gArenaB.mEntries[i].mSize;
+            }
+        }
+        if (size == 0) {
+            while (true) {
+            }
+        }
+        if (size > 0x7000) {
+            while (true) {
+            }
+        }
+        SerLoaderAMem loader(addr, size, gModelScratch, 0);
+        mBC24 = gModelCache->Load(id, (int)&loader);
+        if (!mBC24) {
+            while (true) {
+            }
+        }
+        if (!gModelCache->IsLocked(id)) {
+            while (true) {
+            }
+        }
+    }
+    mAnim = (ModelAnimSlot*)fn_80037250(id, mAnimBuffer, 0x2800, 4);
+    if (!mAnim) {
+        return;
+    }
+    fn_800373BC(mAnim);
+    fn_800322AC(mAnim, mSkeleton);
+    if ((u8)randomize) {
+        u32 frames = mAnim->mNode->mNode->mEndTime;
+        if (frames) {
+            u32 frame = fn_8001A988(lbl_801ACAA4, 0, frames - 1);
+            TFHSubstNodeAnimation* node = mAnim->mNode;
+            node->mTime = frame;
+            node->WrapTime();
+        }
+    }
+    if (anim < 16) {
+        *(s8*)&mAnim->mNode->mLoop = gAnimLoops[anim] != 0;
+    } else {
+        *(s8*)&mAnim->mNode->mLoop = (s8)FindAnimOverride(mKind, anim)->unk8 != 0;
+    }
+    if (anim == 0 || anim == 1) {
+        mBC5E = 0;
+        mBC6E = 1;
+        mBC6F = 1;
     }
 }
 
