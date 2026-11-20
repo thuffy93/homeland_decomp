@@ -1725,6 +1725,93 @@ void SCreature::TickPower() {
     }
 }
 
+// The kind and argument of an action (ActionKey+0x4; placeholder).
+struct ActionKind {
+    int mKind;
+    int mArg;
+};
+
+void SCreature::OnTechniqueTarget(SCreature* target) {
+    if (!target) {
+        HANG();
+    }
+    u16 id = target->mId;
+    if (mTargeted.Find(id) < 0 && mTargeted.mCount < 30) {
+        mTargeted.mIds[mTargeted.mCount++] = id;
+    }
+    ActionStateSCreature* state = mActionStates.mCurrent;
+    if (state && state->V18()) {
+        ActionKind kind = *(ActionKind*)&((StateSCreatureDoAction*)state)->mKey.mKind;
+        if (this != target) {
+            target->NoticeAction(this, &kind);
+        }
+    }
+}
+
+SMonster* CreatureCallC7BAC(CCreature* creature); // the creature as a monster (placeholder)
+
+void SCreature::CollectTargetedAllies(s8* count, SCreature** out) {
+    *count = 0;
+    SCreatureIdList* list = &mTargeted;
+    for (int i = 0; i < list->mCount; i++) {
+        SCreature* c = mZone->Find(list->At(i));
+        if (c && SameSide(Base(), c->Base()) && !V64(c) &&
+            (!(c->mType & 0x20) || !CreatureCallC7BAC(c->Base())->V130(this))) {
+            out[*count] = c;
+            (*count)++;
+        }
+        if (i >= list->mCount) {
+            HANG();
+        }
+    }
+}
+
+int BrainKind(void* brain);           // alone 0xC7B7C (placeholder)
+int ScriptValueIsTrue(ScriptValue* v); // ScriptValue1204A8.cpp
+
+int SCreature::Watch(SCreature* target) {
+    if (GetStatus()->mState == 0x10 || GetStatus()->mState == 0x12) {
+        GiftPrepare(this);
+    }
+    ScriptValue arg = ScriptValue::Make(ScriptRawOf(target->ScriptSelf()));
+    SMonster* monster = AsMonster(this);
+    if (monster && BrainKind(monster) == 9 && ((SCondition*)target->GetStatus())->mStatus[3] == 5) {
+        StartOwnScript("onFindInvisibleEnemy", 1, &arg);
+        return 1;
+    }
+    ScriptValue r = CallMethod("onFindEnemy", 1, (int)&arg);
+    if ((u32)r.mRaw == 0xFFFFFFFB) {
+        return 1;
+    }
+    return ScriptValueIsTrue(&r);
+}
+
+// Lets the allies react to a helping action: a technique with the flag at
+// +9 of its info, or one of six items (placeholder).
+void SCreature::NotifyAllies(s8 count, SCreature** allies, ActionKind* kind) {
+    static u16 sHelpItems[6] = {0x93, 0x94, 0x95, 0x96, 0x97, 0x1C};
+    u8 help = false;
+    if (kind->mKind == 1) {
+        const s8* info = (const s8*)gTechniqueInfo;
+        if (info[kind->mArg * 0x14 + 9]) {
+            help = true;
+        }
+    } else if (kind->mKind == 2) {
+        u32 item = kind->mArg;
+        for (int i = 0; i < 6; i++) {
+            if (item == sHelpItems[i]) {
+                help = true;
+                break;
+            }
+        }
+    }
+    if (help) {
+        for (s8 i = 0; i < count; i++) {
+            allies[i]->V134(this);
+        }
+    }
+}
+
 void SCreature::VEC(u32 kind) {
     switch (kind) {
     case 0:

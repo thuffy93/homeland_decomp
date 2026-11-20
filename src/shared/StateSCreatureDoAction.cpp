@@ -23,7 +23,7 @@ void StateSCreatureDoAction::Enter(SCreature* owner) {
     } else {
         owner->mZone->Actions()->Add(&mKey);
     }
-    owner->m154 = 0;
+    owner->mTargeted.mCount = 0;
     owner->StartAction();
 }
 

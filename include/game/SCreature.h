@@ -341,6 +341,27 @@ struct SCreatureList {
     /* 0x4 */ SCreature* mItems[MAX];
 };
 
+// Up to 30 creature IDs (SCreature+0x118). Placeholder names.
+struct SCreatureIdList {
+    int Find(u16 id) {
+        for (int i = 0; i < mCount; i++) {
+            if (id == mIds[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    u16 At(int i) {
+        if (i < 0 || i >= mCount) {
+            HANG();
+        }
+        return mIds[i];
+    }
+
+    /* 0x00 */ u16 mIds[30];
+    /* 0x3C */ int mCount;
+};
+
 // A creature on the host (alone and server; SCreature.cpp). It shares the
 // "Creature" base (fields up to 0x54, vtable at +0x54, the stat getters in
 // Creature_2) with the client's CCreature, which is how that base is named
@@ -479,6 +500,11 @@ public:
     void CloseGift();                         // fn_2_AAF98
     u8 ActConfused();                         // fn_2_AB08C
     void SpreadRank(int cause);               // fn_2_A9ECC
+    // The allies among mTargeted that it can help (placeholder).
+    void CollectTargetedAllies(s8* count, SCreature** out); // fn_2_ACDCC
+    // Tells target about the current action (placeholder).
+    void NoticeAction(SCreature* by, struct ActionKind* kind); // fn_2_B06B0
+    void NotifyAllies(s8 count, SCreature** allies, struct ActionKind* kind); // fn_2_ACEE4
     // Client messages 0x158-0x161 (GameObject.cpp's table; placeholders).
     void PsCancelEvent(const struct CreatureMsg* msg);
     void PsEventLeave(const struct CreatureMsg* msg);
@@ -615,7 +641,7 @@ public:
     virtual void VDC();
     virtual u8 VE0(Vec2* to); // slot 0xE0: walks to a point if it can (placeholder)
     virtual void OnWatchedEscaped(SCreature* who); // slot 0xE4 (placeholder)
-    virtual void Watch(SCreature* target); // slot 0xE8 (placeholder)
+    virtual int Watch(SCreature* target); // slot 0xE8: onFindEnemy (placeholder)
     virtual void VEC(u32 kind); // slot 0xEC: SetTimer (placeholder)
     virtual void VF0(u32 kind); // slot 0xF0: ClearTimer (placeholder)
     virtual void VF4();
@@ -634,8 +660,8 @@ public:
     virtual SCreatureList GetWatchers(int a); // slot 0x124
     virtual void V128();
     virtual void V12C();
-    virtual void V130();
-    virtual void V134();
+    virtual u8 V130(SCreature* other); // slot 0x130 (placeholder)
+    virtual void V134(SCreature* helper); // slot 0x134: an ally helps (placeholder)
     // Before a technique of this creature is applied to target (placeholder).
     virtual void OnTechniqueTarget(SCreature* target); // slot 0x138
     virtual void V13C();
@@ -656,8 +682,7 @@ public:
     /* 0x10E */ u8 unk10E[2];
     /* 0x110 */ SZone* mZone;
     /* 0x114 */ int m114; // -1 at first
-    /* 0x118 */ u8 unk118[0x154 - 0x118];
-    /* 0x154 */ int m154;
+    /* 0x118 */ SCreatureIdList mTargeted; // the creatures its techniques were aimed at this turn
     /* 0x158 */ u16 m158[2]; // 0xFFFF at first
     /* 0x15C */ u16 m15C;
     /* 0x15E */ u16 m15E;
