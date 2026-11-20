@@ -15,6 +15,7 @@
 
 
 
+
 void Zone1352D0(int arg0) {
 #ifdef MODULE_SERVER
     if (arg0 == (s32) M2C_FIELD(((void*)SBC_11AA58()), s32 *, 0x104)) {
@@ -129,3 +130,6 @@ loop_3:
     }
 }
 
+void Zone1338B8() {
+    (*(s16*)&SBD_A9622) = 0;
+}

@@ -153,6 +153,14 @@ int IsUndead__9CCreatureFv(int);
 int fn_4_E6CAC(int);
 #define SBC_20CF4 fn_4_E6CAC
 #ifdef SBD_DECLARE
+extern int lbl_4_data_16A48;
+#endif
+#define SBD_2F530 lbl_4_data_16A48
+#ifdef SBD_DECLARE
+extern int lbl_4_data_16A58;
+#endif
+#define SBD_2F540 lbl_4_data_16A58
+#ifdef SBD_DECLARE
 extern int lbl_4_bss_2F18;
 #endif
 #define SBD_49928 lbl_4_bss_2F18
@@ -300,6 +308,18 @@ extern int gScriptZero;
 #define SBD_A9418 gScriptZero
 int StopSpell__9SCreatureFi(int, int);
 #define SBC_A94FC StopSpell__9SCreatureFi
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_B9B10;
+#endif
+#define SBD_A95D0 lbl_4_bss_B9B10
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_B9B62;
+#endif
+#define SBD_A9622 lbl_4_bss_B9B62
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_B9B64;
+#endif
+#define SBD_A9624 lbl_4_bss_B9B64
 int fn_4_19EB0(int);
 #define SBC_A9784 fn_4_19EB0
 u8 fn_4_1A048(void*, f32*, f32*, void*, int);
@@ -1014,8 +1034,8 @@ void Zone13384C__Fif(int, f32);
 #define SBC_13384C Zone13384C__Fif
 int Zone133890__Fv(void);
 #define SBC_133890 Zone133890__Fv
-void fn_4_C7B78(void);
-#define SBC_1338B8 fn_4_C7B78
+void Zone1338B8__Fv(void);
+#define SBC_1338B8 Zone1338B8__Fv
 void fn_4_C7B88(int);
 #define SBC_1338C8 fn_4_C7B88
 void fn_4_C7BC4(int);
@@ -3010,6 +3030,14 @@ int IsUndead__9CCreatureFv(int);
 int fn_2_20CF4(int);
 #define SBC_20CF4 fn_2_20CF4
 #ifdef SBD_DECLARE
+extern int lbl_2_data_2F530;
+#endif
+#define SBD_2F530 lbl_2_data_2F530
+#ifdef SBD_DECLARE
+extern int lbl_2_data_2F540;
+#endif
+#define SBD_2F540 lbl_2_data_2F540
+#ifdef SBD_DECLARE
 extern int lbl_2_bss_49928;
 #endif
 #define SBD_49928 lbl_2_bss_49928
@@ -3157,6 +3185,18 @@ extern int gScriptZero;
 #define SBD_A9418 gScriptZero
 int StopSpell__9SCreatureFi(int, int);
 #define SBC_A94FC StopSpell__9SCreatureFi
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_A95D0;
+#endif
+#define SBD_A95D0 lbl_2_bss_A95D0
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_A9622;
+#endif
+#define SBD_A9622 lbl_2_bss_A9622
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_A9624;
+#endif
+#define SBD_A9624 lbl_2_bss_A9624
 int fn_2_A9784(int);
 #define SBC_A9784 fn_2_A9784
 u8 fn_2_A991C(void*, f32*, f32*, void*, int);
@@ -3871,8 +3911,8 @@ void Zone13384C__Fif(int, f32);
 #define SBC_13384C Zone13384C__Fif
 int Zone133890__Fv(void);
 #define SBC_133890 Zone133890__Fv
-void fn_2_1338B8(void);
-#define SBC_1338B8 fn_2_1338B8
+void Zone1338B8__Fv(void);
+#define SBC_1338B8 Zone1338B8__Fv
 void fn_2_1338C8(int);
 #define SBC_1338C8 fn_2_1338C8
 void fn_2_133904(int);
