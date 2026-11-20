@@ -38,6 +38,17 @@ struct TeamIter {
         mPool = pool;
         mNode = node;
     }
+    TeamInfo& operator*() {
+        if (mNode == 0) {
+            HANG();
+        }
+        return mNode->mInfo;
+    }
+    void operator++() {
+        if (mNode != 0) {
+            mNode = mNode->mNext;
+        }
+    }
 
     TeamPool* mPool;
     TeamNode* mNode;
@@ -69,6 +80,7 @@ struct TeamPool {
         }
         return 0;
     }
+    TeamIter Begin() { return TeamIter(this, mHead); }
     TeamIter End() { return TeamIter(this, 0); }
     // Links a new node in before pos; returns it (0: the pool is full).
     TeamNode* Insert(TeamIter pos, const TeamInfo& info) {
@@ -105,6 +117,12 @@ struct TeamMembers {
             }
         }
         return -1;
+    }
+    s16 At(int i) {
+        if (i >= mCount) {
+            HANG();
+        }
+        return mIds[i];
     }
     void Add(s16 id) {
         mIds[mCount++] = id;

@@ -2,7 +2,8 @@
 // with an intrusive list, the team members (player ids) in one list, and
 // the five-team assignment of the players. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: AssignTeams (93%), TeamCall117194, TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers,
+// NONMATCHING: AssignTeams (93%), SendTeamList (92%), CollectTeams (99.8%),
+// TeamCall117194, TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers,
 // TeamScores and PickSmallestTeam (90-99%: register choice and ordering);
 // the larger functions (the assignment, the Jintori zone scoring, the
 // stream read/write) are not written yet.
@@ -489,6 +490,8 @@ class mpsStream {
 public:
     void ReadS8(s8* out);
     void ReadU16(u16* out);
+    void WriteS8(s8 v);
+    void WriteS16(s16 v);
 };
 
 void ReadTeams(mpsStream* s) {
@@ -508,5 +511,102 @@ void ReadTeams(mpsStream* s) {
         if (id != -1) {
             sTeamMembers.Add(id);
         }
+    }
+}
+
+// A set of up to 5 teams.
+struct TeamSet {
+    int IndexOf(int team) {
+        for (int i = 0; i < mCount; i++) {
+            if (team == mTeams[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    void Add(int team) {
+        if (IndexOf(team) < 0 && mCount < 5) {
+            mTeams[mCount++] = team;
+        }
+    }
+
+    int mTeams[5];
+    int mCount;
+};
+
+struct CreatureIter {
+    CreatureIter(void* table, int from, int count);
+    void Next();
+
+    void** mBegin;
+    void** mEnd;
+    void** mCur;
+};
+
+// The teams of the creatures in an area.
+void CollectTeams(void* area, TeamSet* out) {
+    out->mCount = 0;
+    CreatureIter it = CreatureIter(area, 0, PLAYER_MAX);
+    for (; it.mCur < it.mEnd; it.Next()) {
+        u8 team = ((TeamPlayer*)*it.mCur)->mTeam;
+        if ((s8)team == -1) {
+            HANG();
+        }
+        out->Add((s8)team);
+    }
+}
+
+#ifdef MODULE_SERVER
+extern "C" void fn_4_EFD3C(void* stream, void* data, u32 size, int, int); // the server stream write (as in SManualMsgSender.cpp)
+#define SEND_DATA(p, n) fn_4_EFD3C((void*)SBD_4ACB8, p, n, 0, 2)
+#else
+#define SEND_DATA(p, n) SBC_80018B8C((void*)SBD_4ACB8, p, n)
+#endif
+
+struct SPlayer;
+
+// Sends a player every team's leader and level.
+void SendTeamList(SPlayer* player) {
+    s8 leaders[16];
+    s8 levels[16];
+    s8 n = 0;
+    for (TeamIter it = sTeams.Begin(); it.mNode != 0; ++it) {
+        TeamInfo& t = *it;
+        s8 i = n++;
+        leaders[i] = t.mLeader;
+        levels[i] = t.mLevel;
+    }
+    SBC_A31D0((int)player);
+    u16 id = *(u16*)player;
+    if ((u8)SBC_A35EC(0x263)) {
+        SEND_S16((s16)id);
+        SEND_S8(n);
+        SEND_DATA(leaders, n);
+        SEND_DATA(levels, n);
+        SBC_A3668();
+    }
+}
+
+void WriteTeams(mpsStream* s) {
+    int n = 0;
+    for (TeamIter it = sTeams.Begin(); it.mNode != 0; ++it) {
+        s->WriteS8((*it).mLeader);
+        s->WriteS8((*it).mLevel);
+        s->WriteS8((*it).mFirst);
+        s->WriteS8((*it).mCount);
+        n++;
+    }
+    for (; n < 13; n++) {
+        s->WriteS8(-1);
+        s->WriteS8(0);
+        s->WriteS8(0);
+        s->WriteS8(0);
+    }
+    int j;
+    for (j = 0; j < sTeamMembers.mCount; j++) {
+        s->WriteS16(sTeamMembers.At(j));
+    }
+    for (; j < 50; j++) {
+        s->WriteS16(-1);
     }
 }
