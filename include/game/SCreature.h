@@ -3,6 +3,7 @@
 
 #include "game/CCreature.h"
 #include "game/TState.h"
+#include "game/TState2.h"
 #include "game/Angle.h"
 
 #ifndef HANG
@@ -125,26 +126,33 @@ public:
     /* 0x4D8 / 0x518 */ int mFrames; // frames this tick (placeholder)
 };
 
-// Movement helpers (MoveAlgorithm.cpp). Placeholder names.
-class MoveAlgorithm {
+// How a host creature moves (MoveAlgorithm*.cpp): a TState2 state of the
+// creature, built in its free move buffer. Placeholder names.
+class MoveAlgorithm : public TState2<SCreature> {
 public:
     static void Call(SCreature* caller, SCreature* called, s8 near, f32 range); // fn_2_E1548
     // Built in the owner's free move buffer (SCreature.cpp).
     static void* operator new(u32 size, SCreature* owner); // fn_2_B224C
+
+    virtual int V14() = 0; // slot 0x14
+
+    /* 0x08 */ u8 unk8[0x18 - 0x8];
 };
 
 // Stands still near a creature (MoveAlgorithmTroubleStop.cpp). Placeholder.
 class MoveAlgorithmTroubleStop : public MoveAlgorithm {
 public:
     MoveAlgorithmTroubleStop(SCreature* owner, SCreature* target); // fn_2_E2438
-    u8 unk0[0x1C];
+    virtual int V14();
+    /* 0x18 */ u8 unk18[0x1C - 0x18];
 };
 
 // Runs away from creatures (MoveAlgorithmRunAway.cpp). Placeholder.
 class MoveAlgorithmRunAway : public MoveAlgorithm {
 public:
     MoveAlgorithmRunAway(SCreature* owner, s16 range); // fn_2_E5098
-    u8 unk0[0x2C];
+    virtual int V14();
+    /* 0x18 */ u8 unk18[0x2C - 0x18];
 };
 
 // A fixed-size list of host creatures (returned by value). Placeholder names.
