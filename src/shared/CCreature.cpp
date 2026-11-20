@@ -660,3 +660,291 @@ extern "C" void fn_3_206C0(CCreature* c, u8 value) {
         *((u8*)c->mModel + 0xBC6B) = value;
     }
 }
+
+extern "C" u8 fn_3_87148(CCreature* c, Camera* camera, const Vec2* pos, int a); // can stand at pos (placeholder)
+
+extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a) {
+    return fn_3_87148(c, &gCamera, pos, a);
+}
+
+// The control last sent: none, at the creature's place and facing.
+extern "C" void fn_3_2070C(CCreature* c) {
+    c->m386 = 0;
+    PF(c, f32, 0x370) = c->mPos.x;
+    PF(c, f32, 0x374) = c->mPos.y;
+    PF(c, f32, 0x378) = c->mFacing;
+}
+
+// One-pointer holders (unk_0385AC.cpp, unk_00CB2C.cpp).
+struct PointerSlot {
+    void Set(void* p);
+    void* Get();
+
+    void* mPtr;
+};
+struct CreatureRef {
+    void Refresh();
+    CCreature* mCreature;
+};
+
+#include "game/main/mpsStream.h"
+extern "C" {
+mpsStream* fn_3_368C(void* sender, int id); // begins a manual message (CManualMsgSender)
+void fn_3_36A4(void* sender);                // ends it
+extern u8 gManualMsgSender[];
+}
+
+// Sends the creature's control (and the chain it leads) when it changed.
+u8 CCreature::SetControl(int control, int b, int c, int d) {
+    u8 changed = 0;
+    if (!(u8)control || (u8)c) {
+        CF(s16, 0x362) = 60;
+    }
+    if ((u8)c) {
+        m386 = control;
+        changed = 1;
+        CF(f32, 0x370) = *(f32*)((u8*)&mMover + 0);
+        CF(f32, 0x374) = *(f32*)((u8*)&mMover + 4);
+        CF(f32, 0x378) = *(f32*)((u8*)&mMover + 8);
+        return changed;
+    }
+    if (mMoving) {
+        return changed;
+    }
+    if ((u8)d || !V74()) {
+        u8 moved = 0;
+        if (CF(f32, 0x370) != mPos.x || CF(f32, 0x374) != mPos.y) {
+            moved = 1;
+        }
+        if (m386 != (u8)control || moved || CF(f32, 0x378) != mFacing) {
+            m386 = control;
+            changed = 1;
+            CF(f32, 0x370) = mPos.x;
+            CF(f32, 0x374) = mPos.y;
+            CF(f32, 0x378) = mFacing;
+        }
+    }
+    if (V74()) {
+        return changed;
+    }
+    PointerSlot it;
+    it.Set(this);
+    CCreature* chain[0x40];
+    u32 n = 0;
+    while (it.mPtr) {
+        chain[n] = (CCreature*)it.Get();
+        if (n != 0) {
+            if (PF(chain[n], s8, 0x368)) {
+                break;
+            }
+            changed |= chain[n]->SetControl(control, b, 0, 1);
+        }
+        ((CreatureRef*)&it)->Refresh();
+        n++;
+    }
+    if ((u8)d || !changed) {
+        return changed;
+    }
+    if (m386) {
+        if (n == 1) {
+            f32 facing = CF(f32, 0x378);
+            Vec2 pos = *(Vec2*)((u8*)this + 0x370);
+            u16 id = mId;
+            if (NetMsgBegin(0x138)) {
+                NetMsgWriteU16(id);
+                NetMsgWriteU8(b);
+                NetMsgWriteVec2(&pos);
+                NetMsgWriteFloatPtr(&facing);
+                NetMsgEnd();
+            }
+        } else {
+            mpsStream* s = fn_3_368C(gManualMsgSender, 0x139);
+            s->WriteS16(mId);
+            s->WriteU8(b);
+            s->WriteU32(n);
+            for (u32 i = 0; i < n; i++) {
+                CCreature* m = chain[i];
+                s->WriteVec2((const f32*)((u8*)m + 0x370));
+                s->WriteF32((const f32*)((u8*)m + 0x378));
+            }
+            fn_3_36A4(gManualMsgSender);
+        }
+    } else if (n == 1) {
+        f32 facing = CF(f32, 0x378);
+        Vec2 pos = *(Vec2*)((u8*)this + 0x370);
+        u16 id = mId;
+        if (NetMsgBegin(0x13A)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteU8(b);
+            NetMsgWriteVec2(&pos);
+            NetMsgWriteFloatPtr(&facing);
+            NetMsgEnd();
+        }
+    } else {
+        mpsStream* s = fn_3_368C(gManualMsgSender, 0x13B);
+        s->WriteS16(mId);
+        s->WriteU8(b);
+        s->WriteU32(n);
+        for (u32 i = 0; i < n; i++) {
+            CCreature* m = chain[i];
+            s->WriteVec2((const f32*)((u8*)m + 0x370));
+            s->WriteF32((const f32*)((u8*)m + 0x378));
+        }
+        fn_3_36A4(gManualMsgSender);
+    }
+    return changed;
+}
+
+// Faces an angle and locks the facing.
+extern "C" void fn_3_20AD4(CCreature* c, const f32* angle) {
+    c->mFlags23 &= ~0x10;
+    c->SetFacing(*angle);
+    if (!(c->mFlags23 & 0x10)) {
+        c->mFacing2E8 = c->mFacing;
+    }
+    c->mFlags23 |= 0x10;
+}
+
+struct Angle {
+    f32 value;
+    f32 Distance(const Angle& other) const;
+    f32 Direction(const Angle& other) const;
+};
+f32 NormalizeAngle(f32 angle);
+extern "C" f32 fn_3_20C50(CCreature* c);
+
+// Turns the shown facing toward the facing at the turn speed (or over a
+// set number of frames).
+extern "C" void fn_3_20B18(CCreature* c) {
+    f32 speed = fn_3_20C50(c);
+    c->m385 = c->mTurning;
+    f32 left = ((Angle*)&c->mFacing)->Distance(*(Angle*)&c->mFacing2E8);
+    s16 frames = PF(c, s16, 0x394);
+    if (frames != 0) {
+        if (frames > 0) {
+            PF(c, s16, 0x394)--;
+        }
+        if (PF(c, s16, 0x394) == 0) {
+            if (!(c->mFlags23 & 0x10)) {
+                c->mFacing2E8 = c->mFacing;
+            }
+            PF(c, f32, 0x390) = 0.0f;
+        } else {
+            f32 a = NormalizeAngle(c->mFacing2E8 + NormalizeAngle(speed));
+            if (!(c->mFlags23 & 0x10)) {
+                c->mFacing2E8 = a;
+            }
+        }
+    } else if (left <= speed) {
+        PF(c, f32, 0x390) = 0.0f;
+        c->mTurning = 0;
+        if (0.0f != left && !(c->mFlags23 & 0x10)) {
+            c->mFacing2E8 = c->mFacing;
+        }
+    } else {
+        f32 dir = ((Angle*)&c->mFacing2E8)->Direction(*(Angle*)&c->mFacing);
+        f32 a = NormalizeAngle(c->mFacing2E8 + NormalizeAngle(speed * dir));
+        if (!(c->mFlags23 & 0x10)) {
+            c->mFacing2E8 = a;
+        }
+    }
+}
+
+extern const f32 lbl_3_rodata_24304; // turn speeds (placeholders)
+extern const f32 lbl_3_rodata_24308;
+extern const f32 lbl_3_rodata_2430C;
+
+// The turn speed: set, or by kind (players and held creatures turn faster).
+extern "C" f32 fn_3_20C50(CCreature* c) {
+    f32 speed = PF(c, f32, 0x390);
+    if (0.0f != speed) {
+        return speed;
+    }
+    if (c->V6C()) {
+        return lbl_3_rodata_24304;
+    }
+    if (c->V74()) {
+        return lbl_3_rodata_24308;
+    }
+    if (c->mType == 0x4011 || c->mType == 0x4012) {
+        return lbl_3_rodata_24304;
+    }
+    if (c->mType == 0x4013 && !PF(c, s8, 0x411) && !PF(c, s8, 0x412)) {
+        return lbl_3_rodata_24304;
+    }
+    return lbl_3_rodata_2430C;
+}
+
+// Hovering: 0 off, 1 risen, 2 bobbing; the height keeps the creature where it is.
+void CCreature::PlayLoopMotion(int motion) {
+    f32 before = GroundHeight();
+    mFlags21 |= 2;
+    switch (motion) {
+    case 1:
+        mFlags21 |= 4;
+        mFlags21 &= ~8;
+        break;
+    case 2:
+        mFlags21 |= 4;
+        mFlags21 |= 8;
+        break;
+    case 0:
+        mFlags21 &= ~4;
+        mFlags21 &= ~8;
+        break;
+    }
+    CF(f32, 0x2F4) = 0.0f;
+    mHeight = before + mHeight - GroundHeight();
+}
+
+void CCreature::SnapToGround() {
+    f32 before = GroundHeight();
+    mFlags21 &= ~2;
+    mFlags21 &= ~4;
+    mFlags21 &= ~8;
+    mHeight = before + mHeight - GroundHeight();
+}
+
+extern "C" {
+double cos(double x);
+double sin(double x);
+void fn_80008E84(Vec3* out, const Vec2* pos); // a field point (main.dol)
+f32 fn_3_21258(CCreature* c);
+}
+
+// The creature's position: its point, swaying when shaken, at its height.
+Vec3 CCreature::GetPosition() {
+    Vec3 p;
+    fn_80008E84(&p, &mPos);
+    if (CF(int, 0x350) == 1) {
+        p.x += CF(f32, 0x358) * (f32)cos(CF(f32, 0x35C));
+    }
+    f32 ground = GroundHeight();
+    p.y = fn_3_21258(this) + ground;
+    Vec3 out;
+    out.x = p.x;
+    out.y = p.y;
+    out.z = p.z;
+    return out;
+}
+
+extern const f32 lbl_3_rodata_24310; // hover heights (placeholders)
+extern const f32 lbl_3_rodata_24314;
+extern const f32 lbl_3_rodata_24318;
+
+// The height above the ground (hovering and bobbing, and shaken).
+f32 CCreature::GroundHeight() {
+    f32 h = mHeight;
+    s8 flags = mFlags21;
+    if (flags & 2) {
+        h += lbl_3_rodata_24310;
+        if (flags & 4) {
+            f32 s = sin(CF(f32, 0x2F4));
+            h += s * ((mFlags21 & 8) ? lbl_3_rodata_24314 : lbl_3_rodata_24318);
+        }
+    }
+    if (CF(int, 0x350) == 2) {
+        h += CF(f32, 0x358) * (f32)cos(CF(f32, 0x35C));
+    }
+    return h;
+}

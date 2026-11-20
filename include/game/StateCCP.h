@@ -285,7 +285,7 @@ public:
     // CCreature and CPlayer overrides (CControllablePlayer.cpp).
     virtual void V90();                              // fn_3_1AA94
     virtual void SetStats(int a, int b, s16 c);      // fn_3_1ACC0
-    virtual void SetControl(int a, int b, int c, int d); // fn_3_1ADB0
+    virtual u8 SetControl(int a, int b, int c, int d); // fn_3_1ADB0
     virtual void VA8();                              // fn_3_1C0EC
     virtual void VAC();                              // fn_3_1C1A8
     virtual void VB0(const Vec2* to);                // fn_3_1C05C

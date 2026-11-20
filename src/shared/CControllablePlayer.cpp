@@ -513,9 +513,9 @@ void CControllablePlayer::SetStats(int a, int b, s16 c) {
     }
 }
 
-void CControllablePlayer::SetControl(int a, int b, int c, int d) {
+u8 CControllablePlayer::SetControl(int a, int b, int c, int d) {
     mControlDelay = 7;
-    CCreature::SetControl(a, b, c, d);
+    return CCreature::SetControl(a, b, c, d);
 }
 
 void CControllablePlayer::SetControlLater(int a, int b) {
