@@ -1272,7 +1272,7 @@ server/MoveAlgorithmSlide.cpp:
 	.data       start:0x0000A1A8 end:0x0000A230
 	.bss        start:0x00053298 end:0x000532F0
 
-server/unk_057D80.cpp:
+server/SZoneManager.cpp:
 	.text       start:0x00057D80 end:0x00058C74
 	.ctors      start:0x000002EC end:0x000002F0
 	.rodata     start:0x0001FEF8 end:0x0001FF00
@@ -1574,7 +1574,7 @@ server/SItem.cpp:
 	.data       start:0x0000B8A8 end:0x0000B990
 	.bss        start:0x00057098 end:0x000570F0
 
-server/unk_073B64.cpp:
+server/SItemManager.cpp:
 	.text       start:0x00073B64 end:0x00074600
 	.ctors      start:0x000003A0 end:0x000003A4
 	.rodata     start:0x00020958 end:0x00020960

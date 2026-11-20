@@ -636,8 +636,8 @@ its direct callees), the quickest hint of what a message does.
 | 0x02bd | 11 | u32, s16@0x4 | `fn_3_81EDC (unk_07FD90.cpp)` | unk_0C6868, unk_0D1578 |  |
 | 0x02be | 11 | (none) | `fn_3_81F70 (unk_07FD90.cpp)` | unk_0C6868 |  |
 | 0x02bf | 11 | (none) | `fn_3_81F90 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02c0 | 11 | s8 | `fn_3_81FB0 (unk_07FD90.cpp)` | unk_057D80 |  |
-| 0x02c1 | 11 | s8 | `fn_3_81FC0 (unk_07FD90.cpp)` | unk_057D80 |  |
+| 0x02c0 | 11 | s8 | `fn_3_81FB0 (unk_07FD90.cpp)` | SZoneManager |  |
+| 0x02c1 | 11 | s8 | `fn_3_81FC0 (unk_07FD90.cpp)` | SZoneManager |  |
 | 0x02c2 | 12 | (none) | `fn_3_8260C (CZone.cpp)` | StateClientLogin |  |
 | 0x02c3 | 12 | u8 | `fn_3_82644 (CZone.cpp)` | StateClientLogin |  |
 | 0x02c4 | 12 | (none) | `fn_3_826BC (CZone.cpp)` | StateClientLogin |  |
