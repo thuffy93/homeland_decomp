@@ -3929,3 +3929,106 @@ extern "C" u8 fn_3_285B8(u8* level, u8 max, int delta) {
     *level = value;
     return *level;
 }
+
+// Each union member in turn (the members' empty assignments make each a
+// field-by-field copy, as the implicit one would).
+ActionTarget& ActionTarget::operator=(const ActionTarget& o) {
+    mKind = o.mKind;
+    mId = o.mId;
+    mFlags = o.mFlags;
+    unk7 = o.unk7;
+    mMove = o.mMove;
+    unkA = o.unkA;
+    unkB = o.unkB;
+    unkC = o.unkC;
+    unkD = o.unkD;
+    unkE = o.unkE;
+    unkF = o.unkF;
+    unkG = o.unkG;
+    unkH = o.unkH;
+    unkI = o.unkI;
+    unkJ = o.unkJ;
+    unkK = o.unkK;
+    unkL = o.unkL;
+    unkM = o.unkM;
+    unkN = o.unkN;
+    unkO = o.unkO;
+    unkP = o.unkP;
+    unkQ = o.unkQ;
+    unkR = o.unkR;
+    unkS = o.unkS;
+    unkT = o.unkT;
+    mFace = o.mFace;
+    mClones = o.mClones;
+    unkU = o.unkU;
+    return *this;
+}
+
+// A hit effect between two creatures (fn_3_973A0's class, placeholder).
+class EffectCCrHit : public EffectCCr {
+public:
+    EffectCCrHit(const EffectSpec* spec, CCreature* from, CCreature* to, const Vec3* scale);
+    u8 unk30[0x48];
+};
+extern "C" int fn_3_9769C(CCreature* from, CCreature* to); // the hit's travel time (placeholder)
+
+// A hit of a kind (2-6): the attacker's effect and motion, the flying
+// effect, then the target's damage when it lands.
+extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
+    int motions[5] = {0xB0, 0xB1, 0xB2, 0xB3, 0xB4};
+    u8 kind = msg[2];
+    ActionTarget target;
+    int motion = motions[kind - 2];
+    ActionTargetReader reader((void*)(msg + 0xC), *(const u32*)(msg + 8));
+    reader.Next(&target);
+    EffectParam param(0x63, 0x21);
+    param.unk4 = *(const s16*)(msg + 4);
+    param.unk8 = motion;
+    c->StartEffect(&param);
+    s16 length = MotionLength(motion, *(int*)((u8*)c->mModel + 0xBC44));
+    CCreature* other = FindCreature(target.mId);
+    switch (kind) {
+    case 3:
+    case 4:
+    case 6: {
+        Vec3 scale(1.0f, 1.0f, 1.0f);
+        EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 1, 0};
+        spec.unk4 = *(const s16*)(msg + 4);
+        spec.mVariant = 4;
+        EffectPtr<EffectCCrHit> effect;
+        effect.mEffect = new (4) EffectCCrHit(&spec, c, other, &scale);
+        if (effect.mEffect && !effect.mEffect->mAlive) {
+            delete effect.mEffect;
+            effect.mEffect = 0;
+        }
+        length = fn_3_9769C(c, other) + 5;
+        break;
+    }
+    case 5: {
+        Vec3 scale(1.0f, 1.0f, 1.0f);
+        EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 1, 0};
+        spec.unk4 = *(const s16*)(msg + 4);
+        spec.mVariant = 8;
+        EffectPtr<EffectCCrHit> effect;
+        effect.mEffect = new (4) EffectCCrHit(&spec, c, other, &scale);
+        if (effect.mEffect && !effect.mEffect->mAlive) {
+            delete effect.mEffect;
+            effect.mEffect = 0;
+        }
+        length = fn_3_9769C(c, other) + 5;
+        break;
+    }
+    case 2: {
+        EffectSpec spec = {0x5E3, 0, 0, 1.0f, 0, 1, 0, 0, 0x101, 0};
+        spec.unk4 = *(const s16*)(msg + 4);
+        EffectCCr* effect = new (4) EffectCCr(&spec, other);
+        if (effect && !effect->mAlive) {
+            delete effect;
+        }
+        break;
+    }
+    }
+    ActionParam hit = {4, 0};
+    hit.b = msg[2];
+    target.Apply(c, (s16)(*(const s16*)(msg + 4) + length), &hit);
+}
