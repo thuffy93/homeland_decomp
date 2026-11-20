@@ -39,10 +39,10 @@ void STechniqueFeatSmallJump::ApplyTo(SCreature* owner, SCreature* target, Techn
         if (mId != 0x49 && mId != 0x4A) {
             HANG();
         }
-        // Draft: the original extends VariantA's result into a fresh
-        // register (an int conversion); this extends it in place.
-        int wait = VariantA(0x13, owner->unk2);
-        target->SetNoWarp(wait + 0x14, OnJumpEnd);
+        // (an int copy of the s16 result, extended again)
+        s16 frames = VariantA(0x13, owner->unk2);
+        int wait = frames;
+        target->SetNoWarp((s16)wait + 0x14, OnJumpEnd);
     }
 }
 
