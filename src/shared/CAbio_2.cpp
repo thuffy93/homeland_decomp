@@ -1103,3 +1103,179 @@ extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const Ac
         }
     }
 }
+
+extern const int lbl_3_rodata_26DDC; // (placeholder)
+extern "C" void fn_3_10F24(CreatureReaction* r, int condition); // (placeholder)
+
+// Turns the target to face the actor, unless it is locked.
+static inline void FaceActor(CCreature* target, CCreature* actor) {
+    u8 moved = 0;
+    if (target->mPos.x != actor->mPos.x || target->mPos.y != actor->mPos.y) {
+        moved = 1;
+    }
+    if (moved) {
+        f32 angle;
+        fn_800087E0(&angle, &target->mPos, &actor->mPos);
+        if (!(((u8*)target)[0x23] & 0x10)) {
+            target->mFacing = angle;
+        }
+    }
+}
+
+// Kind 0x28: a blow that knocks back (and hurts), dodged, or only shown.
+extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    u8 flags = TD(t, u8, 0x16);
+    if (flags & 1) {
+        EffectParam e;
+        e.unk4 = frame;
+        InitDamage(e);
+        e.unkC = -2;
+        e.unk4 = frame;
+        target->StartEffect(&e);
+        return;
+    }
+    u8 result = TD(t, u8, 0x17);
+    u8 moved = result & 1;
+    u32 hurt = (result >> 1) & 1;
+    if (flags & 2) {
+        if ((flags & 8) && actor) {
+            FaceActor(target, actor);
+        }
+        KnockEffect k;
+        k.unk4 = 0;
+        k.mId = 0x1D;
+        k.mFrame = frame;
+        k.mMoved = moved;
+        if (moved) {
+            k.m18 = TD(t, s16, 0x14);
+            k.mX = TD(t, f32, 0x8);
+            k.mY = TD(t, f32, 0xC);
+            f32 angle;
+            fn_800087E0(&angle, &target->mPos, (const Vec2*)((u8*)t + 0x8));
+            k.mAngle = NormalizeAngle(3.1415927f + angle);
+        }
+        k.mHurt = hurt;
+        if (hurt) {
+            k.mDamage = TD(t, s16, 0x10);
+            k.mElement = TD(t, u8, 0x18);
+        }
+        target->StartEffect((EffectParam*)&k);
+    } else {
+        if ((flags & 8) && actor) {
+            FaceActor(target, actor);
+        }
+        EffectParam e;
+        e.mId = 0x62;
+        f32 angle;
+        AngleBetween(&angle, target, actor);
+        e.unk4 = frame;
+        *(f32*)&e.unk8 = angle;
+        target->StartEffect(&e);
+    }
+    if (hurt) {
+        fn_3_24114(target, actor, TD(t, s16, 0x10), TD(t, s16, 0x12), frame, 1);
+        if (TD(t, u8, 0x18) != 0x21) {
+            fn_3_20310(target, TD(t, u8, 0x18), frame);
+        }
+    }
+}
+
+// A move to a point's effect (kinds 0x1E, 0x1F). Placeholder names.
+struct MoveEffect {
+    /* 0x00 */ int mId;
+    /* 0x04 */ s16 unk4;
+    /* 0x08 */ f32 mPos[3];
+    /* 0x14 */ s16 mFrame;
+};
+
+// Kind 0x29: moved to a point, or blocked (1, 2).
+extern "C" void fn_3_FBFC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    u8 result = TD(t, u8, 0x15);
+    if (result == 0) {
+        MoveEffect m;
+        m.unk4 = 0;
+        m.mId = 0x1E;
+        m.mPos[0] = TD(t, f32, 0x8);
+        m.mPos[1] = TD(t, f32, 0xC);
+        m.mPos[2] = TD(t, f32, 0x10);
+        m.mFrame = frame;
+        target->StartEffect((EffectParam*)&m);
+    } else {
+        EffectParam e;
+        e.unk4 = frame;
+        e.mId = 0x64;
+        switch (result) {
+        case 1:
+            e.unk8 = lbl_3_rodata_268DC;
+            break;
+        case 2:
+            e.unk8 = lbl_3_rodata_26B3C;
+            break;
+        default:
+            while (true) {
+            }
+        }
+        target->StartEffect(&e);
+    }
+}
+
+// Kind 0x2A: moved to a point (0x1F), unless blocked.
+extern "C" void fn_3_FCBC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    if (TD(t, u8, 0x14) == 0) {
+        MoveEffect m;
+        m.unk4 = 0;
+        m.mId = 0x1F;
+        m.mPos[0] = TD(t, f32, 0x8);
+        m.mPos[1] = TD(t, f32, 0xC);
+        m.mPos[2] = TD(t, f32, 0x10);
+        m.mFrame = frame;
+        target->StartEffect((EffectParam*)&m);
+    }
+}
+
+// Kind 0x2E: 0x67 with a value.
+extern "C" void fn_3_FD40(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e;
+    e.mId = 0x67;
+    *(u16*)&e.unk8 = TD(t, u16, 0x8);
+    e.unk4 = frame;
+    target->StartEffect(&e);
+}
+
+// Kind 0x30: failed (0x64), or the actor gains a condition by item.
+extern "C" void fn_3_FD98(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    if (TD(t, s8, 0xB)) {
+        CCreature* target = FindCreature(t->mId);
+        EffectParam e;
+        e.unk4 = frame;
+        e.mId = 0x64;
+        e.unk8 = lbl_3_rodata_26DDC;
+        target->StartEffect(&e);
+        return;
+    }
+    switch (TD(t, u8, 0xA)) {
+    case 0x39:
+    case 0x3A:
+    case 0x3B:
+        fn_3_3A1F4(&actor->mReaction, 0x10);
+        break;
+    case 0x3C:
+    case 0x3E:
+        fn_3_3A1F4(&actor->mReaction, 0x12);
+        break;
+    case 0x37:
+    case 0x38:
+    case 0x3D:
+        fn_3_3A1F4(&actor->mReaction, 0x11);
+        break;
+    }
+}
+
+// Kind 0x31: the actor loses condition 0xB.
+extern "C" void fn_3_FE58(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    fn_3_10F24(&actor->mReaction, 0xB);
+}
