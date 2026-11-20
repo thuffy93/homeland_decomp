@@ -7,8 +7,8 @@
 // NONMATCHING: WorldCallB (91%: register numbering), WorldCallD (89%) and
 // WorldCallE (91%): the original materializes the door/switch bit tests as
 // bools (subic/subfe) where these inline them; WorldCallG (98%) and
-// FindCaptureTarget (97.5%): register numbering. The .rodata tables are not
-// defined yet (functions reach them by name; the float literals differ).
+// FindCaptureTarget (97.5%): register numbering. The .rodata is generated
+// (Host118864.rodata.inc) and matches.
 #include "types.h"
 #include "game/common.h"
 #include "game/TeamPool.h"
@@ -175,11 +175,6 @@ struct Door {
 };
 
 
-extern const int sCaptureZones[10];      // capture zone ids
-extern const HostEntry sCaptureSettings[3];
-extern const CaptureTarget sCaptureTargets[30];
-extern const SwitchPoint sSwitchPoints[4];
-extern const Door sDoors[12];
 extern u8 gNetObjects[];
 
 void WorldCallH(void* a);
@@ -233,6 +228,14 @@ struct BitSet {
     s8 mBits[(N + 7) / 8];
 };
 
+// This unit's .rodata (generated), read through these.
+#include "shared/Host118864.rodata.inc"
+#define CAPTURE_ZONES (sCaptureZones.typed)
+#define CAPTURE_SETTINGS (sCaptureSettings.typed)
+#define CAPTURE_TARGETS (sCaptureTargets.typed)
+#define SWITCH_POINTS (sSwitchPoints.typed)
+#define DOORS (sDoors.typed)
+
 // This unit's .bss after game/common.h's statics and the REL prefix block.
 static u8 sUnused[0xC]; // unreferenced (fills the .bss before the names)
 static RandomName sPrisonerNames[4];
@@ -274,7 +277,7 @@ void ResetCapture() {
 
 int IsCaptureZone(int zone) {
     for (int i = 0; i < 10; i++) {
-        if (zone == sCaptureZones[i]) {
+        if (zone == CAPTURE_ZONES[i]) {
             return 1;
         }
     }
@@ -289,7 +292,7 @@ static inline u8 IsSwitchTaken(u32 i) {
 }
 
 static inline void ApplySwitch(u32 i, void* p) {
-    const SwitchPoint* s = &sSwitchPoints[i];
+    const SwitchPoint* s = &SWITCH_POINTS[i];
     if (s->mZone == *(int*)((u8*)p + ZONE_ID)) {
         if (IsSwitchTaken(i)) {
             SBC_105F00((int)p, s->mEvent, 0, 0, 0);
@@ -309,15 +312,15 @@ void WorldCallG(void* a) {
         }
         UniqueList<int, 40> zones;
         for (int i = 0; i < 10; i++) {
-            if (!zones.Add(sCaptureZones[i])) {
+            if (!zones.Add(CAPTURE_ZONES[i])) {
                 HANG();
             }
         }
-        SBC_109580(zones.mItems, sCaptureSettings[gHostValue].m0, 0, 0, 1, sCaptureSettings[gHostValue].m4, 0);
+        SBC_109580(zones.mItems, CAPTURE_SETTINGS[gHostValue].m0, 0, 0, 1, CAPTURE_SETTINGS[gHostValue].m4, 0);
         ClearDoorFlags();
         ResetCapture();
         for (int j = 0; j < 10; j++) {
-            void* zone = (void*)SBC_1017EC((void*)sCaptureZones[j]);
+            void* zone = (void*)SBC_1017EC((void*)CAPTURE_ZONES[j]);
             if (zone != 0) {
                 SBC_104260(zone);
             }
@@ -351,7 +354,7 @@ void WorldCallB(void* p) {
         ApplySwitch(i, p);
     }
     for (i = 0; i < 12; i++) {
-        if (sDoors[i].mZone == *(int*)((u8*)p + ZONE_ID)) {
+        if (DOORS[i].mZone == *(int*)((u8*)p + ZONE_ID)) {
             ApplyDoor(i, p, 0);
         }
     }
@@ -395,14 +398,14 @@ void WorldCallH(void* a) {
 }
 
 HostEntry* WorldEntry() {
-    return (HostEntry*)&sCaptureSettings[gHostValue];
+    return (HostEntry*)&CAPTURE_SETTINGS[gHostValue];
 }
 
 const CaptureTarget* GetCaptureTarget(u32 i) {
     if (i >= 30) {
         HANG();
     }
-    return &sCaptureTargets[i];
+    return &CAPTURE_TARGETS[i];
 }
 
 void* FindCaptureTarget(void* self) {
@@ -411,7 +414,7 @@ void* FindCaptureTarget(void* self) {
     TargetPoint* pt = t->mPoints;
     for (u32 i = 0; i < t->mCount; i++, pt++) {
         f32 dir = GetDirAngle(pt->mDir);
-        if (IsAngleNear(*(f32*)((u8*)self + 0x50), dir, 0.08726647f)) {
+        if (IsAngleNear(*(f32*)((u8*)self + 0x50), dir, *(const f32*)&sJail5F9A0)) {
             if (pt->mDoor == -1 || pt->mDoorOpen != sDoorBits.Test(pt->mDoor)) {
                 CreatureIter it = CreatureIter(*(void**)((u8*)self + 0x110), 0, PLAYER_MAX);
                 for (; it.mCur < it.mEnd; it.Next()) {
@@ -426,7 +429,7 @@ void* FindCaptureTarget(void* self) {
                             if (other != 0 && SBC_17AD0(field, pt->mArea, (int*)(other + 0x28))) {
                                 f32 angle;
                                 AngleBetween(&angle, (CCreature*)other, (CCreature*)c);
-                                if (IsAngleNear(angle, dir, 1.5707964f)) {
+                                if (IsAngleNear(angle, dir, *(const f32*)&sJail5F9A4)) {
                                     break;
                                 }
                             }
@@ -445,10 +448,10 @@ void* FindCaptureTarget(void* self) {
 void WorldCallD(void* a) {
     u32 i = (u32)a;
     if (!IsSwitchTaken(i)) {
-        void* zone = (void*)SBC_1017EC((void*)sSwitchPoints[i].mZone);
+        void* zone = (void*)SBC_1017EC((void*)SWITCH_POINTS[i].mZone);
         if (zone != 0) {
             gHostFlags.Set(i, 1);
-            SBC_105F00((int)zone, sSwitchPoints[i].mEvent, 0, 0, 0);
+            SBC_105F00((int)zone, SWITCH_POINTS[i].mEvent, 0, 0, 0);
             CreatureIter it = CreatureIter((Camera*)zone);
             for (; it.mCur < it.mEnd; it.Next()) {
                 u8* o = (u8*)*it.mCur;
@@ -465,7 +468,7 @@ void WorldCallF(int a, int b) {
     StartCaptureScript((void*)a, b);
     void* zone = *(void**)((u8*)a + 0x110);
     for (int i = 0; i < 10; i++) {
-        void* z = (void*)SBC_1017EC((void*)sCaptureZones[i]);
+        void* z = (void*)SBC_1017EC((void*)CAPTURE_ZONES[i]);
         if (z != 0 && z != zone) {
             CallCaptureSub((SZone*)z);
         }
@@ -503,7 +506,7 @@ void WorldCallE(void* a, void* p) {
     if (door >= 12) {
         HANG();
     }
-    if (sDoors[door].mZone == *(int*)((u8*)p + ZONE_ID)) {
+    if (DOORS[door].mZone == *(int*)((u8*)p + ZONE_ID)) {
         sDoorBits.Toggle(door);
         ApplyDoor(door, p, 1);
     }
@@ -513,7 +516,7 @@ void ApplyDoor(u32 door, void* zone, int quiet) {
     if (door >= 12) {
         HANG();
     }
-    const Door* d = &sDoors[door];
+    const Door* d = &DOORS[door];
     if (d->mZone == *(int*)((u8*)zone + ZONE_ID)) {
         if (door >= 12) {
             HANG();
