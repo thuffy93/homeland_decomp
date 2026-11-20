@@ -7,33 +7,7 @@
 #include "game/StateCCP.h"
 
 
-class TechniqueArrayObserver {
-public:
-    virtual ~TechniqueArrayObserver() = 0;
-    virtual void OnChanged() = 0;
-};
-
-inline TechniqueArrayObserver::~TechniqueArrayObserver() {}
-
-// The player's techniques (at CControllablePlayer+0x480; unk_08BDC4.cpp).
-// Names are placeholders.
-struct TechniqueArray {
-    void Sort();
-    int IndexOf(u8 id) const {
-        for (int i = 0; i < mCount; i++) {
-            if (id == mIds[i]) {
-                return i;
-            }
-        }
-        return -1;
-    }
-    void AddObserver(TechniqueArrayObserver* observer);
-    void RemoveObserver(TechniqueArrayObserver* observer);
-
-    /* 0x00 */ u8 mIds[0x30];
-    /* 0x30 */ int mCount;
-    /* 0x34 */ TechniqueArrayObserver* mObserver;
-};
+// TechniqueArrayObserver and TechniqueArray are in StateCCP.h.
 
 class CTechniqueUser : public CControllablePlayer {
 public:

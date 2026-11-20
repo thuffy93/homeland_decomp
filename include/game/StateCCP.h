@@ -84,13 +84,16 @@ struct BindList {
 template <class T>
 class TStateHandlerExtBuf {
 public:
+    TStateHandlerExtBuf() : mState(0), mOwner(0) {}
     ~TStateHandlerExtBuf() {}
 
     /* 0x00 */ TState<T>* mState;
     /* 0x04 */ T* mOwner;
-    /* 0x08 */ u8 unk8[5];
-    /* 0x0D */ s8 mNoExp; // CControllablePlayer+0x411 (placeholder)
-    /* 0x0E */ u8 unkE[2];
+    /* 0x08 */ u8* mBufA; // the two state buffers, used in turn
+    /* 0x0C */ u8 mBufB0[1]; // with the next three bytes, the second buffer (see BufB)
+    /* 0x0D */ s8 mNoExp;    // CControllablePlayer+0x411, as TargetFilterProvideExp reads it (placeholder)
+    /* 0x0E */ u8 mBufB2[2];
+    u8* BufB() const { return *(u8* const*)mBufB0; }
     /* 0x10 */ // vtable
     virtual TState<T>* Get() { return mState; }
 };
@@ -146,26 +149,53 @@ public:
     /* 0x402 */ s16 m402;       // placeholder
 };
 
-// A set of technique IDs (unk_08BD24). Placeholder names.
-struct TechSet {
-    u8 Add(int count, const u8* ids);    // fn_3_8BDC4
-    u8 Remove(int count, const u8* ids); // fn_3_8BE58
-    void Refresh();                      // fn_3_8C1C4
-    TechSet& operator=(const TechSet& other) {
+class TechniqueArrayObserver {
+public:
+    virtual ~TechniqueArrayObserver() = 0;
+    virtual void OnChanged() = 0;
+};
+
+inline TechniqueArrayObserver::~TechniqueArrayObserver() {}
+
+// The player's techniques (CControllablePlayer+0x448, and a copy for the
+// menus at +0x480; unk_08BDC4.cpp). Names are placeholders.
+struct TechniqueArray {
+    TechniqueArray() {
+        mCount = 0;
+        mObserver = 0;
+    }
+    TechniqueArray& operator=(const TechniqueArray& other) {
         if (this != &other) {
-            *(Data*)this = *(const Data*)&other;
+            *(Ids*)mIds = *(const Ids*)other.mIds;
             mCount = other.mCount;
-            Refresh();
+            Notify();
         }
         return *this;
     }
 
-    struct Data {
+    u8 Add(int count, const u8* ids);    // fn_3_8BDC4
+    u8 Remove(int count, const u8* ids); // fn_3_8BE58
+    static int CountIds(const u8* ids);  // fn_3_8C02C (placeholder)
+    void Sort();
+    void AddObserver(TechniqueArrayObserver* observer);
+    void RemoveObserver(TechniqueArrayObserver* observer);
+    void Notify();                       // fn_3_8C1C4: tells the observer
+    int IndexOf(u8 id) const {
+        for (int i = 0; i < mCount; i++) {
+            if (id == mIds[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    // The IDs as one block (they are copied by words).
+    struct Ids {
         u8 mBytes[0x2E];
     };
-    /* 0x00 */ u8 mIds[0x2E];
+    /* 0x00 */ u8 mIds[0x30]; // up to 0x2E
     /* 0x30 */ int mCount;
-    /* 0x34 */ u8 unk34[4];
+    /* 0x34 */ TechniqueArrayObserver* mObserver;
 };
 
 struct MenuPoint;
@@ -231,7 +261,10 @@ public:
         virtual TState<CControllablePlayer>* Get(); // fn_3_1C364
     };
 
-    CControllablePlayer(int id, int type, int a, int b, int c, int d, int e, int f, int g); // fn_3_1A890
+    CControllablePlayer(int id, int type, int a, int b, int c, int d, int e, s16 f, const u8* techs);
+    void UpdateShownHp();    // fn_3_1AAC8: eases the shown HP toward the HP (placeholder)
+    void UpdateShownPower(); // fn_3_1ABC4 (placeholder)
+    void SetControlLater(int a, int b); // fn_3_1ADD8 (placeholder)
     ~CControllablePlayer() {}
 
     void SetInputMode(u8 mode); // fn_3_1C400 (placeholder)
@@ -278,16 +311,32 @@ public:
 
     /* 0x404 */ ActionStateCCPHandler mStates;
     /* 0x418 */ PlayerPad mPad;
-    /* 0x420 */ u8 unk420[0xC];
+    /* 0x420 */ f32 m420;          // placeholder
+    /* 0x424 */ s16 mShownHp;      // eases toward the HP
+    /* 0x426 */ s16 mHpStep;
+    /* 0x428 */ s16 mShownPower;   // eases toward the power
+    /* 0x42A */ s16 mPowerStep;
     /* 0x42C */ u8 mWalkFlag;
     /* 0x42D */ u8 unk42D;
     /* 0x42E */ u16 mTarget42E; // 0xFFFF: none
-    /* 0x430 */ u8 unk430[0x13];
+    /* 0x430 */ u8 m430;           // placeholder
+    /* 0x431 */ u8 unk431[3];
+    /* 0x434 */ f32 m434;          // placeholder
+    /* 0x438 */ u8 unk438[5];
+    /* 0x43D */ u8 m43D;           // placeholder
+    /* 0x43E */ u8 unk43E[3];
+    /* 0x441 */ u8 mControlDelay;  // placeholder
+    /* 0x442 */ u8 m442;           // placeholder
     /* 0x443 */ u8 mWarping;
-    /* 0x444 */ u8 unk444[4];
-    /* 0x448 */ struct TechSet mTechs;      // the techniques known
-    /* 0x480 */ struct TechSet mTechsShown; // a copy for the menus
-    /* 0x4B8 */ u8 unk4B8[0x6E8 - 0x4B8];
+    /* 0x444 */ u8 m444;           // placeholder
+    /* 0x445 */ u8 unk445[3];
+    /* 0x448 */ TechniqueArray mTechs;      // the techniques known
+    /* 0x480 */ TechniqueArray mTechsShown; // a copy for the menus
+    /* 0x4B8 */ s16 m4B8;          // placeholder
+    /* 0x4BA */ u8 unk4BA[2];
+    /* 0x4BC */ int m4BC;          // placeholder
+    /* 0x4C0 */ u8 m4C0;           // placeholder
+    /* 0x4C1 */ u8 unk4C1[0x6E8 - 0x4C1];
     /* 0x6E8 */ void* mMenu; // the menu system (main.dol), placeholder
 };
 
