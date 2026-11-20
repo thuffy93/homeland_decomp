@@ -7,7 +7,8 @@
 # static initializer (named __sinit_<Unit>_cpp, local). Refuses when the
 # counts or sizes differ.
 #
-# usage: tools/alone_pair_names.py CControllablePlayer
+# usage: tools/alone_pair_names.py CControllablePlayer [--prefix]
+#   --prefix: pair only the leading functions both modules have
 import re, sys
 from pathlib import Path
 
@@ -28,6 +29,10 @@ def fns(mod, unit):
 
 unit = sys.argv[1]
 a, c = fns('alone', unit), fns('client', unit)
+if '--prefix' in sys.argv:  # one module has extra trailing (weak) functions
+    n = min(len(a), len(c))
+    print(f'pairing the first {n} of {len(a)} alone and {len(c)} client functions')
+    a, c = a[:n], c[:n]
 if len(a) != len(c) or any(x[1] != y[1] for x, y in zip(a, c)):
     sys.exit(f'{unit}: alone and client functions differ ({len(a)} vs {len(c)}); pair by hand')
 path = ROOT / 'config/GHEE91/alone/symbols.txt'

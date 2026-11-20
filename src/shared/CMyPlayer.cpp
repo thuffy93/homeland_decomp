@@ -3,6 +3,9 @@
 // keeps the splitter's name. Placeholder names.
 // NONMATCHING: all 41 functions written (.text 90%); 24 match. The
 // remote player spawn (fn_3_29C0C, 67%) is the furthest off.
+#ifdef MODULE_ALONE
+#include "alone/CMyPlayer.h"
+#endif
 #include "game/StateCCP.h"
 #include "game/StateCMonster.h"
 #include "game/Camera.h"

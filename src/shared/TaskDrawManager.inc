@@ -32,9 +32,9 @@ static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_8000D818, NULL, 0xF2, 2},
 };
 #elif defined(MODULE_ALONE)
+void DrawNames(); // the names over the creatures (CMyPlayer.cpp)
 extern "C" {
 void fn_2_349C4(void);
-void fn_2_44AF0(void);
 void fn_2_74D58(void);
 void fn_2_762D0(void);
 void fn_2_8AB7C(void);
@@ -75,7 +75,7 @@ static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_2_349C4, NULL, 0xB6, 2},
     {(void*)fn_2_95A4, NULL, 0xC0, 2},
     {(void*)fn_2_8AB7C, NULL, 0xBE, 2},
-    {(void*)fn_2_44AF0, NULL, 0xC3, 2},
+    {(void*)DrawNames, NULL, 0xC3, 2},
     {(void*)fn_2_74D58, NULL, 0xBD, 2},
     {(void*)fn_2_8C534, NULL, 0xC9, 2},
     {(void*)fn_2_8E794, NULL, 0xC9, 2},
