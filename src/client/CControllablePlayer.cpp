@@ -1,12 +1,15 @@
 // The player controlled from this console (client): input, menus, action
 // states and techniques. Placeholder names.
-// NONMATCHING: draft, in progress.
+// NONMATCHING: all functions written except an unreferenced empty one at
+// 0x1EFD8; .text 94%. The weak TState<CControllablePlayer> Update, Enter
+// and Exit copies would need inline bodies in TState.h.
 #include "game/StateCCP.h"
 #include "game/StateCMonster.h"
 #include "game/MenuTechnique.h"
 #include "game/Camera.h"
 #include "game/NetMsg.h"
 #include "game/StateCC.h"
+#include "game/RelMenu.h"
 
 extern "C" {
 void fn_3_29248(CControllablePlayer* player); // (CMyPlayer.cpp)
@@ -203,7 +206,7 @@ extern const char* const lbl_3_rodata_26BC8;
 int fn_3_1D5C8(CControllablePlayer* player, int choice, MenuRingYesNo* menu);
 int fn_3_1D470(CControllablePlayer* player, Menu* menu, CCreature* target);
 }
-static MenuPoint sYesNoCenter;
+static MenuPoint sYesNoCenter(320, 160);
 f32 NormalizeAngle(f32 angle);
 void AngleBetween(f32* angle, CCreature* from, CCreature* to);
 extern "C" {
@@ -248,7 +251,48 @@ public:
     /* 0x14 */ s8 mIndex;
 };
 extern const char* const gTechniqueNames[];
+struct WindDestinations {
+    bool None() const {
+        for (int i = 1; i-- != 0;) {
+            if (mBits[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+    s8 mBits[1];
+};
+struct MenuSize {
+    MenuSize(u16 w, u16 h) : mW(w), mH(h) {}
+    u16 mW;
+    u16 mH;
+};
+void OpenWindMenu(const MenuSize& size, CMyPlayer* owner, void* menu, s8 remote, const WindDestinations* dests);
+class StateCCPEscaped : public ActionStateCCP {
+public:
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+};
+class StateCCPMenuJintoriStatus : public ActionStateCCP {
+public:
+    void OpenWindow(CControllablePlayer* owner, int count, const u8* pairs);
+};
+struct StateCCPWindMigrationApi {
+    void SetDestinations(const WindDestinations* dests);
+};
+extern const char* const gMsgNoWindDestination;
 extern "C" {
+void* memcpy(void* dst, const void* src, unsigned long n);
+void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+extern const char* const lbl_3_rodata_269C8;
+extern const char* const lbl_3_rodata_269CC;
+extern const char* const lbl_3_rodata_269D0;
+extern const char* const lbl_3_rodata_26DF8; // "status" (placeholder)
+extern const char* const lbl_3_rodata_26E04; // "techniques" (placeholder)
+extern const char* const lbl_3_data_50C4[5]; // the field menu's labels (CAbio_2.cpp)
+extern const int lbl_3_data_5090[5];         // their levels (CAbio_2.cpp)
 void fn_3_8BEEC(TechniqueArray* techs);   // clears (placeholder)
 void fn_3_2C220(CMyPlayer* player);       // (CMyPlayer_2.cpp)
 void fn_3_333A0(PartyObject* member);     // (CNetPlayer.cpp)
@@ -1771,4 +1815,176 @@ extern "C" void fn_3_1E804(CControllablePlayer* player) {
             player->ReturnToNormal();
         }
     }
+}
+
+extern "C" void fn_3_1E8D8(CControllablePlayer* player, const u8* msg) {
+    player->m444 = msg[2];
+}
+
+// A message about the party (0x10-0x12) for the log.
+extern "C" void fn_3_1E8E4(CControllablePlayer* player, const u8* msg) {
+    switch (msg[2]) {
+    case 0x10:
+        fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269C8, 1);
+        break;
+    case 0x11:
+        fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269CC, 1);
+        break;
+    case 0x12:
+        fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269D0, 1);
+        break;
+    }
+}
+
+// The wind migration destinations.
+extern "C" void fn_3_1E990(CControllablePlayer* player, const u8* msg) {
+    if ((s8)msg[2]) {
+        CMyPlayer* me = player->mType == 0x4011 ? (CMyPlayer*)player : 0;
+        if (!me) {
+            return;
+        }
+        WindDestinations dests;
+        dests.mBits[0] = 0;
+        memcpy(&dests, msg + 3, 1);
+        if (dests.None()) {
+            fn_8000C728(lbl_804D6FB8, gMsgNoWindDestination, 1);
+        } else {
+            OpenWindMenu(MenuSize(0xF0, 0x78), me, me->mRemoteMenu, 1, &dests);
+        }
+    } else {
+        ActionStateCCP* state = (ActionStateCCP*)player->mStates.Get();
+        if (state->GetId() == 6) {
+            ((StateCCPWindMigrationApi*)player->mStates.Get())->SetDestinations((const WindDestinations*)(msg + 3));
+        }
+    }
+}
+
+// The jintori status window.
+extern "C" void fn_3_1EAD8(CControllablePlayer* player, const u8* msg) {
+    int count = (s8)msg[2];
+    if (count > 13) {
+        while (true) {
+        }
+    }
+    u8 pairs[13][2];
+    for (s8 i = 0; i < count; i++) {
+        pairs[i][0] = msg[3 + i];
+        pairs[i][1] = msg[0x10 + i];
+    }
+    ActionStateCCP* state = (ActionStateCCP*)player->mStates.Get();
+    if (state->GetId() == 14) {
+        ((StateCCPMenuJintoriStatus*)player->mStates.Get())->OpenWindow(player, (s8)msg[2], pairs[0]);
+    }
+}
+
+extern "C" void fn_3_1EBB0(CControllablePlayer* player) {
+    ChangeState(player, new (player) StateCCPEscaped);
+}
+
+extern "C" void fn_3_1EC18(CControllablePlayer* player, const u8* msg) {
+    fn_3_1E460(player, *(const u32*)(msg + 4));
+}
+
+// The event is over.
+extern "C" void fn_3_1EC3C(CControllablePlayer* player, const u8* msg) {
+    if (player->GetInputMode() == 7 && (s8)msg[2]) {
+        ((StateCCPEvent*)player->mStates.Get())->mKeepCamera = 1;
+    }
+    if (player->GetInputMode() == 7 && player->mTalkSaved) {
+        ChangeState(player, new (player) StateCCPWaitTalk(0xFFFF, 2, 1));
+        ((StateCCPWaitTalk*)player->mStates.Get())->Load((WaitTalkSave*)player->mTalkSave);
+        player->mTalkSaved = 0;
+    } else {
+        player->ReturnToNormal();
+    }
+}
+
+extern "C" void fn_3_1ED68(CControllablePlayer* player, const u8* msg) {
+    u8 on = (s8)msg[2] != 0;
+    ((u8*)player->GetData())[0xB17E] = on;
+}
+
+extern "C" void fn_3_1EDB8(CControllablePlayer* player) {
+    if (player->GetInputMode() == 8) {
+        player->ReturnToNormal();
+    }
+}
+
+extern "C" {
+int fn_3_1EEE8(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label);
+int fn_3_1EF14(CControllablePlayer* user, MenuScrollVariable* menu);
+int fn_3_1EFA8(void* user, MenuScrollVariable* menu);
+}
+
+// The field technique menu.
+extern "C" void fn_3_1EDF4(CControllablePlayer* player) {
+    static MenuScrollVariableStrategy::Item sItems[5];
+    for (int i = 0; i < 5; i++) {
+        sItems[i].mLabel = lbl_3_data_50C4[i];
+        sItems[i].mCheck = (MenuScrollVariableStrategy::Check)fn_3_1EEE8;
+        sItems[i].mHandler = (MenuScrollVariableStrategy::Handler)fn_3_1EF14;
+    }
+    static MenuScrollVariableStrategy::Desc sDesc = {{0, 0x14, 0xD8, 0, 0, 1}, sItems,
+                                                     (MenuScrollVariableStrategy::CancelHandler)fn_3_1EFA8};
+    static s8 sInit;
+    if (!sInit) {
+        sDesc.mGrid.mCount = 5;
+        sDesc.mGrid.mHeight = 0x83;
+        sDesc.mGrid.mRows = 5;
+        sInit = 1;
+    }
+    new MenuScrollVariable(MenuPoint(0x9C, 0x1E), player, (MenuStack*)player->mMenu, &sDesc);
+    ((u8*)player->mMenu)[0x84] = 1;
+}
+
+// Whether the player's level allows the entry.
+extern "C" int fn_3_1EEE8(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label) {
+    return user->mExp >= lbl_3_data_5090[index];
+}
+
+extern "C" int fn_3_1EF14(CControllablePlayer* user, MenuScrollVariable* menu) {
+    int cls = TechniqueClassOf(0x11);
+    MenuCallback callback = {(int (*)(void*))fn_3_1D470, 0};
+    void* m = fn_80013694(0x2C);
+    if (m) {
+        fn_3_6B458(m, user, ((void**)menu)[1], &callback, &cls, user);
+    }
+    return 0;
+}
+
+extern "C" int fn_3_1EFA8(void* user, MenuScrollVariable* menu) {
+    return 1;
+}
+
+// The creature as a controllable player (hangs otherwise).
+extern "C" CControllablePlayer* fn_3_1EFB0(CCreature* creature) {
+    bool controllable = false;
+    if (creature->mType == 0x4011 || creature->mType == 0x4012) {
+        controllable = true;
+    }
+    if (!controllable) {
+        while (true) {
+        }
+    }
+    return (CControllablePlayer*)creature;
+}
+
+void CControllablePlayer::BindMenuItemEscape::Draw(const MenuPoint& pos, MenuFrame* frame) {
+    fn_8002DF28(pos.x, pos.y, 0, mLabel);
+}
+
+void CControllablePlayer::BindMenuItemDefense::Draw(const MenuPoint& pos, MenuFrame* frame) {
+    fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26E38);
+}
+
+void CControllablePlayer::BindMenuItemAttack::Draw(const MenuPoint& pos, MenuFrame* frame) {
+    fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26E34);
+}
+
+void CControllablePlayer::ActionMenuItemTechnique::Draw(const MenuPoint& pos, MenuFrame* frame) {
+    fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26E04);
+}
+
+void CControllablePlayer::ActionMenuItemStatus::Draw(const MenuPoint& pos, MenuFrame* frame) {
+    fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26DF8);
 }

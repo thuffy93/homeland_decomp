@@ -309,17 +309,16 @@ public:
     int GetInputMode();    // fn_3_1C30C (placeholder)
     void UseTechnique(int technique, const int* cls, CCreature* target, int arg); // fn_3_1DC68 (placeholder)
 
-    // The override of CCreature's pure VD0, then the controllable player's
-    // own virtuals (slots 0x110-0x130). Placeholders.
-    virtual int VD0();
-    virtual struct PlayerData* GetData();                       // slot 0x110
-    virtual void StartWalk();                                   // slot 0x114
-    virtual void Walk(const Vec2* from, const Vec2* to, u8 a);  // slot 0x118
-    virtual Menu* V11C();
-    virtual Menu* V120();
-    virtual Menu* OpenMainMenu();                                // slot 0x124
-    virtual Menu* V128();
-    virtual u8 IsActing();                                      // slot 0x12C
+    // The controllable player's own virtuals (slots 0x110-0x130); 0x110-0x128
+    // are pure (CCreature's VD0 stays pure too). Placeholders.
+    virtual struct PlayerData* GetData() = 0;                       // slot 0x110
+    virtual void StartWalk() = 0;                                   // slot 0x114
+    virtual void Walk(const Vec2* from, const Vec2* to, u8 a) = 0;  // slot 0x118
+    virtual Menu* V11C() = 0;
+    virtual Menu* V120() = 0;
+    virtual Menu* OpenMainMenu() = 0;                                // slot 0x124
+    virtual Menu* V128() = 0;
+    virtual u8 IsActing() { return 0; }                             // slot 0x12C
     virtual void V130();
 
     /* 0x404 */ ActionStateCCPHandler mStates;

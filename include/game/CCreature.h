@@ -549,7 +549,7 @@ public:
     /* 0x008 */ f32 mRadius; // placeholder
     /* 0x00C */ u8 unkC[2];
     /* 0x00E */ s16 mHp; // placeholder
-    /* 0x010 */ u8 unk10[4];
+    /* 0x010 */ int mExp; // placeholder
     /* 0x014 */ u8 mLevel; // placeholder
     /* 0x015 */ u8 unk15[5];
     /* 0x01A */ s16 mPower; // placeholder
