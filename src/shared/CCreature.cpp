@@ -2467,3 +2467,191 @@ extern "C" void fn_3_3D50C(void* effects, const EffectParam* param);
 void CCreature::StartEffect(const EffectParam* param) {
     fn_3_3D50C(m3AC, param);
 }
+
+// Whether the creature can warp out with its own motion (alive, and not
+// of kinds 3 or 4).
+extern "C" u8 fn_3_2469C(CCreature* c) {
+    u8 can = 0;
+    u8 alive = 0;
+    if (!(c->mHp == 0) && ((u8*)c->V4C())[2] != 4) {
+        alive = 1;
+    }
+    if (alive && ((u8*)c->V4C())[2] != 3) {
+        can = 1;
+    }
+    return can;
+}
+
+class MotionStateCCFeatMeditate : public MotionStateCCTechnique {
+public:
+    MotionStateCCFeatMeditate(int technique, const ActionTargetList* targets);
+    u8 unk3F4[4];
+};
+
+// Meditates.
+void CCreature::VD4() {
+    ActionTargetList none;
+    mMotions.Change(new (this) MotionStateCCFeatMeditate(0xC, &none));
+}
+
+// Stops meditating.
+void CCreature::VD8() {
+    mMotions.Change(0);
+}
+
+extern "C" void fn_3_24880(CCreature* c) {
+    c->VD4();
+}
+
+void CCreature::SetExpression(int effect, int frames) {
+    mModel->SetEffect(effect, frames);
+}
+
+extern "C" void fn_3_248D0(CCreature* c) {
+    c->mModel->ClearEffect();
+}
+
+// Shaken: sideways (1) or up and down (2), with a speed and size.
+void CCreature::Knockback(int kind, int frames, f32 speed, f32 size) {
+    if (kind == 0) {
+        while (true) {
+        }
+    }
+    if (speed == 0.0f) {
+        while (true) {
+        }
+    }
+    CF(int, 0x350) = kind;
+    CF(f32, 0x354) = speed;
+    CF(f32, 0x358) = size;
+    CF(s16, 0x360) = frames;
+    CF(f32, 0x35C) = 0.0f;
+}
+
+extern "C" void fn_3_2492C(CCreature* c) {
+    PF(c, int, 0x350) = 0;
+}
+
+void CCreature::EndFieldReflect() {
+    if (mReflect) {
+        mReflect->Exit(this);
+        mReflect = 0;
+    }
+}
+
+extern "C" void fn_3_1F6C8(CCreature* c);
+
+extern "C" void fn_3_24988(CCreature* c) {
+    fn_3_1F6C8(c);
+}
+
+// The host's move messages: to a point with a facing (+4, +0xC).
+extern "C" void fn_3_249A8(CCreature* c, const u8* msg) {
+    c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 0, 0, msg[2], 0.0f);
+}
+
+extern "C" void fn_3_249F0(CCreature* c, const u8* msg) {
+    c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), (s8)msg[0x14] != 0, 0, 0,
+                    *(const f32*)(msg + 0x10));
+}
+
+extern "C" void fn_3_24A44(CCreature* c, const u8* msg) {
+    c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 0, 1, msg[2], 0.0f);
+}
+
+extern "C" {
+void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to); // the angle from one point to another
+f32 fn_8000874C(const Vec2* a, const Vec2* b);                  // the distance
+}
+
+// Walks to a point, facing it.
+extern "C" void fn_3_24A8C(CCreature* c, const u8* msg) {
+    f32 angle;
+    fn_800087E0(&angle, &c->mPos, (const Vec2*)(msg + 4));
+    f32 facing = angle;
+    c->mMover.Start(c, (const Vec2*)(msg + 4), &facing, 0, 1, 0, 0.0f);
+}
+
+// Slides to a point (at most a tenth of a frame's... the speed by distance).
+extern "C" void fn_3_24B04(CCreature* c, const u8* msg) {
+    f32 speed = fn_8000874C(&c->mPos, (const Vec2*)(msg + 4)) / 9.0f;
+    if (speed > 1.0) {
+        speed = 1.0f;
+    }
+    c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 1, 1, 0, speed);
+}
+
+extern "C" void fn_3_24B84(CCreature* c, const u8* msg) {
+    c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 1, 1, 1, 0.0f);
+}
+
+extern "C" void fn_3_24BCC(CCreature* c, const u8* msg) {
+    c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 1, 1, 2, 0.0f);
+}
+
+// A chain's move: each member to its point, all arriving together.
+extern "C" void fn_3_24C14(CCreature* c, mpsStream* s) {
+    u16 id;
+    s->ReadU16(&id);
+    u8 mode;
+    s->ReadU8(&mode);
+    u32 count;
+    s->ReadU32(&count);
+    if (c->V74()) {
+        return;
+    }
+    f32 speed = c->WalkSpeed(mode);
+    f32 frames;
+    PointerSlot it;
+    it.Set(c);
+    for (u32 i = 0; it.mPtr && i < count; i++) {
+        CCreature* m = (CCreature*)it.Get();
+        Vec2 to;
+        s->ReadVec2((f32*)&to);
+        f32 facing;
+        s->ReadAngle(&facing);
+        if (i == 0) {
+            frames = fn_8000874C(&m->mPos, &to) / speed;
+            if (0.0f == frames) {
+                frames = 1.0f;
+            }
+        }
+        m->mMover.Start(m, &to, &facing, 1, 0, 0, fn_8000874C(&m->mPos, &to) / frames);
+        ((CreatureRef*)&it)->Refresh();
+    }
+}
+
+extern "C" void fn_3_24D78(CCreature* c, mpsStream* s) {
+    u16 id;
+    s->ReadU16(&id);
+    u8 mode;
+    s->ReadU8(&mode);
+    u32 count;
+    s->ReadU32(&count);
+    if (c->V74()) {
+        return;
+    }
+    f32 speed = c->WalkSpeed(mode);
+    f32 frames;
+    PointerSlot it;
+    it.Set(c);
+    for (u32 i = 0; it.mPtr && i < count; i++) {
+        CCreature* m = (CCreature*)it.Get();
+        Vec2 to;
+        s->ReadVec2((f32*)&to);
+        f32 facing;
+        s->ReadAngle(&facing);
+        if (i == 0) {
+            frames = fn_8000874C(&m->mPos, &to) / speed;
+            if (0.0f == frames) {
+                frames = 1.0f;
+            }
+        }
+        m->mMover.Start(m, &to, &facing, 1, 1, 0, fn_8000874C(&m->mPos, &to) / frames);
+        ((CreatureRef*)&it)->Refresh();
+    }
+}
+
+extern "C" void fn_3_24EDC(CCreature* c, const u8* msg) {
+    c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 1, 0, 0, 2.0f);
+}
