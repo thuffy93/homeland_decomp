@@ -225,7 +225,7 @@ struct BitSet {
         Set(i, !Test(i));
     }
 
-    s8 mBits[(N + 7) / 8];
+    s8 mBits[(N + 31) / 32 * 4]; // whole words; only (N + 7) / 8 bytes used
 };
 
 // This unit's .rodata (generated), read through these.
