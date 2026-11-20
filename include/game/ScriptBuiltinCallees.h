@@ -30,8 +30,8 @@ int fn_4_1C5C(int);
 #define SBC_22B0 fn_4_1C5C
 int fn_4_1CB0(int, int);
 #define SBC_2304 fn_4_1CB0
-void* fn_4_1E88(int*);
-#define SBC_25A0 fn_4_1E88
+void* Get__13ItemArrayIterFv(int*);
+#define SBC_25A0 Get__13ItemArrayIterFv
 #ifdef SBD_DECLARE
 extern int lbl_4_rodata_3AE0;
 #endif
@@ -288,12 +288,12 @@ extern int lbl_4_rodata_2C540;
 extern int lbl_4_rodata_2D938;
 #endif
 #define SBD_60D70 lbl_4_rodata_2D938
-int fn_4_35B6C(int*, int, u8, int);
-#define SBC_7781C fn_4_35B6C
-u8 fn_4_35BD8(int*);
-#define SBC_77888 fn_4_35BD8
-int fn_4_35C04(int*);
-#define SBC_778B4 fn_4_35C04
+int __ct__13ItemArrayIterFPP5SItemii(int*, int, u8, int);
+#define SBC_7781C __ct__13ItemArrayIterFPP5SItemii
+u8 IsEnd__13ItemArrayIterFv(int*);
+#define SBC_77888 IsEnd__13ItemArrayIterFv
+int Next__13ItemArrayIterFv(int*);
+#define SBC_778B4 Next__13ItemArrayIterFv
 int fn_4_13160(void);
 #define SBC_A00F8 fn_4_13160
 int HostA0258__Fi(int);
@@ -2959,8 +2959,8 @@ int fn_2_22B0(int);
 #define SBC_22B0 fn_2_22B0
 int fn_2_2304(int, int);
 #define SBC_2304 fn_2_2304
-void* fn_2_25A0(int*);
-#define SBC_25A0 fn_2_25A0
+void* Get__13ItemArrayIterFv(int*);
+#define SBC_25A0 Get__13ItemArrayIterFv
 #ifdef SBD_DECLARE
 extern int lbl_2_rodata_3AE8;
 #endif
@@ -3217,12 +3217,12 @@ extern int lbl_2_rodata_5F978;
 extern int lbl_2_rodata_60D70;
 #endif
 #define SBD_60D70 lbl_2_rodata_60D70
-int fn_2_7781C(int*, int, u8, int);
-#define SBC_7781C fn_2_7781C
-u8 fn_2_77888(int*);
-#define SBC_77888 fn_2_77888
-int fn_2_778B4(int*);
-#define SBC_778B4 fn_2_778B4
+int __ct__13ItemArrayIterFPP5SItemii(int*, int, u8, int);
+#define SBC_7781C __ct__13ItemArrayIterFPP5SItemii
+u8 IsEnd__13ItemArrayIterFv(int*);
+#define SBC_77888 IsEnd__13ItemArrayIterFv
+int Next__13ItemArrayIterFv(int*);
+#define SBC_778B4 Next__13ItemArrayIterFv
 int fn_2_A00F8(void);
 #define SBC_A00F8 fn_2_A00F8
 int HostA0258__Fi(int);

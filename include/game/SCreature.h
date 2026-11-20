@@ -441,6 +441,11 @@ struct SEquipSlots {
 struct SBag {
     SItem* Find(u16 slot); // fn_2_110C7C
     void Discard(u16 slot); // alone 0x110A54 (placeholder)
+
+    /* 0x00 */ u8 unk0[0x4C];
+    /* 0x4C */ SItem** mItems;
+    /* 0x50 */ u8 mFree;  // placeholder (CanSteal: mCount - mFree)
+    /* 0x51 */ u8 mCount; // placeholder
 };
 
 // A creature's status block (GetStatus). Placeholder names.
@@ -464,7 +469,10 @@ public:
 #endif
     /* 0x486 / 0x48A */ IdPair mPair;
     /* 0x48A / 0x48E */ u16 mLastId;
-    /* 0x48C / 0x490 */ u8 unk48C[0x498 - 0x48C];
+    /* 0x48C / 0x490 */ u8 unk48C[0x491 - 0x48C];
+    /* 0x491 / 0x495 */ s8 mHasStolen;  // mStolenItem is set (placeholder)
+    /* 0x492 / 0x496 */ u16 mStolenItem; // the item ID it stole (placeholder)
+    /* 0x494 / 0x498 */ u8 unk494[0x498 - 0x494];
     /* 0x498 / 0x49C */ Vec2 mHome; // placeholder
     /* 0x4A0 / 0x4A4 */ f32 mWatchRange; // placeholder
 };
