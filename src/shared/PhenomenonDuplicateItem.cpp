@@ -12,12 +12,6 @@ extern const ItemKindInfo gItemKind[];
 int ListIndexOf(void* list, int item, int start); // alone 0x2268 (placeholder)
 void BagDuplicate(SBag* bag, int item);     // alone 0x110710 (placeholder)
 
-class PhenomenonDuplicateItem : public Phenomenon {
-public:
-    PHENOMENON_DECLARE();
-    /* 0x10 */ u16 mItem;
-};
-
 void PhenomenonDuplicateItem::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
     out->mItem = 0;
