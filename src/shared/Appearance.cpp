@@ -1,7 +1,5 @@
 // A creature's appearance (alone and client): its model skeleton, placed
 // and turned through the root bone, and tinted.
-// NONMATCHING: SetPosition (the original loads the position before finding
-// the root bone).
 #include "game/CCreature.h"
 
 extern "C" {
@@ -20,6 +18,14 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
+// The position goes through the arguments (evaluated z first, as in the
+// original).
+static inline void PlaceBone(ModelBone* bone, f32 x, f32 y, f32 z) {
+    bone->mPos[0] = x;
+    bone->mPos[1] = y;
+    bone->mPos[2] = z;
+}
+
 Appearance::~Appearance() {
     if (mSkeleton) {
         fn_800370C8(mSkeleton);
@@ -32,10 +38,7 @@ void Appearance::SetPosition(const Vec3* pos) {
         while (true) {
         }
     }
-    ModelBone* root = mSkeleton->Root();
-    root->mPos[0] = pos->x;
-    root->mPos[1] = pos->y;
-    root->mPos[2] = pos->z;
+    PlaceBone(mSkeleton->Root(), pos->x, pos->y, pos->z);
 }
 
 void Appearance::SetAngle(f32 angle) {
