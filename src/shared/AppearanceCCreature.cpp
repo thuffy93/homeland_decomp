@@ -131,7 +131,7 @@ struct JointOffset {
 struct CreatureKindInfo {
     /* 0x00 */ f32 mSize;
     /* 0x04 */ u32 unk4;
-    /* 0x08 */ JointOffset mJoints[10]; // 4: the head
+    /* 0x08 */ JointOffset mJoints[10]; // 5: the head
 };
 extern const CreatureKindInfo gCreatureKindInfo[];
 
@@ -1802,7 +1802,7 @@ f32 AppearanceCCreature::PoseOffset() {
 // height, or the head joint when there are no attached models.
 u8 AppearanceCCreature::HeadPosition(Vec3* out) {
     if (mMode != 2) {
-        JointOffset offset = KindInfo()->mJoints[4];
+        JointOffset offset = KindInfo()->mJoints[5];
         offset.mOffset.y += mHeight;
         JointPosition(out, &offset);
         return 1;
