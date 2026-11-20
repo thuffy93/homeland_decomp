@@ -884,12 +884,12 @@ void* GetTeam__FSc(void);
 #define SBC_117494 GetTeam__FSc
 s8 TeamCall1175A0__FSc(void);
 #define SBC_1175A0 TeamCall1175A0__FSc
-int fn_4_AB874(int);
-#define SBC_117644 fn_4_AB874
-int fn_4_ABA3C(int*);
-#define SBC_11780C fn_4_ABA3C
-int fn_4_AC510(s8, int*, u16*);
-#define SBC_1182E0 fn_4_AC510
+int CountTeamPlayers__Fi(int);
+#define SBC_117644 CountTeamPlayers__Fi
+int TeamScores__FPSc(int*);
+#define SBC_11780C TeamScores__FPSc
+int TeamStartPoint__FScPiPUs(s8, int*, u16*);
+#define SBC_1182E0 TeamStartPoint__FScPiPUs
 void* FindPrisoner__FP6Camerai(void*, int);
 #define SBC_118C58 FindPrisoner__FP6Camerai
 void** GetCaptureTarget__FUl(int);
@@ -3813,12 +3813,12 @@ void* GetTeam__FSc(void);
 #define SBC_117494 GetTeam__FSc
 s8 TeamCall1175A0__FSc(void);
 #define SBC_1175A0 TeamCall1175A0__FSc
-int fn_2_117644(int);
-#define SBC_117644 fn_2_117644
-int fn_2_11780C(int*);
-#define SBC_11780C fn_2_11780C
-int fn_2_1182E0(s8, int*, u16*);
-#define SBC_1182E0 fn_2_1182E0
+int CountTeamPlayers__Fi(int);
+#define SBC_117644 CountTeamPlayers__Fi
+int TeamScores__FPSc(int*);
+#define SBC_11780C TeamScores__FPSc
+int TeamStartPoint__FScPiPUs(s8, int*, u16*);
+#define SBC_1182E0 TeamStartPoint__FScPiPUs
 void* FindPrisoner__FP6Camerai(void*, int);
 #define SBC_118C58 FindPrisoner__FP6Camerai
 void** GetCaptureTarget__FUl(int);
