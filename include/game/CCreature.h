@@ -593,7 +593,7 @@ public:
     virtual u8 CanConnect() { return 0; } // slot 0x80 (placeholder); inline, as IsAlly
     virtual struct Camera* GetCamera(); // slot 0x84 (placeholder)
     virtual struct FlagAndValue* V88(); // a charge (placeholder)
-    virtual void V8C();
+    virtual int V8C();
     virtual void V90();
     virtual void V94();
     virtual void V98();
@@ -631,7 +631,9 @@ public:
     /* 0x300 */ AppearanceCCreature* mModel;
     /* 0x304 */ CreatureConditions mConditions;
     /* 0x336 */ s16 mConditionMax; // placeholder
-    /* 0x338 */ u8 unk338[0x2C];
+    /* 0x338 */ s16 mPower338;    // the shown power (placeholder)
+    /* 0x33A */ s16 mPowerMax33A; // the shown maximum power (placeholder)
+    /* 0x33C */ u8 unk33C[0x28];
     /* 0x364 */ s8 m364[2];
     /* 0x366 */ u8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ u8 mTurnFree; // cleared while a feat spins the model (placeholder)

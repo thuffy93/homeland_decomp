@@ -523,14 +523,14 @@ client/CPlayerNetIDArray.cpp:
 	.bss        start:0x0002F988 end:0x0002F9E0
 
 client/CSubPlayer.cpp:
-	.text       start:0x0003740C end:0x00037A84
+	.text       start:0x0003740C end:0x00037A90
 	.ctors      start:0x00000138 end:0x0000013C
 	.rodata     start:0x00025528 end:0x00025530
 	.data       start:0x00008E10 end:0x00009380
 	.bss        start:0x0002F9E0 end:0x0002FA60
 
 client/MenuItemShortcut.cpp:
-	.text       start:0x00037A84 end:0x00037E70
+	.text       start:0x00037A90 end:0x00037E70
 	.ctors      start:0x0000013C end:0x00000140
 	.rodata     start:0x00025530 end:0x00025538
 	.bss        start:0x0002FA60 end:0x00045DD0

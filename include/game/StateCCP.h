@@ -77,6 +77,16 @@ class CPlayer : public CCreature {
 public:
     ~CPlayer() {}
 
+    // CCreature overrides (CPlayer.cpp).
+    virtual void V58();                      // fn_3_33DF0
+    virtual u8 IsAlly(CCreature* other);     // fn_3_340E8
+    virtual u8 V6C();                        // fn_3_3411C
+    virtual u8 V70();                        // fn_3_3524C
+    virtual u8 VA0();                        // fn_3_341DC
+    virtual struct BinderList VA4(int flags); // fn_3_34524
+    virtual void VBC();                      // fn_3_35458
+    virtual void VCC();                      // fn_3_359CC
+
     virtual void VE0();
     virtual void VE4();
     virtual void VE8(CCreature* monster);
@@ -91,15 +101,94 @@ public:
     virtual void V10C();
 };
 
+struct MenuPoint;
+class MenuFrame;
+
+// An entry of a shortcut menu (RTTI MenuItem and MenuItemShortcut; the
+// virtuals are the ones of Menu.h's MenuShortcutItem).
+class MenuItem {
+public:
+    virtual void Draw(const MenuPoint& pos, MenuFrame* frame) {}
+    virtual int Run(void* user) { return 0; }
+};
+class MenuItemShortcut : public MenuItem {
+public:
+    MenuItemShortcut() : mButton(0) {}
+    virtual void DrawButton(const MenuPoint& pos) {}
+    virtual u32 GetButton() { return mButton; }
+    virtual bool IsUsable(void* user) { return 1; }
+
+    /* 0x4 */ u32 mButton;
+};
+
+class Menu;
+
 class CControllablePlayer : public CPlayer {
 public:
+    // The entries of the player's shortcut menus (CControllablePlayer.cpp).
+    class ActionMenuItemStatus : public MenuItemShortcut {
+    public:
+        virtual void Draw(const MenuPoint& pos, MenuFrame* frame);
+        virtual int Run(void* user);
+        virtual void DrawButton(const MenuPoint& pos);
+    };
+    class ActionMenuItemTechnique : public MenuItemShortcut {
+    public:
+        virtual void Draw(const MenuPoint& pos, MenuFrame* frame);
+        virtual int Run(void* user);
+        virtual void DrawButton(const MenuPoint& pos);
+        virtual bool IsUsable(void* user);
+    };
+    class BindMenuItemAttack : public MenuItemShortcut {
+    public:
+        virtual void Draw(const MenuPoint& pos, MenuFrame* frame);
+        virtual int Run(void* user);
+        virtual bool IsUsable(void* user);
+    };
+    class BindMenuItemDefense : public MenuItemShortcut {
+    public:
+        virtual void Draw(const MenuPoint& pos, MenuFrame* frame);
+        virtual int Run(void* user);
+        virtual bool IsUsable(void* user);
+    };
+    class BindMenuItemEscape : public MenuItemShortcut {
+    public:
+        virtual void Draw(const MenuPoint& pos, MenuFrame* frame);
+        virtual int Run(void* user);
+        virtual bool IsUsable(void* user);
+    };
+
     // Runs the player's action states (+0x404).
     class ActionStateCCPHandler : public TStateHandlerExtBuf<CControllablePlayer> {
     public:
         virtual TState<CControllablePlayer>* Get(); // fn_3_1C364
     };
 
+    CControllablePlayer(int id, int type, int a, int b, int c, int d, int e, int f, int g); // fn_3_1A890
     ~CControllablePlayer() {}
+
+    void SetInputMode(u8 mode); // fn_3_1C400 (placeholder)
+
+    // CCreature and CPlayer overrides (CControllablePlayer.cpp).
+    virtual u8 CanConnect();                         // fn_3_1F1E8
+    virtual void V90();                              // fn_3_1AA94
+    virtual void V94();                              // fn_3_1ACC0
+    virtual void SetControl(int a, int b, int c, int d); // fn_3_1ADB0
+    virtual void VA8();                              // fn_3_1C0EC
+    virtual void VAC();                              // fn_3_1C1A8
+    virtual void VB0(const Vec2* to);                // fn_3_1C05C
+    virtual void VC0();                              // fn_3_1E8C0
+    virtual void VD4();                              // fn_3_1DD68
+    virtual void VD8();                              // fn_3_1DDEC
+    virtual void VDC();                              // fn_3_1C410
+    virtual void VE0();                              // fn_3_1B708
+    virtual void VE4();                              // fn_3_1B70C
+    virtual void VF0();                              // fn_3_1BD08
+    virtual void VF8();                              // fn_3_1BF00
+    virtual void V100();                             // fn_3_1DE30
+    virtual void V104();                             // fn_3_1F1F0
+    virtual void V108();                             // fn_3_1E604
+    virtual void V10C();                             // fn_3_1E6A4
 
     void ReturnToNormal(); // back to StateCCPNormal (fn_3_1C1EC)
     u8 CanStartTalk();     // CMyPlayer_2 fn_3_2D4D8
@@ -116,10 +205,10 @@ public:
     virtual struct PlayerData* GetData();                       // slot 0x110
     virtual void StartWalk();                                   // slot 0x114
     virtual void Walk(const Vec2* from, const Vec2* to, u8 a);  // slot 0x118
-    virtual void V11C();
-    virtual void V120();
-    virtual void OpenMainMenu();                                // slot 0x124
-    virtual void V128();
+    virtual Menu* V11C();
+    virtual Menu* V120();
+    virtual Menu* OpenMainMenu();                                // slot 0x124
+    virtual Menu* V128();
     virtual u8 IsActing();                                      // slot 0x12C
     virtual void V130();
 
