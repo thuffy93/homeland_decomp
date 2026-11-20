@@ -3,7 +3,7 @@
 // the five-team assignment of the players. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
 // NONMATCHING: AssignTeams (93%), SendTeamList (92%), CollectTeams (99.8%),
-// TeamCall117950 (96.7%),
+// TeamCall117950 (96.7%), ZoneOccupied (96%),
 // TeamCall117194, TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers,
 // TeamScores and PickSmallestTeam (90-99%: register choice and ordering);
 // the larger functions (the assignment, the Jintori zone scoring, the
@@ -18,8 +18,12 @@
 
 #ifdef MODULE_SERVER
 #define PLAYER_MAX 0x23
+#define ZONE_ID 0x104
+#define ZONE_STATE 0x510
 #else
 #define PLAYER_MAX 0x12
+#define ZONE_ID 0xC0
+#define ZONE_STATE 0x4D0
 #endif
 
 // A list position handed to the script builtins (TeamScript144AD0.cpp).
@@ -517,6 +521,27 @@ void ReadTeams(mpsStream* s) {
 
 // A set of up to 5 teams.
 struct TeamSet {
+    TeamSet() { mCount = 0; }
+    void Remove(int team) {
+        int i;
+        for (i = 0; i < mCount; i++) {
+            if (team == mTeams[i]) {
+                break;
+            }
+        }
+        if (i < mCount) {
+            for (mCount--; i < mCount; i++) {
+                mTeams[i] = mTeams[i + 1];
+            }
+        }
+    }
+    int At(int i) {
+        if (i < 0 || i >= mCount) {
+            HANG();
+        }
+        return mTeams[i];
+    }
+
     int IndexOf(int team) {
         for (int i = 0; i < mCount; i++) {
             if (team == mTeams[i]) {
@@ -685,6 +710,75 @@ int TeamCall117950(void* p) {
         }
         if (list.Count() > 0) {
             SBC_109954((int*)list.mItems, zone, 0, 1, 1, point);
+        }
+    }
+}
+
+struct ScriptObj;
+struct ScriptValue {
+    ScriptValue() {}
+    int mRaw;
+    void Make(int raw);
+};
+
+class SZone {
+public:
+    ScriptObj* CallScript(const char* name, int count, ScriptValue* args, int mode);
+};
+
+static inline int ZoneId(SZone* zone) {
+    return *(int*)((u8*)zone + ZONE_ID);
+}
+
+// A team occupies a zone (-1: a random team present there other than the
+// owner; none: the zone has no owner): runs the zone's
+// onJintoriOccupiedBossZone and its team's running zones'
+// onJintoriOccupiedSubZone.
+void ZoneOccupied(void* who, int team) {
+    if (team == -2) {
+        HANG();
+    }
+    SZone* zone = *(SZone**)((u8*)who + 0x110);
+    int owner = TeamCall1173DC(ZoneId(zone));
+    if (team != -1) {
+        TeamSet here;
+        CollectTeams(zone, &here);
+        if (here.IndexOf(team) < 0) {
+            team = -1;
+        }
+    }
+    if (team == -1) {
+        TeamSet here;
+        CollectTeams(zone, &here);
+        if (owner != -2) {
+            here.Remove(owner);
+        }
+        if (here.mCount > 0) {
+            team = here.At(SBC_8001A938((int*)&lbl_801ACAA4, 0, here.mCount - 1));
+        }
+    }
+    if (team == -1) {
+        SBC_1091D4(ZoneId(zone), 0, 0, 4);
+        return;
+    }
+    int value = (team << 2) | 1;
+    ScriptValue args[1];
+    args[0].mRaw = -1;
+    ScriptValue v;
+    v.Make(value);
+    args[0] = v;
+    zone->CallScript("onJintoriOccupiedBossZone", 1, args, 2);
+    MemberCursor c;
+    c.v = TeamMembersOf(TeamCall1174EC(ZoneId(zone)));
+    for (; !(c.s.mTeam->mFirst + c.s.mTeam->mCount <= c.s.mIndex); c.s.mIndex++) {
+        SZone* z = (SZone*)SBC_1017EC((void*)MemberIdOf(&c));
+        if (z != 0 && z != zone && *(int*)((u8*)z + ZONE_STATE) == 3) {
+            ScriptValue args2[1];
+            args2[0].mRaw = -1;
+            ScriptValue w;
+            w.Make(value);
+            args2[0] = w;
+            z->CallScript("onJintoriOccupiedSubZone", 1, args2, 2);
         }
     }
 }
