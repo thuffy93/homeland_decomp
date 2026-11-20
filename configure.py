@@ -1203,7 +1203,7 @@ config.libs += [
             Object(NonMatching, "alone/AppearanceCCreature.cpp"),
             Object(NonMatching, "alone/unk_02809C.cpp"),
             Object(NonMatching, "alone/unk_028180.cpp"),
-            Object(NonMatching, "alone/AppearanceCPlayer.cpp"),
+            Object(NonMatching, "alone/AppearanceCPlayer.cpp", source="shared/AppearanceCPlayer.cpp"),
             Object(Matching, "alone/AppearanceCNpc.cpp", source="shared/AppearanceCNpc.cpp"),
             Object(NonMatching, "alone/unk_029F24.cpp"),
             Object(NonMatching, "alone/Effect.cpp"),
