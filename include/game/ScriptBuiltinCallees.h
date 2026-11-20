@@ -88,6 +88,10 @@ int fn_4_926F8(void*, int, void*, bool);
 #define SBC_FF2D4 fn_4_926F8
 int fn_4_93554(void*, int, void*, bool);
 #define SBC_100130 fn_4_93554
+int fn_4_57FA4(void*);
+#define SBC_1017EC fn_4_57FA4
+void* fn_4_5F920(void);
+#define SBC_108964 fn_4_5F920
 int fn_4_C5CEC(int);
 #define SBC_131B6C fn_4_C5CEC
 void fn_4_C5D20(int);
@@ -1921,6 +1925,10 @@ int fn_2_FF2D4(void*, int, void*, bool);
 #define SBC_FF2D4 fn_2_FF2D4
 int fn_2_100130(void*, int, void*, bool);
 #define SBC_100130 fn_2_100130
+int fn_2_1017EC(void*);
+#define SBC_1017EC fn_2_1017EC
+void* fn_2_108964(void);
+#define SBC_108964 fn_2_108964
 int fn_2_131B6C(int);
 #define SBC_131B6C fn_2_131B6C
 void fn_2_131B74(int);
