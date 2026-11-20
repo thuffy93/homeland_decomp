@@ -56,8 +56,8 @@ int fn_4_134C8(void);
 #define SBC_A047C fn_4_134C8
 int fn_4_134E8(void);
 #define SBC_A049C fn_4_134E8
-int fn_4_13804(int, bool, int);
-#define SBC_A07F0 fn_4_13804
+int HostSay__FPCcbi(int, bool, int);
+#define SBC_A07F0 HostSay__FPCcbi
 int fn_4_139B0(int, bool, int, int);
 #define SBC_A0920 fn_4_139B0
 int fn_4_13B40(void);
@@ -396,8 +396,8 @@ int fn_4_60C78(int, int, int, u16);
 #define SBC_109C58 fn_4_60C78
 int fn_4_748F4(int, int);
 #define SBC_110710 fn_4_748F4
-int fn_4_74C80(int, u16);
-#define SBC_110A54 fn_4_74C80
+int Discard__4SBagFUs(int, u16);
+#define SBC_110A54 Discard__4SBagFUs
 int fn_4_74CC0(int, int);
 #define SBC_110A94 fn_4_74CC0
 int BagCall110B48__FP4SBagi(int, int);
@@ -2339,8 +2339,8 @@ int fn_2_A047C(void);
 #define SBC_A047C fn_2_A047C
 int fn_2_A049C(void);
 #define SBC_A049C fn_2_A049C
-int fn_2_A07F0(int, bool, int);
-#define SBC_A07F0 fn_2_A07F0
+int HostSay__FPCcbi(int, bool, int);
+#define SBC_A07F0 HostSay__FPCcbi
 int fn_2_A0920(int, bool, int, int);
 #define SBC_A0920 fn_2_A0920
 int fn_2_A09F0(void);
@@ -2679,8 +2679,8 @@ int fn_2_109C58(int, int, int, u16);
 #define SBC_109C58 fn_2_109C58
 int fn_2_110710(int, int);
 #define SBC_110710 fn_2_110710
-int fn_2_110A54(int, u16);
-#define SBC_110A54 fn_2_110A54
+int Discard__4SBagFUs(int, u16);
+#define SBC_110A54 Discard__4SBagFUs
 int fn_2_110A94(int, int);
 #define SBC_110A94 fn_2_110A94
 int BagCall110B48__FP4SBagi(int, int);

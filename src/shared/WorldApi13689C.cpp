@@ -699,3 +699,5 @@ int World13C010() {
 int World13C050(int p0) {
     return SBC_13B8C0(p0);
 }
+
+#include "shared/WorldApi13689C.hand.inc"
