@@ -4,7 +4,7 @@
 
 STECHNIQUE_CLASS_E(STechniqueFeatInvalid);
 
-STechniqueFeatInvalid::STechniqueFeatInvalid(const TechniqueParam& param) : STechnique(param) {}
+STechniqueFeatInvalid::STechniqueFeatInvalid(TechniqueParam& param) : STechnique(param) {}
 
 void STechniqueFeatInvalid::Execute(SCreature* owner, s16* time) {
     TechniqueMsg msg;

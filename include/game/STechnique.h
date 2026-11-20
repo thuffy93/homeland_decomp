@@ -39,7 +39,7 @@ struct TechniqueParam {
 class STechnique : public Technique {
 public:
     STechnique(int id, int kind, u16 target);
-    STechnique(const TechniqueParam& param) {
+    STechnique(TechniqueParam& param) {
         mKind = -1;
         mId = param.mId;
         if (param.mKind >= 0x1F) {
@@ -83,10 +83,12 @@ s16 VariantB(int id, int kind); // Variants114DA4.cpp (a motion length)
     }
 
 // A leaf that only overrides Execute and is built from a TechniqueParam.
-#define STECHNIQUE_CLASS_E(T)                     \
-    class T : public STechnique {                 \
-    public:                                       \
-        T(const TechniqueParam& param);           \
+// The parameter is a non-const reference: with const&, MWCC hoists its
+// loads ahead of the prologue and member stores.
+#define STECHNIQUE_CLASS_E(T)                              \
+    class T : public STechnique {                          \
+    public:                                                \
+        T(TechniqueParam& param);                          \
         virtual void Execute(SCreature* owner, s16* time); \
     }
 

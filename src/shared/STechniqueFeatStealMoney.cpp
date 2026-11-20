@@ -4,7 +4,7 @@
 
 STECHNIQUE_CLASS_E(STechniqueFeatStealMoney);
 
-STechniqueFeatStealMoney::STechniqueFeatStealMoney(const TechniqueParam& param)
+STechniqueFeatStealMoney::STechniqueFeatStealMoney(TechniqueParam& param)
     : STechnique(0x73, 4, param.mTarget) {}
 
 void STechniqueFeatStealMoney::Execute(SCreature* owner, s16* time) {

@@ -4,7 +4,7 @@
 
 STECHNIQUE_CLASS_E(STechniqueFeatStealItem);
 
-STechniqueFeatStealItem::STechniqueFeatStealItem(const TechniqueParam& param)
+STechniqueFeatStealItem::STechniqueFeatStealItem(TechniqueParam& param)
     : STechnique(0x1F, 4, param.mTarget) {}
 
 void STechniqueFeatStealItem::Execute(SCreature* owner, s16* time) {

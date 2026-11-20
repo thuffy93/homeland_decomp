@@ -3,7 +3,7 @@
 
 STECHNIQUE_CLASS_E(STechniqueFeatDemilitarize);
 
-STechniqueFeatDemilitarize::STechniqueFeatDemilitarize(const TechniqueParam& param)
+STechniqueFeatDemilitarize::STechniqueFeatDemilitarize(TechniqueParam& param)
     : STechnique(0x72, 4, param.mTarget) {}
 
 void STechniqueFeatDemilitarize::Execute(SCreature* owner, s16* time) {
