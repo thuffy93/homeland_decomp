@@ -2,15 +2,16 @@
 // unk_10CD50, server unk_063E24). Names are placeholders.
 #include "types.h"
 
+struct Camera;
 struct ObjectRange {
     ObjectRange(void* table, int from, int count);
+    ObjectRange(Camera* area); // the whole table (ObjectIters00B71C.cpp)
     void Next();
 
     /* 0x0 */ void** mBegin;
     /* 0x4 */ void** mEnd;
     /* 0x8 */ void** mCur;
 };
-ObjectRange FullObjectRange(void* table);
 u8 RangeFilterRejects(void* filter, void* obj);
 
 class FilteredRange {
@@ -25,7 +26,7 @@ public:
     /* 0x4 */ ObjectRange mRange;
 };
 
-FilteredRange::FilteredRange(void* filter, void* table) : mRange(FullObjectRange(table)) {
+FilteredRange::FilteredRange(void* filter, void* table) : mRange(ObjectRange((Camera*)table)) {
     mFilter = filter;
     Skip();
 }

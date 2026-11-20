@@ -82,13 +82,13 @@ struct WorldObjectView {
 int SubWaitId(void* sub);                                    // alone 0xDDE58
 void SubThreadEnded(void* sub, void* thread, int a);         // alone 0xDDFC8
 struct ObjectRange {
+    ObjectRange(struct Camera* area);
     void Next();
 
     /* 0x0 */ WorldObjectView** mBegin;
     /* 0x4 */ WorldObjectView** mEnd;
     /* 0x8 */ WorldObjectView** mCur;
 };
-ObjectRange FullObjectRange(void* table);
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern int lbl_804D6DA4;                                     // main.dol: a mode flag
@@ -1342,7 +1342,7 @@ void ScriptObj::Unwind(int a) {
     if ((u32)mId == 0xFFFF) {
         return;
     }
-    ObjectRange range = FullObjectRange(mArray->mA);
+    ObjectRange range((struct Camera*)mArray->mA);
     for (; range.mCur < range.mEnd; range.Next()) {
         WorldObjectView* obj = *range.mCur;
         int kind = obj->mSub ? obj->mSub->GetKind() : 0;
