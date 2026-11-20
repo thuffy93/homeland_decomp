@@ -237,6 +237,7 @@ public:
     void ClearB101C();                        // fn_2_B101C
     void ClearB1058();                        // fn_2_B1058
     void StopGuard(int a);                    // fn_2_AB2B0
+    void StopSpell(int a);                    // fn_2_A94FC (placeholder)
     void StopState40(int a);                  // fn_2_AB334
     s8* Pending1();                           // fn_2_B1014
     void Run1(s8* p);                         // fn_2_B0DA4
