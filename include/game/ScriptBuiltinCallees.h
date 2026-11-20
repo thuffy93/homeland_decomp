@@ -66,8 +66,10 @@ void* __ct__11ObjectRangeFP6Camera(void*, void*);
 #define SBC_B914 __ct__11ObjectRangeFP6Camera
 int Next__11ObjectRangeFv(void*);
 #define SBC_B954 Next__11ObjectRangeFv
-u16 fn_4_A940(void);
-#define SBC_BD80 fn_4_A940
+u16 HostBD80__FPv(void);
+#define SBC_BD80 HostBD80__FPv
+int HostBE88__FPUsiUsUs(int, u16, int, int);
+#define SBC_BE88 HostBE88__FPUsiUsUs
 s16 fn_4_ADDC(int);
 #define SBC_C21C fn_4_ADDC
 #ifdef SBD_DECLARE
@@ -2657,6 +2659,14 @@ int fn_8000C980(int);
 #endif
 #define SBC_8000C980 fn_8000C980
 #ifdef SBD_DECLARE
+int ReadS8__9mpsStreamFPSc(void*, s8*);
+#endif
+#define SBC_800186D4 ReadS8__9mpsStreamFPSc
+#ifdef SBD_DECLARE
+int ReadU16__9mpsStreamFPUs(void*, u16*);
+#endif
+#define SBC_8001870C ReadU16__9mpsStreamFPUs
+#ifdef SBD_DECLARE
 int ReadU32__9mpsStreamFPUl(void*, u32*);
 #endif
 #define SBC_80018738 ReadU32__9mpsStreamFPUl
@@ -2805,8 +2815,10 @@ void* __ct__11ObjectRangeFP6Camera(void*, void*);
 #define SBC_B914 __ct__11ObjectRangeFP6Camera
 int Next__11ObjectRangeFv(void*);
 #define SBC_B954 Next__11ObjectRangeFv
-u16 fn_2_BD80(void);
-#define SBC_BD80 fn_2_BD80
+u16 HostBD80__FPv(void);
+#define SBC_BD80 HostBD80__FPv
+int HostBE88__FPUsiUsUs(int, u16, int, int);
+#define SBC_BE88 HostBE88__FPUsiUsUs
 s16 fn_2_C21C(int);
 #define SBC_C21C fn_2_C21C
 #ifdef SBD_DECLARE
@@ -5395,6 +5407,14 @@ int fn_800087E0(f32*, int, int*);
 int fn_8000C980(int);
 #endif
 #define SBC_8000C980 fn_8000C980
+#ifdef SBD_DECLARE
+int ReadS8__9mpsStreamFPSc(void*, s8*);
+#endif
+#define SBC_800186D4 ReadS8__9mpsStreamFPSc
+#ifdef SBD_DECLARE
+int ReadU16__9mpsStreamFPUs(void*, u16*);
+#endif
+#define SBC_8001870C ReadU16__9mpsStreamFPUs
 #ifdef SBD_DECLARE
 int ReadU32__9mpsStreamFPUl(void*, u32*);
 #endif
