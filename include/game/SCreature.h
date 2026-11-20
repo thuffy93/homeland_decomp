@@ -116,6 +116,7 @@ public:
     void* FindObject(u16 id);              // fn_2_103FA8 (placeholder)
     void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
     bool IsFull();                         // fn_2_20D24: 30 creatures (placeholder)
+    bool IsFreeSpot(Vec2* pos, int a, f32 size); // fn_2_2015C (placeholder)
     // The zone's map (placeholder).
 #ifdef MODULE_SERVER
     int MapId() { return *(int*)((u8*)this + 0x104); }

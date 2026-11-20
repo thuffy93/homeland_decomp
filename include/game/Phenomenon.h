@@ -25,10 +25,12 @@ struct PhenomenonResult {
         int mValueC;
         u8 mByteC;
         f32 mY;
+        f32 mSpotX; // PhenomenonCreateGolemAce: where the golem appeared
     };
     /* 0x10 */ union {
         u8 mFailed; // placeholder
         int mDamage; // PhenomenonDamage
+        f32 mSpotY;  // PhenomenonCreateGolemAce
     };
     /* 0x14 */ u8 mCondition;   // PhenomenonDamage: the condition caused (0x21: none)
     /* 0x15 */ u8 mDamageFlags; // PhenomenonDamage: 1 immune, 2 hit, 4 critical, 8 guarded, 0x10 killed
@@ -406,6 +408,15 @@ public:
     PhenomenonDivide(s16 time);
     PHENOMENON_DECLARE();
     /* 0x10 */ s16 mTime;
+};
+
+// Creates a capsule golem in front of the source (PhenomenonCreateGolemAce.cpp;
+// placeholder names). Result mSuccess: 0 created (at mSpotX/mSpotY), 2 no
+// spot, 3 spawn failed.
+class PhenomenonCreateGolemAce : public Phenomenon {
+public:
+    PhenomenonCreateGolemAce();
+    PHENOMENON_DECLARE();
 };
 
 // Moves an account player elsewhere (PhenomenonTeleTransport.cpp;

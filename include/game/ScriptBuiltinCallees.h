@@ -132,8 +132,8 @@ int GroundType__FP9CCreature(int);
 #define SBC_1E4B0 GroundType__FP9CCreature
 int fn_4_E4C48(int, int);
 #define SBC_1EB00 fn_4_E4C48
-u8 fn_4_E61C4(int, f32*, u8, f32);
-#define SBC_2015C fn_4_E61C4
+u8 IsFreeSpot__5SZoneFP4Vec2if(int, f32*, u8, f32);
+#define SBC_2015C IsFreeSpot__5SZoneFP4Vec2if
 int fn_4_E6728(int);
 #define SBC_206C0 fn_4_E6728
 int fn_4_E677C(int, int);
@@ -2833,8 +2833,8 @@ int GroundType__FP9CCreature(int);
 #define SBC_1E4B0 GroundType__FP9CCreature
 int fn_2_1EB00(int, int);
 #define SBC_1EB00 fn_2_1EB00
-u8 fn_2_2015C(int, f32*, u8, f32);
-#define SBC_2015C fn_2_2015C
+u8 IsFreeSpot__5SZoneFP4Vec2if(int, f32*, u8, f32);
+#define SBC_2015C IsFreeSpot__5SZoneFP4Vec2if
 int fn_2_206C0(int);
 #define SBC_206C0 fn_2_206C0
 int fn_2_20714(int, int);
