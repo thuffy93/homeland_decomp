@@ -265,6 +265,8 @@ public:
     void Run2(s8* p);                         // fn_2_B10AC
     // Item 0xB7's effect on (on) or off (placeholder).
     int SetItemEffect(bool on, int a);        // fn_2_B0084
+    // Tells the creature's player a phenomenon failed (placeholder).
+    void ReportFailure(PhenomenonResult* result); // fn_2_AC950
     int GetGroup(SCreature** out);            // fn_2_A8C08: the creatures acting with it
     u8 HasCB4BC();                            // fn_2_CB4BC (SCondition.cpp)
     void Face(SCreature* target);             // fn_2_AE01C
@@ -477,6 +479,7 @@ public:
     void Unequip(SItem* item, int a); // fn_2_B4A0C (placeholder)
     int AddMoney(int amount, int a);  // fn_2_BF2E0: the amount added
     int GetMoney();                   // fn_2_BF238
+    void SetJumpItem(u16 netId);      // fn_2_BEBEC (placeholder)
 
 #ifdef MODULE_SERVER
     /* 0x45C */ u8 unk45C[0x680 - 0x45C];

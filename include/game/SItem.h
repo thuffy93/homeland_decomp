@@ -87,6 +87,8 @@ struct SToolZoneJumpOut : public SToolItem {
     virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual u8 Finish(SCreature* user, int arg);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
+    // The user's motion (hides SToolItem's).
+    int UseMotion(bool onSelf);
 
     /* 0x14 */ u16 mTarget;
 };

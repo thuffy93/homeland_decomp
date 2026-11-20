@@ -491,6 +491,17 @@ public:
     /* 0x12 */ u8 mArg2;
 };
 
+// A zone jump-out tool's jump (PhenomenonZoneJumpOut.cpp; used by
+// SToolZoneJumpOut). Placeholder names.
+class PhenomenonZoneJumpOut : public Phenomenon {
+public:
+    PhenomenonZoneJumpOut(int kind, struct SToolZoneJumpOut* item, int arg);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ int mJumpKind; // 0-6
+    /* 0x14 */ struct SToolZoneJumpOut* mItem;
+    /* 0x18 */ int mArg;
+};
+
 // Calls a creature of the zone to the caller.
 class PhenomenonCallEnemy : public Phenomenon {
 public:
