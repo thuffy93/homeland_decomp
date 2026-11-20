@@ -144,7 +144,7 @@ int Host13D540() {
 }
 
 int Host13D5F4() {
-    return (u8)*(int*)((u8*)SBC_C388C(SBC_11AA24()) + 0x4EC) != 0;
+    return (u8)(*(int*)((u8*)SBC_C388C(SBC_11AA24()) + 0x4EC) != 0);
 }
 
 void Host13D658(int p0, int p1) {
@@ -161,26 +161,30 @@ int Host13D9BC() {
 
 int Host13D9E4(int p0) {
     int t1 = SBC_BD92C(SBC_11AA24());
-    return (u8)SBC_B96B0(t1, SBC_BD92C(SBC_11EA74(p0)));
+    int t3 = SBC_BD92C(SBC_11EA74(p0));
+    return (u8)(SBC_B96B0(t1, t3));
 }
 
-int Host13DA3C() {
+bool Host13DA3C() {
     return (u8)SBC_B97A4(SBC_BD92C(SBC_11AA24())) != 0;
 }
 
 int Host13DA70(int p0) {
     int t1 = SBC_BD92C(SBC_11AA24());
-    return SBC_B97BC(t1, SBC_BD92C(SBC_11EA74(p0)));
+    int t3 = SBC_BD92C(SBC_11EA74(p0));
+    return SBC_B97BC(t1, t3);
 }
 
 int Host13DAF8(int p0) {
     int t1 = SBC_C388C(SBC_11AA24());
-    return SBC_BB884(t1, SBC_14A310(p0));
+    int t2 = SBC_14A310(p0);
+    return SBC_BB884(t1, t2);
 }
 
-int Host13DB48(int p0) {
+bool Host13DB48(int p0) {
     int t1 = SBC_BD92C(SBC_11AA24());
-    return (u8)SBC_B9D24(t1, SBC_BD92C(SBC_11EA74(p0))) != 0;
+    int t3 = SBC_BD92C(SBC_11EA74(p0));
+    return (u8)(SBC_B9D24(t1, t3)) != 0;
 }
 
 int Host13DBA8(int p0, int p1, int p2) {
@@ -201,7 +205,7 @@ int Host13DE68() {
 }
 
 int Host13DE90(int p0) {
-    return SBC_BEB6C(SBC_C388C(SBC_11AA24()), (u8)p0 != 0);
+    return SBC_BEB6C(SBC_C388C(SBC_11AA24()), (u8)(p0 != 0));
 }
 
 int Host13DED0(int p0) {
@@ -256,27 +260,32 @@ int Host13E1D8(int p0, int p1) {
 #ifdef MODULE_SERVER
     int t1 = SBC_C388C(SBC_11AA24());
     int t2 = SBC_149DB0(p1);
-    return SBC_147FDC((int)((u8*)t1 + 0x6A8), SBC_149DB0(p0), t2);
+    int t3 = SBC_149DB0(p0);
+    return SBC_147FDC((int)((u8*)t1 + 0x6A8), t3, t2);
 #else
     int t1 = SBC_C388C(SBC_11AA24());
     int t2 = SBC_149DB0(p1);
-    return SBC_147FDC((int)((u8*)t1 + 0x688), SBC_149DB0(p0), t2);
+    int t3 = SBC_149DB0(p0);
+    return SBC_147FDC((int)((u8*)t1 + 0x688), t3, t2);
 #endif
 }
 
 int Host13E23C(int p0) {
 #ifdef MODULE_SERVER
     int t1 = SBC_C388C(SBC_11AA24());
-    return SBC_148144((int)((u8*)t1 + 0x6A8), SBC_149DB0(p0));
+    int t2 = SBC_149DB0(p0);
+    return SBC_148144((int)((u8*)t1 + 0x6A8), t2);
 #else
     int t1 = SBC_C388C(SBC_11AA24());
-    return SBC_148144((int)((u8*)t1 + 0x688), SBC_149DB0(p0));
+    int t2 = SBC_149DB0(p0);
+    return SBC_148144((int)((u8*)t1 + 0x688), t2);
 #endif
 }
 
 int Host13E28C(int p0) {
     int t1 = SBC_C388C(SBC_11AA24());
-    return SBC_C0D48(t1, SBC_BD92C(SBC_11EA74(p0)));
+    int t3 = SBC_BD92C(SBC_11EA74(p0));
+    return SBC_C0D48(t1, t3);
 }
 
 int Host13E2DC(int p0) {
@@ -290,40 +299,48 @@ int Host13E2DC(int p0) {
 int Host13E318(int p0, int p1, int p2) {
 #ifdef MODULE_SERVER
     int t1 = SBC_C388C(SBC_11AA24());
-    return SBC_148ADC((int)((u8*)t1 + 0x6A8), p0, p1, 0, SBC_149DB0(p2));
+    int t2 = SBC_149DB0(p2);
+    return SBC_148ADC((int)((u8*)t1 + 0x6A8), p0, p1, 0, t2);
 #else
     int t1 = SBC_C388C(SBC_11AA24());
-    return SBC_148ADC((int)((u8*)t1 + 0x688), p0, p1, 0, SBC_149DB0(p2));
+    int t2 = SBC_149DB0(p2);
+    return SBC_148ADC((int)((u8*)t1 + 0x688), p0, p1, 0, t2);
 #endif
 }
 
 int Host13E37C(int p0, int p1, int p2, int p3, int p4, int p5) {
 #ifdef MODULE_SERVER
     int t1 = SBC_C388C(SBC_11AA24());
-    return SBC_148B78((int)((u8*)t1 + 0x6A8), p0, p1, p2, p3, p4, 0, SBC_149DB0(p5));
+    int t2 = SBC_149DB0(p5);
+    return SBC_148B78((int)((u8*)t1 + 0x6A8), p0, p1, p2, p3, p4, 0, t2);
 #else
     int t1 = SBC_C388C(SBC_11AA24());
-    return SBC_148B78((int)((u8*)t1 + 0x688), p0, p1, p2, p3, p4, 0, SBC_149DB0(p5));
+    int t2 = SBC_149DB0(p5);
+    return SBC_148B78((int)((u8*)t1 + 0x688), p0, p1, p2, p3, p4, 0, t2);
 #endif
 }
 
 int Host13E3F8(int p0, int p1, int p2, int p3) {
 #ifdef MODULE_SERVER
     int t1 = SBC_C388C(SBC_11AA24());
-    return SBC_148ADC((int)((u8*)t1 + 0x6A8), p0, p1, p2, SBC_149DB0(p3));
+    int t2 = SBC_149DB0(p3);
+    return SBC_148ADC((int)((u8*)t1 + 0x6A8), p0, p1, p2, t2);
 #else
     int t1 = SBC_C388C(SBC_11AA24());
-    return SBC_148ADC((int)((u8*)t1 + 0x688), p0, p1, p2, SBC_149DB0(p3));
+    int t2 = SBC_149DB0(p3);
+    return SBC_148ADC((int)((u8*)t1 + 0x688), p0, p1, p2, t2);
 #endif
 }
 
 int Host13E460(int p0, int p1, int p2, int p3, int p4, int p5, int p6) {
 #ifdef MODULE_SERVER
     int t1 = SBC_C388C(SBC_11AA24());
-    return SBC_148B78((int)((u8*)t1 + 0x6A8), p0, p1, p2, p3, p4, p5, SBC_149DB0(p6));
+    int t2 = SBC_149DB0(p6);
+    return SBC_148B78((int)((u8*)t1 + 0x6A8), p0, p1, p2, p3, p4, p5, t2);
 #else
     int t1 = SBC_C388C(SBC_11AA24());
-    return SBC_148B78((int)((u8*)t1 + 0x688), p0, p1, p2, p3, p4, p5, SBC_149DB0(p6));
+    int t2 = SBC_149DB0(p6);
+    return SBC_148B78((int)((u8*)t1 + 0x688), p0, p1, p2, p3, p4, p5, t2);
 #endif
 }
 
@@ -427,8 +444,8 @@ int Host13EA78(int p0) {
     return SBC_C0D6C(SBC_C388C(SBC_11AA24()), p0, 1);
 }
 
-int Host13EAB4(int p0) {
-    return (u8)SBC_C0DE8(SBC_C388C(SBC_11AA24()), p0) != 0;
+bool Host13EAB4(int p0) {
+    return (u8)(SBC_C0DE8(SBC_C388C(SBC_11AA24()), p0)) != 0;
 }
 
 int Host13EAF8(int p0) {
