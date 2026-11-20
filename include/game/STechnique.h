@@ -97,6 +97,11 @@ public:
     int Rate(SCreature* owner, bool flag);
 };
 
+// Damage clamped to 0..999 (inlines on s16, as the attacks' code shows).
+inline s16 MinS16(s16 a, s16 b) { return a < b ? a : b; }
+inline s16 MaxS16(s16 a, s16 b) { return a > b ? a : b; }
+inline s16 ClampDamage(s16 amount) { return MaxS16(MinS16(amount, 999), 0); }
+
 // The ground-exploiting feats (STechniqueFeatExploitTo*.cpp): a phenomenon
 // that depends on the ground under the owner. Placeholder names.
 class STechniqueFeatExploit : public STechnique {

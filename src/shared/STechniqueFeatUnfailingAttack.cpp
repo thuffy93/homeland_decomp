@@ -9,10 +9,6 @@ public:
     virtual PhenomenonDamage* MakeAttack(SCreature* owner, s16* motion, s16* time);
 };
 
-static inline s16 MinS16(s16 a, s16 b) { return a < b ? a : b; }
-static inline s16 MaxS16(s16 a, s16 b) { return a > b ? a : b; }
-static inline s16 ClampDamage(s16 amount) { return MaxS16(MinS16(amount, 999), 0); }
-
 STechniqueFeatUnfailingAttack::STechniqueFeatUnfailingAttack(TechniqueParam& param) : STechniqueFeatDirectAttack(param) {}
 
 PhenomenonDamage* STechniqueFeatUnfailingAttack::MakeAttack(SCreature* owner, s16* motion, s16* time) {

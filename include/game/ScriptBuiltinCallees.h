@@ -52,8 +52,8 @@ int fn_4_84360(void*, int, void*, bool);
 #define SBC_F0F84 fn_4_84360
 int fn_4_8491C(void*, void*, bool);
 #define SBC_F1540 fn_4_8491C
-int fn_4_85A30(void*, void*, bool);
-#define SBC_F263C fn_4_85A30
+int RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb(void*, void*, bool);
+#define SBC_F263C RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb
 int fn_4_875CC(void*, void*, bool);
 #define SBC_F41D8 fn_4_875CC
 int fn_4_88E0C(void*, int, void*, bool);
@@ -1889,8 +1889,8 @@ int fn_2_F0F84(void*, int, void*, bool);
 #define SBC_F0F84 fn_2_F0F84
 int fn_2_F1540(void*, void*, bool);
 #define SBC_F1540 fn_2_F1540
-int fn_2_F263C(void*, void*, bool);
-#define SBC_F263C fn_2_F263C
+int RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb(void*, void*, bool);
+#define SBC_F263C RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb
 int fn_2_F41D8(void*, void*, bool);
 #define SBC_F41D8 fn_2_F41D8
 int fn_2_F5A18(void*, int, void*, bool);
