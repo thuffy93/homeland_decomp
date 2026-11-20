@@ -492,12 +492,16 @@ int Unequip__14SAccountPlayerFP5SItemi(void*, void*, int);
 #define SBC_B4A0C Unequip__14SAccountPlayerFP5SItemi
 int fn_4_27038(int);
 #define SBC_B5D04 fn_4_27038
+int fn_4_27040(int, int);
+#define SBC_B5D0C fn_4_27040
 int fn_4_2AA6C(int, int);
 #define SBC_B96B0 fn_4_2AA6C
 int fn_4_2AB78(int);
 #define SBC_B97A4 fn_4_2AB78
 int fn_4_2AB90(int, int);
 #define SBC_B97BC fn_4_2AB90
+int fn_4_2ACD8(int);
+#define SBC_B98EC fn_4_2ACD8
 int fn_4_2B1C4(int, int);
 #define SBC_B9D24 fn_4_2B1C4
 u8 fn_4_2B54C(int, int);
@@ -514,6 +518,10 @@ int fn_4_30624(int, u8);
 #define SBC_BEB6C fn_4_30624
 u8 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri(int, int);
 #define SBC_BEC18 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri
+int fn_4_307E8(int, int);
+#define SBC_BED18 fn_4_307E8
+int fn_4_309D4(int);
+#define SBC_BEF04 fn_4_309D4
 int GetMoney__14SAccountPlayerFv(int);
 #define SBC_BF238 GetMoney__14SAccountPlayerFv
 int fn_4_30CCC(int, int, int);
@@ -3421,12 +3429,16 @@ int Unequip__14SAccountPlayerFP5SItemi(void*, void*, int);
 #define SBC_B4A0C Unequip__14SAccountPlayerFP5SItemi
 int fn_2_B5D04(int);
 #define SBC_B5D04 fn_2_B5D04
+int fn_2_B5D0C(int, int);
+#define SBC_B5D0C fn_2_B5D0C
 int fn_2_B96B0(int, int);
 #define SBC_B96B0 fn_2_B96B0
 int fn_2_B97A4(int);
 #define SBC_B97A4 fn_2_B97A4
 int fn_2_B97BC(int, int);
 #define SBC_B97BC fn_2_B97BC
+int fn_2_B98EC(int);
+#define SBC_B98EC fn_2_B98EC
 int fn_2_B9D24(int, int);
 #define SBC_B9D24 fn_2_B9D24
 u8 fn_2_BA0AC(int, int);
@@ -3443,6 +3455,10 @@ int fn_2_BEB6C(int, u8);
 #define SBC_BEB6C fn_2_BEB6C
 u8 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri(int, int);
 #define SBC_BEC18 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri
+int fn_2_BED18(int, int);
+#define SBC_BED18 fn_2_BED18
+int fn_2_BEF04(int);
+#define SBC_BEF04 fn_2_BEF04
 int GetMoney__14SAccountPlayerFv(int);
 #define SBC_BF238 GetMoney__14SAccountPlayerFv
 int fn_2_BF244(int, int, int);

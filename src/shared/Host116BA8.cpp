@@ -2,7 +2,7 @@
 // with an intrusive list, the team members (player ids) in one list, and
 // the five-team assignment of the players. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: TeamCall117194, TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers,
+// NONMATCHING: AssignTeams (93%), TeamCall117194, TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers,
 // TeamScores and PickSmallestTeam (90-99%: register choice and ordering);
 // the larger functions (the assignment, the Jintori zone scoring, the
 // stream read/write) are not written yet.
@@ -68,10 +68,19 @@ struct PoolIter {
 // The players' fields used here.
 struct TeamPlayer {
     u16 mId;
-    u8 unk2[0x4C - 2];
+    u8 unk2[0x14 - 2];
+    u8 mRank;
+    u8 unk15[0x4C - 0x15];
     s8 mTeam;
     u8 unk4D[0x110 - 0x4D];
     void* mZone;
+    u8 unk114[0x4EC - 0x114];
+    int m4EC;
+};
+
+class SCreature {
+public:
+    void Halt(int a, int b);
 };
 
 struct Random;
@@ -274,6 +283,62 @@ static inline void SendTeam(TeamPlayer* p) {
 
 static inline int Min(int a, int b) {
     return a < b ? a : b;
+}
+
+void TeamStartPoint(s8 team, int* zone, u16* point);
+
+// Deals the players into the five teams in rank order, back and forth
+// (0 1 2 3 4 4 3 2 1 0 0 1 ...), and sends each to its team's start.
+void AssignTeams() {
+    TeamPlayer* players[PLAYER_MAX];
+    int n = 0;
+    for (u8 rank = 50; rank >= 1; rank--) {
+        PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+        for (; it.mIndex < it.mEnd; it.Next()) {
+            TeamPlayer* p = (TeamPlayer*)it.Get();
+            if (rank == p->mRank) {
+                players[n++] = p;
+            }
+        }
+    }
+    if (n <= 0) {
+        HANG();
+    }
+    int sizes[5];
+    for (int k = 0; k < 5; k++) {
+        sizes[k] = 0;
+    }
+    s8 team = 0;
+    int step = 1;
+    for (int i = 0; i < n; i++) {
+        TeamPlayer* p = players[i];
+        p->mTeam = team;
+        int zone;
+        u16 point;
+        TeamStartPoint(team, &zone, &point);
+        SBC_C0148((int)p, zone, point, (int)"\x83\x58\x83\x5E\x81\x5B\x83\x67\x82\xBF\x82\xC4\x82\xF1", 1);
+        SendTeam(p);
+        sizes[team]++;
+        team += step;
+        if (team == 5) {
+            step = -1;
+            team = 4;
+        } else if (team < 0) {
+            step = 1;
+            team = 0;
+        }
+    }
+    PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        TeamPlayer* p = (TeamPlayer*)it.Get();
+        ((SCreature*)p)->Halt(1, 0);
+        SBC_B98EC((int)p);
+        SBC_BEF04((int)p);
+        SBC_BED18((int)p, 0);
+        if (p->m4EC == 0) {
+            SBC_B5D0C((int)p, 1);
+        }
+    }
 }
 
 void ResetTeams() {
