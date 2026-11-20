@@ -227,6 +227,8 @@ public:
     void Receive(Phenomenon* p, PhenomenonResult* out, SCreature* by); // fn_2_ABF94
     // The same for a phenomenon of a technique (placeholder).
     void ReceiveTechnique(SCreature* by, int technique, Phenomenon* p, PhenomenonResult* out); // fn_2_AC0E8
+    // Whether a technique's phenomenon would take effect (placeholder).
+    int WouldReceive(SCreature* by, int technique, Phenomenon* p, int flag); // fn_2_B2438
     void AddExp(int exp);                     // fn_2_AF870
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
 

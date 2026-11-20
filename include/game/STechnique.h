@@ -69,7 +69,8 @@ public:
     virtual void Execute(SCreature* owner, s16* time) = 0;  // slot 0x14
     virtual void V18(SCreature* owner) {}                   // slot 0x18
     virtual int V1C(SCreature* owner);                      // slot 0x1C
-    virtual int V20();                                      // slot 0x20
+    // Whether the technique would affect the target (placeholder).
+    virtual int V20(SCreature* owner, SCreature* target, u8 flag); // slot 0x20
 };
 
 s16 VariantB(int id, int kind);
