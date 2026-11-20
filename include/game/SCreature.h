@@ -344,7 +344,8 @@ public:
     /* 0x158 */ u8 unk158[0xC];
     /* 0x164 */ u8 mActing; // placeholder
     /* 0x165 */ s8 m165;
-    /* 0x166 */ u8 unk166[6];
+    /* 0x166 */ s16 m166; // set to -60 by meditation (placeholder)
+    /* 0x168 */ u8 unk168[4];
     /* 0x16C */ SCondition mParams;
     /* 0x1CC */ u8 unk1CC[0x244 - 0x1CC];
     /* 0x244 */ SStateMachine<ActionStateSCreature> mActionStates;
