@@ -36,7 +36,16 @@ INC = Path(f'{W}/src/shared/{srcname}.m2c.inc')
 SRC = Path(f'{W}/src/shared/{srcname}.cpp')
 HAND = Path(f'{W}/src/shared/{srcname}.hand.inc')
 KNOWN_TYPES = {'void', 's8', 'u8', 's16', 'u16', 's32', 'u32', 's64', 'u64', 'f32', 'f64', 'int', 'char',
-               'bool', 'unsigned', 'signed', 'long', 'short', 'float', 'double', 'M2C_UNK', 'const'}
+               'bool', 'unsigned', 'signed', 'long', 'short', 'float', 'double', 'M2C_UNK', 'const',
+               'ScriptValue'}
+# types m2c should know (its context) and the drafts define (the .m2c.inc head)
+CTX = TMP / 'm2c_ctx.h'
+CTX.write_text('typedef signed char s8; typedef unsigned char u8; typedef signed short s16;\n'
+               'typedef unsigned short u16; typedef signed long s32; typedef unsigned long u32;\n'
+               'typedef float f32; typedef double f64;\n'
+               'typedef struct ScriptValue { s32 mRaw; } ScriptValue;\n')
+TYPES_HEAD = ('// the script engine\'s value (4 bytes; see ScriptValue1204A8.cpp)\n'
+              'struct ScriptValue {\n    ScriptValue() {}\n    int mRaw;\n};\n')
 
 
 def syms(path, kinds=('text',)):
@@ -153,7 +162,7 @@ targets = [a[0] for a in fa if a[0].startswith('fn_2_') and f'{prefix}{A[a[0]]:X
 
 def m2c(asm, fn):
     r = subprocess.run([PY, M2C, '--target', 'ppc-mwcc-c++', '--valid-syntax', '--comment-style', 'none',
-                        '-f', fn, asm], capture_output=True, text=True, timeout=120)
+                        '--context', str(CTX), '-f', fn, asm], capture_output=True, text=True, timeout=120)
     return r.stdout if r.returncode == 0 else None
 
 
@@ -403,6 +412,8 @@ def write_inc(drafts):
             '#ifndef M2C_BITWISE\n#define M2C_BITWISE(type, expr) ((type)(expr))\n#endif\n'
             '#ifndef M2C_UNK\n#define M2C_UNK int\n#endif\n#ifndef NULL\n#define NULL 0\n#endif\n')
     rest = PRIOR + ('\n' if PRIOR else '') + '\n'.join(d for _, d in drafts)
+    if 'ScriptValue' in rest and 'struct ScriptValue {' not in head:
+        head += TYPES_HEAD
     head += ''.join(VSTRUCTS[k] for k in sorted(VSTRUCTS) if k + '*' in rest)
     INC.write_text(head + '\n' + rest)
 
