@@ -13,6 +13,7 @@
 #define NULL 0
 #endif
 
+
 void Host131CDC(int arg0) {
     if (arg0 != 0) {
         SBC_A0258((int)(1));
@@ -27,4 +28,8 @@ void Host131D40() {
 
 void Host131D44() {
     SBC_147270();
+}
+
+int Host131D64() {
+    return 0;
 }

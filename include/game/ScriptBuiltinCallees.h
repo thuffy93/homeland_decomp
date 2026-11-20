@@ -790,8 +790,8 @@ void Host131D40__Fv(int);
 #define SBC_131D40 Host131D40__Fv
 void Host131D44__Fv(void);
 #define SBC_131D44 Host131D44__Fv
-int fn_4_C6118(void);
-#define SBC_131D64 fn_4_C6118
+int Host131D64__Fv(void);
+#define SBC_131D64 Host131D64__Fv
 void Script131E50__Fv(void);
 #define SBC_131E50 Script131E50__Fv
 void Script131E7C__Ff(f32);
@@ -3517,8 +3517,8 @@ void Host131D40__Fv(int);
 #define SBC_131D40 Host131D40__Fv
 void Host131D44__Fv(void);
 #define SBC_131D44 Host131D44__Fv
-int fn_2_131D64(void);
-#define SBC_131D64 fn_2_131D64
+int Host131D64__Fv(void);
+#define SBC_131D64 Host131D64__Fv
 void Script131E50__Fv(void);
 #define SBC_131E50 Script131E50__Fv
 void Script131E7C__Ff(f32);
