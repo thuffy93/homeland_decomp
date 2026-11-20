@@ -130,6 +130,10 @@ int fn_4_22354(int, u8, u8);
 #define SBC_B1478 fn_4_22354
 int fn_4_22820(int);
 #define SBC_B1908 fn_4_22820
+int fn_4_22B1C(int, int, int);
+#define SBC_B1BA4 fn_4_22B1C
+int fn_4_22E44(int, int, f32);
+#define SBC_B1ECC fn_4_22E44
 int fn_4_2310C(int, f32);
 #define SBC_B2194 fn_4_2310C
 int fn_4_23230(int, u8);
@@ -966,12 +970,12 @@ void World13831C__Fi(void*);
 #define SBC_13831C World13831C__Fi
 void World13835C__Fi(void*);
 #define SBC_13835C World13835C__Fi
-void fn_4_CC9D8(void*, f32);
-#define SBC_13839C fn_4_CC9D8
-void fn_4_CCA28(void*, f32);
-#define SBC_1383EC fn_4_CCA28
-void fn_4_CCA78(void*, f32);
-#define SBC_13843C fn_4_CCA78
+void World13839C__Fif(void*, f32);
+#define SBC_13839C World13839C__Fif
+void World1383EC__Fif(void*, f32);
+#define SBC_1383EC World1383EC__Fif
+void World13843C__Fif(void*, f32);
+#define SBC_13843C World13843C__Fif
 void World13848C__Fiif(void*, int, f32);
 #define SBC_13848C World13848C__Fiif
 void fn_4_CCB2C(void*, int);
@@ -1004,12 +1008,12 @@ int World138864__Fv(void);
 #define SBC_138864 World138864__Fv
 void World13888C__Fi(int);
 #define SBC_13888C World13888C__Fi
-void fn_4_CCF4C(void);
-#define SBC_1388C8 fn_4_CCF4C
-void fn_4_CCF8C(void);
-#define SBC_138908 fn_4_CCF8C
-void fn_4_CCFCC(void);
-#define SBC_138948 fn_4_CCFCC
+void World1388C8__Fv(void);
+#define SBC_1388C8 World1388C8__Fv
+void World138908__Fv(void);
+#define SBC_138908 World138908__Fv
+void World138948__Fv(void);
+#define SBC_138948 World138948__Fv
 void World138988__Fv(void);
 #define SBC_138988 World138988__Fv
 int fn_4_CD03C(void);
@@ -1018,8 +1022,8 @@ void fn_4_CD08C(void);
 #define SBC_138A08 fn_4_CD08C
 void World138A38__Fv(void);
 #define SBC_138A38 World138A38__Fv
-void fn_4_CD0E0(void*);
-#define SBC_138A5C fn_4_CD0E0
+void World138A5C__Fi(void*);
+#define SBC_138A5C World138A5C__Fi
 void fn_4_CD13C(f32, f32);
 #define SBC_138AB8 fn_4_CD13C
 void fn_4_CD1B8(f32, f32, f32);
@@ -1264,8 +1268,8 @@ int fn_4_D0918(void);
 #define SBC_13BFB8 fn_4_D0918
 void* fn_4_D0944(void);
 #define SBC_13BFE4 fn_4_D0944
-void fn_4_D0970(void);
-#define SBC_13C010 fn_4_D0970
+void World13C010__Fv(void);
+#define SBC_13C010 World13C010__Fv
 int fn_4_D09B0(int);
 #define SBC_13C050 fn_4_D09B0
 void fn_4_D09D0(void);
@@ -2222,6 +2226,8 @@ int GetScriptObject__FPv(int);
 #define SBC_149DB0 GetScriptObject__FPv
 int CheckScriptZero__FP11ScriptValue(int);
 #define SBC_14A310 CheckScriptZero__FP11ScriptValue
+int TechniqueChoiceNop__Fv(void);
+#define SBC_14A7E4 TechniqueChoiceNop__Fv
 #else
 int fn_2_2304(int, int);
 #define SBC_2304 fn_2_2304
@@ -2343,6 +2349,10 @@ int fn_2_B1478(int, u8, u8);
 #define SBC_B1478 fn_2_B1478
 int fn_2_B1908(int);
 #define SBC_B1908 fn_2_B1908
+int fn_2_B1BA4(int, int, int);
+#define SBC_B1BA4 fn_2_B1BA4
+int fn_2_B1ECC(int, int, f32);
+#define SBC_B1ECC fn_2_B1ECC
 int fn_2_B2194(int, f32);
 #define SBC_B2194 fn_2_B2194
 int fn_2_B22B8(int, u8);
@@ -3179,12 +3189,12 @@ void World13831C__Fi(void*);
 #define SBC_13831C World13831C__Fi
 void World13835C__Fi(void*);
 #define SBC_13835C World13835C__Fi
-void fn_2_13839C(void*, f32);
-#define SBC_13839C fn_2_13839C
-void fn_2_1383EC(void*, f32);
-#define SBC_1383EC fn_2_1383EC
-void fn_2_13843C(void*, f32);
-#define SBC_13843C fn_2_13843C
+void World13839C__Fif(void*, f32);
+#define SBC_13839C World13839C__Fif
+void World1383EC__Fif(void*, f32);
+#define SBC_1383EC World1383EC__Fif
+void World13843C__Fif(void*, f32);
+#define SBC_13843C World13843C__Fif
 void World13848C__Fiif(void*, int, f32);
 #define SBC_13848C World13848C__Fiif
 void fn_2_1384F0(void*, int);
@@ -3217,12 +3227,12 @@ int World138864__Fv(void);
 #define SBC_138864 World138864__Fv
 void World13888C__Fi(int);
 #define SBC_13888C World13888C__Fi
-void fn_2_1388C8(void);
-#define SBC_1388C8 fn_2_1388C8
-void fn_2_138908(void);
-#define SBC_138908 fn_2_138908
-void fn_2_138948(void);
-#define SBC_138948 fn_2_138948
+void World1388C8__Fv(void);
+#define SBC_1388C8 World1388C8__Fv
+void World138908__Fv(void);
+#define SBC_138908 World138908__Fv
+void World138948__Fv(void);
+#define SBC_138948 World138948__Fv
 void World138988__Fv(void);
 #define SBC_138988 World138988__Fv
 int fn_2_1389B8(void);
@@ -3231,8 +3241,8 @@ void fn_2_138A08(void);
 #define SBC_138A08 fn_2_138A08
 void World138A38__Fv(void);
 #define SBC_138A38 World138A38__Fv
-void fn_2_138A5C(void*);
-#define SBC_138A5C fn_2_138A5C
+void World138A5C__Fi(void*);
+#define SBC_138A5C World138A5C__Fi
 void fn_2_138AB8(f32, f32);
 #define SBC_138AB8 fn_2_138AB8
 void fn_2_138B34(f32, f32, f32);
@@ -3477,8 +3487,8 @@ int fn_2_13BFB8(void);
 #define SBC_13BFB8 fn_2_13BFB8
 void* fn_2_13BFE4(void);
 #define SBC_13BFE4 fn_2_13BFE4
-void fn_2_13C010(void);
-#define SBC_13C010 fn_2_13C010
+void World13C010__Fv(void);
+#define SBC_13C010 World13C010__Fv
 int fn_2_13C050(int);
 #define SBC_13C050 fn_2_13C050
 void fn_2_13C070(void);
@@ -4435,6 +4445,8 @@ int GetScriptObject__FPv(int);
 #define SBC_149DB0 GetScriptObject__FPv
 int CheckScriptZero__FP11ScriptValue(int);
 #define SBC_14A310 CheckScriptZero__FP11ScriptValue
+int TechniqueChoiceNop__Fv(void);
+#define SBC_14A7E4 TechniqueChoiceNop__Fv
 #endif
 }
 

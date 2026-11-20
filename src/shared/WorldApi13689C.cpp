@@ -4,6 +4,7 @@
 // Function names are placeholders (their alone address).
 // NONMATCHING: the other functions of this unit are not written yet.
 #include "types.h"
+#define SBD_DECLARE
 #include "game/ScriptBuiltinCallees.h"
 
 struct VT54 {
@@ -87,7 +88,7 @@ struct VT54 {
     virtual int v138();
     virtual int v13C();
     virtual int v140();
-    virtual int v144();
+    virtual int v144(int, int);
     virtual int v148();
 };
 
@@ -236,6 +237,21 @@ int World13835C(int p0) {
     return SBC_138134(p0, t0, 1);
 }
 
+int World13839C(int p0, f32 fp0) {
+    int t0 = SBC_14A310(p0);
+    return SBC_B1ECC(SBC_11AA24(), t0, fp0);
+}
+
+int World1383EC(int p0, f32 fp0) {
+    int t0 = SBC_14A310(p0);
+    return SBC_B1ECC(SBC_11AA24(), t0, fp0);
+}
+
+int World13843C(int p0, f32 fp0) {
+    int t0 = SBC_14A310(p0);
+    return SBC_B1ECC(SBC_11AA24(), t0, fp0);
+}
+
 int World13848C(int p0, int p1, f32 fp0) {
     int t0 = SBC_14A310(p0);
     return SBC_BB650(SBC_BD92C(SBC_11AA24()), t0, (u8)(p1 != 0), fp0);
@@ -282,12 +298,30 @@ int World13888C(int p0) {
     return SBC_B0C68(SBC_11AA24(), (u8)(p0 != 0));
 }
 
+int World1388C8() {
+    return ((VT54*)SBC_11AA24())->v144(SBD_A8FBC, 10);
+}
+
+int World138908() {
+    return ((VT54*)SBC_11AA24())->v144(SBD_A8FBC, 5);
+}
+
+int World138948() {
+    return ((VT54*)SBC_11AA24())->v144(SBD_A8FBC, 20);
+}
+
 int World138988() {
     return ((VT54*)SBC_11AA24())->v148();
 }
 
 int World138A38() {
     return SBC_B1908(SBC_11AA24());
+}
+
+int World138A5C(int p0) {
+    int t0 = SBC_11AA24();
+    int t2 = SBC_C388C(SBC_11EA74(p0));
+    return SBC_B1BA4(t0, SBD_A8FBC, t2);
 }
 
 void World138C30(int p0, f32 fp0) {
@@ -435,4 +469,9 @@ bool World13BC5C(int p0) {
 
 bool World13BCE4() {
     return (u8)SBC_2088C(SBC_11AA24()) != 0;
+}
+
+int World13C010() {
+    ((VT54*)SBC_11AA24())->v10();
+    return SBC_14A7E4();
 }
