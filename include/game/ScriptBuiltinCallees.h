@@ -141,6 +141,10 @@ int IsUndead__9CCreatureFv(int);
 int fn_4_E6CAC(int);
 #define SBC_20CF4 fn_4_E6CAC
 #ifdef SBD_DECLARE
+extern int lbl_4_bss_3104;
+#endif
+#define SBD_49B14 lbl_4_bss_3104
+#ifdef SBD_DECLARE
 extern int lbl_4_bss_55854;
 #endif
 #define SBD_4ACB8 lbl_4_bss_55854
@@ -180,14 +184,28 @@ int fn_4_134E8(void);
 #define SBC_A049C fn_4_134E8
 int HostSay__FPCcbi(int, bool, int);
 #define SBC_A07F0 HostSay__FPCcbi
+int fn_4_138F8(int, int, int);
+#define SBC_A0888 fn_4_138F8
 int fn_4_139B0(int, bool, int, int);
 #define SBC_A0920 fn_4_139B0
+int fn_4_13A20(int);
+#define SBC_A0924 fn_4_13A20
+int fn_4_13AD8(void);
+#define SBC_A09BC fn_4_13AD8
 int fn_4_13B40(void);
 #define SBC_A09F0 fn_4_13B40
 int fn_4_13B74(int, int);
 #define SBC_A0A24 fn_4_13B74
 int fn_4_13D00(int, int);
 #define SBC_A0B54 fn_4_13D00
+int fn_4_13D34(int, int);
+#define SBC_A0B58 fn_4_13D34
+int fn_4_13D38(int);
+#define SBC_A0BD8 fn_4_13D38
+int fn_4_13D98(void);
+#define SBC_A0C2C fn_4_13D98
+int fn_4_13DF8(void);
+#define SBC_A0C80 fn_4_13DF8
 int HostSendEscaped__FP7SPlayer(int);
 #define SBC_A31D0 HostSendEscaped__FP7SPlayer
 int Touch__5SZoneFv(int);
@@ -2446,34 +2464,34 @@ int DamageCold__FPviiPvi(void*, int, int, void*, int);
 #define SBC_146A58 DamageCold__FPviiPvi
 int DamageLightning__FPviiPvi(void*, int, int, void*, int);
 #define SBC_146AF8 DamageLightning__FPviiPvi
-void fn_4_DB1CC(int);
-#define SBC_146C7C fn_4_DB1CC
+void Host146C7C__Fi(int);
+#define SBC_146C7C Host146C7C__Fi
 void fn_4_DB1F4(void*, int);
 #define SBC_146CA4 fn_4_DB1F4
 void fn_4_DB240(int);
 #define SBC_146CF0 fn_4_DB240
-void fn_4_DB28C(int);
-#define SBC_146D3C fn_4_DB28C
-void fn_4_DB2AC(void);
-#define SBC_146D5C fn_4_DB2AC
-void fn_4_DB2CC(void*);
-#define SBC_146D7C fn_4_DB2CC
+void Host146D3C__Fv(int);
+#define SBC_146D3C Host146D3C__Fv
+void Host146D5C__Fv(void);
+#define SBC_146D5C Host146D5C__Fv
+void Host146D7C__FPv(void*);
+#define SBC_146D7C Host146D7C__FPv
 void fn_4_DB308(void);
 #define SBC_146DB8 fn_4_DB308
-void fn_4_DB350(int, const char*, int);
-#define SBC_146DE4 fn_4_DB350
+void Host146DE4__FUsPSci(int, const char*, int);
+#define SBC_146DE4 Host146DE4__FUsPSci
 void fn_4_DB384(int, void*, const char*);
 #define SBC_146E18 fn_4_DB384
 void fn_4_DB3DC(int, const char*, int, int);
 #define SBC_146E70 fn_4_DB3DC
 void fn_4_DB418(int, const char*);
 #define SBC_146EAC fn_4_DB418
-void fn_4_DB464(int);
-#define SBC_146EF8 fn_4_DB464
+void Host146EF8__Fv(int);
+#define SBC_146EF8 Host146EF8__Fv
 int fn_4_DB468(void);
 #define SBC_146EFC fn_4_DB468
-void fn_4_DB480(const char*);
-#define SBC_146F14 fn_4_DB480
+void Host146F14__Fv(const char*);
+#define SBC_146F14 Host146F14__Fv
 int ServerQueryA__Fv(void);
 #define SBC_146FFC ServerQueryA__Fv
 int ServerQueryB__Fv(void);
@@ -2604,6 +2622,10 @@ f32 fn_8000874C(void*, f32*);
 int fn_800087E0(f32*, int, int*);
 #endif
 #define SBC_800087E0 fn_800087E0
+#ifdef SBD_DECLARE
+int fn_8000C980(int);
+#endif
+#define SBC_8000C980 fn_8000C980
 #ifdef SBD_DECLARE
 void* __ct__9MsgWriterFPvUl(void*, void*, u32);
 #endif
@@ -2796,6 +2818,10 @@ int IsUndead__9CCreatureFv(int);
 int fn_2_20CF4(int);
 #define SBC_20CF4 fn_2_20CF4
 #ifdef SBD_DECLARE
+extern int lbl_2_bss_49B14;
+#endif
+#define SBD_49B14 lbl_2_bss_49B14
+#ifdef SBD_DECLARE
 extern int lbl_2_bss_4ACB8;
 #endif
 #define SBD_4ACB8 lbl_2_bss_4ACB8
@@ -2835,14 +2861,28 @@ int fn_2_A049C(void);
 #define SBC_A049C fn_2_A049C
 int HostSay__FPCcbi(int, bool, int);
 #define SBC_A07F0 HostSay__FPCcbi
+int fn_2_A0888(int, int, int);
+#define SBC_A0888 fn_2_A0888
 int fn_2_A0920(int, bool, int, int);
 #define SBC_A0920 fn_2_A0920
+int fn_2_A0924(int);
+#define SBC_A0924 fn_2_A0924
+int fn_2_A09BC(void);
+#define SBC_A09BC fn_2_A09BC
 int fn_2_A09F0(void);
 #define SBC_A09F0 fn_2_A09F0
 int fn_2_A0A24(int, int);
 #define SBC_A0A24 fn_2_A0A24
 int fn_2_A0B54(int, int);
 #define SBC_A0B54 fn_2_A0B54
+int fn_2_A0B58(int, int);
+#define SBC_A0B58 fn_2_A0B58
+int fn_2_A0BD8(int);
+#define SBC_A0BD8 fn_2_A0BD8
+int fn_2_A0C2C(void);
+#define SBC_A0C2C fn_2_A0C2C
+int fn_2_A0C80(void);
+#define SBC_A0C80 fn_2_A0C80
 int HostSendEscaped__FP7SPlayer(int);
 #define SBC_A31D0 HostSendEscaped__FP7SPlayer
 int Touch__5SZoneFv(int);
@@ -5101,34 +5141,34 @@ int DamageCold__FPviiPvi(void*, int, int, void*, int);
 #define SBC_146A58 DamageCold__FPviiPvi
 int DamageLightning__FPviiPvi(void*, int, int, void*, int);
 #define SBC_146AF8 DamageLightning__FPviiPvi
-void fn_2_146C7C(int);
-#define SBC_146C7C fn_2_146C7C
+void Host146C7C__Fi(int);
+#define SBC_146C7C Host146C7C__Fi
 void fn_2_146CA4(void*, int);
 #define SBC_146CA4 fn_2_146CA4
 void fn_2_146CF0(int);
 #define SBC_146CF0 fn_2_146CF0
-void fn_2_146D3C(int);
-#define SBC_146D3C fn_2_146D3C
-void fn_2_146D5C(void);
-#define SBC_146D5C fn_2_146D5C
-void fn_2_146D7C(void*);
-#define SBC_146D7C fn_2_146D7C
+void Host146D3C__Fv(int);
+#define SBC_146D3C Host146D3C__Fv
+void Host146D5C__Fv(void);
+#define SBC_146D5C Host146D5C__Fv
+void Host146D7C__FPv(void*);
+#define SBC_146D7C Host146D7C__FPv
 void fn_2_146DB8(void);
 #define SBC_146DB8 fn_2_146DB8
-void fn_2_146DE4(int, const char*, int);
-#define SBC_146DE4 fn_2_146DE4
+void Host146DE4__FUsPSci(int, const char*, int);
+#define SBC_146DE4 Host146DE4__FUsPSci
 void fn_2_146E18(int, void*, const char*);
 #define SBC_146E18 fn_2_146E18
 void fn_2_146E70(int, const char*, int, int);
 #define SBC_146E70 fn_2_146E70
 void fn_2_146EAC(int, const char*);
 #define SBC_146EAC fn_2_146EAC
-void fn_2_146EF8(int);
-#define SBC_146EF8 fn_2_146EF8
+void Host146EF8__Fv(int);
+#define SBC_146EF8 Host146EF8__Fv
 int fn_2_146EFC(void);
 #define SBC_146EFC fn_2_146EFC
-void fn_2_146F14(const char*);
-#define SBC_146F14 fn_2_146F14
+void Host146F14__Fv(const char*);
+#define SBC_146F14 Host146F14__Fv
 int AloneQueryA__Fv(void);
 #define SBC_146FFC AloneQueryA__Fv
 int AloneQueryB__Fv(void);
@@ -5259,6 +5299,10 @@ f32 fn_8000874C(void*, f32*);
 int fn_800087E0(f32*, int, int*);
 #endif
 #define SBC_800087E0 fn_800087E0
+#ifdef SBD_DECLARE
+int fn_8000C980(int);
+#endif
+#define SBC_8000C980 fn_8000C980
 #ifdef SBD_DECLARE
 void* __ct__9MsgWriterFPvUl(void*, void*, u32);
 #endif
