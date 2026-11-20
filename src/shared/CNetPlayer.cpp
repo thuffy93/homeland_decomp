@@ -88,7 +88,7 @@ extern "C" void fn_3_33318(CNetPlayer* p, int item, s16 frames) {
 
 extern "C" {
 extern int lbl_804D6DA4;                // online (main.dol)
-void fn_2_730B4(CNetPlayer* p);         // shows its level-up (alone)
+void fn_2_730B4(CNetPlayer* p, u8 from, u8 to); // shows its level-up (alone)
 }
 
 void CNetPlayer::V98(int a, int b) {
@@ -121,7 +121,7 @@ extern "C" void fn_3_333AC(CNetPlayer* p) {
             u8 from = p->mLevelFrom;
             u8 to = p->mLevelTo;
             if (!lbl_804D6DA4 && p->mHp > 0 && to > from) {
-                fn_2_730B4(p);
+                fn_2_730B4(p, from, to);
             }
         }
 #endif

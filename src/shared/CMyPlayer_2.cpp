@@ -4,6 +4,9 @@
 // methods sit in the next split (CNetPlayer.cpp), and the shared menu
 // item vtables differ. The ring menu constructor calls are the furthest
 // off (the arguments' temporaries are scheduled differently).
+#ifdef MODULE_ALONE
+#include "alone/CMyPlayer_2.h"
+#endif
 #include "game/StateCCP.h"
 #include "game/Item.h"
 #include "game/common.h"
@@ -145,8 +148,16 @@ void CMyPlayer::V90() {
     CControllablePlayer::V90();
 }
 
+#ifdef MODULE_ALONE
+extern char lbl_8017CCD0[]; // the player's name (main.dol)
+#endif
+
 const char* CMyPlayer::GetName() {
+#ifdef MODULE_ALONE
+    return lbl_8017CCD0;
+#else
     return fn_80006B54();
+#endif
 }
 
 // An item's equipment stats, as laid out in gItemTable (placeholder names).
@@ -288,6 +299,13 @@ extern "C" void fn_3_2C220(CMyPlayer* p) {
     p->mLevelUpTimer = 0;
 }
 
+#ifdef MODULE_ALONE
+extern "C" {
+extern int lbl_804D6DA4;                        // online (main.dol)
+void fn_2_730B4(CCreature* c, u8 from, u8 to);  // shows a level-up (offline)
+}
+#endif
+
 // Opens the level-up window once the delay runs out.
 extern "C" void fn_3_2C22C(CMyPlayer* p) {
     if (p->mLevelUpTimer >= 1 && !p->unk48) {
@@ -295,6 +313,13 @@ extern "C" void fn_3_2C22C(CMyPlayer* p) {
         if (p->mLevelUpTimer == 0) {
             u8 from = p->mLevelFrom;
             u8 to = p->mLevelTo;
+#ifdef MODULE_ALONE
+            if (!lbl_804D6DA4) {
+                if (p->mHp > 0 && to > from) {
+                    fn_2_730B4(p, from, to);
+                }
+            } else
+#endif
             if (p->mHp > 0) {
                 if (!p->mLevelUp) {
                     if (to > from) {
@@ -367,6 +392,7 @@ extern "C" int fn_3_2C534(CMyPlayer* p, int result);
 // Shows the time-out message after 15 minutes without input; after 90
 // seconds, tells the host the player is idle every 300 frames.
 extern "C" void fn_3_2C3BC(CMyPlayer* p) {
+#ifndef MODULE_ALONE
     if (lbl_804D784C > 54000) {
         ((SocketBase*)lbl_3_bss_54BE0)->OnError(0);
         MenuPoint pos = MenuText::Place(MenuPoint(320, 240), lbl_3_rodata_26E30, 20);
@@ -393,12 +419,15 @@ extern "C" void fn_3_2C3BC(CMyPlayer* p) {
         }
         p->mIdleTimer--;
     }
+#endif
 }
 
+#ifndef MODULE_ALONE
 extern "C" int fn_3_2C534(CMyPlayer* p, int result) {
     p->mTimeoutClosed = 1;
     return 1;
 }
+#endif
 
 extern "C" void fn_3_2C544(CMyPlayer* p, int amount) {
     p->mMoney->SetAmount(amount);
@@ -1217,6 +1246,7 @@ public:
     u16 SelectedId() const;
 };
 
+#ifndef MODULE_ALONE
 extern "C" int fn_3_2DFE8(CMyPlayer* p, Menu* menu) {
     u16 id = p->mId;
     u16 selected = ((MenuGodTechChaseStrategy*)((u8*)menu + 0x14))->SelectedId();
@@ -1227,6 +1257,7 @@ extern "C" int fn_3_2DFE8(CMyPlayer* p, Menu* menu) {
     }
     return 1;
 }
+#endif
 
 static MenuLayout sConnectLayout = {{0, 0, &sDisconnect, 0, &sTurn, 0, &sConnect, 0}, 0, 116.0f};
 
@@ -1326,6 +1357,7 @@ extern "C" int fn_3_2E2C0(CMyPlayer* p, Menu* menu) {
     return 1;
 }
 
+#ifndef MODULE_ALONE
 extern const char* const lbl_3_rodata_26F20;
 extern const char* const lbl_3_rodata_26F24;
 extern const char* const lbl_3_rodata_26F28;
@@ -1352,12 +1384,24 @@ static MenuLayout sCommandLayout = {
 extern "C" Menu* fn_3_2E2E4(CMyPlayer* p) {
     return new MenuRing(sCenter, p, (MenuStack*)p->mMenu, &sCommandLayout, 4, 1, MenuPoint(0, 0), "");
 }
+#endif
 
-// The button shortcuts (the ring items, by button mask).
-static MenuItemRing* const sShortcuts[7] = {
+// The button shortcuts (the ring items, by button mask; offline, no
+// command ring).
+#ifdef MODULE_ALONE
+#define SHORTCUT_COUNT 6
+extern "C" u8 gModeUpdateType; // (main.dol)
+#define SHORTCUT_LAST_OK !gModeUpdateType &&
+#else
+#define SHORTCUT_COUNT 7
+#define SHORTCUT_LAST_OK
+#endif
+static MenuItemRing* const sShortcuts[SHORTCUT_COUNT] = {
     (MenuItemRing*)&gMenuPartB, (MenuItemRing*)&gMenuPartD, (MenuItemRing*)&gMenuPartF,
     (MenuItemRing*)&gMenuPartA, (MenuItemRing*)&gMenuPartC, (MenuItemRing*)&gMenuPartE,
+#ifndef MODULE_ALONE
     (MenuItemRing*)lbl_3_bss_45FBC,
+#endif
 };
 
 extern "C" {
@@ -1376,7 +1420,7 @@ static inline int TechniqueClassOf(int id) {
 
 // Runs a shortcut whose button is pressed.
 u8 CMyPlayer::IsActing() {
-    for (u32 i = 0; i < 7; i++) {
+    for (u32 i = 0; i < SHORTCUT_COUNT; i++) {
         MenuItemRing* item = sShortcuts[i];
         u32 mask = item->m0;
         if (PadButtonsHeld(&mPad, mask) && strlen(item->GetLabel(this)) && item->IsEnabled(this)) {
@@ -1397,7 +1441,7 @@ u8 CMyPlayer::IsActing() {
         UseTechnique(0xE2, &cls, target, *(int*)&facing);
         return 1;
     }
-    if (((PadGetStatus(&mPad)->mButtons >> 12) & 1) && fn_3_69F90()) {
+    if (SHORTCUT_LAST_OK((PadGetStatus(&mPad)->mButtons >> 12) & 1) && fn_3_69F90()) {
         CancelInput();
         SetControl(0, 0, 0, 0);
         fn_80029D18(20);
@@ -2073,6 +2117,36 @@ void LeaveShop(BackpackOwner* owner) {
     SendShopReply(owner->mId, -3);
 }
 
+#ifdef MODULE_ALONE
+// Offline shop messages (placeholder names).
+extern "C" void fn_2_4B4FC(BackpackOwner* owner, u8 a) {
+    u16 id = owner->mId;
+    if (NetMsgBegin(0x126)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteU8(a);
+        NetMsgEnd();
+    }
+}
+
+extern "C" void fn_2_4B554(BackpackOwner* owner, u8 a) {
+    u16 id = owner->mId;
+    if (NetMsgBegin(0x127)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteU8(a);
+        NetMsgEnd();
+    }
+}
+
+extern "C" void fn_2_4B5AC(BackpackOwner* owner, int a) {
+    u16 id = owner->mId;
+    if (NetMsgBegin(0x128)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteS32(a);
+        NetMsgEnd();
+    }
+}
+#endif
+
 extern "C" void fn_3_2FF04(BackpackOwner* owner) {
     SendShopReply(owner->mId, -1);
 }
@@ -2105,7 +2179,7 @@ u8 CMyPlayer::OnHPZero() {
             return 1;
         }
     }
-    if (((PadGetStatus(&mPad)->mButtons >> 12) & 1) && fn_3_69F90()) {
+    if (SHORTCUT_LAST_OK((PadGetStatus(&mPad)->mButtons >> 12) & 1) && fn_3_69F90()) {
         CancelInput();
         SetControl(0, 0, 0, 0);
         fn_80029D18(20);
@@ -2783,11 +2857,41 @@ extern "C" void fn_3_315BC(CMyPlayer* p, const u8* msg) {
     lbl_804D6DE0.Set(i, 1);
 }
 
+#ifdef MODULE_ALONE
+// Offline menus (placeholder names).
+extern "C" {
+void* fn_2_87BAC(void* menu, void* stack, CMyPlayer* p);
+void* fn_2_884F8(void* menu, void* stack, CMyPlayer* p);
+void* fn_2_88F0C(void* menu, void* stack, CMyPlayer* p);
+}
+
+extern "C" void fn_3_31618(CMyPlayer* p) {
+    void* m = fn_80013694(0x64);
+    if (m) {
+        fn_2_87BAC(m, p->mRemoteMenu, p);
+    }
+}
+
+extern "C" void fn_3_3161C(CMyPlayer* p) {
+    void* m = fn_80013694(0x64);
+    if (m) {
+        fn_2_884F8(m, p->mRemoteMenu, p);
+    }
+}
+
+extern "C" void fn_3_31620(CMyPlayer* p) {
+    void* m = fn_80013694(0x84);
+    if (m) {
+        fn_2_88F0C(m, p->mRemoteMenu, p);
+    }
+}
+#else
 extern "C" void fn_3_31618() {}
 
 extern "C" void fn_3_3161C() {}
 
 extern "C" void fn_3_31620() {}
+#endif
 
 extern "C" s8 lbl_3_bss_5B78A;  // (placeholder)
 extern u8 lbl_3_data_1452C;     // the draw setup flag (TaskDrawManager.cpp)
@@ -3066,6 +3170,7 @@ public:
 
 // The god technique chase: the players to chase.
 extern "C" void fn_3_31DBC(CMyPlayer* p, mpsStream* s) {
+#ifndef MODULE_ALONE
     u16 id;
     s16 count;
     ChaseEntry entries[35];
@@ -3084,6 +3189,7 @@ extern "C" void fn_3_31DBC(CMyPlayer* p, mpsStream* s) {
     }
     new MenuGodTechChase(MenuPoint(0x50, 0x50), p, (MenuStack*)p->mRemoteMenu, entries, count,
                          (MenuGodTechChase::Handler)fn_3_2DFE8);
+#endif
 }
 
 class MenuJintoriMember {
@@ -3136,6 +3242,7 @@ static const MenuGrid sSheetGrid = {0, 0x14, 0x22C, 0, 0, 1};
 
 // Opens the charge sheet at its last line.
 extern "C" void fn_3_31F90(CMyPlayer* p, const s16* msg) {
+#ifndef MODULE_ALONE
     s16 count = msg[1];
     fn_80015854(p->mMenu);
     int y = 90;
@@ -3149,10 +3256,13 @@ extern "C" void fn_3_31F90(CMyPlayer* p, const s16* msg) {
     Menu* m = new MenuWorldChargeSheet(MenuPoint(40, y), (MenuStack*)p->mRemoteMenu, &grid, &gWorldChargeSheet,
                                        &p->mId);
     m->mFrame->SetCursor(grid.mCount - 1);
+#endif
 }
 
 extern "C" void fn_3_32090(CMyPlayer* p, const s16* msg) {
+#ifndef MODULE_ALONE
     gWorldChargeSheet.AddLine(msg[1] - 1, (const char*)(msg + 2));
+#endif
 }
 
 extern const char* const lbl_3_rodata_26F00; // (placeholder)
@@ -3165,11 +3275,13 @@ struct SheetStateMsg {
 };
 
 extern "C" void fn_3_320C4(CMyPlayer* p, const SheetStateMsg* msg) {
+#ifndef MODULE_ALONE
     if (!msg->mState) {
         fn_8000C728(lbl_804D6FB8, lbl_3_rodata_26F00, 1);
         fn_8000C728(lbl_804D6FB8, lbl_3_rodata_26F04, 1);
     }
     gWorldChargeSheet.SetState(msg->mState, msg->m4);
+#endif
 }
 
 extern const char* const lbl_3_rodata_26B38; // (placeholder)
@@ -3178,6 +3290,7 @@ extern "C" void fn_3_5E9FC(ModeHeader* mode); // (placeholder)
 // Asks to leave: in mode 11 the mode leaves by itself, otherwise the host
 // is asked.
 extern "C" void fn_3_32150(CMyPlayer* p) {
+#ifndef MODULE_ALONE
     u8 send = 0;
     if (!p->unk48) {
         ModeHeader* mode = gCurrentMode->mId == 11 ? gCurrentMode : 0;
@@ -3200,6 +3313,7 @@ extern "C" void fn_3_32150(CMyPlayer* p) {
             NetMsgEnd();
         }
     }
+#endif
 }
 
 extern "C" void fn_3_32228() {}

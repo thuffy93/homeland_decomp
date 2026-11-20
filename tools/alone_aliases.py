@@ -3,39 +3,26 @@
 #
 # A source written for client names functions and data by client address
 # (fn_3_XXXX, lbl_3_*). To build the same source for alone, this pairs the
-# unit's functions in both modules' asm (by order; the counts and sizes must
-# agree), walks each pair's instructions side by side, and maps every
-# client fn_3_/lbl_3_ operand to the alone symbol at the same place. The
-# unit's own functions map too (they pair by position).
+# unit's functions in both modules' asm (tools/alone_pairs.py), walks each
+# pair's instructions side by side, and maps every client fn_3_/lbl_3_
+# operand to the alone symbol at the same place. The unit's own functions
+# map too.
 #
 # Output: include/alone/<Unit>.h with `#define fn_3_X fn_2_Y` lines, for the
 # source to include under `#ifdef MODULE_ALONE` before it names any of them.
 #
-# usage: tools/alone_aliases.py CControllablePlayer [--client-unit X] [--alone-unit Y]
-import argparse, re, sys
+# usage: tools/alone_aliases.py CControllablePlayer [--align] [--prefix]
+#            [--skip-client N] [--extra fn_3_X=fn_2_Y ...]
+#   --align: pair by aligning function sizes (units with inserted or removed
+#            functions); --prefix: only the leading functions both have;
+#   --skip-client: client functions alone lacks at the start;
+#   --extra: pairs to add by hand.
+import argparse, re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-ASM = ROOT / 'build/GHEE91/{0}/asm/{0}/{1}.s'
+from alone_pairs import ROOT, pairs
+
 SYM = re.compile(r'\b((?:fn|lbl)_[23]_\w+|jumptable_[23]_\w+)')
-
-
-def functions(path):
-    fns, cur, name = [], None, None
-    for line in path.read_text().splitlines():
-        m = re.match(r'\.fn (\S+?),', line)
-        if m:
-            name, cur = m.group(1), []
-            continue
-        if line.startswith('.endfn'):
-            fns.append((name, cur))
-            cur = None
-            continue
-        if cur is not None:
-            ins = re.sub(r'^/\*.*?\*/\s*', '', line).strip()
-            if ins and not ins.startswith('.L_') and not ins.endswith(':'):
-                cur.append(ins)
-    return fns
 
 
 def main():
@@ -43,27 +30,22 @@ def main():
     ap.add_argument('unit')
     ap.add_argument('--client-unit')
     ap.add_argument('--alone-unit')
-    ap.add_argument('--prefix', action='store_true', help='pair only the leading functions both modules have')
-    ap.add_argument('--skip-client', type=int, default=0, help='client functions alone lacks at the start')
+    ap.add_argument('--align', action='store_true')
+    ap.add_argument('--prefix', action='store_true')
+    ap.add_argument('--skip-client', type=int, default=0)
+    ap.add_argument('--extra', nargs='*', default=[])
     a = ap.parse_args()
-    cf = functions(Path(str(ASM).format('client', a.client_unit or a.unit)))
-    af = functions(Path(str(ASM).format('alone', a.alone_unit or a.unit)))
-    cf = cf[a.skip_client:]
-    if a.prefix:
-        n = min(len(cf), len(af))
-        cf, af = cf[:n], af[:n]
-    if len(cf) != len(af):
-        sys.exit(f'{len(cf)} client vs {len(af)} alone functions; pair by hand')
+    ps = pairs(a.client_unit or a.unit, a.alone_unit or a.unit, a.align, a.skip_client, a.prefix)
     alias, clash = {}, set()
 
     def add(c, x):
-        if not re.match(r'(fn|lbl)_3_', c) or c.startswith('jumptable'):
+        if not re.match(r'(fn|lbl)_3_', c):
             return
         if c in alias and alias[c] != x:
             clash.add(c)
         alias[c] = x
 
-    for (cn, ci), (an, ai) in zip(cf, af):
+    for (cn, _, ci), (an, _, ai) in ps:
         add(cn, an)
         if len(ci) != len(ai):
             print(f'warning: {cn} / {an}: {len(ci)} vs {len(ai)} instructions; operands skipped')
@@ -73,6 +55,10 @@ def main():
             if len(cs) == len(as_):
                 for c, s in zip(cs, as_):
                     add(c, s)
+    for e in a.extra:
+        c, x = e.split('=')
+        alias[c] = x
+        clash.discard(c)
     for c in sorted(clash):
         print(f'warning: {c} maps to more than one alone symbol; dropped')
         del alias[c]
