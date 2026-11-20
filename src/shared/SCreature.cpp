@@ -3,11 +3,21 @@
 // game/SCreature.h.
 #include "game/StateS.h"
 #include "game/StateCC.h"
+#include "game/STechnique.h"
+#include "game/Phenomenon.h"
+#include "game/HostMsg.h"
+#include "game/Camera.h"
 
 extern "C" {
 void* fn_8001983C(void* array, u16 id);                  // a net object by ID (main.dol)
 void fn_8001B72C(s8* dst, const char* src, u32 size);    // bounded string copy (main.dol)
 }
+
+// A script value (as in RandomScript145948.cpp).
+struct ScriptValue {
+    ScriptValue() {}
+    int mRaw;
+};
 
 extern CellArray gNetObjects; // the net objects (creatures and items)
 
@@ -22,6 +32,7 @@ public:
 class StateSCreatureEvent : public ActionStateSCreature {
 public:
     void Cancel();
+    SAccountPlayer* Player() { return *(SAccountPlayer**)((u8*)this + 0x54); }
 };
 StateSCreatureEvent* CreatureEvent(SCreature* creature); // the current event state (alone 0xB1D30)
 void CreatureEventBegin(SCreature* creature, int a);      // alone 0xAD0E8 (placeholder)
@@ -238,4 +249,390 @@ void* MoveAlgorithm::operator new(u32 size, SCreature* owner) {
         return owner->mMoveBufA;
     }
     return owner->mMoveBufB;
+}
+
+// ---- batch 12 ----
+
+SCreature* ResolveRoot(SCreature* c);   // alone 0x2066C (Creature_2.cpp; placeholder)
+SCreature* ResolveFirst(SCreature* c);  // alone 0x206C0 (Creature_2.cpp; placeholder)
+u8 IsNearCreature(SCreature* c, SCreature* other); // alone 0x20714 (Creature_2.cpp; placeholder)
+void TellPlayer(SCreature* player, int a);          // alone 0xB3BE4 (SPlayer.cpp; placeholder)
+int DropFrames(int frames);
+u8 SameSide(CCreature* a, CCreature* b);
+SAccountPlayer* FirstAccountPlayer();
+void* ScriptCreate(void* table, const char* name, char* text, int argc, ScriptValue* argv);
+void* TripleAt(struct Triple* t, int i);
+extern "C" char* strcpy(char* dst, const char* src);
+void FieldMark(struct CameraField* field, int a, Vec2* pos); // alone 0x17AD0 (placeholder)
+void PhenomenonEnded(SCreature* c, SCreature* by, u8 arg, Phenomenon* p); // alone 0xEFB90 (placeholder)
+
+int SCreature::CountChain() {
+    int n = 0;
+    SCreature* c = ResolveRoot(this);
+    while (c) {
+        c = c->GetLinked(1);
+        n++;
+    }
+    return n;
+}
+
+int SCreature::GetGroup(SCreature** out) {
+    int n = 0;
+    SCreature* c = ResolveFirst(this);
+    while (c) {
+        out[n] = c;
+        c = c->GetLinked(1);
+        n++;
+    }
+    return n;
+}
+
+u8 SCreature::IsNear(u16 id) {
+    if (!mZone) {
+        HANG();
+    }
+    SCreature* other = mZone->FindCreature(id);
+    if (other) {
+        return IsNearCreature(this, other);
+    }
+    return 0;
+}
+
+void* SCreature::StartScript(void* self, const char* name, int argc, ScriptValue* args) {
+#ifdef MODULE_SERVER
+    void* thread = ScriptCreate((u8*)mZone + 0x23FA4, (const char*)self, (char*)name, argc, args);
+#else
+    void* thread = ScriptCreate((u8*)mZone + 0x23F64, (const char*)self, (char*)name, argc, args);
+#endif
+    if (thread) {
+        V144(thread, 10);
+    }
+    return thread;
+}
+
+s8 SCreature::CountActiveChain() {
+    s8 n = 0;
+    for (SCreature* c = ResolveRoot(this); c; c = c->GetLinked(1)) {
+        if (c->mActive49 == 0 && !(c->mType & 0x80)) {
+            n++;
+        }
+    }
+    if (n > 1) {
+        return n;
+    }
+    return 1;
+}
+
+void SCreature::TellLeader(int a) {
+    SCreature* c = ResolveFirst(this);
+    SCreature* player = (c->mType & 0x10) ? c : 0;
+    if (player) {
+        TellPlayer(player, a);
+    }
+}
+
+static inline Angle AngleFromTo(SCreature* from, SCreature* to) {
+    Angle a;
+    AngleBetween(&a.value, from->Base(), to->Base());
+    return a;
+}
+struct AngleBetweenOf : public Angle {
+    AngleBetweenOf(SCreature* from, SCreature* to) { AngleBetween(&value, from->Base(), to->Base()); }
+};
+static inline AngleBetweenOf AngleFromTo2(SCreature* from, SCreature* to) {
+    return AngleBetweenOf(from, to);
+}
+
+void SCreature::EscapeFrom(SCreature* from) {
+    Angle dir;
+    SetAction(new (this) StateSCreatureEscape(this, (AngleBetween(&dir.value, from->Base(), Base()), dir)));
+}
+
+void SCreature::CanNotAct(int reason, u16 target) {
+    SetAction(new (this) StateSCreatureCanNotAction(this, reason, target));
+}
+
+void GiftStop(SCreature* owner) {
+    if (((SCondition*)owner->GetStatus())->mStatus[3] == 5) {
+        s16 time;
+        u8 buf[TECHNIQUE_BUF];
+        CreateTechnique(0x43, 1, owner->mId, 0, buf, sizeof(buf));
+        ((STechnique*)buf)->Execute(owner, &time);
+    }
+}
+
+SItem* PlayerEquipped(SAccountPlayer* player, int i) {
+    struct Triple* t = (struct Triple*)player->V108();
+    if (t) {
+        return (SItem*)TripleAt(t, i);
+    }
+    return 0;
+}
+
+void SCreature::EscapeIfFleeing() {
+    if ((mActionStates.mCurrent ? mActionStates.mCurrent->GetId() : 0) == 3) {
+        Escape();
+    }
+}
+
+void SCreature::Revive(int a, s16 power) {
+    SetAliveState(new (this) AliveStateSCreatureRevive(a, power));
+    ClearSlot(0);
+}
+
+void SCreature::EndPhenomenon() {
+    if (mParams.mStatus[0xC] != 0x21) {
+        SCreature* by = mPhenomenonBy;
+        if (!by) {
+            HANG();
+        }
+        if (this != by) {
+            PhenomenonEnded(this, by, mPhenomenonArg, mPhenomenon);
+        }
+    }
+    mPhenomenonBy = 0;
+    mPhenomenonArg = 0;
+    if (mPhenomenon) {
+        delete mPhenomenon;
+        mPhenomenon = 0;
+    }
+}
+
+void SCreature::EndActing(bool notify) {
+    m165 = 0;
+    if (notify) {
+        mZone->Touch();
+        u16 id = mId;
+        if (BeginHostMsg(0x1C3)) {
+            HostWriteU16(id);
+            EndHostMsg();
+        }
+    }
+}
+
+void SCreature::VF0(u32 kind) {
+    switch (kind) {
+    case 0:
+        ClearSlot(2);
+        break;
+    case 1:
+        ClearSlot(3);
+        break;
+    case 2:
+    case 3:
+    case 4:
+        ClearSlot(4);
+        break;
+    case 11:
+    case 12:
+        ClearSlot(5);
+        break;
+    case 25:
+        m3C--;
+        break;
+    }
+}
+
+void CreatureEventBegin(SCreature* creature, int a) {
+    void (*done)(SCreature*) = creature->mNoWarpDone;
+    creature->mNoWarp = 0;
+    creature->mNoWarpDone = 0;
+    if ((u8)a && done) {
+        done(creature);
+    }
+}
+
+void NoWarpDone(SCreature* creature);
+
+void SCreature::BlockWarp(int frames) {
+    s16 time = DropFrames(frames);
+    if (time > 0) {
+        SetNoWarp(time, NoWarpDone);
+    }
+}
+
+void NoWarpDone(SCreature* creature) {
+}
+
+void SlideMoved(SCreature* creature) {
+    creature->ShiftTrail();
+    creature->m163 = 1;
+}
+
+void SCreature::ShiftTrail() {
+    u8 moved = 0;
+    if (mTrail[0].x != mPos.x || mTrail[0].y != mPos.y) {
+        moved = 1;
+    }
+    if (moved) {
+        for (int i = 2; i > 0; i--) {
+            mTrail[i] = mTrail[i - 1];
+        }
+        mTrail[0] = mPos;
+    }
+}
+
+void SCreature::MarkField(int a) {
+    FieldMark(((Camera*)mZone)->GetField(), a, &mPos);
+}
+
+void SCreature::LockFacingNotify(f32* angle) {
+    LockFacing(angle);
+    mZone->Touch();
+    Angle facing = *(Angle*)&mFacing;
+    u16 id = mId;
+    if (BeginHostMsg(0x1A1)) {
+        HostWriteU16(id);
+        HostWriteFloat(facing.value);
+        EndHostMsg();
+    }
+}
+
+void SCreature::UnlockFacing() {
+    mFlags23 &= ~0x10;
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1A2)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+Vec2* EntryPos(int entry); // alone 0x101FD0 (SZone.cpp; placeholder)
+
+void SCreature::SetHeadingTo(int a) {
+    SetHeading(EntryPos(a), (int)&mFacing);
+    m114 = a;
+}
+
+void FindPlace(Vec2* out, struct Camera* area, const Vec2* pos, struct PlaceObject* obj, u8 strict);
+
+void SCreature::PlaceAt(const Vec2* pos, int a) {
+    Vec2 p;
+    Vec2 found;
+    FindPlace(&found, (struct Camera*)mZone, pos, (struct PlaceObject*)this, 1);
+    p = found;
+    SetHeading(&p, a);
+}
+
+void SCreature::SetM30(f32 value) {
+    if (value != 0.0f) {
+        m30 = value;
+        mZone->Touch();
+#ifdef MODULE_SERVER
+        u16 id = mId;
+        f32 v = m30;
+#else
+        f32 v = m30;
+        u16 id = mId;
+#endif
+        if (BeginHostMsg(0x199)) {
+            HostWriteU16(id);
+            HostWriteFloat(v);
+            EndHostMsg();
+        }
+    }
+}
+
+void SCreature::SetM30Scaled(f32 value) {
+    SetM30(value * gModelInfo[unk2].mSpeed);
+}
+
+f32 SlideStep(SCreature* creature, f32 distance) {
+    int frames = creature->mZone->mFrames;
+    f32 max = creature->Base()->WalkSpeed(0);
+    max *= frames;
+    return distance < max ? distance : max;
+}
+
+void SCreature::Behave() {
+    if (mHp > 0) {
+        CallMethod("behave", 0, 0);
+    }
+}
+
+void SCreature::SetAction(ActionStateSCreature* state) {
+    mActionStates.Change(state);
+}
+
+void SCreature::SetAliveState(AliveStateSCreature* state) {
+    mAliveStates.Change(state);
+}
+
+void SetBaseValue(void* p, int kind, int value); // alone 0x43DB0 (placeholder)
+
+void SCreature::SetBase14(int a) {
+    SetBaseValue(&unk14, 0x32, a);
+    VA0();
+}
+
+void SCreature::SetNoRevive() {
+    mFlags22 |= 0x80;
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1D4)) {
+        HostWriteU16(id);
+        HostWriteS8(1);
+        EndHostMsg();
+    }
+}
+
+void SCreature::ClearSub1C0() {
+    mEventLink.Reset();
+}
+
+void SCreature::PlayerName(char* out) {
+#ifdef MODULE_SERVER
+    SAccountPlayer* player;
+    if ((mActionStates.mCurrent ? mActionStates.mCurrent->GetId() : 0) == 2 &&
+        (player = CreatureEvent(this)->Player()) != 0) {
+        strcpy(out, player->GetName());
+    } else {
+        strcpy(out, "\x81\x9C\x81\x9C\x81\x9C\x81\x9C\x81\x9C\x81\x9C");
+    }
+#else
+    strcpy(out, FirstAccountPlayer()->GetName());
+#endif
+}
+
+StateSCreatureEvent* CreatureEvent(SCreature* creature) {
+    return (StateSCreatureEvent*)ActionStateSCreature::Expect(&creature->mActionStates, 2);
+}
+
+u8 SameSideCb(SCreature* a, SCreature* b) {
+    return SameSide(a->Base(), b->Base());
+}
+
+int OtherSideCb(SCreature* a, SCreature* b) {
+    return SameSide(a->Base(), b->Base()) ? 0 : 1;
+}
+
+u8 FriendCb(SCreature* a, SCreature* b) {
+    return a->IsFriendOf(b);
+}
+
+static inline void CopyVec2(Vec2* dst, const Vec2* src) {
+    dst->x = src->x;
+    dst->y = src->y;
+}
+struct Vec2Pod {
+    f32 x, y;
+};
+
+void SCreature::SetMark(Vec2* pos) {
+    Vec2 p(pos->x, pos->y);
+    mMark = p;
+    mMarkTime = 300;
+}
+
+u8 SCreature::GetMark(Vec2* out) {
+    if (mMarkTime == 0) {
+        return 0;
+    }
+    out->x = mMark.x;
+    out->y = mMark.y;
+    return 1;
+}
+
+void SCreature::VB0() {
 }

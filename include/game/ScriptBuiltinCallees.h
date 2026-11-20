@@ -122,8 +122,8 @@ u8 fn_4_11584(u16, f32*);
 #define SBC_16D20 fn_4_11584
 u8 fn_4_116A0(u16, f32*, int*);
 #define SBC_16E3C fn_4_116A0
-u8 fn_4_12334(int, u16, int*);
-#define SBC_17AD0 fn_4_12334
+u8 FieldMark__FP11CameraFieldiP4Vec2(int, u16, int*);
+#define SBC_17AD0 FieldMark__FP11CameraFieldiP4Vec2
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
 u8 fn_4_129E0(int, u16, int*);
@@ -156,10 +156,10 @@ u8 fn_4_E5B24(void**, f32*, int, int, int, int, int, f32, f32, f32, f32);
 #define SBC_1F9DC fn_4_E5B24
 u8 IsFreeSpot__5SZoneFP4Vec2if(int, f32*, u8, f32);
 #define SBC_2015C IsFreeSpot__5SZoneFP4Vec2if
-int fn_4_E6728(int);
-#define SBC_206C0 fn_4_E6728
-int fn_4_E677C(int, int);
-#define SBC_20714 fn_4_E677C
+int ResolveFirst__FP9SCreature(int);
+#define SBC_206C0 ResolveFirst__FP9SCreature
+int IsNearCreature__FP9SCreatureP9SCreature(int, int);
+#define SBC_20714 IsNearCreature__FP9SCreatureP9SCreature
 int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int fn_4_E6CAC(int);
@@ -364,24 +364,24 @@ extern int lbl_4_bss_B9B62;
 extern int lbl_4_bss_B9B64;
 #endif
 #define SBD_A9624 lbl_4_bss_B9B64
-int fn_4_19EB0(int);
-#define SBC_A9784 fn_4_19EB0
+int CountChain__9SCreatureFv(int);
+#define SBC_A9784 CountChain__9SCreatureFv
 u8 FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei(void*, f32*, f32*, void*, int);
 #define SBC_A991C FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei
 int fn_4_1A4CC(int, u16, u8);
 #define SBC_A9DA0 fn_4_1A4CC
 int fn_4_1ABD8(int, u8);
 #define SBC_AA438 fn_4_1ABD8
-int fn_4_1AE50(int, int);
-#define SBC_AA698 fn_4_1AE50
+int EscapeFrom__9SCreatureFP9SCreature(int, int);
+#define SBC_AA698 EscapeFrom__9SCreatureFP9SCreature
 int Attack__9SCreatureFUs(int, int);
 #define SBC_AA710 Attack__9SCreatureFUs
 int Guard__9SCreatureFv(int);
 #define SBC_AA9CC Guard__9SCreatureFv
 int UseTechniqueById__9SCreatureFiii(void*, int, u16, int);
 #define SBC_AAA1C UseTechniqueById__9SCreatureFiii
-int fn_4_1B41C(int, int, int);
-#define SBC_AAC64 fn_4_1B41C
+int CanNotAct__9SCreatureFiUs(int, int, int);
+#define SBC_AAC64 CanNotAct__9SCreatureFiUs
 void* PlayerEquipped__FP14SAccountPlayeri(void*, int);
 #define SBC_AAD48 PlayerEquipped__FP14SAccountPlayeri
 int fn_4_1B550(int, int);
@@ -402,38 +402,38 @@ int fn_4_1DA3C(int, u32);
 #define SBC_AD178 fn_4_1DA3C
 int fn_4_1DAE8(int, u32);
 #define SBC_AD20C fn_4_1DAE8
-int fn_4_1E52C(int, u16);
-#define SBC_ADBB8 fn_4_1E52C
+int MarkField__9SCreatureFi(int, u16);
+#define SBC_ADBB8 MarkField__9SCreatureFi
 int fn_4_1E574(int, f32*);
 #define SBC_ADC00 fn_4_1E574
 int fn_4_1E6A8(int, f32*);
 #define SBC_ADCF0 fn_4_1E6A8
-int fn_4_1E77C(int, f32*);
-#define SBC_ADDAC fn_4_1E77C
-int fn_4_1E810(int);
-#define SBC_ADE28 fn_4_1E810
+int LockFacingNotify__9SCreatureFPf(int, f32*);
+#define SBC_ADDAC LockFacingNotify__9SCreatureFPf
+int UnlockFacing__9SCreatureFv(int);
+#define SBC_ADE28 UnlockFacing__9SCreatureFv
 int fn_4_1E884(int, f32*, f32);
 #define SBC_ADE90 fn_4_1E884
 int fn_4_1E95C(int, int, f32*, f32);
 #define SBC_ADF44 fn_4_1E95C
 int Face__9SCreatureFP9SCreature(int, int);
 #define SBC_AE01C Face__9SCreatureFP9SCreature
-int fn_4_1F964(void*, int*, void*);
-#define SBC_AEDE4 fn_4_1F964
-int fn_4_1FAB0(void*, int*, void*);
-#define SBC_AEF00 fn_4_1FAB0
+int SetHeading__9SCreatureFP4Vec2i(void*, int*, void*);
+#define SBC_AEDE4 SetHeading__9SCreatureFP4Vec2i
+int PlaceAt__9SCreatureFPC4Vec2i(void*, int*, void*);
+#define SBC_AEF00 PlaceAt__9SCreatureFPC4Vec2i
 int fn_4_1FB20(int, int, s16, int, f32);
 #define SBC_AEF70 fn_4_1FB20
 int SetDisplace__9SCreatureFiUcifff(int, int, int, int, f32, f32, f32);
 #define SBC_AF12C SetDisplace__9SCreatureFiUcifff
-int fn_4_1FF34(int, f32);
-#define SBC_AF2E8 fn_4_1FF34
-int fn_4_1FFEC(int, f32);
-#define SBC_AF380 fn_4_1FFEC
+int SetM30__9SCreatureFf(int, f32);
+#define SBC_AF2E8 SetM30__9SCreatureFf
+int SetM30Scaled__9SCreatureFf(int, f32);
+#define SBC_AF380 SetM30Scaled__9SCreatureFf
 int fn_4_206F8(int, u8, u8);
 #define SBC_AFA54 fn_4_206F8
-int fn_4_208D8(void*);
-#define SBC_AFC04 fn_4_208D8
+int SetNoRevive__9SCreatureFv(void*);
+#define SBC_AFC04 SetNoRevive__9SCreatureFv
 int fn_4_2096C(void*);
 #define SBC_AFC80 fn_4_2096C
 int fn_4_20A00(int, int);
@@ -458,8 +458,8 @@ int fn_4_21C48(int, int, int);
 #define SBC_B0E5C fn_4_21C48
 int fn_4_21CFC(int, int);
 #define SBC_B0F10 fn_4_21CFC
-int fn_4_21E04(int);
-#define SBC_B0FC8 fn_4_21E04
+int ClearSub1C0__9SCreatureFv(int);
+#define SBC_B0FC8 ClearSub1C0__9SCreatureFv
 int SetPending1__9SCreatureFPCc(int, int);
 #define SBC_B0FEC SetPending1__9SCreatureFPCc
 int SetPending2__9SCreatureFPCc(int, int);
@@ -3059,8 +3059,8 @@ u8 fn_2_16D20(u16, f32*);
 #define SBC_16D20 fn_2_16D20
 u8 fn_2_16E3C(u16, f32*, int*);
 #define SBC_16E3C fn_2_16E3C
-u8 fn_2_17AD0(int, u16, int*);
-#define SBC_17AD0 fn_2_17AD0
+u8 FieldMark__FP11CameraFieldiP4Vec2(int, u16, int*);
+#define SBC_17AD0 FieldMark__FP11CameraFieldiP4Vec2
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
 u8 fn_2_18240(int, u16, int*);
@@ -3093,10 +3093,10 @@ u8 fn_2_1F9DC(void**, f32*, int, int, int, int, int, f32, f32, f32, f32);
 #define SBC_1F9DC fn_2_1F9DC
 u8 IsFreeSpot__5SZoneFP4Vec2if(int, f32*, u8, f32);
 #define SBC_2015C IsFreeSpot__5SZoneFP4Vec2if
-int fn_2_206C0(int);
-#define SBC_206C0 fn_2_206C0
-int fn_2_20714(int, int);
-#define SBC_20714 fn_2_20714
+int ResolveFirst__FP9SCreature(int);
+#define SBC_206C0 ResolveFirst__FP9SCreature
+int IsNearCreature__FP9SCreatureP9SCreature(int, int);
+#define SBC_20714 IsNearCreature__FP9SCreatureP9SCreature
 int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int fn_2_20CF4(int);
@@ -3301,24 +3301,24 @@ extern int lbl_2_bss_A9622;
 extern int lbl_2_bss_A9624;
 #endif
 #define SBD_A9624 lbl_2_bss_A9624
-int fn_2_A9784(int);
-#define SBC_A9784 fn_2_A9784
+int CountChain__9SCreatureFv(int);
+#define SBC_A9784 CountChain__9SCreatureFv
 u8 FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei(void*, f32*, f32*, void*, int);
 #define SBC_A991C FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei
 int fn_2_A9DA0(int, u16, u8);
 #define SBC_A9DA0 fn_2_A9DA0
 int fn_2_AA438(int, u8);
 #define SBC_AA438 fn_2_AA438
-int fn_2_AA698(int, int);
-#define SBC_AA698 fn_2_AA698
+int EscapeFrom__9SCreatureFP9SCreature(int, int);
+#define SBC_AA698 EscapeFrom__9SCreatureFP9SCreature
 int Attack__9SCreatureFUs(int, int);
 #define SBC_AA710 Attack__9SCreatureFUs
 int Guard__9SCreatureFv(int);
 #define SBC_AA9CC Guard__9SCreatureFv
 int UseTechniqueById__9SCreatureFiii(void*, int, u16, int);
 #define SBC_AAA1C UseTechniqueById__9SCreatureFiii
-int fn_2_AAC64(int, int, int);
-#define SBC_AAC64 fn_2_AAC64
+int CanNotAct__9SCreatureFiUs(int, int, int);
+#define SBC_AAC64 CanNotAct__9SCreatureFiUs
 void* PlayerEquipped__FP14SAccountPlayeri(void*, int);
 #define SBC_AAD48 PlayerEquipped__FP14SAccountPlayeri
 int fn_2_AAD98(int, int);
@@ -3339,38 +3339,38 @@ int fn_2_AD178(int, u32);
 #define SBC_AD178 fn_2_AD178
 int fn_2_AD20C(int, u32);
 #define SBC_AD20C fn_2_AD20C
-int fn_2_ADBB8(int, u16);
-#define SBC_ADBB8 fn_2_ADBB8
+int MarkField__9SCreatureFi(int, u16);
+#define SBC_ADBB8 MarkField__9SCreatureFi
 int fn_2_ADC00(int, f32*);
 #define SBC_ADC00 fn_2_ADC00
 int fn_2_ADCF0(int, f32*);
 #define SBC_ADCF0 fn_2_ADCF0
-int fn_2_ADDAC(int, f32*);
-#define SBC_ADDAC fn_2_ADDAC
-int fn_2_ADE28(int);
-#define SBC_ADE28 fn_2_ADE28
+int LockFacingNotify__9SCreatureFPf(int, f32*);
+#define SBC_ADDAC LockFacingNotify__9SCreatureFPf
+int UnlockFacing__9SCreatureFv(int);
+#define SBC_ADE28 UnlockFacing__9SCreatureFv
 int fn_2_ADE90(int, f32*, f32);
 #define SBC_ADE90 fn_2_ADE90
 int fn_2_ADF44(int, int, f32*, f32);
 #define SBC_ADF44 fn_2_ADF44
 int Face__9SCreatureFP9SCreature(int, int);
 #define SBC_AE01C Face__9SCreatureFP9SCreature
-int fn_2_AEDE4(void*, int*, void*);
-#define SBC_AEDE4 fn_2_AEDE4
-int fn_2_AEF00(void*, int*, void*);
-#define SBC_AEF00 fn_2_AEF00
+int SetHeading__9SCreatureFP4Vec2i(void*, int*, void*);
+#define SBC_AEDE4 SetHeading__9SCreatureFP4Vec2i
+int PlaceAt__9SCreatureFPC4Vec2i(void*, int*, void*);
+#define SBC_AEF00 PlaceAt__9SCreatureFPC4Vec2i
 int fn_2_AEF70(int, int, s16, int, f32);
 #define SBC_AEF70 fn_2_AEF70
 int SetDisplace__9SCreatureFiUcifff(int, int, int, int, f32, f32, f32);
 #define SBC_AF12C SetDisplace__9SCreatureFiUcifff
-int fn_2_AF2E8(int, f32);
-#define SBC_AF2E8 fn_2_AF2E8
-int fn_2_AF380(int, f32);
-#define SBC_AF380 fn_2_AF380
+int SetM30__9SCreatureFf(int, f32);
+#define SBC_AF2E8 SetM30__9SCreatureFf
+int SetM30Scaled__9SCreatureFf(int, f32);
+#define SBC_AF380 SetM30Scaled__9SCreatureFf
 int fn_2_AFA54(int, u8, u8);
 #define SBC_AFA54 fn_2_AFA54
-int fn_2_AFC04(void*);
-#define SBC_AFC04 fn_2_AFC04
+int SetNoRevive__9SCreatureFv(void*);
+#define SBC_AFC04 SetNoRevive__9SCreatureFv
 int fn_2_AFC80(void*);
 #define SBC_AFC80 fn_2_AFC80
 int fn_2_AFCFC(int, int);
@@ -3395,8 +3395,8 @@ int fn_2_B0E5C(int, int, int);
 #define SBC_B0E5C fn_2_B0E5C
 int fn_2_B0F10(int, int);
 #define SBC_B0F10 fn_2_B0F10
-int fn_2_B0FC8(int);
-#define SBC_B0FC8 fn_2_B0FC8
+int ClearSub1C0__9SCreatureFv(int);
+#define SBC_B0FC8 ClearSub1C0__9SCreatureFv
 int SetPending1__9SCreatureFPCc(int, int);
 #define SBC_B0FEC SetPending1__9SCreatureFPCc
 int SetPending2__9SCreatureFPCc(int, int);

@@ -39,13 +39,6 @@ extern "C" int lbl_804D6DA4; // chat allowed (main.dol), placeholder
 u8 GiftTransfer(SCreature* from, SCreature* to, SItem* item, int amount); // StateSCreatureShowGift.cpp
 void GiftDone(SCreature* giver, SCreature* receiver, int kind);           // StateSCreatureShowGift.cpp
 
-// The creature's event link (SCreature+0x1C0; placeholder names).
-struct SEventLink {
-    void Start(ScriptObj* obj, SAccountPlayer* player, int a, u8 b, int c); // alone 0xCA9E4
-    void Cancel();  // alone 0xCAA9C
-    void Close();   // alone 0xCAE6C
-    void Finish();  // alone 0xCAF6C
-};
 static inline SEventLink* EventLink(SCreature* c) {
     return (SEventLink*)((u8*)c + 0x1C0);
 }

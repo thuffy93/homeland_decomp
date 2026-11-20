@@ -15,6 +15,7 @@ class SCreature;
 class SAccountPlayer;
 class Phenomenon;
 struct ScriptValue;
+struct ScriptObj;
 struct PhenomenonResult;
 
 class ActionStateSCreature;
@@ -32,6 +33,20 @@ struct SStateMachine {
     /* 0x0C */ u8* mBufB;
     /* 0x10 */ // vtable
     virtual S* Current(); // slot 0x08
+
+    // Exits the current state and enters s (SetAction, SetAliveState).
+    void Change(S* s) {
+        if (s && mCurrent == s) {
+            HANG();
+        }
+        if (mCurrent) {
+            mCurrent->Exit(mOwner);
+        }
+        mCurrent = s;
+        if (mCurrent) {
+            mCurrent->Enter(mOwner);
+        }
+    }
 
     // The buffer not in use (size: at most the buffers' size).
     u8* FreeBuffer(u32 size) {
@@ -134,6 +149,7 @@ public:
     // Calls a zone script event (alone 0x103108; placeholder).
     void CallScript(const char* name, int a, struct ScriptValue* args, int count);
     void* FindObject(u16 id);              // fn_2_103FA8 (placeholder)
+    SCreature* FindCreature(u16 id);       // fn_2_103F58 (placeholder)
     void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
     // Where a jump out of the zone leads (the zone script's answer).
     void GetJumpOutPoint(struct ZonePoint* out); // fn_2_105938 (placeholder)
@@ -224,6 +240,19 @@ public:
     MoveAlgorithmRunAway(SCreature* owner, s16 range); // fn_2_E5098
     virtual int V14();
     /* 0x18 */ u8 unk18[0x2C - 0x18];
+};
+
+// The creature's event link (SCreature+0x1C0; unk_0CA990.cpp; placeholder
+// names).
+struct SEventLink {
+    void Start(ScriptObj* obj, SAccountPlayer* player, int a, u8 b, int c); // alone 0xCA9E4
+    void Cancel();  // alone 0xCAA9C
+    void Close();   // alone 0xCAE6C
+    void Reset();   // alone 0xCAF00 (placeholder)
+    void Finish();  // alone 0xCAF6C
+
+    /* 0x00 */ SCreature* mOwner;
+    /* 0x04 */ u8 unk4[0x84 - 0x4];
 };
 
 // A fixed-size list of host creatures (returned by value). Placeholder names.
@@ -331,6 +360,33 @@ public:
     void CancelEvent();
     void SetPending1(const char* text);
     void SetPending2(const char* text);
+    // Batch 12 (placeholders).
+    int CountChain();                         // the creatures linked behind its root
+    s8 CountActiveChain();
+    void TellLeader(int a);
+    void EscapeFrom(SCreature* from);
+    void CanNotAct(int reason, u16 target);
+    void EscapeIfFleeing();
+    void SetAliveState(AliveStateSCreature* state);
+    void EndPhenomenon();
+    void EndActing(bool notify);
+    void BlockWarp(int frames);
+    void ShiftTrail();
+    void MarkField(int a);
+    void LockFacingNotify(f32* angle);
+    void UnlockFacing();
+    void SetHeadingTo(int a);
+    void PlaceAt(const Vec2* pos, int a);
+    void SetHeading(Vec2* pos, int a);        // fn_2_AEDE4
+    void SetM30(f32 value);
+    void SetM30Scaled(f32 value);
+    void Behave();
+    void SetBase14(int a);
+    void SetNoRevive();
+    void ClearSub1C0();
+    void PlayerName(char* out);
+    void SetMark(Vec2* pos);
+    u8 GetMark(Vec2* out);
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
     ZoneJump* GetZoneJump();                  // fn_2_AC8C8: +0x460 (placeholder)
     // Hands (StateSPlayerRequestConnectHands; placeholders).
@@ -366,9 +422,11 @@ public:
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
     /* 0x024 */ u8 unk24[4];
     /* 0x028 */ Vec2 mPos;
-    /* 0x030 */ u8 unk30[4];
+    /* 0x030 */ f32 m30; // sent with message 0x199 (placeholder)
     /* 0x034 */ s16 mArea; // the field area under it (placeholder)
-    /* 0x036 */ u8 unk36[0xA];
+    /* 0x036 */ u8 unk36[6];
+    /* 0x03C */ s16 m3C;
+    /* 0x03E */ u8 unk3E[2];
     /* 0x040 */ u8 mState40; // 1: invulnerable? (placeholder)
     /* 0x041 */ u8 unk41[7];
     /* 0x048 */ u8 mFlags48; // 0x8: (placeholder; STechniqueFeatSubPlayerReturn)
@@ -438,13 +496,13 @@ public:
     virtual void OnWatchedEscaped(SCreature* who); // slot 0xE4 (placeholder)
     virtual void Watch(SCreature* target); // slot 0xE8 (placeholder)
     virtual void VEC();
-    virtual void VF0();
+    virtual void VF0(u32 kind); // slot 0xF0: ClearTimer (placeholder)
     virtual void VF4();
     virtual void VF8();
     virtual void Escape(); // slot 0xFC (placeholder)
     virtual struct SBag* GetBag(); // slot 0x100 (placeholder)
     virtual struct SEquipSlots* GetEquipSlots(); // slot 0x104 (placeholder)
-    virtual void V108();
+    virtual void* V108(); // slot 0x108: the equipped items (placeholder)
     virtual void V10C();
     virtual void V110();
     virtual u8 V114(); // slot 0x114 (placeholder; a size class?)
@@ -461,7 +519,7 @@ public:
     virtual void OnTechniqueTarget(SCreature* target); // slot 0x138
     virtual void V13C();
     virtual void V140();
-    virtual void V144();
+    virtual void V144(void* thread, int a); // slot 0x144: a script started (placeholder)
     virtual void V148(); // slot 0x148: an event ended (placeholder)
     virtual void V14C(); // slot 0x14C: an event ended (placeholder)
     virtual u8 V150();   // slot 0x150 (placeholder)
@@ -472,8 +530,8 @@ public:
     /* 0x058 */ u8 unk58[0x60 - 0x58];
     /* 0x060 */ u8 mScriptObj[0xFC - 0x60]; // the script instance (ScriptSelf; built by fn_2_11E9A8)
     /* 0x0FC */ Vec2 mLastPos; // placeholder
-    /* 0x104 */ u8 unk104[0x10C - 0x104];
-    /* 0x10C */ u16 m10C;
+    /* 0x104 */ Vec2 mMark; // SetMark/GetMark (placeholder)
+    /* 0x10C */ s16 mMarkTime; // 300 when set (placeholder)
     /* 0x10E */ u8 unk10E[2];
     /* 0x110 */ SZone* mZone;
     /* 0x114 */ int m114; // -1 at first
@@ -494,7 +552,7 @@ public:
     /* 0x16A */ u8 m16A;
     /* 0x16B */ u8 unk16B;
     /* 0x16C */ SCondition mParams; // built by fn_2_CB340(this+0x16C, owner)
-    /* 0x1C0 */ u8 m1C0[0x244 - 0x1C0]; // built by fn_2_CA990(this+0x1C0, owner)
+    /* 0x1C0 */ SEventLink mEventLink; // built by fn_2_CA990(this+0x1C0, owner)
     /* 0x244 */ SStateMachine<ActionStateSCreature> mActionStates;
     /* 0x258 */ SStateMachine<AliveStateSCreature> mAliveStates;
     /* 0x26C */ MoveAlgorithm* mMove; // (a TState2 machine: +0x270 owner)
@@ -503,9 +561,10 @@ public:
     /* 0x2D4 */ u8 mMoveBufB[0x60];
     /* 0x334 */ u8 mMoveSaved[0x60]; // a copy of the current move (CreatureStopMove)
     /* 0x394 */ Vec2 mTrail[3]; // the last positions (all mPos at first)
-    /* 0x3AC */ int m3AC;
-    /* 0x3B0 */ u8 unk3B0[4];
-    /* 0x3B4 */ int m3B4;
+    /* 0x3AC */ SCreature* mPhenomenonBy; // EndPhenomenon (placeholder)
+    /* 0x3B0 */ u8 mPhenomenonArg;
+    /* 0x3B1 */ u8 unk3B1[3];
+    /* 0x3B4 */ Phenomenon* mPhenomenon;
     /* 0x3B8 */ s8 mPending1[0x21]; // Pending1/Run1 (placeholder)
     /* 0x3D9 */ s8 mPending2[0x21]; // Pending2/Run2 (placeholder)
     /* 0x3FA */ u8 unk3FA[2];
