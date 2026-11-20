@@ -162,6 +162,8 @@ public:
     void MoveBy(const f32* angle, f32 distance); // fn_2_E0534
     // Switches the owner to MoveAlgorithmNull.
     void ToNull(); // fn_2_E0740
+    // What a blocked owner does instead (placeholder).
+    void OnBlocked(); // fn_2_E04A0
     // Walks the owner toward a point (placeholder).
     void MoveToward(Vec2* to, f32 margin, int flag); // fn_2_E0C28
 
@@ -174,8 +176,11 @@ public:
 class MoveAlgorithmTroubleStop : public MoveAlgorithm {
 public:
     MoveAlgorithmTroubleStop(SCreature* owner, SCreature* target); // fn_2_E2438
+    virtual void Enter();
+    virtual void Update();
     virtual int V14();
-    /* 0x18 */ u8 unk18[0x1C - 0x18];
+    /* 0x18 */ u16 mTargetId;
+    /* 0x1A */ u8 unk1A[0x1C - 0x1A];
 };
 
 // Runs away from creatures (MoveAlgorithmRunAway.cpp). Placeholder.
@@ -457,7 +462,8 @@ public:
 #endif
     /* 0x486 / 0x48A */ IdPair mPair;
     /* 0x48A / 0x48E */ u16 mLastId;
-    /* 0x48C / 0x490 */ u8 unk48C[0x4A0 - 0x48C];
+    /* 0x48C / 0x490 */ u8 unk48C[0x498 - 0x48C];
+    /* 0x498 / 0x49C */ Vec2 mHome; // placeholder
     /* 0x4A0 / 0x4A4 */ f32 mWatchRange; // placeholder
 };
 
