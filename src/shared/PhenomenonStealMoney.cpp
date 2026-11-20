@@ -8,14 +8,6 @@ static const u32 sUnused[4] = {0, 0, 6, 0};
 static const f32 sChanceDiff[4] = {-45.0f, -16.0f, 20.0f, 60.0f};
 static const f32 sRate[4] = {0.05f, 0.55f, 0.65f, 0.95f};
 
-// gMonsterStats as far as the money (CCreature.h's MonsterStats has no
-// field for it yet).
-struct MonsterMoney {
-    /* 0x00 */ u8 unk0[8];
-    /* 0x08 */ int mMoney;
-    /* 0x0C */ u8 unkC[0x2C - 0xC];
-};
-
 PhenomenonStealMoney::PhenomenonStealMoney(int chance) : Phenomenon(0x5A, 0x21) {
     mChance = chance;
 }
@@ -39,8 +31,7 @@ void PhenomenonStealMoney::Apply(PhenomenonResult* out) {
         if (kind < 0x27 || kind > 0x147) {
             HANG();
         }
-        const MonsterMoney* all = (const MonsterMoney*)gMonsterStats;
-        int base = (f32)all[kind - 0x27].mMoney;
+        int base = (f32)gMonsterStats[kind - 0x27].mMoney;
         int amount = base * fn_8001AA98(&lbl_801ACAA4, 0.5f, 0.7f);
         int money = player->GetMoney();
         amount = amount < money ? amount : money;
