@@ -581,8 +581,8 @@ void Host13F30C(int p0, int p1, int p2) {
     int t1 = SBC_C388C(SBC_11AA24());
     int t2 = SBC_11EA74(p0);
     SBC_A31D0(t1);
-    u16 l0 = *(u16*)((u8*)t1 + 0x0);
     u16 l1 = *(u16*)((u8*)t2 + 0x0);
+    u16 l0 = *(u16*)((u8*)t1 + 0x0);
     if ((u8)SBC_A35EC(590)) {
         ((VT0*)SBD_4ACB8)->v10(l0);
         ((VT0*)SBD_4ACB8)->v10(l1);
@@ -594,8 +594,8 @@ void Host13F30C(int p0, int p1, int p2) {
     int t1 = SBC_C388C(SBC_11AA24());
     int t2 = SBC_11EA74(p0);
     SBC_A31D0(t1);
-    u16 l0 = *(u16*)((u8*)t1 + 0x0);
     u16 l1 = *(u16*)((u8*)t2 + 0x0);
+    u16 l0 = *(u16*)((u8*)t1 + 0x0);
     if ((u8)SBC_A35EC(590)) {
         SBC_80018A94(SBD_4ACB8, (s16)l0);
         SBC_80018A94(SBD_4ACB8, (s16)l1);
