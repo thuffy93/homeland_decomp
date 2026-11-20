@@ -2403,7 +2403,7 @@ config.libs += [
             Object(NonMatching, "server/SItemManager.cpp", source="shared/SItemManager.cpp"),
             Object(NonMatching, "server/SBackpack.cpp"),
             Object(Matching, "server/SEquipment.cpp", source="shared/SEquipment.cpp"),
-            Object(NonMatching, "server/SToolItem.cpp", source="shared/SToolItem.cpp"),
+            Object(Matching, "server/SToolItem.cpp", source="shared/SToolItem.cpp"),
             Object(Matching, "server/SToolZoneJumpOut.cpp", source="shared/SToolZoneJumpOut.cpp"),
             Object(Matching, "server/SToolGolemEgg.cpp", source="shared/SToolGolemEgg.cpp"),
             Object(Matching, "server/SToolGolemEggAce.cpp", source="shared/SToolGolemEggAce.cpp"),

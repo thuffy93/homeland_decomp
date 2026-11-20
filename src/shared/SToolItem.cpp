@@ -96,6 +96,11 @@ static inline s16 RevivalPower(int kind, int targetKind) {
 }
 
 Phenomenon* SToolItem::MakePhenomenon(SCreature* user, SCreature* target) {
+#ifdef MODULE_SERVER
+    // Declared first, the message's ID is allocated before p in the server
+    // (where the stream calls are virtual), which takes p off r28 there.
+    u16 id;
+#endif
     Phenomenon* p = 0;
     switch (mId) {
     case 0x7A:
@@ -157,7 +162,11 @@ Phenomenon* SToolItem::MakePhenomenon(SCreature* user, SCreature* target) {
     case 0x92: {
         p = new PhenomenonCallEnemy(user, target->mId, 0);
         target->mZone->Touch();
+#ifdef MODULE_SERVER
+        id = target->mId;
+#else
         u16 id = target->mId;
+#endif
         if (BeginHostMsg(0x1F3)) {
             HostWriteU16(id);
             HostWriteSize(0x1F2);
