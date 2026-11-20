@@ -41,9 +41,10 @@ void STechniqueFeatTransfer::ApplyTo(SCreature* owner, SCreature* target, Techni
         if (mId != 0x45 && mId != 0x48) {
             HANG();
         }
-        // Draft: the original copies the result (mr) and extends it after
-        // loading the target; u16 gives a clrlwi instead.
-        u16 wait = VariantA(0x13, owner->unk2);
+        // (an int copy of the s16 result: the original keeps the copy (mr)
+        // and extends it again)
+        s16 frames = VariantA(0x13, owner->unk2);
+        int wait = frames;
         target->SetNoWarp((s16)wait + 0x14, 0);
     }
     msg->Add(&result);
