@@ -50,6 +50,16 @@ int fn_4_134C8(void);
 #define SBC_A047C fn_4_134C8
 int fn_4_134E8(void);
 #define SBC_A049C fn_4_134E8
+int fn_4_13804(int, bool, int);
+#define SBC_A07F0 fn_4_13804
+int fn_4_139B0(int, bool, int, int);
+#define SBC_A0920 fn_4_139B0
+int fn_4_13B40(void);
+#define SBC_A09F0 fn_4_13B40
+int fn_4_13B74(int, int);
+#define SBC_A0A24 fn_4_13B74
+int fn_4_13D00(int, int);
+#define SBC_A0B54 fn_4_13D00
 int Touch__5SZoneFv(int);
 #define SBC_A341C Touch__5SZoneFv
 int fn_4_6D3A8(int);
@@ -418,6 +428,10 @@ int CurrentWorld13C__Fv(void);
 #define SBC_11AA24 CurrentWorld13C__Fv
 int CurrentSelf98__Fv(void);
 #define SBC_11AA58 CurrentSelf98__Fv
+int Suspend__9ScriptObjFv(int);
+#define SBC_11ACFC Suspend__9ScriptObjFv
+int Sleep__9ScriptObjFf(int, f32);
+#define SBC_11AD0C Sleep__9ScriptObjFf
 int WorldLookup__FPv(int);
 #define SBC_11EA74 WorldLookup__FPv
 int ScriptNameId__FPCc(int);
@@ -456,32 +470,32 @@ void fn_4_C60F8(void);
 #define SBC_131D44 fn_4_C60F8
 int fn_4_C6118(void);
 #define SBC_131D64 fn_4_C6118
-void fn_4_C6204(void);
-#define SBC_131E50 fn_4_C6204
-void fn_4_C6230(f32);
-#define SBC_131E7C fn_4_C6230
+void Script131E50__Fv(void);
+#define SBC_131E50 Script131E50__Fv
+void Script131E7C__Ff(f32);
+#define SBC_131E7C Script131E7C__Ff
 void fn_4_C625C(void);
 #define SBC_131EA8 fn_4_C625C
-void fn_4_C6274(const char*, int);
-#define SBC_131EC0 fn_4_C6274
+void Script131EC0__Fii(const char*, int);
+#define SBC_131EC0 Script131EC0__Fii
 void fn_4_C62A0(void*, const char*);
 #define SBC_131EEC fn_4_C62A0
-void fn_4_C62F4(const char*, int);
-#define SBC_131F40 fn_4_C62F4
+void Script131F40__Fii(const char*, int);
+#define SBC_131F40 Script131F40__Fii
 void fn_4_C6324(const char*);
 #define SBC_131F70 fn_4_C6324
 void fn_4_C638C(void*);
 #define SBC_131FA4 fn_4_C638C
 void fn_4_C63C8(void);
 #define SBC_131FE0 fn_4_C63C8
-void fn_4_C6424(void);
-#define SBC_13200C fn_4_C6424
-void fn_4_C6444(const char*);
-#define SBC_13202C fn_4_C6444
+void Script13200C__Fv(void);
+#define SBC_13200C Script13200C__Fv
+void Script13202C__Fi(const char*);
+#define SBC_13202C Script13202C__Fi
 void fn_4_C6468(void*, const char*);
 #define SBC_132050 fn_4_C6468
-void fn_4_C64B8(const char*);
-#define SBC_1320A0 fn_4_C64B8
+void Script1320A0__Fi(const char*);
+#define SBC_1320A0 Script1320A0__Fi
 int fn_4_C64DC(void);
 #define SBC_1320C4 fn_4_C64DC
 ScriptValue fn_4_C64F0(void);
@@ -2269,6 +2283,16 @@ int fn_2_A047C(void);
 #define SBC_A047C fn_2_A047C
 int fn_2_A049C(void);
 #define SBC_A049C fn_2_A049C
+int fn_2_A07F0(int, bool, int);
+#define SBC_A07F0 fn_2_A07F0
+int fn_2_A0920(int, bool, int, int);
+#define SBC_A0920 fn_2_A0920
+int fn_2_A09F0(void);
+#define SBC_A09F0 fn_2_A09F0
+int fn_2_A0A24(int, int);
+#define SBC_A0A24 fn_2_A0A24
+int fn_2_A0B54(int, int);
+#define SBC_A0B54 fn_2_A0B54
 int Touch__5SZoneFv(int);
 #define SBC_A341C Touch__5SZoneFv
 int fn_2_A35EC(int);
@@ -2637,6 +2661,10 @@ int CurrentWorld13C__Fv(void);
 #define SBC_11AA24 CurrentWorld13C__Fv
 int CurrentSelf98__Fv(void);
 #define SBC_11AA58 CurrentSelf98__Fv
+int Suspend__9ScriptObjFv(int);
+#define SBC_11ACFC Suspend__9ScriptObjFv
+int Sleep__9ScriptObjFf(int, f32);
+#define SBC_11AD0C Sleep__9ScriptObjFf
 int WorldLookup__FPv(int);
 #define SBC_11EA74 WorldLookup__FPv
 int ScriptNameId__FPCc(int);
@@ -2675,32 +2703,32 @@ void fn_2_131D44(void);
 #define SBC_131D44 fn_2_131D44
 int fn_2_131D64(void);
 #define SBC_131D64 fn_2_131D64
-void fn_2_131E50(void);
-#define SBC_131E50 fn_2_131E50
-void fn_2_131E7C(f32);
-#define SBC_131E7C fn_2_131E7C
+void Script131E50__Fv(void);
+#define SBC_131E50 Script131E50__Fv
+void Script131E7C__Ff(f32);
+#define SBC_131E7C Script131E7C__Ff
 void fn_2_131EA8(void);
 #define SBC_131EA8 fn_2_131EA8
-void fn_2_131EC0(const char*, int);
-#define SBC_131EC0 fn_2_131EC0
+void Script131EC0__Fii(const char*, int);
+#define SBC_131EC0 Script131EC0__Fii
 void fn_2_131EEC(void*, const char*);
 #define SBC_131EEC fn_2_131EEC
-void fn_2_131F40(const char*, int);
-#define SBC_131F40 fn_2_131F40
+void Script131F40__Fii(const char*, int);
+#define SBC_131F40 Script131F40__Fii
 void fn_2_131F70(const char*);
 #define SBC_131F70 fn_2_131F70
 void fn_2_131FA4(void*);
 #define SBC_131FA4 fn_2_131FA4
 void fn_2_131FE0(void);
 #define SBC_131FE0 fn_2_131FE0
-void fn_2_13200C(void);
-#define SBC_13200C fn_2_13200C
-void fn_2_13202C(const char*);
-#define SBC_13202C fn_2_13202C
+void Script13200C__Fv(void);
+#define SBC_13200C Script13200C__Fv
+void Script13202C__Fi(const char*);
+#define SBC_13202C Script13202C__Fi
 void fn_2_132050(void*, const char*);
 #define SBC_132050 fn_2_132050
-void fn_2_1320A0(const char*);
-#define SBC_1320A0 fn_2_1320A0
+void Script1320A0__Fi(const char*);
+#define SBC_1320A0 Script1320A0__Fi
 int fn_2_1320C4(void);
 #define SBC_1320C4 fn_2_1320C4
 ScriptValue fn_2_1320D8(void);
