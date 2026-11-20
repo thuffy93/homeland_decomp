@@ -948,3 +948,208 @@ f32 CCreature::GroundHeight() {
     }
     return h;
 }
+
+struct AngleClamp {
+    f32 value;
+    bool Clamp(f32 lo, f32 hi);
+};
+extern "C" void fn_3_2360C(CCreature* c);
+
+static inline bool NoneSet(const s8* flags, int count) {
+    while (count--) {
+        if (flags[count]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Keeps a held or holding creature's facing within its allowed arc.
+extern "C" void fn_3_21004(CCreature* c) {
+    u8 bound = 0;
+    if (c->V74() || c->V78()) {
+        bound = 1;
+    }
+    if (!bound) {
+        return;
+    }
+    u8 free = NoneSet(c->m364, 2);
+    if (free) {
+        free = !(c->mFlags21 & 0x80);
+    }
+    if (!free) {
+        return;
+    }
+    fn_3_2360C(c);
+    if (31.415928f == PF(c, f32, 0x2EC)) {
+        return;
+    }
+    AngleClamp a;
+    a.value = c->mFacing;
+    bool clamped = a.Clamp(PF(c, f32, 0x2EC), PF(c, f32, 0x2F0));
+    c->SetFacing(a.value);
+    if (clamped && !c->V74()) {
+        c->SetFacing(NormalizeAngle(PF(c, f32, 0x2EC)));
+    }
+}
+
+// Whether the facing is within the allowed arc.
+extern "C" u8 fn_3_2114C(CCreature* c) {
+    fn_3_2360C(c);
+    if (31.415928f == PF(c, f32, 0x2EC)) {
+        return 1;
+    }
+    AngleClamp a;
+    a.value = c->mFacing;
+    return a.Clamp(PF(c, f32, 0x2EC), PF(c, f32, 0x2F0)) == 0;
+}
+
+extern const f32 lbl_3_rodata_2431C; // the height off the field (placeholder)
+extern "C" f32 fn_3_14048(CameraField* field, const Vec3* pos, s16* cells, int* out); // the ground's height
+
+// The ground's height at the creature (its cells remembered).
+f32 CCreature::GroundY() {
+    f32 y = 0.0f;
+    CameraField* field = gCamera.GetField();
+    if (field) {
+        Vec3 p;
+        fn_80008E84(&p, &mPos);
+        int out = 0;
+        y = fn_3_14048(field, &p, (s16*)&mPos34, &out);
+        if (*(s16*)&mPos34 == -1) {
+            y = lbl_3_rodata_2431C;
+        }
+    }
+    return y;
+}
+
+// The same, leaving the remembered cells alone.
+extern "C" f32 fn_3_21258(CCreature* c) {
+    f32 y = 0.0f;
+    CameraField* field = gCamera.GetField();
+    if (field) {
+        Vec3 p;
+        fn_80008E84(&p, &c->mPos);
+        int out = 0;
+        s16 cells[4];
+        for (int i = 0; i < 4; i++) {
+            cells[i] = ((s16*)&c->mPos34)[i];
+        }
+        y = fn_3_14048(field, &p, cells, &out);
+        if (cells[0] == -1) {
+            y = lbl_3_rodata_2431C;
+        }
+    }
+    return y;
+}
+
+// The ground's height at a point.
+f32 GroundYAt(const Vec2* pos) {
+    f32 y = 0.0f;
+    CameraField* field = gCamera.GetField();
+    if (field) {
+        Vec3 p;
+        fn_80008E84(&p, pos);
+        int out = 0;
+        s16 cells[4];
+        for (int i = 0; i < 4; i++) {
+            cells[i] = -1;
+        }
+        y = fn_3_14048(field, &p, cells, &out);
+        if (cells[0] == -1) {
+            y = lbl_3_rodata_2431C;
+        }
+    }
+    return y;
+}
+
+void CreatureEffect(CCreature* c, int a, int b, int d, int e, int f, int g);
+
+// Sinks into the ground (or rises): the shadow and a player's shield follow.
+extern "C" void fn_3_213D4(CCreature* c, u8 on, u8 sound) {
+    if (on) {
+        CreatureEffect(c, 10, 2, 1, 0, 0, 1);
+        c->m364[1] = 1;
+        c->mModel->SetShadow(1);
+        if (c->mType & 0x10) {
+            ((AppearanceCPlayer*)c->mModel)->SetShieldShow(1);
+        }
+        if (sound) {
+            fn_8002A3F8(9, c->GetPosition(), 100, 0, 1);
+        }
+    } else {
+        c->StopMotionEffect();
+        c->m364[1] = 0;
+        c->mModel->SetShadow(0);
+        if (c->mType & 0x10) {
+            ((AppearanceCPlayer*)c->mModel)->SetShieldShow(0);
+        }
+    }
+}
+
+// A disguise: another model.
+extern "C" void fn_3_214B8(CCreature* c, int model) {
+    c->VBC();
+    c->InitModel(model, 0);
+}
+
+void CCreature::SetForm(int form) {
+    VBC();
+    m24 = form;
+    InitModel(form, 1);
+}
+
+extern "C" s8 lbl_3_bss_5B78C; // (placeholder)
+
+// In areas 0x6B-0x6D and 0x80-0x81.
+static inline u8 InCostumeArea(CCreature* c) {
+    int area = *(int*)((u8*)c->GetCamera() + 0x104);
+    if (area >= 0x80) {
+        if (area < 0x82) {
+            return 1;
+        }
+    } else if (area < 0x6E && area >= 0x6B) {
+        return 1;
+    }
+    return 0;
+}
+
+// A costume on (0x251, or 0x249 in some areas) or off.
+void CCreature::SetCostume(int on) {
+    int model = 0;
+    if ((u8)on) {
+        model = 0x251;
+    }
+    if (lbl_3_bss_5B78C && InCostumeArea(this)) {
+        model = 0x249;
+    }
+    VBC();
+    InitModel(model, 2);
+}
+
+// Whether the creature wears the area's costume.
+extern "C" u8 fn_3_21618(CCreature* c) {
+    if (!lbl_3_bss_5B78C) {
+        return 0;
+    }
+    if (((u8*)c->GetStatus())[0xB] != 0x10) {
+        return 0;
+    }
+    if (InCostumeArea(c)) {
+        return 1;
+    }
+    return 0;
+}
+
+// Back to its own model and name.
+void CCreature::ResetModel() {
+    m24 = 0;
+    VBC();
+    InitModel(unk2, 0);
+    mLabel.SetText(GetName());
+}
+
+void CCreature::VBC() {
+    while (true) {
+    }
+}
