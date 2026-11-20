@@ -363,7 +363,7 @@ public:
     virtual void VF8();
     virtual void Escape(); // slot 0xFC (placeholder)
     virtual struct SBag* GetBag(); // slot 0x100 (placeholder)
-    virtual void V104();
+    virtual struct SEquipSlots* GetEquipSlots(); // slot 0x104 (placeholder)
     virtual void V108();
     virtual void V10C();
     virtual void V110();
@@ -404,6 +404,12 @@ public:
     /* 0x26C */ u8 unk26C[0x458 - 0x26C];
     /* 0x458 */ s16 mNoWarp; // > 0: cannot warp (placeholder)
     /* 0x45A */ s16 m45A;
+};
+
+// What a host creature has equipped (GetEquipSlots). Placeholder names.
+struct SEquipSlots {
+    /* 0x0 */ u8 unk0[8];
+    /* 0x8 */ SItem* mNecklace;
 };
 
 // A host creature's items (GetBag). Placeholder names.
