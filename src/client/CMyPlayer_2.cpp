@@ -2895,3 +2895,280 @@ extern "C" void fn_3_31980(CMyPlayer* p, const VoiceMsg* msg) {
 extern "C" void fn_3_31994(CMyPlayer* p, const u8* msg) {
     p->m782 = msg[2];
 }
+
+class StateCCPWaitTeleTransport : public ActionStateCCP {
+public:
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+    static void Receive(void* unused, mpsStream* stream);
+};
+
+// The host's tele-transport list, while waiting for it.
+extern "C" void fn_3_319A0(CMyPlayer* p, mpsStream* s) {
+    if (((ActionStateCCP*)p->mStates.Get())->GetId() == 12) {
+        void* state = p->mStates.Get();
+        u16 id;
+        s->ReadU16(&id);
+        StateCCPWaitTeleTransport::Receive(state, s);
+    }
+}
+
+class MenuBackpackValuables : public Menu {
+public:
+    MenuBackpackValuables(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid);
+};
+class MenuItemKeeperValuables : public Menu {
+public:
+    MenuItemKeeperValuables(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid,
+                            const u8* kept);
+};
+class MenuBackpackDrop : public Menu {
+public:
+    MenuBackpackDrop(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid,
+                     s8 canCancel);
+};
+
+static const MenuGrid sValuablesGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
+
+extern "C" void fn_3_31A34(CMyPlayer* p) {
+    MenuGrid grid = sValuablesGrid;
+    grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
+    Menu* m = new MenuBackpackValuables(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mRemoteMenu, &grid);
+    if (lbl_804D6DA4) {
+        m->SetTimeout(300, 0);
+    }
+}
+
+static const MenuGrid sKeeperGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
+
+extern "C" void fn_3_31AE0(CMyPlayer* p, const u8* msg) {
+    MenuGrid grid = sKeeperGrid;
+    grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
+    Menu* m = new MenuItemKeeperValuables(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mRemoteMenu, &grid,
+                                          msg + 2);
+    if (lbl_804D6DA4) {
+        m->SetTimeout(300, 0);
+    }
+}
+
+static const MenuGrid sDropGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
+
+extern "C" void fn_3_31B9C(CMyPlayer* p, const u8* msg) {
+    MenuGrid grid = sDropGrid;
+    grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
+    Menu* m = new MenuBackpackDrop(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mRemoteMenu, &grid,
+                                   (s8)msg[2]);
+    if (lbl_804D6DA4) {
+        m->SetTimeout(300, 0);
+    }
+}
+
+extern "C" void fn_3_31C5C() {
+    fn_3_2D98C();
+}
+
+extern "C" u8 lbl_804D6DF9; // (main.dol)
+
+extern "C" void fn_3_31C7C() {
+    if (!lbl_804D6DF9) {
+        lbl_804D6DF9 = 1;
+    }
+}
+
+struct GiftMsg {
+    /* 0x0 */ u8 unk0[2];
+    /* 0x2 */ u16 mGiver;
+    /* 0x4 */ s8 mWaiting;
+};
+
+// Shows a gift from another creature.
+extern "C" void fn_3_31C98(CMyPlayer* p, const GiftMsg* msg) {
+    if (p->GetInputMode() == 7) {
+        while (true) {
+        }
+    }
+    if (p->GetInputMode() == 5) {
+        while (true) {
+        }
+    }
+    CCreature* giver = FindCreature(msg->mGiver);
+    if (p->GetInputMode() != 10) {
+        StateCCPShowGift* state = new (p) StateCCPShowGift(giver);
+        if (msg->mWaiting) {
+            state->mWaiting = 1;
+        }
+        ChangeState(p, state);
+    }
+}
+
+extern "C" void fn_3_31D6C(CMyPlayer* p) {
+    p->ReturnToNormal();
+}
+
+// The bond item menu's strategy (MenuBondItem_Strategy.cpp).
+class BondItemStrategy {
+public:
+    void Receive(mpsStream* stream);
+};
+
+extern "C" void fn_3_31D8C(CMyPlayer* p, mpsStream* s) {
+    if (p->mBondMenu) {
+        ((BondItemStrategy*)((u8*)p->mBondMenu + 0x10))->Receive(s);
+    }
+}
+
+struct ChaseEntry {
+    /* 0x00 */ char mName[0xE];
+    /* 0x0E */ u16 mId;
+    /* 0x10 */ s8 mKind;
+    /* 0x11 */ u8 mFlags;
+};
+
+class MenuGodTechChase : public Menu {
+public:
+    typedef int (*Handler)(void* user, MenuGodTechChase* menu);
+    MenuGodTechChase(const MenuPoint& pos, void* user, MenuStack* stack, const ChaseEntry* entries, int count,
+                     Handler handler);
+};
+
+// The god technique chase: the players to chase.
+extern "C" void fn_3_31DBC(CMyPlayer* p, mpsStream* s) {
+    u16 id;
+    s16 count;
+    ChaseEntry entries[35];
+    s->ReadU16(&id);
+    s->ReadU16((u16*)&count);
+    if ((u32)count > 35) {
+        while (true) {
+        }
+    }
+    for (int i = 0; i < count; i++) {
+        ChaseEntry* e = &entries[i];
+        s->ReadU16(&e->mId);
+        fn_8001878C(s, e->mName, 0xD);
+        s->ReadS8(&e->mKind);
+        s->ReadU8(&e->mFlags);
+    }
+    new MenuGodTechChase(MenuPoint(0x50, 0x50), p, (MenuStack*)p->mRemoteMenu, entries, count,
+                         (MenuGodTechChase::Handler)fn_3_2DFE8);
+}
+
+class MenuJintoriMember {
+public:
+    static void Open(MenuStack* stack, int team, s16 count, char (*names)[13], const s8* flags, s16 timeout,
+                     s8 closable);
+};
+
+// The team's members.
+extern "C" void fn_3_31EB0(CMyPlayer* p, mpsStream* s) {
+    u16 id;
+    s16 count;
+    s16 timeout;
+    s8 closable;
+    s8 team;
+    s8 flags[8];
+    char names[7][13];
+    s->ReadU16(&id);
+    s->ReadU16((u16*)&count);
+    s->ReadU16((u16*)&timeout);
+    s->ReadS8(&closable);
+    s->ReadS8(&team);
+    for (int i = 0; i < count; i++) {
+        fn_8001878C(s, names[i], 13);
+        s->ReadS8(&flags[i]);
+    }
+    if (count > 7) {
+        while (true) {
+        }
+    }
+    MenuJintoriMember::Open((MenuStack*)p->mRemoteMenu, team, count, names, flags, timeout, closable);
+}
+
+// The world's charge sheet (WorldChargeSheet.cpp).
+class ChargeSheet {};
+class WorldChargeSheet : public ChargeSheet {
+public:
+    void AddLine(int i, const char* text);
+    void SetState(s8 state, s16 a);
+};
+extern WorldChargeSheet gWorldChargeSheet;
+
+class MenuWorldChargeSheet : public Menu {
+public:
+    MenuWorldChargeSheet(const MenuPoint& pos, MenuStack* stack, const MenuGrid* grid, ChargeSheet* sheet,
+                         const u16* id);
+};
+
+static const MenuGrid sSheetGrid = {0, 0x14, 0x22C, 0, 0, 1};
+
+// Opens the charge sheet at its last line.
+extern "C" void fn_3_31F90(CMyPlayer* p, const s16* msg) {
+    s16 count = msg[1];
+    fn_80015854(p->mMenu);
+    int y = 90;
+    if (count < 10) {
+        y = (9 - count) * 24 + 90;
+    }
+    MenuGrid grid = sSheetGrid;
+    grid.mCount = count;
+    grid.mHeight = (count < 10 ? count : 10) * 23 + 16;
+    grid.mRows = count < 10 ? count : 10;
+    Menu* m = new MenuWorldChargeSheet(MenuPoint(40, y), (MenuStack*)p->mRemoteMenu, &grid, &gWorldChargeSheet,
+                                       &p->mId);
+    m->mFrame->SetCursor(grid.mCount - 1);
+}
+
+extern "C" void fn_3_32090(CMyPlayer* p, const s16* msg) {
+    gWorldChargeSheet.AddLine(msg[1] - 1, (const char*)(msg + 2));
+}
+
+extern const char* const lbl_3_rodata_26F00; // (placeholder)
+extern const char* const lbl_3_rodata_26F04; // (placeholder)
+
+struct SheetStateMsg {
+    /* 0x0 */ u8 unk0[2];
+    /* 0x2 */ s8 mState;
+    /* 0x4 */ s16 m4;
+};
+
+extern "C" void fn_3_320C4(CMyPlayer* p, const SheetStateMsg* msg) {
+    if (!msg->mState) {
+        fn_8000C728(lbl_804D6FB8, lbl_3_rodata_26F00, 1);
+        fn_8000C728(lbl_804D6FB8, lbl_3_rodata_26F04, 1);
+    }
+    gWorldChargeSheet.SetState(msg->mState, msg->m4);
+}
+
+extern const char* const lbl_3_rodata_26B38; // (placeholder)
+extern "C" void fn_3_5E9FC(ModeHeader* mode); // (placeholder)
+
+// Asks to leave: in mode 11 the mode leaves by itself, otherwise the host
+// is asked.
+extern "C" void fn_3_32150(CMyPlayer* p) {
+    u8 send = 0;
+    if (!p->unk48) {
+        ModeHeader* mode = gCurrentMode->mId == 11 ? gCurrentMode : 0;
+        if (mode) {
+            fn_8000C728(lbl_804D6FB8, lbl_3_rodata_26B38, 0);
+            if (!((u8*)mode)[0x41D]) {
+                ((u8*)mode)[0x41D] = 1;
+                fn_3_5E9FC(mode);
+            }
+        } else {
+            send = 1;
+        }
+    } else {
+        send = 1;
+    }
+    if (send) {
+        u16 id = p->mId;
+        if (NetMsgBegin(0x130)) {
+            NetMsgWriteU16(id);
+            NetMsgEnd();
+        }
+    }
+}
+
+extern "C" void fn_3_32228() {}
