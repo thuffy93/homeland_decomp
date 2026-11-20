@@ -267,7 +267,7 @@ extern "C" void fn_3_1FA80(CCreature* c, int exp) {
     PF(c, u8, 0x346) = c->mLevel;
 }
 
-extern "C" void fn_3_285B8(u8* level, int max, int levels); // raises a level, capped (placeholder)
+extern "C" u8 fn_3_285B8(u8* level, u8 max, int delta); // raises or lowers a level within 1..max
 
 // Levels gained: players get their stats.
 extern "C" void fn_3_1FAE8(CCreature* c, int levels, int frame) {
@@ -3635,4 +3635,297 @@ extern "C" void fn_3_2784C(CCreature* c, mpsStream* s) {
 }
 
 AngleSlot::AngleSlot() {
+}
+
+extern const char* const lbl_3_rodata_269C0; // (placeholder)
+extern const u32 lbl_3_rodata_367D8;         // (placeholder colour)
+
+// A word over each creature listed.
+extern "C" void fn_3_27A54(CCreature* c, const u8* msg) {
+    u32 color = lbl_3_rodata_367D8;
+    u32 count = *(const u32*)(msg + 4);
+    for (u32 i = 0; i < count; i++) {
+        CCreature* other = FindCreature(((const u16*)(msg + 8))[i]);
+        if (other) {
+            FloatText* text = &other->mFloatText;
+            text->ShowColored(lbl_3_rodata_269C0, color);
+        }
+    }
+}
+
+extern "C" void fn_3_27AE8(CCreature* c, const u8* msg) {
+    c->m3E = *(const u16*)(msg + 2);
+    if ((s8)msg[4]) {
+        c->mFlags21 |= 1;
+    } else {
+        c->mFlags21 &= ~1;
+    }
+}
+
+extern "C" void fn_3_1F99C(CCreature* c, s16 power, s16 frames);
+extern const char* const lbl_3_rodata_26B58; // (placeholder)
+
+// A new level (the local player is told when it rises).
+extern "C" void fn_3_27B1C(CCreature* c, const u8* msg) {
+    s8 old = c->m20;
+    c->V0C((s8)msg[2]);
+    fn_3_1F928(c, *(const s16*)(msg + 4), 0);
+    fn_3_1F99C(c, *(const s16*)(msg + 6), 0);
+    if (((s8)msg[8] & (c->mType == 0x4011)) && (s8)msg[2] > old) {
+        c->mFloatText.ShowDefault(lbl_3_rodata_26B58);
+    }
+}
+
+extern "C" void fn_3_27BF0(CCreature* c, const u8* msg) {
+    fn_3_213D4(c, 1, (s8)msg[2] != 0);
+}
+
+extern "C" void fn_3_27C2C(CCreature* c, const u8* msg) {
+    fn_3_213D4(c, 0, (s8)msg[2] != 0);
+}
+
+extern const char* const lbl_3_rodata_26BE8; // (placeholder)
+
+// An item found.
+extern "C" void fn_3_27C68(CCreature* c, const u8* msg) {
+    char text[0x80];
+    sprintf(text, lbl_3_rodata_26BE8, gItemNames[*(const u16*)(msg + 2)]);
+    c->mFloatText.ShowDefault(text);
+    fn_8002A3F8(9, c->GetPosition(), 100, 0, 1);
+}
+
+extern "C" void fn_3_27D00(CCreature* c, const u8* msg) {
+    c->SetExpression((s8)msg[2], *(const s16*)(msg + 4));
+}
+
+extern "C" void fn_3_27D30(CCreature* c) {
+    fn_3_248D0(c);
+}
+
+// An animation, or an effect while it lasts.
+extern "C" void fn_3_27D50(CCreature* c, const u8* msg) {
+    s16 frames = *(const s16*)(msg + 4);
+    if (frames != 0) {
+        EffectParam param;
+        param.mId = 0x15;
+        param.unk4 = frames;
+        param.unk8 = msg[2];
+        *(s16*)&param.unkC = *(const s16*)(msg + 6);
+        c->StartEffect(&param);
+    } else {
+        s16 hold = *(const s16*)(msg + 6);
+        CreatureEffect(c, msg[2], 2, 0, hold == 0, hold > 0 ? hold : 0, 1);
+    }
+}
+
+extern "C" void fn_3_27DD0(CCreature* c, const u8* msg) {
+    c->mAnimOverride = msg[2];
+    c->StopMotionEffect();
+}
+
+extern "C" void fn_3_3D8C0(void* effects);
+
+extern "C" void fn_3_27DF8(CCreature* c) {
+    fn_3_3D8C0(c->m3AC);
+}
+
+extern "C" void fn_3_27E1C(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags23 |= 4;
+    } else {
+        c->mFlags23 &= ~4;
+    }
+}
+
+class MotionStateCCVanish : public MotionStateCCreature {
+public:
+    MotionStateCCVanish();
+    u8 unk4[4];
+};
+
+extern "C" void fn_3_27E48(CCreature* c) {
+    c->ChangeMotion(new (c) MotionStateCCVanish);
+}
+
+// An effect the host puts on the creature (following it).
+extern "C" void fn_3_27E94(CCreature* c, const u8* msg) {
+    EffectSpec spec = {0, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0};
+    spec.mId = *(const int*)(msg + 4);
+    spec.unk4 = *(const s16*)(msg + 8);
+    spec.unk6 = *(const s16*)(msg + 0xA);
+    spec.mScale = *(const f32*)(msg + 0xC);
+    spec.unkC = msg[0x10];
+    spec.unkD = msg[0x11];
+    spec.unkE = msg[0x12];
+    spec.mVariant = msg[0x13];
+    ((u8*)&spec.unk10)[0] = msg[0x14];
+    ((u8*)&spec.unk10)[1] = msg[0x15];
+    EffectPtr<EffectCCr> effect;
+    effect.mEffect = new (4) EffectCCr(&spec, c);
+    if (effect.mEffect && !effect.mEffect->mAlive) {
+        delete effect.mEffect;
+        effect.mEffect = 0;
+    }
+    if (effect.mEffect) {
+        effect.mEffect->mFollow = 1;
+    }
+}
+
+class MotionStateCCGrow : public MotionStateCCreature {
+public:
+    MotionStateCCGrow(f32 scale);
+    u8 unk4[0x98];
+};
+class MotionStateCCChangeSize : public MotionStateCCreature {
+public:
+    MotionStateCCChangeSize(s16 frames, f32 from, f32 to);
+    u8 unk4[0xC];
+};
+class MotionStateCCJump : public MotionStateCCreature {
+public:
+    MotionStateCCJump(f32 height, s16 frames, const Vec2& to);
+    u8 unk4[0x24];
+};
+class MotionStateCCYMove : public MotionStateCCreature {
+public:
+    MotionStateCCYMove(f32 height, s16 frames, s8 a, int b, f32 c, f32 d);
+    u8 unk4[0x14];
+};
+
+extern "C" void fn_3_27FB8(CCreature* c, const u8* msg) {
+    c->ChangeMotion(new (c) MotionStateCCGrow(*(const f32*)(msg + 4)));
+}
+
+extern "C" void fn_3_28014(CCreature* c, const u8* msg) {
+    c->ChangeMotion(new (c) MotionStateCCChangeSize(*(const int*)(msg + 4), *(const f32*)(msg + 8),
+                                                     *(const f32*)(msg + 0xC)));
+}
+
+static inline u8 Differs(const Vec2& a, const Vec2& b) {
+    u8 differs = 0;
+    if (a.x != b.x || a.y != b.y) {
+        differs = 1;
+    }
+    return differs;
+}
+
+// Jumps to a point (facing it, if told).
+extern "C" void fn_3_28078(CCreature* c, const u8* msg) {
+    c->mMover.Stop(c);
+    const Vec2& to = *(const Vec2*)(msg + 4);
+    if ((s8)msg[0x12] && Differs(c->mPos, to)) {
+        if (Differs(c->mPos, to)) {
+            f32 angle;
+            fn_800087E0(&angle, &c->mPos, &to);
+            if (!(c->mFlags23 & 0x10)) {
+                c->mFacing = angle;
+            }
+        }
+    }
+    Vec2 dest = to;
+    c->ChangeMotion(new (c) MotionStateCCJump(*(const f32*)(msg + 0xC), *(const s16*)(msg + 0x10), dest));
+}
+
+extern "C" void fn_3_28184(CCreature* c, const u8* msg) {
+    c->mMover.Stop(c);
+    c->ChangeMotion(new (c) MotionStateCCYMove(*(const f32*)(msg + 4), *(const s16*)(msg + 8), (s8)msg[0x14] != 0,
+                                                msg[0x15], *(const f32*)(msg + 0xC), *(const f32*)(msg + 0x10)));
+}
+
+extern "C" void fn_3_28210(CCreature* c, const u8* msg) {
+    c->Knockback(1, *(const s16*)(msg + 0xC), *(const f32*)(msg + 4), *(const f32*)(msg + 8));
+}
+
+extern "C" void fn_3_28244(CCreature* c, const u8* msg) {
+    c->Knockback(2, *(const s16*)(msg + 0xC), *(const f32*)(msg + 4), *(const f32*)(msg + 8));
+}
+
+extern "C" void fn_3_28278(CCreature* c) {
+    fn_3_2492C(c);
+}
+
+// Jumps out where it stands (never a monster).
+extern "C" void fn_3_28298(CCreature* c) {
+    Vec2 to = c->mPos;
+    Vec2 from = c->mPos;
+    c->ChangeMotion(new (c) MotionStateCCJumpOut(from, to));
+    if (c->mType & 0x20) {
+        while (true) {
+        }
+    }
+}
+
+// Thrown to a point.
+extern "C" void fn_3_28314(CCreature* c, const u8* msg) {
+    c->ChangeMotion(new (c) MotionStateCCThrow(c, *(const int*)(msg + 4), *(const Vec2*)(msg + 8),
+                                                *(const f32*)(msg + 0x10), -1));
+}
+
+extern "C" void fn_3_28380(CCreature* c, const u8* msg) {
+    fn_3_21B78(c, msg[2]);
+}
+
+extern "C" void fn_3_283A4(CCreature* c, const u8* msg) {
+    fn_3_21A24(c, msg[2]);
+}
+
+extern "C" void fn_3_283C8(CCreature* c, const u8* msg) {
+    PlaySoundAt(*(const int*)(msg + 4), c->GetPosition(), msg[8], *(const s16*)(msg + 0xA));
+}
+
+extern "C" void fn_3_28410(CCreature* c, const u8* msg) {
+    c->m4C = (s8)msg[2];
+}
+
+// An action the host applies at once.
+extern "C" void fn_3_28420(CCreature* c, const u8* msg) {
+    ActionTarget target;
+    ActionTargetReader reader((void*)(msg + 0xC), *(const u32*)(msg + 8));
+    reader.Next(&target);
+    ActionParam param;
+    param.a = msg[2];
+    param.b = *(const int*)(msg + 4);
+    target.Apply(c, 0, &param);
+}
+
+// Hidden and shown again.
+extern "C" void fn_3_284AC(CCreature* c) {
+    c->mActive49 = 0;
+    c->m4B = 1;
+    c->mModel->SetVisible(0);
+}
+
+extern "C" void fn_3_284E4(CCreature* c) {
+    c->mActive49 = 0;
+    c->m4B = 0;
+    c->mModel->SetVisible(1);
+}
+
+// Back to normal (flags, size, animation and expression).
+extern "C" void fn_3_28518(CCreature* c, const u8* msg) {
+    c->mFlags22 &= ~4;
+    c->mFlags21 &= ~0x80;
+    c->mModel->UpdateBind(0);
+    c->m30 = *(const f32*)(msg + 4);
+    c->mAnimOverride = 0xFF;
+    c->StopMotionEffect();
+    fn_3_248D0(c);
+}
+
+extern "C" void fn_3_28590(CCreature* c, const u8* msg) {
+    fn_3_1F928(c, *(const s16*)(msg + 2), 0);
+}
+
+// A level raised or lowered within 1..max.
+extern "C" u8 fn_3_285B8(u8* level, u8 max, int delta) {
+    int value = *level + delta;
+    if (delta < 0) {
+        if (value < 1) {
+            value = 1;
+        }
+    } else if (value > max) {
+        value = max;
+    }
+    *level = value;
+    return *level;
 }
