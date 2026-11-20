@@ -504,4 +504,44 @@ struct ExchangeLifeResult {
     /* 0x10 */ s16 mOldTargetHp;
 };
 
+// Drains HP from the target to the source; the chance rises with the
+// source's INT over the target's. Placeholder names.
+class PhenomenonAbsorbLife : public Phenomenon {
+public:
+    PhenomenonAbsorbLife(int amount);
+    virtual void Apply(PhenomenonResult* out);
+    int CalcAmount(int mode); // mode >= 1: with the target's resist rate
+    virtual void ApplyQuiet(PhenomenonResult* out);
+    virtual int GetAmount(u8 clamp);
+    virtual Phenomenon* Clone() const;
+    virtual int GetId();
+    /* 0x10 */ int mAmount;
+};
+
+// Drains power from the target to the source. Placeholder names.
+class PhenomenonAbsorbPow : public Phenomenon {
+public:
+    PhenomenonAbsorbPow(int amount);
+    virtual void Apply(PhenomenonResult* out);
+    virtual void ApplyQuiet(PhenomenonResult* out);
+    virtual int GetAmount(u8 clamp); // the chance in percent
+    virtual Phenomenon* Clone() const;
+    virtual int GetId();
+    /* 0x10 */ int mAmount;
+};
+
+// What an absorb phenomenon reports.
+struct AbsorbResult {
+    /* 0x00 */ u8 unk0[7];
+    /* 0x07 */ u8 mDamageResult;
+    /* 0x08 */ int mAmount;
+    /* 0x0C */ u16 mSourceId;
+    /* 0x0E */ s16 mTargetValue;
+    /* 0x10 */ s16 mSourceValue;
+    /* 0x12 */ u8 mSuccess;
+};
+
+// The source's INT over the target's, through a table (PhenomenonDamage.cpp).
+f32 MindRate(SCreature* source, SCreature* target);
+
 #endif

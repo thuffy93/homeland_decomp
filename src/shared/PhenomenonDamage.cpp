@@ -138,7 +138,7 @@ void PhenomenonDamage::ApplyAgain(PhenomenonResult* out) {
 }
 
 // The source's INT over the target's, through a table.
-static f32 MindRate(SCreature* source, SCreature* target) {
+f32 MindRate(SCreature* source, SCreature* target) {
     static const f32 sMindRatio[4] = {0.25f, 0.75f, 1.25f, 2.0f};
     static const f32 sMindRate[4] = {0.4f, 0.7f, 0.9f, 1.0f};
     return PhenomenonInterp(sMindRatio, sMindRate,
