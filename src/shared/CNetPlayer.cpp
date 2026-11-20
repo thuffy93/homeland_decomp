@@ -3,6 +3,9 @@
 // GetWeapon slots hold copies with the same code from other units
 // (fn_3_2A080 in CMyPlayer.cpp, fn_3_EBEC in CAbio_2.cpp), which this
 // source can't reproduce; ToNetPlayer (fn_3_33654) ends without a blr.
+#ifdef MODULE_ALONE
+#include "alone/CNetPlayer.h"
+#endif
 #include "game/StateCCP.h"
 #include "game/StateCC.h"
 #include "game/common.h"
@@ -34,7 +37,7 @@ CNetPlayer::CNetPlayer(int id, int kind, int b, int c, int d, int e, int f, int 
     mConditionMax = GetMaxHp();
     mPowerMax33A = GetMaxPower();
     strcpy(mName, (const char*)name);
-    mTalking = 0;
+    mShowLevelUp = 0;
     mNamed = named;
     mShowName = showName;
     if (!mNamed && !mShowName) {
@@ -48,7 +51,7 @@ CNetPlayer::CNetPlayer(int id, int kind, int b, int c, int d, int e, int f, int 
             fn_3_332B4(this, item, 0);
         }
     }
-    mBalloonTimer = 0;
+    mLevelUpTimer = 0;
 }
 
 // Renames the player (only one with a name of its own).
@@ -83,21 +86,45 @@ extern "C" void fn_3_33318(CNetPlayer* p, int item, s16 frames) {
     ((AppearanceCPlayer*)p->mModel)->SetSlotTimer(slot, frames);
 }
 
+extern "C" {
+extern int lbl_804D6DA4;                // online (main.dol)
+void fn_2_730B4(CNetPlayer* p);         // shows its level-up (alone)
+}
+
 void CNetPlayer::V98(int a, int b) {
     CCreature::V98(a, b);
+#ifdef MODULE_ALONE
+    if (!lbl_804D6DA4 && mShowLevelUp && ((CControllablePlayer*)gLocalPlayer)->GetInputMode() != 7) {
+        if (mLevelUpTimer == 0) {
+            mLevelFrom = a;
+        }
+        mLevelUpTimer = 50;
+        mLevelTo = b;
+    }
+#endif
 }
 
 extern "C" void fn_3_333A0(CNetPlayer* p) {
-    p->mBalloonTimer = 0;
+    p->mLevelUpTimer = 0;
 }
 
-// Counts the balloon down (not while the local player is busy).
+// Counts the level-up delay down (not while the local player is busy);
+// offline, the level-up shows when it runs out.
 extern "C" void fn_3_333AC(CNetPlayer* p) {
-    if (!p->mTalking && p->mBalloonTimer >= 1) {
+    if (!p->mShowLevelUp && p->mLevelUpTimer >= 1) {
         fn_3_333A0(p);
     }
-    if (p->mBalloonTimer >= 1 && !gLocalPlayer->unk48) {
-        p->mBalloonTimer--;
+    if (p->mLevelUpTimer >= 1 && !gLocalPlayer->unk48) {
+        p->mLevelUpTimer--;
+#ifdef MODULE_ALONE
+        if (p->mLevelUpTimer == 0) {
+            u8 from = p->mLevelFrom;
+            u8 to = p->mLevelTo;
+            if (!lbl_804D6DA4 && p->mHp > 0 && to > from) {
+                fn_2_730B4(p);
+            }
+        }
+#endif
     }
 }
 
@@ -136,7 +163,7 @@ extern "C" void fn_3_334A8(CNetPlayer* p, const u8* msg) {
 }
 
 extern "C" void fn_3_33530(CNetPlayer* p, const u8* msg) {
-    p->mTalking = msg[2];
+    p->mShowLevelUp = msg[2];
 }
 
 // The player opened the keyboard.

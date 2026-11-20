@@ -468,11 +468,13 @@ public:
     /* 0x404 */ char mName[0xD];
     /* 0x411 */ s8 mNamed;    // has a name of its own (else a citizen name by kind)
     /* 0x412 */ s8 mShowName; // its name label is shown
-    /* 0x413 */ s8 mTalking;  // its balloon stays up
+    /* 0x413 */ s8 mShowLevelUp; // set by the host (alone: its level-ups are shown)
     /* 0x414 */ int m414;
     /* 0x418 */ u16 mEquips[3]; // by slot
-    /* 0x41E */ s16 mBalloonTimer;
-    /* 0x420 */ u8 unk420[4];
+    /* 0x41E */ s16 mLevelUpTimer; // frames until a level-up is shown
+    /* 0x420 */ u8 mLevelFrom;
+    /* 0x421 */ u8 mLevelTo;
+    /* 0x422 */ u8 unk422[2];
 };
 
 // An action state of the local player (CControllablePlayer.cpp). GetId

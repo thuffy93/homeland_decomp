@@ -3,6 +3,9 @@
 // instances. The unit's name is a placeholder (its first class).
 // NONMATCHING: the REL's weak MenuItemRing functions and vtable are kept
 // in CControllablePlayer.cpp, so this unit's copies are extra.
+#ifdef MODULE_ALONE
+#include "alone/MIRingSingleCS.h"
+#endif
 #include "game/StateCCP.h"
 #include "game/RelMenuItemRing.h"
 
@@ -10,6 +13,8 @@ extern const char* const lbl_3_rodata_26E8C; // "connect hands" (placeholder)
 extern const char* const lbl_3_rodata_26E90; // "let go" (placeholder)
 extern const char* const lbl_3_rodata_26E94; // "take the lead" (placeholder)
 
+// The ring commands are online only.
+#ifndef MODULE_ALONE
 const char* MIRingSingleCS::GetLabel(void* user) {
     return mLabel;
 }
@@ -24,6 +29,7 @@ int MIRingSingleCS::Run(void* user, Menu* menu) {
     }
     return 3;
 }
+#endif
 
 const char* MIRingCHTurn::GetLabel(void* user) {
     return lbl_3_rodata_26E94;

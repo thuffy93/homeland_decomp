@@ -44,9 +44,11 @@ def main():
     ap.add_argument('--client-unit')
     ap.add_argument('--alone-unit')
     ap.add_argument('--prefix', action='store_true', help='pair only the leading functions both modules have')
+    ap.add_argument('--skip-client', type=int, default=0, help='client functions alone lacks at the start')
     a = ap.parse_args()
     cf = functions(Path(str(ASM).format('client', a.client_unit or a.unit)))
     af = functions(Path(str(ASM).format('alone', a.alone_unit or a.unit)))
+    cf = cf[a.skip_client:]
     if a.prefix:
         n = min(len(cf), len(af))
         cf, af = cf[:n], af[:n]

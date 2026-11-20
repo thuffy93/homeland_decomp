@@ -895,11 +895,15 @@ alone/CMyPlayer_2.cpp:
 	.text       start:0x000473F8 end:0x0004E07C
 	.ctors      start:0x00000218 end:0x0000021C
 	.rodata     start:0x000385C8 end:0x00038F20
-	.data       start:0x0000EA58 end:0x0000F090
+	.data       start:0x0000EA58 end:0x0000EFC8
 	.bss        start:0x00029AD8 end:0x0002B0D0
 
+alone/MIRingSingleCS.cpp:
+	.text       start:0x0004E07C end:0x0004E384
+	.data       start:0x0000EFC8 end:0x0000F090
+
 alone/CNetPlayer.cpp:
-	.text       start:0x0004E07C end:0x0004EBD4
+	.text       start:0x0004E384 end:0x0004EBD4
 	.ctors      start:0x0000021C end:0x00000220
 	.rodata     start:0x00038F20 end:0x00038F28
 	.data       start:0x0000F090 end:0x0000F230
