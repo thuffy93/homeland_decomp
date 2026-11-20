@@ -266,7 +266,7 @@ u8 GiftTransfer(SCreature* from, SCreature* to, SItem* item, int amount) {
         HANG();
     }
     SAccountPlayer* player = AsAccountPlayer(to);
-    if (item->unk4[0] == 1) {
+    if (item->mKind == 1) {
         int got = 0;
         if (to->mType == 0x8011) {
             got = ((SAccountPlayer*)to)->AddMoney(amount, 1);
@@ -278,7 +278,7 @@ u8 GiftTransfer(SCreature* from, SCreature* to, SItem* item, int amount) {
             ((SAccountPlayer*)from)->AddMoney(got - amount, 1);
         }
     } else {
-        if (item->unk4[1] & 1) {
+        if (item->mState & 1) {
             ((SAccountPlayer*)from)->Unequip(item, 1);
         }
         if (player && !BagAdd(player->GetBag(), item, 1)) {

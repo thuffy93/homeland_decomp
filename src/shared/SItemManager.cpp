@@ -39,56 +39,7 @@ public:
     TObjArray() {}
 };
 
-// The items (alone 0x10F068 and on: SItem.cpp and the item class units).
-class SMoneyItem : public SItem {
-public:
-    SMoneyItem(int id);
-    u8 unk10[8];
-};
-class SWeapon : public SItem {
-public:
-    SWeapon(int id);
-    u8 unk10[4];
-};
-class SShield : public SItem {
-public:
-    SShield(int id);
-};
-class SNecklace : public SItem {
-public:
-    SNecklace(int id);
-};
-class SBondItem : public SItem {
-public:
-    SBondItem(int id);
-    u8 unk10[8];
-};
-class SToolItem : public SItem {
-public:
-    SToolItem(int id);
-    virtual void V8();
-    u8 unk10[4];
-};
-class SToolBoomerang : public SItem {
-public:
-    SToolBoomerang(int id);
-    u8 unk10[4];
-};
-class SToolZoneJumpOut : public SItem {
-public:
-    SToolZoneJumpOut(int id);
-    u8 unk10[8];
-};
-class SToolGolemEgg : public SToolItem {
-public:
-    SToolGolemEgg(int id) : SToolItem(id) {}
-    virtual void V8();
-};
-class SToolGolemEggAce : public SToolItem {
-public:
-    SToolGolemEggAce(int id) : SToolItem(id) {}
-    virtual void V8();
-};
+// The items: game/SItem.h.
 
 // Host notices (a table of format strings, alone unk_115184).
 extern const char* const gHostText9;

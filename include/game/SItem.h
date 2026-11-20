@@ -1,0 +1,159 @@
+#ifndef GAME_SITEM_H
+#define GAME_SITEM_H
+
+#include "types.h"
+#include "game/Item.h"
+
+class SCreature;
+class Phenomenon;
+struct PhenomenonResult;
+struct TechniqueMsg;
+
+// An item held by a host creature (SItem.cpp). Allocated from the item
+// pool (gIdObjects, SItemManager.cpp). The hierarchy (RTTI): Item > SItem >
+// SToolItem (> SToolZoneJumpOut > SBondItem, SMoneyItem, ...) and SItem >
+// SEquipment (> SWeapon, SShield, SNecklace). Destructors are out of line
+// in every class. Placeholder names.
+struct SItem : public Item {
+    SItem(u8 kind, int id); // registers the item (mNetId)
+    static void* operator new(u32 size);
+    static void operator delete(void* p);
+
+    // A weapon's effect after a hit (SWeapon.cpp; placeholder).
+    void OnHit(SCreature* owner, SCreature* target, PhenomenonResult* result); // fn_2_113BE8
+
+    // Whether the user can use it now (SItem.cpp; placeholder).
+    u8 CanUseImpl(SCreature* user, u16 target, int* msg);
+    // The 0x80-flag items' use and finish (SItem.cpp; placeholders).
+    u8 UseSpecial(SCreature* user, u16 arg, s16* time);
+    void FinishSpecial(SCreature* user, u16 a, u16 b);
+
+    // Item: /* 0x0 */ mNetId, /* 0x2 */ mId, /* 0x4 */ mKind (1 money,
+    // 2 tool, 3 bond), /* 0x5 */ mState, /* 0x6 */ mFlags (0x80: used
+    // through UseSpecial), /* 0x8 */ unk8, /* 0xC */ vtable.
+
+    virtual ~SItem(); // slot 0x10
+    // Uses the item; nonzero when it is used up (placeholder names).
+    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time); // slot 0x14 (SItem: hangs)
+    virtual u8 CanUse(SCreature* user, int* arg, u16 target, int* msg) { // slot 0x18
+        return CanUseImpl(user, target, msg);
+    }
+    virtual u8 Finish(SCreature* user, int arg); // slot 0x1C (SItem: 0)
+    virtual int V20() const;                     // slot 0x20 (a lookup by mId)
+    // Applies MakePhenomenon's phenomenon to the target and adds the result.
+    virtual void ApplyTo(SCreature* user, SCreature* target, TechniqueMsg* msg); // slot 0x24
+    virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);    // slot 0x28 (SItem: none)
+    virtual void V2C(SCreature* owner); // slot 0x2C (SItem: nothing)
+    virtual void V30(SCreature* owner); // slot 0x30 (SItem: nothing)
+};
+
+// Usable tools (SToolItem.cpp).
+struct SToolItem : public SItem {
+    SToolItem(int id);
+    virtual ~SToolItem();
+    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual u8 Finish(SCreature* user, int arg);
+    virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
+    virtual void V2C(SCreature* owner);
+    virtual void V30(SCreature* owner);
+
+    /* 0x10 */ u16 m10;
+    /* 0x12 */ u8 unk12[2];
+};
+
+// The zone jump-out tool (SToolZoneJumpOut.cpp).
+struct SToolZoneJumpOut : public SToolItem {
+    SToolZoneJumpOut(int id);
+    virtual ~SToolZoneJumpOut();
+    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual u8 Finish(SCreature* user, int arg);
+    virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
+
+    /* 0x14 */ u16 mTarget;
+};
+
+// A bond (SBondItem.cpp): a zone jump-out of kind 3.
+struct SBondItem : public SToolZoneJumpOut {
+    SBondItem(int id);
+    virtual ~SBondItem();
+};
+
+// The golem eggs (SToolGolemEgg.cpp, SToolGolemEggAce.cpp; the constructors
+// are inline, in SItemManager.cpp).
+struct SToolGolemEgg : public SToolItem {
+    SToolGolemEgg(int id) : SToolItem(id) {}
+    virtual ~SToolGolemEgg();
+    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual u8 Finish(SCreature* user, int arg);
+    virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
+};
+
+struct SToolGolemEggAce : public SToolItem {
+    SToolGolemEggAce(int id) : SToolItem(id) {}
+    virtual ~SToolGolemEggAce();
+    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual u8 Finish(SCreature* user, int arg);
+    virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
+};
+
+// The boomerang (SToolBoomerang.cpp).
+struct SToolBoomerang : public SToolItem {
+    SToolBoomerang(int id);
+    virtual ~SToolBoomerang();
+    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual u8 Finish(SCreature* user, int arg);
+};
+
+// Money (SMoneyItem.cpp): an amount of 0-99999.
+struct SMoneyItem : public SToolItem {
+    SMoneyItem(int id);
+    virtual ~SMoneyItem();
+    // Sets the amount, clamped; returns what did not fit (negative: below 0).
+    int SetAmount(int amount);
+    int AddAmount(int amount);
+
+    /* 0x14 */ int mAmount;
+};
+
+// Equipment (SEquipment.cpp).
+struct SEquipment : public SItem {
+    SEquipment(int id);
+    virtual ~SEquipment();
+    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual u8 CanUse(SCreature* user, int* arg, u16 target, int* msg);
+    virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
+    virtual void V30(SCreature* owner);
+    // Equips (on) or unequips the item on the owner (placeholder).
+    virtual void OnEquip(SCreature* owner, u8 on); // slot 0x34
+};
+
+// Weapons (SWeapon.cpp).
+struct SWeapon : public SEquipment {
+    SWeapon(int id);
+    virtual ~SWeapon();
+    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual u8 CanUse(SCreature* user, int* arg, u16 target, int* msg);
+    virtual u8 Finish(SCreature* user, int arg);
+    virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
+    virtual void OnEquip(SCreature* owner, u8 on);
+
+    /* 0x10 */ u8 m10;
+};
+
+// Shields (SShield.cpp).
+struct SShield : public SEquipment {
+    SShield(int id);
+    virtual ~SShield();
+    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
+    virtual void OnEquip(SCreature* owner, u8 on);
+};
+
+// The necklace slot (SNecklace.cpp).
+struct SNecklace : public SEquipment {
+    SNecklace(int id);
+    virtual ~SNecklace();
+    virtual void OnEquip(SCreature* owner, u8 on);
+};
+
+#endif

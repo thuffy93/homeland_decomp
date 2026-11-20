@@ -5,6 +5,7 @@
 #include "game/TState.h"
 #include "game/TState2.h"
 #include "game/Angle.h"
+#include "game/SItem.h"
 
 #ifndef HANG
 #define HANG() while (true) {}
@@ -403,39 +404,6 @@ public:
     /* 0x26C */ u8 unk26C[0x458 - 0x26C];
     /* 0x458 */ s16 mNoWarp; // > 0: cannot warp (placeholder)
     /* 0x45A */ s16 m45A;
-};
-
-// An item held by a host creature (SItem.cpp). Allocated from the item
-// pool (gIdObjects, SItemManager.cpp). Data is declared before the virtuals
-// so the vtable pointer lands at +0xC. Placeholder names.
-struct SItem {
-    static void* operator new(u32 size); // SItem.cpp
-
-    // A weapon's effect after a hit (SWeapon.cpp; placeholder).
-    void OnHit(SCreature* owner, SCreature* target, PhenomenonResult* result); // fn_2_113BE8
-
-    // Whether the user can use it now (SItem.cpp; placeholder).
-    u8 CanUseImpl(SCreature* user, u16 target, int* msg);
-    // The 0x80-flag items' use and finish (SItem.cpp; placeholders).
-    u8 UseSpecial(SCreature* user, u16 arg, s16* time);
-    void FinishSpecial(SCreature* user, u16 a, u16 b);
-
-    /* 0x0 */ u16 unk0;
-    /* 0x2 */ u16 mId;
-    /* 0x4 */ u8 unk4[2];
-    /* 0x6 */ u16 mFlags; // 0x80: used through UseSpecial (placeholder)
-    /* 0x8 */ u8 unk8[4];
-    /* 0xC */ // vtable
-
-    virtual void V8(); // slot 0x08
-    virtual void VC(); // slot 0x0C
-    virtual ~SItem();  // slot 0x10
-    // Uses the item; nonzero when it is used up (placeholder names).
-    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time); // slot 0x14
-    virtual u8 CanUse(SCreature* user, int* arg, u16 target, int* msg) { // slot 0x18
-        return CanUseImpl(user, target, msg);
-    }
-    virtual u8 Finish(SCreature* user, int arg); // slot 0x1C
 };
 
 // A host creature's items (GetBag). Placeholder names.
