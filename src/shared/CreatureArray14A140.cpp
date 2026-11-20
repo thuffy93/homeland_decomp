@@ -8,7 +8,7 @@ struct ScriptValue {
     int mRaw; // (n << 2) | 1 for an integer
 
     static ScriptValue Make(int raw);
-    int ToInt();
+    int ToInt() const;
 };
 struct ScriptObject;
 ScriptValue GetScriptSlot(ScriptObject* obj, int index);

@@ -46,7 +46,7 @@ struct ScriptValue {
     int mRaw;
 
     static ScriptValue Make(int raw);
-    int ToInt();
+    int ToInt() const;
 };
 struct ScriptObject;
 ScriptObject* GetScriptObject(void* id);

@@ -14,7 +14,7 @@ int fn_8001A740(Random* r, int percent);
 
 struct ScriptValue {
     int mRaw; // (n << 2) | 1 for an integer
-    int ToInt();
+    int ToInt() const;
     bool IsInt() const { return (mRaw & 3) == 1; }
 };
 

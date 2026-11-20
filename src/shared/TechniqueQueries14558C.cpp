@@ -25,7 +25,7 @@ struct ScriptValue {
 
     static ScriptValue Make(int raw);
     static ScriptValue FromText(const char* text);
-    int ToInt();
+    int ToInt() const;
 };
 struct ScriptObject;
 ScriptObject* GetScriptObject(void* id);
