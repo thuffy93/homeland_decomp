@@ -378,6 +378,7 @@ public:
     virtual void V148(); // slot 0x148: an event ended (placeholder)
     virtual void V14C(); // slot 0x14C: an event ended (placeholder)
     virtual u8 V150();   // slot 0x150 (placeholder)
+    virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
     /* 0x058 */ u8 unk58[0xFC - 0x58];
     /* 0x0FC */ Vec2 mLastPos; // placeholder
     /* 0x104 */ u8 unk104[0x110 - 0x104];

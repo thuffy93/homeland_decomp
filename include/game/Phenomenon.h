@@ -23,6 +23,7 @@ struct PhenomenonResult {
     };
     /* 0xC */ union {
         int mValueC;
+        u8 mByteC;
         f32 mY;
     };
     /* 0x10 */ union {
@@ -44,6 +45,8 @@ struct PhenomenonResult {
 class Phenomenon {
 public:
     Phenomenon(s16 power, u8 kind) : mPower(power), mKind(kind) {}
+    Phenomenon(SCreature* target, SCreature* source, s16 power, u8 kind)
+        : mTarget(target), mSource(source), mPower(power), mKind(kind) {}
 
     static void InitPool();    // creates the cell pool
     static void ReleasePool(); // releases it
