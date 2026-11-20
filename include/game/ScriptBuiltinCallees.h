@@ -332,8 +332,8 @@ int fn_4_15764(void);
 #define SBC_A5788 fn_4_15764
 void* WorldObject13C__FPv(void*);
 #define SBC_A5DC0 WorldObject13C__FPv
-void* GetLinked__9SCreatureFi(void*, int);
-#define SBC_A8BB4 GetLinked__9SCreatureFi
+void* GetLinked__9SCreatureCFi(void*, int);
+#define SBC_A8BB4 GetLinked__9SCreatureCFi
 int ConnectHands__9SCreatureFP9SCreaturefii(void*, void*, int, u8, f32, f32);
 #define SBC_A8CEC ConnectHands__9SCreatureFP9SCreaturefii
 #ifdef SBD_DECLARE
@@ -3269,8 +3269,8 @@ int fn_2_A5788(void);
 #define SBC_A5788 fn_2_A5788
 void* WorldObject13C__FPv(void*);
 #define SBC_A5DC0 WorldObject13C__FPv
-void* GetLinked__9SCreatureFi(void*, int);
-#define SBC_A8BB4 GetLinked__9SCreatureFi
+void* GetLinked__9SCreatureCFi(void*, int);
+#define SBC_A8BB4 GetLinked__9SCreatureCFi
 int ConnectHands__9SCreatureFP9SCreaturefii(void*, void*, int, u8, f32, f32);
 #define SBC_A8CEC ConnectHands__9SCreatureFP9SCreaturefii
 #ifdef SBD_DECLARE

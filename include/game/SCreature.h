@@ -312,7 +312,7 @@ public:
     void LosePower(s16 amount);
     SCreature* LinkedAt(int a);               // the net object VA4(a) names
     SCreature* LinkRoot();
-    u8 HasQueuedAction();
+    u8 HasQueuedAction() const;
     void SetAction(ActionStateSCreature* state);
     void Attack(u16 target);
     void Guard();
@@ -335,7 +335,7 @@ public:
     ZoneJump* GetZoneJump();                  // fn_2_AC8C8: +0x460 (placeholder)
     // Hands (StateSPlayerRequestConnectHands; placeholders).
     u8 IsNear(u16 id);                        // fn_2_A9730
-    SCreature* GetLinked(int a);              // fn_2_A8BB4: Find(VA4(a))
+    SCreature* GetLinked(int a) const;              // fn_2_A8BB4: Find(VA4(a))
     u8 FindHandsPos(Vec2* mine, Vec2* theirs, SCreature* other, int side); // fn_2_A991C
     void ConnectHands(SCreature* other, f32 a, int b, int c);              // fn_2_A8CEC
     // StartScriptWith unless either creature is in an event (placeholder).

@@ -74,11 +74,11 @@ void SCreature::LosePower(s16 amount) {
     SetPowerTo((s16)(mPower - amount));
 }
 
-SCreature* SCreature::GetLinked(int a) {
+SCreature* SCreature::GetLinked(int a) const {
     if (!mZone) {
         HANG();
     }
-    return mZone->Find(LinkId(a));
+    return mZone->Find(((SCreature*)this)->LinkId(a));
 }
 
 SCreature* SCreature::LinkedAt(int a) {
@@ -94,11 +94,12 @@ SCreature* SCreature::LinkRoot() {
     return c;
 }
 
-u8 SCreature::HasQueuedAction() {
-    if (!mZone) {
+u8 SCreature::HasQueuedAction() const {
+    SZone* zone = mZone;
+    if (zone == 0) {
         return 0;
     }
-    return mZone->Actions()->Has(mId);
+    return zone->Actions()->Has(mId);
 }
 
 void SCreature::EndTarget(u16 target) {
