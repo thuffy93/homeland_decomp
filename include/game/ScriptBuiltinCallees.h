@@ -644,8 +644,8 @@ int fn_4_5D16C(int, u16, u16);
 #define SBC_106324 fn_4_5D16C
 int fn_4_5D2D4(int, u16, f32);
 #define SBC_106474 fn_4_5D2D4
-int fn_4_5D844(void*);
-#define SBC_106AE8 fn_4_5D844
+int Host106AE8__FPv(void*);
+#define SBC_106AE8 Host106AE8__FPv
 int Host106D88__FPv(int);
 #define SBC_106D88 Host106D88__FPv
 int fn_4_5DB38(int, int, int);
@@ -3371,8 +3371,8 @@ int fn_2_106324(int, u16, u16);
 #define SBC_106324 fn_2_106324
 int fn_2_106474(int, u16, f32);
 #define SBC_106474 fn_2_106474
-int fn_2_106AE8(void*);
-#define SBC_106AE8 fn_2_106AE8
+int Host106AE8__FPv(void*);
+#define SBC_106AE8 Host106AE8__FPv
 int Host106D88__FPv(int);
 #define SBC_106D88 Host106D88__FPv
 int fn_2_106DB4(int, int, int);

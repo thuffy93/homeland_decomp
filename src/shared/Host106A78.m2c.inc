@@ -13,6 +13,7 @@
 #define NULL 0
 #endif
 
+
 void Host106D88(void* arg0) {
     void* temp_r3;
 
@@ -20,4 +21,12 @@ void Host106D88(void* arg0) {
     if (temp_r3 != NULL) {
         SBC_11CE28((void*)(temp_r3));
     }
+}
+
+void Host106AE8(void* arg0) {
+    M2C_FIELD(arg0, int*, 4) = 0;
+    M2C_FIELD(arg0, int*, 8) = 0;
+    M2C_FIELD(arg0, int*, 0xC) = 0;
+    M2C_FIELD(arg0, int*, 0x14) = 0;
+    M2C_FIELD(arg0, s8*, 0x10) = 0;
 }
