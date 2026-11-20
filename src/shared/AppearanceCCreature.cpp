@@ -1,8 +1,8 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: in progress. 59 of 71 functions written, 45 match. Close (98-100%:
-// GetJoint, JointPosition, // Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
+// NONMATCHING: in progress. 62 of 71 functions written, 49 match. Close (98-100%:
+// GetJoint, JointPosition, Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
 // constructors; ~90%: ScaledSize, PoseOffset, HeadPosition, and the block
 // pool's Free and Alloc).
 #include "game/CCreature.h"
@@ -34,6 +34,7 @@ struct AnimOverrides {
 extern AnimOverrides gAnimOverrides[];
 
 extern "C" void* fn_800182A8(int heap, u32 size); // allocates from a heap (main.dol)
+extern "C" void fn_80018378(void* p);             // frees from a heap (main.dol)
 
 // 80 blocks of 0x7000 bytes and which are in use.
 class BlockPool {
@@ -67,6 +68,7 @@ class ModelCache : public RefBlockPool {
 public:
     ModelCache();
     static void* operator new(unsigned long size, int heap) { return fn_800182A8(heap, size); }
+    static void operator delete(void* p) { fn_80018378(p); }
     void Free(void* p);
     void ReleaseIndex(u32 i);
     bool IsLocked(u32 key);
@@ -224,7 +226,7 @@ void AppearanceCCreature::SetGlow(f32 speed) {
 extern "C" {
 int fn_3_85440(int kind); // the kind's creature class (Creature_2.cpp)
 class TFHModelSubstance* fn_80036FB8(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
-void fn_80037130(class TFHModelSubstance* model);
+int fn_80037130(class TFHModelSubstance* model);
 void fn_800370C8(class TFHModelSubstance* model); // frees a model
 }
 
@@ -377,7 +379,15 @@ struct KeyHeap {
         mBase = this;
         mCount = 0;
     }
+    ~KeyHeap() { Reset(); }
     static void* operator new(unsigned long size, int heap) { return __nw__FUli(size, heap); }
+    void Reset() {
+        for (u32 i = 0; i < mCount; i++) {
+            fn_80036DA8(mKeys[i]);
+        }
+        mCount = 0;
+        mBase = this;
+    }
 
     u8 mData[N];
     void* mBase;
@@ -526,7 +536,6 @@ u8 AppearanceCCreature::HeadPosition(Vec3* out) {
 extern "C" {
 void fn_80037360(void* anim);  // frees an animation (main.dol)
 void fn_3_9EE00(void* object); // (unk_09ECDC)
-void fn_80018378(void* p);     // frees from a heap (main.dol)
 void* memcpy(void* dst, const void* src, unsigned long n);
 u32 fn_80023394(int a, int b); // reads a file (main.dol)
 }
@@ -783,6 +792,137 @@ void AppearanceCCreature::JointPosition(Vec3* out, const JointOffset* offset) {
     } else {
         node->CalcWorldMatrix(m);
         PSMTXMultVec(m, &v, out);
+    }
+}
+
+// --- A sixth batch. ---
+
+extern "C" {
+void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
+void fn_8003A4E8(ModelSkeleton* model, u32 flags, int anim, TFHSubstNodeTransform* node);
+void fn_8003A418(ModelSkeleton* model, u8 variant);
+void* fn_80037250(int id, void* buffer, int size, int align); // loads an animation (main.dol)
+void fn_800373BC(void* anim);
+void fn_800322AC(void* anim, ModelSkeleton* model);
+extern u8 gObjectTable[];
+extern int gAppearanceModelId; // the model of a creature without a kind (placeholder)
+extern u32 gAppearanceAnimId;  // and its animation
+}
+extern const u8 gModelVariants[];
+int AnimationId(int model, int anim);
+
+void AppearanceCCreature::ReleaseHeaps() {
+    AppearanceCNpc::ReleasePool();
+    AppearanceCPlayer::ReleasePool();
+    ResetAll();
+    if (gModelHeapA) {
+        delete gModelHeapA;
+        gModelHeapA = 0;
+    }
+    if (gModelHeapB) {
+        delete gModelHeapB;
+        gModelHeapB = 0;
+    }
+    if (gModelCache) {
+        delete gModelCache;
+        gModelCache = 0;
+    }
+    if (gModelScratch) {
+        operator delete(gModelScratch);
+        gModelScratch = 0;
+    }
+}
+
+u8 AppearanceCCreature::Setup(int kind, const Vec3* pos, int mode, f32 angle) {
+    mKind = kind;
+    mMode = mode;
+    mShadowOn2 = 1;
+    *(u8*)&mPose48 = 0xFF;
+    mBC64 = 0;
+    mBC69 = 0;
+    mBC6A[0] = 0;
+    mBC6A[1] = 0;
+    mBC6A[2] = 0;
+    mShieldTurn = 0.017453292f;
+    mShieldGlow = 0.0f;
+    if (kind) {
+        u32 id = AnimationId(kind, -1);
+        if (id == 0xFFFFFFFF) {
+            while (true) {
+            }
+        }
+        mSkeleton = (ModelSkeleton*)fn_80036FB8(id, mModelBuffer, 0x7000, 4);
+        if (!mSkeleton) {
+            while (true) {
+            }
+        }
+        if (fn_80037130((TFHModelSubstance*)mSkeleton) < 0) {
+            while (true) {
+            }
+        }
+        SetPosition(pos);
+        SetAngle(angle);
+        fn_8003A418(mSkeleton, gModelVariants[mKind]);
+        mSkeleton->mShown = 1;
+        mSkeleton->mLength = gModelInfo[kind].mLength;
+        SetScale(1.0f);
+        bool start = false;
+        if (mMode == 2 && mKind != 0) {
+            start = true;
+        }
+        if (start) {
+            StartAnim(0, 1, 1);
+        }
+    } else {
+        if (mMode != 2) {
+            while (true) {
+            }
+        }
+        mSkeleton = (ModelSkeleton*)fn_80036FB8(gAppearanceModelId, mModelBuffer, 0x7000, 4);
+        if (!mSkeleton) {
+            while (true) {
+            }
+        }
+        if (fn_80037130((TFHModelSubstance*)mSkeleton) < 0) {
+            while (true) {
+            }
+        }
+        ((TFHModelSubstance*)mSkeleton)->mLightMask = 2;
+        if (gAppearanceAnimId != 0xFFFFFFFF) {
+            mAnim = (ModelAnimSlot*)fn_80037250(gAppearanceAnimId, mAnimBuffer, 0x2800, 4);
+            if (!mAnim) {
+                while (true) {
+                }
+            }
+            fn_800373BC(mAnim);
+            fn_800322AC(mAnim, mSkeleton);
+            *(s8*)&mAnim->mNode->mLoop = 1;
+        }
+    }
+    return 1;
+}
+
+void AppearanceCCreature::Detach(u16 held) {
+    if (mMode == 2) {
+        while (true) {
+        }
+    }
+    CCreature* other = (CCreature*)fn_8001983C(gObjectTable, held);
+    ModelSkeleton* mine = mSkeleton;
+    ModelSkeleton* theirs = other->mModel->mSkeleton;
+    if (mOwner->mType & 0x80) {
+        while (true) {
+        }
+    }
+    fn_8003A4E8(mine, 0x80000000, 4, 0);
+    ((TFHSubstNodeTransform*)mine->Bone(7))->SetAnimated(1);
+    if (!(other->mType & 0x80)) {
+        fn_8003A4E8(theirs, 0x80000000, 5, 0);
+        ((TFHSubstNodeTransform*)theirs->Bone(8))->SetAnimated(1);
+    }
+    if (mBC78) {
+        fn_800370C8(mBC78);
+        mBC78 = 0;
     }
 }
 

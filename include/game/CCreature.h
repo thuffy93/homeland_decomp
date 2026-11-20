@@ -132,6 +132,9 @@ public:
     void SetShadow(u8 on);
     void UpdateField();
     static void InitHeaps();
+    static void ReleaseHeaps(); // fn_3_8DEB8 (placeholder)
+    u8 Setup(int kind, const Vec3* pos, int mode, f32 angle); // fn_3_8DA78 (placeholder)
+    void Detach(u16 held); // fn_3_90178 (placeholder)
     static void ResetAll(); // fn_3_907AC (placeholder)
     void StartAnim(int anim, int speed, int arg); // fn_3_8E47C (placeholder)
     f32 PoseOffset();
@@ -150,7 +153,10 @@ public:
     u8 GetJoint(Vec3* out, int joint); // fn_3_90CF8 (placeholder)
     Vec3 Position(); // fn_3_8E080: the root bone's position (placeholder)
 
-    /* 0x000C */ u8 unkC[0xBC24 - 0xC];
+    /* 0x000C */ u8 unkC[0x14];
+    /* 0x0020 */ u8 mModelBuffer[0x7000];
+    /* 0x7020 */ u8 mAnimBuffer[0x2800];
+    /* 0x9820 */ u8 unk9820[0xBC24 - 0x9820];
     /* 0xBC24 */ void* mBC24;
     /* 0xBC28 */ struct ModelAnimSlot* mAnim; // the playing animation
     /* 0xBC2C */ void* mBC2C;
@@ -177,7 +183,7 @@ public:
     /* 0xBC64 */ int mBC64;
     /* 0xBC68 */ u8 mBC68;
     /* 0xBC69 */ u8 mBC69; // the playing animation's priority
-    /* 0xBC6A */ u8 unkBC6A[3];
+    /* 0xBC6A */ u8 mBC6A[3];
     /* 0xBC6D */ s8 mShadowOn2; // cleared while hidden by a doppelganger (placeholder)
     /* 0xBC6E */ u8 mBC6E;
     /* 0xBC6F */ u8 mBC6F;
