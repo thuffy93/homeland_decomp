@@ -266,7 +266,8 @@ public:
     /* 0x018 */ u8 unk18[2];
     /* 0x01A */ s16 mPower;
     /* 0x01C */ u32 mResistFlags; // element guards (placeholder)
-    /* 0x020 */ u8 unk20[2];
+    /* 0x020 */ s8 mSkill20; // used by the direct attacks' power cost (placeholder)
+    /* 0x021 */ u8 unk21;
     /* 0x022 */ u8 mFlags22; // 0x80: cannot be revived (placeholder)
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
     /* 0x024 */ u8 unk24[4];
@@ -328,7 +329,8 @@ public:
     virtual void VB8();
     virtual void ActFailed(u16 target);     // slot 0xBC (placeholder)
     virtual void VC0();
-    virtual void VC4();
+    // Hit by an attack: how long it stuns (placeholder).
+    virtual void OnAttacked(SCreature* by, s16 motion, s16* time, int damage); // slot 0xC4
     virtual void VC8();
     virtual void OnHpZero();       // slot 0xCC (placeholder)
     virtual void OnDying();        // slot 0xD0 (placeholder)
@@ -383,6 +385,9 @@ public:
 
 // An item held by a host creature. Placeholder names.
 struct SItem {
+    // A weapon's effect after a hit (SWeapon.cpp; placeholder).
+    void OnHit(SCreature* owner, SCreature* target, PhenomenonResult* result); // fn_2_113BE8
+
     /* 0x0 */ u16 unk0;
     /* 0x2 */ u16 mId;
 };
