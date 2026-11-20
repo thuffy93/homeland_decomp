@@ -134,6 +134,10 @@ public:
     // Built in the owner's free move buffer (SCreature.cpp).
     static void* operator new(u32 size, SCreature* owner); // fn_2_B224C
 
+    MoveAlgorithm(SCreature* owner); // fn_2_DFE14
+    // The nearest creature to watch within range (placeholder).
+    static SCreature* FindWatched(SCreature* owner, f32 range); // fn_2_E07A4
+
     virtual int V14() = 0; // slot 0x14
 
     /* 0x08 */ u8 unk8[0x18 - 0x8];
@@ -302,7 +306,7 @@ public:
     virtual void VDC();
     virtual void VE0();
     virtual void OnWatchedEscaped(SCreature* who); // slot 0xE4 (placeholder)
-    virtual void VE8();
+    virtual void Watch(SCreature* target); // slot 0xE8 (placeholder)
     virtual void VEC();
     virtual void VF0();
     virtual void VF4();
@@ -373,6 +377,8 @@ public:
 #endif
     /* 0x486 / 0x48A */ IdPair mPair;
     /* 0x48A / 0x48E */ u16 mLastId;
+    /* 0x48C / 0x490 */ u8 unk48C[0x4A0 - 0x48C];
+    /* 0x4A0 / 0x4A4 */ f32 mWatchRange; // placeholder
 };
 
 inline SMonster* AsMonster(SCreature* c) {
