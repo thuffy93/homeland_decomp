@@ -3,6 +3,9 @@
 // NONMATCHING: all functions written except an unreferenced empty one at
 // 0x1EFD8; .text 94%. The weak TState<CControllablePlayer> Update, Enter
 // and Exit copies would need inline bodies in TState.h.
+#ifdef MODULE_ALONE
+#include "alone/CControllablePlayer.h"
+#endif
 #include "game/StateCCP.h"
 #include "game/StateCMonster.h"
 #include "game/MenuTechnique.h"
