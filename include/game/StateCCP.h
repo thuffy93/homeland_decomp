@@ -365,7 +365,7 @@ public:
 // The local player's own class (CMyPlayer.cpp). Placeholder names.
 class CMyPlayer : public CControllablePlayer {
 public:
-    void OnHPZero(); // fn_3_2FFE8
+    u8 OnHPZero(); // fn_3_2FFE8: runs a shortcut pressed while the HP is zero
     void UseItemTechnique(CControllablePlayer* owner, struct CItem* item, int a, int choice); // fn_3_2D1F0
 
     int GetMoney(); // fn_3_2C58C (placeholder)

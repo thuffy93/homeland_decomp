@@ -2032,3 +2032,288 @@ void SellItems(BackpackOwner* owner, u8 count, u16* ids, int total) {
 void BackOutOfShop(BackpackOwner* owner) {
     SendShopReply(owner->mId, -1);
 }
+
+void LeaveShop(BackpackOwner* owner) {
+    SendShopReply(owner->mId, -3);
+}
+
+extern "C" void fn_3_2FF04(BackpackOwner* owner) {
+    SendShopReply(owner->mId, -1);
+}
+
+extern "C" void fn_3_2FF50(BackpackOwner* owner) {
+    SendShopReply(owner->mId, -1);
+}
+
+extern "C" void fn_3_2FF9C(BackpackOwner* owner) {
+    SendShopReply(owner->mId, -3);
+}
+
+// The shortcuts while the HP is zero.
+static MenuItemRing* const sHPZeroShortcuts[7] = {
+    (MenuItemRing*)&gMenuPartB, (MenuItemRing*)&gMenuPartD, (MenuItemRing*)&gMenuPartF,
+    (MenuItemRing*)&gMenuPartA, (MenuItemRing*)&gMenuPartC, (MenuItemRing*)&gMenuPartE,
+    (MenuItemRing*)&gMenuPartG,
+};
+
+// Runs a shortcut whose button is pressed, with the HP at zero.
+u8 CMyPlayer::OnHPZero() {
+    for (u32 i = 0; i < 7; i++) {
+        MenuItemRing* item = sHPZeroShortcuts[i];
+        u32 mask = item->m0;
+        if (PadButtonsHeld(&mPad, mask) && strlen(item->GetLabel(this)) && item->IsEnabled(this)) {
+            CancelInput();
+            SetControl(0, 0, 0, 0);
+            fn_80029D18(20);
+            item->Run(this, 0);
+            return 1;
+        }
+    }
+    if (((PadGetStatus(&mPad)->mButtons >> 12) & 1) && fn_3_69F90()) {
+        CancelInput();
+        SetControl(0, 0, 0, 0);
+        fn_80029D18(20);
+        return 1;
+    }
+    return 0;
+}
+
+extern "C" void fn_3_301B4(CMyPlayer* p) {
+    u16 id = p->mId;
+    if (NetMsgBegin(0x114)) {
+        NetMsgWriteU16(id);
+        NetMsgEnd();
+    }
+    ChangeState(p, new (p) StateCCPWaitMessage);
+}
+
+// The camera's look-at point (CameraFollow+0xD8).
+static inline f32* LookAt(CameraFollow* f) {
+    return (f32*)((u8*)f + 0xD8);
+}
+
+// Points the camera at the player.
+extern "C" void fn_3_30244(CMyPlayer* p) {
+    Camera* cam = &gCamera;
+    f32 z = p->mPos.y;
+    Vec3 pos = p->GetPosition();
+    if (cam->mFollow.mMode != 3) {
+        f32* at = LookAt(&cam->mFollow);
+        at[0] = p->mPos.x;
+        at[1] = pos.y;
+        at[2] = z;
+    }
+}
+
+// A screen layer (main.dol unk_800308CC).
+struct ScreenLayer {
+    /* 0x00 */ int mType;
+    /* 0x04 */ int mGroup;
+    /* 0x08 */ u8 unk8[0x24];
+};
+extern "C" {
+extern ScreenLayer lbl_804605AC[4];
+Color* fn_80030D2C(int layer);                              // the layer's color
+void fn_80031090(int layer, const Color* to, s16 duration); // fades the layer to a color
+void fn_3_9D98C(void* object);                              // (placeholder)
+void fn_3_9D758();                                          // (placeholder)
+void fn_3_17478(CameraFollow* follow);                      // (placeholder)
+void fn_3_17074(CameraField* field, f32 height);            // (placeholder)
+}
+
+static inline u8 SameColor(const Color& a, const Color& b) {
+    u8 same = 0;
+    if (a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a) {
+        same = 1;
+    }
+    return same;
+}
+
+// The camera and the screen tint (darker while the player is inactive).
+extern "C" void fn_3_302BC(CMyPlayer* p) {
+    p->mModel->Position();
+    CameraFollow* f = &gCamera.mFollow;
+    CCreature* followed = *(CCreature**)((u8*)&gCamera + 0x1FC);
+    if (followed) {
+        f32 z = followed->mModel->Position().z;
+        AppearanceCCreature* model = followed->mModel;
+        f32 ground = p->GroundHeight();
+        f32 y = model->Position().y - ground;
+        f32 x = followed->mModel->Position().x;
+        if (f->mMode != 3) {
+            f32* at = LookAt(f);
+            at[0] = x;
+            at[1] = y;
+            at[2] = z;
+        }
+    } else if (f->mMode != 3 && f->mMode != 2) {
+        Vec3 pos = p->GetPosition();
+        f32 x = pos.x;
+        f32 y = pos.y;
+        f32 z = pos.z;
+        f32 ground = p->GroundHeight();
+        if (f->mMode != 3) {
+            f32* at = LookAt(f);
+            at[0] = x;
+            at[1] = y - ground;
+            at[2] = z;
+        }
+    }
+    fn_3_9D98C(&p->unk72C);
+    fn_3_17478(f);
+    if (!*(u32*)((u8*)f + 4)) {
+        f32 height = *(f32*)((u8*)f + 0xE4);
+        fn_3_17074(gCamera.GetField(), height);
+    }
+    fn_3_9D758();
+    if (lbl_804605AC[2].mType != 6) {
+        Color cur = *fn_80030D2C(2);
+        if (p->mActive49) {
+            Color to = Color(0, 0, 0, 0xA0);
+            if (!SameColor(to, cur)) {
+                lbl_804605AC[2].mGroup = 1;
+                fn_80031090(2, &to, 10);
+            }
+        } else {
+            Color to = Color(0, 0, 0, 0);
+            if (!SameColor(to, cur)) {
+                lbl_804605AC[2].mGroup = 1;
+                fn_80031090(2, &to, 10);
+            }
+        }
+    }
+}
+
+extern "C" {
+const u16* fn_8001C28C(); // the text typed so far (main.dol)
+int fn_3_B9C0(Balloon* b); // (placeholder)
+}
+
+// Every 90 frames while typing, sends the text typed so far (or that the
+// keyboard is open or closed).
+extern "C" void fn_3_30580(CMyPlayer* p) {
+    if (!lbl_804D6DA4) {
+        return;
+    }
+    if (--p->m6FB != 0) {
+        return;
+    }
+    const u16* text = fn_8001C28C();
+    if (text && p->GetBalloon()->unk104) {
+        u16 buf[30];
+        int n = 0;
+        int i;
+        for (i = 0; text[i]; i++, n++) {
+            u16 c = text[i];
+            if (c == 0x8140) {
+                c = 0x20;
+            } else if (fn_3_10D40(&p->mReaction)) {
+                c = 0x817E;
+            }
+            buf[i] = c;
+        }
+        buf[i] = 0;
+        n++;
+        u16 id = p->mId;
+        if (NetMsgBegin(0x141)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteS16(n);
+            NetMsgWriteU16Array(buf, n);
+            NetMsgEnd();
+        }
+    } else if (p->GetBalloon()->unk104) {
+        u8 open = 0;
+        if (p->GetBalloon()->unk104 && !fn_3_B9C0(p->GetBalloon())) {
+            open = 1;
+        }
+        if (open) {
+            u16 id = p->mId;
+            if (NetMsgBegin(0x13D)) {
+                NetMsgWriteU16(id);
+                NetMsgEnd();
+            }
+        }
+    } else {
+        u16 id = p->mId;
+        if (NetMsgBegin(0x142)) {
+            NetMsgWriteU16(id);
+            NetMsgEnd();
+        }
+    }
+    p->m6FB = 90;
+}
+
+// The host's backpack message (placeholder names).
+struct BackpackMsg {
+    /* 0x00 */ u8 unk0[2];
+    /* 0x02 */ u16 mBagId;
+    /* 0x04 */ int mMoney;
+    /* 0x08 */ u8 mCount;
+    /* 0x09 */ u8 unk9;
+    /* 0x0A */ u16 mNetIds[14];
+    /* 0x26 */ u16 mIds[14];
+    /* 0x42 */ u8 mStates[14];
+};
+
+extern "C" {
+Item* fn_3_5B640(u16 netId, u16 id); // creates an item (placeholder)
+void fn_3_1E44(ItemList* list, Item* item); // adds an item (placeholder)
+void fn_3_223C(ItemList* list, Item* item); // removes an item (placeholder)
+}
+void SortItems(const ItemList* list); // (Item.cpp)
+CItem* FindItem(u16 id);              // (placeholder)
+
+// The backpack, as the host sends it.
+extern "C" void fn_3_30720(CMyPlayer* p, const BackpackMsg* msg) {
+    if (p->mBag) {
+        delete (CItem*)p->mBag;
+        p->mBag = 0;
+    }
+    p->mBag = (PlayerBag*)new CBackpack(msg->mBagId, 0);
+    int count = msg->mCount;
+    for (int i = 0; i < count; i++) {
+        const u16* id = &msg->mIds[i];
+        Item* item = fn_3_5B640(msg->mNetIds[i], *id);
+        if (!item) {
+            while (true) {
+            }
+        }
+        if (*id == 0x77) {
+            p->mMoney = (CMoneyItem*)item;
+            fn_3_2C544(p, msg->mMoney);
+        }
+        item->mState = msg->mStates[i];
+        fn_3_1E44(&((Backpack*)p->mBag)->mList, item);
+        if (item->mState & 1) {
+            ((CEquipment*)item)->Equip(p, 1);
+        }
+    }
+    if (((u8*)p->GetStatus())[0xB] == 0x21) {
+        for (int i = 0; i < 3; i++) {
+            ((AppearanceCPlayer*)p->mModel)->SetSlotTimer(i, 0);
+        }
+    }
+}
+
+extern "C" void fn_3_3087C(CMyPlayer* p) {
+    SortItems(&((Backpack*)p->mBag)->mList);
+    if (p->mBagObserver) {
+        p->mBagObserver->OnChanged();
+    }
+}
+
+extern "C" void fn_3_308CC(CMyPlayer* p, const u16* msg) {
+    CItem* item = FindItem(msg[1]);
+    if (item) {
+        fn_3_223C(&((Backpack*)p->mBag)->mList, item);
+        if (p->mBagObserver) {
+            p->mBagObserver->OnChanged();
+        }
+    }
+}
+
+extern "C" void fn_3_30934(CMyPlayer* p, const u8* msg) {
+    if (!msg[2]) {
+        p->ReturnToNormal();
+    }
+}
