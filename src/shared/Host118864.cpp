@@ -6,11 +6,15 @@
 // placeholders.
 // NONMATCHING: WorldCallB (91%: register numbering), WorldCallD (89%) and
 // WorldCallE (91%): the original materializes the door/switch bit tests as
-// bools (subic/subfe) where these inline them; ReadState, WriteState and
-// __sinit (reached through the pooled .bss base), FindCaptureTarget and
+// bools (subic/subfe) where these inline them; FindCaptureTarget and
 // WorldCallG are not written yet.
 #include "types.h"
+#include "game/common.h"
 #include "game/ScriptBuiltinCallees.h"
+
+// main.dol: reads size bytes from a stream (declared through its alone
+// address so renames follow)
+extern "C" void SBC_8001878C(class mpsStream* s, void* dst, int size);
 
 #define HANG() while (true) {}
 
@@ -25,6 +29,12 @@
 #endif
 
 struct Camera;
+class mpsStream {
+public:
+    void ReadU8(u8* out);
+    void WriteU8(u8 value);
+    void WriteData(void* data, u32 size);
+};
 struct ScriptObj {
     void AddWait(void* fn, void* arg);
 };
@@ -122,11 +132,6 @@ struct CaptureSlots {
     CaptureSlot mSlots[13];
 };
 
-extern s8 gHostFlags[];           // the 4 switch points' taken bits
-extern int gHostValue;            // the current capture setting (0-2)
-extern s8 sDoorBits[];      // the 12 doors' open bits
-extern RandomName sPrisonerNames[4];
-extern s8 sCaptureWaiting;        // waiting for onJailbreakCaptureMain
 extern const int sCaptureZones[10];      // capture zone ids
 extern const HostEntry sCaptureSettings[3];
 extern const CaptureTarget sCaptureTargets[30];
@@ -154,6 +159,11 @@ static inline bool BitTest(const s8* bits, u32 i) {
 // N bits with checked access.
 template <int N>
 struct BitSet {
+    BitSet() {
+        for (int i = (N + 7) / 8 - 1; i >= 0; i--) {
+            mBits[i] = 0;
+        }
+    }
     u8 Test(u32 i) const {
         if (i >= N) {
             HANG();
@@ -180,6 +190,14 @@ struct BitSet {
     s8 mBits[(N + 7) / 8];
 };
 
+// This unit's .bss after game/common.h's statics and the REL prefix block.
+static u8 sUnused[0xC]; // unreferenced (fills the .bss before the names)
+static RandomName sPrisonerNames[4];
+BitSet<4> gHostFlags;            // the 4 switch points' taken bits
+static BitSet<12> sDoorBits;     // the 12 doors' open bits
+int gHostValue;                  // the current capture setting (0-2)
+s8 gCaptureWaiting;              // waiting for onJailbreakCaptureMain
+
 CaptureSlots::~CaptureSlots() {}
 
 CaptureSlot::~CaptureSlot() {
@@ -193,7 +211,7 @@ CaptureSlot::CaptureSlot() {
 
 void WorldCallA(void* a) {
     InitRandomNames();
-    gHostFlags[0] = 0;
+    gHostFlags.mBits[0] = 0;
     WorldCallH(0);
     ClearDoorFlags();
     ResetCapture();
@@ -202,7 +220,7 @@ void WorldCallA(void* a) {
 
 void ClearDoorFlags() {
     for (int i = 1; i >= 0; i--) {
-        sDoorBits[i] = -1;
+        sDoorBits.mBits[i] = -1;
     }
 }
 
@@ -223,7 +241,7 @@ static inline u8 IsSwitchTaken(u32 i) {
     if (i >= 4) {
         HANG();
     }
-    return ((BitSet<4>*)gHostFlags)->Test(i);
+    return gHostFlags.Test(i);
 }
 
 static inline void ApplySwitch(u32 i, void* p) {
@@ -235,6 +253,26 @@ static inline void ApplySwitch(u32 i, void* p) {
             SBC_10621C((int)p, s->mEvent);
         }
     }
+}
+
+void ReadState(mpsStream* s) {
+    for (int i = 0; i < 4; i++) {
+        SBC_8001878C(s, &sPrisonerNames[i], sizeof(RandomName));
+    }
+    SBC_8001878C(s, &gHostFlags, 1);
+    SBC_8001878C(s, &sDoorBits, 2);
+    u8 v;
+    s->ReadU8(&v);
+    gHostValue = v;
+}
+
+void WriteState(mpsStream* s) {
+    for (int i = 0; i < 4; i++) {
+        s->WriteData(&sPrisonerNames[i], sizeof(RandomName));
+    }
+    s->WriteData(&gHostFlags, 1);
+    s->WriteData(&sDoorBits, 2);
+    s->WriteU8(gHostValue);
 }
 
 void WorldCallB(void* p) {
@@ -302,7 +340,7 @@ void WorldCallD(void* a) {
     if (!IsSwitchTaken(i)) {
         void* zone = (void*)SBC_1017EC((void*)sSwitchPoints[i].mZone);
         if (zone != 0) {
-            ((BitSet<4>*)gHostFlags)->Set(i, 1);
+            gHostFlags.Set(i, 1);
             SBC_105F00((int)zone, sSwitchPoints[i].mEvent, 0, 0, 0);
             CreatureIter it = CreatureIter((Camera*)zone);
             for (; it.mCur < it.mEnd; it.Next()) {
@@ -339,12 +377,12 @@ void StartCaptureScript(void* a, int b) {
     w.Make(ScriptRawOf((u8*)b + 0x60));
     args[1] = w;
     ScriptObj* obj = zone->CallScript("onJailbreakCaptureMain", 2, args, 2);
-    sCaptureWaiting = 1;
+    gCaptureWaiting = 1;
     obj->AddWait((void*)CaptureDone, 0);
 }
 
 void CaptureDone() {
-    sCaptureWaiting = 0;
+    gCaptureWaiting = 0;
 }
 
 void CallCaptureSub(SZone* zone) {
@@ -359,7 +397,7 @@ void WorldCallE(void* a, void* p) {
         HANG();
     }
     if (sDoors[door].mZone == *(int*)((u8*)p + ZONE_ID)) {
-        ((BitSet<12>*)sDoorBits)->Toggle(door);
+        sDoorBits.Toggle(door);
         ApplyDoor(door, p, 1);
     }
 }
@@ -375,7 +413,7 @@ void ApplyDoor(u32 door, void* zone, int quiet) {
         }
         u16 on;
         u16 off;
-        if (BitTest(sDoorBits, door)) {
+        if (BitTest(sDoorBits.mBits, door)) {
             on = d->mOpen;
             off = d->mClosed;
         } else {

@@ -249,10 +249,6 @@ extern int lbl_4_bss_59A4C;
 #endif
 #define SBD_59184 lbl_4_bss_59A4C
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_69900;
-#endif
-#define SBD_593C0 lbl_4_bss_69900
-#ifdef SBD_DECLARE
 extern int sPrisonerNames;
 #endif
 #define SBD_59420 sPrisonerNames
@@ -261,9 +257,9 @@ extern int sDoorBits;
 #endif
 #define SBD_59454 sDoorBits
 #ifdef SBD_DECLARE
-extern int sCaptureWaiting;
+extern int gCaptureWaiting;
 #endif
-#define SBD_5945C sCaptureWaiting
+#define SBD_5945C gCaptureWaiting
 #ifdef SBD_DECLARE
 extern int lbl_4_bss_69A60;
 #endif
@@ -3180,10 +3176,6 @@ extern int lbl_2_bss_59184;
 #endif
 #define SBD_59184 lbl_2_bss_59184
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_593C0;
-#endif
-#define SBD_593C0 lbl_2_bss_593C0
-#ifdef SBD_DECLARE
 extern int sPrisonerNames;
 #endif
 #define SBD_59420 sPrisonerNames
@@ -3192,9 +3184,9 @@ extern int sDoorBits;
 #endif
 #define SBD_59454 sDoorBits
 #ifdef SBD_DECLARE
-extern int sCaptureWaiting;
+extern int gCaptureWaiting;
 #endif
-#define SBD_5945C sCaptureWaiting
+#define SBD_5945C gCaptureWaiting
 #ifdef SBD_DECLARE
 extern int lbl_2_bss_59520;
 #endif
