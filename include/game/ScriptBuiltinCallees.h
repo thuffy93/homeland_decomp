@@ -554,8 +554,8 @@ void* fn_4_C6F8C(int, f32, f32, f32);
 #define SBC_132B74 fn_4_C6F8C
 void* fn_4_C70CC(f32, int);
 #define SBC_132CB4 fn_4_C70CC
-void* fn_4_C7110(f32, f32, f32);
-#define SBC_132CF8 fn_4_C7110
+void* Zone132CF8__Ffff(f32, f32, f32);
+#define SBC_132CF8 Zone132CF8__Ffff
 void* fn_4_C715C(int);
 #define SBC_132D44 fn_4_C715C
 void* fn_4_C71CC(void);
@@ -680,8 +680,8 @@ void Zone134438__Fv(void);
 #define SBC_134438 Zone134438__Fv
 void Zone134470__Fv(void);
 #define SBC_134470 Zone134470__Fv
-void fn_4_C8790(int);
-#define SBC_1344A8 fn_4_C8790
+void Zone1344A8__Fi(int);
+#define SBC_1344A8 Zone1344A8__Fi
 void fn_4_C87F4(f32);
 #define SBC_134500 fn_4_C87F4
 void fn_4_C8874(f32);
@@ -716,20 +716,20 @@ void fn_4_C92A4(int);
 #define SBC_134E3C fn_4_C92A4
 void Zone134E74__Fv(void);
 #define SBC_134E74 Zone134E74__Fv
-void fn_4_C9314(int, int);
-#define SBC_134EAC fn_4_C9314
-void fn_4_C93A4(int);
-#define SBC_134F24 fn_4_C93A4
-void fn_4_C9408(int, int, int, int);
-#define SBC_134F7C fn_4_C9408
-void fn_4_C94E0(int);
-#define SBC_135024 fn_4_C94E0
-void fn_4_C9544(int);
-#define SBC_135080 fn_4_C9544
-void fn_4_C95A8(int, int);
-#define SBC_1350D8 fn_4_C95A8
-void fn_4_C9638(int);
-#define SBC_135150 fn_4_C9638
+void Zone134EAC__Fii(int, int);
+#define SBC_134EAC Zone134EAC__Fii
+void Zone134F24__Fi(int);
+#define SBC_134F24 Zone134F24__Fi
+void Zone134F7C__Fiiii(int, int, int, int);
+#define SBC_134F7C Zone134F7C__Fiiii
+void Zone135024__Fi(int);
+#define SBC_135024 Zone135024__Fi
+void Zone135080__Fi(int);
+#define SBC_135080 Zone135080__Fi
+void Zone1350D8__Fii(int, int);
+#define SBC_1350D8 Zone1350D8__Fii
+void Zone135150__Fi(int);
+#define SBC_135150 Zone135150__Fi
 void fn_4_C969C(const char*);
 #define SBC_1351A8 fn_4_C969C
 void Zone135228__Fv(void);
@@ -2255,6 +2255,10 @@ int fn_80006A3C(void);
 #endif
 #define SBC_80006A3C fn_80006A3C
 #ifdef SBD_DECLARE
+int fn_80006BD0(void);
+#endif
+#define SBC_80006BD0 fn_80006BD0
+#ifdef SBD_DECLARE
 int WriteU8__9mpsStreamFUc(int, u8);
 #endif
 #define SBC_80018A7C WriteU8__9mpsStreamFUc
@@ -2815,8 +2819,8 @@ void* fn_2_132B74(int, f32, f32, f32);
 #define SBC_132B74 fn_2_132B74
 void* fn_2_132CB4(f32, int);
 #define SBC_132CB4 fn_2_132CB4
-void* fn_2_132CF8(f32, f32, f32);
-#define SBC_132CF8 fn_2_132CF8
+void* Zone132CF8__Ffff(f32, f32, f32);
+#define SBC_132CF8 Zone132CF8__Ffff
 void* fn_2_132D44(int);
 #define SBC_132D44 fn_2_132D44
 void* fn_2_132DB4(void);
@@ -2941,8 +2945,8 @@ void Zone134438__Fv(void);
 #define SBC_134438 Zone134438__Fv
 void Zone134470__Fv(void);
 #define SBC_134470 Zone134470__Fv
-void fn_2_1344A8(int);
-#define SBC_1344A8 fn_2_1344A8
+void Zone1344A8__Fi(int);
+#define SBC_1344A8 Zone1344A8__Fi
 void fn_2_134500(f32);
 #define SBC_134500 fn_2_134500
 void fn_2_134574(f32);
@@ -2977,20 +2981,20 @@ void fn_2_134E3C(int);
 #define SBC_134E3C fn_2_134E3C
 void Zone134E74__Fv(void);
 #define SBC_134E74 Zone134E74__Fv
-void fn_2_134EAC(int, int);
-#define SBC_134EAC fn_2_134EAC
-void fn_2_134F24(int);
-#define SBC_134F24 fn_2_134F24
-void fn_2_134F7C(int, int, int, int);
-#define SBC_134F7C fn_2_134F7C
-void fn_2_135024(int);
-#define SBC_135024 fn_2_135024
-void fn_2_135080(int);
-#define SBC_135080 fn_2_135080
-void fn_2_1350D8(int, int);
-#define SBC_1350D8 fn_2_1350D8
-void fn_2_135150(int);
-#define SBC_135150 fn_2_135150
+void Zone134EAC__Fii(int, int);
+#define SBC_134EAC Zone134EAC__Fii
+void Zone134F24__Fi(int);
+#define SBC_134F24 Zone134F24__Fi
+void Zone134F7C__Fiiii(int, int, int, int);
+#define SBC_134F7C Zone134F7C__Fiiii
+void Zone135024__Fi(int);
+#define SBC_135024 Zone135024__Fi
+void Zone135080__Fi(int);
+#define SBC_135080 Zone135080__Fi
+void Zone1350D8__Fii(int, int);
+#define SBC_1350D8 Zone1350D8__Fii
+void Zone135150__Fi(int);
+#define SBC_135150 Zone135150__Fi
 void fn_2_1351A8(const char*);
 #define SBC_1351A8 fn_2_1351A8
 void Zone135228__Fv(void);
@@ -4515,6 +4519,10 @@ int TechniqueChoiceNop__Fv(void);
 int fn_80006A3C(void);
 #endif
 #define SBC_80006A3C fn_80006A3C
+#ifdef SBD_DECLARE
+int fn_80006BD0(void);
+#endif
+#define SBC_80006BD0 fn_80006BD0
 #ifdef SBD_DECLARE
 int WriteU8__9mpsStreamFUc(int, u8);
 #endif

@@ -180,7 +180,11 @@ for name, fname, text in d['gen']:
         continue
     # callees the table already declares void can't be returned from
     for key, row in have.items():
-        if row.split('\t')[2] == 'void':
+        rtype = row.split('\t')[2]
+        if rtype not in ('void', 'int', 'DATA') and text.startswith('int '):
+            if re.search(r'    return SBC_%X\(.*\);\n}' % int(key, 16), text):
+                text = rtype + text[3:]  # the tail callee's return type
+        if rtype == 'void':
             addr = int(key, 16)
             m2 = re.search(r'    return (SBC_%X\(.*\));\n}' % addr, text)
             if m2:
@@ -193,7 +197,7 @@ for name, fname, text in d['gen']:
         if h1 == h2:
             text = h1 + '{\n#ifdef MODULE_SERVER' + b2.rsplit('}', 1)[0] + '#else' + b1.rsplit('}', 1)[0] + '#endif\n}\n'
     out.append(text)
-    m = re.match(r'\w+ (\w+)\((.*?)\)', text)
+    m = re.match(r'[\w*]+ (\w+)\((.*?)\)', text)
     params = m.group(2)
     code = ''.join('f' if p.startswith('f32') else 'i' for p in params.split(', ') if p) or 'v'
     ren[name] = f'{fname}__F{code}'
