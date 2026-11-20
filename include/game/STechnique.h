@@ -1,0 +1,64 @@
+#ifndef GAME_STECHNIQUE_H
+#define GAME_STECHNIQUE_H
+
+#include "types.h"
+#include "game/Phenomenon.h"
+#include "game/ManualMsgSender.h"
+
+// The results of a technique, sent to the clients (built on the stack by
+// STechnique::Broadcast). Placeholder names.
+struct TechniqueMsg {
+    // Adds a phenomenon result (at most 30).
+    void Add(PhenomenonResult* result) {
+        if (mCount < 30) {
+            result->Write(&mWriter);
+            mCount++;
+        }
+    }
+
+    /* 0x000 */ u8 mData[0x2F0];
+    /* 0x2F0 */ MsgWriter mWriter;
+    /* 0x2FC */ u8 mCount;
+};
+
+// A feat or spell used by a host creature (STechnique*.cpp). Data is
+// declared before the virtuals so the vtable pointer lands at +0xC.
+// Placeholder names.
+class Technique {};
+
+class STechnique : public Technique {
+public:
+    STechnique(int id, int kind, u16 target);
+
+    // Sends the technique to the clients after applying it to its targets.
+    void Broadcast(SCreature* owner);
+    u8 CanUseImpl(SCreature* owner, int arg, u8 flag);
+
+    /* 0x0 */ int mId;
+    /* 0x4 */ int mKind; // < 0x1F
+    /* 0x8 */ u16 mTarget;
+    /* 0xC */ // vtable
+
+    // What the technique does to one target.
+    virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg); // slot 0x08
+    virtual u8 CanUse(SCreature* owner, int arg) { return CanUseImpl(owner, arg, 0); } // slot 0x0C
+    virtual void OnStart(SCreature* owner);                 // slot 0x10
+    virtual void Execute(SCreature* owner, s16* time) = 0;  // slot 0x14
+    virtual void V18(SCreature* owner) {}                   // slot 0x18
+    virtual int V1C(SCreature* owner);                      // slot 0x1C
+    virtual int V20();                                      // slot 0x20
+};
+
+s16 VariantB(int id, int kind); // Variants114DA4.cpp (a motion length)
+
+// The common leaf: a constructor passing its arguments on, ApplyTo and
+// Execute.
+#define STECHNIQUE_CLASS(T)                                                          \
+    class T : public STechnique {                                                   \
+    public:                                                                         \
+        T(int id, int kind, u16 target);                                            \
+        virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg); \
+        virtual void Execute(SCreature* owner, s16* time);                          \
+    }
+
+#endif

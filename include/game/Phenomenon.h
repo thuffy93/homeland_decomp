@@ -32,6 +32,8 @@ struct PhenomenonResult {
     /* 0x14 */ u8 mCondition;   // PhenomenonDamage: the condition caused (0x21: none)
     /* 0x15 */ u8 mDamageFlags; // PhenomenonDamage: 1 immune, 2 hit, 4 critical, 8 guarded, 0x10 killed
     /* 0x16 */ u8 unk16[6];
+
+    void Write(class MsgWriter* writer); // fn_2_D62C (placeholder)
 };
 
 // Something that happens to a creature on the host (Phenomenon*.cpp): a
@@ -235,6 +237,7 @@ struct AttackInfo {
 class PhenomenonCondition : public Phenomenon {
 public:
     PhenomenonCondition(int kind, int a, int b, const AttackInfo& info);
+    PhenomenonCondition(int kind, int a);
     PHENOMENON_DECLARE();
     /* 0x10 */ int mKind10;
     /* 0x14 */ int mB;
