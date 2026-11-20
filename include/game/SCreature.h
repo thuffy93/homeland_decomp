@@ -82,6 +82,7 @@ struct SCondition {
     u16 Seal(u16 letters);                            // fn_2_10F30 (unk_010E38.cpp; placeholder)
     void Tick(s16* time);                             // fn_2_CB5B4 (placeholder)
     void TickCB53C();                                 // fn_2_CB53C (placeholder)
+    const char* SealText(u32 mask);                   // fn_2_110E0 (placeholder)
 
     s8& Param(int i) {
         if (i < 13 || i > 15) {
@@ -288,13 +289,13 @@ public:
     // CCreature's; call them through Base().
 
     // Host (SCreature.cpp); placeholders.
-    void RestoreHp(SCreature* by, s16 power); // fn_2_A8828: heals to full
+    int RestoreHp(SCreature* by, s16 power); // fn_2_A8828: heals to full
     int Damage(SCreature* by, s16 amount, s16 power, u8* result, u8 show); // fn_2_AB454
     void Revive(int a, s16 power);            // fn_2_ABC7C
     void SetDevilVeil(u8 on, s16 time);       // fn_2_B013C
     // Sets mNoWarp and what to call when it runs out (placeholder).
     void SetNoWarp(s16 time, void (*done)(SCreature*)); // fn_2_AD094
-    void Heal(s16 amount, SCreature* by, s16 power); // fn_2_A8754
+    int Heal(s16 amount, SCreature* by, s16 power); // fn_2_A8754
     void Halt(int a, int b);                  // fn_2_A90B0
     void Kill(SCreature* by, s16 power);      // fn_2_AB4FC
     // Moves the creature by an offset over some frames (placeholder).
@@ -307,9 +308,9 @@ public:
     void StartAction();                       // fn_2_AD2A0
     void ClearB101C();                        // fn_2_B101C
     void ClearB1058();                        // fn_2_B1058
-    void StopGuard(int a);                    // fn_2_AB2B0
+    void StopGuard(u8 a);                     // fn_2_AB2B0
     void StopSpell(int a);                    // fn_2_A94FC (placeholder)
-    void StopState40(int a);                  // fn_2_AB334
+    void StopState40(u8 a);                   // fn_2_AB334
     s8* Pending1();                           // fn_2_B1014
     void Run1(s8* p);                         // fn_2_B0DA4
     s8* Pending2();                           // fn_2_B1050
@@ -414,6 +415,9 @@ public:
     void PsSetHp(const struct CreatureMsg* msg);
     void PsSetFlag22x4(const struct CreatureMsg* msg);
     void PsNop(const struct CreatureMsg* msg);
+    void TickTimers();
+    void UpdateB0A80(int a);                  // fn_2_B0A80 (placeholder)
+    void BindEvent(void* thread, SCreature* other); // fn_2_B196C (placeholder)
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
     ZoneJump* GetZoneJump();                  // fn_2_AC8C8: +0x460 (placeholder)
     // Hands (StateSPlayerRequestConnectHands; placeholders).
@@ -466,7 +470,7 @@ public:
     virtual void V0C();
     virtual const char* GetName();          // slot 0x10
     virtual u8 IsFriendOf(SCreature* other); // slot 0x14
-    virtual void SetHp(int hp);              // slot 0x18
+    virtual void SetHp(s16 hp);              // slot 0x18
     virtual int GetHitBonus();   // slot 0x1C (placeholder)
     virtual int GetEvadeBonus(); // slot 0x20 (placeholder)
     virtual void V24();
@@ -546,7 +550,7 @@ public:
     virtual void OnTechniqueTarget(SCreature* target); // slot 0x138
     virtual void V13C();
     virtual void V140();
-    virtual void V144(void* thread, int a); // slot 0x144: a script started (placeholder)
+    virtual u8 V144(void* thread, int a); // slot 0x144: a script started (placeholder)
     virtual void V148(); // slot 0x148: an event ended (placeholder)
     virtual void V14C(); // slot 0x14C: an event ended (placeholder)
     virtual u8 V150();   // slot 0x150 (placeholder)

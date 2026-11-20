@@ -942,8 +942,13 @@ void SCreature::PsSetHp(const CreatureMsg* msg) {
     if (mHp > 0) {
         SetHp(msg->mArg);
         mZone->Touch();
+#ifdef MODULE_SERVER
+        s16 hp;
+        u16 id;
+#else
         u16 id;
         s16 hp;
+#endif
         hp = mHp;
         id = mId;
         if (BeginHostMsg(0x1F9)) {
@@ -961,8 +966,13 @@ void SCreature::PsSetFlag22x4(const CreatureMsg* msg) {
         mFlags22 &= ~4;
     }
     mZone->Touch();
+#ifdef MODULE_SERVER
+    s8 on;
+    u16 id;
+#else
     u16 id;
     s8 on;
+#endif
     on = *(const s8*)&msg->mArg;
     id = mId;
     if (BeginHostMsg(0x194)) {
@@ -973,4 +983,160 @@ void SCreature::PsSetFlag22x4(const CreatureMsg* msg) {
 }
 
 void SCreature::PsNop(const CreatureMsg* msg) {
+}
+
+// ---- batch 12, part 4 ----
+
+// The life state while alive (inline; its GetId is a weak copy at the end).
+class AliveStateSCreatureAlive : public AliveStateSCreature {
+public:
+    virtual int GetId() { return 1; }
+};
+
+int ConditionKind(SCreature* c);            // alone 0x1D814 (Creature_2.cpp; placeholder)
+int AddHp(SCreature* c, s16 amount);         // alone 0x1D910 (Creature_2.cpp; placeholder)
+void EntryTrack(int entry, Vec2* pos);       // alone 0x101FF0 (SZone.cpp; placeholder)
+extern const u32 gTechniqueMasks[];
+extern "C" char* strcat(char* dst, const char* src);
+static char sSpellText[0x44];
+
+void SCreature::V98() {
+    if (ActionId(this) != 2) {
+        V144(0, 1);
+    }
+    mFlags48 |= 8;
+    V148();
+}
+
+void SCreature::TickTimers() {
+    if (m114 != -1) {
+        EntryTrack(m114, &mPos);
+    }
+    if (mNoWarp > 0) {
+        if (mZone) {
+            mNoWarp -= mZone->mFrames;
+            if (mNoWarp <= 0) {
+                CreatureEventBegin(this, 1);
+            }
+        } else {
+            CreatureEventBegin(this, 0);
+        }
+    }
+    if (m45A > 0 && mZone) {
+        m45A -= mZone->mFrames;
+    }
+}
+
+void SCreature::SetHp(s16 hp) {
+    Base()->CCreature::SetHp(hp);
+    if ((ConditionKind(this) == 1 || ConditionKind(this) == 2) && mHp > 0) {
+        SetSlot(1, 0);
+    } else {
+        ClearSlot(1);
+    }
+    UpdateB0A80(0);
+}
+
+int SCreature::Heal(s16 amount, SCreature* by, s16 power) {
+    if (mHp <= 0) {
+        if (AliveStateId() == 2 && ((AliveStateSCreatureHPZero*)mAliveStates.mCurrent)->mPhase == 1) {
+            SetAliveState(new (this) AliveStateSCreatureAlive());
+        } else {
+            return 0;
+        }
+    }
+    return AddHp(this, amount);
+}
+
+int SCreature::RestoreHp(SCreature* by, s16 power) {
+    if (mHp <= 0) {
+        if (AliveStateId() == 2 && ((AliveStateSCreatureHPZero*)mAliveStates.mCurrent)->mPhase == 1) {
+            SetAliveState(new (this) AliveStateSCreatureAlive());
+        } else {
+            return 0;
+        }
+    }
+    return AddHp(this, Base()->GetMaxHp() - mHp);
+}
+
+void* SCreature::StartScriptWith(SCreature* other, const char* name, int argc, ScriptValue* args) {
+    void* thread = StartOwnScript(name, argc, args);
+    if (!thread) {
+        return 0;
+    }
+    if (!V144(thread, 10)) {
+        HANG();
+    }
+    if (this != other && !other->V144(thread, 10)) {
+        HANG();
+    }
+    return thread;
+}
+
+void* SCreature::StartEventScript(SCreature* other, const char* name, int argc, ScriptValue* args) {
+    if (CreatureEventId(this) >= 10) {
+        return 0;
+    }
+    if (CreatureEventId(other) >= 10) {
+        return 0;
+    }
+    void* thread = StartOwnScript(name, argc, args);
+    if (!thread) {
+        return 0;
+    }
+    BindEvent(thread, other);
+    return thread;
+}
+
+u8 SCreature::IsFriendOf(SCreature* other) {
+    if (other == this) {
+        return 1;
+    }
+    if (mType & 0x10) {
+        SFellow* fellow = FellowOf(other);
+        if (fellow) {
+            return fellow->mOwner != 0;
+        }
+        return (other->mType & 0x10) != 0;
+    }
+    if (mType & 0x20) {
+        return (other->mType & 0x20) != 0;
+    }
+    return 0;
+}
+
+void SCreature::StopGuard(u8 a) {
+    unk4A = 0;
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1B6)) {
+        HostWriteU16(id);
+        HostWriteU8(a);
+        EndHostMsg();
+    }
+}
+
+void SCreature::StopState40(u8 a) {
+    mState40 = 0;
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1BC)) {
+        HostWriteU16(id);
+        HostWriteU8(a);
+        EndHostMsg();
+    }
+}
+
+char* SpellSlot(SCreature* creature, int id) {
+    u8 ok = 0;
+    if (id >= 0xB0 && id <= 0xF0) {
+        ok = 1;
+    }
+    if (!ok) {
+        HANG();
+    }
+    u32 mask = gTechniqueMasks[id];
+    strcpy(sSpellText, "\x81\xDB");
+    strcat(sSpellText, creature->mParams.SealText(mask));
+    return sSpellText;
 }
