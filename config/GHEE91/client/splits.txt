@@ -492,11 +492,15 @@ client/CMyPlayer_2.cpp:
 	.text       start:0x0002BBC4 end:0x00032D68
 	.ctors      start:0x00000124 end:0x00000128
 	.rodata     start:0x00024B08 end:0x00025468
-	.data       start:0x00008408 end:0x00008AA8
+	.data       start:0x00008408 end:0x000089A4
 	.bss        start:0x0002E208 end:0x0002F880
 
+client/MIRingSingleCS.cpp:
+	.text       start:0x00032D68 end:0x000330D8
+	.data       start:0x000089A4 end:0x00008AA8
+
 client/CNetPlayer.cpp:
-	.text       start:0x00032D68 end:0x0003387C
+	.text       start:0x000330D8 end:0x0003387C
 	.ctors      start:0x00000128 end:0x0000012C
 	.rodata     start:0x00025468 end:0x00025470
 	.data       start:0x00008AA8 end:0x00008C48

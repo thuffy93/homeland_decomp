@@ -12,6 +12,7 @@
 #include "game/NetMsg.h"
 #include "game/Camera.h"
 #include "game/StateCC.h"
+#include "game/RelMenuItemRing.h"
 #include "game/main/mpsStream.h"
 #include "game/MenuBackpack.h"
 #include "game/MenuTechnique.h"
@@ -1071,19 +1072,6 @@ void CMyPlayer::VAC() {
     fn_3_83E94();
 }
 
-// An entry of a ring menu (as Menu.h's MenuItemRing, which this unit can't include).
-class MenuItemRing {
-public:
-    MenuItemRing() : m0(0) {}
-
-    /* 0x0 */ int m0;
-
-    virtual const char* GetLabel(void* user) = 0;
-    virtual void Update(void* user, Menu* menu) {}
-    virtual int IsEnabled(void* user) { return 1; }
-    virtual int Run(void* user, Menu* menu) = 0;
-    virtual const char* GetHelp(void* user) { return 0; }
-};
 class CControllablePlayer::BmiRingAttack : public MenuItemRing {
 public:
     BmiRingAttack();
@@ -1134,29 +1122,7 @@ static CControllablePlayer::BmiRingAttack sRingAttack;
 static CControllablePlayer::BmiRingDefense sRingDefense;
 static CControllablePlayer::BmiRingEscape sRingEscape;
 
-// The connect, disconnect and turn ring items (their methods follow this
-// unit, in the CNetPlayer.cpp split).
-class MIRingCHConnect : public MenuItemRing {
-public:
-    MIRingCHConnect() {}
-    virtual const char* GetLabel(void* user);
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingCHDisconnect : public MenuItemRing {
-public:
-    MIRingCHDisconnect() {}
-    virtual const char* GetLabel(void* user);
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingCHTurn : public MenuItemRing {
-public:
-    MIRingCHTurn() {}
-    virtual const char* GetLabel(void* user);
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
+// The hand ring items (MIRingSingleCS.cpp).
 static MIRingCHConnect sConnect;
 static MIRingCHDisconnect sDisconnect;
 static MIRingCHTurn sTurn;
@@ -1360,16 +1326,6 @@ extern "C" int fn_3_2E2C0(CMyPlayer* p, Menu* menu) {
     return 1;
 }
 
-// A ring shortcut: a command and its label (methods in the CNetPlayer.cpp split).
-class MIRingSingleCS : public MenuItemRing {
-public:
-    MIRingSingleCS(int command, const char* label) : mCommand(command), mLabel(label) {}
-    virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
-
-    /* 0x8 */ int mCommand;
-    /* 0xC */ const char* mLabel;
-};
 extern const char* const lbl_3_rodata_26F20;
 extern const char* const lbl_3_rodata_26F24;
 extern const char* const lbl_3_rodata_26F28;

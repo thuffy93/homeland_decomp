@@ -1,0 +1,102 @@
+// The player's command ring items: ring commands sent to the host, and
+// the hand connect, disconnect and turn items. CMyPlayer_2.cpp builds the
+// instances. The unit's name is a placeholder (its first class).
+// NONMATCHING: the REL's weak MenuItemRing functions and vtable are kept
+// in CControllablePlayer.cpp, so this unit's copies are extra.
+#include "game/StateCCP.h"
+#include "game/RelMenuItemRing.h"
+
+extern const char* const lbl_3_rodata_26E8C; // "connect hands" (placeholder)
+extern const char* const lbl_3_rodata_26E90; // "let go" (placeholder)
+extern const char* const lbl_3_rodata_26E94; // "take the lead" (placeholder)
+
+const char* MIRingSingleCS::GetLabel(void* user) {
+    return mLabel;
+}
+
+int MIRingSingleCS::Run(void* user, Menu* menu) {
+    u16 id = ((CCreature*)user)->mId;
+    s8 command = mCommand;
+    if (NetMsgBegin(0x15C)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteS8(command);
+        NetMsgEnd();
+    }
+    return 3;
+}
+
+const char* MIRingCHTurn::GetLabel(void* user) {
+    return lbl_3_rodata_26E94;
+}
+
+// While holding hands (and not leading).
+int MIRingCHTurn::IsEnabled(void* user) {
+    u8 enabled = 0;
+    CControllablePlayer* p = (CControllablePlayer*)user;
+    if (!p->V6C() && !p->V74() && p->V78()) {
+        enabled = 1;
+    }
+    return enabled;
+}
+
+int MIRingCHTurn::Run(void* user, Menu* menu) {
+    u16 id = ((CCreature*)user)->mId;
+    if (NetMsgBegin(0x151)) {
+        NetMsgWriteU16(id);
+        NetMsgEnd();
+    }
+    return 3;
+}
+
+const char* MIRingCHDisconnect::GetLabel(void* user) {
+    return lbl_3_rodata_26E90;
+}
+
+int MIRingCHDisconnect::IsEnabled(void* user) {
+    u8 enabled = 0;
+    CControllablePlayer* p = (CControllablePlayer*)user;
+    if (p->V74() || p->V78()) {
+        enabled = 1;
+    }
+    return enabled;
+}
+
+int MIRingCHDisconnect::Run(void* user, Menu* menu) {
+    u16 id = ((CCreature*)user)->mId;
+    if (NetMsgBegin(0x150)) {
+        NetMsgWriteU16(id);
+        NetMsgEnd();
+    }
+    return 3;
+}
+
+const char* MIRingCHConnect::GetLabel(void* user) {
+    return lbl_3_rodata_26E8C;
+}
+
+int MIRingCHConnect::IsEnabled(void* user) {
+    u8 enabled = 0;
+    CControllablePlayer* p = (CControllablePlayer*)user;
+    if (!p->V6C() && !p->V74()) {
+        enabled = 1;
+    }
+    return enabled;
+}
+
+// Asks the creature pointed at to hold hands, and waits for the host.
+int MIRingCHConnect::Run(void* user, Menu* menu) {
+    CControllablePlayer* p = (CControllablePlayer*)user;
+    u16 target = 0xFFFF;
+    CCreature* t = p->GetData()->mHud.Target();
+    if (t) {
+        target = t->mId;
+    }
+    u16 id = p->mId;
+    if (NetMsgBegin(0x14F)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteU16(target);
+        NetMsgEnd();
+    }
+    ChangeState(p, new (p) StateCCPWaitMessage);
+    return 3;
+}

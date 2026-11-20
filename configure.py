@@ -1874,6 +1874,7 @@ config.libs += [
             Object(NonMatching, "client/CMyPlayer.cpp"),
             Object(NonMatching, "client/CMonster.cpp", source="shared/CMonster.cpp"),
             Object(NonMatching, "client/CMyPlayer_2.cpp"),
+            Object(NonMatching, "client/MIRingSingleCS.cpp"),
             Object(NonMatching, "client/CNetPlayer.cpp"),
             Object(NonMatching, "client/CThoughtBeing.cpp", source="shared/CThoughtBeing.cpp"),
             Object(NonMatching, "client/CPlayer.cpp"),
