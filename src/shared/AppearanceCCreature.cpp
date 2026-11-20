@@ -1,9 +1,11 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: in progress (14 of 71 functions written; 13 match, Scale
-// 99.5%).
+// NONMATCHING: in progress. 43 of 71 functions written, 36 match. Close: Scale,
+// IsState4C, ScaledSize, and the block pool's constructors, Free and Alloc.
 #include "game/CCreature.h"
+#include "game/BitArray.h"
+#include "game/Effect.h"
 #include "game/main/TFHFCurve.h"
 #include "game/main/TFHSubstNode.h"
 
@@ -170,4 +172,373 @@ void AppearanceCCreature::SetGlow(f32 speed) {
     if (mMode != 2 && mAnim) {
         mAnim->mNode->mSpeed = speed;
     }
+}
+
+// --- A batch from the second half (the bigger functions come later). ---
+
+extern "C" {
+int fn_3_85440(int kind); // the kind's creature class (Creature_2.cpp)
+class TFHModelSubstance* fn_80036FB8(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
+void fn_80037130(class TFHModelSubstance* model);
+void fn_800370C8(class TFHModelSubstance* model); // frees a model
+}
+
+// A value with a set flag (unk_00C2A0.cpp).
+struct FlagAndValue {
+    u8 IsSet();
+    u16 Get();
+};
+
+// Per creature kind (0xD0 bytes). Placeholder.
+struct CreatureKindInfo {
+    f32 mSize;
+    u8 unk4[0xCC];
+};
+extern const CreatureKindInfo gCreatureKindInfo[];
+
+bool AppearanceCCreature::HasCondition(int id) {
+    CreatureConditions& conditions = mOwner->mConditions;
+    return conditions.mIds[conditions.Find(id)] == id;
+}
+
+bool AppearanceCCreature::IsState4C(s8 state) {
+    return mOwner->m4C == state;
+}
+
+u8 AppearanceCCreature::IsCharged() {
+    if (mOwner->V88()) {
+        if (mOwner->V88()->IsSet()) {
+            return 1;
+        }
+        if (mOwner->V88()->Get() >= 100) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void AppearanceCCreature::UpdateAll() {
+    AppearanceCPlayer::UpdateAll();
+    AppearanceCNpc::UpdateAll();
+}
+
+u8 AppearanceCCreature::IsCreatureKind() {
+    switch (fn_3_85440(mKind)) {
+    case 0x10:
+    case 0x12:
+    case 0x40:
+    case 0x80:
+        return 1;
+    }
+    return 0;
+}
+
+void AppearanceCCreature::SetEffect(u32 effect, s16 frames) {
+    if (mMode == 2) {
+        while (true) {
+        }
+    }
+    if (effect < 0x15) {
+        mBC61 = effect;
+        mBC58 = frames;
+        mBC56 = 0;
+    }
+}
+
+void AppearanceCCreature::ClearEffect() {
+    mBC61 = -1;
+    mBC58 = 0;
+    mBC56 = 0;
+}
+
+int AppearanceCCreature::GetWeaponKind() {
+    return gCreatureKindTable[mKind];
+}
+
+const CreatureKindInfo* AppearanceCCreature::KindInfo() {
+    return &gCreatureKindInfo[GetWeaponKind()];
+}
+
+f32 AppearanceCCreature::ScaledSize() {
+    TFHSubstNodeTransform* root = Root(mSkeleton);
+    return root->mScale.x * KindInfo()->mSize;
+}
+
+f32 AppearanceCCreature::MassRatio() {
+    if (mKind != 0) {
+        return gModelInfo[mKind].mMass / gModelInfo[15].mMass;
+    }
+    return 1.0f;
+}
+
+void AppearanceCCreature::SetShadow(u8 on) {
+    if (on) {
+        if (!mBC34) {
+            mBC34 = fn_80036FB8(0xF6, 0, 0, 4);
+            if (mBC34) {
+                fn_80037130((TFHModelSubstance*)mBC34);
+            }
+        }
+    } else if (mBC34) {
+        fn_800370C8((TFHModelSubstance*)mBC34);
+        mBC34 = 0;
+    }
+}
+
+void AppearanceCCreature::UpdateField() {
+    int field = mOwner->mConditions.mIds[0xC];
+    if (field != 0x21 && mShadowOn) {
+        if (mBC7E-- > 0) {
+            return;
+        }
+        EffectPtr<EffectCCrField> effect;
+        effect.Set(new (4) EffectCCrField(mOwner, field, 1, 0, 0));
+        mBC7E = 120;
+    } else {
+        mBC7E = 120;
+    }
+}
+
+void AppearanceCCreature::SetVisible(u8 on) {
+    mSkeleton->mShown = on ? 1 : -1;
+}
+
+// --- The model block cache (the end of this unit). Placeholder names. ---
+
+extern "C" {
+void fn_80036DA8(u32 key);                                                          // (main.dol)
+void* fn_80036B6C(u32 key, int arg, void* buffer, int size, int align, int flag); // loads into a block (main.dol)
+}
+
+// 80 blocks of 0x7000 bytes and which are in use.
+class BlockPool {
+public:
+    int IndexOf(void* p);
+    void Free(void* p);
+    void* Alloc();
+    void* Block(u32 i);
+
+    /* 0x000000 */ u8 mBlocks[80][0x7000];
+    /* 0x230000 */ BitArray<80> mUsed;
+    /* 0x23000A */ u8 unk23000A[0x16];
+};
+
+// The blocks with reference counts.
+class RefBlockPool : public BlockPool {
+public:
+    RefBlockPool();
+    int IndexOf(void* p);
+    void* Alloc();
+    u32 RefCount(u32 i);
+    void* AddRef(u32 i);
+    u8 Release(u32 i);
+    void* Block(u32 i);
+
+    /* 0x230020 */ u32 mRefs[80];
+};
+
+// Blocks loaded by key, shared while referenced.
+class ModelCache : public RefBlockPool {
+public:
+    ModelCache();
+    void Free(void* p);
+    void ReleaseIndex(u32 i);
+    bool IsLocked(u32 key);
+    void* Load(u32 key, int arg);
+
+    /* 0x230160 */ u32 mKeys[80]; // 0xFFFFFFFF: free
+    /* 0x2302A0 */ BitArray<80> mLocked;
+};
+
+void ModelCache::Free(void* p) {
+    if (p) {
+        int i = IndexOf(p);
+        if (i < 0) {
+            while (true) {
+            }
+        }
+        ReleaseIndex(i);
+    }
+}
+
+int RefBlockPool::IndexOf(void* p) {
+    return BlockPool::IndexOf(p);
+}
+
+int BlockPool::IndexOf(void* p) {
+    if (!p) {
+        return -1;
+    }
+    if (p < this) {
+        while (true) {
+        }
+    }
+    if (p > mBlocks[79]) {
+        while (true) {
+        }
+    }
+    u32 offset = (u8*)p - (u8*)this;
+    if (offset % 0x7000 != 0) {
+        while (true) {
+        }
+    }
+    return (int)offset / 0x7000;
+}
+
+void ModelCache::ReleaseIndex(u32 i) {
+    if (i >= 80) {
+        while (true) {
+        }
+    }
+    if (RefCount(i) == 1) {
+        fn_80036DA8(mKeys[i]);
+    }
+    if (Release(i)) {
+        mKeys[i] = 0xFFFFFFFF;
+        mLocked.Set(i, 0);
+    }
+}
+
+bool ModelCache::IsLocked(u32 key) {
+    for (u32 i = 0; i < 80; i++) {
+        if (mKeys[i] == key) {
+            return mLocked.Get(i);
+        }
+    }
+    return 0;
+}
+
+void* ModelCache::Load(u32 key, int arg) {
+    for (u32 i = 0; i < 80; i++) {
+        if (mKeys[i] == key) {
+            return AddRef(i);
+        }
+    }
+    void* block = Alloc();
+    if (!block) {
+        return 0;
+    }
+    int index = IndexOf(block);
+    mKeys[index] = key;
+    if (fn_80036B6C(key, arg, block, 0x7000, 4, 1) != block) {
+        while (true) {
+        }
+    }
+    mLocked.Set(index, 1);
+    return block;
+}
+
+ModelCache::ModelCache() {
+    mLocked.Clear();
+    for (int i = 0; i < 80; i++) {
+        mKeys[i] = 0xFFFFFFFF;
+    }
+}
+
+void* RefBlockPool::Alloc() {
+    void* block = BlockPool::Alloc();
+    if (block) {
+        if (mRefs[IndexOf(block)] != 0) {
+            while (true) {
+            }
+        }
+        mRefs[IndexOf(block)]++;
+    }
+    return block;
+}
+
+u32 RefBlockPool::RefCount(u32 i) {
+    if (i >= 80) {
+        while (true) {
+        }
+    }
+    return mRefs[i];
+}
+
+void* RefBlockPool::AddRef(u32 i) {
+    if (i >= 80) {
+        while (true) {
+        }
+    }
+    if (mRefs[i] == 0) {
+        while (true) {
+        }
+    }
+    mRefs[i]++;
+    return Block(i);
+}
+
+u8 RefBlockPool::Release(u32 i) {
+    if (i >= 80) {
+        while (true) {
+        }
+    }
+    if (mRefs[i] == 0) {
+        while (true) {
+        }
+    }
+    mRefs[i]--;
+    if (mRefs[i] != 0) {
+        return 0;
+    }
+    BlockPool::Free(Block(i));
+    return 1;
+}
+
+void BlockPool::Free(void* p) {
+    if (!p) {
+        return;
+    }
+    if (p < this) {
+        while (true) {
+        }
+    }
+    if (p > mBlocks[79]) {
+        while (true) {
+        }
+    }
+    u32 offset = (u8*)p - (u8*)this;
+    if (offset % 0x7000 != 0) {
+        while (true) {
+        }
+    }
+    u32 i = (int)offset / 0x7000;
+    if (!mUsed.Get(i)) {
+        while (true) {
+        }
+    }
+    mUsed.Set(i, 0);
+}
+
+void* BlockPool::Alloc() {
+    for (u32 i = 0; i < 80; i++) {
+        if (i >= 80) {
+            while (true) {
+            }
+        }
+        if (!mUsed.Get(i)) {
+            mUsed.Set(i, 1);
+            return mBlocks[i];
+        }
+    }
+    return 0;
+}
+
+RefBlockPool::RefBlockPool() {
+    mUsed.Clear();
+    for (int i = 0; i < 80; i++) {
+        mRefs[i] = 0;
+    }
+}
+
+void* RefBlockPool::Block(u32 i) {
+    return BlockPool::Block(i);
+}
+
+void* BlockPool::Block(u32 i) {
+    if (i >= 80) {
+        while (true) {
+        }
+    }
+    return mBlocks[i];
 }

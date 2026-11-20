@@ -69,7 +69,8 @@ struct ModelSkeleton {
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ ModelBone** mBones;
     /* 0xC */ u32 mCount;
-    /* 0x10 */ u8 unk10[0xC];
+    /* 0x10 */ u8 unk10[8];
+    /* 0x18 */ int mShown; // 1 shown, -1 hidden
     /* 0x1C */ f32 mLength; // the model's length (CreatureModelInfo::mLength)
 
     ModelBone* Bone(u32 i) {
@@ -118,12 +119,24 @@ public:
     void SyncModel();   // fn_3_90734 (placeholder)
     void ClearFlag69(); // fn_3_8E364 (placeholder)
     void ShakeToEnd();  // fn_3_8E3E0 (placeholder)
+    bool HasCondition(int id);
+    bool IsState4C(s8 state);
+    u8 IsCharged();
+    static void UpdateAll(); // every player and NPC model
+    u8 IsCreatureKind();
+    void SetEffect(u32 effect, s16 frames);
+    void ClearEffect();
+    const struct CreatureKindInfo* KindInfo();
+    f32 ScaledSize();
+    f32 MassRatio();
+    void SetShadow(u8 on);
+    void UpdateField();
 
     void SetScale(f32 scale); // fn_3_8E15C (placeholder)
     void SetScale3(f32 x, f32 y, f32 z); // fn_3_8E1C8 (placeholder)
     int GetWeaponKind(); // fn_3_90C6C (placeholder)
     void SetGlow(f32 strength); // fn_3_8E454 (placeholder)
-    void SetVisible(int on); // fn_3_913E8 (placeholder)
+    void SetVisible(u8 on); // fn_3_913E8 (placeholder)
     void SetPose(int pose);  // fn_3_8E42C (placeholder)
     void PlayAnim(int a, int b, int c, int d, int e, int f); // fn_3_8E264 (placeholder)
     void Shake(f32 strength); // fn_3_8E39C (placeholder)
@@ -146,7 +159,7 @@ public:
     /* 0xBC50 */ int m50; // 5: shown only to some (placeholder)
     /* 0xBC54 */ s16 mBC54;
     /* 0xBC56 */ s16 mBC56;
-    /* 0xBC58 */ u8 unkBC58[2];
+    /* 0xBC58 */ s16 mBC58;
     /* 0xBC5A */ s16 mBC5A;
     /* 0xBC5C */ s16 mBC5C;
     /* 0xBC5E */ s16 mBC5E;
@@ -518,7 +531,8 @@ public:
     /* 0x049 */ s8 mActive49; // placeholder
     /* 0x04A */ s8 unk4A;
     /* 0x04B */ u8 m4B; // placeholder
-    /* 0x04C */ u8 unk4C[4];
+    /* 0x04C */ s8 m4C; // placeholder
+    /* 0x04D */ u8 unk4D[3];
     /* 0x050 */ f32 mFacing;
     /* 0x054 */ // vtable
     virtual ~CCreature();
@@ -553,7 +567,7 @@ public:
     virtual CCreature* Resolve(int a); // slot 0x7C (placeholder)
     virtual u8 CanConnect() { return 0; } // slot 0x80 (placeholder); inline, as IsAlly
     virtual struct Camera* GetCamera(); // slot 0x84 (placeholder)
-    virtual void V88();
+    virtual struct FlagAndValue* V88(); // a charge (placeholder)
     virtual void V8C();
     virtual void V90();
     virtual void V94();
