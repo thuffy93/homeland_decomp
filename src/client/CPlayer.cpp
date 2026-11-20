@@ -17,7 +17,9 @@
 extern const char* gCitizenNames[0x26C];
 extern CellArray gObjectTable;
 extern "C" {
-int fn_3_28C38();                 // the number of players (CMyPlayer.cpp)
+}
+int CountPlayers();               // (CMyPlayer.cpp)
+extern "C" {
 u8 fn_3_139D4(CameraField* field, f32 radius, const Vec3* to, void* at, int flags); // whether the ground is free
 void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y) (main.dol)
 }
@@ -292,7 +294,7 @@ CPlayer::CPlayer(int id, int type, int a, int b, int c, int d, int e, s16 f)
 }
 
 void* CPlayer::operator new(unsigned long size) {
-    if (fn_3_28C38() < 35) {
+    if (CountPlayers() < 35) {
         return gObjectTable.Alloc(size);
     }
     return 0;

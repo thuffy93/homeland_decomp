@@ -484,6 +484,7 @@ class Creature {};
 class CCreature : public Creature {
 public:
     CCreature(int id, int flags, int a, int b, int c, int d, int e, int f); // fn_3_1F300 (placeholder args)
+    static void* operator new(unsigned long size); // fn_3_1F868: from the object table
     static void operator delete(void* p);                                   // fn_3_1F8B4
     void InitModel(int model, int a); // fn_3_21738 (placeholder)
     void UpdateModel();               // fn_3_217D4 (placeholder)
@@ -656,7 +657,9 @@ public:
     /* 0x364 */ s8 m364[2];
     /* 0x366 */ u8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ u8 mTurnFree; // cleared while a feat spins the model (placeholder)
-    /* 0x368 */ u8 unk368[3];
+    /* 0x368 */ u8 unk368;
+    /* 0x369 */ s8 m369; // delete at the end of the frame (placeholder)
+    /* 0x36A */ u8 unk36A;
     /* 0x36B */ u8 m36B; // the name may show (placeholder)
     /* 0x36C */ u8 m36C; // the name's alpha (placeholder)
     /* 0x36D */ s8 mFlags36D; // bit 0: hidden (blinks while vanishing)

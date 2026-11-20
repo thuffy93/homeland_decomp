@@ -375,6 +375,17 @@ public:
     /* 0x730 */ u32 unk730;
     /* 0x734 */ u8 unk734[0x50];
     /* 0x784 */ void* mRemoteMenu; // menu system used for another player's request
+    /* 0x788 */ u8 unk788[0x7AC - 0x788];
+
+    CMyPlayer(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i); // fn_3_2BBC4 (placeholder)
+    virtual int VD0();
+    virtual PlayerData* GetData();
+    virtual void StartWalk();
+    virtual void Walk(const Vec2* from, const Vec2* to, u8 a);
+    virtual Menu* V11C();
+    virtual Menu* V120();
+    virtual Menu* OpenMainMenu();
+    virtual Menu* V128();
 };
 CMyPlayer* ToMyPlayer(CControllablePlayer* player); // fn_3_322B4: hangs unless kind 0x4011
 
