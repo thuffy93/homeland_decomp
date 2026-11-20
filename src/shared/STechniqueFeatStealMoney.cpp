@@ -12,7 +12,7 @@ void STechniqueFeatStealMoney::Execute(SCreature* owner, s16* time) {
     SCreature* target = owner->mZone->Find(mTarget);
     owner->OnTechniqueTarget(target);
     u16 bonus = fn_8001A8E0(&lbl_801ACAA4, 0, 5);
-    PhenomenonStealMoney phenomenon((u8)owner->Base()->GetAgility() + (f32)bonus);
+    PhenomenonStealMoney phenomenon(StealChance(owner->Base()->GetAgility(), bonus));
     PhenomenonResult result;
     result.mFlags = 0;
     result.mDamageResult = 0;

@@ -70,7 +70,12 @@ public:
     virtual int V20();                                      // slot 0x20
 };
 
-s16 VariantB(int id, int kind); // Variants114DA4.cpp (a motion length)
+s16 VariantB(int id, int kind);
+
+// The steal feats' chance: the owner's agility plus a random bonus. An
+// inline taking u8/u16 parameters (written inline, the add's operands are
+// swapped).
+inline int StealChance(u8 agility, u16 bonus) { return agility + (f32)bonus; } // Variants114DA4.cpp (a motion length)
 
 // The common leaf: a constructor passing its arguments on, ApplyTo and
 // Execute.
