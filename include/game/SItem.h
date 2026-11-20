@@ -178,6 +178,8 @@ struct SShield : public SEquipment {
     virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
     virtual void OnEquip(SCreature* owner, u8 on, bool notify);
+    // The shield's effect when the owner guards an attack (placeholder).
+    void OnGuard(SCreature* owner, SCreature* attacker, s16 power, int a, int damage);
 };
 
 // The necklace slot (SNecklace.cpp).
