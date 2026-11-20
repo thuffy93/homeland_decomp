@@ -1,8 +1,9 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: in progress. 43 of 71 functions written, 36 match. Close: Scale,
-// IsState4C, ScaledSize, and the block pool's constructors, Free and Alloc.
+// NONMATCHING: in progress. 52 of 71 functions written, 42 match. Close: Scale,
+// IsState4C, ScaledSize, SyncModel, PoseOffset, HeadPosition, and the block
+// pool's constructors, Free and Alloc.
 #include "game/CCreature.h"
 #include "game/BitArray.h"
 #include "game/Effect.h"
@@ -30,6 +31,49 @@ struct AnimOverrides {
     u32 mCount;
 };
 extern AnimOverrides gAnimOverrides[];
+
+extern "C" void* fn_800182A8(int heap, u32 size); // allocates from a heap (main.dol)
+
+// 80 blocks of 0x7000 bytes and which are in use.
+class BlockPool {
+public:
+    int IndexOf(void* p);
+    void Free(void* p);
+    void* Alloc();
+    void* Block(u32 i);
+
+    /* 0x000000 */ u8 mBlocks[80][0x7000];
+    /* 0x230000 */ BitArray<80> mUsed;
+    /* 0x23000A */ u8 unk23000A[0x16];
+};
+
+// The blocks with reference counts.
+class RefBlockPool : public BlockPool {
+public:
+    RefBlockPool();
+    int IndexOf(void* p);
+    void* Alloc();
+    u32 RefCount(u32 i);
+    void* AddRef(u32 i);
+    u8 Release(u32 i);
+    void* Block(u32 i);
+
+    /* 0x230020 */ u32 mRefs[80];
+};
+
+// Blocks loaded by key, shared while referenced.
+class ModelCache : public RefBlockPool {
+public:
+    ModelCache();
+    static void* operator new(unsigned long size, int heap) { return fn_800182A8(heap, size); }
+    void Free(void* p);
+    void ReleaseIndex(u32 i);
+    bool IsLocked(u32 key);
+    void* Load(u32 key, int arg);
+
+    /* 0x230160 */ u32 mKeys[80]; // 0xFFFFFFFF: free
+    /* 0x2302A0 */ BitArray<80> mLocked;
+};
 
 static inline TFHSubstNodeTransform* Root(ModelSkeleton* model) {
     return model->mBones ? (TFHSubstNodeTransform*)model->mBones[0] : 0;
@@ -190,9 +234,16 @@ struct FlagAndValue {
 };
 
 // Per creature kind (0xD0 bytes). Placeholder.
+struct JointOffset {
+    u32 unk0[3];
+    f32 mZ;
+    u32 unk10;
+};
 struct CreatureKindInfo {
-    f32 mSize;
-    u8 unk4[0xCC];
+    /* 0x00 */ f32 mSize;
+    /* 0x04 */ u8 unk4[0x64];
+    /* 0x68 */ JointOffset mHead;
+    /* 0x7C */ u8 unk7C[0x54];
 };
 extern const CreatureKindInfo gCreatureKindInfo[];
 
@@ -303,52 +354,167 @@ void AppearanceCCreature::SetVisible(u8 on) {
     mSkeleton->mShown = on ? 1 : -1;
 }
 
+// --- A third batch. ---
+
+extern "C" {
+void* __nw__FUli(unsigned long size, int heap); // operator new(size, heap) (main.dol)
+void* fn_800182A8(int heap, u32 size);          // allocates from a heap (main.dol)
+void fn_80036DA8(u32 key);                      // (main.dol)
+}
+u8 fn_3_2114C(CCreature* creature); // (CCreature.cpp)
+
+// A linear heap of N bytes (mBase is the next free byte) holding the keys
+// of up to K models loaded into it.
+template <u32 N, int K>
+struct KeyHeap {
+    KeyHeap() {
+        mBase = this;
+        mCount = 0;
+    }
+    static void* operator new(unsigned long size, int heap) { return __nw__FUli(size, heap); }
+
+    u8 mData[N];
+    void* mBase;
+    u32 mCount;
+    u32 mKeys[K];
+};
+
+// Two small arenas whose addresses are reset each frame.
+struct ArenaA {
+    u8 mData[0xC00];
+    u32 mUsed;
+    u32 mAddr;
+};
+struct ArenaB {
+    u8 mData[0x900];
+    u32 mUsed;
+    u32 mAddr;
+};
+extern ArenaA gArenaA;
+extern ArenaB gArenaB;
+extern KeyHeap<0x1A4000, 22>* gModelHeapA;
+extern KeyHeap<0x13B000, 14>* gModelHeapB;
+extern ModelCache* gModelCache;
+extern void* gModelScratch;
+
+void ResetArenaA();
+void ResetArenaB();
+
+void AppearanceCCreature::InitHeaps() {
+    gModelHeapA = new (2) KeyHeap<0x1A4000, 22>;
+    gModelHeapB = new (2) KeyHeap<0x13B000, 14>;
+    gModelCache = new (2) ModelCache;
+    gModelScratch = fn_800182A8(2, 0x7000);
+    if (!gModelScratch) {
+        while (true) {
+        }
+    }
+    AppearanceCPlayer::InitPool();
+    AppearanceCNpc::InitPool();
+}
+
+void AppearanceCCreature::SetScale3(f32 x, f32 y, f32 z) {
+    f32 scale = Scale();
+    TFHSubstNodeTransform* root = Root(mSkeleton);
+    root->mScale.x = scale * x;
+    root->mScale.y = scale * y;
+    root->mScale.z = scale * z;
+}
+
+void AppearanceCCreature::PlayAnim(int mode, int anim, u8 priority, u8 hold, int arg, int speed) {
+    if (priority < mBC69) {
+        return;
+    }
+    StartAnim(anim, speed, 0);
+    mBC69 = priority;
+    mBC68 = hold;
+    mBC64 = arg;
+    if (hold && mAnim) {
+        *(s8*)&mAnim->mNode->mLoop = 0;
+    }
+    if (mode == 2) {
+        if (fn_3_2114C(mOwner)) {
+            mode = 0;
+        } else {
+            mode = 1;
+        }
+    }
+    switch (mode) {
+    case 0:
+        mOwner->SetFlagPair(0, 0);
+        break;
+    case 1:
+        mOwner->SetFlagPair(0, 1);
+        break;
+    }
+}
+
+void AppearanceCCreature::SyncModel() {
+    u32 i;
+    KeyHeap<0x13B000, 14>* heap = gModelHeapB;
+    for (i = 0; i < heap->mCount; i++) {
+        fn_80036DA8(heap->mKeys[i]);
+    }
+    heap->mCount = 0;
+    heap->mBase = heap;
+    ResetArenaB();
+}
+
+void ResetArenaA() {
+    gArenaA.mUsed = 0;
+    gArenaA.mAddr = 0xA04000;
+}
+
+void ResetArenaB() {
+    gArenaB.mUsed = 0;
+    gArenaB.mAddr = 0xD14000;
+}
+
+// The model's vertical offset for some kind and pose pairs.
+struct PoseOffset {
+    int mKind;
+    int mPose;
+    f32 mOffset;
+};
+
+f32 AppearanceCCreature::PoseOffset() {
+    ::PoseOffset offsets[29] = {
+        {1, 6, -2.5f}, {2, 6, -2.5f}, {3, 6, -2.5f}, {4, 6, -2.5f}, {5, 6, -2.5f}, {6, 6, -2.5f},
+        {7, 6, -2.5f}, {8, 6, -2.5f}, {9, 6, -2.5f}, {10, 6, -2.5f}, {11, 6, -2.5f}, {12, 6, -2.5f},
+        {13, 6, -2.5f}, {16, 109, -3.0f}, {16, 108, -3.0f}, {16, 6, -2.5f}, {16, 107, -3.0f},
+        {22, 107, -3.0f}, {148, 109, -3.0f}, {148, 107, -3.0f}, {160, 6, -2.5f}, {151, 107, -3.0f},
+        {78, 8, 3.5f}, {185, 107, -3.5f}, {111, 6, -4.0f}, {168, 6, -2.5f}, {205, 109, -2.5f},
+        {139, 109, -6.5f}, {139, 116, -3.0f},
+    };
+    if (mMode != 2) {
+        int pose = (u8)mPose48;
+        for (u32 i = 0; i < 29; i++) {
+            if (offsets[i].mKind == GetWeaponKind() && offsets[i].mPose == pose) {
+                return offsets[i].mOffset;
+            }
+        }
+    }
+    return 0.0f;
+}
+
+// Where the head is: from the kind's head offset raised by the model's
+// height, or the head joint when there are no attached models.
+u8 AppearanceCCreature::HeadPosition(Vec3* out) {
+    if (mMode != 2) {
+        JointOffset offset = KindInfo()->mHead;
+        offset.mZ += mHeight;
+        JointPosition(out, &offset);
+        return 1;
+    }
+    return GetJoint(out, 5);
+}
+
 // --- The model block cache (the end of this unit). Placeholder names. ---
 
 extern "C" {
 void fn_80036DA8(u32 key);                                                          // (main.dol)
 void* fn_80036B6C(u32 key, int arg, void* buffer, int size, int align, int flag); // loads into a block (main.dol)
 }
-
-// 80 blocks of 0x7000 bytes and which are in use.
-class BlockPool {
-public:
-    int IndexOf(void* p);
-    void Free(void* p);
-    void* Alloc();
-    void* Block(u32 i);
-
-    /* 0x000000 */ u8 mBlocks[80][0x7000];
-    /* 0x230000 */ BitArray<80> mUsed;
-    /* 0x23000A */ u8 unk23000A[0x16];
-};
-
-// The blocks with reference counts.
-class RefBlockPool : public BlockPool {
-public:
-    RefBlockPool();
-    int IndexOf(void* p);
-    void* Alloc();
-    u32 RefCount(u32 i);
-    void* AddRef(u32 i);
-    u8 Release(u32 i);
-    void* Block(u32 i);
-
-    /* 0x230020 */ u32 mRefs[80];
-};
-
-// Blocks loaded by key, shared while referenced.
-class ModelCache : public RefBlockPool {
-public:
-    ModelCache();
-    void Free(void* p);
-    void ReleaseIndex(u32 i);
-    bool IsLocked(u32 key);
-    void* Load(u32 key, int arg);
-
-    /* 0x230160 */ u32 mKeys[80]; // 0xFFFFFFFF: free
-    /* 0x2302A0 */ BitArray<80> mLocked;
-};
 
 void ModelCache::Free(void* p) {
     if (p) {
@@ -542,3 +708,11 @@ void* BlockPool::Block(u32 i) {
     }
     return mBlocks[i];
 }
+
+// Defined here, after their uses.
+ArenaA gArenaA;
+ArenaB gArenaB;
+KeyHeap<0x1A4000, 22>* gModelHeapA;
+KeyHeap<0x13B000, 14>* gModelHeapB;
+ModelCache* gModelCache;
+void* gModelScratch;

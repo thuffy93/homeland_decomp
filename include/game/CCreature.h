@@ -131,6 +131,11 @@ public:
     f32 MassRatio();
     void SetShadow(u8 on);
     void UpdateField();
+    static void InitHeaps();
+    void StartAnim(int anim, int speed, int arg); // fn_3_8E47C (placeholder)
+    f32 PoseOffset();
+    u8 HeadPosition(Vec3* out);
+    void JointPosition(Vec3* out, const struct JointOffset* offset); // fn_3_90ECC (placeholder)
 
     void SetScale(f32 scale); // fn_3_8E15C (placeholder)
     void SetScale3(f32 x, f32 y, f32 z); // fn_3_8E1C8 (placeholder)
@@ -138,10 +143,10 @@ public:
     void SetGlow(f32 strength); // fn_3_8E454 (placeholder)
     void SetVisible(u8 on); // fn_3_913E8 (placeholder)
     void SetPose(int pose);  // fn_3_8E42C (placeholder)
-    void PlayAnim(int a, int b, int c, int d, int e, int f); // fn_3_8E264 (placeholder)
+    void PlayAnim(int mode, int anim, u8 priority, u8 hold, int arg, int speed); // fn_3_8E264 (placeholder)
     void Shake(f32 strength); // fn_3_8E39C (placeholder)
     f32 Scale();              // fn_3_8E0B8 (placeholder)
-    void GetJoint(Vec3* out, int joint); // fn_3_90CF8 (placeholder)
+    u8 GetJoint(Vec3* out, int joint); // fn_3_90CF8 (placeholder)
     Vec3 Position(); // fn_3_8E080: the root bone's position (placeholder)
 
     /* 0x000C */ u8 unkC[0xBC24 - 0xC];
@@ -155,7 +160,8 @@ public:
     /* 0xBC40 */ CCreature* mOwner;
     /* 0xBC44 */ int mKind; // model ID (CCreature::unk2), 0x11/0x12 while flashing
     /* 0xBC48 */ s8 mPose48; // 4 while the shield is raised (placeholder)
-    /* 0xBC49 */ u8 unkBC49[7];
+    /* 0xBC49 */ u8 unkBC49[3];
+    /* 0xBC4C */ f32 mHeight; // added to the head offset
     /* 0xBC50 */ int m50; // 5: shown only to some (placeholder)
     /* 0xBC54 */ s16 mBC54;
     /* 0xBC56 */ s16 mBC56;
@@ -166,8 +172,10 @@ public:
     /* 0xBC60 */ s8 mBC60;
     /* 0xBC61 */ s8 mBC61;
     /* 0xBC62 */ s8 mBC62;
-    /* 0xBC63 */ u8 unkBC63[6];
-    /* 0xBC69 */ u8 mBC69;
+    /* 0xBC63 */ u8 unkBC63[1];
+    /* 0xBC64 */ int mBC64;
+    /* 0xBC68 */ u8 mBC68;
+    /* 0xBC69 */ u8 mBC69; // the playing animation's priority
     /* 0xBC6A */ u8 unkBC6A[3];
     /* 0xBC6D */ s8 mShadowOn2; // cleared while hidden by a doppelganger (placeholder)
     /* 0xBC6E */ u8 mBC6E;
