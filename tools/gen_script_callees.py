@@ -43,6 +43,8 @@ def main() -> int:
         "#define GAME_SCRIPTBUILTINCALLEES_H",
         "",
         "struct ScriptValue;",
+        "struct Vec2;",
+        "struct Vec3;",
         "",
         'extern "C" {',
     ]

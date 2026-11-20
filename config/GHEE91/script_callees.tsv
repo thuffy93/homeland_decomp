@@ -2,6 +2,7 @@
 # technique dispatch, alone unk_145B70, and other script-side units), by address. tools/gen_script_callees.py turns this into
 # include/game/ScriptBuiltinCallees.h under the names symbols.txt currently has.
 # alone	server	return	params
+00014310	0000F440	u8	void*,Vec3*,s16*,int,f32
 000AFC04	000208D8	int	void*
 000AFC80	0002096C	int	void*
 000B2358	000232E8	int	void*,void*,bool
@@ -43,6 +44,7 @@
 000FF2D4	000926F8	int	void*,int,void*,bool
 00100130	00093554	int	void*,int,void*,bool
 001017EC	00057FA4	int	void*
+001032B4	00059B1C	int	void*,u16,int,int,Vec2*
 00108964	0005F920	void*	void
 00115D70	000A9C98	int	void*,int,u8,int
 00115E0C	000A9D58	int	void*,int,u8,int

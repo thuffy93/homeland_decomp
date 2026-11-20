@@ -5,9 +5,13 @@
 #define GAME_SCRIPTBUILTINCALLEES_H
 
 struct ScriptValue;
+struct Vec2;
+struct Vec3;
 
 extern "C" {
 #ifdef MODULE_SERVER
+u8 fn_4_F440(void*, Vec3*, s16*, int, f32);
+#define SBC_14310 fn_4_F440
 int fn_4_208D8(void*);
 #define SBC_AFC04 fn_4_208D8
 int fn_4_2096C(void*);
@@ -90,6 +94,8 @@ int fn_4_93554(void*, int, void*, bool);
 #define SBC_100130 fn_4_93554
 int fn_4_57FA4(void*);
 #define SBC_1017EC fn_4_57FA4
+int fn_4_59B1C(void*, u16, int, int, Vec2*);
+#define SBC_1032B4 fn_4_59B1C
 void* fn_4_5F920(void);
 #define SBC_108964 fn_4_5F920
 int fn_4_A9C98(void*, int, u8, int);
@@ -1891,6 +1897,8 @@ f32 AddOneAndAHalf__Fi(int);
 int ScaleInt__Fif(int, f32);
 #define SBC_147130 ScaleInt__Fif
 #else
+u8 fn_2_14310(void*, Vec3*, s16*, int, f32);
+#define SBC_14310 fn_2_14310
 int fn_2_AFC04(void*);
 #define SBC_AFC04 fn_2_AFC04
 int fn_2_AFC80(void*);
@@ -1973,6 +1981,8 @@ int fn_2_100130(void*, int, void*, bool);
 #define SBC_100130 fn_2_100130
 int fn_2_1017EC(void*);
 #define SBC_1017EC fn_2_1017EC
+int fn_2_1032B4(void*, u16, int, int, Vec2*);
+#define SBC_1032B4 fn_2_1032B4
 void* fn_2_108964(void);
 #define SBC_108964 fn_2_108964
 int fn_2_115D70(void*, int, u8, int);
