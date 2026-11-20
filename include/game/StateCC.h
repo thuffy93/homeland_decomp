@@ -332,6 +332,7 @@ public:
 // Placeholder layout.
 class MotionStateCCTechniqueOpMsg : public MotionStateCCTechnique {
 public:
+    MotionStateCCTechniqueOpMsg(int technique, const ActionTargetList* targets);
     virtual void Update(CCreature* owner);
     virtual void Enter(CCreature* owner);
     virtual int GetId();

@@ -1420,3 +1420,429 @@ extern "C" void fn_3_21D84(CCreature* c, int item, const ActionTargetList* targe
         break;
     }
 }
+
+// Technique motions (their own units). Inline ones only set their vtable
+// after the technique's; sizes from the original's news.
+#define TECH_CLASS(Name, Base, size, params)        \
+    class Name : public Base {                      \
+    public:                                         \
+        Name params;                                \
+        u8 pad[(size) - sizeof(Base)];              \
+    };
+#define TECH_CLASS0(Name, Base, params)             \
+    class Name : public Base {                      \
+    public:                                         \
+        Name params;                                \
+    };
+#define TECH_INLINE(Name, Base, size)                                                      \
+    class Name : public Base {                                                             \
+    public:                                                                                \
+        Name(int technique, const ActionTargetList* targets) : Base(technique, targets) {} \
+        virtual int GetId();                                                               \
+        u8 pad[(size) - sizeof(Base)];                                                     \
+    };
+#define TECH_INLINE0(Name, Base)                                                           \
+    class Name : public Base {                                                             \
+    public:                                                                                \
+        Name(int technique, const ActionTargetList* targets) : Base(technique, targets) {} \
+        virtual int GetId();                                                               \
+    };
+#define TL (int technique, const ActionTargetList* targets)
+class MotionStateCCFeatHeal : public MotionStateCCTechnique {
+public:
+    MotionStateCCFeatHeal(int technique, const ActionTargetList* targets) : MotionStateCCTechnique(technique, targets) {}
+    virtual int GetId();
+    static void HealNow(CCreature* actor, ActionTargetList* targets);
+};
+TECH_INLINE0(MotionStateCCTechHealWidely, MotionStateCCTechnique)
+class MotionStateCCSpellLightning : public MotionStateCCTechnique {
+public:
+    MotionStateCCSpellLightning(int technique, const ActionTargetList* targets) : MotionStateCCTechnique(technique, targets) {}
+    virtual int GetId();
+    static void Strike(CCreature* caster, int technique, ActionTargetArray* targets);
+};
+TECH_INLINE0(MotionStateCCSpellFire, MotionStateCCTechnique)
+TECH_INLINE0(MotionStateCCSpellBlast, MotionStateCCTechnique)
+TECH_INLINE0(MotionStateCCSpellFrost, MotionStateCCTechnique)
+TECH_INLINE0(MotionStateCCSpellPlasmaDash, MotionStateCCTechnique)
+TECH_CLASS0(MotionStateCCSpellDevilCurse, MotionStateCCTechnique, TL)
+TECH_CLASS(MotionStateCCFeatBlowAround, MotionStateCCTechnique, 0x3F8, TL)
+TECH_INLINE(MotionStateCCSpellAbsorb, MotionStateCCTechnique, 0x400)
+TECH_INLINE0(MotionStateCCSpellWideDefault, MotionStateCCTechnique)
+TECH_INLINE0(MotionStateCCFeatBlock, MotionStateCCTechnique)
+TECH_CLASS0(MotionStateCCFeatPenetrateGuardAttack, MotionStateCCTechnique, (CCreature* owner, const ActionTargetList* targets))
+TECH_CLASS0(MotionStateCCFeatUnfailingAttack, MotionStateCCTechnique, (CCreature* owner, const ActionTargetList* targets))
+TECH_CLASS0(MotionStateCCFeatRemoteAttack, MotionStateCCTechnique, TL)
+TECH_CLASS0(MotionStateCCFeatAttackTwice, MotionStateCCTechnique, TL)
+TECH_CLASS0(MotionStateCCFeatCombo, MotionStateCCTechnique, TL)
+TECH_CLASS(MotionStateCCFeatTransform, MotionStateCCTechnique, 0x3F8, TL)
+TECH_CLASS(MotionStateCCFeatRevertDisguise, MotionStateCCTechnique, 0x3F8, TL)
+TECH_CLASS0(MotionStateCCFeatConceal, MotionStateCCTechnique, TL)
+TECH_CLASS0(MotionStateCCFeatTeletransport, MotionStateCCTechnique, TL)
+TECH_CLASS(MotionStateCCFeatSearchTreasure, MotionStateCCTechnique, 0x3F8, TL)
+TECH_CLASS(MotionStateCCFeatField, MotionStateCCTechnique, 0x408, TL)
+TECH_INLINE0(MotionStateCCFeatExploitToRecover, MotionStateCCTechnique)
+TECH_CLASS0(MotionStateCCFeatExploitToRecoverLifePow, MotionStateCCTechnique, (CCreature* owner, int technique, const ActionTargetList* targets))
+TECH_CLASS0(MotionStateCCFeatExploitToRevival, MotionStateCCTechnique, (CCreature* owner, int technique, const ActionTargetList* targets))
+TECH_INLINE0(MotionStateCCFeatExchangeLife, MotionStateCCTechnique)
+TECH_INLINE0(MotionStateCCFeatColdBreathRemotely, MotionStateCCTechnique)
+TECH_CLASS0(MotionStateCCFeatZapWidely, MotionStateCCTechnique, TL)
+TECH_CLASS0(MotionStateCCFeatBarrage, MotionStateCCTechnique, TL)
+TECH_CLASS(MotionStateCCFeatSentinelBeam, MotionStateCCTechnique, 0x408, TL)
+TECH_CLASS(MotionStateCCFeatSentinelZapWidely, MotionStateCCTechnique, 0x3F8, TL)
+TECH_CLASS(MotionStateCCFeatSentinelFlash, MotionStateCCTechnique, 0x3F8, TL)
+TECH_CLASS(MotionStateCCFeatSpotRadiation, MotionStateCCTechnique, 0x3F8, TL)
+TECH_INLINE(MotionStateCCFeatThroughWall, MotionStateCCTechnique, 0x3F8)
+TECH_INLINE(MotionStateCCSpellDoppelganger, MotionStateCCTechnique, 0x400)
+TECH_INLINE(MotionStateCCFeatDivide, MotionStateCCTechniqueOpMsg, 0x484)
+TECH_CLASS0(MotionStateCCFeatRockstoneWidely, MotionStateCCTechnique, TL)
+TECH_INLINE0(MotionStateCCFeatSlashAround, MotionStateCCTechnique)
+TECH_INLINE0(MotionStateCCFeatEarthquake, MotionStateCCTechnique)
+TECH_INLINE(MotionStateCCFeatHighJumpKick, MotionStateCCTechnique, 0x40C)
+TECH_INLINE(MotionStateCCFeatWarp, MotionStateCCTechnique, 0x404)
+TECH_INLINE0(MotionStateCCFeatRedirectCreature, MotionStateCCTechnique)
+
+class MotionStateCCDevilTransform : public MotionStateCCreature {
+public:
+    MotionStateCCDevilTransform(s8 toDevil);
+    u8 unk4[4];
+};
+
+// A shot: its effect, then how it hits.
+struct TechShotSpec {
+    EffectSpec mSpec;
+    int mShotA;
+    int mDelay;
+};
+class MotionStateCCTechShot : public MotionStateCCTechnique {
+public:
+    MotionStateCCTechShot(int technique, const ActionTargetList* targets, const TechShotSpec& spec)
+        : MotionStateCCTechnique(technique, targets) {
+        mShot = spec;
+    }
+    virtual int GetId();
+    TechShotSpec mShot;
+};
+
+struct TechBeamSpec {
+    EffectSpec mSpec;
+    int mBeamA;
+};
+class MotionStateCCTechBeam : public MotionStateCCTechniqueOpMsg {
+public:
+    MotionStateCCTechBeam(int technique, const ActionTargetList* targets, const TechBeamSpec& spec)
+        : MotionStateCCTechniqueOpMsg(technique, targets) {
+        mBeam = spec;
+    }
+    virtual int GetId();
+    TechBeamSpec mBeam;
+};
+
+#define CHANGE(expr) c->ChangeMotion(expr)
+
+// Doing a technique: its motion by technique.
+extern "C" void fn_3_220CC(CCreature* c, int technique, const ActionTargetList* targets) {
+    switch (technique) {
+    case 0x5:
+    case 0x6:
+    case 0x7:
+    case 0xA:
+    case 0xB:
+    case 0xA1:
+    case 0xA2:
+        c->mMotions.Change(new (c) MotionStateCCFeatHeal(technique, targets));
+        break;
+    case 0x8:
+    case 0x9:
+    case 0xB3:
+    case 0xB4:
+        c->mMotions.Change(new (c) MotionStateCCTechHealWidely(technique, targets));
+        break;
+    case 0xBA:
+    case 0xBB:
+    case 0xBC:
+    case 0xBD:
+    case 0xBE:
+    case 0xF2:
+    case 0xF3:
+        CHANGE(new (c) MotionStateCCSpellLightning(technique, targets));
+        break;
+    case 0x97:
+    case 0x98:
+    case 0x99:
+        MotionStateCCSpellLightning::Strike(c, technique, (ActionTargetArray*)targets);
+        break;
+    case 0x9C:
+        MotionStateCCAction::ApplyDefault(c, (ActionTargetArray*)targets);
+        break;
+    case 0x9A:
+    case 0x9B:
+        MotionStateCCFeatHeal::HealNow(c, (ActionTargetList*)targets);
+        break;
+    case 0xB5:
+    case 0xB6:
+    case 0xB7:
+    case 0xB8:
+    case 0xB9:
+    case 0xF1:
+        CHANGE(new (c) MotionStateCCSpellFire(technique, targets));
+        break;
+    case 0xC1:
+    case 0xC2:
+    case 0xC3:
+    case 0xF4:
+        CHANGE(new (c) MotionStateCCSpellBlast(technique, targets));
+        break;
+    case 0xC4:
+        CHANGE(new (c) MotionStateCCSpellFrost(technique, targets));
+        break;
+    case 0xE2:
+        CHANGE(new (c) MotionStateCCSpellPlasmaDash(technique, targets));
+        break;
+    case 0xF0:
+        CHANGE(new (c) MotionStateCCSpellDevilCurse(technique, targets));
+        break;
+    case 0x1D:
+        CHANGE(new (c) MotionStateCCFeatBlowAround(technique, targets));
+        break;
+    case 0xC9:
+    case 0xCA:
+    case 0xCB:
+    case 0xCC:
+        CHANGE(new (c) MotionStateCCSpellAbsorb(technique, targets));
+        break;
+    case 0xD1:
+    case 0xD3:
+    case 0xD5:
+    case 0xD8:
+    case 0xD9:
+    case 0xDB:
+        CHANGE(new (c) MotionStateCCSpellWideDefault(technique, targets));
+        break;
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    case 0x17:
+    case 0xA3:
+        CHANGE(new (c) MotionStateCCFeatBlock(technique, targets));
+        break;
+    case 0x18:
+        CHANGE(new (c) MotionStateCCFeatPenetrateGuardAttack(c, targets));
+        break;
+    case 0x28:
+        CHANGE(new (c) MotionStateCCFeatUnfailingAttack(c, targets));
+        break;
+    case 0x2A:
+    case 0xAA:
+        CHANGE(new (c) MotionStateCCFeatRemoteAttack(technique, targets));
+        break;
+    case 0x61:
+        CHANGE(new (c) MotionStateCCFeatAttackTwice(technique, targets));
+        break;
+    case 0x62:
+    case 0x63:
+    case 0x64:
+        CHANGE(new (c) MotionStateCCFeatCombo(technique, targets));
+        break;
+    case 0x37:
+    case 0x38:
+    case 0x39:
+    case 0x3A:
+    case 0x3B:
+    case 0x3C:
+    case 0x3D:
+    case 0x3E:
+        CHANGE(new (c) MotionStateCCFeatTransform(technique, targets));
+        break;
+    case 0x3F:
+    case 0x40:
+        CHANGE(new (c) MotionStateCCFeatRevertDisguise(technique, targets));
+        break;
+    case 0x42:
+        CHANGE(new (c) MotionStateCCFeatConceal(technique, targets));
+        break;
+    case 0x20:
+        CHANGE(new (c) MotionStateCCFeatTeletransport(technique, targets));
+        break;
+    case 0x22:
+        CHANGE(new (c) MotionStateCCFeatSearchTreasure(technique, targets));
+        break;
+    case 0x2B:
+    case 0x2C:
+    case 0x2D:
+    case 0x2E:
+    case 0x2F:
+    case 0x30:
+    case 0x9E:
+        CHANGE(new (c) MotionStateCCFeatField(technique, targets));
+        break;
+    case 0x32:
+        CHANGE(new (c) MotionStateCCFeatExploitToRecover(technique, targets));
+        break;
+    case 0x33:
+        CHANGE(new (c) MotionStateCCFeatExploitToRecoverLifePow(c, technique, targets));
+        break;
+    case 0x34:
+    case 0xA0:
+        CHANGE(new (c) MotionStateCCFeatExploitToRevival(c, technique, targets));
+        break;
+    case 0x35:
+        {
+            TechShotSpec spec = {{0x653, 0, -1, 1.0f, 9, 0, 1, 3, 0, 0}, 4, 10};
+            CHANGE(new (c) MotionStateCCTechShot(technique, targets, spec));
+        }
+        break;
+    case 0x36:
+        {
+            TechShotSpec spec = {{0x651, 0, -1, 1.0f, 9, 0, 1, 5, 0, 0}, 4, 10};
+            CHANGE(new (c) MotionStateCCTechShot(technique, targets, spec));
+        }
+        break;
+    case 0x8F:
+        CHANGE(new (c) MotionStateCCFeatExchangeLife(technique, targets));
+        break;
+    case 0x5C:
+    case 0x65:
+    case 0x66:
+    case 0x67:
+    case 0x68:
+        {
+            TechBeamSpec spec = {{0x58D, 0, 10, 1.0f, 9, 2, 1, 6, 0, 0}, 4};
+            switch (technique) {
+            case 0x65:
+                spec.mSpec.mVariant = 2;
+                spec.mSpec.unk6 = 13;
+                break;
+            case 0x66:
+                spec.mSpec.mVariant = 5;
+                spec.mSpec.unk6 = 13;
+                break;
+            case 0x67:
+                spec.mSpec.mVariant = 0;
+                spec.mSpec.unk6 = 13;
+                break;
+            case 0x68:
+                spec.mSpec.mVariant = 1;
+                spec.mSpec.unk6 = 13;
+                break;
+            }
+            CHANGE(new (c) MotionStateCCTechBeam(technique, targets, spec));
+        }
+        break;
+    case 0x1F:
+    case 0x27:
+    case 0x45:
+    case 0x46:
+    case 0x47:
+    case 0x48:
+    case 0x49:
+    case 0x4A:
+    case 0x4B:
+    case 0x4C:
+    case 0x4D:
+    case 0x4E:
+    case 0x4F:
+    case 0x50:
+    case 0x52:
+    case 0x53:
+    case 0x54:
+    case 0x56:
+    case 0x57:
+    case 0x58:
+    case 0x5A:
+    case 0x5B:
+    case 0x5E:
+    case 0x5F:
+    case 0x60:
+    case 0x69:
+    case 0x6A:
+    case 0x6B:
+    case 0x6C:
+    case 0x6D:
+    case 0x6E:
+    case 0x6F:
+    case 0x70:
+    case 0x72:
+    case 0x73:
+    case 0x74:
+    case 0x75:
+    case 0x76:
+    case 0x77:
+    case 0x78:
+    case 0x79:
+    case 0x7A:
+    case 0x7B:
+    case 0x7C:
+    case 0x7D:
+    case 0x7E:
+    case 0x7F:
+    case 0x80:
+    case 0x81:
+    case 0x82:
+    case 0x89:
+    case 0x90:
+        CHANGE(new (c) MotionStateCCTechniqueOpMsg(technique, targets));
+        break;
+    case 0x59:
+        CHANGE(new (c) MotionStateCCFeatColdBreathRemotely(technique, targets));
+        break;
+    case 0x83:
+        CHANGE(new (c) MotionStateCCFeatZapWidely(technique, targets));
+        break;
+    case 0x84:
+        CHANGE(new (c) MotionStateCCFeatBarrage(technique, targets));
+        break;
+    case 0x85:
+        CHANGE(new (c) MotionStateCCFeatSentinelBeam(technique, targets));
+        break;
+    case 0x86:
+        CHANGE(new (c) MotionStateCCFeatSentinelZapWidely(technique, targets));
+        break;
+    case 0x87:
+        CHANGE(new (c) MotionStateCCFeatSentinelFlash(technique, targets));
+        break;
+    case 0x88:
+        CHANGE(new (c) MotionStateCCFeatSpotRadiation(technique, targets));
+        break;
+    case 0x5D:
+        CHANGE(new (c) MotionStateCCFeatThroughWall(technique, targets));
+        break;
+    case 0xEE:
+    case 0xEF:
+        CHANGE(new (c) MotionStateCCSpellDoppelganger(technique, targets));
+        break;
+    case 0x8E:
+        CHANGE(new (c) MotionStateCCFeatDivide(technique, targets));
+        break;
+    case 0x8C:
+    case 0x8D:
+        CHANGE(new (c) MotionStateCCFeatRockstoneWidely(technique, targets));
+        break;
+    case 0x29:
+    case 0xAF:
+        CHANGE(new (c) MotionStateCCFeatSlashAround(technique, targets));
+        break;
+    case 0x91:
+        CHANGE(new (c) MotionStateCCFeatEarthquake(technique, targets));
+        break;
+    case 0x92:
+        CHANGE(new (c) MotionStateCCFeatHighJumpKick(technique, targets));
+        break;
+    case 0x95:
+        CHANGE(new (c) MotionStateCCFeatWarp(technique, targets));
+        break;
+    case 0x94:
+        CHANGE(new (c) MotionStateCCFeatRedirectCreature(technique, targets));
+        break;
+    case 0x93:
+        CHANGE(new (c) MotionStateCCDevilTransform(1));
+        break;
+    case 0x71:
+        break;
+    default:
+        CHANGE(new (c) MotionStateCCTechnique(technique, targets));
+        break;
+    }
+}
