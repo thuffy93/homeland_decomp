@@ -465,3 +465,5 @@ void Zone1366F8() {
 }
 
 #include "shared/ZoneApi132450.hand.inc"
+
+#include "shared/ZoneApi132450.m2c.inc"

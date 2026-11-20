@@ -137,7 +137,7 @@ def m2c(asm, fn):
 
 
 def norm_type(t):
-    t = t.strip()
+    t = re.sub(r'\w+(?:::\w+)+', 'void', t.strip())
     words = re.findall(r'[A-Za-z_]\w*', t)
     for w in words:
         if w not in KNOWN_TYPES:
@@ -255,7 +255,7 @@ def transform(text, mod):
                 if len(mtypes) != len(args):
                     mtypes = ['int'] * len(args)
                 row = [f'{ca:08X}', f'{sa:08X}', norm_type(prt) if 'M2C_UNK' not in prt else 'int', ','.join(mtypes) or 'void']
-                if 'void' in mtypes or row[2] == 'void' and False:
+                if 'void' in mtypes or any('(' in t for t in mtypes + [row[2]]):
                     raise Fail('struct param ' + name)
                 newrows[ca] = row
             ptypes = [] if row[3] == 'void' else row[3].split(',')
