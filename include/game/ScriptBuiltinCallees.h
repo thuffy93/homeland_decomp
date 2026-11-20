@@ -60,6 +60,10 @@ void* __ct__8KindIterFPviii(void*, void*, int, int, int);
 #define SBC_B808 __ct__8KindIterFPviii
 int Next__8KindIterFv(void*);
 #define SBC_B858 Next__8KindIterFv
+void* __ct__11ObjectRangeFP6Camera(void*, void*);
+#define SBC_B914 __ct__11ObjectRangeFP6Camera
+int Next__11ObjectRangeFv(void*);
+#define SBC_B954 Next__11ObjectRangeFv
 u16 fn_4_A940(void);
 #define SBC_BD80 fn_4_A940
 s16 fn_4_ADDC(int);
@@ -70,6 +74,8 @@ extern int lbl_4_data_BC78;
 #define SBD_C3F8 lbl_4_data_BC78
 void* __ct__8CellIterFPvii(void*, void*, int, int);
 #define SBC_C77C __ct__8CellIterFPvii
+int Next__8CellIterFv(void*);
+#define SBC_C800 Next__8CellIterFv
 void* __ct__8PoolIterFPviii(void*, void*, int, int, int);
 #define SBC_C880 __ct__8PoolIterFPviii
 int Next__8PoolIterFv(void*);
@@ -504,6 +510,8 @@ int fn_4_58370(int, int);
 #define SBC_101B6C fn_4_58370
 u8 WorldQuery2__Fv(void);
 #define SBC_10225C WorldQuery2__Fv
+int fn_4_59874(int*, void*, u32, int, void*);
+#define SBC_10300C fn_4_59874
 int fn_4_59B1C(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 fn_4_59B1C
 void fn_4_59D50(void*, void*, int, int, int, f32, f32);
@@ -612,12 +620,18 @@ int fn_4_5D16C(int, u16, u16);
 #define SBC_106324 fn_4_5D16C
 int fn_4_5D2D4(int, u16, f32);
 #define SBC_106474 fn_4_5D2D4
-int fn_4_5DB0C(int);
-#define SBC_106D88 fn_4_5DB0C
+int fn_4_5D844(void*);
+#define SBC_106AE8 fn_4_5D844
+int Host106D88__FPv(int);
+#define SBC_106D88 Host106D88__FPv
 int fn_4_5DB38(int, int, int);
 #define SBC_106DB4 fn_4_5DB38
+int fn_4_5DCB8(void*);
+#define SBC_106F34 fn_4_5DCB8
 void* fn_4_5F920(void);
 #define SBC_108964 fn_4_5F920
+int fn_4_600C8(void*);
+#define SBC_1090C0 fn_4_600C8
 int fn_4_601DC(int, int, int, int);
 #define SBC_1091D4 fn_4_601DC
 int fn_4_604F4(int, int, int, int, u8, u16);
@@ -694,6 +708,10 @@ int Suspend__9ScriptObjFv(int);
 #define SBC_11ACFC Suspend__9ScriptObjFv
 int Sleep__9ScriptObjFf(int, f32);
 #define SBC_11AD0C Sleep__9ScriptObjFf
+int ScriptObjStart__FP9ScriptObj(void*);
+#define SBC_11AD3C ScriptObjStart__FP9ScriptObj
+int ScriptObjStop__FP9ScriptObj(void*);
+#define SBC_11CE28 ScriptObjStop__FP9ScriptObj
 int GetScriptSlot__FP12ScriptObjecti(void*, int);
 #define SBC_11E80C GetScriptSlot__FP12ScriptObjecti
 int WorldLookup__FPv(int);
@@ -706,6 +724,8 @@ int ToInt__11ScriptValueCFv(void*);
 #define SBC_120508 ToInt__11ScriptValueCFv
 s8* ScriptValueText__FP11ScriptValue(void*);
 #define SBC_1205BC ScriptValueText__FP11ScriptValue
+int ScriptValueString__FPC11ScriptValuePv(void*, void*);
+#define SBC_1206C4 ScriptValueString__FPC11ScriptValuePv
 int ScriptRawOf__FPv(void*);
 #define SBC_12074C ScriptRawOf__FPv
 int fn_4_C5CEC(int);
@@ -2695,6 +2715,10 @@ void* __ct__8KindIterFPviii(void*, void*, int, int, int);
 #define SBC_B808 __ct__8KindIterFPviii
 int Next__8KindIterFv(void*);
 #define SBC_B858 Next__8KindIterFv
+void* __ct__11ObjectRangeFP6Camera(void*, void*);
+#define SBC_B914 __ct__11ObjectRangeFP6Camera
+int Next__11ObjectRangeFv(void*);
+#define SBC_B954 Next__11ObjectRangeFv
 u16 fn_2_BD80(void);
 #define SBC_BD80 fn_2_BD80
 s16 fn_2_C21C(int);
@@ -2705,6 +2729,8 @@ extern int gModelInfo;
 #define SBD_C3F8 gModelInfo
 void* __ct__8CellIterFPvii(void*, void*, int, int);
 #define SBC_C77C __ct__8CellIterFPvii
+int Next__8CellIterFv(void*);
+#define SBC_C800 Next__8CellIterFv
 void* __ct__8PoolIterFPviii(void*, void*, int, int, int);
 #define SBC_C880 __ct__8PoolIterFPviii
 int Next__8PoolIterFv(void*);
@@ -3139,6 +3165,8 @@ int fn_2_101B6C(int, int);
 #define SBC_101B6C fn_2_101B6C
 u8 WorldQuery2__Fv(void);
 #define SBC_10225C WorldQuery2__Fv
+int fn_2_10300C(int*, void*, u32, int, void*);
+#define SBC_10300C fn_2_10300C
 int fn_2_1032B4(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 fn_2_1032B4
 void fn_2_1034E8(void*, void*, int, int, int, f32, f32);
@@ -3247,12 +3275,18 @@ int fn_2_106324(int, u16, u16);
 #define SBC_106324 fn_2_106324
 int fn_2_106474(int, u16, f32);
 #define SBC_106474 fn_2_106474
-int fn_2_106D88(int);
-#define SBC_106D88 fn_2_106D88
+int fn_2_106AE8(void*);
+#define SBC_106AE8 fn_2_106AE8
+int Host106D88__FPv(int);
+#define SBC_106D88 Host106D88__FPv
 int fn_2_106DB4(int, int, int);
 #define SBC_106DB4 fn_2_106DB4
+int fn_2_106F34(void*);
+#define SBC_106F34 fn_2_106F34
 void* fn_2_108964(void);
 #define SBC_108964 fn_2_108964
+int fn_2_1090C0(void*);
+#define SBC_1090C0 fn_2_1090C0
 int fn_2_1091D4(int, int, int, int);
 #define SBC_1091D4 fn_2_1091D4
 int fn_2_1094D4(int, int, int, int, u8, u16);
@@ -3329,6 +3363,10 @@ int Suspend__9ScriptObjFv(int);
 #define SBC_11ACFC Suspend__9ScriptObjFv
 int Sleep__9ScriptObjFf(int, f32);
 #define SBC_11AD0C Sleep__9ScriptObjFf
+int ScriptObjStart__FP9ScriptObj(void*);
+#define SBC_11AD3C ScriptObjStart__FP9ScriptObj
+int ScriptObjStop__FP9ScriptObj(void*);
+#define SBC_11CE28 ScriptObjStop__FP9ScriptObj
 int GetScriptSlot__FP12ScriptObjecti(void*, int);
 #define SBC_11E80C GetScriptSlot__FP12ScriptObjecti
 int WorldLookup__FPv(int);
@@ -3341,6 +3379,8 @@ int ToInt__11ScriptValueCFv(void*);
 #define SBC_120508 ToInt__11ScriptValueCFv
 s8* ScriptValueText__FP11ScriptValue(void*);
 #define SBC_1205BC ScriptValueText__FP11ScriptValue
+int ScriptValueString__FPC11ScriptValuePv(void*, void*);
+#define SBC_1206C4 ScriptValueString__FPC11ScriptValuePv
 int ScriptRawOf__FPv(void*);
 #define SBC_12074C ScriptRawOf__FPv
 int fn_2_131B6C(int);
