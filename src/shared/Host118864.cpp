@@ -11,6 +11,7 @@
 // defined yet (functions reach them by name; the float literals differ).
 #include "types.h"
 #include "game/common.h"
+#include "game/TeamPool.h"
 #include "game/ScriptBuiltinCallees.h"
 
 // main.dol: reads size bytes from a stream (declared through its alone
@@ -173,23 +174,6 @@ struct Door {
     u16 mClosed;
 };
 
-// A 12-byte slot with its own constructor and destructor; a 13-slot holder
-// is destroyed by the deleting destructor below.
-struct CaptureSlot {
-    CaptureSlot();
-    ~CaptureSlot();
-
-    int m0;
-    u8 m4;
-    u8 unk5[7];
-};
-
-struct CaptureSlots {
-    ~CaptureSlots();
-
-    int m0;
-    CaptureSlot mSlots[13];
-};
 
 extern const int sCaptureZones[10];      // capture zone ids
 extern const HostEntry sCaptureSettings[3];
@@ -257,15 +241,16 @@ static BitSet<12> sDoorBits;     // the 12 doors' open bits
 int gHostValue;                  // the current capture setting (0-2)
 s8 gCaptureWaiting;              // waiting for onJailbreakCaptureMain
 
-CaptureSlots::~CaptureSlots() {}
+// The team pool's destructor and its nodes' (game/TeamPool.h).
+TeamPool::~TeamPool() {}
 
-CaptureSlot::~CaptureSlot() {
-    m4 = 0;
-    m0 = 0;
+TeamNode::~TeamNode() {
+    mUsed = 0;
+    mNext = 0;
 }
 
-CaptureSlot::CaptureSlot() {
-    m4 = 0;
+TeamNode::TeamNode() {
+    mUsed = 0;
 }
 
 void WorldCallA(void* a) {

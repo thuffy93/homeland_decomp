@@ -8,108 +8,17 @@
 // stream read/write) are not written yet.
 #include "types.h"
 #include "game/HostRodata.h"
+#include "game/common.h"
+#include "game/TeamPool.h"
 #define SBD_DECLARE
 #include "game/ScriptBuiltinCallees.h"
 
-#define HANG() while (true) {}
 
 #ifdef MODULE_SERVER
 #define PLAYER_MAX 0x23
 #else
 #define PLAYER_MAX 0x12
 #endif
-
-// A team's settings (a pool node's bytes 5-8).
-struct TeamInfo {
-    s8 mLeader;   // -2: absent, -1: invalid
-    s8 mLevel;
-    s8 mFirst;    // its first member in sTeamMembers
-    s8 mCount;
-};
-
-// A pool node (12 bytes; constructor and destructor in unk_118864.cpp).
-struct TeamNode {
-    TeamNode* mNext;
-    s8 mUsed;
-    TeamInfo mInfo;
-    u8 unk9[3];
-};
-
-struct TeamPool;
-
-// A list position: the pool and a node (0: the end).
-struct TeamIter {
-    TeamIter(TeamPool* pool, TeamNode* node) {
-        mPool = pool;
-        mNode = node;
-    }
-
-    TeamPool* mPool;
-    TeamNode* mNode;
-};
-
-struct TeamPool {
-    u32 Count() {
-        u32 n = 0;
-        for (TeamNode* t = mHead; t != 0;) {
-            if (t != 0) {
-                t = t->mNext;
-            }
-            n++;
-        }
-        return n;
-    }
-    TeamNode* Alloc() {
-        TeamNode* n = mNodes;
-        for (int i = 0; i < 13; i++, n++) {
-            if (n->mUsed == 0) {
-                return n;
-            }
-        }
-        return 0;
-    }
-    TeamIter End() { return TeamIter(this, 0); }
-    // Links a new node in before pos; returns it (0: the pool is full).
-    TeamNode* Insert(TeamIter pos, s8 level, s8 first, s8 count) {
-        TeamNode** link = &mHead;
-        while (true) {
-            if (*link == pos.mNode) {
-                TeamNode* n = Alloc();
-                if (n != 0) {
-                    n->mUsed = 1;
-                    n->mInfo.mLeader = -2;
-                    n->mInfo.mLevel = level;
-                    n->mInfo.mFirst = first;
-                    n->mInfo.mCount = count;
-                    n->mNext = *link;
-                    *link = n;
-                }
-                return n;
-            }
-            if (*link == 0) {
-                return 0;
-            }
-            link = &(*link)->mNext;
-        }
-    }
-
-    TeamNode* mHead;
-    TeamNode mNodes[13];
-};
-
-struct TeamMembers {
-    int IndexOf(s16 id) {
-        for (int i = 0; i < mCount; i++) {
-            if (mIds[i] == id) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    int mCount;
-    s16 mIds[58];
-};
 
 // A list position handed to the script builtins (TeamScript144AD0.cpp).
 struct MemberList {
@@ -168,12 +77,15 @@ struct TeamPlayer {
 struct Random;
 extern Random lbl_801ACAA4; // the game's random generator (main.dol)
 
-extern TeamPool sTeams;
-extern TeamMembers sTeamMembers;
 struct TeamBasePos {
     s16 mZone;
     u16 mPoint;
 };
+// This unit's .bss after game/common.h's statics and the REL prefix block
+// (the pool's destructor record comes before it).
+static TeamPool sTeams;
+static TeamMembers sTeamMembers;
+
 // The default teams: each one's level and members.
 static const s8 sDefaultLevels[13] = {3, 2, 3, 3, 4, 4, 4, 5, 5, 6, 5, 7, 5};
 static const s16 sDefaultTeam0[2] = {22, 23};
@@ -198,7 +110,6 @@ static const TeamBasePos sTeamBases[13] = {
 };
 int TeamCall1175A0(s8 leader);
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
 
 TeamInfo* GetTeam(s8 team);
 int TeamCall117150();
@@ -479,16 +390,17 @@ int TeamCall117194(s8 level, s8 count, s8* members) {
     if (level < 2) {
         HANG();
     }
-    s8 first = sTeamMembers.mCount;
-    sTeams.Insert(sTeams.End(), level, first, count);
+    TeamInfo info;
+    info.mLeader = -2;
+    info.mLevel = level;
+    info.mFirst = sTeamMembers.mCount;
+    info.mCount = count;
+    sTeams.Insert(sTeams.End(), info);
     if (count + sTeamMembers.mCount >= 50) {
         HANG();
     }
     for (int i = 0; i < count; i++) {
-        sTeamMembers.mIds[sTeamMembers.mCount++] = ((s16*)members)[i];
-        if (sTeamMembers.mCount > 50) {
-            HANG();
-        }
+        sTeamMembers.Add(((s16*)members)[i]);
     }
 }
 
@@ -506,4 +418,30 @@ int TeamCall116EE4() {
     TeamCall117194(sDefaultLevels[10], 2, (s8*)sDefaultTeam10);
     TeamCall117194(sDefaultLevels[11], 3, (s8*)sDefaultTeam11);
     TeamCall117194(sDefaultLevels[12], 3, (s8*)sDefaultTeam12);
+}
+
+class mpsStream {
+public:
+    void ReadS8(s8* out);
+    void ReadU16(u16* out);
+};
+
+void ReadTeams(mpsStream* s) {
+    for (int i = 0; i < 13; i++) {
+        TeamInfo info;
+        s->ReadS8(&info.mLeader);
+        s->ReadS8(&info.mLevel);
+        s->ReadS8(&info.mFirst);
+        s->ReadS8(&info.mCount);
+        if (info.mCount != 0) {
+            sTeams.Insert(sTeams.End(), info);
+        }
+    }
+    for (int j = 0; j < 50; j++) {
+        s16 id;
+        s->ReadU16((u16*)&id);
+        if (id != -1) {
+            sTeamMembers.Add(id);
+        }
+    }
 }
