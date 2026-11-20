@@ -312,6 +312,8 @@ public:
     void Set(const void* message);
     void Say(const void* name); // fn_3_B634 (placeholder)
     void Clear();               // fn_3_8CAC (placeholder)
+    void ClearIcon();           // fn_3_AAA0 (placeholder)
+    void AddIcon(u16 id);       // fn_3_A660 (placeholder)
 
     /* 0x000 */ u8 unk0[0x100];
     /* 0x100 */ int unk100;
@@ -505,6 +507,7 @@ public:
     // Stats (Creature_2.cpp; placeholders). The Base* getters exclude
     // equipment and effects.
     int GetMaxHp();          // fn_3_85544
+    void ApplyStats(int a, int b, s16 c); // fn_3_85EF8 (placeholder)
     int GetMaxPower();       // fn_3_85FC4
     int GetForce();           // fn_3_85740
     int GetAgility();         // fn_3_857F8
@@ -595,9 +598,9 @@ public:
     virtual u8 CanConnect() { return 0; } // slot 0x80 (placeholder); inline, as IsAlly
     virtual struct Camera* GetCamera(); // slot 0x84 (placeholder)
     virtual struct FlagAndValue* V88(); // a charge (placeholder)
-    virtual int V8C();
+    virtual struct FlagAndValue* V8C(); // players: the same charge as V88 (placeholder)
     virtual void V90();
-    virtual void V94();
+    virtual void SetStats(int a, int b, s16 c) ; // slot 0x94 (placeholder)
     virtual void V98();
     virtual void SetControl(int a, int b, int c, int d); // slot 0x9C (placeholder)
     virtual u8 VA0();
@@ -608,7 +611,7 @@ public:
     virtual void VB4();
     virtual class SlotArray3* VB8(); // the equipment slots (players only; placeholder)
     virtual void VBC();
-    virtual void VC0();
+    virtual u8 VC0(); // players: whether holding a monster (placeholder)
     virtual void VC4();
     virtual void VC8();
     virtual u8 VCC(); // how far it is from the camera's view (0-3, placeholder)
@@ -649,7 +652,7 @@ public:
     /* 0x385 */ s8 m385; // placeholder
     /* 0x386 */ u8 unk386[0x12];
     /* 0x398 */ CreatureMotionMachine mMotions;
-    /* 0x3AC */ u8 unk3AC[4];
+    /* 0x3AC */ void* m3AC; // placeholder
     /* 0x3B0 */ MotionStateCCreature* mReflect; // field reflect running beside the motions (placeholder)
     /* 0x3B4 */ u8 unk3B4[4];
 };

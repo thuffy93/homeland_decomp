@@ -103,8 +103,15 @@ public:
     ~CPlayer() {}
     static void* operator new(unsigned long size); // fn_3_33CAC: from the object table
 
-    void SetStats(int a, int b, s16 c); // fn_3_33D94 (placeholder)
     virtual void VDC();                 // fn_3_33CF8
+
+    // Inline overrides; their weak copies landed in other units.
+    virtual u8 CanConnect() { return 1; }
+    virtual FlagAndValue* V88() { return (FlagAndValue*)&m400; }
+    virtual FlagAndValue* V8C() { return (FlagAndValue*)&m400; }
+    virtual u8 VC0() { return mWarn != 0; }
+    virtual void SetStats(int a, int b, s16 c); // fn_3_33D94
+    virtual void VB0(const Vec2* to);           // EscapeTo (fn_3_351B0)
 
     // CCreature overrides (CPlayer.cpp).
     virtual u8 V58(class Camera* camera, const Vec2* to); // fn_3_33DF0
@@ -117,18 +124,18 @@ public:
     virtual void VBC();                      // fn_3_35458
     virtual u8 VCC();                        // fn_3_359CC
 
-    virtual void VE0(CCreature* monster); // a monster starts binding it
-    virtual void VE4(CCreature* monster); // and stops
+    virtual void VE0(CCreature* monster) {} // a monster starts binding it
+    virtual void VE4(CCreature* monster) {} // and stops
     virtual void VE8(CCreature* monster);
     virtual void VEC(CCreature* monster);
-    virtual void VF0();
+    virtual void VF0(CCreature* monster); // BindMonster (fn_3_349D4): a monster binds it
     virtual void VF4();
-    virtual void VF8();
+    virtual void VF8() {}
     virtual void VFC(const f32* angle); // starts holding a monster
-    virtual void V100();
-    virtual void V104();
-    virtual void V108();
-    virtual void V10C();
+    virtual void V100(int reason);      // EndHold (fn_3_35584): lets go
+    virtual void V104() {}
+    virtual void V108();                // fn_3_35A74
+    virtual void V10C();                // fn_3_35A78
 
     /* 0x3B8 */ BindList mBinders; // the creatures binding this player
     /* 0x3FC */ s16 mWarnTimer; // placeholder
@@ -137,6 +144,28 @@ public:
     /* 0x400 */ u8 m400;        // placeholder
     /* 0x401 */ u8 unk401;
     /* 0x402 */ s16 m402;       // placeholder
+};
+
+// A set of technique IDs (unk_08BD24). Placeholder names.
+struct TechSet {
+    u8 Add(int count, const u8* ids);    // fn_3_8BDC4
+    u8 Remove(int count, const u8* ids); // fn_3_8BE58
+    void Refresh();                      // fn_3_8C1C4
+    TechSet& operator=(const TechSet& other) {
+        if (this != &other) {
+            *(Data*)this = *(const Data*)&other;
+            mCount = other.mCount;
+            Refresh();
+        }
+        return *this;
+    }
+
+    struct Data {
+        u8 mBytes[0x2E];
+    };
+    /* 0x00 */ u8 mIds[0x2E];
+    /* 0x30 */ int mCount;
+    /* 0x34 */ u8 unk34[4];
 };
 
 struct MenuPoint;
@@ -208,23 +237,20 @@ public:
     void SetInputMode(u8 mode); // fn_3_1C400 (placeholder)
 
     // CCreature and CPlayer overrides (CControllablePlayer.cpp).
-    virtual u8 CanConnect();                         // fn_3_1F1E8
     virtual void V90();                              // fn_3_1AA94
-    virtual void V94();                              // fn_3_1ACC0
+    virtual void SetStats(int a, int b, s16 c);      // fn_3_1ACC0
     virtual void SetControl(int a, int b, int c, int d); // fn_3_1ADB0
     virtual void VA8();                              // fn_3_1C0EC
     virtual void VAC();                              // fn_3_1C1A8
     virtual void VB0(const Vec2* to);                // fn_3_1C05C
-    virtual void VC0();                              // fn_3_1E8C0
     virtual void VD4();                              // fn_3_1DD68
     virtual void VD8();                              // fn_3_1DDEC
     virtual void VDC();                              // fn_3_1C410
     virtual void VE0(CCreature* monster);            // fn_3_1B708
     virtual void VE4(CCreature* monster);            // fn_3_1B70C
-    virtual void VF0();                              // fn_3_1BD08
+    virtual void VF0(CCreature* monster);            // fn_3_1BD08
     virtual void VF8();                              // fn_3_1BF00
-    virtual void V100();                             // fn_3_1DE30
-    virtual void V104();                             // fn_3_1F1F0
+    virtual void V100(int reason);                   // fn_3_1DE30
     virtual void V108();                             // fn_3_1E604
     virtual void V10C();                             // fn_3_1E6A4
 
@@ -258,7 +284,10 @@ public:
     /* 0x42E */ u16 mTarget42E; // 0xFFFF: none
     /* 0x430 */ u8 unk430[0x13];
     /* 0x443 */ u8 mWarping;
-    /* 0x444 */ u8 unk444[0x2A4];
+    /* 0x444 */ u8 unk444[4];
+    /* 0x448 */ struct TechSet mTechs;      // the techniques known
+    /* 0x480 */ struct TechSet mTechsShown; // a copy for the menus
+    /* 0x4B8 */ u8 unk4B8[0x6E8 - 0x4B8];
     /* 0x6E8 */ void* mMenu; // the menu system (main.dol), placeholder
 };
 

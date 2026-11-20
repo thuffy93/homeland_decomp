@@ -12,12 +12,12 @@ extern "C" {
 int fn_3_28C38();                 // the number of players (CMyPlayer.cpp)
 u8 fn_3_139D4(CameraField* field, f32 radius, const Vec3* to, void* at, int flags); // whether the ground is free
 void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y) (main.dol)
-void fn_3_85EF8(CCreature* creature, int a, int b, s16 c); // (CCreature.cpp)
 }
 extern "C" const char* const lbl_3_rodata_26978; // the warning text (placeholder)
 extern "C" const char* const lbl_3_rodata_26910; // the text shown when the player is freed (placeholder)
 extern "C" const u32 lbl_3_rodata_367D0;         // its colour (placeholder)
 extern const char* gMsgMonsterEscaped;
+const char* AbioName(int id); // a technique's name (CAbio.cpp)
 extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
 extern "C" void fn_3_203F0(CCreature* creature, int a); // (CCreature.cpp)
@@ -25,6 +25,11 @@ extern "C" {
 void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log (main.dol)
 extern void* lbl_804D6FB8;                            // the message log
 u8 fn_3_871F0(CCreature* creature, Camera* camera, const Vec2* pos, int level);
+void fn_3_3D8C0(void* motion);    // (placeholder)
+void fn_3_2070C(CCreature* creature); // (CCreature.cpp)
+void fn_3_176C0(CCreature* creature); // the camera follows the local player (placeholder)
+int sprintf(char* buf, const char* format, ...);
+extern const char* const lbl_3_rodata_26C90; // "learned %s" (placeholder)
 extern const char* const lbl_3_rodata_2697C;
 extern const char* const lbl_3_rodata_26980;
 extern const char* const lbl_3_rodata_26984;
@@ -214,7 +219,7 @@ void CPlayer::VDC() {
 }
 
 void CPlayer::SetStats(int a, int b, s16 c) {
-    fn_3_85EF8(this, a, b, c);
+    ApplyStats(a, b, c);
     if (c == -1) {
         mConditionMax = GetMaxHp();
         mPowerMax33A = GetMaxPower();
@@ -403,8 +408,9 @@ BindIter RemovePreBinder(CCreature* obj, BindIter it) {
 }
 
 // A monster binds the player.
-void BindMonster(CCreature* obj, CMonster* monster) {
-    CPlayer* player = (CPlayer*)obj;
+void CPlayer::VF0(CCreature* other) {
+    CPlayer* player = this;
+    CMonster* monster = (CMonster*)other;
     if (!monster) {
         while (true) {
         }
@@ -508,7 +514,7 @@ extern "C" void fn_3_34F54(CPlayer* player) {
                 BindEntry key = {0, 4};
                 key.mId = monster->mBeamNode;
                 player->mBinders.Remove(key);
-                player->VF0();
+                player->VF0(monster);
             }
         }
     }
@@ -525,11 +531,11 @@ void CPlayer::VA8() {
 }
 
 // Runs from a monster to to.
-void EscapeTo(CPlayer* player, const Vec2* to) {
+void CPlayer::VB0(const Vec2* to) {
     f32 angle;
-    fn_800087E0(&angle, &player->mPos, to);
-    player->mMover.Start(player, to, &angle, 1, 0, 0, 1.0f);
-    player->mFloatText.ShowColored(gMsgMonsterEscaped, gFloatTextColor);
+    fn_800087E0(&angle, &mPos, to);
+    mMover.Start(this, to, &angle, 1, 0, 0, 1.0f);
+    mFloatText.ShowColored(gMsgMonsterEscaped, gFloatTextColor);
 }
 
 u8 CPlayer::V70() {
@@ -600,7 +606,8 @@ void CPlayer::VFC(const f32* angle) {
 }
 
 // Lets go of a held monster, saying why.
-void EndHold(CPlayer* player, int reason) {
+void CPlayer::V100(int reason) {
+    CPlayer* player = this;
     player->mWarn = 0;
     ((AppearanceCPlayer*)player->mModel)->Release();
     switch (reason) {
@@ -677,4 +684,133 @@ u8 CPlayer::VCC() {
         level = 1;
     }
     return level;
+}
+
+void CPlayer::V108() {
+}
+
+void CPlayer::V10C() {
+    fn_3_3D8C0(m3AC);
+    mFlags21 &= ~0x10;
+    mFlags22 &= ~0x4;
+    mFlags21 &= ~0x20;
+}
+
+// Shows an icon over the player (0xFFFF: none).
+extern "C" void fn_3_35ACC(CCreature* player, u16 id) {
+    Balloon* balloon = player->GetBalloon();
+    if (id == 0xFFFF) {
+        balloon->ClearIcon();
+    } else {
+        balloon->AddIcon(id);
+    }
+}
+
+// Shows icons over the player, up to a zero.
+extern "C" void fn_3_35B14(CCreature* player, const u16* ids) {
+    Balloon* balloon = player->GetBalloon();
+    for (int i = 0; ids[i]; i++) {
+        if (ids[i] == 0xFFFF) {
+            balloon->ClearIcon();
+        } else {
+            balloon->AddIcon(ids[i]);
+        }
+    }
+}
+
+// The player's position (message 0x203).
+struct MsgPosition {
+    u8 unk0[4];
+    Vec2 mPos;
+    f32 mAngle;
+};
+extern "C" void fn_3_35B80(CPlayer* player, const MsgPosition* msg) {
+    player->mPos = msg->mPos;
+    if (!(player->mFlags23 & 0x10)) {
+        player->mFacing = msg->mAngle;
+    }
+    if (!(player->mFlags23 & 0x10)) {
+        player->mFacing2E8 = player->mFacing;
+    }
+    fn_3_2070C(player);
+    if (player->mType == 0x4011) {
+        f32 x = player->mPos.x;
+        f32 z = player->mPos.y;
+        AppearanceCCreature* model = player->mModel;
+        CameraFollow* follow = &gCamera.mFollow;
+        f32 ground = player->GroundHeight();
+        Vec3 pos = model->Position();
+        f32 y = pos.y - ground;
+        if (follow->mMode != 3) {
+            *(f32*)&follow->unkD8 = x;
+            follow->mGroundFallback = y;
+            *(f32*)&follow->unkE0 = z;
+        }
+        fn_3_176C0(player);
+    }
+}
+
+// A technique learned or forgotten (message 0x204).
+struct MsgTechnique {
+    u8 unk0[2];
+    s8 mForget;
+    u8 mId;
+};
+extern "C" void fn_3_35C84(CControllablePlayer* player, const MsgTechnique* msg) {
+    if (!msg->mForget) {
+        char buf[0x100];
+        sprintf(buf, lbl_3_rodata_26C90, AbioName(msg->mId));
+        player->mFloatText.unk90 = 0;
+        u32 color = gFloatTextColor;
+        player->mFloatText.Show(buf, &color);
+    }
+    bool local = false;
+    if (player->mType == 0x4011 || player->mType == 0x4012) {
+        local = true;
+    }
+    if (local) {
+        u8 id = msg->mId;
+        u8 ok;
+        if (msg->mForget) {
+            ok = player->mTechs.Remove(1, &id);
+        } else {
+            ok = player->mTechs.Add(1, &id);
+        }
+        player->mTechsShown = player->mTechs;
+        if (!ok) {
+            while (true) {
+            }
+        }
+    }
+}
+
+// Techniques learned or forgotten (message 0x205).
+struct MsgTechniques {
+    u8 unk0[2];
+    s8 mForget;
+    s8 mCount;
+    u8 mIds[0x2E];
+    s8 mAnnounce;
+};
+extern "C" void fn_3_35DCC(CControllablePlayer* player, const MsgTechniques* msg) {
+    if (msg->mAnnounce && !msg->mForget) {
+        FloatText* text = &player->mFloatText;
+        for (int i = 0; i < msg->mCount; i++) {
+            char buf[0x100];
+            sprintf(buf, lbl_3_rodata_26C90, AbioName(msg->mIds[i]));
+            text->ShowColored(buf, gFloatTextColor);
+        }
+    }
+    bool local = false;
+    if (player->mType == 0x4011 || player->mType == 0x4012) {
+        local = true;
+    }
+    if (local) {
+        if (msg->mForget) {
+            player->mTechs.Remove(msg->mCount, msg->mIds);
+        } else {
+            player->mTechs.Add(msg->mCount, msg->mIds);
+        }
+        player->mTechsShown = player->mTechs;
+    }
 }
