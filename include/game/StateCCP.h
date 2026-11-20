@@ -55,20 +55,28 @@ struct BindList {
     }
 };
 
-class CControllablePlayer : public CCreature {
+// A state handler whose state buffers live elsewhere; its data comes first,
+// the vtable at +0x10. Placeholder field names.
+template <class T>
+class TStateHandlerExtBuf {
 public:
-    void ReturnToNormal(); // back to StateCCPNormal (fn_3_1C1EC)
-    u8 CanStartTalk();     // CMyPlayer_2 fn_3_2D4D8
-    void StartTalk();      // opens the keyboard for a chat line (fn_3_2D510)
-    void CancelInput();    // fn_3_33EA4, in CPlayer.cpp (placeholder)
-    u8 IsBusy();           // fn_3_33F18, in CPlayer.cpp (placeholder)
-    u8 CanWalk();          // fn_3_1AE24 (placeholder)
-    int GetInputMode();    // fn_3_1C30C (placeholder)
-    void UseTechnique(int technique, const int* cls, CCreature* target, int arg); // fn_3_1DC68 (placeholder)
+    ~TStateHandlerExtBuf() {}
 
-    // Player virtuals after CCreature's (slots 0xE0-0x12C), plus the
-    // override of CCreature's pure VD0. Placeholders.
-    virtual int VD0();
+    /* 0x00 */ TState<T>* mState;
+    /* 0x04 */ T* mOwner;
+    /* 0x08 */ u8 unk8[5];
+    /* 0x0D */ s8 mNoExp; // CControllablePlayer+0x411 (placeholder)
+    /* 0x0E */ u8 unkE[2];
+    /* 0x10 */ // vtable
+    virtual TState<T>* Get() { return mState; }
+};
+
+// A player (CPlayer.cpp): the common base of the local and remote players.
+// Adds the virtual slots 0xE0-0x10C. Placeholder names.
+class CPlayer : public CCreature {
+public:
+    ~CPlayer() {}
+
     virtual void VE0();
     virtual void VE4();
     virtual void VE8(CCreature* monster);
@@ -81,6 +89,30 @@ public:
     virtual void V104();
     virtual void V108();
     virtual void V10C();
+};
+
+class CControllablePlayer : public CPlayer {
+public:
+    // Runs the player's action states (+0x404).
+    class ActionStateCCPHandler : public TStateHandlerExtBuf<CControllablePlayer> {
+    public:
+        virtual TState<CControllablePlayer>* Get(); // fn_3_1C364
+    };
+
+    ~CControllablePlayer() {}
+
+    void ReturnToNormal(); // back to StateCCPNormal (fn_3_1C1EC)
+    u8 CanStartTalk();     // CMyPlayer_2 fn_3_2D4D8
+    void StartTalk();      // opens the keyboard for a chat line (fn_3_2D510)
+    void CancelInput();    // fn_3_33EA4, in CPlayer.cpp (placeholder)
+    u8 IsBusy();           // fn_3_33F18, in CPlayer.cpp (placeholder)
+    u8 CanWalk();          // fn_3_1AE24 (placeholder)
+    int GetInputMode();    // fn_3_1C30C (placeholder)
+    void UseTechnique(int technique, const int* cls, CCreature* target, int arg); // fn_3_1DC68 (placeholder)
+
+    // The override of CCreature's pure VD0, then the controllable player's
+    // own virtuals (slots 0x110-0x130). Placeholders.
+    virtual int VD0();
     virtual struct PlayerData* GetData();                       // slot 0x110
     virtual void StartWalk();                                   // slot 0x114
     virtual void Walk(const Vec2* from, const Vec2* to, u8 a);  // slot 0x118
@@ -89,11 +121,11 @@ public:
     virtual void OpenMainMenu();                                // slot 0x124
     virtual void V128();
     virtual u8 IsActing();                                      // slot 0x12C
+    virtual void V130();
 
     /* 0x3B8 */ BindList mBinders; // the creatures binding this player
-    /* 0x3FC */ u8 unk3FC[0x15];
-    /* 0x411 */ s8 mNoExp; // placeholder
-    /* 0x412 */ u8 unk412[6];
+    /* 0x3FC */ u8 unk3FC[8];
+    /* 0x404 */ ActionStateCCPHandler mStates;
     /* 0x418 */ PlayerPad mPad;
     /* 0x420 */ u8 unk420[0xC];
     /* 0x42C */ u8 mWalkFlag;

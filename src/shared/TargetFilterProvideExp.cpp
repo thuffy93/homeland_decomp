@@ -29,7 +29,7 @@ void TargetFilterProvideExp::Collect(CCreature** out, TargetPredicate* predicate
         if (ControllerOf(c)->mType != 0x4013) {
             continue;
         }
-        if (((CControllablePlayer*)c)->mNoExp) {
+        if (((CControllablePlayer*)c)->mStates.mNoExp) {
             continue;
         }
         Add(out, c);
