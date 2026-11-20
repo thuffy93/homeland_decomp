@@ -74,6 +74,43 @@ void OSYieldThread();
 }
 
 void DeleteCreatures();
+void StopMotion(CPlayer* player); // (CPlayer.cpp)
+extern "C" {
+void fn_8001BFB8();                                         // (main.dol)
+void* fn_80017DDC(unsigned long size, void* buf, unsigned long cap); // placement new with a check (main.dol)
+void* memset(void* dst, int c, unsigned long n);
+}
+// The creatures kept across a zone change (CZone.cpp). Placeholder.
+struct KeepList {
+    /* 0x00 */ u16 mIds[0x24];
+    /* 0x48 */ int mCount;
+    /* 0x4C */ u8 unk4C[4];
+};
+extern KeepList lbl_3_bss_5BB68;
+
+// A reflect slot of a creature (0x2C bytes). Placeholder names.
+struct ReflectSlot {
+    ReflectSlot() { mActive = 0; }
+    ~ReflectSlot() {
+        mActive = 0;
+        mObject = 0;
+    }
+
+    /* 0x00 */ void* mObject;
+    /* 0x04 */ u8 mActive;
+    /* 0x05 */ u8 unk5[0x27];
+};
+struct ReflectSet {
+    static void* operator new(unsigned long size, void* buf, unsigned long cap) { return fn_80017DDC(size, buf, cap); }
+    ReflectSet(CCreature* owner) : mOwner(owner) {
+        m4 = 0;
+        memset(mSlots, 0, sizeof(mSlots));
+    }
+
+    /* 0x00 */ CCreature* mOwner;
+    /* 0x04 */ int m4;
+    /* 0x08 */ ReflectSlot mSlots[8];
+};
 
 void InitCreatures() {
     gObjectTable.Create(2, 0x7AC, 0x41, (int)"CCreatureManager");
@@ -172,4 +209,117 @@ CCreature* FindCreature(u16 id) {
         }
     }
     return 0;
+}
+
+// The local players wait for the host.
+void WaitForHost() {
+    ChangeState((CControllablePlayer*)gLocalPlayer, new ((CControllablePlayer*)gLocalPlayer) StateCCPWaitMessage);
+    if (gSubPlayer) {
+        ChangeState((CControllablePlayer*)gSubPlayer, new ((CControllablePlayer*)gSubPlayer) StateCCPWaitMessage);
+    }
+}
+
+void ResetPlayerView() {
+    ObjectRange range = ObjectRange(&gCamera);
+    while (range.mCur < range.mEnd) {
+        CCreature* c = *range.mCur;
+        c->GetBalloon()->Clear();
+        c->mFloatText.Clear();
+        range.Next();
+    }
+    fn_8001BFB8();
+}
+
+// Clears the creatures for a zone change: all of them (modes 1 and 3), or
+// all but the kept players.
+void ClearCreatures(int mode) {
+    KeepList* keep = &lbl_3_bss_5BB68;
+    ObjectRange range = ObjectRange(&gCamera);
+    while (range.mCur < range.mEnd) {
+        CCreature* c = *range.mCur;
+        if (mode == 1 || mode == 3) {
+            fn_3_1F6C8(c);
+        } else {
+            int found;
+            int i;
+            for (i = 0; i < keep->mCount; i++) {
+                if (c->mId == keep->mIds[i]) {
+                    break;
+                }
+            }
+            found = i < keep->mCount ? i : -1;
+            if (found >= 0) {
+                if (!(c->mType & 0x10)) {
+                    while (true) {
+                    }
+                }
+                StopMotion((CPlayer*)c);
+            } else {
+                if (c->mType == 0x4011) {
+                    while (true) {
+                    }
+                }
+                if (c->mType == 0x4012) {
+                    while (true) {
+                    }
+                }
+                fn_3_1F6C8(c);
+            }
+        }
+        range.Next();
+    }
+    if (mode == 1 || mode == 3) {
+        gLocalPlayer = 0;
+        gSubPlayer = 0;
+    }
+}
+
+static u8 sMotionBuffers[0x41][0x910];
+static u8 sReflectBuffers[0x41][0x168];
+static u8 sStateBuffers[0x41][0x20];
+
+// Gives a creature its motion state buffers.
+extern "C" void fn_3_29058(CCreature* c) {
+    int i = gObjectTable.IndexOf(c);
+    c->mMotions.mOwner = c;
+    c->mMotions.mCurrent = 0;
+    u8* buf = sMotionBuffers[i];
+    *(u8**)&c->mMotions.unk8[0] = buf;
+    *(u8**)&c->mMotions.unk8[4] = buf + 0x488;
+}
+
+extern "C" void fn_3_290B8(CCreature* c) {
+    if (c->mMotions.mCurrent) {
+        c->mMotions.mCurrent->Exit(c->mMotions.mOwner);
+    }
+    c->mMotions.mCurrent = 0;
+}
+
+// Gives a creature its reflect set.
+extern "C" void fn_3_29108(CCreature* c) {
+    int i = gObjectTable.IndexOf(c);
+    c->m3AC = new (sReflectBuffers[i], 0x168) ReflectSet(c);
+}
+
+extern "C" void fn_3_29200(CCreature* c) {
+    if (c->m3AC) {
+        ((ReflectSet*)c->m3AC)->~ReflectSet();
+    }
+}
+
+// Gives a player its action state buffers.
+extern "C" void fn_3_29248(CControllablePlayer* p) {
+    int i = gObjectTable.IndexOf(p);
+    p->mStates.mOwner = p;
+    p->mStates.mState = 0;
+    u8* buf = sStateBuffers[i];
+    p->mStates.mBufA = buf;
+    *(u8**)p->mStates.mBufB0 = buf + 0x10;
+}
+
+extern "C" void fn_3_292A8(CControllablePlayer* p) {
+    if (p->mStates.mState) {
+        p->mStates.mState->Exit(p->mStates.mOwner);
+    }
+    p->mStates.mState = 0;
 }
