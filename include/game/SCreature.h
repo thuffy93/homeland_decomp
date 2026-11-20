@@ -318,7 +318,7 @@ public:
     // Item 0xB7's effect on (on) or off (placeholder).
     int SetItemEffect(bool on, int a);        // fn_2_B0084
     // Tells the creature's player a phenomenon failed (placeholder).
-    void ReportFailure(PhenomenonResult* result); // fn_2_AC950
+    int ReportFailure(PhenomenonResult* result); // fn_2_AC950
     int GetGroup(SCreature** out);            // fn_2_A8C08: the creatures acting with it
     u8 HasCB4BC();                            // fn_2_CB4BC (SCondition.cpp)
     void Face(SCreature* target);             // fn_2_AE01C
@@ -426,6 +426,11 @@ public:
     void FollowNear(SCreature* target);
     void ShowGift(int kind);
     u8 GiveGiftTo(SCreature* to);
+    void OnHitSpecial(SCreature* by, s16 motion, int damage); // fn_2_AC230 (placeholder)
+    void TickPower();
+    void ClearFlags21x10(int a);
+    void SetFlags21x10(int a);
+    void RedirectMove(u16 target, int a);
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
     ZoneJump* GetZoneJump();                  // fn_2_AC8C8: +0x460 (placeholder)
     // Hands (StateSPlayerRequestConnectHands; placeholders).
@@ -452,7 +457,7 @@ public:
     /* 0x010 */ int mExp;
     /* 0x014 */ u8 unk14;
     /* 0x015 */ u8 mBaseParams[3]; // STR, AGI, INT (placeholder)
-    /* 0x018 */ u8 unk18[2];
+    /* 0x018 */ s16 m18; // power regeneration divisor (placeholder)
     /* 0x01A */ s16 mPower;
     /* 0x01C */ u32 mResistFlags; // element guards (placeholder)
     /* 0x020 */ s8 mSkill20; // used by the direct attacks' power cost (placeholder)
@@ -531,10 +536,10 @@ public:
     // A damage phenomenon for an attack (placeholder).
     virtual class PhenomenonDamage* MakeAttack(s16 power, int a, int flags, int b); // slot 0xD8
     virtual void VDC();
-    virtual void VE0();
+    virtual u8 VE0(Vec2* to); // slot 0xE0: walks to a point if it can (placeholder)
     virtual void OnWatchedEscaped(SCreature* who); // slot 0xE4 (placeholder)
     virtual void Watch(SCreature* target); // slot 0xE8 (placeholder)
-    virtual void VEC();
+    virtual void VEC(u32 kind); // slot 0xEC: SetTimer (placeholder)
     virtual void VF0(u32 kind); // slot 0xF0: ClearTimer (placeholder)
     virtual void VF4();
     virtual void VF8();

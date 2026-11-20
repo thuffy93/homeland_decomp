@@ -1327,3 +1327,163 @@ PhenomenonDamage* SCreature::MakeAttack(s16 power, int a, int flags, int b) {
     p->mSource = this;
     return p;
 }
+
+// ---- batch 12, part 6 ----
+
+void StateHit(SCreature* c, SCreature* by, s16 motion, s16* time); // alone 0xE9B64 (placeholder)
+u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int a);          // alone 0x200B4 (Creature_2.cpp; placeholder)
+u8 WalkTo(SCreature* c, int a, Vec2* from, Vec2* to, int b);       // alone 0x1FC54 (Creature_2.cpp; placeholder)
+
+void SCreature::OnAttacked(SCreature* by, s16 motion, s16* time, int damage) {
+    *time = 0;
+    if (Base()->Kind() == 0x71) {
+        OnHitSpecial(by, motion, damage);
+    }
+    if ((int)mState40 != 0 && (int)mState40 != 1) {
+        StateHit(this, by, motion, time);
+    }
+    if (((SCondition*)GetStatus())->mStatus[0xB] == 0x21) {
+        SShield* shield = (SShield*)PlayerEquipped((SAccountPlayer*)this, 1);
+        if (shield) {
+            shield->OnGuard(this, by, motion, (int)time, damage);
+        }
+    }
+}
+
+void SCreature::OnKilled(s16 power) {
+    SetAliveState(new (this) AliveStateSCreatureHPZero(power));
+    if (ActionId(this) != 2) {
+        SetAction(new (this) StateSCreatureNormal());
+    }
+}
+
+void SCreature::ReceiveTechnique(SCreature* by, int technique, Phenomenon* p, PhenomenonResult* out) {
+    p->mSource = by;
+    p->mTarget = this;
+    u8 deferred = 0;
+    if (TechniqueC14C(technique) && mParams.mStatus[0xC] != 0x21) {
+        mPhenomenonBy = by;
+        mPhenomenonArg = technique;
+        mPhenomenon = p->Clone();
+        if (this != by) {
+            deferred = 1;
+        }
+    }
+    if (deferred) {
+        p->ApplyQuiet(out);
+    } else {
+        Receive(p, out, by);
+    }
+}
+
+u8 SCreature::VE0(Vec2* to) {
+    if (((Camera*)mZone)->GetField()->IsBlocked(&mPos, to)) {
+        return 0;
+    }
+    if (CanWalkTo(this, mZone, to, 0)) {
+        return WalkTo(this, V84(), &mPos, to, 2);
+    }
+    return 0;
+}
+
+int SCreature::ReportFailure(PhenomenonResult* result) {
+    switch (result->mSuccess) {
+    case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+        if (mType & 0x10) {
+            HostSendEscaped(WorldKeyB(this));
+            s8 b = result->mBytes[1];
+            u8 a = result->mSuccess;
+            u16 id = mId;
+            if (BeginHostMsg(0x1C1)) {
+                HostWriteU16(id);
+                HostWriteU8(a);
+                HostWriteS8(b);
+                EndHostMsg();
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+void SCreature::TickPower() {
+    m166 += mZone->mFrames;
+    int power = mPower;
+    s16 max = Base()->GetMaxPower();
+    if ((s16)power == max) {
+        if (m166 >= 0) {
+            EndActing(true);
+        }
+    } else {
+        s16 step = 1800 / m18;
+        if (step < 1) {
+            HANG();
+        }
+        if (m166 > step) {
+            int n = m166 / step;
+            GainPower(n < 999 ? n : 999);
+            m166 %= step;
+        }
+    }
+}
+
+void SCreature::VEC(u32 kind) {
+    switch (kind) {
+    case 0:
+        SetSlot(2, 0);
+        break;
+    case 1:
+        SetSlot(3, 0);
+        break;
+    case 2:
+        SetSlot(4, 0);
+        break;
+    case 3:
+    case 4:
+        SetSlot(4, 0);
+        unk4A = 0;
+        break;
+    case 11:
+    case 12:
+        SetSlot(5, 0);
+        break;
+    case 25:
+        m3C++;
+        break;
+    }
+}
+
+void SCreature::ClearFlags21x10(int a) {
+    unk21 &= ~0x10;
+    mFlags22 &= ~4;
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1F1)) {
+        HostWriteU16(id);
+        HostWriteU8(a);
+        EndHostMsg();
+    }
+}
+
+void SCreature::SetFlags21x10(int a) {
+    unk21 |= 0x10;
+    mFlags22 |= 4;
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1F2)) {
+        HostWriteU16(id);
+        HostWriteU8(a);
+        EndHostMsg();
+    }
+}
+
+void SCreature::RedirectMove(u16 target, int a) {
+    if (mMove->V14() == 9) {
+        u8* move = (u8*)mMove;
+        *(u16*)(move + 0x1E) = target;
+        *(int*)(move + 0x18) = a;
+        *(u8*)(move + 0x21) = 0;
+        VF4();
+        *(u8*)(move + 0x21) = 1;
+    }
+}

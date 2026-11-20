@@ -398,10 +398,10 @@ int Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature(void*, void*
 extern int gTechniqueChoice;
 #endif
 #define SBD_AC0C4 gTechniqueChoice
-int fn_4_1DA3C(int, u32);
-#define SBC_AD178 fn_4_1DA3C
-int fn_4_1DAE8(int, u32);
-#define SBC_AD20C fn_4_1DAE8
+int ClearFlags21x10__9SCreatureFi(int, u32);
+#define SBC_AD178 ClearFlags21x10__9SCreatureFi
+int SetFlags21x10__9SCreatureFi(int, u32);
+#define SBC_AD20C SetFlags21x10__9SCreatureFi
 int MarkField__9SCreatureFi(int, u16);
 #define SBC_ADBB8 MarkField__9SCreatureFi
 int fn_4_1E574(int, f32*);
@@ -3335,10 +3335,10 @@ int Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature(void*, void*
 extern int gTechniqueChoice;
 #endif
 #define SBD_AC0C4 gTechniqueChoice
-int fn_2_AD178(int, u32);
-#define SBC_AD178 fn_2_AD178
-int fn_2_AD20C(int, u32);
-#define SBC_AD20C fn_2_AD20C
+int ClearFlags21x10__9SCreatureFi(int, u32);
+#define SBC_AD178 ClearFlags21x10__9SCreatureFi
+int SetFlags21x10__9SCreatureFi(int, u32);
+#define SBC_AD20C SetFlags21x10__9SCreatureFi
 int MarkField__9SCreatureFi(int, u16);
 #define SBC_ADBB8 MarkField__9SCreatureFi
 int fn_2_ADC00(int, f32*);
