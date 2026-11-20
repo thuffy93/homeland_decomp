@@ -18,6 +18,9 @@ struct SBackpack {
     /* 0x4C */ // the item list
 };
 
+// Sends an item use's results to the clients (SItem.cpp; placeholder).
+void SendItemResult(SCreature* user, int a, u16 target, u16 netId, int id, TechniqueMsg* msg);
+
 // The technique an item starts when used, or 0 (Item.cpp; placeholder).
 int ItemTechnique(int id); // fn_2_1814
 int ItemSubtype(int item); // (as in StateCC.h)
