@@ -13,6 +13,7 @@
 #define NULL 0
 #endif
 
+
 void* Host1188C8(void* arg0, s16 arg1) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, s8*, 4) = 0;
@@ -34,4 +35,8 @@ void Host11898C() {
 
 void Host119264() {
     (*(s8*)&SBD_5945C) = 0;
+}
+
+void Host118C18() {
+    SBC_119814((void*)(&(*(void*)&SBD_59420)), (int)(4));
 }

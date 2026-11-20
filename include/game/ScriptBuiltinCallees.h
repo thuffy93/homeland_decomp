@@ -181,6 +181,18 @@ extern int lbl_4_bss_5339C;
 #endif
 #define SBD_57B4C lbl_4_bss_5339C
 #ifdef SBD_DECLARE
+extern int lbl_4_bss_69900;
+#endif
+#define SBD_593C0 lbl_4_bss_69900
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_69960;
+#endif
+#define SBD_59420 lbl_4_bss_69960
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_69994;
+#endif
+#define SBD_59454 lbl_4_bss_69994
+#ifdef SBD_DECLARE
 extern int lbl_4_bss_6999C;
 #endif
 #define SBD_5945C lbl_4_bss_6999C
@@ -188,6 +200,14 @@ extern int lbl_4_bss_6999C;
 extern int lbl_4_rodata_26500;
 #endif
 #define SBD_5EF10 lbl_4_rodata_26500
+#ifdef SBD_DECLARE
+extern int lbl_4_rodata_2C540;
+#endif
+#define SBD_5F978 lbl_4_rodata_2C540
+#ifdef SBD_DECLARE
+extern int lbl_4_rodata_2D938;
+#endif
+#define SBD_60D70 lbl_4_rodata_2D938
 int fn_4_35B6C(int*, int, u8, int);
 #define SBC_7781C fn_4_35B6C
 u8 fn_4_35BD8(int*);
@@ -2803,6 +2823,10 @@ int Write__8PlayTimeFP9mpsStream(void*, void*);
 #endif
 #define SBC_800284F0 Write__8PlayTimeFP9mpsStream
 #ifdef SBD_DECLARE
+int __destroy_arr(int, int, int, int);
+#endif
+#define SBC_800CD4C8 __destroy_arr
+#ifdef SBD_DECLARE
 int __construct_array(void*, int*, int*, int, int, int*);
 #endif
 #define SBC_800CD540 __construct_array
@@ -2990,6 +3014,18 @@ extern int lbl_2_bss_57B4C;
 #endif
 #define SBD_57B4C lbl_2_bss_57B4C
 #ifdef SBD_DECLARE
+extern int lbl_2_bss_593C0;
+#endif
+#define SBD_593C0 lbl_2_bss_593C0
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_59420;
+#endif
+#define SBD_59420 lbl_2_bss_59420
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_59454;
+#endif
+#define SBD_59454 lbl_2_bss_59454
+#ifdef SBD_DECLARE
 extern int lbl_2_bss_5945C;
 #endif
 #define SBD_5945C lbl_2_bss_5945C
@@ -2997,6 +3033,14 @@ extern int lbl_2_bss_5945C;
 extern int lbl_2_rodata_5EF10;
 #endif
 #define SBD_5EF10 lbl_2_rodata_5EF10
+#ifdef SBD_DECLARE
+extern int lbl_2_rodata_5F978;
+#endif
+#define SBD_5F978 lbl_2_rodata_5F978
+#ifdef SBD_DECLARE
+extern int lbl_2_rodata_60D70;
+#endif
+#define SBD_60D70 lbl_2_rodata_60D70
 int fn_2_7781C(int*, int, u8, int);
 #define SBC_7781C fn_2_7781C
 u8 fn_2_77888(int*);
@@ -5611,6 +5655,10 @@ int Read__8PlayTimeFP9mpsStream(void*, void*);
 int Write__8PlayTimeFP9mpsStream(void*, void*);
 #endif
 #define SBC_800284F0 Write__8PlayTimeFP9mpsStream
+#ifdef SBD_DECLARE
+int __destroy_arr(int, int, int, int);
+#endif
+#define SBC_800CD4C8 __destroy_arr
 #ifdef SBD_DECLARE
 int __construct_array(void*, int*, int*, int, int, int*);
 #endif
