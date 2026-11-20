@@ -379,6 +379,7 @@ struct SCreatureStatus {
 // A monster (SMonster.cpp; type & 0x20). Placeholder names.
 class SMonster : public SCreature {
 public:
+    bool CanBeVeiled(); // fn_2_C7B60: flag 0x40 at +0x23 clear (placeholder)
 #ifdef MODULE_SERVER
     /* 0x45C */ u8 unk45C[0x48A - 0x45C];
 #else
