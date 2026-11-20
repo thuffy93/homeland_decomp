@@ -568,6 +568,8 @@ int fn_4_3AB9C(void*);
 #define SBC_C7B00 fn_4_3AB9C
 int BrainKind__FPv(void*);
 #define SBC_C7B7C BrainKind__FPv
+int fn_4_3750C(void*);
+#define SBC_C8428 fn_4_3750C
 s8* PlayerFlagsC9BB4__Fv(void);
 #define SBC_C9BB4 PlayerFlagsC9BB4__Fv
 int Set__5SlotAFPv(void*, void*);
@@ -3497,6 +3499,8 @@ int fn_2_C7B00(void*);
 #define SBC_C7B00 fn_2_C7B00
 int BrainKind__FPv(void*);
 #define SBC_C7B7C BrainKind__FPv
+int fn_2_C8428(void*);
+#define SBC_C8428 fn_2_C8428
 s8* PlayerFlagsC9BB4__Fv(void);
 #define SBC_C9BB4 PlayerFlagsC9BB4__Fv
 int Set__5SlotAFPv(void*, void*);

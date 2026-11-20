@@ -4,8 +4,11 @@
 // this unit's .rodata (referenced by their labels for now). Callees without
 // stable names go through game/ScriptBuiltinCallees.h. Names are
 // placeholders.
-// NONMATCHING: ReadState, WriteState and __sinit (reached through the
-// pooled .bss base) and FindCaptureTarget/WorldCallG are not written yet.
+// NONMATCHING: WorldCallB (91%: register numbering), WorldCallD (89%) and
+// WorldCallE (88%): the original materializes the door/switch bit tests as
+// bools (subic/subfe) where these inline them; ReadState, WriteState and
+// __sinit (reached through the pooled .bss base), FindCaptureTarget and
+// WorldCallG are not written yet.
 #include "types.h"
 #include "game/ScriptBuiltinCallees.h"
 
@@ -86,7 +89,7 @@ struct CaptureTarget {
     void* mList;
     int mCount;
     int unk8;
-    int mDoor;
+    int mSwitch; // the switch point that alerts these prisoners
 };
 
 // A switch point (rodata 60F50) and a door (rodata 60F70).
@@ -142,6 +145,7 @@ void ResetCapture();
 void InitRandomNames();
 void ApplyDoor(u32 door, void* zone, int quiet);
 HostEntry* WorldEntry();
+const CaptureTarget* GetCaptureTarget(u32 i);
 
 static inline bool BitTest(const s8* bits, u32 i) {
     return (1 << (i & 7)) & (s8)bits[i >> 3];
@@ -215,20 +219,28 @@ int IsCaptureZone(int zone) {
     return 0;
 }
 
+static inline u8 IsSwitchTaken(u32 i) {
+    if (i >= 4) {
+        HANG();
+    }
+    return ((BitSet<4>*)gHostFlags)->Test(i);
+}
+
+static inline void ApplySwitch(u32 i, void* p) {
+    const SwitchPoint* s = &sSwitchPoints[i];
+    if (s->mZone == *(int*)((u8*)p + ZONE_ID)) {
+        if (IsSwitchTaken(i)) {
+            SBC_105F00((int)p, s->mEvent, 0, 0, 0);
+        } else {
+            SBC_10621C((int)p, s->mEvent);
+        }
+    }
+}
+
 void WorldCallB(void* p) {
     u32 i;
     for (i = 0; i < 4; i++) {
-        const SwitchPoint* s = &sSwitchPoints[i];
-        if (s->mZone == *(int*)((u8*)p + ZONE_ID)) {
-            if (i >= 4) {
-                HANG();
-            }
-            if (BitTest(gHostFlags, i)) {
-                SBC_105F00((int)p, s->mEvent, 0, 0, 0);
-            } else {
-                SBC_10621C((int)p, s->mEvent);
-            }
-        }
+        ApplySwitch(i, p);
     }
     for (i = 0; i < 12; i++) {
         if (sDoors[i].mZone == *(int*)((u8*)p + ZONE_ID)) {
@@ -283,6 +295,25 @@ const CaptureTarget* GetCaptureTarget(u32 i) {
         HANG();
     }
     return &sCaptureTargets[i];
+}
+
+void WorldCallD(void* a) {
+    u32 i = (u32)a;
+    if (!IsSwitchTaken(i)) {
+        void* zone = (void*)SBC_1017EC((void*)sSwitchPoints[i].mZone);
+        if (zone != 0) {
+            ((BitSet<4>*)gHostFlags)->Set(i, 1);
+            SBC_105F00((int)zone, sSwitchPoints[i].mEvent, 0, 0, 0);
+            CreatureIter it = CreatureIter((Camera*)zone);
+            for (; it.mCur < it.mEnd; it.Next()) {
+                u8* o = (u8*)*it.mCur;
+                u8* c = (*(u16*)(o + 4) & 0x40) ? o : 0;
+                if (c != 0 && *(int*)(c + 0x480) != -1 && GetCaptureTarget(*(int*)(c + 0x480))->mSwitch == i) {
+                    SBC_C8428(c);
+                }
+            }
+        }
+    }
 }
 
 void WorldCallF(int a, int b) {
