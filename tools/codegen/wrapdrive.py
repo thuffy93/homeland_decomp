@@ -175,6 +175,21 @@ for vp, slots in allv.items():
 import os
 handp = f'{W}/src/shared/{srcname}.hand.inc'
 hand = open(handp).read() if os.path.exists(handp) else ''
+def fix_returns(text):
+    # match the tail callee's return type from the table (void: no return)
+    for key, row in have.items():
+        rtype = row.split('\t')[2]
+        if rtype not in ('void', 'int', 'DATA') and text.startswith('int '):
+            if re.search(r'    return SBC_%X\(.*\);\n}' % int(key, 16), text):
+                text = rtype + text[3:]
+        if rtype == 'void':
+            m2 = re.search(r'    return (SBC_%X\(.*\));\n}' % int(key, 16), text)
+            if m2:
+                text = text.replace(m2.group(0), '    ' + m2.group(1) + ';\n}')
+                text = re.sub(r'^(int|bool) ', 'void ', text)
+    return text
+
+
 ren = {}
 for name, fname, text in d['gen']:
     if not text:
@@ -183,19 +198,10 @@ for name, fname, text in d['gen']:
         continue  # hand-written
     if any(f'SBC_{A[c]:X}(' in text for c in conflict_names):
         continue
-    # callees the table already declares void can't be returned from
-    for key, row in have.items():
-        rtype = row.split('\t')[2]
-        if rtype not in ('void', 'int', 'DATA') and text.startswith('int '):
-            if re.search(r'    return SBC_%X\(.*\);\n}' % int(key, 16), text):
-                text = rtype + text[3:]  # the tail callee's return type
-        if rtype == 'void':
-            addr = int(key, 16)
-            m2 = re.search(r'    return (SBC_%X\(.*\));\n}' % addr, text)
-            if m2:
-                text = text.replace(m2.group(0), '    ' + m2.group(1) + ';\n}')
-                text = re.sub(r'^(int|bool) ', 'void ', text)
+    text = fix_returns(text)
     t2 = stext.get(name)
+    if t2 is not None:
+        t2 = fix_returns(t2)
     if t2 is not None and t2 != text:
         h1, b1 = text.split('{', 1)
         h2, b2 = t2.split('{', 1)

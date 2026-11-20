@@ -361,7 +361,11 @@ int Zone135320() {
 }
 
 void Zone1354AC(int p0, int p1, int p2, int p3) {
+#ifdef MODULE_SERVER
+    SBC_135504(*(int*)((u8*)SBC_11AA58() + 0x104), p0, p1, p2, p3);
+#else
     SBC_135504(*(int*)((u8*)SBC_11AA58() + 0xC0), p0, p1, p2, p3);
+#endif
 }
 
 int Zone135504(int p0, int p1, int p2, int p3, int p4) {
