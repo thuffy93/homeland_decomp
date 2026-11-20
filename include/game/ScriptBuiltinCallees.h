@@ -426,8 +426,8 @@ int fn_4_3A654(void*, int);
 #define SBC_C75D4 fn_4_3A654
 int fn_4_3AB9C(void*);
 #define SBC_C7B00 fn_4_3AB9C
-int fn_4_3AC18(void*);
-#define SBC_C7B7C fn_4_3AC18
+int BrainKind__FPv(void*);
+#define SBC_C7B7C BrainKind__FPv
 int Set__5SlotAFPv(void*, void*);
 #define SBC_CB23C Set__5SlotAFPv
 int Get__5SlotAFv(void*);
@@ -462,8 +462,8 @@ int RateBreath__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_EB2DC RateBreath__FP9SCreatureiP9SCreatureb
 int RateCombo__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_EBE94 RateCombo__FP9SCreatureiP9SCreatureb
-int fn_4_7F44C(void*, bool);
-#define SBC_EC2C4 fn_4_7F44C
+int RateCountdown__FP9SCreatureb(void*, bool);
+#define SBC_EC2C4 RateCountdown__FP9SCreatureb
 int RateExploitToBlindness__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_EE94C RateExploitToBlindness__FP9SCreatureP9SCreatureb
 int RateExploitToRecover__FP9SCreature(void*);
@@ -3127,8 +3127,8 @@ int fn_2_C75D4(void*, int);
 #define SBC_C75D4 fn_2_C75D4
 int fn_2_C7B00(void*);
 #define SBC_C7B00 fn_2_C7B00
-int fn_2_C7B7C(void*);
-#define SBC_C7B7C fn_2_C7B7C
+int BrainKind__FPv(void*);
+#define SBC_C7B7C BrainKind__FPv
 int Set__5SlotAFPv(void*, void*);
 #define SBC_CB23C Set__5SlotAFPv
 int Get__5SlotAFv(void*);
@@ -3163,8 +3163,8 @@ int RateBreath__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_EB2DC RateBreath__FP9SCreatureiP9SCreatureb
 int RateCombo__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_EBE94 RateCombo__FP9SCreatureiP9SCreatureb
-int fn_2_EC2C4(void*, bool);
-#define SBC_EC2C4 fn_2_EC2C4
+int RateCountdown__FP9SCreatureb(void*, bool);
+#define SBC_EC2C4 RateCountdown__FP9SCreatureb
 int RateExploitToBlindness__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_EE94C RateExploitToBlindness__FP9SCreatureP9SCreatureb
 int RateExploitToRecover__FP9SCreature(void*);
