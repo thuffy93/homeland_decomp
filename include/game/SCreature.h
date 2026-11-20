@@ -213,6 +213,28 @@ public:
     void Send282(u16 a, int b, int c);    // fn_2_1044B8 (message 0x282)
     void Send283();                       // fn_2_104550 (message 0x283)
     void GenEvent(SCreature* by, u16 kind, u8 own); // fn_2_104598: onGenEvent
+    void ReleasePlayers(int a, int b);    // fn_2_104768 (message 0x1D2)
+    // Camera messages 0x286-0x299 (placeholders; the server has 0x295-0x299).
+    void Send286(int on);                 // fn_2_104910: creature flag 0x20 at +0x21
+    void Send287(int on, SCreature* except); // fn_2_1049FC
+    void Send288(struct Vec3* a, struct Vec3* b, f32 f); // fn_2_104B0C
+    void Send289(struct Vec3* pos, u32 a, u32 b);
+    void Send28A(struct Vec3* pos, u32 a, u32 b);
+    void Send28B(SCreature* c, u32 a, u32 b);
+    void Send28C(u32 a, u32 b);
+    void Send28D(f32 f, u32 a, u32 b);
+    void Send28E(u32 a, u32 b);
+    void Send28F(f32 f, u32 a, u32 b);
+    void Send290(u32 a, u32 b);
+    void Send291(f32 f, u32 a, u32 b);
+    void Send292(f32 f);
+    void Send293(struct Vec3* pos, f32 f1, f32 f2, f32 f3, u32 a, u32 b);
+    void Send294(u32 a, u32 b);
+    void Send295(struct Vec3* pos);
+    void Send296(f32 f);
+    void Send297(u32 a, u32 b);
+    void Send298(f32 f);
+    void Send299(int on);
 
     // mState values.
     enum {

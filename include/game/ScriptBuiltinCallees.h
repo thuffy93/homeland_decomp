@@ -720,8 +720,8 @@ int Send283__5SZoneFv(int);
 #define SBC_104550 Send283__5SZoneFv
 int Obj4E0B04__5SZoneFv(int, int, int);
 #define SBC_104744 Obj4E0B04__5SZoneFv
-int fn_4_5B16C(int, int, int);
-#define SBC_104768 fn_4_5B16C
+int ReleasePlayers__5SZoneFii(int, int, int);
+#define SBC_104768 ReleasePlayers__5SZoneFii
 int fn_4_5B26C(int, u16);
 #define SBC_104850 fn_4_5B26C
 int fn_4_5B32C(int, int);
@@ -754,16 +754,16 @@ int fn_4_5BFEC(int, int, int);
 #define SBC_1053C0 fn_4_5BFEC
 int fn_4_5C078(int, int, int, f32);
 #define SBC_105434 fn_4_5C078
-int fn_4_5C140(int, f32*, f32, f32);
-#define SBC_1054D8 fn_4_5C140
-int fn_4_5C22C(int, f32);
-#define SBC_1055A0 fn_4_5C22C
-int fn_4_5C2AC(int, int, int);
-#define SBC_105614 fn_4_5C2AC
-int fn_4_5C338(int, f32);
-#define SBC_105688 fn_4_5C338
-int fn_4_5C3A8(int, int);
-#define SBC_1056EC fn_4_5C3A8
+int Send295__5SZoneFP4Vec3(int, f32*, f32, f32);
+#define SBC_1054D8 Send295__5SZoneFP4Vec3
+int Send296__5SZoneFf(int, f32);
+#define SBC_1055A0 Send296__5SZoneFf
+int Send297__5SZoneFUlUl(int, int, int);
+#define SBC_105614 Send297__5SZoneFUlUl
+int Send298__5SZoneFf(int, f32);
+#define SBC_105688 Send298__5SZoneFf
+int Send299__5SZoneFi(int, int);
+#define SBC_1056EC Send299__5SZoneFi
 int fn_4_5C6A8(int, u8);
 #define SBC_1059E0 fn_4_5C6A8
 int fn_4_5C72C(int, u8);
@@ -3657,50 +3657,50 @@ int Send283__5SZoneFv(int);
 #define SBC_104550 Send283__5SZoneFv
 int Obj4E0B04__5SZoneFv(int, int, int);
 #define SBC_104744 Obj4E0B04__5SZoneFv
-int fn_2_104768(int, int, int);
-#define SBC_104768 fn_2_104768
+int ReleasePlayers__5SZoneFii(int, int, int);
+#define SBC_104768 ReleasePlayers__5SZoneFii
 int fn_2_104850(int, u16);
 #define SBC_104850 fn_2_104850
-int fn_2_104910(int, int);
-#define SBC_104910 fn_2_104910
-int fn_2_1049FC(int, int, int);
-#define SBC_1049FC fn_2_1049FC
-int fn_2_104B0C(f32*, f32*, f32);
-#define SBC_104B0C fn_2_104B0C
-int fn_2_104C80(f32*, int, int);
-#define SBC_104C80 fn_2_104C80
-int fn_2_104D80(f32*, int, int);
-#define SBC_104D80 fn_2_104D80
-int fn_2_104E80(int, int, int, int);
-#define SBC_104E80 fn_2_104E80
-int fn_2_104F20(int, int, int);
-#define SBC_104F20 fn_2_104F20
-int fn_2_104FA4(int, int, int, f32);
-#define SBC_104FA4 fn_2_104FA4
-int fn_2_105048(int, int, int);
-#define SBC_105048 fn_2_105048
-int fn_2_1050CC(int, int, int, f32);
-#define SBC_1050CC fn_2_1050CC
-int fn_2_105170(int, int, int);
-#define SBC_105170 fn_2_105170
-int fn_2_1051F4(int, f32);
-#define SBC_1051F4 fn_2_1051F4
-int fn_2_105258(f32*, int, int, f32, f32, f32);
-#define SBC_105258 fn_2_105258
-int fn_2_1053C0(int, int, int);
-#define SBC_1053C0 fn_2_1053C0
-int fn_2_105434(int, int, int, f32);
-#define SBC_105434 fn_2_105434
-int fn_2_1054D8(int, f32*, f32, f32);
-#define SBC_1054D8 fn_2_1054D8
-int fn_2_1055A0(int, f32);
-#define SBC_1055A0 fn_2_1055A0
-int fn_2_105614(int, int, int);
-#define SBC_105614 fn_2_105614
-int fn_2_105688(int, f32);
-#define SBC_105688 fn_2_105688
-int fn_2_1056EC(int, int);
-#define SBC_1056EC fn_2_1056EC
+int Send286__5SZoneFi(int, int);
+#define SBC_104910 Send286__5SZoneFi
+int Send287__5SZoneFiP9SCreature(int, int, int);
+#define SBC_1049FC Send287__5SZoneFiP9SCreature
+int Send288__5SZoneFP4Vec3P4Vec3f(f32*, f32*, f32);
+#define SBC_104B0C Send288__5SZoneFP4Vec3P4Vec3f
+int Send289__5SZoneFP4Vec3UlUl(f32*, int, int);
+#define SBC_104C80 Send289__5SZoneFP4Vec3UlUl
+int Send28A__5SZoneFP4Vec3UlUl(f32*, int, int);
+#define SBC_104D80 Send28A__5SZoneFP4Vec3UlUl
+int Send28B__5SZoneFP9SCreatureUlUl(int, int, int, int);
+#define SBC_104E80 Send28B__5SZoneFP9SCreatureUlUl
+int Send28C__5SZoneFUlUl(int, int, int);
+#define SBC_104F20 Send28C__5SZoneFUlUl
+int Send28D__5SZoneFfUlUl(int, int, int, f32);
+#define SBC_104FA4 Send28D__5SZoneFfUlUl
+int Send28E__5SZoneFUlUl(int, int, int);
+#define SBC_105048 Send28E__5SZoneFUlUl
+int Send28F__5SZoneFfUlUl(int, int, int, f32);
+#define SBC_1050CC Send28F__5SZoneFfUlUl
+int Send290__5SZoneFUlUl(int, int, int);
+#define SBC_105170 Send290__5SZoneFUlUl
+int Send292__5SZoneFf(int, f32);
+#define SBC_1051F4 Send292__5SZoneFf
+int Send293__5SZoneFP4Vec3fffUlUl(f32*, int, int, f32, f32, f32);
+#define SBC_105258 Send293__5SZoneFP4Vec3fffUlUl
+int Send294__5SZoneFUlUl(int, int, int);
+#define SBC_1053C0 Send294__5SZoneFUlUl
+int Send291__5SZoneFfUlUl(int, int, int, f32);
+#define SBC_105434 Send291__5SZoneFfUlUl
+int Send295__5SZoneFP4Vec3(int, f32*, f32, f32);
+#define SBC_1054D8 Send295__5SZoneFP4Vec3
+int Send296__5SZoneFf(int, f32);
+#define SBC_1055A0 Send296__5SZoneFf
+int Send297__5SZoneFUlUl(int, int, int);
+#define SBC_105614 Send297__5SZoneFUlUl
+int Send298__5SZoneFf(int, f32);
+#define SBC_105688 Send298__5SZoneFf
+int Send299__5SZoneFi(int, int);
+#define SBC_1056EC Send299__5SZoneFi
 int fn_2_1059E0(int, u8);
 #define SBC_1059E0 fn_2_1059E0
 int fn_2_105A58(int, u8);

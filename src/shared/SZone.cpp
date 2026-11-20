@@ -333,3 +333,321 @@ void SZone::GenEvent(SCreature* by, u16 kind, u8 own) {
         StartScript("onGenEvent", 2, args);
     }
 }
+
+struct ObjectRange {
+    ObjectRange(void* table, int from, int count);
+    void Next();
+
+    SCreature** mBegin;
+    SCreature** mEnd;
+    SCreature** mCur;
+};
+
+#ifdef MODULE_SERVER
+#define fn_2_106C88 fn_4_5D9F4
+#define ZONE_OBJ_4E0 0x520
+#else
+#define ZONE_OBJ_4E0 0x4E0
+#endif
+extern "C" void fn_2_106C88(void* obj, int a, int b); // unk_106A78.cpp (placeholder)
+
+// Tells the clients each player here is released (message 0x1D2), then
+// passes a and b on to the object at +0x4E0 (placeholder).
+void SZone::ReleasePlayers(int a, int b) {
+    for (ObjectRange it = ObjectRange(this, 0, ZONE_PLAYER_MAX); it.mCur < it.mEnd; it.Next()) {
+        SCreature* c = *it.mCur;
+        if (c->mType == 0x8011) {
+            Touch();
+            u16 id = c->mId;
+            if (BeginHostMsg(0x1D2)) {
+                HostWriteU16(id);
+                HostWriteS8(0);
+                EndHostMsg();
+            }
+        }
+    }
+    fn_2_106C88((u8*)this + ZONE_OBJ_4E0, a, b);
+}
+
+// The zone camera messages 0x286-0x299: they need the camera object at
+// +0x4E0 to be active (its word at +0x4E4). Alone has all of them; the
+// server only 0x295-0x299.
+#define ZONE_CAMERA_ACTIVE (ZONE_OBJ_4E0 + 4)
+#define ZONE_NEED_CAMERA()                                 \
+    if (*(int*)((u8*)this + ZONE_CAMERA_ACTIVE) == 0) {    \
+        HANG();                                            \
+    }
+
+#ifndef MODULE_SERVER
+struct Camera {
+    void* GetField(); // fn_3_?? (Camera.cpp)
+};
+struct CreatureIter {
+    CreatureIter(void* table, int from, int count);
+    void Next();
+
+    SCreature** mBegin;
+    SCreature** mEnd;
+    SCreature** mCur;
+};
+extern "C" void fn_2_191B0(void* obj, Vec3* a, Vec3* b, f32 c); // (placeholder)
+
+// Sets or clears flag 0x20 at +0x21 of every creature here (placeholder).
+void SZone::Send286(int on) {
+    ZONE_NEED_CAMERA();
+    ((Camera*)this)->GetField();
+    for (CreatureIter it = CreatureIter(this, 0, 0x12); it.mCur < it.mEnd; it.Next()) {
+        SCreature* c = *it.mCur;
+        if ((u8)on) {
+            c->unk21 |= 0x20;
+        } else {
+            c->unk21 &= ~0x20;
+        }
+    }
+    Touch();
+    if (BeginHostMsg(0x286)) {
+        HostWriteU8(on);
+        EndHostMsg();
+    }
+}
+
+// The same for every creature but one (placeholder).
+void SZone::Send287(int on, SCreature* except) {
+    ZONE_NEED_CAMERA();
+    ((Camera*)this)->GetField();
+    for (CreatureIter it = CreatureIter(this, 0, 0x12); it.mCur < it.mEnd; it.Next()) {
+        SCreature* c = *it.mCur;
+        if (c != except) {
+            if ((u8)on) {
+                c->unk21 |= 0x20;
+            } else {
+                c->unk21 &= ~0x20;
+            }
+        }
+    }
+    Touch();
+    u16 id = except->mId;
+    if (BeginHostMsg(0x287)) {
+        HostWriteU8(on);
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send288(Vec3* a, Vec3* b, f32 f) {
+    fn_2_191B0((u8*)this + 0xCC, a, b, f);
+    Touch();
+    f32 bx = b->x;
+    f32 by = b->y;
+    f32 bz = b->z;
+    f32 ax = a->x;
+    f32 ay = a->y;
+    f32 az = a->z;
+    if (BeginHostMsg(0x288)) {
+        HostWriteFloat(f);
+        HostWriteFloat(ax);
+        HostWriteFloat(ay);
+        HostWriteFloat(az);
+        HostWriteFloat(bx);
+        HostWriteFloat(by);
+        HostWriteFloat(bz);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send289(Vec3* pos, u32 a, u32 b) {
+    ZONE_NEED_CAMERA();
+    Touch();
+    f32 x = pos->x;
+    f32 y = pos->y;
+    f32 z = pos->z;
+    if (BeginHostMsg(0x289)) {
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(z);
+        HostWriteSize(a);
+        HostWriteSize(b);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send28A(Vec3* pos, u32 a, u32 b) {
+    ZONE_NEED_CAMERA();
+    Touch();
+    f32 x = pos->x;
+    f32 y = pos->y;
+    f32 z = pos->z;
+    if (BeginHostMsg(0x28A)) {
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(z);
+        HostWriteSize(a);
+        HostWriteSize(b);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send28B(SCreature* c, u32 a, u32 b) {
+    ZONE_NEED_CAMERA();
+    Touch();
+    u16 id = c->mId;
+    if (BeginHostMsg(0x28B)) {
+        HostWriteU16(id);
+        HostWriteSize(a);
+        HostWriteSize(b);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send28C(u32 a, u32 b) {
+    ZONE_NEED_CAMERA();
+    Touch();
+    if (BeginHostMsg(0x28C)) {
+        HostWriteSize(a);
+        HostWriteSize(b);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send28D(f32 f, u32 a, u32 b) {
+    ZONE_NEED_CAMERA();
+    Touch();
+    if (BeginHostMsg(0x28D)) {
+        HostWriteFloat(f);
+        HostWriteSize(a);
+        HostWriteSize(b);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send28E(u32 a, u32 b) {
+    ZONE_NEED_CAMERA();
+    Touch();
+    if (BeginHostMsg(0x28E)) {
+        HostWriteSize(a);
+        HostWriteSize(b);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send28F(f32 f, u32 a, u32 b) {
+    ZONE_NEED_CAMERA();
+    Touch();
+    if (BeginHostMsg(0x28F)) {
+        HostWriteFloat(f);
+        HostWriteSize(a);
+        HostWriteSize(b);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send290(u32 a, u32 b) {
+    ZONE_NEED_CAMERA();
+    Touch();
+    if (BeginHostMsg(0x290)) {
+        HostWriteSize(a);
+        HostWriteSize(b);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send292(f32 f) {
+    ZONE_NEED_CAMERA();
+    Touch();
+    if (BeginHostMsg(0x292)) {
+        HostWriteFloat(f);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send293(Vec3* pos, f32 f1, f32 f2, f32 f3, u32 a, u32 b) {
+    Touch();
+    f32 x = pos->x;
+    f32 y = pos->y;
+    f32 z = pos->z;
+    if (BeginHostMsg(0x293)) {
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(z);
+        HostWriteFloat(f1);
+        HostWriteFloat(f2);
+        HostWriteFloat(f3);
+        HostWriteSize(a);
+        HostWriteSize(b);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send294(u32 a, u32 b) {
+    Touch();
+    if (BeginHostMsg(0x294)) {
+        HostWriteSize(a);
+        HostWriteSize(b);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send291(f32 f, u32 a, u32 b) {
+    ZONE_NEED_CAMERA();
+    Touch();
+    if (BeginHostMsg(0x291)) {
+        HostWriteFloat(f);
+        HostWriteSize(a);
+        HostWriteSize(b);
+        EndHostMsg();
+    }
+}
+#endif
+
+void SZone::Send295(Vec3* pos) {
+    ZONE_NEED_CAMERA();
+    Touch();
+    f32 x = pos->x;
+    f32 y = pos->y;
+    f32 z = pos->z;
+    if (BeginHostMsg(0x295)) {
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(z);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send296(f32 f) {
+    if (*(int*)((u8*)this + ZONE_CAMERA_ACTIVE) == 0 && lbl_804D6DA4 != 0) {
+        HANG();
+    }
+    Touch();
+    if (BeginHostMsg(0x296)) {
+        HostWriteFloat(f);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send297(u32 a, u32 b) {
+    Touch();
+    if (BeginHostMsg(0x297)) {
+        HostWriteSize(a);
+        HostWriteSize(b);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send298(f32 f) {
+    ZONE_NEED_CAMERA();
+    Touch();
+    if (BeginHostMsg(0x298)) {
+        HostWriteFloat(f);
+        EndHostMsg();
+    }
+}
+
+void SZone::Send299(int on) {
+    ZONE_NEED_CAMERA();
+    s8 v = on != 0;
+    Touch();
+    if (BeginHostMsg(0x299)) {
+        HostWriteS8(v);
+        EndHostMsg();
+    }
+}
