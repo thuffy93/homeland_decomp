@@ -356,6 +356,17 @@ public:
     /* 0x10 */ s16 mTime;
 };
 
+// Moves an account player elsewhere (PhenomenonTeleTransport.cpp;
+// placeholder names).
+class PhenomenonTeleTransport : public Phenomenon {
+public:
+    PhenomenonTeleTransport(int a, int b, SAccountPlayer* player);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ int mA;
+    /* 0x14 */ int mB;
+    /* 0x18 */ SAccountPlayer* mPlayer;
+};
+
 class PhenomenonWarp : public Phenomenon {
 public:
     PhenomenonWarp();
