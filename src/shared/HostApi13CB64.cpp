@@ -825,3 +825,5 @@ void Host13F974(int p0) {
     }
 #endif
 }
+
+#include "shared/HostApi13CB64.m2c.inc"
