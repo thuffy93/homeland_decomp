@@ -142,7 +142,16 @@ public:
 
     virtual int V14() = 0; // slot 0x14
 
-    /* 0x08 */ u8 unk8[0x18 - 0x8];
+    // Steps the owner along an angle (and faces it unless facing is locked).
+    void MoveBy(const f32* angle, f32 distance); // fn_2_E0534
+    // Switches the owner to MoveAlgorithmNull.
+    void ToNull(); // fn_2_E0740
+    // Walks the owner toward a point (placeholder).
+    void MoveToward(Vec2* to, f32 margin, int flag); // fn_2_E0C28
+
+    /* 0x08 */ s16 m8;
+    /* 0x0A */ s16 mA;
+    /* 0x0C */ u8 unkC[0x18 - 0xC];
 };
 
 // Stands still near a creature (MoveAlgorithmTroubleStop.cpp). Placeholder.
@@ -277,7 +286,8 @@ public:
     virtual void V48();
     virtual int V4C();
     virtual struct SCreatureStatus* GetStatus(); // slot 0x50
-    virtual void V54();
+    // Finds a way around obstacles (placeholder; CCreature::V54).
+    virtual u8 V54(SZone* zone, f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54
     virtual void V58();
     virtual void V5C();
     virtual void V60();
