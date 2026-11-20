@@ -10,7 +10,7 @@ public:
     virtual void Execute(SCreature* owner, s16* time);
     virtual int V20(SCreature* owner, SCreature* target, u8 flag);
     Phenomenon* MakePhenomenon(SCreature* owner, u8 middle);
-    int Rate(SCreature* owner, u8 flag);
+    int Rate(SCreature* owner, bool flag);
 };
 
 STechniqueFeatBreath::STechniqueFeatBreath(TechniqueParam& param) : STechnique(param) {}
@@ -65,12 +65,12 @@ int STechniqueFeatBreath::V20(SCreature* owner, SCreature* target, u8 flag) {
     return WouldReceiveOnce(target, owner, mId, phenomenon, flag);
 }
 
-int STechniqueFeatBreath::Rate(SCreature* owner, u8 flag) {
+int STechniqueFeatBreath::Rate(SCreature* owner, bool flag) {
     return RateImpl(owner, flag);
 }
 
 // The AI's rating of this technique (unk_145B70.cpp; placeholder).
-int RateBreath(SCreature* owner, int id, SCreature* target, u8 flag) {
+int RateBreath(SCreature* owner, int id, SCreature* target, bool flag) {
     TechniqueParam param;
     param.mId = id;
     if (id < 1 || id >= 0xFB) {

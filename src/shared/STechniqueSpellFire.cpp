@@ -24,7 +24,7 @@ public:
     Phenomenon* MakePhenomenon(SCreature* owner, u8 middle);
     u16 Power(SCreature* owner, u8 middle);
     static const SpellPower* FindPower(int id);
-    int Rate(SCreature* owner, u8 flag);
+    int Rate(SCreature* owner, bool flag);
 };
 
 static const SpellPowerEntry sPower[6] = {
@@ -85,12 +85,12 @@ int STechniqueSpellFire::V20(SCreature* owner, SCreature* target, u8 flag) {
     return WouldReceiveOnce(target, owner, mId, phenomenon, flag);
 }
 
-int STechniqueSpellFire::Rate(SCreature* owner, u8 flag) {
+int STechniqueSpellFire::Rate(SCreature* owner, bool flag) {
     return RateImpl(owner, flag);
 }
 
 // The AI's rating of this technique (unk_145B70.cpp; placeholder).
-int RateSpellFire(SCreature* owner, int id, SCreature* target, u8 flag) {
+int RateSpellFire(SCreature* owner, int id, SCreature* target, bool flag) {
     TechniqueParam param;
     param.mId = id;
     if (id < 1 || id >= 0xFB) {

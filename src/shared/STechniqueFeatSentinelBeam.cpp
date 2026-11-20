@@ -8,7 +8,7 @@ public:
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
     virtual int V20(SCreature* owner, SCreature* target, u8 flag);
-    int Rate(SCreature* owner, u8 flag);
+    int Rate(SCreature* owner, bool flag);
 };
 
 STechniqueFeatSentinelBeam::STechniqueFeatSentinelBeam(TechniqueParam& param) : STechnique(param) {}
@@ -34,12 +34,12 @@ int STechniqueFeatSentinelBeam::V20(SCreature* owner, SCreature* target, u8 flag
     return target->WouldReceive(owner, mId, &fire, flag ? 1 : 0);
 }
 
-int STechniqueFeatSentinelBeam::Rate(SCreature* owner, u8 flag) {
+int STechniqueFeatSentinelBeam::Rate(SCreature* owner, bool flag) {
     return RateImpl(owner, flag);
 }
 
 // The AI's rating of this technique (unk_145B70.cpp; placeholder).
-int RateSentinelBeam(SCreature* owner, SCreature* target, u8 flag) {
+int RateSentinelBeam(SCreature* owner, SCreature* target, bool flag) {
     if (!target) {
         HANG();
     }

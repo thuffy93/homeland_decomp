@@ -36,8 +36,8 @@ int fn_4_7D0D0(void*, int, void*, bool);
 #define SBC_E9F48 fn_4_7D0D0
 int fn_4_7DCD8(void*, int, void*, bool);
 #define SBC_EAB50 fn_4_7DCD8
-int RateBreath__FP9SCreatureiP9SCreatureUc(void*, int, void*, bool);
-#define SBC_EB2DC RateBreath__FP9SCreatureiP9SCreatureUc
+int RateBreath__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_EB2DC RateBreath__FP9SCreatureiP9SCreatureb
 int fn_4_7F01C(void*, int, void*, bool);
 #define SBC_EBE94 fn_4_7F01C
 int fn_4_7F44C(void*, bool);
@@ -58,32 +58,32 @@ int fn_4_875CC(void*, void*, bool);
 #define SBC_F41D8 fn_4_875CC
 int fn_4_88E0C(void*, int, void*, bool);
 #define SBC_F5A18 fn_4_88E0C
-int RateSentinelBeam__FP9SCreatureP9SCreatureUc(void*, void*, bool);
-#define SBC_F63E0 RateSentinelBeam__FP9SCreatureP9SCreatureUc
-int RateSentinelZapWidely__FP9SCreatureUc(void*, bool);
-#define SBC_F6FF0 RateSentinelZapWidely__FP9SCreatureUc
+int RateSentinelBeam__FP9SCreatureP9SCreatureb(void*, void*, bool);
+#define SBC_F63E0 RateSentinelBeam__FP9SCreatureP9SCreatureb
+int RateSentinelZapWidely__FP9SCreatureb(void*, bool);
+#define SBC_F6FF0 RateSentinelZapWidely__FP9SCreatureb
 int fn_4_8B054(void*, void*, bool);
 #define SBC_F7C58 fn_4_8B054
 int fn_4_8CE14(void*, void*, bool);
 #define SBC_F9A00 fn_4_8CE14
 int fn_4_8D530(void*, int, void*, bool);
 #define SBC_FA11C fn_4_8D530
-int RateZapWidely__FP9SCreatureUc(void*, bool);
-#define SBC_FA8B4 RateZapWidely__FP9SCreatureUc
+int RateZapWidely__FP9SCreatureb(void*, bool);
+#define SBC_FA8B4 RateZapWidely__FP9SCreatureb
 int fn_4_8E4BC(void*, int, void*, bool);
 #define SBC_FB098 fn_4_8E4BC
 int fn_4_8F804(void*, int, void*, bool);
 #define SBC_FC3E0 fn_4_8F804
 int fn_4_8FE48(void*, int, void*, bool);
 #define SBC_FCA24 fn_4_8FE48
-int fn_4_90754(void*, int, void*, bool);
-#define SBC_FCEB0 fn_4_90754
+int RateSpellFire__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_FCEB0 RateSpellFire__FP9SCreatureiP9SCreatureb
 int fn_4_90F1C(void*, int);
 #define SBC_FD678 fn_4_90F1C
-int fn_4_91374(void*, int, void*, bool);
-#define SBC_FDAD0 fn_4_91374
-int fn_4_917B0(void*, int, void*, bool);
-#define SBC_FDF0C fn_4_917B0
+int RateSpellAbsorbLife__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_FDAD0 RateSpellAbsorbLife__FP9SCreatureiP9SCreatureb
+int RateSpellAbsorbPow__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_FDF0C RateSpellAbsorbPow__FP9SCreatureiP9SCreatureb
 int fn_4_926F8(void*, int, void*, bool);
 #define SBC_FF2D4 fn_4_926F8
 int fn_4_93554(void*, int, void*, bool);
@@ -1873,8 +1873,8 @@ int fn_2_E9F48(void*, int, void*, bool);
 #define SBC_E9F48 fn_2_E9F48
 int fn_2_EAB50(void*, int, void*, bool);
 #define SBC_EAB50 fn_2_EAB50
-int RateBreath__FP9SCreatureiP9SCreatureUc(void*, int, void*, bool);
-#define SBC_EB2DC RateBreath__FP9SCreatureiP9SCreatureUc
+int RateBreath__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_EB2DC RateBreath__FP9SCreatureiP9SCreatureb
 int fn_2_EBE94(void*, int, void*, bool);
 #define SBC_EBE94 fn_2_EBE94
 int fn_2_EC2C4(void*, bool);
@@ -1895,32 +1895,32 @@ int fn_2_F41D8(void*, void*, bool);
 #define SBC_F41D8 fn_2_F41D8
 int fn_2_F5A18(void*, int, void*, bool);
 #define SBC_F5A18 fn_2_F5A18
-int RateSentinelBeam__FP9SCreatureP9SCreatureUc(void*, void*, bool);
-#define SBC_F63E0 RateSentinelBeam__FP9SCreatureP9SCreatureUc
-int RateSentinelZapWidely__FP9SCreatureUc(void*, bool);
-#define SBC_F6FF0 RateSentinelZapWidely__FP9SCreatureUc
+int RateSentinelBeam__FP9SCreatureP9SCreatureb(void*, void*, bool);
+#define SBC_F63E0 RateSentinelBeam__FP9SCreatureP9SCreatureb
+int RateSentinelZapWidely__FP9SCreatureb(void*, bool);
+#define SBC_F6FF0 RateSentinelZapWidely__FP9SCreatureb
 int fn_2_F7C58(void*, void*, bool);
 #define SBC_F7C58 fn_2_F7C58
 int fn_2_F9A00(void*, void*, bool);
 #define SBC_F9A00 fn_2_F9A00
 int fn_2_FA11C(void*, int, void*, bool);
 #define SBC_FA11C fn_2_FA11C
-int RateZapWidely__FP9SCreatureUc(void*, bool);
-#define SBC_FA8B4 RateZapWidely__FP9SCreatureUc
+int RateZapWidely__FP9SCreatureb(void*, bool);
+#define SBC_FA8B4 RateZapWidely__FP9SCreatureb
 int fn_2_FB098(void*, int, void*, bool);
 #define SBC_FB098 fn_2_FB098
 int fn_2_FC3E0(void*, int, void*, bool);
 #define SBC_FC3E0 fn_2_FC3E0
 int fn_2_FCA24(void*, int, void*, bool);
 #define SBC_FCA24 fn_2_FCA24
-int fn_2_FCEB0(void*, int, void*, bool);
-#define SBC_FCEB0 fn_2_FCEB0
+int RateSpellFire__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_FCEB0 RateSpellFire__FP9SCreatureiP9SCreatureb
 int fn_2_FD678(void*, int);
 #define SBC_FD678 fn_2_FD678
-int fn_2_FDAD0(void*, int, void*, bool);
-#define SBC_FDAD0 fn_2_FDAD0
-int fn_2_FDF0C(void*, int, void*, bool);
-#define SBC_FDF0C fn_2_FDF0C
+int RateSpellAbsorbLife__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_FDAD0 RateSpellAbsorbLife__FP9SCreatureiP9SCreatureb
+int RateSpellAbsorbPow__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_FDF0C RateSpellAbsorbPow__FP9SCreatureiP9SCreatureb
 int fn_2_FF2D4(void*, int, void*, bool);
 #define SBC_FF2D4 fn_2_FF2D4
 int fn_2_100130(void*, int, void*, bool);

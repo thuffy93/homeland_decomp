@@ -9,7 +9,7 @@ public:
     virtual void Execute(SCreature* owner, s16* time);
     virtual int V20(SCreature* owner, SCreature* target, u8 flag);
     static Phenomenon* MakePhenomenon(SCreature* owner);
-    int Rate(SCreature* owner, u8 flag);
+    int Rate(SCreature* owner, bool flag);
 };
 
 STechniqueFeatZapWidely::STechniqueFeatZapWidely(TechniqueParam& param) : STechnique(param) {}
@@ -43,12 +43,12 @@ int STechniqueFeatZapWidely::V20(SCreature* owner, SCreature* target, u8 flag) {
     return result;
 }
 
-int STechniqueFeatZapWidely::Rate(SCreature* owner, u8 flag) {
+int STechniqueFeatZapWidely::Rate(SCreature* owner, bool flag) {
     return RateImpl(owner, flag);
 }
 
 // The AI's rating of this technique (unk_145B70.cpp; placeholder).
-int RateZapWidely(SCreature* owner, u8 flag) {
+int RateZapWidely(SCreature* owner, bool flag) {
     TechniqueParam param;
     param.mId = 0x83;
     param.mKind = gTechniqueInfo[0x83].mClass;

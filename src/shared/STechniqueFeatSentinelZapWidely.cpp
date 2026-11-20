@@ -8,7 +8,7 @@ public:
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
     virtual int V20(SCreature* owner, SCreature* target, u8 flag);
-    int Rate(SCreature* owner, u8 flag);
+    int Rate(SCreature* owner, bool flag);
 };
 
 STechniqueFeatSentinelZapWidely::STechniqueFeatSentinelZapWidely(TechniqueParam& param) : STechnique(param) {}
@@ -34,12 +34,12 @@ int STechniqueFeatSentinelZapWidely::V20(SCreature* owner, SCreature* target, u8
     return target->WouldReceive(owner, mId, &fire, flag ? 1 : 0);
 }
 
-int STechniqueFeatSentinelZapWidely::Rate(SCreature* owner, u8 flag) {
+int STechniqueFeatSentinelZapWidely::Rate(SCreature* owner, bool flag) {
     return RateImpl(owner, flag);
 }
 
 // The AI's rating of this technique (unk_145B70.cpp; placeholder).
-int RateSentinelZapWidely(SCreature* owner, u8 flag) {
+int RateSentinelZapWidely(SCreature* owner, bool flag) {
     TechniqueParam param;
     param.mId = 0x86;
     param.mKind = gTechniqueInfo[0x86].mClass;
