@@ -623,9 +623,9 @@ public:
     virtual u8 VA0();
     virtual struct BinderList VA4(int flags); // the creatures binding it (flags 1, 2), placeholder
     virtual void VA8();
-    virtual void VAC();
+    virtual void VAC(s16 hp, s16 power); // revives (placeholder)
     virtual void VB0(const Vec2* to);
-    virtual void VB4();
+    virtual void VB4(const f32* facing); // placeholder
     virtual class SlotArray3* VB8(); // the equipment slots (players only; placeholder)
     virtual void VBC();
     virtual u8 VC0(); // players: whether holding a monster (placeholder)

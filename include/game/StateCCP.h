@@ -287,7 +287,7 @@ public:
     virtual void SetStats(int a, int b, s16 c);      // fn_3_1ACC0
     virtual u8 SetControl(int a, int b, int c, int d); // fn_3_1ADB0
     virtual void VA8();                              // fn_3_1C0EC
-    virtual void VAC();                              // fn_3_1C1A8
+    virtual void VAC(s16 hp, s16 power);             // fn_3_1C1A8
     virtual void VB0(const Vec2* to);                // fn_3_1C05C
     virtual void VD4();                              // fn_3_1DD68
     virtual void VD8();                              // fn_3_1DDEC
@@ -431,7 +431,7 @@ public:
     virtual void V90();
     virtual void V98(int a, int b);
     virtual void VA8();
-    virtual void VAC();
+    virtual void VAC(s16 hp, s16 power);
     virtual class SlotArray3* VB8();
     virtual void VC8(CCreature* other, int a);
     virtual int VD0();

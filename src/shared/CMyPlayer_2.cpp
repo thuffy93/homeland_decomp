@@ -1096,8 +1096,8 @@ void CMyPlayer::VA8() {
     fn_3_83E94();
 }
 
-void CMyPlayer::VAC() {
-    CControllablePlayer::VAC();
+void CMyPlayer::VAC(s16 hp, s16 power) {
+    CControllablePlayer::VAC(hp, power);
     fn_3_83E94();
 }
 

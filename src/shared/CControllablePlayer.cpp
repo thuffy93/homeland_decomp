@@ -926,8 +926,8 @@ void CControllablePlayer::VA8() {
     }
 }
 
-void CControllablePlayer::VAC() {
-    CCreature::VAC();
+void CControllablePlayer::VAC(s16 hp, s16 power) {
+    CCreature::VAC(hp, power);
     if (GetInputMode() != 7) {
         ReturnToNormal();
     }

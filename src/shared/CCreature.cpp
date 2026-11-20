@@ -2315,3 +2315,155 @@ void CCreature::VDC() {
 template <>
 void TState<CCreature>::Update(CCreature* owner) {
 }
+
+static inline CCreature* BinderAt(BinderList& list, int i) {
+    if (i >= list.mCount) {
+        while (true) {
+        }
+    }
+    return list.mItems[i];
+}
+
+// Whether a creature of the kind binds it.
+u8 CCreature::V68(int kind) {
+    BinderList binders = VA4(1);
+    for (int i = 0; i < binders.mCount; i++) {
+        if (kind == BinderAt(binders, i)->unk2) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// The binder of the kind.
+extern "C" CCreature* fn_3_24074(CCreature* c, int kind) {
+    BinderList binders = c->VA4(1);
+    for (int i = 0; i < binders.mCount; i++) {
+        if (kind == BinderAt(binders, i)->unk2) {
+            return BinderAt(binders, i);
+        }
+    }
+    return 0;
+}
+
+extern "C" void fn_3_1F928(CCreature* c, s16 hp, s16 frames);
+extern const int lbl_3_rodata_26C94; // (placeholder)
+
+// HP taken (shown after a delay); a zombie's charm glows.
+extern "C" void fn_3_24114(CCreature* c, int a, int amount, s16 hp, s16 frames) {
+    fn_3_1F928(c, hp, frames);
+    if (((u8*)c->GetStatus())[0xB] == 0x21 && c->mHp > 0 && c->GetWeapon() &&
+        *(u16*)((u8*)c->GetWeapon() + 4) == 0x66) {
+        EffectParam param(0x63, 0x21);
+        s16 at = frames + 1;
+        param.unk4 = at;
+        param.unk8 = 0xB5;
+        param.unkC = lbl_3_rodata_26C94;
+        f32 f = amount;
+        param.unk10 = f;
+        c->StartEffect(&param);
+        PF(c, s16, 0x344) = at;
+        PF(c, s16, 0x348) = at;
+    }
+}
+
+extern "C" void fn_3_3A274(CreatureReaction* reaction); // resets (placeholder)
+
+// Dies.
+void CCreature::VA8() {
+    mHp = 0;
+    mActive49 = 1;
+    fn_3_3A274(&mReaction);
+}
+
+// Revives.
+void CCreature::VAC(s16 hp, s16 power) {
+    mActive49 = 0;
+    mHp = hp;
+    mPower = power;
+    fn_3_3A274(&mReaction);
+    MotionStateCCreature* state = mMotions.Current();
+    if (state && state->GetId() == 0x6B) {
+        ChangeMotion(0);
+    }
+    fn_3_83E94();
+}
+
+extern const char* const lbl_3_rodata_268C4; // (placeholder)
+
+// Faces an angle with a word over its head.
+void CCreature::VB4(const f32* facing) {
+    mFloatText.ShowDefault(lbl_3_rodata_268C4);
+    if (!(mFlags23 & 0x10)) {
+        mFacing = *facing;
+    }
+    if (!(mFlags23 & 0x10)) {
+        mFacing2E8 = mFacing;
+    }
+}
+
+
+// Guards (shown at once).
+extern "C" void fn_3_243A8(CCreature* c) {
+    fn_3_243FC(c, 1, -1);
+    CreatureEffect(c, 4, 2, 1, 0, 0, 1);
+}
+
+extern "C" void fn_3_243FC(CCreature* c, int guarding, int frames) {
+    c->unk4A = guarding;
+    PF(c, s16, 0x34A) = frames;
+}
+
+// Per frame: the guard's look ends with its time.
+extern "C" void fn_3_24408(CCreature* c) {
+    if (PF(c, s16, 0x34A) == 0 && !(s8)c->unk4A && *((u8*)c->mModel + 0xBC48) == 4) {
+        c->StopMotionEffect();
+    }
+    if (PF(c, s16, 0x34A) >= 0) {
+        PF(c, s16, 0x34A)--;
+    }
+}
+
+class MotionStateCCGuardStart : public MotionStateCCMES {
+public:
+    MotionStateCCGuardStart() : MotionStateCCMES(0x9D) {}
+    virtual int GetId();
+};
+
+// Guards (with its motion).
+extern "C" void fn_3_24474(CCreature* c) {
+    fn_3_243FC(c, 1, -1);
+    c->mMotions.Change(new (c) MotionStateCCGuardStart);
+}
+
+extern const char* const lbl_3_rodata_26A28; // (placeholder)
+
+// Stops guarding; a broken guard says so.
+extern "C" void fn_3_24534(CCreature* c, const u8* msg) {
+    fn_3_243FC(c, 0, -1);
+    if (*((u8*)c->mModel + 0xBC48) == 4) {
+        c->StopMotionEffect();
+    }
+    if (msg[2]) {
+        c->mFloatText.ShowDefault(lbl_3_rodata_26A28);
+        fn_8002A3F8(0x74, c->GetPosition(), 100, 0, 1);
+    }
+}
+
+// Shakes (a kind-6 creature to the end).
+extern "C" void fn_3_245F0(CCreature* c, int on) {
+    if (on) {
+        if (c->unk2 == 6) {
+            c->mModel->PlayAnim(1, 7, 2, 0, -1, 1);
+            c->mModel->ShakeToEnd();
+        } else {
+            c->mModel->PlayAnim(1, 4, 2, 0, -1, 1);
+        }
+    }
+}
+
+extern "C" void fn_3_3D50C(void* effects, const EffectParam* param);
+
+void CCreature::StartEffect(const EffectParam* param) {
+    fn_3_3D50C(m3AC, param);
+}
