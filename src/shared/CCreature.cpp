@@ -902,7 +902,7 @@ void CCreature::SnapToGround() {
 extern "C" {
 double cos(double x);
 double sin(double x);
-void fn_80008E84(Vec3* out, const Vec2* pos); // a field point (main.dol)
+Vec3* fn_80008E84(Vec3* out, const Vec2* pos); // a field point (main.dol)
 f32 fn_3_21258(CCreature* c);
 }
 
@@ -3245,4 +3245,222 @@ void ActionTargetList::Add(const ActionTarget& target) {
         while (true) {
         }
     }
+}
+
+extern "C" const char* const gMsgMissCast4;
+extern "C" const char* const gMsgMissCast5;
+extern const char* const lbl_3_rodata_268E4; // (placeholders)
+extern const char* const lbl_3_rodata_268E8;
+extern const char* const lbl_3_rodata_268EC;
+extern const char* const lbl_3_rodata_26908;
+extern const char* const lbl_3_rodata_2690C;
+
+// Why a technique can't be used (8: no word).
+extern "C" void fn_3_266D0(CCreature* c, const u8* msg) {
+    static const char* sReasons[] = {
+        lbl_3_rodata_268E4, lbl_3_rodata_268E8, lbl_3_rodata_268EC, lbl_3_rodata_26908,
+        gMsgMissCast4,      gMsgMissCast5,      lbl_3_rodata_2690C,
+    };
+    if (msg[2] != 8) {
+        FloatText* text = &c->mFloatText;
+        text->ShowDefault(sReasons[msg[2]]);
+    }
+}
+
+extern "C" void fn_80029A78(int sound, int volume, int pan, int a, int b, int d); // plays a sound
+
+// Moved (with a sound) or turned by the host.
+extern "C" void fn_3_267C0(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->VB0((const Vec2*)(msg + 4));
+        fn_80029A78(0x67, 100, 0x40, 0, 0, 0);
+    } else {
+        c->VB4((const f32*)(msg + 0xC));
+    }
+}
+
+class MotionStateCCReflectBySentinelShield : public MotionStateCCreature {
+public:
+    MotionStateCCReflectBySentinelShield(s16 frames, u16 node);
+    u8 unk4[8];
+};
+extern const ActionParam lbl_3_rodata_239A8; // (placeholder)
+
+// A sentinel's shield reflects the attack.
+extern "C" void fn_3_26830(CCreature* c, const u8* msg) {
+    ActionTarget target;
+    ActionTargetReader reader((void*)(msg + 8), *(const u32*)(msg + 4));
+    reader.Next(&target);
+    c->ChangeMotion(new (c) MotionStateCCReflectBySentinelShield(*(const s16*)(msg + 2),
+                                                                 FindCreature(target.mId)->mBeamNode));
+    target.Apply(c, (s16)(*(const s16*)(msg + 2) + 0xF), &lbl_3_rodata_239A8);
+}
+
+void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay);
+
+// A shield blocks the attack.
+extern "C" void fn_3_268F4(CCreature* c, const u8* msg) {
+    ActionTarget target;
+    ActionTargetReader reader((void*)(msg + 8), *(const u32*)(msg + 4));
+    reader.Next(&target);
+    MotionStateCCUseItem::ShowShield(c, *(const s16*)(msg + 2));
+    PlaySoundAt(0x106, c->GetPosition(), 100, *(const s16*)(msg + 2));
+    ActionParam param = {5, 0};
+    target.Apply(c, (s16)(*(const s16*)(msg + 2) + 0xF), &param);
+}
+
+// A guard broken by the host.
+extern "C" void fn_3_26D60(CCreature* c, const u8* msg) {
+    c->mBlockLevel = 0;
+    c->mModel->ClearFlag69();
+    if (msg[2]) {
+        c->mFloatText.ShowDefault(lbl_3_rodata_26A28);
+        fn_8002A3F8(0x74, c->GetPosition(), 100, 0, 1);
+    }
+    MotionStateCCreature* state = c->mMotions.Current();
+    if (state && state->GetId() == 0x31) {
+        c->ChangeMotion(0);
+    }
+}
+
+class MotionStateCCFieldReflect {
+public:
+    static void Start(CCreature* owner, int technique, CCreature* caster, s8 show, ActionTargetList* targets);
+};
+
+// A field reflect starts.
+extern "C" void fn_3_26E44(CCreature* c, mpsStream* s) {
+    u16 id;
+    s->ReadU16(&id);
+    ActionTargetList targets;
+    u8 technique;
+    s->ReadU8(&technique);
+    u16 caster;
+    s->ReadU16(&caster);
+    s8 show;
+    s->ReadS8(&show);
+    u32 size;
+    s->ReadU32(&size);
+    ReadActionTargets(&targets, s->mCur, size);
+    MotionStateCCFieldReflect::Start(c, technique, FindCreature(caster), show, &targets);
+}
+
+// Elements and conditions the host sets.
+extern "C" void fn_3_26F08(CCreature* c, const u8* msg) {
+    fn_3_20310(c, msg[2], 0);
+    c->mReaction.Play(msg[2], 0);
+}
+
+static inline void CheckLevelKind(u32 kind) {
+    if (kind < 0xD || kind > 0xF) {
+        while (true) {
+        }
+    }
+}
+
+extern "C" void fn_3_26F58(CCreature* c, const u8* msg) {
+    CheckLevelKind(msg[2]);
+    CreatureReaction* reaction = &c->mReaction;
+    fn_3_3A1F4(reaction, msg[2]);
+    u8 kind = msg[2];
+    s8 level = msg[3];
+    CheckLevelKind(kind);
+    ((s8*)reaction)[kind + 0x15] = level;
+    reaction->Play(kind, (s8)msg[4]);
+}
+
+extern "C" void fn_3_3A5DC(CreatureReaction* r, int kind);
+
+extern "C" void fn_3_26FE4(CCreature* c, const u8* msg) {
+    CreatureReaction* reaction = &c->mReaction;
+    fn_3_3A23C(reaction, msg[2]);
+    fn_3_3A5DC(reaction, msg[2]);
+}
+
+extern "C" void fn_3_27030(CCreature* c) {
+    fn_3_3A274(&c->mReaction);
+}
+
+extern "C" void fn_8001B56C(int n, char* out); // formats a count
+extern "C" void fn_3_10944(u8 effect, CCreature* c, int frame);
+extern const char* const lbl_3_rodata_268F0; // (placeholders)
+extern const char* const lbl_3_rodata_268F4;
+extern const char* const lbl_3_rodata_268F8;
+extern const char* const lbl_3_rodata_268FC;
+extern const u32 lbl_3_rodata_367D0; // the healing colour (placeholder)
+
+// Healed (0xB: HP, 0xC: power).
+extern "C" void fn_3_27054(CCreature* c, const u8* msg) {
+    c->SetHp(*(const s16*)(msg + 4));
+    char count[0xC];
+    fn_8001B56C(*(const s16*)(msg + 6), count);
+    char text[0x44];
+    switch (msg[2]) {
+    case 0xB:
+        sprintf(text, lbl_3_rodata_268F0, count);
+        break;
+    case 0xC:
+        sprintf(text, lbl_3_rodata_268F4, count);
+        break;
+    }
+    c->mFloatText.unk90 = 7;
+    u32 color = lbl_3_rodata_367D0;
+    c->mFloatText.Show(text, &color);
+    if (*(const s16*)(msg + 6) > 0) {
+        Vec3 p;
+        fn_8002A3F8(0x76, *fn_80008E84(&p, &c->mPos), 100, 0, 1);
+        CreatureEffect(c, 5, 1, 0, 0, 0xF, 1);
+    }
+    fn_3_10944(msg[8], c, 0);
+}
+
+// Hurt by a condition (poison 0xA, ...), with its motion.
+extern "C" void fn_3_27184(CCreature* c, const u8* msg) {
+    const char* format;
+    int motion;
+    switch (msg[6]) {
+    case 0xA:
+        motion = 0xA9;
+        format = lbl_3_rodata_268F0;
+        break;
+    case 0xB:
+        motion = 0xA7;
+        format = lbl_3_rodata_268F8;
+        break;
+    case 0xC:
+        motion = 0xA4;
+        format = lbl_3_rodata_268FC;
+        break;
+    default:
+        while (true) {
+        }
+    }
+    char count[0xC];
+    fn_8001B56C(*(const s16*)(msg + 4), count);
+    char text[0x4C];
+    sprintf(text, format, count);
+    c->mFloatText.unk90 = 7;
+    u32 color = lbl_3_rodata_367D0;
+    c->mFloatText.Show(text, &color);
+    if (*(const s16*)(msg + 4) > 0) {
+        c->SetHp(*(const s16*)(msg + 2));
+        c->ChangeMotion(new (c) MotionStateCCMES(motion));
+    }
+    fn_3_10944(msg[7], c, 0);
+}
+
+extern "C" void fn_3_272B4(CCreature* c, const u8* msg) {
+    fn_3_10944(msg[2], c, 0);
+}
+
+extern "C" void fn_3_272E4(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags21 |= 0x10;
+    } else {
+        c->mFlags21 &= ~0x10;
+    }
+}
+
+extern "C" void fn_3_27310(CCreature* c) {
+    c->mFlags21 |= 0x40;
 }
