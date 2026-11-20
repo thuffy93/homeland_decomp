@@ -64,7 +64,7 @@ struct Pool504 {
 };
 
 static MenuPoint sCenter(320, 160);  // where item menus open
-static MenuPoint sCenter2(320, 160);
+static MenuPoint sYesNoCenter(320, 160); // where yes/no rings open
 static Pool504 sPool;
 static u8 sPoolEnd[4];
 
@@ -738,10 +738,6 @@ extern "C" u8 fn_3_2D0E8(CMyPlayer* p, CItem* item) {
     return 1;
 }
 
-static inline u16 TargetId(HudTarget* t) {
-    return t ? t->mId : 0xFFFF;
-}
-
 // The place the HUD points at, or the field area the player stands in.
 static inline u16 PointedPlace(CMyPlayer* p) {
     PlayerData* d = p->GetData();
@@ -755,7 +751,7 @@ static inline u16 PointedPlace(CMyPlayer* p) {
 void CMyPlayer::UseItemTechnique(CControllablePlayer* owner, CItem* item, int a, int choice) {
     if (fn_3_2D0E8(this, item)) {
         u16 ownerId = owner ? owner->mId : 0xFFFF;
-        HudTarget* t = GetData()->mHud.Target();
+        CCreature* t = GetData()->mHud.Target();
         u16 targetId = t ? t->mId : 0xFFFF;
         u16 itemId = item->mNetId;
         u16 id = mId;
@@ -775,7 +771,7 @@ void CMyPlayer::UseItemTechnique(CControllablePlayer* owner, CItem* item, int a,
 // Uses an item on the creature or place pointed at.
 extern "C" void fn_3_2D31C(CMyPlayer* p, CItem* item) {
     if (fn_3_2D0E8(p, item)) {
-        HudTarget* t = p->GetData()->mHud.Target();
+        CCreature* t = p->GetData()->mHud.Target();
         if (t) {
             u16 targetId = t->mId;
             u16 itemId = item->mNetId;
@@ -869,8 +865,8 @@ extern "C" void fn_3_2D5DC(CMyPlayer* p) {
     ChatLine line = sEmptyLine;
     fn_3_AEDC(b, &line);
     if (line.mText[0]) {
-        HudTarget* t = p->GetData()->mHud.Target();
-        if (t && ((t->mFlags & 0x40) || (t->mFlags & 0x20) || (t->mFlags & 0x80))) {
+        CCreature* t = p->GetData()->mHud.Target();
+        if (t && ((t->mType & 0x40) || (t->mType & 0x20) || (t->mType & 0x80))) {
             int len = strlen(line.mText) + 1;
             u16 targetId = t->mId;
             u16 me = p->mId;
@@ -1386,4 +1382,451 @@ extern "C" void fn_3_2E660(CMyPlayer* p, int choice, CItem* item) {
     if (menu) {
         fn_3_6A6C0(menu, &sCenter, p, choice, kind);
     }
+}
+
+struct ItemPool;
+extern "C" Item* fn_8001983C(ItemPool* pool, u16 index); // the pool's item at index (main.dol)
+extern ItemPool gItemPool;
+
+// The picked item, which must exist.
+extern "C" CItem* fn_3_2E6F4(CMyPlayer* p) {
+    CItem* item = (CItem*)fn_8001983C(&gItemPool, (u16)(int)p->m714);
+    if (!item) {
+        while (true) {
+        }
+    }
+    return item;
+}
+
+// The picked item, if it still exists.
+extern "C" CItem* fn_3_2E72C(CMyPlayer* p) {
+    return (CItem*)fn_8001983C(&gItemPool, (u16)(int)p->m714);
+}
+
+class StateCCPWindMigration : public ActionStateCCP {
+public:
+    StateCCPWindMigration(u16 item) {
+        mDests = 0;
+        mRemote = 0;
+        mItem = item;
+    }
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+
+    /* 0x4 */ s16 mChoice;
+    /* 0x6 */ u8 mDests;
+    /* 0x8 */ int mPhase;
+    /* 0xC */ s8 mRemote;
+    /* 0xE */ u16 mItem; // 0xFFFF: the technique
+};
+
+class MenuRingYesNo;
+typedef int (*MenuRingYesNoCallback)(void* user, int choice, MenuRingYesNo* menu);
+class MenuRingYesNo {
+public:
+    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    MenuRingYesNo(const MenuPoint& center, void* user, MenuStack* stack, MenuRingYesNoCallback callback, u8 flag,
+                  u8 swap, const MenuPoint& offset, const char* caption);
+
+    /* 0x00 */ u32 mFlags;
+    /* 0x04 */ MenuStack* mStack;
+    /* 0x08 */ void* mFrame;
+};
+
+class MenuMoney;
+struct MoneySpec {
+    /* 0x0 */ u16 unk0;
+    /* 0x2 */ u16 unk2;
+    /* 0x4 */ int (*mOnOk)(MenuMoney* menu, CMyPlayer* p);
+    /* 0x8 */ int (*mOnCancel)();
+};
+class MenuMoney {
+public:
+    static void* operator new(u32 size) { return fn_80013694(size); }
+    MenuMoney(const MenuPoint& pos, void* user, void* stack, MoneySpec* spec, int a, int money);
+
+    /* 0x00 */ u8 unk0[0x20];
+    /* 0x20 */ int mAmount;
+    /* 0x24 */ u8 unk24[0x1C];
+};
+
+// A menu's callback pair (placeholder names).
+struct MenuCallbacks {
+    int (*mOnChoose)(CMyPlayer* p, Menu* menu, CCreature* target);
+    int (*mOnCancel)();
+};
+
+extern "C" {
+void fn_80012418(void* frame);                 // (main.dol)
+const char* fn_3_205EC();                      // why it can't (CCreature.cpp)
+extern s8 lbl_3_data_1B0F0;                    // (placeholder)
+u8 fn_3_84C70(const int* cls);                 // whether the class needs a target menu
+void fn_3_6B458(void* menu, CControllablePlayer* player, void* stack, const void* callback, const int* a,
+                CControllablePlayer* user);
+int fn_3_2EE3C(CMyPlayer* p, int choice, MenuRingYesNo* menu);
+int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu);
+int fn_3_2F24C(CMyPlayer* p, Menu* menu, CCreature* target);
+int fn_3_2F2B8();
+int fn_3_2F2C0(MenuMoney* menu, CMyPlayer* p);
+int fn_3_2F3F8(MenuMoney* menu, CMyPlayer* p);
+int fn_3_2F51C();
+}
+extern const char* const lbl_3_rodata_26BC4;
+extern const char* const lbl_3_rodata_26BC8;
+extern const char* const lbl_3_rodata_26BCC;
+extern const char* const lbl_3_rodata_26C64;
+extern const char* const lbl_3_rodata_26C6C;
+
+static MoneySpec sGiveMoney = {0x10, 8, fn_3_2F2C0, fn_3_2F51C};
+static MoneySpec sDropMoney = {0x10, 8, fn_3_2F3F8, fn_3_2F51C};
+
+static inline void AskYesNo(CMyPlayer* p, Menu* menu, const char* question) {
+    MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, menu->mStack, (MenuRingYesNoCallback)fn_3_2EF38, 1, 0,
+                                         MenuPoint(0, 0), question);
+    fn_80012418(m->mFrame);
+}
+
+static const MenuCallbacks sItemTarget = {fn_3_2F24C, fn_3_2F2B8};
+
+// An item menu's choice: use, equip, take off, throw away, give or drop.
+extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choice) {
+    switch (*choice) {
+    case 0: {
+        int id = item->mId;
+        if (id == 0x8D) {
+            ChangeState(p, new (p) StateCCPWindMigration(item->mNetId));
+            return 0;
+        }
+        if (id == 0x8E) {
+            if (!lbl_3_data_1B0F0) {
+                AskYesNo(p, menu, lbl_3_rodata_26BC8);
+                return 0;
+            }
+            p->mFloatText.ShowColored(fn_3_205EC(), gFloatTextColor);
+            return 0;
+        }
+        if (id == 0x8F) {
+            if (lbl_3_data_1B0F0 == 1) {
+                AskYesNo(p, menu, lbl_3_rodata_26BC4);
+                return 0;
+            }
+            p->mFloatText.ShowColored(fn_3_205EC(), gFloatTextColor);
+            return 0;
+        }
+        if (id == 0x90) {
+            AskYesNo(p, menu, lbl_3_rodata_26BCC);
+            return 0;
+        }
+        if (id == 0x33) {
+            AskYesNo(p, menu, lbl_3_rodata_26C64);
+            return 0;
+        }
+        if (id == 0x55) {
+            AskYesNo(p, menu, lbl_3_rodata_26C6C);
+            return 0;
+        }
+        if (item->mFlags & 0x80) {
+            fn_3_2D31C(p, item);
+            return 3;
+        }
+        if (p->mActive49) {
+            p->UseItemTechnique(p, item, 1, 0);
+            return 3;
+        }
+        int cls = gItemKind[id].mTechniqueClass;
+        if (cls >= 0x1F) {
+            while (true) {
+            }
+        }
+        if (fn_3_84C70(&cls)) {
+            MenuCallbacks callbacks = sItemTarget;
+            void* m = fn_80013694(0x2C);
+            if (m) {
+                fn_3_6B458(m, p, menu->mStack, &callbacks, &cls, p);
+            }
+            return 0;
+        }
+        CCreature* target = fn_3_84CF4(&cls, p);
+        p->UseItemTechnique((CControllablePlayer*)target, item, cls, 0);
+        return 3;
+    }
+    case 1:
+        return 1;
+    case 2: {
+        u16 itemId = item->mNetId;
+        u16 id = p->mId;
+        if (NetMsgBegin(0x115)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteU16(itemId);
+            NetMsgWriteS8(1);
+            NetMsgEnd();
+        }
+        ChangeState(p, new (p) StateCCPWaitMessage);
+        return 3;
+    }
+    case 3: {
+        u16 itemId = item->mNetId;
+        u16 id = p->mId;
+        if (NetMsgBegin(0x115)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteU16(itemId);
+            NetMsgWriteS8(0);
+            NetMsgEnd();
+        }
+        ChangeState(p, new (p) StateCCPWaitMessage);
+        return 3;
+    }
+    case 4: {
+        char text[0x100];
+        sprintf(text, "%s\x82\xf0\x82\xb7\x82\xc4\x82\xdc\x82\xb7\x82\xa9\x81\x48", item->GetName());
+        MenuRingYesNo* m = new MenuRingYesNo(sCenter, p, menu->mStack, (MenuRingYesNoCallback)fn_3_2EE3C, 1, 0,
+                                             MenuPoint(0, 0), text);
+        fn_80012418(m->mFrame);
+        return 0;
+    }
+    case 5:
+        if (item->mKind == 1) {
+            new MenuMoney(MenuPoint(0x168, 0x8C), p, menu->mStack, &sGiveMoney, 0, p->GetMoney());
+        } else {
+            fn_3_2F2C0(0, p);
+        }
+        return 0;
+    case 6:
+        if (item->mKind == 1) {
+            new MenuMoney(MenuPoint(0x168, 0x8C), p, menu->mStack, &sDropMoney, 0, p->GetMoney());
+        } else {
+            fn_3_2F3F8(0, p);
+        }
+        return 0;
+    }
+    return 0;
+}
+
+extern const char* const lbl_3_rodata_26BF8; // "%s was thrown away" (placeholder)
+
+// An item thrown away.
+struct ItemState {
+    static const u8 kThrown = 2; // (placeholder)
+};
+
+// The answer to "throw it away?".
+extern "C" int fn_3_2EE3C(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
+    CItem* item = fn_3_2E6F4(p);
+    switch (choice) {
+    case 1: {
+        char text[0x30];
+        sprintf(text, lbl_3_rodata_26BF8, gItemNames[item->mId]);
+        p->mFloatText.ShowColored(text, gFloatTextColor);
+        u16 itemId = item->mNetId;
+        u16 id = p->mId;
+        if (NetMsgBegin(0x112)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteU16(itemId);
+            NetMsgEnd();
+        }
+        item->mState |= ItemState::kThrown;
+        return 2;
+    }
+    case 2:
+        return 2;
+    }
+    return 1;
+}
+
+extern const char* const lbl_3_rodata_26C60; // (placeholder)
+extern const char* const lbl_3_rodata_26C68; // (placeholder)
+extern "C" CCreature* fn_3_24074(CCreature* c, int condition); // (placeholder)
+
+static inline void ShowText(CMyPlayer* p, const char* text) {
+    MenuPoint pos = MenuText::Place(MenuPoint(320, 240), text, 20);
+    MenuText* m = new MenuText(pos, p, (MenuStack*)p->mMenu, 0, 0);
+    strcpy(m->mText, text);
+    int h = MenuText::TextHeight(m->mText, m->mFrame->mFontSize);
+    int w = MenuText::TextWidth(m->mText, m->mFrame->mFontSize);
+    ((Frame*)m->mFrame)->SetSize(w, h);
+}
+
+// The answer to "use it?".
+extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
+    switch (choice) {
+    case 1: {
+        CItem* item = fn_3_2E6F4(p);
+        if (!item) {
+            return 3;
+        }
+        if (item->mId == 0x33) {
+            if (p->mExp < 16000) {
+                ShowText(p, lbl_3_rodata_26C60);
+                return 1;
+            }
+            if (p->V68(0x68)) {
+                p->UseItemTechnique((CControllablePlayer*)fn_3_24074(p, 0x68), item, 4, 0);
+            } else {
+                p->UseItemTechnique(0, item, 0x16, 0);
+            }
+            return 3;
+        }
+        if (item->mId == 0x55 && p->mExp < 16000) {
+            ShowText(p, lbl_3_rodata_26C68);
+            return 1;
+        }
+        int cls = gItemKind[item->mId].mTechniqueClass;
+        if (cls >= 0x1F) {
+            while (true) {
+            }
+        }
+        if (fn_3_84C70(&cls)) {
+            MenuCallbacks callbacks = sItemTarget;
+            void* m = fn_80013694(0x2C);
+            if (m) {
+                fn_3_6B458(m, p, menu->mStack, &callbacks, &cls, p);
+            }
+            return 1;
+        }
+        CCreature* target = fn_3_84CF4(&cls, p);
+        p->UseItemTechnique((CControllablePlayer*)target, item, cls, 0);
+        return 3;
+    }
+    }
+    return 1;
+}
+
+// The target chosen for an item.
+extern "C" int fn_3_2F24C(CMyPlayer* p, Menu* menu, CCreature* target) {
+    CItem* item = fn_3_2E72C(p);
+    if (item) {
+        p->UseItemTechnique((CControllablePlayer*)target, item, gItemKind[item->mId].mTechniqueClass, 0);
+    }
+    return 3;
+}
+
+extern "C" int fn_3_2F2B8() {
+    return 1;
+}
+
+class StateCCPShowGift : public ActionStateCCP {
+public:
+    StateCCPShowGift(CCreature* giver) {
+        mGiver = giver;
+        mWaiting = 0;
+    }
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+
+    /* 0x4 */ CCreature* mGiver;
+    /* 0x8 */ s16 mTimer;
+    /* 0xA */ s8 mWaiting;
+};
+
+// Gives the picked item (or an amount of money) to the creature pointed at.
+extern "C" int fn_3_2F2C0(MenuMoney* menu, CMyPlayer* p) {
+    int amount = 0;
+    if (menu) {
+        amount = menu->mAmount;
+    }
+    CItem* item = fn_3_2E72C(p);
+    if (!item) {
+        return 1;
+    }
+    if (item->mId == 0x77 && amount == 0) {
+        return 1;
+    }
+    CCreature* t = p->GetData()->mHud.Target();
+    u16 targetId = t ? t->mId : 0xFFFF;
+    u16 itemId = item->mNetId;
+    u16 id = p->mId;
+    if (NetMsgBegin(0x10E)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteU16(itemId);
+        NetMsgWriteS32(amount);
+        NetMsgWriteU16(targetId);
+        NetMsgEnd();
+    }
+    ChangeState(p, new (p) StateCCPShowGift(t));
+    return 1;
+}
+
+// Puts the picked item (or an amount of money) into the creature pointed at.
+extern "C" int fn_3_2F3F8(MenuMoney* menu, CMyPlayer* p) {
+    int amount = 0;
+    if (menu) {
+        amount = menu->mAmount;
+    }
+    CItem* item = fn_3_2E72C(p);
+    if (!item) {
+        return 1;
+    }
+    if (item->mId == 0x77 && amount == 0) {
+        return 1;
+    }
+    CCreature* t = p->GetData()->mHud.Target();
+    u16 node = t ? t->mBeamNode : 0xFFFF;
+    u16 targetId = t ? t->mId : 0xFFFF;
+    if (node == 0xFFFF || targetId == 0xFFFF) {
+        return 1;
+    }
+    u16 itemId = item->mNetId;
+    u16 id = p->mId;
+    if (NetMsgBegin(0x10F)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteU16(itemId);
+        NetMsgWriteS32(amount);
+        NetMsgWriteU16(targetId);
+        NetMsgEnd();
+    }
+    return 1;
+}
+
+extern "C" int fn_3_2F51C() {
+    return 1;
+}
+
+class MenuBondItem;
+extern "C" {
+int fn_3_2F5A4(CControllablePlayer* player, MenuBondItem* menu);
+void fn_3_2F69C(CControllablePlayer* player, MenuBondItem* menu);
+}
+
+// The bond item menu (MenuBondItem_Strategy.cpp).
+class MenuBondItem : public Menu {
+public:
+    typedef int (*ConfirmHandler)(CControllablePlayer* player, MenuBondItem* menu);
+    typedef void (*CloseHandler)(CControllablePlayer* player, MenuBondItem* menu);
+    MenuBondItem(const MenuPoint& pos, CControllablePlayer* player, MenuStack* stack, CCreature* target,
+                 ConfirmHandler onConfirm, CloseHandler onClose);
+};
+
+// Opens the bond item menu for a bond item.
+extern "C" void fn_3_2F524(CMyPlayer* p, CItem* item) {
+    p->mBondMenu =
+        new MenuBondItem(MenuPoint(240, 120), p, (MenuStack*)p->mMenu, (CCreature*)item, fn_3_2F5A4, fn_3_2F69C);
+}
+
+class MenuBondSub : public Menu {
+public:
+    MenuBondSub(CCreature* owner, MenuStack* stack, void* bond);
+};
+
+// A bond item chosen: none (-1) starts a talk; otherwise its sub menu opens.
+extern "C" int fn_3_2F5A4(CControllablePlayer* player, MenuBondItem* menu) {
+    if (menu->GetResult() == -1) {
+        ChangeState(player, new (player) StateCCPWaitTalk(0, 1));
+        StateCCPWaitTalk::sB = 0xFFFF;
+        return 3;
+    }
+    new MenuBondSub(player, (MenuStack*)player->mMenu, menu);
+    return 0;
+}
+
+extern "C" int fn_3_2F694(Menu* menu) {
+    return *(int*)((u8*)menu + 0x10);
+}
+
+extern "C" void fn_3_2F69C(CControllablePlayer* player, MenuBondItem* menu) {
+    CMyPlayer* p = (CMyPlayer*)player;
+    p->mBondMenu = 0;
 }
