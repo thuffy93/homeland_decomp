@@ -1,8 +1,8 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: in progress. 67 of 71 functions written, 52 match. Close (98-100%:
-// GetJoint, JointPosition, UpdateBind, Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
+// NONMATCHING: in progress. 68 of 71 functions written, 52 match. Close (98-100%:
+// GetJoint, JointPosition, UpdateBind, UpdateIdle, Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
 // constructors; ~90%: ScaledSize, PoseOffset, HeadPosition, and the block
 // pool's Free and Alloc).
 #include "game/CCreature.h"
@@ -1236,6 +1236,118 @@ void AppearanceCCreature::Hold(u16 target, u8 effect) {
         }
         fn_80029A78(7, 100, 0x40, 0, 0, 0);
     }
+}
+
+// --- A tenth batch. ---
+
+extern "C" {
+f32 fn_3_3848C(CreatureMover* mover); // the mover's speed (placeholder)
+f32 fn_3_20644(CCreature* creature);  // the creature's walking speed (placeholder)
+}
+extern "C" double cos(double);
+extern "C" double floor(double);
+
+// The root's position, by value.
+static inline Vec3 RootPosition(ModelSkeleton* model) {
+    TFHSubstNodeTransform* root = Root(model);
+    Vec3 pos;
+    pos.x = root->mPos.x;
+    pos.y = root->mPos.y;
+    pos.z = root->mPos.z;
+    return pos;
+}
+static inline void SetRootPosition(ModelSkeleton* model, Vec3 pos) {
+    TFHSubstNodeTransform* root = Root(model);
+    root->mPos.x = pos.x;
+    root->mPos.y = pos.y;
+    root->mPos.z = pos.z;
+}
+
+void AppearanceCCreature::UpdateIdle() {
+    CCreature* owner = mOwner;
+    CreatureConditions* conditions = &owner->mConditions;
+    int anim;
+    int moveMode = 0;
+    int random = 0;
+    u8 reverse = 0;
+    f32 speed = -1.0f;
+    if (owner->mAnimOverride != 0xFF) {
+        anim = owner->mAnimOverride;
+    } else if ((!(owner->mFlags23 & 1) && (s16)owner->mConditions.mCount == 0) ||
+               conditions->Id(conditions->Find(4)) == 4) {
+        anim = 6;
+    } else if (conditions->mIds[2] == 3) {
+        anim = 0;
+        moveMode = 1;
+        f32 phase = mBobPhase + 1.5707964f;
+        while (phase < 0.0f) {
+            phase += 6.2831855f;
+        }
+        while (phase > 6.2831855f) {
+            phase -= 6.2831855f;
+        }
+        mBobPhase = phase;
+        Vec3 pos = RootPosition(mSkeleton);
+        pos.x += 0.05f * (f32)cos(mBobPhase);
+        SetRootPosition(mSkeleton, pos);
+    } else if (mOwner->m385) {
+        speed = 0.0f;
+        anim = 1;
+    } else if (mBC6A[0]) {
+        anim = 1;
+        moveMode = 2;
+        reverse = mBC6A[1] != 0;
+    } else if (mOwner->V6C() || ((mOwner->mType & 0x20) && mOwner->V70())) {
+        anim = 2;
+        moveMode = 1;
+        random = 1;
+    } else {
+        anim = 0;
+        moveMode = 1;
+        random = 1;
+    }
+    if (*(u8*)&mPose48 != 0xFF) {
+        random = 0;
+    }
+    StartAnim(anim, 0, random);
+    if (speed >= 0.0f) {
+        Shake(speed);
+    } else {
+        speed = 1.0f;
+        switch (moveMode) {
+        case 1:
+            if (conditions->Id(conditions->Find(2)) == 2) {
+                speed = 0.5f;
+            }
+            if (conditions->Id(conditions->Find(3)) == 3) {
+                speed = 0.0f;
+            }
+            break;
+        case 2: {
+            f32 v;
+            if (mOwner->mMoving) {
+                v = fn_3_3848C(&mOwner->mMover);
+            } else {
+                v = fn_3_20644(mOwner);
+            }
+            f32 rate = 0.5f * (f32)floor((v / gModelInfo[mOwner->unk2].mWalkSpeed + 0.25f) / 0.5f);
+            speed = 2.0f;
+            if (rate < speed) {
+                speed = rate;
+            }
+            if (speed > 0.5f) {
+            } else {
+                speed = 0.5f;
+            }
+            break;
+        }
+        }
+        if (reverse) {
+            speed = -speed;
+        }
+        SetGlow(speed);
+    }
+    mBC69 = 0;
 }
 
 // --- The model block cache (the end of this unit). Placeholder names. ---

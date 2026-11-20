@@ -37,7 +37,7 @@ extern ItemInfo gItemTable[];
 // Placeholder names.
 struct CreatureModelInfo {
     /* 0x00 */ f32 mSpeed;
-    /* 0x04 */ u8 unk4[4];
+    /* 0x04 */ f32 mWalkSpeed; // placeholder
     /* 0x08 */ f32 mMass;
     /* 0x0C */ f32 mLength;
     /* 0x10 */ f32 mScale;
@@ -137,6 +137,7 @@ public:
     void Detach(u16 held); // fn_3_90178 (placeholder)
     void Hold(u16 target, u8 effect); // fn_3_8FED8 (placeholder)
     void UpdateBind(u8 force);        // fn_3_90284 (placeholder)
+    void UpdateIdle(); // fn_3_8E818 (placeholder)
     static void ResetAll(); // fn_3_907AC (placeholder)
     void StartAnim(int anim, int speed, int arg); // fn_3_8E47C (placeholder)
     f32 PoseOffset();
@@ -187,12 +188,12 @@ public:
     /* 0xBC64 */ int mBC64;
     /* 0xBC68 */ u8 mBC68;
     /* 0xBC69 */ u8 mBC69; // the playing animation's priority
-    /* 0xBC6A */ u8 mBC6A[3];
+    /* 0xBC6A */ s8 mBC6A[3];
     /* 0xBC6D */ s8 mShadowOn2; // cleared while hidden by a doppelganger (placeholder)
     /* 0xBC6E */ u8 mBC6E;
     /* 0xBC6F */ u8 mBC6F;
     /* 0xBC70 */ int mMode; // 2: no attached models
-    /* 0xBC74 */ u8 unkBC74[4];
+    /* 0xBC74 */ f32 mBobPhase; // placeholder
     /* 0xBC78 */ class TFHModelSubstance* mBC78;
     /* 0xBC7C */ s8 mBound; // the hands hold the bound creature
     /* 0xBC7D */ s8 mShadowOn; // cleared while a field feat plays (placeholder)
@@ -545,7 +546,8 @@ public:
     /* 0x03C */ s16 mWarpCount; // non-zero while warping (placeholder)
     /* 0x03E */ u8 unk3E[2];
     /* 0x040 */ u8 mBlockLevel; // set by MotionStateCCFeatBlock (1-6)
-    /* 0x041 */ u8 unk41[7];
+    /* 0x041 */ u8 unk41[3];
+    /* 0x044 */ int mAnimOverride; // 0xFF: none (placeholder)
     /* 0x048 */ u8 unk48;
     /* 0x049 */ s8 mActive49; // placeholder
     /* 0x04A */ s8 unk4A;
@@ -633,7 +635,9 @@ public:
     /* 0x36D */ s8 mFlags36D; // bit 0: hidden (blinks while vanishing)
     /* 0x36E */ u8 unk36E[0xE];
     /* 0x37C */ f32 mHeight; // vertical offset (warp rise/fall)
-    /* 0x380 */ u8 unk380[0x18];
+    /* 0x380 */ u8 unk380[5];
+    /* 0x385 */ s8 m385; // placeholder
+    /* 0x386 */ u8 unk386[0x12];
     /* 0x398 */ CreatureMotionMachine mMotions;
     /* 0x3AC */ u8 unk3AC[4];
     /* 0x3B0 */ MotionStateCCreature* mReflect; // field reflect running beside the motions (placeholder)
