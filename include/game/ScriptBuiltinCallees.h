@@ -209,6 +209,14 @@ extern int lbl_4_bss_6999C;
 #endif
 #define SBD_5945C lbl_4_bss_6999C
 #ifdef SBD_DECLARE
+extern int lbl_4_bss_69A60;
+#endif
+#define SBD_59520 lbl_4_bss_69A60
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_69AC0;
+#endif
+#define SBD_59580 lbl_4_bss_69AC0
+#ifdef SBD_DECLARE
 extern int lbl_4_rodata_26500;
 #endif
 #define SBD_5EF10 lbl_4_rodata_26500
@@ -3057,6 +3065,14 @@ extern int lbl_2_bss_59454;
 extern int lbl_2_bss_5945C;
 #endif
 #define SBD_5945C lbl_2_bss_5945C
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_59520;
+#endif
+#define SBD_59520 lbl_2_bss_59520
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_59580;
+#endif
+#define SBD_59580 lbl_2_bss_59580
 #ifdef SBD_DECLARE
 extern int lbl_2_rodata_5EF10;
 #endif
