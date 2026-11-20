@@ -5,6 +5,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 #include "game/main/mpsStream.h"
+#include "game/StateCCP.h"
 
 extern "C" {
 void fn_800187B8(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)
@@ -629,4 +630,149 @@ extern "C" void fn_3_E724(ActionTarget* t, CCreature* actor, int frame, const Ac
     e.unk8 = CompareKind(TD(t, s16, 0xA), TD(t, s16, 0xE));
     target->StartEffect(&e);
     fn_3_1F928(target, TD(t, s16, 0xA), frame);
+}
+
+extern const int lbl_3_rodata_26920; // (placeholder)
+extern const int lbl_3_rodata_26948;
+extern const int lbl_3_rodata_2694C;
+extern const int lbl_3_rodata_26950;
+extern const int lbl_3_rodata_26C7C;
+extern const int lbl_3_rodata_26C80;
+extern "C" {
+void fn_3_85F64(CCreature* c, s16 value); // (placeholder)
+}
+
+// Kind 0xC: two creatures' stats exchanged.
+extern "C" void fn_3_E848(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    CCreature* other = FindCreature(TD(t, u16, 0xC));
+    EffectParam e(0x63, 0x21);
+    if (TD(t, s8, 0x12)) {
+        e.unkC = lbl_3_rodata_26920;
+        e.unk10 = TD(t, int, 0x8);
+        fn_3_85F64(target, TD(t, s16, 0xE));
+        fn_3_85F64(other, TD(t, s16, 0x10));
+        e.unk8 = 0xC0;
+    } else {
+        e.unkC = lbl_3_rodata_268DC;
+    }
+    e.unk4 = frame;
+    target->StartEffect(&e);
+}
+
+extern "C" {
+void fn_3_2C568(CMyPlayer* p, int amount, s16 delay); // sets the money (CMyPlayer_2.cpp)
+void fn_3_2CF58(CMyPlayer* p, Item* item, s16 frames); // takes an item off (CMyPlayer_2.cpp)
+CNetPlayer* fn_3_33654(CCreature* c);                  // as a remote player (CNetPlayer.cpp)
+void fn_3_33318(CNetPlayer* p, int item, s16 frames);  // takes an item off (CNetPlayer.cpp)
+}
+CMyPlayer* ToMyPlayer(CControllablePlayer* player);
+
+
+// Kind 0xD: money taken (0xB8; the local player's is set) or not (0xB9).
+extern "C" void fn_3_E920(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e(0x63, 0x21);
+    e.unkC = (int)"";
+    if (TD(t, u8, 0x10) == 0) {
+        if (target->mType == 0x4011) {
+            fn_3_2C568((CMyPlayer*)target, TD(t, int, 0xC), frame);
+        }
+        e.unk8 = 0xB8;
+    } else {
+        e.unk8 = 0xB9;
+    }
+    e.unk4 = frame;
+    target->StartEffect(&e);
+}
+
+// Kind 0xE: 0xBA or 0xBB.
+extern "C" void fn_3_E9DC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e(0x63, 0x21);
+    e.unkC = (int)"";
+    if (TD(t, u8, 0xA) == 0) {
+        e.unk8 = 0xBA;
+    } else {
+        e.unk8 = 0xBB;
+    }
+    e.unk4 = frame;
+    target->StartEffect(&e);
+}
+
+// Kind 0xF: an equipped item knocked off (0xBC) or not (0xBD).
+extern "C" void fn_3_EA78(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e(0x63, 0x21);
+    if (TD(t, u8, 0x9) == 0) {
+        switch (TD(t, u8, 0x8)) {
+        case 0:
+            e.unkC = lbl_3_rodata_26948;
+            break;
+        case 1:
+            e.unkC = lbl_3_rodata_2694C;
+            break;
+        case 2:
+            e.unkC = lbl_3_rodata_26950;
+            break;
+        }
+        if (target->mType == 0x4011) {
+            CMyPlayer* me = ToMyPlayer((CControllablePlayer*)target);
+            fn_3_2CF58(me, me->GetEquipped(TD(t, u8, 0x8)), frame);
+        } else if (target->mType == 0x4013) {
+            CNetPlayer* other = fn_3_33654(target);
+            fn_3_33318(other, ((u16*)((CCreature*)other)->GetWeapon())[TD(t, u8, 0x8)], frame);
+        } else {
+            while (true) {
+            }
+        }
+        e.unk8 = 0xBC;
+    } else {
+        e.unk8 = 0xBD;
+        e.unkC = (int)"";
+    }
+    e.unk4 = frame;
+    target->StartEffect(&e);
+}
+
+// A remote player's equipment (at +0x418).
+extern "C" void* fn_3_EBEC(u8* p) {
+    return p + 0x418;
+}
+
+// Kind 0x10: healed (0xC1; 0xC2 for the 0x33 technique), or hurt when negative.
+extern "C" void fn_3_EBF4(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    int value = TD(t, int, 0x8);
+    if (value >= 0) {
+        EffectParam e(0x63, 0x21);
+        e.unk4 = frame;
+        e.unk8 = 0xC1;
+        if (param->a == 1 && param->b == 0x33) {
+            e.unk8 = 0xC2;
+        }
+        e.unkC = lbl_3_rodata_26C7C;
+        e.unk10 = TD(t, int, 0x8);
+        target->StartEffect(&e);
+        fn_3_1F928(target, (s16)TD(t, int, 0xC), frame);
+    } else {
+        EffectParam e;
+        InitDamage(e);
+        e.unk8 = 0xAA;
+        e.unkC = -value;
+        e.unk4 = frame;
+        target->StartEffect(&e);
+        fn_3_24114(target, actor, -TD(t, int, 0x8), (s16)TD(t, int, 0xC), frame, 1);
+    }
+}
+
+// Kind 0x11: power restored (0xC3).
+extern "C" void fn_3_ED38(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e(0x63, 0x21);
+    e.unk4 = frame;
+    e.unk8 = 0xC3;
+    e.unkC = lbl_3_rodata_26C80;
+    target->StartEffect(&e);
+    fn_3_1F928(target, (s16)TD(t, int, 0x8), frame);
 }
