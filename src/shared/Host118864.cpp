@@ -6,8 +6,9 @@
 // placeholders.
 // NONMATCHING: WorldCallB (91%: register numbering), WorldCallD (89%) and
 // WorldCallE (91%): the original materializes the door/switch bit tests as
-// bools (subic/subfe) where these inline them; FindCaptureTarget and
-// WorldCallG are not written yet.
+// bools (subic/subfe) where these inline them; WorldCallG (98%) and
+// FindCaptureTarget (97.5%): register numbering. The .rodata tables are not
+// defined yet (functions reach them by name; the float literals differ).
 #include "types.h"
 #include "game/common.h"
 #include "game/ScriptBuiltinCallees.h"
@@ -46,6 +47,7 @@ struct ScriptValue {
 
 struct CreatureIter {
     CreatureIter(Camera* area);
+    CreatureIter(void* table, int from, int count);
     void Next();
 
     void** mBegin;
@@ -72,6 +74,44 @@ struct PoolIter {
     int mIndex;
 };
 
+struct CellIter {
+    CellIter(void* array, int start, int count);
+    void Next();
+    void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
+
+    PoolView* mArray;
+    int unk4;
+    int mEnd;
+    int mIndex;
+};
+
+// Up to N values, each added once.
+template <typename T, int N>
+struct UniqueList {
+    UniqueList() { mCount = 0; }
+    int IndexOf(T v) {
+        for (int i = 0; i < mCount; i++) {
+            if (v == mItems[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    bool Add(T v) {
+        if (IndexOf(v) >= 0) {
+            return false;
+        }
+        if (mCount < N) {
+            mItems[mCount++] = v;
+            return true;
+        }
+        return false;
+    }
+
+    T mItems[N];
+    int mCount;
+};
+
 class SZone {
 public:
     ScriptObj* CallScript(const char* name, int count, ScriptValue* args, int mode);
@@ -85,6 +125,13 @@ struct RandomName {
 };
 void MakeRandomNames(RandomName* names, int count);
 void ClearItemFlags(int id);
+f32 GetDirAngle(s8 dir);
+bool IsAngleNear(f32 a, f32 b, f32 tolerance);
+class CCreature;
+void AngleBetween(f32* out, CCreature* from, CCreature* to);
+struct Camera {
+    void* GetField();
+};
 
 // A capture setting (rodata 5F9F0, indexed by gHostValue).
 struct HostEntry {
@@ -94,10 +141,22 @@ struct HostEntry {
     int m8;
 };
 
+// A point of a capture target (0x18 bytes).
+struct TargetPoint {
+    int mDir;         // facing (one of the 8 directions)
+    u16 mArea;
+    u8 unk6[2];
+    int* mPartners;   // prisoner ids that must not reach it as well
+    u32 mPartnerCount;
+    int mDoor;        // -1: none
+    u8 mDoorOpen;     // the door state it needs
+    u8 unk15[3];
+};
+
 // A capture target (rodata 60D70, 30 of them).
 struct CaptureTarget {
-    void* mList;
-    int mCount;
+    TargetPoint* mPoints;
+    u32 mCount;
     int unk8;
     int mSwitch; // the switch point that alerts these prisoners
 };
@@ -255,6 +314,32 @@ static inline void ApplySwitch(u32 i, void* p) {
     }
 }
 
+void WorldCallG(void* a) {
+    if ((u32)gHostValue < 3) {
+        CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
+        for (; it.mIndex < it.mEnd; it.Next()) {
+            u8* player = (u8*)it.Get();
+            SBC_CB3CC((int)(player + 0x16C));
+            SBC_CC1C0((int)(player + 0x16C));
+        }
+        UniqueList<int, 40> zones;
+        for (int i = 0; i < 10; i++) {
+            if (!zones.Add(sCaptureZones[i])) {
+                HANG();
+            }
+        }
+        SBC_109580(zones.mItems, sCaptureSettings[gHostValue].m0, 0, 0, 1, sCaptureSettings[gHostValue].m4, 0);
+        ClearDoorFlags();
+        ResetCapture();
+        for (int j = 0; j < 10; j++) {
+            void* zone = (void*)SBC_1017EC((void*)sCaptureZones[j]);
+            if (zone != 0) {
+                SBC_104260(zone);
+            }
+        }
+    }
+}
+
 void ReadState(mpsStream* s) {
     for (int i = 0; i < 4; i++) {
         SBC_8001878C(s, &sPrisonerNames[i], sizeof(RandomName));
@@ -333,6 +418,43 @@ const CaptureTarget* GetCaptureTarget(u32 i) {
         HANG();
     }
     return &sCaptureTargets[i];
+}
+
+void* FindCaptureTarget(void* self) {
+    int field = (int)(*(Camera**)((u8*)self + 0x110))->GetField();
+    const CaptureTarget* t = GetCaptureTarget(*(int*)((u8*)self + 0x480));
+    TargetPoint* pt = t->mPoints;
+    for (u32 i = 0; i < t->mCount; i++, pt++) {
+        f32 dir = GetDirAngle(pt->mDir);
+        if (IsAngleNear(*(f32*)((u8*)self + 0x50), dir, 0.08726647f)) {
+            if (pt->mDoor == -1 || pt->mDoorOpen != sDoorBits.Test(pt->mDoor)) {
+                CreatureIter it = CreatureIter(*(void**)((u8*)self + 0x110), 0, PLAYER_MAX);
+                for (; it.mCur < it.mEnd; it.Next()) {
+                    u8* c = (u8*)*it.mCur;
+                    if (SBC_17AD0(field, pt->mArea, (int*)(c + 0x28))) {
+                        u32 k;
+                        for (k = 0; k < pt->mPartnerCount; k++) {
+                            u8* other = (u8*)FindPrisoner(*(Camera**)((u8*)self + 0x110), pt->mPartners[k]);
+                            if (other == 0) {
+                                HANG();
+                            }
+                            if (other != 0 && SBC_17AD0(field, pt->mArea, (int*)(other + 0x28))) {
+                                f32 angle;
+                                AngleBetween(&angle, (CCreature*)other, (CCreature*)c);
+                                if (IsAngleNear(angle, dir, 1.5707964f)) {
+                                    break;
+                                }
+                            }
+                        }
+                        if (k >= pt->mPartnerCount) {
+                            return c;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 void WorldCallD(void* a) {

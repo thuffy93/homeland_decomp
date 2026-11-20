@@ -704,6 +704,8 @@ int fn_4_5A7AC(int);
 #define SBC_103EC4 fn_4_5A7AC
 u32 Find__5SZoneFUs(void*, u16);
 #define SBC_103EFC Find__5SZoneFUs
+int fn_4_5AC40(void*);
+#define SBC_104260 fn_4_5AC40
 int fn_4_5AE98(int, u16, u8, int);
 #define SBC_1044B8 fn_4_5AE98
 int fn_4_5AF54(int);
@@ -3631,6 +3633,8 @@ int fn_2_103EC4(int);
 #define SBC_103EC4 fn_2_103EC4
 u32 Find__5SZoneFUs(void*, u16);
 #define SBC_103EFC Find__5SZoneFUs
+int fn_2_104260(void*);
+#define SBC_104260 fn_2_104260
 int fn_2_1044B8(int, u16, u8, int);
 #define SBC_1044B8 fn_2_1044B8
 int fn_2_104550(int);
