@@ -242,6 +242,14 @@ extern int gScriptManager;
 #define SBD_A8FBC gScriptManager
 int Halt__9SCreatureFii(int, int, int);
 #define SBC_A90B0 Halt__9SCreatureFii
+#ifdef SBD_DECLARE
+extern int gScriptOne;
+#endif
+#define SBD_A9414 gScriptOne
+#ifdef SBD_DECLARE
+extern int gScriptZero;
+#endif
+#define SBD_A9418 gScriptZero
 int StopSpell__9SCreatureFi(int, int);
 #define SBC_A94FC StopSpell__9SCreatureFi
 int fn_4_19EB0(int);
@@ -2703,6 +2711,10 @@ int fn_8001878C(void*, void*, int);
 #endif
 #define SBC_8001878C fn_8001878C
 #ifdef SBD_DECLARE
+int fn_800187B8(int, int);
+#endif
+#define SBC_800187B8 fn_800187B8
+#ifdef SBD_DECLARE
 void* __ct__9MsgWriterFPvUl(void*, void*, u32);
 #endif
 #define SBC_800189CC __ct__9MsgWriterFPvUl
@@ -3027,6 +3039,14 @@ extern int gScriptManager;
 #define SBD_A8FBC gScriptManager
 int Halt__9SCreatureFii(int, int, int);
 #define SBC_A90B0 Halt__9SCreatureFii
+#ifdef SBD_DECLARE
+extern int gScriptOne;
+#endif
+#define SBD_A9414 gScriptOne
+#ifdef SBD_DECLARE
+extern int gScriptZero;
+#endif
+#define SBD_A9418 gScriptZero
 int StopSpell__9SCreatureFi(int, int);
 #define SBC_A94FC StopSpell__9SCreatureFi
 int fn_2_A9784(int);
@@ -5487,6 +5507,10 @@ int ReadU32__9mpsStreamFPUl(void*, u32*);
 int fn_8001878C(void*, void*, int);
 #endif
 #define SBC_8001878C fn_8001878C
+#ifdef SBD_DECLARE
+int fn_800187B8(int, int);
+#endif
+#define SBC_800187B8 fn_800187B8
 #ifdef SBD_DECLARE
 void* __ct__9MsgWriterFPvUl(void*, void*, u32);
 #endif
