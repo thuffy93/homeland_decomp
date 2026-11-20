@@ -300,6 +300,8 @@ public:
 class MenuYesNo : public Menu {
 public:
     MenuYesNo(const MenuPoint& pos, void* user, MenuStack* stack, MenuYesNoCallback callback, u8 a, u8 b);
+    MenuYesNo(const MenuPoint& pos, void* user, MenuStack* stack, MenuYesNoCallback callback, int a,
+              const char** texts, u8 b, u8 c); // with its own lines (CMyPlayer_2)
     void SetText(const char* text);
 
     /* 0x10 */ u8 _10[0x38 - 0x10];

@@ -8,9 +8,14 @@
 #include "game/NetMsg.h"
 #include "game/Camera.h"
 #include "game/StateCC.h"
+#include "game/main/mpsStream.h"
 #include "game/MenuBackpack.h"
 #include "game/MenuTechnique.h"
-extern "C" char* strcpy(char* dst, const char* src);
+extern "C" {
+char* strcpy(char* dst, const char* src);
+char* strncpy(char* dst, const char* src, u32 n);
+double log10(double x);
+}
 
 extern "C" {
 struct LocalPlayers;
@@ -1442,12 +1447,11 @@ struct MoneySpec {
     /* 0x4 */ int (*mOnOk)(MenuMoney* menu, CMyPlayer* p);
     /* 0x8 */ int (*mOnCancel)();
 };
-class MenuMoney {
+class MenuMoney : public Menu {
 public:
-    static void* operator new(u32 size) { return fn_80013694(size); }
     MenuMoney(const MenuPoint& pos, void* user, void* stack, MoneySpec* spec, int a, int money);
 
-    /* 0x00 */ u8 unk0[0x20];
+    /* 0x10 */ u8 unk10[0x10];
     /* 0x20 */ int mAmount;
     /* 0x24 */ u8 unk24[0x1C];
 };
@@ -2316,4 +2320,367 @@ extern "C" void fn_3_30934(CMyPlayer* p, const u8* msg) {
     if (!msg[2]) {
         p->ReturnToNormal();
     }
+}
+
+// The talk window (CMyPlayer+0x788; MenuTalk*.cpp). Placeholder names.
+extern "C" {
+void fn_8001878C(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)
+void fn_3_6F2E8(void* window, const MenuPoint* pos, CMyPlayer* user, void* stack, int a, int length,
+                const char* text, u8 b);              // opens it
+void fn_3_6F5D8(void* window, int a, int b, const char* text); // its caption
+void fn_3_6F614(void* window, int frames, int a);              // its time-out
+void fn_3_6F644(void* window, s16 a, s16 b, const void* c);    // (placeholder)
+void fn_3_6F6AC(void* window);                                 // closes it
+}
+
+static char sTalkText[0x7D0];
+static char sTalkCaption[0x7C];
+
+// Opens the talk window with the host's text.
+extern "C" void fn_3_30960(CMyPlayer* p, mpsStream* s) {
+    u16 id;
+    f32 timeout;
+    u32 x;
+    u32 y;
+    u8 b;
+    u32 a;
+    u32 length;
+    s->ReadU16(&id);
+    s->ReadU32((u32*)&timeout);
+    s->ReadU32(&x);
+    s->ReadU32(&y);
+    s->ReadU8(&b);
+    s->ReadU32(&a);
+    s->ReadU32(&length);
+    fn_8001878C(s, sTalkText, length);
+    u32 c;
+    u32 d;
+    u32 captionLength;
+    s->ReadU32(&c);
+    s->ReadU32(&d);
+    s->ReadU32(&captionLength);
+    if (captionLength) {
+        fn_8001878C(s, sTalkCaption, captionLength);
+    }
+    MenuPoint pos;
+    pos.x = x;
+    pos.y = y;
+    fn_3_6F2E8(p->m788, &pos, p, p->mRemoteMenu, a, length, sTalkText, b);
+    if (captionLength) {
+        fn_3_6F5D8(p->m788, c, d, sTalkCaption);
+    }
+    if (timeout > 0.0f) {
+        fn_3_6F614(p->m788, (int)(30.0f * timeout), 1);
+    } else if (lbl_804D6DA4) {
+        fn_3_6F614(p->m788, 300, 0);
+    }
+}
+
+// An entry of the host's ring menus: a line of text.
+class RingTextItem : public MenuItemRing {
+public:
+    RingTextItem() : mIndex(0) {}
+    virtual const char* GetLabel(void* user);
+    virtual int Run(void* user, Menu* menu);
+
+    /* 0x08 */ char mText[0x20];
+    /* 0x28 */ int mIndex;
+};
+
+extern "C" int fn_3_2FA68(CMyPlayer* p, Menu* menu, int choice);
+static MenuLayout sTextRingLayout = {{0, 0, 0, 0, 0, 0, 0, 0}, (void*)fn_3_2FA68, 96.0f};
+
+// Opens a ring menu of the host's lines.
+extern "C" void fn_3_30AF4(CMyPlayer* p, mpsStream* s) {
+    u16 id;
+    u32 x;
+    u32 y;
+    u8 captionLength;
+    char caption[0x7C];
+    u32 ox;
+    u32 oy;
+    u8 dir;
+    u32 length;
+    char lines[0x7D0];
+    s->ReadU16(&id);
+    s->ReadU32(&x);
+    s->ReadU32(&y);
+    s->ReadU8(&captionLength);
+    fn_8001878C(s, caption, captionLength);
+    s->ReadU32(&ox);
+    s->ReadU32(&oy);
+    s->ReadU8(&dir);
+    s->ReadU32(&length);
+    fn_8001878C(s, lines, length);
+    static RingTextItem sItems[8];
+    const char* line = lines;
+    u32 widest = 0;
+    for (u32 i = 0; i < 8; i++) {
+        u32 n = strlen(line);
+        if (widest < n) {
+            widest = n;
+        }
+        RingTextItem* item = &sItems[i];
+        sTextRingLayout.mItems[i] = item;
+        item->mIndex = i;
+        if (strlen(line) + 1 > 0x20) {
+            while (true) {
+            }
+        }
+        strcpy(item->mText, line);
+        line += n + 1;
+    }
+    f32 radius = 16.0f + (f32)(widest * 10);
+    if (!(radius > 96.0f)) {
+        radius = 96.0f;
+    }
+    sTextRingLayout.mRadius = radius;
+    MenuPoint center;
+    center.x = x;
+    center.y = y;
+    MenuPoint offset;
+    offset.x = ox;
+    offset.y = oy;
+    MenuRing* m = new MenuRing(center, p, (MenuStack*)p->mRemoteMenu, &sTextRingLayout, dir, 1, offset, caption);
+    if (lbl_804D6DA4) {
+        m->SetTimeout(300, 0);
+    }
+}
+
+extern "C" void fn_3_32234(void* a); // (placeholder)
+
+extern "C" void fn_3_30D64(void* a) {
+    fn_3_32234(a);
+}
+
+extern "C" int fn_3_2FAFC(CMyPlayer* p, int choice);
+static char sQuestion[0x3C4];
+static const char* sQuestions[1] = {sQuestion};
+
+// The host's yes/no question.
+struct QuestionMsg {
+    /* 0x00 */ u8 unk0[2];
+    /* 0x02 */ s16 mX;
+    /* 0x04 */ s16 mY;
+    /* 0x06 */ u8 unk6[2];
+    /* 0x08 */ int mLength;
+    /* 0x0C */ char mText[1];
+};
+
+extern "C" void fn_3_30D84(CMyPlayer* p, const QuestionMsg* msg) {
+    strncpy(sQuestion, msg->mText, msg->mLength);
+    s16 y = msg->mY;
+    MenuPoint pos;
+    pos.x = msg->mX;
+    sQuestion[msg->mLength] = 0;
+    pos.y = y;
+    MenuYesNo* m = new MenuYesNo(pos, p, (MenuStack*)p->mRemoteMenu, (MenuYesNoCallback)fn_3_2FAFC, 1, sQuestions, 1, 1);
+    if (lbl_804D6DA4) {
+        m->SetTimeout(300, 0);
+    }
+}
+
+// The host's position message.
+struct PosMsg {
+    /* 0x00 */ u8 unk0[2];
+    /* 0x02 */ s16 mX;
+    /* 0x04 */ s16 mY;
+};
+
+extern "C" {
+int fn_3_2FB88(MenuMoney* menu, CMyPlayer* p);
+int fn_3_2FBE4(Menu* menu, CMyPlayer* p);
+}
+static MoneySpec sShopMoney = {0x10, 8, (int (*)(MenuMoney*, CMyPlayer*))fn_3_2FB88, (int (*)())fn_3_2FBE4};
+
+// Asks the player for an amount of money.
+extern "C" void fn_3_30E58(CMyPlayer* p, const PosMsg* msg) {
+    MenuPoint pos;
+    pos.y = msg->mY;
+    pos.x = msg->mX;
+    MenuMoney* m = new MenuMoney(pos, p, p->mRemoteMenu, &sShopMoney, 0, p->GetMoney());
+    if (lbl_804D6DA4) {
+        ((Menu*)m)->SetTimeout(300, 0);
+    }
+}
+
+class MenuShopBuy : public Menu {
+public:
+    MenuShopBuy(BackpackOwner* owner, MenuStack* stack, s8 count, const u16* ids, const int* prices, int max);
+};
+class MenuShopSell : public Menu {
+public:
+    MenuShopSell(BackpackOwner* owner, MenuStack* stack);
+};
+class MenuMasterTechList : public Menu {
+public:
+    typedef void (*Handler)(void* user);
+    MenuMasterTechList(void* user, MenuStack* stack, int count, const u8* ids, Handler onConfirm, Handler onCancel,
+                       Handler onClose);
+};
+
+extern "C" int fn_3_2094(ItemList* list); // the free item slots (placeholder)
+
+// The shop's goods.
+struct ShopMsg {
+    /* 0x00 */ u8 unk0[2];
+    /* 0x02 */ s8 mCount;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u16 mIds[16];
+    /* 0x24 */ int mPrices[16];
+};
+
+extern "C" void fn_3_30F00(CMyPlayer* p, const ShopMsg* msg) {
+    Menu* m = new MenuShopBuy((BackpackOwner*)p, (MenuStack*)p->mRemoteMenu, msg->mCount, msg->mIds, msg->mPrices,
+                              (u8)fn_3_2094(&((Backpack*)p->mBag)->mList));
+    if (lbl_804D6DA4) {
+        m->SetTimeout(300, 0);
+    }
+}
+
+extern "C" void fn_3_30F9C(CMyPlayer* p) {
+    Menu* m = new MenuShopSell((BackpackOwner*)p, (MenuStack*)p->mRemoteMenu);
+    if (lbl_804D6DA4) {
+        m->SetTimeout(300, 0);
+    }
+}
+
+// The techniques a master teaches.
+struct MasterMsg {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ int mCount;
+    /* 0x08 */ u8 mIds[1];
+};
+
+extern "C" {
+void fn_3_2FF04(BackpackOwner* owner);
+void fn_3_2FF50(BackpackOwner* owner);
+void fn_3_2FF9C(BackpackOwner* owner);
+}
+
+extern "C" void fn_3_31004(CMyPlayer* p, const MasterMsg* msg) {
+    Menu* m = new MenuMasterTechList(p, (MenuStack*)p->mRemoteMenu, msg->mCount, msg->mIds,
+                                     (MenuMasterTechList::Handler)fn_3_2FF04, (MenuMasterTechList::Handler)fn_3_2FF50,
+                                     (MenuMasterTechList::Handler)fn_3_2FF9C);
+    if (lbl_804D6DA4) {
+        m->SetTimeout(300, 0);
+    }
+}
+
+typedef void (*TextEntryCallback)(void* context);
+void TextEntryOpen(const MenuPoint* pos, const u8* port, TextEntryCallback callback, void* context,
+                   const char* caption, char* buffer, int maxLength, const char* text, int a);
+void TextEntryClose();
+void TextEntrySetCancel(int a, int b);
+
+static char sEntered[0x44];
+
+// The text typed for the host.
+extern "C" void fn_3_31098(CMyPlayer* p) {
+    TextEntryClose();
+    int length = strlen(sEntered);
+    u16 id = p->mId;
+    if (NetMsgBegin(0x120)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteS32(length);
+        NetMsgWriteData(sEntered, length);
+        NetMsgEnd();
+    }
+}
+
+// The host's number input.
+struct NumberMsg {
+    /* 0x00 */ u8 unk0[2];
+    /* 0x02 */ s16 mX;
+    /* 0x04 */ s16 mY;
+    /* 0x06 */ u8 unk6[2];
+    /* 0x08 */ int mMin;
+    /* 0x0C */ int mMax;
+    /* 0x10 */ int mValue;
+};
+
+// A number input's description (placeholder names).
+struct NumberSpec {
+    /* 0x00 */ u16 mFontSize;
+    /* 0x02 */ u16 mWidth;
+    /* 0x04 */ int mMin;
+    /* 0x08 */ int mMax;
+    /* 0x0C */ int mValue;
+    /* 0x10 */ int mDigits;
+    /* 0x14 */ int (*mOnOk)(MenuMoney* menu, CMyPlayer* p);
+    /* 0x18 */ int (*mOnCancel)(Menu* menu, CMyPlayer* p);
+};
+
+extern "C" {
+int fn_3_2FCCC(MenuMoney* menu, CMyPlayer* p);
+int fn_3_2FD28(Menu* menu, CMyPlayer* p);
+void* fn_3_5B94(void* menu, const MenuPoint* pos, CMyPlayer* p, void* stack, NumberSpec* spec); // (placeholder)
+}
+static NumberSpec sNumber = {0x10, 4, (int)0xFA0A1F01, 99999999, 0, 8, fn_3_2FCCC, fn_3_2FD28};
+
+static inline int Digits(int n) {
+    if (n == 0) {
+        return 1;
+    }
+    return (int)log10((f64)(n < 0 ? -n : n)) + 1;
+}
+
+extern "C" void fn_3_31114(CMyPlayer* p, const NumberMsg* msg) {
+    int digits = Digits(msg->mMin);
+    int maxDigits = Digits(msg->mMax);
+    if (digits < maxDigits) {
+        digits = maxDigits;
+    }
+    sNumber.mDigits = digits;
+    sNumber.mMin = msg->mMin;
+    sNumber.mMax = msg->mMax;
+    sNumber.mWidth = (digits + 1) / 2;
+    sNumber.mValue = msg->mValue;
+    void* m = fn_80013694(0x40);
+    if (m) {
+        MenuPoint pos;
+        pos.y = msg->mY;
+        pos.x = msg->mX;
+        m = fn_3_5B94(m, &pos, p, p->mRemoteMenu, &sNumber);
+    }
+    if (lbl_804D6DA4) {
+        ((Menu*)m)->SetTimeout(300, 0);
+    }
+}
+
+// The host's text entry.
+struct EntryMsg {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ f32 mTimeout;
+    /* 0x08 */ s16 mX;
+    /* 0x0A */ s16 mY;
+    /* 0x0C */ int mMaxLength;
+    /* 0x10 */ u8 unk10[4];
+    /* 0x14 */ char mCaption[0x80];
+    /* 0x94 */ char mText[0x3D];
+    /* 0xD1 */ u8 mA;
+};
+
+extern "C" void fn_3_31290(CMyPlayer* p, const EntryMsg* msg) {
+    MenuPoint pos;
+    pos.x = msg->mX;
+    pos.y = msg->mY;
+    u32 port[2];
+    port[0] = *(u32*)((u8*)p->mRemoteMenu + 0x7C);
+    port[1] = *(u32*)((u8*)p->mRemoteMenu + 0x80);
+    TextEntryOpen(&pos, (const u8*)port, (TextEntryCallback)fn_3_31098, p, msg->mCaption, sEntered, msg->mMaxLength,
+                  msg->mText, msg->mA);
+    if (msg->mTimeout > 0.0f) {
+        TextEntrySetCancel((int)(30.0f * msg->mTimeout), 1);
+    } else if (lbl_804D6DA4) {
+        TextEntrySetCancel(300, 0);
+    }
+}
+
+extern "C" void fn_3_31364(CMyPlayer* p, const PosMsg* msg) {
+    fn_3_6F644(p->m788, msg->mX, msg->mY, (const u8*)msg + 0xC);
+}
+
+extern "C" void fn_3_31398(CMyPlayer* p) {
+    fn_3_6F6AC(p->m788);
 }
