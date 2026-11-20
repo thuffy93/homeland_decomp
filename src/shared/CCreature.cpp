@@ -1284,3 +1284,139 @@ extern "C" void fn_3_21A24(CCreature* c, int kind) {
         break;
     }
 }
+
+// Motion states made here (their own units). Sizes from the original's news.
+#define MOTION_CLASS(Name, size, params)            \
+    class Name : public MotionStateCCreature {      \
+    public:                                         \
+        Name params;                                \
+        u8 unk4[(size) - 4];                        \
+    };
+MOTION_CLASS(MotionStateCCWarpIn, 0x14, ())
+MOTION_CLASS(MotionStateCCCycloneIn, 0x14, ())
+MOTION_CLASS(MotionStateCCHoleIn, 0x14, ())
+MOTION_CLASS(MotionStateCCGetoutedIn, 0xC, (int motion))
+MOTION_CLASS(MotionStateCCJumpOut, 0x24, (const Vec2& from, const Vec2& to))
+MOTION_CLASS(MotionStateCCDroped, 0xC, ())
+MOTION_CLASS(MotionStateCCGolemAceOut, 0x28, (const Vec2& from, const Vec2& to, s16 frames))
+MOTION_CLASS(MotionStateCCUseToolBoomerang, 0x3FC, (int item, const ActionTargetList* targets))
+MOTION_CLASS(MotionStateCCThrowItem, 0x3F0, (CCreature* owner, const ActionTargetList* targets, int item))
+MOTION_CLASS(MotionStateCCUseItemHealWidely, 0x3F4, (int item, const ActionTargetList* targets))
+MOTION_CLASS(MotionStateCCThrow, 0xAC, (CCreature* owner, int motion, const Vec2& to, f32 height, int frames))
+MOTION_CLASS(MotionStateCCUseItemBigBraveSwordToDevil, 0x3F4, (int item, const ActionTargetList* targets))
+MOTION_CLASS(MotionStateCCUseItemBigBraveSwordNormal, 0x3F4, (int item, const ActionTargetList* targets))
+MOTION_CLASS(MotionStateCCUseItemShieldBigBrave, 0x3F4, (int item, const ActionTargetList* targets))
+
+// Arriving by a kind of entrance.
+extern "C" void fn_3_21B78(CCreature* c, int kind) {
+    switch (kind) {
+    case 1:
+    case 2:
+    case 5:
+    case 7:
+        c->ChangeMotion(new (c) MotionStateCCWarpIn);
+        break;
+    case 3:
+        c->ChangeMotion(new (c) MotionStateCCCycloneIn);
+        break;
+    case 4:
+    case 6:
+        c->ChangeMotion(new (c) MotionStateCCHoleIn);
+        break;
+    case 8:
+        c->ChangeMotion(new (c) MotionStateCCGetoutedIn(5));
+        break;
+    case 9: {
+        Vec2 to = c->mPos;
+        Vec2 from = c->mPos;
+        c->ChangeMotion(new (c) MotionStateCCJumpOut(from, to));
+        break;
+    }
+    case 0xA:
+        c->ChangeMotion(new (c) MotionStateCCDroped);
+        break;
+    case 0xC: {
+        CCreature* me = gLocalPlayer;
+        if (me) {
+            Vec2 to = c->mPos;
+            Vec2 from = me->mPos;
+            c->ChangeMotion(new (c) MotionStateCCJumpOut(from, to));
+        }
+        break;
+    }
+    case 0xD: {
+        Vec2 to = c->mPos;
+        Vec2 from = c->mPos;
+        c->ChangeMotion(new (c) MotionStateCCGolemAceOut(from, to, 30));
+        break;
+    }
+    }
+}
+
+extern "C" void fn_3_19BC4(ActionTarget* dst, const ActionTarget* src); // ActionTarget's copy
+
+// Using an item: its motion by item.
+extern "C" void fn_3_21D84(CCreature* c, int item, const ActionTargetList* targets) {
+    switch (item) {
+    case 0x93:
+    case 0x94:
+    case 0x95:
+    case 0x96:
+    case 0x97:
+        c->ChangeMotion(new (c) MotionStateCCUseToolBoomerang(item, targets));
+        break;
+    case 0x7A:
+    case 0x7B:
+    case 0x7C:
+    case 0x7D:
+    case 0x7F:
+    case 0x80:
+    case 0x81:
+    case 0x82:
+    case 0x83:
+    case 0x8B:
+    case 0x8C:
+    case 0x98:
+        c->ChangeMotion(new (c) MotionStateCCThrowItem(c, targets, item));
+        break;
+    case 0x7E:
+        c->ChangeMotion(new (c) MotionStateCCUseItemHealWidely(item, targets));
+        break;
+    case 0x78:
+    case 0x79:
+        if ((*targets)[0].mId == c->mId) {
+            ActionParam param;
+            param.a = 2;
+            param.b = 0x79;
+            ActionTarget t;
+            fn_3_19BC4(&t, &(*targets)[0]);
+            t.Apply(c, 0, &param);
+        } else {
+            c->ChangeMotion(new (c) MotionStateCCUseItem(item, targets));
+        }
+        break;
+    case 0x8A:
+        if (*((u8*)&(*targets)[0] + 0x8) == 0) {
+            Vec2 to;
+            to.x = *(f32*)((u8*)targets + 0x10);
+            to.y = *(f32*)((u8*)targets + 0x14);
+            c->ChangeMotion(new (c) MotionStateCCThrow(c, 0xF6, to, 0.0f, 30));
+        } else {
+            c->ChangeMotion(new (c) MotionStateCCUseItem(item, targets));
+        }
+        break;
+    case 0x33:
+        if (targets->mCount == 1 && (*targets)[0].mKind == 0x3E) {
+            c->ChangeMotion(new (c) MotionStateCCUseItemBigBraveSwordToDevil(item, targets));
+        } else {
+            c->ChangeMotion(new (c) MotionStateCCUseItemBigBraveSwordNormal(item, targets));
+        }
+        break;
+    case 0x55:
+        c->ChangeMotion(new (c) MotionStateCCUseItemShieldBigBrave(item, targets));
+        break;
+    default:
+        c->ChangeMotion(new (c) MotionStateCCUseItem(item, targets));
+        break;
+    }
+}
