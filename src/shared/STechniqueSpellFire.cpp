@@ -1,7 +1,6 @@
 // A technique (feat or spell) on the host. Placeholder names.
 #include "game/STechnique.h"
 #include "game/StateCC.h"
-#include "game/Random.h"
 
 // A spell's damage: a base, a part scaled by the owner's mind and a random
 // spread (placeholder names).
@@ -65,14 +64,6 @@ void STechniqueSpellFire::ApplyTo(SCreature* owner, SCreature* target, Technique
 Phenomenon* STechniqueSpellFire::MakePhenomenon(SCreature* owner, u8 middle) {
     u16 amount = Power(owner, middle);
     return new PhenomenonFire(2, amount, VariantB(0x77, owner->unk2));
-}
-
-// The damage: the base, the mind-scaled part and a random spread, at least 0.
-// An inline (its parameters are evaluated right to left, which gives the
-// original's load order and registers).
-static inline int SpellDamage(int base, u8 mind, int scale, int range, u8 middle) {
-    int value = base + mind * scale / 0xFF + fn_8001AB7C(&lbl_801ACAA4, -range, range, middle);
-    return value & ~(value >> 31);
 }
 
 u16 STechniqueSpellFire::Power(SCreature* owner, u8 middle) {

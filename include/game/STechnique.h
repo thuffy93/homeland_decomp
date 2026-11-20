@@ -4,6 +4,7 @@
 #include "types.h"
 #include "game/Phenomenon.h"
 #include "game/ManualMsgSender.h"
+#include "game/Random.h"
 
 // The results of a technique, sent to the clients (built on the stack by
 // STechnique::Broadcast). Placeholder names.
@@ -81,6 +82,15 @@ s16 VariantB(int id, int kind);
 // inline taking u8/u16 parameters (written inline, the add's operands are
 // swapped).
 inline int StealChance(u8 agility, u16 bonus) { return agility + (f32)bonus; } // Variants114DA4.cpp (a motion length)
+
+// A spell's damage: a base, a part scaled by the owner's mind (0-255) and a
+// random spread, at least 0. An inline: its arguments are evaluated right to
+// left, which gives the original's load order and registers
+// (STechniqueSpellFire Power).
+inline int SpellDamage(int base, u8 mind, int scale, int range, u8 middle) {
+    int value = base + mind * scale / 0xFF + fn_8001AB7C(&lbl_801ACAA4, -range, range, middle);
+    return value & ~(value >> 31);
+}
 
 // The common leaf: a constructor passing its arguments on, ApplyTo and
 // Execute.
