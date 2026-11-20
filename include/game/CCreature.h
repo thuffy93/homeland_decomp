@@ -546,7 +546,7 @@ public:
     /* 0x026 */ u8 unk26[2];
     /* 0x028 */ Vec2 mPos;
     /* 0x030 */ f32 m30; // set by the constructor (placeholder)
-    /* 0x034 */ u8 unk34[8];
+    /* 0x034 */ Vec2 mPos34; // placeholder
     /* 0x03C */ s16 mWarpCount; // non-zero while warping (placeholder)
     /* 0x03E */ u8 unk3E[2];
     /* 0x040 */ u8 mBlockLevel; // set by MotionStateCCFeatBlock (1-6)
@@ -580,8 +580,8 @@ public:
     virtual int V4C();
     virtual struct CreatureStatus* GetStatus(); // slot 0x50 (placeholder)
     virtual void V54();
-    virtual void V58();
-    virtual void V5C();
+    virtual u8 V58(class Camera* camera, const Vec2* to); // whether it can stand at to (placeholder)
+    virtual u8 V5C();
     virtual int V60();
     virtual u8 IsAlly(CCreature* other) { return 0; } // slot 0x64 (placeholder); inline: a weak copy lands in the first file that calls it
     virtual void V68();

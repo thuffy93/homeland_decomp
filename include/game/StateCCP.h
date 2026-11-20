@@ -38,6 +38,8 @@ struct PlayerData {
 // One creature binding a player: its object ID and how it binds (1 near,
 // 2 remote). Placeholder names.
 struct BindEntry {
+    bool operator==(const BindEntry& other) const { return mId == other.mId && mKind == other.mKind; }
+
     /* 0x0 */ u16 mId;
     /* 0x4 */ int mKind;
 };
@@ -75,10 +77,15 @@ public:
 // Adds the virtual slots 0xE0-0x10C. Placeholder names.
 class CPlayer : public CCreature {
 public:
+    CPlayer(int id, int type, int a, int b, int c, int d, int e, s16 f); // fn_3_33BD8
     ~CPlayer() {}
+    static void* operator new(unsigned long size); // fn_3_33CAC: from the object table
+
+    void SetStats(int a, int b, s16 c); // fn_3_33D94 (placeholder)
+    virtual void VDC();                 // fn_3_33CF8
 
     // CCreature overrides (CPlayer.cpp).
-    virtual void V58();                      // fn_3_33DF0
+    virtual u8 V58(class Camera* camera, const Vec2* to); // fn_3_33DF0
     virtual u8 IsAlly(CCreature* other);     // fn_3_340E8
     virtual u8 V6C();                        // fn_3_3411C
     virtual u8 V70();                        // fn_3_3524C
@@ -99,6 +106,14 @@ public:
     virtual void V104();
     virtual void V108();
     virtual void V10C();
+
+    /* 0x3B8 */ BindList mBinders; // the creatures binding this player
+    /* 0x3FC */ s16 mWarnTimer; // placeholder
+    /* 0x3FE */ s8 mWarn;       // placeholder
+    /* 0x3FF */ u8 unk3FF;
+    /* 0x400 */ u8 m400;        // placeholder
+    /* 0x401 */ u8 unk401;
+    /* 0x402 */ s16 m402;       // placeholder
 };
 
 struct MenuPoint;
@@ -212,8 +227,6 @@ public:
     virtual u8 IsActing();                                      // slot 0x12C
     virtual void V130();
 
-    /* 0x3B8 */ BindList mBinders; // the creatures binding this player
-    /* 0x3FC */ u8 unk3FC[8];
     /* 0x404 */ ActionStateCCPHandler mStates;
     /* 0x418 */ PlayerPad mPad;
     /* 0x420 */ u8 unk420[0xC];
