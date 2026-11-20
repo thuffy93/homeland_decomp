@@ -472,6 +472,9 @@ public:
     int AttackAmount(SCreature* target, u8 clamp);
     int AmountOf(Phenomenon* p, SCreature* by, int clamp);
     void TurnTo(u16 id);                      // fn_2_AEBA0 (placeholder)
+    // Batch 13 (placeholders).
+    bool IsEnemyOf(SCreature* other);          // fn_2_AA4EC
+    u8 AttackNearby();                        // fn_2_AA8B0: attacks a random creature within 4
     // Client messages 0x158-0x161 (GameObject.cpp's table; placeholders).
     void PsCancelEvent(const struct CreatureMsg* msg);
     void PsEventLeave(const struct CreatureMsg* msg);
@@ -550,7 +553,7 @@ public:
     /* 0x050 */ f32 mFacing;
     /* 0x054 */ // vtable (Creature's; placeholder names)
     virtual ~SCreature();
-    virtual void V0C();
+    virtual void SetRank(s8 rank); // slot 0x0C: mSkill20 and the stats with it (placeholder)
     virtual const char* GetName();          // slot 0x10
     virtual u8 IsFriendOf(SCreature* other); // slot 0x14
     virtual void SetHp(s16 hp);              // slot 0x18

@@ -135,6 +135,36 @@ void SCreature::Attack(u16 target) {
     SetAction(new (this) StateSCreatureAttack(this, target));
 }
 
+f32 ReachDistance(CCreature* a, CCreature* b);
+
+#ifdef MODULE_SERVER
+#define NEARBY_MAX 65
+#else
+#define NEARBY_MAX 48
+#endif
+
+u8 SCreature::AttackNearby() {
+    SCreature* found[NEARBY_MAX];
+    SCreature* c;
+    CreatureIter it = AreaCreatures((Camera*)mZone);
+    int n = 0;
+    for (; it.mCur < it.mEnd; it.Next()) {
+        c = (SCreature*)*it.mCur;
+        if (c != this && c->CanGuard()) {
+            ReachDistance(Base(), c->Base());
+            if (ReachDistance(Base(), c->Base()) < 4.0f) {
+                found[n++] = c;
+            }
+        }
+    }
+    if (n != 0) {
+        int r = fn_8001A830(&lbl_801ACAA4, 0, n - 1);
+        Attack(found[r]->mId);
+        return 1;
+    }
+    return 0;
+}
+
 void SCreature::Guard() {
     SetAction(new (this) StateSCreatureGuardStart(this));
 }
@@ -1255,6 +1285,92 @@ void SCreature::SetFlag22x20(u8 on) {
             EndHostMsg();
         }
     }
+}
+
+extern "C" double floor(double);
+extern "C" double ceil(double);
+static inline f32 FloorF(f32 x) {
+    return floor(x);
+}
+static inline f32 CeilF(f32 x) {
+    return ceil(x);
+}
+static inline int RoundF(f32 x) {
+    return x >= 0.0f ? FloorF(0.5f + x) : CeilF(x - 0.5f);
+}
+
+static inline f32 ToF(s16 v) {
+    return v;
+}
+static inline s16 ToS(s16 v) {
+    return v;
+}
+static inline f32 StatRate(s16 cur, s16 max) {
+    return (f32)cur / (f32)max;
+}
+static inline f32 StatRate2(s16 max, s16 cur) {
+    f32 m = max;
+    return (f32)cur / m;
+}
+
+// The HP and power a creature keeps when its rank changes from `from` to
+// `to`, in proportion to the maximums (placeholder).
+void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to) {
+    int rank = c->mSkill20;
+    c->SetRank(from);
+    int v = c->mHp;
+    f32 hpRate = (s16)v / (f32)(s16)c->Base()->GetMaxHp();
+    v = c->mPower;
+    f32 powerRate = (s16)v / (f32)(s16)c->Base()->GetMaxPower();
+    c->SetRank(to);
+    v = RoundF(hpRate * (s16)c->Base()->GetMaxHp());
+    v = MinInt(v, (s16)c->Base()->GetMaxHp());
+    int newHp = v > 1 ? v : 1;
+    if (c->mHp <= 0) {
+        newHp = 0;
+    }
+    v = RoundF(powerRate * (s16)c->Base()->GetMaxPower());
+    v = MinInt(v, (s16)c->Base()->GetMaxPower());
+    v = v > 0 ? v : 0;
+    c->SetRank(rank);
+    *hp = newHp;
+    *power = v;
+}
+
+// Same team byte (+0x4C, not -1/-2; Creature_2.cpp, alone 0x1D6DC).
+#ifdef MODULE_SERVER
+#define SameTeam fn_4_E3A70
+#else
+#define SameTeam fn_2_1D6DC
+#endif
+extern "C" u8 SameTeam(SCreature* a, SCreature* b);
+extern s8 gWorldFlagA;
+
+bool SCreature::IsEnemyOf(SCreature* other) {
+    u8* mine = (u8*)V4C();
+    u8* theirs = (u8*)other->V4C();
+    if (SameTeam(this, other)) {
+        return 0;
+    }
+    if (theirs[0xB] == 0x10) {
+        return 0;
+    }
+    if ((int)unk2 == 0x249 && gWorldFlagA) {
+        return (other->mType & 0x10) != 0;
+    }
+    if (mType & 0x20) {
+        if (theirs[0xB] == 0x11) {
+            return 0;
+        }
+        return (other->mType & 0x10) != 0;
+    }
+    if (mType & 0x10) {
+        if (other->mType & 0x20) {
+            return mine[0xB] != 0x11;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 void SCreature::FollowFar(SCreature* target) {
