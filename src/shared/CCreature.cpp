@@ -7,6 +7,7 @@
 #include "game/Camera.h"
 #include "game/main/CellArray.h"
 #include "game/common.h"
+#include "game/Effect.h"
 
 // A field of the creature by offset (for the fields not yet named).
 #define CF(T, off) (*(T*)((u8*)this + (off)))
@@ -248,4 +249,180 @@ extern "C" void fn_3_1F9F8(CCreature* c, int exp, s16 frames) {
     if (c->mLevel != level) {
         PF(c, s16, 0x348) = later;
     }
+}
+
+// The experience set now (the level follows; the shown level too).
+extern "C" void fn_3_1FA80(CCreature* c, int exp) {
+    int old = c->mExp;
+    c->mExp = exp;
+    PF(c, int, 0x340) = exp;
+    u8 now = fn_3_85DF4(c, c->mLevel, old, c->mExp);
+    if (now != c->mLevel) {
+        fn_3_1FAE8(c, now - c->mLevel, -1);
+    }
+    PF(c, u8, 0x346) = c->mLevel;
+}
+
+extern "C" void fn_3_285B8(u8* level, int max, int levels); // raises a level, capped (placeholder)
+
+// Levels gained: players get their stats.
+extern "C" void fn_3_1FAE8(CCreature* c, int levels, int frame) {
+    if (c->mType & 0x10) {
+        u8 old = c->mLevel;
+        fn_3_285B8(&c->mLevel, 50, levels);
+        c->SetStats(old, c->mLevel, frame);
+    }
+}
+
+struct LevelStats {
+    s16 mHp;
+    s16 mMp;
+    u8 mA;
+    u8 mB;
+    u8 mC;
+    u8 pad;
+};
+void GetLevelStats(int cls, u8 level, LevelStats* out);
+struct LevelUpInfo {
+    /* 0x00 */ s16 mLife;
+    /* 0x02 */ s16 mPower;
+    /* 0x04 */ s16 mForce;
+    /* 0x06 */ s16 mMind;
+    /* 0x08 */ s16 mAgility;
+    /* 0x0C */ int mTechCount;
+    /* 0x10 */ u8 mTechs[0x30];
+};
+class CLevelUpCreature : public CCreature {
+public:
+    void GetLevelUp(LevelUpInfo* out, u8 from, u8 to);
+};
+extern "C" int fn_3_8BF38(u8* techs, int kind, u8 from, u8 to); // techniques learned (placeholder)
+
+// The gains between two levels.
+void CLevelUpCreature::GetLevelUp(LevelUpInfo* out, u8 from, u8 to) {
+    int kind = unk2;
+    LevelStats a;
+    LevelStats b;
+    GetLevelStats(kind, from, &a);
+    GetLevelStats(kind, to, &b);
+    out->mLife = b.mHp - a.mHp;
+    out->mPower = b.mMp - a.mMp;
+    out->mForce = b.mA - a.mA;
+    out->mAgility = b.mB - a.mB;
+    out->mMind = b.mC - a.mC;
+    out->mTechCount = fn_3_8BF38(out->mTechs, kind, from, to);
+}
+
+extern "C" void fn_3_1FCA8(CCreature* c, u8 effects);
+
+// Per frame: the shown HP, power and experience catch up after their delays.
+extern "C" void fn_3_1FC20(CCreature* c) {
+    if (PF(c, s16, 0x33C) <= 0) {
+        PF(c, s16, 0x334) = c->mHp;
+        c->mPower338 = c->mPower;
+        fn_3_1FCA8(c, 1);
+    }
+    if (PF(c, s16, 0x33C) >= 0) {
+        PF(c, s16, 0x33C)--;
+    }
+    if (PF(c, s16, 0x344) <= 0) {
+        PF(c, int, 0x340) = c->mExp;
+    }
+    if (PF(c, s16, 0x344) >= 0) {
+        PF(c, s16, 0x344)--;
+    }
+}
+
+// A condition's look: its effect, a model flag and a sound (11 entries).
+struct ConditionLook {
+    /* 0x00 */ int mCondition;
+    /* 0x04 */ s16 mModelFlag;
+    /* 0x08 */ int mSound;
+    /* 0x0C */ EffectSpec mEffect;
+};
+extern const ConditionLook lbl_3_rodata_24194[11]; // (placeholder)
+extern const f32 lbl_3_rodata_242F4; // (placeholders)
+extern const f32 lbl_3_rodata_242F8;
+extern const f32 lbl_3_rodata_242FC;
+extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
+
+// The conditions shown catch up with the real ones: the new ones start
+// their effects and sounds, and the shown set becomes the real one.
+extern "C" void fn_3_1FCA8(CCreature* c, u8 effects) {
+    CreatureConditions* real = (CreatureConditions*)&c->mReaction;
+    if (effects) {
+        for (u32 i = 0; i < 11; i++) {
+            const ConditionLook* look = &lbl_3_rodata_24194[i];
+            int cond = look->mCondition;
+            if (cond == c->mConditions.mIds[c->mConditions.Find(cond)]) {
+                continue;
+            }
+            if (cond != real->mIds[real->Find(cond)]) {
+                continue;
+            }
+            EffectPtr<EffectCCr> effect;
+            effect.mEffect = new (4) EffectCCr(&look->mEffect, c);
+            if (effect.mEffect && !effect.mEffect->mAlive) {
+                delete effect.mEffect;
+                effect.mEffect = 0;
+            }
+            if (look->mModelFlag > 0) {
+                if (look->mModelFlag <= 0) {
+                    while (true) {
+                    }
+                }
+                *(s16*)((u8*)c->mModel + 0xBC5A) = look->mModelFlag;
+            }
+            if (look->mSound != -1) {
+                fn_8002A3F8(look->mSound, c->GetPosition(), 100, 0, 1);
+            }
+        }
+        if (PF(c, u8, 0x307) == 5 && PF(real, u8, 3) != 5) {
+            PF(c, u8, 0x387) = 0x11;
+        }
+    }
+    if (c->mType == 0x4011) {
+        if (PF(c, u8, 0x311) != 0x17 && PF(real, u8, 0xD) == 0x17) {
+            if (effects) {
+                PF(c, f32, 0x38C) = lbl_3_rodata_242F4;
+            } else {
+                PF(c, f32, 0x388) = lbl_3_rodata_242F8;
+            }
+        } else if (PF(c, u8, 0x311) == 0x17 && PF(real, u8, 0xD) != 0x17) {
+            if (effects) {
+                PF(c, f32, 0x38C) = lbl_3_rodata_242FC;
+            } else {
+                PF(c, f32, 0x388) = 0.0f;
+            }
+        }
+    }
+    memcpy(&c->mConditions, real, 0x30);
+}
+
+extern const char* const lbl_3_rodata_26CA0; // "level %d" (placeholder)
+extern const char* const lbl_3_rodata_26CA4;
+extern "C" int ItemFormat(char* buf, int size, const char* fmt, ...);
+
+// The level changed: up shows an effect and the new level, down a message.
+void CCreature::V98(int from, int to) {
+    char text[0x20];
+    if ((u8)to > (u8)from) {
+        EffectParam e;
+        e.mId = 0x16;
+        e.unk4 = 0;
+        e.unk8 = 0xB7;
+        StartEffect(&e);
+        ItemFormat(text, 0x20, lbl_3_rodata_26CA0, (u8)to);
+    } else if ((u8)to < (u8)from) {
+        ItemFormat(text, 0x20, lbl_3_rodata_26CA4);
+    }
+    FloatText* ft = &mFloatText;
+    ft->ShowDefault(text);
+}
+
+// The kind's variant: the maxima follow.
+void CCreature::V0C(s8 a) {
+    m20 = a;
+    mConditionMax = GetMaxHp();
+    mPowerMax33A = GetMaxPower();
 }
