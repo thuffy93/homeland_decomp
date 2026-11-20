@@ -7,6 +7,7 @@
 #include "game/RelFrame.h"
 #include "game/NetMsg.h"
 #include "game/Camera.h"
+#include "game/StateCC.h"
 extern "C" char* strcpy(char* dst, const char* src);
 
 extern "C" {
@@ -515,4 +516,178 @@ extern "C" void fn_3_2C9A8(CMyPlayer* p, const u8* msg) {
     if (gSubPlayer) {
         ((CSubPlayer*)gSubPlayer)->SetWaiting((s8)msg[2] != 0);
     }
+}
+
+// Ends a scripted control mode for both local players.
+extern "C" void fn_3_2CA5C(CMyPlayer* p) {
+    if (p->GetInputMode() == 8) {
+        p->ReturnToNormal();
+    }
+    CControllablePlayer* sub = (CControllablePlayer*)gSubPlayer;
+    if (sub && sub->GetInputMode() == 8) {
+        sub->ReturnToNormal();
+    }
+}
+
+// The host's camera messages.
+struct CameraMoveMsg {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ Vec3 mPos;
+    /* 0x10 */ int mFrames;
+    /* 0x14 */ int mA;
+};
+struct CameraFollowMsg {
+    /* 0x00 */ u8 unk0[2];
+    /* 0x02 */ u16 mTarget;
+    /* 0x04 */ int mFrames;
+    /* 0x08 */ int mA;
+};
+struct CameraValueMsg {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ f32 mValue;
+    /* 0x08 */ int mFrames;
+    /* 0x0C */ int mA;
+};
+struct CameraResetMsg {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ int mFrames;
+    /* 0x08 */ int mA;
+};
+
+static inline CameraFollow* Follow() {
+    return &gCamera.mFollow;
+}
+
+extern "C" void fn_3_2CAC0(CMyPlayer* p, const CameraMoveMsg* msg) {
+    Follow()->MoveTo(&msg->mPos, msg->mFrames, msg->mA);
+}
+
+extern "C" void fn_3_2CAF8(CMyPlayer* p, const CameraMoveMsg* msg) {
+    CameraFollow* f = Follow();
+    Vec3 to;
+    to.x = f->mTarget.x + msg->mPos.x;
+    to.y = f->mTarget.y + msg->mPos.y;
+    to.z = f->mTarget.z + msg->mPos.z;
+    f->MoveTo(&to, msg->mFrames, msg->mA);
+}
+
+extern "C" void fn_3_2CB64(CMyPlayer* p, const CameraFollowMsg* msg) {
+    CameraFollow* f = Follow();
+    CCreature* c = FindCreature(msg->mTarget);
+    f32 height = f->mHeight;
+    f32 z = c->mPos.y;
+    Vec3 root = c->mModel->Position();
+    Vec3 focus;
+    focus.x = c->mPos.x;
+    focus.y = root.y + height;
+    focus.z = z;
+    f->Follow(FindCreature(msg->mTarget), &focus, msg->mFrames, msg->mA);
+}
+
+extern "C" void fn_3_2CC18(CMyPlayer* p, const CameraValueMsg* msg) {
+    Follow()->SetDistance(msg->mValue, msg->mFrames, msg->mA);
+}
+
+extern "C" void fn_3_2CC54(CMyPlayer* p, const CameraResetMsg* msg) {
+    CameraFollow* f = Follow();
+    f->SetDistance(f->mDefaultDistance, msg->mFrames, msg->mA);
+}
+
+extern "C" void fn_3_2CC90(CMyPlayer* p, const CameraValueMsg* msg) {
+    Follow()->SetPitch(msg->mValue, msg->mFrames, msg->mA);
+}
+
+extern "C" void fn_3_2CCCC(CMyPlayer* p, const CameraResetMsg* msg) {
+    CameraFollow* f = Follow();
+    f->SetPitch(f->mDefaultPitch, msg->mFrames, msg->mA);
+}
+
+extern "C" void fn_3_2CD08(CMyPlayer* p, const CameraValueMsg* msg) {
+    Follow()->SetRoll(msg->mValue, msg->mFrames, msg->mA);
+}
+
+extern "C" void fn_3_2CD44(CMyPlayer* p, const CameraResetMsg* msg) {
+    Follow()->SetRoll(0.0f, msg->mFrames, msg->mA);
+}
+
+extern "C" void fn_3_178B4(CameraFollow* follow, f32 value); // (placeholder)
+
+extern "C" void fn_3_2CD84(CMyPlayer* p, const CameraValueMsg* msg) {
+    fn_3_178B4(Follow(), msg->mValue);
+}
+
+extern "C" void fn_80029D18(int sound); // plays a system sound (main.dol)
+
+extern "C" void fn_3_2CDB4(CMyPlayer* p, const s16* msg) {
+    fn_80029D18(msg[1]);
+}
+
+extern "C" void fn_3_162E8(CameraField* field, const Vec2* pos, s8 dir, f32 radius, f32 speed, void* out); // (placeholder)
+
+// Updates the walk for the player's facing (16 directions).
+extern "C" void fn_3_2CDD8(CMyPlayer* p) {
+    CameraField* field = gCamera.GetField();
+    f32 speed = p->WalkSpeed(0);
+    s8 dir = (int)(0.19634955f + 16.0f * p->mFacing / 6.2831855f) % 16;
+    fn_3_162E8(field, &p->mPos, dir, p->mRadius, speed, (u8*)p + 0x700);
+}
+
+// CEquipment.cpp.
+class CEquipment : public CItem {
+public:
+    void Equip(CControllablePlayer* owner, u8 on);
+};
+
+static inline CEquipment* ToEquipment(Item* item) {
+    if (!item) {
+        while (true) {
+        }
+    }
+    if (item->mKind != 4) {
+        while (true) {
+        }
+    }
+    return (CEquipment*)item;
+}
+
+// Puts on an item, taking off what was in its slot.
+extern "C" void fn_3_2CEAC(CMyPlayer* p, Item* item, s16 frames) {
+    CEquipment* e = ToEquipment(item);
+    int slot = ItemSubtype(e->mId);
+    if (!(e->mState & 1)) {
+        CEquipment* cur = (CEquipment*)p->GetEquipped(slot);
+        if (cur) {
+            cur->Equip(p, 0);
+        }
+        e->Equip(p, 1);
+        ((AppearanceCPlayer*)p->mModel)->SetSlotTimer(slot, frames);
+    }
+}
+
+// Takes off an item.
+extern "C" void fn_3_2CF58(CMyPlayer* p, Item* item, s16 frames) {
+    CEquipment* e = ToEquipment(item);
+    int slot = ItemSubtype(e->mId);
+    if (e->mState & 1) {
+        e->Equip(p, 0);
+        ((AppearanceCPlayer*)p->mModel)->SetSlotTimer(slot, frames);
+    }
+}
+
+// Toggles an item; returns the item taken off, if any.
+extern "C" Item* fn_3_2CFE4(CMyPlayer* p, CEquipment* item) {
+    Item* off = 0;
+    int slot = ItemSubtype(item->mId);
+    if (item->mState & 1) {
+        item->Equip(p, 0);
+        off = item;
+    } else {
+        CEquipment* cur = (CEquipment*)p->GetEquipped(slot);
+        if (cur) {
+            cur->Equip(p, 0);
+            off = cur;
+        }
+        item->Equip(p, 1);
+    }
+    return off;
 }
