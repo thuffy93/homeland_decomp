@@ -2655,3 +2655,366 @@ extern "C" void fn_3_24D78(CCreature* c, mpsStream* s) {
 extern "C" void fn_3_24EDC(CCreature* c, const u8* msg) {
     c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 1, 0, 0, 2.0f);
 }
+
+// A chain's quick move (each member at speed 2).
+extern "C" void fn_3_24F24(CCreature* c, mpsStream* s) {
+    u16 id;
+    s->ReadU16(&id);
+    u32 count;
+    s->ReadU32(&count);
+    PointerSlot it;
+    it.Set(c);
+    for (u32 i = 0; it.mPtr && i < count; i++) {
+        CCreature* m = (CCreature*)it.Get();
+        Vec2 to;
+        s->ReadVec2((f32*)&to);
+        f32 facing;
+        s->ReadAngle(&facing);
+        m->mMover.Start(m, &to, &facing, 1, 0, 0, 2.0f);
+        ((CreatureRef*)&it)->Refresh();
+    }
+}
+
+extern "C" void fn_3_24FFC(CCreature* c, const u8* msg) {
+}
+
+// The host's flag messages (msg[2]: on).
+extern "C" void fn_3_25000(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags22 |= 4;
+    } else {
+        c->mFlags22 &= ~4;
+    }
+}
+
+extern "C" void fn_3_2502C(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags22 |= 8;
+    } else {
+        c->mFlags22 &= ~8;
+    }
+}
+
+extern const char* const lbl_3_rodata_26CBC; // (placeholders)
+extern const char* const lbl_3_rodata_26CC0;
+
+extern "C" void fn_3_25058(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags22 |= 0x10;
+    } else {
+        c->mFlags22 &= ~0x10;
+    }
+    if ((s8)msg[2]) {
+        c->mFloatText.ShowDefault(lbl_3_rodata_26CBC);
+    } else {
+        c->mFloatText.ShowDefault(lbl_3_rodata_26CC0);
+    }
+}
+
+extern "C" void fn_3_2510C(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags22 |= 0x20;
+    } else {
+        c->mFlags22 &= ~0x20;
+    }
+}
+
+extern "C" void fn_3_206C0(CCreature* c, u8 value);
+
+extern "C" void fn_3_25138(CCreature* c, const u8* msg) {
+    fn_3_206C0(c, (s8)msg[2] != 0);
+}
+
+extern "C" void fn_3_2516C(CCreature* c, const u8* msg) {
+}
+
+extern "C" {
+void fn_3_B0A0(Balloon* balloon); // clears it (placeholder)
+void fn_3_AE88(Balloon* balloon);
+void fn_3_AF70(Balloon* balloon, int kind, const void* text, int a, u8 b, u8 d); // says (placeholder)
+}
+
+// The host's balloon messages.
+extern "C" void fn_3_25170(CCreature* c, const u8* msg) {
+    Balloon* balloon = c->GetBalloon();
+    fn_3_B0A0(balloon);
+    balloon->Set(msg + 8);
+}
+
+extern "C" void fn_3_251B8(CCreature* c, const u8* msg) {
+    fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, 1, 0, (s8)msg[0x9E] != 0);
+}
+
+extern "C" void fn_3_2520C(CCreature* c, const u8* msg) {
+    u8 other = gLocalPlayer->mId != *(const u16*)(msg + 0x9E);
+    fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, other, (s8)msg[0xA0] != 0, (s8)msg[0xA1] != 0);
+}
+
+extern "C" void fn_3_25298(CCreature* c) {
+    fn_3_AE88(c->GetBalloon());
+}
+
+extern "C" void fn_3_252BC(CCreature* c, const u8* msg) {
+    fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, 2, 0, 0);
+}
+
+extern "C" void fn_3_25300(CCreature* c) {
+    fn_3_B0A0(c->GetBalloon());
+}
+
+extern "C" void fn_3_25324(CCreature* c) {
+    c->GetBalloon()->unk100 = 0;
+}
+
+extern u8 lbl_3_data_7F90[]; // an empty message (placeholder)
+
+extern "C" void fn_3_2534C(CCreature* c) {
+    Balloon* balloon = c->GetBalloon();
+    balloon->Set(lbl_3_data_7F90);
+    balloon->unk104 = 0;
+}
+
+extern "C" {
+void fn_3_8C00(NameLabel* label);   // clears it (placeholder)
+void fn_3_877A0(CCreature* c, u8 talking);
+}
+
+// Talking: the window shows the creature's name.
+extern "C" void fn_3_2538C(CCreature* c, const u8* msg) {
+    fn_3_8C00((NameLabel*)lbl_3_bss_5C12C);
+    if ((s8)msg[3]) {
+        ((NameLabel*)lbl_3_bss_5C12C)->SetText(c->GetName());
+    }
+    fn_3_877A0(c, (s8)msg[2] != 0);
+}
+
+extern "C" void fn_3_25418(CCreature* c, const u8* msg) {
+    c->mFloatText.ShowDefault((const char*)(msg + 8));
+}
+
+extern const char* const lbl_3_rodata_26CC4; // (placeholder)
+
+extern "C" void fn_3_25458(CCreature* c) {
+    c->mFloatText.ShowDefault(lbl_3_rodata_26CC4);
+}
+
+extern "C" void fn_3_254A4(CCreature* c) {
+    c->VA8();
+}
+
+extern "C" void fn_3_254D0(CCreature* c, const u8* msg) {
+    c->VAC(*(const s16*)(msg + 2), *(const s16*)(msg + 4));
+}
+
+extern "C" void fn_3_25508(CCreature* c, const u8* msg) {
+    c->SetHp(*(const s16*)(msg + 2));
+}
+
+extern "C" void fn_3_85F64(CCreature* c, s16 power);
+
+extern "C" void fn_3_25538(CCreature* c, const u8* msg) {
+    fn_3_85F64(c, *(const s16*)(msg + 2));
+}
+
+extern "C" void fn_3_1FA80(CCreature* c, int exp);
+
+extern "C" void fn_3_2555C(CCreature* c, const u8* msg) {
+    fn_3_1FA80(c, *(const int*)(msg + 4));
+    c->SetHp(*(const s16*)(msg + 8));
+    fn_3_85F64(c, *(const s16*)(msg + 0xA));
+}
+
+extern "C" void fn_3_255BC(CCreature* c, const u8* msg) {
+    c->m30 = *(const f32*)(msg + 4);
+}
+
+class CControllablePlayer;
+extern "C" CControllablePlayer* fn_3_1EFB0(CCreature* c);
+
+// Facing messages: at once, turning fully, or at a speed.
+extern "C" void fn_3_255C8(CCreature* c, const u8* msg) {
+    if (!(c->mFlags23 & 0x10)) {
+        c->mFacing = *(const f32*)(msg + 4);
+    }
+    PF(c, f32, 0x90) = *(const f32*)(msg + 4);
+    PF(c, f32, 0x390) = 0.0f;
+    if (IsLocalPlayer(c)) {
+        PF(fn_3_1EFB0(c), f32, 0x434) = *(const f32*)(msg + 4);
+    }
+}
+
+extern "C" void fn_3_25648(CCreature* c, const u8* msg) {
+    if (!(c->mFlags23 & 0x10)) {
+        c->mFacing = *(const f32*)(msg + 4);
+    }
+    PF(c, f32, 0x90) = *(const f32*)(msg + 4);
+    PF(c, f32, 0x390) = 6.2831855f;
+    if (IsLocalPlayer(c)) {
+        PF(fn_3_1EFB0(c), f32, 0x434) = *(const f32*)(msg + 4);
+    }
+}
+
+extern "C" void fn_3_256C8(CCreature* c, const u8* msg) {
+    if (!(c->mFlags23 & 0x10)) {
+        c->mFacing = *(const f32*)(msg + 4);
+    }
+    PF(c, f32, 0x90) = *(const f32*)(msg + 4);
+    PF(c, f32, 0x390) = *(const f32*)(msg + 8);
+    if (IsLocalPlayer(c)) {
+        PF(fn_3_1EFB0(c), f32, 0x434) = *(const f32*)(msg + 4);
+    }
+}
+
+static inline int Abs(int x) {
+    return x < 0 ? -x : x;
+}
+
+// Spins round a number of times on the way to a facing (-1: for ever).
+extern "C" void fn_3_25744(CCreature* c, const u8* msg) {
+    if (!(c->mFlags23 & 0x10)) {
+        c->mFacing = *(const f32*)(msg + 4);
+    }
+    s16 turns = *(const s16*)(msg + 2);
+    f32 speed = *(const f32*)(msg + 8);
+    f32 total = 6.2831855f * turns;
+    if (speed > 0.0f) {
+        f32 d = c->mFacing - c->mFacing2E8;
+        if (0.0f != d) {
+            if (d > 0.0f) {
+                total += d;
+            } else {
+                total += 6.2831855f + d;
+            }
+        }
+    } else {
+        f32 d = c->mFacing - c->mFacing2E8;
+        if (0.0f != d) {
+            if (d > 0.0f) {
+                total += 6.2831855f - d;
+            } else {
+                total -= d;
+            }
+        }
+    }
+    int frames = Abs((int)(total / speed));
+    if (turns == -1) {
+        frames = -1;
+    }
+    PF(c, s16, 0x394) = frames;
+    PF(c, f32, 0x390) = *(const f32*)(msg + 8);
+}
+
+extern "C" void fn_3_20AD4(CCreature* c, const f32* angle);
+
+extern "C" void fn_3_25838(CCreature* c, const u8* msg) {
+    fn_3_20AD4(c, (const f32*)(msg + 4));
+}
+
+extern "C" void fn_3_2585C(CCreature* c) {
+    c->mFlags23 &= ~0x10;
+}
+
+// Put at a point.
+extern "C" void fn_3_2586C(CCreature* c, const u8* msg) {
+    c->mMover.Stop(c);
+    c->mPos = *(const Vec2*)(msg + 4);
+    if (!(c->mFlags23 & 0x10)) {
+        c->mFacing = *(const f32*)(msg + 0xC);
+    }
+}
+
+// Two creatures moved together.
+extern "C" void fn_3_258D0(CCreature* c, const u8* msg) {
+    c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 1, 0, 0, 0.5f);
+    CCreature* other = FindCreature(*(const u16*)(msg + 0x10));
+    if (other) {
+        other->mMover.Start(other, (const Vec2*)(msg + 0x14), (const f32*)(msg + 0x1C), 1, 0, 0, 0.5f);
+    }
+}
+
+extern "C" void fn_3_25958(CCreature* c, const u8* msg) {
+    PF(c, u16, 0xA0) = *(const u16*)(msg + 2);
+}
+
+u32 ReadActionTargets(ActionTargetList* list, void* buf, u32 size);
+class CToolItem {
+public:
+    static void ShowGot(int id, CCreature* creature);
+};
+extern const char* gItemNames[];
+extern const char* const lbl_3_rodata_2693C; // (placeholders)
+extern const char* const lbl_3_rodata_26940;
+extern const char* const lbl_3_rodata_26944;
+extern "C" int sprintf(char* buf, const char* format, ...);
+extern "C" void fn_3_48028(MotionStateCCTechniqueOpMsg* state, const char* message); // sets its message
+
+// An item used (kind 0), or failing to be (with a message).
+extern "C" void fn_3_25964(CCreature* c, mpsStream* s) {
+    u16 id;
+    s->ReadU16(&id);
+    ActionTargetList unused;
+    u8 kind;
+    s->ReadU8(&kind);
+    u16 from;
+    s->ReadU16(&from);
+    u16 b;
+    s->ReadU16(&b);
+    u16 item;
+    s->ReadU16(&item);
+    s16 power;
+    s->ReadU16((u16*)&power);
+    u32 size;
+    s->ReadU32(&size);
+    if (kind == 0) {
+        ActionTargetList targets;
+        ReadActionTargets(&targets, s->mCur, size);
+        CToolItem::ShowGot(item, c);
+        fn_3_21D84(c, item, &targets);
+        fn_3_85F64(c, power);
+    } else {
+        ActionTargetList none;
+        MotionStateCCTechniqueOpMsg* state = new (c) MotionStateCCTechniqueOpMsg(0x71, &none);
+        char text[0x80];
+        if (kind == 1) {
+            sprintf(text, lbl_3_rodata_2693C, gItemNames[item]);
+        } else if (kind == 2) {
+            sprintf(text, lbl_3_rodata_26944);
+        } else if (kind == 3) {
+            sprintf(text, lbl_3_rodata_26940, gItemNames[item]);
+        }
+        fn_3_48028(state, text);
+        c->mMotions.Change(state);
+    }
+}
+
+// A technique done; one aimed at the local player pulls the camera in.
+extern "C" void fn_3_25BCC(CCreature* c, mpsStream* s) {
+    u16 id;
+    s->ReadU16(&id);
+    ActionTargetList targets;
+    s16 power;
+    s->ReadU16((u16*)&power);
+    u8 technique;
+    s->ReadU8(&technique);
+    u32 size;
+    s->ReadU32(&size);
+    ReadActionTargets(&targets, s->mCur, size);
+    fn_3_85F64(c, power);
+    fn_3_220CC(c, technique, &targets);
+    if (c->mType == 0x4011) {
+        return;
+    }
+    CameraFollow* follow = &gCamera.mFollow;
+    if (!*((u8*)&gCamera + 0x1B4)) {
+        return;
+    }
+    CCreature* me = gLocalPlayer;
+    for (int i = 0; i < targets.mCount; i++) {
+        if (targets[i].mId == me->mId) {
+            if (!c->IsAlly(me) && !*((u8*)gLocalPlayer + 0x72D)) {
+                follow->ResetDistance();
+            }
+            break;
+        }
+    }
+}
