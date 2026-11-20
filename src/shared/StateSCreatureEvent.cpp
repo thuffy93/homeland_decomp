@@ -1,9 +1,8 @@
 // A creature running a script event (talking to players, who queue up to
 // take part). Placeholder names.
 // NONMATCHING: Enter/Exit (99.4-99.8%, the MoveAlgorithmNull temporary and
-// two message values get other registers), StopAll/Next (96-98%: the
-// original reloads the queue count inside Pop instead of reusing the loop
-// test).
+// two message values get other registers). StopAll/Next read the queue
+// count as a u32 in the loop test, so Pop reloads it as in the original.
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 
@@ -525,7 +524,7 @@ void StateSCreatureEvent::StopAll() {
         HANG();
     }
     void* scripts = ZoneScripts(mOwner->mZone);
-    while (mQ.mCount > 0) {
+    while ((int)*(u32*)&mQ.mCount > 0) {
         EventEntry e = mQ.Pop();
         ScriptObj* obj = ScriptFind(scripts, e.mId);
         if (obj) {
@@ -564,7 +563,7 @@ void StateSCreatureEvent::Next(ScriptObj* obj, u8 flag) {
         }
         return;
     }
-    while (mQ.mCount > 0) {
+    while ((int)*(u32*)&mQ.mCount > 0) {
         EventEntry e = mQ.Pop();
         mScriptTable = obj->mTable;
         mScriptId = e.mId;
