@@ -1,7 +1,5 @@
 // A golem egg: summons the item's golem (a sub player) next to the target.
 // Placeholder names.
-// NONMATCHING: Use (98.4%): register allocation; the original gives time a
-// low priority (r26) and user/this r31/r30, ours puts time in r31.
 #include "game/SCreature.h"
 #include "game/STechnique.h"
 
@@ -9,7 +7,7 @@ bool SToolGolemEgg::Use(SCreature* user, int* arg, u16 target, s16* time) {
     m10 = 0xFFFF;
     SCreature* to = user->mZone->Find(target);
     user->Base()->AddPower(-(s16)V20());
-    Phenomenon* phenomenon = new PhenomenonSummonSubPlayer(mId);
+    PhenomenonSummonSubPlayer* phenomenon = new PhenomenonSummonSubPlayer(mId);
     TechniqueMsg msg;
     PhenomenonResult result;
     result.mFlags = 0;
@@ -18,7 +16,7 @@ bool SToolGolemEgg::Use(SCreature* user, int* arg, u16 target, s16* time) {
     msg.Add(&result);
     delete phenomenon;
     SendResult(user, target, &msg, 0);
-    *time = VariantB(UseMotion(to == user), user->unk2);
+    *time = VariantB(UseMotion(user == to), user->unk2);
     bool ok = result.mSuccess == 1;
     return ok;
 }
