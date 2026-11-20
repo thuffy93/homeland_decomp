@@ -214,6 +214,7 @@ public:
     void Kill(SCreature* by, s16 power);      // fn_2_AB4FC
     // Moves the creature by an offset over some frames (placeholder).
     void SetDisplace(int frames, u8 on, int mode, f32 x, f32 y, f32 z); // fn_2_AF12C
+    void AttackTimes(s16* motion, s16* time); // fn_2_AB894 (placeholder)
     void LeaveZone(); // fn_2_ABF54: OnEscaped, then EndHpZero (placeholder)
     void EndHpZero();                         // fn_2_A82D4 (placeholder)
     // Placeholders used by the action states.
@@ -324,7 +325,8 @@ public:
     virtual void OnHpZero();       // slot 0xCC (placeholder)
     virtual void OnDying();        // slot 0xD0 (placeholder)
     virtual void OnRevive(int a);  // slot 0xD4 (placeholder)
-    virtual void VD8();
+    // A damage phenomenon for an attack (placeholder).
+    virtual class PhenomenonDamage* MakeAttack(s16 power, int a, int b, int c); // slot 0xD8
     virtual void VDC();
     virtual void VE0();
     virtual void OnWatchedEscaped(SCreature* who); // slot 0xE4 (placeholder)

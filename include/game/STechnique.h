@@ -86,6 +86,17 @@ void SendTechniqueError(SCreature* owner, u8 reason); // fn_2_E83DC
 // The ground under a creature (Creature_2.cpp; placeholder name).
 u8 GroundType(CCreature* creature); // fn_2_1E4B0
 
+// The direct attacks (STechniqueFeatDirectAttack.cpp and its subclasses).
+// Placeholder names.
+class STechniqueFeatDirectAttack : public STechnique {
+public:
+    STechniqueFeatDirectAttack(TechniqueParam& param);
+    virtual void Execute(SCreature* owner, s16* time);
+    // The attack's phenomenon, motion and time.
+    virtual PhenomenonDamage* MakeAttack(SCreature* owner, s16* motion, s16* time); // slot 0x24
+    int Rate(SCreature* owner, bool flag);
+};
+
 // The ground-exploiting feats (STechniqueFeatExploitTo*.cpp): a phenomenon
 // that depends on the ground under the owner. Placeholder names.
 class STechniqueFeatExploit : public STechnique {
