@@ -358,7 +358,7 @@ public:
     virtual void V108();
     virtual void V10C();
     virtual void V110();
-    virtual void V114();
+    virtual u8 V114(); // slot 0x114 (placeholder; a size class?)
     virtual void OnEscaped(); // slot 0x118 (placeholder)
     virtual void V11C();
     virtual void V120();
