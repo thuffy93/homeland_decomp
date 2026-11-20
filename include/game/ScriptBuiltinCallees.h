@@ -100,8 +100,8 @@ int fn_4_C800(void*, int, int);
 #define SBC_113A0 fn_4_C800
 int ConditionClear__FP10SConditioni(void*, int);
 #define SBC_11414 ConditionClear__FP10SConditioni
-u8 fn_4_F440(void*, Vec3*, s16*, int, f32);
-#define SBC_14310 fn_4_F440
+u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
+#define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int fn_4_FBB4(void*, void*, f32);
 #define SBC_14A84 fn_4_FBB4
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
@@ -2801,8 +2801,8 @@ int fn_2_113A0(void*, int, int);
 #define SBC_113A0 fn_2_113A0
 int ConditionClear__FP10SConditioni(void*, int);
 #define SBC_11414 ConditionClear__FP10SConditioni
-u8 fn_2_14310(void*, Vec3*, s16*, int, f32);
-#define SBC_14310 fn_2_14310
+u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
+#define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
 #define SBC_14A84 GroundY__11CameraFieldFPC4Vec3f
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);

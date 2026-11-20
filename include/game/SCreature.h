@@ -300,7 +300,9 @@ public:
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
     /* 0x024 */ u8 unk24[4];
     /* 0x028 */ Vec2 mPos;
-    /* 0x030 */ u8 unk30[0x10];
+    /* 0x030 */ u8 unk30[4];
+    /* 0x034 */ s16 mArea; // the field area under it (placeholder)
+    /* 0x036 */ u8 unk36[0xA];
     /* 0x040 */ u8 mState40; // 1: invulnerable? (placeholder)
     /* 0x041 */ u8 unk41[7];
     /* 0x048 */ u8 mFlags48; // 0x8: (placeholder; STechniqueFeatSubPlayerReturn)
