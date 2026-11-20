@@ -372,6 +372,12 @@ public:
     virtual void V134();
     // Before a technique of this creature is applied to target (placeholder).
     virtual void OnTechniqueTarget(SCreature* target); // slot 0x138
+    virtual void V13C();
+    virtual void V140();
+    virtual void V144();
+    virtual void V148(); // slot 0x148: an event ended (placeholder)
+    virtual void V14C(); // slot 0x14C: an event ended (placeholder)
+    virtual u8 V150();   // slot 0x150 (placeholder)
     /* 0x058 */ u8 unk58[0xFC - 0x58];
     /* 0x0FC */ Vec2 mLastPos; // placeholder
     /* 0x104 */ u8 unk104[0x110 - 0x104];
