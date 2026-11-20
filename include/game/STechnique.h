@@ -76,6 +76,7 @@ public:
     virtual int V20(SCreature* owner, SCreature* target, u8 flag); // slot 0x20
 };
 
+s16 VariantA(int id, int kind);
 s16 VariantB(int id, int kind);
 
 // Tells the owner's player why a technique failed (STechnique.cpp;

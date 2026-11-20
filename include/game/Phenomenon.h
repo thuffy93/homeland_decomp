@@ -106,12 +106,19 @@ public:
 
 class PhenomenonRevival : public Phenomenon {
 public:
+    // Inline (STechniqueFeatExploitToRevival).
+    PhenomenonRevival(s16 power, s8 chance) : Phenomenon(0x5A, 0x21) {
+        mPower = power;
+        mChance = chance;
+    }
     PHENOMENON_DECLARE();
     /* 0x10 */ s8 mChance; // percent
 };
 
 class PhenomenonRevivalAbsolute : public Phenomenon {
 public:
+    // Inline (STechniqueFeatExploitToRevival).
+    PhenomenonRevivalAbsolute(s16 power) : Phenomenon(0x5A, 0x21) { mPower = power; }
     PHENOMENON_DECLARE();
 };
 
