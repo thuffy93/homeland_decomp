@@ -3464,3 +3464,175 @@ extern "C" void fn_3_272E4(CCreature* c, const u8* msg) {
 extern "C" void fn_3_27310(CCreature* c) {
     c->mFlags21 |= 0x40;
 }
+
+// More flags the host sets.
+extern "C" void fn_3_27320(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags23 |= 0x20;
+    } else {
+        c->mFlags23 &= ~0x20;
+    }
+}
+
+extern "C" void fn_3_2734C(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags22 |= 1;
+    } else {
+        c->mFlags22 &= ~1;
+    }
+}
+
+extern "C" void fn_3_27378(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags22 |= 2;
+    } else {
+        c->mFlags22 &= ~2;
+    }
+}
+
+extern "C" void fn_3_273A4(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags21 |= 0x80;
+    } else {
+        c->mFlags21 &= ~0x80;
+    }
+    c->mModel->UpdateBind(0);
+}
+
+extern const char* const lbl_3_rodata_26C48; // (placeholders)
+extern const char* const lbl_3_rodata_26C4C;
+
+extern "C" void fn_3_273F4(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags22 |= 0x40;
+    } else {
+        c->mFlags22 &= ~0x40;
+    }
+    if ((s8)msg[3]) {
+        FloatText* text = &c->mFloatText;
+        text->ShowDefault((s8)msg[2] ? lbl_3_rodata_26C48 : lbl_3_rodata_26C4C);
+    }
+}
+
+extern "C" void fn_3_2748C(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags22 |= 0x80;
+    } else {
+        c->mFlags22 &= ~0x80;
+    }
+}
+
+extern "C" void fn_3_274B8(CCreature* c, const u8* msg) {
+    if ((s8)msg[2]) {
+        c->mFlags23 |= 1;
+    } else {
+        c->mFlags23 &= ~1;
+    }
+}
+
+static inline void MarkMoved(CCreature* c, const Vec2* to) {
+    u8 moved = 0;
+    if (c->mPos.x != to->x || c->mPos.y != to->y) {
+        moved = 1;
+    }
+    if (moved) {
+        c->unk368 = 1;
+    }
+}
+
+// Picks a creature up: both move into place, then hold.
+extern "C" void fn_3_274E4(CCreature* c, const u8* msg) {
+    CCreature* other = FindCreature(*(const u16*)(msg + 0x10));
+    if (!other) {
+        while (true) {
+        }
+    }
+    c->mMover.Start(c, (const Vec2*)(msg + 8), (const f32*)(msg + 4), 1, 0, 0, 1.0f);
+    MarkMoved(c, (const Vec2*)(msg + 8));
+    other->mMover.Start(other, (const Vec2*)(msg + 0x18), (const f32*)(msg + 0x14), 1, 0, 0, 1.0f);
+    MarkMoved(other, (const Vec2*)(msg + 0x18));
+    c->VC8(other, (s8)msg[0x20] != 0);
+    fn_3_83E94();
+}
+
+extern const char* const lbl_3_rodata_269B8; // (placeholders)
+extern const char* const lbl_3_rodata_269BC;
+
+// Let go (bit 0: of its holder, bit 1: of what it holds).
+extern "C" void fn_3_27624(CCreature* c, const u8* msg) {
+    fn_3_23068(c, msg[8] & 1, (msg[8] >> 1) & 1);
+    if (!(c->mFlags23 & 0x10)) {
+        c->mFacing = *(const f32*)(msg + 4);
+    }
+    switch (msg[9]) {
+    case 1:
+        c->mFloatText.ShowDefault(lbl_3_rodata_269B8);
+        fn_8002A3F8(0x69, c->GetPosition(), 100, 0, 1);
+        break;
+    case 2:
+        c->mFloatText.ShowDefault(lbl_3_rodata_269BC);
+        break;
+    }
+}
+
+// A whole chain lets go, each member facing its way.
+extern "C" void fn_3_27720(CCreature* c, const u8* msg) {
+    u32 count = *(const u32*)(msg + 4);
+    CCreature* m = c;
+    for (u32 i = 0; m && i < count; i++) {
+        CCreature* next = fn_3_22EC0(m, 1);
+        fn_3_23068(m, m->V74(), m->V78());
+        if (!(m->mFlags23 & 0x10)) {
+            m->mFacing = ((const f32*)(msg + 8))[i];
+        }
+        m = next;
+    }
+    if (msg[2]) {
+        c->mFloatText.ShowDefault(lbl_3_rodata_269B8);
+        fn_8002A3F8(0x69, c->GetPosition(), 100, 0, 1);
+    }
+}
+
+struct Vec2Slot {
+    Vec2Slot();
+    f32 x;
+    f32 y;
+};
+struct AngleSlot {
+    AngleSlot();
+    f32 value;
+};
+
+// A chain picked up again: each member moves into place and holds the one
+// before it.
+extern "C" void fn_3_2784C(CCreature* c, mpsStream* s) {
+    Vec2Slot to[0x41];
+    AngleSlot facing[0x41];
+    u16 id;
+    s->ReadU16(&id);
+    u32 count;
+    s->ReadU32(&count);
+    CCreature* chain[0x41];
+    CCreature* m = c;
+    u32 n = 0;
+    for (; m && n < count; n++) {
+        chain[n] = m;
+        s->ReadVec2(&to[n].x);
+        s->ReadAngle(&facing[n].value);
+        CCreature* next = fn_3_22EC0(m, 1);
+        fn_3_23068(m, m->V74(), m->V78());
+        m = next;
+    }
+    for (int i = n - 1; i >= 0; i--) {
+        chain[i]->mMover.Start(chain[i], (const Vec2*)&to[i], &facing[i].value, 1, 0, 0, 0.0f);
+        MarkMoved(chain[i], (const Vec2*)&to[i]);
+        if (i > 0) {
+            chain[i]->VC8(chain[i - 1], 1);
+        } else {
+            fn_3_83E94();
+        }
+    }
+}
+
+AngleSlot::AngleSlot() {
+}
