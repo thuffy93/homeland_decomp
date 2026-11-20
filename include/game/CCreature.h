@@ -14,7 +14,9 @@ struct CreatureWeapon {
     /* 0x0 */ u16 mItem; // item ID, 0 = bare hands
 };
 struct CreatureStatus {
-    /* 0x0 */ u8 unk0[0xB];
+    /* 0x0 */ u8 unk0[1];
+    /* 0x1 */ u8 mConfused; // 1: walks in random directions (placeholder)
+    /* 0x2 */ u8 unk2[9];
     /* 0xB */ u8 mState; // 0x21 = normal (placeholder)
     /* 0xC */ u8 mFieldKind; // field reflect kind (placeholder)
 };
@@ -585,7 +587,7 @@ public:
     virtual u16* V48(); // the equipped item IDs (players only; placeholder)
     virtual int V4C();
     virtual struct CreatureStatus* GetStatus(); // slot 0x50 (placeholder)
-    virtual void V54();
+    virtual u8 V54(class Camera* camera, f32 step, f32* facing, f32* turn, f32* distance, int a, int b); // a free path (placeholder)
     virtual u8 V58(class Camera* camera, const Vec2* to); // whether it can stand at to (placeholder)
     virtual u8 V5C();
     virtual int V60();
@@ -649,7 +651,8 @@ public:
     /* 0x36D */ s8 mFlags36D; // bit 0: hidden (blinks while vanishing)
     /* 0x36E */ u8 unk36E[0xE];
     /* 0x37C */ f32 mHeight; // vertical offset (warp rise/fall)
-    /* 0x380 */ u8 unk380[5];
+    /* 0x380 */ int mWalkMode; // 3: running (placeholder)
+    /* 0x384 */ s8 mTurning;  // placeholder
     /* 0x385 */ s8 m385; // placeholder
     /* 0x386 */ u8 unk386[0x12];
     /* 0x398 */ CreatureMotionMachine mMotions;

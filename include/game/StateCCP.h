@@ -292,7 +292,11 @@ public:
     void StartTalk();      // opens the keyboard for a chat line (fn_3_2D510)
     void CancelInput();    // fn_3_33EA4, in CPlayer.cpp (placeholder)
     u8 IsBusy();           // fn_3_33F18, in CPlayer.cpp (placeholder)
-    u8 CanWalk();          // fn_3_1AE24 (placeholder)
+    u8 CanWalk();          // fn_3_1AE24: walks by the pad (placeholder)
+    void WalkTo(const Vec2* to, int mode); // fn_3_1B51C (placeholder)
+    f32 AreaDistance(const Vec2* pos);      // fn_3_1B570 (placeholder)
+    s16 BumpDelay(CCreature* other);       // fn_3_1B5CC (placeholder)
+    u8 CanAct();                           // fn_3_1B67C (placeholder)
     int GetInputMode();    // fn_3_1C30C (placeholder)
     void UseTechnique(int technique, const int* cls, CCreature* target, int arg); // fn_3_1DC68 (placeholder)
 
@@ -322,9 +326,12 @@ public:
     /* 0x430 */ u8 m430;           // placeholder
     /* 0x431 */ u8 unk431[3];
     /* 0x434 */ f32 m434;          // placeholder
-    /* 0x438 */ u8 unk438[5];
-    /* 0x43D */ u8 m43D;           // placeholder
-    /* 0x43E */ u8 unk43E[3];
+    /* 0x438 */ f32 mBlockedFacing; // placeholder
+    /* 0x43C */ s8 mBlocked;         // frames blocked (placeholder)
+    /* 0x43D */ s8 mConfusedTimer;   // placeholder
+    /* 0x43E */ u8 mBumpTimer;       // placeholder
+    /* 0x43F */ u8 mPushTimer;       // placeholder
+    /* 0x440 */ u8 mBumps;           // placeholder
     /* 0x441 */ u8 mControlDelay;  // placeholder
     /* 0x442 */ u8 m442;           // placeholder
     /* 0x443 */ u8 mWarping;

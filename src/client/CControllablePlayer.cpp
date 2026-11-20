@@ -4,11 +4,33 @@
 #include "game/StateCCP.h"
 #include "game/StateCMonster.h"
 #include "game/MenuTechnique.h"
+#include "game/Camera.h"
+#include "game/NetMsg.h"
 
 extern "C" {
 void fn_3_29248(CControllablePlayer* player); // (CMyPlayer.cpp)
 void fn_3_292A8(CControllablePlayer* player); // (CMyPlayer.cpp)
+int fn_80022728(s8 x, s8 y);                  // the stick's direction (main.dol)
+int fn_80022944(f32* angle, PlayerPad* pad);  // the direction pressed (main.dol)
+void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves pos along angle (main.dol)
+f32 fn_8000874C(const Vec2* a, const Vec2* b); // the distance (main.dol)
+u8 fn_8001A830(void* rng, u8 lo, u8 hi);      // a random number (main.dol)
+extern u8 lbl_801ACAA4[];                     // the game's random generator
+CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at, int level); // the creature in the way
+u8 fn_3_875F4(CCreature* creature, CCreature* other);
+void fn_3_1DE74(CControllablePlayer* player, const Vec2* to); // (placeholder)
+void fn_3_21004(CCreature* creature);         // (CCreature.cpp)
+CCreature* fn_3_22EC0(CCreature* creature, int a); // the creature holding it
+extern const char* const lbl_3_rodata_26B08;
 }
+f32 GetDirAngle(s8 dir);
+u8 IsAngleNear(f32 a, f32 b, f32 range);
+extern CCreature* gLocalPlayer;
+extern CCreature* gSubPlayer;
+struct CreatureRef2 {
+    void Refresh();
+    CCreature* mCreature;
+};
 
 // Gains between two levels (CCreature.cpp).
 struct LevelUpInfo {
@@ -53,7 +75,7 @@ CControllablePlayer::CControllablePlayer(int id, int type, int a, int b, int c, 
     mMenu = 0;
     m420 = 0.0f;
     m442 = 0;
-    m43D = 0;
+    mConfusedTimer = 0;
     mControlDelay = 8;
     mWarping = 0;
     mShownHp = mHp;
@@ -174,4 +196,196 @@ void CControllablePlayer::SetControlLater(int a, int b) {
     } else {
         SetControl(a, b, 0, 0);
     }
+}
+
+// Walks by the pad; returns whether it moved.
+u8 CControllablePlayer::CanWalk() {
+    u8 walked = 0;
+    mWalkMode = 0;
+    PlayerPad* pad = &mPad;
+    u8 hit = 0;
+    s8 last = mWalkFlag;
+    mWalkFlag = fn_80022DE0(pad) ? fn_80022728(lbl_8030A138[pad->mPort].mStickX,
+                                                ((s8*)&lbl_8030A138[pad->mPort])[3])
+                                 : -1;
+    if (mMoving || mConditions.mCount <= 0 || V74()) {
+        m434 = mFacing;
+    } else if (!mTurning && !mWarping) {
+        s8 dir = fn_80022944(&m420, &mPad);
+        if (mWalkMode == 0) {
+            PlayerPad* p = &mPad;
+            u8 run = fn_80022DE0(p) ? (lbl_8030A138[p->mPort].mPressed >> 9) & 1 : 0;
+            if (run && (mFlags22 & 0x10) && !V78()) {
+                run = 0;
+            }
+            if (run) {
+                CreatureRef2 it;
+                it.mCreature = this;
+                for (; it.mCreature; it.Refresh()) {
+                    CCreature* c = it.mCreature;
+                    if (c->mActive49 || (c->mFlags22 & 0x20) || c->mType == 0x4012) {
+                        run = 0;
+                        break;
+                    }
+                }
+            }
+            if (run) {
+                mWalkMode = 3;
+            }
+        }
+        if (((CreatureStatus*)V4C())->mConfused == 1) {
+            if (dir != -1) {
+                if (--mConfusedTimer <= 0) {
+                    mConfusedTimer = 30;
+                    dir = fn_8001A830(lbl_801ACAA4, 0, 15);
+                } else {
+                    dir = last;
+                }
+                mWalkFlag = dir;
+            } else {
+                mConfusedTimer = 0;
+            }
+        }
+        if (dir == -1) {
+            SetControlLater(0, mWalkMode);
+            CancelInput();
+        } else {
+            f32 facing = GetDirAngle(dir);
+            m434 = facing;
+            if (!(mFlags23 & 0x10)) {
+                mFacing = facing;
+            }
+            u8 bound = 0;
+            if (V74() || V78()) {
+                bound = 1;
+            }
+            if (!bound && !IsAngleNear(facing, mFacing2E8, 1.2217306f)) {
+                mTurning = 1;
+                SetControl(0, 0, 0, 0);
+            } else {
+                SetModelFlag(1);
+                Vec2 to = mPos;
+                f32 speed = WalkSpeed(mWalkMode);
+                u8 level = VCC();
+                if (mBlocked <= 3 || mBlockedFacing == mFacing) {
+                    f32 turn;
+                    f32 distance;
+                    if (V54(&gCamera, speed, &facing, &turn, &distance, 1, level)) {
+                        mWalkFlag = (int)(0.19634955f + 16.0f * turn / 6.2831855f) % 16;
+                        fn_800088D0(&to, &turn, distance);
+                        mBlocked = 0;
+                        walked = 1;
+                    } else if (V54(&gCamera, speed, &facing, &turn, &distance, 1, 3)) {
+                        mBlocked = 0;
+                        to = mPos;
+                        fn_800088D0(&to, &facing, speed);
+                        Vec2 at = to;
+                        CCreature* other = fn_3_BDB8(&gCamera, this, &at, level);
+                        if (other && !other->mMoving) {
+                            hit = 1;
+                            if (mTarget42E == other->mBeamNode) {
+                                if (mPushTimer < 0xFF) {
+                                    mPushTimer++;
+                                }
+                                if (mBumpTimer < 0xFF) {
+                                    mBumpTimer++;
+                                }
+                                if (!(other->mFlags22 & 2) &&
+                                    (mPushTimer >= 90 ||
+                                     (mPushTimer >= 45 && ((other->mType & 0x10) || fn_3_875F4(this, other))))) {
+                                    to = mPos;
+                                    fn_800088D0(&to, &turn, distance);
+                                    walked = 1;
+                                } else if (mBumpTimer >= (u32)BumpDelay(other)) {
+                                    if (mBumps < 99) {
+                                        mBumps++;
+                                    }
+                                    mBumpTimer = 0;
+                                    if (mType == 0x4011) {
+                                        u16 otherId = other->mId;
+                                        f32 angle = facing;
+                                        u16 id = mId;
+                                        if (NetMsgBegin(0x13C)) {
+                                            NetMsgWriteU16(id);
+                                            NetMsgWriteFloatPtr(&angle);
+                                            NetMsgWriteU16(otherId);
+                                            NetMsgEnd();
+                                        }
+                                    } else {
+                                        other->mFloatText.ShowColored(lbl_3_rodata_26B08, gFloatTextColor);
+                                    }
+                                }
+                            } else {
+                                mTarget42E = other->mBeamNode;
+                                mPushTimer = 0;
+                                mBumpTimer = 0;
+                                mBumps = 0;
+                            }
+                        } else {
+                            mBlocked++;
+                            mBlockedFacing = mFacing;
+                        }
+                    } else {
+                        mBlocked++;
+                        mBlockedFacing = mFacing;
+                    }
+                }
+                f32 near = AreaDistance(&mPos);
+                if (walked && near >= 14.0f && AreaDistance(&to) > near) {
+                    walked = 0;
+                }
+                if (walked) {
+                    WalkTo(&to, mWalkMode);
+                } else {
+                    fn_3_21004(this);
+                    SetControlLater(0, mWalkMode);
+                }
+            }
+        }
+    }
+    if (!hit) {
+        mTarget42E = 0xFFFF;
+    }
+    return walked;
+}
+
+void CControllablePlayer::WalkTo(const Vec2* to, int mode) {
+    fn_3_1DE74(this, to);
+    SetModelFlag(1);
+    SetControlLater(1, mode);
+}
+
+// The distance from the other local player (0 if none).
+f32 CControllablePlayer::AreaDistance(const Vec2* pos) {
+    CCreature* other = mType == 0x4011 ? gSubPlayer : gLocalPlayer;
+    if (other) {
+        return fn_8000874C(pos, &other->mPos);
+    }
+    return 0.0f;
+}
+
+// How long it pushes against another creature before it complains.
+s16 CControllablePlayer::BumpDelay(CCreature* other) {
+    if (mBumps >= 1) {
+        return 60;
+    }
+    CCreature* remote = other->mType == 0x4013 ? other : 0;
+    if (other->mType == 0x4012) {
+        return 6;
+    }
+    if (fn_3_22EC0(this, 1) == other && !other->V78()) {
+        return 6;
+    }
+    if (remote && *((s8*)remote + 0x413)) {
+        return 6;
+    }
+    return 15;
+}
+
+u8 CControllablePlayer::CanAct() {
+    u8 can = 0;
+    if (mHp > 0 && !V74() && mWarpCount == 0 && GetInputMode() != 3 && GetInputMode() != 7) {
+        can = 1;
+    }
+    return can;
 }
