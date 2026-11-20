@@ -494,8 +494,8 @@ int fn_4_8B054(void*, void*, bool);
 #define SBC_F7C58 fn_4_8B054
 int RateUnfailingAttack__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_F9A00 RateUnfailingAttack__FP9SCreatureP9SCreatureb
-int fn_4_8D530(void*, int, void*, bool);
-#define SBC_FA11C fn_4_8D530
+int RateVomitGel__FP9SCreatureiP9SCreatureUc(void*, int, void*, bool);
+#define SBC_FA11C RateVomitGel__FP9SCreatureiP9SCreatureUc
 int RateZapWidely__FP9SCreatureb(void*, bool);
 #define SBC_FA8B4 RateZapWidely__FP9SCreatureb
 int fn_4_8E4BC(void*, int, void*, bool);
@@ -3195,8 +3195,8 @@ int fn_2_F7C58(void*, void*, bool);
 #define SBC_F7C58 fn_2_F7C58
 int RateUnfailingAttack__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_F9A00 RateUnfailingAttack__FP9SCreatureP9SCreatureb
-int fn_2_FA11C(void*, int, void*, bool);
-#define SBC_FA11C fn_2_FA11C
+int RateVomitGel__FP9SCreatureiP9SCreatureUc(void*, int, void*, bool);
+#define SBC_FA11C RateVomitGel__FP9SCreatureiP9SCreatureUc
 int RateZapWidely__FP9SCreatureb(void*, bool);
 #define SBC_FA8B4 RateZapWidely__FP9SCreatureb
 int fn_2_FB098(void*, int, void*, bool);
