@@ -55,11 +55,13 @@ def asm_fns(path):
     for l in open(path):
         m = re.match(r'\.fn (\S+), ', l)
         if m:
-            cur = [m.group(1), [], []]
+            cur = [m.group(1), [], [], 0]
             out.append(cur)
             continue
         if cur is None:
             continue
+        if re.match(r'/\* [0-9A-F]+ ', l):
+            cur[3] += 1
         m = re.search(r'\tbl (\S+)$', l.rstrip('\n'))
         if m and not m.group(1).startswith(('_savegpr', '_restgpr', '_savefpr', '_restfpr')):
             cur[1].append(m.group(1))
@@ -78,10 +80,29 @@ for k, v in MAIN.items():
 AD = syms(f'{W}/config/GHEE91/alone/symbols.txt', ('data', 'bss', 'rodata', 'sdata', 'sbss'))
 SD = syms(f'{W}/config/GHEE91/server/symbols.txt', ('data', 'bss', 'rodata', 'sdata', 'sbss'))
 
-fa, fs = asm_fns(ASM['alone']), asm_fns(ASM['server'])
-if len(fa) != len(fs):
-    sys.exit(f'function counts differ: {len(fa)} {len(fs)}')
+fa_all, fs_all = asm_fns(ASM['alone']), asm_fns(ASM['server'])
+
+
+def align(xs, ys):
+    """Pair functions of the two modules: in order when the counts agree,
+    else by matching shapes (size bucket, call count) in order."""
+    if len(xs) == len(ys):
+        return list(zip(xs, ys))
+    import difflib
+    sig = lambda f: (len(f[1]), f[3] // 8)
+    sm = difflib.SequenceMatcher(None, [sig(f) for f in xs], [sig(f) for f in ys], autojunk=False)
+    out = []
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == 'equal' or (tag == 'replace' and i2 - i1 == j2 - j1):
+            out += list(zip(xs[i1:i2], ys[j1:j2]))
+    return out
+
+
+pairs_ = align(fa_all, fs_all)
+fa = [a for a, b in pairs_]
+fs = [b for a, b in pairs_]
 fnpair = {a[0]: s[0] for a, s in zip(fa, fs)}
+print('paired', len(fnpair), 'of', len(fa_all), '/', len(fs_all))
 
 rows = {}
 for l in open(TSV):
@@ -101,7 +122,7 @@ for addr, c in rows.items():
             s2ad[sd_by_addr[sa]] = addr
     elif sa in s_by_addr:
         s2a[s_by_addr[sa]] = addr
-for (an, ac, ah), (sn, sc, sh) in zip(fa, fs):
+for (an, ac, ah, _), (sn, sc, sh, _) in zip(fa, fs):
     if an in A:
         s2a.setdefault(sn, A[an])
     if len(ac) == len(sc):
@@ -415,16 +436,21 @@ def main():
     pct = {}
     for u in r['units']:
         if u['name'] in (f'alone/alone/{au}', f'server/server/{su}'):
+            mod = u['name'].split('/')[0]
             for f in u['functions']:
-                pct.setdefault(f['name'], []).append(f.get('fuzzy_match_percent', 0))
+                pct.setdefault(f['name'], {})[mod] = f.get('fuzzy_match_percent', 0)
     keep = []
     for fn, d in drafts:
         nm = NEWNAME.get(fn)
-        if nm and max(pct.get(nm, [0])) == 100:
+        if nm and max(pct.get(nm, {}).values() or [0]) == 100:
             keep.append((fn, d))
     print('matching', len(keep), 'of', len(drafts))
     drop = [fn for fn, d in drafts if (fn, d) not in keep]
     unrename(drop)
+    if len(fa_all) != len(fs_all):
+        # pairs from shape alignment: rename server symbols only when they match
+        unsure = [fn for fn, d in keep if pct.get(NEWNAME[fn], {}).get('server', 0) != 100]
+        unrename(unsure, ('server',))
     write_inc(keep)
     subprocess.run(['python3', f'{W}/tools/gen_script_callees.py'], check=True)
     json.dump({fn: NEWNAME.get(fn) for fn, d in keep}, open(TMP / f'm2c_{au}.json', 'w'))
@@ -451,8 +477,8 @@ def rename(drafts):
         open(path, 'w').write(t)
 
 
-def unrename(fns):
-    for mod in ('alone', 'server'):
+def unrename(fns, mods=('alone', 'server')):
+    for mod in mods:
         path = f'{W}/config/GHEE91/{mod}/symbols.txt'
         t = open(path).read()
         for fn in fns:
