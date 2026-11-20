@@ -126,8 +126,8 @@ int AddPower__9CCreatureFi(int, int);
 #define SBC_1E344 AddPower__9CCreatureFi
 int ReachDistance__FP9CCreatureP9CCreature(int, int);
 #define SBC_1E3F4 ReachDistance__FP9CCreatureP9CCreature
-int fn_4_E47C4(f32*, void*, void*);
-#define SBC_1E460 fn_4_E47C4
+int AngleBetween__FPfP9CCreatureP9CCreature(f32*, void*, void*);
+#define SBC_1E460 AngleBetween__FPfP9CCreatureP9CCreature
 int GroundType__FP9CCreature(int);
 #define SBC_1E4B0 GroundType__FP9CCreature
 int fn_4_E4C48(int, int);
@@ -480,8 +480,8 @@ int fn_4_86F00(int, int, int);
 #define SBC_F3B0C fn_4_86F00
 int fn_4_875CC(void*, void*, bool);
 #define SBC_F41D8 fn_4_875CC
-int fn_4_87FE0(int, int);
-#define SBC_F4BEC fn_4_87FE0
+int CanRedirect__FP9SCreatureP9SCreature(int, int);
+#define SBC_F4BEC CanRedirect__FP9SCreatureP9SCreature
 int GiftPrepare__FP9SCreature(void*);
 #define SBC_F526C GiftPrepare__FP9SCreature
 int fn_4_88E0C(void*, int, void*, bool);
@@ -3181,8 +3181,8 @@ int fn_2_F3B0C(int, int, int);
 #define SBC_F3B0C fn_2_F3B0C
 int fn_2_F41D8(void*, void*, bool);
 #define SBC_F41D8 fn_2_F41D8
-int fn_2_F4BEC(int, int);
-#define SBC_F4BEC fn_2_F4BEC
+int CanRedirect__FP9SCreatureP9SCreature(int, int);
+#define SBC_F4BEC CanRedirect__FP9SCreatureP9SCreature
 int GiftPrepare__FP9SCreature(void*);
 #define SBC_F526C GiftPrepare__FP9SCreature
 int fn_2_F5A18(void*, int, void*, bool);

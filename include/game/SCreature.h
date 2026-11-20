@@ -185,6 +185,17 @@ public:
     /* 0x1A */ u8 unk1A[0x1C - 0x1A];
 };
 
+// Walks toward a creature (MoveAlgorithmTowardCreature.cpp). Placeholder.
+class MoveAlgorithmTowardCreature : public MoveAlgorithm {
+public:
+    MoveAlgorithmTowardCreature(SCreature* owner, SCreature* target, f32 range, f32 margin);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+    virtual int V14();
+    /* 0x18 */ u8 unk18[0x28 - 0x18];
+};
+
 // Runs away from creatures (MoveAlgorithmRunAway.cpp). Placeholder.
 class MoveAlgorithmRunAway : public MoveAlgorithm {
 public:
@@ -258,6 +269,7 @@ public:
     // A free spot in the given direction (placeholder).
     u8 FindEscapePos(Angle* dir, Vec2* out);  // fn_2_AC5D0
     void SetMove(class MoveAlgorithm* move);  // fn_2_AF510 (placeholder)
+    void StartMove(class MoveAlgorithm* move); // (placeholder)
     // Runs one of the creature's script methods (placeholder).
     ScriptValue CallMethod(const char* name, int a, int b); // fn_2_B1DC0
     // Applies p to this creature (sets its target and source).
