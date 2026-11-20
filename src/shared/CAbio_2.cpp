@@ -776,3 +776,142 @@ extern "C" void fn_3_ED38(ActionTarget* t, CCreature* actor, int frame, const Ac
     target->StartEffect(&e);
     fn_3_1F928(target, (s16)TD(t, int, 0x8), frame);
 }
+
+extern const int lbl_3_rodata_26918; // (placeholders)
+extern const int lbl_3_rodata_26C84;
+extern const int lbl_3_rodata_26C88;
+extern const int lbl_3_rodata_26C8C;
+extern const int lbl_3_rodata_26C94;
+extern const int lbl_3_rodata_26C98;
+extern const int lbl_3_rodata_26C9C;
+extern "C" {
+void fn_3_1F99C(CCreature* c, s16 value, s16 frame); // (CCreature.cpp)
+void fn_3_1F9F8(CCreature* c, int value, s16 frame); // (CCreature.cpp)
+}
+
+// Kind 0x12: HP and power restored.
+extern "C" void fn_3_EDD4(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e(0x63, 0x21);
+    e.unk4 = frame;
+    e.unk8 = 0xC3;
+    e.unkC = lbl_3_rodata_26C84;
+    target->StartEffect(&e);
+    fn_3_1F928(target, (s16)TD(t, int, 0x8), frame);
+    fn_3_1F99C(target, (s16)TD(t, int, 0xC), frame);
+}
+
+// Kind 0x13: experience gained or lost.
+extern "C" void fn_3_EE84(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e(0x63, 0x21);
+    e.unk4 = frame;
+    int value = TD(t, int, 0x8);
+    if (value > 0) {
+        if (param->a == 1 && param->b == 0x11) {
+            e.unk8 = 0xB6;
+            e.unkC = lbl_3_rodata_26C94;
+            e.unk10 = value;
+        } else {
+            e.unk8 = 0xB5;
+            e.unkC = lbl_3_rodata_26C94;
+            e.unk10 = TD(t, int, 0x8);
+        }
+    } else if (value < 0) {
+        if (param->a == 1 && param->b == 0x11) {
+            e.unk8 = 0xDF;
+            e.unkC = lbl_3_rodata_26C98;
+            e.unk10 = -value;
+        } else if (param->a == 2 && param->b == 0x33) {
+            e.unk8 = 0xDF;
+            e.unkC = lbl_3_rodata_26C9C;
+            e.unk10 = -TD(t, int, 0x8);
+        } else {
+            e.unk8 = 0xDF;
+            e.unkC = lbl_3_rodata_26C98;
+            e.unk10 = -TD(t, int, 0x8);
+        }
+    } else {
+        return;
+    }
+    target->StartEffect(&e);
+    fn_3_1F9F8(target, TD(t, int, 0xC), frame);
+    int later = (s16)frame + 3;
+    fn_3_1F928(target, TD(t, s16, 0x10), later);
+    fn_3_1F99C(target, TD(t, s16, 0x12), later);
+}
+
+// Kind 0x14: a level change, with its stats (and the local player's money).
+extern "C" void fn_3_F038(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e;
+    e.mId = 0x66;
+    e.unk4 = frame;
+    e.unk8 = TD(t, int, 0x8);
+    e.unkC = TD(t, int, 0x14);
+    target->StartEffect(&e);
+    fn_3_1F9F8(target, TD(t, int, 0xC), frame);
+    if (target->mType == 0x4011) {
+        fn_3_2C568((CMyPlayer*)target, TD(t, int, 0x18), frame);
+    }
+    fn_3_1F928(target, TD(t, s16, 0x10), frame + 3);
+    fn_3_1F99C(target, TD(t, s16, 0x12), frame);
+}
+
+// Kinds 0x19 and 0x1A: 0x6B, or 0xDF when it failed.
+extern "C" void fn_3_F0EC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    if (t->mKind == 0x1A || TD(t, s8, 0x8)) {
+        EffectParam e;
+        e.unk4 = frame;
+        e.mId = 0x6B;
+        target->StartEffect(&e);
+    } else {
+        EffectParam e(0x63, 0x21);
+        e.unkC = lbl_3_rodata_26918;
+        e.unk8 = 0xDF;
+        e.unk4 = frame;
+        target->StartEffect(&e);
+    }
+}
+
+// Kind 0x15: power gained (0xBE; 0xBF for the 0x33 technique).
+extern "C" void fn_3_F19C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e(0x63, 0x21);
+    e.unk4 = frame;
+    e.unk8 = 0xBE;
+    if (param->a == 1 && param->b == 0x33) {
+        e.unk8 = 0xBF;
+    }
+    e.unkC = lbl_3_rodata_26C88;
+    e.unk10 = TD(t, int, 0x8);
+    target->StartEffect(&e);
+    fn_3_1F99C(target, (s16)TD(t, int, 0xC), frame);
+}
+
+// Kind 0x16: power set.
+extern "C" void fn_3_F26C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e(0x63, 0x21);
+    e.unk4 = frame;
+    e.unk8 = 0xBE;
+    e.unkC = lbl_3_rodata_26C80;
+    target->StartEffect(&e);
+    fn_3_1F99C(target, (s16)TD(t, int, 0x8), frame);
+}
+
+// Kind 0x17: power drained (0xC0; 0xDF for the 0x10 technique).
+extern "C" void fn_3_F308(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e(0x63, 0x21);
+    e.unk4 = frame;
+    e.unk8 = 0xC0;
+    if (param->a == 1 && param->b == 0x10) {
+        e.unk8 = 0xDF;
+    }
+    e.unkC = lbl_3_rodata_26C8C;
+    e.unk10 = TD(t, int, 0x8);
+    target->StartEffect(&e);
+    fn_3_1F99C(target, (s16)TD(t, int, 0xC), frame);
+}
