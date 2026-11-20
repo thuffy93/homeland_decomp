@@ -10,6 +10,8 @@ struct Vec3;
 
 extern "C" {
 #ifdef MODULE_SERVER
+int GetModeFrameCount__Fv(void);
+#define SBC_F20 GetModeFrameCount__Fv
 int ItemSubtype__Fi(int);
 #define SBC_17C4 ItemSubtype__Fi
 u32 ListIndexOf__FPvii(int, int, int);
@@ -184,14 +186,16 @@ u8 fn_4_35BD8(int*);
 #define SBC_77888 fn_4_35BD8
 int fn_4_35C04(int*);
 #define SBC_778B4 fn_4_35C04
+int fn_4_13160(void);
+#define SBC_A00F8 fn_4_13160
 int fn_4_132C0(int);
 #define SBC_A0258 fn_4_132C0
 int fn_4_132D4(int);
 #define SBC_A026C fn_4_132D4
-int fn_4_134C8(void);
-#define SBC_A047C fn_4_134C8
-int fn_4_134E8(void);
-#define SBC_A049C fn_4_134E8
+int HostA047C__Fv(void);
+#define SBC_A047C HostA047C__Fv
+int HostA049C__Fv(void);
+#define SBC_A049C HostA049C__Fv
 int HostSay__FPCcbi(int, bool, int);
 #define SBC_A07F0 HostSay__FPCcbi
 int fn_4_138F8(int, int, int);
@@ -224,6 +228,8 @@ int fn_4_6D3A8(int);
 #define SBC_A35EC fn_4_6D3A8
 int fn_4_6D424(void);
 #define SBC_A3668 fn_4_6D424
+int UpdateClients__Fv(void);
+#define SBC_A44B8 UpdateClients__Fv
 void* fn_4_19208(void*, int);
 #define SBC_A8BB4 fn_4_19208
 int fn_4_19340(void*, void*, int, u8, f32, f32);
@@ -532,10 +538,14 @@ int fn_4_926F8(void*, int, void*, bool);
 #define SBC_FF2D4 fn_4_926F8
 int fn_4_93554(void*, int, void*, bool);
 #define SBC_100130 fn_4_93554
+int fn_4_57EB0(void);
+#define SBC_1016F0 fn_4_57EB0
 int fn_4_57FA4(void*);
 #define SBC_1017EC fn_4_57FA4
 int fn_4_58370(int, int);
 #define SBC_101B6C fn_4_58370
+int fn_4_58600(void);
+#define SBC_101DFC fn_4_58600
 u8 WorldQuery2__Fv(void);
 #define SBC_10225C WorldQuery2__Fv
 int fn_4_59874(int*, void*, u32, int, void*);
@@ -670,6 +680,10 @@ int fn_4_60974(int*, int, int, int, u8, u16);
 #define SBC_109954 fn_4_60974
 int fn_4_60C78(int, int, int, u16);
 #define SBC_109C58 fn_4_60C78
+u8 fn_4_61018(void);
+#define SBC_109F80 fn_4_61018
+int fn_4_61048(void);
+#define SBC_109FB0 fn_4_61048
 int BagDuplicate__FP4SBagi(int, int);
 #define SBC_110710 BagDuplicate__FP4SBagi
 int Discard__4SBagFUs(int, u16);
@@ -680,6 +694,10 @@ int BagCall110B48__FP4SBagi(int, int);
 #define SBC_110B48 BagCall110B48__FP4SBagi
 u32 BagHasRoom__FP4SBag(void);
 #define SBC_110CE0 BagHasRoom__FP4SBag
+int fn_4_95184(void);
+#define SBC_115658 fn_4_95184
+int fn_4_952D4(void);
+#define SBC_115898 fn_4_952D4
 int fn_4_A9C98(void*, int, u8, int);
 #define SBC_115D70 fn_4_A9C98
 int fn_4_A9D58(void*, int, u8, int);
@@ -2639,6 +2657,10 @@ int fn_8000C980(int);
 #endif
 #define SBC_8000C980 fn_8000C980
 #ifdef SBD_DECLARE
+int ReadU32__9mpsStreamFPUl(void*, u32*);
+#endif
+#define SBC_80018738 ReadU32__9mpsStreamFPUl
+#ifdef SBD_DECLARE
 void* __ct__9MsgWriterFPvUl(void*, void*, u32);
 #endif
 #define SBC_800189CC __ct__9MsgWriterFPvUl
@@ -2687,6 +2709,10 @@ int Next__Q29CellArray8IteratorFv(void*);
 #endif
 #define SBC_800193E0 Next__Q29CellArray8IteratorFv
 #ifdef SBD_DECLARE
+int fn_8001AC88(int*);
+#endif
+#define SBC_8001AC88 fn_8001AC88
+#ifdef SBD_DECLARE
 int fn_8001C32C(int);
 #endif
 #define SBC_8001C32C fn_8001C32C
@@ -2694,6 +2720,22 @@ int fn_8001C32C(int);
 u16 fn_8001C37C(int);
 #endif
 #define SBC_8001C37C fn_8001C37C
+#ifdef SBD_DECLARE
+void* __ct__8PlayTimeFv(void*);
+#endif
+#define SBC_8002843C __ct__8PlayTimeFv
+#ifdef SBD_DECLARE
+int Reset__8PlayTimeFv(void*);
+#endif
+#define SBC_8002846C Reset__8PlayTimeFv
+#ifdef SBD_DECLARE
+int Read__8PlayTimeFP9mpsStream(void*, void*);
+#endif
+#define SBC_800284AC Read__8PlayTimeFP9mpsStream
+#ifdef SBD_DECLARE
+int Write__8PlayTimeFP9mpsStream(void*, void*);
+#endif
+#define SBC_800284F0 Write__8PlayTimeFP9mpsStream
 #ifdef SBD_DECLARE
 int __ptmf_scall4(int*, int);
 #endif
@@ -2707,6 +2749,8 @@ u32 strlen(int);
 #endif
 #define SBC_800D685C strlen
 #else
+int GetModeFrameCount__Fv(void);
+#define SBC_F20 GetModeFrameCount__Fv
 int ItemSubtype__Fi(int);
 #define SBC_17C4 ItemSubtype__Fi
 u32 ListIndexOf__FPvii(int, int, int);
@@ -2881,14 +2925,16 @@ u8 fn_2_77888(int*);
 #define SBC_77888 fn_2_77888
 int fn_2_778B4(int*);
 #define SBC_778B4 fn_2_778B4
+int fn_2_A00F8(void);
+#define SBC_A00F8 fn_2_A00F8
 int fn_2_A0258(int);
 #define SBC_A0258 fn_2_A0258
 int fn_2_A026C(int);
 #define SBC_A026C fn_2_A026C
-int fn_2_A047C(void);
-#define SBC_A047C fn_2_A047C
-int fn_2_A049C(void);
-#define SBC_A049C fn_2_A049C
+int HostA047C__Fv(void);
+#define SBC_A047C HostA047C__Fv
+int HostA049C__Fv(void);
+#define SBC_A049C HostA049C__Fv
 int HostSay__FPCcbi(int, bool, int);
 #define SBC_A07F0 HostSay__FPCcbi
 int fn_2_A0888(int, int, int);
@@ -2921,6 +2967,8 @@ int fn_2_A35EC(int);
 #define SBC_A35EC fn_2_A35EC
 int fn_2_A3668(void);
 #define SBC_A3668 fn_2_A3668
+int UpdateClients__Fv(void);
+#define SBC_A44B8 UpdateClients__Fv
 void* fn_2_A8BB4(void*, int);
 #define SBC_A8BB4 fn_2_A8BB4
 int fn_2_A8CEC(void*, void*, int, u8, f32, f32);
@@ -3229,10 +3277,14 @@ int fn_2_FF2D4(void*, int, void*, bool);
 #define SBC_FF2D4 fn_2_FF2D4
 int fn_2_100130(void*, int, void*, bool);
 #define SBC_100130 fn_2_100130
+int fn_2_1016F0(void);
+#define SBC_1016F0 fn_2_1016F0
 int fn_2_1017EC(void*);
 #define SBC_1017EC fn_2_1017EC
 int fn_2_101B6C(int, int);
 #define SBC_101B6C fn_2_101B6C
+int fn_2_101DFC(void);
+#define SBC_101DFC fn_2_101DFC
 u8 WorldQuery2__Fv(void);
 #define SBC_10225C WorldQuery2__Fv
 int fn_2_10300C(int*, void*, u32, int, void*);
@@ -3367,6 +3419,10 @@ int fn_2_109954(int*, int, int, int, u8, u16);
 #define SBC_109954 fn_2_109954
 int fn_2_109C58(int, int, int, u16);
 #define SBC_109C58 fn_2_109C58
+u8 fn_2_109F80(void);
+#define SBC_109F80 fn_2_109F80
+int fn_2_109FB0(void);
+#define SBC_109FB0 fn_2_109FB0
 int BagDuplicate__FP4SBagi(int, int);
 #define SBC_110710 BagDuplicate__FP4SBagi
 int Discard__4SBagFUs(int, u16);
@@ -3377,6 +3433,10 @@ int BagCall110B48__FP4SBagi(int, int);
 #define SBC_110B48 BagCall110B48__FP4SBagi
 u32 BagHasRoom__FP4SBag(void);
 #define SBC_110CE0 BagHasRoom__FP4SBag
+int fn_2_115658(void);
+#define SBC_115658 fn_2_115658
+int fn_2_115898(void);
+#define SBC_115898 fn_2_115898
 int fn_2_115D70(void*, int, u8, int);
 #define SBC_115D70 fn_2_115D70
 int fn_2_115E0C(void*, int, u8, int);
@@ -5336,6 +5396,10 @@ int fn_8000C980(int);
 #endif
 #define SBC_8000C980 fn_8000C980
 #ifdef SBD_DECLARE
+int ReadU32__9mpsStreamFPUl(void*, u32*);
+#endif
+#define SBC_80018738 ReadU32__9mpsStreamFPUl
+#ifdef SBD_DECLARE
 void* __ct__9MsgWriterFPvUl(void*, void*, u32);
 #endif
 #define SBC_800189CC __ct__9MsgWriterFPvUl
@@ -5384,6 +5448,10 @@ int Next__Q29CellArray8IteratorFv(void*);
 #endif
 #define SBC_800193E0 Next__Q29CellArray8IteratorFv
 #ifdef SBD_DECLARE
+int fn_8001AC88(int*);
+#endif
+#define SBC_8001AC88 fn_8001AC88
+#ifdef SBD_DECLARE
 int fn_8001C32C(int);
 #endif
 #define SBC_8001C32C fn_8001C32C
@@ -5391,6 +5459,22 @@ int fn_8001C32C(int);
 u16 fn_8001C37C(int);
 #endif
 #define SBC_8001C37C fn_8001C37C
+#ifdef SBD_DECLARE
+void* __ct__8PlayTimeFv(void*);
+#endif
+#define SBC_8002843C __ct__8PlayTimeFv
+#ifdef SBD_DECLARE
+int Reset__8PlayTimeFv(void*);
+#endif
+#define SBC_8002846C Reset__8PlayTimeFv
+#ifdef SBD_DECLARE
+int Read__8PlayTimeFP9mpsStream(void*, void*);
+#endif
+#define SBC_800284AC Read__8PlayTimeFP9mpsStream
+#ifdef SBD_DECLARE
+int Write__8PlayTimeFP9mpsStream(void*, void*);
+#endif
+#define SBC_800284F0 Write__8PlayTimeFP9mpsStream
 #ifdef SBD_DECLARE
 int __ptmf_scall4(int*, int);
 #endif
