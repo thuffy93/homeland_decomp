@@ -35,6 +35,10 @@ struct TechniqueParam {
     /* 0x0 */ int mId;
     /* 0x4 */ int mKind;
     /* 0x8 */ u16 mTarget;
+    // Unused by the techniques; it makes the struct 0x10 bytes, which puts
+    // the RateX functions' 0x14-byte technique locals at the original's
+    // 8-aligned stack slots.
+    /* 0xC */ int mUnusedC;
 };
 
 class STechnique : public Technique {
