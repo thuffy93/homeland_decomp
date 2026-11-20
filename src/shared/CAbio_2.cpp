@@ -501,3 +501,132 @@ extern "C" void fn_3_DFF8(ActionTarget* t, CCreature* actor, int frame, const Ac
     target->StartEffect(&e);
     TakeDamage(t, target, actor, frame);
 }
+
+// A field of the target's data, by offset from the target (placeholder for
+// the union members not yet named).
+#define TD(t, T, off) (*(T*)((u8*)(t) + (off)))
+
+extern const int lbl_3_rodata_2691C; // (placeholder)
+
+// Kinds 4 and 6: hits shown as 0xA6 and 0xA5.
+static inline void ShowHit(ActionTarget* t, CCreature* target, CCreature* actor, int frame, int kind) {
+    int shown = t->unkA.unk8;
+    if (t->unkA.unkD & 1) {
+        shown = -2;
+    }
+    EffectParam e;
+    InitDamage(e);
+    e.unk8 = kind;
+    e.unk4 = frame;
+    e.unkC = shown;
+    e.unk10 = t->unkA.unkC;
+    target->StartEffect(&e);
+    TakeDamage(t, target, actor, frame);
+}
+
+extern "C" void fn_3_E240(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    if (t->unkA.unk0 == 1) {
+        fn_3_DC14(t, actor, frame, param);
+        return;
+    }
+    ShowHit(t, target, actor, frame, 0xA6);
+}
+
+extern "C" void fn_3_E33C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    if (t->unkA.unk0 == 1) {
+        fn_3_DC14(t, actor, frame, param);
+        return;
+    }
+    ShowHit(t, target, actor, frame, 0xA5);
+}
+
+// Kind 3: a hit (0xA8 for techniques 0xB5-0xB9).
+extern "C" void fn_3_E438(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    if (t->unkA.unk0 == 1) {
+        fn_3_DC14(t, actor, frame, param);
+        return;
+    }
+    int shown = t->unkA.unk8;
+    if (t->unkA.unkD & 1) {
+        shown = -2;
+    }
+    EffectParam e;
+    InitDamage(e);
+    e.unk4 = frame;
+    e.unkC = shown;
+    e.unk10 = t->unkA.unkC;
+    e.unk8 = 0xA7;
+    switch (param->a) {
+    case 1:
+    case 3:
+        if (param->b < 0xBA && param->b >= 0xB5) {
+            e.unk8 = 0xA8;
+        }
+        break;
+    }
+    target->StartEffect(&e);
+    TakeDamage(t, target, actor, frame);
+}
+
+// Kinds 8 and 9: a creature drained (0xC4).
+extern "C" void fn_3_E578(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e(0x63, 0x21);
+    if (TD(t, s8, 0xE)) {
+        e.unkC = lbl_3_rodata_2691C;
+        e.unk10 = TD(t, int, 0x8);
+        fn_3_24114(target, actor, TD(t, int, 0x8), TD(t, s16, 0xC), frame, 1);
+    } else {
+        e.unkC = lbl_3_rodata_268DC;
+    }
+    e.unk4 = frame;
+    e.unk8 = 0xC4;
+    target->StartEffect(&e);
+}
+
+// Kind 0xA: a creature drained by another, which gains.
+extern "C" void fn_3_E640(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e(0x63, 0x21);
+    if (TD(t, s8, 0x12)) {
+        e.unk8 = 0xC4;
+        e.unkC = lbl_3_rodata_2691C;
+        e.unk10 = TD(t, int, 0x8);
+        fn_3_24114(target, actor, TD(t, int, 0x8), TD(t, s16, 0xE), frame, 1);
+        fn_3_1F928(FindCreature(TD(t, u16, 0xC)), TD(t, s16, 0x10), frame);
+    } else {
+        e.unk8 = 0xDF;
+        e.unkC = lbl_3_rodata_268DC;
+    }
+    e.unk4 = frame;
+    target->StartEffect(&e);
+}
+
+// Up, down or level.
+static inline int CompareKind(s16 a, s16 b) {
+    if (a > b) {
+        return 0xD5;
+    }
+    if (a < b) {
+        return 0xD6;
+    }
+    return 0xD7;
+}
+
+// Kind 0xB: two creatures' values swapped.
+extern "C" void fn_3_E724(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    EffectParam e(0x63, 0x21);
+    e.unk8 = CompareKind(TD(t, s16, 0xC), TD(t, s16, 0x10));
+    e.unk4 = frame;
+    e.unkC = (int)"\x83\x89\x83\x43\x83\x74\x82\xaa \x82\xa2\x82\xea\x82\xa9\x82\xed\x82\xc1\x82\xbd\x81\x49";
+    target->StartEffect(&e);
+    fn_3_1F928(target, TD(t, s16, 0xC), frame);
+    target = FindCreature(TD(t, u16, 0x8));
+    e.unk8 = CompareKind(TD(t, s16, 0xA), TD(t, s16, 0xE));
+    target->StartEffect(&e);
+    fn_3_1F928(target, TD(t, s16, 0xA), frame);
+}
