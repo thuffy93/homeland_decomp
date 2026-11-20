@@ -27,6 +27,8 @@ struct SItem : public Item {
     // The 0x80-flag items' use and finish (SItem.cpp; placeholders).
     u8 UseSpecial(SCreature* user, u16 arg, s16* time);
     void FinishSpecial(SCreature* user, u16 a, u16 b);
+    // Sends the use's results to the clients (SendItemResult).
+    void SendResult(SCreature* user, u16 target, TechniqueMsg* msg, int a);
 
     // Item: /* 0x0 */ mNetId, /* 0x2 */ mId, /* 0x4 */ mKind (1 money,
     // 2 tool, 3 bond), /* 0x5 */ mState, /* 0x6 */ mFlags (0x80: used
@@ -34,7 +36,7 @@ struct SItem : public Item {
 
     virtual ~SItem(); // slot 0x10
     // Uses the item; nonzero when it is used up (placeholder names).
-    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time); // slot 0x14 (SItem: hangs)
+    virtual bool Use(SCreature* user, int* arg, u16 target, s16* time); // slot 0x14 (SItem: hangs)
     virtual u8 CanUse(SCreature* user, int* arg, u16 target, int* msg) { // slot 0x18
         return CanUseImpl(user, target, msg);
     }
@@ -51,11 +53,13 @@ struct SItem : public Item {
 struct SToolItem : public SItem {
     SToolItem(int id);
     virtual ~SToolItem();
-    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual u8 Finish(SCreature* user, int arg);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
     virtual void V2C(SCreature* owner);
     virtual void V30(SCreature* owner);
+    // The user's motion (0x8D; some tools 0x8E on others).
+    int UseMotion(bool onSelf);
 
     /* 0x10 */ u16 m10;
     /* 0x12 */ u8 unk12[2];
@@ -65,7 +69,7 @@ struct SToolItem : public SItem {
 struct SToolZoneJumpOut : public SToolItem {
     SToolZoneJumpOut(int id);
     virtual ~SToolZoneJumpOut();
-    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual u8 Finish(SCreature* user, int arg);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
 
@@ -83,7 +87,7 @@ struct SBondItem : public SToolZoneJumpOut {
 struct SToolGolemEgg : public SToolItem {
     SToolGolemEgg(int id) : SToolItem(id) {}
     virtual ~SToolGolemEgg();
-    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual u8 Finish(SCreature* user, int arg);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
 };
@@ -91,7 +95,7 @@ struct SToolGolemEgg : public SToolItem {
 struct SToolGolemEggAce : public SToolItem {
     SToolGolemEggAce(int id) : SToolItem(id) {}
     virtual ~SToolGolemEggAce();
-    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual u8 Finish(SCreature* user, int arg);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
 };
@@ -100,7 +104,7 @@ struct SToolGolemEggAce : public SToolItem {
 struct SToolBoomerang : public SToolItem {
     SToolBoomerang(int id);
     virtual ~SToolBoomerang();
-    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual u8 Finish(SCreature* user, int arg);
 };
 
@@ -119,7 +123,7 @@ struct SMoneyItem : public SToolItem {
 struct SEquipment : public SItem {
     SEquipment(int id);
     virtual ~SEquipment();
-    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual u8 CanUse(SCreature* user, int* arg, u16 target, int* msg);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
     virtual void V30(SCreature* owner);
@@ -131,7 +135,7 @@ struct SEquipment : public SItem {
 struct SWeapon : public SEquipment {
     SWeapon(int id);
     virtual ~SWeapon();
-    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual u8 CanUse(SCreature* user, int* arg, u16 target, int* msg);
     virtual u8 Finish(SCreature* user, int arg);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
@@ -144,7 +148,7 @@ struct SWeapon : public SEquipment {
 struct SShield : public SEquipment {
     SShield(int id);
     virtual ~SShield();
-    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time);
+    virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
     virtual void OnEquip(SCreature* owner, u8 on);
 };
