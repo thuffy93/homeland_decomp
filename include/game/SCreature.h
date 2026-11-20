@@ -152,6 +152,7 @@ public:
     void* FindObject(u16 id);              // fn_2_103FA8 (placeholder)
     SCreature* FindCreature(u16 id);       // fn_2_103F58 (placeholder)
     void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
+    u32 PlayerAverage();                   // fn_2_105758: the players' average of fn_2_A3E6C (placeholder)
     // Where a jump out of the zone leads (the zone script's answer).
     void GetJumpOutPoint(struct ZonePoint* out); // fn_2_105938 (placeholder)
     u8 CanJumpOut();                              // fn_2_105998 (placeholder)
@@ -475,6 +476,9 @@ public:
     // Batch 13 (placeholders).
     bool IsEnemyOf(SCreature* other);          // fn_2_AA4EC
     u8 AttackNearby();                        // fn_2_AA8B0: attacks a random creature within 4
+    void CloseGift();                         // fn_2_AAF98
+    u8 ActConfused();                         // fn_2_AB08C
+    void SpreadRank(int cause);               // fn_2_A9ECC
     // Client messages 0x158-0x161 (GameObject.cpp's table; placeholders).
     void PsCancelEvent(const struct CreatureMsg* msg);
     void PsEventLeave(const struct CreatureMsg* msg);

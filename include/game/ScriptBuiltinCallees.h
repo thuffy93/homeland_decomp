@@ -388,8 +388,8 @@ int ShowGift__9SCreatureFi(int, int);
 #define SBC_AAD98 ShowGift__9SCreatureFi
 int GiveGiftTo__9SCreatureFP9SCreature(int, int);
 #define SBC_AAE54 GiveGiftTo__9SCreatureFP9SCreature
-int fn_4_1B750(int);
-#define SBC_AAF98 fn_4_1B750
+int CloseGift__9SCreatureFv(int);
+#define SBC_AAF98 CloseGift__9SCreatureFv
 int ReviveFull__9SCreatureFv(int);
 #define SBC_ABCEC ReviveFull__9SCreatureFv
 int Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature(void*, void*, void*, void*);
@@ -3325,8 +3325,8 @@ int ShowGift__9SCreatureFi(int, int);
 #define SBC_AAD98 ShowGift__9SCreatureFi
 int GiveGiftTo__9SCreatureFP9SCreature(int, int);
 #define SBC_AAE54 GiveGiftTo__9SCreatureFP9SCreature
-int fn_2_AAF98(int);
-#define SBC_AAF98 fn_2_AAF98
+int CloseGift__9SCreatureFv(int);
+#define SBC_AAF98 CloseGift__9SCreatureFv
 int ReviveFull__9SCreatureFv(int);
 #define SBC_ABCEC ReviveFull__9SCreatureFv
 int Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature(void*, void*, void*, void*);

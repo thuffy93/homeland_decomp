@@ -1373,6 +1373,45 @@ bool SCreature::IsEnemyOf(SCreature* other) {
     return 0;
 }
 
+// Gives the players of the chain their rank (the leader the highest; a
+// player that is out ranks 0) and tells the clients (placeholder).
+void SCreature::SpreadRank(int cause) {
+    SCreature* first = ResolveFirst(this);
+    int last = CountActiveChain() - 1;
+    SCreature* c = first;
+    s8 arg = cause;
+    for (; c; c = c->GetLinked(1)) {
+        if (c->mType & 0x10) {
+            s8 rank = last;
+            int old = c->mSkill20;
+            if (c->mActive49) {
+                rank = 0;
+            }
+            if (old != rank) {
+                c->SetRank(rank);
+                s16 hp;
+                s16 power;
+                RescaleStats(&hp, &power, c, old, rank);
+                c->SetHp(hp);
+                c->Base()->SetPower(power);
+                c->mZone->Touch();
+                s8 r = c->mSkill20;
+                s16 p = c->mPower;
+                s16 h = c->mHp;
+                u16 id = c->mId;
+                if (BeginHostMsg(0x1DC)) {
+                    HostWriteU16(id);
+                    HostWriteS8(r);
+                    HostWriteS16(h);
+                    HostWriteS16(p);
+                    HostWriteS8(arg);
+                    EndHostMsg();
+                }
+            }
+        }
+    }
+}
+
 void SCreature::FollowFar(SCreature* target) {
     if (!target) {
         HANG();
@@ -1415,6 +1454,64 @@ u8 SCreature::GiveGiftTo(SCreature* to) {
         return 0;
     }
     return ((StateSCreatureShowGift*)mActionStates.mCurrent)->Give(this, to) != 0;
+}
+
+// Takes back a gift on offer (placeholder).
+void SCreature::CloseGift() {
+    if (ActionId(this) == 2) {
+        if (CreatureEvent(this)->GiftObj() != 0xFFFF) {
+            mZone->Touch();
+            u16 id = mId;
+            if (BeginHostMsg(0x1DE)) {
+                HostWriteU16(id);
+                HostWriteS8(0);
+                EndHostMsg();
+            }
+        }
+    } else if (ActionId(this) == 3) {
+        Escape();
+    }
+}
+
+// What a confused creature does instead of its action: 1 if it did
+// something (placeholder).
+u8 SCreature::ActConfused() {
+    if (IsActionLocked(V4C())) {
+        int reason = 8;
+        if (mParams.mStatus[2] == 4) {
+            reason = 2;
+        }
+        SetAction(new (this) StateSCreatureCanNotAction(this, reason, 0xFFFF));
+        return 1;
+    }
+    if (mParams.mStatus[1] == 1) {
+        if (mParams.mStatus[2] != 3) {
+            if (CanGuard()) {
+                int r = fn_8001A938(&lbl_801ACAA4, 0, 100);
+                if (r < 50) {
+                    if (AttackNearby()) {
+                        return 1;
+                    }
+                    SetAction(new (this) StateSCreatureCanNotAction(this, 6, 0xFFFF));
+                    return 1;
+                }
+                if (r < 70) {
+                    Guard();
+                    return 1;
+                }
+                SetAction(new (this) StateSCreatureCanNotAction(this, 6, 0xFFFF));
+                return 1;
+            }
+            if (AttackNearby()) {
+                return 1;
+            }
+            SetAction(new (this) StateSCreatureCanNotAction(this, 6, 0xFFFF));
+        } else {
+            SetAction(new (this) StateSCreatureCanNotAction(this, 1, 0xFFFF));
+            return 1;
+        }
+    }
+    return 0;
 }
 
 void SCreature::Damage(SCreature* by, s16 amount, s16 power, u8* result, u8 show) {
@@ -1470,6 +1567,91 @@ void SCreature::OnKilled(s16 power) {
     SetAliveState(new (this) AliveStateSCreatureHPZero(power));
     if (ActionId(this) != 2) {
         SetAction(new (this) StateSCreatureNormal());
+    }
+}
+
+#ifdef MODULE_SERVER
+#define fn_2_CB3CC fn_4_3CB44
+#define fn_2_BF190 fn_4_30C18
+#endif
+extern "C" void fn_2_CB3CC(SCondition* params); // SCondition.cpp (placeholder)
+extern "C" void fn_2_BF190(SAccountPlayer* player); // SAccountPlayer.cpp (placeholder)
+extern int lbl_804D6DA4; // online (main.dol)
+void GiftPrepare(SCreature* owner); // alone 0xF526C (placeholder)
+
+void SCreature::OnHpZero() {
+    mActive49 = 1;
+    GiftPrepare(this);
+    fn_2_CB3CC(&mParams);
+    SpreadRank(0);
+    TellLeader(0);
+    ClearSlot(1);
+    SetSlot(0, 0);
+    if (m165) {
+        EndActing(true);
+    }
+    mZone->PlayerAverage();
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1B2)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+    mZone->PlayerAverage();
+    if (mFlags22 & 0x80) {
+        AliveStateSCreatureHPZero* state =
+            (AliveStateSCreatureHPZero*)AliveStateSCreature::Expect(&mAliveStates, 2);
+        state->Reset();
+        void* thread = StartOwnScript("onRetire", 0, 0);
+        V144(thread, 10);
+    }
+}
+
+void SCreature::OnRevive(int how) {
+    switch (how) {
+    case 0:
+    case 2:
+        SetHp(Base()->GetMaxHp());
+        break;
+    case 1:
+        if (lbl_804D6DA4 == 0) {
+            SetHp(5);
+        } else {
+            SetHp(Base()->GetMaxHp());
+            if (!Base()->IsUndead()) {
+                Base()->SetPower(Base()->GetMaxPower());
+            }
+        }
+        break;
+    case 3:
+        SetHp(5);
+        break;
+    }
+    mActive49 = 0;
+    s8 cause = 1;
+    if (how == 3) {
+        cause = 0;
+    }
+    SpreadRank(cause);
+    TellLeader(cause);
+    fn_2_CB3CC(&mParams);
+    ClearSlot(0);
+    SetAliveState(new (this) AliveStateSCreatureAlive());
+    if (ActionId(this) == 1) {
+        SAccountPlayer* player = AsAccountPlayer(this);
+        if (player) {
+            fn_2_BF190(player);
+        }
+    }
+    mZone->Touch();
+    s16 power = mPower;
+    s16 hp = mHp;
+    u16 id = mId;
+    if (BeginHostMsg(0x1B3)) {
+        HostWriteU16(id);
+        HostWriteS16(hp);
+        HostWriteS16(power);
+        EndHostMsg();
     }
 }
 
