@@ -408,13 +408,19 @@ def write_inc(drafts):
 # functions kept by earlier runs (already renamed, so not targets again)
 PRIOR = ''
 if INC.exists():
-    t = INC.read_text()
+    t = INC.read_text().replace('\r\n', '\n')
     k = t.find('\n\n')
     PRIOR = t[k + 1:].rstrip('\n') + '\n' if k >= 0 and t[k + 1:].strip() else ''
 NPRIOR = len(re.findall(r'^\S.*\) \{', PRIOR, re.M))
 if INC.exists():
-    for m in re.finditer(r'^struct (M2CV_\w+) \{\n.*?^\};\n', INC.read_text(), re.M | re.S):
+    for m in re.finditer(r'^struct (M2CV_\w+) \{\n.*?^\};\n', INC.read_text().replace('\r\n', '\n'), re.M | re.S):
         VSTRUCTS[m.group(1)] = m.group(0)
+PRIOR = PRIOR.replace('\r\n', '\n')
+if os.environ.get('M2C_REWRITE_PRIOR'):
+    try:
+        PRIOR = vcalls(PRIOR)
+    except Fail:
+        pass
 
 
 def add_rows():
