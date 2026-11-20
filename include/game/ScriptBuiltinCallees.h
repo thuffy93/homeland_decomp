@@ -253,17 +253,17 @@ extern int lbl_4_bss_69900;
 #endif
 #define SBD_593C0 lbl_4_bss_69900
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_69960;
+extern int sPrisonerNames;
 #endif
-#define SBD_59420 lbl_4_bss_69960
+#define SBD_59420 sPrisonerNames
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_69994;
+extern int sDoorBits;
 #endif
-#define SBD_59454 lbl_4_bss_69994
+#define SBD_59454 sDoorBits
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_6999C;
+extern int sCaptureWaiting;
 #endif
-#define SBD_5945C lbl_4_bss_6999C
+#define SBD_5945C sCaptureWaiting
 #ifdef SBD_DECLARE
 extern int lbl_4_bss_69A60;
 #endif
@@ -281,13 +281,13 @@ extern int lbl_4_rodata_26520;
 #endif
 #define SBD_5EFC8 lbl_4_rodata_26520
 #ifdef SBD_DECLARE
-extern int lbl_4_rodata_2C540;
+extern int sCaptureZones;
 #endif
-#define SBD_5F978 lbl_4_rodata_2C540
+#define SBD_5F978 sCaptureZones
 #ifdef SBD_DECLARE
-extern int lbl_4_rodata_2D938;
+extern int sCaptureTargets;
 #endif
-#define SBD_60D70 lbl_4_rodata_2D938
+#define SBD_60D70 sCaptureTargets
 int __ct__13ItemArrayIterFPP5SItemii(int*, int, u8, int);
 #define SBC_7781C __ct__13ItemArrayIterFPP5SItemii
 u8 IsEnd__13ItemArrayIterFv(int*);
@@ -890,10 +890,10 @@ int fn_4_ABA3C(int*);
 #define SBC_11780C fn_4_ABA3C
 int fn_4_AC510(s8, int*, u16*);
 #define SBC_1182E0 fn_4_AC510
-void* fn_4_ACEB0(void*, int);
-#define SBC_118C58 fn_4_ACEB0
-void** fn_4_AD028(int);
-#define SBC_118DD0 fn_4_AD028
+void* FindPrisoner__FP6Camerai(void*, int);
+#define SBC_118C58 FindPrisoner__FP6Camerai
+void** GetCaptureTarget__FUl(int);
+#define SBC_118DD0 GetCaptureTarget__FUl
 int MakeRandomNames__FP10RandomNamei(void*, int);
 #define SBC_119814 MakeRandomNames__FP10RandomNamei
 int ScriptClassAt__FPvi(int, int);
@@ -3182,17 +3182,17 @@ extern int lbl_2_bss_593C0;
 #endif
 #define SBD_593C0 lbl_2_bss_593C0
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_59420;
+extern int sPrisonerNames;
 #endif
-#define SBD_59420 lbl_2_bss_59420
+#define SBD_59420 sPrisonerNames
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_59454;
+extern int sDoorBits;
 #endif
-#define SBD_59454 lbl_2_bss_59454
+#define SBD_59454 sDoorBits
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_5945C;
+extern int sCaptureWaiting;
 #endif
-#define SBD_5945C lbl_2_bss_5945C
+#define SBD_5945C sCaptureWaiting
 #ifdef SBD_DECLARE
 extern int lbl_2_bss_59520;
 #endif
@@ -3210,13 +3210,13 @@ extern int lbl_2_rodata_5EFC8;
 #endif
 #define SBD_5EFC8 lbl_2_rodata_5EFC8
 #ifdef SBD_DECLARE
-extern int lbl_2_rodata_5F978;
+extern int sCaptureZones;
 #endif
-#define SBD_5F978 lbl_2_rodata_5F978
+#define SBD_5F978 sCaptureZones
 #ifdef SBD_DECLARE
-extern int lbl_2_rodata_60D70;
+extern int sCaptureTargets;
 #endif
-#define SBD_60D70 lbl_2_rodata_60D70
+#define SBD_60D70 sCaptureTargets
 int __ct__13ItemArrayIterFPP5SItemii(int*, int, u8, int);
 #define SBC_7781C __ct__13ItemArrayIterFPP5SItemii
 u8 IsEnd__13ItemArrayIterFv(int*);
@@ -3819,10 +3819,10 @@ int fn_2_11780C(int*);
 #define SBC_11780C fn_2_11780C
 int fn_2_1182E0(s8, int*, u16*);
 #define SBC_1182E0 fn_2_1182E0
-void* fn_2_118C58(void*, int);
-#define SBC_118C58 fn_2_118C58
-void** fn_2_118DD0(int);
-#define SBC_118DD0 fn_2_118DD0
+void* FindPrisoner__FP6Camerai(void*, int);
+#define SBC_118C58 FindPrisoner__FP6Camerai
+void** GetCaptureTarget__FUl(int);
+#define SBC_118DD0 GetCaptureTarget__FUl
 int MakeRandomNames__FP10RandomNamei(void*, int);
 #define SBC_119814 MakeRandomNames__FP10RandomNamei
 int ScriptClassAt__FPvi(int, int);
