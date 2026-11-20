@@ -390,13 +390,23 @@ public:
     /* 0x45A */ s16 m45A;
 };
 
-// An item held by a host creature. Placeholder names.
+// An item held by a host creature (SItem.cpp). Allocated from the item
+// pool (gIdObjects, SItemManager.cpp). Data is declared before the virtuals
+// so the vtable pointer lands at +0xC. Placeholder names.
 struct SItem {
+    static void* operator new(u32 size); // SItem.cpp
+
     // A weapon's effect after a hit (SWeapon.cpp; placeholder).
     void OnHit(SCreature* owner, SCreature* target, PhenomenonResult* result); // fn_2_113BE8
 
     /* 0x0 */ u16 unk0;
     /* 0x2 */ u16 mId;
+    /* 0x4 */ u8 unk4[8];
+    /* 0xC */ // vtable
+
+    virtual void V8(); // slot 0x08
+    virtual void VC(); // slot 0x0C
+    virtual ~SItem();  // slot 0x10
 };
 
 // A host creature's items (GetBag). Placeholder names.

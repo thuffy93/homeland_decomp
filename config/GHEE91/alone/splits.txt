@@ -4082,18 +4082,18 @@ alone/SItem.cpp:
 	.bss        start:0x00058780 end:0x000587D8
 
 alone/SItemManager.cpp:
-	.text       start:0x0010F9B0 end:0x0011044C
+	.text       start:0x0010F9B0 end:0x001104A0
 	.ctors      start:0x00000954 end:0x00000958
 	.rodata     start:0x0005CE70 end:0x0005CE78
-	.data       start:0x0002BBE8 end:0x0002BBF8
-	.bss        start:0x000587D8 end:0x00058838
+	.data       start:0x0002BBE8 end:0x0002BC78
+	.bss        start:0x000587D8 end:0x00058950
 
 alone/SBackpack.cpp:
-	.text       start:0x0011044C end:0x001110C0
+	.text       start:0x001104A0 end:0x001110C0
 	.ctors      start:0x00000958 end:0x0000095C
 	.rodata     start:0x0005CE78 end:0x0005CE80
-	.data       start:0x0002BBF8 end:0x0002BD00
-	.bss        start:0x00058838 end:0x000589A8
+	.data       start:0x0002BC78 end:0x0002BD00
+	.bss        start:0x00058950 end:0x000589A8
 
 alone/SEquipment.cpp:
 	.text       start:0x001110C0 end:0x00111500
