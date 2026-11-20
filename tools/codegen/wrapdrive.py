@@ -115,7 +115,7 @@ for l in open(tp):
     if len(cols) == 4 and cols[2] != 'DATA':
         sn = s_by_addr.get(int(cols[1], 16))
         if sn is not None:
-            smap.setdefault(sn, int(cols[0], 16))
+            smap[sn] = int(cols[0], 16)  # the table is authoritative
 # data labels pair by their order of @ha references
 dpairs = {}
 for (fa, ca), (fs, cs) in zip(parse(f'{S}/wa.s', r'(\w+)@ha'), parse(f'{S}/ws.s', r'(\w+)@ha')):

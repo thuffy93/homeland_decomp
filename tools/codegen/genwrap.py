@@ -21,6 +21,8 @@ SAVE = re.compile(r'(stwu r1|mflr|mtlr|blr$|addi r11, r1|bl _(save|rest)|addi r1
 
 VSLOTS = {}
 EMITTED = {}
+import itertools
+LOADSEQ = itertools.count()
 KNOWN = {}  # alone address -> param types from script_callees.tsv
 DREFS = []
 IFINFO = [None]
@@ -227,6 +229,7 @@ def sim(lines, symaddr):
             n = Node(None, 'f32' if t == 'f32' else 'int')
             n.load = (src, k, t)
             n.at = len(calls)
+            n.seq = next(LOADSEQ)
             n.inner = src
             n.text = f'*({t}*)((u8*){src.text} + 0x{k:X})'
             (f if t == 'f32' else r)[m.group(2)] = n
@@ -503,7 +506,7 @@ def render(calls, r, f, ui, uf, symaddr, sigs, fname):
         ret = None
     EMITTED.clear()
     def emit_hoisted(j, ind):
-        for key, (var, at, ld) in hoist.items():
+        for key, (var, at, ld) in sorted(hoist.items(), key=lambda kv: kv[1][2].seq):
             if at == j and not EMITTED.get(key):
                 src, k, t = ld.load
                 stmts.append(f'{ind}{t} {var} = *({t}*)((u8*){expr(src)} + 0x{k:X});')

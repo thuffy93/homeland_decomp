@@ -1,4 +1,4 @@
-// Host-side script API on the current creature (alone unk_13689C, server unk_0CAEA0).
+// Host-side script API on creatures and the world (alone unk_13689C, server unk_0CAEA0).
 // Generated from the assembly: simple call chains only; the callees are
 // reached through game/ScriptBuiltinCallees.h by their alone address.
 // Function names are placeholders (their alone address).
@@ -92,6 +92,18 @@ struct VT54 {
     virtual int v148();
 };
 
+struct VT0 {
+    virtual int v8();
+    virtual int vC(int);
+    virtual int v10(int);
+    virtual int v14(int);
+    virtual int v18(f32);
+    virtual int v1C();
+    virtual int v20();
+    virtual int v24(int);
+    virtual int v28(int);
+};
+
 int World136978() {
     return *(u16*)((u8*)SBC_11AA24() + 0x0);
 }
@@ -126,6 +138,32 @@ int World136D34() {
 
 int World136D58() {
     return (s16)SBC_1E2B4(SBC_11AA24());
+}
+
+void World136DC0(int p0) {
+#ifdef MODULE_SERVER
+    int t0 = SBC_11AA24();
+    SBC_1E344(t0, p0);
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    s16 l1 = *(s16*)((u8*)t0 + 0x1A);
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(411)) {
+        ((VT0*)SBD_4ACB8)->v10(l0);
+        ((VT0*)SBD_4ACB8)->v24(l1);
+        SBC_A3668();
+    }
+#else
+    int t0 = SBC_11AA24();
+    SBC_1E344(t0, p0);
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    s16 l1 = *(s16*)((u8*)t0 + 0x1A);
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(411)) {
+        SBC_80018A94(SBD_4ACB8, (s16)l0);
+        SBC_80018A94(SBD_4ACB8, l1);
+        SBC_A3668();
+    }
+#endif
 }
 
 int World136E4C(f32 fp0) {
@@ -282,6 +320,26 @@ int World1386BC() {
     return SBC_B0FC8(SBC_11AA24());
 }
 
+void World1386E0() {
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(430)) {
+        SBC_80018A94(SBD_4ACB8, (s16)l0);
+        SBC_A3668();
+    }
+}
+
+void World138740() {
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(429)) {
+        SBC_80018A94(SBD_4ACB8, (s16)l0);
+        SBC_A3668();
+    }
+}
+
 int World1387A0(int p0, int p1) {
     return SBC_B1478(SBC_11AA24(), (u8)(p0 != 0), (u8)(p1 != 0));
 }
@@ -324,9 +382,29 @@ int World138A5C(int p0) {
     return SBC_B1BA4(t0, SBD_A8FBC, t2);
 }
 
+void World138B34(f32 fp0, f32 fp1, f32 fp2) {
+    SBC_AF380(SBC_11AA24(), fp2);
+    SBC_138AB8(fp0, fp1);
+}
+
 void World138C30(int p0, f32 fp0) {
     SBC_AF380(SBC_11AA24(), fp0);
     SBC_138B84(p0);
+}
+
+void World138EEC(f32 fp0, f32 fp1) {
+    SBC_AF380(SBC_11AA24(), fp1);
+    SBC_138E84(fp0);
+}
+
+void World138FB4(f32 fp0, f32 fp1, f32 fp2, f32 fp3) {
+    SBC_AF380(SBC_11AA24(), fp3);
+    SBC_138F34(fp0, fp1, fp2);
+}
+
+void World139068(f32 fp0) {
+    SBC_AF380(SBC_11AA24(), fp0);
+    SBC_13900C();
 }
 
 int World139AE0(int p0) {
@@ -341,6 +419,26 @@ int World139B44(int p0) {
 
 int World139E98(int p0) {
     return SBC_B22B8(SBC_11AA24(), (u8)(p0 != 0));
+}
+
+void World139ED4() {
+#ifdef MODULE_SERVER
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(486)) {
+        ((VT0*)SBD_4ACB8)->v10(l0);
+        SBC_A3668();
+    }
+#else
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(486)) {
+        SBC_80018A94(SBD_4ACB8, (s16)l0);
+        SBC_A3668();
+    }
+#endif
 }
 
 int World13A0A8() {
@@ -380,8 +478,130 @@ int World13A2EC(int p0, f32 fp0) {
     return SBC_AEF70(t0, (int)((u8*)t0 + 0x28), (s16)p0, 0, fp0);
 }
 
+void World13A5C4() {
+#ifdef MODULE_SERVER
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(495)) {
+        ((VT0*)SBD_4ACB8)->v10(l0);
+        SBC_A3668();
+    }
+#else
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(495)) {
+        SBC_80018A94(SBD_4ACB8, (s16)l0);
+        SBC_A3668();
+    }
+#endif
+}
+
+void World13A624(int p0, f32 fp0, f32 fp1, f32 fp2) {
+#ifdef MODULE_SERVER
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(496)) {
+        ((VT0*)SBD_4ACB8)->v10(l0);
+        ((VT0*)SBD_4ACB8)->v14(p0);
+        ((VT0*)SBD_4ACB8)->v18(fp0);
+        ((VT0*)SBD_4ACB8)->v18(fp1);
+        ((VT0*)SBD_4ACB8)->v18(fp2);
+        SBC_A3668();
+    }
+#else
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(496)) {
+        SBC_80018A94(SBD_4ACB8, (s16)l0);
+        SBC_80018ACC(SBD_4ACB8, p0);
+        SBC_80018B2C(SBD_4ACB8, fp0);
+        SBC_80018B2C(SBD_4ACB8, fp1);
+        SBC_80018B2C(SBD_4ACB8, fp2);
+        SBC_A3668();
+    }
+#endif
+}
+
 int World13A7E4(f32 fp0, f32 fp1, f32 fp2) {
     return SBC_AF12C(SBC_11AA24(), -1, 0, 0, fp0, fp1, fp2);
+}
+
+void World13AAD4(f32 fp0) {
+#ifdef MODULE_SERVER
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(490)) {
+        ((VT0*)SBD_4ACB8)->v10(l0);
+        ((VT0*)SBD_4ACB8)->v18(fp0);
+        SBC_A3668();
+    }
+#else
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(490)) {
+        SBC_80018A94(SBD_4ACB8, (s16)l0);
+        SBC_80018B2C(SBD_4ACB8, fp0);
+        SBC_A3668();
+    }
+#endif
+}
+
+void World13AB54(int p0, f32 fp0, f32 fp1) {
+#ifdef MODULE_SERVER
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(491)) {
+        ((VT0*)SBD_4ACB8)->v10(l0);
+        ((VT0*)SBD_4ACB8)->v28(p0);
+        ((VT0*)SBD_4ACB8)->v18(fp0);
+        ((VT0*)SBD_4ACB8)->v18(fp1);
+        SBC_A3668();
+    }
+#else
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(491)) {
+        SBC_80018A94(SBD_4ACB8, (s16)l0);
+        SBC_80018ACC(SBD_4ACB8, p0);
+        SBC_80018B2C(SBD_4ACB8, fp0);
+        SBC_80018B2C(SBD_4ACB8, fp1);
+        SBC_A3668();
+    }
+#endif
+}
+
+void World13AC14(int p0, int p1, int p2) {
+#ifdef MODULE_SERVER
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(499)) {
+        ((VT0*)SBD_4ACB8)->v10(l0);
+        ((VT0*)SBD_4ACB8)->v28(p0);
+        ((VT0*)SBD_4ACB8)->vC((u8)p1);
+        ((VT0*)SBD_4ACB8)->v24((s16)p2);
+        SBC_A3668();
+    }
+#else
+    int t0 = SBC_11AA24();
+    SBC_A341C(*(int*)((u8*)t0 + 0x110));
+    u16 l0 = *(u16*)((u8*)t0 + 0x0);
+    if ((u8)SBC_A35EC(499)) {
+        SBC_80018A94(SBD_4ACB8, (s16)l0);
+        SBC_80018ACC(SBD_4ACB8, p0);
+        SBC_80018A7C(SBD_4ACB8, (u8)p1);
+        SBC_80018A94(SBD_4ACB8, (s16)p2);
+        SBC_A3668();
+    }
+#endif
 }
 
 int World13ADE4() {
@@ -474,4 +694,8 @@ bool World13BCE4() {
 int World13C010() {
     ((VT54*)SBC_11AA24())->v10();
     return SBC_14A7E4();
+}
+
+int World13C050(int p0) {
+    return SBC_13B8C0(p0);
 }
