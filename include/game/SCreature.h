@@ -398,9 +398,22 @@ public:
     void EventSetFlag14();
     void* StartOwnScript(const char* name, int argc, ScriptValue* args);
     void EventClearScript();
-    void OnOutGenConnectHands(struct CreatureMsg* msg);
-    void KillByClient(struct CreatureMsg* msg);
-    void SetScriptClass(struct CreatureMsg* msg);
+    void OnOutGenConnectHands(const struct CreatureMsg* msg);
+    void KillByClient(const struct CreatureMsg* msg);
+    void SetScriptClass(const struct CreatureMsg* msg);
+    u8 HasAllyWithin(f32 range);
+    void SetFlag23x4(u8 on);
+    int AttackAmount(SCreature* target, u8 clamp);
+    int AmountOf(Phenomenon* p, SCreature* by, int clamp);
+    void TurnTo(u16 id);                      // fn_2_AEBA0 (placeholder)
+    // Client messages 0x158-0x161 (GameObject.cpp's table; placeholders).
+    void PsCancelEvent(const struct CreatureMsg* msg);
+    void PsEventLeave(const struct CreatureMsg* msg);
+    void PsTurnTo(const struct CreatureMsg* msg);
+    void PsEmote(const struct CreatureMsg* msg);
+    void PsSetHp(const struct CreatureMsg* msg);
+    void PsSetFlag22x4(const struct CreatureMsg* msg);
+    void PsNop(const struct CreatureMsg* msg);
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
     ZoneJump* GetZoneJump();                  // fn_2_AC8C8: +0x460 (placeholder)
     // Hands (StateSPlayerRequestConnectHands; placeholders).

@@ -106,16 +106,16 @@ int CloseClient(void* a);
 void fn_4_14F00();
 void fn_4_14F04();
 void fn_4_14F08();
-void fn_4_2344C();
-void fn_4_2346C();
-void fn_4_234B0();
-void OnOutGenConnectHands__9SCreatureFP11CreatureMsg();
-void fn_4_23550();
-void fn_4_23660();
-void KillByClient__9SCreatureFP11CreatureMsg();
-void fn_4_2377C();
-void SetScriptClass__9SCreatureFP11CreatureMsg();
-void fn_4_23898();
+void PsCancelEvent__9SCreatureFPC11CreatureMsg();
+void PsEventLeave__9SCreatureFPC11CreatureMsg();
+void PsTurnTo__9SCreatureFPC11CreatureMsg();
+void OnOutGenConnectHands__9SCreatureFPC11CreatureMsg();
+void PsEmote__9SCreatureFPC11CreatureMsg();
+void PsSetHp__9SCreatureFPC11CreatureMsg();
+void KillByClient__9SCreatureFPC11CreatureMsg();
+void PsSetFlag22x4__9SCreatureFPC11CreatureMsg();
+void SetScriptClass__9SCreatureFPC11CreatureMsg();
+void PsNop__9SCreatureFPC11CreatureMsg();
 void fn_4_2DA74();
 void fn_4_2DBF8();
 void fn_4_2DD88();
@@ -897,16 +897,16 @@ PsMessageEntry sPsMessages[107] = {
     {3, PsRead_0155, (PsHandler)fn_4_2F108}, // 0x155
     {3, PsRead_0156, (PsHandler)fn_4_2F1A8}, // 0x156
     {3, PsRead_0157, (PsHandler)fn_4_2F1AC}, // 0x157
-    {4, PsRead_0158, (PsHandler)fn_4_2344C}, // 0x158
-    {4, PsRead_0159, (PsHandler)fn_4_2346C}, // 0x159
-    {4, PsRead_015A, (PsHandler)fn_4_234B0}, // 0x15a
-    {4, PsRead_015B, (PsHandler)OnOutGenConnectHands__9SCreatureFP11CreatureMsg}, // 0x15b
-    {4, PsRead_015C, (PsHandler)fn_4_23550}, // 0x15c
-    {4, PsRead_015D, (PsHandler)fn_4_23660}, // 0x15d
-    {4, PsRead_015E, (PsHandler)KillByClient__9SCreatureFP11CreatureMsg}, // 0x15e
-    {4, PsRead_015F, (PsHandler)fn_4_2377C}, // 0x15f
-    {4, PsRead_0160, (PsHandler)SetScriptClass__9SCreatureFP11CreatureMsg}, // 0x160
-    {4, PsRead_0161, (PsHandler)fn_4_23898}, // 0x161
+    {4, PsRead_0158, (PsHandler)PsCancelEvent__9SCreatureFPC11CreatureMsg}, // 0x158
+    {4, PsRead_0159, (PsHandler)PsEventLeave__9SCreatureFPC11CreatureMsg}, // 0x159
+    {4, PsRead_015A, (PsHandler)PsTurnTo__9SCreatureFPC11CreatureMsg}, // 0x15a
+    {4, PsRead_015B, (PsHandler)OnOutGenConnectHands__9SCreatureFPC11CreatureMsg}, // 0x15b
+    {4, PsRead_015C, (PsHandler)PsEmote__9SCreatureFPC11CreatureMsg}, // 0x15c
+    {4, PsRead_015D, (PsHandler)PsSetHp__9SCreatureFPC11CreatureMsg}, // 0x15d
+    {4, PsRead_015E, (PsHandler)KillByClient__9SCreatureFPC11CreatureMsg}, // 0x15e
+    {4, PsRead_015F, (PsHandler)PsSetFlag22x4__9SCreatureFPC11CreatureMsg}, // 0x15f
+    {4, PsRead_0160, (PsHandler)SetScriptClass__9SCreatureFPC11CreatureMsg}, // 0x160
+    {4, PsRead_0161, (PsHandler)PsNop__9SCreatureFPC11CreatureMsg}, // 0x161
     {5, PsRead_0162, (PsHandler)fn_4_3B22C}, // 0x162
     {6, PsRead_0163, (PsHandler)fn_4_14F00}, // 0x163
     {6, PsRead_0164, (PsHandler)fn_4_14F04}, // 0x164

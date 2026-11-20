@@ -480,14 +480,14 @@ int EventClearScript__9SCreatureFv(void*);
 #define SBC_B1E6C EventClearScript__9SCreatureFv
 int fn_4_22E44(int, int, f32);
 #define SBC_B1ECC fn_4_22E44
-int fn_4_2310C(int, f32);
-#define SBC_B2194 fn_4_2310C
-int fn_4_23230(int, u8);
-#define SBC_B22B8 fn_4_23230
-int fn_4_232E8(void*, void*, bool);
-#define SBC_B2358 fn_4_232E8
-int fn_4_23380(void*, void*, void*, bool);
-#define SBC_B23F0 fn_4_23380
+int HasAllyWithin__9SCreatureFf(int, f32);
+#define SBC_B2194 HasAllyWithin__9SCreatureFf
+int SetFlag23x4__9SCreatureFUc(int, u8);
+#define SBC_B22B8 SetFlag23x4__9SCreatureFUc
+int AttackAmount__9SCreatureFP9SCreatureUc(void*, void*, bool);
+#define SBC_B2358 AttackAmount__9SCreatureFP9SCreatureUc
+int AmountOf__9SCreatureFP10PhenomenonP9SCreaturei(void*, void*, void*, bool);
+#define SBC_B23F0 AmountOf__9SCreatureFP10PhenomenonP9SCreaturei
 int Unequip__14SAccountPlayerFP5SItemi(void*, void*, int);
 #define SBC_B4A0C Unequip__14SAccountPlayerFP5SItemi
 int fn_4_27038(int);
@@ -3417,14 +3417,14 @@ int EventClearScript__9SCreatureFv(void*);
 #define SBC_B1E6C EventClearScript__9SCreatureFv
 int fn_2_B1ECC(int, int, f32);
 #define SBC_B1ECC fn_2_B1ECC
-int fn_2_B2194(int, f32);
-#define SBC_B2194 fn_2_B2194
-int fn_2_B22B8(int, u8);
-#define SBC_B22B8 fn_2_B22B8
-int fn_2_B2358(void*, void*, bool);
-#define SBC_B2358 fn_2_B2358
-int fn_2_B23F0(void*, void*, void*, bool);
-#define SBC_B23F0 fn_2_B23F0
+int HasAllyWithin__9SCreatureFf(int, f32);
+#define SBC_B2194 HasAllyWithin__9SCreatureFf
+int SetFlag23x4__9SCreatureFUc(int, u8);
+#define SBC_B22B8 SetFlag23x4__9SCreatureFUc
+int AttackAmount__9SCreatureFP9SCreatureUc(void*, void*, bool);
+#define SBC_B2358 AttackAmount__9SCreatureFP9SCreatureUc
+int AmountOf__9SCreatureFP10PhenomenonP9SCreaturei(void*, void*, void*, bool);
+#define SBC_B23F0 AmountOf__9SCreatureFP10PhenomenonP9SCreaturei
 int Unequip__14SAccountPlayerFP5SItemi(void*, void*, int);
 #define SBC_B4A0C Unequip__14SAccountPlayerFP5SItemi
 int fn_2_B5D04(int);

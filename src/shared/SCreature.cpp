@@ -7,6 +7,7 @@
 #include "game/Phenomenon.h"
 #include "game/HostMsg.h"
 #include "game/Camera.h"
+#include "game/TargetFilter.h"
 
 extern "C" {
 void* fn_8001983C(void* array, u16 id);                  // a net object by ID (main.dol)
@@ -817,13 +818,13 @@ void SCreature::EventClearScript() {
     }
 }
 
-void SCreature::OnOutGenConnectHands(CreatureMsg* msg) {
-    SAccountPlayer* player = ToAccountPlayer(mZone->Find(*(u16*)&msg->mArg));
+void SCreature::OnOutGenConnectHands(const CreatureMsg* msg) {
+    SAccountPlayer* player = ToAccountPlayer(mZone->Find(*(const u16*)&msg->mArg));
     ScriptValue v = ScriptValue::Make(ScriptRawOf(player->ScriptSelf()));
     StartEventScript(player, "onOutGenConnectHands", 1, &v);
 }
 
-void SCreature::KillByClient(CreatureMsg* msg) {
+void SCreature::KillByClient(const CreatureMsg* msg) {
     ClientRecord* client;
     s16 power;
     power = msg->mArg;
@@ -833,10 +834,143 @@ void SCreature::KillByClient(CreatureMsg* msg) {
     }
 }
 
-void SCreature::SetScriptClass(CreatureMsg* msg) {
+void SCreature::SetScriptClass(const CreatureMsg* msg) {
     void* cls = FindScriptClass(&gScriptClasses, (const char*)&msg->mArg);
     if (!cls) {
         HANG();
     }
     ScriptInit(ScriptSelf(), cls, this);
+}
+
+// ---- batch 12, part 3 ----
+
+f32 ReachDistance(CCreature* a, CCreature* b);
+u8 TechniqueC14C(int technique); // alone 0xC14C (placeholder)
+
+u8 SCreature::HasAllyWithin(f32 range) {
+    for (CreatureIter it = AreaCreatures((Camera*)mZone); it.mCur < it.mEnd; it.Next()) {
+        CCreature* c = *it.mCur;
+        if (SameSide(Base(), c) && ReachDistance(Base(), c) <= range) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void SCreature::SetFlag23x4(u8 on) {
+    if (on) {
+        mFlags23 |= 4;
+    } else {
+        mFlags23 &= ~4;
+    }
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1E5)) {
+        HostWriteU16(id);
+        HostWriteS8(on);
+        EndHostMsg();
+    }
+}
+
+int SCreature::AttackAmount(SCreature* target, u8 clamp) {
+    Phenomenon* p = (Phenomenon*)MakeAttack(0, 1, 0, 1);
+    p->mTarget = target;
+    int amount = p->GetAmount(clamp != 0);
+    delete p;
+    return amount;
+}
+
+int SCreature::AmountOf(Phenomenon* p, SCreature* by, int clamp) {
+    p->mTarget = this;
+    p->mSource = by;
+    return p->GetAmount(clamp != 0);
+}
+
+int SCreature::WouldReceive(SCreature* by, int technique, Phenomenon* p, int flag) {
+    p->mSource = by;
+    p->mTarget = this;
+    if (flag == 1 && TechniqueC14C(technique) && mParams.mStatus[0xC] != 0x21) {
+        return 0;
+    }
+    return AmountOf(p, by, flag);
+}
+
+void SCreature::PsCancelEvent(const CreatureMsg* msg) {
+    CancelEvent();
+}
+
+void SCreature::PsEventLeave(const CreatureMsg* msg) {
+    EventLeave(ToAccountPlayer(mZone->Find(*(const u16*)&msg->mArg)));
+}
+
+void SCreature::PsTurnTo(const CreatureMsg* msg) {
+    TurnTo(*(const u16*)&msg->mArg);
+}
+
+void SCreature::PsEmote(const CreatureMsg* msg) {
+    s16 time;
+    s8 k = *(const s8*)&msg->mArg;
+    if (k >= 21) {
+        HANG();
+    }
+    switch (k) {
+    case 15:
+        time = 10;
+        break;
+    case 16:
+        time = 45;
+        break;
+    case 17:
+        time = 10;
+        break;
+    default:
+        time = 30;
+        break;
+    }
+    mZone->Touch();
+    s8 kind = *(const s8*)&msg->mArg;
+    u16 id = mId;
+    if (BeginHostMsg(0x1E0)) {
+        HostWriteU16(id);
+        HostWriteS8(kind);
+        HostWriteS16(time);
+        EndHostMsg();
+    }
+}
+
+void SCreature::PsSetHp(const CreatureMsg* msg) {
+    if (mHp > 0) {
+        SetHp(msg->mArg);
+        mZone->Touch();
+        u16 id;
+        s16 hp;
+        hp = mHp;
+        id = mId;
+        if (BeginHostMsg(0x1F9)) {
+            HostWriteU16(id);
+            HostWriteS16(hp);
+            EndHostMsg();
+        }
+    }
+}
+
+void SCreature::PsSetFlag22x4(const CreatureMsg* msg) {
+    if (*(const s8*)&msg->mArg) {
+        mFlags22 |= 4;
+    } else {
+        mFlags22 &= ~4;
+    }
+    mZone->Touch();
+    u16 id;
+    s8 on;
+    on = *(const s8*)&msg->mArg;
+    id = mId;
+    if (BeginHostMsg(0x194)) {
+        HostWriteU16(id);
+        HostWriteS8(on);
+        EndHostMsg();
+    }
+}
+
+void SCreature::PsNop(const CreatureMsg* msg) {
 }
