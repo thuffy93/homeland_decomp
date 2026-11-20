@@ -2,7 +2,6 @@
 #include "game/STechnique.h"
 
 void ConditionClear(SCondition* cond, int kind); // alone 0x11414 (placeholder)
-STechnique* CreateTechnique(int id, int kind, u16 target, int arg, void* buf, int size);
 
 // Reverts the owner's disguise (0x3F, 0x40).
 class STechniqueFeatRevertDisguise : public STechnique {
@@ -61,11 +60,7 @@ void STechniqueFeatRevertDisguise::ApplyTo(SCreature* owner, SCreature* target, 
 void GiftPrepare(SCreature* owner) {
     if (((SCondition*)owner->GetStatus())->mStatus[0xB] != 0x21) {
         s16 time;
-#ifdef MODULE_SERVER
-        u8 buf[0x5C];
-#else
-        u8 buf[0x38];
-#endif
+        u8 buf[TECHNIQUE_BUF];
         CreateTechnique(0x40, 1, owner->mId, 0, buf, sizeof(buf));
         ((STechnique*)buf)->Execute(owner, &time);
     }

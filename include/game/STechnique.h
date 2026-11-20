@@ -86,6 +86,16 @@ public:
     virtual int V20(SCreature* owner, SCreature* target, u8 flag); // slot 0x20
 };
 
+// Builds technique `id` in `buf` (STechnique.cpp's factory; placeholder).
+STechnique* CreateTechnique(int id, int kind, u16 target, int arg, void* buf, int size);
+
+// The size of the buffer a technique is built in (the largest technique).
+#ifdef MODULE_SERVER
+#define TECHNIQUE_BUF 0x5C
+#else
+#define TECHNIQUE_BUF 0x38
+#endif
+
 s16 VariantA(int id, int kind);
 s16 VariantB(int id, int kind);
 

@@ -8,6 +8,19 @@ class SCreature;
 class Phenomenon;
 struct PhenomenonResult;
 struct TechniqueMsg;
+class SAccountPlayer;
+
+// A host creature's backpack (SBackpack.cpp); what the items' V2C/V30 get.
+// Placeholder names.
+struct SBackpack {
+    /* 0x00 */ u8 unk0[0x48];
+    /* 0x48 */ SCreature* mOwner;
+    /* 0x4C */ // the item list
+};
+
+// The technique an item starts when used, or 0 (Item.cpp; placeholder).
+int ItemTechnique(int id); // fn_2_1814
+int ItemSubtype(int item); // (as in StateCC.h)
 
 // An item held by a host creature (SItem.cpp). Allocated from the item
 // pool (gIdObjects, SItemManager.cpp). The hierarchy (RTTI): Item > SItem >
@@ -29,6 +42,8 @@ struct SItem : public Item {
     void FinishSpecial(SCreature* user, u16 a, u16 b);
     // Sends the use's results to the clients (SendItemResult).
     void SendResult(SCreature* user, u16 target, TechniqueMsg* msg, int a);
+    // Applies the item to the target and sends the results (placeholder).
+    void UseAndSend(SCreature* user, int* arg, u16 target, int a); // fn_2_10F0E0
 
     // Item: /* 0x0 */ mNetId, /* 0x2 */ mId, /* 0x4 */ mKind (1 money,
     // 2 tool, 3 bond), /* 0x5 */ mState, /* 0x6 */ mFlags (0x80: used
@@ -45,8 +60,8 @@ struct SItem : public Item {
     // Applies MakePhenomenon's phenomenon to the target and adds the result.
     virtual void ApplyTo(SCreature* user, SCreature* target, TechniqueMsg* msg); // slot 0x24
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);    // slot 0x28 (SItem: none)
-    virtual void V2C(SCreature* owner); // slot 0x2C (SItem: nothing)
-    virtual void V30(SCreature* owner); // slot 0x30 (SItem: nothing)
+    virtual void V2C(SBackpack* bag); // slot 0x2C (SItem: nothing)
+    virtual void V30(SBackpack* bag); // slot 0x30 (SItem: nothing)
 };
 
 // Usable tools (SToolItem.cpp).
@@ -56,8 +71,8 @@ struct SToolItem : public SItem {
     virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual u8 Finish(SCreature* user, int arg);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
-    virtual void V2C(SCreature* owner);
-    virtual void V30(SCreature* owner);
+    virtual void V2C(SBackpack* bag);
+    virtual void V30(SBackpack* bag);
     // The user's motion (0x8D; some tools 0x8E on others).
     int UseMotion(bool onSelf);
 
@@ -121,12 +136,13 @@ struct SMoneyItem : public SToolItem {
 
 // Equipment (SEquipment.cpp).
 struct SEquipment : public SItem {
+    static const u8 kEquipped = 1; // mState
     SEquipment(int id);
     virtual ~SEquipment();
     virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual u8 CanUse(SCreature* user, int* arg, u16 target, int* msg);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
-    virtual void V30(SCreature* owner);
+    virtual void V30(SBackpack* bag);
     // Equips (on) or unequips the item on the owner (placeholder).
     virtual void OnEquip(SCreature* owner, u8 on); // slot 0x34
 };

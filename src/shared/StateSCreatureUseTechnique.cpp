@@ -4,9 +4,6 @@
 #include "game/STechnique.h"
 #include "game/HostMsg.h"
 
-// Builds technique `id` in `buf` (STechnique.cpp's factory; placeholder).
-STechnique* CreateTechnique(int id, int kind, u16 target, int arg, void* buf, int size);
-
 s8* SpellSlot(SCreature* owner, int id);     // alone 0xAB3B8 (placeholder)
 void EndTechnique(SCreature* owner);          // alone 0xAC8D0 (placeholder)
 u8 IsTechniqueBlocked(SCondition* c, u32 mask); // alone 0x1101C (placeholder)
@@ -17,12 +14,6 @@ class STechniqueFeatSubPlayerReturn : public STechnique {
 public:
     void Cancel(SCreature* owner);
 };
-
-#ifdef MODULE_SERVER
-#define TECHNIQUE_BUF 0x5C
-#else
-#define TECHNIQUE_BUF 0x38
-#endif
 
 class StateSCreatureUseTechnique : public StateSCreatureDoAction {
 public:
