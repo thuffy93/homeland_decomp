@@ -35,7 +35,11 @@ struct Brain {
     /* 0x02C */ f32 mZ;
     /* 0x030 */ u8 unk30[0x110 - 0x30];
     /* 0x110 */ void* mArea;
+#ifdef MODULE_SERVER
+    /* 0x114 */ u8 unk114[0x48F - 0x114 + 4];
+#else
     /* 0x114 */ u8 unk114[0x48F - 0x114];
+#endif
     /* 0x48F */ u8 mHasHome;
     /* 0x490 */ u8 unk490[8];
     /* 0x498 */ f32 mHomeX;
