@@ -565,7 +565,7 @@ public:
     /* 0x030 */ f32 m30; // set by the constructor (placeholder)
     /* 0x034 */ Vec2 mPos34; // placeholder
     /* 0x03C */ s16 mWarpCount; // non-zero while warping (placeholder)
-    /* 0x03E */ u8 unk3E[2];
+    /* 0x03E */ s16 m3E; // placeholder
     /* 0x040 */ u8 mBlockLevel; // set by MotionStateCCFeatBlock (1-6)
     /* 0x041 */ u8 unk41[3];
     /* 0x044 */ int mAnimOverride; // 0xFF: none (placeholder)
@@ -578,7 +578,7 @@ public:
     /* 0x050 */ f32 mFacing;
     /* 0x054 */ // vtable
     virtual ~CCreature();
-    virtual void V0C();
+    virtual void V0C(s8 a); // placeholder
     virtual const char* GetName(); // slot 0x10 (placeholder)
     virtual u8 IsFriendOf(CCreature* other); // slot 0x14 (placeholder)
     virtual void SetHp(s16 hp); // slot 0x18: clamped to the maximum (placeholder)

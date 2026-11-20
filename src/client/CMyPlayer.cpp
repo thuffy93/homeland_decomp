@@ -435,3 +435,241 @@ void DrawNames() {
         range.Next();
     }
 }
+
+extern "C" {
+void fn_3_1F720(CCreature* c, u8 a, s8 b, s8 c2, f32 d, f32 e, u8 f); // the status (CCreature.cpp)
+void fn_3_243A8(CCreature* c);           // (CCreature.cpp)
+void fn_3_24880(CCreature* c);           // (CCreature.cpp)
+void fn_3_245F0(CCreature* c, u8 a);     // (CCreature.cpp)
+void fn_3_10DBC(void* reaction, int a);  // (unk_010xxx)
+void fn_3_10E2C(void* reaction, const void* a, const void* b);
+void fn_3_1FCA8(CCreature* c, int a);    // (CCreature.cpp)
+void fn_3_214B8(CCreature* c, int a);    // (CCreature.cpp)
+void fn_3_213D4(CCreature* c, int a, int b); // (CCreature.cpp)
+extern int lbl_804D6D48;                 // the game mode (main.dol)
+extern int lbl_804D6DD8;                 // (main.dol)
+extern int lbl_8017C838[4];              // parts (main.dol)
+}
+u8 ApplyTransform(CCreature* c, u8 kind, u16 a); // (placeholder)
+
+class StateCCPNormal : public ActionStateCCP {
+public:
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+};
+
+static inline int PartOf(int i) {
+    if (i >= 4) {
+        while (true) {
+        }
+    }
+    return lbl_8017C838[i];
+}
+
+// Creates the local player from the host's message.
+extern "C" void fn_3_29804(const u8* msg) {
+    CMyPlayer* p = (CMyPlayer*)CreateMyPlayer(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4),
+                                              (int)(msg + 0xC), *(const int*)(msg + 0x14), *(const s16*)(msg + 0x24),
+                                              *(const s16*)(msg + 0x26), msg[0x28], *(const int*)(msg + 0x2C),
+                                              (int)(msg + 0x34));
+    if (!p) {
+        while (true) {
+        }
+    }
+    fn_3_1F720(p, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), 0);
+    p->mBuffs = *(const u32*)(msg + 0x30);
+    *(int*)((u8*)p + 0x77C) = *(const int*)(msg + 0x84);
+    *(s16*)((u8*)p + 0x780) = *(const s16*)(msg + 0x88);
+    p->mAnimOverride = msg[0x18];
+    if ((s8)msg[0x19] != -1) {
+        p->SetExpression((s8)msg[0x19], -1);
+    }
+    if ((s8)msg[0x1A]) {
+        p->Knockback((s8)msg[0x1A], -1, *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20));
+    }
+    if ((s8)msg[0x7F]) {
+        fn_3_243A8(p);
+    }
+    p->V0C(msg[0x90]);
+    *p->V3C() = *(const int*)(msg + 0x94);
+    fn_3_245F0(p, msg[0x80]);
+    fn_3_10DBC(&p->mReaction, *(const int*)(msg + 0x68));
+    fn_3_1FCA8(p, 0);
+    fn_3_10E2C(&p->mReaction, msg + 0x6C, msg + 0x7C);
+    p->mActive49 = msg[0x8E];
+    *((u8*)p + 0x782) = msg[0x8F];
+    if (lbl_804D6D48 == 11) {
+        int disguise = lbl_804D6DD8;
+        if (disguise != 0xFF) {
+            if ((u8)disguise >= 15) {
+                while (true) {
+                }
+            }
+            fn_3_214B8(p, disguise == 14 ? 0x1F3 : disguise + 1);
+            if ((u8)disguise >= 15) {
+                while (true) {
+                }
+            }
+            bool parts = false;
+            if (disguise >= 0 && disguise <= 13) {
+                parts = true;
+            }
+            if (parts) {
+                for (u32 i = 0; i < 4; i++) {
+                    p->SetPart(i, PartOf(i));
+                }
+            }
+        }
+    } else if (!ApplyTransform(p, msg[0x8C], *(const u16*)(msg + 0x8A))) {
+        for (u32 i = 0; i < 4; i++) {
+            p->SetPart(i, msg[0x62 + i]);
+        }
+    }
+    p->mModel->SetScale(1.0f);
+    p->unk48 |= 2;
+    if ((s8)msg[0x8D]) {
+        fn_3_213D4(p, 1, 0);
+    }
+    if (p->mHp > 0) {
+        ChangeState(p, new (p) StateCCPNormal);
+    } else {
+        p->VA8();
+    }
+}
+
+extern "C" void* fn_3_29B18(CMyPlayer* p) {
+    return (u8*)p + 0x79C;
+}
+
+// Creates the sub player.
+extern "C" void fn_3_29B20(const u8* msg) {
+    CControllablePlayer* p = (CControllablePlayer*)CreateSubPlayer(
+        *(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4), (int)(msg + 0xC), *(const int*)(msg + 0x14),
+        *(const s16*)(msg + 0x24), *(const s16*)(msg + 0x26), msg[0x28], (int)(msg + 0x29));
+    if (!p) {
+        while (true) {
+        }
+    }
+    fn_3_1F720(p, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), 12);
+    fn_3_10DBC(&p->mReaction, *(const int*)(msg + 0x58));
+    fn_3_1FCA8(p, 0);
+    ChangeState(p, new (p) StateCCPNormal);
+    p->mActive49 = msg[0x5C];
+}
+
+// Reads flags from a byte, one after another (7 at most).
+struct FlagReader {
+    bool Next() {
+        if ((u32)mPos >= 7) {
+            while (true) {
+            }
+        }
+        int i = mPos++;
+        return (1 << (i % 8)) & mBits[i / 8];
+    }
+
+    s8 mBits[1];
+    s8 mPos;
+};
+
+// Creates a remote player from the host's message.
+extern "C" void fn_3_29C0C(const u8* msg) {
+    if (FindCreature(*(const u16*)msg)) {
+    }
+    FlagReader flags;
+    flags.mBits[0] = 0;
+    flags.mPos = 0;
+    flags.mBits[0] = 0;
+    flags.mPos = 0;
+    flags.mBits[0] = msg[0x57];
+    u8 f0 = flags.Next();
+    u8 f1 = flags.Next();
+    u8 hold = flags.Next();
+    u8 f3 = flags.Next();
+    u8 f4 = flags.Next();
+    u8 f5 = flags.Next();
+    u8 active = flags.Next();
+    CPlayer* p = (CPlayer*)CreateNetPlayer(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4),
+                                           (int)(msg + 0xC), *(const int*)(msg + 0x14), *(const s16*)(msg + 0x26),
+                                           *(const s16*)(msg + 0x28), msg[0x2A], *(const int*)(msg + 0x2C),
+                                           (int)(msg + 0x30), f0, f1, (int)(msg + 0x3E));
+    if (!p) {
+        while (true) {
+        }
+    }
+    p->unk48 = msg[0x56];
+    fn_3_1F720(p, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
+    if (hold) {
+        p->VFC((const f32*)(msg + 0xC));
+    }
+    if (f3) {
+        fn_3_243A8(p);
+    }
+    if (f4) {
+        fn_3_24880(p);
+    }
+    p->V0C(msg[0x55]);
+    fn_3_245F0(p, msg[0x50]);
+    fn_3_10DBC(&p->mReaction, *(const int*)(msg + 0x4C));
+    fn_3_1FCA8(p, 0);
+    *p->V3C() = *(const int*)(msg + 0x44);
+    if (!ApplyTransform(p, msg[0x54], *(const u16*)(msg + 0x52))) {
+        for (u32 i = 0; i < 4; i++) {
+            p->SetPart(i, msg[0x48 + i]);
+        }
+    }
+    p->mModel->SetScale(1.0f);
+    p->mActive49 = active;
+    if (f5) {
+        fn_3_213D4(p, 1, 0);
+    }
+    if (p->unk48 & 1) {
+        p->mFlags36D |= 1;
+    }
+}
+
+extern "C" void* fn_3_2A080(CCreature* p) {
+    return (u8*)p + 0x414;
+}
+
+// Creates a monster from the host's message.
+extern "C" void fn_3_2A088(const u8* msg) {
+    CCreature* m = CreateMonster(*(const u16*)msg, *(const u16*)(msg + 0x14), (int)(msg + 4), (int)(msg + 0xC),
+                                 *(const int*)(msg + 0x18), *(const s16*)(msg + 0x2A), *(const f32*)(msg + 0x10));
+    if (!m) {
+        while (true) {
+        }
+    }
+    fn_3_1F720(m, msg[0x1C], msg[0x1D], msg[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
+    if ((s8)msg[0x30]) {
+        fn_3_243A8(m);
+    }
+    if ((s8)msg[0x31]) {
+        fn_3_24880(m);
+    }
+    fn_3_245F0(m, msg[0x32]);
+    fn_3_10DBC(&m->mReaction, *(const int*)(msg + 0x2C));
+    fn_3_1FCA8(m, 0);
+    ApplyTransform(m, msg[0x36], *(const u16*)(msg + 0x34));
+    m->mActive49 = msg[0x37];
+}
+
+// Creates a citizen from the host's message.
+extern "C" void fn_3_2A16C(const u8* msg) {
+    CCreature* c = CreateCitizen(*(const u16*)msg, *(const u16*)(msg + 0x14), (int)(msg + 4), (int)(msg + 0xC),
+                                 *(const int*)(msg + 0x18), *(const s16*)(msg + 0x2A), *(const f32*)(msg + 0x10));
+    if (!c) {
+        while (true) {
+        }
+    }
+    fn_3_1F720(c, msg[0x1C], msg[0x1D], msg[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
+    c->m3E = *(const u16*)(msg + 0x2C);
+    if ((s8)msg[0x37]) {
+        fn_3_213D4(c, 1, 0);
+    }
+    fn_3_10DBC(&c->mReaction, *(const int*)(msg + 0x30));
+    ApplyTransform(c, msg[0x36], *(const u16*)(msg + 0x34));
+    c->mActive49 = msg[0x38];
+}
