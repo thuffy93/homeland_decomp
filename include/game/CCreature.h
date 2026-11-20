@@ -135,6 +135,8 @@ public:
     static void ReleaseHeaps(); // fn_3_8DEB8 (placeholder)
     u8 Setup(int kind, const Vec3* pos, int mode, f32 angle); // fn_3_8DA78 (placeholder)
     void Detach(u16 held); // fn_3_90178 (placeholder)
+    void Hold(u16 target, u8 effect); // fn_3_8FED8 (placeholder)
+    void UpdateBind(u8 force);        // fn_3_90284 (placeholder)
     static void ResetAll(); // fn_3_907AC (placeholder)
     void StartAnim(int anim, int speed, int arg); // fn_3_8E47C (placeholder)
     f32 PoseOffset();
@@ -156,7 +158,9 @@ public:
     /* 0x000C */ u8 unkC[0x14];
     /* 0x0020 */ u8 mModelBuffer[0x7000];
     /* 0x7020 */ u8 mAnimBuffer[0x2800];
-    /* 0x9820 */ u8 unk9820[0xBC24 - 0x9820];
+    /* 0x9820 */ u8 unk9820[0x1000];
+    /* 0xA820 */ u8 mHeldBuffer[0x400];
+    /* 0xAC20 */ u8 unkAC20[0xBC24 - 0xAC20];
     /* 0xBC24 */ void* mBC24;
     /* 0xBC28 */ struct ModelAnimSlot* mAnim; // the playing animation
     /* 0xBC2C */ void* mBC2C;
@@ -190,7 +194,7 @@ public:
     /* 0xBC70 */ int mMode; // 2: no attached models
     /* 0xBC74 */ u8 unkBC74[4];
     /* 0xBC78 */ class TFHModelSubstance* mBC78;
-    /* 0xBC7C */ u8 unkBC7C;
+    /* 0xBC7C */ s8 mBound; // the hands hold the bound creature
     /* 0xBC7D */ s8 mShadowOn; // cleared while a field feat plays (placeholder)
     /* 0xBC7E */ s16 mBC7E;
     /* 0xBC80 */ void* mBC80;
@@ -621,7 +625,8 @@ public:
     /* 0x300 */ AppearanceCCreature* mModel;
     /* 0x304 */ CreatureConditions mConditions;
     /* 0x336 */ s16 mConditionMax; // placeholder
-    /* 0x338 */ u8 unk338[0x2E];
+    /* 0x338 */ u8 unk338[0x2C];
+    /* 0x364 */ s8 m364[2];
     /* 0x366 */ u8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ u8 mTurnFree; // cleared while a feat spins the model (placeholder)
     /* 0x368 */ u8 unk368[5];

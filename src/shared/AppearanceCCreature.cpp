@@ -1,8 +1,8 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: in progress. 65 of 71 functions written, 51 match. Close (98-100%:
-// GetJoint, JointPosition, Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
+// NONMATCHING: in progress. 67 of 71 functions written, 52 match. Close (98-100%:
+// GetJoint, JointPosition, UpdateBind, Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
 // constructors; ~90%: ScaledSize, PoseOffset, HeadPosition, and the block
 // pool's Free and Alloc).
 #include "game/CCreature.h"
@@ -1117,6 +1117,124 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
         mBC5E = 0;
         mBC6E = 1;
         mBC6F = 1;
+    }
+}
+
+// --- A ninth batch. ---
+
+extern "C" {
+void* fn_3_875A0(CCreature* creature);           // the first creature of a chain (Creature_2.cpp)
+CCreature* fn_3_22EC0(CCreature* creature, int a); // the creature holding it (CCreature.cpp)
+void fn_80029A78(int sound, u8 volume, u8 pan, int delay, int fade, s8 force); // plays a sound (main.dol)
+}
+
+// One-pointer holders (unk_0385AC.cpp, unk_00CB2C.cpp).
+struct PointerSlot {
+    void Set(void* p);
+    void* Get();
+
+    void* mPtr;
+};
+struct CreatureRef {
+    void Refresh();
+    CCreature* mCreature;
+};
+
+static inline bool NoneSet(const s8* flags, int count) {
+    while (count--) {
+        if (flags[count]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void AppearanceCCreature::UpdateBind(u8 force) {
+    CCreature* owner = mOwner;
+    if (owner->mType & 0x80) {
+        return;
+    }
+    if (mMode == 2) {
+        return;
+    }
+    bool bound = NoneSet(owner->m364, 1) && !(owner->mFlags21 & 0x80);
+    if (!force && mBound == bound) {
+        return;
+    }
+    mBound = bound;
+    if (mBound) {
+        if (mOwner->V74()) {
+            AppearanceCCreature* holder = fn_3_22EC0(mOwner, 0)->mModel;
+            if (!holder->mBC78) {
+                while (true) {
+                }
+            }
+            fn_8003A4E8(mSkeleton, 0x80000000, 5, Root((ModelSkeleton*)holder->mBC78));
+            TFHSubstNodeTransform* hand = (TFHSubstNodeTransform*)mSkeleton->Bone(8);
+            hand->SetAnimated(0);
+            hand->ResetPose();
+        }
+        if (mOwner->V78()) {
+            if (!mBC78) {
+                while (true) {
+                }
+            }
+            fn_8003A4E8(mSkeleton, 0x80000000, 4, Root((ModelSkeleton*)mBC78));
+            TFHSubstNodeTransform* hand = (TFHSubstNodeTransform*)mSkeleton->Bone(7);
+            hand->SetAnimated(0);
+            hand->ResetPose();
+        }
+    } else {
+        if (mOwner->V74()) {
+            fn_8003A4E8(mSkeleton, 0x80000000, 5, 0);
+            ((TFHSubstNodeTransform*)mSkeleton->Bone(8))->SetAnimated(1);
+        }
+        if (mOwner->V78()) {
+            fn_8003A4E8(mSkeleton, 0x80000000, 4, 0);
+            ((TFHSubstNodeTransform*)mSkeleton->Bone(7))->SetAnimated(1);
+        }
+    }
+}
+
+void AppearanceCCreature::Hold(u16 target, u8 effect) {
+    if (mMode == 2) {
+        while (true) {
+        }
+    }
+    if (!IsCreatureKind()) {
+        while (true) {
+        }
+    }
+    CCreature* other = (CCreature*)fn_8001983C(gObjectTable, target);
+    if (!other->mModel->IsCreatureKind()) {
+        while (true) {
+        }
+    }
+    if (mOwner->mType & 0x10) {
+        ((AppearanceCPlayer*)this)->Release();
+    }
+    if (other->mType & 0x10) {
+        ((AppearanceCPlayer*)other->mModel)->Release();
+    }
+    mBC78 = fn_80036FB8(0x70000009, mHeldBuffer, 0x400, 4);
+    fn_80037130(mBC78);
+    Root((ModelSkeleton*)mBC78)->mVisible = 0;
+    if (mOwner->mType & 0x80) {
+        while (true) {
+        }
+    }
+    UpdateBind(1);
+    other->mModel->UpdateBind(1);
+    if (effect && !(other->mType & 0x80)) {
+        EffectSpec spec = {0x5ED, 0xF, 0, 1.0f, 10, 0, 1, 0, 0x101, 0};
+        DropIfDead(new (4) EffectCCr(&spec, mOwner));
+        spec.unkC = 4;
+        spec.unk4 += 30;
+        PointerSlot chain;
+        for (chain.Set(fn_3_875A0(mOwner)); chain.mPtr; ((CreatureRef*)&chain)->Refresh()) {
+            DropIfDead(new (4) EffectCCr(&spec, (CCreature*)chain.Get()));
+        }
+        fn_80029A78(7, 100, 0x40, 0, 0, 0);
     }
 }
 
