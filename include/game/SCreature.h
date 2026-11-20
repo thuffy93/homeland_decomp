@@ -13,6 +13,7 @@
 class SCreature;
 class SAccountPlayer;
 class Phenomenon;
+struct ScriptValue;
 struct PhenomenonResult;
 
 class ActionStateSCreature;
@@ -217,6 +218,8 @@ public:
     // A free spot in the given direction (placeholder).
     u8 FindEscapePos(Angle* dir, Vec2* out);  // fn_2_AC5D0
     void SetMove(class MoveAlgorithm* move);  // fn_2_AF510 (placeholder)
+    // Runs one of the creature's script methods (placeholder).
+    ScriptValue CallMethod(const char* name, int a, int b); // fn_2_B1DC0
     // Applies p to this creature (sets its target and source).
     void Receive(Phenomenon* p, PhenomenonResult* out, SCreature* by); // fn_2_ABF94
     // The same for a phenomenon of a technique (placeholder).
