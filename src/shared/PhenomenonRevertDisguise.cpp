@@ -3,14 +3,7 @@
 
 void ConditionClear(SCondition* cond, int kind); // alone 0x11414 (placeholder)
 
-class PhenomenonRevertDisguise : public Phenomenon {
-public:
-    PhenomenonRevertDisguise(u8 form, SCreature* source, SCreature* target);
-    PHENOMENON_DECLARE();
-    /* 0x10 */ u8 mForm;
-};
-
-PhenomenonRevertDisguise::PhenomenonRevertDisguise(u8 form, SCreature* source, SCreature* target)
+PhenomenonRevertDisguise::PhenomenonRevertDisguise(u8 form, SCreature* source, SCreature* target, u16 model)
     : Phenomenon(target, source, 0x5A, 0x21) {
     mForm = form;
 }

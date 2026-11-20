@@ -446,8 +446,8 @@ int fn_4_3D9A4(int);
 #define SBC_CC1C0 fn_4_3D9A4
 int __ct__19PhenomenonTransformFUcP9SCreatureP9SCreatureUs(void*, int, void*, int, u16);
 #define SBC_D6920 __ct__19PhenomenonTransformFUcP9SCreatureP9SCreatureUs
-int __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreature(void*, int, void*, int, int);
-#define SBC_D6E7C __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreature
+int __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreatureUs(void*, int, void*, int, int);
+#define SBC_D6E7C __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreatureUs
 int fn_4_7B418(void*, int, int*);
 #define SBC_E8330 fn_4_7B418
 int RateAttackTwice__FP9SCreatureP9SCreatureb(void*, void*, bool);
@@ -3147,8 +3147,8 @@ int fn_2_CC1C0(int);
 #define SBC_CC1C0 fn_2_CC1C0
 int __ct__19PhenomenonTransformFUcP9SCreatureP9SCreatureUs(void*, int, void*, int, u16);
 #define SBC_D6920 __ct__19PhenomenonTransformFUcP9SCreatureP9SCreatureUs
-int __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreature(void*, int, void*, int, int);
-#define SBC_D6E7C __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreature
+int __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreatureUs(void*, int, void*, int, int);
+#define SBC_D6E7C __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreatureUs
 int fn_2_E8330(void*, int, int*);
 #define SBC_E8330 fn_2_E8330
 int RateAttackTwice__FP9SCreatureP9SCreatureb(void*, void*, bool);

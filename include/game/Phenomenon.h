@@ -431,6 +431,16 @@ public:
     /* 0x10 */ u16 mItem;
 };
 
+// Turns a disguised creature back into its own form
+// (PhenomenonRevertDisguise.cpp; the model is unused, as in
+// PhenomenonTransform). Placeholder names.
+class PhenomenonRevertDisguise : public Phenomenon {
+public:
+    PhenomenonRevertDisguise(u8 form, SCreature* source, SCreature* target, u16 model);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ u8 mForm;
+};
+
 // Creates a capsule golem in front of the source (PhenomenonCreateGolemAce.cpp;
 // placeholder names). Result mSuccess: 0 created (at mSpotX/mSpotY), 2 no
 // spot, 3 spawn failed.
