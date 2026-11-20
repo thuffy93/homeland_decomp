@@ -68,11 +68,28 @@ struct ActionMove {
     u8 mStay;
 };
 
-// One target of an action (0x1C bytes); its object ID is at +4.
+// Base of the ActionTarget union members below: a user-declared (empty)
+// assignment makes each member non-trivial, so the implicit
+// ActionTarget::operator= copies every member field by field, as the
+// original does (server STechniqueFeatDirectAttackNTimes; the POD members
+// are folded into one 0x10-byte block copy, which is why mMove is first and
+// no POD member is bigger).
+struct ActionTargetData {
+    ActionTargetData& operator=(const ActionTargetData&) { return *this; }
+};
+
+// One target of an action (0x1C bytes); its object ID is at +4. The union's
+// member order and field types come from the server's copy; most members
+// are unidentified (placeholder names).
 class ActionTarget {
 public:
     ActionTarget() { mFlags = 0; unk7 = 0; } // copy in CAbio_3.cpp
-    ActionTarget& operator=(const ActionTarget& o); // CCreature.cpp
+#ifndef MODULE_SERVER
+    // Out of line in the client and alone (CCreature.cpp); the server's
+    // copy is the implicit one (a weak copy in
+    // STechniqueFeatDirectAttackNTimes.cpp).
+    ActionTarget& operator=(const ActionTarget& o);
+#endif
     void Apply(CCreature* actor, int frame, const ActionParam* param); // CAbio_2.cpp
     void Trigger(CCreature* actor);                                     // fn_3_DA94 (placeholder)
     u8 IsHit();                                                         // fn_3_DA70 (placeholder)
@@ -84,12 +101,90 @@ public:
     /* 0x06 */ u8 mFlags;
     /* 0x07 */ u8 unk7;
     /* 0x08 */ union {
-        struct {
-            s8 mHasFacing;
-            u8 pad[3];
-            f32 mFacing;
-        } mFace;
         ActionMove mMove; // kind 0x2B
+        struct : ActionTargetData {
+            u8 unk0;
+            int unk4;
+            int unk8;
+            u8 unkC;
+            u8 unkD;
+        } unkA, unkB, unkC, unkD, unkE;
+        struct : ActionTargetData {
+            int unk0;
+            int unk4;
+            s16 unk8;
+            s16 unkA;
+            int unkC;
+            int unk10;
+        } unkF;
+        struct : ActionTargetData {
+            u8 unk0;
+            u8 unk1;
+        } unkG, unkH, unkI, unkJ, unkK, unkL;
+        struct : ActionTargetData {
+            f32 unk0;
+            f32 unk4;
+            s16 unk8;
+            s16 unkA;
+            s16 unkC;
+            u8 unkE;
+            u8 unkF;
+            u8 unk10;
+            u8 unk11;
+            u8 unk12;
+        } unkM;
+        struct : ActionTargetData {
+            f32 unk0;
+            f32 unk4;
+            s16 unk8;
+            s16 unkA;
+            s16 unkC;
+            u8 unkE;
+            u8 unkF;
+            u8 unk10;
+            u8 unk11;
+        } unkN;
+        struct : ActionTargetData {
+            f32 unk0;
+            f32 unk4;
+            int unk8;
+            u8 unkC;
+            u8 unkD;
+        } unkO;
+        struct : ActionTargetData {
+            f32 unk0;
+            f32 unk4;
+            int unk8;
+            u8 unkC;
+        } unkP, unkQ, unkR;
+        struct : ActionTargetData {
+            f32 unk0;
+            f32 unk4;
+            u8 unk8;
+        } unkS;
+        struct : ActionTargetData {
+            u8 unk0;
+            int unk4;
+            f32 unk8;
+            f32 unkC;
+        } unkT;
+        struct : ActionTargetData {
+            s8 mHasFacing;
+            f32 mFacing;
+            f32 unk8;
+        } mFace;
+        struct : ActionTargetData {
+            f32 unk0;
+            f32 unk4;
+            int unk8;
+            u16 mIds[3]; // 0xFFFF: none
+        } mClones; // doppelganger
+        struct : ActionTargetData {
+            f32 unk0;
+            f32 unk4;
+            u8 unk8;
+        } unkU;
+        // Views of the POD block (no code of their own in the copy).
         struct {
             u8 mParts[4]; // model parts to restore
             s8 mRevert;
@@ -98,11 +193,7 @@ public:
             u8 mKind;
             s8 mLevel;
         } mField; // field feats
-        struct {
-            u8 pad[0xC];
-            u16 mIds[3]; // 0xFFFF: none
-        } mClones; // doppelganger
-        u8 mRaw[0x14];
+        u8 mRaw[0x10];
     };
 };
 
