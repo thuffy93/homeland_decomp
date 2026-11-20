@@ -273,9 +273,9 @@ extern int lbl_4_bss_69AC0;
 #endif
 #define SBD_59580 lbl_4_bss_69AC0
 #ifdef SBD_DECLARE
-extern int lbl_4_rodata_26500;
+extern int gJumpPoints;
 #endif
-#define SBD_5EF10 lbl_4_rodata_26500
+#define SBD_5EF10 gJumpPoints
 #ifdef SBD_DECLARE
 extern int lbl_4_rodata_26520;
 #endif
@@ -3202,9 +3202,9 @@ extern int lbl_2_bss_59580;
 #endif
 #define SBD_59580 lbl_2_bss_59580
 #ifdef SBD_DECLARE
-extern int lbl_2_rodata_5EF10;
+extern int gJumpPoints;
 #endif
-#define SBD_5EF10 lbl_2_rodata_5EF10
+#define SBD_5EF10 gJumpPoints
 #ifdef SBD_DECLARE
 extern int lbl_2_rodata_5EFC8;
 #endif

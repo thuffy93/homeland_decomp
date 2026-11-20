@@ -1,26 +1,6 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: FindRedirectSpot (95.9%): stack layout; the original has the
-// search at 0x24, a byte set to 1 at 0x20 (a volatile here) and 12 more bytes
-// of locals.
 #include "game/STechnique.h"
 #include "game/StateCC.h"
-
-// What FindSpot searches for: a free spot around a position (placeholder
-// names).
-struct SpotSearch {
-    /* 0x00 */ SZone* mZone;
-    /* 0x04 */ Vec2 mPos;
-    /* 0x0C */ f32 mDistance;
-    /* 0x10 */ f32 mAngle;
-    /* 0x14 */ f32 mSpread;
-    /* 0x18 */ f32 mStep;
-    /* 0x1C */ int mTries;
-    /* 0x20 */ int m20;
-    /* 0x24 */ int m24;
-    /* 0x28 */ u16 m28;
-    /* 0x2A */ s16 m2A;
-};
-u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out); // alone 0x1F604 (Creature_2.cpp; placeholder)
 
 // Unreferenced (a file static common to many units).
 static const u32 sUnused[4] = {0, 0, 6, 0};
@@ -75,7 +55,7 @@ u8 CanRedirect(SCreature* owner, SCreature* target) {
 
 static u8 FindRedirectSpot(SCreature* owner, SCreature* target, Vec2* out) {
     SpotSearch search;
-    volatile u8 fresh;
+    SpotFlag flag;
     Vec2 spot;
     f32 angle;
     search.mZone = owner->mZone;
@@ -90,7 +70,7 @@ static u8 FindRedirectSpot(SCreature* owner, SCreature* target, Vec2* out) {
     search.m24 = 0;
     search.m28 = 0xFFFF;
     search.m2A = -1;
-    fresh = 1;
+    flag.mFresh = 1;
     if (FindSpot(owner, &search, &spot)) {
         *out = spot;
         return 1;

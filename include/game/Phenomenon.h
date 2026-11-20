@@ -497,6 +497,10 @@ class PhenomenonZoneJumpOut : public Phenomenon {
 public:
     PhenomenonZoneJumpOut(int kind, struct SToolZoneJumpOut* item, int arg);
     PHENOMENON_DECLARE();
+    // Sets out->mSuccess: 0 when the jump can be made (placeholder).
+    void Check(PhenomenonResult* out);
+    // A free spot next to creature (placeholder).
+    u8 FindJumpSpot(SCreature* creature, Vec2* out);
     /* 0x10 */ int mJumpKind; // 0-6
     /* 0x14 */ struct SToolZoneJumpOut* mItem;
     /* 0x18 */ int mArg;

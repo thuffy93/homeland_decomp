@@ -107,6 +107,23 @@ struct SActionQueue {
     u8 IsTurn(ActionKey* key);                     // fn_2_CA2BC
 };
 
+// A map and an entry point in it (placeholder names).
+struct ZonePoint {
+    ZonePoint() {}
+    ~ZonePoint() {}
+    /* 0x0 */ s16 mMap; // -1: none
+    /* 0x2 */ u16 mEntry;
+};
+
+// A pending zone change of a creature (SCreature+0x460). Placeholder names.
+struct ZoneJump {
+    /* 0x00 */ u16 mId;
+    /* 0x04 */ int mMap;
+    /* 0x08 */ int m8;
+    /* 0x0C */ int mKind; // 2, 3
+    /* 0x10 */ u16 mEntry;
+};
+
 // The zone a host creature is in (SZone.cpp). Placeholder names.
 class SZone {
 public:
@@ -116,6 +133,9 @@ public:
     void CallScript(const char* name, int a, struct ScriptValue* args, int count);
     void* FindObject(u16 id);              // fn_2_103FA8 (placeholder)
     void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
+    // Where a jump out of the zone leads (the zone script's answer).
+    void GetJumpOutPoint(struct ZonePoint* out); // fn_2_105938 (placeholder)
+    u8 CanJumpOut();                              // fn_2_105998 (placeholder)
     bool IsFull();                         // fn_2_20D24: 30 creatures (placeholder)
     bool IsFreeSpot(Vec2* pos, int a, f32 size); // fn_2_2015C (placeholder)
     // The zone's map (placeholder).
@@ -284,6 +304,7 @@ public:
     int WouldReceive(SCreature* by, int technique, Phenomenon* p, int flag); // fn_2_B2438
     void AddExp(int exp);                     // fn_2_AF870
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
+    ZoneJump* GetZoneJump();                  // fn_2_AC8C8: +0x460 (placeholder)
     // Starts a script event on a script object / on this creature and
     // another; the thread, or 0 (placeholders).
     void* StartScript(void* self, const char* name, int argc, ScriptValue* args); // fn_2_A89F8
@@ -497,13 +518,21 @@ public:
     int AddMoney(int amount, int a);  // fn_2_BF2E0: the amount added
     int GetMoney();                   // fn_2_BF238
     void SetJumpItem(u16 netId);      // fn_2_BEBEC (placeholder)
+    void SetJumpCost(s16 cost);       // fn_2_BEBE4: m626 (placeholder)
+    u8 CanJumpTo(SCreature* other);   // fn_2_BEBF4 (placeholder)
+    // Moves the player to a map at a position (placeholder).
+    void WarpTo(int map, int a, int b, Vec2* pos, f32* angle); // fn_2_BF710
 
     /* 0x45C */ u8 unk45C[0x4EC - 0x45C];
     /* 0x4EC */ void* m4EC; // placeholder (SItem::FinishSpecial needs it set)
+    /* 0x4F0 */ u8 unk4F0[0x5C8 - 0x4F0];
+    /* 0x5C8 */ ZonePoint mHome; // where a return jump leads (placeholder)
+    /* 0x5CC */ u8 unk5CC[0x626 - 0x5CC];
+    /* 0x626 */ s16 mJumpCost; // placeholder
 #ifdef MODULE_SERVER
-    /* 0x4F0 */ u8 unk4F0[0x680 - 0x4F0];
+    /* 0x628 */ u8 unk628[0x680 - 0x628];
 #else
-    /* 0x4F0 */ u8 unk4F0[0x65E - 0x4F0];
+    /* 0x628 */ u8 unk628[0x65E - 0x628];
 #endif
     /* 0x65E / 0x680 */ s16 mBusy; // >= 0: busy (placeholder)
 };
@@ -511,6 +540,34 @@ public:
 inline SAccountPlayer* AsAccountPlayer(SCreature* c) {
     return c->mType == 0x8011 ? (SAccountPlayer*)c : 0;
 }
+
+// The account player with a network ID, or 0 (alone unk_0C8F48.cpp, server
+// SPlayer.cpp; placeholder).
+SAccountPlayer* FindPlayer(u16 id); // fn_2_C99E8
+
+// What FindSpot searches for: a free spot around a position (placeholder
+// names).
+struct SpotSearch {
+    /* 0x00 */ SZone* mZone;
+    /* 0x04 */ Vec2 mPos;
+    /* 0x0C */ f32 mDistance;
+    /* 0x10 */ f32 mAngle;
+    /* 0x14 */ f32 mSpread;
+    /* 0x18 */ f32 mStep;
+    /* 0x1C */ int mTries;
+    /* 0x20 */ int m20;
+    /* 0x24 */ int m24;
+    /* 0x28 */ u16 m28;
+    /* 0x2A */ s16 m2A;
+};
+u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out); // alone 0x1F604 (Creature_2.cpp; placeholder)
+// The callers keep a 16-byte local below the search whose byte at +0xC is
+// set to 1 after the search is filled in (FindJumpSpot, FindRedirectSpot;
+// written as a volatile member, which schedules the store early).
+struct SpotFlag {
+    u8 unk0[0xC];
+    volatile u8 mFresh;
+};
 
 // Checks that a creature is an account player (type 0x8011; SAccountPlayer.cpp).
 SAccountPlayer* ToAccountPlayer(SCreature* creature); // fn_2_C388C
