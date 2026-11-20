@@ -6,6 +6,7 @@
 #include "game/StateCMonster.h"
 #include "game/Camera.h"
 #include "game/main/CellArray.h"
+#include "game/RelFrame.h"
 
 // The object table (main.dol unk_80019524).
 class ObjArray : public CellArray {
@@ -322,4 +323,115 @@ extern "C" void fn_3_292A8(CControllablePlayer* p) {
         p->mStates.mState->Exit(p->mStates.mOwner);
     }
     p->mStates.mState = 0;
+}
+
+extern "C" {
+void fn_8002FF78();                     // begins text drawing (main.dol)
+void fn_8002FFD4();                     // (main.dol)
+void fn_8002F36C();                     // begins box drawing (main.dol)
+void fn_8002F674(int x, int y, int a, u16 w, int h, int r, const TextColor* color); // a box (main.dol)
+int fn_8002D72C(const char* text);      // a text's width (main.dol)
+void fn_80039B68(void* pos);            // projects a point to the screen (main.dol)
+void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+void GXSetChanMatColor(u32 chan, TextColor color);
+u8 fn_3_55D5C(void* settings);          // whether icons are on (placeholder)
+void fn_3_59D98(int x, int y, CCreature* player, int alpha, int a); // a player's icon (placeholder)
+extern s16 lbl_804D7CDC;                // the font size << 4
+extern s16 lbl_804D7CE6;
+extern TextColor lbl_804D5C88;          // white
+extern TextColor lbl_804D5CA0;          // cyan
+extern int lbl_804D6DA4;                // (placeholder)
+}
+u8 IsDrawn(CCreature* creature);
+
+struct ScreenPos {
+    f32 x, y, z;
+};
+
+static TextColor sNameBack = {0, 0, 0x40, 0xFF};
+
+// Draws the names over the creatures.
+void DrawNames() {
+    static TextColor sHighlight = lbl_804D5CA0;
+    fn_8002FF78();
+    lbl_804D7CDC = 20 << 4;
+    lbl_804D7CE6 = 2;
+    u8 icons = 0;
+    u8* data = (u8*)((CControllablePlayer*)gLocalPlayer)->GetData();
+    if (data + 0x820 && fn_3_55D5C(data + 0x820)) {
+        icons = 1;
+    }
+    ObjectRange range = ObjectRange(&gCamera);
+    while (range.mCur < range.mEnd) {
+        CCreature* c = *range.mCur;
+        if (IsDrawn(c)) {
+            u8 alpha = c->m36C;
+            if (alpha) {
+                ScreenPos pos = {0.0f, 0.0f, 0.0f};
+                Vec3 p = c->mModel->Position();
+                pos.x = p.x;
+                pos.y = p.y;
+                pos.z = p.z;
+                fn_80039B68(&pos);
+                const char* name = c->GetName();
+                int width = fn_8002D72C(name);
+                f32 half = 8.0f + 0.5f * width;
+                if (pos.z >= 0.0f) {
+                    pos.x = 640.0f - pos.x;
+                    pos.y = 480.0f - pos.y;
+                }
+                pos.x -= 320.0f;
+                pos.y -= 240.0f;
+                f32 x = pos.x;
+                if (x != 0.0f) {
+                    f32 limit = 304.0f - half;
+                    if (x < -limit) {
+                        pos.x = -limit;
+                    } else if (x > limit) {
+                        pos.x = limit;
+                    }
+                    pos.y = pos.y * (pos.x / x);
+                }
+                f32 y = pos.y;
+                if (y != 0.0f) {
+                    if (y < -182.0f) {
+                        pos.y = -182.0f;
+                    } else if (y > 182.0f) {
+                        pos.y = 182.0f;
+                    }
+                    pos.x = pos.x * (pos.y / y);
+                }
+                pos.x += 320.0f;
+                pos.y += 240.0f;
+                sNameBack.a = 0.5019608f * alpha;
+                fn_8002F36C();
+                int halfWidth = width / 2;
+                fn_8002F674(pos.x - halfWidth, pos.y - 10.0f, 0, width, 20, 8, &sNameBack);
+                fn_8002FFD4();
+                TextColor color = lbl_804D5C88;
+                CCreature* remote = c->mType == 0x4013 ? c : 0;
+                if (remote && !((s8*)remote)[0x411] && ((s8*)remote)[0x412]) {
+                    color.r = sHighlight.r;
+                    color.g = sHighlight.g;
+                    color.b = sHighlight.b;
+                    color.a = sHighlight.a;
+                }
+                color.a = alpha;
+                GXSetChanMatColor(4, color);
+                fn_8002DF28(pos.x - halfWidth, pos.y - 10.0f, 0, name);
+                if (remote && icons) {
+                    bool show;
+                    if (((s8*)remote)[0x413]) {
+                        show = lbl_804D6DA4 != 0;
+                    } else {
+                        show = lbl_804D6DA4 != 0;
+                    }
+                    if (show) {
+                        fn_3_59D98(pos.x - halfWidth - 10.0f, pos.y - 32.0, remote, (f32)(alpha * 0.7), 0);
+                    }
+                }
+            }
+        }
+        range.Next();
+    }
 }
