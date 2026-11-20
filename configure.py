@@ -16,6 +16,14 @@ import argparse
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
+import subprocess
+
+# The script builtin table calls its callees by whatever names symbols.txt
+# has now (include/game/ScriptBuiltinCallees.h); regenerate it.
+subprocess.run(
+    [sys.executable, str(Path(__file__).parent / "tools/gen_script_callees.py")],
+    check=True,
+)
 
 from tools.project import (
     Object,
@@ -1746,7 +1754,7 @@ config.libs += [
             Object(NonMatching, "alone/AmeInstance_3.cpp"),
             Object(Matching, "alone/unk_11F16C.cpp"),
             Object(Matching, "alone/unk_1204A8.cpp"),
-            Object(NonMatching, "alone/unk_120990.cpp"),
+            Object(Matching, "alone/unk_120990.cpp"),
             Object(NonMatching, "alone/unk_131B6C.cpp"),
             Object(NonMatching, "alone/unk_131C88.cpp"),
             Object(NonMatching, "alone/unk_131E50.cpp"),
@@ -2550,7 +2558,7 @@ config.libs += [
             Object(NonMatching, "server/AmeInstance_3.cpp"),
             Object(Matching, "server/unk_0B32EC.cpp"),
             Object(Matching, "server/unk_0B4628.cpp"),
-            Object(NonMatching, "server/unk_0B4B10.cpp"),
+            Object(Matching, "server/unk_0B4B10.cpp"),
             Object(NonMatching, "server/unk_0C5CEC.cpp"),
             Object(NonMatching, "server/unk_0C608C.cpp"),
             Object(NonMatching, "server/unk_0C6204.cpp"),
