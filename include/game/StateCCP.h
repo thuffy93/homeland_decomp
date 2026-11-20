@@ -236,6 +236,11 @@ public:
         virtual void DrawButton(const MenuPoint& pos);
         virtual bool IsUsable(void* user);
     };
+    // The entries of the bind ring menu (CControllablePlayer.cpp).
+    class BmiRingAttack;
+    class BmiRingDefense;
+    class BmiRingEscape;
+
     class BindMenuItemAttack : public MenuItemShortcut {
     public:
         virtual void Draw(const MenuPoint& pos, MenuFrame* frame);

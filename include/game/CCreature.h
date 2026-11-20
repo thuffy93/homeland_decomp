@@ -543,10 +543,12 @@ public:
     /* 0x008 */ f32 mRadius; // placeholder
     /* 0x00C */ u8 unkC[2];
     /* 0x00E */ s16 mHp; // placeholder
-    /* 0x010 */ u8 unk10[0xA];
+    /* 0x010 */ u8 unk10[4];
+    /* 0x014 */ u8 mLevel; // placeholder
+    /* 0x015 */ u8 unk15[5];
     /* 0x01A */ s16 mPower; // placeholder
     /* 0x01C */ u32 mBuffs;   // placeholder
-    /* 0x020 */ u8 unk20;
+    /* 0x020 */ s8 m20; // placeholder
     /* 0x021 */ u8 mFlags21; // 0x10: cleared while warping in (placeholder)
     /* 0x022 */ u8 mFlags22; // 0x04: cleared while warping in (placeholder)
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked

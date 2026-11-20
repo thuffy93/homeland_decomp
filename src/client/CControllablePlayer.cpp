@@ -103,6 +103,51 @@ int fn_3_1CF0C(void* user);
 extern const char* const lbl_3_rodata_26E3C; // "escape" (placeholder)
 extern const char* const lbl_3_rodata_26E40; // "struggle" (placeholder)
 }
+// An entry of a ring menu (as Menu.h's MenuItemRing, which this unit can't include).
+class Menu;
+class MenuItemRing {
+public:
+    MenuItemRing() : m0(0) {}
+
+    /* 0x0 */ int m0;
+    /* 0x4 */ // vtable
+
+    virtual const char* GetLabel(void* user) = 0;
+    virtual void Update(void* user, Menu* menu) {}
+    virtual int IsEnabled(void* user) { return 1; }
+    virtual int Run(void* user, Menu* menu) = 0;
+    virtual const char* GetHelp(void* user) { return 0; }
+};
+class CControllablePlayer::BmiRingAttack : public MenuItemRing {
+public:
+    BmiRingAttack();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+    virtual const char* GetHelp(void* user);
+};
+class CControllablePlayer::BmiRingDefense : public MenuItemRing {
+public:
+    BmiRingDefense();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+class CControllablePlayer::BmiRingEscape : public MenuItemRing {
+public:
+    BmiRingEscape();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+extern "C" {
+extern const char* const lbl_3_rodata_26E34; // "attack" (placeholder)
+extern const char* const lbl_3_rodata_26E38; // "defend" (placeholder)
+void fn_8001B56C(int value, char* out);      // formats a number (main.dol)
+double pow(double x, double y);
+int sprintf(char* buf, const char* format, ...);
+}
+
 // A menu callback and its argument.
 struct MenuCallback {
     int (*mFunc)(void* user);
@@ -854,4 +899,137 @@ bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
         usable = 1;
     }
     return usable;
+}
+
+CControllablePlayer::BmiRingAttack::BmiRingAttack() {
+}
+
+const char* CControllablePlayer::BmiRingAttack::GetLabel(void* user) {
+    return lbl_3_rodata_26E34;
+}
+
+int CControllablePlayer::BmiRingAttack::IsEnabled(void* user) {
+    CControllablePlayer* player = (CControllablePlayer*)user;
+    u8 usable = 0;
+    CreatureStatus* status = (CreatureStatus*)&player->mReaction;
+    if (!fn_3_10C7C((int)status) && ((u8*)status)[2] != 3) {
+        usable = 1;
+    }
+    return usable;
+}
+
+int CControllablePlayer::BmiRingAttack::Run(void* user, Menu* menu) {
+    CControllablePlayer* player = (CControllablePlayer*)user;
+    MenuCallback callback = {fn_3_1CEE4, 0};
+    void* m = fn_80013694(0x2C);
+    if (m) {
+        int a = 4;
+        fn_3_6B458(m, player, ((void**)menu)[1], &callback, &a, player);
+    }
+    return 0;
+}
+
+// The power the attack costs, if the player has it.
+const char* CControllablePlayer::BmiRingAttack::GetHelp(void* user) {
+    static char sHelp[0x80];
+    static char sCost[0x20];
+    CCreature* player = (CCreature*)user;
+    int strength = player->m20;
+    u8 level = player->mLevel;
+    s16 cost;
+    if (strength == 0) {
+        cost = 0;
+    } else {
+        int base;
+        if (level >= 1 && level < 4) {
+            base = 14;
+        } else {
+            base = 13.5 * (level - 1) - 23.5;
+        }
+        f32 p = pow((f32)((strength - 1) / 33.0), 0.26f);
+        int c = base * (1.0 + strength / 12.0f) / (3.0 + 37.0 * (1.0 - p));
+        cost = 1;
+        if (c >= 1) {
+            cost = c;
+        }
+    }
+    if (cost > 0 && player->mPower >= cost) {
+        fn_8001B56C(cost, sCost);
+        sprintf(sHelp, "\x82\xC4\x82\xC2\x82\xC8\x82\xAC\x82\xCC\x82\xBF\x82\xA9\x82\xE7\x82\xC5 "
+                       "\x82\xC2\x82\xE6\x82\xA2\x82\xB1\x82\xA4\x82\xB0\x82\xAB\x81\x46 %s\x83\x70\x83\x45",
+                sCost);
+        return sHelp;
+    }
+    return 0;
+}
+
+CControllablePlayer::BmiRingDefense::BmiRingDefense() {
+}
+
+const char* CControllablePlayer::BmiRingDefense::GetLabel(void* user) {
+    return lbl_3_rodata_26E38;
+}
+
+int CControllablePlayer::BmiRingDefense::IsEnabled(void* user) {
+    CControllablePlayer* player = (CControllablePlayer*)user;
+    CreatureStatus* status = (CreatureStatus*)&player->mReaction;
+    if (fn_3_10C7C((int)status) || ((u8*)status)[2] == 3) {
+        return 0;
+    }
+    u8 usable = 0;
+    if (!player->V74() && !player->V78()) {
+        usable = 1;
+    }
+    return usable;
+}
+
+int CControllablePlayer::BmiRingDefense::Run(void* user, Menu* menu) {
+    StruggleBind((CControllablePlayer*)user);
+    return 1;
+}
+
+CControllablePlayer::BmiRingEscape::BmiRingEscape() {
+}
+
+const char* CControllablePlayer::BmiRingEscape::GetLabel(void* user) {
+    if (((u8*)&((CControllablePlayer*)user)->mReaction)[2] == 3) {
+        return lbl_3_rodata_26E40;
+    }
+    return lbl_3_rodata_26E3C;
+}
+
+int CControllablePlayer::BmiRingEscape::IsEnabled(void* user) {
+    CControllablePlayer* player = (CControllablePlayer*)user;
+    if (((u8*)&player->mReaction)[2] == 3) {
+        return 1;
+    }
+    u8 usable = 0;
+    u8 held = 0;
+    if (player->V74() || player->V78()) {
+        held = 1;
+    }
+    if (!held && !fn_3_10C7C(player->V4C())) {
+        usable = 1;
+    }
+    return usable;
+}
+
+int CControllablePlayer::BmiRingEscape::Run(void* user, Menu* menu) {
+    CControllablePlayer* player = (CControllablePlayer*)user;
+    if (((u8*)&player->mReaction)[2] == 3) {
+        u16 id = player->mId;
+        if (NetMsgBegin(0x147)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteU8(1);
+            NetMsgEnd();
+        }
+        ChangeState(player, new (player) StateCCPWaitMessage);
+        return 1;
+    }
+    MenuCallback callback = {fn_3_1CF0C, 0};
+    void* m = fn_80013694(0x34);
+    if (m) {
+        fn_3_6B01C(m, player, ((void**)menu)[1], &callback, player);
+    }
+    return 0;
 }
