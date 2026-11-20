@@ -15,14 +15,6 @@ public:
 
 STechniqueFeatBreath::STechniqueFeatBreath(TechniqueParam& param) : STechnique(param) {}
 
-// Asks the target and frees the phenomenon. An inline (the target's register
-// differs when written out in V20).
-static inline int WouldReceiveOnce(SCreature* target, SCreature* owner, int id, Phenomenon* p, u8 flag) {
-    int result = target->WouldReceive(owner, id, p, flag ? 1 : 0);
-    delete p;
-    return result;
-}
-
 void STechniqueFeatBreath::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
     *time = VariantB(0x29, owner->unk2);

@@ -42,8 +42,8 @@ int fn_4_7F01C(void*, int, void*, bool);
 #define SBC_EBE94 fn_4_7F01C
 int fn_4_7F44C(void*, bool);
 #define SBC_EC2C4 fn_4_7F44C
-int fn_4_81D10(void*, void*, bool);
-#define SBC_EE94C fn_4_81D10
+int RateExploitToBlindness__FP9SCreatureP9SCreatureb(void*, void*, bool);
+#define SBC_EE94C RateExploitToBlindness__FP9SCreatureP9SCreatureb
 int RateExploitToRecover__FP9SCreature(void*);
 #define SBC_EECE8 RateExploitToRecover__FP9SCreature
 int fn_4_83D40(void*, int, void*, bool);
@@ -1879,8 +1879,8 @@ int fn_2_EBE94(void*, int, void*, bool);
 #define SBC_EBE94 fn_2_EBE94
 int fn_2_EC2C4(void*, bool);
 #define SBC_EC2C4 fn_2_EC2C4
-int fn_2_EE94C(void*, void*, bool);
-#define SBC_EE94C fn_2_EE94C
+int RateExploitToBlindness__FP9SCreatureP9SCreatureb(void*, void*, bool);
+#define SBC_EE94C RateExploitToBlindness__FP9SCreatureP9SCreatureb
 int RateExploitToRecover__FP9SCreature(void*);
 #define SBC_EECE8 RateExploitToRecover__FP9SCreature
 int fn_2_F0964(void*, int, void*, bool);

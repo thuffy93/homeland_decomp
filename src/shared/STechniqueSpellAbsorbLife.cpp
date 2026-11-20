@@ -12,13 +12,6 @@ public:
     int Rate(SCreature* owner, bool flag);
 };
 
-// Asks the target and frees the phenomenon.
-static inline int WouldReceiveOnce(SCreature* target, SCreature* owner, int id, Phenomenon* p, u8 flag) {
-    int result = target->WouldReceive(owner, id, p, flag ? 1 : 0);
-    delete p;
-    return result;
-}
-
 STechniqueSpellAbsorbLife::STechniqueSpellAbsorbLife(TechniqueParam& param) : STechnique(param) {}
 
 void STechniqueSpellAbsorbLife::Execute(SCreature* owner, s16* time) {

@@ -36,13 +36,6 @@ static const SpellPowerEntry sPower[6] = {
     {0xF1, {0x46, 0x32, 0x14}},
 };
 
-// Asks the target and frees the phenomenon.
-static inline int WouldReceiveOnce(SCreature* target, SCreature* owner, int id, Phenomenon* p, u8 flag) {
-    int result = target->WouldReceive(owner, id, p, flag ? 1 : 0);
-    delete p;
-    return result;
-}
-
 STechniqueSpellFire::STechniqueSpellFire(TechniqueParam& param) : STechnique(param) {}
 
 void STechniqueSpellFire::Execute(SCreature* owner, s16* time) {
