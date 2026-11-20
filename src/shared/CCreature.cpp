@@ -1153,3 +1153,134 @@ void CCreature::VBC() {
     while (true) {
     }
 }
+
+f32 GetDirAngle(s8 dir); // (main.dol)
+
+// Builds the model at the creature (mode 2 keeps its facing).
+void CCreature::InitModel(int model, int mode) {
+    if (!mModel) {
+        while (true) {
+        }
+    }
+    Vec3 pos;
+    pos.x = mPos.x;
+    pos.y = 0.0f;
+    pos.z = mPos.y;
+    f32 angle;
+    if (mode == 2) {
+        angle = mFacing;
+    } else {
+        angle = GetDirAngle(0);
+    }
+    if (!mModel->Setup(model, &pos, mode, angle)) {
+        while (true) {
+        }
+    }
+}
+
+extern const f32 lbl_3_rodata_24320; // the bobbing speeds (placeholders)
+extern const f32 lbl_3_rodata_24324;
+extern const f32 lbl_3_rodata_24328;
+extern const f32 lbl_3_rodata_2432C;
+
+// Per frame: the model follows the creature, the label and balloon its
+// head; the bobbing and the shaking run on.
+void CCreature::UpdateModel() {
+    if (mModel) {
+        Vec3 p = GetPosition();
+        if (mDodgeFree) {
+            mModel->SetPosition(&p);
+        }
+        if (mTurnFree) {
+            mModel->SetAngle(mFacing2E8);
+        }
+        mModel->V14();
+        *(Vec3*)&mFloatText = p;
+        *(Vec3*)((u8*)GetBalloon() + 0x18) = p;
+        Vec3 head;
+        mModel->HeadPosition(&head);
+        p = head;
+        *(Vec3*)((u8*)GetBalloon() + 0x4) = p;
+    }
+    s8 flags = mFlags21;
+    if ((flags & 2) && (flags & 4)) {
+        CF(f32, 0x2F4) += (mFlags21 & 8) ? lbl_3_rodata_24320 : lbl_3_rodata_24324;
+    }
+    if (CF(int, 0x350) != 0) {
+        f32 a = CF(f32, 0x35C) + lbl_3_rodata_24328 / CF(f32, 0x354);
+        while (a < 0.0f) {
+            a += lbl_3_rodata_2432C;
+        }
+        while (a > lbl_3_rodata_2432C) {
+            a -= lbl_3_rodata_2432C;
+        }
+        CF(f32, 0x35C) = a;
+        if (CF(s16, 0x360) >= 0) {
+            s16 left = CF(s16, 0x360) - 1;
+            CF(s16, 0x360) = left;
+            if (left <= 0) {
+                CF(int, 0x350) = 0;
+            }
+        }
+    }
+}
+
+// Plays an animation on the creature's model.
+void CreatureEffect(CCreature* c, int a, int b, int d, int e, int f, int g) {
+    c->mModel->PlayAnim(b, a, d, e, f, g);
+}
+
+void CCreature::StopMotionEffect() {
+    if (mModel) {
+        mModel->ClearFlag69();
+    }
+}
+
+class MotionStateCCWarpOut : public MotionStateCCreature {
+public:
+    MotionStateCCWarpOut(int motion);
+    u8 unk4[0x14];
+};
+class MotionStateCCCycloneOut : public MotionStateCCreature {
+public:
+    MotionStateCCCycloneOut();
+    u8 unk4[0x10];
+};
+class MotionStateCCHoleOut : public MotionStateCCreature {
+public:
+    MotionStateCCHoleOut(int motion);
+    u8 unk4[0x14];
+};
+class MotionStateCCGetouted : public MotionStateCCreature {
+public:
+    MotionStateCCGetouted(int motion);
+    u8 unk4[0x1C];
+};
+extern "C" u8 fn_3_2469C(CCreature* c);
+
+// Leaving by a kind of exit: warp, cyclone, hole, or thrown out.
+extern "C" void fn_3_21A24(CCreature* c, int kind) {
+    switch (kind) {
+    case 1:
+    case 6:
+        c->ChangeMotion(new (c) MotionStateCCWarpOut(0xFF));
+        break;
+    case 2:
+        if (fn_3_2469C(c)) {
+            c->ChangeMotion(new (c) MotionStateCCWarpOut(8));
+        } else {
+            c->ChangeMotion(new (c) MotionStateCCWarpOut(0xFF));
+        }
+        break;
+    case 3:
+        c->ChangeMotion(new (c) MotionStateCCCycloneOut);
+        break;
+    case 4:
+    case 5:
+        c->ChangeMotion(new (c) MotionStateCCHoleOut(0xFF));
+        break;
+    case 8:
+        c->ChangeMotion(new (c) MotionStateCCGetouted(5));
+        break;
+    }
+}
