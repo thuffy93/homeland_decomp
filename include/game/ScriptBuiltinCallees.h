@@ -66,11 +66,9 @@ void* __ct__11ObjectRangeFP6Camera(void*, void*);
 #define SBC_B914 __ct__11ObjectRangeFP6Camera
 int Next__11ObjectRangeFv(void*);
 #define SBC_B954 Next__11ObjectRangeFv
-u16 HostBD80__FPv(void);
-#define SBC_BD80 HostBD80__FPv
 int HostBE88__FPUsiUsUs(int, u16, int, int);
 #define SBC_BE88 HostBE88__FPUsiUsUs
-s16 fn_4_ADDC(int);
+s16 fn_4_ADDC(int, int);
 #define SBC_C21C fn_4_ADDC
 #ifdef SBD_DECLARE
 extern int lbl_4_data_BC78;
@@ -90,8 +88,6 @@ int Write__16PhenomenonResultFP9MsgWriter(void*, void*);
 #define SBC_D62C Write__16PhenomenonResultFP9MsgWriter
 u8 IsActionLocked__Fi(int);
 #define SBC_10EDC IsActionLocked__Fi
-int fn_4_C3B8(void);
-#define SBC_10F0C fn_4_C3B8
 u8 fn_4_C44C(int, u16);
 #define SBC_10FA0 fn_4_C44C
 u8 IsTechniqueBlocked__FP10SConditionUl(void*, u32);
@@ -100,19 +96,15 @@ int fn_4_C7C8(void*, int);
 #define SBC_11368 fn_4_C7C8
 int fn_4_C800(void*, int, int);
 #define SBC_113A0 fn_4_C800
-int ConditionClear__FP10SConditioni(int);
-#define SBC_11414 ConditionClear__FP10SConditioni
 u8 fn_4_F440(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 fn_4_F440
 int fn_4_FBB4(void*, void*, f32);
 #define SBC_14A84 fn_4_FBB4
-u8 fn_4_11584(u16, f32*);
-#define SBC_16D20 fn_4_11584
 u8 fn_4_116A0(u16, f32*, int*);
 #define SBC_16E3C fn_4_116A0
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
-u8 fn_4_129E0(u16, int*);
+u8 fn_4_129E0(int, u16, int*);
 #define SBC_18240 fn_4_129E0
 int GetMaxHp__9CCreatureFv(int);
 #define SBC_1D714 GetMaxHp__9CCreatureFv
@@ -194,10 +186,10 @@ int fn_4_132C0(int);
 #define SBC_A0258 fn_4_132C0
 int fn_4_132D4(int);
 #define SBC_A026C fn_4_132D4
-int HostA047C__Fv(void);
-#define SBC_A047C HostA047C__Fv
-int HostA049C__Fv(void);
-#define SBC_A049C HostA049C__Fv
+int HostA047C__Fi(void);
+#define SBC_A047C HostA047C__Fi
+int HostA049C__Fi(void);
+#define SBC_A049C HostA049C__Fi
 int HostSay__FPCcbi(int, bool, int);
 #define SBC_A07F0 HostSay__FPCcbi
 int fn_4_138F8(int, int, int);
@@ -216,11 +208,7 @@ int fn_4_13D00(int, int);
 #define SBC_A0B54 fn_4_13D00
 int fn_4_13D34(int, int);
 #define SBC_A0B58 fn_4_13D34
-int fn_4_13D38(int);
-#define SBC_A0BD8 fn_4_13D38
-int fn_4_13D98(void);
-#define SBC_A0C2C fn_4_13D98
-int fn_4_13DF8(void);
+int fn_4_13DF8(int);
 #define SBC_A0C80 fn_4_13DF8
 int HostSendEscaped__FP7SPlayer(int);
 #define SBC_A31D0 HostSendEscaped__FP7SPlayer
@@ -250,8 +238,6 @@ u8 fn_4_1A048(void*, f32*, f32*, void*, int);
 #define SBC_A991C fn_4_1A048
 int fn_4_1A4CC(int, u16, u8);
 #define SBC_A9DA0 fn_4_1A4CC
-int fn_4_1AB0C(u8);
-#define SBC_AA384 fn_4_1AB0C
 int fn_4_1ABD8(int, u8);
 #define SBC_AA438 fn_4_1ABD8
 int fn_4_1AE50(int, int);
@@ -272,7 +258,7 @@ int fn_4_1B60C(int, int);
 #define SBC_AAE54 fn_4_1B60C
 int fn_4_1B750(int);
 #define SBC_AAF98 fn_4_1B750
-int fn_4_1C530(void);
+int fn_4_1C530(int);
 #define SBC_ABCEC fn_4_1C530
 int Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature(void*, void*, void*, void*);
 #define SBC_ABF94 Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature
@@ -280,9 +266,9 @@ int Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature(void*, void*
 extern int gTechniqueChoice;
 #endif
 #define SBD_AC0C4 gTechniqueChoice
-int fn_4_1DA3C(u32);
+int fn_4_1DA3C(int, u32);
 #define SBC_AD178 fn_4_1DA3C
-int fn_4_1DAE8(u32);
+int fn_4_1DAE8(int, u32);
 #define SBC_AD20C fn_4_1DAE8
 int fn_4_1E52C(int, u16);
 #define SBC_ADBB8 fn_4_1E52C
@@ -358,8 +344,6 @@ int fn_4_22B1C(int, int, int);
 #define SBC_B1BA4 fn_4_22B1C
 int fn_4_22C40(void*);
 #define SBC_B1CC8 fn_4_22C40
-int CallMethod__9SCreatureFPCcii(void*, s8*, int, int);
-#define SBC_B1DC0 CallMethod__9SCreatureFPCcii
 int fn_4_22DE4(void*);
 #define SBC_B1E6C fn_4_22DE4
 int fn_4_22E44(int, int, f32);
@@ -428,7 +412,7 @@ int fn_4_32C08(int, int, int);
 #define SBC_C0D6C fn_4_32C08
 int PlayerIsActive__FPvi(int, int);
 #define SBC_C0DE8 PlayerIsActive__FPvi
-int fn_4_32CBC(void);
+int fn_4_32CBC(int);
 #define SBC_C0E20 fn_4_32CBC
 int PlayerRefresh__FPv(int);
 #define SBC_C1154 PlayerRefresh__FPv
@@ -450,8 +434,6 @@ int fn_4_3AB9C(void*);
 #define SBC_C7B00 fn_4_3AB9C
 int fn_4_3AC18(void*);
 #define SBC_C7B7C fn_4_3AC18
-s8* PlayerFlagsC9BB4__Fv(void);
-#define SBC_C9BB4 PlayerFlagsC9BB4__Fv
 int Set__5SlotAFPv(void*, void*);
 #define SBC_CB23C Set__5SlotAFPv
 int Get__5SlotAFv(void*);
@@ -506,8 +488,6 @@ int fn_4_875CC(void*, void*, bool);
 #define SBC_F41D8 fn_4_875CC
 int fn_4_87FE0(int, int);
 #define SBC_F4BEC fn_4_87FE0
-int GiftPrepare__FP9SCreature(void);
-#define SBC_F526C GiftPrepare__FP9SCreature
 int fn_4_88E0C(void*, int, void*, bool);
 #define SBC_F5A18 fn_4_88E0C
 int RateSentinelBeam__FP9SCreatureP9SCreatureb(void*, void*, bool);
@@ -612,8 +592,6 @@ int fn_4_5BAEC(int, int, int, f32);
 #define SBC_104FA4 fn_4_5BAEC
 int fn_4_5BBB4(int, int, int);
 #define SBC_105048 fn_4_5BBB4
-int fn_4_5BC50(int, int, f32);
-#define SBC_1050CC fn_4_5BC50
 int fn_4_5BD18(int, int, int);
 #define SBC_105170 fn_4_5BD18
 int fn_4_5BDB4(int, f32);
@@ -694,11 +672,9 @@ int fn_4_74CC0(int, int);
 #define SBC_110A94 fn_4_74CC0
 int BagCall110B48__FP4SBagi(int, int);
 #define SBC_110B48 BagCall110B48__FP4SBagi
-u32 BagHasRoom__FP4SBag(void);
-#define SBC_110CE0 BagHasRoom__FP4SBag
-int fn_4_95184(void);
+int fn_4_95184(int);
 #define SBC_115658 fn_4_95184
-int fn_4_952D4(void);
+int fn_4_952D4(int);
 #define SBC_115898 fn_4_952D4
 int fn_4_A9C98(void*, int, u8, int);
 #define SBC_115D70 fn_4_A9C98
@@ -760,8 +736,6 @@ int ScriptObjStart__FP9ScriptObj(void*);
 #define SBC_11AD3C ScriptObjStart__FP9ScriptObj
 int ScriptObjStop__FP9ScriptObj(void*);
 #define SBC_11CE28 ScriptObjStop__FP9ScriptObj
-int GetScriptSlot__FP12ScriptObjecti(void*, int);
-#define SBC_11E80C GetScriptSlot__FP12ScriptObjecti
 int WorldLookup__FPv(int);
 #define SBC_11EA74 WorldLookup__FPv
 int ScriptNameId__FPCc(int);
@@ -1440,10 +1414,10 @@ void fn_4_CDF04(void);
 #define SBC_139880 fn_4_CDF04
 int fn_4_CDF70(void);
 #define SBC_1398EC fn_4_CDF70
-void fn_4_CDFAC(int);
-#define SBC_139928 fn_4_CDFAC
-void fn_4_CE068(int);
-#define SBC_1399CC fn_4_CE068
+void World139928__Fi(int);
+#define SBC_139928 World139928__Fi
+void World1399CC__Fi(int);
+#define SBC_1399CC World1399CC__Fi
 void fn_4_CE124(int);
 #define SBC_139A70 fn_4_CE124
 void World139AE0__Fi(int);
@@ -1452,12 +1426,12 @@ int fn_4_CE1D0(void);
 #define SBC_139B1C fn_4_CE1D0
 int World139B44__Fi(void*);
 #define SBC_139B44 World139B44__Fi
-void fn_4_CE248(int, int);
-#define SBC_139B94 fn_4_CE248
+void World139B94__Fiii(int, int);
+#define SBC_139B94 World139B94__Fiii
 void World139C50__Fv(void);
 #define SBC_139C50 World139C50__Fv
-void fn_4_CE39C(int, int, int);
-#define SBC_139CB8 fn_4_CE39C
+void World139CB8__FUciii(int, int, int);
+#define SBC_139CB8 World139CB8__FUciii
 void World139D80__Fi(int);
 #define SBC_139D80 World139D80__Fi
 void World139E0C__Fv(void);
@@ -1466,18 +1440,18 @@ void World139E98__Fi(int);
 #define SBC_139E98 World139E98__Fi
 void World139ED4__Fv(void);
 #define SBC_139ED4 World139ED4__Fv
-void fn_4_CE684(int, int, int, int, int, int, int, f32, int);
-#define SBC_139F34 fn_4_CE684
+void World139F34__FiiUlUcUcUcUcif(int, int, int, int, int, int, int, f32, int);
+#define SBC_139F34 World139F34__FiiUlUcUcUcUcif
 void World13A0A8__Fv(void);
 #define SBC_13A0A8 World13A0A8__Fv
 void World13A0D0__Fv(void);
 #define SBC_13A0D0 World13A0D0__Fv
 void World13A0F8__Fv(void);
 #define SBC_13A0F8 World13A0F8__Fv
-void fn_4_CE8F0(int);
-#define SBC_13A11C fn_4_CE8F0
-void fn_4_CE92C(int);
-#define SBC_13A158 fn_4_CE92C
+void World13A11C__FUl(int);
+#define SBC_13A11C World13A11C__FUl
+void World13A158__FUl(int);
+#define SBC_13A158 World13A158__FUl
 void World13A194__Fi(int);
 #define SBC_13A194 World13A194__Fi
 void World13A1D0__Fi(int);
@@ -1496,12 +1470,12 @@ void fn_4_CEB0C(f32, int, f32, f32);
 #define SBC_13A338 fn_4_CEB0C
 void fn_4_CEB70(f32, int, f32, f32);
 #define SBC_13A39C fn_4_CEB70
-void fn_4_CEC04(f32, int, int);
-#define SBC_13A430 fn_4_CEC04
+void World13A430__FsUsf(f32, int, int);
+#define SBC_13A430 World13A430__FsUsf
 void fn_4_CEC84(f32, int, f32, f32);
 #define SBC_13A4B0 fn_4_CEC84
-void fn_4_CED18(f32, int, int);
-#define SBC_13A544 fn_4_CED18
+void World13A544__FsUsf(f32, int, int);
+#define SBC_13A544 World13A544__FsUsf
 void World13A5C4__Fv(void);
 #define SBC_13A5C4 World13A5C4__Fv
 void World13A624__Fifff(int, f32, f32, f32);
@@ -1514,10 +1488,10 @@ void World13A7E4__Ffff(f32, f32, f32);
 #define SBC_13A7E4 World13A7E4__Ffff
 void World13A83C__Fii(int, int);
 #define SBC_13A83C World13A83C__Fii
-void fn_4_CF0C0(f32, f32, int);
-#define SBC_13A8A4 fn_4_CF0C0
-void fn_4_CF1D4(f32, f32, int);
-#define SBC_13A988 fn_4_CF1D4
+void World13A8A4__Fiff(f32, f32, int);
+#define SBC_13A8A4 World13A8A4__Fiff
+void World13A988__Fiff(f32, f32, int);
+#define SBC_13A988 World13A988__Fiff
 void World13AA6C__Fv(void);
 #define SBC_13AA6C World13AA6C__Fv
 void World13AAD4__Ff(f32);
@@ -1582,8 +1556,8 @@ int World13B68C__Fi(void*);
 #define SBC_13B68C World13B68C__Fi
 int fn_4_D0050(int, void*);
 #define SBC_13B6F0 fn_4_D0050
-int fn_4_D0220(int);
-#define SBC_13B8C0 fn_4_D0220
+int World13B8C0__Fi(int);
+#define SBC_13B8C0 World13B8C0__Fi
 int fn_4_D0278(int);
 #define SBC_13B918 fn_4_D0278
 int fn_4_D02EC(int);
@@ -1722,8 +1696,8 @@ int Host13D5F4__Fv(void);
 #define SBC_13D5F4 Host13D5F4__Fv
 int fn_4_D2084(void);
 #define SBC_13D628 fn_4_D2084
-void Host13D638__Fv(int);
-#define SBC_13D638 Host13D638__Fv
+void Host13D638__Fi(int);
+#define SBC_13D638 Host13D638__Fi
 void Host13D658__Fii(int, int);
 #define SBC_13D658 Host13D658__Fii
 void fn_4_D20D8(int, int, int);
@@ -1854,8 +1828,8 @@ int Host13EAB4__Fi(int);
 #define SBC_13EAB4 Host13EAB4__Fi
 void Host13EAF8__Fi(int);
 #define SBC_13EAF8 Host13EAF8__Fi
-int Host13EB34__Fv(int);
-#define SBC_13EB34 Host13EB34__Fv
+int Host13EB34__Fi(int);
+#define SBC_13EB34 Host13EB34__Fi
 void fn_4_D362C(void*, int);
 #define SBC_13EB54 fn_4_D362C
 const char* Host13EC84__Fiiiiii(int, int, int, const char*, const char*);
@@ -2500,8 +2474,8 @@ void fn_4_DB1F4(void*, int);
 #define SBC_146CA4 fn_4_DB1F4
 void fn_4_DB240(int);
 #define SBC_146CF0 fn_4_DB240
-void Host146D3C__Fv(int);
-#define SBC_146D3C Host146D3C__Fv
+void Host146D3C__Fi(int);
+#define SBC_146D3C Host146D3C__Fi
 void Host146D5C__Fv(void);
 #define SBC_146D5C Host146D5C__Fv
 void Host146D7C__FPv(void*);
@@ -2607,7 +2581,7 @@ int Key__15TechniqueChoiceFi(void*, int);
 int TechniqueChoiceNop__Fv(void);
 #define SBC_14A7E4 TechniqueChoiceNop__Fv
 #ifdef SBD_DECLARE
-int fn_80006A3C(void);
+int fn_80006A3C(int);
 #endif
 #define SBC_80006A3C fn_80006A3C
 #ifdef SBD_DECLARE
@@ -2815,11 +2789,9 @@ void* __ct__11ObjectRangeFP6Camera(void*, void*);
 #define SBC_B914 __ct__11ObjectRangeFP6Camera
 int Next__11ObjectRangeFv(void*);
 #define SBC_B954 Next__11ObjectRangeFv
-u16 HostBD80__FPv(void);
-#define SBC_BD80 HostBD80__FPv
 int HostBE88__FPUsiUsUs(int, u16, int, int);
 #define SBC_BE88 HostBE88__FPUsiUsUs
-s16 fn_2_C21C(int);
+s16 fn_2_C21C(int, int);
 #define SBC_C21C fn_2_C21C
 #ifdef SBD_DECLARE
 extern int gModelInfo;
@@ -2839,8 +2811,6 @@ int Write__16PhenomenonResultFP9MsgWriter(void*, void*);
 #define SBC_D62C Write__16PhenomenonResultFP9MsgWriter
 u8 IsActionLocked__Fi(int);
 #define SBC_10EDC IsActionLocked__Fi
-int fn_2_10F0C(void);
-#define SBC_10F0C fn_2_10F0C
 u8 fn_2_10FA0(int, u16);
 #define SBC_10FA0 fn_2_10FA0
 u8 IsTechniqueBlocked__FP10SConditionUl(void*, u32);
@@ -2849,19 +2819,15 @@ int Find__18CreatureConditionsFi(void*, int);
 #define SBC_11368 Find__18CreatureConditionsFi
 int fn_2_113A0(void*, int, int);
 #define SBC_113A0 fn_2_113A0
-int ConditionClear__FP10SConditioni(int);
-#define SBC_11414 ConditionClear__FP10SConditioni
 u8 fn_2_14310(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 fn_2_14310
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
 #define SBC_14A84 GroundY__11CameraFieldFPC4Vec3f
-u8 fn_2_16D20(u16, f32*);
-#define SBC_16D20 fn_2_16D20
 u8 fn_2_16E3C(u16, f32*, int*);
 #define SBC_16E3C fn_2_16E3C
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
-u8 fn_2_18240(u16, int*);
+u8 fn_2_18240(int, u16, int*);
 #define SBC_18240 fn_2_18240
 int GetMaxHp__9CCreatureFv(int);
 #define SBC_1D714 GetMaxHp__9CCreatureFv
@@ -2943,10 +2909,10 @@ int fn_2_A0258(int);
 #define SBC_A0258 fn_2_A0258
 int fn_2_A026C(int);
 #define SBC_A026C fn_2_A026C
-int HostA047C__Fv(void);
-#define SBC_A047C HostA047C__Fv
-int HostA049C__Fv(void);
-#define SBC_A049C HostA049C__Fv
+int HostA047C__Fi(void);
+#define SBC_A047C HostA047C__Fi
+int HostA049C__Fi(void);
+#define SBC_A049C HostA049C__Fi
 int HostSay__FPCcbi(int, bool, int);
 #define SBC_A07F0 HostSay__FPCcbi
 int fn_2_A0888(int, int, int);
@@ -2965,11 +2931,7 @@ int fn_2_A0B54(int, int);
 #define SBC_A0B54 fn_2_A0B54
 int fn_2_A0B58(int, int);
 #define SBC_A0B58 fn_2_A0B58
-int fn_2_A0BD8(int);
-#define SBC_A0BD8 fn_2_A0BD8
-int fn_2_A0C2C(void);
-#define SBC_A0C2C fn_2_A0C2C
-int fn_2_A0C80(void);
+int fn_2_A0C80(int);
 #define SBC_A0C80 fn_2_A0C80
 int HostSendEscaped__FP7SPlayer(int);
 #define SBC_A31D0 HostSendEscaped__FP7SPlayer
@@ -2999,8 +2961,6 @@ u8 fn_2_A991C(void*, f32*, f32*, void*, int);
 #define SBC_A991C fn_2_A991C
 int fn_2_A9DA0(int, u16, u8);
 #define SBC_A9DA0 fn_2_A9DA0
-int fn_2_AA384(u8);
-#define SBC_AA384 fn_2_AA384
 int fn_2_AA438(int, u8);
 #define SBC_AA438 fn_2_AA438
 int fn_2_AA698(int, int);
@@ -3021,7 +2981,7 @@ int fn_2_AAE54(int, int);
 #define SBC_AAE54 fn_2_AAE54
 int fn_2_AAF98(int);
 #define SBC_AAF98 fn_2_AAF98
-int fn_2_ABCEC(void);
+int fn_2_ABCEC(int);
 #define SBC_ABCEC fn_2_ABCEC
 int Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature(void*, void*, void*, void*);
 #define SBC_ABF94 Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature
@@ -3029,9 +2989,9 @@ int Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature(void*, void*
 extern int gTechniqueChoice;
 #endif
 #define SBD_AC0C4 gTechniqueChoice
-int fn_2_AD178(u32);
+int fn_2_AD178(int, u32);
 #define SBC_AD178 fn_2_AD178
-int fn_2_AD20C(u32);
+int fn_2_AD20C(int, u32);
 #define SBC_AD20C fn_2_AD20C
 int fn_2_ADBB8(int, u16);
 #define SBC_ADBB8 fn_2_ADBB8
@@ -3107,8 +3067,6 @@ int fn_2_B1BA4(int, int, int);
 #define SBC_B1BA4 fn_2_B1BA4
 int fn_2_B1CC8(void*);
 #define SBC_B1CC8 fn_2_B1CC8
-int CallMethod__9SCreatureFPCcii(void*, s8*, int, int);
-#define SBC_B1DC0 CallMethod__9SCreatureFPCcii
 int fn_2_B1E6C(void*);
 #define SBC_B1E6C fn_2_B1E6C
 int fn_2_B1ECC(int, int, f32);
@@ -3177,7 +3135,7 @@ int fn_2_C0D6C(int, int, int);
 #define SBC_C0D6C fn_2_C0D6C
 int PlayerIsActive__FPvi(int, int);
 #define SBC_C0DE8 PlayerIsActive__FPvi
-int fn_2_C0E20(void);
+int fn_2_C0E20(int);
 #define SBC_C0E20 fn_2_C0E20
 int PlayerRefresh__FPv(int);
 #define SBC_C1154 PlayerRefresh__FPv
@@ -3199,8 +3157,6 @@ int fn_2_C7B00(void*);
 #define SBC_C7B00 fn_2_C7B00
 int fn_2_C7B7C(void*);
 #define SBC_C7B7C fn_2_C7B7C
-s8* PlayerFlagsC9BB4__Fv(void);
-#define SBC_C9BB4 PlayerFlagsC9BB4__Fv
 int Set__5SlotAFPv(void*, void*);
 #define SBC_CB23C Set__5SlotAFPv
 int Get__5SlotAFv(void*);
@@ -3255,8 +3211,6 @@ int fn_2_F41D8(void*, void*, bool);
 #define SBC_F41D8 fn_2_F41D8
 int fn_2_F4BEC(int, int);
 #define SBC_F4BEC fn_2_F4BEC
-int GiftPrepare__FP9SCreature(void);
-#define SBC_F526C GiftPrepare__FP9SCreature
 int fn_2_F5A18(void*, int, void*, bool);
 #define SBC_F5A18 fn_2_F5A18
 int RateSentinelBeam__FP9SCreatureP9SCreatureb(void*, void*, bool);
@@ -3361,8 +3315,6 @@ int fn_2_104FA4(int, int, int, f32);
 #define SBC_104FA4 fn_2_104FA4
 int fn_2_105048(int, int, int);
 #define SBC_105048 fn_2_105048
-int fn_2_1050CC(int, int, f32);
-#define SBC_1050CC fn_2_1050CC
 int fn_2_105170(int, int, int);
 #define SBC_105170 fn_2_105170
 int fn_2_1051F4(int, f32);
@@ -3443,11 +3395,9 @@ int fn_2_110A94(int, int);
 #define SBC_110A94 fn_2_110A94
 int BagCall110B48__FP4SBagi(int, int);
 #define SBC_110B48 BagCall110B48__FP4SBagi
-u32 BagHasRoom__FP4SBag(void);
-#define SBC_110CE0 BagHasRoom__FP4SBag
-int fn_2_115658(void);
+int fn_2_115658(int);
 #define SBC_115658 fn_2_115658
-int fn_2_115898(void);
+int fn_2_115898(int);
 #define SBC_115898 fn_2_115898
 int fn_2_115D70(void*, int, u8, int);
 #define SBC_115D70 fn_2_115D70
@@ -3509,8 +3459,6 @@ int ScriptObjStart__FP9ScriptObj(void*);
 #define SBC_11AD3C ScriptObjStart__FP9ScriptObj
 int ScriptObjStop__FP9ScriptObj(void*);
 #define SBC_11CE28 ScriptObjStop__FP9ScriptObj
-int GetScriptSlot__FP12ScriptObjecti(void*, int);
-#define SBC_11E80C GetScriptSlot__FP12ScriptObjecti
 int WorldLookup__FPv(int);
 #define SBC_11EA74 WorldLookup__FPv
 int ScriptNameId__FPCc(int);
@@ -4189,10 +4137,10 @@ void fn_2_139880(void);
 #define SBC_139880 fn_2_139880
 int fn_2_1398EC(void);
 #define SBC_1398EC fn_2_1398EC
-void fn_2_139928(int);
-#define SBC_139928 fn_2_139928
-void fn_2_1399CC(int);
-#define SBC_1399CC fn_2_1399CC
+void World139928__Fi(int);
+#define SBC_139928 World139928__Fi
+void World1399CC__Fi(int);
+#define SBC_1399CC World1399CC__Fi
 void fn_2_139A70(int);
 #define SBC_139A70 fn_2_139A70
 void World139AE0__Fi(int);
@@ -4201,12 +4149,12 @@ int fn_2_139B1C(void);
 #define SBC_139B1C fn_2_139B1C
 int World139B44__Fi(void*);
 #define SBC_139B44 World139B44__Fi
-void fn_2_139B94(int, int);
-#define SBC_139B94 fn_2_139B94
+void World139B94__Fiii(int, int);
+#define SBC_139B94 World139B94__Fiii
 void World139C50__Fv(void);
 #define SBC_139C50 World139C50__Fv
-void fn_2_139CB8(int, int, int);
-#define SBC_139CB8 fn_2_139CB8
+void World139CB8__FUciii(int, int, int);
+#define SBC_139CB8 World139CB8__FUciii
 void World139D80__Fi(int);
 #define SBC_139D80 World139D80__Fi
 void World139E0C__Fv(void);
@@ -4215,18 +4163,18 @@ void World139E98__Fi(int);
 #define SBC_139E98 World139E98__Fi
 void World139ED4__Fv(void);
 #define SBC_139ED4 World139ED4__Fv
-void fn_2_139F34(int, int, int, int, int, int, int, f32, int);
-#define SBC_139F34 fn_2_139F34
+void World139F34__FiiUlUcUcUcUcif(int, int, int, int, int, int, int, f32, int);
+#define SBC_139F34 World139F34__FiiUlUcUcUcUcif
 void World13A0A8__Fv(void);
 #define SBC_13A0A8 World13A0A8__Fv
 void World13A0D0__Fv(void);
 #define SBC_13A0D0 World13A0D0__Fv
 void World13A0F8__Fv(void);
 #define SBC_13A0F8 World13A0F8__Fv
-void fn_2_13A11C(int);
-#define SBC_13A11C fn_2_13A11C
-void fn_2_13A158(int);
-#define SBC_13A158 fn_2_13A158
+void World13A11C__FUl(int);
+#define SBC_13A11C World13A11C__FUl
+void World13A158__FUl(int);
+#define SBC_13A158 World13A158__FUl
 void World13A194__Fi(int);
 #define SBC_13A194 World13A194__Fi
 void World13A1D0__Fi(int);
@@ -4245,12 +4193,12 @@ void fn_2_13A338(f32, int, f32, f32);
 #define SBC_13A338 fn_2_13A338
 void fn_2_13A39C(f32, int, f32, f32);
 #define SBC_13A39C fn_2_13A39C
-void fn_2_13A430(f32, int, int);
-#define SBC_13A430 fn_2_13A430
+void World13A430__FsUsf(f32, int, int);
+#define SBC_13A430 World13A430__FsUsf
 void fn_2_13A4B0(f32, int, f32, f32);
 #define SBC_13A4B0 fn_2_13A4B0
-void fn_2_13A544(f32, int, int);
-#define SBC_13A544 fn_2_13A544
+void World13A544__FsUsf(f32, int, int);
+#define SBC_13A544 World13A544__FsUsf
 void World13A5C4__Fv(void);
 #define SBC_13A5C4 World13A5C4__Fv
 void World13A624__Fifff(int, f32, f32, f32);
@@ -4263,10 +4211,10 @@ void World13A7E4__Ffff(f32, f32, f32);
 #define SBC_13A7E4 World13A7E4__Ffff
 void World13A83C__Fii(int, int);
 #define SBC_13A83C World13A83C__Fii
-void fn_2_13A8A4(f32, f32, int);
-#define SBC_13A8A4 fn_2_13A8A4
-void fn_2_13A988(f32, f32, int);
-#define SBC_13A988 fn_2_13A988
+void World13A8A4__Fiff(f32, f32, int);
+#define SBC_13A8A4 World13A8A4__Fiff
+void World13A988__Fiff(f32, f32, int);
+#define SBC_13A988 World13A988__Fiff
 void World13AA6C__Fv(void);
 #define SBC_13AA6C World13AA6C__Fv
 void World13AAD4__Ff(f32);
@@ -4331,8 +4279,8 @@ int World13B68C__Fi(void*);
 #define SBC_13B68C World13B68C__Fi
 int fn_2_13B6F0(int, void*);
 #define SBC_13B6F0 fn_2_13B6F0
-int fn_2_13B8C0(int);
-#define SBC_13B8C0 fn_2_13B8C0
+int World13B8C0__Fi(int);
+#define SBC_13B8C0 World13B8C0__Fi
 int fn_2_13B918(int);
 #define SBC_13B918 fn_2_13B918
 int fn_2_13B98C(int);
@@ -4471,8 +4419,8 @@ int Host13D5F4__Fv(void);
 #define SBC_13D5F4 Host13D5F4__Fv
 int fn_2_13D628(void);
 #define SBC_13D628 fn_2_13D628
-void Host13D638__Fv(int);
-#define SBC_13D638 Host13D638__Fv
+void Host13D638__Fi(int);
+#define SBC_13D638 Host13D638__Fi
 void Host13D658__Fii(int, int);
 #define SBC_13D658 Host13D658__Fii
 void fn_2_13D67C(int, int, int);
@@ -4603,8 +4551,8 @@ int Host13EAB4__Fi(int);
 #define SBC_13EAB4 Host13EAB4__Fi
 void Host13EAF8__Fi(int);
 #define SBC_13EAF8 Host13EAF8__Fi
-int Host13EB34__Fv(int);
-#define SBC_13EB34 Host13EB34__Fv
+int Host13EB34__Fi(int);
+#define SBC_13EB34 Host13EB34__Fi
 void fn_2_13EB54(void*, int);
 #define SBC_13EB54 fn_2_13EB54
 const char* Host13EC84__Fiiiiii(int, int, int, const char*, const char*);
@@ -5249,8 +5197,8 @@ void fn_2_146CA4(void*, int);
 #define SBC_146CA4 fn_2_146CA4
 void fn_2_146CF0(int);
 #define SBC_146CF0 fn_2_146CF0
-void Host146D3C__Fv(int);
-#define SBC_146D3C Host146D3C__Fv
+void Host146D3C__Fi(int);
+#define SBC_146D3C Host146D3C__Fi
 void Host146D5C__Fv(void);
 #define SBC_146D5C Host146D5C__Fv
 void Host146D7C__FPv(void*);
@@ -5356,7 +5304,7 @@ int Key__15TechniqueChoiceFi(void*, int);
 int TechniqueChoiceNop__Fv(void);
 #define SBC_14A7E4 TechniqueChoiceNop__Fv
 #ifdef SBD_DECLARE
-int fn_80006A3C(void);
+int fn_80006A3C(int);
 #endif
 #define SBC_80006A3C fn_80006A3C
 #ifdef SBD_DECLARE

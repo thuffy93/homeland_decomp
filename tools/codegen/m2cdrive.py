@@ -293,6 +293,7 @@ def transform(text, mod):
 
     body = rewrite(body)
     body = data_subst(body, mod, datas)
+    body = vcalls(body)
     body = re.sub(r'\bthis\b', 'this_', body)
     sig = re.sub(r'\bthis\b', 'this_', sig)
     # the leading block of local declarations: normalize their types
@@ -338,12 +339,68 @@ def draft(fn):
     return f'{sig} {{{body}}}\n'
 
 
+VSTRUCTS = {}  # name -> definition
+
+
+def vcalls(text):
+    """m2c's virtual calls (a function pointer loaded through the vtable)
+    -> calls through generated classes, so MWCC emits real virtual calls."""
+    out = ''
+    pos = 0
+    while True:
+        i = text.find('M2C_FIELD(', pos)
+        if i < 0:
+            break
+        try:
+            args, end = split_args(text, i + len('M2C_FIELD('))
+        except ValueError:
+            break
+        if len(args) != 3 or '(**)(' not in args[1] or end >= len(text) or text[end] != '(':
+            out += text[pos:i + 1]
+            pos = i + 1
+            continue
+        owner = args[0]
+        k = 0
+        m = re.match(r'^\*(.+)$', owner, re.S)
+        if m:
+            obj = m.group(1)
+        else:
+            m = re.match(r'^M2C_FIELD\((.+), void\s*\*\*, (0x[0-9A-Fa-f]+|\d+)\)$', owner, re.S)
+            if not m:
+                out += text[pos:i + 1]
+                pos = i + 1
+                continue
+            obj, k = m.group(1), int(m.group(2), 0)
+        cargs, cend = split_args(text, end + 1)
+        if not cargs or cargs[0].replace(' ', '') != obj.replace(' ', ''):
+            out += text[pos:i + 1]
+            pos = i + 1
+            continue
+        mt = re.match(r'^(.*?)\s*\(\*\*\)\((.*)\)$', args[1].strip(), re.S)
+        off = int(args[2], 0)
+        ret = norm_type(mt.group(1)) if mt.group(1).strip() != 'M2C_UNK' else 'int'
+        ps = [x.strip() for x in mt.group(2).split(',')][1:] if mt.group(2).strip() else []
+        ps = ['int' if 'M2C_UNK' in x else norm_type(x) for x in ps]
+        if any(x == 'void' or '(' in x for x in ps):
+            raise Fail('vcall type')
+        name = f'M2CV_{k:X}_{off:X}_' + '_'.join(re.sub(r'\W', 'p', x) for x in ps) + f'_{re.sub(chr(92) + "W", "p", ret)}'
+        if name not in VSTRUCTS:
+            body = [f'struct {name} {{'] + ([f'    u8 pad[0x{k:X}];'] if k else [])
+            body += [f'    virtual void d{o:X}();' for o in range(8, off, 4)]
+            body.append(f'    virtual {ret} f(' + ', '.join(ps) + ');')
+            VSTRUCTS[name] = '\n'.join(body) + '\n};\n'
+        out += text[pos:i] + f'(({name}*)({obj}))->f(' + ', '.join(cargs[1:]) + ')'
+        pos = cend
+    return out + text[pos:]
+
+
 def write_inc(drafts):
     head = ('// m2c drafts for this unit (tools/codegen/m2cdrive.py); only functions\n'
             '// that match are kept. Placeholder names (alone address).\n'
             '#ifndef M2C_FIELD\n#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))\n#endif\n'
             '#ifndef M2C_BITWISE\n#define M2C_BITWISE(type, expr) ((type)(expr))\n#endif\n'
             '#ifndef M2C_UNK\n#define M2C_UNK int\n#endif\n#ifndef NULL\n#define NULL 0\n#endif\n')
+    head += ''.join(VSTRUCTS[k] for k in sorted(VSTRUCTS))
     INC.write_text(head + '\n' + PRIOR + ('\n' if PRIOR else '') + '\n'.join(d for _, d in drafts))
 
 
@@ -354,6 +411,9 @@ if INC.exists():
     k = t.find('\n\n')
     PRIOR = t[k + 1:].rstrip('\n') + '\n' if k >= 0 and t[k + 1:].strip() else ''
 NPRIOR = len(re.findall(r'^\S.*\) \{', PRIOR, re.M))
+if INC.exists():
+    for m in re.finditer(r'^struct (M2CV_\w+) \{\n.*?^\};\n', INC.read_text(), re.M | re.S):
+        VSTRUCTS[m.group(1)] = m.group(0)
 
 
 def add_rows():

@@ -17,10 +17,10 @@ void HostA0188() {
     SBC_A00F8();
 }
 
-void HostA047C() {
-    SBC_115658();
+void HostA047C(int arg0) {
+    SBC_115658(arg0);
 }
 
-void HostA049C() {
-    SBC_115898();
+void HostA049C(int arg0) {
+    SBC_115898(arg0);
 }

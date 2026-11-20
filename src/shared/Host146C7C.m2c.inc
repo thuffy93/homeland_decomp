@@ -17,8 +17,8 @@ void Host146C7C(int arg0) {
     SBC_A0B58((int)(2), (int)(arg0));
 }
 
-void Host146D3C() {
-    SBC_A0C80();
+void Host146D3C(int arg0) {
+    SBC_A0C80(arg0);
 }
 
 void Host146D5C() {

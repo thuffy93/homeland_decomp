@@ -160,8 +160,8 @@ int Host13D5F4() {
     return (u8)(*(int*)((u8*)SBC_C388C(SBC_11AA24()) + 0x4EC) != 0);
 }
 
-int Host13D638() {
-    return SBC_80006A3C();
+int Host13D638(int p0) {
+    return SBC_80006A3C(p0);
 }
 
 void Host13D658(int p0, int p1) {
@@ -476,8 +476,8 @@ int Host13EAF8(int p0) {
     return SBC_C0D6C(SBC_C388C(SBC_11AA24()), p0, 0);
 }
 
-int Host13EB34() {
-    return SBC_C0E20();
+int Host13EB34(int p0) {
+    return SBC_C0E20(p0);
 }
 
 int Host13ECF8(int p0, int p1, int p2, int p3, int p4, f32 fp0) {
