@@ -122,6 +122,15 @@ public:
     PHENOMENON_DECLARE();
 };
 
+// Does nothing (defined with STechniqueFeatCancel, in the PhenomenonDummy
+// unit). Placeholder names.
+class PhenomenonDummy : public Phenomenon {
+public:
+    PhenomenonDummy() : Phenomenon(0x5A, 0x21) {}
+    virtual int GetId();
+    virtual Phenomenon* Clone() const;
+};
+
 // A plain result: a kind and a value (defined with
 // STechniqueFeatSearchTreasure, in the PhenomenonGeneric unit). Placeholder
 // names.

@@ -114,6 +114,12 @@ public:
     void* FindObject(u16 id);              // fn_2_103FA8 (placeholder)
     void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
     bool IsFull();                         // fn_2_20D24: 30 creatures (placeholder)
+    // The zone's map (placeholder).
+#ifdef MODULE_SERVER
+    int MapId() { return *(int*)((u8*)this + 0x104); }
+#else
+    int MapId() { return *(int*)((u8*)this + 0xC0); }
+#endif
     // The zone's script image (placeholder).
 #ifdef MODULE_SERVER
     void* ScriptImage() { return (u8*)this + 0x580; }
