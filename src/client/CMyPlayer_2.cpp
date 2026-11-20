@@ -31,6 +31,14 @@ int fn_3_2C0FC(int id);
 int fn_3_2C12C(CMyPlayer* player, int (*stat)(int id));
 }
 
+// File statics common to many units; sUnkC is a pad channel here.
+static u32 sRed = 0xA40025FF;
+static u32 sYellow = 0xFFD63FFF;
+static u32 sGreen = 0x67CC67FF;
+static u8 sUnkC = 1;
+static f64 sUnk10 = 3.0;
+static f64 sUnk18 = 0.5;
+
 // Three item slots (unk_05C09C).
 struct SlotArray3 {
     void Clear();
@@ -612,6 +620,8 @@ extern "C" void fn_3_2CD44(CMyPlayer* p, const CameraResetMsg* msg) {
 
 extern "C" void fn_3_178B4(CameraFollow* follow, f32 value); // (placeholder)
 
+extern "C" u16 fn_3_16AB0(CameraField* field, const Vec2* pos); // the area at pos (placeholder)
+
 extern "C" void fn_3_2CD84(CMyPlayer* p, const CameraValueMsg* msg) {
     fn_3_178B4(Follow(), msg->mValue);
 }
@@ -690,4 +700,257 @@ extern "C" Item* fn_3_2CFE4(CMyPlayer* p, CEquipment* item) {
         item->Equip(p, 1);
     }
     return off;
+}
+
+// The window refreshed with the backpack (placeholder).
+struct BagWindow {
+    virtual void V8();
+    virtual void Refresh();
+};
+
+// CBackpack.cpp.
+extern "C" void fn_3_5BA98(void* bag); // (placeholder)
+
+extern "C" void fn_3_2D080(CMyPlayer* p) {
+    fn_3_5BA98(p->mBag);
+    BagWindow* w = (BagWindow*)p->m718;
+    if (w) {
+        w->Refresh();
+    }
+}
+
+extern "C" s8 lbl_3_bss_5B78B; // (placeholder)
+
+extern "C" u8 fn_3_2D0CC() {
+    return lbl_3_bss_5B78B != 0;
+}
+
+extern "C" {
+extern const u32 lbl_3_rodata_367D8;          // a float text color (placeholder)
+int fn_80022E50(u8 chan);                     // (main.dol)
+void fn_8000C728(void* frame, const char* text, int a); // shows a message (main.dol)
+extern void* lbl_804D6FB8;                    // the message window (main.dol)
+}
+extern const char* const lbl_3_rodata_26BE4; // (placeholder)
+extern const char* const lbl_3_rodata_26B10; // (placeholder)
+
+// Whether a technique item can be used now.
+extern "C" u8 fn_3_2D0E8(CMyPlayer* p, CItem* item) {
+    if ((item->mFlags & 0x80) && (p->V6C() || p->V70())) {
+        p->mFloatText.ShowColored(lbl_3_rodata_26BE4, lbl_3_rodata_367D8);
+        return 0;
+    }
+    if (item->mId >= 0x84 && item->mId < 0x8A) {
+        if (!fn_80022E50(sUnkC)) {
+            fn_8000C728(lbl_804D6FB8, lbl_3_rodata_26B10, 1);
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static inline u16 TargetId(HudTarget* t) {
+    return t ? t->mId : 0xFFFF;
+}
+
+// The place the HUD points at, or the field area the player stands in.
+static inline u16 PointedPlace(CMyPlayer* p) {
+    PlayerData* d = p->GetData();
+    u16 place = d->mHud.mMode == 2 ? d->mHud.mPlace : 0xFFFF;
+    if (place == 0xFFFF) {
+        place = fn_3_16AB0(p->GetCamera()->GetField(), &p->mPos);
+    }
+    return place;
+}
+
+void CMyPlayer::UseItemTechnique(CControllablePlayer* owner, CItem* item, int a, int choice) {
+    if (fn_3_2D0E8(this, item)) {
+        u16 ownerId = owner ? owner->mId : 0xFFFF;
+        HudTarget* t = GetData()->mHud.Target();
+        u16 targetId = t ? t->mId : 0xFFFF;
+        u16 itemId = item->mNetId;
+        u16 id = mId;
+        if (NetMsgBegin(0x149)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteU16(itemId);
+            NetMsgWriteU16(a);
+            NetMsgWriteU16(ownerId);
+            NetMsgWriteU16(targetId);
+            NetMsgWriteU32(choice);
+            NetMsgEnd();
+        }
+        ChangeState(this, new (this) StateCCPWaitMessage);
+    }
+}
+
+// Uses an item on the creature or place pointed at.
+extern "C" void fn_3_2D31C(CMyPlayer* p, CItem* item) {
+    if (fn_3_2D0E8(p, item)) {
+        HudTarget* t = p->GetData()->mHud.Target();
+        if (t) {
+            u16 targetId = t->mId;
+            u16 itemId = item->mNetId;
+            u16 id = p->mId;
+            if (NetMsgBegin(0x14A)) {
+                NetMsgWriteU16(id);
+                NetMsgWriteU16(itemId);
+                NetMsgWriteU16(0xFFFF);
+                NetMsgWriteU16(targetId);
+                NetMsgEnd();
+            }
+        } else {
+            u16 place = PointedPlace(p);
+            u16 itemId = item->mNetId;
+            u16 id = p->mId;
+            if (NetMsgBegin(0x14A)) {
+                NetMsgWriteU16(id);
+                NetMsgWriteU16(itemId);
+                NetMsgWriteU16(place);
+                NetMsgWriteU16(0xFFFF);
+                NetMsgEnd();
+            }
+        }
+        ChangeState(p, new (p) StateCCPWaitMessage);
+    }
+}
+
+extern "C" void fn_3_83E94(); // (placeholder)
+
+void CMyPlayer::VC8(CCreature* other, int a) {
+    CCreature::VC8(other, a);
+    fn_3_83E94();
+}
+
+u8 CControllablePlayer::CanStartTalk() {
+    u8 can = 0;
+    if (lbl_804D6DA4 && mReaction.m2 != 4 && mReaction.m6 != 10) {
+        can = 1;
+    }
+    return can;
+}
+
+extern "C" {
+void fn_8001BCF4(int maxLength, int port, void (*onChange)(), void (*onDone)(), int a, const char* text, int b,
+                 int c);       // opens the software keyboard (main.dol)
+void fn_8001BF98(int port);    // closes it (main.dol)
+void fn_3_2D7D0(const u16* text);
+void fn_3_2D8A8(int result);
+}
+
+static u8 sTalkIcon[4] = {0}; // the balloon shown while typing (placeholder)
+
+// Opens the keyboard for a chat line.
+void CControllablePlayer::StartTalk() {
+    fn_8001BCF4(20, mPad.mPort, (void (*)())fn_3_2D7D0, (void (*)())fn_3_2D8A8, 0, 0, -1, 3);
+    Balloon* b = GetBalloon();
+    ((NameLabel*)b)->SetText(GetName());
+    b->Set(sTalkIcon);
+    b->unk104 = 1;
+    b->unk100 = 0;
+    u16 id = mId;
+    if (NetMsgBegin(0x13D)) {
+        NetMsgWriteU16(id);
+        NetMsgEnd();
+    }
+}
+
+// A chat line.
+struct ChatLine {
+    char mText[0x78];
+};
+static const ChatLine sEmptyLine = {0};
+
+extern "C" {
+void fn_3_AE54(Balloon* b); // (placeholder)
+void fn_3_BA9C(Balloon* b); // (placeholder)
+void fn_3_AEDC(Balloon* b, ChatLine* line); // the typed text (placeholder)
+u32 strlen(const char* s);
+}
+
+// Closes the keyboard and sends the line typed, to the creature pointed
+// at or to everyone around.
+extern "C" void fn_3_2D5DC(CMyPlayer* p) {
+    Balloon* b = p->GetBalloon();
+    fn_3_AE54(b);
+    fn_3_BA9C(b);
+    fn_8001BF98(p->mPad.mPort);
+    u16 id = p->mId;
+    if (NetMsgBegin(0x140)) {
+        NetMsgWriteU16(id);
+        NetMsgEnd();
+    }
+    ChatLine line = sEmptyLine;
+    fn_3_AEDC(b, &line);
+    if (line.mText[0]) {
+        HudTarget* t = p->GetData()->mHud.Target();
+        if (t && ((t->mFlags & 0x40) || (t->mFlags & 0x20) || (t->mFlags & 0x80))) {
+            int len = strlen(line.mText) + 1;
+            u16 targetId = t->mId;
+            u16 me = p->mId;
+            if (NetMsgBegin(0x117)) {
+                NetMsgWriteU16(me);
+                NetMsgWriteU16(targetId);
+                NetMsgWriteS32(len);
+                NetMsgWriteData(line.mText, len);
+                NetMsgEnd();
+            }
+        } else {
+            u16 place = PointedPlace(p);
+            int len = strlen(line.mText) + 1;
+            u16 me = p->mId;
+            if (NetMsgBegin(0x118)) {
+                NetMsgWriteU16(me);
+                NetMsgWriteS32(place);
+                NetMsgWriteS32(len);
+                NetMsgWriteData(line.mText, len);
+                NetMsgEnd();
+            }
+        }
+    }
+}
+
+extern "C" u8 fn_3_10D40(CreatureReaction* reaction); // whether speech is garbled (placeholder)
+extern "C" void fn_3_35B14(CCreature* player, const u16* text); // (CPlayer.cpp)
+extern CCreature* gLocalPlayer;
+
+// The keyboard's text changed: show it (and send it) as typed so far.
+extern "C" void fn_3_2D7D0(const u16* text) {
+    CCreature* me = gLocalPlayer;
+    u16 buf[30];
+    int n = 0;
+    int i;
+    for (i = 0; text[i]; i++, n++) {
+        u16 c = text[i];
+        if (c == 0x8140) {
+            c = 0x20;
+        } else if (fn_3_10D40(&me->mReaction)) {
+            c = 0x817E;
+        }
+        buf[i] = c;
+    }
+    buf[i] = 0;
+    n++;
+    fn_3_35B14(me, buf);
+    u16 id = me->mId;
+    if (NetMsgBegin(0x13F)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteS16(n);
+        NetMsgWriteU16Array(buf, n);
+        NetMsgEnd();
+    }
+}
+
+extern "C" void fn_3_2D8A8(int result) {
+    CMyPlayer* me = (CMyPlayer*)gLocalPlayer;
+    fn_3_2D5DC(me);
+    if (result == 2) {
+        fn_80015854(me->mMenu);
+    }
+}
+
+extern "C" u8 fn_3_2D8F8(CMyPlayer* p) {
+    if (p->GetInputMode() == 7) {
+        return ((u8*)p->mStates.Get())[7];
+    }
+    return 0;
 }

@@ -17,10 +17,23 @@ inline u8 PadAnyFaceHeld(PlayerPad* pad) {
 }
 
 // The local player's HUD tracker (unk_039810.cpp). Placeholder names.
+// The creature the HUD points at (placeholder names).
+struct HudTarget {
+    /* 0x0 */ u16 mId;
+    /* 0x2 */ u8 unk2[2];
+    /* 0x4 */ u16 mFlags; // 0x20, 0x40, 0x80: can be talked to
+};
+
 class PlayerHud {
 public:
-    void Update(); // fn_3_398C0
-    void Close();  // fn_3_39B18
+    void Update();         // fn_3_398C0
+    void Close();          // fn_3_39B18
+    HudTarget* Target();   // fn_3_3A078: the creature pointed at, if any
+
+    /* 0x00 */ u8 unk0[0x10];
+    /* 0x10 */ int mMode; // 2: pointing at a place
+    /* 0x14 */ u8 unk14[4];
+    /* 0x18 */ u16 mPlace;
 };
 
 // Per-player data returned by CControllablePlayer::GetData. Placeholder.
