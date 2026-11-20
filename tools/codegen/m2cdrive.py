@@ -554,11 +554,20 @@ def rename(drafts):
             base = p[2].split('__F')[0]
             if base in want:
                 NEWNAME[want[base]] = p[2]
+    # names other sources use directly must stay (renaming breaks their link)
+    used = subprocess.run(['grep', '-rhowE', r'fn_[24]_[0-9A-F]+', f'{W}/src', f'{W}/include'],
+                          capture_output=True, text=True).stdout.split()
+    own = {f'{srcname}.m2c.inc', f'{srcname}.cpp'}
     for mod in ('alone', 'server'):
         path = f'{W}/config/GHEE91/{mod}/symbols.txt'
         t = open(path).read()
         for fn, new in NEWNAME.items():
             old = fn if mod == 'alone' else fnpair[fn]
+            if old in used:
+                files = subprocess.run(['grep', '-rlw', old, f'{W}/src', f'{W}/include'], capture_output=True, text=True).stdout.split()
+                if any(Path(f).name not in own for f in files):
+                    print('kept (used elsewhere):', mod, old)
+                    continue
             t = re.sub(r'^' + re.escape(old) + r' = ', new + ' = ', t, flags=re.M)
         open(path, 'w').write(t)
 

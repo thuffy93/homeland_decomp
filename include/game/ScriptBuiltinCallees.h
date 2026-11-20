@@ -161,9 +161,37 @@ extern int lbl_4_data_16A58;
 #endif
 #define SBD_2F540 lbl_4_data_16A58
 #ifdef SBD_DECLARE
+extern int lbl_4_bss_2EC0;
+#endif
+#define SBD_498D0 lbl_4_bss_2EC0
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_2F14;
+#endif
+#define SBD_49924 lbl_4_bss_2F14
+#ifdef SBD_DECLARE
 extern int lbl_4_bss_2F18;
 #endif
 #define SBD_49928 lbl_4_bss_2F18
+#ifdef SBD_DECLARE
+extern int gGameClock;
+#endif
+#define SBD_4992C gGameClock
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_2F38;
+#endif
+#define SBD_49948 lbl_4_bss_2F38
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_3028;
+#endif
+#define SBD_49A38 lbl_4_bss_3028
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_3029;
+#endif
+#define SBD_49A39 lbl_4_bss_3029
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_302A;
+#endif
+#define SBD_49A3A lbl_4_bss_302A
 #ifdef SBD_DECLARE
 extern int lbl_4_bss_3104;
 #endif
@@ -248,10 +276,10 @@ int fn_4_35C04(int*);
 #define SBC_778B4 fn_4_35C04
 int fn_4_13160(void);
 #define SBC_A00F8 fn_4_13160
-int fn_4_132C0(int);
-#define SBC_A0258 fn_4_132C0
-int fn_4_132D4(int);
-#define SBC_A026C fn_4_132D4
+int HostA0258__Fi(int);
+#define SBC_A0258 HostA0258__Fi
+int HostA026C__Fi(int);
+#define SBC_A026C HostA026C__Fi
 int HostA047C__Fi(void);
 #define SBC_A047C HostA047C__Fi
 int HostA049C__Fi(void);
@@ -3038,9 +3066,37 @@ extern int lbl_2_data_2F540;
 #endif
 #define SBD_2F540 lbl_2_data_2F540
 #ifdef SBD_DECLARE
+extern int lbl_2_bss_498D0;
+#endif
+#define SBD_498D0 lbl_2_bss_498D0
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_49924;
+#endif
+#define SBD_49924 lbl_2_bss_49924
+#ifdef SBD_DECLARE
 extern int lbl_2_bss_49928;
 #endif
 #define SBD_49928 lbl_2_bss_49928
+#ifdef SBD_DECLARE
+extern int gGameClock;
+#endif
+#define SBD_4992C gGameClock
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_49948;
+#endif
+#define SBD_49948 lbl_2_bss_49948
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_49A38;
+#endif
+#define SBD_49A38 lbl_2_bss_49A38
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_49A39;
+#endif
+#define SBD_49A39 lbl_2_bss_49A39
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_49A3A;
+#endif
+#define SBD_49A3A lbl_2_bss_49A3A
 #ifdef SBD_DECLARE
 extern int lbl_2_bss_49B14;
 #endif
@@ -3125,10 +3181,10 @@ int fn_2_778B4(int*);
 #define SBC_778B4 fn_2_778B4
 int fn_2_A00F8(void);
 #define SBC_A00F8 fn_2_A00F8
-int fn_2_A0258(int);
-#define SBC_A0258 fn_2_A0258
-int fn_2_A026C(int);
-#define SBC_A026C fn_2_A026C
+int HostA0258__Fi(int);
+#define SBC_A0258 HostA0258__Fi
+int HostA026C__Fi(int);
+#define SBC_A026C HostA026C__Fi
 int HostA047C__Fi(void);
 #define SBC_A047C HostA047C__Fi
 int HostA049C__Fi(void);
