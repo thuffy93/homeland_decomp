@@ -591,7 +591,7 @@ public:
     virtual int V34(); // an equipment stat (players; placeholder)
     virtual int V38(); // an equipment stat (players; placeholder)
     virtual int* V3C(); // placeholder
-    virtual void V40();
+    virtual int* V40(); // placeholder
     virtual struct CreatureWeapon* GetWeapon(); // slot 0x44 (placeholder)
     virtual u16* V48(); // the equipped item IDs (players only; placeholder)
     virtual int V4C();

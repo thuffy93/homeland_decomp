@@ -1,5 +1,9 @@
-// CMyPlayer: the local player.
-// NONMATCHING: draft, in progress.
+// CMyPlayer: the local player (client). Placeholder names.
+// NONMATCHING: all 197 functions written (.text 92%); about 111 match.
+// The .data and .bss layout is partly modeled: the item ring classes'
+// methods sit in the next split (CNetPlayer.cpp), and the shared menu
+// item vtables differ. The ring menu constructor calls are the furthest
+// off (the arguments' temporaries are scheduled differently).
 #include "game/StateCCP.h"
 #include "game/Item.h"
 #include "game/common.h"
@@ -1130,6 +1134,33 @@ static CControllablePlayer::BmiRingAttack sRingAttack;
 static CControllablePlayer::BmiRingDefense sRingDefense;
 static CControllablePlayer::BmiRingEscape sRingEscape;
 
+// The connect, disconnect and turn ring items (their methods follow this
+// unit, in the CNetPlayer.cpp split).
+class MIRingCHConnect : public MenuItemRing {
+public:
+    MIRingCHConnect() {}
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+class MIRingCHDisconnect : public MenuItemRing {
+public:
+    MIRingCHDisconnect() {}
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+class MIRingCHTurn : public MenuItemRing {
+public:
+    MIRingCHTurn() {}
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+static MIRingCHConnect sConnect;
+static MIRingCHDisconnect sDisconnect;
+static MIRingCHTurn sTurn;
+
 static MenuLayout sMainLayout = {
     {0, lbl_3_bss_45FBC, &gMenuPartB, &gMenuPartD, 0, &gMenuPartA, &gMenuPartC, &gMenuPartE},
     0,
@@ -1231,10 +1262,10 @@ extern "C" int fn_3_2DFE8(CMyPlayer* p, Menu* menu) {
     return 1;
 }
 
-extern MenuLayout lbl_3_data_847C; // (placeholder)
+static MenuLayout sConnectLayout = {{0, 0, &sDisconnect, 0, &sTurn, 0, &sConnect, 0}, 0, 116.0f};
 
 extern "C" Menu* fn_3_2E050(CMyPlayer* p) {
-    return new MenuRing(MenuPoint(320, 240), p, (MenuStack*)p->mMenu, &lbl_3_data_847C, 6, 1, MenuPoint(0, 0), "");
+    return new MenuRing(MenuPoint(320, 240), p, (MenuStack*)p->mMenu, &sConnectLayout, 6, 1, MenuPoint(0, 0), "");
 }
 
 extern "C" void* fn_3_6BEB0(void* menu, CMyPlayer* p, void* stack); // a menu's constructor (placeholder)
@@ -1247,12 +1278,26 @@ Menu* CMyPlayer::V11C() {
     return (Menu*)menu;
 }
 
-// An entry of the technique spiral: a technique.
-class TechRingItem : public MenuItemRing {
+// An entry of a spiral menu (main.dol; its weak functions are kept elsewhere).
+class MenuItemSpiral {
 public:
-    TechRingItem() {}
+    MenuItemSpiral() : m0(0) {}
+
+    /* 0x0 */ int m0;
+
+    virtual const char* GetLabel(void* user) = 0;
+    virtual Color GetColor(void* user) { return COLOR_WHITE; }
+    virtual int IsEnabled(void* user) { return 1; }
+    virtual int Run(void* user, Menu* menu) = 0;
+    virtual const char* GetHelp(void* user) { return 0; }
+};
+
+// An entry of the technique spiral: a technique (m0).
+class TmiSpiral : public MenuItemSpiral {
+public:
+    TmiSpiral() {}
     virtual const char* GetLabel(void* user);
-    virtual void Update(void* user, Menu* menu);
+    virtual Color GetColor(void* user);
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu);
     virtual const char* GetHelp(void* user);
@@ -1261,7 +1306,7 @@ public:
 // The technique spiral's description (placeholder names).
 struct SpiralDesc {
     /* 0x0 */ int mCount;
-    /* 0x4 */ TechRingItem** mItems;
+    /* 0x4 */ TmiSpiral** mItems;
     /* 0x8 */ int (*mCallback)(CMyPlayer* p, Menu* menu);
 };
 
@@ -1273,12 +1318,12 @@ public:
 
 extern "C" s8 lbl_804D6DFF; // (main.dol)
 extern "C" int fn_3_2E2C0(CMyPlayer* p, Menu* menu);
-static TechRingItem* sTechPtrs[40];
+static TmiSpiral* sTechPtrs[40];
 static SpiralDesc sSpiral = {0, sTechPtrs, fn_3_2E2C0};
 
 // Opens the technique spiral at the last technique used.
 Menu* CMyPlayer::V120() {
-    static TechRingItem sItems[40];
+    static TmiSpiral sItems[40];
     TechniqueArray* techs = (TechniqueArray*)((u8*)this + 0x480);
     techs->Sort();
     sSpiral.mCount = techs->mCount;
@@ -1311,14 +1356,45 @@ Menu* CMyPlayer::V120() {
 // The spiral's choice: remembered for the next time.
 extern "C" int fn_3_2E2C0(CMyPlayer* p, Menu* menu) {
     MenuFrame* f = menu->mFrame;
-    p->m4BC = ((TechRingItem**)*(void**)((u8*)f + 0x48))[*(int*)((u8*)f + 0x58)]->m0;
+    p->m4BC = ((TmiSpiral**)*(void**)((u8*)f + 0x48))[*(int*)((u8*)f + 0x58)]->m0;
     return 1;
 }
 
-extern MenuLayout lbl_3_data_84B0; // (placeholder)
+// A ring shortcut: a command and its label (methods in the CNetPlayer.cpp split).
+class MIRingSingleCS : public MenuItemRing {
+public:
+    MIRingSingleCS(int command, const char* label) : mCommand(command), mLabel(label) {}
+    virtual const char* GetLabel(void* user);
+    virtual int Run(void* user, Menu* menu);
+
+    /* 0x8 */ int mCommand;
+    /* 0xC */ const char* mLabel;
+};
+extern const char* const lbl_3_rodata_26F20;
+extern const char* const lbl_3_rodata_26F24;
+extern const char* const lbl_3_rodata_26F28;
+extern const char* const lbl_3_rodata_26F2C;
+extern const char* const lbl_3_rodata_26F30;
+extern const char* const lbl_3_rodata_26F34;
+extern const char* const lbl_3_rodata_26F38;
+extern const char* const lbl_3_rodata_26F3C;
+static MIRingSingleCS sCommand0(0xC, lbl_3_rodata_26F20);
+static MIRingSingleCS sCommand1(0xD, lbl_3_rodata_26F24);
+static MIRingSingleCS sCommand2(0xE, lbl_3_rodata_26F28);
+static MIRingSingleCS sCommand3(0xF, lbl_3_rodata_26F2C);
+static MIRingSingleCS sCommand4(0x10, lbl_3_rodata_26F30);
+static MIRingSingleCS sCommand5(0x11, lbl_3_rodata_26F34);
+static MIRingSingleCS sCommand6(0x12, lbl_3_rodata_26F38);
+static MIRingSingleCS sCommand7(0x13, lbl_3_rodata_26F3C);
+extern "C" int fn_3_2FA68(CMyPlayer* p, Menu* menu, int choice);
+static MenuLayout sCommandLayout = {
+    {&sCommand0, &sCommand4, &sCommand2, &sCommand3, &sCommand1, &sCommand5, &sCommand6, &sCommand7},
+    (void*)fn_3_2FA68,
+    96.0f,
+};
 
 extern "C" Menu* fn_3_2E2E4(CMyPlayer* p) {
-    return new MenuRing(sCenter, p, (MenuStack*)p->mMenu, &lbl_3_data_84B0, 4, 1, MenuPoint(0, 0), "");
+    return new MenuRing(sCenter, p, (MenuStack*)p->mMenu, &sCommandLayout, 4, 1, MenuPoint(0, 0), "");
 }
 
 // The button shortcuts (the ring items, by button mask).
@@ -2377,9 +2453,9 @@ extern "C" void fn_3_30960(CMyPlayer* p, mpsStream* s) {
 }
 
 // An entry of the host's ring menus: a line of text.
-class RingTextItem : public MenuItemRing {
+class MIRingAme : public MenuItemRing {
 public:
-    RingTextItem() : mIndex(0) {}
+    MIRingAme() : mIndex(0) {}
     virtual const char* GetLabel(void* user);
     virtual int Run(void* user, Menu* menu);
 
@@ -2387,7 +2463,6 @@ public:
     /* 0x28 */ int mIndex;
 };
 
-extern "C" int fn_3_2FA68(CMyPlayer* p, Menu* menu, int choice);
 static MenuLayout sTextRingLayout = {{0, 0, 0, 0, 0, 0, 0, 0}, (void*)fn_3_2FA68, 96.0f};
 
 // Opens a ring menu of the host's lines.
@@ -2412,7 +2487,7 @@ extern "C" void fn_3_30AF4(CMyPlayer* p, mpsStream* s) {
     s->ReadU8(&dir);
     s->ReadU32(&length);
     fn_8001878C(s, lines, length);
-    static RingTextItem sItems[8];
+    static MIRingAme sItems[8];
     const char* line = lines;
     u32 widest = 0;
     for (u32 i = 0; i < 8; i++) {
@@ -2420,7 +2495,7 @@ extern "C" void fn_3_30AF4(CMyPlayer* p, mpsStream* s) {
         if (widest < n) {
             widest = n;
         }
-        RingTextItem* item = &sItems[i];
+        MIRingAme* item = &sItems[i];
         sTextRingLayout.mItems[i] = item;
         item->mIndex = i;
         if (strlen(line) + 1 > 0x20) {
@@ -2447,9 +2522,9 @@ extern "C" void fn_3_30AF4(CMyPlayer* p, mpsStream* s) {
     }
 }
 
-extern "C" void fn_3_32234(void* a); // (placeholder)
+extern "C" void fn_3_32234(CMyPlayer* p);
 
-extern "C" void fn_3_30D64(void* a) {
+extern "C" void fn_3_30D64(CMyPlayer* a) {
     fn_3_32234(a);
 }
 
@@ -3172,3 +3247,168 @@ extern "C" void fn_3_32150(CMyPlayer* p) {
 }
 
 extern "C" void fn_3_32228() {}
+
+extern "C" void fn_3_3222C() {}
+
+extern "C" void fn_3_32230() {}
+
+extern "C" void fn_3_6F4B8(void* window); // (placeholder)
+
+// Closes the host's windows.
+extern "C" void fn_3_32234(CMyPlayer* p) {
+    fn_3_6F6AC(p->m788);
+    fn_3_6F4B8(p->m788);
+    fn_80015854(p->mRemoteMenu);
+    TextEntryClose();
+}
+
+void OpenZoneMenu(int zone, const MenuPoint& pos, void* user, MenuStack* stack); // (unk_06F7C0.cpp)
+
+extern "C" void fn_3_32278(CMyPlayer* p) {
+    OpenZoneMenu(*(int*)p->m78C, MenuPoint(100, 100), p, (MenuStack*)p->mMenu);
+}
+
+CMyPlayer* ToMyPlayer(CControllablePlayer* player) {
+    if (player->mType != 0x4011) {
+        while (true) {
+        }
+    }
+    return (CMyPlayer*)player;
+}
+
+extern "C" void fn_3_322C4() {}
+
+const char* MIRingAme::GetLabel(void* user) {
+    return mText;
+}
+
+int MIRingAme::Run(void* user, Menu* menu) {
+    SendShopReply(((CCreature*)user)->mId, mIndex);
+    return 1;
+}
+
+const char* AbioName(int id); // a technique's name (CAbio.cpp)
+
+const char* TmiSpiral::GetLabel(void* user) {
+    return AbioName(m0);
+}
+
+// The technique's color, or by kind when it has none of its own.
+Color TmiSpiral::GetColor(void* user) {
+    int id = m0;
+    const TechniqueInfo& info = GetTechnique(id);
+    const u8* rgba = (const u8*)&info + 0xA; // the technique's own color
+    Color c;
+    c.r = rgba[0];
+    c.g = rgba[1];
+    c.b = rgba[2];
+    c.a = rgba[3];
+    Color own = c;
+    if (SameColor(own, COLOR_WHITE)) {
+        bool feat = false;
+        if (id >= 0x9D && id <= 0xAF) {
+            feat = true;
+        }
+        if (feat) {
+            return Color(0xE6, 0xFF, 0xDC, 0xFF);
+        }
+        bool skill = false;
+        if (id >= 1 && id <= 0xAF) {
+            skill = true;
+        }
+        if (skill) {
+            return Color(0xFF, 0xE6, 0xE6, 0xFF);
+        }
+        bool spell = false;
+        if (id >= 0xB0 && id <= 0xF0) {
+            spell = true;
+        }
+        if (spell) {
+            return Color(0xEB, 0xFF, 0xFF, 0xFF);
+        }
+    }
+    return own;
+}
+
+int TmiSpiral::IsEnabled(void* user) {
+    return ((CTechniqueUser*)user)->CanUseTechnique(m0);
+}
+
+extern "C" int fn_3_1CFB0(CControllablePlayer* player, Menu* menu, u8 id); // (CControllablePlayer.cpp)
+
+int TmiSpiral::Run(void* user, Menu* menu) {
+    return fn_3_1CFB0((CControllablePlayer*)user, menu, m0);
+}
+
+s16 TechniqueCost(CCreature* creature, int technique); // (CAbio.cpp)
+u8 IsTechniqueFlagged(int id);                          // (CAbio.cpp)
+extern "C" double pow(double x, double y);
+extern const char* const lbl_3_rodata_A284[]; // the technique names (placeholder)
+
+// The extra power a flagged technique costs at the player's level and m20.
+static inline int ExtraCost(CMyPlayer* p) {
+    int n = (s8)p->m20;
+    if (!n) {
+        return 0;
+    }
+    int level = p->mLevel;
+    int base;
+    if (level >= 1 && level < 4) {
+        base = 14;
+    } else {
+        base = (int)(13.5 * (level - 1) - 23.5);
+    }
+    f32 t = (n - 1) / 33.0;
+    f32 curve = pow(t, 0.26f);
+    int extra = (int)(base * (1.0 + n / 12.0f) / (37.0 + 3.0 * (1.0 - curve)));
+    if (extra < 1) {
+        extra = 1;
+    }
+    return extra;
+}
+
+static char sHelp[0x80];
+static char sCost[0x20];
+static char sExtra[0x24];
+
+// The technique's name and cost (plus the extra cost, when flagged).
+const char* TmiSpiral::GetHelp(void* user) {
+    int id = m0;
+    CMyPlayer* p = (CMyPlayer*)user;
+    s16 cost = TechniqueCost(gLocalPlayer, id);
+    if (IsTechniqueFlagged(id) && (s16)ExtraCost(p) > 0 && p->mPower >= (s16)(cost + (s16)ExtraCost(p))) {
+        fn_8001B56C(cost, sCost);
+        fn_8001B56C((s16)ExtraCost(p), sExtra);
+        sprintf(sHelp, "%s \x81\x46%s\x81\x7B%s\x83\x70\x83\x45", lbl_3_rodata_A284[id], sCost, sExtra);
+    } else {
+        fn_8001B56C(cost, sCost);
+        sprintf(sHelp, "%s \x81\x46%s\x83\x70\x83\x45", lbl_3_rodata_A284[id], sCost);
+    }
+    return sHelp;
+}
+
+CMyPlayer::~CMyPlayer() {}
+
+PlayerData* CMyPlayer::GetData() {
+    return (PlayerData*)fn_3_37ADC(0);
+}
+
+int* CMyPlayer::V40() {
+    return &m79C;
+}
+
+u16* CMyPlayer::V48() {
+    return m7A0;
+}
+
+CreatureWeapon* CMyPlayer::GetWeapon() {
+    return (CreatureWeapon*)m7A0;
+}
+
+int CMyPlayer::VD0() {
+    return 0;
+}
+
+SlotArray3* CMyPlayer::VB8() {
+    return (SlotArray3*)mSlots;
+}

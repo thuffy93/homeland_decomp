@@ -425,7 +425,7 @@ public:
     virtual int V34();
     virtual int V38();
     virtual int* V3C(); // fn_3_29B18, in CMyPlayer.cpp
-    virtual void V40();
+    virtual int* V40(); // placeholder
     virtual struct CreatureWeapon* GetWeapon();
     virtual u16* V48();
     virtual void V90();
