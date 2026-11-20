@@ -225,9 +225,9 @@ extern int gNetObjects;
 #endif
 #define SBD_52A68 gNetObjects
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_53350;
+extern int sZones;
 #endif
-#define SBD_57B00 lbl_4_bss_53350
+#define SBD_57B00 sZones
 #ifdef SBD_DECLARE
 extern int lbl_4_bss_53370;
 #endif
@@ -674,8 +674,8 @@ int fn_4_58600(void);
 #define SBC_101DFC fn_4_58600
 u8 WorldQuery2__Fv(void);
 #define SBC_10225C WorldQuery2__Fv
-int fn_4_59874(int*, void*, u32, int, void*);
-#define SBC_10300C fn_4_59874
+int CallMethod__5SZoneFPCciP11ScriptValue(int*, void*, u32, int, void*);
+#define SBC_10300C CallMethod__5SZoneFPCciP11ScriptValue
 void* CallScript__5SZoneFPCciP11ScriptValuei(void*, s8*, int, void*, int);
 #define SBC_103108 CallScript__5SZoneFPCciP11ScriptValuei
 int fn_4_59B1C(void*, u16, int, int, Vec2*);
@@ -708,8 +708,8 @@ int fn_4_5A4A8(int, u16, int);
 #define SBC_103C40 fn_4_5A4A8
 int fn_4_5A644(int, u16, int);
 #define SBC_103DDC fn_4_5A644
-int fn_4_5A7AC(int);
-#define SBC_103EC4 fn_4_5A7AC
+int HasEvent__5SZoneFv(int);
+#define SBC_103EC4 HasEvent__5SZoneFv
 u32 Find__5SZoneFUs(void*, u16);
 #define SBC_103EFC Find__5SZoneFUs
 int fn_4_5AC40(void*);
@@ -3162,9 +3162,9 @@ extern int gNetObjects;
 #endif
 #define SBD_52A68 gNetObjects
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_57B00;
+extern int sZones;
 #endif
-#define SBD_57B00 lbl_2_bss_57B00
+#define SBD_57B00 sZones
 #ifdef SBD_DECLARE
 extern int lbl_2_bss_57B20;
 #endif
@@ -3611,8 +3611,8 @@ int fn_2_101DFC(void);
 #define SBC_101DFC fn_2_101DFC
 u8 WorldQuery2__Fv(void);
 #define SBC_10225C WorldQuery2__Fv
-int fn_2_10300C(int*, void*, u32, int, void*);
-#define SBC_10300C fn_2_10300C
+int CallMethod__5SZoneFPCciP11ScriptValue(int*, void*, u32, int, void*);
+#define SBC_10300C CallMethod__5SZoneFPCciP11ScriptValue
 void* CallScript__5SZoneFPCciP11ScriptValuei(void*, s8*, int, void*, int);
 #define SBC_103108 CallScript__5SZoneFPCciP11ScriptValuei
 int fn_2_1032B4(void*, u16, int, int, Vec2*);
@@ -3645,8 +3645,8 @@ int fn_2_103C40(int, u16, int);
 #define SBC_103C40 fn_2_103C40
 int fn_2_103DDC(int, u16, int);
 #define SBC_103DDC fn_2_103DDC
-int fn_2_103EC4(int);
-#define SBC_103EC4 fn_2_103EC4
+int HasEvent__5SZoneFv(int);
+#define SBC_103EC4 HasEvent__5SZoneFv
 u32 Find__5SZoneFUs(void*, u16);
 #define SBC_103EFC Find__5SZoneFUs
 int fn_2_104260(void*);

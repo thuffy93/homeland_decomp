@@ -177,12 +177,61 @@ public:
     SActionQueue* Actions() { return (SActionQueue*)((u8*)this + 0x2D6D4); }
 #endif
 
+    // SZone.cpp (placeholders).
+    static void* operator new(u32 size); // from the zone pool
+    void Free();                          // back to the pool (not while loading)
+    void ResetFrames();
+    void Load();
+    void OnDiscLoaded();
+    void Update1017BC();
+    void ReleaseScript();
+    ScriptValue CallMethod(const char* name, int argc, ScriptValue* args);
+    void* StartScript(const char* name, int argc, ScriptValue* args);
+    SCreature* FindLinked(u16 id);        // fn_2_10382C (placeholder)
+    void* FindScriptOf(u16 id);
+    u8 HasEvent();
+
+    // The zone's script instance and threads (placeholders).
 #ifdef MODULE_SERVER
-    /* 0x000 */ u8 unk0[0x518];
+    void* ScriptSelf() { return (u8*)this + 0x226AC; }
+    void* Threads() { return (u8*)this + 0x23FA4; }
+    struct ZoneEvent* Events() { return (struct ZoneEvent*)((u8*)this + 0x2D214); }
+    u16 EventId(int i) { return *(u16*)((u8*)this + i * 0x50 + 0x2D218); }
 #else
-    /* 0x000 */ u8 unk0[0x4D8];
+    void* ScriptSelf() { return (u8*)this + 0x2266C; }
+    void* Threads() { return (u8*)this + 0x23F64; }
+    struct ZoneEvent* Events() { return (struct ZoneEvent*)((u8*)this + 0x2D1D4); }
+    u16 EventId(int i) { return *(u16*)((u8*)this + i * 0x50 + 0x2D1D8); }
 #endif
+
+    // The layout comes from the constructor (alone fn_2_1024D4, server
+    // fn_4_58D4C). Server offsets are alone + 0x40 from 0x24C on (its first
+    // table has 0x41 words, alone's 0x30). Alone:
+    //   0x000 u32[0x30] (zeroed)    0x0C0 int map (-1 at first)
+    //   0x0C4 object (fn_2_13B0C)   0x23C u8
+    //   0x24C 0x20 x 0x14 entries (fn_2_9E474)   0x4CC int
+    //   0x4E0 object (fn_2_106A78, owner)        0x50E-0x563 bytes (zeroed)
+    //   0x564 int                   0x56C ScriptClass[0xC0] (0x2C each)
+    //   0x2266C script instance     0x22708 TObjArray<AmeInstance>
+    //   0x23F64 AmeThreadArray      0x2D194 object (fn_2_115D38, owner)
+    //   0x2D1D4 ZoneEvent[0x10] (0x50 each)  0x2D6D4 SActionQueue
+    //   (count + 0x30 entries of 0xC)        0x2D918 vtable
+#ifdef MODULE_SERVER
+    /* 0x000 */ u8 unk0[0x510];
+#else
+    /* 0x000 */ u8 unk0[0x4D0];
+#endif
+    /* 0x4D0 / 0x510 */ int mState; // 0: new, 1: loading, 2: disc loaded (placeholder)
+    /* 0x4D4 / 0x514 */ int unk4D4;
     /* 0x4D8 / 0x518 */ int mFrames; // frames this tick (placeholder)
+    /* 0x4DC / 0x51C */ u32 mFrameStart; // GetModeFrameCount at ResetFrames
+};
+
+// A zone event slot (SZone+0x2D1D4; placeholder).
+struct ZoneEvent {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ u16 mId; // 0xFFFF: free
+    /* 0x06 */ u8 unk6[0x50 - 0x6];
 };
 
 // How a host creature moves (MoveAlgorithm*.cpp): a TState2 state of the
