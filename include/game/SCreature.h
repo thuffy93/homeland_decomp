@@ -287,7 +287,7 @@ public:
     virtual int V4C();
     virtual struct SCreatureStatus* GetStatus(); // slot 0x50
     // Finds a way around obstacles (placeholder; CCreature::V54).
-    virtual u8 V54(SZone* zone, f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54
+    virtual u8 V54(SZone* zone, f32 step, f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54
     virtual void V58();
     virtual void V5C();
     virtual void V60();

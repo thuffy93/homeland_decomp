@@ -48,11 +48,12 @@ void MoveAlgorithmTowardPoint::Update() {
     if (!((Camera*)mOwner->mZone)->GetField()) {
         HANG();
     }
-    f32 distance;
-    if ((distance = fn_8000874C(&mOwner->mPos, &mPoint)) <= 0.5f) {
+    f32 dist = fn_8000874C(&mOwner->mPos, &mPoint);
+    f32 distance = dist;
+    if (dist <= 0.5f) {
         f32 angle;
         SCreature* owner = mOwner;
-        if (owner->V54(owner->mZone, &owner->mFacing, &angle, &distance, 2, 0)) {
+        if (owner->V54(owner->mZone, dist, &owner->mFacing, &angle, &distance, 2, 0)) {
             MoveBy(&angle, distance);
         }
         mOwner->StartAction();
