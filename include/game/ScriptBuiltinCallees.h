@@ -368,10 +368,10 @@ int CountChain__9SCreatureFv(int);
 #define SBC_A9784 CountChain__9SCreatureFv
 u8 FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei(void*, f32*, f32*, void*, int);
 #define SBC_A991C FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei
-int fn_4_1A4CC(int, u16, u8);
-#define SBC_A9DA0 fn_4_1A4CC
-int fn_4_1ABD8(int, u8);
-#define SBC_AA438 fn_4_1ABD8
+int SetM3E__9SCreatureFUsUc(int, u16, u8);
+#define SBC_A9DA0 SetM3E__9SCreatureFUsUc
+int SetFlag22x20__9SCreatureFUc(int, u8);
+#define SBC_AA438 SetFlag22x20__9SCreatureFUc
 int EscapeFrom__9SCreatureFP9SCreature(int, int);
 #define SBC_AA698 EscapeFrom__9SCreatureFP9SCreature
 int Attack__9SCreatureFUs(int, int);
@@ -384,10 +384,10 @@ int CanNotAct__9SCreatureFiUs(int, int, int);
 #define SBC_AAC64 CanNotAct__9SCreatureFiUs
 void* PlayerEquipped__FP14SAccountPlayeri(void*, int);
 #define SBC_AAD48 PlayerEquipped__FP14SAccountPlayeri
-int fn_4_1B550(int, int);
-#define SBC_AAD98 fn_4_1B550
-int fn_4_1B60C(int, int);
-#define SBC_AAE54 fn_4_1B60C
+int ShowGift__9SCreatureFi(int, int);
+#define SBC_AAD98 ShowGift__9SCreatureFi
+int GiveGiftTo__9SCreatureFP9SCreature(int, int);
+#define SBC_AAE54 GiveGiftTo__9SCreatureFP9SCreature
 int fn_4_1B750(int);
 #define SBC_AAF98 fn_4_1B750
 int ReviveFull__9SCreatureFv(int);
@@ -564,8 +564,8 @@ int fn_4_39DD4(void*, int, int);
 #define SBC_C6D84 fn_4_39DD4
 int fn_4_3A074(void*, int, int);
 #define SBC_C6FF4 fn_4_3A074
-int fn_4_3A0DC(void*, int);
-#define SBC_C705C fn_4_3A0DC
+int MonsterStop__FP8SMonsteri(void*, int);
+#define SBC_C705C MonsterStop__FP8SMonsteri
 int fn_4_3A654(void*, int);
 #define SBC_C75D4 fn_4_3A654
 int fn_4_3AB9C(void*);
@@ -3305,10 +3305,10 @@ int CountChain__9SCreatureFv(int);
 #define SBC_A9784 CountChain__9SCreatureFv
 u8 FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei(void*, f32*, f32*, void*, int);
 #define SBC_A991C FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei
-int fn_2_A9DA0(int, u16, u8);
-#define SBC_A9DA0 fn_2_A9DA0
-int fn_2_AA438(int, u8);
-#define SBC_AA438 fn_2_AA438
+int SetM3E__9SCreatureFUsUc(int, u16, u8);
+#define SBC_A9DA0 SetM3E__9SCreatureFUsUc
+int SetFlag22x20__9SCreatureFUc(int, u8);
+#define SBC_AA438 SetFlag22x20__9SCreatureFUc
 int EscapeFrom__9SCreatureFP9SCreature(int, int);
 #define SBC_AA698 EscapeFrom__9SCreatureFP9SCreature
 int Attack__9SCreatureFUs(int, int);
@@ -3321,10 +3321,10 @@ int CanNotAct__9SCreatureFiUs(int, int, int);
 #define SBC_AAC64 CanNotAct__9SCreatureFiUs
 void* PlayerEquipped__FP14SAccountPlayeri(void*, int);
 #define SBC_AAD48 PlayerEquipped__FP14SAccountPlayeri
-int fn_2_AAD98(int, int);
-#define SBC_AAD98 fn_2_AAD98
-int fn_2_AAE54(int, int);
-#define SBC_AAE54 fn_2_AAE54
+int ShowGift__9SCreatureFi(int, int);
+#define SBC_AAD98 ShowGift__9SCreatureFi
+int GiveGiftTo__9SCreatureFP9SCreature(int, int);
+#define SBC_AAE54 GiveGiftTo__9SCreatureFP9SCreature
 int fn_2_AAF98(int);
 #define SBC_AAF98 fn_2_AAF98
 int ReviveFull__9SCreatureFv(int);
@@ -3501,8 +3501,8 @@ int fn_2_C6D84(void*, int, int);
 #define SBC_C6D84 fn_2_C6D84
 int fn_2_C6FF4(void*, int, int);
 #define SBC_C6FF4 fn_2_C6FF4
-int fn_2_C705C(void*, int);
-#define SBC_C705C fn_2_C705C
+int MonsterStop__FP8SMonsteri(void*, int);
+#define SBC_C705C MonsterStop__FP8SMonsteri
 int fn_2_C75D4(void*, int);
 #define SBC_C75D4 fn_2_C75D4
 int fn_2_C7B00(void*);

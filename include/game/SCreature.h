@@ -290,7 +290,7 @@ public:
 
     // Host (SCreature.cpp); placeholders.
     int RestoreHp(SCreature* by, s16 power); // fn_2_A8828: heals to full
-    int Damage(SCreature* by, s16 amount, s16 power, u8* result, u8 show); // fn_2_AB454
+    void Damage(SCreature* by, s16 amount, s16 power, u8* result, u8 show); // fn_2_AB454
     void Revive(int a, s16 power);            // fn_2_ABC7C
     void SetDevilVeil(u8 on, s16 time);       // fn_2_B013C
     // Sets mNoWarp and what to call when it runs out (placeholder).
@@ -418,6 +418,14 @@ public:
     void TickTimers();
     void UpdateB0A80(int a);                  // fn_2_B0A80 (placeholder)
     void BindEvent(void* thread, SCreature* other); // fn_2_B196C (placeholder)
+    void AddExpInfo(int amount, struct ExpInfo* info); // fn_2_AF904 (placeholder)
+    void SetM3E(u16 value, u8 flag);
+    void SetFlag22x10(u8 on);
+    void SetFlag22x20(u8 on);
+    void FollowFar(SCreature* target);
+    void FollowNear(SCreature* target);
+    void ShowGift(int kind);
+    u8 GiveGiftTo(SCreature* to);
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
     ZoneJump* GetZoneJump();                  // fn_2_AC8C8: +0x460 (placeholder)
     // Hands (StateSPlayerRequestConnectHands; placeholders).
@@ -457,7 +465,7 @@ public:
     /* 0x034 */ s16 mArea; // the field area under it (placeholder)
     /* 0x036 */ u8 unk36[6];
     /* 0x03C */ s16 m3C;
-    /* 0x03E */ u8 unk3E[2];
+    /* 0x03E */ u16 m3E;
     /* 0x040 */ u8 mState40; // 1: invulnerable? (placeholder)
     /* 0x041 */ u8 unk41[7];
     /* 0x048 */ u8 mFlags48; // 0x8: (placeholder; STechniqueFeatSubPlayerReturn)
@@ -513,15 +521,15 @@ public:
     virtual void Act(u16 target, int* kind); // slot 0xB4 (placeholder)
     virtual void VB8();
     virtual void ActFailed(u16 target);     // slot 0xBC (placeholder)
-    virtual void VC0();
+    virtual void OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show); // slot 0xC0 (placeholder)
     // Hit by an attack: how long it stuns (placeholder).
     virtual void OnAttacked(SCreature* by, s16 motion, s16* time, int damage); // slot 0xC4
-    virtual void VC8();
+    virtual void OnKilled(s16 power); // slot 0xC8 (placeholder)
     virtual void OnHpZero();       // slot 0xCC (placeholder)
     virtual void OnDying();        // slot 0xD0 (placeholder)
     virtual void OnRevive(int a);  // slot 0xD4 (placeholder)
     // A damage phenomenon for an attack (placeholder).
-    virtual class PhenomenonDamage* MakeAttack(s16 power, int a, int b, int c); // slot 0xD8
+    virtual class PhenomenonDamage* MakeAttack(s16 power, int a, int flags, int b); // slot 0xD8
     virtual void VDC();
     virtual void VE0();
     virtual void OnWatchedEscaped(SCreature* who); // slot 0xE4 (placeholder)

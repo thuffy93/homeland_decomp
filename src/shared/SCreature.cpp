@@ -41,6 +41,8 @@ public:
     int& mArg() { return *(int*)((u8*)this + 0x10); }
     s8& m14() { return *(s8*)((u8*)this + 0x14); }
     u8& m58() { return *(u8*)((u8*)this + 0x58); }
+    u16 GiftObj() { return *(u16*)((u8*)this + 0x5A); }
+    u8 GiveGift(SCreature* receiver);
 };
 StateSCreatureEvent* CreatureEvent(SCreature* creature); // the current event state (alone 0xB1D30)
 void CreatureEventBegin(SCreature* creature, int a);      // alone 0xAD0E8 (placeholder)
@@ -1139,4 +1141,189 @@ char* SpellSlot(SCreature* creature, int id) {
     strcpy(sSpellText, "\x81\xDB");
     strcat(sSpellText, creature->mParams.SealText(mask));
     return sSpellText;
+}
+
+// ---- batch 12, part 5 ----
+
+class StateSCreatureShowGift : public ActionStateSCreature {
+public:
+    StateSCreatureShowGift(int kind, int amount);
+    u8 Give(SCreature* giver, SCreature* receiver);
+    u8 unk4[0x1C - 0x4];
+};
+
+// What an experience change reports (placeholder).
+struct ExpInfo {
+    int mKind;
+    int mText;
+};
+
+inline SMonster* AsMonsterC(SCreature* c) {
+    return (c->mType & 0x20) ? (SMonster*)c : 0;
+}
+inline SCreature* AsPlayerC(SCreature* c) {
+    return (c->mType & 0x10) ? c : 0;
+}
+void MonsterStop(SMonster* m, int a);     // alone 0xC705C (SMonster.cpp; placeholder)
+void PlayerStop(SCreature* p, int a);     // alone 0xB37A4 (SPlayer.cpp; placeholder)
+
+// A flag byte as bits (placeholder).
+struct Flags8 {
+    u8 b80 : 1;
+    u8 b40 : 1;
+    u8 b20 : 1;
+    u8 b10 : 1;
+    u8 b08 : 1;
+    u8 b04 : 1;
+    u8 b02 : 1;
+    u8 b01 : 1;
+};
+static inline int MinInt(int a, int b) {
+    return a < b ? a : b;
+}
+
+int DrainPlayers(SCreature* creature, u8 drain, u8 quiet) {
+    ExpInfo info = {2, 0x33};
+    if (!quiet) {
+        info.mText = 0x55;
+    }
+    int n = 0;
+    for (SCreature* c = ResolveFirst(creature); c; c = c->GetLinked(1)) {
+        if ((c->mType == 0x8011 || c->mType == 0x8014) && c->mHp > 0) {
+            if (drain) {
+                c->AddExpInfo(-(c->mExp < 16000 ? c->mExp : 16000), &info);
+            }
+            n++;
+        }
+    }
+    return n;
+}
+
+void SCreature::SetM3E(u16 value, u8 flag) {
+    if (!(mType & 0x40) && !(mType & 0x80)) {
+        HANG();
+    }
+    m3E = value;
+    if (flag) {
+        unk21 |= 1;
+    } else {
+        unk21 &= ~1;
+    }
+    mZone->Touch();
+    s8 bit = unk21 & 1;
+    u16 v = m3E;
+    u16 id = mId;
+    if (BeginHostMsg(0x1DB)) {
+        HostWriteU16(id);
+        HostWriteU16(v);
+        HostWriteS8(bit);
+        EndHostMsg();
+    }
+}
+
+void SCreature::SetFlag22x10(u8 on) {
+    u8 old = (mFlags22 >> 4) & 1;
+    if (on) {
+        mFlags22 |= 0x10;
+    } else {
+        mFlags22 &= ~0x10;
+    }
+    if (on != old) {
+        mZone->Touch();
+        u16 id = mId;
+        if (BeginHostMsg(0x196)) {
+            HostWriteU16(id);
+            HostWriteS8(on);
+            EndHostMsg();
+        }
+    }
+}
+
+void SCreature::SetFlag22x20(u8 on) {
+    u8 old = (mFlags22 >> 4) & 1;
+    if (on) {
+        mFlags22 |= 0x20;
+    } else {
+        mFlags22 &= ~0x20;
+    }
+    if (on != old) {
+        mZone->Touch();
+        u16 id = mId;
+        if (BeginHostMsg(0x197)) {
+            HostWriteU16(id);
+            HostWriteS8(on);
+            EndHostMsg();
+        }
+    }
+}
+
+void SCreature::FollowFar(SCreature* target) {
+    if (!target) {
+        HANG();
+    }
+    SMonster* m = AsMonsterC(this);
+    if (m) {
+        MonsterStop(m, 0);
+    }
+    SetMove(new (this) MoveAlgorithmTowardCreature(this, target, 100000.0f, 0.5f));
+}
+
+void SCreature::FollowNear(SCreature* target) {
+    if (!target) {
+        HANG();
+    }
+    SMonster* m = AsMonsterC(this);
+    if (m) {
+        MonsterStop(m, 0);
+    }
+    SetMove(new (this) MoveAlgorithmTowardCreature(this, target, -1.0f, 18.0f));
+}
+
+void SCreature::ShowGift(int kind) {
+    if (ActionId(this) == 2) {
+        HANG();
+    }
+    if (ActionId(this) != 3) {
+        SetAction(new (this) StateSCreatureShowGift(kind, 0));
+    }
+}
+
+u8 SCreature::GiveGiftTo(SCreature* to) {
+    if (ActionId(this) == 2) {
+        StateSCreatureEvent* e = CreatureEvent(this);
+        if (e && e->GiftObj() != 0xFFFF) {
+            return e->GiveGift(to);
+        }
+    }
+    if (ActionId(this) != 3) {
+        return 0;
+    }
+    return ((StateSCreatureShowGift*)mActionStates.mCurrent)->Give(this, to) != 0;
+}
+
+void SCreature::Damage(SCreature* by, s16 amount, s16 power, u8* result, u8 show) {
+    if (mHp > 0) {
+        AddHp(this, -amount);
+        OnDamaged(by, amount, power, result, show);
+        if (mHp <= 0) {
+            OnKilled(power);
+        }
+    }
+}
+
+void SCreature::Kill(SCreature* by, s16 power) {
+    SCreature* p = AsPlayerC(this);
+    if (p) {
+        PlayerStop(p, 0);
+    }
+    SetHp(0);
+    OnKilled(power);
+}
+
+PhenomenonDamage* SCreature::MakeAttack(s16 power, int a, int flags, int b) {
+    PhenomenonDamage* p = new PhenomenonDamageNormal(1, (s16)Base()->GetAttack(b), power);
+    p->SetCritical(CriticalChance(Base()));
+    p->mDamageFlags = flags;
+    p->mSource = this;
+    return p;
 }
