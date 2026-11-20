@@ -364,21 +364,73 @@ public:
 
     int GetMoney(); // fn_3_2C58C (placeholder)
 
-    /* 0x6EC */ u8 unk6EC[4];
+    /* 0x6EC */ s16 mIdleTimer; // frames between idle notices to the host
+    /* 0x6EE */ u8 unk6EE[2];
     /* 0x6F0 */ struct PlayerBag* mBag;
-    /* 0x6F4 */ u8 unk6F4[6];
+    /* 0x6F4 */ class CMoneyItem* mMoney;
+    /* 0x6F8 */ u8 unk6F8[2];
     /* 0x6FA */ u8 mBindersDown; // set while no binder holding the player is alive
-    /* 0x6FB */ u8 unk6FB[0x31];
+    /* 0x6FB */ u8 m6FB;
+    /* 0x6FC */ u8 mTimeoutShown; // the time-out message is open
+    /* 0x6FD */ u8 mTimeoutClosed;
+    /* 0x6FE */ u8 unk6FE[0x12];
+    /* 0x710 */ int m710;
+    /* 0x714 */ u8 unk714[4];
+    /* 0x718 */ int m718;
+    /* 0x71C */ s16 mLevelUpTimer; // frames until the level-up window opens
+    /* 0x71E */ u8 mLevelFrom;
+    /* 0x71F */ u8 mLevelTo;
+    /* 0x720 */ class MenuLevelUp* mLevelUp; // the open level-up window
+    /* 0x724 */ void* mMenu724;
+    /* 0x728 */ u16 m728;
+    /* 0x72A */ u8 unk72A[2];
     /* 0x72C */ u8 unk72C; // an object of its own (placeholder)
     /* 0x72D */ u8 unk72D;
     /* 0x72E */ u8 unk72E[2];
     /* 0x730 */ u32 unk730;
-    /* 0x734 */ u8 unk734[0x50];
+    /* 0x734 */ u8 unk734[0x30];
+    /* 0x764 */ int m764;
+    /* 0x768 */ int m768;
+    /* 0x76C */ u8 unk76C[0x10];
+    /* 0x77C */ int m77C;
+    /* 0x780 */ s16 m780;
+    /* 0x782 */ u8 m782;
+    /* 0x783 */ u8 unk783;
     /* 0x784 */ void* mRemoteMenu; // menu system used for another player's request
-    /* 0x788 */ u8 unk788[0x7AC - 0x788];
+    /* 0x788 */ void* m788;
+    /* 0x78C */ void* m78C;
+    /* 0x790 */ u8 mSlots[0xC]; // a SlotArray3: the equipped items
+    /* 0x79C */ int m79C;
+    /* 0x7A0 */ u16 m7A0[3];
+    /* 0x7A6 */ u8 m7A6;
+    /* 0x7A7 */ u8 unk7A7[0x7AC - 0x7A7];
 
-    CMyPlayer(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i); // fn_3_2BBC4 (placeholder)
+    CMyPlayer(int id, int a, int b, int c, int d, int e, s16 f, u8 level, int exp, int techs);
+    virtual ~CMyPlayer();
+    virtual const char* GetName();
+    virtual int V1C();
+    virtual int V20();
+    virtual int V24();
+    virtual int V28();
+    virtual int V2C();
+    virtual int V30();
+    virtual int V34();
+    virtual int V38();
+    virtual int* V3C(); // fn_3_29B18, in CMyPlayer.cpp
+    virtual void V40();
+    virtual struct CreatureWeapon* GetWeapon();
+    virtual u16* V48();
+    virtual void V90();
+    virtual void V98(int a, int b);
+    virtual void VA8();
+    virtual void VAC();
+    virtual class SlotArray3* VB8();
+    virtual void VC8(CCreature* other, int a);
     virtual int VD0();
+    virtual void VDC();
+    virtual void VE8(CCreature* monster);
+    virtual void VEC(CCreature* monster);
+    virtual void V108();
     virtual PlayerData* GetData();
     virtual void StartWalk();
     virtual void Walk(const Vec2* from, const Vec2* to, u8 a);
@@ -386,6 +438,9 @@ public:
     virtual Menu* V120();
     virtual Menu* OpenMainMenu();
     virtual Menu* V128();
+    virtual u8 IsActing();
+
+    class Item* GetEquipped(int slot); // fn_3_2CE88
 };
 CMyPlayer* ToMyPlayer(CControllablePlayer* player); // fn_3_322B4: hangs unless kind 0x4011
 

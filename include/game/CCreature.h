@@ -30,7 +30,7 @@ struct ItemBonus {
 struct ItemInfo {
     /* 0x00 */ u8 unk0[3];
     /* 0x03 */ u8 mWeaponKind;
-    /* 0x04 */ u8 unk4[0x10];
+    /* 0x04 */ u8 unk4[0x10]; // 0x6/0x8 s16 and 0xA-0xF s8 equipment stats
     /* 0x14 */ const ItemBonus* mBonuses;
 };
 extern ItemInfo gItemTable[];
@@ -582,14 +582,14 @@ public:
     virtual const char* GetName(); // slot 0x10 (placeholder)
     virtual u8 IsFriendOf(CCreature* other); // slot 0x14 (placeholder)
     virtual void SetHp(s16 hp); // slot 0x18: clamped to the maximum (placeholder)
-    virtual void V1C();
-    virtual void V20();
-    virtual void V24();
-    virtual void V28();
-    virtual void V2C();
-    virtual void V30();
-    virtual void V34();
-    virtual void V38();
+    virtual int V1C(); // an equipment stat (players; placeholder)
+    virtual int V20(); // an equipment stat (players; placeholder)
+    virtual int V24(); // an equipment stat (players; placeholder)
+    virtual int V28(); // an equipment stat (players; placeholder)
+    virtual int V2C(); // an equipment stat (players; placeholder)
+    virtual int V30(); // an equipment stat (players; placeholder)
+    virtual int V34(); // an equipment stat (players; placeholder)
+    virtual int V38(); // an equipment stat (players; placeholder)
     virtual int* V3C(); // placeholder
     virtual void V40();
     virtual struct CreatureWeapon* GetWeapon(); // slot 0x44 (placeholder)
@@ -613,7 +613,7 @@ public:
     virtual struct FlagAndValue* V8C(); // players: the same charge as V88 (placeholder)
     virtual void V90();
     virtual void SetStats(int a, int b, s16 c) ; // slot 0x94 (placeholder)
-    virtual void V98();
+    virtual void V98(int a, int b); // placeholder
     virtual void SetControl(int a, int b, int c, int d); // slot 0x9C (placeholder)
     virtual u8 VA0();
     virtual struct BinderList VA4(int flags); // the creatures binding it (flags 1, 2), placeholder

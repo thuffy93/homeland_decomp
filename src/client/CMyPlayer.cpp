@@ -549,8 +549,8 @@ extern "C" void fn_3_29804(const u8* msg) {
     }
 }
 
-extern "C" void* fn_3_29B18(CMyPlayer* p) {
-    return (u8*)p + 0x79C;
+int* CMyPlayer::V3C() {
+    return (int*)((u8*)this + 0x79C);
 }
 
 // Creates the sub player.
