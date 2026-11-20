@@ -1398,8 +1398,8 @@ int Host13DB48__Fi(void*);
 #define SBC_13DB48 Host13DB48__Fi
 void Host13DBA8__Fiii(int, int, const char*);
 #define SBC_13DBA8 Host13DBA8__Fiii
-void fn_4_D2688(int, int, const char*);
-#define SBC_13DBFC fn_4_D2688
+void Host13DBFC__Fiii(int, int, const char*);
+#define SBC_13DBFC Host13DBFC__Fiii
 int Host13DC64__Fv(void);
 #define SBC_13DC64 Host13DC64__Fv
 void fn_4_D2718(int, int, int, const char*);
@@ -3617,8 +3617,8 @@ int Host13DB48__Fi(void*);
 #define SBC_13DB48 Host13DB48__Fi
 void Host13DBA8__Fiii(int, int, const char*);
 #define SBC_13DBA8 Host13DBA8__Fiii
-void fn_2_13DBFC(int, int, const char*);
-#define SBC_13DBFC fn_2_13DBFC
+void Host13DBFC__Fiii(int, int, const char*);
+#define SBC_13DBFC Host13DBFC__Fiii
 int Host13DC64__Fv(void);
 #define SBC_13DC64 Host13DC64__Fv
 void fn_2_13DC8C(int, int, int, const char*);

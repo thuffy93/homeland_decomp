@@ -4,6 +4,7 @@
 // Function names are placeholders (their alone address).
 // NONMATCHING: the other functions of this unit are not written yet.
 #include "types.h"
+#define SBD_DECLARE
 #include "game/ScriptBuiltinCallees.h"
 
 struct VT54 {
@@ -189,6 +190,13 @@ bool Host13DB48(int p0) {
 
 int Host13DBA8(int p0, int p1, int p2) {
     return SBC_C0148(SBC_C388C(SBC_11AA24()), p0, (u16)p1, p2, 1);
+}
+
+void Host13DBFC(int p0, int p1, int p2) {
+    int t1 = SBC_C388C(SBC_11AA24());
+    if ((u8)SBC_2088C(t1)) {
+        SBC_C0148(t1, p0, (u16)p1, p2, 0);
+    }
 }
 
 int Host13DC64() {
