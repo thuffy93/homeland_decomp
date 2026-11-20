@@ -51,6 +51,8 @@ public:
 
     // Sends the technique to the clients after applying it to its targets.
     void Broadcast(SCreature* owner);
+    // Applies the technique to its targets (at most max results).
+    void ApplyToTargets(SCreature* owner, TechniqueMsg* msg, u8 max); // fn_2_E8154
     u8 CanUseImpl(SCreature* owner, int arg, u8 flag);
     // Sends the message to the clients.
     void Send(SCreature* owner, TechniqueMsg* msg);
@@ -83,6 +85,15 @@ inline int StealChance(u8 agility, u16 bonus) { return agility + (f32)bonus; } /
     class T : public STechnique {                                                   \
     public:                                                                         \
         T(int id, int kind, u16 target);                                            \
+        virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg); \
+        virtual void Execute(SCreature* owner, s16* time);                          \
+    }
+
+// The common leaf built from a TechniqueParam.
+#define STECHNIQUE_CLASS_P(T)                                                        \
+    class T : public STechnique {                                                   \
+    public:                                                                         \
+        T(TechniqueParam& param);                                                   \
         virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg); \
         virtual void Execute(SCreature* owner, s16* time);                          \
     }
