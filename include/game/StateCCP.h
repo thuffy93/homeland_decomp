@@ -48,6 +48,28 @@ struct BindList {
     /* 0x00 */ BindEntry mItems[8];
     /* 0x40 */ int mCount;
 
+    // Removes an entry if present.
+    void Remove(BindEntry key) {
+        int count = mCount;
+        int i;
+        for (i = 0; i < count; i++) {
+            if (mItems[i] == key) {
+                break;
+            }
+        }
+        if (i < count) {
+            Erase(i);
+        }
+    }
+    // Removes the entry at i.
+    void Erase(int i) {
+        mCount--;
+        for (; i < mCount; i++) {
+            mItems[i].mId = mItems[i + 1].mId;
+            mItems[i].mKind = mItems[i + 1].mKind;
+        }
+    }
+
     const BindEntry& operator[](int i) const {
         if (i < 0 || i >= mCount) {
             while (true) {
@@ -90,18 +112,19 @@ public:
     virtual u8 V6C();                        // fn_3_3411C
     virtual u8 V70();                        // fn_3_3524C
     virtual u8 VA0();                        // fn_3_341DC
+    virtual void VA8();                      // fn_3_35120
     virtual struct BinderList VA4(int flags); // fn_3_34524
     virtual void VBC();                      // fn_3_35458
-    virtual void VCC();                      // fn_3_359CC
+    virtual u8 VCC();                        // fn_3_359CC
 
-    virtual void VE0();
-    virtual void VE4();
+    virtual void VE0(CCreature* monster); // a monster starts binding it
+    virtual void VE4(CCreature* monster); // and stops
     virtual void VE8(CCreature* monster);
     virtual void VEC(CCreature* monster);
     virtual void VF0();
     virtual void VF4();
     virtual void VF8();
-    virtual void VFC();
+    virtual void VFC(const f32* angle); // starts holding a monster
     virtual void V100();
     virtual void V104();
     virtual void V108();
@@ -196,8 +219,8 @@ public:
     virtual void VD4();                              // fn_3_1DD68
     virtual void VD8();                              // fn_3_1DDEC
     virtual void VDC();                              // fn_3_1C410
-    virtual void VE0();                              // fn_3_1B708
-    virtual void VE4();                              // fn_3_1B70C
+    virtual void VE0(CCreature* monster);            // fn_3_1B708
+    virtual void VE4(CCreature* monster);            // fn_3_1B70C
     virtual void VF0();                              // fn_3_1BD08
     virtual void VF8();                              // fn_3_1BF00
     virtual void V100();                             // fn_3_1DE30

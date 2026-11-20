@@ -356,7 +356,9 @@ class CreatureReaction {
 public:
     void Play(int id, int flag);
 
-    /* 0x00 */ u8 unk0[0x30];
+    /* 0x00 */ u8 unk0[0xB];
+    /* 0x0B */ u8 mKind; // placeholder
+    /* 0x0C */ u8 unkC[0x24];
 };
 
 // The creature's active status conditions (creature+0x304). Placeholder
@@ -609,7 +611,7 @@ public:
     virtual void VC0();
     virtual void VC4();
     virtual void VC8();
-    virtual void VCC();
+    virtual u8 VCC(); // how far it is from the camera's view (0-3, placeholder)
     virtual int VD0() = 0;
     virtual void VD4();
     virtual void VD8();

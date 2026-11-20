@@ -15,6 +15,32 @@ void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y) (main.dol)
 void fn_3_85EF8(CCreature* creature, int a, int b, s16 c); // (CCreature.cpp)
 }
 extern "C" const char* const lbl_3_rodata_26978; // the warning text (placeholder)
+extern "C" const char* const lbl_3_rodata_26910; // the text shown when the player is freed (placeholder)
+extern "C" const u32 lbl_3_rodata_367D0;         // its colour (placeholder)
+extern const char* gMsgMonsterEscaped;
+extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
+extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
+extern "C" void fn_3_203F0(CCreature* creature, int a); // (CCreature.cpp)
+extern "C" {
+void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log (main.dol)
+extern void* lbl_804D6FB8;                            // the message log
+u8 fn_3_871F0(CCreature* creature, Camera* camera, const Vec2* pos, int level);
+extern const char* const lbl_3_rodata_2697C;
+extern const char* const lbl_3_rodata_26980;
+extern const char* const lbl_3_rodata_26984;
+extern const char* const lbl_3_rodata_26988;
+extern const char* const lbl_3_rodata_2698C;
+extern const char* const lbl_3_rodata_26990;
+extern const char* const lbl_3_rodata_26994;
+extern const char* const lbl_3_rodata_26998;
+extern const char* const lbl_3_rodata_2699C;
+extern const char* const lbl_3_rodata_269A0;
+extern const char* const lbl_3_rodata_269A4;
+extern const char* const lbl_3_rodata_269A8;
+extern const char* const lbl_3_rodata_269AC;
+extern const char* const lbl_3_rodata_269B0;
+extern const char* const lbl_3_rodata_269B4;
+}
 
 // One-pointer holders (unk_0385AC.cpp, unk_00CB2C.cpp).
 struct PointerSlot {
@@ -55,6 +81,18 @@ struct BindIter {
     BindList* mList;
     int mIndex;
 };
+
+// Adds an entry unless present or the list is full.
+static inline bool AddBinder(BindList& list, BindEntry key) {
+    if (FindBinder(list, key) >= 0) {
+        return false;
+    }
+    if (list.mCount < 8) {
+        list.mItems[list.mCount++] = key;
+        return true;
+    }
+    return false;
+}
 
 // The position of an entry (the end if absent).
 static inline BindIter FindIter(BindList* list, BindEntry key) {
@@ -113,6 +151,10 @@ class NearBindCCrIteratorPl : public BindCCrIteratorPl {
 public:
     NearBindCCrIteratorPl(CControllablePlayer* player);
 };
+class RemoteBindCCrIteratorPl : public BindCCrIteratorPl {
+public:
+    RemoteBindCCrIteratorPl(CControllablePlayer* player);
+};
 
 extern "C" {
 CCreature* fn_8001983C(CellArray* table, u16 id); // the object with an ID (main.dol)
@@ -120,9 +162,12 @@ u8 fn_8001A830(void* rng, u8 lo, u8 hi);          // a random number in [lo, hi]
 extern u8 lbl_801ACAA4[];                         // the game's random generator
 }
 
-BindIter RemoveBinder(CCreature* player, BindIter it); // fn_3_34894 (placeholder)
+BindIter RemovePreBinder(CCreature* player, BindIter it); // fn_3_34894 (placeholder)
+BindIter RemoveNearBinder(CCreature* player, BindIter it); // fn_3_34C40 (placeholder)
+extern "C" void fn_3_83E94(); // (unk_083xxx)
 extern "C" void fn_3_34F54(CPlayer* player);         // (placeholder)
 u8 HasBinderKind(CPlayer* player, int mask);          // fn_3_3464C (placeholder)
+void ReleasePreBinders(CPlayer* player);              // fn_3_34E90 (placeholder)
 bool BindsMonster(CCreature* obj, CMonster* monster);
 
 CPlayer::CPlayer(int id, int type, int a, int b, int c, int d, int e, s16 f)
@@ -215,7 +260,7 @@ void UpdatePreBind(CCreature* obj, CMonster* monster) {
     if (PreBindsMonster(obj, monster)) {
         BindEntry key = {0, 4};
         key.mId = monster->mBeamNode;
-        RemoveBinder(obj, FindIter(&((CPlayer*)obj)->mBinders, key));
+        RemovePreBinder(obj, FindIter(&((CPlayer*)obj)->mBinders, key));
     }
 }
 
@@ -270,9 +315,7 @@ CCreature* FindBindEscape(CControllablePlayer* player) {
 void CPlayer::VE8(CCreature* monster) {
     BindEntry key = {0, 2};
     key.mId = monster->mBeamNode;
-    if (FindBinder(mBinders, key) < 0 && mBinders.mCount < 8) {
-        mBinders.mItems[mBinders.mCount++] = key;
-    }
+    AddBinder(mBinders, key);
 }
 
 // Removes a creature binding the player from afar.
@@ -284,12 +327,7 @@ void CPlayer::VEC(CCreature* monster) {
         while (true) {
         }
     }
-    int i = it.mIndex;
-    mBinders.mCount--;
-    for (; i < mBinders.mCount; i++) {
-        mBinders.mItems[i].mId = mBinders.mItems[i + 1].mId;
-        mBinders.mItems[i].mKind = mBinders.mItems[i + 1].mKind;
-    }
+    mBinders.Erase(it.mIndex);
 }
 
 // The creatures binding the player by any of the kinds in flags.
@@ -313,4 +351,330 @@ u8 HasBinderKind(CPlayer* player, int mask) {
         }
     }
     return 0;
+}
+
+// A monster starts binding the player from near: the player walks to it
+// unless busy.
+void AddPreBinder(CCreature* obj, CMonster* monster, const Vec2* to, const f32* angle, u8 slow) {
+    CPlayer* player = (CPlayer*)obj;
+    if (!monster) {
+        while (true) {
+        }
+    }
+    if (PreBindsMonster(player, monster)) {
+        while (true) {
+        }
+    }
+    u8 move = 0;
+    if (!((CControllablePlayer*)player)->IsBusy() && !player->V6C()) {
+        move = 1;
+    }
+    BindEntry key = {0, 4};
+    key.mId = monster->mBeamNode;
+    if (AddBinder(player->mBinders, key)) {
+        if (move) {
+            player->mMoveTo = *to;
+            player->mMover.Start(player, &player->mMoveTo, angle, 1, 0, !slow, 2.0f);
+        }
+        player->VE0(monster);
+    }
+}
+
+BindIter RemovePreBinder(CCreature* obj, BindIter it) {
+    CPlayer* player = (CPlayer*)obj;
+    BindEntry entry = (*it.mList)[it.mIndex];
+    if (entry.mKind != 4) {
+        while (true) {
+        }
+    }
+    BindEntry binder = (*it.mList)[it.mIndex];
+    CMonster* monster = (CMonster*)fn_8001983C(&gObjectTable, binder.mId);
+    if (it.mIndex >= it.mList->mCount) {
+        while (true) {
+        }
+    }
+    int index = it.mIndex;
+    player->mBinders.Erase(index);
+    monster->EndPreBind();
+    player->VE4(monster);
+    BindIter next(&player->mBinders);
+    next.mIndex = index;
+    return next;
+}
+
+// A monster binds the player.
+void BindMonster(CCreature* obj, CMonster* monster) {
+    CPlayer* player = (CPlayer*)obj;
+    if (!monster) {
+        while (true) {
+        }
+    }
+    if (BindsMonster(player, monster) || PreBindsMonster(player, monster)) {
+        return;
+    }
+    BindEntry key = {0, 1};
+    key.mId = monster->mBeamNode;
+    if (AddBinder(player->mBinders, key)) {
+        monster->StartBind();
+    }
+    fn_3_83E94();
+}
+
+void UpdateBind(CCreature* obj, CMonster* monster) {
+    if (!monster) {
+        while (true) {
+        }
+    }
+    if (PreBindsMonster(obj, monster)) {
+        UpdatePreBind(obj, monster);
+    } else {
+        BindEntry key = {0, 1};
+        key.mId = monster->mBeamNode;
+        RemoveNearBinder(obj, FindIter(&((CPlayer*)obj)->mBinders, key));
+    }
+}
+
+BindIter RemoveNearBinder(CCreature* obj, BindIter it) {
+    CPlayer* player = (CPlayer*)obj;
+    if (it.mIndex >= it.mList->mCount) {
+        while (true) {
+        }
+    }
+    BindEntry entry = (*it.mList)[it.mIndex];
+    if (entry.mKind != 1) {
+        while (true) {
+        }
+    }
+    BindEntry binder = (*it.mList)[it.mIndex];
+    CMonster* monster = (CMonster*)fn_8001983C(&gObjectTable, binder.mId);
+    if (it.mIndex >= it.mList->mCount) {
+        while (true) {
+        }
+    }
+    int index = it.mIndex;
+    player->mBinders.Erase(index);
+    if (!player->V6C()) {
+        player->VF8();
+        fn_3_83E94();
+    }
+    monster->EndBind();
+    BindIter next(&player->mBinders);
+    next.mIndex = index;
+    return next;
+}
+
+void CPlayer::VF4() {
+    ReleasePreBinders(this);
+    for (BindIter it(&mBinders); !it.IsEnd();) {
+        BindEntry entry = *it;
+        if (entry.mKind == 1) {
+            it = RemoveNearBinder(this, it);
+        } else {
+            ++it;
+        }
+    }
+    if (V6C()) {
+        while (true) {
+        }
+    }
+}
+
+void ReleasePreBinders(CPlayer* player) {
+    for (BindIter it(&player->mBinders); !it.IsEnd();) {
+        BindEntry entry = *it;
+        if (entry.mKind == 4) {
+            it = RemovePreBinder(player, it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+// Drops the pre-binders that have stopped walking.
+extern "C" void fn_3_34F54(CPlayer* player) {
+    if (player->mMoving) {
+        return;
+    }
+    for (BindIter it(&player->mBinders); !it.IsEnd(); ++it) {
+        BindEntry entry = *it;
+        if (entry.mKind == 4) {
+            BindEntry binder = *it;
+            CMonster* monster = (CMonster*)fn_8001983C(&gObjectTable, binder.mId);
+            if (!monster) {
+                while (true) {
+                }
+            }
+            if (!monster->mMoving) {
+                BindEntry key = {0, 4};
+                key.mId = monster->mBeamNode;
+                player->mBinders.Remove(key);
+                player->VF0();
+            }
+        }
+    }
+}
+
+void CPlayer::VA8() {
+    if (!(unk48 & 2)) {
+        mFloatText.unk90 = 7;
+        u32 color = lbl_3_rodata_367D0;
+        mFloatText.Show(lbl_3_rodata_26910, &color);
+        fn_8002A3F8(0x9D, GetPosition(), 100, 0, 1);
+    }
+    CCreature::VA8();
+}
+
+// Runs from a monster to to.
+void EscapeTo(CPlayer* player, const Vec2* to) {
+    f32 angle;
+    fn_800087E0(&angle, &player->mPos, to);
+    player->mMover.Start(player, to, &angle, 1, 0, 0, 1.0f);
+    player->mFloatText.ShowColored(gMsgMonsterEscaped, gFloatTextColor);
+}
+
+u8 CPlayer::V70() {
+    return HasBinderKind(this, 2);
+}
+
+bool HoldsMonster(CCreature* obj, CMonster* monster) {
+    BindEntry key = {0, 2};
+    key.mId = monster->mBeamNode;
+    return FindBinder(((CPlayer*)obj)->mBinders, key) >= 0;
+}
+
+RemoteBindCCrIteratorPl RemoteBinders(CControllablePlayer* player) {
+    return RemoteBindCCrIteratorPl(player);
+}
+
+// Stops all motion.
+void StopMotion(CPlayer* player) {
+    if (player->mMotions.mCurrent) {
+        player->mMotions.mCurrent->Exit(player->mMotions.mOwner);
+    }
+    player->mMotions.mCurrent = 0;
+    player->mHeight = 0.0f;
+    player->mMover.Stop(player);
+}
+
+void ResetControl(CPlayer* player, int a) {
+    if (!player->V74()) {
+        player->SetControl(0, 0, 0, 0);
+        PointerSlot it;
+        for (it.Set(player); it.mPtr; ((CreatureRef*)&it)->Refresh()) {
+            CCreature* c = (CCreature*)it.Get();
+            if ((c->mType & 0x10) || ((c->mType & 0x40) && (c->mFlags23 & 0x20))) {
+                fn_3_203F0(c, a);
+            }
+        }
+    }
+}
+
+void CPlayer::VBC() {
+    if (mModel) {
+        delete mModel;
+        mModel = 0;
+    }
+    mModel = new AppearanceCPlayer(this);
+    if (!mModel) {
+        while (true) {
+        }
+    }
+}
+
+// Changes a part of a player's model while it is disguised (reaction 0x21).
+void CCreature::SetPart(int slot, int part) {
+    if (mReaction.mKind == 0x21) {
+        ((AppearanceCPlayer*)mModel)->SetMotionModel(slot, part);
+    }
+}
+
+void CPlayer::VFC(const f32* angle) {
+    mWarn = 1;
+    mWarnTimer = 0;
+    if (!(mFlags23 & 0x10)) {
+        mFacing = *angle;
+    }
+    if (!V78()) {
+        ((AppearanceCPlayer*)mModel)->Hold(1);
+    }
+}
+
+// Lets go of a held monster, saying why.
+void EndHold(CPlayer* player, int reason) {
+    player->mWarn = 0;
+    ((AppearanceCPlayer*)player->mModel)->Release();
+    switch (reason) {
+    case 1:
+        player->mFloatText.ShowColored(lbl_3_rodata_26984, gFloatTextColor);
+        break;
+    case 2:
+        player->mFloatText.ShowColored(lbl_3_rodata_26988, gFloatTextColor);
+        break;
+    case 12:
+        player->mFloatText.ShowColored(lbl_3_rodata_2698C, gFloatTextColor);
+        break;
+    case 13:
+        player->mFloatText.ShowColored(lbl_3_rodata_26990, gFloatTextColor);
+        break;
+    case 3:
+        player->mFloatText.ShowColored(lbl_3_rodata_26994, gFloatTextColor);
+        break;
+    case 14:
+        player->mFloatText.ShowColored(lbl_3_rodata_269AC, gFloatTextColor);
+        break;
+    case 15:
+        player->mFloatText.ShowColored(lbl_3_rodata_269AC, gFloatTextColor);
+        break;
+    case 5:
+        player->mFloatText.ShowColored(lbl_3_rodata_269B0, gFloatTextColor);
+        break;
+    case 4:
+        player->mFloatText.ShowColored(lbl_3_rodata_2697C, gFloatTextColor);
+        if (player->mType == 0x4011) {
+            fn_8000C728(lbl_804D6FB8, lbl_3_rodata_26998, 1);
+        }
+        break;
+    case 6:
+        player->mFloatText.ShowColored(lbl_3_rodata_26980, gFloatTextColor);
+        break;
+    case 7:
+        player->mFloatText.ShowColored(lbl_3_rodata_26988, gFloatTextColor);
+        if (player->mType == 0x4011) {
+            fn_8000C728(lbl_804D6FB8, lbl_3_rodata_2699C, 1);
+        }
+        break;
+    case 8:
+        player->mFloatText.ShowColored(lbl_3_rodata_269A0, gFloatTextColor);
+        break;
+    case 9:
+        player->mFloatText.ShowColored(lbl_3_rodata_26988, gFloatTextColor);
+        if (player->mType == 0x4011) {
+            fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269A4, 1);
+        }
+        break;
+    case 10:
+        player->mFloatText.ShowColored(lbl_3_rodata_26988, gFloatTextColor);
+        if (player->mType == 0x4011) {
+            fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269A8, 1);
+        }
+        break;
+    case 11:
+        player->mFloatText.ShowColored(lbl_3_rodata_2697C, gFloatTextColor);
+        if (player->mType == 0x4011) {
+            fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269B4, 1);
+        }
+        break;
+    }
+}
+
+u8 CPlayer::VCC() {
+    u8 level = 0;
+    if (fn_3_871F0(this, &gCamera, &mPos, 2)) {
+        level = 3;
+    } else if (fn_3_871F0(this, &gCamera, &mPos, 1)) {
+        level = 2;
+    } else if (fn_3_871F0(this, &gCamera, &mPos, 0)) {
+        level = 1;
+    }
+    return level;
 }
