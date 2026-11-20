@@ -66,6 +66,8 @@ void* __ct__11ObjectRangeFP6Camera(void*, void*);
 #define SBC_B914 __ct__11ObjectRangeFP6Camera
 int Next__11ObjectRangeFv(void*);
 #define SBC_B954 Next__11ObjectRangeFv
+u16 HostBD80__FPv(void*);
+#define SBC_BD80 HostBD80__FPv
 int HostBE88__FPUsiUsUs(int, u16, int, int);
 #define SBC_BE88 HostBE88__FPUsiUsUs
 s16 fn_4_ADDC(int, int);
@@ -374,6 +376,8 @@ int WorldKeyB__FPv(int);
 #define SBC_BD92C WorldKeyB__FPv
 int fn_4_30624(int, u8);
 #define SBC_BEB6C fn_4_30624
+u8 fn_4_306E8(int, int);
+#define SBC_BEC18 fn_4_306E8
 int GetMoney__14SAccountPlayerFv(int);
 #define SBC_BF238 GetMoney__14SAccountPlayerFv
 int fn_4_30CCC(int, int, int);
@@ -1678,8 +1682,8 @@ void Host13D638__Fi(int);
 #define SBC_13D638 Host13D638__Fi
 void Host13D658__Fii(int, int);
 #define SBC_13D658 Host13D658__Fii
-void fn_4_D20D8(int, int, int);
-#define SBC_13D67C fn_4_D20D8
+void Host13D67C__FiUsUli(int, int, int);
+#define SBC_13D67C Host13D67C__FiUsUli
 void Host13D75C__Fii(int, int);
 #define SBC_13D75C Host13D75C__Fii
 void fn_4_D21DC(int, int, int);
@@ -1696,8 +1700,8 @@ int Host13DA3C__Fv(void);
 #define SBC_13DA3C Host13DA3C__Fv
 void Host13DA70__Fi(void*);
 #define SBC_13DA70 Host13DA70__Fi
-int fn_4_D2550(void);
-#define SBC_13DAC4 fn_4_D2550
+int Host13DAC4__Fv(void);
+#define SBC_13DAC4 Host13DAC4__Fv
 void Host13DAF8__Fi(void*);
 #define SBC_13DAF8 Host13DAF8__Fi
 int Host13DB48__Fi(void*);
@@ -1782,8 +1786,8 @@ int Host13E81C__Fv(void);
 #define SBC_13E81C Host13E81C__Fv
 void Host13E848__Fv(void);
 #define SBC_13E848 Host13E848__Fv
-void* fn_4_D3300(void);
-#define SBC_13E84C fn_4_D3300
+void* Host13E84C__Fv(void);
+#define SBC_13E84C Host13E84C__Fv
 void Host13E854__Fiii(int, int, int);
 #define SBC_13E854 Host13E854__Fiii
 void Host13E8A8__Fiii(int, int, const char*);
@@ -2763,6 +2767,8 @@ void* __ct__11ObjectRangeFP6Camera(void*, void*);
 #define SBC_B914 __ct__11ObjectRangeFP6Camera
 int Next__11ObjectRangeFv(void*);
 #define SBC_B954 Next__11ObjectRangeFv
+u16 HostBD80__FPv(void*);
+#define SBC_BD80 HostBD80__FPv
 int HostBE88__FPUsiUsUs(int, u16, int, int);
 #define SBC_BE88 HostBE88__FPUsiUsUs
 s16 fn_2_C21C(int, int);
@@ -3071,6 +3077,8 @@ int WorldKeyB__FPv(int);
 #define SBC_BD92C WorldKeyB__FPv
 int fn_2_BEB6C(int, u8);
 #define SBC_BEB6C fn_2_BEB6C
+u8 fn_2_BEC18(int, int);
+#define SBC_BEC18 fn_2_BEC18
 int GetMoney__14SAccountPlayerFv(int);
 #define SBC_BF238 GetMoney__14SAccountPlayerFv
 int fn_2_BF244(int, int, int);
@@ -4375,8 +4383,8 @@ void Host13D638__Fi(int);
 #define SBC_13D638 Host13D638__Fi
 void Host13D658__Fii(int, int);
 #define SBC_13D658 Host13D658__Fii
-void fn_2_13D67C(int, int, int);
-#define SBC_13D67C fn_2_13D67C
+void Host13D67C__FiUsUli(int, int, int);
+#define SBC_13D67C Host13D67C__FiUsUli
 void Host13D75C__Fii(int, int);
 #define SBC_13D75C Host13D75C__Fii
 void fn_2_13D780(int, int, int);
@@ -4393,8 +4401,8 @@ int Host13DA3C__Fv(void);
 #define SBC_13DA3C Host13DA3C__Fv
 void Host13DA70__Fi(void*);
 #define SBC_13DA70 Host13DA70__Fi
-int fn_2_13DAC4(void);
-#define SBC_13DAC4 fn_2_13DAC4
+int Host13DAC4__Fv(void);
+#define SBC_13DAC4 Host13DAC4__Fv
 void Host13DAF8__Fi(void*);
 #define SBC_13DAF8 Host13DAF8__Fi
 int Host13DB48__Fi(void*);
@@ -4479,8 +4487,8 @@ int Host13E81C__Fv(void);
 #define SBC_13E81C Host13E81C__Fv
 void Host13E848__Fv(void);
 #define SBC_13E848 Host13E848__Fv
-void* fn_2_13E84C(void);
-#define SBC_13E84C fn_2_13E84C
+void* Host13E84C__Fv(void);
+#define SBC_13E84C Host13E84C__Fv
 void Host13E854__Fiii(int, int, int);
 #define SBC_13E854 Host13E854__Fiii
 void Host13E8A8__Fiii(int, int, const char*);
