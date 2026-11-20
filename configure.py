@@ -1871,7 +1871,7 @@ config.libs += [
             Object(NonMatching, "client/CAbio_3.cpp"),
             Object(Matching, "client/CCitizen.cpp", source="shared/CCitizen.cpp"),
             Object(NonMatching, "client/CControllablePlayer.cpp", source="shared/CControllablePlayer.cpp"),
-            Object(NonMatching, "client/CCreature.cpp"),
+            Object(NonMatching, "client/CCreature.cpp", source="shared/CCreature.cpp"),
             Object(NonMatching, "client/CMyPlayer.cpp", source="shared/CMyPlayer.cpp"),
             Object(NonMatching, "client/CMonster.cpp", source="shared/CMonster.cpp"),
             Object(NonMatching, "client/CMyPlayer_2.cpp", source="shared/CMyPlayer_2.cpp"),
