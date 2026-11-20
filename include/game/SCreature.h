@@ -113,6 +113,7 @@ public:
     SCreature* Find(u16 id);               // fn_2_103EFC
     void* FindObject(u16 id);              // fn_2_103FA8 (placeholder)
     void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
+    bool IsFull();                         // fn_2_20D24: 30 creatures (placeholder)
 #ifdef MODULE_SERVER
     SActionQueue* Actions() { return (SActionQueue*)((u8*)this + 0x2D714); }
 #else
@@ -197,6 +198,8 @@ public:
     int Damage(SCreature* by, s16 amount, s16 power, u8* result, u8 show); // fn_2_AB454
     void Revive(int a, s16 power);            // fn_2_ABC7C
     void SetDevilVeil(u8 on, s16 time);       // fn_2_B013C
+    // Sets mNoWarp and what to call when it runs out (placeholder).
+    void SetNoWarp(s16 time, void (*done)(SCreature*)); // fn_2_AD094
     void Heal(s16 amount, SCreature* by, s16 power); // fn_2_A8754
     void Halt(int a, int b);                  // fn_2_A90B0
     void Kill(SCreature* by, s16 power);      // fn_2_AB4FC

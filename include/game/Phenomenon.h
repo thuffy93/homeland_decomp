@@ -348,6 +348,14 @@ public:
 };
 
 // Moves the target to its zone's warp point.
+// Splits the target (PhenomenonDivide.cpp; placeholder names).
+class PhenomenonDivide : public Phenomenon {
+public:
+    PhenomenonDivide(s16 time);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ s16 mTime;
+};
+
 class PhenomenonWarp : public Phenomenon {
 public:
     PhenomenonWarp();
