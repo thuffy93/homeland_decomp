@@ -16,6 +16,7 @@ void fn_8001B72C(s8* dst, const char* src, u32 size);    // bounded string copy 
 // A script value (as in RandomScript145948.cpp).
 struct ScriptValue {
     ScriptValue() {}
+    static ScriptValue Make(int raw);
     int mRaw;
 };
 
@@ -32,7 +33,13 @@ public:
 class StateSCreatureEvent : public ActionStateSCreature {
 public:
     void Cancel();
+    void Leave(SCreature* who);
+    void OpenQueue();
+    void ClearScript();
     SAccountPlayer* Player() { return *(SAccountPlayer**)((u8*)this + 0x54); }
+    int& mArg() { return *(int*)((u8*)this + 0x10); }
+    s8& m14() { return *(s8*)((u8*)this + 0x14); }
+    u8& m58() { return *(u8*)((u8*)this + 0x58); }
 };
 StateSCreatureEvent* CreatureEvent(SCreature* creature); // the current event state (alone 0xB1D30)
 void CreatureEventBegin(SCreature* creature, int a);      // alone 0xAD0E8 (placeholder)
@@ -635,4 +642,201 @@ u8 SCreature::GetMark(Vec2* out) {
 }
 
 void SCreature::VB0() {
+}
+
+// ---- batch 12, part 2 ----
+
+struct ScriptInstance;
+class AmeThreadArray {
+public:
+    ScriptValue CallMember(ScriptInstance* self, const char* name, int argc, ScriptValue* args);
+};
+int ScriptRawOf(void* p);
+void* FindScriptClass(void* table, const char* name);
+void ScriptInit(void* self, void* cls, SCreature* owner); // alone 0x11EA1C (placeholder)
+extern void* gScriptClasses;
+struct ClientRecord;
+extern ClientRecord* gCurClient;
+int GetModeFrameCount();
+void JumpPlayer(SAccountPlayer* player, int map, int a, int kind, u16 entry, f32 b); // alone 0xBF5F8 (placeholder)
+
+// A creature message with a 16-bit argument (placeholder).
+struct CreatureMsg {
+    /* 0x0 */ u16 m0;
+    /* 0x2 */ s16 mArg;
+};
+
+static inline int ActionId(SCreature* c) {
+    return c->mActionStates.mCurrent ? c->mActionStates.mCurrent->GetId() : 0;
+}
+
+static const s16 sSlotTime[8] = {150, 0, 60, 60, 60, 60, 0, 0};
+
+void SCreature::AttackTimes(s16* motion, s16* time) {
+    int alt = Base()->UseAltSwing() ? 1 : 0;
+    if (motion) {
+        *motion = VariantA(alt, unk2);
+    }
+    if (time) {
+        *time = VariantB(alt, unk2);
+    }
+}
+
+void EndTechnique(SCreature* creature) {
+    if (creature->mZoneJump.mId != 0xFFFF) {
+        SCreature* target = creature->mZone->Find(creature->mZoneJump.mId);
+        JumpPlayer(ToAccountPlayer(target), creature->mZoneJump.mMap,
+                   creature->mZoneJump.m8, creature->mZoneJump.mKind, creature->mZoneJump.mEntry, 0.5f);
+        creature->ClearZoneJump();
+    }
+}
+
+void SCreature::SetFlag23(void) {
+    mFlags23 |= 1;
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1D5)) {
+        HostWriteU16(id);
+        HostWriteS8(1);
+        EndHostMsg();
+    }
+}
+
+int AgilityDelay(SCreature* creature) {
+    u8 agility = creature->Base()->GetAgility();
+    return (int)(22.0f * ((f32)(255 - agility) / 255.0f));
+}
+
+u8 SCreature::SlotElapsed(int i, int extra) {
+    if (m3FC[i] != 0) {
+        if (i == 5 && GroundType(Base()) == 10) {
+            return 0;
+        }
+        if (GetModeFrameCount() >= m3FC[i] + (s16)extra) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+u8 CreatureCallB0504(CCreature* c, int i, void* p) {
+    int d = AgilityDelay((SCreature*)p);
+    return ((SCreature*)c)->SlotElapsed(i, d);
+}
+
+u8 SCreature::AnySlotElapsed(int extra) {
+    for (int i = 0; i < 7; i++) {
+        if (SlotElapsed(i, extra)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+u8 SCreature::AnySlotElapsedFor(SCreature* other) {
+    int extra = AgilityDelay(other);
+    for (int i = 0; i < 7; i++) {
+        if (SlotElapsed(i, extra)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void SCreature::SetSlot(int i, int extra) {
+    if (m3FC[i] == 0) {
+        u32 now = GetModeFrameCount() + (s16)extra;
+        m3FC[i] = sSlotTime[i] + now;
+    }
+}
+
+void SCreature::SetEventFlag58(u8 value) {
+    if (ActionId(this) == 2) {
+        CreatureEvent(this)->m58() = value;
+    }
+}
+
+void SCreature::EventLeave(SCreature* who) {
+    if (ActionId(this) == 2) {
+        CreatureEvent(this)->Leave(who);
+    }
+}
+
+void SCreature::V14C() {
+    if (ActionId(this) == 2) {
+        Escape();
+    }
+}
+
+void SCreature::EventOpenQueue() {
+    if (ActionId(this) != 2) {
+        HANG();
+    }
+    CreatureEvent(this)->OpenQueue();
+}
+
+void SCreature::EventSetFlag14() {
+    if (ActionId(this) != 2) {
+        HANG();
+    }
+    CreatureEvent(this)->m14() = 1;
+}
+
+int CreatureEventId(SCreature* creature) {
+    if (ActionId(creature) != 2) {
+        return 0;
+    }
+    return CreatureEvent(creature)->mArg();
+}
+
+ScriptValue SCreature::CallMethod(const char* name, int a, int b) {
+    if (!mZone) {
+        HANG();
+    }
+#ifdef MODULE_SERVER
+    return ((AmeThreadArray*)((u8*)mZone + 0x23FA4))->CallMember((ScriptInstance*)ScriptSelf(), name, a, (ScriptValue*)b);
+#else
+    return ((AmeThreadArray*)((u8*)mZone + 0x23F64))->CallMember((ScriptInstance*)ScriptSelf(), name, a, (ScriptValue*)b);
+#endif
+}
+
+void* SCreature::StartOwnScript(const char* name, int argc, ScriptValue* args) {
+    if (!mZone) {
+        HANG();
+    }
+#ifdef MODULE_SERVER
+    return ScriptCreate((u8*)mZone + 0x23FA4, (const char*)ScriptSelf(), (char*)name, argc, args);
+#else
+    return ScriptCreate((u8*)mZone + 0x23F64, (const char*)ScriptSelf(), (char*)name, argc, args);
+#endif
+}
+
+void SCreature::EventClearScript() {
+    if (ActionId(this) == 2) {
+        CreatureEvent(this)->ClearScript();
+    }
+}
+
+void SCreature::OnOutGenConnectHands(CreatureMsg* msg) {
+    SAccountPlayer* player = ToAccountPlayer(mZone->Find(*(u16*)&msg->mArg));
+    ScriptValue v = ScriptValue::Make(ScriptRawOf(player->ScriptSelf()));
+    StartEventScript(player, "onOutGenConnectHands", 1, &v);
+}
+
+void SCreature::KillByClient(CreatureMsg* msg) {
+    ClientRecord* client;
+    s16 power;
+    power = msg->mArg;
+    client = gCurClient;
+    while (mHp > 0) {
+        Damage(*(SCreature**)((u8*)client + 4), 999, power, 0, 1);
+    }
+}
+
+void SCreature::SetScriptClass(CreatureMsg* msg) {
+    void* cls = FindScriptClass(&gScriptClasses, (const char*)&msg->mArg);
+    if (!cls) {
+        HANG();
+    }
+    ScriptInit(ScriptSelf(), cls, this);
 }

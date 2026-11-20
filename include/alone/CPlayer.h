@@ -45,7 +45,7 @@
 #define fn_3_3D8C0 fn_2_58BB0
 #define fn_3_83E94 fn_2_9F8C0
 #define fn_3_871F0 fn_2_20310
-#define fn_3_875F4 fn_2_20714
+#define fn_3_875F4 IsNearCreature__FP9SCreatureP9SCreature
 #define lbl_3_bss_2F930 lbl_2_bss_2B128
 #define lbl_3_bss_2F981 lbl_2_bss_2B179
 #define lbl_3_bss_2F982 lbl_2_bss_2B17A

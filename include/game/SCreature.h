@@ -387,6 +387,20 @@ public:
     void PlayerName(char* out);
     void SetMark(Vec2* pos);
     u8 GetMark(Vec2* out);
+    void SetFlag23();
+    u8 SlotElapsed(int i, int extra);
+    u8 AnySlotElapsed(int extra);
+    u8 AnySlotElapsedFor(SCreature* other);
+    void SetSlot(int i, int extra);
+    void SetEventFlag58(u8 value);
+    void EventLeave(SCreature* who);
+    void EventOpenQueue();
+    void EventSetFlag14();
+    void* StartOwnScript(const char* name, int argc, ScriptValue* args);
+    void EventClearScript();
+    void OnOutGenConnectHands(struct CreatureMsg* msg);
+    void KillByClient(struct CreatureMsg* msg);
+    void SetScriptClass(struct CreatureMsg* msg);
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
     ZoneJump* GetZoneJump();                  // fn_2_AC8C8: +0x460 (placeholder)
     // Hands (StateSPlayerRequestConnectHands; placeholders).
@@ -568,7 +582,7 @@ public:
     /* 0x3B8 */ s8 mPending1[0x21]; // Pending1/Run1 (placeholder)
     /* 0x3D9 */ s8 mPending2[0x21]; // Pending2/Run2 (placeholder)
     /* 0x3FA */ u8 unk3FA[2];
-    /* 0x3FC */ int m3FC[7];
+    /* 0x3FC */ u32 m3FC[7]; // slot timers: frame counts (SetSlot, SlotElapsed)
     /* 0x418 */ u8 m418[8];
     /* 0x420 */ int m420;
     /* 0x424 */ u8 m424[2][0x14]; // two 0x14-byte entries (ctor fn_2_A8130, dtor fn_2_A80E8)
