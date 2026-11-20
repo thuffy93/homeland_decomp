@@ -2,6 +2,9 @@
 // shown, model, motions, effects, conditions and the host's messages about
 // it. Placeholder names throughout.
 // NONMATCHING: draft, in progress.
+#ifdef MODULE_ALONE
+#include "alone/CCreature.h"
+#endif
 #include "game/CCreature.h"
 #include "game/StateCC.h"
 #include "game/Camera.h"
@@ -130,6 +133,7 @@ CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f)
 }
 
 // Creature's destructor (its vtable back in place).
+#ifndef MODULE_ALONE // Creature's destructor is elsewhere in alone
 extern "C" CCreature* fn_3_1F5F0(CCreature* c, s16 del) {
     if (c) {
         *(void**)((u8*)c + 0x54) = lbl_3_data_1B2B0;
@@ -139,6 +143,7 @@ extern "C" CCreature* fn_3_1F5F0(CCreature* c, s16 del) {
     }
     return c;
 }
+#endif
 
 CCreature::~CCreature() {
     if (!CF(s8, 0x3B4)) {
@@ -2785,7 +2790,9 @@ extern "C" void fn_3_2538C(CCreature* c, const u8* msg) {
     if ((s8)msg[3]) {
         ((NameLabel*)lbl_3_bss_5C12C)->SetText(c->GetName());
     }
+#ifndef MODULE_ALONE
     fn_3_877A0(c, (s8)msg[2] != 0);
+#endif
 }
 
 extern "C" void fn_3_25418(CCreature* c, const u8* msg) {
@@ -3239,6 +3246,7 @@ extern "C" void fn_3_26360(CCreature* c, const u8* msg) {
     c->ChangeMotion(new (c) MotionStateCCAttack(&targets, 1, 0));
 }
 
+#ifndef MODULE_ALONE // elsewhere in alone
 void ActionTargetList::Add(const ActionTarget& target) {
     mItems[mCount++] = target;
     if (mCount > 30) {
@@ -3246,6 +3254,7 @@ void ActionTargetList::Add(const ActionTarget& target) {
         }
     }
 }
+#endif
 
 extern "C" const char* const gMsgMissCast4;
 extern "C" const char* const gMsgMissCast5;
@@ -3932,6 +3941,7 @@ extern "C" u8 fn_3_285B8(u8* level, u8 max, int delta) {
 
 // Each union member in turn (the members' empty assignments make each a
 // field-by-field copy, as the implicit one would).
+#ifndef MODULE_ALONE // elsewhere in alone
 ActionTarget& ActionTarget::operator=(const ActionTarget& o) {
     mKind = o.mKind;
     mId = o.mId;
@@ -3963,6 +3973,7 @@ ActionTarget& ActionTarget::operator=(const ActionTarget& o) {
     unkU = o.unkU;
     return *this;
 }
+#endif
 
 // A hit effect between two creatures (fn_3_973A0's class, placeholder).
 class EffectCCrHit : public EffectCCr {
