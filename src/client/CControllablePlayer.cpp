@@ -211,6 +211,58 @@ CCreature* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
 int fn_3_23390(CCreature* a, CCreature* b, int back); // how a link of a chain follows (CCreature.cpp)
 }
 extern u8 gObjectTable[];
+class StateCCPEvent : public ActionStateCCP {
+public:
+    StateCCPEvent(u32 message) : mEvent(0xFFFF), mSkippable(0), unk7(0), mMessage(message) {}
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+
+    /* 0x4 */ u16 mEvent;
+    /* 0x6 */ u8 mSkippable;
+    /* 0x7 */ u8 unk7;
+    /* 0x8 */ u8 mKeepCamera;
+    /* 0xC */ u32 mMessage;
+};
+class StateCCPWaitConnectHands : public ActionStateCCP {
+public:
+    StateCCPWaitConnectHands() : mWait(0) {}
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+
+    /* 0x4 */ s16 mWait;
+};
+struct PartyObject;
+class PartyList {
+public:
+    PartyList();
+    PartyObject* Get();
+    u8 IsDone();
+    void Next();
+
+    /* 0x00 */ s8 mCount;
+    /* 0x04 */ PartyObject* mObjects[4];
+    /* 0x14 */ s8 mIndex;
+};
+extern const char* const gTechniqueNames[];
+extern "C" {
+void fn_3_8BEEC(TechniqueArray* techs);   // clears (placeholder)
+void fn_3_2C220(CMyPlayer* player);       // (CMyPlayer_2.cpp)
+void fn_3_333A0(PartyObject* member);     // (CNetPlayer.cpp)
+void fn_3_9E374(void* object);            // (placeholder)
+void fn_80015854(MenuStack* stack);       // closes the menus (main.dol)
+void fn_3_1F99C(CCreature* creature, s16 value, int frames);
+void* fn_3_875A0(CCreature* creature);    // the first creature of a chain
+extern void* lbl_804D6FB8;                // the message log
+void fn_8000C728(void* log, const char* text, int a);
+extern const char* const lbl_3_rodata_26B5C;
+extern const char* const lbl_3_rodata_26B60;
+}
+MenuStack* fn_80015538(int player);
+
 class StateCCPMeditate : public ActionStateCCP {
 public:
     StateCCPMeditate() : mTimer(0) {}
@@ -319,7 +371,7 @@ CControllablePlayer::CControllablePlayer(int id, int type, int a, int b, int c, 
     m4B8 = 0;
     m4BC = 0;
     m430 = 0;
-    m4C0 = 0;
+    mTalkSaved = 0;
     fn_3_29248(this);
     ChangeState(this, new (this) StateCCPNormal);
 }
@@ -1605,6 +1657,118 @@ extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
             NetMsgWriteU16(blocker);
             NetMsgWriteU16(id);
             NetMsgEnd();
+        }
+    }
+}
+
+// Techniques learned (count up to 0x13); the new ones are announced.
+extern "C" void fn_3_1E288(CControllablePlayer* player, int count, const u8* ids, u8 announce) {
+    if (count > 0x13) {
+        return;
+    }
+    int added[0x20];
+    int n = 0;
+    const u8* p = ids;
+    for (int i = 0; i < count; i++, p++) {
+        u8 id = *p;
+        if (player->mTechs.IndexOf(id) < 0) {
+            added[n++] = id;
+        }
+    }
+    fn_3_8BEEC(&player->mTechs);
+    player->mTechs.Add(count, ids);
+    if (announce) {
+        char buf[0x80];
+        if (n > 2) {
+            sprintf(buf, lbl_3_rodata_26B60, n);
+            fn_8000C728(lbl_804D6FB8, buf, 1);
+        } else if (n > 0) {
+            for (int i = 0; i < n; i++) {
+                sprintf(buf, lbl_3_rodata_26B5C, gTechniqueNames[added[i]]);
+                fn_8000C728(lbl_804D6FB8, buf, 1);
+            }
+        }
+    }
+    player->mTechsShown = player->mTechs;
+}
+
+// An event starts; a talk in progress is put aside.
+extern "C" void fn_3_1E460(CControllablePlayer* player, u32 message) {
+    for (CCreature* c = (CCreature*)fn_3_875A0(player); c; c = fn_3_22EC0(c, 1)) {
+        c->SetModelFlag(0);
+    }
+    player->mTalkSaved = 0;
+    if (player->GetInputMode() != 7) {
+        if (message != 100000 && player->GetInputMode() == 11) {
+            ((StateCCPWaitTalk*)player->mStates.Get())->Save((WaitTalkSave*)player->mTalkSave);
+            player->mTalkSaved = 1;
+        }
+        ChangeState(player, new (player) StateCCPEvent(message));
+    }
+    if (player->mType == 0x4011) {
+        fn_3_2C220(ToMyPlayer(player));
+        for (PartyList list; !list.IsDone(); list.Next()) {
+            fn_3_333A0(list.Get());
+        }
+    }
+    if (player->mType == 0x4011) {
+        CMyPlayer* me = ToMyPlayer(player);
+        u8 menu = 0;
+        if (me->unk72D && me->unk730 >= 4) {
+            menu = 1;
+        }
+        if (menu) {
+            fn_3_9E374(&me->unk72C);
+        }
+    }
+}
+
+void CControllablePlayer::V108() {
+    CPlayer::V108();
+    mTalkSaved = 0;
+    if (GetInputMode() != 7) {
+        if (GetInputMode() == 11) {
+            ((StateCCPWaitTalk*)mStates.Get())->Save((WaitTalkSave*)mTalkSave);
+            ReturnToNormal();
+            mTalkSaved = 1;
+        } else {
+            ReturnToNormal();
+        }
+    }
+    fn_80015854((MenuStack*)mMenu);
+    fn_80015854(fn_80015538(4));
+}
+
+void CControllablePlayer::V10C() {
+    CPlayer::V10C();
+    if (GetInputMode() == 7) {
+        ReturnToNormal();
+    }
+}
+
+// The event is over: a talk put aside resumes.
+void CControllablePlayer::V130() {
+    if (GetInputMode() == 8) {
+        ReturnToNormal();
+    }
+    if (GetInputMode() != 7 && mTalkSaved) {
+        ChangeState(this, new (this) StateCCPWaitTalk(0xFFFF, 2, 1));
+        ((StateCCPWaitTalk*)mStates.Get())->Load((WaitTalkSave*)mTalkSave);
+        mTalkSaved = 0;
+    }
+}
+
+extern "C" void fn_3_1E7DC(CCreature* player, const u8* msg) {
+    fn_3_1F99C(player, *(const s16*)(msg + 2), 0);
+}
+
+extern "C" void fn_3_1E804(CControllablePlayer* player) {
+    player->m444 = 0;
+    if (player->GetInputMode() != 13) {
+        if (player->VC0()) {
+            ChangeState(player, new (player) StateCCPWaitConnectHands);
+        } else if (player->GetInputMode() == 8) {
+            player->ReturnToNormal();
         }
     }
 }

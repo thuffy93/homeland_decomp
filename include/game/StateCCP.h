@@ -351,8 +351,9 @@ public:
     /* 0x4B8 */ s16 m4B8;          // placeholder
     /* 0x4BA */ u8 unk4BA[2];
     /* 0x4BC */ int m4BC;          // placeholder
-    /* 0x4C0 */ u8 m4C0;           // placeholder
-    /* 0x4C1 */ u8 unk4C1[0x6E8 - 0x4C1];
+    /* 0x4C0 */ s8 mTalkSaved;     // a talk was put aside for an event
+    /* 0x4C1 */ u8 unk4C1[3];
+    /* 0x4C4 */ u8 mTalkSave[0x6E8 - 0x4C4]; // the WaitTalkSave of that talk
     /* 0x6E8 */ void* mMenu; // the menu system (main.dol), placeholder
 };
 
@@ -368,7 +369,8 @@ public:
     /* 0x6F0 */ struct PlayerBag* mBag;
     /* 0x6F4 */ u8 unk6F4[6];
     /* 0x6FA */ u8 mBindersDown; // set while no binder holding the player is alive
-    /* 0x6FB */ u8 unk6FB[0x32];
+    /* 0x6FB */ u8 unk6FB[0x31];
+    /* 0x72C */ u8 unk72C; // an object of its own (placeholder)
     /* 0x72D */ u8 unk72D;
     /* 0x72E */ u8 unk72E[2];
     /* 0x730 */ u32 unk730;
@@ -405,11 +407,11 @@ public:
         sC = 0;
         mNoEntry = 0;
     }
-    StateCCPWaitTalk(u16 target, int c) {
+    StateCCPWaitTalk(u16 target, int c, s8 noEntry = 0) {
         sA = target;
         sFrame = 0;
         sC = c;
-        mNoEntry = 0;
+        mNoEntry = noEntry;
     }
     virtual void Update(CControllablePlayer* owner);
     virtual void Enter(CControllablePlayer* owner);
