@@ -2,11 +2,12 @@
 // with an intrusive list, the team members (player ids) in one list, and
 // the five-team assignment of the players. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers,
+// NONMATCHING: TeamCall117194, TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers,
 // TeamScores and PickSmallestTeam (90-99%: register choice and ordering);
 // the larger functions (the assignment, the Jintori zone scoring, the
 // stream read/write) are not written yet.
 #include "types.h"
+#include "game/HostRodata.h"
 #define SBD_DECLARE
 #include "game/ScriptBuiltinCallees.h"
 
@@ -29,12 +30,69 @@ struct TeamInfo {
 // A pool node (12 bytes; constructor and destructor in unk_118864.cpp).
 struct TeamNode {
     TeamNode* mNext;
-    u8 mUsed;
+    s8 mUsed;
     TeamInfo mInfo;
     u8 unk9[3];
 };
 
+struct TeamPool;
+
+// A list position: the pool and a node (0: the end).
+struct TeamIter {
+    TeamIter(TeamPool* pool, TeamNode* node) {
+        mPool = pool;
+        mNode = node;
+    }
+
+    TeamPool* mPool;
+    TeamNode* mNode;
+};
+
 struct TeamPool {
+    u32 Count() {
+        u32 n = 0;
+        for (TeamNode* t = mHead; t != 0;) {
+            if (t != 0) {
+                t = t->mNext;
+            }
+            n++;
+        }
+        return n;
+    }
+    TeamNode* Alloc() {
+        TeamNode* n = mNodes;
+        for (int i = 0; i < 13; i++, n++) {
+            if (n->mUsed == 0) {
+                return n;
+            }
+        }
+        return 0;
+    }
+    TeamIter End() { return TeamIter(this, 0); }
+    // Links a new node in before pos; returns it (0: the pool is full).
+    TeamNode* Insert(TeamIter pos, s8 level, s8 first, s8 count) {
+        TeamNode** link = &mHead;
+        while (true) {
+            if (*link == pos.mNode) {
+                TeamNode* n = Alloc();
+                if (n != 0) {
+                    n->mUsed = 1;
+                    n->mInfo.mLeader = -2;
+                    n->mInfo.mLevel = level;
+                    n->mInfo.mFirst = first;
+                    n->mInfo.mCount = count;
+                    n->mNext = *link;
+                    *link = n;
+                }
+                return n;
+            }
+            if (*link == 0) {
+                return 0;
+            }
+            link = &(*link)->mNext;
+        }
+    }
+
     TeamNode* mHead;
     TeamNode mNodes[13];
 };
@@ -112,12 +170,32 @@ extern Random lbl_801ACAA4; // the game's random generator (main.dol)
 
 extern TeamPool sTeams;
 extern TeamMembers sTeamMembers;
-extern const u16 sTeamZones[13];
 struct TeamBasePos {
     s16 mZone;
     u16 mPoint;
 };
-extern const TeamBasePos sTeamBases[13];
+// The default teams: each one's level and members.
+static const s8 sDefaultLevels[13] = {3, 2, 3, 3, 4, 4, 4, 5, 5, 6, 5, 7, 5};
+static const s16 sDefaultTeam0[2] = {22, 23};
+static const s16 sDefaultTeam1[1] = {16};
+static const s16 sDefaultTeam2[2] = {26, 28};
+static const s16 sDefaultTeam3[4] = {55, 56, 57, 52};
+static const s16 sDefaultTeam4[5] = {73, 69, 70, 71, 72};
+static const s16 sDefaultTeam5[1] = {93};
+static const s16 sDefaultTeam6[1] = {108};
+static const s16 sDefaultTeam7[2] = {132, 131};
+static const s16 sDefaultTeam8[6] = {126, 121, 122, 123, 124, 125};
+static const s16 sDefaultTeam9[4] = {145, 142, 143, 144};
+static const s16 sDefaultTeam10[2] = {156, 155};
+static const s16 sDefaultTeam11[3] = {161, 159, 160};
+static const s16 sDefaultTeam12[3] = {195, 193, 194};
+
+// Each team's zone and base point.
+static const u16 sTeamZones[13] = {9, 4, 5, 8, 17, 2, 10, 3, 2, 2, 3, 29, 14};
+static const TeamBasePos sTeamBases[13] = {
+    {23, 4}, {7, 28}, {28, 13}, {51, 12}, {69, 5}, {81, 48}, {107, 30},
+    {131, 6}, {121, 14}, {142, 8}, {155, 16}, {159, 18}, {193, 2},
+};
 int TeamCall1175A0(s8 leader);
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
@@ -389,4 +467,43 @@ void TeamBase(s8 team, s16* out) {
     }
     out[0] = sTeamBases[team].mZone;
     out[1] = sTeamBases[team].mPoint;
+}
+
+int TeamCall117194(s8 level, s8 count, s8* members) {
+    if (sTeams.Count() >= 13) {
+        HANG();
+    }
+    if (level > 10) {
+        HANG();
+    }
+    if (level < 2) {
+        HANG();
+    }
+    s8 first = sTeamMembers.mCount;
+    sTeams.Insert(sTeams.End(), level, first, count);
+    if (count + sTeamMembers.mCount >= 50) {
+        HANG();
+    }
+    for (int i = 0; i < count; i++) {
+        sTeamMembers.mIds[sTeamMembers.mCount++] = ((s16*)members)[i];
+        if (sTeamMembers.mCount > 50) {
+            HANG();
+        }
+    }
+}
+
+int TeamCall116EE4() {
+    TeamCall117194(sDefaultLevels[0], 2, (s8*)sDefaultTeam0);
+    TeamCall117194(sDefaultLevels[1], 1, (s8*)sDefaultTeam1);
+    TeamCall117194(sDefaultLevels[2], 2, (s8*)sDefaultTeam2);
+    TeamCall117194(sDefaultLevels[3], 4, (s8*)sDefaultTeam3);
+    TeamCall117194(sDefaultLevels[4], 5, (s8*)sDefaultTeam4);
+    TeamCall117194(sDefaultLevels[5], 1, (s8*)sDefaultTeam5);
+    TeamCall117194(sDefaultLevels[6], 1, (s8*)sDefaultTeam6);
+    TeamCall117194(sDefaultLevels[7], 2, (s8*)sDefaultTeam7);
+    TeamCall117194(sDefaultLevels[8], 6, (s8*)sDefaultTeam8);
+    TeamCall117194(sDefaultLevels[9], 4, (s8*)sDefaultTeam9);
+    TeamCall117194(sDefaultLevels[10], 2, (s8*)sDefaultTeam10);
+    TeamCall117194(sDefaultLevels[11], 3, (s8*)sDefaultTeam11);
+    TeamCall117194(sDefaultLevels[12], 3, (s8*)sDefaultTeam12);
 }
