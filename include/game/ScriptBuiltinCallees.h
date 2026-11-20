@@ -876,14 +876,14 @@ int fn_4_AA8AC(int, s16*);
 #define SBC_11678C fn_4_AA8AC
 int fn_4_AA8F4(void);
 #define SBC_1167D4 fn_4_AA8F4
-int fn_4_AADD4(void);
-#define SBC_116BD4 fn_4_AADD4
+int ClearTeams__Fv(void);
+#define SBC_116BD4 ClearTeams__Fv
 int TeamCall1173DC__Fs(s16);
 #define SBC_1173DC TeamCall1173DC__Fs
-void* fn_4_AB6C4(void);
-#define SBC_117494 fn_4_AB6C4
-s8 TeamCall1175A0__Fv(void);
-#define SBC_1175A0 TeamCall1175A0__Fv
+void* GetTeam__FSc(void);
+#define SBC_117494 GetTeam__FSc
+s8 TeamCall1175A0__FSc(void);
+#define SBC_1175A0 TeamCall1175A0__FSc
 int fn_4_AB874(int);
 #define SBC_117644 fn_4_AB874
 int fn_4_ABA3C(int*);
@@ -2512,8 +2512,8 @@ int AllMembersPresent__Fv(void);
 #define SBC_144BF0 AllMembersPresent__Fv
 int CountAbsentMembers__Fv(void);
 #define SBC_144C70 CountAbsentMembers__Fv
-void TeamScript117414__Fi(int, int);
-#define SBC_144CF8 TeamScript117414__Fi
+void TeamScript117414__Fii(int, int);
+#define SBC_144CF8 TeamScript117414__Fii
 int TeamScript11745C__Fi(int);
 #define SBC_144D1C TeamScript11745C__Fi
 int TeamScript11739C__Fi(int);
@@ -2522,8 +2522,8 @@ void TeamScript117350__Fii(int, int);
 #define SBC_144D68 TeamScript117350__Fii
 int TeamScript1174EC__Fi(int);
 #define SBC_144D90 TeamScript1174EC__Fi
-int TeamScript1175A0__Fv(int);
-#define SBC_144DB8 TeamScript1175A0__Fv
+int TeamScript1175A0__FSc(int);
+#define SBC_144DB8 TeamScript1175A0__FSc
 int TeamListToScript__FPvi(void*, int);
 #define SBC_144DDC TeamListToScript__FPvi
 int TeamScript1173DC__Fi(int);
@@ -3805,14 +3805,14 @@ int fn_2_11678C(int, s16*);
 #define SBC_11678C fn_2_11678C
 int fn_2_1167D4(void);
 #define SBC_1167D4 fn_2_1167D4
-int fn_2_116BD4(void);
-#define SBC_116BD4 fn_2_116BD4
+int ClearTeams__Fv(void);
+#define SBC_116BD4 ClearTeams__Fv
 int TeamCall1173DC__Fs(s16);
 #define SBC_1173DC TeamCall1173DC__Fs
-void* fn_2_117494(void);
-#define SBC_117494 fn_2_117494
-s8 TeamCall1175A0__Fv(void);
-#define SBC_1175A0 TeamCall1175A0__Fv
+void* GetTeam__FSc(void);
+#define SBC_117494 GetTeam__FSc
+s8 TeamCall1175A0__FSc(void);
+#define SBC_1175A0 TeamCall1175A0__FSc
 int fn_2_117644(int);
 #define SBC_117644 fn_2_117644
 int fn_2_11780C(int*);
@@ -5441,8 +5441,8 @@ int AllMembersPresent__Fv(void);
 #define SBC_144BF0 AllMembersPresent__Fv
 int CountAbsentMembers__Fv(void);
 #define SBC_144C70 CountAbsentMembers__Fv
-void TeamScript117414__Fi(int, int);
-#define SBC_144CF8 TeamScript117414__Fi
+void TeamScript117414__Fii(int, int);
+#define SBC_144CF8 TeamScript117414__Fii
 int TeamScript11745C__Fi(int);
 #define SBC_144D1C TeamScript11745C__Fi
 int TeamScript11739C__Fi(int);
@@ -5451,8 +5451,8 @@ void TeamScript117350__Fii(int, int);
 #define SBC_144D68 TeamScript117350__Fii
 int TeamScript1174EC__Fi(int);
 #define SBC_144D90 TeamScript1174EC__Fi
-int TeamScript1175A0__Fv(int);
-#define SBC_144DB8 TeamScript1175A0__Fv
+int TeamScript1175A0__FSc(int);
+#define SBC_144DB8 TeamScript1175A0__FSc
 int TeamListToScript__FPvi(void*, int);
 #define SBC_144DDC TeamListToScript__FPvi
 int TeamScript1173DC__Fi(int);
