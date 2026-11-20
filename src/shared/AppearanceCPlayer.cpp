@@ -683,7 +683,7 @@ void AppearanceCPlayer::Release() {
     }
 }
 
-void AppearanceCPlayer::StartFlash() {
+void AppearanceCPlayer::StartFlash(int) {
     mFlash = 1;
     mFlashFrame = 0;
 }

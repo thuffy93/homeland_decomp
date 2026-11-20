@@ -1,10 +1,18 @@
 // A player (client): the common base of the local and remote players, with
 // the creatures binding it. Placeholder names.
-// NONMATCHING: draft, in progress.
+// NONMATCHING: all 70 functions written (.text 92%); 30 match, the rest
+// are at 73-99.9%. Most misses are the binder list walks. The .data split
+// still ends at 0x8E10; CPlayer's vtables and type info at 0x8E10-0x9030 are
+// counted in CSubPlayer's range.
 #include "game/StateCCP.h"
 #include "game/StateCMonster.h"
 #include "game/Camera.h"
 #include "game/main/CellArray.h"
+#include "game/main/mpsStream.h"
+#include "game/StateCC.h"
+#include "game/Item.h"
+#include "game/Effect.h"
+#include "game/ManualMsgRecver.h"
 
 extern const char* gCitizenNames[0x26C];
 extern CellArray gObjectTable;
@@ -17,6 +25,91 @@ extern "C" const char* const lbl_3_rodata_26978; // the warning text (placeholde
 extern "C" const char* const lbl_3_rodata_26910; // the text shown when the player is freed (placeholder)
 extern "C" const u32 lbl_3_rodata_367D0;         // its colour (placeholder)
 extern const char* gMsgMonsterEscaped;
+extern "C" {
+void fn_3_1E288(CControllablePlayer* player, int a, const void* b, u8 c); // (CControllablePlayer.cpp)
+u8 fn_3_875F4(CCreature* creature, CCreature* other);   // (placeholder)
+void* fn_3_33654(CCreature* player);                    // the remote player (CNetPlayer.cpp)
+void fn_3_332B4(void* player, int item, int a);         // equips (CNetPlayer.cpp)
+void fn_3_33318(void* player, int item, int a);         // unequips (CNetPlayer.cpp)
+void fn_3_2CEAC(CMyPlayer* player, CItem* item, int a); // equips (CMyPlayer_2.cpp)
+void fn_3_2CF58(CMyPlayer* player, CItem* item, int a); // unequips (CMyPlayer_2.cpp)
+unsigned long strlen(const char* s);
+extern const char* const lbl_3_rodata_26B08;
+extern const char* const lbl_3_rodata_26B64;
+extern const char* const lbl_3_rodata_26BEC;
+extern const char* const lbl_3_rodata_26BF0;
+extern const char* const lbl_3_rodata_26BF4;
+extern const char* const lbl_3_rodata_26B68;
+extern const char* const lbl_3_rodata_26B6C;
+extern const char* const lbl_3_rodata_26B70;
+extern const char* const lbl_3_rodata_26B74;
+extern const char* const lbl_3_rodata_26B78;
+extern const char* const lbl_3_rodata_26B7C;
+extern const char* const lbl_3_rodata_26B80;
+extern const char* const lbl_3_rodata_26B84;
+extern const char* const lbl_3_rodata_26B88;
+extern const char* const lbl_3_rodata_26B8C;
+extern const char* const lbl_3_rodata_26B90;
+extern const char* const lbl_3_rodata_26B94;
+extern const char* const lbl_3_rodata_26B98;
+extern const char* const lbl_3_rodata_26B9C;
+extern const char* const lbl_3_rodata_26BA0;
+extern const char* const lbl_3_rodata_26BA4;
+extern const char* const lbl_3_rodata_26BA8;
+extern const char* const lbl_3_rodata_26BAC;
+}
+// A flag and a value (unk_00C2A0.cpp).
+struct FlagAndValue {
+    u8 IsSet();
+    void SetChecked(u16 value);
+    u16 Get();
+    void Set(u16 value);
+
+    /* 0x0 */ s8 mFlag;
+    /* 0x2 */ u16 mValue;
+};
+
+CItem* FindItem(u16 id); // (placeholder)
+f32 GetDirAngle(s8 dir);
+extern "C" {
+void fn_3_1F9F8(CCreature* creature, int value, int frames); // (CCreature.cpp)
+void fn_3_1F928(CCreature* creature, s16 value, int frames); // (CCreature.cpp)
+void fn_3_1F99C(CCreature* creature, s16 value, int frames); // (CCreature.cpp)
+extern const char* const lbl_3_rodata_26CC8;
+}
+class ActionTargetReader {
+public:
+    ActionTargetReader(void* buf, u32 size);
+    u8 Next(ActionTarget* target);
+
+    /* 0x00 */ MemReader mReader;
+    /* 0x10 */ u32 mSize;
+};
+// Warps a player (MotionStateCCPWarp.cpp).
+class MotionStateCCPWarp : public MotionStateCCreature {
+public:
+    MotionStateCCPWarp(const Vec3& to) : mTo(to) {}
+    virtual void Update(CCreature* owner);
+    virtual void Enter(CCreature* owner);
+    virtual void Exit(CCreature* owner);
+
+    /* 0x04 */ Vec3 mTo;
+};
+
+// An angle read from a message.
+struct Angle {
+    Angle() {}
+    f32 mValue;
+};
+
+// Switches the creature's motion; the new one must differ.
+static inline void SetMotion(CCreature* c, TState<CCreature>* state) {
+    if (state && c->mMotions.mCurrent == state) {
+        while (true) {
+        }
+    }
+    c->mMotions.Change(state);
+}
 const char* AbioName(int id); // a technique's name (CAbio.cpp)
 extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
@@ -219,7 +312,7 @@ void CPlayer::VDC() {
 }
 
 void CPlayer::SetStats(int a, int b, s16 c) {
-    ApplyStats(a, b, c);
+    ApplyStats();
     if (c == -1) {
         mConditionMax = GetMaxHp();
         mPowerMax33A = GetMaxPower();
@@ -813,4 +906,400 @@ extern "C" void fn_3_35DCC(CControllablePlayer* player, const MsgTechniques* msg
         }
         player->mTechsShown = player->mTechs;
     }
+}
+
+// The player's buffs changed (message 0x211): announces new ones to the
+// local player.
+struct MsgBuffs {
+    u8 unk0[4];
+    u32 mBuffs;
+    int mTechnique;
+    u8 mData[0x13];
+    s8 mAnnounce;
+};
+extern "C" void fn_3_35F30(CControllablePlayer* player, const MsgBuffs* msg) {
+    static const char* sItemMsgs[6] = {lbl_3_rodata_26B68, lbl_3_rodata_26B6C, lbl_3_rodata_26B70,
+                                       lbl_3_rodata_26B74, lbl_3_rodata_26B78, lbl_3_rodata_26B7C};
+    static const char* sSkillMsgs[12] = {lbl_3_rodata_26B80, lbl_3_rodata_26B84, lbl_3_rodata_26B88,
+                                         lbl_3_rodata_26B8C, lbl_3_rodata_26B90, lbl_3_rodata_26B94,
+                                         lbl_3_rodata_26B98, lbl_3_rodata_26B9C, lbl_3_rodata_26BA0,
+                                         lbl_3_rodata_26BA4, lbl_3_rodata_26BA8, lbl_3_rodata_26BAC};
+    u32 old = player->mBuffs;
+    u32 buffs = msg->mBuffs;
+    player->mBuffs = buffs;
+    if (msg->mAnnounce && player->mType == 0x4011) {
+        if ((buffs & 0x3F) && !(old & 0x3F)) {
+            for (int i = 0; i < 6; i++) {
+                if (buffs & (1 << i)) {
+                    fn_8000C728(lbl_804D6FB8, sItemMsgs[i], 1);
+                    old |= 1 << (i + 7);
+                    break;
+                }
+            }
+        }
+        int added[12];
+        int count = 0;
+        for (int i = 0; i < 12; i++) {
+            u32 bit = 1 << (i + 7);
+            if (!(old & bit) && (msg->mBuffs & bit)) {
+                added[count++] = i;
+            }
+        }
+        if (count > 2) {
+            char buf[0xA0];
+            sprintf(buf, lbl_3_rodata_26B64, count);
+            fn_8000C728(lbl_804D6FB8, buf, 1);
+        } else if (count > 0) {
+            for (int i = 0; i < count; i++) {
+                fn_8000C728(lbl_804D6FB8, sSkillMsgs[added[i]], 1);
+            }
+        }
+    }
+    bool local = false;
+    if (player->mType == 0x4011 || player->mType == 0x4012) {
+        local = true;
+    }
+    if (local) {
+        fn_3_1E288(player, msg->mTechnique, msg->mData, msg->mAnnounce != 0);
+    }
+}
+
+// A monster starts binding the player (message 0x206).
+struct MsgPreBind {
+    u8 unk0[4];
+    Vec2 mTo;
+    f32 mAngle;
+    u16 mMonster;
+    Vec2 mMonsterTo;
+    f32 mMonsterAngle;
+    u8 mFlags;
+};
+extern "C" void fn_3_36278(CPlayer* player, const MsgPreBind* msg) {
+    CMonster* monster = (CMonster*)FindCreature(msg->mMonster);
+    if (!(monster->mType & 0x20)) {
+        while (true) {
+        }
+    }
+    AddPreBinder(player, monster, &msg->mTo, &msg->mAngle, msg->mFlags & 1);
+    monster->StartPreBind(player, &msg->mMonsterTo, &msg->mMonsterAngle, (msg->mFlags >> 1) & 1);
+}
+
+// A monster starts binding a chain of players (message 0x207).
+extern "C" void fn_3_36300(CPlayer* player, mpsStream* stream) {
+    u16 unused;
+    u8 flags;
+    u16 id;
+    Vec2 to;
+    f32 angle;
+    stream->ReadU16(&unused);
+    stream->ReadU8(&flags);
+    stream->ReadU16(&id);
+    stream->ReadVec2((f32*)&to);
+    stream->ReadAngle(&angle);
+    Vec2 points[0x41];
+    Angle angles[0x41];
+    u32 total;
+    stream->ReadU32(&total);
+    PointerSlot it;
+    it.Set(player);
+    u32 count;
+    for (count = 0; it.mPtr && count < total; count++) {
+        stream->ReadVec2((f32*)&points[count]);
+        stream->ReadAngle(&angles[count].mValue);
+        ((CreatureRef*)&it)->Refresh();
+    }
+    CMonster* monster = (CMonster*)FindCreature(id);
+    if (!(monster->mType & 0x20)) {
+        while (true) {
+        }
+    }
+    AddPreBinder(player, monster, &points[0], &angles[0].mValue, flags & 1);
+    monster->StartPreBind(player, &to, &angle, (flags >> 1) & 1);
+    PointerSlot first;
+    first.Set(player);
+    it.mPtr = first.mPtr;
+    ((CreatureRef*)&it)->Refresh();
+    for (u32 i = 1; i < count; i++) {
+        CCreature* c = (CCreature*)it.Get();
+        c->mMover.Start(c, &points[i], &angles[i].mValue, 1, 0, 0, 2.0f);
+        ((CreatureRef*)&it)->Refresh();
+    }
+}
+
+// A monster binds the player (message 0x208).
+extern "C" void fn_3_364F4(CPlayer* player, const u16* msg) {
+    CCreature* monster = FindCreature(msg[1]);
+    if (!monster) {
+        while (true) {
+        }
+    }
+    if (!(monster->mType & 0x20)) {
+        while (true) {
+        }
+    }
+    UpdateBind(player, (CMonster*)monster);
+}
+
+// The binders let go (message 0x209).
+extern "C" void fn_3_3654C(CPlayer* player) {
+    player->VF4();
+}
+
+// message 0x20A
+extern "C" void fn_3_36578(CPlayer* player, const u16* msg) {
+    if (!fn_3_875F4(player, FindCreature(msg[1]))) {
+        player->mFloatText.ShowColored(lbl_3_rodata_26B08, gFloatTextColor);
+    }
+}
+
+// An item equipped or put away (message 0x20B).
+struct MsgEquip {
+    u8 unk0[2];
+    u16 mItem;
+    u16 mKind;
+    s8 mEquip;
+    s8 mAnnounce;
+};
+extern "C" void fn_3_365F4(CControllablePlayer* player, const MsgEquip* msg) {
+    int kind = msg->mKind;
+    if (player->mType == 0x4011) {
+        CMyPlayer* me = ToMyPlayer(player);
+        CItem* item = FindItem(msg->mItem);
+        if (msg->mEquip) {
+            fn_3_2CEAC(me, item, 0);
+        } else {
+            fn_3_2CF58(me, item, 0);
+        }
+    } else if (player->mType == 0x4013) {
+        void* other = fn_3_33654(player);
+        if (msg->mEquip) {
+            fn_3_332B4(other, kind, 0);
+        } else {
+            fn_3_33318(other, kind, 0);
+        }
+    } else {
+        while (true) {
+        }
+    }
+    if (msg->mAnnounce) {
+        if (msg->mEquip) {
+            char buf[0x30];
+            if (strlen(gItemNames[kind]) <= 0x12) {
+                sprintf(buf, lbl_3_rodata_26BEC, gItemNames[kind]);
+            } else {
+                sprintf(buf, lbl_3_rodata_26BF0, gItemNames[kind]);
+            }
+            player->mFloatText.unk90 = 0;
+            u32 color = gFloatTextColor;
+            player->mFloatText.Show(buf, &color);
+            switch (ItemSubtype(kind)) {
+            case 0:
+                SetMotion(player, new (player) MotionStateCCMES(0x8F));
+                break;
+            case 1:
+                SetMotion(player, new (player) MotionStateCCMES(0x90));
+                break;
+            case 2:
+                SetMotion(player, new (player) MotionStateCCMES(0x91));
+                break;
+            }
+        } else {
+            char buf[0x30];
+            sprintf(buf, lbl_3_rodata_26BF4, gItemNames[kind]);
+            player->mFloatText.unk90 = 0;
+            u32 color = gFloatTextColor;
+            player->mFloatText.Show(buf, &color);
+            SetMotion(player, new (player) MotionStateCCMES(0x92));
+        }
+    }
+}
+
+// A weapon effect (message 0x20D).
+struct MsgEffect {
+    u8 unk0[4];
+    int mId;
+    s16 unk4;
+    s16 unk6;
+    f32 mScale;
+    u8 mBytes[6];
+};
+extern "C" void fn_3_369C0(CCreature* player, const MsgEffect* msg) {
+    EffectSpec spec = {0, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0};
+    spec.mId = msg->mId;
+    spec.unk4 = msg->unk4;
+    spec.unk6 = msg->unk6;
+    spec.mScale = msg->mScale;
+    spec.unkC = msg->mBytes[0];
+    spec.unkD = msg->mBytes[1];
+    spec.unkE = msg->mBytes[2];
+    spec.mVariant = msg->mBytes[3];
+    ((u8*)&spec)[0x10] = msg->mBytes[4];
+    ((u8*)&spec)[0x11] = msg->mBytes[5];
+    DropIfDead(new (4) EffectCCrWeapon(&spec, player));
+}
+
+// message 0x20E
+extern "C" void fn_3_36AC4(CCreature* player) {
+    player->mFloatText.ShowColored(lbl_3_rodata_26CC8, gFloatTextColor);
+}
+
+// Shows or hides the weapon (message 0x20C).
+extern "C" void fn_3_36B10(CCreature* player, const u8* msg) {
+    ((AppearanceCPlayer*)player->mModel)->SetWeaponShow(msg[2]);
+}
+
+// Starts holding a monster (message 0x20F).
+extern "C" void fn_3_36B38(CPlayer* player, const u8* msg) {
+    player->VFC((const f32*)(msg + 4));
+}
+
+// Lets go of a monster (message 0x210).
+extern "C" void fn_3_36B68(CPlayer* player, const u8* msg) {
+    player->V100(msg[2]);
+}
+
+// Warps (message 0x214).
+extern "C" void fn_3_36B98(CCreature* player, const u8* msg) {
+    player->ChangeMotion(new (player) MotionStateCCPWarp(*(const Vec3*)(msg + 4)));
+}
+
+// message 0x215
+extern "C" void fn_3_36C24(CCreature* player, const u8* msg) {
+    if (player->V3C()) {
+        *player->V3C() = *(const int*)(msg + 4);
+    }
+}
+
+// Status changes as action targets (message 0x216).
+extern "C" void fn_3_36C8C(CCreature* player, const u8* msg) {
+    ActionTargetReader reader((void*)(msg + 8), *(const u32*)(msg + 4));
+    ActionTarget target;
+    reader.Next(&target);
+    fn_3_1F9F8(player, *(int*)&target.mRaw[4], 30);
+    fn_3_1F928(player, *(s16*)&target.mRaw[8], 30);
+    fn_3_1F99C(player, *(s16*)&target.mRaw[0xA], 30);
+}
+
+// Flashes (message 0x218).
+extern "C" void fn_3_36D18(CCreature* player, const u8* msg) {
+    if ((s8)msg[2]) {
+        player->unk2 = 0x12;
+        ((AppearanceCPlayer*)player->mModel)->StartFlash(1);
+        EffectSpec spec = {0x628, 0, 0, 1.0f, 0, 0, 1, 0, 0x101, 0};
+        EffectPtr<EffectCCr> effect;
+        effect.Set(new (4) EffectCCr(&spec, player));
+        effect.mEffect->mColor.r = 0x96;
+        effect.mEffect->mColor.g = 0x50;
+        effect.mEffect->mColor.b = 0xFF;
+        effect.mEffect->mColor.a = 0xFF;
+    } else {
+        player->unk2 = 0x11;
+        ((AppearanceCPlayer*)player->mModel)->StartFlash(0);
+        EffectSpec spec = {0x628, 0, 0, 1.0f, 0, 0, 1, 0, 0x101, 0};
+        EffectPtr<EffectCCr> effect;
+        effect.Set(new (4) EffectCCr(&spec, player));
+        effect.mEffect->mColor.r = 0x96;
+        effect.mEffect->mColor.g = 0x50;
+        effect.mEffect->mColor.b = 0xFF;
+        effect.mEffect->mColor.a = 0xFF;
+    }
+    player->ApplyStats();
+    player->SetHp(*(const s16*)(msg + 4));
+}
+
+// A monster throws the player (message 0x212).
+struct MsgThrow {
+    u8 unk0[4];
+    Vec2 mTo;
+    f32 mAngle;
+    u16 mMonster;
+    Vec2 mMonsterTo;
+};
+extern "C" void fn_3_36F14(CCreature* player, const MsgThrow* msg) {
+    player->mMover.Start(player, &msg->mTo, &msg->mAngle, 1, 0, 0, 0.5f);
+    CCreature* monster = FindCreature(msg->mMonster);
+    if (!monster) {
+        while (true) {
+        }
+    }
+    f32 angle = GetDirAngle(0);
+    monster->mMover.Start(monster, &msg->mMonsterTo, &angle, 1, 0, 0, 0.5f);
+    fn_8002A3F8(0xD2, monster->GetPosition(), 100, 0, 1);
+    CControllablePlayer* local = 0;
+    bool controllable = false;
+    if (player->mType == 0x4011 || player->mType == 0x4012) {
+        controllable = true;
+    }
+    if (controllable) {
+        local = (CControllablePlayer*)player;
+    }
+    if (local && local->GetInputMode() == 8) {
+        local->ReturnToNormal();
+    }
+}
+
+// message 0x213
+extern "C" void fn_3_3702C(CCreature* player) {
+    CControllablePlayer* local = 0;
+    bool controllable = false;
+    if (player->mType == 0x4011 || player->mType == 0x4012) {
+        controllable = true;
+    }
+    if (controllable) {
+        local = (CControllablePlayer*)player;
+    }
+    if (local && local->GetInputMode() == 8) {
+        local->ReturnToNormal();
+    }
+}
+
+// The charge (message 0x219).
+extern "C" void fn_3_370A0(CCreature* player, const u8* msg) {
+    if (!player->V88()) {
+        while (true) {
+        }
+    }
+    FlagAndValue* charge = player->V88();
+    if ((s8)msg[2]) {
+        charge->mFlag = 1;
+        charge->mValue = *(const u16*)(msg + 4);
+    } else {
+        charge->mFlag = 0;
+        charge->mValue = *(const u16*)(msg + 4);
+    }
+}
+
+// message 0x21A
+extern "C" void fn_3_37134(CCreature* player) {
+    if (!player->V88()) {
+        while (true) {
+        }
+    }
+    FlagAndValue* charge = player->V88();
+    charge->mFlag = 1;
+    charge->mValue = 0;
+}
+
+// message 0x21B
+extern "C" void fn_3_3719C(CCreature* player, const u16* msg) {
+    if (!player->V88()) {
+        while (true) {
+        }
+    }
+    player->V88()->Set(msg[1]);
+}
+
+// message 0x217
+extern "C" void fn_3_37208() {
+}
+
+CControllablePlayer* ControllerOf(CCreature* creature) {
+    if (!(creature->mType & 0x10)) {
+        while (true) {
+        }
+    }
+    return (CControllablePlayer*)creature;
+}
+
+extern "C" void fn_3_3721C() {
 }

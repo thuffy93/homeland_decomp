@@ -254,7 +254,7 @@ public:
     void SetMotionModel(int slot, int motion);
     void Hold(u8 which);
     void Release();
-    void StartFlash();
+    void StartFlash(int a);
     void UpdateFlash();
 
     /* 0x0BCA0 */ u8 mSlotBuffers[2][0x1400];
@@ -507,7 +507,7 @@ public:
     // Stats (Creature_2.cpp; placeholders). The Base* getters exclude
     // equipment and effects.
     int GetMaxHp();          // fn_3_85544
-    void ApplyStats(int a, int b, s16 c); // fn_3_85EF8 (placeholder)
+    void ApplyStats(); // fn_3_85EF8 (placeholder)
     int GetMaxPower();       // fn_3_85FC4
     int GetForce();           // fn_3_85740
     int GetAgility();         // fn_3_857F8
@@ -543,7 +543,8 @@ public:
     /* 0x00E */ s16 mHp; // placeholder
     /* 0x010 */ u8 unk10[0xA];
     /* 0x01A */ s16 mPower; // placeholder
-    /* 0x01C */ u8 unk1C[5];
+    /* 0x01C */ u32 mBuffs;   // placeholder
+    /* 0x020 */ u8 unk20;
     /* 0x021 */ u8 mFlags21; // 0x10: cleared while warping in (placeholder)
     /* 0x022 */ u8 mFlags22; // 0x04: cleared while warping in (placeholder)
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
@@ -569,7 +570,7 @@ public:
     virtual void V0C();
     virtual const char* GetName(); // slot 0x10 (placeholder)
     virtual u8 IsFriendOf(CCreature* other); // slot 0x14 (placeholder)
-    virtual void V18();
+    virtual void SetHp(s16 hp); // slot 0x18: clamped to the maximum (placeholder)
     virtual void V1C();
     virtual void V20();
     virtual void V24();
