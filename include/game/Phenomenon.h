@@ -367,6 +367,13 @@ public:
     /* 0x18 */ SAccountPlayer* mPlayer;
 };
 
+// Curses the target (PhenomenonDevilCurse.cpp; placeholder names).
+class PhenomenonDevilCurse : public Phenomenon {
+public:
+    PhenomenonDevilCurse();
+    PHENOMENON_DECLARE();
+};
+
 class PhenomenonWarp : public Phenomenon {
 public:
     PhenomenonWarp();
