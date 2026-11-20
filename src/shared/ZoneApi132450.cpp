@@ -459,3 +459,5 @@ void Zone1366F8() {
         SBC_A3668();
     }
 }
+
+#include "shared/ZoneApi132450.hand.inc"

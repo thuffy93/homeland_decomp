@@ -172,10 +172,15 @@ for vp, slots in allv.items():
     lines_.append('};\n')
     out.append('\n'.join(lines_))
 
+import os
+handp = f'{W}/src/shared/{srcname}.hand.inc'
+hand = open(handp).read() if os.path.exists(handp) else ''
 ren = {}
 for name, fname, text in d['gen']:
     if not text:
         continue
+    if re.search(r'\b%s\(' % fname, hand):
+        continue  # hand-written
     if any(f'SBC_{A[c]:X}(' in text for c in conflict_names):
         continue
     # callees the table already declares void can't be returned from
@@ -201,6 +206,16 @@ for name, fname, text in d['gen']:
     params = m.group(2)
     code = ''.join('f' if p.startswith('f32') else 'i' for p in params.split(', ') if p) or 'v'
     ren[name] = f'{fname}__F{code}'
+# hand-written functions: rename them too (types from their definitions)
+TYPECODE = {'int': 'i', 'f32': 'f', 'u8': 'Uc', 'u16': 'Us', 's16': 's', 'void*': 'Pv'}
+for name, fname, text in d['gen']:
+    hf = f'{prefix}{A[name]:X}' if name in A else None
+    m = hf and re.search(r'^[\w*]+ %s\((.*?)\) \{' % hf, hand, re.M)
+    if m:
+        ps = [x.rsplit(' ', 1)[0] for x in m.group(1).split(', ') if x]
+        ren[name] = f'{hf}__F' + (''.join(TYPECODE[t] for t in ps) or 'v')
+if hand:
+    out.append(f'#include "shared/{srcname}.hand.inc"\n')
 open(f'{W}/src/shared/{srcname}.cpp', 'w').write('\n'.join(out))
 for mod, src in (('alone', au), ('server', su)):
     open(f'{W}/src/{mod}/{src}.cpp', 'w').write(f'// See src/shared/{srcname}.cpp.\n#include "shared/{srcname}.cpp"\n')
