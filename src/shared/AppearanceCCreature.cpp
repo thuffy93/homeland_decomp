@@ -1,8 +1,8 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: in progress. 57 of 71 functions written, 45 match (98-100%:
-// Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
+// NONMATCHING: in progress. 59 of 71 functions written, 45 match. Close (98-100%:
+// GetJoint, JointPosition, // Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
 // constructors; ~90%: ScaledSize, PoseOffset, HeadPosition, and the block
 // pool's Free and Alloc).
 #include "game/CCreature.h"
@@ -235,16 +235,21 @@ struct FlagAndValue {
 };
 
 // Per creature kind (0xD0 bytes). Placeholder.
+// A point relative to a joint: the joint (0: the root), and whether the
+// offset is a point in the joint's space (mode 1) or added after rotating
+// it by the root (mode 0).
+struct JointVec {
+    f32 x, y, z;
+};
 struct JointOffset {
-    u32 unk0[3];
-    f32 mZ;
-    u32 unk10;
+    int mJoint;
+    int mMode;
+    JointVec mOffset;
 };
 struct CreatureKindInfo {
     /* 0x00 */ f32 mSize;
-    /* 0x04 */ u8 unk4[0x64];
-    /* 0x68 */ JointOffset mHead;
-    /* 0x7C */ u8 unk7C[0x54];
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ JointOffset mJoints[10]; // 4: the head
 };
 extern const CreatureKindInfo gCreatureKindInfo[];
 
@@ -508,8 +513,8 @@ f32 AppearanceCCreature::PoseOffset() {
 // height, or the head joint when there are no attached models.
 u8 AppearanceCCreature::HeadPosition(Vec3* out) {
     if (mMode != 2) {
-        JointOffset offset = KindInfo()->mHead;
-        offset.mZ += mHeight;
+        JointOffset offset = KindInfo()->mJoints[4];
+        offset.mOffset.y += mHeight;
         JointPosition(out, &offset);
         return 1;
     }
@@ -678,6 +683,107 @@ void LoadModelPack(void* pack, u32 size, int mode); // fn_3_90B48 (placeholder)
 void LoadModelPackFile(int a, int b, void* buffer) {
     LoadModelPack(buffer, fn_80023394(a, b), 0);
     fn_80018378(buffer);
+}
+
+// --- A fifth batch. ---
+
+extern "C" void PSMTXMultVec(const Mtx m, const void* src, void* dst);
+extern "C" void PSMTXMultVecSR(const Mtx m, const void* src, void* dst);
+
+u8 AppearanceCCreature::GetJoint(Vec3* out, int joint) {
+    if ((u8)joint >= 11) {
+        while (true) {
+        }
+    }
+    if (mMode == 2) {
+        if ((u8)(joint - 4) > 2 && (u8)joint != 0) {
+            while (true) {
+            }
+        }
+        const JointOffset* offset;
+        switch ((u8)joint) {
+        case 5: {
+            JointOffset head = {0, 0, {0.0f, 1.7f, 0.0f}};
+            offset = &head;
+            break;
+        }
+        case 4:
+        case 6: {
+            JointOffset hand = {0, 0, {0.0f, 0.8f, 0.0f}};
+            offset = &hand;
+            break;
+        }
+        case 0: {
+            JointOffset root = {0, 0, {0.0f, 0.0f, 0.0f}};
+            offset = &root;
+            break;
+        }
+        default:
+            while (true) {
+            }
+        }
+        JointPosition(out, offset);
+    } else if ((u8)joint < 10) {
+        JointPosition(out, &KindInfo()->mJoints[(u8)joint]);
+    } else {
+        switch ((u8)joint) {
+        case 10: {
+            Mtx m;
+            ((TFHSubstNodeTransform*)mSkeleton->Bone(5))->CalcWorldMatrix(m);
+            out->x = m[0][3];
+            out->y = m[1][3];
+            out->z = m[2][3];
+            break;
+        }
+        default:
+            while (true) {
+            }
+        }
+    }
+    return 1;
+}
+
+void AppearanceCCreature::JointPosition(Vec3* out, const JointOffset* offset) {
+    TFHSubstNodeTransform* node;
+    if (offset->mJoint == 0) {
+        node = Root(mSkeleton);
+    } else {
+        u32 bone;
+        switch (offset->mJoint) {
+        case 1:
+            bone = 2;
+            break;
+        case 2:
+            bone = 3;
+            break;
+        case 3:
+            bone = 4;
+            break;
+        case 4:
+            bone = 6;
+            break;
+        case 5:
+            bone = 5;
+            break;
+        }
+        node = (TFHSubstNodeTransform*)mSkeleton->Bone(bone);
+    }
+    JointVec v = offset->mOffset;
+    Mtx m;
+    if (offset->mMode == 0) {
+        node->CalcWorldMatrix(m);
+        out->x = m[0][3];
+        out->y = m[1][3];
+        out->z = m[2][3];
+        Root(mSkeleton)->CalcWorldMatrix(m);
+        PSMTXMultVecSR(m, &v, &v);
+        out->x += v.x;
+        out->y += v.y;
+        out->z += v.z;
+    } else {
+        node->CalcWorldMatrix(m);
+        PSMTXMultVec(m, &v, out);
+    }
 }
 
 // --- The model block cache (the end of this unit). Placeholder names. ---
