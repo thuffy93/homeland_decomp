@@ -405,6 +405,12 @@ public:
         sC = 0;
         mNoEntry = 0;
     }
+    StateCCPWaitTalk(u16 target, int c) {
+        sA = target;
+        sFrame = 0;
+        sC = c;
+        mNoEntry = 0;
+    }
     virtual void Update(CControllablePlayer* owner);
     virtual void Enter(CControllablePlayer* owner);
     virtual void Exit(CControllablePlayer* owner);
