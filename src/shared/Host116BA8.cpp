@@ -3,11 +3,10 @@
 // the five-team assignment of the players. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
 // NONMATCHING: AssignTeams (93%), SendTeamList (92%), CollectTeams (99.8%),
-// TeamCall117950 (96.7%), ZoneOccupied (96%),
+// TeamCall117950 (96.7%), ZoneOccupied (96%), TeamCall117D8C (96.6%: frame),
 // TeamCall117194, TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers,
 // TeamScores and PickSmallestTeam (90-99%: register choice and ordering);
-// the larger functions (the assignment, the Jintori zone scoring, the
-// stream read/write) are not written yet.
+// all functions are written; .data (strings) is not defined yet.
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/common.h"
@@ -779,6 +778,93 @@ void ZoneOccupied(void* who, int team) {
             w.Make(value);
             args2[0] = w;
             z->CallScript("onJintoriOccupiedSubZone", 1, args2, 2);
+        }
+    }
+}
+
+// Up to 40 zone ids, each added once.
+struct ZoneList {
+    ZoneList() { mCount = 0; }
+    int IndexOf(int id) {
+        for (int i = 0; i < mCount; i++) {
+            if (id == mIds[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    bool Contains(int id) { return IndexOf(id) >= 0; }
+    bool Add(int id) {
+        if (IndexOf(id) >= 0) {
+            return false;
+        }
+        if (mCount < 40) {
+            mIds[mCount++] = id;
+            return true;
+        }
+        return false;
+    }
+    int At(int i) {
+        if (i < 0 || i >= mCount) {
+            HANG();
+        }
+        return mIds[i];
+    }
+
+    int mIds[40];
+    int mCount;
+};
+
+void TeamBase(s8 team, s16* out);
+u16 TeamZone(s8 team);
+
+// Starts a team's round: players of the other teams in its members' zones
+// go to its base (flagged when the base zone is one of them), its own
+// players there to its leader's start, then the zones restart.
+int TeamCall117D8C(s8 team) {
+    ZoneList zones;
+    MemberCursor c;
+    c.v = TeamMembersOf(team);
+    for (; !(c.s.mTeam->mFirst + c.s.mTeam->mCount <= c.s.mIndex); c.s.mIndex++) {
+        if (!zones.Add(MemberIdOf(&c))) {
+            HANG();
+        }
+    }
+    int leader = TeamCall11745C(team);
+    PlayerList list;
+    list.Clear();
+    CellIter it = CellIter(&gNetObjects, 0, PLAYER_MAX);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        TeamPlayer* p = (TeamPlayer*)it.Get();
+        int zone = SBC_1090C0(p);
+        if (leader != p->mTeam && zones.Contains(zone)) {
+            list.Add(p);
+        }
+    }
+    u8 inside = 1;
+    s16 base[2];
+    TeamBase(team, base);
+    if (!zones.Contains(base[0])) {
+        inside = 0;
+    }
+    SBC_109954((int*)list.mItems, base[0], 0, 1, inside, base[1]);
+    list.Clear();
+    CellIter it2 = CellIter(&gNetObjects, 0, PLAYER_MAX);
+    for (; it2.mIndex < it2.mEnd; it2.Next()) {
+        TeamPlayer* p = (TeamPlayer*)it2.Get();
+        int zone = SBC_1090C0(p);
+        if (leader == p->mTeam && zones.Contains(zone)) {
+            list.Add(p);
+        }
+    }
+    SBC_109954((int*)list.mItems, TeamCall117304(team), 0, 1, 1, TeamZone(team));
+    for (int i = 0; i < zones.mCount; i++) {
+        void* z = (void*)SBC_1017EC((void*)zones.At(i));
+        if (z != 0) {
+            SBC_104260(z);
+        }
+        if (i >= zones.mCount) {
+            HANG();
         }
     }
 }
