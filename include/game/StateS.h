@@ -61,6 +61,8 @@ extern const IdPair gNoIdPair; // placeholder
 // Server-only bookkeeping of acting creatures. Placeholder names.
 struct SActingList {
     void Remove(u16 id); // fn_4_96A24
+    void AddZone(SZone* zone);    // fn_4_95B94 (placeholder)
+    void RemoveZone(SZone* zone); // fn_4_95D8C (placeholder)
 };
 extern SActingList gActingList; // lbl_4_bss_59AB0
 #endif

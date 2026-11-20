@@ -187,8 +187,20 @@ public:
     void ReleaseScript();
     ScriptValue CallMethod(const char* name, int argc, ScriptValue* args);
     void* StartScript(const char* name, int argc, ScriptValue* args);
-    SCreature* FindLinked(u16 id);        // fn_2_10382C (placeholder)
-    void* FindScriptOf(u16 id);
+    // Creates a creature of a script class (placeholder).
+    SCreature* FindLinked(int kind, void* cls, int a, int b, int c); // fn_2_10382C (placeholder)
+    void* FindScriptOf(int kind, void* cls, int a, int b, int c);    // its script object
+    void* CreateScript0(void* cls, int a, int b, int c);
+    Vec2 Place(struct PlaceObject* obj, const Vec2* pos);
+    SAccountPlayer* FindPlayerIdle(u16 id);
+    SAccountPlayer* FindPlayerHere(u16 id);
+    void Start();
+    void Activate();
+    void Deactivate();
+    void Lock();
+    void Unlock();
+    void SetFlag538();
+    void Obj4E0B04();
     u8 HasEvent();
 
     // The zone's script instance and threads (placeholders).
@@ -225,6 +237,10 @@ public:
     /* 0x4D4 / 0x514 */ int unk4D4;
     /* 0x4D8 / 0x518 */ int mFrames; // frames this tick (placeholder)
     /* 0x4DC / 0x51C */ u32 mFrameStart; // GetModeFrameCount at ResetFrames
+    /* 0x4E0 / 0x520 */ u8 unk4E0[0x532 - 0x4E0];
+    /* 0x532 / 0x572 */ s16 mLocks; // Lock/Unlock (placeholder)
+    /* 0x534 / 0x574 */ u8 unk534[4];
+    /* 0x538 / 0x578 */ u8 m538;
 };
 
 // A zone event slot (SZone+0x2D1D4; placeholder).

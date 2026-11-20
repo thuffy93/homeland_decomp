@@ -205,9 +205,9 @@ extern int lbl_4_bss_3029;
 #endif
 #define SBD_49A39 lbl_4_bss_3029
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_302A;
+extern int gZonesActive;
 #endif
-#define SBD_49A3A lbl_4_bss_302A
+#define SBD_49A3A gZonesActive
 #ifdef SBD_DECLARE
 extern int lbl_4_bss_3104;
 #endif
@@ -682,8 +682,8 @@ int fn_4_59B1C(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 fn_4_59B1C
 int Spawn__5SZoneFP11ScriptClassiiiff(void*, void*, int, int, int, f32, f32);
 #define SBC_10349C Spawn__5SZoneFP11ScriptClassiiiff
-void fn_4_59D50(void*, void*, int, int, int, f32, f32);
-#define SBC_1034E8 fn_4_59D50
+void CreateScript0__5SZoneFPviii(void*, void*, int, int, int, f32, f32);
+#define SBC_1034E8 CreateScript0__5SZoneFPviii
 void fn_4_59D8C(void*, void*, int, int, u16, int);
 #define SBC_103524 fn_4_59D8C
 void fn_4_59DD0(void*, void*, int, int, int, f32, f32);
@@ -712,14 +712,14 @@ int HasEvent__5SZoneFv(int);
 #define SBC_103EC4 HasEvent__5SZoneFv
 u32 Find__5SZoneFUs(void*, u16);
 #define SBC_103EFC Find__5SZoneFUs
-int fn_4_5AC40(void*);
-#define SBC_104260 fn_4_5AC40
+int SetFlag538__5SZoneFv(void*);
+#define SBC_104260 SetFlag538__5SZoneFv
 int fn_4_5AE98(int, u16, u8, int);
 #define SBC_1044B8 fn_4_5AE98
 int fn_4_5AF54(int);
 #define SBC_104550 fn_4_5AF54
-int fn_4_5B148(int, int, int);
-#define SBC_104744 fn_4_5B148
+int Obj4E0B04__5SZoneFv(int, int, int);
+#define SBC_104744 Obj4E0B04__5SZoneFv
 int fn_4_5B16C(int, int, int);
 #define SBC_104768 fn_4_5B16C
 int fn_4_5B26C(int, u16);
@@ -3142,9 +3142,9 @@ extern int lbl_2_bss_49A39;
 #endif
 #define SBD_49A39 lbl_2_bss_49A39
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_49A3A;
+extern int gZonesActive;
 #endif
-#define SBD_49A3A lbl_2_bss_49A3A
+#define SBD_49A3A gZonesActive
 #ifdef SBD_DECLARE
 extern int lbl_2_bss_49B14;
 #endif
@@ -3619,8 +3619,8 @@ int fn_2_1032B4(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 fn_2_1032B4
 int Spawn__5SZoneFP11ScriptClassiiiff(void*, void*, int, int, int, f32, f32);
 #define SBC_10349C Spawn__5SZoneFP11ScriptClassiiiff
-void fn_2_1034E8(void*, void*, int, int, int, f32, f32);
-#define SBC_1034E8 fn_2_1034E8
+void CreateScript0__5SZoneFPviii(void*, void*, int, int, int, f32, f32);
+#define SBC_1034E8 CreateScript0__5SZoneFPviii
 void fn_2_103524(void*, void*, int, int, u16, int);
 #define SBC_103524 fn_2_103524
 void fn_2_103568(void*, void*, int, int, int, f32, f32);
@@ -3649,14 +3649,14 @@ int HasEvent__5SZoneFv(int);
 #define SBC_103EC4 HasEvent__5SZoneFv
 u32 Find__5SZoneFUs(void*, u16);
 #define SBC_103EFC Find__5SZoneFUs
-int fn_2_104260(void*);
-#define SBC_104260 fn_2_104260
+int SetFlag538__5SZoneFv(void*);
+#define SBC_104260 SetFlag538__5SZoneFv
 int fn_2_1044B8(int, u16, u8, int);
 #define SBC_1044B8 fn_2_1044B8
 int fn_2_104550(int);
 #define SBC_104550 fn_2_104550
-int fn_2_104744(int, int, int);
-#define SBC_104744 fn_2_104744
+int Obj4E0B04__5SZoneFv(int, int, int);
+#define SBC_104744 Obj4E0B04__5SZoneFv
 int fn_2_104768(int, int, int);
 #define SBC_104768 fn_2_104768
 int fn_2_104850(int, u16);
