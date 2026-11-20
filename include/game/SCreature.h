@@ -106,6 +106,7 @@ struct SActionQueue {
     void AddFor(ActionKey* key, IdPair* pair);     // fn_2_CA198
     u8 IsTurn(ActionKey* key);                     // fn_2_CA2BC
     u8 Has(u16 id);                                // fn_2_CA514 (placeholder)
+    void Remove(IdPair* pair);                     // fn_2_CA420 (placeholder)
 };
 
 // A map and an entry point in it (placeholder names).
@@ -498,7 +499,9 @@ public:
     /* 0x258 */ SStateMachine<AliveStateSCreature> mAliveStates;
     /* 0x26C */ MoveAlgorithm* mMove; // (a TState2 machine: +0x270 owner)
     /* 0x270 */ SCreature* mMoveOwner;
-    /* 0x274 */ u8 unk274[0x394 - 0x274];
+    /* 0x274 */ u8 mMoveBufA[0x60]; // MoveAlgorithm::operator new uses the free one
+    /* 0x2D4 */ u8 mMoveBufB[0x60];
+    /* 0x334 */ u8 mMoveSaved[0x60]; // a copy of the current move (CreatureStopMove)
     /* 0x394 */ Vec2 mTrail[3]; // the last positions (all mPos at first)
     /* 0x3AC */ int m3AC;
     /* 0x3B0 */ u8 unk3B0[4];
@@ -516,7 +519,7 @@ public:
     /* 0x455 */ u8 unk455[3];
     /* 0x458 */ s16 mNoWarp; // > 0: cannot warp (placeholder)
     /* 0x45A */ s16 m45A;
-    /* 0x45C */ int m45C;
+    /* 0x45C */ void (*mNoWarpDone)(SCreature*); // SetNoWarp
     /* 0x460 */ ZoneJump mZoneJump; // GetZoneJump; mId 0xFFFF: none
     /* 0x474 */ u16 m474; // 0xFFFF at first
     /* 0x476 */ u8 unk476[2];

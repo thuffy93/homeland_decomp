@@ -24,6 +24,9 @@ public:
     void Cancel();
 };
 StateSCreatureEvent* CreatureEvent(SCreature* creature); // the current event state (alone 0xB1D30)
+void CreatureEventBegin(SCreature* creature, int a);      // alone 0xAD0E8 (placeholder)
+void CreatureStopMove(SCreature* creature);               // alone 0xAF63C (placeholder)
+extern "C" void* memcpy(void* dst, const void* src, u32 n);
 
 #ifdef MODULE_SERVER
 #define CREATURE_POOL_FIRST 0x23
@@ -38,6 +41,13 @@ void* SCreature::operator new(u32 size) {
 void SCreature::operator delete(void* p) {
     CellArray* pool = &gNetObjects;
     pool->Free(pool->IndexOf(p));
+}
+
+void SCreature::EndHpZero() {
+    if (mType == 0x8011 || mType == 0x8014) {
+        HANG();
+    }
+    mFlags48 |= 8;
 }
 
 void SCreature::SetPowerTo(int power) {
@@ -64,6 +74,13 @@ void SCreature::LosePower(s16 amount) {
     SetPowerTo((s16)(mPower - amount));
 }
 
+SCreature* SCreature::GetLinked(int a) {
+    if (!mZone) {
+        HANG();
+    }
+    return mZone->Find(LinkId(a));
+}
+
 SCreature* SCreature::LinkedAt(int a) {
     return (SCreature*)fn_8001983C(&gNetObjects, LinkId(a));
 }
@@ -82,6 +99,14 @@ u8 SCreature::HasQueuedAction() {
         return 0;
     }
     return mZone->Actions()->Has(mId);
+}
+
+void SCreature::EndTarget(u16 target) {
+    if (!mZone) {
+        HANG();
+    }
+    IdPair pair = {mId, target};
+    mZone->Actions()->Remove(&pair);
 }
 
 void SCreature::Attack(u16 target) {
@@ -108,8 +133,21 @@ void SCreature::ReviveFull() {
     OnRevive(3);
 }
 
+void SCreature::LeaveZone() {
+    OnEscaped();
+    EndHpZero();
+}
+
 void SCreature::ClearZoneJump() {
     mZoneJump.mId = 0xFFFF;
+}
+
+void SCreature::SetNoWarp(s16 time, void (*done)(SCreature*)) {
+    if (mNoWarp > 0) {
+        CreatureEventBegin(this, 1);
+    }
+    mNoWarp = time;
+    mNoWarpDone = done;
 }
 
 void SCreature::ResetTrail() {
@@ -124,6 +162,15 @@ void SCreature::LockFacing(f32* angle) {
         mFacing = *angle;
     }
     mFlags23 |= 0x10;
+}
+
+void SCreature::StartMove(MoveAlgorithm* move) {
+    SetMove(move);
+    CreatureStopMove(this);
+}
+
+void CreatureStopMove(SCreature* creature) {
+    memcpy(creature->mMoveSaved, creature->mMove, 0x60);
 }
 
 void SCreature::EnterZone(SZone* zone, const Vec2& pos) {
@@ -180,4 +227,14 @@ void SCreature::ClearB1058() {
 
 ZoneJump* SCreature::GetZoneJump() {
     return &mZoneJump;
+}
+
+void* MoveAlgorithm::operator new(u32 size, SCreature* owner) {
+    if (size > 0x60) {
+        HANG();
+    }
+    if ((u8*)owner->mMove != owner->mMoveBufA) {
+        return owner->mMoveBufA;
+    }
+    return owner->mMoveBufB;
 }
