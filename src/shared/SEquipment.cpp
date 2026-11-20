@@ -52,7 +52,7 @@ Phenomenon* SEquipment::MakePhenomenon(SCreature* user, SCreature* target) {
     return 0;
 }
 
-void SEquipment::OnEquip(SCreature* owner, u8 on) {
+void SEquipment::OnEquip(SCreature* owner, u8 on, bool notify) {
     if (owner->GetWeapon() == 0) {
         HANG();
     }

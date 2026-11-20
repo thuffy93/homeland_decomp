@@ -4,8 +4,8 @@
 
 SNecklace::SNecklace(int id) : SEquipment(id) {}
 
-void SNecklace::OnEquip(SCreature* owner, u8 on) {
-    SEquipment::OnEquip(owner, on);
+void SNecklace::OnEquip(SCreature* owner, u8 on, bool notify) {
+    SEquipment::OnEquip(owner, on, notify);
     SEquipSlots* slots = owner->GetEquipSlots();
     if (!slots) {
         HANG();

@@ -328,7 +328,7 @@ public:
     virtual void V30();
     virtual void V34();
     virtual void V38();
-    virtual void V3C();
+    virtual int* GetCharge(); // slot 0x3C: the weapon charge (placeholder)
     virtual void V40();
     virtual CreatureWeapon* GetWeapon(); // slot 0x44
     virtual void V48();
@@ -340,7 +340,7 @@ public:
     virtual void V5C();
     virtual void V60();
     virtual u8 V64(SCreature* target); // slot 0x64 (placeholder)
-    virtual void V68();
+    virtual u8 V68(int a); // slot 0x68 (placeholder)
     virtual u8 CanGuard(); // slot 0x6C (placeholder)
     virtual u8 V70();
     virtual u8 V74(); // slot 0x74
@@ -426,7 +426,8 @@ public:
 
 // What a host creature has equipped (GetEquipSlots). Placeholder names.
 struct SEquipSlots {
-    /* 0x0 */ u8 unk0[8];
+    /* 0x0 */ SItem* mWeapon;
+    /* 0x4 */ SItem* mShield;
     /* 0x8 */ SItem* mNecklace;
 };
 
@@ -442,6 +443,8 @@ struct SCreatureStatus {
     /* 0x2 */ u8 mKind;
     /* 0x3 */ u8 unk3[3];
     /* 0x6 */ u8 mRank;
+    /* 0x7 */ u8 unk7[4];
+    /* 0xB */ u8 mState; // 0x21 = normal (placeholder)
 };
 
 // A monster (SMonster.cpp; type & 0x20). Placeholder names.

@@ -148,21 +148,27 @@ struct SEquipment : public SItem {
     virtual u8 CanUse(SCreature* user, int* arg, u16 target, int* msg);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
     virtual void V30(SBackpack* bag);
-    // Equips (on) or unequips the item on the owner (placeholder).
-    virtual void OnEquip(SCreature* owner, u8 on); // slot 0x34
+    // Equips (on) or unequips the item on the owner; notify: tell the
+    // clients (placeholder).
+    virtual void OnEquip(SCreature* owner, u8 on, bool notify); // slot 0x34
 };
 
 // Weapons (SWeapon.cpp).
 struct SWeapon : public SEquipment {
+    static const u8 kRandomVsSentinels = 4; // PhenomenonDamage::mDamageFlags
     SWeapon(int id);
     virtual ~SWeapon();
     virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual u8 CanUse(SCreature* user, int* arg, u16 target, int* msg);
     virtual u8 Finish(SCreature* user, int arg);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
-    virtual void OnEquip(SCreature* owner, u8 on);
+    virtual void OnEquip(SCreature* owner, u8 on, bool notify);
+    // The damage of an attack with the weapon (SPlayer.cpp; placeholder).
+    struct PhenomenonDamage* MakeDamage(SCreature* user, s16 amount, u8 crit, s16 power, u8 flags);
+    // Sends the owner's charge to the clients (placeholder).
+    void SendCharge(SCreature* owner);
 
-    /* 0x10 */ u8 m10;
+    /* 0x10 */ s8 m10; // the devil sword is in its devil form
 };
 
 // Shields (SShield.cpp).
@@ -171,14 +177,14 @@ struct SShield : public SEquipment {
     virtual ~SShield();
     virtual bool Use(SCreature* user, int* arg, u16 target, s16* time);
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);
-    virtual void OnEquip(SCreature* owner, u8 on);
+    virtual void OnEquip(SCreature* owner, u8 on, bool notify);
 };
 
 // The necklace slot (SNecklace.cpp).
 struct SNecklace : public SEquipment {
     SNecklace(int id);
     virtual ~SNecklace();
-    virtual void OnEquip(SCreature* owner, u8 on);
+    virtual void OnEquip(SCreature* owner, u8 on, bool notify);
 };
 
 #endif
