@@ -78,6 +78,30 @@ public:
 
 s16 VariantB(int id, int kind);
 
+// Tells the owner's player why a technique failed (STechnique.cpp;
+// placeholder name).
+void SendTechniqueError(SCreature* owner, u8 reason); // fn_2_E83DC
+
+// The ground under a creature (Creature_2.cpp; placeholder name).
+u8 GroundType(CCreature* creature); // fn_2_1E4B0
+
+// The ground-exploiting feats (STechniqueFeatExploitTo*.cpp): a phenomenon
+// that depends on the ground under the owner. Placeholder names.
+class STechniqueFeatExploit : public STechnique {
+public:
+    STechniqueFeatExploit(TechniqueParam& param);
+    virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
+    virtual void OnStart(SCreature* owner);
+    virtual void Execute(SCreature* owner, s16* time);
+    virtual Phenomenon* MakePhenomenon(SCreature* owner, int id) = 0; // slot 0x24
+    virtual int Motion(SCreature* owner) = 0;                         // slot 0x28
+
+    /* 0x10 */ u8 mError; // why CanUse failed (sent by OnStart)
+};
+
+// The ground under the owner (STechniqueFeatExploit.cpp).
+u8 ExploitGround(SCreature* owner);
+
 // The steal feats' chance: the owner's agility plus a random bonus. An
 // inline taking u8/u16 parameters (written inline, the add's operands are
 // swapped).
