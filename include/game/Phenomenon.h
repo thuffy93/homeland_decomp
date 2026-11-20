@@ -122,6 +122,20 @@ public:
     PHENOMENON_DECLARE();
 };
 
+// A plain result: a kind and a value (defined with
+// STechniqueFeatSearchTreasure, in the PhenomenonGeneric unit). Placeholder
+// names.
+class PhenomenonGeneric : public Phenomenon {
+public:
+    PhenomenonGeneric(int kind, int value) : Phenomenon(0x5A, 0x21) {
+        mKind10 = kind;
+        mValue = value;
+    }
+    PHENOMENON_DECLARE();
+    /* 0x10 */ int mKind10;
+    /* 0x14 */ int mValue;
+};
+
 // Dashes the target in a direction (PhenomenonPlasmaDash.cpp). Placeholder
 // names.
 class PhenomenonPlasmaDash : public Phenomenon {

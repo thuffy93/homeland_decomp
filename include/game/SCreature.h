@@ -114,6 +114,14 @@ public:
     void* FindObject(u16 id);              // fn_2_103FA8 (placeholder)
     void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
     bool IsFull();                         // fn_2_20D24: 30 creatures (placeholder)
+    // The zone's script image (placeholder).
+#ifdef MODULE_SERVER
+    void* ScriptImage() { return (u8*)this + 0x580; }
+#else
+    void* ScriptImage() { return (u8*)this + 0x540; }
+#endif
+    // Creates a creature of a script class at a position (placeholder).
+    SCreature* Spawn(struct ScriptClass* cls, int kind, int a, int b, f32 x, f32 y); // fn_2_10349C
 #ifdef MODULE_SERVER
     SActionQueue* Actions() { return (SActionQueue*)((u8*)this + 0x2D714); }
 #else
@@ -304,7 +312,7 @@ public:
     virtual u8 V78(); // slot 0x78
     virtual void V7C();
     virtual void V80();
-    virtual void V84();
+    virtual int V84(); // slot 0x84 (placeholder; passed to FindFreePos)
     virtual void V88();
     virtual void V8C();
     virtual void V90();
