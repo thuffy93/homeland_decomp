@@ -250,7 +250,7 @@ void StateSCreatureEvent::Enter(SCreature* owner) {
 }
 
 void StateSCreatureEvent::Update(SCreature* owner) {
-    mOwner->VF4();
+    mOwner->UpdateMove();
     if (mMode == 2) {
         if (owner->mType != 0x8011) {
             HANG();

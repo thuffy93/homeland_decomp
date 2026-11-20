@@ -1628,7 +1628,7 @@ void SCreature::OnRevive(int how) {
         break;
     }
     mActive49 = 0;
-    s8 cause = 1;
+    int cause = 1;
     if (how == 3) {
         cause = 0;
     }
@@ -1812,6 +1812,56 @@ void SCreature::NotifyAllies(s8 count, SCreature** allies, ActionKind* kind) {
     }
 }
 
+#ifdef MODULE_SERVER
+#define fn_2_10EBC fn_4_C368
+#endif
+extern "C" u8 fn_2_10EBC(int value); // unk_010BF8.cpp (placeholder)
+
+// Runs the current move algorithm, unless the creature is idle and may not
+// wander (placeholder).
+void SCreature::UpdateMove() {
+    if (ActionId(this) != 2) {
+        if (mMove->V14() == 0xE) {
+            if (mMove) {
+                mMove->Update();
+            }
+            return;
+        }
+        bool ok = !fn_2_10EBC(V4C());
+        if (ok) {
+            ok = mHp > 0;
+        }
+        if (ok) {
+            ok = !CanGuard();
+        }
+        if (ok) {
+            ok = !((mType & 0x20) && V70());
+        }
+        if (ok) {
+            ok = !(V74() || V78());
+        }
+        if (ok) {
+            ok = !(mFlags23 & 8);
+        }
+        if (ok) {
+            ok = mNoWarp <= 0;
+        }
+        if (ok) {
+            ok = m45A <= 0;
+        }
+        if (ok) {
+            ActionStateSCreature* state = mActionStates.mCurrent;
+            ok = !(state && state->V18());
+        }
+        if (!ok || V74()) {
+            return;
+        }
+    }
+    if (mMove) {
+        mMove->Update();
+    }
+}
+
 void SCreature::VEC(u32 kind) {
     switch (kind) {
     case 0:
@@ -1868,7 +1918,7 @@ void SCreature::RedirectMove(u16 target, int a) {
         *(u16*)(move + 0x1E) = target;
         *(int*)(move + 0x18) = a;
         *(u8*)(move + 0x21) = 0;
-        VF4();
+        UpdateMove();
         *(u8*)(move + 0x21) = 1;
     }
 }

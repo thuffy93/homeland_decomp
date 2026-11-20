@@ -644,7 +644,7 @@ public:
     virtual int Watch(SCreature* target); // slot 0xE8: onFindEnemy (placeholder)
     virtual void VEC(u32 kind); // slot 0xEC: SetTimer (placeholder)
     virtual void VF0(u32 kind); // slot 0xF0: ClearTimer (placeholder)
-    virtual void VF4();
+    virtual void UpdateMove(); // slot 0xF4: runs the move algorithm (placeholder)
     virtual void VF8();
     virtual void Escape(); // slot 0xFC (placeholder)
     virtual struct SBag* GetBag(); // slot 0x100 (placeholder)

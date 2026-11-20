@@ -21,7 +21,7 @@ void StateSCreatureNormal::Update(SCreature* owner) {
             }
         }
     }
-    owner->VF4();
+    owner->UpdateMove();
     // Through the CCreature view: the original reloads mPos.x for the copy.
     if (owner->Base()->mPos != owner->mLastPos) {
         owner->mLastPos = owner->mPos;
