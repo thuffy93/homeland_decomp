@@ -100,7 +100,7 @@ ClientRecord* fn_80019178(void* records, u16 id);
 NetObject* fn_8001983C(void* objects, u16 id);
 u8 fn_4_70FDC(ClientRecord* client, int id);   // may this client send id now?
 void* fn_4_57FA4(s16 id);
-void fn_4_13250();
+void HostA01E8__Fv(); // alone unk_0A00F8 (src/shared/Host0A00F8.m2c.inc)
 void NewClientOrHang(void* a);
 int CloseClient(void* a);
 void fn_4_14F00();
@@ -1037,7 +1037,7 @@ void GameObject::CallHandler(u16 id, PsMessageEntry* entry, PsReader* kind, Clie
 }
 
 void GameObject::Unk10() {
-    fn_4_13250();
+    HostA01E8__Fv();
 }
 
 int GameObject::Unk1C(void* a) {
