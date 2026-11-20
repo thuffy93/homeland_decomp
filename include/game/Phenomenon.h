@@ -95,17 +95,26 @@ public:
 
 class PhenomenonHealHpComplete : public Phenomenon {
 public:
+    // Inline (SToolItem).
+    PhenomenonHealHpComplete(s16 power) : Phenomenon(0x5A, 0x21) {
+        mPower = power;
+        mNoHarm = 0;
+    }
     PHENOMENON_DECLARE();
     /* 0x10 */ s8 mNoHarm; // heal even creatures that healing hurts (placeholder)
 };
 
 class PhenomenonHealHpPowComplete : public Phenomenon {
 public:
+    // Inline (SToolItem).
+    PhenomenonHealHpPowComplete(s16 power) : Phenomenon(0x5A, 0x21) { mPower = power; }
     PHENOMENON_DECLARE();
 };
 
 class PhenomenonHealPowComplete : public Phenomenon {
 public:
+    // Inline (SToolItem).
+    PhenomenonHealPowComplete() : Phenomenon(0x5A, 0x21) {}
     PHENOMENON_DECLARE();
 };
 

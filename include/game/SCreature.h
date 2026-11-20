@@ -263,6 +263,8 @@ public:
     void Run1(s8* p);                         // fn_2_B0DA4
     s8* Pending2();                           // fn_2_B1050
     void Run2(s8* p);                         // fn_2_B10AC
+    // Item 0xB7's effect on (on) or off (placeholder).
+    int SetItemEffect(bool on, int a);        // fn_2_B0084
     int GetGroup(SCreature** out);            // fn_2_A8C08: the creatures acting with it
     u8 HasCB4BC();                            // fn_2_CB4BC (SCondition.cpp)
     void Face(SCreature* target);             // fn_2_AE01C

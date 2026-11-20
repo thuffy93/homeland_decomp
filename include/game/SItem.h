@@ -38,7 +38,7 @@ struct SItem : public Item {
     // Whether the user can use it now (SItem.cpp; placeholder).
     u8 CanUseImpl(SCreature* user, u16 target, int* msg);
     // The 0x80-flag items' use and finish (SItem.cpp; placeholders).
-    u8 UseSpecial(SCreature* user, u16 arg, s16* time);
+    bool UseSpecial(SCreature* user, u16 arg, s16* time);
     void FinishSpecial(SCreature* user, u16 a, u16 b);
     // Sends the use's results to the clients (SendItemResult).
     void SendResult(SCreature* user, u16 target, TechniqueMsg* msg, int a);

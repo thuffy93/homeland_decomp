@@ -384,8 +384,8 @@ int fn_4_20C9C(int, u8);
 #define SBC_AFF44 fn_4_20C9C
 int fn_4_20D54(int, u8);
 #define SBC_AFFE4 fn_4_20D54
-int fn_4_20E0C(int, u8, int);
-#define SBC_B0084 fn_4_20E0C
+int SetItemEffect__9SCreatureFbi(int, u8, int);
+#define SBC_B0084 SetItemEffect__9SCreatureFbi
 int fn_4_21A14(int, u8);
 #define SBC_B0C68 fn_4_21A14
 int Run1__9SCreatureFPSc(void*, s8*);
@@ -3241,8 +3241,8 @@ int fn_2_AFF44(int, u8);
 #define SBC_AFF44 fn_2_AFF44
 int fn_2_AFFE4(int, u8);
 #define SBC_AFFE4 fn_2_AFFE4
-int fn_2_B0084(int, u8, int);
-#define SBC_B0084 fn_2_B0084
+int SetItemEffect__9SCreatureFbi(int, u8, int);
+#define SBC_B0084 SetItemEffect__9SCreatureFbi
 int fn_2_B0C68(int, u8);
 #define SBC_B0C68 fn_2_B0C68
 int Run1__9SCreatureFPSc(void*, s8*);
