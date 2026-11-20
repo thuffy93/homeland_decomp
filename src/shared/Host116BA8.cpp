@@ -108,7 +108,7 @@ static const TeamBasePos sTeamBases[13] = {
     {23, 4}, {7, 28}, {28, 13}, {51, 12}, {69, 5}, {81, 48}, {107, 30},
     {131, 6}, {121, 14}, {142, 8}, {155, 16}, {159, 18}, {193, 2},
 };
-int TeamCall1175A0(s8 leader);
+s8 TeamCall1175A0(int leader);
 
 
 TeamInfo* GetTeam(s8 team);
@@ -250,10 +250,10 @@ int TeamCall1174EC(s16 id) {
     return -1;
 }
 
-int TeamCall1175A0() {
+s8 TeamCall1175A0(int leader) {
     s8 sum = 0;
     for (s8 t = 0; t < TeamCall117150(); t++) {
-        if (TeamCall11745C(t) == -2) {
+        if (leader == TeamCall11745C(t)) {
             sum += TeamCall11739C(t);
         }
     }

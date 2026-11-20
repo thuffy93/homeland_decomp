@@ -882,8 +882,8 @@ int TeamCall1173DC__Fs(s16);
 #define SBC_1173DC TeamCall1173DC__Fs
 void* GetTeam__FSc(void);
 #define SBC_117494 GetTeam__FSc
-s8 TeamCall1175A0__FSc(void);
-#define SBC_1175A0 TeamCall1175A0__FSc
+s8 TeamCall1175A0__Fi(void);
+#define SBC_1175A0 TeamCall1175A0__Fi
 int CountTeamPlayers__Fi(int);
 #define SBC_117644 CountTeamPlayers__Fi
 int TeamScores__FPSc(int*);
@@ -2522,8 +2522,8 @@ void TeamScript117350__Fii(int, int);
 #define SBC_144D68 TeamScript117350__Fii
 int TeamScript1174EC__Fi(int);
 #define SBC_144D90 TeamScript1174EC__Fi
-int TeamScript1175A0__FSc(int);
-#define SBC_144DB8 TeamScript1175A0__FSc
+int TeamScript1175A0__Fi(int);
+#define SBC_144DB8 TeamScript1175A0__Fi
 int TeamListToScript__FPvi(void*, int);
 #define SBC_144DDC TeamListToScript__FPvi
 int TeamScript1173DC__Fi(int);
@@ -3811,8 +3811,8 @@ int TeamCall1173DC__Fs(s16);
 #define SBC_1173DC TeamCall1173DC__Fs
 void* GetTeam__FSc(void);
 #define SBC_117494 GetTeam__FSc
-s8 TeamCall1175A0__FSc(void);
-#define SBC_1175A0 TeamCall1175A0__FSc
+s8 TeamCall1175A0__Fi(void);
+#define SBC_1175A0 TeamCall1175A0__Fi
 int CountTeamPlayers__Fi(int);
 #define SBC_117644 CountTeamPlayers__Fi
 int TeamScores__FPSc(int*);
@@ -5451,8 +5451,8 @@ void TeamScript117350__Fii(int, int);
 #define SBC_144D68 TeamScript117350__Fii
 int TeamScript1174EC__Fi(int);
 #define SBC_144D90 TeamScript1174EC__Fi
-int TeamScript1175A0__FSc(int);
-#define SBC_144DB8 TeamScript1175A0__FSc
+int TeamScript1175A0__Fi(int);
+#define SBC_144DB8 TeamScript1175A0__Fi
 int TeamListToScript__FPvi(void*, int);
 #define SBC_144DDC TeamListToScript__FPvi
 int TeamScript1173DC__Fi(int);

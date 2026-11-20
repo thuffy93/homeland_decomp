@@ -15,7 +15,7 @@ int TeamCall11745C(s8 team);
 int TeamCall11739C(s8 team);
 int TeamCall117350(s8 a, s8 b);
 int TeamCall1174EC(s16 id);
-int TeamCall1175A0(s8 leader);
+int TeamCall1175A0(int leader); // (returns s8 in Host116BA8.cpp; the original widens it here)
 s8 TeamCall1178DC(s8* out, s8 team);
 int TeamCall1173DC(s16 id);
 int TeamCall117950(void* p);
@@ -154,7 +154,7 @@ s8 TeamScript1174EC(int id) {
     return TeamCall1174EC((s16)id);
 }
 
-s8 TeamScript1175A0(s8 leader) {
+s8 TeamScript1175A0(int leader) {
     return TeamCall1175A0(leader);
 }
 
