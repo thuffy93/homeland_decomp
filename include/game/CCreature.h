@@ -388,6 +388,10 @@ class MotionStateCCreature;
 // is at +0x10. Placeholder names.
 struct CreatureMotionMachine {
     void Change(TState<CCreature>* state) {
+        if (state && mCurrent == state) {
+            while (true) {
+            }
+        }
         if (mCurrent) {
             mCurrent->Exit(mOwner);
         }
@@ -625,7 +629,7 @@ public:
     virtual class SlotArray3* VB8(); // the equipment slots (players only; placeholder)
     virtual void VBC();
     virtual u8 VC0(); // players: whether holding a monster (placeholder)
-    virtual void VC4();
+    virtual void VC4(int which, u16 id); // sets who it holds (1) or is held by (0), placeholder
     virtual void VC8(CCreature* other, int a); // links it to another creature (placeholder)
     virtual u8 VCC(); // how far it is from the camera's view (0-3, placeholder)
     virtual int VD0() = 0;

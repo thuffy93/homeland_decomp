@@ -345,9 +345,6 @@ struct ConditionLook {
     /* 0x0C */ EffectSpec mEffect;
 };
 extern const ConditionLook lbl_3_rodata_24194[11]; // (placeholder)
-extern const f32 lbl_3_rodata_242F4; // (placeholders)
-extern const f32 lbl_3_rodata_242F8;
-extern const f32 lbl_3_rodata_242FC;
 extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
 
 // The conditions shown catch up with the real ones: the new ones start
@@ -388,13 +385,13 @@ extern "C" void fn_3_1FCA8(CCreature* c, u8 effects) {
     if (c->mType == 0x4011) {
         if (PF(c, u8, 0x311) != 0x17 && PF(real, u8, 0xD) == 0x17) {
             if (effects) {
-                PF(c, f32, 0x38C) = lbl_3_rodata_242F4;
+                PF(c, f32, 0x38C) = 0.1f;
             } else {
-                PF(c, f32, 0x388) = lbl_3_rodata_242F8;
+                PF(c, f32, 0x388) = 1.0f;
             }
         } else if (PF(c, u8, 0x311) == 0x17 && PF(real, u8, 0xD) != 0x17) {
             if (effects) {
-                PF(c, f32, 0x38C) = lbl_3_rodata_242FC;
+                PF(c, f32, 0x38C) = -0.1f;
             } else {
                 PF(c, f32, 0x388) = 0.0f;
             }
@@ -850,9 +847,6 @@ extern "C" void fn_3_20B18(CCreature* c) {
     }
 }
 
-extern const f32 lbl_3_rodata_24304; // turn speeds (placeholders)
-extern const f32 lbl_3_rodata_24308;
-extern const f32 lbl_3_rodata_2430C;
 
 // The turn speed: set, or by kind (players and held creatures turn faster).
 extern "C" f32 fn_3_20C50(CCreature* c) {
@@ -861,18 +855,18 @@ extern "C" f32 fn_3_20C50(CCreature* c) {
         return speed;
     }
     if (c->V6C()) {
-        return lbl_3_rodata_24304;
+        return 0.5235988f;
     }
     if (c->V74()) {
-        return lbl_3_rodata_24308;
+        return 0.17453292f;
     }
     if (c->mType == 0x4011 || c->mType == 0x4012) {
-        return lbl_3_rodata_24304;
+        return 0.5235988f;
     }
     if (c->mType == 0x4013 && !PF(c, s8, 0x411) && !PF(c, s8, 0x412)) {
-        return lbl_3_rodata_24304;
+        return 0.5235988f;
     }
-    return lbl_3_rodata_2430C;
+    return 0.2617994f;
 }
 
 // Hovering: 0 off, 1 risen, 2 bobbing; the height keeps the creature where it is.
@@ -928,19 +922,16 @@ Vec3 CCreature::GetPosition() {
     return out;
 }
 
-extern const f32 lbl_3_rodata_24310; // hover heights (placeholders)
-extern const f32 lbl_3_rodata_24314;
-extern const f32 lbl_3_rodata_24318;
 
 // The height above the ground (hovering and bobbing, and shaken).
 f32 CCreature::GroundHeight() {
     f32 h = mHeight;
     s8 flags = mFlags21;
     if (flags & 2) {
-        h += lbl_3_rodata_24310;
+        h += 5.0f;
         if (flags & 4) {
             f32 s = sin(CF(f32, 0x2F4));
-            h += s * ((mFlags21 & 8) ? lbl_3_rodata_24314 : lbl_3_rodata_24318);
+            h += s * ((mFlags21 & 8) ? 1.5f : 0.5f);
         }
     }
     if (CF(int, 0x350) == 2) {
@@ -1004,7 +995,6 @@ extern "C" u8 fn_3_2114C(CCreature* c) {
     return a.Clamp(PF(c, f32, 0x2EC), PF(c, f32, 0x2F0)) == 0;
 }
 
-extern const f32 lbl_3_rodata_2431C; // the height off the field (placeholder)
 extern "C" f32 fn_3_14048(CameraField* field, const Vec3* pos, s16* cells, int* out); // the ground's height
 
 // The ground's height at the creature (its cells remembered).
@@ -1017,7 +1007,7 @@ f32 CCreature::GroundY() {
         int out = 0;
         y = fn_3_14048(field, &p, (s16*)&mPos34, &out);
         if (*(s16*)&mPos34 == -1) {
-            y = lbl_3_rodata_2431C;
+            y = -1.0f;
         }
     }
     return y;
@@ -1037,7 +1027,7 @@ extern "C" f32 fn_3_21258(CCreature* c) {
         }
         y = fn_3_14048(field, &p, cells, &out);
         if (cells[0] == -1) {
-            y = lbl_3_rodata_2431C;
+            y = -1.0f;
         }
     }
     return y;
@@ -1057,7 +1047,7 @@ f32 GroundYAt(const Vec2* pos) {
         }
         y = fn_3_14048(field, &p, cells, &out);
         if (cells[0] == -1) {
-            y = lbl_3_rodata_2431C;
+            y = -1.0f;
         }
     }
     return y;
@@ -1178,10 +1168,6 @@ void CCreature::InitModel(int model, int mode) {
     }
 }
 
-extern const f32 lbl_3_rodata_24320; // the bobbing speeds (placeholders)
-extern const f32 lbl_3_rodata_24324;
-extern const f32 lbl_3_rodata_24328;
-extern const f32 lbl_3_rodata_2432C;
 
 // Per frame: the model follows the creature, the label and balloon its
 // head; the bobbing and the shaking run on.
@@ -1204,15 +1190,15 @@ void CCreature::UpdateModel() {
     }
     s8 flags = mFlags21;
     if ((flags & 2) && (flags & 4)) {
-        CF(f32, 0x2F4) += (mFlags21 & 8) ? lbl_3_rodata_24320 : lbl_3_rodata_24324;
+        CF(f32, 0x2F4) += (mFlags21 & 8) ? 0.05235988f : 0.10471976f;
     }
     if (CF(int, 0x350) != 0) {
-        f32 a = CF(f32, 0x35C) + lbl_3_rodata_24328 / CF(f32, 0x354);
+        f32 a = CF(f32, 0x35C) + 3.1415927f / CF(f32, 0x354);
         while (a < 0.0f) {
-            a += lbl_3_rodata_2432C;
+            a += 6.2831855f;
         }
-        while (a > lbl_3_rodata_2432C) {
-            a -= lbl_3_rodata_2432C;
+        while (a > 6.2831855f) {
+            a -= 6.2831855f;
         }
         CF(f32, 0x35C) = a;
         if (CF(s16, 0x360) >= 0) {
@@ -1844,5 +1830,254 @@ extern "C" void fn_3_220CC(CCreature* c, int technique, const ActionTargetList* 
     default:
         CHANGE(new (c) MotionStateCCTechnique(technique, targets));
         break;
+    }
+}
+
+void CCreature::ChangeMotion(MotionStateCCreature* state) {
+    mMotions.Change(state);
+}
+
+void CCreature::ToIdleMotion() {
+    mMotions.Change(0);
+}
+
+extern "C" void* fn_8001983C(void* objects, u16 id); // an object by ID (main.dol)
+
+// The creature it is held by (0) or holds (1).
+extern "C" CCreature* fn_3_22EC0(CCreature* c, u8 which) {
+    return (CCreature*)fn_8001983C(&gObjectTable, (&c->mHeldBy)[which]);
+}
+
+// Whether the creature sees hidden things (a buff, or a sharp enough eye).
+u8 CanSeeHidden(CCreature* c) {
+    u8 sees = 0;
+    if ((c->mBuffs & 0x8000) || PF(c, f32, 0x388) >= 0.5f) {
+        sees = 1;
+    }
+    return sees;
+}
+
+// Whether the creature is hidden from the local player.
+extern "C" u8 fn_3_22F28(CCreature* c) {
+    u8 hidden = 0;
+    CCreature* me = gLocalPlayer;
+    if ((!me || !CanSeeHidden(me)) && PF(c, u8, 0x307) == 5) {
+        hidden = 1;
+    }
+    return hidden;
+}
+
+// Holds another creature.
+void CCreature::VC8(CCreature* other, int effect) {
+    VC4(1, other->mBeamNode);
+    other->VC4(0, mBeamNode);
+    other->unk36A = 0;
+    PF(other, s16, 0x362) = 60;
+    mModel->Hold(other->mBeamNode, effect);
+    if (mType & 0x10) {
+        ((CPlayer*)this)->V100(0);
+    }
+    if (other->mType & 0x10) {
+        ((CPlayer*)other)->V100(0);
+    }
+}
+
+extern "C" void fn_3_239A4(CCreature* c, u8 held, u8 holding);
+
+// Lets go: of the creature holding it, and of the one it holds.
+extern "C" void fn_3_23068(CCreature* c, u8 held, u8 holding) {
+    if (held) {
+        CCreature* holder = fn_3_22EC0(c, 0);
+        if (!holder) {
+            while (true) {
+            }
+        }
+        if (holder->mHolding != c->mBeamNode) {
+            while (true) {
+            }
+        }
+        c->VC4(0, 0xFFFF);
+        holder->VC4(1, 0xFFFF);
+        holder->mModel->Detach(c->mBeamNode);
+        fn_3_239A4(holder, 0, 1);
+    }
+    if (holding) {
+        CCreature* other = fn_3_22EC0(c, 1);
+        if (!other) {
+            while (true) {
+            }
+        }
+        if (other->mHeldBy != c->mBeamNode) {
+            while (true) {
+            }
+        }
+        c->VC4(1, 0xFFFF);
+        other->VC4(0, 0xFFFF);
+        c->mModel->Detach(other->mBeamNode);
+        fn_3_239A4(other, 1, 0);
+    }
+    fn_3_239A4(c, held, holding);
+}
+
+void CCreature::SetFlagPair(int index, int on) {
+    if ((u32)index >= 2) {
+        while (true) {
+        }
+    }
+    if ((u8)on) {
+        ((u8*)m364)[(u32)index >> 3] |= 1 << (index & 7);
+    } else {
+        ((u8*)m364)[(u32)index >> 3] &= ~(1 << (index & 7));
+    }
+    mModel->UpdateBind(0);
+}
+
+// Whether the creature can be led (a free-standing monster).
+extern "C" u8 fn_3_2324C(CCreature* c) {
+    u8 led = 0;
+    u8 notMonster = 1;
+    u8 boss = 0;
+    u8 still = 0;
+    u8 ok = 1;
+    if (((u8*)c->V4C())[2] != 3 && ((u8*)c->V4C())[0xB] != 0x10) {
+        ok = 0;
+    }
+    if (!ok && ((u8*)c->V4C())[0xB] != 0x12) {
+        notMonster = 0;
+    }
+    if (!notMonster && !c->mMoving) {
+        still = 1;
+    }
+    if (still && !c->V6C()) {
+        boss = 1;
+    }
+    if (boss) {
+        u8 held = 0;
+        if (c->V78() && fn_3_22EC0(c, 1)->unk368) {
+            held = 1;
+        }
+        if (!held) {
+            led = 1;
+        }
+    }
+    return led;
+}
+
+f32 CreatureDistance(CCreature* a, CCreature* b);
+extern "C" int fn_3_86D94(CCreature* c, Vec2* out, int a, Camera* camera, const Vec2* from, const f32* angle,
+                          int b, int view, f32 range, f32 step, int d); // a free spot beside (placeholder)
+
+// Leads a monster beside the creature: 0 moved, 1 not yet, 2 timed out,
+// 3 blocked, 4 already near.
+extern "C" int fn_3_23390(CCreature* c, CCreature* target, u8 quiet) {
+    f32 range = 0.1f * c->mModel->ScaledSize() + c->mRadius + target->mRadius + 0.1f * target->mModel->ScaledSize();
+    if (CreatureDistance(c, target) <= range) {
+        PF(c, s16, 0x362) = 60;
+        return 4;
+    }
+    if (!fn_3_2324C(target)) {
+        return 1;
+    }
+    if (target->mFlags23 & 8) {
+        if (!(target->mType & 0x80)) {
+            while (true) {
+            }
+        }
+        if (quiet) {
+            while (true) {
+            }
+        }
+        s16 left = PF(c, s16, 0x362) - 1;
+        PF(c, s16, 0x362) = left;
+        if (left <= 0) {
+            PF(c, s16, 0x362) = 60;
+            return 2;
+        }
+        return 1;
+    }
+    int view = target->VCC();
+    if (!quiet) {
+        int mine = c->VCC();
+        switch (view) {
+        case 0:
+            view = mine;
+            break;
+        case 1:
+            if (mine == 3) {
+                view = mine;
+            }
+            break;
+        }
+    }
+    f32 angle;
+    AngleBetween(&angle, c, target);
+    Vec2 spot;
+    int found = fn_3_86D94(target, &spot, 1, c->GetCamera(), &c->mPos, &angle, 0x2D, view, range, 0.017453292f,
+                           (u16)target->m3E);
+    if (found > 0) {
+        target->mPos = spot;
+        target->unk36A = 0;
+        return 0;
+    }
+    if (!quiet && found == -1 && (target->mFlags21 & 1) && target->unk36A == 0) {
+        target->unk36A = 60;
+        return 3;
+    }
+    return 1;
+}
+
+extern "C" u8 fn_3_871F0(Camera* camera, const Vec2* pos, int a); // out of view (placeholder)
+
+u8 CCreature::VCC() {
+    u8 far = 0;
+    if (fn_3_871F0(&gCamera, &mPos, 0)) {
+        far = 2;
+    }
+    return far;
+}
+
+static inline f32 WrapAngle(f32 a) {
+    while (a < 0.0f) {
+        a += 6.2831855f;
+    }
+    while (a > 6.2831855f) {
+        a -= 6.2831855f;
+    }
+    return a;
+}
+
+extern "C" void fn_3_2385C(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f32 b0, f32 b1);
+
+// The facing arc a held or holding creature may turn within (none: the
+// 31.415928 sentinel).
+extern "C" void fn_3_2360C(CCreature* c) {
+    f32 holdLo = 31.415928f;
+    f32 holdHi = holdLo;
+    f32 heldLo = holdLo;
+    f32 heldHi = holdLo;
+    CCreature* other = fn_3_22EC0(c, 1);
+    if (other) {
+        f32 a;
+        AngleBetween(&a, c, other);
+        holdLo = WrapAngle(-2.3561945f + a);
+        holdHi = WrapAngle(a);
+    }
+    other = fn_3_22EC0(c, 0);
+    if (other) {
+        f32 a;
+        AngleBetween(&a, c, other);
+        heldLo = WrapAngle(a);
+        heldHi = WrapAngle(2.3561945f + a);
+    }
+    if (31.415928f != holdLo || 31.415928f != heldLo) {
+        fn_3_2385C(c, &PF(c, f32, 0x2EC), &PF(c, f32, 0x2F0), holdLo, holdHi, heldLo, heldHi);
+        if (31.415928f == PF(c, f32, 0x2EC)) {
+            f32 mid = WrapAngle(0.5f * (heldHi + holdLo + (heldHi > holdLo ? 6.2831855f : 0.0f)));
+            PF(c, f32, 0x2F0) = mid;
+            PF(c, f32, 0x2EC) = mid;
+        }
+    } else {
+        PF(c, f32, 0x2EC) = 31.415928f;
+        PF(c, f32, 0x2F0) = 31.415928f;
     }
 }
