@@ -452,6 +452,29 @@ public:
 };
 CMyPlayer* ToMyPlayer(CControllablePlayer* player); // fn_3_322B4: hangs unless kind 0x4011
 
+// A remote player (kind 0x4013). Placeholder names.
+class CNetPlayer : public CPlayer {
+public:
+    CNetPlayer(int id, int kind, int b, int c, int d, int e, int f, int level, int exp, int name, u8 showName,
+               u8 named, int equips); // name: a string, equips: three item IDs
+    virtual ~CNetPlayer();
+    virtual const char* GetName();
+    virtual int* V40();
+    virtual u16* V48();
+    virtual void V98(int a, int b);
+    virtual int VD0();
+    virtual void VDC();
+
+    /* 0x404 */ char mName[0xD];
+    /* 0x411 */ s8 mNamed;    // has a name of its own (else a citizen name by kind)
+    /* 0x412 */ s8 mShowName; // its name label is shown
+    /* 0x413 */ s8 mTalking;  // its balloon stays up
+    /* 0x414 */ int m414;
+    /* 0x418 */ u16 mEquips[3]; // by slot
+    /* 0x41E */ s16 mBalloonTimer;
+    /* 0x420 */ u8 unk420[4];
+};
+
 // An action state of the local player (CControllablePlayer.cpp). GetId
 // identifies the state (0 by default); e.g. 8 = StateCCPWaitMessage, which
 // the client sits in while waiting for the host's answer to a request.

@@ -49,12 +49,6 @@ public:
     virtual int VD0();
     u8 unk3B8[4];
 };
-class CNetPlayer : public CPlayer {
-public:
-    CNetPlayer(int id, int a, int b, int c, int d, int e, int f, int g, int h, int i, u8 j, u8 k, int l); // fn_3_330D8
-    virtual int VD0();
-    u8 unk404[0x424 - 0x404];
-};
 class CSubPlayer : public CControllablePlayer {
 public:
     CSubPlayer(int id, int a, int b, int c, int d, int e, int f, int type, int g);
