@@ -5,7 +5,7 @@
 // stable names go through game/ScriptBuiltinCallees.h. Names are
 // placeholders.
 // NONMATCHING: WorldCallB (91%: register numbering), WorldCallD (89%) and
-// WorldCallE (88%): the original materializes the door/switch bit tests as
+// WorldCallE (91%): the original materializes the door/switch bit tests as
 // bools (subic/subfe) where these inline them; ReadState, WriteState and
 // __sinit (reached through the pooled .bss base), FindCaptureTarget and
 // WorldCallG are not written yet.
@@ -154,11 +154,11 @@ static inline bool BitTest(const s8* bits, u32 i) {
 // N bits with checked access.
 template <int N>
 struct BitSet {
-    bool Test(u32 i) {
+    u8 Test(u32 i) const {
         if (i >= N) {
             HANG();
         }
-        return ((1 << (i & 7)) & mBits[i >> 3]) != 0;
+        return (mBits[i >> 3] & (1 << (i & 7))) != 0;
     }
     void Set(u32 i, bool on) {
         if (i >= N) {
