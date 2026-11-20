@@ -344,7 +344,16 @@ def write_inc(drafts):
             '#ifndef M2C_FIELD\n#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))\n#endif\n'
             '#ifndef M2C_BITWISE\n#define M2C_BITWISE(type, expr) ((type)(expr))\n#endif\n'
             '#ifndef M2C_UNK\n#define M2C_UNK int\n#endif\n#ifndef NULL\n#define NULL 0\n#endif\n')
-    INC.write_text(head + '\n' + '\n'.join(d for _, d in drafts))
+    INC.write_text(head + '\n' + PRIOR + ('\n' if PRIOR else '') + '\n'.join(d for _, d in drafts))
+
+
+# functions kept by earlier runs (already renamed, so not targets again)
+PRIOR = ''
+if INC.exists():
+    t = INC.read_text()
+    k = t.find('\n\n')
+    PRIOR = t[k + 1:].rstrip('\n') + '\n' if k >= 0 and t[k + 1:].strip() else ''
+NPRIOR = len(re.findall(r'^\S.*\) \{', PRIOR, re.M))
 
 
 def add_rows():
@@ -423,8 +432,8 @@ def main():
         drop = set()
         for b in bad:
             k = max((j for j, st in enumerate(starts) if st <= b), default=None)
-            if k is not None:
-                drop.add(k)
+            if k is not None and k >= NPRIOR:
+                drop.add(k - NPRIOR)
         if not drop:
             print('errors outside functions', sorted(bad)[:5])
             return
@@ -445,10 +454,15 @@ def main():
     keep = []
     for fn, d in drafts:
         nm = NEWNAME.get(fn)
-        if nm and max(pct.get(nm, {}).values() or [0]) == 100:
+        if nm and max(pct.get(nm, {}).values() or [0]) >= float(os.environ.get('M2C_KEEP_MIN', 100)):
             keep.append((fn, d))
     print('matching', len(keep), 'of', len(drafts))
     drop = [fn for fn, d in drafts if (fn, d) not in keep]
+    with open(TMP / f'nearmiss_{au}.txt', 'w') as nm:
+        for fn, d in drafts:
+            if (fn, d) not in keep:
+                pc = pct.get(NEWNAME.get(fn), {})
+                nm.write(f'### {fn} {NEWNAME.get(fn)} alone {pc.get("alone", 0):.1f} server {pc.get("server", 0):.1f}\n{d}\n')
     unrename(drop)
     if len(fa_all) != len(fs_all):
         # pairs from shape alignment: rename server symbols only when they match
