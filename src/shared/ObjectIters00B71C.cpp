@@ -1,5 +1,6 @@
 // Iterators over the world's object table (alone unk_00B71C, server
-// unk_00A2E4): 48 slots of object pointers (65 in the server). Each iterator keeps
+// unk_00A2E4, client unk_00BF88): 48 slots of object pointers (65 in the server
+// and client; the client has only some of the iterators). Each iterator keeps
 // [begin - 1, end) and a cursor; First moves to the first slot that passes
 // its filter, Next to the following one. Filters: present and active
 // (CreatureIter), of one kind, present (ObjectRange), within a radius of a
@@ -13,7 +14,7 @@ class CCreature;
 struct Camera;
 f32 ReachDistance(CCreature* a, CCreature* b);
 
-#ifdef MODULE_SERVER
+#if defined(MODULE_SERVER) || defined(MODULE_CLIENT)
 enum { OBJECT_SLOTS = 65 };
 #else
 enum { OBJECT_SLOTS = 48 };
@@ -96,12 +97,15 @@ struct ReachIter {
     WorldObject** mCur;
 };
 
+#ifndef MODULE_CLIENT
 CreatureIter::CreatureIter(void* table, int from, int count) {
     WorldObject** p = (WorldObject**)table + from;
     mBegin = p - 1;
     mEnd = p + count;
     First();
 }
+
+#endif
 
 CreatureIter::CreatureIter(Camera* area) {
     mBegin = (WorldObject**)area - 1;
@@ -125,6 +129,7 @@ void CreatureIter::First() {
     Next();
 }
 
+#ifndef MODULE_CLIENT
 KindIter::KindIter(void* table, int from, int count, int kind) {
     WorldObject** p = (WorldObject**)table + from;
     mBegin = p - 1;
@@ -148,6 +153,8 @@ void KindIter::First() {
     mCur = mBegin;
     Next();
 }
+
+#endif
 
 ObjectRange::ObjectRange(void* table, int from, int count) {
     WorldObject** p = (WorldObject**)table + from;
@@ -200,6 +207,7 @@ void KindRange::First() {
     Next();
 }
 
+#ifndef MODULE_CLIENT
 NearIter::NearIter(const Vec2* center, f32 radius, void* table) {
     mCenter = *center;
     mRadius = radius;
@@ -259,3 +267,4 @@ void ReachIter::First() {
     mCur = mBegin;
     Next();
 }
+#endif
