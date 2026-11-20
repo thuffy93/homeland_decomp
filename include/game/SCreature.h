@@ -105,6 +105,7 @@ struct SActionQueue {
     void Add(ActionKey* key);                      // fn_2_CA0BC
     void AddFor(ActionKey* key, IdPair* pair);     // fn_2_CA198
     u8 IsTurn(ActionKey* key);                     // fn_2_CA2BC
+    u8 Has(u16 id);                                // fn_2_CA514 (placeholder)
 };
 
 // A map and an entry point in it (placeholder names).
@@ -303,6 +304,32 @@ public:
     // Whether a technique's phenomenon would take effect (placeholder).
     int WouldReceive(SCreature* by, int technique, Phenomenon* p, int flag); // fn_2_B2438
     void AddExp(int exp);                     // fn_2_AF870
+    // SCreature.cpp (placeholders).
+    static void* operator new(u32 size);      // from gNetObjects
+    static void operator delete(void* p);
+    void GainPower(s16 amount);               // checked 0-999, through SetPowerTo
+    void LosePower(s16 amount);
+    SCreature* LinkedAt(int a);               // the net object VA4(a) names
+    SCreature* LinkRoot();
+    u8 HasQueuedAction();
+    void SetAction(ActionStateSCreature* state);
+    void Attack(u16 target);
+    void Guard();
+    void UseTechniqueById(int id, int a, int b);
+    void UseTechniqueAs(int id, int kind, int a, int b); // fn_2_AAA6C
+    void ClearActive();
+    void ReviveFull();
+    void ClearZoneJump();
+    void ResetTrail();
+    void LockFacing(f32* angle);
+    void EnterZone(SZone* zone, const Vec2& pos);
+    void ClearZone();
+    void ClearSlot(int i);
+    void ClearM474();
+    void ClearM478();
+    void CancelEvent();
+    void SetPending1(const char* text);
+    void SetPending2(const char* text);
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
     ZoneJump* GetZoneJump();                  // fn_2_AC8C8: +0x460 (placeholder)
     // Hands (StateSPlayerRequestConnectHands; placeholders).
@@ -387,9 +414,9 @@ public:
     virtual void V90();
     virtual void V94();
     virtual void V98();
-    virtual void V9C();
+    virtual void SetPowerTo(int power); // slot 0x9C
     virtual void VA0();
-    virtual void VA4();
+    virtual u16 LinkId(int a); // slot 0xA4: the ID of a linked creature (placeholder)
     virtual void VA8();
     virtual u8 VAC(int* reason); // slot 0xAC (placeholder)
     virtual void VB0();
@@ -476,7 +503,9 @@ public:
     /* 0x3AC */ int m3AC;
     /* 0x3B0 */ u8 unk3B0[4];
     /* 0x3B4 */ int m3B4;
-    /* 0x3B8 */ u8 unk3B8[0x3FC - 0x3B8];
+    /* 0x3B8 */ s8 mPending1[0x21]; // Pending1/Run1 (placeholder)
+    /* 0x3D9 */ s8 mPending2[0x21]; // Pending2/Run2 (placeholder)
+    /* 0x3FA */ u8 unk3FA[2];
     /* 0x3FC */ int m3FC[7];
     /* 0x418 */ u8 m418[8];
     /* 0x420 */ int m420;

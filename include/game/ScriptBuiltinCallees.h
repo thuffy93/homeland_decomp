@@ -378,12 +378,12 @@ int fn_4_1ABD8(int, u8);
 #define SBC_AA438 fn_4_1ABD8
 int fn_4_1AE50(int, int);
 #define SBC_AA698 fn_4_1AE50
-int fn_4_1AEC8(int, int);
-#define SBC_AA710 fn_4_1AEC8
-int fn_4_1B184(int);
-#define SBC_AA9CC fn_4_1B184
-int fn_4_1B1D4(void*, int, u16, int);
-#define SBC_AAA1C fn_4_1B1D4
+int Attack__9SCreatureFUs(int, int);
+#define SBC_AA710 Attack__9SCreatureFUs
+int Guard__9SCreatureFv(int);
+#define SBC_AA9CC Guard__9SCreatureFv
+int UseTechniqueById__9SCreatureFiii(void*, int, u16, int);
+#define SBC_AAA1C UseTechniqueById__9SCreatureFiii
 int fn_4_1B41C(int, int, int);
 #define SBC_AAC64 fn_4_1B41C
 void* PlayerEquipped__FP14SAccountPlayeri(void*, int);
@@ -394,8 +394,8 @@ int fn_4_1B60C(int, int);
 #define SBC_AAE54 fn_4_1B60C
 int fn_4_1B750(int);
 #define SBC_AAF98 fn_4_1B750
-int fn_4_1C530(int);
-#define SBC_ABCEC fn_4_1C530
+int ReviveFull__9SCreatureFv(int);
+#define SBC_ABCEC ReviveFull__9SCreatureFv
 int Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature(void*, void*, void*, void*);
 #define SBC_ABF94 Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature
 #ifdef SBD_DECLARE
@@ -464,10 +464,10 @@ int fn_4_21CFC(int, int);
 #define SBC_B0F10 fn_4_21CFC
 int fn_4_21E04(int);
 #define SBC_B0FC8 fn_4_21E04
-int fn_4_21E28(int, int);
-#define SBC_B0FEC fn_4_21E28
-int fn_4_21E64(int, int);
-#define SBC_B1028 fn_4_21E64
+int SetPending1__9SCreatureFPCc(int, int);
+#define SBC_B0FEC SetPending1__9SCreatureFPCc
+int SetPending2__9SCreatureFPCc(int, int);
+#define SBC_B1028 SetPending2__9SCreatureFPCc
 int Run2__9SCreatureFPSc(void*, s8*);
 #define SBC_B10AC Run2__9SCreatureFPSc
 int fn_4_22354(int, u8, u8);
@@ -3307,12 +3307,12 @@ int fn_2_AA438(int, u8);
 #define SBC_AA438 fn_2_AA438
 int fn_2_AA698(int, int);
 #define SBC_AA698 fn_2_AA698
-int fn_2_AA710(int, int);
-#define SBC_AA710 fn_2_AA710
-int fn_2_AA9CC(int);
-#define SBC_AA9CC fn_2_AA9CC
-int fn_2_AAA1C(void*, int, u16, int);
-#define SBC_AAA1C fn_2_AAA1C
+int Attack__9SCreatureFUs(int, int);
+#define SBC_AA710 Attack__9SCreatureFUs
+int Guard__9SCreatureFv(int);
+#define SBC_AA9CC Guard__9SCreatureFv
+int UseTechniqueById__9SCreatureFiii(void*, int, u16, int);
+#define SBC_AAA1C UseTechniqueById__9SCreatureFiii
 int fn_2_AAC64(int, int, int);
 #define SBC_AAC64 fn_2_AAC64
 void* PlayerEquipped__FP14SAccountPlayeri(void*, int);
@@ -3323,8 +3323,8 @@ int fn_2_AAE54(int, int);
 #define SBC_AAE54 fn_2_AAE54
 int fn_2_AAF98(int);
 #define SBC_AAF98 fn_2_AAF98
-int fn_2_ABCEC(int);
-#define SBC_ABCEC fn_2_ABCEC
+int ReviveFull__9SCreatureFv(int);
+#define SBC_ABCEC ReviveFull__9SCreatureFv
 int Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature(void*, void*, void*, void*);
 #define SBC_ABF94 Receive__9SCreatureFP10PhenomenonP16PhenomenonResultP9SCreature
 #ifdef SBD_DECLARE
@@ -3393,10 +3393,10 @@ int fn_2_B0F10(int, int);
 #define SBC_B0F10 fn_2_B0F10
 int fn_2_B0FC8(int);
 #define SBC_B0FC8 fn_2_B0FC8
-int fn_2_B0FEC(int, int);
-#define SBC_B0FEC fn_2_B0FEC
-int fn_2_B1028(int, int);
-#define SBC_B1028 fn_2_B1028
+int SetPending1__9SCreatureFPCc(int, int);
+#define SBC_B0FEC SetPending1__9SCreatureFPCc
+int SetPending2__9SCreatureFPCc(int, int);
+#define SBC_B1028 SetPending2__9SCreatureFPCc
 int Run2__9SCreatureFPSc(void*, s8*);
 #define SBC_B10AC Run2__9SCreatureFPSc
 int fn_2_B1478(int, u8, u8);
