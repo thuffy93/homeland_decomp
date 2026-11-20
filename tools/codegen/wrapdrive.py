@@ -175,6 +175,10 @@ for vp, slots in allv.items():
 import os
 handp = f'{W}/src/shared/{srcname}.hand.inc'
 hand = open(handp).read() if os.path.exists(handp) else ''
+m2cp = f'{W}/src/shared/{srcname}.m2c.inc'
+m2ctext = open(m2cp).read() if os.path.exists(m2cp) else ''
+handonly = hand
+hand = hand + m2ctext  # functions defined in either file are skipped
 def fix_returns(text):
     # match the tail callee's return type from the table (void: no return)
     for key, row in have.items():
@@ -219,9 +223,12 @@ for name, fname, text in d['gen']:
     m = hf and re.search(r'^[\w*]+ %s\((.*?)\) \{' % hf, hand, re.M)
     if m:
         ps = [x.rsplit(' ', 1)[0] for x in m.group(1).split(', ') if x]
-        ren[name] = f'{hf}__F' + (''.join(TYPECODE[t] for t in ps) or 'v')
-if hand:
+        if all(t in TYPECODE for t in ps):
+            ren[name] = f'{hf}__F' + (''.join(TYPECODE[t] for t in ps) or 'v')
+if handonly:
     out.append(f'#include "shared/{srcname}.hand.inc"\n')
+if m2ctext:
+    out.append(f'#include "shared/{srcname}.m2c.inc"\n')
 open(f'{W}/src/shared/{srcname}.cpp', 'w').write('\n'.join(out))
 for mod, src in (('alone', au), ('server', su)):
     open(f'{W}/src/{mod}/{src}.cpp', 'w').write(f'// See src/shared/{srcname}.cpp.\n#include "shared/{srcname}.cpp"\n')

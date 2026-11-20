@@ -701,3 +701,5 @@ int World13C050(int p0) {
 }
 
 #include "shared/WorldApi13689C.hand.inc"
+
+#include "shared/WorldApi13689C.m2c.inc"

@@ -32,3 +32,17 @@ Temporary files go to `build/codegen` (or `$CODEGEN_TMP`).
 Rules found while matching: inline a call's result only when it is the first
 argument of the next call (otherwise the original used a named local); a
 `!= 0` result is returned as `bool`; casts of comparisons need parentheses.
+
+## m2c drafts
+
+`m2cdrive.py <alone unit> <server unit> <prefix> <source>` (after a
+`rerun.sh` of the same pair, with its result committed) drafts every
+alone function still named `fn_2_*` with m2c (`--valid-syntax`) and its server
+twin. Calls go through `SBC_<address>` with arguments cast to the callee
+table's types (new callees get rows from m2c's prototypes, paired with the
+server by call order); globals go through `SBD_<address>`. Drafts go to
+`src/shared/<source>.m2c.inc`; ones that don't compile are dropped, the
+rest are built, and only functions matching 100% in at least one module are
+kept (and renamed in both symbols.txt files). wrapdrive.py includes the file
+and skips its functions. m2c is a git clone at `build/m2c` (or `$M2C`); its
+pycparser comes from `build/permuter-venv` (or `$M2C_PYTHON`).
