@@ -54,6 +54,8 @@ public:
     // Applies the technique to its targets (at most max results).
     void ApplyToTargets(SCreature* owner, TechniqueMsg* msg, u8 max); // fn_2_E8154
     u8 CanUseImpl(SCreature* owner, int arg, u8 flag);
+    // How useful the technique would be now (the AI; placeholder).
+    int RateImpl(SCreature* owner, u8 flag); // fn_2_E85AC
     // Sends the message to the clients.
     void Send(SCreature* owner, TechniqueMsg* msg);
 
