@@ -33,9 +33,9 @@ extern int lbl_4_rodata_4204;
 #endif
 #define SBD_420C lbl_4_rodata_4204
 #ifdef SBD_DECLARE
-extern int lbl_4_data_16EF8;
+extern int gTechniqueClass;
 #endif
-#define SBD_96C8 lbl_4_data_16EF8
+#define SBD_96C8 gTechniqueClass
 #ifdef SBD_DECLARE
 extern int gTechniqueMasks;
 #endif

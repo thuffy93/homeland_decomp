@@ -1,6 +1,4 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: Execute (90%): the original reloads the party index for the
-// bounds check in the loop body; ours reuses the condition's load.
 #include "game/STechnique.h"
 #include "game/StateCC.h"
 
@@ -26,7 +24,9 @@ struct PartyRing {
 struct PartyIter {
     PartyIter(PartyRing* ring) : mRing(ring), mIndex(0) {}
     bool Valid() { return mIndex < mRing->mCount; }
-    SCreature* Get() { return mRing->At(mIndex); }
+    // (read as a u32: the original reloads the index here but reuses the
+    // count the loop condition loaded)
+    SCreature* Get() { return mRing->At(*(u32*)&mIndex); }
     void Next() {
         if (mIndex < mRing->mCount) {
             mIndex++;
