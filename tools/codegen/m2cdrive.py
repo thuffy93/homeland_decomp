@@ -341,6 +341,15 @@ def add_rows():
 
 
 def ensure_include():
+    if not SRC.exists():
+        SRC.write_text(f'// alone {au}, server {su}: functions drafted with m2c (see\n'
+                       '// tools/codegen/README.md); the callees are reached through\n'
+                       '// game/ScriptBuiltinCallees.h by their alone address. Function names\n'
+                       '// are placeholders (their alone address).\n'
+                       '// NONMATCHING: the other functions of this unit are not written yet.\n'
+                       '#include "types.h"\n#define SBD_DECLARE\n#include "game/ScriptBuiltinCallees.h"\n')
+        for mod, unit in (('alone', au), ('server', su)):
+            Path(f'{W}/src/{mod}/{unit}.cpp').write_text(f'// See src/shared/{srcname}.cpp.\n#include "shared/{srcname}.cpp"\n')
     s = SRC.read_text()
     line = f'#include "shared/{srcname}.m2c.inc"\n'
     if line not in s:

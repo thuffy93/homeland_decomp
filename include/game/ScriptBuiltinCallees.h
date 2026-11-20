@@ -342,6 +342,10 @@ int fn_4_2AB90(int, int);
 #define SBC_B97BC fn_4_2AB90
 int fn_4_2B1C4(int, int);
 #define SBC_B9D24 fn_4_2B1C4
+u8 fn_4_2B54C(int, int);
+#define SBC_BA0AC fn_4_2B54C
+int fn_4_2BBB0(int);
+#define SBC_BA708 fn_4_2BBB0
 int fn_4_2CDAC(int, int, u8, f32);
 #define SBC_BB650 fn_4_2CDAC
 int fn_4_2CEF8(int, int, u8);
@@ -632,6 +636,8 @@ int fn_4_74CC0(int, int);
 #define SBC_110A94 fn_4_74CC0
 int BagCall110B48__FP4SBagi(int, int);
 #define SBC_110B48 BagCall110B48__FP4SBagi
+u32 fn_4_74F18(void);
+#define SBC_110CE0 fn_4_74F18
 int fn_4_A9C98(void*, int, u8, int);
 #define SBC_115D70 fn_4_A9C98
 int fn_4_A9D58(void*, int, u8, int);
@@ -1560,8 +1566,8 @@ int QueryWorldObject__FPviii(void*, int, int, int);
 #define SBC_13C280 QueryWorldObject__FPviii
 void QueryWorldNop__Fv(void);
 #define SBC_13C2E4 QueryWorldNop__Fv
-int fn_4_D0D2C(void);
-#define SBC_13C3CC fn_4_D0D2C
+int Host13C3CC__Fv(void);
+#define SBC_13C3CC Host13C3CC__Fv
 int fn_4_D0D60(void*);
 #define SBC_13C400 fn_4_D0D60
 void* fn_4_D0DB8(void);
@@ -1570,16 +1576,16 @@ int fn_4_D0DF4(void*);
 #define SBC_13C494 fn_4_D0DF4
 void fn_4_D0E54(void*);
 #define SBC_13C4F4 fn_4_D0E54
-void fn_4_D0E90(int);
-#define SBC_13C530 fn_4_D0E90
+void Host13C530__FUc(int);
+#define SBC_13C530 Host13C530__FUc
 void fn_4_D0F2C(int, int, int, int, int, int, int, f32, int);
 #define SBC_13C5B4 fn_4_D0F2C
 void fn_4_D1124(int);
 #define SBC_13C728 fn_4_D1124
 void fn_4_D11BC(void*);
 #define SBC_13C7A8 fn_4_D11BC
-int fn_4_D1294(int);
-#define SBC_13C880 fn_4_D1294
+int Host13C880__Fi(int);
+#define SBC_13C880 Host13C880__Fi
 int fn_4_D12E0(void);
 #define SBC_13C8CC fn_4_D12E0
 int fn_4_D1348(int);
@@ -2971,6 +2977,10 @@ int fn_2_B97BC(int, int);
 #define SBC_B97BC fn_2_B97BC
 int fn_2_B9D24(int, int);
 #define SBC_B9D24 fn_2_B9D24
+u8 fn_2_BA0AC(int, int);
+#define SBC_BA0AC fn_2_BA0AC
+int fn_2_BA708(int);
+#define SBC_BA708 fn_2_BA708
 int fn_2_BB650(int, int, u8, f32);
 #define SBC_BB650 fn_2_BB650
 int fn_2_BB79C(int, int, u8);
@@ -3261,6 +3271,8 @@ int fn_2_110A94(int, int);
 #define SBC_110A94 fn_2_110A94
 int BagCall110B48__FP4SBagi(int, int);
 #define SBC_110B48 BagCall110B48__FP4SBagi
+u32 fn_2_110CE0(void);
+#define SBC_110CE0 fn_2_110CE0
 int fn_2_115D70(void*, int, u8, int);
 #define SBC_115D70 fn_2_115D70
 int fn_2_115E0C(void*, int, u8, int);
@@ -4189,8 +4201,8 @@ int QueryWorldObject__FPviii(void*, int, int, int);
 #define SBC_13C280 QueryWorldObject__FPviii
 void QueryWorldNop__Fv(void);
 #define SBC_13C2E4 QueryWorldNop__Fv
-int fn_2_13C3CC(void);
-#define SBC_13C3CC fn_2_13C3CC
+int Host13C3CC__Fv(void);
+#define SBC_13C3CC Host13C3CC__Fv
 int fn_2_13C400(void*);
 #define SBC_13C400 fn_2_13C400
 void* fn_2_13C458(void);
@@ -4199,16 +4211,16 @@ int fn_2_13C494(void*);
 #define SBC_13C494 fn_2_13C494
 void fn_2_13C4F4(void*);
 #define SBC_13C4F4 fn_2_13C4F4
-void fn_2_13C530(int);
-#define SBC_13C530 fn_2_13C530
+void Host13C530__FUc(int);
+#define SBC_13C530 Host13C530__FUc
 void fn_2_13C5B4(int, int, int, int, int, int, int, f32, int);
 #define SBC_13C5B4 fn_2_13C5B4
 void fn_2_13C728(int);
 #define SBC_13C728 fn_2_13C728
 void fn_2_13C7A8(void*);
 #define SBC_13C7A8 fn_2_13C7A8
-int fn_2_13C880(int);
-#define SBC_13C880 fn_2_13C880
+int Host13C880__Fi(int);
+#define SBC_13C880 Host13C880__Fi
 int fn_2_13C8CC(void);
 #define SBC_13C8CC fn_2_13C8CC
 int fn_2_13C934(int);
