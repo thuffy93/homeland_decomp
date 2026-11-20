@@ -104,6 +104,10 @@ u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int fn_4_FBB4(void*, void*, f32);
 #define SBC_14A84 fn_4_FBB4
+u8 fn_4_11584(u16, f32*);
+#define SBC_16D20 fn_4_11584
+u8 fn_4_116A0(u16, f32*, int*);
+#define SBC_16E3C fn_4_116A0
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
 u8 fn_4_129E0(int, u16, int*);
@@ -340,6 +344,8 @@ int fn_4_22B1C(int, int, int);
 #define SBC_B1BA4 fn_4_22B1C
 int fn_4_22C40(void*);
 #define SBC_B1CC8 fn_4_22C40
+int CallMethod__9SCreatureFPCcii(void*, s8*, int, int);
+#define SBC_B1DC0 CallMethod__9SCreatureFPCcii
 int fn_4_22DE4(void*);
 #define SBC_B1E6C fn_4_22DE4
 int fn_4_22E44(int, int, f32);
@@ -428,6 +434,8 @@ int fn_4_3AB9C(void*);
 #define SBC_C7B00 fn_4_3AB9C
 int BrainKind__FPv(void*);
 #define SBC_C7B7C BrainKind__FPv
+s8* PlayerFlagsC9BB4__Fv(void);
+#define SBC_C9BB4 PlayerFlagsC9BB4__Fv
 int Set__5SlotAFPv(void*, void*);
 #define SBC_CB23C Set__5SlotAFPv
 int Get__5SlotAFv(void*);
@@ -574,6 +582,12 @@ int fn_4_5B32C(int, int);
 #define SBC_104910 fn_4_5B32C
 int fn_4_5B424(int, int, int);
 #define SBC_1049FC fn_4_5B424
+int fn_4_5B54C(f32*, f32*, f32);
+#define SBC_104B0C fn_4_5B54C
+int fn_4_5B714(f32*, int, int);
+#define SBC_104C80 fn_4_5B714
+int fn_4_5B850(f32*, int, int);
+#define SBC_104D80 fn_4_5B850
 int fn_4_5B98C(int, int, int, int);
 #define SBC_104E80 fn_4_5B98C
 int fn_4_5BA50(int, int, int);
@@ -582,10 +596,14 @@ int fn_4_5BAEC(int, int, int, f32);
 #define SBC_104FA4 fn_4_5BAEC
 int fn_4_5BBB4(int, int, int);
 #define SBC_105048 fn_4_5BBB4
+int fn_4_5BC50(int, int, f32);
+#define SBC_1050CC fn_4_5BC50
 int fn_4_5BD18(int, int, int);
 #define SBC_105170 fn_4_5BD18
 int fn_4_5BDB4(int, f32);
 #define SBC_1051F4 fn_4_5BDB4
+int fn_4_5BE24(f32*, int, int, f32, f32, f32);
+#define SBC_105258 fn_4_5BE24
 int fn_4_5BFEC(int, int, int);
 #define SBC_1053C0 fn_4_5BFEC
 int fn_4_5C078(int, int, int, f32);
@@ -604,6 +622,10 @@ int fn_4_5C6A8(int, u8);
 #define SBC_1059E0 fn_4_5C6A8
 int fn_4_5C72C(int, u8);
 #define SBC_105A58 fn_4_5C72C
+int fn_4_5C7B0(void*, void*, int);
+#define SBC_105AD0 fn_4_5C7B0
+int fn_4_5C934(void*, void*, int);
+#define SBC_105C00 fn_4_5C934
 int fn_4_5CAB8(int, int);
 #define SBC_105D30 fn_4_5CAB8
 int fn_4_5CAE4(int, int);
@@ -612,6 +634,8 @@ int fn_4_5CB10(int, int, void*, u8);
 #define SBC_105D88 fn_4_5CB10
 int fn_4_5CCD0(int, u16, int, int, int);
 #define SBC_105F00 fn_4_5CCD0
+int fn_4_5CE3C(u16, u16, u16, u16, u16);
+#define SBC_10603C fn_4_5CE3C
 int fn_4_5D058(int, u16);
 #define SBC_10621C fn_4_5D058
 int fn_4_5D0F8(int, u16);
@@ -718,6 +742,8 @@ int ScriptObjStart__FP9ScriptObj(void*);
 #define SBC_11AD3C ScriptObjStart__FP9ScriptObj
 int ScriptObjStop__FP9ScriptObj(void*);
 #define SBC_11CE28 ScriptObjStop__FP9ScriptObj
+int GetScriptSlot__FP12ScriptObjecti(void*, int);
+#define SBC_11E80C GetScriptSlot__FP12ScriptObjecti
 int WorldLookup__FPv(int);
 #define SBC_11EA74 WorldLookup__FPv
 int ScriptNameId__FPCc(int);
@@ -942,8 +968,8 @@ int Zone134178__Fv(void);
 #define SBC_134178 Zone134178__Fv
 void Zone1341A8__Fii(int, ScriptValue*);
 #define SBC_1341A8 Zone1341A8__Fii
-void fn_4_C84D8(int);
-#define SBC_1341F0 fn_4_C84D8
+void Zone1341F0__Fs(int);
+#define SBC_1341F0 Zone1341F0__Fs
 void fn_4_C8508(void);
 #define SBC_134220 fn_4_C8508
 void Zone13424C__Fi(int);
@@ -2805,6 +2831,10 @@ u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
 #define SBC_14A84 GroundY__11CameraFieldFPC4Vec3f
+u8 fn_2_16D20(u16, f32*);
+#define SBC_16D20 fn_2_16D20
+u8 fn_2_16E3C(u16, f32*, int*);
+#define SBC_16E3C fn_2_16E3C
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
 u8 fn_2_18240(int, u16, int*);
@@ -3041,6 +3071,8 @@ int fn_2_B1BA4(int, int, int);
 #define SBC_B1BA4 fn_2_B1BA4
 int fn_2_B1CC8(void*);
 #define SBC_B1CC8 fn_2_B1CC8
+int CallMethod__9SCreatureFPCcii(void*, s8*, int, int);
+#define SBC_B1DC0 CallMethod__9SCreatureFPCcii
 int fn_2_B1E6C(void*);
 #define SBC_B1E6C fn_2_B1E6C
 int fn_2_B1ECC(int, int, f32);
@@ -3129,6 +3161,8 @@ int fn_2_C7B00(void*);
 #define SBC_C7B00 fn_2_C7B00
 int BrainKind__FPv(void*);
 #define SBC_C7B7C BrainKind__FPv
+s8* PlayerFlagsC9BB4__Fv(void);
+#define SBC_C9BB4 PlayerFlagsC9BB4__Fv
 int Set__5SlotAFPv(void*, void*);
 #define SBC_CB23C Set__5SlotAFPv
 int Get__5SlotAFv(void*);
@@ -3275,6 +3309,12 @@ int fn_2_104910(int, int);
 #define SBC_104910 fn_2_104910
 int fn_2_1049FC(int, int, int);
 #define SBC_1049FC fn_2_1049FC
+int fn_2_104B0C(f32*, f32*, f32);
+#define SBC_104B0C fn_2_104B0C
+int fn_2_104C80(f32*, int, int);
+#define SBC_104C80 fn_2_104C80
+int fn_2_104D80(f32*, int, int);
+#define SBC_104D80 fn_2_104D80
 int fn_2_104E80(int, int, int, int);
 #define SBC_104E80 fn_2_104E80
 int fn_2_104F20(int, int, int);
@@ -3283,10 +3323,14 @@ int fn_2_104FA4(int, int, int, f32);
 #define SBC_104FA4 fn_2_104FA4
 int fn_2_105048(int, int, int);
 #define SBC_105048 fn_2_105048
+int fn_2_1050CC(int, int, f32);
+#define SBC_1050CC fn_2_1050CC
 int fn_2_105170(int, int, int);
 #define SBC_105170 fn_2_105170
 int fn_2_1051F4(int, f32);
 #define SBC_1051F4 fn_2_1051F4
+int fn_2_105258(f32*, int, int, f32, f32, f32);
+#define SBC_105258 fn_2_105258
 int fn_2_1053C0(int, int, int);
 #define SBC_1053C0 fn_2_1053C0
 int fn_2_105434(int, int, int, f32);
@@ -3305,6 +3349,10 @@ int fn_2_1059E0(int, u8);
 #define SBC_1059E0 fn_2_1059E0
 int fn_2_105A58(int, u8);
 #define SBC_105A58 fn_2_105A58
+int fn_2_105AD0(void*, void*, int);
+#define SBC_105AD0 fn_2_105AD0
+int fn_2_105C00(void*, void*, int);
+#define SBC_105C00 fn_2_105C00
 int fn_2_105D30(int, int);
 #define SBC_105D30 fn_2_105D30
 int fn_2_105D5C(int, int);
@@ -3313,6 +3361,8 @@ int fn_2_105D88(int, int, void*, u8);
 #define SBC_105D88 fn_2_105D88
 int fn_2_105F00(int, u16, int, int, int);
 #define SBC_105F00 fn_2_105F00
+int fn_2_10603C(u16, u16, u16, u16, u16);
+#define SBC_10603C fn_2_10603C
 int fn_2_10621C(int, u16);
 #define SBC_10621C fn_2_10621C
 int fn_2_1062B0(int, u16);
@@ -3419,6 +3469,8 @@ int ScriptObjStart__FP9ScriptObj(void*);
 #define SBC_11AD3C ScriptObjStart__FP9ScriptObj
 int ScriptObjStop__FP9ScriptObj(void*);
 #define SBC_11CE28 ScriptObjStop__FP9ScriptObj
+int GetScriptSlot__FP12ScriptObjecti(void*, int);
+#define SBC_11E80C GetScriptSlot__FP12ScriptObjecti
 int WorldLookup__FPv(int);
 #define SBC_11EA74 WorldLookup__FPv
 int ScriptNameId__FPCc(int);
@@ -3643,8 +3695,8 @@ int Zone134178__Fv(void);
 #define SBC_134178 Zone134178__Fv
 void Zone1341A8__Fii(int, ScriptValue*);
 #define SBC_1341A8 Zone1341A8__Fii
-void fn_2_1341F0(int);
-#define SBC_1341F0 fn_2_1341F0
+void Zone1341F0__Fs(int);
+#define SBC_1341F0 Zone1341F0__Fs
 void fn_2_134220(void);
 #define SBC_134220 fn_2_134220
 void Zone13424C__Fi(int);

@@ -13,6 +13,7 @@
 #define NULL 0
 #endif
 
+
 void Zone1352D0(int arg0) {
 #ifdef MODULE_SERVER
     if (arg0 == (s32) M2C_FIELD(((void*)SBC_11AA58()), s32 *, 0x104)) {
@@ -42,4 +43,14 @@ loop_1:
         SBC_80018A94((int)((*(void**)&SBD_4ACB8)), (s16)((s16) arg0));
         SBC_A3668();
     }
+}
+
+void Zone1341F0(s16 arg0) {
+#ifdef MODULE_SERVER
+    M2C_FIELD(((void*)SBC_11AA58()), s16 *, 0x54C) = arg0;
+
+#else
+    M2C_FIELD(((void*)SBC_11AA58()), s16 *, 0x50C) = arg0;
+
+#endif
 }
