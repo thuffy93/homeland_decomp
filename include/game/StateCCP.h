@@ -374,7 +374,7 @@ public:
     /* 0x6EE */ u8 unk6EE[2];
     /* 0x6F0 */ struct PlayerBag* mBag;
     /* 0x6F4 */ class CMoneyItem* mMoney;
-    /* 0x6F8 */ u8 unk6F8[2];
+    /* 0x6F8 */ u16 mDuplicated; // the item to duplicate
     /* 0x6FA */ s8 mBindersDown; // the bind ring was closed: it reopens on a button
     /* 0x6FB */ u8 m6FB;
     /* 0x6FC */ s8 mTimeoutShown; // the time-out message is open

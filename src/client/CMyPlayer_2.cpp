@@ -1830,3 +1830,205 @@ extern "C" void fn_3_2F69C(CControllablePlayer* player, MenuBondItem* menu) {
     CMyPlayer* p = (CMyPlayer*)player;
     p->mBondMenu = 0;
 }
+
+// The bond item menu's caller (MenuBondItem_Strategy.cpp).
+class CBondPlayer : public CMyPlayer {
+public:
+    void UseBondItem(CControllablePlayer* player, CCreature* target, u16 item);
+};
+
+void CBondPlayer::UseBondItem(CControllablePlayer* player, CCreature* target, u16 item) {
+    ((CMyPlayer*)player)->UseItemTechnique(player, (CItem*)target, 1, item);
+}
+
+class MenuBackpackFeatImbibeItem : public Menu {
+public:
+    MenuBackpackFeatImbibeItem(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid);
+};
+class MenuBackpackFeatDuplicateItem : public Menu {
+public:
+    MenuBackpackFeatDuplicateItem(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack,
+                                  const MenuGrid* grid);
+};
+
+static const MenuGrid sImbibeGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
+
+// Opens the backpack to imbibe an item (the imbibe feat).
+extern "C" void fn_3_2F6D8(CMyPlayer* p) {
+    MenuGrid grid = sImbibeGrid;
+    grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
+    new MenuBackpackFeatImbibeItem(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mMenu, &grid);
+}
+
+// Sends the imbibe feat on an item.
+int ImbibeItem(BackpackOwner* owner, Item* item) {
+    if (!item) {
+        while (true) {
+        }
+    }
+    u16 id = owner->mId;
+    u16 target = id;
+    u32 itemId = item->mNetId;
+    if (NetMsgBegin(0x14B)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteU8(0x26);
+        NetMsgWriteU16(1);
+        NetMsgWriteU16(target);
+        NetMsgWriteU32(itemId);
+        NetMsgEnd();
+    }
+    ChangeState((CControllablePlayer*)owner, new ((CControllablePlayer*)owner) StateCCPWaitMessage);
+    return 3;
+}
+
+static const MenuGrid sDuplicateGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
+
+// Opens the backpack to duplicate an item (the duplicate feat).
+extern "C" void fn_3_2F828(CMyPlayer* p) {
+    MenuGrid grid = sDuplicateGrid;
+    grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
+    new MenuBackpackFeatDuplicateItem(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mMenu, &grid);
+}
+
+extern "C" void fn_8001B56C(int value, char* out); // formats a number (main.dol)
+extern const char* const lbl_3_rodata_26B04;       // "duplicate for %s?" (placeholder)
+extern "C" int fn_3_2F998(void* user, int choice);
+
+// Asks before duplicating an item (for twice its price).
+int DuplicateItem(BackpackOwner* owner, Item* item, Menu* menu) {
+    ((CMyPlayer*)owner)->mDuplicated = item->mNetId;
+    char price[0x64];
+    fn_8001B56C(*(const u16*)&gItemKind[item->mId] * 2, price);
+    char text[0x64];
+    sprintf(text, lbl_3_rodata_26B04, price);
+    if (strlen(text) >= 100) {
+        while (true) {
+        }
+    }
+    MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, owner, menu->mStack, (MenuRingYesNoCallback)fn_3_2F998, 1, 0,
+                                         MenuPoint(0, 0), text);
+    fn_80012418(m->mFrame);
+    return 0;
+}
+
+// The answer to "duplicate it?".
+extern "C" int fn_3_2F998(void* user, int choice) {
+    if (choice == 1) {
+        CMyPlayer* p = (CMyPlayer*)gLocalPlayer;
+        u16 id = p->mId;
+        u32 item = p->mDuplicated;
+        u16 target = id;
+        if (NetMsgBegin(0x14B)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteU8(0x27);
+            NetMsgWriteU16(1);
+            NetMsgWriteU16(target);
+            NetMsgWriteU32(item);
+            NetMsgEnd();
+        }
+        ChangeState(p, new (p) StateCCPWaitMessage);
+        return 3;
+    }
+    return 1;
+}
+
+static inline void SendShopReply(u16 id, int value) {
+    if (NetMsgBegin(0x11F)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteS32(value);
+        NetMsgEnd();
+    }
+}
+
+// The shop's ring menu callback: cancelled (-1) or closed (-2).
+extern "C" int fn_3_2FA68(CMyPlayer* p, Menu* menu, int choice) {
+    switch (choice) {
+    case -1:
+        SendShopReply(p->mId, -1);
+        break;
+    case -2:
+        SendShopReply(p->mId, -3);
+        break;
+    }
+    return 1;
+}
+
+extern "C" int fn_3_2FAFC(CMyPlayer* p, int choice) {
+    int reply;
+    if (choice == 1) {
+        reply = 1;
+    } else if (choice == 2) {
+        reply = 0;
+    } else if (choice == 0) {
+        reply = -1;
+    } else {
+        reply = -3;
+    }
+    SendShopReply(p->mId, reply);
+    return 1;
+}
+
+extern "C" int fn_3_2FB88(MenuMoney* menu, CMyPlayer* p) {
+    SendShopReply(p->mId, menu->mAmount);
+    return 1;
+}
+
+extern "C" int fn_3_2FBE4(Menu* menu, CMyPlayer* p) {
+    SendShopReply(p->mId, *(int*)((u8*)menu + 0x10));
+    return 1;
+}
+
+extern "C" int fn_3_2FC40(CMyPlayer* p, int choice) {
+    int reply;
+    switch (choice) {
+    case -1:
+        reply = -1;
+        break;
+    case -3:
+        reply = -3;
+        break;
+    default:
+        reply = 0;
+        break;
+    }
+    SendShopReply(p->mId, reply);
+    return 1;
+}
+
+extern "C" int fn_3_2FCCC(MenuMoney* menu, CMyPlayer* p) {
+    SendShopReply(p->mId, menu->mAmount);
+    return 1;
+}
+
+extern "C" int fn_3_2FD28(Menu* menu, CMyPlayer* p) {
+    SendShopReply(p->mId, 0xFA0A1EFF);
+    return 1;
+}
+
+void BuyItems(BackpackOwner* owner, u8 count, u16* ids, int total) {
+    u16 id = owner->mId;
+    if (NetMsgBegin(0x124)) {
+        NetMsgWriteU16(id);
+        s8 n = count;
+        NetMsgWriteS8(n);
+        NetMsgWriteU16Array(ids, n);
+        NetMsgWriteS32(total);
+        NetMsgEnd();
+    }
+}
+
+void SellItems(BackpackOwner* owner, u8 count, u16* ids, int total) {
+    u16 id = owner->mId;
+    if (NetMsgBegin(0x125)) {
+        NetMsgWriteU16(id);
+        s8 n = count;
+        NetMsgWriteS8(n);
+        NetMsgWriteU16Array(ids, n);
+        NetMsgWriteS32(total);
+        NetMsgEnd();
+    }
+}
+
+void BackOutOfShop(BackpackOwner* owner) {
+    SendShopReply(owner->mId, -1);
+}
