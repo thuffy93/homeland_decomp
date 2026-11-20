@@ -3,6 +3,7 @@
 // the five-team assignment of the players. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
 // NONMATCHING: AssignTeams (93%), SendTeamList (92%), CollectTeams (99.8%),
+// TeamCall117950 (96.7%),
 // TeamCall117194, TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers,
 // TeamScores and PickSmallestTeam (90-99%: register choice and ordering);
 // the larger functions (the assignment, the Jintori zone scoring, the
@@ -286,7 +287,7 @@ static inline int Min(int a, int b) {
     return a < b ? a : b;
 }
 
-void TeamStartPoint(s8 team, int* zone, u16* point);
+void TeamStartPoint(int team, int* zone, u16* point);
 
 // Deals the players into the five teams in rank order, back and forth
 // (0 1 2 3 4 4 3 2 1 0 0 1 ...), and sends each to its team's start.
@@ -429,7 +430,7 @@ s8 TeamCall1178DC(s8* out, s8 rank) {
     return n;
 }
 
-void TeamStartPoint(s8 team, int* zone, u16* point) {
+void TeamStartPoint(int team, int* zone, u16* point) {
     *zone = 0xB3;
     *point = 0xE;
 }
@@ -625,4 +626,65 @@ u64 TeamMembersOf(s8 team) {
     c.s.mTeam = GetTeam(team);
     c.s.mIndex = c.s.mTeam->mFirst;
     return c.v;
+}
+
+struct CellIter {
+    CellIter(void* array, int start, int count);
+    void Next();
+    void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
+
+    PoolView* mArray;
+    int unk4;
+    int mEnd;
+    int mIndex;
+};
+
+// Up to PLAYER_MAX players.
+struct PlayerList {
+    PlayerList() { Clear(); }
+    void Clear() {
+        for (int i = PLAYER_MAX - 1; i >= 0; i--) {
+            mItems[i] = 0;
+        }
+    }
+    void Add(void* p) {
+        for (int i = 0; i < PLAYER_MAX; i++) {
+            if (mItems[i] == 0) {
+                mItems[i] = p;
+                return;
+            }
+        }
+    }
+    int Count() {
+        u16 n = 0;
+        for (int i = 0; i < PLAYER_MAX; i++) {
+            if (mItems[i] != 0) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    void* mItems[PLAYER_MAX];
+};
+
+// Sends each team's players to its start point.
+int TeamCall117950(void* p) {
+    PlayerList list;
+    for (int team = 0; team < 5; team++) {
+        int zone;
+        u16 point;
+        TeamStartPoint(team, &zone, &point);
+        list.Clear();
+        CellIter it = CellIter(&gNetObjects, 0, PLAYER_MAX);
+        for (; it.mIndex < it.mEnd; it.Next()) {
+            TeamPlayer* player = (TeamPlayer*)it.Get();
+            if (team == player->mTeam) {
+                list.Add(player);
+            }
+        }
+        if (list.Count() > 0) {
+            SBC_109954((int*)list.mItems, zone, 0, 1, 1, point);
+        }
+    }
 }
