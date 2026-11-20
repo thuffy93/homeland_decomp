@@ -380,6 +380,9 @@ def ensure_include():
 def compile_errors(mod, unit):
     r = subprocess.run(['ninja', f'build/GHEE91/src/{mod}/{unit}.o'], cwd=W, capture_output=True, text=True)
     out = r.stdout + r.stderr
+    with open(TMP / 'm2c_errors.log', 'a') as lg:
+        for m in re.finditer(r'#\s+\d+: ([^\n]*)\n#\s+Error:[^\n]*\n#\s+([^\n]*)', out):
+            lg.write(f'{m.group(2)} || {m.group(1).strip()[:160]}\n')
     bad = set()
     for m in re.finditer(r'In: src\\shared\\%s\.m2c\.inc[^\n]*\n(?:#[^\n]*\n){0,3}?#\s+(\d+):' % re.escape(srcname), out):
         bad.add(int(m.group(1)))
