@@ -471,7 +471,7 @@ class SAccountPlayer : public SCreature {
 public:
     void Equip(SItem* item, int a);   // fn_2_B48BC (placeholder)
     void Unequip(SItem* item, int a); // fn_2_B4A0C (placeholder)
-    void AddMoney(int amount, int a); // fn_2_BF2E0
+    int AddMoney(int amount, int a);  // fn_2_BF2E0: the amount added
     int GetMoney();                   // fn_2_BF238
 
 #ifdef MODULE_SERVER
