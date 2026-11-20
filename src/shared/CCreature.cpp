@@ -3018,3 +3018,231 @@ extern "C" void fn_3_25BCC(CCreature* c, mpsStream* s) {
         }
     }
 }
+
+class MotionStateCCMissCast : public MotionStateCCMES {
+public:
+    MotionStateCCMissCast(int motion, int technique, u8 reason);
+    u8 unk98[8];
+};
+
+// A technique failed.
+extern "C" void fn_3_25D34(CCreature* c, const u8* msg) {
+    fn_3_85F64(c, *(const s16*)(msg + 2));
+    c->ChangeMotion(new (c) MotionStateCCMissCast(0x89, msg[4], msg[5]));
+}
+
+extern "C" const char* fn_3_205EC(int reason);
+extern const char* const lbl_3_rodata_26B20; // (placeholders)
+extern const char* const lbl_3_rodata_26B24;
+extern const char* const lbl_3_rodata_26B28;
+extern const char* const lbl_3_rodata_26B2C;
+extern const char* const lbl_3_rodata_26B30;
+extern const char* const lbl_3_rodata_26B34;
+
+// Why the local player's action failed, over its head.
+extern "C" void fn_3_25DA0(CCreature* c, const u8* msg) {
+    if (c->mType != 0x4011) {
+        return;
+    }
+    switch (msg[2]) {
+    case 1:
+        c->mFloatText.ShowDefault(fn_3_205EC((s8)msg[3]));
+        break;
+    case 7:
+        c->mFloatText.ShowDefault(lbl_3_rodata_26B34);
+        break;
+    case 3:
+        c->mFloatText.ShowDefault(lbl_3_rodata_26B20);
+        break;
+    case 4:
+        c->mFloatText.ShowDefault(lbl_3_rodata_26B24);
+        break;
+    case 5:
+        c->mFloatText.ShowDefault(lbl_3_rodata_26B28);
+    case 6:
+        c->mFloatText.ShowDefault(lbl_3_rodata_26B2C);
+        break;
+    case 2:
+        c->mFloatText.ShowDefault(lbl_3_rodata_26B30);
+        break;
+    }
+}
+
+extern "C" void fn_3_25F60(CCreature* c) {
+    c->VD4();
+}
+
+extern "C" void fn_3_25F8C(CCreature* c) {
+    c->VD8();
+}
+
+class MotionStateCCParamChanged : public MotionStateCCMES {
+public:
+    MotionStateCCParamChanged(int motion, const char* format, int value, u8 reaction, int flag)
+        : MotionStateCCMES(motion) {
+        mFormat = format;
+        mValue = value;
+        mReaction = reaction;
+        mReactionFlag = flag;
+    }
+    virtual int GetId();
+
+    /* 0x98 */ const char* mFormat;
+    /* 0x9C */ int mValue;
+    /* 0xA0 */ u8 mReaction;
+    /* 0xA4 */ int mReactionFlag;
+};
+class MotionStateCCDamaged : public MotionStateCCMES {
+public:
+    MotionStateCCDamaged(int motion, int damage, int reaction);
+    u8 unk98[8];
+};
+class MotionStateCMFakeDead : public MotionStateCCreature {
+public:
+    MotionStateCMFakeDead();
+    u8 unk4[4];
+};
+struct Random;
+extern "C" {
+extern Random lbl_801ACAA4;
+int fn_8001A938(Random* r, int lo, int hi);
+}
+extern const char* const lbl_3_rodata_26C80; // (placeholder)
+
+// A reaction the host shows.
+extern "C" void fn_3_25FB8(CCreature* c, const u8* msg) {
+    MotionStateCCreature* state;
+    switch (msg[2]) {
+    case 0:
+        state = new (c) MotionStateCCParamChanged(0xC3, lbl_3_rodata_26C80, 0, 0x21, 0);
+        break;
+    case 1:
+        state = new (c) MotionStateCCParamChanged(0xBE, lbl_3_rodata_26C80, 0, 0x21, 0);
+        break;
+    case 2:
+    case 3:
+    case 4: {
+        int motion;
+        u8 reaction;
+        int value;
+        switch (msg[2]) {
+        case 2:
+            motion = 0xC5;
+            reaction = 0xD;
+            value = fn_8001A938(&lbl_801ACAA4, 1, 0x7F);
+            break;
+        case 3:
+            motion = 0xC9;
+            reaction = 0xE;
+            value = fn_8001A938(&lbl_801ACAA4, 1, 0x7F);
+            break;
+        case 4:
+            motion = 0xC7;
+            reaction = 0xF;
+            value = fn_8001A938(&lbl_801ACAA4, 1, 0x7F);
+            break;
+        }
+        state = new (c) MotionStateCCParamChanged(motion, 0, 0, reaction, value);
+        break;
+    }
+    case 5:
+    case 6:
+    case 7:
+    case 8: {
+        int motion;
+        switch (msg[2]) {
+        case 5:
+            motion = 0x9E;
+            break;
+        case 6:
+            motion = 0xA7;
+            break;
+        case 7:
+            motion = 0xA4;
+            break;
+        case 8:
+            motion = 0xA5;
+            break;
+        }
+        int damage = fn_8001A938(&lbl_801ACAA4, 10, 0x6F);
+        state = new (c) MotionStateCCDamaged(motion, damage, 0x21);
+        break;
+    }
+    case 9:
+        state = new (c) MotionStateCMFakeDead;
+        break;
+    default:
+        while (true) {
+        }
+    }
+    c->ChangeMotion(state);
+}
+
+extern const char* const lbl_3_rodata_26A0C; // (placeholders)
+extern const char* const lbl_3_rodata_26A10;
+
+// Looked at (by msg+2); a message names the looker.
+extern "C" void fn_3_261F4(CCreature* c, const u8* msg) {
+    CCreature* other = FindCreature(*(const u16*)(msg + 2));
+    if (other) {
+        u8 moved = 0;
+        if (c->mPos.x != other->mPos.x || c->mPos.y != other->mPos.y) {
+            moved = 1;
+        }
+        if (moved) {
+            f32 angle;
+            fn_800087E0(&angle, &c->mPos, &other->mPos);
+            if (!(c->mFlags23 & 0x10)) {
+                c->mFacing = angle;
+            }
+        }
+    }
+    if ((s8)msg[4]) {
+        ActionTargetList none;
+        MotionStateCCTechniqueOpMsg* state = new (c) MotionStateCCTechniqueOpMsg(0x80, &none);
+        char text[0x80];
+        sprintf(text, lbl_3_rodata_26A0C, FindCreature(*(const u16*)(msg + 2))->GetName());
+        fn_3_48028(state, text);
+        c->ChangeMotion(state);
+    } else {
+        c->mFloatText.ShowDefault(lbl_3_rodata_26A10);
+    }
+}
+
+#include "game/ManualMsgRecver.h"
+
+class ActionTargetReader {
+public:
+    ActionTargetReader(void* buf, u32 size);
+    u8 Next(ActionTarget* target);
+
+    /* 0x00 */ MemReader mReader;
+    /* 0x10 */ u32 mSize;
+};
+class MotionStateCCAttack : public MotionStateCCAction {
+public:
+    MotionStateCCAttack(const ActionTargetList* targets, int mode, const void* message);
+};
+
+// Attacks the one target in the message.
+extern "C" void fn_3_26360(CCreature* c, const u8* msg) {
+    fn_3_85F64(c, *(const s16*)(msg + 4));
+    if (!FindCreature(*(const u16*)(msg + 2))) {
+        while (true) {
+        }
+    }
+    ActionTargetList targets;
+    ActionTarget target;
+    ActionTargetReader reader((void*)(msg + 0xC), *(const u32*)(msg + 8));
+    reader.Next(&target);
+    targets.Add(target);
+    c->ChangeMotion(new (c) MotionStateCCAttack(&targets, 1, 0));
+}
+
+void ActionTargetList::Add(const ActionTarget& target) {
+    mItems[mCount++] = target;
+    if (mCount > 30) {
+        while (true) {
+        }
+    }
+}
