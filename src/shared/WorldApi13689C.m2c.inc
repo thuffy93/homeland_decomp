@@ -12,7 +12,266 @@
 #ifndef NULL
 #define NULL 0
 #endif
-
+struct M2CV_0_10_u16_int {
+    virtual void d8();
+    virtual void dC();
+    virtual int f(u16);
+};
+struct M2CV_0_14__int {
+    virtual void d8();
+    virtual void dC();
+    virtual void d10();
+    virtual int f();
+};
+struct M2CV_0_18_f32_int {
+    virtual void d8();
+    virtual void dC();
+    virtual void d10();
+    virtual void d14();
+    virtual int f(f32);
+};
+struct M2CV_0_20_int_int {
+    virtual void d8();
+    virtual void dC();
+    virtual void d10();
+    virtual void d14();
+    virtual void d18();
+    virtual void d1C();
+    virtual int f(int);
+};
+struct M2CV_0_20_s8_int {
+    virtual void d8();
+    virtual void dC();
+    virtual void d10();
+    virtual void d14();
+    virtual void d18();
+    virtual void d1C();
+    virtual int f(s8);
+};
+struct M2CV_0_24_s16_int {
+    virtual void d8();
+    virtual void dC();
+    virtual void d10();
+    virtual void d14();
+    virtual void d18();
+    virtual void d1C();
+    virtual void d20();
+    virtual int f(s16);
+};
+struct M2CV_0_C_u8_int {
+    virtual void d8();
+    virtual int f(u8);
+};
+struct M2CV_4_14__int {
+    u8 pad[0x4];
+    virtual void d8();
+    virtual void dC();
+    virtual void d10();
+    virtual int f();
+};
+struct M2CV_54_114__u8 {
+    u8 pad[0x54];
+    virtual void d8();
+    virtual void dC();
+    virtual void d10();
+    virtual void d14();
+    virtual void d18();
+    virtual void d1C();
+    virtual void d20();
+    virtual void d24();
+    virtual void d28();
+    virtual void d2C();
+    virtual void d30();
+    virtual void d34();
+    virtual void d38();
+    virtual void d3C();
+    virtual void d40();
+    virtual void d44();
+    virtual void d48();
+    virtual void d4C();
+    virtual void d50();
+    virtual void d54();
+    virtual void d58();
+    virtual void d5C();
+    virtual void d60();
+    virtual void d64();
+    virtual void d68();
+    virtual void d6C();
+    virtual void d70();
+    virtual void d74();
+    virtual void d78();
+    virtual void d7C();
+    virtual void d80();
+    virtual void d84();
+    virtual void d88();
+    virtual void d8C();
+    virtual void d90();
+    virtual void d94();
+    virtual void d98();
+    virtual void d9C();
+    virtual void dA0();
+    virtual void dA4();
+    virtual void dA8();
+    virtual void dAC();
+    virtual void dB0();
+    virtual void dB4();
+    virtual void dB8();
+    virtual void dBC();
+    virtual void dC0();
+    virtual void dC4();
+    virtual void dC8();
+    virtual void dCC();
+    virtual void dD0();
+    virtual void dD4();
+    virtual void dD8();
+    virtual void dDC();
+    virtual void dE0();
+    virtual void dE4();
+    virtual void dE8();
+    virtual void dEC();
+    virtual void dF0();
+    virtual void dF4();
+    virtual void dF8();
+    virtual void dFC();
+    virtual void d100();
+    virtual void d104();
+    virtual void d108();
+    virtual void d10C();
+    virtual void d110();
+    virtual u8 f();
+};
+struct M2CV_54_130_int_u8 {
+    u8 pad[0x54];
+    virtual void d8();
+    virtual void dC();
+    virtual void d10();
+    virtual void d14();
+    virtual void d18();
+    virtual void d1C();
+    virtual void d20();
+    virtual void d24();
+    virtual void d28();
+    virtual void d2C();
+    virtual void d30();
+    virtual void d34();
+    virtual void d38();
+    virtual void d3C();
+    virtual void d40();
+    virtual void d44();
+    virtual void d48();
+    virtual void d4C();
+    virtual void d50();
+    virtual void d54();
+    virtual void d58();
+    virtual void d5C();
+    virtual void d60();
+    virtual void d64();
+    virtual void d68();
+    virtual void d6C();
+    virtual void d70();
+    virtual void d74();
+    virtual void d78();
+    virtual void d7C();
+    virtual void d80();
+    virtual void d84();
+    virtual void d88();
+    virtual void d8C();
+    virtual void d90();
+    virtual void d94();
+    virtual void d98();
+    virtual void d9C();
+    virtual void dA0();
+    virtual void dA4();
+    virtual void dA8();
+    virtual void dAC();
+    virtual void dB0();
+    virtual void dB4();
+    virtual void dB8();
+    virtual void dBC();
+    virtual void dC0();
+    virtual void dC4();
+    virtual void dC8();
+    virtual void dCC();
+    virtual void dD0();
+    virtual void dD4();
+    virtual void dD8();
+    virtual void dDC();
+    virtual void dE0();
+    virtual void dE4();
+    virtual void dE8();
+    virtual void dEC();
+    virtual void dF0();
+    virtual void dF4();
+    virtual void dF8();
+    virtual void dFC();
+    virtual void d100();
+    virtual void d104();
+    virtual void d108();
+    virtual void d10C();
+    virtual void d110();
+    virtual void d114();
+    virtual void d118();
+    virtual void d11C();
+    virtual void d120();
+    virtual void d124();
+    virtual void d128();
+    virtual void d12C();
+    virtual u8 f(int);
+};
+struct M2CV_54_64_int_u8 {
+    u8 pad[0x54];
+    virtual void d8();
+    virtual void dC();
+    virtual void d10();
+    virtual void d14();
+    virtual void d18();
+    virtual void d1C();
+    virtual void d20();
+    virtual void d24();
+    virtual void d28();
+    virtual void d2C();
+    virtual void d30();
+    virtual void d34();
+    virtual void d38();
+    virtual void d3C();
+    virtual void d40();
+    virtual void d44();
+    virtual void d48();
+    virtual void d4C();
+    virtual void d50();
+    virtual void d54();
+    virtual void d58();
+    virtual void d5C();
+    virtual void d60();
+    virtual u8 f(int);
+};
+struct M2CV_54_64_voidp_u8 {
+    u8 pad[0x54];
+    virtual void d8();
+    virtual void dC();
+    virtual void d10();
+    virtual void d14();
+    virtual void d18();
+    virtual void d1C();
+    virtual void d20();
+    virtual void d24();
+    virtual void d28();
+    virtual void d2C();
+    virtual void d30();
+    virtual void d34();
+    virtual void d38();
+    virtual void d3C();
+    virtual void d40();
+    virtual void d44();
+    virtual void d48();
+    virtual void d4C();
+    virtual void d50();
+    virtual void d54();
+    virtual void d58();
+    virtual void d5C();
+    virtual void d60();
+    virtual u8 f(void*);
+};
 
 void World13718C(int arg0) {
     int temp_r3;
@@ -66,7 +325,7 @@ void World139C50() {
     SBC_A341C((int)(M2C_FIELD(temp_r3, void**, 0x110)));
     temp_r31 = M2C_FIELD(temp_r3, u16*, 0);
     if (((u8)SBC_A35EC((int)(0x1E1))) != 0) {
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r31);
+        ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31);
         SBC_A3668();
     }
 
@@ -98,8 +357,8 @@ void World139D80(int arg0) {
     temp_r30 = M2C_FIELD(temp_r3, u16*, 0);
     temp_r31 = (u8) M2C_FIELD(temp_r3, int*, 0x44);
     if (((u8)SBC_A35EC((int)(0x1E3))) != 0) {
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r30);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u8), 0xC)((*(void***)&SBD_4ACB8), temp_r31);
+        ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r30);
+        ((M2CV_0_C_u8_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31);
         SBC_A3668();
     }
 
@@ -134,8 +393,8 @@ void World139E0C() {
     temp_r30 = M2C_FIELD(temp_r3, u16*, 0);
     temp_r31 = (u8) M2C_FIELD(temp_r3, int*, 0x44);
     if (((u8)SBC_A35EC((int)(0x1E3))) != 0) {
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r30);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u8), 0xC)((*(void***)&SBD_4ACB8), temp_r31);
+        ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r30);
+        ((M2CV_0_C_u8_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31);
         SBC_A3668();
     }
 
@@ -192,7 +451,7 @@ void World13AA6C() {
     SBC_A341C((int)(M2C_FIELD(temp_r3, void**, 0x110)));
     temp_r31 = M2C_FIELD(temp_r3, u16*, 0);
     if (((u8)SBC_A35EC((int)(0x1EE))) != 0) {
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r31);
+        ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31);
         SBC_A3668();
     }
 
@@ -223,15 +482,15 @@ void World13B440(int arg0) {
     if (arg0 != 0) {
         temp_r31 = M2C_FIELD(temp_r3, u16*, 0);
         if (((u8)SBC_A35EC((int)(0x1DD))) != 0) {
-            M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r31);
-            M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, M2C_UNK), 0x20)((*(void***)&SBD_4ACB8), 1);
+            ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31);
+            ((M2CV_0_20_int_int*)((*(void***)&SBD_4ACB8)))->f(1);
             SBC_A3668();
         }
     } else {
         temp_r31_2 = M2C_FIELD(temp_r3, u16*, 0);
         if (((u8)SBC_A35EC((int)(0x1DE))) != 0) {
-            M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r31_2);
-            M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, M2C_UNK), 0x20)((*(void***)&SBD_4ACB8), 1);
+            ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31_2);
+            ((M2CV_0_20_int_int*)((*(void***)&SBD_4ACB8)))->f(1);
             SBC_A3668();
         }
     }
@@ -273,15 +532,15 @@ void World13B50C(int arg0) {
     if (arg0 != 0) {
         temp_r31 = M2C_FIELD(temp_r3, u16*, 0);
         if (((u8)SBC_A35EC((int)(0x1DD))) != 0) {
-            M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r31);
-            M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, M2C_UNK), 0x20)((*(void***)&SBD_4ACB8), 0);
+            ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31);
+            ((M2CV_0_20_int_int*)((*(void***)&SBD_4ACB8)))->f(0);
             SBC_A3668();
         }
     } else {
         temp_r31_2 = M2C_FIELD(temp_r3, u16*, 0);
         if (((u8)SBC_A35EC((int)(0x1DE))) != 0) {
-            M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r31_2);
-            M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, M2C_UNK), 0x20)((*(void***)&SBD_4ACB8), 0);
+            ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31_2);
+            ((M2CV_0_20_int_int*)((*(void***)&SBD_4ACB8)))->f(0);
             SBC_A3668();
         }
     }
@@ -346,8 +605,8 @@ void World139928(int arg0) {
     SBC_A341C((int)(M2C_FIELD(temp_r31, void**, 0x110)));
     temp_r31_2 = M2C_FIELD(temp_r31, u16*, 0);
     if (((u8)SBC_A35EC((int)(0x194))) != 0) {
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r31_2);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, s8), 0x20)((*(void***)&SBD_4ACB8), arg0);
+        ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31_2);
+        ((M2CV_0_20_s8_int*)((*(void***)&SBD_4ACB8)))->f(arg0);
         SBC_A3668();
     }
 
@@ -386,8 +645,8 @@ void World1399CC(int arg0) {
     SBC_A341C((int)(M2C_FIELD(temp_r31, void**, 0x110)));
     temp_r31_2 = M2C_FIELD(temp_r31, u16*, 0);
     if (((u8)SBC_A35EC((int)(0x195))) != 0) {
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r31_2);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, s8), 0x20)((*(void***)&SBD_4ACB8), arg0);
+        ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31_2);
+        ((M2CV_0_20_s8_int*)((*(void***)&SBD_4ACB8)))->f(arg0);
         SBC_A3668();
     }
 
@@ -430,9 +689,9 @@ loop_1:
     SBC_A341C((int)(M2C_FIELD(temp_r31, void**, 0x110)));
     temp_r31_2 = M2C_FIELD(temp_r31, u16*, 0);
     if (((u8)SBC_A35EC((int)(0x1E0))) != 0) {
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r31_2);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, s8), 0x20)((*(void***)&SBD_4ACB8), arg0);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, s16), 0x24)((*(void***)&SBD_4ACB8), arg1);
+        ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31_2);
+        ((M2CV_0_20_s8_int*)((*(void***)&SBD_4ACB8)))->f(arg0);
+        ((M2CV_0_24_s16_int*)((*(void***)&SBD_4ACB8)))->f(arg1);
         SBC_A3668();
     }
 
@@ -479,10 +738,10 @@ loop_3:
     SBC_A341C((int)(M2C_FIELD(temp_r31, void**, 0x110)));
     temp_r31_2 = M2C_FIELD(temp_r31, u16*, 0);
     if (((u8)SBC_A35EC((int)(0x1E2))) != 0) {
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r31_2);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u8), 0xC)((*(void***)&SBD_4ACB8), arg0);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, s16), 0x24)((*(void***)&SBD_4ACB8), arg1);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, s16), 0x24)((*(void***)&SBD_4ACB8), arg2);
+        ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31_2);
+        ((M2CV_0_C_u8_int*)((*(void***)&SBD_4ACB8)))->f(arg0);
+        ((M2CV_0_24_s16_int*)((*(void***)&SBD_4ACB8)))->f(arg1);
+        ((M2CV_0_24_s16_int*)((*(void***)&SBD_4ACB8)))->f(arg2);
         SBC_A3668();
     }
 
@@ -597,10 +856,10 @@ void World13A8A4(int arg0, f32 farg0, f32 farg1) {
     SBC_A341C((int)(M2C_FIELD(temp_r31, void**, 0x110)));
     temp_r31_2 = M2C_FIELD(temp_r31, u16*, 0);
     if (((u8)SBC_A35EC((int)(0x1EC))) != 0) {
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r31_2);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, f32), 0x18)((*(void***)&SBD_4ACB8), farg0);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, f32), 0x18)((*(void***)&SBD_4ACB8), farg1);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, s16), 0x24)((*(void***)&SBD_4ACB8), arg0);
+        ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31_2);
+        ((M2CV_0_18_f32_int*)((*(void***)&SBD_4ACB8)))->f(farg0);
+        ((M2CV_0_18_f32_int*)((*(void***)&SBD_4ACB8)))->f(farg1);
+        ((M2CV_0_24_s16_int*)((*(void***)&SBD_4ACB8)))->f(arg0);
         SBC_A3668();
     }
 
@@ -645,10 +904,10 @@ void World13A988(int arg0, f32 farg0, f32 farg1) {
     SBC_A341C((int)(M2C_FIELD(temp_r31, void**, 0x110)));
     temp_r31_2 = M2C_FIELD(temp_r31, u16*, 0);
     if (((u8)SBC_A35EC((int)(0x1ED))) != 0) {
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, u16), 0x10)((*(void***)&SBD_4ACB8), temp_r31_2);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, f32), 0x18)((*(void***)&SBD_4ACB8), farg0);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, f32), 0x18)((*(void***)&SBD_4ACB8), farg1);
-        M2C_FIELD(*(*(void***)&SBD_4ACB8), M2C_UNK (**)(void **, s16), 0x24)((*(void***)&SBD_4ACB8), arg0);
+        ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31_2);
+        ((M2CV_0_18_f32_int*)((*(void***)&SBD_4ACB8)))->f(farg0);
+        ((M2CV_0_18_f32_int*)((*(void***)&SBD_4ACB8)))->f(farg1);
+        ((M2CV_0_24_s16_int*)((*(void***)&SBD_4ACB8)))->f(arg0);
         SBC_A3668();
     }
 
@@ -684,3 +943,94 @@ bool World13B8C0(int arg0) {
     return (s16)SBC_C21C((int)(temp_r31), (int)(arg0)) <= M2C_FIELD(temp_r31, s16*, 0x1A);
 }
 
+u8 World1398EC() {
+    void* temp_r3;
+
+    temp_r3 = M2C_FIELD(((void*)SBC_11AA24()), void **, 0x26C);
+    return (u8) (((M2CV_4_14__int*)(temp_r3))->f() == 0);
+}
+
+int World136AAC() {
+    return ((u16) M2C_FIELD(((void*)SBC_11AA24()), u16 *, 4) >> 4U) & 1;
+}
+
+int World136AD4() {
+    return ((u16) M2C_FIELD(((void*)SBC_11AA24()), u16 *, 4) >> 5U) & 1;
+}
+
+bool World136AFC() {
+    return M2C_FIELD(((void*)SBC_11AA24()), u16 *, 4) == 0x8011;
+}
+
+bool World136B38() {
+    return M2C_FIELD(((void*)SBC_11AA24()), u16 *, 4) == 0x8012;
+}
+
+bool World136B74() {
+    return M2C_FIELD(((void*)SBC_11AA24()), u16 *, 4) == 0x8014;
+}
+
+void World136FC8(u8 arg0, int arg1) {
+    u16 temp_r0;
+
+    void* world = (void*)SBC_11AA24();
+    temp_r0 = M2C_FIELD(world, u16 *, 4);
+    if ((temp_r0 == 0x8011) || (temp_r0 == 0x8014)) {
+        SBC_AFA54((int)world, (u8)(arg0), (u8)((u8) (arg1 != 0)));
+    }
+}
+
+int World1376E8(void* arg0) {
+    u8 temp_r3_2;
+    void* temp_r31;
+    void* temp_r3;
+
+    temp_r31 = ((void*)SBC_11AA24());
+    temp_r3 = ((void*)SBC_11EA74((int)(arg0)));
+    temp_r3_2 = ((M2CV_54_114__u8*)(temp_r3))->f();
+    if ((s32) temp_r3_2 >= 2) {
+        return 1;
+    }
+    if (((s32) temp_r3_2 == 1) && (((M2CV_54_64_voidp_u8*)(temp_r31))->f(temp_r3) == 0)) {
+        return 1;
+    }
+    return 0;
+}
+
+bool World1389B8() {
+    int var_r3;
+    void** temp_r3;
+
+    temp_r3 = M2C_FIELD(((void*)SBC_11AA24()), void ***, 0x244);
+    if (temp_r3 != NULL) {
+        var_r3 = ((M2CV_0_14__int*)(temp_r3))->f();
+    } else {
+        var_r3 = 0;
+    }
+    return var_r3 == 2;
+}
+
+int World139B1C() {
+    return ((u8) M2C_FIELD(((void*)SBC_11AA24()), u8 *, 0x22) >> 4U) & 1;
+}
+
+int World13A2C4() {
+    return ((u8) M2C_FIELD(((void*)SBC_11AA24()), u8 *, 0x22) >> 6U) & 1;
+}
+
+void World13B188(void* arg0) {
+    int world = SBC_11AA24();
+    int id = 0xFFFF;
+    if (arg0 != NULL) {
+        id = *(u16*)SBC_11EA74((int)arg0);
+    }
+    SBC_AAC64(world, 8, id);
+}
+
+int World13BCB4() {
+    return M2C_FIELD(((void*)SBC_11AA24()), s16 *, 0x458) > 0;
+}
+
+void World13BF1C() {
+    M2C_FIELD(&(*(int*)&SBD_AC0C4), s32 *, 0x78) = 0;
+}

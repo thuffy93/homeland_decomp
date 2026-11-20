@@ -299,8 +299,8 @@ def transform(text, mod):
     # the leading block of local declarations: normalize their types
     bl = body.split('\n')
     for k in range(1, len(bl)):
-        mm = re.match(r'^(    )(.+?)(\w+);$', bl[k])
-        if not mm:
+        mm = re.match(r'^(    )([A-Za-z_][\w\s*]*?)\s*\b(\w+);$', bl[k])
+        if not mm or mm.group(2).split()[0] in ('return', 'goto', 'if', 'while', 'do', 'else'):
             break
         bl[k] = f'{mm.group(1)}{norm_type(mm.group(2))} {mm.group(3)};'
     body = '\n'.join(bl)
@@ -372,14 +372,14 @@ def vcalls(text):
                 continue
             obj, k = m.group(1), int(m.group(2), 0)
         cargs, cend = split_args(text, end + 1)
-        if not cargs or cargs[0].replace(' ', '') != obj.replace(' ', ''):
-            out += text[pos:i + 1]
-            pos = i + 1
-            continue
         mt = re.match(r'^(.*?)\s*\(\*\*\)\((.*)\)$', args[1].strip(), re.S)
         off = int(args[2], 0)
         ret = norm_type(mt.group(1)) if mt.group(1).strip() != 'M2C_UNK' else 'int'
-        ps = [x.strip() for x in mt.group(2).split(',')][1:] if mt.group(2).strip() else []
+        ps = [x.strip() for x in mt.group(2).split(',')] if mt.group(2).strip() not in ('', 'void') else []
+        if cargs and cargs[0].replace(' ', '') == obj.replace(' ', ''):
+            cargs = cargs[1:]  # m2c passed this explicitly
+            ps = ps[1:]
+        # else: m2c left this in r3 (the object): pass it implicitly
         ps = ['int' if 'M2C_UNK' in x else norm_type(x) for x in ps]
         if any(x == 'void' or '(' in x for x in ps):
             raise Fail('vcall type')
@@ -389,7 +389,7 @@ def vcalls(text):
             body += [f'    virtual void d{o:X}();' for o in range(8, off, 4)]
             body.append(f'    virtual {ret} f(' + ', '.join(ps) + ');')
             VSTRUCTS[name] = '\n'.join(body) + '\n};\n'
-        out += text[pos:i] + f'(({name}*)({obj}))->f(' + ', '.join(cargs[1:]) + ')'
+        out += text[pos:i] + f'(({name}*)({obj}))->f(' + ', '.join(cargs) + ')'
         pos = cend
     return out + text[pos:]
 
@@ -400,8 +400,9 @@ def write_inc(drafts):
             '#ifndef M2C_FIELD\n#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))\n#endif\n'
             '#ifndef M2C_BITWISE\n#define M2C_BITWISE(type, expr) ((type)(expr))\n#endif\n'
             '#ifndef M2C_UNK\n#define M2C_UNK int\n#endif\n#ifndef NULL\n#define NULL 0\n#endif\n')
-    head += ''.join(VSTRUCTS[k] for k in sorted(VSTRUCTS))
-    INC.write_text(head + '\n' + PRIOR + ('\n' if PRIOR else '') + '\n'.join(d for _, d in drafts))
+    rest = PRIOR + ('\n' if PRIOR else '') + '\n'.join(d for _, d in drafts)
+    head += ''.join(VSTRUCTS[k] for k in sorted(VSTRUCTS) if k + '*' in rest)
+    INC.write_text(head + '\n' + rest)
 
 
 # functions kept by earlier runs (already renamed, so not targets again)

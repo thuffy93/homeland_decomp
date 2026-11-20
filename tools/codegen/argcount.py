@@ -51,10 +51,13 @@ def params(lines):
         parts = ins.split(None, 1)
         op = parts[0]
         ops = parts[1] if len(parts) > 1 else ''
-        if op in ('bl', 'b', 'blr', 'bctr', 'bctrl') or op.startswith(('bl', 'b')) and op not in ('bl',) and False:
-            break
+        if op == 'bl' and ops.startswith(('_savegpr', '_restgpr', '_savefpr', '_restfpr')):
+            continue
         if op == 'bl' or op == 'blr' or op == 'bctrl':
             break
+        if op == 'addi' and ops.startswith('r11, r1'):
+            written.add('r11')
+            continue
         rs = regs(ops)
         if not rs:
             continue
