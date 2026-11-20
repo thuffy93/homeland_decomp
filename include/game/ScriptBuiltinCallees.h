@@ -108,6 +108,8 @@ u8 fn_4_11584(u16, f32*);
 #define SBC_16D20 fn_4_11584
 u8 fn_4_116A0(u16, f32*, int*);
 #define SBC_16E3C fn_4_116A0
+u8 fn_4_12334(int, u16, int*);
+#define SBC_17AD0 fn_4_12334
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
 u8 fn_4_129E0(int, u16, int*);
@@ -175,6 +177,10 @@ extern int lbl_4_bss_5339C;
 #endif
 #define SBD_57B4C lbl_4_bss_5339C
 #ifdef SBD_DECLARE
+extern int lbl_4_bss_6999C;
+#endif
+#define SBD_5945C lbl_4_bss_6999C
+#ifdef SBD_DECLARE
 extern int lbl_4_rodata_26500;
 #endif
 #define SBD_5EF10 lbl_4_rodata_26500
@@ -222,6 +228,10 @@ int fn_4_6D424(void);
 #define SBC_A3668 fn_4_6D424
 int UpdateClients__Fv(void);
 #define SBC_A44B8 UpdateClients__Fv
+int fn_4_15764(void);
+#define SBC_A5788 fn_4_15764
+void* WorldObject13C__FPv(void*);
+#define SBC_A5DC0 WorldObject13C__FPv
 void* fn_4_19208(void*, int);
 #define SBC_A8BB4 fn_4_19208
 int fn_4_19340(void*, void*, int, u8, f32, f32);
@@ -536,6 +546,8 @@ u8 WorldQuery2__Fv(void);
 #define SBC_10225C WorldQuery2__Fv
 int fn_4_59874(int*, void*, u32, int, void*);
 #define SBC_10300C fn_4_59874
+void* CallScript__5SZoneFPCciP11ScriptValuei(void*, s8*, int, void*, int);
+#define SBC_103108 CallScript__5SZoneFPCciP11ScriptValuei
 int fn_4_59B1C(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 fn_4_59B1C
 void fn_4_59D50(void*, void*, int, int, int, f32, f32);
@@ -742,8 +754,16 @@ int fn_4_ABA3C(int*);
 #define SBC_11780C fn_4_ABA3C
 int fn_4_AC510(s8, int*, u16*);
 #define SBC_1182E0 fn_4_AC510
+void* fn_4_ACEB0(void*, int);
+#define SBC_118C58 fn_4_ACEB0
+void** fn_4_AD028(int);
+#define SBC_118DD0 fn_4_AD028
+int MakeRandomNames__FP10RandomNamei(void*, int);
+#define SBC_119814 MakeRandomNames__FP10RandomNamei
 int ScriptClassAt__FPvi(int, int);
 #define SBC_119FB0 ScriptClassAt__FPvi
+int AddWait__9ScriptObjFPvPv(void*, void*, void*);
+#define SBC_11A8FC AddWait__9ScriptObjFPvPv
 int CurrentWorld13C__Fv(void);
 #define SBC_11AA24 CurrentWorld13C__Fv
 int CurrentSelf98__Fv(void);
@@ -2635,6 +2655,10 @@ void* __ct__5ColorFUcUcUcUc(void*, u8, u8, u8, u8);
 #endif
 #define SBC_80007CF4 __ct__5ColorFUcUcUcUc
 #ifdef SBD_DECLARE
+f32 GetDirAngle__FSc(s8);
+#endif
+#define SBC_800082B4 GetDirAngle__FSc
+#ifdef SBD_DECLARE
 f32 NormalizeAngle__Ff(f32);
 #endif
 #define SBC_800082E8 NormalizeAngle__Ff
@@ -2655,9 +2679,17 @@ int fn_8000C980(int);
 #endif
 #define SBC_8000C980 fn_8000C980
 #ifdef SBD_DECLARE
+int __dl__FPv(void*);
+#endif
+#define SBC_80017E18 __dl__FPv
+#ifdef SBD_DECLARE
 int ReadS8__9mpsStreamFPSc(void*, s8*);
 #endif
 #define SBC_800186D4 ReadS8__9mpsStreamFPSc
+#ifdef SBD_DECLARE
+int ReadU8__9mpsStreamFPUc(void*, u8*);
+#endif
+#define SBC_800186F0 ReadU8__9mpsStreamFPUc
 #ifdef SBD_DECLARE
 int ReadU16__9mpsStreamFPUs(void*, u16*);
 #endif
@@ -2666,6 +2698,10 @@ int ReadU16__9mpsStreamFPUs(void*, u16*);
 int ReadU32__9mpsStreamFPUl(void*, u32*);
 #endif
 #define SBC_80018738 ReadU32__9mpsStreamFPUl
+#ifdef SBD_DECLARE
+int fn_8001878C(void*, void*, int);
+#endif
+#define SBC_8001878C fn_8001878C
 #ifdef SBD_DECLARE
 void* __ct__9MsgWriterFPvUl(void*, void*, u32);
 #endif
@@ -2857,6 +2893,8 @@ u8 fn_2_16D20(u16, f32*);
 #define SBC_16D20 fn_2_16D20
 u8 fn_2_16E3C(u16, f32*, int*);
 #define SBC_16E3C fn_2_16E3C
+u8 fn_2_17AD0(int, u16, int*);
+#define SBC_17AD0 fn_2_17AD0
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
 u8 fn_2_18240(int, u16, int*);
@@ -2924,6 +2962,10 @@ extern int lbl_2_bss_57B4C;
 #endif
 #define SBD_57B4C lbl_2_bss_57B4C
 #ifdef SBD_DECLARE
+extern int lbl_2_bss_5945C;
+#endif
+#define SBD_5945C lbl_2_bss_5945C
+#ifdef SBD_DECLARE
 extern int lbl_2_rodata_5EF10;
 #endif
 #define SBD_5EF10 lbl_2_rodata_5EF10
@@ -2971,6 +3013,10 @@ int fn_2_A3668(void);
 #define SBC_A3668 fn_2_A3668
 int UpdateClients__Fv(void);
 #define SBC_A44B8 UpdateClients__Fv
+int fn_2_A5788(void);
+#define SBC_A5788 fn_2_A5788
+void* WorldObject13C__FPv(void*);
+#define SBC_A5DC0 WorldObject13C__FPv
 void* fn_2_A8BB4(void*, int);
 #define SBC_A8BB4 fn_2_A8BB4
 int fn_2_A8CEC(void*, void*, int, u8, f32, f32);
@@ -3285,6 +3331,8 @@ u8 WorldQuery2__Fv(void);
 #define SBC_10225C WorldQuery2__Fv
 int fn_2_10300C(int*, void*, u32, int, void*);
 #define SBC_10300C fn_2_10300C
+void* CallScript__5SZoneFPCciP11ScriptValuei(void*, s8*, int, void*, int);
+#define SBC_103108 CallScript__5SZoneFPCciP11ScriptValuei
 int fn_2_1032B4(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 fn_2_1032B4
 void fn_2_1034E8(void*, void*, int, int, int, f32, f32);
@@ -3491,8 +3539,16 @@ int fn_2_11780C(int*);
 #define SBC_11780C fn_2_11780C
 int fn_2_1182E0(s8, int*, u16*);
 #define SBC_1182E0 fn_2_1182E0
+void* fn_2_118C58(void*, int);
+#define SBC_118C58 fn_2_118C58
+void** fn_2_118DD0(int);
+#define SBC_118DD0 fn_2_118DD0
+int MakeRandomNames__FP10RandomNamei(void*, int);
+#define SBC_119814 MakeRandomNames__FP10RandomNamei
 int ScriptClassAt__FPvi(int, int);
 #define SBC_119FB0 ScriptClassAt__FPvi
+int AddWait__9ScriptObjFPvPv(void*, void*, void*);
+#define SBC_11A8FC AddWait__9ScriptObjFPvPv
 int CurrentWorld13C__Fv(void);
 #define SBC_11AA24 CurrentWorld13C__Fv
 int CurrentSelf98__Fv(void);
@@ -5384,6 +5440,10 @@ void* __ct__5ColorFUcUcUcUc(void*, u8, u8, u8, u8);
 #endif
 #define SBC_80007CF4 __ct__5ColorFUcUcUcUc
 #ifdef SBD_DECLARE
+f32 GetDirAngle__FSc(s8);
+#endif
+#define SBC_800082B4 GetDirAngle__FSc
+#ifdef SBD_DECLARE
 f32 NormalizeAngle__Ff(f32);
 #endif
 #define SBC_800082E8 NormalizeAngle__Ff
@@ -5404,9 +5464,17 @@ int fn_8000C980(int);
 #endif
 #define SBC_8000C980 fn_8000C980
 #ifdef SBD_DECLARE
+int __dl__FPv(void*);
+#endif
+#define SBC_80017E18 __dl__FPv
+#ifdef SBD_DECLARE
 int ReadS8__9mpsStreamFPSc(void*, s8*);
 #endif
 #define SBC_800186D4 ReadS8__9mpsStreamFPSc
+#ifdef SBD_DECLARE
+int ReadU8__9mpsStreamFPUc(void*, u8*);
+#endif
+#define SBC_800186F0 ReadU8__9mpsStreamFPUc
 #ifdef SBD_DECLARE
 int ReadU16__9mpsStreamFPUs(void*, u16*);
 #endif
@@ -5415,6 +5483,10 @@ int ReadU16__9mpsStreamFPUs(void*, u16*);
 int ReadU32__9mpsStreamFPUl(void*, u32*);
 #endif
 #define SBC_80018738 ReadU32__9mpsStreamFPUl
+#ifdef SBD_DECLARE
+int fn_8001878C(void*, void*, int);
+#endif
+#define SBC_8001878C fn_8001878C
 #ifdef SBD_DECLARE
 void* __ct__9MsgWriterFPvUl(void*, void*, u32);
 #endif
