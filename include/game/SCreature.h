@@ -305,6 +305,13 @@ public:
     void AddExp(int exp);                     // fn_2_AF870
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
     ZoneJump* GetZoneJump();                  // fn_2_AC8C8: +0x460 (placeholder)
+    // Hands (StateSPlayerRequestConnectHands; placeholders).
+    u8 IsNear(u16 id);                        // fn_2_A9730
+    SCreature* GetLinked(int a);              // fn_2_A8BB4: Find(VA4(a))
+    u8 FindHandsPos(Vec2* mine, Vec2* theirs, SCreature* other, int side); // fn_2_A991C
+    void ConnectHands(SCreature* other, f32 a, int b, int c);              // fn_2_A8CEC
+    // StartScriptWith unless either creature is in an event (placeholder).
+    void* StartEventScript(SCreature* other, const char* name, int argc, ScriptValue* args); // fn_2_A8B10
     // Starts a script event on a script object / on this creature and
     // another; the thread, or 0 (placeholders).
     void* StartScript(void* self, const char* name, int argc, ScriptValue* args); // fn_2_A89F8
@@ -373,7 +380,7 @@ public:
     virtual u8 V74(); // slot 0x74
     virtual u8 V78(); // slot 0x78
     virtual void V7C();
-    virtual void V80();
+    virtual u8 V80(); // slot 0x80 (placeholder)
     virtual int V84(); // slot 0x84 (placeholder; passed to FindFreePos)
     virtual void V88();
     virtual void V8C();
@@ -384,7 +391,7 @@ public:
     virtual void VA0();
     virtual void VA4();
     virtual void VA8();
-    virtual void VAC();
+    virtual u8 VAC(int* reason); // slot 0xAC (placeholder)
     virtual void VB0();
     virtual void Act(u16 target, int* kind); // slot 0xB4 (placeholder)
     virtual void VB8();
@@ -519,11 +526,14 @@ public:
     int GetMoney();                   // fn_2_BF238
     void SetJumpItem(u16 netId);      // fn_2_BEBEC (placeholder)
     void SetJumpCost(s16 cost);       // fn_2_BEBE4: m626 (placeholder)
+    void SetHandsPartner(SAccountPlayer* other, int a); // fn_2_BEC18 (placeholder)
     u8 CanJumpTo(SCreature* other);   // fn_2_BEBF4 (placeholder)
     // Moves the player to a map at a position (placeholder).
     void WarpTo(int map, int a, int b, Vec2* pos, f32* angle); // fn_2_BF710
 
-    /* 0x45C */ u8 unk45C[0x4EC - 0x45C];
+    /* 0x45C */ u8 unk45C[0x4E4 - 0x45C];
+    /* 0x4E4 */ s8 mHandsReady; // set by a hands request (placeholder)
+    /* 0x4E5 */ u8 unk4E5[0x4EC - 0x4E5];
     /* 0x4EC */ void* m4EC; // placeholder (SItem::FinishSpecial needs it set)
     /* 0x4F0 */ u8 unk4F0[0x5C8 - 0x4F0];
     /* 0x5C8 */ ZonePoint mHome; // where a return jump leads (placeholder)

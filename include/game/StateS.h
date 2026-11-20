@@ -14,6 +14,13 @@ public:
 
     void BA1E8(); // fn_2_BA1E8 (placeholder)
 
+    virtual void V158();
+    virtual void V15C();
+    virtual void V160();
+    virtual void V164();
+    virtual void V168();
+    virtual SCreature* GetHandsLeader(); // slot 0x16C (placeholder)
+
     /* 0x45C */ u8 unk45C[0x4E5 - 0x45C];
     /* 0x4E5 */ u8 mWaitingTurn;
     /* 0x4E6 */ u8 unk4E6[0x500 - 0x4E6];

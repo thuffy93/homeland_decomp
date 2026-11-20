@@ -336,10 +336,10 @@ int fn_4_15764(void);
 #define SBC_A5788 fn_4_15764
 void* WorldObject13C__FPv(void*);
 #define SBC_A5DC0 WorldObject13C__FPv
-void* fn_4_19208(void*, int);
-#define SBC_A8BB4 fn_4_19208
-int fn_4_19340(void*, void*, int, u8, f32, f32);
-#define SBC_A8CEC fn_4_19340
+void* GetLinked__9SCreatureFi(void*, int);
+#define SBC_A8BB4 GetLinked__9SCreatureFi
+int ConnectHands__9SCreatureFP9SCreaturefii(void*, void*, int, u8, f32, f32);
+#define SBC_A8CEC ConnectHands__9SCreatureFP9SCreaturefii
 #ifdef SBD_DECLARE
 extern int gScriptManager;
 #endif
@@ -370,8 +370,8 @@ extern int lbl_4_bss_B9B64;
 #define SBD_A9624 lbl_4_bss_B9B64
 int fn_4_19EB0(int);
 #define SBC_A9784 fn_4_19EB0
-u8 fn_4_1A048(void*, f32*, f32*, void*, int);
-#define SBC_A991C fn_4_1A048
+u8 FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei(void*, f32*, f32*, void*, int);
+#define SBC_A991C FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei
 int fn_4_1A4CC(int, u16, u8);
 #define SBC_A9DA0 fn_4_1A4CC
 int fn_4_1ABD8(int, u8);
@@ -516,8 +516,8 @@ int WorldKeyB__FPv(int);
 #define SBC_BD92C WorldKeyB__FPv
 int fn_4_30624(int, u8);
 #define SBC_BEB6C fn_4_30624
-u8 fn_4_306E8(int, int);
-#define SBC_BEC18 fn_4_306E8
+u8 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri(int, int);
+#define SBC_BEC18 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri
 int GetMoney__14SAccountPlayerFv(int);
 #define SBC_BF238 GetMoney__14SAccountPlayerFv
 int fn_4_30CCC(int, int, int);
@@ -3265,10 +3265,10 @@ int fn_2_A5788(void);
 #define SBC_A5788 fn_2_A5788
 void* WorldObject13C__FPv(void*);
 #define SBC_A5DC0 WorldObject13C__FPv
-void* fn_2_A8BB4(void*, int);
-#define SBC_A8BB4 fn_2_A8BB4
-int fn_2_A8CEC(void*, void*, int, u8, f32, f32);
-#define SBC_A8CEC fn_2_A8CEC
+void* GetLinked__9SCreatureFi(void*, int);
+#define SBC_A8BB4 GetLinked__9SCreatureFi
+int ConnectHands__9SCreatureFP9SCreaturefii(void*, void*, int, u8, f32, f32);
+#define SBC_A8CEC ConnectHands__9SCreatureFP9SCreaturefii
 #ifdef SBD_DECLARE
 extern int gScriptManager;
 #endif
@@ -3299,8 +3299,8 @@ extern int lbl_2_bss_A9624;
 #define SBD_A9624 lbl_2_bss_A9624
 int fn_2_A9784(int);
 #define SBC_A9784 fn_2_A9784
-u8 fn_2_A991C(void*, f32*, f32*, void*, int);
-#define SBC_A991C fn_2_A991C
+u8 FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei(void*, f32*, f32*, void*, int);
+#define SBC_A991C FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei
 int fn_2_A9DA0(int, u16, u8);
 #define SBC_A9DA0 fn_2_A9DA0
 int fn_2_AA438(int, u8);
@@ -3445,8 +3445,8 @@ int WorldKeyB__FPv(int);
 #define SBC_BD92C WorldKeyB__FPv
 int fn_2_BEB6C(int, u8);
 #define SBC_BEB6C fn_2_BEB6C
-u8 fn_2_BEC18(int, int);
-#define SBC_BEC18 fn_2_BEC18
+u8 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri(int, int);
+#define SBC_BEC18 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri
 int GetMoney__14SAccountPlayerFv(int);
 #define SBC_BF238 GetMoney__14SAccountPlayerFv
 int fn_2_BF244(int, int, int);
