@@ -1,11 +1,14 @@
 // Applying an action's targets on the client (alone and client; the
 // splitter's unit name): each kind of target has a handler, run when the
 // host's action reaches the frame. Placeholder names.
-// NONMATCHING: draft, in progress.
+// NONMATCHING: all 57 functions written (client .text 93%); the data and
+// the constants (placeholders, defined elsewhere for now) are not laid out.
+// Alone's twin is alone/CAbio (the same 57 functions after one host one).
 #include "game/StateCC.h"
 #include "game/Effect.h"
 #include "game/main/mpsStream.h"
 #include "game/StateCCP.h"
+#include "game/common.h"
 
 extern "C" {
 void fn_800187B8(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)
@@ -1399,5 +1402,317 @@ extern "C" void fn_3_10154(ActionTarget* t, CCreature* actor, int frame, const A
         ft->ShowDefault(lbl_3_rodata_26BC0);
         break;
     }
+    }
+}
+
+extern const char* const lbl_3_rodata_26AF4; // (placeholders)
+extern const int lbl_3_rodata_26C50;
+extern const int lbl_3_rodata_26C54;
+extern const int lbl_3_rodata_26C58;
+extern const int lbl_3_rodata_26C5C;
+extern const int lbl_3_rodata_26D24;
+extern const int lbl_3_rodata_26D28;
+extern const int lbl_3_rodata_26D2C;
+extern const int lbl_3_rodata_26D30;
+extern const int lbl_3_rodata_26D34;
+extern const int lbl_3_rodata_26D38;
+extern const int lbl_3_rodata_26D3C;
+extern const int lbl_3_rodata_26DD8;
+extern const int lbl_3_rodata_26DE0;
+extern const int lbl_3_rodata_26DE4;
+extern const int lbl_3_rodata_26DE8;
+extern const int lbl_3_rodata_26DEC;
+extern const int lbl_3_rodata_26DF0;
+extern const int lbl_3_rodata_26DF4;
+extern const int lbl_3_rodata_2695C;
+extern const char* const gMsgFieldReflectEnd;
+extern "C" {
+int fn_3_3A794(u8 condition, const ActionParam* param);     // (placeholder)
+int fn_3_3A8D4(CreatureReaction* r, u8 condition);          // (placeholder)
+u8 fn_3_10FCC(CreatureReaction* r, int condition);           // (placeholder)
+void fn_3_108B0(ActionTarget* t, CCreature* actor, int frame, int b);
+}
+
+// Kind 0x3F: a message over the actor (items 0xE5-0xED).
+extern "C" void fn_3_10228(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    u8 item = TD(t, u8, 0x8);
+    if (item < 0xEE && item >= 0xE5) {
+        if (TD(t, int, 0xC) == 0) {
+            FloatText* ft = &actor->mFloatText;
+            ft->ShowDefault(lbl_3_rodata_26AF4);
+        }
+    } else {
+        while (true) {
+        }
+    }
+}
+
+extern "C" void fn_3_1029C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
+
+// Kind 0x3D: one of six results over the actor.
+extern "C" void fn_3_102A0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    u8 show = 0;
+    EffectParam e(0x63, 0x21);
+    e.unk4 = frame;
+    e.unk8 = 0xDF;
+    switch (TD(t, u8, 0x8)) {
+    case 1:
+        e.unkC = lbl_3_rodata_26C50;
+        show = 1;
+        break;
+    case 2:
+        e.unkC = lbl_3_rodata_26C54;
+        show = 1;
+        break;
+    case 3:
+        e.unk8 = 0xD3;
+        e.unkC = lbl_3_rodata_26C58;
+        show = 1;
+        break;
+    case 5:
+        e.unkC = lbl_3_rodata_26C5C;
+        show = 1;
+        break;
+    case 6:
+        fn_3_1F99C(actor, (s16)TD(t, int, 0x10), frame);
+        e.unk8 = 0xBE;
+        e.unkC = lbl_3_rodata_26C88;
+        e.unk10 = TD(t, int, 0xC);
+        show = 1;
+        break;
+    }
+    if (show) {
+        actor->StartEffect(&e);
+    }
+}
+
+// Kind 0x3E: a flag on the creature set or cleared.
+extern "C" void fn_3_103CC(ActionTarget* t, CCreature* target, int frame, const ActionParam* param) {
+    CCreature* c = FindCreature(t->mId);
+    if (!c) {
+        while (true) {
+        }
+    }
+    EffectParam e;
+    e.unk4 = frame;
+    e.mId = 4;
+    u8 on = TD(t, u8, 0x8);
+    *(u8*)&e.unk8 = on;
+    if ((s8)on) {
+        ((u8*)c)[0x23] |= 0x40;
+    } else {
+        ((u8*)c)[0x23] &= ~0x40;
+    }
+    c->StartEffect(&e);
+}
+
+// Kind 0x24: a field reflect raised, cured or failed.
+extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    if (param->a == 4 && param->b == 3 && !TD(t, s8, 0xA)) {
+        fn_3_108B0(t, actor, frame, param->b);
+        return;
+    }
+    EffectParam e(0x63, 0x21);
+    e.unk4 = frame;
+    e.unk8 = 0xAE;
+    u8 mode = TD(t, u8, 0x9);
+    if (mode == 0 || mode == 1) {
+        switch (TD(t, s8, 0xA)) {
+        case 0:
+            e.unk14 = TD(t, u8, 0x8);
+            if (TD(t, u8, 0x8) == 5) {
+                e.unk8 = 0xCC;
+            }
+            target->StartEffect(&e);
+            fn_3_20310(target, TD(t, u8, 0x8), frame);
+            break;
+        case 1:
+            e.mId = 0x64;
+            e.unk8 = fn_3_3A794(TD(t, u8, 0x8), param);
+            target->StartEffect(&e);
+            break;
+        case 2:
+            e.mId = 0x64;
+            e.unk8 = fn_3_3A8D4(&target->mReaction, TD(t, u8, 0x8));
+            target->StartEffect(&e);
+            break;
+        }
+    } else if (mode == 2 || mode == 3) {
+        if (TD(t, u8, 0xA) == 1) {
+            if (mode == 3 && TD(t, u8, 0x8) == 5) {
+                return;
+            }
+            if (TD(t, u8, 0x8) == 0xC) {
+                e.unk8 = lbl_3_rodata_26DD8;
+            } else {
+                e.unk8 = lbl_3_rodata_26DF0;
+            }
+            e.mId = 0x64;
+            target->StartEffect(&e);
+        } else {
+            e.unk8 = 0xCB;
+            u8 kind = TD(t, u8, 0x8);
+            if (kind < 0x1B) {
+                switch (kind) {
+                case 0xB:
+                case 0xC:
+                    e.unkC = lbl_3_rodata_26DE4;
+                    break;
+                case 0:
+                    e.unkC = lbl_3_rodata_26D24;
+                    break;
+                case 1:
+                    e.unkC = lbl_3_rodata_26D28;
+                    break;
+                case 2:
+                    e.unkC = lbl_3_rodata_26D2C;
+                    break;
+                case 3:
+                    e.unkC = lbl_3_rodata_26D30;
+                    break;
+                case 4:
+                    e.unkC = lbl_3_rodata_26D34;
+                    break;
+                case 5:
+                    e.unk8 = 0xDF;
+                    e.unkC = lbl_3_rodata_26DF4;
+                    break;
+                case 0x17:
+                    e.unk8 = 0xDF;
+                    e.unkC = lbl_3_rodata_26D3C;
+                    break;
+                default:
+                    while (true) {
+                    }
+                }
+                target->StartEffect(&e);
+                target->ShowFieldReflect(TD(t, u8, 0x8), frame);
+            } else if (kind == 0x1E) {
+                e.unkC = lbl_3_rodata_26DE0;
+                target->StartEffect(&e);
+                u8* elements = (u8*)&target->mReaction;
+                if (elements[0] != 0x21) {
+                    target->ShowFieldReflect(elements[0], frame);
+                }
+                if (elements[1] != 0x21) {
+                    target->ShowFieldReflect(elements[1], frame);
+                }
+                if (elements[2] != 0x21) {
+                    target->ShowFieldReflect(elements[2], frame);
+                }
+            } else if (kind == 0x20) {
+                e.unkC = lbl_3_rodata_26DE8;
+                target->StartEffect(&e);
+                int element = ((u8*)target)[0x64];
+                if (element == 0x21) {
+                    while (true) {
+                    }
+                }
+                target->ShowFieldReflect(element, frame);
+            } else if (kind == 0x1C) {
+                e.unkC = lbl_3_rodata_26DEC;
+                target->StartEffect(&e);
+                CreatureConditions* conditions = (CreatureConditions*)&target->mReaction;
+                for (int i = 0; i < 0x1B; i++) {
+                    if (i == ((u8*)conditions)[conditions->Find(i)]) {
+                        target->ShowFieldReflect(i, frame);
+                    }
+                }
+            } else if (kind == 0x1D) {
+                e.unkC = lbl_3_rodata_26DEC;
+                target->StartEffect(&e);
+                CreatureConditions* conditions = (CreatureConditions*)&target->mReaction;
+                for (int i = 0; i < 0x1B; i++) {
+                    if (!fn_3_10FCC((CreatureReaction*)conditions, i) && i == ((u8*)conditions)[conditions->Find(i)]) {
+                        target->ShowFieldReflect(i, frame);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// A field reflect's element raised (kind 4, technique 3).
+extern "C" void fn_3_108B0(ActionTarget* t, CCreature* actor, int frame, int b) {
+    CCreature* target = FindCreature(t->mId);
+    switch (b) {
+    case 3: {
+        EffectParam e;
+        e.unk8 = 0x9E;
+        e.mId = 0x5E;
+        e.unkC = 0x21;
+        e.unk8 = 0xD1;
+        e.unkC = TD(t, u8, 0x8);
+        e.unk4 = frame;
+        target->StartEffect(&e);
+        fn_3_20310(target, TD(t, u8, 0x8), frame);
+        break;
+    }
+    }
+}
+
+// After any target: a field reflect broken (1) and one ending (2, 4: shown).
+extern "C" void fn_3_10944(u8 effect, CCreature* c, int frame) {
+    u8 flags = effect;
+    if (flags & 1) {
+        EffectParam e(0x63, 0x21);
+        e.unk4 = frame;
+        e.unkC = lbl_3_rodata_26D38;
+        e.unk8 = 0xDF;
+        c->StartEffect(&e);
+        c->ShowFieldReflect(5, frame);
+    }
+    if (flags & 2) {
+        EffectParam e(0x63, 0x21);
+        e.unk4 = frame;
+        u32 end = flags & 4;
+        if (end) {
+            e.unkC = (int)gMsgFieldReflectEnd;
+        } else {
+            e.unkC = lbl_3_rodata_2695C;
+        }
+        switch (((u8*)c)[0x64]) {
+        case 0x13:
+            e.unk8 = 0xDB;
+            break;
+        case 0x14:
+            e.unk8 = 0xDC;
+            break;
+        case 0x15:
+            e.unk8 = 0xDD;
+            break;
+        case 0x16:
+            e.unk8 = 0xDE;
+            break;
+        }
+        c->StartEffect(&e);
+        if (end) {
+            c->ShowFieldReflect(((u8*)c)[0x64], frame);
+        }
+    }
+}
+
+// The conditions each kind adds, with their effects.
+struct ConditionKind {
+    int mKind;
+    int mCondition;
+    int mEffect;
+};
+static const ConditionKind sConditionKinds[6] = {
+    {0x1B, 0xD, 0xC5}, {0x1F, 0xD, 0xC6}, {0x1C, 0xE, 0xC9},
+    {0x20, 0xE, 0xCA}, {0x1D, 0xF, 0xC7}, {0x21, 0xF, 0xC8},
+};
+
+extern "C" void fn_3_10AB8(ActionTarget* t, int kind, int* condition, int* effect, const u8** info) {
+    if (info) {
+        *info = (const u8*)t + 8;
+    }
+    for (int i = 0; i < 6; i++) {
+        if (kind == sConditionKinds[i].mKind) {
+            *condition = sConditionKinds[i].mCondition;
+            *effect = sConditionKinds[i].mEffect;
+            return;
+        }
     }
 }
