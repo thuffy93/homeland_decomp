@@ -86,10 +86,16 @@ int Write__16PhenomenonResultFP9MsgWriter(void*, void*);
 #define SBC_D62C Write__16PhenomenonResultFP9MsgWriter
 u8 IsActionLocked__Fi(int);
 #define SBC_10EDC IsActionLocked__Fi
+int fn_4_C3B8(void);
+#define SBC_10F0C fn_4_C3B8
+u8 fn_4_C44C(int, u16);
+#define SBC_10FA0 fn_4_C44C
 u8 IsTechniqueBlocked__FP10SConditionUl(void*, u32);
 #define SBC_1101C IsTechniqueBlocked__FP10SConditionUl
 int fn_4_C7C8(void*, int);
 #define SBC_11368 fn_4_C7C8
+int fn_4_C800(void*, int, int);
+#define SBC_113A0 fn_4_C800
 int ConditionClear__FP10SConditioni(int);
 #define SBC_11414 ConditionClear__FP10SConditioni
 u8 fn_4_F440(void*, Vec3*, s16*, int, f32);
@@ -2681,6 +2687,14 @@ int Next__Q29CellArray8IteratorFv(void*);
 #endif
 #define SBC_800193E0 Next__Q29CellArray8IteratorFv
 #ifdef SBD_DECLARE
+int fn_8001C32C(int);
+#endif
+#define SBC_8001C32C fn_8001C32C
+#ifdef SBD_DECLARE
+u16 fn_8001C37C(int);
+#endif
+#define SBC_8001C37C fn_8001C37C
+#ifdef SBD_DECLARE
 int __ptmf_scall4(int*, int);
 #endif
 #define SBC_800CD788 __ptmf_scall4
@@ -2769,10 +2783,16 @@ int Write__16PhenomenonResultFP9MsgWriter(void*, void*);
 #define SBC_D62C Write__16PhenomenonResultFP9MsgWriter
 u8 IsActionLocked__Fi(int);
 #define SBC_10EDC IsActionLocked__Fi
+int fn_2_10F0C(void);
+#define SBC_10F0C fn_2_10F0C
+u8 fn_2_10FA0(int, u16);
+#define SBC_10FA0 fn_2_10FA0
 u8 IsTechniqueBlocked__FP10SConditionUl(void*, u32);
 #define SBC_1101C IsTechniqueBlocked__FP10SConditionUl
 int Find__18CreatureConditionsFi(void*, int);
 #define SBC_11368 Find__18CreatureConditionsFi
+int fn_2_113A0(void*, int, int);
+#define SBC_113A0 fn_2_113A0
 int ConditionClear__FP10SConditioni(int);
 #define SBC_11414 ConditionClear__FP10SConditioni
 u8 fn_2_14310(void*, Vec3*, s16*, int, f32);
@@ -5363,6 +5383,14 @@ void* Get__Q29CellArray8IteratorCFv(void*);
 int Next__Q29CellArray8IteratorFv(void*);
 #endif
 #define SBC_800193E0 Next__Q29CellArray8IteratorFv
+#ifdef SBD_DECLARE
+int fn_8001C32C(int);
+#endif
+#define SBC_8001C32C fn_8001C32C
+#ifdef SBD_DECLARE
+u16 fn_8001C37C(int);
+#endif
+#define SBC_8001C37C fn_8001C37C
 #ifdef SBD_DECLARE
 int __ptmf_scall4(int*, int);
 #endif
