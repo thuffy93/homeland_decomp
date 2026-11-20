@@ -178,6 +178,10 @@ u8 fn_4_35BD8(int*);
 #define SBC_77888 fn_4_35BD8
 int fn_4_35C04(int*);
 #define SBC_778B4 fn_4_35C04
+int fn_4_132C0(int);
+#define SBC_A0258 fn_4_132C0
+int fn_4_132D4(int);
+#define SBC_A026C fn_4_132D4
 int fn_4_134C8(void);
 #define SBC_A047C fn_4_134C8
 int fn_4_134E8(void);
@@ -768,16 +772,16 @@ void fn_4_C5F64(int, int);
 #define SBC_131BA0 fn_4_C5F64
 void fn_4_C608C(void);
 #define SBC_131CAC fn_4_C608C
-void fn_4_C6090(int);
-#define SBC_131CDC fn_4_C6090
+void Host131CDC__Fi(int);
+#define SBC_131CDC Host131CDC__Fi
 int fn_4_C60C8(void);
 #define SBC_131D14 fn_4_C60C8
 int fn_4_C60DC(void);
 #define SBC_131D28 fn_4_C60DC
-void fn_4_C60F4(int);
-#define SBC_131D40 fn_4_C60F4
-void fn_4_C60F8(void);
-#define SBC_131D44 fn_4_C60F8
+void Host131D40__Fv(int);
+#define SBC_131D40 Host131D40__Fv
+void Host131D44__Fv(void);
+#define SBC_131D44 Host131D44__Fv
 int fn_4_C6118(void);
 #define SBC_131D64 fn_4_C6118
 void Script131E50__Fv(void);
@@ -2502,6 +2506,8 @@ f32 AddOneAndAHalf__Fi(int);
 #define SBC_1470F4 AddOneAndAHalf__Fi
 int ScaleInt__Fif(int, f32);
 #define SBC_147130 ScaleInt__Fif
+int fn_4_DB7DC(void);
+#define SBC_147270 fn_4_DB7DC
 int fn_4_DBC78(int, int, int);
 #define SBC_1477A8 fn_4_DBC78
 int fn_4_DBD10(int, int, int);
@@ -2855,6 +2861,10 @@ u8 fn_2_77888(int*);
 #define SBC_77888 fn_2_77888
 int fn_2_778B4(int*);
 #define SBC_778B4 fn_2_778B4
+int fn_2_A0258(int);
+#define SBC_A0258 fn_2_A0258
+int fn_2_A026C(int);
+#define SBC_A026C fn_2_A026C
 int fn_2_A047C(void);
 #define SBC_A047C fn_2_A047C
 int fn_2_A049C(void);
@@ -3445,16 +3455,16 @@ void fn_2_131BA0(int, int);
 #define SBC_131BA0 fn_2_131BA0
 void fn_2_131CAC(void);
 #define SBC_131CAC fn_2_131CAC
-void fn_2_131CDC(int);
-#define SBC_131CDC fn_2_131CDC
+void Host131CDC__Fi(int);
+#define SBC_131CDC Host131CDC__Fi
 int fn_2_131D14(void);
 #define SBC_131D14 fn_2_131D14
 int fn_2_131D28(void);
 #define SBC_131D28 fn_2_131D28
-void fn_2_131D40(int);
-#define SBC_131D40 fn_2_131D40
-void fn_2_131D44(void);
-#define SBC_131D44 fn_2_131D44
+void Host131D40__Fv(int);
+#define SBC_131D40 Host131D40__Fv
+void Host131D44__Fv(void);
+#define SBC_131D44 Host131D44__Fv
 int fn_2_131D64(void);
 #define SBC_131D64 fn_2_131D64
 void Script131E50__Fv(void);
@@ -5179,6 +5189,8 @@ f32 AddOneAndAHalf__Fi(int);
 #define SBC_1470F4 AddOneAndAHalf__Fi
 int ScaleInt__Fif(int, f32);
 #define SBC_147130 ScaleInt__Fif
+int fn_2_147270(void);
+#define SBC_147270 fn_2_147270
 int fn_2_1477A8(int, int, int);
 #define SBC_1477A8 fn_2_1477A8
 int fn_2_147840(int, int, int);
