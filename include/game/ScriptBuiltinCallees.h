@@ -38,8 +38,8 @@ int fn_4_7DCD8(void*, int, void*, bool);
 #define SBC_EAB50 fn_4_7DCD8
 int RateBreath__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_EB2DC RateBreath__FP9SCreatureiP9SCreatureb
-int fn_4_7F01C(void*, int, void*, bool);
-#define SBC_EBE94 fn_4_7F01C
+int RateCombo__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_EBE94 RateCombo__FP9SCreatureiP9SCreatureb
 int fn_4_7F44C(void*, bool);
 #define SBC_EC2C4 fn_4_7F44C
 int RateExploitToBlindness__FP9SCreatureP9SCreatureb(void*, void*, bool);
@@ -1875,8 +1875,8 @@ int fn_2_EAB50(void*, int, void*, bool);
 #define SBC_EAB50 fn_2_EAB50
 int RateBreath__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_EB2DC RateBreath__FP9SCreatureiP9SCreatureb
-int fn_2_EBE94(void*, int, void*, bool);
-#define SBC_EBE94 fn_2_EBE94
+int RateCombo__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_EBE94 RateCombo__FP9SCreatureiP9SCreatureb
 int fn_2_EC2C4(void*, bool);
 #define SBC_EC2C4 fn_2_EC2C4
 int RateExploitToBlindness__FP9SCreatureP9SCreatureb(void*, void*, bool);
