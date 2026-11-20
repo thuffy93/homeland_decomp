@@ -53,7 +53,7 @@ void STechniqueFeatUseItem::Execute(SCreature* owner, s16* time) {
             SItem* it = MakeItem(item);
             if (it) {
                 u16 id = monster->mId;
-                u8 used = it->Use(monster, &UseKind(gItemKind[it->mId].mUseKind).mKind, id, time);
+                bool used = it->Use(monster, &UseKind(gItemKind[it->mId].mUseKind).mKind, id, time);
                 delete it;
                 if (used) {
                     HeldItem(monster) = 0;
