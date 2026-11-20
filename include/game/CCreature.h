@@ -649,7 +649,10 @@ public:
     /* 0x336 */ s16 mConditionMax; // placeholder
     /* 0x338 */ s16 mPower338;    // the shown power (placeholder)
     /* 0x33A */ s16 mPowerMax33A; // the shown maximum power (placeholder)
-    /* 0x33C */ u8 unk33C[0x28];
+    /* 0x33C */ u8 unk33C[0x10];
+    /* 0x34C */ u16 mHeldBy;  // the creature holding it (0xFFFF: none; V74)
+    /* 0x34E */ u16 mHolding; // the creature it holds (0xFFFF: none; V78)
+    /* 0x350 */ u8 unk350[0x14];
     /* 0x364 */ s8 m364[2];
     /* 0x366 */ u8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ u8 mTurnFree; // cleared while a feat spins the model (placeholder)

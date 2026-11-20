@@ -204,6 +204,23 @@ int fn_3_1D5C8(CControllablePlayer* player, int choice, MenuRingYesNo* menu);
 int fn_3_1D470(CControllablePlayer* player, Menu* menu, CCreature* target);
 }
 static MenuPoint sYesNoCenter;
+f32 NormalizeAngle(f32 angle);
+void AngleBetween(f32* angle, CCreature* from, CCreature* to);
+extern "C" {
+CCreature* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
+int fn_3_23390(CCreature* a, CCreature* b, int back); // how a link of a chain follows (CCreature.cpp)
+}
+extern u8 gObjectTable[];
+class StateCCPMeditate : public ActionStateCCP {
+public:
+    StateCCPMeditate() : mTimer(0) {}
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+
+    /* 0x4 */ s16 mTimer;
+};
 s16 TechniqueCost(CCreature* creature, int technique); // (CAbio.cpp)
 extern const s8 gWeaponTableA[17];
 extern const f32 gWeaponTableB[17];
@@ -1453,4 +1470,141 @@ void CControllablePlayer::UseTechnique(int technique, const int* cls, CCreature*
         NetMsgEnd();
     }
     ChangeState(this, new (this) StateCCPWaitMessage);
+}
+
+void CControllablePlayer::VD4() {
+    CCreature::VD4();
+    if (GetInputMode() != 7) {
+        ChangeState(this, new (this) StateCCPMeditate);
+    }
+}
+
+void CControllablePlayer::VD8() {
+    CCreature::VD8();
+    if (GetInputMode() == 13) {
+        ReturnToNormal();
+    }
+}
+
+void CControllablePlayer::V100(int reason) {
+    CPlayer::V100(reason);
+    if (GetInputMode() == 9) {
+        ReturnToNormal();
+    }
+}
+
+// Moves the player to to, dragging the creatures it holds along.
+extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
+    if (player->V74()) {
+        while (true) {
+        }
+    }
+    Vec2 old[0x41];
+    CCreature* chain[0x41];
+    u32 n = 0;
+    CCreature* c = player;
+    do {
+        chain[n] = c;
+        old[n].x = c->mPos.x;
+        old[n].y = c->mPos.y;
+        if (c->mHolding == 0xFFFF) {
+            break;
+        }
+        c = fn_8001983C(gObjectTable, c->mHolding);
+        n++;
+    } while (n < 0x41);
+    player->mPos.x = to->x;
+    player->mPos.y = to->y;
+    u32 count = n + 1;
+    if (count < 2) {
+        return;
+    }
+    u16 blocker = 0xFFFF;
+    u16 escape = 0xFFFF;
+    int result;
+    u32 i;
+    for (i = 0; i < count - 1; i++) {
+        result = fn_3_23390(chain[i], chain[i + 1], 0);
+        switch (result) {
+        case 2:
+            if (chain[i] != player) {
+                while (true) {
+                }
+            }
+            if (player->mType != 0x4011) {
+                while (true) {
+                }
+            }
+            result = 1;
+            escape = chain[i + 1]->mId;
+            break;
+        case 3:
+            result = 1;
+            blocker = chain[i + 1]->mId;
+            break;
+        }
+        if (result != 0) {
+            break;
+        }
+        f32 turn = NormalizeAngle(0.7853982f);
+        f32 angle;
+        AngleBetween(&angle, chain[i + 1], chain[i]);
+        f32 facing = NormalizeAngle(angle + turn);
+        if (!(chain[i + 1]->mFlags23 & 0x10)) {
+            chain[i + 1]->mFacing = facing;
+        }
+    }
+    if (result == 1) {
+        i++;
+        u32 last = i;
+        for (; i != 0; i--) {
+            int back = fn_3_23390(chain[i], chain[i - 1], 1);
+            if (back == 3) {
+                while (true) {
+                }
+            }
+            if (back == 4) {
+                break;
+            }
+            if (back == 1) {
+                for (u32 j = i - 1; j < last; j++) {
+                    chain[j]->mPos.x = old[j].x;
+                    chain[j]->mPos.y = old[j].y;
+                }
+                last = i - 1;
+            }
+        }
+    }
+    fn_3_21004(player);
+    for (u32 j = 1; j < count; j++) {
+        CCreature* link = chain[j];
+        u8 moved = 0;
+        if (link->mPos.x != old[j].x || link->mPos.y != old[j].y) {
+            moved = 1;
+        }
+        if (moved) {
+            link->SetModelFlag(1);
+        } else {
+            link->SetModelFlag(0);
+        }
+        fn_3_21004(link);
+    }
+    if (escape != 0xFFFF) {
+        player->SetControl(1, 0, 0, 0);
+        u16 id = player->mId;
+        if (NetMsgBegin(0x14E)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteU16(escape);
+            NetMsgEnd();
+        }
+        ChangeState(player, new (player) StateCCPWaitMessage);
+    } else if (blocker != 0xFFFF) {
+        player->SetControl(1, 0, 0, 0);
+        u16 id = player->mId;
+        if (NetMsgBegin(0x15B)) {
+            NetMsgWriteU16(blocker);
+            NetMsgWriteU16(id);
+            NetMsgEnd();
+        }
+    }
 }
