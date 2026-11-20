@@ -148,7 +148,7 @@ public:
     void GetWarpPos(u16 model, Vec2* out); // fn_2_10335C
     SCreature* Find(u16 id);               // fn_2_103EFC
     // Calls a zone script event (alone 0x103108; placeholder).
-    void CallScript(const char* name, int a, struct ScriptValue* args, int count);
+    ScriptObj* CallScript(const char* name, int count, ScriptValue* args, int mode);
     void* FindObject(u16 id);              // fn_2_103FA8 (placeholder)
     SCreature* FindCreature(u16 id);       // fn_2_103F58 (placeholder)
     void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
