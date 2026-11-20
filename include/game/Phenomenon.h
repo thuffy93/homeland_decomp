@@ -550,6 +550,26 @@ struct AbsorbResult {
     /* 0x12 */ u8 mSuccess;
 };
 
+class PhenomenonDemilitarize : public Phenomenon {
+public:
+    PhenomenonDemilitarize();
+    PHENOMENON_DECLARE();
+};
+
+class PhenomenonStealItem : public Phenomenon {
+public:
+    PhenomenonStealItem(int chance);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ int mChance;
+};
+
+class PhenomenonStealMoney : public Phenomenon {
+public:
+    PhenomenonStealMoney(int chance);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ int mChance;
+};
+
 // The source's INT over the target's, through a table (PhenomenonDamage.cpp).
 f32 MindRate(SCreature* source, SCreature* target);
 

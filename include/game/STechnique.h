@@ -8,6 +8,8 @@
 // The results of a technique, sent to the clients (built on the stack by
 // STechnique::Broadcast). Placeholder names.
 struct TechniqueMsg {
+    TechniqueMsg() : mWriter(mData, 0x2EE) { mCount = 0; }
+
     // Adds a phenomenon result (at most 30).
     void Add(PhenomenonResult* result) {
         if (mCount < 30) {
@@ -26,6 +28,14 @@ struct TechniqueMsg {
 // Placeholder names.
 class Technique {};
 
+// What a technique is created from (STechnique.cpp's factory). Placeholder
+// names.
+struct TechniqueParam {
+    /* 0x0 */ int mId;
+    /* 0x4 */ int mKind;
+    /* 0x8 */ u16 mTarget;
+};
+
 class STechnique : public Technique {
 public:
     STechnique(int id, int kind, u16 target);
@@ -33,6 +43,8 @@ public:
     // Sends the technique to the clients after applying it to its targets.
     void Broadcast(SCreature* owner);
     u8 CanUseImpl(SCreature* owner, int arg, u8 flag);
+    // Sends the message to the clients.
+    void Send(SCreature* owner, TechniqueMsg* msg);
 
     /* 0x0 */ int mId;
     /* 0x4 */ int mKind; // < 0x1F
@@ -59,6 +71,14 @@ s16 VariantB(int id, int kind); // Variants114DA4.cpp (a motion length)
         T(int id, int kind, u16 target);                                            \
         virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg); \
         virtual void Execute(SCreature* owner, s16* time);                          \
+    }
+
+// A leaf that only overrides Execute and is built from a TechniqueParam.
+#define STECHNIQUE_CLASS_E(T)                     \
+    class T : public STechnique {                 \
+    public:                                       \
+        T(const TechniqueParam& param);           \
+        virtual void Execute(SCreature* owner, s16* time); \
     }
 
 #endif
