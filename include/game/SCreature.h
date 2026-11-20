@@ -111,6 +111,8 @@ class SZone {
 public:
     void GetWarpPos(u16 model, Vec2* out); // fn_2_10335C
     SCreature* Find(u16 id);               // fn_2_103EFC
+    // Calls a zone script event (alone 0x103108; placeholder).
+    void CallScript(const char* name, int a, struct ScriptValue* args, int count);
     void* FindObject(u16 id);              // fn_2_103FA8 (placeholder)
     void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
     bool IsFull();                         // fn_2_20D24: 30 creatures (placeholder)
@@ -399,19 +401,34 @@ struct SItem {
     // A weapon's effect after a hit (SWeapon.cpp; placeholder).
     void OnHit(SCreature* owner, SCreature* target, PhenomenonResult* result); // fn_2_113BE8
 
+    // Whether the user can use it now (SItem.cpp; placeholder).
+    u8 CanUseImpl(SCreature* user, u16 target, int* msg);
+    // The 0x80-flag items' use and finish (SItem.cpp; placeholders).
+    u8 UseSpecial(SCreature* user, u16 arg, s16* time);
+    void FinishSpecial(SCreature* user, u16 a, u16 b);
+
     /* 0x0 */ u16 unk0;
     /* 0x2 */ u16 mId;
-    /* 0x4 */ u8 unk4[8];
+    /* 0x4 */ u8 unk4[2];
+    /* 0x6 */ u16 mFlags; // 0x80: used through UseSpecial (placeholder)
+    /* 0x8 */ u8 unk8[4];
     /* 0xC */ // vtable
 
     virtual void V8(); // slot 0x08
     virtual void VC(); // slot 0x0C
     virtual ~SItem();  // slot 0x10
+    // Uses the item; nonzero when it is used up (placeholder names).
+    virtual u8 Use(SCreature* user, int* arg, u16 target, s16* time); // slot 0x14
+    virtual u8 CanUse(SCreature* user, int* arg, u16 target, int* msg) { // slot 0x18
+        return CanUseImpl(user, target, msg);
+    }
+    virtual u8 Finish(SCreature* user, int arg); // slot 0x1C
 };
 
 // A host creature's items (GetBag). Placeholder names.
 struct SBag {
     SItem* Find(u16 slot); // fn_2_110C7C
+    void Discard(u16 slot); // alone 0x110A54 (placeholder)
 };
 
 // A creature's status block (GetStatus). Placeholder names.
