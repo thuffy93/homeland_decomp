@@ -11,7 +11,18 @@ mkdir -p build/codegen
 git add -u
 git diff --cached --quiet || git commit -q -m "$1" || { echo "FAIL commit"; exit 1; }
 for try in 1 2 3; do
-    git rebase -q main >>"$LOG" 2>&1 || { git rebase --abort 2>/dev/null; echo "FAIL rebase"; exit 1; }
+    if ! git rebase -q main >>"$LOG" 2>&1; then
+        # the generated callee header conflicts whenever both sides touched
+        # the table or renamed callees: regenerate it and continue
+        while [ -d "$(git rev-parse --git-path rebase-merge)" ]; do
+            other=$(git diff --name-only --diff-filter=U | grep -v '^include/game/ScriptBuiltinCallees.h$')
+            if [ -n "$other" ]; then
+                git rebase --abort; echo "FAIL rebase (conflicts: $other)"; exit 1
+            fi
+            python3 tools/gen_script_callees.py && git add include/game/ScriptBuiltinCallees.h
+            GIT_EDITOR=true git rebase --continue >>"$LOG" 2>&1 || true
+        done
+    fi
     python3 configure.py >>"$LOG" 2>&1
     rm -f build/GHEE91/ok
     ninja >>"$LOG" 2>&1
