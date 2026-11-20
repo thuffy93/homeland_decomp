@@ -1,8 +1,8 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: in progress. 68 of 71 functions written, 52 match. Close (98-100%:
-// GetJoint, JointPosition, UpdateBind, UpdateIdle, Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
+// NONMATCHING: in progress. 69 of 71 functions written, 52 match. Close (98-100%:
+// GetJoint, JointPosition, UpdateBind, UpdateIdle, V14, Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
 // constructors; ~90%: ScaledSize, PoseOffset, HeadPosition, and the block
 // pool's Free and Alloc).
 #include "game/CCreature.h"
@@ -86,8 +86,8 @@ static inline TFHSubstNodeTransform* Root(ModelSkeleton* model) {
 AppearanceCCreature::AppearanceCCreature(CCreature* owner) {
     mBC24 = 0;
     mAnim = 0;
-    mBC2C = 0;
-    mBC30 = 0;
+    mEffectModel = 0;
+    mEffectAnim = 0;
     mBC34 = 0;
     mBC38 = 0;
     mBC3C = 0;
@@ -596,13 +596,13 @@ AppearanceCCreature::~AppearanceCCreature() {
         gModelCache->Free(mBC24);
         mBC24 = 0;
     }
-    if (mBC2C) {
-        fn_800370C8((TFHModelSubstance*)mBC2C);
-        mBC2C = 0;
+    if (mEffectModel) {
+        fn_800370C8(mEffectModel);
+        mEffectModel = 0;
     }
-    if (mBC30) {
-        fn_80037360(mBC30);
-        mBC30 = 0;
+    if (mEffectAnim) {
+        fn_80037360(mEffectAnim);
+        mEffectAnim = 0;
     }
     if (mBC34) {
         fn_800370C8((TFHModelSubstance*)mBC34);
@@ -883,7 +883,7 @@ void AppearanceCCreature::JointPosition(Vec3* out, const JointOffset* offset) {
 extern "C" {
 void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
 void fn_8003A4E8(ModelSkeleton* model, u32 flags, int anim, TFHSubstNodeTransform* node);
-void fn_8003A418(ModelSkeleton* model, u8 variant);
+void fn_8003A418(ModelSkeleton* model, int variant);
 void* fn_80037250(int id, void* buffer, int size, int align); // loads an animation (main.dol)
 void fn_800373BC(void* anim);
 void fn_800322AC(void* anim, ModelSkeleton* model);
@@ -1348,6 +1348,249 @@ void AppearanceCCreature::UpdateIdle() {
         SetGlow(speed);
     }
     mBC69 = 0;
+}
+
+// --- An eleventh batch. ---
+
+extern "C" {
+u8 fn_8001A830(void* rng, u8 lo, u8 hi);   // a random number in [lo, hi] (main.dol)
+s16 fn_8001A888(void* rng, s16 lo, s16 hi); // a random number in [lo, hi] (main.dol)
+}
+extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate); // plays a sound at a place (main.dol)
+
+// An effect overlay: shown while its test holds (the first 11, cycled
+// through) or for a while once set (the rest).
+typedef bool (AppearanceCCreature::*EffectTest)(int arg);
+struct EffectOverlay {
+    /* 0x00 */ EffectTest mTest;
+    /* 0x0C */ int mArg;
+    /* 0x10 */ u32 mModel; // 0xFFFFFFFF: none
+    /* 0x14 */ u32 mAnim;  // 0xFFFFFFFF: none
+    /* 0x18 */ int mVariant;
+    /* 0x1C */ s8 mLoop;
+};
+
+#define EFFECT_TESTS 11
+EffectOverlay gEffectOverlays[] = {
+    {&AppearanceCCreature::HasCondition, 1, 0x59E, 0x59F, 0, 1},
+    {&AppearanceCCreature::HasCondition, 4, 0x5AF, 0x5B0, 0, 1},
+    {&AppearanceCCreature::HasCondition, 9, 0x5A7, 0x5A8, 0, 1},
+    {&AppearanceCCreature::HasCondition, 10, 0x5A3, 0x5A4, 0, 1},
+    {(EffectTest)&AppearanceCCreature::IsState4C, 0, 0x5B6, 0xFFFFFFFF, 0, 0},
+    {(EffectTest)&AppearanceCCreature::IsState4C, 1, 0x5B8, 0xFFFFFFFF, 0, 0},
+    {(EffectTest)&AppearanceCCreature::IsState4C, 2, 0x5B5, 0xFFFFFFFF, 0, 0},
+    {(EffectTest)&AppearanceCCreature::IsState4C, 3, 0x5B7, 0xFFFFFFFF, 0, 0},
+    {(EffectTest)&AppearanceCCreature::IsState4C, 4, 0x5B9, 0xFFFFFFFF, 0, 0},
+    {(EffectTest)&AppearanceCCreature::IsState4C, -2, 0x5B4, 0xFFFFFFFF, 0, 0},
+    {(EffectTest)&AppearanceCCreature::IsCharged, 0, 0x5A0, 0xFFFFFFFF, 0, 0},
+    {0, 0, 0xFFFFFFFF, 0xFFFFFFFF, 0, 0},
+    {0, 0, 0x59C, 0x59D, 0, 0},
+    {0, 0, 0x5A5, 0x5A6, 0, 1},
+    {0, 0, 0x5B1, 0x5B2, 0, 0},
+    {0, 0, 0x5AD, 0x5AE, 0, 1},
+    {0, 0, 0x5A9, 0x5AA, 0, 0},
+    {0, 0, 0x5A1, 0x5A2, 0, 0},
+    {0, 0, 0x5AB, 0x5AC, 0, 0},
+    {0, 0, 0x1614, 0x1615, 0, 0},
+    {0, 0, 0x1612, 0x1613, 0, 0},
+};
+
+static inline f32 WrapAngle(f32 a) {
+    while (a < 0.0f) {
+        a += 6.2831855f;
+    }
+    while (a > 6.2831855f) {
+        a -= 6.2831855f;
+    }
+    return a;
+}
+
+void AppearanceCCreature::V14() {
+    CCreature* owner = mOwner;
+    if (mMode == 2) {
+        return;
+    }
+    if (owner->mConditions.mIds[2] != 3) {
+        mBobPhase = 0.0f;
+    }
+    if (mBC69) {
+        if (mBC68) {
+            if (mAnim) {
+                TFHSubstNodeAnimation* node = mAnim->mNode;
+                bool done = false;
+                if (!node->mLoop && node->mTime >= node->mNode->mEndTime) {
+                    done = true;
+                }
+                if (done) {
+                    ClearFlag69();
+                }
+            } else {
+                ClearFlag69();
+            }
+        } else if (mBC64 > 0 && --mBC64 <= 0) {
+            ClearFlag69();
+        }
+    }
+    if (!mBC69) {
+        UpdateIdle();
+    }
+
+    // a hum for three kinds while they stand
+    if (*(u8*)&mPose48 == 1) {
+        if (mKind == 0x25E || mKind == 0x25F || mKind == 0x260) {
+            if (--mBC5C <= 0) {
+                fn_8002A3F8(0x120, mOwner->GetPosition(), 100, 0, 1);
+                mBC5C = 40;
+            }
+        }
+    } else {
+        mBC5C = 0;
+    }
+
+    // blinking
+    if (*(u8*)&mPose48 == 0 || *(u8*)&mPose48 == 1) {
+        TFHSubstNodeMaterial* eye0;
+        TFHSubstNodeMaterial* eye1;
+        TFHSubstNodeMaterial* eye2;
+        if (mOwner->mFlags23 & 4) {
+            mBC6E = 1;
+            mBC5E = 0;
+            mBC6F = 1;
+        } else if (--mBC5E <= 0) {
+            if (mBC6E) {
+                mBC6E = 0;
+                if (!mBC6F && !fn_8001A830(lbl_801ACAA4, 0, 9)) {
+                    mBC5E = 2;
+                    mBC6F = 1;
+                } else {
+                    mBC5E = fn_8001A888(lbl_801ACAA4, 30, 150);
+                    mBC6F = 0;
+                }
+            } else {
+                mBC6E = 1;
+                mBC5E = 3;
+            }
+        }
+        int closed = mBC6E ? 1 : 0;
+        if ((mKind >= 1 && mKind <= 0x20) || (mKind >= 0x148 && mKind <= 0x24B)) {
+            eye0 = (TFHSubstNodeMaterial*)mSkeleton->Bone(9);
+            eye1 = (TFHSubstNodeMaterial*)mSkeleton->Bone(10);
+            eye2 = (TFHSubstNodeMaterial*)mSkeleton->Bone(11);
+            if (eye0->mType == 5 && eye1->mType == 5 && eye2->mType == 5) {
+                eye0->Vfunc2C(closed);
+                eye1->Vfunc2C(closed);
+                eye2->Vfunc2C(closed);
+            }
+        }
+    }
+
+    // the shield spins
+    if (GetWeaponKind() == 0x71) {
+        f32 target;
+        f32 step;
+        if (mShieldGlow != 0.0f) {
+            step = mShieldGlow;
+            target = mShieldFade;
+        } else {
+            step = 10.0f;
+            switch (*(u8*)&mPose48) {
+            case 0:
+            case 1:
+                target = 0.017453292f;
+                break;
+            default:
+                target = 200.0f;
+                break;
+            }
+        }
+        if (mShieldTurn < target - step) {
+            mShieldTurn += step;
+        } else if (mShieldTurn > target + step) {
+            mShieldTurn -= step;
+        } else {
+            mShieldTurn = target;
+        }
+        ModelBone* shield = mSkeleton->Bone(45);
+        BoneRot rot = shield->mRot;
+        rot.y += mShieldTurn;
+        shield->mRot = rot;
+        shield->mRot.x = WrapAngle(shield->mRot.x);
+        shield->mRot.y = WrapAngle(shield->mRot.y);
+        shield->mRot.z = WrapAngle(shield->mRot.z);
+    }
+
+    // the effect overlay: a timed one, else the next test that holds
+    if (mBC61 != -1 && mBC58 >= 0) {
+        if (mBC58-- <= 0) {
+            mBC61 = -1;
+        }
+    }
+    if (mBC61 == -1) {
+        if (mBC60 != -1 && mBC56 > 0) {
+            EffectOverlay* effect = &gEffectOverlays[mBC60];
+            if (!effect->mTest || !(this->*effect->mTest)(effect->mArg)) {
+                mBC60 = -1;
+                mBC56 = 0;
+            }
+        }
+        if (mBC56 <= 0) {
+            int i = (mBC60 + 1) % EFFECT_TESTS;
+            u32 n;
+            for (n = 0; n < EFFECT_TESTS; n++) {
+                EffectOverlay* effect = &gEffectOverlays[i];
+                if (effect->mTest && (this->*effect->mTest)(effect->mArg)) {
+                    mBC60 = i;
+                    mBC56 = 20;
+                    break;
+                }
+                i = (i + 1) % EFFECT_TESTS;
+            }
+            if (n >= EFFECT_TESTS) {
+                mBC60 = -1;
+                mBC56 = 0;
+            }
+        }
+        if (mBC56 > 0) {
+            mBC56--;
+        }
+    }
+    s8 shown = mBC61 != -1 ? mBC61 : mBC60;
+    if (mBC62 == shown) {
+        return;
+    }
+    mBC62 = shown;
+    if (mEffectModel) {
+        fn_800370C8(mEffectModel);
+        mEffectModel = 0;
+    }
+    if (mEffectAnim) {
+        fn_80037360(mEffectAnim);
+        mEffectAnim = 0;
+    }
+    if (mBC62 == -1) {
+        return;
+    }
+    EffectOverlay* effect = &gEffectOverlays[mBC62];
+    if (effect->mModel == 0xFFFFFFFF) {
+        return;
+    }
+    mEffectModel = fn_80036FB8(effect->mModel, mEffectBuffer, 0xC00, 4);
+    if (!mEffectModel) {
+        return;
+    }
+    ((ModelSkeleton*)mEffectModel)->mShown15 = 1;
+    fn_8003A418((ModelSkeleton*)mEffectModel, effect->mVariant);
+    fn_80037130(mEffectModel);
+    if (effect->mAnim == 0xFFFFFFFF) {
+        return;
+    }
+    mEffectAnim = (ModelAnimSlot*)fn_80037250(effect->mAnim, mEffectAnimBuffer, 0x400, 4);
+    if (!mEffectAnim) {
+        return;
+    }
+    fn_800373BC(mEffectAnim);
+    fn_800322AC(mEffectAnim, (ModelSkeleton*)mEffectModel);
+    *(s8*)&mEffectAnim->mNode->mLoop = effect->mLoop != 0;
 }
 
 // --- The model block cache (the end of this unit). Placeholder names. ---

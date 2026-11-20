@@ -69,7 +69,9 @@ struct ModelSkeleton {
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ ModelBone** mBones;
     /* 0xC */ u32 mCount;
-    /* 0x10 */ u8 unk10[8];
+    /* 0x10 */ u8 unk10[5];
+    /* 0x15 */ u8 mShown15; // placeholder
+    /* 0x16 */ u8 unk16[2];
     /* 0x18 */ int mShown; // 1 shown, -1 hidden
     /* 0x1C */ f32 mLength; // the model's length (CreatureModelInfo::mLength)
 
@@ -159,13 +161,14 @@ public:
     /* 0x000C */ u8 unkC[0x14];
     /* 0x0020 */ u8 mModelBuffer[0x7000];
     /* 0x7020 */ u8 mAnimBuffer[0x2800];
-    /* 0x9820 */ u8 unk9820[0x1000];
+    /* 0x9820 */ u8 mEffectBuffer[0xC00];     // the effect overlay's model
+    /* 0xA420 */ u8 mEffectAnimBuffer[0x400]; // and its animation
     /* 0xA820 */ u8 mHeldBuffer[0x400];
     /* 0xAC20 */ u8 unkAC20[0xBC24 - 0xAC20];
     /* 0xBC24 */ void* mBC24;
     /* 0xBC28 */ struct ModelAnimSlot* mAnim; // the playing animation
-    /* 0xBC2C */ void* mBC2C;
-    /* 0xBC30 */ void* mBC30;
+    /* 0xBC2C */ class TFHModelSubstance* mEffectModel;
+    /* 0xBC30 */ struct ModelAnimSlot* mEffectAnim;
     /* 0xBC34 */ void* mBC34;
     /* 0xBC38 */ void* mBC38;
     /* 0xBC3C */ void* mBC3C;
@@ -186,12 +189,12 @@ public:
     /* 0xBC62 */ s8 mBC62;
     /* 0xBC63 */ u8 unkBC63[1];
     /* 0xBC64 */ int mBC64;
-    /* 0xBC68 */ u8 mBC68;
+    /* 0xBC68 */ s8 mBC68;
     /* 0xBC69 */ u8 mBC69; // the playing animation's priority
     /* 0xBC6A */ s8 mBC6A[3];
     /* 0xBC6D */ s8 mShadowOn2; // cleared while hidden by a doppelganger (placeholder)
-    /* 0xBC6E */ u8 mBC6E;
-    /* 0xBC6F */ u8 mBC6F;
+    /* 0xBC6E */ s8 mBC6E; // the eyes are closed
+    /* 0xBC6F */ s8 mBC6F; // the last blink was a double
     /* 0xBC70 */ int mMode; // 2: no attached models
     /* 0xBC74 */ f32 mBobPhase; // placeholder
     /* 0xBC78 */ class TFHModelSubstance* mBC78;
