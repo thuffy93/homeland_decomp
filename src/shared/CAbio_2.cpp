@@ -1279,3 +1279,125 @@ extern "C" void fn_3_FD98(ActionTarget* t, CCreature* actor, int frame, const Ac
 extern "C" void fn_3_FE58(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     fn_3_10F24(&actor->mReaction, 0xB);
 }
+
+extern const int lbl_3_rodata_26C70; // (placeholders)
+extern const int lbl_3_rodata_26C74;
+extern const int lbl_3_rodata_26C78;
+extern const int lbl_3_rodata_26CB8;
+extern const char* const lbl_3_rodata_26BBC;
+extern const char* const lbl_3_rodata_26BC0;
+extern "C" void fn_3_3A23C(CreatureReaction* r, int element); // (placeholder)
+
+// A flag and a value (unk_00C2A0).
+struct FlagAndValue {
+    u8 IsSet();
+    void SetChecked(u16 value);
+    u16 Get();
+    void Set(u16 value);
+
+    /* 0x0 */ s8 mFlag;
+    /* 0x2 */ u16 mValue;
+};
+
+// Kind 0x32: the actor's element changes.
+extern "C" void fn_3_FE80(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    if (((u8*)actor->GetStatus())[0xC] != 0x21) {
+        fn_3_3A23C(&actor->mReaction, ((u8*)actor->GetStatus())[0xC]);
+    }
+    fn_3_20310(actor, TD(t, u8, 0x8), frame);
+}
+
+CreatureStatus* CCreature::GetStatus() {
+    return (CreatureStatus*)&mReaction;
+}
+
+extern "C" void fn_3_FF14(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
+
+// Kind 0x34: 0xCF at a point.
+extern "C" void fn_3_FF18(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    if (!target) {
+        while (true) {
+        }
+    }
+    if (TD(t, s8, 0x8)) {
+        EffectParam e;
+        e.mId = 0x21;
+        e.unk8 = 0xCF;
+        *(f32*)&e.unkC = TD(t, f32, 0xC);
+        *(f32*)&e.unk10 = TD(t, f32, 0x10);
+        *(f32*)((u8*)&e + 0x14) = TD(t, f32, 0x14);
+        e.unk4 = frame;
+        target->StartEffect(&e);
+    }
+}
+
+// Kind 0x36: one of three results.
+extern "C" void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    if (!target) {
+        while (true) {
+        }
+    }
+    u8 result = TD(t, u8, 0x8);
+    if (result != 0) {
+        EffectParam e(0x63, 0x21);
+        e.unk4 = frame;
+        switch (result) {
+        case 1:
+            e.unkC = lbl_3_rodata_26C70;
+            break;
+        case 2:
+            e.unkC = lbl_3_rodata_26C74;
+            break;
+        case 3:
+            e.unkC = lbl_3_rodata_26C78;
+            break;
+        }
+        target->StartEffect(&e);
+    }
+}
+
+// Kind 0x37: 0xD0, and the creature's charge is set.
+extern "C" void fn_3_10078(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    CCreature* target = FindCreature(t->mId);
+    if (!target) {
+        while (true) {
+        }
+    }
+    EffectParam e(0x63, 0x21);
+    e.unk4 = frame;
+    e.unk8 = 0xD0;
+    e.unkC = lbl_3_rodata_26CB8;
+    e.unk10 = TD(t, u16, 0x8);
+    target->StartEffect(&e);
+    if (target->V88()) {
+        target->V88()->SetChecked(TD(t, u16, 0xA));
+    }
+}
+
+FlagAndValue* CCreature::V88() {
+    return 0;
+}
+
+// Kind 0x3A: a message over the actor.
+extern "C" void fn_3_10154(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    switch (TD(t, u8, 0x8)) {
+    case 1: {
+        FloatText* ft = &actor->mFloatText;
+        ft->ShowDefault(lbl_3_rodata_26BBC);
+        break;
+    }
+    case 0:
+    case 2: {
+        FloatText* ft = &actor->mFloatText;
+        ft->ShowDefault(lbl_3_rodata_26BC0);
+        break;
+    }
+    case 3: {
+        FloatText* ft = &actor->mFloatText;
+        ft->ShowDefault(lbl_3_rodata_26BC0);
+        break;
+    }
+    }
+}
