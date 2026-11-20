@@ -28,8 +28,8 @@ int fn_4_3AB9C(void*);
 #define SBC_C7B00 fn_4_3AB9C
 int fn_4_3AC18(void*);
 #define SBC_C7B7C fn_4_3AC18
-int fn_4_7C688(void*, void*, bool);
-#define SBC_E9538 fn_4_7C688
+int RateAttackTwice__FP9SCreatureP9SCreatureb(void*, void*, bool);
+#define SBC_E9538 RateAttackTwice__FP9SCreatureP9SCreatureb
 int RateBarrage__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_E983C RateBarrage__FP9SCreatureP9SCreatureb
 int fn_4_7D0D0(void*, int, void*, bool);
@@ -1865,8 +1865,8 @@ int fn_2_C7B00(void*);
 #define SBC_C7B00 fn_2_C7B00
 int fn_2_C7B7C(void*);
 #define SBC_C7B7C fn_2_C7B7C
-int fn_2_E9538(void*, void*, bool);
-#define SBC_E9538 fn_2_E9538
+int RateAttackTwice__FP9SCreatureP9SCreatureb(void*, void*, bool);
+#define SBC_E9538 RateAttackTwice__FP9SCreatureP9SCreatureb
 int RateBarrage__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_E983C RateBarrage__FP9SCreatureP9SCreatureb
 int fn_2_E9F48(void*, int, void*, bool);
