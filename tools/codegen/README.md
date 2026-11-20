@@ -19,6 +19,8 @@ assembly. They were used for the host script APIs (`src/shared/WorldApi13689C.cp
 - `rerun.sh` (same arguments) resets symbols and the callee table to HEAD,
   runs the driver, builds, and prints per-module results. Commit after each
   unit, because the next run resets uncommitted config.
+- `land.sh "<message>"` commits, rebases onto main, rebuilds, requires all five
+  files OK and fast-forwards main (worktree workflow).
 - `pairrename.py <unit> <mod> <orig asm>` pairs a compiled object's
   functions with the original's in order and renames them (skipping weak
   ScriptValue ctor copies). It's for hand-written units where share_unit's

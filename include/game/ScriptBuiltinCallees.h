@@ -12,8 +12,8 @@ extern "C" {
 #ifdef MODULE_SERVER
 int ItemSubtype__Fi(int);
 #define SBC_17C4 ItemSubtype__Fi
-u32 fn_4_1C14(int, int, int);
-#define SBC_2268 fn_4_1C14
+u32 ListIndexOf__FPvii(int, int, int);
+#define SBC_2268 ListIndexOf__FPvii
 int fn_4_1CB0(int, int);
 #define SBC_2304 fn_4_1CB0
 void* fn_4_1E88(int*);
@@ -90,8 +90,8 @@ u8 IsTechniqueBlocked__FP10SConditionUl(void*, u32);
 #define SBC_1101C IsTechniqueBlocked__FP10SConditionUl
 int fn_4_C7C8(void*, int);
 #define SBC_11368 fn_4_C7C8
-int fn_4_C874(int);
-#define SBC_11414 fn_4_C874
+int ConditionClear__FP10SConditioni(int);
+#define SBC_11414 ConditionClear__FP10SConditioni
 u8 fn_4_F440(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 fn_4_F440
 int fn_4_FBB4(void*, void*, f32);
@@ -452,8 +452,8 @@ int fn_4_3D9A4(int);
 #define SBC_CC1C0 fn_4_3D9A4
 int fn_4_48110(void*, int, void*, int, u16);
 #define SBC_D6920 fn_4_48110
-int fn_4_48674(void*, int, void*, int, int);
-#define SBC_D6E7C fn_4_48674
+int __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreature(void*, int, void*, int, int);
+#define SBC_D6E7C __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreature
 int fn_4_7B418(void*, int, int*);
 #define SBC_E8330 fn_4_7B418
 int RateAttackTwice__FP9SCreatureP9SCreatureb(void*, void*, bool);
@@ -488,8 +488,8 @@ int fn_4_875CC(void*, void*, bool);
 #define SBC_F41D8 fn_4_875CC
 int fn_4_87FE0(int, int);
 #define SBC_F4BEC fn_4_87FE0
-int fn_4_88660(void);
-#define SBC_F526C fn_4_88660
+int GiftPrepare__FP9SCreature(void);
+#define SBC_F526C GiftPrepare__FP9SCreature
 int fn_4_88E0C(void*, int, void*, bool);
 #define SBC_F5A18 fn_4_88E0C
 int RateSentinelBeam__FP9SCreatureP9SCreatureb(void*, void*, bool);
@@ -660,16 +660,16 @@ int fn_4_60974(int*, int, int, int, u8, u16);
 #define SBC_109954 fn_4_60974
 int fn_4_60C78(int, int, int, u16);
 #define SBC_109C58 fn_4_60C78
-int fn_4_748F4(int, int);
-#define SBC_110710 fn_4_748F4
+int BagDuplicate__FP4SBagi(int, int);
+#define SBC_110710 BagDuplicate__FP4SBagi
 int Discard__4SBagFUs(int, u16);
 #define SBC_110A54 Discard__4SBagFUs
 int fn_4_74CC0(int, int);
 #define SBC_110A94 fn_4_74CC0
 int BagCall110B48__FP4SBagi(int, int);
 #define SBC_110B48 BagCall110B48__FP4SBagi
-u32 fn_4_74F18(void);
-#define SBC_110CE0 fn_4_74F18
+u32 BagHasRoom__FP4SBag(void);
+#define SBC_110CE0 BagHasRoom__FP4SBag
 int fn_4_A9C98(void*, int, u8, int);
 #define SBC_115D70 fn_4_A9C98
 int fn_4_A9D58(void*, int, u8, int);
@@ -2689,8 +2689,8 @@ u32 strlen(int);
 #else
 int ItemSubtype__Fi(int);
 #define SBC_17C4 ItemSubtype__Fi
-u32 fn_2_2268(int, int, int);
-#define SBC_2268 fn_2_2268
+u32 ListIndexOf__FPvii(int, int, int);
+#define SBC_2268 ListIndexOf__FPvii
 int fn_2_2304(int, int);
 #define SBC_2304 fn_2_2304
 void* fn_2_25A0(int*);
@@ -2767,8 +2767,8 @@ u8 IsTechniqueBlocked__FP10SConditionUl(void*, u32);
 #define SBC_1101C IsTechniqueBlocked__FP10SConditionUl
 int Find__18CreatureConditionsFi(void*, int);
 #define SBC_11368 Find__18CreatureConditionsFi
-int fn_2_11414(int);
-#define SBC_11414 fn_2_11414
+int ConditionClear__FP10SConditioni(int);
+#define SBC_11414 ConditionClear__FP10SConditioni
 u8 fn_2_14310(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 fn_2_14310
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
@@ -3129,8 +3129,8 @@ int fn_2_CC1C0(int);
 #define SBC_CC1C0 fn_2_CC1C0
 int fn_2_D6920(void*, int, void*, int, u16);
 #define SBC_D6920 fn_2_D6920
-int fn_2_D6E7C(void*, int, void*, int, int);
-#define SBC_D6E7C fn_2_D6E7C
+int __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreature(void*, int, void*, int, int);
+#define SBC_D6E7C __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreature
 int fn_2_E8330(void*, int, int*);
 #define SBC_E8330 fn_2_E8330
 int RateAttackTwice__FP9SCreatureP9SCreatureb(void*, void*, bool);
@@ -3165,8 +3165,8 @@ int fn_2_F41D8(void*, void*, bool);
 #define SBC_F41D8 fn_2_F41D8
 int fn_2_F4BEC(int, int);
 #define SBC_F4BEC fn_2_F4BEC
-int fn_2_F526C(void);
-#define SBC_F526C fn_2_F526C
+int GiftPrepare__FP9SCreature(void);
+#define SBC_F526C GiftPrepare__FP9SCreature
 int fn_2_F5A18(void*, int, void*, bool);
 #define SBC_F5A18 fn_2_F5A18
 int RateSentinelBeam__FP9SCreatureP9SCreatureb(void*, void*, bool);
@@ -3337,16 +3337,16 @@ int fn_2_109954(int*, int, int, int, u8, u16);
 #define SBC_109954 fn_2_109954
 int fn_2_109C58(int, int, int, u16);
 #define SBC_109C58 fn_2_109C58
-int fn_2_110710(int, int);
-#define SBC_110710 fn_2_110710
+int BagDuplicate__FP4SBagi(int, int);
+#define SBC_110710 BagDuplicate__FP4SBagi
 int Discard__4SBagFUs(int, u16);
 #define SBC_110A54 Discard__4SBagFUs
 int fn_2_110A94(int, int);
 #define SBC_110A94 fn_2_110A94
 int BagCall110B48__FP4SBagi(int, int);
 #define SBC_110B48 BagCall110B48__FP4SBagi
-u32 fn_2_110CE0(void);
-#define SBC_110CE0 fn_2_110CE0
+u32 BagHasRoom__FP4SBag(void);
+#define SBC_110CE0 BagHasRoom__FP4SBag
 int fn_2_115D70(void*, int, u8, int);
 #define SBC_115D70 fn_2_115D70
 int fn_2_115E0C(void*, int, u8, int);
