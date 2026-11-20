@@ -1,10 +1,13 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: in progress. 70 of 71 functions written, 52 match. Close (98-100%:
-// GetJoint, JointPosition, UpdateBind, UpdateIdle, V14, V18 (97%), Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
-// constructors; ~90%: ScaledSize, PoseOffset, HeadPosition, and the block
-// pool's Free and Alloc).
+// NONMATCHING: all 71 functions written (.text 99%), 50 match exactly.
+// Close (97-99.9%): UpdateBind, V14, Scale, __sinit (data offsets),
+// ModelCache and RefBlockPool constructors, IsState4C, ResetAll,
+// UpdateIdle, StoreArenaA/B, SyncModel, JointPosition, GetJoint,
+// StartAnim, V18. Further (~90%): PoseOffset, HeadPosition, ScaledSize,
+// and BlockPool's Free and Alloc. The .data and .rodata layouts are still
+// unsettled.
 #include "game/CCreature.h"
 #include "game/BitArray.h"
 #include "game/Effect.h"
@@ -435,11 +438,19 @@ struct ArenaEntry {
     u32 mSize;
 };
 struct ArenaA {
+    ArenaA() {
+        mCount = 0;
+        mNext = 0xA04000;
+    }
     ArenaEntry mEntries[256];
     u32 mCount;
     u32 mNext;
 };
 struct ArenaB {
+    ArenaB() {
+        mCount = 0;
+        mNext = 0xD14000;
+    }
     ArenaEntry mEntries[192];
     u32 mCount;
     u32 mNext;
