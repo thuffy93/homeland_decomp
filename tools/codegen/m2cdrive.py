@@ -159,6 +159,7 @@ def m2c(asm, fn):
 
 def norm_type(t):
     t = re.sub(r'\w+(?:::\w+)+', 'void', t.strip())
+    t = re.sub(r'\b(?:struct|union|enum)\s+', '', t)
     words = re.findall(r'[A-Za-z_]\w*', t)
     for w in words:
         if w not in KNOWN_TYPES:
@@ -213,9 +214,10 @@ def transform(text, mod):
         m = re.match(r'^(?:extern )?(.+?)\b(\w+)\((.*)\);$', l)
         if m:
             protos[m.group(2)] = (m.group(1), m.group(3))
-        m = re.match(r'^(?:static )?extern (.+?)\s*\b(\w+)(\[[^\]]*\])?;$', l)
+        m = re.match(r'^(?:static |extern |static extern )([^()]+?)\s*\b(\w+)(\[[^\]]*\])?;$', l)
         if m:
-            datas[m.group(2)] = (m.group(1), bool(m.group(3)))
+            t_ = 's32*' if m.group(1).strip() == 'M2C_UNK' else m.group(1)
+            datas[m.group(2)] = (t_, bool(m.group(3)))
         i += 1
     if i >= len(lines):
         raise Fail('no body')
