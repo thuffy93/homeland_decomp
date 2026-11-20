@@ -1,7 +1,7 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: in progress. 63 of 71 functions written, 49 match. Close (98-100%:
+// NONMATCHING: in progress. 65 of 71 functions written, 51 match. Close (98-100%:
 // GetJoint, JointPosition, Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
 // constructors; ~90%: ScaledSize, PoseOffset, HeadPosition, and the block
 // pool's Free and Alloc).
@@ -365,7 +365,14 @@ void AppearanceCCreature::SetVisible(u8 on) {
 
 // --- A third batch. ---
 
+// A model as main.dol loads it: its size at 0x10.
+struct LoadedModel {
+    u8 unk0[0x10];
+    u32 mSize;
+};
+
 extern "C" {
+void* fn_80036B6C(u32 key, int arg, void* buffer, int size, int align, int flag); // loads into a buffer (main.dol)
 void* __nw__FUli(unsigned long size, int heap); // operator new(size, heap) (main.dol)
 void* fn_800182A8(int heap, u32 size);          // allocates from a heap (main.dol)
 void fn_80036DA8(u32 key);                      // (main.dol)
@@ -388,6 +395,29 @@ struct KeyHeap {
         }
         mCount = 0;
         mBase = this;
+    }
+    // Loads a model once per key into the free space.
+    void Load(u32 key, SerLoader* loader, u32 max) {
+        for (u32 i = 0; i < mCount; i++) {
+            if (mKeys[i] == key) {
+                return;
+            }
+        }
+        if (mCount >= max) {
+            while (true) {
+            }
+        }
+        LoadedModel* model =
+            (LoadedModel*)fn_80036B6C(key, (int)loader, mBase, N - ((u8*)mBase - (u8*)this), 4, 1);
+        if (!model) {
+            while (true) {
+            }
+        }
+        if (model == mBase) {
+            mKeys[mCount] = key;
+            mBase = (u8*)mBase + model->mSize;
+            mCount++;
+        }
     }
 
     u8 mData[N];
@@ -687,7 +717,59 @@ void StoreArenaB(u32 key, void* data, u32 size) {
     }
 }
 
-void LoadModelPack(void* pack, u32 size, int mode); // fn_3_90B48 (placeholder)
+// --- An eighth batch. ---
+
+// Reads from a block of memory (SerLoaderLinear.cpp).
+class SerLoaderLinear : public SerLoaderBuffered {
+public:
+    SerLoaderLinear(void* data, u32 size) : SerLoaderBuffered(size, 0) {
+        mData = (u8*)data;
+        mBuffer = (u8*)data;
+    }
+    virtual ~SerLoaderLinear() {}
+    virtual u32 Tell();
+
+    /* 0x14 */ u8* mData;
+};
+
+// Loads a model into one of the key heaps.
+void LoadIntoHeap(u32 key, SerLoader* loader, int which) {
+    switch (which) {
+    case 0:
+        gModelHeapA->Load(key, loader, 16);
+        break;
+    case 1:
+        gModelHeapB->Load(key, loader, 12);
+        break;
+    }
+}
+
+// A pack of models: a count, then count + 1 offsets. The first model goes
+// into a key heap, the rest to ARAM.
+void LoadModelPack(void* pack, u32 size, int mode) {
+    u32 count = *(u32*)pack;
+    u32* offsets = (u32*)pack + 1;
+    for (u32 i = 0; i < count; i++) {
+        u32 start = offsets[i];
+        u32 length = offsets[i + 1] - start;
+        u8* data = (u8*)pack + start;
+        u32 key = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
+        if (i == 0) {
+            SerLoaderLinear loader(data, length);
+            LoadIntoHeap(key, &loader, mode);
+        } else {
+            switch (mode) {
+            case 0:
+                StoreArenaA(key, data, length);
+                break;
+            case 1:
+                StoreArenaB(key, data, length);
+                break;
+            }
+        }
+    }
+}
+
 
 // Reads a model pack file into the buffer and loads it.
 void LoadModelPackFile(int a, int b, void* buffer) {
