@@ -1,9 +1,10 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: in progress. 52 of 71 functions written, 42 match. Close: Scale,
-// IsState4C, ScaledSize, SyncModel, PoseOffset, HeadPosition, and the block
-// pool's constructors, Free and Alloc.
+// NONMATCHING: in progress. 57 of 71 functions written, 45 match (98-100%:
+// Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
+// constructors; ~90%: ScaledSize, PoseOffset, HeadPosition, and the block
+// pool's Free and Alloc).
 #include "game/CCreature.h"
 #include "game/BitArray.h"
 #include "game/Effect.h"
@@ -379,16 +380,22 @@ struct KeyHeap {
     u32 mKeys[K];
 };
 
-// Two small arenas whose addresses are reset each frame.
-struct ArenaA {
-    u8 mData[0xC00];
-    u32 mUsed;
+// Where model data was copied to ARAM: up to 256 (and 192) entries, and
+// the next free ARAM address.
+struct ArenaEntry {
+    u32 mKey;
     u32 mAddr;
+    u32 mSize;
+};
+struct ArenaA {
+    ArenaEntry mEntries[256];
+    u32 mCount;
+    u32 mNext;
 };
 struct ArenaB {
-    u8 mData[0x900];
-    u32 mUsed;
-    u32 mAddr;
+    ArenaEntry mEntries[192];
+    u32 mCount;
+    u32 mNext;
 };
 extern ArenaA gArenaA;
 extern ArenaB gArenaB;
@@ -461,13 +468,13 @@ void AppearanceCCreature::SyncModel() {
 }
 
 void ResetArenaA() {
-    gArenaA.mUsed = 0;
-    gArenaA.mAddr = 0xA04000;
+    gArenaA.mCount = 0;
+    gArenaA.mNext = 0xA04000;
 }
 
 void ResetArenaB() {
-    gArenaB.mUsed = 0;
-    gArenaB.mAddr = 0xD14000;
+    gArenaB.mCount = 0;
+    gArenaB.mNext = 0xD14000;
 }
 
 // The model's vertical offset for some kind and pose pairs.
@@ -507,6 +514,170 @@ u8 AppearanceCCreature::HeadPosition(Vec3* out) {
         return 1;
     }
     return GetJoint(out, 5);
+}
+
+// --- A fourth batch. ---
+
+extern "C" {
+void fn_80037360(void* anim);  // frees an animation (main.dol)
+void fn_3_9EE00(void* object); // (unk_09ECDC)
+void fn_80018378(void* p);     // frees from a heap (main.dol)
+void* memcpy(void* dst, const void* src, unsigned long n);
+u32 fn_80023394(int a, int b); // reads a file (main.dol)
+}
+class AMemManager {
+public:
+    static u8 Store(void* src, u32 aramAddr, u32 size);
+};
+
+AppearanceCCreature::~AppearanceCCreature() {
+    if (!gModelCache) {
+        while (true) {
+        }
+    }
+    if (mBC78) {
+        fn_800370C8(mBC78);
+        mBC78 = 0;
+    }
+    if (mSkeleton) {
+        fn_800370C8((TFHModelSubstance*)mSkeleton);
+        mSkeleton = 0;
+    }
+    if (mAnim) {
+        fn_80037360(mAnim);
+        mAnim = 0;
+    }
+    if (mBC24) {
+        gModelCache->Free(mBC24);
+        mBC24 = 0;
+    }
+    if (mBC2C) {
+        fn_800370C8((TFHModelSubstance*)mBC2C);
+        mBC2C = 0;
+    }
+    if (mBC30) {
+        fn_80037360(mBC30);
+        mBC30 = 0;
+    }
+    if (mBC34) {
+        fn_800370C8((TFHModelSubstance*)mBC34);
+        mBC34 = 0;
+    }
+    if (mBC80) {
+        fn_3_9EE00(mBC80);
+        mBC80 = 0;
+    }
+    if (mBC38) {
+        fn_800370C8((TFHModelSubstance*)mBC38);
+        mBC38 = 0;
+    }
+    if (mBC3C) {
+        fn_80037360(mBC3C);
+        mBC3C = 0;
+    }
+}
+
+void AppearanceCCreature::ResetAll() {
+    u32 i;
+    KeyHeap<0x1A4000, 22>* heapA = gModelHeapA;
+    for (i = 0; i < heapA->mCount; i++) {
+        fn_80036DA8(heapA->mKeys[i]);
+    }
+    heapA->mCount = 0;
+    heapA->mBase = heapA;
+    KeyHeap<0x13B000, 14>* heapB = gModelHeapB;
+    for (i = 0; i < heapB->mCount; i++) {
+        fn_80036DA8(heapB->mKeys[i]);
+    }
+    heapB->mCount = 0;
+    heapB->mBase = heapB;
+    ResetArenaA();
+    ResetArenaB();
+}
+
+// Copies model data to ARAM once per key.
+void StoreArenaA(u32 key, void* data, u32 size) {
+    for (u32 i = 0; i < gArenaA.mCount; i++) {
+        if (key == gArenaA.mEntries[i].mKey) {
+            return;
+        }
+    }
+    if (gArenaA.mCount >= 256) {
+        while (true) {
+        }
+    }
+    u32 aligned = (size + 31) & ~31;
+    if (gArenaA.mNext - 0xA04000 + aligned > 0x310000) {
+        return;
+    }
+    void* copy = 0;
+    if ((u32)data & 0x1F) {
+        copy = fn_800182A8(4, aligned);
+        if (!copy) {
+            while (true) {
+            }
+        }
+        memcpy(copy, data, aligned);
+        data = copy;
+    }
+    if (!AMemManager::Store(data, gArenaA.mNext, aligned)) {
+        while (true) {
+        }
+    }
+    gArenaA.mEntries[gArenaA.mCount].mKey = key;
+    gArenaA.mEntries[gArenaA.mCount].mAddr = gArenaA.mNext;
+    gArenaA.mEntries[gArenaA.mCount].mSize = aligned;
+    gArenaA.mCount++;
+    gArenaA.mNext += aligned;
+    if (copy) {
+        fn_80018378(copy);
+    }
+}
+
+void StoreArenaB(u32 key, void* data, u32 size) {
+    for (u32 i = 0; i < gArenaB.mCount; i++) {
+        if (key == gArenaB.mEntries[i].mKey) {
+            return;
+        }
+    }
+    if (gArenaB.mCount >= 192) {
+        while (true) {
+        }
+    }
+    u32 aligned = (size + 31) & ~31;
+    if (gArenaB.mNext - 0xD14000 + aligned > 0x24C000) {
+        return;
+    }
+    void* copy = 0;
+    if ((u32)data & 0x1F) {
+        copy = fn_800182A8(4, aligned);
+        if (!copy) {
+            while (true) {
+            }
+        }
+        memcpy(copy, data, aligned);
+        data = copy;
+    }
+    if (!AMemManager::Store(data, gArenaB.mNext, aligned)) {
+        while (true) {
+        }
+    }
+    gArenaB.mEntries[gArenaB.mCount].mKey = key;
+    gArenaB.mEntries[gArenaB.mCount].mAddr = gArenaB.mNext;
+    gArenaB.mEntries[gArenaB.mCount].mSize = aligned;
+    gArenaB.mCount++;
+    gArenaB.mNext += aligned;
+    if (copy) {
+        fn_80018378(copy);
+    }
+}
+
+void LoadModelPack(void* pack, u32 size, int mode); // fn_3_90B48 (placeholder)
+
+// Reads a model pack file into the buffer and loads it.
+void LoadModelPackFile(int a, int b, void* buffer) {
+    LoadModelPack(buffer, fn_80023394(a, b), 0);
+    fn_80018378(buffer);
 }
 
 // --- The model block cache (the end of this unit). Placeholder names. ---

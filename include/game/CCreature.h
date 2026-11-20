@@ -132,6 +132,7 @@ public:
     void SetShadow(u8 on);
     void UpdateField();
     static void InitHeaps();
+    static void ResetAll(); // fn_3_907AC (placeholder)
     void StartAnim(int anim, int speed, int arg); // fn_3_8E47C (placeholder)
     f32 PoseOffset();
     u8 HeadPosition(Vec3* out);
@@ -182,11 +183,11 @@ public:
     /* 0xBC6F */ u8 mBC6F;
     /* 0xBC70 */ int mMode; // 2: no attached models
     /* 0xBC74 */ u8 unkBC74[4];
-    /* 0xBC78 */ int mBC78;
+    /* 0xBC78 */ class TFHModelSubstance* mBC78;
     /* 0xBC7C */ u8 unkBC7C;
     /* 0xBC7D */ s8 mShadowOn; // cleared while a field feat plays (placeholder)
     /* 0xBC7E */ s16 mBC7E;
-    /* 0xBC80 */ int mBC80;
+    /* 0xBC80 */ void* mBC80;
     /* 0xBC84 */ f32 mShieldTurn;  // placeholder
     /* 0xBC88 */ f32 mShieldGlow;  // placeholder
     /* 0xBC8C */ f32 mShieldFade;  // placeholder
