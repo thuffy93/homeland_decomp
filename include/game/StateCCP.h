@@ -382,14 +382,15 @@ public:
     /* 0x6F0 */ struct PlayerBag* mBag;
     /* 0x6F4 */ class CMoneyItem* mMoney;
     /* 0x6F8 */ u8 unk6F8[2];
-    /* 0x6FA */ u8 mBindersDown; // set while no binder holding the player is alive
+    /* 0x6FA */ s8 mBindersDown; // the bind ring was closed: it reopens on a button
     /* 0x6FB */ u8 m6FB;
-    /* 0x6FC */ u8 mTimeoutShown; // the time-out message is open
-    /* 0x6FD */ u8 mTimeoutClosed;
+    /* 0x6FC */ s8 mTimeoutShown; // the time-out message is open
+    /* 0x6FD */ s8 mTimeoutClosed;
     /* 0x6FE */ u8 unk6FE[0x12];
     /* 0x710 */ int m710;
-    /* 0x714 */ u8 unk714[4];
-    /* 0x718 */ int m718;
+    /* 0x714 */ u16 m714; // the picked item's index
+    /* 0x716 */ u8 unk716[2];
+    /* 0x718 */ class MyBackpackObserver* mBagObserver; // told when the backpack changes
     /* 0x71C */ s16 mLevelUpTimer; // frames until the level-up window opens
     /* 0x71E */ u8 mLevelFrom;
     /* 0x71F */ u8 mLevelTo;

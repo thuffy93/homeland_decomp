@@ -8,6 +8,8 @@
 #include "game/NetMsg.h"
 #include "game/Camera.h"
 #include "game/StateCC.h"
+#include "game/MenuBackpack.h"
+#include "game/MenuTechnique.h"
 extern "C" char* strcpy(char* dst, const char* src);
 
 extern "C" {
@@ -54,12 +56,6 @@ public:
     CBackpack(u16 netId, int id);
 };
 
-// A point on the screen (placeholder).
-struct ScreenPoint {
-    ScreenPoint(s16 x, s16 y) : x(x), y(y) {}
-    s16 x, y;
-};
-
 // A pool of 0x504 bytes (placeholder).
 struct Pool504 {
     Pool504() : mUsed(0) {}
@@ -67,8 +63,8 @@ struct Pool504 {
     int mUsed;
 };
 
-static ScreenPoint sCenter(320, 160);
-static ScreenPoint sCenter2(320, 160);
+static MenuPoint sCenter(320, 160);  // where item menus open
+static MenuPoint sCenter2(320, 160);
 static Pool504 sPool;
 static u8 sPoolEnd[4];
 
@@ -117,7 +113,7 @@ CMyPlayer::CMyPlayer(int id, int a, int b, int c, int d, int e, s16 f, u8 level,
     mMenu724 = fn_80015538(3);
     mLevelUpTimer = 0;
     mLevelUp = 0;
-    m718 = 0;
+    mBagObserver = 0;
     m77C = 0;
     m780 = 0;
     m782 = 0;
@@ -702,20 +698,13 @@ extern "C" Item* fn_3_2CFE4(CMyPlayer* p, CEquipment* item) {
     return off;
 }
 
-// The window refreshed with the backpack (placeholder).
-struct BagWindow {
-    virtual void V8();
-    virtual void Refresh();
-};
-
 // CBackpack.cpp.
-extern "C" void fn_3_5BA98(void* bag); // (placeholder)
+extern "C" void fn_3_5BA98(Backpack* bag); // (placeholder)
 
 extern "C" void fn_3_2D080(CMyPlayer* p) {
-    fn_3_5BA98(p->mBag);
-    BagWindow* w = (BagWindow*)p->m718;
-    if (w) {
-        w->Refresh();
+    fn_3_5BA98((Backpack*)p->mBag);
+    if (p->mBagObserver) {
+        p->mBagObserver->OnChanged();
     }
 }
 
@@ -837,14 +826,12 @@ void fn_3_2D7D0(const u16* text);
 void fn_3_2D8A8(int result);
 }
 
-static u8 sTalkIcon[4] = {0}; // the balloon shown while typing (placeholder)
-
 // Opens the keyboard for a chat line.
 void CControllablePlayer::StartTalk() {
     fn_8001BCF4(20, mPad.mPort, (void (*)())fn_3_2D7D0, (void (*)())fn_3_2D8A8, 0, 0, -1, 3);
     Balloon* b = GetBalloon();
     ((NameLabel*)b)->SetText(GetName());
-    b->Set(sTalkIcon);
+    b->Set("");
     b->unk104 = 1;
     b->unk100 = 0;
     u16 id = mId;
@@ -953,4 +940,450 @@ extern "C" u8 fn_3_2D8F8(CMyPlayer* p) {
         return ((u8*)p->mStates.Get())[7];
     }
     return 0;
+}
+
+void CMyPlayer::V108() {
+    CControllablePlayer::V108();
+    if (unk72D) {
+        fn_3_9E374(&unk72C);
+    }
+}
+
+// The current game mode (ModeManager.cpp).
+struct ModeHeader {
+    /* 0x0 */ int mId;
+};
+extern ModeHeader* gCurrentMode;
+extern "C" void fn_3_5E74C(ModeHeader* mode); // (placeholder)
+
+// Leaves the mode after the time-out message.
+extern "C" void fn_3_2D98C() {
+    ModeHeader* mode = gCurrentMode->mId == 11 ? gCurrentMode : 0;
+    if (!mode) {
+        while (true) {
+        }
+    }
+    fn_3_5E74C(mode);
+}
+
+extern "C" {
+void fn_3_30580(CMyPlayer* p);
+void fn_3_302BC(CMyPlayer* p);
+}
+
+void CMyPlayer::VDC() {
+    if (mTimeoutShown) {
+        if (mTimeoutClosed) {
+            fn_3_2D98C();
+        }
+    } else {
+        fn_3_2C3BC(this);
+        CControllablePlayer::VDC();
+        fn_3_2C22C(this);
+        mMoney->Tick();
+    }
+    fn_3_30580(this);
+    fn_3_302BC(this);
+}
+
+void CMyPlayer::StartWalk() {}
+
+// A gate on the field (placeholder).
+struct FieldGate {
+    /* 0x0 */ u8 unk0[4];
+    /* 0x4 */ int mKind; // 1, 2: wait for the host
+};
+
+extern "C" {
+u16 fn_3_16394(CameraField* field, const Vec2* from, const Vec2* to, u8 a, f32 radius, f32 speed, f32* angle,
+               void* out); // the first gate crossed (placeholder)
+u16 fn_3_163D0(CameraField* field, u16 gate, const Vec2* from, const Vec2* to, u8 a, f32 radius, f32 speed,
+               f32* angle, void* out); // the next gate crossed (placeholder)
+}
+
+static inline FieldGate* GatesOf(CameraField* field) {
+    return *(FieldGate**)((u8*)field + 0x170);
+}
+
+// Walks, warping through the gates crossed on the way.
+void CMyPlayer::Walk(const Vec2* from, const Vec2* to, u8 a) {
+    if (mTurning || V74()) {
+        return;
+    }
+    CameraField* field = gCamera.GetField();
+    if (!field) {
+        return;
+    }
+    f32 angle;
+    u16 gate = fn_3_16394(field, from, to, a, mRadius, WalkSpeed(0), &angle, (u8*)this + 0x700);
+    while (gate != 0xFFFF) {
+        int kind = GatesOf(field)[gate].mKind;
+        u8 wait = 1;
+        if (!((u32)(kind - 1) <= 1)) {
+            wait = 0;
+        }
+        fn_3_2C880(this, gate, kind, wait, angle);
+        gate = fn_3_163D0(field, gate, from, to, a, mRadius, WalkSpeed(0), &angle, (u8*)this + 0x700);
+    }
+}
+
+f32 CreatureDistance(CCreature* a, CCreature* b); // (placeholder)
+
+void CMyPlayer::VE8(CCreature* monster) {
+    CPlayer::VE8(monster);
+    CameraFollow* f = &gCamera.mFollow;
+    if (((u8*)&gCamera)[0x1B4] && CreatureDistance(this, monster) >= 8.0f) {
+        u8 keep = 0;
+        if (unk72D && unk730 >= 4) {
+            keep = 1;
+        }
+        if (!keep) {
+            f->ResetDistance();
+        }
+    }
+}
+
+void CMyPlayer::VEC(CCreature* monster) {
+    CPlayer::VEC(monster);
+}
+
+extern "C" int sprintf(char* out, const char* format, ...);
+extern const char* const lbl_3_rodata_26914; // "%s was defeated" (placeholder)
+
+// Defeated: says so (unless hidden) before the base class handles it.
+void CMyPlayer::VA8() {
+    if (!(unk48 & 2)) {
+        char text[0x80];
+        sprintf(text, lbl_3_rodata_26914, GetName());
+        fn_8000C728(lbl_804D6FB8, text, 1);
+    }
+    CControllablePlayer::VA8();
+    fn_3_83E94();
+}
+
+void CMyPlayer::VAC() {
+    CControllablePlayer::VAC();
+    fn_3_83E94();
+}
+
+// An entry of a ring menu (as Menu.h's MenuItemRing, which this unit can't include).
+class MenuItemRing {
+public:
+    MenuItemRing() : m0(0) {}
+
+    /* 0x0 */ int m0;
+
+    virtual const char* GetLabel(void* user) = 0;
+    virtual void Update(void* user, Menu* menu) {}
+    virtual int IsEnabled(void* user) { return 1; }
+    virtual int Run(void* user, Menu* menu) = 0;
+    virtual const char* GetHelp(void* user) { return 0; }
+};
+class CControllablePlayer::BmiRingAttack : public MenuItemRing {
+public:
+    BmiRingAttack();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+    virtual const char* GetHelp(void* user);
+};
+class CControllablePlayer::BmiRingDefense : public MenuItemRing {
+public:
+    BmiRingDefense();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+class CControllablePlayer::BmiRingEscape : public MenuItemRing {
+public:
+    BmiRingEscape();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+
+// A ring menu's layout and the menu (main.dol Menu.h).
+struct MenuLayout {
+    /* 0x00 */ void* mItems[8];
+    /* 0x20 */ void* mCallback;
+    /* 0x24 */ f32 mRadius;
+};
+class MenuRing : public Menu {
+public:
+    MenuRing(const MenuPoint& center, void* user, MenuStack* stack, MenuLayout* layout, int dir, u8 flag,
+             const MenuPoint& offset, const char* caption);
+    void Lock();
+};
+
+// Menu window frame parts (AmiRingSingleCS.cpp).
+struct MenuPart {
+    u32 unk0;
+    u32 unk4;
+};
+extern MenuPart gMenuPartA, gMenuPartB, gMenuPartC, gMenuPartD, gMenuPartE, gMenuPartF, gMenuPartG;
+extern u8 lbl_3_bss_45FBC[]; // the main ring's top item (placeholder)
+
+extern "C" int fn_3_2DEB0(CMyPlayer* p);
+
+static CControllablePlayer::BmiRingAttack sRingAttack;
+static CControllablePlayer::BmiRingDefense sRingDefense;
+static CControllablePlayer::BmiRingEscape sRingEscape;
+
+static MenuLayout sMainLayout = {
+    {0, lbl_3_bss_45FBC, &gMenuPartB, &gMenuPartD, 0, &gMenuPartA, &gMenuPartC, &gMenuPartE},
+    0,
+    96.0f,
+};
+static MenuLayout sBindLayout = {
+    {&sRingEscape, &sRingDefense, &gMenuPartB, &gMenuPartD, &sRingAttack, &gMenuPartA, &gMenuPartC, &gMenuPartE},
+    fn_3_2DEB0,
+    96.0f,
+};
+
+Menu* CMyPlayer::OpenMainMenu() {
+    return new MenuRing(MenuPoint(320, 240), this, (MenuStack*)mMenu, &sMainLayout, 4, 1, MenuPoint(0, 0), "");
+}
+
+extern "C" int lbl_804D7628; // (main.dol)
+
+// The bind ring; once closed, it waits for the button.
+Menu* CMyPlayer::V128() {
+    if (lbl_804D7628 == 1) {
+        return 0;
+    }
+    if (mBindersDown && !PadConfirmHeld(&mPad)) {
+        return 0;
+    }
+    MenuRing* menu =
+        new MenuRing(MenuPoint(320, 240), this, (MenuStack*)mMenu, &sBindLayout, 4, 1, MenuPoint(0, 0), "");
+    fn_80029D18(20);
+    menu->Lock();
+    *(u16*)((u8*)menu->mFrame + 0x6C) = 0x7E;
+    *(u16*)((u8*)menu->mFrame + 0x6E) = 0x186;
+    *((u8*)menu->mFrame + 3) = 3;
+    mBindersDown = 0;
+    return menu;
+}
+
+extern "C" int fn_3_2DEB0(CMyPlayer* p) {
+    p->mBindersDown = 1;
+    return 1;
+}
+
+static const MenuGrid sBagGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
+
+// Opens the backpack.
+extern "C" void fn_3_2DEC0(CMyPlayer* p) {
+    MenuGrid grid = sBagGrid;
+    grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
+    new MenuBackpack(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mMenu, &grid);
+}
+
+class StateCCPMenuJintoriStatus : public ActionStateCCP {
+public:
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+
+    /* 0x4 */ CControllablePlayer* mOwner;
+};
+
+struct ItemChoice {
+    /* 0x0 */ u8 unk0[4];
+    /* 0x4 */ int mChoice;
+};
+
+extern "C" {
+void fn_3_2F524(CMyPlayer* p, CItem* item);
+void fn_3_2E660(CMyPlayer* p, int choice, CItem* item);
+}
+
+// Uses an item picked from the backpack.
+extern "C" int fn_3_2DF48(CMyPlayer* p, const ItemChoice* choice, CItem* item) {
+    if (item->mId == 0xA3) {
+        ChangeState(p, new (p) StateCCPMenuJintoriStatus);
+        return 0;
+    }
+    if (item->mId == 0x91) {
+        fn_3_2F524(p, item);
+        return 0;
+    }
+    fn_3_2E660(p, choice->mChoice, item);
+    return 0;
+}
+
+// The god technique chase menu's strategy (MenuGodTechChase.cpp).
+class MenuGodTechChaseStrategy {
+public:
+    u16 SelectedId() const;
+};
+
+extern "C" int fn_3_2DFE8(CMyPlayer* p, Menu* menu) {
+    u16 id = p->mId;
+    u16 selected = ((MenuGodTechChaseStrategy*)((u8*)menu + 0x14))->SelectedId();
+    if (NetMsgBegin(0x12D)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteU16(selected);
+        NetMsgEnd();
+    }
+    return 1;
+}
+
+extern MenuLayout lbl_3_data_847C; // (placeholder)
+
+extern "C" Menu* fn_3_2E050(CMyPlayer* p) {
+    return new MenuRing(MenuPoint(320, 240), p, (MenuStack*)p->mMenu, &lbl_3_data_847C, 6, 1, MenuPoint(0, 0), "");
+}
+
+extern "C" void* fn_3_6BEB0(void* menu, CMyPlayer* p, void* stack); // a menu's constructor (placeholder)
+
+Menu* CMyPlayer::V11C() {
+    void* menu = fn_80013694(0x38);
+    if (menu) {
+        menu = fn_3_6BEB0(menu, this, mMenu);
+    }
+    return (Menu*)menu;
+}
+
+// An entry of the technique spiral: a technique.
+class TechRingItem : public MenuItemRing {
+public:
+    TechRingItem() {}
+    virtual const char* GetLabel(void* user);
+    virtual void Update(void* user, Menu* menu);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+    virtual const char* GetHelp(void* user);
+};
+
+// The technique spiral's description (placeholder names).
+struct SpiralDesc {
+    /* 0x0 */ int mCount;
+    /* 0x4 */ TechRingItem** mItems;
+    /* 0x8 */ int (*mCallback)(CMyPlayer* p, Menu* menu);
+};
+
+// The technique spiral (main.dol).
+class MenuSpiral : public Menu {
+public:
+    MenuSpiral(const void* center, void* user, MenuStack* stack, void* desc, int sel, int offset);
+};
+
+extern "C" s8 lbl_804D6DFF; // (main.dol)
+extern "C" int fn_3_2E2C0(CMyPlayer* p, Menu* menu);
+static TechRingItem* sTechPtrs[40];
+static SpiralDesc sSpiral = {0, sTechPtrs, fn_3_2E2C0};
+
+// Opens the technique spiral at the last technique used.
+Menu* CMyPlayer::V120() {
+    static TechRingItem sItems[40];
+    TechniqueArray* techs = (TechniqueArray*)((u8*)this + 0x480);
+    techs->Sort();
+    sSpiral.mCount = techs->mCount;
+    if ((u32)sSpiral.mCount >= 40) {
+        while (true) {
+        }
+    }
+    int sel = 0;
+    for (int i = 0; i < sSpiral.mCount; i++) {
+        if (i < 0 || i >= techs->mCount) {
+            while (true) {
+            }
+        }
+        sItems[i].m0 = techs->mIds[i];
+        sTechPtrs[i] = &sItems[i];
+        if (techs->mIds[i] == m4BC) {
+            sel = i;
+        }
+    }
+    if (!lbl_804D6DFF) {
+        sel = 0;
+    }
+    MenuPoint center(320, 0x130);
+    MenuPoint offset(0x5E, 0x186);
+    Menu* menu = new MenuSpiral(&center, this, (MenuStack*)mMenu, &sSpiral, sel, (int)&offset);
+    mBindersDown = 0;
+    return menu;
+}
+
+// The spiral's choice: remembered for the next time.
+extern "C" int fn_3_2E2C0(CMyPlayer* p, Menu* menu) {
+    MenuFrame* f = menu->mFrame;
+    p->m4BC = ((TechRingItem**)*(void**)((u8*)f + 0x48))[*(int*)((u8*)f + 0x58)]->m0;
+    return 1;
+}
+
+extern MenuLayout lbl_3_data_84B0; // (placeholder)
+
+extern "C" Menu* fn_3_2E2E4(CMyPlayer* p) {
+    return new MenuRing(sCenter, p, (MenuStack*)p->mMenu, &lbl_3_data_84B0, 4, 1, MenuPoint(0, 0), "");
+}
+
+// The button shortcuts (the ring items, by button mask).
+static MenuItemRing* const sShortcuts[7] = {
+    (MenuItemRing*)&gMenuPartB, (MenuItemRing*)&gMenuPartD, (MenuItemRing*)&gMenuPartF,
+    (MenuItemRing*)&gMenuPartA, (MenuItemRing*)&gMenuPartC, (MenuItemRing*)&gMenuPartE,
+    (MenuItemRing*)lbl_3_bss_45FBC,
+};
+
+extern "C" {
+CCreature* fn_3_84CF4(const int* cls, CControllablePlayer* player); // the default target
+u8 fn_3_69F90();                                                    // (placeholder)
+}
+
+static inline int TechniqueClassOf(int id) {
+    int cls = GetTechnique(id).mClass;
+    if (cls >= 0x1F) {
+        while (true) {
+        }
+    }
+    return cls;
+}
+
+// Runs a shortcut whose button is pressed.
+u8 CMyPlayer::IsActing() {
+    for (u32 i = 0; i < 7; i++) {
+        MenuItemRing* item = sShortcuts[i];
+        u32 mask = item->m0;
+        if (PadButtonsHeld(&mPad, mask) && strlen(item->GetLabel(this)) && item->IsEnabled(this)) {
+            CancelInput();
+            SetControl(0, 0, 0, 0);
+            fn_80029D18(20);
+            item->Run(this, 0);
+            return 1;
+        }
+    }
+    if (((PadGetStatus(&mPad)->mButtons >> 10) & 1) && mTechs.IndexOf(0xE2) >= 0 &&
+        ((CTechniqueUser*)this)->CanUseTechnique(0xE2)) {
+        CancelInput();
+        SetControl(0, 0, 0, 0);
+        int cls = TechniqueClassOf(0xE2);
+        f32 facing = mFacing;
+        CCreature* target = fn_3_84CF4(&cls, this);
+        UseTechnique(0xE2, &cls, target, *(int*)&facing);
+        return 1;
+    }
+    if (((PadGetStatus(&mPad)->mButtons >> 12) & 1) && fn_3_69F90()) {
+        CancelInput();
+        SetControl(0, 0, 0, 0);
+        fn_80029D18(20);
+        return 1;
+    }
+    return 0;
+}
+
+extern "C" Menu* fn_3_6A6C0(void* menu, const MenuPoint* pos, CMyPlayer* p, int choice, int kind); // (placeholder)
+
+// The item menu for a picked item (kind 2 for unusable equipment).
+extern "C" void fn_3_2E660(CMyPlayer* p, int choice, CItem* item) {
+    p->m714 = item->mIndex;
+    int kind = 4;
+    if (item->mKind == 4 && !item->IsFlag0()) {
+        kind = 2;
+    }
+    void* menu = fn_80013694(0x14);
+    if (menu) {
+        fn_3_6A6C0(menu, &sCenter, p, choice, kind);
+    }
 }
