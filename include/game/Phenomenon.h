@@ -122,6 +122,15 @@ public:
     PHENOMENON_DECLARE();
 };
 
+// Makes a copy of the target (PhenomenonDoppelganger.cpp). Placeholder names.
+class PhenomenonDoppelganger : public Phenomenon {
+public:
+    PhenomenonDoppelganger(s16 kind, s16 power); // fn_2_D9360
+    PHENOMENON_DECLARE();
+    /* 0x10 */ s16 mKind10;
+    /* 0x12 */ s16 mPower12;
+};
+
 class PhenomenonRevealForce : public Phenomenon {
 public:
     PhenomenonRevealForce();
