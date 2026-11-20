@@ -176,8 +176,13 @@ u8 CSubPlayer::IsActing() {
     return 0;
 }
 
-// Vanishes (a packet handler; CSocketPS.cpp).
-extern "C" void fn_3_377B4(CSubPlayer* player) {
+// Vanishes (a packet handler; CSocketPS.cpp calls it by address).
+#ifdef MODULE_ALONE
+#define SubPlayerVanish fn_2_527A8
+#else
+#define SubPlayerVanish fn_3_377B4
+#endif
+extern "C" void SubPlayerVanish(CSubPlayer* player) {
     player->mActive49 = 0;
     player->m4B = 1;
     player->ChangeMotion(new (player) MotionStateCCVanish);
