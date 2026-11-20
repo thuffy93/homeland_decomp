@@ -8,12 +8,16 @@
 #include "game/main/CellArray.h"
 #include "game/common.h"
 #include "game/Effect.h"
+#include "game/StateCCP.h"
+#include "game/NetMsg.h"
 
 // A field of the creature by offset (for the fields not yet named).
 #define CF(T, off) (*(T*)((u8*)this + (off)))
 #define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
 
 extern "C" {
+void fn_3_3A1F4(CreatureReaction* r, int condition);
+void fn_3_3A23C(CreatureReaction* r, int kind);
 extern u8 lbl_3_data_1B2B0[];  // Creature's vtable (Creature.cpp)
 void fn_3_85308(CCreature* c, int type, int a, int b, const f32* facing); // Creature's init
 void fn_3_3A19C(void* reaction, CCreature* owner); // a reaction's init
@@ -425,4 +429,234 @@ void CCreature::V0C(s8 a) {
     m20 = a;
     mConditionMax = GetMaxHp();
     mPowerMax33A = GetMaxPower();
+}
+
+// Per frame: the shown level catches up after its delay.
+extern "C" void fn_3_1FFE4(CCreature* c) {
+    if (PF(c, s16, 0x348) <= 0) {
+        if (c->mLevel == PF(c, u8, 0x346)) {
+            return;
+        }
+        c->mConditionMax = c->GetMaxHp();
+        c->mPowerMax33A = c->GetMaxPower();
+        c->V98(PF(c, u8, 0x346), c->mLevel);
+        PF(c, u8, 0x346) = c->mLevel;
+    }
+    if (PF(c, s16, 0x348) > 0) {
+        PF(c, s16, 0x348)--;
+    }
+}
+
+extern CCreature* gLocalPlayer;
+u8 CanSeeHidden(CCreature* c);
+extern "C" {
+u8 fn_3_875F4(CCreature* c, CCreature* viewer); // sees through its invisibility (placeholder)
+u8 fn_3_9E3FC(void* view, CCreature* c);         // in the local player's view (placeholder)
+u8 fn_3_20210(CCreature* c);
+}
+
+static inline u8 IsLocalPlayer(CCreature* c) {
+    u8 local = 0;
+    if (c->mType == 0x4011 || c->mType == 0x4012) {
+        local = 1;
+    }
+    return local;
+}
+
+// Whether the creature is drawn: not hidden, in view, and (unless the
+// local player sees hidden things) not invisible or blinking off.
+u8 IsDrawn(CCreature* c) {
+    if (!c->FieldCheckB()) {
+        return 0;
+    }
+    if (!c->FieldCheckA()) {
+        return 0;
+    }
+    if (!fn_3_20210(c)) {
+        return 0;
+    }
+    CCreature* me = gLocalPlayer;
+    if (!CanSeeHidden(me)) {
+        if (!IsLocalPlayer(c) && PF(c, u8, 0x307) == 5 && !fn_3_875F4(c, me)) {
+            return 0;
+        }
+        u8 blink = PF(c, u8, 0x387);
+        if (blink != 0) {
+            u8 n = blink - 1;
+            if (n < 9) {
+                if (n % 3 == 0) {
+                    return 0;
+                }
+            } else if ((n - 9) % 2 == 0) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+u8 CCreature::FieldCheckB() {
+    s8 flags = mFlags36D;
+    if ((flags & 1) || (flags & 2) || (flags & 4) || (flags & 8)) {
+        return 0;
+    }
+    return 1;
+}
+
+u8 CCreature::FieldCheckA() {
+    return fn_3_9E3FC((u8*)gLocalPlayer + 0x72C, this);
+}
+
+
+// In some states only the local players are drawn.
+extern "C" u8 fn_3_20210(CCreature* c) {
+    u8 others = 1;
+    if (PF(gLocalPlayer, u8, 0x308) != 6 && !(((CControllablePlayer*)gLocalPlayer)->GetInputMode() == 13)) {
+        others = 0;
+    }
+    if (others && !IsLocalPlayer(c)) {
+        return 0;
+    }
+    return 1;
+}
+
+// Players are friends of players (a named remote player only while it
+// says so); monsters of monsters.
+u8 CCreature::IsFriendOf(CCreature* other) {
+    u16 type = mType;
+    if (type & 0x10) {
+        if (other->mType == 0x4013 && PF(other, s8, 0x411)) {
+            return PF(other, s8, 0x413) != 0;
+        }
+        return (other->mType >> 4) & 1;
+    }
+    if (type & 0x20) {
+        return (other->mType >> 5) & 1;
+    }
+    return 0;
+}
+
+extern "C" void fn_3_243FC(CCreature* c, int a, int frame);
+
+// An element taken on (shown from the frame); fire and ice stop a burning one.
+extern "C" void fn_3_20310(CCreature* c, int element, int frame) {
+    fn_3_3A1F4(&c->mReaction, element);
+    PF(c, s16, 0x33C) = frame;
+    if ((element == 4 || element == 3) && (s8)c->unk4A) {
+        fn_3_243FC(c, 0, frame);
+    }
+}
+
+void CCreature::ShowFieldReflect(int kind, int frame) {
+    fn_3_3A23C(&mReaction, kind);
+    CF(s16, 0x33C) = frame;
+}
+
+// Warping in and out (condition 0x19).
+extern "C" void fn_3_203C0(CCreature* c, int condition) {
+    if (condition == 0x19) {
+        c->mWarpCount++;
+    }
+}
+
+extern "C" void fn_3_203D8(CCreature* c, int condition) {
+    if (condition == 0x19) {
+        c->mWarpCount--;
+    }
+}
+
+// A field area (gCamera+0x218, 0x3C bytes each; count at +0x10C).
+struct FieldArea {
+    /* 0x00 */ u8 unk0[0x10];
+    /* 0x10 */ u32 mFlags; // 0x10: blocked
+    /* 0x14 */ u8 unk14[0x28];
+};
+extern const u32 lbl_3_rodata_24300; // the blocked flag
+extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a);
+
+static inline FieldArea* AreaAt(u16 i) {
+    FieldArea* areas = *(FieldArea**)((u8*)&gCamera + 0x218);
+    if (!areas) {
+        while (true) {
+        }
+    }
+    if (i >= *(u32*)((u8*)&gCamera + 0x10C)) {
+        while (true) {
+        }
+    }
+    return &areas[i];
+}
+
+// Whether the creature can stand with every area but one blocked; if
+// not, the host is told.
+extern "C" void fn_3_203F0(CCreature* c, u16 area) {
+    Vec2 pos = c->mPos;
+    if (c->mMoving) {
+        pos = *(Vec2*)&c->mMover;
+    }
+    if (!*(FieldArea**)((u8*)&gCamera + 0x218)) {
+        while (true) {
+        }
+    }
+    for (u16 i = 0; i < *(u32*)((u8*)&gCamera + 0x10C); i++) {
+        AreaAt(i)->mFlags |= lbl_3_rodata_24300;
+    }
+    fn_3_206D8(c, &pos, 3);
+    AreaAt(area)->mFlags &= ~0x10;
+    u8 blocked = fn_3_206D8(c, &pos, 3) == 0;
+    for (u16 i = 0; i < *(u32*)((u8*)&gCamera + 0x10C); i++) {
+        FieldArea* a = AreaAt(i);
+        if (a->mFlags & 4) {
+            a->mFlags |= lbl_3_rodata_24300;
+        } else {
+            a->mFlags &= ~0x10;
+        }
+    }
+    if (blocked) {
+        u16 id = c->mId;
+        if (NetMsgBegin(0x15A)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteU16(area);
+            NetMsgEnd();
+        }
+    }
+}
+
+extern const char* const lbl_3_rodata_26B14; // (placeholders)
+extern const char* const lbl_3_rodata_26B18;
+extern const char* const lbl_3_rodata_26B1C;
+
+// Why an action can't be done (0-2).
+extern "C" const char* fn_3_205EC(int reason) {
+    switch (reason) {
+    case 0:
+        return lbl_3_rodata_26B18;
+    case 1:
+        return lbl_3_rodata_26B1C;
+    case 2:
+        return lbl_3_rodata_26B14;
+    }
+    return 0;
+}
+
+extern "C" CCreature* fn_3_8754C(CCreature* c); // the creature holding it (placeholder)
+
+// The walk speed (a held creature moves at its holder's).
+extern "C" f32 fn_3_20644(CCreature* c) {
+    if (c->V74() && !(c->mFlags21 & 0x80)) {
+        c = fn_3_8754C(c);
+    }
+    return c->WalkSpeed(c->mWalkMode);
+}
+
+void CCreature::SetModelFlag(u8 value) {
+    if (mModel) {
+        *((u8*)mModel + 0xBC6A) = value;
+    }
+}
+
+extern "C" void fn_3_206C0(CCreature* c, u8 value) {
+    if (c->mModel) {
+        *((u8*)c->mModel + 0xBC6B) = value;
+    }
 }
