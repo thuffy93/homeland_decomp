@@ -17,18 +17,20 @@ TABLE = ROOT / "config/GHEE91/script_callees.tsv"
 OUT = ROOT / "include/game/ScriptBuiltinCallees.h"
 
 
-def text_symbols(module: str) -> dict:
+def text_symbols(module: str, section: str = "text") -> dict:
     names = {}
     for line in open(ROOT / f"config/GHEE91/{module}/symbols.txt"):
-        m = re.match(r"(\S+) = \.text:0x([0-9A-F]+);", line)
-        if m:
-            names[int(m.group(2), 16)] = m.group(1)
+        m = re.match(r"(\S+) = \.(\w+):0x([0-9A-F]+);", line)
+        if m and (m.group(2) == section or (section == "data" and m.group(2) in ("data", "bss", "rodata"))):
+            names[int(m.group(3), 16)] = m.group(1)
     return names
 
 
 def main() -> int:
     alone = text_symbols("alone")
     server = text_symbols("server")
+    alone_data = text_symbols("alone", "data")
+    server_data = text_symbols("server", "data")
     rows = []
     for line in open(TABLE):
         if line.startswith("#") or not line.strip():
@@ -48,10 +50,20 @@ def main() -> int:
         "",
         'extern "C" {',
     ]
-    for module, names, col in (("MODULE_SERVER", server, 1), (None, alone, 0)):
+    for module, names, dnames, col in (("MODULE_SERVER", server, server_data, 1), (None, alone, alone_data, 0)):
         out.append("#ifdef MODULE_SERVER" if module else "#else")
         for row in rows:
             addr = row[col]
+            if row[2] == "DATA":
+                # a data object: params column holds its type
+                name = dnames.get(addr)
+                if name is None:
+                    sys.exit(f"gen_script_callees: no data symbol at 0x{addr:08X}")
+                # declared only for generated sources (SBD_DECLARE), so a
+                # source that declares the same global its own way is unaffected
+                out.append(f"#ifdef SBD_DECLARE\nextern {row[3]} {name};\n#endif")
+                out.append(f"#define SBD_{row[0]:X} {name}")
+                continue
             name = names.get(addr)
             if name is None:
                 sys.exit(f"gen_script_callees: no symbol at 0x{addr:08X} ({'server' if col else 'alone'})")

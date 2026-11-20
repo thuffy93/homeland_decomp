@@ -4,6 +4,7 @@
 // Function names are placeholders (their alone address).
 // NONMATCHING: the other functions of this unit are not written yet.
 #include "types.h"
+#define SBD_DECLARE
 #include "game/ScriptBuiltinCallees.h"
 
 int Zone133230() {
@@ -94,6 +95,22 @@ int Zone133FC4(int p0) {
     return SBC_101B6C(p0, 1);
 }
 
+int Zone1340A8() {
+    return SBC_104744(SBC_11AA58(), 1, SBD_A8FBC);
+}
+
+int Zone1340DC() {
+    return SBC_104744(SBC_11AA58(), 2, SBD_A8FBC);
+}
+
+int Zone134110() {
+    return SBC_104768(SBC_11AA58(), SBD_A8FBC, 1);
+}
+
+int Zone134144() {
+    return SBC_104768(SBC_11AA58(), SBD_A8FBC, 0);
+}
+
 int Zone134178() {
 #ifdef MODULE_SERVER
     return (u8)(*(int*)((u8*)SBC_11AA58() + 0x524) != 0);
@@ -126,6 +143,34 @@ int Zone1342A8(int p0) {
 
 int Zone1342F8() {
     return SBC_104910(SBC_11AA58(), 0);
+}
+
+void Zone134400() {
+    SBC_A341C(SBC_11AA58());
+    if ((u8)SBC_A35EC(693)) {
+        SBC_A3668();
+    }
+}
+
+void Zone134438() {
+    SBC_A341C(SBC_11AA58());
+    if ((u8)SBC_A35EC(691)) {
+        SBC_A3668();
+    }
+}
+
+void Zone134470() {
+    SBC_A341C(SBC_11AA58());
+    if ((u8)SBC_A35EC(692)) {
+        SBC_A3668();
+    }
+}
+
+void Zone134E74() {
+    SBC_A341C(SBC_11AA58());
+    if ((u8)SBC_A35EC(667)) {
+        SBC_A3668();
+    }
 }
 
 int Zone135228() {
@@ -245,4 +290,18 @@ int Zone1362A8(int p0) {
 
 int Zone1362DC(int p0) {
     return SBC_105D5C(SBC_11AA58(), p0);
+}
+
+void Zone1366C0() {
+    SBC_A341C(SBC_11AA58());
+    if ((u8)SBC_A35EC(702)) {
+        SBC_A3668();
+    }
+}
+
+void Zone1366F8() {
+    SBC_A341C(SBC_11AA58());
+    if ((u8)SBC_A35EC(703)) {
+        SBC_A3668();
+    }
 }
