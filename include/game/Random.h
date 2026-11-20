@@ -20,6 +20,7 @@ u16 fn_8001A8E0(Random* r, u16 lo, u16 hi);  // lo..hi
 u32 fn_8001A988(Random* r, u32 lo, u32 hi); // lo..hi
 int fn_8001AB7C(Random* r, int lo, int hi, u8 middle); // lo..hi (middle: placeholder)
 f32 fn_8001ABB4(Random* r, bool zero, f32 range); // a spread in -range..range (0 if zero)
+f32 fn_8001AA98(Random* r, f32 lo, f32 hi); // lo..hi
 }
 
 #endif
