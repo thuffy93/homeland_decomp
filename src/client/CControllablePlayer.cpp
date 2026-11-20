@@ -91,6 +91,45 @@ public:
     void GetLevelUp(LevelUpInfo* out, u8 from, u8 to);
 };
 
+extern const char* gMsgMonsterEscaped;
+extern "C" {
+void fn_3_1D67C(CControllablePlayer* player); // (placeholder)
+u8 fn_3_10C7C(int status);                    // whether the status blocks menus (placeholder)
+void* fn_80013694(unsigned long size);        // Menu's operator new (main.dol)
+void fn_3_6B458(void* menu, CControllablePlayer* player, void* stack, const void* callback, const int* a, CControllablePlayer* user);
+void fn_3_6B01C(void* menu, CControllablePlayer* player, void* stack, const void* callback, CControllablePlayer* user);
+int fn_3_1CEE4(void* user);
+int fn_3_1CF0C(void* user);
+extern const char* const lbl_3_rodata_26E3C; // "escape" (placeholder)
+extern const char* const lbl_3_rodata_26E40; // "struggle" (placeholder)
+}
+// A menu callback and its argument.
+struct MenuCallback {
+    int (*mFunc)(void* user);
+    int mArg;
+};
+
+class StateCCPHPZero : public ActionStateCCP {
+public:
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+};
+class StateCCPBindMenu : public ActionStateCCP {
+public:
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+
+    /* 0x4 */ u8 mCameraMode;
+};
+class StateCCPBindEscape : public ActionStateCCP {
+public:
+    StateCCPBindEscape(CControllablePlayer* owner, const Vec2* to);
+};
+
 class StateCCPNormal : public ActionStateCCP {
 public:
     virtual void Update(CControllablePlayer* owner);
@@ -624,4 +663,195 @@ void BreakBind(CControllablePlayer* player, void* escape) {
         NetMsgEnd();
     }
     ChangeState(player, new (player) StateCCPWaitMessage);
+}
+
+// Runs from the binders to to.
+void CControllablePlayer::VB0(const Vec2* to) {
+    ChangeState(this, new (this) StateCCPBindEscape(this, to));
+    mFloatText.ShowColored(gMsgMonsterEscaped, gFloatTextColor);
+}
+
+void CControllablePlayer::VA8() {
+    CPlayer::VA8();
+    if (!V74()) {
+        SetControl(0, 0, 0, 0);
+    }
+    if (GetInputMode() != 7) {
+        ChangeState(this, new (this) StateCCPHPZero);
+    }
+}
+
+void CControllablePlayer::VAC() {
+    CCreature::VAC();
+    if (GetInputMode() != 7) {
+        ReturnToNormal();
+    }
+}
+
+void CControllablePlayer::ReturnToNormal() {
+    if (mActive49) {
+        if (GetInputMode() != 5) {
+            ChangeState(this, new (this) StateCCPHPZero);
+        }
+    } else if (V6C()) {
+        ChangeState(this, new (this) StateCCPBindMenu);
+    } else {
+        ChangeState(this, new (this) StateCCPNormal);
+    }
+}
+
+// The current action state's ID (0 if none).
+int CControllablePlayer::GetInputMode() {
+    ActionStateCCP* state = (ActionStateCCP*)mStates.Get();
+    if (state) {
+        return state->GetId();
+    }
+    return 0;
+}
+
+TState<CControllablePlayer>* CControllablePlayer::ActionStateCCPHandler::Get() {
+    return mState;
+}
+
+void ChangeState(CControllablePlayer* owner, ActionStateCCP* state) {
+    if (state && owner->mStates.mState == state) {
+        while (true) {
+        }
+    }
+    if (owner->mStates.mState) {
+        owner->mStates.mState->Exit(owner->mStates.mOwner);
+    }
+    owner->mStates.mState = state;
+    if (owner->mStates.mState) {
+        owner->mStates.mState->Enter(owner->mStates.mOwner);
+    }
+}
+
+void CControllablePlayer::SetInputMode(u8 mode) {
+    mPad.mPort = mode;
+    *(int*)&mPad.unk1[3] = 0;
+}
+
+void CControllablePlayer::VDC() {
+    fn_3_1D67C(this);
+    if (CanAct()) {
+        SeekBinder();
+    }
+    if (mStates.mState) {
+        mStates.mState->Update(mStates.mOwner);
+    }
+    CPlayer::VDC();
+    UpdateModel();
+}
+
+// Struggles against the binders (message 0x146).
+void StruggleBind(CControllablePlayer* player) {
+    u16 id = player->mId;
+    if (NetMsgBegin(0x146)) {
+        NetMsgWriteU16(id);
+        NetMsgEnd();
+    }
+    ChangeState(player, new (player) StateCCPWaitMessage);
+}
+
+// The shortcut menu entries.
+int CControllablePlayer::ActionMenuItemStatus::Run(void* user) {
+    ((CControllablePlayer*)user)->V11C();
+    return 0;
+}
+
+void CControllablePlayer::ActionMenuItemStatus::DrawButton(const MenuPoint& pos) {
+}
+
+bool CControllablePlayer::ActionMenuItemTechnique::IsUsable(void* user) {
+    CControllablePlayer* player = (CControllablePlayer*)user;
+    if (player->mReaction.mKind == 0x10) {
+        return 1;
+    }
+    return !fn_3_10C7C(player->V4C());
+}
+
+int CControllablePlayer::ActionMenuItemTechnique::Run(void* user) {
+    ((CControllablePlayer*)user)->V120();
+    return 0;
+}
+
+void CControllablePlayer::ActionMenuItemTechnique::DrawButton(const MenuPoint& pos) {
+}
+
+int CControllablePlayer::BindMenuItemAttack::Run(void* user) {
+    CControllablePlayer* player = (CControllablePlayer*)user;
+    MenuCallback callback = {fn_3_1CEE4, 0};
+    void* menu = fn_80013694(0x2C);
+    if (menu) {
+        int a = 4;
+        fn_3_6B458(menu, player, player->mMenu, &callback, &a, player);
+    }
+    return 0;
+}
+
+bool CControllablePlayer::BindMenuItemAttack::IsUsable(void* user) {
+    CControllablePlayer* player = (CControllablePlayer*)user;
+    u8 usable = 0;
+    CreatureStatus* status = (CreatureStatus*)&player->mReaction;
+    if (!fn_3_10C7C((int)status) && ((u8*)status)[2] != 3) {
+        usable = 1;
+    }
+    return usable;
+}
+
+int CControllablePlayer::BindMenuItemDefense::Run(void* user) {
+    StruggleBind((CControllablePlayer*)user);
+    return 1;
+}
+
+bool CControllablePlayer::BindMenuItemDefense::IsUsable(void* user) {
+    CControllablePlayer* player = (CControllablePlayer*)user;
+    CreatureStatus* status = (CreatureStatus*)&player->mReaction;
+    if (fn_3_10C7C((int)status) || ((u8*)status)[2] == 3) {
+        return 0;
+    }
+    u8 usable = 0;
+    if (!player->V74() && !player->V78()) {
+        usable = 1;
+    }
+    return usable;
+}
+
+int CControllablePlayer::BindMenuItemEscape::Run(void* user) {
+    CControllablePlayer* player = (CControllablePlayer*)user;
+    if (((u8*)&player->mReaction)[2] == 3) {
+        u16 id = player->mId;
+        if (NetMsgBegin(0x147)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteU8(1);
+            NetMsgEnd();
+        }
+        ChangeState(player, new (player) StateCCPWaitMessage);
+        return 1;
+    }
+    MenuCallback callback = {fn_3_1CF0C, 0};
+    void* menu = fn_80013694(0x34);
+    if (menu) {
+        fn_3_6B01C(menu, player, player->mMenu, &callback, player);
+    }
+    return 0;
+}
+
+bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
+    CControllablePlayer* player = (CControllablePlayer*)user;
+    if (((u8*)&player->mReaction)[2] == 3) {
+        mLabel = lbl_3_rodata_26E40;
+        return 1;
+    }
+    mLabel = lbl_3_rodata_26E3C;
+    u8 usable = 0;
+    u8 held = 0;
+    if (player->V74() || player->V78()) {
+        held = 1;
+    }
+    if (!held && !fn_3_10C7C(player->V4C())) {
+        usable = 1;
+    }
+    return usable;
 }

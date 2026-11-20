@@ -253,6 +253,8 @@ public:
         virtual void Draw(const MenuPoint& pos, MenuFrame* frame);
         virtual int Run(void* user);
         virtual bool IsUsable(void* user);
+
+        /* 0x8 */ const char* mLabel; // escape or struggle
     };
 
     // Runs the player's action states (+0x404).
