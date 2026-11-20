@@ -104,6 +104,19 @@ public:
     int Rate(SCreature* owner, bool flag);
 };
 
+// The multi-hit attacks (STechniqueFeatDirectAttackNTimes.cpp and its
+// subclasses). Placeholder names.
+class STechniqueFeatDirectAttackNTimes : public STechnique {
+public:
+    STechniqueFeatDirectAttackNTimes(TechniqueParam& param);
+    virtual void Execute(SCreature* owner, s16* time);
+    virtual int Count() = 0;                                       // slot 0x24: hits
+    virtual PhenomenonDamage* MakeAttack(SCreature* owner, int hit) = 0; // slot 0x28
+    virtual s16 Power(SCreature* owner) = 0;                       // slot 0x2C
+    virtual s16 Motion(SCreature* owner, int hit) = 0;             // slot 0x30 (-1: none)
+    int Rate(SCreature* owner, bool flag);
+};
+
 // Damage clamped to 0..999 (inlines on s16, as the attacks' code shows).
 inline s16 MinS16(s16 a, s16 b) { return a < b ? a : b; }
 inline s16 MaxS16(s16 a, s16 b) { return a > b ? a : b; }
