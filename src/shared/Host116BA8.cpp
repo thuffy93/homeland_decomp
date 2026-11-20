@@ -610,3 +610,19 @@ void WriteTeams(mpsStream* s) {
         s->WriteS16(-1);
     }
 }
+
+// A position in a team's members: the team and a member index.
+union MemberCursor {
+    struct {
+        TeamInfo* mTeam;
+        int mIndex;
+    } s;
+    u64 v;
+};
+
+u64 TeamMembersOf(s8 team) {
+    MemberCursor c;
+    c.s.mTeam = GetTeam(team);
+    c.s.mIndex = c.s.mTeam->mFirst;
+    return c.v;
+}
