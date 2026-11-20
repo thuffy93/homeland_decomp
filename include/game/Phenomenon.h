@@ -122,6 +122,16 @@ public:
     PHENOMENON_DECLARE();
 };
 
+// Dashes the target in a direction (PhenomenonPlasmaDash.cpp). Placeholder
+// names.
+class PhenomenonPlasmaDash : public Phenomenon {
+public:
+    PhenomenonPlasmaDash(const f32& angle, f32 distance); // fn_2_D752C
+    PHENOMENON_DECLARE();
+    /* 0x10 */ f32 mAngle;
+    /* 0x14 */ f32 mDistance;
+};
+
 // Makes a copy of the target (PhenomenonDoppelganger.cpp). Placeholder names.
 class PhenomenonDoppelganger : public Phenomenon {
 public:
