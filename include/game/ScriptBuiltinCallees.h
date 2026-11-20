@@ -46,8 +46,8 @@ int RateExploitToBlindness__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_EE94C RateExploitToBlindness__FP9SCreatureP9SCreatureb
 int RateExploitToRecover__FP9SCreature(void*);
 #define SBC_EECE8 RateExploitToRecover__FP9SCreature
-int fn_4_83D40(void*, int, void*, bool);
-#define SBC_F0964 fn_4_83D40
+int RateGolemPunch__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_F0964 RateGolemPunch__FP9SCreatureiP9SCreatureb
 int fn_4_84360(void*, int, void*, bool);
 #define SBC_F0F84 fn_4_84360
 int fn_4_8491C(void*, void*, bool);
@@ -1883,8 +1883,8 @@ int RateExploitToBlindness__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_EE94C RateExploitToBlindness__FP9SCreatureP9SCreatureb
 int RateExploitToRecover__FP9SCreature(void*);
 #define SBC_EECE8 RateExploitToRecover__FP9SCreature
-int fn_2_F0964(void*, int, void*, bool);
-#define SBC_F0964 fn_2_F0964
+int RateGolemPunch__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_F0964 RateGolemPunch__FP9SCreatureiP9SCreatureb
 int fn_2_F0F84(void*, int, void*, bool);
 #define SBC_F0F84 fn_2_F0F84
 int fn_2_F1540(void*, void*, bool);

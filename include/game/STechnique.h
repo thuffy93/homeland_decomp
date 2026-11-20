@@ -86,6 +86,9 @@ void SendTechniqueError(SCreature* owner, u8 reason); // fn_2_E83DC
 // The ground under a creature (Creature_2.cpp; placeholder name).
 u8 GroundType(CCreature* creature); // fn_2_1E4B0
 
+// A creature's critical-hit chance (Creature_2.cpp; placeholder name).
+u8 CriticalChance(CCreature* creature); // fn_2_1E06C
+
 // The direct attacks (STechniqueFeatDirectAttack.cpp and its subclasses).
 // Placeholder names.
 class STechniqueFeatDirectAttack : public STechnique {
