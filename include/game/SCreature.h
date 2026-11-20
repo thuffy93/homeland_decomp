@@ -314,7 +314,7 @@ public:
     virtual void V58();
     virtual void V5C();
     virtual void V60();
-    virtual void V64();
+    virtual u8 V64(SCreature* target); // slot 0x64 (placeholder)
     virtual void V68();
     virtual u8 CanGuard(); // slot 0x6C (placeholder)
     virtual u8 V70();

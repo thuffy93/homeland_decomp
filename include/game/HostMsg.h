@@ -18,7 +18,10 @@ public:
     virtual void Unk1C();
     virtual void WriteS8(s8 value);
     virtual void WriteS16(s16 value);
+    virtual void WriteSize(u32 value); // slot 0x28
 };
+// Writes a block (SSocketMS.h's mtWriteData; C linkage, by address name).
+#define HostStreamWriteData fn_4_EFD3C
 #define gHostStream lbl_4_bss_55854
 #define BeginHostMsg fn_4_6D3A8
 #define EndHostMsg fn_4_6D424
@@ -31,6 +34,9 @@ typedef mpsStream HostStream;
 #endif
 
 extern "C" {
+#ifdef MODULE_SERVER
+int HostStreamWriteData(HostStream* stream, const void* data, int size, int a, int b);
+#endif
 extern HostStream* gHostStream;
 u8 BeginHostMsg(u16 id); // nonzero when the message can be written
 void EndHostMsg(void);
@@ -46,6 +52,22 @@ inline void HostWriteU16(u16 value) {
 
 inline void HostWriteS16(s16 value) {
     gHostStream->WriteS16(value);
+}
+
+inline void HostWriteSize(u32 value) {
+#ifdef MODULE_SERVER
+    gHostStream->WriteSize(value);
+#else
+    gHostStream->WriteU32(value);
+#endif
+}
+
+inline void HostWriteData(void* data, u32 size) {
+#ifdef MODULE_SERVER
+    HostStreamWriteData(gHostStream, data, size, 0, 2);
+#else
+    gHostStream->WriteData(data, size);
+#endif
 }
 
 inline void HostWriteS8(s8 value) {
