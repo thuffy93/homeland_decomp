@@ -2684,3 +2684,214 @@ extern "C" void fn_3_31364(CMyPlayer* p, const PosMsg* msg) {
 extern "C" void fn_3_31398(CMyPlayer* p) {
     fn_3_6F6AC(p->m788);
 }
+
+// The host's message window.
+struct TextMsg {
+    /* 0x00 */ u8 unk0[2];
+    /* 0x02 */ s16 mX; // negative: centred
+    /* 0x04 */ s16 mY;
+    /* 0x06 */ u8 unk6[6];
+    /* 0x0C */ char mText[1];
+};
+
+extern "C" int fn_3_2FC40(CMyPlayer* p, int choice);
+
+extern "C" void fn_3_313BC(CMyPlayer* p, const TextMsg* msg) {
+    MenuPoint pos = MenuText::Place(MenuPoint(320, 240), msg->mText, 20);
+    if (msg->mX >= 0) {
+        pos.x = msg->mX;
+    }
+    if (msg->mY >= 0) {
+        pos.y = msg->mY;
+    }
+    MenuText* m = new MenuText(pos, p, (MenuStack*)p->mRemoteMenu, (MenuText::Callback)fn_3_2FC40, 5);
+    if (!m) {
+        while (true) {
+        }
+    }
+    if (m) {
+        strcpy(m->mText, msg->mText);
+        int h = MenuText::TextHeight(m->mText, m->mFrame->mFontSize);
+        int w = MenuText::TextWidth(m->mText, m->mFrame->mFontSize);
+        ((Frame*)m->mFrame)->SetSize(w, h);
+        if (lbl_804D6DA4) {
+            m->SetTimeout(600, 0);
+        }
+    }
+}
+
+extern "C" void* fn_3_69A20(void* menu, CMyPlayer* p, void* stack, s16 x, s16 y, int (*callback)(CMyPlayer*, int));
+
+extern "C" void fn_3_314E8(CMyPlayer* p, const PosMsg* msg) {
+    Menu* m = (Menu*)fn_80013694(0x28);
+    if (m) {
+        m = (Menu*)fn_3_69A20(m, p, p->mMenu, msg->mX, msg->mY, fn_3_2FC40);
+    }
+    if (!m) {
+        while (true) {
+        }
+    }
+    if (m && lbl_804D6DA4) {
+        m->SetTimeout(900, 0);
+    }
+}
+
+#include "game/BitArray.h"
+
+extern BitArray<15> lbl_804D6DF4; // (main.dol)
+extern BitArray<60> lbl_804D6DE8; // (main.dol)
+extern BitArray<60> lbl_804D6DE0; // (main.dol)
+
+extern "C" void fn_3_3157C(CMyPlayer* p, const u8* msg) {
+    lbl_804D6DF4.Set(msg[2], 1);
+}
+
+extern "C" void fn_3_315BC(CMyPlayer* p, const u8* msg) {
+    u8 i = msg[2];
+    lbl_804D6DE8.Set(i, 1);
+    lbl_804D6DE0.Set(i, 1);
+}
+
+extern "C" void fn_3_31618() {}
+
+extern "C" void fn_3_3161C() {}
+
+extern "C" void fn_3_31620() {}
+
+extern "C" s8 lbl_3_bss_5B78A;  // (placeholder)
+extern u8 lbl_3_data_1452C;     // the draw setup flag (TaskDrawManager.cpp)
+
+extern "C" void fn_3_31624(CMyPlayer* p, const u8* msg) {
+    u8 on = 0;
+    if ((s8)msg[2] && !lbl_3_bss_5B78A) {
+        on = 1;
+    }
+    lbl_3_data_1452C = on;
+}
+
+// An item the host gives the player.
+struct NewItemMsg {
+    /* 0x0 */ u8 unk0[2];
+    /* 0x2 */ u16 mNetId;
+    /* 0x4 */ u16 mId;
+    /* 0x6 */ u8 mState;
+};
+
+extern "C" void fn_3_31654(CMyPlayer* p, const NewItemMsg* msg) {
+    Item* item = fn_3_5B640(msg->mNetId, msg->mId);
+    if (!item) {
+        while (true) {
+        }
+    }
+    if (item) {
+        item->mState = msg->mState;
+        fn_3_1E44(&((Backpack*)p->mBag)->mList, item);
+        if (p->mBagObserver) {
+            p->mBagObserver->OnChanged();
+        }
+    }
+}
+
+extern const char* const lbl_3_rodata_26BD0; // (placeholder)
+
+// The host's answer to equipping.
+struct EquipMsg {
+    /* 0x0 */ u8 unk0[2];
+    /* 0x2 */ u16 mNetId;
+    /* 0x4 */ s8 mOk;
+};
+
+extern "C" void fn_3_316D8(CMyPlayer* p, const EquipMsg* msg) {
+    if (msg->mOk) {
+        if (FindItem(msg->mNetId)) {
+            fn_3_2D080(p);
+        }
+    } else {
+        CItem* item = FindItem(msg->mNetId);
+        if (item) {
+            item->mState &= ~2;
+        }
+        fn_8000C728(lbl_804D6FB8, lbl_3_rodata_26BD0, 1);
+    }
+}
+
+extern "C" void fn_3_5BAF8(Backpack* bag); // (placeholder)
+
+extern "C" void fn_3_31764(CMyPlayer* p) {
+    fn_3_5BAF8((Backpack*)p->mBag);
+    if (p->mBagObserver) {
+        p->mBagObserver->OnChanged();
+    }
+}
+
+struct MoneyMsg {
+    /* 0x0 */ u8 unk0[4];
+    /* 0x4 */ int mAmount;
+};
+
+extern "C" void fn_3_317B0(CMyPlayer* p, const MoneyMsg* msg) {
+    fn_3_2C544(p, msg->mAmount);
+}
+
+class StateCCPEvent : public ActionStateCCP {
+public:
+    StateCCPEvent(u16 event, u8 skippable) : mEvent(event), mSkippable(skippable), unk7(0), mMessage(10) {
+        if (skippable && !event) {
+            while (true) {
+            }
+        }
+    }
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+    void SetSkippable(u8 a);
+
+    /* 0x4 */ u16 mEvent;
+    /* 0x6 */ u8 mSkippable;
+    /* 0x7 */ u8 unk7;
+    /* 0x8 */ u8 mKeepCamera;
+    /* 0xC */ u32 mMessage;
+};
+
+struct EventMsg {
+    /* 0x0 */ u8 unk0[2];
+    /* 0x2 */ u16 mEvent;
+    /* 0x4 */ s8 mSkippable;
+};
+
+extern "C" void fn_3_317D4(CMyPlayer* p, const EventMsg* msg) {
+    ChangeState(p, new (p) StateCCPEvent(msg->mEvent, msg->mSkippable != 0));
+}
+
+extern "C" void fn_3_31888(CMyPlayer* p) {
+    p->ReturnToNormal();
+}
+
+extern "C" void fn_3_318A8(CMyPlayer* p, const u8* msg) {
+    if (p->GetInputMode() == 7) {
+        ((StateCCPEvent*)p->mStates.Get())->SetSkippable((s8)msg[2] != 0);
+    }
+}
+
+extern "C" void fn_3_31914(CMyPlayer* p, const u8* msg) {
+    if (p->GetInputMode() == 7) {
+        u8 on = (s8)msg[2] != 0;
+        ((StateCCPEvent*)p->mStates.Get())->unk7 = on;
+    }
+}
+
+struct VoiceMsg {
+    /* 0x0 */ u8 unk0[4];
+    /* 0x4 */ int m4;
+    /* 0x8 */ s16 m8;
+};
+
+extern "C" void fn_3_31980(CMyPlayer* p, const VoiceMsg* msg) {
+    p->m77C = msg->m4;
+    p->m780 = msg->m8;
+}
+
+extern "C" void fn_3_31994(CMyPlayer* p, const u8* msg) {
+    p->m782 = msg[2];
+}
