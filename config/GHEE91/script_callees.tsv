@@ -1,7 +1,39 @@
-# Callees of the script builtin table (alone unk_120990, server unk_0B4B10),
-# by address. tools/gen_script_callees.py turns this into
+# Callees of script units (the builtin table, alone unk_120990, and the
+# technique dispatch, alone unk_145B70), by address. tools/gen_script_callees.py turns this into
 # include/game/ScriptBuiltinCallees.h under the names symbols.txt currently has.
 # alone	server	return	params
+000B2358	000232E8	int	void*,void*,bool
+000B23F0	00023380	int	void*,void*,void*,bool
+000E9538	0007C688	int	void*,void*,bool
+000E983C	0007C98C	int	void*,void*,bool
+000E9F48	0007D0D0	int	void*,int,void*,bool
+000EAB50	0007DCD8	int	void*,int,void*,bool
+000EB2DC	0007E464	int	void*,int,void*,bool
+000EBE94	0007F01C	int	void*,int,void*,bool
+000EC2C4	0007F44C	int	void*,bool
+000EE94C	00081D10	int	void*,void*,bool
+000EECE8	000820AC	int	void*
+000F0964	00083D40	int	void*,int,void*,bool
+000F0F84	00084360	int	void*,int,void*,bool
+000F1540	0008491C	int	void*,void*,bool
+000F263C	00085A30	int	void*,void*,bool
+000F41D8	000875CC	int	void*,void*,bool
+000F5A18	00088E0C	int	void*,int,void*,bool
+000F63E0	000897D4	int	void*,void*,bool
+000F6FF0	00089E2C	int	void*,bool
+000F7C58	0008B054	int	void*,void*,bool
+000F9A00	0008CE14	int	void*,void*,bool
+000FA11C	0008D530	int	void*,int,void*,bool
+000FA8B4	0008DCC8	int	void*,bool
+000FB098	0008E4BC	int	void*,int,void*,bool
+000FC3E0	0008F804	int	void*,int,void*,bool
+000FCA24	0008FE48	int	void*,int,void*,bool
+000FCEB0	00090754	int	void*,int,void*,bool
+000FD678	00090F1C	int	void*,int
+000FDAD0	00091374	int	void*,int,void*,bool
+000FDF0C	000917B0	int	void*,int,void*,bool
+000FF2D4	000926F8	int	void*,int,void*,bool
+00100130	00093554	int	void*,int,void*,bool
 00131B6C	000C5CEC	int	int
 00131B74	000C5D20	void	int
 00131B78	000C5D50	void	int

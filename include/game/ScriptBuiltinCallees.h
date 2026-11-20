@@ -8,6 +8,70 @@ struct ScriptValue;
 
 extern "C" {
 #ifdef MODULE_SERVER
+int fn_4_232E8(void*, void*, bool);
+#define SBC_B2358 fn_4_232E8
+int fn_4_23380(void*, void*, void*, bool);
+#define SBC_B23F0 fn_4_23380
+int fn_4_7C688(void*, void*, bool);
+#define SBC_E9538 fn_4_7C688
+int fn_4_7C98C(void*, void*, bool);
+#define SBC_E983C fn_4_7C98C
+int fn_4_7D0D0(void*, int, void*, bool);
+#define SBC_E9F48 fn_4_7D0D0
+int fn_4_7DCD8(void*, int, void*, bool);
+#define SBC_EAB50 fn_4_7DCD8
+int RateBreath__FP9SCreatureiP9SCreatureUc(void*, int, void*, bool);
+#define SBC_EB2DC RateBreath__FP9SCreatureiP9SCreatureUc
+int fn_4_7F01C(void*, int, void*, bool);
+#define SBC_EBE94 fn_4_7F01C
+int fn_4_7F44C(void*, bool);
+#define SBC_EC2C4 fn_4_7F44C
+int fn_4_81D10(void*, void*, bool);
+#define SBC_EE94C fn_4_81D10
+int fn_4_820AC(void*);
+#define SBC_EECE8 fn_4_820AC
+int fn_4_83D40(void*, int, void*, bool);
+#define SBC_F0964 fn_4_83D40
+int fn_4_84360(void*, int, void*, bool);
+#define SBC_F0F84 fn_4_84360
+int fn_4_8491C(void*, void*, bool);
+#define SBC_F1540 fn_4_8491C
+int fn_4_85A30(void*, void*, bool);
+#define SBC_F263C fn_4_85A30
+int fn_4_875CC(void*, void*, bool);
+#define SBC_F41D8 fn_4_875CC
+int fn_4_88E0C(void*, int, void*, bool);
+#define SBC_F5A18 fn_4_88E0C
+int RateSentinelBeam__FP9SCreatureP9SCreatureUc(void*, void*, bool);
+#define SBC_F63E0 RateSentinelBeam__FP9SCreatureP9SCreatureUc
+int RateSentinelZapWidely__FP9SCreatureUc(void*, bool);
+#define SBC_F6FF0 RateSentinelZapWidely__FP9SCreatureUc
+int fn_4_8B054(void*, void*, bool);
+#define SBC_F7C58 fn_4_8B054
+int fn_4_8CE14(void*, void*, bool);
+#define SBC_F9A00 fn_4_8CE14
+int fn_4_8D530(void*, int, void*, bool);
+#define SBC_FA11C fn_4_8D530
+int RateZapWidely__FP9SCreatureUc(void*, bool);
+#define SBC_FA8B4 RateZapWidely__FP9SCreatureUc
+int fn_4_8E4BC(void*, int, void*, bool);
+#define SBC_FB098 fn_4_8E4BC
+int fn_4_8F804(void*, int, void*, bool);
+#define SBC_FC3E0 fn_4_8F804
+int fn_4_8FE48(void*, int, void*, bool);
+#define SBC_FCA24 fn_4_8FE48
+int fn_4_90754(void*, int, void*, bool);
+#define SBC_FCEB0 fn_4_90754
+int fn_4_90F1C(void*, int);
+#define SBC_FD678 fn_4_90F1C
+int fn_4_91374(void*, int, void*, bool);
+#define SBC_FDAD0 fn_4_91374
+int fn_4_917B0(void*, int, void*, bool);
+#define SBC_FDF0C fn_4_917B0
+int fn_4_926F8(void*, int, void*, bool);
+#define SBC_FF2D4 fn_4_926F8
+int fn_4_93554(void*, int, void*, bool);
+#define SBC_100130 fn_4_93554
 int fn_4_C5CEC(int);
 #define SBC_131B6C fn_4_C5CEC
 void fn_4_C5D20(int);
@@ -1656,72 +1720,72 @@ int RandomChance__Fi(int);
 #define SBC_14597C RandomChance__Fi
 int RandomWeighted__FiP11ScriptValue(int, ScriptValue*);
 #define SBC_1459AC RandomWeighted__FiP11ScriptValue
-int fn_4_DA0C0(void*, void*, int);
-#define SBC_145B70 fn_4_DA0C0
-int fn_4_DA11C(void*, int, void*, int);
-#define SBC_145BCC fn_4_DA11C
-int fn_4_DA468(void*, int, void*, int);
-#define SBC_145F18 fn_4_DA468
-int fn_4_DA4CC(void*, int, void*, int);
-#define SBC_145F7C fn_4_DA4CC
-int fn_4_DA530(void*, int, void*, int);
-#define SBC_145FE0 fn_4_DA530
-int fn_4_DA594(void*, int, void*, int);
-#define SBC_146044 fn_4_DA594
-int fn_4_DA600(void*, int, void*, int);
-#define SBC_1460B0 fn_4_DA600
-int fn_4_DA66C(void*, int, int);
-#define SBC_14611C fn_4_DA66C
-int fn_4_DA6B8(void*, int, void*, int);
-#define SBC_146168 fn_4_DA6B8
-int fn_4_DA724(void*, int, void*, int);
-#define SBC_1461D4 fn_4_DA724
-int fn_4_DA788(void*, void*, int);
-#define SBC_146238 fn_4_DA788
-int fn_4_DA7E4(void*, int, void*, int);
-#define SBC_146294 fn_4_DA7E4
-int fn_4_DA848(void*, void*, int);
-#define SBC_1462F8 fn_4_DA848
-int fn_4_DA8A4(void*, int);
-#define SBC_146354 fn_4_DA8A4
-int fn_4_DA8DC(void*, void*, int);
-#define SBC_14638C fn_4_DA8DC
-int fn_4_DA938(void*, int);
-#define SBC_1463E8 fn_4_DA938
-int fn_4_DA970(void*, int, void*, int);
-#define SBC_146420 fn_4_DA970
-int fn_4_DA9D4(void*, int, void*, int);
-#define SBC_146484 fn_4_DA9D4
-int fn_4_DAA38(void*, void*, int);
-#define SBC_1464E8 fn_4_DAA38
-int fn_4_DAA94(void*, int, void*, int);
-#define SBC_146544 fn_4_DAA94
-int fn_4_DAB00(void*, int, void*, int);
-#define SBC_1465B0 fn_4_DAB00
-int fn_4_DABA4(void*, int, int);
-#define SBC_146654 fn_4_DABA4
-int fn_4_DAC50(void*, int);
-#define SBC_146700 fn_4_DAC50
-int fn_4_DAC98(void*, int);
-#define SBC_146748 fn_4_DAC98
-int fn_4_DACD8(void*, int);
-#define SBC_146788 fn_4_DACD8
-int fn_4_DAD18(void*, void*, int);
-#define SBC_1467C8 fn_4_DAD18
-int fn_4_DAD7C(void*, int);
-#define SBC_14682C fn_4_DAD7C
-int fn_4_DADBC(void*, int);
-#define SBC_14686C fn_4_DADBC
-int fn_4_DADF4(void*, int, int, void*, int);
-#define SBC_1468A4 fn_4_DADF4
-int fn_4_DAE7C(void*, int, int, void*, int);
-#define SBC_14692C fn_4_DAE7C
-int fn_4_DAF04(void*, int, int, void*, int);
-#define SBC_1469B4 fn_4_DAF04
-int fn_4_DAFA8(void*, int, int, void*, int);
-#define SBC_146A58 fn_4_DAFA8
-int fn_4_DB048(void*, int, int, void*, int);
-#define SBC_146AF8 fn_4_DB048
+int RateB2358__FPvPvi(void*, void*, int);
+#define SBC_145B70 RateB2358__FPvPvi
+int RateTechnique__FPviPvi(void*, int, void*, int);
+#define SBC_145BCC RateTechnique__FPviPvi
+int RateFA11CWrap__FPviPvi(void*, int, void*, int);
+#define SBC_145F18 RateFA11CWrap__FPviPvi
+int RateEB2DCWrap__FPviPvi(void*, int, void*, int);
+#define SBC_145F7C RateEB2DCWrap__FPviPvi
+int RateFCEB0Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_145FE0 RateFCEB0Wrap__FPviPvi
+int RateFCA24Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_146044 RateFCA24Wrap__FPviPvi
+int RateFC3E0Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_1460B0 RateFC3E0Wrap__FPviPvi
+int RateFB098Wrap__FPvii(void*, int, int);
+#define SBC_14611C RateFB098Wrap__FPvii
+int RateEAB50Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_146168 RateEAB50Wrap__FPviPvi
+int RateF0964Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_1461D4 RateF0964Wrap__FPviPvi
+int RateE9538Wrap__FPvPvi(void*, void*, int);
+#define SBC_146238 RateE9538Wrap__FPvPvi
+int RateEBE94Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_146294 RateEBE94Wrap__FPviPvi
+int RateE983CWrap__FPvPvi(void*, void*, int);
+#define SBC_1462F8 RateE983CWrap__FPvPvi
+int RateFA8B4Wrap__FPvi(void*, int);
+#define SBC_146354 RateFA8B4Wrap__FPvi
+int RateF63E0Wrap__FPvPvi(void*, void*, int);
+#define SBC_14638C RateF63E0Wrap__FPvPvi
+int RateF6FF0Wrap__FPvi(void*, int);
+#define SBC_1463E8 RateF6FF0Wrap__FPvi
+int RateFF2D4Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_146420 RateFF2D4Wrap__FPviPvi
+int RateE9F48Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_146484 RateE9F48Wrap__FPviPvi
+int RateEE94CWrap__FPvPvi(void*, void*, int);
+#define SBC_1464E8 RateEE94CWrap__FPvPvi
+int RateFDF0CWrap__FPviPvi(void*, int, void*, int);
+#define SBC_146544 RateFDF0CWrap__FPviPvi
+int Rate100130__FPviPvi(void*, int, void*, int);
+#define SBC_1465B0 Rate100130__FPviPvi
+int Rate100130Alone__FPvii(void*, int, int);
+#define SBC_146654 Rate100130Alone__FPvii
+int RateFD678Wrap__FPvi(void*, int);
+#define SBC_146700 RateFD678Wrap__FPvi
+int RateF5A18_8C__FPvi(void*, int);
+#define SBC_146748 RateF5A18_8C__FPvi
+int RateF5A18_8D__FPvi(void*, int);
+#define SBC_146788 RateF5A18_8D__FPvi
+int RateF7C58Wrap__FPvPvi(void*, void*, int);
+#define SBC_1467C8 RateF7C58Wrap__FPvPvi
+int RateEAB50_70__FPvi(void*, int);
+#define SBC_14682C RateEAB50_70__FPvi
+int RateEC2C4Wrap__FPvi(void*, int);
+#define SBC_14686C RateEC2C4Wrap__FPvi
+int DamageNormal__FPviiPvi(void*, int, int, void*, int);
+#define SBC_1468A4 DamageNormal__FPviiPvi
+int DamageFire__FPviiPvi(void*, int, int, void*, int);
+#define SBC_14692C DamageFire__FPviiPvi
+int DamageWind__FPviiPvi(void*, int, int, void*, int);
+#define SBC_1469B4 DamageWind__FPviiPvi
+int DamageCold__FPviiPvi(void*, int, int, void*, int);
+#define SBC_146A58 DamageCold__FPviiPvi
+int DamageLightning__FPviiPvi(void*, int, int, void*, int);
+#define SBC_146AF8 DamageLightning__FPviiPvi
 void fn_4_DB1CC(int);
 #define SBC_146C7C fn_4_DB1CC
 void fn_4_DB1F4(void*, int);
@@ -1761,6 +1825,70 @@ f32 AddOneAndAHalf__Fi(int);
 int ScaleInt__Fif(int, f32);
 #define SBC_147130 ScaleInt__Fif
 #else
+int fn_2_B2358(void*, void*, bool);
+#define SBC_B2358 fn_2_B2358
+int fn_2_B23F0(void*, void*, void*, bool);
+#define SBC_B23F0 fn_2_B23F0
+int fn_2_E9538(void*, void*, bool);
+#define SBC_E9538 fn_2_E9538
+int fn_2_E983C(void*, void*, bool);
+#define SBC_E983C fn_2_E983C
+int fn_2_E9F48(void*, int, void*, bool);
+#define SBC_E9F48 fn_2_E9F48
+int fn_2_EAB50(void*, int, void*, bool);
+#define SBC_EAB50 fn_2_EAB50
+int RateBreath__FP9SCreatureiP9SCreatureUc(void*, int, void*, bool);
+#define SBC_EB2DC RateBreath__FP9SCreatureiP9SCreatureUc
+int fn_2_EBE94(void*, int, void*, bool);
+#define SBC_EBE94 fn_2_EBE94
+int fn_2_EC2C4(void*, bool);
+#define SBC_EC2C4 fn_2_EC2C4
+int fn_2_EE94C(void*, void*, bool);
+#define SBC_EE94C fn_2_EE94C
+int fn_2_EECE8(void*);
+#define SBC_EECE8 fn_2_EECE8
+int fn_2_F0964(void*, int, void*, bool);
+#define SBC_F0964 fn_2_F0964
+int fn_2_F0F84(void*, int, void*, bool);
+#define SBC_F0F84 fn_2_F0F84
+int fn_2_F1540(void*, void*, bool);
+#define SBC_F1540 fn_2_F1540
+int fn_2_F263C(void*, void*, bool);
+#define SBC_F263C fn_2_F263C
+int fn_2_F41D8(void*, void*, bool);
+#define SBC_F41D8 fn_2_F41D8
+int fn_2_F5A18(void*, int, void*, bool);
+#define SBC_F5A18 fn_2_F5A18
+int RateSentinelBeam__FP9SCreatureP9SCreatureUc(void*, void*, bool);
+#define SBC_F63E0 RateSentinelBeam__FP9SCreatureP9SCreatureUc
+int RateSentinelZapWidely__FP9SCreatureUc(void*, bool);
+#define SBC_F6FF0 RateSentinelZapWidely__FP9SCreatureUc
+int fn_2_F7C58(void*, void*, bool);
+#define SBC_F7C58 fn_2_F7C58
+int fn_2_F9A00(void*, void*, bool);
+#define SBC_F9A00 fn_2_F9A00
+int fn_2_FA11C(void*, int, void*, bool);
+#define SBC_FA11C fn_2_FA11C
+int RateZapWidely__FP9SCreatureUc(void*, bool);
+#define SBC_FA8B4 RateZapWidely__FP9SCreatureUc
+int fn_2_FB098(void*, int, void*, bool);
+#define SBC_FB098 fn_2_FB098
+int fn_2_FC3E0(void*, int, void*, bool);
+#define SBC_FC3E0 fn_2_FC3E0
+int fn_2_FCA24(void*, int, void*, bool);
+#define SBC_FCA24 fn_2_FCA24
+int fn_2_FCEB0(void*, int, void*, bool);
+#define SBC_FCEB0 fn_2_FCEB0
+int fn_2_FD678(void*, int);
+#define SBC_FD678 fn_2_FD678
+int fn_2_FDAD0(void*, int, void*, bool);
+#define SBC_FDAD0 fn_2_FDAD0
+int fn_2_FDF0C(void*, int, void*, bool);
+#define SBC_FDF0C fn_2_FDF0C
+int fn_2_FF2D4(void*, int, void*, bool);
+#define SBC_FF2D4 fn_2_FF2D4
+int fn_2_100130(void*, int, void*, bool);
+#define SBC_100130 fn_2_100130
 int fn_2_131B6C(int);
 #define SBC_131B6C fn_2_131B6C
 void fn_2_131B74(int);
@@ -3409,72 +3537,72 @@ int RandomChance__Fi(int);
 #define SBC_14597C RandomChance__Fi
 int RandomWeighted__FiP11ScriptValue(int, ScriptValue*);
 #define SBC_1459AC RandomWeighted__FiP11ScriptValue
-int fn_2_145B70(void*, void*, int);
-#define SBC_145B70 fn_2_145B70
-int fn_2_145BCC(void*, int, void*, int);
-#define SBC_145BCC fn_2_145BCC
-int fn_2_145F18(void*, int, void*, int);
-#define SBC_145F18 fn_2_145F18
-int fn_2_145F7C(void*, int, void*, int);
-#define SBC_145F7C fn_2_145F7C
-int fn_2_145FE0(void*, int, void*, int);
-#define SBC_145FE0 fn_2_145FE0
-int fn_2_146044(void*, int, void*, int);
-#define SBC_146044 fn_2_146044
-int fn_2_1460B0(void*, int, void*, int);
-#define SBC_1460B0 fn_2_1460B0
-int fn_2_14611C(void*, int, int);
-#define SBC_14611C fn_2_14611C
-int fn_2_146168(void*, int, void*, int);
-#define SBC_146168 fn_2_146168
-int fn_2_1461D4(void*, int, void*, int);
-#define SBC_1461D4 fn_2_1461D4
-int fn_2_146238(void*, void*, int);
-#define SBC_146238 fn_2_146238
-int fn_2_146294(void*, int, void*, int);
-#define SBC_146294 fn_2_146294
-int fn_2_1462F8(void*, void*, int);
-#define SBC_1462F8 fn_2_1462F8
-int fn_2_146354(void*, int);
-#define SBC_146354 fn_2_146354
-int fn_2_14638C(void*, void*, int);
-#define SBC_14638C fn_2_14638C
-int fn_2_1463E8(void*, int);
-#define SBC_1463E8 fn_2_1463E8
-int fn_2_146420(void*, int, void*, int);
-#define SBC_146420 fn_2_146420
-int fn_2_146484(void*, int, void*, int);
-#define SBC_146484 fn_2_146484
-int fn_2_1464E8(void*, void*, int);
-#define SBC_1464E8 fn_2_1464E8
-int fn_2_146544(void*, int, void*, int);
-#define SBC_146544 fn_2_146544
-int fn_2_1465B0(void*, int, void*, int);
-#define SBC_1465B0 fn_2_1465B0
-int fn_2_146654(void*, int, int);
-#define SBC_146654 fn_2_146654
-int fn_2_146700(void*, int);
-#define SBC_146700 fn_2_146700
-int fn_2_146748(void*, int);
-#define SBC_146748 fn_2_146748
-int fn_2_146788(void*, int);
-#define SBC_146788 fn_2_146788
-int fn_2_1467C8(void*, void*, int);
-#define SBC_1467C8 fn_2_1467C8
-int fn_2_14682C(void*, int);
-#define SBC_14682C fn_2_14682C
-int fn_2_14686C(void*, int);
-#define SBC_14686C fn_2_14686C
-int fn_2_1468A4(void*, int, int, void*, int);
-#define SBC_1468A4 fn_2_1468A4
-int fn_2_14692C(void*, int, int, void*, int);
-#define SBC_14692C fn_2_14692C
-int fn_2_1469B4(void*, int, int, void*, int);
-#define SBC_1469B4 fn_2_1469B4
-int fn_2_146A58(void*, int, int, void*, int);
-#define SBC_146A58 fn_2_146A58
-int fn_2_146AF8(void*, int, int, void*, int);
-#define SBC_146AF8 fn_2_146AF8
+int RateB2358__FPvPvi(void*, void*, int);
+#define SBC_145B70 RateB2358__FPvPvi
+int RateTechnique__FPviPvi(void*, int, void*, int);
+#define SBC_145BCC RateTechnique__FPviPvi
+int RateFA11CWrap__FPviPvi(void*, int, void*, int);
+#define SBC_145F18 RateFA11CWrap__FPviPvi
+int RateEB2DCWrap__FPviPvi(void*, int, void*, int);
+#define SBC_145F7C RateEB2DCWrap__FPviPvi
+int RateFCEB0Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_145FE0 RateFCEB0Wrap__FPviPvi
+int RateFCA24Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_146044 RateFCA24Wrap__FPviPvi
+int RateFC3E0Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_1460B0 RateFC3E0Wrap__FPviPvi
+int RateFB098Wrap__FPvii(void*, int, int);
+#define SBC_14611C RateFB098Wrap__FPvii
+int RateEAB50Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_146168 RateEAB50Wrap__FPviPvi
+int RateF0964Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_1461D4 RateF0964Wrap__FPviPvi
+int RateE9538Wrap__FPvPvi(void*, void*, int);
+#define SBC_146238 RateE9538Wrap__FPvPvi
+int RateEBE94Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_146294 RateEBE94Wrap__FPviPvi
+int RateE983CWrap__FPvPvi(void*, void*, int);
+#define SBC_1462F8 RateE983CWrap__FPvPvi
+int RateFA8B4Wrap__FPvi(void*, int);
+#define SBC_146354 RateFA8B4Wrap__FPvi
+int RateF63E0Wrap__FPvPvi(void*, void*, int);
+#define SBC_14638C RateF63E0Wrap__FPvPvi
+int RateF6FF0Wrap__FPvi(void*, int);
+#define SBC_1463E8 RateF6FF0Wrap__FPvi
+int RateFF2D4Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_146420 RateFF2D4Wrap__FPviPvi
+int RateE9F48Wrap__FPviPvi(void*, int, void*, int);
+#define SBC_146484 RateE9F48Wrap__FPviPvi
+int RateEE94CWrap__FPvPvi(void*, void*, int);
+#define SBC_1464E8 RateEE94CWrap__FPvPvi
+int RateFDF0CWrap__FPviPvi(void*, int, void*, int);
+#define SBC_146544 RateFDF0CWrap__FPviPvi
+int Rate100130__FPviPvi(void*, int, void*, int);
+#define SBC_1465B0 Rate100130__FPviPvi
+int Rate100130Alone__FPvii(void*, int, int);
+#define SBC_146654 Rate100130Alone__FPvii
+int RateFD678Wrap__FPvi(void*, int);
+#define SBC_146700 RateFD678Wrap__FPvi
+int RateF5A18_8C__FPvi(void*, int);
+#define SBC_146748 RateF5A18_8C__FPvi
+int RateF5A18_8D__FPvi(void*, int);
+#define SBC_146788 RateF5A18_8D__FPvi
+int RateF7C58Wrap__FPvPvi(void*, void*, int);
+#define SBC_1467C8 RateF7C58Wrap__FPvPvi
+int RateEAB50_70__FPvi(void*, int);
+#define SBC_14682C RateEAB50_70__FPvi
+int RateEC2C4Wrap__FPvi(void*, int);
+#define SBC_14686C RateEC2C4Wrap__FPvi
+int DamageNormal__FPviiPvi(void*, int, int, void*, int);
+#define SBC_1468A4 DamageNormal__FPviiPvi
+int DamageFire__FPviiPvi(void*, int, int, void*, int);
+#define SBC_14692C DamageFire__FPviiPvi
+int DamageWind__FPviiPvi(void*, int, int, void*, int);
+#define SBC_1469B4 DamageWind__FPviiPvi
+int DamageCold__FPviiPvi(void*, int, int, void*, int);
+#define SBC_146A58 DamageCold__FPviiPvi
+int DamageLightning__FPviiPvi(void*, int, int, void*, int);
+#define SBC_146AF8 DamageLightning__FPviiPvi
 void fn_2_146C7C(int);
 #define SBC_146C7C fn_2_146C7C
 void fn_2_146CA4(void*, int);
