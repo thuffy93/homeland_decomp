@@ -86,6 +86,8 @@ int Next__8PoolIterFv(void*);
 #define SBC_C8C4 Next__8PoolIterFv
 int Refresh__11CreatureRefFv(void*);
 #define SBC_CA38 Refresh__11CreatureRefFv
+int GetModelSize__Fi(int);
+#define SBC_D234 GetModelSize__Fi
 int Write__16PhenomenonResultFP9MsgWriter(void*, void*);
 #define SBC_D62C Write__16PhenomenonResultFP9MsgWriter
 u8 IsActionLocked__Fi(int);
@@ -138,6 +140,8 @@ int GroundType__FP9CCreature(int);
 #define SBC_1E4B0 GroundType__FP9CCreature
 int fn_4_E4C48(int, int);
 #define SBC_1EB00 fn_4_E4C48
+u8 fn_4_E5B24(void**, f32*, int, int, int, int, int, f32, f32, f32, f32);
+#define SBC_1F9DC fn_4_E5B24
 u8 IsFreeSpot__5SZoneFP4Vec2if(int, f32*, u8, f32);
 #define SBC_2015C IsFreeSpot__5SZoneFP4Vec2if
 int fn_4_E6728(int);
@@ -558,6 +562,8 @@ void* CallScript__5SZoneFPCciP11ScriptValuei(void*, s8*, int, void*, int);
 #define SBC_103108 CallScript__5SZoneFPCciP11ScriptValuei
 int fn_4_59B1C(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 fn_4_59B1C
+int Spawn__5SZoneFP11ScriptClassiiiff(void*, void*, int, int, int, f32, f32);
+#define SBC_10349C Spawn__5SZoneFP11ScriptClassiiiff
 void fn_4_59D50(void*, void*, int, int, int, f32, f32);
 #define SBC_1034E8 fn_4_59D50
 void fn_4_59D8C(void*, void*, int, int, u16, int);
@@ -690,6 +696,12 @@ u8 fn_4_61018(void);
 #define SBC_109F80 fn_4_61018
 int fn_4_61048(void);
 #define SBC_109FB0 fn_4_61048
+int fn_4_65C38(int*);
+#define SBC_10DC84 fn_4_65C38
+int Host10DD80__FPv(void);
+#define SBC_10DD80 Host10DD80__FPv
+int fn_4_65E60(void);
+#define SBC_10DEAC fn_4_65E60
 int BagDuplicate__FP4SBagi(int, int);
 #define SBC_110710 BagDuplicate__FP4SBagi
 int Discard__4SBagFUs(int, u16);
@@ -2883,6 +2895,8 @@ int Next__8PoolIterFv(void*);
 #define SBC_C8C4 Next__8PoolIterFv
 int Refresh__11CreatureRefFv(void*);
 #define SBC_CA38 Refresh__11CreatureRefFv
+int GetModelSize__Fi(int);
+#define SBC_D234 GetModelSize__Fi
 int Write__16PhenomenonResultFP9MsgWriter(void*, void*);
 #define SBC_D62C Write__16PhenomenonResultFP9MsgWriter
 u8 IsActionLocked__Fi(int);
@@ -2935,6 +2949,8 @@ int GroundType__FP9CCreature(int);
 #define SBC_1E4B0 GroundType__FP9CCreature
 int fn_2_1EB00(int, int);
 #define SBC_1EB00 fn_2_1EB00
+u8 fn_2_1F9DC(void**, f32*, int, int, int, int, int, f32, f32, f32, f32);
+#define SBC_1F9DC fn_2_1F9DC
 u8 IsFreeSpot__5SZoneFP4Vec2if(int, f32*, u8, f32);
 #define SBC_2015C IsFreeSpot__5SZoneFP4Vec2if
 int fn_2_206C0(int);
@@ -3355,6 +3371,8 @@ void* CallScript__5SZoneFPCciP11ScriptValuei(void*, s8*, int, void*, int);
 #define SBC_103108 CallScript__5SZoneFPCciP11ScriptValuei
 int fn_2_1032B4(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 fn_2_1032B4
+int Spawn__5SZoneFP11ScriptClassiiiff(void*, void*, int, int, int, f32, f32);
+#define SBC_10349C Spawn__5SZoneFP11ScriptClassiiiff
 void fn_2_1034E8(void*, void*, int, int, int, f32, f32);
 #define SBC_1034E8 fn_2_1034E8
 void fn_2_103524(void*, void*, int, int, u16, int);
@@ -3487,6 +3505,12 @@ u8 fn_2_109F80(void);
 #define SBC_109F80 fn_2_109F80
 int fn_2_109FB0(void);
 #define SBC_109FB0 fn_2_109FB0
+int fn_2_10DC84(int*);
+#define SBC_10DC84 fn_2_10DC84
+int Host10DD80__FPv(void);
+#define SBC_10DD80 Host10DD80__FPv
+int fn_2_10DEAC(void);
+#define SBC_10DEAC fn_2_10DEAC
 int BagDuplicate__FP4SBagi(int, int);
 #define SBC_110710 BagDuplicate__FP4SBagi
 int Discard__4SBagFUs(int, u16);
