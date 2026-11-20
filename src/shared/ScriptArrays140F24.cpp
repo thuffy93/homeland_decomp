@@ -2,8 +2,6 @@
 // unk_0D5C54): count, append, filter through a script predicate, drop
 // nils and remove values. Names are placeholders.
 // NONMATCHING:
-// - ScriptArrayNew (90%): the original loads gScriptManager straight into
-//   r31 (lwz sym@l); ours forms the address first.
 // - ScriptArrayFilter (90%): register allocation and declaration order.
 // - ScriptArrayRemove (96%): the original keeps the compared value and the
 //   slot read in stack temporaries, not registers.
@@ -46,6 +44,7 @@ struct ScriptManager {
     void* mStrings;
 };
 extern ScriptManager* gScriptManager;
+static inline ScriptManager* Mgr() { return gScriptManager; }
 
 struct ScriptObject;
 ScriptObject* GetScriptObject(void* id);
@@ -79,7 +78,7 @@ static inline void PutSlot(ScriptObject* obj, int index, ScriptValue v) {
 }
 
 void* ScriptArrayNew() {
-    ScriptManager* mgr = gScriptManager;
+    ScriptManager* mgr = Mgr();
     void* p = ScriptCall11EEB0(ScriptCall11A8EC(mgr));
     ScriptCall11E7A0(p, mgr);
     return p;
