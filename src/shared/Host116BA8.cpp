@@ -4,9 +4,9 @@
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
 // NONMATCHING: AssignTeams (93%), SendTeamList (92%), CollectTeams (99.8%),
 // TeamCall117950 (96.7%), ZoneOccupied (96%), TeamCall117D8C (96.6%: frame),
-// TeamCall117194, TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers,
-// TeamScores and PickSmallestTeam (90-99%: register choice and ordering);
-// all functions are written; .data (strings) is not defined yet.
+// TeamCall117194, TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers
+// and PickSmallestTeam (90-99%: register choice and ordering);
+// all functions are written, and the data sections match.
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/common.h"

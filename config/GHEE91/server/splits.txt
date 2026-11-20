@@ -2564,14 +2564,14 @@ server/unk_0A9C5C.cpp:
 	.text       start:0x000A9C5C end:0x000AADA8
 	.ctors      start:0x000005DC end:0x000005E0
 	.rodata     start:0x0002BE60 end:0x0002BE68
-	.bss        start:0x00069720 end:0x00069780
+	.bss        start:0x00069720 end:0x00069788
 
 server/unk_0AADA8.cpp:
 	.text       start:0x000AADA8 end:0x000ACABC
 	.ctors      start:0x000005E0 end:0x000005E4
 	.rodata     start:0x0002BE68 end:0x0002C540
 	.data       start:0x00014300 end:0x00014348
-	.bss        start:0x00069780 end:0x00069900
+	.bss        start:0x00069788 end:0x00069900
 
 server/unk_0ACABC.cpp:
 	.text       start:0x000ACABC end:0x000AD988
