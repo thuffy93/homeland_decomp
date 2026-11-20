@@ -59,6 +59,11 @@ def syms(mod):
 
 A = syms('alone')
 Sv = syms('server')
+for l in open(f'{W}/config/GHEE91/symbols.txt'):
+    x = re.match(r'(\S+) = \.text:0x([0-9A-F]+);', l)
+    if x:
+        A.setdefault(x.group(1), int(x.group(2), 16))
+        Sv.setdefault(x.group(1), int(x.group(2), 16))
 tp = f'{W}/config/GHEE91/script_callees.tsv'
 lines = open(tp).read().splitlines(True)
 have = {l.split('\t')[0]: l for l in lines if not l.startswith('#')}
@@ -74,6 +79,8 @@ for name, sl in d['sigs'].items():
         if old[3] != sig:
             conflicts.append((name, old[3], sig))
         continue
+    if A[name] >= 0x80000000 or (name not in pairs and name in Sv and not name.startswith('fn_')):
+        pairs[name] = name  # main.dol, or the same name in both modules
     if name not in pairs or pairs[name] not in Sv:
         print('no server pair for', name)
         missing.add(name)
@@ -99,6 +106,16 @@ for an, sn in pairs.items():
 for an, sn in fnpair.items():
     if an in A:
         smap[sn] = A[an]
+# every callee row gives a server name -> alone address pair too
+s_by_addr = {v: k for k, v in Sv.items()}
+for l in open(tp):
+    if l.startswith('#'):
+        continue
+    cols = l.rstrip('\n').split('\t')
+    if len(cols) == 4 and cols[2] != 'DATA':
+        sn = s_by_addr.get(int(cols[1], 16))
+        if sn is not None:
+            smap.setdefault(sn, int(cols[0], 16))
 # data labels pair by their order of @ha references
 dpairs = {}
 for (fa, ca), (fs, cs) in zip(parse(f'{S}/wa.s', r'(\w+)@ha'), parse(f'{S}/ws.s', r'(\w+)@ha')):
@@ -136,17 +153,25 @@ for (an, fn, t), (sn, fn2, t2) in zip(d['gen'], ds['gen']):
     stext[an] = t2
 # classes for virtual calls: vptr offset -> slots
 vbad = set()
-for vp, slots in d.get('vslots', {}).items():
-    lines_ = [f'struct VT{vp} {{', f'    u8 unk0[0x{vp}];']
+allv = {}
+for src in (d.get('vslots', {}), ds.get('vslots', {})):
+    for vp, sl in src.items():
+        for k, v in sl.items():
+            allv.setdefault(vp, {}).setdefault(k, set()).update(v)
+for vp, slots in allv.items():
+    lines_ = [f'struct VT{vp} {{'] + ([f'    u8 unk0[0x{vp}];'] if int(vp, 16) else [])
     hi = max(int(sl, 16) for sl in slots)
     for off in range(8, hi + 4, 4):
         sl = f'{off:X}'
-        n = max(slots.get(sl, [0]))
-        if len(slots.get(sl, [0])) > 1:
+        ks = sorted(slots.get(sl, {'v'}))
+        k = ks[-1]
+        if len(ks) > 1:
             vbad.add(f'VT{vp}*)')
-        lines_.append(f'    virtual int v{sl}(' + ', '.join('int' for _ in range(n)) + ');')
+        params = [('f32' if c == 'f' else 'int') for c in k if c != 'v']
+        lines_.append(f'    virtual int v{sl}(' + ', '.join(params) + ');')
     lines_.append('};\n')
     out.append('\n'.join(lines_))
+
 ren = {}
 for name, fname, text in d['gen']:
     if not text:

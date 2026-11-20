@@ -19,7 +19,8 @@ OUT = ROOT / "include/game/ScriptBuiltinCallees.h"
 
 def text_symbols(module: str, section: str = "text") -> dict:
     names = {}
-    for line in open(ROOT / f"config/GHEE91/{module}/symbols.txt"):
+    path = ROOT / f"config/GHEE91/{module}/symbols.txt" if module else ROOT / "config/GHEE91/symbols.txt"
+    for line in open(path):
         m = re.match(r"(\S+) = \.(\w+):0x([0-9A-F]+);", line)
         if m and (m.group(2) == section or (section == "data" and m.group(2) in ("data", "bss", "rodata"))):
             names[int(m.group(3), 16)] = m.group(1)
@@ -30,6 +31,10 @@ def main() -> int:
     alone = text_symbols("alone")
     server = text_symbols("server")
     alone_data = text_symbols("alone", "data")
+    # main.dol functions: both modules call them by their main.dol name
+    main = text_symbols("")
+    alone.update(main)
+    server.update(main)
     server_data = text_symbols("server", "data")
     rows = []
     for line in open(TABLE):
@@ -67,7 +72,11 @@ def main() -> int:
             name = names.get(addr)
             if name is None:
                 sys.exit(f"gen_script_callees: no symbol at 0x{addr:08X} ({'server' if col else 'alone'})")
-            out.append(f"{row[2]} {name}({row[3]});")
+            if addr >= 0x80000000:
+                # main.dol: other sources may declare these with real types
+                out.append(f"#ifdef SBD_DECLARE\n{row[2]} {name}({row[3]});\n#endif")
+            else:
+                out.append(f"{row[2]} {name}({row[3]});")
             out.append(f"#define SBC_{row[0]:X} {name}")
     out += ["#endif", "}", "", "#endif", ""]
     text = "\n".join(out)

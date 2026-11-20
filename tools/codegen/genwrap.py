@@ -20,6 +20,8 @@ SAVE = re.compile(r'(stwu r1|mflr|mtlr|blr$|addi r11, r1|bl _(save|rest)|addi r1
 
 
 VSLOTS = {}
+EMITTED = {}
+KNOWN = {}  # alone address -> param types from script_callees.tsv
 DREFS = []
 IFINFO = [None]
 DATAADDR = {}
@@ -224,6 +226,7 @@ def sim(lines, symaddr):
             t = {'lbz': 'u8', 'lhz': 'u16', 'lha': 's16', 'lwz': 'int', 'lfs': 'f32'}[m.group(1)]
             n = Node(None, 'f32' if t == 'f32' else 'int')
             n.load = (src, k, t)
+            n.at = len(calls)
             n.inner = src
             n.text = f'*({t}*)((u8*){src.text} + 0x{k:X})'
             (f if t == 'f32' else r)[m.group(2)] = n
@@ -259,9 +262,25 @@ def sim(lines, symaddr):
                 raise Unsupported('vargs')
             for x in iargs:
                 x.uses += 1
-            name = f'@V{vptr:X}_{slot:X}_{len(iargs) - 1}'
+                y = x
+                while y is not None:
+                    if hasattr(y, 'param'):
+                        (used_iparams if y.typ != 'f32' else used_fparams).add(y.param)
+                    y = getattr(y, 'inner', None)
+            fhi = 0
+            for i in range(1, 9):
+                if f'f{i}' in setsince:
+                    fhi = i
+            fargs = [f.get(f'f{i}') for i in range(1, fhi + 1)]
+            if any(x is None for x in fargs):
+                raise Unsupported('vfargs')
+            for x in fargs:
+                if hasattr(x, 'param'):
+                    used_fparams.add(x.param)
+            kinds = 'i' * (len(iargs) - 1) + 'f' * len(fargs)
+            name = f'@V{vptr:X}_{slot:X}_{kinds or "v"}'
             res = Node(None, 'int', len(calls))
-            calls.append((name, iargs, [], res))
+            calls.append((name, iargs, fargs, res))
             res.text = f'@{len(calls) - 1}'
             for k2 in list(r):
                 if re.match(r'r(\d+)$', k2) and 3 <= int(k2[1:]) <= 12:
@@ -293,7 +312,14 @@ def sim(lines, symaddr):
             mp = mangled_params(name)
             iargs = []
             fargs = []
-            if mp is not None:
+            known = KNOWN.get(symaddr[name])
+            if known is not None:
+                kinds = [k for k in known if k != 'void']
+                nint = sum(1 for k in kinds if k not in ('f32', 'f64'))
+                nflt = len(kinds) - nint
+                iargs = [r.get(f'r{3 + i}') for i in range(nint)]
+                fargs = [f.get(f'f{1 + i}') for i in range(nflt)]
+            elif mp is not None:
                 member, kinds = mp
                 nint = sum(1 for k in kinds if k not in ('f32', 'f64')) + (1 if member else 0)
                 nflt = sum(1 for k in kinds if k in ('f32', 'f64'))
@@ -400,6 +426,9 @@ def render(calls, r, f, ui, uf, symaddr, sigs, fname):
         c = consumer.get(j)
         inline[j] = uses[j] == 1 and ((c == j + 1 and firstarg.get(j, False)) or (c == 'ret' and j == last))
     def expr(node, ftyp=None):
+        h = hoist.get(id(node))
+        if h is not None and h[0] is not None and not h[2] is None and EMITTED.get(id(node)):
+            return h[0]
         if getattr(node, 'data', None) is not None:
             return f'SBD_{DATAADDR[node.data]:X}'
         if node.text.startswith('@'):
@@ -421,6 +450,23 @@ def render(calls, r, f, ui, uf, symaddr, sigs, fname):
                 e = f'({e})'
             return f'({node.cast}){e}'
         return node.text
+    hoist = {}  # id(load node) -> (var, decl index, text)
+    def find_loads(node, j, out):
+        if node is None or isinstance(node, tuple):
+            return
+        if getattr(node, 'load', None) is not None:
+            if node.at < j:
+                out.append(node)
+            find_loads(node.load[0], j, out)
+            return
+        find_loads(getattr(node, 'inner', None), j, out)
+    for j, (name, ia, fa, res) in enumerate(calls):
+        for x in ia + fa:
+            lst = []
+            find_loads(x, j, lst)
+            for ld in lst:
+                if id(ld) not in hoist:
+                    hoist[id(ld)] = [f'l{len(hoist)}', ld.at, ld]
     arg_types = {}
     def call_text(j):
         name, ia, fa, res = calls[j]
@@ -433,7 +479,7 @@ def render(calls, r, f, ui, uf, symaddr, sigs, fname):
     for j, (name, ia, fa, res) in enumerate(calls):
         if name.startswith('@V'):
             vp, sl, n = name[2:].split('_')
-            VSLOTS.setdefault(vp, {}).setdefault(sl, set()).add(int(n))
+            VSLOTS.setdefault(vp, {}).setdefault(sl, set()).add(n)
             continue
         ps = []
         for x in ia:
@@ -455,13 +501,23 @@ def render(calls, r, f, ui, uf, symaddr, sigs, fname):
             inline[last] = False
             uses[last] -= 1
         ret = None
+    EMITTED.clear()
+    def emit_hoisted(j, ind):
+        for key, (var, at, ld) in hoist.items():
+            if at == j and not EMITTED.get(key):
+                src, k, t = ld.load
+                stmts.append(f'{ind}{t} {var} = *({t}*)((u8*){expr(src)} + 0x{k:X});')
+                EMITTED[key] = True
     for j in range(len(calls)):
         if ifi is not None and j == ifi['start']:
+            emit_hoisted(j, '    ')
             c = call_text(cj)
             stmts.append(f'    if ({"!" if ifi["neg"] else ""}(u8){c}) {{')
         ind = '        ' if (ifi is not None and ifi['start'] <= j < ifi['end']) else '    '
         if ifi is not None and j == ifi['end'] and j > ifi['start']:
             stmts.append('    }')
+        if not (ifi is not None and j == ifi['start']):
+            emit_hoisted(j, ind)
         if inline[j]:
             continue
         if uses[j] == 0:
@@ -489,6 +545,16 @@ def main():
     for l in open(f'{W}/config/GHEE91/alone/symbols.txt'):
         m = re.match(r'(\S+) = \.text:0x([0-9A-F]+);', l)
         if m:
+            symaddr[m.group(1)] = int(m.group(2), 16)
+    for l in open(f'{W}/config/GHEE91/script_callees.tsv'):
+        if l.startswith('#'):
+            continue
+        cols = l.rstrip('\n').split('\t')
+        if len(cols) == 4 and cols[2] != 'DATA':
+            KNOWN[int(cols[0], 16)] = cols[3].split(',')
+    for l in open(f'{W}/config/GHEE91/symbols.txt'):
+        m = re.match(r'(\S+) = \.text:0x([0-9A-F]+);', l)
+        if m and m.group(1) not in symaddr:
             symaddr[m.group(1)] = int(m.group(2), 16)
     for l in open(f'{W}/config/GHEE91/alone/symbols.txt'):
         m = re.match(r'(\S+) = \.(data|bss|rodata):0x([0-9A-F]+);', l)
