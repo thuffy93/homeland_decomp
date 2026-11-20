@@ -728,6 +728,20 @@ int fn_4_AA8AC(int, s16*);
 #define SBC_11678C fn_4_AA8AC
 int fn_4_AA8F4(void);
 #define SBC_1167D4 fn_4_AA8F4
+int fn_4_AADD4(void);
+#define SBC_116BD4 fn_4_AADD4
+int TeamCall1173DC__Fs(s16);
+#define SBC_1173DC TeamCall1173DC__Fs
+void* fn_4_AB6C4(void);
+#define SBC_117494 fn_4_AB6C4
+s8 TeamCall1175A0__Fv(void);
+#define SBC_1175A0 TeamCall1175A0__Fv
+int fn_4_AB874(int);
+#define SBC_117644 fn_4_AB874
+int fn_4_ABA3C(int*);
+#define SBC_11780C fn_4_ABA3C
+int fn_4_AC510(s8, int*, u16*);
+#define SBC_1182E0 fn_4_AC510
 int ScriptClassAt__FPvi(int, int);
 #define SBC_119FB0 ScriptClassAt__FPvi
 int CurrentWorld13C__Fv(void);
@@ -2701,6 +2715,10 @@ int Next__Q29CellArray8IteratorFv(void*);
 #endif
 #define SBC_800193E0 Next__Q29CellArray8IteratorFv
 #ifdef SBD_DECLARE
+int fn_8001A938(int*, int, int);
+#endif
+#define SBC_8001A938 fn_8001A938
+#ifdef SBD_DECLARE
 int fn_8001AC88(int*);
 #endif
 #define SBC_8001AC88 fn_8001AC88
@@ -2724,6 +2742,10 @@ int Read__8PlayTimeFP9mpsStream(void*, void*);
 int Write__8PlayTimeFP9mpsStream(void*, void*);
 #endif
 #define SBC_800284F0 Write__8PlayTimeFP9mpsStream
+#ifdef SBD_DECLARE
+int __construct_array(void*, int*, int*, int, int, int*);
+#endif
+#define SBC_800CD540 __construct_array
 #ifdef SBD_DECLARE
 int __ptmf_scall4(int*, int);
 #endif
@@ -3455,6 +3477,20 @@ int fn_2_11678C(int, s16*);
 #define SBC_11678C fn_2_11678C
 int fn_2_1167D4(void);
 #define SBC_1167D4 fn_2_1167D4
+int fn_2_116BD4(void);
+#define SBC_116BD4 fn_2_116BD4
+int TeamCall1173DC__Fs(s16);
+#define SBC_1173DC TeamCall1173DC__Fs
+void* fn_2_117494(void);
+#define SBC_117494 fn_2_117494
+s8 TeamCall1175A0__Fv(void);
+#define SBC_1175A0 TeamCall1175A0__Fv
+int fn_2_117644(int);
+#define SBC_117644 fn_2_117644
+int fn_2_11780C(int*);
+#define SBC_11780C fn_2_11780C
+int fn_2_1182E0(s8, int*, u16*);
+#define SBC_1182E0 fn_2_1182E0
 int ScriptClassAt__FPvi(int, int);
 #define SBC_119FB0 ScriptClassAt__FPvi
 int CurrentWorld13C__Fv(void);
@@ -5428,6 +5464,10 @@ int Next__Q29CellArray8IteratorFv(void*);
 #endif
 #define SBC_800193E0 Next__Q29CellArray8IteratorFv
 #ifdef SBD_DECLARE
+int fn_8001A938(int*, int, int);
+#endif
+#define SBC_8001A938 fn_8001A938
+#ifdef SBD_DECLARE
 int fn_8001AC88(int*);
 #endif
 #define SBC_8001AC88 fn_8001AC88
@@ -5451,6 +5491,10 @@ int Read__8PlayTimeFP9mpsStream(void*, void*);
 int Write__8PlayTimeFP9mpsStream(void*, void*);
 #endif
 #define SBC_800284F0 Write__8PlayTimeFP9mpsStream
+#ifdef SBD_DECLARE
+int __construct_array(void*, int*, int*, int, int, int*);
+#endif
+#define SBC_800CD540 __construct_array
 #ifdef SBD_DECLARE
 int __ptmf_scall4(int*, int);
 #endif
