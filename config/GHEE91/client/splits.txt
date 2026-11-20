@@ -517,20 +517,21 @@ client/CPlayer.cpp:
 	.text       start:0x00033BD8 end:0x00037304
 	.ctors      start:0x00000130 end:0x00000134
 	.rodata     start:0x00025480 end:0x00025520
-	.data       start:0x00008D88 end:0x00008E10
+	.data       start:0x00008D88 end:0x00009030
 	.bss        start:0x0002F930 end:0x0002F988
 
 client/CPlayerNetIDArray.cpp:
 	.text       start:0x00037304 end:0x0003740C
 	.ctors      start:0x00000134 end:0x00000138
 	.rodata     start:0x00025520 end:0x00025528
+	.data       start:0x00009030 end:0x000090C0
 	.bss        start:0x0002F988 end:0x0002F9E0
 
 client/CSubPlayer.cpp:
 	.text       start:0x0003740C end:0x00037A90
 	.ctors      start:0x00000138 end:0x0000013C
 	.rodata     start:0x00025528 end:0x00025530
-	.data       start:0x00008E10 end:0x00009380
+	.data       start:0x000090C0 end:0x00009380
 	.bss        start:0x0002F9E0 end:0x0002FA60
 
 client/MenuItemShortcut.cpp:
