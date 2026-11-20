@@ -10,12 +10,24 @@ struct Vec3;
 
 extern "C" {
 #ifdef MODULE_SERVER
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_CA0;
+#endif
+#define SBD_DA0 lbl_4_bss_CA0
 int GetModeFrameCount__Fv(void);
 #define SBC_F20 GetModeFrameCount__Fv
 int ItemSubtype__Fi(int);
 #define SBC_17C4 ItemSubtype__Fi
+int fn_4_1A40(void);
+#define SBC_202C fn_4_1A40
+int fn_4_1B50(int);
+#define SBC_213C fn_4_1B50
+int fn_4_1BE0(void);
+#define SBC_21CC fn_4_1BE0
 u32 ListIndexOf__FPvii(int, int, int);
 #define SBC_2268 ListIndexOf__FPvii
+int fn_4_1C5C(int);
+#define SBC_22B0 fn_4_1C5C
 int fn_4_1CB0(int, int);
 #define SBC_2304 fn_4_1CB0
 void* fn_4_1E88(int*);
@@ -2915,12 +2927,24 @@ u32 strlen(int);
 #endif
 #define SBC_800D685C strlen
 #else
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_DA0;
+#endif
+#define SBD_DA0 lbl_2_bss_DA0
 int GetModeFrameCount__Fv(void);
 #define SBC_F20 GetModeFrameCount__Fv
 int ItemSubtype__Fi(int);
 #define SBC_17C4 ItemSubtype__Fi
+int fn_2_202C(void);
+#define SBC_202C fn_2_202C
+int fn_2_213C(int);
+#define SBC_213C fn_2_213C
+int fn_2_21CC(void);
+#define SBC_21CC fn_2_21CC
 u32 ListIndexOf__FPvii(int, int, int);
 #define SBC_2268 ListIndexOf__FPvii
+int fn_2_22B0(int);
+#define SBC_22B0 fn_2_22B0
 int fn_2_2304(int, int);
 #define SBC_2304 fn_2_2304
 void* fn_2_25A0(int*);
