@@ -1487,3 +1487,153 @@ void SCreature::RedirectMove(u16 target, int a) {
         *(u8*)(move + 0x21) = 1;
     }
 }
+
+// ---- batch 12, part 7 ----
+
+extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // move along an angle (main.dol)
+u8 IsBlockedAt(SCreature* c, Vec2* pos);                      // alone 0x1EB54 (Creature_2.cpp; placeholder)
+u8 LevelForExp(SCreature* c, u8 level, int oldExp, int newExp); // alone 0x1E0E4 (Creature_2.cpp; placeholder)
+void MonsterUnveil(SMonster* m, s16 time);                      // alone 0xC7AE8 (SMonster.cpp; placeholder)
+
+void SCreature::SetFacing(f32* angle) {
+    if (!(mFlags23 & 0x10)) {
+        mFacing = *angle;
+    }
+    mZone->Touch();
+    Angle facing = *(Angle*)&mFacing;
+    u16 id = mId;
+    if (BeginHostMsg(0x19E)) {
+        HostWriteU16(id);
+        HostWriteFloat(facing.value);
+        EndHostMsg();
+    }
+}
+
+void SCreature::SetFacingSpeed(f32* angle, f32 speed) {
+    if (!(mFlags23 & 0x10)) {
+        mFacing = *angle;
+    }
+    mZone->Touch();
+    Angle facing = *(Angle*)&mFacing;
+    u16 id = mId;
+    if (BeginHostMsg(0x19F)) {
+        HostWriteU16(id);
+        HostWriteFloat(facing.value);
+        HostWriteFloat(speed);
+        EndHostMsg();
+    }
+}
+
+#ifndef MODULE_SERVER
+// alone only
+void SCreature::SetFacingMotion(int motion, f32* angle, f32 speed) {
+    if (!(mFlags23 & 0x10)) {
+        mFacing = *angle;
+    }
+    mZone->Touch();
+    Angle facing = *(Angle*)angle;
+    u16 id = mId;
+    if (BeginHostMsg(0x1A0)) {
+        HostWriteU16(id);
+        HostWriteS16((s16)motion);
+        HostWriteFloat(facing.value);
+        HostWriteFloat(speed);
+        EndHostMsg();
+    }
+}
+#endif
+
+u8 SCreature::V54(SZone* zone, f32 step, f32* facing, f32* angle, f32* distance, int a, int b) {
+    if (Base()->CCreature::V54((Camera*)zone, step, facing, angle, distance, a, b)) {
+        if (V5C()) {
+            Vec2 pos = mPos;
+            fn_800088D0(&pos, angle, *distance);
+            if (!IsBlockedAt(this, &pos) && V58((void*)V84(), &pos)) {
+                return 1;
+            }
+        } else {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void SCreature::SetMove(MoveAlgorithm* move) {
+    if (move && move->V14() == 2 && mMove->V14() == 2) {
+        u8* cur = (u8*)mMove;
+        u8 same = 0;
+        if (*(u16*)(cur + 0x18) == *(u16*)((u8*)move + 0x18) && *(f32*)(cur + 0x20) == *(f32*)((u8*)move + 0x20)) {
+            same = 1;
+        }
+        if (same) {
+            return;
+        }
+    }
+    ChangeMove(move);
+}
+
+void CreatureEventEnd(SCreature* creature) {
+    u8* buf = creature->mMoveBufA;
+    if ((u8*)creature->mMove == buf) {
+        buf = creature->mMoveBufB;
+    }
+    memcpy(buf, creature->mMoveSaved, 0x60);
+    creature->ChangeMove((MoveAlgorithm*)buf);
+}
+
+void SCreature::AddExp(int exp) {
+    if (mHp > 0) {
+        int old = mExp;
+        int v = old + exp;
+        int lim = 0xFFFFFF;
+        if (v < lim) {
+            lim = v;
+        }
+        mExp = lim > 0 ? lim : 0;
+        u8 level = LevelForExp(this, unk14, old, mExp);
+        if (level != unk14) {
+            SetBase14(level - unk14);
+        }
+    }
+}
+
+void SCreature::SetDevilVeil(u8 on, s16 time) {
+    SMonster* m = AsMonsterC(this);
+    if (m && !on) {
+        MonsterUnveil(m, time);
+    }
+    if (on) {
+        mFlags23 |= 0x40;
+    } else {
+        mFlags23 &= ~0x40;
+    }
+}
+
+u8 SCreature::V68(int model) {
+    const SCreatureList& watchers = GetWatchers(1);
+    for (int i = 0; i < watchers.mCount; i++) {
+        if (model == ((SCreatureList&)watchers)[i]->unk2) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void SCreature::UpdateB0A80(int a) {
+    int kind = ConditionKind(this);
+    if (kind != m478) {
+        switch (kind) {
+        case 1:
+            m478 = 1;
+            *(s16*)((u8*)this + 0x47C) = (s16)a + 150;
+            break;
+        case 2:
+            m478 = 2;
+            *(s16*)((u8*)this + 0x47C) = (s16)a + 150;
+            break;
+        default:
+            m478 = 0;
+            break;
+        }
+    }
+}

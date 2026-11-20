@@ -406,14 +406,14 @@ int MarkField__9SCreatureFi(int, u16);
 #define SBC_ADBB8 MarkField__9SCreatureFi
 int fn_4_1E574(int, f32*);
 #define SBC_ADC00 fn_4_1E574
-int fn_4_1E6A8(int, f32*);
-#define SBC_ADCF0 fn_4_1E6A8
+int SetFacing__9SCreatureFPf(int, f32*);
+#define SBC_ADCF0 SetFacing__9SCreatureFPf
 int LockFacingNotify__9SCreatureFPf(int, f32*);
 #define SBC_ADDAC LockFacingNotify__9SCreatureFPf
 int UnlockFacing__9SCreatureFv(int);
 #define SBC_ADE28 UnlockFacing__9SCreatureFv
-int fn_4_1E884(int, f32*, f32);
-#define SBC_ADE90 fn_4_1E884
+int SetFacingSpeed__9SCreatureFPff(int, f32*, f32);
+#define SBC_ADE90 SetFacingSpeed__9SCreatureFPff
 int fn_4_1E95C(int, int, f32*, f32);
 #define SBC_ADF44 fn_4_1E95C
 int Face__9SCreatureFP9SCreature(int, int);
@@ -3343,16 +3343,16 @@ int MarkField__9SCreatureFi(int, u16);
 #define SBC_ADBB8 MarkField__9SCreatureFi
 int fn_2_ADC00(int, f32*);
 #define SBC_ADC00 fn_2_ADC00
-int fn_2_ADCF0(int, f32*);
-#define SBC_ADCF0 fn_2_ADCF0
+int SetFacing__9SCreatureFPf(int, f32*);
+#define SBC_ADCF0 SetFacing__9SCreatureFPf
 int LockFacingNotify__9SCreatureFPf(int, f32*);
 #define SBC_ADDAC LockFacingNotify__9SCreatureFPf
 int UnlockFacing__9SCreatureFv(int);
 #define SBC_ADE28 UnlockFacing__9SCreatureFv
-int fn_2_ADE90(int, f32*, f32);
-#define SBC_ADE90 fn_2_ADE90
-int fn_2_ADF44(int, int, f32*, f32);
-#define SBC_ADF44 fn_2_ADF44
+int SetFacingSpeed__9SCreatureFPff(int, f32*, f32);
+#define SBC_ADE90 SetFacingSpeed__9SCreatureFPff
+int SetFacingMotion__9SCreatureFiPff(int, int, f32*, f32);
+#define SBC_ADF44 SetFacingMotion__9SCreatureFiPff
 int Face__9SCreatureFP9SCreature(int, int);
 #define SBC_AE01C Face__9SCreatureFP9SCreature
 int SetHeading__9SCreatureFP4Vec2i(void*, int*, void*);

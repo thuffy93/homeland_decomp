@@ -431,6 +431,11 @@ public:
     void ClearFlags21x10(int a);
     void SetFlags21x10(int a);
     void RedirectMove(u16 target, int a);
+    void SetFacing(f32* angle);
+    void SetFacingSpeed(f32* angle, f32 speed);
+    void SetFacingMotion(int motion, f32* angle, f32 speed);
+    // Exits the current move and enters m (SetMove, CreatureEventEnd).
+    inline void ChangeMove(MoveAlgorithm* m);
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
     ZoneJump* GetZoneJump();                  // fn_2_AC8C8: +0x460 (placeholder)
     // Hands (StateSPlayerRequestConnectHands; placeholders).
@@ -500,8 +505,8 @@ public:
     virtual struct SCreatureStatus* GetStatus(); // slot 0x50
     // Finds a way around obstacles (placeholder; CCreature::V54).
     virtual u8 V54(SZone* zone, f32 step, f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54
-    virtual void V58();
-    virtual void V5C();
+    virtual u8 V58(void* area, const Vec2* to); // slot 0x58 (CCreature::V58)
+    virtual u8 V5C(); // slot 0x5C
     virtual void V60();
     virtual u8 V64(SCreature* target); // slot 0x64 (placeholder)
     virtual u8 V68(int a); // slot 0x68 (placeholder)
@@ -628,6 +633,19 @@ public:
     /* 0x476 */ u8 unk476[2];
     /* 0x478 */ int m478;
 };
+
+inline void SCreature::ChangeMove(MoveAlgorithm* m) {
+    if (m && mMove == m) {
+        HANG();
+    }
+    if (mMove) {
+        mMove->Exit();
+    }
+    mMove = m;
+    if (mMove) {
+        mMove->Enter();
+    }
+}
 
 // What a host creature has equipped (GetEquipSlots). Placeholder names.
 struct SEquipSlots {
