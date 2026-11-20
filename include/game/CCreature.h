@@ -654,7 +654,8 @@ public:
     /* 0x380 */ int mWalkMode; // 3: running (placeholder)
     /* 0x384 */ s8 mTurning;  // placeholder
     /* 0x385 */ s8 m385; // placeholder
-    /* 0x386 */ u8 unk386[0x12];
+    /* 0x386 */ s8 m386; // placeholder
+    /* 0x387 */ u8 unk387[0x11];
     /* 0x398 */ CreatureMotionMachine mMotions;
     /* 0x3AC */ void* m3AC; // placeholder
     /* 0x3B0 */ MotionStateCCreature* mReflect; // field reflect running beside the motions (placeholder)

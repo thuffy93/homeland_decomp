@@ -24,6 +24,50 @@ CCreature* fn_3_22EC0(CCreature* creature, int a); // the creature holding it
 extern const char* const lbl_3_rodata_26B08;
 }
 f32 GetDirAngle(s8 dir);
+f32 ReachDistance(CCreature* a, CCreature* b);
+f32 CreatureDistance(CCreature* a, CCreature* b);
+u8 CanControlCamera(CCreature* creature);
+u8 IsActionBlocked(int value);
+bool BindsMonster(CCreature* obj, CMonster* monster);
+bool PreBindsMonster(CCreature* obj, CMonster* monster);
+extern "C" {
+u8 fn_3_8550C(CCreature* creature, CCreature* other); // (placeholder)
+void fn_3_83E94();
+void fn_3_182DC(CameraFollow* follow, f32 distance); // (placeholder)
+extern int __float_max[];
+}
+// Walks the objects of a kind (ObjectIters00B71C.cpp).
+struct KindRange {
+    KindRange(void* table, int from, int count, int kind);
+    void Next();
+
+    CCreature** mBegin;
+    CCreature** mEnd;
+    CCreature** mCur;
+    int mKind;
+};
+// Walks the creatures binding a player (BindCCrIteratorPl.cpp).
+class BindCCrIterator {
+public:
+    virtual u8 Done() = 0;
+    virtual void Next() = 0;
+    virtual CCreature* GetObject() const = 0;
+};
+class BindCCrIteratorPl : public BindCCrIterator {
+public:
+    virtual u8 Done();
+    virtual void Next();
+    virtual CCreature* GetObject() const;
+
+    /* 0x4 */ CControllablePlayer* mPlayer;
+    /* 0x8 */ s8 mIndex;
+    /* 0xC */ int mKind;
+};
+class RemoteBindCCrIteratorPl : public BindCCrIteratorPl {
+public:
+    RemoteBindCCrIteratorPl(CControllablePlayer* player);
+};
+RemoteBindCCrIteratorPl RemoteBinders(CControllablePlayer* player);
 u8 IsAngleNear(f32 a, f32 b, f32 range);
 extern CCreature* gLocalPlayer;
 extern CCreature* gSubPlayer;
@@ -388,4 +432,196 @@ u8 CControllablePlayer::CanAct() {
         can = 1;
     }
     return can;
+}
+
+void CControllablePlayer::VE0(CCreature* monster) {
+}
+
+void CControllablePlayer::VE4(CCreature* monster) {
+    if (!V6C()) {
+        IsBusy();
+    }
+}
+
+// Starts binding the nearest monster that can be reached.
+void CControllablePlayer::SeekBinder() {
+    if (m442) {
+        m442--;
+        return;
+    }
+    if ((u8)VA0() == 8) {
+        return;
+    }
+    KindRange range = KindRange(&gCamera, 35, 30, 0x4020);
+    CCreature* best = 0;
+    f32 bestDistance = *(f32*)__float_max;
+    while (range.mCur < range.mEnd) {
+        CCreature* monster = *range.mCur;
+        if (!fn_3_8550C(this, monster) && monster->mHp > 0 && monster->mWarpCount == 0 &&
+            !BindsMonster(this, (CMonster*)monster) && !PreBindsMonster(this, (CMonster*)monster) &&
+            CanReach(monster)) {
+            f32 distance = ReachDistance(this, monster);
+            if (monster->V6C()) {
+                distance -= 0.5f;
+            }
+            if ((V6C() || IsBusy()) && (monster->V6C() || ((CMonster*)monster)->HasPreBinder())) {
+            } else if (distance < bestDistance) {
+                best = monster;
+                bestDistance = distance;
+            }
+        }
+        range.Next();
+    }
+    if (!best) {
+        return;
+    }
+    if (V74()) {
+        while (true) {
+        }
+    }
+    if (V78()) {
+        SetControl(m386 != 0, 0, 0, 0);
+    }
+    Vec2 pos = mPos;
+    u16 monsterId = best->mId;
+    u16 id = mId;
+    if (NetMsgBegin(0x143)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteU16(monsterId);
+        NetMsgWriteVec2(&pos);
+        NetMsgEnd();
+    }
+    m442 = 30;
+}
+
+// Whether a monster is close enough to bind.
+static inline bool CanBind(CCreature* c) {
+    bool can = false;
+    if (!IsActionBlocked(c->V4C()) && c->mHp != 0) {
+        can = true;
+    }
+    bool free = false;
+    if (can && !c->V6C()) {
+        free = true;
+    }
+    bool loose = false;
+    if (free) {
+        bool held = false;
+        if (c->V74() || c->V78()) {
+            held = true;
+        }
+        if (!held) {
+            loose = true;
+        }
+    }
+    bool big = false;
+    if (loose) {
+        bool giant = false;
+        if (c->unk2 == 0x10E || c->unk2 == 0x10F) {
+            giant = true;
+        }
+        if (!giant) {
+            big = true;
+        }
+    }
+    return big;
+}
+
+u8 CControllablePlayer::CanReach(CCreature* monster) {
+    if (V74()) {
+        while (true) {
+        }
+    }
+    if (CanBind(monster)) {
+        for (CCreature* c = this; c; c = fn_3_22EC0(c, 1)) {
+            if (ReachDistance(c, monster) <= 3.0f) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+    f32 distance = ReachDistance(this, monster);
+    if (CanBind(this)) {
+        if (distance <= 3.0f) {
+            return 1;
+        }
+    } else if (distance <= 2.0f) {
+        return 1;
+    }
+    return 0;
+}
+
+// A monster binds the player.
+void CControllablePlayer::VF0(CCreature* monster) {
+    CPlayer::VF0(monster);
+    if ((u8)VA0() != 1) {
+        return;
+    }
+    CancelInput();
+    if (GetInputMode() == 7) {
+        while (true) {
+        }
+    }
+    switch (GetInputMode()) {
+    case 8:
+    case 11:
+        break;
+    default:
+        if (m444) {
+            ChangeState(this, new (this) StateCCPWaitMessage);
+        } else {
+            ReturnToNormal();
+        }
+        break;
+    }
+    if (mType == 0x4011) {
+        u8 zoom = 1;
+        RemoteBindCCrIteratorPl it = RemoteBinders(this);
+        for (; !it.Done(); it.Next()) {
+            if (CreatureDistance(this, it.GetObject()) >= 8.0f) {
+                zoom = 0;
+            }
+        }
+        bool giant = false;
+        if (monster->unk2 == 0x10E || monster->unk2 == 0x10F) {
+            giant = true;
+        }
+        if (giant) {
+            zoom = 0;
+        }
+        if (zoom && CanControlCamera(this)) {
+            fn_3_182DC(&gCamera.mFollow, monster->mRadius + mRadius);
+        }
+    }
+    fn_3_83E94();
+}
+
+// The last near binder let go.
+void CControllablePlayer::VF8() {
+    if (GetInputMode() != 3 && GetInputMode() != 4 && GetInputMode() != 11) {
+        ReturnToNormal();
+    }
+    if (mType == 0x4011 && CanControlCamera(this)) {
+        CMyPlayer* me = (CMyPlayer*)gLocalPlayer;
+        bool menu = false;
+        if (me->unk72D && me->unk730 >= 4) {
+            menu = true;
+        }
+        if (!menu) {
+            gCamera.mFollow.ResetDistance();
+        }
+    }
+    fn_3_83E94();
+}
+
+// Asks to break free of a binder.
+void BreakBind(CControllablePlayer* player, void* escape) {
+    u16 escapeId = ((CCreature*)escape)->mId;
+    u16 id = player->mId;
+    if (NetMsgBegin(0x145)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteU16(escapeId);
+        NetMsgEnd();
+    }
+    ChangeState(player, new (player) StateCCPWaitMessage);
 }

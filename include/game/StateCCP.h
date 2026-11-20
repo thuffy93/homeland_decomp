@@ -297,6 +297,8 @@ public:
     f32 AreaDistance(const Vec2* pos);      // fn_3_1B570 (placeholder)
     s16 BumpDelay(CCreature* other);       // fn_3_1B5CC (placeholder)
     u8 CanAct();                           // fn_3_1B67C (placeholder)
+    void SeekBinder();                     // fn_3_1B754: binds the nearest free monster (placeholder)
+    u8 CanReach(CCreature* monster);       // fn_3_1BA0C (placeholder)
     int GetInputMode();    // fn_3_1C30C (placeholder)
     void UseTechnique(int technique, const int* cls, CCreature* target, int arg); // fn_3_1DC68 (placeholder)
 
