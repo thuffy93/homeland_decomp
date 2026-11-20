@@ -36,10 +36,10 @@ void* fn_4_1E88(int*);
 extern int lbl_4_rodata_3AE0;
 #endif
 #define SBD_3AE8 lbl_4_rodata_3AE0
-void* fn_4_35D4(int*, int);
-#define SBC_3C14 fn_4_35D4
-int fn_4_35EC(int*);
-#define SBC_3C2C fn_4_35EC
+void* Begin__15ManualMsgSenderFUs(int*, int);
+#define SBC_3C14 Begin__15ManualMsgSenderFUs
+int Send__15ManualMsgSenderFv(int*);
+#define SBC_3C2C Send__15ManualMsgSenderFv
 #ifdef SBD_DECLARE
 extern int lbl_4_rodata_4204;
 #endif
@@ -217,9 +217,9 @@ extern int lbl_4_bss_55854;
 #endif
 #define SBD_4ACB8 lbl_4_bss_55854
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_55864;
+extern int gSManualMsgSender;
 #endif
-#define SBD_4ACC8 lbl_4_bss_55864
+#define SBD_4ACC8 gSManualMsgSender
 #ifdef SBD_DECLARE
 extern int gNetObjects;
 #endif
@@ -2965,10 +2965,10 @@ void* fn_2_25A0(int*);
 extern int lbl_2_rodata_3AE8;
 #endif
 #define SBD_3AE8 lbl_2_rodata_3AE8
-void* fn_2_3C14(int*, int);
-#define SBC_3C14 fn_2_3C14
-int fn_2_3C2C(int*);
-#define SBC_3C2C fn_2_3C2C
+void* Begin__15ManualMsgSenderFUs(int*, int);
+#define SBC_3C14 Begin__15ManualMsgSenderFUs
+int Send__15ManualMsgSenderFv(int*);
+#define SBC_3C2C Send__15ManualMsgSenderFv
 #ifdef SBD_DECLARE
 extern int lbl_2_rodata_420C;
 #endif
@@ -3146,9 +3146,9 @@ extern int lbl_2_bss_4ACB8;
 #endif
 #define SBD_4ACB8 lbl_2_bss_4ACB8
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_4ACC8;
+extern int gSManualMsgSender;
 #endif
-#define SBD_4ACC8 lbl_2_bss_4ACC8
+#define SBD_4ACC8 gSManualMsgSender
 #ifdef SBD_DECLARE
 extern int gNetObjects;
 #endif

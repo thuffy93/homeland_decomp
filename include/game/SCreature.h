@@ -284,6 +284,12 @@ public:
     int WouldReceive(SCreature* by, int technique, Phenomenon* p, int flag); // fn_2_B2438
     void AddExp(int exp);                     // fn_2_AF870
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
+    // Starts a script event on a script object / on this creature and
+    // another; the thread, or 0 (placeholders).
+    void* StartScript(void* self, const char* name, int argc, ScriptValue* args); // fn_2_A89F8
+    void* StartScriptWith(SCreature* other, const char* name, int argc, ScriptValue* args); // fn_2_A8A60
+    // The creature's script object (+0x60; placeholder).
+    void* ScriptSelf() { return (u8*)this + 0x60; }
 
     int AliveStateId() { return mAliveStates.mCurrent ? mAliveStates.mCurrent->GetId() : 0; }
 
@@ -484,10 +490,12 @@ public:
     int GetMoney();                   // fn_2_BF238
     void SetJumpItem(u16 netId);      // fn_2_BEBEC (placeholder)
 
+    /* 0x45C */ u8 unk45C[0x4EC - 0x45C];
+    /* 0x4EC */ void* m4EC; // placeholder (SItem::FinishSpecial needs it set)
 #ifdef MODULE_SERVER
-    /* 0x45C */ u8 unk45C[0x680 - 0x45C];
+    /* 0x4F0 */ u8 unk4F0[0x680 - 0x4F0];
 #else
-    /* 0x45C */ u8 unk45C[0x65E - 0x45C];
+    /* 0x4F0 */ u8 unk4F0[0x65E - 0x4F0];
 #endif
     /* 0x65E / 0x680 */ s16 mBusy; // >= 0: busy (placeholder)
 };

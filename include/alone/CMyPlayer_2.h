@@ -6,7 +6,7 @@
 #define fn_3_163D0 fn_2_16FB4
 #define fn_3_16AB0 fn_2_17B68
 #define fn_3_17074 fn_2_185A0
-#define fn_3_1708 fn_2_1984
+#define fn_3_1708 ItemPowerCost
 #define fn_3_17478 fn_2_189A4
 #define fn_3_178B4 fn_2_18DE0
 #define fn_3_1CFB0 fn_2_38AB8

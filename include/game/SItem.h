@@ -42,7 +42,11 @@ struct SItem : public Item {
     u8 CanUseImpl(SCreature* user, u16 target, int* msg);
     // The 0x80-flag items' use and finish (SItem.cpp; placeholders).
     bool UseSpecial(SCreature* user, u16 arg, s16* time);
-    void FinishSpecial(SCreature* user, u16 a, u16 b);
+    // Runs the player's or the target's script event (onItemNetIDUsed,
+    // onUseEventItemNetID); true when it started.
+    bool FinishSpecial(SCreature* user, u16 a, u16 b);
+    // Applies the item to the technique's targets (SItem.cpp; placeholder).
+    void ApplyToTargets(SCreature* user, int* arg, u16 target, TechniqueMsg* msg);
     // Sends the use's results to the clients (SendItemResult).
     void SendResult(SCreature* user, u16 target, TechniqueMsg* msg, int a);
     // Applies the item to the target and sends the results (placeholder).
