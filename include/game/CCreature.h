@@ -59,6 +59,12 @@ struct ModelBone {
     /* 0x2C */ BoneRot mRot; // plain struct: copies by words
 };
 
+// An animation slot of a model: its animation node (main.dol).
+struct ModelAnimSlot {
+    /* 0x0 */ u8 unk0[4];
+    /* 0x4 */ class TFHSubstNodeAnimation* mNode;
+};
+
 struct ModelSkeleton {
     /* 0x0 */ u8 unk0[8];
     /* 0x8 */ ModelBone** mBones;
@@ -82,27 +88,20 @@ class Appearance {
 public:
     void EffectOn();  // the sword trail on (AppearanceCPlayer.cpp)
     void EffectOff(); // and off
-    void SetScale(f32 scale); // fn_3_8E15C (placeholder)
-    void SetScale3(f32 x, f32 y, f32 z); // fn_3_8E1C8 (placeholder)
-    int GetWeaponKind(); // fn_3_90C6C (placeholder)
-    void SetGlow(f32 strength); // fn_3_8E454 (placeholder)
     void SetColor(int on, const Color* color); // fn_3_18CF4 (placeholder)
-    void SetVisible(int on); // fn_3_913E8 (placeholder)
-    void SetPose(int pose);  // fn_3_8E42C (placeholder)
-    void PlayAnim(int a, int b, int c, int d, int e, int f); // fn_3_8E264 (placeholder)
 
     /* 0x0 */ ModelSkeleton* mSkeleton;
     /* 0x4 */ u8 mTinted; // set by SetColor unless untinted white
     /* 0x5 */ u8 unk5[3];
     /* 0x8 */ // vtable
+    Appearance() {
+        mSkeleton = 0;
+        mTinted = 0;
+    }
     virtual ~Appearance();
     virtual void SetPosition(const Vec3* pos); // slot 0x0C (placeholder)
     virtual void SetAngle(f32 angle);          // slot 0x10 (placeholder)
 
-    void Shake(f32 strength); // fn_3_8E39C (placeholder)
-    f32 Scale();              // fn_3_8E0B8 (placeholder)
-    void GetJoint(Vec3* out, int joint); // fn_3_90CF8 (placeholder)
-    Vec3 Position(); // fn_3_8E080: the root bone's position (placeholder)
 };
 
 // A creature's model (AppearanceCCreature.cpp): the skeleton's data and the
@@ -115,24 +114,63 @@ public:
     virtual void SetAngle(f32 angle);
     virtual void V14();
     virtual void V18(); // per frame (AppearanceCNpc::UpdateAll)
+    void Sync();        // fn_3_8E010 (placeholder)
+    void SyncModel();   // fn_3_90734 (placeholder)
+    void ClearFlag69(); // fn_3_8E364 (placeholder)
+    void ShakeToEnd();  // fn_3_8E3E0 (placeholder)
 
-    /* 0x000C */ u8 unkC[0xBC40 - 0xC];
+    void SetScale(f32 scale); // fn_3_8E15C (placeholder)
+    void SetScale3(f32 x, f32 y, f32 z); // fn_3_8E1C8 (placeholder)
+    int GetWeaponKind(); // fn_3_90C6C (placeholder)
+    void SetGlow(f32 strength); // fn_3_8E454 (placeholder)
+    void SetVisible(int on); // fn_3_913E8 (placeholder)
+    void SetPose(int pose);  // fn_3_8E42C (placeholder)
+    void PlayAnim(int a, int b, int c, int d, int e, int f); // fn_3_8E264 (placeholder)
+    void Shake(f32 strength); // fn_3_8E39C (placeholder)
+    f32 Scale();              // fn_3_8E0B8 (placeholder)
+    void GetJoint(Vec3* out, int joint); // fn_3_90CF8 (placeholder)
+    Vec3 Position(); // fn_3_8E080: the root bone's position (placeholder)
+
+    /* 0x000C */ u8 unkC[0xBC24 - 0xC];
+    /* 0xBC24 */ void* mBC24;
+    /* 0xBC28 */ struct ModelAnimSlot* mAnim; // the playing animation
+    /* 0xBC2C */ void* mBC2C;
+    /* 0xBC30 */ void* mBC30;
+    /* 0xBC34 */ void* mBC34;
+    /* 0xBC38 */ void* mBC38;
+    /* 0xBC3C */ void* mBC3C;
     /* 0xBC40 */ CCreature* mOwner;
     /* 0xBC44 */ int mKind; // model ID (CCreature::unk2), 0x11/0x12 while flashing
     /* 0xBC48 */ s8 mPose48; // 4 while the shield is raised (placeholder)
     /* 0xBC49 */ u8 unkBC49[7];
     /* 0xBC50 */ int m50; // 5: shown only to some (placeholder)
-    /* 0xBC54 */ u8 unkBC54[0x19];
+    /* 0xBC54 */ s16 mBC54;
+    /* 0xBC56 */ s16 mBC56;
+    /* 0xBC58 */ u8 unkBC58[2];
+    /* 0xBC5A */ s16 mBC5A;
+    /* 0xBC5C */ s16 mBC5C;
+    /* 0xBC5E */ s16 mBC5E;
+    /* 0xBC60 */ s8 mBC60;
+    /* 0xBC61 */ s8 mBC61;
+    /* 0xBC62 */ s8 mBC62;
+    /* 0xBC63 */ u8 unkBC63[6];
+    /* 0xBC69 */ u8 mBC69;
+    /* 0xBC6A */ u8 unkBC6A[3];
     /* 0xBC6D */ s8 mShadowOn2; // cleared while hidden by a doppelganger (placeholder)
-    /* 0xBC6E */ u8 unkBC6E[2];
+    /* 0xBC6E */ u8 mBC6E;
+    /* 0xBC6F */ u8 mBC6F;
     /* 0xBC70 */ int mMode; // 2: no attached models
-    /* 0xBC74 */ u8 unkBC74[9];
+    /* 0xBC74 */ u8 unkBC74[4];
+    /* 0xBC78 */ int mBC78;
+    /* 0xBC7C */ u8 unkBC7C;
     /* 0xBC7D */ s8 mShadowOn; // cleared while a field feat plays (placeholder)
-    /* 0xBC7E */ u8 unkBC7E[6];
+    /* 0xBC7E */ s16 mBC7E;
+    /* 0xBC80 */ int mBC80;
     /* 0xBC84 */ f32 mShieldTurn;  // placeholder
     /* 0xBC88 */ f32 mShieldGlow;  // placeholder
     /* 0xBC8C */ f32 mShieldFade;  // placeholder
-    /* 0xBC90 */ u8 unkBC90[0x10];
+    /* 0xBC90 */ s16 mBC90;
+    /* 0xBC92 */ u8 unkBC92[0xE];
 };
 
 // An NPC's model (AppearanceCNpc.cpp), allocated from its own cell pool.

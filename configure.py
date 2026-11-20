@@ -2114,7 +2114,7 @@ config.libs += [
             Object(Matching, "client/MenuFrameScrollView.cpp", source="shared/MenuFrameScrollView.cpp"),
             Object(NonMatching, "client/MenuGodTechChaseStrategy.cpp", source="shared/MenuGodTechChaseStrategy.cpp"),
             Object(Matching, "client/MenuJintoriMemberStrategy.cpp", source="shared/MenuJintoriMemberStrategy.cpp"),
-            Object(NonMatching, "client/AppearanceCCreature.cpp"),
+            Object(NonMatching, "client/AppearanceCCreature.cpp", source="shared/AppearanceCCreature.cpp"),
             Object(NonMatching, "client/unk_091DAC.cpp"),
             Object(NonMatching, "client/unk_091E90.cpp"),
             Object(NonMatching, "client/AppearanceCPlayer.cpp", source="shared/AppearanceCPlayer.cpp"),
