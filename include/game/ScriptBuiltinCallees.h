@@ -165,6 +165,10 @@ int IsUndead__9CCreatureFv(int);
 int fn_4_E6CAC(int);
 #define SBC_20CF4 fn_4_E6CAC
 #ifdef SBD_DECLARE
+extern int lbl_4_data_A7C8;
+#endif
+#define SBD_2B938 lbl_4_data_A7C8
+#ifdef SBD_DECLARE
 extern int lbl_4_data_16A48;
 #endif
 #define SBD_2F530 lbl_4_data_16A48
@@ -232,6 +236,10 @@ extern int lbl_4_bss_53370;
 extern int lbl_4_bss_5339C;
 #endif
 #define SBD_57B4C lbl_4_bss_5339C
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_53890;
+#endif
+#define SBD_58020 lbl_4_bss_53890
 #ifdef SBD_DECLARE
 extern int lbl_4_bss_599F8;
 #endif
@@ -800,6 +808,10 @@ u8 fn_4_61018(void);
 #define SBC_109F80 fn_4_61018
 int fn_4_61048(void);
 #define SBC_109FB0 fn_4_61048
+int fn_4_63350(int*, int);
+#define SBC_10C27C fn_4_63350
+u8 RangeFilterRejects__FPvPv(void*, void*);
+#define SBC_10C79C RangeFilterRejects__FPvPv
 int fn_4_65C38(int*);
 #define SBC_10DC84 fn_4_65C38
 int Host10DD80__FPv(void);
@@ -3082,6 +3094,10 @@ int IsUndead__9CCreatureFv(int);
 int fn_2_20CF4(int);
 #define SBC_20CF4 fn_2_20CF4
 #ifdef SBD_DECLARE
+extern int lbl_2_data_2B938;
+#endif
+#define SBD_2B938 lbl_2_data_2B938
+#ifdef SBD_DECLARE
 extern int lbl_2_data_2F530;
 #endif
 #define SBD_2F530 lbl_2_data_2F530
@@ -3149,6 +3165,10 @@ extern int lbl_2_bss_57B20;
 extern int lbl_2_bss_57B4C;
 #endif
 #define SBD_57B4C lbl_2_bss_57B4C
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_58020;
+#endif
+#define SBD_58020 lbl_2_bss_58020
 #ifdef SBD_DECLARE
 extern int lbl_2_bss_59130;
 #endif
@@ -3717,6 +3737,10 @@ u8 fn_2_109F80(void);
 #define SBC_109F80 fn_2_109F80
 int fn_2_109FB0(void);
 #define SBC_109FB0 fn_2_109FB0
+int fn_2_10C27C(int*, int);
+#define SBC_10C27C fn_2_10C27C
+u8 RangeFilterRejects__FPvPv(void*, void*);
+#define SBC_10C79C RangeFilterRejects__FPvPv
 int fn_2_10DC84(int*);
 #define SBC_10DC84 fn_2_10DC84
 int Host10DD80__FPv(void);
