@@ -225,6 +225,11 @@ public:
 // Placeholder names.
 struct AttackInfo {
     AttackInfo() { mWeights[0] = mWeights[1] = mWeights[2] = 0; }
+    AttackInfo(s16 v0, s8 w0) {
+        mValues[0] = v0;
+        mWeights[0] = w0;
+        mWeights[1] = mWeights[2] = 0;
+    }
     AttackInfo(s16 v0, s8 w0, s16 v1, s8 w1, s16 v2, s8 w2); // asserts w0 != 0
     s16 Choose(); // picks a value by weight
 
@@ -237,6 +242,7 @@ struct AttackInfo {
 class PhenomenonCondition : public Phenomenon {
 public:
     PhenomenonCondition(int kind, int a, int b, const AttackInfo& info);
+    PhenomenonCondition(int kind, int a, const AttackInfo& info);
     PhenomenonCondition(int kind, int a);
     PHENOMENON_DECLARE();
     /* 0x10 */ int mKind10;

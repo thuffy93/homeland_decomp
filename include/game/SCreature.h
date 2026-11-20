@@ -207,6 +207,8 @@ public:
     void SetMove(class MoveAlgorithm* move);  // fn_2_AF510 (placeholder)
     // Applies p to this creature (sets its target and source).
     void Receive(Phenomenon* p, PhenomenonResult* out, SCreature* by); // fn_2_ABF94
+    // The same for a phenomenon of a technique (placeholder).
+    void ReceiveTechnique(SCreature* by, int technique, Phenomenon* p, PhenomenonResult* out); // fn_2_AC0E8
     void AddExp(int exp);                     // fn_2_AF870
     f32 GetResistRate(int kind);              // fn_2_A8900 (placeholder)
 
@@ -309,6 +311,12 @@ public:
     virtual void V120();
     // The creatures watching this one (placeholder).
     virtual SCreatureList GetWatchers(int a); // slot 0x124
+    virtual void V128();
+    virtual void V12C();
+    virtual void V130();
+    virtual void V134();
+    // Before a technique of this creature is applied to target (placeholder).
+    virtual void OnTechniqueTarget(SCreature* target); // slot 0x138
     /* 0x058 */ u8 unk58[0xFC - 0x58];
     /* 0x0FC */ Vec2 mLastPos; // placeholder
     /* 0x104 */ u8 unk104[0x110 - 0x104];
