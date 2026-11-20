@@ -1640,8 +1640,8 @@ int fn_4_D12E0(void);
 #define SBC_13C8CC fn_4_D12E0
 int fn_4_D1348(int);
 #define SBC_13C934 fn_4_D1348
-int fn_4_D1578(int);
-#define SBC_13CB64 fn_4_D1578
+int Host13CB64__Fi(int);
+#define SBC_13CB64 Host13CB64__Fi
 int Host13CBC8__Fi(int);
 #define SBC_13CBC8 Host13CBC8__Fi
 int Host13CC14__Fv(void);
@@ -4367,8 +4367,8 @@ int fn_2_13C8CC(void);
 #define SBC_13C8CC fn_2_13C8CC
 int fn_2_13C934(int);
 #define SBC_13C934 fn_2_13C934
-int fn_2_13CB64(int);
-#define SBC_13CB64 fn_2_13CB64
+int Host13CB64__Fi(int);
+#define SBC_13CB64 Host13CB64__Fi
 int Host13CBC8__Fi(int);
 #define SBC_13CBC8 Host13CBC8__Fi
 int Host13CC14__Fv(void);

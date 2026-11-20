@@ -18,6 +18,73 @@ struct M2CV_0_14__int {
     virtual void d10();
     virtual int f();
 };
+struct M2CV_54_100__int {
+    u8 pad[0x54];
+    virtual void d8();
+    virtual void dC();
+    virtual void d10();
+    virtual void d14();
+    virtual void d18();
+    virtual void d1C();
+    virtual void d20();
+    virtual void d24();
+    virtual void d28();
+    virtual void d2C();
+    virtual void d30();
+    virtual void d34();
+    virtual void d38();
+    virtual void d3C();
+    virtual void d40();
+    virtual void d44();
+    virtual void d48();
+    virtual void d4C();
+    virtual void d50();
+    virtual void d54();
+    virtual void d58();
+    virtual void d5C();
+    virtual void d60();
+    virtual void d64();
+    virtual void d68();
+    virtual void d6C();
+    virtual void d70();
+    virtual void d74();
+    virtual void d78();
+    virtual void d7C();
+    virtual void d80();
+    virtual void d84();
+    virtual void d88();
+    virtual void d8C();
+    virtual void d90();
+    virtual void d94();
+    virtual void d98();
+    virtual void d9C();
+    virtual void dA0();
+    virtual void dA4();
+    virtual void dA8();
+    virtual void dAC();
+    virtual void dB0();
+    virtual void dB4();
+    virtual void dB8();
+    virtual void dBC();
+    virtual void dC0();
+    virtual void dC4();
+    virtual void dC8();
+    virtual void dCC();
+    virtual void dD0();
+    virtual void dD4();
+    virtual void dD8();
+    virtual void dDC();
+    virtual void dE0();
+    virtual void dE4();
+    virtual void dE8();
+    virtual void dEC();
+    virtual void dF0();
+    virtual void dF4();
+    virtual void dF8();
+    virtual void dFC();
+    virtual int f();
+};
+
 
 
 int Host13CC84() {
@@ -139,8 +206,14 @@ loop_1:
 #endif
 }
 
-void Host13E848() {
+#ifdef MODULE_SERVER
+extern "C" void fn_4_DD7EC(int); // server only
+#endif
 
+void Host13E848() {
+#ifdef MODULE_SERVER
+    fn_4_DD7EC(SBC_C388C(SBC_11AA24()) + 0x6A8);
+#endif
 }
 
 void Host13EC84(int arg0, int arg1, int arg2, int arg3, int arg4, int arg_sp0) {
@@ -163,6 +236,20 @@ void Host13ED70(int arg0, int arg1, int arg2, int arg3, int arg4, int arg_sp0) {
 #endif
 }
 
+#ifdef MODULE_SERVER
+// the server's message stream (virtual writes)
+struct Stream13F8F0 {
+    virtual void d8();
+    virtual void dC();
+    virtual void d10();
+    virtual void WriteU32(u32 v);
+    virtual void d18();
+    virtual void d1C();
+    virtual void d20();
+    virtual void WriteS16(s16 v);
+};
+#endif
+
 void Host13F8F0(int arg0, u32 arg1) {
     if (arg0 < 0) {
 loop_1:
@@ -170,8 +257,13 @@ loop_1:
     }
     SBC_A31D0((int)(((void*)SBC_C388C((int)(((void*)SBC_11AA24()))))));
     if (((u8)SBC_A35EC((int)(0x2BD))) != 0) {
+#ifdef MODULE_SERVER
+        ((Stream13F8F0*)(*(void**)&SBD_4ACB8))->WriteU32(arg1);
+        ((Stream13F8F0*)(*(void**)&SBD_4ACB8))->WriteS16((s16)arg0);
+#else
         SBC_80018ACC((int)((*(void**)&SBD_4ACB8)), (int)(arg1));
         SBC_80018A94((int)((*(void**)&SBD_4ACB8)), (s16)((s16) arg0));
+#endif
         SBC_A3668();
     }
 }
@@ -252,6 +344,18 @@ int Host13DAC4() {
     return M2C_FIELD(((void*)SBC_BD92C((int)(((void*)SBC_11AA24())))), s32 *, 0x518) > 0;
 }
 
+#ifdef MODULE_SERVER
+extern "C" int fn_4_DCE9C(int); // server only
+#endif
+
 int Host13E84C() {
+#ifdef MODULE_SERVER
+    return fn_4_DCE9C(SBC_C388C(SBC_11AA24()) + 0x6A8);
+#else
     return 0;
+#endif
+}
+
+bool Host13CB64(int arg0) {
+    return (u8) ((SBC_2268((int)(((M2CV_54_100__int*)(((void*)SBC_C388C((int)(((void*)SBC_11AA24()))))))->f() + 0x4C), (int)(arg0), (int)(0)) >> 0x1FU) ^ 1) != 0;
 }
