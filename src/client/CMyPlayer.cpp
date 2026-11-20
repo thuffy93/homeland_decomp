@@ -1,17 +1,20 @@
 // The creature manager (client): the object table, creating and finding
 // creatures. RTTI and the table's name call it CCreatureManager; the unit
 // keeps the splitter's name. Placeholder names.
-// NONMATCHING: draft, in progress.
+// NONMATCHING: all 41 functions written (.text 90%); 24 match. The
+// remote player spawn (fn_3_29C0C, 67%) is the furthest off.
 #include "game/StateCCP.h"
 #include "game/StateCMonster.h"
 #include "game/Camera.h"
 #include "game/main/CellArray.h"
 #include "game/RelFrame.h"
+#include "game/main/mpsStream.h"
 
 // The object table (main.dol unk_80019524).
 class ObjArray : public CellArray {
 public:
     ObjArray();
+    ~ObjArray() {}
     virtual void Init(void* mem, s32 cellSize, s32 count, int arg);
     virtual void Create(int heap, s32 cellSize, s32 count, int arg);
     virtual void Release();
@@ -65,7 +68,14 @@ public:
     virtual Menu* V128();
 };
 
-ObjArray gObjectTable;
+// The creature table.
+class CCreatureManager : public ObjArray {
+public:
+    CCreatureManager() {}
+    ~CCreatureManager() {}
+};
+
+CCreatureManager gObjectTable;
 CCreature* gLocalPlayer;
 CCreature* gSubPlayer;
 extern "C" {
@@ -672,4 +682,125 @@ extern "C" void fn_3_2A16C(const u8* msg) {
     fn_3_10DBC(&c->mReaction, *(const int*)(msg + 0x30));
     ApplyTransform(c, msg[0x36], *(const u16*)(msg + 0x34));
     c->mActive49 = msg[0x38];
+}
+
+CCreature* ToCreature(void* object); // (CCreature.cpp)
+CControllablePlayer* ControllerOf(CCreature* creature); // (CPlayer.cpp)
+
+// Creates a thought being from the host's message.
+extern "C" void fn_3_2A234(const u8* msg) {
+    CCreature* t = CreateThoughtBeing(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4), (int)(msg + 0xC),
+                                      *(const int*)(msg + 0x14));
+    if (!t) {
+        while (true) {
+        }
+    }
+    fn_3_1F720(t, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
+}
+
+// Creates an abio from the host's message.
+extern "C" void fn_3_2A2A4(const u8* msg) {
+    CCreature* a = CreateAbio(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4), (int)(msg + 0xC),
+                              *(const int*)(msg + 0x14), *(const u16*)(msg + 0x28));
+    if (!a) {
+        while (true) {
+        }
+    }
+    fn_3_1F720(a, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
+    a->m3E = *(const u16*)(msg + 0x26);
+}
+
+// Links pairs of creatures, up to an 0xFFFF.
+extern "C" void fn_3_2A328(mpsStream* stream) {
+    while (true) {
+        u16 a;
+        stream->ReadU16(&a);
+        if (a == 0xFFFF) {
+            break;
+        }
+        u16 b;
+        stream->ReadU16(&b);
+        CCreature* first = FindCreature(a);
+        CCreature* second = FindCreature(b);
+        if (first && second) {
+            first->VC8(second, 0);
+        }
+    }
+}
+
+// Players and the monsters binding them, each list ending in 0xFFFF.
+extern "C" void fn_3_2A3C4(mpsStream* stream) {
+    while (true) {
+        u16 id;
+        stream->ReadU16(&id);
+        if (id == 0xFFFF) {
+            break;
+        }
+        CCreature* c = FindCreature(id);
+        if (!c) {
+            while (true) {
+            }
+        }
+        CControllablePlayer* player = ControllerOf(c);
+        while (true) {
+            u16 other;
+            stream->ReadU16(&other);
+            if (other == 0xFFFF) {
+                break;
+            }
+            CCreature* m = FindCreature(other);
+            if (!m) {
+                while (true) {
+                }
+            }
+            player->VF0(ToCreature(m));
+        }
+    }
+}
+
+// Players and the monsters binding them from afar.
+extern "C" void fn_3_2A470(mpsStream* stream) {
+    while (true) {
+        u16 id;
+        stream->ReadU16(&id);
+        if (id == 0xFFFF) {
+            break;
+        }
+        CCreature* c = FindCreature(id);
+        if (!c) {
+            while (true) {
+            }
+        }
+        CControllablePlayer* player = ControllerOf(c);
+        while (true) {
+            u16 other;
+            stream->ReadU16(&other);
+            if (other == 0xFFFF) {
+                break;
+            }
+            CCreature* m = FindCreature(other);
+            if (!m) {
+                while (true) {
+                }
+            }
+            player->VE8(ToCreature(m));
+        }
+    }
+}
+
+// Monsters marked by the host.
+extern "C" void fn_3_2A51C(mpsStream* stream) {
+    while (true) {
+        u16 id;
+        stream->ReadU16(&id);
+        if (id == 0xFFFF) {
+            break;
+        }
+        CCreature* m = FindCreature(id);
+        if (!m) {
+            while (true) {
+            }
+        }
+        ((CMonster*)ToCreature(m))->m3CC = 1;
+    }
 }
