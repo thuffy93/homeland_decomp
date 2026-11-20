@@ -1,8 +1,8 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: in progress. 69 of 71 functions written, 52 match. Close (98-100%:
-// GetJoint, JointPosition, UpdateBind, UpdateIdle, V14, Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
+// NONMATCHING: in progress. 70 of 71 functions written, 52 match. Close (98-100%:
+// GetJoint, JointPosition, UpdateBind, UpdateIdle, V14, V18 (97%), Scale, IsState4C, SyncModel, ResetAll, StoreArenaA/B, and the block pool's
 // constructors; ~90%: ScaledSize, PoseOffset, HeadPosition, and the block
 // pool's Free and Alloc).
 #include "game/CCreature.h"
@@ -11,6 +11,7 @@
 #include "game/main/TFHFCurve.h"
 #include "game/main/TFHSubstNode.h"
 #include "game/main/SerLoader.h"
+#include "game/Camera.h"
 
 f32 GetMassRatio(int a, int b);
 
@@ -107,7 +108,7 @@ AppearanceCCreature::AppearanceCCreature(CCreature* owner) {
     mBC78 = 0;
     mShadowOn = 1;
     mBC7E = 0;
-    mBC80 = 0;
+    mMarker = 0;
     mBC90 = 0;
 }
 
@@ -608,9 +609,9 @@ AppearanceCCreature::~AppearanceCCreature() {
         fn_800370C8((TFHModelSubstance*)mBC34);
         mBC34 = 0;
     }
-    if (mBC80) {
-        fn_3_9EE00(mBC80);
-        mBC80 = 0;
+    if (mMarker) {
+        fn_3_9EE00(mMarker);
+        mMarker = 0;
     }
     if (mBC38) {
         fn_800370C8((TFHModelSubstance*)mBC38);
@@ -1331,7 +1332,7 @@ void AppearanceCCreature::UpdateIdle() {
                 v = fn_3_20644(mOwner);
             }
             f32 rate = 0.5f * (f32)floor((v / gModelInfo[mOwner->unk2].mWalkSpeed + 0.25f) / 0.5f);
-            speed = 2.0f;
+            speed = 3.0f;
             if (rate < speed) {
                 speed = rate;
             }
@@ -1492,14 +1493,14 @@ void AppearanceCCreature::V14() {
             step = mShieldGlow;
             target = mShieldFade;
         } else {
-            step = 10.0f;
+            step = 0.0017453292f;
             switch (*(u8*)&mPose48) {
             case 0:
             case 1:
                 target = 0.017453292f;
                 break;
             default:
-                target = 200.0f;
+                target = 0.034906585f;
                 break;
             }
         }
@@ -1591,6 +1592,255 @@ void AppearanceCCreature::V14() {
     fn_800373BC(mEffectAnim);
     fn_800322AC(mEffectAnim, (ModelSkeleton*)mEffectModel);
     *(s8*)&mEffectAnim->mNode->mLoop = effect->mLoop != 0;
+}
+
+// --- A twelfth batch. ---
+
+// A marker placed at a joint (unk_09ECDC). Placeholder names.
+struct JointMarker {
+    static void* operator new(unsigned long size);
+    JointMarker();
+
+    /* 0x00 */ Vec3 mPos;
+    /* 0x0C */ u8 unkC[0x10];
+};
+
+extern "C" {
+Vec2* fn_80008738(Vec2* out, const Vec3* in);  // (x, z) (main.dol)
+f32 fn_8000874C(const Vec2* a, const Vec2* b); // the distance (main.dol)
+void fn_8003A9B4(ModelSkeleton* model, int index, MtxPtr out); // a node's world matrix (main.dol)
+void fn_8003A888(ModelSkeleton* model, int mode);
+void fn_8003A8D0(ModelSkeleton* model, TFHColor color);
+u8 fn_80005C64();
+double acos(double);
+double sin(double);
+int abs(int);
+}
+CCreature* fn_3_22EC0(CCreature* creature, int a);
+extern "C" u8 fn_3_22F28(CCreature* creature); // hidden from the local player (CCreature.cpp, placeholder)
+u8 CanSeeHidden(CCreature* player); // (CCreature.cpp, placeholder)
+u8 IsDrawn(CCreature* creature);    // (CCreature.cpp, placeholder)
+extern CCreature* gLocalPlayer;
+extern s8 lbl_3_bss_5B78C;
+
+// The tint of each condition, cycled through.
+struct ConditionTint {
+    int mCondition;
+    u8 mColor[4];
+};
+const ConditionTint gConditionTints[9] = {
+    {0, {0xFF, 0xFF, 0x80, 0}},  {3, {0xFF, 0x40, 0x40, 0}}, {6, {0x40, 0x40, 0xFF, 0}},
+    {0xB, {0xAA, 0x3C, 0xFF, 0}}, {0xC, {0x64, 0x1E, 0x8C, 0}}, {5, {0xFF, 0xFF, 0xFF, 0}},
+    {0x18, {0xA0, 0x28, 0, 0}},  {0x19, {0, 0xA0, 0x28, 0}},   {0x1A, {0xFF, 0xFF, 0xFF, 0}},
+};
+#define CONDITION_TINTS 9
+
+#define IsBadFloat(x) ((*(u32*)&(x) & 0x7FFFFFFF) == 0x7FFFFFFF)
+
+static inline void PlaceAt(TFHModelSubstance* model, const Vec3& pos) {
+    TFHSubstNodeTransform* root = Root((ModelSkeleton*)model);
+    root->mPos.x = pos.x;
+    root->mPos.y = pos.y;
+    root->mPos.z = pos.z;
+}
+
+void AppearanceCCreature::V18() {
+    if (mSkeleton) {
+        // the name fades in near the camera
+        Vec2 camera;
+        fn_80008738(&camera, &gCamera.mFollow.mTarget);
+        f32 distance = fn_8000874C(&mOwner->mPos, &camera) - mOwner->mRadius;
+        CCreature* owner = mOwner;
+        if (owner->m36B && distance <= 30.0f) {
+            int alpha = owner->m36C + 0x40;
+            owner->m36C = alpha < 0xFF ? alpha : 0xFF;
+        } else {
+            int alpha = owner->m36C - 0x40;
+            owner->m36C = alpha > 0 ? alpha : 0;
+        }
+
+        // the arm reaches for the creature it holds
+        if (mMode != 2 && mOwner->V78()) {
+            CCreature* held = fn_3_22EC0(mOwner, 1);
+            f32 reach = ScaledSize();
+            f32 size = held->mModel->ScaledSize();
+            ModelSkeleton* other = held->mModel->mSkeleton;
+            Mtx hand;
+            Mtx target;
+            fn_8003A9B4(mSkeleton, 7, hand);
+            if (!(held->mType & 0x80)) {
+                fn_8003A9B4(other, 8, target);
+            } else {
+                fn_8003A9B4(other, 2, target);
+                size = 0.0f;
+            }
+            Vec pos;
+            Vec d;
+            d.y = target[1][3] - hand[1][3];
+            d.z = target[2][3] - hand[2][3];
+            d.x = target[0][3] - hand[0][3];
+            f32 length = PSVECMag(&d);
+            if (reach + size >= length) {
+                f32 c = (length * length + reach * reach - size * size) / (2.0f * length * reach);
+                if (c > 1.0f) {
+                    c = 1.0f;
+                } else if (c < -1.0f) {
+                    c = -1.0f;
+                }
+                f32 angle = acos(c);
+                Vec dir = d;
+                Vec up = {0.0f, 1.0f, 0.0f};
+                Vec side;
+                PSVECNormalize(&dir, &dir);
+                PSVECCrossProduct(&dir, &up, &side);
+                PSVECNormalize(&side, &side);
+                PSVECCrossProduct(&side, &dir, &up);
+                Mtx m;
+                m[0][0] = dir.x;
+                m[1][0] = dir.y;
+                m[2][0] = dir.z;
+                m[0][1] = up.x;
+                m[1][1] = up.y;
+                m[2][1] = up.z;
+                m[0][2] = side.x;
+                m[1][2] = side.y;
+                m[2][2] = side.z;
+                m[0][3] = hand[0][3];
+                m[1][3] = hand[1][3];
+                m[2][3] = hand[2][3];
+                pos.x = reach * (f32)cos(angle);
+                pos.y = -(reach * (f32)sin(angle));
+                pos.z = 0.0f;
+                PSMTXMultVec(m, &pos, &pos);
+            } else {
+                pos.x = 0.5f * (hand[0][3] + target[0][3]);
+                pos.y = 0.5f * (hand[1][3] + target[1][3]);
+                pos.z = 0.5f * (hand[2][3] + target[2][3]);
+            }
+            if (!IsBadFloat(pos.x) && !IsBadFloat(pos.y) && !IsBadFloat(pos.z)) {
+                PlaceAt(mBC78, *(Vec3*)&pos);
+            }
+        }
+
+        u8 shown = 0;
+        CreatureConditions* conditions = &mOwner->mConditions;
+        if (mShadowOn2 && IsDrawn(mOwner)) {
+            shown = 1;
+        }
+        Root(mSkeleton)->mVisible = shown;
+        if (mBC34) {
+            Vec3 joint;
+            GetJoint(&joint, 8);
+            PlaceAt(mBC34, joint);
+            Root((ModelSkeleton*)mBC34)->mVisible = shown;
+        }
+
+        // the tint of the conditions, cycled through
+        CCreature* local = gLocalPlayer;
+        if (mOwner != local && fn_3_22F28(mOwner)) {
+            m50 = 5;
+            mBC54 = 0;
+        } else if (mBC54 == 0) {
+            int i = (m50 + 1) % CONDITION_TINTS;
+            u32 n;
+            for (n = 0; n < CONDITION_TINTS; n++) {
+                int condition = gConditionTints[i].mCondition;
+                if (conditions->Id(conditions->Find(condition)) == condition) {
+                    if (condition == 5) {
+                        m50 = i;
+                        mBC54 = 20;
+                    } else {
+                        m50 = i;
+                        mBC54 = 20;
+                    }
+                    break;
+                }
+                i = (i + 1) % CONDITION_TINTS;
+            }
+            if (n >= CONDITION_TINTS) {
+                m50 = -1;
+            }
+        } else {
+            int condition = gConditionTints[m50].mCondition;
+            if (conditions->Id(conditions->Find(condition)) != condition) {
+                m50 = -1;
+                mBC54 = 0;
+            }
+        }
+        if (m50 == -1 && mBC54 != 0) {
+            while (true) {
+            }
+        }
+        if (mKind != 0x12 && !mTinted) {
+            TFHColor color = {0xFF, 0xFF, 0xFF, 0xFF};
+            int mode = 0;
+            if (m50 != -1) {
+                f32 t = 1.0f - (f32)abs(mBC54 - 10) / 10.0f;
+                const u8* rgb = gConditionTints[m50].mColor;
+                color.r = rgb[0];
+                color.g = rgb[1];
+                color.b = rgb[2];
+                if (m50 != 5) {
+                    mode = 1;
+                    color.a = 200.0f * t;
+                } else {
+                    color.a = 0xFF;
+                    if (!CanSeeHidden(local)) {
+                        color.a = 0;
+                    }
+                    mode = 0;
+                }
+            }
+            if (mBC54) {
+                mBC54--;
+            }
+            fn_8003A888(mSkeleton, mode);
+            fn_8003A8D0(mSkeleton, color);
+        }
+
+        if (mMode != 2 && mEffectModel) {
+            Vec3 joint;
+            GetJoint(&joint, 5);
+            PlaceAt(mEffectModel, joint);
+            u8 on = 0;
+            if (shown && mBC5A == 0) {
+                on = 1;
+            }
+            Root((ModelSkeleton*)mEffectModel)->mVisible = on;
+        }
+        if (mMode != 2 && mBC38) {
+            Vec3 joint;
+            GetJoint(&joint, 5);
+            PlaceAt(mBC38, joint);
+            Root((ModelSkeleton*)mBC38)->mVisible = shown;
+        }
+        UpdateField();
+
+        // the shadow fades with height
+        f32 height = mOwner->GroundHeight();
+        height = height < 30.0f ? height : 30.0f;
+        height = height > 10.0f ? height : 10.0f;
+        mSkeleton->mShadow = (30.0f - height) / 20.0f;
+
+        if (!fn_80005C64()) {
+            CCreature* o = mOwner;
+            if (lbl_3_bss_5B78C && o->unk48 == 0 && !(o->mFlags21 & 0x80) && (o->mFlags22 & 0x40)) {
+                if (!mMarker) {
+                    mMarker = new JointMarker;
+                }
+            } else if (mMarker) {
+                fn_3_9EE00(mMarker);
+                mMarker = 0;
+            }
+        }
+        if (mMarker) {
+            Vec3 joint;
+            GetJoint(&joint, 6);
+            mMarker->mPos = joint;
+        }
+    }
+    int left = mBC5A - 1;
+    mBC5A = left > 0 ? left : 0;
 }
 
 // --- The model block cache (the end of this unit). Placeholder names. ---

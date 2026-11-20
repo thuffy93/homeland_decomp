@@ -74,6 +74,7 @@ struct ModelSkeleton {
     /* 0x16 */ u8 unk16[2];
     /* 0x18 */ int mShown; // 1 shown, -1 hidden
     /* 0x1C */ f32 mLength; // the model's length (CreatureModelInfo::mLength)
+    /* 0x20 */ f32 mShadow; // the shadow's strength
 
     ModelBone* Bone(u32 i) {
         if (i >= mCount) {
@@ -94,7 +95,7 @@ public:
     void SetColor(int on, const Color* color); // fn_3_18CF4 (placeholder)
 
     /* 0x0 */ ModelSkeleton* mSkeleton;
-    /* 0x4 */ u8 mTinted; // set by SetColor unless untinted white
+    /* 0x4 */ s8 mTinted; // set by SetColor unless untinted white
     /* 0x5 */ u8 unk5[3];
     /* 0x8 */ // vtable
     Appearance() {
@@ -169,8 +170,8 @@ public:
     /* 0xBC28 */ struct ModelAnimSlot* mAnim; // the playing animation
     /* 0xBC2C */ class TFHModelSubstance* mEffectModel;
     /* 0xBC30 */ struct ModelAnimSlot* mEffectAnim;
-    /* 0xBC34 */ void* mBC34;
-    /* 0xBC38 */ void* mBC38;
+    /* 0xBC34 */ class TFHModelSubstance* mBC34; // follows joint 8
+    /* 0xBC38 */ class TFHModelSubstance* mBC38; // follows joint 5
     /* 0xBC3C */ void* mBC3C;
     /* 0xBC40 */ CCreature* mOwner;
     /* 0xBC44 */ int mKind; // model ID (CCreature::unk2), 0x11/0x12 while flashing
@@ -201,7 +202,7 @@ public:
     /* 0xBC7C */ s8 mBound; // the hands hold the bound creature
     /* 0xBC7D */ s8 mShadowOn; // cleared while a field feat plays (placeholder)
     /* 0xBC7E */ s16 mBC7E;
-    /* 0xBC80 */ void* mBC80;
+    /* 0xBC80 */ struct JointMarker* mMarker; // follows joint 6 (placeholder)
     /* 0xBC84 */ f32 mShieldTurn;  // placeholder
     /* 0xBC88 */ f32 mShieldGlow;  // placeholder
     /* 0xBC8C */ f32 mShieldFade;  // placeholder
@@ -634,7 +635,9 @@ public:
     /* 0x364 */ s8 m364[2];
     /* 0x366 */ u8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ u8 mTurnFree; // cleared while a feat spins the model (placeholder)
-    /* 0x368 */ u8 unk368[5];
+    /* 0x368 */ u8 unk368[3];
+    /* 0x36B */ u8 m36B; // the name may show (placeholder)
+    /* 0x36C */ u8 m36C; // the name's alpha (placeholder)
     /* 0x36D */ s8 mFlags36D; // bit 0: hidden (blinks while vanishing)
     /* 0x36E */ u8 unk36E[0xE];
     /* 0x37C */ f32 mHeight; // vertical offset (warp rise/fall)
