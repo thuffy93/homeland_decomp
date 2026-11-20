@@ -212,6 +212,9 @@ public:
     void Heal(s16 amount, SCreature* by, s16 power); // fn_2_A8754
     void Halt(int a, int b);                  // fn_2_A90B0
     void Kill(SCreature* by, s16 power);      // fn_2_AB4FC
+    // Moves the creature by an offset over some frames (placeholder).
+    void SetDisplace(int frames, u8 on, int mode, f32 x, f32 y, f32 z); // fn_2_AF12C
+    void LeaveZone(); // fn_2_ABF54: OnEscaped, then EndHpZero (placeholder)
     void EndHpZero();                         // fn_2_A82D4 (placeholder)
     // Placeholders used by the action states.
     void EndTarget(u16 target);               // fn_2_AA640
@@ -261,7 +264,8 @@ public:
     /* 0x028 */ Vec2 mPos;
     /* 0x030 */ u8 unk30[0x10];
     /* 0x040 */ u8 mState40; // 1: invulnerable? (placeholder)
-    /* 0x041 */ u8 unk41[8];
+    /* 0x041 */ u8 unk41[7];
+    /* 0x048 */ u8 mFlags48; // 0x8: (placeholder; STechniqueFeatSubPlayerReturn)
     /* 0x049 */ s8 mActive49;
     /* 0x04A */ s8 unk4A;
     /* 0x04B */ u8 unk4B[0x50 - 0x4B];
