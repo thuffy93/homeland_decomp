@@ -38,7 +38,11 @@ struct TechniqueParam {
     // A direction (STechniqueSpellPlasmaDash). It also makes the struct 0x10
     // bytes, which puts the RateX functions' 0x14-byte technique locals at
     // the original's 8-aligned stack slots.
-    /* 0xC */ f32 mAngle;
+    // Or a model (STechniqueFeatTransform).
+    /* 0xC */ union {
+        f32 mAngle;
+        int mModel;
+    };
 };
 
 class STechnique : public Technique {

@@ -410,6 +410,17 @@ public:
     /* 0x10 */ s16 mTime;
 };
 
+// Changes the target into another model (PhenomenonTransform.cpp;
+// placeholder names).
+class PhenomenonTransform : public Phenomenon {
+public:
+    PhenomenonTransform(u8 kind, SCreature* source, SCreature* target, u16 model);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ u8 unk10[2];
+    /* 0x12 */ u16 mModel;
+    /* 0x14 */ u8 mKind14; // the technique id
+};
+
 // Creates a capsule golem in front of the source (PhenomenonCreateGolemAce.cpp;
 // placeholder names). Result mSuccess: 0 created (at mSpotX/mSpotY), 2 no
 // spot, 3 spawn failed.
