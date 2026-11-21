@@ -35,7 +35,7 @@ void ClearDrawList() {
     }
 }
 
-GodPanel* ShowZoneTile(GodZone* zone) {
+GodAreaTile* ShowZoneTile(GodZone* zone) {
     return ShowTile(lbl_4_rodata_266A0[zone->mMap]);
 }
 

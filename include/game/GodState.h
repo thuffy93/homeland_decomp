@@ -120,7 +120,8 @@ public:
     /* 0x04 */ Frame* mFrame;
     /* 0x08 */ u8 unk8[0x14 - 8];
     /* 0x14 */ s16 m14;
-    /* 0x16 */ u8 unk16[0x1C - 0x16];
+    /* 0x16 */ u8 unk16[0x18 - 0x16];
+    /* 0x18 */ int m18;
     /* 0x1C */ u8 mNext; // what Cancel leads to
     /* 0x1D */ u8 unk1D[0x28 - 0x1D];
 };
@@ -227,7 +228,7 @@ extern TCellArray<GodPanel> gGodPanels;
 extern GodPanel* gGodDrawList[0x4C];
 void GodPanelsInit();
 void GodPanelsRelease();
-GodPanel* ShowZoneTile(GodZone* zone);
+GodAreaTile* ShowZoneTile(GodZone* zone);
 GodAreaTile* ShowMapTile(int map);
 GodAreaTile* ShowTile(int tile);
 GodAreaTile* ShowDungeonTile(u32 dungeon);
