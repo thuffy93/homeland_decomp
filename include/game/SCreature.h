@@ -568,6 +568,7 @@ public:
     void SetFlag21x80Msg(u8 on);              // fn_2_AFFE4 (message 0x1D2)
     void SayB0F10(s8* text);                  // fn_2_B0F10 (message 0x1AA)
     void StartTalk(s8* text, int arg);        // fn_2_B0E5C (placeholder)
+    void ListenWord(SCreature* speaker, int word); // fn_2_B1378: onListenWord
     void OnCalledForEnemy(SCreature* other);  // fn_2_B1510: onCalledForEnemy
     void OnHearHandbell(SCreature* other);    // fn_2_B15C8: onHearHandbell
     SCreature(int type, int a);               // alone fn_2_A7E10

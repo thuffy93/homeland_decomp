@@ -575,6 +575,72 @@ extern ScriptManager* gScriptManager;
 
 // Free functions defined below.
 int DrainPlayers(SCreature* creature, u8 drain, u8 quiet);
+
+void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
+
+void GiftStop(SCreature* owner);
+
+SItem* PlayerEquipped(SAccountPlayer* player, int i);
+
+char* SpellSlot(SCreature* creature, int id);
+
+void EndTechnique(SCreature* creature);
+
+void CreatureEventBegin(SCreature* creature, int a);
+
+void NoWarpDone(SCreature* creature);
+
+void SlideMoved(SCreature* creature);
+
+f32 SlideStep(SCreature* creature, f32 distance);
+
+void CreatureStopMove(SCreature* creature);
+
+void CreatureEventEnd(SCreature* creature);
+
+int AgilityDelay(SCreature* creature);
+
+u8 CreatureCallB0504(CCreature* c, int i, void* p);
+
+StateSCreatureEvent* CreatureEvent(SCreature* creature);
+
+int CreatureEventId(SCreature* creature);
+
+u8 SameSideCb(SCreature* a, SCreature* b);
+
+int OtherSideCb(SCreature* a, SCreature* b);
+
+u8 FriendCb(SCreature* a, SCreature* b);
+
+// Hears a word of another creature: onListenWord(speaker, word) or
+// onListenWordInvisible (placeholder names).
+void* ScriptWordNew(void* instances, int word); // alone 0x11EF74 (AmeInstance_2.cpp; placeholder)
+
+void ScriptCall11E7A0(void* p, ScriptManager* mgr);
+
+#ifdef MODULE_SERVER
+
+#define ZONE_INSTANCES 0x22748
+
+#else
+
+#define ZONE_INSTANCES 0x22708
+
+#endif
+
+// Two script arguments, nil at first.
+struct ScriptArgs2 {
+    ScriptArgs2() {
+        r0 = -1;
+        r1 = -1;
+    }
+    ScriptValue* V() { return (ScriptValue*)this; }
+    int r0;
+    int r1;
+};
+
+// Free functions defined below.
+int DrainPlayers(SCreature* creature, u8 drain, u8 quiet);
 void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
 void GiftStop(SCreature* owner);
 SItem* PlayerEquipped(SAccountPlayer* player, int i);
@@ -2417,6 +2483,26 @@ void SCreature::Run2(s8* p) {
         HostWriteSize(size);
         HostWriteData(p, size);
         EndHostMsg();
+    }
+}
+
+void SCreature::ListenWord(SCreature* speaker, int word) {
+    if (mHp > 0) {
+        void* str = ScriptWordNew((u8*)mZone + ZONE_INSTANCES, word);
+        ScriptArgs2 args;
+        args.V()[0] = ScriptValue::Make(ScriptRawOf(speaker->ScriptSelf()));
+        args.V()[1] = ScriptValue::Make(ScriptRawOf(str));
+        void* thread;
+        if (speaker->mParams.mStatus[3] == 5) {
+            thread = StartOwnScript("onListenWordInvisible", 2, args.V());
+        } else {
+            thread = StartOwnScript("onListenWord", 2, args.V());
+        }
+        if (thread) {
+            ScriptCall11E7A0(str, (ScriptManager*)thread);
+        } else {
+            ScriptCall11E770((ScriptObject*)str);
+        }
     }
 }
 
