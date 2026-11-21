@@ -2937,7 +2937,8 @@ extern "C" void fn_3_255C8(CCreature* c, const u8* msg) {
     PF(c, f32, 0x90) = *(const f32*)(msg + 4);
     PF(c, f32, 0x390) = 0.0f;
     if (IsLocalPlayer(c)) {
-        PF(fn_3_1EFB0(c), f32, 0x434) = *(const f32*)(msg + 4);
+        CControllablePlayer* player = fn_3_1EFB0(c);
+        PF(player, f32, 0x434) = *(const f32*)(msg + 4);
     }
 }
 
@@ -2948,7 +2949,8 @@ extern "C" void fn_3_25648(CCreature* c, const u8* msg) {
     PF(c, f32, 0x90) = *(const f32*)(msg + 4);
     PF(c, f32, 0x390) = 6.2831855f;
     if (IsLocalPlayer(c)) {
-        PF(fn_3_1EFB0(c), f32, 0x434) = *(const f32*)(msg + 4);
+        CControllablePlayer* player = fn_3_1EFB0(c);
+        PF(player, f32, 0x434) = *(const f32*)(msg + 4);
     }
 }
 
@@ -2959,7 +2961,8 @@ extern "C" void fn_3_256C8(CCreature* c, const u8* msg) {
     PF(c, f32, 0x90) = *(const f32*)(msg + 4);
     PF(c, f32, 0x390) = *(const f32*)(msg + 8);
     if (IsLocalPlayer(c)) {
-        PF(fn_3_1EFB0(c), f32, 0x434) = *(const f32*)(msg + 4);
+        CControllablePlayer* player = fn_3_1EFB0(c);
+        PF(player, f32, 0x434) = *(const f32*)(msg + 4);
     }
 }
 
