@@ -389,6 +389,8 @@ public:
     u8 RunRandomEvent(int a, int b);               // a random ready event
     void StepEvent(int id, int n);
     void RewindEvent(int id);
+    int EventAverage();                            // server only (placeholder)
+    int CountPlayers();                            // server only: the players online
     // Batch 13 (placeholders).
     bool CanSleep();                      // fn_2_10412C: no player in it, not locked
     void Sleep();                         // fn_2_1041BC: mState = kStateSleeping

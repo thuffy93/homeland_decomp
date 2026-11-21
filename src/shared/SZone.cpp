@@ -622,6 +622,23 @@ void SZone::StepEvent(int id, int n) {
     }
 }
 
+#ifdef MODULE_SERVER
+extern "C" int fn_4_660B0(ZoneEvent* event); // (placeholder)
+
+int SZone::EventAverage() {
+    int sum = 0;
+    int n = 0;
+    for (int i = 0; i < 0x10; i++) {
+        ZoneEvent* ev = &mEvents[i];
+        if (fn_2_10DBF8(ev)) {
+            sum += fn_4_660B0(ev);
+            n++;
+        }
+    }
+    return sum / n;
+}
+#endif
+
 void SZone::RewindEvent(int id) {
     if ((u16)id != 0xFFFF) {
         for (int i = 0; i < 0x10; i++) {
@@ -713,6 +730,28 @@ SAccountPlayer* SZone::FindPlayerHere(u16 id) {
     }
     return 0;
 }
+
+#ifdef MODULE_SERVER
+// The net object pool walked by kind (CellIters00C77C.cpp).
+struct PoolIter {
+    PoolIter(void* array, int start, int count, int kind);
+    void Next();
+
+    void* mArray;
+    int mKind;
+    int mStart;
+    int mEnd;
+    int mIndex;
+};
+
+int SZone::CountPlayers() {
+    int n = 0;
+    for (PoolIter it = PoolIter(&gNetObjects, 0, ZONE_PLAYER_MAX, 0x8011); it.mIndex < it.mEnd; it.Next()) {
+        n++;
+    }
+    return n;
+}
+#endif
 
 void SZone::Start() {
     if (gZonesActive && mState != kStateRunning) {
@@ -1028,14 +1067,16 @@ void SZone::PlacePlayersAt(u16 entry) {
         HANG();                                            \
     }
 
-#ifndef MODULE_SERVER
+#ifdef MODULE_SERVER
+#define fn_2_191B0 fn_4_12F98
+#endif
 extern "C" void fn_2_191B0(void* obj, Vec3* a, Vec3* b, f32 c); // (placeholder)
 
 // Sets or clears flag 0x20 at +0x21 of every creature here (placeholder).
 void SZone::Send286(int on) {
     ZONE_NEED_CAMERA();
     ((Camera*)this)->GetField();
-    for (CreatureIter it = CreatureIter(this, 0, 0x12); it.mCur < it.mEnd; it.Next()) {
+    for (CreatureIter it = CreatureIter(this, 0, ZONE_PLAYER_MAX); it.mCur < it.mEnd; it.Next()) {
         SCreature* c = *it.mCur;
         if ((u8)on) {
             c->unk21 |= 0x20;
@@ -1054,7 +1095,7 @@ void SZone::Send286(int on) {
 void SZone::Send287(int on, SCreature* except) {
     ZONE_NEED_CAMERA();
     ((Camera*)this)->GetField();
-    for (CreatureIter it = CreatureIter(this, 0, 0x12); it.mCur < it.mEnd; it.Next()) {
+    for (CreatureIter it = CreatureIter(this, 0, ZONE_PLAYER_MAX); it.mCur < it.mEnd; it.Next()) {
         SCreature* c = *it.mCur;
         if (c != except) {
             if ((u8)on) {
@@ -1074,7 +1115,7 @@ void SZone::Send287(int on, SCreature* except) {
 }
 
 void SZone::Send288(Vec3* a, Vec3* b, f32 f) {
-    fn_2_191B0((u8*)this + 0xCC, a, b, f);
+    fn_2_191B0((u8*)&mLoader + 8, a, b, f);
     Touch();
     f32 bx = b->x;
     f32 by = b->y;
@@ -1236,7 +1277,6 @@ void SZone::Send291(f32 f, u32 a, u32 b) {
         EndHostMsg();
     }
 }
-#endif
 
 void SZone::Send295(Vec3* pos) {
     ZONE_NEED_CAMERA();
@@ -1617,6 +1657,14 @@ void SZone::Send27F(f32 f) {
 }
 #endif
 
+static inline void SendSlotTime(u16 id, f32 time) {
+    if (BeginHostMsg(0x27E)) {
+        HostWriteU16(id);
+        HostWriteFloat(time);
+        EndHostMsg();
+    }
+}
+
 // Sends the slots' state again (a player joined; placeholder).
 void SZone::SendSlots() {
     for (int i = 0; i < 0x80; i++) {
@@ -1637,14 +1685,8 @@ void SZone::SendSlots() {
                     EndHostMsg();
                 }
             }
-            f32 time = slot->mTime;
-            if (time != FLT_MAX) {
-                u16 id2 = slot->mId;
-                if (BeginHostMsg(0x27E)) {
-                    HostWriteU16(id2);
-                    HostWriteFloat(time);
-                    EndHostMsg();
-                }
+            if (slot->mTime != FLT_MAX) {
+                SendSlotTime(slot->mId, slot->mTime);
             }
         }
     }
