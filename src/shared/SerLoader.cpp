@@ -144,10 +144,46 @@ CameraField::~CameraField() {
 }
 
 #ifndef MODULE_SERVER
-// Loads the sky models (alone and client).
-void FieldLoadSky(CameraField* f);
+// Names the other units call these by.
+#if defined(MODULE_ALONE)
+#define FieldSetSkyColor0 fn_2_18410
+#define FieldSetSkyColor1 fn_2_18450
+#define FieldSetSkyColor2 fn_2_18490
+#define FieldSetSkyColor3 fn_2_184D0
+#define FieldSkyColor0 fn_2_18510
+#define FieldSkyColor1 fn_2_18534
+#define FieldSkyColor2 fn_2_18558
+#define FieldSkyColor3 fn_2_1857C
+#define FollowSetup fn_2_185A0
+#define FollowSetup2 fn_2_18658
+#elif defined(MODULE_CLIENT)
+#define FieldSetSkyColor0 fn_3_16EE4
+#define FieldSetSkyColor1 fn_3_16F24
+#define FieldSetSkyColor2 fn_3_16F64
+#define FieldSetSkyColor3 fn_3_16FA4
+#define FieldSkyColor0 fn_3_16FE4
+#define FieldSkyColor1 fn_3_17008
+#define FieldSkyColor2 fn_3_1702C
+#define FieldSkyColor3 fn_3_17050
+#define FollowSetup fn_3_17074
+#define FollowSetup2 fn_3_1712C
+#endif
+struct SkyColor;
+extern "C" {
+void FieldSetSkyColor0(CameraField* f, const SkyColor* c);
+void FieldSetSkyColor1(CameraField* f, const SkyColor* c);
+void FieldSetSkyColor2(CameraField* f, const SkyColor* c);
+void FieldSetSkyColor3(CameraField* f, const SkyColor* c);
+SkyColor* FieldSkyColor0(CameraField* f);
+SkyColor* FieldSkyColor1(CameraField* f);
+SkyColor* FieldSkyColor2(CameraField* f);
+SkyColor* FieldSkyColor3(CameraField* f);
 void FollowSetup(CameraField* f, f32 hour);
 void FollowSetup2(CameraField* f);
+}
+
+// Loads the sky models (alone and client).
+void FieldLoadSky(CameraField* f);
 
 static inline u8* NodeOf(TFHModelSubstance* m, u32 i) {
     return (u8*)m->GetNode(i);
