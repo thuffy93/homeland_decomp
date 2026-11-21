@@ -988,26 +988,26 @@ int ScriptValueString__FPC11ScriptValuePv(void*, void*);
 #define SBC_1206C4 ScriptValueString__FPC11ScriptValuePv
 int ScriptRawOf__FPv(void*);
 #define SBC_12074C ScriptRawOf__FPv
-int fn_4_C5CEC(int);
-#define SBC_131B6C fn_4_C5CEC
-void fn_4_C5D20(int);
-#define SBC_131B74 fn_4_C5D20
-void fn_4_C5D50(int);
-#define SBC_131B78 fn_4_C5D50
-void fn_4_C5E04(int);
-#define SBC_131B7C fn_4_C5E04
-int fn_4_C5E98(int);
-#define SBC_131B80 fn_4_C5E98
-int fn_4_C5EC4(int);
-#define SBC_131B88 fn_4_C5EC4
-const char* fn_4_C5EF0(void);
-#define SBC_131B90 fn_4_C5EF0
-void fn_4_C5EFC(int);
-#define SBC_131B98 fn_4_C5EFC
-void fn_4_C5F30(int, int);
-#define SBC_131B9C fn_4_C5F30
-void fn_4_C5F64(int, int);
-#define SBC_131BA0 fn_4_C5F64
+int IsActing__Fi(int);
+#define SBC_131B6C IsActing__Fi
+void SetActing__Fi(int);
+#define SBC_131B74 SetActing__Fi
+void ClearGodFlag__Fi(int);
+#define SBC_131B78 ClearGodFlag__Fi
+void SetGodFlag__Fi(int);
+#define SBC_131B7C SetGodFlag__Fi
+int ActingQuery__Fi(int);
+#define SBC_131B80 ActingQuery__Fi
+int GodValue__Fv(int);
+#define SBC_131B88 GodValue__Fv
+const char* GodText__Fv(void);
+#define SBC_131B90 GodText__Fv
+void GodScreen__Fi(int);
+#define SBC_131B98 GodScreen__Fi
+void GodScreenWith__Fii(int, int);
+#define SBC_131B9C GodScreenWith__Fii
+void SetGodOption__FUci(int, int);
+#define SBC_131BA0 SetGodOption__FUci
 void fn_4_C608C(void);
 #define SBC_131CAC fn_4_C608C
 void Host131CDC__Fi(int);
@@ -3985,26 +3985,26 @@ int ScriptValueString__FPC11ScriptValuePv(void*, void*);
 #define SBC_1206C4 ScriptValueString__FPC11ScriptValuePv
 int ScriptRawOf__FPv(void*);
 #define SBC_12074C ScriptRawOf__FPv
-int fn_2_131B6C(int);
-#define SBC_131B6C fn_2_131B6C
-void fn_2_131B74(int);
-#define SBC_131B74 fn_2_131B74
-void fn_2_131B78(int);
-#define SBC_131B78 fn_2_131B78
-void fn_2_131B7C(int);
-#define SBC_131B7C fn_2_131B7C
-int fn_2_131B80(int);
-#define SBC_131B80 fn_2_131B80
-int fn_2_131B88(int);
-#define SBC_131B88 fn_2_131B88
-const char* fn_2_131B90(void);
-#define SBC_131B90 fn_2_131B90
-void fn_2_131B98(int);
-#define SBC_131B98 fn_2_131B98
-void fn_2_131B9C(int, int);
-#define SBC_131B9C fn_2_131B9C
-void fn_2_131BA0(int, int);
-#define SBC_131BA0 fn_2_131BA0
+int IsActing__Fi(int);
+#define SBC_131B6C IsActing__Fi
+void SetActing__Fi(int);
+#define SBC_131B74 SetActing__Fi
+void ClearGodFlag__Fi(int);
+#define SBC_131B78 ClearGodFlag__Fi
+void SetGodFlag__Fi(int);
+#define SBC_131B7C SetGodFlag__Fi
+int ActingQuery__Fi(int);
+#define SBC_131B80 ActingQuery__Fi
+int GodValue__Fv(int);
+#define SBC_131B88 GodValue__Fv
+const char* GodText__Fv(void);
+#define SBC_131B90 GodText__Fv
+void GodScreen__Fi(int);
+#define SBC_131B98 GodScreen__Fi
+void GodScreenWith__Fii(int, int);
+#define SBC_131B9C GodScreenWith__Fii
+void SetGodOption__FUci(int, int);
+#define SBC_131BA0 SetGodOption__FUci
 void fn_2_131CAC(void);
 #define SBC_131CAC fn_2_131CAC
 void Host131CDC__Fi(int);
