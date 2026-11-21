@@ -1864,7 +1864,7 @@ config.libs += [
             Object(NonMatching, "client/TargetFilterGarlic.cpp", source="shared/TargetFilterGarlic.cpp"),
             Object(Matching, "client/unk_0130C4.cpp"),
             Object(NonMatching, "client/SerLoader.cpp"),
-            Object(NonMatching, "client/unk_0172C4.cpp"),
+            Object(NonMatching, "client/unk_0172C4.cpp", source="shared/unk_0172C4.cpp"),
             Object(Matching, "client/Appearance.cpp", source="shared/Appearance.cpp"),
             Object(NonMatching, "client/unk_018E70.cpp"),
             Object(NonMatching, "client/unk_018F54.cpp"),

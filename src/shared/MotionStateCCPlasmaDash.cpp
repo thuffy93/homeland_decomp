@@ -119,7 +119,7 @@ void MotionStateCCPlasmaDash::Update(CCreature* owner) {
             fn_80008E84(&to, &mTo);
             focus = to;
         }
-        f32 fallback = camera->mFollow.mGroundFallback;
+        f32 fallback = camera->mFollow.mFollowPos.y;
         Vec3 ground = focus;
         focus.y = 2.5f + gCamera.GetField()->GroundY(&ground, fallback);
         Vec3 offset = camera->mFollow.mFocus - camera->mFollow.mTarget;
