@@ -126,12 +126,12 @@ struct SCondition : public Condition {
     int Add12(s16 time);                              // fn_2_CBDD4
     int Add18(s16 time);                              // fn_2_CBE10
     int Add19(s16 time);                              // fn_2_CBE38
-    void SetField(u8 id, u8 a, u8 b);                 // fn_2_CBE60
+    void SetField(int id, s8 a, s8 b);                // fn_2_CBE60
     u8 TryPanic();                                    // fn_2_CBF04
     int Start(int id, s16 time);                      // fn_2_CBF58
     int AddParam(int param, s16 time, int amount);    // fn_2_CBFB8
-    void Show(u8 id);                                 // fn_2_CC0B8
-    void ShowEnd(u8 id);                              // fn_2_CC13C
+    void Show(s8 id) const;                           // fn_2_CC0B8
+    void ShowEnd(int id) const;                             // fn_2_CC13C
     void ShowCC1C0();                                 // fn_2_CC1C0
     void Save(class mpsStream* stream);               // fn_2_CC224
     void Load(class mpsStream* stream);               // fn_2_CC2A8

@@ -487,8 +487,8 @@ class PhenomenonField : public Phenomenon {
 public:
     PHENOMENON_DECLARE();
     /* 0x10 */ u8 mField;
-    /* 0x11 */ u8 mArg1;
-    /* 0x12 */ u8 mArg2;
+    /* 0x11 */ s8 mArg1;
+    /* 0x12 */ s8 mArg2;
 };
 
 // A zone jump-out tool's jump (PhenomenonZoneJumpOut.cpp; used by

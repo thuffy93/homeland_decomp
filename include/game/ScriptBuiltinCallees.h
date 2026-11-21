@@ -644,18 +644,18 @@ int Set__5SlotAFPv(void*, void*);
 #define SBC_CB23C Set__5SlotAFPv
 int Get__5SlotAFv(void*);
 #define SBC_CB244 Get__5SlotAFv
-int fn_4_3CB44(int);
-#define SBC_CB3CC fn_4_3CB44
+int ClearAll__10SConditionFv(int);
+#define SBC_CB3CC ClearAll__10SConditionFv
 int AddTemporary__10SConditionFisi(void*, int, s16, int);
 #define SBC_CB82C AddTemporary__10SConditionFisi
 int Clear__10SConditionFi(void*, int);
 #define SBC_CB9A8 Clear__10SConditionFi
-int Show__10SConditionFUc(int, int);
-#define SBC_CC0B8 Show__10SConditionFUc
-int fn_4_3D908(void*, int);
-#define SBC_CC13C fn_4_3D908
-int fn_4_3D9A4(int);
-#define SBC_CC1C0 fn_4_3D9A4
+int Show__10SConditionCFSc(int, int);
+#define SBC_CC0B8 Show__10SConditionCFSc
+int ShowEnd__10SConditionCFi(void*, int);
+#define SBC_CC13C ShowEnd__10SConditionCFi
+int ShowCC1C0__10SConditionFv(int);
+#define SBC_CC1C0 ShowCC1C0__10SConditionFv
 int __ct__19PhenomenonTransformFUcP9SCreatureP9SCreatureUs(void*, int, void*, int, u16);
 #define SBC_D6920 __ct__19PhenomenonTransformFUcP9SCreatureP9SCreatureUs
 int __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreatureUs(void*, int, void*, int, int);
@@ -3785,18 +3785,18 @@ int Set__5SlotAFPv(void*, void*);
 #define SBC_CB23C Set__5SlotAFPv
 int Get__5SlotAFv(void*);
 #define SBC_CB244 Get__5SlotAFv
-int fn_2_CB3CC(int);
-#define SBC_CB3CC fn_2_CB3CC
+int ClearAll__10SConditionFv(int);
+#define SBC_CB3CC ClearAll__10SConditionFv
 int AddTemporary__10SConditionFisi(void*, int, s16, int);
 #define SBC_CB82C AddTemporary__10SConditionFisi
 int Clear__10SConditionFi(void*, int);
 #define SBC_CB9A8 Clear__10SConditionFi
-int Show__10SConditionFUc(int, int);
-#define SBC_CC0B8 Show__10SConditionFUc
-int fn_2_CC13C(void*, int);
-#define SBC_CC13C fn_2_CC13C
-int fn_2_CC1C0(int);
-#define SBC_CC1C0 fn_2_CC1C0
+int Show__10SConditionCFSc(int, int);
+#define SBC_CC0B8 Show__10SConditionCFSc
+int ShowEnd__10SConditionCFi(void*, int);
+#define SBC_CC13C ShowEnd__10SConditionCFi
+int ShowCC1C0__10SConditionFv(int);
+#define SBC_CC1C0 ShowCC1C0__10SConditionFv
 int __ct__19PhenomenonTransformFUcP9SCreatureP9SCreatureUs(void*, int, void*, int, u16);
 #define SBC_D6920 __ct__19PhenomenonTransformFUcP9SCreatureP9SCreatureUs
 int __ct__24PhenomenonRevertDisguiseFUcP9SCreatureP9SCreatureUs(void*, int, void*, int, int);

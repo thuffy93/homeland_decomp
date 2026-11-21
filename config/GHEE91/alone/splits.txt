@@ -2600,7 +2600,7 @@ alone/unk_0C8F48.cpp:
 	.text       start:0x000C8F48 end:0x000CA068
 	.ctors      start:0x000005F8 end:0x000005FC
 	.rodata     start:0x00054B00 end:0x00054B40
-	.data       start:0x00024218 end:0x00024260
+	.data       start:0x00024218 end:0x000242C0
 	.bss        start:0x0004C828 end:0x00052A68
 
 alone/unk_0CA068.cpp:
@@ -2631,7 +2631,7 @@ alone/SCondition.cpp:
 	.text       start:0x000CB340 end:0x000CC4D8
 	.ctors      start:0x0000060C end:0x00000610
 	.rodata     start:0x00054B60 end:0x00054B70
-	.data       start:0x00024260 end:0x000243A8
+	.data       start:0x000242C0 end:0x000243A8
 	.bss        start:0x00052C80 end:0x00052CD8
 
 alone/EventSPlayerLukiTransform.cpp:

@@ -352,13 +352,9 @@ u8 WalkTo(SCreature* c, int a, Vec2* from, Vec2* to, int b);       // alone 0x1F
 
 #ifdef MODULE_SERVER
 
-#define fn_2_CB3CC fn_4_3CB44
-
 #define fn_2_BF190 fn_4_30C18
 
 #endif
-
-extern "C" void fn_2_CB3CC(SCondition* params); // SCondition.cpp (placeholder)
 
 extern "C" void fn_2_BF190(SAccountPlayer* player); // SAccountPlayer.cpp (placeholder)
 
@@ -1821,7 +1817,7 @@ void SCreature::OnKilled(s16 power) {
 void SCreature::OnHpZero() {
     mActive49 = 1;
     GiftPrepare(this);
-    fn_2_CB3CC(&mParams);
+    mParams.ClearAll();
     SpreadRank(0);
     TellLeader(0);
     ClearSlot(1);
@@ -1890,7 +1886,7 @@ void SCreature::OnRevive(int how) {
     }
     SpreadRank(cause);
     TellLeader(cause);
-    fn_2_CB3CC(&mParams);
+    mParams.ClearAll();
     ClearSlot(0);
     SetAliveState(new (this) AliveStateSCreatureAlive());
     if (ActionId(this) == 1) {
