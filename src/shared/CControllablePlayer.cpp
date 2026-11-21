@@ -778,16 +778,21 @@ void CControllablePlayer::SeekBinder() {
 }
 
 // Whether a monster is close enough to bind.
+static inline bool IsDead(CCreature* c) {
+    return c->mHp == 0;
+}
+
 static inline bool CanBind(CCreature* c) {
+    bool big = false;
+    bool loose = false;
+    bool free = false;
     bool can = false;
-    if (!((Condition*)(c->V4C()))->IsActionBlocked() && c->mHp != 0) {
+    if (!((Condition*)(c->V4C()))->IsActionBlocked() && !IsDead(c)) {
         can = true;
     }
-    bool free = false;
     if (can && !c->V6C()) {
         free = true;
     }
-    bool loose = false;
     if (free) {
         bool held = false;
         if (c->V74() || c->V78()) {
@@ -797,7 +802,6 @@ static inline bool CanBind(CCreature* c) {
             loose = true;
         }
     }
-    bool big = false;
     if (loose) {
         bool giant = false;
         if (c->unk2 == 0x10E || c->unk2 == 0x10F) {
