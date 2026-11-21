@@ -668,7 +668,7 @@ void* fn_4_14024(int, int, int, const char*);
 #define SBC_C9030 fn_4_14024
 void* fn_4_140B4(u16, u16, void*);
 #define SBC_C9138 fn_4_140B4
-void fn_4_145F4(void);
+int fn_4_145F4(void);
 #define SBC_C9954 fn_4_145F4
 s8* PlayerFlagsC9BB4__Fv(void);
 #define SBC_C9BB4 PlayerFlagsC9BB4__Fv
@@ -3855,7 +3855,7 @@ void* fn_2_C9030(int, int, int, const char*);
 #define SBC_C9030 fn_2_C9030
 void* fn_2_C9138(u16, u16, void*);
 #define SBC_C9138 fn_2_C9138
-void fn_2_C9954(void);
+int fn_2_C9954(void);
 #define SBC_C9954 fn_2_C9954
 s8* PlayerFlagsC9BB4__Fv(void);
 #define SBC_C9BB4 PlayerFlagsC9BB4__Fv

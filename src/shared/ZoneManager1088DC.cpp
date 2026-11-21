@@ -47,6 +47,7 @@ public:
     int UseB();
     int Tick();
     void SetNext(List10C* next);
+    void Merge(List10C* other);
 
     /* 0x00 */ int mCount;
     /* 0x04 */ void* mHead;
@@ -184,8 +185,12 @@ SCreature* ToAccountPlayer(SCreature* c);
 
 void ListNodeEnter(List10C* list, ListNode10C* node);
 
+int DropFramesAtLeast30(int a);
+
 class SZone {
 public:
+    void PlacePlayers(SCreature** players, int count);
+    void Start();
     void Load();
     void Lock();
     void LeaveHero(SCreature* c);
@@ -220,6 +225,7 @@ public:
     SLOT(144) SLOT(148) SLOT(14C) SLOT(150) SLOT(154) SLOT(158)
     virtual void JoinList(List10C* list);  // slot 0x15C
     virtual void LeaveList(List10C* list); // slot 0x160
+    virtual void EnterList(List10C* list); // slot 0x164
 };
 #undef SLOT
 
@@ -801,6 +807,34 @@ void MoveAll(int map, int a, int b, u16 g) {
     }
 }
 
+#ifdef MODULE_SERVER
+// Where the god zone sends its players (server only).
+struct GodExit {
+    s16 mMap;
+    u16 mTarget;
+    u8 unk4[0x50];
+};
+extern "C" {
+
+void fn_4_64654(GodExit* out);
+void fn_4_5866C(GodExit* exit);
+}
+
+void LeaveGodZone() {
+    SZone* zone = (SZone*)SBC_1017EC((void*)0x102);
+    if (zone != 0) {
+        if (SBC_C9954() > 0) {
+            GodExit exit;
+            fn_4_64654(&exit);
+            fn_4_5866C(&exit);
+            SBC_101B6C(exit.mMap, 1);
+            MoveAll(exit.mMap, 0, 0, exit.mTarget);
+        }
+        zone->SetFlag538();
+    }
+}
+#endif
+
 // Puts a creature into a zone at a position (alone: its zone's map).
 void PutInZone(SCreature* c, SZone* zone, const f32* pos, const f32* dir) {
     if (zone == 0) {
@@ -1169,3 +1203,100 @@ void MarkReady(SCreature* c) {
 }
 
 void ListState6(List10C* list) {}
+
+// Merges the lists that wait (state 6) for the same object into the
+// leading one, which then starts (state 7).
+void UpdateListsDone() {
+    List10C* list;
+    for (u32 i = 0; i < PLAYER_MAX; i++) {
+        list = (List10C*)fn_80019178(&sListPool, i);
+        if (list != 0 && list->m2E != 0 && (int)list->mNext == 6) {
+            u8 all = 1;
+            for (u32 j = 0; j < PLAYER_MAX; j++) {
+                List10C* other = (List10C*)fn_80019178(&sListPool, j);
+                if (other != 0 && other->m2E == 0 && other->m2C == list->m2C) {
+                    if ((int)other->mNext == 6) {
+                        list->Merge(other);
+                    } else {
+                        all = 0;
+                    }
+                }
+            }
+            if (all) {
+                list->SetNext((List10C*)7);
+            }
+        }
+    }
+}
+
+static inline void SendListKind(u16 id, int kind, int n, u16* ids) {
+    if (BeginHostMsg(id)) {
+        HostWriteU8(kind);
+        HostWriteSize(n);
+        HostWriteData(ids, n * 2);
+        EndHostMsg();
+    }
+}
+
+// State 7: the objects are placed in the zone, the players are told
+// (0x2C8; 0x2CD to the ones around) and the zone starts.
+void ListState7(List10C* list) {
+    SZone* zone;
+    zone = (SZone*)list->UseB();
+    WorldObject* objects[PLAYER_MAX + 2];
+    u16 ids[PLAYER_MAX];
+    int count;
+    ListObjects(list, objects);
+    zone->PlacePlayers((SCreature**)objects, list->mCount);
+    if (lbl_804D6DA4 == 0) {
+        SBC_10BA0C(list);
+    }
+    ListIter10C it = ListIter10C(list);
+    for (; !it.IsDone(); it.Next()) {
+        it.mCur->mObject->EnterList(list);
+    }
+    int kind = list->m20;
+    if (list->m1C != 0) {
+        kind = 0xB;
+    }
+    ListObjects(list, objects);
+    ListObjectIds(list, ids);
+    HostAddressPlayers((SPlayer**)objects, list->mCount);
+    SendListKind(0x2C8, kind, list->mCount, ids);
+    CollectPlayers(list, zone, objects, &count);
+    if (count > 0) {
+        HostAddressPlayers((SPlayer**)objects, count);
+        SendListKind(0x2CD, kind, list->mCount, ids);
+    }
+    zone->Start();
+    list->mTimer = DropFramesAtLeast30(kind);
+    list->SetNext((List10C*)8);
+}
+
+#ifdef MODULE_SERVER
+struct GodEvent98 {
+    u8 unk0[0x28];
+    int mState;
+    int mMap;
+};
+extern "C" GodEvent98* fn_4_98BF4(void* list, int kind);
+extern u8 gActingList[];
+#endif
+
+// State 8: waits out the timer (on the server, also while the god event
+// of the god zone runs).
+void ListState8(List10C* list) {
+    if (list->Tick() > 0) {
+        return;
+    }
+#ifdef MODULE_SERVER
+    u8* zone = (u8*)list->UseB();
+    if (gWorldId != -1 && *(int*)(zone + ZONE_MAP) == 0x104) {
+        GodEvent98* event = fn_4_98BF4(gActingList, 3);
+        if (event == 0 || event->mMap != 0x104 || event->mState != 2) {
+            return;
+        }
+    }
+#endif
+    list->SetNext((List10C*)9);
+}

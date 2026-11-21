@@ -277,7 +277,7 @@
 000C8F84	00013F78	void	void
 000C9030	00014024	void*	int,int,int,const char*
 000C9138	000140B4	void*	u16,u16,void*
-000C9954	000145F4	void	void
+000C9954	000145F4	int	void
 000C9BB4	00014BBC	s8*	void
 000CB23C	0003C5FC	int	void*,void*
 000CB244	0003C604	int	void*

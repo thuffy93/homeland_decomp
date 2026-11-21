@@ -72,7 +72,7 @@ void fn_80005FE0(void);
 void fn_80006A80(void);
 #ifdef MODULE_SERVER
 void fn_80006E40(int a);
-void fn_4_145F4(void);
+int fn_4_145F4(void);
 #else
 void fn_2_115AD4(void);
 void fn_2_115AF8(void);
@@ -82,7 +82,7 @@ void fn_2_A04BC(void);
 void fn_2_A053C(void);
 void fn_2_91068(void* menu);
 void fn_2_910B4(void* menu);
-void fn_2_C9954(void);
+int fn_2_C9954(void);
 #endif
 }
 
