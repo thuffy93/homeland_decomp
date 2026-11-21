@@ -256,7 +256,7 @@ struct TechniqueInfo {
 // A technique class (31 entries, 8 bytes). Flags: (f & 3) == 1 faces the
 // target; (f & 0x3000) == 0x1000 with kind 1, or 0x40, lets it hit.
 struct TechniqueClass {
-    /* 0x0 */ u32 unk0;
+    /* 0x0 */ const char* mName; // set by client Creature.cpp's __sinit
     /* 0x4 */ u16 mFlags;
     /* 0x6 */ u16 unk6;
 };
