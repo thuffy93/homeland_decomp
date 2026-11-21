@@ -76,7 +76,7 @@ void PhenomenonZoneJumpOut::Apply(PhenomenonResult* out) {
         jump->mMap = player->mHome.mMap;
         jump->m8 = 0;
         jump->mKind = 2;
-        jump->mEntry = player->mHome.mEntry;
+        jump->mEntry = player->mHome.mPoint;
         break;
     }
     case 4: {

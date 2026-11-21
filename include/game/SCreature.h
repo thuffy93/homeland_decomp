@@ -1103,8 +1103,8 @@ public:
     virtual void V7C();
     virtual u8 V80(); // slot 0x80 (placeholder)
     virtual int V84(); // slot 0x84 (placeholder; passed to FindFreePos)
-    virtual void V88();
-    virtual void V8C();
+    virtual void* V88(); // slot 0x88 (placeholder)
+    virtual void* V8C(); // slot 0x8C (placeholder)
     virtual void V90(int noWarp); // slot 0x90: a new creature (SZone::SetUpCreature; placeholder)
     virtual void V94();
     virtual void V98();
@@ -1169,7 +1169,7 @@ public:
     // 0xB9568, 0xB95C8, 0xB962C, 0xB8CAC, 0xB9B70, 0xBAC64); the other
     // creatures' vtables end at 0x150 or hold zeros. Placeholders.
     // (SPlayer in game/StateS.h declares 0x158-0x16C again.)
-    virtual void V158();             // slot 0x158 (empty in SPlayer)
+    virtual void V158(const u8* look); // slot 0x158 (empty in SPlayer)
     virtual void V15C();             // slot 0x15C
     virtual void V160();             // slot 0x160
     virtual void V164();             // slot 0x164
@@ -1308,9 +1308,108 @@ public:
 };
 SFellow* FellowOf(SCreature* creature); // fn_2_C4B88 (SFellow.cpp; placeholder)
 
-// An account player's money (SAccountPlayer.cpp). Placeholder names.
-class SAccountPlayer : public SCreature {
+// A host player (SPlayer.cpp; 0x5B8 bytes). The layout comes from its
+// constructor (alone fn_2_B2B14). Placeholder names.
+class SPlayer : public SCreature {
 public:
+    SPlayer(int type, int a, const char* name); // fn_2_B2B14
+    virtual ~SPlayer();                         // fn_2_B2CB4
+
+    u8 IsTurnWaitDone();  // fn_2_B82A0 (placeholder)
+    void OnIdle();        // fn_2_B85CC (placeholder)
+    void EndTurnWait();   // fn_2_B8398 (placeholder)
+
+    void BA1E8(); // fn_2_BA1E8 (placeholder)
+
+    virtual void V94();      // fn_2_BB04C
+    virtual void OnHpZero(); // fn_2_B40C4
+    virtual void Escape();   // fn_2_B413C
+    virtual void V158(const u8* look);
+    virtual void V15C();
+    virtual void V160();
+    virtual void V164();
+    virtual void V168();
+    virtual SCreature* GetHandsLeader(); // slot 0x16C (placeholder)
+
+    /* 0x47C */ u8 unk47C[0x480 - 0x47C];
+    /* 0x480 */ char mName[0xD]; // GetName (placeholder)
+    /* 0x48D */ u8 m48D;
+    /* 0x48E */ u8 unk48E[0x490 - 0x48E];
+    /* 0x490 */ u8 m490[0x4C8 - 0x490]; // (fn_2_223B8, fn_2_22884; placeholder)
+    /* 0x4C8 */ class SItem* m4C8;       // set by the constructor (placeholder)
+    /* 0x4CC */ u8 unk4CC[0x4E4 - 0x4CC];
+    /* 0x4E4 */ s8 mHandsReady; // set by a hands request (placeholder)
+    /* 0x4E5 */ u8 mWaitingTurn;
+    /* 0x4E6 */ u8 unk4E6[0x4EC - 0x4E6];
+    /* 0x4EC */ void* m4EC; // placeholder (SItem::FinishSpecial needs it set)
+    /* 0x4F0 */ u8 unk4F0[0x500 - 0x4F0];
+    /* 0x500 */ SCreature* mLeader; // placeholder
+    /* 0x504 */ u8 unk504[0x518 - 0x504];
+    /* 0x518 */ int m518; // placeholder
+    /* 0x51C */ u8 unk51C[0x5A2 - 0x51C];
+    /* 0x5A2 */ s16 mIdleTime; // placeholder
+    /* 0x5A4 */ u8 unk5A4[0x5AC - 0x5A4];
+    /* 0x5AC */ u8 mTurnFlag; // placeholder
+    /* 0x5AD */ u8 unk5AD[0x5B4 - 0x5AD];
+    /* 0x5B4 */ u8 m5B4[4]; // (HostBD28; returned by a virtual; placeholder)
+};
+
+// A zone to enter: the map, the point and a name (SZonePointLoc.cpp).
+struct ZoneEntry {
+    ZoneEntry();
+    void Set(int map, u16 point, const char* name);
+    /* 0x0 */ s16 mMap;
+    /* 0x2 */ u16 mPoint;
+    /* 0x4 */ char mName[0x41];
+};
+
+// A map and a position, saved and loaded (SZonePointLoc.cpp).
+class SZonePointLoc {
+public:
+    SZonePointLoc();
+    void Set(s16 map, const Vec2* pos);
+
+    /* 0x0 */ s16 mMap;
+    /* 0x4 */ Vec2 mPos;
+    /* 0xC */ // vtable
+
+    virtual void Write(class mpsStream* s);
+    virtual void Read(class mpsStream* s);
+};
+
+// A script request waiting for a player's answer (Req147768.cpp; 0x70
+// bytes). Placeholder names.
+struct Request;
+void RequestDropped(Request* r); // Req147768.cpp
+struct Request {
+    Request(class SAccountPlayer* player) : mPlayer(player), mWaiter(0) {}
+    ~Request() { RequestDropped(this); }
+    /* 0x00 */ class SAccountPlayer* mPlayer;
+    /* 0x04 */ void* mWaiter;
+    /* 0x08 */ u8 unk8[0x70 - 0x8];
+};
+
+// The account player's three pending callbacks (placeholder).
+struct AccountCallback {
+    /* 0x0 */ void* mFunc;
+    /* 0x4 */ void* mArg;
+    /* 0x8 */ u32 m8;
+};
+
+#ifdef MODULE_SERVER
+#define ACCOUNT_SLOTS 0x23
+#else
+#define ACCOUNT_SLOTS 0x12
+#endif
+
+// An account player (SAccountPlayer.cpp). The layout comes from its
+// constructor (alone fn_2_BE1C8); the server's slot list is longer, so
+// offsets from 0x65C on are 0x22 higher there. Placeholder names.
+class SAccountPlayer : public SPlayer {
+public:
+    SAccountPlayer(int a, const u8* look, int b, const char* name); // fn_2_BE1C8
+    virtual ~SAccountPlayer(); // fn_2_BE364
+
     void Equip(SItem* item, int a);   // fn_2_B48BC (placeholder)
     void Unequip(SItem* item, int a); // fn_2_B4A0C (placeholder)
     int AddMoney(int amount, int a);  // fn_2_BF2E0: the amount added
@@ -1322,20 +1421,94 @@ public:
     // Moves the player to a map at a position (placeholder).
     void WarpTo(int map, int a, int b, Vec2* pos, f32* angle); // fn_2_BF710
 
-    /* 0x47C */ u8 unk47C[0x4E4 - 0x47C];
-    /* 0x4E4 */ s8 mHandsReady; // set by a hands request (placeholder)
-    /* 0x4E5 */ u8 unk4E5[0x4EC - 0x4E5];
-    /* 0x4EC */ void* m4EC; // placeholder (SItem::FinishSpecial needs it set)
-    /* 0x4F0 */ u8 unk4F0[0x5C8 - 0x4F0];
-    /* 0x5C8 */ ZonePoint mHome; // where a return jump leads (placeholder)
-    /* 0x5CC */ u8 unk5CC[0x626 - 0x5CC];
+    u8 FreeSlotOf(SCreature* other, u8 show); // fn_2_BEE08
+    u8 FreeSlot(u16 id, u8 show);      // fn_2_BEE2C
+    void ClearSlots();                  // fn_2_BEF04
+    u8 HasSlot(u16 id);                 // fn_2_BEF2C
+    void SetLookPart(int part, u8 send); // fn_2_BEF64
+    void SetLook(const u8* look);       // fn_2_BF094 (slot 0x158)
+    void SetName(const char* name);     // fn_2_BF0F8 (alone only)
+    void NameChanged(const char* name); // fn_80006B9C (placeholder)
+    u8 ShowGift();                      // fn_2_BF190
+    void SpendMoney(int amount, u8 send); // fn_2_BF244 (placeholder)
+    void UpdateBusy();                  // fn_2_C11F0 (placeholder)
+    void UpdateHome();                  // fn_2_C00C4 (placeholder)
+    void SetHomePoint();                // fn_2_C02F8
+    void SetPending(void* p);           // fn_2_C03D8
+    void CallEscape();                  // fn_2_C03F0
+    void Nop41C();                      // fn_2_C041C
+    void ClearPending();                // fn_2_C0420
+    void Arrive();                      // fn_2_C0460 (placeholder)
+    void SetLeft();                     // fn_2_C065C
+    void DropCallbacks();               // fn_2_C0834
+    void Target(u16 id, const u8* data); // fn_2_C08B4 (placeholder)
+    void Ask(void* record);             // fn_2_C0D48
+    SCreature* Partner();               // fn_2_C10B0
+    void ClearPartner();                // fn_2_C1138
+    void SetBusy(SCreature* by, s16 busy); // fn_2_C11B0
+    void ClearBusy();                   // fn_2_C11D8
+    void SetBusyDone();                 // fn_2_C15D8
+    void Flee();                        // fn_2_C238C
+    void Nop89C();                      // fn_2_C389C
+
+    // Request replies and other client messages (server GameObject.cpp's
+    // table; placeholder names).
+    void Recv118(const struct MsgTarget* msg);
+    void Recv11D(const void* msg);
+    void Recv11E(const void* msg);
+    void Recv11F(const struct MsgInt* msg);
+    void Recv120(const struct MsgText* msg);
+    void Recv124(struct MsgList* msg);
+    void Recv125(struct MsgList* msg);
+    void Recv126(const struct MsgByte* msg);
+    void Recv127(const struct MsgByte* msg);
+    void Recv128(const struct MsgInt* msg);
+    void Recv12C(const void* msg);
+    void Recv12D(const struct MsgU16* msg);
+    void Recv12E(const void* msg);
+    void Recv12F(const void* msg);
+    void Recv130(const void* msg);
+    void Recv131(const struct MsgInt* msg);
+    void Recv134(const void* msg);
+    void Recv135(const struct MsgByte* msg);
+    void Recv136(const void* msg);
+    void Recv137(const void* msg);
+
+    virtual const char* GetName();          // slot 0x10 (alone fn_2_BF130)
+    virtual void* V88();                    // slot 0x88
+    virtual void* V8C();                    // slot 0x8C
+    virtual void V94();                     // slot 0x94
+    virtual void VB0(int side, SCreature* other); // slot 0xB0
+    virtual void OnHpZero();                // slot 0xCC
+    virtual void OnDying();                 // slot 0xD0
+    virtual void Escape();                  // slot 0xFC
+    virtual void V14C();                    // slot 0x14C
+    virtual u8 V150();                      // slot 0x150
+    virtual void V154(u8* out);             // slot 0x154
+    virtual SCreature* GetHandsLeader();    // slot 0x16C
+
+    /* 0x5B8 */ int m5B8;
+    /* 0x5BC */ struct AccountData* mAccount; // money at +0x14 (placeholder)
+    /* 0x5C0 */ int m5C0;
+    /* 0x5C4 */ s16 m5C4;
+    /* 0x5C6 */ u8 m5C6;
+    /* 0x5C8 */ ZoneEntry mHome; // where a return jump leads (placeholder)
+    /* 0x610 */ SZonePointLoc m610;
+    /* 0x620 */ s16 m620;
+    /* 0x622 */ s16 m622;
+    /* 0x624 */ u8 m624;
     /* 0x626 */ s16 mJumpCost; // placeholder
-#ifdef MODULE_SERVER
-    /* 0x628 */ u8 unk628[0x680 - 0x628];
-#else
-    /* 0x628 */ u8 unk628[0x65E - 0x628];
-#endif
+    /* 0x628 */ u16 mJumpItem; // placeholder
+    /* 0x62C */ SCreature* m62C;
+    /* 0x630 */ u8 mLook[4];
+    /* 0x634 */ int m634;
+    /* 0x638 */ u16 mSlots[ACCOUNT_SLOTS]; // 0xFFFF: free (placeholder)
+    /* 0x65C / 0x67E */ u8 m65C;
+    /* 0x65D / 0x67F */ u8 m65D;
     /* 0x65E / 0x680 */ s16 mBusy; // >= 0: busy (placeholder)
+    /* 0x660 / 0x682 */ u16 m660;
+    /* 0x664 / 0x684 */ AccountCallback mCallbacks[3];
+    /* 0x688 / 0x6A8 */ Request mRequest;
 };
 
 inline SAccountPlayer* AsAccountPlayer(SCreature* c) {

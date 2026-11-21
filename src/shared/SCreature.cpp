@@ -350,13 +350,6 @@ u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int a);          // alone 0x20
 
 u8 WalkTo(SCreature* c, int a, Vec2* from, Vec2* to, int b);       // alone 0x1FC54 (Creature_2.cpp; placeholder)
 
-#ifdef MODULE_SERVER
-
-#define fn_2_BF190 fn_4_30C18
-
-#endif
-
-extern "C" void fn_2_BF190(SAccountPlayer* player); // SAccountPlayer.cpp (placeholder)
 
 extern int lbl_804D6DA4; // online (main.dol)
 
@@ -1892,7 +1885,7 @@ void SCreature::OnRevive(int how) {
     if (ActionId(this) == 1) {
         SAccountPlayer* player = AsAccountPlayer(this);
         if (player) {
-            fn_2_BF190(player);
+            player->ShowGift();
         }
     }
     mZone->Touch();

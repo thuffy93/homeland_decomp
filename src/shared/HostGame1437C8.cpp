@@ -98,7 +98,7 @@ extern "C" {
 int fn_80022E50(int a);
 #ifndef MODULE_SERVER
 SCreature* fn_2_C9CAC(void);
-SCreature* fn_2_C10B0(SCreature* player); // the player's companion
+SCreature* Partner__14SAccountPlayerFv(SCreature* player); // the player's companion
 void fn_2_91100(void);
 void fn_2_90F84(void);
 void Send27F__5SZoneFf(Camera* zone, f32 value); // SZone::Send27F
@@ -153,7 +153,7 @@ void* CompanionScript() {
 #ifdef MODULE_SERVER
     return 0;
 #else
-    SCreature* c = fn_2_C10B0(FirstAccountPlayer());
+    SCreature* c = Partner__14SAccountPlayerFv(FirstAccountPlayer());
     if (c != 0) {
         SActionState* state = *(SActionState**)((u8*)c + 0x258);
         int id = state ? state->GetId() : 0;
@@ -167,7 +167,7 @@ void* CompanionScript() {
 
 void CompanionLeave() {
 #ifndef MODULE_SERVER
-    SCreature* c = fn_2_C10B0(FirstAccountPlayer());
+    SCreature* c = Partner__14SAccountPlayerFv(FirstAccountPlayer());
     if (c != 0) {
         c->LeaveZone();
     }

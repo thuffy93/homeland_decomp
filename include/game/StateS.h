@@ -5,33 +5,7 @@
 #include "game/SCreature.h"
 #include "game/FrameTimer.h"
 
-// A host player (SPlayer.cpp). Placeholder names.
-class SPlayer : public SCreature {
-public:
-    u8 IsTurnWaitDone();  // fn_2_B82A0 (placeholder)
-    void OnIdle();        // fn_2_B85CC (placeholder)
-    void EndTurnWait();   // fn_2_B8398 (placeholder)
-
-    void BA1E8(); // fn_2_BA1E8 (placeholder)
-
-    virtual void V158();
-    virtual void V15C();
-    virtual void V160();
-    virtual void V164();
-    virtual void V168();
-    virtual SCreature* GetHandsLeader(); // slot 0x16C (placeholder)
-
-    /* 0x47C */ u8 unk47C[0x4E5 - 0x47C];
-    /* 0x4E5 */ u8 mWaitingTurn;
-    /* 0x4E6 */ u8 unk4E6[0x500 - 0x4E6];
-    /* 0x500 */ SCreature* mLeader; // placeholder
-    /* 0x504 */ u8 unk504[0x518 - 0x504];
-    /* 0x518 */ int m518; // placeholder
-    /* 0x51C */ u8 unk51C[0x5A2 - 0x51C];
-    /* 0x5A2 */ s16 mIdleTime; // placeholder
-    /* 0x5A4 */ u8 unk5A4[0x5AC - 0x5A4];
-    /* 0x5AC */ u8 mTurnFlag; // placeholder
-};
+// (SPlayer is in game/SCreature.h.)
 
 // Checks that a creature is a player (type & 0x10; SPlayer.cpp,
 // fn_2_BD92C). Named WorldKeyB(void*) by HostWrappers1447D4.cpp.

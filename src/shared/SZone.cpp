@@ -429,15 +429,7 @@ extern const char* const lbl_2_rodata_5EE10;   // the ending message (placeholde
 extern "C" void fn_2_101B6C(int map, int a);   // SZoneManager.cpp (placeholder)
 void MoveAll(int map, int a, int b, u16 g);    // ZoneManager1088DC.cpp
 
-// Where the game's ending leads (placeholder).
-// (SZonePointLoc.cpp; this unit copies 0x41 name bytes.)
-struct ZoneEntry {
-    ZoneEntry();
-    void Set(int map, u16 point, const char* name);
-    /* 0x0 */ s16 mMap;
-    /* 0x2 */ u16 mPoint;
-    /* 0x4 */ char mName[0x41];
-};
+// (ZoneEntry, where the game's ending leads, is in game/SCreature.h.)
 
 
 void* SZone::operator new(u32 size) {

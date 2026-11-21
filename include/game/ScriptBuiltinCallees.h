@@ -566,12 +566,12 @@ u8 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri(int, int);
 #define SBC_BEC18 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri
 int fn_4_307E8(int, int);
 #define SBC_BED18 fn_4_307E8
-int fn_4_309D4(int);
-#define SBC_BEF04 fn_4_309D4
+int ClearSlots__14SAccountPlayerFv(int);
+#define SBC_BEF04 ClearSlots__14SAccountPlayerFv
 int GetMoney__14SAccountPlayerFv(int);
 #define SBC_BF238 GetMoney__14SAccountPlayerFv
-int fn_4_30CCC(int, int, int);
-#define SBC_BF244 fn_4_30CCC
+int SpendMoney__14SAccountPlayerFiUc(int, int, int);
+#define SBC_BF244 SpendMoney__14SAccountPlayerFiUc
 int AddMoney__14SAccountPlayerFii(int, int, int);
 #define SBC_BF2E0 AddMoney__14SAccountPlayerFii
 int fn_4_30E34(int, int, int);
@@ -596,8 +596,8 @@ int fn_4_32AAC(int, int, int);
 #define SBC_C0C10 fn_4_32AAC
 int fn_4_32B5C(int);
 #define SBC_C0CC0 fn_4_32B5C
-int fn_4_32BE4(int, int);
-#define SBC_C0D48 fn_4_32BE4
+int Ask__14SAccountPlayerFPv(int, int);
+#define SBC_C0D48 Ask__14SAccountPlayerFPv
 int fn_4_32C08(int, int, int);
 #define SBC_C0D6C fn_4_32C08
 int PlayerIsActive__FPvi(int, int);
@@ -606,8 +606,8 @@ int fn_4_32CBC(int);
 #define SBC_C0E20 fn_4_32CBC
 int PlayerRefresh__FPv(int);
 #define SBC_C1154 PlayerRefresh__FPv
-int fn_4_33498(int);
-#define SBC_C15D8 fn_4_33498
+int SetBusyDone__14SAccountPlayerFv(int);
+#define SBC_C15D8 SetBusyDone__14SAccountPlayerFv
 int ToAccountPlayer__FP9SCreature(int);
 #define SBC_C388C ToAccountPlayer__FP9SCreature
 int fn_4_36A7C(s8*, void*, f32*, f32*);
@@ -3707,12 +3707,12 @@ u8 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri(int, int);
 #define SBC_BEC18 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri
 int fn_2_BED18(int, int);
 #define SBC_BED18 fn_2_BED18
-int fn_2_BEF04(int);
-#define SBC_BEF04 fn_2_BEF04
+int ClearSlots__14SAccountPlayerFv(int);
+#define SBC_BEF04 ClearSlots__14SAccountPlayerFv
 int GetMoney__14SAccountPlayerFv(int);
 #define SBC_BF238 GetMoney__14SAccountPlayerFv
-int fn_2_BF244(int, int, int);
-#define SBC_BF244 fn_2_BF244
+int SpendMoney__14SAccountPlayerFiUc(int, int, int);
+#define SBC_BF244 SpendMoney__14SAccountPlayerFiUc
 int AddMoney__14SAccountPlayerFii(int, int, int);
 #define SBC_BF2E0 AddMoney__14SAccountPlayerFii
 int fn_2_BF37C(int, int, int);
@@ -3737,8 +3737,8 @@ int fn_2_C0C10(int, int, int);
 #define SBC_C0C10 fn_2_C0C10
 int fn_2_C0CC0(int);
 #define SBC_C0CC0 fn_2_C0CC0
-int fn_2_C0D48(int, int);
-#define SBC_C0D48 fn_2_C0D48
+int Ask__14SAccountPlayerFPv(int, int);
+#define SBC_C0D48 Ask__14SAccountPlayerFPv
 int fn_2_C0D6C(int, int, int);
 #define SBC_C0D6C fn_2_C0D6C
 int PlayerIsActive__FPvi(int, int);
@@ -3747,8 +3747,8 @@ int fn_2_C0E20(int);
 #define SBC_C0E20 fn_2_C0E20
 int PlayerRefresh__FPv(int);
 #define SBC_C1154 PlayerRefresh__FPv
-int fn_2_C15D8(int);
-#define SBC_C15D8 fn_2_C15D8
+int SetBusyDone__14SAccountPlayerFv(int);
+#define SBC_C15D8 SetBusyDone__14SAccountPlayerFv
 int ToAccountPlayer__FP9SCreature(int);
 #define SBC_C388C ToAccountPlayer__FP9SCreature
 int fn_2_C4A0C(s8*, void*, f32*, f32*);

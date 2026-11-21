@@ -74,7 +74,7 @@ extern u8 gActingList[];
 extern s32 lbl_4_bss_53FAC;
 extern u8 lbl_8017C690[];
 #else
-extern "C" void fn_2_C02F8(SCreature* c);
+extern "C" void SetHomePoint__14SAccountPlayerFv(SCreature* c);
 #endif
 
 struct PoolView {
@@ -168,11 +168,11 @@ void StartSave(SaveCallback done) {
     MsgWriter w = fn_8002517C(3);
 #else
     if (lbl_804D6DA4 == 0) {
-        fn_2_C02F8(FirstAccountPlayer());
+        SetHomePoint__14SAccountPlayerFv(FirstAccountPlayer());
     } else {
         PoolIter it = PoolIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
         for (; it.mIndex < it.mEnd; it.Next()) {
-            fn_2_C02F8((SCreature*)it.Get());
+            SetHomePoint__14SAccountPlayerFv((SCreature*)it.Get());
         }
     }
     int mode = 1;
