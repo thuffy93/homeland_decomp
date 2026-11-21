@@ -14,6 +14,7 @@ class Menu;
 class MenuItemRing {
 public:
     MenuItemRing() : m0(0) {}
+    MenuItemRing(int mask) : m0(mask) {} // a shortcut item with its button mask
 
     /* 0x0 */ int m0; // shortcuts: the button mask
     /* 0x4 */ // vtable (data members are declared first)
