@@ -274,33 +274,11 @@ struct AmeInstanceArray {
     /* 0x1C */ u8 mCells[0x185C - 0x1C];
 };
 
-// The zone's script threads: a TObjArray<AmeThread> and its cells, used as
-// the AmeThreadArray of game/ScriptVM.h (the same 0x922C bytes).
-struct ZoneThreads {
-    AmeThreadArray* Get() { return (AmeThreadArray*)this; }
-    /* 0x00 */ TObjArray<AmeThread> mArray;
-    /* 0x1C */ u8 mCells[0x922C - 0x1C];
-};
-
 // The zone's sound state (game/ZoneSound.h). The SZone ctor calls
 // ZoneSound::Init among the member constructors, so the original ZoneSound
 // had an inline ctor; this wrapper supplies it.
 struct ZoneSoundState : public ZoneSound {
     ZoneSoundState(SZone* zone) { Init(zone); }
-};
-
-// The compiled script image a zone loads (ScriptImage119C1C.cpp, which
-// has its own copy; placeholder names).
-class ScriptImage {
-public:
-    enum { CLASS_MAX = 0xC0 };
-    ScriptImage() { mBuffer = 0; }
-    void SetBuffer(u8* buffer, int size);
-
-    /* 0x00 */ u8 unk0[0x24];
-    /* 0x24 */ u8* mBuffer;
-    /* 0x28 */ int mBufferSize;
-    /* 0x2C */ ScriptClass mClasses[CLASS_MAX];
 };
 
 // A zone colour, zeroed at first (placeholder).
@@ -479,7 +457,7 @@ public:
     /* 0x266C / 0x26AC */ u8 mScriptBuffer[0x20000];
     /* 0x2266C / 0x226AC */ AmeZone mScript;
     /* 0x22708 / 0x22748 */ AmeInstanceArray mInstances;
-    /* 0x23F64 / 0x23FA4 */ ZoneThreads mThreads;
+    /* 0x23F64 / 0x23FA4 */ AmeThreadArray mThreads;
     /* 0x2D190 / 0x2D1D0 */ u8 m2D190;
     /* 0x2D191 / 0x2D1D1 */ u8 m2D191;
     /* 0x2D192 / 0x2D1D2 */ u8 unk2D192[2];

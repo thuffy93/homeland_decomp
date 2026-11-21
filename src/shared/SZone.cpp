@@ -79,7 +79,7 @@ void SZone::Init(int map) {
     ResetSlots();
     mImage.SetBuffer(mScriptBuffer, sizeof(mScriptBuffer));
     mInstances.Setup();
-    mThreads.Get()->Setup((int)this, (int)&mInstances);
+    mThreads.Setup((int)this, (int)&mInstances);
     mScript.Init(FindScriptClass(&gScriptClasses, "Zone"), this);
     m534 = 0xFFFF;
     m536 = 0;
@@ -121,11 +121,11 @@ SZone::~SZone() {
             range.Next();
         }
     }
-    if (mThreads.Get()->CountUsed() > 0) {
-        mThreads.Get()->StopAll();
+    if (mThreads.mPool.CountUsed() > 0) {
+        mThreads.StopAll();
     }
     ScriptCall11E770((ScriptObject*)&mScript);
-    mThreads.Get()->Reset();
+    mThreads.Reset();
     mInstances.Release();
     mLoader.Release();
 }

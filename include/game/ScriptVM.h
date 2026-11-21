@@ -1,17 +1,20 @@
 #ifndef GAME_SCRIPTVM_H
 #define GAME_SCRIPTVM_H
-// The script engine's class and thread-pool types, for code that embeds
-// them (SZone's script image and thread array). The definitions are in
-// src/shared/ScriptClass11E11C.cpp (alone unk_11E11C) and
-// ScriptThreads11DA24.cpp (alone unk_11DA24); those sources still carry
-// their own copies of these declarations. ScriptValue, ScriptObj and
-// ScriptInstance are only declared here. Names are placeholders.
+// The script engine's class, image and thread-pool types, for code that
+// embeds them (SZone's script image and thread array). The definitions are
+// in src/shared/ScriptClass11E11C.cpp (alone unk_11E11C),
+// ScriptImage119C1C.cpp (alone unk_119C1C) and ScriptThreads11DA24.cpp
+// (alone unk_11DA24); those sources still carry their own copies of these
+// declarations. ScriptValue, ScriptObj and ScriptInstance are only declared
+// here. Names are placeholders.
 #include "types.h"
 #include "game/main/CellArray.h"
+#include "game/ObjArray.h"
 
 struct ScriptValue;
 class ScriptObj;
 struct ScriptInstance;
+class AmeThread;
 
 // One method or member entry: the name's ID, a value and a code offset.
 struct ScriptMember {
@@ -56,9 +59,23 @@ public:
     /* 0x28 */ u8* mCode;
 };
 
-// The script thread pool: a CellArray of 42 threads (ScriptObj, 0x378
-// bytes each), 0x922C bytes.
-class AmeThreadArray : public CellArray {
+// The compiled script image a zone loads (only the parts SZone uses).
+class ScriptImage {
+public:
+    enum { CLASS_MAX = 0xC0 };
+    ScriptImage() { mBuffer = 0; }
+    void SetBuffer(u8* buffer, int size);
+
+    /* 0x00 */ u8 unk0[0x24];
+    /* 0x24 */ u8* mBuffer;
+    /* 0x28 */ int mBufferSize;
+    /* 0x2C */ ScriptClass mClasses[CLASS_MAX];
+};
+
+// The script thread pool: a TObjArray<AmeThread> (its first member, which
+// SZone's ctor constructs inline) of 42 threads (ScriptObj, 0x378 bytes
+// each), 0x922C bytes. Not derived: AmeThreadArray has no vtable of its own.
+class AmeThreadArray {
 public:
     enum { THREAD_MAX = 42 };
 
@@ -77,7 +94,7 @@ public:
     void RunAll();
     void StopAll();
 
-    /* 0x0018 */ u8 unk18[4];
+    /* 0x0000 */ TObjArray<AmeThread> mPool;
     /* 0x001C */ u8 mCellMemory[0x9224 - 0x1C];
     /* 0x9224 */ int mB;
     /* 0x9228 */ int mA;
