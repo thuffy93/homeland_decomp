@@ -159,6 +159,12 @@ static const TextColor sColorEnemy = {0xB4, 0xB4, 0x6E, 0x5A};
 static const TextColor sColorOther = {0xB4, 0x5A, 0x5A, 0x5A};
 static const TextColor sColorAlly = {0x64, 0xB4, 0x64, 0x5A};
 static const TextColor sColorMark = {0x80, 0x80, 0x80, 0x80};
+// The screen edges a point was outside (loaded from memory). Weak, so that
+// the code addresses them by symbol (as the original does) though they are
+// defined above it.
+__declspec(weak) extern const u16 sEdgeTop = 1;
+__declspec(weak) extern const u16 sEdgeBottom = 2;
+__declspec(weak) extern const u16 sEdgeRight = 8;
 
 struct TexRect;
 extern "C" {
@@ -191,10 +197,6 @@ extern f32 gTFHViewMtx[3][4];
 extern "C" void fn_3_99D4(int x, int y, int w, int h, u8 tail, const TextColor* color, int tabW, int tabH,
                           u32 tailX);
 #define CAM(T, off) (*(T*)((u8*)&gCamera + (off)))
-extern const u16 sEdgeTop;
-extern const u16 sEdgeBottom;
-extern const u16 sEdgeRight;
-
 void Balloon::Draw(CCreature* owner, int height) {
     fn_8002FF78();
     fn_8002F36C();
@@ -620,7 +622,9 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
     }
     f32 inverse[3][4];
     PSMTXInverse(gTFHViewMtx, inverse);
-    Vec3 up(0.0f, 1.0f, 0.0f);
+    struct {
+        f32 x, y, z;
+    } up = {0.0f, 1.0f, 0.0f};
     PSMTXMultVecSR(inverse, &up, sView.mUp);
     GXSetProjection(gTFHProjMtx, gTFHProjection);
     GXGetProjectionv(sView.mProjection);
@@ -1177,6 +1181,11 @@ extern "C" void fn_3_B3A4(Balloon* b, CCreature* owner) {
     }
 }
 
+// The flags (typing, 2) and the left screen edge.
+__declspec(weak) extern const u16 sTyping = 1;
+__declspec(weak) extern const u16 sFlag2 = 2;
+__declspec(weak) extern const u16 sEdgeLeft = 4;
+
 extern "C" void fn_3_B598(Balloon* b, u8 on) {
     if (on) {
         b->mFlags |= sTyping;
@@ -1354,9 +1363,3 @@ extern "C" void fn_3_BA9C(Balloon* b) {
     }
 }
 
-extern const u16 sEdgeTop = 1;
-extern const u16 sEdgeBottom = 2;
-extern const u16 sEdgeRight = 8;
-extern const u16 sTyping = 1;
-extern const u16 sFlag2 = 2;
-extern const u16 sEdgeLeft = 4;
