@@ -848,10 +848,10 @@ int fn_4_5DB38(int, int, int);
 #define SBC_106DB4 fn_4_5DB38
 int fn_4_5DCB8(void*);
 #define SBC_106F34 fn_4_5DCB8
-void fn_4_5DF84(void);
-#define SBC_107200 fn_4_5DF84
-u8 fn_4_5E220(void);
-#define SBC_10749C fn_4_5E220
+void ResetZoneLoader__Fv(void);
+#define SBC_107200 ResetZoneLoader__Fv
+u8 ZoneLoaderIdle__Fv(void);
+#define SBC_10749C ZoneLoaderIdle__Fv
 void fn_4_5E8AC(void);
 #define SBC_107AB4 fn_4_5E8AC
 void fn_4_5F898(void);
@@ -3865,10 +3865,10 @@ int fn_2_106DB4(int, int, int);
 #define SBC_106DB4 fn_2_106DB4
 int fn_2_106F34(void*);
 #define SBC_106F34 fn_2_106F34
-void fn_2_107200(void);
-#define SBC_107200 fn_2_107200
-u8 fn_2_10749C(void);
-#define SBC_10749C fn_2_10749C
+void ResetZoneLoader__Fv(void);
+#define SBC_107200 ResetZoneLoader__Fv
+u8 ZoneLoaderIdle__Fv(void);
+#define SBC_10749C ZoneLoaderIdle__Fv
 void fn_2_107AB4(void);
 #define SBC_107AB4 fn_2_107AB4
 void fn_2_1088DC(void);

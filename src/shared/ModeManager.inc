@@ -86,10 +86,10 @@ void fn_2_729CC(void);
 void fn_2_9F1D4(int);
 void fn_2_9F8C0(void);
 void fn_2_9FC40(void);
-void fn_2_107378(void);
+void UpdateZoneLoader__Fv(void); // SerLoaderLinear.cpp
 void UpdateSaveWrite__Fv(void); // SaveWrite14B41C.cpp
 #elif defined(MODULE_SERVER)
-void fn_4_5E0FC(void);
+void UpdateZoneLoader__Fv(void); // SerLoaderLinear.cpp
 void UpdateSaveWrite__Fv(void); // SaveWrite14B41C.cpp
 #endif
 }
@@ -219,13 +219,13 @@ void UpdateModeManager() {
             fn_2_9F8C0();
         }
         fn_800252E0();
-        fn_2_107378();
+        UpdateZoneLoader__Fv();
         UpdateSaveWrite__Fv();
 #else
         fn_80023B08();
         fn_800252E0();
 #if defined(MODULE_SERVER)
-        fn_4_5E0FC();
+        UpdateZoneLoader__Fv();
         UpdateSaveWrite__Fv();
 #endif
 #endif
