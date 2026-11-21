@@ -97,6 +97,7 @@ static inline int ActionId(SCreature* c) {
 class StateSCreatureShowGift : public ActionStateSCreature {
 public:
     StateSCreatureShowGift(u16 obj, int a, u16 b, s8 c);
+    u8 unk4[0x1C - 0x4];
 };
 
 // The net objects, a kind at a time (CellIters00C77C.cpp).
@@ -217,7 +218,7 @@ SAccountPlayer::~SAccountPlayer() {
     mActionStates.Change(0);
 }
 
-void SAccountPlayer::SendEscaped(s8 how) {
+void SAccountPlayer::SendEscaped(int how) {
     HostSendEscaped(this);
     u16 id = mId;
     if (BeginHostMsg(0x236)) {
@@ -263,7 +264,7 @@ u8 SAccountPlayer::FreeSlot(u16 id, u8 show) {
             if (show) {
                 SAccountPlayer* p = FindPlayer(id);
                 if (p) {
-                    char buf[0x1A4];
+                    char buf[0x194];
                     sprintf(buf, kSlotFreedText, p->GetName());
                     if (strlen(buf) >= 0x191) {
                         HANG();
@@ -297,11 +298,11 @@ void SAccountPlayer::SetLookPart(int part, u8 send) {
         if ((u32)part >= 0x3C) {
             HANG();
         }
-        u8* slot = &mLook[sLookParts[part].mSlot];
-        if (*slot != part) {
-            *slot = part;
+        int slot = sLookParts[part].mSlot;
+        if (mLook[slot] != part) {
+            mLook[slot] = part;
         } else {
-            *slot = 0xFF;
+            mLook[slot] = 0xFF;
         }
     } else {
         for (int i = 0; i < 4; i++) {
@@ -374,14 +375,21 @@ int SAccountPlayer::GetMoney() {
 }
 
 int SAccountPlayer::SetMoney(int amount, u8 send) {
+#ifdef MODULE_SERVER
+    int money;
+    u16 id;
+#else
+    u16 id;
+    int money;
+#endif
     int rest = mAccount->SetAmount(amount);
     if (send) {
         HostSendEscaped(this);
-        u16 id = mId;
-        int money = mAccount->mAmount;
+        id = mId;
+        money = mAccount->mAmount;
         if (BeginHostMsg(0x23A)) {
             HostWriteU16(id);
-            HostWriteU32(money);
+            HostWriteSize(money);
             EndHostMsg();
         }
     }
@@ -389,14 +397,21 @@ int SAccountPlayer::SetMoney(int amount, u8 send) {
 }
 
 int SAccountPlayer::AddMoney(int amount, int send) {
+#ifdef MODULE_SERVER
+    int money;
+    u16 id;
+#else
+    u16 id;
+    int money;
+#endif
     int rest = mAccount->AddAmount(amount);
     if ((u8)send) {
         HostSendEscaped(this);
-        u16 id = mId;
-        int money = mAccount->mAmount;
+        id = mId;
+        money = mAccount->mAmount;
         if (BeginHostMsg(0x23A)) {
             HostWriteU16(id);
-            HostWriteU32(money);
+            HostWriteSize(money);
             EndHostMsg();
         }
     }
@@ -404,6 +419,15 @@ int SAccountPlayer::AddMoney(int amount, int send) {
 }
 
 void SAccountPlayer::SetScore(int score, s16 rate) {
+#ifdef MODULE_SERVER
+    int sc;
+    s16 r;
+    u16 id;
+#else
+    u16 id;
+    int sc;
+    s16 r;
+#endif
     m5C0 = score;
     if (m5C0 < 0) {
         m5C0 = 0;
@@ -418,12 +442,18 @@ void SAccountPlayer::SetScore(int score, s16 rate) {
         m5C4 = 100;
     }
     HostSendEscaped(this);
-    s16 r = m5C4;
-    int sc = m5C0;
-    u16 id = mId;
+#ifdef MODULE_SERVER
+    id = mId;
+    r = m5C4;
+    sc = m5C0;
+#else
+    r = m5C4;
+    sc = m5C0;
+    id = mId;
+#endif
     if (BeginHostMsg(0x23B)) {
         HostWriteU16(id);
-        HostWriteU32(sc);
+        HostWriteSize(sc);
         HostWriteS16(r);
         EndHostMsg();
     }

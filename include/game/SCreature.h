@@ -1432,7 +1432,7 @@ public:
     void SetName(const char* name);     // fn_2_BF0F8 (alone only)
     u8 ShowGift();                      // fn_2_BF190
     int SetMoney(int amount, u8 send);  // fn_2_BF244: what did not fit
-    void SendEscaped(s8 how);           // fn_2_BEB6C (placeholder)
+    void SendEscaped(int how);          // fn_2_BEB6C (placeholder)
     void SetHandsAll(u8 both);          // fn_2_BED18 (placeholder)
     void SetScore(int score, s16 rate); // fn_2_BF37C (placeholder)
     int Score();                        // fn_2_BF46C (placeholder)
@@ -1506,7 +1506,7 @@ public:
     /* 0x610 */ SZonePointLoc m610;
     /* 0x620 */ s16 m620;
     /* 0x622 */ s16 m622;
-    /* 0x624 */ u8 m624;
+    /* 0x624 */ s8 m624;
     /* 0x626 */ s16 mJumpCost; // placeholder
     /* 0x628 */ u16 mJumpItem; // placeholder
     /* 0x62C */ SCreature* m62C;

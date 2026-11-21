@@ -3701,8 +3701,8 @@ int fn_2_BB884(int, int);
 #define SBC_BB884 fn_2_BB884
 int WorldKeyB__FPv(int);
 #define SBC_BD92C WorldKeyB__FPv
-int SendEscaped__14SAccountPlayerFSc(int, u8);
-#define SBC_BEB6C SendEscaped__14SAccountPlayerFSc
+int SendEscaped__14SAccountPlayerFi(int, u8);
+#define SBC_BEB6C SendEscaped__14SAccountPlayerFi
 u8 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri(int, int);
 #define SBC_BEC18 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri
 int SetHandsAll__14SAccountPlayerFUc(int, int);
