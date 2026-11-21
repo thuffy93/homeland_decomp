@@ -2037,8 +2037,65 @@ void SCreature::ResetTrail() {
     }
 }
 
+// Every frame: a lasting condition acts every 75 frames, and a harmful
+// ground (kinds 10-12, unless resisted) hurts every 30 frames.
+void SCreature::TickGround() {
+    if (mFlags22 & 8 || mHp <= 0) {
+        return;
+    }
+    SCondition* cond = &mParams;
+    if (cond->mStatus[7] != 0x21) {
+        m15C += mZone->mFrames;
+        if (m15C >= 75) {
+            u8 buf[0x10];
+            cond->TickLasting(buf);
+            m15C = 0;
+        }
+    } else {
+        m15C = 0;
+    }
+    u8 ground = GroundType(Base());
+    if ((ground == 11 && !(mResistFlags & 0x10000)) || (ground == 10 && !(mResistFlags & 0x1020)) ||
+        (ground == 12 && !(mResistFlags & 0x20000))) {
+        m15E += mZone->mFrames;
+        if (m15E >= 30) {
+            HurtByGround();
+            m15E = 0;
+        }
+    } else {
+        m15E = 30;
+    }
+}
+
 void SCreature::MarkField(int a) {
     FieldMark(((Camera*)mZone)->GetField(), a, &mPos);
+}
+
+// Sets the facing (unless locked) and tells the clients the position and
+// facing (placeholder name).
+void SCreature::SendPlace(f32* angle) {
+    if (!(mFlags23 & 0x10)) {
+        mFacing = *angle;
+    }
+    mZone->Touch();
+    Angle facing = *(Angle*)&mFacing;
+#ifdef MODULE_SERVER
+    u16 id = mId;
+    f32 x = mPos.x;
+    f32 y = mPos.y;
+#else
+    f32 x = mPos.x;
+    f32 y = mPos.y;
+    u16 id = mId;
+#endif
+    if (BeginHostMsg(0x188)) {
+        HostWriteU16(id);
+        HostWriteU8(0);
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(facing.value);
+        EndHostMsg();
+    }
 }
 
 void SCreature::SetFacing(f32* angle) {
@@ -2408,6 +2465,42 @@ void SCreature::EnterZone(SZone* zone, const Vec2& pos) {
 
 void SCreature::ClearZone() {
     mZone = 0;
+}
+
+extern "C" f32 fn_8000874C(void* a, f32* b); // the distance between two points (main.dol)
+
+// Whether the creature could stand at pos: no other creature (except those
+// near it, and those of another group that cannot guard) is in the way.
+u8 SCreature::IsSpotClear(SCreature* group, Vec2* pos) {
+    Camera* area = (Camera*)mZone;
+    if (!V58(area, pos)) {
+        return 0;
+    }
+    for (CreatureIter it = AreaCreatures(area); it.mCur < it.mEnd; it.Next()) {
+        bool guard;
+        SCreature* c = (SCreature*)*it.mCur;
+        if (c == this) {
+            continue;
+        }
+        if (!c->V60()) {
+            continue;
+        }
+        if (IsNearCreature(this, c)) {
+            continue;
+        }
+        guard = false;
+        if (c->CanGuard() || ResolveFirst(c)->CanGuard()) {
+            guard = true;
+        }
+        if (!guard && ResolveFirst(c) != group) {
+            continue;
+        }
+        f32 reach = Base()->mRadius + c->Base()->mRadius;
+        if (fn_8000874C(&c->mPos, (f32*)pos) < reach) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 u8 SCreature::V68(int model) {

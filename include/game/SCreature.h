@@ -101,6 +101,7 @@ struct SCondition {
     void TickCB53C();                                 // fn_2_CB53C (placeholder)
     void Update();                                    // fn_2_CB430 (placeholder)
     void Clear(int kind);                             // fn_2_CB9A8 (placeholder)
+    void TickLasting(void* out);                      // fn_2_CB664 (placeholder)
     u8 TryPanic();                                    // fn_2_CBF04 (placeholder)
     const char* SealText(u32 mask);                   // fn_2_110E0 (placeholder)
 
@@ -784,6 +785,10 @@ public:
     void ClearFlags21x10(int a);
     void SetFlags21x10(int a);
     void RedirectMove(u16 target, int a);
+    void SendPlace(f32* angle);           // fn_2_ADC00 (placeholder)
+    void TickGround();                    // fn_2_AD720 (placeholder)
+    void HurtByGround();                  // fn_2_AD83C (placeholder)
+    u8 IsSpotClear(SCreature* group, Vec2* pos); // fn_2_B0200 (placeholder)
     void SetFacing(f32* angle);
     void SetFacingSpeed(f32* angle, f32 speed);
     void SetFacingMotion(int motion, f32* angle, f32 speed);
@@ -861,7 +866,7 @@ public:
     virtual u8 V54(SZone* zone, f32 step, f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54
     virtual u8 V58(void* area, const Vec2* to); // slot 0x58 (CCreature::V58)
     virtual u8 V5C(); // slot 0x5C
-    virtual void V60();
+    virtual u8 V60(); // slot 0x60 (placeholder)
     virtual u8 V64(SCreature* target); // slot 0x64 (placeholder)
     virtual u8 V68(int a); // slot 0x68 (placeholder)
     virtual u8 CanGuard(); // slot 0x6C (placeholder)
@@ -959,8 +964,8 @@ public:
     /* 0x114 */ int m114; // -1 at first
     /* 0x118 */ SCreatureIdList mTargeted; // the creatures its techniques were aimed at this turn
     /* 0x158 */ u16 m158[2]; // 0xFFFF at first
-    /* 0x15C */ u16 m15C;
-    /* 0x15E */ u16 m15E;
+    /* 0x15C */ s16 m15C; // frames of a lasting condition (TickGround)
+    /* 0x15E */ s16 m15E; // frames on a harmful ground (TickGround)
     /* 0x160 */ u8 m160;  // 0x3F at first
     /* 0x161 */ s8 m161;  // -1 at first
     /* 0x162 */ u8 m162;

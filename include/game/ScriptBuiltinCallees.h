@@ -424,8 +424,8 @@ int SetFlags21x10__9SCreatureFi(int, u32);
 #define SBC_AD20C SetFlags21x10__9SCreatureFi
 int MarkField__9SCreatureFi(int, u16);
 #define SBC_ADBB8 MarkField__9SCreatureFi
-int fn_4_1E574(int, f32*);
-#define SBC_ADC00 fn_4_1E574
+int SendPlace__9SCreatureFPf(int, f32*);
+#define SBC_ADC00 SendPlace__9SCreatureFPf
 int SetFacing__9SCreatureFPf(int, f32*);
 #define SBC_ADCF0 SetFacing__9SCreatureFPf
 int LockFacingNotify__9SCreatureFPf(int, f32*);
@@ -3421,8 +3421,8 @@ int SetFlags21x10__9SCreatureFi(int, u32);
 #define SBC_AD20C SetFlags21x10__9SCreatureFi
 int MarkField__9SCreatureFi(int, u16);
 #define SBC_ADBB8 MarkField__9SCreatureFi
-int fn_2_ADC00(int, f32*);
-#define SBC_ADC00 fn_2_ADC00
+int SendPlace__9SCreatureFPf(int, f32*);
+#define SBC_ADC00 SendPlace__9SCreatureFPf
 int SetFacing__9SCreatureFPf(int, f32*);
 #define SBC_ADCF0 SetFacing__9SCreatureFPf
 int LockFacingNotify__9SCreatureFPf(int, f32*);
