@@ -89,7 +89,7 @@ void fn_80030A38(int a, s16 b);
 void fn_80030E50(int a, int b, s16 c);
 void fn_80030F70(int a, int b, s16 c);
 void fn_80031090(int a, const Color* c, s16 b);
-void fn_800313DC(int a, int b, s16 c, u8 d, const TexPoint* at, f32 e);
+void fn_800313DC(int a, int b, s16 c, u8 d, TexPoint at, f32 e); // the point by value (main.dol ScreenSize)
 void fn_800318A8();
 void fn_800318E0(void* p);
 void fn_8001878C(mpsStream* s, void* out, u32 size);
@@ -681,10 +681,11 @@ extern "C" void fn_3_81314(const void* msg) {
 }
 
 static inline void ShowAt(const void* msg, int on, s16 x, s16 y) {
-    TexPoint at;
-    at.x = x;
-    at.y = y;
-    fn_800313DC(0, on, M(int, 0), M(u8, 8), &at, M(f32, 4));
+    TexPoint p;
+    p.x = x;
+    p.y = y;
+    TexPoint at = p;
+    fn_800313DC(0, on, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 extern "C" void fn_3_81380(const void* msg) {
@@ -692,7 +693,7 @@ extern "C" void fn_3_81380(const void* msg) {
     p.x = M(u16, 0xA);
     p.y = M(u16, 0xC);
     TexPoint at = p;
-    fn_800313DC(0, 1, M(int, 0), M(u8, 8), &at, M(f32, 4));
+    fn_800313DC(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 extern "C" void fn_3_813D8(const void* msg) {
@@ -700,7 +701,7 @@ extern "C" void fn_3_813D8(const void* msg) {
     p.x = M(u16, 0xA);
     p.y = M(u16, 0xC);
     TexPoint at = p;
-    fn_800313DC(0, 0, M(int, 0), M(u8, 8), &at, M(f32, 4));
+    fn_800313DC(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 extern "C" void fn_3_81430(const void* msg) {
@@ -730,24 +731,26 @@ extern "C" void fn_3_814D4(const void* msg) {
 }
 
 extern "C" void fn_3_81578(const void* msg) {
-    static const Vec3 sZero(0.0f, 0.0f, 0.0f);
     Vec2 p;
     RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 0xA), &p);
-    Vec3 w = sZero;
+    struct {
+        f32 x, y, z;
+    } w = {0.0f, 0.0f, 0.0f};
     w.x = p.x;
     w.z = p.y;
-    fn_80039B68(&w);
+    fn_80039B68((Vec3*)&w);
     ShowAt(msg, 1, (int)w.x, (int)w.y);
 }
 
 extern "C" void fn_3_81640(const void* msg) {
-    static const Vec3 sZero(0.0f, 0.0f, 0.0f);
     Vec2 p;
     RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 0xA), &p);
-    Vec3 w = sZero;
+    struct {
+        f32 x, y, z;
+    } w = {0.0f, 0.0f, 0.0f};
     w.x = p.x;
     w.z = p.y;
-    fn_80039B68(&w);
+    fn_80039B68((Vec3*)&w);
     ShowAt(msg, 0, (int)w.x, (int)w.y);
 }
 
