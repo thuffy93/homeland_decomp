@@ -1271,11 +1271,13 @@ extern "C" void fn_3_370A0(CCreature* player, const u8* msg) {
     }
     FlagAndValue* charge = player->V88();
     if (((const s8*)msg)[2]) {
+        u16 v = *(const u16*)(msg + 4);
         charge->mFlag = 1;
-        charge->mValue = *(const u16*)(msg + 4);
+        charge->mValue = v;
     } else {
+        u16 v = *(const u16*)(msg + 4);
         charge->mFlag = 0;
-        charge->mValue = *(const u16*)(msg + 4);
+        charge->mValue = v;
     }
 }
 
