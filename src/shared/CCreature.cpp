@@ -107,7 +107,7 @@ u16 fn_800197F8(CellArray* table, void* object); // the object's index (main.dol
 void fn_3_2070C(CCreature* c);
 void fn_3_21B78(CCreature* c, int frames);
 u8 fn_3_85DF4(CCreature* c, int level, int oldExp, int exp); // the level for the experience
-void fn_3_1FAE8(CCreature* c, int levels, int frame);
+void fn_3_1FAE8(CCreature* c, int levels, s16 frame);
 }
 extern u8 lbl_3_data_8134[]; // CreatureMotionMachine's vtable
 extern u8 lbl_3_bss_5C12C[]; // the shared balloon (placeholder)
@@ -346,7 +346,7 @@ extern "C" void fn_3_1FA80(CCreature* c, int exp) {
 extern "C" u8 fn_3_285B8(u8* level, u8 max, int delta); // raises or lowers a level within 1..max
 
 // Levels gained: players get their stats.
-extern "C" void fn_3_1FAE8(CCreature* c, int levels, int frame) {
+extern "C" void fn_3_1FAE8(CCreature* c, int levels, s16 frame) {
     if (c->mType & 0x10) {
         u8 old = c->mLevel;
         fn_3_285B8(&c->mLevel, 50, levels);
@@ -2508,7 +2508,7 @@ extern "C" void fn_3_243FC(CCreature* c, int guarding, int frames) {
 
 // Per frame: the guard's look ends with its time.
 extern "C" void fn_3_24408(CCreature* c) {
-    if (PF(c, s16, 0x34A) == 0 && !(s8)c->unk4A && *((u8*)c->mModel + 0xBC48) == 4) {
+    if (PF(c, s16, 0x34A) == 0 && !(s8)c->unk4A && (int)*((u8*)c->mModel + 0xBC48) == 4) {
         c->StopMotionEffect();
     }
     if (PF(c, s16, 0x34A) >= 0) {
@@ -2533,7 +2533,7 @@ extern const char* const lbl_3_rodata_26A28; // (placeholder)
 // Stops guarding; a broken guard says so.
 extern "C" void fn_3_24534(CCreature* c, const u8* msg) {
     fn_3_243FC(c, 0, -1);
-    if (*((u8*)c->mModel + 0xBC48) == 4) {
+    if ((int)*((u8*)c->mModel + 0xBC48) == 4) {
         c->StopMotionEffect();
     }
     if (msg[2]) {
