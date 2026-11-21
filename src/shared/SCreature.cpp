@@ -490,6 +490,45 @@ extern "C" u32 strlen(const char* s);
 
 // Free functions defined below.
 int DrainPlayers(SCreature* creature, u8 drain, u8 quiet);
+
+void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
+
+void GiftStop(SCreature* owner);
+
+SItem* PlayerEquipped(SAccountPlayer* player, int i);
+
+char* SpellSlot(SCreature* creature, int id);
+
+void EndTechnique(SCreature* creature);
+
+void CreatureEventBegin(SCreature* creature, int a);
+
+void NoWarpDone(SCreature* creature);
+
+void SlideMoved(SCreature* creature);
+
+f32 SlideStep(SCreature* creature, f32 distance);
+
+void CreatureStopMove(SCreature* creature);
+
+void CreatureEventEnd(SCreature* creature);
+
+int AgilityDelay(SCreature* creature);
+
+u8 CreatureCallB0504(CCreature* c, int i, void* p);
+
+StateSCreatureEvent* CreatureEvent(SCreature* creature);
+
+int CreatureEventId(SCreature* creature);
+
+u8 SameSideCb(SCreature* a, SCreature* b);
+
+int OtherSideCb(SCreature* a, SCreature* b);
+
+u8 FriendCb(SCreature* a, SCreature* b);
+
+// Free functions defined below.
+int DrainPlayers(SCreature* creature, u8 drain, u8 quiet);
 void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
 void GiftStop(SCreature* owner);
 SItem* PlayerEquipped(SAccountPlayer* player, int i);
@@ -2091,6 +2130,22 @@ void SCreature::SetFlag21x80Msg(u8 on) {
     }
 }
 
+void SCreature::SetItemEffect(bool on, int a) {
+    if (on) {
+        mFlags22 |= 0x40;
+    } else {
+        mFlags22 &= ~0x40;
+    }
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1D3)) {
+        HostWriteU16(id);
+        HostWriteS8(on);
+        HostWriteS8(a);
+        EndHostMsg();
+    }
+}
+
 void SCreature::SetDevilVeil(u8 on, s16 time) {
     SMonster* m = AsMonsterC(this);
     if (m && !on) {
@@ -2318,6 +2373,31 @@ void SCreature::SetFocused(u8 on, u8 b) {
         HostWriteS8(b);
         EndHostMsg();
     }
+}
+
+// Script events about another creature (placeholder names).
+void SCreature::OnCalledForEnemy(SCreature* other) {
+    if (GetStatus()->mState == 0x10 || GetStatus()->mState == 0x12) {
+        GiftPrepare(this);
+    }
+    void* self = other->ScriptSelf();
+    if (!self) {
+        HANG();
+    }
+    ScriptValue arg = ScriptValue::Make(ScriptRawOf(self));
+    CallMethod("onCalledForEnemy", 1, (int)&arg);
+}
+
+void SCreature::OnHearHandbell(SCreature* other) {
+    if (GetStatus()->mState == 0x10 || GetStatus()->mState == 0x12) {
+        GiftPrepare(this);
+    }
+    void* self = other->ScriptSelf();
+    if (!self) {
+        HANG();
+    }
+    ScriptValue arg = ScriptValue::Make(ScriptRawOf(self));
+    CallMethod("onHearHandbell", 1, (int)&arg);
 }
 
 void SCreature::V148() {

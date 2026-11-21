@@ -534,7 +534,7 @@ public:
     s8* Pending2();                           // fn_2_B1050
     void Run2(s8* p);                         // fn_2_B10AC
     // Item 0xB7's effect on (on) or off (placeholder).
-    int SetItemEffect(bool on, int a);        // fn_2_B0084
+    void SetItemEffect(bool on, int a);       // fn_2_B0084 (message 0x1D3)
     // Tells the creature's player a phenomenon failed (placeholder).
     int ReportFailure(PhenomenonResult* result); // fn_2_AC950
     int GetGroup(SCreature** out);            // fn_2_A8C08: the creatures acting with it
@@ -567,6 +567,8 @@ public:
     void SetFlag22x2Msg(u8 on);               // fn_2_AFF44 (message 0x1D1)
     void SetFlag21x80Msg(u8 on);              // fn_2_AFFE4 (message 0x1D2)
     void SayB0F10(s8* text);                  // fn_2_B0F10 (message 0x1AA)
+    void OnCalledForEnemy(SCreature* other);  // fn_2_B1510: onCalledForEnemy
+    void OnHearHandbell(SCreature* other);    // fn_2_B15C8: onHearHandbell
     SCreature(int type, int a);               // alone fn_2_A7E10
     // unk_0C8F48.cpp: the state handlers' buffers (placeholders).
     void InitActionStates();                  // fn_2_C9CFC
