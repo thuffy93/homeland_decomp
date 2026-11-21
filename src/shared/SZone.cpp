@@ -1,4 +1,4 @@
-// A zone on the host (alone and server): its creatures, script image and
+// A zone on the host (alone and ->): its creatures, script image and
 // action queue. Placeholder names.
 // NONMATCHING: a draft; most functions are not written yet. The layout is in
 // game/SCreature.h (class SZone).
@@ -306,7 +306,7 @@ extern "C" void fn_2_106C88(void* obj, int a, int b); // unk_106A78.cpp (placeho
 
 // The zone camera messages 0x286-0x299: they need the camera object at
 // +0x4E0 to be active (its word at +0x4E4). Alone has all of them; the
-// server only 0x295-0x299.
+// -> only 0x295-0x299.
 #define ZONE_CAMERA_ACTIVE (ZONE_OBJ_4E0 + 4)
 #define ZONE_NEED_CAMERA()                                 \
     if (*(int*)((u8*)this + ZONE_CAMERA_ACTIVE) == 0) {    \
@@ -1735,7 +1735,7 @@ ZoneEntry SZone::GetEnding() {
 #ifndef MODULE_SERVER
 extern "C" SCreature* fn_2_C953C(int kind, int a);                  // unk_0C8F48.cpp (placeholder)
 extern "C" int fn_2_B5C4(int map);                                   // (placeholder)
-extern "C" void fn_2_C0148(SCreature* c, int map, int a, int b, int d); // (placeholder)
+extern "C" void SetHome__14SAccountPlayerFiUsPCcUc(SCreature* c, int map, int a, int b, int d); // (placeholder)
 void StartList4(SZone* zone, int obj, int kind, int d); // ZoneManager1088DC.cpp
 void AddToListAt(SCreature* c, const f32* pos, const f32* dir);
 void CommitList();
@@ -1746,7 +1746,7 @@ SCreature* SZone::SpawnObject(void* cls, int kind, int dir, f32 x, f32 y) {
         return 0;
     }
     ScriptInit(c->ScriptSelf(), cls, c);
-    fn_2_C0148(c, mMap, 0, fn_2_B5C4(mMap), 1);
+    SetHome__14SAccountPlayerFiUsPCcUc(c, mMap, 0, fn_2_B5C4(mMap), 1);
     StartList4(0, mMap, 1, 1);
     f32 facing = GetDirAngle(dir);
     f32 pos[2];

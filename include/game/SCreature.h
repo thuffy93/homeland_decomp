@@ -1067,7 +1067,9 @@ public:
     /* 0x048 */ u8 mFlags48; // 0x8: (placeholder; STechniqueFeatSubPlayerReturn)
     /* 0x049 */ s8 mActive49;
     /* 0x04A */ s8 unk4A;
-    /* 0x04B */ u8 unk4B[0x50 - 0x4B];
+    /* 0x04B */ u8 unk4B[1];
+    /* 0x04C */ s8 mTeam4C; // (placeholder)
+    /* 0x04D */ u8 unk4D[0x50 - 0x4D];
     /* 0x050 */ f32 mFacing;
     /* 0x054 */ // vtable (Creature's; placeholder names)
     virtual ~SCreature();
@@ -1163,7 +1165,7 @@ public:
     virtual u8 V144(void* thread, int a); // slot 0x144: a script started (placeholder)
     virtual void V148(); // slot 0x148: an event ended (placeholder)
     virtual void V14C(); // slot 0x14C: an event ended (placeholder)
-    virtual u8 V150();   // slot 0x150 (placeholder)
+    virtual bool V150(); // slot 0x150 (placeholder)
     virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
     // Slots 0x158-0x174 are the players' (SPlayer alone 0xB4CEC, 0xB9350,
     // 0xB9568, 0xB95C8, 0xB962C, 0xB8CAC, 0xB9B70, 0xBAC64); the other
@@ -1367,7 +1369,7 @@ struct ZoneEntry {
 class SZonePointLoc {
 public:
     SZonePointLoc();
-    void Set(s16 map, const Vec2* pos);
+    void Set(int map, const Vec2* pos);
 
     /* 0x0 */ s16 mMap;
     /* 0x4 */ Vec2 mPos;
@@ -1412,7 +1414,7 @@ public:
 
     void Equip(SItem* item, int a);   // fn_2_B48BC (placeholder)
     void Unequip(SItem* item, int a); // fn_2_B4A0C (placeholder)
-    int AddMoney(int amount, int a);  // fn_2_BF2E0: the amount added
+    int AddMoney(int amount, int send); // fn_2_BF2E0: what did not fit
     int GetMoney();                   // fn_2_BF238
     void SetJumpItem(u16 netId);      // fn_2_BEBEC (placeholder)
     void SetJumpCost(s16 cost);       // fn_2_BEBE4: m626 (placeholder)
@@ -1428,9 +1430,15 @@ public:
     void SetLookPart(int part, u8 send); // fn_2_BEF64
     void SetLook(const u8* look);       // fn_2_BF094 (slot 0x158)
     void SetName(const char* name);     // fn_2_BF0F8 (alone only)
-    void NameChanged(const char* name); // fn_80006B9C (placeholder)
     u8 ShowGift();                      // fn_2_BF190
-    void SpendMoney(int amount, u8 send); // fn_2_BF244 (placeholder)
+    int SetMoney(int amount, u8 send);  // fn_2_BF244: what did not fit
+    void SendEscaped(s8 how);           // fn_2_BEB6C (placeholder)
+    void SetHandsAll(u8 both);          // fn_2_BED18 (placeholder)
+    void SetScore(int score, s16 rate); // fn_2_BF37C (placeholder)
+    int Score();                        // fn_2_BF46C (placeholder)
+    void WarpHere(int map, int a, int b, u16 point, f32 f); // fn_2_BF5F8 (placeholder)
+    void CollectParty(struct PlayerParty* party); // fn_2_BF81C (placeholder)
+    void SetHome(int map, u16 point, const char* name, u8 check); // fn_2_C0148 (placeholder)
     void UpdateBusy();                  // fn_2_C11F0 (placeholder)
     void UpdateHome();                  // fn_2_C00C4 (placeholder)
     void SetHomePoint();                // fn_2_C02F8
@@ -1458,8 +1466,8 @@ public:
     void Recv11E(const void* msg);
     void Recv11F(const struct MsgInt* msg);
     void Recv120(const struct MsgText* msg);
-    void Recv124(struct MsgList* msg);
-    void Recv125(struct MsgList* msg);
+    void Recv124(const struct MsgList* msg);
+    void Recv125(const struct MsgList* msg);
     void Recv126(const struct MsgByte* msg);
     void Recv127(const struct MsgByte* msg);
     void Recv128(const struct MsgInt* msg);
@@ -1478,17 +1486,19 @@ public:
     virtual void* V88();                    // slot 0x88
     virtual void* V8C();                    // slot 0x8C
     virtual void V94();                     // slot 0x94
+    virtual u8 VAC(int* reason);           // slot 0xAC
     virtual void VB0(int side, SCreature* other); // slot 0xB0
     virtual void OnHpZero();                // slot 0xCC
     virtual void OnDying();                 // slot 0xD0
     virtual void Escape();                  // slot 0xFC
     virtual void V14C();                    // slot 0x14C
-    virtual u8 V150();                      // slot 0x150
+    virtual bool V150();                    // slot 0x150
     virtual void V154(u8* out);             // slot 0x154
+    virtual void V168();                    // slot 0x168
     virtual SCreature* GetHandsLeader();    // slot 0x16C
 
     /* 0x5B8 */ int m5B8;
-    /* 0x5BC */ struct AccountData* mAccount; // money at +0x14 (placeholder)
+    /* 0x5BC */ struct SMoneyItem* mAccount; // the money (placeholder)
     /* 0x5C0 */ int m5C0;
     /* 0x5C4 */ s16 m5C4;
     /* 0x5C6 */ u8 m5C6;

@@ -564,26 +564,26 @@ int fn_4_30624(int, u8);
 #define SBC_BEB6C fn_4_30624
 u8 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri(int, int);
 #define SBC_BEC18 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri
-int fn_4_307E8(int, int);
-#define SBC_BED18 fn_4_307E8
+int SetHandsAll__14SAccountPlayerFUc(int, int);
+#define SBC_BED18 SetHandsAll__14SAccountPlayerFUc
 int ClearSlots__14SAccountPlayerFv(int);
 #define SBC_BEF04 ClearSlots__14SAccountPlayerFv
 int GetMoney__14SAccountPlayerFv(int);
 #define SBC_BF238 GetMoney__14SAccountPlayerFv
-int SpendMoney__14SAccountPlayerFiUc(int, int, int);
-#define SBC_BF244 SpendMoney__14SAccountPlayerFiUc
+int SetMoney__14SAccountPlayerFiUc(int, int, int);
+#define SBC_BF244 SetMoney__14SAccountPlayerFiUc
 int AddMoney__14SAccountPlayerFii(int, int, int);
 #define SBC_BF2E0 AddMoney__14SAccountPlayerFii
-int fn_4_30E34(int, int, int);
-#define SBC_BF37C fn_4_30E34
-int fn_4_30F48(int);
-#define SBC_BF46C fn_4_30F48
-int fn_4_310D4(void*, int, int, u32, u16, f32);
-#define SBC_BF5F8 fn_4_310D4
+int SetScore__14SAccountPlayerFis(int, int, int);
+#define SBC_BF37C SetScore__14SAccountPlayerFis
+int Score__14SAccountPlayerFv(int);
+#define SBC_BF46C Score__14SAccountPlayerFv
+int WarpHere__14SAccountPlayerFiiiUsf(void*, int, int, u32, u16, f32);
+#define SBC_BF5F8 WarpHere__14SAccountPlayerFiiiUsf
 u8 fn_4_31628(void*, u32*);
 #define SBC_BFB4C fn_4_31628
-int fn_4_31C3C(int, int, u16, int, int);
-#define SBC_C0148 fn_4_31C3C
+int SetHome__14SAccountPlayerFiUsPCcUc(int, int, u16, int, int);
+#define SBC_C0148 SetHome__14SAccountPlayerFiUsPCcUc
 void fn_4_3247C(void*);
 #define SBC_C0668 fn_4_3247C
 int fn_4_32858(int, int);
@@ -3701,30 +3701,30 @@ int fn_2_BB884(int, int);
 #define SBC_BB884 fn_2_BB884
 int WorldKeyB__FPv(int);
 #define SBC_BD92C WorldKeyB__FPv
-int fn_2_BEB6C(int, u8);
-#define SBC_BEB6C fn_2_BEB6C
+int SendEscaped__14SAccountPlayerFSc(int, u8);
+#define SBC_BEB6C SendEscaped__14SAccountPlayerFSc
 u8 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri(int, int);
 #define SBC_BEC18 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri
-int fn_2_BED18(int, int);
-#define SBC_BED18 fn_2_BED18
+int SetHandsAll__14SAccountPlayerFUc(int, int);
+#define SBC_BED18 SetHandsAll__14SAccountPlayerFUc
 int ClearSlots__14SAccountPlayerFv(int);
 #define SBC_BEF04 ClearSlots__14SAccountPlayerFv
 int GetMoney__14SAccountPlayerFv(int);
 #define SBC_BF238 GetMoney__14SAccountPlayerFv
-int SpendMoney__14SAccountPlayerFiUc(int, int, int);
-#define SBC_BF244 SpendMoney__14SAccountPlayerFiUc
+int SetMoney__14SAccountPlayerFiUc(int, int, int);
+#define SBC_BF244 SetMoney__14SAccountPlayerFiUc
 int AddMoney__14SAccountPlayerFii(int, int, int);
 #define SBC_BF2E0 AddMoney__14SAccountPlayerFii
-int fn_2_BF37C(int, int, int);
-#define SBC_BF37C fn_2_BF37C
-int fn_2_BF46C(int);
-#define SBC_BF46C fn_2_BF46C
-int fn_2_BF5F8(void*, int, int, u32, u16, f32);
-#define SBC_BF5F8 fn_2_BF5F8
+int SetScore__14SAccountPlayerFis(int, int, int);
+#define SBC_BF37C SetScore__14SAccountPlayerFis
+int Score__14SAccountPlayerFv(int);
+#define SBC_BF46C Score__14SAccountPlayerFv
+int WarpHere__14SAccountPlayerFiiiUsf(void*, int, int, u32, u16, f32);
+#define SBC_BF5F8 WarpHere__14SAccountPlayerFiiiUsf
 u8 fn_2_BFB4C(void*, u32*);
 #define SBC_BFB4C fn_2_BFB4C
-int fn_2_C0148(int, int, u16, int, int);
-#define SBC_C0148 fn_2_C0148
+int SetHome__14SAccountPlayerFiUsPCcUc(int, int, u16, int, int);
+#define SBC_C0148 SetHome__14SAccountPlayerFiUsPCcUc
 void fn_2_C0668(void*);
 #define SBC_C0668 fn_2_C0668
 int fn_2_C09BC(int, int);

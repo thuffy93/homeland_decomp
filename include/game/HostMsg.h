@@ -78,6 +78,10 @@ inline void HostWriteFloat(f32 value) {
     gHostStream->WriteFloat(value);
 }
 
+inline void HostWriteU32(u32 value) {
+    gHostStream->WriteU32(value);
+}
+
 inline void HostWriteU8(u8 value) {
     gHostStream->WriteU8(value);
 }

@@ -18,7 +18,7 @@ public:
 class SZonePointLoc {
 public:
     SZonePointLoc();
-    void Set(s16 map, const Vec2* pos);
+    void Set(int map, const Vec2* pos);
 
     /* 0x0 */ s16 mMap;
     /* 0x4 */ Vec2 mPos;
@@ -33,7 +33,7 @@ SZonePointLoc::SZonePointLoc() {
     mPos = VEC2_ZERO;
 }
 
-void SZonePointLoc::Set(s16 map, const Vec2* pos) {
+void SZonePointLoc::Set(int map, const Vec2* pos) {
     mMap = map;
     mPos = *pos;
 }

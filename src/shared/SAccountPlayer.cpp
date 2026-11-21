@@ -6,6 +6,8 @@
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 #include "game/main/mpsStream.h"
+#include "game/SItem.h"
+#include "game/StateCC.h"
 
 // Unreferenced file statics (as in AppearanceCCreature).
 static u32 sRed = 0xA40025FF;
@@ -51,13 +53,94 @@ void GiftPrepare(SCreature* owner); // alone 0xF526C (placeholder)
 #endif
 extern "C" {
 void PlayerInit490(void* p, SCreature* owner, int a); // the object at SPlayer+0x490 (placeholder)
-struct AccountData* AccountOf(SItem* item);           // the account behind the player's item (placeholder)
+SMoneyItem* AccountOf(SItem* item);                   // the player's money (placeholder)
 }
 
-// The account data (placeholder).
-struct AccountData {
-    u8 unk0[0x14];
-    int mMoney;
+// The look parts (16 bytes each; the look slot at +8; HostSystem143D9C.cpp).
+struct LookPart {
+    u8 unk0[8];
+    int mSlot;
+    u8 unkC[4];
+};
+
+#ifdef MODULE_SERVER
+#define sLookParts lbl_4_rodata_3AE0
+#define PLAYER_MAX 0x23
+#define kSlotFreedText lbl_4_rodata_26408
+#define SayTo fn_4_138F8
+#else
+#define sLookParts lbl_2_rodata_3AE8
+#define PLAYER_MAX 0x12
+#define kSlotFreedText lbl_2_rodata_5EE18
+#define SayTo fn_2_A0888
+#endif
+extern "C" {
+extern const LookPart sLookParts[];
+extern const char* const kSlotFreedText; // "%s ..." (a message text; placeholder)
+void SayTo(SCreature* c, const char* text, int a, int b); // a speech balloon (placeholder)
+int sprintf(char* buf, const char* fmt, ...);
+u32 strlen(const char* s);
+u8 IsUndead__9CCreatureFv(SCreature* c);
+}
+
+u32 BagHasRoom(SBag* bag); // alone 0x110CE0 (placeholder)
+void StartList4(SZone* zone, int obj, int kind, int d); // ZoneManager1088DC.cpp
+void AddToListHere(SCreature* c, u16 v, f32 f);
+void AddToListAt(SCreature* c, const f32* pos, const f32* dir);
+void CommitList();
+u8 CanStartList(int id, s16 value);
+
+static inline int ActionId(SCreature* c) {
+    return c->mActionStates.Cur() ? c->mActionStates.Cur()->GetId() : 0;
+}
+
+class StateSCreatureShowGift : public ActionStateSCreature {
+public:
+    StateSCreatureShowGift(u16 obj, int a, u16 b, s8 c);
+};
+
+// The net objects, a kind at a time (CellIters00C77C.cpp).
+struct PoolView {
+    u8 unk0[4];
+    u8* mCells;
+    u8 unk8[4];
+    int mCellSize;
+};
+
+struct PoolIter {
+    PoolIter(void* array, int start, int count, int kind);
+    void Next();
+    void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
+
+    PoolView* mArray;
+    int unk4;
+    int unk8;
+    int mEnd;
+    int mIndex;
+};
+
+extern CellArray gNetObjects;
+
+// The members of a party (null entries skipped; placeholder names).
+struct PlayerParty {
+    PlayerParty() {
+        int i = PLAYER_MAX;
+        while (i--) {
+            mMembers[i] = 0;
+        }
+    }
+    SCreature* mMembers[PLAYER_MAX];
+};
+
+struct PartyIter {
+    PartyIter(PlayerParty* party) {
+        mCur = party->mMembers;
+        if (!*mCur) {
+            while (!*++mCur && mCur < party->mMembers + PLAYER_MAX) {
+            }
+        }
+    }
+    SCreature** mCur;
 };
 
 // Incoming request replies (message layouts; placeholder names).
@@ -134,6 +217,16 @@ SAccountPlayer::~SAccountPlayer() {
     mActionStates.Change(0);
 }
 
+void SAccountPlayer::SendEscaped(s8 how) {
+    HostSendEscaped(this);
+    u16 id = mId;
+    if (BeginHostMsg(0x236)) {
+        HostWriteU16(id);
+        HostWriteS8(how);
+        EndHostMsg();
+    }
+}
+
 void SAccountPlayer::SetJumpCost(s16 cost) {
     mJumpCost = cost;
 }
@@ -146,8 +239,42 @@ u8 SAccountPlayer::CanJumpTo(SCreature* other) {
     return HasSlot(other->mId);
 }
 
+void SAccountPlayer::SetHandsAll(u8 both) {
+    PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        SAccountPlayer* p = (SAccountPlayer*)it.Get();
+        if (p->mTeam4C == mTeam4C) {
+            SetHandsPartner(p, 0);
+            if (both) {
+                p->SetHandsPartner(this, 0);
+            }
+        }
+    }
+}
+
 u8 SAccountPlayer::FreeSlotOf(SCreature* other, u8 show) {
     return FreeSlot(other->mId, show);
+}
+
+u8 SAccountPlayer::FreeSlot(u16 id, u8 show) {
+    for (int i = 0; i < ACCOUNT_SLOTS; i++) {
+        if (mSlots[i] == id) {
+            mSlots[i] = 0xFFFF;
+            if (show) {
+                SAccountPlayer* p = FindPlayer(id);
+                if (p) {
+                    char buf[0x1A4];
+                    sprintf(buf, kSlotFreedText, p->GetName());
+                    if (strlen(buf) >= 0x191) {
+                        HANG();
+                    }
+                    SayTo(this, buf, 0, 0);
+                }
+            }
+            return 1;
+        }
+    }
+    return 0;
 }
 
 void SAccountPlayer::ClearSlots() {
@@ -165,6 +292,35 @@ u8 SAccountPlayer::HasSlot(u16 id) {
     return 0;
 }
 
+void SAccountPlayer::SetLookPart(int part, u8 send) {
+    if (part != 0xFF) {
+        if ((u32)part >= 0x3C) {
+            HANG();
+        }
+        u8* slot = &mLook[sLookParts[part].mSlot];
+        if (*slot != part) {
+            *slot = part;
+        } else {
+            *slot = 0xFF;
+        }
+    } else {
+        for (int i = 0; i < 4; i++) {
+            mLook[i] = 0xFF;
+        }
+    }
+    if (send) {
+        u8 look[4];
+        V154(look);
+        mZone->Touch();
+        u16 id = mId;
+        if (BeginHostMsg(0x217)) {
+            HostWriteU16(id);
+            HostWriteData(look, 4);
+            EndHostMsg();
+        }
+    }
+}
+
 void SAccountPlayer::V154(u8* out) {
     memcpy(out, mLook, 4);
 }
@@ -180,9 +336,11 @@ void SAccountPlayer::V94() {
 }
 
 #ifndef MODULE_SERVER
+extern "C" void fn_80006B9C(const char* name); // (main.dol; placeholder)
+
 void SAccountPlayer::SetName(const char* name) {
     strcpy(mName, name);
-    NameChanged(name);
+    fn_80006B9C(name);
 }
 
 extern int lbl_804D6DA4;
@@ -202,8 +360,77 @@ void SAccountPlayer::Escape() {
     }
 }
 
+u8 SAccountPlayer::ShowGift() {
+    SItem* gift = (SItem*)BagHasRoom(GetBag());
+    if (gift && !m4EC && mHp > 0) {
+        SetAction(new (this) StateSCreatureShowGift(gift->mNetId, 0, 0xFFFF, 0));
+        return 1;
+    }
+    return 0;
+}
+
 int SAccountPlayer::GetMoney() {
-    return mAccount->mMoney;
+    return mAccount->mAmount;
+}
+
+int SAccountPlayer::SetMoney(int amount, u8 send) {
+    int rest = mAccount->SetAmount(amount);
+    if (send) {
+        HostSendEscaped(this);
+        u16 id = mId;
+        int money = mAccount->mAmount;
+        if (BeginHostMsg(0x23A)) {
+            HostWriteU16(id);
+            HostWriteU32(money);
+            EndHostMsg();
+        }
+    }
+    return rest;
+}
+
+int SAccountPlayer::AddMoney(int amount, int send) {
+    int rest = mAccount->AddAmount(amount);
+    if ((u8)send) {
+        HostSendEscaped(this);
+        u16 id = mId;
+        int money = mAccount->mAmount;
+        if (BeginHostMsg(0x23A)) {
+            HostWriteU16(id);
+            HostWriteU32(money);
+            EndHostMsg();
+        }
+    }
+    return rest;
+}
+
+void SAccountPlayer::SetScore(int score, s16 rate) {
+    m5C0 = score;
+    if (m5C0 < 0) {
+        m5C0 = 0;
+    } else if (m5C0 > 999999) {
+        m5C0 = 999999;
+    }
+    m5C4 = rate;
+    if (m5C4 < 0) {
+        m5C4 = 0;
+    }
+    if (m5C4 > 100) {
+        m5C4 = 100;
+    }
+    HostSendEscaped(this);
+    s16 r = m5C4;
+    int sc = m5C0;
+    u16 id = mId;
+    if (BeginHostMsg(0x23B)) {
+        HostWriteU16(id);
+        HostWriteU32(sc);
+        HostWriteS16(r);
+        EndHostMsg();
+    }
+}
+
+int SAccountPlayer::Score() {
+    return 0.5f + m5C0 * ((100 - m5C4) / 100.0f);
 }
 
 void SAccountPlayer::OnHpZero() {
@@ -214,8 +441,88 @@ void SAccountPlayer::OnDying() {
     HANG();
 }
 
+u8 SAccountPlayer::VAC(int* reason) {
+    *reason = 0;
+    if (ActionId(this) == 3) {
+        return 0;
+    }
+    u8 busy = 0;
+    if (V74() && V78()) {
+        busy = 1;
+    }
+    if (busy) {
+        *reason = 2;
+        return 0;
+    }
+    return 1;
+}
+
 void SAccountPlayer::VB0(int side, SCreature* other) {
     GiftPrepare(other);
+}
+
+void SAccountPlayer::WarpHere(int map, int a, int b, u16 point, f32 f) {
+    if (V74()) {
+        Halt(0, 0);
+    }
+    PlayerParty party;
+    CollectParty(&party);
+    StartList4(mZone, map, a, b);
+    PartyIter it(&party);
+    SCreature** end = party.mMembers + PLAYER_MAX;
+    while (it.mCur < end) {
+        AddToListHere(*it.mCur, point, f);
+        while (!*++it.mCur && it.mCur < end) {
+        }
+    }
+    CommitList();
+}
+
+void SAccountPlayer::WarpTo(int map, int a, int b, Vec2* pos, f32* angle) {
+    if (V74()) {
+        Halt(0, 0);
+    }
+    PlayerParty party;
+    CollectParty(&party);
+    StartList4(mZone, map, a, b);
+    PartyIter it(&party);
+    SCreature** end = party.mMembers + PLAYER_MAX;
+    while (it.mCur < end) {
+        AddToListAt(*it.mCur, (const f32*)pos, &mFacing);
+        while (!*++it.mCur && it.mCur < end) {
+        }
+    }
+    CommitList();
+}
+
+void SAccountPlayer::V168() {
+    SPlayer::V168();
+    if (m624) {
+        HostSendEscaped(this);
+        if (BeginHostMsg(0x172)) {
+            HostWriteU32(1);
+            EndHostMsg();
+        }
+        m624 = 0;
+    }
+}
+
+void SAccountPlayer::UpdateHome() {
+    if (m622 != -1 && CanStartList(m622, -1)) {
+        HostSendEscaped(this);
+        if (BeginHostMsg(0x172)) {
+            HostWriteU32(2);
+            EndHostMsg();
+        }
+        m622 = -1;
+        m624 = 0;
+    }
+}
+
+void SAccountPlayer::SetHome(int map, u16 point, const char* name, u8 check) {
+    if (!check || !IsUndead__9CCreatureFv(this)) {
+        mHome.Set(map, point, name);
+    }
 }
 
 void SAccountPlayer::SetHomePoint() {
@@ -324,12 +631,12 @@ void SAccountPlayer::Recv120(const MsgText* msg) {
     ReplyText(&mRequest, msg->mId, msg->mText);
 }
 
-void SAccountPlayer::Recv124(MsgList* msg) {
-    ReplyList(&mRequest, msg->mCount, msg->mIds, msg->m18);
+void SAccountPlayer::Recv124(const MsgList* msg) {
+    ReplyList(&mRequest, msg->mCount, (u16*)msg->mIds, msg->m18);
 }
 
-void SAccountPlayer::Recv125(MsgList* msg) {
-    ReplyObjects(&mRequest, msg->mCount, msg->mIds, msg->m18);
+void SAccountPlayer::Recv125(const MsgList* msg) {
+    ReplyObjects(&mRequest, msg->mCount, (u16*)msg->mIds, msg->m18);
 }
 
 void SAccountPlayer::Recv126(const MsgByte* msg) {
@@ -364,7 +671,7 @@ void SAccountPlayer::Recv130(const void* msg) {
 }
 
 void SAccountPlayer::Recv131(const MsgInt* msg) {
-    SpendMoney(msg->mValue, 1);
+    SetMoney(msg->mValue, 1);
 }
 
 void SAccountPlayer::Recv134(const void* msg) {
@@ -397,10 +704,10 @@ void SAccountPlayer::Recv137(const void* msg) {
 }
 
 SAccountPlayer* ToAccountPlayer(SCreature* creature) {
-    if (creature->mType == 0x8011) {
-        return (SAccountPlayer*)creature;
+    if (creature->mType != 0x8011) {
+        HANG();
     }
-    HANG();
+    return (SAccountPlayer*)creature;
 }
 
 void SAccountPlayer::Nop89C() {
@@ -410,6 +717,6 @@ void* SAccountPlayer::V8C() {
     return m5B4;
 }
 
-u8 SAccountPlayer::V150() {
+bool SAccountPlayer::V150() {
     return m4EC != 0;
 }

@@ -726,8 +726,8 @@ direct calls (virtual calls not followed; "-" may just mean that).
 | 0x0121 | 2 | u16@0x2 | `fn_4_34F24` (SAccountPlayer.cpp) | MenuBondItem_Strategy (from CMyPlayer_2, TmiSpiral) |  | - |
 | 0x0122 | 2 | u16@0x2, u16@0x4 | `fn_4_35010` (SAccountPlayer.cpp) | MenuBondItem_Strategy |  | 0x0171 |
 | 0x0123 | 2 | s16@0x2, u16@0x4, u16@0x6, s32@0x8, u8[*(s32*)(p + 0x8)]@0xc | `fn_4_3506C` (SAccountPlayer.cpp) | StateCCPWaitTalk |  | 0x0171 |
-| 0x0124 | 2 | s8@0x2, u16[*(s8*)(p + 0x2)]@0x4, s32@0x18 | `Recv124__14SAccountPlayerFP7MsgList` (SAccountPlayer.cpp) | CMyPlayer_2 (from MenuShopBuyStrategy) |  | - |
-| 0x0125 | 2 | s8@0x2, u16[*(s8*)(p + 0x2)]@0x4, s32@0x18 | `Recv125__14SAccountPlayerFP7MsgList` (SAccountPlayer.cpp) | CMyPlayer_2 (from MenuShopSellStrategy) |  | - |
+| 0x0124 | 2 | s8@0x2, u16[*(s8*)(p + 0x2)]@0x4, s32@0x18 | `Recv124__14SAccountPlayerFPC7MsgList` (SAccountPlayer.cpp) | CMyPlayer_2 (from MenuShopBuyStrategy) |  | - |
+| 0x0125 | 2 | s8@0x2, u16[*(s8*)(p + 0x2)]@0x4, s32@0x18 | `Recv125__14SAccountPlayerFPC7MsgList` (SAccountPlayer.cpp) | CMyPlayer_2 (from MenuShopSellStrategy) |  | - |
 | 0x0126 | 2 | u8@0x2 | `Recv126__14SAccountPlayerFPC7MsgByte` (SAccountPlayer.cpp) | - |  | - |
 | 0x0127 | 2 | u8@0x2 | `Recv127__14SAccountPlayerFPC7MsgByte` (SAccountPlayer.cpp) | - |  | - |
 | 0x0128 | 2 | s32@0x4 | `Recv128__14SAccountPlayerFPC6MsgInt` (SAccountPlayer.cpp) | - |  | - |
