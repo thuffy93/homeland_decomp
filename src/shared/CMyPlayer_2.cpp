@@ -1265,12 +1265,13 @@ extern "C" Menu* fn_3_2E050(CMyPlayer* p) {
     return new MenuRing(MenuPoint(320, 240), p, (MenuStack*)p->mMenu, &sConnectLayout, 6, 1, MenuPoint(0, 0), "");
 }
 
-extern "C" void* fn_3_6BEB0(void* menu, CMyPlayer* p, void* stack); // a menu's constructor (placeholder)
+// MenuStatusMy's constructor (MenuStrategyStatusMy.cpp).
+extern "C" void* __ct__12MenuStatusMyFP9CCreatureP9MenuStack(void* menu, CMyPlayer* p, void* stack);
 
 Menu* CMyPlayer::V11C() {
     void* menu = fn_80013694(0x38);
     if (menu) {
-        menu = fn_3_6BEB0(menu, this, mMenu);
+        menu = __ct__12MenuStatusMyFP9CCreatureP9MenuStack(menu, this, mMenu);
     }
     return (Menu*)menu;
 }
