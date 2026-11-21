@@ -306,6 +306,8 @@ int HostA0258__Fi(int);
 #define SBC_A0258 HostA0258__Fi
 int HostA026C__Fi(int);
 #define SBC_A026C HostA026C__Fi
+void fn_4_13470(int);
+#define SBC_A03B8 fn_4_13470
 int HostA047C__Fi(void);
 #define SBC_A047C HostA047C__Fi
 int HostA049C__Fi(void);
@@ -602,6 +604,8 @@ void* fn_4_14024(int, int, int, const char*);
 #define SBC_C9030 fn_4_14024
 void* fn_4_140B4(u16, u16, void*);
 #define SBC_C9138 fn_4_140B4
+void fn_4_145F4(void);
+#define SBC_C9954 fn_4_145F4
 s8* PlayerFlagsC9BB4__Fv(void);
 #define SBC_C9BB4 PlayerFlagsC9BB4__Fv
 int Set__5SlotAFPv(void*, void*);
@@ -2420,110 +2424,110 @@ void SetZoneValue__Ff(f32);
 #define SBC_143C6C SetZoneValue__Ff
 void SetFlagB__Fi(int);
 #define SBC_143CA4 SetFlagB__Fi
-void* fn_4_D94A4(void);
-#define SBC_143D9C fn_4_D94A4
-void fn_4_D94A8(void*);
-#define SBC_143DC0 fn_4_D94A8
-int fn_4_D95B0(void);
-#define SBC_143EC8 fn_4_D95B0
-void fn_4_D95B4(int);
-#define SBC_143ED8 fn_4_D95B4
-int fn_4_D95B8(int);
-#define SBC_143EF8 fn_4_D95B8
-void fn_4_D963C(void);
-#define SBC_143F7C fn_4_D963C
-void fn_4_D9640(void);
-#define SBC_143F80 fn_4_D9640
-void fn_4_D9644(int);
-#define SBC_143F84 fn_4_D9644
-void fn_4_D9648(int);
-#define SBC_143FB8 fn_4_D9648
-void fn_4_D964C(void);
-#define SBC_143FD8 fn_4_D964C
-void fn_4_D9650(void);
-#define SBC_143FF8 fn_4_D9650
-int fn_4_D9654(void);
-#define SBC_144018 fn_4_D9654
-int fn_4_D9670(void);
-#define SBC_144034 fn_4_D9670
-int fn_4_D968C(void);
-#define SBC_144050 fn_4_D968C
-void fn_4_D96AC(void);
-#define SBC_144070 fn_4_D96AC
-void fn_4_D96B0(void);
-#define SBC_1440E8 fn_4_D96B0
-void fn_4_D96B4(void);
-#define SBC_144120 fn_4_D96B4
-void fn_4_D96B8(void);
-#define SBC_144140 fn_4_D96B8
-void fn_4_D96BC(void);
-#define SBC_144178 fn_4_D96BC
-int fn_4_D96C0(void);
-#define SBC_1441B0 fn_4_D96C0
-void fn_4_D96DC(void);
-#define SBC_1441CC fn_4_D96DC
-void fn_4_D96E0(void);
-#define SBC_144244 fn_4_D96E0
-void fn_4_D96E4(void);
-#define SBC_14427C fn_4_D96E4
-void fn_4_D96E8(void);
-#define SBC_14429C fn_4_D96E8
-void fn_4_D96EC(void);
-#define SBC_1442D4 fn_4_D96EC
-void fn_4_D96F0(void);
-#define SBC_14430C fn_4_D96F0
-void fn_4_D96F4(void);
-#define SBC_144344 fn_4_D96F4
-void fn_4_D96F8(void);
-#define SBC_144390 fn_4_D96F8
-void fn_4_D96FC(void);
-#define SBC_1443C0 fn_4_D96FC
-int fn_4_D9700(void);
-#define SBC_1443F0 fn_4_D9700
-void fn_4_D9714(int);
-#define SBC_1443F8 fn_4_D9714
-void fn_4_D974C(void);
-#define SBC_144430 fn_4_D974C
-void fn_4_D9770(int);
-#define SBC_144454 fn_4_D9770
-int fn_4_D9790(void);
-#define SBC_144474 fn_4_D9790
-int fn_4_D97A0(void);
-#define SBC_144484 fn_4_D97A0
-void fn_4_D97B0(int);
-#define SBC_144494 fn_4_D97B0
-int fn_4_D97C8(void);
-#define SBC_1444AC fn_4_D97C8
-void fn_4_D97EC(int);
-#define SBC_1444D0 fn_4_D97EC
-void fn_4_D97F0(int);
-#define SBC_1444D4 fn_4_D97F0
-int fn_4_D9824(void);
-#define SBC_144508 fn_4_D9824
-int fn_4_D9848(void);
-#define SBC_14452C fn_4_D9848
-int fn_4_D9858(void);
-#define SBC_14453C fn_4_D9858
-int fn_4_D9860(void);
-#define SBC_144544 fn_4_D9860
-void fn_4_D9870(int);
-#define SBC_144554 fn_4_D9870
-void fn_4_D9890(int);
-#define SBC_144574 fn_4_D9890
-void fn_4_D9894(void);
-#define SBC_144594 fn_4_D9894
-int fn_4_D9898(void);
-#define SBC_1445B4 fn_4_D9898
-void fn_4_D98B8(int);
-#define SBC_1445D4 fn_4_D98B8
-void* fn_4_D98E0(int);
-#define SBC_1445D8 fn_4_D98E0
-const char* fn_4_D9918(int);
-#define SBC_144610 fn_4_D9918
-const char* fn_4_D9968(int);
-#define SBC_144660 fn_4_D9968
-const char* fn_4_D99B4(int);
-#define SBC_1446AC fn_4_D99B4
+void* PlayerScript2__Fv(void);
+#define SBC_143D9C PlayerScript2__Fv
+void AccountPlayers__FP11ScriptValue(void*);
+#define SBC_143DC0 AccountPlayers__FP11ScriptValue
+int ModeSlot__Fv(void);
+#define SBC_143EC8 ModeSlot__Fv
+void SetModeSlot__Fi(int);
+#define SBC_143ED8 SetModeSlot__Fi
+int CardSlotUsed__Fi(int);
+#define SBC_143EF8 CardSlotUsed__Fi
+void Stub143F7C__Fv(void);
+#define SBC_143F7C Stub143F7C__Fv
+void Stub143F80__Fv(void);
+#define SBC_143F80 Stub143F80__Fv
+void CardSetup__Fi(int);
+#define SBC_143F84 CardSetup__Fi
+void CardReset__Fv(int);
+#define SBC_143FB8 CardReset__Fv
+void Call115AD4__Fv(void);
+#define SBC_143FD8 Call115AD4__Fv
+void Call115AF8__Fv(void);
+#define SBC_143FF8 Call115AF8__Fv
+int FlagDA9__Fv(void);
+#define SBC_144018 FlagDA9__Fv
+int FlagC660__Fv(void);
+#define SBC_144034 FlagC660__Fv
+int FlagC711__Fv(void);
+#define SBC_144050 FlagC711__Fv
+void OpenMenuC__Fv(void);
+#define SBC_144070 OpenMenuC__Fv
+void OpenMenuD__Fv(void);
+#define SBC_1440E8 OpenMenuD__Fv
+void CallA04BC__Fv(void);
+#define SBC_144120 CallA04BC__Fv
+void OpenMenu9__Fv(void);
+#define SBC_144140 OpenMenu9__Fv
+void OpenMenuA__Fv(void);
+#define SBC_144178 OpenMenuA__Fv
+int FlagDA8__Fv(void);
+#define SBC_1441B0 FlagDA8__Fv
+void OpenMenuE__Fv(void);
+#define SBC_1441CC OpenMenuE__Fv
+void OpenMenuF__Fv(void);
+#define SBC_144244 OpenMenuF__Fv
+void CallA053C__Fv(void);
+#define SBC_14427C CallA053C__Fv
+void OpenMenu11__Fv(void);
+#define SBC_14429C OpenMenu11__Fv
+void OpenMenu12__Fv(void);
+#define SBC_1442D4 OpenMenu12__Fv
+void OpenMenu13__Fv(void);
+#define SBC_14430C OpenMenu13__Fv
+void OpenMenuB__Fv(void);
+#define SBC_144344 OpenMenuB__Fv
+void Menu91068__Fv(void);
+#define SBC_144390 Menu91068__Fv
+void Menu910B4__Fv(void);
+#define SBC_1443C0 Menu910B4__Fv
+int CanUseMenu__Fv(void);
+#define SBC_1443F0 CanUseMenu__Fv
+void SetOption__Fi(int);
+#define SBC_1443F8 SetOption__Fi
+void SetOption2__Fv(void);
+#define SBC_144430 SetOption2__Fv
+void SetValueDF8__Fi(int);
+#define SBC_144454 SetValueDF8__Fi
+int ValueDF8__Fv(void);
+#define SBC_144474 ValueDF8__Fv
+int ValueDF9__Fv(void);
+#define SBC_144484 ValueDF9__Fv
+void SetValueDF9__Fi(int);
+#define SBC_144494 SetValueDF9__Fi
+int ValueDF8Full__Fv(void);
+#define SBC_1444AC ValueDF8Full__Fv
+void Stub1444D0__Fv(int);
+#define SBC_1444D0 Stub1444D0__Fv
+void CallA03B8__Fi(int);
+#define SBC_1444D4 CallA03B8__Fi
+int Query6E70__Fv(void);
+#define SBC_144508 Query6E70__Fv
+int ByteC848__Fv(void);
+#define SBC_14452C ByteC848__Fv
+int Is14453C__Fv(void);
+#define SBC_14453C Is14453C__Fv
+int ByteDCC__Fv(void);
+#define SBC_144544 ByteDCC__Fv
+void Call5FE0__Fv(int);
+#define SBC_144554 Call5FE0__Fv
+void Call6A80__Fv(int);
+#define SBC_144574 Call6A80__Fv
+void DoReboot__Fv(void);
+#define SBC_144594 DoReboot__Fv
+int CallC9954__Fv(void);
+#define SBC_1445B4 CallC9954__Fv
+void Call6E40__Fi(int);
+#define SBC_1445D4 Call6E40__Fi
+void* FindPlayerScript__Fi(int);
+#define SBC_1445D8 FindPlayerScript__Fi
+const char* Name12__Fi(int);
+#define SBC_144610 Name12__Fi
+const char* Name16__FUl(int);
+#define SBC_144660 Name16__FUl
+const char* GodName__Fi(int);
+#define SBC_1446AC GodName__Fi
 void WrapA__FPv(void);
 #define SBC_1447D4 WrapA__FPv
 void WrapNop__Fv(void);
@@ -3299,6 +3303,8 @@ int HostA0258__Fi(int);
 #define SBC_A0258 HostA0258__Fi
 int HostA026C__Fi(int);
 #define SBC_A026C HostA026C__Fi
+void fn_2_A03B8(int);
+#define SBC_A03B8 fn_2_A03B8
 int HostA047C__Fi(void);
 #define SBC_A047C HostA047C__Fi
 int HostA049C__Fi(void);
@@ -3595,6 +3601,8 @@ void* fn_2_C9030(int, int, int, const char*);
 #define SBC_C9030 fn_2_C9030
 void* fn_2_C9138(u16, u16, void*);
 #define SBC_C9138 fn_2_C9138
+void fn_2_C9954(void);
+#define SBC_C9954 fn_2_C9954
 s8* PlayerFlagsC9BB4__Fv(void);
 #define SBC_C9BB4 PlayerFlagsC9BB4__Fv
 int Set__5SlotAFPv(void*, void*);
@@ -5413,110 +5421,110 @@ void SetZoneValue__Ff(f32);
 #define SBC_143C6C SetZoneValue__Ff
 void SetFlagB__Fi(int);
 #define SBC_143CA4 SetFlagB__Fi
-void* fn_2_143D9C(void);
-#define SBC_143D9C fn_2_143D9C
-void fn_2_143DC0(void*);
-#define SBC_143DC0 fn_2_143DC0
-int fn_2_143EC8(void);
-#define SBC_143EC8 fn_2_143EC8
-void fn_2_143ED8(int);
-#define SBC_143ED8 fn_2_143ED8
-int fn_2_143EF8(int);
-#define SBC_143EF8 fn_2_143EF8
-void fn_2_143F7C(void);
-#define SBC_143F7C fn_2_143F7C
-void fn_2_143F80(void);
-#define SBC_143F80 fn_2_143F80
-void fn_2_143F84(int);
-#define SBC_143F84 fn_2_143F84
-void fn_2_143FB8(int);
-#define SBC_143FB8 fn_2_143FB8
-void fn_2_143FD8(void);
-#define SBC_143FD8 fn_2_143FD8
-void fn_2_143FF8(void);
-#define SBC_143FF8 fn_2_143FF8
-int fn_2_144018(void);
-#define SBC_144018 fn_2_144018
-int fn_2_144034(void);
-#define SBC_144034 fn_2_144034
-int fn_2_144050(void);
-#define SBC_144050 fn_2_144050
-void fn_2_144070(void);
-#define SBC_144070 fn_2_144070
-void fn_2_1440E8(void);
-#define SBC_1440E8 fn_2_1440E8
-void fn_2_144120(void);
-#define SBC_144120 fn_2_144120
-void fn_2_144140(void);
-#define SBC_144140 fn_2_144140
-void fn_2_144178(void);
-#define SBC_144178 fn_2_144178
-int fn_2_1441B0(void);
-#define SBC_1441B0 fn_2_1441B0
-void fn_2_1441CC(void);
-#define SBC_1441CC fn_2_1441CC
-void fn_2_144244(void);
-#define SBC_144244 fn_2_144244
-void fn_2_14427C(void);
-#define SBC_14427C fn_2_14427C
-void fn_2_14429C(void);
-#define SBC_14429C fn_2_14429C
-void fn_2_1442D4(void);
-#define SBC_1442D4 fn_2_1442D4
-void fn_2_14430C(void);
-#define SBC_14430C fn_2_14430C
-void fn_2_144344(void);
-#define SBC_144344 fn_2_144344
-void fn_2_144390(void);
-#define SBC_144390 fn_2_144390
-void fn_2_1443C0(void);
-#define SBC_1443C0 fn_2_1443C0
-int fn_2_1443F0(void);
-#define SBC_1443F0 fn_2_1443F0
-void fn_2_1443F8(int);
-#define SBC_1443F8 fn_2_1443F8
-void fn_2_144430(void);
-#define SBC_144430 fn_2_144430
-void fn_2_144454(int);
-#define SBC_144454 fn_2_144454
-int fn_2_144474(void);
-#define SBC_144474 fn_2_144474
-int fn_2_144484(void);
-#define SBC_144484 fn_2_144484
-void fn_2_144494(int);
-#define SBC_144494 fn_2_144494
-int fn_2_1444AC(void);
-#define SBC_1444AC fn_2_1444AC
-void fn_2_1444D0(int);
-#define SBC_1444D0 fn_2_1444D0
-void fn_2_1444D4(int);
-#define SBC_1444D4 fn_2_1444D4
-int fn_2_144508(void);
-#define SBC_144508 fn_2_144508
-int fn_2_14452C(void);
-#define SBC_14452C fn_2_14452C
-int fn_2_14453C(void);
-#define SBC_14453C fn_2_14453C
-int fn_2_144544(void);
-#define SBC_144544 fn_2_144544
-void fn_2_144554(int);
-#define SBC_144554 fn_2_144554
-void fn_2_144574(int);
-#define SBC_144574 fn_2_144574
-void fn_2_144594(void);
-#define SBC_144594 fn_2_144594
-int fn_2_1445B4(void);
-#define SBC_1445B4 fn_2_1445B4
-void fn_2_1445D4(int);
-#define SBC_1445D4 fn_2_1445D4
-void* fn_2_1445D8(int);
-#define SBC_1445D8 fn_2_1445D8
-const char* fn_2_144610(int);
-#define SBC_144610 fn_2_144610
-const char* fn_2_144660(int);
-#define SBC_144660 fn_2_144660
-const char* fn_2_1446AC(int);
-#define SBC_1446AC fn_2_1446AC
+void* PlayerScript2__Fv(void);
+#define SBC_143D9C PlayerScript2__Fv
+void AccountPlayers__FP11ScriptValue(void*);
+#define SBC_143DC0 AccountPlayers__FP11ScriptValue
+int ModeSlot__Fv(void);
+#define SBC_143EC8 ModeSlot__Fv
+void SetModeSlot__Fi(int);
+#define SBC_143ED8 SetModeSlot__Fi
+int CardSlotUsed__Fi(int);
+#define SBC_143EF8 CardSlotUsed__Fi
+void Stub143F7C__Fv(void);
+#define SBC_143F7C Stub143F7C__Fv
+void Stub143F80__Fv(void);
+#define SBC_143F80 Stub143F80__Fv
+void CardSetup__Fi(int);
+#define SBC_143F84 CardSetup__Fi
+void CardReset__Fv(int);
+#define SBC_143FB8 CardReset__Fv
+void Call115AD4__Fv(void);
+#define SBC_143FD8 Call115AD4__Fv
+void Call115AF8__Fv(void);
+#define SBC_143FF8 Call115AF8__Fv
+int FlagDA9__Fv(void);
+#define SBC_144018 FlagDA9__Fv
+int FlagC660__Fv(void);
+#define SBC_144034 FlagC660__Fv
+int FlagC711__Fv(void);
+#define SBC_144050 FlagC711__Fv
+void OpenMenuC__Fv(void);
+#define SBC_144070 OpenMenuC__Fv
+void OpenMenuD__Fv(void);
+#define SBC_1440E8 OpenMenuD__Fv
+void CallA04BC__Fv(void);
+#define SBC_144120 CallA04BC__Fv
+void OpenMenu9__Fv(void);
+#define SBC_144140 OpenMenu9__Fv
+void OpenMenuA__Fv(void);
+#define SBC_144178 OpenMenuA__Fv
+int FlagDA8__Fv(void);
+#define SBC_1441B0 FlagDA8__Fv
+void OpenMenuE__Fv(void);
+#define SBC_1441CC OpenMenuE__Fv
+void OpenMenuF__Fv(void);
+#define SBC_144244 OpenMenuF__Fv
+void CallA053C__Fv(void);
+#define SBC_14427C CallA053C__Fv
+void OpenMenu11__Fv(void);
+#define SBC_14429C OpenMenu11__Fv
+void OpenMenu12__Fv(void);
+#define SBC_1442D4 OpenMenu12__Fv
+void OpenMenu13__Fv(void);
+#define SBC_14430C OpenMenu13__Fv
+void OpenMenuB__Fv(void);
+#define SBC_144344 OpenMenuB__Fv
+void Menu91068__Fv(void);
+#define SBC_144390 Menu91068__Fv
+void Menu910B4__Fv(void);
+#define SBC_1443C0 Menu910B4__Fv
+int CanUseMenu__Fv(void);
+#define SBC_1443F0 CanUseMenu__Fv
+void SetOption__Fi(int);
+#define SBC_1443F8 SetOption__Fi
+void SetOption2__Fv(void);
+#define SBC_144430 SetOption2__Fv
+void SetValueDF8__Fi(int);
+#define SBC_144454 SetValueDF8__Fi
+int ValueDF8__Fv(void);
+#define SBC_144474 ValueDF8__Fv
+int ValueDF9__Fv(void);
+#define SBC_144484 ValueDF9__Fv
+void SetValueDF9__Fi(int);
+#define SBC_144494 SetValueDF9__Fi
+int ValueDF8Full__Fv(void);
+#define SBC_1444AC ValueDF8Full__Fv
+void Stub1444D0__Fv(int);
+#define SBC_1444D0 Stub1444D0__Fv
+void CallA03B8__Fi(int);
+#define SBC_1444D4 CallA03B8__Fi
+int Query6E70__Fv(void);
+#define SBC_144508 Query6E70__Fv
+int ByteC848__Fv(void);
+#define SBC_14452C ByteC848__Fv
+int Is14453C__Fv(void);
+#define SBC_14453C Is14453C__Fv
+int ByteDCC__Fv(void);
+#define SBC_144544 ByteDCC__Fv
+void Call5FE0__Fv(int);
+#define SBC_144554 Call5FE0__Fv
+void Call6A80__Fv(int);
+#define SBC_144574 Call6A80__Fv
+void DoReboot__Fv(void);
+#define SBC_144594 DoReboot__Fv
+int CallC9954__Fv(void);
+#define SBC_1445B4 CallC9954__Fv
+void Call6E40__Fi(int);
+#define SBC_1445D4 Call6E40__Fi
+void* FindPlayerScript__Fi(int);
+#define SBC_1445D8 FindPlayerScript__Fi
+const char* Name12__Fi(int);
+#define SBC_144610 Name12__Fi
+const char* Name16__FUl(int);
+#define SBC_144660 Name16__FUl
+const char* GodName__Fi(int);
+#define SBC_1446AC GodName__Fi
 void WrapA__FPv(void);
 #define SBC_1447D4 WrapA__FPv
 void WrapNop__Fv(void);
