@@ -48,3 +48,5 @@ rest are built, and only functions matching 100% in at least one module are
 kept (and renamed in both symbols.txt files). wrapdrive.py includes the file
 and skips its functions. m2c is a git clone at `build/m2c` (or `$M2C`); its
 pycparser comes from `build/permuter-venv` (or `$M2C_PYTHON`).
+
+- `posrename.py <module> <unit> <start> <end>`: after hand-writing a unit, renames its functions in one module by position to the names our object has (works when the twins have different function counts). Rebuild the object first.
