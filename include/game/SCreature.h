@@ -910,7 +910,7 @@ public:
     virtual void OnRevive(int a);  // slot 0xD4 (placeholder)
     // A damage phenomenon for an attack (placeholder).
     virtual class PhenomenonDamage* MakeAttack(s16 power, int a, int flags, int b); // slot 0xD8
-    virtual void VDC();
+    virtual u8 CanEscape(); // slot 0xDC (placeholder)
     virtual u8 VE0(Vec2* to); // slot 0xE0: walks to a point if it can (placeholder)
     virtual void OnWatchedEscaped(SCreature* who); // slot 0xE4 (placeholder)
     virtual int Watch(SCreature* target); // slot 0xE8: onFindEnemy (placeholder)

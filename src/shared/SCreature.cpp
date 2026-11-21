@@ -1600,6 +1600,25 @@ void SCreature::LeaveZone() {
     EndHpZero();
 }
 
+// Applies a phenomenon to this creature (by: its source).
+void SCreature::Receive(Phenomenon* p, PhenomenonResult* out, SCreature* by) {
+    p->mTarget = this;
+    p->mSource = by;
+    if (GetStatus()->mState == 0x10 || GetStatus()->mState == 0x12) {
+        if (p->GetId() != 0x31 && p->GetId() != 0x23) {
+            GiftPrepare(this);
+        }
+    }
+    if (mState40 != 1 || p->V14()) {
+        p->Apply(out);
+    } else {
+        p->ApplyAgain(out);
+    }
+    if (p->GetId() != 0x14 && m165) {
+        EndActing(true);
+    }
+}
+
 void SCreature::ReceiveTechnique(SCreature* by, int technique, Phenomenon* p, PhenomenonResult* out) {
     p->mSource = by;
     p->mTarget = this;
@@ -1635,6 +1654,28 @@ void SCreature::EndPhenomenon() {
         delete mPhenomenon;
         mPhenomenon = 0;
     }
+}
+
+// A point 14 down to 6 units away in a direction that the creature can walk
+// to.
+u8 SCreature::FindEscapePos(Angle* dir, Vec2* out) {
+    if (!CanEscape()) {
+        return 0;
+    }
+    u8 found = 0;
+    for (f32 d = 14.0f; d >= 6.0f; d -= 2.0f) {
+        Vec2 p;
+        p.x = mPos.x;
+        p.y = mPos.y;
+        fn_800088D0(&p, &dir->value, d);
+        if (VE0(&p)) {
+            found = 1;
+            out->x = p.x;
+            out->y = p.y;
+            break;
+        }
+    }
+    return found;
 }
 
 u8 SCreature::VE0(Vec2* to) {
