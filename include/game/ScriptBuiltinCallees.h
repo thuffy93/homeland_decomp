@@ -930,10 +930,10 @@ int StartList__FP5SZoneiiiss(int, int, int, int, int, int);
 #define SBC_108AFC StartList__FP5SZoneiiiss
 void CommitList__Fv(void);
 #define SBC_108C1C CommitList__Fv
-int AddToList__FP9SCreaturePvsPCfPCff(int, int, int, f32*, f32*, f32);
-#define SBC_108F14 AddToList__FP9SCreaturePvsPCfPCff
-int AddToListHere__FP9SCreaturesf(void*, int, int*, f32);
-#define SBC_109004 AddToListHere__FP9SCreaturesf
+int AddToList__FP9SCreaturePvUsPCfPCff(int, int, int, f32*, f32*, f32);
+#define SBC_108F14 AddToList__FP9SCreaturePvUsPCfPCff
+int AddToListHere__FP9SCreatureUsf(void*, int, int*, f32);
+#define SBC_109004 AddToListHere__FP9SCreatureUsf
 void AddToListAt__FP9SCreaturePCfPCf(void*, void*, f32*);
 #define SBC_109084 AddToListAt__FP9SCreaturePCfPCf
 int ZoneOf__FP9SCreature(void*);
@@ -970,10 +970,10 @@ int fn_4_62FE4(void*);
 #define SBC_10BF10 fn_4_62FE4
 int fn_4_63024(int*);
 #define SBC_10BF50 fn_4_63024
-u32 fn_4_63050(int*, void*, int*);
+u32 fn_4_63050(int*, void*);
 #define SBC_10BF7C fn_4_63050
-int Init__12PoolEntry10CFPvPvsfPCfPCf(void*, void*, void*, s16, f32, f32*, f32*);
-#define SBC_10C160 Init__12PoolEntry10CFPvPvsfPCfPCf
+int Init__12PoolEntry10CFPvPvUsfPCfPCf(void*, void*, void*, s16, f32, f32*, f32*);
+#define SBC_10C160 Init__12PoolEntry10CFPvPvUsfPCfPCf
 int fn_4_63350(int*, int);
 #define SBC_10C27C fn_4_63350
 int fn_4_63380(void*);
@@ -4103,10 +4103,10 @@ int StartList__FP5SZoneiiiss(int, int, int, int, int, int);
 #define SBC_108AFC StartList__FP5SZoneiiiss
 void CommitList__Fv(void);
 #define SBC_108C1C CommitList__Fv
-int AddToList__FP9SCreaturePvsPCfPCff(int, int, int, f32*, f32*, f32);
-#define SBC_108F14 AddToList__FP9SCreaturePvsPCfPCff
-int AddToListHere__FP9SCreaturesf(void*, int, int*, f32);
-#define SBC_109004 AddToListHere__FP9SCreaturesf
+int AddToList__FP9SCreaturePvUsPCfPCff(int, int, int, f32*, f32*, f32);
+#define SBC_108F14 AddToList__FP9SCreaturePvUsPCfPCff
+int AddToListHere__FP9SCreatureUsf(void*, int, int*, f32);
+#define SBC_109004 AddToListHere__FP9SCreatureUsf
 void AddToListAt__FP9SCreaturePCfPCf(void*, void*, f32*);
 #define SBC_109084 AddToListAt__FP9SCreaturePCfPCf
 int ZoneOf__FP9SCreature(void*);
@@ -4143,10 +4143,10 @@ int fn_2_10BF10(void*);
 #define SBC_10BF10 fn_2_10BF10
 int fn_2_10BF50(int*);
 #define SBC_10BF50 fn_2_10BF50
-u32 fn_2_10BF7C(int*, void*, int*);
+u32 fn_2_10BF7C(int*, void*);
 #define SBC_10BF7C fn_2_10BF7C
-int Init__12PoolEntry10CFPvPvsfPCfPCf(void*, void*, void*, s16, f32, f32*, f32*);
-#define SBC_10C160 Init__12PoolEntry10CFPvPvsfPCfPCf
+int Init__12PoolEntry10CFPvPvUsfPCfPCf(void*, void*, void*, s16, f32, f32*, f32*);
+#define SBC_10C160 Init__12PoolEntry10CFPvPvUsfPCfPCf
 int fn_2_10C27C(int*, int);
 #define SBC_10C27C fn_2_10C27C
 int fn_2_10C2AC(void*);

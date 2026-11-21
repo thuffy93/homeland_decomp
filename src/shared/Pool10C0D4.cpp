@@ -16,7 +16,7 @@ void PoolFree10C(void* p) {
 
 struct PoolEntry10C {
     void SetUser(void* user);
-    void Init(void* a, void* b, s16 kind, f32 scale, const f32* pos, const f32* angle);
+    void Init(void* a, void* b, u16 kind, f32 scale, const f32* pos, const f32* angle);
 
     /* 0x00 */ void* mA;
     /* 0x04 */ void* mB;
@@ -34,7 +34,7 @@ void PoolEntry10C::SetUser(void* user) {
     mUser = user;
 }
 
-void PoolEntry10C::Init(void* a, void* b, s16 kind, f32 scale, const f32* pos, const f32* angle) {
+void PoolEntry10C::Init(void* a, void* b, u16 kind, f32 scale, const f32* pos, const f32* angle) {
     mA = a;
     mB = b;
     mKind = kind;

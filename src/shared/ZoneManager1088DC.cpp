@@ -135,6 +135,9 @@ public:
 // The base keeps the ids; their vtables are in other units.
 class ZoneMoveBase {
 public:
+    u16 mIds[PLAYER_MAX];
+    int mCount;
+
     ZoneMoveBase() { mCount = 0; }
     virtual ~ZoneMoveBase();
 
@@ -151,9 +154,6 @@ public:
             mIds[mCount++] = id;
         }
     }
-
-    u16 mIds[PLAYER_MAX];
-    int mCount;
 };
 class SZoneCollectInfo : public ZoneMoveBase {
 public:
@@ -229,7 +229,7 @@ public:
 
 // An object list's node in the node pool (Pool10C0D4.cpp).
 struct PoolEntry10C {
-    void Init(void* object, void* b, s16 c, f32 d, const f32* pos, const f32* dir);
+    void Init(void* object, void* b, u16 c, f32 d, const f32* pos, const f32* dir);
 };
 f32 GetDirAngle(s8 dir);
 
@@ -391,8 +391,8 @@ void CommitList() {
 }
 
 // Adds an object to the list being built.
-void AddToList(SCreature* c, void* b, s16 v, const f32* pos, const f32* dir, f32 f) {
-    if (SBC_10BF7C((int*)&sNodePool, c, 0)) {
+void AddToList(SCreature* c, void* b, u16 v, const f32* pos, const f32* dir, f32 f) {
+    if (SBC_10BF7C((int*)&sNodePool, c)) {
         HANG();
     }
     void* user;
@@ -401,11 +401,11 @@ void AddToList(SCreature* c, void* b, s16 v, const f32* pos, const f32* dir, f32
     if (sList->m32 != 0) {
         e->Init(c, b, v, f, pos, dir);
     } else {
-        e->Init(c, 0, -1, 0.0f, (f32*)((u8*)c + 0x28), (f32*)((u8*)c + 0x50));
+        e->Init(c, 0, 0xFFFF, 0.0f, (f32*)((u8*)c + 0x28), (f32*)((u8*)c + 0x50));
     }
 }
 
-void AddToListHere(SCreature* c, s16 v, f32 f) {
+void AddToListHere(SCreature* c, u16 v, f32 f) {
     f32 angle = GetDirAngle(0);
     f32 pos[2];
     pos[0] = 0.0f;
@@ -414,7 +414,7 @@ void AddToListHere(SCreature* c, s16 v, f32 f) {
 }
 
 void AddToListAt(SCreature* c, const f32* pos, const f32* dir) {
-    AddToList(c, 0, -1, pos, dir, 0.0f);
+    AddToList(c, 0, 0xFFFF, pos, dir, 0.0f);
 }
 
 // The map a creature is in or moving to.
