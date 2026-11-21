@@ -16,6 +16,25 @@ static u32 sGreen = 0x67CC67FF;
 static u8 sUnkC = 1;
 static f64 sUnk10 = 3.0;
 static f64 sUnk18 = 0.5;
+#ifdef MODULE_SERVER
+// Three unreferenced member-function pointers (MWCC's {this delta, vtable
+// index -1 = not virtual, function}) that the server's SZone, SAccountPlayer,
+// mpsGameObject, GodCmiRingChase and unk_0AE828 all define right after the
+// common statics: file statics of a shared server header (a state machine's
+// default states: fn_4_B4C is an empty member in ModeReset.inc's unit,
+// fn_4_F0EF0 a state runner in mtStreamOutputBuffer). Raw words until that
+// header is written.
+extern "C" void fn_4_B4C();
+extern "C" void fn_4_F0EF0();
+struct ServerPtmf {
+    s32 mDelta;
+    s32 mVIndex;
+    void (*mFunc)();
+};
+static ServerPtmf sServerState0 = {0, -1, fn_4_B4C};
+static ServerPtmf sServerState1 = {0, -1, fn_4_B4C};
+static ServerPtmf sServerState2 = {0, -1, fn_4_F0EF0};
+#endif
 
 // A script value (as in RandomScript145948.cpp).
 struct ScriptValue {
