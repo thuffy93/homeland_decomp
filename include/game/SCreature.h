@@ -656,6 +656,7 @@ public:
     void NopA8558();                          // fn_2_A8558 (empty; placeholder)
     void TickB08A8();                         // fn_2_B08A8 (placeholder)
     void TickB0B14();                         // fn_2_B0B14 (placeholder)
+    void WriteChain(class mpsStream* stream, u32 max); // fn_2_ACFD0 (SPlayer saves; placeholder)
     void SetFlag21x40();                      // fn_2_AFD9C (message 0x1CE)
     void SetFocused(u8 on, u8 b);             // fn_2_B1478 (message 0x1AF)
     void EventSetPlayer(int unused, SCreature* player); // fn_2_B1BA4
@@ -924,7 +925,7 @@ public:
     // Before a technique of this creature is applied to target (placeholder).
     virtual void OnTechniqueTarget(SCreature* target); // slot 0x138
     virtual void EnterZone(SZone* zone, const Vec2& pos); // slot 0x13C
-    virtual void V140();
+    virtual void OnAsk(SCreature* asker); // slot 0x140: another creature talks to it (placeholder)
     virtual u8 V144(void* thread, int a); // slot 0x144: a script started (placeholder)
     virtual void V148(); // slot 0x148: an event ended (placeholder)
     virtual void V14C(); // slot 0x14C: an event ended (placeholder)

@@ -17,6 +17,8 @@
 
 #include "game/TargetFilter.h"
 
+#include "game/main/mpsStream.h"
+
 extern "C" {
 void* fn_8001983C(void* array, u16 id);                  // a net object by ID (main.dol)
 void fn_8001B72C(s8* dst, const char* src, u32 size);    // bounded string copy (main.dol)
@@ -60,8 +62,17 @@ public:
     virtual void Act(SCreature* owner);
 };
 
+struct ScriptRef;
+
+int ScriptObjStop(ScriptObj* obj);
+
 class StateSCreatureEvent : public ActionStateSCreature {
 public:
+    StateSCreatureEvent(SCreature* owner, ScriptRef* ref, int arg);
+    ScriptObj* GetScript();
+    u8 Join(ScriptObj* obj, SCreature* who);
+    void Attach(SCreature* partner);
+    int& mArg18() { return *(int*)((u8*)this + 0x18); }
     void Cancel();
     void Leave(SCreature* who);
     void OpenQueue();
@@ -1775,6 +1786,44 @@ void SCreature::NotifyAllies(s8 count, SCreature** allies, ActionKind* kind) {
     }
 }
 
+// Walks a creature's hands chain (main.dol-side helper; as in
+// CControllablePlayer.cpp).
+struct CreatureRef2 {
+    void Refresh();
+    CCreature* mCreature;
+};
+
+// A one-pointer holder (SlotPairs.cpp).
+struct SlotB : public CreatureRef2 {
+    void Set(void* p);
+    void* Get();
+};
+
+// Saves the positions and facings of the chain from this creature (at most
+// max of them).
+void SCreature::WriteChain(mpsStream* stream, u32 max) {
+    SlotB slot;
+    CreatureRef2 it;
+    it.mCreature = (CCreature*)this;
+    u32 n = 0;
+    while (it.mCreature) {
+        it.Refresh();
+        n++;
+    }
+    u32 count = max;
+    if (n < max) {
+        count = n;
+    }
+    stream->WriteU32(count);
+    slot.Set(this);
+    for (u32 i = 0; i < count; i++) {
+        SCreature* c = (SCreature*)slot.Get();
+        stream->WriteVec2(&c->mPos.x);
+        stream->WriteF32(&c->mFacing);
+        slot.Refresh();
+    }
+}
+
 void SCreature::SetNoWarp(s16 time, void (*done)(SCreature*)) {
     if (mNoWarp > 0) {
         CreatureEventBegin(this, 1);
@@ -2579,6 +2628,66 @@ void SCreature::Run2(s8* p) {
     }
 }
 
+extern s8* const gTextAskBusy;  // alone 0x5EE08 (unk_115184.cpp; placeholder)
+extern s8* const gTextAskBusy2; // alone 0x5EE0C (placeholder)
+
+// Another creature talks to this one: runs the script's onAsk (or
+// onAskInvisible) as an event of both.
+void SCreature::OnAsk(SCreature* asker) {
+    if (CreatureEventId(asker) >= 10) {
+        return;
+    }
+    if (CreatureEventId(this) > 10) {
+        return;
+    }
+    if (CreatureEventId(this) == 10 && CreatureEvent(this)->mArg18() != 1) {
+        return;
+    }
+    if (mHp <= 0) {
+        return;
+    }
+    if (CanGuard()) {
+        return;
+    }
+    if (mParams.mStatus[2] == 4) {
+        Run2(gTextAskBusy);
+        return;
+    }
+    if (mParams.mStatus[6] == 10) {
+        Run2(gTextAskBusy2);
+        return;
+    }
+    ScriptValue arg = ScriptValue::Make(ScriptRawOf(asker->ScriptSelf()));
+    void* thread;
+    if (asker->mParams.mStatus[3] == 5) {
+        thread = StartOwnScript("onAskInvisible", 1, &arg);
+    } else {
+        thread = StartOwnScript("onAsk", 1, &arg);
+    }
+    if (!thread) {
+        return;
+    }
+    if (CreatureEventId(this) < 10) {
+        BindEvent(thread, asker);
+        return;
+    }
+    if (!CreatureEvent(this)->Join((ScriptObj*)thread, asker)) {
+        ScriptObjStop((ScriptObj*)thread);
+        return;
+    }
+    asker->V144(thread, 10);
+    CreatureEvent(asker)->Attach(this);
+    HostSendEscaped((SPlayer*)asker);
+    u16 id = mId;
+    u16 askerId = asker->mId;
+    if (BeginHostMsg(0x240)) {
+        HostWriteU16(askerId);
+        HostWriteU16(id);
+        HostWriteS8(1);
+        EndHostMsg();
+    }
+}
+
 void SCreature::ListenWord(SCreature* speaker, int word) {
     if (mHp > 0) {
         void* str = ScriptWordNew((u8*)mZone + ZONE_INSTANCES, word);
@@ -2634,6 +2743,37 @@ void SCreature::OnHearHandbell(SCreature* other) {
     }
     ScriptValue arg = ScriptValue::Make(ScriptRawOf(self));
     CallMethod("onHearHandbell", 1, (int)&arg);
+}
+
+// A script wants to run an event on this creature with a priority; a
+// running event with the same or a higher priority keeps going.
+u8 SCreature::V144(void* thread, int priority) {
+    OnEscaped();
+    if (GetStatus()->mState == 0x10 || GetStatus()->mState == 0x12) {
+        GiftPrepare(this);
+    } else if (priority == 1 || priority == 100000) {
+        GiftPrepare(this);
+    }
+    if (ActionId(this) == 2) {
+        StateSCreatureEvent* event = CreatureEvent(this);
+        ScriptObj* cur = event->GetScript();
+        if (event->mArg() >= priority) {
+            if (thread && cur != thread) {
+                ScriptObjStop((ScriptObj*)thread);
+            }
+            return 0;
+        }
+        event->m14() = 1;
+        if (cur && cur != thread) {
+            ScriptObjStop(cur);
+        }
+    }
+    if (m165) {
+        EndActing(true);
+    }
+    CreatureEventBegin(this, 1);
+    SetAction(new (this) StateSCreatureEvent(this, (ScriptRef*)thread, priority));
+    return 1;
 }
 
 void SCreature::V148() {
