@@ -12,6 +12,7 @@
 #include "types.h"
 #include "game/common.h"
 #include "game/TeamPool.h"
+#include "game/SCreature.h"
 #include "game/ScriptBuiltinCallees.h"
 
 // main.dol: reads size bytes from a stream (declared through its alone
@@ -23,11 +24,9 @@ extern "C" void SBC_8001878C(class mpsStream* s, void* dst, int size);
 #ifdef MODULE_SERVER
 #define PLAYER_MAX 0x23
 #define ZONE_ID 0x104   // CCreature: the zone it is in
-#define ZONE_STATE 0x510
 #else
 #define PLAYER_MAX 0x12
 #define ZONE_ID 0xC0
-#define ZONE_STATE 0x4D0
 #endif
 
 struct Camera;
@@ -113,13 +112,6 @@ struct UniqueList {
     int mCount;
 };
 
-class SZone {
-public:
-    ScriptObj* CallScript(const char* name, int count, ScriptValue* args, int mode);
-
-    u8 unk0[ZONE_STATE];
-    int mState; // 3: the capture is running
-};
 
 struct RandomName {
     char mText[0xC];
@@ -496,7 +488,7 @@ void CaptureDone() {
 }
 
 void CallCaptureSub(SZone* zone) {
-    if (zone->mState == 3) {
+    if (zone->mState == SZone::kStateRunning) {
         zone->CallScript("onJailbreakCaptureSub", 0, 0, 2);
     }
 }

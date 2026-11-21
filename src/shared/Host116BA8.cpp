@@ -11,18 +11,25 @@
 #include "game/HostRodata.h"
 #include "game/common.h"
 #include "game/TeamPool.h"
-#define SBD_DECLARE
+#include "game/SCreature.h"
 #include "game/ScriptBuiltinCallees.h"
+
+// main.dol callees and data, declared through their alone addresses so
+// renames follow.
+extern "C" {
+int SBC_80018A94(int stream, s16 v);
+int SBC_80018A64(void* stream, s8 v);
+int SBC_80018B8C(void* stream, void* data, u32 size);
+int SBC_8001A938(int* random, int lo, int hi);
+}
+extern int SBD_4ACB8;
+extern int gNetObjects;
 
 
 #ifdef MODULE_SERVER
 #define PLAYER_MAX 0x23
-#define ZONE_ID 0x104
-#define ZONE_STATE 0x510
 #else
 #define PLAYER_MAX 0x12
-#define ZONE_ID 0xC0
-#define ZONE_STATE 0x4D0
 #endif
 
 // A list position handed to the script builtins (TeamScript144AD0.cpp).
@@ -83,10 +90,6 @@ struct TeamPlayer {
     int m4EC;
 };
 
-class SCreature {
-public:
-    void Halt(int a, int b);
-};
 
 struct Random;
 extern Random lbl_801ACAA4; // the game's random generator (main.dol)
@@ -720,13 +723,9 @@ struct ScriptValue {
     void Make(int raw);
 };
 
-class SZone {
-public:
-    ScriptObj* CallScript(const char* name, int count, ScriptValue* args, int mode);
-};
 
 static inline int ZoneId(SZone* zone) {
-    return *(int*)((u8*)zone + ZONE_ID);
+    return zone->MapId();
 }
 
 // A team occupies a zone (-1: a random team present there other than the
@@ -771,7 +770,7 @@ void ZoneOccupied(void* who, int team) {
     c.v = TeamMembersOf(TeamCall1174EC(ZoneId(zone)));
     for (; !(c.s.mTeam->mFirst + c.s.mTeam->mCount <= c.s.mIndex); c.s.mIndex++) {
         SZone* z = (SZone*)SBC_1017EC((void*)MemberIdOf(&c));
-        if (z != 0 && z != zone && *(int*)((u8*)z + ZONE_STATE) == 3) {
+        if (z != 0 && z != zone && z->mState == SZone::kStateRunning) {
             ScriptValue args2[1];
             args2[0].mRaw = -1;
             ScriptValue w;
