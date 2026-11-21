@@ -734,7 +734,7 @@ public:
     virtual int* GetCharge(); // slot 0x3C: the weapon charge (placeholder)
     virtual void V40();
     virtual CreatureWeapon* GetWeapon(); // slot 0x44
-    virtual void V48();
+    virtual const u16* V48(); // slot 0x48: the equipped item IDs (placeholder)
     virtual int V4C();
     virtual struct SCreatureStatus* GetStatus(); // slot 0x50
     // Finds a way around obstacles (placeholder; CCreature::V54).
