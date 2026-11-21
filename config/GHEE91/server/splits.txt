@@ -2441,14 +2441,14 @@ server/GodStateDetailView.cpp:
 	.text       start:0x0009A750 end:0x0009C27C
 	.ctors      start:0x00000594 end:0x00000598
 	.rodata     start:0x00029EB0 end:0x00029F10
-	.data       start:0x00011230 end:0x00011288
+	.data       start:0x00011230 end:0x00011340
 	.bss        start:0x0005A258 end:0x0005A2C0
 
 server/GodChargeSheet.cpp:
 	.text       start:0x0009C27C end:0x0009C410
 	.ctors      start:0x00000598 end:0x0000059C
 	.rodata     start:0x00029F10 end:0x00029F18
-	.data       start:0x00011288 end:0x00011398
+	.data       start:0x00011340 end:0x00011398
 	.bss        start:0x0005A2C0 end:0x00061658
 
 server/GodCmiRingChase.cpp:
