@@ -2397,6 +2397,35 @@ void SCreature::SetHeadingTo(int a) {
     m114 = a;
 }
 
+// Places the creature at pos facing *(f32*)facing and tells the clients.
+void SCreature::SetHeading(Vec2* pos, int facing) {
+    GiftPrepare(this);
+    OnEscaped();
+    mPos = *pos;
+    ResetTrail();
+    if (!(mFlags23 & 0x10)) {
+        mFacing = *(f32*)facing;
+    }
+    mZone->Touch();
+    Angle angle = *(Angle*)&mFacing;
+#ifdef MODULE_SERVER
+    u16 id = mId;
+    f32 x = mPos.x;
+    f32 y = mPos.y;
+#else
+    f32 x = mPos.x;
+    f32 y = mPos.y;
+    u16 id = mId;
+#endif
+    if (BeginHostMsg(0x1A3)) {
+        HostWriteU16(id);
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(angle.value);
+        EndHostMsg();
+    }
+}
+
 void SCreature::PlaceAt(const Vec2* pos, int a) {
     Vec2 p;
     Vec2 found;
