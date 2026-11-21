@@ -865,27 +865,24 @@ void MoveAll(int map, int a, int b, u16 g) {
 }
 
 #ifdef MODULE_SERVER
-// Where the god zone sends its players (server only).
-struct GodExit {
-    s16 mMap;
-    u16 mTarget;
-    u8 unk4[0x50];
-};
-extern "C" {
+// Where the god zone sends its players (server only; SZonePointLoc.cpp).
+struct ZoneEntry {
+    ZoneEntry();
 
-void fn_4_64654(GodExit* out);
-void fn_4_5866C(GodExit* exit);
-}
+    s16 mMap;
+    u16 mPoint;
+    char mName[0x50];
+};
+extern "C" void fn_4_5866C(ZoneEntry* exit);
 
 void LeaveGodZone() {
     SZone* zone = (SZone*)SBC_1017EC((void*)0x102);
     if (zone != 0) {
         if (SBC_C9954() > 0) {
-            GodExit exit;
-            fn_4_64654(&exit);
+            ZoneEntry exit;
             fn_4_5866C(&exit);
             SBC_101B6C(exit.mMap, 1);
-            MoveAll(exit.mMap, 0, 0, exit.mTarget);
+            MoveAll(exit.mMap, 0, 0, exit.mPoint);
         }
         zone->SetFlag538();
     }
