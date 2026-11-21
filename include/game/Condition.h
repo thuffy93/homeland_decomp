@@ -9,21 +9,21 @@
 // client's CCondition and the host's SCondition derive from it. Placeholder
 // names.
 //
-// The data is in a non-polymorphic base so that the vtable pointer lands
+// The data is declared before the virtuals, so the vtable pointer lands
 // after it (+0x28), as in the original.
-struct ConditionData {
+
+#define CONDITION_NONE 0x21
+#define CONDITION_COUNT 0x1B
+
+class Condition {
+public:
     /* 0x00 */ u8 mSlots[0x11];  // the condition in each slot (0x21: none)
     /* 0x11 */ u8 unk11;
     /* 0x12 */ u16 mLetters[8];  // the sealed letters (Shift-JIS; 0: free)
     /* 0x22 */ s8 mParams[3];    // the STR, AGI and INT changes (slots 8-10)
     /* 0x25 */ u8 unk25[3];
-};
+    /* 0x28 */ // vtable
 
-#define CONDITION_NONE 0x21
-#define CONDITION_COUNT 0x1B
-
-class Condition : public ConditionData {
-public:
     Condition() { Reset(); }
 
     void Reset();                                   // fn_3_10BF8
