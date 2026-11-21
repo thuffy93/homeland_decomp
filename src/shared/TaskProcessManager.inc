@@ -1,7 +1,7 @@
 // Per-frame update (process) task list. Shared by all four RELs; each
 // src/<module>/<class>.cpp includes this file.
 #include "game/TaskManager.h"
-#if defined(MODULE_CLIENT)
+#if defined(MODULE_CLIENT) || defined(MODULE_ALONE)
 #include "game/CCreature.h" // AppearanceCCreature::UpdateAll
 #endif
 
@@ -34,7 +34,6 @@ static TaskEntry sEntries[TASK_COUNT] = {
 };
 #elif defined(MODULE_ALONE)
 extern "C" {
-void fn_2_256C4(void);
 void fn_2_2A1CC(void);
 void fn_2_32B34(void);
 void fn_2_34950(void);
@@ -70,7 +69,7 @@ static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_800154E4, NULL, 0xC8, 2},
     {(void*)fn_8000A1A8, NULL, 0xD2, 2},
     {(void*)fn_800375F4, NULL, 0xDC, 2},
-    {(void*)fn_2_256C4, NULL, 0xE6, 2},
+    {(void*)AppearanceCCreature::UpdateAll, NULL, 0xE6, 2},
     {(void*)fn_800376C0, NULL, 0xEB, 2},
     {(void*)fn_80030AB0, NULL, 0xEF, 2},
     {(void*)fn_8002CBE4, NULL, 0xF0, 2},

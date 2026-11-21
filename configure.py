@@ -1208,7 +1208,7 @@ config.libs += [
             Object(NonMatching, "alone/unk_0223B8.cpp"),
             Object(Matching, "alone/MenuFrameScrollView.cpp", source="shared/MenuFrameScrollView.cpp"),
             Object(Matching, "alone/MenuJintoriMemberStrategy.cpp", source="shared/MenuJintoriMemberStrategy.cpp"),
-            Object(NonMatching, "alone/AppearanceCCreature.cpp"),
+            Object(NonMatching, "alone/AppearanceCCreature.cpp", source="shared/AppearanceCCreature.cpp"),
             Object(NonMatching, "alone/unk_02809C.cpp"),
             Object(NonMatching, "alone/unk_028180.cpp"),
             Object(NonMatching, "alone/AppearanceCPlayer.cpp", source="shared/AppearanceCPlayer.cpp"),

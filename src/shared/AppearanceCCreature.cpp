@@ -7,6 +7,9 @@
 // constructors, IsState4C, ResetAll, UpdateIdle, StoreArenaA/B, SyncModel,
 // JointPosition, GetJoint, StartAnim, V18. Further (~90%): PoseOffset,
 // HeadPosition, ScaledSize, and BlockPool's Free and Alloc.
+#ifdef MODULE_ALONE
+#include "alone/AppearanceCCreature.h"
+#endif
 #include "game/CCreature.h"
 #include "game/BitArray.h"
 #include "game/Effect.h"
@@ -1372,6 +1375,13 @@ void AppearanceCCreature::V18() {
     mBC5A = left > 0 ? left : 0;
 }
 
+#ifdef MODULE_ALONE
+// In alone these CCreature defaults live here (client: CAbio_3.cpp).
+u8 CCreature::V78() {
+    return mHolding != 0xFFFF;
+}
+#endif
+
 u8 AppearanceCCreature::IsCreatureKind() {
     switch (fn_3_85440(mKind)) {
     case 0x10:
@@ -1495,6 +1505,12 @@ void AppearanceCCreature::UpdateBind(u8 force) {
         }
     }
 }
+
+#ifdef MODULE_ALONE
+u8 CCreature::V74() {
+    return mHeldBy != 0xFFFF;
+}
+#endif
 
 void AppearanceCCreature::SetEffect(u32 effect, s16 frames) {
     if (mMode == 2) {
