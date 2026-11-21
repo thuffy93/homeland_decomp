@@ -1592,6 +1592,44 @@ void PlaceFollower(ListNode10C* node, SZone* zone) {
 extern f32 DIR_ANGLE_STEP;
 extern s8 gZonesActive;
 
+SCreature* WorldAccountPlayer(void* c);
+
+// Runs a kind-4 list at once for its one node: the object leaves its old
+// zone and enters the new one, with every message sent right away.
+void RunListNow(List10C* list, ListNode10C* node) {
+    SCreature* c;
+    c = WorldAccountPlayer(node->mObject);
+    u16 id = IdOf(c);
+    SZone* from = (SZone*)list->UseA();
+    if (from != 0) {
+        c->JoinList(sList);
+        from->Touch();
+        SendListKind(0x2CB, 0, 1, &id);
+        ((u8*)c)[0x48] |= 1;
+        c->LeaveList(list);
+        from->LeaveHero(c);
+        from->RemoveCreature(c);
+        from->Touch();
+        SendListGone(1, &id);
+    }
+    SZone* to = (SZone*)list->UseB();
+    if (to == 0) {
+        HANG();
+    }
+    SBC_10315C(to, c, &node->mPos);
+    if (!C_KEEPS_ANGLE(c)) {
+        C_ANGLE(c) = node->mAngle;
+    }
+    to->Touch();
+    c->V90(0);
+    c->EnterList(list);
+    to->Touch();
+    SendListKind(0x2CD, 0, 1, &id);
+    ((u8*)c)[0x48] &= ~1;
+    SendListGoneAs(0x2CE, 1, &id);
+    c->ListDone();
+}
+
 // Places a companion beside its owner (one of three slots around it).
 void PlaceBeside(ListNode10C* node, ListNode10C* lead, SZone* zone) {
     SCreature* c = node->mObject;

@@ -275,30 +275,6 @@ extern int gWorldId;
 #endif
 #define SBD_57BA4 gWorldId
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_536B0;
-#endif
-#define SBD_57E40 lbl_4_bss_536B0
-#ifdef SBD_DECLARE
-extern int lbl_4_bss_536BC;
-#endif
-#define SBD_57E4C lbl_4_bss_536BC
-#ifdef SBD_DECLARE
-extern int lbl_4_bss_53710;
-#endif
-#define SBD_57EA0 lbl_4_bss_53710
-#ifdef SBD_DECLARE
-extern int lbl_4_bss_53734;
-#endif
-#define SBD_57EC4 lbl_4_bss_53734
-#ifdef SBD_DECLARE
-extern int lbl_4_bss_5374C;
-#endif
-#define SBD_57EDC lbl_4_bss_5374C
-#ifdef SBD_DECLARE
-extern int lbl_4_bss_53760;
-#endif
-#define SBD_57EF0 lbl_4_bss_53760
-#ifdef SBD_DECLARE
 extern int lbl_4_bss_53890;
 #endif
 #define SBD_58020 lbl_4_bss_53890
@@ -986,8 +962,8 @@ int FlagZone__FP5SZone(void*);
 #define SBC_10A474 FlagZone__FP5SZone
 int PlaceNode__FP11ListNode10C(void*);
 #define SBC_10B214 PlaceNode__FP11ListNode10C
-void fn_4_62910(void*, void*);
-#define SBC_10B788 fn_4_62910
+void RunListNow__FP7List10CP11ListNode10C(void*, void*);
+#define SBC_10B788 RunListNow__FP7List10CP11ListNode10C
 int HoldListMap__FP7List10C(void*);
 #define SBC_10BA0C HoldListMap__FP7List10C
 int fn_4_62FE4(void*);
@@ -3472,30 +3448,6 @@ extern int gWorldId;
 #endif
 #define SBD_57BA4 gWorldId
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_57E40;
-#endif
-#define SBD_57E40 lbl_2_bss_57E40
-#ifdef SBD_DECLARE
-extern int lbl_2_bss_57E4C;
-#endif
-#define SBD_57E4C lbl_2_bss_57E4C
-#ifdef SBD_DECLARE
-extern int lbl_2_bss_57EA0;
-#endif
-#define SBD_57EA0 lbl_2_bss_57EA0
-#ifdef SBD_DECLARE
-extern int lbl_2_bss_57EC4;
-#endif
-#define SBD_57EC4 lbl_2_bss_57EC4
-#ifdef SBD_DECLARE
-extern int lbl_2_bss_57EDC;
-#endif
-#define SBD_57EDC lbl_2_bss_57EDC
-#ifdef SBD_DECLARE
-extern int lbl_2_bss_57EF0;
-#endif
-#define SBD_57EF0 lbl_2_bss_57EF0
-#ifdef SBD_DECLARE
 extern int lbl_2_bss_58020;
 #endif
 #define SBD_58020 lbl_2_bss_58020
@@ -4183,8 +4135,8 @@ int FlagZone__FP5SZone(void*);
 #define SBC_10A474 FlagZone__FP5SZone
 int PlaceNode__FP11ListNode10C(void*);
 #define SBC_10B214 PlaceNode__FP11ListNode10C
-void fn_2_10B788(void*, void*);
-#define SBC_10B788 fn_2_10B788
+void RunListNow__FP7List10CP11ListNode10C(void*, void*);
+#define SBC_10B788 RunListNow__FP7List10CP11ListNode10C
 int HoldListMap__FP7List10C(void*);
 #define SBC_10BA0C HoldListMap__FP7List10C
 int fn_2_10BF10(void*);
