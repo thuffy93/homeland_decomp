@@ -14,6 +14,7 @@
 #include "game/main/CellArray.h"
 #include "game/main/SerLoader.h"
 #include "game/SCreature.h"
+#include "game/Camera.h"
 
 #define HANG() while (true) {}
 
@@ -42,15 +43,6 @@ public:
     }
 
     /* 0x14 */ u8* mData;
-};
-
-// The zone's map (SZone+0xC4); its loaders read one file each.
-class ZoneMapData {
-public:
-    void LoadFile3(SerLoader* loader, int a);
-    void LoadFile4(SerLoader* loader, int a);
-    void LoadFile5(SerLoader* loader, int a);
-    void LoadFile6(SerLoader* loader, int a);
 };
 
 // A zone's files in main.dol's table (0x1C bytes each).
@@ -142,11 +134,11 @@ static u16 sLoaded;
 static u16 sTotal;
 static SZone* sZone;
 
-static void (ZoneMapData::*sFileLoaders[4])(SerLoader*, int) = {
-    &ZoneMapData::LoadFile3,
-    &ZoneMapData::LoadFile4,
-    &ZoneMapData::LoadFile5,
-    &ZoneMapData::LoadFile6,
+static void (CameraField::*sFileLoaders[4])(SerLoader*, int) = {
+    &CameraField::LoadFile3,
+    &CameraField::LoadFile4,
+    &CameraField::LoadFile5,
+    &CameraField::LoadFile6,
 };
 
 void FileLoaded();
@@ -343,7 +335,7 @@ void OnZoneFile1(int a, int b, void* data) {
 
 void OnZoneFile(int a, int b, void* data) {
     SerLoaderLinear loader(data, fn_80023394());
-    ZoneMapData* map = (ZoneMapData*)((u8*)sZone + 0xC4 + ZONE_MAP_DELTA);
+    CameraField* map = (CameraField*)((u8*)sZone + 0xC4 + ZONE_MAP_DELTA);
     (map->*sFileLoaders[sLoaded - 3])(&loader, 3);
     fn_80018378(data);
     FileLoaded();

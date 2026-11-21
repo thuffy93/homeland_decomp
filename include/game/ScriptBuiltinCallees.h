@@ -122,22 +122,22 @@ int DropFramesAtLeast30__Fi(int);
 #define SBC_139BC DropFramesAtLeast30__Fi
 u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
-int fn_4_FBB4(void*, void*, f32);
-#define SBC_14A84 fn_4_FBB4
-int fn_4_11500(void*, int, void*);
-#define SBC_16C9C fn_4_11500
-u8 fn_4_11584(u16, f32*);
-#define SBC_16D20 fn_4_11584
-void fn_4_115FC(void*, int, Vec2*, Vec2*);
-#define SBC_16D98 fn_4_115FC
-u8 fn_4_116A0(u16, f32*, int*);
-#define SBC_16E3C fn_4_116A0
+int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
+#define SBC_14A84 GroundY__11CameraFieldFPC4Vec3f
+int RouteNodeKind__FP11CameraFieldiPUs(void*, int, void*);
+#define SBC_16C9C RouteNodeKind__FP11CameraFieldiPUs
+u8 RoutePoint__FP11CameraFieldUsP4Vec2(u16, f32*);
+#define SBC_16D20 RoutePoint__FP11CameraFieldUsP4Vec2
+void RouteMarkerLine__FP11CameraFieldUsP4Vec2P4Vec2(void*, int, Vec2*, Vec2*);
+#define SBC_16D98 RouteMarkerLine__FP11CameraFieldUsP4Vec2P4Vec2
+u8 RouteSpot__FP11CameraFieldUsP4Vec2Pf(u16, f32*, int*);
+#define SBC_16E3C RouteSpot__FP11CameraFieldUsP4Vec2Pf
 u8 FieldMark__FP11CameraFieldiP4Vec2(int, u16, int*);
 #define SBC_17AD0 FieldMark__FP11CameraFieldiP4Vec2
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
-u8 fn_4_129E0(int, u16, int*);
-#define SBC_18240 fn_4_129E0
+u8 RouteRandomPoint__FP11CameraFieldiP4Vec2(int, u16, int*);
+#define SBC_18240 RouteRandomPoint__FP11CameraFieldiP4Vec2
 int Writer__10mpsMessageFv(void*);
 #define SBC_1B184 Writer__10mpsMessageFv
 int Finish__10mpsMessageFv(void*);
@@ -3277,20 +3277,20 @@ u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
 #define SBC_14A84 GroundY__11CameraFieldFPC4Vec3f
-int fn_2_16C9C(void*, int, void*);
-#define SBC_16C9C fn_2_16C9C
-u8 fn_2_16D20(u16, f32*);
-#define SBC_16D20 fn_2_16D20
-void fn_2_16D98(void*, int, Vec2*, Vec2*);
-#define SBC_16D98 fn_2_16D98
-u8 fn_2_16E3C(u16, f32*, int*);
-#define SBC_16E3C fn_2_16E3C
+int RouteNodeKind__FP11CameraFieldiPUs(void*, int, void*);
+#define SBC_16C9C RouteNodeKind__FP11CameraFieldiPUs
+u8 RoutePoint__FP11CameraFieldUsP4Vec2(u16, f32*);
+#define SBC_16D20 RoutePoint__FP11CameraFieldUsP4Vec2
+void RouteMarkerLine__FP11CameraFieldUsP4Vec2P4Vec2(void*, int, Vec2*, Vec2*);
+#define SBC_16D98 RouteMarkerLine__FP11CameraFieldUsP4Vec2P4Vec2
+u8 RouteSpot__FP11CameraFieldUsP4Vec2Pf(u16, f32*, int*);
+#define SBC_16E3C RouteSpot__FP11CameraFieldUsP4Vec2Pf
 u8 FieldMark__FP11CameraFieldiP4Vec2(int, u16, int*);
 #define SBC_17AD0 FieldMark__FP11CameraFieldiP4Vec2
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
-u8 fn_2_18240(int, u16, int*);
-#define SBC_18240 fn_2_18240
+u8 RouteRandomPoint__FP11CameraFieldiP4Vec2(int, u16, int*);
+#define SBC_18240 RouteRandomPoint__FP11CameraFieldiP4Vec2
 int fn_2_1B184(void*);
 #define SBC_1B184 fn_2_1B184
 int fn_2_1B198(void*);

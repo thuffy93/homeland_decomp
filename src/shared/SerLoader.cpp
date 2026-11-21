@@ -1,0 +1,1950 @@
+// The zone map (alone/server/client SerLoader.cpp; Camera.h's CameraField):
+// a zone's objects, the following camera, the ground mesh (cells of
+// triangles on the x/z plane) and the walls, loaded from the zone's files
+// by the LoadFile methods, and the ground and wall queries the creatures
+// use. Names are placeholders.
+// NONMATCHING: the original also emits SerLoader's weak destructor (and so
+// its vtable, .data) before LoadFile3, and pools all of .rodata (a table of
+// heap sizes first, then the float literals and the flag words) behind one
+// base; register allocation in FieldBlocked, LoadFile6, IsBlocked and the
+// area pickers; FieldDirOffset keeps 2.0f * 0.0625f unfolded.
+#include "types.h"
+#include "game/common.h"
+#include "game/Camera.h"
+#include "game/Random.h"
+#include "game/Angle.h"
+extern "C" double sin(double x);
+extern "C" double cos(double x);
+#include "game/main/SerLoader.h"
+#include "game/main/TFHFCurve.h"
+#include "game/main/TFHSubstNode.h"
+
+#define HANG() while (true) {}
+
+bool InTriangleXZ(const Vec3* p, const Vec3* a, const Vec3* b, const Vec3* c);
+f32 PlaneHeight(const Vec3* pos, const Vec3* a, const Vec3* b, const Vec3* c);
+
+extern "C" {
+void* fn_800182A8(int heap, u32 size); // heap alloc
+TFHModelSubstance* fn_80036FB8(u32 id, void* block, u32 size, int a); // loads a model
+int fn_80037130(TFHModelSubstance* model);
+void fn_800370C8(TFHModelSubstance* model); // frees a model
+void fn_80037360(void* anim);               // frees an animation
+void fn_80036DA8(u32 key);
+void fn_8002EAC8(int texture);
+void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y) from a Vec2
+}
+
+// The following camera's model release (unk_0172C4.cpp).
+#if defined(MODULE_ALONE)
+extern "C" void fn_2_18950(CameraFollow* f);
+#define FollowFree fn_2_18950
+#elif defined(MODULE_CLIENT)
+extern "C" void fn_3_17424(CameraFollow* f);
+#define FollowFree fn_3_17424
+#endif
+
+// Names the other units call these by.
+#if defined(MODULE_ALONE)
+#define FieldCellAttr fn_2_14900
+#define FieldGround fn_2_14984
+#elif defined(MODULE_CLIENT)
+#define FieldCellAttr fn_3_13FC4
+#define FieldGround fn_3_14048
+#else
+#define FieldCellAttr fn_4_FA30
+#define FieldGround fn_4_FAB4
+#endif
+
+#ifdef MODULE_CLIENT
+#define FieldMark fn_3_16A18
+extern "C" u8 FieldMark(CameraField* f, int node, Vec2* pos);
+#define FieldBlocked fn_3_139D4
+extern "C" u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius);
+#endif
+
+#if defined(MODULE_ALONE)
+#define FieldHideObject fn_2_162B8
+#define FieldShowObject fn_2_1641C
+#elif defined(MODULE_CLIENT)
+#define FieldHideObject fn_3_15764
+#define FieldShowObject fn_3_158C8
+#else
+#define FieldHideObject fn_4_10C6C
+#define FieldShowObject fn_4_10DD0
+#endif
+
+#if defined(MODULE_ALONE)
+#define RouteNodeAt fn_2_17B68
+#elif defined(MODULE_CLIENT)
+#define RouteNodeAt fn_3_16AB0
+#endif
+extern "C" u16 RouteNodeAt(CameraField* f, const Vec2* pos);
+
+#if defined(MODULE_ALONE)
+#define RouteWalk fn_2_16ECC
+#define RouteFirstGate fn_2_16F78
+#define RouteNextGate fn_2_16FB4
+#elif defined(MODULE_CLIENT)
+#define RouteWalk fn_3_162E8
+#define RouteFirstGate fn_3_16394
+#define RouteNextGate fn_3_163D0
+#else
+#define RouteWalk fn_4_11730
+#define RouteFirstGate fn_4_117DC
+#define RouteNextGate fn_4_11818
+#endif
+struct RouteGates;
+
+extern "C" {
+void RouteWalk(CameraField* f, const Vec2* pos, s8 dir, RouteGates* gates, f32 radius, f32 speed);
+u16 RouteFirstGate(CameraField* f, const Vec2* from, const Vec2* to, s8 dir, f32* t, RouteGates* gates, f32 radius,
+                   f32 speed);
+u16 RouteNextGate(CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8 dir, f32* t, RouteGates* gates,
+                  f32 radius, f32 speed);
+void FieldHideObject(CameraField* f, u16 i);
+void FieldShowObject(CameraField* f, u16 i, u8 setTime, int time);
+u8 FieldCellAttr(CameraField* field, const Vec2* pos, s16* cache);
+f32 FieldGround(CameraField* field, const Vec3* pos, s16* cache, int* cell);
+}
+
+CameraField::CameraField() {
+    mLoaded = 0;
+    mCellCount = 0;
+    mVerts = 0;
+    mCells = 0;
+    mEdges = 0;
+    mMeshSize = 0;
+    mHead.mObjectCount = 0;
+    mObjects = 0;
+    m10C = 0;
+    mModels[0] = 0;
+    mModels[1] = 0;
+    mModels[2] = 0;
+    mModels[3] = 0;
+    mWallCount = 0;
+    mWallSize = 0;
+    mWalls = 0;
+    mPointCount = 0;
+    mMarkerCount = 0;
+    mAreaCount = 0;
+    mSpotCount = 0;
+    mLinkCount = 0;
+    mPoints = 0;
+    mMarkers = 0;
+    mAreas = 0;
+    mSpots = 0;
+    mLinks = 0;
+    mLinkOf = 0;
+    mNodes = 0;
+    mRouteSize = 0;
+}
+
+CameraField::~CameraField() {
+}
+
+#ifndef MODULE_SERVER
+// Loads the sky models (alone and client).
+void FieldLoadSky(CameraField* f);
+void FollowSetup(CameraField* f, f32 hour);
+void FollowSetup2(CameraField* f);
+
+static inline u8* NodeOf(TFHModelSubstance* m, u32 i) {
+    return (u8*)m->GetNode(i);
+}
+
+void FieldLoadSky(CameraField* f) {
+    f->mModels[0] = fn_80036FB8(0x70000005, 0, 0, 5);
+    if (f->mModels[0] == 0) {
+        HANG();
+    }
+    fn_80037130(f->mModels[0]);
+    FollowSetup(f, 0.0f);
+    f->mModels[1] = fn_80036FB8(0x70000006, 0, 0, 5);
+    if (f->mModels[1] == 0) {
+        HANG();
+    }
+    fn_80037130(f->mModels[1]);
+    NodeOf(f->mModels[0], 2)[0x10] = 1;
+    NodeOf(f->mModels[1], 1)[0x10] = 1;
+    f->mModels[2] = fn_80036FB8(0x70000005, 0, 0, 5);
+    if (f->mModels[2] == 0) {
+        HANG();
+    }
+    fn_80037130(f->mModels[2]);
+    FollowSetup2(f);
+    f->mModels[3] = fn_80036FB8(0x70000006, 0, 0, 5);
+    if (f->mModels[3] == 0) {
+        HANG();
+    }
+    fn_80037130(f->mModels[3]);
+    NodeOf(f->mModels[2], 2)[0x10] = 2;
+    NodeOf(f->mModels[3], 1)[0x10] = 2;
+}
+
+void FieldFreeTextures() {
+    fn_8002EAC8(0xE);
+    fn_8002EAC8(0xF);
+}
+#endif
+
+void CameraField::Release() {
+    mLoaded = 0;
+    if (mVertCount != 0) {
+        for (u32 i = 0; i < mCellCount; i++) {
+            if (mCells != 0) {
+                FieldCell* c = &mCells[i];
+                if (c->mTriCount != 0) {
+                    fn_80018378(c->mTris);
+                    mCells[i].mTris = 0;
+                    fn_80018378(mCells[i].mAttrs);
+                    mCells[i].mAttrs = 0;
+                    mCells[i].mTriCount = 0;
+                }
+            }
+        }
+        mCellCount = 0;
+        if (mEdges != 0) {
+            fn_80018378(mEdges);
+        }
+        mEdges = 0;
+        if (mCells != 0) {
+            fn_80018378(mCells);
+            mCells = 0;
+        }
+        if (mVerts != 0) {
+            fn_80018378(mVerts);
+            mVerts = 0;
+        }
+    }
+    mVertCount = 0;
+    if (mObjects != 0) {
+        for (u32 i = 0; i < mHead.mObjectCount; i++) {
+            if (mObjects[i].mModel != 0) {
+                fn_800370C8(mObjects[i].mModel);
+                mObjects[i].mModel = 0;
+            }
+            if (mObjects[i].mAnim != 0) {
+                fn_80037360(mObjects[i].mAnim);
+                mObjects[i].mAnim = 0;
+            }
+        }
+        for (u32 i = 0; i < mHead.mObjectCount; i++) {
+            if (mObjects[i].mModelId != 0xFFFFFFFF) {
+                fn_80036DA8(mObjects[i].mModelId);
+            }
+            if (mObjects[i].mAnimId != 0xFFFFFFFF) {
+                fn_80036DA8(mObjects[i].mAnimId);
+            }
+        }
+        fn_80018378(mObjects);
+        mObjects = 0;
+    }
+    mHead.mObjectCount = 0;
+    if (mModels[0] != 0) {
+        fn_800370C8(mModels[0]);
+        mModels[0] = 0;
+    }
+    if (mModels[1] != 0) {
+        fn_800370C8(mModels[1]);
+        mModels[1] = 0;
+    }
+    if (mModels[2] != 0) {
+        fn_800370C8(mModels[2]);
+        mModels[2] = 0;
+    }
+    if (mModels[3] != 0) {
+        fn_800370C8(mModels[3]);
+        mModels[3] = 0;
+    }
+    mModels[0] = 0;
+    mModels[1] = 0;
+    mModels[2] = 0;
+    mModels[3] = 0;
+#ifndef MODULE_SERVER
+    FollowFree(&mHead.mFollow);
+#endif
+    if (mWalls != 0) {
+        for (u32 i = 0; i < mWallCount; i++) {
+            fn_80018378(mWalls[i].mVerts);
+            mWalls[i].mVerts = 0;
+            fn_80018378(mWalls[i].mTris);
+            mWalls[i].mTris = 0;
+        }
+        mWallCount = 0;
+        fn_80018378(mWalls);
+        mWalls = 0;
+    }
+    if (mPointCount != 0) {
+        fn_80018378(mPoints);
+        mPoints = 0;
+        mPointCount = 0;
+    }
+    if (mMarkerCount != 0) {
+        fn_80018378(mMarkers);
+        mMarkers = 0;
+        mMarkerCount = 0;
+    }
+    if (mAreaCount != 0) {
+        for (int i = 0; i < mAreaCount; i++) {
+            fn_80018378(mAreas[i].mVerts);
+            mAreas[i].mVerts = 0;
+            fn_80018378(mAreas[i].mTris);
+            mAreas[i].mTris = 0;
+        }
+        fn_80018378(mAreas);
+        mAreas = 0;
+        mAreaCount = 0;
+    }
+    if (mSpotCount != 0) {
+        fn_80018378(mSpots);
+        mSpots = 0;
+        mSpotCount = 0;
+    }
+    if (mLinkCount != 0) {
+        fn_80018378(mLinks);
+        fn_80018378(mLinkOf);
+        mLinks = 0;
+        mLinkOf = 0;
+        mLinkCount = 0;
+    }
+    if (mNodes != 0) {
+        fn_80018378(mNodes);
+        mNodes = 0;
+    }
+}
+
+// Moves a triangle to the front of a four-entry cache of the last hits.
+void FieldCachePush(s16 tri, s16* cache) {
+    for (int i = 1; i < 4; i++) {
+        if (tri == cache[i]) {
+            cache[i] = cache[0];
+            cache[0] = tri;
+            return;
+        }
+    }
+    for (int i = 1; i < 4; i++) {
+        cache[i - 1] = cache[i];
+    }
+    cache[0] = tri;
+}
+
+static inline f32 DirComp(int d, f32 scale, f32 step) {
+    f32 v = scale * step * (f32)(d - 16);
+    if (v < 0.0f) {
+        v = -v;
+    }
+    return v - 1.0f;
+}
+
+// A direction's (0..31) unit offsets.
+void FieldDirOffset(s16 dir, f32* x, f32* z) {
+    if (dir > 0x20) {
+        HANG();
+    }
+    *x = DirComp(dir, 2.0f, 0.0625f);
+    int d = dir + 0x18;
+    if (d >= 0x20) {
+        d -= 0x20;
+    }
+    *z = DirComp(d, 2.0f, 0.0625f);
+}
+
+u8 FieldTriAttr(const u8* attrs, s16 tri);
+
+static inline f32 Min3(f32 a, f32 b, f32 c) {
+    f32 m = a < b ? a : b;
+    return m < c ? m : c;
+}
+
+static inline f32 Max3(f32 a, f32 b, f32 c) {
+    f32 m = a > b ? a : b;
+    return m > c ? m : c;
+}
+
+// Whether a circle (pos, radius; tested at count points around it: 1-4, or
+// 32) stands on walkable ground clear of the walls.
+u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius) {
+    int cell;
+    f32 dz, dx;
+    Vec3 v[3];
+    Vec3 pts[32];
+    if ((s8)count > 0x20) {
+        HANG();
+    }
+    Vec3 c = *pos;
+    pts[0] = c;
+    pts[0].x = c.x + radius;
+    pts[1] = c;
+    pts[1].z = c.z + radius;
+    pts[2] = c;
+    pts[2].x = c.x - radius;
+    pts[3] = c;
+    pts[3].z = c.z - radius;
+    if ((s8)count == 0x20) {
+        for (int i = 0; i < (s8)count; i++) {
+            FieldDirOffset(i, &dx, &dz);
+            pts[i] = c;
+            pts[i].x += dx * radius;
+            pts[i].z += dz * radius;
+        }
+    }
+    cell = 0;
+    FieldGround(field, pos, cache, &cell);
+    if (cache[0] == -1) {
+        return 0;
+    }
+    if (FieldTriAttr(field->mCells[cell].mAttrs, cache[0]) == 0x10) {
+        return 0;
+    }
+    if (radius != 0.0f) {
+        FieldCell* cells = field->mCells;
+        for (int i = 0; i < (s8)count; i++) {
+            FieldGround(field, &pts[i], cache, &cell);
+            if (cache[0] == -1) {
+                return 0;
+            }
+            if (FieldTriAttr(cells[cell].mAttrs, cache[0]) == 0x10) {
+                return 0;
+            }
+        }
+    }
+    FieldWall* walls = field->mWalls;
+    if (walls == 0) {
+        return 1;
+    }
+    f32 minZ = pos->z - radius;
+    FieldObject* objs = field->mObjects;
+    f32 minX = pos->x - radius;
+    u32 objCount = field->mHead.mObjectCount;
+    f32 maxZ = pos->z + radius;
+    u32 wallCount = field->mWallCount;
+    f32 maxX = pos->x + radius;
+    for (u32 i = 0; i < wallCount; i++) {
+        FieldWall* w = &walls[i];
+        u16 o = w->mObject;
+        if (objs == 0) {
+            HANG();
+        }
+        if (o >= objCount) {
+            HANG();
+        }
+        if (!objs[o].HasWalls()) {
+            continue;
+        }
+        if (maxZ < w->mMinZ || minZ > w->mMaxZ || maxX < w->mMinX || minX > w->mMaxX) {
+            continue;
+        }
+        v[0].y = 0.0f;
+        v[1].y = 0.0f;
+        v[2].y = 0.0f;
+        for (int t = 0; t < w->mTriCount; t++) {
+            Vec2* verts = w->mVerts;
+            u16* tri = &w->mTris[t * 3];
+            v[0].x = verts[tri[0]].x;
+            v[0].z = verts[tri[0]].y;
+            v[1].x = verts[tri[1]].x;
+            v[1].z = verts[tri[1]].y;
+            v[2].x = verts[tri[2]].x;
+            v[2].z = verts[tri[2]].y;
+            if (maxZ < Min3(v[0].z, v[1].z, v[2].z)) {
+                continue;
+            }
+            if (minZ > Max3(v[0].z, v[1].z, v[2].z)) {
+                continue;
+            }
+            if (maxX < Min3(v[0].x, v[1].x, v[2].x)) {
+                continue;
+            }
+            if (minX > Max3(v[0].x, v[1].x, v[2].x)) {
+                continue;
+            }
+            if (InTriangleXZ(pos, &v[0], &v[1], &v[2])) {
+                return 0;
+            }
+            for (int j = 0; j < (s8)count; j++) {
+                if (InTriangleXZ(&pts[j], &v[0], &v[1], &v[2])) {
+                    return 0;
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+// Whether a point is in any of a mesh's triangles (x/z plane).
+u8 FieldInTriangles(const Vec2* p, u16 count, u16 vertCount, const Vec2* verts, const u16* tris) {
+    Vec3 pt(p->x, 0.0f, p->y);
+    Vec3 v[3];
+    v[0].y = 0.0f;
+    v[1].y = 0.0f;
+    v[2].y = 0.0f;
+    for (int i = 0; i < count; i++) {
+        const Vec2* a = &verts[tris[i * 3 + 0]];
+        const Vec2* b = &verts[tris[i * 3 + 1]];
+        const Vec2* c = &verts[tris[i * 3 + 2]];
+        v[0].x = a->x;
+        v[0].z = a->y;
+        v[1].x = b->x;
+        v[1].z = b->y;
+        v[2].x = c->x;
+        v[2].z = c->y;
+        if (InTriangleXZ(&pt, &v[0], &v[1], &v[2])) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+f32 FindGround(const Vec3* pos, u16 count, const Vec3* verts, const u16* tris, s16* cache);
+
+// The ground attribute under a point (0x11: no ground).
+u8 FieldCellAttr(CameraField* field, const Vec2* pos, s16* cache) {
+    Vec3 p;
+    fn_80008E84(&p, pos);
+    int cell = 0;
+    FieldGround(field, &p, cache, &cell);
+    if (cache[0] == -1) {
+        return 0x11;
+    }
+    return FieldTriAttr(field->mCells[cell].mAttrs, cache[0]);
+}
+
+// The ground height under a point; cache[0] is the triangle (-1: none).
+f32 FieldGround(CameraField* field, const Vec3* pos, s16* cache, int* cell) {
+    FieldCell* cells = field->mCells;
+    f32 x = pos->x;
+    u32 n = field->mCellCount;
+    u32 i;
+    for (i = 0; i < n; i++) {
+        FieldCell* c = &cells[i];
+        if (x >= c->mMinX && x <= c->mMaxX && pos->z >= c->mMinZ && pos->z <= c->mMaxZ) {
+            *cell = i;
+            f32 y = FindGround(pos, c->mTriCount, field->mVerts, c->mTris, cache);
+            if (cache[0] != -1) {
+                return y;
+            }
+        }
+    }
+    if (i == n) {
+        FieldCachePush(-1, cache);
+    }
+    return 0.0f;
+}
+
+f32 CameraField::GroundY(const Vec3* pos, f32 fallback) {
+    s16 cache[4];
+    for (int i = 0; i < 4; i++) {
+        cache[i] = -1;
+    }
+    int cell = 0;
+    f32 y = FieldGround(this, pos, cache, &cell);
+    if (cache[0] == -1) {
+        return fallback;
+    }
+    return y;
+}
+
+#ifndef MODULE_SERVER
+bool CameraField::HasGround(const Vec3* pos) {
+    s16 cache[4];
+    for (int i = 0; i < 4; i++) {
+        cache[i] = -1;
+    }
+    int cell = 0;
+    f32 y = FieldGround(this, pos, cache, &cell);
+    if (cache[0] != -1) {
+        ((Vec3*)pos)->y = y;
+    }
+    return cache[0] != -1;
+}
+#endif
+
+// The height of the triangle under a point: the cached ones first.
+f32 FindGround(const Vec3* pos, u16 count, const Vec3* verts, const u16* tris, s16* cache) {
+    for (int i = 0; i < 4; i++) {
+        s16 t = cache[i];
+        if (t >= 0 && t < count) {
+            const u16* tri = &tris[t * 3];
+            const Vec3* a = &verts[tri[0]];
+            const Vec3* b = &verts[tri[1]];
+            const Vec3* c = &verts[tri[2]];
+            if (InTriangleXZ(pos, a, b, c)) {
+                FieldCachePush(t, cache);
+                if (a->y == b->y && b->y == c->y) {
+                    return a->y;
+                }
+                return PlaneHeight(pos, a, b, c);
+            }
+        }
+    }
+    for (int i = 0; i < count; i++) {
+        const u16* tri = &tris[i * 3];
+        const Vec3* a = &verts[tri[0]];
+        const Vec3* b = &verts[tri[1]];
+        const Vec3* c = &verts[tri[2]];
+        if (InTriangleXZ(pos, a, b, c)) {
+            FieldCachePush(i, cache);
+            if (a->y == b->y && b->y == c->y) {
+                return a->y;
+            }
+            return PlaneHeight(pos, a, b, c);
+        }
+    }
+    FieldCachePush(-1, cache);
+    return 0.0f;
+}
+
+u8 FieldTriAttr(const u8* attrs, s16 tri) {
+    if (tri < 0) {
+        return 0x11;
+    }
+    return attrs[tri];
+}
+
+static const u32 sObjFlagBits[3] = {0x10, 0xFFFFFFFF, 0x80000000};
+
+#ifndef MODULE_CLIENT
+
+// The objects (file 3; the host's copy reads no models).
+void CameraField::LoadFile3(SerLoader* loader, int heap) {
+    if (loader == 0) {
+        return;
+    }
+    loader->Read(&mHead.mObjectCount, 4);
+    mObjects = (FieldObject*)fn_800182A8(heap, mHead.mObjectCount * sizeof(FieldObject));
+    for (u32 i = 0; i < mHead.mObjectCount; i++) {
+        FieldObject* o = &mObjects[i];
+        o->mModel = 0;
+        o->mAnim = 0;
+        o->mModelId = 0xFFFFFFFF;
+        o->mAnimId = 0xFFFFFFFF;
+        o->mFlags = 0;
+        u32 model, anim, time;
+        loader->Read(&model, 4);
+        loader->Read(&anim, 4);
+        loader->Read(&time, 4);
+        loader->Read(&o->mPos, 0xC);
+        loader->Read(&o->mRot, 0xC);
+        loader->Read(&o->mScale, 0xC);
+        u32 layer, flags;
+        loader->Read(&layer, 4);
+        loader->Read(&flags, 4);
+        o->mFlags = flags;
+    }
+    if (mObjects == 0) {
+        HANG();
+    }
+    for (u16 i = 0; i < mHead.mObjectCount; i++) {
+        u32& flags = GetObject(i)->mFlags;
+        if (flags & 4) {
+            flags |= sObjFlagBits[0];
+        } else {
+            flags &= ~0x10;
+        }
+    }
+}
+#endif
+
+// A loaded resource (fn_80036D2C): its data and the data's size.
+struct ResData {
+    u8 unk0[0x10];
+    u32 mSize;
+};
+struct ResEntry {
+    ResData* mData;
+};
+
+// An object's animation (fn_80037250).
+struct FieldAnim {
+    u8 unk0[4];
+    TFHSubstNodeAnimation* mNode;
+    u8 unk8[0x54];
+    u32 mSize;
+};
+
+extern "C" {
+ResEntry* fn_80036D2C(u32 id);
+TFHSubstNode* fn_8003AA38(TFHModelSubstance* m, int type);
+void fn_8003A9F4(TFHModelSubstance* m, int a);
+FieldAnim* fn_80037250(u32 id, void* buffer, u32 size, int align);
+void fn_800373BC(FieldAnim* anim);
+void fn_800322AC(FieldAnim* anim, TFHModelSubstance* model);
+void fn_80037494(FieldAnim* anim);
+f32 fn_8001A9D8(Random* r, int lo, int hi);
+}
+
+// The models drawn (unk_8003A200's list).
+template <class T, int N>
+struct TFHModelList {
+    struct Node {
+        Node* mNext;
+        u8 mUsed;
+        T mValue;
+    };
+    struct Iterator {
+        Iterator() : mList(0), mNode(0) {}
+        Iterator(TFHModelList* list, Node* node) : mList(list), mNode(node) {}
+        T& operator*() {
+            if (!mNode) {
+                while (true) {
+                }
+            }
+            return mNode->mValue;
+        }
+        void operator++() {
+            if (mNode) {
+                mNode = mNode->mNext;
+            }
+        }
+        bool IsEnd() const { return mNode == 0; }
+
+        TFHModelList* mList;
+        Node* mNode;
+    };
+
+    Iterator Begin() { return Iterator(this, mHead); }
+    Iterator Find(const T& value) {
+        for (Iterator it = Begin(); !it.IsEnd(); ++it) {
+            if (*it == value) {
+                return it;
+            }
+        }
+        return Iterator();
+    }
+    bool Erase(Iterator it) {
+        if (!it.mList) {
+            return false;
+        }
+        Node** p = &mHead;
+        while (*p) {
+            if (*p == it.mNode) {
+                *p = it.mNode->mNext;
+                if (it.mNode) {
+                    it.mNode->mUsed = 0;
+                    it.mNode->mNext = 0;
+                }
+                return true;
+            }
+            p = &(*p)->mNext;
+        }
+        return false;
+    }
+    bool Remove(const T& value) { return Erase(Find(value)); }
+
+    Node* mHead;
+    Node mNodes[N];
+};
+extern TFHModelList<TFHModelSubstance*, 1> lbl_80461DEC;
+
+static inline u32 ResSize(u32 id) {
+    ResEntry* e = fn_80036D2C(id);
+    ResData* d = e != 0 ? e->mData : 0;
+    return d->mSize;
+}
+
+static inline ResData* ResOf(u32 id) {
+    ResEntry* e = fn_80036D2C(id);
+    return e != 0 ? e->mData : 0;
+}
+
+static inline TFHSubstNodeTransform* RootOf(TFHModelSubstance* m) {
+    TFHSubstNode** nodes = m->mNodes;
+    return nodes != 0 ? (TFHSubstNodeTransform*)nodes[0] : 0;
+}
+
+static inline f32 WrapAngle(f32 a) {
+    while (a < 0.0f) {
+        a += 6.2831855f;
+    }
+    while (a > 6.2831855f) {
+        a -= 6.2831855f;
+    }
+    return a;
+}
+
+#ifndef MODULE_SERVER
+// The objects with their models and animations (file 3 for the client).
+void FieldLoadObjects(CameraField* f, SerLoader* loader, int heap) {
+    if (loader == 0) {
+        return;
+    }
+    loader->Read(&f->mHead.mObjectCount, 4);
+    f->mObjects = (FieldObject*)fn_800182A8(heap, f->mHead.mObjectCount * sizeof(FieldObject));
+    u32 total = 0;
+    f->m10C = 0;
+    for (u32 i = 0; i < f->mHead.mObjectCount; i++) {
+        FieldObject* o = &f->mObjects[i];
+        o->mModel = 0;
+        o->mAnim = 0;
+        o->mFlags = 0;
+        u32 model, anim;
+        f32 time;
+        loader->Read(&model, 4);
+        loader->Read(&anim, 4);
+        loader->Read(&time, 4);
+        loader->Read(&o->mPos, 0xC);
+        loader->Read(&o->mRot, 0xC);
+        loader->Read(&o->mScale, 0xC);
+        u32 layer, flags;
+        loader->Read(&layer, 4);
+        loader->Read(&flags, 4);
+        if (flags & 4) {
+            flags |= sObjFlagBits[2];
+        }
+        o->mFlags = flags;
+        o->m14 = time;
+        if (model == 0xFFFFFFFF) {
+            HANG();
+        }
+        o->mModelId = model;
+        o->mAnimId = anim;
+        o->mModel = fn_80036FB8(model, 0, 0, 5);
+        u8 animated = 0;
+        if (o->mModel != 0 && fn_8003AA38(o->mModel, 2) != 0) {
+            animated = 1;
+        }
+        bool newModel = o->mModel != 0;
+        bool newAnim = anim != 0xFFFFFFFF;
+        for (u32 j = 0; j < i; j++) {
+            FieldObject* p = &f->mObjects[j];
+            if (model == p->mModelId) {
+                newModel = 0;
+            }
+            if (anim == p->mAnimId) {
+                newAnim = 0;
+            }
+        }
+        if (newModel) {
+            total += ResSize(model);
+        }
+        if (newAnim && ResOf(anim) != 0) {
+            total += ResSize(anim);
+        }
+        if (o->mModel == 0 || fn_80037130(o->mModel) < 0) {
+            continue;
+        }
+        total += *(u32*)((u8*)o->mModel + 0x10);
+        *(Vec3*)&RootOf(o->mModel)->mPos = o->mPos;
+        TFHSubstNodeTransform* root = RootOf(o->mModel);
+        *(Vec3*)&root->mRot = o->mRot;
+        root->mRot.x = WrapAngle(root->mRot.x);
+        root->mRot.y = WrapAngle(root->mRot.y);
+        root->mRot.z = WrapAngle(root->mRot.z);
+        *(Vec3*)&RootOf(o->mModel)->mScale = o->mScale;
+        o->mModel->mLightMask = 2;
+        if (flags & 2) {
+            fn_8003A9F4(o->mModel, 1);
+        } else {
+            fn_8003A9F4(o->mModel, 0);
+        }
+        layer -= 1000;
+        RootOf(o->mModel)->SetLayer(layer);
+        if (anim != 0xFFFFFFFF) {
+            o->mAnim = fn_80037250(anim, 0, 0, 5);
+            FieldAnim* a = (FieldAnim*)o->mAnim;
+            if (a != 0) {
+                if (newAnim) {
+                    total += a->mSize;
+                }
+                fn_800373BC(a);
+                fn_800322AC((FieldAnim*)o->mAnim, o->mModel);
+                if (animated) {
+                    ((FieldAnim*)o->mAnim)->mNode->mLoop = 0;
+                } else {
+                    ((FieldAnim*)o->mAnim)->mNode->mLoop = 1;
+                }
+                if (flags & 1) {
+                    TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
+                    n->mTime = fn_8001A9D8(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)n->mNode + 0x14))) / 1000.0f;
+                    n->WrapTime();
+                } else {
+                    ((FieldAnim*)o->mAnim)->mNode->mTime = time;
+                    ((FieldAnim*)o->mAnim)->mNode->WrapTime();
+                }
+            }
+        }
+        if (flags & 4) {
+            if (o->mModel != 0) {
+                lbl_80461DEC.Remove(o->mModel);
+            }
+            if (o->mAnim != 0) {
+                fn_80037494((FieldAnim*)o->mAnim);
+            }
+        }
+    }
+    f->m10C = total;
+    if (f->mObjects == 0) {
+        HANG();
+    }
+    for (u16 i = 0; i < f->mHead.mObjectCount; i++) {
+        u32& flags = f->GetObject(i)->mFlags;
+        if (flags & 4) {
+            flags |= sObjFlagBits[0];
+        } else {
+            flags &= ~0x10;
+        }
+    }
+}
+#endif
+
+// The following camera's model list (unk_0172C4.cpp).
+#if defined(MODULE_ALONE)
+#define FollowAdd fn_2_18B48
+#define FollowRemove fn_2_18B90
+#elif defined(MODULE_CLIENT)
+#define FollowAdd fn_3_1761C
+#define FollowRemove fn_3_17664
+#else
+#define FollowAdd fn_4_12D64
+#define FollowRemove fn_4_12DAC
+#endif
+extern "C" {
+void FollowAdd(CameraFollow* f, TFHModelSubstance* model);
+void FollowRemove(CameraFollow* f, TFHModelSubstance* model);
+}
+
+extern s32 lbl_804D6DA4; // nonzero: two players
+
+static inline u16 RouteNodeCount(CameraField* f) {
+    return f->mPointCount + f->mMarkerCount + f->mAreaCount + f->mSpotCount;
+}
+
+// The route data (file 6). The file has three variants of each part (both
+// modes, one player, two players); those of the other mode are skipped.
+void CameraField::LoadFile6(SerLoader* loader, int heap) {
+    if (loader == 0) {
+        return;
+    }
+    u8 buf[0x200];
+    u16 counts[4][3];
+    u8 skipE;
+    f32 skipD, skipC, skipB, skipA;
+    u16 linkCounts[3];
+    u8 maskOne[3] = {1, 1, 0};
+    u8 maskTwo[3] = {1, 0, 1};
+    f32 skipF;
+    u16 triCount, vertCount;
+    u16 skip2, skip1, skip0;
+    u8* mask = maskTwo;
+    if (lbl_804D6DA4 == 0) {
+        mask = maskOne;
+    }
+    u32 total = 0x2C;
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 3; j++) {
+            loader->Read(&counts[i][j], 2);
+        }
+    }
+    u16* totals[4] = {&mPointCount, &mMarkerCount, &mAreaCount, &mSpotCount};
+    for (int i = 0; i < 4; i++) {
+        *totals[i] = 0;
+        for (int j = 0; j < 3; j++) {
+            if (mask[j]) {
+                *totals[i] += counts[i][j];
+            }
+        }
+    }
+    mNodes = 0;
+    u16 n = RouteNodeCount(this);
+    if (n != 0) {
+        u32 size = n * sizeof(RouteNode);
+        mNodes = (RouteNode*)fn_800182A8(heap, size);
+        total += size;
+        for (int i = 0; i < n; i++) {
+            mNodes[i].mUsed = 0;
+        }
+    }
+    mPoints = 0;
+    if (mPointCount != 0) {
+        u32 size = mPointCount * sizeof(Vec2);
+        mPoints = (Vec2*)fn_800182A8(heap, size);
+        total += size;
+        if (mPoints == 0) {
+            HANG();
+        }
+    }
+    int k = 0;
+    for (int j = 0; j < 3; j++) {
+        for (int i = 0; i < counts[0][j]; i++) {
+            if (mask[j]) {
+                loader->Read(&mPoints[k].x, 4);
+                loader->Read(&mPoints[k].y, 4);
+                k++;
+            } else {
+                loader->Read(&skipF, 4);
+                loader->Read(&skipF, 4);
+            }
+        }
+    }
+    if (k != mPointCount) {
+        HANG();
+    }
+    mMarkers = 0;
+    if (mMarkerCount != 0) {
+        u32 size = mMarkerCount * sizeof(RouteMarker);
+        mMarkers = (RouteMarker*)fn_800182A8(heap, size);
+        total += size;
+        if (mMarkers == 0) {
+            HANG();
+        }
+    }
+    k = 0;
+    for (int j = 0; j < 3; j++) {
+        for (int i = 0; i < counts[1][j]; i++) {
+            if (mask[j]) {
+                loader->Read(&mMarkers[k].m00, 4);
+                loader->Read(&mMarkers[k].m04, 4);
+                loader->Read(&mMarkers[k].m08, 4);
+                loader->Read(&mMarkers[k].m0C, 4);
+                loader->Read(&mMarkers[k].m10, 1);
+                k++;
+            } else {
+                loader->Read(&skipA, 4);
+                loader->Read(&skipB, 4);
+                loader->Read(&skipC, 4);
+                loader->Read(&skipD, 4);
+                loader->Read(&skipE, 1);
+            }
+        }
+    }
+    if (k != mMarkerCount) {
+        HANG();
+    }
+    mAreas = 0;
+    if (mAreaCount != 0) {
+        u32 size = mAreaCount * sizeof(RouteArea);
+        mAreas = (RouteArea*)fn_800182A8(heap, size);
+        total += size;
+        if (mAreas == 0) {
+            HANG();
+        }
+    }
+    k = 0;
+    for (int j = 0; j < 3; j++) {
+        for (int i = 0; i < counts[2][j]; i++) {
+            loader->Read(&vertCount, 2);
+            loader->Read(&triCount, 2);
+            if (mask[j]) {
+                mAreas[k].mVertCount = vertCount;
+                mAreas[k].mTriCount = triCount;
+                u32 vertSize = (u16)(vertCount * sizeof(Vec2));
+                mAreas[k].mVerts = (Vec2*)fn_800182A8(heap, vertSize);
+                if (mAreas[k].mVerts == 0) {
+                    HANG();
+                }
+                loader->Read(mAreas[k].mVerts, vertSize);
+                u32 triSize = triCount * 6;
+                total += vertSize + triSize;
+                mAreas[k].mTris = (u16*)fn_800182A8(heap, triSize);
+                if (mAreas[k].mTris == 0) {
+                    HANG();
+                }
+                loader->Read(mAreas[k].mTris, triSize);
+                k++;
+            } else {
+                if ((u16)(vertCount * sizeof(Vec2)) >= sizeof(buf)) {
+                    HANG();
+                }
+                loader->Read(buf, (u16)(vertCount * sizeof(Vec2)));
+                if ((u16)(triCount * 6) >= sizeof(buf)) {
+                    HANG();
+                }
+                loader->Read(buf, (u16)(triCount * 6));
+            }
+        }
+    }
+    if (k != mAreaCount) {
+        HANG();
+    }
+    mSpots = 0;
+    if (mSpotCount != 0) {
+        u32 size = mSpotCount * sizeof(Vec3);
+        mSpots = (Vec3*)fn_800182A8(heap, size);
+        total += size;
+        if (mSpots == 0) {
+            HANG();
+        }
+    }
+    k = 0;
+    for (int j = 0; j < 3; j++) {
+        for (int i = 0; i < counts[3][j]; i++) {
+            if (mask[j]) {
+                loader->Read(&mSpots[k], 0xC);
+                k++;
+            } else {
+                loader->Read(buf, 0xC);
+            }
+        }
+    }
+    if (k != mSpotCount) {
+        HANG();
+    }
+    mLinkCount = 0;
+    for (int j = 0; j < 3; j++) {
+        loader->Read(&linkCounts[j], 2);
+        if (mask[j]) {
+            mLinkCount += linkCounts[j];
+        }
+    }
+    if (mLinkCount != 0) {
+        u32 size = mLinkCount * 6;
+        mLinks = (u16*)fn_800182A8(heap, size);
+        total += size;
+        if (mLinks == 0) {
+            HANG();
+        }
+    }
+    k = 0;
+    int at = 0;
+    for (int j = 0; j < 3; j++) {
+        for (int i = 0; i < linkCounts[j]; i++) {
+            u8 read = 0;
+            if (j == 0 || j == 2) {
+                if (lbl_804D6DA4 == 0) {
+                    loader->Read(&skip0, 2);
+                    loader->Read(&skip1, 2);
+                    loader->Read(&skip2, 2);
+                } else {
+                    loader->Read(&mLinks[at], 2);
+                    loader->Read(&mLinks[at + 1], 2);
+                    loader->Read(&mLinks[at + 2], 2);
+                    read = 1;
+                }
+            }
+            if (j == 0 || j == 1) {
+                if (lbl_804D6DA4 == 0) {
+                    loader->Read(&mLinks[at], 2);
+                    loader->Read(&mLinks[at + 1], 2);
+                    loader->Read(&mLinks[at + 2], 2);
+                    read = 1;
+                } else {
+                    loader->Read(&skip0, 2);
+                    loader->Read(&skip1, 2);
+                    loader->Read(&skip2, 2);
+                }
+            }
+            if (read) {
+                u16 node = mLinks[at];
+                if (node >= RouteNodeCount(this)) {
+                    HANG();
+                }
+                mNodes[node].mUsed = 1;
+                k++;
+                mNodes[mLinks[at]].mKind = 2;
+                at += 3;
+            }
+        }
+    }
+    if (k != mLinkCount) {
+        HANG();
+    }
+    if (mLinkCount != 0) {
+        u32 size = (u16)(RouteNodeCount(this) * 2);
+        mLinkOf = (u16*)fn_800182A8(heap, size);
+        total += size;
+        if (mLinkOf == 0) {
+            HANG();
+        }
+        for (u32 i = 0; i < RouteNodeCount(this); i++) {
+            mLinkOf[i] = 0xFFFF;
+        }
+        for (int i = 0; i < mLinkCount; i++) {
+            u16 node = mLinks[i * 3];
+            if (node >= RouteNodeCount(this)) {
+                HANG();
+            }
+            mLinkOf[node] = i;
+        }
+    }
+    mRouteSize = total;
+}
+
+// Hides an object: off the draw list and out of the camera's models.
+void FieldHideObject(CameraField* f, u16 i) {
+    FieldObject* o = f->GetObject(i);
+    if (o->mFlags & 4) {
+        return;
+    }
+    if (o->mModel != 0) {
+        lbl_80461DEC.Remove(o->mModel);
+        if (fn_8003AA38(o->mModel, 2) != 0) {
+            FollowRemove(&f->mHead.mFollow, o->mModel);
+        }
+    }
+    if (o->mAnim != 0) {
+        fn_80037494((FieldAnim*)o->mAnim);
+    }
+    o->mFlags |= 0x14;
+}
+
+// Shows an object again (at the given animation time if setTime).
+void FieldShowObject(CameraField* f, u16 i, u8 setTime, int time) {
+    FieldObject* o = f->GetObject(i);
+    if (!(o->mFlags & 4)) {
+        return;
+    }
+    if (o->mModel != 0) {
+        fn_80037130(o->mModel);
+        if (fn_8003AA38(o->mModel, 2) != 0) {
+            FollowAdd(&f->mHead.mFollow, o->mModel);
+        }
+    }
+    if (o->mAnim != 0) {
+        fn_800373BC((FieldAnim*)o->mAnim);
+        if (o->mFlags & 1) {
+            TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
+            n->mTime = fn_8001A9D8(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14))) / 1000.0f;
+            n->WrapTime();
+        } else {
+            TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
+            n->mTime = o->m14;
+            n->WrapTime();
+        }
+        if (setTime) {
+            TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
+            n->mTime = (f32)time;
+            n->WrapTime();
+        }
+    }
+    o->mFlags &= ~0x14;
+}
+
+#ifndef MODULE_SERVER
+static const u32 sObjHidden = 8;
+
+// Shows or hides all the objects' models.
+void FieldSetVisible(CameraField* f, u8 on) {
+    FieldObject* objs = f->mObjects;
+    if (objs == 0) {
+        return;
+    }
+    u32 n = f->mHead.mObjectCount;
+    for (u32 i = 0; i < n; i++) {
+        FieldObject* o = &objs[i];
+        if (on) {
+            if (o->mFlags & 8) {
+                if (o->mModel != 0) {
+                    RootOf(o->mModel)->mVisible = on;
+                }
+                o->mFlags &= ~8;
+            }
+        } else if (!(o->mFlags & 8)) {
+            if (o->mModel != 0) {
+                RootOf(o->mModel)->mVisible = on;
+            }
+            o->mFlags |= sObjHidden;
+        }
+    }
+}
+
+void FieldSetAnimSpeed(CameraField* f, u16 i, f32 speed) {
+    FieldAnim* a = (FieldAnim*)f->GetObject(i)->mAnim;
+    if (a != 0) {
+        a->mNode->mSpeed = speed;
+    }
+}
+
+void FieldSetAnimSpeeds(CameraField* f, f32 speed) {
+    FieldObject* objs = f->mObjects;
+    if (objs == 0) {
+        return;
+    }
+    u32 n = f->mHead.mObjectCount;
+    for (u32 i = 0; i < n; i++) {
+        FieldAnim* a = (FieldAnim*)objs[i].mAnim;
+        if (a != 0) {
+            a->mNode->mSpeed = speed;
+        }
+    }
+}
+#endif
+
+// The ground mesh (file 4).
+void CameraField::LoadFile4(SerLoader* loader, int heap) {
+    u16 n, tris, m, cells;
+    if (loader == 0) {
+        return;
+    }
+    loader->Read(&n, 2);
+    mVertCount = n;
+    u32 vertSize = n * sizeof(Vec3);
+    mVerts = (Vec3*)fn_800182A8(heap, vertSize);
+    loader->Read(mVerts, vertSize);
+    loader->Read(&m, 2);
+    mEdgeCount = m;
+    u32 size120 = m * 4;
+    mEdges = (u16*)fn_800182A8(heap, size120);
+    loader->Read(mEdges, size120);
+    u32 total = vertSize + size120;
+    loader->Read(&cells, 2);
+    mCellCount = cells;
+    u32 cellSize = mCellCount * sizeof(FieldCell);
+    mCells = (FieldCell*)fn_800182A8(heap, cellSize);
+    total += cellSize;
+    for (u32 i = 0; i < mCellCount; i++) {
+        FieldCell* c = &mCells[i];
+        loader->Read(&tris, 2);
+        c->mTriCount = tris;
+        loader->Read(&c->mMinX, 4);
+        loader->Read(&c->mMinZ, 4);
+        loader->Read(&c->mMaxX, 4);
+        loader->Read(&c->mMaxZ, 4);
+        if (tris != 0) {
+            u32 triSize = tris * 6;
+            c->mTris = (u16*)fn_800182A8(heap, triSize);
+            loader->Read(c->mTris, triSize);
+            c->mAttrs = (u8*)fn_800182A8(heap, tris);
+            loader->Read(c->mAttrs, tris);
+            total += triSize + tris;
+        }
+        if (mMinX > c->mMinX) {
+            mMinX = c->mMinX;
+        }
+        if (mMaxX < c->mMaxX) {
+            mMaxX = c->mMaxX;
+        }
+        if (mMinZ > c->mMinZ) {
+            mMinZ = c->mMinZ;
+        }
+        if (mMaxZ < c->mMaxZ) {
+            mMaxZ = c->mMaxZ;
+        }
+    }
+    mLoaded = 1;
+    mMeshSize = total;
+}
+
+static inline f32 MinOf(f32 a, f32 b) {
+    return a < b ? a : b;
+}
+
+static inline f32 MaxOf(f32 a, f32 b) {
+    return a > b ? a : b;
+}
+
+
+// The walls (file 5).
+void CameraField::LoadFile5(SerLoader* loader, int heap) {
+    if (loader == 0) {
+        return;
+    }
+    u32 total = 0;
+    loader->Read(&mWallCount, 4);
+    if (mWallCount != 0) {
+        u32 size = mWallCount * sizeof(FieldWall);
+        mWalls = (FieldWall*)fn_800182A8(heap, size);
+        total = size;
+    }
+    for (u32 i = 0; i < mWallCount; i++) {
+        FieldWall* w = &mWalls[i];
+        loader->Read(&w->mObject, 2);
+        loader->Read(&w->mTriCount, 2);
+        loader->Read(&w->mVertCount, 2);
+        u32 vertSize = w->mVertCount * sizeof(Vec2);
+        w->mVerts = (Vec2*)fn_800182A8(heap, vertSize);
+        loader->Read(w->mVerts, w->mVertCount * sizeof(Vec2));
+        total += vertSize;
+        u32 triSize = w->mTriCount * 6;
+        w->mTris = (u16*)fn_800182A8(heap, triSize);
+        loader->Read(w->mTris, triSize);
+        w->mMinZ = 99999.0f;
+        total += triSize;
+        w->mMinX = 99999.0f;
+        w->mMaxZ = -99999.0f;
+        w->mMaxX = -99999.0f;
+        for (int t = 0; t < w->mTriCount; t++) {
+            Vec2* verts = w->mVerts;
+            u16* tri = &w->mTris[t * 3];
+            Vec2* a = &verts[tri[0]];
+            Vec2* b = &verts[tri[1]];
+            f32 minX = MinOf(a->x, b->x);
+            Vec2* c = &verts[tri[2]];
+            if (c->x < minX) {
+                minX = c->x;
+            }
+            f32 maxX = MaxOf(a->x, b->x);
+            maxX = MaxOf(c->x, maxX);
+            f32 minZ = MinOf(a->y, b->y);
+            if (c->y < minZ) {
+                minZ = c->y;
+            }
+            f32 maxZ = MaxOf(a->y, b->y);
+            maxZ = MaxOf(c->y, maxZ);
+            w->mMinX = MinOf(w->mMinX, minX);
+            w->mMinZ = MinOf(w->mMinZ, minZ);
+            w->mMaxX = MaxOf(w->mMaxX, maxX);
+            w->mMaxZ = MaxOf(w->mMaxZ, maxZ);
+        }
+    }
+    mWallSize = total;
+}
+
+// Where a node of the route data is: its kind (0 point, 1 marker, 2 area,
+// 3 spot; 5 none) and its index among those.
+int RouteNodeKind(CameraField* f, int id, u16* index) {
+    u16 node = id;
+    if (node < f->mPointCount) {
+        *index = id;
+        return 0;
+    }
+    int end = f->mPointCount + f->mMarkerCount;
+    if (node < end) {
+        *index = node - f->mPointCount;
+        return 1;
+    }
+    int end2 = end + f->mAreaCount;
+    if (node < end2) {
+        *index = node - end;
+        return 2;
+    }
+    int end3 = end2 + f->mSpotCount;
+    if (node < end3) {
+        *index = node - end2;
+        return 3;
+    }
+    return 5;
+}
+
+u8 RoutePoint(CameraField* f, u16 node, Vec2* out) {
+    u16 i;
+    if (RouteNodeKind(f, node, &i) != 0) {
+        return 0;
+    }
+    Vec2* pts = f->mPoints;
+    out->x = pts[i].x;
+    out->y = pts[i].y;
+    return 1;
+}
+
+u8 RouteMarkerLine(CameraField* f, u16 node, Vec2* from, Vec2* to) {
+    u16 i;
+    if (RouteNodeKind(f, node, &i) != 1) {
+        return 0;
+    }
+    RouteMarker* m = f->mMarkers;
+    from->x = m[i].m00;
+    from->y = m[i].m04;
+    to->x = m[i].m08;
+    to->y = m[i].m0C;
+    return 1;
+}
+
+#ifndef MODULE_CLIENT
+u8 RouteSpot(CameraField* f, u16 node, Vec2* pos, f32* y) {
+    u16 i;
+    if (RouteNodeKind(f, node, &i) != 3) {
+        return 0;
+    }
+    Vec3* spots = f->mSpots;
+    pos->x = spots[i].x;
+    pos->y = spots[i].y;
+    *y = spots[i].z;
+    return 1;
+}
+#endif
+
+// The gates a walker is inside (up to eight).
+struct RouteGates {
+    int Find(u16 node) {
+        for (int i = 0; i < mCount; i++) {
+            if (node == mGates[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    void Add(u16 node) {
+        if (Find(node) < 0 && mCount < 8) {
+            mGates[mCount++] = node;
+        }
+    }
+    void Remove(u16 node) {
+        int i;
+        for (i = 0; i < mCount; i++) {
+            if (node == mGates[i]) {
+                break;
+            }
+        }
+        if (i < mCount) {
+            mCount--;
+            for (; i < mCount; i++) {
+                mGates[i] = mGates[i + 1];
+            }
+        }
+    }
+
+    u16 mGates[8];
+    int mCount;
+};
+
+u8 RouteCrossesMarker(CameraField* f, u16 marker, const Vec2* from, const Vec2* to, Vec2* hit);
+u8 RouteInArea(CameraField* f, u16 area, const Vec2* pos);
+u8 RouteAtSpot(CameraField* f, u16 spot, const Vec2* pos);
+f32 GetDirAngle(s8 dir);
+bool IsAngleNear(f32 a, f32 b, f32 tolerance);
+extern "C" {
+void fn_8000884C(Vec2* pos, f32 angle, f32 distance);
+void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
+u8 fn_80008A24(const Vec2* a, const Vec2* b, const Vec2* c, const Vec2* d, Vec2* out);
+f32 fn_8000874C(const Vec2* from, const Vec2* to);
+}
+
+// Walks the gates from pos in direction dir.
+void RouteWalk(CameraField* f, const Vec2* pos, s8 dir, RouteGates* gates, f32 radius, f32 speed) {
+    f32 t;
+    gates->mCount = 0;
+    u16 gate = RouteFirstGate(f, pos, pos, dir, &t, gates, radius, speed);
+    while (gate != 0xFFFF) {
+        gate = RouteNextGate(f, gate, pos, pos, dir, &t, gates, radius, speed);
+    }
+}
+
+u16 RouteFirstGate(CameraField* f, const Vec2* from, const Vec2* to, s8 dir, f32* t, RouteGates* gates, f32 radius,
+                   f32 speed) {
+    return RouteNextGate(f, 0xFFFF, from, to, dir, t, gates, radius, speed);
+}
+
+// The next gate after node that the step from -> to passes (0xFFFF: none);
+// t is how far along a marker it was crossed.
+u16 RouteNextGate(CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8 dir, f32* t, RouteGates* gates,
+                  f32 radius, f32 speed) {
+    Vec2 hit, a, b, ahead;
+    Angle facing;
+    f32 dirAngle;
+    u16 index;
+    f32 tol;
+    int n = RouteNodeCount(f);
+    f32 reach = radius + speed;
+    *t = 0.5f;
+    RouteNode* nodes = f->mNodes;
+    for (u16 i = node + 1; i < n; i++) {
+        if (!nodes[i].mUsed) {
+            continue;
+        }
+        switch (RouteNodeKind(f, i, &index)) {
+        case 0:
+            break;
+        case 1: {
+            ahead = *from;
+            if (dir != -1) {
+                fn_8000884C(&ahead, GetDirAngle(dir), reach);
+            }
+            if (RouteCrossesMarker(f, index, from, &ahead, &hit)) {
+                if (gates->Find(i) < 0) {
+                    RouteMarkerLine(f, i, &a, &b);
+                    fn_800087E0(&dirAngle, &a, &b);
+                    facing.value = dirAngle;
+                    facing += 1.5707964f;
+                    if (index >= f->mMarkerCount) {
+                        HANG();
+                    }
+                    if (f->mMarkers[index].m10) {
+                        tol = 3.1415927f;
+                    } else {
+                        tol = 0.5235988f;
+                    }
+                    if (IsAngleNear(facing.value, GetDirAngle(dir), tol)) {
+                        f32 len = fn_8000874C(&a, &b);
+                        *t = fn_8000874C(&a, &hit) / len;
+                        gates->Add(i);
+                        return i;
+                    }
+                }
+            } else {
+                gates->Remove(i);
+            }
+            break;
+        }
+        case 2:
+            if (RouteInArea(f, index, to) && !RouteInArea(f, index, from)) {
+                if (gates->Find(i) < 0) {
+                    gates->Add(i);
+                    return i;
+                }
+            } else {
+                gates->Remove(i);
+            }
+            break;
+        case 3:
+            if (RouteAtSpot(f, index, to) && !RouteAtSpot(f, index, from)) {
+                if (gates->Find(i) < 0) {
+                    gates->Add(i);
+                    return i;
+                }
+            } else {
+                gates->Remove(i);
+            }
+            break;
+        }
+    }
+    return 0xFFFF;
+}
+
+#ifndef MODULE_CLIENT
+u16 RouteNextStep(CameraField* f, u16 node, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit);
+
+u16 RouteFirstStep(CameraField* f, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit) {
+    return RouteNextStep(f, 0xFFFF, from, to, gates, hit);
+}
+
+// The next node after node that the step from -> to enters (0xFFFF: none),
+// and where.
+u16 RouteNextStep(CameraField* f, u16 node, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit) {
+    u16 index;
+    int n = RouteNodeCount(f);
+    RouteNode* nodes = f->mNodes;
+    for (u16 i = node + 1; i < n; i++) {
+        if (!nodes[i].mUsed) {
+            continue;
+        }
+        switch (RouteNodeKind(f, i, &index)) {
+        case 0:
+            break;
+        case 1:
+            if (RouteCrossesMarker(f, index, from, to, hit)) {
+                if (gates->Find(i) < 0) {
+                    gates->Add(i);
+                    return i;
+                }
+            } else {
+                gates->Remove(i);
+            }
+            break;
+        case 2:
+            if (RouteInArea(f, index, to)) {
+                if (gates->Find(i) < 0) {
+                    *hit = *to;
+                    gates->Add(i);
+                    return i;
+                }
+            } else {
+                gates->Remove(i);
+            }
+            break;
+        case 3:
+            if (RouteAtSpot(f, index, to)) {
+                if (gates->Find(i) < 0) {
+                    *hit = *to;
+                    gates->Add(i);
+                    return i;
+                }
+            } else {
+                gates->Remove(i);
+            }
+            break;
+        }
+    }
+    return 0xFFFF;
+}
+#endif
+
+// The link from a node: the node it leads to and how (false: none).
+u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how) {
+    if (f->mLinkCount == 0) {
+        return 0;
+    }
+    int l = f->mLinkOf[node];
+    if (l == 0xFFFF) {
+        return 0;
+    }
+    if (!f->mNodes[node].mUsed) {
+        return 0;
+    }
+    u16* link = &f->mLinks[l * 3];
+    if (link[1] == 0xFFFF) {
+        return 0;
+    }
+    *to = link[1];
+    *how = link[2];
+    return 1;
+}
+
+// Whether pos is in a node (an area, or a spot's circle).
+u8 FieldMark(CameraField* f, int node, Vec2* pos) {
+    u16 i;
+    switch (RouteNodeKind(f, node, &i)) {
+    case 2:
+        if (RouteInArea(f, i, pos)) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (RouteAtSpot(f, i, pos)) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+#ifndef MODULE_SERVER
+// The area or spot node at pos (0xFFFF: none).
+u16 RouteNodeAt(CameraField* f, const Vec2* pos) {
+    u16 node = f->mPointCount + f->mMarkerCount;
+    u16 n = f->mAreaCount;
+    for (int i = 0; i < n; i++, node++) {
+        if (RouteInArea(f, i, pos)) {
+            return node;
+        }
+    }
+    n = f->mSpotCount;
+    for (int i = 0; i < n; i++, node++) {
+        if (RouteAtSpot(f, i, pos)) {
+            return node;
+        }
+    }
+    return 0xFFFF;
+}
+#endif
+
+u8 RouteAtSpot(CameraField* f, u16 spot, const Vec2* pos) {
+    Vec3* s = &f->mSpots[spot];
+    Vec2 c;
+    c.x = s->x;
+    c.y = s->y;
+    return fn_8000874C(&c, pos) <= s->z;
+}
+
+u8 RouteCrossesMarker(CameraField* f, u16 marker, const Vec2* from, const Vec2* to, Vec2* hit) {
+    RouteMarker* m = &f->mMarkers[marker];
+    Vec2 a, b;
+    a.x = m->m00;
+    a.y = m->m04;
+    b.x = m->m08;
+    b.y = m->m0C;
+    return fn_80008A24(from, to, &a, &b, hit) != 0;
+}
+
+u8 RouteInArea(CameraField* f, u16 area, const Vec2* pos) {
+    RouteArea* a = &f->mAreas[area];
+    return FieldInTriangles(pos, a->mTriCount, a->mVertCount, a->mVerts, a->mTris) != 0;
+}
+
+
+// Whether the line from -> to crosses the ground mesh's edge or a wall.
+u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
+    Vec2 hit;
+    Vec2 a = *from;
+    Vec3* verts = mVerts;
+    Vec2 b = *to;
+    u16* edges = mEdges;
+    u16 n = mEdgeCount;
+    for (int i = 0; i < n; i++) {
+        Vec3* v0 = &verts[edges[i * 2]];
+        Vec2 p(v0->x, v0->z);
+        Vec3* v1 = &verts[edges[i * 2 + 1]];
+        Vec2 q(v1->x, v1->z);
+        if (fn_80008A24(&a, &b, &p, &q, &hit)) {
+            return 1;
+        }
+    }
+    FieldWall* walls = mWalls;
+    if (walls == 0) {
+        return 0;
+    }
+    FieldObject* objs = mObjects;
+    u32 objCount = mHead.mObjectCount;
+    u32 wallCount = mWallCount;
+    for (u32 i = 0; i < wallCount; i++) {
+        FieldWall* w = &walls[i];
+        u16 o = w->mObject;
+        if (objs == 0) {
+            HANG();
+        }
+        if (o >= objCount) {
+            HANG();
+        }
+        if (!objs[o].HasWalls()) {
+            continue;
+        }
+        for (int t = 0; t < w->mTriCount; t++) {
+            Vec2* wv = w->mVerts;
+            u16* tri = &w->mTris[t * 3];
+            Vec2 c0 = wv[tri[0]];
+            Vec2 c1 = wv[tri[1]];
+            Vec2 c2 = wv[tri[2]];
+            if (fn_80008A24(&a, &b, &c0, &c1, &hit)) {
+                return 1;
+            }
+            if (fn_80008A24(&a, &b, &c1, &c2, &hit)) {
+                return 1;
+            }
+            if (fn_80008A24(&a, &b, &c2, &c0, &hit)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+#ifndef MODULE_CLIENT
+void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* c);
+extern "C" f32 fn_8001ABE4(Random* r); // 0..1
+extern "C" f32 fn_8001AA98(Random* r, f32 lo, f32 hi);
+extern "C" u16 fn_8001A8E0(Random* r, u16 lo, u16 hi);
+
+// A random point in an area (its triangles weighted by their size).
+void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
+    f32 weights[256];
+    Vec2 tri[3];
+    const Vec2* v[3];
+    int n = a->mTriCount;
+    if (n > 0xFF) {
+        HANG();
+    }
+    f32 total = 0.0f;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < 3; j++) {
+            v[j] = &a->mVerts[a->mTris[i * 3 + j]];
+        }
+        f32 cross = (v[2]->x - v[0]->x) * (v[1]->y - v[0]->y) - (v[1]->x - v[0]->x) * (v[2]->y - v[0]->y);
+        if (cross >= 0.0f) {
+            weights[i] = cross * 0.5f;
+        } else {
+            weights[i] = cross / -2.0f;
+        }
+        total += weights[i];
+    }
+    f32 r = fn_8001AA98(&lbl_801ACAA4, 0.0f, total);
+    int i;
+    for (i = 0; i < n; i++) {
+        r -= weights[i];
+        if (r < 0.0f) {
+            break;
+        }
+    }
+    if (i >= n) {
+        i = 0;
+    }
+    for (int j = 0; j < 3; j++) {
+        tri[j].x = a->mVerts[a->mTris[i * 3 + j]].x;
+        tri[j].y = a->mVerts[a->mTris[i * 3 + j]].y;
+    }
+    RandomPointInTriangle(out, &tri[0], &tri[1], &tri[2]);
+}
+
+// A random point in a spot's circle.
+void RouteSpotRandomPoint(Vec3* spot, Vec2* out) {
+    f32 r = spot->z * fn_8001ABE4(&lbl_801ACAA4);
+    f32 a = fn_8001AA98(&lbl_801ACAA4, 0.0f, 6.2831855f);
+    out->x = spot->x + r * (f32)sin(a);
+    out->y = spot->y + r * (f32)cos(a);
+}
+
+// A random point of a node.
+u8 RouteRandomPoint(CameraField* f, int node, Vec2* out) {
+    u16 i;
+    switch (RouteNodeKind(f, node, &i)) {
+    case 0:
+        out->x = f->mPoints[i].x;
+        out->y = f->mPoints[i].y;
+        return 1;
+    case 1:
+        out->x = fn_8001AA98(&lbl_801ACAA4, f->mMarkers[i].m00, f->mMarkers[i].m08);
+        out->y = fn_8001AA98(&lbl_801ACAA4, f->mMarkers[i].m04, f->mMarkers[i].m0C);
+        return 1;
+    case 2:
+        RouteAreaRandomPoint(&f->mAreas[i], out);
+        return 1;
+    case 3:
+        RouteSpotRandomPoint(&f->mSpots[i], out);
+        return 1;
+    }
+    return 0;
+}
+
+// A random point of a random area.
+u8 RouteRandomAreaPoint(CameraField* f, Vec2* out) {
+    u16 n = f->mAreaCount;
+    if (n == 0) {
+        return 0;
+    }
+    int node = f->mPointCount + f->mMarkerCount + fn_8001A8E0(&lbl_801ACAA4, 0, n - 1);
+    u16 i;
+    if (RouteNodeKind(f, node, &i) != 2) {
+        HANG();
+    }
+    return RouteRandomPoint(f, node, out);
+}
+#endif
+
+#ifndef MODULE_SERVER
+struct SkyColor {
+    u8 r, g, b, a;
+};
+
+static inline SkyColor* SkyColorOf(TFHModelSubstance* m) {
+    return (SkyColor*)((u8*)m->GetNode(2) + 0xC);
+}
+
+void FieldSetSkyColor0(CameraField* f, const SkyColor* c) {
+    SkyColor* d = SkyColorOf(f->mModels[0]);
+    d->r = c->r;
+    d->g = c->g;
+    d->b = c->b;
+    d->a = c->a;
+}
+
+void FieldSetSkyColor1(CameraField* f, const SkyColor* c) {
+    SkyColor* d = SkyColorOf(f->mModels[1]);
+    d->r = c->r;
+    d->g = c->g;
+    d->b = c->b;
+    d->a = c->a;
+}
+
+void FieldSetSkyColor2(CameraField* f, const SkyColor* c) {
+    SkyColor* d = SkyColorOf(f->mModels[2]);
+    d->r = c->r;
+    d->g = c->g;
+    d->b = c->b;
+    d->a = c->a;
+}
+
+void FieldSetSkyColor3(CameraField* f, const SkyColor* c) {
+    SkyColor* d = SkyColorOf(f->mModels[3]);
+    d->r = c->r;
+    d->g = c->g;
+    d->b = c->b;
+    d->a = c->a;
+}
+
+SkyColor* FieldSkyColor0(CameraField* f) {
+    return SkyColorOf(f->mModels[0]);
+}
+
+SkyColor* FieldSkyColor1(CameraField* f) {
+    return SkyColorOf(f->mModels[1]);
+}
+
+SkyColor* FieldSkyColor2(CameraField* f) {
+    return SkyColorOf(f->mModels[2]);
+}
+
+SkyColor* FieldSkyColor3(CameraField* f) {
+    return SkyColorOf(f->mModels[3]);
+}
+
+// Places the sun for the time of day (hours).
+void FollowSetup(CameraField* f, f32 hour) {
+    f32 a = 6.2831855f * -(hour + 17.5f) / 360.0f;
+    f32 x = 10000.0f * (f32)sin(a);
+    f32 z = 10000.0f * (f32)cos(a);
+    TFHSubstNodeTransform* root = RootOf(f->mModels[0]);
+    root->mPos.x = x;
+    root->mPos.y = 10000.0f;
+    root->mPos.z = z;
+}
+
+// Places the moon.
+void FollowSetup2(CameraField* f) {
+    f32 a = 6.2831855f * -17.5f / 360.0f;
+    f32 x = 10000.0f * (f32)sin(a);
+    f32 z = 10000.0f * (f32)cos(a);
+    TFHSubstNodeTransform* root = RootOf(f->mModels[2]);
+    root->mPos.x = x;
+    root->mPos.y = 10000.0f;
+    root->mPos.z = z;
+}
+#endif
