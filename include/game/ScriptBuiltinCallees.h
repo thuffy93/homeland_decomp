@@ -2716,8 +2716,8 @@ int Notice147F1C__FP7Requestii(int, int, int);
 #define SBC_147F1C Notice147F1C__FP7Requestii
 int fn_4_DC508(int, int, int);
 #define SBC_147FDC fn_4_DC508
-int fn_4_DC698(int, int);
-#define SBC_148144 fn_4_DC698
+int AskChoice__FP7Requesti(int, int);
+#define SBC_148144 AskChoice__FP7Requesti
 int fn_4_DC73C(int, int, int, int, int, int, int, f32);
 #define SBC_1481DC fn_4_DC73C
 int fn_4_DC988(int, int, int, int, int, int);
@@ -2732,8 +2732,8 @@ int Ask1486A4__FP7Request(int);
 #define SBC_1486A4 Ask1486A4__FP7Request
 int Ask148700__FP7Request(int);
 #define SBC_148700 Ask148700__FP7Request
-int fn_4_DCDD8(int);
-#define SBC_148790 fn_4_DCDD8
+int AskItems__FP7Request(int);
+#define SBC_148790 AskItems__FP7Request
 int fn_4_DCEFC(int, int, int, int);
 #define SBC_148840 fn_4_DCEFC
 int fn_4_DD0F0(int, int);
@@ -2904,6 +2904,10 @@ void* Get__Q29CellArray8IteratorCFv(void*);
 int Next__Q29CellArray8IteratorFv(void*);
 #endif
 #define SBC_800193E0 Next__Q29CellArray8IteratorFv
+#ifdef SBD_DECLARE
+int fn_8001983C(void*, int);
+#endif
+#define SBC_8001983C fn_8001983C
 #ifdef SBD_DECLARE
 int fn_8001A938(int*, int, int);
 #endif
@@ -5659,8 +5663,8 @@ int Notice147F1C__FP7Requestii(int, int, int);
 #define SBC_147F1C Notice147F1C__FP7Requestii
 int fn_2_147FDC(int, int, int);
 #define SBC_147FDC fn_2_147FDC
-int fn_2_148144(int, int);
-#define SBC_148144 fn_2_148144
+int AskChoice__FP7Requesti(int, int);
+#define SBC_148144 AskChoice__FP7Requesti
 int fn_2_1481DC(int, int, int, int, int, int, int, f32);
 #define SBC_1481DC fn_2_1481DC
 int fn_2_1483B8(int, int, int, int, int, int);
@@ -5675,8 +5679,8 @@ int Ask1486A4__FP7Request(int);
 #define SBC_1486A4 Ask1486A4__FP7Request
 int Ask148700__FP7Request(int);
 #define SBC_148700 Ask148700__FP7Request
-int fn_2_148790(int);
-#define SBC_148790 fn_2_148790
+int AskItems__FP7Request(int);
+#define SBC_148790 AskItems__FP7Request
 int fn_2_148840(int, int, int, int);
 #define SBC_148840 fn_2_148840
 int fn_2_148A34(int, int);
@@ -5847,6 +5851,10 @@ void* Get__Q29CellArray8IteratorCFv(void*);
 int Next__Q29CellArray8IteratorFv(void*);
 #endif
 #define SBC_800193E0 Next__Q29CellArray8IteratorFv
+#ifdef SBD_DECLARE
+int fn_8001983C(void*, int);
+#endif
+#define SBC_8001983C fn_8001983C
 #ifdef SBD_DECLARE
 int fn_8001A938(int*, int, int);
 #endif

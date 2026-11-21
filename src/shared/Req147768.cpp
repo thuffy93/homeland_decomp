@@ -5,7 +5,8 @@
 // placeholders.
 // NONMATCHING: SendMessageBox (97.8%), SendChoice (97%) and Notice147E20
 // (90%: the original passes the player to fn_2_A35EC, declared with one
-// parameter) and Reply (89%: the answer copy's stack slot); the other
+// parameter), Reply (89%: the answer copy's stack slot), AskItems (74%)
+// and ReplyObject (99.9%: stack slots); the other
 // functions are not written yet.
 #include "types.h"
 #include "game/common.h"
@@ -16,12 +17,14 @@
 // addresses so renames follow.
 extern "C" {
 unsigned long strlen(const char* s);
+char* strncpy(char* dst, const char* src, unsigned long n);
 char* strcpy(char* dst, const char* src);
 int SBC_80018A94(int stream, s16 v);
 int SBC_80018ACC(int stream, int v);
 int SBC_80018B8C(void* stream, void* data, u32 size);
 }
 extern int SBD_4ACB8;
+extern "C" void* SBC_8001983C(void* objects, int id); // a net object by id (main.dol)
 
 #define HANG() while (true) {}
 
@@ -101,8 +104,16 @@ struct ScriptObj {
 struct Request {
     SPlayer* mPlayer;
     ScriptObj* mWaiter;
+    u8 unk8[4];
+    int mChoice;       // the asked choice (AskChoice)
+    u8 unk10[0x2C - 0x10];
+    char mText[0x41];  // a text answer
 };
 
+extern u8 gNetObjects[];
+extern u8 gItemFlags[];
+extern ScriptValue gScriptNil;
+int ScriptRawOf(void* p);
 extern u8 gSManualMsgSender[]; // an SManualMsgSender (SManualMsgSender.cpp)
 #define SENDER ((ManualMsgSender*)gSManualMsgSender)
 extern ScriptObj* gScriptManager; // its first word: the running thread
@@ -432,4 +443,73 @@ void RequestDone(Request* r) {
     SendPlayerNotice(r, 0x227);
     ScriptValue a = Value(-0xB);
     Reply(r, &a);
+}
+
+int AskChoice(Request* r, int choice) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    r->mChoice = choice;
+    SendPlayerNotice(r, 0x229);
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return -3;
+}
+
+// Sends the player the item flags and waits.
+int AskItems(Request* r) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    HostSendEscaped(r->mPlayer);
+    SPlayer* p = r->mPlayer;
+    u16 id = p->mId;
+    if ((u8)SBC_A35EC(0x246)) {
+        SEND_ID(id);
+        SEND_DATA(gItemFlags, 0xFB);
+        SBC_A3668();
+    }
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return 0;
+}
+
+// Answers with a text (at most 0x40 characters).
+void ReplyText(Request* r, int len, const char* text) {
+    if (r->mWaiter != 0) {
+        if (len >= 0x41) {
+            HANG();
+        }
+        strncpy(r->mText, text, len);
+        r->mText[len] = 0;
+        SBC_C0B08((int)r->mPlayer, (int)r->mWaiter);
+        r->mWaiter = 0;
+    }
+}
+
+// Answers with a net object's script value (nil: none).
+void ReplyObject(Request* r, int id) {
+    void* o = SBC_8001983C(gNetObjects, id);
+    if (o != 0) {
+        ScriptValue a = Value(ScriptRawOf((u8*)o + 0x60));
+        Reply(r, &a);
+        return;
+    }
+    ScriptValue a = gScriptNil;
+    Reply(r, &a);
+}
+
+void ReplyOne(Request* r) {
+    ScriptValue a = Value(1);
+    Reply(r, &a);
+}
+
+void TextDone(Request* r) {
+    SendPlayerNotice(r, 0x227);
+    ReplyText(r, 0, "");
+}
+
+void RequestDropped(Request* r) {
+    SendPlayerNotice(r, 0x227);
+    r->mWaiter = 0;
 }
