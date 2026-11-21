@@ -1006,12 +1006,12 @@ void* GameCallA__FPv(void*);
 #define SBC_10D340 GameCallA__FPv
 int GameCallB__FPv(void*);
 #define SBC_10D374 GameCallB__FPv
-int fn_4_65C38(int*);
-#define SBC_10DC84 fn_4_65C38
+int EventPick__FP9ZoneEvent(int*);
+#define SBC_10DC84 EventPick__FP9ZoneEvent
 int Host10DD80__FPv(void);
 #define SBC_10DD80 Host10DD80__FPv
-int fn_4_65E60(void);
-#define SBC_10DEAC fn_4_65E60
+int EventTrySpawn__FP9ZoneEvent(void);
+#define SBC_10DEAC EventTrySpawn__FP9ZoneEvent
 int BagDuplicate__FP4SBagi(int, int);
 #define SBC_110710 BagDuplicate__FP4SBagi
 int Discard__4SBagFUs(int, u16);
@@ -4159,12 +4159,12 @@ void* GameCallA__FPv(void*);
 #define SBC_10D340 GameCallA__FPv
 int GameCallB__FPv(void*);
 #define SBC_10D374 GameCallB__FPv
-int fn_2_10DC84(int*);
-#define SBC_10DC84 fn_2_10DC84
+int EventPick__FP9ZoneEvent(int*);
+#define SBC_10DC84 EventPick__FP9ZoneEvent
 int Host10DD80__FPv(void);
 #define SBC_10DD80 Host10DD80__FPv
-int fn_2_10DEAC(void);
-#define SBC_10DEAC fn_2_10DEAC
+int EventTrySpawn__FP9ZoneEvent(void);
+#define SBC_10DEAC EventTrySpawn__FP9ZoneEvent
 int BagDuplicate__FP4SBagi(int, int);
 #define SBC_110710 BagDuplicate__FP4SBagi
 int Discard__4SBagFUs(int, u16);

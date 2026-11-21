@@ -109,7 +109,7 @@ static f64 sUnk18 = 0.5;
 typedef void (*LoadCallback)(int err);
 
 static int sState; // 1: reading, 2: placing, 3: waiting
-static SaveEntry sEntries[PLAYER_MAX];
+SaveEntry sEntries[PLAYER_MAX]; // also read by Host10DBD4.cpp
 static int sCount;
 static SaveParty sParty;
 static LoadCallback sDone;
