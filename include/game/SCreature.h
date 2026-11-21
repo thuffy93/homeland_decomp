@@ -9,6 +9,7 @@
 #include "game/SItem.h"
 #include "game/ObjArray.h"
 #include "game/ScriptVM.h"
+#include "game/ZoneSound.h"
 
 #ifndef HANG
 #define HANG() while (true) {}
@@ -281,12 +282,11 @@ struct ZoneThreads {
     /* 0x1C */ u8 mCells[0x922C - 0x1C];
 };
 
-// The zone's sound state (ZoneSound115D38.cpp, which defines the class;
-// placeholder).
-extern "C" void Init__9ZoneSoundFP5SZone(void* sound, SZone* zone);
-struct ZoneSoundState {
-    ZoneSoundState(SZone* zone) { Init__9ZoneSoundFP5SZone(this, zone); }
-    u8 unk0[0x40];
+// The zone's sound state (game/ZoneSound.h). The SZone ctor calls
+// ZoneSound::Init among the member constructors, so the original ZoneSound
+// had an inline ctor; this wrapper supplies it.
+struct ZoneSoundState : public ZoneSound {
+    ZoneSoundState(SZone* zone) { Init(zone); }
 };
 
 // The compiled script image a zone loads (ScriptImage119C1C.cpp, which
