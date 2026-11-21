@@ -231,6 +231,40 @@ struct ItemList;
 void SortItems(const ItemList* list); // (Item.cpp)
 void ReplyU16149460(Request* r, int value);
 extern "C" SItem* ValuableAt(const ItemList* list, int index); // valuable by position (main.dol Item.cpp)
+
+// A request's item list (Request+0x10; placeholder names).
+struct RequestItems {
+    /* 0x00 */ u8 mCount;
+    /* 0x02 */ u16 mIds[11];
+    /* 0x18 */ int mMoney;
+};
+// What V88 returns for a player (placeholder).
+struct BusyCharge {
+    u8 mFlag;
+    s16 mValue;
+};
+extern u8 gIdObjects[];
+extern int gWorldId;
+extern "C" void* fn_8001983C(void* objects, u16 id); // a net object by ID (main.dol)
+void HostAddressZone(SCreature* c);
+class STechniqueFeatTeleTransport {
+public:
+    void SetArgs(int a, int b, SCreature* player);
+};
+#ifdef MODULE_SERVER
+#define PlayerSendState fn_4_2D93C
+#define PlayerSet490 fn_4_E7538
+#define kSlotGivenText lbl_4_rodata_26404
+#else
+#define PlayerSendState fn_2_BC208
+#define PlayerSet490 fn_2_22760
+#define kSlotGivenText lbl_2_rodata_5EE14
+#endif
+extern "C" {
+void PlayerSendState(SAccountPlayer* p);                      // (placeholder)
+void PlayerSet490(void* obj, SCreature* owner, int a, u8* state); // the object at SPlayer+0x490 (placeholder)
+extern const char* const kSlotGivenText; // "%s ..." (a message text; placeholder)
+}
 // Incoming request replies (message layouts; placeholder names).
 struct MsgByte {
     u8 unk0[2];
@@ -282,6 +316,12 @@ struct MsgWord {
     u16 mId;
     u8 unk4[4];
     char mWord[1];
+};
+struct MsgTele {
+    u8 unk0[2];
+    u16 mItem;
+    int m4;
+    u16 mTo;
 };
 SAccountPlayer::SAccountPlayer(int a, const u8* look, int b, const char* name)
     : SPlayer(0x8011, a, name), mRequest(this) {
@@ -345,6 +385,32 @@ void SAccountPlayer::SetJumpItem(u16 netId) {
 
 u8 SAccountPlayer::CanJumpTo(SCreature* other) {
     return HasSlot(other->mId);
+}
+
+// Gives another player a jump slot (show: say so).
+u8 SAccountPlayer::SetHandsPartner(SAccountPlayer* other, int show) {
+    u16 id = other->mId;
+    if (id == mId) {
+        return 0;
+    }
+    if (HasSlot(id)) {
+        return 0;
+    }
+    for (int i = 0; i < ACCOUNT_SLOTS; i++) {
+        if (mSlots[i] == 0xFFFF) {
+            mSlots[i] = id;
+            if ((u8)show) {
+                char buf[0x194];
+                sprintf(buf, kSlotGivenText, other->GetName());
+                if (strlen(buf) >= 0x191) {
+                    HANG();
+                }
+                SayTo(this, buf, 0, 0);
+            }
+            return 1;
+        }
+    }
+    HANG();
 }
 
 void SAccountPlayer::SetHandsAll(u8 both) {
@@ -835,6 +901,17 @@ void SAccountPlayer::BuyItems(ScriptObject* items, int cost) {
     }
 }
 
+// Pays for a request's items (the request's money and item list).
+void SAccountPlayer::PayRequest() {
+    RequestItems* data = (RequestItems*)&mRequest.unk8[8];
+    AddMoney(data->mMoney, 1);
+    for (int i = 0; i < data->mCount; i++) {
+        u16 id = data->mIds[i];
+        fn_8001983C(gIdObjects, id);
+        ((SBag*)m4C8)->Discard(id);
+    }
+}
+
 void SAccountPlayer::Ask(void* record) {
     AskRecord(&mRequest, record);
 }
@@ -932,10 +1009,64 @@ void SAccountPlayer::ClearBusy() {
     m660 = 0xFFFF;
 }
 
+// Counts the busy time down; when it runs out the business ends (by the
+// player that made it, if any).
+void SAccountPlayer::UpdateBusy() {
+    if (mBusy == -1) {
+        return;
+    }
+    if (mBusy == -2) {
+        if (mFlags48 == 0 && mZone) {
+            EndBusy();
+        }
+        return;
+    }
+    u8 nobody = 0;
+    if (m660 == 0xFFFF) {
+        nobody = 1;
+    }
+    if (gWorldId != -1) {
+        ClearBusy();
+        return;
+    }
+    if (mFlags48 == 0 && mZone) {
+        if (!nobody && ActionId(this) == 2) {
+            return;
+        }
+        mBusy -= mZone->mFrames;
+        if (mBusy <= 0) {
+            SAccountPlayer* by = 0;
+            if (m660 != 0xFFFF) {
+                SCreature* c = (SCreature*)fn_8001983C(&gNetObjects, m660);
+                if (c) {
+                    by = AsAccountPlayer(c);
+                }
+            }
+            FinishBusy(by, nobody);
+            ClearBusy();
+        }
+    }
+}
+
 void SAccountPlayer::SetBusyDone() {
     ClearBusy();
     mBusy = -2;
     m660 = 0xFFFF;
+}
+
+// Back to idle: drops the busy state and tells the zone.
+void SAccountPlayer::EndBusy() {
+    if (mZone) {
+        ClearBusy();
+        BusyCharge* f = (BusyCharge*)V88();
+        f->mFlag = 0;
+        f->mValue = 0;
+        HostAddressZone(this);
+        PlayerSendState(this);
+        static const u8 kIdle[1] = {0xF0};
+        u8 state = kIdle[0];
+        PlayerSet490(m490, this, 1, &state);
+    }
 }
 
 // Message 0x10D: sorts the player's bag.
@@ -961,6 +1092,18 @@ void SAccountPlayer::Flee() {
 void SAccountPlayer::Recv115(const MsgEquip* msg) {
     if (ActionId(this) != 2 && mHp > 0) {
         SetAction(new (this) StateSAccountPlayerEquip(this, msg->mSlot, msg->mEquip != 0));
+    }
+}
+
+// Message 0x11C: a tele-transport to another player.
+void SAccountPlayer::Recv11C(const MsgTele* msg) {
+    if (ActionId(this) != 2) {
+        UseTechniqueAs(0x20, 2, mId, 0);
+        SAccountPlayer* to = FindPlayer(msg->mTo);
+        void* item = fn_8001983C(gIdObjects, msg->mItem);
+        if (ActionId(this) == 8) {
+            ((STechniqueFeatTeleTransport*)((u8*)mActionStates.Cur() + 0x1C))->SetArgs((int)item, msg->m4, to);
+        }
     }
 }
 

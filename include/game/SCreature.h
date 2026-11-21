@@ -1419,7 +1419,7 @@ public:
     int GetMoney();                   // fn_2_BF238
     void SetJumpItem(u16 netId);      // fn_2_BEBEC (placeholder)
     void SetJumpCost(s16 cost);       // fn_2_BEBE4: m626 (placeholder)
-    void SetHandsPartner(SAccountPlayer* other, int a); // fn_2_BEC18 (placeholder)
+    u8 SetHandsPartner(SAccountPlayer* other, int show); // fn_2_BEC18: gives other a jump slot (placeholder)
     u8 CanJumpTo(SCreature* other);   // fn_2_BEBF4 (placeholder)
     // Moves the player to a map at a position (placeholder).
     void WarpTo(int map, int a, int b, Vec2* pos, f32* angle); // fn_2_BF710
@@ -1448,6 +1448,9 @@ public:
     void RemoveCallback(struct ScriptObj* obj); // fn_2_C0B08 (placeholder)
     void RunCallbacks();                // fn_2_C0BA0 (placeholder)
     void BuyItems(struct ScriptObject* items, int cost); // fn_2_C0C10 (placeholder)
+    void PayRequest();                  // fn_2_C0CC0 (placeholder)
+    void EndBusy();                     // fn_2_C1618 (placeholder)
+    void FinishBusy(SAccountPlayer* by, u8 nobody); // fn_2_C134C (placeholder)
     void UpdateBusy();                  // fn_2_C11F0 (placeholder)
     void UpdateHome();                  // fn_2_C00C4 (placeholder)
     void SetHomePoint();                // fn_2_C02F8
@@ -1474,6 +1477,7 @@ public:
     void Recv115(const struct MsgEquip* msg);
     void Recv117(const struct MsgWord* msg);
     void Recv118(const struct MsgTarget* msg);
+    void Recv11C(const struct MsgTele* msg);
     void Recv122(const struct MsgInt16* msg);
     void Recv129(const struct MsgInt* msg);
     void Recv133(const struct MsgDup* msg);

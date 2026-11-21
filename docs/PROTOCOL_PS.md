@@ -718,7 +718,7 @@ direct calls (virtual calls not followed; "-" may just mean that).
 | 0x0119 | 2 | u16@0x2 | `fn_4_358E0` (SAccountPlayer.cpp) | AmiRingSingleCS | yes | 0x0268 |
 | 0x011a | 2 | u16@0x2 | `fn_4_359E8` (SAccountPlayer.cpp) | AmiRingSingleCS | yes | 0x0188, 0x0268 |
 | 0x011b | 2 | (none) | `fn_4_348A0` (SAccountPlayer.cpp) | StateCCPWaitTeleTransport |  | - |
-| 0x011c | 2 | u16@0x2, s32@0x4, u16@0x8 | `fn_4_34B1C` (SAccountPlayer.cpp) | StateCCPWaitTeleTransport (from MenuTeletalkStrategy) | yes | - |
+| 0x011c | 2 | u16@0x2, s32@0x4, u16@0x8 | `Recv11C__14SAccountPlayerFPC7MsgTele` (SAccountPlayer.cpp) | StateCCPWaitTeleTransport (from MenuTeletalkStrategy) | yes | - |
 | 0x011d | 2 | (none) | `Recv11D__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | - |  | - |
 | 0x011e | 2 | u16@0x2 | `Recv11E__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | - |  | - |
 | 0x011f | 2 | s32@0x4 | `Recv11F__14SAccountPlayerFPC6MsgInt` (SAccountPlayer.cpp) | CMyPlayer_2, StateCCPWindMigration, unk_06F2E8, unk_06F7C0, unk_0704BC (from MenuShopStrategy) |  | - |
