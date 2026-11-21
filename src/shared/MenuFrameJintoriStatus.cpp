@@ -177,8 +177,7 @@ int MenuFrameJintoriStatus::Input(PlayerPad* pad) {
 }
 
 static inline void DrawArrow(s16 alpha, const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1) {
-    Color c(0xFF, 0xFF, 0xFF, alpha);
-    fn_8002FBA4(3, c);
+    fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, alpha));
     fn_8002FC08(1);
     fn_8002FC3C(uv, x0, y0, x1, y1, 0);
     fn_8002FC38();
@@ -284,8 +283,7 @@ extern "C" void fn_3_62424(MenuFrameJintoriStatus* f, int row, const MenuPoint* 
     }
     fn_8002FF78();
     fn_8002F108();
-    Color white(0xFF, 0xFF, 0xFF, 0xFF);
-    fn_8002FBA4(3, white);
+    fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, 0xFF));
     fn_8002FC08(1);
     fn_8002FC3C(icon, at->x + 0x135, at->y + 1, at->x + 0x14D, at->y + 0x19, 0);
     fn_8002FC38();
