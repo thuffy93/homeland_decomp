@@ -2773,8 +2773,9 @@ static inline void PlaceAt(SCreature* c, Vec2* spot) {
     }
     c->mZone->Touch();
     Angle facing = *(Angle*)&c->mFacing;
+    f32 y;
     f32 x = c->mPos.x;
-    f32 y = c->mPos.y;
+    y = c->mPos.y;
     u16 id = c->mId;
     if (BeginHostMsg(0x188)) {
         HostWriteU16(id);
