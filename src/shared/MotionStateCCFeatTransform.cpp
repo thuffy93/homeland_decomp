@@ -154,7 +154,7 @@ static int ApplyTransform(CCreature* owner, u8 technique, u16 form) {
         return 0;
     }
     const void* name = owner->GetName();
-    owner->GetBalloon()->Say(name);
+    owner->GetBalloon()->SetText((const char*)name);
     return 1;
 }
 

@@ -307,19 +307,62 @@ struct EffectParam {
     }
 };
 
-// Speech/emote balloon over a creature (Balloon.cpp; the 0x1A7 message
-// uses it too). Placeholder names.
-class Balloon {
-public:
-    void Set(const void* message);
-    void Say(const void* name); // fn_3_B634 (placeholder)
-    void Clear();               // fn_3_8CAC (placeholder)
-    void ClearIcon();           // fn_3_AAA0 (placeholder)
-    void AddIcon(u16 id);       // fn_3_A660 (placeholder)
+// The name and speech balloon over a creature (Balloon.cpp; creature+0xA8,
+// also the talk window's name). It shows three lines of 31 characters and
+// keeps a three-line log; a pending message is shown a character at a
+// time. Placeholder names.
+class CCreature;
+// Its data (the original's vtable pointer follows it, at 0x1A0).
+struct BalloonData {
+    /* 0x000 */ int mWidth; // the line width (CNetPlayer sets its style here)
+    /* 0x004 */ f32 mPos[3]; // where it is drawn from
+    /* 0x010 */ f32 mHeight; // scales the camera's up vector over mPos
+    /* 0x014 */ u8 unk14[4];
+    /* 0x018 */ f32 mPos18[3];
+    /* 0x024 */ char mName[0x15];
+    /* 0x039 */ char mLines[3][31];
+    /* 0x096 */ char mLog[3][31];
+    /* 0x0F4 */ int mLogPos;
+    /* 0x0F8 */ s16 mF8;
+    /* 0x0FC */ int mLogTimer;
+    /* 0x100 */ int unk100; // frames left shown
+    /* 0x104 */ u8 unk104;  // shown
+    /* 0x106 */ s16 mWait;
+    /* 0x108 */ s16 mSpeed;
+    /* 0x10A */ u16 mFlags; // 1 typing, 2 (placeholder)
+    /* 0x10C */ s16 mBlink;
+    /* 0x10E */ s16 mBlinkFrame;
+    /* 0x110 */ u8 mRestart;
+    /* 0x114 */ const char* mPending;
+    /* 0x118 */ char mBuffer[0x7C];
+    /* 0x194 */ int mMode;
+    /* 0x198 */ s16 m198;
+    /* 0x19A */ s16 m19A;
+    /* 0x19C */ u8 mHideName;
+    /* 0x19D */ u8 unk19D[3];
+};
 
-    /* 0x000 */ u8 unk0[0x100];
-    /* 0x100 */ int unk100;
-    /* 0x104 */ u8 unk104;
+class Balloon : public BalloonData {
+public:
+    Balloon();                  // fn_3_8BC4
+    void Set(const void* message);
+    void SetText(const char* name); // the name (20 bytes)
+    void Clear();
+    void ClearIcon();
+    void AddIcon(u16 id);       // one character
+
+    virtual void SetLineChar(int line, int i, char c); // fn_3_8D8C
+    virtual void SetLine(int line, const char* text);  // fn_3_AA6C
+    virtual s16 Width();                                // fn_3_8C9C: 30
+    virtual char* Line(int line);                       // fn_3_99AC
+    virtual void SetLogChar(int line, int i, char c);  // fn_3_AC54
+    virtual s16 LogWidth();                             // fn_3_AD9C: 30
+    virtual char* LogLine(int line);                    // fn_3_99C0
+    virtual char* Buffer();                             // fn_3_8CA4
+    virtual s16 BufferSize();                           // fn_3_B098: 0x78
+    virtual void Draw(CCreature* owner, int height);    // fn_3_8DA0
+
+    /* 0x1A0 */ // vtable
 };
 
 // Text shown floating over a creature (creature+0x24C; also used by the
@@ -329,7 +372,6 @@ extern "C" const u32 gFloatTextColor;
 extern "C" {
 void fn_3_3A19C(void* reaction, class CCreature* owner); // CreatureReaction's constructor
 void fn_3_37E70(void* mover);                            // CreatureMover's constructor
-void fn_3_8BC4(void* label);                             // NameLabel's constructor
 void fn_3_73700(void* text);                             // FloatText's constructor
 }
 
@@ -496,12 +538,7 @@ struct BinderList {
 };
 
 // The name shown over a creature (CCreature+0xA8). Placeholder names.
-struct NameLabel {
-    NameLabel() { fn_3_8BC4(this); }
-    void SetText(const char* text); // fn_3_B634
-
-    /* 0x000 */ u8 unk0[0x1A4];
-};
+typedef Balloon NameLabel;
 
 // CCreature's base, named by its RTTI; it adds no members here.
 class Creature;
