@@ -1561,7 +1561,7 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
 
 // Asks the host to use a technique (message 0x14B).
 void CControllablePlayer::UseTechnique(int technique, const int* cls, CCreature* target, int arg) {
-    if ((gTechniqueClass[*cls].mFlags & 3) == 1 && !target) {
+    if ((gTechniqueClass[*cls].mFlags & 3U) == 1 && !target) {
         while (true) {
         }
     }
