@@ -4,10 +4,10 @@
 // blessing, summoning a monster or a golem, a box, lightning, healing,
 // strength, a revival, whispering to a player and chasing one. The
 // miracles are unk_09E444's table. Names are placeholders.
-// NONMATCHING: first pass. The Zone/CameraField copy constructors (the
-// server's CameraFollow/CameraField layouts differ from Camera.h's in
-// places), CanCast's range checks, CastSummon/CastBox; .data: this unit
-// also emits TState<GodSystem>'s weak RTTI and vtable.
+// NONMATCHING: the weak Zone/CameraField/CameraFollow copy constructors
+// (the server's CameraFollow copies its tweens as sub-structs, Camera.h has
+// them flat); register allocation elsewhere; .data: this unit also emits
+// TState<GodSystem>'s weak RTTI and vtable.
 #include "types.h"
 #define HOSTRODATA_TABLE_ONLY
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
@@ -193,7 +193,7 @@ u8 CanTarget(int i) {
         return 0;
     }
     int screen = ((GodState*)gActingList.mState)->GetId();
-    SCreature* c = (SCreature*)gActingList.CurrentPicked();
+    SCreature* c = gActingList.CurrentPicked();
     switch (m->mTarget) {
     case 4:
         return 1;
@@ -232,19 +232,34 @@ int CanCast(int i) {
         return 0;
     }
     int screen = ((GodState*)gActingList.mState)->GetId();
-    if ((i >= 5 && i < 7) || (i >= 14 && i < 22)) {
+    switch (i) {
+    case 22:
+    case 23:
+        if (gActingList.HasFlag(i - 0x16)) {
+            return 0;
+        }
+        break;
+    case 5:
+    case 6:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
         if (screen == 3) {
             SZone* zone = (SZone*)((GodStateDetailView*)gActingList.mState)->Zone();
             if (zone != 0 && !zone->HasEvent()) {
                 return 0;
             }
         }
-    } else if (i >= 22 && i < 24) {
-        if (gActingList.HasFlag(i - 0x16)) {
-            return 0;
-        }
+        break;
     }
     switch (m->mTarget) {
+    case 4:
+        return 1;
     case 0:
     case 1:
     case 2:
@@ -253,8 +268,6 @@ int CanCast(int i) {
             return 1;
         }
         break;
-    case 4:
-        return 1;
     }
     return 0;
 }
@@ -537,7 +550,7 @@ int OnYesNo(void* user, int choice, MenuRingYesNo* menu) {
 
 // A blessing on the picked player.
 int CastBless() {
-    SCreature* c = (SCreature*)gActingList.CurrentPicked();
+    SCreature* c = gActingList.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 7;
     }
@@ -579,8 +592,11 @@ int CastSummon(int kind) {
     if (gActingList.CurrentPicked() != 0) {
         return 9;
     }
-    Zone copy = *zone;
-    u8 free = ((SZone*)&copy)->IsFreeSpot(&pos, 0, GetModelSize(kind));
+    bool free;
+    {
+        Zone copy = *zone;
+        free = ((SZone*)&copy)->IsFreeSpot(&pos, 0, GetModelSize(kind));
+    }
     if (!free) {
         return 9;
     }
@@ -664,8 +680,11 @@ int CastBox(s16 kind) {
     Vec2 pos;
     pos.x = cur.x;
     pos.y = cur.y;
-    Zone copy = *zone;
-    u8 free = ((SZone*)&copy)->IsFreeSpot(&pos, 0, GetModelSize(0x256));
+    bool free;
+    {
+        Zone copy = *zone;
+        free = ((SZone*)&copy)->IsFreeSpot(&pos, 0, GetModelSize(0x256));
+    }
     if (!free) {
         int r = 0xB;
         if (kind == 0x6B) {
@@ -709,7 +728,7 @@ struct LightningKind {
 
 // Lightning on the picked creature (three strengths).
 int CastLightning(int i) {
-    SCreature* c = (SCreature*)gActingList.CurrentPicked();
+    SCreature* c = gActingList.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
     }
@@ -767,7 +786,7 @@ static inline int AliveId(SCreature* c) {
 
 // Healing the picked creature.
 int CastHeal() {
-    SCreature* c = (SCreature*)gActingList.CurrentPicked();
+    SCreature* c = gActingList.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
     }
@@ -808,7 +827,7 @@ int CastHeal() {
 
 // More strength for the picked creature for a while.
 int CastStrength() {
-    SCreature* c = (SCreature*)gActingList.CurrentPicked();
+    SCreature* c = gActingList.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
     }
@@ -853,7 +872,7 @@ int CastStrength() {
 
 // Reviving the picked dead creature (the cost grows with its level).
 int CastRevive() {
-    SCreature* c = (SCreature*)gActingList.CurrentPicked();
+    SCreature* c = gActingList.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
     }
@@ -892,7 +911,7 @@ static void OnWhisperDone();
 
 // Whispering to the picked player: the text is typed on a keyboard.
 int CastWhisper() {
-    SCreature* c = (SCreature*)gActingList.CurrentPicked();
+    SCreature* c = gActingList.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
     }
@@ -908,6 +927,8 @@ int CastWhisper() {
 static void OnWhisperChange() {
     sWhisperFrame->SetWrappedText(fn_8001C28C(), 0x2B);
 }
+
+static const u8 sFrameHidden[1] = {0x40};
 
 static void OnWhisperDone() {
     if (strlen(fn_8001C28C()) != 0) {
@@ -942,13 +963,16 @@ static void OnWhisperDone() {
         }
     }
     if (sWhisperFrame != 0) {
-        sWhisperFrame->mFlags |= 0x40;
+        sWhisperFrame->mFlags |= sFrameHidden[0];
     }
     sWhisperFrame = 0;
     fn_8001BF98(&lbl_4_rodata_29E70, &sWhisperFrame);
 }
 
 int OnChase(void* user, MenuGodTechChase* menu);
+
+static const u8 sChaseBonded[1] = {1};
+static const u8 sChaseUndead[1] = {2};
 
 // The players to chase, by name: a menu, or sent to a player.
 void ShowChase(u8 send, SPlayer* to) {
@@ -961,10 +985,10 @@ void ShowChase(u8 send, SPlayer* to) {
         u8 flags = 0;
         e->mId = c->mId;
         if (c->V150()) {
-            flags = 1;
+            flags = sChaseBonded[0];
         }
         if (c->Base()->IsUndead()) {
-            flags |= 2;
+            flags |= sChaseUndead[0];
         }
         e->mFlags = flags;
         n++;
@@ -1039,7 +1063,8 @@ int OnChase(void* user, MenuGodTechChase* menu) {
     if (((GodState*)gActingList.mState)->GetId() == 3) {
         ((GodStateDetailView*)gActingList.mState)->mC4 = 1;
     }
-    gActingList.Change(s);
+    GodStateHandler* sys = &gActingList;
+    sys->Change(s);
     ScreenPos at;
     at.x = c->mPos.x;
     at.y = c->mPos.y - 0.3;
@@ -1071,7 +1096,7 @@ int UnlockOption(s16 i) {
 
 void CloseWhisper() {
     if (sWhisperFrame != 0) {
-        sWhisperFrame->mFlags |= 0x40;
+        sWhisperFrame->mFlags |= sFrameHidden[0];
     }
     sWhisperFrame = 0;
     fn_8001BFB8();

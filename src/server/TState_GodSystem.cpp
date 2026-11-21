@@ -367,10 +367,10 @@ GodZone* GodStateHandler::CurrentZone() {
     return 0;
 }
 
-int GodStateHandler::CurrentPicked() {
+SCreature* GodStateHandler::CurrentPicked() {
     GodStateDetailView* s = (GodStateDetailView*)Find(3);
     if (s != 0) {
-        return s->PickedValue();
+        return (SCreature*)s->PickedValue();
     }
     return 0;
 }

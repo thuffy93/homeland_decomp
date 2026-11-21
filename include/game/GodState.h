@@ -49,7 +49,7 @@ public:
     void GetCursor(ScreenPos* out);
     void GetScreenCursor(ScreenPos* out);
     class GodZone* CurrentZone();
-    int CurrentPicked();
+    class SCreature* CurrentPicked(); // the detail screen's picked creature
     void StartShutdown();
     void CancelShutdown();
     void ResetShutdown();
