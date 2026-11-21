@@ -1412,28 +1412,20 @@ extern "C" void fn_3_21B78(CCreature* c, int kind) {
     case 8:
         c->ChangeMotion(new (c) MotionStateCCGetoutedIn(5));
         break;
-    case 9: {
-        Vec2 to = c->mPos;
-        Vec2 from = c->mPos;
-        c->ChangeMotion(new (c) MotionStateCCJumpOut(from, to));
+    case 9:
+        c->ChangeMotion(new (c) MotionStateCCJumpOut(Vec2(c->mPos), Vec2(c->mPos)));
         break;
-    }
     case 0xA:
         c->ChangeMotion(new (c) MotionStateCCDroped);
+        break;
+    case 0xD:
+        c->ChangeMotion(new (c) MotionStateCCGolemAceOut(Vec2(c->mPos), Vec2(c->mPos), 30));
         break;
     case 0xC: {
         CCreature* me = gLocalPlayer;
         if (me) {
-            Vec2 to = c->mPos;
-            Vec2 from = me->mPos;
-            c->ChangeMotion(new (c) MotionStateCCJumpOut(from, to));
+            c->ChangeMotion(new (c) MotionStateCCJumpOut(Vec2(me->mPos), Vec2(c->mPos)));
         }
-        break;
-    }
-    case 0xD: {
-        Vec2 to = c->mPos;
-        Vec2 from = c->mPos;
-        c->ChangeMotion(new (c) MotionStateCCGolemAceOut(from, to, 30));
         break;
     }
     }
@@ -3216,6 +3208,10 @@ extern const char* const lbl_3_rodata_26C80; // (placeholder)
 // A reaction the host shows.
 extern "C" void fn_3_25FB8(CCreature* c, const u8* msg) {
     MotionStateCCreature* state;
+    u8 reaction;
+    int hurt;
+    int motion;
+    int value;
     switch (msg[2]) {
     case 0:
         state = new (c) MotionStateCCParamChanged(0xC3, lbl_3_rodata_26C80, 0, 0x21, 0);
@@ -3224,26 +3220,38 @@ extern "C" void fn_3_25FB8(CCreature* c, const u8* msg) {
         state = new (c) MotionStateCCParamChanged(0xBE, lbl_3_rodata_26C80, 0, 0x21, 0);
         break;
     case 2:
-        state = new (c) MotionStateCCParamChanged(0xC5, 0, 0, 0xD, fn_8001A938(&lbl_801ACAA4, 1, 0x7F));
-        break;
+        motion = 0xC5;
+        reaction = 0xD;
+        value = fn_8001A938(&lbl_801ACAA4, 1, 0x7F);
+        goto changed;
     case 3:
-        state = new (c) MotionStateCCParamChanged(0xC9, 0, 0, 0xE, fn_8001A938(&lbl_801ACAA4, 1, 0x7F));
-        break;
+        motion = 0xC9;
+        reaction = 0xE;
+        value = fn_8001A938(&lbl_801ACAA4, 1, 0x7F);
+        goto changed;
     case 4:
-        state = new (c) MotionStateCCParamChanged(0xC7, 0, 0, 0xF, fn_8001A938(&lbl_801ACAA4, 1, 0x7F));
+        motion = 0xC7;
+        reaction = 0xF;
+        value = fn_8001A938(&lbl_801ACAA4, 1, 0x7F);
+    changed:
+        state = new (c) MotionStateCCParamChanged(motion, 0, 0, reaction, value);
         break;
     case 5:
-        state = new (c) MotionStateCCDamaged(0x9E, fn_8001A938(&lbl_801ACAA4, 10, 0x6F), 0x21);
-        break;
+        hurt = 0x9E;
+        goto damaged;
     case 6:
-        state = new (c) MotionStateCCDamaged(0xA7, fn_8001A938(&lbl_801ACAA4, 10, 0x6F), 0x21);
-        break;
+        hurt = 0xA7;
+        goto damaged;
     case 7:
-        state = new (c) MotionStateCCDamaged(0xA4, fn_8001A938(&lbl_801ACAA4, 10, 0x6F), 0x21);
-        break;
+        hurt = 0xA4;
+        goto damaged;
     case 8:
-        state = new (c) MotionStateCCDamaged(0xA5, fn_8001A938(&lbl_801ACAA4, 10, 0x6F), 0x21);
+        hurt = 0xA5;
+    damaged: {
+        value = fn_8001A938(&lbl_801ACAA4, 10, 0x6F);
+        state = new (c) MotionStateCCDamaged(hurt, value, 0x21);
         break;
+    }
     case 9:
         state = new (c) MotionStateCMFakeDead;
         break;
@@ -3997,21 +4005,27 @@ static inline u8 Differs(const Vec2& a, const Vec2& b) {
     return differs;
 }
 
+struct JumpMsg {
+    u8 unk0[4];
+    Vec2 mTo;
+    f32 mHeight;
+    s16 mFrames;
+    s8 mFace;
+};
+
 // Jumps to a point (facing it, if told).
-extern "C" void fn_3_28078(CCreature* c, const u8* msg) {
+extern "C" void fn_3_28078(CCreature* c, const JumpMsg* msg) {
     c->mMover.Stop(c);
-    const Vec2& to = *(const Vec2*)(msg + 4);
-    if (((const s8*)msg)[0x12] && Differs(c->mPos, to)) {
-        if (Differs(c->mPos, to)) {
+    if (msg->mFace && Differs(c->mPos, msg->mTo)) {
+        if (Differs(c->mPos, msg->mTo)) {
             f32 angle;
-            fn_800087E0(&angle, &c->mPos, &to);
+            fn_800087E0(&angle, &c->mPos, &msg->mTo);
             if (!(c->mFlags23 & 0x10)) {
                 c->mFacing = angle;
             }
         }
     }
-    Vec2 dest = to;
-    c->ChangeMotion(new (c) MotionStateCCJump(*(const f32*)(msg + 0xC), *(const s16*)(msg + 0x10), dest));
+    c->ChangeMotion(new (c) MotionStateCCJump(msg->mHeight, msg->mFrames, Vec2(msg->mTo)));
 }
 
 extern "C" void fn_3_28184(CCreature* c, const u8* msg) {
@@ -4034,9 +4048,7 @@ extern "C" void fn_3_28278(CCreature* c) {
 
 // Jumps out where it stands (never a monster).
 extern "C" void fn_3_28298(CCreature* c) {
-    Vec2 to = c->mPos;
-    Vec2 from = c->mPos;
-    c->ChangeMotion(new (c) MotionStateCCJumpOut(from, to));
+    c->ChangeMotion(new (c) MotionStateCCJumpOut(Vec2(c->mPos), Vec2(c->mPos)));
     if (c->mType & 0x20) {
         while (true) {
         }
