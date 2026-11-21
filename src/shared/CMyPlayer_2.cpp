@@ -778,7 +778,7 @@ extern "C" u8 fn_3_2D0E8(CMyPlayer* p, CItem* item) {
 // The place the HUD points at, or the field area the player stands in.
 static inline u16 PointedPlace(CMyPlayer* p) {
     PlayerData* d = p->GetData();
-    u16 place = d->mHud.mMode == 2 ? d->mHud.mPlace : 0xFFFF;
+    u16 place = d->mHud.mTarget.mMode == 2 ? d->mHud.mTarget.mPlace : 0xFFFF;
     if (place == 0xFFFF) {
         place = fn_3_16AB0(p->GetCamera()->GetField(), &p->mPos);
     }

@@ -16,17 +16,45 @@ inline u8 PadAnyFaceHeld(PlayerPad* pad) {
     return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons & 0xF) != 0 : 0;
 }
 
-// The local player's HUD tracker (unk_039810.cpp). Placeholder names.
+// What the HUD points at: a creature (mode 1) or one of the zone's places
+// (mode 2). Placeholder names.
+struct HudTarget {
+    /* 0x0 */ int mMode; // 0: nothing
+    /* 0x4 */ union {
+        u16 mId;    // mode 1: the creature's object ID
+        u32 mIndex; // mode 2: the place's index
+    };
+    /* 0x8 */ u16 mPlace; // mode 2: the place's ID
+};
+
+// The marker over what the HUD points at (fn_3_18F54..; placeholder).
+struct HudMarker {
+    u8 unk0[0xC];
+};
+extern "C" {
+void fn_3_18F54(HudMarker* m);                         // its constructor
+void fn_3_19100(HudMarker* m, s16 flags);              // its destructor
+void fn_3_19160(HudMarker* m, class CCreature* c);     // over a creature
+void fn_3_191C8(HudMarker* m, const void* place);      // over a place
+void fn_3_19254(HudMarker* m);                         // hidden
+}
+
+// The local player's HUD tracker (unk_039810.cpp): picks the creature or
+// place in front of the player. Placeholder names.
 class PlayerHud {
 public:
-    void Update();         // fn_3_398C0
-    void Close();          // fn_3_39B18
-    class CCreature* Target(); // fn_3_3A078: the creature pointed at, if any
+    PlayerHud();                 // fn_3_39810
+    ~PlayerHud();                // fn_3_39844
+    void Init(class CControllablePlayer* owner); // fn_3_3989C
+    void Update();               // fn_3_398C0
+    void Close();                // fn_3_39B18
+    class CCreature* Target();   // fn_3_3A078: the creature pointed at, if any
 
-    /* 0x00 */ u8 unk0[0x10];
-    /* 0x10 */ int mMode; // 2: pointing at a place
-    /* 0x14 */ u8 unk14[4];
-    /* 0x18 */ u16 mPlace;
+    /* 0x00 */ class CControllablePlayer* mOwner;
+    /* 0x04 */ HudMarker mMarker;
+    /* 0x10 */ HudTarget mTarget;
+    /* 0x1C */ u16 mNamed; // the creature whose name it shows (0xFFFF: none)
+    /* 0x1E */ s8 mEnabled;
 };
 
 // Per-player data returned by CControllablePlayer::GetData. Placeholder.
