@@ -300,7 +300,7 @@ void CMonster::VA8() {
 
 void CMonster::VB0(const Vec2* to) {
     mStates.Change(new (this) StateCMonsterBindEscape(this, to));
-    mFloatText.ShowColored(gMsgMonsterEscaped, gFloatTextColor);
+    { FloatText* ft = &mFloatText; ft->ShowColored(gMsgMonsterEscaped, gFloatTextColor); }
 }
 
 u8 CMonster::V70() {

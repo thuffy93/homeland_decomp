@@ -640,7 +640,7 @@ u8 CControllablePlayer::CanWalk() {
                                             NetMsgEnd();
                                         }
                                     } else {
-                                        other->mFloatText.ShowColored(lbl_3_rodata_26B08, gFloatTextColor);
+                                        { FloatText* ft = &other->mFloatText; ft->ShowColored(lbl_3_rodata_26B08, gFloatTextColor); }
                                     }
                                 }
                             } else {
@@ -913,7 +913,7 @@ void BreakBind(CControllablePlayer* player, void* escape) {
 // Runs from the binders to to.
 void CControllablePlayer::VB0(const Vec2* to) {
     ChangeState(this, new (this) StateCCPBindEscape(this, to));
-    mFloatText.ShowColored(gMsgMonsterEscaped, gFloatTextColor);
+    { FloatText* ft = &mFloatText; ft->ShowColored(gMsgMonsterEscaped, gFloatTextColor); }
 }
 
 void CControllablePlayer::VA8() {

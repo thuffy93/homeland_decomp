@@ -766,7 +766,7 @@ extern const char* const lbl_3_rodata_26B10; // (placeholder)
 // Whether a technique item can be used now.
 extern "C" u8 fn_3_2D0E8(CMyPlayer* p, CItem* item) {
     if ((item->mFlags & 0x80) && (p->V6C() || p->V70())) {
-        p->mFloatText.ShowColored(lbl_3_rodata_26BE4, lbl_3_rodata_367D8);
+        { FloatText* ft = &p->mFloatText; ft->ShowColored(lbl_3_rodata_26BE4, lbl_3_rodata_367D8); }
         return 0;
     }
     if (item->mId >= 0x84 && item->mId < 0x8A) {
@@ -1700,7 +1700,7 @@ extern "C" int fn_3_2EE3C(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
     case 1: {
         char text[0x30];
         sprintf(text, lbl_3_rodata_26BF8, gItemNames[item->mId]);
-        p->mFloatText.ShowColored(text, gFloatTextColor);
+        { FloatText* ft = &p->mFloatText; ft->ShowColored(text, gFloatTextColor); }
         u16 itemId = item->mNetId;
         u16 id = p->mId;
         if (NetMsgBegin(0x112)) {

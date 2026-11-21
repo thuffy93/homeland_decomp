@@ -99,11 +99,16 @@ public:
     virtual void Exit(CCreature* owner);
 
     /* 0x04 */ Vec3 mTo;
+    /* 0x10 */ u8 unk10[8];
 };
 
 // An angle read from a message.
 struct Angle {
-    Angle() {}
+    f32 mValue;
+};
+// The facing slots of a chain message (their constructor is in CCreature.cpp).
+struct AngleSlot {
+    AngleSlot();
     f32 mValue;
 };
 
@@ -310,7 +315,7 @@ void CPlayer::VDC() {
     if (mWarn) {
         if (--mWarnTimer <= 0) {
             mWarnTimer = 150;
-            mFloatText.ShowColored(lbl_3_rodata_26978, gFloatTextColor);
+            { FloatText* ft = &mFloatText; ft->ShowColored(lbl_3_rodata_26978, gFloatTextColor); }
         }
     }
     CCreature::VDC();
@@ -633,7 +638,7 @@ void CPlayer::VB0(const Vec2* to) {
     f32 angle;
     fn_800087E0(&angle, &mPos, to);
     mMover.Start(this, to, &angle, 1, 0, 0, 1.0f);
-    mFloatText.ShowColored(gMsgMonsterEscaped, gFloatTextColor);
+    { FloatText* ft = &mFloatText; ft->ShowColored(gMsgMonsterEscaped, gFloatTextColor); }
 }
 
 u8 CPlayer::V70() {
@@ -710,61 +715,61 @@ void CPlayer::V100(int reason) {
     ((AppearanceCPlayer*)player->mModel)->Release();
     switch (reason) {
     case 1:
-        player->mFloatText.ShowColored(lbl_3_rodata_26984, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26984, gFloatTextColor); }
         break;
     case 2:
-        player->mFloatText.ShowColored(lbl_3_rodata_26988, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26988, gFloatTextColor); }
         break;
     case 12:
-        player->mFloatText.ShowColored(lbl_3_rodata_2698C, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_2698C, gFloatTextColor); }
         break;
     case 13:
-        player->mFloatText.ShowColored(lbl_3_rodata_26990, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26990, gFloatTextColor); }
         break;
     case 3:
-        player->mFloatText.ShowColored(lbl_3_rodata_26994, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26994, gFloatTextColor); }
         break;
     case 14:
-        player->mFloatText.ShowColored(lbl_3_rodata_269AC, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_269AC, gFloatTextColor); }
         break;
     case 15:
-        player->mFloatText.ShowColored(lbl_3_rodata_269AC, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_269AC, gFloatTextColor); }
         break;
     case 5:
-        player->mFloatText.ShowColored(lbl_3_rodata_269B0, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_269B0, gFloatTextColor); }
         break;
     case 4:
-        player->mFloatText.ShowColored(lbl_3_rodata_2697C, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_2697C, gFloatTextColor); }
         if (player->mType == 0x4011) {
             fn_8000C728(lbl_804D6FB8, lbl_3_rodata_26998, 1);
         }
         break;
     case 6:
-        player->mFloatText.ShowColored(lbl_3_rodata_26980, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26980, gFloatTextColor); }
         break;
     case 7:
-        player->mFloatText.ShowColored(lbl_3_rodata_26988, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26988, gFloatTextColor); }
         if (player->mType == 0x4011) {
             fn_8000C728(lbl_804D6FB8, lbl_3_rodata_2699C, 1);
         }
         break;
     case 8:
-        player->mFloatText.ShowColored(lbl_3_rodata_269A0, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_269A0, gFloatTextColor); }
         break;
     case 9:
-        player->mFloatText.ShowColored(lbl_3_rodata_26988, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26988, gFloatTextColor); }
         if (player->mType == 0x4011) {
             fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269A4, 1);
         }
         break;
     case 10:
-        player->mFloatText.ShowColored(lbl_3_rodata_26988, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26988, gFloatTextColor); }
         if (player->mType == 0x4011) {
             fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269A8, 1);
         }
         break;
     case 11:
-        player->mFloatText.ShowColored(lbl_3_rodata_2697C, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_2697C, gFloatTextColor); }
         if (player->mType == 0x4011) {
             fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269B4, 1);
         }
@@ -1002,7 +1007,7 @@ extern "C" void fn_3_36300(CPlayer* player, mpsStream* stream) {
     stream->ReadVec2((f32*)&to);
     stream->ReadAngle(&angle);
     Vec2 points[0x41];
-    Angle angles[0x41];
+    AngleSlot angles[0x41];
     u32 total;
     stream->ReadU32(&total);
     PointerSlot it;
@@ -1053,7 +1058,7 @@ extern "C" void fn_3_3654C(CPlayer* player) {
 // message 0x20A
 extern "C" void fn_3_36578(CPlayer* player, const u16* msg) {
     if (!fn_3_875F4(player, FindCreature(msg[1]))) {
-        player->mFloatText.ShowColored(lbl_3_rodata_26B08, gFloatTextColor);
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26B08, gFloatTextColor); }
     }
 }
 
@@ -1145,7 +1150,7 @@ extern "C" void fn_3_369C0(CCreature* player, const MsgEffect* msg) {
 
 // message 0x20E
 extern "C" void fn_3_36AC4(CCreature* player) {
-    player->mFloatText.ShowColored(lbl_3_rodata_26CC8, gFloatTextColor);
+    { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26CC8, gFloatTextColor); }
 }
 
 // Shows or hides the weapon (message 0x20C).

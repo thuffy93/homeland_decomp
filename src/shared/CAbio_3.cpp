@@ -137,17 +137,17 @@ extern "C" void fn_3_19748(CAbio* c, const u8* msg) {
     case 0:
         if (*(const u16*)(msg + 4)) {
             sprintf(text, lbl_3_rodata_26C04, gItemNames[*(const u16*)(msg + 4)]);
-            user->mFloatText.ShowDefault(text);
+            { FloatText* ft = &user->mFloatText; ft->ShowDefault(text); }
         }
         fn_3_195E4(c);
         break;
     case 1:
         sprintf(text, lbl_3_rodata_26C08, gItemNames[*(const u16*)(msg + 4)]);
-        user->mFloatText.ShowColored(text, lbl_3_rodata_367D8);
+        { FloatText* ft = &user->mFloatText; ft->ShowColored(text, lbl_3_rodata_367D8); }
         fn_8002A3F8(0x11, user->GetPosition(), 100, 0, 1);
         break;
     case 2:
-        c->mFloatText.ShowDefault(lbl_3_rodata_26C30);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C30); }
         fn_3_195E4(c);
         break;
     }
@@ -155,9 +155,9 @@ extern "C" void fn_3_19748(CAbio* c, const u8* msg) {
 
 extern "C" void fn_3_198C4(CAbio* c, const u8* msg) {
     if (((const s8*)msg)[4]) {
-        c->mFloatText.ShowDefault(lbl_3_rodata_26C0C);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C0C); }
     } else {
-        c->mFloatText.ShowDefault(lbl_3_rodata_26C28);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C28); }
     }
     c->mCharges = 1;
     fn_3_195E4(c);
@@ -169,7 +169,7 @@ extern "C" void fn_3_1996C(CAbio* c, const u8* msg) {
     CCreature* user = FindCreature(*(const u16*)(msg + 2));
     char text[0x80];
     sprintf(text, lbl_3_rodata_26C2C, count);
-    user->mFloatText.ShowDefault(text);
+    { FloatText* ft = &user->mFloatText; ft->ShowDefault(text); }
     fn_3_195E4(c);
 }
 
@@ -209,7 +209,7 @@ extern "C" void fn_3_19A00(CAbio* c, mpsStream* s) {
         }
     }
     if (word) {
-        c->mFloatText.ShowDefault(word);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(word); }
     }
     if (targets.mCount == 1) {
         ActionParam param;
@@ -220,7 +220,7 @@ extern "C" void fn_3_19A00(CAbio* c, mpsStream* s) {
         target.Apply(c, 0, &param);
         fn_3_195E4(c);
     } else {
-        c->mFloatText.ShowDefault(lbl_3_rodata_26C24);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C24); }
     }
 }
 
