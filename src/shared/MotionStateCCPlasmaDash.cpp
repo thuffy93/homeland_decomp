@@ -72,11 +72,11 @@ void MotionStateCCPlasmaDash::Enter(CCreature* owner) {
     }
     owner->mWarpCount++;
     if (owner->mType == 0x4011) {
-        mCameraMode = gCamera.mFollow.mMode;
+        mCameraMode = gCamera.mFollow.mCur.mMode;
         if (mCameraMode == 2) {
             HANG();
         }
-        gCamera.mFollow.mMode = 2;
+        gCamera.mFollow.mCur.mMode = 2;
     }
 }
 
@@ -122,9 +122,9 @@ void MotionStateCCPlasmaDash::Update(CCreature* owner) {
         f32 fallback = camera->mFollow.mFollowPos.y;
         Vec3 ground = focus;
         focus.y = 2.5f + gCamera.GetField()->GroundY(&ground, fallback);
-        Vec3 offset = camera->mFollow.mFocus - camera->mFollow.mTarget;
-        camera->mFollow.mTarget = focus;
-        camera->mFollow.mFocus = focus + offset;
+        Vec3 offset = camera->mFollow.mCur.mFocus - camera->mFollow.mCur.mTarget;
+        camera->mFollow.mCur.mTarget = focus;
+        camera->mFollow.mCur.mFocus = focus + offset;
     }
     if (0.0f == t || 1.0f == t) {
         owner->mModel->SetVisible(1);
@@ -146,7 +146,7 @@ void MotionStateCCPlasmaDash::Exit(CCreature* owner) {
     }
     owner->mWarpCount--;
     if (owner->mType == 0x4011) {
-        gCamera.mFollow.mMode = mCameraMode;
+        gCamera.mFollow.mCur.mMode = mCameraMode;
     }
 }
 

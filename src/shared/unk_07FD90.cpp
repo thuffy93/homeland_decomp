@@ -434,9 +434,9 @@ extern "C" void fn_3_80928(const void* msg) {
     if (gCamera.GetField()) {
         CameraFollow* f = FOLLOW;
         Vec3 to;
-        to.z = f->mTarget.z + M(f32, 8);
-        to.y = f->mTarget.y + M(f32, 4);
-        to.x = f->mTarget.x + M(f32, 0);
+        to.z = f->mCur.mTarget.z + M(f32, 8);
+        to.y = f->mCur.mTarget.y + M(f32, 4);
+        to.x = f->mCur.mTarget.x + M(f32, 0);
         f->MoveTo(&to, M(int, 0xC), M(int, 0x10));
     }
 }
@@ -480,7 +480,7 @@ extern "C" void fn_3_80B34(const void* msg) {
 
 extern "C" void fn_3_80B70(const void* msg) {
     CameraFollow* f = FOLLOW;
-    f->SetPitch(f->mDefaultPitch, M(int, 0), M(int, 4));
+    f->SetPitch(f->mSaved.mPitch, M(int, 0), M(int, 4));
 }
 
 extern "C" void fn_3_80BAC(const void* msg) {
@@ -489,7 +489,7 @@ extern "C" void fn_3_80BAC(const void* msg) {
 
 extern "C" void fn_3_80BE8(const void* msg) {
     CameraFollow* f = FOLLOW;
-    f->SetDistance(f->mDefaultDistance, M(int, 0), M(int, 4));
+    f->SetDistance(f->mSaved.mDistance, M(int, 0), M(int, 4));
 }
 
 extern "C" void fn_3_80C24(const void* msg) {
@@ -518,8 +518,8 @@ extern "C" void fn_3_80CF4(const void* msg) {
         at.x = me->mPos.x;
         at.y = me->mModel->Position().y + h;
         at.z = z;
-        f->SetPitch(f->mDefaultPitch, M(int, 0), M(int, 4));
-        f->SetDistance(f->mDefaultDistance, M(int, 0), M(int, 4));
+        f->SetPitch(f->mSaved.mPitch, M(int, 0), M(int, 4));
+        f->SetDistance(f->mSaved.mDistance, M(int, 0), M(int, 4));
         f->SetRoll(0.0f, M(int, 0), M(int, 4));
         f->Follow(me, &at, M(int, 0), M(int, 4));
     }

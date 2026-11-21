@@ -844,7 +844,7 @@ extern "C" void fn_3_35B80(CPlayer* player, const MsgPosition* msg) {
         f32 ground = player->GroundHeight();
         Vec3 pos = model->Position();
         f32 y = pos.y - ground;
-        if (follow->mMode != 3) {
+        if (follow->mCur.mMode != 3) {
             follow->mFollowPos.x = x;
             follow->mFollowPos.y = y;
             follow->mFollowPos.z = z;

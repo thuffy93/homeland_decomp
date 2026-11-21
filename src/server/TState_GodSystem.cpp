@@ -5,9 +5,8 @@
 // (saved with the world), and the calls it forwards to the current screen
 // and to the detail screen's creatures. TState<GodSystem>'s base virtuals
 // are here. Names are placeholders.
-// NONMATCHING: AddZone/RemoveZone/Remove keep StateS.h's SActingList names
-// in symbols.txt for now; TickShutdown/StartShutdown/StartRestart (86-91%):
-// register allocation; .data: this unit also emits TStateHandler<GodSystem,
+// NONMATCHING: TickShutdown/StartShutdown/StartRestart (86-91%): register
+// allocation; .data: this unit also emits TStateHandler<GodSystem,
 // 200>'s weak RTTI and vtable (the original's are only in GodStateHandler).
 #include "types.h"
 #include "game/common.h"

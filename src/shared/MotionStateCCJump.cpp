@@ -69,7 +69,7 @@ void MotionStateCCJump::Enter(CCreature* owner) {
     mVy = 2.0f * rise / t;
     mGravity = -mVy / t;
     CameraFollow* follow = &gCamera.mFollow;
-    if (owner->mType == 0x4011 && follow->mHeld == 0) {
+    if (owner->mType == 0x4011 && follow->mCur.mHeld == 0) {
         f32 z = to.z;
         f32 height = follow->mHeight;
         Vec2 xz;
@@ -109,8 +109,8 @@ void MotionStateCCJump::Exit(CCreature* owner) {
     owner->mPos.y = xz.y;
     owner->mHeight = mTo.y - owner->GroundY();
     CameraFollow* follow = &gCamera.mFollow;
-    if (owner->mType == 0x4011 && follow->mHeld == 0) {
-        follow->Follow(owner, &follow->mFocus, 0, 0);
+    if (owner->mType == 0x4011 && follow->mCur.mHeld == 0) {
+        follow->Follow(owner, &follow->mCur.mFocus, 0, 0);
     }
 }
 

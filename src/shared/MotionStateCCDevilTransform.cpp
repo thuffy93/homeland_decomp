@@ -82,8 +82,8 @@ void MotionStateCCDevilTransform::Exit(CCreature* owner) {
     CameraFollow* follow = &gCamera.mFollow;
     if (gLocalPlayer) {
         follow->Track(gLocalPlayer, 0, 0);
-        follow->SetDistance(follow->mDefaultDistance, 0, 0);
-        follow->SetPitch(follow->mDefaultPitch, 0, 0);
+        follow->SetDistance(follow->mSaved.mDistance, 0, 0);
+        follow->SetPitch(follow->mSaved.mPitch, 0, 0);
         follow->SetRoll(0.0f, 0, 0);
     }
 }

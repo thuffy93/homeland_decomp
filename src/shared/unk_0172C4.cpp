@@ -66,10 +66,10 @@ CameraFollow::CameraFollow() {
     mOverride = 0;
     mShaking = 0;
     mMoveFrames = 0;
-    mDistFrames = 0;
-    mPitchFrames = 0;
-    mRollFrames = 0;
-    mSpinning = 0;
+    mDistTween.mFrames = 0;
+    mPitchTween.mFrames = 0;
+    mRollTween.mTween.mFrames = 0;
+    mRollTween.mSpinning = 0;
     mZoomed = 0;
 }
 
@@ -97,10 +97,10 @@ extern "C" void fn_3_17340(CameraFollow* f) {
     f->mShake = 0.125f;
     f->mHeight = 2.5f;
     f->mMoveFrames = 0;
-    f->mDistFrames = 0;
-    f->mPitchFrames = 0;
-    f->mRollFrames = 0;
-    f->mSpinning = 0;
+    f->mDistTween.mFrames = 0;
+    f->mPitchTween.mFrames = 0;
+    f->mRollTween.mTween.mFrames = 0;
+    f->mRollTween.mSpinning = 0;
     f->mZoomed = 0;
     f->mZoomDistance = 100.0f;
 }
@@ -148,8 +148,8 @@ extern "C" void fn_3_1758C(CameraFollow* f) {
     u8 pitched = fn_3_186E4(f);
     u8 distanced = fn_3_187EC(f);
     u8 rolled = fn_3_188F4(f);
-    if (moved || (f->mHeld && (distanced || rolled || pitched))) {
-        fn_3_17B30(f, &f->mTarget);
+    if (moved || (f->mCur.mHeld && (distanced || rolled || pitched))) {
+        fn_3_17B30(f, &f->mCur.mTarget);
     }
 }
 
@@ -191,7 +191,7 @@ extern "C" void fn_3_176C0(CameraFollow* f) {
     if (!f->mModel) {
         return;
     }
-    if (f->mMode != 2 && !f->mHeld) {
+    if (f->mCur.mMode != 2 && !f->mCur.mHeld) {
         Vec3 at;
         at.x = f->mFollowPos.x;
         at.y = f->mFollowPos.y + f->mHeight;
@@ -211,44 +211,44 @@ extern "C" void fn_3_176C0(CameraFollow* f) {
         sy = sz;
         sx = sz;
     }
-    NODE(Bone(f->mModel, 4), f32, 0x18) = f->mDistance;
+    NODE(Bone(f->mModel, 4), f32, 0x18) = f->mCur.mDistance;
     Vec3 target = sZero;
-    target.x = f->mTarget.x + sx;
-    target.y = f->mTarget.y + sy;
-    target.z = f->mTarget.z + sz;
+    target.x = f->mCur.mTarget.x + sx;
+    target.y = f->mCur.mTarget.y + sy;
+    target.z = f->mCur.mTarget.z + sz;
     void* camera = Bone(f->mModel, 4);
     NODE(camera, f32, 0x20) = target.x;
     NODE(camera, f32, 0x24) = target.y;
     NODE(camera, f32, 0x28) = target.z;
     NODE(camera, u8, 0x2C) = 1;
     void* root = RootOf(f->mModel);
-    NODE(root, f32, 0x20) = f->mFocus.x;
-    NODE(root, f32, 0x24) = f->mFocus.y;
-    NODE(root, f32, 0x28) = f->mFocus.z;
+    NODE(root, f32, 0x20) = f->mCur.mFocus.x;
+    NODE(root, f32, 0x24) = f->mCur.mFocus.y;
+    NODE(root, f32, 0x28) = f->mCur.mFocus.z;
     lbl_801703DC = target;
 }
 
 extern "C" void fn_3_178B4(CameraFollow* f, f32 fov) {
-    f->mFov = fov;
+    f->mCur.mFov = fov;
     if (!f->mModel) {
         return;
     }
-    f32 radians = 6.2831855f * f->mFov / 360.0f;
+    f32 radians = 6.2831855f * f->mCur.mFov / 360.0f;
     NODE(Bone(f->mModel, 4), f32, 0x1C) = radians;
 }
 
 static inline void Save(CameraFollow* f) {
-    f->mSavedMode = f->mMode;
-    f->mSavedFov = f->mFov;
-    f->mDefaultDistance = f->mDistance;
-    f->mDefaultPitch = f->mPitch;
-    f->mSavedFocus.x = f->mFocus.x;
-    f->mSavedFocus.y = f->mFocus.y;
-    f->mSavedFocus.z = f->mFocus.z;
-    f->mSavedTarget.x = f->mTarget.x;
-    f->mSavedTarget.y = f->mTarget.y;
-    f->mSavedTarget.z = f->mTarget.z;
-    f->mSavedHeld = f->mHeld;
+    f->mSaved.mMode = f->mCur.mMode;
+    f->mSaved.mFov = f->mCur.mFov;
+    f->mSaved.mDistance = f->mCur.mDistance;
+    f->mSaved.mPitch = f->mCur.mPitch;
+    f->mSaved.mFocus.x = f->mCur.mFocus.x;
+    f->mSaved.mFocus.y = f->mCur.mFocus.y;
+    f->mSaved.mFocus.z = f->mCur.mFocus.z;
+    f->mSaved.mTarget.x = f->mCur.mTarget.x;
+    f->mSaved.mTarget.y = f->mCur.mTarget.y;
+    f->mSaved.mTarget.z = f->mCur.mTarget.z;
+    f->mSaved.mHeld = f->mCur.mHeld;
 }
 
 // A pitch straight up or down is kept just short of it.
@@ -273,37 +273,37 @@ extern "C" void fn_3_17900(CameraFollow* f, u8 mode, const Vec3* view) {
         distance = 160.0f;
         pitch = -40.0f;
     }
-    f->mMode = 1;
-    f->mHeld = 0;
+    f->mCur.mMode = 1;
+    f->mCur.mHeld = 0;
     fn_3_178B4(f, fov);
-    f->mDistance = distance;
-    f->mPitch = SafePitch(pitch);
+    f->mCur.mDistance = distance;
+    f->mCur.mPitch = SafePitch(pitch);
     Save(f);
 }
 
 // Back to the saved view, every tween stopped.
 void CameraFollow::Release() {
-    mMode = mSavedMode;
-    mFov = mSavedFov;
-    mDistance = mDefaultDistance;
-    mPitch = mDefaultPitch;
-    mFocus.x = mSavedFocus.x;
-    mFocus.y = mSavedFocus.y;
-    mFocus.z = mSavedFocus.z;
-    mTarget.x = mSavedTarget.x;
-    mTarget.y = mSavedTarget.y;
-    mTarget.z = mSavedTarget.z;
-    mHeld = mSavedHeld;
-    fn_3_178B4(this, mFov);
-    mPitch = SafePitch(mPitch);
+    mCur.mMode = mSaved.mMode;
+    mCur.mFov = mSaved.mFov;
+    mCur.mDistance = mSaved.mDistance;
+    mCur.mPitch = mSaved.mPitch;
+    mCur.mFocus.x = mSaved.mFocus.x;
+    mCur.mFocus.y = mSaved.mFocus.y;
+    mCur.mFocus.z = mSaved.mFocus.z;
+    mCur.mTarget.x = mSaved.mTarget.x;
+    mCur.mTarget.y = mSaved.mTarget.y;
+    mCur.mTarget.z = mSaved.mTarget.z;
+    mCur.mHeld = mSaved.mHeld;
+    fn_3_178B4(this, mCur.mFov);
+    mCur.mPitch = SafePitch(mCur.mPitch);
     mShaking = 0;
     mRoll = 0.0f;
     mFollowed = 0;
     mMoveFrames = 0;
-    mDistFrames = 0;
-    mPitchFrames = 0;
-    mRollFrames = 0;
-    mSpinning = 0;
+    mDistTween.mFrames = 0;
+    mPitchTween.mFrames = 0;
+    mRollTween.mTween.mFrames = 0;
+    mRollTween.mSpinning = 0;
     mZoomed = 0;
 }
 
@@ -313,46 +313,46 @@ static inline f32 Radians(f32 degrees) {
 
 // Looks at a point: the eye from the distance, the pitch and the roll.
 extern "C" void fn_3_17B30(CameraFollow* f, const Vec3* at) {
-    f->mTarget = *at;
-    if (!(f->mDistance > 0.0f)) {
+    f->mCur.mTarget = *at;
+    if (!(f->mCur.mDistance > 0.0f)) {
         while (true) {
         }
     }
-    f32 up = f->mDistance * (f32)sin(Radians(-f->mPitch));
-    f32 flat = f->mDistance * (f32)cos(Radians(-f->mPitch));
+    f32 up = f->mCur.mDistance * (f32)sin(Radians(-f->mCur.mPitch));
+    f32 flat = f->mCur.mDistance * (f32)cos(Radians(-f->mCur.mPitch));
     f32 roll = Radians(-f->mRoll);
     f32 x = flat * (f32)sin(roll);
     f32 z = flat * (f32)cos(roll);
-    f->mFocus.x = f->mTarget.x + x;
-    f->mFocus.y = f->mTarget.y + up;
-    f->mFocus.z = f->mTarget.z + z;
+    f->mCur.mFocus.x = f->mCur.mTarget.x + x;
+    f->mCur.mFocus.y = f->mCur.mTarget.y + up;
+    f->mCur.mFocus.z = f->mCur.mTarget.z + z;
 }
 
 void CameraFollow::Hold() {
-    mMode = 2;
-    mHeld = 1;
+    mCur.mMode = 2;
+    mCur.mHeld = 1;
 }
 
 // A fixed view: the eye and the target.
 extern "C" void fn_3_17C84(CameraFollow* f, f32 fov, const Vec3* eye, const Vec3* target) {
     f->Hold();
     fn_3_178B4(f, fov);
-    f->mFocus = *eye;
-    f->mTarget = *target;
+    f->mCur.mFocus = *eye;
+    f->mCur.mTarget = *target;
     Save(f);
 }
 
 // Whether a point is within a distance of the target.
 u8 CameraFollow::ShakeAt(const Vec2* pos, f32 radius) {
     Vec2 at;
-    fn_80008738(&at, &mTarget);
+    fn_80008738(&at, &mCur.mTarget);
     return fn_8000874C(&at, pos) < radius;
 }
 
 // Starts a tween of the target (frames 0: at once).
 static inline void StartMove(CameraFollow* f, const Vec3* pos, int frames, int ease) {
     f32 step = 1.0f / frames;
-    f->mMoveFrom = f->mTarget;
+    f->mMoveFrom = f->mCur.mTarget;
     f->mMoveTo = *pos;
     Vec3 d;
     d.x = f->mMoveTo.x - f->mMoveFrom.x;
@@ -372,12 +372,12 @@ void CameraFollow::MoveTo(const Vec3* pos, int frames, int ease) {
     mMoveFrames = frames;
     mMoveTotal = frames;
     if (frames == 0) {
-        mTarget = *pos;
-        fn_3_17B30(this, &mTarget);
+        mCur.mTarget = *pos;
+        fn_3_17B30(this, &mCur.mTarget);
     } else {
         StartMove(this, pos, frames, ease);
     }
-    mHeld = 1;
+    mCur.mHeld = 1;
     mFollowed = 0;
 }
 
@@ -390,13 +390,13 @@ void CameraFollow::Follow(CCreature* creature, const Vec3* focus, int frames, in
     mMoveFrames = frames;
     mMoveTotal = frames;
     if (frames == 0) {
-        mTarget = *focus;
+        mCur.mTarget = *focus;
         mFollowPos = *focus;
         mFollowPos.y -= mHeight;
-        mHeld = 0;
+        mCur.mHeld = 0;
     } else {
         StartMove(this, focus, frames, ease);
-        mHeld = 1;
+        mCur.mHeld = 1;
     }
 }
 
@@ -419,15 +419,15 @@ void CameraFollow::SetDistance(f32 distance, int frames, int ease) {
         while (true) {
         }
     }
-    mDistFrames = frames;
-    mDistTotal = frames;
+    mDistTween.mFrames = frames;
+    mDistTween.mTotal = frames;
     if (frames == 0) {
-        mDistance = distance;
+        mCur.mDistance = distance;
     } else {
         f32 step = 1.0f / frames;
-        mDistTarget = distance;
-        mDistStep = step * (mDistTarget - mDistance);
-        mDistEase = ease;
+        mDistTween.mTarget = distance;
+        mDistTween.mStep = step * (mDistTween.mTarget - mCur.mDistance);
+        mDistTween.mEase = ease;
     }
 }
 
@@ -436,15 +436,15 @@ void CameraFollow::SetPitch(f32 pitch, int frames, int ease) {
         while (true) {
         }
     }
-    mPitchFrames = frames;
-    mPitchTotal = frames;
+    mPitchTween.mFrames = frames;
+    mPitchTween.mTotal = frames;
     if (frames == 0) {
-        mPitch = pitch;
+        mCur.mPitch = pitch;
     } else {
         f32 step = 1.0f / frames;
-        mPitchTarget = pitch;
-        mPitchStep = step * (mPitchTarget - mPitch);
-        mPitchEase = ease;
+        mPitchTween.mTarget = pitch;
+        mPitchTween.mStep = step * (mPitchTween.mTarget - mCur.mPitch);
+        mPitchTween.mEase = ease;
     }
 }
 
@@ -463,12 +463,12 @@ void CameraFollow::SetRoll(f32 roll, int frames, int ease) {
         while (true) {
         }
     }
-    mSpinning = 0;
+    mRollTween.mSpinning = 0;
     if (roll == mRoll) {
         frames = 0;
     }
-    mRollFrames = frames;
-    mRollTotal = frames;
+    mRollTween.mTween.mFrames = frames;
+    mRollTween.mTween.mTotal = frames;
     if (frames == 0) {
         mRoll = roll;
         while (mRoll < 0.0f) {
@@ -486,18 +486,18 @@ void CameraFollow::SetRoll(f32 roll, int frames, int ease) {
             }
         }
         f32 step = 1.0f / frames;
-        mRollTarget = roll;
-        mRollStep = step * (mRollTarget - from);
-        mRollEase = ease;
+        mRollTween.mTween.mTarget = roll;
+        mRollTween.mTween.mStep = step * (mRollTween.mTween.mTarget - from);
+        mRollTween.mTween.mEase = ease;
     }
 }
 
 // Keeps rolling at a speed.
 extern "C" void fn_3_182C0(CameraFollow* f, f32 speed) {
-    f->mSpinning = 1;
-    f->mRollFrames = 0;
-    f->mRollTotal = 0;
-    f->mRollStep = speed;
+    f->mRollTween.mSpinning = 1;
+    f->mRollTween.mTween.mFrames = 0;
+    f->mRollTween.mTween.mTotal = 0;
+    f->mRollTween.mTween.mStep = speed;
 }
 
 // Zooms out for something of a size (when zooming is allowed).
@@ -510,8 +510,8 @@ extern "C" void fn_3_182DC(CameraFollow* f, f32 size) {
             distance = d;
         }
         f->mZoomDistance = distance;
-        if (f->mDefaultDistance < f->mZoomDistance) {
-            f->mZoomDistance = f->mDefaultDistance;
+        if (f->mSaved.mDistance < f->mZoomDistance) {
+            f->mZoomDistance = f->mSaved.mDistance;
         }
         f->SetDistance(f->mZoomDistance, 6, -1);
     }
@@ -519,7 +519,7 @@ extern "C" void fn_3_182DC(CameraFollow* f, f32 size) {
 
 void CameraFollow::ResetDistance() {
     mZoomed = 0;
-    SetDistance(mDefaultDistance, 0x10, -1);
+    SetDistance(mSaved.mDistance, 0x10, -1);
     mZoomDistance = 100.0f;
 }
 
@@ -532,8 +532,8 @@ extern "C" void fn_3_183B0(CameraFollow* f) {
 
 void CameraFollow::Reset() {
     Track(gLocalPlayer, 8, -1);
-    SetDistance(mDefaultDistance, 8, -1);
-    SetPitch(mDefaultPitch, 8, -1);
+    SetDistance(mSaved.mDistance, 8, -1);
+    SetPitch(mSaved.mPitch, 8, -1);
     SetRoll(0.0f, 8, -1);
 }
 
@@ -570,7 +570,7 @@ extern "C" u8 fn_3_18478(CameraFollow* f) {
             }
             if (away) {
                 f->mMoveFrames = 0;
-                f->mHeld = 0;
+                f->mCur.mHeld = 0;
                 if (c == gLocalPlayer && GetInputMode__19CControllablePlayerFv(c) != 7) {
                     f->mFollowed = 0;
                 }
@@ -578,20 +578,20 @@ extern "C" u8 fn_3_18478(CameraFollow* f) {
             }
         }
         if (--f->mMoveFrames == 0) {
-            f->mTarget.x = f->mMoveTo.x;
-            f->mTarget.y = f->mMoveTo.y;
-            f->mTarget.z = f->mMoveTo.z;
+            f->mCur.mTarget.x = f->mMoveTo.x;
+            f->mCur.mTarget.y = f->mMoveTo.y;
+            f->mCur.mTarget.z = f->mMoveTo.z;
             if (f->mFollowed) {
-                f->mHeld = 0;
+                f->mCur.mHeld = 0;
             }
             if (f->mFollowed == gLocalPlayer) {
                 f->mFollowed = 0;
             }
         } else {
             f32 k = Ease(f->mMoveFrames, f->mMoveTotal, f->mMoveEase);
-            f->mTarget.x = f->mTarget.x + f->mMoveStep.x * k;
-            f->mTarget.y = f->mTarget.y + f->mMoveStep.y * k;
-            f->mTarget.z = f->mTarget.z + f->mMoveStep.z * k;
+            f->mCur.mTarget.x = f->mCur.mTarget.x + f->mMoveStep.x * k;
+            f->mCur.mTarget.y = f->mCur.mTarget.y + f->mMoveStep.y * k;
+            f->mCur.mTarget.z = f->mCur.mTarget.z + f->mMoveStep.z * k;
         }
     }
     return moved;
@@ -599,12 +599,12 @@ extern "C" u8 fn_3_18478(CameraFollow* f) {
 
 extern "C" u8 fn_3_186E4(CameraFollow* f) {
     u8 changed = 0;
-    if (f->mPitchFrames > 0) {
+    if (f->mPitchTween.mFrames > 0) {
         changed = 1;
-        if (--f->mPitchFrames == 0) {
-            f->mPitch = f->mPitchTarget;
+        if (--f->mPitchTween.mFrames == 0) {
+            f->mCur.mPitch = f->mPitchTween.mTarget;
         } else {
-            f->mPitch = f->mPitch + f->mPitchStep * Ease(f->mPitchFrames, f->mPitchTotal, f->mPitchEase);
+            f->mCur.mPitch = f->mCur.mPitch + f->mPitchTween.mStep * Ease(f->mPitchTween.mFrames, f->mPitchTween.mTotal, f->mPitchTween.mEase);
         }
     }
     return changed;
@@ -612,12 +612,12 @@ extern "C" u8 fn_3_186E4(CameraFollow* f) {
 
 extern "C" u8 fn_3_187EC(CameraFollow* f) {
     u8 changed = 0;
-    if (f->mDistFrames > 0) {
+    if (f->mDistTween.mFrames > 0) {
         changed = 1;
-        if (--f->mDistFrames == 0) {
-            f->mDistance = f->mDistTarget;
+        if (--f->mDistTween.mFrames == 0) {
+            f->mCur.mDistance = f->mDistTween.mTarget;
         } else {
-            f->mDistance = f->mDistance + f->mDistStep * Ease(f->mDistFrames, f->mDistTotal, f->mDistEase);
+            f->mCur.mDistance = f->mCur.mDistance + f->mDistTween.mStep * Ease(f->mDistTween.mFrames, f->mDistTween.mTotal, f->mDistTween.mEase);
         }
     }
     return changed;
@@ -625,21 +625,21 @@ extern "C" u8 fn_3_187EC(CameraFollow* f) {
 
 extern "C" u8 fn_3_188F4(CameraFollow* f) {
     u8 changed = 0;
-    if (f->mSpinning) {
+    if (f->mRollTween.mSpinning) {
         changed = 1;
-        f->mRoll = f->mRoll + f->mRollStep;
+        f->mRoll = f->mRoll + f->mRollTween.mTween.mStep;
         while (f->mRoll < 0.0f) {
             f->mRoll += 360.0f;
         }
         while (f->mRoll > 360.0f) {
             f->mRoll -= 360.0f;
         }
-    } else if (f->mRollFrames > 0) {
+    } else if (f->mRollTween.mTween.mFrames > 0) {
         changed = 1;
-        if (--f->mRollFrames == 0) {
-            f->mRoll = f->mRollTarget;
+        if (--f->mRollTween.mTween.mFrames == 0) {
+            f->mRoll = f->mRollTween.mTween.mTarget;
         } else {
-            f->mRoll = f->mRoll + f->mRollStep * Ease(f->mRollFrames, f->mRollTotal, f->mRollEase);
+            f->mRoll = f->mRoll + f->mRollTween.mTween.mStep * Ease(f->mRollTween.mTween.mFrames, f->mRollTween.mTween.mTotal, f->mRollTween.mTween.mEase);
         }
     }
     return changed;

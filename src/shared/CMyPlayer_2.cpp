@@ -748,7 +748,7 @@ extern "C" void fn_3_2CAC0(CMyPlayer* p, const CameraMoveMsg* msg) {
 
 extern "C" void fn_3_2CAF8(CMyPlayer* p, const CameraMoveMsg* msg) {
     CameraFollow* f = Follow();
-    Vec3 to(f->mTarget.x + msg->mPos.x, f->mTarget.y + msg->mPos.y, f->mTarget.z + msg->mPos.z);
+    Vec3 to(f->mCur.mTarget.x + msg->mPos.x, f->mCur.mTarget.y + msg->mPos.y, f->mCur.mTarget.z + msg->mPos.z);
     f->MoveTo(&to, msg->mFrames, msg->mA);
 }
 
@@ -771,7 +771,7 @@ extern "C" void fn_3_2CC18(CMyPlayer* p, const CameraValueMsg* msg) {
 
 extern "C" void fn_3_2CC54(CMyPlayer* p, const CameraResetMsg* msg) {
     CameraFollow* f = Follow();
-    f->SetDistance(f->mDefaultDistance, msg->mFrames, msg->mA);
+    f->SetDistance(f->mSaved.mDistance, msg->mFrames, msg->mA);
 }
 
 extern "C" void fn_3_2CC90(CMyPlayer* p, const CameraValueMsg* msg) {
@@ -780,7 +780,7 @@ extern "C" void fn_3_2CC90(CMyPlayer* p, const CameraValueMsg* msg) {
 
 extern "C" void fn_3_2CCCC(CMyPlayer* p, const CameraResetMsg* msg) {
     CameraFollow* f = Follow();
-    f->SetPitch(f->mDefaultPitch, msg->mFrames, msg->mA);
+    f->SetPitch(f->mSaved.mPitch, msg->mFrames, msg->mA);
 }
 
 extern "C" void fn_3_2CD08(CMyPlayer* p, const CameraValueMsg* msg) {
@@ -2357,7 +2357,7 @@ extern "C" void fn_3_30244(CMyPlayer* p) {
     Camera* cam = &gCamera;
     f32 z = p->mPos.y;
     Vec3 pos = p->GetPosition();
-    if (cam->mFollow.mMode != 3) {
+    if (cam->mFollow.mCur.mMode != 3) {
         f32* at = LookAt(&cam->mFollow);
         at[0] = p->mPos.x;
         at[1] = pos.y;
@@ -2400,19 +2400,19 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
         f32 ground = p->GroundHeight();
         f32 y = model->Position().y - ground;
         f32 x = followed->mModel->Position().x;
-        if (f->mMode != 3) {
+        if (f->mCur.mMode != 3) {
             f32* at = LookAt(f);
             at[0] = x;
             at[1] = y;
             at[2] = z;
         }
-    } else if (f->mMode != 3 && f->mMode != 2) {
+    } else if (f->mCur.mMode != 3 && f->mCur.mMode != 2) {
         Vec3 pos = p->GetPosition();
         f32 x = pos.x;
         f32 y = pos.y;
         f32 z = pos.z;
         f32 ground = p->GroundHeight();
-        if (f->mMode != 3) {
+        if (f->mCur.mMode != 3) {
             f32* at = LookAt(f);
             at[0] = x;
             at[1] = y - ground;

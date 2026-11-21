@@ -1180,7 +1180,7 @@ void AppearanceCCreature::V18() {
     if (mSkeleton) {
         // the name fades in near the camera
         Vec2 camera;
-        fn_80008738(&camera, &gCamera.mFollow.mTarget);
+        fn_80008738(&camera, &gCamera.mFollow.mCur.mTarget);
         f32 distance = fn_8000874C(&mOwner->mPos, &camera) - mOwner->mRadius;
         CCreature* owner = mOwner;
         if (owner->m36B && distance <= 30.0f) {
