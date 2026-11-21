@@ -800,7 +800,8 @@ public:
     void ClearB101C();                        // fn_2_B101C
     void ClearB1058();                        // fn_2_B1058
     void StopGuard(u8 a);                     // fn_2_AB2B0
-    void StopSpell(int a);                    // fn_2_A94FC (placeholder)
+    // Breaks up the chain of joined hands it is in (placeholder).
+    void StopSpell(u8 cause);                 // fn_2_A94FC
     void StopState40(u8 a);                   // fn_2_AB334
     s8* Pending1();                           // fn_2_B1014
     void Run1(s8* p);                         // fn_2_B0DA4
@@ -1063,7 +1064,7 @@ public:
     virtual void SetPowerTo(int power); // slot 0x9C
     virtual void VA0();
     virtual u16 LinkId(int a); // slot 0xA4: the ID of a linked creature (placeholder)
-    virtual void VA8();
+    virtual void SetLink(int side, u16 id); // slot 0xA8: 0xFFFF unlinks (placeholder)
     virtual u8 VAC(int* reason) { // slot 0xAC (placeholder)
         *reason = 0;
         return 0;

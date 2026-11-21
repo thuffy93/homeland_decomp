@@ -420,8 +420,8 @@ extern int gScriptOne;
 extern int gScriptZero;
 #endif
 #define SBD_A9418 gScriptZero
-int StopSpell__9SCreatureFi(int, int);
-#define SBC_A94FC StopSpell__9SCreatureFi
+int StopSpell__9SCreatureFUc(int, int);
+#define SBC_A94FC StopSpell__9SCreatureFUc
 #ifdef SBD_DECLARE
 extern int lbl_4_bss_B9B10;
 #endif
@@ -3593,8 +3593,8 @@ extern int gScriptOne;
 extern int gScriptZero;
 #endif
 #define SBD_A9418 gScriptZero
-int StopSpell__9SCreatureFi(int, int);
-#define SBC_A94FC StopSpell__9SCreatureFi
+int StopSpell__9SCreatureFUc(int, int);
+#define SBC_A94FC StopSpell__9SCreatureFUc
 #ifdef SBD_DECLARE
 extern int lbl_2_bss_A95D0;
 #endif

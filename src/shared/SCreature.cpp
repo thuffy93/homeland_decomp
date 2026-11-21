@@ -929,6 +929,67 @@ SCreature* SCreature::LinkRoot() {
 void SCreature::VB0() {
 }
 
+// A facing in a stack array (its empty constructor is CCreature.cpp's in
+// alone).
+static inline u16 IdOf(SCreature* c) {
+    return c->mId;
+}
+
+struct AngleSlot {
+    AngleSlot() {}
+    f32 value;
+};
+
+static inline void SendFacings(u32 k, AngleSlot* f) {
+    while (k--) {
+        HostWriteFloat(f->value);
+        f++;
+    }
+}
+
+void SCreature::StopSpell(u8 cause) {
+    u8 linked = 0;
+    if (V74() || V78()) {
+        linked = 1;
+    }
+    if (linked) {
+        if (V74()) {
+            HANG();
+        }
+        SCreature* c = this;
+        int n = 0;
+        AngleSlot facing[ZONE_SLOTS];
+        SCreature* chain[ZONE_SLOTS];
+        while (c) {
+            SCreature* next = c->GetLinked(1);
+            if (next) {
+                if (next->LinkId(0) != IdOf(c)) {
+                    HANG();
+                }
+                c->SetLink(1, 0xFFFF);
+                next->SetLink(0, 0xFFFF);
+            }
+            facing[n].value = c->mFacing;
+            chain[n] = c;
+            n++;
+            c = next;
+        }
+        mZone->Touch();
+        u16 id = mId;
+        if (BeginHostMsg(0x1D8)) {
+            HostWriteU16(id);
+            HostWriteU8(cause);
+            HostWriteSize(n);
+            SendFacings(n, facing);
+            EndHostMsg();
+        }
+        for (int i = 0; i < n; i++) {
+            chain[i]->SpreadRank(1);
+            chain[i]->TellLeader(1);
+        }
+    }
+}
+
 u8 SCreature::IsNear(u16 id) {
     if (!mZone) {
         HANG();
