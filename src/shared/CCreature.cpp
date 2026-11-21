@@ -2487,7 +2487,7 @@ extern const char* const lbl_3_rodata_268C4; // (placeholder)
 
 // Faces an angle with a word over its head.
 void CCreature::VB4(const f32* facing) {
-    mFloatText.ShowDefault(lbl_3_rodata_268C4);
+    { FloatText* ft = &mFloatText; ft->ShowDefault(lbl_3_rodata_268C4); }
     if (!(mFlags23 & 0x10)) {
         mFacing = *facing;
     }
@@ -2539,7 +2539,7 @@ extern "C" void fn_3_24534(CCreature* c, const u8* msg) {
         c->StopMotionEffect();
     }
     if (msg[2]) {
-        c->mFloatText.ShowDefault(lbl_3_rodata_26A28);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26A28); }
         fn_8002A3F8(0x74, c->GetPosition(), 100, 0, 1);
     }
 }
@@ -2800,9 +2800,9 @@ extern "C" void fn_3_25058(CCreature* c, const u8* msg) {
         c->mFlags22 &= ~0x10;
     }
     if (((const s8*)msg)[2]) {
-        c->mFloatText.ShowDefault(lbl_3_rodata_26CBC);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26CBC); }
     } else {
-        c->mFloatText.ShowDefault(lbl_3_rodata_26CC0);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26CC0); }
     }
 }
 
@@ -2887,13 +2887,13 @@ extern "C" void fn_3_2538C(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_25418(CCreature* c, const u8* msg) {
-    c->mFloatText.ShowDefault((const char*)(msg + 8));
+    { FloatText* ft = &c->mFloatText; ft->ShowDefault((const char*)(msg + 8)); }
 }
 
 extern const char* const lbl_3_rodata_26CC4; // (placeholder)
 
 extern "C" void fn_3_25458(CCreature* c) {
-    c->mFloatText.ShowDefault(lbl_3_rodata_26CC4);
+    { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26CC4); }
 }
 
 extern "C" void fn_3_254A4(CCreature* c) {
@@ -3144,24 +3144,24 @@ extern "C" void fn_3_25DA0(CCreature* c, const u8* msg) {
     }
     switch (msg[2]) {
     case 1:
-        c->mFloatText.ShowDefault(fn_3_205EC(((const s8*)msg)[3]));
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(fn_3_205EC(((const s8*)msg)[3])); }
         break;
     case 7:
-        c->mFloatText.ShowDefault(lbl_3_rodata_26B34);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B34); }
         break;
     case 3:
-        c->mFloatText.ShowDefault(lbl_3_rodata_26B20);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B20); }
         break;
     case 4:
-        c->mFloatText.ShowDefault(lbl_3_rodata_26B24);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B24); }
         break;
     case 5:
-        c->mFloatText.ShowDefault(lbl_3_rodata_26B28);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B28); }
     case 6:
-        c->mFloatText.ShowDefault(lbl_3_rodata_26B2C);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B2C); }
         break;
     case 2:
-        c->mFloatText.ShowDefault(lbl_3_rodata_26B30);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B30); }
         break;
     }
 }
@@ -3291,7 +3291,7 @@ extern "C" void fn_3_261F4(CCreature* c, const u8* msg) {
         fn_3_48028(state, text);
         c->ChangeMotion(state);
     } else {
-        c->mFloatText.ShowDefault(lbl_3_rodata_26A10);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26A10); }
     }
 }
 
@@ -3507,7 +3507,7 @@ extern "C" void fn_3_26D60(CCreature* c, const u8* msg) {
     c->mBlockLevel = 0;
     c->mModel->ClearFlag69();
     if (msg[2]) {
-        c->mFloatText.ShowDefault(lbl_3_rodata_26A28);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26A28); }
         fn_8002A3F8(0x74, c->GetPosition(), 100, 0, 1);
     }
     MotionStateCCreature* state = c->mMotions.Current();
@@ -3596,9 +3596,10 @@ extern "C" void fn_3_27054(CCreature* c, const u8* msg) {
         sprintf(text, lbl_3_rodata_268F4, count);
         break;
     }
-    c->mFloatText.unk90 = 7;
+    FloatText* ft = &c->mFloatText;
+    ft->unk90 = 7;
     u32 color = lbl_3_rodata_367D0;
-    c->mFloatText.Show(text, &color);
+    ft->Show(text, &color);
     if (*(const s16*)(msg + 6) > 0) {
         Vec3 p;
         fn_8002A3F8(0x76, *fn_80008E84(&p, &c->mPos), 100, 0, 1);
@@ -3632,9 +3633,10 @@ extern "C" void fn_3_27184(CCreature* c, const u8* msg) {
     fn_8001B56C(*(const s16*)(msg + 4), count);
     char text[0x40];
     sprintf(text, format, count);
-    c->mFloatText.unk90 = 7;
+    FloatText* ft = &c->mFloatText;
+    ft->unk90 = 7;
     u32 color = lbl_3_rodata_367D0;
-    c->mFloatText.Show(text, &color);
+    ft->Show(text, &color);
     if (*(const s16*)(msg + 4) > 0) {
         c->SetHp(*(const s16*)(msg + 2));
         c->ChangeMotion(new (c) MotionStateCCMES(motion));
@@ -3759,11 +3761,11 @@ extern "C" void fn_3_27624(CCreature* c, const u8* msg) {
     }
     switch (msg[9]) {
     case 1:
-        c->mFloatText.ShowDefault(lbl_3_rodata_269B8);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_269B8); }
         fn_8002A3F8(0x69, c->GetPosition(), 100, 0, 1);
         break;
     case 2:
-        c->mFloatText.ShowDefault(lbl_3_rodata_269BC);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_269BC); }
         break;
     }
 }
@@ -3781,7 +3783,7 @@ extern "C" void fn_3_27720(CCreature* c, const u8* msg) {
         m = next;
     }
     if (msg[2]) {
-        c->mFloatText.ShowDefault(lbl_3_rodata_269B8);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_269B8); }
         fn_8002A3F8(0x69, c->GetPosition(), 100, 0, 1);
     }
 }
@@ -3865,7 +3867,7 @@ extern "C" void fn_3_27B1C(CCreature* c, const u8* msg) {
     fn_3_1F928(c, *(const s16*)(msg + 4), 0);
     fn_3_1F99C(c, *(const s16*)(msg + 6), 0);
     if ((((const s8*)msg)[8] & (c->mType == 0x4011)) && ((const s8*)msg)[2] > old) {
-        c->mFloatText.ShowDefault(lbl_3_rodata_26B58);
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B58); }
     }
 }
 
@@ -3883,7 +3885,7 @@ extern const char* const lbl_3_rodata_26BE8; // (placeholder)
 extern "C" void fn_3_27C68(CCreature* c, const u8* msg) {
     char text[0x80];
     sprintf(text, lbl_3_rodata_26BE8, gItemNames[*(const u16*)(msg + 2)]);
-    c->mFloatText.ShowDefault(text);
+    { FloatText* ft = &c->mFloatText; ft->ShowDefault(text); }
     fn_8002A3F8(9, c->GetPosition(), 100, 0, 1);
 }
 
