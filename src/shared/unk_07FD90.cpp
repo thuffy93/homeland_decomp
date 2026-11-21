@@ -413,8 +413,8 @@ extern "C" void fn_3_80808(const void* msg) {
     f->Hold();
     Vec3 at;
     at.z = M(f32, 8);
-    at.x = M(f32, 0);
     at.y = M(f32, 4) + f->mHeight;
+    at.x = M(f32, 0);
     fn_3_17B30(f, &at);
 }
 
@@ -957,8 +957,9 @@ extern "C" void fn_3_82018() {
 
 extern "C" void fn_3_82088() {
     for (u32 i = 0; i < 4; i++) {
-        lbl_3_bss_5B754[i].mFrames = 0;
-        fn_3_82328(i, &lbl_3_bss_5B754[i].mTo);
+        FadeSlot* s = &lbl_3_bss_5B754[i];
+        s->mFrames = 0;
+        fn_3_82328(i, &s->mTo);
     }
 }
 
