@@ -896,8 +896,7 @@ void SCreature::EndTarget(u16 target) {
 }
 
 void SCreature::EscapeFrom(SCreature* from) {
-    Angle dir;
-    SetAction(new (this) StateSCreatureEscape(this, (AngleBetween(&dir.value, from->Base(), Base()), dir)));
+    SetAction(new (this) StateSCreatureEscape(this, AngleFromTo(from, this)));
 }
 
 void SCreature::Attack(u16 target) {
@@ -1205,6 +1204,9 @@ void SCreature::ReviveFull() {
 }
 
 void SCreature::OnRevive(int how) {
+    s16 power;
+    s16 hp;
+    u16 id;
     switch (how) {
     case 0:
     case 2:
@@ -1241,9 +1243,9 @@ void SCreature::OnRevive(int how) {
         }
     }
     mZone->Touch();
-    s16 power = mPower;
-    s16 hp = mHp;
-    u16 id = mId;
+    power = mPower;
+    hp = mHp;
+    id = mId;
     if (BeginHostMsg(0x1B3)) {
         HostWriteU16(id);
         HostWriteS16(hp);
@@ -1837,11 +1839,17 @@ void CreatureStopMove(SCreature* creature) {
     memcpy(creature->mMoveSaved, creature->mMove, 0x60);
 }
 
-void CreatureEventEnd(SCreature* creature) {
-    u8* buf = creature->mMoveBufA;
-    if ((u8*)creature->mMove == buf) {
-        buf = creature->mMoveBufB;
+// The move buffer not in use.
+static inline u8* FreeMoveBuf(SCreature* c) {
+    u8* a = c->mMoveBufA;
+    if ((u8*)c->mMove != a) {
+        return a;
     }
+    return c->mMoveBufB;
+}
+
+void CreatureEventEnd(SCreature* creature) {
+    u8* buf = FreeMoveBuf(creature);
     memcpy(buf, creature->mMoveSaved, 0x60);
     creature->ChangeMove((MoveAlgorithm*)buf);
 }
