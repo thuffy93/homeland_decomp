@@ -4,11 +4,7 @@
 // its fellows), opens the zone, places the party there and waits until
 // everyone has arrived. Callees without stable names go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: PlaceParty (97%, callee-saved register order);
-// ReadAccountPlayer/ReadFellow (99.9%): the creature's load is virtual slot
-// 0x174 of SCreature's vtable (+0x54), which game/SCreature.h doesn't
-// declare yet, so the call goes through a cast and loads the vtable into
-// r5 instead of r12.
+// NONMATCHING: PlaceParty (97%, callee-saved register order).
 #include "types.h"
 #include "game/common.h"
 #include "game/ScriptBuiltinCallees.h"
@@ -31,10 +27,20 @@ public:
     void ReadU32(u32* out);
 };
 
+// The host creature, only as far as its vtable (at +0x54, after the
+// Creature base's fields): the save reader is slot 0x174. The other slots
+// are placeholders (game/SCreature.h has the real ones).
+#define SLOT(n) virtual void S##n();
 class SCreature {
 public:
     void ConnectHands(SCreature* other, f32 a, int b, int c);
+
+    u8 mBase[0x54];
+    virtual ~SCreature();
+    SLOT(C) SLOT(10) SLOT(14) SLOT(18) SLOT(1C) SLOT(20) SLOT(24) SLOT(28) SLOT(2C) SLOT(30) SLOT(34) SLOT(38) SLOT(3C) SLOT(40) SLOT(44) SLOT(48) SLOT(4C) SLOT(50) SLOT(54) SLOT(58) SLOT(5C) SLOT(60) SLOT(64) SLOT(68) SLOT(6C) SLOT(70) SLOT(74) SLOT(78) SLOT(7C) SLOT(80) SLOT(84) SLOT(88) SLOT(8C) SLOT(90) SLOT(94) SLOT(98) SLOT(9C) SLOT(A0) SLOT(A4) SLOT(A8) SLOT(AC) SLOT(B0) SLOT(B4) SLOT(B8) SLOT(BC) SLOT(C0) SLOT(C4) SLOT(C8) SLOT(CC) SLOT(D0) SLOT(D4) SLOT(D8) SLOT(DC) SLOT(E0) SLOT(E4) SLOT(E8) SLOT(EC) SLOT(F0) SLOT(F4) SLOT(F8) SLOT(FC) SLOT(100) SLOT(104) SLOT(108) SLOT(10C) SLOT(110) SLOT(114) SLOT(118) SLOT(11C) SLOT(120) SLOT(124) SLOT(128) SLOT(12C) SLOT(130) SLOT(134) SLOT(138) SLOT(13C) SLOT(140) SLOT(144) SLOT(148) SLOT(14C) SLOT(150) SLOT(154) SLOT(158) SLOT(15C) SLOT(160) SLOT(164) SLOT(168) SLOT(16C) SLOT(170)
+    virtual void Load(mpsStream* s); // slot 0x174
 };
+#undef SLOT
 
 class SZone {
 public:
@@ -365,7 +371,7 @@ u8 ReadSave(mpsStream* s) {
 
 struct SaveCreatureVtbl;
 static inline void LoadCreature(SCreature* c, mpsStream* s) {
-    (*(void (**)(SCreature*, mpsStream*))(*(u8**)((u8*)c + 0x54) + 0x174))(c, s);
+    c->Load(s);
 }
 
 u8 ReadAccountPlayer(SaveEntry* e, mpsStream* s) {
