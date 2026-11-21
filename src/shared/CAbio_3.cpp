@@ -228,36 +228,70 @@ struct ActionTargetBlock {
     u32 w[5];
 };
 
+// The original assigns every variant of the kind data's union in turn.
+#define COPY(T, off) (*(T*)((u8*)dst + (off)) = *(const T*)((const u8*)src + (off)))
 extern "C" void fn_3_19BC4(ActionTarget* dst, const ActionTarget* src) {
-    dst->mKind = src->mKind;
-    dst->mId = src->mId;
-    dst->mFlags = src->mFlags;
-    dst->unk7 = src->unk7;
-    *(ActionTargetBlock*)&dst->mMove = *(const ActionTargetBlock*)&src->mMove;
-    dst->unkA = src->unkA;
-    dst->unkB = src->unkB;
-    dst->unkC = src->unkC;
-    dst->unkD = src->unkD;
-    dst->unkE = src->unkE;
-    dst->unkF = src->unkF;
-    dst->unkG = src->unkG;
-    dst->unkH = src->unkH;
-    dst->unkI = src->unkI;
-    dst->unkJ = src->unkJ;
-    dst->unkK = src->unkK;
-    dst->unkL = src->unkL;
-    dst->unkM = src->unkM;
-    dst->unkN = src->unkN;
-    dst->unkO = src->unkO;
-    dst->unkP = src->unkP;
-    dst->unkQ = src->unkQ;
-    dst->unkR = src->unkR;
-    dst->unkS = src->unkS;
-    dst->unkT = src->unkT;
-    dst->mFace = src->mFace;
-    dst->mClones = src->mClones;
-    dst->unkU = src->unkU;
+    COPY(u32, 0x0);
+    COPY(u16, 0x4);
+    COPY(u8, 0x6);
+    COPY(u8, 0x7);
+    *(ActionTargetBlock*)((u8*)dst + 0x8) = *(const ActionTargetBlock*)((const u8*)src + 0x8);
+    COPY(f32, 0x8);
+    COPY(f32, 0xc);
+    COPY(s16, 0x10);
+    COPY(s16, 0x12);
+    COPY(s16, 0x14);
+    COPY(u8, 0x16);
+    COPY(u8, 0x17);
+    COPY(u8, 0x18);
+    COPY(u8, 0x19);
+    COPY(u8, 0x1a);
+    COPY(f32, 0x8);
+    COPY(f32, 0xc);
+    COPY(s16, 0x10);
+    COPY(s16, 0x12);
+    COPY(s16, 0x14);
+    COPY(u8, 0x16);
+    COPY(u8, 0x17);
+    COPY(u8, 0x18);
+    COPY(u8, 0x19);
+    COPY(f32, 0x8);
+    COPY(f32, 0xc);
+    COPY(f32, 0x10);
+    COPY(u8, 0x14);
+    COPY(u8, 0x15);
+    COPY(f32, 0x8);
+    COPY(f32, 0xc);
+    COPY(f32, 0x10);
+    COPY(u8, 0x14);
+    COPY(f32, 0x8);
+    COPY(f32, 0xc);
+    COPY(f32, 0x10);
+    COPY(u8, 0x14);
+    COPY(f32, 0x8);
+    COPY(f32, 0xc);
+    COPY(f32, 0x10);
+    COPY(u8, 0x14);
+    COPY(f32, 0x8);
+    COPY(f32, 0xc);
+    COPY(u8, 0x10);
+    COPY(u8, 0x8);
+    COPY(f32, 0xc);
+    COPY(f32, 0x10);
+    COPY(f32, 0x14);
+    COPY(u8, 0x8);
+    COPY(f32, 0xc);
+    COPY(f32, 0x10);
+    COPY(f32, 0x8);
+    COPY(f32, 0xc);
+    COPY(f32, 0x10);
+    COPY(u32, 0x14);
+    COPY(u16, 0x18);
+    COPY(f32, 0x8);
+    COPY(f32, 0xc);
+    COPY(u8, 0x10);
 }
+#undef COPY
 
 // Talked to: a balloon or a word.
 extern "C" void fn_3_19DD4(CAbio* c, const u8* msg) {
