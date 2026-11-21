@@ -623,7 +623,7 @@ void AppearanceCPlayer::SetMotionModel(int slot, int motion) {
     node->mRot.x = WrapAngle(node->mRot.x);
     node->mRot.y = WrapAngle(node->mRot.y);
     node->mRot.z = WrapAngle(node->mRot.z);
-    node->mScale.x = node->mScale.y = node->mScale.z = pose->mValues[6];
+    node->mScale.z = node->mScale.y = node->mScale.x = pose->mValues[6];
 }
 
 void AppearanceCPlayer::Hold(u8 which) {

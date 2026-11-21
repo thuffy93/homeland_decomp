@@ -298,8 +298,8 @@ struct EffectParam {
 
     EffectParam() {}
     EffectParam(int id, s8 b) {
-        unk8 = 0xAE;
         mId = id;
+        unk8 = 0xAE;
         unkC = 0;
         unk10 = 0;
         unk14 = b;

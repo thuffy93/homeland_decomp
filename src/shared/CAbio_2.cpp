@@ -1337,7 +1337,7 @@ struct FlagAndValue {
 
 // Kind 0x32: the actor's element changes.
 extern "C" void fn_3_FE80(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
-    if (((u8*)actor->GetStatus())[0xC] != 0x21) {
+    if ((int)((u8*)actor->GetStatus())[0xC] != 0x21) {
         fn_3_3A23C(&actor->mReaction, ((u8*)actor->GetStatus())[0xC]);
     }
     fn_3_20310(actor, TD(t, u8, 0x8), frame);
@@ -1468,7 +1468,7 @@ void fn_3_108B0(ActionTarget* t, CCreature* actor, int frame, int b);
 
 // Kind 0x3F: a message over the actor (items 0xE5-0xED).
 extern "C" void fn_3_10228(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
-    u8 item = TD(t, u8, 0x8);
+    int item = TD(t, u8, 0x8);
     if (item < 0xEE && item >= 0xE5) {
         if (TD(t, int, 0xC) == 0) {
             FloatText* ft = &actor->mFloatText;
