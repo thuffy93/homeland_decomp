@@ -460,12 +460,12 @@ int fn_4_1E95C(int, int, f32*, f32);
 #define SBC_ADF44 fn_4_1E95C
 int Face__9SCreatureFP9SCreature(int, int);
 #define SBC_AE01C Face__9SCreatureFP9SCreature
-int SetHeading__9SCreatureFP4Vec2i(void*, int*, void*);
-#define SBC_AEDE4 SetHeading__9SCreatureFP4Vec2i
+int SetHeading__9SCreatureFPC4Vec2i(void*, int*, void*);
+#define SBC_AEDE4 SetHeading__9SCreatureFPC4Vec2i
 int PlaceAt__9SCreatureFPC4Vec2i(void*, int*, void*);
 #define SBC_AEF00 PlaceAt__9SCreatureFPC4Vec2i
-int MoveTo__9SCreatureFP4Vec2sUcf(int, int, s16, int, f32);
-#define SBC_AEF70 MoveTo__9SCreatureFP4Vec2sUcf
+int MoveTo__9SCreatureFPC4Vec2sUcf(int, int, s16, int, f32);
+#define SBC_AEF70 MoveTo__9SCreatureFPC4Vec2sUcf
 int SetDisplace__9SCreatureFiUcifff(int, int, int, int, f32, f32, f32);
 #define SBC_AF12C SetDisplace__9SCreatureFiUcifff
 int SetM30__9SCreatureFf(int, f32);
@@ -3601,12 +3601,12 @@ int SetFacingMotion__9SCreatureFiPff(int, int, f32*, f32);
 #define SBC_ADF44 SetFacingMotion__9SCreatureFiPff
 int Face__9SCreatureFP9SCreature(int, int);
 #define SBC_AE01C Face__9SCreatureFP9SCreature
-int SetHeading__9SCreatureFP4Vec2i(void*, int*, void*);
-#define SBC_AEDE4 SetHeading__9SCreatureFP4Vec2i
+int SetHeading__9SCreatureFPC4Vec2i(void*, int*, void*);
+#define SBC_AEDE4 SetHeading__9SCreatureFPC4Vec2i
 int PlaceAt__9SCreatureFPC4Vec2i(void*, int*, void*);
 #define SBC_AEF00 PlaceAt__9SCreatureFPC4Vec2i
-int MoveTo__9SCreatureFP4Vec2sUcf(int, int, s16, int, f32);
-#define SBC_AEF70 MoveTo__9SCreatureFP4Vec2sUcf
+int MoveTo__9SCreatureFPC4Vec2sUcf(int, int, s16, int, f32);
+#define SBC_AEF70 MoveTo__9SCreatureFPC4Vec2sUcf
 int SetDisplace__9SCreatureFiUcifff(int, int, int, int, f32, f32, f32);
 #define SBC_AF12C SetDisplace__9SCreatureFiUcifff
 int SetM30__9SCreatureFf(int, f32);

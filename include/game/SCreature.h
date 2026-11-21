@@ -917,7 +917,7 @@ public:
     void UnlockFacing();
     void SetHeadingTo(int a);
     void PlaceAt(const Vec2* pos, int a);
-    void SetHeading(Vec2* pos, int a);        // fn_2_AEDE4
+    void SetHeading(const Vec2* pos, int a);        // fn_2_AEDE4
     void SetM30(f32 value);
     void SetM30Scaled(f32 value);
     void Behave();
@@ -925,8 +925,8 @@ public:
     void SetNoRevive();
     void ClearSub1C0();
     void PlayerName(char* out);
-    void SetMark(Vec2* pos);
-    u8 GetMark(Vec2* out);
+    void SetMark(const Vec2* pos);
+    u8 GetMark(Vec2* out) const;
     void SetFlag23();
     u8 SlotElapsed(int i, int extra);
     u8 AnySlotElapsed(int extra);
@@ -984,7 +984,7 @@ public:
     void SendPlace(f32* angle);           // fn_2_ADC00 (placeholder)
     void TickGround();                    // fn_2_AD720 (placeholder)
     void TurnToRegion(u16 region);        // fn_2_AE9A4 (placeholder)
-    void MoveTo(Vec2* pos, s16 motion, u8 face, f32 speed); // fn_2_AEF70 (placeholder)
+    void MoveTo(const Vec2* pos, s16 motion, u8 face, f32 speed); // fn_2_AEF70 (placeholder)
     void SetLevel(u8 level, u8 quiet);    // fn_2_AFA54 (placeholder)
     void BindGiftEvent(void* thread, SCreature* player, u16 obj, int arg); // fn_2_B1A64 (placeholder)
     void HurtByGround();                  // fn_2_AD83C (placeholder)

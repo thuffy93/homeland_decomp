@@ -2986,7 +2986,7 @@ void SCreature::SetHeadingTo(int a) {
 }
 
 // Places the creature at pos facing *(f32*)facing and tells the clients.
-void SCreature::SetHeading(Vec2* pos, int facing) {
+void SCreature::SetHeading(const Vec2* pos, int facing) {
     GiftPrepare(this);
     OnEscaped();
     mPos = *pos;
@@ -3023,15 +3023,12 @@ void SCreature::PlaceAt(const Vec2* pos, int a) {
 }
 
 // Moves the creature to a point at once (placeholder name).
-void SCreature::MoveTo(Vec2* pos, s16 motion, u8 face, f32 speed) {
+void SCreature::MoveTo(const Vec2* pos, s16 motion, u8 face, f32 speed) {
     unk21 &= ~2;
     if (face && mPos != *pos) {
-        FacePoint(this, pos);
+        FacePoint(this, (Vec2*)pos);
     }
-    f32 x = pos->x;
-    f32 y = pos->y;
-    mPos.x = x;
-    mPos.y = y;
+    mPos = *pos;
     ResetTrail();
     mZone->Touch();
     f32 px = pos->x;
@@ -4226,22 +4223,16 @@ void* MoveAlgorithm::operator new(u32 size, SCreature* owner) {
     return owner->mMoveBufB;
 }
 
-void SCreature::SetMark(Vec2* pos) {
-    f32 x = pos->x;
-    f32 y = pos->y;
-    mMark.x = x;
-    mMark.y = y;
+void SCreature::SetMark(const Vec2* pos) {
+    mMark = *pos;
     mMarkTime = 300;
 }
 
-u8 SCreature::GetMark(Vec2* out) {
+u8 SCreature::GetMark(Vec2* out) const {
     if (mMarkTime == 0) {
         return 0;
     }
-    f32 x = mMark.x;
-    f32 y = mMark.y;
-    out->x = x;
-    out->y = y;
+    *out = mMark;
     return 1;
 }
 
