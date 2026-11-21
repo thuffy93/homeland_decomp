@@ -732,8 +732,8 @@ direct calls (virtual calls not followed; "-" may just mean that).
 | 0x0127 | 2 | u8@0x2 | `Recv127__14SAccountPlayerFPC7MsgByte` (SAccountPlayer.cpp) | - |  | - |
 | 0x0128 | 2 | s32@0x4 | `Recv128__14SAccountPlayerFPC6MsgInt` (SAccountPlayer.cpp) | - |  | - |
 | 0x0129 | 2 | s32@0x4 | `Recv129__14SAccountPlayerFPC6MsgInt` (SAccountPlayer.cpp) | MenuBackpackValuablesStrategy |  | 0x0238 |
-| 0x012a | 2 | u16@0x2 | `fn_4_353DC` (SAccountPlayer.cpp) | MenuItemKeeperValuablesStrategy |  | 0x0171, 0x0237 |
-| 0x012b | 2 | s32@0x4, u16@0x8 | `fn_4_3546C` (SAccountPlayer.cpp) | MenuBackpackDropStrategy |  | 0x020b, 0x0238 |
+| 0x012a | 2 | u16@0x2 | `Recv12A__14SAccountPlayerFPC6MsgU16` (SAccountPlayer.cpp) | MenuItemKeeperValuablesStrategy |  | 0x0171, 0x0237 |
+| 0x012b | 2 | s32@0x4, u16@0x8 | `Recv12B__14SAccountPlayerFPC7MsgDrop` (SAccountPlayer.cpp) | MenuBackpackDropStrategy |  | 0x020b, 0x0238 |
 | 0x012c | 2 | (none) | `Recv12C__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | MenuWorldChargeSheetStrategy |  | - |
 | 0x012d | 2 | u16@0x2 | `Recv12D__14SAccountPlayerFPC6MsgU16` (SAccountPlayer.cpp) | CMyPlayer_2 |  | - |
 | 0x012e | 2 | (none) | `Recv12E__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | MenuJintoriMemberStrategy |  | - |

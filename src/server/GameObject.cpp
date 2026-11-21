@@ -171,8 +171,8 @@ void Recv126__14SAccountPlayerFPC7MsgByte();
 void Recv127__14SAccountPlayerFPC7MsgByte();
 void Recv128__14SAccountPlayerFPC6MsgInt();
 void Recv129__14SAccountPlayerFPC6MsgInt();
-void fn_4_353DC();
-void fn_4_3546C();
+void Recv12A__14SAccountPlayerFPC6MsgU16();
+void Recv12B__14SAccountPlayerFPC7MsgDrop();
 void Recv12C__14SAccountPlayerFPCv();
 void Recv12D__14SAccountPlayerFPC6MsgU16();
 void Recv12E__14SAccountPlayerFPCv();
@@ -851,8 +851,8 @@ PsMessageEntry sPsMessages[107] = {
     {2, PsRead_0127, (PsHandler)Recv127__14SAccountPlayerFPC7MsgByte}, // 0x127
     {2, PsRead_0128, (PsHandler)Recv128__14SAccountPlayerFPC6MsgInt}, // 0x128
     {2, PsRead_0129, (PsHandler)Recv129__14SAccountPlayerFPC6MsgInt}, // 0x129
-    {2, PsRead_012A, (PsHandler)fn_4_353DC}, // 0x12a
-    {2, PsRead_012B, (PsHandler)fn_4_3546C}, // 0x12b
+    {2, PsRead_012A, (PsHandler)Recv12A__14SAccountPlayerFPC6MsgU16}, // 0x12a
+    {2, PsRead_012B, (PsHandler)Recv12B__14SAccountPlayerFPC7MsgDrop}, // 0x12b
     {2, PsRead_012C, (PsHandler)Recv12C__14SAccountPlayerFPCv}, // 0x12c
     {2, PsRead_012D, (PsHandler)Recv12D__14SAccountPlayerFPC6MsgU16}, // 0x12d
     {2, PsRead_012E, (PsHandler)Recv12E__14SAccountPlayerFPCv}, // 0x12e

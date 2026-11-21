@@ -265,6 +265,10 @@ void PlayerSendState(SAccountPlayer* p);                      // (placeholder)
 void PlayerSet490(void* obj, SCreature* owner, int a, u8* state); // the object at SPlayer+0x490 (placeholder)
 extern const char* const kSlotGivenText; // "%s ..." (a message text; placeholder)
 }
+SItem* MakeItem(int id);                    // SItemManager.cpp
+u8 BagAdd(SBag* bag, SItem* item, int a);   // SItemManager.cpp
+void ReplyU161494AC(Request* r, int value);
+void ReplyInt1495C4(Request* r, int value);
 // Incoming request replies (message layouts; placeholder names).
 struct MsgByte {
     u8 unk0[2];
@@ -322,6 +326,11 @@ struct MsgTele {
     u16 mItem;
     int m4;
     u16 mTo;
+};
+struct MsgDrop {
+    u8 unk0[4];
+    int mValue;
+    u16 mItem;
 };
 SAccountPlayer::SAccountPlayer(int a, const u8* look, int b, const char* name)
     : SPlayer(0x8011, a, name), mRequest(this) {
@@ -1156,6 +1165,38 @@ void SAccountPlayer::Recv129(const MsgInt* msg) {
         BagRemove((SBag*)m4C8, item);
     }
     ReplyU16149460(&mRequest, id);
+}
+
+// Message 0x12A: makes an item (by kind) in the bag; replies the kind.
+void SAccountPlayer::Recv12A(const MsgU16* msg) {
+    if (msg->mValue) {
+        SItem* item = MakeItem(msg->mValue);
+        if (item) {
+            if (!BagAdd((SBag*)m4C8, item, 1)) {
+                delete item;
+            }
+        }
+    }
+    ReplyU161494AC(&mRequest, msg->mValue);
+}
+
+// Message 0x12B: throws an item away; replies its kind (or the error).
+void SAccountPlayer::Recv12B(const MsgDrop* msg) {
+    int result = -2;
+    int value = msg->mValue;
+    if (value >= 0) {
+        SItem* item = (SItem*)fn_8001983C(gIdObjects, msg->mItem);
+        if (item) {
+            result = item->mId;
+            if (item->mState & 1) {
+                Unequip(item, 1);
+            }
+            GetBag()->Discard(msg->mItem);
+        }
+    } else {
+        result = value;
+    }
+    ReplyInt1495C4(&mRequest, result);
 }
 
 void SAccountPlayer::Recv12C(const void* msg) {

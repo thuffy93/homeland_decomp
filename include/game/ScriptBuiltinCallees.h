@@ -580,30 +580,30 @@ int Score__14SAccountPlayerFv(int);
 #define SBC_BF46C Score__14SAccountPlayerFv
 int WarpHere__14SAccountPlayerFiiiUsf(void*, int, int, u32, u16, f32);
 #define SBC_BF5F8 WarpHere__14SAccountPlayerFiiiUsf
-u8 fn_4_31628(void*, u32*);
-#define SBC_BFB4C fn_4_31628
+u8 CanMoveParty__14SAccountPlayerFPi(void*, u32*);
+#define SBC_BFB4C CanMoveParty__14SAccountPlayerFPi
 int SetHome__14SAccountPlayerFiUsPCcUc(int, int, u16, int, int);
 #define SBC_C0148 SetHome__14SAccountPlayerFiUsPCcUc
 void fn_4_3247C(void*);
 #define SBC_C0668 fn_4_3247C
-int fn_4_32858(int, int);
-#define SBC_C09BC fn_4_32858
-int fn_4_32948(int, int, int);
-#define SBC_C0AAC fn_4_32948
-int fn_4_329A4(int, int);
-#define SBC_C0B08 fn_4_329A4
-int fn_4_32AAC(int, int, int);
-#define SBC_C0C10 fn_4_32AAC
-int fn_4_32B5C(int);
-#define SBC_C0CC0 fn_4_32B5C
+int JumpOutNow__FP9SCreaturei(int, int);
+#define SBC_C09BC JumpOutNow__FP9SCreaturei
+int AddCallback__14SAccountPlayerFP9ScriptObjPFPv_v(int, int, int);
+#define SBC_C0AAC AddCallback__14SAccountPlayerFP9ScriptObjPFPv_v
+int RemoveCallback__14SAccountPlayerFP9ScriptObj(int, int);
+#define SBC_C0B08 RemoveCallback__14SAccountPlayerFP9ScriptObj
+int BuyItems__14SAccountPlayerFP12ScriptObjecti(int, int, int);
+#define SBC_C0C10 BuyItems__14SAccountPlayerFP12ScriptObjecti
+int PayRequest__14SAccountPlayerFv(int);
+#define SBC_C0CC0 PayRequest__14SAccountPlayerFv
 int Ask__14SAccountPlayerFPv(int, int);
 #define SBC_C0D48 Ask__14SAccountPlayerFPv
-int fn_4_32C08(int, int, int);
-#define SBC_C0D6C fn_4_32C08
+int PlayerSetActive__FPviUc(int, int, int);
+#define SBC_C0D6C PlayerSetActive__FPviUc
 int PlayerIsActive__FPvi(int, int);
 #define SBC_C0DE8 PlayerIsActive__FPvi
-int fn_4_32CBC(int);
-#define SBC_C0E20 fn_4_32CBC
+int CountActive__Fi(int);
+#define SBC_C0E20 CountActive__Fi
 int PlayerRefresh__FPv(int);
 #define SBC_C1154 PlayerRefresh__FPv
 int SetBusyDone__14SAccountPlayerFv(int);
@@ -3721,30 +3721,30 @@ int Score__14SAccountPlayerFv(int);
 #define SBC_BF46C Score__14SAccountPlayerFv
 int WarpHere__14SAccountPlayerFiiiUsf(void*, int, int, u32, u16, f32);
 #define SBC_BF5F8 WarpHere__14SAccountPlayerFiiiUsf
-u8 fn_2_BFB4C(void*, u32*);
-#define SBC_BFB4C fn_2_BFB4C
+u8 CanMoveParty__14SAccountPlayerFPi(void*, u32*);
+#define SBC_BFB4C CanMoveParty__14SAccountPlayerFPi
 int SetHome__14SAccountPlayerFiUsPCcUc(int, int, u16, int, int);
 #define SBC_C0148 SetHome__14SAccountPlayerFiUsPCcUc
 void fn_2_C0668(void*);
 #define SBC_C0668 fn_2_C0668
-int fn_2_C09BC(int, int);
-#define SBC_C09BC fn_2_C09BC
-int fn_2_C0AAC(int, int, int);
-#define SBC_C0AAC fn_2_C0AAC
-int fn_2_C0B08(int, int);
-#define SBC_C0B08 fn_2_C0B08
-int fn_2_C0C10(int, int, int);
-#define SBC_C0C10 fn_2_C0C10
-int fn_2_C0CC0(int);
-#define SBC_C0CC0 fn_2_C0CC0
+int JumpOutNow__FP9SCreaturei(int, int);
+#define SBC_C09BC JumpOutNow__FP9SCreaturei
+int AddCallback__14SAccountPlayerFP9ScriptObjPFPv_v(int, int, int);
+#define SBC_C0AAC AddCallback__14SAccountPlayerFP9ScriptObjPFPv_v
+int RemoveCallback__14SAccountPlayerFP9ScriptObj(int, int);
+#define SBC_C0B08 RemoveCallback__14SAccountPlayerFP9ScriptObj
+int BuyItems__14SAccountPlayerFP12ScriptObjecti(int, int, int);
+#define SBC_C0C10 BuyItems__14SAccountPlayerFP12ScriptObjecti
+int PayRequest__14SAccountPlayerFv(int);
+#define SBC_C0CC0 PayRequest__14SAccountPlayerFv
 int Ask__14SAccountPlayerFPv(int, int);
 #define SBC_C0D48 Ask__14SAccountPlayerFPv
-int fn_2_C0D6C(int, int, int);
-#define SBC_C0D6C fn_2_C0D6C
+int PlayerSetActive__FPviUc(int, int, int);
+#define SBC_C0D6C PlayerSetActive__FPviUc
 int PlayerIsActive__FPvi(int, int);
 #define SBC_C0DE8 PlayerIsActive__FPvi
-int fn_2_C0E20(int);
-#define SBC_C0E20 fn_2_C0E20
+int CountActive__Fi(int);
+#define SBC_C0E20 CountActive__Fi
 int PlayerRefresh__FPv(int);
 #define SBC_C1154 PlayerRefresh__FPv
 int SetBusyDone__14SAccountPlayerFv(int);

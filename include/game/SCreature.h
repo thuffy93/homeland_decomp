@@ -1480,6 +1480,8 @@ public:
     void Recv11C(const struct MsgTele* msg);
     void Recv122(const struct MsgInt16* msg);
     void Recv129(const struct MsgInt* msg);
+    void Recv12A(const struct MsgU16* msg);
+    void Recv12B(const struct MsgDrop* msg);
     void Recv133(const struct MsgDup* msg);
     void Recv11D(const void* msg);
     void Recv11E(const void* msg);
