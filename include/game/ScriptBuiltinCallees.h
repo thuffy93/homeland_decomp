@@ -10,6 +10,8 @@ struct Vec3;
 
 extern "C" {
 #ifdef MODULE_SERVER
+int __register_global_object(void*, int*, void*);
+#define SBC_184 __register_global_object
 #ifdef SBD_DECLARE
 extern int lbl_4_bss_CA0;
 #endif
@@ -74,6 +76,8 @@ void* __ct__8KindIterFPviii(void*, void*, int, int, int);
 #define SBC_B808 __ct__8KindIterFPviii
 int Next__8KindIterFv(void*);
 #define SBC_B858 Next__8KindIterFv
+void* __ct__11ObjectRangeFPvii(void*, void*, int, int);
+#define SBC_B8C8 __ct__11ObjectRangeFPvii
 void* __ct__11ObjectRangeFP6Camera(void*, void*);
 #define SBC_B914 __ct__11ObjectRangeFP6Camera
 int Next__11ObjectRangeFv(void*);
@@ -114,6 +118,8 @@ int fn_4_C800(void*, int, int);
 #define SBC_113A0 fn_4_C800
 int ConditionClear__FP10SConditioni(void*, int);
 #define SBC_11414 ConditionClear__FP10SConditioni
+int DropFramesAtLeast30__Fi(int);
+#define SBC_139BC DropFramesAtLeast30__Fi
 u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int fn_4_FBB4(void*, void*, f32);
@@ -172,8 +178,16 @@ int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int fn_4_E6CAC(int);
 #define SBC_20CF4 fn_4_E6CAC
+#ifdef SBD_DECLARE
+extern int lbl_4_data_A6B0;
+#endif
+#define SBD_2195C lbl_4_data_A6B0
 int fn_4_E7718(void*, void*);
 #define SBC_22884 fn_4_E7718
+#ifdef SBD_DECLARE
+extern int lbl_4_data_61B0;
+#endif
+#define SBD_232A8 lbl_4_data_61B0
 #ifdef SBD_DECLARE
 extern int lbl_4_data_A7C8;
 #endif
@@ -246,6 +260,34 @@ extern int lbl_4_bss_53370;
 extern int lbl_4_bss_5339C;
 #endif
 #define SBD_57B4C lbl_4_bss_5339C
+#ifdef SBD_DECLARE
+extern int gWorldId;
+#endif
+#define SBD_57BA4 gWorldId
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_536B0;
+#endif
+#define SBD_57E40 lbl_4_bss_536B0
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_536BC;
+#endif
+#define SBD_57E4C lbl_4_bss_536BC
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_53710;
+#endif
+#define SBD_57EA0 lbl_4_bss_53710
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_53734;
+#endif
+#define SBD_57EC4 lbl_4_bss_53734
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_5374C;
+#endif
+#define SBD_57EDC lbl_4_bss_5374C
+#ifdef SBD_DECLARE
+extern int lbl_4_bss_53760;
+#endif
+#define SBD_57EF0 lbl_4_bss_53760
 #ifdef SBD_DECLARE
 extern int lbl_4_bss_53890;
 #endif
@@ -338,6 +380,8 @@ void fn_4_69C9C(void);
 #define SBC_A0E10 fn_4_69C9C
 int HostSendEscaped__FP7SPlayer(int);
 #define SBC_A31D0 HostSendEscaped__FP7SPlayer
+int HostAddressPlayers__FPP7SPlayeri(void**, int);
+#define SBC_A320C HostAddressPlayers__FPP7SPlayeri
 int Touch__5SZoneFv(int);
 #define SBC_A341C Touch__5SZoneFv
 u8 fn_4_6D3A8(u16);
@@ -358,6 +402,8 @@ void fn_4_17CC8(void*);
 #define SBC_A76E0 fn_4_17CC8
 void* GetLinked__9SCreatureCFi(void*, int);
 #define SBC_A8BB4 GetLinked__9SCreatureCFi
+void* LinkRoot__9SCreatureFv(void*);
+#define SBC_A8CA4 LinkRoot__9SCreatureFv
 int ConnectHands__9SCreatureFP9SCreaturefii(void*, void*, int, u8, f32, f32);
 #define SBC_A8CEC ConnectHands__9SCreatureFP9SCreaturefii
 #ifdef SBD_DECLARE
@@ -590,6 +636,8 @@ int ToAccountPlayer__FP9SCreature(int);
 #define SBC_C388C ToAccountPlayer__FP9SCreature
 int fn_4_36A7C(s8*, void*, f32*, f32*);
 #define SBC_C4A0C fn_4_36A7C
+void* WorldAccountPlayer__FPv(void*);
+#define SBC_C4B74 WorldAccountPlayer__FPv
 int fn_4_39DD4(void*, int, int);
 #define SBC_C6D84 fn_4_39DD4
 int fn_4_3A074(void*, int, int);
@@ -722,14 +770,20 @@ int fn_4_58600(void);
 #define SBC_101DFC fn_4_58600
 u8 WorldQuery2__Fv(void);
 #define SBC_10225C WorldQuery2__Fv
+s16 Update1017BC__5SZoneFv(void*);
+#define SBC_102FC4 Update1017BC__5SZoneFv
 int CallMethod__5SZoneFPCciP11ScriptValue(int*, void*, u32, int, void*);
 #define SBC_10300C CallMethod__5SZoneFPCciP11ScriptValue
 void* CallScript__5SZoneFPCciP11ScriptValuei(void*, s8*, int, void*, int);
 #define SBC_103108 CallScript__5SZoneFPCciP11ScriptValuei
 void fn_4_599C4(void*, void*, void*);
 #define SBC_10315C fn_4_599C4
+int RemoveCreature__5SZoneFP9SCreature(void*, void*);
+#define SBC_10324C RemoveCreature__5SZoneFP9SCreature
 int fn_4_59B1C(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 fn_4_59B1C
+int Place__5SZoneFP11PlaceObjectPC4Vec2(void*, void*, void*);
+#define SBC_103460 Place__5SZoneFP11PlaceObjectPC4Vec2
 int Spawn__5SZoneFP11ScriptClassiiiff(void*, void*, int, int, int, f32, f32);
 #define SBC_10349C Spawn__5SZoneFP11ScriptClassiiiff
 void CreateScript0__5SZoneFPviii(void*, void*, int, int, int, f32, f32);
@@ -762,8 +816,18 @@ int HasEvent__5SZoneFv(int);
 #define SBC_103EC4 HasEvent__5SZoneFv
 u32 Find__5SZoneFUs(void*, u16);
 #define SBC_103EFC Find__5SZoneFUs
+int Start__5SZoneFv(void*);
+#define SBC_1040B4 Start__5SZoneFv
+int Unlock__5SZoneFv(void*);
+#define SBC_104240 Unlock__5SZoneFv
 int SetFlag538__5SZoneFv(void*);
 #define SBC_104260 SetFlag538__5SZoneFv
+int PlacePlayers__5SZoneFPP9SCreaturei(void*, void**, u32);
+#define SBC_10426C PlacePlayers__5SZoneFPP9SCreaturei
+int EnterPlayers__5SZoneFPP9SCreatureiiUcPCc(void*, void**, u32, int, u8, s8*);
+#define SBC_104310 EnterPlayers__5SZoneFPP9SCreatureiiUcPCc
+int LeaveHero__5SZoneFP9SCreature(void*, void*);
+#define SBC_10443C LeaveHero__5SZoneFP9SCreature
 int Send282__5SZoneFUsii(int, u16, u8, int);
 #define SBC_1044B8 Send282__5SZoneFUsii
 int Send283__5SZoneFv(int);
@@ -856,14 +920,20 @@ void fn_4_5E8AC(void);
 #define SBC_107AB4 fn_4_5E8AC
 void fn_4_5F898(void);
 #define SBC_1088DC fn_4_5F898
-void fn_4_5F8EC(void);
-#define SBC_108930 fn_4_5F8EC
+void ZoneMgr108930__Fv(void);
+#define SBC_108930 ZoneMgr108930__Fv
 void* fn_4_5F920(void);
 #define SBC_108964 fn_4_5F920
-void fn_4_5FA58(void*, int, int, int);
-#define SBC_108A9C fn_4_5FA58
+void ZoneMgr108A9C__Fiiiii(void*, int, int, int);
+#define SBC_108A9C ZoneMgr108A9C__Fiiiii
+int fn_4_5FAB8(int, int, int, int, int, int);
+#define SBC_108AFC fn_4_5FAB8
 void fn_4_5FBD8(void);
 #define SBC_108C1C fn_4_5FBD8
+int fn_4_5FF1C(int, int, int, f32*, f32*, f32);
+#define SBC_108F14 fn_4_5FF1C
+int fn_4_6000C(void*, int, int*, f32);
+#define SBC_109004 fn_4_6000C
 void fn_4_6008C(void*, void*, f32*);
 #define SBC_109084 fn_4_6008C
 int fn_4_600C8(void*);
@@ -882,10 +952,78 @@ u8 fn_4_61018(void);
 #define SBC_109F80 fn_4_61018
 int fn_4_61048(void);
 #define SBC_109FB0 fn_4_61048
+int fn_4_611EC(void*);
+#define SBC_10A154 fn_4_611EC
+int fn_4_614D4(void);
+#define SBC_10A43C fn_4_614D4
+int fn_4_6150C(void);
+#define SBC_10A474 fn_4_6150C
+int fn_4_6221C(void*);
+#define SBC_10B214 fn_4_6221C
+int fn_4_62798(int);
+#define SBC_10B788 fn_4_62798
+int fn_4_62910(void*);
+#define SBC_10BA0C fn_4_62910
+int fn_4_62BFC(void*);
+#define SBC_10BAA4 fn_4_62BFC
+int fn_4_62FE4(void*);
+#define SBC_10BF10 fn_4_62FE4
+int fn_4_63024(int*);
+#define SBC_10BF50 fn_4_63024
+u32 fn_4_63050(int*, void*, int*);
+#define SBC_10BF7C fn_4_63050
+int Init__12PoolEntry10CFPvPvsfPCfPCf(void*, void*, void*, s16, f32, f32*, f32*);
+#define SBC_10C160 Init__12PoolEntry10CFPvPvsfPCfPCf
 int fn_4_63350(int*, int);
 #define SBC_10C27C fn_4_63350
+int fn_4_63380(void*);
+#define SBC_10C2AC fn_4_63380
+int Host10C2EC__FPv(void*);
+#define SBC_10C2EC Host10C2EC__FPv
+void* fn_4_633EC(int*, void*);
+#define SBC_10C318 fn_4_633EC
+void* __dt__7List10CFv(void*, s16);
+#define SBC_10C604 __dt__7List10CFv
+void* UseA__7List10CFv(void*);
+#define SBC_10C66C UseA__7List10CFv
+void* UseB__7List10CFv(void*);
+#define SBC_10C690 UseB__7List10CFv
+int SetNext__7List10CFP7List10C(void*, void*);
+#define SBC_10C6B4 SetNext__7List10CFP7List10C
+int Tick__7List10CFv(void*);
+#define SBC_10C6BC Tick__7List10CFv
+void* Add__7List10CFPv(void*, void*);
+#define SBC_10C6F4 Add__7List10CFPv
 u8 RangeFilterRejects__FPvPv(void*, void*);
 #define SBC_10C79C RangeFilterRejects__FPvPv
+u8 ListHasPlayer__FP7List10C(void*);
+#define SBC_10C818 ListHasPlayer__FP7List10C
+int ListObjects__FP7List10CPP11WorldObject(void*, void**);
+#define SBC_10C88C ListObjects__FP7List10CPP11WorldObject
+int CollectPlayers__FPvPvPP11WorldObjectPi(void*, void*, void**, int*);
+#define SBC_10C908 CollectPlayers__FPvPvPP11WorldObjectPi
+int ListObjectIds__FP7List10CPUs(void*, u16*);
+#define SBC_10C9D0 ListObjectIds__FP7List10CPUs
+int Merge__7List10CFP7List10C(void*, void*);
+#define SBC_10CA50 Merge__7List10CFP7List10C
+void* __ct__11ListIter10CFP7List10C(void*, void*);
+#define SBC_10CC00 __ct__11ListIter10CFP7List10C
+int Reset__11ListIter10CFv(void*);
+#define SBC_10CC34 Reset__11ListIter10CFv
+int Next__11ListIter10CFv(void*);
+#define SBC_10CC44 Next__11ListIter10CFv
+u8 IsDone__11ListIter10CFv(void*);
+#define SBC_10CC5C IsDone__11ListIter10CFv
+int Setup__21SZoneCollectInfoArrayFv(void*);
+#define SBC_10CF60 Setup__21SZoneCollectInfoArrayFv
+u8 HasMap__21SZoneCollectInfoArrayFs(void*, s16);
+#define SBC_10D178 HasMap__21SZoneCollectInfoArrayFs
+u8 AnyBusy__21SZoneCollectInfoArrayFv(void*);
+#define SBC_10D1EC AnyBusy__21SZoneCollectInfoArrayFv
+void* GameCallA__FPv(void*);
+#define SBC_10D340 GameCallA__FPv
+int GameCallB__FPv(void*);
+#define SBC_10D374 GameCallB__FPv
 int fn_4_65C38(int*);
 #define SBC_10DC84 fn_4_65C38
 int Host10DD80__FPv(void);
@@ -2959,6 +3097,22 @@ int WriteData__9mpsStreamFPvUl(void*, void*, u32);
 #endif
 #define SBC_80018B8C WriteData__9mpsStreamFPvUl
 #ifdef SBD_DECLARE
+void* __ct__9CellArrayFv(void*);
+#endif
+#define SBC_80018CF0 __ct__9CellArrayFv
+#ifdef SBD_DECLARE
+void* fn_80019178(int*, u32);
+#endif
+#define SBC_80019178 fn_80019178
+#ifdef SBD_DECLARE
+int Clear__9CellArrayFv(void*);
+#endif
+#define SBC_800191CC Clear__9CellArrayFv
+#ifdef SBD_DECLARE
+int CountUsed__9CellArrayFv(void*);
+#endif
+#define SBC_800191F4 CountUsed__9CellArrayFv
+#ifdef SBD_DECLARE
 void* __ct__Q29CellArray8IteratorFP9CellArray(void*, void*);
 #endif
 #define SBC_80019344 __ct__Q29CellArray8IteratorFP9CellArray
@@ -3027,6 +3181,8 @@ u32 strlen(int);
 #endif
 #define SBC_800D685C strlen
 #else
+int __register_global_object(void*, int*, void*);
+#define SBC_184 __register_global_object
 #ifdef SBD_DECLARE
 extern int lbl_2_bss_DA0;
 #endif
@@ -3091,6 +3247,8 @@ void* __ct__8KindIterFPviii(void*, void*, int, int, int);
 #define SBC_B808 __ct__8KindIterFPviii
 int Next__8KindIterFv(void*);
 #define SBC_B858 Next__8KindIterFv
+void* __ct__11ObjectRangeFPvii(void*, void*, int, int);
+#define SBC_B8C8 __ct__11ObjectRangeFPvii
 void* __ct__11ObjectRangeFP6Camera(void*, void*);
 #define SBC_B914 __ct__11ObjectRangeFP6Camera
 int Next__11ObjectRangeFv(void*);
@@ -3131,6 +3289,8 @@ int fn_2_113A0(void*, int, int);
 #define SBC_113A0 fn_2_113A0
 int ConditionClear__FP10SConditioni(void*, int);
 #define SBC_11414 ConditionClear__FP10SConditioni
+int DropFramesAtLeast30__Fi(int);
+#define SBC_139BC DropFramesAtLeast30__Fi
 u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
@@ -3189,8 +3349,16 @@ int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int fn_2_20CF4(int);
 #define SBC_20CF4 fn_2_20CF4
+#ifdef SBD_DECLARE
+extern int lbl_2_data_2195C;
+#endif
+#define SBD_2195C lbl_2_data_2195C
 int fn_2_22884(void*, void*);
 #define SBC_22884 fn_2_22884
+#ifdef SBD_DECLARE
+extern int lbl_2_data_232A8;
+#endif
+#define SBD_232A8 lbl_2_data_232A8
 #ifdef SBD_DECLARE
 extern int lbl_2_data_2B938;
 #endif
@@ -3263,6 +3431,34 @@ extern int lbl_2_bss_57B20;
 extern int lbl_2_bss_57B4C;
 #endif
 #define SBD_57B4C lbl_2_bss_57B4C
+#ifdef SBD_DECLARE
+extern int gWorldId;
+#endif
+#define SBD_57BA4 gWorldId
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_57E40;
+#endif
+#define SBD_57E40 lbl_2_bss_57E40
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_57E4C;
+#endif
+#define SBD_57E4C lbl_2_bss_57E4C
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_57EA0;
+#endif
+#define SBD_57EA0 lbl_2_bss_57EA0
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_57EC4;
+#endif
+#define SBD_57EC4 lbl_2_bss_57EC4
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_57EDC;
+#endif
+#define SBD_57EDC lbl_2_bss_57EDC
+#ifdef SBD_DECLARE
+extern int lbl_2_bss_57EF0;
+#endif
+#define SBD_57EF0 lbl_2_bss_57EF0
 #ifdef SBD_DECLARE
 extern int lbl_2_bss_58020;
 #endif
@@ -3355,6 +3551,8 @@ void fn_2_A0E10(void);
 #define SBC_A0E10 fn_2_A0E10
 int HostSendEscaped__FP7SPlayer(int);
 #define SBC_A31D0 HostSendEscaped__FP7SPlayer
+int HostAddressPlayers__FPP7SPlayeri(void**, int);
+#define SBC_A320C HostAddressPlayers__FPP7SPlayeri
 int Touch__5SZoneFv(int);
 #define SBC_A341C Touch__5SZoneFv
 u8 fn_2_A35EC(u16);
@@ -3375,6 +3573,8 @@ void fn_2_A76E0(void*);
 #define SBC_A76E0 fn_2_A76E0
 void* GetLinked__9SCreatureCFi(void*, int);
 #define SBC_A8BB4 GetLinked__9SCreatureCFi
+void* LinkRoot__9SCreatureFv(void*);
+#define SBC_A8CA4 LinkRoot__9SCreatureFv
 int ConnectHands__9SCreatureFP9SCreaturefii(void*, void*, int, u8, f32, f32);
 #define SBC_A8CEC ConnectHands__9SCreatureFP9SCreaturefii
 #ifdef SBD_DECLARE
@@ -3607,6 +3807,8 @@ int ToAccountPlayer__FP9SCreature(int);
 #define SBC_C388C ToAccountPlayer__FP9SCreature
 int fn_2_C4A0C(s8*, void*, f32*, f32*);
 #define SBC_C4A0C fn_2_C4A0C
+void* WorldAccountPlayer__FPv(void*);
+#define SBC_C4B74 WorldAccountPlayer__FPv
 int fn_2_C6D84(void*, int, int);
 #define SBC_C6D84 fn_2_C6D84
 int fn_2_C6FF4(void*, int, int);
@@ -3739,14 +3941,20 @@ int fn_2_101DFC(void);
 #define SBC_101DFC fn_2_101DFC
 u8 WorldQuery2__Fv(void);
 #define SBC_10225C WorldQuery2__Fv
+s16 Update1017BC__5SZoneFv(void*);
+#define SBC_102FC4 Update1017BC__5SZoneFv
 int CallMethod__5SZoneFPCciP11ScriptValue(int*, void*, u32, int, void*);
 #define SBC_10300C CallMethod__5SZoneFPCciP11ScriptValue
 void* CallScript__5SZoneFPCciP11ScriptValuei(void*, s8*, int, void*, int);
 #define SBC_103108 CallScript__5SZoneFPCciP11ScriptValuei
 void fn_2_10315C(void*, void*, void*);
 #define SBC_10315C fn_2_10315C
+int RemoveCreature__5SZoneFP9SCreature(void*, void*);
+#define SBC_10324C RemoveCreature__5SZoneFP9SCreature
 int fn_2_1032B4(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 fn_2_1032B4
+int Place__5SZoneFP11PlaceObjectPC4Vec2(void*, void*, void*);
+#define SBC_103460 Place__5SZoneFP11PlaceObjectPC4Vec2
 int Spawn__5SZoneFP11ScriptClassiiiff(void*, void*, int, int, int, f32, f32);
 #define SBC_10349C Spawn__5SZoneFP11ScriptClassiiiff
 void CreateScript0__5SZoneFPviii(void*, void*, int, int, int, f32, f32);
@@ -3779,8 +3987,18 @@ int HasEvent__5SZoneFv(int);
 #define SBC_103EC4 HasEvent__5SZoneFv
 u32 Find__5SZoneFUs(void*, u16);
 #define SBC_103EFC Find__5SZoneFUs
+int Start__5SZoneFv(void*);
+#define SBC_1040B4 Start__5SZoneFv
+int Unlock__5SZoneFv(void*);
+#define SBC_104240 Unlock__5SZoneFv
 int SetFlag538__5SZoneFv(void*);
 #define SBC_104260 SetFlag538__5SZoneFv
+int PlacePlayers__5SZoneFPP9SCreaturei(void*, void**, u32);
+#define SBC_10426C PlacePlayers__5SZoneFPP9SCreaturei
+int EnterPlayers__5SZoneFPP9SCreatureiiUcPCc(void*, void**, u32, int, u8, s8*);
+#define SBC_104310 EnterPlayers__5SZoneFPP9SCreatureiiUcPCc
+int LeaveHero__5SZoneFP9SCreature(void*, void*);
+#define SBC_10443C LeaveHero__5SZoneFP9SCreature
 int Send282__5SZoneFUsii(int, u16, u8, int);
 #define SBC_1044B8 Send282__5SZoneFUsii
 int Send283__5SZoneFv(int);
@@ -3873,14 +4091,20 @@ void fn_2_107AB4(void);
 #define SBC_107AB4 fn_2_107AB4
 void fn_2_1088DC(void);
 #define SBC_1088DC fn_2_1088DC
-void fn_2_108930(void);
-#define SBC_108930 fn_2_108930
+void ZoneMgr108930__Fv(void);
+#define SBC_108930 ZoneMgr108930__Fv
 void* fn_2_108964(void);
 #define SBC_108964 fn_2_108964
-void fn_2_108A9C(void*, int, int, int);
-#define SBC_108A9C fn_2_108A9C
+void ZoneMgr108A9C__Fiiiii(void*, int, int, int);
+#define SBC_108A9C ZoneMgr108A9C__Fiiiii
+int fn_2_108AFC(int, int, int, int, int, int);
+#define SBC_108AFC fn_2_108AFC
 void fn_2_108C1C(void);
 #define SBC_108C1C fn_2_108C1C
+int fn_2_108F14(int, int, int, f32*, f32*, f32);
+#define SBC_108F14 fn_2_108F14
+int fn_2_109004(void*, int, int*, f32);
+#define SBC_109004 fn_2_109004
 void fn_2_109084(void*, void*, f32*);
 #define SBC_109084 fn_2_109084
 int fn_2_1090C0(void*);
@@ -3899,10 +4123,78 @@ u8 fn_2_109F80(void);
 #define SBC_109F80 fn_2_109F80
 int fn_2_109FB0(void);
 #define SBC_109FB0 fn_2_109FB0
+int fn_2_10A154(void*);
+#define SBC_10A154 fn_2_10A154
+int fn_2_10A43C(void);
+#define SBC_10A43C fn_2_10A43C
+int fn_2_10A474(void);
+#define SBC_10A474 fn_2_10A474
+int fn_2_10B214(void*);
+#define SBC_10B214 fn_2_10B214
+int fn_2_10B788(int);
+#define SBC_10B788 fn_2_10B788
+int fn_2_10BA0C(void*);
+#define SBC_10BA0C fn_2_10BA0C
+int fn_2_10BAA4(void*);
+#define SBC_10BAA4 fn_2_10BAA4
+int fn_2_10BF10(void*);
+#define SBC_10BF10 fn_2_10BF10
+int fn_2_10BF50(int*);
+#define SBC_10BF50 fn_2_10BF50
+u32 fn_2_10BF7C(int*, void*, int*);
+#define SBC_10BF7C fn_2_10BF7C
+int Init__12PoolEntry10CFPvPvsfPCfPCf(void*, void*, void*, s16, f32, f32*, f32*);
+#define SBC_10C160 Init__12PoolEntry10CFPvPvsfPCfPCf
 int fn_2_10C27C(int*, int);
 #define SBC_10C27C fn_2_10C27C
+int fn_2_10C2AC(void*);
+#define SBC_10C2AC fn_2_10C2AC
+int Host10C2EC__FPv(void*);
+#define SBC_10C2EC Host10C2EC__FPv
+void* fn_2_10C318(int*, void*);
+#define SBC_10C318 fn_2_10C318
+void* __dt__7List10CFv(void*, s16);
+#define SBC_10C604 __dt__7List10CFv
+void* UseA__7List10CFv(void*);
+#define SBC_10C66C UseA__7List10CFv
+void* UseB__7List10CFv(void*);
+#define SBC_10C690 UseB__7List10CFv
+int SetNext__7List10CFP7List10C(void*, void*);
+#define SBC_10C6B4 SetNext__7List10CFP7List10C
+int Tick__7List10CFv(void*);
+#define SBC_10C6BC Tick__7List10CFv
+void* Add__7List10CFPv(void*, void*);
+#define SBC_10C6F4 Add__7List10CFPv
 u8 RangeFilterRejects__FPvPv(void*, void*);
 #define SBC_10C79C RangeFilterRejects__FPvPv
+u8 ListHasPlayer__FP7List10C(void*);
+#define SBC_10C818 ListHasPlayer__FP7List10C
+int ListObjects__FP7List10CPP11WorldObject(void*, void**);
+#define SBC_10C88C ListObjects__FP7List10CPP11WorldObject
+int CollectPlayers__FPvPvPP11WorldObjectPi(void*, void*, void**, int*);
+#define SBC_10C908 CollectPlayers__FPvPvPP11WorldObjectPi
+int ListObjectIds__FP7List10CPUs(void*, u16*);
+#define SBC_10C9D0 ListObjectIds__FP7List10CPUs
+int Merge__7List10CFP7List10C(void*, void*);
+#define SBC_10CA50 Merge__7List10CFP7List10C
+void* __ct__11ListIter10CFP7List10C(void*, void*);
+#define SBC_10CC00 __ct__11ListIter10CFP7List10C
+int Reset__11ListIter10CFv(void*);
+#define SBC_10CC34 Reset__11ListIter10CFv
+int Next__11ListIter10CFv(void*);
+#define SBC_10CC44 Next__11ListIter10CFv
+u8 IsDone__11ListIter10CFv(void*);
+#define SBC_10CC5C IsDone__11ListIter10CFv
+int Setup__21SZoneCollectInfoArrayFv(void*);
+#define SBC_10CF60 Setup__21SZoneCollectInfoArrayFv
+u8 HasMap__21SZoneCollectInfoArrayFs(void*, s16);
+#define SBC_10D178 HasMap__21SZoneCollectInfoArrayFs
+u8 AnyBusy__21SZoneCollectInfoArrayFv(void*);
+#define SBC_10D1EC AnyBusy__21SZoneCollectInfoArrayFv
+void* GameCallA__FPv(void*);
+#define SBC_10D340 GameCallA__FPv
+int GameCallB__FPv(void*);
+#define SBC_10D374 GameCallB__FPv
 int fn_2_10DC84(int*);
 #define SBC_10DC84 fn_2_10DC84
 int Host10DD80__FPv(void);
@@ -5975,6 +6267,22 @@ int WriteFloat__9mpsStreamFf(int, f32);
 int WriteData__9mpsStreamFPvUl(void*, void*, u32);
 #endif
 #define SBC_80018B8C WriteData__9mpsStreamFPvUl
+#ifdef SBD_DECLARE
+void* __ct__9CellArrayFv(void*);
+#endif
+#define SBC_80018CF0 __ct__9CellArrayFv
+#ifdef SBD_DECLARE
+void* fn_80019178(int*, u32);
+#endif
+#define SBC_80019178 fn_80019178
+#ifdef SBD_DECLARE
+int Clear__9CellArrayFv(void*);
+#endif
+#define SBC_800191CC Clear__9CellArrayFv
+#ifdef SBD_DECLARE
+int CountUsed__9CellArrayFv(void*);
+#endif
+#define SBC_800191F4 CountUsed__9CellArrayFv
 #ifdef SBD_DECLARE
 void* __ct__Q29CellArray8IteratorFP9CellArray(void*, void*);
 #endif
