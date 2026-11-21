@@ -8,6 +8,7 @@
 #include "game/main/mpsStream.h"
 #include "game/SItem.h"
 #include "game/StateCC.h"
+#include "game/Phenomenon.h"
 
 // Unreferenced file statics (as in AppearanceCCreature).
 static u32 sRed = 0xA40025FF;
@@ -203,6 +204,33 @@ public:
 StateSCreatureEvent* CreatureEvent(SCreature* creature); // StateSCreatureEvent.cpp
 extern "C" const u32 lbl_800E2808[5]; // the active flags' bits (main.dol)
 int CountActive(int i);
+
+// A running script object (ScriptThread11A5D0.cpp; placeholder layout).
+struct ScriptObj {
+    /* 0x000 */ void* mTable;
+    /* 0x004 */ int mId;
+    /* 0x008 */ u8 unk8[0x244 - 0x8];
+    /* 0x244 */ int mState; // 2: waiting for a player
+};
+void ScriptObjStart(ScriptObj* obj);
+
+// A script value: an integer tagged as (n << 2) | 1.
+struct ScriptValue {
+    ScriptValue() {}
+    int mRaw;
+    int ToInt() const;
+};
+struct ScriptObject;
+ScriptValue GetScriptSlot(ScriptObject* obj, int index);
+ScriptValue GetScriptElement(ScriptObject* obj, int index);
+
+void EndTechnique(SCreature* creature);
+void BagDuplicate(SBag* bag, int item);
+void BagRemove(SBag* bag, SItem* item);
+struct ItemList;
+void SortItems(const ItemList* list); // (Item.cpp)
+void ReplyU16149460(Request* r, int value);
+extern "C" SItem* ValuableAt(const ItemList* list, int index); // valuable by position (main.dol Item.cpp)
 // Incoming request replies (message layouts; placeholder names).
 struct MsgByte {
     u8 unk0[2];
@@ -235,6 +263,26 @@ struct MsgTarget {
     u8 mData[1];
 };
 
+struct MsgEquip {
+    u8 unk0[2];
+    u16 mSlot;
+    s8 mEquip;
+};
+struct MsgInt16 {
+    u8 unk0[4];
+    u16 mId;
+};
+struct MsgDup {
+    u8 unk0[2];
+    u16 mItem;
+    u32 mCount;
+};
+struct MsgWord {
+    u8 unk0[2];
+    u16 mId;
+    u8 unk4[4];
+    char mWord[1];
+};
 SAccountPlayer::SAccountPlayer(int a, const u8* look, int b, const char* name)
     : SPlayer(0x8011, a, name), mRequest(this) {
     m5B8 = b;
@@ -264,8 +312,8 @@ SAccountPlayer::SAccountPlayer(int a, const u8* look, int b, const char* name)
     PlayerInit490(m490, this, 0);
     ScriptInit(&mScriptObj, FindScriptClass(&gScriptClasses, "Player"), this);
     for (int i = 0; i < 3; i++) {
+        mCallbacks[i].mObj = 0;
         mCallbacks[i].mFunc = 0;
-        mCallbacks[i].mArg = 0;
     }
     m65C = 0;
     m65D = 0;
@@ -697,8 +745,8 @@ void SAccountPlayer::PlaceNear(SCreature* other) {
 
 void SAccountPlayer::DropCallbacks() {
     for (int i = 0; i < 3; i++) {
+        mCallbacks[i].mObj = 0;
         mCallbacks[i].mFunc = 0;
-        mCallbacks[i].mArg = 0;
     }
     RequestDropped(&mRequest);
 }
@@ -708,9 +756,82 @@ void SAccountPlayer::V14C() {
     SCreature::V14C();
 }
 
+// Jumps the creature out of its zone (a zone jump-out of kind 3); 0 when
+// it could not (its technique ends then).
+u8 JumpOutNow(SCreature* c, int arg) {
+    PhenomenonZoneJumpOut jump(3, 0, arg);
+    PhenomenonResult result;
+    jump.mTarget = c;
+    jump.mSource = c;
+    result.mFlags = 0;
+    result.mDamageResult = 0;
+    jump.Apply(&result);
+    u8 ok = result.mSuccess;
+    if (!ok) {
+        EndTechnique(c);
+    }
+    return ok;
+}
+
 void PlayerEventTurn(SAccountPlayer* player, int more) {
     if (ActionId(player) == 2) {
         CreatureEvent(player)->Answer(player, more);
+    }
+}
+
+// Waits for a script object: func(arg) runs when the player answers.
+void SAccountPlayer::AddCallback(ScriptObj* obj, void (*func)(void* arg)) {
+    int i;
+    for (i = 0; i < 3; i++) {
+        if (!mCallbacks[i].mObj) {
+            break;
+        }
+    }
+    if (i >= 3) {
+        HANG();
+    }
+    mCallbacks[i].mFunc = func;
+    mCallbacks[i].mArg = &mRequest;
+    mCallbacks[i].mObj = obj;
+    obj->mState = 2;
+}
+
+// Lets a waiting script object go on.
+void SAccountPlayer::RemoveCallback(ScriptObj* obj) {
+    if (obj) {
+        if (obj->mState != 2) {
+            HANG();
+        }
+        int i;
+        for (i = 0; i < 3; i++) {
+            if (mCallbacks[i].mObj == obj) {
+                break;
+            }
+        }
+        if (i >= 3) {
+            HANG();
+        }
+        ScriptObjStart(obj);
+        mCallbacks[i].mObj = 0;
+    }
+}
+
+void SAccountPlayer::RunCallbacks() {
+    for (int i = 0; i < 3; i++) {
+        if (mCallbacks[i].mObj && mCallbacks[i].mFunc) {
+            mCallbacks[i].mFunc(mCallbacks[i].mArg);
+        }
+    }
+}
+
+// Buys the script's items (an array of item kinds) for cost.
+void SAccountPlayer::BuyItems(ScriptObject* items, int cost) {
+    if (GetMoney() - cost >= 0) {
+        SetMoney(GetMoney() - cost, 1);
+        for (int i = 0; i < GetScriptSlot(items, 0).ToInt(); i++) {
+            int kind = GetScriptElement(items, i).ToInt();
+            BagDuplicate((SBag*)m4C8, kind);
+        }
     }
 }
 
@@ -817,8 +938,30 @@ void SAccountPlayer::SetBusyDone() {
     m660 = 0xFFFF;
 }
 
+// Message 0x10D: sorts the player's bag.
+void SAccountPlayer::Recv10D(const void* msg) {
+    SortItems((ItemList*)((u8*)GetBag() + 0x4C));
+    HostSendEscaped(this);
+    u16 id = mId;
+    if (BeginHostMsg(0x220)) {
+#ifdef MODULE_SERVER
+        HostWriteU16(id);
+#else
+        HostWriteS16(id);
+#endif
+        EndHostMsg();
+    }
+}
+
 void SAccountPlayer::Flee() {
     EscapeIfFleeing();
+}
+
+// Message 0x115: equips or unequips an item.
+void SAccountPlayer::Recv115(const MsgEquip* msg) {
+    if (ActionId(this) != 2 && mHp > 0) {
+        SetAction(new (this) StateSAccountPlayerEquip(this, msg->mSlot, msg->mEquip != 0));
+    }
 }
 
 void SAccountPlayer::Recv11F(const MsgInt* msg) {
@@ -827,6 +970,15 @@ void SAccountPlayer::Recv11F(const MsgInt* msg) {
 
 void SAccountPlayer::Recv120(const MsgText* msg) {
     ReplyText(&mRequest, msg->mId, msg->mText);
+}
+
+// Message 0x122: frees the jump slots between this player and another.
+void SAccountPlayer::Recv122(const MsgInt16* msg) {
+    FreeSlot(msg->mId, 1);
+    SAccountPlayer* p = FindPlayer(msg->mId);
+    if (p) {
+        p->FreeSlotOf(this, 1);
+    }
 }
 
 void SAccountPlayer::Recv124(const MsgList* msg) {
@@ -847,6 +999,20 @@ void SAccountPlayer::Recv127(const MsgByte* msg) {
 
 void SAccountPlayer::Recv128(const MsgInt* msg) {
     ReplyInt149414(&mRequest, msg->mValue);
+}
+
+// Message 0x129: gives up a valuable (by its position); replies its ID.
+void SAccountPlayer::Recv129(const MsgInt* msg) {
+    int id = 0;
+    if (msg->mValue >= 0) {
+        SItem* item = ValuableAt((ItemList*)((u8*)m4C8 + 0x4C), msg->mValue);
+        if (!item) {
+            HANG();
+        }
+        id = item->mId;
+        BagRemove((SBag*)m4C8, item);
+    }
+    ReplyU16149460(&mRequest, id);
 }
 
 void SAccountPlayer::Recv12C(const void* msg) {
@@ -872,11 +1038,30 @@ void SAccountPlayer::Recv131(const MsgInt* msg) {
     SetMoney(msg->mValue, 1);
 }
 
+// Message 0x133: duplicates an item in the bag.
+void SAccountPlayer::Recv133(const MsgDup* msg) {
+    u32 n = msg->mCount;
+    for (u32 i = 0; i < n; i++) {
+        BagDuplicate(GetBag(), msg->mItem);
+    }
+    if (ActionId(this) == 1) {
+        ShowGift();
+    }
+}
+
 void SAccountPlayer::Recv134(const void* msg) {
 }
 
 void SAccountPlayer::Recv135(const MsgByte* msg) {
     SetLookPart(msg->mValue, 1);
+}
+
+// Message 0x117: a word said to a creature.
+void SAccountPlayer::Recv117(const MsgWord* msg) {
+    SCreature* c = mZone->Find(msg->mId);
+    if (c && ((c->mType & 0x40) || (c->mType & 0x80))) {
+        c->ListenWord(this, (int)msg->mWord);
+    }
 }
 
 void SAccountPlayer::Recv118(const MsgTarget* msg) {

@@ -1391,11 +1391,12 @@ struct Request {
     /* 0x08 */ u8 unk8[0x70 - 0x8];
 };
 
-// The account player's three pending callbacks (placeholder).
+// The account player's three pending callbacks: a script object waiting
+// (state 2) and what to call for it (placeholder).
 struct AccountCallback {
-    /* 0x0 */ void* mFunc;
-    /* 0x4 */ void* mArg;
-    /* 0x8 */ u32 m8;
+    /* 0x0 */ struct ScriptObj* mObj;
+    /* 0x4 */ void (*mFunc)(void* arg);
+    /* 0x8 */ void* mArg;
 };
 
 #ifdef MODULE_SERVER
@@ -1443,6 +1444,10 @@ public:
     u8 PartyReady(SAccountPlayer* p);   // fn_2_BFCAC (placeholder)
     void PlaceNear(SCreature* other);   // fn_2_C0724 (placeholder)
     void SetHandsLeader(SCreature* leader); // fn_2_C10D8 (placeholder)
+    void AddCallback(struct ScriptObj* obj, void (*func)(void* arg)); // fn_2_C0AAC (placeholder)
+    void RemoveCallback(struct ScriptObj* obj); // fn_2_C0B08 (placeholder)
+    void RunCallbacks();                // fn_2_C0BA0 (placeholder)
+    void BuyItems(struct ScriptObject* items, int cost); // fn_2_C0C10 (placeholder)
     void UpdateBusy();                  // fn_2_C11F0 (placeholder)
     void UpdateHome();                  // fn_2_C00C4 (placeholder)
     void SetHomePoint();                // fn_2_C02F8
@@ -1465,7 +1470,13 @@ public:
 
     // Request replies and other client messages (server GameObject.cpp's
     // table; placeholder names).
+    void Recv10D(const void* msg);
+    void Recv115(const struct MsgEquip* msg);
+    void Recv117(const struct MsgWord* msg);
     void Recv118(const struct MsgTarget* msg);
+    void Recv122(const struct MsgInt16* msg);
+    void Recv129(const struct MsgInt* msg);
+    void Recv133(const struct MsgDup* msg);
     void Recv11D(const void* msg);
     void Recv11E(const void* msg);
     void Recv11F(const struct MsgInt* msg);
