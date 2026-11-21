@@ -2275,6 +2275,82 @@ void SCreature::Face(SCreature* target) {
     }
 }
 
+static inline bool CanAimNpc(SCreature* c) {
+    if (!(c->mType & 0x40)) {
+        return false;
+    }
+    if (c->mFlags23 & 0x20) {
+        return true;
+    }
+    return false;
+}
+
+// The zone's regions (0x3C bytes each; placeholder names).
+struct ZoneRegion {
+    /* 0x00 */ u8 unk0[0x10];
+    /* 0x10 */ u32 mFlags; // 0x4: open; 0x10: blocked (placeholder)
+    /* 0x14 */ u8 unk14[0x3C - 0x14];
+};
+
+#ifdef MODULE_SERVER
+#define ZONE_REGION_COUNT 0x10C
+#define ZONE_REGIONS 0x214
+#else
+#define ZONE_REGION_COUNT 0xC8
+#define ZONE_REGIONS 0x1D4
+#endif
+
+struct ZoneRegions {
+    u32 Count() { return *(u32*)((u8*)this + ZONE_REGION_COUNT); }
+    ZoneRegion* Items() {
+        ZoneRegion* items = *(ZoneRegion**)((u8*)this + ZONE_REGIONS);
+        if (!items) {
+            HANG();
+        }
+        return items;
+    }
+    ZoneRegion& At(u16 i) {
+        ZoneRegion* items = Items();
+        if (i >= Count()) {
+            HANG();
+        }
+        return items[i];
+    }
+};
+
+// Turns to a region unless the creature could walk there with every other
+// region blocked (placeholder name).
+void SCreature::TurnToRegion(u16 region) {
+    static const u32 kBlocked = 0x10;
+    SPlayer* player = (mType & 0x10) ? (SPlayer*)this : 0;
+    if (V74()) {
+        return;
+    }
+    if ((player && !*(void**)((u8*)player + 0x4EC)) || ((mType & 0x40) && (mFlags23 & 0x20))) {
+        ZoneRegions* regions = (ZoneRegions*)mZone;
+        regions->Items();
+        for (u16 i = 0; i < regions->Count(); i++) {
+            regions->At(i).mFlags |= kBlocked;
+        }
+        ZoneRegion* one = &((ZoneRegions*)mZone)->At(region);
+        one->mFlags &= ~0x10;
+        bool blocked = !CanWalkTo(this, mZone, &mPos, 3);
+        regions = (ZoneRegions*)mZone;
+        regions->Items();
+        for (u16 i = 0; i < regions->Count(); i++) {
+            u32& f = regions->At(i).mFlags;
+            if (f & 4) {
+                f |= kBlocked;
+            } else {
+                f &= ~0x10;
+            }
+        }
+        if (blocked) {
+            TurnTo(region);
+        }
+    }
+}
+
 void SCreature::SetHeadingTo(int a) {
     SetHeading(EntryPos(a), (int)&mFacing);
     m114 = a;
