@@ -11,6 +11,7 @@
 struct ScriptValue {
     ScriptValue() {}
     static ScriptValue Make(int raw);
+    int ToInt() const;
     int mRaw;
 };
 struct ScriptInstance;
@@ -217,6 +218,36 @@ inline KindRange ZonePlayers(SZone* zone) {
 }
 
 // Whether the zone may stop running: no player in it and not locked.
+extern "C" void* fn_8001983C(void* array, u16 id); // a net object by ID (main.dol)
+extern CellArray gNetObjects; // the net objects (creatures and items)
+
+// A creature of this zone by net ID (not one being removed).
+SCreature* SZone::Find(u16 id) {
+    SCreature* c = (SCreature*)fn_8001983C(&gNetObjects, id);
+    if (c && c->mZone == this && !c->mFlags48) {
+        return c;
+    }
+    return 0;
+}
+
+// The same, also one being removed.
+SCreature* SZone::FindCreature(u16 id) {
+    SCreature* c = (SCreature*)fn_8001983C(&gNetObjects, id);
+    if (c && c->mZone == this) {
+        return c;
+    }
+    return 0;
+}
+
+// A living creature of this zone by net ID.
+void* SZone::FindObject(u16 id) {
+    SCreature* c = (SCreature*)fn_8001983C(&gNetObjects, id);
+    if (c && c->mHp > 0 && c->mZone == this && !c->mFlags48) {
+        return c;
+    }
+    return 0;
+}
+
 bool SZone::CanSleep() {
 #ifndef MODULE_SERVER
     if (lbl_804D6DA4 == 0 && MapId() == 0x12B) {
@@ -689,4 +720,20 @@ void SZone::PsOpenDebugMenu(const CreatureMsg* msg) {
         ScriptValue v = ScriptValue::Make(ScriptRawOf(player->ScriptSelf()));
         StartScript("onOpenDebugMenu", 1, &v);
     }
+}
+
+u8 ScriptValueIsTrue(ScriptValue* v);
+
+// Where a jump out of the zone leads: the zone script's answer (map << 16 |
+// entry).
+void SZone::GetJumpOutPoint(ZonePoint* out) {
+    ScriptValue v = CallMethod("getGetOutZoneGen", 0, 0);
+    int point = v.ToInt();
+    out->mMap = point >> 16;
+    out->mEntry = point;
+}
+
+u8 SZone::CanJumpOut() {
+    ScriptValue v = CallMethod("isCanJumpOut", 0, 0);
+    return ScriptValueIsTrue(&v);
 }
