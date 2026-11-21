@@ -20,10 +20,6 @@ struct ScreenPos {
 
 class GodSystem; // the owner type of the screens (the handler passes itself)
 
-// Defined in GodStateHandler.cpp (with the vtables).
-template <>
-TState<GodSystem>* TStateHandler<GodSystem, 200>::Get();
-
 // The god system's screen machine (gActingList; GodStateHandler.cpp has
 // its vtable and destructor).
 class GodStateHandler : public TStateHandler<GodSystem, 200> {
@@ -34,7 +30,7 @@ public:
         }
         mOptions = 0;
     }
-    virtual ~GodStateHandler();
+    virtual ~GodStateHandler(); // GodStateHandler.cpp
 
     void ToWorldView();
     void Shutdown();

@@ -31,7 +31,7 @@ public:
     /* 0x04 */ T* mOwner;
     /* 0x08 */ u8 mBuffers[2][N];
     // vtable
-    virtual TState<T>* Get(); // out of line (GodStateHandler.cpp for GodSystem)
+    virtual TState<T>* Get() { return mState; }
 };
 
 #endif
