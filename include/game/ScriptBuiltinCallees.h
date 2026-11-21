@@ -438,18 +438,18 @@ int SetNoRevive__9SCreatureFv(void*);
 #define SBC_AFC04 SetNoRevive__9SCreatureFv
 int SetFlag23__9SCreatureFv(void*);
 #define SBC_AFC80 SetFlag23__9SCreatureFv
-int fn_4_20A00(int, int);
-#define SBC_AFCFC fn_4_20A00
+int SetFlag21x10Msg__9SCreatureFUc(int, int);
+#define SBC_AFCFC SetFlag21x10Msg__9SCreatureFUc
 int SetFlag21x40__9SCreatureFv(int);
 #define SBC_AFD9C SetFlag21x40__9SCreatureFv
-int fn_4_20B2C(int, u8);
-#define SBC_AFE04 fn_4_20B2C
-int fn_4_20BE4(int, u8);
-#define SBC_AFEA4 fn_4_20BE4
-int fn_4_20C9C(int, u8);
-#define SBC_AFF44 fn_4_20C9C
-int fn_4_20D54(int, u8);
-#define SBC_AFFE4 fn_4_20D54
+int SetFlag23x20Msg__9SCreatureFUc(int, u8);
+#define SBC_AFE04 SetFlag23x20Msg__9SCreatureFUc
+int SetFlag22x1Msg__9SCreatureFUc(int, u8);
+#define SBC_AFEA4 SetFlag22x1Msg__9SCreatureFUc
+int SetFlag22x2Msg__9SCreatureFUc(int, u8);
+#define SBC_AFF44 SetFlag22x2Msg__9SCreatureFUc
+int SetFlag21x80Msg__9SCreatureFUc(int, u8);
+#define SBC_AFFE4 SetFlag21x80Msg__9SCreatureFUc
 int SetItemEffect__9SCreatureFbi(int, u8, int);
 #define SBC_B0084 SetItemEffect__9SCreatureFbi
 int SetEventFlag58__9SCreatureFUc(int, u8);
@@ -458,8 +458,8 @@ int Run1__9SCreatureFPSc(void*, s8*);
 #define SBC_B0DA4 Run1__9SCreatureFPSc
 int fn_4_21C48(int, int, int);
 #define SBC_B0E5C fn_4_21C48
-int fn_4_21CFC(int, int);
-#define SBC_B0F10 fn_4_21CFC
+int SayB0F10__9SCreatureFPSc(int, int);
+#define SBC_B0F10 SayB0F10__9SCreatureFPSc
 int ClearSub1C0__9SCreatureFv(int);
 #define SBC_B0FC8 ClearSub1C0__9SCreatureFv
 int SetPending1__9SCreatureFPCc(int, int);
@@ -3387,18 +3387,18 @@ int SetNoRevive__9SCreatureFv(void*);
 #define SBC_AFC04 SetNoRevive__9SCreatureFv
 int SetFlag23__9SCreatureFv(void*);
 #define SBC_AFC80 SetFlag23__9SCreatureFv
-int fn_2_AFCFC(int, int);
-#define SBC_AFCFC fn_2_AFCFC
+int SetFlag21x10Msg__9SCreatureFUc(int, int);
+#define SBC_AFCFC SetFlag21x10Msg__9SCreatureFUc
 int SetFlag21x40__9SCreatureFv(int);
 #define SBC_AFD9C SetFlag21x40__9SCreatureFv
-int fn_2_AFE04(int, u8);
-#define SBC_AFE04 fn_2_AFE04
-int fn_2_AFEA4(int, u8);
-#define SBC_AFEA4 fn_2_AFEA4
-int fn_2_AFF44(int, u8);
-#define SBC_AFF44 fn_2_AFF44
-int fn_2_AFFE4(int, u8);
-#define SBC_AFFE4 fn_2_AFFE4
+int SetFlag23x20Msg__9SCreatureFUc(int, u8);
+#define SBC_AFE04 SetFlag23x20Msg__9SCreatureFUc
+int SetFlag22x1Msg__9SCreatureFUc(int, u8);
+#define SBC_AFEA4 SetFlag22x1Msg__9SCreatureFUc
+int SetFlag22x2Msg__9SCreatureFUc(int, u8);
+#define SBC_AFF44 SetFlag22x2Msg__9SCreatureFUc
+int SetFlag21x80Msg__9SCreatureFUc(int, u8);
+#define SBC_AFFE4 SetFlag21x80Msg__9SCreatureFUc
 int SetItemEffect__9SCreatureFbi(int, u8, int);
 #define SBC_B0084 SetItemEffect__9SCreatureFbi
 int SetEventFlag58__9SCreatureFUc(int, u8);
@@ -3407,8 +3407,8 @@ int Run1__9SCreatureFPSc(void*, s8*);
 #define SBC_B0DA4 Run1__9SCreatureFPSc
 int fn_2_B0E5C(int, int, int);
 #define SBC_B0E5C fn_2_B0E5C
-int fn_2_B0F10(int, int);
-#define SBC_B0F10 fn_2_B0F10
+int SayB0F10__9SCreatureFPSc(int, int);
+#define SBC_B0F10 SayB0F10__9SCreatureFPSc
 int ClearSub1C0__9SCreatureFv(int);
 #define SBC_B0FC8 ClearSub1C0__9SCreatureFv
 int SetPending1__9SCreatureFPCc(int, int);

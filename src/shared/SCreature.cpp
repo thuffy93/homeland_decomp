@@ -447,6 +447,49 @@ void SetFocus(SCreature* creature, u8 on); // alone 0x208F4 (Creature_2.cpp; pla
 
 // Free functions defined below.
 int DrainPlayers(SCreature* creature, u8 drain, u8 quiet);
+
+void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
+
+void GiftStop(SCreature* owner);
+
+SItem* PlayerEquipped(SAccountPlayer* player, int i);
+
+char* SpellSlot(SCreature* creature, int id);
+
+void EndTechnique(SCreature* creature);
+
+void CreatureEventBegin(SCreature* creature, int a);
+
+void NoWarpDone(SCreature* creature);
+
+void SlideMoved(SCreature* creature);
+
+f32 SlideStep(SCreature* creature, f32 distance);
+
+void CreatureStopMove(SCreature* creature);
+
+void CreatureEventEnd(SCreature* creature);
+
+int AgilityDelay(SCreature* creature);
+
+u8 CreatureCallB0504(CCreature* c, int i, void* p);
+
+StateSCreatureEvent* CreatureEvent(SCreature* creature);
+
+int CreatureEventId(SCreature* creature);
+
+u8 SameSideCb(SCreature* a, SCreature* b);
+
+int OtherSideCb(SCreature* a, SCreature* b);
+
+u8 FriendCb(SCreature* a, SCreature* b);
+
+// Texts for the creature's clients (messages 0x1A7, 0x1AA, 0x1B0; placeholder
+// names).
+extern "C" u32 strlen(const char* s);
+
+// Free functions defined below.
+int DrainPlayers(SCreature* creature, u8 drain, u8 quiet);
 void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
 void GiftStop(SCreature* owner);
 SItem* PlayerEquipped(SAccountPlayer* player, int i);
@@ -769,7 +812,7 @@ void SCreature::SetM3E(u16 value, u8 flag) {
     if (flag) {
         unk21 |= 1;
     } else {
-        unk21 &= ~1;
+        *(s8*)&unk21 &= ~1;
     }
     mZone->Touch();
     s8 bit = unk21 & 1;
@@ -1962,12 +2005,88 @@ void SCreature::SetFlag23(void) {
     }
 }
 
+// Flag bits the clients mirror (messages 0x1CD-0x1D2; placeholder names).
+void SCreature::SetFlag21x10Msg(u8 on) {
+    if (on) {
+        unk21 |= 0x10;
+    } else {
+        unk21 &= ~0x10;
+    }
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1CD)) {
+        HostWriteU16(id);
+        HostWriteS8(on);
+        EndHostMsg();
+    }
+}
+
 void SCreature::SetFlag21x40() {
     unk21 |= 0x40;
     mZone->Touch();
     u16 id = mId;
     if (BeginHostMsg(0x1CE)) {
         HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+void SCreature::SetFlag23x20Msg(u8 on) {
+    if (on) {
+        mFlags23 |= 0x20;
+    } else {
+        mFlags23 &= ~0x20;
+    }
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1CF)) {
+        HostWriteU16(id);
+        HostWriteS8(on);
+        EndHostMsg();
+    }
+}
+
+void SCreature::SetFlag22x1Msg(u8 on) {
+    if (on) {
+        mFlags22 |= 0x1;
+    } else {
+        *(s8*)&mFlags22 &= ~0x1;
+    }
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1D0)) {
+        HostWriteU16(id);
+        HostWriteS8(on);
+        EndHostMsg();
+    }
+}
+
+void SCreature::SetFlag22x2Msg(u8 on) {
+    if (on) {
+        mFlags22 |= 0x2;
+    } else {
+        mFlags22 &= ~0x2;
+    }
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1D1)) {
+        HostWriteU16(id);
+        HostWriteS8(on);
+        EndHostMsg();
+    }
+}
+
+void SCreature::SetFlag21x80Msg(u8 on) {
+    if (on) {
+        unk21 |= 0x80;
+    } else {
+        *(s8*)&unk21 &= ~0x80;
+    }
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1D2)) {
+        HostWriteU16(id);
+        HostWriteS8(on);
         EndHostMsg();
     }
 }
@@ -2105,6 +2224,36 @@ void SCreature::CancelEvent() {
     }
 }
 
+void SCreature::Run1(s8* p) {
+    if (mEventLink.m8 == 0) {
+        const char* text = mParams.SealText((u32)p);
+        mZone->Touch();
+        u32 size = strlen(text) + 1;
+        u16 id = mId;
+        if (BeginHostMsg(0x1A7)) {
+            HostWriteU16(id);
+            HostWriteSize(size);
+            HostWriteData((void*)text, size);
+            EndHostMsg();
+        }
+    }
+}
+
+void SCreature::SayB0F10(s8* p) {
+    if (mEventLink.m8 == 0) {
+        const char* text = mParams.SealText((u32)p);
+        mZone->Touch();
+        u32 size = strlen(text) + 1;
+        u16 id = mId;
+        if (BeginHostMsg(0x1AA)) {
+            HostWriteU16(id);
+            HostWriteSize(size);
+            HostWriteData((void*)text, size);
+            EndHostMsg();
+        }
+    }
+}
+
 void SCreature::ClearSub1C0() {
     mEventLink.Reset();
 }
@@ -2145,6 +2294,18 @@ void SCreature::PlayerName(char* out) {
 #else
     strcpy(out, FirstAccountPlayer()->GetName());
 #endif
+}
+
+void SCreature::Run2(s8* p) {
+    mZone->Touch();
+    u32 size = strlen((const char*)p) + 1;
+    u16 id = mId;
+    if (BeginHostMsg(0x1B0)) {
+        HostWriteU16(id);
+        HostWriteSize(size);
+        HostWriteData(p, size);
+        EndHostMsg();
+    }
 }
 
 void SCreature::SetFocused(u8 on, u8 b) {

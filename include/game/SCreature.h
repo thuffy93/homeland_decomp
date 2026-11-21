@@ -381,7 +381,9 @@ struct SEventLink {
     void Finish();  // alone 0xCAF6C
 
     /* 0x00 */ SCreature* mOwner;
-    /* 0x04 */ u8 unk4[0x84 - 0x4];
+    /* 0x04 */ u8 unk4[4];
+    /* 0x08 */ void* m8; // an event is running (placeholder)
+    /* 0x0C */ u8 unkC[0x84 - 0xC];
 };
 
 // A fixed-size list of host creatures (returned by value). Placeholder names.
@@ -559,6 +561,12 @@ public:
     void SetFocused(u8 on, u8 b);             // fn_2_B1478 (message 0x1AF)
     void EventSetPlayer(int unused, SCreature* player); // fn_2_B1BA4
     u8 StartGiftEvent(void* thread, u16 obj, int arg);   // fn_2_B1C48
+    void SetFlag21x10Msg(u8 on);              // fn_2_AFCFC (message 0x1CD)
+    void SetFlag23x20Msg(u8 on);              // fn_2_AFE04 (message 0x1CF)
+    void SetFlag22x1Msg(u8 on);               // fn_2_AFEA4 (message 0x1D0)
+    void SetFlag22x2Msg(u8 on);               // fn_2_AFF44 (message 0x1D1)
+    void SetFlag21x80Msg(u8 on);              // fn_2_AFFE4 (message 0x1D2)
+    void SayB0F10(s8* text);                  // fn_2_B0F10 (message 0x1AA)
     SCreature(int type, int a);               // alone fn_2_A7E10
     // unk_0C8F48.cpp: the state handlers' buffers (placeholders).
     void InitActionStates();                  // fn_2_C9CFC
