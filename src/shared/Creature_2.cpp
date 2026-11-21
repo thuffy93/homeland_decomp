@@ -7,6 +7,10 @@
 #include "game/StateCC.h"
 #include "game/Camera.h"
 #include "game/common.h"
+#ifdef MODULE_ALONE
+#include "alone/Creature_2.h"
+#include "game/SCreature.h"
+#endif
 
 #define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
 
@@ -30,6 +34,21 @@ u8 fn_3_8780C(u8* value, int delta);   // within 1..255
 s16 fn_3_87844(s16* value, int delta); // within 1..999
 u8 fn_3_87740(CCreature* c);
 }
+
+#ifdef MODULE_ALONE
+extern "C" void fn_3_85308(CCreature* c, int type, int kind, const Vec2* pos, const f32* facing);
+f32 NormalizeAngle(f32 angle);
+
+// The host's creature base: cleared flags, then set up facing nowhere.
+SCreatureBase::SCreatureBase(int type, int kind) {
+    *(void***)((u8*)this + 0x54) = SCREATURE_BASE_VTABLE;
+    for (int i = 2; i >= 0; i--) {
+        ((u8*)this)[0x21 + i] = 0;
+    }
+    f32 facing = NormalizeAngle(0.0f);
+    fn_3_85308((CCreature*)this, type, kind, &VEC2_ZERO, &facing);
+}
+#endif
 
 // A creature's setup: its kind, place and facing, and its kind's stats.
 extern "C" void fn_3_85308(CCreature* c, int type, int kind, const Vec2* pos, const f32* facing) {
@@ -149,6 +168,18 @@ extern "C" int fn_3_85644(CCreature* c) {
     return 2;
 }
 
+#ifdef MODULE_ALONE
+// Adds to the HP within 0 and the maximum: the new HP.
+int AddHp(SCreature* creature, s16 amount) {
+    CCreature* c = (CCreature*)creature;
+    s16 hp = c->mHp + amount;
+    s16 max = c->GetMaxHp();
+    s16 clamped = hp < max ? hp : max;
+    c->SetHp(clamped > 0 ? clamped : 0);
+    return c->mHp;
+}
+#endif
+
 // The force: base, a skill, a buff, equipment and a condition.
 int CCreature::GetForce() {
     u8 force = GetBaseForce();
@@ -166,6 +197,12 @@ int CCreature::GetForce() {
     return force;
 }
 
+#ifdef MODULE_ALONE
+int CCreature::V24() {
+    return 0;
+}
+#endif
+
 int CCreature::GetAgility() {
     u8 agility = GetBaseAgility();
     if (mBuffs & 0x2000) {
@@ -179,6 +216,12 @@ int CCreature::GetAgility() {
     return agility;
 }
 
+#ifdef MODULE_ALONE
+int CCreature::V28() {
+    return 0;
+}
+#endif
+
 int CCreature::GetMind() {
     u8 mind = GetBaseMind();
     if (mBuffs & 0x2000) {
@@ -191,6 +234,12 @@ int CCreature::GetMind() {
     }
     return mind;
 }
+
+#ifdef MODULE_ALONE
+int CCreature::V2C() {
+    return 0;
+}
+#endif
 
 static inline const MonsterStats& MonsterStatsOf(int kind) {
     if (kind < 0x27 || kind > 0x147) {
@@ -246,6 +295,12 @@ static inline s16 ChargeCost(u8 level, int charge) {
     return cost;
 }
 
+#ifdef MODULE_ALONE
+extern "C" u8 fn_2_207E0(CCreature* c) {
+    return c->V74();
+}
+#endif
+
 // The attack: the force, raised by a charge the creature has the power for.
 int CCreature::GetAttack(int hand) {
     s16 attack = (u8)GetForce();
@@ -263,6 +318,12 @@ int CCreature::GetAttack(int hand) {
     return attack;
 }
 
+#ifdef MODULE_ALONE
+int CCreature::V30() {
+    return 0;
+}
+#endif
+
 static inline f32 RoundF(f32 x) {
     if (x >= 0.0f) {
         return floor(x + 0.5f);
@@ -276,6 +337,29 @@ int CCreature::GetDefense() {
     fn_3_877D4(&defense, V34());
     return defense;
 }
+
+#ifdef MODULE_ALONE
+int CCreature::V34() {
+    return 0;
+}
+
+u8 GetKindBase(int kind);
+extern "C" u8 fn_2_209F8(u8* value, int delta); // within 0..100
+
+// The chance of a critical hit: the kind's, equipment, and a buff.
+u8 CriticalChance(CCreature* c) {
+    u8 chance = GetKindBase(c->unk2);
+    fn_2_209F8(&chance, c->V38());
+    if (c->mBuffs & 0x4000) {
+        chance += 100;
+    }
+    return chance;
+}
+
+int CCreature::V38() {
+    return 0;
+}
+#endif
 
 extern const u32 gLevelExp[32][50];
 
@@ -349,6 +433,21 @@ int CCreature::GetMaxPower() {
     return power;
 }
 
+#ifdef MODULE_ALONE
+s16 CCreature::AddPower(int amount) {
+    int power = mPower + amount;
+    if (amount < 0) {
+        if (power < 0) {
+            power = 0;
+        }
+    } else if (power > (s16)GetMaxPower()) {
+        power = GetMaxPower();
+    }
+    mPower = power;
+    return mPower;
+}
+#endif
+
 extern "C" f32 fn_8000874C(const Vec2* a, const Vec2* b); // the distance (main.dol)
 f32 NormalizeAngle(f32 angle);
 struct CameraField;
@@ -398,6 +497,13 @@ extern "C" f32 fn_3_861AC(CCreature* c) {
     return speed;
 }
 
+#ifdef MODULE_ALONE
+// The kind's speed.
+extern "C" void fn_2_1E580(CCreature* c) {
+    c->m30 = gModelInfo[c->unk2].mSpeed;
+}
+#endif
+
 #include "game/TargetFilter.h"
 
 extern "C" {
@@ -407,7 +513,9 @@ void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves pos along 
 f32 fn_80008950(const Vec2* v);                              // the length (main.dol)
 Vec3* fn_80008E84(Vec3* out, const Vec2* pos);               // (x, 0, y) (main.dol)
 Vec2* fn_80008738(Vec2* out, const Vec3* in);                // (x, z) (main.dol)
+#ifndef MODULE_ALONE
 u8 fn_3_139D4(CameraField* field, f32 radius, const Vec3* to, void* at, int flags);
+#endif
 u8 fn_3_875F4(CCreature* a, CCreature* b);
 }
 
@@ -501,6 +609,36 @@ extern "C" u8 fn_3_8621C(CCreature* self, Camera* area, const Vec2* from, const 
     }
     return clear;
 }
+
+#ifdef MODULE_ALONE
+static inline bool FlagSet(s8 flags, int mask) {
+    bool set;
+    if (flags & mask) {
+        set = 1;
+    } else {
+        set = 0;
+    }
+    return set;
+}
+
+// Shown and free: not held in place, hidden or vanishing.
+static inline bool IsFree(CCreature* c) {
+    return !FlagSet(c->mFlags22, 4) && !FlagSet(c->mFlags21, 0x20) && !FlagSet(c->mFlags21, 0x40);
+}
+
+// Can be targeted: present, alive (or a corpse that can be, or bound), and free.
+int CCreature::V60() {
+    bool present = !m4B;
+    if (present) {
+        present = !(mHp == 0) || FlagSet(mFlags22, 2) || V74() || V78();
+    }
+    return present && IsFree(this);
+}
+
+extern "C" u8 fn_2_1EB00(CCreature* c, const Vec2* to) {
+    return c->GetCamera()->GetField()->IsBlocked(&c->mPos, to);
+}
+#endif
 
 // Whether the way to a point is blocked and the creature can't stand
 // at either end.
@@ -705,6 +843,62 @@ u8 CCreature::V54(Camera* area, f32 range, f32* facing, f32* turn, f32* distance
     return V58(area, &to) != 0;
 }
 
+#ifdef MODULE_ALONE
+// (FieldBlocked is declared in alone/Creature_2.h.)
+extern "C" u8 fn_2_20230(Camera* area, const Vec2* at, f32 size);
+
+// Whether a spot of a size is free: open ground and (unless any will do)
+// no creature there.
+bool SZone::IsFreeSpot(Vec2* pos, int any, f32 size) {
+    Camera* area = (Camera*)this;
+    if (area->GetField()) {
+        Vec3 at;
+        fn_80008E84(&at, pos);
+        s16 cells[4];
+        for (int i = 0; i < 4; i++) {
+            cells[i] = -1;
+        }
+        if (!FieldBlocked(area->GetField(), &at, cells, 4, size)) {
+            return 0;
+        }
+    }
+    if ((u8)any) {
+        return 1;
+    }
+    return !fn_2_20230(area, pos, size);
+}
+
+extern "C" u8 fn_2_20230(Camera* area, const Vec2* at, f32 size) {
+    for (CreatureIter it = AreaCreatures(area); it.mCur < it.mEnd; it.Next()) {
+        CCreature* c = *it.mCur;
+        if (c->V60()) {
+            f32 reach = size + c->mRadius;
+            if (fn_8000874C(&c->mPos, at) < reach) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#endif
+
+#ifdef MODULE_ALONE
+// Whether a creature of the other side is within a distance of a point.
+extern "C" u8 fn_2_1FE1C(CCreature* c, const Vec2* at, f32 distance) {
+    f32 radius = c->mRadius;
+    for (CreatureIter it = AreaCreatures(c->GetCamera()); it.mCur < it.mEnd; it.Next()) {
+        CCreature* other = *it.mCur;
+        if (SameSide(c, other)) {
+            f32 r = other->mRadius;
+            if (fn_8000874C(at, &other->mPos) - radius - r <= distance) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#endif
+
 // Free spots at a distance around a direction, trying angles either side:
 // how many it found (up to want), or -1 if none and some were outside the
 // cell.
@@ -745,6 +939,194 @@ extern "C" int fn_3_86D94(CCreature* c, Vec2* out, int want, Camera* area, const
     return found;
 }
 
+#ifdef MODULE_ALONE
+// Where a spot search stands (kept by the caller between frames).
+struct SpotState {
+    /* 0x00 */ Vec2 mPos;
+    /* 0x08 */ u8 mOutside;
+    /* 0x0C */ u32 mRing;
+    /* 0x10 */ u32 mStep;
+    /* 0x14 */ s8 mRestart;
+    /* 0x15 */ s8 mOtherSide;
+};
+
+extern const u32 sCellSearched;
+
+// The zone's map cell (checked).
+static inline u32& CellFlags(SZone* zone, u16 cell) {
+    u8* cells = *(u8**)((u8*)zone + 0x1D4);
+    if (!cells) {
+        while (true) {
+        }
+    }
+    if (cell >= *(u32*)((u8*)zone + 0xC8)) {
+        while (true) {
+        }
+    }
+    return *(u32*)(cells + cell * 0x3C + 0x10);
+}
+
+// A searched cell keeps the mark only where it was set before.
+static inline void RestoreCell(SZone* zone, u16 cell) {
+    u32& flags = CellFlags(zone, cell);
+    if (flags & 4) {
+        flags |= sCellSearched;
+    } else {
+        flags &= ~0x10;
+    }
+}
+
+// Searches rings of spots around a position, both sides by turns; resumes
+// where it stopped.
+u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out) {
+    SpotState* st = (SpotState*)out;
+    if (st->mRestart) {
+        st->mRestart = 0;
+        st->mRing = 0;
+        st->mStep = 0;
+        st->mOtherSide = 0;
+    }
+    st->mOutside = 0;
+    u8 found = 0;
+    f32 step = search->mStep;
+    Vec2 origin = search->mPos;
+    s16 cell = search->m2A;
+    u32 steps = search->m20;
+    f32 distance = search->mDistance;
+    f32 spread = search->mSpread;
+    u32 rings = search->mTries;
+    for (; st->mRing <= rings; st->mRing++) {
+        f32 range = distance + spread * st->mRing;
+        for (; st->mStep <= steps; st->mStep++) {
+        again:
+            if (found) {
+                return 1;
+            }
+            Angle a;
+            a.value = NormalizeAngle(search->mAngle);
+            a += st->mStep * (step * (st->mOtherSide ? -1.0f : 1.0f));
+            Vec2 p = origin;
+            fn_800088D0(&p, &a.value, range);
+            if (cell >= 0) {
+                CellFlags(search->mZone, cell) |= sCellSearched;
+            }
+            if (!((Camera*)search->mZone)->GetField()->IsBlocked(&search->mPos, &p)) {
+                if (search->m2A >= 0) {
+                    CellFlags(search->mZone, search->m2A) &= ~0x10;
+                }
+                int r = fn_3_87014((CCreature*)creature, (Camera*)search->mZone, &p, search->m24, search->m28);
+                if (search->m2A >= 0) {
+                    RestoreCell(search->mZone, search->m2A);
+                }
+                switch (r) {
+                case 0:
+                    found = 1;
+                    st->mPos = p;
+                    break;
+                case 2:
+                    st->mOutside = 1;
+                    break;
+                }
+            }
+            if (st->mStep != 0) {
+                st->mOtherSide = !st->mOtherSide;
+                if (st->mOtherSide) {
+                    goto again;
+                }
+            }
+            st->mOtherSide = 0;
+        }
+        st->mStep = 0;
+    }
+    if (found) {
+        return 1;
+    }
+    if (search->m2A >= 0) {
+        RestoreCell(search->mZone, search->m2A);
+    }
+    return 0;
+}
+
+// The same search for a free spot of a size in the zone.
+extern "C" u8 fn_2_1F9DC(SpotSearch* search, SpotState* st, f32 size) {
+    if (st->mRestart) {
+        st->mRestart = 0;
+        st->mRing = 0;
+        st->mStep = 0;
+        st->mOtherSide = 0;
+    }
+    int free = 0;
+    switch (search->m24) {
+    case 3:
+        free = 1;
+        break;
+    case 0:
+        free = 0;
+        break;
+    }
+    u8 found = 0;
+    st->mOutside = 0;
+    f32 step = search->mStep;
+    Vec2 origin = search->mPos;
+    u32 steps = search->m20;
+    f32 distance = search->mDistance;
+    f32 spread = search->mSpread;
+    u32 rings = search->mTries;
+    for (; st->mRing <= rings; st->mRing++) {
+        f32 range = distance + spread * st->mRing;
+        for (; st->mStep <= steps; st->mStep++) {
+        again:
+            if (found) {
+                return 1;
+            }
+            Angle a;
+            a.value = NormalizeAngle(search->mAngle);
+            a += st->mStep * (step * (st->mOtherSide ? -1.0f : 1.0f));
+            Vec2 p = origin;
+            fn_800088D0(&p, &a.value, range);
+            found = search->mZone->IsFreeSpot(&p, free, size);
+            if (found) {
+                st->mPos = p;
+            }
+            if (st->mStep != 0) {
+                st->mOtherSide = !st->mOtherSide;
+                if (st->mOtherSide) {
+                    goto again;
+                }
+            }
+            st->mOtherSide = 0;
+        }
+        st->mStep = 0;
+    }
+    return found != 0;
+}
+
+// Whether the creature can walk straight from one point to another,
+// checking along the way.
+u8 WalkTo(SCreature* creature, int area, Vec2* from, Vec2* to, int mode) {
+    CCreature* c = (CCreature*)creature;
+    f32 step = 0.25f * fn_3_861A4(c);
+    f32 angle;
+    fn_800087E0(&angle, from, to);
+    f32 facing = angle;
+    f32 length = fn_8000874C(from, to);
+    if (!fn_3_87148(c, (Camera*)area, from, mode) || !fn_3_87148(c, (Camera*)area, to, mode)) {
+        return 0;
+    }
+    Vec2 p = *from;
+    for (f32 d = 0.0f; d < length; d += step) {
+        fn_800088D0(&p, &facing, step);
+        if (!fn_3_87148(c, (Camera*)area, &p, mode)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+#endif
+
+// The mark FindSpot leaves on a searched cell (alone).
+extern const u32 sCellSearched = 0x10;
+
 extern "C" {
 u8 fn_3_16A18(CameraField* field, u16 cell, const Vec2* to); // (placeholder)
 u8 fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode);
@@ -778,6 +1160,12 @@ u8 CCreature::V58(Camera* area, const Vec2* to) {
     }
     return 1;
 }
+
+#ifdef MODULE_ALONE
+u8 CCreature::V5C() {
+    return IsFree(this);
+}
+#endif
 
 extern "C" u8 fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode) {
     if (!c->V58(area, to)) {
@@ -939,17 +1327,99 @@ extern "C" u8 fn_3_87740(CCreature* c) {
     return 0;
 }
 
+#ifdef MODULE_ALONE
+FlagAndValue* CCreature::V8C() {
+    return 0;
+}
+#endif
+
 extern "C" void fn_3_877A0(const u16* item, u8 use) {
     lbl_3_data_1B298 = use ? *item : 0xFFFF;
 }
+
+#ifdef MODULE_ALONE
+// The base's deleting destructor.
+extern "C" CCreature* fn_2_20918(CCreature* c, s16 flags) {
+    if (c) {
+        *(void***)((u8*)c + 0x54) = SCREATURE_BASE_VTABLE;
+        if (flags > 0) {
+            ::operator delete(c);
+        }
+    }
+    return c;
+}
+#endif
 
 extern "C" void fn_3_877C4(CCreature* c, s8 value) {
     c->m20 = value;
 }
 
+#ifdef MODULE_ALONE
+extern const char* gCitizenNames[];
+
+static inline const char* const& CitizenName(int kind) {
+    if (kind == 0) {
+        while (true) {
+        }
+    }
+    if (kind >= 0x26C) {
+        while (true) {
+        }
+    }
+    return gCitizenNames[kind];
+}
+
+const char* CCreature::GetName() {
+    return CitizenName(unk2);
+}
+
+int CCreature::V1C() {
+    return 0;
+}
+
+int CCreature::V20() {
+    return 0;
+}
+
+int* CCreature::V40() {
+    return 0;
+}
+
+int* CCreature::V3C() {
+    return 0;
+}
+
+CreatureWeapon* CCreature::GetWeapon() {
+    return 0;
+}
+#endif
+
 extern "C" int fn_3_877CC() {
     return 0;
 }
+
+#ifdef MODULE_ALONE
+u8 CCreature::V6C() {
+    return 0;
+}
+
+u8 CCreature::V70() {
+    return 0;
+}
+
+extern "C" u8 fn_2_209F8(u8* value, int delta) {
+    int v = *value + delta;
+    if (delta < 0) {
+        if (v < 0) {
+            v = 0;
+        }
+    } else if (v > 100) {
+        v = 100;
+    }
+    *value = v;
+    return *value;
+}
+#endif
 
 extern "C" s16 fn_3_877D4(s16* value, int delta) {
     int v = *value + delta;

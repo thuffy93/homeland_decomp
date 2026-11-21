@@ -1198,7 +1198,7 @@ config.libs += [
             Object(Matching, "alone/unk_01CA10.cpp"),
             Object(NonMatching, "alone/unk_01CCC8.cpp"),
             Object(NonMatching, "alone/unk_01CDAC.cpp"),
-            Object(NonMatching, "alone/Creature_2.cpp"),
+            Object(NonMatching, "alone/Creature_2.cpp", source="shared/Creature_2.cpp"),
             Object(NonMatching, "alone/unk_020BBC.cpp"),
             Object(NonMatching, "alone/unk_020CA0.cpp"),
             Object(NonMatching, "alone/unk_020E34.cpp"),

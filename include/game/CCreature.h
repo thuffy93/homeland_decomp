@@ -522,7 +522,7 @@ public:
     void UpdateModel();               // fn_3_217D4 (placeholder)
     // Host-side helpers, in alone and server (placeholders).
     void SetPower(int power);  // alone fn_2_1E254
-    void AddPower(int amount); // alone fn_2_1E344
+    s16 AddPower(int amount);  // alone fn_2_1E344: the new power
     u8 IsUndead();             // alone fn_2_2088C: healing hurts it
     void SetModelFlag(u8 value); // byte in the object at +0x300 (fn_3_206A8)
     void ToIdleMotion();         // back to the idle motion (fn_3_22E50)
