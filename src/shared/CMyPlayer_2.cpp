@@ -608,10 +608,7 @@ extern "C" void fn_3_2CAC0(CMyPlayer* p, const CameraMoveMsg* msg) {
 
 extern "C" void fn_3_2CAF8(CMyPlayer* p, const CameraMoveMsg* msg) {
     CameraFollow* f = Follow();
-    Vec3 to;
-    to.x = f->mTarget.x + msg->mPos.x;
-    to.y = f->mTarget.y + msg->mPos.y;
-    to.z = f->mTarget.z + msg->mPos.z;
+    Vec3 to(f->mTarget.x + msg->mPos.x, f->mTarget.y + msg->mPos.y, f->mTarget.z + msg->mPos.z);
     f->MoveTo(&to, msg->mFrames, msg->mA);
 }
 
@@ -1157,8 +1154,9 @@ static MIRingCHConnect sConnect;
 static MIRingCHDisconnect sDisconnect;
 static MIRingCHTurn sTurn;
 
+static char sNoTitle[4] = ""; // the main ring's title
 static MenuLayout sMainLayout = {
-    {0, lbl_3_bss_45FBC, &gMenuPartB, &gMenuPartD, 0, &gMenuPartA, &gMenuPartC, &gMenuPartE},
+    {0, lbl_3_bss_45FBC, &gMenuPartB, &gMenuPartD, &gMenuPartF, &gMenuPartA, &gMenuPartC, &gMenuPartE},
     0,
     96.0f,
 };
@@ -1169,7 +1167,7 @@ static MenuLayout sBindLayout = {
 };
 
 Menu* CMyPlayer::OpenMainMenu() {
-    return new MenuRing(MenuPoint(320, 240), this, (MenuStack*)mMenu, &sMainLayout, 4, 1, MenuPoint(0, 0), "");
+    return new MenuRing(MenuPoint(320, 240), this, (MenuStack*)mMenu, &sMainLayout, 4, 1, MenuPoint(0, 0), sNoTitle);
 }
 
 extern "C" int lbl_804D7628; // (main.dol)
