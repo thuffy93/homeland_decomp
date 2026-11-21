@@ -490,13 +490,13 @@ extern "C" void fn_3_29804(const u8* msg) {
     *(int*)((u8*)p + 0x77C) = *(const int*)(msg + 0x84);
     *(s16*)((u8*)p + 0x780) = *(const s16*)(msg + 0x88);
     p->mAnimOverride = msg[0x18];
-    if ((s8)msg[0x19] != -1) {
-        p->SetExpression((s8)msg[0x19], -1);
+    if (((const s8*)msg)[0x19] != -1) {
+        p->SetExpression(((const s8*)msg)[0x19], -1);
     }
-    if ((s8)msg[0x1A]) {
-        p->Knockback((s8)msg[0x1A], -1, *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20));
+    if (((const s8*)msg)[0x1A]) {
+        p->Knockback(((const s8*)msg)[0x1A], -1, *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20));
     }
-    if ((s8)msg[0x7F]) {
+    if (((const s8*)msg)[0x7F]) {
         fn_3_243A8(p);
     }
     p->V0C(msg[0x90]);
@@ -536,7 +536,7 @@ extern "C" void fn_3_29804(const u8* msg) {
     }
     p->mModel->SetScale(1.0f);
     p->unk48 |= 2;
-    if ((s8)msg[0x8D]) {
+    if (((const s8*)msg)[0x8D]) {
         fn_3_213D4(p, 1, 0);
     }
     if (p->mHp > 0) {
@@ -650,10 +650,10 @@ extern "C" void fn_3_2A088(const u8* msg) {
         }
     }
     fn_3_1F720(m, msg[0x1C], msg[0x1D], msg[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
-    if ((s8)msg[0x30]) {
+    if (((const s8*)msg)[0x30]) {
         fn_3_243A8(m);
     }
-    if ((s8)msg[0x31]) {
+    if (((const s8*)msg)[0x31]) {
         fn_3_24880(m);
     }
     fn_3_245F0(m, msg[0x32]);
@@ -673,7 +673,7 @@ extern "C" void fn_3_2A16C(const u8* msg) {
     }
     fn_3_1F720(c, msg[0x1C], msg[0x1D], msg[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
     c->m3E = *(const u16*)(msg + 0x2C);
-    if ((s8)msg[0x37]) {
+    if (((const s8*)msg)[0x37]) {
         fn_3_213D4(c, 1, 0);
     }
     fn_3_10DBC(&c->mReaction, *(const int*)(msg + 0x30));

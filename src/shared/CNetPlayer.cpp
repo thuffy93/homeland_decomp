@@ -139,7 +139,7 @@ extern "C" void fn_3_33458(CNetPlayer* p, const u8* msg) {
 }
 
 extern "C" void fn_3_3347C(CNetPlayer* p, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         p->unk48 |= 2;
     } else {
         p->unk48 &= ~2;
@@ -148,16 +148,16 @@ extern "C" void fn_3_3347C(CNetPlayer* p, const u8* msg) {
 
 // Shows or hides the name label.
 extern "C" void fn_3_334A8(CNetPlayer* p, const u8* msg) {
-    p->mShowName = !(s8)msg[2];
+    p->mShowName = !((const s8*)msg)[2];
     int style;
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         style = 20;
     } else {
         typedef s16 (*StyleFn)(void* label);
         style = ((StyleFn)(*(void***)((u8*)p + 0x248))[4])(&p->mLabel);
     }
     *(int*)&p->mLabel = style;
-    if (!(s8)msg[2]) {
+    if (!((const s8*)msg)[2]) {
         ((Balloon*)&p->mLabel)->Clear();
     }
 }

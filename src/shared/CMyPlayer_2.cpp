@@ -281,6 +281,7 @@ public:
 
     /* 0x10 */ u8 unk10[0x10];
     /* 0x20 */ u8 mFrom;
+    /* 0x21 */ u8 unk21[0xBF];
 };
 
 // The level-up handler calls this through its own view of the player.
@@ -551,13 +552,13 @@ public:
 
 // The host's answer to a wait: wait for its message, or carry on.
 extern "C" void fn_3_2C9A8(CMyPlayer* p, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         ChangeState(p, new (p) StateCCPWaitMessage);
     } else {
         p->ReturnToNormal();
     }
     if (gSubPlayer) {
-        ((CSubPlayer*)gSubPlayer)->SetWaiting((s8)msg[2] != 0);
+        ((CSubPlayer*)gSubPlayer)->SetWaiting(((const s8*)msg)[2] != 0);
     }
 }
 
@@ -1228,11 +1229,12 @@ void fn_3_2E660(CMyPlayer* p, int choice, CItem* item);
 
 // Uses an item picked from the backpack.
 extern "C" int fn_3_2DF48(CMyPlayer* p, const ItemChoice* choice, CItem* item) {
-    if (item->mId == 0xA3) {
+    int id = item->mId;
+    if (id == 0xA3) {
         ChangeState(p, new (p) StateCCPMenuJintoriStatus);
         return 0;
     }
-    if (item->mId == 0x91) {
+    if (id == 0x91) {
         fn_3_2F524(p, item);
         return 0;
     }
@@ -1878,6 +1880,7 @@ public:
     typedef void (*CloseHandler)(CControllablePlayer* player, MenuBondItem* menu);
     MenuBondItem(const MenuPoint& pos, CControllablePlayer* player, MenuStack* stack, CCreature* target,
                  ConfirmHandler onConfirm, CloseHandler onClose);
+    /* 0x10 */ u8 unk10[0x298];
 };
 
 // Opens the bond item menu for a bond item.
@@ -1889,6 +1892,7 @@ extern "C" void fn_3_2F524(CMyPlayer* p, CItem* item) {
 class MenuBondSub : public Menu {
 public:
     MenuBondSub(CCreature* owner, MenuStack* stack, void* bond);
+    /* 0x10 */ u8 unk10[0x18];
 };
 
 // A bond item chosen: none (-1) starts a talk; otherwise its sub menu opens.
@@ -2612,16 +2616,19 @@ extern "C" void fn_3_30E58(CMyPlayer* p, const PosMsg* msg) {
 class MenuShopBuy : public Menu {
 public:
     MenuShopBuy(BackpackOwner* owner, MenuStack* stack, s8 count, const u16* ids, const int* prices, int max);
+    /* 0x10 */ u8 unk10[0x90];
 };
 class MenuShopSell : public Menu {
 public:
     MenuShopSell(BackpackOwner* owner, MenuStack* stack);
+    /* 0x10 */ u8 unk10[0x4C];
 };
 class MenuMasterTechList : public Menu {
 public:
     typedef void (*Handler)(void* user);
     MenuMasterTechList(void* user, MenuStack* stack, int count, const u8* ids, Handler onConfirm, Handler onCancel,
                        Handler onClose);
+    /* 0x10 */ u8 unk10[0x50];
 };
 
 extern "C" int fn_3_2094(ItemList* list); // the free item slots (placeholder)
@@ -2898,7 +2905,7 @@ extern u8 lbl_3_data_1452C;     // the draw setup flag (TaskDrawManager.cpp)
 
 extern "C" void fn_3_31624(CMyPlayer* p, const u8* msg) {
     u8 on = 0;
-    if ((s8)msg[2] && !lbl_3_bss_5B78A) {
+    if (((const s8*)msg)[2] && !lbl_3_bss_5B78A) {
         on = 1;
     }
     lbl_3_data_1452C = on;
@@ -3005,13 +3012,13 @@ extern "C" void fn_3_31888(CMyPlayer* p) {
 
 extern "C" void fn_3_318A8(CMyPlayer* p, const u8* msg) {
     if (p->GetInputMode() == 7) {
-        ((StateCCPEvent*)p->mStates.Get())->SetSkippable((s8)msg[2] != 0);
+        ((StateCCPEvent*)p->mStates.Get())->SetSkippable(((const s8*)msg)[2] != 0);
     }
 }
 
 extern "C" void fn_3_31914(CMyPlayer* p, const u8* msg) {
     if (p->GetInputMode() == 7) {
-        u8 on = (s8)msg[2] != 0;
+        u8 on = ((const s8*)msg)[2] != 0;
         ((StateCCPEvent*)p->mStates.Get())->unk7 = on;
     }
 }
@@ -3094,7 +3101,7 @@ extern "C" void fn_3_31B9C(CMyPlayer* p, const u8* msg) {
     MenuGrid grid = sDropGrid;
     grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
     Menu* m = new MenuBackpackDrop(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mRemoteMenu, &grid,
-                                   (s8)msg[2]);
+                                   ((const s8*)msg)[2]);
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
     }
@@ -3107,7 +3114,7 @@ extern "C" void fn_3_31C5C() {
 extern "C" u8 lbl_804D6DF9; // (main.dol)
 
 extern "C" void fn_3_31C7C() {
-    if (!lbl_804D6DF9) {
+    if ((int)lbl_804D6DF9 == 0) {
         lbl_804D6DF9 = 1;
     }
 }

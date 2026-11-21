@@ -1187,7 +1187,7 @@ extern "C" void fn_3_36C8C(CCreature* player, const u8* msg) {
 
 // Flashes (message 0x218).
 extern "C" void fn_3_36D18(CCreature* player, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         player->unk2 = 0x12;
         ((AppearanceCPlayer*)player->mModel)->StartFlash(1);
         EffectSpec spec = {0x628, 0, 0, 1.0f, 0, 0, 1, 0, 0x101, 0};
@@ -1265,7 +1265,7 @@ extern "C" void fn_3_370A0(CCreature* player, const u8* msg) {
         }
     }
     FlagAndValue* charge = player->V88();
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         charge->mFlag = 1;
         charge->mValue = *(const u16*)(msg + 4);
     } else {

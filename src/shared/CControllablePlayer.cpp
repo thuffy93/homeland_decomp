@@ -1841,7 +1841,7 @@ extern "C" void fn_3_1E8E4(CControllablePlayer* player, const u8* msg) {
 
 // The wind migration destinations.
 extern "C" void fn_3_1E990(CControllablePlayer* player, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         CMyPlayer* me = player->mType == 0x4011 ? (CMyPlayer*)player : 0;
         if (!me) {
             return;
@@ -1890,7 +1890,7 @@ extern "C" void fn_3_1EC18(CControllablePlayer* player, const u8* msg) {
 
 // The event is over.
 extern "C" void fn_3_1EC3C(CControllablePlayer* player, const u8* msg) {
-    if (player->GetInputMode() == 7 && (s8)msg[2]) {
+    if (player->GetInputMode() == 7 && ((const s8*)msg)[2]) {
         ((StateCCPEvent*)player->mStates.Get())->mKeepCamera = 1;
     }
     if (player->GetInputMode() == 7 && player->mTalkSaved) {
@@ -1903,7 +1903,7 @@ extern "C" void fn_3_1EC3C(CControllablePlayer* player, const u8* msg) {
 }
 
 extern "C" void fn_3_1ED68(CControllablePlayer* player, const u8* msg) {
-    u8 on = (s8)msg[2] != 0;
+    u8 on = ((const s8*)msg)[2] != 0;
     ((u8*)player->GetData())[0xB17E] = on;
 }
 
