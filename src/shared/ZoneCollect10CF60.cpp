@@ -151,7 +151,7 @@ void SZoneCollectInfoArray::Setup() {
 }
 
 // Adds a collect info; size is the cell size asked for.
-void GameManagerCallA(void* manager, void* size) {
+void* GameManagerCallA(void* manager, void* size) {
     SZoneCollectInfoArray* self = (SZoneCollectInfoArray*)manager;
     SZoneCollectInfo* info = (SZoneCollectInfo*)self->CellArray::Alloc((u32)size);
     if (info == 0) {
@@ -159,6 +159,7 @@ void GameManagerCallA(void* manager, void* size) {
     }
     CollectIter end = self->mList.End();
     self->mList.Insert(end, info);
+    return info;
 }
 
 // Removes a collect info.

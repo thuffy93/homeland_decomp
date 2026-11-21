@@ -3,11 +3,11 @@
 #include "types.h"
 
 void* GameManager10D();
-void GameManagerCallA(void* manager, void* arg);
+void* GameManagerCallA(void* manager, void* arg);
 void GameManagerCallB(void* manager, void* arg);
 
-void GameCallA(void* arg) {
-    GameManagerCallA(GameManager10D(), arg);
+void* GameCallA(void* arg) {
+    return GameManagerCallA(GameManager10D(), arg);
 }
 
 void GameCallB(void* arg) {

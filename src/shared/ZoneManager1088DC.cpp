@@ -81,6 +81,42 @@ public:
 
 class SPlayer;
 struct WorldObject;
+
+// Walks a zone's objects (CreatureIter-style range).
+struct ObjectRange {
+    ObjectRange(void* table, int from, int count);
+    void Next();
+
+    SCreature** mBegin;
+    SCreature** mEnd;
+    SCreature** mCur;
+};
+struct PoolView {
+    u8 unk0[4];
+    u8* mCells;
+    u8 unk8[4];
+    int mCellSize;
+};
+// All net objects.
+struct CellIter {
+    CellIter(void* array, int start, int count);
+    void Next();
+    void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
+
+    PoolView* mArray;
+    int unk4;
+    int mEnd;
+    int mIndex;
+};
+extern u8 gNetObjects[];
+void* GameCallA(void* size);
+void GameCallB(void* p);
+
+class SZone {
+public:
+    void Touch();
+    s16 Update1017BC();
+};
 void ListObjects(List10C* list, WorldObject** out);
 void ListObjectIds(List10C* list, u16* out);
 void CollectPlayers(void* list, void* user, WorldObject** out, int* count);
@@ -132,14 +168,10 @@ public:
 };
 
 // A zone move: the players to move (ids), the target zone and position.
-// The base keeps the ids; their vtables are in other units.
-class ZoneMoveBase {
-public:
-    u16 mIds[PLAYER_MAX];
-    int mCount;
-
-    ZoneMoveBase() { mCount = 0; }
-    virtual ~ZoneMoveBase();
+// The ids are a plain base; the vtables (of ZoneMoveBase and of
+// SZoneCollectInfo) are in other units.
+struct IdList18 {
+    IdList18() { mCount = 0; }
 
     int IndexOf(u16 id) {
         for (int i = 0; i < mCount; i++) {
@@ -154,9 +186,39 @@ public:
             mIds[mCount++] = id;
         }
     }
+
+    u16 mIds[PLAYER_MAX];
+    int mCount;
 };
+class ZoneMoveBase : public IdList18 {
+public:
+    virtual ~ZoneMoveBase();
+};
+
+// An angle passed by value.
+struct Angle {
+    Angle(f32 a) { mValue = a; }
+    f32 mValue;
+};
+
 class SZoneCollectInfo : public ZoneMoveBase {
 public:
+    static void* operator new(unsigned long size, void* p) { return p; }
+    SZoneCollectInfo(int map, int a, u8 busy, int b, s16 target, int kind, u16 g, f32 f48, f32 x,
+                     f32 y, f32 angle, int m58_) {
+        mMap = map;
+        m30 = a;
+        mBusy = busy;
+        m38 = b;
+        mTarget = target;
+        m40 = kind;
+        m44 = g;
+        m48 = f48;
+        mX = x;
+        mY = y;
+        mAngle = angle;
+        m58 = m58_;
+    }
     virtual ~SZoneCollectInfo();
 
     int mMap;
@@ -438,4 +500,56 @@ int ZoneOf(SCreature* c) {
         return *(int*)(zone + ZONE_MAP);
     }
     return -1;
+}
+
+static inline u16 IdOf(SCreature* c) {
+    return *(u16*)c;
+}
+static inline u16 TypeOf(SCreature* c) {
+    return *(u16*)((u8*)c + 4);
+}
+
+// Moves everyone in a zone (and the players heading there) to another map.
+void MoveZone(int map, int a, int b, int kind) {
+    SZone* zone;
+    if (!sMoves.AnyBusy() && (zone = (SZone*)SBC_1017EC((void*)map)) != 0 &&
+        *(int*)((u8*)zone + ZONE_MAP) != 0x12B) {
+        SBC_10A474(zone);
+        ObjectRange r = ObjectRange(zone, 0, PLAYER_MAX);
+        for (; r.mCur < r.mEnd; r.Next()) {
+            SCreature* o = *r.mCur;
+            if (TypeOf(o) == 0x8011) {
+                zone->Touch();
+                u16 id = IdOf(o);
+                if (BeginHostMsg(0x1D2)) {
+                    HostWriteS16(id);
+                    HostWriteS8(0);
+                    EndHostMsg();
+                }
+            }
+        }
+        u16 g = 0xFFFF;
+        u16 next = *(u16*)((u8*)zone + 0x50C);
+        if (next != 0xFFFF) {
+            kind = 2;
+            g = next;
+        }
+        SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
+        if (move != 0) {
+            new (move) SZoneCollectInfo(map, a, 0, b, zone->Update1017BC(), kind, g, 0.0f, VEC2_ZERO.x,
+                                        VEC2_ZERO.y, GetDirAngle(0), SBC_10A43C());
+        }
+        CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
+        for (; it.mIndex < it.mEnd; it.Next()) {
+            SCreature* o = (SCreature*)it.Get();
+            if ((TypeOf(o) != 0x8014 || *(u32*)((u8*)o + 0x500) != 0) && map == ZoneOf(o)) {
+                move->Add(IdOf(o));
+            }
+        }
+        if (move->mCount > 0) {
+            SBC_10A154(move);
+        } else {
+            GameCallB(move);
+        }
+    }
 }

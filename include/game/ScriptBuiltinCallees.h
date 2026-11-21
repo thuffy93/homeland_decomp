@@ -938,8 +938,8 @@ void AddToListAt__FP9SCreaturePCfPCf(void*, void*, f32*);
 #define SBC_109084 AddToListAt__FP9SCreaturePCfPCf
 int ZoneOf__FP9SCreature(void*);
 #define SBC_1090C0 ZoneOf__FP9SCreature
-int fn_4_601DC(int, int, int, int);
-#define SBC_1091D4 fn_4_601DC
+int MoveZone__Fiiii(int, int, int, int);
+#define SBC_1091D4 MoveZone__Fiiii
 int fn_4_604F4(int, int, int, int, u8, u16);
 #define SBC_1094D4 fn_4_604F4
 int fn_4_605A0(int*, int, int, int, u8, u16, int);
@@ -956,7 +956,7 @@ int fn_4_611EC(void*);
 #define SBC_10A154 fn_4_611EC
 int fn_4_614D4(void);
 #define SBC_10A43C fn_4_614D4
-int fn_4_6150C(void);
+int fn_4_6150C(void*);
 #define SBC_10A474 fn_4_6150C
 int fn_4_6221C(void*);
 #define SBC_10B214 fn_4_6221C
@@ -4111,8 +4111,8 @@ void AddToListAt__FP9SCreaturePCfPCf(void*, void*, f32*);
 #define SBC_109084 AddToListAt__FP9SCreaturePCfPCf
 int ZoneOf__FP9SCreature(void*);
 #define SBC_1090C0 ZoneOf__FP9SCreature
-int fn_2_1091D4(int, int, int, int);
-#define SBC_1091D4 fn_2_1091D4
+int MoveZone__Fiiii(int, int, int, int);
+#define SBC_1091D4 MoveZone__Fiiii
 int fn_2_1094D4(int, int, int, int, u8, u16);
 #define SBC_1094D4 fn_2_1094D4
 int fn_2_109580(int*, int, int, int, u8, u16, int);
@@ -4129,7 +4129,7 @@ int fn_2_10A154(void*);
 #define SBC_10A154 fn_2_10A154
 int fn_2_10A43C(void);
 #define SBC_10A43C fn_2_10A43C
-int fn_2_10A474(void);
+int fn_2_10A474(void*);
 #define SBC_10A474 fn_2_10A474
 int fn_2_10B214(void*);
 #define SBC_10B214 fn_2_10B214
