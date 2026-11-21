@@ -2606,7 +2606,7 @@ static inline u32 LevelExp(int kind, u8 level) {
     if (level < 1 || level > 50) {
         HANG();
     }
-    return gLevelExp[kind - 1][level - 1];
+    return gLevelExp[kind - 1][(u32)(level - 1)];
 }
 
 static inline u8 MinU8(u8 a, u8 b) {
@@ -2625,15 +2625,20 @@ void SCreature::SetLevel(u8 level, u8 quiet) {
     }
     u32 need = LevelExp(unk2, l);
     if (quiet) {
-        AddExpInfo(need - mExp, (ExpInfo*)&sRodataHead[2]);
+        AddExpInfo(need - mExp, (ExpInfo*)sRodataHead6);
         return;
     }
     AddExp(need - mExp);
     mZone->Touch();
     s16 power = mPower;
     s16 hp = mHp;
+#ifdef MODULE_SERVER
+    u16 id = mId;
+    int exp = mExp;
+#else
     int exp = mExp;
     u16 id = mId;
+#endif
     if (BeginHostMsg(0x19C)) {
         HostWriteU16(id);
         HostWriteSize(exp);
