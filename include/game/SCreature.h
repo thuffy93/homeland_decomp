@@ -274,13 +274,6 @@ struct AmeInstanceArray {
     /* 0x1C */ u8 mCells[0x185C - 0x1C];
 };
 
-// The zone's sound state (game/ZoneSound.h). The SZone ctor calls
-// ZoneSound::Init among the member constructors, so the original ZoneSound
-// had an inline ctor; this wrapper supplies it.
-struct ZoneSoundState : public ZoneSound {
-    ZoneSoundState(SZone* zone) { Init(zone); }
-};
-
 // A zone colour, zeroed at first (placeholder).
 struct ZoneColor {
     ZoneColor() : r(0), g(0), b(0), a(0) {}
@@ -475,7 +468,7 @@ public:
     /* 0x2D190 / 0x2D1D0 */ u8 m2D190;
     /* 0x2D191 / 0x2D1D1 */ u8 m2D191;
     /* 0x2D192 / 0x2D1D2 */ u8 unk2D192[2];
-    /* 0x2D194 / 0x2D1D4 */ ZoneSoundState mSound;
+    /* 0x2D194 / 0x2D1D4 */ ZoneSound mSound;
     /* 0x2D1D4 / 0x2D214 */ ZoneEvent mEvents[0x10];
     /* 0x2D6D4 / 0x2D714 */ SActionQueue mActions;
     /* 0x2D918 / 0x2DA24 */ // vtable

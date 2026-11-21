@@ -16,7 +16,6 @@ struct SoundTrack {
 
 class ZoneSound {
 public:
-    ZoneSound() {}
     ZoneSound(SZone* zone) { Init(zone); }
     void Init(SZone* zone);
     void PlayMusic(int track, u8 mode, u32 time);
