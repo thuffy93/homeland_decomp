@@ -164,8 +164,7 @@ int GodCmiRingUp::Run(void* user, Menu* menu) {
     return 1;
 }
 
-GodCmiRingChargeSheet::GodCmiRingChargeSheet() {
-    m0 = 0x40;
+GodCmiRingChargeSheet::GodCmiRingChargeSheet() : MenuItemRing(0x40) {
 }
 
 int GodCmiRingChargeSheet::Run(void* user, Menu* menu) {
@@ -177,8 +176,7 @@ int GodCmiRingChargeSheet::Run(void* user, Menu* menu) {
     return 0;
 }
 
-GodCmiRingGodTechnique::GodCmiRingGodTechnique() {
-    m0 = 0xF00000;
+GodCmiRingGodTechnique::GodCmiRingGodTechnique() : MenuItemRing(0xF00000) {
 }
 
 extern "C" s16 fn_4_9E528(); // the god techniques there are (placeholder)
@@ -193,13 +191,11 @@ int GodCmiRingGodTechnique::IsEnabled(void* user) {
 GtmiSpiral::GtmiSpiral() {
 }
 
-GodCmiRingTalk::GodCmiRingTalk() {
-    m0 = 0xF;
+GodCmiRingTalk::GodCmiRingTalk() : MenuItemRing(0xF) {
     sTalkText = 0;
 }
 
-GodCmiRingChase::GodCmiRingChase() {
-    m0 = 0x20;
+GodCmiRingChase::GodCmiRingChase() : MenuItemRing(0x20) {
 }
 
 int GodCmiRingChase::Run(void* user, Menu* menu) {
