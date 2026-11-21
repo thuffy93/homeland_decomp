@@ -9,8 +9,9 @@
 // ReplyObject (99.9%: stack slots), Notice148E9C (90%, as Notice147E20),
 // ReplyList (97.5%), ReplyObjects (93%: frame size), MessageBoxListText
 // (90%: float constant addressing), AskRecord (99%) and ShowText (90%, as
-// Notice147E20), AskPairs (99.8%: temporaries' slots); the other
-// functions are not written yet.
+// Notice147E20), AskPairs (99.8%: temporaries' slots), AskText (94%) and
+// AskTeamMembers (92%): register order. All functions are written; the
+// 8-byte .data and .rodata are not matched yet.
 #include "types.h"
 #include "game/common.h"
 #include "game/ManualMsgSender.h"
@@ -24,6 +25,8 @@ char* strncpy(char* dst, const char* src, unsigned long n);
 char* strcpy(char* dst, const char* src);
 int SBC_80018A94(int stream, s16 v);
 int SBC_80018A64(void* stream, s8 v);
+int SBC_80018B2C(int stream, f32 v);
+int SBC_80018A7C(int stream, u8 v);
 int SBC_80018ACC(int stream, int v);
 int SBC_80018B8C(void* stream, void* data, u32 size);
 }
@@ -40,6 +43,7 @@ public:
     void WriteU32(u32 v);
     void WriteFloat(f32 v);
     void WriteData(void* data, u32 size);
+    void WriteS8(s8 v);
 };
 
 // The host message stream: direct calls in alone, virtual in the server.
@@ -55,6 +59,21 @@ struct HostStream {
     virtual void WriteS16(s16 v);
     virtual void WriteU32(u32 v);
 };
+struct HostStream3 {
+    virtual void V8();
+    virtual void VC();
+    virtual void V10();
+    virtual void V14();
+    virtual void WriteFloat(f32 v);
+    virtual void V1C();
+    virtual void V20();
+    virtual void V24();
+    virtual void V28();
+    virtual void V2C();
+    virtual void WriteU8(u8 v);
+};
+#define SEND_F32(x) ((HostStream3*)SBD_4ACB8)->WriteFloat(x)
+#define SEND_U8(x) ((HostStream3*)SBD_4ACB8)->WriteU8(x)
 #define HOST ((HostStream*)SBD_4ACB8)
 #define SEND_S8(x) ((HostStream2*)SBD_4ACB8)->WriteS8(x)
 struct HostStream2 {
@@ -74,6 +93,8 @@ extern "C" void fn_4_EFD3C(void* stream, void* data, u32 size, int, int);
 #else
 #define SEND_ID(x) SBC_80018A94(SBD_4ACB8, (s16)(x))
 #define SEND_S8(x) SBC_80018A64((void*)SBD_4ACB8, x)
+#define SEND_F32(x) SBC_80018B2C(SBD_4ACB8, x)
+#define SEND_U8(x) SBC_80018A7C(SBD_4ACB8, x)
 #define SEND_S16(x) SBC_80018A94(SBD_4ACB8, x)
 #define SEND_U32(x) SBC_80018ACC(SBD_4ACB8, x)
 #define SEND_DATA(p, n) SBC_80018B8C((void*)SBD_4ACB8, p, n)
@@ -734,3 +755,158 @@ int AskPosition(Request* r, int a, int b, u32 c, u32 d, u32 e) {
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
     return 0xFA0A1EFD;
 }
+
+void TextDone(Request* r);
+
+// Asks for a text (shown with two strings); returns the answer buffer.
+char* AskText(Request* r, int a, int b, u32 c, const char* text1, const char* text2, u8 d, f32 wait) {
+    r->mText[0] = 0;
+    if (!(wait >= 0.0f)) {
+        return r->mText;
+    }
+    ScriptObj* running = gScriptManager;
+    if (r->mWaiter != 0) {
+        return r->mText;
+    }
+    if (*(u32*)((u8*)r->mPlayer + 0x4EC) == 0) {
+        return r->mText;
+    }
+    r->mWaiter = running;
+    HostSendEscaped(r->mPlayer);
+    u32 len2 = strlen(text2) + 1;
+    SPlayer* p = r->mPlayer;
+    u32 len1 = strlen(text1) + 1;
+    u16 id = p->mId;
+    if ((u8)SBC_A35EC(0x22B)) {
+        SEND_ID(id);
+        SEND_F32(wait);
+        SEND_S16((s16)a);
+        SEND_S16((s16)b);
+        SEND_U32(c);
+        SEND_U32(len1);
+        SEND_DATA((void*)text1, len1);
+        SEND_U32(len2);
+        SEND_DATA((void*)text2, len2);
+        SEND_U8(d);
+        SBC_A3668();
+    }
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)TextDone);
+    return r->mText;
+}
+
+struct PoolView {
+    u8 unk0[4];
+    u8* mCells;
+    u8 unk8[4];
+    int mCellSize;
+};
+
+struct PoolIter {
+    PoolIter(void* array, int start, int count, int kind);
+    void Next();
+    void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
+
+    PoolView* mArray;
+    int unk4;
+    int unk8;
+    int mEnd;
+    int mIndex;
+};
+
+#ifdef MODULE_SERVER
+#define PLAYER_MAX 0x23
+#else
+#define PLAYER_MAX 0x12
+#endif
+
+// A player as seen here: its team, its name (a virtual at +0x54) and
+// whether it can answer.
+struct TeamPlayer {
+    u8 unk0[0x4C];
+    s8 mTeam;
+    u8 unk4D[0x54 - 0x4D];
+    struct Named {
+        virtual void V8();
+        virtual void VC();
+        virtual const char* Name();
+    } mNamed;
+    u8 unk58[0x4EC - 0x58];
+    int mCanAnswer;
+};
+
+// Sends the names of a team's players (at most 7).
+int AskTeamMembers(Request* r, int team, int b, int c) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    u8 answers[7];
+    char names[7][0xD];
+    int n = 0;
+    PoolIter it = PoolIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        TeamPlayer* p = (TeamPlayer*)it.Get();
+        if ((s8)team == p->mTeam) {
+            int i = n;
+            strcpy(names[i], p->mNamed.Name());
+            n++;
+            answers[i] = p->mCanAnswer != 0;
+        }
+    }
+    if (n > 7) {
+        HANG();
+    }
+    HostSendEscaped(r->mPlayer);
+    mpsStream* s = (mpsStream*)SENDER->Begin(0x23F);
+    s->WriteS16(r->mPlayer->mId);
+    s->WriteS16(n);
+    s->WriteS16(c);
+    s->WriteS8(b);
+    s->WriteS8(team);
+    u8* a = answers;
+    for (int j = 0; j < n; j++, a++) {
+        s->WriteData(names[j], 0xD);
+        s->WriteS8(*a);
+    }
+    SENDER->Send();
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return 0;
+}
+
+#ifdef MODULE_SERVER
+// Server-only requests (the account-player API calls them).
+class SCreature;
+void* ToAccountPlayer(SCreature* c);
+extern "C" {
+void fn_4_A07DC(int a, SPlayer* player);
+void fn_4_9D28C(void* list, void* account);
+}
+extern u8 lbl_4_bss_61884[];
+
+void NilDone(Request* r);
+
+int ServerAskDCE9C(Request* r) {
+    if (BeginRequest(r) != 0) {
+        return 0;
+    }
+    fn_4_A07DC(1, r->mPlayer);
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)NilDone);
+    return 0;
+}
+
+int ServerAskDD7EC(Request* r) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    fn_4_9D28C(lbl_4_bss_61884, ToAccountPlayer((SCreature*)r->mPlayer));
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return -3;
+}
+
+void NilDone(Request* r) {
+    SendPlayerNotice(r, 0x227);
+    ScriptValue a = gScriptNil;
+    Reply(r, &a);
+}
+#endif

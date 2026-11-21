@@ -2720,8 +2720,8 @@ int AskPairs__FP7RequestP12ScriptObjectP12ScriptObject(int, int, int);
 #define SBC_147FDC AskPairs__FP7RequestP12ScriptObjectP12ScriptObject
 int AskChoice__FP7Requesti(int, int);
 #define SBC_148144 AskChoice__FP7Requesti
-int fn_4_DC73C(int, int, int, int, int, int, int, f32);
-#define SBC_1481DC fn_4_DC73C
+int AskText__FP7RequestiiUlPCcPCcUcf(int, int, int, int, int, int, int, f32);
+#define SBC_1481DC AskText__FP7RequestiiUlPCcPCcUcf
 int AskPosition__FP7RequestiiUlUlUl(int, int, int, int, int, int);
 #define SBC_1483B8 AskPosition__FP7RequestiiUlUlUl
 int Ask1484F4__FP7Request(int);
@@ -2736,8 +2736,8 @@ int Ask148700__FP7Request(int);
 #define SBC_148700 Ask148700__FP7Request
 int AskItems__FP7Request(int);
 #define SBC_148790 AskItems__FP7Request
-int fn_4_DCEFC(int, int, int, int);
-#define SBC_148840 fn_4_DCEFC
+int AskTeamMembers__FP7Requestiii(int, int, int, int);
+#define SBC_148840 AskTeamMembers__FP7Requestiii
 int Notice148A34__FP7Requesti(int, int);
 #define SBC_148A34 Notice148A34__FP7Requesti
 int MessageBoxList__FP7RequestUlUliP12ScriptObject(int, int, int, int, int);
@@ -5669,8 +5669,8 @@ int AskPairs__FP7RequestP12ScriptObjectP12ScriptObject(int, int, int);
 #define SBC_147FDC AskPairs__FP7RequestP12ScriptObjectP12ScriptObject
 int AskChoice__FP7Requesti(int, int);
 #define SBC_148144 AskChoice__FP7Requesti
-int fn_2_1481DC(int, int, int, int, int, int, int, f32);
-#define SBC_1481DC fn_2_1481DC
+int AskText__FP7RequestiiUlPCcPCcUcf(int, int, int, int, int, int, int, f32);
+#define SBC_1481DC AskText__FP7RequestiiUlPCcPCcUcf
 int AskPosition__FP7RequestiiUlUlUl(int, int, int, int, int, int);
 #define SBC_1483B8 AskPosition__FP7RequestiiUlUlUl
 int Ask1484F4__FP7Request(int);
@@ -5685,8 +5685,8 @@ int Ask148700__FP7Request(int);
 #define SBC_148700 Ask148700__FP7Request
 int AskItems__FP7Request(int);
 #define SBC_148790 AskItems__FP7Request
-int fn_2_148840(int, int, int, int);
-#define SBC_148840 fn_2_148840
+int AskTeamMembers__FP7Requestiii(int, int, int, int);
+#define SBC_148840 AskTeamMembers__FP7Requestiii
 int Notice148A34__FP7Requesti(int, int);
 #define SBC_148A34 Notice148A34__FP7Requesti
 int MessageBoxList__FP7RequestUlUliP12ScriptObject(int, int, int, int, int);

@@ -207,12 +207,12 @@ loop_1:
 }
 
 #ifdef MODULE_SERVER
-extern "C" void fn_4_DD7EC(int); // server only
+extern "C" void ServerAskDD7EC__FP7Request(int); // server only (Req147768.cpp)
 #endif
 
 void Host13E848() {
 #ifdef MODULE_SERVER
-    fn_4_DD7EC(SBC_C388C(SBC_11AA24()) + 0x6A8);
+    ServerAskDD7EC__FP7Request(SBC_C388C(SBC_11AA24()) + 0x6A8);
 #endif
 }
 
@@ -345,12 +345,12 @@ int Host13DAC4() {
 }
 
 #ifdef MODULE_SERVER
-extern "C" int fn_4_DCE9C(int); // server only
+extern "C" int ServerAskDCE9C__FP7Request(int); // server only (Req147768.cpp)
 #endif
 
 int Host13E84C() {
 #ifdef MODULE_SERVER
-    return fn_4_DCE9C(SBC_C388C(SBC_11AA24()) + 0x6A8);
+    return ServerAskDCE9C__FP7Request(SBC_C388C(SBC_11AA24()) + 0x6A8);
 #else
     return 0;
 #endif
