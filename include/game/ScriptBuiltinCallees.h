@@ -275,10 +275,6 @@ extern int gWorldId;
 #endif
 #define SBD_57BA4 gWorldId
 #ifdef SBD_DECLARE
-extern int VEC3_ZERO;
-#endif
-#define SBD_58020 VEC3_ZERO
-#ifdef SBD_DECLARE
 extern int lbl_4_bss_599F8;
 #endif
 #define SBD_59130 lbl_4_bss_599F8
@@ -3431,10 +3427,6 @@ extern int lbl_2_bss_57B4C;
 extern int gWorldId;
 #endif
 #define SBD_57BA4 gWorldId
-#ifdef SBD_DECLARE
-extern int VEC3_ZERO;
-#endif
-#define SBD_58020 VEC3_ZERO
 #ifdef SBD_DECLARE
 extern int lbl_2_bss_59130;
 #endif
