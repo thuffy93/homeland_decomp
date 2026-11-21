@@ -2011,7 +2011,7 @@ config.libs += [
             Object(Matching, "client/StateCMonsterPreBind.cpp", source="shared/StateCMonsterPreBind.cpp"),
             Object(Matching, "client/StateCMonsterBind.cpp", source="shared/StateCMonsterBind.cpp"),
             Object(Matching, "client/StateCMonsterBindEscape.cpp", source="shared/StateCMonsterBindEscape.cpp"),
-            Object(NonMatching, "client/unk_055370.cpp"),
+            Object(NonMatching, "client/unk_055370.cpp", source="shared/unk_055370.cpp"),
             Object(NonMatching, "client/SerLoaderLinear.cpp"),
             Object(NonMatching, "client/unk_057F10.cpp"),
             Object(NonMatching, "client/unk_057FFC.cpp"),
