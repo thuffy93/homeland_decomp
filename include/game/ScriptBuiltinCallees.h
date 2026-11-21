@@ -128,6 +128,14 @@ u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
 u8 fn_4_129E0(int, u16, int*);
 #define SBC_18240 fn_4_129E0
+int Writer__10mpsMessageFv(void*);
+#define SBC_1B184 Writer__10mpsMessageFv
+int Finish__10mpsMessageFv(void*);
+#define SBC_1B198 Finish__10mpsMessageFv
+int Reset__10mpsMessageFv(void*);
+#define SBC_1B1AC Reset__10mpsMessageFv
+int fn_4_EAE30(void*, void*, u16, void*);
+#define SBC_1B4F8 fn_4_EAE30
 int GetMaxHp__9CCreatureFv(int);
 #define SBC_1D714 GetMaxHp__9CCreatureFv
 int GetForce__9CCreatureFv(int);
@@ -324,9 +332,9 @@ int HostSendEscaped__FP7SPlayer(int);
 #define SBC_A31D0 HostSendEscaped__FP7SPlayer
 int Touch__5SZoneFv(int);
 #define SBC_A341C Touch__5SZoneFv
-int fn_4_6D3A8(int);
+u8 fn_4_6D3A8(u16);
 #define SBC_A35EC fn_4_6D3A8
-int fn_4_6D424(void);
+void fn_4_6D424(void);
 #define SBC_A3668 fn_4_6D424
 int UpdateClients__Fv(void);
 #define SBC_A44B8 UpdateClients__Fv
@@ -3077,6 +3085,14 @@ u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
 u8 fn_2_18240(int, u16, int*);
 #define SBC_18240 fn_2_18240
+int fn_2_1B184(void*);
+#define SBC_1B184 fn_2_1B184
+int fn_2_1B198(void*);
+#define SBC_1B198 fn_2_1B198
+int fn_2_1B1AC(void*);
+#define SBC_1B1AC fn_2_1B1AC
+int fn_2_1B4F8(void*, void*, u16, void*);
+#define SBC_1B4F8 fn_2_1B4F8
 int GetMaxHp__9CCreatureFv(int);
 #define SBC_1D714 GetMaxHp__9CCreatureFv
 int GetForce__9CCreatureFv(int);
@@ -3273,9 +3289,9 @@ int HostSendEscaped__FP7SPlayer(int);
 #define SBC_A31D0 HostSendEscaped__FP7SPlayer
 int Touch__5SZoneFv(int);
 #define SBC_A341C Touch__5SZoneFv
-int fn_2_A35EC(int);
+u8 fn_2_A35EC(u16);
 #define SBC_A35EC fn_2_A35EC
-int fn_2_A3668(void);
+void fn_2_A3668(void);
 #define SBC_A3668 fn_2_A3668
 int UpdateClients__Fv(void);
 #define SBC_A44B8 UpdateClients__Fv
