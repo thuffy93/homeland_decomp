@@ -82,6 +82,20 @@ public:
 class SPlayer;
 struct WorldObject;
 
+inline void* operator new(unsigned long, void* p) {
+    return p;
+}
+
+// Walks a zone's creatures.
+struct CreatureIter {
+    CreatureIter(void* zone, int from, int count);
+    void Next();
+
+    SCreature** mBegin;
+    SCreature** mEnd;
+    SCreature** mCur;
+};
+
 // Walks a zone's objects (CreatureIter-style range).
 struct ObjectRange {
     ObjectRange(void* table, int from, int count);
@@ -181,7 +195,10 @@ public:
     virtual ~SCreature();
     SLOT(C) SLOT(10) SLOT(14) SLOT(18) SLOT(1C) SLOT(20) SLOT(24) SLOT(28) SLOT(2C) SLOT(30)
     SLOT(34) SLOT(38) SLOT(3C) SLOT(40) SLOT(44) SLOT(48) SLOT(4C) SLOT(50) SLOT(54) SLOT(58)
-    SLOT(5C) SLOT(60) SLOT(64) SLOT(68) SLOT(6C) SLOT(70) SLOT(74) SLOT(78) SLOT(7C) SLOT(80)
+    SLOT(5C) SLOT(60) SLOT(64) SLOT(68) SLOT(6C) SLOT(70)
+    virtual u8 V74(); // slot 0x74
+    virtual u8 V78(); // slot 0x78
+    SLOT(7C) SLOT(80)
     SLOT(84) SLOT(88) SLOT(8C) SLOT(90) SLOT(94) SLOT(98) SLOT(9C) SLOT(A0) SLOT(A4) SLOT(A8)
     SLOT(AC) SLOT(B0) SLOT(B4) SLOT(B8) SLOT(BC) SLOT(C0) SLOT(C4) SLOT(C8) SLOT(CC) SLOT(D0)
     SLOT(D4) SLOT(D8) SLOT(DC) SLOT(E0) SLOT(E4) SLOT(E8) SLOT(EC) SLOT(F0) SLOT(F4) SLOT(F8)
@@ -201,6 +218,12 @@ struct PoolIter12 {
 
     CellArray* mArray;
     u32 mIndex;
+    u32 unk8;
+};
+
+// A walk over a CellArray with the pools' extra word.
+struct ZoneIter12 : public CellArray::Iterator {
+    ZoneIter12(CellArray* array) : CellArray::Iterator(array) {}
     u32 unk8;
 };
 
@@ -234,6 +257,20 @@ struct IdList18 {
     void Add(u16 id) {
         if (IndexOf(id) < 0 && mCount < PLAYER_MAX) {
             mIds[mCount++] = id;
+        }
+    }
+    void Remove(u16 id) {
+        int i;
+        for (i = 0; i < mCount; i++) {
+            if (id == mIds[i]) {
+                break;
+            }
+        }
+        if (i < mCount) {
+            mCount--;
+            for (; i < mCount; i++) {
+                mIds[i] = mIds[i + 1];
+            }
         }
     }
 
@@ -275,7 +312,7 @@ public:
     int m30;
     u8 mBusy;
     int m38;
-    s16 mTarget;
+    u16 mTarget;
     int m40;
     s16 m44;
     f32 m48;
@@ -552,7 +589,7 @@ int ZoneOf(SCreature* c) {
     return -1;
 }
 
-static inline u16 IdOf(SCreature* c) {
+static inline int IdOf(SCreature* c) {
     return *(u16*)c;
 }
 static inline u16 TypeOf(SCreature* c) {
@@ -644,7 +681,7 @@ void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, int cue) {
             int in = ZoneOf(o);
             if (maps->IndexOf(in) >= 0) {
                 move->Add(IdOf(o));
-            } else if (move->mTarget != (s16)0xFFFF && in == map) {
+            } else if (move->mTarget != 0xFFFF && in == map) {
                 move->Add(IdOf(o));
             }
         }
@@ -704,7 +741,7 @@ void MovePlayers(SCreature** players, int map, int a, int b, u8 here, u16 g) {
         CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
         for (; it.mIndex < it.mEnd; it.Next()) {
             SCreature* o = (SCreature*)it.Get();
-            if (move->mTarget != (s16)0xFFFF && ZoneOf(o) == map) {
+            if (move->mTarget != 0xFFFF && ZoneOf(o) == map) {
                 move->Add(IdOf(o));
             }
         }
@@ -862,5 +899,68 @@ void FlagZone(SZone* zone) {
             Host106D88((u8*)zone + 0x4E0);
         }
         zone->SetFlag538();
+    }
+}
+
+// Commits a zone move into every loaded zone it touches: each zone with
+// a player of the move gets an object list of those players (placed by
+// the move's kind), and the players leave the move.
+void CommitMove(SZoneCollectInfo* move) {
+    ZoneIter12 it = ZoneIter12(&sZones);
+    for (; !it.IsEnd(); it.Next()) {
+        int max = sListPool.mCount;
+        if (max == sListPool.CountUsed()) {
+            break;
+        }
+        SZone* zone = (SZone*)it.Get();
+        int state = *(int*)((u8*)zone + 0x4D0);
+        u8 loaded = 0;
+        if (state >= 2 && state <= 3) {
+            loaded = 1;
+        }
+        if (loaded) {
+            StartList(zone, move->mMap, move->m30, move->m38, move->m58, move->mTarget);
+            CreatureIter ci = CreatureIter(zone, 0, PLAYER_MAX);
+            for (; ci.mCur < ci.mEnd; ci.Next()) {
+                SCreature* c = *ci.mCur;
+                if (move->IndexOf(IdOf(c)) >= 0) {
+                    move->Remove(IdOf(c));
+                    switch (move->m40) {
+                    case 1:
+                        AddToListAt(c, &move->mX, &move->mAngle);
+                        break;
+                    case 2:
+                        AddToListHere(c, move->m44, move->m48);
+                        break;
+                    case 3: {
+                        SCreature* who = c;
+                        SCreature* owner = *(SCreature**)((u8*)c + 0x500);
+                        if (owner != 0) {
+                            who = owner;
+                        }
+                        u8 follow = 0;
+                        if (who->V74() || who->V78()) {
+                            follow = 1;
+                        }
+                        if (follow) {
+                            who = WorldKeyB((void*)SBC_206C0((int)who));
+                        }
+                        AddToListAt(c, (f32*)((u8*)who + 0x4F0), (f32*)((u8*)who + 0x4F8));
+                        break;
+                    }
+                    case 4:
+                        AddToListAt(c, (f32*)((u8*)c + 0x28), (f32*)((u8*)c + 0x50));
+                        break;
+                    default:
+                        HANG();
+                    }
+                }
+            }
+            CommitList();
+        }
+    }
+    SBC_20EC0(move);
+    if (move->mCount == 0) {
+        GameCallB(move);
     }
 }

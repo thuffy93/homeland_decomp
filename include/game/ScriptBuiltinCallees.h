@@ -178,6 +178,8 @@ int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int fn_4_E6CAC(int);
 #define SBC_20CF4 fn_4_E6CAC
+void fn_4_E6DEC(void*);
+#define SBC_20EC0 fn_4_E6DEC
 #ifdef SBD_DECLARE
 extern int lbl_4_data_A6B0;
 #endif
@@ -952,8 +954,8 @@ u8 ListsIdle__Fv(void);
 #define SBC_109F80 ListsIdle__Fv
 int UpdateLists__Fv(void);
 #define SBC_109FB0 UpdateLists__Fv
-int fn_4_611EC(void*);
-#define SBC_10A154 fn_4_611EC
+int CommitMove__FP16SZoneCollectInfo(void*);
+#define SBC_10A154 CommitMove__FP16SZoneCollectInfo
 int NextSerial__Fv(void);
 #define SBC_10A43C NextSerial__Fv
 int FlagZone__FP5SZone(void*);
@@ -3351,6 +3353,8 @@ int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int fn_2_20CF4(int);
 #define SBC_20CF4 fn_2_20CF4
+void fn_2_20EC0(void*);
+#define SBC_20EC0 fn_2_20EC0
 #ifdef SBD_DECLARE
 extern int lbl_2_data_2195C;
 #endif
@@ -4125,8 +4129,8 @@ u8 ListsIdle__Fv(void);
 #define SBC_109F80 ListsIdle__Fv
 int UpdateLists__Fv(void);
 #define SBC_109FB0 UpdateLists__Fv
-int fn_2_10A154(void*);
-#define SBC_10A154 fn_2_10A154
+int CommitMove__FP16SZoneCollectInfo(void*);
+#define SBC_10A154 CommitMove__FP16SZoneCollectInfo
 int NextSerial__Fv(void);
 #define SBC_10A43C NextSerial__Fv
 int FlagZone__FP5SZone(void*);
