@@ -1006,6 +1006,43 @@ static inline void SendFacings(u32 k, AngleSlot* f) {
     }
 }
 
+u8 SCreature::Leave(u8 both, u8 send, u8 cause) {
+    static const u8 kFront = 1;
+    static const u8 kBack = 2;
+    u8 sides = 0;
+    SCreature* other = GetLinked(0);
+    if (other) {
+        sides |= kFront;
+        if (other->LinkId(1) != IdOf(this)) {
+            HANG();
+        }
+        SetLink(0, 0xFFFF);
+        other->SetLink(1, 0xFFFF);
+    }
+    other = GetLinked(1);
+    if ((both || !sides) && other) {
+        sides |= kBack;
+        if (other->LinkId(0) != IdOf(this)) {
+            HANG();
+        }
+        SetLink(1, 0xFFFF);
+        other->SetLink(0, 0xFFFF);
+    }
+    if (sides && send) {
+        mZone->Touch();
+        Angle facing = *(Angle*)&mFacing;
+        u16 id = mId;
+        if (BeginHostMsg(0x1D7)) {
+            HostWriteU16(id);
+            HostWriteFloat(facing.value);
+            HostWriteU8(sides);
+            HostWriteU8(cause);
+            EndHostMsg();
+        }
+    }
+    return sides;
+}
+
 void SCreature::StopSpell(u8 cause) {
     u8 linked = 0;
     if (V74() || V78()) {

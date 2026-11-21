@@ -790,7 +790,9 @@ public:
     // Lets go of the hands chain; the ones behind it that can't stay follow
     // (placeholder).
     void Halt(int a, int b);                  // fn_2_A90B0
-    void Leave(int a, int b, int c);          // fn_2_A9308 (placeholder)
+    // Lets go of the creature in front (and, with both, the one behind);
+    // the sides it let go of (1: front, 2: back). Placeholder.
+    u8 Leave(u8 both, u8 send, u8 cause);     // fn_2_A9308
     void Kill(SCreature* by, s16 power);      // fn_2_AB4FC
     // Moves the creature by an offset over some frames (placeholder).
     void SetDisplace(int frames, u8 on, int mode, f32 x, f32 y, f32 z); // fn_2_AF12C
