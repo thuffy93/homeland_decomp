@@ -13,16 +13,7 @@
 #include "game/RelFrame.h"
 #include "game/main/mpsStream.h"
 
-// The object table (main.dol unk_80019524).
-class ObjArray : public CellArray {
-public:
-    ObjArray();
-    ~ObjArray() {}
-    virtual void Init(void* mem, s32 cellSize, s32 count, int arg);
-    virtual void Create(int heap, s32 cellSize, s32 count, int arg);
-    virtual void Release();
-    virtual void Free(int index);
-};
+#include "game/ObjArray.h"
 
 // A walk over the creatures in the object table (ObjectIters00B71C.cpp).
 struct ObjectRange {

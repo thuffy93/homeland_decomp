@@ -119,14 +119,7 @@ extern u8 lbl_3_bss_5C12C[]; // the shared balloon (placeholder)
 extern u16 lbl_3_data_1B298; // the creature using it (0xFFFF: none)
 void DropFrames(int frames);
 int CountNonPlayers();
-// The object table (main.dol unk_80019524; CMyPlayer.cpp defines it).
-class ObjArray : public CellArray {
-public:
-    virtual void Init(void* mem, s32 cellSize, s32 count, int arg);
-    virtual void Create(int heap, s32 cellSize, s32 count, int arg);
-    virtual void Release();
-    virtual void Free(int index);
-};
+#include "game/ObjArray.h" // the object table (CMyPlayer.cpp defines it)
 extern ObjArray gObjectTable;
 
 // The camera's creature slots (gCamera; main.dol).
