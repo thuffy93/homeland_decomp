@@ -584,6 +584,8 @@ int fn_4_2AB90(int, int);
 #define SBC_B97BC fn_4_2AB90
 int fn_4_2ACD8(int);
 #define SBC_B98EC fn_4_2ACD8
+int fn_4_2ADAC(void*, void*);
+#define SBC_B99C0 fn_4_2ADAC
 int fn_4_2B1C4(int, int);
 #define SBC_B9D24 fn_4_2B1C4
 u8 fn_4_2B54C(int, int);
@@ -778,6 +780,8 @@ void* fn_4_580B0(int);
 #define SBC_1018F8 fn_4_580B0
 int fn_4_58370(int, int);
 #define SBC_101B6C fn_4_58370
+u8 fn_4_583EC(int);
+#define SBC_101BE8 fn_4_583EC
 void fn_4_58460(void*);
 #define SBC_101C5C fn_4_58460
 void fn_4_5852C(void*);
@@ -984,8 +988,8 @@ int PlaceNode__FP11ListNode10C(void*);
 #define SBC_10B214 PlaceNode__FP11ListNode10C
 void fn_4_62910(void*, void*);
 #define SBC_10B788 fn_4_62910
-int fn_4_62BFC(void*);
-#define SBC_10BA0C fn_4_62BFC
+int HoldListMap__FP7List10C(void*);
+#define SBC_10BA0C HoldListMap__FP7List10C
 int fn_4_62FE4(void*);
 #define SBC_10BF10 fn_4_62FE4
 int fn_4_63024(int*);
@@ -3777,6 +3781,8 @@ int fn_2_B97BC(int, int);
 #define SBC_B97BC fn_2_B97BC
 int fn_2_B98EC(int);
 #define SBC_B98EC fn_2_B98EC
+int fn_2_B99C0(void*, void*);
+#define SBC_B99C0 fn_2_B99C0
 int fn_2_B9D24(int, int);
 #define SBC_B9D24 fn_2_B9D24
 u8 fn_2_BA0AC(int, int);
@@ -3971,6 +3977,8 @@ void* fn_2_1018F8(int);
 #define SBC_1018F8 fn_2_1018F8
 int fn_2_101B6C(int, int);
 #define SBC_101B6C fn_2_101B6C
+u8 fn_2_101BE8(int);
+#define SBC_101BE8 fn_2_101BE8
 void fn_2_101C5C(void*);
 #define SBC_101C5C fn_2_101C5C
 void fn_2_101D28(void*);
@@ -4177,8 +4185,8 @@ int PlaceNode__FP11ListNode10C(void*);
 #define SBC_10B214 PlaceNode__FP11ListNode10C
 void fn_2_10B788(void*, void*);
 #define SBC_10B788 fn_2_10B788
-int fn_2_10BA0C(void*);
-#define SBC_10BA0C fn_2_10BA0C
+int HoldListMap__FP7List10C(void*);
+#define SBC_10BA0C HoldListMap__FP7List10C
 int fn_2_10BF10(void*);
 #define SBC_10BF10 fn_2_10BF10
 int fn_2_10BF50(int*);

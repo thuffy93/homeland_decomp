@@ -1588,3 +1588,90 @@ void PlaceFollower(ListNode10C* node, SZone* zone) {
         C_ANGLE(c) = C_ANGLE(leader);
     }
 }
+
+extern f32 DIR_ANGLE_STEP;
+extern s8 gZonesActive;
+
+// Places a companion beside its owner (one of three slots around it).
+void PlaceBeside(ListNode10C* node, ListNode10C* lead, SZone* zone) {
+    SCreature* c = node->mObject;
+    SCreature* leader = lead->mObject;
+    void* owner = *(void**)((u8*)c + 0x500);
+    if (owner == 0) {
+        HANG();
+    }
+    int slot = SBC_B99C0(owner, c);
+    if (slot == -1) {
+        HANG();
+    }
+    slot %= 3;
+    static f32 sSlots[3] = {0.0f, -2.0f * DIR_ANGLE_STEP, 2.0f * DIR_ANGLE_STEP};
+    Vec2 pos;
+    pos.x = C_X(leader);
+    pos.y = C_Y(leader);
+    f32 side = NormalizeAngle(sSlots[slot]);
+    f32 angle = NormalizeAngle(NormalizeAngle(3.1415927f + C_ANGLE(leader)) + side);
+    fn_800088D0(&pos, &angle, 2.0f);
+    if (!zone->IsFreeSpot(&pos, 0, C_SIZE(c))) {
+        pos.x = C_X(leader);
+        pos.y = C_Y(leader);
+    }
+    C_X(c) = pos.x;
+    C_Y(c) = pos.y;
+    if (!C_KEEPS_ANGLE(c)) {
+        C_ANGLE(c) = C_ANGLE(leader);
+    }
+}
+
+// Holds the list's map for a player list in an active zone (not for
+// kinds 1 and 5).
+void HoldListMap(List10C* list) {
+    int map = list->mB;
+    int kind = list->m18;
+    if (SBC_101BE8(map) && list->m2E != 0 && ListHasPlayer(list) && gZonesActive != 0 && kind != 5 &&
+        kind != 1) {
+        list->m1C = 1;
+        SBC_101B6C(map, 0);
+    }
+}
+
+#ifndef MODULE_SERVER
+struct NetIter {
+    NetIter(void* array, int start, int count, int kind);
+    void Next();
+    void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
+
+    PoolView* mArray;
+    int unk4;
+    int unk8;
+    int mEnd;
+    int mIndex;
+};
+SCreature* FirstAccountPlayer();
+
+// Whether every player is in a loaded zone (alone only).
+int PlayersSettled() {
+    NetIter it = NetIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        SCreature* c = (SCreature*)it.Get();
+        ListNode10C* node = (ListNode10C*)SBC_10BF7C((int*)&sNodePool, c);
+        if (node != 0) {
+            u8* zone = (u8*)node->mList->UseB();
+            if (zone == 0) {
+                return 0;
+            }
+            int state = *(int*)(zone + 0x4D0);
+            u8 loaded = 0;
+            if (state >= 2 && state <= 3) {
+                loaded = 1;
+            }
+            if (!loaded) {
+                return 0;
+            }
+        } else if (c == FirstAccountPlayer()) {
+            return 0;
+        }
+    }
+    return 1;
+}
+#endif
