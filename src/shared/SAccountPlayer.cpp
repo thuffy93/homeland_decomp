@@ -150,6 +150,59 @@ struct PartyIter {
     PlayerParty* mParty;
 };
 
+
+// A player's followers: a ring of four at SPlayer+0x504 (placeholder names).
+struct FollowerQueue {
+    SCreature* At(int i) {
+        if (i >= mCount) {
+            HANG();
+        }
+        u32 k = mHead + i;
+        if (k >= 4) {
+            k -= 4;
+        }
+        return mItems[k];
+    }
+    SCreature* mItems[4];
+    u32 mHead;
+    int mCount;
+};
+
+struct FollowerIter {
+    FollowerIter(FollowerQueue* q) : mQueue(q), mIndex(0) {}
+    ~FollowerIter() {}
+    bool Valid() { return mIndex < mQueue->mCount; }
+    void Next() {
+        if (mIndex < mQueue->mCount) {
+            mIndex++;
+        }
+    }
+    SCreature* Get() { return mQueue->At(mIndex); }
+    FollowerQueue* mQueue;
+    int mIndex;
+};
+
+// All net objects (CellIters00C77C.cpp).
+struct CellIter {
+    CellIter(void* array, int start, int count);
+    void Next();
+    void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
+
+    PoolView* mArray;
+    int unk4;
+    int mEnd;
+    int mIndex;
+};
+
+SCreature* ResolveFirst(SCreature* c); // Creature_2.cpp (placeholder)
+u8 WorldQuery1();
+class StateSCreatureEvent {
+public:
+    void Answer(SPlayer* player, int ok);
+};
+StateSCreatureEvent* CreatureEvent(SCreature* creature); // StateSCreatureEvent.cpp
+extern "C" const u32 lbl_800E2808[5]; // the active flags' bits (main.dol)
+int CountActive(int i);
 // Incoming request replies (message layouts; placeholder names).
 struct MsgByte {
     u8 unk0[2];
@@ -524,6 +577,49 @@ void SAccountPlayer::WarpTo(int map, int a, int b, Vec2* pos, f32* angle) {
     CommitList();
 }
 
+// Whether this player's party can move (reason 3: someone is stuck).
+u8 SAccountPlayer::CanMoveParty(int* reason) {
+    if (!mZone) {
+        return 0;
+    }
+    *reason = -1;
+    SCreature* partner = Partner();
+    if (partner && partner->CanGuard()) {
+        *reason = 3;
+        return 0;
+    }
+    if (!PartyReady(this)) {
+        *reason = 3;
+        return 0;
+    }
+    SCreature* c = this;
+    while ((c = c->GetLinked(1)) != 0) {
+        SAccountPlayer* p = AsAccountPlayer(c);
+        if (p) {
+            if (p->CanGuard() || (p->mHp <= 0 && ResolveFirst(p) != this)) {
+                *reason = 3;
+                return 0;
+            }
+            if (p->m4EC && !PartyReady(p)) {
+                *reason = 3;
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+// Whether all of p's followers can move along with this player.
+u8 SAccountPlayer::PartyReady(SAccountPlayer* p) {
+    for (FollowerIter it((FollowerQueue*)p->unk504); it.Valid(); it.Next()) {
+        SCreature* c = it.Get();
+        if (c->CanGuard() || (c->mHp <= 0 && ResolveFirst(c) != this)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 void SAccountPlayer::V168() {
     SPlayer::V168();
     if (m624) {
@@ -585,6 +681,20 @@ void SAccountPlayer::SetLeft() {
     m65D = 1;
 }
 
+// Moves the player next to other (or to its entry point) if it stands
+// where it cannot.
+void SAccountPlayer::PlaceNear(SCreature* other) {
+    if (!V58((void*)V84(), &mPos) && ActionId(this) != 2) {
+        if (other && V58((void*)V84(), &other->mPos)) {
+            SetHeading(&other->mPos, (int)&mFacing);
+            return;
+        }
+        Vec2 pos;
+        mZone->PickPos(mId, 0, 1, &pos);
+        SetHeading(&pos, (int)&mFacing);
+    }
+}
+
 void SAccountPlayer::DropCallbacks() {
     for (int i = 0; i < 3; i++) {
         mCallbacks[i].mFunc = 0;
@@ -598,8 +708,50 @@ void SAccountPlayer::V14C() {
     SCreature::V14C();
 }
 
+void PlayerEventTurn(SAccountPlayer* player, int more) {
+    if (ActionId(player) == 2) {
+        CreatureEvent(player)->Answer(player, more);
+    }
+}
+
 void SAccountPlayer::Ask(void* record) {
     AskRecord(&mRequest, record);
+}
+
+void PlayerSetActive(void* player, int i, u8 on) {
+    if (i < 0 || i >= 5) {
+        HANG();
+    }
+    if (on) {
+        ((SAccountPlayer*)player)->m634 |= lbl_800E2808[i];
+    } else {
+        ((SAccountPlayer*)player)->m634 &= ~lbl_800E2808[i];
+    }
+    CountActive(i);
+}
+
+int PlayerIsActive(void* player, int i) {
+    if (i < 0 || i >= 5) {
+        HANG();
+    }
+    return (((SAccountPlayer*)player)->m634 & lbl_800E2808[i]) ? 1 : 0;
+}
+
+// The account players with active flag i.
+int CountActive(int i) {
+    if (i < 0 || i >= 5) {
+        HANG();
+    }
+    u32 bit = lbl_800E2808[i];
+    int n = 0;
+    CellIter it = CellIter(&gNetObjects, 0, PLAYER_MAX);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        SAccountPlayer* p = AsAccountPlayer((SCreature*)it.Get());
+        if (p && (p->m634 & bit)) {
+            n++;
+        }
+    }
+    return n;
 }
 
 SCreature* SAccountPlayer::GetHandsLeader() {
@@ -617,11 +769,28 @@ SCreature* SAccountPlayer::Partner() {
     return c;
 }
 
+void SAccountPlayer::SetHandsLeader(SCreature* leader) {
+    if (m62C) {
+        HANG();
+    }
+    m62C = leader;
+    if (WorldQuery1()) {
+        leader->mTeam4C = (s8)(int)mTeam4C;
+    }
+}
+
 void SAccountPlayer::ClearPartner() {
     if (!m62C) {
         HANG();
     }
     m62C = 0;
+}
+
+void PlayerRefresh(void* player) {
+    if (!((SAccountPlayer*)player)->V88()) {
+        HANG();
+    }
+    ((SAccountPlayer*)player)->SetBusy(0, 0);
 }
 
 void* SAccountPlayer::V88() {
@@ -748,4 +917,11 @@ void* SAccountPlayer::V8C() {
 
 bool SAccountPlayer::V150() {
     return m4EC != 0;
+}
+
+// A party member that cannot move along: guarding, or down and not
+// revived by the leader.
+static inline int Team(SCreature* c) { return c->mTeam4C; }
+static inline bool IsStuck(SCreature* c, SAccountPlayer* leader) {
+    return c->CanGuard() || (c->mHp <= 0 && ResolveFirst(c) != leader);
 }

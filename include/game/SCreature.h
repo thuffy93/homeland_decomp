@@ -1439,6 +1439,10 @@ public:
     void WarpHere(int map, int a, int b, u16 point, f32 f); // fn_2_BF5F8 (placeholder)
     void CollectParty(struct PlayerParty* party); // fn_2_BF81C (placeholder)
     void SetHome(int map, u16 point, const char* name, u8 check); // fn_2_C0148 (placeholder)
+    u8 CanMoveParty(int* reason);       // fn_2_BFB4C (placeholder)
+    u8 PartyReady(SAccountPlayer* p);   // fn_2_BFCAC (placeholder)
+    void PlaceNear(SCreature* other);   // fn_2_C0724 (placeholder)
+    void SetHandsLeader(SCreature* leader); // fn_2_C10D8 (placeholder)
     void UpdateBusy();                  // fn_2_C11F0 (placeholder)
     void UpdateHome();                  // fn_2_C00C4 (placeholder)
     void SetHomePoint();                // fn_2_C02F8
