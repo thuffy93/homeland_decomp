@@ -2716,14 +2716,14 @@ int Notice147E20__FP7RequestiiPCc(int, int, int, int);
 #define SBC_147E20 Notice147E20__FP7RequestiiPCc
 int Notice147F1C__FP7Requestii(int, int, int);
 #define SBC_147F1C Notice147F1C__FP7Requestii
-int fn_4_DC508(int, int, int);
-#define SBC_147FDC fn_4_DC508
+int AskPairs__FP7RequestP12ScriptObjectP12ScriptObject(int, int, int);
+#define SBC_147FDC AskPairs__FP7RequestP12ScriptObjectP12ScriptObject
 int AskChoice__FP7Requesti(int, int);
 #define SBC_148144 AskChoice__FP7Requesti
 int fn_4_DC73C(int, int, int, int, int, int, int, f32);
 #define SBC_1481DC fn_4_DC73C
-int fn_4_DC988(int, int, int, int, int, int);
-#define SBC_1483B8 fn_4_DC988
+int AskPosition__FP7RequestiiUlUlUl(int, int, int, int, int, int);
+#define SBC_1483B8 AskPosition__FP7RequestiiUlUlUl
 int Ask1484F4__FP7Request(int);
 #define SBC_1484F4 Ask1484F4__FP7Request
 int Ask148584__FP7Request(int);
@@ -5665,14 +5665,14 @@ int Notice147E20__FP7RequestiiPCc(int, int, int, int);
 #define SBC_147E20 Notice147E20__FP7RequestiiPCc
 int Notice147F1C__FP7Requestii(int, int, int);
 #define SBC_147F1C Notice147F1C__FP7Requestii
-int fn_2_147FDC(int, int, int);
-#define SBC_147FDC fn_2_147FDC
+int AskPairs__FP7RequestP12ScriptObjectP12ScriptObject(int, int, int);
+#define SBC_147FDC AskPairs__FP7RequestP12ScriptObjectP12ScriptObject
 int AskChoice__FP7Requesti(int, int);
 #define SBC_148144 AskChoice__FP7Requesti
 int fn_2_1481DC(int, int, int, int, int, int, int, f32);
 #define SBC_1481DC fn_2_1481DC
-int fn_2_1483B8(int, int, int, int, int, int);
-#define SBC_1483B8 fn_2_1483B8
+int AskPosition__FP7RequestiiUlUlUl(int, int, int, int, int, int);
+#define SBC_1483B8 AskPosition__FP7RequestiiUlUlUl
 int Ask1484F4__FP7Request(int);
 #define SBC_1484F4 Ask1484F4__FP7Request
 int Ask148584__FP7Request(int);

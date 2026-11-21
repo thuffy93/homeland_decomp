@@ -9,7 +9,7 @@
 // ReplyObject (99.9%: stack slots), Notice148E9C (90%, as Notice147E20),
 // ReplyList (97.5%), ReplyObjects (93%: frame size), MessageBoxListText
 // (90%: float constant addressing), AskRecord (99%) and ShowText (90%, as
-// Notice147E20); the other
+// Notice147E20), AskPairs (99.8%: temporaries' slots); the other
 // functions are not written yet.
 #include "types.h"
 #include "game/common.h"
@@ -119,6 +119,7 @@ struct ScriptObj {
 struct ScriptObject;
 void SetScriptElement(ScriptObject* obj, int index, ScriptValue value);
 ScriptValue GetScriptSlot(ScriptObject* obj, int index);
+ScriptValue GetScriptElement(ScriptObject* obj, int index);
 
 struct Request {
     SPlayer* mPlayer;
@@ -678,4 +679,58 @@ void ShowText(Request* r, int a, int b, const char* text) {
             SBC_A3668();
         }
     }
+}
+
+// Asks with up to 15 (id, value) pairs from a script list; the answers go
+// to out.
+int AskPairs(Request* r, ScriptObject* list, ScriptObject* out) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    r->mList = out;
+    s8 n = GetScriptSlot(list, 0).ToInt() / 2;
+    s16 ids[15];
+    int values[15];
+    for (int i = 0; i < n; i++) {
+        ids[i] = GetScriptElement(list, i * 2).ToInt();
+        values[i] = GetScriptElement(list, i * 2 + 1).ToInt();
+    }
+    HostSendEscaped(r->mPlayer);
+    SPlayer* p = r->mPlayer;
+    u16 id = p->mId;
+    if ((u8)SBC_A35EC(0x228)) {
+        SEND_ID(id);
+        SEND_S8(n);
+        SEND_DATA(ids, n * 2);
+        SEND_DATA(values, n * 4);
+        SBC_A3668();
+    }
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return -3;
+}
+
+int AskPosition(Request* r, int a, int b, u32 c, u32 d, u32 e) {
+    ScriptObj* running = gScriptManager;
+    if (r->mWaiter != 0) {
+        return 0xFA0A1EFE;
+    }
+    if (*(u32*)((u8*)r->mPlayer + 0x4EC) == 0) {
+        return 0xFA0A1EFE;
+    }
+    r->mWaiter = running;
+    HostSendEscaped(r->mPlayer);
+    SPlayer* p = r->mPlayer;
+    u16 id = p->mId;
+    if ((u8)SBC_A35EC(0x22C)) {
+        SEND_ID(id);
+        SEND_S16((s16)a);
+        SEND_S16((s16)b);
+        SEND_U32(c);
+        SEND_U32(d);
+        SEND_U32(e);
+        SBC_A3668();
+    }
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return 0xFA0A1EFD;
 }
