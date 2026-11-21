@@ -332,10 +332,11 @@ public:
 // A zone move: the players to move (ids), the target zone and position.
 // The ids are a plain base; the vtables (of ZoneMoveBase and of
 // SZoneCollectInfo) are in other units.
-struct IdList18 {
-    IdList18() { mCount = 0; }
+template <class T, int N>
+struct TUniqueSet {
+    TUniqueSet() { mCount = 0; }
 
-    int IndexOf(u16 id) {
+    int IndexOf(T id) {
         for (int i = 0; i < mCount; i++) {
             if (id == mIds[i]) {
                 return i;
@@ -343,12 +344,12 @@ struct IdList18 {
         }
         return -1;
     }
-    void Add(u16 id) {
-        if (IndexOf(id) < 0 && mCount < PLAYER_MAX) {
+    void Add(T id) {
+        if (IndexOf(id) < 0 && mCount < N) {
             mIds[mCount++] = id;
         }
     }
-    void Remove(u16 id) {
+    void Remove(T id) {
         int i;
         for (i = 0; i < mCount; i++) {
             if (id == mIds[i]) {
@@ -363,12 +364,12 @@ struct IdList18 {
         }
     }
 
-    u16 mIds[PLAYER_MAX];
+    T mIds[N];
     int mCount;
 };
-class ZoneMoveBase : public IdList18 {
+class PlayerNetIDArray : public TUniqueSet<unsigned short, PLAYER_MAX> {
 public:
-    virtual ~ZoneMoveBase();
+    virtual ~PlayerNetIDArray() = 0;
 };
 
 // An angle passed by value.
@@ -377,7 +378,7 @@ struct Angle {
     f32 mValue;
 };
 
-class SZoneCollectInfo : public ZoneMoveBase {
+class SZoneCollectInfo : public PlayerNetIDArray {
 public:
     static void* operator new(unsigned long size, void* p) { return p; }
     SZoneCollectInfo(int map, int a, u8 busy, int b, s16 target, int kind, u16 g, f32 f48, f32 x,

@@ -189,15 +189,15 @@ int fn_4_E6CAC(int);
 void fn_4_E6DEC(void*);
 #define SBC_20EC0 fn_4_E6DEC
 #ifdef SBD_DECLARE
-extern int lbl_4_data_A6B0;
+extern int __vt__16PlayerNetIDArray;
 #endif
-#define SBD_2195C lbl_4_data_A6B0
+#define SBD_2195C __vt__16PlayerNetIDArray
 int fn_4_E7718(void*, void*);
 #define SBC_22884 fn_4_E7718
 #ifdef SBD_DECLARE
-extern int lbl_4_data_61B0;
+extern int __vt__16SZoneCollectInfo;
 #endif
-#define SBD_232A8 lbl_4_data_61B0
+#define SBD_232A8 __vt__16SZoneCollectInfo
 #ifdef SBD_DECLARE
 extern int lbl_4_data_A7C8;
 #endif
@@ -3362,15 +3362,15 @@ int fn_2_20CF4(int);
 void fn_2_20EC0(void*);
 #define SBC_20EC0 fn_2_20EC0
 #ifdef SBD_DECLARE
-extern int lbl_2_data_2195C;
+extern int __vt__16PlayerNetIDArray;
 #endif
-#define SBD_2195C lbl_2_data_2195C
+#define SBD_2195C __vt__16PlayerNetIDArray
 int fn_2_22884(void*, void*);
 #define SBC_22884 fn_2_22884
 #ifdef SBD_DECLARE
-extern int lbl_2_data_232A8;
+extern int __vt__16SZoneCollectInfo;
 #endif
-#define SBD_232A8 lbl_2_data_232A8
+#define SBD_232A8 __vt__16SZoneCollectInfo
 #ifdef SBD_DECLARE
 extern int lbl_2_data_2B938;
 #endif
