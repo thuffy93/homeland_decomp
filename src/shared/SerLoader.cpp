@@ -3,11 +3,12 @@
 // triangles on the x/z plane) and the walls, loaded from the zone's files
 // by the LoadFile methods, and the ground and wall queries the creatures
 // use. Names are placeholders.
-// NONMATCHING: the original also emits SerLoader's weak destructor (and so
-// its vtable, .data) before LoadFile3, and pools all of .rodata (a table of
-// heap sizes first, then the float literals and the flag words) behind one
-// base; register allocation in FieldBlocked, LoadFile6, IsBlocked and the
-// area pickers; FieldDirOffset keeps 2.0f * 0.0625f unfolded.
+// Every function is compiled in every module; the REL linker drops the
+// unreferenced ones (so each module's .text has a different subset, but all
+// share the same .rodata), as FieldLoadFromMemory in all three.
+// NONMATCHING: register allocation in FieldBlocked, LoadFile4-6,
+// FieldLoadObjects, IsBlocked and the area pickers; FieldDirOffset's
+// scheduling.
 #include "types.h"
 #include "game/common.h"
 #include "game/Camera.h"
@@ -20,6 +21,9 @@ extern "C" double cos(double x);
 #include "game/main/TFHSubstNode.h"
 
 #define HANG() while (true) {}
+
+// Unreferenced in this unit; kept as in the original (see HostRodata.h).
+static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
 
 bool InTriangleXZ(const Vec3* p, const Vec3* a, const Vec3* b, const Vec3* c);
 f32 PlaneHeight(const Vec3* pos, const Vec3* a, const Vec3* b, const Vec3* c);
@@ -143,7 +147,6 @@ CameraField::CameraField() {
 CameraField::~CameraField() {
 }
 
-#ifndef MODULE_SERVER
 // Names the other units call these by.
 #if defined(MODULE_ALONE)
 #define FieldSetSkyColor0 fn_2_18410
@@ -222,7 +225,6 @@ void FieldFreeTextures() {
     fn_8002EAC8(0xE);
     fn_8002EAC8(0xF);
 }
-#endif
 
 void CameraField::Release() {
     mLoaded = 0;
@@ -365,8 +367,14 @@ void FieldCachePush(s16 tri, s16* cache) {
     cache[0] = tri;
 }
 
-static inline f32 DirComp(int d, f32 scale, f32 step) {
-    f32 v = scale * step * (f32)(d - 16);
+// Unreferenced (as in the original's .rodata).
+static const f32 sUnkZero[3] = {0.0f, 0.0f, 0.0f};
+// The direction ring's scale and step.
+static const f32 sDirScale[1] = {2.0f};
+static const f32 sDirStep[1] = {0.0625f};
+
+static inline f32 DirComp(int d) {
+    f32 v = sDirScale[0] * sDirStep[0] * (f32)(d - 16);
     if (v < 0.0f) {
         v = -v;
     }
@@ -378,13 +386,16 @@ void FieldDirOffset(s16 dir, f32* x, f32* z) {
     if (dir > 0x20) {
         HANG();
     }
-    *x = DirComp(dir, 2.0f, 0.0625f);
+    *x = DirComp(dir);
     int d = dir + 0x18;
     if (d >= 0x20) {
         d -= 0x20;
     }
-    *z = DirComp(d, 2.0f, 0.0625f);
+    *z = DirComp(d);
 }
+
+// sqrtf's constants (unreferenced here).
+static const f64 sSqrtConsts[2] = {0.5, 3.0};
 
 u8 FieldTriAttr(const u8* attrs, s16 tri);
 
@@ -581,7 +592,6 @@ f32 CameraField::GroundY(const Vec3* pos, f32 fallback) {
     return y;
 }
 
-#ifndef MODULE_SERVER
 bool CameraField::HasGround(const Vec3* pos) {
     s16 cache[4];
     for (int i = 0; i < 4; i++) {
@@ -594,7 +604,6 @@ bool CameraField::HasGround(const Vec3* pos) {
     }
     return cache[0] != -1;
 }
-#endif
 
 // The height of the triangle under a point: the cached ones first.
 f32 FindGround(const Vec3* pos, u16 count, const Vec3* verts, const u16* tris, s16* cache) {
@@ -638,9 +647,47 @@ u8 FieldTriAttr(const u8* attrs, s16 tri) {
     return attrs[tri];
 }
 
-static const u32 sObjFlagBits[3] = {0x10, 0xFFFFFFFF, 0x80000000};
+// Loads one of the zone's files from a block in memory. Unused (the REL
+// linker drops it); it is where SerLoader's vtable and weak destructor come
+// from.
+class FieldMemLoader : public SerLoader {
+public:
+    FieldMemLoader(void* data, u32 size) : SerLoader(0) {
+        mData = (u8*)data;
+        mSize = size;
+    }
+    virtual ~FieldMemLoader();
+    virtual void Read(void* dst, u32 size);
+    virtual bool IsEnd();
+    virtual u32 Tell();
+    virtual void Seek(int offset, int whence);
 
-#ifndef MODULE_CLIENT
+    u8* mData;
+    u32 mSize;
+};
+
+void FieldLoadFromMemory(CameraField* f, int file, void* data, u32 size, int heap) {
+    FieldMemLoader loader(data, size);
+    switch (file) {
+    case 3:
+        f->LoadFile3(&loader, heap);
+        break;
+    case 4:
+        f->LoadFile4(&loader, heap);
+        break;
+    case 5:
+        f->LoadFile5(&loader, heap);
+        break;
+    case 6:
+        f->LoadFile6(&loader, heap);
+        break;
+    }
+}
+
+static const u32 sObjNoWalls[1] = {0x10};
+static const u32 sObjUnkMask[1] = {0xFFFFFFFF};
+static const u32 sObjDrawn[1] = {0x80000000};
+
 
 // The objects (file 3; the host's copy reads no models).
 void CameraField::LoadFile3(SerLoader* loader, int heap) {
@@ -674,13 +721,12 @@ void CameraField::LoadFile3(SerLoader* loader, int heap) {
     for (u16 i = 0; i < mHead.mObjectCount; i++) {
         u32& flags = GetObject(i)->mFlags;
         if (flags & 4) {
-            flags |= sObjFlagBits[0];
+            flags |= sObjNoWalls[0];
         } else {
             flags &= ~0x10;
         }
     }
 }
-#endif
 
 // A loaded resource (fn_80036D2C): its data and the data's size.
 struct ResData {
@@ -799,7 +845,6 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
-#ifndef MODULE_SERVER
 // The objects with their models and animations (file 3 for the client).
 void FieldLoadObjects(CameraField* f, SerLoader* loader, int heap) {
     if (loader == 0) {
@@ -826,7 +871,7 @@ void FieldLoadObjects(CameraField* f, SerLoader* loader, int heap) {
         loader->Read(&layer, 4);
         loader->Read(&flags, 4);
         if (flags & 4) {
-            flags |= sObjFlagBits[2];
+            flags |= sObjDrawn[0];
         }
         o->mFlags = flags;
         o->m14 = time;
@@ -916,13 +961,12 @@ void FieldLoadObjects(CameraField* f, SerLoader* loader, int heap) {
     for (u16 i = 0; i < f->mHead.mObjectCount; i++) {
         u32& flags = f->GetObject(i)->mFlags;
         if (flags & 4) {
-            flags |= sObjFlagBits[0];
+            flags |= sObjNoWalls[0];
         } else {
             flags &= ~0x10;
         }
     }
 }
-#endif
 
 // The following camera's model list (unk_0172C4.cpp).
 #if defined(MODULE_ALONE)
@@ -1246,8 +1290,7 @@ void FieldShowObject(CameraField* f, u16 i, u8 setTime, int time) {
     o->mFlags &= ~0x14;
 }
 
-#ifndef MODULE_SERVER
-static const u32 sObjHidden = 8;
+static const u32 sObjHidden[1] = {8};
 
 // Shows or hides all the objects' models.
 void FieldSetVisible(CameraField* f, u8 on) {
@@ -1269,7 +1312,7 @@ void FieldSetVisible(CameraField* f, u8 on) {
             if (o->mModel != 0) {
                 RootOf(o->mModel)->mVisible = on;
             }
-            o->mFlags |= sObjHidden;
+            o->mFlags |= sObjHidden[0];
         }
     }
 }
@@ -1294,7 +1337,6 @@ void FieldSetAnimSpeeds(CameraField* f, f32 speed) {
         }
     }
 }
-#endif
 
 // The ground mesh (file 4).
 void CameraField::LoadFile4(SerLoader* loader, int heap) {
@@ -1466,7 +1508,6 @@ u8 RouteMarkerLine(CameraField* f, u16 node, Vec2* from, Vec2* to) {
     return 1;
 }
 
-#ifndef MODULE_CLIENT
 u8 RouteSpot(CameraField* f, u16 node, Vec2* pos, f32* y) {
     u16 i;
     if (RouteNodeKind(f, node, &i) != 3) {
@@ -1478,7 +1519,6 @@ u8 RouteSpot(CameraField* f, u16 node, Vec2* pos, f32* y) {
     *y = spots[i].z;
     return 1;
 }
-#endif
 
 // The gates a walker is inside (up to eight).
 struct RouteGates {
@@ -1617,7 +1657,6 @@ u16 RouteNextGate(CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8
     return 0xFFFF;
 }
 
-#ifndef MODULE_CLIENT
 u16 RouteNextStep(CameraField* f, u16 node, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit);
 
 u16 RouteFirstStep(CameraField* f, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit) {
@@ -1673,7 +1712,6 @@ u16 RouteNextStep(CameraField* f, u16 node, const Vec2* from, const Vec2* to, Ro
     }
     return 0xFFFF;
 }
-#endif
 
 // The link from a node: the node it leads to and how (false: none).
 u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how) {
@@ -1714,7 +1752,6 @@ u8 FieldMark(CameraField* f, int node, Vec2* pos) {
     return 0;
 }
 
-#ifndef MODULE_SERVER
 // The area or spot node at pos (0xFFFF: none).
 u16 RouteNodeAt(CameraField* f, const Vec2* pos) {
     u16 node = f->mPointCount + f->mMarkerCount;
@@ -1732,7 +1769,6 @@ u16 RouteNodeAt(CameraField* f, const Vec2* pos) {
     }
     return 0xFFFF;
 }
-#endif
 
 u8 RouteAtSpot(CameraField* f, u16 spot, const Vec2* pos) {
     Vec3* s = &f->mSpots[spot];
@@ -1814,7 +1850,6 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
     return 0;
 }
 
-#ifndef MODULE_CLIENT
 void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* c);
 extern "C" f32 fn_8001ABE4(Random* r); // 0..1
 extern "C" f32 fn_8001AA98(Random* r, f32 lo, f32 hi);
@@ -1903,9 +1938,7 @@ u8 RouteRandomAreaPoint(CameraField* f, Vec2* out) {
     }
     return RouteRandomPoint(f, node, out);
 }
-#endif
 
-#ifndef MODULE_SERVER
 struct SkyColor {
     u8 r, g, b, a;
 };
@@ -1962,9 +1995,12 @@ SkyColor* FieldSkyColor3(CameraField* f) {
     return SkyColorOf(f->mModels[3]);
 }
 
+// The sky's hour offset.
+static const f32 sSkyOffset[1] = {17.5f};
+
 // Places the sun for the time of day (hours).
 void FollowSetup(CameraField* f, f32 hour) {
-    f32 a = 6.2831855f * -(hour + 17.5f) / 360.0f;
+    f32 a = 6.2831855f * -(sSkyOffset[0] + hour) / 360.0f;
     f32 x = 10000.0f * (f32)sin(a);
     f32 z = 10000.0f * (f32)cos(a);
     TFHSubstNodeTransform* root = RootOf(f->mModels[0]);
@@ -1975,7 +2011,7 @@ void FollowSetup(CameraField* f, f32 hour) {
 
 // Places the moon.
 void FollowSetup2(CameraField* f) {
-    f32 a = 6.2831855f * -17.5f / 360.0f;
+    f32 a = 6.2831855f * -sSkyOffset[0] / 360.0f;
     f32 x = 10000.0f * (f32)sin(a);
     f32 z = 10000.0f * (f32)cos(a);
     TFHSubstNodeTransform* root = RootOf(f->mModels[2]);
@@ -1983,4 +2019,3 @@ void FollowSetup2(CameraField* f) {
     root->mPos.y = 10000.0f;
     root->mPos.z = z;
 }
-#endif
