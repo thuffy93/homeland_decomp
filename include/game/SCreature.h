@@ -930,6 +930,18 @@ public:
     virtual void V14C(); // slot 0x14C: an event ended (placeholder)
     virtual u8 V150();   // slot 0x150 (placeholder)
     virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
+    // Slots 0x158-0x174 are the players' (SPlayer alone 0xB4CEC, 0xB9350,
+    // 0xB9568, 0xB95C8, 0xB962C, 0xB8CAC, 0xB9B70, 0xBAC64); the other
+    // creatures' vtables end at 0x150 or hold zeros. Placeholders.
+    // (SPlayer in game/StateS.h declares 0x158-0x16C again.)
+    virtual void V158();             // slot 0x158 (empty in SPlayer)
+    virtual void V15C();             // slot 0x15C
+    virtual void V160();             // slot 0x160
+    virtual void V164();             // slot 0x164
+    virtual void V168();             // slot 0x168
+    virtual SCreature* GetHandsLeader(); // slot 0x16C (0 in SPlayer; placeholder)
+    virtual void V170(void* a);      // slot 0x170
+    virtual void V174(class mpsStream* stream); // slot 0x174: reads the saved state
     // The layout below comes from the constructor (alone fn_2_A7E10), which
     // is the same in alone and the server. SCreature is 0x47C bytes; the
     // subclasses' fields start there.
