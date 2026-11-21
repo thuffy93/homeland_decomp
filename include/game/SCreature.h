@@ -733,7 +733,7 @@ public:
     /* 0x160 */ u8 m160;  // 0x3F at first
     /* 0x161 */ s8 m161;  // -1 at first
     /* 0x162 */ u8 m162;
-    /* 0x163 */ u8 m163;
+    /* 0x163 */ s8 mActionPending; // StartAction tells the clients (placeholder)
     /* 0x164 */ u8 mActing; // placeholder
     /* 0x165 */ s8 m165;
     /* 0x166 */ s16 m166; // set to -60 by meditation (placeholder)

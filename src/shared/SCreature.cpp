@@ -496,7 +496,7 @@ void NoWarpDone(SCreature* creature) {
 
 void SlideMoved(SCreature* creature) {
     creature->ShiftTrail();
-    creature->m163 = 1;
+    creature->mActionPending = 1;
 }
 
 void SCreature::ShiftTrail() {
@@ -1929,6 +1929,52 @@ extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // move 
 u8 IsBlockedAt(SCreature* c, Vec2* pos);                      // alone 0x1EB54 (Creature_2.cpp; placeholder)
 u8 LevelForExp(SCreature* c, u8 level, int oldExp, int newExp); // alone 0x1E0E4 (Creature_2.cpp; placeholder)
 void MonsterUnveil(SMonster* m, s16 time);                      // alone 0xC7AE8 (SMonster.cpp; placeholder)
+
+void SCreature::StartAction() {
+    if (mActionPending) {
+        mActionPending = 0;
+        if (mNoWarp <= 0) {
+            mZone->Touch();
+            Angle facing = *(Angle*)&mFacing;
+            f32 x = mPos.x;
+            f32 y = mPos.y;
+            u16 id = mId;
+            if (BeginHostMsg(0x188)) {
+                HostWriteU16(id);
+                HostWriteU8(0);
+                HostWriteFloat(x);
+                HostWriteFloat(y);
+                HostWriteFloat(facing.value);
+                EndHostMsg();
+            }
+        }
+    }
+}
+
+void SCreature::Face(SCreature* target) {
+    if (target) {
+        Vec2* to = &target->mPos;
+        if (mPos != *to) {
+            f32 angle;
+            fn_800087E0(&angle, &mPos, to);
+            if (!(mFlags23 & 0x10)) {
+                mFacing = angle;
+            }
+        }
+    }
+    if (mActionPending) {
+        StartAction();
+    } else {
+        mZone->Touch();
+        Angle facing = *(Angle*)&mFacing;
+        u16 id = mId;
+        if (BeginHostMsg(0x19D)) {
+            HostWriteU16(id);
+            HostWriteFloat(facing.value);
+            EndHostMsg();
+        }
+    }
+}
 
 void SCreature::SetFacing(f32* angle) {
     if (!(mFlags23 & 0x10)) {
