@@ -3786,11 +3786,6 @@ extern "C" void fn_3_27720(CCreature* c, const ChainFacingMsg* msg) {
     }
 }
 
-struct Vec2Slot {
-    Vec2Slot();
-    f32 x;
-    f32 y;
-};
 struct AngleSlot {
     AngleSlot();
     f32 value;
@@ -3798,14 +3793,21 @@ struct AngleSlot {
 
 // A chain picked up again: each member moves into place and holds the one
 // before it.
+// The most creatures a zone holds (the object table's size).
+#ifdef MODULE_ALONE
+#define CHAIN_MAX 0x30
+#else
+#define CHAIN_MAX 0x41
+#endif
+
 extern "C" void fn_3_2784C(CCreature* c, mpsStream* s) {
-    Vec2Slot to[0x41];
-    AngleSlot facing[0x41];
+    Vec2 to[CHAIN_MAX];
+    CCreature* chain[CHAIN_MAX];
+    AngleSlot facing[CHAIN_MAX];
     u16 id;
     s->ReadU16(&id);
     u32 count;
     s->ReadU32(&count);
-    CCreature* chain[0x41];
     CCreature* m = c;
     u32 n = 0;
     for (; m && n < count; n++) {
