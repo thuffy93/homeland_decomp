@@ -349,10 +349,24 @@ public:
     void ReleaseScript();
     ScriptValue CallMethod(const char* name, int argc, ScriptValue* args);
     void* StartScript(const char* name, int argc, ScriptValue* args);
-    // Creates a creature of a script class (placeholder).
-    SCreature* FindLinked(int kind, void* cls, int a, int b, int c); // fn_2_10382C (placeholder)
-    void* FindScriptOf(int kind, void* cls, int a, int b, int c);    // its script object
-    void* CreateScript0(void* cls, int a, int b, int c);
+    // Creates a creature of a script class at x, y: table 0-3 picks the
+    // creature table id is looked up in (placeholder).
+    SCreature* FindLinked(int table, void* cls, int id, int a, int b, f32 x, f32 y); // fn_2_10382C (placeholder)
+    void* FindScriptOf(int table, void* cls, int id, int a, int b, f32 x, f32 y);    // its script object
+    // Sets up a new creature of cls at x, y and starts its scripts (fn_2_103934; placeholder).
+    SCreature* SetUpCreature(SCreature* c, void* cls, int dir, int noWarp, f32 x, f32 y);
+    void AddCreature(SCreature* c, Vec2* pos); // fn_2_10315C (placeholder)
+    void* CreateScript0(void* cls, int id, int a, int b, f32 x, f32 y);
+    void* CreateScript1(void* cls, int id, int a, int b, f32 x, f32 y);
+    void* CreateScript2(void* cls, int id, int a, int b, f32 x, f32 y);
+    void* CreateScript3(void* cls, int id, int a, int b, f32 x, f32 y);
+    // The same at a spot picked for entry (placeholders).
+    void* CreateScriptAt0(void* cls, int id, int a, u16 entry, int b);
+    void* CreateScriptAt1(void* cls, int id, int a, u16 entry, int b);
+    void* CreateScriptAt2(void* cls, int id, int a, u16 entry, int b);
+    void* CreateScriptAt3(void* cls, int id, int a, u16 entry, int b);
+    void* CreateScriptAt(int table, void* cls, int id, int a, u16 entry, int b); // fn_2_103AB0
+    void PickPos(int id, u16 entry, int flag, Vec2* out);                       // fn_2_1032B4 (placeholder)
     Vec2 Place(struct PlaceObject* obj, const Vec2* pos);
     SAccountPlayer* FindPlayerIdle(u16 id);
     SAccountPlayer* FindPlayerHere(u16 id);
@@ -1041,7 +1055,7 @@ public:
     virtual int V84(); // slot 0x84 (placeholder; passed to FindFreePos)
     virtual void V88();
     virtual void V8C();
-    virtual void V90();
+    virtual void V90(int noWarp); // slot 0x90: a new creature (SZone::SetUpCreature; placeholder)
     virtual void V94();
     virtual void V98();
     virtual void SetPowerTo(int power); // slot 0x9C

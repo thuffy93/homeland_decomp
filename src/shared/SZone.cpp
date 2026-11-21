@@ -166,12 +166,87 @@ void* SZone::StartScript(const char* name, int argc, ScriptValue* args) {
     return ScriptCreate(Threads(), (const char*)ScriptSelf(), (char*)name, argc, args);
 }
 
-void* SZone::FindScriptOf(int kind, void* cls, int a, int b, int c2) {
-    SCreature* c = FindLinked(kind, cls, a, b, c2);
+void ScriptInit(void* self, void* cls, SCreature* owner); // alone 0x11EA1C (placeholder)
+f32 GetDirAngle(s8 dir);
+
+#ifdef MODULE_SERVER
+#define ZONE_TASK_THREAD 0x524
+#else
+#define ZONE_TASK_THREAD 0x4E4
+#endif
+
+SCreature* SZone::SetUpCreature(SCreature* c, void* cls, int dir, int noWarp, f32 x, f32 y) {
+    if (!c) {
+        return 0;
+    }
+    ScriptInit(c->ScriptSelf(), cls, c);
+    if (!(c->mFlags23 & 0x10)) {
+        c->mFacing = GetDirAngle(dir);
+    }
+    Vec2 pos(x, y);
+    AddCreature(c, &pos);
+    c->BlockWarp(noWarp);
+    Touch();
+    c->V90(noWarp);
+    c->Escape();
+    c->CallMethod("_onInitialize", 0, 0);
+    c->CallMethod("onInitialize", 0, 0);
+    if (*(int*)((u8*)this + ZONE_TASK_THREAD)) {
+        c->V144(*(void**)((u8*)this + ZONE_TASK_THREAD + 8), 100000);
+    }
+    return c;
+}
+
+// The creature tables a zone creates from (unk_0C8F48.cpp; placeholders).
+SCreature* MakeCreature0(int id);
+SCreature* MakeCreature1(int id);
+SCreature* MakeCreature2(int id);
+SCreature* MakeCreature3(int id);
+
+SCreature* SZone::FindLinked(int table, void* cls, int id, int a, int b, f32 x, f32 y) {
+    if (IsFull()) {
+        return 0;
+    }
+    SCreature* c;
+    switch (table) {
+    case 0:
+        if (!(c = MakeCreature0(id))) {
+            HANG();
+        }
+        break;
+    case 1:
+        if (!(c = MakeCreature1(id))) {
+            HANG();
+        }
+        break;
+    case 2:
+        if (!(c = MakeCreature2(id))) {
+            HANG();
+        }
+        break;
+    case 3:
+        if (!(c = MakeCreature3(id))) {
+            HANG();
+        }
+        break;
+    default:
+        HANG();
+    }
+    return SetUpCreature(c, cls, a, b, x, y);
+}
+
+void* SZone::FindScriptOf(int table, void* cls, int id, int a, int b, f32 x, f32 y) {
+    SCreature* c = FindLinked(table, cls, id, a, b, x, y);
     if (c) {
         return c->ScriptSelf();
     }
     return 0;
+}
+
+void* SZone::CreateScriptAt(int table, void* cls, int id, int a, u16 entry, int b) {
+    Vec2 pos;
+    PickPos(id, entry, 1, &pos);
+    return FindScriptOf(table, cls, id, a, b, pos.x, pos.y);
 }
 
 u8 SZone::HasEvent() {
@@ -191,8 +266,44 @@ Vec2 SZone::Place(struct PlaceObject* obj, const Vec2* pos) {
     return FindPlace__FP4Vec2P6CameraPC4Vec2P11PlaceObjectUc((struct Camera*)this, pos, obj, 0);
 }
 
-void* SZone::CreateScript0(void* cls, int a, int b, int c) {
-    return FindScriptOf(0, cls, a, b, c);
+SCreature* SZone::Spawn(struct ScriptClass* cls, int id, int a, int b, f32 x, f32 y) {
+    SCreature* c = FindLinked(0, cls, id, a, b, x, y);
+    if (c) {
+        c->m16A = 1;
+    }
+    return c;
+}
+
+void* SZone::CreateScript0(void* cls, int id, int a, int b, f32 x, f32 y) {
+    return FindScriptOf(0, cls, id, a, b, x, y);
+}
+
+void* SZone::CreateScriptAt0(void* cls, int id, int a, u16 entry, int b) {
+    return CreateScriptAt(0, cls, id, a, entry, b);
+}
+
+void* SZone::CreateScript1(void* cls, int id, int a, int b, f32 x, f32 y) {
+    return FindScriptOf(1, cls, id, a, b, x, y);
+}
+
+void* SZone::CreateScriptAt1(void* cls, int id, int a, u16 entry, int b) {
+    return CreateScriptAt(1, cls, id, a, entry, b);
+}
+
+void* SZone::CreateScript2(void* cls, int id, int a, int b, f32 x, f32 y) {
+    return FindScriptOf(2, cls, id, a, b, x, y);
+}
+
+void* SZone::CreateScriptAt2(void* cls, int id, int a, u16 entry, int b) {
+    return CreateScriptAt(2, cls, id, a, entry, b);
+}
+
+void* SZone::CreateScript3(void* cls, int id, int a, int b, f32 x, f32 y) {
+    return FindScriptOf(3, cls, id, a, b, x, y);
+}
+
+void* SZone::CreateScriptAt3(void* cls, int id, int a, u16 entry, int b) {
+    return CreateScriptAt(3, cls, id, a, entry, b);
 }
 
 SAccountPlayer* SZone::FindPlayerIdle(u16 id) {

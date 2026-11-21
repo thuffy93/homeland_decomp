@@ -772,34 +772,34 @@ int CallMethod__5SZoneFPCciP11ScriptValue(int*, void*, u32, int, void*);
 #define SBC_10300C CallMethod__5SZoneFPCciP11ScriptValue
 void* CallScript__5SZoneFPCciP11ScriptValuei(void*, s8*, int, void*, int);
 #define SBC_103108 CallScript__5SZoneFPCciP11ScriptValuei
-void fn_4_599C4(void*, void*, void*);
-#define SBC_10315C fn_4_599C4
+void AddCreature__5SZoneFP9SCreatureP4Vec2(void*, void*, void*);
+#define SBC_10315C AddCreature__5SZoneFP9SCreatureP4Vec2
 int RemoveCreature__5SZoneFP9SCreature(void*, void*);
 #define SBC_10324C RemoveCreature__5SZoneFP9SCreature
-int fn_4_59B1C(void*, u16, int, int, Vec2*);
-#define SBC_1032B4 fn_4_59B1C
+int PickPos__5SZoneFiUsiP4Vec2(void*, u16, int, int, Vec2*);
+#define SBC_1032B4 PickPos__5SZoneFiUsiP4Vec2
 void fn_4_59C54(Vec2*, void*, void*, int);
 #define SBC_1033EC fn_4_59C54
 int Place__5SZoneFP11PlaceObjectPC4Vec2(void*, void*, void*);
 #define SBC_103460 Place__5SZoneFP11PlaceObjectPC4Vec2
 int Spawn__5SZoneFP11ScriptClassiiiff(void*, void*, int, int, int, f32, f32);
 #define SBC_10349C Spawn__5SZoneFP11ScriptClassiiiff
-void CreateScript0__5SZoneFPviii(void*, void*, int, int, int, f32, f32);
-#define SBC_1034E8 CreateScript0__5SZoneFPviii
-void fn_4_59D8C(void*, void*, int, int, u16, int);
-#define SBC_103524 fn_4_59D8C
-void fn_4_59DD0(void*, void*, int, int, int, f32, f32);
-#define SBC_103568 fn_4_59DD0
-void fn_4_59E0C(void*, void*, int, int, u16, int);
-#define SBC_1035A4 fn_4_59E0C
-void fn_4_59E50(void*, void*, int, int, int, f32, f32);
-#define SBC_1035E8 fn_4_59E50
-void fn_4_59E8C(void*, void*, int, int, u16, int);
-#define SBC_103624 fn_4_59E8C
-void fn_4_59ED0(void*, void*, int, int, int, f32, f32);
-#define SBC_103668 fn_4_59ED0
-void fn_4_59F0C(void*, void*, int, int, u16, int);
-#define SBC_1036A4 fn_4_59F0C
+void CreateScript0__5SZoneFPviiiff(void*, void*, int, int, int, f32, f32);
+#define SBC_1034E8 CreateScript0__5SZoneFPviiiff
+void CreateScriptAt0__5SZoneFPviiUsi(void*, void*, int, int, u16, int);
+#define SBC_103524 CreateScriptAt0__5SZoneFPviiUsi
+void CreateScript1__5SZoneFPviiiff(void*, void*, int, int, int, f32, f32);
+#define SBC_103568 CreateScript1__5SZoneFPviiiff
+void CreateScriptAt1__5SZoneFPviiUsi(void*, void*, int, int, u16, int);
+#define SBC_1035A4 CreateScriptAt1__5SZoneFPviiUsi
+void CreateScript2__5SZoneFPviiiff(void*, void*, int, int, int, f32, f32);
+#define SBC_1035E8 CreateScript2__5SZoneFPviiiff
+void CreateScriptAt2__5SZoneFPviiUsi(void*, void*, int, int, u16, int);
+#define SBC_103624 CreateScriptAt2__5SZoneFPviiUsi
+void CreateScript3__5SZoneFPviiiff(void*, void*, int, int, int, f32, f32);
+#define SBC_103668 CreateScript3__5SZoneFPviiiff
+void CreateScriptAt3__5SZoneFPviiUsi(void*, void*, int, int, u16, int);
+#define SBC_1036A4 CreateScriptAt3__5SZoneFPviiUsi
 void fn_4_59FF4(void*, void*, int, int, u16, u8, int, u16);
 #define SBC_10378C fn_4_59FF4
 int fn_4_5A394(int, u16, int, int);
@@ -3945,34 +3945,34 @@ int CallMethod__5SZoneFPCciP11ScriptValue(int*, void*, u32, int, void*);
 #define SBC_10300C CallMethod__5SZoneFPCciP11ScriptValue
 void* CallScript__5SZoneFPCciP11ScriptValuei(void*, s8*, int, void*, int);
 #define SBC_103108 CallScript__5SZoneFPCciP11ScriptValuei
-void fn_2_10315C(void*, void*, void*);
-#define SBC_10315C fn_2_10315C
+void AddCreature__5SZoneFP9SCreatureP4Vec2(void*, void*, void*);
+#define SBC_10315C AddCreature__5SZoneFP9SCreatureP4Vec2
 int RemoveCreature__5SZoneFP9SCreature(void*, void*);
 #define SBC_10324C RemoveCreature__5SZoneFP9SCreature
-int fn_2_1032B4(void*, u16, int, int, Vec2*);
-#define SBC_1032B4 fn_2_1032B4
+int PickPos__5SZoneFiUsiP4Vec2(void*, u16, int, int, Vec2*);
+#define SBC_1032B4 PickPos__5SZoneFiUsiP4Vec2
 void fn_2_1033EC(Vec2*, void*, void*, int);
 #define SBC_1033EC fn_2_1033EC
 int Place__5SZoneFP11PlaceObjectPC4Vec2(void*, void*, void*);
 #define SBC_103460 Place__5SZoneFP11PlaceObjectPC4Vec2
 int Spawn__5SZoneFP11ScriptClassiiiff(void*, void*, int, int, int, f32, f32);
 #define SBC_10349C Spawn__5SZoneFP11ScriptClassiiiff
-void CreateScript0__5SZoneFPviii(void*, void*, int, int, int, f32, f32);
-#define SBC_1034E8 CreateScript0__5SZoneFPviii
-void fn_2_103524(void*, void*, int, int, u16, int);
-#define SBC_103524 fn_2_103524
-void fn_2_103568(void*, void*, int, int, int, f32, f32);
-#define SBC_103568 fn_2_103568
-void fn_2_1035A4(void*, void*, int, int, u16, int);
-#define SBC_1035A4 fn_2_1035A4
-void fn_2_1035E8(void*, void*, int, int, int, f32, f32);
-#define SBC_1035E8 fn_2_1035E8
-void fn_2_103624(void*, void*, int, int, u16, int);
-#define SBC_103624 fn_2_103624
-void fn_2_103668(void*, void*, int, int, int, f32, f32);
-#define SBC_103668 fn_2_103668
-void fn_2_1036A4(void*, void*, int, int, u16, int);
-#define SBC_1036A4 fn_2_1036A4
+void CreateScript0__5SZoneFPviiiff(void*, void*, int, int, int, f32, f32);
+#define SBC_1034E8 CreateScript0__5SZoneFPviiiff
+void CreateScriptAt0__5SZoneFPviiUsi(void*, void*, int, int, u16, int);
+#define SBC_103524 CreateScriptAt0__5SZoneFPviiUsi
+void CreateScript1__5SZoneFPviiiff(void*, void*, int, int, int, f32, f32);
+#define SBC_103568 CreateScript1__5SZoneFPviiiff
+void CreateScriptAt1__5SZoneFPviiUsi(void*, void*, int, int, u16, int);
+#define SBC_1035A4 CreateScriptAt1__5SZoneFPviiUsi
+void CreateScript2__5SZoneFPviiiff(void*, void*, int, int, int, f32, f32);
+#define SBC_1035E8 CreateScript2__5SZoneFPviiiff
+void CreateScriptAt2__5SZoneFPviiUsi(void*, void*, int, int, u16, int);
+#define SBC_103624 CreateScriptAt2__5SZoneFPviiUsi
+void CreateScript3__5SZoneFPviiiff(void*, void*, int, int, int, f32, f32);
+#define SBC_103668 CreateScript3__5SZoneFPviiiff
+void CreateScriptAt3__5SZoneFPviiUsi(void*, void*, int, int, u16, int);
+#define SBC_1036A4 CreateScriptAt3__5SZoneFPviiUsi
 void fn_2_10378C(void*, void*, int, int, u16, u8, int, u16);
 #define SBC_10378C fn_2_10378C
 int fn_2_103B2C(int, u16, int, int);
