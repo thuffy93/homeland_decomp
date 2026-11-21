@@ -74,6 +74,7 @@ public:
     u16& GiftObjRef() { return *(u16*)((u8*)this + 0x5A); }
     int& mArg5C() { return *(int*)((u8*)this + 0x5C); }
     void SetPlayer(SAccountPlayer* player);
+    void Start(ScriptObj* obj, int text, int arg);
     u8 GiveGift(SCreature* receiver);
 };
 
@@ -526,6 +527,51 @@ u8 SameSideCb(SCreature* a, SCreature* b);
 int OtherSideCb(SCreature* a, SCreature* b);
 
 u8 FriendCb(SCreature* a, SCreature* b);
+
+// Free functions defined below.
+int DrainPlayers(SCreature* creature, u8 drain, u8 quiet);
+
+void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
+
+void GiftStop(SCreature* owner);
+
+SItem* PlayerEquipped(SAccountPlayer* player, int i);
+
+char* SpellSlot(SCreature* creature, int id);
+
+void EndTechnique(SCreature* creature);
+
+void CreatureEventBegin(SCreature* creature, int a);
+
+void NoWarpDone(SCreature* creature);
+
+void SlideMoved(SCreature* creature);
+
+f32 SlideStep(SCreature* creature, f32 distance);
+
+void CreatureStopMove(SCreature* creature);
+
+void CreatureEventEnd(SCreature* creature);
+
+int AgilityDelay(SCreature* creature);
+
+u8 CreatureCallB0504(CCreature* c, int i, void* p);
+
+StateSCreatureEvent* CreatureEvent(SCreature* creature);
+
+int CreatureEventId(SCreature* creature);
+
+u8 SameSideCb(SCreature* a, SCreature* b);
+
+int OtherSideCb(SCreature* a, SCreature* b);
+
+u8 FriendCb(SCreature* a, SCreature* b);
+
+// Starts a talk script with a text (in the current event, or a new one;
+// placeholder names).
+struct ScriptManager;
+
+extern ScriptManager* gScriptManager;
 
 // Free functions defined below.
 int DrainPlayers(SCreature* creature, u8 drain, u8 quiet);
@@ -2291,6 +2337,17 @@ void SCreature::Run1(s8* p) {
             HostWriteData((void*)text, size);
             EndHostMsg();
         }
+    }
+}
+
+void SCreature::StartTalk(s8* p, int arg) {
+    ScriptObj* mgr;
+    const char* text = mParams.SealText((u32)p);
+    if (ActionId(this) == 2) {
+        mgr = (ScriptObj*)gScriptManager;
+        CreatureEvent(this)->Start(mgr, (int)text, arg);
+    } else {
+        mEventLink.Start((ScriptObj*)gScriptManager, 0, (int)text, 0, arg);
     }
 }
 

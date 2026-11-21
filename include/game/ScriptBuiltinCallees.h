@@ -456,8 +456,8 @@ int SetEventFlag58__9SCreatureFUc(int, u8);
 #define SBC_B0C68 SetEventFlag58__9SCreatureFUc
 int Run1__9SCreatureFPSc(void*, s8*);
 #define SBC_B0DA4 Run1__9SCreatureFPSc
-int fn_4_21C48(int, int, int);
-#define SBC_B0E5C fn_4_21C48
+int StartTalk__9SCreatureFPSci(int, int, int);
+#define SBC_B0E5C StartTalk__9SCreatureFPSci
 int SayB0F10__9SCreatureFPSc(int, int);
 #define SBC_B0F10 SayB0F10__9SCreatureFPSc
 int ClearSub1C0__9SCreatureFv(int);
@@ -3405,8 +3405,8 @@ int SetEventFlag58__9SCreatureFUc(int, u8);
 #define SBC_B0C68 SetEventFlag58__9SCreatureFUc
 int Run1__9SCreatureFPSc(void*, s8*);
 #define SBC_B0DA4 Run1__9SCreatureFPSc
-int fn_2_B0E5C(int, int, int);
-#define SBC_B0E5C fn_2_B0E5C
+int StartTalk__9SCreatureFPSci(int, int, int);
+#define SBC_B0E5C StartTalk__9SCreatureFPSci
 int SayB0F10__9SCreatureFPSc(int, int);
 #define SBC_B0F10 SayB0F10__9SCreatureFPSc
 int ClearSub1C0__9SCreatureFv(int);
