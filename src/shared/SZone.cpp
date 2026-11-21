@@ -7,6 +7,14 @@
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 
+// Unreferenced file statics (as in AppearanceCCreature).
+static u32 sRed = 0xA40025FF;
+static u32 sYellow = 0xFFD63FFF;
+static u32 sGreen = 0x67CC67FF;
+static u8 sUnkC = 1;
+static f64 sUnk10 = 3.0;
+static f64 sUnk18 = 0.5;
+
 // A script value (as in RandomScript145948.cpp).
 struct ScriptValue {
     ScriptValue() {}
@@ -175,10 +183,12 @@ u8 SZone::HasEvent() {
     return 0;
 }
 
+// FindPlace seen as returning its spot (the out pointer is the hidden
+// return slot), which lets Place hand its own return slot through.
+extern "C" Vec2 FindPlace__FP4Vec2P6CameraPC4Vec2P11PlaceObjectUc(struct Camera* area, const Vec2* pos, struct PlaceObject* obj, u8 strict);
+
 Vec2 SZone::Place(struct PlaceObject* obj, const Vec2* pos) {
-    Vec2 out;
-    FindPlace(&out, (struct Camera*)this, pos, obj, 0);
-    return out;
+    return FindPlace__FP4Vec2P6CameraPC4Vec2P11PlaceObjectUc((struct Camera*)this, pos, obj, 0);
 }
 
 void* SZone::CreateScript0(void* cls, int a, int b, int c) {
@@ -341,7 +351,13 @@ bool SZone::CanSleep() {
         return 0;
     }
 #ifdef MODULE_SERVER
-    for (KindRange it = ZonePlayers(this); it.mCur < it.mEnd;) {
+    KindRange it = ZonePlayers(this);
+    bool found = false;
+    for (; it.mCur < it.mEnd; it.Next()) {
+        found = true;
+        break;
+    }
+    if (found) {
         return 0;
     }
 #else

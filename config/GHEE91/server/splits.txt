@@ -1273,17 +1273,17 @@ server/MoveAlgorithmSlide.cpp:
 	.bss        start:0x00053298 end:0x000532F0
 
 server/SZoneManager.cpp:
-	.text       start:0x00057D80 end:0x00058C74
+	.text       start:0x00057D80 end:0x00058CC8
 	.ctors      start:0x000002EC end:0x000002F0
 	.rodata     start:0x0001FEF8 end:0x0001FF00
-	.data       start:0x0000A230 end:0x0000A240
+	.data       start:0x0000A230 end:0x0000A2C0
 	.bss        start:0x000532F0 end:0x000534C0
 
 server/SZone.cpp:
-	.text       start:0x00058C74 end:0x0005D7D4
+	.text       start:0x00058CC8 end:0x0005D7D4
 	.ctors      start:0x000002F0 end:0x000002F4
 	.rodata     start:0x0001FF00 end:0x0001FF08
-	.data       start:0x0000A240 end:0x0000A4F8
+	.data       start:0x0000A2C0 end:0x0000A4F8
 	.bss        start:0x000534C0 end:0x00053518
 
 server/unk_05D7D4.cpp:
