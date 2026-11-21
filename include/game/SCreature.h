@@ -787,7 +787,10 @@ public:
     // Sets mNoWarp and what to call when it runs out (placeholder).
     void SetNoWarp(s16 time, void (*done)(SCreature*)); // fn_2_AD094
     int Heal(s16 amount, SCreature* by, s16 power); // fn_2_A8754
+    // Lets go of the hands chain; the ones behind it that can't stay follow
+    // (placeholder).
     void Halt(int a, int b);                  // fn_2_A90B0
+    void Leave(int a, int b, int c);          // fn_2_A9308 (placeholder)
     void Kill(SCreature* by, s16 power);      // fn_2_AB4FC
     // Moves the creature by an offset over some frames (placeholder).
     void SetDisplace(int frames, u8 on, int mode, f32 x, f32 y, f32 z); // fn_2_AF12C

@@ -929,6 +929,65 @@ SCreature* SCreature::LinkRoot() {
 void SCreature::VB0() {
 }
 
+void SCreature::Halt(int a, int b) {
+    SCreature* c = this;
+    u8 linked = 0;
+    if (c->V74() || c->V78()) {
+        linked = 1;
+    }
+    if (linked) {
+        s8 n = 0;
+        SCreature* chain[ZONE_SLOTS];
+        SCreature* first = ResolveFirst(c);
+        SCreature* m = first;
+        while (m) {
+            chain[n] = m;
+            m = m->GetLinked(1);
+            n++;
+        }
+        SCreature* next = c->GetLinked(1);
+        c->Leave(a, 1, b);
+        while (next) {
+            c = next;
+            next = c->GetLinked(1);
+            u8 out = 0;
+            if (c->V150()) {
+                if (c->mActive49 && !c->V74()) {
+                    out = 1;
+                }
+            } else {
+                SCreature* player = (c->mType & 0x10) ? c : 0;
+                SCreature* owner;
+                if (player && (owner = *(SCreature**)((u8*)player + 0x500)) != 0) {
+                    SCreature* p = player->GetLinked(0);
+                    while (p) {
+                        if (p == owner) {
+                            break;
+                        }
+                        p = p->GetLinked(0);
+                    }
+                    if (!p) {
+                        out = 1;
+                    }
+                } else if (!ResolveFirst(c)->V150()) {
+                    out = 1;
+                }
+            }
+            if (out) {
+                c->Leave(1, 1, b);
+            }
+        }
+        s8 count = n;
+        for (s8 i = 0; i < count; i++) {
+            SCreature* m = chain[i];
+            if (m == first || !m->V74()) {
+                m->SpreadRank(1);
+                m->TellLeader(1);
+            }
+        }
+    }
+}
+
 // A facing in a stack array (its empty constructor is CCreature.cpp's in
 // alone).
 static inline u16 IdOf(SCreature* c) {
