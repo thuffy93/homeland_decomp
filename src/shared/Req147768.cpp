@@ -146,13 +146,14 @@ void RequestDone(Request* r);
 
 // Starts a request (-2: one is waiting, -3: the player can't answer).
 int BeginRequest(Request* r) {
+    ScriptObj* running = gScriptManager;
     if (r->mWaiter != 0) {
         return -2;
     }
-    if (*(int*)((u8*)r->mPlayer + 0x4EC) == 0) {
+    if (*(u32*)((u8*)r->mPlayer + 0x4EC) == 0) {
         return -3;
     }
-    r->mWaiter = gScriptManager;
+    r->mWaiter = running;
     return 0;
 }
 
