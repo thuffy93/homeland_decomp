@@ -1559,7 +1559,7 @@ void SCreature::CanNotAct(int reason, u16 target) {
 }
 
 void GiftStop(SCreature* owner) {
-    if (((SCondition*)owner->GetStatus())->mStatus[3] == 5) {
+    if (((SCondition*)owner->GetStatus())->mSlots[3] == 5) {
         s16 time;
         u8 buf[TECHNIQUE_BUF];
         CreateTechnique(0x43, 1, owner->mId, 0, buf, sizeof(buf));
@@ -1623,16 +1623,16 @@ void SCreature::CloseGift() {
 // What a confused creature does instead of its action: 1 if it did
 // something (placeholder).
 u8 SCreature::ActConfused() {
-    if (((Condition*)(V4C()))->IsActionLocked()) {
+    if (V4C()->IsActionLocked()) {
         int reason = 8;
-        if (mParams.mStatus[2] == 4) {
+        if (mParams.mSlots[2] == 4) {
             reason = 2;
         }
         SetAction(new (this) StateSCreatureCanNotAction(this, reason, 0xFFFF));
         return 1;
     }
-    if (mParams.mStatus[1] == 1) {
-        if (mParams.mStatus[2] != 3) {
+    if (mParams.mSlots[1] == 1) {
+        if (mParams.mSlots[2] != 3) {
             if (CanGuard()) {
                 int r = fn_8001A938(&lbl_801ACAA4, 0, 100);
                 if (r < 50) {
@@ -1693,7 +1693,7 @@ char* SpellSlot(SCreature* creature, int id) {
     }
     u32 mask = gTechniqueMasks[id];
     strcpy(sSpellText, "\x81\xDB");
-    strcat(sSpellText, ((Condition*)&creature->mParams)->SealText((const char*)(mask)));
+    strcat(sSpellText, creature->mParams.SealText((const char*)(mask)));
     return sSpellText;
 }
 
@@ -1753,11 +1753,11 @@ void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 s
         EndActing(true);
     }
     u8 flags = 0;
-    if (mParams.mStatus[3] == 5 && fn_8001A740(&lbl_801ACAA4, 100)) {
+    if (mParams.mSlots[3] == 5 && fn_8001A740(&lbl_801ACAA4, 100)) {
         mParams.Clear(5);
         flags |= kRevealed;
     }
-    if (mParams.mStatus[0xC] != 0x21 && HurtBadly(mHp, amount, this) && fn_8001A740(&lbl_801ACAA4, 15)) {
+    if (mParams.mSlots[0xC] != 0x21 && HurtBadly(mHp, amount, this) && fn_8001A740(&lbl_801ACAA4, 15)) {
         if (mParams.TryPanic()) {
             flags |= kPanicked;
         }
@@ -1803,7 +1803,7 @@ void SCreature::OnAttacked(SCreature* by, s16 motion, s16* time, int damage) {
     if ((int)mState40 != 0 && (int)mState40 != 1) {
         StateHit(this, by, motion, time);
     }
-    if (((SCondition*)GetStatus())->mStatus[0xB] == 0x21) {
+    if (((SCondition*)GetStatus())->mSlots[0xB] == 0x21) {
         SShield* shield = (SShield*)PlayerEquipped((SAccountPlayer*)this, 1);
         if (shield) {
             shield->OnGuard(this, by, motion, (int)time, damage);
@@ -1939,7 +1939,7 @@ void SCreature::ReceiveTechnique(SCreature* by, int technique, Phenomenon* p, Ph
     p->mSource = by;
     p->mTarget = this;
     u8 deferred = 0;
-    if (TechniqueC14C(technique) && mParams.mStatus[0xC] != 0x21) {
+    if (TechniqueC14C(technique) && mParams.mSlots[0xC] != 0x21) {
         mPhenomenonBy = by;
         mPhenomenonArg = technique;
         mPhenomenon = p->Clone();
@@ -1955,7 +1955,7 @@ void SCreature::ReceiveTechnique(SCreature* by, int technique, Phenomenon* p, Ph
 }
 
 void SCreature::EndPhenomenon() {
-    if (mParams.mStatus[0xC] != 0x21) {
+    if (mParams.mSlots[0xC] != 0x21) {
         SCreature* by = mPhenomenonBy;
         if (!by) {
             HANG();
@@ -2063,7 +2063,7 @@ int SCreature::Watch(SCreature* target) {
     }
     ScriptValue arg = ScriptValue::Make(ScriptRawOf(target->ScriptSelf()));
     SMonster* monster = AsMonster(this);
-    if (monster && BrainKind(monster) == 9 && ((SCondition*)target->GetStatus())->mStatus[3] == 5) {
+    if (monster && BrainKind(monster) == 9 && ((SCondition*)target->GetStatus())->mSlots[3] == 5) {
         StartOwnScript("onFindInvisibleEnemy", 1, &arg);
         return 1;
     }
@@ -2377,7 +2377,7 @@ void SCreature::UpdateMove() {
             }
             return;
         }
-        bool ok = !((Condition*)(V4C()))->IsHeld();
+        bool ok = !V4C()->IsHeld();
         if (ok) {
             ok = mHp > 0;
         }
@@ -2454,7 +2454,7 @@ void SCreature::TickGround() {
         return;
     }
     SCondition* cond = &mParams;
-    if (cond->mStatus[7] != 0x21) {
+    if (cond->mSlots[7] != 0x21) {
         m15C += mZone->mFrames;
         if (m15C >= 75) {
             u8 buf[0x10];
@@ -2790,7 +2790,7 @@ static inline void PlaceAt(SCreature* c, Vec2* spot) {
 // Steps aside for other: to a free spot to the side, or trading places, or
 // ahead along angle (placeholder).
 u8 StepAside(SCreature* c, SCreature* other, f32* angle) {
-    if (((Condition*)(c->V4C()))->IsActionBlocked() || c->CanGuard() || c->mFlags48 != 0 || c->mNoWarp > 0 || ActionId(c) == 2) {
+    if (c->V4C()->IsActionBlocked() || c->CanGuard() || c->mFlags48 != 0 || c->mNoWarp > 0 || ActionId(c) == 2) {
         return 0;
     }
     u8 linked = 0;
@@ -3687,7 +3687,7 @@ void SCreature::TickB0B14() {
     if (ActionId(this) == 2) {
         return;
     }
-    if (mHp <= 0 || mParams.mStatus[2] == 4) {
+    if (mHp <= 0 || mParams.mSlots[2] == 4) {
         return;
     }
     s16& time = *(s16*)((u8*)this + 0x47C);
@@ -3728,7 +3728,7 @@ void SCreature::CancelEvent() {
 
 void SCreature::Run1(s8* p) {
     if (mEventLink.m8 == 0) {
-        const char* text = ((Condition*)&mParams)->SealText((const char*)((u32)p));
+        const char* text = mParams.SealText((const char*)((u32)p));
         mZone->Touch();
         u32 size = strlen(text) + 1;
         u16 id = mId;
@@ -3743,7 +3743,7 @@ void SCreature::Run1(s8* p) {
 
 void SCreature::StartTalk(s8* p, int arg) {
     ScriptObj* mgr;
-    const char* text = ((Condition*)&mParams)->SealText((const char*)((u32)p));
+    const char* text = mParams.SealText((const char*)((u32)p));
     if (ActionId(this) == 2) {
         mgr = (ScriptObj*)gScriptManager;
         CreatureEvent(this)->Start(mgr, (int)text, arg);
@@ -3754,7 +3754,7 @@ void SCreature::StartTalk(s8* p, int arg) {
 
 void SCreature::SayB0F10(s8* p) {
     if (mEventLink.m8 == 0) {
-        const char* text = ((Condition*)&mParams)->SealText((const char*)((u32)p));
+        const char* text = mParams.SealText((const char*)((u32)p));
         mZone->Touch();
         u32 size = strlen(text) + 1;
         u16 id = mId;
@@ -3842,17 +3842,17 @@ void SCreature::OnAsk(SCreature* asker) {
     if (CanGuard()) {
         return;
     }
-    if (mParams.mStatus[2] == 4) {
+    if (mParams.mSlots[2] == 4) {
         Run2(gTextAskBusy);
         return;
     }
-    if (mParams.mStatus[6] == 10) {
+    if (mParams.mSlots[6] == 10) {
         Run2(gTextAskBusy2);
         return;
     }
     ScriptValue arg = ScriptValue::Make(ScriptRawOf(asker->ScriptSelf()));
     void* thread;
-    if (asker->mParams.mStatus[3] == 5) {
+    if (asker->mParams.mSlots[3] == 5) {
         thread = StartOwnScript("onAskInvisible", 1, &arg);
     } else {
         thread = StartOwnScript("onAsk", 1, &arg);
@@ -3888,7 +3888,7 @@ void SCreature::ListenWord(SCreature* speaker, int word) {
         args.V()[0] = ScriptValue::Make(ScriptRawOf(speaker->ScriptSelf()));
         args.V()[1] = ScriptValue::Make(ScriptRawOf(str));
         void* thread;
-        if (speaker->mParams.mStatus[3] == 5) {
+        if (speaker->mParams.mSlots[3] == 5) {
             thread = StartOwnScript("onListenWordInvisible", 2, args.V());
         } else {
             thread = StartOwnScript("onListenWord", 2, args.V());
@@ -4269,7 +4269,7 @@ int SCreature::AmountOf(Phenomenon* p, SCreature* by, int clamp) {
 int SCreature::WouldReceive(SCreature* by, int technique, Phenomenon* p, int flag) {
     p->mSource = by;
     p->mTarget = this;
-    if (flag == 1 && TechniqueC14C(technique) && mParams.mStatus[0xC] != 0x21) {
+    if (flag == 1 && TechniqueC14C(technique) && mParams.mSlots[0xC] != 0x21) {
         return 0;
     }
     return AmountOf(p, by, flag);

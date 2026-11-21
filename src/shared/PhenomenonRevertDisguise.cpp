@@ -18,8 +18,8 @@ void PhenomenonRevertDisguise::Apply(PhenomenonResult* out) {
         break;
     }
     SCondition* cond = &mSource->mParams;
-    if (cond->mStatus[0xB] != 0x21) {
-        ((Condition*)cond)->Remove(0xB);
+    if (cond->mSlots[0xB] != 0x21) {
+        cond->Remove(0xB);
     }
     SCreature* player = (mSource->mType & 0x10) ? mSource : 0;
     if (player) {

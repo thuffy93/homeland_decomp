@@ -22,7 +22,7 @@ void STechniqueSpellDevilCurse::Execute(SCreature* owner, s16* time) {
         ApplyTo(owner, target, &msg);
     }
     Send(owner, &msg);
-    if (!target->Base()->IsUndead() || (target->mParams.mStatus[0xC] != 0x21 && owner != target)) {
+    if (!target->Base()->IsUndead() || (target->mParams.mSlots[0xC] != 0x21 && owner != target)) {
         *time = VariantB(0x85, owner->unk2);
     } else {
         *time = VariantB(0x86, owner->unk2);

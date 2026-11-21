@@ -222,7 +222,7 @@ u8 StateSCreatureShowGift::Give(SCreature* giver, SCreature* receiver) {
         receiver->Run2((s8*)gTextGiftRefused);
         return 0;
     }
-    if (receiver->mHp <= 0 || ((Condition*)((int)&receiver->mParams))->IsActionBlocked()) {
+    if (receiver->mHp <= 0 || receiver->mParams.IsActionBlocked()) {
         return 0;
     }
     switch (mKind) {

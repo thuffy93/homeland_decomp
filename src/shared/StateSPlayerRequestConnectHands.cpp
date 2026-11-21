@@ -190,7 +190,7 @@ void StateSPlayerRequestConnectHands::Act(SCreature* owner) {
         }
         ScriptValue arg = ScriptValue::Make(ScriptRawOf(self->ScriptSelf()));
         void* thread;
-        if (self->mParams.mStatus[3] == 5) {
+        if (self->mParams.mSlots[3] == 5) {
             thread = target->StartEventScript(self, "onRequestConnectHandsInvisible", 1, &arg);
         } else {
             thread = target->StartEventScript(self, "onRequestConnectHands", 1, &arg);

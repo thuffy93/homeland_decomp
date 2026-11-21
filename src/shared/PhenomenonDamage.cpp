@@ -77,7 +77,7 @@ void PhenomenonDamage::Apply(PhenomenonResult* out) {
             hit = 0;
         }
     }
-    bool immune = hit && mTarget->mParams.mStatus[0xE] == 0x18 && (mType == 0 || mType == 1);
+    bool immune = hit && mTarget->mParams.mSlots[0xE] == 0x18 && (mType == 0 || mType == 1);
     if (immune) {
         SetFlag(out->mDamageFlags, kImmune);
     }
@@ -247,7 +247,7 @@ int PhenomenonDamage::CalcDamage(int mode, u8 critical) {
         switch (mType) {
         case 0:
         case 1:
-            if (mTarget->mParams.mStatus[0xE] == 0x18) {
+            if (mTarget->mParams.mSlots[0xE] == 0x18) {
                 value = 0.0f;
             }
             break;
@@ -332,18 +332,18 @@ static s8 Evasion(SCreature* source, SCreature* target) {
     chance += 3;
     chance -= source->GetHitBonus();
     chance += target->GetEvadeBonus();
-    if (source->mParams.mStatus[0] == 0) {
+    if (source->mParams.mSlots[0] == 0) {
         chance += 55;
     }
-    if (source->mParams.mStatus[4] == 6) {
+    if (source->mParams.mSlots[4] == 6) {
         chance += 65;
     }
-    if (target->mParams.mStatus[4] == 6) {
+    if (target->mParams.mSlots[4] == 6) {
         chance -= 50;
     }
     chance = chance < 100 ? chance : 100;
     chance = chance > 0 ? chance : 0;
-    if (target->mParams.mStatus[2] == 3 || target->mParams.mStatus[2] == 4) {
+    if (target->mParams.mSlots[2] == 3 || target->mParams.mSlots[2] == 4) {
         chance = 0;
     }
     if ((int)target->mState40 != 0) {

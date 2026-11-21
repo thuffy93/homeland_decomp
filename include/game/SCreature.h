@@ -93,23 +93,48 @@ public:
     virtual int GetId(); // slot 0x14: 2 = HP zero, 3 = reviving (placeholder)
 };
 
-// A host creature's conditions and parameter block (SCreature+0x16C;
-// SCondition.cpp). Parameter indices 13-15 are STR, AGI and INT.
-// Placeholder names.
-struct SCondition {
+// A host creature's conditions (SCreature+0x16C; SCondition.cpp): how long
+// each slot's condition lasts, and the field effect's strength. Parameter
+// indices 13-15 are STR, AGI and INT. Placeholder names.
+struct SCondition : public Condition {
     SCondition(SCreature* owner); // fn_2_CB340
-    int AddTemporary(int param, s16 time, int amount); // fn_2_CB82C: nonzero on failure
-    void SetField(u8 kind, u8 a, u8 b);               // fn_2_CBE60
-    int IsSealed(s16 kind);                           // fn_2_CBC3C (placeholder)
-    u16 Seal(u16 letters);                            // fn_2_10F30 (unk_010E38.cpp; placeholder)
-    void Tick(s16* time);                             // fn_2_CB5B4 (placeholder)
-    void TickCB53C();                                 // fn_2_CB53C (placeholder)
-    void Update();                                    // fn_2_CB430 (placeholder)
-    void Clear(int kind);                             // fn_2_CB9A8 (placeholder)
-    void TickLasting(void* out);                      // fn_2_CB664 (placeholder)
-    void Show(u8 kind);                               // fn_2_CC0B8 (placeholder)
-    u8 TryPanic();                                    // fn_2_CBF04 (placeholder)
-    const char* SealText(u32 mask);                   // fn_2_110E0 (placeholder)
+    void ResetTimes();                                // fn_2_CB3A0
+    void ClearAll();                                  // fn_2_CB3CC
+    void Update();                                    // fn_2_CB430: counts the timers down
+    void TickCB53C();                                 // fn_2_CB53C
+    void Tick(s16* time);                             // fn_2_CB5B4
+    void CountDown(int slot, s16 frames);             // fn_2_CB5EC
+    void TickLasting(void* out);                      // fn_2_CB664: the poison damage
+    int AddTemporary(int id, s16 time, int amount);   // fn_2_CB82C: nonzero on failure
+    void Clear(int id);                               // fn_2_CB9A8
+    int Add00(s16 time);                              // fn_2_CBA08
+    int Add01(s16 time);                              // fn_2_CBA44
+    int Add02(s16 time);                              // fn_2_CBA80
+    int Add03(s16 time);                              // fn_2_CBABC
+    int Add04(s16 time);                              // fn_2_CBAF8
+    int Add05(s16 time);                              // fn_2_CBB4C
+    int Add17(s16 time);                              // fn_2_CBB74
+    int Add06(s16 time);                              // fn_2_CBBB0
+    int Add07(s16 time);                              // fn_2_CBBEC
+    int Add08(s16 time);                              // fn_2_CBC14
+    int AddSeal(s16 time);                            // fn_2_CBC3C: condition 9
+    int Add0A(s16 time);                              // fn_2_CBC78
+    int Add0B(s16 time);                              // fn_2_CBCB4
+    int Add0C(s16 time);                              // fn_2_CBD08
+    int Add10(s16 time);                              // fn_2_CBD5C
+    int Add11(s16 time);                              // fn_2_CBD98
+    int Add12(s16 time);                              // fn_2_CBDD4
+    int Add18(s16 time);                              // fn_2_CBE10
+    int Add19(s16 time);                              // fn_2_CBE38
+    void SetField(u8 id, u8 a, u8 b);                 // fn_2_CBE60
+    u8 TryPanic();                                    // fn_2_CBF04
+    int Start(int id, s16 time);                      // fn_2_CBF58
+    int AddParam(int param, s16 time, int amount);    // fn_2_CBFB8
+    void Show(u8 id);                                 // fn_2_CC0B8
+    void ShowEnd(u8 id);                              // fn_2_CC13C
+    void ShowCC1C0();                                 // fn_2_CC1C0
+    void Save(class mpsStream* stream);               // fn_2_CC224
+    void Load(class mpsStream* stream);               // fn_2_CC2A8
 
     s8& Param(int i) {
         if (i < 13 || i > 15) {
@@ -118,10 +143,12 @@ struct SCondition {
         return mParams[i - 13];
     }
 
-    /* 0x00 */ u8 mStatus[0x22]; // condition states (placeholder)
-    /* 0x22 */ s8 mParams[3]; // STR, AGI, INT
-    /* 0x25 */ u8 unk25[0x52 - 0x25];
-    /* 0x52 */ u8 mField; // placeholder
+    virtual void OnAdd(int id);    // fn_2_CC330
+    virtual void OnRemove(int id); // fn_2_CC374
+
+    /* 0x2C */ SCreature* mOwner;
+    /* 0x30 */ s16 mTimes[0x11]; // frames left per slot (0x7FFF: lasting)
+    /* 0x52 */ s8 mField; // placeholder
     /* 0x53 */ u8 unk53;
 };
 
@@ -1060,7 +1087,7 @@ public:
     virtual void V40();
     virtual CreatureWeapon* GetWeapon(); // slot 0x44
     virtual const u16* V48(); // slot 0x48: the equipped item IDs (placeholder)
-    virtual int V4C();
+    virtual SCondition* V4C(); // slot 0x4C: &mParams
     virtual struct SCreatureStatus* GetStatus(); // slot 0x50
     // Finds a way around obstacles (placeholder; CCreature::V54).
     virtual u8 V54(SZone* zone, f32 step, f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54

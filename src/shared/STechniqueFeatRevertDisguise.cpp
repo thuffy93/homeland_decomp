@@ -16,10 +16,10 @@ STechniqueFeatRevertDisguise::STechniqueFeatRevertDisguise(TechniqueParam& param
     : STechnique(param.mId, param.mKind, param.mTarget) {}
 
 u8 STechniqueFeatRevertDisguise::CanUse(SCreature* owner, int arg) {
-    if (owner->mParams.mStatus[0xB] == 0x21) {
+    if (owner->mParams.mSlots[0xB] == 0x21) {
         return 0;
     }
-    if (owner->mParams.mStatus[2] == 4 || owner->mParams.mStatus[2] == 3) {
+    if (owner->mParams.mSlots[2] == 4 || owner->mParams.mSlots[2] == 3) {
         return 0;
     }
     return CanUseImpl(owner, arg, 3);
@@ -43,7 +43,7 @@ void STechniqueFeatRevertDisguise::Execute(SCreature* owner, s16* time) {
 }
 
 void STechniqueFeatRevertDisguise::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
-    ((Condition*)((SCondition*)owner->GetStatus()))->Remove(0xB);
+    ((SCondition*)owner->GetStatus())->Remove(0xB);
     PhenomenonRevertDisguise* phenomenon = new PhenomenonRevertDisguise(mId, owner, owner, 0);
     if (mId != 0x40) {
         owner->OnTechniqueTarget(owner);
@@ -58,7 +58,7 @@ void STechniqueFeatRevertDisguise::ApplyTo(SCreature* owner, SCreature* target, 
 
 // Reverts the owner's disguise before it shows a gift (StateSCreatureShowGift).
 void GiftPrepare(SCreature* owner) {
-    if (((SCondition*)owner->GetStatus())->mStatus[0xB] != 0x21) {
+    if (((SCondition*)owner->GetStatus())->mSlots[0xB] != 0x21) {
         s16 time;
         u8 buf[TECHNIQUE_BUF];
         CreateTechnique(0x40, 1, owner->mId, 0, buf, sizeof(buf));

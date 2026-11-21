@@ -95,7 +95,7 @@ static inline void SendSpellBlocked2(SCreature* owner, int id, u8 reason) {
 void StateSCreatureUseTechnique::Act(SCreature* owner) {
     int id = Technique()->mId;
     ((CCreature*)owner)->AddPower(-(s16)Technique()->V1C(owner));
-    if (owner->mParams.mStatus[6] == 0xA && IsSpell(id)) {
+    if (owner->mParams.mSlots[6] == 0xA && IsSpell(id)) {
         mTimer = VariantB(0x89, owner->unk2);
         SendSpellBlocked(owner, id, 4);
         return;
@@ -103,7 +103,7 @@ void StateSCreatureUseTechnique::Act(SCreature* owner) {
     if (IsSpell(id)) {
         owner->Run1(SpellSlot(owner, id));
     }
-    if (owner->mParams.mStatus[6] == 9 && IsSpell(id) && ((Condition*)&owner->mParams)->IsTextSealed((const char*)gTechniqueMasks[id])) {
+    if (owner->mParams.mSlots[6] == 9 && IsSpell(id) && owner->mParams.IsTextSealed((const char*)gTechniqueMasks[id])) {
         mTimer = VariantB(0x89, owner->unk2);
         SendSpellBlocked2(owner, id, 5);
         return;

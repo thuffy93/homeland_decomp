@@ -141,7 +141,7 @@ void StateSCreatureDoAction::UpdateRecover(SCreature* owner) {
 }
 
 bool StateSCreatureDoAction::IsBlocked(SCreature* owner) {
-    if (((Condition*)(owner->V4C()))->IsActionLocked()) {
+    if (owner->V4C()->IsActionLocked()) {
         return 1;
     }
     if (owner->GetStatus()->mKind == 3) {
@@ -174,13 +174,13 @@ void StateSCreatureDoAction::Finish(SCreature* owner) {
 void StateSCreatureDoAction::FaceTarget(SCreature* owner) {
     if (mKey.mTargetId != 0xFFFF && mKey.mTargetId != owner->mId) {
         if (owner->mZone->Find(mKey.mTargetId)) {
-            ((Condition*)(owner->V4C()))->IsActionBlocked();
+            owner->V4C()->IsActionBlocked();
         }
     } else {
         SMonster* monster = AsMonster(owner);
         if (monster) {
             SCreature* target = owner->mZone->Find(monster->mLastId);
-            if (target && !((Condition*)(owner->V4C()))->IsActionBlocked()) {
+            if (target && !owner->V4C()->IsActionBlocked()) {
                 owner->Face(target);
             }
         }

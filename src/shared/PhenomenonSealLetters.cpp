@@ -16,8 +16,8 @@ void PhenomenonSealLetters::Apply(PhenomenonResult* out) {
     f32 rate = PhenomenonInterp(sResistDiff, sRate, mResist - (u8)mTarget->Base()->GetMind());
     if (fn_8001A790(&lbl_801ACAA4, rate * mTarget->GetResistRate(0xA))) {
         SCondition* condition = &mTarget->mParams;
-        if (condition->IsSealed(mKind) == 0) {
-            sealed = ((Condition*)condition)->Seal(mLetters);
+        if (condition->AddSeal(mKind) == 0) {
+            sealed = condition->Seal(mLetters);
         }
     }
     out->mHalf8 = sealed;

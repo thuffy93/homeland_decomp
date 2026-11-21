@@ -593,7 +593,7 @@ int StateSCreatureEvent::GiveGift(SCreature* receiver) {
     if (!item) {
         return 0;
     }
-    if (receiver->mHp <= 0 || ((Condition*)((int)&receiver->mParams))->IsActionBlocked()) {
+    if (receiver->mHp <= 0 || receiver->mParams.IsActionBlocked()) {
         return 0;
     }
     GiftTransfer(mOwner, receiver, item, mGiftAmount);

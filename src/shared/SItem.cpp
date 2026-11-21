@@ -205,10 +205,10 @@ bool SItem::FinishSpecial(SCreature* user, u16 a, u16 b) {
         return false;
     }
     if (a != 0xFFFF) {
-        if (player->mParams.mStatus[3] != 5 && player->mZone) {
+        if (player->mParams.mSlots[3] != 5 && player->mZone) {
             SCreature* t = player->mZone->Find(a);
             if (t && StateIdOf(t) != 2 && !t->CanGuard() && !t->V70() && t->mHp > 0 && !(t->mType & 0x20)) {
-                if (t->mParams.mStatus[2] == 4) {
+                if (t->mParams.mSlots[2] == 4) {
                     return false;
                 }
                 ScriptValue args[2];

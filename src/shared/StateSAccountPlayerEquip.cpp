@@ -12,7 +12,7 @@ bool StateSAccountPlayerEquip::IsBlocked(SCreature* owner) {
     if (StateSCreatureDoAction::IsBlocked(owner)) {
         return 1;
     }
-    if (owner->mParams.mStatus[0xB] != 0x21) {
+    if (owner->mParams.mSlots[0xB] != 0x21) {
         return 1;
     }
     SBag* bag = owner->GetBag();
