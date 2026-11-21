@@ -1975,6 +1975,59 @@ void SCreature::EndPhenomenon() {
 
 // A point 14 down to 6 units away in a direction that the creature can walk
 // to.
+void SCreature::OnHitSpecial(SCreature* by, s16 motion, int damage) {
+    u32 size;
+    u8* data;
+    int amount;
+    s16 power;
+    power = motion + 0x17;
+    Phenomenon* p = 0;
+    amount = 1.8f * damage;
+    switch (fn_8001A830(&lbl_801ACAA4, 0, 5)) {
+    case 0:
+        p = new PhenomenonDamageNormal(0, amount, power);
+        break;
+    case 1:
+        p = new PhenomenonFire(0, amount, power);
+        break;
+    case 2:
+        p = new PhenomenonWind(0, amount, power, 1, (u8)Base()->GetMind(), AttackInfo(0xF0, 3, 0x14A, 4, 0x1A4, 1));
+        break;
+    case 3:
+        p = new PhenomenonLightning(0, amount, power, (u8)Base()->GetMind(), AttackInfo(0xF0, 3, 0x14A, 4, 0x1A4, 1));
+        break;
+    case 4:
+        p = new PhenomenonCold(0, amount, power, (u8)Base()->GetMind(), AttackInfo(0xF0, 3, 0x14A, 4, 0x1A4, 1));
+        break;
+    case 5: {
+        PhenomenonDamage* d = new PhenomenonDamageNormal(0, amount, power);
+        p = d;
+        d->SetCondition(0xB, AttackInfo(0x7FFF, 1), 0, 0x1E);
+        break;
+    }
+    }
+    if (p) {
+        PhenomenonResult res;
+        res.mFlags = 0;
+        res.mDamageResult = 0;
+        by->Receive(p, &res, 0);
+        delete p;
+        TechniqueMsg msg;
+        msg.Add(&res);
+        mZone->Touch();
+        data = msg.mWriter.Begin();
+        size = msg.mWriter.Size();
+        u16 id = mId;
+        if (BeginHostMsg(0x1B9)) {
+            HostWriteU16(id);
+            HostWriteS16(motion);
+            HostWriteSize(size);
+            HostWriteData(data, size);
+            EndHostMsg();
+        }
+    }
+}
+
 u8 SCreature::FindEscapePos(Angle* dir, Vec2* out) {
     if (!CanEscape()) {
         return 0;
@@ -2686,6 +2739,176 @@ struct ZoneRegions {
         return items[i];
     }
 };
+
+// A free spot near pos, searched in rings of step up to radius
+// (unk_00B1AC.cpp; placeholder).
+u8 FindSpotNear(SZone* zone, Vec2* out, SCreature* c, Vec2* pos, f32* facing, f32 radius, f32 step);
+
+static inline void AddOffset(Vec2* dst, const Vec2* src, f32 dx, f32 dy) {
+    f32 y = src->y + dy;
+    dst->x = src->x + dx;
+    dst->y = y;
+}
+
+u8 IsActionBlocked(int value);
+u8 SwapPlaces(SCreature* a, SCreature* b);
+
+// Moves to spot, facing the way it went, and tells the clients
+// (placeholder).
+static inline void PlaceAt(SCreature* c, Vec2* spot) {
+    u8 moved = 0;
+    if (c->mPos.x != spot->x || c->mPos.y != spot->y) {
+        moved = 1;
+    }
+    if (moved) {
+        Angle a;
+        fn_800087E0(&a.value, &c->mPos, spot);
+        if (!(c->mFlags23 & 0x10)) {
+            c->mFacing = a.value;
+        }
+    }
+    c->mPos.x = spot->x;
+    c->mPos.y = spot->y;
+    c->mActionPending = 1;
+    if (c->mMove->V14() == 9) {
+        ((u8*)c->mMove)[0x22] = 1;
+    }
+    c->mZone->Touch();
+    Angle facing = *(Angle*)&c->mFacing;
+    f32 x = c->mPos.x;
+    f32 y = c->mPos.y;
+    u16 id = c->mId;
+    if (BeginHostMsg(0x188)) {
+        HostWriteU16(id);
+        HostWriteU8(0);
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(facing.value);
+        EndHostMsg();
+    }
+}
+
+// Steps aside for other: to a free spot to the side, or trading places, or
+// ahead along angle (placeholder).
+u8 StepAside(SCreature* c, SCreature* other, f32* angle) {
+    if (IsActionBlocked(c->V4C()) || c->CanGuard() || c->mFlags48 != 0 || c->mNoWarp > 0 || ActionId(c) == 2) {
+        return 0;
+    }
+    u8 linked = 0;
+    if (c->V74() || c->V78()) {
+        linked = 1;
+    }
+    if (linked) {
+        if (other->GetLinked(1) == c && !c->V78()) {
+            return SwapPlaces(c, other);
+        }
+        return 0;
+    }
+    if (!*(s8*)&c->m168 || (c->mFlags22 & 0x10)) {
+        return 0;
+    }
+    Vec2 spot;
+    Vec2 best;
+    Angle dir;
+    dir.value = NormalizeAngle(*angle + NormalizeAngle(1.5707964f));
+    u8 found = 0;
+    for (u32 i = 0; i < 2; i++) {
+        if (FindFreePos(c->Base(), &spot, 1, c->V84(), &c->mPos, &dir.value, 4, 0, 6.0f, 0.17453294f, 0xFFFF)
+            && !((Camera*)c->V84())->GetField()->IsBlocked(&c->mPos, &spot)
+            && (!found || fn_8000874C(&other->mPos, &spot.x) >= fn_8000874C(&other->mPos, &best.x))) {
+            found = 1;
+            best.x = spot.x;
+            best.y = spot.y;
+        }
+        dir.value = NormalizeAngle(3.1415927f + dir.value);
+    }
+    if (found) {
+        PlaceAt(c, &best);
+        return 1;
+    }
+    u8 otherLinked = 0;
+    if (other->V74() || other->V78()) {
+        otherLinked = 1;
+    }
+    if (!otherLinked && SwapPlaces(c, other)) {
+        return 1;
+    }
+    if (FindFreePos(c->Base(), &spot, 1, c->V84(), &c->mPos, angle, 4, 0, 6.0f, 0.17453294f, 0xFFFF)
+        && !((Camera*)c->V84())->GetField()->IsBlocked(&c->mPos, &spot)) {
+        PlaceAt(c, &spot);
+        return 1;
+    }
+    return 0;
+}
+
+// Two creatures trade places, the bigger one first; the clients are told
+// (placeholder).
+u8 SwapPlaces(SCreature* a, SCreature* b) {
+    Vec2 bigPos;
+    Vec2 smallPos;
+    Vec2 spot;
+    Vec2 spot2;
+    Angle face;
+    Angle back;
+    Angle dir;
+    SCreature* big;
+    SCreature* small;
+    if (a->Base()->mRadius >= b->Base()->mRadius) {
+        big = a;
+        small = b;
+    } else {
+        big = b;
+        small = a;
+    }
+    bigPos.x = big->mPos.x;
+    bigPos.y = big->mPos.y;
+    smallPos.x = small->mPos.x;
+    smallPos.y = small->mPos.y;
+    fn_800087E0(&dir.value, &bigPos, &smallPos);
+    face.value = dir.value;
+    back.value = NormalizeAngle(3.1415927f + dir.value);
+    AddOffset(&small->mPos, &smallPos, 2.0f * (2.0f + big->Base()->mRadius), 0.0f);
+    if (FindSpotNear(big->mZone, &spot, big, &smallPos, &face.value, 2.0f, 0.5f)) {
+        big->mPos.x = spot.x;
+        big->mPos.y = spot.y;
+        if (FindSpotNear(small->mZone, &spot2, small, &bigPos, &back.value, 2.0f, 0.5f)) {
+            small->mPos.x = spot2.x;
+            small->mPos.y = spot2.y;
+            if (!(big->mFlags23 & 0x10)) {
+                big->mFacing = face.value;
+            }
+            if (!(small->mFlags23 & 0x10)) {
+                small->mFacing = back.value;
+            }
+            big->mZone->Touch();
+            Angle bigFacing = *(Angle*)&big->mFacing;
+            Angle smallFacing = *(Angle*)&small->mFacing;
+            f32 sx = small->mPos.x;
+            f32 sy = small->mPos.y;
+            u16 sid = small->mId;
+            f32 bx = big->mPos.x;
+            f32 by = big->mPos.y;
+            u16 bid = big->mId;
+            if (BeginHostMsg(0x1A4)) {
+                HostWriteU16(bid);
+                HostWriteFloat(bx);
+                HostWriteFloat(by);
+                HostWriteFloat(bigFacing.value);
+                HostWriteU16(sid);
+                HostWriteFloat(sx);
+                HostWriteFloat(sy);
+                HostWriteFloat(smallFacing.value);
+                EndHostMsg();
+            }
+            return 1;
+        }
+    }
+    big->mPos.x = bigPos.x;
+    big->mPos.y = bigPos.y;
+    small->mPos.x = smallPos.x;
+    small->mPos.y = smallPos.y;
+    return 0;
+}
 
 // Turns to a region unless the creature could walk there with every other
 // region blocked (placeholder name).
