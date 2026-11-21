@@ -567,9 +567,9 @@ public:
     /* 0x01A */ s16 mPower; // placeholder
     /* 0x01C */ u32 mBuffs;   // placeholder
     /* 0x020 */ s8 m20; // placeholder
-    /* 0x021 */ u8 mFlags21; // 0x10: cleared while warping in (placeholder)
+    /* 0x021 */ s8 mFlags21; // 0x10: cleared while warping in (placeholder)
     /* 0x022 */ u8 mFlags22; // 0x04: cleared while warping in (placeholder)
-    /* 0x023 */ u8 mFlags23; // 0x10: facing locked
+    /* 0x023 */ s8 mFlags23; // 0x10: facing locked
     /* 0x024 */ u16 m24; // a monster's name index while it is in state 0x11 (placeholder)
     /* 0x026 */ u8 unk26[2];
     /* 0x028 */ Vec2 mPos;

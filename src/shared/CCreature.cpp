@@ -2643,7 +2643,7 @@ extern "C" void fn_3_249A8(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_249F0(CCreature* c, const u8* msg) {
-    c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), (s8)msg[0x14] != 0, 0, 0,
+    c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), ((const s8*)msg)[0x14] != 0, 0, 0,
                     *(const f32*)(msg + 0x10));
 }
 
@@ -2773,7 +2773,7 @@ extern "C" void fn_3_24FFC(CCreature* c, const u8* msg) {
 
 // The host's flag messages (msg[2]: on).
 extern "C" void fn_3_25000(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->mFlags22 |= 4;
     } else {
         c->mFlags22 &= ~4;
@@ -2781,7 +2781,7 @@ extern "C" void fn_3_25000(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_2502C(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->mFlags22 |= 8;
     } else {
         c->mFlags22 &= ~8;
@@ -2792,12 +2792,12 @@ extern const char* const lbl_3_rodata_26CBC; // (placeholders)
 extern const char* const lbl_3_rodata_26CC0;
 
 extern "C" void fn_3_25058(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->mFlags22 |= 0x10;
     } else {
         c->mFlags22 &= ~0x10;
     }
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->mFloatText.ShowDefault(lbl_3_rodata_26CBC);
     } else {
         c->mFloatText.ShowDefault(lbl_3_rodata_26CC0);
@@ -2805,7 +2805,7 @@ extern "C" void fn_3_25058(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_2510C(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->mFlags22 |= 0x20;
     } else {
         c->mFlags22 &= ~0x20;
@@ -2815,7 +2815,7 @@ extern "C" void fn_3_2510C(CCreature* c, const u8* msg) {
 extern "C" void fn_3_206C0(CCreature* c, u8 value);
 
 extern "C" void fn_3_25138(CCreature* c, const u8* msg) {
-    fn_3_206C0(c, (s8)msg[2] != 0);
+    fn_3_206C0(c, ((const s8*)msg)[2] != 0);
 }
 
 extern "C" void fn_3_2516C(CCreature* c, const u8* msg) {
@@ -2835,12 +2835,12 @@ extern "C" void fn_3_25170(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_251B8(CCreature* c, const u8* msg) {
-    fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, 1, 0, (s8)msg[0x9E] != 0);
+    fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, 1, 0, ((const s8*)msg)[0x9E] != 0);
 }
 
 extern "C" void fn_3_2520C(CCreature* c, const u8* msg) {
     u8 other = gLocalPlayer->mId != *(const u16*)(msg + 0x9E);
-    fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, other, (s8)msg[0xA0] != 0, (s8)msg[0xA1] != 0);
+    fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, other, ((const s8*)msg)[0xA0] != 0, ((const s8*)msg)[0xA1] != 0);
 }
 
 extern "C" void fn_3_25298(CCreature* c) {
@@ -2876,11 +2876,11 @@ void fn_3_877A0(CCreature* c, u8 talking);
 // Talking: the window shows the creature's name.
 extern "C" void fn_3_2538C(CCreature* c, const u8* msg) {
     fn_3_8C00((NameLabel*)lbl_3_bss_5C12C);
-    if ((s8)msg[3]) {
+    if (((const s8*)msg)[3]) {
         ((NameLabel*)lbl_3_bss_5C12C)->SetText(c->GetName());
     }
 #ifndef MODULE_ALONE
-    fn_3_877A0(c, (s8)msg[2] != 0);
+    fn_3_877A0(c, ((const s8*)msg)[2] != 0);
 #endif
 }
 
@@ -3142,7 +3142,7 @@ extern "C" void fn_3_25DA0(CCreature* c, const u8* msg) {
     }
     switch (msg[2]) {
     case 1:
-        c->mFloatText.ShowDefault(fn_3_205EC((s8)msg[3]));
+        c->mFloatText.ShowDefault(fn_3_205EC(((const s8*)msg)[3]));
         break;
     case 7:
         c->mFloatText.ShowDefault(lbl_3_rodata_26B34);
@@ -3265,7 +3265,7 @@ extern "C" void fn_3_261F4(CCreature* c, const u8* msg) {
             }
         }
     }
-    if ((s8)msg[4]) {
+    if (((const s8*)msg)[4]) {
         ActionTargetList none;
         MotionStateCCTechniqueOpMsg* state = new (c) MotionStateCCTechniqueOpMsg(0x80, &none);
         char text[0x80];
@@ -3377,7 +3377,7 @@ extern "C" void fn_80029A78(int sound, int volume, int pan, int a, int b, int d)
 
 // Moved (with a sound) or turned by the host.
 extern "C" void fn_3_267C0(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->VB0((const Vec2*)(msg + 4));
         fn_80029A78(0x67, 100, 0x40, 0, 0, 0);
     } else {
@@ -3541,7 +3541,7 @@ extern "C" void fn_3_26F58(CCreature* c, const u8* msg) {
     s8 level = msg[3];
     CheckLevelKind(kind);
     ((s8*)reaction)[kind + 0x15] = level;
-    reaction->Play(kind, (s8)msg[4]);
+    reaction->Play(kind, ((const s8*)msg)[4]);
 }
 
 extern "C" void fn_3_3A5DC(CreatureReaction* r, int kind);
@@ -3629,7 +3629,7 @@ extern "C" void fn_3_272B4(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_272E4(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->mFlags21 |= 0x10;
     } else {
         c->mFlags21 &= ~0x10;
@@ -3642,7 +3642,7 @@ extern "C" void fn_3_27310(CCreature* c) {
 
 // More flags the host sets.
 extern "C" void fn_3_27320(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->mFlags23 |= 0x20;
     } else {
         c->mFlags23 &= ~0x20;
@@ -3650,15 +3650,15 @@ extern "C" void fn_3_27320(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_2734C(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
-        c->mFlags22 |= 1;
+    if (((const s8*)msg)[2]) {
+        *(s8*)&c->mFlags22 |= 1;
     } else {
-        c->mFlags22 &= ~1;
+        *(s8*)&c->mFlags22 &= ~1;
     }
 }
 
 extern "C" void fn_3_27378(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->mFlags22 |= 2;
     } else {
         c->mFlags22 &= ~2;
@@ -3666,7 +3666,7 @@ extern "C" void fn_3_27378(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_273A4(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->mFlags21 |= 0x80;
     } else {
         c->mFlags21 &= ~0x80;
@@ -3678,27 +3678,27 @@ extern const char* const lbl_3_rodata_26C48; // (placeholders)
 extern const char* const lbl_3_rodata_26C4C;
 
 extern "C" void fn_3_273F4(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->mFlags22 |= 0x40;
     } else {
         c->mFlags22 &= ~0x40;
     }
-    if ((s8)msg[3]) {
+    if (((const s8*)msg)[3]) {
         FloatText* text = &c->mFloatText;
-        text->ShowDefault((s8)msg[2] ? lbl_3_rodata_26C48 : lbl_3_rodata_26C4C);
+        text->ShowDefault(((const s8*)msg)[2] ? lbl_3_rodata_26C48 : lbl_3_rodata_26C4C);
     }
 }
 
 extern "C" void fn_3_2748C(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
-        c->mFlags22 |= 0x80;
+    if (((const s8*)msg)[2]) {
+        *(s8*)&c->mFlags22 |= 0x80;
     } else {
-        c->mFlags22 &= ~0x80;
+        *(s8*)&c->mFlags22 &= ~0x80;
     }
 }
 
 extern "C" void fn_3_274B8(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->mFlags23 |= 1;
     } else {
         c->mFlags23 &= ~1;
@@ -3726,7 +3726,7 @@ extern "C" void fn_3_274E4(CCreature* c, const u8* msg) {
     MarkMoved(c, (const Vec2*)(msg + 8));
     other->mMover.Start(other, (const Vec2*)(msg + 0x18), (const f32*)(msg + 0x14), 1, 0, 0, 1.0f);
     MarkMoved(other, (const Vec2*)(msg + 0x18));
-    c->VC8(other, (s8)msg[0x20] != 0);
+    c->VC8(other, ((const s8*)msg)[0x20] != 0);
     fn_3_83E94();
 }
 
@@ -3830,7 +3830,7 @@ extern "C" void fn_3_27A54(CCreature* c, const u8* msg) {
 
 extern "C" void fn_3_27AE8(CCreature* c, const u8* msg) {
     c->m3E = *(const u16*)(msg + 2);
-    if ((s8)msg[4]) {
+    if (((const s8*)msg)[4]) {
         c->mFlags21 |= 1;
     } else {
         c->mFlags21 &= ~1;
@@ -3843,20 +3843,20 @@ extern const char* const lbl_3_rodata_26B58; // (placeholder)
 // A new level (the local player is told when it rises).
 extern "C" void fn_3_27B1C(CCreature* c, const u8* msg) {
     s8 old = c->m20;
-    c->V0C((s8)msg[2]);
+    c->V0C(((const s8*)msg)[2]);
     fn_3_1F928(c, *(const s16*)(msg + 4), 0);
     fn_3_1F99C(c, *(const s16*)(msg + 6), 0);
-    if (((s8)msg[8] & (c->mType == 0x4011)) && (s8)msg[2] > old) {
+    if ((((const s8*)msg)[8] & (c->mType == 0x4011)) && ((const s8*)msg)[2] > old) {
         c->mFloatText.ShowDefault(lbl_3_rodata_26B58);
     }
 }
 
 extern "C" void fn_3_27BF0(CCreature* c, const u8* msg) {
-    fn_3_213D4(c, 1, (s8)msg[2] != 0);
+    fn_3_213D4(c, 1, ((const s8*)msg)[2] != 0);
 }
 
 extern "C" void fn_3_27C2C(CCreature* c, const u8* msg) {
-    fn_3_213D4(c, 0, (s8)msg[2] != 0);
+    fn_3_213D4(c, 0, ((const s8*)msg)[2] != 0);
 }
 
 extern const char* const lbl_3_rodata_26BE8; // (placeholder)
@@ -3910,7 +3910,7 @@ extern "C" void fn_3_27DF8(CCreature* c) {
 }
 
 extern "C" void fn_3_27E1C(CCreature* c, const u8* msg) {
-    if ((s8)msg[2]) {
+    if (((const s8*)msg)[2]) {
         c->mFlags23 |= 4;
     } else {
         c->mFlags23 &= ~4;
@@ -3993,7 +3993,7 @@ static inline u8 Differs(const Vec2& a, const Vec2& b) {
 extern "C" void fn_3_28078(CCreature* c, const u8* msg) {
     c->mMover.Stop(c);
     const Vec2& to = *(const Vec2*)(msg + 4);
-    if ((s8)msg[0x12] && Differs(c->mPos, to)) {
+    if (((const s8*)msg)[0x12] && Differs(c->mPos, to)) {
         if (Differs(c->mPos, to)) {
             f32 angle;
             fn_800087E0(&angle, &c->mPos, &to);
@@ -4008,7 +4008,7 @@ extern "C" void fn_3_28078(CCreature* c, const u8* msg) {
 
 extern "C" void fn_3_28184(CCreature* c, const u8* msg) {
     c->mMover.Stop(c);
-    c->ChangeMotion(new (c) MotionStateCCYMove(*(const f32*)(msg + 4), *(const s16*)(msg + 8), (s8)msg[0x14] != 0,
+    c->ChangeMotion(new (c) MotionStateCCYMove(*(const f32*)(msg + 4), *(const s16*)(msg + 8), ((const s8*)msg)[0x14] != 0,
                                                 msg[0x15], *(const f32*)(msg + 0xC), *(const f32*)(msg + 0x10)));
 }
 
@@ -4054,7 +4054,7 @@ extern "C" void fn_3_283C8(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_28410(CCreature* c, const u8* msg) {
-    c->m4C = (s8)msg[2];
+    c->m4C = ((const s8*)msg)[2];
 }
 
 // An action the host applies at once.
