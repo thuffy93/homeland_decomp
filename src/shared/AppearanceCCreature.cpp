@@ -96,6 +96,7 @@ public:
 
     /* 0x230160 */ u32 mKeys[80]; // 0xFFFFFFFF: free
     /* 0x2302A0 */ BitArray<80> mLocked;
+    /* 0x2302AA */ u8 unk2302AA[0x16]; // as after BlockPool::mUsed
 };
 
 static inline TFHSubstNodeTransform* Root(ModelSkeleton* model) {
