@@ -2736,8 +2736,8 @@ int AskItems__FP7Request(int);
 #define SBC_148790 AskItems__FP7Request
 int fn_4_DCEFC(int, int, int, int);
 #define SBC_148840 fn_4_DCEFC
-int fn_4_DD0F0(int, int);
-#define SBC_148A34 fn_4_DD0F0
+int Notice148A34__FP7Requesti(int, int);
+#define SBC_148A34 Notice148A34__FP7Requesti
 int fn_4_DD1B0(int, int, int, int, int);
 #define SBC_148ADC fn_4_DD1B0
 int fn_4_DD24C(int, int, int, int, int, int, int, int);
@@ -2746,10 +2746,10 @@ int fn_4_DD3E8(int, int, int, int);
 #define SBC_148CF4 fn_4_DD3E8
 int CancelRequest__FP7Request(int);
 #define SBC_148E10 CancelRequest__FP7Request
-int fn_4_DD5D4(int, int, int, int);
-#define SBC_148E9C fn_4_DD5D4
-int fn_4_DD708(int, int, int);
-#define SBC_148F98 fn_4_DD708
+int Notice148E9C__FP7RequestiiPCc(int, int, int, int);
+#define SBC_148E9C Notice148E9C__FP7RequestiiPCc
+int Notice148F98__FP7Requestii(int, int, int);
+#define SBC_148F98 Notice148F98__FP7Requestii
 int GetScriptElement__FP12ScriptObjecti(void*, int);
 #define SBC_149AE0 GetScriptElement__FP12ScriptObjecti
 u8 fn_4_DE400(int, int*);
@@ -5683,8 +5683,8 @@ int AskItems__FP7Request(int);
 #define SBC_148790 AskItems__FP7Request
 int fn_2_148840(int, int, int, int);
 #define SBC_148840 fn_2_148840
-int fn_2_148A34(int, int);
-#define SBC_148A34 fn_2_148A34
+int Notice148A34__FP7Requesti(int, int);
+#define SBC_148A34 Notice148A34__FP7Requesti
 int fn_2_148ADC(int, int, int, int, int);
 #define SBC_148ADC fn_2_148ADC
 int fn_2_148B78(int, int, int, int, int, int, int, int);
@@ -5693,10 +5693,10 @@ int fn_2_148CF4(int, int, int, int);
 #define SBC_148CF4 fn_2_148CF4
 int CancelRequest__FP7Request(int);
 #define SBC_148E10 CancelRequest__FP7Request
-int fn_2_148E9C(int, int, int, int);
-#define SBC_148E9C fn_2_148E9C
-int fn_2_148F98(int, int, int);
-#define SBC_148F98 fn_2_148F98
+int Notice148E9C__FP7RequestiiPCc(int, int, int, int);
+#define SBC_148E9C Notice148E9C__FP7RequestiiPCc
+int Notice148F98__FP7Requestii(int, int, int);
+#define SBC_148F98 Notice148F98__FP7Requestii
 int GetScriptElement__FP12ScriptObjecti(void*, int);
 #define SBC_149AE0 GetScriptElement__FP12ScriptObjecti
 u8 fn_2_149B50(int, int*);

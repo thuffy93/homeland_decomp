@@ -6,7 +6,8 @@
 // NONMATCHING: SendMessageBox (97.8%), SendChoice (97%) and Notice147E20
 // (90%: the original passes the player to fn_2_A35EC, declared with one
 // parameter), Reply (89%: the answer copy's stack slot), AskItems (74%)
-// and ReplyObject (99.9%: stack slots); the other
+// ReplyObject (99.9%: stack slots), Notice148E9C (90%, as Notice147E20),
+// ReplyList (97.5%) and ReplyObjects (93%: frame size); the other
 // functions are not written yet.
 #include "types.h"
 #include "game/common.h"
@@ -20,6 +21,7 @@ unsigned long strlen(const char* s);
 char* strncpy(char* dst, const char* src, unsigned long n);
 char* strcpy(char* dst, const char* src);
 int SBC_80018A94(int stream, s16 v);
+int SBC_80018A64(void* stream, s8 v);
 int SBC_80018ACC(int stream, int v);
 int SBC_80018B8C(void* stream, void* data, u32 size);
 }
@@ -52,6 +54,16 @@ struct HostStream {
     virtual void WriteU32(u32 v);
 };
 #define HOST ((HostStream*)SBD_4ACB8)
+#define SEND_S8(x) ((HostStream2*)SBD_4ACB8)->WriteS8(x)
+struct HostStream2 {
+    virtual void V8();
+    virtual void VC();
+    virtual void V10();
+    virtual void V14();
+    virtual void V18();
+    virtual void V1C();
+    virtual void WriteS8(s8 v);
+};
 #define SEND_ID(x) HOST->WriteU16(x)
 #define SEND_S16(x) HOST->WriteS16(x)
 #define SEND_U32(x) HOST->WriteU32(x)
@@ -59,6 +71,7 @@ struct HostStream {
 extern "C" void fn_4_EFD3C(void* stream, void* data, u32 size, int, int);
 #else
 #define SEND_ID(x) SBC_80018A94(SBD_4ACB8, (s16)(x))
+#define SEND_S8(x) SBC_80018A64((void*)SBD_4ACB8, x)
 #define SEND_S16(x) SBC_80018A94(SBD_4ACB8, x)
 #define SEND_U32(x) SBC_80018ACC(SBD_4ACB8, x)
 #define SEND_DATA(p, n) SBC_80018B8C((void*)SBD_4ACB8, p, n)
@@ -101,17 +114,24 @@ struct ScriptObj {
 
 // A request on behalf of a player; mWaiter is the script thread waiting for
 // the reply.
+struct ScriptObject;
+void SetScriptElement(ScriptObject* obj, int index, ScriptValue value);
+
 struct Request {
     SPlayer* mPlayer;
     ScriptObj* mWaiter;
-    u8 unk8[4];
-    int mChoice;       // the asked choice (AskChoice)
-    u8 unk10[0x2C - 0x10];
-    char mText[0x41];  // a text answer
+    ScriptObject* mList;    // filled by ReplyList
+    int mChoice;            // the asked choice (AskChoice); a list for ReplyObjects
+    u8 mCount;
+    u8 unk11;
+    u16 mIds[11];
+    int mResult;
+    char mText[0x41];       // a text answer
 };
 
 extern u8 gNetObjects[];
 extern u8 gItemFlags[];
+extern u8 gIdObjects[];
 extern ScriptValue gScriptNil;
 int ScriptRawOf(void* p);
 extern u8 gSManualMsgSender[]; // an SManualMsgSender (SManualMsgSender.cpp)
@@ -379,7 +399,7 @@ void CancelRequest(Request* r) {
 }
 
 // Resumes the waiting thread with the answer (replaces its top value).
-int Reply(Request* r, ScriptValue* answer) {
+u8 Reply(Request* r, ScriptValue* answer) {
     ScriptObj* t = r->mWaiter;
     if (t == 0) {
         return 0;
@@ -512,4 +532,87 @@ void TextDone(Request* r) {
 void RequestDropped(Request* r) {
     SendPlayerNotice(r, 0x227);
     r->mWaiter = 0;
+}
+
+int Notice148E9C(Request* r, int a, int b, const char* text) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    HostSendEscaped(r->mPlayer);
+    SPlayer* p = r->mPlayer;
+    u32 len = strlen(text) + 1;
+    u16 id = p->mId;
+    if ((u8)SBC_A35EC(0x22F)) {
+        SEND_ID(id);
+        SEND_S16((s16)a);
+        SEND_S16((s16)b);
+        SEND_U32(len);
+        SEND_DATA((void*)text, len);
+        SBC_A3668();
+    }
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return -3;
+}
+
+int Notice148F98(Request* r, int a, int b) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    HostSendEscaped(r->mPlayer);
+    SPlayer* p = r->mPlayer;
+    u16 id = p->mId;
+    if ((u8)SBC_A35EC(0x230)) {
+        SEND_ID(id);
+        SEND_S16((s16)a);
+        SEND_S16((s16)b);
+        SBC_A3668();
+    }
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return -3;
+}
+
+int Notice148A34(Request* r, int v) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    HostSendEscaped(r->mPlayer);
+    SPlayer* p = r->mPlayer;
+    u16 id = p->mId;
+    if ((u8)SBC_A35EC(0x247)) {
+        SEND_ID(id);
+        SEND_S8((s8)v);
+        SBC_A3668();
+    }
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return 0;
+}
+
+// Answers with a result and a list of ids.
+void ReplyList(Request* r, u8 count, u16* ids, int result) {
+    ScriptValue a = Value((result << 2) | 1);
+    if (Reply(r, &a)) {
+        for (int i = 0; i < count; i++) {
+            ScriptValue e = Value((ids[i] << 2) | 1);
+            SetScriptElement(r->mList, i, e);
+        }
+    }
+}
+
+// Answers with a result and objects (kept in the request).
+void ReplyObjects(Request* r, u8 count, u16* ids, int result) {
+    ScriptValue a = Value((result << 2) | 1);
+    if (Reply(r, &a)) {
+        r->mCount = count;
+        r->mResult = result;
+        for (int i = 0; i < count; i++) {
+            r->mIds[i] = ids[i];
+        }
+        for (int j = 0; j < count; j++) {
+            ScriptValue e = Value((*(u16*)((u8*)SBC_8001983C(gIdObjects, ids[j]) + 2) << 2) | 1);
+            SetScriptElement((ScriptObject*)r->mChoice, j, e);
+        }
+    }
 }
