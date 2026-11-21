@@ -25,6 +25,7 @@ struct GodZone;
 class GodCreature;
 class GodSystem; // the owner type of the screens (the handler passes itself)
 
+
 // The god system's screen machine (gActingList; GodStateHandler.cpp has
 // its vtable and destructor).
 class GodStateHandler : public TStateHandler<GodSystem, 200> {

@@ -349,7 +349,7 @@ static void OnCancelDone(int a, int b, void* data) {
         lbl_4_bss_5A158 = lbl_4_rodata_266A0[zone->mMap];
         sys->Change(s);
     } else {
-        GodStateWorldView* s = new (sys) GodStateWorldView;
+        GodState* s = new (sys) GodStateWorldView;
         sys->Change(s);
     }
 }
