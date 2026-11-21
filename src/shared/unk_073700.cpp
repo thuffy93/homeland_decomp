@@ -344,7 +344,9 @@ extern "C" void fn_3_73F64() {
     if (count) {
         f32 inverse[3][4];
         PSMTXInverse(gTFHViewMtx, inverse);
-        Vec3 up(0.0f, 1.0f, 0.0f);
+        struct {
+            f32 x, y, z;
+        } up = {0.0f, 1.0f, 0.0f};
         PSMTXMultVecSR(inverse, &up, sView.mUp);
         GXSetProjection(gTFHProjMtx, gTFHProjection);
         GXGetProjectionv(sView.mProjection);
