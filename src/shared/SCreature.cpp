@@ -2670,13 +2670,7 @@ static inline void FacePoint(SCreature* c, Vec2* to) {
 void SCreature::Face(SCreature* target) {
     if (target) {
         Vec2* to = &target->mPos;
-        if (mPos != *to) {
-            f32 angle;
-            fn_800087E0(&angle, &mPos, to);
-            if (!(mFlags23 & 0x10)) {
-                mFacing = angle;
-            }
-        }
+        FacePoint(this, to);
     }
     if (mActionPending) {
         StartAction();
@@ -2750,17 +2744,7 @@ u8 SwapPlaces(SCreature* a, SCreature* b);
 // Moves to spot, facing the way it went, and tells the clients
 // (placeholder).
 static inline void PlaceAt(SCreature* c, Vec2* spot) {
-    u8 moved = 0;
-    if (c->mPos.x != spot->x || c->mPos.y != spot->y) {
-        moved = 1;
-    }
-    if (moved) {
-        Angle a;
-        fn_800087E0(&a.value, &c->mPos, spot);
-        if (!(c->mFlags23 & 0x10)) {
-            c->mFacing = a.value;
-        }
-    }
+    FacePoint(c, spot);
     c->mPos.x = spot->x;
     c->mPos.y = spot->y;
     c->mActionPending = 1;
@@ -2821,11 +2805,11 @@ u8 StepAside(SCreature* c, SCreature* other, f32* angle) {
         PlaceAt(c, &best);
         return 1;
     }
-    u8 otherLinked = 0;
+    linked = 0;
     if (other->V74() || other->V78()) {
-        otherLinked = 1;
+        linked = 1;
     }
-    if (!otherLinked && SwapPlaces(c, other)) {
+    if (!linked && SwapPlaces(c, other)) {
         return 1;
     }
     if (FindFreePos(c->Base(), &spot, 1, c->V84(), &c->mPos, angle, 4, 0, 6.0f, 0.17453294f, 0xFFFF)
