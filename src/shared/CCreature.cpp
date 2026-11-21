@@ -341,11 +341,11 @@ extern "C" int fn_3_1F9BC(CCreature* c) {
 
 // The experience set: the level follows (shown after frames + 3).
 extern "C" void fn_3_1F9F8(CCreature* c, int exp, s16 frames) {
-    s16 later = frames + 3;
     int old = c->mExp;
     c->mExp = exp;
     PF(c, s16, 0x344) = frames;
     u8 level = c->mLevel;
+    s16 later = frames + 3;
     u8 now = fn_3_85DF4(c, level, old, c->mExp);
     if (now != c->mLevel) {
         fn_3_1FAE8(c, now - c->mLevel, later);
@@ -1114,8 +1114,8 @@ f32 CCreature::GroundY() {
         Vec3 p;
         fn_80008E84(&p, &mPos);
         int out = 0;
-        y = fn_3_14048(field, &p, (s16*)&mPos34, &out);
-        if (*(s16*)&mPos34 == -1) {
+        y = fn_3_14048(field, &p, mCells, &out);
+        if (mCells[0] == -1) {
             y = -1.0f;
         }
     }
@@ -1132,7 +1132,7 @@ extern "C" f32 fn_3_21258(CCreature* c) {
         int out = 0;
         s16 cells[4];
         for (int i = 0; i < 4; i++) {
-            cells[i] = ((s16*)&c->mPos34)[i];
+            cells[i] = c->mCells[i];
         }
         y = fn_3_14048(field, &p, cells, &out);
         if (cells[0] == -1) {
@@ -3788,18 +3788,25 @@ extern "C" void fn_3_27624(CCreature* c, const u8* msg) {
 }
 
 // A whole chain lets go, each member facing its way.
-extern "C" void fn_3_27720(CCreature* c, const u8* msg) {
-    u32 count = *(const u32*)(msg + 4);
+struct ChainFacingMsg {
+    u8 unk0[2];
+    u8 mShow;
+    u8 unk3;
+    u32 mCount;
+    f32 mFacings[1];
+};
+extern "C" void fn_3_27720(CCreature* c, const ChainFacingMsg* msg) {
+    u32 count = msg->mCount;
     CCreature* m = c;
     for (u32 i = 0; m && i < count; i++) {
         CCreature* next = fn_3_22EC0(m, 1);
         fn_3_23068(m, m->V74(), m->V78());
         if (!(m->mFlags23 & 0x10)) {
-            m->mFacing = ((const f32*)(msg + 8))[i];
+            m->mFacing = msg->mFacings[i];
         }
         m = next;
     }
-    if (msg[2]) {
+    if (msg->mShow) {
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_269B8); }
         fn_8002A3F8(0x69, c->GetPosition(), 100, 0, 1);
     }
@@ -3879,7 +3886,9 @@ extern const char* const lbl_3_rodata_26B58; // (placeholder)
 
 // A new level (the local player is told when it rises).
 extern "C" void fn_3_27B1C(CCreature* c, const u8* msg) {
-    s8 old = c->m20;
+    // (A volatile read reproduces the original's load order; the original
+    // source likely read it some other way.)
+    int old = (s8)*(volatile s8*)&c->m20;
     c->V0C(((const s8*)msg)[2]);
     fn_3_1F928(c, *(const s16*)(msg + 4), 0);
     fn_3_1F99C(c, *(const s16*)(msg + 6), 0);

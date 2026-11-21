@@ -334,7 +334,7 @@ u8 CPlayer::V58(Camera* camera, const Vec2* to) {
     if (camera->GetField() && V5C()) {
         Vec3 at;
         fn_80008E84(&at, to);
-        if (!fn_3_139D4(camera->GetField(), radius, &at, &mPos34, 0x20)) {
+        if (!fn_3_139D4(camera->GetField(), radius, &at, mCells, 0x20)) {
             return 0;
         }
     }

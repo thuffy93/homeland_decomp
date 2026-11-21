@@ -595,7 +595,7 @@ public:
     /* 0x026 */ u8 unk26[2];
     /* 0x028 */ Vec2 mPos;
     /* 0x030 */ f32 m30; // set by the constructor (placeholder)
-    /* 0x034 */ Vec2 mPos34; // placeholder
+    /* 0x034 */ s16 mCells[4]; // the field cells it stands in (-1: none)
     /* 0x03C */ s16 mWarpCount; // non-zero while warping (placeholder)
     /* 0x03E */ s16 m3E; // placeholder
     /* 0x040 */ u8 mBlockLevel; // set by MotionStateCCFeatBlock (1-6)
