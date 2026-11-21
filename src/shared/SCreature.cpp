@@ -71,6 +71,9 @@ public:
     s8& m14() { return *(s8*)((u8*)this + 0x14); }
     u8& m58() { return *(u8*)((u8*)this + 0x58); }
     u16 GiftObj() { return *(u16*)((u8*)this + 0x5A); }
+    u16& GiftObjRef() { return *(u16*)((u8*)this + 0x5A); }
+    int& mArg5C() { return *(int*)((u8*)this + 0x5C); }
+    void SetPlayer(SAccountPlayer* player);
     u8 GiveGift(SCreature* receiver);
 };
 
@@ -392,24 +395,76 @@ void MonsterUnveil(SMonster* m, s16 time);                      // alone 0xC7AE8
 
 // Free functions defined below.
 void CreatureStopMove(SCreature* creature);
+
+void GiftStop(SCreature* owner);
+
+SItem* PlayerEquipped(SAccountPlayer* player, int i);
+
+void CreatureEventBegin(SCreature* creature, int a);
+
+void NoWarpDone(SCreature* creature);
+
+void SlideMoved(SCreature* creature);
+
+f32 SlideStep(SCreature* creature, f32 distance);
+
+StateSCreatureEvent* CreatureEvent(SCreature* creature);
+
+u8 SameSideCb(SCreature* a, SCreature* b);
+
+int OtherSideCb(SCreature* a, SCreature* b);
+
+u8 FriendCb(SCreature* a, SCreature* b);
+
+void EndTechnique(SCreature* creature);
+
+int AgilityDelay(SCreature* creature);
+
+u8 CreatureCallB0504(CCreature* c, int i, void* p);
+
+int CreatureEventId(SCreature* creature);
+
+char* SpellSlot(SCreature* creature, int id);
+
+int DrainPlayers(SCreature* creature, u8 drain, u8 quiet);
+
+void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
+
+void CreatureEventEnd(SCreature* creature);
+
+// The move buffer not in use.
+static inline u8* FreeMoveBuf(SCreature* c) {
+    u8* a = c->mMoveBufA;
+    if ((u8*)c->mMove != a) {
+        return a;
+    }
+    return c->mMoveBufB;
+}
+
+// ---- batch 14 ----
+
+void SetFocus(SCreature* creature, u8 on); // alone 0x208F4 (Creature_2.cpp; placeholder)
+
+// Free functions defined below.
+int DrainPlayers(SCreature* creature, u8 drain, u8 quiet);
+void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
 void GiftStop(SCreature* owner);
 SItem* PlayerEquipped(SAccountPlayer* player, int i);
+char* SpellSlot(SCreature* creature, int id);
+void EndTechnique(SCreature* creature);
 void CreatureEventBegin(SCreature* creature, int a);
 void NoWarpDone(SCreature* creature);
 void SlideMoved(SCreature* creature);
 f32 SlideStep(SCreature* creature, f32 distance);
+void CreatureStopMove(SCreature* creature);
+void CreatureEventEnd(SCreature* creature);
+int AgilityDelay(SCreature* creature);
+u8 CreatureCallB0504(CCreature* c, int i, void* p);
 StateSCreatureEvent* CreatureEvent(SCreature* creature);
+int CreatureEventId(SCreature* creature);
 u8 SameSideCb(SCreature* a, SCreature* b);
 int OtherSideCb(SCreature* a, SCreature* b);
 u8 FriendCb(SCreature* a, SCreature* b);
-void EndTechnique(SCreature* creature);
-int AgilityDelay(SCreature* creature);
-u8 CreatureCallB0504(CCreature* c, int i, void* p);
-int CreatureEventId(SCreature* creature);
-char* SpellSlot(SCreature* creature, int id);
-int DrainPlayers(SCreature* creature, u8 drain, u8 quiet);
-void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
-void CreatureEventEnd(SCreature* creature);
 
 SCreature::SCreature(int type, int a) : SCreatureBase(type, a), mParams(this), mEventLink(this) {
     mId = fn_800197F8(&gNetObjects, this);
@@ -1459,6 +1514,11 @@ void SCreature::OnTechniqueTarget(SCreature* target) {
     }
 }
 
+// Within reach of another creature (placeholder).
+u8 SCreature::InReach(SCreature* other) {
+    return ReachDistance(Base(), other->Base()) <= 18.0f;
+}
+
 void SCreature::CollectTargetedAllies(s8* count, SCreature** out) {
     *count = 0;
     SCreatureIdList* list = &mTargeted;
@@ -1839,15 +1899,6 @@ void CreatureStopMove(SCreature* creature) {
     memcpy(creature->mMoveSaved, creature->mMove, 0x60);
 }
 
-// The move buffer not in use.
-static inline u8* FreeMoveBuf(SCreature* c) {
-    u8* a = c->mMoveBufA;
-    if ((u8*)c->mMove != a) {
-        return a;
-    }
-    return c->mMoveBufB;
-}
-
 void CreatureEventEnd(SCreature* creature) {
     u8* buf = FreeMoveBuf(creature);
     memcpy(buf, creature->mMoveSaved, 0x60);
@@ -1907,6 +1958,16 @@ void SCreature::SetFlag23(void) {
     if (BeginHostMsg(0x1D5)) {
         HostWriteU16(id);
         HostWriteS8(1);
+        EndHostMsg();
+    }
+}
+
+void SCreature::SetFlag21x40() {
+    unk21 |= 0x40;
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1CE)) {
+        HostWriteU16(id);
         EndHostMsg();
     }
 }
@@ -1982,6 +2043,9 @@ u8 SCreature::AnySlotElapsedFor(SCreature* other) {
         }
     }
     return 0;
+}
+
+void SCreature::UpdateB062C() {
 }
 
 void SCreature::SetSlot(int i, int extra) {
@@ -2083,10 +2147,34 @@ void SCreature::PlayerName(char* out) {
 #endif
 }
 
-void SCreature::V14C() {
+void SCreature::SetFocused(u8 on, u8 b) {
+    SetFocus(this, on);
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1AF)) {
+        HostWriteU16(id);
+        HostWriteS8(on);
+        HostWriteS8(b);
+        EndHostMsg();
+    }
+}
+
+void SCreature::V148() {
     if (ActionId(this) == 2) {
         Escape();
     }
+}
+
+void SCreature::V14C() {
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1DE)) {
+        HostWriteU16(id);
+        HostWriteS8(0);
+        EndHostMsg();
+    }
+    mEventLink.Reset();
+    V148();
 }
 
 void SCreature::EventOpenQueue() {
@@ -2094,6 +2182,29 @@ void SCreature::EventOpenQueue() {
         HANG();
     }
     CreatureEvent(this)->OpenQueue();
+}
+
+void SCreature::EventSetPlayer(int unused, SCreature* player) {
+    if (ActionId(this) != 2) {
+        HANG();
+    }
+    if (ActionId(player) != 2) {
+        HANG();
+    }
+    CreatureEvent(this)->SetPlayer((SAccountPlayer*)player);
+}
+
+u8 SCreature::StartGiftEvent(void* thread, u16 obj, int arg) {
+    if (mType != 0x8011) {
+        HANG();
+    }
+    if (V144(thread, 10)) {
+        StateSCreatureEvent* e = CreatureEvent(this);
+        e->GiftObjRef() = obj;
+        e->mArg5C() = arg;
+        return 1;
+    }
+    return 0;
 }
 
 void SCreature::EventSetFlag14() {

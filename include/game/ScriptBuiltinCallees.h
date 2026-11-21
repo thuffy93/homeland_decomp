@@ -440,8 +440,8 @@ int SetFlag23__9SCreatureFv(void*);
 #define SBC_AFC80 SetFlag23__9SCreatureFv
 int fn_4_20A00(int, int);
 #define SBC_AFCFC fn_4_20A00
-int fn_4_20AB8(int);
-#define SBC_AFD9C fn_4_20AB8
+int SetFlag21x40__9SCreatureFv(int);
+#define SBC_AFD9C SetFlag21x40__9SCreatureFv
 int fn_4_20B2C(int, u8);
 #define SBC_AFE04 fn_4_20B2C
 int fn_4_20BE4(int, u8);
@@ -468,12 +468,12 @@ int SetPending2__9SCreatureFPCc(int, int);
 #define SBC_B1028 SetPending2__9SCreatureFPCc
 int Run2__9SCreatureFPSc(void*, s8*);
 #define SBC_B10AC Run2__9SCreatureFPSc
-int fn_4_22354(int, u8, u8);
-#define SBC_B1478 fn_4_22354
+int SetFocused__9SCreatureFUcUc(int, u8, u8);
+#define SBC_B1478 SetFocused__9SCreatureFUcUc
 int EventOpenQueue__9SCreatureFv(int);
 #define SBC_B1908 EventOpenQueue__9SCreatureFv
-int fn_4_22B1C(int, int, int);
-#define SBC_B1BA4 fn_4_22B1C
+int EventSetPlayer__9SCreatureFiP9SCreature(int, int, int);
+#define SBC_B1BA4 EventSetPlayer__9SCreatureFiP9SCreature
 int EventSetFlag14__9SCreatureFv(void*);
 #define SBC_B1CC8 EventSetFlag14__9SCreatureFv
 int CallMethod__9SCreatureFPCcii(void*, s8*, int, int);
@@ -3389,8 +3389,8 @@ int SetFlag23__9SCreatureFv(void*);
 #define SBC_AFC80 SetFlag23__9SCreatureFv
 int fn_2_AFCFC(int, int);
 #define SBC_AFCFC fn_2_AFCFC
-int fn_2_AFD9C(int);
-#define SBC_AFD9C fn_2_AFD9C
+int SetFlag21x40__9SCreatureFv(int);
+#define SBC_AFD9C SetFlag21x40__9SCreatureFv
 int fn_2_AFE04(int, u8);
 #define SBC_AFE04 fn_2_AFE04
 int fn_2_AFEA4(int, u8);
@@ -3417,12 +3417,12 @@ int SetPending2__9SCreatureFPCc(int, int);
 #define SBC_B1028 SetPending2__9SCreatureFPCc
 int Run2__9SCreatureFPSc(void*, s8*);
 #define SBC_B10AC Run2__9SCreatureFPSc
-int fn_2_B1478(int, u8, u8);
-#define SBC_B1478 fn_2_B1478
+int SetFocused__9SCreatureFUcUc(int, u8, u8);
+#define SBC_B1478 SetFocused__9SCreatureFUcUc
 int EventOpenQueue__9SCreatureFv(int);
 #define SBC_B1908 EventOpenQueue__9SCreatureFv
-int fn_2_B1BA4(int, int, int);
-#define SBC_B1BA4 fn_2_B1BA4
+int EventSetPlayer__9SCreatureFiP9SCreature(int, int, int);
+#define SBC_B1BA4 EventSetPlayer__9SCreatureFiP9SCreature
 int EventSetFlag14__9SCreatureFv(void*);
 #define SBC_B1CC8 EventSetFlag14__9SCreatureFv
 int CallMethod__9SCreatureFPCcii(void*, s8*, int, int);

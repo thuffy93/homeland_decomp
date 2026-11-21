@@ -552,6 +552,13 @@ public:
     int WouldReceive(SCreature* by, int technique, Phenomenon* p, int flag); // fn_2_B2438
     void AddExp(int exp);                     // fn_2_AF870
     // SCreature.cpp (placeholders).
+    // Batch 14.
+    u8 InReach(SCreature* other);             // fn_2_ACD94: reach distance <= 18
+    void UpdateB062C();                       // fn_2_B062C (empty)
+    void SetFlag21x40();                      // fn_2_AFD9C (message 0x1CE)
+    void SetFocused(u8 on, u8 b);             // fn_2_B1478 (message 0x1AF)
+    void EventSetPlayer(int unused, SCreature* player); // fn_2_B1BA4
+    u8 StartGiftEvent(void* thread, u16 obj, int arg);   // fn_2_B1C48
     SCreature(int type, int a);               // alone fn_2_A7E10
     // unk_0C8F48.cpp: the state handlers' buffers (placeholders).
     void InitActionStates();                  // fn_2_C9CFC
@@ -575,7 +582,6 @@ public:
     void ClearZoneJump();
     void ResetTrail();
     void LockFacing(f32* angle);
-    void EnterZone(SZone* zone, const Vec2& pos);
     void ClearZone();
     void ClearSlot(int i);
     void ClearM474();
@@ -760,9 +766,15 @@ public:
     virtual void VA0();
     virtual u16 LinkId(int a); // slot 0xA4: the ID of a linked creature (placeholder)
     virtual void VA8();
-    virtual u8 VAC(int* reason); // slot 0xAC (placeholder)
+    virtual u8 VAC(int* reason) { // slot 0xAC (placeholder)
+        *reason = 0;
+        return 0;
+    }
     virtual void VB0();
-    virtual void Act(u16 target, int* kind); // slot 0xB4 (placeholder)
+    virtual void Act(u16 target, int* kind) { // slot 0xB4 (placeholder)
+        Behave();
+        Escape();
+    }
     virtual void VB8();
     virtual void ActFailed(u16 target);     // slot 0xBC (placeholder)
     virtual void OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show); // slot 0xC0 (placeholder)
@@ -800,7 +812,7 @@ public:
     virtual void V134(SCreature* helper); // slot 0x134: an ally helps (placeholder)
     // Before a technique of this creature is applied to target (placeholder).
     virtual void OnTechniqueTarget(SCreature* target); // slot 0x138
-    virtual void V13C();
+    virtual void EnterZone(SZone* zone, const Vec2& pos); // slot 0x13C
     virtual void V140();
     virtual u8 V144(void* thread, int a); // slot 0x144: a script started (placeholder)
     virtual void V148(); // slot 0x148: an event ended (placeholder)
