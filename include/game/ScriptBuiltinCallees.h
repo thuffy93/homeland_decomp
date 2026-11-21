@@ -275,9 +275,9 @@ extern int gWorldId;
 #endif
 #define SBD_57BA4 gWorldId
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_53890;
+extern int VEC3_ZERO;
 #endif
-#define SBD_58020 lbl_4_bss_53890
+#define SBD_58020 VEC3_ZERO
 #ifdef SBD_DECLARE
 extern int lbl_4_bss_599F8;
 #endif
@@ -968,16 +968,6 @@ int HoldListMap__FP7List10C(void*);
 #define SBC_10BA0C HoldListMap__FP7List10C
 int Init__12PoolEntry10CFPvPvUsfPCfPCf(void*, void*, void*, s16, f32, f32*, f32*);
 #define SBC_10C160 Init__12PoolEntry10CFPvPvUsfPCfPCf
-int fn_4_63350(int*, int);
-#define SBC_10C27C fn_4_63350
-int fn_4_63380(void*);
-#define SBC_10C2AC fn_4_63380
-int Host10C2EC__FPv(void*);
-#define SBC_10C2EC Host10C2EC__FPv
-void* fn_4_633EC(int*, void*);
-#define SBC_10C318 fn_4_633EC
-u8 fn_4_63484(void*, s16);
-#define SBC_10C3B0 fn_4_63484
 void* __dt__7List10CFv(void*, s16);
 #define SBC_10C604 __dt__7List10CFv
 void* UseA__7List10CFv(void*);
@@ -3442,9 +3432,9 @@ extern int gWorldId;
 #endif
 #define SBD_57BA4 gWorldId
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_58020;
+extern int VEC3_ZERO;
 #endif
-#define SBD_58020 lbl_2_bss_58020
+#define SBD_58020 VEC3_ZERO
 #ifdef SBD_DECLARE
 extern int lbl_2_bss_59130;
 #endif
@@ -4135,16 +4125,6 @@ int HoldListMap__FP7List10C(void*);
 #define SBC_10BA0C HoldListMap__FP7List10C
 int Init__12PoolEntry10CFPvPvUsfPCfPCf(void*, void*, void*, s16, f32, f32*, f32*);
 #define SBC_10C160 Init__12PoolEntry10CFPvPvUsfPCfPCf
-int fn_2_10C27C(int*, int);
-#define SBC_10C27C fn_2_10C27C
-int fn_2_10C2AC(void*);
-#define SBC_10C2AC fn_2_10C2AC
-int Host10C2EC__FPv(void*);
-#define SBC_10C2EC Host10C2EC__FPv
-void* fn_2_10C318(int*, void*);
-#define SBC_10C318 fn_2_10C318
-u8 fn_2_10C3B0(void*, s16);
-#define SBC_10C3B0 fn_2_10C3B0
 void* __dt__7List10CFv(void*, s16);
 #define SBC_10C604 __dt__7List10CFv
 void* UseA__7List10CFv(void*);

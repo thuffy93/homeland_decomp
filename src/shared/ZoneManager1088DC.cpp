@@ -472,7 +472,7 @@ static SZoneCollectInfoArray sMoves;
 
 void ZoneManagerSetup() {
     sNodePool.Setup();
-    SBC_10C2AC(&sListPool);
+    sListPool.Setup();
     sMoves.Setup();
     sList = 0;
     sListFlag = 0;
@@ -481,7 +481,7 @@ void ZoneManagerSetup() {
 
 void ZoneManagerRelease() {
     sNodePool.Release();
-    SBC_10C2EC(&sListPool);
+    sListPool.Release();
 }
 
 void* ListPoolOf() {
@@ -513,10 +513,7 @@ u8 CanStartList(int id, s16 value) {
     if (ZoneFlag(id)) {
         return 0;
     }
-    PoolIter12 it;
-    PoolIter12 begin;
-    SBC_10C27C((int*)&begin, (int)&sListPool);
-    it = begin;
+    TCellIter it = sListPool.Begin();
     for (; !it.IsEnd(); it.Next()) {
         List10C* list = (List10C*)it.Get();
         if (id == list->mB && list->m1C != 0 && value != list->m2C) {
@@ -553,7 +550,7 @@ void StartList(SZone* zone, int obj, int kind, int d, s16 value, s16 g) {
     } else {
         map = -1;
     }
-    u8 fresh = SBC_10C3B0(&sListPool, value) == 0;
+    u8 fresh = sListPool.HasValue(value) == 0;
     sList = new List10C((void*)map, (void*)obj, (void*)kind, d, fresh, value, g, ok);
 }
 
@@ -659,7 +656,7 @@ int ZoneOf(SCreature* c) {
     if (map != -1) {
         return map;
     }
-    List10C* list = (List10C*)SBC_10C318((int*)&sListPool, c);
+    List10C* list = (List10C*)sListPool.Find(c);
     if (list != 0) {
         return list->mB;
     }
@@ -1139,10 +1136,7 @@ void ListState2(List10C* list) {
         return;
     }
     if (list->m1C != 0) {
-        PoolIter12 it;
-        PoolIter12 begin;
-        SBC_10C27C((int*)&begin, (int)&sListPool);
-        it = begin;
+        TCellIter it = sListPool.Begin();
         for (; !it.IsEnd(); it.Next()) {
             List10C* other = (List10C*)it.Get();
             if (other != list && other->m2C != list->m2C && other->mB == list->mB) {

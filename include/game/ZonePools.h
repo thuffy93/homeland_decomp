@@ -32,9 +32,22 @@ struct SZonePassengerArray {
     TCellArray<SZonePassenger> mCells;
 };
 
-// The object lists.
+// A walk over a pool's cells (a word more than CellArray::Iterator).
+struct TCellIter : public CellArray::Iterator {
+    TCellIter(CellArray* array) : CellArray::Iterator(array) {}
+
+    u32 unk8;
+};
+
+// The object lists (Host10C27C.cpp has the members).
 struct SZonePassengerGroupArray {
     ~SZonePassengerGroupArray();
+
+    TCellIter Begin();
+    void Setup();
+    void Release();
+    SZonePassengerGroup* Find(void* object);
+    u8 HasValue(s16 value);
 
     TCellArray<SZonePassengerGroup> mCells;
 };
