@@ -101,8 +101,6 @@ static const u32 sUnkTable[502] = {
 #define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
 
 extern "C" {
-void fn_3_3A1F4(CCondition* r, int condition);
-void fn_3_3A23C(CCondition* r, int kind);
 extern u8 lbl_3_data_1B2B0[];  // Creature's vtable (Creature.cpp)
 void fn_3_85308(CCreature* c, int type, int a, int b, const f32* facing); // Creature's init
 void* memcpy(void* dst, const void* src, u32 n);
@@ -649,7 +647,7 @@ extern "C" void fn_3_243FC(CCreature* c, int a, int frame);
 
 // An element taken on (shown from the frame); fire and ice stop a burning one.
 extern "C" void fn_3_20310(CCreature* c, int element, int frame) {
-    fn_3_3A1F4(&c->mCondition, element);
+    c->mCondition.Add(element);
     PF(c, s16, 0x33C) = frame;
     if ((element == 4 || element == 3) && (s8)c->unk4A) {
         fn_3_243FC(c, 0, frame);
@@ -657,7 +655,7 @@ extern "C" void fn_3_20310(CCreature* c, int element, int frame) {
 }
 
 void CCreature::ShowFieldReflect(int kind, int frame) {
-    fn_3_3A23C(&mCondition, kind);
+    mCondition.Drop(kind);
     CF(s16, 0x33C) = frame;
 }
 
@@ -2470,13 +2468,12 @@ extern "C" void fn_3_24114(CCreature* c, int a, int amount, s16 hp, s16 frames) 
     }
 }
 
-extern "C" void fn_3_3A274(CCondition* reaction); // resets (placeholder)
 
 // Dies.
 void CCreature::VA8() {
     mHp = 0;
     mActive49 = 1;
-    fn_3_3A274(&mCondition);
+    mCondition.DropAll();
 }
 
 // Revives.
@@ -2484,7 +2481,7 @@ void CCreature::VAC(s16 hp, s16 power) {
     mActive49 = 0;
     mHp = hp;
     mPower = power;
-    fn_3_3A274(&mCondition);
+    mCondition.DropAll();
     MotionStateCCreature* state = mMotions.Current();
     if (state && state->GetId() == 0x6B) {
         ChangeMotion(0);
@@ -3567,7 +3564,7 @@ static inline void CheckLevelKind(u32 kind) {
 extern "C" void fn_3_26F58(CCreature* c, const u8* msg) {
     CheckLevelKind(msg[2]);
     CCondition* reaction = &c->mCondition;
-    fn_3_3A1F4(reaction, msg[2]);
+    reaction->Add(msg[2]);
     u8 kind = msg[2];
     s8 level = msg[3];
     CheckLevelKind(kind);
@@ -3575,16 +3572,15 @@ extern "C" void fn_3_26F58(CCreature* c, const u8* msg) {
     reaction->Play(kind, ((const s8*)msg)[4]);
 }
 
-extern "C" void fn_3_3A5DC(CCondition* r, int kind);
 
 extern "C" void fn_3_26FE4(CCreature* c, const u8* msg) {
     CCondition* reaction = &c->mCondition;
-    fn_3_3A23C(reaction, msg[2]);
-    fn_3_3A5DC(reaction, msg[2]);
+    reaction->Drop(msg[2]);
+    reaction->PlayEnd(msg[2]);
 }
 
 extern "C" void fn_3_27030(CCreature* c) {
-    fn_3_3A274(&c->mCondition);
+    c->mCondition.DropAll();
 }
 
 extern "C" void fn_8001B56C(int n, char* out); // formats a count

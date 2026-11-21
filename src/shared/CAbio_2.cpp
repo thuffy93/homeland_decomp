@@ -957,7 +957,6 @@ extern "C" {
 // The condition a kind adds, its effect, and its info (two bytes: the
 // condition's value and the effect's argument). Later in this unit.
 void fn_3_10AB8(ActionTarget* t, int kind, int* condition, int* effect, const u8** info);
-void fn_3_3A1F4(CCondition* r, int condition); // adds a condition (placeholder)
 }
 f32 NormalizeAngle(f32 angle);
 
@@ -989,7 +988,7 @@ extern "C" void fn_3_F3D8(ActionTarget* t, CCreature* actor, int frame, const Ac
     e.unk18 = (s8)info[1];
     target->StartEffect(&e);
     CCondition* r = &target->mCondition;
-    fn_3_3A1F4(r, condition);
+    r->Add(condition);
     SetConditionValue(r, condition, info[0]);
 }
 
@@ -1022,7 +1021,7 @@ extern "C" void fn_3_F50C(ActionTarget* t, CCreature* actor, int frame, const Ac
         e.unk14 = condition;
         e.unk18 = TD(t, s8, 0xB + i);
         target->StartEffect(&e);
-        fn_3_3A1F4(r, condition);
+        r->Add(condition);
         SetConditionValue(r, condition, TD(t, u8, 0x8 + i));
     }
 }
@@ -1295,16 +1294,16 @@ extern "C" void fn_3_FD98(ActionTarget* t, CCreature* actor, int frame, const Ac
     case 0x39:
     case 0x3A:
     case 0x3B:
-        fn_3_3A1F4(&actor->mCondition, 0x10);
+        actor->mCondition.Add(0x10);
         break;
     case 0x3C:
     case 0x3E:
-        fn_3_3A1F4(&actor->mCondition, 0x12);
+        actor->mCondition.Add(0x12);
         break;
     case 0x37:
     case 0x38:
     case 0x3D:
-        fn_3_3A1F4(&actor->mCondition, 0x11);
+        actor->mCondition.Add(0x11);
         break;
     }
 }
@@ -1320,7 +1319,6 @@ extern const int lbl_3_rodata_26C78;
 extern const int lbl_3_rodata_26CB8;
 extern const char* const lbl_3_rodata_26BBC;
 extern const char* const lbl_3_rodata_26BC0;
-extern "C" void fn_3_3A23C(CCondition* r, int element); // (placeholder)
 
 // A flag and a value (unk_00C2A0).
 struct FlagAndValue {
@@ -1336,7 +1334,7 @@ struct FlagAndValue {
 // Kind 0x32: the actor's element changes.
 extern "C" void fn_3_FE80(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     if ((int)((u8*)actor->GetStatus())[0xC] != 0x21) {
-        fn_3_3A23C(&actor->mCondition, ((u8*)actor->GetStatus())[0xC]);
+        actor->mCondition.Drop(((u8*)actor->GetStatus())[0xC]);
     }
     fn_3_20310(actor, TD(t, u8, 0x8), frame);
 }
@@ -1459,7 +1457,6 @@ extern const int lbl_3_rodata_2695C;
 extern const char* const gMsgFieldReflectEnd;
 extern "C" {
 int fn_3_3A794(u8 condition, const ActionParam* param);     // (placeholder)
-int fn_3_3A8D4(CCondition* r, u8 condition);          // (placeholder)
 void fn_3_108B0(ActionTarget* t, CCreature* actor, int frame, int b);
 }
 
@@ -1564,7 +1561,7 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
             break;
         case 2:
             e.mId = 0x64;
-            e.unk8 = fn_3_3A8D4(&target->mCondition, TD(t, u8, 0x8));
+            e.unk8 = (int)target->mCondition.SlotText(TD(t, u8, 0x8));
             target->StartEffect(&e);
             break;
         }

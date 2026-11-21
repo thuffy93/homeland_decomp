@@ -13,7 +13,6 @@
 #define fn_3_19EE4 fn_2_35DDC
 #define fn_3_1A3FC fn_2_35F04
 #define fn_3_20AD4 fn_2_3C588
-#define fn_3_3A1F4 fn_2_554E4
 #define lbl_3_bss_2E50 lbl_2_bss_9B38
 #define lbl_3_data_7250 lbl_2_data_D8A0
 #define lbl_3_rodata_230F0 lbl_2_rodata_36BB0

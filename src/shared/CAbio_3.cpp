@@ -26,7 +26,6 @@ public:
 };
 
 extern "C" {
-void fn_3_3A1F4(CCondition* r, int condition);
 void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
 void fn_8001B56C(int n, char* out); // formats a count
 int sprintf(char* buf, const char* format, ...);
@@ -68,7 +67,7 @@ CAbio::CAbio(int id, int a, int b, int c, int d, int flags) : CCreature(id, 0x40
         mFlash = 0;
         mCharges = f & 0xF;
         if (f & 0x4000) {
-            fn_3_3A1F4(&mCondition, 5);
+            mCondition.Add(5);
         }
     }
     m30 = 1.0f;

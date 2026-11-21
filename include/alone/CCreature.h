@@ -179,10 +179,6 @@
 #define fn_3_29200 fn_2_449F8
 #define fn_3_37E70 fn_2_531C0
 #define fn_3_37FF4 fn_2_53344
-#define fn_3_3A1F4 fn_2_554E4
-#define fn_3_3A23C fn_2_5552C
-#define fn_3_3A274 fn_2_55564
-#define fn_3_3A5DC fn_2_558CC
 #define fn_3_3D50C fn_2_587FC
 #define fn_3_3D6B0 fn_2_589A0
 #define fn_3_3D8C0 fn_2_58BB0

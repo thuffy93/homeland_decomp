@@ -19,10 +19,7 @@
 #define fn_3_2CF58 fn_2_48628
 #define fn_3_33318 fn_2_4E5C4
 #define fn_3_33654 fn_2_4E9AC
-#define fn_3_3A1F4 fn_2_554E4
-#define fn_3_3A23C fn_2_5552C
 #define fn_3_3A794 fn_2_55A84
-#define fn_3_3A8D4 fn_2_55BC4
 #define fn_3_DB18 fn_2_DD58
 #define fn_3_DC14 fn_2_DE54
 #define fn_3_DEDC fn_2_E11C

@@ -57,7 +57,12 @@ public:
 class CCondition : public Condition {
 public:
     CCondition(class CCreature* owner); // fn_3_3A19C
-    void Play(int id, int flag);         // fn_3_3A2D0 (placeholder)
+    void Add(int id);                    // fn_3_3A1F4
+    void Drop(int id);                   // fn_3_3A23C
+    void DropAll();                      // fn_3_3A274
+    void Play(int id, int amount);       // fn_3_3A2D0: the text when one starts
+    void PlayEnd(int id);                // fn_3_3A5DC: the text when one ends
+    const char* SlotText(int id);        // fn_3_3A8D4: the name of the one in id's slot (0: none)
 
     virtual void OnAdd(int id);    // fn_3_3A9FC
     virtual void OnRemove(int id); // fn_3_3AA34
