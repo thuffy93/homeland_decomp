@@ -345,8 +345,9 @@ void GodDrawMarker(int kind, const ScreenPos* pos, u32 level, u8 picked, u8 fade
     }
 }
 
-// The map's creature at pos (its icon, team badge and undead mark).
-struct GodCreature {
+// The map's creature at pos (its icon, team badge and undead mark). Only
+// these SCreature fields (SCreature.h is not included here).
+struct SCreature {
     u8 unk0[2];
     /* 0x002 */ u16 mKind;
     /* 0x004 */ u16 mFlags;
@@ -362,7 +363,7 @@ struct GodCreature {
     /* 0x492 */ u8 m492;
 };
 
-void GodDrawCreature(GodCreature* c, const ScreenPos* at) {
+void GodDrawCreature(SCreature* c, const ScreenPos* at) {
     f32 kx = 2.0f * lbl_4_bss_69588.mScaleX;
     f32 ky = 2.0f * lbl_4_bss_69588.mScaleY;
     s16 x = kx * (f32)(at->x - lbl_4_bss_695A4.x) / lbl_4_bss_69588.mWidth;

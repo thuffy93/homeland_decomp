@@ -1,0 +1,175 @@
+// A creature on the god view (server): its speech balloon (the server's
+// Balloon, which has no Draw), a map position that follows the creature
+// (at up to its walking speed, or an eighth of the way when far behind),
+// hit testing and drawing on the map. The gActingList creature calls
+// forward to the balloon. Names are placeholders.
+// NONMATCHING: register allocation (Label/Draw/DrawBalloon load the flags
+// into r0, Update's id compare, HitTest's first load is scheduled early).
+#include "types.h"
+static const u32 sRodataHead[2] = {0, 0};
+static const u32 sRodataHead6[2] = {6, 0};
+static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
+#include "game/common.h"
+#include "game/SCreature.h"
+#include "game/GodState.h"
+
+#define HANG() while (true) {}
+
+extern "C" {
+f32 fn_8000874C(const Vec2* from, const Vec2* to);              // the distance
+void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to); // the angle from one point to another
+void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);    // moves pos along an angle
+void fn_4_8724(Balloon* b, SCreature* owner);                   // the server balloon's update
+void fn_4_8FC8(Balloon* b);
+void fn_4_923C(Balloon* b);
+void fn_4_9270(Balloon* b);
+void fn_4_92C4(Balloon* b, s16 a, const void* msg, int c, int d, u8 e);
+void fn_4_93F4(Balloon* b);
+void fn_4_9DB68(Balloon* b, const Vec2* pos, SCreature* owner); // draws a balloon on the map
+}
+void GodDrawCreature(SCreature* c, const ScreenPos* at); // unk_0A4860
+
+// Hidden on the map (the flags at +0x21).
+#define IS_HIDDEN(f) ((((f) >> 4) & 1) || ((f) & 0x20) || ((f) & 0x40))
+
+GodCreature::GodCreature(SCreature* creature) {
+    mCreature = creature;
+    mId = creature->mId;
+    creature->m169 = 0;
+    mPos = mCreature->mPos;
+}
+
+const char* GodCreature::Label() {
+    SCreature* c = mCreature;
+    if ((int)c->unk2 != 0x248) {
+        if (IS_HIDDEN((s8)c->unk21)) {
+            return 0;
+        }
+    }
+    return c->GetName();
+}
+
+u8 GodCreature::HitTest(const ScreenPos* at) {
+    f32 dx = mPos.x - at->x;
+    f32 dy = mPos.y - at->y;
+    if (dx < 5.0f && dx > -5.0f && dy < 2.0f && dy > -9.0f) {
+        return 1;
+    }
+    return 0;
+}
+
+void GodCreature::Draw() {
+    if (IS_HIDDEN((s8)mCreature->unk21)) {
+        return;
+    }
+    ScreenPos at;
+    at.x = mPos.x;
+    at.y = mPos.y;
+    ScreenPos copy = at;
+    GodDrawCreature(mCreature, &copy);
+}
+
+void GodCreature::DrawBalloon() {
+    SCreature* c = mCreature;
+    if ((int)c->unk2 != 0x248) {
+        if (IS_HIDDEN((s8)c->unk21)) {
+            return;
+        }
+    }
+    Vec2 pos;
+    pos.x = mPos.x;
+    pos.y = mPos.y;
+    fn_4_9DB68(&mBalloon, &pos, mCreature);
+}
+
+void GodCreature::V18() {}
+
+u16 GodCreature::GetId() {
+    return mId;
+}
+
+void GodCreature::Update() {
+    if (mId != mCreature->mId) {
+        HANG();
+    }
+    Vec2 to(mCreature->mPos.x, mCreature->mPos.y);
+    f32 x0 = mPos.x;
+    f32 y0 = mPos.y;
+    f32 dist = fn_8000874C(&mPos, &to);
+    if (dist > 8.0f * mCreature->Base()->WalkSpeed(0)) {
+        f32 angle;
+        fn_800087E0(&angle, &mPos, &to);
+        fn_800088D0(&mPos, &angle, dist * 0.125f);
+    } else if (dist > mCreature->Base()->WalkSpeed(0)) {
+        f32 speed = mCreature->Base()->WalkSpeed(0);
+        f32 angle;
+        fn_800087E0(&angle, &mPos, &to);
+        fn_800088D0(&mPos, &angle, speed);
+    } else {
+        mPos.x = to.x;
+        mPos.y = to.y;
+    }
+    mDelta = Vec2(mPos.x - x0, mPos.y - y0);
+    SAccountPlayer* p = AsAccountPlayer(mCreature);
+    if (p != 0) {
+        mBalloon.mWidth = p->m4EC != 0 ? 0x14 : mBalloon.Width();
+    }
+    fn_4_8724(&mBalloon, mCreature);
+}
+
+void GodCreature::Say(const void* msg, int unused) {
+    fn_4_93F4(&mBalloon);
+    mBalloon.Set(msg);
+}
+
+void GodCreature::SetIcons(const u16* ids) {
+    for (int i = 0; ids[i] != 0; i++) {
+        if (ids[i] == 0xFFFF) {
+            mBalloon.ClearIcon();
+        } else {
+            mBalloon.AddIcon(ids[i]);
+        }
+    }
+}
+
+void GodCreature::Balloon8FC8() {
+    fn_4_8FC8(&mBalloon);
+}
+
+void GodCreature::Show(const void* msg, int a, int b) {
+    fn_4_92C4(&mBalloon, (s16)a, msg, 1, 0, (s8)b != 0);
+}
+
+void GodCreature::Open() {
+    mBalloon.unk104 = 1;
+    mBalloon.unk100 = 0;
+    mBalloon.Set("");
+    mBalloon.unk100 = 0;
+}
+
+void GodCreature::Balloon923C() {
+    fn_4_923C(&mBalloon);
+}
+
+void GodCreature::Balloon9270() {
+    fn_4_9270(&mBalloon);
+}
+
+void GodCreature::Balloon93F4() {
+    fn_4_93F4(&mBalloon);
+}
+
+void GodCreature::ClearTimer() {
+    mBalloon.unk100 = 0;
+}
+
+void GodCreature::Close() {
+    mBalloon.Set("");
+    mBalloon.unk104 = 0;
+}
+
+void GodCreature::Clear() {
+    mBalloon.Clear();
+}
+
+GodCreature::~GodCreature() {}

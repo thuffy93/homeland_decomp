@@ -313,8 +313,16 @@ struct EffectParam {
 // keeps a three-line log; a pending message is shown a character at a
 // time. Placeholder names.
 class CCreature;
-// Its data (the original's vtable pointer follows it, at 0x1A0).
-struct BalloonData {
+class Balloon {
+public:
+    Balloon();                  // fn_3_8BC4
+    void Set(const void* message);
+    void SetText(const char* name); // the name (20 bytes)
+    void Clear();
+    void ClearIcon();
+    void AddIcon(u16 id);       // one character
+
+    // Its data (the vtable pointer follows it, at 0x1A0).
     /* 0x000 */ int mWidth; // the line width (CNetPlayer sets its style here)
     /* 0x004 */ f32 mPos[3]; // where it is drawn from
     /* 0x010 */ f32 mHeight; // scales the camera's up vector over mPos
@@ -341,16 +349,6 @@ struct BalloonData {
     /* 0x19A */ s16 m19A;
     /* 0x19C */ u8 mHideName;
     /* 0x19D */ u8 unk19D[3];
-};
-
-class Balloon : public BalloonData {
-public:
-    Balloon();                  // fn_3_8BC4
-    void Set(const void* message);
-    void SetText(const char* name); // the name (20 bytes)
-    void Clear();
-    void ClearIcon();
-    void AddIcon(u16 id);       // one character
 
     virtual void SetLineChar(int line, int i, char c); // fn_3_8D8C
     virtual void SetLine(int line, const char* text);  // fn_3_AA6C
@@ -361,7 +359,9 @@ public:
     virtual char* LogLine(int line);                    // fn_3_99C0
     virtual char* Buffer();                             // fn_3_8CA4
     virtual s16 BufferSize();                           // fn_3_B098: 0x78
-    virtual void Draw(CCreature* owner, int height);    // fn_3_8DA0
+#ifndef MODULE_SERVER
+    virtual void Draw(CCreature* owner, int height);    // fn_3_8DA0 (the server's has no Draw)
+#endif
 
     /* 0x1A0 */ // vtable
 };

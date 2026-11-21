@@ -4,6 +4,8 @@
 #include "types.h"
 #include "game/TState.h"
 #include "game/TStateHandler.h"
+#include "game/common.h"
+#include "game/CCreature.h"
 
 // The god system (server only): the god's view of the world, a state
 // machine over GodState screens (the world map, a dungeon, a zone's detail
@@ -105,7 +107,7 @@ public:
     virtual void GetCursor(ScreenPos* out) = 0;
     virtual void SetCursor(const ScreenPos* pos) = 0;
     virtual int GetId();                   // fn_4_96000
-    virtual void ShowLabel(void* obj, ScreenPos at); // fn_4_993A8 (placeholder)
+    virtual void ShowLabel(const char* text, ScreenPos at); // fn_4_993A8 (placeholder)
     virtual void Cancel();                 // fn_4_9A018
 
     void Tick(); // fn_4_98EB8
@@ -147,21 +149,62 @@ public:
     virtual void Cancel();                 // fn_4_9A4C8
 };
 
-// A creature as the god view keeps it (GodCreature.cpp).
-class GodCreature {
+// Something the god view shows on a map (GodPanel.cpp; its memory is a
+// CellArray, lbl_4_bss_59E88).
+class GodPanel {
 public:
-    /* 0x000 */ u16 mId;
-    u8 unk2[2];
-    /* 0x004 */ // vtable (data members are declared first)
-    virtual void V08(int a);
-    virtual void* Label();
+    /* 0x0 */ u8 unk0[4];
+    /* 0x4 */ // vtable (data members are declared first)
 
-    u8 unk8[0x1AC - 8];
-    /* 0x1AC */ int m1AC;
-    /* 0x1B0 */ f32 mX;
-    /* 0x1B4 */ f32 mY;
-    /* 0x1B8 */ f32 mDX;
-    /* 0x1BC */ f32 mDY;
+    GodPanel();          // fn_4_96F48
+    virtual ~GodPanel(); // fn_4_96F58
+    virtual const char* Label() = 0;                 // its name, or 0
+    virtual u8 HitTest(const ScreenPos* at) = 0;
+    virtual void Draw() = 0;
+    virtual void DrawBalloon();                      // fn_4_97024: nothing
+    virtual void V18() = 0;
+
+    static void* operator new(u32 size); // fn_4_96FA0
+    static void operator delete(void* p); // fn_4_96FCC
+};
+
+// A creature's speech balloon on the god view.
+class GodBalloon : public Balloon {
+public:
+    GodBalloon() {}
+};
+
+// A creature as the god view shows it (GodCreature.cpp): its balloon and a
+// position that follows the creature.
+class GodCreature : public GodPanel {
+public:
+    GodCreature(class SCreature* creature); // fn_4_9710C
+    virtual ~GodCreature();
+    virtual const char* Label();
+    virtual u8 HitTest(const ScreenPos* at);
+    virtual void Draw();
+    virtual void DrawBalloon();
+    virtual void V18();
+
+    u16 GetId();
+    void Update();
+    void Say(const void* msg, int unused);
+    void SetIcons(const u16* ids); // 0xFFFF: a line break (placeholder)
+    void Balloon8FC8();
+    void Show(const void* msg, int a, int b);
+    void Open();
+    void Balloon923C();
+    void Balloon9270();
+    void Balloon93F4();
+    void ClearTimer();
+    void Close();
+    void Clear();
+
+    /* 0x008 */ GodBalloon mBalloon;
+    /* 0x1AC */ class SCreature* mCreature;
+    /* 0x1B0 */ Vec2 mPos;
+    /* 0x1B8 */ Vec2 mDelta; // the last step
+    /* 0x1C0 */ u16 mId;
 };
 
 // A server zone as the god system reads it (SZone; only these fields).

@@ -64,17 +64,6 @@ void fn_8001878C(mpsStream* s, void* data, u32 size);
 void* fn_8001983C(void* objects, u16 id);
 void fn_8000586C(int a, int b);
 GodCreature* fn_4_980C8(u16 id);
-void fn_4_97540(GodCreature* c, int a, int b);
-void fn_4_97588(GodCreature* c, int a);
-void fn_4_975F0(GodCreature* c);
-void fn_4_97614(GodCreature* c, int a, int b, int c2);
-void fn_4_9765C(GodCreature* c);
-void fn_4_976AC(GodCreature* c);
-void fn_4_976D0(GodCreature* c);
-void fn_4_976F4(GodCreature* c);
-void fn_4_97724(GodCreature* c);
-void fn_4_97718(GodCreature* c);
-void fn_4_97764(GodCreature* c);
 void fn_4_99830(GodState* s);
 void fn_4_99890(GodState* s, const char* text); // shows a message
 void fn_4_99498(GodState* s);
@@ -554,7 +543,7 @@ void GodStateHandler::CreatureCall0(int a, int b, u16 id) {
     if (IsDetailOf(id)) {
         GodCreature* c = fn_4_980C8(id);
         if (c != 0) {
-            fn_4_97540(c, a, b);
+            c->Say((const void*)a, b);
         }
     }
 }
@@ -563,7 +552,7 @@ void GodStateHandler::CreatureCall1(int a, u16 id) {
     if (IsDetailOf(id)) {
         GodCreature* c = fn_4_980C8(id);
         if (c != 0) {
-            fn_4_97588(c, a);
+            c->SetIcons((const u16*)a);
         }
     }
 }
@@ -572,7 +561,7 @@ void GodStateHandler::CreatureCall2(u16 id) {
     if (IsDetailOf(id)) {
         GodCreature* c = fn_4_980C8(id);
         if (c != 0) {
-            fn_4_975F0(c);
+            c->Balloon8FC8();
         }
     }
 }
@@ -581,7 +570,7 @@ void GodStateHandler::CreatureCall3(int a, int b, int c2, u16 id) {
     if (IsDetailOf(id)) {
         GodCreature* c = fn_4_980C8(id);
         if (c != 0) {
-            fn_4_97614(c, a, b, c2);
+            c->Show((const void*)a, b, c2);
         }
     }
 }
@@ -590,7 +579,7 @@ void GodStateHandler::CreatureCall4(u16 id) {
     if (IsDetailOf(id)) {
         GodCreature* c = fn_4_980C8(id);
         if (c != 0) {
-            fn_4_9765C(c);
+            c->Open();
         }
     }
 }
@@ -599,7 +588,7 @@ void GodStateHandler::CreatureCall5(u16 id) {
     if (IsDetailOf(id)) {
         GodCreature* c = fn_4_980C8(id);
         if (c != 0) {
-            fn_4_976AC(c);
+            c->Balloon923C();
         }
     }
 }
@@ -608,7 +597,7 @@ void GodStateHandler::CreatureCall6(u16 id) {
     if (IsDetailOf(id)) {
         GodCreature* c = fn_4_980C8(id);
         if (c != 0) {
-            fn_4_976D0(c);
+            c->Balloon9270();
         }
     }
 }
@@ -617,7 +606,7 @@ void GodStateHandler::CreatureCall7(u16 id) {
     if (IsDetailOf(id)) {
         GodCreature* c = fn_4_980C8(id);
         if (c != 0) {
-            fn_4_976F4(c);
+            c->Balloon93F4();
         }
     }
 }
@@ -626,7 +615,7 @@ void GodStateHandler::Remove(u16 id) {
     if (IsDetailOf(id)) {
         GodCreature* c = fn_4_980C8(id);
         if (c != 0) {
-            fn_4_97724(c);
+            c->Close();
         }
     }
 }
@@ -635,7 +624,7 @@ void GodStateHandler::CreatureCall9(u16 id) {
     if (IsDetailOf(id)) {
         GodCreature* c = fn_4_980C8(id);
         if (c != 0) {
-            fn_4_97718(c);
+            c->ClearTimer();
         }
     }
 }
@@ -644,7 +633,7 @@ void GodStateHandler::CreatureCall10(u16 id) {
     if (IsDetailOf(id)) {
         GodCreature* c = fn_4_980C8(id);
         if (c != 0) {
-            fn_4_97764(c);
+            c->Clear();
         }
     }
 }
