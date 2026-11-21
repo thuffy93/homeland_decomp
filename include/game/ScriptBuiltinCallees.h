@@ -894,10 +894,10 @@ int OnTimer__5SZoneFUs(int, u16);
 #define SBC_10621C OnTimer__5SZoneFUs
 int ToggleSlot__5SZoneFUs(int, u16);
 #define SBC_1062B0 ToggleSlot__5SZoneFUs
-int fn_4_5D16C(int, u16, u16);
-#define SBC_106324 fn_4_5D16C
-int fn_4_5D2D4(int, u16, f32);
-#define SBC_106474 fn_4_5D2D4
+int SwapSlots__5SZoneFUsUs(int, u16, u16);
+#define SBC_106324 SwapSlots__5SZoneFUsUs
+int SetSlotTime__5SZoneFUsf(int, u16, f32);
+#define SBC_106474 SetSlotTime__5SZoneFUsf
 int Host106AE8__FPv(void*);
 #define SBC_106AE8 Host106AE8__FPv
 int Host106D88__FPv(int);
@@ -4047,10 +4047,10 @@ int OnTimer__5SZoneFUs(int, u16);
 #define SBC_10621C OnTimer__5SZoneFUs
 int ToggleSlot__5SZoneFUs(int, u16);
 #define SBC_1062B0 ToggleSlot__5SZoneFUs
-int fn_2_106324(int, u16, u16);
-#define SBC_106324 fn_2_106324
-int fn_2_106474(int, u16, f32);
-#define SBC_106474 fn_2_106474
+int SwapSlots__5SZoneFUsUs(int, u16, u16);
+#define SBC_106324 SwapSlots__5SZoneFUsUs
+int SetSlotTime__5SZoneFUsf(int, u16, f32);
+#define SBC_106474 SetSlotTime__5SZoneFUsf
 int Host106AE8__FPv(void*);
 #define SBC_106AE8 Host106AE8__FPv
 int Host106D88__FPv(int);

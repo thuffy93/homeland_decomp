@@ -1566,7 +1566,115 @@ void SZone::ToggleSlot(u16 id) {
     }
 }
 
+void SZone::SwapSlots(u16 on, u16 off) {
+    ZoneSlot* a = FindSlot(on);
+    ZoneSlot* b = FindSlot(off);
+    if (a && b) {
+        a->mId = on;
+        a->mOn = 1;
+        a->mTime = FLT_MAX;
+        fn_2_1641C(&mLoader, on, 0, 0);
+        b->mId = off;
+        b->mOn = 0;
+        b->mTime = FLT_MAX;
+        fn_2_162B8(&mLoader, off);
+        Touch();
+        if (BeginHostMsg(0x27D)) {
+            HostWriteU16(on);
+            HostWriteU16(off);
+            EndHostMsg();
+        }
+        for (CreatureIter it = CreatureIter(this, 0, ZONE_PLAYER_MAX); it.mCur < it.mEnd; it.Next()) {
+            (*it.mCur)->TurnToRegion(on);
+        }
+    }
+}
+
+void SZone::SetSlotTime(u16 id, f32 time) {
+    ZoneSlot* slot = FindSlot(id);
+    if (!slot) {
+        HANG();
+    }
+    if (slot->mId == 0xFFFF) {
+        HANG();
+    }
+    slot->mTime = time;
+    Touch();
+    if (BeginHostMsg(0x27E)) {
+        HostWriteU16(id);
+        HostWriteFloat(time);
+        EndHostMsg();
+    }
+}
+
 #ifndef MODULE_SERVER
+void SZone::Send27F(f32 f) {
+    Touch();
+    if (BeginHostMsg(0x27F)) {
+        HostWriteFloat(f);
+        EndHostMsg();
+    }
+}
+#endif
+
+// Sends the slots' state again (a player joined; placeholder).
+void SZone::SendSlots() {
+    for (int i = 0; i < 0x80; i++) {
+        ZoneSlot* slot = &mSlots[i];
+        u16 id = slot->mId;
+        if (id != 0xFFFF) {
+            if (slot->mOn) {
+                if (BeginHostMsg(0x27A)) {
+                    HostWriteU16(id);
+                    HostWriteS8(0);
+                    HostWriteS8(0);
+                    HostWriteSize(0);
+                    EndHostMsg();
+                }
+            } else {
+                if (BeginHostMsg(0x27C)) {
+                    HostWriteU16(id);
+                    EndHostMsg();
+                }
+            }
+            f32 time = slot->mTime;
+            if (time != FLT_MAX) {
+                u16 id2 = slot->mId;
+                if (BeginHostMsg(0x27E)) {
+                    HostWriteU16(id2);
+                    HostWriteFloat(time);
+                    EndHostMsg();
+                }
+            }
+        }
+    }
+}
+
+#ifndef MODULE_SERVER
+extern "C" SCreature* fn_2_C953C(int kind, int a);                  // unk_0C8F48.cpp (placeholder)
+extern "C" int fn_2_B5C4(int map);                                   // (placeholder)
+extern "C" void fn_2_C0148(SCreature* c, int map, int a, int b, int d); // (placeholder)
+void StartList4(SZone* zone, int obj, int kind, int d); // ZoneManager1088DC.cpp
+void AddToListAt(SCreature* c, const f32* pos, const f32* dir);
+void CommitList();
+
+SCreature* SZone::SpawnObject(void* cls, int kind, int dir, f32 x, f32 y) {
+    SCreature* c = fn_2_C953C(kind, 0);
+    if (!c) {
+        return 0;
+    }
+    ScriptInit(c->ScriptSelf(), cls, c);
+    fn_2_C0148(c, mMap, 0, fn_2_B5C4(mMap), 1);
+    StartList4(0, mMap, 1, 1);
+    f32 facing = GetDirAngle(dir);
+    f32 pos[2];
+    pos[0] = x;
+    pos[1] = y;
+    AddToListAt(c, pos, &facing);
+    CommitList();
+    return c;
+}
+
 extern "C" void fn_2_109F28(SAccountPlayer* player); // (placeholder)
 
 void SZone::DropPlayer(SAccountPlayer* player) {

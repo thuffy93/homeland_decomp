@@ -101,7 +101,8 @@ SCreature* fn_2_C9CAC(void);
 SCreature* fn_2_C10B0(SCreature* player); // the player's companion
 void fn_2_91100(void);
 void fn_2_90F84(void);
-void fn_2_10651C(Camera* zone, f32 value);
+void Send27F__5SZoneFf(Camera* zone, f32 value); // SZone::Send27F
+#define fn_2_10651C Send27F__5SZoneFf
 #endif
 }
 

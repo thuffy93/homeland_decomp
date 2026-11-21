@@ -466,6 +466,11 @@ public:
     void SlotsOn(u16 a, u16 b, u16 c, u16 d, u16 e); // message 0x27B
     u8 SetTimer(u16 id, s16 frames);         // OnTimer after frames
     void ToggleSlot(u16 id);
+    void SwapSlots(u16 on, u16 off);         // message 0x27D
+    void SetSlotTime(u16 id, f32 time);      // message 0x27E
+    void Send27F(f32 f);                     // alone only
+    void SendSlots();                        // the slots again
+    SCreature* SpawnObject(void* cls, int kind, int dir, f32 x, f32 y); // alone only (placeholder)
     void DropPlayer(SAccountPlayer* player); // alone fn_2_106954 (placeholder)
     static void operator delete(void* p) { ((SZone*)p)->Free(); }
 
