@@ -14,6 +14,51 @@
 
 #define HANG() while (true) {}
 
+// A second table after HostRodata.h's (124 words; nothing here reads it).
+#ifdef MODULE_SERVER
+static const u32 sZoneTable[124] = {
+    0x1EC, 0x1EC, 0x1EC, 0x34, 0x1, 0x20, 0x1, 0x1EC,
+    0x1, 0x1, 0x1, 0x1, 0x1, 0x2, 0xC, 0xC,
+    0x2, 0x4, 0x4, 0x2, 0x2, 0x6, 0x18, 0x80,
+    0x84, 0x4, 0x4, 0x2, 0xC, 0x2, 0x4, 0x8,
+    0x4C, 0x4, 0x6, 0x80, 0x1C, 0x1C, 0x4, 0x4,
+    0x8, 0x8, 0x4, 0xC, 0x2, 0x4, 0x2, 0x2,
+    0x2, 0x8, 0x8, 0x8, 0x4, 0x4, 0x2, 0x2,
+    0x10, 0x1EC, 0x10, 0x1EC, 0xC, 0x2, 0x4, 0x2E,
+    0x2, 0x2E, 0x2, 0xC, 0x2, 0x4, 0x2, 0x4,
+    0x8, 0x10, 0x8, 0xC, 0x2, 0x2, 0x4, 0x4,
+    0x2, 0x2, 0x2, 0x4, 0x8, 0x8, 0x4, 0x8,
+    0x4, 0x4, 0x4, 0x4, 0x4, 0x4, 0x4, 0x4,
+    0x82, 0x4, 0x4, 0x20, 0x4, 0x1, 0x6, 0x4,
+    0x1, 0x1, 0x1EC, 0x1070108, 0x109010A, 0x112012F, 0x1300140, 0xFFFF0000,
+    0x1070108, 0x109010A, 0x12F0130, 0x140FFFF, 0x6000, 0x6000, 0xC000, 0x4000,
+    0x10000, 0x4000, 0x14000, 0xC000,
+};
+#else
+static const u32 sZoneTable[124] = {
+    0x1EC, 0x1EC, 0x1EC, 0x34, 0x1, 0x20, 0x1, 0x1EC,
+    0x1, 0x1, 0x1, 0x1, 0x1, 0x2, 0xC, 0xC,
+    0x2, 0x4, 0x4, 0x2, 0x2, 0x6, 0x18, 0x80,
+    0x84, 0x4, 0x4, 0x2, 0xC, 0x2, 0x4, 0x8,
+    0x4C, 0x4, 0x6, 0x80, 0x1C, 0x1C, 0x4, 0x4,
+    0x8, 0x8, 0x4, 0xC, 0x2, 0x4, 0x2, 0x2,
+    0x2, 0x8, 0x8, 0x8, 0x4, 0x4, 0x2, 0x2,
+    0x10, 0x1EC, 0x10, 0x1EC, 0xC, 0x2, 0x4, 0x2E,
+    0x2, 0x2E, 0x2, 0xC, 0x2, 0x4, 0x2, 0x4,
+    0x8, 0x10, 0x8, 0xC, 0x2, 0x2, 0x4, 0x4,
+    0x2, 0x2, 0x2, 0x4, 0x8, 0x8, 0x4, 0x8,
+    0x4, 0x4, 0x4, 0x4, 0x4, 0x4, 0x4, 0x4,
+    0x82, 0x4, 0x4, 0x20, 0x4, 0x1, 0x6, 0x4,
+    0x1, 0x1, 0x1EC, 0x1070108, 0x109010A, 0x112012F, 0x1300140, 0xFFFF0000,
+    0x1070108, 0x109010A, 0x12F0130, 0x140FFFF, 0x6000, 0x6000, 0xC000, 0x4000,
+    0x10000, 0x4000, 0x14000, 0xC000,
+};
+#endif
+
+// The zone script events a finished list raises.
+static const char sOnEnterPlayers[] = "onEnterPlayers";
+static const char sOnEnterPlayersFromLobby[] = "onEnterPlayersFromLobby";
+
 extern "C" void* memset(void* dst, int c, u32 n);
 
 #ifdef MODULE_SERVER
@@ -69,8 +114,12 @@ public:
 // Walks a list's nodes (ListIter10CC00.cpp).
 struct ListNode10C {
     SCreature* mObject;
-    u8 unk4[0x18];
-    u32 mFlags; // 1: arrived, 2: ready
+    int mMode; // 0: placed at mPos, 1: at a zone point
+    u16 mPoint;
+    f32 mAlong; // how far along the point's path
+    Vec2 mPos;
+    f32 mAngle;
+    u32 mFlags; // 1: arrived, 2: ready, 4: placed
     List10C* mList;
 };
 class ListIter10C {
@@ -187,8 +236,21 @@ void ListNodeEnter(List10C* list, ListNode10C* node);
 
 int DropFramesAtLeast30(int a);
 
+struct PlaceObject;
+struct Camera {
+    void* GetField();
+};
+extern "C" {
+void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
+f32 fn_8000874C(const Vec2* from, const Vec2* to);
+void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
+}
+f32 NormalizeAngle(f32 angle);
+
 class SZone {
 public:
+    Vec2 Place(PlaceObject* obj, const Vec2* pos);
+    bool IsFreeSpot(Vec2* pos, int a, f32 size);
     void Unlock();
     void EnterPlayers(SCreature** players, int count, int kind, u8 a, const char* event);
     void PlacePlayers(SCreature** players, int count);
@@ -211,6 +273,8 @@ void HostAddressPlayers(SPlayer** players, int count);
 #define SLOT(n) virtual void S##n();
 class SCreature {
 public:
+    SCreature* LinkRoot();
+
     u8 mBase[0x54];
     virtual ~SCreature();
     SLOT(C) SLOT(10) SLOT(14) SLOT(18) SLOT(1C) SLOT(20) SLOT(24) SLOT(28) SLOT(2C) SLOT(30)
@@ -1352,8 +1416,6 @@ void ListNodeEnter(List10C* list, ListNode10C* node) {
     c->V90(0);
 }
 
-static const char sOnEnterPlayers[] = "onEnterPlayers";
-static const char sOnEnterPlayersFromLobby[] = "onEnterPlayersFromLobby";
 
 // State 9: the list is done: the zone is unlocked, everyone is told
 // (0x2C9, 0x2CE, 0x2CA), the zone's script hears onEnterPlayers (from the
@@ -1389,4 +1451,140 @@ void ListState9(List10C* list) {
         EndHostMsg();
     }
     delete list;
+}
+
+// Creature fields used by the placement (positions, angle, size, flags).
+#define C_X(c) (*(f32*)((u8*)(c) + 0x28))
+#define C_Y(c) (*(f32*)((u8*)(c) + 0x2C))
+#define C_ANGLE(c) (*(f32*)((u8*)(c) + 0x50))
+#define C_SIZE(c) (*(f32*)((u8*)(c) + 0x8))
+#define C_KEEPS_ANGLE(c) (((u8*)(c))[0x23] & 0x10)
+
+void PlaceFollower(ListNode10C* node, SZone* zone);
+void PlaceBeside(ListNode10C* node, ListNode10C* lead, SZone* zone);
+
+// Places a list node's object in the list's zone.
+void PlaceNode(ListNode10C* node) {
+    List10C* list = node->mList;
+    SCreature* c = node->mObject;
+    u16 point = node->mPoint;
+    int mode = node->mMode;
+    SZone* zone = (SZone*)list->UseB();
+    if (mode == 0) {
+        Vec2 pos = zone->Place((PlaceObject*)c, &node->mPos);
+        C_X(c) = pos.x;
+        C_Y(c) = pos.y;
+        if (!C_KEEPS_ANGLE(c)) {
+            C_ANGLE(c) = node->mAngle;
+        }
+        return;
+    }
+    if (node != (ListNode10C*)list->mHead) {
+        if (SBC_207E0(c)) {
+            PlaceFollower(node, zone);
+            return;
+        }
+        if (*(u32*)((u8*)c + 0x500) != 0) {
+            PlaceBeside(node, (ListNode10C*)list->mHead, zone);
+            return;
+        }
+    }
+    if (node->mMode != 1) {
+        HANG();
+    }
+    if (point == 0xFFFF) {
+        HANG();
+    }
+    void* field = ((Camera*)zone)->GetField();
+    if (field == 0) {
+        C_X(c) = 0.0f;
+        C_Y(c) = 0.0f;
+        return;
+    }
+    if (!C_KEEPS_ANGLE(c)) {
+        C_ANGLE(c) = GetDirAngle(0);
+    }
+    u8 info[4];
+    switch (SBC_16C9C(field, point, info)) {
+    case 0: {
+        Vec2 pos;
+        SBC_1033EC(&pos, zone, c, point);
+        C_X(c) = pos.x;
+        C_Y(c) = pos.y;
+        break;
+    }
+    case 1: {
+        Vec2 from;
+        Vec2 to;
+        SBC_16D98(field, point, &from, &to);
+        f32 angle;
+        fn_800087E0(&angle, &from, &to);
+        f32 dir = angle;
+        f32 a = NormalizeAngle(dir - NormalizeAngle(1.5707964f));
+        if (!C_KEEPS_ANGLE(c)) {
+            C_ANGLE(c) = a;
+        }
+        f32 rest = 1.0f - node->mAlong;
+        f32 len = fn_8000874C(&from, &to);
+        f32 size = C_SIZE(c);
+        if (len < 2.0f * size) {
+            fn_800088D0(&from, &dir, len * 0.5f);
+        } else if (rest < 0.5f) {
+            f32 d = len * rest;
+            if (d < size) {
+                fn_800088D0(&from, &dir, size);
+            } else {
+                fn_800088D0(&from, &dir, d);
+            }
+        } else {
+            if (len * (1.0f - rest) < size) {
+                fn_800088D0(&from, &dir, len - size);
+            } else {
+                fn_800088D0(&from, &dir, len * rest);
+            }
+        }
+        fn_800088D0(&from, &C_ANGLE(c), 4.0f);
+        C_X(c) = from.x;
+        C_Y(c) = from.y;
+        break;
+    }
+    case 2:
+    case 3: {
+        Vec2 pos;
+        SBC_1032B4(zone, *(u16*)((u8*)c + 2), point, 1, &pos);
+        C_X(c) = pos.x;
+        C_Y(c) = pos.y;
+        break;
+    }
+    default:
+        C_X(c) = VEC2_ZERO.x;
+        C_Y(c) = VEC2_ZERO.y;
+        break;
+    }
+}
+
+// Places a follower behind its leader (or on it when that spot is taken).
+void PlaceFollower(ListNode10C* node, SZone* zone) {
+    SCreature* c = node->mObject;
+    SCreature* leader = WorldKeyB(c->LinkRoot());
+    if (leader == 0) {
+        HANG();
+    }
+    ListNode10C* lead = (ListNode10C*)SBC_10BF7C((int*)&sNodePool, leader);
+    if (lead == 0 || !(lead->mFlags & 4)) {
+        HANG();
+    }
+    Vec2 pos;
+    pos.x = C_X(leader);
+    pos.y = C_Y(leader);
+    fn_800088D0(&pos, &C_ANGLE(leader), -2.0f);
+    if (!zone->IsFreeSpot(&pos, 0, C_SIZE(c))) {
+        pos.x = C_X(leader);
+        pos.y = C_Y(leader);
+    }
+    C_X(c) = pos.x;
+    C_Y(c) = pos.y;
+    if (!C_KEEPS_ANGLE(c)) {
+        C_ANGLE(c) = C_ANGLE(leader);
+    }
 }

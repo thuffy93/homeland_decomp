@@ -124,8 +124,12 @@ u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int fn_4_FBB4(void*, void*, f32);
 #define SBC_14A84 fn_4_FBB4
+int fn_4_11500(void*, int, void*);
+#define SBC_16C9C fn_4_11500
 u8 fn_4_11584(u16, f32*);
 #define SBC_16D20 fn_4_11584
+void fn_4_115FC(void*, int, Vec2*, Vec2*);
+#define SBC_16D98 fn_4_115FC
 u8 fn_4_116A0(u16, f32*, int*);
 #define SBC_16E3C fn_4_116A0
 u8 FieldMark__FP11CameraFieldiP4Vec2(int, u16, int*);
@@ -176,6 +180,8 @@ int IsNearCreature__FP9SCreatureP9SCreature(int, int);
 #define SBC_20714 IsNearCreature__FP9SCreatureP9SCreature
 u8 fn_4_E67D8(void*);
 #define SBC_20770 fn_4_E67D8
+u8 fn_4_E6848(void*);
+#define SBC_207E0 fn_4_E6848
 int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int fn_4_E6CAC(int);
@@ -792,6 +798,8 @@ int RemoveCreature__5SZoneFP9SCreature(void*, void*);
 #define SBC_10324C RemoveCreature__5SZoneFP9SCreature
 int fn_4_59B1C(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 fn_4_59B1C
+void fn_4_59C54(Vec2*, void*, void*, int);
+#define SBC_1033EC fn_4_59C54
 int Place__5SZoneFP11PlaceObjectPC4Vec2(void*, void*, void*);
 #define SBC_103460 Place__5SZoneFP11PlaceObjectPC4Vec2
 int Spawn__5SZoneFP11ScriptClassiiiff(void*, void*, int, int, int, f32, f32);
@@ -972,8 +980,8 @@ int NextSerial__Fv(void);
 #define SBC_10A43C NextSerial__Fv
 int FlagZone__FP5SZone(void*);
 #define SBC_10A474 FlagZone__FP5SZone
-int fn_4_6239C(void*);
-#define SBC_10B214 fn_4_6239C
+int PlaceNode__FP11ListNode10C(void*);
+#define SBC_10B214 PlaceNode__FP11ListNode10C
 void fn_4_62910(void*, void*);
 #define SBC_10B788 fn_4_62910
 int fn_4_62BFC(void*);
@@ -3309,8 +3317,12 @@ u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
 #define SBC_14A84 GroundY__11CameraFieldFPC4Vec3f
+int fn_2_16C9C(void*, int, void*);
+#define SBC_16C9C fn_2_16C9C
 u8 fn_2_16D20(u16, f32*);
 #define SBC_16D20 fn_2_16D20
+void fn_2_16D98(void*, int, Vec2*, Vec2*);
+#define SBC_16D98 fn_2_16D98
 u8 fn_2_16E3C(u16, f32*, int*);
 #define SBC_16E3C fn_2_16E3C
 u8 FieldMark__FP11CameraFieldiP4Vec2(int, u16, int*);
@@ -3361,6 +3373,8 @@ int IsNearCreature__FP9SCreatureP9SCreature(int, int);
 #define SBC_20714 IsNearCreature__FP9SCreatureP9SCreature
 u8 fn_2_20770(void*);
 #define SBC_20770 fn_2_20770
+u8 fn_2_207E0(void*);
+#define SBC_207E0 fn_2_207E0
 int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int fn_2_20CF4(int);
@@ -3977,6 +3991,8 @@ int RemoveCreature__5SZoneFP9SCreature(void*, void*);
 #define SBC_10324C RemoveCreature__5SZoneFP9SCreature
 int fn_2_1032B4(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 fn_2_1032B4
+void fn_2_1033EC(Vec2*, void*, void*, int);
+#define SBC_1033EC fn_2_1033EC
 int Place__5SZoneFP11PlaceObjectPC4Vec2(void*, void*, void*);
 #define SBC_103460 Place__5SZoneFP11PlaceObjectPC4Vec2
 int Spawn__5SZoneFP11ScriptClassiiiff(void*, void*, int, int, int, f32, f32);
@@ -4157,8 +4173,8 @@ int NextSerial__Fv(void);
 #define SBC_10A43C NextSerial__Fv
 int FlagZone__FP5SZone(void*);
 #define SBC_10A474 FlagZone__FP5SZone
-int fn_2_10B214(void*);
-#define SBC_10B214 fn_2_10B214
+int PlaceNode__FP11ListNode10C(void*);
+#define SBC_10B214 PlaceNode__FP11ListNode10C
 void fn_2_10B788(void*, void*);
 #define SBC_10B788 fn_2_10B788
 int fn_2_10BA0C(void*);
