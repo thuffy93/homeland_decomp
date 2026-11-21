@@ -2020,7 +2020,7 @@ config.libs += [
             Object(NonMatching, "client/FrameMenuShopMoney.cpp", source="shared/FrameMenuShopMoney.cpp"),
             Object(NonMatching, "client/FrameLevelUpTechnique.cpp", source="shared/FrameLevelUpTechnique.cpp"),
             Object(Matching, "client/FrameXButtonCaption.cpp", source="shared/FrameXButtonCaption.cpp"),
-            Object(NonMatching, "client/unk_059058.cpp"),
+            Object(NonMatching, "client/unk_059058.cpp", source="shared/unk_059058.cpp"),
             Object(NonMatching, "client/unk_05A508.cpp"),
             Object(NonMatching, "client/unk_05A90C.cpp"),
             Object(NonMatching, "client/unk_05A9F0.cpp"),
