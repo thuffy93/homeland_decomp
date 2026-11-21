@@ -4130,6 +4130,72 @@ void SCreature::EventClearScript() {
     }
 }
 
+struct ScriptObject;
+void SetScriptSlot(ScriptObject* obj, int index, ScriptValue value);
+void SetScriptElement(ScriptObject* obj, int index, ScriptValue value);
+
+static inline void SetSlotRaw(ScriptObject* obj, int i, int raw) {
+    SetScriptSlot(obj, i, ScriptValue::Make(raw));
+}
+
+static inline void SetElementRaw(ScriptObject* obj, int i, int raw) {
+    SetScriptElement(obj, i, ScriptValue::Make(raw));
+}
+
+// A creature found near another, and how far off it is.
+struct NearEntry {
+    SCreature* mCreature;
+    f32 mDistance;
+};
+
+// The creatures within range of c that pred accepts, nearest first (at most
+// 40), into a script array (World13839C and others; placeholder).
+void CollectNear(SCreature* c, ScriptObject* out, u8 (*pred)(SCreature*, SCreature*), f32 range) {
+    int n;
+    NearEntry list[47];
+    Camera* area = (Camera*)c->mZone;
+    Vec2 pos;
+    pos.x = c->mPos.x;
+    n = 0;
+    pos.y = c->mPos.y;
+    CreatureIter it = AreaCreatures(area);
+    for (; it.mCur < it.mEnd; it.Next()) {
+        SCreature* other = (SCreature*)*it.mCur;
+        if (other->mType == 0x8012 && other->AliveStateId() == 2) {
+            continue;
+        }
+        if (!pred(c, other)) {
+            continue;
+        }
+        f32 ra = c->Base()->mRadius;
+        f32 rb = other->Base()->mRadius;
+        f32 d = fn_8000874C(&pos, &other->mPos.x) - ra - rb;
+        if (d > range) {
+            continue;
+        }
+        int j;
+        for (j = 0; j < n; j++) {
+            if (d < list[j].mDistance) {
+                for (int k = n; k > j; k--) {
+                    list[k].mCreature = list[k - 1].mCreature;
+                    list[k].mDistance = list[k - 1].mDistance;
+                }
+                break;
+            }
+        }
+        n++;
+        list[j].mCreature = other;
+        list[j].mDistance = d;
+    }
+    if (n > 40) {
+        n = 40;
+    }
+    SetSlotRaw(out, 0, (n << 2) | 1);
+    for (int i = 0; i < n; i++) {
+        SetScriptElement(out, i, ScriptValue::Make(ScriptRawOf(list[i].mCreature->ScriptSelf())));
+    }
+}
+
 u8 SameSideCb(SCreature* a, SCreature* b) {
     return SameSide(a->Base(), b->Base());
 }

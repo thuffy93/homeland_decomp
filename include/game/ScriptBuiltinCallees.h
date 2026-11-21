@@ -536,8 +536,8 @@ int CallMethod__9SCreatureFPCcii(void*, s8*, int, int);
 #define SBC_B1DC0 CallMethod__9SCreatureFPCcii
 int EventClearScript__9SCreatureFv(void*);
 #define SBC_B1E6C EventClearScript__9SCreatureFv
-int fn_4_22E44(int, int, f32);
-#define SBC_B1ECC fn_4_22E44
+int CollectNear__FP9SCreatureP12ScriptObjectPFP9SCreatureP9SCreature_Ucf(int, int, f32);
+#define SBC_B1ECC CollectNear__FP9SCreatureP12ScriptObjectPFP9SCreatureP9SCreature_Ucf
 int HasAllyWithin__9SCreatureFf(int, f32);
 #define SBC_B2194 HasAllyWithin__9SCreatureFf
 int SetFlag23x4__9SCreatureFUc(int, u8);
@@ -3709,8 +3709,8 @@ int CallMethod__9SCreatureFPCcii(void*, s8*, int, int);
 #define SBC_B1DC0 CallMethod__9SCreatureFPCcii
 int EventClearScript__9SCreatureFv(void*);
 #define SBC_B1E6C EventClearScript__9SCreatureFv
-int fn_2_B1ECC(int, int, f32);
-#define SBC_B1ECC fn_2_B1ECC
+int CollectNear__FP9SCreatureP12ScriptObjectPFP9SCreatureP9SCreature_Ucf(int, int, f32);
+#define SBC_B1ECC CollectNear__FP9SCreatureP12ScriptObjectPFP9SCreatureP9SCreature_Ucf
 int HasAllyWithin__9SCreatureFf(int, f32);
 #define SBC_B2194 HasAllyWithin__9SCreatureFf
 int SetFlag23x4__9SCreatureFUc(int, u8);
