@@ -2852,13 +2852,23 @@ extern BitArray<15> lbl_804D6DF4; // (main.dol)
 extern BitArray<60> lbl_804D6DE8; // (main.dol)
 extern BitArray<60> lbl_804D6DE0; // (main.dol)
 
+// Sets a flag after checking it (the setter checks again).
+template <int N>
+static inline void SetFlag(BitArray<N>& flags, u32 i) {
+    if (i >= N) {
+        while (true) {
+        }
+    }
+    flags.Set(i, 1);
+}
+
 extern "C" void fn_3_3157C(CMyPlayer* p, const u8* msg) {
-    lbl_804D6DF4.Set(msg[2], 1);
+    SetFlag(lbl_804D6DF4, msg[2]);
 }
 
 extern "C" void fn_3_315BC(CMyPlayer* p, const u8* msg) {
     u8 i = msg[2];
-    lbl_804D6DE8.Set(i, 1);
+    SetFlag(lbl_804D6DE8, i);
     lbl_804D6DE0.Set(i, 1);
 }
 
