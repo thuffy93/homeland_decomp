@@ -244,10 +244,9 @@ void SZone::Update() {
     }
     stop = 0;
     switch (mState) {
-    case kStateNew:
-    case kStateLoading:
-        break;
     case kStateLoaded:
+        break;
+    case kStateSleeping:
         break;
     case kStateRunning:
         fn_2_106F04(&mTask);
