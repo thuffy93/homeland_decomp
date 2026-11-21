@@ -3,12 +3,14 @@
 // 0x146 god flag bits (set/cleared through the acting list's transport,
 // which starts or stops the god's event), and two option bits. Callees
 // keep their address names. Names are placeholders.
-// NONMATCHING (server): ClearGodFlag/SetGodFlag (92-93%): the shift's 1 and
-// the commit's argument are one register in the original; SetGodOption
+// NONMATCHING (server): SetGodOption
 // (77%): the original rebuilds the flag byte's address for the store
 // instead of reusing it.
 #include "types.h"
 #include "game/common.h"
+#ifdef MODULE_SERVER
+#include "game/GodState.h"
+#endif
 
 #define HANG() while (true) {}
 
@@ -21,28 +23,7 @@ public:
     virtual ~GodEvent();
 };
 
-// The acting list's transport (slot 0x28 commits a change).
-class GodTransport {
-public:
-    virtual void V08();
-    virtual void V0C();
-    virtual void V10();
-    virtual void V14();
-    virtual void V18();
-    virtual void V1C();
-    virtual void V20();
-    virtual void V24();
-    virtual int Commit(int a); // slot 0x28
-};
-struct ActingList {
-    GodTransport* mTransport;
-};
-extern ActingList gActingList;
-
 extern "C" {
-int fn_4_965B8(ActingList* list, s16 id);
-void fn_4_96584(ActingList* list, s16 id);
-int fn_4_9664C(ActingList* list, int a);
 GodEvent* fn_4_98098(int id);
 void fn_4_9839C(void);
 u32 fn_4_97E6C(int id);
@@ -60,7 +41,7 @@ extern u8 lbl_804D6DFA;
 
 u8 IsActing(int id) {
 #ifdef MODULE_SERVER
-    return fn_4_965B8(&gActingList, id);
+    return gActingList.HasFlag(id);
 #else
     return 0;
 #endif
@@ -68,7 +49,7 @@ u8 IsActing(int id) {
 
 void SetActing(int id) {
 #ifdef MODULE_SERVER
-    fn_4_96584(&gActingList, id);
+    gActingList.ClearFlag(id);
 #endif
 }
 
@@ -79,7 +60,7 @@ void ClearGodFlag(int id) {
         HANG();
     }
     lbl_4_bss_53370[(u32)i >> 3] &= ~(1 << (i & 7));
-    if (gActingList.mTransport->Commit(1) == 1) {
+    if (((GodState*)gActingList.mState)->GetId() == 1) {
         GodEvent* event = fn_4_98098(id);
         if (event != 0) {
             fn_4_9839C();
@@ -96,7 +77,7 @@ void SetGodFlag(int id) {
         HANG();
     }
     lbl_4_bss_53370[(u32)i >> 3] |= 1 << (i & 7);
-    if (gActingList.mTransport->Commit(1) == 1 && fn_4_97E6C(id) != 0) {
+    if (((GodState*)gActingList.mState)->GetId() == 1 && fn_4_97E6C(id) != 0) {
         fn_4_9831C();
     }
 #endif
@@ -104,7 +85,7 @@ void SetGodFlag(int id) {
 
 int ActingQuery(int a) {
 #ifdef MODULE_SERVER
-    return fn_4_9664C(&gActingList, a);
+    return gActingList.AddPoints(a);
 #else
     return 0;
 #endif

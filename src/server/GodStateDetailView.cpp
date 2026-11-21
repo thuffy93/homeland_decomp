@@ -42,67 +42,6 @@ struct GodView {
 extern GodView lbl_4_bss_69588;
 extern ScreenPos lbl_4_bss_695A4; // the scroll
 
-// A creature as the god view keeps it (GodCreature.cpp).
-class GodCreature {
-public:
-    /* 0x000 */ u16 mId;
-    u8 unk2[2];
-    /* 0x004 */ // vtable (data members are declared first)
-    virtual void V08(int a);
-    virtual void* Label();
-
-    u8 unk8[0x1AC - 8];
-    /* 0x1AC */ int m1AC;
-    /* 0x1B0 */ f32 mX;
-    /* 0x1B4 */ f32 mY;
-    /* 0x1B8 */ f32 mDX;
-    /* 0x1BC */ f32 mDY;
-};
-
-// A server zone (only the fields read here).
-struct GodZone {
-    u8 unk0[0x104];
-    /* 0x104 */ int mMap;
-    u8 unk108[0x510 - 0x108];
-    /* 0x510 */ int mState; // 3: active
-    u8 unk514[0x524 - 0x514];
-    /* 0x524 */ int m524;
-};
-
-class GodStateDetailView : public GodState {
-public:
-    virtual void Update(GodSystem* owner);
-    virtual void Enter(GodSystem* owner);
-    virtual void Exit(GodSystem* owner);
-    virtual void UpdateTexts();
-    virtual void GetCursor(ScreenPos* out);
-    virtual void SetCursor(const ScreenPos* pos);
-    virtual int GetId();
-    virtual void Cancel();
-
-    void Start();
-    void Frame1(GodSystem* owner);
-    u8 Scroll(GodSystem* owner, PlayerPad* pad);
-    void UpdateMarks(u16* marks);
-    GodZone* Zone();
-    int PickedValue();
-    u8 SetZone(int zone);
-    void FocusOn(u16* id);
-    void SetTarget(const ScreenPos* pos, int value);
-    void PickNext(u8 sound);
-
-    /* 0x28 */ int mPhase; // 0: loading, 1: waiting, 2: shown
-    /* 0x2C */ int mZone;
-    /* 0x30 */ GodCreature* mPicked;
-    /* 0x34 */ u16 mPickedId;
-    /* 0x36 */ u16 mMarks[0x41];
-    /* 0xB8 */ Frame* mCountText;
-    /* 0xBC */ Frame* mWarnText;
-    /* 0xC0 */ u16* mFocus;
-    /* 0xC4 */ u8 mC4;
-    /* 0xC5 */ s8 mFollowing;
-};
-
 static Vec2 sCursor(0.0f, 0.0f); // the cursor on the zone's map
 static Vec2 sTarget;             // where to go back to
 static s8 sHasTarget;
@@ -192,7 +131,7 @@ void GodStateDetailView::Update(GodSystem* owner) {
 // The zone's map file is in.
 static void OnMapLoaded(int a, int b, void* data) {
     fn_8002EA54(0x45, data);
-    ((GodStateDetailView*)gActingList.mCurrent)->Start();
+    ((GodStateDetailView*)gActingList.mState)->Start();
 }
 
 // Keeps the scroll inside the map with the cursor centered.
@@ -218,7 +157,7 @@ static inline void ScrollToCursor(GodView* v, ScreenPos* sc) {
 void GodStateDetailView::Start() {
     mPhase = 2;
     fn_4_97D98();
-    GodState::Enter(&gActingList);
+    GodState::Enter((GodSystem*)&gActingList);
     GodShowMap(mZone);
     fn_80031268();
     fn_80030E50(0, 1, 5);
@@ -411,8 +350,8 @@ void GodStateDetailView::Cancel() {
 }
 
 static void OnCancelDone(int a, int b, void* data) {
-    GodSystem* sys = &gActingList;
-    GodStateDetailView* self = (GodStateDetailView*)sys->mCurrent;
+    GodStateHandler* sys = &gActingList;
+    GodStateDetailView* self = (GodStateDetailView*)sys->mState;
     GodZone* zone = fn_4_57FA4(self->mZone);
     if (zone != 0 && fn_4_96DF8(self->mZone) == 2) {
         GodStateDungeonView* s = new (sys) GodStateDungeonView;
