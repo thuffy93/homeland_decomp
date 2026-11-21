@@ -345,7 +345,7 @@ public:
     void Update();                        // each frame
     void OnTimer(u16 id);                 // the m534 timer ran out (placeholder)
     u8 CheckEnding();                     // the end of Update: the game ended (placeholder)
-    struct ZoneTarget GetEnding();        // the ScenarioDevil script ending zone
+    struct ZoneEntry GetEnding();        // the ScenarioDevil script ending zone
     void Update1017BC();
     void ReleaseScript();
     ScriptValue CallMethod(const char* name, int argc, ScriptValue* args);
@@ -385,9 +385,9 @@ public:
     void* CreateAtEntry(void* cls, int id, int dir, u16 entry, int a, int b, int c);
     // The zone events by ID (placeholders).
     u8 SetEvent(s16 id, u16 a, s16 b);             // the event or a free slot
-    u8 SetEventArgs(int id, int a, int b, int c);
+    u8 AddEventEntry(int id, struct ScriptClass* cls, int kind, u16 weight);
     void AdvanceEvent(int id, int n);
-    u8 RunRandomEvent(int a, int b);               // a random ready event
+    SCreature* SpawnRandom(const Vec2* pos, int b); // from a random ready event
     void StepEvent(int id, int n);
     void RewindEvent(int id);
     int EventAverage();                            // server only (placeholder)

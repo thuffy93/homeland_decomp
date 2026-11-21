@@ -800,8 +800,8 @@ void CreateAtEntry__5SZoneFPviiUsiii(void*, void*, int, int, u16, u8, int, u16);
 #define SBC_10378C CreateAtEntry__5SZoneFPviiUsiii
 int SetEvent__5SZoneFsUss(int, u16, int, int);
 #define SBC_103B2C SetEvent__5SZoneFsUss
-int SetEventArgs__5SZoneFiiii(int, u16, int, int, int);
-#define SBC_103BC8 SetEventArgs__5SZoneFiiii
+int AddEventEntry__5SZoneFiP11ScriptClassiUs(int, u16, int, int, int);
+#define SBC_103BC8 AddEventEntry__5SZoneFiP11ScriptClassiUs
 int AdvanceEvent__5SZoneFii(int, u16, int);
 #define SBC_103C40 AdvanceEvent__5SZoneFii
 int StepEvent__5SZoneFii(int, u16, int);
@@ -3953,8 +3953,8 @@ void CreateAtEntry__5SZoneFPviiUsiii(void*, void*, int, int, u16, u8, int, u16);
 #define SBC_10378C CreateAtEntry__5SZoneFPviiUsiii
 int SetEvent__5SZoneFsUss(int, u16, int, int);
 #define SBC_103B2C SetEvent__5SZoneFsUss
-int SetEventArgs__5SZoneFiiii(int, u16, int, int, int);
-#define SBC_103BC8 SetEventArgs__5SZoneFiiii
+int AddEventEntry__5SZoneFiP11ScriptClassiUs(int, u16, int, int, int);
+#define SBC_103BC8 AddEventEntry__5SZoneFiP11ScriptClassiUs
 int AdvanceEvent__5SZoneFii(int, u16, int);
 #define SBC_103C40 AdvanceEvent__5SZoneFii
 int StepEvent__5SZoneFii(int, u16, int);

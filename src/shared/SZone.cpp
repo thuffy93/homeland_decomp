@@ -225,10 +225,9 @@ static int CompareCreatures(const void* a, const void* b) {
 int UnkModeFrameFunc(int start);
 #ifdef MODULE_SERVER
 #define fn_2_106F04 fn_4_5DC88
-#define fn_2_10E0C8 fn_4_6604C
 #endif
-extern "C" void fn_2_106F04(ZoneTask* task);   // unk_106A78.cpp (placeholder)
-extern "C" void fn_2_10E0C8(ZoneEvent* event); // unk_10DBD4.cpp (placeholder)
+extern "C" void fn_2_106F04(ZoneTask* task); // unk_106A78.cpp (placeholder)
+void EventTick(ZoneEvent* ev);               // Host10DBD4.cpp
 
 void SZone::Update() {
     u8 stop;
@@ -273,7 +272,7 @@ void SZone::Update() {
             mThreads.RunAll();
             if (*(int*)((u8*)&mTask + 4) == 0) {
                 for (int i = 0; i < 0x10; i++) {
-                    fn_2_10E0C8(&mEvents[i]);
+                    EventTick(&mEvents[i]);
                 }
             }
             CheckEnding();
@@ -516,18 +515,11 @@ void* SZone::CreateScriptAt(int table, void* cls, int id, int a, u16 entry, int 
 void Host10DD30(void* event, s16 id, u16 a, s16 b);
 void Host10DD80(void* event);
 void Host10E0B0(void* event);
-#ifdef MODULE_SERVER
-#define fn_2_10DD4C fn_4_65D00
-#define fn_2_10DBF8 fn_4_65BAC
-#define fn_2_10DC08 fn_4_65BBC
-#define fn_2_10DDB0 fn_4_65D64
-#define fn_2_10DEAC fn_4_65E60
-#endif
-extern "C" void fn_2_10DD4C(ZoneEvent* event, int a, int b, int c);
-extern "C" u8 fn_2_10DBF8(ZoneEvent* event);
-extern "C" u8 fn_2_10DC08(ZoneEvent* event);
-extern "C" u8 fn_2_10DDB0(ZoneEvent* event, int a, int b);
-extern "C" void fn_2_10DEAC(ZoneEvent* event);
+u8 EventHasEntries(ZoneEvent* ev);
+u8 EventCheckSpawn(ZoneEvent* ev);
+void EventAddEntry(ZoneEvent* ev, ScriptClass* cls, int kind, u16 weight);
+SCreature* EventSpawnAt(ZoneEvent* ev, const Vec2* pos, int b);
+void EventTrySpawn(ZoneEvent* ev);
 
 static inline void RepeatHost10DD80(ZoneEvent* ev, int n) {
     while (n-- > 0) {
@@ -535,9 +527,9 @@ static inline void RepeatHost10DD80(ZoneEvent* ev, int n) {
     }
 }
 
-static inline void Repeatfn_2_10DEAC(ZoneEvent* ev, int n) {
+static inline void RepeatEventTrySpawn(ZoneEvent* ev, int n) {
     while (n-- > 0) {
-        fn_2_10DEAC(ev);
+        EventTrySpawn(ev);
     }
 }
 
@@ -558,13 +550,13 @@ u8 SZone::SetEvent(s16 id, u16 a, s16 b) {
     HANG();
 }
 
-u8 SZone::SetEventArgs(int id, int a, int b, int c) {
+u8 SZone::AddEventEntry(int id, ScriptClass* cls, int kind, u16 weight) {
     if ((u16)id == 0xFFFF) {
         HANG();
     }
     for (int i = 0; i < 0x10; i++) {
         if ((u16)id == mEvents[i].mId) {
-            fn_2_10DD4C(&mEvents[i], a, b, c);
+            EventAddEntry(&mEvents[i], cls, kind, weight);
             return 1;
         }
     }
@@ -583,14 +575,14 @@ void SZone::AdvanceEvent(int id, int n) {
     }
 }
 
-u8 SZone::RunRandomEvent(int a, int b) {
+SCreature* SZone::SpawnRandom(const Vec2* pos, int b) {
     u8 ready[0x10];
     ZoneEvent* ev;
     u32 count = 0;
     u32 i;
     for (i = 0; i < 0x10; i++) {
         ev = &mEvents[i];
-        if (fn_2_10DBF8(ev) && fn_2_10DC08(ev)) {
+        if (EventHasEntries(ev) && EventCheckSpawn(ev)) {
             ready[i] = 1;
             count++;
         } else {
@@ -603,7 +595,7 @@ u8 SZone::RunRandomEvent(int a, int b) {
     u32 r = fn_8001A988(&lbl_801ACAA4, 1, count);
     for (int j = 0; j < 0x10; j++) {
         if (ready[j] && --r == 0) {
-            return fn_2_10DDB0(&mEvents[j], a, b);
+            return EventSpawnAt(&mEvents[j], pos, b);
         }
     }
     return 0;
@@ -615,14 +607,14 @@ void SZone::StepEvent(int id, int n) {
     }
     for (int i = 0; i < 0x10; i++) {
         if ((u16)id == mEvents[i].mId) {
-            Repeatfn_2_10DEAC(&mEvents[i], n);
+            RepeatEventTrySpawn(&mEvents[i], n);
             return;
         }
     }
 }
 
 #ifdef MODULE_SERVER
-extern "C" int fn_4_660B0(ZoneEvent* event); // (placeholder)
+int EventAverageLevel(ZoneEvent* ev); // Host10DBD4.cpp
 
 int SZone::EventAverage() {
     ZoneEvent* ev;
@@ -631,8 +623,8 @@ int SZone::EventAverage() {
     int i;
     for (i = 0; i < 0x10; i++) {
         ev = &mEvents[i];
-        if (fn_2_10DBF8(ev)) {
-            sum += fn_4_660B0(ev);
+        if (EventHasEntries(ev)) {
+            sum += EventAverageLevel(ev);
             n++;
         }
     }
@@ -1696,8 +1688,6 @@ void SZone::SendSlots() {
 #ifdef MODULE_SERVER
 #define fn_2_C9E5C fn_4_14E08
 #define fn_2_101B6C fn_4_58370
-#define fn_2_10D580 fn_4_64654
-#define fn_2_10D5DC fn_4_646B0
 #define lbl_2_rodata_5EE10 lbl_4_rodata_26400
 #endif
 extern int gWorldId;
@@ -1709,14 +1699,12 @@ extern "C" void fn_2_101B6C(int map, int a);   // SZoneManager.cpp (placeholder)
 void MoveAll(int map, int a, int b, u16 g);    // ZoneManager1088DC.cpp
 
 // Where the game's ending leads (placeholder).
-struct ZoneTarget;
-extern "C" void fn_2_10D580(ZoneTarget* t);
-extern "C" void fn_2_10D5DC(ZoneTarget* t, int map, u16 entry, const char* name);
-struct ZoneTarget {
-    ZoneTarget() { fn_2_10D580(this); }
-    void Set(int map, u16 entry, const char* name) { fn_2_10D5DC(this, map, entry, name); }
+// (SZonePointLoc.cpp; this unit copies 0x41 name bytes.)
+struct ZoneEntry {
+    ZoneEntry();
+    void Set(int map, u16 point, const char* name);
     /* 0x0 */ s16 mMap;
-    /* 0x2 */ u16 mEntry;
+    /* 0x2 */ u16 mPoint;
     /* 0x4 */ char mName[0x41];
 };
 
@@ -1727,20 +1715,20 @@ u8 SZone::CheckEnding() {
     if (fn_2_C9E5C()) {
         WorldCall1__Fv(2);
         HostSay(lbl_2_rodata_5EE10, 1, 0);
-        ZoneTarget t = GetEnding();
+        ZoneEntry t = GetEnding();
         fn_2_101B6C(t.mMap, 1);
-        MoveAll(t.mMap, 0, 0, t.mEntry);
+        MoveAll(t.mMap, 0, 0, t.mPoint);
         return 1;
     }
     return 0;
 }
 
-ZoneTarget SZone::GetEnding() {
+ZoneEntry SZone::GetEnding() {
     AmeThreadArray* threads = &mThreads;
     ScriptClass* cls = FindScriptClass(&gScriptClasses, "ScenarioDevil");
     ScriptValue zone = threads->CallMethod(cls, "getEndingZone", 0);
     ScriptValue gen = threads->CallMethod(cls, "getEndingGen", 0);
-    ZoneTarget t;
+    ZoneEntry t;
     t.Set(zone.ToInt(), gen.ToInt(), "");
     return t;
 }
