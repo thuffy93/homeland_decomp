@@ -1,0 +1,170 @@
+// TakeBackBalloon (client and alone): the shared balloon drawn at a fixed
+// spot on the screen (lbl_3_bss_5C12C, drawn as a draw task), a Balloon
+// with lines 50 characters wide. Placeholder names.
+// NONMATCHING: draft.
+#include "types.h"
+
+// Unreferenced in this unit; kept as in the original (see HostRodata.h).
+static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
+static const u32 sRodataHead[2] = {0, 0};
+static const u32 sRodataHead6[2] = {6, 0};
+
+#include "game/CCreature.h"
+#include "game/common.h"
+#include "game/RelFrame.h"
+#ifdef MODULE_ALONE
+#include "alone/TakeBackBalloon.h"
+#endif
+
+// The box and the wait mark.
+static const TextColor sBoxColor = {0xB4, 0xB4, 0xB4, 0x5A};
+static const TextColor sMarkColor = {0x80, 0x80, 0x80, 0x80};
+
+struct TexRect;
+extern "C" {
+char* strcpy(char* dst, const char* src);
+void fn_8002FF78();
+void fn_8002F36C();
+void fn_8002F108();
+void fn_8002FFD4();
+void fn_8002FAA4(int count, int a, TextColor color);
+void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
+void fn_8002FC38();
+int fn_8002D72C(const char* text); // its width
+int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+void GXSetTevOp(int stage, int mode);
+void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
+void GXSetChanMatColor(int chan, TextColor color);
+int fn_3_B9C0(Balloon* b);
+void fn_3_99D4(int x, int y, int w, int h, u8 tail, const TextColor* color, int tabW, int tabH, u32 tailX);
+extern s16 lbl_804D7CDC; // text size (main.dol)
+extern s16 lbl_804D7CE6;
+extern TextColor lbl_804D5C8C; // the text colours (main.dol)
+extern TextColor lbl_804D5C98;
+extern TextColor lbl_804D5C9C;
+extern const TexRect lbl_800F47C8; // the wait mark
+}
+
+class TakeBackBalloon : public Balloon {
+public:
+    TakeBackBalloon() {}
+
+    virtual void SetLineChar(int line, int i, char c) { mWideLines[line][i] = c; }
+    virtual void SetLine(int line, const char* text) { strcpy(mWideLines[line], text); }
+    virtual s16 Width() { return 0x32; }
+    virtual char* Line(int line);
+    virtual void SetLogChar(int line, int i, char c) { mWideLog[line][i] = c; }
+    virtual s16 LogWidth() { return 0x32; }
+    virtual char* LogLine(int line);
+    virtual char* Buffer() { return mWideBuffer; }
+    virtual s16 BufferSize() { return 0x96; }
+    virtual void Draw(CCreature* owner, int height) {}
+
+    /* 0x1A4 */ char mWideLines[3][0x33];
+    /* 0x23D */ char mWideLog[3][0x33];
+    /* 0x2D6 */ char mWideBuffer[0x96];
+    /* 0x36C */ u8 unk36C[8];
+};
+
+extern "C" TakeBackBalloon lbl_3_bss_5C12C;
+
+// Draws it (a draw task).
+extern "C" void fn_3_87F0C(TakeBackBalloon* b) {
+    fn_8002FF78();
+    fn_8002F36C();
+    fn_8002F108();
+    GXSetTevOp(0, 0);
+    GXSetAlphaCompare(7, 0, 0, 7, 0);
+    fn_8002F36C();
+    fn_3_B9C0(b);
+    for (int i = 0; i < 3; i++) {
+        if (b->LogLine(i)[0]) {
+        }
+    }
+    lbl_804D7CDC = 0x140;
+    lbl_804D7CE6 = 2;
+    int width = 0;
+    int lines;
+    for (lines = 0; lines < 3; lines++) {
+        if (!b->Line(lines)[0]) {
+            break;
+        }
+        int w = fn_8002D72C(b->Line(lines));
+        if (width < w) {
+            width = w;
+        }
+    }
+    int logs = 0;
+    for (int i = 0; i < 3; i++) {
+        char* l = b->LogLine(i);
+        if (l[0]) {
+            int w = fn_8002D72C(l);
+            if (width < w) {
+                width = w;
+            }
+            logs++;
+        }
+    }
+    f32 boxW = 500.0f;
+    int nameW = 0;
+    int nameH = 0;
+    if (b->mName[0]) {
+        lbl_804D7CDC = 0x100;
+        lbl_804D7CE6 = 2;
+        nameW = fn_8002D72C(b->mName) + 0x10;
+        nameH = 0x11;
+        if ((f32)nameW > boxW) {
+            boxW = nameW + 8;
+        }
+    }
+    if (b->unk104 || logs) {
+        fn_3_99D4(62.0f, 324.0f, boxW, 92.0f, 0, &sBoxColor, nameW, nameH, 0x10);
+    }
+    fn_8002FFD4();
+    GXSetChanMatColor(4, lbl_804D5C8C);
+    int x = 70.0f;
+    lbl_804D7CDC = 0x140;
+    lbl_804D7CE6 = 2;
+    for (int i = 0; i < lines; i++) {
+        fn_8002DF28(x, 332.0f + i * 0x16, 0, b->Line(i));
+    }
+    GXSetChanMatColor(4, lbl_804D5C9C);
+    int k = b->mLogPos;
+    for (int i = 0; i < logs;) {
+        char* l = b->LogLine(k);
+        if (l[0]) {
+            fn_8002DF28(70.0f, 332.0f + i * 0x16, 0, l);
+            i++;
+        }
+        k = (k + 1) % 3;
+    }
+    if (b->mName[0] && (b->unk104 || logs + lines != 0)) {
+        fn_8002FFD4();
+        GXSetChanMatColor(4, lbl_804D5C98);
+        lbl_804D7CDC = 0x100;
+        lbl_804D7CE6 = 2;
+        fn_8002DF28(70.0f, 314.0f, 0, b->mName);
+    }
+    if (b->unk104 && (b->mFlags & 1) && b->mMode == 0) {
+        f32 bx = 62.0f + boxW * 0.5f;
+        f32 by = 324.0f + ((lines + logs) * 0x16 + 0x10);
+        fn_8002FF78();
+        fn_8002F108();
+        fn_8002FAA4(1, 3, sMarkColor);
+        fn_8002FC3C(&lbl_800F47C8, (int)(bx - 12.0f), (int)((by - 12.0f) + b->mBlinkFrame), (int)(12.0f + bx),
+                    (int)((12.0f + by) + b->mBlinkFrame), 0);
+        fn_8002FC38();
+    }
+}
+
+char* TakeBackBalloon::Line(int line) {
+    return mWideLines[line];
+}
+
+char* TakeBackBalloon::LogLine(int line) {
+    return mWideLog[line];
+}
+
+extern "C" {
+TakeBackBalloon lbl_3_bss_5C12C;
+}
