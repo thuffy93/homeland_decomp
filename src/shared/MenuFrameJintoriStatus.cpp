@@ -306,16 +306,15 @@ extern "C" void fn_3_62914(MenuFrameJintoriStatus* f, const MenuPoint* at, int w
         fn_8002F5A4(x + 0x14, y + 0x14, 0, w + 0xA, h + 0xA, &sColorRow);
     }
     fn_8002F108();
-    Color white(0xFF, 0xFF, 0xFF, 0xFF);
-    fn_8002FBA4(3, white);
-    s16 x1 = x + 0x18;
-    s16 y1 = y + 0x18;
-    s16 x2 = w + x1;
-    s16 x3 = x + w + 0x30;
-    s16 y2 = h + y1;
-    Piece(&lbl_800F4688, x, y, x1, y1);
-    Piece(&lbl_800F4698, x1, y, x2, y1);
-    Piece(&lbl_800F46A8, x2, y, x3, y1);
+    fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, 0xFF));
+    Piece(&lbl_800F4688, x, y, x + 0x18, y + 0x18);
+    int x1 = x + 0x18;
+    int y1 = y + 0x18;
+    Piece(&lbl_800F4698, x1, y, w + x1, y1);
+    int x2 = w + x1;
+    Piece(&lbl_800F46A8, x2, y, x + w + 0x30, y1);
+    int x3 = x + w + 0x30;
+    int y2 = h + y1;
     Piece(&lbl_800F46B8, x, y1, x1, y2);
     Piece(&lbl_800F46C8, x2, y1, x3, y2);
     Piece(&lbl_800F46D8, x, y2, x1, y2 + 0x40);
