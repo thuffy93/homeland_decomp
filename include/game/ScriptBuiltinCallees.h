@@ -872,28 +872,28 @@ int Send298__5SZoneFf(int, f32);
 #define SBC_105688 Send298__5SZoneFf
 int Send299__5SZoneFi(int, int);
 #define SBC_1056EC Send299__5SZoneFi
-int fn_4_5C6A8(int, u8);
-#define SBC_1059E0 fn_4_5C6A8
-int fn_4_5C72C(int, u8);
-#define SBC_105A58 fn_4_5C72C
-int fn_4_5C7B0(void*, void*, int);
-#define SBC_105AD0 fn_4_5C7B0
-int fn_4_5C934(void*, void*, int);
-#define SBC_105C00 fn_4_5C934
-int fn_4_5CAB8(int, int);
-#define SBC_105D30 fn_4_5CAB8
-int fn_4_5CAE4(int, int);
-#define SBC_105D5C fn_4_5CAE4
-int fn_4_5CB10(int, int, void*, u8);
-#define SBC_105D88 fn_4_5CB10
-int fn_4_5CCD0(int, u16, int, int, int);
-#define SBC_105F00 fn_4_5CCD0
-int fn_4_5CE3C(u16, u16, u16, u16, u16);
-#define SBC_10603C fn_4_5CE3C
+int SetFlag2D190__5SZoneFi(int, u8);
+#define SBC_1059E0 SetFlag2D190__5SZoneFi
+int SetFlag2D191__5SZoneFi(int, u8);
+#define SBC_105A58 SetFlag2D191__5SZoneFi
+int SetColors01__5SZoneFP9ZoneColorP9ZoneColori(void*, void*, int);
+#define SBC_105AD0 SetColors01__5SZoneFP9ZoneColorP9ZoneColori
+int SetColors23__5SZoneFP9ZoneColorP9ZoneColori(void*, void*, int);
+#define SBC_105C00 SetColors23__5SZoneFP9ZoneColorP9ZoneColori
+int RestoreColors01__5SZoneFi(int, int);
+#define SBC_105D30 RestoreColors01__5SZoneFi
+int RestoreColors23__5SZoneFi(int, int);
+#define SBC_105D5C RestoreColors23__5SZoneFi
+int SetFog__5SZoneFsP9ZoneColorUc(int, int, void*, u8);
+#define SBC_105D88 SetFog__5SZoneFsP9ZoneColorUc
+int SlotOn__5SZoneFUsiiUl(int, u16, int, int, int);
+#define SBC_105F00 SlotOn__5SZoneFUsiiUl
+int SlotsOn__5SZoneFUsUsUsUsUs(u16, u16, u16, u16, u16);
+#define SBC_10603C SlotsOn__5SZoneFUsUsUsUsUs
 int OnTimer__5SZoneFUs(int, u16);
 #define SBC_10621C OnTimer__5SZoneFUs
-int fn_4_5D0F8(int, u16);
-#define SBC_1062B0 fn_4_5D0F8
+int ToggleSlot__5SZoneFUs(int, u16);
+#define SBC_1062B0 ToggleSlot__5SZoneFUs
 int fn_4_5D16C(int, u16, u16);
 #define SBC_106324 fn_4_5D16C
 int fn_4_5D2D4(int, u16, f32);
@@ -4025,28 +4025,28 @@ int Send298__5SZoneFf(int, f32);
 #define SBC_105688 Send298__5SZoneFf
 int Send299__5SZoneFi(int, int);
 #define SBC_1056EC Send299__5SZoneFi
-int fn_2_1059E0(int, u8);
-#define SBC_1059E0 fn_2_1059E0
-int fn_2_105A58(int, u8);
-#define SBC_105A58 fn_2_105A58
-int fn_2_105AD0(void*, void*, int);
-#define SBC_105AD0 fn_2_105AD0
-int fn_2_105C00(void*, void*, int);
-#define SBC_105C00 fn_2_105C00
-int fn_2_105D30(int, int);
-#define SBC_105D30 fn_2_105D30
-int fn_2_105D5C(int, int);
-#define SBC_105D5C fn_2_105D5C
-int fn_2_105D88(int, int, void*, u8);
-#define SBC_105D88 fn_2_105D88
-int fn_2_105F00(int, u16, int, int, int);
-#define SBC_105F00 fn_2_105F00
-int fn_2_10603C(u16, u16, u16, u16, u16);
-#define SBC_10603C fn_2_10603C
+int SetFlag2D190__5SZoneFi(int, u8);
+#define SBC_1059E0 SetFlag2D190__5SZoneFi
+int SetFlag2D191__5SZoneFi(int, u8);
+#define SBC_105A58 SetFlag2D191__5SZoneFi
+int SetColors01__5SZoneFP9ZoneColorP9ZoneColori(void*, void*, int);
+#define SBC_105AD0 SetColors01__5SZoneFP9ZoneColorP9ZoneColori
+int SetColors23__5SZoneFP9ZoneColorP9ZoneColori(void*, void*, int);
+#define SBC_105C00 SetColors23__5SZoneFP9ZoneColorP9ZoneColori
+int RestoreColors01__5SZoneFi(int, int);
+#define SBC_105D30 RestoreColors01__5SZoneFi
+int RestoreColors23__5SZoneFi(int, int);
+#define SBC_105D5C RestoreColors23__5SZoneFi
+int SetFog__5SZoneFsP9ZoneColorUc(int, int, void*, u8);
+#define SBC_105D88 SetFog__5SZoneFsP9ZoneColorUc
+int SlotOn__5SZoneFUsiiUl(int, u16, int, int, int);
+#define SBC_105F00 SlotOn__5SZoneFUsiiUl
+int SlotsOn__5SZoneFUsUsUsUsUs(u16, u16, u16, u16, u16);
+#define SBC_10603C SlotsOn__5SZoneFUsUsUsUsUs
 int OnTimer__5SZoneFUs(int, u16);
 #define SBC_10621C OnTimer__5SZoneFUs
-int fn_2_1062B0(int, u16);
-#define SBC_1062B0 fn_2_1062B0
+int ToggleSlot__5SZoneFUs(int, u16);
+#define SBC_1062B0 ToggleSlot__5SZoneFUs
 int fn_2_106324(int, u16, u16);
 #define SBC_106324 fn_2_106324
 int fn_2_106474(int, u16, f32);

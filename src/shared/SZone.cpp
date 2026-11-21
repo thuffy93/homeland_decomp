@@ -7,6 +7,7 @@
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 #include "game/Random.h"
+#include "PowerPC_EABI_Support/include/float.h"
 
 // Unreferenced file statics (as in AppearanceCCreature).
 static u32 sRed = 0xA40025FF;
@@ -1359,9 +1360,208 @@ u8 SZone::CanJumpOut() {
     return ScriptValueIsTrue(&v);
 }
 
+void SZone::SetFlag2D190(int on) {
+    s8 v = on;
+    if (m2D190 != v) {
+        m2D190 = v;
+        Touch();
+        s8 x = m2D190;
+        if (BeginHostMsg(0x2B6)) {
+            HostWriteS8(x);
+            EndHostMsg();
+        }
+    }
+}
+
+void SZone::SetFlag2D191(int on) {
+    s8 v = on;
+    if (m2D191 != v) {
+        m2D191 = v;
+        Touch();
+        s8 x = m2D191;
+        if (BeginHostMsg(0x2B7)) {
+            HostWriteS8(x);
+            EndHostMsg();
+        }
+    }
+}
+
+static inline void SendColors(u16 id, u8 r0, u8 g0, u8 b0, u8 r1, u8 g1, u8 b1, int time) {
+    if (BeginHostMsg(id)) {
+        HostWriteU8(r0);
+        HostWriteU8(g0);
+        HostWriteU8(b0);
+        HostWriteU8(r1);
+        HostWriteU8(g1);
+        HostWriteU8(b1);
+        HostWriteS16(time);
+        EndHostMsg();
+    }
+}
+
+void SZone::SetColors01(ZoneColor* a, ZoneColor* b, int time) {
+    mColor0 = *a;
+    mColor1 = *b;
+    Touch();
+    SendColors(0x2B8, mColor0.r, mColor0.g, mColor0.b, mColor1.r, mColor1.g, mColor1.b, time);
+}
+
+void SZone::SetColors23(ZoneColor* a, ZoneColor* b, int time) {
+    mColor2 = *a;
+    mColor3 = *b;
+    Touch();
+    SendColors(0x2B9, mColor2.r, mColor2.g, mColor2.b, mColor3.r, mColor3.g, mColor3.b, time);
+}
+
+void SZone::RestoreColors01(int time) {
+    SetColors01(&mColor4, &mColor5, time);
+}
+
+void SZone::RestoreColors23(int time) {
+    SetColors23(&mColor6, &mColor7, time);
+}
+
+static inline void SendFog(s16 time, u8 r, u8 g, u8 b, u8 a, u8 x) {
+    if (BeginHostMsg(0x2AA)) {
+        HostWriteS16(time);
+        HostWriteU8(r);
+        HostWriteU8(g);
+        HostWriteU8(b);
+        HostWriteU8(a);
+        HostWriteU8(x);
+        EndHostMsg();
+    }
+}
+
+void SZone::SetFog(s16 time, ZoneColor* color, u8 x) {
+    mColor8 = *color;
+    m53C = x;
+    Touch();
+    SendFog(time, color->r, color->g, color->b, color->a, x);
+}
+
 void SZone::ResetSlots() {
     for (int i = 0; i < 0x80; i++) {
         mSlots[i].mId = 0xFFFF;
+    }
+}
+
+ZoneSlot* SZone::FindSlot(int id) {
+    for (int i = 0; i < 0x80; i++) {
+        if (mSlots[i].mId == (u16)id) {
+            return &mSlots[i];
+        }
+        if (mSlots[i].mId == 0xFFFF) {
+            return &mSlots[i];
+        }
+    }
+    return 0;
+}
+
+#ifdef MODULE_SERVER
+#define fn_2_1641C fn_4_10DD0
+#define fn_2_162B8 fn_4_10C6C
+#endif
+extern "C" void fn_2_1641C(ZoneLoader* loader, u16 id, int a, int b); // (placeholder)
+extern "C" void fn_2_162B8(ZoneLoader* loader, u16 id);               // (placeholder)
+
+void SZone::SlotOn(u16 id, int turn, int b, u32 time) {
+    ZoneSlot* slot = FindSlot(id);
+    if (slot) {
+        slot->mId = id;
+        slot->mOn = 1;
+        slot->mTime = FLT_MAX;
+        fn_2_1641C(&mLoader, id, 0, 0);
+        Touch();
+        if (BeginHostMsg(0x27A)) {
+            HostWriteU16(id);
+            HostWriteS8(turn);
+            HostWriteS8(b);
+            HostWriteSize(time);
+            EndHostMsg();
+        }
+        if ((u8)turn) {
+            for (ObjectRange it = ObjectRange((Camera*)this); it.mCur < it.mEnd; it.Next()) {
+                (*it.mCur)->TurnToRegion(id);
+            }
+        }
+    }
+}
+
+void SZone::SlotsOn(u16 a, u16 b, u16 c, u16 d, u16 e) {
+    u16 ids[5];
+    ids[0] = a;
+    ids[1] = b;
+    ids[2] = c;
+    ids[3] = d;
+    ids[4] = e;
+    for (int i = 0; i < 5; i++) {
+        u16 id = ids[i];
+        if (id != 0xFFFF) {
+            ZoneSlot* slot = FindSlot(id);
+            if (!slot) {
+                return;
+            }
+            slot->mId = id;
+            slot->mOn = 1;
+            slot->mTime = FLT_MAX;
+            fn_2_1641C(&mLoader, id, 0, 0);
+        }
+    }
+    Touch();
+    if (BeginHostMsg(0x27B)) {
+        HostWriteU16(a);
+        HostWriteU16(b);
+        HostWriteU16(c);
+        HostWriteU16(d);
+        HostWriteU16(e);
+        EndHostMsg();
+    }
+}
+
+u8 SZone::SetTimer(u16 id, s16 frames) {
+    if (frames < 0) {
+        HANG();
+    }
+    ZoneSlot* slot = FindSlot(id);
+    if (!slot || slot->mId == 0xFFFF) {
+        HANG();
+    }
+    if (frames == 0) {
+        OnTimer(id);
+        return 1;
+    }
+    if (m534 != 0xFFFF) {
+        return 0;
+    }
+    m534 = id;
+    m536 = frames;
+    return 1;
+}
+
+void SZone::OnTimer(u16 id) {
+    ZoneSlot* slot = FindSlot(id);
+    if (slot) {
+        slot->mId = id;
+        slot->mOn = 0;
+        slot->mTime = FLT_MAX;
+        fn_2_162B8(&mLoader, id);
+        Touch();
+        if (BeginHostMsg(0x27C)) {
+            HostWriteU16(id);
+            EndHostMsg();
+        }
+    }
+}
+
+void SZone::ToggleSlot(u16 id) {
+    ZoneSlot* slot = FindSlot(id);
+    if (slot) {
+        if (slot->mOn) {
+            OnTimer(id);
+        } else {
+            SlotOn(id, 0, 0, 0);
+        }
     }
 }
 
