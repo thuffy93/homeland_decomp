@@ -102,6 +102,7 @@ struct SCondition {
     void Update();                                    // fn_2_CB430 (placeholder)
     void Clear(int kind);                             // fn_2_CB9A8 (placeholder)
     void TickLasting(void* out);                      // fn_2_CB664 (placeholder)
+    void Show(u8 kind);                               // fn_2_CC0B8 (placeholder)
     u8 TryPanic();                                    // fn_2_CBF04 (placeholder)
     const char* SealText(u32 mask);                   // fn_2_110E0 (placeholder)
 

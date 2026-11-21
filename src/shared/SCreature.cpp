@@ -2067,6 +2067,82 @@ void SCreature::TickGround() {
     }
 }
 
+// A harmful ground hurts the creature: lava (11), poison (10, which also
+// poisons) and 12 (which also gives condition 3). Placeholder names.
+// RoundF narrowed to s16 inside the inline (the variable's extsh is left to
+// its uses).
+static inline s16 RoundS(f32 x) {
+    return x >= 0.0f ? FloorF(0.5f + x) : CeilF(x - 0.5f);
+}
+
+void SCreature::HurtByGround() {
+    if (!(mType & 0x10)) {
+        return;
+    }
+    if (mHp <= 0) {
+        return;
+    }
+    SCondition* cond;
+    s16 damage;
+    u8 ground;
+    Phenomenon* p;
+    damage = -1;
+    ground = GroundType(Base());
+    cond = &mParams;
+    p = 0;
+    if (ground == 11) {
+        u16 r = fn_8001A8E0(&lbl_801ACAA4, 0, 10);
+        damage = RoundS((r + 25) * GetResistRate(0));
+        if (mResistFlags & 0x81) {
+            damage /= 2;
+        }
+    } else if (ground == 10) {
+        damage = RoundS(4.0f * GetResistRate(11));
+        p = new PhenomenonCondition(11, 0, 50, AttackInfo(0x7FFF, 1));
+    } else if (ground == 12) {
+        damage = RoundS(15.0f * GetResistRate(2));
+        if (mResistFlags & 0x408) {
+            damage /= 2;
+        }
+        p = new PhenomenonCondition(3, 0, 50, AttackInfo(300, 1));
+    }
+    if (p) {
+        PhenomenonResult res;
+        res.mFlags = 0;
+        res.mDamageResult = 0;
+        Receive(p, &res, this);
+        if (!res.mBytes[2]) {
+            cond->Show(res.mBytes[0]);
+        }
+        delete p;
+    }
+    if (damage >= 0) {
+        u8 out;
+        Damage(0, damage, 0, &out, 1);
+        mZone->Touch();
+        u8 shown;
+        s16 hp;
+#ifdef MODULE_SERVER
+        u16 id;
+        hp = mHp;
+        id = mId;
+        shown = out;
+#else
+        hp = mHp;
+        shown = out;
+        u16 id = mId;
+#endif
+        if (BeginHostMsg(0x1CB)) {
+            HostWriteU16(id);
+            HostWriteS16(hp);
+            HostWriteS16(damage);
+            HostWriteU8(ground);
+            HostWriteU8(shown);
+            EndHostMsg();
+        }
+    }
+}
+
 void SCreature::MarkField(int a) {
     FieldMark(((Camera*)mZone)->GetField(), a, &mPos);
 }
