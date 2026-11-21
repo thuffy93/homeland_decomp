@@ -134,8 +134,8 @@ void fn_3_800E4(Balloon* b);
 void fn_3_80100(u8 hide);
 void fn_3_801A0(u8 hide, u16 except);
 void fn_3_8029C(u8 on);
-void fn_3_80F14(Balloon* b, u8 on);
-void fn_3_80F70(Balloon* b, u8 on);
+void fn_3_80F14(u8 on);
+void fn_3_80F70(u8 on);
 void fn_3_81FD0();
 void fn_3_82328(u32 i, const Color* c);
 }
@@ -549,18 +549,20 @@ extern "C" void fn_3_80E94(const void* msg) {
 }
 
 extern "C" void fn_3_80EC4(const void* msg) {
-    fn_3_80F14(gLocalPlayer->GetBalloon(), M(s8, 0) != 0);
+    gLocalPlayer->GetBalloon();
+    fn_3_80F14(M(s8, 0) != 0);
 }
 
-extern "C" void fn_3_80F14(Balloon* b, u8 on) {
+extern "C" void fn_3_80F14(u8 on) {
     lbl_3_data_5000 = on;
 }
 
 extern "C" void fn_3_80F20(const void* msg) {
-    fn_3_80F70(gLocalPlayer->GetBalloon(), M(s8, 0) != 0);
+    gLocalPlayer->GetBalloon();
+    fn_3_80F70(M(s8, 0) != 0);
 }
 
-extern "C" void fn_3_80F70(Balloon* b, u8 on) {
+extern "C" void fn_3_80F70(u8 on) {
     lbl_3_bss_20F1 = on;
 }
 

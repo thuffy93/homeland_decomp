@@ -194,8 +194,10 @@ extern "C" void fn_3_553C4(TechniqueTargeting* t, CCreature* actor, const int* t
     t->mTarget = 0;
     t->mFocus = 0xFFFF;
     t->mAim.value = PF(t->mActor, f32, 0x434);
-    TargetList all = {0};
-    TargetList found = {0};
+    TargetList all;
+    TargetFilter::Clear(all.mItems);
+    TargetList found;
+    TargetFilter::Clear(found.mItems);
     t->mFilter->Collect(all.mItems, 0);
     t->mFilter->FromList(found.mItems, all.mItems);
     for (int i = 0; i < 35; i++) {
@@ -296,12 +298,15 @@ extern "C" void fn_3_55784(TechniqueTargeting* t) {
 
 // A frame of picking: 0 picked, 1 cancelled, 2 still picking.
 extern "C" int fn_3_5599C(TechniqueTargeting* t, PlayerPad* pad) {
-    TargetList all = {0};
-    TargetList found = {0};
+    TargetList all;
+    TargetFilter::Clear(all.mItems);
+    TargetList found;
+    TargetFilter::Clear(found.mItems);
     t->mFilter->Collect(all.mItems, 0);
     t->mFilter->FromList(found.mItems, all.mItems);
     if (((u8*)t->mActor->GetStatus())[4] == 6 && t->mFilter->Unk08()) {
-        TargetList near = {0};
+        TargetList near;
+        TargetFilter::Clear(near.mItems);
         t->mFilter->FromListInRange(near.mItems, found.mItems, 8.0f);
         found = near;
     }
@@ -383,8 +388,10 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
     int mode = fn_3_574C4(t);
     if (mode == 0) {
         Root(t->mAimModel)->mVisible = 0;
-        TargetList all = {0};
-        TargetList found = {0};
+        TargetList all;
+        TargetFilter::Clear(all.mItems);
+        TargetList found;
+        TargetFilter::Clear(found.mItems);
         t->mFilter->Collect(all.mItems, 0);
         t->mFilter->FromList(found.mItems, all.mItems);
         u16 ids[36];
@@ -679,7 +686,8 @@ extern "C" void fn_3_56CD8(TechniqueTargeting* t, TargetList* list, PlayerPad* p
         t->mTarget = it.Get();
         return;
     }
-    TargetList ahead = {0};
+    TargetList ahead;
+    TargetFilter::Clear(ahead.mItems);
     u8 stepped = 0;
     u8 forward = 1;
     Angle way;
