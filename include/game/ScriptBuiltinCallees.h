@@ -876,16 +876,16 @@ int SetFlag2D190__5SZoneFi(int, u8);
 #define SBC_1059E0 SetFlag2D190__5SZoneFi
 int SetFlag2D191__5SZoneFi(int, u8);
 #define SBC_105A58 SetFlag2D191__5SZoneFi
-int SetColors01__5SZoneFP9ZoneColorP9ZoneColori(void*, void*, int);
-#define SBC_105AD0 SetColors01__5SZoneFP9ZoneColorP9ZoneColori
-int SetColors23__5SZoneFP9ZoneColorP9ZoneColori(void*, void*, int);
-#define SBC_105C00 SetColors23__5SZoneFP9ZoneColorP9ZoneColori
+int SetColors01__5SZoneFPC9ZoneColorPC9ZoneColori(void*, void*, int);
+#define SBC_105AD0 SetColors01__5SZoneFPC9ZoneColorPC9ZoneColori
+int SetColors23__5SZoneFPC9ZoneColorPC9ZoneColori(void*, void*, int);
+#define SBC_105C00 SetColors23__5SZoneFPC9ZoneColorPC9ZoneColori
 int RestoreColors01__5SZoneFi(int, int);
 #define SBC_105D30 RestoreColors01__5SZoneFi
 int RestoreColors23__5SZoneFi(int, int);
 #define SBC_105D5C RestoreColors23__5SZoneFi
-int SetFog__5SZoneFsP9ZoneColorUc(int, int, void*, u8);
-#define SBC_105D88 SetFog__5SZoneFsP9ZoneColorUc
+int SetFog__5SZoneFsPC9ZoneColorUc(int, int, void*, u8);
+#define SBC_105D88 SetFog__5SZoneFsPC9ZoneColorUc
 int SlotOn__5SZoneFUsiiUl(int, u16, int, int, int);
 #define SBC_105F00 SlotOn__5SZoneFUsiiUl
 int SlotsOn__5SZoneFUsUsUsUsUs(u16, u16, u16, u16, u16);
@@ -4029,16 +4029,16 @@ int SetFlag2D190__5SZoneFi(int, u8);
 #define SBC_1059E0 SetFlag2D190__5SZoneFi
 int SetFlag2D191__5SZoneFi(int, u8);
 #define SBC_105A58 SetFlag2D191__5SZoneFi
-int SetColors01__5SZoneFP9ZoneColorP9ZoneColori(void*, void*, int);
-#define SBC_105AD0 SetColors01__5SZoneFP9ZoneColorP9ZoneColori
-int SetColors23__5SZoneFP9ZoneColorP9ZoneColori(void*, void*, int);
-#define SBC_105C00 SetColors23__5SZoneFP9ZoneColorP9ZoneColori
+int SetColors01__5SZoneFPC9ZoneColorPC9ZoneColori(void*, void*, int);
+#define SBC_105AD0 SetColors01__5SZoneFPC9ZoneColorPC9ZoneColori
+int SetColors23__5SZoneFPC9ZoneColorPC9ZoneColori(void*, void*, int);
+#define SBC_105C00 SetColors23__5SZoneFPC9ZoneColorPC9ZoneColori
 int RestoreColors01__5SZoneFi(int, int);
 #define SBC_105D30 RestoreColors01__5SZoneFi
 int RestoreColors23__5SZoneFi(int, int);
 #define SBC_105D5C RestoreColors23__5SZoneFi
-int SetFog__5SZoneFsP9ZoneColorUc(int, int, void*, u8);
-#define SBC_105D88 SetFog__5SZoneFsP9ZoneColorUc
+int SetFog__5SZoneFsPC9ZoneColorUc(int, int, void*, u8);
+#define SBC_105D88 SetFog__5SZoneFsPC9ZoneColorUc
 int SlotOn__5SZoneFUsiiUl(int, u16, int, int, int);
 #define SBC_105F00 SlotOn__5SZoneFUsiiUl
 int SlotsOn__5SZoneFUsUsUsUsUs(u16, u16, u16, u16, u16);

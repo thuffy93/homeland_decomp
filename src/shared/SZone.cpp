@@ -1399,14 +1399,14 @@ static inline void SendColors(u16 id, u8 r0, u8 g0, u8 b0, u8 r1, u8 g1, u8 b1, 
     }
 }
 
-void SZone::SetColors01(ZoneColor* a, ZoneColor* b, int time) {
+void SZone::SetColors01(const ZoneColor* a, const ZoneColor* b, int time) {
     mColor0 = *a;
     mColor1 = *b;
     Touch();
     SendColors(0x2B8, mColor0.r, mColor0.g, mColor0.b, mColor1.r, mColor1.g, mColor1.b, time);
 }
 
-void SZone::SetColors23(ZoneColor* a, ZoneColor* b, int time) {
+void SZone::SetColors23(const ZoneColor* a, const ZoneColor* b, int time) {
     mColor2 = *a;
     mColor3 = *b;
     Touch();
@@ -1433,7 +1433,7 @@ static inline void SendFog(s16 time, u8 r, u8 g, u8 b, u8 a, u8 x) {
     }
 }
 
-void SZone::SetFog(s16 time, ZoneColor* color, u8 x) {
+void SZone::SetFog(s16 time, const ZoneColor* color, u8 x) {
     mColor8 = *color;
     m53C = x;
     Touch();
@@ -1446,13 +1446,14 @@ void SZone::ResetSlots() {
     }
 }
 
-ZoneSlot* SZone::FindSlot(int id) {
+ZoneSlot* SZone::FindSlot(u16 id) {
     for (int i = 0; i < 0x80; i++) {
-        if (mSlots[i].mId == (u16)id) {
-            return &mSlots[i];
+        ZoneSlot* slot = &mSlots[i];
+        if (slot->mId == id) {
+            return slot;
         }
-        if (mSlots[i].mId == 0xFFFF) {
-            return &mSlots[i];
+        if (slot->mId == 0xFFFF) {
+            return slot;
         }
     }
     return 0;

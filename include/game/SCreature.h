@@ -455,13 +455,13 @@ public:
     void Init(int map);
     void SetFlag2D190(int on);               // message 0x2B6
     void SetFlag2D191(int on);               // message 0x2B7
-    void SetColors01(ZoneColor* a, ZoneColor* b, int time); // message 0x2B8
-    void SetColors23(ZoneColor* a, ZoneColor* b, int time); // message 0x2B9
+    void SetColors01(const ZoneColor* a, const ZoneColor* b, int time); // message 0x2B8
+    void SetColors23(const ZoneColor* a, const ZoneColor* b, int time); // message 0x2B9
     void RestoreColors01(int time);          // from mColor4/5
     void RestoreColors23(int time);          // from mColor6/7
-    void SetFog(s16 time, ZoneColor* color, u8 x); // message 0x2AA (placeholder)
+    void SetFog(s16 time, const ZoneColor* color, u8 x); // message 0x2AA (placeholder)
     void ResetSlots();                       // fn_2_105E84
-    ZoneSlot* FindSlot(int id);              // the slot of id or a free one
+    ZoneSlot* FindSlot(u16 id);              // the slot of id or a free one
     void SlotOn(u16 id, int turn, int b, u32 time); // message 0x27A
     void SlotsOn(u16 a, u16 b, u16 c, u16 d, u16 e); // message 0x27B
     u8 SetTimer(u16 id, s16 frames);         // OnTimer after frames
