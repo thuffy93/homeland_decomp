@@ -135,13 +135,19 @@ struct PlayerParty {
 
 struct PartyIter {
     PartyIter(PlayerParty* party) {
+        mParty = party;
         mCur = party->mMembers;
         if (!*mCur) {
-            while (!*++mCur && mCur < party->mMembers + PLAYER_MAX) {
-            }
+            Next();
+        }
+    }
+    bool Valid() { return mCur < mParty->mMembers + PLAYER_MAX; }
+    void Next() {
+        while (!*++mCur && Valid()) {
         }
     }
     SCreature** mCur;
+    PlayerParty* mParty;
 };
 
 // Incoming request replies (message layouts; placeholder names).
@@ -472,8 +478,9 @@ void SAccountPlayer::OnDying() {
 }
 
 u8 SAccountPlayer::VAC(int* reason) {
+    ActionStateSCreature* s = mActionStates.Cur();
     *reason = 0;
-    if (ActionId(this) == 3) {
+    if ((s ? s->GetId() : 0) == 3) {
         return 0;
     }
     u8 busy = 0;
@@ -498,12 +505,8 @@ void SAccountPlayer::WarpHere(int map, int a, int b, u16 point, f32 f) {
     PlayerParty party;
     CollectParty(&party);
     StartList4(mZone, map, a, b);
-    PartyIter it(&party);
-    SCreature** end = party.mMembers + PLAYER_MAX;
-    while (it.mCur < end) {
+    for (PartyIter it(&party); it.Valid(); it.Next()) {
         AddToListHere(*it.mCur, point, f);
-        while (!*++it.mCur && it.mCur < end) {
-        }
     }
     CommitList();
 }
@@ -515,12 +518,8 @@ void SAccountPlayer::WarpTo(int map, int a, int b, Vec2* pos, f32* angle) {
     PlayerParty party;
     CollectParty(&party);
     StartList4(mZone, map, a, b);
-    PartyIter it(&party);
-    SCreature** end = party.mMembers + PLAYER_MAX;
-    while (it.mCur < end) {
+    for (PartyIter it(&party); it.Valid(); it.Next()) {
         AddToListAt(*it.mCur, (const f32*)pos, &mFacing);
-        while (!*++it.mCur && it.mCur < end) {
-        }
     }
     CommitList();
 }
