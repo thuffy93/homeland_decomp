@@ -880,56 +880,56 @@ int fn_4_95184(int);
 #define SBC_115658 fn_4_95184
 int fn_4_952D4(int);
 #define SBC_115898 fn_4_952D4
-int fn_4_A9C98(void*, int, u8, int);
-#define SBC_115D70 fn_4_A9C98
-int fn_4_A9D58(void*, int, u8, int);
-#define SBC_115E0C fn_4_A9D58
-int fn_4_A9E18(void*, int, u8, int);
-#define SBC_115EA8 fn_4_A9E18
-int fn_4_A9ED8(void*, int);
-#define SBC_115F44 fn_4_A9ED8
-int fn_4_A9F40(void*, int, u8, int);
-#define SBC_115FA0 fn_4_A9F40
-int fn_4_AA008(void*, u8, int);
-#define SBC_116044 fn_4_AA008
-int fn_4_AA09C(void*, int);
-#define SBC_1160C0 fn_4_AA09C
-int fn_4_AA108(void*, u8);
-#define SBC_116120 fn_4_AA108
-int fn_4_AA170(void*, int);
-#define SBC_11617C fn_4_AA170
-int fn_4_AA1DC(void*);
-#define SBC_1161DC fn_4_AA1DC
-int fn_4_AA21C(void*, u8);
-#define SBC_11621C fn_4_AA21C
-int fn_4_AA284(void*, u8, int);
-#define SBC_116278 fn_4_AA284
-int fn_4_AA314(void*, int);
-#define SBC_1162F0 fn_4_AA314
-int fn_4_AA378(void*, int, u8, u8, s16, int);
-#define SBC_116348 fn_4_AA378
-int fn_4_AA474(void*, int, u8, u8, int);
-#define SBC_11640C fn_4_AA474
-int fn_4_AA568(void*, int);
-#define SBC_1164C8 fn_4_AA568
-int fn_4_AA5CC(void*);
-#define SBC_116524 fn_4_AA5CC
-int fn_4_AA604(void*, int, u8, u8, u8, s16);
-#define SBC_11655C fn_4_AA604
-int fn_4_AA700(void*, int, u8);
-#define SBC_116620 fn_4_AA700
-int fn_4_AA790(void*, int, u8, u8);
-#define SBC_11669C fn_4_AA790
-int fn_4_AA844(void*, u8);
-#define SBC_116730 fn_4_AA844
-int fn_4_AA8AC(int, s16*);
-#define SBC_11678C fn_4_AA8AC
-int fn_4_AA8F4(void);
-#define SBC_1167D4 fn_4_AA8F4
-void fn_4_AA904(void*);
-#define SBC_1167E4 fn_4_AA904
-void fn_4_AA950(void*);
-#define SBC_116830 fn_4_AA950
+int PlayMusic__9ZoneSoundFiUcUl(void*, int, u8, int);
+#define SBC_115D70 PlayMusic__9ZoneSoundFiUcUl
+int PlayMusic2__9ZoneSoundFiUcUl(void*, int, u8, int);
+#define SBC_115E0C PlayMusic2__9ZoneSoundFiUcUl
+int PlayMusic3__9ZoneSoundFiUcUl(void*, int, u8, int);
+#define SBC_115EA8 PlayMusic3__9ZoneSoundFiUcUl
+int SetAmbience__9ZoneSoundFi(void*, int);
+#define SBC_115F44 SetAmbience__9ZoneSoundFi
+int PlayJingle__9ZoneSoundFiUcUl(void*, int, u8, int);
+#define SBC_115FA0 PlayJingle__9ZoneSoundFiUcUl
+int SetJingleMode__9ZoneSoundFUcUl(void*, u8, int);
+#define SBC_116044 SetJingleMode__9ZoneSoundFUcUl
+int StopJingle__9ZoneSoundFUl(void*, int);
+#define SBC_1160C0 StopJingle__9ZoneSoundFUl
+int SetFlag3C__9ZoneSoundFi(void*, u8);
+#define SBC_116120 SetFlag3C__9ZoneSoundFi
+int Pause__9ZoneSoundFUl(void*, int);
+#define SBC_11617C Pause__9ZoneSoundFUl
+int Resume__9ZoneSoundFv(void*);
+#define SBC_1161DC Resume__9ZoneSoundFv
+int SetFlag3E__9ZoneSoundFi(void*, u8);
+#define SBC_11621C SetFlag3E__9ZoneSoundFi
+int Send2DB__9ZoneSoundFUcUl(void*, u8, int);
+#define SBC_116278 Send2DB__9ZoneSoundFUcUl
+int Send2DC__9ZoneSoundFUl(void*, int);
+#define SBC_1162F0 Send2DC__9ZoneSoundFUl
+int PlaySe__9ZoneSoundFiUcUcsi(void*, int, u8, u8, s16, int);
+#define SBC_116348 PlaySe__9ZoneSoundFiUcUcsi
+int PlaySeAll__9ZoneSoundFiUcUcs(void*, int, u8, u8, int);
+#define SBC_11640C PlaySeAll__9ZoneSoundFiUcUcs
+int StopSe__9ZoneSoundFi(void*, int);
+#define SBC_1164C8 StopSe__9ZoneSoundFi
+int StopAllSe__9ZoneSoundFv(void*);
+#define SBC_116524 StopAllSe__9ZoneSoundFv
+int PlaySe2__9ZoneSoundFiUcUcUcs(void*, int, u8, u8, u8, s16);
+#define SBC_11655C PlaySe2__9ZoneSoundFiUcUcUcs
+int Send2E1__9ZoneSoundFiUc(void*, int, u8);
+#define SBC_116620 Send2E1__9ZoneSoundFiUc
+int Send2E2__9ZoneSoundFiUcUc(void*, int, u8, u8);
+#define SBC_11669C Send2E2__9ZoneSoundFiUcUc
+int SetVolume__9ZoneSoundFUc(void*, u8);
+#define SBC_116730 SetVolume__9ZoneSoundFUc
+int SetSoundList__FiPs(int, s16*);
+#define SBC_11678C SetSoundList__FiPs
+int ClearSoundList__Fv(void);
+#define SBC_1167D4 ClearSoundList__Fv
+void LoadSoundList__FPv(void*);
+#define SBC_1167E4 LoadSoundList__FPv
+void SaveSoundList__FP9mpsStream(void*);
+#define SBC_116830 SaveSoundList__FP9mpsStream
 int ClearTeams__Fv(void);
 #define SBC_116BD4 ClearTeams__Fv
 int TeamCall1173DC__Fs(s16);
@@ -3873,56 +3873,56 @@ int fn_2_115658(int);
 #define SBC_115658 fn_2_115658
 int fn_2_115898(int);
 #define SBC_115898 fn_2_115898
-int fn_2_115D70(void*, int, u8, int);
-#define SBC_115D70 fn_2_115D70
-int fn_2_115E0C(void*, int, u8, int);
-#define SBC_115E0C fn_2_115E0C
-int fn_2_115EA8(void*, int, u8, int);
-#define SBC_115EA8 fn_2_115EA8
-int fn_2_115F44(void*, int);
-#define SBC_115F44 fn_2_115F44
-int fn_2_115FA0(void*, int, u8, int);
-#define SBC_115FA0 fn_2_115FA0
-int fn_2_116044(void*, u8, int);
-#define SBC_116044 fn_2_116044
-int fn_2_1160C0(void*, int);
-#define SBC_1160C0 fn_2_1160C0
-int fn_2_116120(void*, u8);
-#define SBC_116120 fn_2_116120
-int fn_2_11617C(void*, int);
-#define SBC_11617C fn_2_11617C
-int fn_2_1161DC(void*);
-#define SBC_1161DC fn_2_1161DC
-int fn_2_11621C(void*, u8);
-#define SBC_11621C fn_2_11621C
-int fn_2_116278(void*, u8, int);
-#define SBC_116278 fn_2_116278
-int fn_2_1162F0(void*, int);
-#define SBC_1162F0 fn_2_1162F0
-int fn_2_116348(void*, int, u8, u8, s16, int);
-#define SBC_116348 fn_2_116348
-int fn_2_11640C(void*, int, u8, u8, int);
-#define SBC_11640C fn_2_11640C
-int fn_2_1164C8(void*, int);
-#define SBC_1164C8 fn_2_1164C8
-int fn_2_116524(void*);
-#define SBC_116524 fn_2_116524
-int fn_2_11655C(void*, int, u8, u8, u8, s16);
-#define SBC_11655C fn_2_11655C
-int fn_2_116620(void*, int, u8);
-#define SBC_116620 fn_2_116620
-int fn_2_11669C(void*, int, u8, u8);
-#define SBC_11669C fn_2_11669C
-int fn_2_116730(void*, u8);
-#define SBC_116730 fn_2_116730
-int fn_2_11678C(int, s16*);
-#define SBC_11678C fn_2_11678C
-int fn_2_1167D4(void);
-#define SBC_1167D4 fn_2_1167D4
-void fn_2_1167E4(void*);
-#define SBC_1167E4 fn_2_1167E4
-void fn_2_116830(void*);
-#define SBC_116830 fn_2_116830
+int PlayMusic__9ZoneSoundFiUcUl(void*, int, u8, int);
+#define SBC_115D70 PlayMusic__9ZoneSoundFiUcUl
+int PlayMusic2__9ZoneSoundFiUcUl(void*, int, u8, int);
+#define SBC_115E0C PlayMusic2__9ZoneSoundFiUcUl
+int PlayMusic3__9ZoneSoundFiUcUl(void*, int, u8, int);
+#define SBC_115EA8 PlayMusic3__9ZoneSoundFiUcUl
+int SetAmbience__9ZoneSoundFi(void*, int);
+#define SBC_115F44 SetAmbience__9ZoneSoundFi
+int PlayJingle__9ZoneSoundFiUcUl(void*, int, u8, int);
+#define SBC_115FA0 PlayJingle__9ZoneSoundFiUcUl
+int SetJingleMode__9ZoneSoundFUcUl(void*, u8, int);
+#define SBC_116044 SetJingleMode__9ZoneSoundFUcUl
+int StopJingle__9ZoneSoundFUl(void*, int);
+#define SBC_1160C0 StopJingle__9ZoneSoundFUl
+int SetFlag3C__9ZoneSoundFi(void*, u8);
+#define SBC_116120 SetFlag3C__9ZoneSoundFi
+int Pause__9ZoneSoundFUl(void*, int);
+#define SBC_11617C Pause__9ZoneSoundFUl
+int Resume__9ZoneSoundFv(void*);
+#define SBC_1161DC Resume__9ZoneSoundFv
+int SetFlag3E__9ZoneSoundFi(void*, u8);
+#define SBC_11621C SetFlag3E__9ZoneSoundFi
+int Send2DB__9ZoneSoundFUcUl(void*, u8, int);
+#define SBC_116278 Send2DB__9ZoneSoundFUcUl
+int Send2DC__9ZoneSoundFUl(void*, int);
+#define SBC_1162F0 Send2DC__9ZoneSoundFUl
+int PlaySe__9ZoneSoundFiUcUcsi(void*, int, u8, u8, s16, int);
+#define SBC_116348 PlaySe__9ZoneSoundFiUcUcsi
+int PlaySeAll__9ZoneSoundFiUcUcs(void*, int, u8, u8, int);
+#define SBC_11640C PlaySeAll__9ZoneSoundFiUcUcs
+int StopSe__9ZoneSoundFi(void*, int);
+#define SBC_1164C8 StopSe__9ZoneSoundFi
+int StopAllSe__9ZoneSoundFv(void*);
+#define SBC_116524 StopAllSe__9ZoneSoundFv
+int PlaySe2__9ZoneSoundFiUcUcUcs(void*, int, u8, u8, u8, s16);
+#define SBC_11655C PlaySe2__9ZoneSoundFiUcUcUcs
+int Send2E1__9ZoneSoundFiUc(void*, int, u8);
+#define SBC_116620 Send2E1__9ZoneSoundFiUc
+int Send2E2__9ZoneSoundFiUcUc(void*, int, u8, u8);
+#define SBC_11669C Send2E2__9ZoneSoundFiUcUc
+int SetVolume__9ZoneSoundFUc(void*, u8);
+#define SBC_116730 SetVolume__9ZoneSoundFUc
+int SetSoundList__FiPs(int, s16*);
+#define SBC_11678C SetSoundList__FiPs
+int ClearSoundList__Fv(void);
+#define SBC_1167D4 ClearSoundList__Fv
+void LoadSoundList__FPv(void*);
+#define SBC_1167E4 LoadSoundList__FPv
+void SaveSoundList__FP9mpsStream(void*);
+#define SBC_116830 SaveSoundList__FP9mpsStream
 int ClearTeams__Fv(void);
 #define SBC_116BD4 ClearTeams__Fv
 int TeamCall1173DC__Fs(s16);
