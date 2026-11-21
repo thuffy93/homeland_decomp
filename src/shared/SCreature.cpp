@@ -1400,6 +1400,67 @@ void SCreature::Kill(SCreature* by, s16 power) {
     OnKilled(power);
 }
 
+// After a hit: a creature hit by a 0x66 weapon gives experience to its
+// attacker's... (placeholder); invisibility ends, and a badly hurt creature
+// may panic. result gets the flags, or the clients are told.
+// Whether a hit of amount leaves less than half the HP (an inline: hp is read
+// before GetMaxHp is called).
+static inline bool HurtBadly(s16 hp, s16 amount, SCreature* c) {
+    return hp + amount < 0.5f * c->Base()->GetMaxHp();
+}
+
+void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show) {
+    static const u8 kRevealed = 1;
+    static const u8 kPanicked = 4;
+    static const u8 kHurt = 2;
+    if (GetStatus()->mState == 0x21 && by && mHp > 0 && GetWeapon() && *(u16*)((u8*)GetWeapon() + 4) == 0x66) {
+        PhenomenonAddExp exp((f32)amount);
+        exp.unk14 = 1;
+        PhenomenonResult res;
+        res.mFlags = 0;
+        res.mDamageResult = 0;
+        Receive(&exp, &res, 0);
+        TechniqueMsg msg;
+        msg.Add(&res);
+        mZone->Touch();
+        u8* data = msg.mWriter.Begin();
+        u32 size = msg.mWriter.Size();
+        u16 id = mId;
+        if (BeginHostMsg(0x216)) {
+            HostWriteU16(id);
+            HostWriteSize(size);
+            HostWriteData(data, size);
+            EndHostMsg();
+        }
+    }
+    if (m165) {
+        EndActing(true);
+    }
+    u8 flags = 0;
+    if (mParams.mStatus[3] == 5 && fn_8001A740(&lbl_801ACAA4, 100)) {
+        mParams.Clear(5);
+        flags |= kRevealed;
+    }
+    if (mParams.mStatus[0xC] != 0x21 && HurtBadly(mHp, amount, this) && fn_8001A740(&lbl_801ACAA4, 15)) {
+        if (mParams.TryPanic()) {
+            flags |= kPanicked;
+        }
+        flags |= kHurt;
+    }
+    if (result) {
+        *result = flags;
+    } else {
+        mZone->Touch();
+        u16 id = mId;
+        if (BeginHostMsg(0x1CC)) {
+            HostWriteU16(id);
+            HostWriteU8(flags);
+            EndHostMsg();
+        }
+    }
+    m169 = 3;
+}
+
 void SCreature::AttackTimes(s16* motion, s16* time) {
     int alt = Base()->UseAltSwing() ? 1 : 0;
     if (motion) {

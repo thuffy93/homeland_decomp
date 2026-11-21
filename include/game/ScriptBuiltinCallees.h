@@ -616,8 +616,8 @@ int fn_4_3CB44(int);
 #define SBC_CB3CC fn_4_3CB44
 int AddTemporary__10SConditionFisi(void*, int, s16, int);
 #define SBC_CB82C AddTemporary__10SConditionFisi
-int fn_4_3D15C(void*, int);
-#define SBC_CB9A8 fn_4_3D15C
+int Clear__10SConditionFi(void*, int);
+#define SBC_CB9A8 Clear__10SConditionFi
 int fn_4_3D86C(int, int);
 #define SBC_CC0B8 fn_4_3D86C
 int fn_4_3D908(void*, int);
@@ -3613,8 +3613,8 @@ int fn_2_CB3CC(int);
 #define SBC_CB3CC fn_2_CB3CC
 int AddTemporary__10SConditionFisi(void*, int, s16, int);
 #define SBC_CB82C AddTemporary__10SConditionFisi
-int fn_2_CB9A8(void*, int);
-#define SBC_CB9A8 fn_2_CB9A8
+int Clear__10SConditionFi(void*, int);
+#define SBC_CB9A8 Clear__10SConditionFi
 int fn_2_CC0B8(int, int);
 #define SBC_CC0B8 fn_2_CC0B8
 int fn_2_CC13C(void*, int);
