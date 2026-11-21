@@ -2394,23 +2394,23 @@ server/GodAreaTile.cpp:
 	.bss        start:0x00059DD0 end:0x00059E28
 
 server/unk_097D98.cpp:
-	.text       start:0x00097D98 end:0x0009863C
+	.text       start:0x00097D98 end:0x00098680
 	.ctors      start:0x00000578 end:0x0000057C
 	.rodata     start:0x00029E18 end:0x00029E20
-	.data       start:0x00010E18 end:0x00010E28
-	.bss        start:0x00059E28 end:0x00059FD0
+	.data       start:0x00010E18 end:0x00010E80
+	.bss        start:0x00059E28 end:0x00059FD8
 
 server/unk_09863C.cpp:
-	.text       start:0x0009863C end:0x000988C8
+	.text       start:0x00098680 end:0x000988C8
 	.ctors      start:0x0000057C end:0x00000580
 	.rodata     start:0x00029E20 end:0x00029E28
-	.bss        start:0x00059FD0 end:0x0005A030
+	.bss        start:0x00059FD8 end:0x0005A030
 
 server/CellArray_2.cpp:
 	.text       start:0x000988C8 end:0x00098BB0
 	.ctors      start:0x00000580 end:0x00000584
 	.rodata     start:0x00029E28 end:0x00029E30
-	.data       start:0x00010E28 end:0x00010E90
+	.data       start:0x00010E80 end:0x00010E90
 	.bss        start:0x0005A030 end:0x0005A090
 
 server/unk_098BB0.cpp:

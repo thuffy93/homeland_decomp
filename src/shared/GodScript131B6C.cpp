@@ -17,17 +17,7 @@
 #ifdef MODULE_SERVER
 // The god event an id starts (vtable at +4; slot 0x8 is its deleting
 // destructor).
-class GodEvent {
-public:
-    u8 unk0[4];
-    virtual ~GodEvent();
-};
-
 extern "C" {
-GodEvent* fn_4_98098(int id);
-void fn_4_9839C(void);
-u32 fn_4_97E6C(int id);
-void fn_4_9831C(void);
 void fn_80006A80(void);
 void fn_80029A78(int screen, int a, int b, int c, int d, int e);
 }
@@ -61,10 +51,10 @@ void ClearGodFlag(int id) {
     }
     lbl_4_bss_53370[(u32)i >> 3] &= ~(1 << (i & 7));
     if (((GodState*)gActingList.mState)->GetId() == 1) {
-        GodEvent* event = fn_4_98098(id);
-        if (event != 0) {
-            fn_4_9839C();
-            delete event;
+        GodAreaTile* tile = FindMapTile(id);
+        if (tile != 0) {
+            RemoveLines(tile);
+            delete tile;
         }
     }
 #endif
@@ -77,8 +67,9 @@ void SetGodFlag(int id) {
         HANG();
     }
     lbl_4_bss_53370[(u32)i >> 3] |= 1 << (i & 7);
-    if (((GodState*)gActingList.mState)->GetId() == 1 && fn_4_97E6C(id) != 0) {
-        fn_4_9831C();
+    GodAreaTile* tile;
+    if (((GodState*)gActingList.mState)->GetId() == 1 && (tile = ShowMapTile(id)) != 0) {
+        AddLines(tile);
     }
 #endif
 }

@@ -61,4 +61,13 @@ public:
     };
 };
 
+// An iterator one word bigger (the god units copy 12 bytes; placeholder
+// name, the third word is never set).
+class CellArrayIterator3 : public CellArray::Iterator {
+public:
+    CellArrayIterator3(CellArray* array) : CellArray::Iterator(array) {}
+    void* Cur() const { return Get(); }
+    /* 0x8 */ u32 m8;
+};
+
 #endif

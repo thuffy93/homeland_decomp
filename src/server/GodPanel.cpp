@@ -4,23 +4,20 @@
 #include "types.h"
 #include "game/common.h"
 #include "game/GodState.h"
-#include "game/main/CellArray.h"
 
-extern CellArray lbl_4_bss_59E88; // the panels' cells
-extern "C" void fn_4_984FC(GodPanel* panel); // takes it off the view
 
 GodPanel::GodPanel() {}
 
 GodPanel::~GodPanel() {}
 
 void* GodPanel::operator new(u32 size) {
-    return lbl_4_bss_59E88.Alloc(size);
+    return gGodPanels.Alloc(size);
 }
 
 void GodPanel::operator delete(void* p) {
-    fn_4_984FC((GodPanel*)p);
-    CellArray* cells = &lbl_4_bss_59E88;
-    cells->Free(lbl_4_bss_59E88.IndexOf(p));
+    HidePanel((GodPanel*)p);
+    CellArray* cells = &gGodPanels;
+    cells->Free(gGodPanels.IndexOf(p));
 }
 
 void GodPanel::DrawBalloon() {}

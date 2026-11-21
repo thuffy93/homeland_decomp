@@ -6,6 +6,7 @@
 #include "game/TStateHandler.h"
 #include "game/common.h"
 #include "game/CCreature.h"
+#include "game/ZonePools.h"
 
 // The god system (server only): the god's view of the world, a state
 // machine over GodState screens (the world map, a dungeon, a zone's detail
@@ -20,6 +21,8 @@ struct ScreenPos {
     s16 x, y;
 };
 
+struct GodZone;
+class GodCreature;
 class GodSystem; // the owner type of the screens (the handler passes itself)
 
 // The god system's screen machine (gActingList; GodStateHandler.cpp has
@@ -167,6 +170,52 @@ public:
     static void* operator new(u32 size); // fn_4_96FA0
     static void operator delete(void* p); // fn_4_96FCC
 };
+
+// A world map area's or dungeon's record (0x30 bytes).
+struct GodAreaInfo {
+    u8 unk0[8];
+    /* 0x08 */ s16 mLinks[5]; // the tiles it has lines to
+    u8 unk12[0x30 - 0x12];
+};
+
+// An area's or a dungeon's mark on the world map (GodAreaTile.cpp).
+class GodAreaTile : public GodPanel {
+public:
+    GodAreaTile(int area);     // fn_4_978F4
+    GodAreaTile(u16 dungeon);  // fn_4_9795C (placeholder overload)
+    virtual ~GodAreaTile();
+    virtual const char* Label();
+    virtual u8 HitTest(const ScreenPos* at);
+    virtual void Draw();
+    virtual void V18();
+
+    /* 0x08 */ const GodAreaInfo* mInfo;
+    /* 0x0C */ s16 mTile;
+    /* 0x0E */ u8 mIsArea;
+};
+
+// The panels (unk_097D98, "GodPanelManager"): their cells and the draw
+// list, front first.
+extern TCellArray<GodPanel> gGodPanels;
+extern GodPanel* gGodDrawList[0x4C];
+void GodPanelsInit();
+void GodPanelsRelease();
+GodPanel* ShowZoneTile(GodZone* zone);
+GodAreaTile* ShowMapTile(int map);
+GodAreaTile* ShowTile(int tile);
+GodAreaTile* ShowDungeonTile(u16 dungeon);
+GodCreature* ShowCreature(class SCreature* c);
+GodAreaTile* FindTile(int tile);
+GodAreaTile* FindZoneTile(GodZone* zone);
+GodAreaTile* FindMapTile(int map);
+GodCreature* FindCreaturePanel(u16 id);
+GodPanel* PanelAt(const ScreenPos* at);
+void UpdatePanels();
+void DrawPanels();
+void AddLines(GodAreaTile* tile);  // to its linked tiles
+void RemoveLines(GodAreaTile* tile);
+void ShowPanel(GodPanel* p); // to the front
+void HidePanel(GodPanel* p);
 
 // A creature's speech balloon on the god view.
 class GodBalloon : public Balloon {

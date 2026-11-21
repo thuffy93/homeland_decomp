@@ -73,14 +73,6 @@ void fn_8001B56C(int value, char* out);
 GodZone* fn_4_57FA4(int zone);
 void fn_4_96DD0(int zone);
 s16 fn_4_96DF8(int map);
-void fn_4_97D98(void);
-void fn_4_97DE4(void);
-void fn_4_97F6C(void);
-GodCreature* fn_4_980C8(u16 id);
-GodCreature* fn_4_98170(const ScreenPos* pos);
-void fn_4_981F8(void);
-void fn_4_98270(void);
-void fn_4_98450(GodCreature* c);
 u8 fn_4_99340(void);
 void fn_4_99B40(GodStateDetailView* s);
 void fn_4_99C88(GodStateDetailView* s);
@@ -155,7 +147,7 @@ static inline void ScrollToCursor(GodView* v, ScreenPos* sc) {
 
 void GodStateDetailView::Start() {
     mPhase = 2;
-    fn_4_97D98();
+    GodPanelsInit();
     GodState::Enter((GodSystem*)&gActingList);
     GodShowMap(mZone);
     fn_80031268();
@@ -211,7 +203,7 @@ void GodStateDetailView::Frame1(GodSystem* owner) {
     if (fn_80015A68(*(int*)((u8*)owner + 0x1BC)) == 0 && !mFollowing && zone->mMap != 0x104) {
         fn_4_99C88(this);
     }
-    fn_4_981F8();
+    UpdatePanels();
     EffectTick();
     if (mPicked != 0 && mPicked->Label() && mPickedId == mPicked->GetId()) {
         Vec2 pos;
@@ -320,10 +312,10 @@ u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
         ScreenPos p;
         p.x = sCursor.x;
         p.y = sCursor.y;
-        mPicked = fn_4_98170(&p);
+        mPicked = (GodCreature*)PanelAt(&p);
         if (mPicked != 0) {
             mPickedId = mPicked->GetId();
-            fn_4_98450(mPicked);
+            ShowPanel(mPicked);
         } else {
             mPickedId = 0xFFFF;
         }
@@ -368,7 +360,7 @@ void GodStateDetailView::Exit(GodSystem* owner) {
     fn_8002EAC8(0x45);
     GodHide();
     GodState::Exit(owner);
-    fn_4_97DE4();
+    GodPanelsRelease();
     if (mCountText != 0) {
         mCountText->mFlags |= sFrameHidden2[0];
     }
@@ -390,7 +382,7 @@ void GodStateDetailView::UpdateTexts() {
     if (zone == 0) {
         return;
     }
-    fn_4_98270();
+    DrawPanels();
     int map = zone->mMap;
     int count = 0;
     int world = lbl_4_rodata_266A0[map];
@@ -497,8 +489,7 @@ void GodStateDetailView::UpdateMarks(u16* marks) {
             }
         }
         if (j == 0x41) {
-            ((SZone*)zone)->Find(now[i]);
-            fn_4_97F6C();
+            ShowCreature(((SZone*)zone)->Find(now[i]));
         }
     }
     for (int i = 0; i < 0x41; i++) {
@@ -506,7 +497,7 @@ void GodStateDetailView::UpdateMarks(u16* marks) {
             if (mPickedId == marks[i]) {
                 mPicked = 0;
             }
-            delete fn_4_980C8(marks[i]);
+            delete FindCreaturePanel(marks[i]);
         }
     }
     memcpy(marks, now, sizeof(now));
@@ -532,7 +523,7 @@ u8 GodStateDetailView::SetZone(int zone) {
 }
 
 void GodStateDetailView::FocusOn(u16* id) {
-    fn_4_98450(fn_4_980C8(*id));
+    ShowPanel(FindCreaturePanel(*id));
 }
 
 void GodStateDetailView::SetTarget(const ScreenPos* pos, int value) {
@@ -569,12 +560,12 @@ void GodStateDetailView::PickNext(u8 sound) {
                 first = (u16*)c;
             }
             if (cur == 0xFFFF) {
-                mPicked = fn_4_980C8(*(u16*)c);
+                mPicked = FindCreaturePanel(*(u16*)c);
                 found = 1;
                 break;
             }
             if (passed) {
-                mPicked = fn_4_980C8(*(u16*)c);
+                mPicked = FindCreaturePanel(*(u16*)c);
                 found = 1;
                 break;
             }
@@ -584,7 +575,7 @@ void GodStateDetailView::PickNext(u8 sound) {
         }
     }
     if (!found && first != 0) {
-        mPicked = fn_4_980C8(*first);
+        mPicked = FindCreaturePanel(*first);
     }
     if (mPicked != 0) {
         Vec2 at(mPicked->mPos.x, mPicked->mPos.y);

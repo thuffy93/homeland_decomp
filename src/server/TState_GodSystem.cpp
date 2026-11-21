@@ -63,7 +63,6 @@ GodMapInfo* fn_4_96E40(int map);
 void fn_8001878C(mpsStream* s, void* data, u32 size);
 void* fn_8001983C(void* objects, u16 id);
 void fn_8000586C(int a, int b);
-GodCreature* fn_4_980C8(u16 id);
 void fn_4_99830(GodState* s);
 void fn_4_99890(GodState* s, const char* text); // shows a message
 void fn_4_99498(GodState* s);
@@ -402,7 +401,7 @@ void GodStateHandler::ResetShutdown() {
 
 // Whether a zone has an event going on.
 u8 GodStateHandler::AnyEventZone() {
-    for (CellArray::Iterator it = CellArray::Iterator(&sZones); !it.IsEnd(); it.Next()) {
+    for (CellArrayIterator3 it = CellArrayIterator3(&sZones); !it.IsEnd(); it.Next()) {
         if (((GodZone*)it.Get())->m524 != 0) {
             return 1;
         }
@@ -541,7 +540,7 @@ u8 GodStateHandler::IsDetailOf(u16 id) {
 
 void GodStateHandler::CreatureCall0(int a, int b, u16 id) {
     if (IsDetailOf(id)) {
-        GodCreature* c = fn_4_980C8(id);
+        GodCreature* c = FindCreaturePanel(id);
         if (c != 0) {
             c->Say((const void*)a, b);
         }
@@ -550,7 +549,7 @@ void GodStateHandler::CreatureCall0(int a, int b, u16 id) {
 
 void GodStateHandler::CreatureCall1(int a, u16 id) {
     if (IsDetailOf(id)) {
-        GodCreature* c = fn_4_980C8(id);
+        GodCreature* c = FindCreaturePanel(id);
         if (c != 0) {
             c->SetIcons((const u16*)a);
         }
@@ -559,7 +558,7 @@ void GodStateHandler::CreatureCall1(int a, u16 id) {
 
 void GodStateHandler::CreatureCall2(u16 id) {
     if (IsDetailOf(id)) {
-        GodCreature* c = fn_4_980C8(id);
+        GodCreature* c = FindCreaturePanel(id);
         if (c != 0) {
             c->Balloon8FC8();
         }
@@ -568,7 +567,7 @@ void GodStateHandler::CreatureCall2(u16 id) {
 
 void GodStateHandler::CreatureCall3(int a, int b, int c2, u16 id) {
     if (IsDetailOf(id)) {
-        GodCreature* c = fn_4_980C8(id);
+        GodCreature* c = FindCreaturePanel(id);
         if (c != 0) {
             c->Show((const void*)a, b, c2);
         }
@@ -577,7 +576,7 @@ void GodStateHandler::CreatureCall3(int a, int b, int c2, u16 id) {
 
 void GodStateHandler::CreatureCall4(u16 id) {
     if (IsDetailOf(id)) {
-        GodCreature* c = fn_4_980C8(id);
+        GodCreature* c = FindCreaturePanel(id);
         if (c != 0) {
             c->Open();
         }
@@ -586,7 +585,7 @@ void GodStateHandler::CreatureCall4(u16 id) {
 
 void GodStateHandler::CreatureCall5(u16 id) {
     if (IsDetailOf(id)) {
-        GodCreature* c = fn_4_980C8(id);
+        GodCreature* c = FindCreaturePanel(id);
         if (c != 0) {
             c->Balloon923C();
         }
@@ -595,7 +594,7 @@ void GodStateHandler::CreatureCall5(u16 id) {
 
 void GodStateHandler::CreatureCall6(u16 id) {
     if (IsDetailOf(id)) {
-        GodCreature* c = fn_4_980C8(id);
+        GodCreature* c = FindCreaturePanel(id);
         if (c != 0) {
             c->Balloon9270();
         }
@@ -604,7 +603,7 @@ void GodStateHandler::CreatureCall6(u16 id) {
 
 void GodStateHandler::CreatureCall7(u16 id) {
     if (IsDetailOf(id)) {
-        GodCreature* c = fn_4_980C8(id);
+        GodCreature* c = FindCreaturePanel(id);
         if (c != 0) {
             c->Balloon93F4();
         }
@@ -613,7 +612,7 @@ void GodStateHandler::CreatureCall7(u16 id) {
 
 void GodStateHandler::Remove(u16 id) {
     if (IsDetailOf(id)) {
-        GodCreature* c = fn_4_980C8(id);
+        GodCreature* c = FindCreaturePanel(id);
         if (c != 0) {
             c->Close();
         }
@@ -622,7 +621,7 @@ void GodStateHandler::Remove(u16 id) {
 
 void GodStateHandler::CreatureCall9(u16 id) {
     if (IsDetailOf(id)) {
-        GodCreature* c = fn_4_980C8(id);
+        GodCreature* c = FindCreaturePanel(id);
         if (c != 0) {
             c->ClearTimer();
         }
@@ -631,7 +630,7 @@ void GodStateHandler::CreatureCall9(u16 id) {
 
 void GodStateHandler::CreatureCall10(u16 id) {
     if (IsDetailOf(id)) {
-        GodCreature* c = fn_4_980C8(id);
+        GodCreature* c = FindCreaturePanel(id);
         if (c != 0) {
             c->Clear();
         }
