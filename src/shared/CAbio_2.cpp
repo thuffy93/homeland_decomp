@@ -697,7 +697,7 @@ extern "C" void fn_3_E848(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 extern "C" {
-void fn_3_2C568(CMyPlayer* p, int amount, s16 delay); // sets the money (CMyPlayer_2.cpp)
+void fn_3_2C568(CMyPlayer* p, int amount, int delay); // sets the money (CMyPlayer_2.cpp)
 void fn_3_2CF58(CMyPlayer* p, Item* item, s16 frames); // takes an item off (CMyPlayer_2.cpp)
 CNetPlayer* fn_3_33654(CCreature* c);                  // as a remote player (CNetPlayer.cpp)
 void fn_3_33318(CNetPlayer* p, int item, s16 frames);  // takes an item off (CNetPlayer.cpp)
@@ -822,7 +822,7 @@ extern const int lbl_3_rodata_26C98;
 extern const int lbl_3_rodata_26C9C;
 extern "C" {
 void fn_3_1F99C(CCreature* c, s16 value, s16 frame); // (CCreature.cpp)
-void fn_3_1F9F8(CCreature* c, int value, s16 frame); // (CCreature.cpp)
+void fn_3_1F9F8(CCreature* c, int value, int frame); // (CCreature.cpp)
 }
 
 // Kind 0x12: HP and power restored.
