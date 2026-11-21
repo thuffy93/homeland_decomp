@@ -3,6 +3,21 @@
 // wait, speed and pause codes), and drawing it over the creature.
 // Placeholder names.
 // NONMATCHING: draft.
+#include "types.h"
+
+// The view the balloons are drawn with, set by the draw pass (after
+// common.h's statics in .bss).
+static struct BalloonView {
+    /* 0x00 */ u8 unk0[0x28];
+    /* 0x28 */ f32 mProjection[7];
+    /* 0x44 */ f32 mViewport[6];
+    /* 0x5C */ u8 unk5C[4];
+    /* 0x60 */ f32 mUp[3];     // the camera's up vector
+    /* 0x6C */ f32 mPlane[4];  // through the eye, facing sideways
+    /* 0x7C */ f32 mPlaneD;    // the camera target's side of it
+    /* 0x80 */ u8 unk80[4];
+} sView;
+
 #include "game/CCreature.h"
 #include "game/Camera.h"
 #include "game/NetMsg.h"
@@ -111,12 +126,337 @@ void Balloon::SetLineChar(int line, int i, char c) {
     mLines[line][i] = c;
 }
 
+#include "game/RelFrame.h"
+
+// The characters typing makes no sound for.
+static const u16 sSilent[7] = {0x8164, 0x8142, 0x8145, 0x8149, 0x8148, '\r', '\n'};
+// The balloon colours: by side, and for the wait mark.
+static const TextColor sColorNeutral = {0xB4, 0xB4, 0xB4, 0x5A};
+static const TextColor sColorEnemy = {0xB4, 0xB4, 0x6E, 0x5A};
+static const TextColor sColorOther = {0xB4, 0x5A, 0x5A, 0x5A};
+static const TextColor sColorAlly = {0x64, 0xB4, 0x64, 0x5A};
+static const TextColor sColorMark = {0x80, 0x80, 0x80, 0x80};
+
+struct TexRect;
+extern "C" {
+void fn_8002FF78();
+void fn_8002F36C();
+void fn_8002F108();
+void fn_8002FFD4();
+void fn_8002FAA4(int count, int a, TextColor color);
+void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
+void fn_8002FC38();
+int fn_8002D72C(const char* text); // its width
+int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+void GXSetTevOp(int stage, int mode);
+void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
+void GXSetChanMatColor(int chan, TextColor color);
+void GXProject(f32 x, f32 y, f32 z, const f32 mtx[3][4], const f32* pm, const f32* vp, f32* sx, f32* sy, f32* sz);
+void PSVECScale(const void* src, void* dst, f32 scale);
+u8 fn_3_21618(CCreature* c);
+int fn_3_1F9BC(CCreature* c); // its side: 0 neutral, 1 enemy, 2 other
+u16 fn_3_B714(f32* x, f32* y, u8* visible);
+extern s16 lbl_804D7CDC; // text size (main.dol)
+extern s16 lbl_804D7CE6;
+extern TextColor lbl_804D5C8C; // the text colours (main.dol)
+extern TextColor lbl_804D5C94;
+extern TextColor lbl_804D5C98;
+extern TextColor lbl_804D5C9C;
+extern const TexRect lbl_800F47C8; // the wait mark
+}
+extern f32 gTFHViewMtx[3][4];
+extern "C" void fn_3_99D4(int x, int y, int w, int h, u8 tail, const TextColor* color, int tabW, int tabH,
+                          u32 tailX);
+#define CAM(T, off) (*(T*)((u8*)&gCamera + (off)))
+extern const u16 sEdgeTop;
+extern const u16 sEdgeBottom;
+extern const u16 sEdgeRight;
+
+void Balloon::Draw(CCreature* owner, int height) {
+    fn_8002FF78();
+    fn_8002F36C();
+    fn_8002F108();
+    GXSetTevOp(0, 0);
+    GXSetAlphaCompare(7, 0, 0, 7, 0);
+    fn_8002F36C();
+    int lines = fn_3_B9C0(this);
+    int logs = 0;
+    for (int i = 0; i < 3; i++) {
+        if (LogLine(i)[0]) {
+            logs++;
+        }
+    }
+    int h;
+    if (logs + lines != 0) {
+        if (mF8 != 0) {
+            if (mF8 / 4 == height / 4) {
+                mF8 = height;
+            } else if (height > mF8) {
+                mF8 = mF8 + 2;
+            } else {
+                mF8 = mF8 - 2;
+            }
+        } else {
+            mF8 = height;
+        }
+        h = mF8;
+    } else {
+        h = height;
+        mF8 = 0;
+    }
+    int rows = (h - 32) / 16;
+    int nameSize = (0.5f + 0.8f * (h - 32)) * 0.0625f;
+    if (nameSize < 4) {
+        nameSize = 4;
+    }
+    lbl_804D7CDC = h - 32;
+    int width = 0;
+    int line;
+    for (line = 0; line < 3; line++) {
+        if (!Line(line)[0]) {
+            break;
+        }
+        int w = fn_8002D72C(Line(line));
+        if (width < w) {
+            width = w;
+        }
+    }
+    int logCount = 0;
+    for (int i = 0; i < 3; i++) {
+        char* l = LogLine(i);
+        if (l[0]) {
+            int w = fn_8002D72C(l);
+            if (width < w) {
+                width = w;
+            }
+            logCount++;
+        }
+    }
+    f32 sx;
+    f32 sy;
+    f32 sz;
+    GXProject(mPos18[0], mPos18[1], mPos18[2], gTFHViewMtx, sView.mProjection, sView.mViewport, &sx, &sy, &sz);
+    u8 visible = 1;
+    u8 behind = 0;
+    if (fn_3_B714(&sx, &sy, &visible)) {
+        f32 side = mPos18[0] * sView.mPlane[0] + mPos18[1] * sView.mPlane[1] + mPos18[2] * sView.mPlane[2] +
+                   sView.mPlane[3];
+        if ((sView.mPlaneD <= 0.0f && side > 0.0f) || (sView.mPlaneD >= 0.0f && side < 0.0f)) {
+            behind = 1;
+        }
+    }
+    Vec3 up;
+    PSVECScale(sView.mUp, &up, mHeight);
+    f32 bx;
+    f32 by;
+    f32 bz;
+    if (!behind) {
+        GXProject(mPos[0] + up.x, mPos[1] + up.y, mPos[2] + up.z, gTFHViewMtx, sView.mProjection, sView.mViewport,
+                  &bx, &by, &bz);
+    } else {
+        GXProject(mPos[0] + up.x, mPos[1] + up.y, up.z + CAM(f32, 0x130), gTFHViewMtx, sView.mProjection,
+                  sView.mViewport, &bx, &by, &bz);
+    }
+    int boxW = width;
+    if (width < rows * 5) {
+        boxW = rows * 5;
+    }
+    int lineH = rows + 2;
+    int textH = (line + logCount) * lineH + 16;
+    int tabW = 0;
+    int tabH = 0;
+    bx -= rows * 2;
+    by -= lineH * 3;
+    f32 boxWidth = boxW + 16;
+    f32 boxHeight = textH;
+    sx = bx;
+    sy = by;
+    if (!mHideName && mName[0]) {
+        lbl_804D7CDC = (s16)nameSize * 16;
+        lbl_804D7CE6 = 2;
+        tabW = fn_8002D72C(mName) + 16;
+        tabH = nameSize + 1;
+        if (tabW > boxWidth) {
+            boxWidth = tabW + 8;
+        }
+    }
+    if (bx > 304.0f) {
+        bx = bx - rows * (5.0f * ((bx - 304.0f) / 320.0f));
+    }
+    visible = 1;
+    u16 edges = fn_3_B714(&bx, &by, &visible);
+    u16 offScreen = edges;
+    f32 inner = boxHeight - 16.0f;
+    if (by < 38.0f) {
+        by = 38.0f;
+        edges |= sEdgeTop;
+    } else if (by + inner > 440.0f) {
+        by = 440.0f - inner;
+        edges |= sEdgeBottom;
+    }
+    if (bx < 16.0f) {
+        bx = 16.0f;
+    } else if (-16.0f + bx > 624.0f) {
+        bx = 640.0f;
+        edges |= sEdgeRight;
+    }
+    f32 left = bx;
+    u8 right = left > 304.0f;
+    if (offScreen) {
+        tabH = 0;
+        tabW = 0;
+    }
+    if (left + boxWidth - 16.0f > 624.0f) {
+        left = 16.0f + (624.0f - boxWidth);
+    }
+    f32 top = by;
+    if (unk104 || logCount != 0) {
+        TextColor other = sColorEnemy;
+        TextColor color;
+        if (owner->unk2 == 0x249) {
+            color = sColorAlly;
+        } else if (owner->unk2 == 8 && fn_3_21618(owner)) {
+            color = sColorAlly;
+        } else {
+            switch (fn_3_1F9BC(owner)) {
+            case 0:
+                color = sColorNeutral;
+                break;
+            case 1:
+                color = other;
+                break;
+            case 2:
+                color = sColorOther;
+                break;
+            }
+        }
+        int tailX;
+        if (right) {
+            tailX = sx > bx ? 16.0f + (sx - bx) : 16.0f;
+        } else if (edges & 4) {
+            tailX = 16;
+        } else if (edges & 8) {
+            tailX = sx > bx ? 16.0f + (sx - bx) : 16.0f;
+        } else {
+            tailX = 16;
+        }
+        u32 boxH = boxHeight;
+        u32 boxWW = boxWidth;
+        u8 tail = 0;
+        if (visible && !offScreen && line < 3) {
+            tail = 1;
+        }
+        fn_3_99D4((int)(left - 8.0f), (int)(top - 8.0f), boxWW, boxH, tail, &color, tabW, tabH, tailX);
+    }
+    fn_8002FFD4();
+    if (owner->unk2 == 8 && fn_3_21618(owner)) {
+        GXSetChanMatColor(4, lbl_804D5C94);
+    } else {
+        GXSetChanMatColor(4, lbl_804D5C8C);
+    }
+    lbl_804D7CDC = h - 32;
+    for (int i = 0; i < line; i++) {
+        fn_8002DF28((int)left, (int)(top + i * lineH), 0, Line(i));
+    }
+    GXSetChanMatColor(4, lbl_804D5C9C);
+    int k = mLogPos;
+    for (int i = 0; i < logCount;) {
+        char* l = LogLine(k);
+        if (l[0]) {
+            fn_8002DF28((int)left, (int)(top + i * lineH), 0, l);
+            i++;
+        }
+        k = (k + 1) % 3;
+    }
+    if (mName[0] && (unk104 || logCount + line != 0) && !mHideName && !offScreen) {
+        fn_8002FFD4();
+        GXSetChanMatColor(4, lbl_804D5C98);
+        lbl_804D7CDC = nameSize * 16;
+        fn_8002DF28((int)left, (int)(top - nameSize - 2.0f), 0, mName);
+    }
+    if (unk104 && (mFlags & 1) && mMode == 0) {
+        bx = (left - 8.0f) + boxWidth * 0.5f;
+        by = (top - 8.0f) + textH;
+        fn_8002FF78();
+        fn_8002F108();
+        fn_8002FAA4(1, 3, sColorMark);
+        fn_8002FC3C(&lbl_800F47C8, (int)(bx - 12.0f), (int)((by - 12.0f) + mBlinkFrame), (int)(12.0f + bx),
+                    (int)((12.0f + by) + mBlinkFrame), 0);
+        fn_8002FC38();
+    }
+}
+
 char* Balloon::Line(int line) {
     return mLines[line];
 }
 
 char* Balloon::LogLine(int line) {
     return mLog[line];
+}
+
+// The balloon frame's pieces (main.dol).
+extern "C" {
+extern const TexRect lbl_800F49E8; // top left
+extern const TexRect lbl_800F49F8; // top right
+extern const TexRect lbl_800F4A08; // bottom left
+extern const TexRect lbl_800F4A18; // bottom right
+extern const TexRect lbl_800F4A28; // top
+extern const TexRect lbl_800F4A38; // bottom
+extern const TexRect lbl_800F4A48; // left
+extern const TexRect lbl_800F4A58; // right
+extern const TexRect lbl_800F4A68; // the tail
+extern const TexRect lbl_800F4A78; // inside
+}
+
+// The balloon's frame, with the name's tab on top and the tail below.
+extern "C" void fn_3_99D4(int x, int y, int w, int h, u8 tail, const TextColor* color, int tabW, int tabH,
+                          u32 tailX) {
+    int count = 9;
+    if (tail) {
+        count = 10;
+    }
+    if (tabW > 0 && tabH > 0) {
+        count += 5;
+    }
+    fn_8002FF78();
+    fn_8002F108();
+    fn_8002FAA4(count, 3, *color);
+    if (tabW <= 0 || tabH <= 0) {
+        fn_8002FC3C(&lbl_800F49E8, x, y, x + 8, y + 8, 0);
+    }
+    int right = x + w;
+    int innerRight = right - 8;
+    fn_8002FC3C(&lbl_800F4A28, x + 8, y, innerRight, y + 8, 0);
+    fn_8002FC3C(&lbl_800F49F8, innerRight, y, right, y + 8, 0);
+    int bottom = y + h;
+    int innerBottom = bottom - 8;
+    fn_8002FC3C(&lbl_800F4A48, x, y + 8, x + 8, innerBottom, 0);
+    fn_8002FC3C(&lbl_800F4A78, x + 8, y + 8, innerRight, innerBottom, 0);
+    fn_8002FC3C(&lbl_800F4A58, innerRight, y + 8, right, innerBottom, 0);
+    fn_8002FC3C(&lbl_800F4A08, x, innerBottom, x + 8, bottom, 0);
+    fn_8002FC3C(&lbl_800F4A38, x + 8, innerBottom, innerRight, bottom, 0);
+    fn_8002FC3C(&lbl_800F4A18, innerRight, innerBottom, right, bottom, 0);
+    if (tabW > 0 && tabH > 0) {
+        int tabBottom = y + 3;
+        int top = tabBottom - tabH;
+        int edge = top + 8;
+        fn_8002FC3C(&lbl_800F49E8, x, top, x + 8, edge, 0);
+        int tabRight = x + tabW;
+        int tabInner = tabRight - 8;
+        fn_8002FC3C(&lbl_800F4A28, x + 8, top, tabInner, edge, 0);
+        fn_8002FC3C(&lbl_800F49F8, tabInner, top, tabRight, edge, 0);
+        fn_8002FC3C(&lbl_800F4A48, x, edge, x + 8, y + 8, 0);
+        fn_8002FC3C(&lbl_800F4A78, x + 8, edge, tabInner, tabBottom, 0);
+        fn_8002FC3C(&lbl_800F4A58, tabInner, edge, tabRight, tabBottom, 0);
+    }
+    if (tail) {
+        if (tailX > w - 32) {
+            tailX = w - 32;
+        }
+        int tx = x + tailX;
+        fn_8002FC3C(&lbl_800F4A68, tx, bottom - 4, tx + 0x18, bottom + 0xC, 0);
+    }
+    fn_8002FC38();
 }
 
 // Counts down the shown time and the log's, blinks the wait mark, and
@@ -170,6 +510,169 @@ extern "C" int fn_3_A48C(const f32* a, const f32* b) {
         return -1;
     }
     return 0;
+}
+
+extern "C" {
+void PSMTXInverse(const f32 src[3][4], f32 inv[3][4]);
+void PSMTXMultVecSR(const f32 m[3][4], const void* src, void* dst);
+void GXSetProjection(const f32 m[4][4], int type);
+void GXGetProjectionv(f32* p);
+void GXGetViewportv(f32* viewport);
+void qsort(void* base, unsigned long n, unsigned long size, int (*compare)(const f32*, const f32*));
+double sin(double x);
+double cos(double x);
+void fn_3_29E8(f32* plane, const Vec3* a, const Vec3* b, const Vec3* c); // the plane through three points
+extern u8 lbl_3_bss_5B748; // the camera is free (placeholder)
+}
+extern f32 gTFHProjMtx[4][4];
+extern int gTFHProjection;
+
+
+// A balloon to draw, by its distance.
+struct BalloonEntry {
+    f32 mDistance;
+    Balloon* mBalloon;
+    CCreature* mOwner;
+    f32 mHeight;
+};
+
+static inline f32 SqrtF(f32 x) {
+    volatile f32 y;
+    if (x > 0.0f) {
+        double guess = __frsqrte((double)x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
+    }
+    return x;
+}
+
+// Draws the balloons of the creatures around a point, farthest first:
+// names only within range, balloons higher the farther they are.
+extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight) {
+    BalloonEntry entries[65];
+    int count = 0;
+    f32 span = farHeight - nearHeight;
+    for (ObjectRange r(&gCamera); r.mCur < r.mEnd;) {
+        CCreature* c = *r.mCur;
+        r.Next();
+        BalloonEntry* e = &entries[count];
+        if (!c->FieldCheckA()) {
+            continue;
+        }
+        e->mBalloon = c->GetBalloon();
+        f32 dx = __fabs(x - c->mPos.x);
+        f32 dz = __fabs(z - c->mPos.y);
+        f32 d = dx * dx + dz * dz;
+        if (d > 0.0f) {
+            d = SqrtF(d);
+        }
+        e->mDistance = d;
+        e->mBalloon->mHideName = e->mDistance > range;
+        e->mOwner = c;
+        if (e->mBalloon->mHideName) {
+            s16 h = lbl_3_data_5000 ? 128.0f : nearHeight;
+            e->mBalloon->mF8 = h;
+            e->mHeight = h;
+        } else {
+            f32 t = (e->mDistance - 10.0f) / range;
+            if (t >= 1.0f) {
+                t = 1.0f;
+            }
+            if (!(t > 0.0f)) {
+                t = 0.0f;
+            }
+            f32 h = nearHeight + t * span;
+            if (h < 128.0f) {
+                h = 128.0f;
+            }
+            e->mHeight = h;
+        }
+        count++;
+    }
+    if (count > 1) {
+        qsort(entries, count, sizeof(BalloonEntry), fn_3_A48C);
+    }
+    f32 inverse[3][4];
+    PSMTXInverse(gTFHViewMtx, inverse);
+    Vec3 up(0.0f, 1.0f, 0.0f);
+    PSMTXMultVecSR(inverse, &up, sView.mUp);
+    GXSetProjection(gTFHProjMtx, gTFHProjection);
+    GXGetProjectionv(sView.mProjection);
+    GXGetViewportv(sView.mViewport);
+    fn_8002FF78();
+    Vec3 eye(CAM(f32, 0x128), CAM(f32, 0x12C), CAM(f32, 0x130));
+    f32 yaw = CAM(f32, 0x1F4);
+    if (yaw > 0.0f) {
+        yaw = 90.0f + yaw;
+    } else {
+        yaw = yaw - 90.0f;
+    }
+    while (yaw < 0.0f) {
+        yaw += 360.0f;
+    }
+    while (yaw > 360.0f) {
+        yaw -= 360.0f;
+    }
+    f32 angle = 6.2831855f * -yaw / 360.0f;
+    f32 sn = sin(angle);
+    f32 cs = cos(angle);
+    Vec3 side;
+    side.y = eye.y;
+    side.x = eye.x + 10.0f * sn;
+    side.z = eye.z + 10.0f * cs;
+    Vec3 above;
+    above.x = eye.x;
+    above.y = 100.0f + eye.y;
+    above.z = eye.z;
+    fn_3_29E8(sView.mPlane, &eye, &side, &above);
+    sView.mPlaneD = sView.mPlane[0] * CAM(f32, 0x134) + sView.mPlane[1] * CAM(f32, 0x138) +
+                    sView.mPlane[2] * CAM(f32, 0x13C) + sView.mPlane[3];
+    for (int i = 0; i < count; i++) {
+        entries[i].mBalloon->Draw(entries[i].mOwner, (int)entries[i].mHeight);
+    }
+}
+
+// The draw pass: around the local player (or the free camera's target).
+extern "C" void fn_3_A328() {
+    f32 x;
+    f32 z;
+    f32 range;
+    f32 nearHeight;
+    f32 farHeight;
+    if (lbl_3_bss_5B748) {
+        range = 50.0f;
+        x = CAM(f32, 0x134);
+        z = CAM(f32, 0x13C);
+        if (lbl_3_data_5000) {
+            nearHeight = 320.0f;
+            farHeight = 192.0f;
+        } else {
+            farHeight = 320.0f;
+            nearHeight = farHeight;
+        }
+    } else {
+        x = gLocalPlayer->mPos.x;
+        z = gLocalPlayer->mPos.y;
+        if (((u8*)gLocalPlayer->V4C())[5] == 8) {
+            range = 100.0f;
+        } else {
+            range = 50.0f;
+        }
+        if (((u8*)gLocalPlayer->V4C())[5] == 8) {
+            nearHeight = 320.0f;
+            farHeight = 192.0f;
+        } else if (((u8*)gLocalPlayer->V4C())[5] == 7) {
+            nearHeight = 224.0f;
+            farHeight = 64.0f;
+        } else {
+            nearHeight = 320.0f;
+            farHeight = 192.0f;
+        }
+    }
+    fn_3_9EA0(x, z, range, nearHeight, farHeight);
 }
 
 // The next character of a message (two bytes for a lead byte or '#').
@@ -667,8 +1170,6 @@ extern "C" void fn_3_B5C8(Balloon* b, u8 on) {
     }
 }
 
-// The characters typing makes no sound for.
-static const u16 sSilent[7] = {0x8164, 0x8142, 0x8145, 0x8149, 0x8148, '\r', '\n'};
 
 // Whether a character makes the typing sound.
 extern "C" u8 fn_3_B5F8(Balloon* b, u16 c) {
@@ -699,6 +1200,97 @@ void Balloon::SetText(const char* name) {
         mName[0x13] = 0;
     }
     mName[0x14] = 0;
+}
+
+// The screen edges a point was outside (loaded from memory).
+extern const u16 sEdgeTop;
+extern const u16 sEdgeBottom;
+extern const u16 sEdgeLeft;
+extern const u16 sEdgeRight;
+
+// Keeps a balloon's point on screen: which edges it was past. A point off
+// screen is moved along the line from the centre (and is not visible).
+extern "C" u16 fn_3_B714(f32* x, f32* y, u8* visible) {
+    u16 edges = 0;
+    if (*y < 38.0f) {
+        edges = 1;
+    } else if (*y > 440.0f) {
+        edges = 2;
+    }
+    if (*x < 16.0f) {
+        edges |= sEdgeLeft;
+    } else if (*x > 624.0f) {
+        edges |= sEdgeRight;
+    }
+    if (edges) {
+        f32 dx = *x - 320.0f;
+        f32 dy = *y - 239.0f;
+        f32 ax = dx;
+        f32 ay = dy;
+        if (0.0f == dx) {
+            *y = (edges & 1) ? 38.0f : 440.0f;
+            return edges;
+        }
+        if (0.0f == dy) {
+            *x = (edges & 4) ? 16.0f : 624.0f;
+            return edges;
+        }
+        if (edges & 1) {
+            ax = dx / dy * -201.0f;
+        }
+        if (edges & 2) {
+            ax = dx / dy * 201.0f;
+        }
+        if (ax < -304.0f) {
+            edges |= sEdgeLeft;
+        } else if (ax + 0.0f > 304.0f) {
+            edges |= sEdgeRight;
+        } else {
+            *x = ax + 320.0f;
+            if (edges & 1) {
+                *y = 38.0f;
+            }
+            if (edges & 2) {
+                *y = 440.0f;
+            }
+            edges ^= 0xC;
+        }
+        if (edges & 4) {
+            ay = dy / dx * -304.0f;
+        }
+        if (edges & 8) {
+            ay = dy / dx * 304.0f;
+        }
+        if (ay < -201.0f) {
+            edges |= sEdgeTop;
+        } else if (ay > 201.0f) {
+            edges |= sEdgeBottom;
+        } else {
+            *y = ay + 239.0f;
+            if (edges & 4) {
+                *x = 16.0f;
+            }
+            if (edges & 8) {
+                *x = 624.0f;
+            }
+            edges ^= 3;
+        }
+        if (*y < 38.0f) {
+            *y = 38.0f;
+            *visible = 0;
+        } else if (*y + 0.0f > 440.0f) {
+            *y = 440.0f;
+            *visible = 0;
+        }
+        if (*x < 16.0f) {
+            *x = 16.0f;
+            *visible = 0;
+        } else if (*x + 0.0f > 624.0f) {
+            *x = 624.0f;
+            *visible = 0;
+        }
+    }
+    return edges;
 }
 
 // The lines in use.
@@ -739,5 +1331,9 @@ extern "C" void fn_3_BA9C(Balloon* b) {
     }
 }
 
+extern const u16 sEdgeTop = 1;
+extern const u16 sEdgeBottom = 2;
+extern const u16 sEdgeRight = 8;
 extern const u16 sTyping = 1;
 extern const u16 sFlag2 = 2;
+extern const u16 sEdgeLeft = 4;
