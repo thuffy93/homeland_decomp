@@ -71,7 +71,6 @@ extern u8 lbl_4_bss_5A314[];
 extern u8 gActingList[];
 #else
 // Alone-only callees (address names).
-extern "C" SZone* fn_2_1018F8(int map);
 extern "C" SCreature* fn_2_C92F0(u16 a, u16 b);
 #endif
 extern s32 lbl_804D6DA4; // nonzero: a two-player save
@@ -202,7 +201,7 @@ void OpenSaveZone() {
     }
     sState = 3;
 #else
-    SZone* zone = fn_2_1018F8(0x12B);
+    SZone* zone = (SZone*)SBC_1018F8(0x12B);
     if (zone == 0) {
         HANG();
     }

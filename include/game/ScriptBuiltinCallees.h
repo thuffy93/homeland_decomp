@@ -174,6 +174,8 @@ int ResolveFirst__FP9SCreature(int);
 #define SBC_206C0 ResolveFirst__FP9SCreature
 int IsNearCreature__FP9SCreatureP9SCreature(int, int);
 #define SBC_20714 IsNearCreature__FP9SCreatureP9SCreature
+u8 fn_4_E67D8(void*);
+#define SBC_20770 fn_4_E67D8
 int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int fn_4_E6CAC(int);
@@ -390,6 +392,8 @@ u8 fn_4_6D3A8(u16);
 #define SBC_A35EC fn_4_6D3A8
 void fn_4_6D424(void);
 #define SBC_A3668 fn_4_6D424
+u8 fn_4_70D24(void*);
+#define SBC_A3EA0 fn_4_70D24
 int UpdateClients__Fv(void);
 #define SBC_A44B8 UpdateClients__Fv
 int fn_4_15764(void);
@@ -764,6 +768,8 @@ int fn_4_57EB0(void);
 #define SBC_1016F0 fn_4_57EB0
 int fn_4_57FA4(void*);
 #define SBC_1017EC fn_4_57FA4
+void* fn_4_580B0(int);
+#define SBC_1018F8 fn_4_580B0
 int fn_4_58370(int, int);
 #define SBC_101B6C fn_4_58370
 void fn_4_58460(void*);
@@ -922,6 +928,10 @@ u8 ZoneLoaderIdle__Fv(void);
 #define SBC_10749C ZoneLoaderIdle__Fv
 void fn_4_5E8AC(void);
 #define SBC_107AB4 fn_4_5E8AC
+void fn_4_5E8D4(void*, void*);
+#define SBC_107ADC fn_4_5E8D4
+void fn_4_5E91C(void*, void*);
+#define SBC_107B24 fn_4_5E91C
 void ZoneManagerSetup__Fv(void);
 #define SBC_1088DC ZoneManagerSetup__Fv
 void ZoneManagerRelease__Fv(void);
@@ -962,8 +972,8 @@ int NextSerial__Fv(void);
 #define SBC_10A43C NextSerial__Fv
 int FlagZone__FP5SZone(void*);
 #define SBC_10A474 FlagZone__FP5SZone
-int fn_4_6221C(void*);
-#define SBC_10B214 fn_4_6221C
+int ListNodeEnter__FP7List10CP10ListNode10C(void*);
+#define SBC_10B214 ListNodeEnter__FP7List10CP10ListNode10C
 void fn_4_62798(void*, void*);
 #define SBC_10B788 fn_4_62798
 int fn_4_62910(void*);
@@ -3351,6 +3361,8 @@ int ResolveFirst__FP9SCreature(int);
 #define SBC_206C0 ResolveFirst__FP9SCreature
 int IsNearCreature__FP9SCreatureP9SCreature(int, int);
 #define SBC_20714 IsNearCreature__FP9SCreatureP9SCreature
+u8 fn_2_20770(void*);
+#define SBC_20770 fn_2_20770
 int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int fn_2_20CF4(int);
@@ -3567,6 +3579,8 @@ u8 fn_2_A35EC(u16);
 #define SBC_A35EC fn_2_A35EC
 void fn_2_A3668(void);
 #define SBC_A3668 fn_2_A3668
+u8 fn_2_A3EA0(void*);
+#define SBC_A3EA0 fn_2_A3EA0
 int UpdateClients__Fv(void);
 #define SBC_A44B8 UpdateClients__Fv
 int fn_2_A5788(void);
@@ -3941,6 +3955,8 @@ int fn_2_1016F0(void);
 #define SBC_1016F0 fn_2_1016F0
 int fn_2_1017EC(void*);
 #define SBC_1017EC fn_2_1017EC
+void* fn_2_1018F8(int);
+#define SBC_1018F8 fn_2_1018F8
 int fn_2_101B6C(int, int);
 #define SBC_101B6C fn_2_101B6C
 void fn_2_101C5C(void*);
@@ -4099,6 +4115,10 @@ u8 ZoneLoaderIdle__Fv(void);
 #define SBC_10749C ZoneLoaderIdle__Fv
 void fn_2_107AB4(void);
 #define SBC_107AB4 fn_2_107AB4
+void fn_2_107ADC(void*, void*);
+#define SBC_107ADC fn_2_107ADC
+void fn_2_107B24(void*, void*);
+#define SBC_107B24 fn_2_107B24
 void ZoneManagerSetup__Fv(void);
 #define SBC_1088DC ZoneManagerSetup__Fv
 void ZoneManagerRelease__Fv(void);

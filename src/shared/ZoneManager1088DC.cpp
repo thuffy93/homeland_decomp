@@ -61,13 +61,16 @@ public:
     /* 0x28 */ int mTimer;
     /* 0x2C */ s16 m2C;
     /* 0x2E */ u8 m2E;
-    /* 0x30 */ s16 m30;
+    /* 0x30 */ u16 m30;
     /* 0x32 */ u8 m32;
 };
 
 // Walks a list's nodes (ListIter10CC00.cpp).
 struct ListNode10C {
     SCreature* mObject;
+    u8 unk4[0x18];
+    u32 mFlags; // 1: arrived, 2: ready
+    List10C* mList;
 };
 class ListIter10C {
 public:
@@ -179,8 +182,12 @@ extern void* gScriptManager;
 u8 ListHasPlayer(List10C* list);
 SCreature* ToAccountPlayer(SCreature* c);
 
+void ListNodeEnter(List10C* list, ListNode10C* node);
+
 class SZone {
 public:
+    void Load();
+    void Lock();
     void LeaveHero(SCreature* c);
     void RemoveCreature(SCreature* c);
     void SetFlag538();
@@ -1044,3 +1051,121 @@ void ListState2(List10C* list) {
     }
     list->SetNext((List10C*)3);
 }
+
+static inline u8 IsPlayerWithScript(SCreature* c) {
+    return TypeOf(c) == 0x8011 && *(void**)((u8*)c + 0x4EC) != 0;
+}
+
+// State 3: waits until the target zone is loaded (loading it if needed)
+// and every player of the list has arrived, then locks the zone.
+void ListState3(List10C* list) {
+    SZone* zone = (SZone*)list->UseB();
+    u16 want = list->m30;
+    if (want != 0xFFFF && zone != 0 && want != (u16)zone->Update1017BC()) {
+        return;
+    }
+    if (zone == 0) {
+        SZone* z = (SZone*)SBC_1018F8(list->mB);
+        if (z == 0) {
+            HANG();
+        }
+        z->Load();
+        return;
+    }
+    int state = *(int*)((u8*)zone + 0x4D0);
+    u8 loaded = 0;
+    if (state >= 2 && state <= 3) {
+        loaded = 1;
+    }
+    if (!loaded) {
+        return;
+    }
+    ListIter10C it = ListIter10C(list);
+    for (; !it.IsDone(); it.Next()) {
+        SCreature* c = it.mCur->mObject;
+        if (TypeOf(c) == 0x8011 && *(void**)((u8*)c + 0x4EC) != 0 && !(it.mCur->mFlags & 1)) {
+            return;
+        }
+    }
+    it = ListIter10C(list);
+    for (; !it.IsDone(); it.Next()) {
+        zone->Lock();
+    }
+    list->SetNext((List10C*)4);
+}
+
+void MarkArrived(SCreature* c) {
+    ListNode10C* node = (ListNode10C*)SBC_10BF7C((int*)&sNodePool, c);
+    if (node != 0) {
+        if ((int)node->mList->mNext > 3) {
+            HANG();
+        }
+        node->mFlags |= 1;
+    }
+}
+
+// State 4: once every player's script is far enough, the objects enter
+// the zone (the ones that are not followers first), and the players are
+// told (0x2C7).
+void ListState4(List10C* list) {
+    SZone* zone = (SZone*)list->UseB();
+    ListIter10C it = ListIter10C(list);
+    u8 ok = 1;
+    for (; !it.IsDone(); it.Next()) {
+        SCreature* c = it.mCur->mObject;
+        if (TypeOf(c) == 0x8011) {
+            void* script = *(void**)((u8*)c + 0x4EC);
+            if (script != 0 && SBC_A3EA0(script) < 0x46) {
+                ok = 0;
+            }
+        }
+    }
+    if (ok) {
+        for (it.Reset(); !it.IsDone(); it.Next()) {
+            ListNode10C* node = it.mCur;
+            if (SBC_20770(node->mObject)) {
+                ListNodeEnter(list, node);
+                SBC_107ADC(zone, node);
+            }
+        }
+        for (it.Reset(); !it.IsDone(); it.Next()) {
+            ListNode10C* node = it.mCur;
+            if (!SBC_20770(node->mObject)) {
+                ListNodeEnter(list, node);
+                SBC_107ADC(zone, node);
+            }
+        }
+        SBC_107B24(zone, list);
+        WorldObject* objects[PLAYER_MAX];
+        ListObjects(list, objects);
+        HostAddressPlayers((SPlayer**)objects, list->mCount);
+        if (BeginHostMsg(0x2C7)) {
+            EndHostMsg();
+        }
+        list->SetNext((List10C*)5);
+    }
+}
+
+// State 5: waits until every player of the list is ready.
+void ListState5(List10C* list) {
+    ListIter10C it = ListIter10C(list);
+    for (; !it.IsDone(); it.Next()) {
+        SCreature* c = it.mCur->mObject;
+        if (TypeOf(c) == 0x8011 && *(void**)((u8*)c + 0x4EC) != 0 && !(it.mCur->mFlags & 2)) {
+            return;
+        }
+    }
+    list->SetNext((List10C*)6);
+}
+
+void MarkReady(SCreature* c) {
+    ListNode10C* node = (ListNode10C*)SBC_10BF7C((int*)&sNodePool, c);
+    if (node != 0) {
+        if ((int)node->mList->mNext != 5) {
+            HANG();
+        }
+        node->mFlags |= 2;
+    }
+}
+
+void ListState6(List10C* list) {}
