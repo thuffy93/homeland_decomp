@@ -298,7 +298,7 @@ struct ZoneEvent {
 // The zone a host creature is in (SZone.cpp). Placeholder names.
 class SZone : public Zone {
 public:
-    void GetWarpPos(u16 model, Vec2* out); // fn_2_10335C
+    u8 GetWarpPos(u16 model, Vec2* out); // fn_2_10335C: 5 tries for a free spot
     SCreature* Find(u16 id);               // fn_2_103EFC
     // Calls a zone script event (alone 0x103108; placeholder).
     ScriptObj* CallScript(const char* name, int count, ScriptValue* args, int mode);
@@ -337,10 +337,17 @@ public:
     void Free();                          // back to the pool (not while loading)
     void ResetFrames();
     void Load();
+    void LoadScript(u8* data);            // the zone script class "MyZone"
     void OnDiscLoaded();
+    // The creatures here that pass test, sorted by order (either may be 0).
+    ZoneTable Collect(struct CreaturePredicate* test, struct CreatureOrder* order);
+    void Update();                        // each frame
+    void OnTimer(u16 id);                 // the m534 timer ran out (placeholder)
+    void UpdateEnd();                     // the end of Update (placeholder)
     void Update1017BC();
     void ReleaseScript();
     ScriptValue CallMethod(const char* name, int argc, ScriptValue* args);
+    ScriptValue CallClassMethod(const char* cls, const char* name, int argc, ScriptValue* args);
     void* StartScript(const char* name, int argc, ScriptValue* args);
     // Creates a creature of a script class at x, y: table 0-3 picks the
     // creature table id is looked up in (placeholder).
@@ -359,7 +366,8 @@ public:
     void* CreateScriptAt2(void* cls, int id, int a, u16 entry, int b);
     void* CreateScriptAt3(void* cls, int id, int a, u16 entry, int b);
     void* CreateScriptAt(int table, void* cls, int id, int a, u16 entry, int b); // fn_2_103AB0
-    void PickPos(int id, u16 entry, int flag, Vec2* out);                       // fn_2_1032B4 (placeholder)
+    u8 PickPos(int id, u16 entry, int flag, Vec2* out);                       // fn_2_1032B4 (placeholder)
+    Vec2 PlaceAt(struct PlaceObject* obj, int point); // a free spot at a field point
     Vec2 Place(struct PlaceObject* obj, const Vec2* pos);
     SAccountPlayer* FindPlayerIdle(u16 id);
     SAccountPlayer* FindPlayerHere(u16 id);
@@ -369,7 +377,7 @@ public:
     void Lock();
     void Unlock();
     void SetFlag538();
-    void Obj4E0B04();
+    void StartTask(int mode, void* obj); // mTask runs a script object
     u8 HasEvent();
     // Batch 13 (placeholders).
     bool CanSleep();                      // fn_2_10412C: no player in it, not locked
@@ -454,7 +462,7 @@ public:
     /* 0x52E / 0x56E */ ZoneColor mColor8;
     /* 0x532 / 0x572 */ s16 mLocks; // Lock/Unlock (placeholder)
     /* 0x534 / 0x574 */ u16 m534;
-    /* 0x536 / 0x576 */ u16 m536;
+    /* 0x536 / 0x576 */ s16 m536; // the m534 timer (frames left)
     /* 0x538 / 0x578 */ u8 m538;
     /* 0x539 / 0x579 */ u8 m539;
     /* 0x53A / 0x57A */ u8 m53A;

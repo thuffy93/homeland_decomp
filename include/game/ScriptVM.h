@@ -65,6 +65,7 @@ public:
     enum { CLASS_MAX = 0xC0 };
     ScriptImage() { mBuffer = 0; }
     void SetBuffer(u8* buffer, int size);
+    void Load(u8* data);
 
     /* 0x00 */ u8 unk0[0x24];
     /* 0x24 */ u8* mBuffer;

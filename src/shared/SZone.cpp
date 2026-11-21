@@ -28,7 +28,7 @@ void ZoneLoad(SZone* zone);            // alone 0x10722C (placeholder)
 void ZoneUpdate1017BC(SZone* zone);    // alone 0x1017BC (placeholder)
 void ScriptRelease(void* self);        // alone 0x11E870 (placeholder)
 void FindPlace(Vec2* out, struct Camera* area, const Vec2* pos, struct PlaceObject* obj, u8 strict);
-void ZoneObjB04(void* obj);            // alone 0x106B04 (placeholder)
+extern "C" void ZoneObjB04__FPv(ZoneTask* task, int mode, void* obj); // alone 0x106B04 (placeholder)
 extern s8 gZonesActive;                // alone .bss 0x49A3A (placeholder)
 
 extern CellArray sZones; // the zones (TObjArray<SZone>)
@@ -43,6 +43,27 @@ void ScriptCall11E770(ScriptObject* obj);
 struct ObjectRange {
     ObjectRange(Camera* area);
     ObjectRange(void* table, int from, int count);
+    void Next();
+
+    SCreature** mBegin;
+    SCreature** mEnd;
+    SCreature** mCur;
+};
+
+#ifdef MODULE_SERVER
+#define ZONE_PLAYER_MAX 0x23
+#else
+#define ZONE_PLAYER_MAX 0x12
+#endif
+
+struct Camera {
+    void* GetField(); // fn_3_?? (Camera.cpp)
+};
+
+// A walk over the creatures in an area (ObjectIters00B71C.cpp).
+struct CreatureIter {
+    CreatureIter(Camera* area);
+    CreatureIter(void* table, int from, int count);
     void Next();
 
     SCreature** mBegin;
@@ -145,9 +166,119 @@ void SZone::Load() {
     }
 }
 
+void SZone::LoadScript(u8* data) {
+    mImage.Load(data);
+    mScript.Init(FindScriptClass(&mImage, "MyZone"), this);
+}
+
 void SZone::OnDiscLoaded() {
     mState = kStateLoaded;
     CallMethod("_onDiscLoaded", 0, 0);
+}
+
+// The creatures here that pass a test, sorted by an order (placeholders).
+struct CreaturePredicate {
+    virtual u8 Test(SCreature* c); // slot 0x08
+};
+struct CreatureOrder {
+    virtual int Compare(SCreature* a, SCreature* b); // slot 0x08
+};
+#ifdef MODULE_SERVER
+#define lbl_2_bss_57D74 lbl_4_bss_535C4
+#endif
+extern CreatureOrder* lbl_2_bss_57D74; // the order qsort uses (unk_10711C.cpp)
+extern "C" void qsort(void* base, u32 count, u32 size, int (*compare)(const void*, const void*));
+static int CompareCreatures(const void* a, const void* b);
+
+ZoneTable SZone::Collect(CreaturePredicate* test, CreatureOrder* order) {
+    ZoneTable list;
+    for (CreatureIter it = CreatureIter((Camera*)this); it.mCur < it.mEnd; it.Next()) {
+        SCreature* c = *it.mCur;
+        if (!test || test->Test(c)) {
+            for (int i = 0; i < ZONE_SLOTS; i++) {
+                if (!list.mSlots[i]) {
+                    list.mSlots[i] = c;
+                    break;
+                }
+            }
+        }
+    }
+    if (order) {
+        lbl_2_bss_57D74 = order;
+        u16 n = 0;
+        for (int i = 0; i < ZONE_SLOTS; i++) {
+            if (list.mSlots[i]) {
+                n++;
+            }
+        }
+        qsort(&list, n, 4, CompareCreatures);
+    }
+    return list;
+}
+
+static int CompareCreatures(const void* a, const void* b) {
+    return lbl_2_bss_57D74->Compare(*(SCreature**)a, *(SCreature**)b);
+}
+
+int UnkModeFrameFunc(int start);
+#ifdef MODULE_SERVER
+#define fn_2_106F04 fn_4_5DC88
+#define fn_2_10E0C8 fn_4_6604C
+#endif
+extern "C" void fn_2_106F04(ZoneTask* task);   // unk_106A78.cpp (placeholder)
+extern "C" void fn_2_10E0C8(ZoneEvent* event); // unk_10DBD4.cpp (placeholder)
+
+void SZone::Update() {
+    u8 stop;
+    u32 now = GetModeFrameCount();
+    mFrames = UnkModeFrameFunc(mFrameStart);
+    mFrameStart = now;
+    if (m534 != 0xFFFF) {
+        m536 -= mFrames;
+        if (m536 <= 0) {
+            OnTimer(m534);
+            m534 = 0xFFFF;
+        }
+    }
+    stop = 0;
+    switch (mState) {
+    case kStateNew:
+    case kStateLoading:
+        break;
+    case kStateLoaded:
+        break;
+    case kStateRunning:
+        fn_2_106F04(&mTask);
+        for (ObjectRange it = ObjectRange((Camera*)this); it.mCur < it.mEnd; it.Next()) {
+            SCreature* c = *it.mCur;
+            if (!(c->mFlags48 & 8) && !c->mFlags48) {
+                c->V94();
+            }
+            if (c->mFlags48 & 8) {
+                Touch();
+                u16 id = c->mId;
+                if (BeginHostMsg(0x187)) {
+                    HostWriteS16(id);
+                    EndHostMsg();
+                }
+                delete c;
+            }
+            if (mState != kStateRunning) {
+                stop = 1;
+                break;
+            }
+        }
+        if (!stop) {
+            mThreads.RunAll();
+            if (*(int*)((u8*)&mTask + 4) == 0) {
+                for (int i = 0; i < 0x10; i++) {
+                    fn_2_10E0C8(&mEvents[i]);
+                }
+            }
+            UpdateEnd();
+        }
+        break;
+    }
 }
 
 void SZone::Update1017BC() {
@@ -162,8 +293,104 @@ ScriptValue SZone::CallMethod(const char* name, int argc, ScriptValue* args) {
     return ((AmeThreadArray*)Threads())->CallMember((ScriptInstance*)ScriptSelf(), name, argc, args);
 }
 
+ScriptValue SZone::CallClassMethod(const char* cls, const char* name, int argc, ScriptValue* args) {
+    return mThreads.CallMethod(FindScriptClass(&mImage, cls), name, argc, args);
+}
+
 void* SZone::StartScript(const char* name, int argc, ScriptValue* args) {
     return ScriptCreate(Threads(), (const char*)ScriptSelf(), (char*)name, argc, args);
+}
+
+ScriptObj* SZone::CallScript(const char* name, int count, ScriptValue* args, int mode) {
+    void* obj = StartScript(name, count, args);
+    StartTask(mode, obj);
+    return (ScriptObj*)obj;
+}
+
+#ifdef MODULE_SERVER
+#define fn_2_20CA0 fn_4_E6C28
+#define fn_2_18240 fn_4_129E0
+#define fn_2_18370 fn_4_12B10
+#define fn_2_16D20 fn_4_11584
+#endif
+extern "C" int fn_2_20CA0(Zone* zone, SCreature* c, int from, int to); // a free slot (placeholder)
+extern "C" u8 fn_2_18240(ZoneLoader* loader, u16 entry, Vec2* out);   // (placeholder)
+extern "C" void fn_2_18370(ZoneLoader* loader, Vec2* out);            // (placeholder)
+extern "C" u8 fn_2_16D20(void* field, int point, Vec2* out);          // (placeholder)
+f32 GetModelSize(int kind);
+
+static inline bool HasSlot(Zone* zone, SCreature* c) {
+    for (int i = 0; i < ZONE_SLOTS; i++) {
+        if (zone->mTable.mSlots[i] == c) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static inline int ClearSlot(Zone* zone, SCreature* c) {
+    int i = ZONE_SLOTS;
+    while (i--) {
+        if (zone->mTable.mSlots[i] == c) {
+            zone->mTable.mSlots[i] = 0;
+            return i;
+        }
+    }
+    return -1;
+}
+
+void SZone::AddCreature(SCreature* c, Vec2* pos) {
+    if (HasSlot(this, c)) {
+        HANG();
+    }
+    if (mState == kStateSleeping) {
+        HANG();
+    }
+    int slot;
+    if (c->mType & 0x10) {
+        slot = fn_2_20CA0(this, c, 0, ZONE_PLAYER_MAX);
+    } else {
+        slot = fn_2_20CA0(this, c, ZONE_PLAYER_MAX, ZONE_SLOTS);
+    }
+    if (slot < 0) {
+        HANG();
+    }
+    c->mPos.x = pos->x;
+    c->mPos.y = pos->y;
+    c->EnterZone(this, *pos);
+}
+
+void SZone::RemoveCreature(SCreature* c) {
+    if (ClearSlot(this, c) < 0) {
+        HANG();
+    }
+    c->ClearZone();
+}
+
+u8 SZone::PickPos(int id, u16 entry, int flag, Vec2* out) {
+    f32 size = GetModelSize(id);
+    int n = 5;
+    while (n-- > 0) {
+        if (!fn_2_18240(&mLoader, entry, out)) {
+            HANG();
+        }
+        if (IsFreeSpot(out, flag, size)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+u8 SZone::GetWarpPos(u16 model, Vec2* out) {
+    f32 size = GetModelSize(model);
+    int n = 5;
+    while (n-- > 0) {
+        fn_2_18370(&mLoader, out);
+        if (IsFreeSpot(out, 0, size)) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 void ScriptInit(void* self, void* cls, SCreature* owner); // alone 0x11EA1C (placeholder)
@@ -261,6 +488,14 @@ u8 SZone::HasEvent() {
 // FindPlace seen as returning its spot (the out pointer is the hidden
 // return slot), which lets Place hand its own return slot through.
 extern "C" Vec2 FindPlace__FP4Vec2P6CameraPC4Vec2P11PlaceObjectUc(struct Camera* area, const Vec2* pos, struct PlaceObject* obj, u8 strict);
+
+Vec2 SZone::PlaceAt(struct PlaceObject* obj, int point) {
+    Vec2 pos;
+    if (!fn_2_16D20(((Camera*)this)->GetField(), point, &pos)) {
+        HANG();
+    }
+    return FindPlace__FP4Vec2P6CameraPC4Vec2P11PlaceObjectUc((struct Camera*)this, &pos, obj, 0);
+}
 
 Vec2 SZone::Place(struct PlaceObject* obj, const Vec2* pos) {
     return FindPlace__FP4Vec2P6CameraPC4Vec2P11PlaceObjectUc((struct Camera*)this, pos, obj, 0);
@@ -369,12 +604,8 @@ void SZone::SetFlag538() {
     m538 = 1;
 }
 
-void SZone::Obj4E0B04() {
-#ifdef MODULE_SERVER
-    ZoneObjB04((u8*)this + 0x520);
-#else
-    ZoneObjB04((u8*)this + 0x4E0);
-#endif
+void SZone::StartTask(int mode, void* obj) {
+    ZoneObjB04__FPv(&mTask, mode, obj);
 }
 
 // ---- batch 13 ----
@@ -411,11 +642,6 @@ struct KindRange {
     int mKind;
 };
 
-#ifdef MODULE_SERVER
-#define ZONE_PLAYER_MAX 0x23
-#else
-#define ZONE_PLAYER_MAX 0x12
-#endif
 
 inline KindRange ZonePlayers(SZone* zone) {
     return KindRange(zone, 0, ZONE_PLAYER_MAX, 0x8011);
@@ -611,17 +837,6 @@ void SZone::ReleasePlayers(int a, int b) {
     }
 
 #ifndef MODULE_SERVER
-struct Camera {
-    void* GetField(); // fn_3_?? (Camera.cpp)
-};
-struct CreatureIter {
-    CreatureIter(void* table, int from, int count);
-    void Next();
-
-    SCreature** mBegin;
-    SCreature** mEnd;
-    SCreature** mCur;
-};
 extern "C" void fn_2_191B0(void* obj, Vec3* a, Vec3* b, f32 c); // (placeholder)
 
 // Sets or clears flag 0x20 at +0x21 of every creature here (placeholder).

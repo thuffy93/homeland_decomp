@@ -774,8 +774,8 @@ int RemoveCreature__5SZoneFP9SCreature(void*, void*);
 #define SBC_10324C RemoveCreature__5SZoneFP9SCreature
 int PickPos__5SZoneFiUsiP4Vec2(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 PickPos__5SZoneFiUsiP4Vec2
-void fn_4_59C54(Vec2*, void*, void*, int);
-#define SBC_1033EC fn_4_59C54
+void PlaceAt__5SZoneFP11PlaceObjecti(Vec2*, void*, void*, int);
+#define SBC_1033EC PlaceAt__5SZoneFP11PlaceObjecti
 int Place__5SZoneFP11PlaceObjectPC4Vec2(void*, void*, void*);
 #define SBC_103460 Place__5SZoneFP11PlaceObjectPC4Vec2
 int Spawn__5SZoneFP11ScriptClassiiiff(void*, void*, int, int, int, f32, f32);
@@ -826,8 +826,8 @@ int Send282__5SZoneFUsii(int, u16, u8, int);
 #define SBC_1044B8 Send282__5SZoneFUsii
 int Send283__5SZoneFv(int);
 #define SBC_104550 Send283__5SZoneFv
-int Obj4E0B04__5SZoneFv(int, int, int);
-#define SBC_104744 Obj4E0B04__5SZoneFv
+int StartTask__5SZoneFiPv(int, int, int);
+#define SBC_104744 StartTask__5SZoneFiPv
 int ReleasePlayers__5SZoneFii(int, int, int);
 #define SBC_104768 ReleasePlayers__5SZoneFii
 int fn_4_5B26C(int, u16);
@@ -890,8 +890,8 @@ int fn_4_5CCD0(int, u16, int, int, int);
 #define SBC_105F00 fn_4_5CCD0
 int fn_4_5CE3C(u16, u16, u16, u16, u16);
 #define SBC_10603C fn_4_5CE3C
-int fn_4_5D058(int, u16);
-#define SBC_10621C fn_4_5D058
+int OnTimer__5SZoneFUs(int, u16);
+#define SBC_10621C OnTimer__5SZoneFUs
 int fn_4_5D0F8(int, u16);
 #define SBC_1062B0 fn_4_5D0F8
 int fn_4_5D16C(int, u16, u16);
@@ -3927,8 +3927,8 @@ int RemoveCreature__5SZoneFP9SCreature(void*, void*);
 #define SBC_10324C RemoveCreature__5SZoneFP9SCreature
 int PickPos__5SZoneFiUsiP4Vec2(void*, u16, int, int, Vec2*);
 #define SBC_1032B4 PickPos__5SZoneFiUsiP4Vec2
-void fn_2_1033EC(Vec2*, void*, void*, int);
-#define SBC_1033EC fn_2_1033EC
+void PlaceAt__5SZoneFP11PlaceObjecti(Vec2*, void*, void*, int);
+#define SBC_1033EC PlaceAt__5SZoneFP11PlaceObjecti
 int Place__5SZoneFP11PlaceObjectPC4Vec2(void*, void*, void*);
 #define SBC_103460 Place__5SZoneFP11PlaceObjectPC4Vec2
 int Spawn__5SZoneFP11ScriptClassiiiff(void*, void*, int, int, int, f32, f32);
@@ -3979,8 +3979,8 @@ int Send282__5SZoneFUsii(int, u16, u8, int);
 #define SBC_1044B8 Send282__5SZoneFUsii
 int Send283__5SZoneFv(int);
 #define SBC_104550 Send283__5SZoneFv
-int Obj4E0B04__5SZoneFv(int, int, int);
-#define SBC_104744 Obj4E0B04__5SZoneFv
+int StartTask__5SZoneFiPv(int, int, int);
+#define SBC_104744 StartTask__5SZoneFiPv
 int ReleasePlayers__5SZoneFii(int, int, int);
 #define SBC_104768 ReleasePlayers__5SZoneFii
 int fn_2_104850(int, u16);
@@ -4043,8 +4043,8 @@ int fn_2_105F00(int, u16, int, int, int);
 #define SBC_105F00 fn_2_105F00
 int fn_2_10603C(u16, u16, u16, u16, u16);
 #define SBC_10603C fn_2_10603C
-int fn_2_10621C(int, u16);
-#define SBC_10621C fn_2_10621C
+int OnTimer__5SZoneFUs(int, u16);
+#define SBC_10621C OnTimer__5SZoneFUs
 int fn_2_1062B0(int, u16);
 #define SBC_1062B0 fn_2_1062B0
 int fn_2_106324(int, u16, u16);

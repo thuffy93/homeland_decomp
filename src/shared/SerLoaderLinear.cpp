@@ -76,14 +76,14 @@ extern s8 lbl_804D78C3;  // set while nothing is loading
 
 #ifdef MODULE_SERVER
 extern "C" void fn_4_12E54(void* p, int a, void* b);
-extern "C" void fn_4_593EC(SZone* zone, void* data);
+extern "C" void LoadScript__5SZoneFPUc(SZone* zone, void* data);
 #define ZoneReadName fn_4_12E54
-#define ZoneReadFile1 fn_4_593EC
+#define ZoneReadFile1 LoadScript__5SZoneFPUc
 #else
 extern "C" void fn_2_18E2C(void* p, int a, void* b);
-extern "C" void fn_2_102B98(SZone* zone, void* data);
+extern "C" void LoadScript__5SZoneFPUc(SZone* zone, void* data);
 #define ZoneReadName fn_2_18E2C
-#define ZoneReadFile1 fn_2_102B98
+#define ZoneReadFile1 LoadScript__5SZoneFPUc
 #endif
 
 // Unreferenced file statics (as in SaveLoad14A8CC).
