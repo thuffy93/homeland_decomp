@@ -1121,7 +1121,7 @@ const char* CControllablePlayer::BmiRingAttack::GetLabel(void* user) {
 
 int CControllablePlayer::BmiRingAttack::IsEnabled(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
-    u8 usable = 0;
+    int usable = 0;
     CreatureStatus* status = (CreatureStatus*)&player->mCondition;
     if (!((Condition*)((int)status))->IsActionLocked() && ((u8*)status)[2] != 3) {
         usable = 1;

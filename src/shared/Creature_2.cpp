@@ -1309,11 +1309,11 @@ extern "C" u8 fn_3_876C0(CCreature* c) {
     if (!c->V48()) {
         return 0;
     }
-    u16 item = *c->V48();
-    if (item != 0 && fn_3_1644(item)) {
-        return 1;
+    int item = *c->V48();
+    if (item == 0 || !fn_3_1644(item)) {
+        return 0;
     }
-    return 0;
+    return 1;
 }
 
 struct FlagAndValue {
