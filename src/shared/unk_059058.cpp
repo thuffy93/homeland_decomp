@@ -279,12 +279,19 @@ extern "C" void fn_3_59D98(int x, int y, CCreature* c, u8 alpha, MenuFrame* fram
     int hpFill = hpLength * c->mHp / c->GetMaxHp();
     int powerLength = fn_3_5A358((s16)c->GetMaxPower());
     int powerFill = powerLength * c->mPower / (s16)c->GetMaxPower();
-    Color border = sBarFrame;
-    Color hp = sBarHp;
-    Color weak = COLOR_DARK_RED;
-    Color hpBack = sBarHpBack;
-    Color power = sBarPower;
-    Color powerBack = sBarPowerBack;
+    // The colours are copied as words (the original's Color copies are).
+    Color border;
+    Color hp;
+    Color weak;
+    Color hpBack;
+    Color power;
+    Color powerBack;
+    *(u32*)&border = *(const u32*)&sBarFrame;
+    *(u32*)&hp = *(const u32*)&sBarHp;
+    *(u32*)&weak = *(const u32*)&COLOR_DARK_RED;
+    *(u32*)&hpBack = *(const u32*)&sBarHpBack;
+    *(u32*)&power = *(const u32*)&sBarPower;
+    *(u32*)&powerBack = *(const u32*)&sBarPowerBack;
     border.a = alpha;
     hp.a = alpha;
     weak.a = alpha;
