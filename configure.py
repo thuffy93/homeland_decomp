@@ -2095,7 +2095,7 @@ config.libs += [
             Object(Matching, "client/CSocketMS.cpp"),
             Object(NonMatching, "client/CSocketMS_2.cpp"),
             Object(Matching, "client/unk_07FB04.cpp"),
-            Object(NonMatching, "client/unk_07FD90.cpp"),
+            Object(NonMatching, "client/unk_07FD90.cpp", source="shared/unk_07FD90.cpp"),
             Object(NonMatching, "client/CZone.cpp"),
             Object(NonMatching, "client/unk_083008.cpp"),
             Object(NonMatching, "client/unk_0835A0.cpp"),

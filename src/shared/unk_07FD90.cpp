@@ -1,0 +1,1001 @@
+// The client's event commands (client): starting and ending events, the
+// camera's moves and views, hiding creatures, map changes, the screen
+// fades, music and sound, text settings and effects. The handlers take
+// their message's data. Placeholder names.
+// NONMATCHING: draft (gCamera, defined here, is the client's zone object;
+// its constructor in the sinit is left out).
+#include "game/CCreature.h"
+#include "game/Camera.h"
+#include "game/Effect.h"
+#include "game/common.h"
+#ifdef MODULE_ALONE
+#include "alone/unk_07FD90.h"
+#endif
+
+#define M(T, off) (*(const T*)((const u8*)(msg) + (off)))
+#define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
+
+class CPlayer;
+struct mpsStream {
+    void ReadU32(u32* out);
+};
+
+// The game's mode and flags (main.dol; placeholder).
+struct GameState {
+    /* 0x00 */ int mMode;
+    /* 0x04 */ int m4;
+    /* 0x08 */ u8 unk8[0x20];
+    /* 0x28 */ s8 mBusy;
+    /* 0x29 */ u8 unk29[7];
+    /* 0x30 */ int m30;
+};
+
+// A screen fade between two colours.
+struct FadeSlot {
+    /* 0x0 */ s16 mFrames;
+    /* 0x2 */ s16 mFrame;
+    /* 0x4 */ Color mFrom;
+    /* 0x8 */ Color mTo;
+};
+
+struct TexPoint {
+    s16 x;
+    s16 y;
+};
+
+extern "C" {
+// This unit's globals.
+extern u8 lbl_3_bss_5B748; // an event is on (the camera is free)
+int gAppearanceModelId;
+int gAppearanceAnimId;
+FadeSlot lbl_3_bss_5B754[4];
+int lbl_3_bss_5B784;
+u8 lbl_3_bss_5B788;
+u8 lbl_3_bss_5B789;
+s8 lbl_3_bss_5B78A;
+u8 lbl_3_bss_5B78B;
+u8 lbl_3_bss_5B78C;
+u8 lbl_3_bss_5B78D;
+int lbl_3_bss_5B790;
+u8 lbl_3_bss_5B794[0x37C];
+
+extern GameState lbl_804605AC;
+extern u8 lbl_3_data_1452C;
+extern u8 lbl_3_data_5000;  // Balloon.cpp
+extern u8 lbl_3_bss_20F1;   // Balloon.cpp
+extern u8 lbl_3_data_1B0F0;
+extern u8 lbl_3_bss_5F5B0;
+extern u16 lbl_804D7DA4;
+extern u16 lbl_804D7DA6;
+extern u16 lbl_804D7DB2;
+extern u16 lbl_804D7DA0[2];
+extern s16 lbl_804D7DAC;
+extern u8 lbl_804D7D94;
+extern u8 lbl_804D7D95;
+extern Color lbl_804D7DA8;
+extern struct ModeHeader* gCurrentMode;
+extern CCreature* gSubPlayer;
+
+u8 fn_3_13FC4(CameraField* field, const Vec2* pos, s16* cells);
+void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
+Vec3* fn_80008E84(Vec3* out, const Vec2* pos);
+void fn_3_9E374(void* p);
+void fn_3_9E208(void* p);
+void fn_80031268();
+void fn_80030964(int a);
+void fn_800309AC(int a);
+void fn_800309F4(int a);
+void fn_80030A38(int a, s16 b);
+void fn_80030E50(int a, int b, s16 c);
+void fn_80030F70(int a, int b, s16 c);
+void fn_80031090(int a, const Color* c, s16 b);
+void fn_800313DC(int a, int b, s16 c, u8 d, const TexPoint* at, f32 e);
+void fn_800318A8();
+void fn_800318E0(void* p);
+void fn_8001878C(mpsStream* s, void* out, u32 size);
+void fn_800320F4(u8 a, u8 b, int c, int d);
+Color fn_8002E7E0(u16 a);
+void fn_800397FC(int a);
+void fn_80039B68(Vec3* pos); // to the screen (main.dol)
+void fn_3_158C8(void* map, u16 id, u8 a, int b);
+void fn_3_15764(void* map, u16 id);
+void fn_3_15B08(CameraField* field, u16 id, f32 a);
+void fn_3_15B4C(CameraField* field, f32 a);
+u8 fn_3_161CC(CameraField* field, u16 id, Vec2* out);
+void fn_3_BBDC(Camera* camera, const Vec3* pos, u16 id, f32 a);
+void fn_3_BC48(Camera* camera, u16 id);
+void fn_3_BCE4(Camera* camera, u16 id, u8 a, u8 b);
+void fn_3_BD2C(Camera* camera);
+void fn_3_13490(void* map);
+void fn_3_13464(void* map);
+void fn_3_9C794();
+void fn_3_93E70();
+void fn_3_5A7D4();
+const Color* fn_3_16FE4(void* map);
+const Color* fn_3_17008(void* map);
+const Color* fn_3_1702C(void* map);
+const Color* fn_3_17050(void* map);
+void fn_3_16EE4(void* map, const Color* c);
+void fn_3_16F24(void* map, const Color* c);
+void fn_3_16F64(void* map, const Color* c);
+void fn_3_16FA4(void* map, const Color* c);
+void fn_3_178B4(CameraFollow* f, f32 fov);
+void fn_3_17B30(CameraFollow* f, const Vec3* at);
+void fn_3_17C84(CameraFollow* f, f32 fov, const Vec3* eye, const Vec3* target);
+void fn_3_182C0(CameraFollow* f, f32 speed);
+struct Effect9B8C4;
+struct Effect94480;
+Effect* fn_3_9B8C4(void* p, const void* spec); // an effect's constructor
+Effect* fn_3_94480(void* p, const void* spec);  // another one
+
+void fn_3_7FF10();
+void fn_3_7FFC0(u8 keep, int mode);
+void fn_3_800E4(Balloon* b);
+void fn_3_80100(u8 hide);
+void fn_3_801A0(u8 hide, u16 except);
+void fn_3_8029C(u8 on);
+void fn_3_80F14(Balloon* b, u8 on);
+void fn_3_80F70(Balloon* b, u8 on);
+void fn_3_81FD0();
+void fn_3_82328(u32 i, const Color* c);
+}
+extern CCreature* gLocalPlayer;
+void ResetControl(CPlayer* player, int a);
+CCreature* FindCreature(u16 id);
+
+struct ObjectRange {
+    ObjectRange(void* table, int from, int count);
+    void Next();
+
+    CCreature** mBegin;
+    CCreature** mEnd;
+    CCreature** mCur;
+};
+
+#define MAP ((void*)((u8*)&gCamera + 0x108))
+#define FOLLOW (&gCamera.mFollow)
+
+extern "C" void fn_3_7FD90() {
+    lbl_3_bss_5B748 = 0;
+    lbl_3_bss_5B788 = 1;
+    lbl_3_bss_5B78C = 0;
+    lbl_3_bss_5B78A = 0;
+    lbl_3_bss_5B78B = 0;
+    lbl_3_bss_5B78D = 0;
+    lbl_3_bss_5B789 = 0xFF;
+    PF(&gCamera, int, 0x104) = -1;
+    lbl_3_bss_5B790 = -1;
+    for (int i = 0; i < 4; i++) {
+        lbl_3_bss_5B754[i].mFrames = 0;
+    }
+}
+
+// Whether a line from a point is clear ground (two misses allowed).
+extern "C" u8 fn_3_7FDF0(const Vec2* from, const f32* angle, f32 length) {
+    Vec2 p = *from;
+    s16 cells[4];
+    for (int i = 0; i < 4; i++) {
+        cells[i] = -1;
+    }
+    int misses = 2;
+    for (f32 d = 1.0f; d < length; d += 1.0f) {
+        fn_800088D0(&p, angle, 1.0f);
+        if (fn_3_13FC4(gCamera.GetField(), &p, cells) != 0x10 && --misses < 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+extern "C" void fn_3_7FEF4(int map) {
+    lbl_3_bss_5B790 = PF(&gCamera, int, 0x104);
+    PF(&gCamera, int, 0x104) = map;
+}
+
+// An event starts: the balloons are cleared.
+extern "C" void fn_3_7FF10() {
+    lbl_3_bss_5B748 = 1;
+    for (ObjectRange r(&gCamera, 0, 0x23); r.mCur < r.mEnd; r.Next()) {
+        (*r.mCur)->GetBalloon()->Clear();
+    }
+    if (PF(gLocalPlayer, u8, 0x72D)) {
+        fn_3_9E374((u8*)gLocalPlayer + 0x72C);
+    }
+    lbl_3_data_1452C = 0;
+}
+
+// An event ends (keeping the camera where it is, or giving it back).
+extern "C" void fn_3_7FFC0(u8 keep, int mode) {
+    GameState* g = &lbl_804605AC;
+    if (g->mMode == 8) {
+        fn_80031268();
+    } else {
+        u8 a = 0;
+        if (g->mMode == 4 && !g->mBusy) {
+            a = 1;
+        }
+        if (a) {
+            fn_80030964(0);
+        } else {
+            u8 b = 0;
+            if (g->mMode == 5 && !lbl_804605AC.mBusy) {
+                b = 1;
+            }
+            if (b) {
+                fn_800309AC(0);
+            }
+        }
+    }
+    lbl_3_bss_5B748 = 0;
+    if (!keep) {
+        fn_3_80100(0);
+        FOLLOW->Release();
+    }
+    if (gLocalPlayer) {
+        fn_3_800E4(gLocalPlayer->GetBalloon());
+    }
+    if (mode != 2) {
+        u8 on = 0;
+        if (mode == 1 && !lbl_3_bss_5B78A) {
+            on = 1;
+        }
+        lbl_3_data_1452C = on;
+    }
+}
+
+extern "C" void fn_3_800E4(Balloon* b) {
+    lbl_3_data_5000 = 1;
+    lbl_3_bss_20F1 = 0;
+}
+
+// Hides (or shows) every creature.
+extern "C" void fn_3_80100(u8 hide) {
+    for (ObjectRange r(&gCamera, 0, 0x23); r.mCur < r.mEnd; r.Next()) {
+        CCreature* c = *r.mCur;
+        if (hide) {
+            c->mFlags21 |= 0x20;
+        } else {
+            c->mFlags21 &= ~0x20;
+        }
+    }
+}
+
+extern "C" void fn_3_801A0(u8 hide, u16 except) {
+    for (ObjectRange r(&gCamera, 0, 0x23); r.mCur < r.mEnd; r.Next()) {
+        CCreature* c = *r.mCur;
+        if (except == c->mId) {
+            continue;
+        }
+        if (hide) {
+            c->mFlags21 |= 0x20;
+        } else {
+            c->mFlags21 &= ~0x20;
+        }
+    }
+}
+
+extern "C" void fn_3_80260() {
+    if (lbl_3_bss_5B748) {
+        fn_3_7FFC0(0, 2);
+    }
+    fn_3_81FD0();
+}
+
+extern "C" void fn_3_8029C(u8 on) {
+    lbl_3_bss_5B788 = on;
+    if ((s8)on) {
+        fn_800397FC(lbl_3_bss_5B784);
+    } else {
+        fn_800397FC(0);
+    }
+}
+
+extern "C" void fn_3_802E8(const void* msg) {
+    lbl_3_data_1B0F0 = M(u8, 0);
+}
+
+// A map's door: the players are reset to it in a field mode.
+extern "C" void fn_3_802F8(const void* msg) {
+    if (M(s8, 2)) {
+        ModeHeader* mode = *(int*)gCurrentMode == 0xB ? gCurrentMode : 0;
+        if (mode) {
+            CCreature* sub = gSubPlayer;
+            ResetControl((CPlayer*)gLocalPlayer, M(u16, 0));
+            if (sub) {
+                ResetControl((CPlayer*)sub, M(u16, 0));
+            }
+        }
+    }
+    if (gCamera.GetField()) {
+        fn_3_158C8(MAP, M(u16, 0), M(s8, 3) != 0, M(int, 4));
+    }
+}
+
+extern "C" void fn_3_803D0(const void* msg) {
+    if (gCamera.GetField()) {
+        if (M(u16, 0) != 0xFFFF) {
+            fn_3_158C8(MAP, M(u16, 0), 0, 0);
+        }
+        if (M(u16, 2) != 0xFFFF) {
+            fn_3_158C8(MAP, M(u16, 2), 0, 0);
+        }
+        if (M(u16, 4) != 0xFFFF) {
+            fn_3_158C8(MAP, M(u16, 4), 0, 0);
+        }
+        if (M(u16, 6) != 0xFFFF) {
+            fn_3_158C8(MAP, M(u16, 6), 0, 0);
+        }
+        if (M(u16, 8) != 0xFFFF) {
+            fn_3_158C8(MAP, M(u16, 8), 0, 0);
+        }
+    }
+}
+
+extern "C" void fn_3_804C0(const void* msg) {
+    if (gCamera.GetField()) {
+        fn_3_15764(MAP, M(u16, 0));
+        if (gLocalPlayer) {
+            PF(gLocalPlayer, u8, 0x43C) = 0;
+        }
+    }
+}
+
+extern "C" void fn_3_8052C(const void* msg) {
+    if (gCamera.GetField()) {
+        void* map = MAP;
+        fn_3_15764(map, M(u16, 2));
+        fn_3_158C8(map, M(u16, 0), 0, 0);
+        if (gLocalPlayer) {
+            PF(gLocalPlayer, u8, 0x43C) = 0;
+        }
+    }
+}
+
+extern "C" void fn_3_805B8(const void* msg) {
+    CameraField* field = gCamera.GetField();
+    if (field) {
+        fn_3_15B08(field, M(u16, 0), M(f32, 4));
+    }
+}
+
+extern "C" void fn_3_80600(const void* msg) {
+    CameraField* field = gCamera.GetField();
+    if (field) {
+        fn_3_15B4C(field, M(f32, 0));
+    }
+}
+
+extern "C" void fn_3_80644(const void* msg) {
+    CameraField* field = gCamera.GetField();
+    if (field) {
+        Vec2 p;
+        if (fn_3_161CC(field, M(u16, 0), &p)) {
+            Vec3 pos;
+            pos.x = p.x;
+            pos.z = p.y;
+            pos.y = M(f32, 4);
+            fn_3_BBDC(&gCamera, &pos, M(u16, 0), M(f32, 8));
+        }
+    }
+}
+
+extern "C" void fn_3_806C4(const void* msg) {
+    fn_3_BC48(&gCamera, M(u16, 0));
+}
+
+extern "C" void fn_3_806F0(const void* msg) {
+    fn_3_BCE4(&gCamera, M(u16, 0), M(u8, 2) != 0, M(u8, 3));
+}
+
+extern "C" void fn_3_80734() {
+    fn_3_BD2C(&gCamera);
+}
+
+extern "C" void fn_3_8075C() {
+    fn_3_7FF10();
+}
+
+extern "C" void fn_3_8077C(const void* msg) {
+    fn_3_7FFC0(M(s8, 0) != 0, M(s8, 1));
+}
+
+extern "C" void fn_3_807B8(const void* msg) {
+    fn_3_80100(M(u8, 0));
+}
+
+extern "C" void fn_3_807DC(const void* msg) {
+    fn_3_801A0(M(u8, 0), M(u16, 2));
+}
+
+// The camera looks at a point (its height added).
+extern "C" void fn_3_80808(const void* msg) {
+    CameraFollow* f = FOLLOW;
+    f->Hold();
+    Vec3 at;
+    at.z = M(f32, 8);
+    at.x = M(f32, 0);
+    at.y = M(f32, 4) + f->mHeight;
+    fn_3_17B30(f, &at);
+}
+
+extern "C" void fn_3_80878(const void* msg) {
+    if (gCamera.GetField()) {
+        fn_3_17C84(FOLLOW, M(f32, 0), (const Vec3*)((const u8*)msg + 4), (const Vec3*)((const u8*)msg + 0x10));
+    }
+}
+
+extern "C" void fn_3_808D0(const void* msg) {
+    if (gCamera.GetField()) {
+        FOLLOW->MoveTo((const Vec3*)msg, M(int, 0xC), M(int, 0x10));
+    }
+}
+
+extern "C" void fn_3_80928(const void* msg) {
+    if (gCamera.GetField()) {
+        CameraFollow* f = FOLLOW;
+        Vec3 to;
+        to.z = f->mTarget.z + M(f32, 8);
+        to.y = f->mTarget.y + M(f32, 4);
+        to.x = f->mTarget.x + M(f32, 0);
+        f->MoveTo(&to, M(int, 0xC), M(int, 0x10));
+    }
+}
+
+// The camera follows a creature.
+extern "C" void fn_3_809B0(const void* msg) {
+    CCreature* c = FindCreature(M(u16, 0));
+    if (!c) {
+        while (true) {
+        }
+    }
+    if (gCamera.GetField()) {
+        f32 z = c->mPos.y;
+        CameraFollow* f = FOLLOW;
+        f32 h = f->mHeight;
+        Vec3 at;
+        at.x = c->mPos.x;
+        at.y = c->mModel->Position().y + h;
+        at.z = z;
+        f->Follow(c, &at, M(int, 4), M(int, 8));
+    }
+}
+
+extern "C" void fn_3_80A78(const void* msg) {
+    CCreature* me = gLocalPlayer;
+    if (gCamera.GetField()) {
+        f32 z = me->mPos.y;
+        CameraFollow* f = FOLLOW;
+        f32 h = f->mHeight;
+        Vec3 at;
+        at.x = me->mPos.x;
+        at.y = me->mModel->Position().y + h;
+        at.z = z;
+        f->Follow(me, &at, M(int, 0), M(int, 4));
+    }
+}
+
+extern "C" void fn_3_80B34(const void* msg) {
+    FOLLOW->SetPitch(M(f32, 0), M(int, 4), M(int, 8));
+}
+
+extern "C" void fn_3_80B70(const void* msg) {
+    CameraFollow* f = FOLLOW;
+    f->SetPitch(f->mDefaultPitch, M(int, 0), M(int, 4));
+}
+
+extern "C" void fn_3_80BAC(const void* msg) {
+    FOLLOW->SetDistance(M(f32, 0), M(int, 4), M(int, 8));
+}
+
+extern "C" void fn_3_80BE8(const void* msg) {
+    CameraFollow* f = FOLLOW;
+    f->SetDistance(f->mDefaultDistance, M(int, 0), M(int, 4));
+}
+
+extern "C" void fn_3_80C24(const void* msg) {
+    fn_3_178B4(FOLLOW, M(f32, 0));
+}
+
+// A camera move: pitch, distance, roll and the target together.
+extern "C" void fn_3_80C54(const void* msg) {
+    if (gCamera.GetField()) {
+        CameraFollow* f = FOLLOW;
+        f->SetPitch(M(f32, 0xC), M(int, 0x18), M(int, 0x1C));
+        f->SetDistance(M(f32, 0x10), M(int, 0x18), M(int, 0x1C));
+        f->SetRoll(M(f32, 0x14), M(int, 0x18), M(int, 0x1C));
+        f->MoveTo((const Vec3*)msg, M(int, 0x18), M(int, 0x1C));
+    }
+}
+
+// The camera back on the local player, as it was.
+extern "C" void fn_3_80CF4(const void* msg) {
+    if (gCamera.GetField()) {
+        CCreature* me = gLocalPlayer;
+        CameraFollow* f = FOLLOW;
+        f32 h = f->mHeight;
+        f32 z = me->mPos.y;
+        Vec3 at;
+        at.x = me->mPos.x;
+        at.y = me->mModel->Position().y + h;
+        at.z = z;
+        f->SetPitch(f->mDefaultPitch, M(int, 0), M(int, 4));
+        f->SetDistance(f->mDefaultDistance, M(int, 0), M(int, 4));
+        f->SetRoll(0.0f, M(int, 0), M(int, 4));
+        f->Follow(me, &at, M(int, 0), M(int, 4));
+    }
+}
+
+extern "C" void fn_3_80DF4(const void* msg) {
+    f32 shake = M(f32, 0);
+    CameraFollow* f = FOLLOW;
+    if (shake < 0.0001f) {
+        f->mShaking = 0;
+        return;
+    }
+    f->mShake = shake;
+    f->mShaking = 1;
+}
+
+extern "C" void fn_3_80E2C() {
+    FOLLOW->Release();
+}
+
+extern "C" void fn_3_80E58(const void* msg) {
+    FOLLOW->SetRoll(M(f32, 0), M(int, 4), M(int, 8));
+}
+
+extern "C" void fn_3_80E94(const void* msg) {
+    fn_3_182C0(FOLLOW, M(f32, 0));
+}
+
+extern "C" void fn_3_80EC4(const void* msg) {
+    fn_3_80F14(gLocalPlayer->GetBalloon(), M(s8, 0) != 0);
+}
+
+extern "C" void fn_3_80F14(Balloon* b, u8 on) {
+    lbl_3_data_5000 = on;
+}
+
+extern "C" void fn_3_80F20(const void* msg) {
+    fn_3_80F70(gLocalPlayer->GetBalloon(), M(s8, 0) != 0);
+}
+
+extern "C" void fn_3_80F70(Balloon* b, u8 on) {
+    lbl_3_bss_20F1 = on;
+}
+
+extern "C" void fn_3_80F7C(const void* msg) {
+    int v = M(int, 0);
+    if (v > 3) {
+        while (true) {
+        }
+    }
+    lbl_804605AC.m4 = v;
+}
+
+extern "C" void fn_3_80F9C() {
+    fn_800318A8();
+}
+
+extern "C" void fn_3_80FBC(const void* msg) {
+    int a = M(int, 0);
+    lbl_804D7DA4 = a;
+    if ((u16)a == 0) {
+        lbl_804D7DA6 = M(int, 4);
+        return;
+    }
+    lbl_804D7DA6 = a ? (u16)a : 0;
+}
+
+extern "C" void fn_3_80FFC(const void* msg) {
+    lbl_804D7D94 = M(int, 0) != 0;
+}
+
+extern "C" void fn_3_81014(const void* msg) {
+    fn_800320F4(M(int, 0) != 0, M(int, 4) != 0, M(int, 8), M(int, 0xC));
+}
+
+extern "C" void fn_3_81058(const void* msg) {
+    u16 v = M(u16, 0);
+    lbl_804D7DA6 = v;
+    lbl_804D7D95 = 1;
+    lbl_804D7DB2 = v;
+}
+
+extern "C" void fn_3_8107C(const void* msg) {
+    lbl_804D7DAC = M(int, 0);
+}
+
+extern "C" void fn_3_8108C(const void* msg) {
+    lbl_804D7DA0[1] = M(int, 4);
+    lbl_804D7DA0[0] = M(int, 0);
+}
+
+extern "C" void fn_3_810A8(const void* msg) {
+    lbl_804D7DA8 = fn_8002E7E0(M(int, 0));
+}
+
+extern "C" void fn_3_810FC(mpsStream* s) {
+    u32 size;
+    s->ReadU32(&size);
+    fn_8001878C(s, lbl_3_bss_5B794, size);
+    fn_800318E0(lbl_3_bss_5B794);
+}
+
+extern "C" void fn_3_8114C(const void* msg) {
+    fn_80030A38(0, M(int, 0));
+}
+
+extern "C" void fn_3_8117C(const void* msg) {
+    fn_80030E50(0, 1, M(int, 0));
+}
+
+// Whether music may change now (not while the game is busy).
+static inline bool MusicLocked() {
+    GameState* g = &lbl_804605AC;
+    int mode = g->mMode;
+    if ((u32)(mode - 1) <= 1) {
+        return 1;
+    }
+    u8 a = 0;
+    if (mode == 4 && !g->mBusy) {
+        a = 1;
+    }
+    if (a) {
+        return 1;
+    }
+    u8 b = 0;
+    if (mode == 5 && !lbl_804605AC.mBusy) {
+        b = 1;
+    }
+    return b;
+}
+
+extern "C" void fn_3_811B0(const void* msg) {
+    if (!MusicLocked()) {
+        fn_80030E50(0, 0, M(int, 0));
+    }
+}
+
+extern "C" void fn_3_81248(const void* msg) {
+    fn_80030F70(0, 1, M(int, 0));
+}
+
+extern "C" void fn_3_8127C(const void* msg) {
+    if (!MusicLocked()) {
+        fn_80030F70(0, 0, M(int, 0));
+    }
+}
+
+extern "C" void fn_3_81314(const void* msg) {
+    u8 layer = M(u8, 6);
+    if (layer > 3) {
+        while (true) {
+        }
+    }
+    lbl_804605AC.m30 = layer;
+    Color c(M(u8, 2), M(u8, 3), M(u8, 4), M(u8, 5));
+    fn_80031090(1, &c, M(s16, 0));
+}
+
+static inline void ShowAt(const void* msg, int on, s16 x, s16 y) {
+    TexPoint at;
+    at.x = x;
+    at.y = y;
+    fn_800313DC(0, on, M(int, 0), M(u8, 8), &at, M(f32, 4));
+}
+
+extern "C" void fn_3_81380(const void* msg) {
+    TexPoint p;
+    p.x = M(u16, 0xA);
+    p.y = M(u16, 0xC);
+    TexPoint at = p;
+    fn_800313DC(0, 1, M(int, 0), M(u8, 8), &at, M(f32, 4));
+}
+
+extern "C" void fn_3_813D8(const void* msg) {
+    TexPoint p;
+    p.x = M(u16, 0xA);
+    p.y = M(u16, 0xC);
+    TexPoint at = p;
+    fn_800313DC(0, 0, M(int, 0), M(u8, 8), &at, M(f32, 4));
+}
+
+extern "C" void fn_3_81430(const void* msg) {
+    CCreature* c = FindCreature(M(u16, 0xA));
+    AppearanceCCreature* model = c->mModel;
+    if (!c) {
+        while (true) {
+        }
+    }
+    Vec3 joint;
+    model->GetJoint(&joint, M(u8, 0xC));
+    fn_80039B68(&joint);
+    ShowAt(msg, 1, (int)joint.x, (int)joint.y);
+}
+
+extern "C" void fn_3_814D4(const void* msg) {
+    CCreature* c = FindCreature(M(u16, 0xA));
+    AppearanceCCreature* model = c->mModel;
+    if (!c) {
+        while (true) {
+        }
+    }
+    Vec3 joint;
+    model->GetJoint(&joint, M(u8, 0xC));
+    fn_80039B68(&joint);
+    ShowAt(msg, 0, (int)joint.x, (int)joint.y);
+}
+
+extern "C" void fn_3_81578(const void* msg) {
+    static const Vec3 sZero(0.0f, 0.0f, 0.0f);
+    Vec2 p;
+    fn_3_161CC(gCamera.GetField(), M(u16, 0xA), &p);
+    Vec3 w = sZero;
+    w.x = p.x;
+    w.z = p.y;
+    fn_80039B68(&w);
+    ShowAt(msg, 1, (int)w.x, (int)w.y);
+}
+
+extern "C" void fn_3_81640(const void* msg) {
+    static const Vec3 sZero(0.0f, 0.0f, 0.0f);
+    Vec2 p;
+    fn_3_161CC(gCamera.GetField(), M(u16, 0xA), &p);
+    Vec3 w = sZero;
+    w.x = p.x;
+    w.z = p.y;
+    fn_80039B68(&w);
+    ShowAt(msg, 0, (int)w.x, (int)w.y);
+}
+
+extern "C" void fn_3_81708(const void* msg) {
+    s8 v = M(s8, 0);
+    lbl_3_bss_5B78A = v;
+    lbl_3_data_1452C = v == 0;
+}
+
+extern "C" void fn_3_8172C(const void* msg) {
+    lbl_3_bss_5B78B = M(u8, 0);
+}
+
+extern "C" void fn_3_8173C() {
+    fn_80030964(0);
+}
+
+extern "C" void fn_3_81760() {
+    fn_800309AC(0);
+}
+
+extern "C" void fn_3_81784() {
+    fn_800309F4(0);
+}
+
+extern "C" void fn_3_817A8(const void* msg) {
+    lbl_3_bss_5F5B0 = M(s8, 0) != 0;
+}
+
+extern "C" void fn_3_817C4(const void* msg) {
+    fn_3_8029C(M(s8, 0) != 0);
+}
+
+// Fades a pair of the screen colours (at once when frames is 0).
+#define FADE_PAIR(first, CUR_A, CUR_B, SET_A, SET_B)                                                          \
+    static const u32 sA = 0xFF;                                                                               \
+    static const u32 sB = 0xFF;                                                                               \
+    Color a = *(const Color*)&sA;                                                                             \
+    Color b = *(const Color*)&sB;                                                                             \
+    a.r = M(u8, 0);                                                                                           \
+    a.g = M(u8, 1);                                                                                           \
+    a.b = M(u8, 2);                                                                                           \
+    b.r = M(u8, 3);                                                                                           \
+    b.g = M(u8, 4);                                                                                           \
+    b.b = M(u8, 5);                                                                                           \
+    if (M(s16, 6) > 0) {                                                                                      \
+        void* map = MAP;                                                                                      \
+        FadeSlot* s = &lbl_3_bss_5B754[first];                                                                \
+        s->mFrom = *CUR_A(map);                                                                               \
+        s->mTo = a;                                                                                           \
+        s->mFrames = M(s16, 6);                                                                               \
+        s->mFrame = 0;                                                                                        \
+        s = &lbl_3_bss_5B754[first + 1];                                                                      \
+        s->mFrom = *CUR_B(map);                                                                               \
+        s->mTo = b;                                                                                           \
+        s->mFrames = M(s16, 6);                                                                               \
+        s->mFrame = 0;                                                                                        \
+    } else {                                                                                                  \
+        void* map = MAP;                                                                                      \
+        SET_A(map, &a);                                                                                       \
+        SET_B(map, &b);                                                                                       \
+        lbl_3_bss_5B754[first].mTo = a;                                                                       \
+        lbl_3_bss_5B754[first + 1].mTo = b;                                                                   \
+        lbl_3_bss_5B754[first].mFrames = 0;                                                                   \
+        lbl_3_bss_5B754[first + 1].mFrames = 0;                                                               \
+    }
+
+extern "C" void fn_3_817F8(const void* msg) {
+    FADE_PAIR(0, fn_3_16FE4, fn_3_17008, fn_3_16EE4, fn_3_16F24)
+}
+
+extern "C" void fn_3_819C8(const void* msg) {
+    FADE_PAIR(2, fn_3_1702C, fn_3_17050, fn_3_16F64, fn_3_16FA4)
+}
+
+static const EffectStdSpec sSpecAt = {0};
+static const EffectStdSpec sSpecOnCell = {0};
+
+static inline void StartEffect(const EffectStdSpec* spec) {
+    EffectStd* e = new (4) EffectStd(spec);
+    if (e && !e->mAlive) {
+        delete e;
+        e = 0;
+    }
+    if (e) {
+        PF(e, u8, 0x34) = 1;
+    }
+}
+
+// An effect at a point.
+extern "C" void fn_3_81B98(const void* msg) {
+    EffectStdSpec spec = sSpecAt;
+    spec.mId = M(int, 0);
+    spec.unk4 = M(s16, 4);
+    spec.unk6 = M(s16, 6);
+    spec.mPos.x = M(f32, 8);
+    spec.mPos.y = M(f32, 0xC);
+    spec.mPos.z = M(f32, 0x10);
+    spec.mScale.x = spec.mScale.y = spec.mScale.z = M(f32, 0x14);
+    spec.mVariant = M(u8, 0x18);
+    spec.unk21 = M(u8, 0x19);
+    StartEffect(&spec);
+}
+
+// An effect on a map cell, on the ground.
+extern "C" void fn_3_81CAC(const void* msg) {
+    Vec2 p;
+    if (!fn_3_161CC(gCamera.GetField(), M(u16, 8), &p)) {
+        while (true) {
+        }
+    }
+    CameraField* field = gCamera.GetField();
+    Vec3 w;
+    f32 y = field->GroundY(fn_80008E84(&w, &p), 0.0f);
+    EffectStdSpec spec = sSpecOnCell;
+    spec.mId = M(int, 0);
+    spec.unk4 = M(s16, 4);
+    spec.unk6 = M(s16, 6);
+    spec.mPos.x = p.x;
+    spec.mPos.y = y + M(f32, 0xC);
+    spec.mPos.z = p.y;
+    spec.mScale.x = spec.mScale.y = spec.mScale.z = M(f32, 0x10);
+    spec.mVariant = M(u8, 0x14);
+    spec.unk21 = M(u8, 0x15);
+    StartEffect(&spec);
+}
+
+struct Spec9B8C4 {
+    int mId;
+    s16 m4;
+    s16 m6;
+    u8 m8;
+};
+struct Spec94480 {
+    int mId;
+    s16 m4;
+};
+
+static inline void DropDead(Effect* e) {
+    if (e && !e->mAlive) {
+        if (e) {
+            delete e;
+        }
+    }
+}
+
+extern "C" void fn_3_81E2C(const void* msg) {
+    static const Spec9B8C4 sSpec = {0};
+    Spec9B8C4 spec = sSpec;
+    spec.mId = M(int, 0);
+    spec.m4 = M(s16, 4);
+    spec.m6 = M(s16, 6);
+    spec.m8 = M(u8, 8);
+    void* p = operator new(0x1C, 4);
+    Effect* e = p ? fn_3_9B8C4(p, &spec) : 0;
+    DropDead(e);
+}
+
+extern "C" void fn_3_81EDC(const void* msg) {
+    static const Spec94480 sSpec = {0};
+    Spec94480 spec = sSpec;
+    spec.mId = M(int, 0);
+    spec.m4 = M(s16, 4);
+    void* p = operator new(0x18, 4);
+    Effect* e = p ? fn_3_94480(p, &spec) : 0;
+    DropDead(e);
+}
+
+extern "C" void fn_3_81F70() {
+    fn_3_93E70();
+}
+
+extern "C" void fn_3_81F90() {
+    fn_3_5A7D4();
+}
+
+extern "C" void fn_3_81FB0(const void* msg) {
+    lbl_3_bss_5B78C = M(u8, 0);
+}
+
+extern "C" void fn_3_81FC0(const void* msg) {
+    lbl_3_bss_5B78D = M(u8, 0);
+}
+
+extern "C" void fn_3_81FD0() {
+    void* map = MAP;
+    fn_3_13490(map);
+    fn_3_13464(map);
+    fn_3_9C794();
+    fn_800318A8();
+}
+
+extern "C" void fn_3_82018() {
+    if (gCamera.GetField()) {
+        CCreature* me = gLocalPlayer;
+        if (me) {
+            u8 on = 0;
+            if (PF(me, u8, 0x72D) && PF(me, u32, 0x730) >= 4) {
+                on = 1;
+            }
+            if (on) {
+                fn_3_9E208((u8*)me + 0x72C);
+            }
+        }
+    }
+}
+
+extern "C" void fn_3_82088() {
+    for (u32 i = 0; i < 4; i++) {
+        lbl_3_bss_5B754[i].mFrames = 0;
+        fn_3_82328(i, &lbl_3_bss_5B754[i].mTo);
+    }
+}
+
+// The screen fades, a frame on.
+extern "C" void fn_3_820EC() {
+    for (u32 i = 0; i < 4; i++) {
+        FadeSlot* s = &lbl_3_bss_5B754[i];
+        if (s->mFrames == 0) {
+            continue;
+        }
+        Color c;
+        if (s->mFrame >= s->mFrames) {
+            c = s->mTo;
+            s->mFrames = 0;
+        } else {
+            f32 t = (f32)s->mFrame / (f32)s->mFrames;
+            c.r = (f32)s->mFrom.r + t * ((f32)s->mTo.r - (f32)s->mFrom.r);
+            c.g = (f32)s->mFrom.g + t * ((f32)s->mTo.g - (f32)s->mFrom.g);
+            c.b = (f32)s->mFrom.b + t * ((f32)s->mTo.b - (f32)s->mFrom.b);
+            s->mFrame++;
+            c.a = (f32)s->mFrom.a + t * ((f32)s->mTo.a - (f32)s->mFrom.a);
+        }
+        fn_3_82328(i, &c);
+    }
+}
+
+extern "C" void fn_3_82328(u32 i, const Color* c) {
+    switch (i) {
+    case 0:
+        fn_3_16EE4(MAP, c);
+        break;
+    case 1:
+        fn_3_16F24(MAP, c);
+        break;
+    case 2:
+        fn_3_16F64(MAP, c);
+        break;
+    case 3:
+        fn_3_16FA4(MAP, c);
+        break;
+    }
+}
