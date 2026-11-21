@@ -203,12 +203,6 @@ struct Vec2Pod {
 
 // ---- batch 12, part 2 ----
 
-struct ScriptInstance;
-
-class AmeThreadArray {
-public:
-    ScriptValue CallMember(ScriptInstance* self, const char* name, int argc, ScriptValue* args);
-};
 
 int ScriptRawOf(void* p);
 

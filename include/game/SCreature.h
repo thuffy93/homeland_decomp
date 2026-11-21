@@ -7,6 +7,8 @@
 #include "game/Angle.h"
 #include "game/FrameTimer.h"
 #include "game/SItem.h"
+#include "game/ObjArray.h"
+#include "game/ScriptVM.h"
 
 #ifndef HANG
 #define HANG() while (true) {}
@@ -14,6 +16,7 @@
 
 class SCreature;
 class SAccountPlayer;
+class SZone;
 class Phenomenon;
 struct ScriptValue;
 struct ScriptObj;
@@ -137,9 +140,38 @@ inline bool operator==(const IdPair& x, const IdPair& y) {
     return x.a == y.a && x.b == y.b;
 }
 
-// The zone's turn queue of actions (SZone+0x2D6D4/0x2D714). Placeholder
-// names.
-struct SActionQueue {
+// The zone's turn queue of actions (SZone+0x2D6D4/0x2D714): a list of
+// slots from a fixed pool (0x30 in alone, 0x41 in the server, one per
+// object-table slot). Placeholder names.
+extern "C" void* memset(void* dst, int c, unsigned long n);
+struct ActionSlot {
+    ActionSlot() { mUsed = 0; }
+    ~ActionSlot() {
+        mUsed = 0;
+        mNext = 0;
+    }
+    /* 0x0 */ ActionSlot* mNext;
+    /* 0x4 */ s8 mUsed;
+    /* 0x6 */ IdPair mPair;
+};
+
+// The slot pool and its list (placeholder).
+struct ActionSlotList {
+#ifdef MODULE_SERVER
+    enum { SLOT_MAX = 0x41 };
+#else
+    enum { SLOT_MAX = 0x30 };
+#endif
+    ActionSlotList() {
+        mHead = 0;
+        memset(mSlots, 0, sizeof(mSlots));
+    }
+
+    /* 0x0 */ ActionSlot* mHead;
+    /* 0x4 */ ActionSlot mSlots[SLOT_MAX];
+};
+
+struct SActionQueue : public ActionSlotList {
     void Add(ActionKey* key);                      // fn_2_CA0BC
     void AddFor(ActionKey* key, IdPair* pair);     // fn_2_CA198
     u8 IsTurn(ActionKey* key);                     // fn_2_CA2BC
@@ -164,8 +196,136 @@ struct ZoneJump {
     /* 0x10 */ u16 mEntry;
 };
 
+// The zone base shared with the client's CZone (RTTI "Zone"; it has no
+// vtable). Server offsets: the table has 0x41 words and the loader is one
+// word shorter, so the zone is alone's + 0x40 from 0x23C on.
+#ifdef MODULE_SERVER
+#define ZONE_SLOTS 0x41
+#define ZONE_LOADER_SIZE 0x174
+#else
+#define ZONE_SLOTS 0x30
+#define ZONE_LOADER_SIZE 0x178
+#endif
+
+// The object-table slots (placeholder).
+struct ZoneTable {
+    ZoneTable() {
+        int i = ZONE_SLOTS;
+        while (i--) {
+            mSlots[i] = 0;
+        }
+    }
+    void* mSlots[ZONE_SLOTS];
+};
+
+// The zone's file loader (SerLoader.cpp; placeholder).
+class ZoneLoader {
+public:
+    ZoneLoader();   // fn_2_13B0C
+    ~ZoneLoader();  // fn_2_13BB8
+    void Release(); // fn_2_13DCC
+    u8 unk0[ZONE_LOADER_SIZE];
+};
+
+// A 0x14-byte cell of the zone (its empty constructor is CZone.cpp's in
+// alone; placeholder).
+struct ZoneCell {
+    ZoneCell() {}
+    u8 unk0[0x14];
+};
+
+class Zone {
+public:
+    Zone() : mMap(-1), m23C(0), m4CC(0) {}
+
+    /* 0x000 */ ZoneTable mTable;
+    /* 0x0C0 / 0x104 */ int mMap; // -1: none
+    /* 0x0C4 / 0x108 */ ZoneLoader mLoader;
+    /* 0x23C / 0x27C */ u8 m23C;
+    /* 0x23D / 0x27D */ u8 unk23D[0xF];
+    /* 0x24C / 0x28C */ ZoneCell mCells[0x20];
+    /* 0x4CC / 0x50C */ int m4CC;
+};
+
+// The zone's timer of its script values (unk_106A78.cpp; SZone+0x4E0,
+// placeholder).
+struct ZoneTask {
+    ZoneTask(SZone* zone); // fn_2_106A78
+    u8 unk0[0x2C];
+};
+
+// The zone's script instance (AmeInstance_2.cpp; placeholder).
+struct AmeZone {
+    AmeZone();                                     // fn_2_11EBF0
+    void Init(ScriptClass* cls, SZone* zone);      // fn_2_11EC60
+    u8 unk0[0x9C];
+};
+
+class AmeThread;
+class AmeInstance;
+
+// The zone's script instances: a TObjArray<AmeInstance> and its cells
+// (AmeInstance_2.cpp; placeholder).
+struct AmeInstanceArray {
+    void Setup();   // fn_2_11ED80
+    void Release(); // fn_2_11EDEC
+    /* 0x00 */ TObjArray<AmeInstance> mArray;
+    /* 0x1C */ u8 mCells[0x185C - 0x1C];
+};
+
+// The zone's script threads: a TObjArray<AmeThread> and its cells, used as
+// the AmeThreadArray of game/ScriptVM.h (the same 0x922C bytes).
+struct ZoneThreads {
+    AmeThreadArray* Get() { return (AmeThreadArray*)this; }
+    /* 0x00 */ TObjArray<AmeThread> mArray;
+    /* 0x1C */ u8 mCells[0x922C - 0x1C];
+};
+
+// The zone's sound state (ZoneSound115D38.cpp, which defines the class;
+// placeholder).
+extern "C" void Init__9ZoneSoundFP5SZone(void* sound, SZone* zone);
+struct ZoneSoundState {
+    ZoneSoundState(SZone* zone) { Init__9ZoneSoundFP5SZone(this, zone); }
+    u8 unk0[0x40];
+};
+
+// The compiled script image a zone loads (ScriptImage119C1C.cpp, which
+// has its own copy; placeholder names).
+class ScriptImage {
+public:
+    enum { CLASS_MAX = 0xC0 };
+    ScriptImage() { mBuffer = 0; }
+    void SetBuffer(u8* buffer, int size);
+
+    /* 0x00 */ u8 unk0[0x24];
+    /* 0x24 */ u8* mBuffer;
+    /* 0x28 */ int mBufferSize;
+    /* 0x2C */ ScriptClass mClasses[CLASS_MAX];
+};
+
+// A zone colour, zeroed at first (placeholder).
+struct ZoneColor {
+    ZoneColor() : r(0), g(0), b(0), a(0) {}
+    u8 r, g, b, a;
+};
+
+// An entry of the zone's table at the end (SZone+0x2D91C; placeholder).
+struct ZoneSlot {
+    /* 0x0 */ u16 mId; // 0xFFFF: free
+    /* 0x2 */ u8 unk2[6];
+};
+
+// A zone event slot (SZone+0x2D1D4; placeholder).
+struct ZoneEvent {
+    ZoneEvent() { Init(0); }
+    void Init(SZone* zone); // fn_2_10DBD4
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ u16 mId; // 0xFFFF: free
+    /* 0x06 */ u8 unk6[0x50 - 0x6];
+};
+
 // The zone a host creature is in (SZone.cpp). Placeholder names.
-class SZone {
+class SZone : public Zone {
 public:
     void GetWarpPos(u16 model, Vec2* out); // fn_2_10335C
     SCreature* Find(u16 id);               // fn_2_103EFC
@@ -284,39 +444,53 @@ public:
     u16 EventId(int i) { return *(u16*)((u8*)this + i * 0x50 + 0x2D1D8); }
 #endif
 
-    // The layout comes from the constructor (alone fn_2_1024D4, server
-    // fn_4_58D4C). Server offsets are alone + 0x40 from 0x24C on (its first
-    // table has 0x41 words, alone's 0x30). Alone:
-    //   0x000 u32[0x30] (zeroed)    0x0C0 int map (-1 at first)
-    //   0x0C4 object (fn_2_13B0C)   0x23C u8
-    //   0x24C 0x20 x 0x14 entries (fn_2_9E474)   0x4CC int
-    //   0x4E0 object (fn_2_106A78, owner)        0x50E-0x563 bytes (zeroed)
-    //   0x564 int                   0x56C ScriptClass[0xC0] (0x2C each)
-    //   0x2266C script instance     0x22708 TObjArray<AmeInstance>
-    //   0x23F64 AmeThreadArray      0x2D194 object (fn_2_115D38, owner)
-    //   0x2D1D4 ZoneEvent[0x10] (0x50 each)  0x2D6D4 SActionQueue
-    //   (count + 0x30 entries of 0xC)        0x2D918 vtable
-#ifdef MODULE_SERVER
-    /* 0x000 */ u8 unk0[0x510];
-#else
-    /* 0x000 */ u8 unk0[0x4D0];
-#endif
+    // The constructor (alone fn_2_1024D4, server fn_4_58D4C) and its
+    // second half; the destructor is the only virtual (alone fn_2_102914).
+    SZone(int map);
+    void Init(int map);
+    void ResetSlots();                       // fn_2_105E84
+    void DropPlayer(SAccountPlayer* player); // alone fn_2_106954 (placeholder)
+    static void operator delete(void* p) { ((SZone*)p)->Free(); }
+
     /* 0x4D0 / 0x510 */ int mState; // kState* (placeholder names)
-    /* 0x4D4 / 0x514 */ int unk4D4;
+    /* 0x4D4 / 0x514 */ int unk4D4; // GetModeFrameCount at Init
     /* 0x4D8 / 0x518 */ int mFrames; // frames this tick (placeholder)
     /* 0x4DC / 0x51C */ u32 mFrameStart; // GetModeFrameCount at ResetFrames
-    /* 0x4E0 / 0x520 */ u8 unk4E0[0x532 - 0x4E0];
+    /* 0x4E0 / 0x520 */ ZoneTask mTask;
+    /* 0x50C / 0x54C */ u16 m50C;
+    /* 0x50E / 0x54E */ ZoneColor mColor0; // unk_107200.cpp sets 4-7
+    /* 0x512 / 0x552 */ ZoneColor mColor1;
+    /* 0x516 / 0x556 */ ZoneColor mColor2;
+    /* 0x51A / 0x55A */ ZoneColor mColor3;
+    /* 0x51E / 0x55E */ ZoneColor mColor4;
+    /* 0x522 / 0x562 */ ZoneColor mColor5;
+    /* 0x526 / 0x566 */ ZoneColor mColor6;
+    /* 0x52A / 0x56A */ ZoneColor mColor7;
+    /* 0x52E / 0x56E */ ZoneColor mColor8;
     /* 0x532 / 0x572 */ s16 mLocks; // Lock/Unlock (placeholder)
-    /* 0x534 / 0x574 */ u8 unk534[4];
+    /* 0x534 / 0x574 */ u16 m534;
+    /* 0x536 / 0x576 */ u16 m536;
     /* 0x538 / 0x578 */ u8 m538;
+    /* 0x539 / 0x579 */ u8 m539;
+    /* 0x53A / 0x57A */ u8 m53A;
+    /* 0x53B / 0x57B */ u8 m53B;
+    /* 0x53C / 0x57C */ u8 m53C;
+    /* 0x540 / 0x580 */ class ScriptImage mImage;
+    /* 0x266C / 0x26AC */ u8 mScriptBuffer[0x20000];
+    /* 0x2266C / 0x226AC */ AmeZone mScript;
+    /* 0x22708 / 0x22748 */ AmeInstanceArray mInstances;
+    /* 0x23F64 / 0x23FA4 */ ZoneThreads mThreads;
+    /* 0x2D190 / 0x2D1D0 */ u8 m2D190;
+    /* 0x2D191 / 0x2D1D1 */ u8 m2D191;
+    /* 0x2D192 / 0x2D1D2 */ u8 unk2D192[2];
+    /* 0x2D194 / 0x2D1D4 */ ZoneSoundState mSound;
+    /* 0x2D1D4 / 0x2D214 */ ZoneEvent mEvents[0x10];
+    /* 0x2D6D4 / 0x2D714 */ SActionQueue mActions;
+    /* 0x2D918 / 0x2DA24 */ // vtable
+    virtual ~SZone();
+    /* 0x2D91C / 0x2DA28 */ ZoneSlot mSlots[0x80];
 };
 
-// A zone event slot (SZone+0x2D1D4; placeholder).
-struct ZoneEvent {
-    /* 0x00 */ u8 unk0[4];
-    /* 0x04 */ u16 mId; // 0xFFFF: free
-    /* 0x06 */ u8 unk6[0x50 - 0x6];
-};
 
 // How a host creature moves (MoveAlgorithm*.cpp): a TState2 state of the
 // creature, built in its free move buffer. Placeholder names.
@@ -1078,6 +1252,7 @@ inline SMonster* AsMonster(SCreature* c) {
 // A fellow (SFellow.cpp). Placeholder.
 class SFellow {
 public:
+    void ReturnHome(); // fn_2_C4A68: back to the home zone (placeholder)
     /* 0x000 */ u8 unk0[0x500];
     /* 0x500 */ u32 mOwner; // placeholder
 };

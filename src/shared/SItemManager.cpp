@@ -7,7 +7,7 @@
 #include "game/SCreature.h"
 #include "game/Item.h"
 #include "game/StateCC.h"
-#include "game/main/CellArray.h"
+#include "game/ObjArray.h"
 #include "game/main/mpsStream.h"
 
 #define HANG() while (true) {}
@@ -20,24 +20,7 @@ void* fn_80019178(void* array, int index); // CellArray::Get (main.dol)
 
 void fn_800187B8(mpsStream* stream, u8* out, u32 count); // bytes (main.dol)
 
-// A CellArray addressed by 16-bit IDs (main.dol unk_80019524.cpp).
-class ObjArray : public CellArray {
-public:
-    ObjArray();
 
-    virtual void Init(void* mem, s32 cellSize, s32 count, int arg);
-    virtual void Create(int heap, s32 cellSize, s32 count, int arg);
-    virtual void Release();
-    virtual void Free(int index);
-
-    /* 0x18 */ u8* mGenerations;
-};
-
-template <class T>
-class TObjArray : public ObjArray {
-public:
-    TObjArray() {}
-};
 
 // The items: game/SItem.h.
 

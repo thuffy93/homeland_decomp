@@ -30,6 +30,7 @@ struct ScriptMemberRef {
 // A script class loaded from the compiled script image (0x2C bytes).
 class ScriptClass {
 public:
+    ScriptClass() {}
     void Load(void* context, void* data);
 
     bool FindMethodByName(const char* name, ScriptMemberRef* out);

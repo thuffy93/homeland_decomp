@@ -14,11 +14,6 @@ struct ScriptValue {
     int ToInt() const;
     int mRaw;
 };
-struct ScriptInstance;
-class AmeThreadArray {
-public:
-    ScriptValue CallMember(ScriptInstance* self, const char* name, int argc, ScriptValue* args);
-};
 void* ScriptCreate(void* table, const char* name, char* text, int argc, ScriptValue* argv);
 int GetModeFrameCount();
 void ZoneLoad(SZone* zone);            // alone 0x10722C (placeholder)
@@ -29,6 +24,23 @@ void ZoneObjB04(void* obj);            // alone 0x106B04 (placeholder)
 extern s8 gZonesActive;                // alone .bss 0x49A3A (placeholder)
 
 extern CellArray sZones; // the zones (TObjArray<SZone>)
+extern CellArray gNetObjects; // the net objects (creatures and items)
+extern ScriptImage gScriptClasses;
+ScriptClass* FindScriptClass(void* table, const char* name);
+void Host106AE8(void* task); // unk_106A78.cpp (placeholder)
+struct ScriptObject;
+void ScriptCall11E770(ScriptObject* obj);
+
+// A walk over the creatures in the object table (ObjectIters00B71C.cpp).
+struct ObjectRange {
+    ObjectRange(Camera* area);
+    ObjectRange(void* table, int from, int count);
+    void Next();
+
+    SCreature** mBegin;
+    SCreature** mEnd;
+    SCreature** mCur;
+};
 
 void* SZone::operator new(u32 size) {
     return sZones.Alloc(size);
@@ -42,9 +54,80 @@ void SZone::Free() {
     pool->Free(pool->IndexOf(this));
 }
 
+SZone::SZone(int map) : mTask(this), mSound(this) {
+    Init(map);
+}
+
+void SZone::Init(int map) {
+    mMap = map;
+    mState = kStateNew;
+    m23C = 0;
+    Host106AE8(&mTask);
+    m50C = 0xFFFF;
+    m538 = 0;
+    mLocks = 0;
+    m539 = 0;
+    m53A = 0;
+    m53B = 0;
+    m2D190 = 1;
+    m2D191 = 1;
+    *(Color*)&mColor8 = COLOR_CLEAR;
+    m53C = 0;
+    for (int i = 0; i < 0x10; i++) {
+        mEvents[i].Init(this);
+    }
+    ResetSlots();
+    mImage.SetBuffer(mScriptBuffer, sizeof(mScriptBuffer));
+    mInstances.Setup();
+    mThreads.Get()->Setup((int)this, (int)&mInstances);
+    mScript.Init(FindScriptClass(&gScriptClasses, "Zone"), this);
+    m534 = 0xFFFF;
+    m536 = 0;
+    unk4D4 = GetModeFrameCount();
+    ResetFrames();
+}
+
 void SZone::ResetFrames() {
     mFrames = 0;
     mFrameStart = GetModeFrameCount();
+}
+
+SZone::~SZone() {
+    if (mState == kStateRunning) {
+        mState = kStateSleeping;
+        Deactivate();
+    }
+    if (gNetObjects.mFlags & CellArray::FLAG_INIT) {
+        ObjectRange range = ObjectRange((Camera*)this);
+        while (range.mCur < range.mEnd) {
+            SCreature* c = *range.mCur;
+            SFellow* fellow = FellowOf(c);
+            if (fellow) {
+                fellow->ReturnHome();
+            } else {
+#ifndef MODULE_SERVER
+                SAccountPlayer* player = AsAccountPlayer(c);
+                if (player) {
+                    DropPlayer(player);
+                } else
+#endif
+                {
+                    if (c->mType & 0x10) {
+                        HANG();
+                    }
+                    delete c;
+                }
+            }
+            range.Next();
+        }
+    }
+    if (mThreads.Get()->CountUsed() > 0) {
+        mThreads.Get()->StopAll();
+    }
+    ScriptCall11E770((ScriptObject*)&mScript);
+    mThreads.Get()->Reset();
+    mInstances.Release();
+    mLoader.Release();
 }
 
 void SZone::Load() {
@@ -365,15 +448,6 @@ void SZone::GenEvent(SCreature* by, u16 kind, u8 own) {
     }
 }
 
-struct ObjectRange {
-    ObjectRange(void* table, int from, int count);
-    void Next();
-
-    SCreature** mBegin;
-    SCreature** mEnd;
-    SCreature** mCur;
-};
-
 #ifdef MODULE_SERVER
 #define fn_2_106C88 fn_4_5D9F4
 #define ZONE_OBJ_4E0 0x520
@@ -689,14 +763,6 @@ struct CreatureMsg {
     /* 0x2 */ u16 mPlayer;
     /* 0x4 */ s16 mIndex;
 };
-struct ScriptMemberRef {
-    const char* mName;
-    u8* mCode;
-    int mArgCount;
-};
-struct ScriptClass {
-    bool FindVariableByName(const char* name, ScriptMemberRef* out);
-};
 extern "C" int sprintf(char* out, const char* format, ...);
 
 // Runs the zone script's debugScript<n> for a player, if it has one.
@@ -737,3 +803,20 @@ u8 SZone::CanJumpOut() {
     ScriptValue v = CallMethod("isCanJumpOut", 0, 0);
     return ScriptValueIsTrue(&v);
 }
+
+void SZone::ResetSlots() {
+    for (int i = 0; i < 0x80; i++) {
+        mSlots[i].mId = 0xFFFF;
+    }
+}
+
+#ifndef MODULE_SERVER
+extern "C" void fn_2_109F28(SAccountPlayer* player); // (placeholder)
+
+void SZone::DropPlayer(SAccountPlayer* player) {
+    if (FirstAccountPlayer() == player) {
+        HANG();
+    }
+    fn_2_109F28(player);
+}
+#endif
