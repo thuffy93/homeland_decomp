@@ -315,7 +315,7 @@ CCreature* FindCreature(u16 id) {
     while (range.mCur < range.mEnd) {
         CCreature* c = *range.mCur;
         range.Next();
-        if (c->mId == id) {
+        if (id == c->mId) {
             return c;
         }
     }

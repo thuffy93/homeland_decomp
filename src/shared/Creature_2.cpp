@@ -423,8 +423,8 @@ void CCreature::ApplyStats() {
 extern "C" void fn_3_85F64(CCreature* c, s16 power) {
     c->mPower = power;
     c->mPower = c->mPower > 0 ? c->mPower : 0;
-    s16 max = c->GetMaxPower();
-    c->mPower = c->mPower < max ? c->mPower : max;
+    int max = c->GetMaxPower();
+    c->mPower = c->mPower < (s16)max ? c->mPower : max;
 }
 
 int CCreature::GetMaxPower() {
