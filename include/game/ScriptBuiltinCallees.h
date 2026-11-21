@@ -506,6 +506,8 @@ int fn_4_2B1C4(int, int);
 #define SBC_B9D24 fn_4_2B1C4
 u8 fn_4_2B54C(int, int);
 #define SBC_BA0AC fn_4_2B54C
+int fn_4_2C26C(int, int);
+#define SBC_BAB30 fn_4_2C26C
 int fn_4_2CDAC(int, int, u8, f32);
 #define SBC_BB650 fn_4_2CDAC
 int fn_4_2CEF8(int, int, u8);
@@ -542,6 +544,8 @@ int fn_4_32858(int, int);
 #define SBC_C09BC fn_4_32858
 int fn_4_32948(int, int, int);
 #define SBC_C0AAC fn_4_32948
+int fn_4_329A4(int, int);
+#define SBC_C0B08 fn_4_329A4
 int fn_4_32AAC(int, int, int);
 #define SBC_C0C10 fn_4_32AAC
 int fn_4_32B5C(int);
@@ -2718,16 +2722,16 @@ int fn_4_DC73C(int, int, int, int, int, int, int, f32);
 #define SBC_1481DC fn_4_DC73C
 int fn_4_DC988(int, int, int, int, int, int);
 #define SBC_1483B8 fn_4_DC988
-int fn_4_DCB0C(int);
-#define SBC_1484F4 fn_4_DCB0C
-int fn_4_DCBA8(int);
-#define SBC_148584 fn_4_DCBA8
-int fn_4_DCC44(int);
-#define SBC_148614 fn_4_DCC44
-int fn_4_DCCE0(int);
-#define SBC_1486A4 fn_4_DCCE0
-int fn_4_DCD3C(int);
-#define SBC_148700 fn_4_DCD3C
+int Ask1484F4__FP7Request(int);
+#define SBC_1484F4 Ask1484F4__FP7Request
+int Ask148584__FP7Request(int);
+#define SBC_148584 Ask148584__FP7Request
+int Ask148614__FP7Request(int);
+#define SBC_148614 Ask148614__FP7Request
+int Ask1486A4__FP7Request(int);
+#define SBC_1486A4 Ask1486A4__FP7Request
+int Ask148700__FP7Request(int);
+#define SBC_148700 Ask148700__FP7Request
 int fn_4_DCDD8(int);
 #define SBC_148790 fn_4_DCDD8
 int fn_4_DCEFC(int, int, int, int);
@@ -2740,8 +2744,8 @@ int fn_4_DD24C(int, int, int, int, int, int, int, int);
 #define SBC_148B78 fn_4_DD24C
 int fn_4_DD3E8(int, int, int, int);
 #define SBC_148CF4 fn_4_DD3E8
-int fn_4_DD53C(int);
-#define SBC_148E10 fn_4_DD53C
+int CancelRequest__FP7Request(int);
+#define SBC_148E10 CancelRequest__FP7Request
 int fn_4_DD5D4(int, int, int, int);
 #define SBC_148E9C fn_4_DD5D4
 int fn_4_DD708(int, int, int);
@@ -3445,6 +3449,8 @@ int fn_2_B9D24(int, int);
 #define SBC_B9D24 fn_2_B9D24
 u8 fn_2_BA0AC(int, int);
 #define SBC_BA0AC fn_2_BA0AC
+int fn_2_BAB30(int, int);
+#define SBC_BAB30 fn_2_BAB30
 int fn_2_BB650(int, int, u8, f32);
 #define SBC_BB650 fn_2_BB650
 int fn_2_BB79C(int, int, u8);
@@ -3481,6 +3487,8 @@ int fn_2_C09BC(int, int);
 #define SBC_C09BC fn_2_C09BC
 int fn_2_C0AAC(int, int, int);
 #define SBC_C0AAC fn_2_C0AAC
+int fn_2_C0B08(int, int);
+#define SBC_C0B08 fn_2_C0B08
 int fn_2_C0C10(int, int, int);
 #define SBC_C0C10 fn_2_C0C10
 int fn_2_C0CC0(int);
@@ -5657,16 +5665,16 @@ int fn_2_1481DC(int, int, int, int, int, int, int, f32);
 #define SBC_1481DC fn_2_1481DC
 int fn_2_1483B8(int, int, int, int, int, int);
 #define SBC_1483B8 fn_2_1483B8
-int fn_2_1484F4(int);
-#define SBC_1484F4 fn_2_1484F4
-int fn_2_148584(int);
-#define SBC_148584 fn_2_148584
-int fn_2_148614(int);
-#define SBC_148614 fn_2_148614
-int fn_2_1486A4(int);
-#define SBC_1486A4 fn_2_1486A4
-int fn_2_148700(int);
-#define SBC_148700 fn_2_148700
+int Ask1484F4__FP7Request(int);
+#define SBC_1484F4 Ask1484F4__FP7Request
+int Ask148584__FP7Request(int);
+#define SBC_148584 Ask148584__FP7Request
+int Ask148614__FP7Request(int);
+#define SBC_148614 Ask148614__FP7Request
+int Ask1486A4__FP7Request(int);
+#define SBC_1486A4 Ask1486A4__FP7Request
+int Ask148700__FP7Request(int);
+#define SBC_148700 Ask148700__FP7Request
 int fn_2_148790(int);
 #define SBC_148790 fn_2_148790
 int fn_2_148840(int, int, int, int);
@@ -5679,8 +5687,8 @@ int fn_2_148B78(int, int, int, int, int, int, int, int);
 #define SBC_148B78 fn_2_148B78
 int fn_2_148CF4(int, int, int, int);
 #define SBC_148CF4 fn_2_148CF4
-int fn_2_148E10(int);
-#define SBC_148E10 fn_2_148E10
+int CancelRequest__FP7Request(int);
+#define SBC_148E10 CancelRequest__FP7Request
 int fn_2_148E9C(int, int, int, int);
 #define SBC_148E9C fn_2_148E9C
 int fn_2_148F98(int, int, int);

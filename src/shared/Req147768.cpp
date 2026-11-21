@@ -5,7 +5,8 @@
 // placeholders.
 // NONMATCHING: SendMessageBox (97.8%), SendChoice (97%) and Notice147E20
 // (90%: the original passes the player to fn_2_A35EC, declared with one
-// parameter); the other functions are not written yet.
+// parameter) and Reply (89%: the answer copy's stack slot); the other
+// functions are not written yet.
 #include "types.h"
 #include "game/common.h"
 #include "game/ManualMsgSender.h"
@@ -75,28 +76,42 @@ struct SPlayer {
 };
 void HostSendEscaped(SPlayer* player);
 
-// A script thread (only the string table is used here).
-struct ScriptThread {
+// A script thread (ScriptObj): its strings, value stack and state.
+struct ScriptObj {
+    void AddWait(void* fn, void* arg);
+    void RemoveWait(void* fn, void* arg);
+
     u8 unk0[8];
     void* mStrings;
+    ScriptValue mStack[0x60];
+    u32 mTop;
+    u8 unk190[0x244 - 0x190];
+    int mState; // 2: waiting
+
+    void Push(const ScriptValue& v) {
+        if (mTop >= 0x60) {
+            HANG();
+        }
+        mStack[mTop++] = v;
+    }
 };
 
 // A request on behalf of a player; mWaiter is the script thread waiting for
 // the reply.
 struct Request {
     SPlayer* mPlayer;
-    ScriptThread* mWaiter;
+    ScriptObj* mWaiter;
 };
 
 extern u8 gSManualMsgSender[]; // an SManualMsgSender (SManualMsgSender.cpp)
 #define SENDER ((ManualMsgSender*)gSManualMsgSender)
-extern ScriptThread* gScriptManager; // its first word: the running thread
+extern ScriptObj* gScriptManager; // its first word: the running thread
 
 // The texts of a message box's arguments and of a choice's items.
 static char sArgTexts[0x7D0];
 static char sItemTexts[0x7D4];
 
-int RequestDone(void* player, ScriptThread* waiter);
+void RequestDone(Request* r);
 
 // Starts a request (-2: one is waiting, -3: the player can't answer).
 int BeginRequest(Request* r) {
@@ -284,4 +299,137 @@ int Notice147F1C(Request* r, int a, int b) {
     }
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
     return -3;
+}
+
+static inline ScriptValue Value(int raw) {
+    ScriptValue v;
+    v.Make(raw);
+    return v;
+}
+
+static inline void SendPlayerNotice(Request* r, int msg) {
+    HostSendEscaped(r->mPlayer);
+    SPlayer* p = r->mPlayer;
+    u16 id = p->mId;
+    if ((u8)SBC_A35EC(msg)) {
+        SEND_ID(id);
+        SBC_A3668();
+    }
+}
+
+// Asks the player and waits for the answer.
+static inline int Ask(Request* r, int msg, int result) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    SendPlayerNotice(r, msg);
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return result;
+}
+
+int Ask1484F4(Request* r) {
+    return Ask(r, 0x233, -3);
+}
+
+int Ask148584(Request* r) {
+    return Ask(r, 0x234, -3);
+}
+
+int Ask148614(Request* r) {
+    return Ask(r, 0x235, -3);
+}
+
+int Ask1486A4(Request* r) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    SBC_BAB30((int)r->mPlayer, 1);
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return -3;
+}
+
+int Ask148700(Request* r) {
+    return Ask(r, 0x245, 0);
+}
+
+void CancelRequest(Request* r);
+
+void CancelRequest148DEC(void* thread, Request* r) {
+    CancelRequest(r);
+}
+
+void CancelRequest(Request* r) {
+    SendPlayerNotice(r, 0x22E);
+    if (gScriptManager != 0) {
+        gScriptManager->RemoveWait((void*)CancelRequest148DEC, r);
+    }
+}
+
+// Resumes the waiting thread with the answer (replaces its top value).
+int Reply(Request* r, ScriptValue* answer) {
+    ScriptObj* t = r->mWaiter;
+    if (t == 0) {
+        return 0;
+    }
+    if (t->mState != 2) {
+        r->mWaiter = 0;
+        return 0;
+    }
+    if ((int)t->mTop <= 0) {
+        HANG();
+    }
+    t->mTop--;
+    ScriptValue v = *answer;
+    r->mWaiter->Push(v);
+    SBC_C0B08((int)r->mPlayer, (int)r->mWaiter);
+    r->mWaiter = 0;
+    return 1;
+}
+
+void ReplyInt149110(Request* r, int v) {
+    ScriptValue a = Value((v << 2) | 1);
+    Reply(r, &a);
+}
+
+void ReplyInt149414(Request* r, int v) {
+    ScriptValue a = Value((v << 2) | 1);
+    Reply(r, &a);
+}
+
+void ReplyInt1495C4(Request* r, int v) {
+    ScriptValue a = Value((v << 2) | 1);
+    Reply(r, &a);
+}
+
+void ReplyInt149610(Request* r, int v) {
+    ScriptValue a = Value((v << 2) | 1);
+    Reply(r, &a);
+}
+
+void ReplyU814937C(Request* r, int v) {
+    ScriptValue a = Value(((v << 2) & 0x3FC) | 1);
+    Reply(r, &a);
+}
+
+void ReplyU81493C8(Request* r, int v) {
+    ScriptValue a = Value(((v << 2) & 0x3FC) | 1);
+    Reply(r, &a);
+}
+
+void ReplyU16149460(Request* r, int v) {
+    ScriptValue a = Value(((v << 2) & 0x3FFFC) | 1);
+    Reply(r, &a);
+}
+
+void ReplyU161494AC(Request* r, int v) {
+    ScriptValue a = Value(((v << 2) & 0x3FFFC) | 1);
+    Reply(r, &a);
+}
+
+void RequestDone(Request* r) {
+    SendPlayerNotice(r, 0x227);
+    ScriptValue a = Value(-0xB);
+    Reply(r, &a);
 }
