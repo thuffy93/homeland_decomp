@@ -385,8 +385,13 @@ struct CreatureConditions {
 class MotionStateCCreature;
 
 // Runs the creature's motion states (creature+0x398); the vtable pointer
-// is at +0x10. Placeholder names.
-struct CreatureMotionMachine {
+// is at +0x10. The CCreature specialization of TStateHandlerExtBuf
+// (StateCCP.h), with its own placeholder member names.
+template <class T>
+class TStateHandlerExtBuf;
+template <>
+class TStateHandlerExtBuf<CCreature> {
+public:
     void Change(TState<CCreature>* state) {
         if (state && mCurrent == state) {
             while (true) {
@@ -407,6 +412,7 @@ struct CreatureMotionMachine {
     /* 0x10 */ // vtable
     virtual MotionStateCCreature* Current() { return (MotionStateCCreature*)mCurrent; } // slot 0x08; inline (weak copy in the first caller)
 };
+typedef TStateHandlerExtBuf<CCreature> CreatureMotionMachine;
 
 // Moves a creature to a point (creature+0x88); the 0x188 move message
 // drives it too. Placeholder names.

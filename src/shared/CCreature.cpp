@@ -1356,6 +1356,10 @@ extern "C" void fn_3_21A24(CCreature* c, int kind) {
     case 8:
         c->ChangeMotion(new (c) MotionStateCCGetouted(5));
         break;
+    case 0:
+    case 7:
+    case 9:
+        break;
     }
 }
 
@@ -2856,11 +2860,11 @@ extern "C" void fn_3_25324(CCreature* c) {
     b->unk100 = 0;
 }
 
-extern u8 lbl_3_data_7F90[]; // an empty message (placeholder)
+static char sEmptyMessage[4] = ""; // an empty balloon message
 
 extern "C" void fn_3_2534C(CCreature* c) {
     Balloon* balloon = c->GetBalloon();
-    balloon->Set(lbl_3_data_7F90);
+    balloon->Set(sEmptyMessage);
     balloon->unk104 = 0;
 }
 
@@ -3212,54 +3216,26 @@ extern "C" void fn_3_25FB8(CCreature* c, const u8* msg) {
         state = new (c) MotionStateCCParamChanged(0xBE, lbl_3_rodata_26C80, 0, 0x21, 0);
         break;
     case 2:
+        state = new (c) MotionStateCCParamChanged(0xC5, 0, 0, 0xD, fn_8001A938(&lbl_801ACAA4, 1, 0x7F));
+        break;
     case 3:
-    case 4: {
-        int motion;
-        u8 reaction;
-        int value;
-        switch (msg[2]) {
-        case 2:
-            motion = 0xC5;
-            reaction = 0xD;
-            value = fn_8001A938(&lbl_801ACAA4, 1, 0x7F);
-            break;
-        case 3:
-            motion = 0xC9;
-            reaction = 0xE;
-            value = fn_8001A938(&lbl_801ACAA4, 1, 0x7F);
-            break;
-        case 4:
-            motion = 0xC7;
-            reaction = 0xF;
-            value = fn_8001A938(&lbl_801ACAA4, 1, 0x7F);
-            break;
-        }
-        state = new (c) MotionStateCCParamChanged(motion, 0, 0, reaction, value);
+        state = new (c) MotionStateCCParamChanged(0xC9, 0, 0, 0xE, fn_8001A938(&lbl_801ACAA4, 1, 0x7F));
         break;
-    }
+    case 4:
+        state = new (c) MotionStateCCParamChanged(0xC7, 0, 0, 0xF, fn_8001A938(&lbl_801ACAA4, 1, 0x7F));
+        break;
     case 5:
-    case 6:
-    case 7:
-    case 8: {
-        int motion;
-        switch (msg[2]) {
-        case 5:
-            motion = 0x9E;
-            break;
-        case 6:
-            motion = 0xA7;
-            break;
-        case 7:
-            motion = 0xA4;
-            break;
-        case 8:
-            motion = 0xA5;
-            break;
-        }
-        int damage = fn_8001A938(&lbl_801ACAA4, 10, 0x6F);
-        state = new (c) MotionStateCCDamaged(motion, damage, 0x21);
+        state = new (c) MotionStateCCDamaged(0x9E, fn_8001A938(&lbl_801ACAA4, 10, 0x6F), 0x21);
         break;
-    }
+    case 6:
+        state = new (c) MotionStateCCDamaged(0xA7, fn_8001A938(&lbl_801ACAA4, 10, 0x6F), 0x21);
+        break;
+    case 7:
+        state = new (c) MotionStateCCDamaged(0xA4, fn_8001A938(&lbl_801ACAA4, 10, 0x6F), 0x21);
+        break;
+    case 8:
+        state = new (c) MotionStateCCDamaged(0xA5, fn_8001A938(&lbl_801ACAA4, 10, 0x6F), 0x21);
+        break;
     case 9:
         state = new (c) MotionStateCMFakeDead;
         break;
@@ -3442,6 +3418,7 @@ extern "C" void fn_3_268F4(CCreature* c, const u8* msg) {
 class EffectCCrHit : public EffectCCr {
 public:
     EffectCCrHit(const EffectSpec* spec, CCreature* from, CCreature* to, const Vec3* scale);
+    virtual ~EffectCCrHit();
     u8 unk30[0x48];
 };
 extern "C" int fn_3_9769C(CCreature* from, CCreature* to); // the hit's travel time (placeholder)
