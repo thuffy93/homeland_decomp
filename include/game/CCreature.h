@@ -526,7 +526,7 @@ public:
     f32 CenterHeight();                         // fn_3_21258 (placeholder)
     // Stats (Creature_2.cpp; placeholders). The Base* getters exclude
     // equipment and effects.
-    int GetMaxHp();          // fn_3_85544
+    s16 GetMaxHp();          // fn_3_85544
     void ApplyStats(); // fn_3_85EF8 (placeholder)
     int GetMaxPower();       // fn_3_85FC4
     int GetForce();           // fn_3_85740
