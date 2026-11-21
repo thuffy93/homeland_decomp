@@ -310,6 +310,8 @@ int HostA047C__Fi(void);
 #define SBC_A047C HostA047C__Fi
 int HostA049C__Fi(void);
 #define SBC_A049C HostA049C__Fi
+void fn_4_13618(void*);
+#define SBC_A0604 fn_4_13618
 void fn_4_1368C(void*);
 #define SBC_A0678 fn_4_1368C
 int HostSay__FPCcbi(int, bool, int);
@@ -346,6 +348,8 @@ void* WorldObject13C__FPv(void*);
 #define SBC_A5DC0 WorldObject13C__FPv
 void fn_4_17C9C(void*);
 #define SBC_A76B4 fn_4_17C9C
+void fn_4_17CC8(void*);
+#define SBC_A76E0 fn_4_17CC8
 void* GetLinked__9SCreatureCFi(void*, int);
 #define SBC_A8BB4 GetLinked__9SCreatureCFi
 int ConnectHands__9SCreatureFP9SCreaturefii(void*, void*, int, u8, f32, f32);
@@ -594,6 +598,8 @@ int BrainKind__FPv(void*);
 #define SBC_C7B7C BrainKind__FPv
 int fn_4_3750C(void*);
 #define SBC_C8428 fn_4_3750C
+void* fn_4_14024(int, int, int, const char*);
+#define SBC_C9030 fn_4_14024
 void* fn_4_140B4(u16, u16, void*);
 #define SBC_C9138 fn_4_140B4
 s8* PlayerFlagsC9BB4__Fv(void);
@@ -692,6 +698,8 @@ int fn_4_57FA4(void*);
 #define SBC_1017EC fn_4_57FA4
 int fn_4_58370(int, int);
 #define SBC_101B6C fn_4_58370
+void fn_4_58460(void*);
+#define SBC_101C5C fn_4_58460
 void fn_4_5852C(void*);
 #define SBC_101D28 fn_4_5852C
 int fn_4_58600(void);
@@ -920,6 +928,8 @@ int fn_4_AA8F4(void);
 #define SBC_1167D4 fn_4_AA8F4
 void fn_4_AA904(void*);
 #define SBC_1167E4 fn_4_AA904
+void fn_4_AA950(void*);
+#define SBC_116830 fn_4_AA950
 int ClearTeams__Fv(void);
 #define SBC_116BD4 ClearTeams__Fv
 int TeamCall1173DC__Fs(s16);
@@ -2734,6 +2744,8 @@ int fn_4_DB7DC(void);
 #define SBC_147270 fn_4_DB7DC
 void fn_4_DBA70(void*);
 #define SBC_1475A0 fn_4_DBA70
+void fn_4_DBAD4(void*);
+#define SBC_147604 fn_4_DBAD4
 int MessageBox1477A8__FP7RequestiP11ScriptValue(int, int, int);
 #define SBC_1477A8 MessageBox1477A8__FP7RequestiP11ScriptValue
 int MessageBox147840__FP7RequestiP11ScriptValue(int, int, int);
@@ -3291,6 +3303,8 @@ int HostA047C__Fi(void);
 #define SBC_A047C HostA047C__Fi
 int HostA049C__Fi(void);
 #define SBC_A049C HostA049C__Fi
+void fn_2_A0604(void*);
+#define SBC_A0604 fn_2_A0604
 void fn_2_A0678(void*);
 #define SBC_A0678 fn_2_A0678
 int HostSay__FPCcbi(int, bool, int);
@@ -3327,6 +3341,8 @@ void* WorldObject13C__FPv(void*);
 #define SBC_A5DC0 WorldObject13C__FPv
 void fn_2_A76B4(void*);
 #define SBC_A76B4 fn_2_A76B4
+void fn_2_A76E0(void*);
+#define SBC_A76E0 fn_2_A76E0
 void* GetLinked__9SCreatureCFi(void*, int);
 #define SBC_A8BB4 GetLinked__9SCreatureCFi
 int ConnectHands__9SCreatureFP9SCreaturefii(void*, void*, int, u8, f32, f32);
@@ -3575,6 +3591,8 @@ int BrainKind__FPv(void*);
 #define SBC_C7B7C BrainKind__FPv
 int fn_2_C8428(void*);
 #define SBC_C8428 fn_2_C8428
+void* fn_2_C9030(int, int, int, const char*);
+#define SBC_C9030 fn_2_C9030
 void* fn_2_C9138(u16, u16, void*);
 #define SBC_C9138 fn_2_C9138
 s8* PlayerFlagsC9BB4__Fv(void);
@@ -3673,6 +3691,8 @@ int fn_2_1017EC(void*);
 #define SBC_1017EC fn_2_1017EC
 int fn_2_101B6C(int, int);
 #define SBC_101B6C fn_2_101B6C
+void fn_2_101C5C(void*);
+#define SBC_101C5C fn_2_101C5C
 void fn_2_101D28(void*);
 #define SBC_101D28 fn_2_101D28
 int fn_2_101DFC(void);
@@ -3901,6 +3921,8 @@ int fn_2_1167D4(void);
 #define SBC_1167D4 fn_2_1167D4
 void fn_2_1167E4(void*);
 #define SBC_1167E4 fn_2_1167E4
+void fn_2_116830(void*);
+#define SBC_116830 fn_2_116830
 int ClearTeams__Fv(void);
 #define SBC_116BD4 ClearTeams__Fv
 int TeamCall1173DC__Fs(s16);
@@ -5715,6 +5737,8 @@ int fn_2_147270(void);
 #define SBC_147270 fn_2_147270
 void fn_2_1475A0(void*);
 #define SBC_1475A0 fn_2_1475A0
+void fn_2_147604(void*);
+#define SBC_147604 fn_2_147604
 int MessageBox1477A8__FP7RequestiP11ScriptValue(int, int, int);
 #define SBC_1477A8 MessageBox1477A8__FP7RequestiP11ScriptValue
 int MessageBox147840__FP7RequestiP11ScriptValue(int, int, int);

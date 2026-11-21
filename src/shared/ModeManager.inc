@@ -87,10 +87,10 @@ void fn_2_9F1D4(int);
 void fn_2_9F8C0(void);
 void fn_2_9FC40(void);
 void fn_2_107378(void);
-void fn_2_14B598(void);
+void UpdateSaveWrite__Fv(void); // SaveWrite14B41C.cpp
 #elif defined(MODULE_SERVER)
 void fn_4_5E0FC(void);
-void fn_4_DFCA4(void);
+void UpdateSaveWrite__Fv(void); // SaveWrite14B41C.cpp
 #endif
 }
 #if defined(MODULE_ALONE) || defined(MODULE_SERVER)
@@ -220,13 +220,13 @@ void UpdateModeManager() {
         }
         fn_800252E0();
         fn_2_107378();
-        fn_2_14B598();
+        UpdateSaveWrite__Fv();
 #else
         fn_80023B08();
         fn_800252E0();
 #if defined(MODULE_SERVER)
         fn_4_5E0FC();
-        fn_4_DFCA4();
+        UpdateSaveWrite__Fv();
 #endif
 #endif
     }
