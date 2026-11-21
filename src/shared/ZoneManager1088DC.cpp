@@ -4,7 +4,13 @@
 // zones (each move is a SZoneCollectInfo: the players' ids, the target
 // zone and position). Callees without stable names go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: most functions are not written yet.
+// NONMATCHING: the zone-move creators (MoveZone, MoveMaps, MovePlayers,
+// MoveAll: 84-94%) and CommitMove (95%): the move's constructor
+// arguments are evaluated in another order and its angle is not copied
+// through the stack; ZoneOf (96%), StartList/AddToList (97%), PlaceNode
+// (98%), UpdateLists, CommitList and states 3/4 (99%+): register and
+// stack-slot order. Alone's .data counts the weak PlayerNetIDArray
+// vtable copy as extra (the linker kept SNetStartupTask's).
 #include "types.h"
 #include "game/common.h"
 #include "game/HostRodata.h"
@@ -1578,7 +1584,7 @@ void PlaceFollower(ListNode10C* node, SZone* zone) {
     Vec2 pos;
     pos.x = C_X(leader);
     pos.y = C_Y(leader);
-    fn_800088D0(&pos, &C_ANGLE(leader), -2.0f);
+    fn_800088D0(&pos, (f32*)&((ObjView*)leader)->mAngle, -2.0f);
     if (!zone->IsFreeSpot(&pos, 0, C_SIZE(c))) {
         pos.x = C_X(leader);
         pos.y = C_Y(leader);
@@ -1644,12 +1650,13 @@ void PlaceBeside(ListNode10C* node, ListNode10C* lead, SZone* zone) {
         HANG();
     }
     slot %= 3;
-    static f32 sSlots[3] = {0.0f, -2.0f * DIR_ANGLE_STEP, 2.0f * DIR_ANGLE_STEP};
+    static f32 sSlots[3] = {0.0f, 2.0f * -DIR_ANGLE_STEP, 2.0f * DIR_ANGLE_STEP};
     Vec2 pos;
     pos.x = C_X(leader);
     pos.y = C_Y(leader);
     f32 side = NormalizeAngle(sSlots[slot]);
-    f32 angle = NormalizeAngle(NormalizeAngle(3.1415927f + C_ANGLE(leader)) + side);
+    f32 back = NormalizeAngle(3.1415927f + C_ANGLE(leader));
+    f32 angle = NormalizeAngle(back + side);
     fn_800088D0(&pos, &angle, 2.0f);
     if (!zone->IsFreeSpot(&pos, 0, C_SIZE(c))) {
         pos.x = C_X(leader);
