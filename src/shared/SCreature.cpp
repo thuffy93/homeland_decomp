@@ -3031,6 +3031,69 @@ void SCreature::EventOpenQueue() {
     CreatureEvent(this)->OpenQueue();
 }
 
+// Runs a script as an event of this creature and of player.
+void SCreature::BindEvent(void* thread, SCreature* player) {
+    if (!V144(thread, 10)) {
+        HANG();
+    }
+    if (this != player && !player->V144(thread, 10)) {
+        HANG();
+    }
+    CreatureEvent(this)->SetPlayer((SAccountPlayer*)player);
+    HostSendEscaped((SPlayer*)player);
+#ifdef MODULE_SERVER
+    u16 id = mId;
+    u16 playerId = player->mId;
+#else
+    u16 playerId;
+    u16 id;
+    id = mId;
+    playerId = player->mId;
+#endif
+    if (BeginHostMsg(0x240)) {
+        HostWriteU16(playerId);
+        HostWriteU16(id);
+        HostWriteS8(0);
+        EndHostMsg();
+    }
+}
+
+// The same for a gift (obj) from player (placeholder name).
+void SCreature::BindGiftEvent(void* thread, SCreature* player, u16 obj, int arg) {
+    if (!V144(thread, 10)) {
+        HANG();
+    }
+    if (this != player && !player->StartGiftEvent(thread, obj, arg)) {
+        HANG();
+    }
+    CreatureEvent(this)->SetPlayer((SAccountPlayer*)player);
+    HostSendEscaped((SPlayer*)player);
+#ifdef MODULE_SERVER
+    u16 id = mId;
+    u16 playerId = player->mId;
+    u16 pid;
+#else
+    u16 pid;
+    u16 playerId;
+    u16 id;
+    id = mId;
+    playerId = player->mId;
+#endif
+    if (BeginHostMsg(0x240)) {
+        HostWriteU16(playerId);
+        HostWriteU16(id);
+        HostWriteS8(0);
+        EndHostMsg();
+    }
+    player->mZone->Touch();
+    pid = player->mId;
+    if (BeginHostMsg(0x1DD)) {
+        HostWriteU16(pid);
+        HostWriteS8(1);
+        EndHostMsg();
+    }
+}
+
 void SCreature::EventSetPlayer(int unused, SCreature* player) {
     if (ActionId(this) != 2) {
         HANG();

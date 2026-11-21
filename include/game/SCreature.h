@@ -788,6 +788,7 @@ public:
     void RedirectMove(u16 target, int a);
     void SendPlace(f32* angle);           // fn_2_ADC00 (placeholder)
     void TickGround();                    // fn_2_AD720 (placeholder)
+    void BindGiftEvent(void* thread, SCreature* player, u16 obj, int arg); // fn_2_B1A64 (placeholder)
     void HurtByGround();                  // fn_2_AD83C (placeholder)
     u8 IsSpotClear(SCreature* group, Vec2* pos); // fn_2_B0200 (placeholder)
     void SetFacing(f32* angle);
