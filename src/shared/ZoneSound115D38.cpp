@@ -69,7 +69,7 @@ public:
 
 // The saved sound list.
 static u16 sSoundList[5];
-static int sSoundCount;
+int sSoundCount; // also cleared by the game start (GameInit10E210.cpp)
 
 void ZoneSound::Init(SZone* zone) {
     mZone = zone;

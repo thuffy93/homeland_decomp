@@ -334,6 +334,8 @@ int fn_4_13D34(int, int);
 #define SBC_A0B58 fn_4_13D34
 int fn_4_13DF8(int);
 #define SBC_A0C80 fn_4_13DF8
+void fn_4_69C9C(void);
+#define SBC_A0E10 fn_4_69C9C
 int HostSendEscaped__FP7SPlayer(int);
 #define SBC_A31D0 HostSendEscaped__FP7SPlayer
 int Touch__5SZoneFv(int);
@@ -348,6 +350,8 @@ int fn_4_15764(void);
 #define SBC_A5788 fn_4_15764
 void* WorldObject13C__FPv(void*);
 #define SBC_A5DC0 WorldObject13C__FPv
+void fn_4_16720(void);
+#define SBC_A6254 fn_4_16720
 void fn_4_17C9C(void*);
 #define SBC_A76B4 fn_4_17C9C
 void fn_4_17CC8(void*);
@@ -600,6 +604,10 @@ int BrainKind__FPv(void*);
 #define SBC_C7B7C BrainKind__FPv
 int fn_4_3750C(void*);
 #define SBC_C8428 fn_4_3750C
+void* fn_4_13F3C(void);
+#define SBC_C8F48 fn_4_13F3C
+void fn_4_13F78(void);
+#define SBC_C8F84 fn_4_13F78
 void* fn_4_14024(int, int, int, const char*);
 #define SBC_C9030 fn_4_14024
 void* fn_4_140B4(u16, u16, void*);
@@ -696,6 +704,10 @@ int fn_4_926F8(void*, int, void*, bool);
 #define SBC_FF2D4 fn_4_926F8
 int fn_4_93554(void*, int, void*, bool);
 #define SBC_100130 fn_4_93554
+void fn_4_57D80(void);
+#define SBC_1015C0 fn_4_57D80
+void fn_4_57E84(void);
+#define SBC_1016C4 fn_4_57E84
 int fn_4_57EB0(void);
 #define SBC_1016F0 fn_4_57EB0
 int fn_4_57FA4(void*);
@@ -836,8 +848,16 @@ int fn_4_5DB38(int, int, int);
 #define SBC_106DB4 fn_4_5DB38
 int fn_4_5DCB8(void*);
 #define SBC_106F34 fn_4_5DCB8
+void fn_4_5DF84(void);
+#define SBC_107200 fn_4_5DF84
 u8 fn_4_5E220(void);
 #define SBC_10749C fn_4_5E220
+void fn_4_5E8AC(void);
+#define SBC_107AB4 fn_4_5E8AC
+void fn_4_5F898(void);
+#define SBC_1088DC fn_4_5F898
+void fn_4_5F8EC(void);
+#define SBC_108930 fn_4_5F8EC
 void* fn_4_5F920(void);
 #define SBC_108964 fn_4_5F920
 void fn_4_5FA58(void*, int, int, int);
@@ -3331,6 +3351,8 @@ int fn_2_A0B58(int, int);
 #define SBC_A0B58 fn_2_A0B58
 int fn_2_A0C80(int);
 #define SBC_A0C80 fn_2_A0C80
+void fn_2_A0E10(void);
+#define SBC_A0E10 fn_2_A0E10
 int HostSendEscaped__FP7SPlayer(int);
 #define SBC_A31D0 HostSendEscaped__FP7SPlayer
 int Touch__5SZoneFv(int);
@@ -3345,6 +3367,8 @@ int fn_2_A5788(void);
 #define SBC_A5788 fn_2_A5788
 void* WorldObject13C__FPv(void*);
 #define SBC_A5DC0 WorldObject13C__FPv
+void fn_2_A6254(void);
+#define SBC_A6254 fn_2_A6254
 void fn_2_A76B4(void*);
 #define SBC_A76B4 fn_2_A76B4
 void fn_2_A76E0(void*);
@@ -3597,6 +3621,10 @@ int BrainKind__FPv(void*);
 #define SBC_C7B7C BrainKind__FPv
 int fn_2_C8428(void*);
 #define SBC_C8428 fn_2_C8428
+void* fn_2_C8F48(void);
+#define SBC_C8F48 fn_2_C8F48
+void fn_2_C8F84(void);
+#define SBC_C8F84 fn_2_C8F84
 void* fn_2_C9030(int, int, int, const char*);
 #define SBC_C9030 fn_2_C9030
 void* fn_2_C9138(u16, u16, void*);
@@ -3693,6 +3721,10 @@ int fn_2_FF2D4(void*, int, void*, bool);
 #define SBC_FF2D4 fn_2_FF2D4
 int fn_2_100130(void*, int, void*, bool);
 #define SBC_100130 fn_2_100130
+void fn_2_1015C0(void);
+#define SBC_1015C0 fn_2_1015C0
+void fn_2_1016C4(void);
+#define SBC_1016C4 fn_2_1016C4
 int fn_2_1016F0(void);
 #define SBC_1016F0 fn_2_1016F0
 int fn_2_1017EC(void*);
@@ -3833,8 +3865,16 @@ int fn_2_106DB4(int, int, int);
 #define SBC_106DB4 fn_2_106DB4
 int fn_2_106F34(void*);
 #define SBC_106F34 fn_2_106F34
+void fn_2_107200(void);
+#define SBC_107200 fn_2_107200
 u8 fn_2_10749C(void);
 #define SBC_10749C fn_2_10749C
+void fn_2_107AB4(void);
+#define SBC_107AB4 fn_2_107AB4
+void fn_2_1088DC(void);
+#define SBC_1088DC fn_2_1088DC
+void fn_2_108930(void);
+#define SBC_108930 fn_2_108930
 void* fn_2_108964(void);
 #define SBC_108964 fn_2_108964
 void fn_2_108A9C(void*, int, int, int);

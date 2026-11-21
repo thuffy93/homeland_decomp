@@ -1,0 +1,189 @@
+// The host game's start and end (alone unk_10E210, server unk_066240):
+// resets and sets up every host subsystem when a game starts (the save
+// state, clients, items, zones, phenomena, teams, sounds; the server also
+// its task managers and god system), and shuts them down again. The main
+// loops (unk_01CA10.cpp, unk_0E0540.cpp) call these by their address names,
+// which they keep. Names are placeholders.
+// NONMATCHING (server): GameEnd/GameSuspend (97-98%): the card pointer
+// reaches its callee-saved register through r0 in the original.
+#include "types.h"
+#include "game/common.h"
+#include "game/ScriptBuiltinCallees.h"
+
+#ifdef MODULE_SERVER
+#define GameStart fn_4_66240
+#define GameEnd fn_4_66314
+#define GameSuspend fn_4_663D8
+#else
+#define GameStart fn_2_10E210
+#define GameEnd fn_2_10E2A0
+#define GameSuspend fn_2_10E2E8
+#endif
+
+class Phenomenon {
+public:
+    void InitPool();
+    void ReleasePool();
+};
+
+void ResetSave();
+void ResetSaveWrite();
+void InitClients();
+void ShutdownClients();
+void Host147250();
+void CurrentGridNop();
+void FreeCurrentGrid();
+void InitItems();
+void ShutdownItems();
+void ClearTeams();
+void Host119B00();
+Phenomenon* Host116C18();
+void HostA0188();
+
+extern "C" {
+void fn_8002EFF4(void);
+void fn_8000C980(void* p);
+void fn_80029764(void);
+#ifdef MODULE_SERVER
+void fn_80029510(void);
+void fn_80028DB4(u8 a);
+void fn_80029400(void);
+void fn_8002953C(void);
+int fn_80021388(void* p);
+void fn_8000ADF0(void* a, void* b, int size);
+void fn_4_72EC8(void);
+void fn_4_72F24(void);
+void fn_4_64CA8(void);
+void fn_4_95154(void);
+void fn_4_956A4(void* list);
+void fn_4_A4860(void);
+void fn_4_A497C(void);
+u8 fn_4_69FD0(void);
+void fn_4_69EDC(void);
+#else
+void fn_2_115628(void);
+void fn_2_A0E40(void);
+#endif
+}
+extern void* lbl_804D6FB8;
+extern int sSoundCount; // ZoneSound115D38.cpp
+#define SOUND_COUNT sSoundCount
+
+#ifdef MODULE_SERVER
+class STaskProcessManager {
+public:
+    void Setup();
+};
+class STaskDrawManager {
+public:
+    void Setup();
+};
+extern STaskProcessManager gTaskProcessManager;
+extern STaskDrawManager gTaskDrawManager;
+extern u8 gActingList[];
+extern u8 lbl_804D6DFC;
+extern u8 lbl_804D78C2;
+extern u8 lbl_8017C848[];
+extern void* lbl_804D9664;
+extern u32 lbl_804D5C8C;
+void InvalidateCaches();
+void EndFrame();
+#else
+extern u8 lbl_2_bss_49BA0;
+#endif
+
+extern "C" void GameStart(void) {
+#ifdef MODULE_SERVER
+    fn_80029510();
+    fn_80028DB4(lbl_804D6DFC);
+#endif
+    fn_8002EFF4();
+    SBC_A00F8();
+    ResetSave();
+    ResetSaveWrite();
+    fn_8000C980(lbl_804D6FB8);
+    SBC_A0E10();
+    InitClients();
+#ifdef MODULE_SERVER
+    fn_4_72EC8();
+#else
+    lbl_2_bss_49BA0 = 1;
+#endif
+    Host147250();
+    CurrentGridNop();
+    InitItems();
+    SBC_1015C0();
+    SBC_1088DC();
+    SBC_107200();
+    SBC_107AB4();
+#ifdef MODULE_SERVER
+    fn_4_64CA8();
+#endif
+    ((Phenomenon*)SBC_C8F48())->InitPool();
+    SBC_A6254();
+    ClearTeams();
+    Host119B00();
+#ifdef MODULE_SERVER
+    fn_4_95154();
+    SOUND_COUNT = 0;
+    fn_4_956A4(gActingList);
+    fn_4_A4860();
+    gTaskProcessManager.Setup();
+    gTaskDrawManager.Setup();
+    lbl_804D78C2 = 0;
+#else
+    fn_2_115628();
+    SOUND_COUNT = 0;
+#endif
+}
+
+#ifdef MODULE_SERVER
+// Flushes the card and the frame before leaving.
+static inline void FlushCard() {
+    void* card = lbl_8017C848;
+    if (fn_4_69FD0() && fn_80021388(card) == 1) {
+        InvalidateCaches();
+        u32 word = lbl_804D5C8C;
+        fn_8000ADF0(lbl_804D9664, &word, 0x14);
+        EndFrame();
+    }
+    fn_4_69EDC();
+}
+#endif
+
+extern "C" void GameEnd(void) {
+    fn_80029764();
+    Host116C18()->ReleasePool();
+#ifdef MODULE_SERVER
+    fn_4_A497C();
+#endif
+    SBC_C8F84();
+    SBC_108930();
+    SBC_1016C4();
+    ShutdownItems();
+    ShutdownClients();
+#ifdef MODULE_SERVER
+    fn_4_72F24();
+    fn_80029400();
+    fn_8002953C();
+#endif
+    FreeCurrentGrid();
+#ifdef MODULE_SERVER
+    FlushCard();
+    HostA0188();
+    lbl_804D78C2 = 1;
+#else
+    fn_2_A0E40();
+    HostA0188();
+#endif
+}
+
+extern "C" void GameSuspend(void) {
+#ifdef MODULE_SERVER
+    fn_80029764();
+    fn_80029400();
+    fn_8002953C();
+    fn_4_A497C();
+    FlushCard();
+#endif
+}
