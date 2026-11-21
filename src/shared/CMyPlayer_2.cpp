@@ -180,7 +180,8 @@ static inline void CheckItem(int id) {
         }
     }
 }
-#define STAT(id, f) (CheckItem(id), ((const ItemStats*)gItemTable)[(id) - 1].f)
+// The table indexed by item ID (IDs start at 1).
+#define STAT(id, f) (CheckItem(id), ((const ItemStats*)(gItemTable - 1))[(id)].f)
 
 int CMyPlayer::V1C() {
     return fn_3_2C12C(this, fn_3_2BE9C);
