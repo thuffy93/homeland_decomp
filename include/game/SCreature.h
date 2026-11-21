@@ -943,6 +943,7 @@ public:
     virtual SCreature* GetHandsLeader(); // slot 0x16C (0 in SPlayer; placeholder)
     virtual void V170(void* a);      // slot 0x170
     virtual void V174(class mpsStream* stream); // slot 0x174: reads the saved state
+    virtual void V178(class mpsStream* stream); // slot 0x178: writes the saved state
     // The layout below comes from the constructor (alone fn_2_A7E10), which
     // is the same in alone and the server. SCreature is 0x47C bytes; the
     // subclasses' fields start there.
