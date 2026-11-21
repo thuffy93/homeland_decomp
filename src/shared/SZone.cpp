@@ -277,7 +277,7 @@ void SZone::Update() {
                     fn_2_10E0C8(&mEvents[i]);
                 }
             }
-            UpdateEnd();
+            CheckEnding();
         }
         break;
     }
@@ -1692,6 +1692,58 @@ void SZone::SendSlots() {
             }
         }
     }
+}
+
+#ifdef MODULE_SERVER
+#define fn_2_C9E5C fn_4_14E08
+#define fn_2_101B6C fn_4_58370
+#define fn_2_10D580 fn_4_64654
+#define fn_2_10D5DC fn_4_646B0
+#define lbl_2_rodata_5EE10 lbl_4_rodata_26400
+#endif
+extern int gWorldId;
+extern "C" u8 fn_2_C9E5C();                    // (placeholder)
+extern "C" void WorldCall1__Fv(int a);         // HostWorldState1431C8.cpp
+int HostSay(const char* text, bool a, int b);  // alone 0xA07F0 (placeholder)
+extern const char* const lbl_2_rodata_5EE10;   // the ending message (placeholder)
+extern "C" void fn_2_101B6C(int map, int a);   // SZoneManager.cpp (placeholder)
+void MoveAll(int map, int a, int b, u16 g);    // ZoneManager1088DC.cpp
+
+// Where the game's ending leads (placeholder).
+struct ZoneTarget;
+extern "C" void fn_2_10D580(ZoneTarget* t);
+extern "C" void fn_2_10D5DC(ZoneTarget* t, int map, u16 entry, const char* name);
+struct ZoneTarget {
+    ZoneTarget() { fn_2_10D580(this); }
+    void Set(int map, u16 entry, const char* name) { fn_2_10D5DC(this, map, entry, name); }
+    /* 0x0 */ s16 mMap;
+    /* 0x2 */ u16 mEntry;
+    /* 0x4 */ char mName[0x41];
+};
+
+u8 SZone::CheckEnding() {
+    if (gWorldId != -1) {
+        return 0;
+    }
+    if (fn_2_C9E5C()) {
+        WorldCall1__Fv(2);
+        HostSay(lbl_2_rodata_5EE10, 1, 0);
+        ZoneTarget t = GetEnding();
+        fn_2_101B6C(t.mMap, 1);
+        MoveAll(t.mMap, 0, 0, t.mEntry);
+        return 1;
+    }
+    return 0;
+}
+
+ZoneTarget SZone::GetEnding() {
+    AmeThreadArray* threads = &mThreads;
+    ScriptClass* cls = FindScriptClass(&gScriptClasses, "ScenarioDevil");
+    ScriptValue zone = threads->CallMethod(cls, "getEndingZone", 0);
+    ScriptValue gen = threads->CallMethod(cls, "getEndingGen", 0);
+    ZoneTarget t;
+    t.Set(zone.ToInt(), gen.ToInt(), "");
+    return t;
 }
 
 #ifndef MODULE_SERVER

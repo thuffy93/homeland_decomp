@@ -344,7 +344,8 @@ public:
     ZoneTable Collect(struct CreaturePredicate* test, struct CreatureOrder* order);
     void Update();                        // each frame
     void OnTimer(u16 id);                 // the m534 timer ran out (placeholder)
-    void UpdateEnd();                     // the end of Update (placeholder)
+    u8 CheckEnding();                     // the end of Update: the game ended (placeholder)
+    struct ZoneTarget GetEnding();        // the ScenarioDevil script ending zone
     void Update1017BC();
     void ReleaseScript();
     ScriptValue CallMethod(const char* name, int argc, ScriptValue* args);
