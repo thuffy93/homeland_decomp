@@ -2364,6 +2364,43 @@ void SCreature::PlaceAt(const Vec2* pos, int a) {
     SetHeading(&p, a);
 }
 
+// Faces a point (unless the facing is locked).
+static inline void FacePoint(SCreature* c, Vec2* to) {
+    if (c->mPos != *to) {
+        f32 angle;
+        fn_800087E0(&angle, &c->mPos, to);
+        if (!(c->mFlags23 & 0x10)) {
+            c->mFacing = angle;
+        }
+    }
+}
+
+// Moves the creature to a point at once (placeholder name).
+void SCreature::MoveTo(Vec2* pos, s16 motion, u8 face, f32 speed) {
+    unk21 &= ~2;
+    if (face && mPos != *pos) {
+        FacePoint(this, pos);
+    }
+    f32 x = pos->x;
+    f32 y = pos->y;
+    mPos.x = x;
+    mPos.y = y;
+    ResetTrail();
+    mZone->Touch();
+    f32 px = pos->x;
+    f32 py = pos->y;
+    u16 id = mId;
+    if (BeginHostMsg(0x1E8)) {
+        HostWriteU16(id);
+        HostWriteFloat(px);
+        HostWriteFloat(py);
+        HostWriteFloat(speed);
+        HostWriteS16(motion);
+        HostWriteS8(face);
+        EndHostMsg();
+    }
+}
+
 void SCreature::SetM30(f32 value) {
     if (value != 0.0f) {
         m30 = value;
@@ -2465,6 +2502,80 @@ void SCreature::AddExp(int exp) {
         if (level != unk14) {
             SetBase14(level - unk14);
         }
+    }
+}
+
+// Experience with a cause the clients show (placeholder).
+void SCreature::AddExpInfo(int amount, ExpInfo* info) {
+    if (mHp > 0) {
+        PhenomenonAddExp exp(amount);
+        PhenomenonResult res;
+        res.mFlags = 0;
+        res.mDamageResult = 0;
+        Receive(&exp, &res, 0);
+        TechniqueMsg msg;
+        msg.Add(&res);
+        mZone->Touch();
+        u8 kind = info->mKind;
+        u16 id = mId;
+        u8* data = msg.mWriter.Begin();
+        u32 size = msg.mWriter.Size();
+        int text = info->mText;
+        if (BeginHostMsg(0x1F5)) {
+            HostWriteU16(id);
+            HostWriteU8(kind);
+            HostWriteSize(text);
+            HostWriteSize(size);
+            HostWriteData(data, size);
+            EndHostMsg();
+        }
+    }
+}
+
+extern const u32 gLevelExp[32][50];
+
+// The experience a level of a class needs.
+static inline u32 LevelExp(int kind, u8 level) {
+    if (kind < 1 || kind > 32) {
+        HANG();
+    }
+    if (level < 1 || level > 50) {
+        HANG();
+    }
+    return gLevelExp[kind - 1][level - 1];
+}
+
+static inline u8 MinU8(u8 a, u8 b) {
+    return a >= b ? b : a;
+}
+
+static inline u8 MaxU8(u8 a, u8 b) {
+    return a <= b ? b : a;
+}
+
+// Sets the level (1-50) by giving the experience it needs (placeholder).
+void SCreature::SetLevel(u8 level, u8 quiet) {
+    u8 l = MaxU8(MinU8(level, 50), 1);
+    if (unk14 == l) {
+        return;
+    }
+    u32 need = LevelExp(unk2, l);
+    if (quiet) {
+        AddExpInfo(need - mExp, (ExpInfo*)&sRodataHead[2]);
+        return;
+    }
+    AddExp(need - mExp);
+    mZone->Touch();
+    s16 power = mPower;
+    s16 hp = mHp;
+    int exp = mExp;
+    u16 id = mId;
+    if (BeginHostMsg(0x19C)) {
+        HostWriteU16(id);
+        HostWriteSize(exp);
+        HostWriteS16(hp);
+        HostWriteS16(power);
+        EndHostMsg();
     }
 }
 

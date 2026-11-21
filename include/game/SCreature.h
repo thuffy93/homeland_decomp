@@ -789,6 +789,8 @@ public:
     void SendPlace(f32* angle);           // fn_2_ADC00 (placeholder)
     void TickGround();                    // fn_2_AD720 (placeholder)
     void TurnToRegion(u16 region);        // fn_2_AE9A4 (placeholder)
+    void MoveTo(Vec2* pos, s16 motion, u8 face, f32 speed); // fn_2_AEF70 (placeholder)
+    void SetLevel(u8 level, u8 quiet);    // fn_2_AFA54 (placeholder)
     void BindGiftEvent(void* thread, SCreature* player, u16 obj, int arg); // fn_2_B1A64 (placeholder)
     void HurtByGround();                  // fn_2_AD83C (placeholder)
     u8 IsSpotClear(SCreature* group, Vec2* pos); // fn_2_B0200 (placeholder)
