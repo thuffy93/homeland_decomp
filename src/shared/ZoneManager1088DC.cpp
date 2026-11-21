@@ -157,8 +157,13 @@ class SZone;
 class CellArrayZones;
 extern CellArray sZones;
 
+extern "C" void* fn_80019178(CellArray* array, int index); // CellArray::Get
+void Host106D88(void* p);
+extern void* gScriptManager;
+
 class SZone {
 public:
+    void SetFlag538();
     void Touch();
     s16 Update1017BC();
 };
@@ -344,7 +349,7 @@ static ListPool sListPool;
 static NodePool sNodePool;
 static List10C* sList; // the list being built
 static u8 sListFlag;
-static s16 sListValue;
+static s16 sSerial;
 static SZoneCollectInfoArray sMoves;
 
 void ZoneManagerSetup() {
@@ -353,7 +358,7 @@ void ZoneManagerSetup() {
     sMoves.Setup();
     sList = 0;
     sListFlag = 0;
-    sListValue = 0;
+    sSerial = 0;
 }
 
 void ZoneManagerRelease() {
@@ -741,5 +746,121 @@ void MoveAll(int map, int a, int b, u16 g) {
         SBC_10A154(move);
     } else {
         GameCallB(move);
+    }
+}
+
+// Puts a creature into a zone at a position (alone: its zone's map).
+void PutInZone(SCreature* c, SZone* zone, const f32* pos, const f32* dir) {
+    if (zone == 0) {
+        HANG();
+    }
+    StartList4(*(SZone**)((u8*)c + 0x110), *(int*)((u8*)zone + ZONE_MAP), 4, 0);
+    AddToListAt(c, pos, dir);
+    CommitList();
+}
+
+// Sends a creature to map 0x12B (the lobby). SZone.cpp calls it by its
+// address name, which it keeps.
+#ifdef MODULE_SERVER
+#define SendToLobby fn_4_60FC0
+#else
+#define SendToLobby fn_2_109F28
+#endif
+extern "C" void SendToLobby(SCreature* c) {
+    StartList4(*(SZone**)((u8*)c + 0x110), 0x12B, 3, 1);
+    AddToListHere(c, 0, 0.5f);
+    CommitList();
+}
+
+int ListsIdle() {
+    return sNodePool.CountUsed() == 0 ? 1 : 0;
+}
+
+void UpdateMoves();
+void ListState1(List10C* list);
+void ListState2(List10C* list);
+void ListState3(List10C* list);
+void ListState4(List10C* list);
+void ListState5(List10C* list);
+void ListState6(List10C* list);
+void ListState7(List10C* list);
+void ListState8(List10C* list);
+void ListState9(List10C* list);
+void UpdateListsDone();
+
+// Runs every object list through its states.
+void UpdateLists() {
+    UpdateMoves();
+    for (int i = 0; i < sListPool.mCount; i++) {
+        List10C* list = (List10C*)fn_80019178(&sListPool, i);
+        if (list != 0) {
+            int state;
+            do {
+                state = (int)list->mNext;
+                switch (state) {
+                case 1:
+                    ListState1(list);
+                    break;
+                case 2:
+                    ListState2(list);
+                    break;
+                case 3:
+                    ListState3(list);
+                    break;
+                case 4:
+                    ListState4(list);
+                    break;
+                case 5:
+                    ListState5(list);
+                    break;
+                case 6:
+                    ListState6(list);
+                    break;
+                case 7:
+                    ListState7(list);
+                    break;
+                case 8:
+                    ListState8(list);
+                    break;
+                }
+            } while (state != (int)list->mNext);
+            switch ((int)list->mNext) {
+            case 9:
+                ListState9(list);
+                break;
+            case 10:
+                delete list;
+                break;
+            }
+        }
+    }
+    UpdateListsDone();
+}
+
+void UpdateMoves() {
+    CollectIter it = sMoves.mList.Begin(0);
+    while (it.mNode != 0) {
+        SZoneCollectInfo* move = *it;
+        ++it;
+        SBC_10A154(move);
+    }
+}
+
+s16 NextSerial() {
+    if (++sSerial == -1) {
+        sSerial = 0;
+    }
+    return sSerial;
+}
+
+// Marks a zone as touched by a move (and stops its script unless it is
+// the running one).
+void FlagZone(SZone* zone) {
+    if (zone != 0) {
+        void* script = *(void**)((u8*)zone + 0x4EC);
+        if (script != 0 && gScriptManager != script) {
+            Host106D88((u8*)zone + 0x4E0);
+        }
+        zone->SetFlag538();
     }
 }

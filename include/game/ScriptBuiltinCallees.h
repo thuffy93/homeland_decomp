@@ -948,16 +948,16 @@ int MovePlayers__FPP9SCreatureiiiUcUs(int*, int, int, int, u8, u16);
 #define SBC_109954 MovePlayers__FPP9SCreatureiiiUcUs
 int MoveAll__FiiiUs(int, int, int, u16);
 #define SBC_109C58 MoveAll__FiiiUs
-u8 fn_4_61018(void);
-#define SBC_109F80 fn_4_61018
-int fn_4_61048(void);
-#define SBC_109FB0 fn_4_61048
+u8 ListsIdle__Fv(void);
+#define SBC_109F80 ListsIdle__Fv
+int UpdateLists__Fv(void);
+#define SBC_109FB0 UpdateLists__Fv
 int fn_4_611EC(void*);
 #define SBC_10A154 fn_4_611EC
-int fn_4_614D4(void);
-#define SBC_10A43C fn_4_614D4
-int fn_4_6150C(void*);
-#define SBC_10A474 fn_4_6150C
+int NextSerial__Fv(void);
+#define SBC_10A43C NextSerial__Fv
+int FlagZone__FP5SZone(void*);
+#define SBC_10A474 FlagZone__FP5SZone
 int fn_4_6221C(void*);
 #define SBC_10B214 fn_4_6221C
 void fn_4_62798(void*, void*);
@@ -4121,16 +4121,16 @@ int MovePlayers__FPP9SCreatureiiiUcUs(int*, int, int, int, u8, u16);
 #define SBC_109954 MovePlayers__FPP9SCreatureiiiUcUs
 int MoveAll__FiiiUs(int, int, int, u16);
 #define SBC_109C58 MoveAll__FiiiUs
-u8 fn_2_109F80(void);
-#define SBC_109F80 fn_2_109F80
-int fn_2_109FB0(void);
-#define SBC_109FB0 fn_2_109FB0
+u8 ListsIdle__Fv(void);
+#define SBC_109F80 ListsIdle__Fv
+int UpdateLists__Fv(void);
+#define SBC_109FB0 UpdateLists__Fv
 int fn_2_10A154(void*);
 #define SBC_10A154 fn_2_10A154
-int fn_2_10A43C(void);
-#define SBC_10A43C fn_2_10A43C
-int fn_2_10A474(void*);
-#define SBC_10A474 fn_2_10A474
+int NextSerial__Fv(void);
+#define SBC_10A43C NextSerial__Fv
+int FlagZone__FP5SZone(void*);
+#define SBC_10A474 FlagZone__FP5SZone
 int fn_2_10B214(void*);
 #define SBC_10B214 fn_2_10B214
 void fn_2_10B788(void*, void*);
