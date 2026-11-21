@@ -714,7 +714,7 @@ extern "C" u8 fn_3_86658(CCreature* c, Camera* area, const f32* angle, int mode,
 
 #include "game/Angle.h"
 
-extern "C" u8 fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode);
+extern "C" bool fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode);
 extern "C" int fn_3_87014(CCreature* c, Camera* area, const Vec2* to, int mode, u16 cell);
 
 // A free way to step along: sweeps the facing either side (how far and in
@@ -1129,7 +1129,7 @@ extern const u32 sCellSearched = 0x10;
 
 extern "C" {
 u8 fn_3_16A18(CameraField* field, u16 cell, const Vec2* to); // (placeholder)
-u8 fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode);
+bool fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode);
 u8 fn_3_871F0(CCreature* c, Camera* area, const Vec2* to, int mode);
 u8 fn_3_8729C(CCreature* self, const Vec2* to, CCreature* other, int mode);
 CCreature* fn_3_8754C(CCreature* c);
@@ -1167,11 +1167,11 @@ u8 CCreature::V5C() {
 }
 #endif
 
-extern "C" u8 fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode) {
+extern "C" bool fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode) {
     if (!c->V58(area, to)) {
         return 0;
     }
-    if (mode != 3 && c->V60()) {
+    if (mode != 3 && (u8)c->V60()) {
         return !fn_3_871F0(c, area, to, mode);
     }
     return 1;

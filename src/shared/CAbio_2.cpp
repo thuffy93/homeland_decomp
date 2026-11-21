@@ -1523,9 +1523,9 @@ extern "C" void fn_3_103CC(ActionTarget* t, CCreature* target, int frame, const 
     EffectParam e;
     e.unk4 = frame;
     e.mId = 4;
-    u8 on = TD(t, u8, 0x8);
-    *(u8*)&e.unk8 = on;
-    if ((s8)on) {
+    s8 on = TD(t, s8, 0x8);
+    *(s8*)&e.unk8 = on;
+    if (on) {
         ((u8*)c)[0x23] |= 0x40;
     } else {
         ((u8*)c)[0x23] &= ~0x40;
