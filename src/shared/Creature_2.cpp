@@ -642,7 +642,7 @@ extern "C" u8 fn_2_1EB00(CCreature* c, const Vec2* to) {
 
 // Whether the way to a point is blocked and the creature can't stand
 // at either end.
-extern "C" u8 fn_3_86564(CCreature* c, const Vec2* to) {
+extern "C" bool fn_3_86564(CCreature* c, const Vec2* to) {
     CameraField* field = c->GetCamera()->GetField();
     if (!field->IsBlocked(&c->mPos, to)) {
         return 0;
