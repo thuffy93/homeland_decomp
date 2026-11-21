@@ -195,7 +195,7 @@ extern "C" void fn_3_7FEF4(int map) {
 // An event starts: the balloons are cleared.
 extern "C" void fn_3_7FF10() {
     lbl_3_bss_5B748 = 1;
-    for (ObjectRange r(&gCamera, 0, 0x23); r.mCur < r.mEnd; r.Next()) {
+    for (ObjectRange r = ObjectRange(&gCamera, 0, 0x23); r.mCur < r.mEnd; r.Next()) {
         (*r.mCur)->GetBalloon()->Clear();
     }
     if (PF(gLocalPlayer, u8, 0x72D)) {
@@ -250,7 +250,7 @@ extern "C" void fn_3_800E4(Balloon* b) {
 
 // Hides (or shows) every creature.
 extern "C" void fn_3_80100(u8 hide) {
-    for (ObjectRange r(&gCamera, 0, 0x23); r.mCur < r.mEnd; r.Next()) {
+    for (ObjectRange r = ObjectRange(&gCamera, 0, 0x23); r.mCur < r.mEnd; r.Next()) {
         CCreature* c = *r.mCur;
         if (hide) {
             c->mFlags21 |= 0x20;
@@ -261,7 +261,7 @@ extern "C" void fn_3_80100(u8 hide) {
 }
 
 extern "C" void fn_3_801A0(u8 hide, u16 except) {
-    for (ObjectRange r(&gCamera, 0, 0x23); r.mCur < r.mEnd; r.Next()) {
+    for (ObjectRange r = ObjectRange(&gCamera, 0, 0x23); r.mCur < r.mEnd; r.Next()) {
         CCreature* c = *r.mCur;
         if (except == c->mId) {
             continue;
