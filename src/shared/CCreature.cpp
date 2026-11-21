@@ -86,6 +86,17 @@ static const u32 sUnkTable[502] = {
     0x1, 0x8, 0x1, 0x1EC, 0x259FFFF, 0x259FFFF,
 };
 
+// The camera's creature slots and area number (smaller in alone).
+#ifdef MODULE_ALONE
+#define CAMERA_SLOTS 0x30
+#define CAMERA_PLAYER_SLOTS 0x12
+#define CAMERA_AREA 0xC0
+#else
+#define CAMERA_SLOTS 0x41
+#define CAMERA_PLAYER_SLOTS 0x23
+#define CAMERA_AREA 0x104
+#endif
+
 #define CF(T, off) (*(T*)((u8*)this + (off)))
 #define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
 
@@ -192,9 +203,9 @@ CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f)
     CF(f32, 0x2F0) = 31.415928f;
     CF(f32, 0x2EC) = 31.415928f;
     if (mType & 0x10) {
-        ((SlotTable65*)&gCamera)->Add(this, 0, 0x23);
+        ((SlotTable65*)&gCamera)->Add(this, 0, CAMERA_PLAYER_SLOTS);
     } else {
-        ((SlotTable65*)&gCamera)->Add(this, 0x23, 0x41);
+        ((SlotTable65*)&gCamera)->Add(this, CAMERA_PLAYER_SLOTS, CAMERA_SLOTS);
     }
     mHeight = 0.0f;
     fn_3_2070C(this);
@@ -259,7 +270,7 @@ void CCreature::V90() {
     EndFieldReflect();
     fn_3_29200(this);
     fn_3_290B8(this);
-    int i = 0x41;
+    int i = CAMERA_SLOTS;
     while (i-- != 0) {
         if (((CCreature**)&gCamera)[i] == this) {
             ((CCreature**)&gCamera)[i] = 0;
@@ -1198,7 +1209,7 @@ void CCreature::SetCostume(int on) {
         model = 0x251;
     }
     if (lbl_3_bss_5B78C) {
-        switch (*(int*)((u8*)GetCamera() + 0x104)) {
+        switch (*(int*)((u8*)GetCamera() + CAMERA_AREA)) {
         case 0x6B:
         case 0x6C:
         case 0x6D:
@@ -1220,7 +1231,7 @@ extern "C" u8 fn_3_21618(CCreature* c) {
     if (((u8*)c->GetStatus())[0xB] != 0x10) {
         return 0;
     }
-    switch (*(int*)((u8*)c->GetCamera() + 0x104)) {
+    switch (*(int*)((u8*)c->GetCamera() + CAMERA_AREA)) {
     case 0x6B:
     case 0x6C:
     case 0x6D:
@@ -2248,7 +2259,7 @@ extern "C" void fn_3_239A4(CCreature* c, u8 held, u8 holding) {
 
 // Whether the camera may move for the creature (not in some areas).
 u8 CanControlCamera(CCreature* c) {
-    int area = *(int*)((u8*)c->GetCamera() + 0x104);
+    int area = *(int*)((u8*)c->GetCamera() + CAMERA_AREA);
     if (area == 4 || area == 0x22 || area == 0x5C || area == 0xE9) {
         return 0;
     }
