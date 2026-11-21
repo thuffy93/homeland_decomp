@@ -568,7 +568,7 @@ def rename(drafts):
     # names other sources use directly must stay (renaming breaks their link)
     used = subprocess.run(['grep', '-rhowE', r'fn_[24]_[0-9A-F]+', f'{W}/src', f'{W}/include'],
                           capture_output=True, text=True).stdout.split()
-    own = {f'{srcname}.m2c.inc', f'{srcname}.cpp'}
+    own = {f'{srcname}.m2c.inc', f'{srcname}.cpp', 'ScriptBuiltinCallees.h'}  # the header follows renames
     for mod in ('alone', 'server'):
         path = f'{W}/config/GHEE91/{mod}/symbols.txt'
         t = open(path).read()

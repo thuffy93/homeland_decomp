@@ -540,6 +540,8 @@ int fn_4_31C3C(int, int, u16, int, int);
 #define SBC_C0148 fn_4_31C3C
 int fn_4_32858(int, int);
 #define SBC_C09BC fn_4_32858
+int fn_4_32948(int, int, int);
+#define SBC_C0AAC fn_4_32948
 int fn_4_32AAC(int, int, int);
 #define SBC_C0C10 fn_4_32AAC
 int fn_4_32B5C(int);
@@ -2694,20 +2696,20 @@ int ScaleInt__Fif(int, f32);
 #define SBC_147130 ScaleInt__Fif
 int fn_4_DB7DC(void);
 #define SBC_147270 fn_4_DB7DC
-int fn_4_DBC78(int, int, int);
-#define SBC_1477A8 fn_4_DBC78
-int fn_4_DBD10(int, int, int);
-#define SBC_147840 fn_4_DBD10
-int fn_4_DBDE4(int, int, int);
-#define SBC_147914 fn_4_DBDE4
-int fn_4_DBEA8(int, int, int);
-#define SBC_1479D8 fn_4_DBEA8
-int fn_4_DC164(int, int, int, int, int, int, int, int*);
-#define SBC_147C94 fn_4_DC164
-int fn_4_DC2F0(int, int, int, int);
-#define SBC_147E20 fn_4_DC2F0
-int fn_4_DC424(int, int, int);
-#define SBC_147F1C fn_4_DC424
+int MessageBox1477A8__FP7RequestiP11ScriptValue(int, int, int);
+#define SBC_1477A8 MessageBox1477A8__FP7RequestiP11ScriptValue
+int MessageBox147840__FP7RequestiP11ScriptValue(int, int, int);
+#define SBC_147840 MessageBox147840__FP7RequestiP11ScriptValue
+int MessageBox147914__FP7RequestiP11ScriptValue(int, int, int);
+#define SBC_147914 MessageBox147914__FP7RequestiP11ScriptValue
+int MessageBox1479D8__FP7RequestiP11ScriptValue(int, int, int);
+#define SBC_1479D8 MessageBox1479D8__FP7RequestiP11ScriptValue
+int SendChoice__FP7RequestUlUlPCcUlUlUcPPCc(int, int, int, int, int, int, int, int*);
+#define SBC_147C94 SendChoice__FP7RequestUlUlPCcUlUlUcPPCc
+int Notice147E20__FP7RequestiiPCc(int, int, int, int);
+#define SBC_147E20 Notice147E20__FP7RequestiiPCc
+int Notice147F1C__FP7Requestii(int, int, int);
+#define SBC_147F1C Notice147F1C__FP7Requestii
 int fn_4_DC508(int, int, int);
 #define SBC_147FDC fn_4_DC508
 int fn_4_DC698(int, int);
@@ -3477,6 +3479,8 @@ int fn_2_C0148(int, int, u16, int, int);
 #define SBC_C0148 fn_2_C0148
 int fn_2_C09BC(int, int);
 #define SBC_C09BC fn_2_C09BC
+int fn_2_C0AAC(int, int, int);
+#define SBC_C0AAC fn_2_C0AAC
 int fn_2_C0C10(int, int, int);
 #define SBC_C0C10 fn_2_C0C10
 int fn_2_C0CC0(int);
@@ -5631,20 +5635,20 @@ int ScaleInt__Fif(int, f32);
 #define SBC_147130 ScaleInt__Fif
 int fn_2_147270(void);
 #define SBC_147270 fn_2_147270
-int fn_2_1477A8(int, int, int);
-#define SBC_1477A8 fn_2_1477A8
-int fn_2_147840(int, int, int);
-#define SBC_147840 fn_2_147840
-int fn_2_147914(int, int, int);
-#define SBC_147914 fn_2_147914
-int fn_2_1479D8(int, int, int);
-#define SBC_1479D8 fn_2_1479D8
-int fn_2_147C94(int, int, int, int, int, int, int, int*);
-#define SBC_147C94 fn_2_147C94
-int fn_2_147E20(int, int, int, int);
-#define SBC_147E20 fn_2_147E20
-int fn_2_147F1C(int, int, int);
-#define SBC_147F1C fn_2_147F1C
+int MessageBox1477A8__FP7RequestiP11ScriptValue(int, int, int);
+#define SBC_1477A8 MessageBox1477A8__FP7RequestiP11ScriptValue
+int MessageBox147840__FP7RequestiP11ScriptValue(int, int, int);
+#define SBC_147840 MessageBox147840__FP7RequestiP11ScriptValue
+int MessageBox147914__FP7RequestiP11ScriptValue(int, int, int);
+#define SBC_147914 MessageBox147914__FP7RequestiP11ScriptValue
+int MessageBox1479D8__FP7RequestiP11ScriptValue(int, int, int);
+#define SBC_1479D8 MessageBox1479D8__FP7RequestiP11ScriptValue
+int SendChoice__FP7RequestUlUlPCcUlUlUcPPCc(int, int, int, int, int, int, int, int*);
+#define SBC_147C94 SendChoice__FP7RequestUlUlPCcUlUlUcPPCc
+int Notice147E20__FP7RequestiiPCc(int, int, int, int);
+#define SBC_147E20 Notice147E20__FP7RequestiiPCc
+int Notice147F1C__FP7Requestii(int, int, int);
+#define SBC_147F1C Notice147F1C__FP7Requestii
 int fn_2_147FDC(int, int, int);
 #define SBC_147FDC fn_2_147FDC
 int fn_2_148144(int, int);
