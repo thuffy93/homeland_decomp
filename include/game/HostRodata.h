@@ -11,14 +11,16 @@
 // the three blocks start the unit's .rodata. In each module's symbols.txt,
 // split the unit's leading rodata object to match (scope:local; the names may
 // repeat across units):
-//   sRodataHead = .rodata:0x<start>; // type:object size:0x10 scope:local align:4
+//   sRodataHead = .rodata:0x<start>; // type:object size:0x8 scope:local align:4
+//   sRodataHead6 = .rodata:0x<start+0x8>; // type:object size:0x8 scope:local align:4
 //   sRodataMask = .rodata:0x<start+0x10>; // type:object size:0x8 scope:local align:4
 //   sHostTable = .rodata:0x<start+0x18>; // type:object size:0x608 scope:local align:4
 // Float literals that MWCC pools after them are then addressed through the
 // section anchor, which objdiff resolves to sRodataHead.
 #include "types.h"
 
-static const u32 sRodataHead[4] = {0, 0, 6, 0};
+static const u32 sRodataHead[2] = {0, 0};
+static const u32 sRodataHead6[2] = {6, 0}; // its own object (SCreature::SetLevel takes its address)
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 
 // 386 words; the modules differ from word 109 on.
