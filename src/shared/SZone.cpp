@@ -230,7 +230,15 @@ extern "C" void fn_2_106F04(ZoneTask* task); // unk_106A78.cpp (placeholder)
 void EventTick(ZoneEvent* ev);               // Host10DBD4.cpp
 
 void SZone::Update() {
+#ifdef MODULE_SERVER
+    SCreature* c;
+    u16 id;
     u8 stop;
+#else
+    u16 id;
+    SCreature* c;
+    u8 stop;
+#endif
     u32 now = GetModeFrameCount();
     mFrames = UnkModeFrameFunc(mFrameStart);
     mFrameStart = now;
@@ -244,21 +252,19 @@ void SZone::Update() {
     stop = 0;
     switch (mState) {
     case kStateLoaded:
-        break;
-    case kStateSleeping:
-        break;
+        return;
     case kStateRunning:
         fn_2_106F04(&mTask);
         for (ObjectRange it = ObjectRange((Camera*)this); it.mCur < it.mEnd; it.Next()) {
-            SCreature* c = *it.mCur;
+            c = *it.mCur;
             if (!(c->mFlags48 & 8) && !c->mFlags48) {
                 c->V94();
             }
             if (c->mFlags48 & 8) {
                 Touch();
-                u16 id = c->mId;
+                id = c->mId;
                 if (BeginHostMsg(0x187)) {
-                    HostWriteS16(id);
+                    HostWriteU16(id);
                     EndHostMsg();
                 }
                 delete c;
@@ -339,7 +345,7 @@ static inline int ClearSlot(Zone* zone, SCreature* c) {
     return -1;
 }
 
-void SZone::AddCreature(SCreature* c, Vec2* pos) {
+void SZone::AddCreature(SCreature* c, const Vec2* pos) {
     if (HasSlot(this, c)) {
         HANG();
     }
@@ -355,10 +361,7 @@ void SZone::AddCreature(SCreature* c, Vec2* pos) {
     if (slot < 0) {
         HANG();
     }
-    f32 x = pos->x;
-    f32 y = pos->y;
-    c->mPos.x = x;
-    c->mPos.y = y;
+    c->mPos = *pos;
     c->EnterZone(this, *pos);
 }
 
@@ -1717,7 +1720,7 @@ u8 SZone::CheckEnding() {
         HostSay(lbl_2_rodata_5EE10, 1, 0);
         ZoneEntry t = GetEnding();
         fn_2_101B6C(t.mMap, 1);
-        MoveAll(t.mMap, 0, 0, t.mPoint);
+        MoveAll(t.mMap, 0, 0, (u16)t.mPoint);
         return 1;
     }
     return 0;

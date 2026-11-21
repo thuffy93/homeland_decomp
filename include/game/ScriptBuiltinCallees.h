@@ -756,8 +756,8 @@ int CallMethod__5SZoneFPCciP11ScriptValue(int*, void*, u32, int, void*);
 #define SBC_10300C CallMethod__5SZoneFPCciP11ScriptValue
 void* CallScript__5SZoneFPCciP11ScriptValuei(void*, s8*, int, void*, int);
 #define SBC_103108 CallScript__5SZoneFPCciP11ScriptValuei
-void AddCreature__5SZoneFP9SCreatureP4Vec2(void*, void*, void*);
-#define SBC_10315C AddCreature__5SZoneFP9SCreatureP4Vec2
+void AddCreature__5SZoneFP9SCreaturePC4Vec2(void*, void*, void*);
+#define SBC_10315C AddCreature__5SZoneFP9SCreaturePC4Vec2
 int RemoveCreature__5SZoneFP9SCreature(void*, void*);
 #define SBC_10324C RemoveCreature__5SZoneFP9SCreature
 int PickPos__5SZoneFiUsiP4Vec2(void*, u16, int, int, Vec2*);
@@ -3897,8 +3897,8 @@ int CallMethod__5SZoneFPCciP11ScriptValue(int*, void*, u32, int, void*);
 #define SBC_10300C CallMethod__5SZoneFPCciP11ScriptValue
 void* CallScript__5SZoneFPCciP11ScriptValuei(void*, s8*, int, void*, int);
 #define SBC_103108 CallScript__5SZoneFPCciP11ScriptValuei
-void AddCreature__5SZoneFP9SCreatureP4Vec2(void*, void*, void*);
-#define SBC_10315C AddCreature__5SZoneFP9SCreatureP4Vec2
+void AddCreature__5SZoneFP9SCreaturePC4Vec2(void*, void*, void*);
+#define SBC_10315C AddCreature__5SZoneFP9SCreaturePC4Vec2
 int RemoveCreature__5SZoneFP9SCreature(void*, void*);
 #define SBC_10324C RemoveCreature__5SZoneFP9SCreature
 int PickPos__5SZoneFiUsiP4Vec2(void*, u16, int, int, Vec2*);

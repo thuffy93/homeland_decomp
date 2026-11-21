@@ -357,7 +357,7 @@ public:
     void* FindScriptOf(int table, void* cls, int id, int a, int b, f32 x, f32 y);    // its script object
     // Sets up a new creature of cls at x, y and starts its scripts (fn_2_103934; placeholder).
     SCreature* SetUpCreature(SCreature* c, void* cls, int dir, int noWarp, f32 x, f32 y);
-    void AddCreature(SCreature* c, Vec2* pos); // fn_2_10315C (placeholder)
+    void AddCreature(SCreature* c, const Vec2* pos); // fn_2_10315C (placeholder)
     void* CreateScript0(void* cls, int id, int a, int b, f32 x, f32 y);
     void* CreateScript1(void* cls, int id, int a, int b, f32 x, f32 y);
     void* CreateScript2(void* cls, int id, int a, int b, f32 x, f32 y);
