@@ -563,14 +563,14 @@ alone/unk_021050.cpp:
 	.bss        start:0x00006E60 end:0x00006EB8
 
 alone/TakeBackBalloon.cpp:
-	.text       start:0x00021500 end:0x00021BDC
+	.text       start:0x00021500 end:0x00021C5C
 	.ctors      start:0x00000158 end:0x0000015C
 	.rodata     start:0x00031B50 end:0x00031BA8
 	.data       start:0x00009868 end:0x0000C090
 	.bss        start:0x00006EB8 end:0x00007280
 
 alone/TakeBackBalloon_2.cpp:
-	.text       start:0x00021BDC end:0x000223B8
+	.text       start:0x00021C5C end:0x000223B8
 	.ctors      start:0x0000015C end:0x00000160
 	.rodata     start:0x00031BA8 end:0x00031BB0
 	.data       start:0x0000C090 end:0x0000C0D0

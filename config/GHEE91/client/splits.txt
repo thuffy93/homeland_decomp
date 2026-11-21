@@ -2072,7 +2072,7 @@ client/Creature.cpp:
 	.text       start:0x00084C70 end:0x00085308
 	.ctors      start:0x000004B8 end:0x000004BC
 	.rodata     start:0x0004A500 end:0x0004A508
-	.data       start:0x0001B1A0 end:0x0001DF10
+	.data       start:0x0001B1A0 end:0x0001DB00
 	.bss        start:0x0005BEC8 end:0x0005BF20
 
 client/Creature_2.cpp:
@@ -2106,15 +2106,17 @@ client/unk_087CEC.cpp:
 	.bss        start:0x0005C080 end:0x0005C0D8
 
 client/TakeBackBalloon.cpp:
-	.text       start:0x00087F0C end:0x000885E8
+	.text       start:0x00087F0C end:0x00088668
 	.ctors      start:0x000004D0 end:0x000004D4
 	.rodata     start:0x0004A610 end:0x0004A668
+	.data       start:0x0001DB00 end:0x0001DB68
 	.bss        start:0x0005C0D8 end:0x0005C4A0
 
 client/TakeBackBalloon_2.cpp:
-	.text       start:0x000885E8 end:0x00088DC8
+	.text       start:0x00088668 end:0x00088DC8
 	.ctors      start:0x000004D4 end:0x000004D8
 	.rodata     start:0x0004A668 end:0x0004A670
+	.data       start:0x0001DB68 end:0x0001DBA8
 	.bss        start:0x0005C4A0 end:0x0005C4F8
 
 client/unk_088DC8.cpp:
@@ -2127,18 +2129,21 @@ client/unk_089100.cpp:
 	.text       start:0x00089100 end:0x000896BC
 	.ctors      start:0x000004DC end:0x000004E0
 	.rodata     start:0x0004A678 end:0x0004A780
+	.data       start:0x0001DBA8 end:0x0001DBB0
 	.bss        start:0x0005C550 end:0x0005C5A8
 
 client/unk_0896BC.cpp:
 	.text       start:0x000896BC end:0x00089E14
 	.ctors      start:0x000004E0 end:0x000004E4
 	.rodata     start:0x0004A780 end:0x0004A798
+	.data       start:0x0001DBB0 end:0x0001DBF0
 	.bss        start:0x0005C5A8 end:0x0005C610
 
 client/unk_089E14.cpp:
 	.text       start:0x00089E14 end:0x0008B8F4
 	.ctors      start:0x000004E4 end:0x000004E8
 	.rodata     start:0x0004A798 end:0x0004A7A0
+	.data       start:0x0001DBF0 end:0x0001DD98
 	.bss        start:0x0005C610 end:0x0005CB80
 
 client/unk_08B8F4.cpp:
@@ -2157,6 +2162,7 @@ client/unk_08BB6C.cpp:
 	.text       start:0x0008BB6C end:0x0008BC50
 	.ctors      start:0x000004F0 end:0x000004F4
 	.rodata     start:0x0004AB78 end:0x0004ABD8
+	.data       start:0x0001DD98 end:0x0001DF10
 	.bss        start:0x0005CE30 end:0x0005CE88
 
 client/unk_08BC50.cpp:
