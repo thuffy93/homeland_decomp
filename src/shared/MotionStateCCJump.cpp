@@ -81,7 +81,7 @@ void MotionStateCCJump::Enter(CCreature* owner) {
 }
 
 void MotionStateCCJump::Update(CCreature* owner) {
-    if (owner->mMoving) {
+    if (owner->mMover.mActive) {
         owner->ToIdleMotion();
         return;
     }

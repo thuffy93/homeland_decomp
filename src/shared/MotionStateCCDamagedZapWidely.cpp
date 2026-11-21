@@ -37,7 +37,7 @@ MotionStateCCDamagedZapWidely::MotionStateCCDamagedZapWidely(int motion, int dam
 
 void MotionStateCCDamagedZapWidely::Enter(CCreature* owner) {
     MotionStateCCMES::Enter(owner);
-    owner->mHurt = 1;
+    owner->mMover.mPaused = 1;
     if (owner->mType == 0x4011 || owner->mType == 0x4012) {
         ((CControllablePlayer*)owner)->mWarping = 1;
     }
@@ -70,7 +70,7 @@ void MotionStateCCDamagedZapWidely::Update(CCreature* owner) {
 
 void MotionStateCCDamagedZapWidely::Exit(CCreature* owner) {
     mPlayer.Stop();
-    owner->mHurt = 0;
+    owner->mMover.mPaused = 0;
     if (owner->mType == 0x4011 || owner->mType == 0x4012) {
         ((CControllablePlayer*)owner)->mWarping = 0;
     }

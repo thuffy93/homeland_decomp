@@ -1882,7 +1882,7 @@ config.libs += [
             Object(Matching, "client/CPlayerNetIDArray.cpp", source="shared/CPlayerNetIDArray.cpp"),
             Object(NonMatching, "client/CSubPlayer.cpp", source="shared/CSubPlayer.cpp"),
             Object(NonMatching, "client/MenuItemShortcut.cpp"),
-            Object(NonMatching, "client/unk_037E70.cpp"),
+            Object(NonMatching, "client/unk_037E70.cpp", source="shared/unk_037E70.cpp"),
             Object(Matching, "client/unk_0385AC.cpp"),
             Object(Matching, "client/BindCCrIteratorPl.cpp", source="shared/BindCCrIteratorPl.cpp"),
             Object(Matching, "client/unk_0389A0.cpp"),

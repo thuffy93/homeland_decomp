@@ -601,7 +601,7 @@ void ReleasePreBinders(CPlayer* player) {
 
 // Drops the pre-binders that have stopped walking.
 extern "C" void fn_3_34F54(CPlayer* player) {
-    if (player->mMoving) {
+    if (player->mMover.mActive) {
         return;
     }
     for (BindIter it(&player->mBinders); !it.IsEnd(); ++it) {
@@ -613,7 +613,7 @@ extern "C" void fn_3_34F54(CPlayer* player) {
                 while (true) {
                 }
             }
-            if (!monster->mMoving) {
+            if (!monster->mMover.mActive) {
                 BindEntry key = {0, 4};
                 key.mId = monster->mBeamNode;
                 player->mBinders.Remove(key);

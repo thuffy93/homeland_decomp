@@ -688,7 +688,7 @@ static inline FieldObject* AreaAt(u16 i) {
 // not, the host is told.
 extern "C" void fn_3_203F0(CCreature* c, u16 area) {
     Vec2 pos = c->mPos;
-    if (c->mMoving) {
+    if (c->mMover.mActive) {
         pos = *(Vec2*)&c->mMover;
     }
     if (!ZoneField()->mObjects) {
@@ -805,7 +805,7 @@ u8 CCreature::SetControl(int control, int b, int c, int d) {
         CF(f32, 0x378) = *(f32*)((u8*)&mMover + 8);
         return changed;
     }
-    if (mMoving) {
+    if (mMover.mActive) {
         return changed;
     }
     if ((u8)d || !V74()) {
@@ -2044,7 +2044,7 @@ extern "C" u8 fn_3_2324C(CCreature* c) {
     if (!ok && ((u8*)c->V4C())[0xB] != 0x12) {
         notMonster = 0;
     }
-    if (!notMonster && !c->mMoving) {
+    if (!notMonster && !c->mMover.mActive) {
         still = 1;
     }
     if (still && !c->V6C()) {
@@ -2230,8 +2230,8 @@ extern "C" void fn_3_239A4(CCreature* c, u8 held, u8 holding) {
         it.Set(c);
         while (it.mPtr) {
             CCreature* m = (CCreature*)it.Get();
-            if (m->mMoving) {
-                m->unkA4[0] = 0;
+            if (m->mMover.mActive) {
+                m->mMover.mMovingFlag = 0;
             } else {
                 m->SetModelFlag(0);
             }
@@ -2343,7 +2343,6 @@ Camera* CCreature::GetCamera() {
 extern "C" {
 void fn_3_1FC20(CCreature* c);
 void fn_3_24408(CCreature* c);
-void fn_3_37FF4(CreatureMover* mover, CCreature* c); // per frame (placeholder)
 void fn_3_3D6B0(void* p);
 void fn_800398CC(f32 sight); // (main.dol, placeholder)
 void fn_3_21004(CCreature* c);
@@ -2356,8 +2355,8 @@ void CCreature::VDC() {
     fn_3_1FC20(this);
     fn_3_1FFE4(this);
     fn_3_24408(this);
-    fn_3_37FF4(&mMover, this);
-    if (!mMoving) {
+    mMover.Update(this);
+    if (!mMover.mActive) {
         unk368 = 0;
     }
     fn_3_3D6B0(m3AC);

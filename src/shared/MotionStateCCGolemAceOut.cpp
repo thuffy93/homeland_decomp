@@ -67,7 +67,7 @@ void MotionStateCCGolemAceOut::Update(CCreature* owner) {
         }
         break;
     case 1:
-        if (owner->mMoving) {
+        if (owner->mMover.mActive) {
             owner->ToIdleMotion();
             break;
         }

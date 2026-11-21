@@ -535,7 +535,7 @@ u8 CControllablePlayer::CanWalk() {
     mWalkFlag = fn_80022DE0(pad) ? fn_80022728(lbl_8030A138[pad->mPort].mStickX,
                                                 ((s8*)&lbl_8030A138[pad->mPort])[3])
                                  : -1;
-    if (mMoving || mConditionNow <= 0 || V74()) {
+    if (mMover.mActive || mConditionNow <= 0 || V74()) {
         m434 = mFacing;
     } else if (!mTurning && !mWarping) {
         s8 dir = fn_80022944(&m420, &mPad);
@@ -608,7 +608,7 @@ u8 CControllablePlayer::CanWalk() {
                         fn_800088D0(&to, &facing, speed);
                         Vec2 at = to;
                         CCreature* other = fn_3_BDB8(&gCamera, this, &at, level);
-                        if (other && !other->mMoving) {
+                        if (other && !other->mMover.mActive) {
                             hit = 1;
                             if (mTarget42E == other->mBeamNode) {
                                 if (mPushTimer < 0xFF) {

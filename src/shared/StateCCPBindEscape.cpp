@@ -16,7 +16,7 @@ StateCCPBindEscape::StateCCPBindEscape(CControllablePlayer* owner, const Vec2* t
 }
 
 void StateCCPBindEscape::Update(CControllablePlayer* owner) {
-    if (!owner->mMoving) {
+    if (!owner->mMover.mActive) {
         owner->ReturnToNormal();
     }
 }

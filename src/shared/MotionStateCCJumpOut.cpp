@@ -38,7 +38,7 @@ MotionStateCCJumpOut::MotionStateCCJumpOut(const Vec2& from, const Vec2& to) {
 }
 
 void MotionStateCCJumpOut::Update(CCreature* owner) {
-    if (owner->mMoving) {
+    if (owner->mMover.mActive) {
         owner->ToIdleMotion();
         return;
     }

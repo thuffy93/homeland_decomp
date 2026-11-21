@@ -317,7 +317,6 @@ static inline bool NoneSet(const s8* flags, int count) {
 }
 
 extern "C" {
-f32 fn_3_3848C(CreatureMover* mover); // the mover's speed (placeholder)
 f32 fn_3_20644(CCreature* creature);  // the creature's walking speed (placeholder)
 }
 extern "C" double cos(double);
@@ -937,8 +936,8 @@ void AppearanceCCreature::UpdateIdle() {
             break;
         case 2: {
             f32 v;
-            if (mOwner->mMoving) {
-                v = fn_3_3848C(&mOwner->mMover);
+            if (mOwner->mMover.mActive) {
+                v = mOwner->mMover.Speed(mOwner);
             } else {
                 v = fn_3_20644(mOwner);
             }

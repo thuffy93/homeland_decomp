@@ -55,7 +55,7 @@ void MotionStateCCFeatThroughWall::Update(CCreature* owner) {
     fn_800087E0(&angle, &owner->mPos, &to);
     dir = angle;
     fn_800088D0(&owner->mPos, &dir, fn_8000874C(&owner->mPos, &to) / mSteps);
-    if (owner->mMoving) {
+    if (owner->mMover.mActive) {
         owner->ToIdleMotion();
         return;
     }

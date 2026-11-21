@@ -80,7 +80,7 @@ void MotionStateCCYMove::Enter(CCreature* owner) {
 }
 
 void MotionStateCCYMove::Update(CCreature* owner) {
-    if (owner->mMoving) {
+    if (owner->mMover.mActive) {
         owner->ToIdleMotion();
         return;
     }

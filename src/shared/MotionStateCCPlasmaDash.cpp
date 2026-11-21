@@ -81,7 +81,7 @@ void MotionStateCCPlasmaDash::Enter(CCreature* owner) {
 }
 
 void MotionStateCCPlasmaDash::Update(CCreature* owner) {
-    if (owner->mMoving) {
+    if (owner->mMover.mActive) {
         owner->ToIdleMotion();
         return;
     }

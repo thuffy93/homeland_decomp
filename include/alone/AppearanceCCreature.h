@@ -4,7 +4,6 @@
 #define fn_3_2114C fn_2_3CC00
 #define fn_3_22EC0 fn_2_3E974
 #define fn_3_22F28 fn_2_3E9DC
-#define fn_3_3848C fn_2_537DC
 #define fn_3_85440 fn_2_1D610
 #define fn_3_9ED20 fn_2_35020
 #define fn_3_9ED94 fn_2_35094

@@ -18,7 +18,7 @@ void MotionStateCCDivideMove::Enter(CCreature* owner) {
 }
 
 void MotionStateCCDivideMove::Update(CCreature* owner) {
-    if (owner->mMoving) {
+    if (owner->mMover.mActive) {
         owner->ToIdleMotion();
         return;
     }

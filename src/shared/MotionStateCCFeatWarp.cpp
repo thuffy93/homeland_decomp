@@ -31,7 +31,7 @@ void MotionStateCCFeatWarp::Enter(CCreature* owner) {
 }
 
 void MotionStateCCFeatWarp::Update(CCreature* owner) {
-    if (owner->mMoving) {
+    if (owner->mMover.mActive) {
         owner->ToIdleMotion();
         return;
     }

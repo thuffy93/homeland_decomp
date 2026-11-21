@@ -371,7 +371,6 @@ public:
 extern "C" const u32 gFloatTextColor;
 
 extern "C" {
-void fn_3_37E70(void* mover);                            // CreatureMover's constructor
 void* fn_3_73700(void* text);                            // FloatText's constructor
 }
 
@@ -448,13 +447,28 @@ public:
 };
 typedef TStateHandlerExtBuf<CCreature> CreatureMotionMachine;
 
-// Moves a creature to a point (creature+0x88); the 0x188 move message
-// drives it too. Placeholder names.
+// Moves a creature to a point (creature+0x88, unk_037E70.cpp); the 0x188
+// move message drives it too. Placeholder names.
 class CreatureMover {
 public:
-    CreatureMover() { fn_3_37E70(this); }
-    void Start(CCreature* creature, const Vec2* to, const f32* angle, int a, int b, int c, f32 speed);
-    void Stop(CCreature* creature); // fn_3_3843C (placeholder)
+    CreatureMover();                     // fn_3_37E70
+    void Start(class CCreature* creature, const Vec2* to, const f32* angle, int force, int moving, int mode, f32 speed);
+    void Update(class CCreature* creature); // fn_3_37FF4: a frame
+    void Finish(class CCreature* creature); // fn_3_3831C: arrived (or gave up)
+    void Stop(class CCreature* creature);   // fn_3_3843C
+    f32 Speed(class CCreature* creature);   // fn_3_3848C: its own, else the creature's
+
+    /* 0x00 */ Vec2 mTo;
+    /* 0x08 */ f32 mAngle;    // the facing when it arrives
+    /* 0x0C */ f32 mSpeed;    // per frame (0: the creature's)
+    /* 0x10 */ int mTimeout;  // frames without progress left
+    /* 0x14 */ int mMode;     // 1: no turning, 2: backwards (also the creature's mWalkMode)
+    /* 0x18 */ u16 mFaceId;   // a creature to face meanwhile (0xFFFF: none)
+    /* 0x1A */ s8 mActive;    // non-zero while it moves
+    /* 0x1B */ s8 mPaused;    // set while a damage motion plays
+    /* 0x1C */ s8 mMovingFlag; // the model's moving flag when it arrives
+    /* 0x1D */ s8 mForce;     // arrive even where it can't stand
+    /* 0x1E */ u8 unk1E[2];
 };
 
 inline bool operator!=(const Vec2& a, const Vec2& b) {
@@ -682,10 +696,6 @@ public:
     virtual void VDC();
     /* 0x058 */ CCondition mCondition;
     /* 0x088 */ CreatureMover mMover;
-    /* 0x089 */ u8 unk89[0x19];
-    /* 0x0A2 */ s8 mMoving; // non-zero while the mover runs
-    /* 0x0A3 */ u8 mHurt; // set while a damage motion plays (placeholder)
-    /* 0x0A4 */ u8 unkA4[4];
     /* 0x0A8 */ NameLabel mLabel; // the name shown over the creature
     /* 0x24C */ FloatText mFloatText;
     /* 0x2E4 */ u16 mBeamNode; // where beams attach (placeholder)
