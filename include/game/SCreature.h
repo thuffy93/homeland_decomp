@@ -298,7 +298,7 @@ struct ZoneEvent {
 // The zone a host creature is in (SZone.cpp). Placeholder names.
 class SZone : public Zone {
 public:
-    u8 GetWarpPos(u16 model, Vec2* out); // fn_2_10335C: 5 tries for a free spot
+    u8 GetWarpPos(int model, Vec2* out); // fn_2_10335C: 5 tries for a free spot
     SCreature* Find(u16 id);               // fn_2_103EFC
     // Calls a zone script event (alone 0x103108; placeholder).
     ScriptObj* CallScript(const char* name, int count, ScriptValue* args, int mode);
@@ -379,6 +379,15 @@ public:
     void SetFlag538();
     void StartTask(int mode, void* obj); // mTask runs a script object
     u8 HasEvent();
+    SCreature* CreateBox(int dir, Vec2* pos, int arg); // a BoxUnstable (placeholder)
+    void* CreateAtEntry(void* cls, int id, int dir, u16 entry, int a, int b, int c);
+    // The zone events by ID (placeholders).
+    u8 SetEvent(s16 id, u16 a, s16 b);             // the event or a free slot
+    u8 SetEventArgs(int id, int a, int b, int c);
+    void AdvanceEvent(int id, int n);
+    u8 RunRandomEvent(int a, int b);               // a random ready event
+    void StepEvent(int id, int n);
+    void RewindEvent(int id);
     // Batch 13 (placeholders).
     bool CanSleep();                      // fn_2_10412C: no player in it, not locked
     void Sleep();                         // fn_2_1041BC: mState = kStateSleeping

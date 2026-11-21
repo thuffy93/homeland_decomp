@@ -796,16 +796,16 @@ void CreateScript3__5SZoneFPviiiff(void*, void*, int, int, int, f32, f32);
 #define SBC_103668 CreateScript3__5SZoneFPviiiff
 void CreateScriptAt3__5SZoneFPviiUsi(void*, void*, int, int, u16, int);
 #define SBC_1036A4 CreateScriptAt3__5SZoneFPviiUsi
-void fn_4_59FF4(void*, void*, int, int, u16, u8, int, u16);
-#define SBC_10378C fn_4_59FF4
-int fn_4_5A394(int, u16, int, int);
-#define SBC_103B2C fn_4_5A394
-int fn_4_5A430(int, u16, int, int, int);
-#define SBC_103BC8 fn_4_5A430
-int fn_4_5A4A8(int, u16, int);
-#define SBC_103C40 fn_4_5A4A8
-int fn_4_5A644(int, u16, int);
-#define SBC_103DDC fn_4_5A644
+void CreateAtEntry__5SZoneFPviiUsiii(void*, void*, int, int, u16, u8, int, u16);
+#define SBC_10378C CreateAtEntry__5SZoneFPviiUsiii
+int SetEvent__5SZoneFsUss(int, u16, int, int);
+#define SBC_103B2C SetEvent__5SZoneFsUss
+int SetEventArgs__5SZoneFiiii(int, u16, int, int, int);
+#define SBC_103BC8 SetEventArgs__5SZoneFiiii
+int AdvanceEvent__5SZoneFii(int, u16, int);
+#define SBC_103C40 AdvanceEvent__5SZoneFii
+int StepEvent__5SZoneFii(int, u16, int);
+#define SBC_103DDC StepEvent__5SZoneFii
 int HasEvent__5SZoneFv(int);
 #define SBC_103EC4 HasEvent__5SZoneFv
 u32 Find__5SZoneFUs(void*, u16);
@@ -3949,16 +3949,16 @@ void CreateScript3__5SZoneFPviiiff(void*, void*, int, int, int, f32, f32);
 #define SBC_103668 CreateScript3__5SZoneFPviiiff
 void CreateScriptAt3__5SZoneFPviiUsi(void*, void*, int, int, u16, int);
 #define SBC_1036A4 CreateScriptAt3__5SZoneFPviiUsi
-void fn_2_10378C(void*, void*, int, int, u16, u8, int, u16);
-#define SBC_10378C fn_2_10378C
-int fn_2_103B2C(int, u16, int, int);
-#define SBC_103B2C fn_2_103B2C
-int fn_2_103BC8(int, u16, int, int, int);
-#define SBC_103BC8 fn_2_103BC8
-int fn_2_103C40(int, u16, int);
-#define SBC_103C40 fn_2_103C40
-int fn_2_103DDC(int, u16, int);
-#define SBC_103DDC fn_2_103DDC
+void CreateAtEntry__5SZoneFPviiUsiii(void*, void*, int, int, u16, u8, int, u16);
+#define SBC_10378C CreateAtEntry__5SZoneFPviiUsiii
+int SetEvent__5SZoneFsUss(int, u16, int, int);
+#define SBC_103B2C SetEvent__5SZoneFsUss
+int SetEventArgs__5SZoneFiiii(int, u16, int, int, int);
+#define SBC_103BC8 SetEventArgs__5SZoneFiiii
+int AdvanceEvent__5SZoneFii(int, u16, int);
+#define SBC_103C40 AdvanceEvent__5SZoneFii
+int StepEvent__5SZoneFii(int, u16, int);
+#define SBC_103DDC StepEvent__5SZoneFii
 int HasEvent__5SZoneFv(int);
 #define SBC_103EC4 HasEvent__5SZoneFv
 u32 Find__5SZoneFUs(void*, u16);

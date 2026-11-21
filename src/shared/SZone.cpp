@@ -6,6 +6,7 @@
 #include "game/main/CellArray.h"
 #include "game/StateS.h"
 #include "game/HostMsg.h"
+#include "game/Random.h"
 
 // Unreferenced file statics (as in AppearanceCCreature).
 static u32 sRed = 0xA40025FF;
@@ -355,8 +356,10 @@ void SZone::AddCreature(SCreature* c, Vec2* pos) {
     if (slot < 0) {
         HANG();
     }
-    c->mPos.x = pos->x;
-    c->mPos.y = pos->y;
+    f32 x = pos->x;
+    f32 y = pos->y;
+    c->mPos.x = x;
+    c->mPos.y = y;
     c->EnterZone(this, *pos);
 }
 
@@ -381,7 +384,7 @@ u8 SZone::PickPos(int id, u16 entry, int flag, Vec2* out) {
     return 0;
 }
 
-u8 SZone::GetWarpPos(u16 model, Vec2* out) {
+u8 SZone::GetWarpPos(int model, Vec2* out) {
     f32 size = GetModelSize(model);
     int n = 5;
     while (n-- > 0) {
@@ -422,6 +425,39 @@ SCreature* SZone::SetUpCreature(SCreature* c, void* cls, int dir, int noWarp, f3
         c->V144(*(void**)((u8*)this + ZONE_TASK_THREAD + 8), 100000);
     }
     return c;
+}
+
+#ifdef MODULE_SERVER
+#define fn_2_C945C fn_4_142C8
+#define fn_2_C94B4 fn_4_14320
+#endif
+extern "C" SCreature* fn_2_C945C(int kind, int arg);           // unk_0C8F48.cpp (placeholder)
+extern "C" SCreature* fn_2_C94B4(int id, int a, int b, int c); // unk_0C8F48.cpp (placeholder)
+
+SCreature* SZone::CreateBox(int dir, Vec2* pos, int arg) {
+    if (IsFull()) {
+        return 0;
+    }
+    void* cls = FindScriptClass(&gScriptClasses, "BoxUnstable");
+    SCreature* c = fn_2_C945C(0x256, arg);
+    if (!c) {
+        HANG();
+    }
+    SetUpCreature(c, cls, dir, 10, pos->x, pos->y);
+    return c;
+}
+
+void* SZone::CreateAtEntry(void* cls, int id, int dir, u16 entry, int a, int b, int c) {
+    SCreature* cr = fn_2_C94B4(id, a, b, c);
+    if (cr) {
+        Vec2 pos;
+        if (!fn_2_18240(&mLoader, entry, &pos)) {
+            HANG();
+        }
+        SetUpCreature(cr, cls, dir, 0, pos.x, pos.y);
+        return cr->ScriptSelf();
+    }
+    return 0;
 }
 
 // The creature tables a zone creates from (unk_0C8F48.cpp; placeholders).
@@ -474,6 +510,126 @@ void* SZone::CreateScriptAt(int table, void* cls, int id, int a, u16 entry, int 
     Vec2 pos;
     PickPos(id, entry, 1, &pos);
     return FindScriptOf(table, cls, id, a, b, pos.x, pos.y);
+}
+
+// The zone events (ZoneEvent, Host10DBD4.cpp; placeholders).
+void Host10DD30(void* event, s16 id, u16 a, s16 b);
+void Host10DD80(void* event);
+void Host10E0B0(void* event);
+#ifdef MODULE_SERVER
+#define fn_2_10DD4C fn_4_65D00
+#define fn_2_10DBF8 fn_4_65BAC
+#define fn_2_10DC08 fn_4_65BBC
+#define fn_2_10DDB0 fn_4_65D64
+#define fn_2_10DEAC fn_4_65E60
+#endif
+extern "C" void fn_2_10DD4C(ZoneEvent* event, int a, int b, int c);
+extern "C" u8 fn_2_10DBF8(ZoneEvent* event);
+extern "C" u8 fn_2_10DC08(ZoneEvent* event);
+extern "C" u8 fn_2_10DDB0(ZoneEvent* event, int a, int b);
+extern "C" void fn_2_10DEAC(ZoneEvent* event);
+
+static inline void RepeatHost10DD80(ZoneEvent* ev, int n) {
+    while (n-- > 0) {
+        Host10DD80(ev);
+    }
+}
+
+static inline void Repeatfn_2_10DEAC(ZoneEvent* ev, int n) {
+    while (n-- > 0) {
+        fn_2_10DEAC(ev);
+    }
+}
+
+u8 SZone::SetEvent(s16 id, u16 a, s16 b) {
+    int i;
+    for (i = 0; i < 0x10; i++) {
+        if ((u16)id == mEvents[i].mId) {
+            Host10DD30(&mEvents[i], id, a, b);
+            return 1;
+        }
+    }
+    for (i = 0; i < 0x10; i++) {
+        if (mEvents[i].mId == 0xFFFF) {
+            Host10DD30(&mEvents[i], id, a, b);
+            return 1;
+        }
+    }
+    HANG();
+}
+
+u8 SZone::SetEventArgs(int id, int a, int b, int c) {
+    if ((u16)id == 0xFFFF) {
+        HANG();
+    }
+    for (int i = 0; i < 0x10; i++) {
+        if ((u16)id == mEvents[i].mId) {
+            fn_2_10DD4C(&mEvents[i], a, b, c);
+            return 1;
+        }
+    }
+    HANG();
+}
+
+void SZone::AdvanceEvent(int id, int n) {
+    if ((u16)id == 0xFFFF) {
+        HANG();
+    }
+    for (int i = 0; i < 0x10; i++) {
+        if ((u16)id == mEvents[i].mId) {
+            RepeatHost10DD80(&mEvents[i], n);
+            return;
+        }
+    }
+}
+
+u8 SZone::RunRandomEvent(int a, int b) {
+    u8 ready[0x10];
+    ZoneEvent* ev;
+    u32 count = 0;
+    u32 i;
+    for (i = 0; i < 0x10; i++) {
+        ev = &mEvents[i];
+        if (fn_2_10DBF8(ev) && fn_2_10DC08(ev)) {
+            ready[i] = 1;
+            count++;
+        } else {
+            ready[i] = 0;
+        }
+    }
+    if (count == 0) {
+        return 0;
+    }
+    u32 r = fn_8001A988(&lbl_801ACAA4, 1, count);
+    for (int j = 0; j < 0x10; j++) {
+        if (ready[j] && --r == 0) {
+            return fn_2_10DDB0(&mEvents[j], a, b);
+        }
+    }
+    return 0;
+}
+
+void SZone::StepEvent(int id, int n) {
+    if ((u16)id == 0xFFFF) {
+        HANG();
+    }
+    for (int i = 0; i < 0x10; i++) {
+        if ((u16)id == mEvents[i].mId) {
+            Repeatfn_2_10DEAC(&mEvents[i], n);
+            return;
+        }
+    }
+}
+
+void SZone::RewindEvent(int id) {
+    if ((u16)id != 0xFFFF) {
+        for (int i = 0; i < 0x10; i++) {
+            if ((u16)id == mEvents[i].mId) {
+                Host10E0B0(&mEvents[i]);
+                return;
+            }
+        }
+    }
 }
 
 u8 SZone::HasEvent() {
