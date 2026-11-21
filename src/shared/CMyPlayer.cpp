@@ -675,7 +675,10 @@ struct FlagReader {
             }
         }
         int i = mPos++;
-        return (1 << (i % 8)) & mBits[i / 8];
+        if ((1 << (i % 8)) & mBits[i / 8]) {
+            return true;
+        }
+        return false;
     }
 
     s8 mBits[1];
@@ -685,6 +688,8 @@ struct FlagReader {
 // Creates a remote player from the host's message.
 extern "C" void fn_3_29C0C(const u8* msg) {
     if (FindCreature(*(const u16*)msg)) {
+        while (true) {
+        }
     }
     FlagReader flags;
     flags.mBits[0] = 0;
