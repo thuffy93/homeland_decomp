@@ -788,8 +788,10 @@ extern "C" void fn_3_817C4(const void* msg) {
 #define FADE_PAIR(first, CUR_A, CUR_B, SET_A, SET_B)                                                          \
     static const u32 sA = 0xFF;                                                                               \
     static const u32 sB = 0xFF;                                                                               \
-    Color a = *(const Color*)&sA;                                                                             \
-    Color b = *(const Color*)&sB;                                                                             \
+    Color a;                                                                                                  \
+    Color b;                                                                                                  \
+    *(u32*)&a = sA;                                                                                           \
+    *(u32*)&b = sB;                                                                                           \
     a.r = M(u8, 0);                                                                                           \
     a.g = M(u8, 1);                                                                                           \
     a.b = M(u8, 2);                                                                                           \
