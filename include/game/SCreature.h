@@ -5,6 +5,7 @@
 #include "game/TState.h"
 #include "game/TState2.h"
 #include "game/Angle.h"
+#include "game/FrameTimer.h"
 #include "game/SItem.h"
 
 #ifndef HANG
@@ -98,6 +99,7 @@ struct SCondition {
     u16 Seal(u16 letters);                            // fn_2_10F30 (unk_010E38.cpp; placeholder)
     void Tick(s16* time);                             // fn_2_CB5B4 (placeholder)
     void TickCB53C();                                 // fn_2_CB53C (placeholder)
+    void Update();                                    // fn_2_CB430 (placeholder)
     const char* SealText(u32 mask);                   // fn_2_110E0 (placeholder)
 
     s8& Param(int i) {
@@ -379,6 +381,7 @@ struct SEventLink {
     void Close();   // alone 0xCAE6C
     void Reset();   // alone 0xCAF00 (placeholder)
     void Finish();  // alone 0xCAF6C
+    void Update();  // alone 0xCAFA0 (placeholder)
 
     /* 0x00 */ SCreature* mOwner;
     /* 0x04 */ u8 unk4[4];
@@ -455,8 +458,20 @@ struct AmeCreature {
     u8 unk0[0x9C];
 };
 
-// An entry of the creature's memo (SCreature+0x424). Placeholder names.
+// A timed effect kept in the creature's memo pool (SCreature+0x418, 4-byte
+// objects; placeholder names).
+class SCreatureTimed {
+public:
+    virtual void V08();
+    virtual void V0C();              // slot 0xC: finished (placeholder)
+    virtual void V10(SCreature* c);  // slot 0x10: expired (placeholder)
+};
+
+// An entry of the creature's memo (SCreature+0x424; a node of a pool list:
+// m0 the next node, m4 used, m8 the object, mC a FrameTimer). Placeholder
+// names.
 struct SCreatureMemo {
+    FrameTimer& Timer() { return *(FrameTimer*)&mC; }
     SCreatureMemo() {
         mC = -1;
         m4 = 0;
@@ -465,23 +480,78 @@ struct SCreatureMemo {
         m4 = 0;
         m0 = 0;
     }
-    /* 0x00 */ int m0;
+    /* 0x00 */ SCreatureMemo* m0;
     /* 0x04 */ u8 m4;
-    /* 0x05 */ u8 unk5[0xC - 0x5];
+    /* 0x05 */ u8 unk5[0x8 - 0x5];
+    /* 0x08 */ SCreatureTimed* m8;
     /* 0x0C */ int mC;
     /* 0x10 */ int m10;
 };
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 
-// SCreature+0x420 (placeholder names).
+// SCreature+0x420: a pool list of memos (as game/main/PoolList.inc;
+// placeholder names).
 struct SCreatureMemoArray {
+    // Trivially copyable (passed by value through a stack temporary).
+    struct Iterator {
+        Iterator(SCreatureMemoArray* list, SCreatureMemo* node) : mList(list), mNode(node) {}
+        Iterator& operator=(const Iterator& o) {
+            mList = o.mList;
+            mNode = o.mNode;
+            return *this;
+        }
+        SCreatureMemo& operator*() {
+            if (!mNode) {
+                while (true) {
+                }
+            }
+            return *mNode;
+        }
+        void operator++() {
+            if (mNode) {
+                mNode = mNode->m0;
+            }
+        }
+        bool IsEnd() const { return mNode == 0; }
+        Iterator operator++(int) {
+            Iterator t = *this;
+            ++*this;
+            return t;
+        }
+
+        /* 0x0 */ SCreatureMemoArray* mList;
+        /* 0x4 */ SCreatureMemo* mNode;
+    };
+
     SCreatureMemoArray() {
         mCount = 0;
         memset(mItems, 0, sizeof(mItems));
     }
     ~SCreatureMemoArray() {}
-    /* 0x00 */ int mCount;
+
+    Iterator Begin() { return Iterator(this, mCount); }
+
+    bool Erase(Iterator it) {
+        if (!it.mList) {
+            return false;
+        }
+        SCreatureMemo** p = &mCount;
+        while (*p) {
+            if (*p == it.mNode) {
+                *p = it.mNode->m0;
+                if (it.mNode) {
+                    it.mNode->m4 = 0;
+                    it.mNode->m0 = 0;
+                }
+                return true;
+            }
+            p = &(*p)->m0;
+        }
+        return false;
+    }
+
+    /* 0x00 */ SCreatureMemo* mCount; // the first node
     /* 0x04 */ SCreatureMemo mItems[2];
 };
 struct SCreatureMemos : public SCreatureMemoArray {
@@ -494,7 +564,32 @@ struct SCreatureMemos : public SCreatureMemoArray {
         m30 = 0;
         m34 = 0;
     }
-    /* 0x2C */ int m2C;  // 4 (set by SCreature)
+    void Tick(SCreature* c) {
+        Iterator it = Begin();
+        while (!it.IsEnd()) {
+            Iterator cur = it;
+            ++it;
+            SCreatureMemo& memo = *cur;
+            if (memo.Timer().IsDone()) {
+                memo.m8->V10(c);
+                memo.m8->V0C();
+                Free(memo.m8);
+                Erase(cur);
+            }
+        }
+    }
+
+    // Frees an object of the pool.
+    void Free(void* p) {
+        u32 i = (u32)((u8*)p - m30) / m2C;
+        if (i >= 2) {
+            while (true) {
+            }
+        }
+        (&m34)[i >> 3] &= ~(1 << (i & 7));
+    }
+
+    /* 0x2C */ u32 m2C;  // 4 (set by SCreature): the object size
     /* 0x30 */ u8* m30;  // SCreature+0x418 (set by SCreature)
     /* 0x34 */ u8 m34;
 };
@@ -557,6 +652,10 @@ public:
     // Batch 14.
     u8 InReach(SCreature* other);             // fn_2_ACD94: reach distance <= 18
     void UpdateB062C();                       // fn_2_B062C (empty)
+    void Tick();                              // fn_2_A838C: once a frame (subclasses call it; placeholder)
+    void NopA8558();                          // fn_2_A8558 (empty; placeholder)
+    void TickB08A8();                         // fn_2_B08A8 (placeholder)
+    void TickB0B14();                         // fn_2_B0B14 (placeholder)
     void SetFlag21x40();                      // fn_2_AFD9C (message 0x1CE)
     void SetFocused(u8 on, u8 b);             // fn_2_B1478 (message 0x1AF)
     void EventSetPlayer(int unused, SCreature* player); // fn_2_B1BA4
@@ -882,7 +981,7 @@ public:
     /* 0x45C */ void (*mNoWarpDone)(SCreature*); // SetNoWarp
     /* 0x460 */ ZoneJump mZoneJump; // GetZoneJump; mId 0xFFFF: none
     /* 0x474 */ u16 m474; // 0xFFFF at first
-    /* 0x476 */ u8 unk476[2];
+    /* 0x476 */ s16 m476; // frames until onHelped (placeholder)
     /* 0x478 */ int m478;
 };
 

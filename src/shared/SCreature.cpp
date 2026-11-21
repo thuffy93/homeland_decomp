@@ -740,6 +740,26 @@ void SCreature::V98() {
     V148();
 }
 
+void SCreature::Tick() {
+    UpdateB062C();
+    if (mMarkTime > 0) {
+        mMarkTime -= mZone->mFrames;
+    }
+    if (mFlags48 == 0 && ActionId(this) != 2) {
+        mParams.Update();
+    }
+    mEventLink.Update();
+    if (m165) {
+        TickPower();
+    }
+    mMemos.Tick(this);
+    TickB08A8();
+    TickB0B14();
+}
+
+void SCreature::NopA8558() {
+}
+
 void SCreature::TickTimers() {
     if (m114 != -1) {
         EntryTrack(m114, &mPos);
@@ -2350,6 +2370,40 @@ void SCreature::ClearM474() {
     m474 = 0xFFFF;
 }
 
+// Tells the script whom it was helped by, once the timer runs out.
+void SCreature::TickB08A8() {
+    if (m474 == 0xFFFF) {
+        return;
+    }
+    if (V150() || mType == 0x8012) {
+        ClearM474();
+        return;
+    }
+    if (!mZone || mFlags48) {
+        ClearM474();
+        return;
+    }
+    bool dying = AliveStateId() == 3;
+    if (HasQueuedAction() || ActionId(this) == 2 || GetStatus()->mKind == 4 || (mHp <= 0 && !dying)) {
+        ClearM474();
+        return;
+    }
+    m476 -= mZone->mFrames;
+    if (!dying && m476 <= 0) {
+        SCreature* helper = mZone->Find(m474);
+        if (helper) {
+            void* self = helper->ScriptSelf();
+            ScriptArgs2 args;
+            if (!self) {
+                HANG();
+            }
+            args.V()[0] = ScriptValue::Make(ScriptRawOf(self));
+            CallMethod("onHelped", 1, (int)args.V());
+        }
+        ClearM474();
+    }
+}
+
 void SCreature::ClearM478() {
     m478 = 0;
 }
@@ -2365,6 +2419,45 @@ void SCreature::UpdateB0A80(int a) {
         case 2:
             m478 = 2;
             *(s16*)((u8*)this + 0x47C) = (s16)a + 150;
+            break;
+        default:
+            m478 = 0;
+            break;
+        }
+    }
+}
+
+// Tells the script its HP is low, every 180 frames while it stays low.
+void SCreature::TickB0B14() {
+    if (m478 == 0) {
+        return;
+    }
+    if (V150() || mType == 0x8012) {
+        ClearM478();
+        return;
+    }
+    if (!mZone || mFlags48) {
+        return;
+    }
+    if (HasQueuedAction()) {
+        return;
+    }
+    if (ActionId(this) == 2) {
+        return;
+    }
+    if (mHp <= 0 || mParams.mStatus[2] == 4) {
+        return;
+    }
+    s16& time = *(s16*)((u8*)this + 0x47C);
+    time -= mZone->mFrames;
+    if (time <= 0) {
+        CallMethod("onDangerHP", 0, 0);
+        switch (ConditionKind(this)) {
+        case 1:
+            time = 180;
+            break;
+        case 2:
+            time = 180;
             break;
         default:
             m478 = 0;
