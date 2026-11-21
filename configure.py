@@ -1868,7 +1868,7 @@ config.libs += [
             Object(Matching, "client/Appearance.cpp", source="shared/Appearance.cpp"),
             Object(NonMatching, "client/unk_018E70.cpp"),
             Object(NonMatching, "client/unk_018F54.cpp"),
-            Object(NonMatching, "client/CAbio_3.cpp"),
+            Object(NonMatching, "client/CAbio_3.cpp", source="shared/CAbio_3.cpp"),
             Object(Matching, "client/CCitizen.cpp", source="shared/CCitizen.cpp"),
             Object(NonMatching, "client/CControllablePlayer.cpp", source="shared/CControllablePlayer.cpp"),
             Object(NonMatching, "client/CCreature.cpp", source="shared/CCreature.cpp"),
