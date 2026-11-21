@@ -14,6 +14,11 @@
 #include "alone/unk_055370.h"
 #endif
 
+// Unreferenced in this unit; kept as in the original (see HostRodata.h).
+static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
+static const u32 sRodataHead[2] = {0, 0};
+static const u32 sRodataHead6[2] = {6, 0};
+
 #define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
 
 struct TFHSubstNodeTransform;
