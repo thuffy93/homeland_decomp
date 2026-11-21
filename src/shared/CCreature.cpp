@@ -259,10 +259,10 @@ void CCreature::V90() {
     EndFieldReflect();
     fn_3_29200(this);
     fn_3_290B8(this);
-    void** slots = (void**)&gCamera;
-    for (int i = 0x41, o = 0x104; i-- != 0; o -= 4) {
-        if (*(CCreature**)((u8*)slots + o) == this) {
-            *(CCreature**)((u8*)slots + o) = 0;
+    int i = 0x41;
+    while (i-- != 0) {
+        if (((CCreature**)&gCamera)[i] == this) {
+            ((CCreature**)&gCamera)[i] = 0;
             break;
         }
     }
@@ -281,7 +281,8 @@ void* CCreature::operator new(unsigned long size) {
 }
 
 void CCreature::operator delete(void* p) {
-    gObjectTable.Free(gObjectTable.IndexOf(p));
+    ObjArray* table = &gObjectTable;
+    table->Free(table->IndexOf(p));
 }
 
 // The shared balloon while this creature uses it, else its own label.
@@ -320,10 +321,11 @@ extern "C" int fn_3_1F9BC(CCreature* c) {
     if (shown > max / 2) {
         return 0;
     }
+    int look = 2;
     if (shown > max / 5) {
-        return 1;
+        look = 1;
     }
-    return 2;
+    return look;
 }
 
 // The experience set: the level follows (shown after frames + 3).
