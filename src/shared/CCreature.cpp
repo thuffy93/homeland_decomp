@@ -15,6 +15,77 @@
 #include "game/NetMsg.h"
 
 // A field of the creature by offset (for the fields not yet named).
+// The head of the file's constants: a header colour pair and an action
+// parameter every file including them gets (see MotionStateCCRetreat.cpp),
+// then a table this file never reads (placeholder: its users are unknown).
+static const u32 sHeaderColors[4] = {0xEBEBEBE6, 0x10101010, 0, 0};
+static const ActionParam sReflectParam = {6, 0};
+static const u32 sUnkTable[502] = {
+    0x1EC, 0x1EC, 0x1EC, 0x34, 0x1, 0x20, 0x1, 0x1EC,
+    0x1, 0x1, 0x1, 0x1, 0x1, 0x2, 0xC, 0xC,
+    0x2, 0x4, 0x4, 0x2, 0x2, 0x6, 0x18, 0x80,
+    0x84, 0x4, 0x4, 0x2, 0xC, 0x2, 0x4, 0x8,
+    0x4C, 0x4, 0x6, 0x80, 0x1C, 0x1C, 0x4, 0x4,
+    0x8, 0x8, 0x4, 0xC, 0x2, 0x4, 0x2, 0x2,
+    0x2, 0x8, 0x8, 0x8, 0x4, 0x4, 0x2, 0x2,
+    0x10, 0x1EC, 0x10, 0x1EC, 0xC, 0x2, 0x4, 0x2E,
+    0x2, 0x2E, 0x2, 0xC, 0x2, 0x4, 0x2, 0x4,
+    0x8, 0x10, 0x8, 0xC, 0x2, 0x2, 0x4, 0x4,
+    0x2, 0x2, 0x2, 0x4, 0x8, 0x8, 0x4, 0x8,
+    0x4, 0x4, 0x4, 0x4, 0x4, 0x4, 0x4, 0x4,
+    0x82, 0x4, 0x4, 0x20, 0x4, 0x1, 0x6, 0x4,
+    0x1, 0x1, 0x1EC, 0x1070108, 0x109010A, 0x112012F, 0x1300140, 0xFFFF0000,
+    0x1070108, 0x109010A, 0x12F0130, 0x140FFFF, 0x1EC, 0x1EC, 0x1EC, 0x1,
+    0x18, 0x10, 0x198, 0x4, 0x1, 0x4, 0x1, 0x4,
+    0x1, 0xC, 0x1EC, 0x1EC, 0x1, 0x98, 0x60, 0x58,
+    0x38, 0x3C, 0x28, 0x2C, 0x1EC, 0x1EC, 0x1EC, 0x1EC,
+    0x2, 0x10, 0x1EC, 0x10, 0x1EC, 0x18, 0xC, 0x10,
+    0x10, 0x10, 0x10, 0x1EC, 0x4, 0x4, 0x4, 0x4,
+    0x4, 0x4, 0x8, 0x4, 0x4, 0xC, 0x8, 0x8,
+    0xC, 0xC, 0x8, 0x2, 0x10, 0x20, 0x4, 0xA0,
+    0xA0, 0xA0, 0xA4, 0xA0, 0x2, 0x2, 0x2, 0x2,
+    0x4, 0xA0, 0x2, 0x2, 0x6, 0x28, 0x2, 0x4,
+    0x4, 0x10, 0x24, 0x24, 0x28, 0x4, 0x1EC, 0x1EC,
+    0x1EC, 0x6, 0x4, 0x2, 0x2, 0x4, 0x6, 0x4,
+    0x6, 0x4, 0x2, 0xA, 0x8, 0x4, 0x4, 0x2,
+    0x4, 0x4, 0x4, 0x4, 0x4, 0x4, 0x4, 0x24,
+    0xC, 0x10C, 0x1EC, 0x8C, 0x6, 0xA, 0x4, 0x4,
+    0x4, 0x6, 0x2, 0x8, 0x4, 0x2, 0x4, 0x2,
+    0x18, 0x14, 0x18, 0x8, 0x10, 0x10, 0x10, 0x2,
+    0x2, 0x14, 0x4, 0x4, 0xC, 0x4, 0x28, 0x2,
+    0x2, 0x8, 0x4, 0x10, 0x4, 0x4, 0x4, 0x2,
+    0x4, 0x2E, 0x2E, 0x2, 0x10, 0x4, 0x34, 0x24,
+    0x1EC, 0x4, 0x2, 0x4, 0x8, 0x4, 0x18, 0x2,
+    0x8, 0x4, 0x20, 0x1C, 0x2, 0x10, 0x8, 0x24,
+    0x6, 0x6, 0x6, 0x4, 0x4, 0x4, 0x2, 0x4,
+    0x50, 0x2, 0x4, 0x1EC, 0x1EC, 0x2, 0x88, 0x6,
+    0x2, 0x60, 0x2, 0x38, 0xD4, 0x14, 0xC4, 0x2,
+    0xC4, 0x6, 0x4, 0x4, 0x2, 0x2, 0x2, 0x4,
+    0x8, 0x6, 0x2, 0x8, 0xC, 0x4, 0x1EC, 0x1EC,
+    0x1EC, 0x6, 0x2, 0x4, 0x4, 0x1EC, 0x2, 0xFE,
+    0x4, 0x6, 0x2, 0x2, 0x2, 0x18, 0x18, 0xC,
+    0x10, 0xC, 0x10, 0xC, 0x10, 0xC, 0x8, 0x4,
+    0x40, 0x6, 0x2, 0x4, 0x4, 0x4, 0x4, 0x4,
+    0x2, 0x4, 0x2, 0x4, 0x1E, 0x4, 0x8, 0x4,
+    0x4, 0x2, 0x2, 0x4, 0x2, 0x4, 0x4, 0x1EC,
+    0x2, 0x2, 0x2, 0x8, 0x6, 0x6, 0x1EC, 0x6,
+    0x10, 0x18, 0x1, 0x8, 0xA, 0x2, 0x4, 0x8,
+    0x4, 0xC, 0x2, 0x4, 0x1, 0x1, 0x2, 0x1,
+    0x4, 0x1C, 0x14, 0x14, 0xC, 0x8, 0xC, 0x8,
+    0xC, 0x8, 0xC, 0x4, 0x20, 0x8, 0xC, 0x4,
+    0x8, 0x4, 0x1, 0x1, 0x1, 0x8, 0x4, 0x10,
+    0x2, 0x4, 0x8, 0x4, 0x1EC, 0x4, 0x4, 0x4,
+    0x4, 0x4, 0x4, 0x8, 0x10, 0x10, 0x10, 0x10,
+    0xC, 0xC, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1,
+    0x1, 0x8, 0x8, 0x1C, 0x18, 0xC, 0x8, 0x1,
+    0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x50, 0x1,
+    0x1, 0x50, 0x1, 0x1, 0x50, 0x4C, 0x50, 0x4C,
+    0x24, 0x8, 0x8, 0x8, 0x1, 0x8, 0x8, 0x4,
+    0x1, 0x4, 0x1, 0x1, 0x8, 0x4, 0x8, 0x2,
+    0x1, 0x8, 0x4, 0x4, 0x1, 0x10, 0x1, 0x4,
+    0x1, 0x8, 0x1, 0x1EC, 0x259FFFF, 0x259FFFF,
+};
+
 #define CF(T, off) (*(T*)((u8*)this + (off)))
 #define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
 
@@ -349,7 +420,19 @@ struct ConditionLook {
     /* 0x08 */ int mSound;
     /* 0x0C */ EffectSpec mEffect;
 };
-extern const ConditionLook lbl_3_rodata_24194[11]; // (placeholder)
+static const ConditionLook sConditionLooks[11] = {
+    {0x0, 0, 0x96, {0x69F, 0, 0, 1.0f, 4, 0, 0, 0, 0x101, 0}},
+    {0x1, 0x1E, 0x8A, {0x640, 0, 0, 1.0f, 5, 0, 0, 0, 0, 0}},
+    {0x2, 0, 0x92, {0x68C, 0, 0, 1.0f, 0, 0, 0, 0, 0, 0}},
+    {0x3, 0, 0x77, {0x592, 0, 0, 1.0f, 0, 0, 0, 1, 0, 0}},
+    {0x4, 0x1A, 0xFB, {0x5FF, 0, 0, 1.0f, 5, 0, 0, 8, 0, 0}},
+    {0x6, 0, 0x84, {0x5FF, 0, 0, 1.0f, 5, 0, 0, 4, 0, 0}},
+    {0x7, 0, 0x91, {0x688, 0, 0, 1.0f, 5, 0, 0, 1, 0x100, 0}},
+    {0x9, 0x14, 0x7A, {0x679, 0, 0, 1.0f, 5, 0, 0, 0, 0, 0}},
+    {0xA, 0x14, 0x90, {0x679, 0, 0, 1.0f, 5, 0, 0, 0, 0, 0}},
+    {0xB, 0, 0x9B, {0x6AF, 0, 0, 1.0f, 5, 0, 1, 0, 0, 0}},
+    {0xC, 0, 0x9B, {0x6AF, 0, 0, 1.0f, 5, 0, 1, 0, 0, 0}},
+};
 extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
 
 // The conditions shown catch up with the real ones: the new ones start
@@ -358,7 +441,7 @@ extern "C" void fn_3_1FCA8(CCreature* c, u8 effects) {
     CreatureConditions* real = (CreatureConditions*)&c->mReaction;
     if (effects) {
         for (u32 i = 0; i < 11; i++) {
-            const ConditionLook* look = &lbl_3_rodata_24194[i];
+            const ConditionLook* look = &sConditionLooks[i];
             int cond = look->mCondition;
             if (cond == c->mConditions.mIds[c->mConditions.Find(cond)]) {
                 continue;
@@ -573,7 +656,7 @@ struct FieldArea {
     /* 0x10 */ u32 mFlags; // 0x10: blocked
     /* 0x14 */ u8 unk14[0x28];
 };
-extern const u32 lbl_3_rodata_24300; // the blocked flag
+static const u32 sBlockedFlag = 0x10; // the blocked flag
 extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a);
 
 static inline FieldArea* AreaAt(u16 i) {
@@ -601,7 +684,7 @@ extern "C" void fn_3_203F0(CCreature* c, u16 area) {
         }
     }
     for (u16 i = 0; i < *(u32*)((u8*)&gCamera + 0x10C); i++) {
-        AreaAt(i)->mFlags |= lbl_3_rodata_24300;
+        AreaAt(i)->mFlags |= sBlockedFlag;
     }
     fn_3_206D8(c, &pos, 3);
     AreaAt(area)->mFlags &= ~0x10;
@@ -609,7 +692,7 @@ extern "C" void fn_3_203F0(CCreature* c, u16 area) {
     for (u16 i = 0; i < *(u32*)((u8*)&gCamera + 0x10C); i++) {
         FieldArea* a = AreaAt(i);
         if (a->mFlags & 4) {
-            a->mFlags |= lbl_3_rodata_24300;
+            a->mFlags |= sBlockedFlag;
         } else {
             a->mFlags &= ~0x10;
         }
@@ -863,7 +946,7 @@ extern "C" f32 fn_3_20C50(CCreature* c) {
         return 0.5235988f;
     }
     if (c->V74()) {
-        return 0.17453292f;
+        return 0.17453293f;
     }
     if (c->mType == 0x4011 || c->mType == 0x4012) {
         return 0.5235988f;
@@ -3258,6 +3341,42 @@ void ActionTargetList::Add(const ActionTarget& target) {
 }
 #endif
 
+// Each union member in turn (the members' empty assignments make each a
+// field-by-field copy, as the implicit one would).
+#ifndef MODULE_ALONE // elsewhere in alone
+ActionTarget& ActionTarget::operator=(const ActionTarget& o) {
+    mKind = o.mKind;
+    mId = o.mId;
+    mFlags = o.mFlags;
+    unk7 = o.unk7;
+    mMove = o.mMove;
+    unkA = o.unkA;
+    unkB = o.unkB;
+    unkC = o.unkC;
+    unkD = o.unkD;
+    unkE = o.unkE;
+    unkF = o.unkF;
+    unkG = o.unkG;
+    unkH = o.unkH;
+    unkI = o.unkI;
+    unkJ = o.unkJ;
+    unkK = o.unkK;
+    unkL = o.unkL;
+    unkM = o.unkM;
+    unkN = o.unkN;
+    unkO = o.unkO;
+    unkP = o.unkP;
+    unkQ = o.unkQ;
+    unkR = o.unkR;
+    unkS = o.unkS;
+    unkT = o.unkT;
+    mFace = o.mFace;
+    mClones = o.mClones;
+    unkU = o.unkU;
+    return *this;
+}
+#endif
+
 extern "C" const char* const gMsgMissCast4;
 extern "C" const char* const gMsgMissCast5;
 extern const char* const lbl_3_rodata_268E4; // (placeholders)
@@ -3295,7 +3414,6 @@ public:
     MotionStateCCReflectBySentinelShield(s16 frames, u16 node);
     u8 unk4[8];
 };
-extern const ActionParam lbl_3_rodata_239A8; // (placeholder)
 
 // A sentinel's shield reflects the attack.
 extern "C" void fn_3_26830(CCreature* c, const u8* msg) {
@@ -3304,7 +3422,7 @@ extern "C" void fn_3_26830(CCreature* c, const u8* msg) {
     reader.Next(&target);
     c->ChangeMotion(new (c) MotionStateCCReflectBySentinelShield(*(const s16*)(msg + 2),
                                                                  FindCreature(target.mId)->mBeamNode));
-    target.Apply(c, (s16)(*(const s16*)(msg + 2) + 0xF), &lbl_3_rodata_239A8);
+    target.Apply(c, (s16)(*(const s16*)(msg + 2) + 0xF), &sReflectParam);
 }
 
 void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay);
@@ -3318,6 +3436,75 @@ extern "C" void fn_3_268F4(CCreature* c, const u8* msg) {
     PlaySoundAt(0x106, c->GetPosition(), 100, *(const s16*)(msg + 2));
     ActionParam param = {5, 0};
     target.Apply(c, (s16)(*(const s16*)(msg + 2) + 0xF), &param);
+}
+
+// A hit effect between two creatures (fn_3_973A0's class, placeholder).
+class EffectCCrHit : public EffectCCr {
+public:
+    EffectCCrHit(const EffectSpec* spec, CCreature* from, CCreature* to, const Vec3* scale);
+    u8 unk30[0x48];
+};
+extern "C" int fn_3_9769C(CCreature* from, CCreature* to); // the hit's travel time (placeholder)
+
+// A hit of a kind (2-6): the attacker's effect and motion, the flying
+// effect, then the target's damage when it lands.
+extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
+    int motions[5] = {0xB0, 0xB1, 0xB2, 0xB3, 0xB4};
+    u8 kind = msg[2];
+    ActionTarget target;
+    int motion = motions[kind - 2];
+    ActionTargetReader reader((void*)(msg + 0xC), *(const u32*)(msg + 8));
+    reader.Next(&target);
+    EffectParam param(0x63, 0x21);
+    param.unk4 = *(const s16*)(msg + 4);
+    param.unk8 = motion;
+    c->StartEffect(&param);
+    s16 length = MotionLength(motion, *(int*)((u8*)c->mModel + 0xBC44));
+    CCreature* other = FindCreature(target.mId);
+    switch (kind) {
+    case 3:
+    case 4:
+    case 6: {
+        f32 scale[3] = {1.0f, 1.0f, 1.0f};
+        EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 1, 0};
+        spec.unk4 = *(const s16*)(msg + 4);
+        spec.mVariant = 4;
+        EffectPtr<EffectCCrHit> effect;
+        effect.mEffect = new (4) EffectCCrHit(&spec, c, other, (const Vec3*)scale);
+        if (effect.mEffect && !effect.mEffect->mAlive) {
+            delete effect.mEffect;
+            effect.mEffect = 0;
+        }
+        length = fn_3_9769C(c, other) + 5;
+        break;
+    }
+    case 5: {
+        f32 scale[3] = {1.0f, 1.0f, 1.0f};
+        EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 1, 0};
+        spec.unk4 = *(const s16*)(msg + 4);
+        spec.mVariant = 8;
+        EffectPtr<EffectCCrHit> effect;
+        effect.mEffect = new (4) EffectCCrHit(&spec, c, other, (const Vec3*)scale);
+        if (effect.mEffect && !effect.mEffect->mAlive) {
+            delete effect.mEffect;
+            effect.mEffect = 0;
+        }
+        length = fn_3_9769C(c, other) + 5;
+        break;
+    }
+    case 2: {
+        EffectSpec spec = {0x5E3, 0, 0, 1.0f, 0, 1, 0, 0, 0x101, 0};
+        spec.unk4 = *(const s16*)(msg + 4);
+        EffectCCr* effect = new (4) EffectCCr(&spec, other);
+        if (effect && !effect->mAlive) {
+            delete effect;
+        }
+        break;
+    }
+    }
+    ActionParam hit = {4, 0};
+    hit.b = msg[2];
+    target.Apply(c, (s16)(*(const s16*)(msg + 4) + length), &hit);
 }
 
 // A guard broken by the host.
@@ -3944,109 +4131,4 @@ extern "C" u8 fn_3_285B8(u8* level, u8 max, int delta) {
     }
     *level = value;
     return *level;
-}
-
-// Each union member in turn (the members' empty assignments make each a
-// field-by-field copy, as the implicit one would).
-#ifndef MODULE_ALONE // elsewhere in alone
-ActionTarget& ActionTarget::operator=(const ActionTarget& o) {
-    mKind = o.mKind;
-    mId = o.mId;
-    mFlags = o.mFlags;
-    unk7 = o.unk7;
-    mMove = o.mMove;
-    unkA = o.unkA;
-    unkB = o.unkB;
-    unkC = o.unkC;
-    unkD = o.unkD;
-    unkE = o.unkE;
-    unkF = o.unkF;
-    unkG = o.unkG;
-    unkH = o.unkH;
-    unkI = o.unkI;
-    unkJ = o.unkJ;
-    unkK = o.unkK;
-    unkL = o.unkL;
-    unkM = o.unkM;
-    unkN = o.unkN;
-    unkO = o.unkO;
-    unkP = o.unkP;
-    unkQ = o.unkQ;
-    unkR = o.unkR;
-    unkS = o.unkS;
-    unkT = o.unkT;
-    mFace = o.mFace;
-    mClones = o.mClones;
-    unkU = o.unkU;
-    return *this;
-}
-#endif
-
-// A hit effect between two creatures (fn_3_973A0's class, placeholder).
-class EffectCCrHit : public EffectCCr {
-public:
-    EffectCCrHit(const EffectSpec* spec, CCreature* from, CCreature* to, const Vec3* scale);
-    u8 unk30[0x48];
-};
-extern "C" int fn_3_9769C(CCreature* from, CCreature* to); // the hit's travel time (placeholder)
-
-// A hit of a kind (2-6): the attacker's effect and motion, the flying
-// effect, then the target's damage when it lands.
-extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
-    int motions[5] = {0xB0, 0xB1, 0xB2, 0xB3, 0xB4};
-    u8 kind = msg[2];
-    ActionTarget target;
-    int motion = motions[kind - 2];
-    ActionTargetReader reader((void*)(msg + 0xC), *(const u32*)(msg + 8));
-    reader.Next(&target);
-    EffectParam param(0x63, 0x21);
-    param.unk4 = *(const s16*)(msg + 4);
-    param.unk8 = motion;
-    c->StartEffect(&param);
-    s16 length = MotionLength(motion, *(int*)((u8*)c->mModel + 0xBC44));
-    CCreature* other = FindCreature(target.mId);
-    switch (kind) {
-    case 3:
-    case 4:
-    case 6: {
-        Vec3 scale(1.0f, 1.0f, 1.0f);
-        EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 1, 0};
-        spec.unk4 = *(const s16*)(msg + 4);
-        spec.mVariant = 4;
-        EffectPtr<EffectCCrHit> effect;
-        effect.mEffect = new (4) EffectCCrHit(&spec, c, other, &scale);
-        if (effect.mEffect && !effect.mEffect->mAlive) {
-            delete effect.mEffect;
-            effect.mEffect = 0;
-        }
-        length = fn_3_9769C(c, other) + 5;
-        break;
-    }
-    case 5: {
-        Vec3 scale(1.0f, 1.0f, 1.0f);
-        EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 1, 0};
-        spec.unk4 = *(const s16*)(msg + 4);
-        spec.mVariant = 8;
-        EffectPtr<EffectCCrHit> effect;
-        effect.mEffect = new (4) EffectCCrHit(&spec, c, other, &scale);
-        if (effect.mEffect && !effect.mEffect->mAlive) {
-            delete effect.mEffect;
-            effect.mEffect = 0;
-        }
-        length = fn_3_9769C(c, other) + 5;
-        break;
-    }
-    case 2: {
-        EffectSpec spec = {0x5E3, 0, 0, 1.0f, 0, 1, 0, 0, 0x101, 0};
-        spec.unk4 = *(const s16*)(msg + 4);
-        EffectCCr* effect = new (4) EffectCCr(&spec, other);
-        if (effect && !effect->mAlive) {
-            delete effect;
-        }
-        break;
-    }
-    }
-    ActionParam hit = {4, 0};
-    hit.b = msg[2];
-    target.Apply(c, (s16)(*(const s16*)(msg + 4) + length), &hit);
 }
