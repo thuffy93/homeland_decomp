@@ -45,6 +45,7 @@ public:
     ~List10C();
     int UseA();
     int UseB();
+    int Tick();
     void SetNext(List10C* next);
 
     /* 0x00 */ int mCount;
@@ -175,8 +176,13 @@ extern "C" void* fn_80019178(CellArray* array, int index); // CellArray::Get
 void Host106D88(void* p);
 extern void* gScriptManager;
 
+u8 ListHasPlayer(List10C* list);
+SCreature* ToAccountPlayer(SCreature* c);
+
 class SZone {
 public:
+    void LeaveHero(SCreature* c);
+    void RemoveCreature(SCreature* c);
     void SetFlag538();
     void Touch();
     s16 Update1017BC();
@@ -205,7 +211,8 @@ public:
     SLOT(FC) SLOT(100) SLOT(104) SLOT(108) SLOT(10C) SLOT(110) SLOT(114) SLOT(118) SLOT(11C)
     SLOT(120) SLOT(124) SLOT(128) SLOT(12C) SLOT(130) SLOT(134) SLOT(138) SLOT(13C) SLOT(140)
     SLOT(144) SLOT(148) SLOT(14C) SLOT(150) SLOT(154) SLOT(158)
-    virtual void JoinList(List10C* list); // slot 0x15C
+    virtual void JoinList(List10C* list);  // slot 0x15C
+    virtual void LeaveList(List10C* list); // slot 0x160
 };
 #undef SLOT
 
@@ -371,6 +378,7 @@ class SZoneCollectInfoArray : public CellArray {
 public:
     virtual ~SZoneCollectInfoArray();
     void Setup();
+    u8 HasMap(s16 map);
     u8 AnyBusy();
 
     CollectList mList;
@@ -963,4 +971,76 @@ void CommitMove(SZoneCollectInfo* move) {
     if (move->mCount == 0) {
         GameCallB(move);
     }
+}
+
+static inline void SendListGone(int n, u16* ids) {
+    if (BeginHostMsg(0x2CC)) {
+        HostWriteSize(n);
+        HostWriteData(ids, n * 2);
+        EndHostMsg();
+    }
+}
+
+// State 1: when its timer runs out, the list's objects leave their zone
+// (the players are told); account players of a kind-3 list are dropped.
+void ListState1(List10C* list) {
+    if (list->Tick() > 0) {
+        return;
+    }
+    SCreature* c;
+    SZone* zone = (SZone*)list->UseA();
+    if (zone != 0) {
+        ListIter10C it = ListIter10C(list);
+        for (; !it.IsDone(); it.Next()) {
+            c = it.mCur->mObject;
+            c->LeaveList(list);
+            zone->LeaveHero(c);
+            zone->RemoveCreature(c);
+        }
+        WorldObject* objects[PLAYER_MAX + 2];
+        u16 ids[PLAYER_MAX];
+        ListObjects(list, objects);
+        HostAddressPlayers((SPlayer**)objects, list->mCount);
+        if (BeginHostMsg(0x2C6)) {
+            EndHostMsg();
+        }
+        ListObjectIds(list, ids);
+        zone->Touch();
+        SendListGone(list->mCount, ids);
+    }
+    if (list->m18 == 3) {
+        ListIter10C it2 = ListIter10C(list);
+        for (; !it2.IsDone(); it2.Next()) {
+            SCreature* p = ToAccountPlayer(it2.mCur->mObject);
+            SBC_C0668(p);
+            delete p;
+        }
+        list->SetNext((List10C*)10);
+    } else {
+        list->SetNext((List10C*)2);
+    }
+}
+
+// State 2: waits while a move into the list's map is pending or another
+// list of the same object runs.
+void ListState2(List10C* list) {
+    if (sMoves.HasMap(list->m2C)) {
+        return;
+    }
+    if (lbl_804D6DA4 == 0 && ListHasPlayer(list) && sListPool.CountUsed() >= 2) {
+        return;
+    }
+    if (list->m1C != 0) {
+        PoolIter12 it;
+        PoolIter12 begin;
+        SBC_10C27C((int*)&begin, (int)&sListPool);
+        it = begin;
+        for (; !it.IsEnd(); it.Next()) {
+            List10C* other = (List10C*)it.Get();
+            if (other != list && other->m2C != list->m2C && other->mB == list->mB) {
+                return;
+            }
+        }
+    }
+    list->SetNext((List10C*)3);
 }

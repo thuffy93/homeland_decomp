@@ -249,6 +249,7 @@
 000BF5F8	000310D4	int	void*,int,int,u32,u16,f32
 000BFB4C	00031628	u8	void*,u32*
 000C0148	00031C3C	int	int,int,u16,int,int
+000C0668	0003247C	void	void*
 000C09BC	00032858	int	int,int
 000C0AAC	00032948	int	int,int,int
 000C0B08	000329A4	int	int,int

@@ -612,6 +612,8 @@ u8 fn_4_31628(void*, u32*);
 #define SBC_BFB4C fn_4_31628
 int fn_4_31C3C(int, int, u16, int, int);
 #define SBC_C0148 fn_4_31C3C
+void fn_4_3247C(void*);
+#define SBC_C0668 fn_4_3247C
 int fn_4_32858(int, int);
 #define SBC_C09BC fn_4_32858
 int fn_4_32948(int, int, int);
@@ -3787,6 +3789,8 @@ u8 fn_2_BFB4C(void*, u32*);
 #define SBC_BFB4C fn_2_BFB4C
 int fn_2_C0148(int, int, u16, int, int);
 #define SBC_C0148 fn_2_C0148
+void fn_2_C0668(void*);
+#define SBC_C0668 fn_2_C0668
 int fn_2_C09BC(int, int);
 #define SBC_C09BC fn_2_C09BC
 int fn_2_C0AAC(int, int, int);
