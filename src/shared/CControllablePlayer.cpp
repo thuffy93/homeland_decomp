@@ -1985,6 +1985,9 @@ extern "C" CControllablePlayer* fn_3_1EFB0(CCreature* creature) {
     return (CControllablePlayer*)creature;
 }
 
+// An empty function the original has here (unreferenced).
+void CControllablePlayerUnused() {}
+
 void CControllablePlayer::BindMenuItemEscape::Draw(const MenuPoint& pos, MenuFrame* frame) {
     fn_8002DF28(pos.x, pos.y, 0, mLabel);
 }
