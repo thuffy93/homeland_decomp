@@ -214,7 +214,8 @@ extern "C" void fn_3_553C4(TechniqueTargeting* t, CCreature* actor, const int* t
     t->mSpin = 0.0f;
     t->mRingRadius = 0.0f;
     t->mBlink = 0;
-    Color color = fn_3_56BF0(t);
+    Color color;
+    *(u32*)&color = *(const u32*)&fn_3_56BF0(t); // a word copy, as the original
     for (u32 i = 0; i < 40; i++) {
         ModelSkeleton* m = fn_80036FB8(0x69C, t->mMarkerBuffers[i], 0x400, 4);
         if (!m) {
@@ -598,7 +599,8 @@ extern "C" void fn_3_568D0(TechniqueTargeting* t) {
     for (u32 i = 0; i < 40; i++) {
         Root(t->mMarkers[i])->mVisible = 0;
     }
-    Color color = fn_3_56BF0(t);
+    Color color;
+    *(u32*)&color = *(const u32*)&fn_3_56BF0(t); // a word copy, as the original
     t->mRingRadius = radius;
     for (u32 i = 0; i < 40; i++) {
         ModelSkeleton* m = t->mMarkers[i];

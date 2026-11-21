@@ -235,8 +235,15 @@ void MenuFrameJintoriStatus::Draw() {
 // A row: the group's colour band, its name, its points and its icon (or
 // an empty row).
 extern "C" void fn_3_62424(MenuFrameJintoriStatus* f, int row, const MenuPoint* at) {
-    Color groups[5] = {Color(0xE8, 0xAC, 0x93, 0xFF), Color(0xE8, 0xE8, 0x66, 0xFF), Color(0x9F, 0xE8, 0x9F, 0xFF),
-                       Color(0xAC, 0xBC, 0xAC, 0xFF), Color(0xFF, 0xFF, 0xFF, 0xFF)};
+    // The original copies each colour into the array as a word.
+#define WORD_COLOR(dst, r, g, b, a) (*(u32*)&(dst) = *(const u32*)&Color(r, g, b, a))
+    Color groups[5];
+    WORD_COLOR(groups[0], 0xE8, 0xAC, 0x93, 0xFF);
+    WORD_COLOR(groups[1], 0xE8, 0xE8, 0x66, 0xFF);
+    WORD_COLOR(groups[2], 0x9F, 0xE8, 0x9F, 0xFF);
+    WORD_COLOR(groups[3], 0xAC, 0xBC, 0xAC, 0xFF);
+    WORD_COLOR(groups[4], 0xFF, 0xFF, 0xFF, 0xFF);
+#undef WORD_COLOR
     TexRect icons[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
     TexRect none = lbl_800F4778;
     MenuPoint p = *at;

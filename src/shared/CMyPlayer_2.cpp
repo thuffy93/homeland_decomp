@@ -2427,15 +2427,19 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
     }
     fn_3_9D758();
     if (lbl_804605AC[2].mType != 6) {
-        Color cur = *fn_80030D2C(2);
+        // Copy-constructed colours are copied as words in the original.
+        Color cur;
+        *(u32*)&cur = *(const u32*)fn_80030D2C(2);
         if (p->mActive49) {
-            Color to = Color(0, 0, 0, 0xA0);
+            Color to;
+            *(u32*)&to = *(const u32*)&Color(0, 0, 0, 0xA0);
             if (!SameColor(to, cur)) {
                 lbl_804605AC[2].mGroup = 1;
                 fn_80031090(2, &to, 10);
             }
         } else {
-            Color to = Color(0, 0, 0, 0);
+            Color to;
+            *(u32*)&to = *(const u32*)&Color(0, 0, 0, 0);
             if (!SameColor(to, cur)) {
                 lbl_804605AC[2].mGroup = 1;
                 fn_80031090(2, &to, 10);
