@@ -277,6 +277,7 @@ public:
     virtual void Enter(CControllablePlayer* owner);
     virtual void Exit(CControllablePlayer* owner);
     virtual int GetId();
+    s16 mTimer;
 };
 class StateCCPMenuJintoriStatus : public ActionStateCCP {
 public:
@@ -972,6 +973,14 @@ void ChangeState(CControllablePlayer* owner, ActionStateCCP* state) {
     }
 }
 
+template <>
+void TState<CControllablePlayer>::Enter(CControllablePlayer* owner) {
+}
+
+template <>
+void TState<CControllablePlayer>::Exit(CControllablePlayer* owner) {
+}
+
 void CControllablePlayer::SetInputMode(u8 mode) {
     mPad.mPort = mode;
     *(int*)&mPad.unk1[3] = 0;
@@ -987,6 +996,10 @@ void CControllablePlayer::VDC() {
     }
     CPlayer::VDC();
     UpdateModel();
+}
+
+template <>
+void TState<CControllablePlayer>::Update(CControllablePlayer* owner) {
 }
 
 // Struggles against the binders (message 0x146).
@@ -1914,7 +1927,7 @@ extern "C" void fn_3_1EDB8(CControllablePlayer* player) {
 }
 
 extern "C" {
-int fn_3_1EEE8(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label);
+bool fn_3_1EEE8(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label);
 int fn_3_1EF14(CControllablePlayer* user, MenuScrollVariable* menu);
 int fn_3_1EFA8(void* user, MenuScrollVariable* menu);
 }
@@ -1941,7 +1954,7 @@ extern "C" void fn_3_1EDF4(CControllablePlayer* player) {
 }
 
 // Whether the player's level allows the entry.
-extern "C" int fn_3_1EEE8(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label) {
+extern "C" bool fn_3_1EEE8(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label) {
     return user->mExp >= lbl_3_data_5090[index];
 }
 
