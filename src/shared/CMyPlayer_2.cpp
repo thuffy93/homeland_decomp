@@ -2051,12 +2051,16 @@ extern "C" int fn_3_2FAFC(CMyPlayer* p, int choice) {
 }
 
 extern "C" int fn_3_2FB88(MenuMoney* menu, CMyPlayer* p) {
-    SendShopReply(p->mId, menu->mAmount);
+    int amount = menu->mAmount;
+    u16 id = p->mId;
+    SendShopReply(id, amount);
     return 1;
 }
 
 extern "C" int fn_3_2FBE4(Menu* menu, CMyPlayer* p) {
-    SendShopReply(p->mId, *(int*)((u8*)menu + 0x10));
+    int amount = *(int*)((u8*)menu + 0x10);
+    u16 id = p->mId;
+    SendShopReply(id, amount);
     return 1;
 }
 
@@ -2078,7 +2082,9 @@ extern "C" int fn_3_2FC40(CMyPlayer* p, int choice) {
 }
 
 extern "C" int fn_3_2FCCC(MenuMoney* menu, CMyPlayer* p) {
-    SendShopReply(p->mId, menu->mAmount);
+    int amount = menu->mAmount;
+    u16 id = p->mId;
+    SendShopReply(id, amount);
     return 1;
 }
 
