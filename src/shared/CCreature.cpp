@@ -1075,12 +1075,12 @@ extern "C" void fn_3_21004(CCreature* c) {
 }
 
 // Whether the facing is within the allowed arc.
-extern "C" u8 fn_3_2114C(CCreature* c) {
+extern "C" bool fn_3_2114C(CCreature* c) {
     fn_3_2360C(c);
     if (31.415928f != PF(c, f32, 0x2EC)) {
         Angle a;
         a.value = c->mFacing;
-        return (int)(a.Clamp(PF(c, f32, 0x2EC), PF(c, f32, 0x2F0)) == 0);
+        return !a.Clamp(PF(c, f32, 0x2EC), PF(c, f32, 0x2F0));
     }
     return 1;
 }

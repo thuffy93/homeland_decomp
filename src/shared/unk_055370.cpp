@@ -565,7 +565,7 @@ extern "C" u8 fn_3_55D5C(TechniqueTargeting* t) {
 }
 
 // Whether a creature is within the aim (or too near to miss).
-extern "C" u8 fn_3_55DAC(TechniqueTargeting* t, CCreature* c, const Angle* aim) {
+extern "C" bool fn_3_55DAC(TechniqueTargeting* t, CCreature* c, const Angle* aim) {
     f32 radius = c->mRadius;
     f32 d = CreatureDistance(t->mActor, c);
     if (0.0f == d || radius > d) {
