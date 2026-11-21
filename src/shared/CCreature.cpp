@@ -1190,17 +1190,6 @@ void CCreature::SetForm(int form) {
 extern "C" s8 lbl_3_bss_5B78C; // (placeholder)
 
 // In areas 0x6B-0x6D and 0x80-0x81.
-static inline u8 InCostumeArea(CCreature* c) {
-    int area = *(int*)((u8*)c->GetCamera() + 0x104);
-    if (area >= 0x80) {
-        if (area < 0x82) {
-            return 1;
-        }
-    } else if (area < 0x6E && area >= 0x6B) {
-        return 1;
-    }
-    return 0;
-}
 
 // A costume on (0x251, or 0x249 in some areas) or off.
 void CCreature::SetCostume(int on) {
@@ -1208,8 +1197,16 @@ void CCreature::SetCostume(int on) {
     if ((u8)on) {
         model = 0x251;
     }
-    if (lbl_3_bss_5B78C && InCostumeArea(this)) {
-        model = 0x249;
+    if (lbl_3_bss_5B78C) {
+        switch (*(int*)((u8*)GetCamera() + 0x104)) {
+        case 0x6B:
+        case 0x6C:
+        case 0x6D:
+        case 0x80:
+        case 0x81:
+            model = 0x249;
+            break;
+        }
     }
     VBC();
     InitModel(model, 2);
@@ -1223,7 +1220,12 @@ extern "C" u8 fn_3_21618(CCreature* c) {
     if (((u8*)c->GetStatus())[0xB] != 0x10) {
         return 0;
     }
-    if (InCostumeArea(c)) {
+    switch (*(int*)((u8*)c->GetCamera() + 0x104)) {
+    case 0x6B:
+    case 0x6C:
+    case 0x6D:
+    case 0x80:
+    case 0x81:
         return 1;
     }
     return 0;
@@ -2128,11 +2130,11 @@ extern "C" int fn_3_23390(CCreature* c, CCreature* target, u8 quiet) {
     return 1;
 }
 
-extern "C" u8 fn_3_871F0(Camera* camera, const Vec2* pos, int a); // out of view (placeholder)
+extern "C" u8 fn_3_871F0(CCreature* c, Camera* camera, const Vec2* pos, int a); // out of view (placeholder)
 
 u8 CCreature::VCC() {
     u8 far = 0;
-    if (fn_3_871F0(&gCamera, &mPos, 0)) {
+    if (fn_3_871F0(this, &gCamera, &mPos, 0)) {
         far = 2;
     }
     return far;
@@ -3311,6 +3313,7 @@ public:
 class MotionStateCCAttack : public MotionStateCCAction {
 public:
     MotionStateCCAttack(const ActionTargetList* targets, int mode, const void* message);
+    u8 unk3F0[4];
 };
 
 // Attacks the one target in the message.
