@@ -877,8 +877,8 @@ int AskTeamMembers(Request* r, int team, int b, int c) {
 // Server-only requests (the account-player API calls them).
 class SCreature;
 void* ToAccountPlayer(SCreature* c);
+void ShowChase(u8 send, SPlayer* to); // unk_09E528
 extern "C" {
-void fn_4_A07DC(int a, SPlayer* player);
 void fn_4_9D28C(void* list, void* account);
 }
 extern u8 lbl_4_bss_61884[];
@@ -889,7 +889,7 @@ int ServerAskDCE9C(Request* r) {
     if (BeginRequest(r) != 0) {
         return 0;
     }
-    fn_4_A07DC(1, r->mPlayer);
+    ShowChase(1, r->mPlayer);
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)NilDone);
     return 0;
 }

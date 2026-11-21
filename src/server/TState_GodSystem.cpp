@@ -49,7 +49,6 @@ GodStateHandler gActingList;
 extern "C" {
 int fn_80015538(int a);
 void fn_8000C980(void* a, int b);
-void fn_4_A0E84(void);
 void fn_4_9D40C(void* a);
 u8 fn_4_6D3A8(int a);
 void fn_4_6D424(void);
@@ -78,7 +77,7 @@ void fn_4_97724(GodCreature* c);
 void fn_4_97718(GodCreature* c);
 void fn_4_97764(GodCreature* c);
 void fn_4_99830(GodState* s);
-void fn_4_99890(GodState* s, const void* a);
+void fn_4_99890(GodState* s, const char* text); // shows a message
 void fn_4_99498(GodState* s);
 void fn_4_994E4(GodState* s);
 void fn_4_99530(GodState* s);
@@ -93,6 +92,7 @@ void fn_4_96490(GodStateHandler* h, mpsStream* s);
 void fn_4_964F0(GodStateHandler* h, mpsStream* s);
 }
 void HostAddressAll();
+void CloseWhisper(); // unk_09E528
 int HostSay(const char* text, bool a, int b);
 void HostA0390(int a);
 void StartSave(void (*done)(int result));
@@ -108,8 +108,8 @@ extern const char* lbl_804D96A8;
 extern u8 gNetObjects[];
 extern const int lbl_4_rodata_266A0[]; // each map's world (0x4D: none)
 extern const char lbl_4_rodata_2632C[];
-extern const u8 lbl_4_rodata_2636C[];
-extern const u8 lbl_4_rodata_26370[];
+extern const char* const lbl_4_rodata_2636C; // (unk_094DC4's texts)
+extern const char* const lbl_4_rodata_26370;
 extern CellArray sZones;
 
 void fn_4_956A4(GodStateHandler* h) {
@@ -148,7 +148,7 @@ void GodStateHandler::Shutdown() {
         mState->Exit(mOwner);
     }
     mState = 0;
-    fn_4_A0E84();
+    CloseWhisper();
 }
 
 // A frame of the god system (a task).

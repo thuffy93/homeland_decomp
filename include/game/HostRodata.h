@@ -19,9 +19,13 @@
 // section anchor, which objdiff resolves to sRodataHead.
 #include "types.h"
 
+// HOSTRODATA_TABLE_ONLY: only sHostTable (a unit that defines the three
+// blocks itself, in another order or with others between them).
+#ifndef HOSTRODATA_TABLE_ONLY
 static const u32 sRodataHead[2] = {0, 0};
 static const u32 sRodataHead6[2] = {6, 0}; // its own object (SCreature::SetLevel takes its address)
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
+#endif
 
 // 386 words; the modules differ from word 109 on.
 #ifdef MODULE_SERVER

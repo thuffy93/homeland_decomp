@@ -113,7 +113,9 @@ public:
     void FadeOut(void (*done)(int a, int b, void* data));
 
     /* 0x04 */ Frame* mFrame;
-    /* 0x08 */ u8 unk8[0x1C - 8];
+    /* 0x08 */ u8 unk8[0x14 - 8];
+    /* 0x14 */ s16 m14;
+    /* 0x16 */ u8 unk16[0x1C - 0x16];
     /* 0x1C */ u8 mNext; // what Cancel leads to
     /* 0x1D */ u8 unk1D[0x28 - 0x1D];
 };
