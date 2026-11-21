@@ -2442,6 +2442,17 @@ void SCreature::SetFacingMotion(int motion, f32* angle, f32 speed) {
     }
 }
 
+// Faces a point (unless the facing is locked).
+static inline void FacePoint(SCreature* c, Vec2* to) {
+    if (c->mPos != *to) {
+        f32 angle;
+        fn_800087E0(&angle, &c->mPos, to);
+        if (!(c->mFlags23 & 0x10)) {
+            c->mFacing = angle;
+        }
+    }
+}
+
 void SCreature::Face(SCreature* target) {
     if (target) {
         Vec2* to = &target->mPos;
@@ -2543,6 +2554,45 @@ void SCreature::TurnToRegion(u16 region) {
     }
 }
 
+// Steps aside to a free spot near it (a region it may not stand in).
+void SCreature::TurnTo(u16 region) {
+    SpotSearch search;
+    SpotFlag flag;
+    Vec2 spot;
+    search.mZone = mZone;
+    search.mPos = mPos;
+    search.mDistance = 4.0f;
+    search.mAngle = 0.0f;
+    search.mSpread = 4.0f;
+    search.mStep = 0.17453294f;
+    search.mTries = 2;
+    search.m20 = 0x12;
+    search.m24 = 3;
+    search.m28 = 0xFFFF;
+    search.m2A = region;
+    flag.mFresh = 1;
+    if (FindSpot(this, &search, &spot)) {
+        Halt(1, 0);
+        FacePoint(this, &spot);
+        mPos = spot;
+        mZone->Touch();
+        Angle facing = *(Angle*)&mFacing;
+        f32 x = mPos.x;
+        f32 y = mPos.y;
+        u16 id = mId;
+        if (BeginHostMsg(0x18C)) {
+            HostWriteU16(id);
+            HostWriteFloat(x);
+            HostWriteFloat(y);
+            HostWriteFloat(facing.value);
+            HostWriteFloat(2.0f);
+            HostWriteS8(1);
+            EndHostMsg();
+        }
+        SlideMoved(this);
+    }
+}
+
 void SCreature::SetHeadingTo(int a) {
     SetHeading(EntryPos(a), (int)&mFacing);
     m114 = a;
@@ -2583,17 +2633,6 @@ void SCreature::PlaceAt(const Vec2* pos, int a) {
     FindPlace(&found, (struct Camera*)mZone, pos, (struct PlaceObject*)this, 1);
     p = found;
     SetHeading(&p, a);
-}
-
-// Faces a point (unless the facing is locked).
-static inline void FacePoint(SCreature* c, Vec2* to) {
-    if (c->mPos != *to) {
-        f32 angle;
-        fn_800087E0(&angle, &c->mPos, to);
-        if (!(c->mFlags23 & 0x10)) {
-            c->mFacing = angle;
-        }
-    }
 }
 
 // Moves the creature to a point at once (placeholder name).
