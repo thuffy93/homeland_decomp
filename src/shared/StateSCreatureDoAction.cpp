@@ -33,7 +33,7 @@ void StateSCreatureDoAction::Update(SCreature* owner) {
         mWait -= owner->mZone->mFrames;
         if (mWait <= 0) {
             Start(owner);
-            if (owner->mActionStates.mCurrent == this && mPhase == 2) {
+            if (owner->mActionStates.Cur() == this && mPhase == 2) {
                 return;
             }
         }
@@ -118,7 +118,7 @@ void StateSCreatureDoAction::UpdateAct(SCreature* owner) {
                 }
             }
         }
-        if (owner->mActionStates.mCurrent != this) {
+        if (owner->mActionStates.Cur() != this) {
             return;
         }
         mPhase = 3;

@@ -309,7 +309,7 @@ void StateSCreatureEvent::Exit(SCreature* owner) {
         if (!mPartner) {
             HANG();
         }
-        if ((mPartner->mActionStates.mCurrent ? mPartner->mActionStates.mCurrent->GetId() : 0) == 2) {
+        if ((mPartner->mActionStates.Cur() ? mPartner->mActionStates.Cur()->GetId() : 0) == 2) {
             ClearScript();
             CreatureEvent(mPartner)->Remove(ToAccountPlayer(owner));
         }
@@ -543,7 +543,7 @@ void StateSCreatureEvent::Next(ScriptObj* obj, u8 flag) {
     if (obj != GetScript()) {
         HANG();
     }
-    if ((mOwner->mActionStates.mCurrent ? mOwner->mActionStates.mCurrent->GetId() : 0) != 2) {
+    if ((mOwner->mActionStates.Cur() ? mOwner->mActionStates.Cur()->GetId() : 0) != 2) {
         HANG();
     }
     mPlayer = 0;
@@ -565,7 +565,7 @@ void StateSCreatureEvent::Next(ScriptObj* obj, u8 flag) {
             mScriptTable = 0;
             continue;
         }
-        if ((e.mWho->mActionStates.mCurrent ? e.mWho->mActionStates.mCurrent->GetId() : 0) != 2) {
+        if ((e.mWho->mActionStates.Cur() ? e.mWho->mActionStates.Cur()->GetId() : 0) != 2) {
             ScriptObjStop(next);
             mScriptTable = 0;
             continue;

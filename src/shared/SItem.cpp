@@ -61,7 +61,7 @@ struct FilterListIter {
 };
 
 static inline int StateIdOf(SCreature* c) {
-    return c->mActionStates.mCurrent ? c->mActionStates.mCurrent->GetId() : 0;
+    return c->mActionStates.Cur() ? c->mActionStates.Cur()->GetId() : 0;
 }
 
 SItem::SItem(u8 kind, int id) : Item(id) {

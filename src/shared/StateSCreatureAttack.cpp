@@ -90,7 +90,7 @@ void StateSCreatureAttack::Act(SCreature* owner) {
         target->OnAttacked(owner, motion, &stun, result.mDamage);
         time = MaxS16(time, stun);
     }
-    if (owner->mActionStates.mCurrent != this) {
+    if (owner->mActionStates.Cur() != this) {
         return;
     }
     mTimer = time;

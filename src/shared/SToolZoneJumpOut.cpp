@@ -26,7 +26,7 @@ u8 SToolZoneJumpOut::Finish(SCreature* user, int arg) {
     SCreature* to = 0;
     if (mTarget != 0xFFFF) {
         to = user->mZone->Find(mTarget);
-        if (!to || (to->mActionStates.mCurrent ? to->mActionStates.mCurrent->GetId() : 0) == 2) {
+        if (!to || (to->mActionStates.Cur() ? to->mActionStates.Cur()->GetId() : 0) == 2) {
             return 0;
         }
     }

@@ -4,7 +4,7 @@
 #include "game/StateS.h"
 
 static inline int ActionStateId(SCreature* c) {
-    return c->mActionStates.mCurrent ? c->mActionStates.mCurrent->GetId() : 0;
+    return c->mActionStates.Cur() ? c->mActionStates.Cur()->GetId() : 0;
 }
 
 // Cancels what the target is doing (halt, a spell, a guard).
@@ -36,7 +36,7 @@ void STechniqueFeatCancel::Execute(SCreature* owner, s16* time) {
 
 void STechniqueFeatCancel::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
     mApplied = 1;
-    StateSCreatureDoAction* state = (StateSCreatureDoAction*)owner->mActionStates.mCurrent;
+    StateSCreatureDoAction* state = (StateSCreatureDoAction*)owner->mActionStates.Cur();
     state->mPhase = 0;
     state->mWait = VariantB(0x33, owner->unk2);
     PhenomenonDummy phenomenon;

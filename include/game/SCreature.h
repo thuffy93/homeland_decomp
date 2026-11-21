@@ -23,42 +23,57 @@ class AliveStateSCreature;
 
 // Runs one kind of a host creature's states (SCreature+0x244: action,
 // +0x258: life). New states are built in whichever of the two buffers the
-// current state is not using. The vtable pointer is at +0x10. Placeholder
-// names.
-template <class S>
-struct SStateMachine {
-    /* 0x00 */ S* mCurrent;
+// current state is not using. The vtable pointer is at +0x10. The SCreature
+// specialization of TStateHandlerExtBuf (StateCCP.h), with its own member
+// names. Placeholder field names.
+template <class T>
+class TStateHandlerExtBuf;
+template <>
+class TStateHandlerExtBuf<SCreature> {
+public:
+    TStateHandlerExtBuf() : mCurrent(0), mOwner(0) {}
+    ~TStateHandlerExtBuf() {}
+
+    /* 0x00 */ TState<SCreature>* mCurrent;
     /* 0x04 */ SCreature* mOwner;
     /* 0x08 */ u8* mBufA;
     /* 0x0C */ u8* mBufB;
     /* 0x10 */ // vtable
-    virtual S* Current(); // slot 0x08
-
-    // Exits the current state and enters s (SetAction, SetAliveState).
-    void Change(S* s) {
-        if (s && mCurrent == s) {
-            HANG();
-        }
-        if (mCurrent) {
-            mCurrent->Exit(mOwner);
-        }
-        mCurrent = s;
-        if (mCurrent) {
-            mCurrent->Enter(mOwner);
-        }
-    }
-
-    // The buffer not in use (size: at most the buffers' size).
-    u8* FreeBuffer(u32 size) {
-        if (size > (u32)(mBufB - mBufA)) {
-            HANG();
-        }
-        if (mCurrent != (S*)mBufA) {
-            return mBufA;
-        }
-        return mBufB;
-    }
+    virtual TState<SCreature>* Get() { return mCurrent; } // slot 0x08 (alone fn_2_B2910)
 };
+
+// The two handlers (no overrides; their own vtables and type names).
+#define SCREATURE_STATE_HANDLER(Name, S)                                   \
+    class Name : public TStateHandlerExtBuf<SCreature> {                   \
+    public:                                                                \
+        S* Cur() const { return (S*)mCurrent; }                            \
+        S* Current() { return (S*)Get(); }                                 \
+        /* Exits the current state and enters s (SetAction, SetAliveState). */ \
+        void Change(S* s) {                                                \
+            if (s && mCurrent == (TState<SCreature>*)s) {                                 \
+                HANG();                                                    \
+            }                                                              \
+            if (mCurrent) {                                                \
+                mCurrent->Exit(mOwner);                                    \
+            }                                                              \
+            mCurrent = (TState<SCreature>*)s;                                   \
+            if (mCurrent) {                                                \
+                mCurrent->Enter(mOwner);                                   \
+            }                                                              \
+        }                                                                  \
+        /* The buffer not in use (size: at most the buffers' size). */     \
+        u8* FreeBuffer(u32 size) {                                         \
+            if (size > (u32)(mBufB - mBufA)) {                             \
+                HANG();                                                    \
+            }                                                              \
+            if (mCurrent != (TState<SCreature>*)mBufA) {                   \
+                return mBufA;                                              \
+            }                                                              \
+            return mBufB;                                                  \
+        }                                                                  \
+    }
+SCREATURE_STATE_HANDLER(ActionStateSCreatureHandler, ActionStateSCreature);
+SCREATURE_STATE_HANDLER(AliveStateSCreatureHandler, AliveStateSCreature);
 
 // A host creature's life state (SCreature+0x258; AliveStateSCreature*.cpp).
 // Placeholder names.
@@ -67,7 +82,7 @@ public:
     // Built in the owner's free life-state buffer (unk_0DA074.cpp).
     static void* operator new(u32 size, SCreature* owner);
     // The current state, which must have the given ID.
-    static AliveStateSCreature* Expect(SStateMachine<AliveStateSCreature>* machine, int id);
+    static AliveStateSCreature* Expect(AliveStateSCreatureHandler* machine, int id);
 
     virtual int GetId(); // slot 0x14: 2 = HP zero, 3 = reviving (placeholder)
 };
@@ -76,6 +91,7 @@ public:
 // SCondition.cpp). Parameter indices 13-15 are STR, AGI and INT.
 // Placeholder names.
 struct SCondition {
+    SCondition(SCreature* owner); // fn_2_CB340
     int AddTemporary(int param, s16 time, int amount); // fn_2_CB82C: nonzero on failure
     void SetField(u8 kind, u8 a, u8 b);               // fn_2_CBE60
     int IsSealed(s16 kind);                           // fn_2_CBC3C (placeholder)
@@ -151,6 +167,7 @@ public:
     ScriptObj* CallScript(const char* name, int count, ScriptValue* args, int mode);
     void* FindObject(u16 id);              // fn_2_103FA8 (placeholder)
     SCreature* FindCreature(u16 id);       // fn_2_103F58 (placeholder)
+    void RemoveCreature(SCreature* c);    // fn_2_10324C: when it is destroyed (placeholder)
     void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
     u32 PlayerAverage();                   // fn_2_105758: the players' average of fn_2_A3E6C (placeholder)
     // Where a jump out of the zone leads (the zone script's answer).
@@ -356,6 +373,7 @@ public:
 // The creature's event link (SCreature+0x1C0; unk_0CA990.cpp; placeholder
 // names).
 struct SEventLink {
+    SEventLink(SCreature* owner); // fn_2_CA990
     void Start(ScriptObj* obj, SAccountPlayer* player, int a, u8 b, int c); // alone 0xCA9E4
     void Cancel();  // alone 0xCAA9C
     void Close();   // alone 0xCAE6C
@@ -387,6 +405,7 @@ struct SCreatureList {
 
 // Up to 30 creature IDs (SCreature+0x118). Placeholder names.
 struct SCreatureIdList {
+    SCreatureIdList() : mCount(0) {}
     int Find(u16 id) {
         for (int i = 0; i < mCount; i++) {
             if (id == mIds[i]) {
@@ -412,7 +431,73 @@ struct SCreatureIdList {
 // in this project, so Base() gives the CCreature view for those calls.
 // Host fields past the base are placeholders found by the Phenomenon/StateS
 // classes.
-class SCreature {
+// The "Creature" base (Creature_2.cpp), which this project names
+// CCreature's for the client. Only its constructor and its inline virtual
+// destructor (which puts back its vtable) are modelled here; the fields and
+// the vtable are declared in SCreature. Placeholder name.
+#ifdef MODULE_SERVER
+extern void* lbl_4_data_17180[];
+#define SCREATURE_BASE_VTABLE lbl_4_data_17180
+#else
+extern void* lbl_2_data_97D8[];
+#define SCREATURE_BASE_VTABLE lbl_2_data_97D8
+#endif
+struct SCreatureBase {
+    SCreatureBase(int type, int a); // fn_2_1D444
+    ~SCreatureBase() { *(void***)((u8*)this + 0x54) = SCREATURE_BASE_VTABLE; }
+};
+
+// The creature's script instance (SCreature+0x60; AmeCreature.cpp).
+struct AmeCreature {
+    AmeCreature(); // fn_2_11E9A8
+    u8 unk0[0x9C];
+};
+
+// An entry of the creature's memo (SCreature+0x424). Placeholder names.
+struct SCreatureMemo {
+    SCreatureMemo() {
+        mC = -1;
+        m4 = 0;
+    }
+    ~SCreatureMemo() {
+        m4 = 0;
+        m0 = 0;
+    }
+    /* 0x00 */ int m0;
+    /* 0x04 */ u8 m4;
+    /* 0x05 */ u8 unk5[0xC - 0x5];
+    /* 0x0C */ int mC;
+    /* 0x10 */ int m10;
+};
+
+extern "C" void* memset(void* dst, int c, unsigned long n);
+
+// SCreature+0x420 (placeholder names).
+struct SCreatureMemoArray {
+    SCreatureMemoArray() {
+        mCount = 0;
+        memset(mItems, 0, sizeof(mItems));
+    }
+    ~SCreatureMemoArray() {}
+    /* 0x00 */ int mCount;
+    /* 0x04 */ SCreatureMemo mItems[2];
+};
+struct SCreatureMemos : public SCreatureMemoArray {
+    SCreatureMemos() {
+        m34 = 0;
+        Reset();
+    }
+    ~SCreatureMemos() {}
+    void Reset() {
+        m30 = 0;
+        m34 = 0;
+    }
+    /* 0x2C */ int m2C;  // 4 (set by SCreature)
+    /* 0x30 */ u8* m30;  // SCreature+0x418 (set by SCreature)
+    /* 0x34 */ u8 m34;
+};
+
+class SCreature : public SCreatureBase {
 public:
     CCreature* Base() { return (CCreature*)this; }
 
@@ -467,6 +552,12 @@ public:
     int WouldReceive(SCreature* by, int technique, Phenomenon* p, int flag); // fn_2_B2438
     void AddExp(int exp);                     // fn_2_AF870
     // SCreature.cpp (placeholders).
+    SCreature(int type, int a);               // alone fn_2_A7E10
+    // unk_0C8F48.cpp: the state handlers' buffers (placeholders).
+    void InitActionStates();                  // fn_2_C9CFC
+    void InitAliveStates();                   // fn_2_C9DAC
+    void FreeActionStates();                  // fn_2_C9D5C
+    void FreeAliveStates();                   // fn_2_C9E0C
     static void* operator new(u32 size);      // from gNetObjects
     static void operator delete(void* p);
     void GainPower(s16 amount);               // checked 0-999, through SetPowerTo
@@ -594,7 +685,7 @@ public:
     // The creature's script object (+0x60; placeholder).
     void* ScriptSelf() { return (u8*)this + 0x60; }
 
-    int AliveStateId() { return mAliveStates.mCurrent ? mAliveStates.mCurrent->GetId() : 0; }
+    int AliveStateId() { return mAliveStates.Cur() ? mAliveStates.Cur()->GetId() : 0; }
 
     /* 0x000 */ u16 mId; // network object ID
     /* 0x002 */ u16 unk2;
@@ -611,7 +702,8 @@ public:
     /* 0x021 */ u8 unk21;
     /* 0x022 */ u8 mFlags22; // 0x80: cannot be revived (placeholder)
     /* 0x023 */ u8 mFlags23; // 0x10: facing locked
-    /* 0x024 */ u8 unk24[4];
+    /* 0x024 */ s16 m24;
+    /* 0x026 */ u8 unk26[2];
     /* 0x028 */ Vec2 mPos;
     /* 0x030 */ f32 m30; // sent with message 0x199 (placeholder)
     /* 0x034 */ s16 mArea; // the field area under it (placeholder)
@@ -719,7 +811,7 @@ public:
     // is the same in alone and the server. SCreature is 0x47C bytes; the
     // subclasses' fields start there.
     /* 0x058 */ u8 unk58[0x60 - 0x58];
-    /* 0x060 */ u8 mScriptObj[0xFC - 0x60]; // the script instance (ScriptSelf; built by fn_2_11E9A8)
+    /* 0x060 */ AmeCreature mScriptObj; // the script instance (ScriptSelf)
     /* 0x0FC */ Vec2 mLastPos; // placeholder
     /* 0x104 */ Vec2 mMark; // SetMark/GetMark (placeholder)
     /* 0x10C */ s16 mMarkTime; // 300 when set (placeholder)
@@ -743,8 +835,8 @@ public:
     /* 0x16B */ u8 unk16B;
     /* 0x16C */ SCondition mParams; // built by fn_2_CB340(this+0x16C, owner)
     /* 0x1C0 */ SEventLink mEventLink; // built by fn_2_CA990(this+0x1C0, owner)
-    /* 0x244 */ SStateMachine<ActionStateSCreature> mActionStates;
-    /* 0x258 */ SStateMachine<AliveStateSCreature> mAliveStates;
+    /* 0x244 */ ActionStateSCreatureHandler mActionStates;
+    /* 0x258 */ AliveStateSCreatureHandler mAliveStates;
     /* 0x26C */ MoveAlgorithm* mMove; // (a TState2 machine: +0x270 owner)
     /* 0x270 */ SCreature* mMoveOwner;
     /* 0x274 */ u8 mMoveBufA[0x60]; // MoveAlgorithm::operator new uses the free one
@@ -760,12 +852,7 @@ public:
     /* 0x3FA */ u8 unk3FA[2];
     /* 0x3FC */ u32 m3FC[7]; // slot timers: frame counts (SetSlot, SlotElapsed)
     /* 0x418 */ u8 m418[8];
-    /* 0x420 */ int m420;
-    /* 0x424 */ u8 m424[2][0x14]; // two 0x14-byte entries (ctor fn_2_A8130, dtor fn_2_A80E8)
-    /* 0x44C */ int m44C;   // 4 at first
-    /* 0x450 */ u8* m450;   // this+0x418 at first
-    /* 0x454 */ u8 m454;
-    /* 0x455 */ u8 unk455[3];
+    /* 0x420 */ SCreatureMemos mMemos;
     /* 0x458 */ s16 mNoWarp; // > 0: cannot warp (placeholder)
     /* 0x45A */ s16 m45A;
     /* 0x45C */ void (*mNoWarpDone)(SCreature*); // SetNoWarp

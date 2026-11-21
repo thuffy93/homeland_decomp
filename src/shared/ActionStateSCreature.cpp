@@ -6,7 +6,7 @@ void* ActionStateSCreature::operator new(u32 size, SCreature* owner) {
     return owner->mActionStates.FreeBuffer(size);
 }
 
-ActionStateSCreature* ActionStateSCreature::Expect(SStateMachine<ActionStateSCreature>* machine, int id) {
+ActionStateSCreature* ActionStateSCreature::Expect(ActionStateSCreatureHandler* machine, int id) {
     ActionStateSCreature* state = machine->Current();
     if (!state || id != state->GetId()) {
         HANG();

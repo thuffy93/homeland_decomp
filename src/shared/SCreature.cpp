@@ -55,6 +55,78 @@ extern "C" void* memcpy(void* dst, const void* src, u32 n);
 #define CREATURE_POOL_FIRST 0x12
 #endif
 
+void* FindScriptClass(void* table, const char* name);
+void ScriptInit(void* self, void* cls, SCreature* owner); // alone 0x11EA1C (placeholder)
+extern void* gScriptClasses;
+struct ScriptObject;
+void ScriptCall11E770(ScriptObject* obj);
+extern "C" u16 fn_800197F8(void* array, void* p); // the net ID of an object (main.dol)
+
+// Not moving (MoveAlgorithmNull.cpp).
+class MoveAlgorithmNull : public MoveAlgorithm {
+public:
+    MoveAlgorithmNull(SCreature* owner) : MoveAlgorithm(owner) {}
+    virtual void Enter();
+    virtual void Update();
+    virtual int V14();
+};
+
+SCreature::SCreature(int type, int a) : SCreatureBase(type, a), mParams(this), mEventLink(this) {
+    mId = fn_800197F8(&gNetObjects, this);
+    mActionPending = 0;
+    mZone = 0;
+    mActing = 0;
+    m165 = 0;
+    m169 = 0;
+    m168 = 1;
+    m16A = 0;
+    mState40 = 0;
+    mMarkTime = 0;
+    m15C = 0;
+    m15E = 0;
+    mNoWarp = 0;
+    m45A = 0;
+    mNoWarpDone = 0;
+    m161 = -1;
+    m162 = 0;
+    m114 = -1;
+    mPhenomenonBy = 0;
+    mPhenomenon = 0;
+    ClearB101C();
+    ClearB1058();
+    mMoveOwner = this;
+    mMove = 0;
+    ChangeMove(new (this) MoveAlgorithmNull(this));
+    for (u8 i = 0; i < 2; i++) {
+        m158[i] = 0xFFFF;
+    }
+    InitActionStates();
+    InitAliveStates();
+    void* cls = FindScriptClass(&gScriptClasses, "Creature");
+    ScriptInit(ScriptSelf(), cls, this);
+    m24 = 0;
+    m160 = 0x3F;
+    for (int j = 0; j < 7; j++) {
+        m3FC[j] = 0;
+    }
+    mMemos.m30 = m418;
+    mMemos.m2C = 4;
+    ResetTrail();
+    ClearZoneJump();
+    ClearM474();
+    ClearM478();
+}
+
+SCreature::~SCreature() {
+    FreeActionStates();
+    FreeAliveStates();
+    if (mZone) {
+        mZone->RemoveCreature(this);
+    }
+    ScriptCall11E770((ScriptObject*)&mScriptObj);
+    SetMove(0);
+}
+
 void* SCreature::operator new(u32 size) {
     return gNetObjects.AllocFrom(size, CREATURE_POOL_FIRST);
 }
@@ -248,7 +320,7 @@ void SCreature::ClearM478() {
 }
 
 void SCreature::CancelEvent() {
-    if ((mActionStates.mCurrent ? mActionStates.mCurrent->GetId() : 0) == 2) {
+    if ((mActionStates.Cur() ? mActionStates.Cur()->GetId() : 0) == 2) {
         CreatureEvent(this)->Cancel();
     }
 }
@@ -410,7 +482,7 @@ SItem* PlayerEquipped(SAccountPlayer* player, int i) {
 }
 
 void SCreature::EscapeIfFleeing() {
-    if ((mActionStates.mCurrent ? mActionStates.mCurrent->GetId() : 0) == 3) {
+    if ((mActionStates.Cur() ? mActionStates.Cur()->GetId() : 0) == 3) {
         Escape();
     }
 }
@@ -624,7 +696,7 @@ void SCreature::ClearSub1C0() {
 void SCreature::PlayerName(char* out) {
 #ifdef MODULE_SERVER
     SAccountPlayer* player;
-    if ((mActionStates.mCurrent ? mActionStates.mCurrent->GetId() : 0) == 2 &&
+    if ((mActionStates.Cur() ? mActionStates.Cur()->GetId() : 0) == 2 &&
         (player = CreatureEvent(this)->Player()) != 0) {
         strcpy(out, player->GetName());
     } else {
@@ -685,9 +757,6 @@ public:
     ScriptValue CallMember(ScriptInstance* self, const char* name, int argc, ScriptValue* args);
 };
 int ScriptRawOf(void* p);
-void* FindScriptClass(void* table, const char* name);
-void ScriptInit(void* self, void* cls, SCreature* owner); // alone 0x11EA1C (placeholder)
-extern void* gScriptClasses;
 struct ClientRecord;
 extern ClientRecord* gCurClient;
 int GetModeFrameCount();
@@ -700,7 +769,7 @@ struct CreatureMsg {
 };
 
 static inline int ActionId(SCreature* c) {
-    return c->mActionStates.mCurrent ? c->mActionStates.mCurrent->GetId() : 0;
+    return c->mActionStates.Cur() ? c->mActionStates.Cur()->GetId() : 0;
 }
 
 static const s16 sSlotTime[8] = {150, 0, 60, 60, 60, 60, 0, 0};
@@ -1071,7 +1140,7 @@ void SCreature::SetHp(s16 hp) {
 
 int SCreature::Heal(s16 amount, SCreature* by, s16 power) {
     if (mHp <= 0) {
-        if (AliveStateId() == 2 && ((AliveStateSCreatureHPZero*)mAliveStates.mCurrent)->mPhase == 1) {
+        if (AliveStateId() == 2 && ((AliveStateSCreatureHPZero*)mAliveStates.Cur())->mPhase == 1) {
             SetAliveState(new (this) AliveStateSCreatureAlive());
         } else {
             return 0;
@@ -1082,7 +1151,7 @@ int SCreature::Heal(s16 amount, SCreature* by, s16 power) {
 
 int SCreature::RestoreHp(SCreature* by, s16 power) {
     if (mHp <= 0) {
-        if (AliveStateId() == 2 && ((AliveStateSCreatureHPZero*)mAliveStates.mCurrent)->mPhase == 1) {
+        if (AliveStateId() == 2 && ((AliveStateSCreatureHPZero*)mAliveStates.Cur())->mPhase == 1) {
             SetAliveState(new (this) AliveStateSCreatureAlive());
         } else {
             return 0;
@@ -1453,7 +1522,7 @@ u8 SCreature::GiveGiftTo(SCreature* to) {
     if (ActionId(this) != 3) {
         return 0;
     }
-    return ((StateSCreatureShowGift*)mActionStates.mCurrent)->Give(this, to) != 0;
+    return ((StateSCreatureShowGift*)mActionStates.Cur())->Give(this, to) != 0;
 }
 
 // Takes back a gift on offer (placeholder).
@@ -1739,7 +1808,7 @@ void SCreature::OnTechniqueTarget(SCreature* target) {
     if (mTargeted.Find(id) < 0 && mTargeted.mCount < 30) {
         mTargeted.mIds[mTargeted.mCount++] = id;
     }
-    ActionStateSCreature* state = mActionStates.mCurrent;
+    ActionStateSCreature* state = mActionStates.Cur();
     if (state && state->V18()) {
         ActionKind kind = *(ActionKind*)&((StateSCreatureDoAction*)state)->mKey.mKind;
         if (this != target) {
@@ -1850,7 +1919,7 @@ void SCreature::UpdateMove() {
             ok = m45A <= 0;
         }
         if (ok) {
-            ActionStateSCreature* state = mActionStates.mCurrent;
+            ActionStateSCreature* state = mActionStates.Cur();
             ok = !(state && state->V18());
         }
         if (!ok || V74()) {

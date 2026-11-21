@@ -6,7 +6,7 @@ void* AliveStateSCreature::operator new(u32 size, SCreature* owner) {
     return owner->mAliveStates.FreeBuffer(size);
 }
 
-AliveStateSCreature* AliveStateSCreature::Expect(SStateMachine<AliveStateSCreature>* machine, int id) {
+AliveStateSCreature* AliveStateSCreature::Expect(AliveStateSCreatureHandler* machine, int id) {
     AliveStateSCreature* state = machine->Current();
     if (!state || id != state->GetId()) {
         HANG();
