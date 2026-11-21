@@ -851,7 +851,8 @@ extern "C" void fn_3_2A3C4(mpsStream* stream) {
                 while (true) {
                 }
             }
-            player->VF0(ToCreature(m));
+            CCreature* binder = ToCreature(m);
+            player->VF0(binder);
         }
     }
 }
@@ -881,7 +882,8 @@ extern "C" void fn_3_2A470(mpsStream* stream) {
                 while (true) {
                 }
             }
-            player->VE8(ToCreature(m));
+            CCreature* binder = ToCreature(m);
+            player->VE8(binder);
         }
     }
 }
