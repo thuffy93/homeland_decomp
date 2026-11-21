@@ -1,0 +1,362 @@
+// The text that floats over a creature (client and alone): three lines
+// that fade, a new one pushing the others up; numbers pop in bigger; drawn
+// for the creatures near the player. Placeholder names.
+// NONMATCHING: draft.
+#include "types.h"
+
+// Unreferenced in this unit; kept as in the original (see HostRodata.h).
+static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
+static const u32 sRodataHead[2] = {0, 0};
+static const u32 sRodataHead6[2] = {6, 0};
+
+// The view the text is drawn with (after common.h's statics in .bss).
+static struct FloatTextView {
+    /* 0x00 */ u8 unk0[0x28];
+    /* 0x28 */ f32 mProjection[7];
+    /* 0x44 */ f32 mViewport[6];
+    /* 0x5C */ u8 unk5C[4];
+    /* 0x60 */ f32 mUp[3];
+} sView;
+
+#include "game/CCreature.h"
+#include "game/Camera.h"
+#include "game/common.h"
+#ifdef MODULE_ALONE
+#include "alone/unk_073700.h"
+#endif
+
+extern "C" {
+char* strcpy(char* dst, const char* src);
+char* strncpy(char* dst, const char* src, unsigned long n);
+unsigned long strlen(const char* s);
+int sprintf(char* out, const char* format, ...);
+void fn_8001B56C(int value, char* out);
+void fn_8002FF78();
+void fn_8002F36C();
+void fn_8002F108();
+void fn_8002FFD4();
+void fn_8002F934(s16 x, s16 y, int z, u16 w, u16 h, const u32* color, int r); // a rounded box (main.dol)
+int fn_8002E214(s16 x, s16 y, int color, const char* text);                    // outlined text (main.dol)
+void GXSetTevOp(int stage, int mode);
+void GXSetTevColorIn(int stage, int a, int b, int c, int d);
+void GXSetTevColorOp(int stage, int op, int bias, int scale, int clamp, int reg);
+void GXSetBlendMode(int type, int src, int dst, int op);
+void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
+void GXSetChanMatColor(int chan, u32 color);
+void GXProject(f32 x, f32 y, f32 z, const f32 mtx[3][4], const f32* pm, const f32* vp, f32* sx, f32* sy, f32* sz);
+void PSVECScale(const void* src, void* dst, f32 scale);
+void PSMTXInverse(const f32 src[3][4], f32 inv[3][4]);
+void PSMTXMultVecSR(const f32 m[3][4], const void* src, void* dst);
+void GXSetProjection(const f32 m[4][4], int type);
+void GXGetProjectionv(f32* p);
+void GXGetViewportv(f32* viewport);
+int GetInputMode__19CControllablePlayerFv(CCreature* player);
+extern s16 lbl_804D7CDC;
+extern s16 lbl_804D7CE6;
+extern u8 lbl_3_bss_5B748;
+extern const char* const lbl_3_rodata_268C8; // "%s" with the damage mark
+extern const char* const lbl_3_rodata_268D0; // "MISS"
+extern const char* const lbl_3_rodata_268D4; // the guard text
+void fn_3_73768(FloatText* t);
+}
+extern f32 gTFHViewMtx[3][4];
+extern f32 gTFHProjMtx[4][4];
+extern int gTFHProjection;
+extern CCreature* gLocalPlayer;
+
+// The float text colours.
+extern "C" {
+const u32 lbl_3_rodata_367C8 = 0x20FF20CC;
+const u32 lbl_3_rodata_367CC = 0xFF20FFCC;
+const u32 lbl_3_rodata_367D0 = 0xCC4020CC; // damage
+const u32 lbl_3_rodata_367D4 = 0xCCCC64CC;
+const u32 lbl_3_rodata_367D8 = 0xCC4020CC;
+const u32 gFloatTextColor = 0xCCCCCCCC;
+const u32 lbl_3_rodata_367E0 = 0x4040FFCC;
+}
+
+struct ObjectRange {
+    ObjectRange(Camera* area);
+    void Next();
+
+    CCreature** mBegin;
+    CCreature** mEnd;
+    CCreature** mCur;
+};
+
+extern "C" void* fn_3_73700(void* t) {
+    ((FloatText*)t)->Clear();
+    return t;
+}
+
+void FloatText::Clear() {
+    for (int i = 0; i < 3; i++) {
+        mLines[i].mText[0] = 0;
+        mLines[i].mTime = 0;
+    }
+    unk90 = 0;
+    mRise = 0;
+}
+
+// A frame: the delays count down and the lines fade.
+extern "C" void fn_3_73768(FloatText* t) {
+    if (t->unk90) {
+        t->unk90--;
+    }
+    if (t->mRise != 0) {
+        t->mRise -= 2;
+        if (t->mRise < 0) {
+            t->mRise = 0;
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+        FloatText::Line* l = &t->mLines[i];
+        if (l->mTime) {
+            if (l->mDelay) {
+                l->mDelay--;
+            }
+            if (--l->mTime) {
+                u8 a = 0xCC;
+                if (l->mTime < 100) {
+                    a = 204.0f * (f32)l->mTime / 100.0f;
+                }
+                l->mColor[3] = a;
+            } else {
+                l->mText[0] = 0;
+                l->mColor[3] = 0;
+            }
+        }
+    }
+}
+
+// Shows each line of a text.
+void FloatText::ShowParam(const char* text, const u32* color) {
+    if (!text) {
+        while (true) {
+        }
+    }
+    const char* p = text;
+    int start = 0;
+    for (int i = 0;; i++, p++) {
+        if (*p == '\n' || !*p) {
+            int n = i - start;
+            int length = n < 0x1E ? n : 0x1E;
+            char line[0x20];
+            strncpy(line, text + start, length);
+            line[length] = 0;
+            u32 c = *color;
+            Show(line, &c);
+            start = i + 1;
+        }
+        if (!*p) {
+            break;
+        }
+    }
+}
+
+// Adds a line (the others move up).
+void FloatText::Show(const char* text, const u32* color) {
+    if (!text[0]) {
+        return;
+    }
+    for (int i = 2; i > 0; i--) {
+        Line* l = &mLines[i];
+        Line* prev = &mLines[i - 1];
+        strcpy(l->mText, prev->mText);
+        l->mTime = prev->mTime;
+        l->mColor[0] = prev->mColor[0];
+        l->mColor[1] = prev->mColor[1];
+        l->mColor[2] = prev->mColor[2];
+        l->mColor[3] = prev->mColor[3];
+        l->mDelay = prev->mDelay;
+    }
+    strncpy(mLines[0].mText, text, 0x1E);
+    mLines[0].mText[0x1E] = 0;
+    mLines[0].mTime = 0x78;
+    mLines[0].mColor[0] = ((const u8*)color)[0];
+    mLines[0].mColor[1] = ((const u8*)color)[1];
+    mLines[0].mColor[2] = ((const u8*)color)[2];
+    mLines[0].mColor[3] = ((const u8*)color)[3];
+    mLines[0].mDelay = unk90;
+    int shown = 0;
+    for (int i = 0; i < 3; i++) {
+        if (mLines[i].mText[0]) {
+            shown++;
+        }
+    }
+    if (shown > 0) {
+        mRise = 0x12;
+    }
+}
+
+// A number (-1: a miss, -2: guarded).
+void FloatText::ShowNumber(int value, int kind) {
+    if (value == -1) {
+        unk90 = 8;
+        u32 c = lbl_3_rodata_367D0;
+        Show(lbl_3_rodata_268D0, &c);
+        return;
+    }
+    if (value == -2) {
+        unk90 = 0;
+        u32 c = gFloatTextColor;
+        Show(lbl_3_rodata_268D4, &c);
+        return;
+    }
+    unk90 = 8;
+    char number[0xC];
+    fn_8001B56C(value, number);
+    char text[0x4C];
+    sprintf(text, lbl_3_rodata_268C8, number);
+    u32 c = lbl_3_rodata_367D0;
+    Show(text, &c);
+}
+
+// Draws a creature's lines over it.
+extern "C" void fn_3_73B30(FloatText* t) {
+    Vec3 up;
+    PSVECScale(sView.mUp, &up, 0.0f);
+    f32 sx;
+    f32 sy;
+    f32 sz;
+    GXProject(t->mPos[0] + up.x, t->mPos[1] + up.y, t->mPos[2] + up.z, gTFHViewMtx, sView.mProjection,
+              sView.mViewport, &sx, &sy, &sz);
+    sx += -72.0f;
+    sy += -12.0f;
+    int offset = 0x24;
+    for (int i = 2; i >= 0; i--, offset -= 0x12) {
+        FloatText::Line* l = &t->mLines[i];
+        if (!l->mTime) {
+            continue;
+        }
+        if (l->mDelay) {
+            static const u32 sBox[2] = {0, 0xFF};
+            u32 box = sBox[1];
+            ((u8*)&box)[3] = l->mColor[3];
+            s16 k = 7;
+            if (l->mDelay < 5) {
+                k = l->mDelay;
+            }
+            s16 grow = k - 2;
+            u16 size = grow * 2 + 0x12;
+            int length = strlen(l->mText);
+            int x = sx - (f32)(grow * 4);
+            int y = (sy - (f32)offset) - (f32)(grow * 2);
+            lbl_804D7CDC = (s16)size << 4;
+            lbl_804D7CE6 = 2;
+            u32 half = (u32)(size * length) >> 1;
+            fn_8002FF78();
+            fn_8002F36C();
+            fn_8002F108();
+            GXSetTevOp(0, 0);
+            GXSetAlphaCompare(6, 0x80, 0, 7, 0);
+            u32 c = box;
+            fn_8002F934(x - size, y - size, 0, half + size * 2, size + size * 2, &c, 10);
+            fn_8002FFD4();
+            GXSetTevOp(0, 0);
+            GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
+            GXSetTevColorOp(0, 0, 0, 1, 1, 0);
+            GXSetBlendMode(1, 4, 5, 0);
+            GXSetChanMatColor(4, *(u32*)l->mColor);
+            fn_8002E214(x, y, 0, l->mText);
+            GXSetAlphaCompare(7, 0, 0, 7, 0);
+        } else {
+            u32 c = *(u32*)l->mColor;
+            s16 rise = 0;
+            if (i != 0) {
+                rise = t->mRise;
+            }
+            lbl_804D7CDC = 0x120;
+            lbl_804D7CE6 = 2;
+            GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
+            GXSetTevColorOp(0, 0, 0, 1, 1, 0);
+            GXSetChanMatColor(4, c);
+            fn_8002E214((int)sx, (int)(sy + (f32)offset - (f32)rise), 0, l->mText);
+        }
+    }
+}
+
+// Every creature's text, a frame on.
+extern "C" void fn_3_73EF0() {
+    for (ObjectRange r(&gCamera); r.mCur < r.mEnd;) {
+        CCreature* c = *r.mCur;
+        r.Next();
+        fn_3_73768(&c->mFloatText);
+    }
+}
+
+static inline f32 SqrtF(f32 x) {
+    volatile f32 y;
+    if (x > 0.0f) {
+        double guess = __frsqrte((double)x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
+    }
+    return x;
+}
+
+#define CAM(T, off) (*(T*)((u8*)&gCamera + (off)))
+
+struct FloatTextEntry {
+    f32 mDistance;
+    FloatText* mText;
+};
+
+// Draws the text of the creatures within 50 of the player (or the free
+// camera's target).
+extern "C" void fn_3_73F64() {
+    f32 x;
+    f32 z;
+    if (lbl_3_bss_5B748 || GetInputMode__19CControllablePlayerFv(gLocalPlayer) == 7) {
+        x = CAM(f32, 0x134);
+        z = CAM(f32, 0x13C);
+    } else {
+        x = gLocalPlayer->mPos.x;
+        z = gLocalPlayer->mPos.y;
+    }
+    u32 count = 0;
+    FloatTextEntry entries[68];
+    for (ObjectRange r(&gCamera); r.mCur < r.mEnd;) {
+        CCreature* c = *r.mCur;
+        r.Next();
+        FloatTextEntry* e = &entries[count];
+        if (!c->FieldCheckB()) {
+            continue;
+        }
+        if (!c->FieldCheckA()) {
+            continue;
+        }
+        f32 dx = __fabs(x - c->mPos.x);
+        f32 dz = __fabs(z - c->mPos.y);
+        e->mText = &c->mFloatText;
+        f32 d = dx * dx + dz * dz;
+        if (d > 0.0f) {
+            d = SqrtF(d);
+        }
+        e->mDistance = d;
+        if (!(e->mDistance > 50.0f)) {
+            count++;
+        }
+    }
+    if (count) {
+        f32 inverse[3][4];
+        PSMTXInverse(gTFHViewMtx, inverse);
+        Vec3 up(0.0f, 1.0f, 0.0f);
+        PSMTXMultVecSR(inverse, &up, sView.mUp);
+        GXSetProjection(gTFHProjMtx, gTFHProjection);
+        GXGetProjectionv(sView.mProjection);
+        GXGetViewportv(sView.mViewport);
+        fn_8002FF78();
+        fn_8002FFD4();
+        GXSetTevOp(0, 0);
+        GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
+        GXSetTevColorOp(0, 0, 0, 1, 1, 0);
+        GXSetBlendMode(1, 4, 5, 0);
+        for (u32 i = 0; i < count; i++) {
+            fn_3_73B30(entries[i].mText);
+        }
+    }
+}

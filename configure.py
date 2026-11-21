@@ -2085,7 +2085,7 @@ config.libs += [
             Object(NonMatching, "client/unk_072D60.cpp"),
             Object(NonMatching, "client/unk_0730C4.cpp"),
             Object(Matching, "client/MenuStrategyVariable.cpp", source="shared/MenuStrategyVariable.cpp"),
-            Object(NonMatching, "client/unk_073700.cpp"),
+            Object(NonMatching, "client/unk_073700.cpp", source="shared/unk_073700.cpp"),
             Object(NonMatching, "client/CNetStartupTask.cpp"),
             Object(NonMatching, "client/CSocket.cpp"),
             Object(NonMatching, "client/CSocketPS.cpp"),

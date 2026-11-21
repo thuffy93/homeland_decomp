@@ -372,7 +372,7 @@ extern "C" const u32 gFloatTextColor;
 extern "C" {
 void fn_3_3A19C(void* reaction, class CCreature* owner); // CreatureReaction's constructor
 void fn_3_37E70(void* mover);                            // CreatureMover's constructor
-void fn_3_73700(void* text);                             // FloatText's constructor
+void* fn_3_73700(void* text);                            // FloatText's constructor
 }
 
 class FloatText {
@@ -400,8 +400,18 @@ public:
         Show(text, &c);
     }
 
-    /* 0x00 */ u8 unk0[0x90];
-    /* 0x90 */ int unk90;
+    /* 0x00 */ f32 mPos[3]; // where the text rises from
+    // Three lines: the newest first; a line with a delay pops in bigger.
+    struct Line {
+        /* 0x00 */ u16 mTime; // frames left (fading under 100)
+        /* 0x02 */ u8 mColor[4];
+        /* 0x06 */ char mText[0x1F];
+        /* 0x25 */ u8 unk25[3];
+        /* 0x28 */ int mDelay;
+    };
+    /* 0x0C */ Line mLines[3];
+    /* 0x90 */ int unk90;  // the delay the next line gets
+    /* 0x94 */ int mRise;  // the older lines' rise when one is added
 };
 
 // Something at creature+0x58 that plays reactions/sounds (fn_3_3A2D0).
@@ -708,7 +718,6 @@ public:
     /* 0x0A4 */ u8 unkA4[4];
     /* 0x0A8 */ NameLabel mLabel; // the name shown over the creature
     /* 0x24C */ FloatText mFloatText;
-    /* 0x2E0 */ u8 unk2E0[4];
     /* 0x2E4 */ u16 mBeamNode; // where beams attach (placeholder)
     /* 0x2E6 */ u8 unk2E6[2];
     /* 0x2E8 */ f32 mFacing2E8;
