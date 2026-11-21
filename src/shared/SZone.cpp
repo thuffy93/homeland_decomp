@@ -651,3 +651,42 @@ void SZone::Send299(int on) {
         EndHostMsg();
     }
 }
+
+// Client messages 0x166/0x167 (GameObject.cpp's table; placeholder layout).
+struct CreatureMsg {
+    /* 0x0 */ u16 m0;
+    /* 0x2 */ u16 mPlayer;
+    /* 0x4 */ s16 mIndex;
+};
+struct ScriptMemberRef {
+    const char* mName;
+    u8* mCode;
+    int mArgCount;
+};
+struct ScriptClass {
+    bool FindVariableByName(const char* name, ScriptMemberRef* out);
+};
+extern "C" int sprintf(char* out, const char* format, ...);
+
+// Runs the zone script's debugScript<n> for a player, if it has one.
+void SZone::PsDebugScript(const CreatureMsg* msg) {
+    char name[0x28];
+    sprintf(name, "debugScript%d", msg->mIndex);
+    SAccountPlayer* player = FindPlayerIdle(msg->mPlayer);
+    if (!player) {
+        HANG();
+    }
+    ScriptValue v = ScriptValue::Make(ScriptRawOf(player->ScriptSelf()));
+    ScriptMemberRef ref;
+    if ((*(ScriptClass**)((u8*)ScriptSelf() + 8))->FindVariableByName(name, &ref)) {
+        StartScript(name, 1, &v);
+    }
+}
+
+void SZone::PsOpenDebugMenu(const CreatureMsg* msg) {
+    SAccountPlayer* player = FindPlayerIdle(msg->mPlayer);
+    if (player) {
+        ScriptValue v = ScriptValue::Make(ScriptRawOf(player->ScriptSelf()));
+        StartScript("onOpenDebugMenu", 1, &v);
+    }
+}

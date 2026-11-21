@@ -235,6 +235,9 @@ public:
     void Send297(u32 a, u32 b);
     void Send298(f32 f);
     void Send299(int on);
+    // Client messages 0x166 (debugScript<n>) and 0x167 (onOpenDebugMenu).
+    void PsDebugScript(const struct CreatureMsg* msg);   // fn_2_10581C
+    void PsOpenDebugMenu(const struct CreatureMsg* msg); // fn_2_1058CC
 
     // mState values.
     enum {

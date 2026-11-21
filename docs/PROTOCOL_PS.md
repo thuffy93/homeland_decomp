@@ -790,7 +790,7 @@ direct calls (virtual calls not followed; "-" may just mean that).
 | 0x0162 | 5 | u16@0x2 | `fn_4_3B22C` (SThoughtBeing.cpp) | CThoughtBeing |  | - |
 | 0x0163 | 6 | u16@0x0, s16@0x2, s16@0x4, f32@0x8, f32@0xc, u8[0xd]@0x10 | - | - |  | - |
 | 0x0164 | 6 | u16@0x0, u16@0x2 | - | - |  | - |
-| 0x0166 | 7 | u16@0x2, s16@0x4 | `fn_4_5C4E4` (SZone.cpp) | - |  | - |
-| 0x0167 | 7 | u16@0x2 | `fn_4_5C594` (SZone.cpp) | - |  | - |
+| 0x0166 | 7 | u16@0x2, s16@0x4 | `SZone::PsDebugScript` (SZone.cpp): runs debugScript<n> | - |  | - |
+| 0x0167 | 7 | u16@0x2 | `SZone::PsOpenDebugMenu` (SZone.cpp): onOpenDebugMenu | - |  | - |
 | 0x0168 | 8 | (none) | `fn_4_6546C` (SSocketMS.cpp) | unk_083008 (from CModeGame) |  | 0x02e6 |
 | 0x0169 | 8 | (none) | `fn_4_65428` (SSocketMS.cpp) | unk_083008 |  | - |

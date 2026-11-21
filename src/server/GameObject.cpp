@@ -192,8 +192,8 @@ void fn_4_35AE4();
 void fn_4_35AF0();
 void fn_4_35B20();
 void fn_4_3B22C();
-void fn_4_5C4E4();
-void fn_4_5C594();
+void PsDebugScript__5SZoneFPC11CreatureMsg();
+void PsOpenDebugMenu__5SZoneFPC11CreatureMsg();
 void fn_4_65428();
 void fn_4_6546C();
 void fn_4_714B8();
@@ -911,8 +911,8 @@ PsMessageEntry sPsMessages[107] = {
     {6, PsRead_0163, (PsHandler)fn_4_14F00}, // 0x163
     {6, PsRead_0164, (PsHandler)fn_4_14F04}, // 0x164
     {6, PsRead_0165, (PsHandler)fn_4_14F08}, // 0x165
-    {7, PsRead_0166, (PsHandler)fn_4_5C4E4}, // 0x166
-    {7, PsRead_0167, (PsHandler)fn_4_5C594}, // 0x167
+    {7, PsRead_0166, (PsHandler)PsDebugScript__5SZoneFPC11CreatureMsg}, // 0x166
+    {7, PsRead_0167, (PsHandler)PsOpenDebugMenu__5SZoneFPC11CreatureMsg}, // 0x167
     {8, PsRead_0168, (PsHandler)fn_4_6546C}, // 0x168
     {8, PsRead_0169, (PsHandler)fn_4_65428}, // 0x169
     {9, 0, 0}, // 0x16a
