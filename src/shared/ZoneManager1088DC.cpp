@@ -112,6 +112,51 @@ extern u8 gNetObjects[];
 void* GameCallA(void* size);
 void GameCallB(void* p);
 
+// A set of maps (up to 40).
+struct MapSet {
+    MapSet() { mCount = 0; }
+    int IndexOf(int map) {
+        for (int i = 0; i < mCount; i++) {
+            if (map == mMaps[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    u8 Add(int map) {
+        if (IndexOf(map) >= 0) {
+            return 0;
+        }
+        if (mCount < 0x28) {
+            mMaps[mCount++] = map;
+            return 1;
+        }
+        return 0;
+    }
+    int At(int i) {
+        if (i < 0 || i >= mCount) {
+            HANG();
+        }
+        return mMaps[i];
+    }
+    void Check(int i) {
+        if (i >= mCount) {
+            HANG();
+        }
+    }
+
+    int mMaps[0x28];
+    int mCount;
+};
+
+extern s32 lbl_804D6DA4; // nonzero: two players
+extern int gWorldId;
+extern "C" void* fn_8001983C(void* objects, int id); // a net object by id
+SCreature* WorldKeyB(void* p);
+class SZone;
+class CellArrayZones;
+extern CellArray sZones;
+
 class SZone {
 public:
     void Touch();
@@ -551,5 +596,150 @@ void MoveZone(int map, int a, int b, int kind) {
         } else {
             GameCallB(move);
         }
+    }
+}
+
+void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, int cue);
+
+void MoveMap(int map, int a, int b, int c, u8 here, u16 g) {
+    MapSet maps;
+    if (!maps.Add(map)) {
+        HANG();
+    }
+    MoveMaps(&maps, a, b, c, here, g, 0);
+}
+
+// Moves the players in a set of maps to another map; with a cue, the
+// players not already there get it.
+void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, int cue) {
+    if (lbl_804D6DA4 == 0) {
+        HANG();
+    }
+    if (!sMoves.AnyBusy()) {
+        SZone* zone = (SZone*)SBC_1017EC((void*)map);
+        u16 target = 0xFFFF;
+        if (zone != 0 && here) {
+            target = zone->Update1017BC();
+            SBC_10A474(zone);
+        }
+        for (int i = 0; i < maps->mCount; i++) {
+            if (SBC_1017EC((void*)maps->At(i)) != 0) {
+                SBC_10A474(0);
+            }
+            maps->Check(i);
+        }
+        SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
+        if (move != 0) {
+            new (move) SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
+                                        GetDirAngle(0), SBC_10A43C());
+        }
+        CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
+        for (; it.mIndex < it.mEnd; it.Next()) {
+            SCreature* o = (SCreature*)it.Get();
+            int in = ZoneOf(o);
+            if (maps->IndexOf(in) >= 0) {
+                move->Add(IdOf(o));
+            } else if (move->mTarget != (s16)0xFFFF && in == map) {
+                move->Add(IdOf(o));
+            }
+        }
+        if (cue != 0) {
+            for (int j = 0; j < move->mCount; j++) {
+                if (j < 0 || j >= move->mCount) {
+                    HANG();
+                }
+                SCreature* o = WorldKeyB(fn_8001983C(gNetObjects, move->mIds[j]));
+                u8* zone2 = *(u8**)((u8*)o + 0x110);
+                if (zone2 == 0 || map != *(int*)(zone2 + ZONE_MAP)) {
+                    SBC_A0888(o, cue, 0, 0);
+                }
+                if (j >= move->mCount) {
+                    HANG();
+                }
+            }
+        }
+        if (move->mCount > 0) {
+            SBC_10A154(move);
+        } else {
+            GameCallB(move);
+        }
+    }
+}
+
+// Moves the given players (and the players heading to the map) there.
+void MovePlayers(SCreature** players, int map, int a, int b, u8 here, u16 g) {
+    if (lbl_804D6DA4 == 0) {
+        HANG();
+    }
+    if (!sMoves.AnyBusy()) {
+        SZone* zone = (SZone*)SBC_1017EC((void*)map);
+        u16 target = 0xFFFF;
+        if (zone != 0 && here) {
+            SBC_10A474(zone);
+            target = zone->Update1017BC();
+        }
+        SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
+        if (move != 0) {
+            new (move) SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
+                                        GetDirAngle(0), SBC_10A43C());
+        }
+        SCreature** p = players;
+        SCreature** end = players + PLAYER_MAX;
+        while (*p == 0 && ++p < end) {
+        }
+        while (p < end) {
+            SCreature* c = *p;
+            if (*(u32*)((u8*)c + 0x110) != 0) {
+                SBC_10A474(0);
+            }
+            move->Add(IdOf(c));
+            while (*++p == 0 && p < end) {
+            }
+        }
+        CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
+        for (; it.mIndex < it.mEnd; it.Next()) {
+            SCreature* o = (SCreature*)it.Get();
+            if (move->mTarget != (s16)0xFFFF && ZoneOf(o) == map) {
+                move->Add(IdOf(o));
+            }
+        }
+        if (move->mCount > 0) {
+            SBC_10A154(move);
+        } else {
+            GameCallB(move);
+        }
+    }
+}
+
+// Moves every player to a map.
+void MoveAll(int map, int a, int b, u16 g) {
+    if (lbl_804D6DA4 == 0) {
+        HANG();
+    }
+    if (map == 0x104 && gWorldId == -1) {
+        HANG();
+    }
+    SZone* zone = (SZone*)SBC_1017EC((void*)map);
+    u16 target = 0xFFFF;
+    if (zone != 0) {
+        target = zone->Update1017BC();
+    }
+    for (CellArray::Iterator z(&sZones); !z.IsEnd(); z.Next()) {
+        z.Get();
+        SBC_10A474(0);
+    }
+    SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
+    if (move != 0) {
+        new (move) SZoneCollectInfo(map, a, 1, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
+                                    GetDirAngle(0), SBC_10A43C());
+    }
+    CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        move->Add(IdOf((SCreature*)it.Get()));
+    }
+    if (move->mCount > 0) {
+        SBC_10A154(move);
+    } else {
+        GameCallB(move);
     }
 }
