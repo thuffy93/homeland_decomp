@@ -1040,7 +1040,7 @@ Vec3 CCreature::GetPosition() {
 f32 CCreature::GroundHeight() {
     f32 h = mHeight;
     s8 flags = mFlags21;
-    if (flags & 2) {
+    if ((flags >> 1) & 1) {
         h += 5.0f;
         if (flags & 4) {
             f32 s = sin(CF(f32, 0x2F4));
@@ -1300,7 +1300,7 @@ void CCreature::UpdateModel() {
         *(Vec3*)((u8*)GetBalloon() + 0x4) = p;
     }
     s8 flags = mFlags21;
-    if ((flags & 2) && (flags & 4)) {
+    if (((flags >> 1) & 1) && (flags & 4)) {
         CF(f32, 0x2F4) += (mFlags21 & 8) ? 0.05235988f : 0.10471976f;
     }
     if (CF(int, 0x350) != 0) {
@@ -1312,12 +1312,8 @@ void CCreature::UpdateModel() {
             a -= 6.2831855f;
         }
         CF(f32, 0x35C) = a;
-        if (CF(s16, 0x360) >= 0) {
-            s16 left = CF(s16, 0x360) - 1;
-            CF(s16, 0x360) = left;
-            if (left <= 0) {
-                CF(int, 0x350) = 0;
-            }
+        if (CF(s16, 0x360) >= 0 && --CF(s16, 0x360) <= 0) {
+            CF(int, 0x350) = 0;
         }
     }
 }
