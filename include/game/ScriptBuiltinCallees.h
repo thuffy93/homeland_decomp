@@ -972,14 +972,12 @@ int NextSerial__Fv(void);
 #define SBC_10A43C NextSerial__Fv
 int FlagZone__FP5SZone(void*);
 #define SBC_10A474 FlagZone__FP5SZone
-int ListNodeEnter__FP7List10CP10ListNode10C(void*);
-#define SBC_10B214 ListNodeEnter__FP7List10CP10ListNode10C
-void fn_4_62798(void*, void*);
-#define SBC_10B788 fn_4_62798
-int fn_4_62910(void*);
-#define SBC_10BA0C fn_4_62910
+int fn_4_6239C(void*);
+#define SBC_10B214 fn_4_6239C
+void fn_4_62910(void*, void*);
+#define SBC_10B788 fn_4_62910
 int fn_4_62BFC(void*);
-#define SBC_10BAA4 fn_4_62BFC
+#define SBC_10BA0C fn_4_62BFC
 int fn_4_62FE4(void*);
 #define SBC_10BF10 fn_4_62FE4
 int fn_4_63024(int*);
@@ -4165,8 +4163,6 @@ void fn_2_10B788(void*, void*);
 #define SBC_10B788 fn_2_10B788
 int fn_2_10BA0C(void*);
 #define SBC_10BA0C fn_2_10BA0C
-int fn_2_10BAA4(void*);
-#define SBC_10BAA4 fn_2_10BAA4
 int fn_2_10BF10(void*);
 #define SBC_10BF10 fn_2_10BF10
 int fn_2_10BF50(int*);

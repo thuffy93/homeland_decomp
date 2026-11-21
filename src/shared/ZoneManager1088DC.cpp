@@ -189,6 +189,8 @@ int DropFramesAtLeast30(int a);
 
 class SZone {
 public:
+    void Unlock();
+    void EnterPlayers(SCreature** players, int count, int kind, u8 a, const char* event);
     void PlacePlayers(SCreature** players, int count);
     void Start();
     void Load();
@@ -217,7 +219,9 @@ public:
     virtual u8 V74(); // slot 0x74
     virtual u8 V78(); // slot 0x78
     SLOT(7C) SLOT(80)
-    SLOT(84) SLOT(88) SLOT(8C) SLOT(90) SLOT(94) SLOT(98) SLOT(9C) SLOT(A0) SLOT(A4) SLOT(A8)
+    SLOT(84) SLOT(88) SLOT(8C)
+    virtual void V90(int a); // slot 0x90
+    SLOT(94) SLOT(98) SLOT(9C) SLOT(A0) SLOT(A4) SLOT(A8)
     SLOT(AC) SLOT(B0) SLOT(B4) SLOT(B8) SLOT(BC) SLOT(C0) SLOT(C4) SLOT(C8) SLOT(CC) SLOT(D0)
     SLOT(D4) SLOT(D8) SLOT(DC) SLOT(E0) SLOT(E4) SLOT(E8) SLOT(EC) SLOT(F0) SLOT(F4) SLOT(F8)
     SLOT(FC) SLOT(100) SLOT(104) SLOT(108) SLOT(10C) SLOT(110) SLOT(114) SLOT(118) SLOT(11C)
@@ -226,6 +230,7 @@ public:
     virtual void JoinList(List10C* list);  // slot 0x15C
     virtual void LeaveList(List10C* list); // slot 0x160
     virtual void EnterList(List10C* list); // slot 0x164
+    virtual void ListDone();               // slot 0x168
 };
 #undef SLOT
 
@@ -1014,6 +1019,13 @@ void CommitMove(SZoneCollectInfo* move) {
     }
 }
 
+static inline void SendListGoneAs(u16 msg, int n, u16* ids) {
+    if (BeginHostMsg(msg)) {
+        HostWriteSize(n);
+        HostWriteData(ids, n * 2);
+        EndHostMsg();
+    }
+}
 static inline void SendListGone(int n, u16* ids) {
     if (BeginHostMsg(0x2CC)) {
         HostWriteSize(n);
@@ -1299,4 +1311,82 @@ void ListState8(List10C* list) {
     }
 #endif
     list->SetNext((List10C*)9);
+}
+
+struct AngleW {
+    f32 mValue;
+};
+struct ObjView {
+    u8 unk0[0x28];
+    Vec2 mPos;
+    u8 unk30[0x20];
+    AngleW mAngle;
+};
+
+// Sends a node's object to its place in the list's zone (0x203 with its
+// position and angle).
+void ListNodeEnter(List10C* list, ListNode10C* node) {
+    SCreature* c = node->mObject;
+    SZone* zone;
+    zone = (SZone*)list->UseB();
+    SBC_10B214(node);
+    SBC_10315C(zone, c, &((ObjView*)c)->mPos);
+    node->mFlags |= 4;
+    WorldObject* objects[PLAYER_MAX + 2];
+    int count;
+    ListObjects(list, objects);
+    HostAddressPlayers((SPlayer**)objects, list->mCount);
+    AngleW angle = ((ObjView*)c)->mAngle;
+    f32 x = *(f32*)((u8*)c + 0x28);
+    f32 y = *(f32*)((u8*)c + 0x2C);
+    u16 id = IdOf(c);
+    if (BeginHostMsg(0x203)) {
+        HostWriteS16(id);
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(angle.mValue);
+        EndHostMsg();
+    }
+    CollectPlayers(list, zone, objects, &count);
+    HostAddressPlayers((SPlayer**)objects, count);
+    c->V90(0);
+}
+
+static const char sOnEnterPlayers[] = "onEnterPlayers";
+static const char sOnEnterPlayersFromLobby[] = "onEnterPlayersFromLobby";
+
+// State 9: the list is done: the zone is unlocked, everyone is told
+// (0x2C9, 0x2CE, 0x2CA), the zone's script hears onEnterPlayers (from the
+// lobby when the list came from map 0x102) and the list is deleted.
+void ListState9(List10C* list) {
+    SZone* zone = (SZone*)list->UseB();
+    ListIter10C it = ListIter10C(list);
+    for (; !it.IsDone(); it.Next()) {
+        ((u8*)it.mCur->mObject)[0x48] &= ~1;
+        zone->Unlock();
+    }
+    u16 ids[PLAYER_MAX];
+    WorldObject* objects[PLAYER_MAX + 2];
+    WorldObject* others[PLAYER_MAX];
+    int count;
+    ListObjects(list, objects);
+    ListObjectIds(list, ids);
+    CollectPlayers(list, zone, others, &count);
+    HostAddressPlayers((SPlayer**)objects, list->mCount);
+    if (BeginHostMsg(0x2C9)) {
+        EndHostMsg();
+    }
+    HostAddressPlayers((SPlayer**)others, count);
+    SendListGoneAs(0x2CE, list->mCount, ids);
+    it = ListIter10C(list);
+    for (; !it.IsDone(); it.Next()) {
+        it.mCur->mObject->ListDone();
+    }
+    const char* event = (int)list->mA == 0x102 ? sOnEnterPlayersFromLobby : sOnEnterPlayers;
+    zone->EnterPlayers((SCreature**)objects, list->mCount, list->m20, list->m1C, event);
+    HostAddressPlayers((SPlayer**)objects, list->mCount);
+    if (BeginHostMsg(0x2CA)) {
+        EndHostMsg();
+    }
+    delete list;
 }
