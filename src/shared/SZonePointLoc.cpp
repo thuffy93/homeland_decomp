@@ -65,7 +65,7 @@ struct ZoneEntry {
 
     s16 mMap;
     u16 mPoint;
-    char mName[0x50];
+    char mName[0x41];
 };
 
 ZoneEntry::ZoneEntry() {

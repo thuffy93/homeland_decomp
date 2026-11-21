@@ -133,8 +133,8 @@ void ZoneEvent::Init(SZone* zone) {
     mCount = 0;
 }
 
-int EventHasEntries(ZoneEvent* ev) {
-    return ev->mEntryCount != 0 ? 1 : 0;
+bool EventHasEntries(ZoneEvent* ev) {
+    return ev->mEntryCount != 0;
 }
 
 // The zone script decides whether to spawn now.
