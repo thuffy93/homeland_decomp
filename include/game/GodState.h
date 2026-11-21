@@ -200,6 +200,27 @@ public:
     /* 0x0E */ s8 mIsArea;
 };
 
+// A line between two area tiles on the world map (GodLine.cpp, from the
+// cells of GodLineManager.cpp).
+struct GodLine {
+    GodLine(GodAreaTile* from, GodAreaTile* to) : mFrom(from), mTo(to) {}
+    static void* operator new(u32 size);
+    static void operator delete(void* p);
+
+    void Draw();
+    bool Links(GodAreaTile* a, GodAreaTile* b); // in either direction
+    bool Touches(GodAreaTile* tile);
+
+    /* 0x0 */ GodAreaTile* mFrom;
+    /* 0x4 */ GodAreaTile* mTo;
+};
+extern TCellArray<GodLine> gGodLines;
+void GodLinesInit();
+void GodLinesRelease();
+void AddLine(GodAreaTile* from, GodAreaTile* to);
+void DrawLines();
+GodLine* FindLine(GodAreaTile* a, GodAreaTile* b);
+
 // The panels (unk_097D98, "GodPanelManager"): their cells and the draw
 // list, front first.
 extern TCellArray<GodPanel> gGodPanels;

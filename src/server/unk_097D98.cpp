@@ -12,15 +12,6 @@
 #define HANG() while (true) {}
 
 extern const int lbl_4_rodata_266A0[]; // each map's area tile (0x4D: none)
-extern CellArray lbl_4_bss_5A090;      // the lines' cells (CellArray_2)
-
-extern "C" {
-void* fn_4_989FC(GodAreaTile* from, GodAreaTile* to); // their line (CellArray_2)
-void fn_4_9892C(GodAreaTile* from, GodAreaTile* to);  // adds a line
-u8 fn_4_987BC(void* line, GodAreaTile* to);                    // whether the line ends there
-void fn_4_986AC(void* line);                            // deletes the line
-}
-
 TCellArray<GodPanel> gGodPanels;
 GodPanel* gGodDrawList[0x4C];
 s8 sShowBalloons;
@@ -147,22 +138,22 @@ void DrawPanels() {
 void AddLines(GodAreaTile* from) {
     for (int i = 0; i < 5; i++) {
         GodAreaTile* to = FindTile(from->mInfo->mLinks[i]);
-        if (to != 0 && fn_4_989FC(from, to) == 0) {
-            fn_4_9892C(from, to);
+        if (to != 0 && FindLine(from, to) == 0) {
+            AddLine(from, to);
         }
     }
 }
 
 void RemoveLines(GodAreaTile* to) {
-    void* line;
+    GodLine* line;
     bool done;
-    CellArrayIterator3 it = CellArrayIterator3(&lbl_4_bss_5A090);
+    CellArrayIterator3 it = CellArrayIterator3(&gGodLines);
     do {
         done = true;
         for (it.First(); !it.IsEnd(); it.Next()) {
-            line = it.Get();
-            if (fn_4_987BC(line, to)) {
-                fn_4_986AC(line);
+            line = (GodLine*)it.Get();
+            if (line->Touches(to)) {
+                delete line;
                 done = false;
                 break;
             }

@@ -2407,23 +2407,23 @@ server/unk_09863C.cpp:
 	.bss        start:0x00059FD8 end:0x0005A030
 
 server/CellArray_2.cpp:
-	.text       start:0x000988C8 end:0x00098BB0
+	.text       start:0x000988C8 end:0x00098BF4
 	.ctors      start:0x00000580 end:0x00000584
 	.rodata     start:0x00029E28 end:0x00029E30
-	.data       start:0x00010E80 end:0x00010E90
-	.bss        start:0x0005A030 end:0x0005A090
+	.data       start:0x00010E80 end:0x00010EE8
+	.bss        start:0x0005A030 end:0x0005A0A8
 
 server/unk_098BB0.cpp:
-	.text       start:0x00098BB0 end:0x00098D44
+	.text       start:0x00098BF4 end:0x00098D44
 	.ctors      start:0x00000584 end:0x00000588
 	.rodata     start:0x00029E30 end:0x00029E38
-	.bss        start:0x0005A090 end:0x0005A100
+	.bss        start:0x0005A0A8 end:0x0005A100
 
 server/MenuRing.cpp:
 	.text       start:0x00098D44 end:0x0009A144
 	.ctors      start:0x00000588 end:0x0000058C
 	.rodata     start:0x00029E38 end:0x00029EA0
-	.data       start:0x00010E90 end:0x000110F0
+	.data       start:0x00010EE8 end:0x000110F0
 	.bss        start:0x0005A100 end:0x0005A1A8
 
 server/GodStateWorldView.cpp:
