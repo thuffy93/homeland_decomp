@@ -87,8 +87,8 @@ void MotionStateCCPlasmaDash::Update(CCreature* owner) {
     }
     mPlayer.GetLength();
     f32 dist = fn_8000874C(&mFrom, &mTo);
-    f32 total = 25.0f * (dist / 150.0f);
     f32 frame = mPlayer.mCurFrame;
+    f32 total = 25.0f * (dist / 150.0f);
     f32 accelEnd = 0.8f * total;
     f32 t;
     if (frame >= total) {
@@ -119,8 +119,9 @@ void MotionStateCCPlasmaDash::Update(CCreature* owner) {
             fn_80008E84(&to, &mTo);
             focus = to;
         }
+        f32 fallback = camera->mFollow.mGroundFallback;
         Vec3 ground = focus;
-        focus.y = 2.5f + gCamera.GetField()->GroundY(&ground, camera->mFollow.mGroundFallback);
+        focus.y = 2.5f + gCamera.GetField()->GroundY(&ground, fallback);
         Vec3 offset = camera->mFollow.mFocus - camera->mFollow.mTarget;
         camera->mFollow.mTarget = focus;
         camera->mFollow.mFocus = focus + offset;
