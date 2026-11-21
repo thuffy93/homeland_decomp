@@ -165,7 +165,7 @@ public:
 };
 extern SManualMsgSender gSManualMsgSender;
 
-static int sMiracle;             // the one being cast
+int sMiracle;                    // the one being cast
 static FrameText* sWhisperFrame; // the text being typed
 static u8 sWhisperData[0x46];
 static u16 sWhisperTo;
