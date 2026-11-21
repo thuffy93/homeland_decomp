@@ -164,6 +164,8 @@ int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int fn_4_E6CAC(int);
 #define SBC_20CF4 fn_4_E6CAC
+int fn_4_E7718(void*, void*);
+#define SBC_22884 fn_4_E7718
 #ifdef SBD_DECLARE
 extern int lbl_4_data_A7C8;
 #endif
@@ -2738,12 +2740,12 @@ int fn_4_DCEFC(int, int, int, int);
 #define SBC_148840 fn_4_DCEFC
 int Notice148A34__FP7Requesti(int, int);
 #define SBC_148A34 Notice148A34__FP7Requesti
-int fn_4_DD1B0(int, int, int, int, int);
-#define SBC_148ADC fn_4_DD1B0
-int fn_4_DD24C(int, int, int, int, int, int, int, int);
-#define SBC_148B78 fn_4_DD24C
-int fn_4_DD3E8(int, int, int, int);
-#define SBC_148CF4 fn_4_DD3E8
+int MessageBoxList__FP7RequestUlUliP12ScriptObject(int, int, int, int, int);
+#define SBC_148ADC MessageBoxList__FP7RequestUlUliP12ScriptObject
+int MessageBoxListText__FP7RequestUlUlPCcUlUliP12ScriptObject(int, int, int, int, int, int, int, int);
+#define SBC_148B78 MessageBoxListText__FP7RequestUlUlPCcUlUliP12ScriptObject
+int ShowText__FP7RequestiiPCc(int, int, int, int);
+#define SBC_148CF4 ShowText__FP7RequestiiPCc
 int CancelRequest__FP7Request(int);
 #define SBC_148E10 CancelRequest__FP7Request
 int Notice148E9C__FP7RequestiiPCc(int, int, int, int);
@@ -3111,6 +3113,8 @@ int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int fn_2_20CF4(int);
 #define SBC_20CF4 fn_2_20CF4
+int fn_2_22884(void*, void*);
+#define SBC_22884 fn_2_22884
 #ifdef SBD_DECLARE
 extern int lbl_2_data_2B938;
 #endif
@@ -5685,12 +5689,12 @@ int fn_2_148840(int, int, int, int);
 #define SBC_148840 fn_2_148840
 int Notice148A34__FP7Requesti(int, int);
 #define SBC_148A34 Notice148A34__FP7Requesti
-int fn_2_148ADC(int, int, int, int, int);
-#define SBC_148ADC fn_2_148ADC
-int fn_2_148B78(int, int, int, int, int, int, int, int);
-#define SBC_148B78 fn_2_148B78
-int fn_2_148CF4(int, int, int, int);
-#define SBC_148CF4 fn_2_148CF4
+int MessageBoxList__FP7RequestUlUliP12ScriptObject(int, int, int, int, int);
+#define SBC_148ADC MessageBoxList__FP7RequestUlUliP12ScriptObject
+int MessageBoxListText__FP7RequestUlUlPCcUlUliP12ScriptObject(int, int, int, int, int, int, int, int);
+#define SBC_148B78 MessageBoxListText__FP7RequestUlUlPCcUlUliP12ScriptObject
+int ShowText__FP7RequestiiPCc(int, int, int, int);
+#define SBC_148CF4 ShowText__FP7RequestiiPCc
 int CancelRequest__FP7Request(int);
 #define SBC_148E10 CancelRequest__FP7Request
 int Notice148E9C__FP7RequestiiPCc(int, int, int, int);

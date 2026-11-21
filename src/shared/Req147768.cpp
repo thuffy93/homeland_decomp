@@ -7,7 +7,9 @@
 // (90%: the original passes the player to fn_2_A35EC, declared with one
 // parameter), Reply (89%: the answer copy's stack slot), AskItems (74%)
 // ReplyObject (99.9%: stack slots), Notice148E9C (90%, as Notice147E20),
-// ReplyList (97.5%) and ReplyObjects (93%: frame size); the other
+// ReplyList (97.5%), ReplyObjects (93%: frame size), MessageBoxListText
+// (90%: float constant addressing), AskRecord (99%) and ShowText (90%, as
+// Notice147E20); the other
 // functions are not written yet.
 #include "types.h"
 #include "game/common.h"
@@ -116,6 +118,7 @@ struct ScriptObj {
 // the reply.
 struct ScriptObject;
 void SetScriptElement(ScriptObject* obj, int index, ScriptValue value);
+ScriptValue GetScriptSlot(ScriptObject* obj, int index);
 
 struct Request {
     SPlayer* mPlayer;
@@ -614,6 +617,65 @@ void ReplyObjects(Request* r, u8 count, u16* ids, int result) {
         for (int j = 0; j < count; j++) {
             ScriptValue e = Value((*(u16*)((u8*)SBC_8001983C(gIdObjects, ids[j]) + 2) << 2) | 1);
             SetScriptElement((ScriptObject*)r->mChoice, j, e);
+        }
+    }
+}
+
+// A message box whose arguments are a script list (count in slot 0, the
+// values from +0x1C).
+int MessageBoxList(Request* r, u32 a4, u32 a5, int a6, ScriptObject* list) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    return SendMessageBox(r, 0, 0, 0, a4, a5, a6, GetScriptSlot(list, 0).ToInt(), 0.0f, (ScriptValue*)((u8*)list + 0x1C));
+}
+
+int MessageBoxListText(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32 a5, int a6, ScriptObject* list) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    return SendMessageBox(r, a1, a2, text, a4, a5, a6, GetScriptSlot(list, 0).ToInt(), 0.0f, (ScriptValue*)((u8*)list + 0x1C));
+}
+
+// Sends an object's 0x30-byte record and waits.
+int AskRecord(Request* r, void* obj) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    u32 len = *(u32*)((u8*)obj + 0x4C0);
+    u8 buf[0x30];
+    SBC_22884((u8*)obj + 0x490, buf);
+    HostSendEscaped(r->mPlayer);
+    SPlayer* p = r->mPlayer;
+    u16 id = p->mId;
+    if ((u8)SBC_A35EC(0x22A)) {
+        SEND_ID(id);
+        SEND_U32(len);
+        SEND_DATA(buf, len);
+        SBC_A3668();
+    }
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return -3;
+}
+
+// Shows a text without waiting for an answer (cancelled with the thread).
+void ShowText(Request* r, int a, int b, const char* text) {
+    if (gScriptManager != 0) {
+        gScriptManager->AddWait((void*)CancelRequest148DEC, r);
+        HostSendEscaped(r->mPlayer);
+        SPlayer* p = r->mPlayer;
+        u32 len = strlen(text) + 1;
+        u16 id = p->mId;
+        if ((u8)SBC_A35EC(0x22D)) {
+            SEND_ID(id);
+            SEND_S16((s16)a);
+            SEND_S16((s16)b);
+            SEND_U32(len);
+            SEND_DATA((void*)text, len);
+            SBC_A3668();
         }
     }
 }
