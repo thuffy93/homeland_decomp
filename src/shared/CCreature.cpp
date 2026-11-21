@@ -2321,7 +2321,7 @@ template <>
 void TState<CCreature>::Update(CCreature* owner) {
 }
 
-static inline CCreature* BinderAt(BinderList& list, int i) {
+static inline CCreature* BinderAt(const BinderList& list, int i) {
     if (i >= list.mCount) {
         while (true) {
         }
@@ -2331,7 +2331,7 @@ static inline CCreature* BinderAt(BinderList& list, int i) {
 
 // Whether a creature of the kind binds it.
 u8 CCreature::V68(int kind) {
-    BinderList binders = VA4(1);
+    const BinderList& binders = VA4(1);
     for (int i = 0; i < binders.mCount; i++) {
         if (kind == BinderAt(binders, i)->unk2) {
             return 1;
@@ -2342,7 +2342,7 @@ u8 CCreature::V68(int kind) {
 
 // The binder of the kind.
 extern "C" CCreature* fn_3_24074(CCreature* c, int kind) {
-    BinderList binders = c->VA4(1);
+    const BinderList& binders = c->VA4(1);
     for (int i = 0; i < binders.mCount; i++) {
         if (kind == BinderAt(binders, i)->unk2) {
             return BinderAt(binders, i);
@@ -2571,9 +2571,10 @@ f32 fn_8000874C(const Vec2* a, const Vec2* b);                  // the distance
 
 // Walks to a point, facing it.
 extern "C" void fn_3_24A8C(CCreature* c, const u8* msg) {
+    f32 facing;
     f32 angle;
     fn_800087E0(&angle, &c->mPos, (const Vec2*)(msg + 4));
-    f32 facing = angle;
+    facing = angle;
     c->mMover.Start(c, (const Vec2*)(msg + 4), &facing, 0, 1, 0, 0.0f);
 }
 
@@ -2768,7 +2769,8 @@ extern "C" void fn_3_25300(CCreature* c) {
 }
 
 extern "C" void fn_3_25324(CCreature* c) {
-    c->GetBalloon()->unk100 = 0;
+    Balloon* b = c->GetBalloon();
+    b->unk100 = 0;
 }
 
 extern u8 lbl_3_data_7F90[]; // an empty message (placeholder)
@@ -3446,7 +3448,7 @@ extern "C" void fn_3_27184(CCreature* c, const u8* msg) {
     }
     char count[0xC];
     fn_8001B56C(*(const s16*)(msg + 4), count);
-    char text[0x4C];
+    char text[0x40];
     sprintf(text, format, count);
     c->mFloatText.unk90 = 7;
     u32 color = lbl_3_rodata_367D0;
@@ -3703,8 +3705,13 @@ extern "C" void fn_3_27C68(CCreature* c, const u8* msg) {
     fn_8002A3F8(9, c->GetPosition(), 100, 0, 1);
 }
 
-extern "C" void fn_3_27D00(CCreature* c, const u8* msg) {
-    c->SetExpression((s8)msg[2], *(const s16*)(msg + 4));
+struct ExpressionMsg {
+    u8 unk0[2];
+    s8 mExpression;
+    s16 mFrames;
+};
+extern "C" void fn_3_27D00(CCreature* c, const ExpressionMsg* msg) {
+    c->SetExpression(msg->mExpression, msg->mFrames);
 }
 
 extern "C" void fn_3_27D30(CCreature* c) {
