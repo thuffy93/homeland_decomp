@@ -21,7 +21,7 @@ static inline f32 CeilF(f32 x) {
     return ceil(x);
 }
 
-static inline int RoundF(f32 x) {
+static inline f32 RoundF(f32 x) {
     return x >= 0.0f ? FloorF(0.5f + x) : CeilF(x - 0.5f);
 }
 
@@ -103,6 +103,12 @@ void SCondition::CountDown(int slot, s16 frames) {
 void SCondition::TickLasting(void* p) {
     int kind;
     s16 damage;
+#ifdef MODULE_ALONE
+    // (alone allocates the message values in this order)
+    u16 id;
+    u8 dead;
+    s16 hp;
+#endif
     s16* out = (s16*)p;
     if (mOwner->mHp <= 0) {
         return;
@@ -126,9 +132,15 @@ void SCondition::TickLasting(void* p) {
     }
     mOwner->mZone->Touch();
     SCreature* owner = mOwner;
+#ifdef MODULE_ALONE
+    dead = result;
+    hp = owner->mHp;
+    id = owner->mId;
+#else
     u8 dead = result;
     s16 hp = owner->mHp;
     u16 id = owner->mId;
+#endif
     if (BeginHostMsg(0x1CA)) {
         HostWriteU16(id);
         HostWriteU8(kind);
