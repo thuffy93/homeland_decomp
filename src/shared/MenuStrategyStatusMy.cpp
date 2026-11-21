@@ -46,6 +46,14 @@ extern const TexRect lbl_800F47A8; // the page arrows
 extern const TexRect lbl_800F47B8;
 }
 
+// Unreferenced file statics (as in MenuStatusSub_Strategy).
+static u32 sRed = 0xA40025FF;
+static u32 sYellow = 0xFFD63FFF;
+static u32 sGreen = 0x67CC67FF;
+static u8 sUnkC = 1;
+static f64 sUnk10 = 3.0;
+static f64 sUnk18 = 0.5;
+
 #define CAM(T, off) (*(T*)((u8*)&gCamera + (off)))
 extern u8 gCamera[];
 
@@ -175,8 +183,12 @@ void MenuFrameStatusMy::Draw() {
 }
 
 // The menu's frame, sized for the screen (set at start).
-static const MenuPoint sPos(0xA0, 0x10E);
-static MenuPoint sSize(lbl_804D91A8.x * 2 + 0x122, lbl_804D91A8.y * 2 + 0x8C);
+struct RawPoint {
+    u16 x;
+    u16 y;
+};
+static const RawPoint sPos = {0xA0, 0x10E};
+static RawPoint sSize = {lbl_804D91A8.x * 2 + 0x122, lbl_804D91A8.y * 2 + 0x8C};
 
 // The conditions the status page lists, by slot.
 static StatusCondition sConditions[20] = {
@@ -204,7 +216,7 @@ static StatusCondition sConditions[20] = {
 
 MenuStatusMy::MenuStatusMy(CCreature* player, MenuStack* stack) : Menu(stack), mStrategy(player) {
     MenuFrame* frame = new MenuFrame;
-    frame->Init(sPos, sSize, this, &mStrategy, 0x14);
+    frame->Init(*(const MenuPoint*)&sPos, *(const MenuPoint*)&sSize, this, &mStrategy, 0x14);
     mFrame = frame;
     Show();
     mStrategy.mFrame = mFrame;
@@ -776,9 +788,8 @@ extern "C" void fn_3_6D5B4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
 }
 
 // Where the conditions are listed.
-static const MenuPoint sConditionGrid[8] = {
-    MenuPoint(0x00, 0x00), MenuPoint(0x00, 0x14), MenuPoint(0x00, 0x28), MenuPoint(0x63, 0x00),
-    MenuPoint(0x63, 0x14), MenuPoint(0x63, 0x28), MenuPoint(0xC6, 0x00), MenuPoint(0xC6, 0x14),
+static const RawPoint sConditionGrid[8] = {
+    {0x00, 0x00}, {0x00, 0x14}, {0x00, 0x28}, {0x63, 0x00}, {0x63, 0x14}, {0x63, 0x28}, {0xC6, 0x00}, {0xC6, 0x14},
 };
 
 // The player's conditions (or, with none, whether it is well, inactive or
@@ -788,7 +799,7 @@ extern "C" void fn_3_6D830(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     ((MenuStrategyStatus*)s)->SetColor(lbl_804D5C8C);
     const ConditionState* state = (const ConditionState*)((u8*)s->mPlayer + 0x304);
     lbl_804D7CDC = 0x140;
-    const MenuPoint* at = sConditionGrid;
+    const RawPoint* at = sConditionGrid;
     s8 shown = 0;
     lbl_804D7CE6 = 2;
     MenuPoint base = pos;
