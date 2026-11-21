@@ -145,7 +145,7 @@ void PlayerHud::Close() {
 
 // The creatures in front of the player.
 extern "C" void fn_3_39B58(PlayerHud* hud, HudCandidate* best) {
-    for (ObjectRange r(&gCamera); r.mCur < r.mEnd; r.Next()) {
+    for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd; r.Next()) {
         CCreature* c = *r.mCur;
         if (c == hud->mOwner) {
             continue;

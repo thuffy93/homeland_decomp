@@ -271,7 +271,7 @@ extern "C" void fn_3_55784(TechniqueTargeting* t) {
         }
     }
     if (t->mActor->mType == 0x4011) {
-        for (ObjectRange r(&gCamera); r.mCur < r.mEnd; r.Next()) {
+        for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd; r.Next()) {
             ((Appearance*)PF(*r.mCur, void*, 0x300))->SetColor(0, &COLOR_WHITE);
         }
     }
@@ -534,7 +534,7 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
         }
     }
     if (t->mActor->mType == 0x4011) {
-        for (ObjectRange r(&gCamera); r.mCur < r.mEnd; r.Next()) {
+        for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd; r.Next()) {
             CCreature* c = *r.mCur;
             if (c == t->mActor) {
                 continue;

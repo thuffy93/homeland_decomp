@@ -519,7 +519,7 @@ struct ObjectRange {
 
 // Updates every creature's balloon.
 extern "C" void fn_3_9E24() {
-    for (ObjectRange r(&gCamera); r.mCur < r.mEnd;) {
+    for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
         r.Next();
         fn_3_9D1C(c->GetBalloon(), c);
@@ -580,7 +580,7 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
     BalloonEntry entries[65];
     int count = 0;
     f32 span = farHeight - nearHeight;
-    for (ObjectRange r(&gCamera); r.mCur < r.mEnd;) {
+    for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
         r.Next();
         BalloonEntry* e = &entries[count];

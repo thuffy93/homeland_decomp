@@ -278,7 +278,7 @@ extern "C" void fn_3_73B30(FloatText* t) {
 
 // Every creature's text, a frame on.
 extern "C" void fn_3_73EF0() {
-    for (ObjectRange r(&gCamera); r.mCur < r.mEnd;) {
+    for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
         r.Next();
         fn_3_73768(&c->mFloatText);
@@ -319,7 +319,7 @@ extern "C" void fn_3_73F64() {
     }
     u32 count = 0;
     FloatTextEntry entries[68];
-    for (ObjectRange r(&gCamera); r.mCur < r.mEnd;) {
+    for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
         r.Next();
         FloatTextEntry* e = &entries[count];
