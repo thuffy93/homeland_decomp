@@ -1,7 +1,11 @@
 // An abio (a non-player creature that isn't a monster; the splitter's unit
 // name), its host messages, and CCreature's default virtuals (they live in
 // this file). Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: draft. Alone builds it as alone/CAbio_2 (src/alone/CAbio_2.cpp),
+// without most of the CCreature virtuals.
+#ifdef MODULE_ALONE
+#include "alone/CAbio_3.h"
+#endif
 #include "game/CCreature.h"
 #include "game/StateCC.h"
 #include "game/main/mpsStream.h"
@@ -334,6 +338,7 @@ u8 CCreature::VC0() {
     return 0;
 }
 
+#ifndef MODULE_ALONE // these are in another unit in alone
 u8 CCreature::V74() {
     return mHeldBy != 0xFFFF;
 }
@@ -341,6 +346,8 @@ u8 CCreature::V74() {
 u8 CCreature::V78() {
     return mHolding != 0xFFFF;
 }
+
+#endif
 
 CCreature* CCreature::Resolve(int which) {
     return fn_3_22EC0(this, which);
@@ -350,6 +357,7 @@ void CCreature::VC4(int which, u16 id) {
     (&mHeldBy)[(u8)which] = id;
 }
 
+#ifndef MODULE_ALONE // these are in another unit in alone
 static inline const char* const& CitizenName(int kind) {
     if (kind == 0) {
         while (true) {
@@ -449,3 +457,4 @@ u8 CCreature::V70() {
 FlagAndValue* CCreature::V8C() {
     return 0;
 }
+#endif
