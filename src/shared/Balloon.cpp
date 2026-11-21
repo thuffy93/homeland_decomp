@@ -63,9 +63,10 @@ extern const u16 sTyping;
 extern const u16 sFlag2;
 
 // A Shift-JIS lead byte, a control code (0xFD, 0xFE) or a whole character.
-static inline bool IsLead(u16 c) {
+static inline bool IsLead(int c) {
     bool lead = 0;
-    if ((c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xEF) || c == 0xFD || c == 0xFE || c >= 0x100) {
+    if (((u16)c >= 0x81 && (u16)c <= 0x9F) || ((u16)c >= 0xE0 && (u16)c <= 0xEF) || (u16)c == 0xFD ||
+        (u16)c == 0xFE || (u16)c >= 0x100) {
         lead = 1;
     }
     return lead;
