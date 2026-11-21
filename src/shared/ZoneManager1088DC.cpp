@@ -15,6 +15,7 @@
 #include "game/common.h"
 #include "game/HostRodata.h"
 #include "game/main/CellArray.h"
+#include "game/ZonePools.h"
 #include "game/HostMsg.h"
 #include "game/ScriptBuiltinCallees.h"
 
@@ -322,18 +323,9 @@ struct ZoneIter12 : public CellArray::Iterator {
     u32 unk8;
 };
 
-// The object-list pool and the node pool (their methods and destructors
-// are in the next unit).
-class ListPool : public CellArray {
-public:
-    ListPool() {}
-    virtual ~ListPool();
-};
-class NodePool : public CellArray {
-public:
-    NodePool() { Clear(); }
-    virtual ~NodePool();
-};
+// The object-list pool and the node pool (game/ZonePools.h).
+typedef SZonePassengerGroupArray ListPool;
+typedef SZonePassengerArray NodePool;
 
 // A zone move: the players to move (ids), the target zone and position.
 // The ids are a plain base; the vtables (of ZoneMoveBase and of
@@ -418,16 +410,8 @@ public:
     s16 m58;
 };
 
-// The zone moves (ZoneCollect10CF60.cpp; the node's constructor and the
-// destructors are in the next unit).
-struct CollectNode {
-    CollectNode();
-    ~CollectNode();
-
-    CollectNode* mNext;
-    s8 mUsed;
-    SZoneCollectInfo* mInfo;
-};
+// The zone moves (ZoneCollect10CF60.cpp; CollectNode is in
+// game/ZonePools.h, its constructor and destructor in CellArray_10BD68.cpp).
 struct CollectIter {
     CollectIter(CollectNode* node) { mNode = node; }
     SZoneCollectInfo* operator*() {
@@ -463,13 +447,13 @@ struct CollectList {
     CollectNode* mHead;
     CollectNode mNodes[8];
 };
-class SZoneCollectInfoArray : public CellArray {
-public:
-    virtual ~SZoneCollectInfoArray();
+struct SZoneCollectInfoArray {
+    ~SZoneCollectInfoArray();
     void Setup();
     u8 HasMap(s16 map);
     u8 AnyBusy();
 
+    TCellArray<SZoneCollectInfo> mCells;
     CollectList mList;
 };
 
@@ -487,7 +471,7 @@ static s16 sSerial;
 static SZoneCollectInfoArray sMoves;
 
 void ZoneManagerSetup() {
-    SBC_10BF10(&sNodePool);
+    sNodePool.Setup();
     SBC_10C2AC(&sListPool);
     sMoves.Setup();
     sList = 0;
@@ -496,7 +480,7 @@ void ZoneManagerSetup() {
 }
 
 void ZoneManagerRelease() {
-    SBC_10BF50((int*)&sNodePool);
+    sNodePool.Release();
     SBC_10C2EC(&sListPool);
 }
 
@@ -638,7 +622,7 @@ void CommitList() {
 
 // Adds an object to the list being built.
 void AddToList(SCreature* c, void* b, u16 v, const f32* pos, const f32* dir, f32 f) {
-    if (SBC_10BF7C((int*)&sNodePool, c)) {
+    if (sNodePool.Find(c)) {
         HANG();
     }
     void* user;
@@ -935,7 +919,7 @@ extern "C" void SendToLobby(SCreature* c) {
 }
 
 int ListsIdle() {
-    return sNodePool.CountUsed() == 0 ? 1 : 0;
+    return sNodePool.mCells.CountUsed() == 0 ? 1 : 0;
 }
 
 void UpdateMoves();
@@ -953,8 +937,8 @@ void UpdateListsDone();
 // Runs every object list through its states.
 void UpdateLists() {
     UpdateMoves();
-    for (int i = 0; i < sListPool.mCount; i++) {
-        List10C* list = (List10C*)fn_80019178(&sListPool, i);
+    for (int i = 0; i < sListPool.mCells.mCount; i++) {
+        List10C* list = (List10C*)fn_80019178(&sListPool.mCells, i);
         if (list != 0) {
             int state;
             do {
@@ -1033,8 +1017,8 @@ void FlagZone(SZone* zone) {
 void CommitMove(SZoneCollectInfo* move) {
     ZoneIter12 it = ZoneIter12(&sZones);
     for (; !it.IsEnd(); it.Next()) {
-        int max = sListPool.mCount;
-        if (max == sListPool.CountUsed()) {
+        int max = sListPool.mCells.mCount;
+        if (max == sListPool.mCells.CountUsed()) {
             break;
         }
         SZone* zone = (SZone*)it.Get();
@@ -1151,7 +1135,7 @@ void ListState2(List10C* list) {
     if (sMoves.HasMap(list->m2C)) {
         return;
     }
-    if (lbl_804D6DA4 == 0 && ListHasPlayer(list) && sListPool.CountUsed() >= 2) {
+    if (lbl_804D6DA4 == 0 && ListHasPlayer(list) && sListPool.mCells.CountUsed() >= 2) {
         return;
     }
     if (list->m1C != 0) {
@@ -1212,7 +1196,7 @@ void ListState3(List10C* list) {
 }
 
 void MarkArrived(SCreature* c) {
-    ListNode10C* node = (ListNode10C*)SBC_10BF7C((int*)&sNodePool, c);
+    ListNode10C* node = (ListNode10C*)sNodePool.Find(c);
     if (node != 0) {
         if ((int)node->mList->mNext > 3) {
             HANG();
@@ -1276,7 +1260,7 @@ void ListState5(List10C* list) {
 }
 
 void MarkReady(SCreature* c) {
-    ListNode10C* node = (ListNode10C*)SBC_10BF7C((int*)&sNodePool, c);
+    ListNode10C* node = (ListNode10C*)sNodePool.Find(c);
     if (node != 0) {
         if ((int)node->mList->mNext != 5) {
             HANG();
@@ -1292,11 +1276,11 @@ void ListState6(List10C* list) {}
 void UpdateListsDone() {
     List10C* list;
     for (u32 i = 0; i < PLAYER_MAX; i++) {
-        list = (List10C*)fn_80019178(&sListPool, i);
+        list = (List10C*)fn_80019178(&sListPool.mCells, i);
         if (list != 0 && list->m2E != 0 && (int)list->mNext == 6) {
             u8 all = 1;
             for (u32 j = 0; j < PLAYER_MAX; j++) {
-                List10C* other = (List10C*)fn_80019178(&sListPool, j);
+                List10C* other = (List10C*)fn_80019178(&sListPool.mCells, j);
                 if (other != 0 && other->m2E == 0 && other->m2C == list->m2C) {
                     if ((int)other->mNext == 6) {
                         list->Merge(other);
@@ -1577,7 +1561,7 @@ void PlaceFollower(ListNode10C* node, SZone* zone) {
     if (leader == 0) {
         HANG();
     }
-    ListNode10C* lead = (ListNode10C*)SBC_10BF7C((int*)&sNodePool, leader);
+    ListNode10C* lead = (ListNode10C*)sNodePool.Find(leader);
     if (lead == 0 || !(lead->mFlags & 4)) {
         HANG();
     }
@@ -1700,7 +1684,7 @@ int PlayersSettled() {
     NetIter it = NetIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
     for (; it.mIndex < it.mEnd; it.Next()) {
         SCreature* c = (SCreature*)it.Get();
-        ListNode10C* node = (ListNode10C*)SBC_10BF7C((int*)&sNodePool, c);
+        ListNode10C* node = (ListNode10C*)sNodePool.Find(c);
         if (node != 0) {
             u8* zone = (u8*)node->mList->UseB();
             if (zone == 0) {

@@ -10,6 +10,7 @@
 #include "types.h"
 #include "game/common.h"
 #include "game/main/CellArray.h"
+#include "game/ZonePools.h"
 
 #define HANG() while (true) {}
 
@@ -23,18 +24,13 @@ extern "C" void* memset(void* dst, int c, u32 n);
 #else
 #define COLLECT_EXTRA 0
 #endif
-struct SZoneCollectInfo {
+class SZoneCollectInfo {
+public:
     u8 unk0[0x34 + COLLECT_EXTRA];
     s8 mBusy;
     u8 unk35[0x58 - 0x35];
     s16 mMap;
     u8 unk5A[2];
-};
-
-struct CollectNode {
-    CollectNode* mNext;
-    s8 mUsed;
-    SZoneCollectInfo* mInfo;
 };
 
 struct CollectList;
@@ -132,12 +128,13 @@ struct CollectList {
     CollectNode mNodes[8];
 };
 
-class SZoneCollectInfoArray : public CellArray {
-public:
+// The cells and their list (CellArray_10BD68.cpp has the destructor).
+struct SZoneCollectInfoArray {
     void Setup();
     u8 HasMap(s16 map);
     u8 AnyBusy();
 
+    TCellArray<SZoneCollectInfo> mCells;
     CollectList mList;
 };
 
@@ -145,7 +142,7 @@ public:
 static u8 sCollectMemory[(sizeof(SZoneCollectInfo) * 8 + 3 & ~3) + 8];
 
 void SZoneCollectInfoArray::Setup() {
-    Init(sCollectMemory, sizeof(SZoneCollectInfo), 8, (int)"SZoneCollectInfoArray");
+    mCells.Init(sCollectMemory, sizeof(SZoneCollectInfo), 8, (int)"SZoneCollectInfoArray");
     mList.mHead = 0;
     memset(mList.mNodes, 0, sizeof(mList.mNodes));
 }
@@ -153,7 +150,7 @@ void SZoneCollectInfoArray::Setup() {
 // Adds a collect info; size is the cell size asked for.
 void* GameManagerCallA(void* manager, void* size) {
     SZoneCollectInfoArray* self = (SZoneCollectInfoArray*)manager;
-    SZoneCollectInfo* info = (SZoneCollectInfo*)self->CellArray::Alloc((u32)size);
+    SZoneCollectInfo* info = (SZoneCollectInfo*)self->mCells.Alloc((u32)size);
     if (info == 0) {
         HANG();
     }
@@ -167,7 +164,7 @@ void GameManagerCallB(void* manager, void* p) {
     SZoneCollectInfoArray* self = (SZoneCollectInfoArray*)manager;
     SZoneCollectInfo* info = (SZoneCollectInfo*)p;
     self->mList.Erase(self->mList.Find(info));
-    self->Free(self->IndexOf(info));
+    self->mCells.Free(self->mCells.IndexOf(info));
 }
 
 u8 SZoneCollectInfoArray::HasMap(s16 map) {

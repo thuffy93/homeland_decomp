@@ -966,12 +966,6 @@ void RunListNow__FP7List10CP11ListNode10C(void*, void*);
 #define SBC_10B788 RunListNow__FP7List10CP11ListNode10C
 int HoldListMap__FP7List10C(void*);
 #define SBC_10BA0C HoldListMap__FP7List10C
-int fn_4_62FE4(void*);
-#define SBC_10BF10 fn_4_62FE4
-int fn_4_63024(int*);
-#define SBC_10BF50 fn_4_63024
-u32 fn_4_63050(int*, void*);
-#define SBC_10BF7C fn_4_63050
 int Init__12PoolEntry10CFPvPvUsfPCfPCf(void*, void*, void*, s16, f32, f32*, f32*);
 #define SBC_10C160 Init__12PoolEntry10CFPvPvUsfPCfPCf
 int fn_4_63350(int*, int);
@@ -4139,12 +4133,6 @@ void RunListNow__FP7List10CP11ListNode10C(void*, void*);
 #define SBC_10B788 RunListNow__FP7List10CP11ListNode10C
 int HoldListMap__FP7List10C(void*);
 #define SBC_10BA0C HoldListMap__FP7List10C
-int fn_2_10BF10(void*);
-#define SBC_10BF10 fn_2_10BF10
-int fn_2_10BF50(int*);
-#define SBC_10BF50 fn_2_10BF50
-u32 fn_2_10BF7C(int*, void*);
-#define SBC_10BF7C fn_2_10BF7C
 int Init__12PoolEntry10CFPvPvUsfPCfPCf(void*, void*, void*, s16, f32, f32*, f32*);
 #define SBC_10C160 Init__12PoolEntry10CFPvPvUsfPCfPCf
 int fn_2_10C27C(int*, int);
