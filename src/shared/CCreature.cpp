@@ -672,26 +672,16 @@ extern "C" void fn_3_203D8(CCreature* c, int condition) {
     }
 }
 
-// A field area (gCamera+0x218, 0x3C bytes each; count at +0x10C).
-struct FieldArea {
-    /* 0x00 */ u8 unk0[0x10];
-    /* 0x10 */ u32 mFlags; // 0x10: blocked
-    /* 0x14 */ u8 unk14[0x28];
-};
-static const u32 sBlockedFlag = 0x10; // the blocked flag
+// The zone map (gCamera+0x108); its objects are the areas a creature may
+// be blocked by.
+static inline CameraField* ZoneField() {
+    return (CameraField*)((u8*)&gCamera + 0x108);
+}
+static const u32 sBlockedFlag = 0x10; // FieldObject: no walls
 extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a);
 
-static inline FieldArea* AreaAt(u16 i) {
-    FieldArea* areas = *(FieldArea**)((u8*)&gCamera + 0x218);
-    if (!areas) {
-        while (true) {
-        }
-    }
-    if (i >= *(u32*)((u8*)&gCamera + 0x10C)) {
-        while (true) {
-        }
-    }
-    return &areas[i];
+static inline FieldObject* AreaAt(u16 i) {
+    return ZoneField()->GetObject(i);
 }
 
 // Whether the creature can stand with every area but one blocked; if
@@ -701,18 +691,18 @@ extern "C" void fn_3_203F0(CCreature* c, u16 area) {
     if (c->mMoving) {
         pos = *(Vec2*)&c->mMover;
     }
-    if (!*(FieldArea**)((u8*)&gCamera + 0x218)) {
+    if (!ZoneField()->mObjects) {
         while (true) {
         }
     }
-    for (u16 i = 0; i < *(u32*)((u8*)&gCamera + 0x10C); i++) {
+    for (u16 i = 0; i < ZoneField()->mHead.mObjectCount; i++) {
         AreaAt(i)->mFlags |= sBlockedFlag;
     }
     fn_3_206D8(c, &pos, 3);
     AreaAt(area)->mFlags &= ~0x10;
     u8 blocked = fn_3_206D8(c, &pos, 3) == 0;
-    for (u16 i = 0; i < *(u32*)((u8*)&gCamera + 0x10C); i++) {
-        FieldArea* a = AreaAt(i);
+    for (u16 i = 0; i < ZoneField()->mHead.mObjectCount; i++) {
+        FieldObject* a = AreaAt(i);
         if (a->mFlags & 4) {
             a->mFlags |= sBlockedFlag;
         } else {
