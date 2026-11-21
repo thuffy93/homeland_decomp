@@ -88,12 +88,12 @@ struct MpsConfig {
 class CNetStartupTask : public NetStartupTask {
 public:
     CNetStartupTask() {}
-    virtual void Unk08();
+    virtual int Unk08();
     virtual void Unk0C();
     virtual void Unk10();
     virtual void Unk14();
-    virtual void Unk18();
-    virtual void Unk1C();
+    virtual int Unk18();
+    virtual int Unk1C();
     virtual int Unk20();
     virtual void Unk24();
 };
@@ -147,12 +147,12 @@ u8 fn_3_A0030(void);
 u8 fn_3_A1B04(void);
 void fn_3_A1AA0(void);
 void fn_3_9FEA8(void);
-void fn_3_9FBE4(NetConfig* config);
+int fn_3_9FBE4(NetConfig* config);
 void fn_3_9FD60(NetConfig* config);
 void fn_3_9FB40(void);
 void fn_3_9FD34(void);
-void fn_3_9FB6C(void);
-void fn_3_9FD14(void);
+int fn_3_9FB6C(void);
+int fn_3_9FD14(void);
 }
 
 #define HANG() while (true) {}
@@ -278,7 +278,7 @@ void NetStart(int a, int b, int c) {
     }
     LoadConfig();
     fn_8002D210(2);
-    sNetStartupTask.Start(a, b, c);
+    sNetStartupTask.Start((void*)a, (NetStartupTask::Callback)b, c);
 }
 
 bool NetIsBusy() {
@@ -373,8 +373,8 @@ void NetDrawStatus() {
     fn_8002FC38();
 }
 
-void CNetStartupTask::Unk08() {
-    fn_3_9FBE4(&sNetConfig);
+int CNetStartupTask::Unk08() {
+    return fn_3_9FBE4(&sNetConfig);
 }
 
 void CNetStartupTask::Unk0C() {
@@ -389,12 +389,12 @@ void CNetStartupTask::Unk14() {
     fn_3_9FD34();
 }
 
-void CNetStartupTask::Unk18() {
-    fn_3_9FB6C();
+int CNetStartupTask::Unk18() {
+    return fn_3_9FB6C();
 }
 
-void CNetStartupTask::Unk1C() {
-    fn_3_9FD14();
+int CNetStartupTask::Unk1C() {
+    return fn_3_9FD14();
 }
 
 int CNetStartupTask::Unk20() {
