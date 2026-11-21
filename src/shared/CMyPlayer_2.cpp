@@ -1514,6 +1514,8 @@ public:
     /* 0x00 */ u32 mFlags;
     /* 0x04 */ MenuStack* mStack;
     /* 0x08 */ void* mFrame;
+    /* 0x0C */ u8 unkC[4];
+    /* 0x10 */ MenuRingYesNoCallback mCallback; // the rest of Menu.h's MenuRingYesNo (0x14 bytes)
 };
 
 class MenuMoney;
@@ -1979,9 +1981,9 @@ extern "C" int fn_3_2F998(void* user, int choice);
 // Asks before duplicating an item (for twice its price).
 int DuplicateItem(BackpackOwner* owner, Item* item, Menu* menu) {
     ((CMyPlayer*)owner)->mDuplicated = item->mNetId;
+    char text[0x64];
     char price[0x64];
     fn_8001B56C(*(const u16*)&gItemKind[item->mId] * 2, price);
-    char text[0x64];
     sprintf(text, lbl_3_rodata_26B04, price);
     if (strlen(text) >= 100) {
         while (true) {
