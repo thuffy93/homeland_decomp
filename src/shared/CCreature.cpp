@@ -892,6 +892,7 @@ extern "C" void fn_3_20AD4(CCreature* c, const f32* angle) {
 
 struct Angle {
     f32 value;
+    bool Clamp(f32 lo, f32 hi);
     f32 Distance(const Angle& other) const;
     f32 Direction(const Angle& other) const;
 };
@@ -1028,10 +1029,6 @@ f32 CCreature::GroundHeight() {
     return h;
 }
 
-struct AngleClamp {
-    f32 value;
-    bool Clamp(f32 lo, f32 hi);
-};
 extern "C" void fn_3_2360C(CCreature* c);
 
 static inline bool NoneSet(const s8* flags, int count) {
@@ -1052,7 +1049,7 @@ extern "C" void fn_3_21004(CCreature* c) {
     if (!bound) {
         return;
     }
-    u8 free = NoneSet(c->m364, 2);
+    u8 free = NoneSet(c->m364, 1);
     if (free) {
         free = !(c->mFlags21 & 0x80);
     }
@@ -1063,7 +1060,7 @@ extern "C" void fn_3_21004(CCreature* c) {
     if (31.415928f == PF(c, f32, 0x2EC)) {
         return;
     }
-    AngleClamp a;
+    Angle a;
     a.value = c->mFacing;
     bool clamped = a.Clamp(PF(c, f32, 0x2EC), PF(c, f32, 0x2F0));
     c->SetFacing(a.value);
@@ -1075,12 +1072,12 @@ extern "C" void fn_3_21004(CCreature* c) {
 // Whether the facing is within the allowed arc.
 extern "C" u8 fn_3_2114C(CCreature* c) {
     fn_3_2360C(c);
-    if (31.415928f == PF(c, f32, 0x2EC)) {
-        return 1;
+    if (31.415928f != PF(c, f32, 0x2EC)) {
+        Angle a;
+        a.value = c->mFacing;
+        return (int)(a.Clamp(PF(c, f32, 0x2EC), PF(c, f32, 0x2F0)) == 0);
     }
-    AngleClamp a;
-    a.value = c->mFacing;
-    return a.Clamp(PF(c, f32, 0x2EC), PF(c, f32, 0x2F0)) == 0;
+    return 1;
 }
 
 extern "C" f32 fn_3_14048(CameraField* field, const Vec3* pos, s16* cells, int* out); // the ground's height
@@ -2839,7 +2836,7 @@ extern "C" void fn_3_251B8(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_2520C(CCreature* c, const u8* msg) {
-    u8 other = gLocalPlayer->mId != *(const u16*)(msg + 0x9E);
+    int other = *(const u16*)(msg + 0x9E) != gLocalPlayer->mId;
     fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, other, ((const s8*)msg)[0xA0] != 0, ((const s8*)msg)[0xA1] != 0);
 }
 
