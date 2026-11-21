@@ -626,10 +626,12 @@ void SZone::StepEvent(int id, int n) {
 extern "C" int fn_4_660B0(ZoneEvent* event); // (placeholder)
 
 int SZone::EventAverage() {
+    ZoneEvent* ev;
     int sum = 0;
     int n = 0;
-    for (int i = 0; i < 0x10; i++) {
-        ZoneEvent* ev = &mEvents[i];
+    int i;
+    for (i = 0; i < 0x10; i++) {
+        ev = &mEvents[i];
         if (fn_2_10DBF8(ev)) {
             sum += fn_4_660B0(ev);
             n++;
