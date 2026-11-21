@@ -2386,40 +2386,40 @@ int WorldQueryWrap2__Fv(void);
 #define SBC_1434D8 WorldQueryWrap2__Fv
 void SelectNthLargest__FPvPvi(void*, void*, int);
 #define SBC_14352C SelectNthLargest__FPvPvi
-void* fn_4_D92B0(void);
-#define SBC_1437C8 fn_4_D92B0
-void* fn_4_D92B8(void);
-#define SBC_1437EC fn_4_D92B8
-void* fn_4_D92C0(void);
-#define SBC_143810 fn_4_D92C0
-void* fn_4_D92C8(void);
-#define SBC_143854 fn_4_D92C8
-void fn_4_D92D0(void);
-#define SBC_1438C0 fn_4_D92D0
-void fn_4_D92D4(int, ScriptValue*);
-#define SBC_1438F0 fn_4_D92D4
-void fn_4_D92D8(int);
-#define SBC_143A0C fn_4_D92D8
-void fn_4_D92FC(void);
-#define SBC_143A30 fn_4_D92FC
-void fn_4_D9324(void);
-#define SBC_143A58 fn_4_D9324
-int fn_4_D934C(void);
-#define SBC_143A80 fn_4_D934C
-int fn_4_D9374(void);
-#define SBC_143AA8 fn_4_D9374
-void fn_4_D9390(void);
-#define SBC_143AC4 fn_4_D9390
-int fn_4_D9394(void);
-#define SBC_143B0C fn_4_D9394
-void fn_4_D939C(void);
-#define SBC_143C10 fn_4_D939C
-int fn_4_D93A0(void);
-#define SBC_143C54 fn_4_D93A0
-void fn_4_D93A8(f32);
-#define SBC_143C6C fn_4_D93A8
-void fn_4_D93AC(int);
-#define SBC_143CA4 fn_4_D93AC
+void* PlayerScript__Fv(void);
+#define SBC_1437C8 PlayerScript__Fv
+void* PartnerScript__Fv(void);
+#define SBC_1437EC PartnerScript__Fv
+void* SummonScript__Fv(void);
+#define SBC_143810 SummonScript__Fv
+void* CompanionScript__Fv(void);
+#define SBC_143854 CompanionScript__Fv
+void CompanionLeave__Fv(void);
+#define SBC_1438C0 CompanionLeave__Fv
+void CallOnCreatures__FiP11ScriptValue(int, ScriptValue*);
+#define SBC_1438F0 CallOnCreatures__FiP11ScriptValue
+void OpenMenu__Fi(int);
+#define SBC_143A0C OpenMenu__Fi
+void OpenMenu1__Fv(void);
+#define SBC_143A30 OpenMenu1__Fv
+void OpenMenu0__Fv(void);
+#define SBC_143A58 OpenMenu0__Fv
+int Query22E50__Fv(void);
+#define SBC_143A80 Query22E50__Fv
+int FlagA__Fv(void);
+#define SBC_143AA8 FlagA__Fv
+void Refresh91100__Fv(void);
+#define SBC_143AC4 Refresh91100__Fv
+int CanSave__Fv(void);
+#define SBC_143B0C CanSave__Fv
+void Save__Fv(void);
+#define SBC_143C10 Save__Fv
+int InMode15__Fv(void);
+#define SBC_143C54 InMode15__Fv
+void SetZoneValue__Ff(f32);
+#define SBC_143C6C SetZoneValue__Ff
+void SetFlagB__Fi(int);
+#define SBC_143CA4 SetFlagB__Fi
 void* fn_4_D94A4(void);
 #define SBC_143D9C fn_4_D94A4
 void fn_4_D94A8(void*);
@@ -5379,40 +5379,40 @@ int WorldQueryWrap2__Fv(void);
 #define SBC_1434D8 WorldQueryWrap2__Fv
 void SelectNthLargest__FPvPvi(void*, void*, int);
 #define SBC_14352C SelectNthLargest__FPvPvi
-void* fn_2_1437C8(void);
-#define SBC_1437C8 fn_2_1437C8
-void* fn_2_1437EC(void);
-#define SBC_1437EC fn_2_1437EC
-void* fn_2_143810(void);
-#define SBC_143810 fn_2_143810
-void* fn_2_143854(void);
-#define SBC_143854 fn_2_143854
-void fn_2_1438C0(void);
-#define SBC_1438C0 fn_2_1438C0
-void fn_2_1438F0(int, ScriptValue*);
-#define SBC_1438F0 fn_2_1438F0
-void fn_2_143A0C(int);
-#define SBC_143A0C fn_2_143A0C
-void fn_2_143A30(void);
-#define SBC_143A30 fn_2_143A30
-void fn_2_143A58(void);
-#define SBC_143A58 fn_2_143A58
-int fn_2_143A80(void);
-#define SBC_143A80 fn_2_143A80
-int fn_2_143AA8(void);
-#define SBC_143AA8 fn_2_143AA8
-void fn_2_143AC4(void);
-#define SBC_143AC4 fn_2_143AC4
-int fn_2_143B0C(void);
-#define SBC_143B0C fn_2_143B0C
-void fn_2_143C10(void);
-#define SBC_143C10 fn_2_143C10
-int fn_2_143C54(void);
-#define SBC_143C54 fn_2_143C54
-void fn_2_143C6C(f32);
-#define SBC_143C6C fn_2_143C6C
-void fn_2_143CA4(int);
-#define SBC_143CA4 fn_2_143CA4
+void* PlayerScript__Fv(void);
+#define SBC_1437C8 PlayerScript__Fv
+void* PartnerScript__Fv(void);
+#define SBC_1437EC PartnerScript__Fv
+void* SummonScript__Fv(void);
+#define SBC_143810 SummonScript__Fv
+void* CompanionScript__Fv(void);
+#define SBC_143854 CompanionScript__Fv
+void CompanionLeave__Fv(void);
+#define SBC_1438C0 CompanionLeave__Fv
+void CallOnCreatures__FiP11ScriptValue(int, ScriptValue*);
+#define SBC_1438F0 CallOnCreatures__FiP11ScriptValue
+void OpenMenu__Fi(int);
+#define SBC_143A0C OpenMenu__Fi
+void OpenMenu1__Fv(void);
+#define SBC_143A30 OpenMenu1__Fv
+void OpenMenu0__Fv(void);
+#define SBC_143A58 OpenMenu0__Fv
+int Query22E50__Fv(void);
+#define SBC_143A80 Query22E50__Fv
+int FlagA__Fv(void);
+#define SBC_143AA8 FlagA__Fv
+void Refresh91100__Fv(void);
+#define SBC_143AC4 Refresh91100__Fv
+int CanSave__Fv(void);
+#define SBC_143B0C CanSave__Fv
+void Save__Fv(void);
+#define SBC_143C10 Save__Fv
+int InMode15__Fv(void);
+#define SBC_143C54 InMode15__Fv
+void SetZoneValue__Ff(f32);
+#define SBC_143C6C SetZoneValue__Ff
+void SetFlagB__Fi(int);
+#define SBC_143CA4 SetFlagB__Fi
 void* fn_2_143D9C(void);
 #define SBC_143D9C fn_2_143D9C
 void fn_2_143DC0(void*);
