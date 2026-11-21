@@ -1,7 +1,7 @@
 // A technique (feat or spell) on the host. Placeholder names.
 #include "game/STechnique.h"
+#include "game/Condition.h"
 
-void ConditionClear(SCondition* cond, int kind); // alone 0x11414 (placeholder)
 
 // Reverts the owner's disguise (0x3F, 0x40).
 class STechniqueFeatRevertDisguise : public STechnique {
@@ -43,7 +43,7 @@ void STechniqueFeatRevertDisguise::Execute(SCreature* owner, s16* time) {
 }
 
 void STechniqueFeatRevertDisguise::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
-    ConditionClear((SCondition*)owner->GetStatus(), 0xB);
+    ((Condition*)((SCondition*)owner->GetStatus()))->Remove(0xB);
     PhenomenonRevertDisguise* phenomenon = new PhenomenonRevertDisguise(mId, owner, owner, 0);
     if (mId != 0x40) {
         owner->OnTechniqueTarget(owner);

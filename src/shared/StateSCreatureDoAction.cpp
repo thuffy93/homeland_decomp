@@ -1,6 +1,7 @@
 // The base of the host action states: waits for the creature's turn in the
 // zone's action queue, acts, recovers, then finishes. Placeholder names.
 #include "game/StateS.h"
+#include "game/Condition.h"
 #include "game/HostMsg.h"
 
 StateSCreatureDoAction::StateSCreatureDoAction() {
@@ -140,7 +141,7 @@ void StateSCreatureDoAction::UpdateRecover(SCreature* owner) {
 }
 
 bool StateSCreatureDoAction::IsBlocked(SCreature* owner) {
-    if (IsActionLocked(owner->V4C())) {
+    if (((Condition*)(owner->V4C()))->IsActionLocked()) {
         return 1;
     }
     if (owner->GetStatus()->mKind == 3) {
@@ -173,13 +174,13 @@ void StateSCreatureDoAction::Finish(SCreature* owner) {
 void StateSCreatureDoAction::FaceTarget(SCreature* owner) {
     if (mKey.mTargetId != 0xFFFF && mKey.mTargetId != owner->mId) {
         if (owner->mZone->Find(mKey.mTargetId)) {
-            IsActionBlocked(owner->V4C());
+            ((Condition*)(owner->V4C()))->IsActionBlocked();
         }
     } else {
         SMonster* monster = AsMonster(owner);
         if (monster) {
             SCreature* target = owner->mZone->Find(monster->mLastId);
-            if (target && !IsActionBlocked(owner->V4C())) {
+            if (target && !((Condition*)(owner->V4C()))->IsActionBlocked()) {
                 owner->Face(target);
             }
         }

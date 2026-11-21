@@ -27,7 +27,6 @@ f32 Distance__5AngleCFRC5Angle(const f32* a, const f32* b);
 f32 ReachDistance__FP9CCreatureP9CCreature(CCreature* a, CCreature* b);
 f32 NormalizeAngle__Ff(f32 angle);
 u8 fn_3_7FDF0(const Vec2* from, const f32* angle, f32 length, s16 cell); // clear ground ahead
-u8 fn_3_10C7C(CreatureStatus* status);
 void fn_3_39B58(PlayerHud* hud, struct HudCandidate* best);
 void fn_3_39D74(PlayerHud* hud, struct HudCandidate* best);
 void fn_3_39EE8(PlayerHud* hud, const HudTarget* target, struct HudCandidate* best, f32 distance, f32 angle);
@@ -103,7 +102,7 @@ void PlayerHud::Update() {
         return;
     }
     CreatureStatus* status = mOwner->GetStatus();
-    if (mOwner->V74() || fn_3_10C7C(status) || ((u8*)status)[2] == 3) {
+    if (mOwner->V74() || ((Condition*)(status))->IsActionLocked() || ((u8*)status)[2] == 3) {
         Close();
         return;
     }
@@ -163,10 +162,10 @@ extern "C" void fn_3_39B58(PlayerHud* hud, HudCandidate* best) {
         if ((c->mType & 0x20) && c->mHp <= 0) {
             continue;
         }
-        if (hud->mOwner->mReaction.unkD[0] != 0x17 && c->mReaction.m3 == 5) {
+        if (hud->mOwner->mCondition.mSlots[0xD] != 0x17 && c->mCondition.mSlots[3] == 5) {
             continue;
         }
-        if (c->mReaction.mKind == 0x10) {
+        if (c->mCondition.mSlots[0xB] == 0x10) {
             continue;
         }
         f32 a;

@@ -36,7 +36,7 @@ void StateCCPNormal::Update(CControllablePlayer* owner) {
             owner->OpenMainMenu();
             owner->CancelInput();
             owner->SetControl(0, 0, 0, 0);
-        } else if (!owner->IsActing() && !IsActionBlocked(owner->V4C())) {
+        } else if (!owner->IsActing() && !((Condition*)(owner->V4C()))->IsActionBlocked()) {
             Vec2 from;
             from.x = owner->mPos.x;
             from.y = owner->mPos.y;

@@ -1,12 +1,12 @@
 // Using a technique (a feat or spell): the technique object is built in
 // place inside the state. Placeholder names.
 #include "game/StateS.h"
+#include "game/Condition.h"
 #include "game/STechnique.h"
 #include "game/HostMsg.h"
 
 s8* SpellSlot(SCreature* owner, int id);     // alone 0xAB3B8 (placeholder)
 void EndTechnique(SCreature* owner);          // alone 0xAC8D0 (placeholder)
-u8 IsTechniqueBlocked(SCondition* c, u32 mask); // alone 0x1101C (placeholder)
 extern const u32 gTechniqueMasks[];           // alone .rodata 0xA86C (placeholder)
 
 // A sub-player returning to its master (STechniqueFeatSubPlayerReturn.cpp).
@@ -103,7 +103,7 @@ void StateSCreatureUseTechnique::Act(SCreature* owner) {
     if (IsSpell(id)) {
         owner->Run1(SpellSlot(owner, id));
     }
-    if (owner->mParams.mStatus[6] == 9 && IsSpell(id) && IsTechniqueBlocked(&owner->mParams, gTechniqueMasks[id])) {
+    if (owner->mParams.mStatus[6] == 9 && IsSpell(id) && ((Condition*)&owner->mParams)->IsTextSealed((const char*)gTechniqueMasks[id])) {
         mTimer = VariantB(0x89, owner->unk2);
         SendSpellBlocked2(owner, id, 5);
         return;

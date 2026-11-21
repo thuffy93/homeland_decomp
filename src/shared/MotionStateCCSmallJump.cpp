@@ -91,7 +91,7 @@ void MotionStateCCSmallJump::Update(CCreature* owner) {
         mSpeed -= 0.3f;
         owner->mPos.x += mDx;
         owner->mPos.y += mDy;
-        if (owner->mConditions.mIds[3] != 5) {
+        if (owner->mShownCondition.mSlots[3] != 5) {
             int alpha = 0xFF - mFrame * 16;
             if (alpha < 0) {
                 alpha = 0;

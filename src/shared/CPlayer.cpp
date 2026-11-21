@@ -692,7 +692,7 @@ void CPlayer::VBC() {
 
 // Changes a part of a player's model while it is disguised (reaction 0x21).
 void CCreature::SetPart(int slot, int part) {
-    if (mReaction.mKind == 0x21) {
+    if (mCondition.mSlots[0xB] == 0x21) {
         ((AppearanceCPlayer*)mModel)->SetMotionModel(slot, part);
     }
 }

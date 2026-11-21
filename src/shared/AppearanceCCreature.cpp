@@ -877,7 +877,7 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
 
 void AppearanceCCreature::UpdateIdle() {
     CCreature* owner = mOwner;
-    CreatureConditions* conditions = &owner->mConditions;
+    CCondition* conditions = &owner->mShownCondition;
     int anim;
     int moveMode = 0;
     int random = 0;
@@ -885,10 +885,10 @@ void AppearanceCCreature::UpdateIdle() {
     f32 speed = -1.0f;
     if (owner->mAnimOverride != 0xFF) {
         anim = owner->mAnimOverride;
-    } else if ((!(owner->mFlags23 & 1) && (s16)owner->mConditions.mCount == 0) ||
+    } else if ((!(owner->mFlags23 & 1) && (s16)owner->mConditionNow == 0) ||
                conditions->Id(conditions->Find(4)) == 4) {
         anim = 6;
-    } else if (conditions->mIds[2] == 3) {
+    } else if (conditions->mSlots[2] == 3) {
         anim = 0;
         moveMode = 1;
         f32 phase = mBobPhase + 1.5707964f;
@@ -967,7 +967,7 @@ void AppearanceCCreature::V14() {
     if (mMode == 2) {
         return;
     }
-    if (owner->mConditions.mIds[2] != 3) {
+    if (owner->mShownCondition.mSlots[2] != 3) {
         mBobPhase = 0.0f;
     }
     if (mBC69) {
@@ -1151,8 +1151,8 @@ void AppearanceCCreature::V14() {
 }
 
 bool AppearanceCCreature::HasCondition(int id) {
-    CreatureConditions& conditions = mOwner->mConditions;
-    return conditions.mIds[conditions.Find(id)] == id;
+    CCondition& conditions = mOwner->mShownCondition;
+    return conditions.mSlots[conditions.Find(id)] == id;
 }
 
 bool AppearanceCCreature::IsState4C(s8 state) {
@@ -1255,7 +1255,7 @@ void AppearanceCCreature::V18() {
         }
 
         u8 shown = 0;
-        CreatureConditions* conditions = &mOwner->mConditions;
+        CCondition* conditions = &mOwner->mShownCondition;
         if (mShadowOn2 && IsDrawn(mOwner)) {
             shown = 1;
         }
@@ -1853,7 +1853,7 @@ void AppearanceCCreature::SetShadow(u8 on) {
 }
 
 void AppearanceCCreature::UpdateField() {
-    int field = mOwner->mConditions.mIds[0xC];
+    int field = mOwner->mShownCondition.mSlots[0xC];
     if (field != 0x21 && mShadowOn) {
         if (mBC7E-- > 0) {
             return;

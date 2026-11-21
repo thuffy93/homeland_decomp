@@ -87,7 +87,7 @@ void MotionStateCCBlown::Update(CCreature* owner) {
             if (mShowDamage) {
                 owner->mFloatText.ShowNumber(mDamage, 7);
                 if (mReaction != 0x21) {
-                    owner->mReaction.Play(mReaction, 0);
+                    owner->mCondition.Play(mReaction, 0);
                 }
             }
             CreatureEffect(owner, 5, 2, 1, 0, 0, 1);

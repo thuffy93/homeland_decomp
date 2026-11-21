@@ -87,7 +87,7 @@ void MotionStateCCDamagedZapWidely::ShowMessage(CCreature* owner) {
 void MotionStateCCDamagedZapWidely::ShowDamage(CCreature* owner) {
     owner->mFloatText.ShowNumber(mDamage, 7);
     if (mReaction != 0x21) {
-        owner->mReaction.Play(mReaction, 0);
+        owner->mCondition.Play(mReaction, 0);
     }
 }
 

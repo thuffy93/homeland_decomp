@@ -1,6 +1,7 @@
 // Seals some of the target's letters; the chance falls with the target's
 // INT. Placeholder names.
 #include "game/Phenomenon.h"
+#include "game/Condition.h"
 #include "game/Random.h"
 
 static const f32 sResistDiff[4] = {-45.0f, -16.0f, 20.0f, 60.0f};
@@ -16,7 +17,7 @@ void PhenomenonSealLetters::Apply(PhenomenonResult* out) {
     if (fn_8001A790(&lbl_801ACAA4, rate * mTarget->GetResistRate(0xA))) {
         SCondition* condition = &mTarget->mParams;
         if (condition->IsSealed(mKind) == 0) {
-            sealed = condition->Seal(mLetters);
+            sealed = ((Condition*)condition)->Seal(mLetters);
         }
     }
     out->mHalf8 = sealed;

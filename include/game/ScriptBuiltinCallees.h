@@ -106,18 +106,6 @@ int GetModelSize__Fi(int);
 #define SBC_D234 GetModelSize__Fi
 int Write__16PhenomenonResultFP9MsgWriter(void*, void*);
 #define SBC_D62C Write__16PhenomenonResultFP9MsgWriter
-u8 IsActionLocked__Fi(int);
-#define SBC_10EDC IsActionLocked__Fi
-u8 fn_4_C44C(int, u16);
-#define SBC_10FA0 fn_4_C44C
-u8 IsTechniqueBlocked__FP10SConditionUl(void*, u32);
-#define SBC_1101C IsTechniqueBlocked__FP10SConditionUl
-int fn_4_C7C8(void*, int);
-#define SBC_11368 fn_4_C7C8
-int fn_4_C800(void*, int, int);
-#define SBC_113A0 fn_4_C800
-int ConditionClear__FP10SConditioni(void*, int);
-#define SBC_11414 ConditionClear__FP10SConditioni
 int DropFramesAtLeast30__Fi(int);
 #define SBC_139BC DropFramesAtLeast30__Fi
 u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
@@ -3259,18 +3247,6 @@ int GetModelSize__Fi(int);
 #define SBC_D234 GetModelSize__Fi
 int Write__16PhenomenonResultFP9MsgWriter(void*, void*);
 #define SBC_D62C Write__16PhenomenonResultFP9MsgWriter
-u8 IsActionLocked__Fi(int);
-#define SBC_10EDC IsActionLocked__Fi
-u8 fn_2_10FA0(int, u16);
-#define SBC_10FA0 fn_2_10FA0
-u8 IsTechniqueBlocked__FP10SConditionUl(void*, u32);
-#define SBC_1101C IsTechniqueBlocked__FP10SConditionUl
-int Find__18CreatureConditionsFi(void*, int);
-#define SBC_11368 Find__18CreatureConditionsFi
-int fn_2_113A0(void*, int, int);
-#define SBC_113A0 fn_2_113A0
-int ConditionClear__FP10SConditioni(void*, int);
-#define SBC_11414 ConditionClear__FP10SConditioni
 int DropFramesAtLeast30__Fi(int);
 #define SBC_139BC DropFramesAtLeast30__Fi
 u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);

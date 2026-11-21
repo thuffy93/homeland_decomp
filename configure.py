@@ -1851,7 +1851,7 @@ config.libs += [
             Object(Matching, "client/unk_00D0AC.cpp"),
             Object(NonMatching, "client/unk_00D3A8.cpp"),
             Object(NonMatching, "client/CAbio_2.cpp", source="shared/CAbio_2.cpp"),
-            Object(NonMatching, "client/unk_010BF8.cpp"),
+            Object(NonMatching, "client/unk_010BF8.cpp", source="shared/unk_010BF8.cpp"),
             Object(Matching, "client/TargetFilter.cpp", source="shared/TargetFilter.cpp"),
             Object(Matching, "client/TargetFilterBind.cpp", source="shared/TargetFilterBind.cpp"),
             Object(Matching, "client/TargetFilterNear.cpp", source="shared/TargetFilterNear.cpp"),

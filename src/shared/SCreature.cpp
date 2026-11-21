@@ -2,6 +2,7 @@
 // NONMATCHING: a draft; most functions are not written yet. The layout is in
 // game/SCreature.h.
 #include "game/HostRodata.h"
+#include "game/Condition.h"
 
 #include "game/StateS.h"
 
@@ -379,11 +380,9 @@ int ScriptValueIsTrue(ScriptValue* v); // ScriptValue1204A8.cpp
 
 #ifdef MODULE_SERVER
 
-#define fn_2_10EBC fn_4_C368
 
 #endif
 
-extern "C" u8 fn_2_10EBC(int value); // unk_010BF8.cpp (placeholder)
 
 // ---- batch 12, part 7 ----
 
@@ -1624,7 +1623,7 @@ void SCreature::CloseGift() {
 // What a confused creature does instead of its action: 1 if it did
 // something (placeholder).
 u8 SCreature::ActConfused() {
-    if (IsActionLocked(V4C())) {
+    if (((Condition*)(V4C()))->IsActionLocked()) {
         int reason = 8;
         if (mParams.mStatus[2] == 4) {
             reason = 2;
@@ -1694,7 +1693,7 @@ char* SpellSlot(SCreature* creature, int id) {
     }
     u32 mask = gTechniqueMasks[id];
     strcpy(sSpellText, "\x81\xDB");
-    strcat(sSpellText, creature->mParams.SealText(mask));
+    strcat(sSpellText, ((Condition*)&creature->mParams)->SealText((const char*)(mask)));
     return sSpellText;
 }
 
@@ -2378,7 +2377,7 @@ void SCreature::UpdateMove() {
             }
             return;
         }
-        bool ok = !fn_2_10EBC(V4C());
+        bool ok = !((Condition*)(V4C()))->IsHeld();
         if (ok) {
             ok = mHp > 0;
         }
@@ -2750,7 +2749,6 @@ static inline void AddOffset(Vec2* dst, const Vec2* src, f32 dx, f32 dy) {
     dst->y = y;
 }
 
-u8 IsActionBlocked(int value);
 u8 SwapPlaces(SCreature* a, SCreature* b);
 
 // Moves to spot, facing the way it went, and tells the clients
@@ -2791,7 +2789,7 @@ static inline void PlaceAt(SCreature* c, Vec2* spot) {
 // Steps aside for other: to a free spot to the side, or trading places, or
 // ahead along angle (placeholder).
 u8 StepAside(SCreature* c, SCreature* other, f32* angle) {
-    if (IsActionBlocked(c->V4C()) || c->CanGuard() || c->mFlags48 != 0 || c->mNoWarp > 0 || ActionId(c) == 2) {
+    if (((Condition*)(c->V4C()))->IsActionBlocked() || c->CanGuard() || c->mFlags48 != 0 || c->mNoWarp > 0 || ActionId(c) == 2) {
         return 0;
     }
     u8 linked = 0;
@@ -3732,7 +3730,7 @@ void SCreature::CancelEvent() {
 
 void SCreature::Run1(s8* p) {
     if (mEventLink.m8 == 0) {
-        const char* text = mParams.SealText((u32)p);
+        const char* text = ((Condition*)&mParams)->SealText((const char*)((u32)p));
         mZone->Touch();
         u32 size = strlen(text) + 1;
         u16 id = mId;
@@ -3747,7 +3745,7 @@ void SCreature::Run1(s8* p) {
 
 void SCreature::StartTalk(s8* p, int arg) {
     ScriptObj* mgr;
-    const char* text = mParams.SealText((u32)p);
+    const char* text = ((Condition*)&mParams)->SealText((const char*)((u32)p));
     if (ActionId(this) == 2) {
         mgr = (ScriptObj*)gScriptManager;
         CreatureEvent(this)->Start(mgr, (int)text, arg);
@@ -3758,7 +3756,7 @@ void SCreature::StartTalk(s8* p, int arg) {
 
 void SCreature::SayB0F10(s8* p) {
     if (mEventLink.m8 == 0) {
-        const char* text = mParams.SealText((u32)p);
+        const char* text = ((Condition*)&mParams)->SealText((const char*)((u32)p));
         mZone->Touch();
         u32 size = strlen(text) + 1;
         u16 id = mId;

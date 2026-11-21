@@ -89,12 +89,12 @@ void StateCCPBindMenu::Update(CControllablePlayer* owner) {
             }
         }
     }
-    u8 hands = owner->mReaction.unk0[2];
-    if (hands == 4 && owner->mConditions.mIds[2] == 4) {
+    u8 hands = owner->mCondition.mSlots[2];
+    if (hands == 4 && owner->mShownCondition.mSlots[2] == 4) {
         RequestEscape(owner, 2);
         return;
     }
-    if (owner->mReaction.unk0[1] == 1 && owner->mConditions.mIds[1] == 1) {
+    if (owner->mCondition.mSlots[1] == 1 && owner->mShownCondition.mSlots[1] == 1) {
         if (hands == 3) {
             RequestEscape(owner, 1);
             return;

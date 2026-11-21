@@ -35,7 +35,7 @@ void MotionStateCCAction::FaceTarget(CCreature* owner) {
     f32 angle2;
     f32 angle1;
     MotionStateCCMES::Enter(owner);
-    if (mMode != 0 && mTargets.mCount > 0 && !IsActionBlocked(owner->V4C())) {
+    if (mMode != 0 && mTargets.mCount > 0 && !((Condition*)(owner->V4C()))->IsActionBlocked()) {
         CCreature* target = FindCreature(mTargets[0].mId);
         if (target && target != owner) {
             if (mMode == 1) {

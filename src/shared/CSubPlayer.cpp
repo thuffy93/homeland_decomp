@@ -116,7 +116,7 @@ static inline MenuStack* MenuOf(CControllablePlayer* p) { return (MenuStack*)p->
 // type (the caller's kind) is unused: a sub player is always 0x4012.
 CSubPlayer::CSubPlayer(int id, int a, int b, int c, int d, int e, int f, int type, int g)
     : CControllablePlayer(id, 0x4012, a, b, c, d, e, f, (const u8*)g) {
-    mConditions.mCount = mHp;
+    mConditionNow = mHp;
     mPower338 = mPower;
     mConditionMax = GetMaxHp();
     mPowerMax33A = GetMaxPower();

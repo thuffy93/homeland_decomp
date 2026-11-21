@@ -226,7 +226,6 @@ struct ActionTargetList : public ActionTargetArray {
     void Add(const ActionTarget& target); // fn_3_26440 (CCreature.cpp)
 };
 
-u8 IsActionBlocked(int value); // unk_010BF8.cpp (fn_3_10C44), placeholder name
 CCreature* FindCreature(u16 id);        // by network object ID
 void AngleBetween(f32* angle, CCreature* from, CCreature* to);
 

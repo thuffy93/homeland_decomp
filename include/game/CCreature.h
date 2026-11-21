@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "game/TState.h"
+#include "game/Condition.h"
 
 // Facing angle from one point toward another (main.dol, atan2-based).
 extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
@@ -370,7 +371,6 @@ public:
 extern "C" const u32 gFloatTextColor;
 
 extern "C" {
-void fn_3_3A19C(void* reaction, class CCreature* owner); // CreatureReaction's constructor
 void fn_3_37E70(void* mover);                            // CreatureMover's constructor
 void* fn_3_73700(void* text);                            // FloatText's constructor
 }
@@ -412,36 +412,6 @@ public:
     /* 0x0C */ Line mLines[3];
     /* 0x90 */ int unk90;  // the delay the next line gets
     /* 0x94 */ int mRise;  // the older lines' rise when one is added
-};
-
-// Something at creature+0x58 that plays reactions/sounds (fn_3_3A2D0).
-// Placeholder names.
-class CreatureReaction {
-public:
-    CreatureReaction(class CCreature* owner) { fn_3_3A19C(this, owner); }
-    void Play(int id, int flag);
-
-    /* 0x00 */ u8 unk0[2];
-    /* 0x02 */ u8 m2; // 3: bound tight (placeholder)
-    /* 0x03 */ u8 m3; // placeholder
-    /* 0x04 */ u8 unk4[2];
-    /* 0x06 */ u8 m6; // placeholder
-    /* 0x07 */ u8 unk7[4];
-    /* 0x0B */ u8 mKind; // placeholder
-    /* 0x0C */ u8 mC;    // placeholder
-    /* 0x0D */ u8 unkD[0x23];
-};
-
-// The creature's active status conditions (creature+0x304). Placeholder
-// names.
-struct CreatureConditions {
-    CreatureConditions(class CCreature* owner) { fn_3_3A19C(this, owner); }
-    int Find(int id); // fn_3_10E78: index of `id` in mIds
-    int Count() const { return mCount; }
-    int Id(int i) const { return mIds[i]; }
-
-    /* 0x00 */ u8 mIds[0x30];
-    /* 0x30 */ s16 mCount;
 };
 
 class MotionStateCCreature;
@@ -710,7 +680,7 @@ public:
     virtual void VD4();
     virtual void VD8();
     virtual void VDC();
-    /* 0x058 */ CreatureReaction mReaction;
+    /* 0x058 */ CCondition mCondition;
     /* 0x088 */ CreatureMover mMover;
     /* 0x089 */ u8 unk89[0x19];
     /* 0x0A2 */ s8 mMoving; // non-zero while the mover runs
@@ -724,7 +694,8 @@ public:
     /* 0x2EC */ u8 unk2EC[0xC];
     /* 0x2F8 */ Vec2 mMoveTo; // where a monster is led to (placeholder)
     /* 0x300 */ AppearanceCCreature* mModel;
-    /* 0x304 */ CreatureConditions mConditions;
+    /* 0x304 */ CCondition mShownCondition; // the conditions shown (catch up with mCondition)
+    /* 0x334 */ s16 mConditionNow; // placeholder (with mConditionMax)
     /* 0x336 */ s16 mConditionMax; // placeholder
     /* 0x338 */ s16 mPower338;    // the shown power (placeholder)
     /* 0x33A */ s16 mPowerMax33A; // the shown maximum power (placeholder)

@@ -445,7 +445,6 @@ int CMyPlayer::GetMoney() {
 extern CCreature* gSubPlayer;
 extern "C" {
 extern int lbl_804D6DA4;          // (main.dol)
-u8 fn_3_10C7C(int status);        // whether the status blocks menus (placeholder)
 s16 fn_3_1708();                  // the power a tool costs (placeholder)
 }
 
@@ -462,7 +461,7 @@ extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
     if (!item->CanUse(use)) {
         return 0;
     }
-    if (fn_3_10C7C(p->V4C()) || ((u8*)p->GetStatus())[2] == 3) {
+    if (((Condition*)(p->V4C()))->IsActionLocked() || ((u8*)p->GetStatus())[2] == 3) {
         return 0;
     }
     switch (*(const int*)use) {
@@ -845,7 +844,7 @@ void CMyPlayer::VC8(CCreature* other, int a) {
 
 u8 CControllablePlayer::CanStartTalk() {
     u8 can = 0;
-    if (lbl_804D6DA4 && mReaction.m2 != 4 && mReaction.m6 != 10) {
+    if (lbl_804D6DA4 && mCondition.mSlots[2] != 4 && mCondition.mSlots[6] != 10) {
         can = 1;
     }
     return can;
@@ -929,7 +928,6 @@ extern "C" void fn_3_2D5DC(CMyPlayer* p) {
     }
 }
 
-extern "C" u8 fn_3_10D40(CreatureReaction* reaction); // whether speech is garbled (placeholder)
 extern "C" void fn_3_35B14(CCreature* player, const u16* text); // (CPlayer.cpp)
 extern CCreature* gLocalPlayer;
 
@@ -943,7 +941,7 @@ extern "C" void fn_3_2D7D0(const u16* text) {
         u16 c = text[i];
         if (c == 0x8140) {
             c = 0x20;
-        } else if (fn_3_10D40(&me->mReaction)) {
+        } else if (me->mCondition.IsSealed(c)) {
             c = 0x817E;
         }
         buf[i] = c;
@@ -2320,7 +2318,7 @@ extern "C" void fn_3_30580(CMyPlayer* p) {
             u16 c = text[i];
             if (c == 0x8140) {
                 c = 0x20;
-            } else if (fn_3_10D40(&p->mReaction)) {
+            } else if (p->mCondition.IsSealed(c)) {
                 c = 0x817E;
             }
             buf[i] = c;

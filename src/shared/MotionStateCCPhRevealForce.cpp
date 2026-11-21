@@ -47,7 +47,7 @@ void MotionStateCCPhRevealForce::ShowMessage(CCreature* owner) {
             {-1.0f, 0xFFFFFFFF},
         };
         Color color;
-        fn_80007F40(&color, sKeys, (f32)owner->mConditions.mCount / (f32)owner->mConditionMax);
+        fn_80007F40(&color, sKeys, (f32)owner->mConditionNow / (f32)owner->mConditionMax);
         effect.mEffect->mColor = color;
     }
     MotionEffectSound(mMotion, owner);

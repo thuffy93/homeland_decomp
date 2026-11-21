@@ -1,7 +1,7 @@
 // Turns a disguised creature back into its own form. Placeholder names.
 #include "game/Phenomenon.h"
+#include "game/Condition.h"
 
-void ConditionClear(SCondition* cond, int kind); // alone 0x11414 (placeholder)
 
 PhenomenonRevertDisguise::PhenomenonRevertDisguise(u8 form, SCreature* source, SCreature* target, u16 model)
     : Phenomenon(target, source, 0x5A, 0x21) {
@@ -19,7 +19,7 @@ void PhenomenonRevertDisguise::Apply(PhenomenonResult* out) {
     }
     SCondition* cond = &mSource->mParams;
     if (cond->mStatus[0xB] != 0x21) {
-        ConditionClear(cond, 0xB);
+        ((Condition*)cond)->Remove(0xB);
     }
     SCreature* player = (mSource->mType & 0x10) ? mSource : 0;
     if (player) {

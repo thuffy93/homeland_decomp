@@ -28,8 +28,8 @@ MotionStateCCGetoutedIn::MotionStateCCGetoutedIn(int motion) {
 void MotionStateCCGetoutedIn::Enter(CCreature* owner) {
     mFrame = 0;
     owner->mTurnFree = 0;
-    if (mMotion != 0xFF && (s16)owner->mConditions.Count() != 0) {
-        CreatureConditions* conditions = &owner->mConditions;
+    if (mMotion != 0xFF && (s16)owner->mConditionNow != 0) {
+        CCondition* conditions = &owner->mShownCondition;
         if (conditions->Id(conditions->Find(4)) != 4) {
             CreatureEffect(owner, mMotion, 2, 0, 0, 0, 1);
         }

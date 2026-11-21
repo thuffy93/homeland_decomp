@@ -34,7 +34,6 @@ f32 GetDirAngle(s8 dir);
 f32 ReachDistance(CCreature* a, CCreature* b);
 f32 CreatureDistance(CCreature* a, CCreature* b);
 u8 CanControlCamera(CCreature* creature);
-u8 IsActionBlocked(int value);
 bool BindsMonster(CCreature* obj, CMonster* monster);
 bool PreBindsMonster(CCreature* obj, CMonster* monster);
 extern "C" {
@@ -101,7 +100,6 @@ public:
 extern const char* gMsgMonsterEscaped;
 extern "C" {
 void fn_3_1D67C(CControllablePlayer* player); // (placeholder)
-u8 fn_3_10C7C(int status);                    // whether the status blocks menus (placeholder)
 void* fn_80013694(unsigned long size);        // Menu's operator new (main.dol)
 void fn_3_6B458(void* menu, CControllablePlayer* player, void* stack, const void* callback, const int* a, CControllablePlayer* user);
 void fn_3_6B01C(void* menu, CControllablePlayer* player, void* stack, const void* callback, CControllablePlayer* user);
@@ -430,28 +428,28 @@ void CControllablePlayer::V90() {
 }
 
 void CControllablePlayer::UpdateShownHp() {
-    if (mShownHp < mConditions.mCount) {
+    if (mShownHp < mConditionNow) {
         if (mHpStep == 0) {
-            mHpStep = (mConditions.mCount - mShownHp) / 30;
+            mHpStep = (mConditionNow - mShownHp) / 30;
             if (mHpStep == 0) {
                 mHpStep = 1;
             }
         }
         mShownHp += mHpStep;
-        if (mShownHp > mConditions.mCount) {
-            mShownHp = mConditions.mCount;
+        if (mShownHp > mConditionNow) {
+            mShownHp = mConditionNow;
             mHpStep = 0;
         }
-    } else if (mShownHp > mConditions.mCount) {
+    } else if (mShownHp > mConditionNow) {
         if (mHpStep == 0) {
-            mHpStep = (mShownHp - mConditions.mCount) / 7;
+            mHpStep = (mShownHp - mConditionNow) / 7;
             if (mHpStep == 0) {
                 mHpStep = 1;
             }
         }
         mShownHp -= mHpStep;
-        if (mShownHp < mConditions.mCount) {
-            mShownHp = mConditions.mCount;
+        if (mShownHp < mConditionNow) {
+            mShownHp = mConditionNow;
             mHpStep = 0;
         }
     } else {
@@ -537,7 +535,7 @@ u8 CControllablePlayer::CanWalk() {
     mWalkFlag = fn_80022DE0(pad) ? fn_80022728(lbl_8030A138[pad->mPort].mStickX,
                                                 ((s8*)&lbl_8030A138[pad->mPort])[3])
                                  : -1;
-    if (mMoving || mConditions.mCount <= 0 || V74()) {
+    if (mMoving || mConditionNow <= 0 || V74()) {
         m434 = mFacing;
     } else if (!mTurning && !mWarping) {
         s8 dir = fn_80022944(&m420, &mPad);
@@ -782,7 +780,7 @@ void CControllablePlayer::SeekBinder() {
 // Whether a monster is close enough to bind.
 static inline bool CanBind(CCreature* c) {
     bool can = false;
-    if (!IsActionBlocked(c->V4C()) && c->mHp != 0) {
+    if (!((Condition*)(c->V4C()))->IsActionBlocked() && c->mHp != 0) {
         can = true;
     }
     bool free = false;
@@ -1023,10 +1021,10 @@ void CControllablePlayer::ActionMenuItemStatus::DrawButton(const MenuPoint& pos)
 
 bool CControllablePlayer::ActionMenuItemTechnique::IsUsable(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
-    if (player->mReaction.mKind == 0x10) {
+    if (player->mCondition.mSlots[0xB] == 0x10) {
         return 1;
     }
-    return !fn_3_10C7C(player->V4C());
+    return !((Condition*)(player->V4C()))->IsActionLocked();
 }
 
 int CControllablePlayer::ActionMenuItemTechnique::Run(void* user) {
@@ -1051,8 +1049,8 @@ int CControllablePlayer::BindMenuItemAttack::Run(void* user) {
 bool CControllablePlayer::BindMenuItemAttack::IsUsable(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
     u8 usable = 0;
-    CreatureStatus* status = (CreatureStatus*)&player->mReaction;
-    if (!fn_3_10C7C((int)status) && ((u8*)status)[2] != 3) {
+    CreatureStatus* status = (CreatureStatus*)&player->mCondition;
+    if (!((Condition*)((int)status))->IsActionLocked() && ((u8*)status)[2] != 3) {
         usable = 1;
     }
     return usable;
@@ -1065,8 +1063,8 @@ int CControllablePlayer::BindMenuItemDefense::Run(void* user) {
 
 bool CControllablePlayer::BindMenuItemDefense::IsUsable(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
-    CreatureStatus* status = (CreatureStatus*)&player->mReaction;
-    if (fn_3_10C7C((int)status) || ((u8*)status)[2] == 3) {
+    CreatureStatus* status = (CreatureStatus*)&player->mCondition;
+    if (((Condition*)((int)status))->IsActionLocked() || ((u8*)status)[2] == 3) {
         return 0;
     }
     u8 usable = 0;
@@ -1078,7 +1076,7 @@ bool CControllablePlayer::BindMenuItemDefense::IsUsable(void* user) {
 
 int CControllablePlayer::BindMenuItemEscape::Run(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
-    if (((u8*)&player->mReaction)[2] == 3) {
+    if (((u8*)&player->mCondition)[2] == 3) {
         u16 id = player->mId;
         if (NetMsgBegin(0x147)) {
             NetMsgWriteU16(id);
@@ -1098,7 +1096,7 @@ int CControllablePlayer::BindMenuItemEscape::Run(void* user) {
 
 bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
-    if (((u8*)&player->mReaction)[2] == 3) {
+    if (((u8*)&player->mCondition)[2] == 3) {
         mLabel = lbl_3_rodata_26E40;
         return 1;
     }
@@ -1108,7 +1106,7 @@ bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
     if (player->V74() || player->V78()) {
         held = 1;
     }
-    if (!held && !fn_3_10C7C(player->V4C())) {
+    if (!held && !((Condition*)(player->V4C()))->IsActionLocked()) {
         usable = 1;
     }
     return usable;
@@ -1124,8 +1122,8 @@ const char* CControllablePlayer::BmiRingAttack::GetLabel(void* user) {
 int CControllablePlayer::BmiRingAttack::IsEnabled(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
     u8 usable = 0;
-    CreatureStatus* status = (CreatureStatus*)&player->mReaction;
-    if (!fn_3_10C7C((int)status) && ((u8*)status)[2] != 3) {
+    CreatureStatus* status = (CreatureStatus*)&player->mCondition;
+    if (!((Condition*)((int)status))->IsActionLocked() && ((u8*)status)[2] != 3) {
         usable = 1;
     }
     return usable;
@@ -1185,8 +1183,8 @@ const char* CControllablePlayer::BmiRingDefense::GetLabel(void* user) {
 
 int CControllablePlayer::BmiRingDefense::IsEnabled(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
-    CreatureStatus* status = (CreatureStatus*)&player->mReaction;
-    if (fn_3_10C7C((int)status) || ((u8*)status)[2] == 3) {
+    CreatureStatus* status = (CreatureStatus*)&player->mCondition;
+    if (((Condition*)((int)status))->IsActionLocked() || ((u8*)status)[2] == 3) {
         return 0;
     }
     u8 usable = 0;
@@ -1205,7 +1203,7 @@ CControllablePlayer::BmiRingEscape::BmiRingEscape() {
 }
 
 const char* CControllablePlayer::BmiRingEscape::GetLabel(void* user) {
-    if (((u8*)&((CControllablePlayer*)user)->mReaction)[2] == 3) {
+    if (((u8*)&((CControllablePlayer*)user)->mCondition)[2] == 3) {
         return lbl_3_rodata_26E40;
     }
     return lbl_3_rodata_26E3C;
@@ -1213,7 +1211,7 @@ const char* CControllablePlayer::BmiRingEscape::GetLabel(void* user) {
 
 int CControllablePlayer::BmiRingEscape::IsEnabled(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
-    if (((u8*)&player->mReaction)[2] == 3) {
+    if (((u8*)&player->mCondition)[2] == 3) {
         return 1;
     }
     u8 usable = 0;
@@ -1221,7 +1219,7 @@ int CControllablePlayer::BmiRingEscape::IsEnabled(void* user) {
     if (player->V74() || player->V78()) {
         held = 1;
     }
-    if (!held && !fn_3_10C7C(player->V4C())) {
+    if (!held && !((Condition*)(player->V4C()))->IsActionLocked()) {
         usable = 1;
     }
     return usable;
@@ -1229,7 +1227,7 @@ int CControllablePlayer::BmiRingEscape::IsEnabled(void* user) {
 
 int CControllablePlayer::BmiRingEscape::Run(void* user, Menu* menu) {
     CControllablePlayer* player = (CControllablePlayer*)user;
-    if (((u8*)&player->mReaction)[2] == 3) {
+    if (((u8*)&player->mCondition)[2] == 3) {
         u16 id = player->mId;
         if (NetMsgBegin(0x147)) {
             NetMsgWriteU16(id);
@@ -1426,10 +1424,10 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
     if (mPower < TechniqueCost(this, id)) {
         return 0;
     }
-    if (mReaction.m2 == 3 && !IsSpell(id) && id != 4) {
+    if (mCondition.mSlots[2] == 3 && !IsSpell(id) && id != 4) {
         return 0;
     }
-    if (mReaction.m6 == 10 && id == 4) {
+    if (mCondition.mSlots[6] == 10 && id == 4) {
         return 0;
     }
     if (V74() && id != 4) {
@@ -1438,10 +1436,10 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
     if (mActive49 && id != 4 && id != 0x34) {
         return 0;
     }
-    if (mReaction.mKind == 0x10 && id != 4 && (u32)(id - 0x3F) > 1) {
+    if (mCondition.mSlots[0xB] == 0x10 && id != 4 && (u32)(id - 0x3F) > 1) {
         return 0;
     }
-    if (mReaction.mKind == 0x11 && ((u32)(id - 0x37) <= 1 || id == 0x39)) {
+    if (mCondition.mSlots[0xB] == 0x11 && ((u32)(id - 0x37) <= 1 || id == 0x39)) {
         return 0;
     }
     if (GetTechnique(id).mClass == 4 && !V6C()) {
@@ -1479,13 +1477,13 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
     }
     case 0x3F:
     case 0x40:
-        if (mReaction.mKind == 0x21) {
+        if (mCondition.mSlots[0xB] == 0x21) {
             return 0;
         }
         break;
     case 0x31:
     case 0x9F:
-        if (mReaction.mC == 0x21) {
+        if (mCondition.mSlots[0xC] == 0x21) {
             return 0;
         }
         break;
@@ -1547,13 +1545,13 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
         break;
     case 0x41:
     case 0xA5:
-        if (mReaction.m3 == 5) {
+        if (mCondition.mSlots[3] == 5) {
             return 0;
         }
         break;
     case 0x43:
     case 0xA6:
-        if (mReaction.m3 != 5) {
+        if (mCondition.mSlots[3] != 5) {
             return 0;
         }
         break;

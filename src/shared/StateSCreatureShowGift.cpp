@@ -1,6 +1,7 @@
 // A creature offering a gift (an item or money) to another; the receiver
 // takes it with Give. Placeholder names.
 #include "game/StateS.h"
+#include "game/Condition.h"
 #include "game/HostMsg.h"
 #include "game/Item.h"
 
@@ -221,7 +222,7 @@ u8 StateSCreatureShowGift::Give(SCreature* giver, SCreature* receiver) {
         receiver->Run2((s8*)gTextGiftRefused);
         return 0;
     }
-    if (receiver->mHp <= 0 || IsActionBlocked((int)&receiver->mParams)) {
+    if (receiver->mHp <= 0 || ((Condition*)((int)&receiver->mParams))->IsActionBlocked()) {
         return 0;
     }
     switch (mKind) {

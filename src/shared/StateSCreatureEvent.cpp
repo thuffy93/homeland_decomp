@@ -4,6 +4,7 @@
 // two message values get other registers). StopAll/Next read the queue
 // count as a u32 in the loop test, so Pop reloads it as in the original.
 #include "game/StateS.h"
+#include "game/Condition.h"
 #include "game/HostMsg.h"
 
 // A script value (as in ScriptValue1204A8.cpp).
@@ -592,7 +593,7 @@ int StateSCreatureEvent::GiveGift(SCreature* receiver) {
     if (!item) {
         return 0;
     }
-    if (receiver->mHp <= 0 || IsActionBlocked((int)&receiver->mParams)) {
+    if (receiver->mHp <= 0 || ((Condition*)((int)&receiver->mParams))->IsActionBlocked()) {
         return 0;
     }
     GiftTransfer(mOwner, receiver, item, mGiftAmount);

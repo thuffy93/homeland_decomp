@@ -50,7 +50,7 @@ void MotionStateCCParamChanged::ShowMessage(CCreature* owner) {
 
 void MotionStateCCParamChanged::ShowChange(CCreature* owner) {
     if (mReaction != 0x21) {
-        owner->mReaction.Play(mReaction, (s8)mReactionFlag);
+        owner->mCondition.Play(mReaction, (s8)mReactionFlag);
     }
     if (mFormat) {
         char text[0x40];

@@ -957,13 +957,12 @@ extern "C" {
 // The condition a kind adds, its effect, and its info (two bytes: the
 // condition's value and the effect's argument). Later in this unit.
 void fn_3_10AB8(ActionTarget* t, int kind, int* condition, int* effect, const u8** info);
-void fn_3_3A1F4(CreatureReaction* r, int condition); // adds a condition (placeholder)
-void fn_3_10CD0(CreatureReaction* r, u16 conditions); // removes conditions (placeholder)
+void fn_3_3A1F4(CCondition* r, int condition); // adds a condition (placeholder)
 }
 f32 NormalizeAngle(f32 angle);
 
 // A condition's value, for conditions 0xD-0xF.
-static inline void SetConditionValue(CreatureReaction* r, int condition, u8 value) {
+static inline void SetConditionValue(CCondition* r, int condition, u8 value) {
     if (condition < 0xD || condition > 0xF) {
         while (true) {
         }
@@ -989,7 +988,7 @@ extern "C" void fn_3_F3D8(ActionTarget* t, CCreature* actor, int frame, const Ac
     e.unkC = 0;
     e.unk18 = (s8)info[1];
     target->StartEffect(&e);
-    CreatureReaction* r = &target->mReaction;
+    CCondition* r = &target->mCondition;
     fn_3_3A1F4(r, condition);
     SetConditionValue(r, condition, info[0]);
 }
@@ -1003,7 +1002,7 @@ extern "C" void fn_3_F50C(ActionTarget* t, CCreature* actor, int frame, const Ac
     int kindsA[3] = {sConditionsA[0], sConditionsA[1], sConditionsA[2]};
     int kindsB[3] = {sConditionsB[0], sConditionsB[1], sConditionsB[2]};
     s16 first = frame;
-    CreatureReaction* r = &target->mReaction;
+    CCondition* r = &target->mCondition;
     int kind;
     for (int i = 0; i < 3; i++) {
         switch (t->mKind) {
@@ -1057,7 +1056,7 @@ extern "C" void fn_3_F6E8(ActionTarget* t, CCreature* actor, int frame, const Ac
         e.unkC = 0;
         e.unk14 = 9;
         fn_3_20310(target, 9, frame);
-        fn_3_10CD0(&target->mReaction, TD(t, u16, 0x8));
+        target->mCondition.Seal(TD(t, u16, 0x8));
         e.unk4 = frame;
         target->StartEffect(&e);
     }
@@ -1141,7 +1140,6 @@ extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 extern const int lbl_3_rodata_26DDC; // (placeholder)
-extern "C" void fn_3_10F24(CreatureReaction* r, int condition); // (placeholder)
 
 // Turns the target to face the actor, unless it is locked.
 static inline void FaceActor(CCreature* target, CCreature* actor) {
@@ -1297,23 +1295,23 @@ extern "C" void fn_3_FD98(ActionTarget* t, CCreature* actor, int frame, const Ac
     case 0x39:
     case 0x3A:
     case 0x3B:
-        fn_3_3A1F4(&actor->mReaction, 0x10);
+        fn_3_3A1F4(&actor->mCondition, 0x10);
         break;
     case 0x3C:
     case 0x3E:
-        fn_3_3A1F4(&actor->mReaction, 0x12);
+        fn_3_3A1F4(&actor->mCondition, 0x12);
         break;
     case 0x37:
     case 0x38:
     case 0x3D:
-        fn_3_3A1F4(&actor->mReaction, 0x11);
+        fn_3_3A1F4(&actor->mCondition, 0x11);
         break;
     }
 }
 
 // Kind 0x31: the actor loses condition 0xB.
 extern "C" void fn_3_FE58(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
-    fn_3_10F24(&actor->mReaction, 0xB);
+    actor->mCondition.Remove(0xB);
 }
 
 extern const int lbl_3_rodata_26C70; // (placeholders)
@@ -1322,7 +1320,7 @@ extern const int lbl_3_rodata_26C78;
 extern const int lbl_3_rodata_26CB8;
 extern const char* const lbl_3_rodata_26BBC;
 extern const char* const lbl_3_rodata_26BC0;
-extern "C" void fn_3_3A23C(CreatureReaction* r, int element); // (placeholder)
+extern "C" void fn_3_3A23C(CCondition* r, int element); // (placeholder)
 
 // A flag and a value (unk_00C2A0).
 struct FlagAndValue {
@@ -1338,13 +1336,13 @@ struct FlagAndValue {
 // Kind 0x32: the actor's element changes.
 extern "C" void fn_3_FE80(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     if ((int)((u8*)actor->GetStatus())[0xC] != 0x21) {
-        fn_3_3A23C(&actor->mReaction, ((u8*)actor->GetStatus())[0xC]);
+        fn_3_3A23C(&actor->mCondition, ((u8*)actor->GetStatus())[0xC]);
     }
     fn_3_20310(actor, TD(t, u8, 0x8), frame);
 }
 
 CreatureStatus* CCreature::GetStatus() {
-    return (CreatureStatus*)&mReaction;
+    return (CreatureStatus*)&mCondition;
 }
 
 extern "C" void fn_3_FF14(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
@@ -1461,8 +1459,7 @@ extern const int lbl_3_rodata_2695C;
 extern const char* const gMsgFieldReflectEnd;
 extern "C" {
 int fn_3_3A794(u8 condition, const ActionParam* param);     // (placeholder)
-int fn_3_3A8D4(CreatureReaction* r, u8 condition);          // (placeholder)
-u8 fn_3_10FCC(CreatureReaction* r, int condition);           // (placeholder)
+int fn_3_3A8D4(CCondition* r, u8 condition);          // (placeholder)
 void fn_3_108B0(ActionTarget* t, CCreature* actor, int frame, int b);
 }
 
@@ -1567,7 +1564,7 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
             break;
         case 2:
             e.mId = 0x64;
-            e.unk8 = fn_3_3A8D4(&target->mReaction, TD(t, u8, 0x8));
+            e.unk8 = fn_3_3A8D4(&target->mCondition, TD(t, u8, 0x8));
             target->StartEffect(&e);
             break;
         }
@@ -1624,7 +1621,7 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
             } else if (kind == 0x1E) {
                 e.unkC = lbl_3_rodata_26DE0;
                 target->StartEffect(&e);
-                u8* elements = (u8*)&target->mReaction;
+                u8* elements = (u8*)&target->mCondition;
                 if (elements[0] != 0x21) {
                     target->ShowFieldReflect(elements[0], frame);
                 }
@@ -1646,7 +1643,7 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
             } else if (kind == 0x1C) {
                 e.unkC = lbl_3_rodata_26DEC;
                 target->StartEffect(&e);
-                CreatureConditions* conditions = (CreatureConditions*)&target->mReaction;
+                CCondition* conditions = (CCondition*)&target->mCondition;
                 for (int i = 0; i < 0x1B; i++) {
                     if (i == ((u8*)conditions)[conditions->Find(i)]) {
                         target->ShowFieldReflect(i, frame);
@@ -1655,9 +1652,9 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
             } else if (kind == 0x1D) {
                 e.unkC = lbl_3_rodata_26DEC;
                 target->StartEffect(&e);
-                CreatureConditions* conditions = (CreatureConditions*)&target->mReaction;
+                CCondition* conditions = (CCondition*)&target->mCondition;
                 for (int i = 0; i < 0x1B; i++) {
-                    if (!fn_3_10FCC((CreatureReaction*)conditions, i) && i == ((u8*)conditions)[conditions->Find(i)]) {
+                    if (!conditions->IsPermanent(i) && i == ((u8*)conditions)[conditions->Find(i)]) {
                         target->ShowFieldReflect(i, frame);
                     }
                 }

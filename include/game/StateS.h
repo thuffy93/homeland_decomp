@@ -53,8 +53,6 @@ public:
     virtual u8 V18() { return 0; }    // slot 0x18; inline (weak copy in SCreature)
 };
 
-u8 IsActionBlocked(int value); // unk_010BF8.cpp (as in StateCC.h)
-u8 IsActionLocked(int value);  // fn_2_10EDC (unk_010BF8.cpp; placeholder)
 extern const IdPair gNoIdPair; // placeholder
 
 #ifdef MODULE_SERVER

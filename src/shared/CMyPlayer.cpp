@@ -448,8 +448,6 @@ void fn_3_1F720(CCreature* c, u8 a, s8 b, s8 c2, f32 d, f32 e, u8 f); // the sta
 void fn_3_243A8(CCreature* c);           // (CCreature.cpp)
 void fn_3_24880(CCreature* c);           // (CCreature.cpp)
 void fn_3_245F0(CCreature* c, u8 a);     // (CCreature.cpp)
-void fn_3_10DBC(void* reaction, int a);  // (unk_010xxx)
-void fn_3_10E2C(void* reaction, const void* a, const void* b);
 void fn_3_1FCA8(CCreature* c, int a);    // (CCreature.cpp)
 void fn_3_214B8(CCreature* c, int a);    // (CCreature.cpp)
 void fn_3_213D4(CCreature* c, int a, int b); // (CCreature.cpp)
@@ -502,9 +500,9 @@ extern "C" void fn_3_29804(const u8* msg) {
     p->V0C(msg[0x90]);
     *p->V3C() = *(const int*)(msg + 0x94);
     fn_3_245F0(p, msg[0x80]);
-    fn_3_10DBC(&p->mReaction, *(const int*)(msg + 0x68));
+    p->mCondition.SetMask(*(const int*)(msg + 0x68));
     fn_3_1FCA8(p, 0);
-    fn_3_10E2C(&p->mReaction, msg + 0x6C, msg + 0x7C);
+    p->mCondition.SetLetters((const u16*)(msg + 0x6C), (const s8*)(msg + 0x7C));
     p->mActive49 = msg[0x8E];
     *((u8*)p + 0x782) = msg[0x8F];
     if (lbl_804D6D48 == 11) {
@@ -560,7 +558,7 @@ extern "C" void fn_3_29B20(const u8* msg) {
         }
     }
     fn_3_1F720(p, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), 12);
-    fn_3_10DBC(&p->mReaction, *(const int*)(msg + 0x58));
+    p->mCondition.SetMask(*(const int*)(msg + 0x58));
     fn_3_1FCA8(p, 0);
     ChangeState(p, new (p) StateCCPNormal);
     p->mActive49 = msg[0x5C];
@@ -619,7 +617,7 @@ extern "C" void fn_3_29C0C(const u8* msg) {
     }
     p->V0C(msg[0x55]);
     fn_3_245F0(p, msg[0x50]);
-    fn_3_10DBC(&p->mReaction, *(const int*)(msg + 0x4C));
+    p->mCondition.SetMask(*(const int*)(msg + 0x4C));
     fn_3_1FCA8(p, 0);
     *p->V3C() = *(const int*)(msg + 0x44);
     if (!ApplyTransform(p, msg[0x54], *(const u16*)(msg + 0x52))) {
@@ -657,7 +655,7 @@ extern "C" void fn_3_2A088(const u8* msg) {
         fn_3_24880(m);
     }
     fn_3_245F0(m, msg[0x32]);
-    fn_3_10DBC(&m->mReaction, *(const int*)(msg + 0x2C));
+    m->mCondition.SetMask(*(const int*)(msg + 0x2C));
     fn_3_1FCA8(m, 0);
     ApplyTransform(m, msg[0x36], *(const u16*)(msg + 0x34));
     m->mActive49 = msg[0x37];
@@ -676,7 +674,7 @@ extern "C" void fn_3_2A16C(const u8* msg) {
     if (((const s8*)msg)[0x37]) {
         fn_3_213D4(c, 1, 0);
     }
-    fn_3_10DBC(&c->mReaction, *(const int*)(msg + 0x30));
+    c->mCondition.SetMask(*(const int*)(msg + 0x30));
     ApplyTransform(c, msg[0x36], *(const u16*)(msg + 0x34));
     c->mActive49 = msg[0x38];
 }

@@ -44,7 +44,7 @@ void MotionStateCCFearsomeBlocked::ShowMessage(CCreature* owner) {
 
 void MotionStateCCFearsomeBlocked::PlayReaction(CCreature* owner) {
     if (mReaction != 0x21) {
-        owner->mReaction.Play(mReaction, 0);
+        owner->mCondition.Play(mReaction, 0);
     }
 }
 

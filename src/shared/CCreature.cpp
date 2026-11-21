@@ -101,8 +101,8 @@ static const u32 sUnkTable[502] = {
 #define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
 
 extern "C" {
-void fn_3_3A1F4(CreatureReaction* r, int condition);
-void fn_3_3A23C(CreatureReaction* r, int kind);
+void fn_3_3A1F4(CCondition* r, int condition);
+void fn_3_3A23C(CCondition* r, int kind);
 extern u8 lbl_3_data_1B2B0[];  // Creature's vtable (Creature.cpp)
 void fn_3_85308(CCreature* c, int type, int a, int b, const f32* facing); // Creature's init
 void* memcpy(void* dst, const void* src, u32 n);
@@ -163,7 +163,7 @@ inline void CreatureInit(Creature* cr, int type, int a, int b, const f32* facing
 }
 
 CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f)
-    : Creature(type, a, b, (const f32*)c), mReaction(this), mConditions(this), mBinds(0), mFlags36D(0), m3B4(0) {
+    : Creature(type, a, b, (const f32*)c), mCondition(this), mShownCondition(this), mBinds(0), mFlags36D(0), m3B4(0) {
     if (!((mFlags23 >> 4) & 1)) {
         mFacing2E8 = *(const f32*)c;
     }
@@ -180,7 +180,7 @@ CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f)
     mPower338 = mPower;
     mConditionMax = GetMaxHp();
     mPowerMax33A = GetMaxPower();
-    *(ReactionCopy*)&mConditions = *(ReactionCopy*)&mReaction;
+    *(ReactionCopy*)&mShownCondition = *(ReactionCopy*)&mCondition;
     CF(int, 0x340) = mExp;
     CF(s16, 0x344) = 0;
     CF(u8, 0x346) = mLevel;
@@ -462,15 +462,15 @@ extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 att
 // The conditions shown catch up with the real ones: the new ones start
 // their effects and sounds, and the shown set becomes the real one.
 extern "C" void fn_3_1FCA8(CCreature* c, u8 effects) {
-    CreatureConditions* real = (CreatureConditions*)&c->mReaction;
+    CCondition* real = (CCondition*)&c->mCondition;
     if (effects) {
         for (u32 i = 0; i < 11; i++) {
             const ConditionLook* look = &sConditionLooks[i];
             int cond = look->mCondition;
-            if (cond == c->mConditions.mIds[c->mConditions.Find(cond)]) {
+            if (cond == c->mShownCondition.mSlots[c->mShownCondition.Find(cond)]) {
                 continue;
             }
-            if (cond != real->mIds[real->Find(cond)]) {
+            if (cond != real->mSlots[real->Find(cond)]) {
                 continue;
             }
             EffectPtr<EffectCCr> effect;
@@ -509,7 +509,7 @@ extern "C" void fn_3_1FCA8(CCreature* c, u8 effects) {
             }
         }
     }
-    memcpy(&c->mConditions, real, 0x30);
+    memcpy(&c->mShownCondition, real, 0x30);
 }
 
 extern const char* const lbl_3_rodata_26CA0; // "level %d" (placeholder)
@@ -649,7 +649,7 @@ extern "C" void fn_3_243FC(CCreature* c, int a, int frame);
 
 // An element taken on (shown from the frame); fire and ice stop a burning one.
 extern "C" void fn_3_20310(CCreature* c, int element, int frame) {
-    fn_3_3A1F4(&c->mReaction, element);
+    fn_3_3A1F4(&c->mCondition, element);
     PF(c, s16, 0x33C) = frame;
     if ((element == 4 || element == 3) && (s8)c->unk4A) {
         fn_3_243FC(c, 0, frame);
@@ -657,7 +657,7 @@ extern "C" void fn_3_20310(CCreature* c, int element, int frame) {
 }
 
 void CCreature::ShowFieldReflect(int kind, int frame) {
-    fn_3_3A23C(&mReaction, kind);
+    fn_3_3A23C(&mCondition, kind);
     CF(s16, 0x33C) = frame;
 }
 
@@ -2470,13 +2470,13 @@ extern "C" void fn_3_24114(CCreature* c, int a, int amount, s16 hp, s16 frames) 
     }
 }
 
-extern "C" void fn_3_3A274(CreatureReaction* reaction); // resets (placeholder)
+extern "C" void fn_3_3A274(CCondition* reaction); // resets (placeholder)
 
 // Dies.
 void CCreature::VA8() {
     mHp = 0;
     mActive49 = 1;
-    fn_3_3A274(&mReaction);
+    fn_3_3A274(&mCondition);
 }
 
 // Revives.
@@ -2484,7 +2484,7 @@ void CCreature::VAC(s16 hp, s16 power) {
     mActive49 = 0;
     mHp = hp;
     mPower = power;
-    fn_3_3A274(&mReaction);
+    fn_3_3A274(&mCondition);
     MotionStateCCreature* state = mMotions.Current();
     if (state && state->GetId() == 0x6B) {
         ChangeMotion(0);
@@ -3554,7 +3554,7 @@ extern "C" void fn_3_26E44(CCreature* c, mpsStream* s) {
 // Elements and conditions the host sets.
 extern "C" void fn_3_26F08(CCreature* c, const u8* msg) {
     fn_3_20310(c, msg[2], 0);
-    c->mReaction.Play(msg[2], 0);
+    c->mCondition.Play(msg[2], 0);
 }
 
 static inline void CheckLevelKind(u32 kind) {
@@ -3566,7 +3566,7 @@ static inline void CheckLevelKind(u32 kind) {
 
 extern "C" void fn_3_26F58(CCreature* c, const u8* msg) {
     CheckLevelKind(msg[2]);
-    CreatureReaction* reaction = &c->mReaction;
+    CCondition* reaction = &c->mCondition;
     fn_3_3A1F4(reaction, msg[2]);
     u8 kind = msg[2];
     s8 level = msg[3];
@@ -3575,16 +3575,16 @@ extern "C" void fn_3_26F58(CCreature* c, const u8* msg) {
     reaction->Play(kind, ((const s8*)msg)[4]);
 }
 
-extern "C" void fn_3_3A5DC(CreatureReaction* r, int kind);
+extern "C" void fn_3_3A5DC(CCondition* r, int kind);
 
 extern "C" void fn_3_26FE4(CCreature* c, const u8* msg) {
-    CreatureReaction* reaction = &c->mReaction;
+    CCondition* reaction = &c->mCondition;
     fn_3_3A23C(reaction, msg[2]);
     fn_3_3A5DC(reaction, msg[2]);
 }
 
 extern "C" void fn_3_27030(CCreature* c) {
-    fn_3_3A274(&c->mReaction);
+    fn_3_3A274(&c->mCondition);
 }
 
 extern "C" void fn_8001B56C(int n, char* out); // formats a count
