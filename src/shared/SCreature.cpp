@@ -2622,6 +2622,46 @@ void SCreature::MoveTo(Vec2* pos, s16 motion, u8 face, f32 speed) {
     }
 }
 
+void SCreature::SetDisplace(int frames, u8 on, int mode, f32 x, f32 y, f32 z) {
+    if ((u32)mode >= 3) {
+        HANG();
+    }
+    if (!on && mode != 0) {
+        HANG();
+    }
+    if (on) {
+        unk21 |= 2;
+    } else {
+        *(s8*)&unk21 &= ~2;
+    }
+    switch (mode) {
+    case 1:
+        unk21 |= 4;
+        *(s8*)&unk21 &= ~8;
+        break;
+    case 2:
+        unk21 |= 4;
+        unk21 |= 8;
+        break;
+    case 0:
+        *(s8*)&unk21 &= ~4;
+        *(s8*)&unk21 &= ~8;
+        break;
+    }
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x1E9)) {
+        HostWriteU16(id);
+        HostWriteFloat(x);
+        HostWriteS16(frames);
+        HostWriteFloat(y);
+        HostWriteFloat(z);
+        HostWriteS8(on);
+        HostWriteU8(mode);
+        EndHostMsg();
+    }
+}
+
 void SCreature::SetM30(f32 value) {
     if (value != 0.0f) {
         m30 = value;
