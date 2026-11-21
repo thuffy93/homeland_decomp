@@ -2873,6 +2873,92 @@ void SCreature::ClearSlot(int i) {
     m3FC[i] = 0;
 }
 
+// Remembers who helped it (healing or curing spells and items; for the
+// undead, the reverse): onHelped runs when the timer ends.
+void SCreature::NoticeAction(SCreature* by, ActionKind* kind) {
+    if (!by) {
+        return;
+    }
+    u8 notice = 0;
+    s16 time = 75;
+    switch (kind->mKind) {
+    case 1:
+        switch (kind->mArg) {
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 0x32:
+        case 0xA1:
+        case 0xB0:
+        case 0xB1:
+        case 0xB2:
+        case 0xB3:
+        case 0xB4:
+            if (!Base()->IsUndead()) {
+                notice = 1;
+            }
+            break;
+        case 0xA:
+        case 0x34:
+        case 0xA0:
+        case 0xBF:
+        case 0xC0:
+            notice = 1;
+            break;
+        case 0xF0:
+            if (Base()->IsUndead()) {
+                notice = 1;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (kind->mArg) {
+        case 0x80:
+        case 0x81:
+        case 0x82:
+            notice = 1;
+            break;
+        case 0x31:
+            notice = 1;
+            break;
+        case 0x78:
+        case 0x79:
+            notice = 1;
+            break;
+        case 0x55:
+            notice = 1;
+            time = 120;
+            break;
+        case 0x7F:
+            notice = 1;
+            break;
+        case 0x17:
+        case 0x21:
+        case 0x30:
+        case 0x4A:
+        case 0x7A:
+        case 0x7B:
+        case 0x7C:
+        case 0x7D:
+        case 0x7E:
+        case 0x83:
+        case 0x98:
+            if (!Base()->IsUndead()) {
+                notice = 1;
+            }
+            break;
+        }
+        break;
+    }
+    if (notice) {
+        m474 = by->mId;
+        m476 = time;
+    }
+}
+
 void SCreature::ClearM474() {
     m474 = 0xFFFF;
 }
