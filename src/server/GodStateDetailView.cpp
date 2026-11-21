@@ -76,7 +76,7 @@ s16 fn_4_96DF8(int map);
 u8 fn_4_99340(void);
 void fn_4_99B40(GodStateDetailView* s);
 void fn_4_99C88(GodStateDetailView* s);
-int fn_4_E6C7C(void);
+int fn_4_E6C7C(GodZone* zone); // its player count
 }
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* strcat(char* dst, const char* src);
@@ -392,9 +392,9 @@ void GodStateDetailView::UpdateTexts() {
                 GodZone* z = fn_4_57FA4(i);
                 if (z != 0) {
                     if (z == zone) {
-                        fn_4_E6C7C();
+                        fn_4_E6C7C(z);
                     } else {
-                        count += fn_4_E6C7C();
+                        count += fn_4_E6C7C(z);
                     }
                 }
             }

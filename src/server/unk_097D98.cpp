@@ -65,7 +65,7 @@ GodAreaTile* ShowTile(int tile) {
     return p;
 }
 
-GodAreaTile* ShowDungeonTile(u16 dungeon) {
+GodAreaTile* ShowDungeonTile(u32 dungeon) {
     GodAreaTile* p = new GodAreaTile(dungeon);
     ShowPanel(p);
     return p;

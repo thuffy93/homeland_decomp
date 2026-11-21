@@ -82,7 +82,7 @@ void GodCreature::DrawBalloon() {
     fn_4_9DB68(&mBalloon, &pos, mCreature);
 }
 
-void GodCreature::V18() {}
+void GodCreature::GetPos(ScreenPos* out) {}
 
 u16 GodCreature::GetId() {
     return mId;

@@ -156,7 +156,8 @@ public:
 // CellArray, lbl_4_bss_59E88).
 class GodPanel {
 public:
-    /* 0x0 */ u8 unk0[4];
+    /* 0x0 */ s8 mBlink; // drawn highlighted this frame
+    u8 unk1[3];
     /* 0x4 */ // vtable (data members are declared first)
 
     GodPanel();          // fn_4_96F48
@@ -165,7 +166,7 @@ public:
     virtual u8 HitTest(const ScreenPos* at) = 0;
     virtual void Draw() = 0;
     virtual void DrawBalloon();                      // fn_4_97024: nothing
-    virtual void V18() = 0;
+    virtual void GetPos(ScreenPos* out) = 0; // where it is on the map
 
     static void* operator new(u32 size); // fn_4_96FA0
     static void operator delete(void* p); // fn_4_96FCC
@@ -173,25 +174,30 @@ public:
 
 // A world map area's or dungeon's record (0x30 bytes).
 struct GodAreaInfo {
-    u8 unk0[8];
+    /* 0x00 */ s16 mX; // on the world map (0, 0: not shown)
+    /* 0x02 */ s16 mY;
+    /* 0x04 */ s16 mKind; // the marker (2: a town, placeholder)
+    /* 0x06 */ s16 mZone; // -1: none
     /* 0x08 */ s16 mLinks[5]; // the tiles it has lines to
-    u8 unk12[0x30 - 0x12];
+    /* 0x12 */ char mName[0x1E];
 };
 
 // An area's or a dungeon's mark on the world map (GodAreaTile.cpp).
 class GodAreaTile : public GodPanel {
 public:
     GodAreaTile(int area);     // fn_4_978F4
-    GodAreaTile(u16 dungeon);  // fn_4_9795C (placeholder overload)
+    GodAreaTile(u32 dungeon);  // fn_4_9795C (placeholder overload)
     virtual ~GodAreaTile();
     virtual const char* Label();
     virtual u8 HitTest(const ScreenPos* at);
     virtual void Draw();
-    virtual void V18();
+    virtual void GetPos(ScreenPos* out);
+
+    s16 GetZone();
 
     /* 0x08 */ const GodAreaInfo* mInfo;
     /* 0x0C */ s16 mTile;
-    /* 0x0E */ u8 mIsArea;
+    /* 0x0E */ s8 mIsArea;
 };
 
 // The panels (unk_097D98, "GodPanelManager"): their cells and the draw
@@ -203,7 +209,7 @@ void GodPanelsRelease();
 GodPanel* ShowZoneTile(GodZone* zone);
 GodAreaTile* ShowMapTile(int map);
 GodAreaTile* ShowTile(int tile);
-GodAreaTile* ShowDungeonTile(u16 dungeon);
+GodAreaTile* ShowDungeonTile(u32 dungeon);
 GodCreature* ShowCreature(class SCreature* c);
 GodAreaTile* FindTile(int tile);
 GodAreaTile* FindZoneTile(GodZone* zone);
@@ -233,7 +239,7 @@ public:
     virtual u8 HitTest(const ScreenPos* at);
     virtual void Draw();
     virtual void DrawBalloon();
-    virtual void V18();
+    virtual void GetPos(ScreenPos* out);
 
     u16 GetId();
     void Update();
