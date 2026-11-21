@@ -4229,8 +4229,10 @@ void* MoveAlgorithm::operator new(u32 size, SCreature* owner) {
 }
 
 void SCreature::SetMark(Vec2* pos) {
-    Vec2 p(pos->x, pos->y);
-    mMark = p;
+    f32 x = pos->x;
+    f32 y = pos->y;
+    mMark.x = x;
+    mMark.y = y;
     mMarkTime = 300;
 }
 
@@ -4238,8 +4240,10 @@ u8 SCreature::GetMark(Vec2* out) {
     if (mMarkTime == 0) {
         return 0;
     }
-    out->x = mMark.x;
-    out->y = mMark.y;
+    f32 x = mMark.x;
+    f32 y = mMark.y;
+    out->x = x;
+    out->y = y;
     return 1;
 }
 
