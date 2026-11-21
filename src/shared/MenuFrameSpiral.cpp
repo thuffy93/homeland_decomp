@@ -42,16 +42,25 @@ s16 lbl_3_data_4E68 = 4; // the frames a choice takes to close
 }
 f32 GetDirAngle(s8 dir);
 
-// A spiral menu's entry (its default methods are this unit's).
-class MenuItemSpiral {
+// A spiral menu's entry, as the frame calls it.
+class SpiralItem {
 public:
     /* 0x0 */ int m0;
 
     virtual const char* GetLabel(void* user) = 0;
-    virtual Color GetColor(void* user);
-    virtual int IsEnabled(void* user);
+    virtual Color GetColor(void* user) = 0;
+    virtual int IsEnabled(void* user) = 0;
     virtual int Run(void* user, Menu* menu) = 0;
-    virtual const char* GetHelp(void* user);
+    virtual const char* GetHelp(void* user) = 0;
+};
+
+// MenuItemSpiral's default methods are this unit's (its vtable is not:
+// they are declared here without it; see CMyPlayer_2.cpp for the class).
+class MenuItemSpiral {
+public:
+    Color GetColor(void* user);
+    int IsEnabled(void* user);
+    const char* GetHelp(void* user);
 };
 
 typedef int (*SpiralCallback)(void* user, Menu* menu);
@@ -59,7 +68,7 @@ typedef int (*SpiralCallback)(void* user, Menu* menu);
 // The spiral's items.
 struct SpiralLayout {
     u32 mCount;
-    MenuItemSpiral** mItems;
+    SpiralItem** mItems;
     SpiralCallback mOnCancel;
 };
 
@@ -71,7 +80,7 @@ public:
     virtual int Input(PlayerPad* pad);
 
     /* 0x44 */ u32 mCount;
-    /* 0x48 */ MenuItemSpiral** mItems;
+    /* 0x48 */ SpiralItem** mItems;
     /* 0x4C */ SpiralCallback mOnCancel;
     /* 0x50 */ void* mUser;
     /* 0x54 */ int mState; // 0, 1 opening, 2 open, 3 closing, 4 closed
@@ -314,6 +323,10 @@ struct HelpRect {
     int mY1;
 };
 
+// The odd and the even slots (unreferenced; kept as in the original).
+static const u8 sOddSlots[4] = {1, 3, 5, 7};
+static const u8 sEvenSlots[4] = {0, 2, 4, 6};
+
 static const Vec3 sCursor[4] = {
     Vec3(20.0f, 50.0f, 0.0f), Vec3(-20.0f, 50.0f, 0.0f), Vec3(-20.0f, 18.0f, 0.0f), Vec3(20.0f, 18.0f, 0.0f)};
 
@@ -478,7 +491,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
             }
         }
     }
-    MenuItemSpiral* item = f->mItems[i];
+    SpiralItem* item = f->mItems[i];
     Color text = item->IsEnabled(f->mUser) ? COLOR_BLACK : Color(0x87, 0x87, 0x87, 0xFF);
     Color plate = f->mItems[i]->GetColor(f->mUser);
     f32 reach = 1.0f;
