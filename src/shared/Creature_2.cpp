@@ -132,7 +132,7 @@ u8 SameSide(CCreature* a, CCreature* b) {
 
 // Whether two creatures are on the same team.
 extern "C" u8 fn_3_8550C(CCreature* a, CCreature* b) {
-    s8 team = a->m4C;
+    int team = a->m4C;
     if (team != -1 && team != -2 && team == b->m4C) {
         return 1;
     }

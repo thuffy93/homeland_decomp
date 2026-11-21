@@ -2599,7 +2599,7 @@ void CCreature::Knockback(int kind, int frames, f32 speed, f32 size) {
         while (true) {
         }
     }
-    if (speed == 0.0f) {
+    if (!speed) {
         while (true) {
         }
     }
