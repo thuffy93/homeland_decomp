@@ -1986,22 +1986,22 @@ extern "C" CControllablePlayer* fn_3_1EFB0(CCreature* creature) {
 // An empty function the original has here (unreferenced).
 void CControllablePlayerUnused() {}
 
-void CControllablePlayer::BindMenuItemEscape::Draw(const MenuPoint& pos, MenuFrame* frame) {
+inline void CControllablePlayer::BindMenuItemEscape::Draw(const MenuPoint& pos, MenuFrame* frame) {
     fn_8002DF28(pos.x, pos.y, 0, mLabel);
 }
 
-void CControllablePlayer::BindMenuItemDefense::Draw(const MenuPoint& pos, MenuFrame* frame) {
+inline void CControllablePlayer::BindMenuItemDefense::Draw(const MenuPoint& pos, MenuFrame* frame) {
     fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26E38);
 }
 
-void CControllablePlayer::BindMenuItemAttack::Draw(const MenuPoint& pos, MenuFrame* frame) {
+inline void CControllablePlayer::BindMenuItemAttack::Draw(const MenuPoint& pos, MenuFrame* frame) {
     fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26E34);
 }
 
-void CControllablePlayer::ActionMenuItemTechnique::Draw(const MenuPoint& pos, MenuFrame* frame) {
+inline void CControllablePlayer::ActionMenuItemTechnique::Draw(const MenuPoint& pos, MenuFrame* frame) {
     fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26E04);
 }
 
-void CControllablePlayer::ActionMenuItemStatus::Draw(const MenuPoint& pos, MenuFrame* frame) {
+inline void CControllablePlayer::ActionMenuItemStatus::Draw(const MenuPoint& pos, MenuFrame* frame) {
     fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26DF8);
 }

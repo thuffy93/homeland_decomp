@@ -259,13 +259,13 @@ public:
     // The entries of the player's shortcut menus (CControllablePlayer.cpp).
     class ActionMenuItemStatus : public MenuItemShortcut {
     public:
-        virtual void Draw(const MenuPoint& pos, MenuFrame* frame);
+        inline virtual void Draw(const MenuPoint& pos, MenuFrame* frame); // CControllablePlayer.cpp, inline (Run is the key function)
         virtual int Run(void* user);
         virtual void DrawButton(const MenuPoint& pos);
     };
     class ActionMenuItemTechnique : public MenuItemShortcut {
     public:
-        virtual void Draw(const MenuPoint& pos, MenuFrame* frame);
+        inline virtual void Draw(const MenuPoint& pos, MenuFrame* frame); // CControllablePlayer.cpp, inline (Run is the key function)
         virtual int Run(void* user);
         virtual void DrawButton(const MenuPoint& pos);
         virtual bool IsUsable(void* user);
@@ -277,19 +277,19 @@ public:
 
     class BindMenuItemAttack : public MenuItemShortcut {
     public:
-        virtual void Draw(const MenuPoint& pos, MenuFrame* frame);
+        inline virtual void Draw(const MenuPoint& pos, MenuFrame* frame); // CControllablePlayer.cpp, inline (Run is the key function)
         virtual int Run(void* user);
         virtual bool IsUsable(void* user);
     };
     class BindMenuItemDefense : public MenuItemShortcut {
     public:
-        virtual void Draw(const MenuPoint& pos, MenuFrame* frame);
+        inline virtual void Draw(const MenuPoint& pos, MenuFrame* frame); // CControllablePlayer.cpp, inline (Run is the key function)
         virtual int Run(void* user);
         virtual bool IsUsable(void* user);
     };
     class BindMenuItemEscape : public MenuItemShortcut {
     public:
-        virtual void Draw(const MenuPoint& pos, MenuFrame* frame);
+        inline virtual void Draw(const MenuPoint& pos, MenuFrame* frame); // CControllablePlayer.cpp, inline (Run is the key function)
         virtual int Run(void* user);
         virtual bool IsUsable(void* user);
 
