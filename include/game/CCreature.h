@@ -326,8 +326,16 @@ public:
 // 0x1B0 message). Placeholder names.
 extern "C" const u32 gFloatTextColor;
 
+extern "C" {
+void fn_3_3A19C(void* reaction, class CCreature* owner); // CreatureReaction's constructor
+void fn_3_37E70(void* mover);                            // CreatureMover's constructor
+void fn_3_8BC4(void* label);                             // NameLabel's constructor
+void fn_3_73700(void* text);                             // FloatText's constructor
+}
+
 class FloatText {
 public:
+    FloatText() { fn_3_73700(this); }
     void Show(const char* text, const u32* color);
     void ShowNumber(int value, int kind); // fn_3_73A48 (placeholder)
     void ShowParam(const char* text, const u32* color); // fn_3_73860 (placeholder)
@@ -358,6 +366,7 @@ public:
 // Placeholder names.
 class CreatureReaction {
 public:
+    CreatureReaction(class CCreature* owner) { fn_3_3A19C(this, owner); }
     void Play(int id, int flag);
 
     /* 0x00 */ u8 unk0[2];
@@ -374,6 +383,7 @@ public:
 // The creature's active status conditions (creature+0x304). Placeholder
 // names.
 struct CreatureConditions {
+    CreatureConditions(class CCreature* owner) { fn_3_3A19C(this, owner); }
     int Find(int id); // fn_3_10E78: index of `id` in mIds
     int Count() const { return mCount; }
     int Id(int i) const { return mIds[i]; }
@@ -410,6 +420,8 @@ public:
     /* 0x04 */ CCreature* mOwner;
     /* 0x08 */ u8 unk8[8];
     /* 0x10 */ // vtable
+    TStateHandlerExtBuf() : mCurrent(0), mOwner(0) {}
+    ~TStateHandlerExtBuf() {}
     virtual MotionStateCCreature* Current() { return (MotionStateCCreature*)mCurrent; } // slot 0x08; inline (weak copy in the first caller)
 };
 typedef TStateHandlerExtBuf<CCreature> CreatureMotionMachine;
@@ -418,6 +430,7 @@ typedef TStateHandlerExtBuf<CCreature> CreatureMotionMachine;
 // drives it too. Placeholder names.
 class CreatureMover {
 public:
+    CreatureMover() { fn_3_37E70(this); }
     void Start(CCreature* creature, const Vec2* to, const f32* angle, int a, int b, int c, f32 speed);
     void Stop(CCreature* creature); // fn_3_3843C (placeholder)
 };
@@ -484,13 +497,21 @@ struct BinderList {
 
 // The name shown over a creature (CCreature+0xA8). Placeholder names.
 struct NameLabel {
+    NameLabel() { fn_3_8BC4(this); }
     void SetText(const char* text); // fn_3_B634
 
     /* 0x000 */ u8 unk0[0x1A4];
 };
 
 // CCreature's base, named by its RTTI; it adds no members here.
-class Creature {};
+class Creature;
+inline void CreatureRestoreVtable(Creature* c); // CCreature.cpp: Creature's vtable store
+inline void CreatureInit(Creature* c, int type, int a, int b, const f32* facing); // CCreature.cpp
+class Creature {
+public:
+    Creature(int type, int a, int b, const f32* facing) { CreatureInit(this, type, a, b, facing); }
+    ~Creature() { CreatureRestoreVtable(this); }
+};
 
 class CCreature : public Creature {
 public:
@@ -665,7 +686,8 @@ public:
     /* 0x34C */ u16 mHeldBy;  // the creature holding it (0xFFFF: none; V74)
     /* 0x34E */ u16 mHolding; // the creature it holds (0xFFFF: none; V78)
     /* 0x350 */ u8 unk350[0x14];
-    /* 0x364 */ s8 m364[2];
+    /* 0x364 */ s8 mBinds; // bind flags (SetFlagPair)
+    /* 0x365 */ s8 mSunk;  // sunk into the ground (fn_3_213D4)
     /* 0x366 */ u8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ u8 mTurnFree; // cleared while a feat spins the model (placeholder)
     /* 0x368 */ u8 unk368;
@@ -684,7 +706,8 @@ public:
     /* 0x398 */ CreatureMotionMachine mMotions;
     /* 0x3AC */ void* m3AC; // placeholder
     /* 0x3B0 */ MotionStateCCreature* mReflect; // field reflect running beside the motions (placeholder)
-    /* 0x3B4 */ u8 unk3B4[4];
+    /* 0x3B4 */ u8 m3B4;
+    /* 0x3B5 */ u8 unk3B5[3];
 };
 
 #endif

@@ -94,10 +94,6 @@ void fn_3_3A1F4(CreatureReaction* r, int condition);
 void fn_3_3A23C(CreatureReaction* r, int kind);
 extern u8 lbl_3_data_1B2B0[];  // Creature's vtable (Creature.cpp)
 void fn_3_85308(CCreature* c, int type, int a, int b, const f32* facing); // Creature's init
-void fn_3_3A19C(void* reaction, CCreature* owner); // a reaction's init
-void fn_3_37E70(CreatureMover* mover);              // the mover's init
-void fn_3_8BC4(NameLabel* label);                   // the name label's init
-void fn_3_73700(FloatText* text);                   // the floating text's init
 void* memcpy(void* dst, const void* src, u32 n);
 void fn_3_29058(CCreature* c); // its motion buffer (CMyPlayer.cpp)
 void fn_3_29108(CCreature* c); // its reflect buffer (CMyPlayer.cpp)
@@ -130,24 +126,34 @@ public:
     void Add(void* item, int lo, int hi);
 };
 
-CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f) {
-    *(void**)((u8*)this + 0x54) = lbl_3_data_1B2B0;
+struct ReactionWords {
+    s16 v[8];
+};
+// The shown reaction state copied from the real one (as the implicit
+// assignment of the reaction class copies it).
+struct ReactionCopy {
+    /* 0x00 */ u8 m0[0x11];
+    /* 0x12 */ ReactionWords m12;
+    /* 0x22 */ u8 m22[3];
+    /* 0x25 */ struct Gap {
+        u8 b[7];
+        Gap& operator=(const Gap&) { return *this; }
+    } m25;
+    /* 0x2C */ int m2C;
+};
+
+inline void CreatureInit(Creature* cr, int type, int a, int b, const f32* facing) {
+    CCreature* c = (CCreature*)cr;
+    *(void**)((u8*)c + 0x54) = lbl_3_data_1B2B0;
     for (int i = 2; i >= 0; i--) {
-        (&mFlags21)[i] = 0;
+        (&c->mFlags21)[i] = 0;
     }
-    fn_3_85308(this, type, a, b, (const f32*)c);
-    fn_3_3A19C(&mReaction, this);
-    fn_3_37E70(&mMover);
-    fn_3_8BC4(&mLabel);
-    fn_3_73700(&mFloatText);
-    fn_3_3A19C(&mConditions, this);
-    m364[0] = 0;
-    mFlags36D = 0;
-    CF(void*, 0x3A8) = lbl_3_data_8134;
-    CF(int, 0x398) = 0;
-    CF(int, 0x39C) = 0;
-    CF(u8, 0x3B4) = 0;
-    if (!(mFlags23 & 0x10)) {
+    fn_3_85308(c, type, a, b, facing);
+}
+
+CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f)
+    : Creature(type, a, b, (const f32*)c), mReaction(this), mConditions(this), mBinds(0), mFlags36D(0), m3B4(0) {
+    if (!((mFlags23 >> 4) & 1)) {
         mFacing2E8 = *(const f32*)c;
     }
     memcpy(&mFlags21, &d, 3);
@@ -163,7 +169,7 @@ CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f)
     mPower338 = mPower;
     mConditionMax = GetMaxHp();
     mPowerMax33A = GetMaxPower();
-    memcpy(&mConditions, &mReaction, 0x30);
+    *(ReactionCopy*)&mConditions = *(ReactionCopy*)&mReaction;
     CF(int, 0x340) = mExp;
     CF(s16, 0x344) = 0;
     CF(u8, 0x346) = mLevel;
@@ -178,7 +184,8 @@ CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f)
     CF(u8, 0x368) = 0;
     CF(u8, 0x36A) = 0;
     CF(s16, 0x362) = 60;
-    *(f32*)((u8*)GetBalloon() + 0x10) = -1.5f;
+    Balloon* balloon = GetBalloon();
+    *(f32*)((u8*)balloon + 0x10) = -1.5f;
     mBeamNode = fn_800197F8(&gObjectTable, this);
     CF(s16, 0x394) = 0;
     CF(f32, 0x390) = 0.0f;
@@ -191,7 +198,7 @@ CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f)
     }
     mHeight = 0.0f;
     fn_3_2070C(this);
-    m364[1] = 0;
+    mSunk = 0;
     mDodgeFree = 1;
     mTurnFree = 1;
     CF(u8, 0x387) = 0;
@@ -215,6 +222,10 @@ extern "C" CCreature* fn_3_1F5F0(CCreature* c, s16 del) {
     return c;
 }
 #endif
+
+inline void CreatureRestoreVtable(Creature* c) {
+    *(void**)((u8*)c + 0x54) = lbl_3_data_1B2B0;
+}
 
 CCreature::~CCreature() {
     if (!CF(s8, 0x3B4)) {
@@ -1049,7 +1060,7 @@ extern "C" void fn_3_21004(CCreature* c) {
     if (!bound) {
         return;
     }
-    u8 free = NoneSet(c->m364, 1);
+    u8 free = NoneSet(&c->mBinds, 1);
     if (free) {
         free = !(c->mFlags21 & 0x80);
     }
@@ -1144,7 +1155,7 @@ void CreatureEffect(CCreature* c, int a, int b, int d, int e, int f, int g);
 extern "C" void fn_3_213D4(CCreature* c, u8 on, u8 sound) {
     if (on) {
         CreatureEffect(c, 10, 2, 1, 0, 0, 1);
-        c->m364[1] = 1;
+        c->mSunk = 1;
         c->mModel->SetShadow(1);
         if (c->mType & 0x10) {
             ((AppearanceCPlayer*)c->mModel)->SetShieldShow(1);
@@ -1154,7 +1165,7 @@ extern "C" void fn_3_213D4(CCreature* c, u8 on, u8 sound) {
         }
     } else {
         c->StopMotionEffect();
-        c->m364[1] = 0;
+        c->mSunk = 0;
         c->mModel->SetShadow(0);
         if (c->mType & 0x10) {
             ((AppearanceCPlayer*)c->mModel)->SetShieldShow(0);
@@ -2022,9 +2033,9 @@ void CCreature::SetFlagPair(int index, int on) {
         }
     }
     if ((u8)on) {
-        ((u8*)m364)[(u32)index >> 3] |= 1 << (index & 7);
+        ((u8*)&mBinds)[(u32)index >> 3] |= 1 << (index & 7);
     } else {
-        ((u8*)m364)[(u32)index >> 3] &= ~(1 << (index & 7));
+        ((u8*)&mBinds)[(u32)index >> 3] &= ~(1 << (index & 7));
     }
     mModel->UpdateBind(0);
 }

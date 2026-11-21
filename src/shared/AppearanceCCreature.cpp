@@ -1457,7 +1457,7 @@ void AppearanceCCreature::UpdateBind(u8 force) {
     if (mMode == 2) {
         return;
     }
-    bool bound = NoneSet(owner->m364, 1) && !(owner->mFlags21 & 0x80);
+    bool bound = NoneSet(&owner->mBinds, 1) && !(owner->mFlags21 & 0x80);
     if (!force && mBound == bound) {
         return;
     }
