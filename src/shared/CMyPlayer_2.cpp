@@ -3536,7 +3536,8 @@ Color TmiSpiral::GetColor(void* user) {
     c.g = rgba[1];
     c.b = rgba[2];
     c.a = rgba[3];
-    Color own = c;
+    Color own;
+    *(u32*)&own = *(const u32*)&c;
     if (SameColor(own, COLOR_WHITE)) {
         bool feat = false;
         if (id >= 0x9D && id <= 0xAF) {

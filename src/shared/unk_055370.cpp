@@ -544,7 +544,8 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
             } else if (Contains(*list, c)) {
                 ((Appearance*)c->mModel)->SetColor(0, &COLOR_WHITE);
             } else {
-                Color dim = *(const Color*)&sDim;
+                Color dim;
+                *(u32*)&dim = *(const u32*)&sDim;
                 ((Appearance*)c->mModel)->SetColor(0, &dim);
             }
         }

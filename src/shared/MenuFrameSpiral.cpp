@@ -345,7 +345,8 @@ void MenuFrameSpiral::Draw() {
     for (int i = 0; i < 4; i++) {
         quad[i] = sCursor[i];
     }
-    Color color = COLOR_WHITE;
+    Color color;
+    *(u32*)&color = *(const u32*)&COLOR_WHITE;
     switch (mState) {
     case 0:
         color.a = 255.0f * (mTimer / 6.0f);
@@ -609,7 +610,8 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
         lit = f->mChosen == i;
         break;
     }
-    Color light = COLOR_WHITE;
+    Color light;
+    *(u32*)&light = *(const u32*)&COLOR_WHITE;
     if (lit) {
         light = COLOR_RED;
     }
