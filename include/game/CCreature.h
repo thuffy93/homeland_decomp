@@ -406,7 +406,7 @@ public:
         /* 0x02 */ u8 mColor[4];
         /* 0x06 */ char mText[0x1F];
         /* 0x25 */ u8 unk25[3];
-        /* 0x28 */ int mDelay;
+        /* 0x28 */ u32 mDelay;
     };
     /* 0x0C */ Line mLines[3];
     /* 0x90 */ int unk90;  // the delay the next line gets

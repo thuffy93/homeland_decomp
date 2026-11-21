@@ -66,13 +66,13 @@ extern CCreature* gLocalPlayer;
 
 // The float text colours.
 extern "C" {
-const u32 lbl_3_rodata_367C8 = 0x20FF20CC;
-const u32 lbl_3_rodata_367CC = 0xFF20FFCC;
-const u32 lbl_3_rodata_367D0 = 0xCC4020CC; // damage
-const u32 lbl_3_rodata_367D4 = 0xCCCC64CC;
-const u32 lbl_3_rodata_367D8 = 0xCC4020CC;
-const u32 gFloatTextColor = 0xCCCCCCCC;
-const u32 lbl_3_rodata_367E0 = 0x4040FFCC;
+extern const u32 lbl_3_rodata_367C8 = 0x20FF20CC;
+extern const u32 lbl_3_rodata_367CC = 0xFF20FFCC;
+extern const u32 lbl_3_rodata_367D0 = 0xCC4020CC; // damage
+extern const u32 lbl_3_rodata_367D4 = 0xCCCC64CC;
+extern const u32 lbl_3_rodata_367D8 = 0xCC4020CC;
+extern const u32 gFloatTextColor = 0xCCCCCCCC;
+extern const u32 lbl_3_rodata_367E0 = 0x4040FFCC;
 }
 
 struct ObjectRange {
