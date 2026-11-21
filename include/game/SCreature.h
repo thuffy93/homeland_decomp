@@ -10,6 +10,7 @@
 #include "game/ObjArray.h"
 #include "game/ScriptVM.h"
 #include "game/ZoneSound.h"
+#include "game/Camera.h"
 
 #ifndef HANG
 #define HANG() while (true) {}
@@ -202,10 +203,8 @@ struct ZoneJump {
 // word shorter, so the zone is alone's + 0x40 from 0x23C on.
 #ifdef MODULE_SERVER
 #define ZONE_SLOTS 0x41
-#define ZONE_LOADER_SIZE 0x174
 #else
 #define ZONE_SLOTS 0x30
-#define ZONE_LOADER_SIZE 0x178
 #endif
 
 // The object-table slots (placeholder).
@@ -217,15 +216,6 @@ struct ZoneTable {
         }
     }
     void* mSlots[ZONE_SLOTS];
-};
-
-// The zone's file loader (SerLoader.cpp; placeholder).
-class ZoneLoader {
-public:
-    ZoneLoader();   // fn_2_13B0C
-    ~ZoneLoader();  // fn_2_13BB8
-    void Release(); // fn_2_13DCC
-    u8 unk0[ZONE_LOADER_SIZE];
 };
 
 // A 0x14-byte cell of the zone (its empty constructor is CZone.cpp's in
@@ -241,7 +231,7 @@ public:
 
     /* 0x000 */ ZoneTable mTable;
     /* 0x0C0 / 0x104 */ int mMap; // -1: none
-    /* 0x0C4 / 0x108 */ ZoneLoader mLoader;
+    /* 0x0C4 / 0x108 */ CameraField mLoader; // the zone map (Camera.h)
     /* 0x23C / 0x27C */ u8 m23C;
     /* 0x23D / 0x27D */ u8 unk23D[0xF];
     /* 0x24C / 0x28C */ ZoneCell mCells[0x20];

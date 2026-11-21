@@ -58,10 +58,6 @@ struct ObjectRange {
 #define ZONE_PLAYER_MAX 0x12
 #endif
 
-struct Camera {
-    void* GetField(); // fn_3_?? (Camera.cpp)
-};
-
 // A walk over the creatures in an area (ObjectIters00B71C.cpp).
 struct CreatureIter {
     CreatureIter(Camera* area);
@@ -315,14 +311,15 @@ ScriptObj* SZone::CallScript(const char* name, int count, ScriptValue* args, int
 
 #ifdef MODULE_SERVER
 #define fn_2_20CA0 fn_4_E6C28
-#define fn_2_18240 fn_4_129E0
-#define fn_2_18370 fn_4_12B10
-#define fn_2_16D20 fn_4_11584
 #endif
+// SerLoader.cpp's route lookups, called with this unit's argument types.
+#define fn_2_18240 RouteRandomPoint__FP11CameraFieldiP4Vec2
+#define fn_2_18370 RouteRandomAreaPoint__FP11CameraFieldP4Vec2
+#define fn_2_16D20 RoutePoint__FP11CameraFieldUsP4Vec2
 extern "C" int fn_2_20CA0(Zone* zone, SCreature* c, int from, int to); // a free slot (placeholder)
-extern "C" u8 fn_2_18240(ZoneLoader* loader, u16 entry, Vec2* out);   // (placeholder)
-extern "C" void fn_2_18370(ZoneLoader* loader, Vec2* out);            // (placeholder)
-extern "C" u8 fn_2_16D20(void* field, int point, Vec2* out);          // (placeholder)          // (placeholder)
+extern "C" u8 fn_2_18240(CameraField* loader, u16 entry, Vec2* out);
+extern "C" void fn_2_18370(CameraField* loader, Vec2* out);
+extern "C" u8 fn_2_16D20(void* field, int point, Vec2* out);
 f32 GetModelSize(int kind);
 
 static inline bool HasSlot(Zone* zone, SCreature* c) {
@@ -1499,8 +1496,8 @@ ZoneSlot* SZone::FindSlot(u16 id) {
 #define fn_2_1641C fn_4_10DD0
 #define fn_2_162B8 fn_4_10C6C
 #endif
-extern "C" void fn_2_1641C(ZoneLoader* loader, u16 id, int a, int b); // (placeholder)
-extern "C" void fn_2_162B8(ZoneLoader* loader, u16 id);               // (placeholder)
+extern "C" void fn_2_1641C(CameraField* loader, u16 id, int a, int b); // (placeholder)
+extern "C" void fn_2_162B8(CameraField* loader, u16 id);               // (placeholder)
 
 void SZone::SlotOn(u16 id, int turn, int b, u32 time) {
     ZoneSlot* slot = FindSlot(id);

@@ -122,9 +122,6 @@ f32 GetDirAngle(s8 dir);
 bool IsAngleNear(f32 a, f32 b, f32 tolerance);
 class CCreature;
 void AngleBetween(f32* out, CCreature* from, CCreature* to);
-struct Camera {
-    void* GetField();
-};
 
 // A capture setting (rodata 5F9F0, indexed by gHostValue).
 struct HostEntry {

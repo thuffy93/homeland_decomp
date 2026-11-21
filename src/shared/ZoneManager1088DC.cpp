@@ -13,6 +13,7 @@
 // vtable copy as extra (the linker kept SNetStartupTask's).
 #include "types.h"
 #include "game/common.h"
+#include "game/Camera.h"
 #include "game/HostRodata.h"
 #include "game/main/CellArray.h"
 #include "game/ZonePools.h"
@@ -244,9 +245,6 @@ void ListNodeEnter(List10C* list, ListNode10C* node);
 int DropFramesAtLeast30(int a);
 
 struct PlaceObject;
-struct Camera {
-    void* GetField();
-};
 extern "C" {
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 f32 fn_8000874C(const Vec2* from, const Vec2* to);
