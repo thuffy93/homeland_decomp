@@ -2531,7 +2531,7 @@ config.libs += [
             Object(NonMatching, "server/unk_09D27C.cpp"),
             Object(NonMatching, "server/unk_09D6E8.cpp"),
             Object(NonMatching, "server/unk_09DB68.cpp"),
-            Object(NonMatching, "server/unk_09E444.cpp"),
+            Object(Matching, "server/unk_09E444.cpp"),
             Object(NonMatching, "server/unk_09E528.cpp"),
             Object(NonMatching, "server/FrameWorldStatus.cpp"),
             Object(NonMatching, "server/FrameGodNameText.cpp"),
