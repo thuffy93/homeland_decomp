@@ -99,15 +99,15 @@ void fn_800397FC(int a);
 void fn_80039B68(Vec3* pos); // to the screen (main.dol)
 void fn_3_158C8(void* map, u16 id, u8 a, int b);
 void fn_3_15764(void* map, u16 id);
-void fn_3_15B08(CameraField* field, u16 id, f32 a);
-void fn_3_15B4C(CameraField* field, f32 a);
-u8 fn_3_161CC(CameraField* field, u16 id, Vec2* out);
+void FieldSetAnimSpeed__FP11CameraFieldUsf(CameraField* field, u16 id, f32 a);
+void FieldSetAnimSpeeds__FP11CameraFieldf(CameraField* field, f32 a);
+u8 RoutePoint__FP11CameraFieldUsP4Vec2(CameraField* field, u16 id, Vec2* out);
 void fn_3_BBDC(Camera* camera, const Vec3* pos, u16 id, f32 a);
 void fn_3_BC48(Camera* camera, u16 id);
 void fn_3_BCE4(Camera* camera, u16 id, u8 a, u8 b);
 void fn_3_BD2C(Camera* camera);
-void fn_3_13490(void* map);
-void fn_3_13464(void* map);
+void Release__11CameraFieldFv(void* map);
+void FieldFreeTextures__Fv(void* map);
 void fn_3_9C794();
 void fn_3_93E70();
 void fn_3_5A7D4();
@@ -354,14 +354,14 @@ extern "C" void fn_3_8052C(const void* msg) {
 extern "C" void fn_3_805B8(const void* msg) {
     CameraField* field = gCamera.GetField();
     if (field) {
-        fn_3_15B08(field, M(u16, 0), M(f32, 4));
+        FieldSetAnimSpeed__FP11CameraFieldUsf(field, M(u16, 0), M(f32, 4));
     }
 }
 
 extern "C" void fn_3_80600(const void* msg) {
     CameraField* field = gCamera.GetField();
     if (field) {
-        fn_3_15B4C(field, M(f32, 0));
+        FieldSetAnimSpeeds__FP11CameraFieldf(field, M(f32, 0));
     }
 }
 
@@ -369,7 +369,7 @@ extern "C" void fn_3_80644(const void* msg) {
     CameraField* field = gCamera.GetField();
     if (field) {
         Vec2 p;
-        if (fn_3_161CC(field, M(u16, 0), &p)) {
+        if (RoutePoint__FP11CameraFieldUsP4Vec2(field, M(u16, 0), &p)) {
             Vec3 pos;
             pos.x = p.x;
             pos.z = p.y;
@@ -732,7 +732,7 @@ extern "C" void fn_3_814D4(const void* msg) {
 extern "C" void fn_3_81578(const void* msg) {
     static const Vec3 sZero(0.0f, 0.0f, 0.0f);
     Vec2 p;
-    fn_3_161CC(gCamera.GetField(), M(u16, 0xA), &p);
+    RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 0xA), &p);
     Vec3 w = sZero;
     w.x = p.x;
     w.z = p.y;
@@ -743,7 +743,7 @@ extern "C" void fn_3_81578(const void* msg) {
 extern "C" void fn_3_81640(const void* msg) {
     static const Vec3 sZero(0.0f, 0.0f, 0.0f);
     Vec2 p;
-    fn_3_161CC(gCamera.GetField(), M(u16, 0xA), &p);
+    RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 0xA), &p);
     Vec3 w = sZero;
     w.x = p.x;
     w.z = p.y;
@@ -855,7 +855,7 @@ extern "C" void fn_3_81B98(const void* msg) {
 // An effect on a map cell, on the ground.
 extern "C" void fn_3_81CAC(const void* msg) {
     Vec2 p;
-    if (!fn_3_161CC(gCamera.GetField(), M(u16, 8), &p)) {
+    if (!RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 8), &p)) {
         while (true) {
         }
     }
@@ -934,8 +934,8 @@ extern "C" void fn_3_81FC0(const void* msg) {
 
 extern "C" void fn_3_81FD0() {
     void* map = MAP;
-    fn_3_13490(map);
-    fn_3_13464(map);
+    Release__11CameraFieldFv(map);
+    FieldFreeTextures__Fv(map);
     fn_3_9C794();
     fn_800318A8();
 }

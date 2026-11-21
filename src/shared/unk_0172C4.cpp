@@ -61,27 +61,20 @@ static inline void* RootOf(ModelSkeleton* m) {
 
 #define NODE(p, T, off) (*(T*)((u8*)(p) + (off)))
 
-extern "C" void fn_3_172C4(CameraFollow* f) {
-    f->mModel = 0;
-    f->mOverride = 0;
-    f->mShaking = 0;
-    f->mMoveFrames = 0;
-    f->mDistFrames = 0;
-    f->mPitchFrames = 0;
-    f->mRollFrames = 0;
-    f->mSpinning = 0;
-    f->mZoomed = 0;
+CameraFollow::CameraFollow() {
+    mModel = 0;
+    mOverride = 0;
+    mShaking = 0;
+    mMoveFrames = 0;
+    mDistFrames = 0;
+    mPitchFrames = 0;
+    mRollFrames = 0;
+    mSpinning = 0;
+    mZoomed = 0;
 }
 
-// Its deleting destructor.
-extern "C" CameraFollow* fn_3_172F0(CameraFollow* f, s16 flags) {
-    if (f) {
-        fn_3_17424(f);
-        if (flags > 0) {
-            ::operator delete(f);
-        }
-    }
-    return f;
+CameraFollow::~CameraFollow() {
+    fn_3_17424(this);
 }
 
 // Loads the camera model and resets the view.
