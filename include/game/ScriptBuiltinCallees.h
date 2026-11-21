@@ -918,26 +918,26 @@ u8 ZoneLoaderIdle__Fv(void);
 #define SBC_10749C ZoneLoaderIdle__Fv
 void fn_4_5E8AC(void);
 #define SBC_107AB4 fn_4_5E8AC
-void fn_4_5F898(void);
-#define SBC_1088DC fn_4_5F898
-void ZoneMgr108930__Fv(void);
-#define SBC_108930 ZoneMgr108930__Fv
-void* fn_4_5F920(void);
-#define SBC_108964 fn_4_5F920
-void ZoneMgr108A9C__Fiiiii(void*, int, int, int);
-#define SBC_108A9C ZoneMgr108A9C__Fiiiii
-int fn_4_5FAB8(int, int, int, int, int, int);
-#define SBC_108AFC fn_4_5FAB8
-void fn_4_5FBD8(void);
-#define SBC_108C1C fn_4_5FBD8
-int fn_4_5FF1C(int, int, int, f32*, f32*, f32);
-#define SBC_108F14 fn_4_5FF1C
-int fn_4_6000C(void*, int, int*, f32);
-#define SBC_109004 fn_4_6000C
-void fn_4_6008C(void*, void*, f32*);
-#define SBC_109084 fn_4_6008C
-int fn_4_600C8(void*);
-#define SBC_1090C0 fn_4_600C8
+void ZoneManagerSetup__Fv(void);
+#define SBC_1088DC ZoneManagerSetup__Fv
+void ZoneManagerRelease__Fv(void);
+#define SBC_108930 ZoneManagerRelease__Fv
+void* ListPoolOf__Fv(void);
+#define SBC_108964 ListPoolOf__Fv
+void StartList4__FP5SZoneiii(void*, int, int, int);
+#define SBC_108A9C StartList4__FP5SZoneiii
+int StartList__FP5SZoneiiiss(int, int, int, int, int, int);
+#define SBC_108AFC StartList__FP5SZoneiiiss
+void CommitList__Fv(void);
+#define SBC_108C1C CommitList__Fv
+int AddToList__FP9SCreaturePvsPCfPCff(int, int, int, f32*, f32*, f32);
+#define SBC_108F14 AddToList__FP9SCreaturePvsPCfPCff
+int AddToListHere__FP9SCreaturesf(void*, int, int*, f32);
+#define SBC_109004 AddToListHere__FP9SCreaturesf
+void AddToListAt__FP9SCreaturePCfPCf(void*, void*, f32*);
+#define SBC_109084 AddToListAt__FP9SCreaturePCfPCf
+int ZoneOf__FP9SCreature(void*);
+#define SBC_1090C0 ZoneOf__FP9SCreature
 int fn_4_601DC(int, int, int, int);
 #define SBC_1091D4 fn_4_601DC
 int fn_4_604F4(int, int, int, int, u8, u16);
@@ -960,7 +960,7 @@ int fn_4_6150C(void);
 #define SBC_10A474 fn_4_6150C
 int fn_4_6221C(void*);
 #define SBC_10B214 fn_4_6221C
-int fn_4_62798(int);
+void fn_4_62798(void*, void*);
 #define SBC_10B788 fn_4_62798
 int fn_4_62910(void*);
 #define SBC_10BA0C fn_4_62910
@@ -982,6 +982,8 @@ int Host10C2EC__FPv(void*);
 #define SBC_10C2EC Host10C2EC__FPv
 void* fn_4_633EC(int*, void*);
 #define SBC_10C318 fn_4_633EC
+u8 fn_4_63484(void*, s16);
+#define SBC_10C3B0 fn_4_63484
 void* __dt__7List10CFv(void*, s16);
 #define SBC_10C604 __dt__7List10CFv
 void* UseA__7List10CFv(void*);
@@ -4089,26 +4091,26 @@ u8 ZoneLoaderIdle__Fv(void);
 #define SBC_10749C ZoneLoaderIdle__Fv
 void fn_2_107AB4(void);
 #define SBC_107AB4 fn_2_107AB4
-void fn_2_1088DC(void);
-#define SBC_1088DC fn_2_1088DC
-void ZoneMgr108930__Fv(void);
-#define SBC_108930 ZoneMgr108930__Fv
-void* fn_2_108964(void);
-#define SBC_108964 fn_2_108964
-void ZoneMgr108A9C__Fiiiii(void*, int, int, int);
-#define SBC_108A9C ZoneMgr108A9C__Fiiiii
-int fn_2_108AFC(int, int, int, int, int, int);
-#define SBC_108AFC fn_2_108AFC
-void fn_2_108C1C(void);
-#define SBC_108C1C fn_2_108C1C
-int fn_2_108F14(int, int, int, f32*, f32*, f32);
-#define SBC_108F14 fn_2_108F14
-int fn_2_109004(void*, int, int*, f32);
-#define SBC_109004 fn_2_109004
-void fn_2_109084(void*, void*, f32*);
-#define SBC_109084 fn_2_109084
-int fn_2_1090C0(void*);
-#define SBC_1090C0 fn_2_1090C0
+void ZoneManagerSetup__Fv(void);
+#define SBC_1088DC ZoneManagerSetup__Fv
+void ZoneManagerRelease__Fv(void);
+#define SBC_108930 ZoneManagerRelease__Fv
+void* ListPoolOf__Fv(void);
+#define SBC_108964 ListPoolOf__Fv
+void StartList4__FP5SZoneiii(void*, int, int, int);
+#define SBC_108A9C StartList4__FP5SZoneiii
+int StartList__FP5SZoneiiiss(int, int, int, int, int, int);
+#define SBC_108AFC StartList__FP5SZoneiiiss
+void CommitList__Fv(void);
+#define SBC_108C1C CommitList__Fv
+int AddToList__FP9SCreaturePvsPCfPCff(int, int, int, f32*, f32*, f32);
+#define SBC_108F14 AddToList__FP9SCreaturePvsPCfPCff
+int AddToListHere__FP9SCreaturesf(void*, int, int*, f32);
+#define SBC_109004 AddToListHere__FP9SCreaturesf
+void AddToListAt__FP9SCreaturePCfPCf(void*, void*, f32*);
+#define SBC_109084 AddToListAt__FP9SCreaturePCfPCf
+int ZoneOf__FP9SCreature(void*);
+#define SBC_1090C0 ZoneOf__FP9SCreature
 int fn_2_1091D4(int, int, int, int);
 #define SBC_1091D4 fn_2_1091D4
 int fn_2_1094D4(int, int, int, int, u8, u16);
@@ -4131,7 +4133,7 @@ int fn_2_10A474(void);
 #define SBC_10A474 fn_2_10A474
 int fn_2_10B214(void*);
 #define SBC_10B214 fn_2_10B214
-int fn_2_10B788(int);
+void fn_2_10B788(void*, void*);
 #define SBC_10B788 fn_2_10B788
 int fn_2_10BA0C(void*);
 #define SBC_10BA0C fn_2_10BA0C
@@ -4153,6 +4155,8 @@ int Host10C2EC__FPv(void*);
 #define SBC_10C2EC Host10C2EC__FPv
 void* fn_2_10C318(int*, void*);
 #define SBC_10C318 fn_2_10C318
+u8 fn_2_10C3B0(void*, s16);
+#define SBC_10C3B0 fn_2_10C3B0
 void* __dt__7List10CFv(void*, s16);
 #define SBC_10C604 __dt__7List10CFv
 void* UseA__7List10CFv(void*);

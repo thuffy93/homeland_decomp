@@ -1,10 +1,441 @@
-// alone unk_1088DC, server PlayerNetIDArray: functions drafted with m2c (see
-// tools/codegen/README.md); the callees are reached through
-// game/ScriptBuiltinCallees.h by their alone address. Function names
-// are placeholders (their alone address).
-// NONMATCHING: the other functions of this unit are not written yet.
+// The zone manager (alone unk_1088DC, server PlayerNetIDArray.cpp): the
+// pools of object lists and their nodes, the object list being built (an
+// event: a set of objects that act together), and moving players between
+// zones (each move is a SZoneCollectInfo: the players' ids, the target
+// zone and position). Callees without stable names go through
+// game/ScriptBuiltinCallees.h. Names are placeholders.
+// NONMATCHING: most functions are not written yet.
 #include "types.h"
-#define SBD_DECLARE
+#include "game/common.h"
+#include "game/HostRodata.h"
+#include "game/main/CellArray.h"
+#include "game/HostMsg.h"
 #include "game/ScriptBuiltinCallees.h"
 
-#include "shared/ZoneManager1088DC.m2c.inc"
+#define HANG() while (true) {}
+
+extern "C" void* memset(void* dst, int c, u32 n);
+
+#ifdef MODULE_SERVER
+#define PLAYER_MAX 0x23
+#define ZONE_MAP 0x104   // SZone: its map id
+#define ZONE_STATE 0x524 // SZone: 1 while it unloads
+extern u8 lbl_4_bss_5339C[];
+#define ZONE_FLAGS lbl_4_bss_5339C // zones' flags (0x146 bits)
+#else
+#define PLAYER_MAX 0x12
+#define ZONE_MAP 0xC0
+#define ZONE_STATE 0x4E4
+extern u8 lbl_2_bss_57B4C[];
+#define ZONE_FLAGS lbl_2_bss_57B4C
+#endif
+#define ZONE_FLAG_MAX 0x146
+
+class SZone;
+class SCreature;
+
+// An object list (List10C520.cpp).
+struct PoolEntry10C;
+class List10C {
+public:
+    PoolEntry10C* Add(void* user);
+    static void* operator new(unsigned long size);
+    static void operator delete(void* p);
+    List10C(void* a, void* b, void* c, int d, u8 e, s16 f, s16 g, u8 h);
+    ~List10C();
+    int UseA();
+    int UseB();
+    void SetNext(List10C* next);
+
+    /* 0x00 */ int mCount;
+    /* 0x04 */ void* mHead;
+    /* 0x08 */ void* mTail;
+    /* 0x0C */ void* mA;
+    /* 0x10 */ int mB;
+    /* 0x14 */ void* m14;
+    /* 0x18 */ int m18;
+    /* 0x1C */ u8 m1C;
+    /* 0x20 */ int m20;
+    /* 0x24 */ List10C* mNext;
+    /* 0x28 */ int mTimer;
+    /* 0x2C */ s16 m2C;
+    /* 0x2E */ u8 m2E;
+    /* 0x30 */ s16 m30;
+    /* 0x32 */ u8 m32;
+};
+
+// Walks a list's nodes (ListIter10CC00.cpp).
+struct ListNode10C {
+    SCreature* mObject;
+};
+class ListIter10C {
+public:
+    ListIter10C(List10C* list);
+    void Reset();
+    void Next();
+    bool IsDone();
+
+    List10C* mList;
+    ListNode10C* mCur;
+};
+
+class SPlayer;
+struct WorldObject;
+void ListObjects(List10C* list, WorldObject** out);
+void ListObjectIds(List10C* list, u16* out);
+void CollectPlayers(void* list, void* user, WorldObject** out, int* count);
+int DropDelay2(int a);
+void HostAddressPlayers(SPlayer** players, int count);
+
+// The host creature as far as used here (its vtable is at +0x54).
+#define SLOT(n) virtual void S##n();
+class SCreature {
+public:
+    u8 mBase[0x54];
+    virtual ~SCreature();
+    SLOT(C) SLOT(10) SLOT(14) SLOT(18) SLOT(1C) SLOT(20) SLOT(24) SLOT(28) SLOT(2C) SLOT(30)
+    SLOT(34) SLOT(38) SLOT(3C) SLOT(40) SLOT(44) SLOT(48) SLOT(4C) SLOT(50) SLOT(54) SLOT(58)
+    SLOT(5C) SLOT(60) SLOT(64) SLOT(68) SLOT(6C) SLOT(70) SLOT(74) SLOT(78) SLOT(7C) SLOT(80)
+    SLOT(84) SLOT(88) SLOT(8C) SLOT(90) SLOT(94) SLOT(98) SLOT(9C) SLOT(A0) SLOT(A4) SLOT(A8)
+    SLOT(AC) SLOT(B0) SLOT(B4) SLOT(B8) SLOT(BC) SLOT(C0) SLOT(C4) SLOT(C8) SLOT(CC) SLOT(D0)
+    SLOT(D4) SLOT(D8) SLOT(DC) SLOT(E0) SLOT(E4) SLOT(E8) SLOT(EC) SLOT(F0) SLOT(F4) SLOT(F8)
+    SLOT(FC) SLOT(100) SLOT(104) SLOT(108) SLOT(10C) SLOT(110) SLOT(114) SLOT(118) SLOT(11C)
+    SLOT(120) SLOT(124) SLOT(128) SLOT(12C) SLOT(130) SLOT(134) SLOT(138) SLOT(13C) SLOT(140)
+    SLOT(144) SLOT(148) SLOT(14C) SLOT(150) SLOT(154) SLOT(158)
+    virtual void JoinList(List10C* list); // slot 0x15C
+};
+#undef SLOT
+
+// A pool walk (the pools' iterator has a word more than CellArray's).
+struct PoolIter12 {
+    CellArray::Iterator* It() { return (CellArray::Iterator*)this; }
+    bool IsEnd() { return It()->IsEnd(); }
+    void* Get() { return It()->Get(); }
+    void Next() { It()->Next(); }
+
+    CellArray* mArray;
+    u32 mIndex;
+    u32 unk8;
+};
+
+// The object-list pool and the node pool (their methods and destructors
+// are in the next unit).
+class ListPool : public CellArray {
+public:
+    ListPool() {}
+    virtual ~ListPool();
+};
+class NodePool : public CellArray {
+public:
+    NodePool() { Clear(); }
+    virtual ~NodePool();
+};
+
+// A zone move: the players to move (ids), the target zone and position.
+// The base keeps the ids; their vtables are in other units.
+class ZoneMoveBase {
+public:
+    ZoneMoveBase() { mCount = 0; }
+    virtual ~ZoneMoveBase();
+
+    int IndexOf(u16 id) {
+        for (int i = 0; i < mCount; i++) {
+            if (id == mIds[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    void Add(u16 id) {
+        if (IndexOf(id) < 0 && mCount < PLAYER_MAX) {
+            mIds[mCount++] = id;
+        }
+    }
+
+    u16 mIds[PLAYER_MAX];
+    int mCount;
+};
+class SZoneCollectInfo : public ZoneMoveBase {
+public:
+    virtual ~SZoneCollectInfo();
+
+    int mMap;
+    int m30;
+    u8 mBusy;
+    int m38;
+    s16 mTarget;
+    int m40;
+    s16 m44;
+    f32 m48;
+    f32 mX;
+    f32 mY;
+    f32 mAngle;
+    s16 m58;
+};
+
+// The zone moves (ZoneCollect10CF60.cpp; the node's constructor and the
+// destructors are in the next unit).
+struct CollectNode {
+    CollectNode();
+    ~CollectNode();
+
+    CollectNode* mNext;
+    s8 mUsed;
+    SZoneCollectInfo* mInfo;
+};
+struct CollectIter {
+    CollectIter(CollectNode* node) { mNode = node; }
+    SZoneCollectInfo* operator*() {
+        if (mNode == 0) {
+            HANG();
+        }
+        return mNode->mInfo;
+    }
+    void operator++() {
+        if (mNode != 0) {
+            mNode = mNode->mNext;
+        }
+    }
+
+    CollectNode* mNode;
+};
+struct CollectList {
+    CollectList() {
+        mHead = 0;
+        memset(mNodes, 0, sizeof(mNodes));
+    }
+    CollectIter Begin(u32 skip) {
+        CollectNode* n = mHead;
+        while (skip != 0 && n != 0) {
+            skip--;
+            if (n != 0) {
+                n = n->mNext;
+            }
+        }
+        return CollectIter(n);
+    }
+
+    CollectNode* mHead;
+    CollectNode mNodes[8];
+};
+class SZoneCollectInfoArray : public CellArray {
+public:
+    virtual ~SZoneCollectInfoArray();
+    void Setup();
+    u8 AnyBusy();
+
+    CollectList mList;
+};
+
+// An object list's node in the node pool (Pool10C0D4.cpp).
+struct PoolEntry10C {
+    void Init(void* object, void* b, s16 c, f32 d, const f32* pos, const f32* dir);
+};
+f32 GetDirAngle(s8 dir);
+
+static ListPool sListPool;
+static NodePool sNodePool;
+static List10C* sList; // the list being built
+static u8 sListFlag;
+static s16 sListValue;
+static SZoneCollectInfoArray sMoves;
+
+void ZoneManagerSetup() {
+    SBC_10BF10(&sNodePool);
+    SBC_10C2AC(&sListPool);
+    sMoves.Setup();
+    sList = 0;
+    sListFlag = 0;
+    sListValue = 0;
+}
+
+void ZoneManagerRelease() {
+    SBC_10BF50((int*)&sNodePool);
+    SBC_10C2EC(&sListPool);
+}
+
+void* ListPoolOf() {
+    return &sListPool;
+}
+
+void* HostPool10C() {
+    return &sNodePool;
+}
+
+void* GameManager10D() {
+    return &sMoves;
+}
+
+static inline int ZoneFlag(s16 i) {
+    if ((u32)i >= ZONE_FLAG_MAX) {
+        HANG();
+    }
+    return (1 << (i & 7)) & (s8)ZONE_FLAGS[(u32)i >> 3];
+}
+
+// Whether an object may start a list: its zone isn't unloading, its flag
+// is clear and no list of it is running with another value.
+u8 CanStartList(int id, s16 value) {
+    u8* zone = (u8*)SBC_1017EC((void*)id);
+    if (zone != 0 && *(int*)(zone + ZONE_STATE) == 1) {
+        return 0;
+    }
+    if (ZoneFlag(id)) {
+        return 0;
+    }
+    PoolIter12 it;
+    PoolIter12 begin;
+    SBC_10C27C((int*)&begin, (int)&sListPool);
+    it = begin;
+    for (; !it.IsEnd(); it.Next()) {
+        List10C* list = (List10C*)it.Get();
+        if (id == list->mB && list->m1C != 0 && value != list->m2C) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void StartList4(SZone* zone, int obj, int kind, int d) {
+    SBC_108AFC((int)zone, obj, kind, d, SBC_10A43C(), 0xFFFF);
+}
+
+void StartList(SZone* zone, int obj, int kind, int d, s16 value, s16 g) {
+    if (obj == -1) {
+        HANG();
+    }
+    if (d == 0xB) {
+        HANG();
+    }
+    if (sList != 0) {
+        HANG();
+    }
+    u8 ok = CanStartList(obj, value);
+    if (!ok && zone == 0) {
+        HANG();
+    }
+    if ((u16)g != 0xFFFF || kind == 4) {
+        ok = 1;
+    }
+    int map;
+    if (zone != 0) {
+        map = *(int*)((u8*)zone + ZONE_MAP);
+    } else {
+        map = -1;
+    }
+    u8 fresh = SBC_10C3B0(&sListPool, value) == 0;
+    sList = new List10C((void*)map, (void*)obj, (void*)kind, d, fresh, value, g, ok);
+}
+
+static inline void SendListIds(s16 b, u8 kind, int n, u16* ids) {
+    if (BeginHostMsg(0x2C5)) {
+        HostWriteS16(b);
+        HostWriteU8(kind);
+        HostWriteSize(n);
+        HostWriteData(ids, n * 2);
+        EndHostMsg();
+    }
+}
+static inline void SendListAround(u8 kind, int n, u16* ids) {
+    if (BeginHostMsg(0x2CB)) {
+        HostWriteU8(kind);
+        HostWriteSize(n);
+        HostWriteData(ids, n * 2);
+        EndHostMsg();
+    }
+}
+
+// Commits the list being built: an empty one is dropped, a kind-4 one
+// runs at once; otherwise its objects join it, the players are told
+// (0x2C5 to the objects, 0x2CB to the players around) and it waits.
+void CommitList() {
+    if (sList->mCount == 0) {
+        delete sList;
+        sList = 0;
+        return;
+    }
+    if (sList->m18 == 4) {
+        if (sList->mCount != 1) {
+            HANG();
+        }
+        SBC_10B788(sList, sList->mHead);
+        delete sList;
+        sList = 0;
+        return;
+    }
+    ListIter10C it = ListIter10C(sList);
+    void* user = (void*)sList->UseA();
+    if (user != 0) {
+        for (it.Reset(); !it.IsDone(); it.Next()) {
+            it.mCur->mObject->JoinList(sList);
+        }
+        WorldObject* objects[PLAYER_MAX + 2];
+        u16 ids[PLAYER_MAX];
+        int count;
+        ListObjects(sList, objects);
+        ListObjectIds(sList, ids);
+        HostAddressPlayers((SPlayer**)objects, sList->mCount);
+        SendListIds(sList->mB, sList->m20, sList->mCount, ids);
+        CollectPlayers(sList, user, objects, &count);
+        HostAddressPlayers((SPlayer**)objects, count);
+        SendListAround(sList->m20, sList->mCount, ids);
+    }
+    for (it.Reset(); !it.IsDone(); it.Next()) {
+        u8* o = (u8*)it.mCur->mObject;
+        o[0x48] |= 1;
+    }
+    SBC_10BA0C(sList);
+    sList->mTimer = DropDelay2(sList->m20);
+    sList->SetNext((List10C*)1);
+    sList = 0;
+}
+
+// Adds an object to the list being built.
+void AddToList(SCreature* c, void* b, s16 v, const f32* pos, const f32* dir, f32 f) {
+    if (SBC_10BF7C((int*)&sNodePool, c, 0)) {
+        HANG();
+    }
+    void* user;
+    sList->UseA();
+    PoolEntry10C* e = sList->Add(user);
+    if (sList->m32 != 0) {
+        e->Init(c, b, v, f, pos, dir);
+    } else {
+        e->Init(c, 0, -1, 0.0f, (f32*)((u8*)c + 0x28), (f32*)((u8*)c + 0x50));
+    }
+}
+
+void AddToListHere(SCreature* c, s16 v, f32 f) {
+    f32 angle = GetDirAngle(0);
+    f32 pos[2];
+    pos[0] = 0.0f;
+    pos[1] = 0.0f;
+    AddToList(c, (void*)1, v, pos, &angle, f);
+}
+
+void AddToListAt(SCreature* c, const f32* pos, const f32* dir) {
+    AddToList(c, 0, -1, pos, dir, 0.0f);
+}
+
+// The map a creature is in or moving to.
+int ZoneOf(SCreature* c) {
+    int map = -1;
+    for (CollectIter it = sMoves.mList.Begin(0); it.mNode != 0; ++it) {
+        SZoneCollectInfo* move = *it;
+        if (move->IndexOf(*(u16*)c) >= 0) {
+            map = move->mMap;
+        }
+    }
+    if (map != -1) {
+        return map;
+    }
+    List10C* list = (List10C*)SBC_10C318((int*)&sListPool, c);
+    if (list != 0) {
+        return list->mB;
+    }
+    u8* zone = *(u8**)((u8*)c + 0x110);
+    if (zone != 0) {
+        return *(int*)(zone + ZONE_MAP);
+    }
+    return -1;
+}
