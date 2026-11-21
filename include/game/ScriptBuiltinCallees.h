@@ -830,8 +830,8 @@ int StartTask__5SZoneFiPv(int, int, int);
 #define SBC_104744 StartTask__5SZoneFiPv
 int ReleasePlayers__5SZoneFii(int, int, int);
 #define SBC_104768 ReleasePlayers__5SZoneFii
-int fn_4_5B26C(int, u16);
-#define SBC_104850 fn_4_5B26C
+int PlacePlayersAt__5SZoneFUs(int, u16);
+#define SBC_104850 PlacePlayersAt__5SZoneFUs
 int fn_4_5B32C(int, int);
 #define SBC_104910 fn_4_5B32C
 int fn_4_5B424(int, int, int);
@@ -3983,8 +3983,8 @@ int StartTask__5SZoneFiPv(int, int, int);
 #define SBC_104744 StartTask__5SZoneFiPv
 int ReleasePlayers__5SZoneFii(int, int, int);
 #define SBC_104768 ReleasePlayers__5SZoneFii
-int fn_2_104850(int, u16);
-#define SBC_104850 fn_2_104850
+int PlacePlayersAt__5SZoneFUs(int, u16);
+#define SBC_104850 PlacePlayersAt__5SZoneFUs
 int Send286__5SZoneFi(int, int);
 #define SBC_104910 Send286__5SZoneFi
 int Send287__5SZoneFiP9SCreature(int, int, int);

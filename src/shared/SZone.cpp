@@ -317,7 +317,7 @@ ScriptObj* SZone::CallScript(const char* name, int count, ScriptValue* args, int
 extern "C" int fn_2_20CA0(Zone* zone, SCreature* c, int from, int to); // a free slot (placeholder)
 extern "C" u8 fn_2_18240(ZoneLoader* loader, u16 entry, Vec2* out);   // (placeholder)
 extern "C" void fn_2_18370(ZoneLoader* loader, Vec2* out);            // (placeholder)
-extern "C" u8 fn_2_16D20(void* field, int point, Vec2* out);          // (placeholder)
+extern "C" u8 fn_2_16D20(void* field, int point, Vec2* out);          // (placeholder)          // (placeholder)
 f32 GetModelSize(int kind);
 
 static inline bool HasSlot(Zone* zone, SCreature* c) {
@@ -957,6 +957,26 @@ void SZone::GenEvent(SCreature* by, u16 kind, u8 own) {
     }
 }
 
+void SZone::Search(SCreature* c, int point) {
+    Vec2 pos;
+    if (fn_2_16D20(&mLoader, point, &pos)) {
+        f32 facing;
+        f32 a;
+        fn_800087E0(&a, &c->mPos, &pos);
+        *(u32*)&facing = *(u32*)&a;
+        c->SendPlace(&facing);
+    }
+    ScriptValue args[2];
+    args[0].mRaw = -1;
+    args[1].mRaw = -1;
+    args[0] = ScriptValue::Make(ScriptRawOf(c->ScriptSelf()));
+    args[1] = ScriptValue::Make((u16)point << 2 | 1);
+    void* obj = StartScript("onSearch", 2, args);
+    if (obj) {
+        c->V144(obj, 10);
+    }
+}
+
 #ifdef MODULE_SERVER
 #define fn_2_106C88 fn_4_5D9F4
 #define ZONE_OBJ_4E0 0x520
@@ -981,6 +1001,21 @@ void SZone::ReleasePlayers(int a, int b) {
         }
     }
     fn_2_106C88((u8*)this + ZONE_OBJ_4E0, a, b);
+}
+
+void SZone::PlacePlayersAt(u16 entry) {
+    if (*(int*)((u8*)this + ZONE_OBJ_4E0 + 4) == 0) {
+        HANG();
+    }
+    ((Camera*)this)->GetField();
+    for (CreatureIter it = CreatureIter((Camera*)this); it.mCur < it.mEnd; it.Next()) {
+        SCreature* c = *it.mCur;
+        if (c->mType & 0x10) {
+            Vec2 pos;
+            PickPos(c->unk2, entry, 1, &pos);
+            c->SetHeading(&pos, (int)((u8*)c + 0x50));
+        }
+    }
 }
 
 // The zone camera messages 0x286-0x299: they need the camera object at
@@ -1253,6 +1288,28 @@ void SZone::Send299(int on) {
         HostWriteS8(v);
         EndHostMsg();
     }
+}
+
+#ifdef MODULE_SERVER
+#define fn_2_A3E6C fn_4_70CF0
+#endif
+extern "C" u32 fn_2_A3E6C(void* account); // (placeholder)
+extern u32 lbl_804D9534;                  // main.dol (placeholder)
+
+u32 SZone::PlayerAverage() {
+    u32 sum = 0;
+    u32 n = 0;
+    for (KindRange it = KindRange(this, 0, ZONE_PLAYER_MAX, 0x8011); it.mCur < it.mEnd; it.Next()) {
+        void* account = ((SAccountPlayer*)*it.mCur)->m4EC;
+        if (account) {
+            sum += fn_2_A3E6C(account);
+            n++;
+        }
+    }
+    if (n) {
+        return sum / n;
+    }
+    return lbl_804D9534;
 }
 
 // Client messages 0x166/0x167 (GameObject.cpp's table; placeholder layout).

@@ -398,7 +398,9 @@ public:
     void Send282(u16 a, int b, int c);    // fn_2_1044B8 (message 0x282)
     void Send283();                       // fn_2_104550 (message 0x283)
     void GenEvent(SCreature* by, u16 kind, u8 own); // fn_2_104598: onGenEvent
+    void Search(SCreature* c, int point); // onSearch at a field point
     void ReleasePlayers(int a, int b);    // fn_2_104768 (message 0x1D2)
+    void PlacePlayersAt(u16 entry);       // each player at a spot of an entry
     // Camera messages 0x286-0x299 (placeholders; the server has 0x295-0x299).
     void Send286(int on);                 // fn_2_104910: creature flag 0x20 at +0x21
     void Send287(int on, SCreature* except); // fn_2_1049FC
