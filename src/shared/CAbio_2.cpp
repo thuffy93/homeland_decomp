@@ -3,12 +3,45 @@
 // host's action reaches the frame. Placeholder names.
 // NONMATCHING: all 57 functions written (client .text 93%); the data and
 // the constants (placeholders, defined elsewhere for now) are not laid out.
-// Alone's twin is alone/CAbio (the same 57 functions after one host one).
+// Alone builds it as alone/CAbio (src/alone/CAbio.cpp includes this file):
+// the same 57 functions after one host one, PhenomenonResult::Write.
+#ifdef MODULE_ALONE
+#include "alone/CAbio_2.h"
+#endif
 #include "game/StateCC.h"
 #include "game/Effect.h"
 #include "game/main/mpsStream.h"
 #include "game/StateCCP.h"
 #include "game/common.h"
+
+#ifdef MODULE_ALONE
+// What a phenomenon reports (Phenomenon.h; declared here to keep the host's
+// headers out of this file). Alone only: the host writes it into its reply.
+class MsgWriter;
+struct PhenomenonResult {
+    /* 0x0 */ int mType;
+    /* 0x4 */ u16 mCreatureId;
+    /* 0x6 */ u8 mFlags;
+    /* 0x7 */ u8 mDamageResult;
+    /* 0x8 */ u8 mData[0x14];
+    void Write(MsgWriter* writer);
+};
+extern u8 lbl_2_data_8EC8[]; // each result type's data size (placeholder)
+
+void PhenomenonResult::Write(MsgWriter* writer) {
+    u8* start = ((mpsStream*)writer)->mCur;
+    mpsStream* s = (mpsStream*)writer;
+    s->WriteU8(mType);
+    s->WriteS16(mCreatureId);
+    s->WriteU8(mFlags);
+    s->WriteU8(mDamageResult);
+    s->WriteData(mData, lbl_2_data_8EC8[mType]);
+    if ((u32)(s->mCur - start) > 0x19) {
+        while (true) {
+        }
+    }
+}
+#endif
 
 extern "C" {
 void fn_800187B8(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)

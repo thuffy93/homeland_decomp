@@ -9,19 +9,22 @@
 #
 # usage: tools/alone_pair_names.py CControllablePlayer [--align] [--prefix]
 #            [--skip-client N] [--extra alone_name=client_name ...]
+#            [--client-unit U --alone-unit V]  (units named differently)
 import argparse, re
 
 from alone_pairs import ROOT, pairs
 
 ap = argparse.ArgumentParser()
 ap.add_argument('unit')
+ap.add_argument('--client-unit')  # when the two modules' unit names differ
+ap.add_argument('--alone-unit')
 ap.add_argument('--align', action='store_true')
 ap.add_argument('--prefix', action='store_true')
 ap.add_argument('--skip-client', type=int, default=0)
 ap.add_argument('--extra', nargs='*', default=[])
 a = ap.parse_args()
 ps = []
-for (cn, cs, _), (an, as_, _) in pairs(a.unit, a.unit, a.align, a.skip_client, a.prefix):
+for (cn, cs, _), (an, as_, _) in pairs(a.client_unit or a.unit, a.alone_unit or a.unit, a.align, a.skip_client, a.prefix):
     if cs != as_:
         print(f'warning: {cn} is {cs} in client but {as_} in alone (check the pairing)')
     ps.append((an, cn))
