@@ -50,3 +50,5 @@ and skips its functions. m2c is a git clone at `build/m2c` (or `$M2C`); its
 pycparser comes from `build/permuter-venv` (or `$M2C_PYTHON`).
 
 - `posrename.py <module> <unit> <start> <end>`: after hand-writing a unit, renames its functions in one module by position to the names our object has (works when the twins have different function counts). Rebuild the object first.
+- `addrrename.py <module> <addr>=<name> ...`: renames functions by .text address in one module.
+- `addrow.py "<alone>\t<server>\t<ret>\t<params>" ...`: adds or replaces callee-table rows, keeping the file's CRLF line endings (sed patterns ending in `$` miss them).
