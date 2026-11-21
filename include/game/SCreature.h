@@ -1052,7 +1052,7 @@ public:
         *reason = 0;
         return 0;
     }
-    virtual void VB0();
+    virtual void VB0(int side, SCreature* other); // slot 0xB0: hands joined (empty; placeholder)
     virtual void Act(u16 target, int* kind) { // slot 0xB4 (placeholder)
         Behave();
         Escape();
@@ -1214,6 +1214,8 @@ struct SCreatureStatus {
 class SMonster : public SCreature {
 public:
     bool CanBeVeiled(); // fn_2_C7B60: flag 0x40 at +0x23 clear (placeholder)
+    // Retargets from from to to when it targets from (alone 0xC710C; placeholder).
+    void SwitchTarget(SCreature* from, SCreature* to);
 #ifdef MODULE_SERVER
     /* 0x47C */ u8 unk47C[0x48A - 0x47C];
 #else

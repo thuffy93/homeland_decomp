@@ -926,7 +926,74 @@ SCreature* SCreature::LinkRoot() {
     return c;
 }
 
-void SCreature::VB0() {
+void SCreature::ConnectHands(SCreature* other, f32 a, int b, int c) {
+    if (V78()) {
+        HANG();
+    }
+    if (other->V74()) {
+        HANG();
+    }
+    if (mType & 0x80) {
+        HANG();
+    }
+    if (other->mType & 0x10) {
+        SPlayer* p = ToPlayer(other);
+        if (p->V70()) {
+            SPlayer* first = ToPlayer(ResolveFirst(this));
+            SCreatureList watchers = p->GetWatchers(2);
+            for (int i = 0; i < watchers.mCount; i++) {
+                CreatureCallC7BAC(watchers[i]->Base())->SwitchTarget(p, first);
+            }
+        }
+    }
+    f32 turn = NormalizeAngle(2.3561945f);
+    Angle between;
+    AngleBetween(&between.value, Base(), other->Base());
+    f32 facing = NormalizeAngle(between.value - turn);
+    if (!(mFlags23 & 0x10)) {
+        mFacing = facing;
+    }
+    if (!(other->mFlags23 & 0x10)) {
+        other->mFacing = facing;
+    }
+    SetLink(1, other->mId);
+    other->SetLink(0, mId);
+    VB0(1, other);
+    other->VB0(0, this);
+    if (!(u8)b) {
+        mZone->Touch();
+        Angle otherFacing = *(Angle*)&other->mFacing;
+        Angle myFacing = *(Angle*)&mFacing;
+        f32 ox = other->mPos.x;
+        f32 oy = other->mPos.y;
+        u16 oid = other->mId;
+        f32 x = mPos.x;
+        f32 y = mPos.y;
+        u16 id = mId;
+        if (BeginHostMsg(0x1D6)) {
+            HostWriteU16(id);
+            HostWriteFloat(myFacing.value);
+            HostWriteFloat(x);
+            HostWriteFloat(y);
+            HostWriteU16(oid);
+            HostWriteFloat(otherFacing.value);
+            HostWriteFloat(ox);
+            HostWriteFloat(oy);
+            HostWriteS8(a);
+            EndHostMsg();
+        }
+        if (mType & 0x10) {
+            PlayerStop(ToPlayer(this), 0);
+        }
+        if (other->mType & 0x10) {
+            PlayerStop(ToPlayer(other), 0);
+        }
+        SpreadRank(c);
+        TellLeader(1);
+    }
+}
+
+void SCreature::VB0(int side, SCreature* other) {
 }
 
 void SCreature::Halt(int a, int b) {
@@ -1135,6 +1202,105 @@ int DrainPlayers(SCreature* creature, u8 drain, u8 quiet) {
         }
     }
     return n;
+}
+
+f32 GetDirAngle(s8 dir); // (main.dol)
+extern "C" f32 fn_8000874C(void* a, f32* b);
+int FindFreePos(CCreature* c, Vec2* out, int a, int b, Vec2* pos, f32* facing, int c2, int d, f32 radius, f32 step, u16 e);
+
+
+// Whether hands joining may move it (placeholder).
+static inline bool CanBeMoved(SCreature* c) {
+    bool ok = !c->CanGuard();
+    if (ok) {
+        u8 linked = c->V74();
+        if (!linked) {
+            linked = c->V78();
+        }
+        ok = !linked;
+    }
+    if (ok) {
+        ok = !(c->mFlags23 & 8);
+    }
+    if (ok) {
+        ok = c->mNoWarp <= 0;
+    }
+    return ok;
+}
+
+u8 SCreature::FindHandsPos(Vec2* mine, Vec2* theirs, SCreature* other, int side) {
+    static const int kDirs[4] = {0, 4, 8, 12};
+    f32 bx;
+    f32 by;
+    Angle dir;
+    Angle a;
+    Angle between;
+    Angle back;
+    Angle back2;
+    int mode = 0;
+    if ((u8)side) {
+        mode = 3;
+    }
+    f32 reach = ReachDistance(Base(), other->Base());
+    if (!(other->mFlags23 & 8)) {
+        if (reach > 0.5f) {
+            u8 found = 0;
+            f32 radius = 0.5f + (Base()->mRadius + other->Base()->mRadius);
+            AngleBetween(&between.value, Base(), other->Base());
+            dir.value = between.value;
+            if (V74()) {
+                AngleBetween(&back.value, Base(), GetLinked(0)->Base());
+                dir.value = NormalizeAngle(3.1415927f + back.value);
+            }
+            if (CanBeMoved(other)) {
+                if (FindFreePos(other->Base(), theirs, 1, V84(), &mPos, &dir.value, 0x12, mode, radius, 10.0f, 0xFFFF)) {
+                    found = 1;
+                    mine->x = mPos.x;
+                    mine->y = mPos.y;
+                }
+            }
+            if (!found && CanBeMoved(this)) {
+                back2.value = NormalizeAngle(3.1415927f + dir.value);
+                if (FindFreePos(Base(), mine, 1, other->V84(), &other->mPos, &back2.value, 0x12, mode, radius, 10.0f, 0xFFFF)) {
+                    found = 1;
+                    theirs->x = other->mPos.x;
+                    theirs->y = other->mPos.y;
+                }
+            }
+            return found;
+        }
+        mine->x = mPos.x;
+        mine->y = mPos.y;
+        theirs->x = other->mPos.x;
+        theirs->y = other->mPos.y;
+        return 1;
+    }
+    f32 best = -1.0f;
+    CameraField* field = ((Camera*)mZone)->GetField();
+    f32 dist = 0.05f + (4.0f + Base()->mRadius);
+    for (u32 i = 0; i < 4; i++) {
+        a.value = GetDirAngle(kDirs[i]);
+        Vec2 p;
+        p.x = other->mPos.x;
+        p.y = other->mPos.y;
+        fn_800088D0(&p, &a.value, dist);
+        if (CanWalkTo(this, mZone, &p, mode) && !field->IsBlocked(&mPos, &p)) {
+            f32 d = fn_8000874C(&mPos, &p.x);
+            if (best < 0.0f || best < d) {
+                best = d;
+                bx = p.x;
+                by = p.y;
+            }
+        }
+    }
+    if (best < 0.0f) {
+        return 0;
+    }
+    mine->x = bx;
+    mine->y = by;
+    theirs->x = other->mPos.x;
+    theirs->y = other->mPos.y;
+    return 1;
 }
 
 void SCreature::SetM3E(u16 value, u8 flag) {
