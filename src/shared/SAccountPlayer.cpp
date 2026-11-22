@@ -1013,6 +1013,48 @@ void SAccountPlayer::SetHomePoint() {
     m610.Set(mZone->MapId(), &mPos);
 }
 
+#ifdef MODULE_SERVER
+extern "C" {
+extern const char* const lbl_4_rodata_263FC[]; // (placeholder)
+void fn_4_2AD28(SAccountPlayer* p);            // (SPlayer.cpp; placeholder)
+}
+static inline const char* Label263FC() { return lbl_4_rodata_263FC[0]; }
+#endif
+
+// A player logging in again takes its place next to its leader
+// (StateClientLogin; placeholder name).
+void SAccountPlayer::Rejoin() {
+    if (m4EC) {
+        HANG();
+    }
+#ifdef MODULE_SERVER
+    SCreature* leader = mLeader;
+    if (AliveStateId() == 2 && mLeader) {
+        OnRevive(2);
+        mZone->Touch();
+        int len = strlen(Label263FC()) + 1;
+        u16 id = mId;
+        if (BeginHostMsg(0x1B0)) {
+            HostWriteU16(id);
+            HostWriteSize(len);
+            HostWriteData((void*)Label263FC(), len);
+            EndHostMsg();
+        }
+    }
+    fn_4_2AD28(this);
+    Halt(1, 0);
+    if (m165) {
+        EndActing(1);
+    }
+    PlaceNear(leader);
+#else
+    PlaceNear(mLeader);
+#endif
+    if (ActionId(this) == 3) {
+        SetAction(new (this) StateSCreatureNormal());
+    }
+}
+
 void SAccountPlayer::SetPending(void* p) {
     if (m4EC) {
         HANG();
