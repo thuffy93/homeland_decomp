@@ -540,8 +540,8 @@ int fn_4_2AA6C(int, int);
 #define SBC_B96B0 fn_4_2AA6C
 int fn_4_2AB78(int);
 #define SBC_B97A4 fn_4_2AB78
-int fn_4_2AB90(int, int);
-#define SBC_B97BC fn_4_2AB90
+int RemoveFollower__7SPlayerFP9SCreature(int, int);
+#define SBC_B97BC RemoveFollower__7SPlayerFP9SCreature
 int fn_4_2ACD8(int);
 #define SBC_B98EC fn_4_2ACD8
 int fn_4_2ADAC(void*, void*);
@@ -3681,8 +3681,8 @@ int fn_2_B96B0(int, int);
 #define SBC_B96B0 fn_2_B96B0
 int fn_2_B97A4(int);
 #define SBC_B97A4 fn_2_B97A4
-int fn_2_B97BC(int, int);
-#define SBC_B97BC fn_2_B97BC
+int RemoveFollower__7SPlayerFP9SCreature(int, int);
+#define SBC_B97BC RemoveFollower__7SPlayerFP9SCreature
 int fn_2_B98EC(int);
 #define SBC_B98EC fn_2_B98EC
 int fn_2_B99C0(void*, void*);

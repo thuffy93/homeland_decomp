@@ -1286,6 +1286,7 @@ public:
     void EndTurnWait();   // fn_2_B8398 (placeholder)
 
     void BA1E8(); // fn_2_BA1E8 (placeholder)
+    void RemoveFollower(SCreature* c); // fn_2_B97BC (placeholder)
 
     virtual void V94();      // fn_2_BB04C
     virtual void OnHpZero(); // fn_2_B40C4

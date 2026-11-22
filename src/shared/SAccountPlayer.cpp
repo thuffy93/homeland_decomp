@@ -217,6 +217,7 @@ void ScriptObjStart(ScriptObj* obj);
 // A script value: an integer tagged as (n << 2) | 1.
 struct ScriptValue {
     ScriptValue() {}
+    static ScriptValue Make(int raw);
     int mRaw;
     int ToInt() const;
 };
@@ -893,6 +894,47 @@ void SAccountPlayer::ClearPending() {
     }
 }
 
+void GiftStop(SCreature* owner);
+void HostAddressParty(SCreature* c);
+void PlayerStop(SCreature* p, int a); // alone 0xB37A4 (SPlayer.cpp; placeholder)
+#ifdef MODULE_SERVER
+extern int lbl_4_bss_53FAC; // the god system's state (placeholder)
+#endif
+
+// The player is in its zone and free: drops its followers, tells the
+// clients, runs the waiting callbacks and stops.
+void SAccountPlayer::Arrive() {
+    GiftPrepare(this);
+    GiftStop(this);
+    Halt(1, 0);
+    while (((FollowerQueue*)unk504)->mCount > 0) {
+        RemoveFollower(*(SCreature**)((u8*)this + 0x504 + ((FollowerQueue*)unk504)->mHead * 4));
+    }
+    HostAddressParty(this);
+    u16 id = mId;
+    if (BeginHostMsg(0x1FC)) {
+        HostWriteU16(id);
+        HostWriteS8(0);
+        EndHostMsg();
+    }
+#ifdef MODULE_SERVER
+    gActingList.CreatureCall10(mId);
+#endif
+    RunCallbacks();
+    if (m165) {
+        EndActing(1);
+    }
+    PlayerStop(this, 0);
+    if (ActionId(this) != 2) {
+        Escape();
+    }
+#ifdef MODULE_SERVER
+    if (lbl_4_bss_53FAC == 3 || lbl_4_bss_53FAC == 10) {
+        SetLeft();
+    }
+#endif
+}
+
 #ifdef MODULE_SERVER
 #define ZoneEntryInit fn_4_5866C
 #else
@@ -985,6 +1027,51 @@ void SAccountPlayer::DropCallbacks() {
 void SAccountPlayer::V14C() {
     DropCallbacks();
     SCreature::V14C();
+}
+
+void* ScriptWordNew(void* instances, int word); // alone 0x11EF74 (AmeInstance_2.cpp; placeholder)
+int ScriptRawOf(void* p);
+class ScriptManager;
+void ScriptCall11E7A0(void* p, ScriptManager* mgr);
+void ScriptCall11E770(ScriptObject* obj);
+#ifdef MODULE_SERVER
+#define ZONE_INSTANCES 0x22748
+#else
+#define ZONE_INSTANCES 0x22708
+#endif
+
+// Three script arguments, nil at first.
+struct ScriptArgs3 {
+    ScriptArgs3() {
+        r0 = -1;
+        r1 = -1;
+        r2 = -1;
+    }
+    ScriptValue* V() { return (ScriptValue*)this; }
+    int r0;
+    int r1;
+    int r2;
+};
+
+// The zone's onListenWord(player, target, word) for a word said to a
+// creature (0xFFFF: to nobody).
+void SAccountPlayer::Target(u16 id, const u8* data) {
+    void* str = ScriptWordNew((u8*)mZone + ZONE_INSTANCES, (int)data);
+    ScriptArgs3 args;
+    args.V()[0] = ScriptValue::Make(ScriptRawOf(ScriptSelf()));
+    if (id == 0xFFFF) {
+        args.V()[1] = ScriptValue::Make(-3);
+    } else {
+        args.V()[1] = ScriptValue::Make((id << 2) | 1);
+    }
+    args.V()[2] = ScriptValue::Make(ScriptRawOf(str));
+    void* thread = mZone->StartScript("onListenWord", 3, args.V());
+    if (thread) {
+        ScriptCall11E7A0(str, (ScriptManager*)thread);
+    } else {
+        ScriptCall11E770((ScriptObject*)str);
+        HANG();
+    }
 }
 
 // Jumps the creature out of its zone (a zone jump-out of kind 3); 0 when
