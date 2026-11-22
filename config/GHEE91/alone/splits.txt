@@ -2123,14 +2123,14 @@ alone/MenuMap_Strategy.cpp:
 	.bss        start:0x00045C88 end:0x00045CE0
 
 alone/MenuGame.cpp:
-	.text       start:0x000808EC end:0x000812CC
+	.text       start:0x000808EC end:0x00081980
 	.ctors      start:0x000004E0 end:0x000004E4
 	.rodata     start:0x00049F98 end:0x00049FA0
 	.data       start:0x0001C3A8 end:0x0001C618
 	.bss        start:0x00045CE0 end:0x00045D70
 
 alone/MenuRingPC.cpp:
-	.text       start:0x000812CC end:0x00081EC4
+	.text       start:0x00081980 end:0x00081EC4
 	.ctors      start:0x000004E4 end:0x000004E8
 	.rodata     start:0x00049FA0 end:0x00049FB8
 	.data       start:0x0001C618 end:0x0001C760

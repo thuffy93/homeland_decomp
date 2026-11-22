@@ -1590,7 +1590,11 @@ u8 CMyPlayer::IsActing() {
     return 0;
 }
 
-extern "C" Menu* fn_3_6A6C0(void* menu, const MenuPoint* pos, CMyPlayer* p, int choice, int kind); // (placeholder)
+// The picked item's ring menu (MenuRingPC.cpp).
+class MenuRingPC : public MenuRing {
+public:
+    MenuRingPC(const MenuPoint& center, CMyPlayer* p, MenuStack* stack, int dir);
+};
 
 // The item menu for a picked item (kind 2 for unusable equipment).
 extern "C" void fn_3_2E660(CMyPlayer* p, int choice, CItem* item) {
@@ -1599,10 +1603,7 @@ extern "C" void fn_3_2E660(CMyPlayer* p, int choice, CItem* item) {
     if (item->mKind == 4 && !item->IsFlag0()) {
         kind = 2;
     }
-    void* menu = fn_80013694(0x14);
-    if (menu) {
-        fn_3_6A6C0(menu, &sCenter, p, choice, kind);
-    }
+    new MenuRingPC(sCenter, p, (MenuStack*)choice, kind);
 }
 
 struct ItemPool;
