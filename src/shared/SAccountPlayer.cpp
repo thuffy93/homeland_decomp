@@ -743,6 +743,99 @@ u8 SAccountPlayer::PartyReady(SAccountPlayer* p) {
     return 1;
 }
 
+// A warp list (ZoneManager1088DC.cpp; the fields read here).
+class List10C {
+public:
+    /* 0x00 */ u8 unk0[0xC];
+    /* 0x0C */ int mA;   // the map
+    /* 0x10 */ int mB;   // the map it leads to
+    /* 0x14 */ int m14;  // the zone point
+    /* 0x18 */ int m18;  // the kind (5: ...)
+    /* 0x1C */ u8 unk1C[0x32 - 0x1C];
+    /* 0x32 */ u8 m32;
+};
+
+struct ModeHeader {
+    /* 0x0 */ int mId;
+};
+extern ModeHeader* gCurrentMode;
+extern int lbl_804D6DA4; // nonzero: two players
+
+#ifdef MODULE_SERVER
+#define SetWarpKind fn_4_135A8
+#else
+#define SetWarpKind fn_2_A0594
+#endif
+extern "C" void SetWarpKind(bool on); // (placeholder)
+
+static inline bool InMode(ModeHeader* mode, int id) {
+    return mode ? mode->mId == id : false;
+}
+
+// Joins a warp list.
+void SAccountPlayer::V15C(List10C* list) {
+    SPlayer::V15C(list);
+    DropCallbacks();
+    ModeHeader* mode = gCurrentMode;
+    if (InMode(mode, 11) || InMode(mode, 17)) {
+        if (list->mA != list->mB) {
+            m620 = list->mA;
+        }
+    }
+    if (list->m32) {
+        if (mZone->mMap != list->mB) {
+            m622 = -1;
+            m624 = 0;
+        }
+    } else {
+        m622 = list->m14;
+        m624 = 1;
+    }
+    if (lbl_804D6DA4 == 0) {
+        SetWarpKind(list->m18 == 5);
+    }
+}
+
+// Enters the zone with a warp list (kind 1: a new player, 5: a loaded one,
+// 2: a jump; placeholders).
+void SAccountPlayer::V164(List10C* list) {
+    SPlayer::V164(list);
+    switch (list->m18) {
+    case 1:
+        InitAccount();
+        CallMethod("_onInitialize", 0, 0);
+        CallMethod("onInitialize", 0, 0);
+        break;
+    case 5:
+        CallMethod("_onInitialize", 0, 0);
+        CallMethod("onInitialize", 0, 0);
+        break;
+    case 2:
+        if (m4EC && mHp <= 0) {
+            OnRevive(1);
+        }
+        break;
+    }
+    if (m65C) {
+        m65C = 0;
+        Arrive();
+    }
+    if (m622 == -1) {
+        if (mJumpCost > 0) {
+            LosePower(mJumpCost);
+        }
+        u16 item = mJumpItem;
+        if (item != 0xFFFF) {
+            GetBag()->Discard(item);
+        }
+    } else if (mJumpCost > 0) {
+        LosePower(0);
+    }
+    mJumpCost = 0;
+    mJumpItem = 0xFFFF;
+    SetHomePoint();
+}
+
 void SAccountPlayer::V168() {
     SPlayer::V168();
     if (m624) {
@@ -797,6 +890,69 @@ void SAccountPlayer::ClearPending() {
         Arrive();
     } else {
         m65C = 1;
+    }
+}
+
+#ifdef MODULE_SERVER
+#define ZoneEntryInit fn_4_5866C
+#else
+#define ZoneEntryInit fn_2_101E68
+#endif
+extern "C" void ZoneEntryInit(ZoneEntry* e); // (placeholder)
+int PickSmallestTeam(); // Host116BA8.cpp
+#ifdef MODULE_SERVER
+// (SSocketMS.h; its HostStreamWriteData declaration clashes with HostMsg.h)
+class SSocketMS {
+public:
+    void Request2015(int count, s32* values);
+};
+extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
+extern "C" {
+void fn_4_139B0(const char* text, int a, int b, int c); // a log line (placeholder)
+void Forward0__15GodStateHandlerFv(GodStateHandler* h, SCreature* c);
+}
+#endif
+
+// A new player's first zone: home, money, team.
+void SAccountPlayer::InitAccount() {
+#ifdef MODULE_SERVER
+    s8 team;
+    u16 id;
+#else
+    u16 id;
+    s8 team;
+#endif
+    ZoneEntryInit(&mHome);
+#ifdef MODULE_SERVER
+    lbl_4_bss_54548.Request2015(1, (s32*)&m5B8);
+    char buf[0x100];
+    sprintf(buf, "%s\x82\xB3\x82\xF1\x82\xAA \x82\xB9\x82\xA9\x82\xA2\x82\xC9 \x82\xC9\x82\xE3\x82\xA4\x82\xB6\x82\xE5\x82\xA4\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", GetName()); // "%s joined the world."
+    fn_4_139B0(buf, 1, 0, 1);
+    SItem* item = MakeItem(0x91);
+    if (item) {
+        BagAdd((SBag*)m4C8, item, 0);
+    }
+    Forward0__15GodStateHandlerFv(&gActingList, this);
+#endif
+    if (lbl_804D6DA4 != 0) {
+        SetMoney(30, 1);
+    }
+    if (WorldQuery1() && mTeam4C == -1) {
+        mTeam4C = PickSmallestTeam();
+        mZone->Touch();
+#ifdef MODULE_SERVER
+        id = mId;
+        team = mTeam4C;
+#else
+        team = mTeam4C;
+        id = mId;
+#endif
+        if (BeginHostMsg(0x1F4)) {
+            HostWriteU16(id);
+            HostWriteS8(team);
+            EndHostMsg();
+        }
+        SetHandsAll(1);
     }
 }
 
@@ -961,6 +1117,40 @@ int CountActive(int i) {
     return n;
 }
 
+extern "C" void fn_800187B8(mpsStream* stream, void* data, u32 size); // reads raw data
+
+// Reads the saved state.
+void SAccountPlayer::V174(mpsStream* s) {
+    SPlayer::V174(s);
+    s->ReadU32((u32*)&m5B8);
+    fn_800187B8(s, &mHome, sizeof(mHome));
+    fn_800187B8(s, &m610, sizeof(m610));
+    s->ReadU16((u16*)&m620);
+    fn_800187B8(s, &m634, sizeof(m634));
+    s->ReadU32((u32*)&m5C0);
+    s->ReadU16((u16*)&m5C4);
+    s->ReadU8(&m5C6);
+    fn_800187B8(s, mSlots, sizeof(mSlots));
+    s->ReadU16((u16*)&mBusy);
+    s->ReadU16(&m660);
+}
+
+// Writes the saved state.
+void SAccountPlayer::V178(mpsStream* s) {
+    SPlayer::V178(s);
+    s->WriteU32(m5B8);
+    s->WriteData(&mHome, sizeof(mHome));
+    s->WriteData(&m610, sizeof(m610));
+    s->WriteS16(m620);
+    s->WriteData(&m634, sizeof(m634));
+    s->WriteU32(m5C0);
+    s->WriteS16(m5C4);
+    s->WriteU8(m5C6);
+    s->WriteData(mSlots, sizeof(mSlots));
+    s->WriteS16(mBusy);
+    s->WriteS16(m660);
+}
+
 SCreature* SAccountPlayer::GetHandsLeader() {
     return m62C;
 }
@@ -1108,8 +1298,9 @@ void SAccountPlayer::Recv115(const MsgEquip* msg) {
 void SAccountPlayer::Recv11C(const MsgTele* msg) {
     if (ActionId(this) != 2) {
         UseTechniqueAs(0x20, 2, mId, 0);
+        void* item;
         SAccountPlayer* to = FindPlayer(msg->mTo);
-        void* item = fn_8001983C(gIdObjects, msg->mItem);
+        item = fn_8001983C(gIdObjects, msg->mItem);
         if (ActionId(this) == 8) {
             ((STechniqueFeatTeleTransport*)((u8*)mActionStates.Cur() + 0x1C))->SetArgs((int)item, msg->m4, to);
         }

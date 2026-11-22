@@ -1134,9 +1134,11 @@ public:
     // creatures' vtables end at 0x150 or hold zeros. Placeholders.
     // (SPlayer in game/StateS.h declares 0x158-0x16C again.)
     virtual void V158(const u8* look); // slot 0x158 (empty in SPlayer)
-    virtual void V15C();             // slot 0x15C
-    virtual void V160();             // slot 0x160
-    virtual void V164();             // slot 0x164
+    // Slots 0x15C-0x164: a warp list (List10C, ZoneManager1088DC.cpp) that
+    // the player joins, leaves, and enters the zone with.
+    virtual void V15C(class List10C* list); // slot 0x15C: joins a warp list
+    virtual void V160(class List10C* list); // slot 0x160: leaves it
+    virtual void V164(class List10C* list); // slot 0x164: enters the zone with it
     virtual void V168();             // slot 0x168
     virtual SCreature* GetHandsLeader(); // slot 0x16C (0 in SPlayer; placeholder)
     virtual void V170(void* a);      // slot 0x170
@@ -1289,11 +1291,13 @@ public:
     virtual void OnHpZero(); // fn_2_B40C4
     virtual void Escape();   // fn_2_B413C
     virtual void V158(const u8* look);
-    virtual void V15C();
-    virtual void V160();
-    virtual void V164();
+    virtual void V15C(class List10C* list);
+    virtual void V160(class List10C* list);
+    virtual void V164(class List10C* list);
     virtual void V168();
     virtual SCreature* GetHandsLeader(); // slot 0x16C (placeholder)
+    virtual void V174(class mpsStream* stream); // reads the saved state
+    virtual void V178(class mpsStream* stream); // writes the saved state
 
     /* 0x47C */ u8 unk47C[0x480 - 0x47C];
     /* 0x480 */ char mName[0xD]; // GetName (placeholder)
@@ -1421,6 +1425,7 @@ public:
     void Nop41C();                      // fn_2_C041C
     void ClearPending();                // fn_2_C0420
     void Arrive();                      // fn_2_C0460 (placeholder)
+    void InitAccount();                 // fn_2_C0588: a new player's first zone (placeholder)
     void SetLeft();                     // fn_2_C065C
     void DropCallbacks();               // fn_2_C0834
     void Target(u16 id, const u8* data); // fn_2_C08B4 (placeholder)
@@ -1476,8 +1481,12 @@ public:
     virtual void V14C();                    // slot 0x14C
     virtual bool V150();                    // slot 0x150
     virtual void V154(u8* out);             // slot 0x154
+    virtual void V15C(class List10C* list); // slot 0x15C
+    virtual void V164(class List10C* list); // slot 0x164
     virtual void V168();                    // slot 0x168
     virtual SCreature* GetHandsLeader();    // slot 0x16C
+    virtual void V174(class mpsStream* stream); // slot 0x174: reads the saved state
+    virtual void V178(class mpsStream* stream); // slot 0x178: writes the saved state
 
     /* 0x5B8 */ int m5B8;
     /* 0x5BC */ struct SMoneyItem* mAccount; // the money (placeholder)
@@ -1495,7 +1504,7 @@ public:
     /* 0x630 */ u8 mLook[4];
     /* 0x634 */ int m634;
     /* 0x638 */ u16 mSlots[ACCOUNT_SLOTS]; // 0xFFFF: free (placeholder)
-    /* 0x65C / 0x67E */ u8 m65C;
+    /* 0x65C / 0x67E */ s8 m65C; // set: arrive on entering a zone
     /* 0x65D / 0x67F */ u8 m65D;
     /* 0x65E / 0x680 */ s16 mBusy; // >= 0: busy (placeholder)
     /* 0x660 / 0x682 */ u16 m660;
