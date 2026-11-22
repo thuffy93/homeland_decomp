@@ -60,14 +60,29 @@ public:
     /* 0x1E */ s8 mEnabled;
 };
 
-// Per-player data returned by CControllablePlayer::GetData. Placeholder.
-// The data before the HUD is 0x20 smaller in the alone module.
-struct PlayerData {
+// Per-player data returned by CControllablePlayer::GetData (MenuItemShortcut.cpp,
+// two of them: the player and the sub player). Placeholder names. The
+// targeting is 0x20 smaller in the alone module (18 marks, not 35).
+struct TechniqueTargeting;
+extern "C" void fn_3_55370(TechniqueTargeting* t); // its setup (unk_055370.cpp)
+struct PlayerDataTargeting {
+    PlayerDataTargeting() { fn_3_55370((TechniqueTargeting*)this); }
 #ifdef MODULE_ALONE
-    /* 0x0000 */ u8 unk0[0xB140];
+    u8 unk0[0xB140 - 0x820];
 #else
-    /* 0x0000 */ u8 unk0[0xB160];
+    u8 unk0[0xB160 - 0x820];
 #endif
+};
+struct PlayerData {
+    PlayerData() : mAimModel(0), mAimAnim(0) {}
+    ~PlayerData() {}
+
+    /* 0x0000 */ u8 mAimModelBuffer[0x400];
+    /* 0x0400 */ u8 mAimAnimBuffer[0x400];
+    /* 0x0800 */ struct ModelSkeleton* mAimModel; // the HUD's aim model
+    /* 0x0804 */ void* mAimAnim;
+    /* 0x0808 */ u8 unk808[0x18];
+    /* 0x0820 */ PlayerDataTargeting mTargeting; // a TechniqueTargeting (unk_055370.cpp)
     /* 0xB160 */ PlayerHud mHud; // alone: 0xB140
 };
 

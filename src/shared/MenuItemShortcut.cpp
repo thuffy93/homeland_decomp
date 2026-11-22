@@ -1,0 +1,81 @@
+// The players' data (client and alone; the split is misnamed
+// MenuItemShortcut): two PlayerData blocks, made on first use, and the
+// HUD aim model shown in them. Placeholder names.
+// NONMATCHING: draft.
+#include "types.h"
+#ifdef MODULE_ALONE
+#include "alone/MenuItemShortcut.h"
+#endif
+#include "game/StateCCP.h"
+#include "game/CCreature.h"
+#include "game/common.h"
+
+extern "C" {
+ModelSkeleton* fn_80036FB8(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
+void* fn_80037250(int id, void* buffer, int size, int align);          // loads an animation
+void fn_800322AC(void* anim, ModelSkeleton* model);
+void fn_800370C8(ModelSkeleton* model); // frees a model
+void fn_80037360(void* anim);           // frees an animation
+int fn_80037130(ModelSkeleton* model);  // shows a model
+void fn_800373BC(void* anim);           // starts an animation
+}
+
+// The player's (0) or the sub player's (1).
+extern "C" PlayerData* fn_3_37ADC(u32 index) {
+    static PlayerData sData[2];
+    if (index >= 2) {
+        while (true) {
+        }
+    }
+    return &sData[index];
+}
+
+extern "C" void fn_3_37C1C(PlayerData* data, CControllablePlayer* player) {
+    data->mHud.Init(player);
+}
+
+extern "C" void fn_3_37D34(PlayerData* data);
+
+extern "C" void fn_3_37C44(PlayerData* data, CControllablePlayer* player) {
+    fn_3_37D34(data);
+}
+
+// Shows the aim model (the HUD marker's model, in the data's buffers).
+extern "C" ModelSkeleton* fn_3_37C64(PlayerData* data) {
+    if (data->mAimModel) {
+        while (true) {
+        }
+    }
+    if (data->mAimAnim) {
+        while (true) {
+        }
+    }
+    data->mAimModel = fn_80036FB8(0xF1, data->mAimModelBuffer, 0x400, 4);
+    data->mAimAnim = fn_80037250(0xF2, data->mAimAnimBuffer, 0x400, 4);
+    if (!data->mAimModel) {
+        while (true) {
+        }
+    }
+    if (!data->mAimAnim) {
+        while (true) {
+        }
+    }
+    data->mAimModel->mShown15 = 1;
+    fn_800322AC(data->mAimAnim, data->mAimModel);
+    ((u8*)((void**)data->mAimAnim)[1])[0x18] = 1;
+    fn_80037130(data->mAimModel);
+    fn_800373BC(data->mAimAnim);
+    return data->mAimModel;
+}
+
+// Hides it.
+extern "C" void fn_3_37D34(PlayerData* data) {
+    if (data->mAimModel) {
+        fn_800370C8(data->mAimModel);
+        data->mAimModel = 0;
+    }
+    if (data->mAimAnim) {
+        fn_80037360(data->mAimAnim);
+        data->mAimAnim = 0;
+    }
+}
