@@ -3,9 +3,6 @@
 // are placeholders. The labels and the spiral item's methods are inline
 // (defined in the classes): MWCC emits them, and the vtables, at the end
 // of the unit in reverse order, which is the original's .text/.data order.
-// NONMATCHING: GodCmiRingGodTechnique::Run swaps r6/r7 (the hoisted
-// sMiracle load and the item pointer: the front end numbers the hoisted
-// load first).
 #include "types.h"
 #include "game/common.h"
 #include "game/RelMenuItemRing.h"
@@ -57,9 +54,9 @@ void fn_80029A78(int sound, u8 volume, u8 pan, int delay, int fade, s8 force); /
 void fn_80031240(int a);
 void fn_80031268(void);
 void fn_80030E50(int a, int b, int c);
-void fn_4_A07DC(int a, int b);         // starts the chase (placeholder)
 void fn_4_99890(TState<GodSystem>* state, const char* text); // a message on the screen (placeholder)
-int fn_4_97C3C(GodPick* pick);         // the picked zone (placeholder)
+// GodAreaTile::GetZone, taken as returning int here (no extsh at the calls).
+int GetZone__11GodAreaTileFv(GodPick* pick);
 GodZone* fn_4_57FA4(int zone);
 int fn_4_E6C7C(GodZone* zone);
 int fn_8001BCF4(int a, int port, void (*change)(void), void (*done)(int result), int b, int c, int d, int e);
@@ -299,7 +296,7 @@ int GodCmiRingDown::Run(void* user, Menu* menu) {
         fn_80029A78(0x218, 100, 0x40, 0, 0, 0);
         return 1;
     }
-    int index = fn_4_97C3C(pick);
+    int index = GetZone__11GodAreaTileFv(pick);
     GodZone* zone = fn_4_57FA4(index);
     bool other = false;
     int world = lbl_4_rodata_266A0[index];
@@ -338,7 +335,7 @@ int GodCmiRingDown::Run(void* user, Menu* menu) {
     screen->GetCursor(&cursor);
     fn_80031240(5);
     GodStateDetailView* s = new (&gActingList) GodStateDetailView;
-    s->SetZone(fn_4_97C3C(pick));
+    s->SetZone(GetZone__11GodAreaTileFv(pick));
     s->SetCursor(&cursor);
     GodStateHandler* h = &gActingList;
     h->Change(s);
@@ -412,10 +409,11 @@ int GodCmiRingGodTechnique::Run(void* user, Menu* menu) {
         HANG();
     }
     int sel = 0;
+    int cur = sMiracle; // a named copy: allocated after the item pointer
     for (int i = 0; i < sDesc.mCount; i++) {
         sItems[i].m0 = i + 1;
         sPtrs[i] = &sItems[i];
-        if (i + 1 == sMiracle) {
+        if (i + 1 == cur) {
             sel = i;
         }
     }
@@ -490,11 +488,14 @@ extern "C" void fn_4_9CE34(const char* text, char* out) {
     fn_8001B72C(out, line, 0x73);
 }
 
+class SPlayer;
+void ShowChase(u8 send, SPlayer* to); // unk_09E528
+
 GodCmiRingChase::GodCmiRingChase() : MenuItemRing(0x20) {
 }
 
 int GodCmiRingChase::Run(void* user, Menu* menu) {
-    fn_4_A07DC(0, 0);
+    ShowChase(0, 0);
     return 0;
 }
 
