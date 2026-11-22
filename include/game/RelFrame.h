@@ -55,6 +55,8 @@ class FrameText : public Frame {
 public:
     FrameText(const char* text);
     FrameText(s16 x, s16 y, const char* text);
+    FrameText(s16 x, s16 y, u16 width, u16 height, const char* text);
+    void SetAutoSize(bool autoSize);
     virtual void Update();
     virtual void Draw();
 
