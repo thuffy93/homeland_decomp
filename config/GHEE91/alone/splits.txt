@@ -1946,18 +1946,18 @@ alone/CItem.cpp:
 	.bss        start:0x00045200 end:0x00045258
 
 alone/unk_0771B0.cpp:
-	.text       start:0x000771B0 end:0x00077528
+	.text       start:0x000771B0 end:0x0007757C
 	.ctors      start:0x00000478 end:0x0000047C
 	.rodata     start:0x00048AC8 end:0x00048AD0
-	.data       start:0x0001B0A8 end:0x0001B0B8
-	.bss        start:0x00045258 end:0x000452B8
+	.data       start:0x0001B0A8 end:0x0001B138
+	.bss        start:0x00045258 end:0x000452D8
 
 alone/CBackpack.cpp:
-	.text       start:0x00077528 end:0x000779F8
+	.text       start:0x0007757C end:0x000779F8
 	.ctors      start:0x0000047C end:0x00000480
 	.rodata     start:0x00048AD0 end:0x00048AD8
-	.data       start:0x0001B0B8 end:0x0001B1A8
-	.bss        start:0x000452B8 end:0x00045368
+	.data       start:0x0001B138 end:0x0001B1A8
+	.bss        start:0x000452D8 end:0x00045368
 
 alone/CEquipment.cpp:
 	.text       start:0x000779F8 end:0x00077CF4

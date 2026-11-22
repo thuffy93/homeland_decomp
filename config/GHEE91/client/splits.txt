@@ -1531,18 +1531,18 @@ client/CItem.cpp:
 	.bss        start:0x00049BD8 end:0x00049C30
 
 client/unk_05B558.cpp:
-	.text       start:0x0005B558 end:0x0005B8D0
+	.text       start:0x0005B558 end:0x0005B924
 	.ctors      start:0x0000037C end:0x00000380
 	.rodata     start:0x00034FB0 end:0x00034FB8
-	.data       start:0x00014578 end:0x00014588
-	.bss        start:0x00049C30 end:0x00049C90
+	.data       start:0x00014578 end:0x00014608
+	.bss        start:0x00049C30 end:0x00049CB0
 
 client/CBackpack.cpp:
-	.text       start:0x0005B8D0 end:0x0005BDA0
+	.text       start:0x0005B924 end:0x0005BDA0
 	.ctors      start:0x00000380 end:0x00000384
 	.rodata     start:0x00034FB8 end:0x00034FC0
-	.data       start:0x00014588 end:0x00014678
-	.bss        start:0x00049C90 end:0x00049D40
+	.data       start:0x00014608 end:0x00014678
+	.bss        start:0x00049CB0 end:0x00049D40
 
 client/CEquipment.cpp:
 	.text       start:0x0005BDA0 end:0x0005C09C
