@@ -1658,7 +1658,7 @@ struct RouteDest {
     u16 mIndex;
     s8 mUsed;
     s8 mLinked;
-    u16 mMap;
+    s16 mMap;
     u16 mPoint;
 };
 // A spot a player is put on (SPlayer.cpp; placeholder).
@@ -1676,26 +1676,34 @@ u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how); // SerLoader.cpp
 #endif
 extern "C" void PlayerPutAt(SPlayer* p, PlayerSpot* spot); // (SPlayer.cpp; placeholder)
 
+static inline bool NodeUsed(CameraField* f, u16 node) { return f->mNodes[node].mKind != 0; }
+
 void SAccountPlayer::Recv116(const MsgRoute* msg) {
+#ifdef MODULE_SERVER
+    int r;
+#else
+    u16 id;
+#endif
     RouteDest d;
     PlayerSpot spot;
     int reason = -1;
+    SZone* zone;
     u8 failed = 0;
     if (mFlags48) {
         return;
     }
-    SZone* zone = mZone;
+    zone = mZone;
     if (!zone) {
         HANG();
     }
     CameraField* field = ((Camera*)zone)->GetField();
     d.mKind = RouteNodeKind(field, msg->mNode, &d.mIndex);
-    d.mUsed = field->mNodes[msg->mNode].mKind != 0;
-    d.mLinked = RouteLink(field, msg->mNode, &d.mMap, &d.mPoint);
+    d.mUsed = NodeUsed(field, msg->mNode);
+    d.mLinked = RouteLink(field, msg->mNode, (u16*)&d.mMap, &d.mPoint);
     if (mHp > 0 && ActionId(this) != 2 && !V74()) {
         if (d.mLinked) {
             if (CanMoveParty(&reason)) {
-                WarpHere((s16)d.mMap, 0, 0, d.mPoint, msg->mF4);
+                WarpHere(d.mMap, 0, 0, d.mPoint, msg->mF4);
                 return;
             }
             failed = 1;
@@ -1726,13 +1734,21 @@ void SAccountPlayer::Recv116(const MsgRoute* msg) {
         }
     }
     HostSendEscaped(this);
+#ifdef MODULE_SERVER
     u16 id = mId;
+#else
+    id = mId;
+#endif
     if (BeginHostMsg(0x21D)) {
         HostWriteU16(id);
         EndHostMsg();
     }
     if (failed) {
+#ifdef MODULE_SERVER
+        r = reason;
+#else
         int r = reason;
+#endif
         if (BeginHostMsg(0x172)) {
             HostWriteSize(r);
             EndHostMsg();
