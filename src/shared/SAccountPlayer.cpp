@@ -133,6 +133,23 @@ struct PlayerParty {
             mMembers[i] = 0;
         }
     }
+    void Add(SCreature* c) {
+        for (int i = 0; i < PLAYER_MAX; i++) {
+            if (!mMembers[i]) {
+                mMembers[i] = c;
+                return;
+            }
+        }
+    }
+    u16 Count() {
+        u16 n = 0;
+        for (int i = 0; i < PLAYER_MAX; i++) {
+            if (mMembers[i]) {
+                n++;
+            }
+        }
+        return n;
+    }
     SCreature* mMembers[PLAYER_MAX];
 };
 
@@ -679,6 +696,8 @@ void SAccountPlayer::VB0(int side, SCreature* other) {
     GiftPrepare(other);
 }
 
+extern int lbl_804D6DA4; // nonzero: two players
+
 void SAccountPlayer::WarpHere(int map, int a, int b, u16 point, f32 f) {
     if (V74()) {
         Halt(0, 0);
@@ -690,6 +709,53 @@ void SAccountPlayer::WarpHere(int map, int a, int b, u16 point, f32 f) {
         AddToListHere(*it.mCur, point, f);
     }
     CommitList();
+}
+
+u8 IsNearCreature(SCreature* a, SCreature* b); // Creature_2.cpp
+
+// The creatures that move along with this player: its leader (or itself),
+// the partner and followers, and in a two-player game the linked players
+// with their followers (those not near the leader).
+void SAccountPlayer::CollectParty(PlayerParty* party) {
+    SCreature* head = mLeader ? mLeader : this;
+    party->Add(head);
+    SAccountPlayer* leader = AsAccountPlayer(head);
+    if (!leader) {
+        if (head->mType != 0x8014 || ((SPlayer*)head)->mLeader) {
+            HANG();
+        }
+        return;
+    }
+    SCreature* partner = leader->Partner();
+    if (partner) {
+        party->Add(partner);
+    }
+    for (FollowerIter it((FollowerQueue*)leader->unk504); it.Valid(); it.Next()) {
+        party->Add(it.Get());
+    }
+    if (!lbl_804D6DA4) {
+        return;
+    }
+    if (leader->V74()) {
+        HANG();
+    }
+    SCreature* c = leader;
+    while ((c = c->GetLinked(1)) != 0) {
+        SAccountPlayer* p = AsAccountPlayer(c);
+        if (!p) {
+            return;
+        }
+        if (p->m4EC) {
+            party->Add(p);
+            for (FollowerIter it((FollowerQueue*)p->unk504); it.Valid(); it.Next()) {
+                if (!IsNearCreature(leader, it.Get())) {
+                    party->Add(it.Get());
+                }
+            }
+        } else if (p->mLeader != leader) {
+            party->Add(p);
+        }
+    }
 }
 
 void SAccountPlayer::WarpTo(int map, int a, int b, Vec2* pos, f32* angle) {
@@ -764,7 +830,6 @@ struct ModeHeader {
     /* 0x0 */ int mId;
 };
 extern ModeHeader* gCurrentMode;
-extern int lbl_804D6DA4; // nonzero: two players
 
 #ifdef MODULE_SERVER
 #define SetWarpKind fn_4_135A8
@@ -1660,6 +1725,20 @@ void SAccountPlayer::Flee() {
 }
 
 // Message 0x115: equips or unequips an item.
+#include "game/ManualMsgSender.h"
+// The host's ManualMsgSender (HostMsg0A3084.cpp).
+class SManualMsgSender : public ManualMsgSender {
+public:
+    ~SManualMsgSender();
+    SManualMsgSender();
+    virtual u8 BeginMsg(u16 id);
+    virtual void EndMsg();
+    virtual void WriteU16(u16 value);
+    virtual void WriteU32(u32 value);
+    virtual void WriteData(void* data, u32 size);
+};
+extern SManualMsgSender gSManualMsgSender;
+
 // Message 0x111: gives a gift to a creature.
 void SAccountPlayer::Recv111(const MsgU16* msg) {
     if (ActionId(this) != 2 && mHp > 0 && !CanGuard()) {
@@ -1681,11 +1760,11 @@ void SAccountPlayer::Recv111(const MsgU16* msg) {
 // Message 0x112: throws away an item from the bag.
 void SAccountPlayer::Recv112(const MsgU16* msg) {
 #ifdef MODULE_SERVER
-    u16 slot;
+    int slot;
     u16 id;
 #else
     u16 id;
-    u16 slot;
+    int slot;
 #endif
     SItem* item = GetBag()->Find(msg->mValue);
     if (item) {
@@ -1705,7 +1784,11 @@ void SAccountPlayer::Recv112(const MsgU16* msg) {
             }
             GetBag()->Discard(msg->mValue);
             HostSendEscaped(this);
+#ifdef MODULE_SERVER
+            u16 id = mId;
+#else
             id = mId;
+#endif
             if (BeginHostMsg(0x1F3)) {
                 HostWriteU16(id);
                 HostWriteSize(10);
@@ -1740,6 +1823,33 @@ void SAccountPlayer::Recv115(const MsgEquip* msg) {
 }
 
 // Message 0x11C: a tele-transport to another player.
+// Message 0x11B: lists the other players in the world.
+void SAccountPlayer::Recv11B(const void* msg) {
+    HostSendEscaped(this);
+    mpsStream* s = (mpsStream*)gSManualMsgSender.Begin(0x244);
+    s->WriteS16(mId);
+    if (ActionId(this) == 2) {
+        s->WriteU32(0);
+    } else {
+        PlayerParty party;
+        PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+        for (; it.mIndex < it.mEnd; it.Next()) {
+            SCreature* c = (SCreature*)it.Get();
+            if (c != this) {
+                party.Add(c);
+            }
+        }
+        s->WriteU32(party.Count());
+        for (PartyIter i(&party); i.Valid(); i.Next()) {
+            s->WriteS16((*i.mCur)->mId);
+        }
+        for (PartyIter i(&party); i.Valid(); i.Next()) {
+            s->WriteData((void*)(*i.mCur)->GetName(), 0xD);
+        }
+    }
+    gSManualMsgSender.Send();
+}
+
 void SAccountPlayer::Recv11C(const MsgTele* msg) {
     if (ActionId(this) != 2) {
         UseTechniqueAs(0x20, 2, mId, 0);
@@ -1834,19 +1944,6 @@ void SAccountPlayer::Recv114(const void* msg) {
     ReturnHomeDone(0, this);
 }
 
-#include "game/ManualMsgSender.h"
-// The host's ManualMsgSender (HostMsg0A3084.cpp).
-class SManualMsgSender : public ManualMsgSender {
-public:
-    ~SManualMsgSender();
-    SManualMsgSender();
-    virtual u8 BeginMsg(u16 id);
-    virtual void EndMsg();
-    virtual void WriteU16(u16 value);
-    virtual void WriteU32(u32 value);
-    virtual void WriteData(void* data, u32 size);
-};
-extern SManualMsgSender gSManualMsgSender;
 
 // Message 0x121: lists the players holding this player's jump slots.
 void SAccountPlayer::Recv121(const void* msg) {

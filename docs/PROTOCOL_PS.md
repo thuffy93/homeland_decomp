@@ -717,7 +717,7 @@ direct calls (virtual calls not followed; "-" may just mean that).
 | 0x0118 | 2 | s32@0x4, s32@0x8, u8[*(s32*)(p + 0x8)]@0xc | `Recv118__14SAccountPlayerFPC9MsgTarget` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  | - |
 | 0x0119 | 2 | u16@0x2 | `Recv119__14SAccountPlayerFPC6MsgU16` (SAccountPlayer.cpp) | AmiRingSingleCS | yes | 0x0268 |
 | 0x011a | 2 | u16@0x2 | `Recv11A__14SAccountPlayerFPC6MsgU16` (SAccountPlayer.cpp) | AmiRingSingleCS | yes | 0x0188, 0x0268 |
-| 0x011b | 2 | (none) | `fn_4_348A0` (SAccountPlayer.cpp) | StateCCPWaitTeleTransport |  | - |
+| 0x011b | 2 | (none) | `Recv11B__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | StateCCPWaitTeleTransport |  | - |
 | 0x011c | 2 | u16@0x2, s32@0x4, u16@0x8 | `Recv11C__14SAccountPlayerFPC7MsgTele` (SAccountPlayer.cpp) | StateCCPWaitTeleTransport (from MenuTeletalkStrategy) | yes | - |
 | 0x011d | 2 | (none) | `Recv11D__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | - |  | - |
 | 0x011e | 2 | u16@0x2 | `Recv11E__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | - |  | - |
