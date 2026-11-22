@@ -1,0 +1,347 @@
+// CZone (client and alone): the zone's destructor, and the cut-scene
+// "keep" messages: the players listed are held still (and later let go)
+// while the zone plays a scene. gInputLocked says how far along it is.
+// Placeholder names.
+// NONMATCHING: draft.
+#include "types.h"
+#ifdef MODULE_ALONE
+#include "alone/CZone.h"
+#endif
+#include "game/Zone.h"
+#include "game/CCreature.h"
+#include "game/StateCCP.h"
+#include "game/Mode.h"
+#include "game/ModeState.h"
+#include "game/common.h"
+
+class CMyPlayer;
+extern "C" {
+void fn_80030A38(int a, s16 b);
+void fn_80031240(int frames);
+void fn_3_5A7D4();
+void fn_3_60F74(ModeState* state);
+void fn_3_5E794(Mode* mode);
+void fn_3_5E7C4(Mode* mode);
+void fn_3_5DD24(Mode* mode);
+void fn_3_2CDD8(CMyPlayer* p);
+void fn_3_21A24(CCreature* c, int kind);
+void fn_3_21B78(CCreature* c, int kind);
+}
+void fn_3_1F6C8(CCreature* creature); // deletes a creature (CCreature.cpp)
+CCreature* FindCreature(u16 id);
+extern Mode* gCurrentMode;
+extern CCreature* gLocalPlayer;
+extern int gClientFrame;
+extern "C" s8 lbl_3_bss_5B78A;
+extern u8 lbl_3_data_1452C; // the gauges are shown
+struct SystemMode {
+    int mMode;
+};
+extern SystemMode lbl_804605AC;
+
+static u8 sUnused = 3;
+
+class CZone : public Zone {
+public:
+    virtual ~CZone();
+    virtual void V0C() = 0;
+};
+
+CZone::~CZone() {}
+
+// Player IDs without repeats (unk_087B7C.cpp): at most 35 online and 18
+// offline. Its Assign is called by its symbol.
+#ifdef MODULE_ALONE
+#define PLAYER_ID_MAX 18
+#define IdSetAssign fn_2_20E34
+#else
+#define PLAYER_ID_MAX 35
+#define IdSetAssign Assign__7IdSet35FPCUsi
+#endif
+struct IdSet {
+    const u16& operator[](int i) const {
+        if (i < 0 || i >= mCount) {
+            while (true) {
+            }
+        }
+        return mIds[i];
+    }
+
+    u16 mIds[PLAYER_ID_MAX];
+    int mCount;
+};
+extern "C" void IdSetAssign(IdSet* set, const u16* ids, int count);
+
+template <class T, int N>
+class TUniqueSet : public IdSet {};
+
+class PlayerNetIDArray : public TUniqueSet<u16, PLAYER_ID_MAX> {
+public:
+    PlayerNetIDArray() { mCount = 0; }
+    virtual CCreature* Find(u16 id) = 0;
+};
+
+class CPlayerNetIDArray : public PlayerNetIDArray {
+public:
+    virtual CCreature* Find(u16 id);
+};
+
+// A keep message: the scene, its kind and the players.
+struct KeepMsg {
+    /* 0x0 */ s16 mScene;
+    /* 0x2 */ u8 mKind;
+    /* 0x4 */ int mCount;
+    /* 0x8 */ u16 mIds[1];
+};
+struct KindMsg {
+    /* 0x0 */ u8 mKind;
+    /* 0x4 */ int mCount;
+    /* 0x8 */ u16 mIds[1];
+};
+struct IdsMsg {
+    /* 0x0 */ int mCount;
+    /* 0x4 */ u16 mIds[1];
+};
+
+int gInputLocked;
+CPlayerNetIDArray lbl_3_bss_5BB68; // the players kept
+int lbl_3_bss_5BBB8;               // the kind
+int lbl_3_bss_5BBBC;               // the frame the release was asked
+int lbl_3_data_1B130 = -1;         // the scene
+
+static inline Mode* ModeIf(Mode** current, int id) {
+    return (*current)->mId == id ? *current : 0;
+}
+
+static inline Mode* PlayMode(int id) {
+    Mode* mode = ModeIf(&gCurrentMode, id);
+    if (!mode) {
+        while (true) {
+        }
+    }
+    return mode;
+}
+
+static inline CPlayer* ToPlayer(CCreature* c) {
+    return (c->mType & 0x10) ? (CPlayer*)c : 0;
+}
+
+extern "C" void fn_3_82588() {
+    lbl_3_bss_5BB68.mCount = 0;
+    lbl_3_data_1B130 = -1;
+    gInputLocked = 0;
+}
+
+extern "C" void fn_3_82900();
+
+extern "C" void fn_3_825B0() {
+    switch (gInputLocked) {
+    case 3:
+        break;
+    case 4:
+        if (lbl_3_bss_5BBBC != gClientFrame) {
+            fn_3_82900();
+        }
+        break;
+    }
+}
+
+extern "C" void fn_3_8260C() {
+    fn_3_60F74(ModeState::GetIfId(&gCurrentMode->mState, 4));
+}
+
+extern "C" void fn_3_82644(const u8* msg) {
+    PlayMode(11);
+    if ((lbl_3_bss_5BBB8 = msg[0]) == 0) {
+        fn_80030A38(0, 0x1E);
+        fn_3_5A7D4();
+    }
+    gInputLocked = 5;
+}
+
+extern "C" void fn_3_826BC() {
+    Mode* mode = PlayMode(11);
+    CControllablePlayer* p = (CControllablePlayer*)gLocalPlayer;
+    p->unk48 &= ~2;
+    if (p->GetInputMode() == 8) {
+        p->ReturnToNormal();
+    }
+    fn_3_5E794(mode);
+    gInputLocked = 0;
+}
+
+extern "C" void fn_3_82758(const KeepMsg* msg) {
+    PlayMode(11);
+    int n = msg->mCount;
+    for (int i = 0; i < n; i++) {
+        CCreature* c = FindCreature(msg->mIds[i]);
+        if (!c) {
+            while (true) {
+            }
+        }
+        if (!(c->mType & 0x10)) {
+            while (true) {
+            }
+        }
+        CPlayer* p = (CPlayer*)c;
+        p->V108();
+        p->unk48 |= 1;
+        fn_3_21A24(p, msg->mKind);
+    }
+    IdSetAssign(&lbl_3_bss_5BB68, msg->mIds, n);
+    lbl_3_data_1B130 = msg->mScene;
+    gInputLocked = 3;
+}
+
+extern "C" void fn_3_82854() {
+    PlayMode(11);
+    if (gInputLocked != 3) {
+        while (true) {
+        }
+    }
+    int mode = (&lbl_804605AC)->mMode;
+    if (mode == 1 || mode == 2 || mode == 8) {
+        fn_3_82900();
+    } else {
+        fn_80031240(0x1E);
+        gInputLocked = 4;
+        lbl_3_bss_5BBBC = gClientFrame;
+    }
+}
+
+extern "C" void fn_3_82900() {
+    Mode* mode = PlayMode(11);
+    CPlayerNetIDArray* keep = &lbl_3_bss_5BB68;
+    for (int i = 0; i < keep->mCount; i++) {
+        CPlayer* p = ToPlayer(FindCreature((*keep)[i]));
+        if (!p) {
+            while (true) {
+            }
+        }
+        p->V10C();
+        if (i >= keep->mCount) {
+            while (true) {
+            }
+        }
+    }
+    fn_3_5E7C4(mode);
+    gInputLocked = 1;
+}
+
+extern "C" void fn_3_829F4() {
+    fn_3_5DD24(PlayMode(12));
+    fn_3_2CDD8((CMyPlayer*)gLocalPlayer);
+    lbl_3_data_1452C = lbl_3_bss_5B78A == 0;
+}
+
+extern "C" void fn_3_82B0C();
+
+extern "C" void fn_3_82A6C(const KindMsg* msg) {
+    PlayMode(11);
+    IdSetAssign(&lbl_3_bss_5BB68, msg->mIds, msg->mCount);
+    if ((lbl_3_bss_5BBB8 = msg->mKind) == 11) {
+        gInputLocked = 2;
+    } else {
+        fn_80030A38(0, 0x1E);
+        fn_3_5A7D4();
+        fn_3_82B0C();
+    }
+}
+
+extern "C" void fn_3_82B0C() {
+    CPlayerNetIDArray* keep = &lbl_3_bss_5BB68;
+    for (int i = 0; i < keep->mCount; i++) {
+        CCreature* c = FindCreature((*keep)[i]);
+        if (!c) {
+            while (true) {
+            }
+        }
+        if (!(c->mType & 0x10)) {
+            while (true) {
+            }
+        }
+        fn_3_21B78(c, lbl_3_bss_5BBB8);
+        if (i >= keep->mCount) {
+            while (true) {
+            }
+        }
+    }
+    gInputLocked = 2;
+}
+
+extern "C" void fn_3_82BBC() {
+    Mode* mode = PlayMode(11);
+    CPlayerNetIDArray* keep = &lbl_3_bss_5BB68;
+    for (int i = 0; i < keep->mCount; i++) {
+        CCreature* c = FindCreature((*keep)[i]);
+        c->unk48 &= ~1;
+        c->mFlags36D &= ~1;
+        if (!c) {
+            while (true) {
+            }
+        }
+        u16 type = c->mType;
+        u8 controllable = 0;
+        if (type == 0x4011 || type == 0x4012) {
+            controllable = 1;
+        }
+        if (controllable) {
+            ((CControllablePlayer*)c)->V130();
+        }
+        if (i >= keep->mCount) {
+            while (true) {
+            }
+        }
+    }
+    fn_3_5E794(mode);
+    gInputLocked = 6;
+}
+
+extern "C" void fn_3_82CD8() {
+    gInputLocked = 0;
+}
+
+static inline CCreature* FindNpc(u16 id) {
+    CCreature* c = FindCreature(id);
+    if (!c) {
+        while (true) {
+        }
+    }
+    if (c->mType != 0x4013) {
+        while (true) {
+        }
+    }
+    return c;
+}
+
+extern "C" void fn_3_82CE8(const KindMsg* msg) {
+    int n = msg->mCount;
+    for (int i = 0; i < n; i++) {
+        CCreature* c = FindNpc(msg->mIds[i]);
+        fn_3_21A24(c, msg->mKind);
+        c->unk48 |= 1;
+    }
+}
+
+extern "C" void fn_3_82D74(const IdsMsg* msg) {
+    int n = msg->mCount;
+    for (int i = 0; i < n; i++) {
+        fn_3_1F6C8(FindNpc(msg->mIds[i]));
+    }
+}
+
+extern "C" void fn_3_82DF0(const KindMsg* msg) {
+    int n = msg->mCount;
+    for (int i = 0; i < n; i++) {
+        fn_3_21B78(FindNpc(msg->mIds[i]), msg->mKind);
+    }
+}
+
+extern "C" void fn_3_82E70(const IdsMsg* msg) {
+    int n = msg->mCount;
+    for (int i = 0; i < n; i++) {
+        CCreature* c = FindNpc(msg->mIds[i]);
+        c->mFlags36D &= ~1;
+        c->unk48 &= ~1;
+    }
+}

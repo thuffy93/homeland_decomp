@@ -225,45 +225,7 @@ struct ZoneJump {
     /* 0x10 */ u16 mEntry;
 };
 
-// The zone base shared with the client's CZone (RTTI "Zone"; it has no
-// vtable). Server offsets: the table has 0x41 words and the loader is one
-// word shorter, so the zone is alone's + 0x40 from 0x23C on.
-#ifdef MODULE_SERVER
-#define ZONE_SLOTS 0x41
-#else
-#define ZONE_SLOTS 0x30
-#endif
-
-// The object-table slots (placeholder).
-struct ZoneTable {
-    ZoneTable() {
-        int i = ZONE_SLOTS;
-        while (i--) {
-            mSlots[i] = 0;
-        }
-    }
-    void* mSlots[ZONE_SLOTS];
-};
-
-// A 0x14-byte cell of the zone (its empty constructor is CZone.cpp's in
-// alone; placeholder).
-struct ZoneCell {
-    ZoneCell() {}
-    u8 unk0[0x14];
-};
-
-class Zone {
-public:
-    Zone() : mMap(-1), m23C(0), m4CC(0) {}
-
-    /* 0x000 */ ZoneTable mTable;
-    /* 0x0C0 / 0x104 */ int mMap; // -1: none
-    /* 0x0C4 / 0x108 */ CameraField mLoader; // the zone map (Camera.h)
-    /* 0x23C / 0x27C */ u8 m23C;
-    /* 0x23D / 0x27D */ u8 unk23D[0xF];
-    /* 0x24C / 0x28C */ ZoneCell mCells[0x20];
-    /* 0x4CC / 0x50C */ int m4CC;
-};
+#include "game/Zone.h"
 
 // The zone's timer of its script values (unk_106A78.cpp; SZone+0x4E0,
 // placeholder).
