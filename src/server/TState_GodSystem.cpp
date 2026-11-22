@@ -43,7 +43,6 @@ GodStateHandler gActingList;
 extern "C" {
 int fn_80015538(int a);
 void fn_8000C980(void* a, int b);
-void fn_4_9D40C(void* a);
 u8 fn_4_6D3A8(int a);
 void fn_4_6D424(void);
 void fn_8001B56C(int value, char* out);
@@ -74,6 +73,14 @@ void fn_4_964F0(GodStateHandler* h, mpsStream* s);
 }
 void HostAddressAll();
 void CloseWhisper(); // unk_09E528
+// Sends the god's log to a player (unk_09D27C).
+class SAccountPlayer;
+struct GodLogSender {
+    void Start(SAccountPlayer* player);
+    void Tick();
+    u8 unk0[8];
+};
+extern GodLogSender gGodLogSender;
 int HostSay(const char* text, bool a, int b);
 void HostA0390(int a);
 void StartSave(void (*done)(int result));
@@ -81,7 +88,6 @@ void GodCursorScreenPos(ScreenPos* out);
 
 extern void* lbl_804D6FB8;
 extern int lbl_804D7984;
-extern u8 lbl_4_bss_61884[];
 extern GodAnnouncer* lbl_4_bss_55854;
 extern const char lbl_8017CCB0[];
 extern u8 gClientsActive[];
@@ -134,7 +140,7 @@ void GodStateHandler::Shutdown() {
 
 // A frame of the god system (a task).
 void fn_4_95890(void) {
-    fn_4_9D40C(lbl_4_bss_61884);
+    gGodLogSender.Tick();
     if (lbl_804D7984 == 0 && !gActingList.TickShutdown()) {
         gActingList.AutoSave();
         if (gActingList.mState != 0) {

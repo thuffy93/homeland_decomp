@@ -878,10 +878,16 @@ int AskTeamMembers(Request* r, int team, int b, int c) {
 class SCreature;
 void* ToAccountPlayer(SCreature* c);
 void ShowChase(u8 send, SPlayer* to); // unk_09E528
+// Sends the god's log to a player (unk_09D27C).
+class SAccountPlayer;
+struct GodLogSender {
+    void Start(SAccountPlayer* player);
+    void Tick();
+    u8 unk0[8];
+};
+extern GodLogSender gGodLogSender;
 extern "C" {
-void fn_4_9D28C(void* list, void* account);
 }
-extern u8 lbl_4_bss_61884[];
 
 void NilDone(Request* r);
 
@@ -899,7 +905,7 @@ int ServerAskDD7EC(Request* r) {
     if (err != 0) {
         return err;
     }
-    fn_4_9D28C(lbl_4_bss_61884, ToAccountPlayer((SCreature*)r->mPlayer));
+    gGodLogSender.Start((SAccountPlayer*)ToAccountPlayer((SCreature*)r->mPlayer));
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
     return -3;
 }
