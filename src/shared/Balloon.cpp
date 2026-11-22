@@ -916,7 +916,7 @@ extern "C" void fn_3_AC68(Balloon* b, const char* text) {
     int length = strlen(text);
     int pos = 0;
     while (pos < length) {
-        s16 width = b->LogWidth();
+        int width = b->LogWidth();
         const char* src = text + pos;
         char* dst = b->LogLine(b->mLogPos);
         u16 n = strlen(src);
@@ -927,13 +927,15 @@ extern "C" void fn_3_AC68(Balloon* b, const char* text) {
             n = 0;
             for (int k = width; k > 0; k--) {
                 *dst = *src++;
-                if (lead) {
-                    lead = 0;
-                } else if (*(u8*)dst >= 0x80) {
-                    lead = 1;
-                    if (n >= width - 1) {
-                        break;
+                if (!lead) {
+                    if (*(u8*)dst >= 0x80) {
+                        lead = 1;
+                        if (n >= width - 1) {
+                            break;
+                        }
                     }
+                } else {
+                    lead = 0;
                 }
                 n++;
                 dst++;
