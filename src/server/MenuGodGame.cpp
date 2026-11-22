@@ -12,6 +12,7 @@ static const u8 sFrameHidden[1] = {0x40};
 #include "game/GodState.h"
 #include "game/main/Frame.h"
 #include "game/main/Menu.h"
+#include "game/GodGameMenu.h"
 
 #define HANG() while (true) {}
 
@@ -26,90 +27,6 @@ void fn_4_99890(GodState* s, const char* text); // shows a message (MenuRing)
 extern const char* const lbl_4_rodata_263B4[]; // "Kick %s?"
 extern const char* const lbl_4_rodata_263B0[]; // the kick failed
 extern int lbl_4_bss_53FAC;
-
-// The game items (MIRingGameComment.cpp).
-class MIRingGameComment : public MenuItemRing {
-public:
-    MIRingGameComment() {}
-    virtual const char* GetLabel(void* user);
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingGameKick : public MenuItemRing {
-public:
-    MIRingGameKick() : mOn(0) {}
-    virtual void Update(void* user, Menu* menu);
-
-    /* 0x8 */ s8 mOn;
-};
-class MIRingGameConfig : public MIRingGameKick {
-public:
-    MIRingGameConfig() {}
-    virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingGameLog : public MenuItemRing {
-public:
-    MIRingGameLog() {}
-    virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingGameWorldClearLobbyExit : public MenuItemRing {
-public:
-    MIRingGameWorldClearLobbyExit() {}
-    virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingGameStart : public MenuItemRing {
-public:
-    MIRingGameStart() {}
-    virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingGameExit : public MenuItemRing {
-public:
-    MIRingGameExit() {}
-    virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingGameSave : public MenuItemRing {
-public:
-    MIRingGameSave() {}
-    virtual const char* GetLabel(void* user);
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-
-// The world comment being edited (MIRingGameComment.cpp).
-struct GodCommentEdit {
-    GodCommentEdit() {
-        mTitle = 0;
-        mInput = 0;
-    }
-
-    /* 0x00 */ FrameText* mInput;
-    /* 0x04 */ FrameText* mTitle;
-    /* 0x08 */ u8 mComment[0x80];
-};
-
-class MenuGodGame : public MenuRing {
-public:
-    MenuGodGame(const MenuPoint& center, MenuStack* stack, MenuLayout* layout, int dir, u8 flag,
-                const MenuPoint& offset, const char* caption);
-    virtual ~MenuGodGame();
-    virtual void Update();
-
-    /* 0x10 */ Frame* mPanel;
-    /* 0x14 */ SCreature* mKick; // the player asked about
-};
-
-// A menu point built in place.
-struct Pt : public MenuPoint {
-    Pt(u16 px, u16 py) {
-        x = px;
-        y = py;
-    }
-};
 
 static MenuLayout sLayout = {{0}, 0, 136.0f};
 
