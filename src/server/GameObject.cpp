@@ -153,9 +153,9 @@ void Recv10D__14SAccountPlayerFPCv();
 void Recv10E__14SAccountPlayerFPC7MsgGift();
 void fn_4_33E40();
 void Flee__14SAccountPlayerFv();
-void fn_4_343A0();
-void fn_4_344E0();
-void fn_4_3469C();
+void Recv111__14SAccountPlayerFPC6MsgU16();
+void Recv112__14SAccountPlayerFPC6MsgU16();
+void Recv113__14SAccountPlayerFPCv();
 void Recv115__14SAccountPlayerFPC8MsgEquip();
 void fn_4_348A0();
 void Recv11C__14SAccountPlayerFPC7MsgTele();
@@ -164,7 +164,7 @@ void Recv120__14SAccountPlayerFPC7MsgText();
 void Recv114__14SAccountPlayerFPCv();
 void Recv121__14SAccountPlayerFPCv();
 void Recv122__14SAccountPlayerFPC8MsgInt16();
-void fn_4_3506C();
+void Recv123__14SAccountPlayerFPC6MsgSay();
 void Recv124__14SAccountPlayerFPC7MsgList();
 void Recv125__14SAccountPlayerFPC7MsgList();
 void Recv126__14SAccountPlayerFPC7MsgByte();
@@ -179,14 +179,14 @@ void Recv12E__14SAccountPlayerFPCv();
 void Recv12F__14SAccountPlayerFPCv();
 void Recv130__14SAccountPlayerFPCv();
 void Recv131__14SAccountPlayerFPC6MsgInt();
-void fn_4_3560C();
+void Recv132__14SAccountPlayerFPC6MsgInt();
 void Recv133__14SAccountPlayerFPC6MsgDup();
 void Recv134__14SAccountPlayerFPCv();
 void Recv135__14SAccountPlayerFPC7MsgByte();
 void Recv117__14SAccountPlayerFPC7MsgWord();
 void Recv118__14SAccountPlayerFPC9MsgTarget();
-void fn_4_358E0();
-void fn_4_359E8();
+void Recv119__14SAccountPlayerFPC6MsgU16();
+void Recv11A__14SAccountPlayerFPC6MsgU16();
 void Recv11D__14SAccountPlayerFPCv();
 void Recv11E__14SAccountPlayerFPCv();
 void Recv136__14SAccountPlayerFPCv();
@@ -826,16 +826,16 @@ PsMessageEntry sPsMessages[107] = {
     {2, PsRead_010E, (PsHandler)Recv10E__14SAccountPlayerFPC7MsgGift}, // 0x10e
     {2, PsRead_010F, (PsHandler)fn_4_33E40}, // 0x10f
     {2, PsRead_0110, (PsHandler)Flee__14SAccountPlayerFv}, // 0x110
-    {2, PsRead_0111, (PsHandler)fn_4_343A0}, // 0x111
-    {2, PsRead_0112, (PsHandler)fn_4_344E0}, // 0x112
-    {2, PsRead_0113, (PsHandler)fn_4_3469C}, // 0x113
+    {2, PsRead_0111, (PsHandler)Recv111__14SAccountPlayerFPC6MsgU16}, // 0x111
+    {2, PsRead_0112, (PsHandler)Recv112__14SAccountPlayerFPC6MsgU16}, // 0x112
+    {2, PsRead_0113, (PsHandler)Recv113__14SAccountPlayerFPCv}, // 0x113
     {2, PsRead_0114, (PsHandler)Recv114__14SAccountPlayerFPCv}, // 0x114
     {2, PsRead_0115, (PsHandler)Recv115__14SAccountPlayerFPC8MsgEquip}, // 0x115
     {2, PsRead_0116, (PsHandler)fn_4_3380C}, // 0x116
     {2, PsRead_0117, (PsHandler)Recv117__14SAccountPlayerFPC7MsgWord}, // 0x117
     {2, PsRead_0118, (PsHandler)Recv118__14SAccountPlayerFPC9MsgTarget}, // 0x118
-    {2, PsRead_0119, (PsHandler)fn_4_358E0}, // 0x119
-    {2, PsRead_011A, (PsHandler)fn_4_359E8}, // 0x11a
+    {2, PsRead_0119, (PsHandler)Recv119__14SAccountPlayerFPC6MsgU16}, // 0x119
+    {2, PsRead_011A, (PsHandler)Recv11A__14SAccountPlayerFPC6MsgU16}, // 0x11a
     {2, PsRead_011B, (PsHandler)fn_4_348A0}, // 0x11b
     {2, PsRead_011C, (PsHandler)Recv11C__14SAccountPlayerFPC7MsgTele}, // 0x11c
     {2, PsRead_011D, (PsHandler)Recv11D__14SAccountPlayerFPCv}, // 0x11d
@@ -844,7 +844,7 @@ PsMessageEntry sPsMessages[107] = {
     {2, PsRead_0120, (PsHandler)Recv120__14SAccountPlayerFPC7MsgText}, // 0x120
     {2, PsRead_0121, (PsHandler)Recv121__14SAccountPlayerFPCv}, // 0x121
     {2, PsRead_0122, (PsHandler)Recv122__14SAccountPlayerFPC8MsgInt16}, // 0x122
-    {2, PsRead_0123, (PsHandler)fn_4_3506C}, // 0x123
+    {2, PsRead_0123, (PsHandler)Recv123__14SAccountPlayerFPC6MsgSay}, // 0x123
     {2, PsRead_0124, (PsHandler)Recv124__14SAccountPlayerFPC7MsgList}, // 0x124
     {2, PsRead_0125, (PsHandler)Recv125__14SAccountPlayerFPC7MsgList}, // 0x125
     {2, PsRead_0126, (PsHandler)Recv126__14SAccountPlayerFPC7MsgByte}, // 0x126
@@ -859,7 +859,7 @@ PsMessageEntry sPsMessages[107] = {
     {2, PsRead_012F, (PsHandler)Recv12F__14SAccountPlayerFPCv}, // 0x12f
     {2, PsRead_0130, (PsHandler)Recv130__14SAccountPlayerFPCv}, // 0x130
     {2, PsRead_0131, (PsHandler)Recv131__14SAccountPlayerFPC6MsgInt}, // 0x131
-    {2, PsRead_0132, (PsHandler)fn_4_3560C}, // 0x132
+    {2, PsRead_0132, (PsHandler)Recv132__14SAccountPlayerFPC6MsgInt}, // 0x132
     {2, PsRead_0133, (PsHandler)Recv133__14SAccountPlayerFPC6MsgDup}, // 0x133
     {2, PsRead_0134, (PsHandler)Recv134__14SAccountPlayerFPCv}, // 0x134
     {2, PsRead_0135, (PsHandler)Recv135__14SAccountPlayerFPC7MsgByte}, // 0x135

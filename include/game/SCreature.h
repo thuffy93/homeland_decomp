@@ -1449,6 +1449,13 @@ public:
     void Recv115(const struct MsgEquip* msg);
     void Recv117(const struct MsgWord* msg);
     void Recv118(const struct MsgTarget* msg);
+    void Recv111(const struct MsgU16* msg);
+    void Recv112(const struct MsgU16* msg);
+    void Recv113(const void* msg);
+    void Recv132(const struct MsgInt* msg);
+    void Recv119(const struct MsgU16* msg);
+    void Recv11A(const struct MsgU16* msg);
+    void Recv123(const struct MsgSay* msg);
     void Recv11C(const struct MsgTele* msg);
     void Recv122(const struct MsgInt16* msg);
     void Recv129(const struct MsgInt* msg);

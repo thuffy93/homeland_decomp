@@ -9,6 +9,7 @@
 #include "game/SItem.h"
 #include "game/StateCC.h"
 #include "game/Phenomenon.h"
+#include "game/STechnique.h"
 
 // Unreferenced file statics (as in AppearanceCCreature).
 static u32 sRed = 0xA40025FF;
@@ -1069,10 +1070,10 @@ void SAccountPlayer::SetLeft() {
     m65D = 1;
 }
 
+int HostSay(const char* text, bool a, int b); // alone 0xA07F0 (placeholder)
 #ifdef MODULE_SERVER
 extern s8 gItemNotice; // SItemManager.cpp
 int BagCall110B48(SBag* bag, int a);
-int HostSay(const char* text, bool a, int b); // alone 0xA07F0 (placeholder)
 
 // Whether the player can leave the world now (server; placeholder).
 u8 SAccountPlayer::CanLeave() {
@@ -1659,6 +1660,79 @@ void SAccountPlayer::Flee() {
 }
 
 // Message 0x115: equips or unequips an item.
+// Message 0x111: gives a gift to a creature.
+void SAccountPlayer::Recv111(const MsgU16* msg) {
+    if (ActionId(this) != 2 && mHp > 0 && !CanGuard()) {
+        SCreature* c = mZone->Find(msg->mValue);
+        if (c && ActionId(c) != 2) {
+            c->GiveGiftTo(this);
+        }
+    }
+    if (ActionId(this) != 2) {
+        HostSendEscaped(this);
+        u16 id = mId;
+        if (BeginHostMsg(0x268)) {
+            HostWriteU16(id);
+            EndHostMsg();
+        }
+    }
+}
+
+// Message 0x112: throws away an item from the bag.
+void SAccountPlayer::Recv112(const MsgU16* msg) {
+#ifdef MODULE_SERVER
+    u16 slot;
+    u16 id;
+#else
+    u16 id;
+    u16 slot;
+#endif
+    SItem* item = GetBag()->Find(msg->mValue);
+    if (item) {
+        if (mFlags48) {
+            HostSendEscaped(this);
+            slot = msg->mValue;
+            id = mId;
+            if (BeginHostMsg(0x238)) {
+                HostWriteU16(id);
+                HostWriteU16(slot);
+                HostWriteS8(0);
+                EndHostMsg();
+            }
+        } else {
+            if (item->mState & 1) {
+                Unequip(item, 1);
+            }
+            GetBag()->Discard(msg->mValue);
+            HostSendEscaped(this);
+            id = mId;
+            if (BeginHostMsg(0x1F3)) {
+                HostWriteU16(id);
+                HostWriteSize(10);
+                HostWriteU8(100);
+                HostWriteS16(0);
+                EndHostMsg();
+            }
+        }
+    }
+}
+
+// Message 0x113: shows the gift in the bag.
+void SAccountPlayer::Recv113(const void* msg) {
+    if (mHp > 0 && !CanGuard() && ActionId(this) != 2) {
+        u8 busy = 0;
+        if (V74() || V78()) {
+            busy = 1;
+        }
+        if (!busy) {
+            SItem* gift = (SItem*)BagHasRoom(GetBag());
+            if (gift && m4EC && ActionId(this) != 3) {
+                SetAction(new (this) StateSCreatureShowGift(gift->mNetId, 0, 0xFFFF, 1));
+            }
+        }
+    }
+}
+
 void SAccountPlayer::Recv115(const MsgEquip* msg) {
     if (ActionId(this) != 2 && mHp > 0) {
         SetAction(new (this) StateSAccountPlayerEquip(this, msg->mSlot, msg->mEquip != 0));
@@ -1802,6 +1876,81 @@ void SAccountPlayer::Recv122(const MsgInt16* msg) {
     }
 }
 
+// Message 0x123: a chat line (0: to a player, 1: to the jump-slot holders,
+// 2: to everyone).
+struct MsgSay {
+    u8 unk0[2];
+    /* 0x2 */ s16 mKind;
+    /* 0x4 */ u16 mItem;
+    /* 0x6 */ u16 mTo;
+    /* 0x8 */ int mLen;
+    /* 0xC */ char mText[1];
+};
+#ifdef MODULE_SERVER
+extern "C" {
+extern const char* const lbl_4_rodata_263D0[]; // (placeholder)
+extern const char* const lbl_4_rodata_263D4[]; // (placeholder)
+extern const char* const lbl_4_rodata_263E0[]; // (placeholder)
+void fn_80029A78(int a, int b, int c, int d, int e, int f); // a sound (main.dol; placeholder)
+}
+static inline const char* Label263D0() { return lbl_4_rodata_263D0[0]; }
+static inline const char* Label263D4() { return lbl_4_rodata_263D4[0]; }
+static inline const char* Label263E0() { return lbl_4_rodata_263E0[0]; }
+#endif
+
+void SAccountPlayer::Recv123(const MsgSay* msg) {
+#ifdef MODULE_SERVER
+    u8* item = (u8*)fn_8001983C(gIdObjects, msg->mItem);
+#else
+    fn_8001983C(gIdObjects, msg->mItem);
+#endif
+    const char* text = ((Condition*)GetStatus())->SealText(msg->mText);
+    switch (msg->mKind) {
+#ifdef MODULE_SERVER
+    case 0: {
+        if (item[4] != 3) {
+            break;
+        }
+        SAccountPlayer* to = FindPlayer(msg->mTo);
+        if (!to) {
+            SayTo(this, Label263E0(), 0, 0);
+            break;
+        }
+        if (!to->m4EC) {
+            SayTo(this, Label263E0(), 0, 0);
+            break;
+        }
+        SayTo(to, Label263D0(), 0, 1);
+        SayTo(to, text, 0, 0);
+        SayTo(this, Label263D4(), 0, 0);
+        SayTo(this, text, 0, 0);
+        break;
+    }
+    case 1:
+        SayTo(this, Label263D4(), 0, 0);
+        SayTo(this, text, 0, 0);
+        for (u32 i = 0; i < PLAYER_MAX; i++) {
+            SAccountPlayer* p = FindPlayer(mSlots[i]);
+            if (p && p->m4EC) {
+                SayTo(p, Label263D0(), 0, 1);
+                SayTo(p, text, 0, 0);
+            }
+        }
+        break;
+#else
+    case 0:
+    case 1:
+        break;
+#endif
+    case 2:
+        HostSay(text, 0, 0);
+#ifdef MODULE_SERVER
+        fn_80029A78(0x13, 0x64, 0x40, 0, 0, 0);
+#endif
+        break;
+    }
+}
+
 void SAccountPlayer::Recv124(const MsgList* msg) {
     ReplyList(&mRequest, msg->mCount, (u16*)msg->mIds, msg->m18);
 }
@@ -1903,6 +2052,29 @@ void SAccountPlayer::Recv131(const MsgInt* msg) {
     SetMoney(msg->mValue, 1);
 }
 
+// Message 0x132: sets the player's experience.
+void SAccountPlayer::Recv132(const MsgInt* msg) {
+    PhenomenonAddExp exp(msg->mValue - mExp);
+    PhenomenonResult res;
+    res.mFlags = 0;
+    res.mDamageResult = 0;
+    Receive(&exp, &res, 0);
+    TechniqueMsg tm;
+    tm.Add(&res);
+    mZone->Touch();
+    u16 id = mId;
+    u8* data = tm.mWriter.Begin();
+    u32 size = tm.mWriter.Size();
+    if (BeginHostMsg(0x1F5)) {
+        HostWriteU16(id);
+        HostWriteU8(6);
+        HostWriteU32(0);
+        HostWriteSize(size);
+        HostWriteData(data, size);
+        EndHostMsg();
+    }
+}
+
 // Message 0x133: duplicates an item in the bag.
 void SAccountPlayer::Recv133(const MsgDup* msg) {
     u32 n = msg->mCount;
@@ -1931,6 +2103,43 @@ void SAccountPlayer::Recv117(const MsgWord* msg) {
 
 void SAccountPlayer::Recv118(const MsgTarget* msg) {
     Target(msg->mId, msg->mData);
+}
+
+// Message 0x119: talks to a creature.
+void SAccountPlayer::Recv119(const MsgU16* msg) {
+    if (mHp > 0 && ActionId(this) != 3) {
+        if (mZone) {
+            SCreature* c = mZone->Find(msg->mValue);
+            if (c) {
+                c->OnAsk(this);
+            }
+        }
+        if (ActionId(this) != 2) {
+            HostSendEscaped(this);
+            u16 id = mId;
+            if (BeginHostMsg(0x268)) {
+                HostWriteU16(id);
+                EndHostMsg();
+            }
+        }
+    }
+}
+
+// Message 0x11A: searches a field point.
+void SAccountPlayer::Recv11A(const MsgU16* msg) {
+    if (ActionId(this) != 2 && mHp > 0) {
+        if (mZone) {
+            mZone->Search(this, msg->mValue);
+        }
+        if (ActionId(this) != 2) {
+            HostSendEscaped(this);
+            u16 id = mId;
+            if (BeginHostMsg(0x268)) {
+                HostWriteU16(id);
+                EndHostMsg();
+            }
+        }
+    }
 }
 
 void SAccountPlayer::Recv11D(const void* msg) {
