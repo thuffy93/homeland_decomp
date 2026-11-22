@@ -100,7 +100,11 @@ class StateSCreatureShowGift : public ActionStateSCreature {
 public:
     StateSCreatureShowGift(u16 obj, int a, u16 b, s8 c);
     StateSCreatureShowGift(int refused);
-    u8 unk4[0x1C - 0x4];
+    /* 0x04 */ u16 mObj;    // the item's object ID (0xFFFF: none)
+    /* 0x06 */ u16 mKind;   // the item ID (0x77: money)
+    /* 0x08 */ int mAmount;
+    /* 0x0C */ u16 mTarget; // 0xFFFF: anyone
+    u8 unkE[0x1C - 0xE];
 };
 
 // The net objects, a kind at a time (CellIters00C77C.cpp).
@@ -1835,6 +1839,134 @@ void SAccountPlayer::Recv10E(const MsgGift* msg) {
             HostWriteU16(id);
             EndHostMsg();
         }
+    }
+}
+
+u8 ListHas(void* list, void* p);      // alone 0x20C0 (placeholder)
+void BagTake(SBag* bag, SItem* item); // alone 0x110894 (placeholder)
+extern s8* const gTextGiftTimeout;    // (unk_115184.cpp; placeholder)
+extern s8* const gTextGiftRefused;
+extern s8* const gTextGiftBagFull;
+
+// Message 0x10F: trades an item (or money) for what another player shows.
+void SAccountPlayer::Recv10F(const MsgGift* msg) {
+    if (msg->mItem == 0xFFFF) {
+        HANG();
+    }
+    if (mHp > 0 && !CanGuard() && ActionId(this) != 2) {
+        u16 itemId = msg->mItem;
+        u16 to = msg->mTo;
+        SItem* mine = (SItem*)fn_8001983C(gIdObjects, itemId);
+        SCreature* c = mZone->Find(to);
+        if (!mine) {
+            return;
+        }
+        if (!ListHas((u8*)GetBag() + 0x4C, mine)) {
+            return;
+        }
+        if (to != 0xFFFF && !c) {
+            return;
+        }
+        if (ActionId(c) != 3) {
+            return;
+        }
+        SAccountPlayer* other = ToAccountPlayer(c);
+        StateSCreatureShowGift* st = (StateSCreatureShowGift*)other->mActionStates.Cur();
+        u16 myKind = mine->mId;
+        SItem* theirs = 0;
+        u16 obj = st->mObj;
+        u16 kind = st->mKind;
+        u16 target = st->mTarget;
+        int amount = st->mAmount;
+        if (obj != 0xFFFF) {
+            theirs = (SItem*)fn_8001983C(gIdObjects, obj);
+            if (!theirs) {
+                return;
+            }
+        }
+        if (target != 0xFFFF && target != mId) {
+            Run2(gTextGiftRefused);
+            other->Run2(gTextGiftTimeout);
+            return;
+        }
+        if (other->mHp <= 0) {
+            return;
+        }
+        if (other->mParams.IsActionBlocked()) {
+            return;
+        }
+        u8 gave = 0;
+        u8 got = 0;
+        if (kind != 0x77 && (int)mine->mId == 0x77) {
+            SBag* bag = GetBag();
+            if (bag->mFree == bag->mCount) {
+                Run2(gTextGiftBagFull);
+                other->Run2(gTextGiftTimeout);
+                return;
+            }
+        }
+        if (kind == 0x77 && (int)mine->mId != 0x77) {
+            SBag* bag = other->GetBag();
+            if (bag->mFree == bag->mCount) {
+                Run2(gTextGiftTimeout);
+                other->Run2(gTextGiftBagFull);
+                return;
+            }
+        }
+        if (kind == 0x77) {
+            int left = AddMoney(amount, 1);
+            if (amount == left) {
+                Run2(gTextGiftBagFull);
+                other->Run2(gTextGiftTimeout);
+                return;
+            }
+            other->AddMoney(left - amount, 1);
+            gave = 1;
+        }
+        if ((int)mine->mId == 0x77) {
+            int left = other->AddMoney(msg->mArg, 1);
+            if (msg->mArg == left) {
+                Run2(gTextGiftTimeout);
+                other->Run2(gTextGiftBagFull);
+                return;
+            }
+            AddMoney(left - msg->mArg, 1);
+            got = 1;
+        }
+        if (!gave) {
+            if (theirs->mState & 1) {
+                other->Unequip(theirs, 1);
+            }
+            BagTake(other->GetBag(), theirs);
+        }
+        if (!got) {
+            if (mine->mState & 1) {
+                Unequip(mine, 1);
+            }
+            BagTake(GetBag(), mine);
+        }
+        if (!gave) {
+            SItem* item = (SItem*)fn_8001983C(gIdObjects, obj);
+            BagAdd(GetBag(), item, 1);
+        }
+        if (!got) {
+            SItem* item = (SItem*)fn_8001983C(gIdObjects, itemId);
+            BagAdd(other->GetBag(), item, 1);
+        }
+        HostAddressZone(this);
+        u16 id = mId;
+        if (BeginHostMsg(0x1DF)) {
+            HostWriteU16(id);
+            HostWriteU16(kind);
+            EndHostMsg();
+        }
+        u16 otherId = other->mId;
+        if (BeginHostMsg(0x1DF)) {
+            HostWriteU16(otherId);
+            HostWriteU16(myKind);
+            EndHostMsg();
+        }
+        other->Escape();
     }
 }
 
