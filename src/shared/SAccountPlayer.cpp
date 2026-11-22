@@ -1215,7 +1215,19 @@ void SAccountPlayer::Recv12F(const void* msg) {
     SetLeft();
 }
 
+#ifdef MODULE_SERVER
+extern "C" {
+void fn_4_99890(TState<GodSystem>* state, const char* text); // a message on the screen (placeholder)
+extern const char* const lbl_4_rodata_263B0[];
+}
+static inline const char* Label263B0() { return lbl_4_rodata_263B0[0]; }
+#endif
+
+// Message 0x130: the server shows a message on the god screen.
 void SAccountPlayer::Recv130(const void* msg) {
+#ifdef MODULE_SERVER
+    fn_4_99890(gActingList.mState, Label263B0());
+#endif
 }
 
 void SAccountPlayer::Recv131(const MsgInt* msg) {
@@ -1253,11 +1265,15 @@ void SAccountPlayer::Recv118(const MsgTarget* msg) {
 }
 
 void SAccountPlayer::Recv11D(const void* msg) {
-    mZone != 0;
+    if (mZone == 0) {
+        return;
+    }
 }
 
 void SAccountPlayer::Recv11E(const void* msg) {
-    mZone != 0;
+    if (mZone == 0) {
+        return;
+    }
 }
 
 void SAccountPlayer::Recv136(const void* msg) {
@@ -1275,9 +1291,6 @@ SAccountPlayer* ToAccountPlayer(SCreature* creature) {
         HANG();
     }
     return (SAccountPlayer*)creature;
-}
-
-void SAccountPlayer::Nop89C() {
 }
 
 void* SAccountPlayer::V8C() {

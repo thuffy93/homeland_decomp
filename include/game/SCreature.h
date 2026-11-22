@@ -1431,7 +1431,6 @@ public:
     void ClearBusy();                   // fn_2_C11D8
     void SetBusyDone();                 // fn_2_C15D8
     void Flee();                        // fn_2_C238C
-    void Nop89C();                      // fn_2_C389C
 
     // Request replies and other client messages (server GameObject.cpp's
     // table; placeholder names).
