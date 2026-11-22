@@ -161,7 +161,7 @@ void fn_4_348A0();
 void Recv11C__14SAccountPlayerFPC7MsgTele();
 void Recv11F__14SAccountPlayerFPC6MsgInt();
 void Recv120__14SAccountPlayerFPC7MsgText();
-void fn_4_34C58();
+void Recv114__14SAccountPlayerFPCv();
 void Recv121__14SAccountPlayerFPCv();
 void Recv122__14SAccountPlayerFPC8MsgInt16();
 void fn_4_3506C();
@@ -829,7 +829,7 @@ PsMessageEntry sPsMessages[107] = {
     {2, PsRead_0111, (PsHandler)fn_4_343A0}, // 0x111
     {2, PsRead_0112, (PsHandler)fn_4_344E0}, // 0x112
     {2, PsRead_0113, (PsHandler)fn_4_3469C}, // 0x113
-    {2, PsRead_0114, (PsHandler)fn_4_34C58}, // 0x114
+    {2, PsRead_0114, (PsHandler)Recv114__14SAccountPlayerFPCv}, // 0x114
     {2, PsRead_0115, (PsHandler)Recv115__14SAccountPlayerFPC8MsgEquip}, // 0x115
     {2, PsRead_0116, (PsHandler)fn_4_3380C}, // 0x116
     {2, PsRead_0117, (PsHandler)Recv117__14SAccountPlayerFPC7MsgWord}, // 0x117

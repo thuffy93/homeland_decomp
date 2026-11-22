@@ -211,6 +211,8 @@ struct ScriptObj {
     /* 0x004 */ int mId;
     /* 0x008 */ u8 unk8[0x244 - 0x8];
     /* 0x244 */ int mState; // 2: waiting for a player
+
+    void AddWait(void* func, void* arg); // calls func(this, arg) when it ends
 };
 void ScriptObjStart(ScriptObj* obj);
 
@@ -1616,6 +1618,80 @@ void SAccountPlayer::Recv11F(const MsgInt* msg) {
 
 void SAccountPlayer::Recv120(const MsgText* msg) {
     ReplyText(&mRequest, msg->mId, msg->mText);
+}
+
+#ifdef MODULE_SERVER
+extern "C" {
+void fn_80029A04(int a);                // (main.dol; placeholder)
+void fn_800295EC(int a, int b, int c);  // (main.dol; placeholder)
+}
+#else
+extern "C" void fn_2_9F260(int a, int b, int c); // a jingle (placeholder)
+#endif
+
+// The return-home event ended: tells the client and sends the player home.
+void ReturnHomeDone(void* obj, SAccountPlayer* p) {
+    HostSendEscaped(p);
+    u16 id = p->mId;
+    if (BeginHostMsg(0x21E)) {
+        HostWriteU16(id);
+        HostWriteU8(1);
+        EndHostMsg();
+    }
+    p->ReturnHome(2, 1);
+}
+
+// Message 0x114: the player gives up and returns home (a devil retreats).
+void SAccountPlayer::Recv114(const void* msg) {
+    s16 map;
+    u16 id;
+    if (mFlags48) {
+        return;
+    }
+    if (ActionId(this) == 2) {
+        return;
+    }
+    if (IsUndead__9CCreatureFv(this)) {
+        SZone* zone = mZone;
+        if (!zone) {
+            HANG();
+        }
+        ScriptClass* cls = (ScriptClass*)FindScriptClass(&gScriptClasses, "ScenarioDevil");
+        ScriptValue arg = ScriptValue::Make(ScriptRawOf(ScriptSelf()));
+        zone->mThreads.CallMethod(cls, "onDevilRetreat", 1, &arg);
+    }
+    map = mHome.mMap;
+    if (!CanStartList(map, -1)) {
+        HostSendEscaped(this);
+        if (BeginHostMsg(0x172)) {
+            HostWriteSize(1);
+            EndHostMsg();
+        }
+        id = mId;
+        if (BeginHostMsg(0x21E)) {
+            HostWriteU16(id);
+            HostWriteU8(0);
+            EndHostMsg();
+        }
+        m622 = map;
+        m624 = 0;
+        return;
+    }
+    if (lbl_804D6DA4 == 0) {
+        if (mZone) {
+            mZone->SetFlag538();
+        }
+        ScriptValue arg = ScriptValue::Make(ScriptRawOf(ScriptSelf()));
+        mZone->CallScript("onFirstPlayReturnHomeByDead", 1, &arg, 1)->AddWait((void*)ReturnHomeDone, this);
+#ifdef MODULE_SERVER
+        fn_80029A04(4);
+        fn_800295EC(0x3F, 100, 1);
+#else
+        fn_2_9F260(0x3F, 100, 0);
+#endif
+        return;
+    }
+    ReturnHomeDone(0, this);
 }
 
 #include "game/ManualMsgSender.h"
