@@ -1019,7 +1019,6 @@ public:
 extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
 extern "C" {
 void fn_4_139B0(const char* text, int a, int b, int c); // a log line (placeholder)
-void Forward0__15GodStateHandlerFv(GodStateHandler* h, SCreature* c);
 }
 #endif
 
@@ -1042,7 +1041,7 @@ void SAccountPlayer::InitAccount() {
     if (item) {
         BagAdd((SBag*)m4C8, item, 0);
     }
-    Forward0__15GodStateHandlerFv(&gActingList, this);
+    gActingList.Forward0(this);
 #endif
     if (lbl_804D6DA4 != 0) {
         SetMoney(30, 1);
@@ -1074,7 +1073,6 @@ void SAccountPlayer::SetLeft() {
 extern s8 gItemNotice; // SItemManager.cpp
 int BagCall110B48(SBag* bag, int a);
 int HostSay(const char* text, bool a, int b); // alone 0xA07F0 (placeholder)
-extern "C" void Forward1__15GodStateHandlerFv(GodStateHandler* h, SCreature* c);
 
 // Whether the player can leave the world now (server; placeholder).
 u8 SAccountPlayer::CanLeave() {
@@ -1107,7 +1105,7 @@ void SAccountPlayer::LeaveWorld() {
     char buf[0x100];
     sprintf(buf, "%s\x82\xB3\x82\xF1\x82\xAA \x82\xB9\x82\xA9\x82\xA2\x82\xA9\x82\xE7 \x82\xBD\x82\xA2\x82\xB6\x82\xE5\x82\xA4\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", GetName()); // "%s left the world."
     HostSay(buf, 1, 0);
-    Forward1__15GodStateHandlerFv(&gActingList, this);
+    gActingList.Forward1(this);
 #endif
 }
 

@@ -44,8 +44,8 @@ public:
     void Draw();
     void AddZone(class SZone* zone);
     void RemoveZone(class SZone* zone);
-    void Forward0();
-    void Forward1();
+    void Forward0(class SCreature* player); // a player joined (placeholder)
+    void Forward1(class SCreature* player); // a player left (placeholder)
     void Forward2();
     void Forward3();
     void Forward4();

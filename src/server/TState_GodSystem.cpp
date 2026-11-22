@@ -58,8 +58,8 @@ void* fn_8001983C(void* objects, u16 id);
 void fn_8000586C(int a, int b);
 void fn_4_99830(GodState* s);
 void fn_4_99890(GodState* s, const char* text); // shows a message
-void fn_4_99498(GodState* s);
-void fn_4_994E4(GodState* s);
+void fn_4_99498(GodState* s, SCreature* player);
+void fn_4_994E4(GodState* s, SCreature* player);
 void fn_4_99530(GodState* s);
 void fn_4_99564(GodState* s);
 void fn_4_99598(GodState* s);
@@ -272,15 +272,15 @@ void GodStateHandler::RemoveZone(SZone* zone) {
     }
 }
 
-void GodStateHandler::Forward0() {
+void GodStateHandler::Forward0(SCreature* player) {
     if (mState != 0) {
-        fn_4_99498((GodState*)mState);
+        fn_4_99498((GodState*)mState, player);
     }
 }
 
-void GodStateHandler::Forward1() {
+void GodStateHandler::Forward1(SCreature* player) {
     if (mState != 0) {
-        fn_4_994E4((GodState*)mState);
+        fn_4_994E4((GodState*)mState, player);
     }
 }
 
