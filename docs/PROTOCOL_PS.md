@@ -704,7 +704,7 @@ direct calls (virtual calls not followed; "-" may just mean that).
 | 0x010b | 1 | (none) | `fn_4_715A0` (StateClientNone.cpp) | CModeGame (from CSocketPS) |  | - |
 | 0x010c | 1 | (none) | `fn_4_715E8` (StateClientNone.cpp) | CModeGame |  | - |
 | 0x010d | 2 | (none) | `Recv10D__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | MenuBackpackStrategy |  | 0x0220 |
-| 0x010e | 2 | u16@0x2, s32@0x4, u16@0x8 | `fn_4_33B28` (SAccountPlayer.cpp) starts `StateSCreatureShowGift` | CMyPlayer_2 (from TmiSpiral) |  | 0x01b0, 0x01dd, 0x0240, 0x0249 |
+| 0x010e | 2 | u16@0x2, s32@0x4, u16@0x8 | `Recv10E__14SAccountPlayerFPC7MsgGift` (SAccountPlayer.cpp) starts `StateSCreatureShowGift` | CMyPlayer_2 (from TmiSpiral) |  | 0x01b0, 0x01dd, 0x0240, 0x0249 |
 | 0x010f | 2 | u16@0x2, s32@0x4, u16@0x8 | `fn_4_33E40` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  | 0x01b0, 0x01df, 0x020b, 0x0237, 0x0238, 0x023a |
 | 0x0110 | 2 | (none) | `Flee__14SAccountPlayerFv` (SAccountPlayer.cpp) | StateCCPShowGift |  | - |
 | 0x0111 | 2 | u16@0x2 | `fn_4_343A0` (SAccountPlayer.cpp) | AmiRingSingleCS | yes | 0x01b0, 0x01de, 0x01df, 0x023a, 0x0268 |

@@ -1459,6 +1459,7 @@ public:
     void Recv11E(const void* msg);
     void Recv11F(const struct MsgInt* msg);
     void Recv120(const struct MsgText* msg);
+    void Recv10E(const struct MsgGift* msg);
     void Recv114(const void* msg);
     void Recv121(const void* msg);
     void Recv124(const struct MsgList* msg);

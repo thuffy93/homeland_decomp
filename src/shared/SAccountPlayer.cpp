@@ -98,6 +98,7 @@ static inline int ActionId(SCreature* c) {
 class StateSCreatureShowGift : public ActionStateSCreature {
 public:
     StateSCreatureShowGift(u16 obj, int a, u16 b, s8 c);
+    StateSCreatureShowGift(int refused);
     u8 unk4[0x1C - 0x4];
 };
 
@@ -1585,6 +1586,73 @@ void SAccountPlayer::Recv10D(const void* msg) {
         HostWriteS16(id);
 #endif
         EndHostMsg();
+    }
+}
+
+// Message 0x10E: shows an item to a creature (gift; placeholder layout).
+struct MsgGift {
+    u8 unk0[2];
+    /* 0x2 */ u16 mItem;
+    /* 0x4 */ int mArg;
+    /* 0x8 */ u16 mTo; // 0xFFFF: nobody
+};
+int CreatureEventId(SCreature* creature); // SCreature.cpp
+extern s8* const gTextAskBusy;  // alone 0x5EE08 (unk_115184.cpp; placeholder)
+extern s8* const gTextAskBusy2; // alone 0x5EE0C (placeholder)
+
+void SAccountPlayer::Recv10E(const MsgGift* msg) {
+    u16 id;
+    if (msg->mItem == 0xFFFF) {
+        HANG();
+    }
+    if (mHp > 0 && !CanGuard() && ActionId(this) != 2) {
+        u16 itemId = msg->mItem;
+        u16 to = msg->mTo;
+        void* item = fn_8001983C(gIdObjects, itemId);
+        SCreature* c = mZone->Find(to);
+        if (item) {
+            if (to != 0xFFFF && !c) {
+                goto refused;
+            }
+            if (c && !c->V150()) {
+                if (CreatureEventId(c) < 10 && !c->CanGuard() && c->mHp > 0 && c->mNoWarp <= 0 && !c->V4C()->IsActionBlocked()) {
+                    if (c->mParams.mSlots[2] == 4) {
+                        c->Run2(gTextAskBusy);
+                        goto refused;
+                    }
+                    if (c->mParams.mSlots[6] == 10) {
+                        c->Run2(gTextAskBusy2);
+                        goto refused;
+                    }
+                    ScriptArgs3 args;
+                    args.V()[0] = ScriptValue::Make((itemId << 2) | 1);
+                    args.V()[1] = ScriptValue::Make((msg->mArg << 2) | 1);
+                    args.V()[2] = ScriptValue::Make(ScriptRawOf(ScriptSelf()));
+                    void* thread;
+                    if (mParams.mSlots[3] == 5) {
+                        thread = c->StartOwnScript("onGiftShownNetIDInvisible", 3, args.V());
+                    } else {
+                        thread = c->StartOwnScript("onGiftShownNetID", 3, args.V());
+                    }
+                    if (thread) {
+                        c->BindGiftEvent(thread, this, itemId, msg->mArg);
+                        return;
+                    }
+                    goto refused;
+                }
+                SetAction(new (this) StateSCreatureShowGift(1));
+                return;
+            }
+            SetAction(new (this) StateSCreatureShowGift(itemId, msg->mArg, to, 0));
+            return;
+        }
+    refused:
+        HostSendEscaped(this);
+        id = mId;
+        if (BeginHostMsg(0x249)) {
+            HostWriteU16(id);
+            EndHostMsg();
+        }
     }
 }
 
