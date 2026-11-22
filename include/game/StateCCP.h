@@ -27,15 +27,18 @@ struct HudTarget {
     /* 0x8 */ u16 mPlace; // mode 2: the place's ID
 };
 
-// The marker over what the HUD points at (fn_3_18F54..; placeholder).
+// The marker over what the HUD points at (unk_018F54.cpp): a model and its
+// animation, put over a creature's head or a place. Placeholder names.
 struct HudMarker {
-    u8 unk0[0xC];
+    /* 0x0 */ struct ModelSkeleton* mModel;
+    /* 0x4 */ void* mAnim;
+    /* 0x8 */ u8 mShown;
 };
 extern "C" {
-void fn_3_18F54(HudMarker* m);                         // its constructor
-void fn_3_19100(HudMarker* m, s16 flags);              // its destructor
-void fn_3_19160(HudMarker* m, class CCreature* c);     // over a creature
-void fn_3_191C8(HudMarker* m, const void* place);      // over a place
+HudMarker* fn_3_18F54(HudMarker* m);                   // its constructor
+HudMarker* fn_3_19100(HudMarker* m, s16 flags);        // its destructor
+void fn_3_19160(HudMarker* m, class CCreature* c);     // over a creature (0: hidden)
+void fn_3_191C8(HudMarker* m, const struct Vec3* pos); // over a point
 void fn_3_19254(HudMarker* m);                         // hidden
 }
 

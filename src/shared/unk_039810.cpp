@@ -129,7 +129,7 @@ void PlayerHud::Update() {
     case 2:
         fn_3_39FB8(this);
         mTarget = best.mTarget;
-        fn_3_191C8(&mMarker, GetPlace(mTarget.mIndex));
+        fn_3_191C8(&mMarker, &GetPlace(mTarget.mIndex)->mPos);
         break;
     default:
         Close();
