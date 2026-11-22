@@ -15,25 +15,57 @@ public:
     virtual void ShowMessage(CCreature* owner); // slot 0x1C; the base hangs (must be overridden)
 };
 
+// A motion's definition (0x80 bytes; gMotionDefs, 0x1B0 of them, several
+// per motion: one per creature kind). MotionPlayer counts a copy's frame
+// fields down as it plays. Placeholder names.
+struct MotionSound {
+    /* 0x0 */ int mId; // -1: none
+    /* 0x4 */ s16 mDelay;
+    /* 0x6 */ u8 mVolume;
+};
+struct MotionDef {
+    /* 0x00 */ u8 mKind;   // the creature kind code it is for (0xFF: any)
+    /* 0x02 */ s16 mFrame; // the action's frame
+    /* 0x04 */ s16 mLength;
+    /* 0x06 */ s16 m6;
+    /* 0x08 */ int m8;
+    /* 0x0C */ int mC;
+    /* 0x10 */ int m10;
+    /* 0x14 */ u8 mShow; // bits 0-1: the weapon shown, 2-3: the shield
+    /* 0x15 */ u8 m15;
+    /* 0x16 */ u8 mEffect; // a creature effect at mEnd (0: none)
+    /* 0x18 */ s16 mEnd;
+    /* 0x1A */ s16 m1A;
+    /* 0x1C */ u8 mEffects[2][0x14]; // EffectSpecs (Effect.h); mId -1: none
+    /* 0x44 */ MotionSound mSounds[2];
+    /* 0x54 */ int mColorSlot;
+    /* 0x58 */ u8 mColorKeys[0x28]; // a colour fade (fn_80007F40)
+};
+
 // Plays a motion (animation sequence) on a creature (unk_05A9F0.cpp).
 // Placeholder names.
 class MotionPlayer {
 public:
     MotionPlayer();
     void Start(int motion, CCreature* creature);
-    int GetFrame(); // fn_3_5B040 (placeholder)
-    int GetEndFrame(); // fn_3_5B078 (placeholder)
-    s16 GetLength();   // fn_3_5B05C (placeholder)
+    int GetFrame(); // the definition's mFrame
+    int GetEndFrame(); // its mEnd
+    s16 GetLength();   // its mLength
     // Callers narrow the result again (`s16 f = CurFrame();`), which leaves
     // an extsh before the second use.
     int CurFrame() const { return mCurFrame; }
     u8 IsDone();
     void Stop();
+    // The copy of the definition being played.
+    MotionDef* Def() { return (MotionDef*)&unk8; }
 
-    /* 0x00 */ u8 unk0[0xA];
-    /* 0x0A */ s16 mTick; // 0 on the motion's first frame (placeholder)
-    /* 0x0C */ u8 unkC[0x80];
-    /* 0x8C */ s16 mCurFrame; // current frame (placeholder)
+    /* 0x00 */ int mMotion;
+    /* 0x04 */ int mIndex; // into gMotionDefs
+    /* 0x08 */ u8 unk8[2]; // from here, a copy of the MotionDef
+    /* 0x0A */ s16 mTick;  // its mFrame, counted down (0 on the action's frame)
+    /* 0x0C */ u8 unkC[0x7C];
+    /* 0x88 */ CCreature* mCreature;
+    /* 0x8C */ s16 mCurFrame; // frames played
     /* 0x8E */ u8 unk8E[2];
 };
 

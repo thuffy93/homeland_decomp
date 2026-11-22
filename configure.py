@@ -2023,7 +2023,7 @@ config.libs += [
             Object(NonMatching, "client/unk_059058.cpp", source="shared/unk_059058.cpp"),
             Object(NonMatching, "client/unk_05A508.cpp"),
             Object(NonMatching, "client/unk_05A90C.cpp"),
-            Object(NonMatching, "client/unk_05A9F0.cpp"),
+            Object(NonMatching, "client/unk_05A9F0.cpp", source="shared/unk_05A9F0.cpp"),
             Object(NonMatching, "client/CItem.cpp", source="shared/CItem.cpp"),
             Object(NonMatching, "client/unk_05B558.cpp"),
             Object(NonMatching, "client/CBackpack.cpp"),

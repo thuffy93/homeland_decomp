@@ -181,10 +181,6 @@
 #define fn_3_3D6B0 fn_2_589A0
 #define fn_3_3D8C0 fn_2_58BB0
 #define fn_3_48028 fn_2_69CF0
-#define fn_3_5B0BC fn_2_76D14
-#define fn_3_5B0E4 fn_2_76D3C
-#define fn_3_5B10C fn_2_76D64
-#define fn_3_5B134 fn_2_76D8C
 #define fn_3_73700 fn_2_8A318
 #define fn_3_83E94 fn_2_9F8C0
 #define fn_3_85308 fn_2_1D4D8

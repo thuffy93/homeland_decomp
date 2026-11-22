@@ -2253,10 +2253,10 @@ static inline u8 IsGolemAce(u16 kind) {
 
 extern CCreature* gSubPlayer;
 extern "C" {
-s16 fn_3_5B0BC(int motion, u16 kind); // the attack camera's frames (placeholder)
-int fn_3_5B0E4(int motion, u16 kind);
-int fn_3_5B10C(int motion, u16 kind);
-int fn_3_5B134(int motion, u16 kind);
+s16 MotionParam6(int motion, u16 kind); // the attack camera's frames (placeholder)
+int MotionParam8(int motion, u16 kind);
+int MotionParamC(int motion, u16 kind);
+int MotionParam10(int motion, u16 kind);
 void fn_80008F8C(Vec3* pos, const f32* angle, f32 distance); // move along an angle
 void fn_3_9DBD4(void* view, CCreature* c, const Vec3* eye, const Vec3* at, int frames, int length, int a, int b,
                 f32 yaw, int d); // starts an attack camera (placeholder)
@@ -2265,7 +2265,7 @@ int MotionLength(int motion, u16 kind);
 
 // An attack's camera, for the local player's (or its ally's) attacks.
 void CCreature::StartAttack(int motion, CCreature* target) {
-    s16 frames = fn_3_5B0BC(motion, unk2);
+    s16 frames = MotionParam6(motion, unk2);
     if (!CanControlCamera(this)) {
         return;
     }
@@ -2322,9 +2322,9 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     f32 back = NormalizeAngle(3.1415927f + facing);
     fn_80008F8C(&at, &back, 1.5f * dist);
     at.y = GroundY();
-    int d = fn_3_5B134(motion, unk2);
-    int b = fn_3_5B10C(motion, unk2);
-    int a = fn_3_5B0E4(motion, unk2);
+    int d = MotionParam10(motion, unk2);
+    int b = MotionParamC(motion, unk2);
+    int a = MotionParam8(motion, unk2);
     int length = MotionLength(motion, unk2);
     fn_3_9DBD4((u8*)gLocalPlayer + 0x72C, this, &eye, &at, frames, length, a, b, yaw, d);
 }
