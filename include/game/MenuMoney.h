@@ -15,13 +15,19 @@ struct MoneySpec {
     /* 0x8 */ int (*mOnCancel)();
 };
 
-// The digit entry the money menu edits (MenuNumber_Strategy.cpp).
+// A number typed a digit at a time, kept in [mMin, mMax]
+// (MenuNumber_Strategy.cpp).
 struct NumberInput {
     /* 0x00 */ int mValue;
-    /* 0x04 */ u8 unk4[8];
+    /* 0x04 */ int mMin;
+    /* 0x08 */ int mMax;
     /* 0x0C */ u32 mCount;  // digits
     /* 0x10 */ int mCursor; // the digit edited (0: the units)
 };
+extern "C" {
+void fn_3_5530(NumberInput* in, int min, int max, int value, int count); // sets it up
+void fn_3_554C(NumberInput* in, struct PlayerPad* pad);                  // a frame of input
+}
 
 // A menu for typing an amount of money, a digit at a time
 // (MenuMoney_Strategy.cpp). Placeholder names.

@@ -1659,6 +1659,7 @@ public:
 };
 
 #include "game/MenuMoney.h"
+#include "game/MenuNumber.h"
 
 // A menu's callback pair (placeholder names).
 struct MenuCallbacks {
@@ -2209,7 +2210,7 @@ extern "C" int fn_3_2FC40(CMyPlayer* p, int choice) {
     return 1;
 }
 
-extern "C" int fn_3_2FCCC(MenuMoney* menu, CMyPlayer* p) {
+extern "C" int fn_3_2FCCC(MenuNumber* menu, CMyPlayer* p) {
     int amount = menu->mStrategy.mInput.mValue;
     u16 id = p->mId;
     SendShopReply(id, amount);
@@ -2745,7 +2746,7 @@ extern "C" void fn_3_30E58(CMyPlayer* p, const PosMsg* msg) {
     pos.x = msg->mX;
     MenuMoney* m = new MenuMoney(pos, p, p->mRemoteMenu, &sShopMoney, 0, p->GetMoney());
     if (lbl_804D6DA4) {
-        ((Menu*)m)->SetTimeout(300, 0);
+        m->SetTimeout(300, 0);
     }
 }
 
@@ -2848,21 +2849,10 @@ struct NumberMsg {
 };
 
 // A number input's description (placeholder names).
-struct NumberSpec {
-    /* 0x00 */ u16 mFontSize;
-    /* 0x02 */ u16 mWidth;
-    /* 0x04 */ int mMin;
-    /* 0x08 */ int mMax;
-    /* 0x0C */ int mValue;
-    /* 0x10 */ int mDigits;
-    /* 0x14 */ int (*mOnOk)(MenuMoney* menu, CMyPlayer* p);
-    /* 0x18 */ int (*mOnCancel)(Menu* menu, CMyPlayer* p);
-};
 
 extern "C" {
-int fn_3_2FCCC(MenuMoney* menu, CMyPlayer* p);
+int fn_3_2FCCC(MenuNumber* menu, CMyPlayer* p);
 int fn_3_2FD28(Menu* menu, CMyPlayer* p);
-void* fn_3_5B94(void* menu, const MenuPoint* pos, CMyPlayer* p, void* stack, NumberSpec* spec); // (placeholder)
 }
 static NumberSpec sNumber = {0x10, 4, (int)0xFA0A1F01, 99999999, 0, 8, fn_3_2FCCC, fn_3_2FD28};
 
@@ -2884,15 +2874,9 @@ extern "C" void fn_3_31114(CMyPlayer* p, const NumberMsg* msg) {
     sNumber.mMax = msg->mMax;
     sNumber.mWidth = (digits + 1) / 2;
     sNumber.mValue = msg->mValue;
-    void* m = fn_80013694(0x40);
-    if (m) {
-        MenuPoint pos;
-        pos.y = msg->mY;
-        pos.x = msg->mX;
-        m = fn_3_5B94(m, &pos, p, p->mRemoteMenu, &sNumber);
-    }
+    Menu* m = new MenuNumber(MenuPoint(msg->mX, msg->mY), p, (MenuStack*)p->mRemoteMenu, &sNumber);
     if (lbl_804D6DA4) {
-        ((Menu*)m)->SetTimeout(300, 0);
+        m->SetTimeout(300, 0);
     }
 }
 

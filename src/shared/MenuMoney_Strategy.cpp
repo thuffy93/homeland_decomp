@@ -10,8 +10,6 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_3_5530(NumberInput* in, int a, int value, int b, int c); // sets up the digits (MenuNumber_Strategy.cpp)
-void fn_3_554C(NumberInput* in, PlayerPad* pad);                  // a frame of input
 void fn_8001B56C(int value, char* out);                           // formats a number (main.dol)
 void fn_8002F36C();
 void fn_8002FFD4();
