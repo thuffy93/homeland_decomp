@@ -9,6 +9,8 @@
 #include "types.h"
 #include "game/common.h"
 
+void DrawGodPoints(); // unk_09D6E8
+
 #define HANG() while (true) {}
 
 // Unreferenced in this unit; kept as in the original (see HostRodata.h).
@@ -189,7 +191,6 @@ void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 int fn_8001B4AC(u32 value, s8* digits); // a number's digits (their count)
 void fn_4_95B54(ActingList* list);                 // draws the acting list
 void fn_4_95F24(ActingList* list, ScreenPos* pos); // the cursor's map position
-void fn_4_9D6E8(void);
 void fn_4_A4860(void);
 void fn_4_A497C(void);
 void fn_4_A49F0(void);
@@ -257,7 +258,7 @@ void fn_4_A49F0(void) {
         GodDrawMode1();
         break;
     }
-    fn_4_9D6E8();
+    DrawGodPoints();
 }
 
 // A marker (kind 0: big, 1: small, else medium): fading by its level when
