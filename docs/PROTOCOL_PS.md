@@ -723,7 +723,7 @@ direct calls (virtual calls not followed; "-" may just mean that).
 | 0x011e | 2 | u16@0x2 | `Recv11E__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | - |  | - |
 | 0x011f | 2 | s32@0x4 | `Recv11F__14SAccountPlayerFPC6MsgInt` (SAccountPlayer.cpp) | CMyPlayer_2, StateCCPWindMigration, unk_06F2E8, unk_06F7C0, unk_0704BC (from MenuShopStrategy) |  | - |
 | 0x0120 | 2 | s32@0x4, u8[*(s32*)(p + 0x4)]@0x8 | `Recv120__14SAccountPlayerFPC7MsgText` (SAccountPlayer.cpp) | CMyPlayer_2 |  | - |
-| 0x0121 | 2 | u16@0x2 | `fn_4_34F24` (SAccountPlayer.cpp) | MenuBondItem_Strategy (from CMyPlayer_2, TmiSpiral) |  | - |
+| 0x0121 | 2 | u16@0x2 | `Recv121__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | MenuBondItem_Strategy (from CMyPlayer_2, TmiSpiral) |  | - |
 | 0x0122 | 2 | u16@0x2, u16@0x4 | `Recv122__14SAccountPlayerFPC8MsgInt16` (SAccountPlayer.cpp) | MenuBondItem_Strategy |  | 0x0171 |
 | 0x0123 | 2 | s16@0x2, u16@0x4, u16@0x6, s32@0x8, u8[*(s32*)(p + 0x8)]@0xc | `fn_4_3506C` (SAccountPlayer.cpp) | StateCCPWaitTalk |  | 0x0171 |
 | 0x0124 | 2 | s8@0x2, u16[*(s8*)(p + 0x2)]@0x4, s32@0x18 | `Recv124__14SAccountPlayerFPC7MsgList` (SAccountPlayer.cpp) | CMyPlayer_2 (from MenuShopBuyStrategy) |  | - |

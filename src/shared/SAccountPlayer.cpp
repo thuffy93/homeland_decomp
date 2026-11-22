@@ -1618,6 +1618,39 @@ void SAccountPlayer::Recv120(const MsgText* msg) {
     ReplyText(&mRequest, msg->mId, msg->mText);
 }
 
+#include "game/ManualMsgSender.h"
+// The host's ManualMsgSender (HostMsg0A3084.cpp).
+class SManualMsgSender : public ManualMsgSender {
+public:
+    ~SManualMsgSender();
+    SManualMsgSender();
+    virtual u8 BeginMsg(u16 id);
+    virtual void EndMsg();
+    virtual void WriteU16(u16 value);
+    virtual void WriteU32(u32 value);
+    virtual void WriteData(void* data, u32 size);
+};
+extern SManualMsgSender gSManualMsgSender;
+
+// Message 0x121: lists the players holding this player's jump slots.
+void SAccountPlayer::Recv121(const void* msg) {
+    HostSendEscaped(this);
+    mpsStream* s = (mpsStream*)gSManualMsgSender.Begin(0x23D);
+    s->WriteS16(mId);
+    for (u32 i = 0; i < ACCOUNT_SLOTS; i++) {
+        if (mSlots[i] != 0xFFFF) {
+            SAccountPlayer* p = FindPlayer(mSlots[i]);
+            if (p) {
+                s->WriteS16(p->mId);
+                s->WriteData((void*)p->GetName(), 0xD);
+                s->WriteS8(p->m4EC != 0);
+            }
+        }
+    }
+    s->WriteS16(-1);
+    gSManualMsgSender.Send();
+}
+
 // Message 0x122: frees the jump slots between this player and another.
 void SAccountPlayer::Recv122(const MsgInt16* msg) {
     FreeSlot(msg->mId, 1);
