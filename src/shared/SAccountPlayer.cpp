@@ -1375,6 +1375,83 @@ void SAccountPlayer::UpdateBusy() {
     }
 }
 
+#ifdef MODULE_SERVER
+#define PlayerSet490Ex fn_4_E7390
+#define PlayerDropFollowers fn_4_2ACD8
+#else
+#define PlayerSet490Ex fn_2_225F0
+#define PlayerDropFollowers fn_2_B98EC
+#endif
+extern "C" {
+void PlayerSet490Ex(void* obj, SCreature* owner, int a, u8* state, int b); // (placeholder)
+void PlayerDropFollowers(SPlayer* p);                                     // (placeholder)
+}
+
+// Four script arguments, nil at first.
+struct ScriptArgs4 {
+    ScriptArgs4() {
+        r0 = -1;
+        r1 = -1;
+        r2 = -1;
+        r3 = -1;
+    }
+    ScriptValue* V() { return (ScriptValue*)this; }
+    int r0;
+    int r1;
+    int r2;
+    int r3;
+};
+
+// The busy time ran out (by: the player that made it; nobody: no one did):
+// the player is devilized and sent home.
+void SAccountPlayer::FinishBusy(SAccountPlayer* by, u8 nobody) {
+    if (!V88()) {
+        HANG();
+    }
+    BusyCharge* f = (BusyCharge*)V88();
+    f->mFlag = 1;
+    f->mValue = 0;
+    u8 freed = 0;
+    if (FreeAllSlots() > 0) {
+        freed = 1;
+    }
+    mZone->Touch();
+    u16 id = mId;
+    if (BeginHostMsg(0x21A)) {
+        HostWriteU16(id);
+        HostWriteS8(0);
+        HostWriteS8(freed);
+        EndHostMsg();
+    }
+    SCondition* cond = &mParams;
+    if ((int)cond->mSlots[cond->Find(5)] == 5) {
+        cond->Clear(5);
+        cond->ShowEnd(5);
+    }
+    static const u8 kDevil[1] = {0xF0};
+    u8 state = kDevil[0];
+    PlayerSet490Ex(m490, this, 1, &state, 0);
+    SetDevilHome();
+    ScriptArgs4 args;
+    args.V()[0] = ScriptValue::Make(ScriptRawOf(ScriptSelf()));
+    if (by) {
+        args.V()[1] = ScriptValue::Make(ScriptRawOf(by->ScriptSelf()));
+    } else {
+        args.V()[1].mRaw = -1;
+    }
+    args.V()[2] = ScriptValue::Make(((nobody ? 1 : 0) << 2) | 1);
+    args.V()[3] = ScriptValue::Make(((freed ? 1 : 0) << 2) | 1);
+    mZone->CallClassMethod("ScenarioDevil", "onDevilizedMsg", 4, args.V());
+    if (!nobody && !mZone->CheckEnding() && mZone->mMap != mHome.mMap) {
+        Halt(1, 0);
+        if (m518 > 0) {
+            PlayerDropFollowers(this);
+        }
+        // (a volatile read: the original loads the point before the map)
+        WarpHere(mHome.mMap, 0, 1, *(volatile u16*)&mHome.mPoint, 0.5f);
+    }
+}
+
 void SAccountPlayer::SetBusyDone() {
     ClearBusy();
     mBusy = -2;
