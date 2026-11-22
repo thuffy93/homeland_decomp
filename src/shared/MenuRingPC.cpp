@@ -8,7 +8,7 @@
 #endif
 #include "game/RelMenu.h"
 #include "game/RelMenuItemRing.h"
-#include "game/RelFrame.h"
+#include "game/FrameEquipStatChange.h"
 #include "game/StateCCP.h"
 #include "game/Item.h"
 #include "game/common.h"
@@ -17,7 +17,6 @@ extern "C" {
 CItem* fn_3_2E6F4(CMyPlayer* p);                                         // the picked item
 u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item);           // whether it can be done
 int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* use);  // does it
-Frame* fn_3_581C4(void* mem, int x, int y, CMyPlayer* p, CItem* item, Menu* menu); // the item-info frame
 extern const char* lbl_3_data_14804[]; // the command labels (unk_05C670.cpp)
 }
 
@@ -126,11 +125,7 @@ MenuRingPC::MenuRingPC(const MenuPoint& center, CMyPlayer* p, MenuStack* stack, 
     CItem* item = fn_3_2E6F4(p);
     mInfo = 0;
     if ((int)item->mKind == 4) {
-        Frame* info = (Frame*)Frame::operator new(0x24);
-        if (info) {
-            info = fn_3_581C4(info, 0x190, 0xC8, p, item, this);
-        }
-        mInfo = info;
+        mInfo = new FrameEquipStatChange(0x190, 0xC8, p, item, this);
     }
 }
 

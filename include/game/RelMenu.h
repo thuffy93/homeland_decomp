@@ -184,6 +184,7 @@ public:
 
     Menu(MenuStack* stack);
     void Show();
+    bool IsShown();
     // Closes the menu.
     void Close();
     // Closes the menu after frames frames (see MenuFrame::SetTimeout).

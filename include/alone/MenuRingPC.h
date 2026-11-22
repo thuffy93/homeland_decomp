@@ -3,7 +3,6 @@
 #define fn_3_2C5B0 fn_2_47C80
 #define fn_3_2E6F4 fn_2_49CEC
 #define fn_3_2E758 fn_2_49D50
-#define fn_3_581C4 fn_2_73284
 #define lbl_3_bss_4CBB0 lbl_2_bss_45D70
 #define lbl_3_data_14804 lbl_2_data_1B334
 #define lbl_3_data_16370 lbl_2_data_1C618
