@@ -220,6 +220,7 @@ struct CellIter {
 
 SCreature* ResolveFirst(SCreature* c); // Creature_2.cpp (placeholder)
 u8 WorldQuery1();
+int CreatureEventId(SCreature* creature); // SCreature.cpp
 class StateSCreatureEvent {
 public:
     void Answer(SPlayer* player, int ok);
@@ -399,6 +400,132 @@ SAccountPlayer::SAccountPlayer(int a, const u8* look, int b, const char* name)
 SAccountPlayer::~SAccountPlayer() {
     mActionStates.Change(0);
 }
+
+// Walks an item array (CBackpack.cpp in alone; out of line at the end of
+// the server's SAccountPlayer.cpp; placeholder names).
+struct ItemArrayIter {
+    ItemArrayIter(SItem** items, int count, int reverse);
+    void Reset();
+    u8 IsEnd();
+    void Next();
+
+    SItem** mBegin;
+    SItem** mEnd;
+    int mCount;
+    int mReverse;
+    SItem** mCur;
+};
+
+#ifdef MODULE_SERVER
+#define ItemArrayItem fn_4_1CF0
+#define Player490Save fn_4_E7718
+#else
+#define ItemArrayItem fn_2_2394
+#define Player490Save fn_2_22884
+#endif
+extern "C" {
+SItem* ItemArrayItem(ItemArrayIter* it);       // (placeholder)
+void Player490Save(void* obj, void* out);       // the object at SPlayer+0x490 (placeholder)
+}
+
+#ifdef MODULE_SERVER
+#define APPEAR_INLINE inline
+#include "shared/SAccountPlayerAppear.inc"
+#else
+#define APPEAR_INLINE
+void HostSendAppear(u16 id, Vec2* pos, f32* facing, u16 kind, u32 look3, u8 b44, s8 b161, s8 b162,
+                    f32 f58, f32 f5C, s16 hp, s16 power, u8 level, u32 exp, u32 resist, void* state,
+                    void* look, u32 mask, void* letters, void* params, s8 b4A, u8 b40, u32 w5C0,
+                    s16 h5C4, u16 h24, u8 b160, s8 busy, s8 b49, u8 b5C6, s8 skill, u32 charge);
+#endif
+
+// Tells the clients about this player: its appearance (0x17C), its bag
+// (0x21F) and its state.
+void SAccountPlayer::SendAppear() {
+    u8 state[0x2E];
+    u16 ids[14];
+    u16 kinds[14];
+    u16 letters[8];
+    u8 flags[14];
+    Vec2 pos;
+    u32 look3;
+    u8 look[4];
+    s8 params[3];
+    f32 facing;
+    look3 = 0;
+    memcpy(&look3, &unk21, 3);
+    Player490Save(m490, state);
+    V154(look);
+    s8 busy = 0;
+    if (ActionId(this) == 3) {
+        busy = 1;
+    }
+    mParams.GetLetters(letters, params);
+    u32 resist = mResistFlags;
+    u32 exp = mExp;
+    u8 level = unk14;
+    s16 power = mPower;
+    s16 hp = mHp;
+    u16 kind = unk2;
+    *(u32*)&facing = *(u32*)&mFacing;
+    pos = mPos;
+    u16 id = mId;
+    int* charge = GetCharge();
+    HostSendAppear(id, &pos, &facing, kind, look3, m44, m161, m162, m58, m5C, hp, power, level, exp,
+                   resist, state, look, mParams.GetMask(), letters, params, unk4A, mState40, m5C0,
+                   m5C4, m24, m160, busy, mActive49, m5C6, mSkill20, *charge);
+    SBag* bag = (SBag*)m4C8;
+    if (bag) {
+        u8 n = bag->mCount;
+        if (n > 0) {
+            ItemArrayIter it = ItemArrayIter(bag->mItems, n, 0);
+            int i = 0;
+            for (; !it.IsEnd(); it.Next()) {
+                SItem* item = ItemArrayItem(&it);
+                ids[i] = item->mNetId;
+                kinds[i] = item->mId;
+                flags[i] = item->mState;
+                i++;
+            }
+            int money = GetMoney();
+            u16 me = mId;
+            u16 bagId = *(u16*)m4C8;
+            if (BeginHostMsg(0x21F)) {
+                HostWriteU16(me);
+                HostWriteU16(bagId);
+                HostWriteSize(money);
+                HostWriteU8(n);
+                HostWriteData(ids, n * 2);
+                HostWriteData(kinds, n * 2);
+                HostWriteData(flags, n);
+                EndHostMsg();
+            }
+        }
+    }
+    if (ActionId(this) == 2) {
+        int event = CreatureEventId(this);
+        u16 me = mId;
+        if (BeginHostMsg(0x265)) {
+            HostWriteU16(me);
+            HostWriteSize(event);
+            EndHostMsg();
+        }
+    }
+    if (WorldQuery1()) {
+        s8 team = mTeam4C;
+        u16 me = mId;
+        if (BeginHostMsg(0x1F4)) {
+            HostWriteU16(me);
+            HostWriteS8(team);
+            EndHostMsg();
+        }
+    }
+    PlayerSendState(this);
+}
+
+#ifndef MODULE_SERVER
+#include "shared/SAccountPlayerAppear.inc"
+#endif
 
 void SAccountPlayer::SendEscaped(int how) {
     HostSendEscaped(this);

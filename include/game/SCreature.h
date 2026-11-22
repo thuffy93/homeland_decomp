@@ -1025,7 +1025,8 @@ public:
     /* 0x03C */ s16 m3C;
     /* 0x03E */ u16 m3E;
     /* 0x040 */ u8 mState40; // 1: invulnerable? (placeholder)
-    /* 0x041 */ u8 unk41[7];
+    /* 0x041 */ u8 unk41[3];
+    /* 0x044 */ int m44; // sent as a byte with message 0x17C (placeholder)
     /* 0x048 */ u8 mFlags48; // 0x8: (placeholder; STechniqueFeatSubPlayerReturn)
     /* 0x049 */ s8 mActive49;
     /* 0x04A */ s8 unk4A;
@@ -1147,7 +1148,8 @@ public:
     // The layout below comes from the constructor (alone fn_2_A7E10), which
     // is the same in alone and the server. SCreature is 0x47C bytes; the
     // subclasses' fields start there.
-    /* 0x058 */ u8 unk58[0x60 - 0x58];
+    /* 0x058 */ f32 m58; // sent with message 0x17C (placeholder)
+    /* 0x05C */ f32 m5C;
     /* 0x060 */ AmeCreature mScriptObj; // the script instance (ScriptSelf)
     /* 0x0FC */ Vec2 mLastPos; // placeholder
     /* 0x104 */ Vec2 mMark; // SetMark/GetMark (placeholder)
@@ -1423,6 +1425,7 @@ public:
     void ReturnHome(int how, int b);    // fn_2_C01AC (placeholder)
     void SetHomePoint();                // fn_2_C02F8
     void Rejoin();                      // fn_2_C032C (StateClientLogin; placeholder)
+    void SendAppear();                  // fn_2_BE420: message 0x17C and the bag (placeholder)
     void SetPending(void* p);           // fn_2_C03D8
     void CallEscape();                  // fn_2_C03F0
     void Nop41C();                      // fn_2_C041C
