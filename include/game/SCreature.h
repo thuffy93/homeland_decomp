@@ -1453,6 +1453,7 @@ public:
     void Recv112(const struct MsgU16* msg);
     void Recv113(const void* msg);
     void Recv132(const struct MsgInt* msg);
+    void Recv116(const struct MsgRoute* msg);
     void Recv11B(const void* msg);
     void Recv119(const struct MsgU16* msg);
     void Recv11A(const struct MsgU16* msg);

@@ -712,7 +712,7 @@ direct calls (virtual calls not followed; "-" may just mean that).
 | 0x0113 | 2 | (none) | `Recv113__14SAccountPlayerFPCv` (SAccountPlayer.cpp) starts `StateSCreatureShowGift` | CMyPlayer_2 (from TmiSpiral) |  | - |
 | 0x0114 | 2 | (none) | `Recv114__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | CMyPlayer_2 (from AmiRingSingleCS) | yes | 0x0171, 0x0172, 0x021e, 0x023a, 0x023b, 0x023c |
 | 0x0115 | 2 | u16@0x2, s8@0x4 | `Recv115__14SAccountPlayerFPC8MsgEquip` (SAccountPlayer.cpp) starts `StateSAccountPlayerEquip` | CMyPlayer_2 (from MIRingPCPeculiarCommand, MenuDirSelect_Strategy) | yes | - |
-| 0x0116 | 2 | u16@0x2, f32@0x4, s8@0x8, f32@0xc, f32@0x10, angle@0x14 | `fn_4_3380C` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) | yes | 0x0172, 0x018a, 0x01d7, 0x01dc, 0x021c, 0x021d, 0x02c5, 0x02cb, 0x02cc, 0x02cd, 0x02ce |
+| 0x0116 | 2 | u16@0x2, f32@0x4, s8@0x8, f32@0xc, f32@0x10, angle@0x14 | `Recv116__14SAccountPlayerFPC8MsgRoute` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) | yes | 0x0172, 0x018a, 0x01d7, 0x01dc, 0x021c, 0x021d, 0x02c5, 0x02cb, 0x02cc, 0x02cd, 0x02ce |
 | 0x0117 | 2 | u16@0x2, s32@0x4, u8[*(s32*)(p + 0x4)]@0x8 | `Recv117__14SAccountPlayerFPC7MsgWord` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  | - |
 | 0x0118 | 2 | s32@0x4, s32@0x8, u8[*(s32*)(p + 0x8)]@0xc | `Recv118__14SAccountPlayerFPC9MsgTarget` (SAccountPlayer.cpp) | CMyPlayer_2 (from TmiSpiral) |  | - |
 | 0x0119 | 2 | u16@0x2 | `Recv119__14SAccountPlayerFPC6MsgU16` (SAccountPlayer.cpp) | AmiRingSingleCS | yes | 0x0268 |

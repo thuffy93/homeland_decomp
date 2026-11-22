@@ -1642,6 +1642,104 @@ int SAccountPlayer::FreeAllSlots() {
     return n;
 }
 
+// Message 0x116: the player steps on a route node (a warp, or an event).
+struct MsgRoute {
+    u8 unk0[2];
+    /* 0x02 */ u16 mNode;
+    /* 0x04 */ f32 mF4;
+    /* 0x08 */ s8 mUsed;
+    /* 0x0C */ f32 mX;
+    /* 0x10 */ f32 mY;
+    /* 0x14 */ f32 mAngle;
+};
+// Where a route node is and where it leads (placeholder names).
+struct RouteDest {
+    int mKind;
+    u16 mIndex;
+    s8 mUsed;
+    s8 mLinked;
+    u16 mMap;
+    u16 mPoint;
+};
+// A spot a player is put on (SPlayer.cpp; placeholder).
+struct PlayerSpot {
+    s16 mMap;
+    Vec2 mPos;
+    f32 mAngle;
+};
+int RouteNodeKind(CameraField* f, int id, u16* index); // SerLoader.cpp
+u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how); // SerLoader.cpp
+#ifdef MODULE_SERVER
+#define PlayerPutAt fn_4_2DA74
+#else
+#define PlayerPutAt fn_2_BC31C
+#endif
+extern "C" void PlayerPutAt(SPlayer* p, PlayerSpot* spot); // (SPlayer.cpp; placeholder)
+
+void SAccountPlayer::Recv116(const MsgRoute* msg) {
+    RouteDest d;
+    PlayerSpot spot;
+    int reason = -1;
+    u8 failed = 0;
+    if (mFlags48) {
+        return;
+    }
+    SZone* zone = mZone;
+    if (!zone) {
+        HANG();
+    }
+    CameraField* field = ((Camera*)zone)->GetField();
+    d.mKind = RouteNodeKind(field, msg->mNode, &d.mIndex);
+    d.mUsed = field->mNodes[msg->mNode].mKind != 0;
+    d.mLinked = RouteLink(field, msg->mNode, &d.mMap, &d.mPoint);
+    if (mHp > 0 && ActionId(this) != 2 && !V74()) {
+        if (d.mLinked) {
+            if (CanMoveParty(&reason)) {
+                WarpHere((s16)d.mMap, 0, 0, d.mPoint, msg->mF4);
+                return;
+            }
+            failed = 1;
+        } else {
+            if (msg->mUsed != d.mUsed) {
+                HostSendEscaped(this);
+#ifdef MODULE_SERVER
+                u16 id = mId;
+                s8 used = d.mUsed;
+#else
+                s8 used = d.mUsed;
+                u16 id = mId;
+#endif
+                if (BeginHostMsg(0x21C)) {
+                    HostWriteU16(id);
+                    HostWriteS8(used);
+                    EndHostMsg();
+                }
+            }
+            if (d.mUsed) {
+                spot.mPos.x = msg->mX;
+                spot.mPos.y = msg->mY;
+                spot.mAngle = msg->mAngle;
+                PlayerPutAt(this, &spot);
+            }
+            zone->GenEvent(this, msg->mNode, d.mUsed != 0);
+            return;
+        }
+    }
+    HostSendEscaped(this);
+    u16 id = mId;
+    if (BeginHostMsg(0x21D)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+    if (failed) {
+        int r = reason;
+        if (BeginHostMsg(0x172)) {
+            HostWriteSize(r);
+            EndHostMsg();
+        }
+    }
+}
+
 // Message 0x10D: sorts the player's bag.
 void SAccountPlayer::Recv10D(const void* msg) {
     SortItems((ItemList*)((u8*)GetBag() + 0x4C));
