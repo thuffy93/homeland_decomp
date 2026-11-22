@@ -23,11 +23,6 @@ public:
     void ReadU32(u32* v);
 };
 
-// A map's info (fn_4_96E40).
-struct GodMapInfo {
-    u8 unk0[0x12];
-    char mName[1];
-};
 
 // The announcer (slot 0x28: the seconds left).
 class GodAnnouncer {
@@ -59,7 +54,6 @@ u8 fn_4_132E8(void);
 void fn_80029D50(int screen);
 u8 fn_4_14688(void);
 void fn_4_6564C(int a, int b);
-GodMapInfo* fn_4_96E40(int map);
 void fn_8001878C(mpsStream* s, void* data, u32 size);
 void* fn_8001983C(void* objects, u16 id);
 void fn_8000586C(int a, int b);
@@ -242,7 +236,7 @@ void GodStateHandler::AddZone(SZone* zone) {
         int bit = 1 << (world & 7);
         if (!(*byte & bit)) {
             int m = z->mMap;
-            GodMapInfo* info = fn_4_96E40(map);
+            const GodAreaInfo* info = GodMapArea(map);
             if (m != 0x13 && m != 0xBF && info->mName[0] != 0) {
                 char text[0x64];
                 sprintf(text, lbl_4_rodata_2632C, info->mName);

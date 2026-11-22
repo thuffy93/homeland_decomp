@@ -71,8 +71,6 @@ void fn_80021EEC(int a, PlayerPad* pad);
 void fn_80029A78(int screen, int a, int b, int c, int d, int e);
 void fn_8001B56C(int value, char* out);
 GodZone* fn_4_57FA4(int zone);
-void fn_4_96DD0(int zone);
-s16 fn_4_96DF8(int map);
 u8 fn_4_99340(void);
 void fn_4_99B40(GodStateDetailView* s);
 void fn_4_99C88(GodStateDetailView* s);
@@ -105,7 +103,7 @@ void GodStateDetailView::Update(GodSystem* owner) {
     case 0:
         if (fn_80023CDC()) {
             fn_800232C8();
-            fn_4_96DD0(mZone);
+            GodMapValue(mZone);
             fn_80023694(OnMapLoaded);
             mPhase = 1;
         }
@@ -344,7 +342,7 @@ static void OnCancelDone(int a, int b, void* data) {
     GodStateHandler* sys = &gActingList;
     GodStateDetailView* self = (GodStateDetailView*)sys->mState;
     GodZone* zone = fn_4_57FA4(self->mZone);
-    if (zone != 0 && fn_4_96DF8(self->mZone) == 2) {
+    if (zone != 0 && GodMapKind(self->mZone) == 2) {
         GodStateDungeonView* s = new (sys) GodStateDungeonView;
         lbl_4_bss_5A158 = lbl_4_rodata_266A0[zone->mMap];
         sys->Change(s);
@@ -386,7 +384,7 @@ void GodStateDetailView::UpdateTexts() {
     int map = zone->mMap;
     int count = 0;
     int world = lbl_4_rodata_266A0[map];
-    if (fn_4_96DF8(map) != 2) {
+    if (GodMapKind(map) != 2) {
         for (int i = 0; i < 0x146; i++) {
             if (world == lbl_4_rodata_266A0[i]) {
                 GodZone* z = fn_4_57FA4(i);

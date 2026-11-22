@@ -2514,7 +2514,7 @@ config.libs += [
             Object(NonMatching, "server/unk_095154.cpp"),
             Object(NonMatching, "server/TState_GodSystem.cpp"),
             Object(NonMatching, "server/GodStateHandler.cpp"),
-            Object(NonMatching, "server/unk_096D84.cpp"),
+            Object(Matching, "server/unk_096D84.cpp"),
             Object(Matching, "server/GodPanel.cpp"),
             Object(NonMatching, "server/GodCreature.cpp"),
             Object(NonMatching, "server/GodAreaTile.cpp"),

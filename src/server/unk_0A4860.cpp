@@ -189,7 +189,6 @@ void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 int fn_8001B4AC(u32 value, s8* digits); // a number's digits (their count)
 void fn_4_95B54(ActingList* list);                 // draws the acting list
 void fn_4_95F24(ActingList* list, ScreenPos* pos); // the cursor's map position
-void fn_4_96D84(int map, s16* min, s16* max, ScreenPos* size); // a map's bounds and size
 void fn_4_9D6E8(void);
 void fn_4_A4860(void);
 void fn_4_A497C(void);
@@ -463,11 +462,13 @@ void GodShowCursor() {
     lbl_4_bss_6957C = 1;
 }
 
+void GodMapBounds(int map, ScreenPos* min, ScreenPos* max, ScreenPos* size); // unk_096D84
+
 // Shows the map of a zone.
 void GodShowMap(int map) {
     GodView* v = &lbl_4_bss_69588;
     ScreenPos size;
-    fn_4_96D84(map, &v->mMinX, &v->mMaxX, &size);
+    GodMapBounds(map, (ScreenPos*)&v->mMinX, (ScreenPos*)&v->mMaxX, &size);
     GodView* w = &lbl_4_bss_69588;
     f32 sx = size.x;
     f32 sy = size.y;

@@ -184,6 +184,12 @@ struct GodAreaInfo {
     /* 0x12 */ char mName[0x1E];
 };
 
+// The god view's map records (unk_096D84; placeholder names).
+void GodMapBounds(int map, ScreenPos* min, ScreenPos* max, ScreenPos* size);
+u32 GodMapValue(int map);            // 0xFFFFFFFF for no map
+s16 GodMapKind(int map);             // its area tile's marker kind (4: none)
+const GodAreaInfo* GodMapArea(int map);
+
 // An area's or a dungeon's mark on the world map (GodAreaTile.cpp).
 class GodAreaTile : public GodPanel {
 public:
