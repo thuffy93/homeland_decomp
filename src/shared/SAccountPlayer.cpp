@@ -197,7 +197,7 @@ struct FollowerIter {
             mIndex++;
         }
     }
-    SCreature* Get() { return mQueue->At(mIndex); }
+    SCreature* Get() { return mQueue->At(*(u32*)&mIndex); }
     FollowerQueue* mQueue;
     int mIndex;
 };
@@ -717,11 +717,15 @@ u8 IsNearCreature(SCreature* a, SCreature* b); // Creature_2.cpp
 // the partner and followers, and in a two-player game the linked players
 // with their followers (those not near the leader).
 void SAccountPlayer::CollectParty(PlayerParty* party) {
-    SCreature* head = mLeader ? mLeader : this;
+    SCreature* l = mLeader;
+    SCreature* head = l;
+    if (!l) {
+        head = this;
+    }
     party->Add(head);
     SAccountPlayer* leader = AsAccountPlayer(head);
     if (!leader) {
-        if (head->mType != 0x8014 || ((SPlayer*)head)->mLeader) {
+        if (((SPlayer*)head)->mType != 0x8014 || ((SPlayer*)head)->mLeader) {
             HANG();
         }
         return;
@@ -1834,16 +1838,16 @@ void SAccountPlayer::Recv11B(const void* msg) {
         PlayerParty party;
         PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
         for (; it.mIndex < it.mEnd; it.Next()) {
-            SCreature* c = (SCreature*)it.Get();
-            if (c != this) {
-                party.Add(c);
+            if (this != (SCreature*)it.Get()) {
+                party.Add((SCreature*)it.Get());
             }
         }
         s->WriteU32(party.Count());
-        for (PartyIter i(&party); i.Valid(); i.Next()) {
+        PlayerParty* pp = &party;
+        for (PartyIter i(pp); i.Valid(); i.Next()) {
             s->WriteS16((*i.mCur)->mId);
         }
-        for (PartyIter i(&party); i.Valid(); i.Next()) {
+        for (PartyIter i(pp); i.Valid(); i.Next()) {
             s->WriteData((void*)(*i.mCur)->GetName(), 0xD);
         }
     }
