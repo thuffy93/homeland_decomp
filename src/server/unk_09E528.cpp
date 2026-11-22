@@ -128,7 +128,6 @@ char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
 void* memcpy(void* dst, const void* src, u32 n);
 void fn_4_99890(GodState* s, const char* text);
-void fn_4_A2738(void* menu, MenuStack* stack, const char* text);
 void fn_4_2BFD8(SCreature* c);
 int fn_8001AB0C(Random* r, int range);
 void fn_4_7B418(SCreature* c, int id, TechniqueMsg* msg);
@@ -378,14 +377,14 @@ int AskMiracle(u32 i, MenuStack* stack) {
     return 6;
 }
 
-void CancelMiracle() {
+void CancelMiracle(Menu* menu) {
     ((GodState*)gActingList.mState)->m14 = 0;
 }
 
 int CastMiracle();
 
 // The target is chosen: the miracle is cast.
-int ConfirmMiracle() {
+int ConfirmMiracle(Menu* menu) {
     int r = CastMiracle();
     if (r == 1) {
         PayMiracle();
@@ -512,11 +511,17 @@ int CastMiracle() {
     }
 }
 
+// The target menu (MenuGodTargetSelectStrategy.cpp, built on RelMenu.h,
+// which this unit can't include; only its constructor is needed here).
+class MenuGodTargetSelect {
+public:
+    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    MenuGodTargetSelect(MenuStack* stack, const char* text);
+    u8 unk0[0x1C];
+};
+
 void AskTarget(MenuStack* stack, const char* text) {
-    void* mem = fn_80013694(0x1C);
-    if (mem != 0) {
-        fn_4_A2738(mem, *(MenuStack**)((u8*)stack + 4), text);
-    }
+    new MenuGodTargetSelect(*(MenuStack**)((u8*)stack + 4), text);
 }
 
 int OnYesNo(void* user, int choice, MenuRingYesNo* menu);

@@ -46,6 +46,12 @@ public:
     MenuFrame(const MenuPoint& pos, const MenuPoint& size, Menu* menu, MenuStrategy* strategy, u16 fontSize) {
         Init(pos, size, menu, strategy, fontSize);
     }
+    // The same, with or without the opening animation.
+    MenuFrame(const MenuPoint& pos, const MenuPoint& size, Menu* menu, MenuStrategy* strategy, u16 fontSize,
+              u8 animate) {
+        Init(pos, size, menu, strategy, fontSize);
+        mAnimate = animate;
+    }
     // Sets up the window at pos, size big, items fontSize pixels high.
     void Init(const MenuPoint& pos, const MenuPoint& size, Menu* menu, MenuStrategy* strategy, u16 fontSize);
     virtual ~MenuFrame();

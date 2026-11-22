@@ -19,4 +19,5 @@ public:
     /* 0x120 */ SCreature* mCreature;
 };
 
+
 #endif
