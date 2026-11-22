@@ -1,8 +1,6 @@
 // The god's message log (server): a 500-line ChargeSheet read from the
 // newest line back, and adding a line to a sheet with the play time (and
 // a sound). Names are placeholders.
-// NONMATCHING: AddSheetLine: the original passes r5-r7 to the sound call
-// without setting them (ours keeps the unset locals in r31).
 #include "types.h"
 #include "game/common.h"
 #include "game/SCreature.h"
@@ -26,17 +24,9 @@ public:
     /* 0x0008 */ char mEntries[500][0x3B];
 };
 
-// Plays a menu sound (the middle arguments are left unset).
-static inline void PlaySound(int id, int volume) {
-    int b;
-    int c;
-    int d;
-    fn_80029A78(id, volume, b, c, d, 0);
-}
-
 void AddSheetLine(ChargeSheet* sheet, u16 len, const char* text) {
     fn_80017004(sheet, len, text, &lbl_4_bss_2F20);
-    PlaySound(13, 100);
+    fn_80029A78(13, 100, 0x40, 0, 0, 0);
 }
 
 const char* GodChargeSheet::GetLine(int i) {

@@ -1,0 +1,80 @@
+// The god view's creature name frame (server): the name tinted by the
+// creature's condition, with an icon when it is a player. Names are
+// placeholders.
+// NONMATCHING: Draw (86%): the original copies only the yellow tint to the
+// stack and reads the other two straight from their templates.
+#include "types.h"
+static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010}; // its first word is the icon's tint
+static const u32 sRodataHead[2] = {0, 0};
+static const u32 sRodataHead6[2] = {6, 0};
+#include "game/common.h"
+#include "game/SCreature.h"
+#include "game/GodFrames.h"
+
+struct TexRect {
+    f32 u0, v0, u1, v1;
+};
+extern TextColor lbl_804D5C8C;       // normal text
+extern const TexRect lbl_800F47E8;   // the player icons
+extern const TexRect lbl_800F47F8;
+extern "C" {
+void fn_8002FF78(void);
+void fn_8000AF08(int a, TextColor color, int style, const int* rect);
+void fn_8002F108(void);
+void fn_8002FAA4(int n, int texture, TextColor color);
+void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
+void fn_8002FC38(void);
+}
+int ConditionKind(SCreature* c);
+
+FrameGodNameText::FrameGodNameText(s16 x, s16 y, const char* text) : FrameText(x, y, text) {
+    mCreature = 0;
+}
+
+void FrameGodNameText::Widen() {
+    if (mCreature != 0 && (mCreature->mType & 0x10)) {
+        mX -= 0xC;
+        mRight += 0xC;
+    }
+}
+
+void FrameGodNameText::Draw() {
+    // The name's tint by condition (placeholders).
+    const TextColor grey = {0xB4, 0xB4, 0xB4, 0x5A};
+    TextColor yellow = {0xB4, 0xB4, 0x6E, 0x5A};
+    const TextColor red = {0xB4, 0x5A, 0x5A, 0x5A};
+    if (mCreature == 0) {
+        FrameText::Draw();
+        return;
+    }
+    fn_8002FF78();
+    TextColor color;
+    switch (ConditionKind(mCreature)) {
+    case 0:
+        color = grey;
+        break;
+    case 1:
+        color = yellow;
+        break;
+    case 2:
+        color = red;
+        break;
+    }
+    fn_8000AF08(0, color, 0, &mX);
+    DrawText(8, 8, mText, lbl_804D5C8C, 0x14);
+    SCreature* c = mCreature;
+    if (!(c->mType & 0x10)) {
+        c = 0;
+    }
+    if (c != 0) {
+        fn_8002F108();
+        TextColor tint;
+        *(u32*)&tint = sRodataMask[0];
+        fn_8002FAA4(1, 3, tint);
+        const TexRect* uv = ((SAccountPlayer*)c)->m4EC != 0 ? &lbl_800F47E8 : &lbl_800F47F8;
+        fn_8002FC3C(uv, mRight - 0x20, mY + 4, mRight - 8, mY + 0x1C, 0);
+        fn_8002FC38();
+    }
+}
+
+FrameGodNameText::~FrameGodNameText() {}
