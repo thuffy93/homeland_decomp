@@ -1658,21 +1658,7 @@ public:
     /* 0x10 */ MenuRingYesNoCallback mCallback; // the rest of Menu.h's MenuRingYesNo (0x14 bytes)
 };
 
-class MenuMoney;
-struct MoneySpec {
-    /* 0x0 */ u16 unk0;
-    /* 0x2 */ u16 unk2;
-    /* 0x4 */ int (*mOnOk)(MenuMoney* menu, CMyPlayer* p);
-    /* 0x8 */ int (*mOnCancel)();
-};
-class MenuMoney : public Menu {
-public:
-    MenuMoney(const MenuPoint& pos, void* user, void* stack, MoneySpec* spec, int a, int money);
-
-    /* 0x10 */ u8 unk10[0x10];
-    /* 0x20 */ int mAmount;
-    /* 0x24 */ u8 unk24[0x1C];
-};
+#include "game/MenuMoney.h"
 
 // A menu's callback pair (placeholder names).
 struct MenuCallbacks {
@@ -1948,7 +1934,7 @@ public:
 extern "C" int fn_3_2F2C0(MenuMoney* menu, CMyPlayer* p) {
     int amount = 0;
     if (menu) {
-        amount = menu->mAmount;
+        amount = menu->mStrategy.mInput.mValue;
     }
     CItem* item = fn_3_2E72C(p);
     if (!item) {
@@ -1976,7 +1962,7 @@ extern "C" int fn_3_2F2C0(MenuMoney* menu, CMyPlayer* p) {
 extern "C" int fn_3_2F3F8(MenuMoney* menu, CMyPlayer* p) {
     int amount = 0;
     if (menu) {
-        amount = menu->mAmount;
+        amount = menu->mStrategy.mInput.mValue;
     }
     CItem* item = fn_3_2E72C(p);
     if (!item) {
@@ -2193,7 +2179,7 @@ extern "C" int fn_3_2FAFC(CMyPlayer* p, int choice) {
 }
 
 extern "C" int fn_3_2FB88(MenuMoney* menu, CMyPlayer* p) {
-    int amount = menu->mAmount;
+    int amount = menu->mStrategy.mInput.mValue;
     u16 id = p->mId;
     SendShopReply(id, amount);
     return 1;
@@ -2224,7 +2210,7 @@ extern "C" int fn_3_2FC40(CMyPlayer* p, int choice) {
 }
 
 extern "C" int fn_3_2FCCC(MenuMoney* menu, CMyPlayer* p) {
-    int amount = menu->mAmount;
+    int amount = menu->mStrategy.mInput.mValue;
     u16 id = p->mId;
     SendShopReply(id, amount);
     return 1;
