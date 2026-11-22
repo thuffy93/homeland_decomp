@@ -201,7 +201,7 @@ public:
     virtual void Draw();
     virtual void GetPos(ScreenPos* out);
 
-    s16 GetZone();
+    int GetZone(); // the callers take an int
 
     /* 0x08 */ const GodAreaInfo* mInfo;
     /* 0x0C */ s16 mTile;

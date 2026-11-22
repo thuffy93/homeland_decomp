@@ -103,7 +103,7 @@ void GodAreaTile::Draw() {
     mBlink = 0;
 }
 
-s16 GodAreaTile::GetZone() {
+int GodAreaTile::GetZone() {
     return mInfo->mZone;
 }
 

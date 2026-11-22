@@ -130,70 +130,14 @@ public:
     u8 unk0[0x10];
 };
 
-static inline const char* Label2630C() { return lbl_4_rodata_2630C[0]; }
-static inline const char* Label26310() { return lbl_4_rodata_26310[0]; }
-static inline const char* Label26300() { return lbl_4_rodata_26300[0]; }
-static inline const char* Label26304() { return lbl_4_rodata_26304[0]; }
-static inline const char* Label26308() { return lbl_4_rodata_26308[0]; }
 static inline const char* Label26318() { return lbl_4_rodata_26318[0]; }
 static inline const char* Label26324() { return lbl_4_rodata_26324[0]; }
-static inline const char* LabelD96C0() { return lbl_804D96C0[0]; }
 static inline const char* LabelD96A4() { return lbl_804D96A4[0]; }
 static inline GodAnnouncer* Announcer() { return lbl_4_bss_55854; }
 
 static inline GodState* Screen(void* user) { return (GodState*)user; }
 
-// Down: into the picked zone's detail view.
-class GodCmiRingDown : public MenuItemRing {
-public:
-    GodCmiRingDown();
-    virtual const char* GetLabel(void* user) { return Label26304(); }
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-
-// Up: back to the screen before.
-class GodCmiRingUp : public MenuItemRing {
-public:
-    GodCmiRingUp();
-    virtual const char* GetLabel(void* user) { return Label26308(); }
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-
-// The charge sheet.
-class GodCmiRingChargeSheet : public MenuItemRing {
-public:
-    GodCmiRingChargeSheet();
-    virtual const char* GetLabel(void* user) { return LabelD96C0(); }
-    virtual int Run(void* user, Menu* menu);
-};
-
-// The god techniques (a spiral of GtmiSpiral items).
-class GodCmiRingGodTechnique : public MenuItemRing {
-public:
-    GodCmiRingGodTechnique();
-    virtual const char* GetLabel(void* user) { return Label26300(); }
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-
-// Talk to everyone.
-class GodCmiRingTalk : public MenuItemRing {
-public:
-    GodCmiRingTalk();
-    virtual const char* GetLabel(void* user) { return Label26310(); }
-    virtual int Run(void* user, Menu* menu);
-};
-
-// Chase (follow a creature).
-class GodCmiRingChase : public MenuItemRing {
-public:
-    GodCmiRingChase();
-    virtual const char* GetLabel(void* user) { return Label2630C(); }
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
+#include "game/GodRingItems.h"
 
 // An entry of a spiral menu (main.dol; see CMyPlayer_2.cpp; its default
 // methods are MenuFrameSpiral's).
