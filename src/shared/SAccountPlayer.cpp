@@ -1396,6 +1396,39 @@ void SAccountPlayer::EndBusy() {
     }
 }
 
+const char* ScriptValueString(const ScriptValue* v, void* image);
+
+// Sets the home to the devil scenario's home point (placeholder).
+void SAccountPlayer::SetDevilHome() {
+    if (!mZone) {
+        HANG();
+    }
+    AmeThreadArray* threads = &mZone->mThreads;
+    ScriptClass* cls = (ScriptClass*)FindScriptClass(&gScriptClasses, "ScenarioDevil");
+    ScriptValue zone = threads->CallMethod(cls, "getDevilHomePointZone", 0);
+    ScriptValue gen = threads->CallMethod(cls, "getDevilHomePointGen", 0);
+    ScriptValue name = threads->CallMethod(cls, "getDevilHomePointName", 0);
+    SetHome(zone.ToInt(), gen.ToInt(), ScriptValueString(&name, *(void**)cls), 0);
+}
+
+// Frees the jump slots between this player and every other living one;
+// how many of this player's were freed.
+int SAccountPlayer::FreeAllSlots() {
+    SAccountPlayer* p;
+    int n = 0;
+    PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        p = (SAccountPlayer*)it.Get();
+        if (!IsUndead__9CCreatureFv(p)) {
+            if (FreeSlotOf(p, 0)) {
+                n++;
+            }
+            p->FreeSlotOf(this, 0);
+        }
+    }
+    return n;
+}
+
 // Message 0x10D: sorts the player's bag.
 void SAccountPlayer::Recv10D(const void* msg) {
     SortItems((ItemList*)((u8*)GetBag() + 0x4C));

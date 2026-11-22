@@ -1429,6 +1429,8 @@ public:
     void InitAccount();                 // fn_2_C0588: a new player's first zone (placeholder)
     u8 CanLeave();                      // server fn_4_323BC (placeholder)
     void LeaveWorld();                  // fn_2_C0668 (placeholder)
+    void SetDevilHome();                // fn_2_C16A4 (placeholder)
+    int FreeAllSlots();                 // fn_2_C17A4 (placeholder)
     void SetLeft();                     // fn_2_C065C
     void DropCallbacks();               // fn_2_C0834
     void Target(u16 id, const u8* data); // fn_2_C08B4 (placeholder)
