@@ -584,8 +584,8 @@ u8 CanMoveParty__14SAccountPlayerFPi(void*, u32*);
 #define SBC_BFB4C CanMoveParty__14SAccountPlayerFPi
 int SetHome__14SAccountPlayerFiUsPCcUc(int, int, u16, int, int);
 #define SBC_C0148 SetHome__14SAccountPlayerFiUsPCcUc
-void fn_4_3247C(void*);
-#define SBC_C0668 fn_4_3247C
+void LeaveWorld__14SAccountPlayerFv(void*);
+#define SBC_C0668 LeaveWorld__14SAccountPlayerFv
 int JumpOutNow__FP9SCreaturei(int, int);
 #define SBC_C09BC JumpOutNow__FP9SCreaturei
 int AddCallback__14SAccountPlayerFP9ScriptObjPFPv_v(int, int, int);
@@ -3725,8 +3725,8 @@ u8 CanMoveParty__14SAccountPlayerFPi(void*, u32*);
 #define SBC_BFB4C CanMoveParty__14SAccountPlayerFPi
 int SetHome__14SAccountPlayerFiUsPCcUc(int, int, u16, int, int);
 #define SBC_C0148 SetHome__14SAccountPlayerFiUsPCcUc
-void fn_2_C0668(void*);
-#define SBC_C0668 fn_2_C0668
+void LeaveWorld__14SAccountPlayerFv(void*);
+#define SBC_C0668 LeaveWorld__14SAccountPlayerFv
 int JumpOutNow__FP9SCreaturei(int, int);
 #define SBC_C09BC JumpOutNow__FP9SCreaturei
 int AddCallback__14SAccountPlayerFP9ScriptObjPFPv_v(int, int, int);

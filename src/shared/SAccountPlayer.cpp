@@ -1002,6 +1002,47 @@ void SAccountPlayer::SetLeft() {
     m65D = 1;
 }
 
+#ifdef MODULE_SERVER
+extern s8 gItemNotice; // SItemManager.cpp
+int BagCall110B48(SBag* bag, int a);
+int HostSay(const char* text, bool a, int b); // alone 0xA07F0 (placeholder)
+extern "C" void Forward1__15GodStateHandlerFv(GodStateHandler* h, SCreature* c);
+
+// Whether the player can leave the world now (server; placeholder).
+u8 SAccountPlayer::CanLeave() {
+    if (!m65D) {
+        return 0;
+    }
+    if (mFlags48 || (mZone && ((int*)&mZone->mTask)[1]) || ActionId(this) == 2) {
+        return 0;
+    }
+    if (gWorldId != -1 && mZone->mMap != 0x102) {
+        return 0;
+    }
+    return 1;
+}
+#endif
+
+// The player leaves the world: frees its jump slots everywhere.
+void SAccountPlayer::LeaveWorld() {
+    if (mZone) {
+        HANG();
+    }
+    PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        ((SAccountPlayer*)it.Get())->FreeSlotOf(this, 0);
+    }
+#ifdef MODULE_SERVER
+    gItemNotice = 1;
+    BagCall110B48(GetBag(), 0);
+    gItemNotice = 0;
+    char buf[0x100];
+    sprintf(buf, "%s\x82\xB3\x82\xF1\x82\xAA \x82\xB9\x82\xA9\x82\xA2\x82\xA9\x82\xE7 \x82\xBD\x82\xA2\x82\xB6\x82\xE5\x82\xA4\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", GetName()); // "%s left the world."
+    HostSay(buf, 1, 0);
+    Forward1__15GodStateHandlerFv(&gActingList, this);
+#endif
+}
+
 // Moves the player next to other (or to its entry point) if it stands
 // where it cannot.
 void SAccountPlayer::PlaceNear(SCreature* other) {

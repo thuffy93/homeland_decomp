@@ -1427,6 +1427,8 @@ public:
     void ClearPending();                // fn_2_C0420
     void Arrive();                      // fn_2_C0460 (placeholder)
     void InitAccount();                 // fn_2_C0588: a new player's first zone (placeholder)
+    u8 CanLeave();                      // server fn_4_323BC (placeholder)
+    void LeaveWorld();                  // fn_2_C0668 (placeholder)
     void SetLeft();                     // fn_2_C065C
     void DropCallbacks();               // fn_2_C0834
     void Target(u16 id, const u8* data); // fn_2_C08B4 (placeholder)
@@ -1506,7 +1508,7 @@ public:
     /* 0x634 */ int m634;
     /* 0x638 */ u16 mSlots[ACCOUNT_SLOTS]; // 0xFFFF: free (placeholder)
     /* 0x65C / 0x67E */ s8 m65C; // set: arrive on entering a zone
-    /* 0x65D / 0x67F */ u8 m65D;
+    /* 0x65D / 0x67F */ s8 m65D;
     /* 0x65E / 0x680 */ s16 mBusy; // >= 0: busy (placeholder)
     /* 0x660 / 0x682 */ u16 m660;
     /* 0x664 / 0x684 */ AccountCallback mCallbacks[3];
