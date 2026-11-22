@@ -873,7 +873,7 @@ extern "C" void fn_3_35C84(CControllablePlayer* player, const MsgTechnique* msg)
     }
     if (local) {
         u8 id = msg->mId;
-        u8 ok;
+        bool ok;
         if (msg->mForget) {
             ok = player->mTechs.Remove(1, &id);
         } else {
