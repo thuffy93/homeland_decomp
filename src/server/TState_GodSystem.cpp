@@ -56,16 +56,7 @@ void fn_4_6564C(int a, int b);
 void fn_8001878C(mpsStream* s, void* data, u32 size);
 void* fn_8001983C(void* objects, u16 id);
 void fn_8000586C(int a, int b);
-void fn_4_99830(GodState* s);
 void fn_4_99890(GodState* s, const char* text); // shows a message
-void fn_4_99498(GodState* s, SCreature* player);
-void fn_4_994E4(GodState* s, SCreature* player);
-void fn_4_99530(GodState* s);
-void fn_4_99564(GodState* s);
-void fn_4_99598(GodState* s);
-void fn_4_995CC(GodState* s);
-void fn_4_99600(GodState* s);
-void fn_4_99634(GodState* s);
 void fn_4_956A4(GodStateHandler* h);
 void fn_4_95890(void);
 void fn_4_96490(GodStateHandler* h, mpsStream* s);
@@ -274,49 +265,49 @@ void GodStateHandler::RemoveZone(SZone* zone) {
 
 void GodStateHandler::Forward0(SCreature* player) {
     if (mState != 0) {
-        fn_4_99498((GodState*)mState, player);
+        ((GodState*)mState)->OnPlayerJoined(player);
     }
 }
 
 void GodStateHandler::Forward1(SCreature* player) {
     if (mState != 0) {
-        fn_4_994E4((GodState*)mState, player);
+        ((GodState*)mState)->OnPlayerLeft(player);
     }
 }
 
 void GodStateHandler::Forward2() {
     if (mState != 0) {
-        fn_4_99530((GodState*)mState);
+        ((GodState*)mState)->MenusOn2();
     }
 }
 
 void GodStateHandler::Forward3() {
     if (mState != 0) {
-        fn_4_99564((GodState*)mState);
+        ((GodState*)mState)->MenusOff3();
     }
 }
 
 void GodStateHandler::Forward4() {
     if (mState != 0) {
-        fn_4_99598((GodState*)mState);
+        ((GodState*)mState)->MenusOn4();
     }
 }
 
 void GodStateHandler::Forward5() {
     if (mState != 0) {
-        fn_4_995CC((GodState*)mState);
+        ((GodState*)mState)->MenusOff5();
     }
 }
 
 void GodStateHandler::Forward6() {
     if (mState != 0) {
-        fn_4_99600((GodState*)mState);
+        ((GodState*)mState)->MenusOn6();
     }
 }
 
 void GodStateHandler::Forward7() {
     if (mState != 0) {
-        fn_4_99634((GodState*)mState);
+        ((GodState*)mState)->MenusOff7();
     }
 }
 
@@ -436,7 +427,7 @@ void GodStateHandler::AutoSave() {
         mAutoSave--;
     }
     if (mAutoSave == 0 && fn_4_132E8()) {
-        fn_4_99830((GodState*)mState);
+        ((GodState*)mState)->CloseMenus();
         StartSave(OnAutoSaved);
         mAutoSave = 0x4650;
     }

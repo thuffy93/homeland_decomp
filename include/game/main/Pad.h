@@ -9,7 +9,8 @@
 struct PadStatus {
     /* 0x00 */ u8 unk0[2];
     /* 0x02 */ s8 mStickX;
-    /* 0x03 */ u8 unk3[9];
+    /* 0x03 */ s8 mStickY;
+    /* 0x04 */ u8 unk4[8];
     /* 0x0C */ u32 mPressed; // went down this frame
     /* 0x10 */ u32 mButtons; // held
     /* 0x14 */ u32 mRepeat;  // auto-repeating

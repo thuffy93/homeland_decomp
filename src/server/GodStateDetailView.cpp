@@ -71,9 +71,6 @@ void fn_80021EEC(int a, PlayerPad* pad);
 void fn_80029A78(int screen, int a, int b, int c, int d, int e);
 void fn_8001B56C(int value, char* out);
 GodZone* fn_4_57FA4(int zone);
-u8 fn_4_99340(void);
-void fn_4_99B40(GodStateDetailView* s);
-void fn_4_99C88(GodStateDetailView* s);
 int fn_4_E6C7C(GodZone* zone); // its player count
 }
 extern "C" char* strcpy(char* dst, const char* src);
@@ -174,7 +171,7 @@ static const u8 sFrameHidden[1] = {0x20};
 
 // A frame of the screen.
 void GodStateDetailView::Frame1(GodSystem* owner) {
-    if (fn_4_99340()) {
+    if (TickFade()) {
         return;
     }
     GodZone* zone = fn_4_57FA4(mZone);
@@ -199,7 +196,7 @@ void GodStateDetailView::Frame1(GodSystem* owner) {
         }
     }
     if (fn_80015A68(*(int*)((u8*)owner + 0x1BC)) == 0 && !mFollowing && zone->mMap != 0x104) {
-        fn_4_99C88(this);
+        HandleShortcuts();
     }
     UpdatePanels();
     EffectTick();
@@ -222,7 +219,7 @@ static inline s8 PadX(PlayerPad* pad) {
 }
 
 static inline s8 PadY(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? (s8)lbl_8030A138[pad->mPort].unk3[0] : 0;
+    return fn_80022DE0(pad) ? (s8)lbl_8030A138[pad->mPort].mStickY : 0;
 }
 
 static inline u8 PadButton(PlayerPad* pad, int bit) {
@@ -300,7 +297,7 @@ u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
         fn_80021EEC(1, pad);
         if (PadButton(pad, 8)) {
             if (Zone()->mMap != 0x104) {
-                fn_4_99B40(this);
+                OpenCommandMenu();
             }
         } else if (PadButton(pad, 10)) {
             PickNext(1);

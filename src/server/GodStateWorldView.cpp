@@ -38,7 +38,7 @@ void GodStateWorldView::Enter(GodSystem* owner) {
     GodState::Enter(owner);
     GodPanelsInit();
     GodLinesInit();
-    m18 = 0;
+    mPicked = 0;
     for (int i = 0; i < GOD_FLAG_MAX; i++) {
         if (IsGodFlag(i)) {
             GodAreaTile* tile = ShowMapTile(i);

@@ -35,7 +35,7 @@ static InitScreenPos sCursor(320, 240);
 
 void GodStateDungeonView::Enter(GodSystem* owner) {
     GodState::Enter(owner);
-    m18 = 0;
+    mPicked = 0;
     GodLinesInit();
     GodPanelsInit();
     int map = lbl_4_bss_5A158;

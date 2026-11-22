@@ -68,7 +68,7 @@ GodCreature* ShowCreature(SCreature* c) {
     return p;
 }
 
-void GodPanels97FC4() {}
+void GodPanels97FC4(SZone* zone) {}
 
 GodAreaTile* FindTile(int tile) {
     if (tile == 0x4D) {

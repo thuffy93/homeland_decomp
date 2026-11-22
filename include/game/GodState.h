@@ -117,14 +117,37 @@ public:
     void Tick(); // fn_4_98EB8
     // Fades the screen out, then calls done (fn_4_992F8).
     void FadeOut(void (*done)(int a, int b, void* data));
+    u8 TickFade();                 // while fading
+    void OnPlayerJoined(class SCreature* player);
+    void OnPlayerLeft(class SCreature* player);
+    void MenusOn2();
+    void MenusOff3();
+    void MenusOn4();
+    void MenusOff5();
+    void MenusOn6();
+    void MenusOff7();
+    int GameMenuMode();            // 0: none, 1-3: MenuGodGame's mode
+    int MenuKind();                // 0: none, 1: the god menu, 2: the start countdown
+    void OpenMenuIfIdle(GodSystem* owner);
+    void OpenMenu();
+    void CloseMenus();
+    void ShowHint(const char* text);
+    void HideHint();
+    void OpenCommandMenu();
+    void OnCommandMenuClosed();
+    void HandleShortcuts();
+    void OpenCountdownMenu();
 
-    /* 0x04 */ Frame* mFrame;
-    /* 0x08 */ u8 unk8[0x14 - 8];
-    /* 0x14 */ s16 m14;
+    /* 0x04 */ Frame* mFrame;   // the picked thing's name (FrameGodNameText)
+    /* 0x08 */ class FrameText* mMessage;
+    /* 0x0C */ class FrameText* mHint;
+    /* 0x10 */ Frame* mPanel;
+    /* 0x14 */ s16 m14;         // frames the message stays
     /* 0x16 */ u8 unk16[0x18 - 0x16];
-    /* 0x18 */ int m18;
-    /* 0x1C */ u8 mNext; // what Cancel leads to
-    /* 0x1D */ u8 unk1D[0x28 - 0x1D];
+    /* 0x18 */ class GodPanel* mPicked;
+    /* 0x1C */ s8 mNext;        // the fade's frames left (placeholder name)
+    /* 0x20 */ void (*mFadeDone)(int a, int b, void* data);
+    /* 0x24 */ s8 mMenusOn;
 };
 
 // The world map (GodStateWorldView.cpp).
@@ -246,6 +269,7 @@ GodAreaTile* FindMapTile(int map);
 GodCreature* FindCreaturePanel(u16 id);
 GodPanel* PanelAt(const ScreenPos* at);
 void UpdatePanels();
+void GodPanels97FC4(class SZone* zone); // a zone came up (nothing)
 void DrawPanels();
 void AddLines(GodAreaTile* tile);  // to its linked tiles
 void RemoveLines(GodAreaTile* tile);

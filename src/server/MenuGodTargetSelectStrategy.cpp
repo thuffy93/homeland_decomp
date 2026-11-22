@@ -37,9 +37,6 @@ extern "C" {
 void fn_80015CE0(MenuStack* stack);
 void fn_80015D04(MenuStack* stack);
 void fn_80021EEC(int a, PlayerPad* pad);
-void fn_4_99910(GodState* s, const char* text); // shows the hint (MenuRing)
-void fn_4_99990(GodState* s);                   // hides it
-void fn_4_999C0(MenuPoint* out, GodState* s);   // the god menu's place (MenuRing)
 Menu* fn_80015AAC(MenuStack* stack, Menu* menu, s16 offset); // a menu below this one on the stack
 }
 // The god menu (main.dol's MenuRing; only this here).
@@ -47,6 +44,7 @@ class MenuRing : public Menu {
 public:
     void SetCenter(const MenuPoint& center);
 };
+MenuPoint RingCenter(GodState* s); // MenuRing.cpp
 void CancelMiracle(Menu* menu);  // unk_09E528
 int ConfirmMiracle(Menu* menu);
 
@@ -59,7 +57,7 @@ MenuGodTargetSelect::MenuGodTargetSelect(MenuStack* stack, const char* text) : M
         HANG();
     }
     ((GodStateDetailView*)gActingList.mState)->mFollowing = 1;
-    fn_4_99910((GodState*)gActingList.mState, text);
+    ((GodState*)gActingList.mState)->ShowHint(text);
     sShowBalloons = 0;
 }
 
@@ -69,7 +67,7 @@ MenuGodTargetSelect::~MenuGodTargetSelect() {
     GodStateHandler* h = &gActingList;
     if (h != 0 && h->mState != 0 && ((GodState*)h->mState)->GetId() == 3) {
         ((GodStateDetailView*)gActingList.mState)->mFollowing = 0;
-        fn_4_99990((GodState*)gActingList.mState);
+        ((GodState*)gActingList.mState)->HideHint();
     }
 }
 
@@ -86,9 +84,7 @@ int MenuGodTargetSelectStrategy::Input(int sel, PlayerPad* pad) {
         fn_80029D18(3);
         MenuRing* ring = (MenuRing*)fn_80015AAC(mMenu->mStack, mMenu, -2);
         if (ring != 0 && gActingList.mState != 0) {
-            MenuPoint center;
-            fn_4_999C0(&center, (GodState*)gActingList.mState);
-            ring->SetCenter(center);
+            ring->SetCenter(RingCenter((GodState*)gActingList.mState));
         }
         CancelMiracle(mMenu);
         return 1;

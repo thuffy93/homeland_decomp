@@ -167,7 +167,7 @@ int sMiracle;                    // the one being cast
 static FrameText* sWhisperFrame; // the text being typed
 static u8 sWhisperData[0x46];
 static u16 sWhisperTo;
-static s8 sCooldown;
+s8 sCooldown; // (the god screens tick it down)
 static char sQuestion[0x68];
 
 int MiracleCount() {
