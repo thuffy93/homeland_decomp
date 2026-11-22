@@ -867,6 +867,71 @@ void SAccountPlayer::SetHome(int map, u16 point, const char* name, u8 check) {
     }
 }
 
+#ifdef MODULE_SERVER
+#define SetWarpFlag fn_4_13234
+#else
+#define SetWarpFlag fn_2_A01CC
+#endif
+extern "C" {
+void SetWarpFlag(int on); // (placeholder)
+#ifdef MODULE_SERVER
+extern const char* const lbl_4_rodata_263A4[]; // the rate-up text (placeholder)
+int fn_4_14A4(char* buf, int size, const char* fmt, ...); // (placeholder)
+#endif
+}
+#ifdef MODULE_SERVER
+static inline const char* RateUpText() { return lbl_4_rodata_263A4[0]; }
+#endif
+
+// Sends the player home (how 2: it fell, losing half its money; in a
+// two-player game its rate rises; placeholder names).
+void SAccountPlayer::ReturnHome(int how, int b) {
+#ifdef MODULE_SERVER
+    u8 n;
+    u16 id;
+#else
+    u16 id;
+    u8 n;
+#endif
+    if (how == 2) {
+        Halt(1, 0);
+        SetMoney(GetMoney() / 2, 1);
+        if (lbl_804D6DA4 != 0 && m4EC && !IsUndead__9CCreatureFv(this)) {
+            s16 rate = m5C4;
+            if (rate < 50) {
+                SetScore(m5C0, rate + 5);
+            }
+#ifdef MODULE_SERVER
+            if (rate != m5C4) {
+                char buf[0x100];
+                fn_4_14A4(buf, 0xFF, RateUpText(), m5C4);
+                SayTo(this, buf, 0, 0);
+            }
+#endif
+            if (m5C6 < 99) {
+                m5C6++;
+                HostSendEscaped(this);
+#ifdef MODULE_SERVER
+                id = mId;
+                n = m5C6;
+#else
+                n = m5C6;
+                id = mId;
+#endif
+                if (BeginHostMsg(0x23C)) {
+                    HostWriteU16(id);
+                    HostWriteU8(n);
+                    EndHostMsg();
+                }
+            }
+        }
+    }
+    if (lbl_804D6DA4 == 0) {
+        SetWarpFlag(0);
+    }
+    WarpHere(mHome.mMap, how, b, *(volatile u16*)&mHome.mPoint, 0.5f);
+}
+
 void SAccountPlayer::SetHomePoint() {
     m610.Set(mZone->MapId(), &mPos);
 }

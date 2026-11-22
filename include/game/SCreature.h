@@ -1420,6 +1420,7 @@ public:
     void FinishBusy(SAccountPlayer* by, u8 nobody); // fn_2_C134C (placeholder)
     void UpdateBusy();                  // fn_2_C11F0 (placeholder)
     void UpdateHome();                  // fn_2_C00C4 (placeholder)
+    void ReturnHome(int how, int b);    // fn_2_C01AC (placeholder)
     void SetHomePoint();                // fn_2_C02F8
     void SetPending(void* p);           // fn_2_C03D8
     void CallEscape();                  // fn_2_C03F0
