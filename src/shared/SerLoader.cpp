@@ -7,7 +7,7 @@
 // unreferenced ones (so each module's .text has a different subset, but all
 // share the same .rodata), as FieldLoadFromMemory in all three.
 // NONMATCHING: register allocation in FieldBlocked, LoadFile4-6,
-// FieldLoadObjects, IsBlocked and the area pickers; FieldDirOffset's
+// LoadObjects, IsBlocked and the area pickers; FieldDirOffset's
 // scheduling.
 #include "types.h"
 #include "game/common.h"
@@ -846,7 +846,8 @@ static inline f32 WrapAngle(f32 a) {
 }
 
 // The objects with their models and animations (file 3 for the client).
-void FieldLoadObjects(CameraField* f, SerLoader* loader, int heap) {
+void CameraField::LoadObjects(SerLoader* loader, int heap) {
+    CameraField* f = this;
     if (loader == 0) {
         return;
     }

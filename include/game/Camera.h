@@ -156,6 +156,7 @@ struct CameraField {
     ~CameraField();
     void Release();
     void LoadFile3(class SerLoader* loader, int heap);
+    void LoadObjects(class SerLoader* loader, int heap); // the client's file 3
     void LoadFile4(class SerLoader* loader, int heap);
     void LoadFile5(class SerLoader* loader, int heap);
     void LoadFile6(class SerLoader* loader, int heap);
