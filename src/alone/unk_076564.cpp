@@ -1,0 +1,3 @@
+// alone/unk_076564 is client/unk_05A90C (a data table); the compiler names its outputs after
+// the source file, so this unit needs its own file.
+#include "shared/unk_05A90C.cpp"
