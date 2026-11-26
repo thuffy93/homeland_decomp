@@ -5,6 +5,9 @@
 #ifdef MODULE_SERVER
 #include "server/unk_084644.h"
 #endif
+#ifdef MODULE_ALONE
+#include "alone/unk_084644.h"
+#endif
 #include "types.h"
 #include "game/common.h"
 
@@ -54,6 +57,7 @@ extern "C" int fn_3_8469C(int group) {
     return lbl_3_rodata_4A368[g].mCount;
 }
 
+#ifndef MODULE_ALONE // (not in alone's copy)
 extern "C" int fn_3_846D4(int world) {
     s16 w = world;
     if (w == 5000) {
@@ -73,6 +77,7 @@ extern "C" int fn_3_846D4(int world) {
     while (true) {
     }
 }
+#endif
 
 extern "C" const char* fn_3_8473C(int world) {
     s16 w = world;
@@ -98,7 +103,7 @@ extern "C" const char* fn_3_84774(int group) {
     return lbl_3_rodata_4A368[g].mName;
 }
 
-#ifndef MODULE_SERVER // (not in the server's copy)
+#if !defined(MODULE_SERVER) && !defined(MODULE_ALONE) // (client only)
 extern "C" const char* fn_3_847AC(int world) {
     strcpy(sFullName, fn_3_84774(fn_3_846D4(world)));
     strcat(sFullName, sSeparator);
