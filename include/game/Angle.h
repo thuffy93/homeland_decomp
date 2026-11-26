@@ -10,6 +10,8 @@ struct Angle {
     bool Clamp(f32 lo, f32 hi);
     Angle& operator+=(f32 d);
     Angle& operator-=(f32 d);
+    f32 Distance(const Angle& other) const;  // how far apart
+    f32 Direction(const Angle& other) const; // which way to turn to other
 };
 
 #endif

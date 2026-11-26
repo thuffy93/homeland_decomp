@@ -555,8 +555,17 @@ public:
 class MoveAlgorithmRunAway : public MoveAlgorithm {
 public:
     MoveAlgorithmRunAway(SCreature* owner, s16 range); // fn_2_E5098
+    virtual void Update();
+    virtual void Enter();
+    virtual void Exit();
     virtual int V14();
-    /* 0x18 */ u8 unk18[0x2C - 0x18];
+    /* 0x18 */ u8 unk18[0x1C - 0x18];
+    /* 0x1C */ s16 m1C;
+    /* 0x1E */ s16 mRange;
+    /* 0x20 */ s16 mTimer;    // frames to run (placeholder)
+    /* 0x24 */ f32 mSideDir;  // the sidestep direction (placeholder)
+    /* 0x28 */ u8 mSide;      // sidestepping
+    /* 0x29 */ u8 unk29[0x2C - 0x29];
 };
 
 // The creature's event link (SCreature+0x1C0; unk_0CA990.cpp; placeholder
