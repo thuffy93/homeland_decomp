@@ -1,5 +1,8 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: a draft.
+// NONMATCHING: TargetFilter::ConditionObjNotBind::Test (73%: the original has a
+// 0x20 frame, saves an unused r31 and reloads the spilled argument) and the
+// .data order (the weak ConditionObj vtable lands at the end, not after the
+// NotBind vtable).
 #include "game/HostRodata.h"
 #include "game/STechnique.h"
 #include "game/TargetFilter.h"
@@ -158,12 +161,10 @@ void STechniqueSpellLightning::ApplyRandom(SCreature* owner, CreatureList list, 
 }
 
 void STechniqueSpellLightning::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
-    u16 netId;
     owner->OnTechniqueTarget(target);
     const LightningInfo* info = GetLightningInfo(mId);
-    netId = owner->unk2;
-    int power = info->mCondition * (u8)owner->Base()->GetAgility();
-    PhenomenonLightning phenomenon(2, mAmount, VariantB(0x78, netId), power, info->mInfo);
+    u16 netId = owner->unk2;
+    PhenomenonLightning phenomenon(2, mAmount, VariantB(0x78, netId), info->mCondition * (u8)owner->Base()->GetAgility(), info->mInfo);
     PhenomenonResult result;
     result.mFlags = 0;
     result.mDamageResult = 0;
@@ -200,8 +201,7 @@ int STechniqueSpellLightning::V20(SCreature* owner, SCreature* target, u8 flag) 
     mRated++;
     const LightningInfo* info = GetLightningInfo(mId);
     u16 netId = owner->unk2;
-    u8 agility = owner->Base()->GetAgility();
-    PhenomenonLightning phenomenon(2, mAmount, VariantB(0x78, netId), agility, info->mInfo);
+    PhenomenonLightning phenomenon(2, mAmount, VariantB(0x78, netId), (u8)owner->Base()->GetAgility(), info->mInfo);
     return target->WouldReceive(owner, mId, &phenomenon, flag ? 1 : 0);
 }
 
