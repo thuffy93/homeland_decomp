@@ -690,8 +690,8 @@ int RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_F263C RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb
 int CanRelocatorThrow__FP9SCreatureP9SCreaturei(int, int, int);
 #define SBC_F3B0C CanRelocatorThrow__FP9SCreatureP9SCreaturei
-int fn_4_875CC(void*, void*, bool);
-#define SBC_F41D8 fn_4_875CC
+int RateRemoteAttack__FP9SCreatureP9SCreatureb(void*, void*, bool);
+#define SBC_F41D8 RateRemoteAttack__FP9SCreatureP9SCreatureb
 int CanRedirect__FP9SCreatureP9SCreature(int, int);
 #define SBC_F4BEC CanRedirect__FP9SCreatureP9SCreature
 int GiftPrepare__FP9SCreature(void*);
@@ -3831,8 +3831,8 @@ int RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_F263C RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb
 int CanRelocatorThrow__FP9SCreatureP9SCreaturei(int, int, int);
 #define SBC_F3B0C CanRelocatorThrow__FP9SCreatureP9SCreaturei
-int fn_2_F41D8(void*, void*, bool);
-#define SBC_F41D8 fn_2_F41D8
+int RateRemoteAttack__FP9SCreatureP9SCreatureb(void*, void*, bool);
+#define SBC_F41D8 RateRemoteAttack__FP9SCreatureP9SCreatureb
 int CanRedirect__FP9SCreatureP9SCreature(int, int);
 #define SBC_F4BEC CanRedirect__FP9SCreatureP9SCreature
 int GiftPrepare__FP9SCreature(void*);
