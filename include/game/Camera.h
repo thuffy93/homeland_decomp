@@ -172,6 +172,8 @@ struct CameraField {
         u32 mF8;
 #else
         u32 mF0; // (the server's CameraFollow is 0xEC bytes)
+        class TFHModelSubstance* mModels[4]; // the server's Head copy covers these
+        u32 m104;
 #endif
     };
 
@@ -187,8 +189,15 @@ struct CameraField {
 
     /* 0x000 */ u8 mLoaded;
     /* 0x004 */ Head mHead;
-    /* 0x0FC */ class TFHModelSubstance* mModels[4]; // server: 0xF8 on
+#ifndef MODULE_SERVER
+    /* 0x0FC */ class TFHModelSubstance* mModels[4]; // the server's are in mHead
     /* 0x10C */ u32 m10C;
+#define CF_MODELS mModels
+#define CF_M10C m10C
+#else
+#define CF_MODELS mHead.mModels
+#define CF_M10C mHead.m104
+#endif
     /* 0x110 */ FieldObject* mObjects;
     // The ground mesh (file 4).
     /* 0x114 */ u16 mVertCount;

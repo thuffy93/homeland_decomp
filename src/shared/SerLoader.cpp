@@ -121,11 +121,11 @@ CameraField::CameraField() {
     mMeshSize = 0;
     mHead.mObjectCount = 0;
     mObjects = 0;
-    m10C = 0;
-    mModels[0] = 0;
-    mModels[1] = 0;
-    mModels[2] = 0;
-    mModels[3] = 0;
+    CF_M10C = 0;
+    CF_MODELS[0] = 0;
+    CF_MODELS[1] = 0;
+    CF_MODELS[2] = 0;
+    CF_MODELS[3] = 0;
     mWallCount = 0;
     mWallSize = 0;
     mWalls = 0;
@@ -193,32 +193,32 @@ static inline u8* NodeOf(TFHModelSubstance* m, u32 i) {
 }
 
 void FieldLoadSky(CameraField* f) {
-    f->mModels[0] = fn_80036FB8(0x70000005, 0, 0, 5);
-    if (f->mModels[0] == 0) {
+    f->CF_MODELS[0] = fn_80036FB8(0x70000005, 0, 0, 5);
+    if (f->CF_MODELS[0] == 0) {
         HANG();
     }
-    fn_80037130(f->mModels[0]);
+    fn_80037130(f->CF_MODELS[0]);
     FollowSetup(f, 0.0f);
-    f->mModels[1] = fn_80036FB8(0x70000006, 0, 0, 5);
-    if (f->mModels[1] == 0) {
+    f->CF_MODELS[1] = fn_80036FB8(0x70000006, 0, 0, 5);
+    if (f->CF_MODELS[1] == 0) {
         HANG();
     }
-    fn_80037130(f->mModels[1]);
-    NodeOf(f->mModels[0], 2)[0x10] = 1;
-    NodeOf(f->mModels[1], 1)[0x10] = 1;
-    f->mModels[2] = fn_80036FB8(0x70000005, 0, 0, 5);
-    if (f->mModels[2] == 0) {
+    fn_80037130(f->CF_MODELS[1]);
+    NodeOf(f->CF_MODELS[0], 2)[0x10] = 1;
+    NodeOf(f->CF_MODELS[1], 1)[0x10] = 1;
+    f->CF_MODELS[2] = fn_80036FB8(0x70000005, 0, 0, 5);
+    if (f->CF_MODELS[2] == 0) {
         HANG();
     }
-    fn_80037130(f->mModels[2]);
+    fn_80037130(f->CF_MODELS[2]);
     FollowSetup2(f);
-    f->mModels[3] = fn_80036FB8(0x70000006, 0, 0, 5);
-    if (f->mModels[3] == 0) {
+    f->CF_MODELS[3] = fn_80036FB8(0x70000006, 0, 0, 5);
+    if (f->CF_MODELS[3] == 0) {
         HANG();
     }
-    fn_80037130(f->mModels[3]);
-    NodeOf(f->mModels[2], 2)[0x10] = 2;
-    NodeOf(f->mModels[3], 1)[0x10] = 2;
+    fn_80037130(f->CF_MODELS[3]);
+    NodeOf(f->CF_MODELS[2], 2)[0x10] = 2;
+    NodeOf(f->CF_MODELS[3], 1)[0x10] = 2;
 }
 
 void FieldFreeTextures() {
@@ -279,26 +279,26 @@ void CameraField::Release() {
         mObjects = 0;
     }
     mHead.mObjectCount = 0;
-    if (mModels[0] != 0) {
-        fn_800370C8(mModels[0]);
-        mModels[0] = 0;
+    if (CF_MODELS[0] != 0) {
+        fn_800370C8(CF_MODELS[0]);
+        CF_MODELS[0] = 0;
     }
-    if (mModels[1] != 0) {
-        fn_800370C8(mModels[1]);
-        mModels[1] = 0;
+    if (CF_MODELS[1] != 0) {
+        fn_800370C8(CF_MODELS[1]);
+        CF_MODELS[1] = 0;
     }
-    if (mModels[2] != 0) {
-        fn_800370C8(mModels[2]);
-        mModels[2] = 0;
+    if (CF_MODELS[2] != 0) {
+        fn_800370C8(CF_MODELS[2]);
+        CF_MODELS[2] = 0;
     }
-    if (mModels[3] != 0) {
-        fn_800370C8(mModels[3]);
-        mModels[3] = 0;
+    if (CF_MODELS[3] != 0) {
+        fn_800370C8(CF_MODELS[3]);
+        CF_MODELS[3] = 0;
     }
-    mModels[0] = 0;
-    mModels[1] = 0;
-    mModels[2] = 0;
-    mModels[3] = 0;
+    CF_MODELS[0] = 0;
+    CF_MODELS[1] = 0;
+    CF_MODELS[2] = 0;
+    CF_MODELS[3] = 0;
 #ifndef MODULE_SERVER
     FollowFree(&mHead.mFollow);
 #endif
@@ -853,7 +853,7 @@ void FieldLoadObjects(CameraField* f, SerLoader* loader, int heap) {
     loader->Read(&f->mHead.mObjectCount, 4);
     f->mObjects = (FieldObject*)fn_800182A8(heap, f->mHead.mObjectCount * sizeof(FieldObject));
     u32 total = 0;
-    f->m10C = 0;
+    f->CF_M10C = 0;
     for (u32 i = 0; i < f->mHead.mObjectCount; i++) {
         FieldObject* o = &f->mObjects[i];
         o->mModel = 0;
@@ -954,7 +954,7 @@ void FieldLoadObjects(CameraField* f, SerLoader* loader, int heap) {
             }
         }
     }
-    f->m10C = total;
+    f->CF_M10C = total;
     if (f->mObjects == 0) {
         HANG();
     }
@@ -1948,7 +1948,7 @@ static inline SkyColor* SkyColorOf(TFHModelSubstance* m) {
 }
 
 void FieldSetSkyColor0(CameraField* f, const SkyColor* c) {
-    SkyColor* d = SkyColorOf(f->mModels[0]);
+    SkyColor* d = SkyColorOf(f->CF_MODELS[0]);
     d->r = c->r;
     d->g = c->g;
     d->b = c->b;
@@ -1956,7 +1956,7 @@ void FieldSetSkyColor0(CameraField* f, const SkyColor* c) {
 }
 
 void FieldSetSkyColor1(CameraField* f, const SkyColor* c) {
-    SkyColor* d = SkyColorOf(f->mModels[1]);
+    SkyColor* d = SkyColorOf(f->CF_MODELS[1]);
     d->r = c->r;
     d->g = c->g;
     d->b = c->b;
@@ -1964,7 +1964,7 @@ void FieldSetSkyColor1(CameraField* f, const SkyColor* c) {
 }
 
 void FieldSetSkyColor2(CameraField* f, const SkyColor* c) {
-    SkyColor* d = SkyColorOf(f->mModels[2]);
+    SkyColor* d = SkyColorOf(f->CF_MODELS[2]);
     d->r = c->r;
     d->g = c->g;
     d->b = c->b;
@@ -1972,7 +1972,7 @@ void FieldSetSkyColor2(CameraField* f, const SkyColor* c) {
 }
 
 void FieldSetSkyColor3(CameraField* f, const SkyColor* c) {
-    SkyColor* d = SkyColorOf(f->mModels[3]);
+    SkyColor* d = SkyColorOf(f->CF_MODELS[3]);
     d->r = c->r;
     d->g = c->g;
     d->b = c->b;
@@ -1980,19 +1980,19 @@ void FieldSetSkyColor3(CameraField* f, const SkyColor* c) {
 }
 
 SkyColor* FieldSkyColor0(CameraField* f) {
-    return SkyColorOf(f->mModels[0]);
+    return SkyColorOf(f->CF_MODELS[0]);
 }
 
 SkyColor* FieldSkyColor1(CameraField* f) {
-    return SkyColorOf(f->mModels[1]);
+    return SkyColorOf(f->CF_MODELS[1]);
 }
 
 SkyColor* FieldSkyColor2(CameraField* f) {
-    return SkyColorOf(f->mModels[2]);
+    return SkyColorOf(f->CF_MODELS[2]);
 }
 
 SkyColor* FieldSkyColor3(CameraField* f) {
-    return SkyColorOf(f->mModels[3]);
+    return SkyColorOf(f->CF_MODELS[3]);
 }
 
 // The sky's hour offset.
@@ -2003,7 +2003,7 @@ void FollowSetup(CameraField* f, f32 hour) {
     f32 a = 6.2831855f * -(sSkyOffset[0] + hour) / 360.0f;
     f32 x = 10000.0f * (f32)sin(a);
     f32 z = 10000.0f * (f32)cos(a);
-    TFHSubstNodeTransform* root = RootOf(f->mModels[0]);
+    TFHSubstNodeTransform* root = RootOf(f->CF_MODELS[0]);
     root->mPos.x = x;
     root->mPos.y = 10000.0f;
     root->mPos.z = z;
@@ -2014,7 +2014,7 @@ void FollowSetup2(CameraField* f) {
     f32 a = 6.2831855f * -sSkyOffset[0] / 360.0f;
     f32 x = 10000.0f * (f32)sin(a);
     f32 z = 10000.0f * (f32)cos(a);
-    TFHSubstNodeTransform* root = RootOf(f->mModels[2]);
+    TFHSubstNodeTransform* root = RootOf(f->CF_MODELS[2]);
     root->mPos.x = x;
     root->mPos.y = 10000.0f;
     root->mPos.z = z;
