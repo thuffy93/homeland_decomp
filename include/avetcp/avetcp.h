@@ -26,7 +26,9 @@ typedef struct PktBuf {
 
 typedef struct PktTable {
     /* 0x0 */ s16 mCount;
-    /* 0x4 */ u8* mBufs; /* PktBuf[mCount + 1], 0x3C bytes each */
+    /* 0x2 */ s16 mBufSize; /* each buffer's bytes */
+    /* 0x4 */ u8* mBufs;    /* PktBuf[mCount + 1], 0x3C bytes each */
+    /* 0x8 */ u32 mPool;    /* the buffers' memory */
 } PktTable;
 
 extern PktTable lbl_804A2320[]; /* the packet buffers */
