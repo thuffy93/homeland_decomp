@@ -109,14 +109,11 @@ void EventTick(ZoneEvent* ev);               // Host10DBD4.cpp
 
 
 
-#ifdef MODULE_SERVER
-#define fn_2_20CA0 fn_4_E6C28
-#endif
 // SerLoader.cpp's route lookups, called with this unit's argument types.
 #define fn_2_18240 RouteRandomPoint__FP11CameraFieldiP4Vec2
 #define fn_2_18370 RouteRandomAreaPoint__FP11CameraFieldP4Vec2
 #define fn_2_16D20 RoutePoint__FP11CameraFieldUsP4Vec2
-extern "C" int fn_2_20CA0(Zone* zone, SCreature* c, int from, int to); // a free slot (placeholder)
+int TakeZoneSlot(Zone* zone, SCreature* c, int from, int to); // ZoneSlots.cpp
 extern "C" u8 fn_2_18240(CameraField* loader, u16 entry, Vec2* out);
 extern "C" void fn_2_18370(CameraField* loader, Vec2* out);
 extern "C" u8 fn_2_16D20(void* field, int point, Vec2* out);
@@ -648,9 +645,9 @@ void SZone::AddCreature(SCreature* c, const Vec2* pos) {
     }
     int slot;
     if (c->mType & 0x10) {
-        slot = fn_2_20CA0(this, c, 0, ZONE_PLAYER_MAX);
+        slot = TakeZoneSlot(this, c, 0, ZONE_PLAYER_MAX);
     } else {
-        slot = fn_2_20CA0(this, c, ZONE_PLAYER_MAX, ZONE_SLOTS);
+        slot = TakeZoneSlot(this, c, ZONE_PLAYER_MAX, ZONE_SLOTS);
     }
     if (slot < 0) {
         HANG();

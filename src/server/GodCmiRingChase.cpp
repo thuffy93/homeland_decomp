@@ -56,6 +56,7 @@ void fn_80031268(void);
 void fn_80030E50(int a, int b, int c);
 void fn_4_99890(TState<GodSystem>* state, const char* text); // a message on the screen (placeholder)
 GodZone* fn_4_57FA4(int zone);
+#define fn_4_E6C7C ZonePlayerCount__FP4Zone
 int fn_4_E6C7C(GodZone* zone);
 int fn_8001BCF4(int a, int port, void (*change)(void), void (*done)(int result), int b, int c, int d, int e);
 const char* fn_8001C28C(void);

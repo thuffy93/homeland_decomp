@@ -172,8 +172,8 @@ u8 fn_4_E6848(void*);
 #define SBC_207E0 fn_4_E6848
 int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
-int fn_4_E6CAC(int);
-#define SBC_20CF4 fn_4_E6CAC
+int ZoneMonsterCount__FP4Zone(int);
+#define SBC_20CF4 ZoneMonsterCount__FP4Zone
 void fn_4_E6DEC(void*);
 #define SBC_20EC0 fn_4_E6DEC
 #ifdef SBD_DECLARE
@@ -3313,8 +3313,8 @@ u8 fn_2_207E0(void*);
 #define SBC_207E0 fn_2_207E0
 int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
-int fn_2_20CF4(int);
-#define SBC_20CF4 fn_2_20CF4
+int ZoneMonsterCount__FP4Zone(int);
+#define SBC_20CF4 ZoneMonsterCount__FP4Zone
 void fn_2_20EC0(void*);
 #define SBC_20EC0 fn_2_20EC0
 #ifdef SBD_DECLARE

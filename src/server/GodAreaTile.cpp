@@ -16,6 +16,7 @@ extern const GodAreaInfo lbl_4_rodata_27A90[]; // the dungeons
 extern const int lbl_4_rodata_266A0[];         // each map's area tile
 extern "C" {
 GodZone* fn_4_57FA4(int zone);
+#define fn_4_E6C7C ZonePlayerCount__FP4Zone
 int fn_4_E6C7C(GodZone* zone); // its player count
 }
 extern "C" double __frsqrte(double);

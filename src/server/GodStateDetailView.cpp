@@ -71,6 +71,7 @@ void fn_80021EEC(int a, PlayerPad* pad);
 void fn_80029A78(int screen, int a, int b, int c, int d, int e);
 void fn_8001B56C(int value, char* out);
 GodZone* fn_4_57FA4(int zone);
+#define fn_4_E6C7C ZonePlayerCount__FP4Zone
 int fn_4_E6C7C(GodZone* zone); // its player count
 }
 extern "C" char* strcpy(char* dst, const char* src);
