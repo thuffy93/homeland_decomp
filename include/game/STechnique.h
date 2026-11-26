@@ -101,7 +101,7 @@ s16 VariantB(int id, int kind);
 
 // Tells the owner's player why a technique failed (STechnique.cpp;
 // placeholder name).
-void SendTechniqueError(SCreature* owner, u8 reason); // fn_2_E83DC
+void SendTechniqueError(SCreature* owner, int reason); // fn_2_E83DC
 
 // The ground under a creature (Creature_2.cpp; placeholder name).
 u8 GroundType(CCreature* creature); // fn_2_1E4B0
