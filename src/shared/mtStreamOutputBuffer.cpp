@@ -682,3 +682,12 @@ NETWRITE(unsigned char, 0)
 
 // ---- the ping manager and messages ------------------------------------------
 #include "shared/mpsPing.inc"
+
+#ifdef MODULE_SERVER
+// ---- the server's messages, ciphers and auth -------------------------------
+#include "shared/mpsServer.inc"
+#include "shared/mpsCipherManager.inc"
+#include "shared/mpsServer2.inc"
+#include "shared/mtCipherModule.inc"
+#include "shared/mpsAuth.inc"
+#endif

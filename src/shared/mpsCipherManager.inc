@@ -1,5 +1,6 @@
 // mpsCipherManager (mtStreamOutputBuffer.cpp).
 
+#ifndef MODULE_SERVER
 // Writes the message's data (the second buffer when set).
 void mpsMessageObject::WriteTo(mtStreamOutputBuffer* out) {
     Prepare();
@@ -13,6 +14,7 @@ void mpsMessageObject::WriteTo(mtStreamOutputBuffer* out) {
         }
     }
 }
+#endif
 
 // The packets' checksum: the words, then the bytes into the first byte,
 // folded to 16 bits, byte-swapped.

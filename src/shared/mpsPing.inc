@@ -1,3 +1,4 @@
+#ifndef MODULE_SERVER
 // The ping manager and the library-level messages (mtStreamOutputBuffer.cpp).
 
 extern "C" void fn_8009D350();
@@ -82,7 +83,7 @@ u8 mpsSendMessage(mpsSessionRef* ref, mpsMessageObject* m) {
 
 static u8 ReadPing(mtStreamInputBuffer* in, MpsPing* ping);
 static u8 WritePing(mtStreamOutputBuffer* out, MpsPing* ping);
-static u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth);
+u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth);
 
 u8 mpsReadPing(NetMessage* msg, MpsPing* out) {
     if (!msg) {
@@ -109,17 +110,6 @@ static u8 WritePing(mtStreamOutputBuffer* out, MpsPing* ping) {
     return mtStreamOutputBuffer::sError == -1;
 }
 
-static u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth) {
-    out->Write(auth->len1);
-    if (auth->len1 && auth->len1 != out->Write(auth->data1, auth->len1, 0, 2)) {
-        return 0;
-    }
-    out->Write(auth->len2);
-    if (auth->len2 && auth->len2 != out->Write(auth->data2, auth->len2, 0, 2)) {
-        return 0;
-    }
-    return mtStreamOutputBuffer::sError == -1;
-}
 
 u8 mpsSendPing(u32 session, MpsPing ping) {
     NetMessage* msg = mpsBeginSend(session);
@@ -136,6 +126,19 @@ u8 mpsSendPing(u32 session, MpsPing ping) {
     return mpsEndSend(session);
 }
 
+
+u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth) {
+    out->Write(auth->len1);
+    if (auth->len1 && auth->len1 != out->Write(auth->data1, auth->len1, 0, 2)) {
+        return 0;
+    }
+    out->Write(auth->len2);
+    if (auth->len2 && auth->len2 != out->Write(auth->data2, auth->len2, 0, 2)) {
+        return 0;
+    }
+    return mtStreamOutputBuffer::sError == -1;
+}
+
 u8 mpsSendAuth(u32 session, MpsAuth* auth) {
     NetMessage* msg = mpsBeginSend(session);
     mtNetStreamOutputBuffer out;
@@ -150,3 +153,4 @@ u8 mpsSendAuth(u32 session, MpsAuth* auth) {
     out.Detach();
     return mpsEndSend(session);
 }
+#endif
