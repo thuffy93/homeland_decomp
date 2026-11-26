@@ -1,6 +1,8 @@
 // The network bring-up (mtStreamOutputBuffer.cpp): DHCP or PPPoE over the
 // main.dol stack, reported through the configuration's callback.
 
+struct OSMutex;
+
 extern "C" {
 int printf(const char* format, ...);
 int fn_800A0998();                                   // the DHCP state
@@ -21,6 +23,13 @@ s16 if_config(s16 handle, void* config);
 s16 route4_add(int, int, u32 gateway);
 s16 dns_init();
 s16 dns_set_server(void* server);
+void OSLockMutex(OSMutex* m);
+void OSUnlockMutex(OSMutex* m);
+int sscanf(const char* s, const char* format, ...);
+u32 strlen(const char* s);
+int dns_open_addr(const char* host, u32 length, int type);
+int dns_get_addr(int handle, void* out, s16* count, int, u32* ttl, int timeout);
+void dns_close(int handle);
 s16 fn_80082234();                                   // Ethernet init
 s16 fn_80083704();                                   // the Ethernet interface
 int DHCP_init(s16 handle);
@@ -54,8 +63,14 @@ struct mpsNetSettings {
     /* 0x44 */ u32 mDns2;
 };
 
+struct OSMutex {
+    u8 unk0[0x18];
+};
+
 struct mpsNetState {
-    /* 0x000 */ u8 unk0[0x22];
+    /* 0x000 */ u8 unk0[0x18];
+    /* 0x018 */ int mTableMode; // 0: by socket, 1: through mSockets
+    /* 0x01C */ u8 unk1C[6];
     /* 0x022 */ u8 mInitialized;
     /* 0x023 */ u8 unk23[9];
     /* 0x02C */ mpsNetSettings mSettings;
@@ -66,7 +81,15 @@ struct mpsNetState {
     /* 0x084 */ u32 mGateway;
     /* 0x088 */ u32 mDns1;
     /* 0x08C */ u32 mDns2;
-    /* 0x090 */ u8 unk90[0x70];
+    /* 0x090 */ s16* mSockets;
+    /* 0x094 */ u16 mSocketCount;
+    /* 0x098 */ void** mSendCallbacks;
+    /* 0x09C */ void** mSendContexts;
+    /* 0x0A0 */ OSMutex mSendMutex;
+    /* 0x0B8 */ void** mReceiveCallbacks;
+    /* 0x0BC */ void** mReceiveContexts;
+    /* 0x0C0 */ OSMutex mReceiveMutex;
+    /* 0x0D8 */ u8 unkD8[0x28];
     /* 0x100 */ s64 mDeadline; // (static addressing: link-up deadline)
     /* 0x108 */ int mStatus;
 };
@@ -610,4 +633,186 @@ int mpsNetStart(const mpsNetSettings* settings) {
         return 0;
     }
     return 3;
+}
+
+// ---- the sockets' completion callbacks -----------------------------------
+
+static inline int FindSocket(mpsNetState* n, s16 socket) {
+    u16 i;
+    for (i = 0; i < n->mSocketCount; i++) {
+        if (socket == n->mSockets[i]) {
+            break;
+        }
+    }
+    return i;
+}
+
+u8 mpsRemoveReceiveCallback(s16 socket) {
+    mpsNetState* n = &sNet;
+    OSLockMutex(&n->mReceiveMutex);
+    switch (n->mTableMode) {
+    case 0:
+        n->mReceiveCallbacks[socket] = 0;
+        n->mReceiveContexts[socket] = 0;
+        break;
+    case 1: {
+        u16 i;
+        for (i = 0; i < n->mSocketCount; i++) {
+            if (socket == n->mSockets[i]) {
+                break;
+            }
+        }
+        if (i == n->mSocketCount) {
+            OSUnlockMutex(&n->mReceiveMutex);
+            return 0;
+        }
+        n->mReceiveCallbacks[i] = 0;
+        n->mReceiveContexts[i] = 0;
+        if (!n->mSendCallbacks[i] && !n->mSendContexts[i]) {
+            n->mSockets[i] = -1;
+        }
+        break;
+    }
+    }
+    OSUnlockMutex(&n->mReceiveMutex);
+    return 1;
+}
+
+u8 mpsSetReceiveCallback(s16 socket, void* cb, void* ctx) {
+    mpsNetState* n = &sNet;
+    OSLockMutex(&n->mReceiveMutex);
+    switch (n->mTableMode) {
+    case 0:
+        n->mReceiveCallbacks[socket] = cb;
+        n->mReceiveContexts[socket] = ctx;
+        break;
+    case 1: {
+        u16 i;
+        for (i = 0; i < n->mSocketCount; i++) {
+            if (socket == n->mSockets[i]) {
+                break;
+            }
+        }
+        if (i == n->mSocketCount) {
+            for (i = 0; i < n->mSocketCount; i++) {
+                if (n->mSockets[i] == -1) {
+                    break;
+                }
+            }
+            if (i == n->mSocketCount) {
+                OSUnlockMutex(&n->mReceiveMutex);
+                return 0;
+            }
+            n->mSockets[i] = socket;
+        }
+        n->mReceiveCallbacks[i] = cb;
+        n->mReceiveContexts[i] = ctx;
+        break;
+    }
+    }
+    OSUnlockMutex(&n->mReceiveMutex);
+    return 1;
+}
+
+u8 mpsRemoveSendCallback(s16 socket) {
+    mpsNetState* n = &sNet;
+    OSLockMutex(&n->mSendMutex);
+    switch (n->mTableMode) {
+    case 0:
+        n->mSendCallbacks[socket] = 0;
+        n->mSendContexts[socket] = 0;
+        break;
+    case 1: {
+        u16 i;
+        for (i = 0; i < n->mSocketCount; i++) {
+            if (socket == n->mSockets[i]) {
+                break;
+            }
+        }
+        if (i == n->mSocketCount) {
+            OSUnlockMutex(&n->mSendMutex);
+            return 0;
+        }
+        n->mSendCallbacks[i] = 0;
+        n->mSendContexts[i] = 0;
+        if (!n->mReceiveCallbacks[i] && !n->mReceiveContexts[i]) {
+            n->mSockets[i] = -1;
+        }
+        break;
+    }
+    }
+    OSUnlockMutex(&n->mSendMutex);
+    return 1;
+}
+
+u8 mpsSetSendCallback(s16 socket, void* cb, void* ctx) {
+    mpsNetState* n = &sNet;
+    OSLockMutex(&n->mSendMutex);
+    switch (n->mTableMode) {
+    case 0:
+        n->mSendCallbacks[socket] = cb;
+        n->mSendContexts[socket] = ctx;
+        break;
+    case 1: {
+        u16 i;
+        for (i = 0; i < n->mSocketCount; i++) {
+            if (socket == n->mSockets[i]) {
+                break;
+            }
+        }
+        if (i == n->mSocketCount) {
+            for (i = 0; i < n->mSocketCount; i++) {
+                if (n->mSockets[i] == -1) {
+                    break;
+                }
+            }
+            if (i == n->mSocketCount) {
+                OSUnlockMutex(&n->mSendMutex);
+                return 0;
+            }
+            n->mSockets[i] = socket;
+        }
+        n->mSendCallbacks[i] = cb;
+        n->mSendContexts[i] = ctx;
+        break;
+    }
+    }
+    OSUnlockMutex(&n->mSendMutex);
+    return 1;
+}
+
+// Resolves a dotted address or a host name.
+u8 mpsResolve(const char* host, void* out) {
+    struct Address {
+        u32 mLength;
+        u32 mAddress;
+    };
+    if (!host) {
+        return 0;
+    }
+    u32 length = strlen(host);
+    int a, b, c, d;
+    if (length >= 7 && length <= 15 && sscanf(host, "%d.%d.%d.%d", &a, &b, &c, &d) == 4 && a >= 0 && a <= 255 &&
+        b >= 0 && b <= 255 && c >= 0 && c <= 255 && d >= 0 && d <= 255) {
+        ((Address*)out)->mLength = 4;
+        ((Address*)out)->mAddress = (a << 24) | (b << 16) | (c << 8) | d;
+        return 1;
+    }
+    int handle = dns_open_addr(host, strlen(host), 4);
+    if (handle < 0) {
+        return 0;
+    }
+    s16 count = 1;
+    u32 ttl = 0;
+    int result;
+    do {
+        OSYieldThread();
+        result = dns_get_addr(handle, out, &count, 0, &ttl, -1);
+    } while (result == -1);
+    if (result != 0) {
+        dns_close(handle);
+        return 0;
+    }
+    dns_close(handle);
+    return 1;
 }

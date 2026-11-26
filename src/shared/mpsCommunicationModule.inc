@@ -249,13 +249,11 @@ void mpsCommunicationModule::Connecting() {
     mStatus = 2;
 }
 
-extern "C" {
-void fn_3_A9768(s16 socket);
-void fn_3_A988C(s16 socket, void (*cb)(s16, int, void*), void* ctx);
-void fn_3_A99D0(s16 socket);
-void fn_3_A9AF4(s16 socket, void (*cb)(s16, int, void*), void* ctx, void* state);
-u8 fn_3_A9C38(const char* host, void* address);
-}
+u8 mpsRemoveReceiveCallback(s16 socket);
+u8 mpsSetReceiveCallback(s16 socket, void* cb, void* ctx);
+u8 mpsRemoveSendCallback(s16 socket);
+u8 mpsSetSendCallback(s16 socket, void* cb, void* ctx);
+u8 mpsResolve(const char* host, void* out);
 
 void mpsCommunicationModule::Close() {
     if (mSocket != -1) {
@@ -269,8 +267,8 @@ void mpsCommunicationModule::Close() {
                 tcp_delete(mSocket);
             }
         }
-        fn_3_A99D0(mSocket);
-        fn_3_A9768(mSocket);
+        mpsRemoveSendCallback(mSocket);
+        mpsRemoveReceiveCallback(mSocket);
         mSocket = -1;
     }
     mStatus = 0;
@@ -303,7 +301,7 @@ u8 mpsCommunicationModule::Connect(const char* host, u16 port, u8 noDelay, u8 ke
         u32 unk0;
         u32 mAddress;
     } address;
-    if (!fn_3_A9C38(host, &address)) {
+    if (!mpsResolve(host, &address)) {
         return 0;
     }
     mError = tcp_create();
@@ -333,8 +331,8 @@ u8 mpsCommunicationModule::Connect(const char* host, u16 port, u8 noDelay, u8 ke
     }
     mLastPing = OSGetTime();
     mState = &mpsCommunicationModule::Connecting;
-    fn_3_A9AF4(mSocket, SendDoneCallback, this, 0);
-    fn_3_A988C(mSocket, ReceiveDoneCallback, this);
+    mpsSetSendCallback(mSocket, (void*)SendDoneCallback, this);
+    mpsSetReceiveCallback(mSocket, (void*)ReceiveDoneCallback, this);
     mStatus = 1;
     return 1;
 }
