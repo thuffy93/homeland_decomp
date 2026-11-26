@@ -17,7 +17,16 @@ public:
     /* 0x024 */ char mHost[0x100];
     /* 0x124 */ u16 mPort;
     /* 0x126 */ s8 mClosing;
-    /* 0x127 */ u8 unk127[0x29];
+    /* 0x128 */ int mReceiveMode;  // 0 dispatch, 2 hold, else drop
+    /* 0x12C */ s8 mInMessage;     // inside OnMessage (errors are deferred)
+    /* 0x130 */ int mConnecting;   // a Connect is pending (its callback is due)
+    /* 0x134 */ void* mConnectCtx;
+    /* 0x138 */ void (*mConnectCb)(void* ctx, int error);
+    /* 0x13C */ void* mDropCtx;
+    /* 0x140 */ void (*mDropCb)(void* ctx, int error, u8 lost);
+    /* 0x144 */ s8 mErrorPending;
+    /* 0x148 */ int mPendingError;
+    /* 0x14C */ int mLastError;
 
     virtual void Update();
     virtual u8 Unk10();
