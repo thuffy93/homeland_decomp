@@ -6,18 +6,12 @@
 
 #include "game/RelMenu.h"
 #include "game/Item.h"
+#include "game/ItemList.h"
 
 extern "C" long labs(long n);
 
 class MyBackpackObserver;
 
-// The items in a backpack (main list at Backpack+0x18).
-struct ItemList {
-    /* 0x0 */ u8 _0[5];
-    /* 0x5 */ u8 mCount;
-};
-
-Item* ItemAt(const ItemList* list, int index); // item by list position (Item.cpp)
 const char* ItemDescription(int id);            // (Item.cpp)
 
 struct Backpack {

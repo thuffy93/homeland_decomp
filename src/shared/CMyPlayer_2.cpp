@@ -2509,8 +2509,6 @@ struct BackpackMsg {
 
 extern "C" {
 Item* fn_3_5B640(u16 netId, u16 id); // creates an item (placeholder)
-void fn_3_1E44(ItemList* list, Item* item); // adds an item (placeholder)
-void fn_3_223C(ItemList* list, Item* item); // removes an item (placeholder)
 }
 void SortItems(const ItemList* list); // (Item.cpp)
 CItem* FindItem(u16 id);              // (placeholder)
@@ -2535,7 +2533,7 @@ extern "C" void fn_3_30720(CMyPlayer* p, const BackpackMsg* msg) {
             fn_3_2C544(p, msg->mMoney);
         }
         item->mState = msg->mStates[i];
-        fn_3_1E44(&((Backpack*)p->mBag)->mList, item);
+        ItemListAdd(&((Backpack*)p->mBag)->mList, item);
         if (item->mState & 1) {
             ((CEquipment*)item)->Equip(p, 1);
         }
@@ -2557,7 +2555,7 @@ extern "C" void fn_3_3087C(CMyPlayer* p) {
 extern "C" void fn_3_308CC(CMyPlayer* p, const u16* msg) {
     CItem* item = FindItem(msg[1]);
     if (item) {
-        fn_3_223C(&((Backpack*)p->mBag)->mList, item);
+        ItemListMoveToSecond(&((Backpack*)p->mBag)->mList, item);
         if (p->mBagObserver) {
             p->mBagObserver->OnChanged();
         }
@@ -2769,7 +2767,6 @@ public:
     /* 0x10 */ u8 unk10[0x50];
 };
 
-extern "C" int fn_3_2094(ItemList* list); // the free item slots (placeholder)
 
 // The shop's goods.
 struct ShopMsg {
@@ -2782,7 +2779,7 @@ struct ShopMsg {
 
 extern "C" void fn_3_30F00(CMyPlayer* p, const ShopMsg* msg) {
     Menu* m = new MenuShopBuy((BackpackOwner*)p, (MenuStack*)p->mRemoteMenu, msg->mCount, msg->mIds, msg->mPrices,
-                              (u8)fn_3_2094(&((Backpack*)p->mBag)->mList));
+                              (u8)ItemListFree(&((Backpack*)p->mBag)->mList));
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
     }
@@ -3058,7 +3055,7 @@ extern "C" void fn_3_31654(CMyPlayer* p, const NewItemMsg* msg) {
     }
     if (item) {
         item->mState = msg->mState;
-        fn_3_1E44(&((Backpack*)p->mBag)->mList, item);
+        ItemListAdd(&((Backpack*)p->mBag)->mList, item);
         if (p->mBagObserver) {
             p->mBagObserver->OnChanged();
         }

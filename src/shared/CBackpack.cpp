@@ -8,6 +8,7 @@
 #include "alone/CBackpack.h"
 #endif
 #include "game/Item.h"
+#include "game/ItemList.h"
 #include "game/common.h"
 
 // The item the iterator's constructor is named for (the host's SItem in
@@ -33,19 +34,6 @@ struct ItemArrayIter {
     IterItem** mCur;
 };
 
-// A list of items over a slot block (unk_001D74.cpp). Placeholder names.
-struct ItemList {
-    /* 0x0 */ CItem** mItems;
-    /* 0x4 */ u8 mMax;
-    /* 0x5 */ u8 mCount;
-};
-extern "C" {
-void fn_3_1D74(ItemList* list);                          // empty
-void fn_3_1D88(ItemList* list, CItem** items, int max); // over a block
-u8 fn_3_1ED8(ItemList* list, CItem* item);              // takes an item out
-CItem* fn_3_20A4(struct ItemArrayIter* it);             // the item at the cursor
-}
-
 class CBackpack : public CItem {
 public:
     CBackpack(u16 netId, int index);
@@ -60,17 +48,17 @@ public:
 static CItem* sSlots[1][14];
 
 CBackpack::CBackpack(u16 netId, int index) : CItem(netId, 0x76) {
-    fn_3_1D74(&mList);
+    Host1FF0(&mList);
     mKind = 5;
     mBagIndex = index;
-    fn_3_1D88(&mList, sSlots[index], 14);
+    Host2004(&mList, (int)sSlots[index], 14);
 }
 
 CBackpack::~CBackpack() {
     ItemArrayIter it = ItemArrayIter((IterItem**)mList.mItems, mList.mCount, 1);
     while (!it.IsEnd()) {
-        CItem* item = fn_3_20A4(&it);
-        fn_3_1ED8(&mList, item);
+        CItem* item = (CItem*)ItemIterGet(&it);
+        ItemListRemove(&mList, item);
         delete item;
         it.Next();
     }
@@ -79,7 +67,7 @@ CBackpack::~CBackpack() {
 // Takes an item out and deletes it.
 u8 CBackpack::Delete(CItem* item) {
     if (item) {
-        fn_3_1ED8(&mList, item);
+        ItemListRemove(&mList, item);
         delete item;
         return 1;
     }
@@ -90,9 +78,9 @@ u8 CBackpack::Delete(CItem* item) {
 void CBackpack::DeleteAll() {
     ItemArrayIter it = ItemArrayIter((IterItem**)mList.mItems, mList.mCount, 1);
     while (!it.IsEnd()) {
-        CItem* item = fn_3_20A4(&it);
+        CItem* item = (CItem*)ItemIterGet(&it);
         if (item->mKind != 1) {
-            fn_3_1ED8(&mList, item);
+            ItemListRemove(&mList, item);
             delete item;
         }
         it.Next();

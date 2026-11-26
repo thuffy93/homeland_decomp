@@ -20,18 +20,18 @@ int GetModeFrameCount__Fv(void);
 #define SBC_F20 GetModeFrameCount__Fv
 int ItemSubtype__Fi(int);
 #define SBC_17C4 ItemSubtype__Fi
-int fn_4_1A40(void);
-#define SBC_202C fn_4_1A40
-int fn_4_1B50(int);
-#define SBC_213C fn_4_1B50
-int fn_4_1BE0(void);
-#define SBC_21CC fn_4_1BE0
+int ItemListClear__FP8ItemList(void);
+#define SBC_202C ItemListClear__FP8ItemList
+int ItemListRemoveAt__FP8ItemListUl(int);
+#define SBC_213C ItemListRemoveAt__FP8ItemListUl
+int ItemListIndexOf__FPC8ItemListP4Item(void);
+#define SBC_21CC ItemListIndexOf__FPC8ItemListP4Item
 u32 ListIndexOf__FPvii(int, int, int);
 #define SBC_2268 ListIndexOf__FPvii
-int fn_4_1C5C(int);
-#define SBC_22B0 fn_4_1C5C
-int fn_4_1CB0(int, int);
-#define SBC_2304 fn_4_1CB0
+int ItemListErase__FP8ItemListi(int);
+#define SBC_22B0 ItemListErase__FP8ItemListi
+int ItemListCountId__FPC8ItemListi(int, int);
+#define SBC_2304 ItemListCountId__FPC8ItemListi
 void* Get__13ItemArrayIterFv(int*);
 #define SBC_25A0 Get__13ItemArrayIterFv
 #ifdef SBD_DECLARE
@@ -3161,18 +3161,18 @@ int GetModeFrameCount__Fv(void);
 #define SBC_F20 GetModeFrameCount__Fv
 int ItemSubtype__Fi(int);
 #define SBC_17C4 ItemSubtype__Fi
-int fn_2_202C(void);
-#define SBC_202C fn_2_202C
-int fn_2_213C(int);
-#define SBC_213C fn_2_213C
-int fn_2_21CC(void);
-#define SBC_21CC fn_2_21CC
+int ItemListClear__FP8ItemList(void);
+#define SBC_202C ItemListClear__FP8ItemList
+int ItemListRemoveAt__FP8ItemListUl(int);
+#define SBC_213C ItemListRemoveAt__FP8ItemListUl
+int ItemListIndexOf__FPC8ItemListP4Item(void);
+#define SBC_21CC ItemListIndexOf__FPC8ItemListP4Item
 u32 ListIndexOf__FPvii(int, int, int);
 #define SBC_2268 ListIndexOf__FPvii
-int fn_2_22B0(int);
-#define SBC_22B0 fn_2_22B0
-int fn_2_2304(int, int);
-#define SBC_2304 fn_2_2304
+int ItemListErase__FP8ItemListi(int);
+#define SBC_22B0 ItemListErase__FP8ItemListi
+int ItemListCountId__FPC8ItemListi(int, int);
+#define SBC_2304 ItemListCountId__FPC8ItemListi
 void* Get__13ItemArrayIterFv(int*);
 #define SBC_25A0 Get__13ItemArrayIterFv
 #ifdef SBD_DECLARE

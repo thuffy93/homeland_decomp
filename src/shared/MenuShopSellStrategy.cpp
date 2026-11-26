@@ -17,7 +17,6 @@ void fn_8002FAA4(int a, int b, TextColor color);
 void fn_8002FD0C(u8* texture, s16 x, s16 y, int w, int h, int flags);
 void fn_8002FC38();
 Item* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
-int fn_3_1F1C(const ItemList* list, Item* item); // list position of an item
 extern u8 gItemPool[];
 extern s16 lbl_804D7CDC; // text layout (main.dol), placeholder
 extern s16 lbl_804D7CE6;
@@ -326,7 +325,7 @@ bool MenuShopSellStrategy::Reselect(u16 index) {
     Item* item = fn_8001983C(gItemPool, index);
     if (item) {
         MenuFrame* frame = mMenu->mFrame;
-        frame->SetCursor(fn_3_1F1C(&mBackpack->mList, item));
+        frame->SetCursor(ItemListIndexOf(&mBackpack->mList, item));
         return 1;
     }
     return 0;

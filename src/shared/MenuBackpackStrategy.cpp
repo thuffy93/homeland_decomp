@@ -8,8 +8,6 @@
 
 extern "C" {
 
-int fn_3_1F1C(const ItemList* list, Item* item);     // list position of an item
-int fn_3_1FB8(const ItemList* list, int id, int a);  // position of an item ID
 u8 fn_3_2C5B0(BackpackOwner* owner, int* slot, Item* item); // equipped in slot
 u8 fn_3_2D0CC(BackpackOwner* owner);                 // money shown separately
 int fn_3_2DF48(BackpackOwner* owner, Menu* menu, Item* item);
@@ -222,7 +220,7 @@ int MenuBackpackStrategy::Count() {
 }
 
 int MenuBackpackStrategy::IndexOf(Item* item) {
-    int index = fn_3_1F1C(&mOwner->mBackpack->mList, item);
+    int index = ItemListIndexOf(&mOwner->mBackpack->mList, item);
     if (fn_3_2D0CC(mOwner)) {
         if (index > MoneyIndex()) {
             index--;
@@ -234,7 +232,7 @@ int MenuBackpackStrategy::IndexOf(Item* item) {
 }
 
 int MenuBackpackStrategy::MoneyIndex() const {
-    return fn_3_1FB8(&mOwner->mBackpack->mList, 0x77, 0);
+    return ListIndexOf(&mOwner->mBackpack->mList, 0x77, 0);
 }
 
 MenuBackpack::~MenuBackpack() {}

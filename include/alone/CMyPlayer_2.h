@@ -9,10 +9,7 @@
 #define fn_3_17478 fn_2_189A4
 #define fn_3_178B4 fn_2_18DE0
 #define fn_3_1CFB0 fn_2_38AB8
-#define fn_3_1E44 fn_2_20F4
 #define fn_3_205EC fn_2_3C0A0
-#define fn_3_2094 fn_2_2384
-#define fn_3_223C fn_2_252C
 #define fn_3_24074 fn_2_3FB28
 #define fn_3_2BE9C fn_2_476BC
 #define fn_3_2BEF4 fn_2_47714
