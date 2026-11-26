@@ -155,6 +155,28 @@ int fn_3_9FB6C(void);
 int fn_3_9FD14(void);
 }
 
+// (Other units call these by their address names.)
+#define NetInit fn_3_74310
+#define NetTerm fn_3_74360
+#define NetStart fn_3_74644
+#define NetIsBusy fn_3_746C8
+#define NetIsUp fn_3_746E0
+#define NetLinkStart fn_3_74820
+#define NetLinkStop fn_3_74868
+#define NetUpdate fn_3_74918
+#define NetDrawStatus fn_3_74964
+extern "C" {
+void NetInit();
+void NetTerm();
+void NetStart(int a, int b, int c);
+bool NetIsBusy();
+bool NetIsUp();
+void NetLinkStart(void* ctx, void (*callback)(void* ctx, bool ok));
+void NetLinkStop();
+void NetUpdate();
+void NetDrawStatus();
+}
+
 #define HANG() while (true) {}
 
 static s8 sStarted;
