@@ -20,15 +20,23 @@ int fn_80037130(ModelSkeleton* model);  // shows a model
 void fn_800373BC(void* anim);           // starts an animation
 }
 
+PlayerData::PlayerData() : mAimModel(0), mAimAnim(0) {}
+
 // The player's (0) or the sub player's (1).
 extern "C" PlayerData* fn_3_37ADC(u32 index) {
-    static PlayerData sData[2];
+    static PlayerData sData[2] __attribute__((aligned(32)));
     if (index >= 2) {
         while (true) {
         }
     }
     return &sData[index];
 }
+
+// (Something between them in the original: the static array's generated
+// destructor comes before ~PlayerData.)
+static inline void Unused() {}
+
+PlayerData::~PlayerData() {}
 
 extern "C" void fn_3_37C1C(PlayerData* data, CControllablePlayer* player) {
     data->mHud.Init(player);

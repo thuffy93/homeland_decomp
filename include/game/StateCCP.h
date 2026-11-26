@@ -74,8 +74,8 @@ struct PlayerDataTargeting {
 #endif
 };
 struct PlayerData {
-    PlayerData() : mAimModel(0), mAimAnim(0) {}
-    ~PlayerData() {}
+    PlayerData();  // MenuItemShortcut.cpp
+    ~PlayerData();
 
     /* 0x0000 */ u8 mAimModelBuffer[0x400];
     /* 0x0400 */ u8 mAimAnimBuffer[0x400];
