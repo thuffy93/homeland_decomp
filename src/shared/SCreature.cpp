@@ -3700,12 +3700,24 @@ void SCreature::CancelEvent() {
 }
 
 void SCreature::Run1(s8* p) {
+#ifdef MODULE_SERVER
     if (mEventLink.m8 == 0) {
         const char* text = mParams.SealText((const char*)((u32)p));
         mZone->Touch();
         u32 size = strlen(text) + 1;
         u16 id = mId;
         if (BeginHostMsg(0x1A7)) {
+#else
+    if (mEventLink.m8 == 0) {
+        u16 id;
+        u32 size;
+        const char* text;
+        text = mParams.SealText((const char*)((u32)p));
+        mZone->Touch();
+        size = strlen(text) + 1;
+        id = mId;
+        if (BeginHostMsg(0x1A7)) {
+#endif
             HostWriteU16(id);
             HostWriteSize(size);
             HostWriteData((void*)text, size);
@@ -3726,12 +3738,24 @@ void SCreature::StartTalk(s8* p, int arg) {
 }
 
 void SCreature::SayB0F10(s8* p) {
+#ifdef MODULE_SERVER
     if (mEventLink.m8 == 0) {
         const char* text = mParams.SealText((const char*)((u32)p));
         mZone->Touch();
         u32 size = strlen(text) + 1;
         u16 id = mId;
         if (BeginHostMsg(0x1AA)) {
+#else
+    if (mEventLink.m8 == 0) {
+        u16 id;
+        u32 size;
+        const char* text;
+        text = mParams.SealText((const char*)((u32)p));
+        mZone->Touch();
+        size = strlen(text) + 1;
+        id = mId;
+        if (BeginHostMsg(0x1AA)) {
+#endif
             HostWriteU16(id);
             HostWriteSize(size);
             HostWriteData((void*)text, size);
@@ -3783,9 +3807,16 @@ void SCreature::PlayerName(char* out) {
 }
 
 void SCreature::Run2(s8* p) {
+#ifdef MODULE_SERVER
+    u32 size;
+    u16 id;
+#else
+    u16 id;
+    u32 size;
+#endif
     mZone->Touch();
-    u32 size = strlen((const char*)p) + 1;
-    u16 id = mId;
+    size = strlen((const char*)p) + 1;
+    id = mId;
     if (BeginHostMsg(0x1B0)) {
         HostWriteU16(id);
         HostWriteSize(size);
