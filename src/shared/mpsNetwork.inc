@@ -423,7 +423,7 @@ static int StartPpp() {
 }
 
 // Whether the link is up.
-static inline u8 LinkUpInline(mpsNetState* n) {
+static inline int LinkUpInline(mpsNetState* n) {
     if (sIfHandle == -1) {
         return 0;
     }
@@ -997,7 +997,7 @@ int mpsConnectPpp(mpsNetSettings* s) {
 }
 
 // Whether the link is up.
-u8 mpsIsLinkUp() {
+int mpsIsLinkUp() {
     return LinkUpInline(&sNet);
 }
 

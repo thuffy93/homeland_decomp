@@ -571,7 +571,7 @@ struct MpsNetSettings {
 
 int mpsNetPoll();
 u8 mpsNetStop();
-u8 mpsIsLinkUp();
+int mpsIsLinkUp();
 struct mpsNetSettings;
 int mpsNetStart(const mpsNetSettings* s);
 
