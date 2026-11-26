@@ -1886,7 +1886,7 @@ config.libs += [
             Object(Matching, "client/unk_0385AC.cpp"),
             Object(Matching, "client/BindCCrIteratorPl.cpp", source="shared/BindCCrIteratorPl.cpp"),
             Object(Matching, "client/unk_0389A0.cpp"),
-            Object(NonMatching, "client/AmiRingSingleCS.cpp"),
+            Object(NonMatching, "client/AmiRingSingleCS.cpp", source="shared/AmiRingSingleCS.cpp"),
             Object(NonMatching, "client/unk_039810.cpp", source="shared/unk_039810.cpp"),
             Object(NonMatching, "client/CCondition.cpp", source="shared/CCondition.cpp"),
             Object(Matching, "client/StateCCPBindEscape.cpp", source="shared/StateCCPBindEscape.cpp"),

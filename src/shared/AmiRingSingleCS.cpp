@@ -1,9 +1,12 @@
-// The player's command ring items (client; CMyPlayer_2's rings use them):
+// The player's command ring items (client and alone; CMyPlayer_2's rings use them):
 // status, techniques, items, joining hands, chat, asking (the creature or
 // place the HUD points at), going home or retreating, and the singles'
 // command. Placeholder names.
 // NONMATCHING: draft.
 #include "types.h"
+#ifdef MODULE_ALONE
+#include "alone/AmiRingSingleCS.h"
+#endif
 #include "game/StateCCP.h"
 #include "game/RelMenu.h"
 #include "game/RelMenuItemRing.h"
@@ -35,6 +38,15 @@ extern const char* const lbl_3_rodata_26E20;
 extern const char* const lbl_3_rodata_26E24;
 extern const char* const lbl_3_rodata_26E28;
 extern const char* const lbl_3_rodata_26E2C;
+#ifdef MODULE_ALONE
+u8 fn_2_74B84(int area);  // the area is a field (no going home)
+extern const char* const lbl_2_rodata_3A95C;
+extern const char* const lbl_2_rodata_3A960;
+extern const char* const lbl_2_rodata_3A964;
+struct CModeGame;
+CModeGame* fn_3_5EB6C();
+void fn_3_5E62C(CModeGame* mode, int next, int save);
+#endif
 }
 
 class MenuRingYesNo : public Menu {
@@ -349,7 +361,18 @@ static int OnGoHome(void* user, int choice, MenuRingYesNo* menu);
 
 // Asks whether to go home (or retreat).
 extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat) {
+#ifdef MODULE_ALONE
+    const char* text;
+    if (fn_2_74B84(*(int*)((u8*)&gCamera + 0xC0))) {
+        text = lbl_2_rodata_3A960;
+    } else if (retreat) {
+        text = lbl_2_rodata_3A95C;
+    } else {
+        text = lbl_2_rodata_3A964;
+    }
+#else
     const char* text = retreat ? lbl_3_rodata_26E28 : lbl_3_rodata_26E2C;
+#endif
     MenuRingYesNo* m =
         new MenuRingYesNo(MenuPoint(0x140, 0xF0), user, menu->mStack, OnGoHome, 1, 0, MenuPoint(0, 0), text);
     fn_80012418(m->mFrame);
@@ -358,12 +381,19 @@ extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat) {
 
 static int OnGoHome(void* user, int choice, MenuRingYesNo* menu) {
     if (choice == 1) {
+#ifdef MODULE_ALONE
+        if (fn_2_74B84(*(int*)((u8*)&gCamera + 0xC0))) {
+            fn_3_5E62C(fn_3_5EB6C(), 2, 1);
+            return 3;
+        }
+#endif
         fn_3_301B4(user);
         return 3;
     }
     return 1;
 }
 
+#ifndef MODULE_ALONE
 class AmiRingSingleCS : public MenuItemRing {
 public:
     AmiRingSingleCS();
@@ -386,6 +416,7 @@ int AmiRingSingleCS::Run(void* user, Menu* menu) {
     fn_3_2E2E4(user);
     return 0;
 }
+#endif
 
 AmiRingStatus gMenuPartA;
 AmiRingTechnique gMenuPartB;
@@ -394,4 +425,6 @@ AmiRingConnectHands gMenuPartD;
 AmiRingChat gMenuPartE;
 AmiRingAsk gMenuPartF;
 AmiRingRetreat gMenuPartG;
+#ifndef MODULE_ALONE
 AmiRingSingleCS lbl_3_bss_45FBC;
+#endif
