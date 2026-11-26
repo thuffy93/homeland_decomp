@@ -14,13 +14,13 @@ void PhenomenonAbsorbPow::Apply(PhenomenonResult* out) {
     AbsorbResult* result = (AbsorbResult*)out;
     if (fn_8001A790(&lbl_801ACAA4, Chance(mSource, mTarget))) {
         result->mSourceId = mSource->mId;
-        s16 power;
+        int power;
         int amount = mAmount;
         amount *= MindRate(mSource, mTarget);
         amount *= mTarget->GetResistRate(4);
-        power = mTarget->mPower;
+        power = (s16)mTarget->mPower;
         mTarget->Base()->AddPower(-amount);
-        result->mAmount = power - mTarget->mPower;
+        result->mAmount = (s16)power - mTarget->mPower;
         if (result->mAmount < 0) {
             HANG();
         }
