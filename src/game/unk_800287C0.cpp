@@ -601,12 +601,10 @@ extern "C" void fn_80028E48(int id, int slot) {
     if (slot < 0 || slot >= 4) {
         while (true) {}
     }
-    char right[0x40];
-    char left[0x40];
-    char* r = right;
-    fn_8002A8CC(fn_80028E1C(id), left, r);
-    fn_8002C168(left, slot * 2);
-    fn_8002C168(r, slot * 2 + 1);
+    char buf[2][0x40];
+    fn_8002A8CC(fn_80028E1C(id), buf[0], buf[1]);
+    fn_8002C168(buf[0], slot * 2);
+    fn_8002C168(buf[1], slot * 2 + 1);
 }
 
 extern "C" u8 fn_80028EC4(int group) {
@@ -804,8 +802,7 @@ extern "C" void fn_800295EC(int id, u8 volume, u8 force) {
         sChannels[ch].mVolume = volume;
     } else {
         ch = fn_80029F28();
-        u8 v = fn_80028D6C(id, volume);
-        fn_8002AA00(&sChannels[ch].mBgm, fn_80028E1C(id), v);
+        fn_8002AA00(&sChannels[ch].mBgm, fn_80028E1C(id), fn_80028D6C(id, volume));
         sChannels[ch].mId = id;
         lbl_804D7B60 = ch;
         sChannels[ch].mVolume = volume;
@@ -864,8 +861,7 @@ extern "C" void fn_80029868(int id, u8 volume, int fade, u8 force) {
         lbl_804D7B60 = ch;
     } else {
         ch = fn_80029F28();
-        u8 v = fn_80028D6C(id, volume);
-        fn_8002AB70(&sChannels[ch].mBgm, fn_80028E1C(id), v, fade);
+        fn_8002AB70(&sChannels[ch].mBgm, fn_80028E1C(id), fn_80028D6C(id, volume), fade);
         sChannels[ch].mId = id;
         lbl_804D7B60 = ch;
         sChannels[ch].mVolume = volume;

@@ -26,8 +26,10 @@ These differ only in register allocation or scheduling unless noted.
 | `unk_800255B4` | memory card driver | 32/33; r30/r31 swap from a hoisted `&sFileInfo.fileNo` |
 | `unk_80015418` | MenuStack | 19/20; prologue order in fn_80015AAC |
 | `unk_8000F21C` | MenuFrameScroll | Input: `row` is CSE'd, so `mLines - 1` gets r3 first |
-| `unk_8000DAF0`, `unk_8000E38C`, `unk_80010248` | MenuFrame, MenuFrameRowCol, MenuFrameWorldCreate | mY is loaded before mX (and the right edge computed before the left). This is register allocation, not evaluation order: a named local for x didn't fix it |
-| `unk_800287C0` | MusyX sound groups, music channels, effect slots | 52/57, regalloc |
+| `unk_8000DAF0`, `unk_8000E38C`, `unk_80010248` | MenuFrame, MenuFrameRowCol, MenuFrameWorldCreate | mY is loaded before mX (and the right edge computed before the left). This is register allocation, not evaluation order: a named local for x didn't fix it. unk_8000DAF0's `__sinit` (96%): its sdata2 colour is named `sFocusedColor` now; the rest is that load scheduled one slot earlier in ours |
+| `TFHFCurveMaterialTexture{Offset,Tiling}{U,V}`, `TFHFCurveObjectPolygonBlendWeight` | TFH curves | 99.4%/99.2%: the second virtual call loads `mIndex` after the vtable in ours (a local target pointer or a named Evaluate temporary didn't help); BlendWeight's epilogue restores in a different order |
+| `unk_8002327C` | disc system | 35/37; DiscQueue's ctor is inlined into the static initializer in ours (in-class definition, out-of-line `inline` after the object, and `dont_inline` pragmas all tried) |
+| `unk_800287C0` | MusyX sound groups, music channels, effect slots | 55/57, .text 100% (2026-11-26: two buffers as one `char buf[2][0x40]` array; volume passed inline as a call argument instead of through a local). fn_80028AA8 and fn_80029A78: regalloc. Its statics are addressed from `lbl_8033D020` (+0x10 into the unit) in the original but from the section start in ours; enlarging `sUnused` to 0x40 and dropping `sChannels`' 32-byte alignment lines the offsets up but scores worse (anchor names still differ), so that layout is not used |
 | `unk_80024600` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
 | `unk_8002CBA0` | loading screen | a callee-saved permutation from strength-reduced temporaries |
 | `unk_800317CC` | message log | regalloc in 3 functions |
