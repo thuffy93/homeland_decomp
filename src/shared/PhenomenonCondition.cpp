@@ -1,6 +1,5 @@
 // A phenomenon on the host: gives (or takes away) a condition. Placeholder
 // names.
-// NONMATCHING: a draft.
 #include "game/Phenomenon.h"
 #include "game/Random.h"
 
@@ -56,9 +55,9 @@ PhenomenonCondition::PhenomenonCondition(int kind, int a, int b, const AttackInf
 }
 
 // A piecewise-linear curve through four points.
-static inline f32 Interp(f32 x, const f32* xs, const f32* ys) {
-    f32 x0;
+static inline f32 Interp(const f32& x, const f32* xs, const f32* ys) {
     f32 y0;
+    f32 x0;
     int i;
     for (i = 0; i < 4; i++) {
         if (x <= xs[i]) {
@@ -250,15 +249,17 @@ f32 PhenomenonCondition::Chance(int resist) const {
     return chance;
 }
 
-static inline f32 HpRate(s16 max, s16 hp) {
-    return (f32)hp / (f32)max;
+static inline f32 HpRate(s16 hp, SCreature* c) {
+    return (f32)hp / (f32)c->Base()->GetMaxHp();
 }
 
 // Whether a cure of condition 0xB/0xC works: likelier the lower the
 // target's HP.
-u8 PhenomenonCondition::Roll() {
-    SCondition* cond = &mTarget->mParams;
-    int kind = mKind10;
+bool PhenomenonCondition::Roll() {
+    int kind;
+    SCondition* cond;
+    cond = &mTarget->mParams;
+    kind = mKind10;
     if (cond->mSlots[cond->Find(kind)] != kind) {
         return 0;
     }
@@ -267,13 +268,15 @@ u8 PhenomenonCondition::Roll() {
     case 0xB: {
         static const f32 xs[4] = {0.0f, 0.3f, 0.7f, 1.0f};
         static const f32 ys[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-        chance = Interp((f32)mTarget->mHp / (f32)mTarget->Base()->GetMaxHp(), xs, ys);
+        f32 rate = HpRate((s16)(int)mTarget->mHp, mTarget);
+        chance = Interp(rate, xs, ys);
         break;
     }
     case 0xC: {
         static const f32 xs[4] = {0.0f, 0.3f, 0.7f, 1.0f};
         static const f32 ys[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-        chance = Interp((f32)mTarget->mHp / (f32)mTarget->Base()->GetMaxHp(), xs, ys);
+        f32 rate = HpRate((s16)(int)mTarget->mHp, mTarget);
+        chance = Interp(rate, xs, ys);
         break;
     }
     default:

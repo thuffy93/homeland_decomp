@@ -310,7 +310,7 @@ public:
     PHENOMENON_DECLARE();
     virtual int GetAmount(u8 clamp) const;
     f32 Chance(int resist) const; // how likely it takes (0-1)
-    u8 Roll();                    // whether a cure of 0xB/0xC works
+    bool Roll();                  // whether a cure of 0xB/0xC works
     u8 ClearAll();                // 0x1C: every condition
     u8 ClearTemporary();          // 0x1D: the ones that aren't permanent
     void ClearFirst();            // 0x1E: the first three slots
