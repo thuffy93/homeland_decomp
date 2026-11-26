@@ -476,6 +476,8 @@ class PhenomenonDevilCurse : public Phenomenon {
 public:
     PhenomenonDevilCurse();
     PHENOMENON_DECLARE();
+    void Curse(PhenomenonResult* out); // raises the target's curse gauge
+    void Cure(PhenomenonResult* out);  // heals a cursed target
 };
 
 class PhenomenonWarp : public Phenomenon {
