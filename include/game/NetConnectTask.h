@@ -2,10 +2,13 @@
 #define GAME_NETCONNECTTASK_H
 
 #include "types.h"
+#if defined(MODULE_CLIENT) || defined(MODULE_SERVER)
+#include "game/MsConnect.h"
+#endif
 
 // Runs the network connect sequence and reports the outcome through a callback
 // (no RTTI, so the name is a placeholder; in alone it has its own TU, in
-// client it sits in ManualMsgSender.cpp; not yet decompiled).
+// client and server it sits in ManualMsgSender.cpp: src/shared/NetConnectTask.cpp).
 class NetConnectTask {
 public:
     typedef void (*Callback)(void* ctx, bool ok);
@@ -14,8 +17,15 @@ public:
     void Start(void* ctx, Callback callback, int, int);
     void Update();
 
-#if defined(MODULE_CLIENT)
-    u8 unk0[0xC0];
+#if defined(MODULE_CLIENT) || defined(MODULE_SERVER)
+    /* 0x00 */ int mState;
+    /* 0x04 */ void* mCtx;
+    /* 0x08 */ Callback mCallback;
+    /* 0x0C */ int mC;
+    /* 0x10 */ u8 m10; // look up only (no log-on)
+    /* 0x14 */ u32 mPassword[6]; // the password entry (client unk_089100)
+    /* 0x2C */ s8 mRetry;          // the password was entered: retry it on error 15
+    /* 0x30 */ MsConnect mConnect;
 #else
     u8 unk0[0x14];
 #endif
