@@ -1,9 +1,12 @@
-// CModeStateLoginServer (client): loads the static disc pack, connects to
+// CModeStateLoginServer (client and alone): loads the static disc pack, connects to
 // the server (trying the other address once if the first fails), logs in,
 // loads the first field and tells the host; then waits for its zone data.
 // GetStatus: 1 done, 2 failed. Placeholder names.
 // NONMATCHING: draft.
 #include "types.h"
+#ifdef MODULE_ALONE
+#include "alone/CModeStateLoginServer.h"
+#endif
 #include "game/ModeState.h"
 #include "game/TaskManager.h"
 #include "game/CSocket.h"
@@ -23,9 +26,22 @@ extern u8 lbl_3_bss_497F4;   // the field is loaded
 extern u8 lbl_804D6E02;      // who may bind (main.dol)
 extern u16 lbl_804D9532;     // the server's port
 }
+#ifdef MODULE_ALONE
+extern "C" {
+void fn_2_74118(); // SerLoaderLinear's, unnamed in alone
+void fn_2_74128(int map);
+void fn_2_741A0();
+void fn_2_A0ED4();
+extern u8 lbl_8017CCD0[]; // the alone login settings (main.dol)
+}
+#define SetFieldLoaded fn_2_74118
+#define StartFieldLoad fn_2_74128
+#define UpdateFieldLoad fn_2_741A0
+#else
 void SetFieldLoaded();
 void StartFieldLoad(int map);
 void UpdateFieldLoad();
+#endif
 
 // A link's state (main.dol; as in unk_05CA5C.cpp).
 struct LinkState {
@@ -85,6 +101,9 @@ static void OnLoginConnected(void* ctx, int error);
 static void OnLoggedIn(void* ctx, void* reply);
 
 CModeStateLoginServer::CModeStateLoginServer(Mode* owner) : ModeState(4, owner) {
+#ifdef MODULE_ALONE
+    mServer = 0;
+#else
     LinkState* l = &lbl_8017C660;
     mServer = l->mServer;
     if (mServer != l->mServerAlt) {
@@ -92,10 +111,15 @@ CModeStateLoginServer::CModeStateLoginServer(Mode* owner) : ModeState(4, owner) 
     } else {
         mTryAlt = 0;
     }
+#endif
 }
 
 void CModeStateLoginServer::Enter() {
+#ifdef MODULE_ALONE
+    gTaskDrawManager.SetState(0x15, 1);
+#else
     gTaskDrawManager.SetState(0x11, 1);
+#endif
     gTaskProcessManager.SetState(0x10, 1);
     sCurrent = this;
     SetFieldLoaded();
@@ -128,6 +152,9 @@ void CModeStateLoginServer::Update() {
         LoadField();
         break;
     }
+#ifdef MODULE_ALONE
+    fn_2_A0ED4();
+#endif
 }
 
 void CModeStateLoginServer::Draw() {}
@@ -176,9 +203,13 @@ static void OnLoginConnected(void* ctx, int error) {
         s->SetDisconnectCallback(sCurrent, (void*)OnLoginDisconnect);
         u8 bind = lbl_804D6E02;
         lbl_3_bss_54BE0[0] = 0;
+#ifdef MODULE_ALONE
+        s->Send105(sCurrent, OnLoggedIn, fn_80005F9C(), lbl_8017CCD0, fn_80005F9C(), bind);
+#else
         int name = fn_80005F9C();
         LinkState* l = &lbl_8017C660;
         s->Send105(sCurrent, OnLoggedIn, name, l, l->m10, bind);
+#endif
         fn_8002D1BC(10);
         sCurrent->mState = 4;
     } else if (error >= -0x113 && error <= 0x3ED && sCurrent->mTryAlt) {
