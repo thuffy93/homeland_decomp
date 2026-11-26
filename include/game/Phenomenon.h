@@ -747,9 +747,15 @@ struct BlowResult {
 // placeholder names).
 class PhenomenonBlow : public Phenomenon {
 public:
-    PhenomenonBlow(int id, f32 distance, int attack, int a, int b);
+    PhenomenonBlow(int id, f32 distance, int attack, int type, int kind);
     PHENOMENON_DECLARE();
-    /* 0x10 */ u8 unk10[0x24 - 0x10];
+    virtual int GetAmount(u8 clamp);
+
+    /* 0x10 */ int mId;       // reported back (the technique)
+    /* 0x14 */ f32 mDistance; // < 0: pulls the target closer
+    /* 0x18 */ int mAttack;   // < 0: no damage
+    /* 0x1C */ int mType;     // the damage type (1 is not allowed)
+    /* 0x20 */ int mKind;     // 0: a normal attack, 2: wind
 };
 
 // A punch that knocks the target back along the line from the source.
