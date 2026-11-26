@@ -403,6 +403,15 @@ public:
     /* 0x38 */ EffectModel* mBeam;
 };
 
+// The sentinel's beam (EffectCCrSentinelBeam.cpp): a two-part beam
+// stretched from the sentinel to the target, turned with the sentinel.
+class EffectCCrSentinelBeam : public EffectCCrBeam {
+public:
+    EffectCCrSentinelBeam(const EffectSpec* spec, CCreature* from, u16 target, int joint);
+    virtual ~EffectCCrSentinelBeam();
+    virtual u8 IsDone();
+};
+
 // A shot that drains life back to the caster (EffectCCrShotExploitToRecover.cpp).
 class EffectCCrShotExploitToRecover : public EffectCCr {
 public:

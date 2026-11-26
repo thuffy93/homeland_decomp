@@ -23,13 +23,6 @@ struct Angle {
     f32 value;
 };
 
-// The beam (EffectCCrSentinelBeam.cpp). Placeholder.
-class EffectCCrSentinelBeam : public EffectCCr {
-public:
-    EffectCCrSentinelBeam(const EffectSpec* spec, CCreature* owner, u16 target, int a);
-
-    /* 0x30 */ u8 unk30[0xC];
-};
 
 static const u32 sUnk[6] = {0, 0, 6, 0, 0xEBEBEBE6, 0x10101010};
 static const EffectSpec sBeamSpec = {0x67B, 0, 0, 1.0f, 0, 1, 2, 0, 0x101, 0};
