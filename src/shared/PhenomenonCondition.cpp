@@ -41,24 +41,24 @@ s16 AttackInfo::Choose() {
     HANG();
 }
 
-PhenomenonCondition::PhenomenonCondition(int kind, int a) : Phenomenon(0x5A, 0x21) {
-    mKind10 = kind;
+PhenomenonCondition::PhenomenonCondition(int kind, int a) : Phenomenon(0x5A, 0x21), mKind10(kind) {
     mA = a;
 }
 
-PhenomenonCondition::PhenomenonCondition(int kind, int a, const AttackInfo& info) : Phenomenon(0x5A, 0x21), mInfo(info) {
-    mKind10 = kind;
+PhenomenonCondition::PhenomenonCondition(int kind, int a, const AttackInfo& info)
+    : Phenomenon(0x5A, 0x21), mKind10(kind), mInfo(info) {
     mA = a;
 }
 
-PhenomenonCondition::PhenomenonCondition(int kind, int a, int b, const AttackInfo& info) : Phenomenon(0x5A, 0x21), mInfo(info) {
-    mKind10 = kind;
-    mB = b;
+PhenomenonCondition::PhenomenonCondition(int kind, int a, int b, const AttackInfo& info)
+    : Phenomenon(0x5A, 0x21), mKind10(kind), mB(b), mInfo(info) {
     mA = a;
 }
 
 // A piecewise-linear curve through four points.
 static inline f32 Interp(f32 x, const f32* xs, const f32* ys) {
+    f32 x0;
+    f32 y0;
     int i;
     for (i = 0; i < 4; i++) {
         if (x <= xs[i]) {
@@ -71,7 +71,9 @@ static inline f32 Interp(f32 x, const f32* xs, const f32* ys) {
     if (i == 4) {
         return ys[3];
     }
-    return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+    y0 = ys[i - 1];
+    x0 = xs[i - 1];
+    return y0 + (ys[i] - y0) * (x - x0) / (xs[i] - x0);
 }
 
 static inline void CheckKind(int kind) {
@@ -248,6 +250,10 @@ f32 PhenomenonCondition::Chance(int resist) const {
     return chance;
 }
 
+static inline f32 HpRate(s16 max, s16 hp) {
+    return (f32)hp / (f32)max;
+}
+
 // Whether a cure of condition 0xB/0xC works: likelier the lower the
 // target's HP.
 u8 PhenomenonCondition::Roll() {
@@ -277,10 +283,13 @@ u8 PhenomenonCondition::Roll() {
 }
 
 u8 PhenomenonCondition::ClearAll() {
-    u8 cleared = 0;
-    SCondition* cond = &mTarget->mParams;
+    SCondition* cond;
+    u8 cleared;
+    int i;
+    cleared = 0;
+    cond = &mTarget->mParams;
     GiftPrepare(mTarget);
-    for (int i = 0; i < CONDITION_COUNT; i++) {
+    for (i = 0; i < CONDITION_COUNT; i++) {
         if (cond->mSlots[cond->Find(i)] == i) {
             cond->Clear(i);
             cleared = 1;
@@ -290,9 +299,12 @@ u8 PhenomenonCondition::ClearAll() {
 }
 
 u8 PhenomenonCondition::ClearTemporary() {
-    u8 cleared = 0;
-    SCondition* cond = &mTarget->mParams;
-    for (int i = 0; i < CONDITION_COUNT; i++) {
+    SCondition* cond;
+    int i;
+    u8 cleared;
+    cleared = 0;
+    cond = &mTarget->mParams;
+    for (i = 0; i < CONDITION_COUNT; i++) {
         if (!cond->IsPermanent(i) && cond->mSlots[cond->Find(i)] == i) {
             cond->Clear(i);
             cleared = 1;
@@ -319,6 +331,10 @@ int PhenomenonCondition::GetAmount(u8 clamp) const {
     case 0:
         CheckKind(mKind10);
         return 100.0f * Chance(clamp ? 1 : 0);
+    case 1:
+    case 2:
+    case 3:
+        break;
     }
     return 0;
 }
