@@ -7,6 +7,9 @@
 #include "game/NetStartupTask.h"
 #include "game/SocketBase.h"
 #include "game/common.h"
+#ifdef MODULE_SERVER
+#include "server/TakeBackBalloon_2.h"
+#endif
 #ifdef MODULE_ALONE
 #include "alone/TakeBackBalloon_2.h"
 #endif
