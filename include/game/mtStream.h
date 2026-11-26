@@ -594,4 +594,37 @@ public:
     /* 0x40 */ s16 mError;
 };
 
+// The server's cipher managers by session id.
+class mpsMultiCipherManager : public mtObject_static {
+public:
+    mpsMultiCipherManager() {
+        m4 = 1;
+        m8 = 0;
+    }
+    virtual ~mpsMultiCipherManager() {}
+    virtual u8 Register(u32 id, mpsCipherManager* manager) = 0;
+    virtual void Unregister(u32 id) = 0;
+    virtual mpsCipherManager* Get(u32 id) = 0;
+    virtual void Reset() = 0;
+
+    /* 0x4 */ int m4;
+    /* 0x8 */ u8 m8;
+};
+
+class mpsMultiCipherManager_Table : public mpsMultiCipherManager {
+public:
+    mpsMultiCipherManager_Table();
+    virtual ~mpsMultiCipherManager_Table();
+    virtual u8 Register(u32 id, mpsCipherManager* manager);
+    virtual void Unregister(u32 id);
+    virtual mpsCipherManager* Get(u32 id);
+    virtual void Reset();
+
+    u8 Create(u32 maxId);
+    static void Reserve(u32 maxId);
+
+    /* 0x0C */ u32 mMaxId;
+    /* 0x10 */ mpsCipherManager** mTable;
+};
+
 #endif

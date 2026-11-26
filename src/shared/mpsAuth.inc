@@ -11,3 +11,32 @@ u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth) {
     }
     return mtStreamOutputBuffer::sError == -1;
 }
+
+// The server object's message pool and send (other units).
+class mpsMessagePool {
+public:
+    virtual ~mpsMessagePool();
+    virtual mpsMessage* Acquire(int flags);
+    virtual void Release(mpsMessage* msg);
+};
+extern "C" {
+extern u8* lbl_4_bss_BD7F4; // the server
+u8 fn_4_EB40C(u8* server, mpsMessage* msg);
+}
+
+u8 mpsSendAuth(MpsAuth* auth) {
+    u8* server = lbl_4_bss_BD7F4;
+    mpsMessagePool* pool = (mpsMessagePool*)(server + 0x1FC);
+    mpsMessage* msg = pool->Acquire(0);
+    if (!msg) {
+        return 0;
+    }
+    msg->mId = 0x7000;
+    u8 ok = WriteAuth(msg->Writer(), auth);
+    msg->Finish();
+    if (ok) {
+        ok = fn_4_EB40C(server, msg);
+    }
+    pool->Release(msg);
+    return ok;
+}

@@ -735,6 +735,9 @@ NETWRITE(unsigned char, 0)
 // ---- the cipher modules ----------------------------------------------------
 #include "shared/mtCipherModule.inc"
 #include "shared/mpsCipherManager.inc"
+#else
+// ---- mtIntervalTimer --------------------------------------------------------
+#include "shared/mtIntervalTimer.inc"
 #endif
 
 // ---- mpsCommunicationModule ------------------------------------------------

@@ -22,7 +22,6 @@ u8 mpsWriteKind(NetMessage* msg, u16 kind);
 void* mpsGetReceiveDispatcher();
 void* mpsGetSendDispatcher();
 
-#ifndef MODULE_SERVER
 // Sends a keepalive every mKeepAlive seconds.
 void mpsCommunicationModule::Ping() {
     s64 now = OSGetTime();
@@ -33,6 +32,7 @@ void mpsCommunicationModule::Ping() {
     }
 }
 
+#ifndef MODULE_SERVER
 void mpsCommunicationModule::SetKeepAlive(u32 seconds) {
     mKeepAlive = seconds;
     if (seconds) {
