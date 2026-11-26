@@ -85,8 +85,11 @@ Splitting a unit further, or moving a boundary, costs nothing while the unit is 
 
 - **`avetcp/unk_8009A4D0.c`:** handing received TCP data to the user (copies from the receive ring into the user's buffer in up to two pieces, then calls back; a closing connection reports -7 or -11). 2 of 2, **Matching**. It owns the two jump tables at .data 0x80176478-0x801764D8 (added to splits.txt).
 - **`avetcp/unk_800A16D8.c`:** the buffer allocator, a Fibonacci buddy system (block header 0x20 bytes, six free lists `lbl_804A39C8`, level sizes `lbl_804D6AF8`). 5 of 9, 77%. Free/alloc/init/split are 64-87%: the original hoists the list base and size table differently; macros, list-pointer locals and auto-inlined helpers were tried (index-local macros are best so far; static helpers get emitted as extra functions).
-- **`avetcp/unk_80081418.c`:** buffer cursors (`BufCursor`: an address plus a kind; kind 2 is a packet-buffer handle resolved through `lbl_804A2320`) and a table of 0x9C-byte work slots. 9 of 12, 53% (`fn_8008150C`, the Internet checksum over a buffer chain, is not written yet; `fn_8008190C` 83%, `fn_80081840` 89%).
-- **`avetcp/unk_800A3F0C.c`:** PPPoE sessions (one, 0xE18 bytes, `lbl_804A82F0`): find by discovery cookie or session ID, the session header for outgoing frames (ethertype 0x8864), close, module start/stop. 6 of 12, 57% (`fn_800A4114`, the receive dispatch, and `fn_800A45AC`, session setup, are not written yet; the rest 96-100%).
+- **`avetcp/unk_80081418.c`:** buffer cursors (`BufCursor`: an address plus a kind; kind 2 is a packet-buffer handle resolved through `lbl_804A2320`), the Internet checksum over an `IoList` of pieces (`fn_8008150C`, 92%; one address computation's load order) and a table of 0x9C-byte work slots. 9 of 12, .text 90.5% (`fn_8008190C` 83%, `fn_80081840` 89%).
+- **`avetcp/unk_800A3F0C.c`:** PPPoE sessions (one, 0xE18 bytes, `lbl_804A82F0`): find by discovery cookie or session ID, the receive dispatch (`fn_800A4114`, 99.2%: the original gives each address-taken u16 a 4-byte slot), session open (`fn_800A45AC`, 95.4%), the session header for outgoing frames (ethertype 0x8864), close, module start/stop. 6 of 12, .text 96.7%.
+- **`avetcp/unk_8007EA24.c`:** Van Jacobson TCP/IP header decompression (RFC 1144, the BSD `sl_uncompress_tcp` design), with `GETBYTE`/`DECODE` macros for the inlined byte reader. 96.5%: the two parameters get r27/r28 where the original has r30/r31.
+- **`avetcp/unk_80072EFC.c`:** the stack's memory layout (`AveConfig`, the size it needs, carving the caller's block) and each module's default-settings fill function. 28 of 33, .text 99.1%; the fills were generated from the asm (`tools/avetcp/fillgen.py`: each store in order with its width), the rest differ only in temporary registers.
+- **`avetcp/unk_80084800.c`:** the network interfaces (`IfEntry`, 0x34 bytes: flags, MTU, the driver's `IfOps`): add, remove, the checked calls into the operations, the flag tests and the MTU. 18 of 24, .text 98.5%.
 - **Shared header:** `include/avetcp/avetcp.h` has `BufCursor`, `PktBuf`/`PktTable` (`gPktTable`), `Tcb` (a TCP connection, 0x55C bytes, `gTcbTable`) and the copy/cursor helpers.
 
 ### Patterns learned (batch 2)
@@ -98,6 +101,16 @@ Splitting a unit further, or moving a boundary, costs nothing while the unit is 
 - **Loops:** the order of the `for` step matters (`s++, i++` vs `i++, s++`), and so does the declaration order of the loop variables (it decides the registers).
 - **One variable per value:** with this compiler a named local keeps its own register; reuse a variable where the original does (`p += n` rather than a second pointer), and use a separate local where it copies a value (`n = count > len ? len : count` into a signed `n`).
 - **Busy-wait loops** written as "call; while (flag) { call; }" match where `do/while` doesn't.
+
+### Patterns learned (batch 3)
+
+- **A `beq` to the code followed by a `b` past it is a one-case `switch`** (`switch (flags) { case 1: ...; default: ... }`); `if`/`else` in either order gives `bne`.
+- **Named locals and the frame:** an address-taken local gets a stack slot, and so does each inline function's local; plain locals in registers don't. When the frame is too big, look for a local only used to hold a value (fn_8008150C's `PktBuf* e`); when too small, the original has another address-taken local or a 4-byte slot per u16.
+- **A value held in a local becomes `lwz r0` + `mr r12`:** call a function-pointer field directly (`e->mOps.op(...)`) rather than through `IfOp f = e->mOps.op`.
+- **Pass-through arguments:** when a wrapper's temporaries avoid r3-r6, the call forwards the wrapper's own arguments (`fn_80085090(n, a, b, c)` calls `op(n, a, b, c)`).
+- **Struct copies:** a run of `lwz`/`lwz`/`stw`/`stw` pairs is a struct assignment (`*(Words40*)dst = *(Words40*)src`).
+- **Sign of a halfword load follows the destination:** to get `lha` from a `u16` global, store it into an `s16` field (`*(s16*)(p + 4) = (s16)g`).
+- **Pool addresses past 64 KB:** one `u8* hi = pool + 0x10000` and offsets from it reproduce the single `addis`.
 
 ## How to continue
 

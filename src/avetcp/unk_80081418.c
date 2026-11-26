@@ -60,6 +60,132 @@ s32 fn_800814A0(BufCursor* c) {
     return -1;
 }
 
+#define PKT_ENTRY(h) ((PktBuf*)(gPktTable.mBufs + (s16)((h) >> 24) * 0x3C))
+#define PKT_ADDR2(h) (PKT_ENTRY(h)->mSegs[(s16)(u8)((h) >> 16)].mOffset + ((u16)(h) + PKT_ENTRY(h)->mBase))
+
+/* A list of buffer pieces (a length and a cursor each, 0xC bytes). */
+typedef struct IoVec {
+    /* 0x0 */ s16 mLen;
+    /* 0x2 */ u8 unk2[2];
+    /* 0x4 */ BufCursor mCur;
+} IoVec;
+
+typedef struct IoList {
+    /* 0x0 */ u32 unk0;
+    /* 0x4 */ s32 mCount;
+    /* 0x8 */ u32 unk8;
+    /* 0xC */ IoVec mVecs[1];
+} IoList;
+
+u16 fn_80094760(const u8* data, s16 words); /* the ones' complement sum of words */
+
+/* The ones' complement checksum over a list's pieces (from the last when
+ * reverse is 1, else from the second); an odd byte carries to the next. */
+u16 fn_8008150C(IoList* list, s16 reverse) {
+    IoVec* v;
+    BufCursor* c;
+    u32 sum;
+    const u8* data;
+    s32 n;
+    s32 i;
+    s16 odd;
+    s16 len;
+    union {
+        u16 w;
+        u8 b[2];
+    } pair;
+
+    sum = 0;
+    odd = 0;
+    n = list->mCount;
+    pair.w = 0;
+    if (reverse == 1) {
+        v = (IoVec*)list + n;
+        while (n != 0) {
+            c = &v->mCur;
+            n--;
+            v--;
+            switch (c->mKind) {
+            case 1:
+            case 4:
+                data = (const u8*)c->mAddr;
+                break;
+            case 2:
+                if (!PKT_OK(c->mAddr)) {
+                    return 0;
+                }
+                data = (const u8*)PKT_ADDR2(c->mAddr);
+                break;
+            case 3:
+                data = (const u8*)v[1].mCur.mAddr;
+                break;
+            }
+            len = v[1].mLen;
+            if (odd) {
+                pair.b[1] = *data++;
+                len--;
+                sum += pair.w;
+            }
+            if (len & 1) {
+                pair.b[0] = data[len - 1];
+                odd = 1;
+                len--;
+                pair.b[1] = 0;
+            } else {
+                pair.w = 0;
+                odd = 0;
+            }
+            sum += fn_80094760(data, (s16)(len >> 1));
+        }
+        if (odd) {
+            sum += pair.w;
+        }
+    } else {
+        for (i = 1; i < n; i++) {
+            c = &list->mVecs[i].mCur;
+            switch (c->mKind) {
+            case 1:
+            case 4:
+                data = (const u8*)c->mAddr;
+                break;
+            case 2:
+                if (!PKT_OK(c->mAddr)) {
+                    return 0;
+                }
+                data = (const u8*)PKT_ADDR2(c->mAddr);
+                break;
+            case 3:
+                data = (const u8*)list->mVecs[i].mCur.mAddr;
+                break;
+            }
+            len = list->mVecs[i].mLen;
+            if (odd) {
+                pair.b[1] = *data++;
+                len--;
+                sum += pair.w;
+            }
+            if (len & 1) {
+                pair.b[0] = data[len - 1];
+                odd = 1;
+                len--;
+                pair.b[1] = 0;
+            } else {
+                pair.w = 0;
+                odd = 0;
+            }
+            sum += fn_80094760(data, (s16)(len >> 1));
+        }
+        if (odd) {
+            sum += pair.w;
+        }
+    }
+    if (sum & 0xFFFF0000) {
+        sum = (sum >> 16) + (u16)sum;
+        sum += sum >> 16;
+    }
+    return sum;
+}
+
 void fn_800817EC(BufCursor* c, u32 n) {
     switch (c->mKind) {
     case 1:
