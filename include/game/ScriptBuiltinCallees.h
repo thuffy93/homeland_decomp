@@ -3227,8 +3227,8 @@ u16 HostBD80__FPv(void*);
 #define SBC_BD80 HostBD80__FPv
 int HostBE88__FPUsiUsUs(int, u16, int, int);
 #define SBC_BE88 HostBE88__FPUsiUsUs
-s16 fn_2_C21C(int, int);
-#define SBC_C21C fn_2_C21C
+s16 TechniqueCost__FP9CCreaturei(int, int);
+#define SBC_C21C TechniqueCost__FP9CCreaturei
 #ifdef SBD_DECLARE
 extern int gModelInfo;
 #endif

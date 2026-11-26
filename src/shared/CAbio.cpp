@@ -1,7 +1,11 @@
-// Technique helpers (client; alone merges this unit with CAbio_2): names, the MP cost after the
+// Technique helpers (client, and alone Creature.cpp): names, the MP cost after the
 // equipment's discount, the sort order and the field feats, plus the
 // per-weapon-kind tables CControllablePlayer reads. Placeholder names.
 #include "game/StateCC.h"
+
+#ifdef MODULE_ALONE
+#define IsTechniqueFlagged IsPowerAttack // (alone's name, as STechniqueDirectAttack)
+#endif
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
@@ -79,6 +83,27 @@ const char* AbioName(int id) {
     }
     return gTechniqueNames[id];
 }
+
+#ifdef MODULE_ALONE
+// Whether the technique is a spell or one of 0xF1-0xF4, other than 0xE2,
+// 0xEE and 0xEF (SCreature.cpp).
+static inline bool IsF1ToF4(int technique) {
+    bool in = false;
+    if (technique >= 0xF1 && technique <= 0xF4) {
+        in = true;
+    }
+    return in;
+}
+
+u8 TechniqueC14C(int technique) {
+    if (IsSpell(technique) || IsF1ToF4(technique)) {
+        if (technique != 0xE2 && technique != 0xEE && technique != 0xEF) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 u8 IsTechniqueFlagged(int id) {
     switch (id) {
