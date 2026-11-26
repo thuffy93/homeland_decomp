@@ -1,0 +1,9 @@
+#define fn_3_9ECDC fn_2_34FDC
+#define fn_3_9ED20 fn_2_35020
+#define fn_3_9ED4C fn_2_3504C
+#define fn_3_9ED94 fn_2_35094
+#define fn_3_9EE00 fn_2_35100
+#define fn_3_9EE0C fn_2_3510C
+#define fn_3_9EEF8 fn_2_351F8
+#define fn_3_9EF1C fn_2_3521C
+#define lbl_3_bss_5F728 lbl_2_bss_9AC8
