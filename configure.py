@@ -1398,7 +1398,7 @@ config.libs += [
             Object(NonMatching, "alone/unk_0748D0.cpp"),
             Object(NonMatching, "alone/unk_0749BC.cpp"),
             Object(NonMatching, "alone/unk_074AA0.cpp"),
-            Object(NonMatching, "alone/unk_074B84.cpp"),
+            Object(Matching, "alone/unk_074B84.cpp"),
             Object(NonMatching, "alone/SerLoader_2.cpp"),
             Object(NonMatching, "alone/unk_076160.cpp"),
             Object(Matching, "alone/unk_076564.cpp"),
