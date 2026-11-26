@@ -668,4 +668,5 @@ NETWRITE(unsigned char, 0)
 #ifndef MODULE_SERVER
 // ---- the cipher modules ----------------------------------------------------
 #include "shared/mtCipherModule.inc"
+#include "shared/mpsCipherManager.inc"
 #endif

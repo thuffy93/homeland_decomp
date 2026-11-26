@@ -230,4 +230,45 @@ public:
     /* 0x10 */ u32** mS;  // [4][256]
 };
 
+// A session's ciphers: the handshake key exchange and, after it, each
+// message as {u16 checksum, u32 sequence, u16 length, data} encrypted.
+class mpsCipherManager : public mtObject_static {
+public:
+    mpsCipherManager();
+    virtual ~mpsCipherManager();
+    // Client: our hello (our send key, under the handshake key).
+    virtual u8 MakeHello(u8* out, u32* outSize);
+    // Server: takes a hello, answers with it and its own key.
+    virtual u8 Accept(const u8* in, u32 size, u8* out, u32* outSize);
+    // Client: checks the answer, takes the server's key, echoes it.
+    virtual u8 Respond(const u8* in, u32 size, u8* out, u32* outSize);
+    // Server: checks the echo.
+    virtual u8 CheckEcho(const u8* in, u32 size);
+    virtual u8 Encrypt(const u8* in, u32 size, u8* out, u32* outSize);
+    virtual u8 Decrypt(const u8* in, u32 size, u8* out, u32* outSize);
+
+    u8 Setup(mtCipherModule* key, mtCipherModule* sendKey, mtCipherModule* recvKey, u16 sendLength, u16 recvLength, u32 blockLength);
+    static void Reserve(u16 sendLength, u16 recvLength, u32 blockLength);
+
+    u8 SetRecvKey(const u8* data, u16 size) {
+        if (mRecvKey->SetKey(data, size)) {
+            mRecvSeq = 0;
+            return 1;
+        }
+        return 0;
+    }
+
+    /* 0x04 */ mtCipherModule* mKey;     // the handshake key
+    /* 0x08 */ mtCipherModule* mSendKey;
+    /* 0x0C */ mtCipherModule* mRecvKey;
+    /* 0x10 */ u8* mBuffer;
+    /* 0x14 */ u32 mBufferSize;
+    /* 0x18 */ u8* mKeyBuffer;
+    /* 0x1C */ u8* mKeyBuffer2;
+    /* 0x20 */ u16 mKeyBufferSize;
+    /* 0x24 */ u32 mSendSeq;
+    /* 0x28 */ u8 mRekeyPending; // (the send sequence wrapped)
+    /* 0x2C */ u32 mRecvSeq;
+};
+
 #endif

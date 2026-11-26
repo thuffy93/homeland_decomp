@@ -238,39 +238,6 @@ struct MpsCipherConfig {
     /* 0x18 */ u16 mPlainIdCount;
 };
 
-// The cipher (mtStreamOutputBuffer.cpp).
-class MpsCipher {
-public:
-    MpsCipher();
-    virtual ~MpsCipher();
-    virtual u8 MakeHello(u8* out, int* outSize);
-    virtual void vf10();
-    virtual u8 Respond(const u8* in, u32 size, u8* out, int* outSize);
-    virtual void vf18();
-    virtual u8 Encrypt(const u8* in, u32 size, u8* out, int* outSize);
-    virtual u8 Decrypt(const u8* in, u32 size, u8* out, int* outSize);
-
-    u8 SetRecvKey(const u8* data, u16 size) {
-        if (mRecvKey->SetKey(data, size)) {
-            mRecvKeyed = 0;
-            return 1;
-        }
-        return 0;
-    }
-
-    /* 0x04 */ u8 unk4[4];
-    /* 0x08 */ mtCipherModule* mSendKey;
-    /* 0x0C */ mtCipherModule* mRecvKey;
-    /* 0x10 */ u8 unk10[0x14];
-    /* 0x24 */ int mSendKeyed;
-    /* 0x28 */ u8 mRekeyPending;
-    /* 0x2C */ int mRecvKeyed;
-};
-
-extern "C" {
-u8 fn_3_A6B14(MpsCipher* c, mtBlowfishCipherModule* a, mtBlowfishCipherModule* c2, mtBlowfishCipherModule* b, u16 sessionKey, u16 clientKey, u16 block);
-void fn_3_A6C20(u16 sessionKey, u16 clientKey, u16 block);
-}
 
 
 // A cipher session: wraps a session, encrypting what it sends and decrypting
@@ -304,7 +271,7 @@ public:
         }
         u8* cur = msg->mCur;
         int size = mBufSize;
-        if (!mCipher.Encrypt(mPending->mBegin, mPending->mCur - mPending->mBegin, mBuf, &size)) {
+        if (!mCipher.Encrypt(mPending->mBegin, mPending->mCur - mPending->mBegin, mBuf, (u32*)&size)) {
             return 0;
         }
         mPending->mCur = mPending->mBegin;
@@ -319,7 +286,7 @@ public:
         return ok;
     }
 
-    /* 0x04 */ MpsCipher mCipher;
+    /* 0x04 */ mpsCipherManager mCipher;
     /* 0x34 */ mtBlowfishCipherModule mKey;
     /* 0x48 */ mtBlowfishCipherModule mClientKey;
     /* 0x5C */ mtBlowfishCipherModule mSessionKey;
@@ -1017,7 +984,7 @@ inline NetMessage* mpsClientCipherManager::Receive() {
         return msg;
     }
     int size = mBufSize;
-    if (!mCipher.Decrypt(msg->mCur, msg->mSize - mHeaderLength - 2, mBuf, &size)) {
+    if (!mCipher.Decrypt(msg->mCur, msg->mSize - mHeaderLength - 2, mBuf, (u32*)&size)) {
         mSession->Release();
         fn_3_A7724(mSession);
         return 0;
@@ -1052,7 +1019,7 @@ u8 mpsClientCipherManager::EndSend() {
         msg->WriteData(mRandom, mRandomLength);
         Flush();
         if (mCipher.mSendKey->SetKey(mRandom, mRandomLength)) {
-            mCipher.mSendKeyed = 1;
+            mCipher.mSendSeq = 1;
         }
         mCipher.mRekeyPending = 0;
     }
@@ -1082,7 +1049,7 @@ u8 mpsClientCipherManager::Answer() {
         return 0;
     }
     int size = mBufSize;
-    if (!mCipher.Respond(msg->mCur, msg->mSize - (msg->mCur - msg->mBegin), mBuf, &size)) {
+    if (!mCipher.Respond(msg->mCur, msg->mSize - (msg->mCur - msg->mBegin), mBuf, (u32*)&size)) {
         fn_3_A7724(mSession);
         return 0;
     }
@@ -1099,10 +1066,10 @@ u8 mpsClientCipherManager::Hello() {
         mRandom[i] = rand() % 256;
     }
     if (mCipher.mSendKey->SetKey(mRandom, mRandomLength)) {
-        mCipher.mSendKeyed = 1;
+        mCipher.mSendSeq = 1;
     }
     int size = mBufSize;
-    if (!mCipher.MakeHello(mBuf, &size)) {
+    if (!mCipher.MakeHello(mBuf, (u32*)&size)) {
         fn_3_A7724(mSession);
         return 0;
     }
@@ -1210,7 +1177,7 @@ u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
                     mRandom = (u8*)fn_3_A1C04(config->mSessionKeyLength);
                     mRandomLength = config->mSessionKeyLength;
                     if (mRandom) {
-                        if (fn_3_A6B14(&mCipher, &mKey, &mSessionKey, &mClientKey, config->mSessionKeyLength, config->mClientKeyLength, config->mBlockLength)) {
+                        if (mCipher.Setup(&mKey, &mSessionKey, &mClientKey, config->mSessionKeyLength, config->mClientKeyLength, config->mBlockLength)) {
                             mBlockLength = config->mBlockLength;
                             mHeaderLength = config->mHeaderLength;
                             if (config->mPlainIds && config->mPlainIdCount) {
@@ -1273,7 +1240,7 @@ void mpsClientCipherManager::CountHeap(const MpsCipherConfig* config) {
     mtBlowfishCipherModule::Reserve(config->mClientKeyLength);
     mtBlowfishCipherModule::Reserve(config->mSessionKeyLength);
     fn_3_A1CE0(config->mSessionKeyLength);
-    fn_3_A6C20(config->mSessionKeyLength, config->mClientKeyLength, config->mBlockLength);
+    mpsCipherManager::Reserve(config->mSessionKeyLength, config->mClientKeyLength, config->mBlockLength);
     const u16* ids = config->mPlainIds;
     if (ids) {
         int count = config->mPlainIdCount;
