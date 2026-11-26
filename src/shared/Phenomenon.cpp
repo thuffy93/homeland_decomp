@@ -56,5 +56,5 @@ void Phenomenon::ApplyAgain(PhenomenonResult* out) {
 
 void Phenomenon::ApplyQuiet(PhenomenonResult* out) {
     Phenomenon::Apply(out);
-    out->mFlags |= 4;
+    out->mFlags |= (u8)4;
 }
