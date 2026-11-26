@@ -718,4 +718,34 @@ public:
 // The source's INT over the target's, through a table (PhenomenonDamage.cpp).
 f32 MindRate(SCreature* source, SCreature* target);
 
+// What the blows report (PhenomenonBlow, PhenomenonStrokeBlow). Placeholder
+// names.
+struct BlowResult {
+    /* 0x00 */ u8 unk0[7];
+    /* 0x07 */ u8 mDamageResult;
+    /* 0x08 */ Vec2 mPos;       // where the target ended up
+    /* 0x10 */ s16 mDamage;
+    /* 0x12 */ s16 mHp;
+    /* 0x14 */ s16 mSteps;      // how far it was knocked back
+    /* 0x16 */ u8 mDamageFlags; // PhenomenonDamage::k*
+    /* 0x17 */ u8 mFlags;       // kMoved, kHit
+    /* 0x18 */ u8 mCondition;
+
+    // mFlags (weak .rodata bytes, kept in PhenomenonBlow's unit).
+    static const u8 kMoved = 1;
+    static const u8 kHit = 2;
+};
+
+// A punch that knocks the target back along the line from the source.
+class PhenomenonStrokeBlow : public Phenomenon {
+public:
+    PhenomenonStrokeBlow(int attack, s16 power, f32 distance);
+    PHENOMENON_DECLARE();
+    virtual int GetAmount(u8 clamp);
+
+    /* 0x10 */ int mAttack;
+    /* 0x14 */ u8 mCritical;
+    /* 0x18 */ f32 mDistance; // how far it knocks the target back
+};
+
 #endif
