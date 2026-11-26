@@ -22,7 +22,9 @@ extern int gKtieModeConfig[3];
 class KtieEditor {
 public:
     static void* operator new(unsigned long size);
+    static void operator delete(void* p);
     KtieEditor();
+    ~KtieEditor();
 
     virtual bool IsReady();
     // The character (SJIS) at position index of the reel at (col, row).
