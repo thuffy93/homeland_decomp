@@ -165,7 +165,7 @@ extern "C" char* strcpy(char* dst, const char* src);
 
 void FieldMark(struct CameraField* field, int a, Vec2* pos); // alone 0x17AD0 (placeholder)
 
-void PhenomenonEnded(SCreature* c, SCreature* by, u8 arg, Phenomenon* p); // alone 0xEFB90 (placeholder)
+void PhenomenonEnded(SCreature* c, SCreature* by, int arg, Phenomenon* p); // alone 0xEFB90 (placeholder)
 
 u8 GetKindRate(int kind, int idx);
 

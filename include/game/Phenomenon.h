@@ -488,6 +488,11 @@ public:
 
 class PhenomenonField : public Phenomenon {
 public:
+    PhenomenonField(u8 field, s8 arg1, s8 arg2) : Phenomenon(0x5A, 0x21) {
+        mField = field;
+        mArg1 = arg1;
+        mArg2 = arg2;
+    }
     PHENOMENON_DECLARE();
     /* 0x10 */ u8 mField;
     /* 0x11 */ s8 mArg1;
