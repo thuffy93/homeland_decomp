@@ -516,6 +516,8 @@ public:
     void ToNull(); // fn_2_E0740
     // What a blocked owner does instead (placeholder).
     void OnBlocked(); // fn_2_E04A0
+    // What a confused owner does instead (placeholder).
+    void OnConfused(); // fn_2_E0314
     // Walks the owner toward a point (placeholder).
     void MoveToward(Vec2* to, f32 margin, int flag); // fn_2_E0C28
 
@@ -539,11 +541,14 @@ public:
 class MoveAlgorithmTowardCreature : public MoveAlgorithm {
 public:
     MoveAlgorithmTowardCreature(SCreature* owner, SCreature* target, f32 range, f32 margin);
-    virtual void Enter();
     virtual void Update();
-    virtual void Exit();
+    virtual void Enter();
     virtual int V14();
-    /* 0x18 */ u8 unk18[0x28 - 0x18];
+    /* 0x18 */ u16 mTargetId;
+    /* 0x1C */ f32 mRange;  // < 0: no limit (placeholder)
+    /* 0x20 */ f32 mMargin; // how near is near enough (placeholder)
+    /* 0x24 */ u16 mTimer;  // frames left (placeholder)
+    /* 0x26 */ u8 unk26[0x28 - 0x26];
 };
 
 // Runs away from creatures (MoveAlgorithmRunAway.cpp). Placeholder.
@@ -1255,7 +1260,9 @@ public:
 #endif
     /* 0x486 / 0x48A */ IdPair mPair;
     /* 0x48A / 0x48E */ u16 mLastId;
-    /* 0x48C / 0x490 */ u8 unk48C[0x491 - 0x48C];
+    /* 0x48C / 0x490 */ u8 unk48C[0x48F - 0x48C];
+    /* 0x48F / 0x493 */ s8 mStayHome; // walks back past mWatchRange from home (placeholder)
+    /* 0x490 / 0x494 */ u8 unk490[1];
     /* 0x491 / 0x495 */ s8 mHasStolen;  // mStolenItem is set (placeholder)
     /* 0x492 / 0x496 */ u16 mStolenItem; // the item ID it stole (placeholder)
     /* 0x494 / 0x498 */ u8 unk494[0x498 - 0x494];
