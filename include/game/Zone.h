@@ -29,7 +29,11 @@ struct ZoneTable {
 // alone; placeholder).
 struct ZoneCell {
     ZoneCell() {}
-    u8 unk0[0x14];
+    /* 0x00 */ f32 m0;
+    /* 0x04 */ f32 m4;
+    /* 0x08 */ f32 m8;
+    /* 0x0C */ u16 mC;
+    /* 0x10 */ f32 m10;
 };
 
 class Zone {
@@ -40,7 +44,7 @@ public:
     /* 0x0C0 / 0x104 */ int mMap; // -1: none
     /* 0x0C4 / 0x108 */ CameraField mLoader; // the zone map (Camera.h)
     /* 0x23C / 0x27C */ u8 m23C;
-    /* 0x23D / 0x27D */ u8 unk23D[0xF];
+    /* 0x23D / 0x27D */ u8 unk23D[0xC]; // (the cells are 4-aligned)
     /* 0x24C / 0x28C */ ZoneCell mCells[0x20];
     /* 0x4CC / 0x50C */ int m4CC;
 };
