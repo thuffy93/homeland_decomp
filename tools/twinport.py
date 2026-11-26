@@ -6,11 +6,14 @@
 import re, sys
 sys.path.insert(0, 'tools')
 from alone_pairs import functions
-cu, base, mod, tu = sys.argv[1:5]
-d = {'alone': '2', 'server': '4'}[mod]
-c = functions('client', cu); t = functions(mod, tu)
+args = [a for a in sys.argv[1:] if not a.startswith('--from=')]
+srcmod = next((a[7:] for a in sys.argv[1:] if a.startswith('--from=')), 'client')
+cu, base, mod, tu = args[:4]
+D = {'client': '3', 'alone': '2', 'server': '4'}
+d = D[mod]; sd = D[srcmod]
+c = functions(srcmod, cu); t = functions(mod, tu)
 assert [x[1] for x in c] == [x[1] for x in t], 'sizes differ'
-SYM = re.compile(r'\b((?:fn|lbl|jumptable)_[3%s]_\w+)' % d)
+SYM = re.compile(r'\b((?:fn|lbl|jumptable)_[%s%s]_\w+)' % (sd, d))
 m = {}
 for (cn, _, ci), (tn, _, ti) in zip(c, t):
     m.setdefault(cn, tn)
@@ -21,8 +24,8 @@ for (cn, _, ci), (tn, _, ti) in zip(c, t):
                 for p, q in zip(xs, ys):
                     m.setdefault(p, q)
 src = open('src/shared/%s.cpp' % base).read()
-used = sorted(set(re.findall(r'\b((?:fn|lbl)_3_[0-9A-F_]+)\b', src)))
-out = ['// The %s names of the client names src/shared/%s.cpp uses' % (mod, base),
+used = sorted(set(re.findall(r'\b((?:fn|lbl)_%s_[0-9A-F_]+)\b' % sd, src)))
+out = ['// The %s names of the %s names src/shared/%s.cpp uses' % (mod, srcmod, base),
        '// (tools/twinport.py). Include under MODULE_%s.' % mod.upper()]
 for u in used:
     out.append('#define %s %s' % (u, m[u]) if u in m else '// unmapped: %s' % u)
@@ -33,7 +36,7 @@ p = 'config/GHEE91/%s/symbols.txt' % mod
 s = open(p).read()
 n = 0
 for (cn, _, _), (tn, _, _) in zip(c, t):
-    if cn == tn or re.match(r'fn_3_', cn):
+    if cn == tn or re.match(r'fn_%s_' % sd, cn):
         continue
     new = cn.replace('_%s_cpp' % cu, '_%s_cpp' % tu)
     extra = ' scope:local' if new.startswith('__sinit') else ''
