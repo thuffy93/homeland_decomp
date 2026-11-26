@@ -1818,7 +1818,7 @@ config.libs += [
             Object(Matching, "client/unk_002724.cpp", source="shared/unk_002724.cpp"),
             Object(NonMatching, "client/unk_002808.cpp"),
             Object(Matching, "client/SocketBase.cpp"),
-            Object(NonMatching, "client/unk_003308.cpp"),
+            Object(NonMatching, "client/unk_003308.cpp", source="shared/unk_003308.cpp"),
             Object(NonMatching, "client/unk_003610.cpp"),
             Object(NonMatching, "client/unk_00396C.cpp"),
             Object(NonMatching, "client/ManualMsgSender.cpp"),
