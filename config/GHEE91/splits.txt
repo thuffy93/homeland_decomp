@@ -1955,6 +1955,105 @@ dolphin/dvd/fstload.c:
 	.sdata      start:0x804D6AA0 end:0x804D6AB0
 	.sbss       start:0x804D8AC0 end:0x804D8AD0
 
+avetcp/unk_80071F20.c:
+	.text       start:0x80071F20 end:0x80071F9C
+
+avetcp/unk_80071F9C.c:
+	.text       start:0x80071F9C end:0x80072404
+
+avetcp/unk_80072404.c:
+	.text       start:0x80072404 end:0x80072EFC
+
+avetcp/unk_80072EFC.c:
+	.text       start:0x80072EFC end:0x800736C0
+
+avetcp/unk_800736C0.c:
+	.text       start:0x800736C0 end:0x80074D74
+
+avetcp/unk_80074D74.c:
+	.text       start:0x80074D74 end:0x800759FC
+
+avetcp/ppp.c:
+	.text       start:0x800759FC end:0x8007A06C
+
+avetcp/unk_8007A06C.c:
+	.text       start:0x8007A06C end:0x8007B768
+
+avetcp/unk_8007B768.c:
+	.text       start:0x8007B768 end:0x8007D614
+
+avetcp/unk_8007D614.c:
+	.text       start:0x8007D614 end:0x8007EA24
+
+avetcp/unk_8007EA24.c:
+	.text       start:0x8007EA24 end:0x8007F22C
+
+avetcp/unk_8007F22C.c:
+	.text       start:0x8007F22C end:0x80080034
+
+avetcp/unk_80080034.c:
+	.text       start:0x80080034 end:0x80081418
+
+avetcp/unk_80081418.c:
+	.text       start:0x80081418 end:0x80081C8C
+
+avetcp/unk_80081C8C.c:
+	.text       start:0x80081C8C end:0x80083724
+
+avetcp/dix.c:
+	.text       start:0x80083724 end:0x80084800
+
+avetcp/unk_80084800.c:
+	.text       start:0x80084800 end:0x8008541C
+
+avetcp/dns.c:
+	.text       start:0x8008541C end:0x80087D08
+
+avetcp/unk_80087D08.c:
+	.text       start:0x80087D08 end:0x80088F2C
+
+avetcp/unk_80088F2C.c:
+	.text       start:0x80088F2C end:0x8008A254
+
+avetcp/unk_8008A254.c:
+	.text       start:0x8008A254 end:0x8008B3BC
+
+avetcp/unk_8008B3BC.c:
+	.text       start:0x8008B3BC end:0x800909E8
+
+avetcp/unk_800909E8.c:
+	.text       start:0x800909E8 end:0x80093978
+
+avetcp/unk_80093978.c:
+	.text       start:0x80093978 end:0x8009A4D0
+
+avetcp/unk_8009A4D0.c:
+	.text       start:0x8009A4D0 end:0x8009A948
+
+avetcp/unk_8009A948.c:
+	.text       start:0x8009A948 end:0x8009C3A0
+
+avetcp/avetcp_init.c:
+	.text       start:0x8009C3A0 end:0x8009D1D0
+
+avetcp/api.c:
+	.text       start:0x8009D1D0 end:0x8009F480
+
+avetcp/dhcp.c:
+	.text       start:0x8009F480 end:0x800A16D8
+
+avetcp/unk_800A16D8.c:
+	.text       start:0x800A16D8 end:0x800A1E6C
+
+avetcp/ether.c:
+	.text       start:0x800A1E6C end:0x800A3F0C
+
+avetcp/unk_800A3F0C.c:
+	.text       start:0x800A3F0C end:0x800A47A0
+
+avetcp/unk_800A47A0.c:
+	.text       start:0x800A47A0 end:0x800A5970
+
 musyx/runtime/seq.c:
 	.text       start:0x800AC970 end:0x800B08D4
 	.data       start:0x80176730 end:0x80176780

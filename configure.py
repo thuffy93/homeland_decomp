@@ -574,6 +574,58 @@ config.libs += [
     ),
 ]
 
+# ACCESS AVE-TCP 1.27 ("Network SDK - avetcp.a Ver.1.27 build:May 18 2004").
+# No public source. GC/1.2.5 with the SDK's flags fits every function tested
+# (1.2.5n schedules one epilogue differently); see docs/avetcp.md. The units
+# are a coarse split by the statics each function uses.
+cflags_avetcp = [
+    *cflags_dolphin,
+]
+
+config.libs += [
+    {
+        "lib": "avetcp",
+        "mw_version": "GC/1.2.5",
+        "cflags": cflags_avetcp,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "avetcp/unk_80071F20.c"),
+            Object(NonMatching, "avetcp/unk_80071F9C.c"),
+            Object(NonMatching, "avetcp/unk_80072404.c"),
+            Object(NonMatching, "avetcp/unk_80072EFC.c"),
+            Object(NonMatching, "avetcp/unk_800736C0.c"),
+            Object(NonMatching, "avetcp/unk_80074D74.c"),
+            Object(NonMatching, "avetcp/ppp.c"),
+            Object(NonMatching, "avetcp/unk_8007A06C.c"),
+            Object(NonMatching, "avetcp/unk_8007B768.c"),
+            Object(NonMatching, "avetcp/unk_8007D614.c"),
+            Object(NonMatching, "avetcp/unk_8007EA24.c"),
+            Object(NonMatching, "avetcp/unk_8007F22C.c"),
+            Object(NonMatching, "avetcp/unk_80080034.c"),
+            Object(NonMatching, "avetcp/unk_80081418.c"),
+            Object(NonMatching, "avetcp/unk_80081C8C.c"),
+            Object(NonMatching, "avetcp/dix.c"),
+            Object(NonMatching, "avetcp/unk_80084800.c"),
+            Object(NonMatching, "avetcp/dns.c"),
+            Object(NonMatching, "avetcp/unk_80087D08.c"),
+            Object(NonMatching, "avetcp/unk_80088F2C.c"),
+            Object(NonMatching, "avetcp/unk_8008A254.c"),
+            Object(NonMatching, "avetcp/unk_8008B3BC.c"),
+            Object(NonMatching, "avetcp/unk_800909E8.c"),
+            Object(NonMatching, "avetcp/unk_80093978.c"),
+            Object(NonMatching, "avetcp/unk_8009A4D0.c"),
+            Object(NonMatching, "avetcp/unk_8009A948.c"),
+            Object(NonMatching, "avetcp/avetcp_init.c"),
+            Object(NonMatching, "avetcp/api.c"),
+            Object(NonMatching, "avetcp/dhcp.c"),
+            Object(NonMatching, "avetcp/unk_800A16D8.c"),
+            Object(NonMatching, "avetcp/ether.c"),
+            Object(NonMatching, "avetcp/unk_800A3F0C.c"),
+            Object(NonMatching, "avetcp/unk_800A47A0.c"),
+        ],
+    },
+]
+
 # MusyX 2.0.3 sound library (Factor 5). Sources from AxioDL/musyx (commit
 # 2a0e01ae; license in src/musyx/LICENSE) as vendored by Decomp-Robot/pokemon-xd.
 # Flags copy XD's "runtime" lib: its base flags (== cflags_base) plus the MusyX
