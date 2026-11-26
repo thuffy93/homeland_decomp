@@ -29,6 +29,11 @@ public:
     s32* ReadS32(s32* out);
     u8 ReadString(char* out); // up to the NUL or the end of the message
     u8 ReadData(void* out, u16 size);
+
+    // (client; alone's methods use its link streams instead)
+    /* 0x0 */ u8* mBegin;
+    /* 0x4 */ u8* mCur;
+    /* 0x8 */ u16 mSize;
 };
 
 // Session API of the message-passing ("mps") layer. Sessions are 1-based
