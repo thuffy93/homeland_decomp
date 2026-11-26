@@ -1387,7 +1387,7 @@ public:
     int AddMoney(int amount, int send); // fn_2_BF2E0: what did not fit
     int GetMoney();                   // fn_2_BF238
     void SetJumpItem(u16 netId);      // fn_2_BEBEC (placeholder)
-    void SetJumpCost(s16 cost);       // fn_2_BEBE4: m626 (placeholder)
+    void SetJumpCost(int cost);       // fn_2_BEBE4: m626 (placeholder)
     u8 SetHandsPartner(SAccountPlayer* other, int show); // fn_2_BEC18: gives other a jump slot (placeholder)
     u8 CanJumpTo(SCreature* other);   // fn_2_BEBF4 (placeholder)
     // Moves the player to a map at a position (placeholder).

@@ -547,7 +547,7 @@ void SAccountPlayer::SendEscaped(int how) {
     }
 }
 
-void SAccountPlayer::SetJumpCost(s16 cost) {
+void SAccountPlayer::SetJumpCost(int cost) {
     mJumpCost = cost;
 }
 
