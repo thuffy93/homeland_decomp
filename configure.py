@@ -2213,7 +2213,7 @@ config.libs += [
             Object(NonMatching, "client/unk_09D98C.cpp"),
             Object(NonMatching, "client/unk_09E530.cpp"),
             Object(NonMatching, "client/unk_09ECDC.cpp", source="shared/unk_09ECDC.cpp"),
-            Object(NonMatching, "client/mpsClientCipherManager.cpp"),
+            Object(NonMatching, "client/mpsClientCipherManager.cpp", cflags=[*_cflags_rel_nopch, "-DMODULE_CLIENT"]),  # (the network library: no game prefix)
             Object(NonMatching, "client/mtStreamOutputBuffer.cpp"),
         ],
     ),

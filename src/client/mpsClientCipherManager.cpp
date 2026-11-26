@@ -6,7 +6,6 @@
 // NONMATCHING: draft.
 #include "types.h"
 #include "game/NetMessage.h"
-#include "game/common.h"
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
@@ -202,11 +201,8 @@ public:
     /* 0xB5 */ u8 unkB5[0x33];
 
     NetMessage* Receive() {
-        NetMessage* msg = 0;
         mClosed = 0;
-        if (mInHead != mInTail) {
-            msg = fn_3_A7DCC(mIn);
-        }
+        NetMessage* msg = mInHead == mInTail ? 0 : fn_3_A7DCC(mIn);
         if (mClosed) {
             fn_3_A7724(this);
         }
@@ -216,7 +212,10 @@ public:
     NetMessage* BeginSend() { return fn_3_A83F4(mOut, mPort); }
     u8 Send() {
         if (fn_3_A81F4(mOut)) {
-            if (__ptmf_cmpr(&mState, lbl_3_data_1F740) == 0 && mAA && mB4) {
+            if (__ptmf_cmpr(&mState, lbl_3_data_1F740) == 0) {
+                if (!mAA || !mB4) {
+                    return 1;
+                }
                 fn_3_A7244(this);
             }
             return 1;
@@ -390,13 +389,7 @@ public:
 
 // The session table.
 struct MpsManager {
-    /* 0x00 */ u32 mMode;
-    /* 0x04 */ u32 mHeapSize;
-    /* 0x08 */ u16 m8;
-    /* 0x0C */ MpsSessionConfig* mConfigs;
-    /* 0x10 */ MpsCipherConfig* mCipherConfigs; // (null: no ciphers)
-    /* 0x14 */ u8 mConfigCount;
-    /* 0x15 */ u8 unk15[3];
+    /* 0x00 */ MpsConfig mConfig;
     /* 0x18 */ u8 m18;
     /* 0x19 */ u8 mInitialized;
     /* 0x1A */ u8 unk1A[2];
@@ -413,13 +406,15 @@ struct MpsManager {
 };
 
 extern "C" {
-extern MpsManager lbl_3_bss_5F798;
+}
+static MpsManager sMgr;
+extern "C" {
 void fn_3_A6EA8(MpsSession* s, int key);
 void fn_3_A7578(MpsSession* s, int kind, void* cb, void* ctx);
 u8 fn_3_A78B0(MpsSession* s, const char* host, u16 port, u8 a, u8 b);
 }
 
-#define sMgr lbl_3_bss_5F798
+
 
 
 // (Each call checks the handle the same way.)
@@ -429,30 +424,33 @@ u8 fn_3_A78B0(MpsSession* s, const char* host, u16 port, u8 a, u8 b);
 extern "C" void fn_3_9F378(u32 session, int key) {
     int i = session - 1;
     MpsManager* m = &sMgr;
-    if (!BAD(m, i)) {
-        fn_3_A6EA8(m->mSessions[i], key);
+    if (BAD(m, i)) {
+        return;
     }
+    fn_3_A6EA8(m->mSessions[i], key);
 }
 
 // Sets one of its callbacks.
 extern "C" void fn_3_9F3D4(u32 session, void* cb, void* ctx, int kind) {
     int i = session - 1;
     MpsManager* m = &sMgr;
-    if (!BAD(m, i)) {
-        fn_3_A7578(m->mSessions[i], kind, cb, ctx);
+    if (BAD(m, i)) {
+        return;
     }
+    fn_3_A7578(m->mSessions[i], kind, cb, ctx);
 }
 
 // Releases the received message.
 extern "C" void fn_3_9F444(u32 session) {
     int i = session - 1;
     MpsManager* m = &sMgr;
-    if (!BAD(m, i)) {
-        if (m->mCiphers && m->mCiphers[i]) {
-            m->mCiphers[i]->ReleaseMessage();
-        } else {
-            fn_3_A7D44(m->mSessions[i]->mIn);
-        }
+    if (BAD(m, i)) {
+        return;
+    }
+    if (m->mCiphers && m->mCiphers[i]) {
+        m->mCiphers[i]->ReleaseMessage();
+    } else {
+        fn_3_A7D44(m->mSessions[i]->mIn);
     }
 }
 
@@ -466,16 +464,7 @@ extern "C" NetMessage* fn_3_9F4C8(u32 session) {
     if (m->mCiphers && m->mCiphers[i]) {
         return m->mCiphers[i]->Receive();
     }
-    MpsSession* s = m->mSessions[i];
-    NetMessage* msg = 0;
-    s->mClosed = 0;
-    if (s->mInHead != s->mInTail) {
-        msg = fn_3_A7DCC(s->mIn);
-    }
-    if (s->mClosed) {
-        fn_3_A7724(s);
-    }
-    return msg;
+    return m->mSessions[i]->Receive();
 }
 
 u8 mpsEndSend(u32 session) {
@@ -489,7 +478,10 @@ u8 mpsEndSend(u32 session) {
     }
     MpsSession* s = m->mSessions[i];
     if (fn_3_A81F4(s->mOut)) {
-        if (__ptmf_cmpr(&s->mState, lbl_3_data_1F730) == 0 && s->mAA && s->mB4) {
+        if (__ptmf_cmpr(&s->mState, lbl_3_data_1F730) == 0) {
+            if (!s->mAA || !s->mB4) {
+                return 1;
+            }
             fn_3_A7244(s);
         }
         return 1;
@@ -559,12 +551,10 @@ extern "C" int fn_3_9F840(u32 session) {
 extern "C" void fn_3_9F888(u32 session) {
     int i = session - 1;
     MpsManager* m = &sMgr;
-    if (i >= 0 && i < m->mCount) {
-        if (!m->mUsed[i]) {
-            return;
-        }
-        fn_3_A7724(m->mSessions[i]);
+    if (BAD(m, i)) {
+        return;
     }
+    fn_3_A7724(m->mSessions[i]);
 }
 
 // Connects.
@@ -581,13 +571,11 @@ extern "C" u8 fn_3_9F8E4(u32 session, const char* host, u16 port, u8 a, u8 b) {
 extern "C" void fn_3_9F944(u32 session) {
     int i = session - 1;
     MpsManager* m = &sMgr;
-    if (i >= 0 && i < m->mCount) {
-        if (!m->mUsed[i]) {
-            return;
-        }
-        fn_3_A7724(m->mSessions[i]);
-        m->mUsed[i] = 0;
+    if (BAD(m, i)) {
+        return;
     }
+    fn_3_A7724(m->mSessions[i]);
+    m->mUsed[i] = 0;
 }
 
 struct MpsBufferConfig {
@@ -679,7 +667,7 @@ struct MpsNetSettings {
 #define CONVERT(dst, src) \
     do { \
     memset(dst, 0, sizeof(*dst)); \
-    dst->mMode = sMgr.mMode; \
+    dst->mMode = sMgr.mConfig.mMode; \
     dst->m4 = src->m0; \
     dst->m8 = src->m4; \
     dst->mC = src->m8; \
@@ -849,7 +837,7 @@ extern "C" u8 fn_3_A0030() {
     for (int i = 0; i < m->mCount; i++) {
         m->mUsed[i] = 0;
     }
-    if (m->mCipherConfigs) {
+    if (m->mConfig.mCipherConfigs) {
         m->mCiphers = (MpsCipherSession**)fn_3_A1C04(m->mCount * 4);
         if (!m->mCiphers) {
             return 0;
@@ -864,20 +852,20 @@ extern "C" u8 fn_3_A0030() {
             return 0;
         }
     }
-    for (int i = 0; i < m->mConfigCount; i++) {
-        MpsSessionConfig* c = &m->mConfigs[i];
+    for (int i = 0; i < m->mConfig.mConfigCount; i++) {
+        MpsSessionConfig* c = &m->mConfig.mConfigs[i];
         if (!fn_3_A7A2C(m->mSessions[i], c->mBuffer, c->mCipher, c->mPort)) {
             return 0;
         }
     }
-    if (m->mCipherConfigs) {
+    if (m->mConfig.mCipherConfigs) {
         for (int i = 0; i < m->mCount; i++) {
-            if (m->mCipherConfigs[i].mOn) {
+            if (m->mConfig.mCipherConfigs[i].mOn) {
                 m->mCiphers[i] = new MpsCipherSession;
                 if (!m->mCiphers[i]) {
                     return 0;
                 }
-                if (!m->mCiphers[i]->Init(&m->mCipherConfigs[i])) {
+                if (!m->mCiphers[i]->Init(&m->mConfig.mCipherConfigs[i])) {
                     return 0;
                 }
                 m->mCiphers[i]->mSession = m->mSessions[i];
@@ -937,36 +925,36 @@ extern "C" u8 fn_3_A036C(const MpsConfig* config) {
     if (!config->mConfigs || !config->mConfigCount) {
         return 0;
     }
-    m->mMode = config->mMode;
-    m->mHeapSize = config->mHeapSize;
-    m->m8 = config->m8;
-    m->mConfigs = config->mConfigs;
-    m->mCipherConfigs = config->mCipherConfigs;
-    m->mConfigCount = config->mConfigCount;
-    m->mCount = m->mConfigCount;
-    for (int i = 0; i < m->mConfigCount; i++) {
-        MpsSessionConfig* c = &m->mConfigs[i];
-        if (c->mPort == 0) {
+    MpsConfig* c = &m->mConfig;
+    c->mMode = config->mMode;
+    c->mHeapSize = config->mHeapSize;
+    c->m8 = config->m8;
+    c->mConfigs = config->mConfigs;
+    c->mCipherConfigs = config->mCipherConfigs;
+    m->mCount = c->mConfigCount = config->mConfigCount;
+    for (int i = 0; i < c->mConfigCount; i++) {
+        MpsSessionConfig* sc = &c->mConfigs[i];
+        if (sc->mPort == 0) {
             return 0;
         }
-        if (c->mBuffer < c->mPort || c->mCipher < c->mPort) {
+        if (sc->mBuffer < sc->mPort || sc->mCipher < sc->mPort) {
             return 0;
         }
-        fn_3_A7B10(c->mBuffer, c->mCipher, c->mPort);
-        if (m->mCipherConfigs && m->mCipherConfigs[i].mOn) {
-            mpsClientCipherManager::CountHeap(&m->mCipherConfigs[i]);
+        fn_3_A7B10(sc->mBuffer, sc->mCipher, sc->mPort);
+        if (c->mCipherConfigs && c->mCipherConfigs[i].mOn) {
+            mpsClientCipherManager::CountHeap(&c->mCipherConfigs[i]);
         }
     }
     MpsNetDefaults d;
     fn_3_AB994(&d);
-    d.mOnline = m->mMode != 0;
-    d.mLocal = m->mMode <= 1;
+    d.mOnline = m->mConfig.mMode != 0;
+    d.mLocal = m->mConfig.mMode <= 1;
     d.m2 = 1;
     d.mSessions = m->mCount >= 2 ? m->mCount : 2;
-    d.mHeapSize = m->mHeapSize;
-    d.m14 = m->m8;
+    d.mHeapSize = c->mHeapSize;
+    d.m14 = c->m8;
     d.m18 = 1;
-    if (!fn_3_AB6C0(&d, m->m8, m->mHeapSize)) {
+    if (!fn_3_AB6C0(&d, c->m8, c->mHeapSize)) {
         return 0;
     }
     fn_3_A1CE0(m->mCount * 4);
@@ -974,7 +962,7 @@ extern "C" u8 fn_3_A036C(const MpsConfig* config) {
     for (int i = 0; i < m->mCount; i++) {
         fn_3_A1CE0(sizeof(MpsSession));
     }
-    if (m->mCipherConfigs) {
+    if (c->mCipherConfigs) {
         fn_3_A1CE0(m->mCount * sizeof(mpsClientCipherManager));
         for (int i = 0; i < m->mCount; i++) {
             fn_3_A1CE0(sizeof(mpsClientCipherManager));
@@ -992,31 +980,31 @@ extern "C" void fn_3_A05A0(MpsConfig* out) {
     }
     MpsManager* m = &sMgr;
     if (!m->m18) {
-        memset(m, 0, 0x18);
+        memset(&m->mConfig, 0, sizeof(m->mConfig));
         MpsNetDefaults d;
         fn_3_AB994(&d);
         if (d.mOnline) {
             if (d.mLocal) {
-                m->mMode = 1;
+                m->mConfig.mMode = 1;
             } else {
-                m->mMode = 3;
+                m->mConfig.mMode = 3;
             }
         } else {
-            m->mMode = 0;
+            m->mConfig.mMode = 0;
         }
-        m->mHeapSize = d.mHeapSize;
-        m->m8 = d.m14;
-        m->mConfigs = 0;
-        m->mCipherConfigs = 0;
-        m->mConfigCount = 0;
+        m->mConfig.mHeapSize = d.mHeapSize;
+        m->mConfig.m8 = d.m14;
+        m->mConfig.mConfigs = 0;
+        m->mConfig.mCipherConfigs = 0;
+        m->mConfig.mConfigCount = 0;
         m->m18 = 1;
     }
-    out->mMode = m->mMode;
-    out->mHeapSize = m->mHeapSize;
-    out->m8 = m->m8;
-    out->mConfigs = m->mConfigs;
-    out->mCipherConfigs = m->mCipherConfigs;
-    out->mConfigCount = m->mConfigCount;
+    out->mMode = m->mConfig.mMode;
+    out->mHeapSize = m->mConfig.mHeapSize;
+    out->m8 = m->mConfig.m8;
+    out->mConfigs = m->mConfig.mConfigs;
+    out->mCipherConfigs = m->mConfig.mCipherConfigs;
+    out->mConfigCount = m->mConfig.mConfigCount;
 }
 
 extern "C" void fn_3_A06A4() {}
@@ -1216,7 +1204,7 @@ static inline u16 BufferSize(const MpsCipherConfig* config) {
         block = ((block >> 3) + 1) * 8;
     }
     u16 size = block + 2;
-    u32 keys = config->mClientKeyLength + config->mSessionKeyLength + 0xA;
+    u32 keys = (u32)(config->mClientKeyLength + config->mSessionKeyLength) + 0xA;
     if (keys & 7) {
         keys = ((keys >> 3) + 1) * 8;
     }
@@ -1232,72 +1220,71 @@ u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
         return 0;
     }
     u16 bufSize = BufferSize(config);
-    if (!mKey.Init(config->mKeyLength)) {
-        return 0;
-    }
-    mKey.Set(config->mKey, config->mKeyLength);
-    mKeyLength = config->mKeyLength;
-    mKeyData = (u8*)fn_3_A1C04(mKeyLength);
-    if (!mKeyData) {
-        return 0;
-    }
-    memcpy(mKeyData, config->mKey, mKeyLength);
-    if (!mClientKey.Init(config->mClientKeyLength)) {
-        return 0;
-    }
-    mClientKeyLength = config->mClientKeyLength;
-    if (!mSessionKey.Init(config->mSessionKeyLength)) {
-        return 0;
-    }
-    mRandom = (u8*)fn_3_A1C04(config->mSessionKeyLength);
-    mRandomLength = config->mSessionKeyLength;
-    if (!mRandom) {
-        return 0;
-    }
-    if (!fn_3_A6B14(&mCipher, &mKey, &mSessionKey, &mClientKey, config->mSessionKeyLength, config->mClientKeyLength, config->mBlockLength)) {
-        return 0;
-    }
-    mBlockLength = config->mBlockLength;
-    mHeaderLength = config->mHeaderLength;
-    if (config->mPlainIds && config->mPlainIdCount) {
-        mMinId = 0xFFFF;
-        mMaxId = 0;
-        for (int i = 0; i < config->mPlainIdCount; i++) {
-            u16 id = config->mPlainIds[i];
-            if (id < mMinId) {
-                mMinId = id;
+    if (mKey.Init(config->mKeyLength)) {
+        mKey.Set(config->mKey, config->mKeyLength);
+        mKeyLength = config->mKeyLength;
+        mKeyData = (u8*)fn_3_A1C04(mKeyLength);
+        if (mKeyData) {
+            memcpy(mKeyData, config->mKey, mKeyLength);
+            if (mClientKey.Init(config->mClientKeyLength)) {
+                mClientKeyLength = config->mClientKeyLength;
+                if (mSessionKey.Init(config->mSessionKeyLength)) {
+                    mRandom = (u8*)fn_3_A1C04(config->mSessionKeyLength);
+                    mRandomLength = config->mSessionKeyLength;
+                    if (mRandom) {
+                        if (fn_3_A6B14(&mCipher, &mKey, &mSessionKey, &mClientKey, config->mSessionKeyLength, config->mClientKeyLength, config->mBlockLength)) {
+                            mBlockLength = config->mBlockLength;
+                            mHeaderLength = config->mHeaderLength;
+                            if (config->mPlainIds && config->mPlainIdCount) {
+                                mMinId = 0xFFFF;
+                                mMaxId = 0;
+                                for (int i = 0; i < config->mPlainIdCount; i++) {
+                                    u16 id = config->mPlainIds[i];
+                                    if (id < mMinId) {
+                                        mMinId = id;
+                                    }
+                                    if (mMaxId < id) {
+                                        mMaxId = id;
+                                    }
+                                }
+                                mPlain = (u8*)fn_3_A1C04(mMaxId - mMinId + 1);
+                                if (!mPlain) {
+                                    return 0;
+                                }
+                                for (int id = mMinId; id <= mMaxId; id++) {
+                                    mPlain[id - mMinId] = 0;
+                                }
+                                for (int i = 0; i < config->mPlainIdCount; i++) {
+                                    mPlain[config->mPlainIds[i] - mMinId] = 1;
+                                }
+                            } else {
+                                mMinId = 0;
+                                mMaxId = 0;
+                                mPlain = 0;
+                            }
+                            mBuf = (u8*)fn_3_A1C04(bufSize);
+                            if (mBuf) {
+                                mBufSize = bufSize;
+                                mPending = 0;
+                                mHeld.mCur = 0;
+                                mHeld.mBegin = 0;
+                                mHeld.mSize = 0;
+                                mHolding = 0;
+                                srand((u32)this * (u32)OSGetTime());
+                                return 1;
+                            }
+                            return 0;
+                        }
+                        return 0;
+                    }
+                    return 0;
+                }
             }
-            if (mMaxId < id) {
-                mMaxId = id;
-            }
-        }
-        mPlain = (u8*)fn_3_A1C04(mMaxId - mMinId + 1);
-        if (!mPlain) {
             return 0;
         }
-        for (int id = mMinId; id <= mMaxId; id++) {
-            mPlain[id - mMinId] = 0;
-        }
-        for (int i = 0; i < config->mPlainIdCount; i++) {
-            mPlain[config->mPlainIds[i] - mMinId] = 1;
-        }
-    } else {
-        mMinId = 0;
-        mMaxId = 0;
-        mPlain = 0;
-    }
-    mBuf = (u8*)fn_3_A1C04(bufSize);
-    if (!mBuf) {
         return 0;
     }
-    mBufSize = bufSize;
-    mPending = 0;
-    mHeld.mCur = 0;
-    mHeld.mBegin = 0;
-    mHeld.mSize = 0;
-    mHolding = 0;
-    srand((u32)this * (u32)OSGetTime());
-    return 1;
+    return 0;
 }
 
 // Counts the allocations Init makes.
@@ -1395,8 +1382,25 @@ extern "C" void fn_3_A1B8C(s16 port) {
 
 // ---- the library heap ------------------------------------------------------
 
+// The library's heap (a fixed block) and the dynamic one
+// (mtStreamOutputBuffer.cpp).
+class mtStaticMemoryManager {
+public:
+    mtStaticMemoryManager();
+    virtual ~mtStaticMemoryManager();
+    /* 0x04 */ u8 unk4[0x14];
+};
+class mtDynamicMemoryManager {
+public:
+    mtDynamicMemoryManager();
+    virtual ~mtDynamicMemoryManager();
+    /* 0x04 */ u8 unk4;
+};
+
+static mtStaticMemoryManager sStaticHeap;
+static mtDynamicMemoryManager sDynamicHeap;
+
 extern "C" {
-extern u8 lbl_3_bss_5F7DC[];
 void fn_3_A1DC8(void* heap, void* p);
 void* fn_3_A1DCC(void* heap, u32 size);
 void fn_3_A1E3C(void* heap);
@@ -1407,29 +1411,29 @@ void fn_3_A1EF8(void* heap, u32 size);
 }
 
 extern "C" void fn_3_A1BD8(void* p) {
-    fn_3_A1DC8(lbl_3_bss_5F7DC, p);
+    fn_3_A1DC8(&sStaticHeap, p);
 }
 
 extern "C" void* fn_3_A1C04(u32 size) {
-    return fn_3_A1DCC(lbl_3_bss_5F7DC, size);
+    return fn_3_A1DCC(&sStaticHeap, size);
 }
 
 extern "C" void fn_3_A1C30() {
-    fn_3_A1E3C(lbl_3_bss_5F7DC);
+    fn_3_A1E3C(&sStaticHeap);
 }
 
 extern "C" u32 fn_3_A1C58(void* mem, u32 size) {
-    return fn_3_A1E58(lbl_3_bss_5F7DC, mem, size);
+    return fn_3_A1E58(&sStaticHeap, mem, size);
 }
 
 extern "C" u32 fn_3_A1C8C() {
-    return fn_3_A1EAC(lbl_3_bss_5F7DC);
+    return fn_3_A1EAC(&sStaticHeap);
 }
 
 extern "C" void fn_3_A1CB4(u32 size) {
-    fn_3_A1EB4(lbl_3_bss_5F7DC, size);
+    fn_3_A1EB4(&sStaticHeap, size);
 }
 
 extern "C" void fn_3_A1CE0(u32 size) {
-    fn_3_A1EF8(lbl_3_bss_5F7DC, size);
+    fn_3_A1EF8(&sStaticHeap, size);
 }
