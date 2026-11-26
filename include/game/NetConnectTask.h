@@ -27,7 +27,12 @@ public:
     /* 0x2C */ s8 mRetry;          // the password was entered: retry it on error 15
     /* 0x30 */ MsConnect mConnect;
 #else
-    u8 unk0[0x14];
+    // alone (src/alone/NetConnectTask.cpp): a local look-up only.
+    /* 0x00 */ int mState;
+    /* 0x04 */ void* mCtx;
+    /* 0x08 */ Callback mCallback;
+    /* 0x0C */ int mC; // 0: the local link, else the other look-up
+    /* 0x10 */ u8 m10;
 #endif
 };
 
