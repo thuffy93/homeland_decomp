@@ -130,7 +130,7 @@ void* memcpy(void* dst, const void* src, u32 n);
 void fn_4_99890(GodState* s, const char* text);
 void fn_4_2BFD8(SCreature* c);
 int fn_8001AB0C(Random* r, int range);
-void fn_4_7B418(SCreature* c, int id, TechniqueMsg* msg);
+void SendTechniqueAs(SCreature* c, int id, TechniqueMsg* msg);
 int fn_8001BCF4(int a, PlayerPad* pad, void (*change)(void), void (*done)(void), int b, int c, int d, int e);
 const char* fn_8001C28C(void);
 void fn_4_9CE34(char* out);
@@ -772,7 +772,7 @@ int CastLightning(int i) {
     result.mDamageResult = 0;
     c->Receive(&p, &result, c);
     msg.Add(&result);
-    fn_4_7B418(c, k->mResult, &msg);
+    SendTechniqueAs(c, k->mResult, &msg);
     Vec2 at = c->mPos;
     StartEffect(effect, &at);
     if (i == 2) {
@@ -820,7 +820,7 @@ int CastHeal() {
     result.mDamageResult = 0;
     c->Receive(p, &result, c);
     msg.Add(&result);
-    fn_4_7B418(c, 0x9B, &msg);
+    SendTechniqueAs(c, 0x9B, &msg);
     Vec2 at = c->mPos;
     StartEffect(3, &at);
     fn_80029A78(0x19, 0x64, 0x40, 0, 0, 0);
@@ -862,7 +862,7 @@ int CastStrength() {
         result.mDamageResult = 0;
         c->Receive(p, &result, c);
         msg.Add(&result);
-        fn_4_7B418(c, 0x9A, &msg);
+        SendTechniqueAs(c, 0x9A, &msg);
         Vec2 at = c->mPos;
         StartEffect(4, &at);
         fn_80029A78(0x1A, 0x64, 0x40, 0, 0, 0);
@@ -901,7 +901,7 @@ int CastRevive() {
     result.mDamageResult = 0;
     c->Receive(p, &result, c);
     msg.Add(&result);
-    fn_4_7B418(c, 0x9C, &msg);
+    SendTechniqueAs(c, 0x9C, &msg);
     Vec2 at = c->mPos;
     StartEffect(5, &at);
     fn_80029A78(0x1B, 0x64, 0x40, 0, 0, 0);
