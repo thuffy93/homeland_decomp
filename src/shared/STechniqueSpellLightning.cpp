@@ -17,7 +17,6 @@ public:
     // Extra test applied to each candidate (= TargetPredicate).
     class ConditionObj {
     public:
-        ConditionObj() {}
         virtual bool Test(CCreature* creature) = 0;
     };
     class ConditionObjNotBind;
@@ -42,6 +41,9 @@ int TechniqueFilterKind(int id); // alone 0x1CEB8: the TargetFilter kind (placeh
 // Per lightning spell: how many it strikes and how hard (filled by the
 // static initializer). Placeholder names.
 struct LightningInfo {
+    LightningInfo(u8 targets, u16 base, u16 mind, u16 range, f32 condition, const AttackInfo& info)
+        : mTargets(targets), mBase(base), mMind(mind), mRange(range), mCondition(condition), mInfo(info) {}
+
     /* 0x00 */ u8 mTargets;
     /* 0x02 */ u16 mBase;
     /* 0x04 */ u16 mMind;
@@ -51,11 +53,21 @@ struct LightningInfo {
 };
 
 struct LightningEntry {
+    LightningEntry(u8 id, LightningInfo info) : mId(id), mInfo(info) {}
+
     /* 0x00 */ u8 mId;
     /* 0x04 */ LightningInfo mInfo;
 };
 
-static LightningEntry sLightning[7];
+static LightningEntry sLightning[7] = {
+    LightningEntry(0xBA, LightningInfo(2, 0x1E, 0x3C, 0x0F, 0.02f, AttackInfo(0xF0, 8, 0, 0, 0, 0))),
+    LightningEntry(0xBB, LightningInfo(2, 0x42, 0x78, 0x18, 0.04f, AttackInfo(0x14A, 4, 0x1FE, 8, 0x2B2, 4))),
+    LightningEntry(0xBC, LightningInfo(3, 0x5A, 0x8F, 0x1E, 0.06f, AttackInfo(0x14A, 8, 0x1FE, 4, 0x2B2, 4))),
+    LightningEntry(0xBD, LightningInfo(4, 0x73, 0xB6, 0x1E, 0.08f, AttackInfo(0x14A, 8, 0x1FE, 4, 0x2B2, 4))),
+    LightningEntry(0xBE, LightningInfo(5, 0x8A, 0xE9, 0x1E, 0.1f, AttackInfo(0x14A, 8, 0x1FE, 4, 0x2B2, 4))),
+    LightningEntry(0xF2, LightningInfo(2, 0x50, 0x8C, 0x0F, 0.03f, AttackInfo(0x14A, 8, 0x1FE, 4, 0, 0))),
+    LightningEntry(0xF3, LightningInfo(3, 0x78, 0xF0, 0x1E, 0.07f, AttackInfo(0x14A, 8, 0x1FE, 8, 0, 0))),
+};
 
 const LightningInfo* GetLightningInfo(int id);
 
@@ -68,7 +80,7 @@ struct CreatureList {
 class TargetFilter::ConditionObjNotBind : public TargetFilter::ConditionObj {
 public:
     ConditionObjNotBind(SCreature* owner) { mOwner = owner; }
-    virtual bool Test(CCreature* creature) { return !mOwner->V64(*(SCreature**)&creature); }
+    virtual bool Test(CCreature* creature);
 
     SCreature* mOwner;
 };
@@ -225,4 +237,8 @@ int RateSpellLightning(SCreature* owner, int id, SCreature* target, bool flag) {
     }
     STechniqueSpellLightning technique(id, gTechniqueInfo[id].mClass);
     return technique.Rate(owner, flag);
+}
+
+bool TargetFilter::ConditionObjNotBind::Test(CCreature* creature) {
+    return !mOwner->V64(*(SCreature**)&creature);
 }
