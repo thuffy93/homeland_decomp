@@ -674,3 +674,8 @@ NETWRITE(unsigned char, 0)
 
 // ---- mpsCommunicationModule ------------------------------------------------
 #include "shared/mpsCommunicationModule.inc"
+
+// ---- the network ------------------------------------------------------------
+#pragma readonly_strings on
+#include "shared/mpsNetwork.inc"
+#pragma readonly_strings reset
