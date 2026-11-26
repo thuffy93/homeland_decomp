@@ -778,6 +778,10 @@ struct CreatureRef {
 };
 
 #include "game/main/mpsStream.h"
+// ManualMsgSender::Begin and Send (src/shared/ManualMsgSender.cpp), by their
+// symbol names.
+#define fn_3_368C Begin__15ManualMsgSenderFUs
+#define fn_3_36A4 Send__15ManualMsgSenderFv
 extern "C" {
 mpsStream* fn_3_368C(void* sender, int id); // begins a manual message (CManualMsgSender)
 void fn_3_36A4(void* sender);                // ends it
