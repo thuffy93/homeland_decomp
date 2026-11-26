@@ -37,20 +37,13 @@ extern void* lbl_804D6FB8;      // the message log
 }
 #ifdef MODULE_ALONE
 extern "C" {
-void fn_2_74118(); // SerLoaderLinear's, unnamed in alone
-void fn_2_74128(int map);
-void fn_2_741A0();
 void fn_2_A0ED4();
 }
-#define SetFieldLoaded fn_2_74118
-#define StartFieldLoad fn_2_74128
-#define UpdateFieldLoad fn_2_741A0
 u8 PlayersSettled();
-#else
+#endif
 void SetFieldLoaded();
 void StartFieldLoad(int map);
 void UpdateFieldLoad();
-#endif
 void SetNextMode(Mode* mode);
 void NetMsgSetFlag();
 void NetMsgClearFlag();

@@ -28,20 +28,13 @@ extern u16 lbl_804D9532;     // the server's port
 }
 #ifdef MODULE_ALONE
 extern "C" {
-void fn_2_74118(); // SerLoaderLinear's, unnamed in alone
-void fn_2_74128(int map);
-void fn_2_741A0();
 void fn_2_A0ED4();
 extern u8 lbl_8017CCD0[]; // the alone login settings (main.dol)
 }
-#define SetFieldLoaded fn_2_74118
-#define StartFieldLoad fn_2_74128
-#define UpdateFieldLoad fn_2_741A0
-#else
+#endif
 void SetFieldLoaded();
 void StartFieldLoad(int map);
 void UpdateFieldLoad();
-#endif
 
 // A link's state (main.dol; as in unk_05CA5C.cpp).
 struct LinkState {
