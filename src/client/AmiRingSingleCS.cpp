@@ -1,0 +1,397 @@
+// The player's command ring items (client; CMyPlayer_2's rings use them):
+// status, techniques, items, joining hands, chat, asking (the creature or
+// place the HUD points at), going home or retreating, and the singles'
+// command. Placeholder names.
+// NONMATCHING: draft.
+#include "types.h"
+#include "game/StateCCP.h"
+#include "game/RelMenu.h"
+#include "game/RelMenuItemRing.h"
+#include "game/NetMsg.h"
+#include "game/Camera.h"
+#include "game/Condition.h"
+#include "game/common.h"
+
+extern "C" {
+void fn_80012418(void* frame);
+void fn_3_2DEC0(void* player);  // opens the backpack (CMyPlayer_2.cpp)
+void fn_3_2E050(void* player);  // joins hands
+void fn_3_2E2E4(void* player);  // the singles' command
+void fn_3_301B4(void* player);  // goes home
+extern int lbl_804D6DA4;        // online
+extern s8 lbl_3_bss_5B78A;
+extern u8 lbl_3_data_1452C;
+extern const char* const lbl_3_rodata_26DF8; // the labels
+extern const char* const lbl_3_rodata_26DFC;
+extern const char* const lbl_3_rodata_26E00;
+extern const char* const lbl_3_rodata_26E04;
+extern const char* const lbl_3_rodata_26E08;
+extern const char* const lbl_3_rodata_26E0C;
+extern const char* const lbl_3_rodata_26E10;
+extern const char* const lbl_3_rodata_26E14;
+extern const char* const lbl_3_rodata_26E18;
+extern const char* const lbl_3_rodata_26E1C;
+extern const char* const lbl_3_rodata_26E20;
+extern const char* const lbl_3_rodata_26E24;
+extern const char* const lbl_3_rodata_26E28;
+extern const char* const lbl_3_rodata_26E2C;
+}
+
+class MenuRingYesNo : public Menu {
+public:
+    MenuRingYesNo(const MenuPoint& center, void* user, MenuStack* stack,
+                  int (*callback)(void* user, int choice, MenuRingYesNo* menu), u8 flag, u8 swap,
+                  const MenuPoint& offset, const char* caption);
+
+    /* 0x10 */ u8 m10[4];
+};
+
+static char sNone[4] = "";
+
+static inline CControllablePlayer* P(void* user) {
+    return (CControllablePlayer*)user;
+}
+static inline u8 F8(void* user, int offset) {
+    return ((u8*)user)[offset];
+}
+// The player's state allows a plain command (not down, not bound).
+static inline u8 CanAct(void* user) {
+    Condition* c = &P(user)->mCondition;
+    u8 ok = 0;
+    if (!(s8)F8(user, 0x49) && c->mSlots[2] != 3 && c->mSlots[0xB] == 0x21 && !c->IsActionLocked()) {
+        ok = 1;
+    }
+    return ok;
+}
+
+class AmiRingStatus : public MenuItemRing {
+public:
+    AmiRingStatus();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+    u8 CanShow(void* user);
+};
+
+AmiRingStatus::AmiRingStatus() : MenuItemRing(0x40) {}
+
+const char* AmiRingStatus::GetLabel(void* user) {
+    if (!lbl_804D6DA4) {
+        return lbl_3_rodata_26DF8;
+    }
+    if (CanShow(user)) {
+        return lbl_3_rodata_26DF8;
+    }
+    return lbl_3_rodata_26DFC;
+}
+
+int AmiRingStatus::IsEnabled(void* user) {
+    if (!lbl_804D6DA4) {
+        return CanShow(user);
+    }
+    return 1;
+}
+
+int AmiRingStatus::Run(void* user, Menu* menu) {
+    P(user)->V11C();
+    return 0;
+}
+
+u8 AmiRingStatus::CanShow(void* user) {
+    P(user)->GetCamera();
+    return lbl_3_bss_5B78A == 0;
+}
+
+class AmiRingTechnique : public MenuItemRing {
+public:
+    AmiRingTechnique();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+
+AmiRingTechnique::AmiRingTechnique() : MenuItemRing(0xF00000) {}
+
+const char* AmiRingTechnique::GetLabel(void* user) {
+    if (*(int*)((u8*)user + 0x4B0) == 0) {
+        return sNone;
+    }
+    return lbl_3_rodata_26E04;
+}
+
+int AmiRingTechnique::IsEnabled(void* user) {
+    if (F8(user, 0x63) == 0x10) {
+        return 1;
+    }
+    return !((Condition*)P(user)->V4C())->IsActionLocked();
+}
+
+int AmiRingTechnique::Run(void* user, Menu* menu) {
+    P(user)->V120();
+    return 0;
+}
+
+class AmiRingItemInventory : public MenuItemRing {
+public:
+    AmiRingItemInventory();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+
+AmiRingItemInventory::AmiRingItemInventory() : MenuItemRing(0) {}
+
+const char* AmiRingItemInventory::GetLabel(void* user) {
+    return lbl_3_rodata_26E00;
+}
+
+int AmiRingItemInventory::IsEnabled(void* user) {
+    Condition* c = &P(user)->mCondition;
+    u8 ok = 0;
+    if (c->mSlots[2] != 3 && c->mSlots[0xB] == 0x21 && !c->IsActionLocked()) {
+        ok = 1;
+    }
+    return ok;
+}
+
+int AmiRingItemInventory::Run(void* user, Menu* menu) {
+    fn_3_2DEC0(user);
+    return 0;
+}
+
+class AmiRingConnectHands : public MenuItemRing {
+public:
+    AmiRingConnectHands();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+
+AmiRingConnectHands::AmiRingConnectHands() : MenuItemRing(0x20) {}
+
+const char* AmiRingConnectHands::GetLabel(void* user) {
+    return lbl_3_rodata_26E1C;
+}
+
+int AmiRingConnectHands::IsEnabled(void* user) {
+    return CanAct(user);
+}
+
+int AmiRingConnectHands::Run(void* user, Menu* menu) {
+    fn_3_2E050(user);
+    return 0;
+}
+
+class AmiRingChat : public MenuItemRing {
+public:
+    AmiRingChat();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+
+AmiRingChat::AmiRingChat() : MenuItemRing(0xF) {}
+
+const char* AmiRingChat::GetLabel(void* user) {
+    if (!lbl_804D6DA4) {
+        return sNone;
+    }
+    return lbl_3_rodata_26E18;
+}
+
+int AmiRingChat::IsEnabled(void* user) {
+    return P(user)->CanStartTalk();
+}
+
+int AmiRingChat::Run(void* user, Menu* menu) {
+    P(user)->StartTalk();
+    return 0;
+}
+
+class AmiRingAsk : public MenuItemRing {
+public:
+    AmiRingAsk();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+
+AmiRingAsk::AmiRingAsk() : MenuItemRing(0) {}
+
+static inline PlayerHud* HudOf(void* user) {
+    return &P(user)->GetData()->mHud;
+}
+
+const char* AmiRingAsk::GetLabel(void* user) {
+    CCreature* t = HudOf(user)->Target();
+    if (t) {
+        if (t->mSunk) {
+            return lbl_3_rodata_26E14;
+        }
+        if (t->mType & 0x80) {
+            if (t->mType == 0x4081) {
+                return lbl_3_rodata_26E0C;
+            }
+            return lbl_3_rodata_26E10;
+        }
+        return lbl_3_rodata_26E08;
+    }
+    if (*(int*)((u8*)HudOf(user) + 0x10) != 0) {
+        return lbl_3_rodata_26E10;
+    }
+    return lbl_3_rodata_26E08;
+}
+
+int AmiRingAsk::IsEnabled(void* user) {
+    Condition* c = (Condition*)P(user)->GetStatus();
+    if ((s8)F8(user, 0x49) || c->IsActionLocked() || c->mSlots[2] == 3 || P(user)->V74()) {
+        return 0;
+    }
+    CCreature* t = HudOf(user)->Target();
+    if (t) {
+        if (t->mSunk) {
+            return 1;
+        }
+        return t->VD0();
+    }
+    return *(int*)((u8*)HudOf(user) + 0x10) != 0;
+}
+
+static inline void WaitMessage(CControllablePlayer* p) {
+    ChangeState(p, new (p) StateCCPWaitMessage);
+}
+
+int AmiRingAsk::Run(void* user, Menu* menu) {
+    CControllablePlayer* p = P(user);
+    CCreature* t = HudOf(user)->Target();
+    if (t) {
+        if (t->mSunk) {
+            u16 to = t->mId;
+            u16 id = p->mId;
+            if (NetMsgBegin(0x111)) {
+                NetMsgWriteU16(id);
+                NetMsgWriteU16(to);
+                NetMsgEnd();
+            }
+            WaitMessage(p);
+            return 1;
+        }
+        if (t->VD0()) {
+            u16 to = t->mId;
+            u16 id = p->mId;
+            if (NetMsgBegin(0x119)) {
+                NetMsgWriteU16(id);
+                NetMsgWriteU16(to);
+                NetMsgEnd();
+            }
+            WaitMessage(p);
+            return 1;
+        }
+        return 1;
+    }
+    u8* hud = (u8*)HudOf(user);
+    u16 place;
+    if (*(int*)(hud + 0x10) == 2) {
+        place = *(u16*)(hud + 0x18);
+    } else {
+        place = 0xFFFF;
+    }
+    if (place != 0xFFFF) {
+        u16 id = p->mId;
+        if (NetMsgBegin(0x11A)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteU16(place);
+            NetMsgEnd();
+        }
+        WaitMessage(p);
+        return 1;
+    }
+    return 0;
+}
+
+extern "C" u8 fn_3_39510();
+extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat);
+
+class AmiRingRetreat : public MenuItemRing {
+public:
+    AmiRingRetreat();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+
+AmiRingRetreat::AmiRingRetreat() : MenuItemRing(0) {}
+
+const char* AmiRingRetreat::GetLabel(void* user) {
+    if ((s8)F8(user, 0x49)) {
+        return lbl_3_rodata_26E24;
+    }
+    return sNone;
+}
+
+int AmiRingRetreat::IsEnabled(void* user) {
+    return fn_3_39510();
+}
+
+int AmiRingRetreat::Run(void* user, Menu* menu) {
+    return fn_3_39544(user, menu, 1);
+}
+
+// Whether the player may go home from here.
+extern "C" u8 fn_3_39510() {
+    if (!lbl_3_data_1452C || *(int*)((u8*)&gCamera + 0x104) == 0x102) {
+        return 0;
+    }
+    return 1;
+}
+
+static int OnGoHome(void* user, int choice, MenuRingYesNo* menu);
+
+// Asks whether to go home (or retreat).
+extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat) {
+    const char* text = retreat ? lbl_3_rodata_26E28 : lbl_3_rodata_26E2C;
+    MenuRingYesNo* m =
+        new MenuRingYesNo(MenuPoint(0x140, 0xF0), user, menu->mStack, OnGoHome, 1, 0, MenuPoint(0, 0), text);
+    fn_80012418(m->mFrame);
+    return 0;
+}
+
+static int OnGoHome(void* user, int choice, MenuRingYesNo* menu) {
+    if (choice == 1) {
+        fn_3_301B4(user);
+        return 3;
+    }
+    return 1;
+}
+
+class AmiRingSingleCS : public MenuItemRing {
+public:
+    AmiRingSingleCS();
+    virtual const char* GetLabel(void* user);
+    virtual int IsEnabled(void* user);
+    virtual int Run(void* user, Menu* menu);
+};
+
+AmiRingSingleCS::AmiRingSingleCS() : MenuItemRing(0) {}
+
+const char* AmiRingSingleCS::GetLabel(void* user) {
+    return lbl_3_rodata_26E20;
+}
+
+int AmiRingSingleCS::IsEnabled(void* user) {
+    return CanAct(user);
+}
+
+int AmiRingSingleCS::Run(void* user, Menu* menu) {
+    fn_3_2E2E4(user);
+    return 0;
+}
+
+AmiRingStatus gMenuPartA;
+AmiRingTechnique gMenuPartB;
+AmiRingItemInventory gMenuPartC;
+AmiRingConnectHands gMenuPartD;
+AmiRingChat gMenuPartE;
+AmiRingAsk gMenuPartF;
+AmiRingRetreat gMenuPartG;
+AmiRingSingleCS lbl_3_bss_45FBC;
