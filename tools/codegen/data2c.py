@@ -6,7 +6,7 @@
 # skipped and must be zero.
 import re, sys, struct
 mod, unit = sys.argv[1], sys.argv[2]
-src = open('build/GHEE91/%s/asm/%s/%s.s' % (mod, mod, unit)).read()
+src = open('build/GHEE91/asm/%s.s' % unit if mod == 'main' else 'build/GHEE91/%s/asm/%s/%s.s' % (mod, mod, unit)).read()
 lines = [re.sub(r'^/\* [0-9A-F ]+ \*/\s*', '', l).strip() for l in src.splitlines()]
 # object addresses: '# .data:0x188 | 0x10B30 | size: 0x24' comments before each .obj
 addr = {}
@@ -22,10 +22,10 @@ cur = None
 for l in lines:
     if not l or l.startswith('#'):
         continue
-    m = re.match(r'^\.section\s+(\.\w+)', l) or re.match(r'^(\.rodata|\.data|\.text|\.bss)$', l)
+    m = re.match(r'^\.section\s+(\.\w+)', l) or re.match(r'^(\.rodata|\.data|\.text|\.bss|\.sdata)$', l)
     if m:
         sec = m.group(1); continue
-    if sec not in ('.rodata', '.data'):
+    if sec not in ('.rodata', '.data', '.sdata'):
         continue
     m = re.match(r'^\.obj\s+"?([^",]+)"?,', l)
     if m:
@@ -46,12 +46,11 @@ def items_to_cells(items):
     # -> list of (kind, value, size): kind 'n' number bytes, 'p' pointer
     cells = []
     for it in items:
-        m = re.match(r'^\.(byte|2byte|4byte|float|double|8byte|string|skip)\s+(.*)$', it)
+        m = re.match(r'^\.(byte|2byte|4byte|float|double|8byte|string|ascii|skip)\s+(.*)$', it)
         assert m, it
         k, v = m.group(1), m.group(2)
-        if k == 'string':
-            s = eval('b' + v) if not v.startswith('"') else None
-            raw = bytes(v[1:-1], 'latin1').decode('unicode_escape').encode('latin1') + b'\0'
+        if k in ('string', 'ascii'):
+            raw = bytes(v[1:-1], 'latin1').decode('unicode_escape').encode('latin1') + (b'\0' if k == 'string' else b'')
             for b in raw: cells.append(('n', b, 1))
         elif k == 'skip':
             for _ in range(int(v, 0)): cells.append(('n', 0, 1))
@@ -88,7 +87,7 @@ for f in re.finditer(r'\.fn ([^,]+),.*?\.endfn', src, re.S):
 decls = []
 defs = []
 for sec, name, items in objs:
-    if name in skip:
+    if name in skip or name.startswith('jumptable_'):
         continue
     if name.startswith('gap_'):
         cells = items_to_cells(items)
@@ -98,7 +97,7 @@ for sec, name, items in objs:
     const = 'const ' if sec == '.rodata' else ''
     nbytes = sum(c[2] for c in cells)
     has_ptr = any(c[0] == 'p' for c in cells)
-    isstr = len(items) == 1 and items[0].startswith('.string')
+    isstr = all(it.startswith(('.string', '.ascii')) for it in items) and items[-1].startswith('.string')
     is8 = any(it.startswith(('.double', '.8byte')) for it in items)
     if isstr:
         raw = bytes(c[1] for c in cells)
@@ -146,7 +145,7 @@ for sec, name, items in objs:
 defined = set(n for _, n, _ in objs)
 ext = []
 for sec, name, items in objs:
-    if name.startswith('gap_') or name in skip: continue
+    if name.startswith(('gap_', 'jumptable_')) or name in skip: continue
     for c in items_to_cells(items):
         if c[0] == 'p' and c[1] not in defined and c[1] not in ext:
             ext.append(c[1])

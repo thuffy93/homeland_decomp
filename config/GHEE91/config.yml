@@ -31,6 +31,10 @@ block_relocations:
 # addi r0, r29, 0x5C00 in fn_800AB3EC (EXI code) is a constant offset, not a
 # pointer near unk_80005794's __sinit.
 - source: .text:0x800ABA18
+# lbl_800FFF00 (unk_8002327C, 0x6C520 bytes) is image data: its words that
+# look like code addresses (0x80008000 etc.) are not pointers.
+- source: .data:0x800FFF00
+  end: .data:0x8016C420
 # Words like 0x801C000E in unk_8002327C's tables are data, not pointers into
 # unk_8001AEA8's GX FIFO and frame buffers.
 - target: .bss:0x801C000E
