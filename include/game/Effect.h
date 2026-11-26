@@ -102,6 +102,17 @@ struct EffectModelGroup {
     }
 };
 
+struct EffectStdSpec {
+    /* 0x00 */ int mId;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ EffectScale mPos;
+    /* 0x14 */ EffectScale mScale;
+    /* 0x20 */ u8 mVariant;
+    /* 0x21 */ u8 unk21;
+    /* 0x22 */ u16 unk22;
+};
+
 class Effect {
 public:
     /* 0x0 */ struct EffectModel* mPlain;     // a single unanimated model, or
@@ -260,9 +271,16 @@ class EffectCCrFireShot : public EffectCCr {
 public:
     EffectCCrFireShot(const EffectSpec* spec, CCreature* from, CCreature* to, const Vec3* scale);
     virtual ~EffectCCrFireShot();
+    virtual u8 Draw(void* scene);
+    virtual u8 IsDone();
+    virtual u8 V20(const Vec3* pos);
     static int TravelFrames(CCreature* from, CCreature* to); // fn_3_96B9C (placeholder)
 
-    /* 0x30 */ u8 unk30[0x44];
+    /* 0x30 */ u16 mTarget;
+    /* 0x34 */ int mFrames;
+    /* 0x38 */ EffectScale mScale;
+    /* 0x44 */ Vec3 mPos;          // where the fire runs along the ground
+    /* 0x50 */ EffectStdSpec mFire; // each burst left behind
 };
 
 // A weapon / shield shown on a creature when an item is used
@@ -340,16 +358,6 @@ public:
 };
 
 // A free-standing effect at a position (EffectStd.cpp) and its spec.
-struct EffectStdSpec {
-    /* 0x00 */ int mId;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ EffectScale mPos;
-    /* 0x14 */ EffectScale mScale;
-    /* 0x20 */ u8 mVariant;
-    /* 0x21 */ u8 unk21;
-    /* 0x22 */ u16 unk22;
-};
 
 class EffectStd : public Effect {
 public:
