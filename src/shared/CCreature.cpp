@@ -3386,14 +3386,7 @@ extern "C" void fn_3_268F4(CCreature* c, const u8* msg) {
     target.Apply(c, (s16)(*(const s16*)(msg + 2) + 0xF), &param);
 }
 
-// A hit effect between two creatures (fn_3_973A0's class, placeholder).
-class EffectCCrHit : public EffectCCr {
-public:
-    EffectCCrHit(const EffectSpec* spec, CCreature* from, CCreature* to, const Vec3* scale);
-    virtual ~EffectCCrHit();
-    u8 unk30[0x48];
-};
-extern "C" int fn_3_9769C(CCreature* from, CCreature* to); // the hit's travel time (placeholder)
+// (The hit's effect is EffectCCrFeatBlockGas.)
 
 // A hit of a kind (2-6): the attacker's effect and motion, the flying
 // effect, then the target's damage when it lands.
@@ -3418,13 +3411,13 @@ extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
         EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 1, 0};
         spec.unk4 = *(const s16*)(msg + 4);
         spec.mVariant = 4;
-        EffectPtr<EffectCCrHit> effect;
-        effect.mEffect = new (4) EffectCCrHit(&spec, c, other, (const Vec3*)scale);
+        EffectPtr<EffectCCrFeatBlockGas> effect;
+        effect.mEffect = new (4) EffectCCrFeatBlockGas(&spec, c, other, (const Vec3*)scale);
         if (effect.mEffect && !effect.mEffect->mAlive) {
             delete effect.mEffect;
             effect.mEffect = 0;
         }
-        length = fn_3_9769C(c, other) + 5;
+        length = EffectCCrFeatBlockGas::TravelFrames(c, other) + 5;
         break;
     }
     case 5: {
@@ -3432,13 +3425,13 @@ extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
         EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 1, 0};
         spec.unk4 = *(const s16*)(msg + 4);
         spec.mVariant = 8;
-        EffectPtr<EffectCCrHit> effect;
-        effect.mEffect = new (4) EffectCCrHit(&spec, c, other, (const Vec3*)scale);
+        EffectPtr<EffectCCrFeatBlockGas> effect;
+        effect.mEffect = new (4) EffectCCrFeatBlockGas(&spec, c, other, (const Vec3*)scale);
         if (effect.mEffect && !effect.mEffect->mAlive) {
             delete effect.mEffect;
             effect.mEffect = 0;
         }
-        length = fn_3_9769C(c, other) + 5;
+        length = EffectCCrFeatBlockGas::TravelFrames(c, other) + 5;
         break;
     }
     case 2: {

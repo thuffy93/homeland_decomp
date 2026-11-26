@@ -188,8 +188,6 @@
 #define fn_3_871F0 fn_2_20310
 #define fn_3_8BC4 fn_2_7E40
 #define fn_3_8BF38 fn_2_22904
-#define fn_3_973A0 fn_2_2D690
-#define fn_3_9769C fn_2_2D98C
 #define fn_3_9DBD4 fn_2_33ED4
 #define fn_3_9E3FC fn_2_346FC
 #define fn_3_AE88 fn_2_A150

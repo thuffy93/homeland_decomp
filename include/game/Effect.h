@@ -413,6 +413,26 @@ public:
     /* 0x30 */ u8 unk30[0xC];
 };
 
+// A gas that drifts from one creature to another's chest (EffectCCrFeatBlockGas.cpp,
+// the feat block's hit): every fifth frame it closes a share of the distance
+// and leaves a puff (an EffectStd).
+class EffectCCrFeatBlockGas : public EffectCCr {
+public:
+    EffectCCrFeatBlockGas(const EffectSpec* spec, CCreature* from, CCreature* to, const Vec3* scale);
+    virtual ~EffectCCrFeatBlockGas();
+    virtual u8 Draw(void* scene);
+    virtual u8 IsDone();
+    virtual u8 V20(const Vec3* pos);
+    static int TravelFrames(CCreature* from, CCreature* to);
+
+    /* 0x30 */ u16 mTarget;
+    /* 0x34 */ int mFrames;
+    /* 0x38 */ EffectScale mScale;
+    /* 0x44 */ Vec3 mPos;
+    /* 0x50 */ EffectStdSpec mPuff;
+    /* 0x74 */ s8 mFirst;
+};
+
 // Holds a newly created effect and deletes it at once if it could not
 // start. It has a (trivial) destructor, which keeps it on the stack: the
 // original stores the pointer, and its clearing, to memory.

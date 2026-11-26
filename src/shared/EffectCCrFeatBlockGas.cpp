@@ -1,0 +1,92 @@
+// A gas drifting from one creature to another's chest (alone and client;
+// the feat block's hit): every fifth frame it closes a share of the
+// distance and leaves a puff (an EffectStd) there.
+#include "game/Effect.h"
+#include "game/StateCC.h"
+
+extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
+extern u8 gObjectTable[];
+extern "C" double ceil(double x);
+Vec3* fn_80008E84(Vec3* out, const Vec2* pos); // a field point (main.dol)
+f32 CreatureDistance(CCreature* a, CCreature* b);
+
+EffectCCrFeatBlockGas::EffectCCrFeatBlockGas(const EffectSpec* spec, CCreature* from, CCreature* to, const Vec3* scale)
+    : EffectCCr(spec, from) {
+    mScale.x = scale->x;
+    mScale.y = scale->y;
+    mScale.z = scale->z;
+    if (!from) {
+        HANG();
+    }
+    if (!to) {
+        HANG();
+    }
+    mTarget = to->mBeamNode;
+    mFrames = TravelFrames(from, to);
+    mFirst = 1;
+    mEnd = -1;
+    mPuff.mId = mId;
+    mPuff.unk6 = 0;
+    mPuff.unk4 = 0;
+    mPuff.mScale.x = scale->x;
+    mPuff.mScale.y = scale->y;
+    mPuff.mScale.z = scale->z;
+    mPuff.mVariant = mLayer;
+    mPuff.unk21 = mAdditive;
+}
+
+u8 EffectCCrFeatBlockGas::IsDone() {
+    CCreature* from = Owner();
+    if (!from) {
+        return 1;
+    }
+    CCreature* target = fn_8001983C(gObjectTable, mTarget);
+    if (!target) {
+        return 1;
+    }
+    if (mCheckField && !target->FieldCheckB()) {
+        return 1;
+    }
+    int left = mStart + mFrames - mTime;
+    if (left >= 0 && left % 5 == 0) {
+        if (mFirst) {
+            mFirst = 0;
+            from->mModel->GetJoint(&mPos, mOwnerJoint);
+        }
+        Vec3 chest;
+        target->mModel->GetJoint(&chest, 4);
+        Vec3 to;
+        fn_80008E84(&to, &target->mPos);
+        to.y = chest.y;
+        int steps = left / 5;
+        if (steps == 0) {
+            mPos.x = to.x;
+            mPos.y = to.y;
+            mPos.z = to.z;
+        } else {
+            f32 t = 1.0f / (steps + 1);
+            mPos.x = mPos.x + t * (to.x - mPos.x);
+            mPos.y = mPos.y + t * (to.y - mPos.y);
+            mPos.z = mPos.z + t * (to.z - mPos.z);
+        }
+        mPuff.mPos.x = mPos.x;
+        mPuff.mPos.y = mPos.y;
+        mPuff.mPos.z = mPos.z;
+        DropIfDead(new (4) EffectStd(&mPuff));
+    }
+    return left <= 0;
+}
+
+int EffectCCrFeatBlockGas::TravelFrames(CCreature* from, CCreature* to) {
+    return (int)((f32)ceil(CreatureDistance(from, to) * 0.25f) - 1.0f) * 5;
+}
+
+EffectCCrFeatBlockGas::~EffectCCrFeatBlockGas() {}
+
+u8 EffectCCrFeatBlockGas::Draw(void* scene) {
+    return 1;
+}
+
+u8 EffectCCrFeatBlockGas::V20(const Vec3* pos) {
+    return 0;
+}
