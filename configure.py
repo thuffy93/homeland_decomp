@@ -613,7 +613,7 @@ config.libs += [
             Object(NonMatching, "avetcp/unk_8008B3BC.c"),
             Object(NonMatching, "avetcp/unk_800909E8.c"),
             Object(NonMatching, "avetcp/unk_80093978.c"),
-            Object(NonMatching, "avetcp/unk_8009A4D0.c"),
+            Object(Matching, "avetcp/unk_8009A4D0.c"),
             Object(NonMatching, "avetcp/unk_8009A948.c"),
             Object(NonMatching, "avetcp/avetcp_init.c"),
             Object(NonMatching, "avetcp/api.c"),

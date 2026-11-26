@@ -83,6 +83,22 @@ Splitting a unit further, or moving a boundary, costs nothing while the unit is 
   - **The strings:** they're short literals in `.sdata2`, declared here as small `extern const char[]` arrays so they get `sda21` addressing.
   - **Branch shape:** `fn_800723A0` needed `if (a < 0 || b < 0) return;`. Nested ifs, `goto`, `break` and empty-else forms all compile to a different branch shape.
 
+- **`avetcp/unk_8009A4D0.c`:** handing received TCP data to the user (copies from the receive ring into the user's buffer in up to two pieces, then calls back; a closing connection reports -7 or -11). 2 of 2, **Matching**. It owns the two jump tables at .data 0x80176478-0x801764D8 (added to splits.txt).
+- **`avetcp/unk_800A16D8.c`:** the buffer allocator, a Fibonacci buddy system (block header 0x20 bytes, six free lists `lbl_804A39C8`, level sizes `lbl_804D6AF8`). 5 of 9, 77%. Free/alloc/init/split are 64-87%: the original hoists the list base and size table differently; macros, list-pointer locals and auto-inlined helpers were tried (index-local macros are best so far; static helpers get emitted as extra functions).
+- **`avetcp/unk_80081418.c`:** buffer cursors (`BufCursor`: an address plus a kind; kind 2 is a packet-buffer handle resolved through `lbl_804A2320`) and a table of 0x9C-byte work slots. 9 of 12, 53% (`fn_8008150C`, the Internet checksum over a buffer chain, is not written yet; `fn_8008190C` 83%, `fn_80081840` 89%).
+- **`avetcp/unk_800A3F0C.c`:** PPPoE sessions (one, 0xE18 bytes, `lbl_804A82F0`): find by discovery cookie or session ID, the session header for outgoing frames (ethertype 0x8864), close, module start/stop. 6 of 12, 57% (`fn_800A4114`, the receive dispatch, and `fn_800A45AC`, session setup, are not written yet; the rest 96-100%).
+- **Shared header:** `include/avetcp/avetcp.h` has `BufCursor`, `PktBuf`/`PktTable` (`gPktTable`), `Tcb` (a TCP connection, 0x55C bytes, `gTcbTable`) and the copy/cursor helpers.
+
+### Patterns learned (batch 2)
+
+- **m2c needs labels for main.dol's jump tables:** dtk writes them as `fn+0xNN` with no label in the text. `tools/avetcp/prep.py` adds `.L_<addr>` labels at the targets and rewrites the tables; `tools/avetcp/m2cunit.sh <unit>` then drafts every function of a unit into `build/avetcp_m2c/`.
+- **Small data vs .bss:** an `extern T* x;` of 4 bytes gets `sda21` addressing; when the original uses `@ha/@l` (the object is in .bss), declare it unsized (`extern T* x[];`) and use `x[0]`. Arrays with a known small size in .sdata need their size (`extern u8 t[8];`) to get `sda21`.
+- **Switch trees:** list the do-nothing cases explicitly (`case 1: break;`, `case 4: break;`); the comparison tree follows the full case set.
+- **Duplicated case bodies:** where the original repeats a body per case (no shared block), write the cases separately.
+- **Loops:** the order of the `for` step matters (`s++, i++` vs `i++, s++`), and so does the declaration order of the loop variables (it decides the registers).
+- **One variable per value:** with this compiler a named local keeps its own register; reuse a variable where the original does (`p += n` rather than a second pointer), and use a separate local where it copies a value (`n = count > len ? len : count` into a signed `n`).
+- **Busy-wait loops** written as "call; while (flag) { call; }" match where `do/while` doesn't.
+
 ## How to continue
 
 1. Pick the next unit by size or by API interest. Small ones: unk_8009A4D0 (a TCP receive path, 0x478), unk_800A16D8, unk_8007EA24, unk_80081418 and unk_800A3F0C.

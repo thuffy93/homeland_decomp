@@ -2029,6 +2029,7 @@ avetcp/unk_80093978.c:
 
 avetcp/unk_8009A4D0.c:
 	.text       start:0x8009A4D0 end:0x8009A948
+	.data       start:0x80176478 end:0x801764D8
 
 avetcp/unk_8009A948.c:
 	.text       start:0x8009A948 end:0x8009C3A0

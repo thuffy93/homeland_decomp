@@ -1,0 +1,76 @@
+/* AVE-TCP 1.27 (main.dol, 0x80071F20-0x800A5970): shared structures and
+ * helpers, worked out from the code (no public source). Names are
+ * placeholders. See docs/avetcp.md. */
+#ifndef AVETCP_AVETCP_H
+#define AVETCP_AVETCP_H
+
+#include "types.h"
+
+/* A position in a buffer (8 bytes): kinds 1, 3 and 4 hold a plain address,
+ * kind 2 a packet-buffer handle (buffer << 24 | segment << 16 | offset). */
+typedef struct BufCursor {
+    /* 0x0 */ u32 mAddr;
+    /* 0x4 */ u8 mKind;
+    /* 0x5 */ u8 unk5[3];
+} BufCursor;
+
+/* A packet buffer (0x3C bytes): its data and its segments' offsets. */
+typedef struct PktBuf {
+    /* 0x00 */ u32 mBase;
+    /* 0x04 */ u8 unk4[0xE - 0x4];
+    /* 0x0E */ struct {
+        u16 mOffset;
+        u8 unk2[4];
+    } mSegs[1];
+} PktBuf;
+
+typedef struct PktTable {
+    /* 0x0 */ s16 mCount;
+    /* 0x4 */ u8* mBufs; /* PktBuf[mCount + 1], 0x3C bytes each */
+} PktTable;
+
+extern PktTable lbl_804A2320[]; /* the packet buffers */
+#define gPktTable (lbl_804A2320[0])
+
+/* A TCP connection (0x55C bytes); the table's base pointer is
+ * lbl_804A2480, a connection's number is its index. */
+typedef struct Tcb {
+    /* 0x000 */ u8 unk0[6];
+    /* 0x006 */ s16 mState;
+    /* 0x008 */ u8 unk8[3];
+    /* 0x00B */ u8 mFlags;
+    /* 0x00C */ u8 unkC[0xC8 - 0xC];
+    /* 0x0C8 */ BufCursor mRecvBuf;  /* the receive ring's start */
+    /* 0x0D0 */ u8 unkD0[8];
+    /* 0x0D8 */ u32 mRecvCount;      /* bytes waiting in the ring */
+    /* 0x0DC */ u32 mRecvRead;       /* the read offset in the ring */
+    /* 0x0E0 */ u8 unkE0[4];
+    /* 0x0E4 */ u32 mUserPos;        /* where the next bytes go (8 bytes */
+    /* 0x0E8 */ u8 mBusy;            /*  copied as a BufCursor with it) */
+    /* 0x0E9 */ u8 unkE9[3];
+    /* 0x0EC */ u32 mUserLen;        /* bytes asked for */
+    /* 0x0F0 */ u32 mUserGot;        /* bytes given this round */
+    /* 0x0F4 */ u8 unkF4[0x200 - 0xF4];
+    /* 0x200 */ s32 mUserArg;        /* the receive callback's argument */
+    /* 0x204 */ u8 mFlags2;
+    /* 0x205 */ u8 unk205[0x2D0 - 0x205];
+    /* 0x2D0 */ s32 m2D0;
+    /* 0x2D4 */ u8 unk2D4[0x534 - 0x2D4];
+    /* 0x534 */ u32 mRecvSize;       /* the receive ring's size */
+    /* 0x538 */ u8 unk538[4];
+    /* 0x53C */ u32 m53C;
+    /* 0x540 */ u8 unk540[0x55C - 0x540];
+} Tcb;
+
+/* The connection table's base pointer; in .bss, not small data (declared
+ * unsized so it gets full addressing). */
+extern Tcb* lbl_804A2480[];
+#define gTcbTable (lbl_804A2480[0])
+
+#define TCB_INDEX(t) ((s16)((t) - gTcbTable))
+
+void fn_80074960(void* dst, const void* src, u32 size); /* copies bytes */
+void fn_800817EC(BufCursor* c, u32 n);                 /* advances a cursor */
+void fn_8008190C(BufCursor* dst, BufCursor* src, u32 n); /* copies between cursors */
+
+#endif
