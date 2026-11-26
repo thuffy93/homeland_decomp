@@ -1,6 +1,6 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: Hit (91.8%): the technique ID for ReceiveTechnique is loaded
-// early in the original (as in STechniqueFeatSlashAround); MakeWind (97.3%):
+// Hit is a const method (the technique ID load is scheduled early).
+// NONMATCHING: MakeWind (97.3%):
 // the range and the condition-weights pointer swap registers, and the
 // creature kind for VariantB is loaded before GetAgility.
 #include "game/HostRodata.h"
@@ -59,7 +59,7 @@ public:
     virtual void Execute(SCreature* owner, s16* time);
     // mode 2: hits; 0/1: rates (into *total; 1: the V20 flag).
     void Blast(SCreature* owner, TechniqueMsg* msg, int mode, int* total);
-    void Hit(SCreature* owner, SCreature* target, u32 index, TechniqueMsg* msg);
+    void Hit(SCreature* owner, SCreature* target, u32 index, TechniqueMsg* msg) const;
     PhenomenonDamage* MakeWind(SCreature* owner, int id, u32 index, u8 middle);
     int Rate(SCreature* owner, bool flag);
     int RateOne(SCreature* owner, SCreature* target, u32 index, bool flag);
@@ -152,9 +152,9 @@ void STechniqueSpellBlast::Blast(SCreature* owner, TechniqueMsg* msg, int mode, 
     }
 }
 
-void STechniqueSpellBlast::Hit(SCreature* owner, SCreature* target, u32 index, TechniqueMsg* msg) {
+void STechniqueSpellBlast::Hit(SCreature* owner, SCreature* target, u32 index, TechniqueMsg* msg) const {
     owner->OnTechniqueTarget(target);
-    PhenomenonDamage* phenomenon = MakeWind(owner, mId, index, 0);
+    PhenomenonDamage* phenomenon = ((STechniqueSpellBlast*)this)->MakeWind(owner, mId, index, 0);
     PhenomenonResult result;
     result.mFlags = 0;
     result.mDamageResult = 0;

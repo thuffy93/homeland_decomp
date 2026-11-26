@@ -1,6 +1,6 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: Hit (96.6%): the technique ID for ReceiveTechnique is loaded
-// before the other arguments in the original (scheduling).
+// Hit is a const method: that lets the technique ID load be scheduled
+// ahead of the result stores.
 #include "game/STechnique.h"
 #include "game/StateCC.h"
 
@@ -48,7 +48,7 @@ public:
     virtual void Execute(SCreature* owner, s16* time);
     // mode 2: hits; 0/1: rates (into *total; 1: the V20 flag).
     void Slash(SCreature* owner, TechniqueMsg* msg, s16* time, int mode, int* total);
-    void Hit(SCreature* owner, SCreature* target, int index, TechniqueMsg* msg, s16* time);
+    void Hit(SCreature* owner, SCreature* target, int index, TechniqueMsg* msg, s16* time) const;
     PhenomenonDamage* MakeDamage(SCreature* owner, int id, int index);
     int Rate(SCreature* owner, bool flag);
     u16 Target() const { return mTarget; }
@@ -171,9 +171,9 @@ void STechniqueFeatSlashAround::Slash(SCreature* owner, TechniqueMsg* msg, s16* 
     }
 }
 
-void STechniqueFeatSlashAround::Hit(SCreature* owner, SCreature* target, int index, TechniqueMsg* msg, s16* time) {
+void STechniqueFeatSlashAround::Hit(SCreature* owner, SCreature* target, int index, TechniqueMsg* msg, s16* time) const {
     owner->OnTechniqueTarget(target);
-    PhenomenonDamage* phenomenon = MakeDamage(owner, mId, index);
+    PhenomenonDamage* phenomenon = ((STechniqueFeatSlashAround*)this)->MakeDamage(owner, mId, index);
     PhenomenonResult result;
     result.mFlags = 0;
     result.mDamageResult = 0;
