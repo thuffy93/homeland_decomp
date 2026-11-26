@@ -1279,6 +1279,9 @@ public:
     /* 0x494 / 0x498 */ u8 unk494[0x498 - 0x494];
     /* 0x498 / 0x49C */ Vec2 mHome; // placeholder
     /* 0x4A0 / 0x4A4 */ f32 mWatchRange; // placeholder
+    /* 0x4A4 / 0x4A8 */ u8 unk4A4[4];
+    /* 0x4A8 / 0x4AC */ int mCopyClass; // the script class its copies are spawned from (PhenomenonDoppelganger)
+    /* 0x4AC / 0x4B0 */ u16 mCopyKind;
 };
 
 inline SMonster* AsMonster(SCreature* c) {
