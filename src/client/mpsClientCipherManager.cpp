@@ -570,12 +570,12 @@ struct MpsNetSettings {
 } while (0)
 
 int mpsNetPoll();
+u8 mpsNetStop();
+u8 mpsIsLinkUp();
 struct mpsNetSettings;
 int mpsNetStart(const mpsNetSettings* s);
 
 extern "C" {
-void fn_3_AA588();
-int fn_3_AA4AC();
 int fn_3_AA7F0(MpsNetSettings* s);
 void fn_3_AB1D0();
 u8 fn_3_AB304(MpsManager* m);
@@ -586,7 +586,7 @@ u32 fn_3_A1C8C();
 
 // Stops the network link.
 extern "C" void fn_3_9FB40() {
-    fn_3_AA588();
+    mpsNetStop();
     sMgr.mStarted = 0;
 }
 
@@ -602,7 +602,7 @@ extern "C" int fn_3_9FB6C() {
     if (error != 0) {
         return error;
     }
-    if (fn_3_AA4AC() == 1) {
+    if (mpsIsLinkUp() == 1) {
         sMgr.mStarted = 1;
     }
     return 0;
@@ -625,11 +625,11 @@ extern "C" int fn_3_9FBE4(const NetConfig* config) {
 }
 
 extern "C" int fn_3_9FD14() {
-    return fn_3_AA4AC();
+    return mpsIsLinkUp();
 }
 
 extern "C" void fn_3_9FD34() {
-    fn_3_AA588();
+    mpsNetStop();
     sMgr.mStarted = 0;
 }
 

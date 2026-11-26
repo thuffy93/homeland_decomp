@@ -31,6 +31,10 @@ int dns_open_addr(const char* host, u32 length, int type);
 int dns_get_addr(int handle, void* out, s16* count, int, u32* ttl, int timeout);
 void dns_close(int handle);
 s16 fn_80082234();                                   // Ethernet init
+void fn_800821D4();                                  // Ethernet term
+void fn_800836E4();                                  // Ethernet down
+void dns_term();
+s16 if_down(s16 handle, int);
 s16 fn_80083704();                                   // the Ethernet interface
 int DHCP_init(s16 handle);
 int DHCP_hostname(u32 name);
@@ -97,7 +101,7 @@ struct mpsNetState {
 static mpsNetState sNet;
 static s16 sIfHandle = -1;
 static s16 sPppHandle = -1;
-static s16 sEtherHandle;
+static s16 sEtherHandle = -1;
 
 // The PPP state (fn_80075C40).
 struct mpsPppState {
@@ -118,6 +122,72 @@ static inline int Report() {
         return 1;
     }
     return 0;
+}
+
+// Gives the DHCP lease back (1 when done).
+static inline u8 ReleaseDhcpInline(mpsNetState* n) {
+    if (n->mAddress) {
+        if (fn_800A0FD4(0, n->mAddress, 1) != 0) {
+            return 0;
+        }
+        int state;
+        do {
+            OSYieldThread();
+            state = fn_800A0998();
+            switch (state) {
+            case -1:
+                printf("DHCP_release_nb timeout\n\n");
+                return 0;
+            case -2:
+                printf("DHCP_release_nb failed\n\n");
+                return 0;
+            case 1:
+            case 2:
+            case 4:
+            case 5:
+                return 0;
+            case 0:
+            case 3:
+            case 6:
+                break;
+            }
+        } while (state != 0);
+    }
+    DHCP_terminate();
+    n->mAddress = 0;
+    n->mNetmask = 0;
+    n->mBroadcast = 0;
+    return 1;
+}
+#define ReleaseDhcp ReleaseDhcpInline
+
+// Stops PPP and waits for it.
+static inline void StopPpp() {
+    s16 how;
+    memset(&how, 0, 2);
+    how = 0;
+    ppp_stop(&how);
+    mpsPppState q;
+    memset(&q, 0, 0x38);
+    u8 waiting = 1;
+    do {
+        OSYieldThread();
+        fn_80075C40(&q);
+        switch (q.mState) {
+        case 0:
+        case 5:
+            waiting = 0;
+            break;
+        }
+    } while (waiting);
+    ppp_term();
+    sPppHandle = -1;
+}
+
+static inline void StopEther() {
+    fn_800836E4();
+    sEtherHandle = -1;
+    fn_800821D4();
 }
 
 // Waits on DHCP.
@@ -158,36 +228,7 @@ static inline int WaitDhcp() {
     }
     mpsNetSettings* s = &n->mSettings;
     if (s->mCallback && !s->mCallback(n->mStatus, s->mContext)) {
-        if (n->mAddress) {
-            if (fn_800A0FD4(0, n->mAddress, 1) != 0) {
-                return 4;
-            }
-            do {
-                OSYieldThread();
-                state = fn_800A0998();
-                switch (state) {
-                case -1:
-                    printf("DHCP_release_nb timeout\n\n");
-                    return 4;
-                case -2:
-                    printf("DHCP_release_nb failed\n\n");
-                    return 4;
-                case 1:
-                case 2:
-                case 4:
-                case 5:
-                    return 4;
-                case 0:
-                case 3:
-                case 6:
-                    break;
-                }
-            } while (state != 0);
-        }
-        DHCP_terminate();
-        n->mAddress = 0;
-        n->mNetmask = 0;
-        n->mBroadcast = 0;
+        ReleaseDhcp(n);
         return 4;
     }
     return 0;
@@ -281,25 +322,7 @@ static int PollPpp() {
     }
     mpsNetSettings* s = &n->mSettings;
     if (s->mCallback && !s->mCallback(n->mStatus, s->mContext)) {
-        s16 how;
-        memset(&how, 0, 2);
-        how = 0;
-        ppp_stop(&how);
-        mpsPppState q;
-        memset(&q, 0, 0x38);
-        u8 waiting = 1;
-        do {
-            OSYieldThread();
-            fn_80075C40(&q);
-            switch (q.mState) {
-            case 0:
-            case 5:
-                waiting = 0;
-                break;
-            }
-        } while (waiting);
-        ppp_term();
-        sPppHandle = -1;
+        StopPpp();
         return 4;
     }
     if (n->mStatus == 6) {
@@ -309,7 +332,7 @@ static int PollPpp() {
 }
 
 // Starts PPPoE with the settings.
-static int StartPpp() {
+static inline int StartPppWith(mpsNetSettings* settings) {
     mpsNetState* n = &sNet;
     s16 handle = ppp_init();
     if (handle < 0) {
@@ -365,7 +388,7 @@ static int StartPpp() {
     if (device - 0x04020000 == 0x200) {
         config.mFlags = 1 | 4;
     }
-    mpsNetSettings* s = &n->mSettings;
+    mpsNetSettings* s = settings;
     config.m2 = 4;
     config.m4 = 0;
     config.m14 = 0;
@@ -374,7 +397,7 @@ static int StartPpp() {
     if (device - 0x02020000 == 0) {
         config.mServiceName = s->mServiceName;
     }
-    s = &n->mSettings;
+    s = settings;
     config.m34 = 4;
     config.mMtu = s->mMtu;
     config.mNoAuth = s->mUseAuth == 0;
@@ -382,7 +405,7 @@ static int StartPpp() {
     if (device - 0x02020000 == 0) {
         config.m36 = 0x5DC;
     }
-    s = &n->mSettings;
+    s = settings;
     config.mAccomp = s->mNoAccomp == 0;
     config.mPcomp = s->mNoPcomp == 0;
     config.mMagic = s->mNoMagic == 0;
@@ -395,8 +418,12 @@ static int StartPpp() {
     return 0;
 }
 
+static int StartPpp() {
+    return StartPppWith(&sNet.mSettings);
+}
+
 // Whether the link is up.
-static inline u8 LinkUp(mpsNetState* n) {
+static inline u8 LinkUpInline(mpsNetState* n) {
     if (sIfHandle == -1) {
         return 0;
     }
@@ -431,7 +458,7 @@ static inline u8 LinkUp(mpsNetState* n) {
 // Waits for the link with a static address.
 static inline int PollStatic(mpsNetState* n) {
     OSYieldThread();
-    if (!LinkUp(n)) {
+    if (!LinkUpInline(n)) {
         if (OSGetTime() >= n->mDeadline) {
             return 0xC;
         }
@@ -441,7 +468,7 @@ static inline int PollStatic(mpsNetState* n) {
         }
         return 0;
     }
-    if (LinkUp(n) != 1) {
+    if (LinkUpInline(n) != 1) {
         return 0x14;
     }
     mpsNetSettings* s = &n->mSettings;
@@ -814,5 +841,189 @@ u8 mpsResolve(const char* host, void* out) {
         return 0;
     }
     dns_close(handle);
+    return 1;
+}
+
+// (Kept out of line.)
+u8 mpsReleaseDhcp() {
+    return ReleaseDhcpInline(&sNet);
+}
+
+// Connects with DHCP, waiting until it is done.
+int mpsConnectDhcp(mpsNetSettings* s) {
+    mpsNetState* n = &sNet;
+    if (DHCP_init(sEtherHandle)) {
+        return 0x14;
+    }
+    if (s->mHostName && DHCP_hostname(s->mHostName)) {
+        return 0x14;
+    }
+    if (DHCP_request_nb(0, 0, 86400, 0, &n->mAddress, &n->mNetmask, &n->mBroadcast, 10)) {
+        return 0x14;
+    }
+    int status = 0;
+    for (;;) {
+        OSYieldThread();
+        int state = fn_800A0998();
+        switch (state) {
+        case 0:
+            status = 1;
+            break;
+        case 1:
+        case 2:
+            status = 4;
+            break;
+        case 3:
+            if (DHCP_get_gateway(0, &n->mGateway) != 0) {
+                return 0x14;
+            }
+            if (DHCP_get_dns(0, 0, &n->mDns1, &n->mDns2) != 0) {
+                return 0x14;
+            }
+            status = 6;
+            break;
+        case 4:
+        case 5:
+        case 6:
+            return 0x14;
+        case -1:
+            if (GetEtherLinkState() == 1) {
+                printf("DHCP_request_nb timeout\n\n");
+                return 0x13;
+            }
+            return 0xC;
+        case -2:
+            printf("DHCP_request_nb wait failed. error state (state:%d)\n\n", state);
+            return 0x13;
+        }
+        if (s->mCallback && !s->mCallback(status, s->mContext)) {
+            ReleaseDhcp(n);
+            return 4;
+        }
+        if (status == 6) {
+            return 0;
+        }
+    }
+}
+
+// Connects with PPPoE, waiting until it is done.
+int mpsConnectPpp(mpsNetSettings* s) {
+    int error = StartPppWith(s);
+    if (error != 0) {
+        return error;
+    }
+    mpsNetState* n = &sNet;
+    mpsPppState p;
+    memset(&p, 0, 0x38);
+    u8 waiting = 1;
+    int status = 0;
+    do {
+        OSYieldThread();
+        fn_80075C40(&p);
+        switch (p.mState) {
+        case 1:
+            status = 1;
+            break;
+        case 2:
+            status = 2;
+            break;
+        case 3:
+            status = 3;
+            break;
+        case 4:
+            status = 6;
+            if (p.mResult != 1) {
+                return 0x14;
+            }
+            waiting = 0;
+            break;
+        case 5:
+        case 8:
+            switch (p.mError) {
+            case 0:
+            case 1:
+                return 0x14;
+            case 2:
+                return 0xB;
+            case 3:
+                return 0x9;
+            case 4:
+                return 0x14;
+            case 5:
+                return 0xD;
+            case 6:
+                return 0xF;
+            case 7:
+                return 0xE;
+            case 8:
+                return 0x8;
+            case 9:
+                return 0x14;
+            case 10:
+                return 0xA;
+            case 11:
+                return 0x14;
+            case 12:
+                return 0x10;
+            case 13:
+                return 0x14;
+            case 14:
+                return 0x11;
+            case 15:
+                return 0x12;
+            default:
+                return 0x14;
+            }
+        }
+        if (s->mCallback && !s->mCallback(status, s->mContext)) {
+            StopPpp();
+            return 4;
+        }
+    } while (waiting);
+    n->mNetmask = 0;
+    n->mAddress = p.mAddress;
+    n->mBroadcast = 0;
+    u32 dns1 = s->mDns1;
+    if (!dns1) {
+        dns1 = p.mDns1;
+    }
+    n->mDns1 = dns1;
+    u32 dns2 = s->mDns2;
+    if (!dns2) {
+        dns2 = p.mDns2;
+    }
+    n->mDns2 = dns2;
+    return 0;
+}
+
+// Whether the link is up.
+u8 mpsIsLinkUp() {
+    return LinkUpInline(&sNet);
+}
+
+// Takes the link down.
+u8 mpsNetStop() {
+    mpsNetState* n = &sNet;
+    dns_term();
+    if (sIfHandle != -1 && if_down(sIfHandle, 4) == 0) {
+        sIfHandle = -1;
+    }
+    if (n->mDevice == 0x02020000) {
+        StopPpp();
+    } else if (n->mDevice == 0x04020200) {
+        switch (n->mSettings.mMode) {
+        case 1:
+            StopPpp();
+            break;
+        case 2:
+            ReleaseDhcp(n);
+            StopEther();
+            break;
+        case 3:
+            StopEther();
+            break;
+        }
+    }
+    n->mStatus = 0;
     return 1;
 }
