@@ -1,0 +1,208 @@
+// A creature's speech balloon on the god's map (server): the client's
+// Balloon::Draw in 2D. The text shrinks with the distance from the cursor
+// (full size within 100 pixels, 128 at 350 and beyond; full size while the
+// creature's zone has an event), the box is tinted by the creature's
+// condition, then the lines and the log are drawn. Names are placeholders.
+// NONMATCHING (92%): register allocation; .rodata: the original pools 1.0
+// before 100 and 250.
+#include "types.h"
+static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
+static const u32 sRodataHead[2] = {0, 0};
+static const u32 sRodataHead6[2] = {6, 0};
+#include "game/common.h"
+#include "game/SCreature.h"
+#include "game/GodState.h"
+#include "game/main/Frame.h"
+
+extern "C" {
+void fn_4_A5CDC(const Vec2* pos, ScreenPos* out); // a map point on the screen (unk_0A4860)
+int fn_4_9948(Balloon* b);                        // its line count (the server's Balloon)
+u16 fn_4_969C(f32* x, f32* y, u8* visible);       // keeps a point on the screen
+void fn_4_83DC(int x, int y, u32 width, u32 height, u8 tail, const TextColor* color, int tabW, int tabH,
+               int tailX);                        // draws the box
+int fn_8002D72C(const char* text);                // a text's width
+void fn_8002FF78(void);
+void fn_8002F36C(void);
+void fn_8002F108(void);
+void fn_8002FFD4(void);
+void GXSetTevOp(int stage, int mode);
+void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
+void GXSetChanMatColor(int chan, TextColor color);
+void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+double __frsqrte(double);
+extern s16 lbl_804D7CDC; // the text size
+extern TextColor lbl_804D5C8C;
+extern TextColor lbl_804D5C9C;
+}
+int ConditionKind(SCreature* c);
+
+static inline f32 SqrtF(f32 x) {
+    volatile f32 y;
+    if (x > 0.0f) {
+        double guess = __frsqrte((double)x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
+    }
+    return x;
+}
+
+static inline f32 Min(f32 limit, f32 v) {
+    return v < limit ? v : limit;
+}
+
+static inline f32 Max(f32 limit, f32 v) {
+    return v > limit ? v : limit;
+}
+
+void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
+    ScreenPos cursor;
+    ((GodState*)gActingList.mState)->GetCursor(&cursor);
+    Vec2 cursorF(cursor.x, cursor.y);
+    fn_4_A5CDC(&cursorF, &cursor);
+    Vec2 p = *pos;
+    ScreenPos at;
+    fn_4_A5CDC(&p, &at);
+    f32 dx = __fabs(cursor.x - at.x);
+    f32 dy = __fabs(cursor.y - at.y);
+    f32 t = Max(0.0f, Min(1.0f, (SqrtF(dx * dx + dy * dy) - 100.0f) / 250.0f));
+    f32 size = 320.0f + t * -128.0f;
+    SZone* zone = owner->mZone;
+    if (zone != 0 && ((GodZone*)zone)->m524 != 0) {
+        size = 320.0f;
+    }
+    if (size < 128.0f) {
+        size = 128.0f;
+    }
+    int height = size;
+    b->mF8 = height;
+    lbl_804D7CDC = height;
+    fn_8002FF78();
+    fn_8002F36C();
+    fn_8002F108();
+    GXSetTevOp(0, 0);
+    GXSetAlphaCompare(7, 0, 0, 7, 0);
+    fn_8002F36C();
+    int lines = fn_4_9948(b);
+    int logs = 0;
+    for (int i = 0; i < 3; i++) {
+        if (b->mLog[i][0]) {
+            logs++;
+        }
+    }
+    int h;
+    if (logs + lines != 0) {
+        if (b->mF8 != 0) {
+            if (b->mF8 / 4 == height / 4) {
+                b->mF8 = height;
+            } else if (height > b->mF8) {
+                b->mF8 = b->mF8 + 2;
+            } else {
+                b->mF8 = b->mF8 - 2;
+            }
+        } else {
+            b->mF8 = height;
+        }
+        h = b->mF8;
+    } else {
+        h = height;
+        b->mF8 = 0;
+    }
+    lbl_804D7CDC = h - 32;
+    int rows = (h - 32) / 16;
+    int width = 0;
+    int line;
+    for (line = 0; line < 3; line++) {
+        if (!b->mLines[line][0]) {
+            break;
+        }
+        int w = fn_8002D72C(b->mLines[line]);
+        if (width < w) {
+            width = w;
+        }
+    }
+    int logCount = 0;
+    for (int i = 0; i < 3; i++) {
+        char* l = b->mLog[i];
+        if (l[0]) {
+            int w = fn_8002D72C(l);
+            if (width < w) {
+                width = w;
+            }
+            logCount++;
+        }
+    }
+    u8 visible;
+    f32 sx = at.x;
+    f32 sy = at.y;
+    fn_4_969C(&sx, &sy, &visible);
+    int lineH = rows + 2;
+    f32 bx = (f32)at.x - (f32)(rows * 2);
+    f32 by = (f32)at.y - (f32)(lineH * 3);
+    sx = bx;
+    sy = by;
+    int boxW = width;
+    if (width < rows * 5) {
+        boxW = rows * 5;
+    }
+    f32 boxWidth = boxW + 16;
+    f32 boxHeight = (line + logCount) * lineH + 16;
+    u16 edges = fn_4_969C(&bx, &by, &visible);
+    f32 left = bx;
+    f32 top = by;
+    if (b->unk104 || logCount != 0) {
+        static const TextColor grey = {0xB4, 0xB4, 0xB4, 0x5A};
+        TextColor other = {0xB4, 0xB4, 0x6E, 0x5A};
+        static const TextColor red = {0xB4, 0x5A, 0x5A, 0x5A};
+        static const TextColor green = {0x64, 0xB4, 0x64, 0x5A};
+        TextColor color;
+        if (owner->unk2 == 0x249) {
+            color = green;
+        } else {
+            switch (ConditionKind(owner)) {
+            case 0:
+                color = grey;
+                break;
+            case 1:
+                color = other;
+                break;
+            case 2:
+                color = red;
+                break;
+            }
+        }
+        int tailX;
+        if (edges & 4) {
+            tailX = 16;
+        } else if (edges & 8) {
+            tailX = sx > bx ? 16.0f + (sx - bx) : 16.0f;
+        } else {
+            tailX = 16;
+        }
+        u32 boxH = boxHeight;
+        u32 boxWW = boxWidth;
+        fn_4_83DC((int)(left - 8.0f), (int)(top - 8.0f), boxWW, boxH, 0, &color, 0, 0, tailX);
+    }
+    fn_8002FFD4();
+    GXSetChanMatColor(4, lbl_804D5C8C);
+    lbl_804D7CDC = h - 32;
+    for (int i = 0; i < line; i++) {
+        fn_8002DF28((int)left, (int)(top + i * lineH), 0, b->mLines[i]);
+    }
+    GXSetChanMatColor(4, lbl_804D5C9C);
+    int k = b->mLogPos;
+    for (int i = 0; i < logCount;) {
+        char* l = b->mLog[k];
+        if (l[0]) {
+            fn_8002DF28((int)left, (int)(top + i * lineH), 0, l);
+            i++;
+        }
+        k = (k + 1) % 3;
+    }
+    fn_8002FF78();
+    fn_8002F36C();
+    fn_8002F108();
+    GXSetTevOp(0, 0);
+}

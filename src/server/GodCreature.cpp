@@ -25,9 +25,9 @@ void fn_4_923C(Balloon* b);
 void fn_4_9270(Balloon* b);
 void fn_4_92C4(Balloon* b, s16 a, const void* msg, int c, int d, u8 e);
 void fn_4_93F4(Balloon* b);
-void fn_4_9DB68(Balloon* b, const Vec2* pos, SCreature* owner); // draws a balloon on the map
 }
 void GodDrawCreature(SCreature* c, const ScreenPos* at); // unk_0A4860
+void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner); // unk_09DB68
 
 // Hidden on the map (the flags at +0x21).
 #define IS_HIDDEN(f) ((((f) >> 4) & 1) || ((f) & 0x20) || ((f) & 0x40))
@@ -79,7 +79,7 @@ void GodCreature::DrawBalloon() {
     Vec2 pos;
     pos.x = mPos.x;
     pos.y = mPos.y;
-    fn_4_9DB68(&mBalloon, &pos, mCreature);
+    DrawMapBalloon(&mBalloon, &pos, mCreature);
 }
 
 void GodCreature::GetPos(ScreenPos* out) {}
