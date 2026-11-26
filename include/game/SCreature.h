@@ -1254,6 +1254,8 @@ struct SCreatureStatus {
     /* 0x6 */ u8 mRank;
     /* 0x7 */ u8 unk7[4];
     /* 0xB */ u8 mState; // 0x21 = normal (placeholder)
+    /* 0xC */ u8 unkC;
+    /* 0xD */ u8 mKindD; // 0x17: STechniqueChangeCondition 0x44 is stronger (placeholder)
 };
 
 // A monster (SMonster.cpp; type & 0x20). Placeholder names.

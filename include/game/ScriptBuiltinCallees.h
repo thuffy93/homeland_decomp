@@ -726,8 +726,8 @@ int RateSpellAbsorbPow__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FDF0C RateSpellAbsorbPow__FP9SCreatureiP9SCreatureb
 int RateSpellTemporaryParam__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FF2D4 RateSpellTemporaryParam__FP9SCreatureiP9SCreatureb
-int fn_4_93554(void*, int, void*, bool);
-#define SBC_100130 fn_4_93554
+int RateChangeCondition__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_100130 RateChangeCondition__FP9SCreatureiP9SCreatureb
 void fn_4_57D80(void);
 #define SBC_1015C0 fn_4_57D80
 void fn_4_57E84(void);
@@ -3867,8 +3867,8 @@ int RateSpellAbsorbPow__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FDF0C RateSpellAbsorbPow__FP9SCreatureiP9SCreatureb
 int RateSpellTemporaryParam__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FF2D4 RateSpellTemporaryParam__FP9SCreatureiP9SCreatureb
-int fn_2_100130(void*, int, void*, bool);
-#define SBC_100130 fn_2_100130
+int RateChangeCondition__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_100130 RateChangeCondition__FP9SCreatureiP9SCreatureb
 void fn_2_1015C0(void);
 #define SBC_1015C0 fn_2_1015C0
 void fn_2_1016C4(void);
