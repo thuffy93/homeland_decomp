@@ -1841,7 +1841,7 @@ config.libs += [
             Object(Matching, "client/unk_00C3C4.cpp"),
             Object(Matching, "client/CAbio.cpp", source="shared/CAbio.cpp"),
             Object(Matching, "client/unk_00C880.cpp", source="shared/unk_00C880.cpp"),
-            Object(NonMatching, "client/unk_00C964.cpp"),
+            Object(Matching, "client/unk_00C964.cpp", source="shared/unk_00C964.cpp"),
             Object(Matching, "client/unk_00CA48.cpp", source="shared/unk_00CA48.cpp"),
             Object(Matching, "client/unk_00CB2C.cpp"),
             Object(Matching, "client/unk_00CCA8.cpp", source="shared/unk_00CCA8.cpp"),
