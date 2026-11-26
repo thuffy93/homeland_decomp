@@ -1,7 +1,9 @@
 // The name and speech balloon over a creature: its text lines and log,
 // typing a pending message out a character at a time (with the message's
 // wait, speed and pause codes), and drawing it over the creature.
-// Placeholder names.
+// Placeholder names. The server's copy (server Balloon.cpp) has no drawing,
+// typing sounds or talk input: those are left out under MODULE_SERVER
+// (include/server/Balloon.h maps the client names).
 // NONMATCHING: draft.
 #include "types.h"
 
@@ -24,6 +26,9 @@ static struct BalloonView {
 #include "game/common.h"
 #ifdef MODULE_ALONE
 #include "alone/Balloon.h"
+#endif
+#ifdef MODULE_SERVER
+#include "server/Balloon.h"
 #endif
 
 // The head of the file's constants (see CCreature.cpp): a header colour
@@ -197,6 +202,7 @@ extern f32 gTFHViewMtx[3][4];
 extern "C" void fn_3_99D4(int x, int y, int w, int h, u8 tail, const TextColor* color, int tabW, int tabH,
                           u32 tailX);
 #define CAM(T, off) (*(T*)((u8*)&gCamera + (off)))
+#ifndef MODULE_SERVER // (not in the server's copy)
 void Balloon::Draw(CCreature* owner, int height) {
     fn_8002FF78();
     fn_8002F36C();
@@ -410,6 +416,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         fn_8002FC38();
     }
 }
+#endif
 
 char* Balloon::Line(int line) {
     return mLines[line];
@@ -518,6 +525,7 @@ struct ObjectRange {
 };
 
 // Updates every creature's balloon.
+#ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" void fn_3_9E24() {
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
@@ -525,8 +533,10 @@ extern "C" void fn_3_9E24() {
         fn_3_9D1C(c->GetBalloon(), c);
     }
 }
+#endif
 
 // Sorts farthest first.
+#ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" int fn_3_A48C(const f32* a, const f32* b) {
     if (*a < *b) {
         return 1;
@@ -536,6 +546,7 @@ extern "C" int fn_3_A48C(const f32* a, const f32* b) {
     }
     return 0;
 }
+#endif
 
 extern "C" {
 void PSMTXInverse(const f32 src[3][4], f32 inv[3][4]);
@@ -562,6 +573,7 @@ struct BalloonEntry {
     f32 mHeight;
 };
 
+#ifndef MODULE_SERVER // (not in the server's copy)
 static inline f32 SqrtF(f32 x) {
     volatile f32 y;
     if (x > 0.0f) {
@@ -574,9 +586,11 @@ static inline f32 SqrtF(f32 x) {
     }
     return x;
 }
+#endif
 
 // Draws the balloons of the creatures around a point, farthest first:
 // names only within range, balloons higher the farther they are.
+#ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight) {
     BalloonEntry entries[65];
     int count = 0;
@@ -662,8 +676,10 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
         entries[i].mBalloon->Draw(entries[i].mOwner, (int)entries[i].mHeight);
     }
 }
+#endif
 
 // The draw pass: around the local player (or the free camera's target).
+#ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" void fn_3_A328() {
     f32 x;
     f32 z;
@@ -702,6 +718,7 @@ extern "C" void fn_3_A328() {
     }
     fn_3_9EA0(x, z, range, nearHeight, farHeight);
 }
+#endif
 
 // The next character of a message (two bytes for a lead byte or '#').
 extern "C" u16 fn_3_A4B8(const char* s, const char** next) {
@@ -715,7 +732,7 @@ extern "C" u16 fn_3_A4B8(const char* s, const char** next) {
     return c;
 }
 
-#ifdef MODULE_ALONE
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
 // Skips past the next page mark.
 extern "C" const char* fn_2_97B8(const char* s) {
     while (*s) {
@@ -982,6 +999,7 @@ extern "C" void fn_3_AE88(Balloon* b) {
 }
 
 // The lines joined.
+#ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" void fn_3_AEDC(Balloon* b, char* out) {
     out[0] = 0;
     for (int i = 0; i < 3; i++) {
@@ -991,6 +1009,7 @@ extern "C" void fn_3_AEDC(Balloon* b, char* out) {
         strcat(out, b->Line(i));
     }
 }
+#endif
 
 // Starts typing a message (mode 0 talking, 1, 2 free).
 extern "C" void fn_3_AF70(Balloon* b, int length, const char* text, int mode, u8 flag2, u8 keep) {
@@ -1042,7 +1061,9 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
     }
     if (b->mFlags & 1) {
         if (b->mMode == 0) {
+#ifndef MODULE_SERVER
             fn_3_B3A4(b, owner);
+#endif
             return;
         }
         if (b->mMode == 1) {
@@ -1053,12 +1074,15 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
         b->mWait--;
         return;
     }
+#ifndef MODULE_SERVER
     CCreature* me = gLocalPlayer;
+#endif
     u8 quiet = 0;
     while (true) {
         const char* next;
         u16 c = fn_3_A4B8(b->mPending, &next);
         if (c == 0) {
+#ifndef MODULE_SERVER
             if (b->mMode == 0) {
                 u16 myId = me->mId;
                 u16 id = owner->mId;
@@ -1068,6 +1092,7 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
                     NetMsgEnd();
                 }
             }
+#endif
             if (quiet) {
                 b->unk100 = 0;
             } else {
@@ -1099,11 +1124,15 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
                 b->mBlinkFrame = 0;
                 b->m198 = 0;
                 b->mWait = 1;
+#ifdef MODULE_SERVER
+                b->m19A = 90;
+#else
                 if (fn_3_2D8F8(me)) {
                     b->m19A = 90;
                 } else {
                     b->m19A = 900;
                 }
+#endif
             }
             b->unk100 = 0;
             return;
@@ -1121,6 +1150,7 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
         }
         b->AddIcon(c);
         b->mWait = b->mSpeed;
+#ifndef MODULE_SERVER
         if (fn_3_B5F8(b, c)) {
             if (lbl_3_data_1B298 == owner->mId) {
                 fn_3_84288();
@@ -1129,6 +1159,7 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
                 fn_3_842C8(&pos, lbl_3_data_5000);
             }
         }
+#endif
         return;
     }
 }
@@ -1136,6 +1167,7 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
 #include "game/main/Pad.h"
 
 // Talking: waits for the player to page on (or skip) and tells the host.
+#ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" void fn_3_B3A4(Balloon* b, CCreature* owner) {
     if (!(b->mFlags & 1)) {
         return;
@@ -1183,6 +1215,7 @@ extern "C" void fn_3_B3A4(Balloon* b, CCreature* owner) {
         b->m198 = 30;
     }
 }
+#endif
 
 // The flags (typing, 2) and the left screen edge.
 __declspec(weak) extern const u16 sTyping = 1;
@@ -1207,6 +1240,7 @@ extern "C" void fn_3_B5C8(Balloon* b, u8 on) {
 
 
 // Whether a character makes the typing sound.
+#ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" u8 fn_3_B5F8(Balloon* b, u16 c) {
     for (int i = 0; i < 7; i++) {
         if (c == sSilent[i]) {
@@ -1215,8 +1249,10 @@ extern "C" u8 fn_3_B5F8(Balloon* b, u16 c) {
     }
     return 1;
 }
+#endif
 
 // The name, cut before a split double-byte character.
+#ifndef MODULE_SERVER // (not in the server's copy)
 void Balloon::SetText(const char* name) {
     memcpy(mName, name, 0x14);
     const char* p = name;
@@ -1236,6 +1272,7 @@ void Balloon::SetText(const char* name) {
     }
     mName[0x14] = 0;
 }
+#endif
 
 // The screen edges a point was outside (loaded from memory).
 extern const u16 sEdgeTop;
