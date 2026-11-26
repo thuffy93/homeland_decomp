@@ -257,6 +257,10 @@ _game_overrides = {
 _cflags_game_nopch = [_game_overrides.get(flag, flag) for flag in cflags_base]
 _cflags_game_nopch.append("-i src")  # for shared module sources (src/shared/*.inc)
 _cflags_rel_nopch = [*_cflags_game_nopch, "-sdata 0", "-sdata2 0"]
+# The network library (mps*/mt*): no game prefix, optimized for speed, and
+# an older compiler (GC/1.3 alone matches its scheduling).
+NETLIB_MW_VERSION = "GC/1.3"
+cflags_netlib = [*[x for x in _cflags_rel_nopch if x != "-O4,s"], "-O4,p", "-use_lmw_stmw on"]
 
 # Game code is compiled with a precompiled prefix header (include/prefix.pch++).
 # Required to reproduce the reversed .sbss/.bss layout of the header statics.
@@ -2213,8 +2217,8 @@ config.libs += [
             Object(NonMatching, "client/unk_09D98C.cpp"),
             Object(NonMatching, "client/unk_09E530.cpp"),
             Object(NonMatching, "client/unk_09ECDC.cpp", source="shared/unk_09ECDC.cpp"),
-            Object(NonMatching, "client/mpsClientCipherManager.cpp", cflags=[*_cflags_rel_nopch, "-DMODULE_CLIENT"]),  # (the network library: no game prefix)
-            Object(NonMatching, "client/mtStreamOutputBuffer.cpp", source="shared/mtStreamOutputBuffer.cpp", cflags=[*_cflags_rel_nopch, "-DMODULE_CLIENT"]),
+            Object(NonMatching, "client/mpsClientCipherManager.cpp", cflags=[*cflags_netlib, "-DMODULE_CLIENT"], mw_version=NETLIB_MW_VERSION),
+            Object(NonMatching, "client/mtStreamOutputBuffer.cpp", source="shared/mtStreamOutputBuffer.cpp", cflags=[*cflags_netlib, "-DMODULE_CLIENT"], mw_version=NETLIB_MW_VERSION),
         ],
     ),
     Rel(
@@ -2671,7 +2675,7 @@ config.libs += [
             Object(NonMatching, "server/unk_0E7110.cpp"),
             Object(NonMatching, "server/MenuGodTechChaseStrategy.cpp", source="shared/MenuGodTechChaseStrategy.cpp"),
             Object(NonMatching, "server/mpsGameObject.cpp"),
-            Object(NonMatching, "server/mtStreamOutputBuffer.cpp", source="shared/mtStreamOutputBuffer.cpp", cflags=[*_cflags_rel_nopch, "-DMODULE_SERVER"]),
+            Object(NonMatching, "server/mtStreamOutputBuffer.cpp", source="shared/mtStreamOutputBuffer.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_MW_VERSION),
         ],
     ),
 ]

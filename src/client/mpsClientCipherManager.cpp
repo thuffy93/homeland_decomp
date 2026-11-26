@@ -1199,7 +1199,9 @@ static inline u16 BufferSize(const MpsCipherConfig* config) {
         block = ((block >> 3) + 1) * 8;
     }
     u16 size = block + 2;
-    u32 keys = (u32)(config->mClientKeyLength + config->mSessionKeyLength) + 0xA;
+    u32 keys = config->mClientKeyLength;
+    keys += config->mSessionKeyLength;
+    keys += 0xA;
     if (keys & 7) {
         keys = ((keys >> 3) + 1) * 8;
     }
