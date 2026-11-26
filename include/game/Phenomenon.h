@@ -743,6 +743,15 @@ struct BlowResult {
     static const u8 kHit = 2;
 };
 
+// A blow that knocks the target away (PhenomenonBlow.cpp, alone 0xD4CB8;
+// placeholder names).
+class PhenomenonBlow : public Phenomenon {
+public:
+    PhenomenonBlow(int id, f32 distance, int attack, int a, int b);
+    PHENOMENON_DECLARE();
+    /* 0x10 */ u8 unk10[0x24 - 0x10];
+};
+
 // A punch that knocks the target back along the line from the source.
 class PhenomenonStrokeBlow : public Phenomenon {
 public:

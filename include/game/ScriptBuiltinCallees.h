@@ -668,8 +668,8 @@ int RateBarrage__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_E983C RateBarrage__FP9SCreatureP9SCreatureb
 int RateBlock__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_E9F48 RateBlock__FP9SCreatureiP9SCreatureb
-int fn_4_7DCD8(void*, int, void*, bool);
-#define SBC_EAB50 fn_4_7DCD8
+int RateBlowAway__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_EAB50 RateBlowAway__FP9SCreatureiP9SCreatureb
 int RateBreath__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_EB2DC RateBreath__FP9SCreatureiP9SCreatureb
 int RateCombo__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
@@ -3809,8 +3809,8 @@ int RateBarrage__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_E983C RateBarrage__FP9SCreatureP9SCreatureb
 int RateBlock__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_E9F48 RateBlock__FP9SCreatureiP9SCreatureb
-int fn_2_EAB50(void*, int, void*, bool);
-#define SBC_EAB50 fn_2_EAB50
+int RateBlowAway__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_EAB50 RateBlowAway__FP9SCreatureiP9SCreatureb
 int RateBreath__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_EB2DC RateBreath__FP9SCreatureiP9SCreatureb
 int RateCombo__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
