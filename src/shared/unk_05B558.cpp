@@ -1,0 +1,77 @@
+// CItemManager (client and alone): the item pool (gItemPool, 16 cells of
+// 0x20 bytes), making an item of the right class for an item ID, and
+// finding an item by network ID. Placeholder names.
+// NONMATCHING: draft.
+#include "types.h"
+#ifdef MODULE_ALONE
+#include "alone/unk_05B558.h"
+#endif
+#include "game/Item.h"
+#include "game/ObjArray.h"
+#include "game/common.h"
+
+extern "C" void* fn_80019178(CellArray* array, int index); // the cell's object (main.dol)
+
+class CEquipment : public CItem {
+public:
+    CEquipment(u16 netId, int id);
+};
+
+class CBackpack : public CItem {
+public:
+    CBackpack(u16 netId, int index);
+};
+
+TObjArray<CItem> gItemPool;
+
+extern "C" void fn_3_5B5C0();
+
+extern "C" void fn_3_5B558() {
+    gItemPool.Create(2, 0x20, 0x10, (int)"CItemManager");
+}
+
+extern "C" void fn_3_5B594() {
+    fn_3_5B5C0();
+    gItemPool.Release();
+}
+
+// Deletes every item.
+extern "C" void fn_3_5B5C0() {
+    TObjArray<CItem>* pool = &gItemPool;
+    int i = pool->mCount;
+    while (i-- != 0) {
+        if (pool->mUsed[i]) {
+            CItem* item = (CItem*)fn_80019178(pool, i);
+            if (item) {
+                delete item;
+            }
+        }
+    }
+}
+
+// Makes an item of the class its ID needs.
+extern "C" CItem* fn_3_5B640(u16 netId, int id) {
+    CItem* item = 0;
+    if (id == 0x76) {
+        item = new CBackpack(netId, 0);
+    } else if (id == 0x77) {
+        item = new CMoneyItem(netId, id);
+    } else if (id >= 1 && id <= 0x75) {
+        item = new CEquipment(netId, id);
+    } else if (id >= 0x77 && id <= 0x171) {
+        item = new CToolItem(netId, id);
+    }
+    return item;
+}
+
+CItem* FindItem(u16 id) {
+    CellArray::Iterator it(&gItemPool);
+    while (!it.IsEnd()) {
+        CItem* item = (CItem*)it.Get();
+        it.Next();
+        if (id == item->mNetId) {
+            return item;
+        }
+    }
+    return 0;
+}
