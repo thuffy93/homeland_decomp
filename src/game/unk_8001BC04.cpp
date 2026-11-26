@@ -1,9 +1,11 @@
 // The phone-keypad text entry (KtieEditor) of main.dol: the editor state
 // (static), the input of text a reel at a time, its drawing, and the
 // quick-chat words. See include/game/main/KtieEditor.h. The editor object
-// lives in a 4-byte static slot (operator new). Placeholder names; most
-// functions are m2c drafts.
-// NONMATCHING: draft.
+// lives in a 4-byte static slot (operator new). Placeholder names.
+// NONMATCHING (.text 96%): mostly register allocation. ComposeChar,
+// fn_8001C5B0 and fn_8001DA78 test three SJIS marks in a chain the original
+// doesn't merge into a range (ours does); the data sections are still
+// extern by their lbl_ names.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/KtieEditor.h"
@@ -64,16 +66,15 @@ extern "C" {
 void fn_8001BCF0();
 void fn_8001C1D4();
 u16 fn_8001C37C(u16 arg0, u16 arg1);
-void fn_8001D22C(KHira *arg0, s32 arg_sp0);
-void fn_8001F044(void **arg0);
-void fn_8001F4D4(void **arg0, s32 arg_sp0);
+void fn_8001F4D4(void* ctx);
 void fn_800202E0();
 s32 fn_80021F5C(u8 *);
 s32 fn_8002D59C(s16, s16, s32, u16);
-s32 fn_8002D9D8(s16, s16, s32, s32);
+s32 fn_8002D9D8(s16, s16, s32, const char*);
 s32 fn_8002E0D4(s32);
 s32 fn_8002F36C();
-s32 fn_8002F5A4(s16, s16, s32, s32, s32, s32 *);
+struct KGXColor;
+s32 fn_8002F5A4(s16 x, s16 y, s32 z, s32 w, s32 h, const KGXColor* color); // a filled box
 s32 fn_8002FFD4();
 // prototypes of the written functions (build/scratch/kproto.py)
 void fn_8001BCF4(int maxLen, u8 port, s32 (*change)(u16*), s32 (*done)(s32), int kana, u8* text, int mode, int e);
@@ -104,6 +105,7 @@ void fn_8001CAD8(void);
 void fn_8001CB2C(void* ctx);
 void fn_8001CC48(void* ctx);
 void fn_8001CCF4(void* ctx);
+void fn_8001D22C(void* ctx);
 void fn_8001D470(void* ctx);
 void fn_8001D998(void* ctx);
 u8 fn_8001DA78(void* ctx, u16 c);
@@ -134,8 +136,8 @@ void fn_8001E708(void* ctx);
 void fn_8001E83C(void* ctx);
 void fn_8001EB9C(void* ctx);
 void fn_8001EDC8(void* ctx);
-s16 fn_8001EEBC(void);
-s16 fn_8001EED0(void);
+s16 fn_8001EEBC(void* ctx);
+s16 fn_8001EED0(void* ctx);
 void fn_8001EEE4(void* ctx, s16* x, s16* y);
 void fn_8001EF98(void* ctx, s16* x, s16* y);
 void fn_8001F010(void* ctx, s16* x, s16* y);
@@ -417,24 +419,33 @@ extern u8 lbl_804D58B4[8];
 extern s32 lbl_804D58BC;
 extern s32 lbl_800E2808;
 extern KHira lbl_800E2888;
-extern s32 lbl_800E2898;
+struct KUV {
+    f32 u, v;
+};
+struct KUVTable {
+    KUV e[4];
+};
+extern const KUVTable lbl_800E2898; // the mode panel's texture origins
 extern const KTexRect lbl_800E28B8;
-extern s32 lbl_800E28C8;
-extern s32 lbl_800E28D8;
-extern s32 lbl_800E2948;
+extern const KTexRect lbl_800E28C8;
+extern const KTexRect lbl_800E28D8;
+extern const KTexRect lbl_800E2948;
 extern s32 lbl_800E2958;
 extern u16 *lbl_804D9458;
 extern u8 lbl_804D945C;
 extern u8 lbl_804D945D;
 extern s32 lbl_804D94A0;
-s32 GXSetChanMatColor(s32, s32 *);
+struct KGXColor {
+    u8 r, g, b, a;
+};
+void GXSetChanMatColor(int chan, KGXColor color);
 s32 ReadU16s__9mpsStreamFPUsUl(mpsStream *self, u16 *arg0, u32 arg1);
 s32 ReadU32__9mpsStreamFPUl(mpsStream *self, u32 *arg0);
 s32 WriteData__9mpsStreamFPvUl(mpsStream *self, void *arg0, u32 arg1);
 s32 WriteU32__9mpsStreamFUl(mpsStream *self, u32 arg0);
 s32 memcpy(void *, u8 *, s32);
 s32 strcpy(u8 *, u8 *);
-s32 strlen(u8 *);
+u32 strlen(u8 *);
 
 
 
@@ -676,7 +687,7 @@ void fn_8001C1EC(u8 on) {
         while (true) {
         }
     }
-    if (lbl_804D58B3 != (s8)on) {
+    if (lbl_804D58B3 != on) {
         lbl_804D58B3 = on;
         if ((s8)on) {
             fn_8001E4C0(ed);
@@ -693,10 +704,11 @@ void fn_8001C254(void) {
     }
 }
 const char* fn_8001C28C(void) {
-    if (lbl_804D7628 != 0) {
-        return (const char*)lbl_80304B4C;
+    const char* text = (const char*)lbl_80304B4C;
+    if (lbl_804D7628 == 0) {
+        text = 0;
     }
-    return 0;
+    return text;
 }
 void fn_8001C2A8(u16* c) {
     u16 v = *c;
@@ -712,117 +724,78 @@ void fn_8001C2DC(u16* c, int n) {
         fn_8001C2A8(c);
     }
 }
-u16 fn_8001C32C(u16 arg0) {
-    if ((arg0 >= -0x7CC0U) && (arg0 <= -0x7C82U)) {
-        return arg0 - 0xA1;
+// Katakana to hiragana (SJIS); other characters are returned as they are.
+int fn_8001C32C(u16 c) {
+    if (c >= 0x8340 && c <= 0x837E) {
+        return c - 0xA1;
     }
-    if ((arg0 >= -0x7C80U) && (arg0 <= -0x7C6DU)) {
-        return arg0 - 0xA2;
+    if (c >= 0x8380 && c <= 0x8393) {
+        return c - 0xA2;
     }
-    if (arg0 == -0x7C6CU) {
-        return 0x82A4U;
+    if (c == 0x8394) {
+        return 0x82A4;
     }
-    return arg0;
+    return c;
 }
-u16 fn_8001C37C(u16 arg0, u16 arg1) {
-    u16 *var_r6;
-    u16 *var_r7;
-    u16 temp_r5;
-
-    var_r6 = lbl_804D9458;
-    var_r7 = NULL;
-loop_15:
-    temp_r5 = *var_r6;
-    if (temp_r5 == -0x7EC0U) {
-        return arg0;
-    }
-    if (temp_r5 == -1U) {
-        var_r7 = var_r6;
-        goto block_14;
-    }
-    if (arg0 == temp_r5) {
-        if ((s32) arg1 != 0x814B) {
-            if ((s32) arg1 < 0x814B) {
-                if ((s32) arg1 < 0x814A) {
-                    return arg0;
-                }
-                return var_r7[2];
+// A character with a mark applied (0x814A dakuten, 0x814B handakuten,
+// 0x81A0 the plain form): the matching member of its group in the form
+// table; the character itself if it has no such form.
+u16 fn_8001C37C(u16 c, u16 mark) {
+    u16* group = 0;
+    for (u16* p = lbl_804D9458; *p != 0x8140; p++) {
+        if (*p == 0xFFFF) {
+            group = p;
+        } else if (c == *p) {
+            switch (mark) {
+            case 0x814A:
+                return group[2];
+            case 0x814B:
+                return group[3];
+            case 0x81A0:
+                return group[1];
             }
-            if ((s32) arg1 != 0x81A0) {
-                return arg0;
+            return c;
+        }
+    }
+    return c;
+}
+// The number of forms of a character: its group in the form table (groups
+// start with 0xFFFF, the table ends with 0x8140) less one; 1 if it has none.
+s32 fn_8001C40C(u16 c) {
+    u16* group = 0;
+    for (u16* p = lbl_804D9458; *p != 0x8140; p++) {
+        if (*p == 0xFFFF) {
+            group = p;
+        }
+        if (c == *p) {
+            int n = 0;
+            for (u16* q = group + 1; *q != 0xFFFF && *q != 0x8140; q++) {
+                n++;
             }
-            return var_r7[1];
+            return n - 1;
         }
-        return var_r7[3];
     }
-block_14:
-    var_r6 += 2;
-    goto loop_15;
+    return 1;
 }
-s32 fn_8001C40C(u16 arg0) {
-    s32 var_r4;
-    u16 *var_r3;
-    u16 *var_r4_2;
-    u16 *var_r5;
-    u16 temp_r0;
-    u16 temp_r3;
-
-    var_r4_2 = lbl_804D9458;
-    var_r5 = NULL;
-loop_10:
-    temp_r3 = *var_r4_2;
-    if (temp_r3 == -0x7EC0U) {
-        return 1;
-    }
-    if (temp_r3 == -1U) {
-        var_r5 = var_r4_2;
-    }
-    if (arg0 == temp_r3) {
-        var_r3 = var_r5 + 2;
-        var_r4 = 0;
-loop_6:
-        temp_r0 = *var_r3;
-        if ((temp_r0 != -1U) && (temp_r0 != -0x7EC0U)) {
-            var_r4 += 1;
-            var_r3 += 2;
-            goto loop_6;
+// The mark a character carries (its position in its group of the form
+// table): 0x81A0 plain, 0x814A dakuten, 0x814B handakuten.
+u16 fn_8001C478(u16 c) {
+    int k = 0;
+    for (u16* p = lbl_804D9458; *p != 0x8140; k++, p++) {
+        if (*p == 0xFFFF) {
+            k = 0;
+        } else if (c == *p) {
+            switch (k) {
+            case 1:
+                return 0x81A0;
+            case 2:
+                return 0x814A;
+            case 3:
+                return 0x814B;
+            }
         }
-        return var_r4 - 1;
     }
-    var_r4_2 += 2;
-    goto loop_10;
-}
-u16 fn_8001C478(u16 arg0) {
-    s32 var_r5;
-    u16 *var_r4;
-    u16 temp_r3;
-
-    var_r4 = lbl_804D9458;
-    var_r5 = 0;
-loop_14:
-    temp_r3 = *var_r4;
-    if (temp_r3 == -0x7EC0U) {
-        return 0x81A0U;
-    }
-    if (temp_r3 == -1U) {
-        var_r5 = 0;
-        goto block_13;
-    }
-    if (arg0 == temp_r3) {
-        switch (var_r5) {                           /* irregular */
-        case 1:
-            return 0x81A0U;
-        case 2:
-            return 0x814AU;
-        case 3:
-            return 0x814BU;
-        }
-    } else {
-block_13:
-        var_r5 += 1;
-        var_r4 += 2;
-        goto loop_14;
-    }
+    return 0x81A0;
 }
 u8 fn_8001C508(u8* s) {
     if (*s == 0) {
@@ -986,17 +959,26 @@ u16* fn_8001C9F4(u16* p, u8* out) {
     strcpy(out, (u8*)(p + 1));
     return p + 1;
 }
+// One entry of the next-character scores: a character and its score.
+struct KScore {
+    u16 c;
+    u16 score;
+};
+
+// Adds n to c's score (taking the first free entry if it has none; the
+// score saturates at 0xFFFF).
 void fn_8001CA6C(u16 c, u16 n) {
+    KScore* scores = (KScore*)lbl_80309B70;
     for (int i = 0; i < 0x96; i++) {
-        u16 v = lbl_80309B70[i * 2];
+        u16 v = scores[i].c;
         if (v == 0 || c == v) {
-            u16* count = &lbl_80309B70[i * 2 + 1];
-            u32 sum = n + *count;
+            u16* score = &((KScore*)lbl_80309B70)[i].score;
+            u32 sum = n + *score;
             if (sum > 0xFFFF) {
                 sum = 0xFFFF;
             }
-            *count = sum;
-            lbl_80309B70[i * 2] = c;
+            *score = sum;
+            scores[i].c = c;
             return;
         }
     }
@@ -1061,68 +1043,70 @@ void fn_8001CC48(void* ctx) {
         lbl_804D58AE = lbl_804D58AA;
     }
 }
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001CCF4(KHira *arg0) {
-    s32 temp_r3;
-    u8 var_r0;
-    u8 var_r0_2;
-    u8 var_r0_3;
-    u8 var_r0_4;
-    u8 var_r0_5;
-    u8 var_r0_6;
-    u8 var_r0_7;
-    u8 var_r3;
-    u8 var_r3_2;
-    u8 var_r3_3;
+// One pad's state in main.dol's table (0x28 bytes each).
+struct KPad {
+    /* 0x00 */ u8 unk0[0x10];
+    /* 0x10 */ u32 mPressed;
+    /* 0x14 */ u32 mRepeat; // pressed, with key repeat
+    /* 0x18 */ u8 unk18[0x10];
+};
+#define KPADS ((KPad*)lbl_8030A138)
 
-    if (fn_80022DE0(lbl_804D58B4) != 0) {
-        var_r0 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk10 >> 8U) & 1;
-    } else {
-        var_r0 = 0;
+// Whether the editor's pad has the button at bit (from the top) repeating.
+static inline u8 KPadRepeat(int shift) {
+    return fn_80022DE0(lbl_804D58B4) ? (((KPad*)&lbl_8030A138[lbl_804D58B4[0] * 0x28])->mRepeat >> shift) & 1 : 0;
+}
+
+// Whether the editor's pad's button at the given bit was just pressed.
+static inline u8 KPadPressed(int shift) {
+    return fn_80022DE0(lbl_804D58B4) ? (((KPad*)&lbl_8030A138[lbl_804D58B4[0] * 0x28])->mPressed >> shift) & 1 : 0;
+}
+
+// Whether the cursor is on the given cell.
+static inline u8 KAt(int col, int row) {
+    u8 at = 0;
+    if (gKtieCol == col && gKtieRow == row) {
+        at = 1;
     }
-    if (var_r0 != 0) {
+    return at;
+}
+
+// The input while entering text: A picks (the word list's word, the
+// selected reel's character, or opens the reel), the corner cells switch
+// mode or close, and the other buttons delete, change the character's
+// form, switch mode or close; otherwise the D-pad moves the cursor.
+void fn_8001CCF4(void* ctx) {
+    if (KPadPressed(8)) {
         fn_8001C1D4();
-        if (arg0->unk0->unk8(arg0) != 0) {
+        if (((KtieEditor*)ctx)->IsReady()) {
             fn_800202E0();
             return;
         }
-        var_r3 = 0;
-        if (((s32) gKtieCol == 3) && ((s32) gKtieRow == 3)) {
-            var_r3 = 1;
-        }
-        if (var_r3 != 0) {
+        if (KAt(3, 3)) {
             fn_80029D18(0x10);
-            fn_8001CC48(arg0);
+            fn_8001CC48(ctx);
             return;
         }
-        var_r3_2 = 0;
-        if (((s8) gKtieCol == 0) && ((s32) gKtieRow == 3)) {
-            var_r3_2 = 1;
-        }
-        if (var_r3_2 != 0) {
+        if (KAt(0, 3)) {
             fn_80029D18(0x10);
-            fn_8001DF18(arg0, (s32) gKtieModeConfig[1]);
+            fn_8001DF18(ctx, gKtieModeConfig[1]);
             return;
         }
-        var_r3_3 = 0;
-        if (((s8) gKtieCol == 1) && ((s32) gKtieRow == 3)) {
-            var_r3_3 = 1;
-        }
-        if (var_r3_3 != 0) {
+        if (KAt(1, 3)) {
             fn_80029D18(0x10);
-            fn_8001DF18(arg0, (s32) gKtieModeConfig[2]);
+            fn_8001DF18(ctx, gKtieModeConfig[2]);
             return;
         }
-        if ((s8) gKtieCol == 4) {
-            if ((s16) lbl_804D7644 == 0) {
-                if ((s16) lbl_804D7636 < (s16) lbl_804D7630) {
-                    if ((s8) lbl_804D7661 == 0) {
-                        fn_8001DB24(arg0, *(&lbl_804D7650 + ((s8) gKtieRow * 2)), 1U);
+        if (gKtieCol == 4) {
+            if (lbl_804D7644 == 0) {
+                if (lbl_804D7636 < lbl_804D7630) {
+                    if (lbl_804D7661 == 0) {
+                        fn_8001DB24(ctx, lbl_804D7650[gKtieRow], 1);
                         gKtieCol = lbl_804D945C;
                         gKtieRow = lbl_804D945D;
-                        fn_8001FF90(arg0, lbl_804D945C);
+                        fn_8001FF90(ctx);
                     } else {
-                        fn_8001DB24(arg0, *(&lbl_804D7650 + ((s8) gKtieRow * 2)), 1U);
+                        fn_8001DB24(ctx, lbl_804D7650[gKtieRow], 1);
                     }
                     lbl_804D7644 = 3;
                     return;
@@ -1132,119 +1116,75 @@ void fn_8001CCF4(KHira *arg0) {
         } else {
             lbl_804D7634 = 0;
             lbl_804D7635 = 0;
-            temp_r3 = fn_8001E634(arg0);
-            if (temp_r3 != 1) {
-                if (temp_r3 < 1) {
-                    if (temp_r3 < 0) {
-                        goto block_37;
-                    }
-                } else {
-block_37:
-                    if ((s16) lbl_804D7636 < (s16) lbl_804D7630) {
-                        fn_8001E61C(arg0);
+            switch (fn_8001E634((KtieEditor*)ctx)) {
+            case 0:
+                break;
+            case 1:
+                if (lbl_804D7644 == 0) {
+                    if (lbl_804D7636 < lbl_804D7630) {
+                        fn_8001D998(ctx);
+                        lbl_804D7644 = 3;
                         return;
                     }
                     fn_800202E0();
                 }
-            } else if ((s16) lbl_804D7644 == 0) {
-                if ((s16) lbl_804D7636 < (s16) lbl_804D7630) {
-                    fn_8001D998(arg0);
-                    lbl_804D7644 = 3;
+                break;
+            default:
+                if (lbl_804D7636 < lbl_804D7630) {
+                    fn_8001E61C();
                     return;
                 }
                 fn_800202E0();
+                break;
             }
         }
+    } else if (KPadPressed(5)) {
+        fn_8001C1D4();
+        if (lbl_804D7644 == 0) {
+            if (lbl_804D7636 < lbl_804D7630) {
+                lbl_804D7644 = 3;
+                return;
+            }
+            fn_800202E0();
+        }
+    } else if (KPadPressed(9)) {
+        fn_8001C1D4();
+        if (lbl_804D7644 == 0) {
+            if (lbl_804D7636 == 0 && lbl_804D58B0) {
+                fn_80029D18(3);
+                fn_8001CC48(ctx);
+                return;
+            }
+            fn_8001DCD0(ctx);
+            lbl_804D7644 = 3;
+        }
+    } else if (KPadRepeat(9)) {
+        fn_8001C1D4();
+        fn_8001DCD0(ctx);
+        lbl_804D7644 = 3;
+    } else if (KPadPressed(10)) {
+        fn_8001C1D4();
+        if (lbl_804D7644 == 0) {
+            if (lbl_804D7636 == 0 || fn_8001C40C(lbl_80304B4C[lbl_804D7636 - 1]) < 2) {
+                fn_800202E0();
+            } else {
+                fn_8001DE58(ctx);
+                fn_80029D18(0x10);
+            }
+            lbl_804D7644 = 3;
+        }
+    } else if (KPadPressed(6)) {
+        fn_8001C1D4();
+        fn_8001DF18(ctx, gKtieModeConfig[0]);
+        fn_80029D18(0x10);
+    } else if (KPadPressed(12)) {
+        fn_80029D18(0x10);
+        fn_8001C1D4();
+        fn_8001CC48(ctx);
     } else {
-        if (fn_80022DE0(lbl_804D58B4) != 0) {
-            var_r0_2 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk10 >> 5U) & 1;
-        } else {
-            var_r0_2 = 0;
-        }
-        if (var_r0_2 != 0) {
-            fn_8001C1D4();
-            if ((s16) lbl_804D7644 == 0) {
-                if ((s16) lbl_804D7636 < (s16) lbl_804D7630) {
-                    lbl_804D7644 = 3;
-                    return;
-                }
-                fn_800202E0();
-            }
-        } else {
-            if (fn_80022DE0(lbl_804D58B4) != 0) {
-                var_r0_3 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk10 >> 9U) & 1;
-            } else {
-                var_r0_3 = 0;
-            }
-            if (var_r0_3 != 0) {
-                fn_8001C1D4();
-                if ((s16) lbl_804D7644 == 0) {
-                    if (((s16) lbl_804D7636 == 0) && ((s8) lbl_804D58B0 != 0)) {
-                        fn_80029D18(3);
-                        fn_8001CC48(arg0);
-                        return;
-                    }
-                    fn_8001DCD0(arg0);
-                    lbl_804D7644 = 3;
-                }
-            } else {
-                if (fn_80022DE0(lbl_804D58B4) != 0) {
-                    var_r0_4 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk14 >> 9U) & 1;
-                } else {
-                    var_r0_4 = 0;
-                }
-                if (var_r0_4 != 0) {
-                    fn_8001C1D4();
-                    fn_8001DCD0(arg0);
-                    lbl_804D7644 = 3;
-                    return;
-                }
-                if (fn_80022DE0(lbl_804D58B4) != 0) {
-                    var_r0_5 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk10 >> 0xAU) & 1;
-                } else {
-                    var_r0_5 = 0;
-                }
-                if (var_r0_5 != 0) {
-                    fn_8001C1D4();
-                    if ((s16) lbl_804D7644 == 0) {
-                        if (((s16) lbl_804D7636 == 0) || (fn_8001C40C((lbl_80304B4C + (lbl_804D7636 * 2))->unk-2) < 2)) {
-                            fn_800202E0();
-                        } else {
-                            fn_8001DE58(arg0);
-                            fn_80029D18(0x10);
-                        }
-                        lbl_804D7644 = 3;
-                    }
-                } else {
-                    if (fn_80022DE0(lbl_804D58B4) != 0) {
-                        var_r0_6 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk10 >> 6U) & 1;
-                    } else {
-                        var_r0_6 = 0;
-                    }
-                    if (var_r0_6 != 0) {
-                        fn_8001C1D4();
-                        fn_8001DF18(arg0, (s32) gKtieModeConfig->unk0);
-                        fn_80029D18(0x10);
-                        return;
-                    }
-                    if (fn_80022DE0(lbl_804D58B4) != 0) {
-                        var_r0_7 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk10 >> 0xCU) & 1;
-                    } else {
-                        var_r0_7 = 0;
-                    }
-                    if (var_r0_7 != 0) {
-                        fn_80029D18(0x10);
-                        fn_8001C1D4();
-                        fn_8001CC48(arg0);
-                        return;
-                    }
-                    fn_8001D22C(arg0);
-                }
-            }
-        }
+        fn_8001D22C(ctx);
     }
 }
-#endif
 bool KtieEditor::IsReady() {
     return 0;
 }
@@ -1253,262 +1193,133 @@ s32 IsReady__10KtieEditorFv(KEd *this) {
     return 0;
 }
 #endif
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001D22C(KHira *arg0, s32 arg_sp0) {
-    s16 temp_r4;
-    s8 temp_r0;
-    s8 temp_r28;
-    s8 temp_r30;
-    s8 var_r26;
-    s8 var_r29;
-    s8 var_r31;
-    u8 var_r0;
-    u8 var_r0_2;
-    u8 var_r0_3;
-    u8 var_r0_4;
-
-    temp_r30 = (s8) gKtieCol;
-    temp_r28 = (s8) gKtieRow;
-    temp_r4 = (s8) lbl_804D7660 > 0;
-    var_r31 = temp_r30;
-    temp_r0 = temp_r4 + 3;
-    var_r29 = temp_r28;
-    if (fn_80022DE0(lbl_804D58B4, temp_r4) != 0) {
-        var_r0 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk14 >> 0x19U) & 1;
-    } else {
-        var_r0 = 0;
-    }
-    if (var_r0 != 0) {
+// Moves the cursor on the reel grid with the D-pad (column 4, the word list,
+// only while it has words); the word list is refreshed on entering it or
+// moving in it.
+void fn_8001D22C(void* ctx) {
+    int col0 = gKtieCol;
+    int row0 = gKtieRow;
+    int lim = (lbl_804D7660 > 0) + 3;
+    int col = col0;
+    int row = row0;
+    if (KPadRepeat(25)) {
         fn_8001C1D4();
-        var_r31 += 1;
-        if (var_r31 > temp_r0) {
-            var_r31 = temp_r0;
+        col++;
+        if (col > lim) {
+            col = lim;
         }
-        if ((var_r31 == 4) && (temp_r30 != 4)) {
-            var_r29 = 0;
+        if (col == 4 && col0 != 4) {
+            row = 0;
         }
-    } else {
-        if (fn_80022DE0(lbl_804D58B4) != 0) {
-            var_r0_2 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk14 >> 0x18U) & 1;
-        } else {
-            var_r0_2 = 0;
-        }
-        if (var_r0_2 != 0) {
-            fn_8001C1D4();
-            var_r31 -= 1;
-            if (var_r31 < 0) {
-                var_r31 = 0;
-            }
-        }
-    }
-    var_r26 = 3;
-    if (var_r31 == 4) {
-        var_r26 = (s8) lbl_804D7660 - 1;
-    }
-    if (fn_80022DE0(lbl_804D58B4) != 0) {
-        var_r0_3 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk14 >> 0x1AU) & 1;
-    } else {
-        var_r0_3 = 0;
-    }
-    if (var_r0_3 != 0) {
+    } else if (KPadRepeat(24)) {
         fn_8001C1D4();
-        var_r29 += 1;
-        if (var_r29 > var_r26) {
-            var_r29 = var_r26;
-        }
-    } else {
-        if (fn_80022DE0(lbl_804D58B4) != 0) {
-            var_r0_4 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk14 >> 0x1BU) & 1;
-        } else {
-            var_r0_4 = 0;
-        }
-        if (var_r0_4 != 0) {
-            fn_8001C1D4();
-            var_r29 -= 1;
-            if (var_r29 < 0) {
-                var_r29 = 0;
-            }
+        if (--col < 0) {
+            col = 0;
         }
     }
-    gKtieCol = (u8) var_r31;
-    gKtieRow = (u8) var_r29;
-    if (((s8) (u8) var_r31 != temp_r30) || ((s8) (u8) var_r29 != temp_r28)) {
+    lim = 3;
+    if (col == 4) {
+        lim = lbl_804D7660 - 1;
+    }
+    if (KPadRepeat(26)) {
+        fn_8001C1D4();
+        row++;
+        if (row > lim) {
+            row = lim;
+        }
+    } else if (KPadRepeat(27)) {
+        fn_8001C1D4();
+        if (--row < 0) {
+            row = 0;
+        }
+    }
+    gKtieCol = col;
+    gKtieRow = row;
+    if ((s8)col != col0 || (s8)row != row0) {
         lbl_804D7644 = 3;
         fn_80029D18(4);
     }
-    if ((((var_r31 == 4) && ((temp_r30 != 4) || (var_r29 != temp_r28))) || ((var_r31 != 4) && (temp_r30 == 4))) && ((s8) lbl_804D58B3 != 0)) {
-        fn_8001E550(arg0);
+    if (((col == 4 && (col0 != 4 || row != row0)) || (col != 4 && col0 == 4)) && lbl_804D58B3) {
+        fn_8001E550(ctx);
     }
 }
-#endif
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001D470(KHira *arg0, s32 arg_sp0) {
-    s32 temp_r3;
-    s8 temp_r3_2;
-    s8 temp_r4;
-    u8 temp_r30;
-    u8 temp_r31;
-    u8 var_r0;
-    u8 var_r0_10;
-    u8 var_r0_2;
-    u8 var_r0_3;
-    u8 var_r0_4;
-    u8 var_r0_5;
-    u8 var_r0_6;
-    u8 var_r0_7;
-    u8 var_r0_8;
-    u8 var_r0_9;
-
-    temp_r31 = lbl_804D7634;
-    temp_r30 = lbl_804D7635;
-    if (fn_80022DE0(lbl_804D58B4) != 0) {
-        var_r0 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk10 >> 8U) & 1;
-    } else {
-        var_r0 = 0;
-    }
-    if ((var_r0 != 0) && ((s16) lbl_804D7644 == 0)) {
+// The input while a reel is open: A picks the character, the other buttons
+// close the reel, delete or change the character's form, and the D-pad picks
+// the character (up/down, wrapping) and its alternative (left/right).
+void fn_8001D470(void* ctx) {
+    s8 index0 = lbl_804D7634;
+    s8 alt0 = lbl_804D7635;
+    if (KPadPressed(8) && lbl_804D7644 == 0) {
         fn_8001C1D4();
-        fn_8001D998(arg0);
+        fn_8001D998(ctx);
         lbl_804D7644 = 3;
     }
-    if (fn_80022DE0(lbl_804D58B4) != 0) {
-        var_r0_2 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk10 >> 0xCU) & 1;
-    } else {
-        var_r0_2 = 0;
-    }
-    if (var_r0_2 != 0) {
+    if (KPadPressed(12)) {
         fn_8001C1D4();
         fn_80029D18(0x10);
-        fn_8001CC48(arg0);
-    } else {
-        if (fn_80022DE0(lbl_804D58B4) != 0) {
-            var_r0_3 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk10 >> 9U) & 1;
-        } else {
-            var_r0_3 = 0;
-        }
-        if (var_r0_3 != 0) {
-            fn_8001C1D4();
-            lbl_804D7644 = 3;
-            fn_8001E628(arg0);
-            fn_80021F5C(lbl_804D58B4);
-            fn_80029D18(3);
-        } else {
-            if (fn_80022DE0(lbl_804D58B4) != 0) {
-                var_r0_4 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk10 >> 5U) & 1;
-            } else {
-                var_r0_4 = 0;
-            }
-            if (var_r0_4 != 0) {
-                fn_8001C1D4();
-                if ((s16) lbl_804D7644 == 0) {
-                    fn_8001DCA4(arg0);
-                    lbl_804D7644 = 3;
-                }
-            } else {
-                if (fn_80022DE0(lbl_804D58B4) != 0) {
-                    var_r0_5 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk10 >> 0xAU) & 1;
-                } else {
-                    var_r0_5 = 0;
-                }
-                if (var_r0_5 != 0) {
-                    fn_8001C1D4();
-                    if ((s16) lbl_804D7644 == 0) {
-                        fn_8001D998(arg0);
-                        fn_8001DE58(arg0);
-                        lbl_804D7644 = 3;
-                    }
-                } else {
-                    if (fn_80022DE0(lbl_804D58B4) != 0) {
-                        var_r0_6 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk10 >> 6U) & 1;
-                    } else {
-                        var_r0_6 = 0;
-                    }
-                    if (var_r0_6 != 0) {
-                        fn_8001C1D4();
-                        fn_80029D18(0x10);
-                    } else {
-                        if (fn_80022DE0(lbl_804D58B4) != 0) {
-                            var_r0_7 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk14 >> 0x1AU) & 1;
-                        } else {
-                            var_r0_7 = 0;
-                        }
-                        if (var_r0_7 != 0) {
-                            fn_8001C1D4();
-                            temp_r3 = fn_8001E634(arg0);
-                            temp_r4 = lbl_804D7634 + 1;
-                            lbl_804D7634 = (u8) temp_r4;
-                            if (temp_r4 >= temp_r3) {
-                                lbl_804D7634 = 0;
-                            }
-                        } else {
-                            if (fn_80022DE0(lbl_804D58B4) != 0) {
-                                var_r0_8 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk14 >> 0x1BU) & 1;
-                            } else {
-                                var_r0_8 = 0;
-                            }
-                            if (var_r0_8 != 0) {
-                                fn_8001C1D4();
-                                temp_r3_2 = lbl_804D7634 - 1;
-                                lbl_804D7634 = (u8) temp_r3_2;
-                                if (temp_r3_2 < 0) {
-                                    lbl_804D7634 = fn_8001E634(arg0) - 1;
-                                }
-                            } else {
-                                if (fn_80022DE0(lbl_804D58B4) != 0) {
-                                    var_r0_9 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk14 >> 0x18U) & 1;
-                                } else {
-                                    var_r0_9 = 0;
-                                }
-                                if (var_r0_9 != 0) {
-                                    lbl_804D7635 -= 1;
-                                } else {
-                                    if (fn_80022DE0(lbl_804D58B4) != 0) {
-                                        var_r0_10 = ((u32) (&lbl_8030A138 + (*lbl_804D58B4 * 0x28))->unk14 >> 0x19U) & 1;
-                                    } else {
-                                        var_r0_10 = 0;
-                                    }
-                                    if (var_r0_10 != 0) {
-                                        lbl_804D7635 += 1;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if ((s8) lbl_804D7635 != (s8) temp_r30) {
+        fn_8001CC48(ctx);
+    } else if (KPadPressed(9)) {
         fn_8001C1D4();
-        if (arg0->unk0->unk1C(arg0) == 1) {
-            if ((s8) lbl_804D7635 < 0) {
-                arg0->unk0->unkC(arg0, gKtieCol, gKtieRow, lbl_804D7634);
-                lbl_804D7635 = fn_8001C40C() - 1;
-            } else {
-                arg0->unk0->unkC(arg0, gKtieCol, gKtieRow, lbl_804D7634);
-                if ((s8) lbl_804D7635 >= fn_8001C40C()) {
-                    lbl_804D7635 = 0;
-                }
+        lbl_804D7644 = 3;
+        fn_8001E628();
+        fn_80021F5C(lbl_804D58B4);
+        fn_80029D18(3);
+    } else if (KPadPressed(5)) {
+        fn_8001C1D4();
+        if (lbl_804D7644 == 0) {
+            fn_8001DCA4(ctx);
+            lbl_804D7644 = 3;
+        }
+    } else if (KPadPressed(10)) {
+        fn_8001C1D4();
+        if (lbl_804D7644 == 0) {
+            fn_8001D998(ctx);
+            fn_8001DE58(ctx);
+            lbl_804D7644 = 3;
+        }
+    } else if (KPadPressed(6)) {
+        fn_8001C1D4();
+        fn_80029D18(0x10);
+    } else if (KPadRepeat(26)) {
+        fn_8001C1D4();
+        int n = fn_8001E634((KtieEditor*)ctx);
+        if (++lbl_804D7634 >= n) {
+            lbl_804D7634 = 0;
+        }
+    } else if (KPadRepeat(27)) {
+        fn_8001C1D4();
+        if (--lbl_804D7634 < 0) {
+            lbl_804D7634 = fn_8001E634((KtieEditor*)ctx) - 1;
+        }
+    } else if (KPadRepeat(24)) {
+        lbl_804D7635--;
+    } else if (KPadRepeat(25)) {
+        lbl_804D7635++;
+    }
+    if (lbl_804D7635 != alt0) {
+        fn_8001C1D4();
+        if (((KtieEditor*)ctx)->GetReelWidth() == 1) {
+            if (lbl_804D7635 < 0) {
+                lbl_804D7635 = fn_8001C40C(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634)) - 1;
+            } else if (lbl_804D7635 >= fn_8001C40C(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634))) {
+                lbl_804D7635 = 0;
             }
         } else {
-            lbl_804D7635 = temp_r30;
+            lbl_804D7635 = alt0;
         }
-        if ((s8) lbl_804D7635 != (s8) temp_r30) {
+        if (lbl_804D7635 != alt0) {
             lbl_804D7644 = 3;
             fn_80029D18(4);
         }
     }
-    if ((s8) lbl_804D7634 != (s8) temp_r31) {
-        arg0->unk0->unkC(arg0, gKtieCol, gKtieRow);
-        if ((s8) lbl_804D7635 >= fn_8001C40C()) {
-            arg0->unk0->unkC(arg0, gKtieCol, gKtieRow, lbl_804D7634);
-            lbl_804D7635 = fn_8001C40C() - 1;
+    if (lbl_804D7634 != index0) {
+        if (lbl_804D7635 >= fn_8001C40C(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634))) {
+            lbl_804D7635 = fn_8001C40C(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634)) - 1;
         }
         lbl_804D7644 = 3;
         fn_80029D18(4);
     }
 }
-#endif
 void fn_8001D998(void* ctx) {
     KtieEditor* ed = (KtieEditor*)ctx;
     if (ed->GetReelWidth() == 1) {
@@ -1532,24 +1343,18 @@ s32 GetString__10KtieEditorFScScSc(KEd *this, s8 arg0, s8 arg1, s8 arg2) {
 }
 #endif
 u8 fn_8001DA78(void* ctx, u16 c) {
-    switch (c) {
-    case 0x814A:
-    case 0x814B:
-    case 0x81A0: {
+    if (c == 0x814A || c == 0x814B || c == 0x81A0) {
         if (lbl_804D7636 <= 0) {
             while (true) {
             }
         }
         u16* buf = lbl_80304B4C - 1;
         buf[lbl_804D7636] = fn_8001C37C(buf[lbl_804D7636], c);
-        break;
-    }
-    default:
+    } else {
         if (lbl_804D7636 >= lbl_804D7630) {
             return 0;
         }
         lbl_80304B4C[lbl_804D7636++] = c;
-        break;
     }
     return 1;
 }
@@ -1744,76 +1549,54 @@ u16* fn_8001E178(void* ctx) {
     }
     return &lbl_80304B4C[i];
 }
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001E218(u8 *arg1, u8 *arg_sp0) {
-    s32 var_r21;
-    s32 var_r22;
-    s32 var_r23;
-    s32 var_r24;
-    s32 var_r25;
-    u16 *var_r27;
-    u16 *var_r28;
-    u16 temp_r26;
-    u32 temp_r3;
-    u32 temp_r4;
-    u32 var_r29;
-    u8 *temp_r4_2;
-
+// Scores the next characters: for each word of the dictionary that ends
+// like the text typed so far, the character after the match gets the weight
+// of the match's length (and a bonus when the whole text matches the word's
+// start). With no text, each word's first character gets a fixed score.
+void fn_8001E218(void* ctx, u16* text) {
     fn_8001E144();
-    var_r29 = 0;
-    var_r28 = NULL;
-    if (arg1 != NULL) {
-        temp_r3 = strlen(arg1);
-        var_r29 = temp_r3 >> 1U;
-        var_r28 = &arg1[temp_r3 & 0xFFFFFFFE].unk-2;
+    u32 len = 0;
+    u16* last = 0;
+    if (text != 0) {
+        u32 n = strlen((u8*)text);
+        len = n >> 1;
+        last = (u16*)((u8*)text + (n & ~1) - 2);
     }
-    var_r27 = lbl_80304D50;
-loop_3:
-    var_r27 = fn_8001C9F4(var_r27, lbl_80309DC8);
-    if (var_r27 != NULL) {
-        temp_r4 = strlen(lbl_80309DC8) >> 1U;
-        if (var_r28 == NULL) {
-            fn_8001CA6C(*lbl_80309DC8, 0x32U);
-            goto loop_3;
+    u16* p = lbl_80304D50;
+    while (true) {
+        p = fn_8001C9F4(p, lbl_80309DC8);
+        if (p == 0) {
+            break;
         }
-        var_r25 = 0;
-        var_r22 = 0;
-loop_19:
-        if (var_r25 >= (s32) (temp_r4 - 1)) {
-            goto loop_3;
+        u32 wlen = (u32)strlen(lbl_80309DC8) >> 1;
+        if (last == 0) {
+            fn_8001CA6C(*(u16*)lbl_80309DC8, 50);
+            continue;
         }
-        temp_r4_2 = &lbl_80309DC8[var_r22];
-        if ((u16) *var_r28 == (u16) temp_r4_2->unk0) {
-            temp_r26 = temp_r4_2->unk2;
-            var_r24 = 0;
-            var_r23 = 0;
-            var_r21 = 0;
-loop_9:
-            if (((var_r25 - var_r23) >= 0) && ((u16) *(var_r28 - var_r21) == (u16) *(lbl_80309DC8 + ((var_r25 - var_r23) * 2)))) {
-                var_r24 += 1;
-                if ((var_r25 == var_r23) && ((s32) var_r29 == (s32) (var_r25 + 1))) {
-                    fn_8001CA6C(temp_r26, 0x32U);
+        for (int i = 0, io = 0; i < (int)(wlen - 1); i++, io += 2) {
+            u16* w = (u16*)(lbl_80309DC8 + io);
+            if (*last == *w) {
+                u16* word = (u16*)lbl_80309DC8;
+                u16 next = w[1];
+                int matched = 0;
+                for (int j = 0, jo = 0; j < 5; j++, jo += 2) {
+                    if (i - j < 0 || *(u16*)((u8*)last - jo) != word[i - j]) {
+                        break;
+                    }
+                    matched++;
+                    if (i == j && len == i + 1) {
+                        fn_8001CA6C(next, 50);
+                    }
                 }
-                var_r23 += 1;
-                var_r21 += 2;
-                if (var_r23 < 5) {
-                    goto loop_9;
+                if (matched > 5) {
+                    while (true) {
+                    }
                 }
+                fn_8001CA6C(next, lbl_800F8310[matched]);
             }
-            if (var_r24 > 5) {
-loop_16:
-                goto loop_16;
-            }
-            fn_8001CA6C(temp_r26, (u16) lbl_800F8310[var_r24]);
-            goto block_18;
         }
-block_18:
-        var_r25 += 1;
-        var_r22 += 2;
-        goto loop_19;
     }
 }
-#endif
 u8 fn_8001E3A0(void* ctx, u16* out) {
     u16 chars[4];
     u16 counts[4];
@@ -1888,16 +1671,12 @@ int fn_8001E634(KtieEditor* ed) {
 }
 u16 KtieEditor::ComposeChar(s8 col, s8 row, s8 index) {
     u16 c = GetChar(col, row, index);
-    switch (c) {
-    case 0x814A:
-    case 0x814B:
-    case 0x81A0:
-        if (lbl_804D7636 <= 0) {
-            while (true) {
-            }
+    if (c == 0x814A || c == 0x814B || c == 0x81A0) {
+        if (lbl_804D7636 > 0) {
+            return fn_8001C37C(lbl_80304B4C[lbl_804D7636 - 1], c);
         }
-        c = fn_8001C37C(lbl_80304B4C[lbl_804D7636 - 1], c);
-        break;
+        while (true) {
+        }
     }
     return c;
 }
@@ -1945,188 +1724,110 @@ void fn_8001E708(void* ctx) {
         }
     }
 }
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001E83C(void) {
-    s32 sp80;
-    s32 sp7C;
-    s32 sp78;
-    s32 sp74;
-    s32 sp70;
-    s32 sp6C;
-    s32 sp68;
-    s32 sp64;
-    s32 sp60;
-    s32 sp5C;
-    s32 sp58;
-    s32 sp54;
-    f32 sp50;
-    f32 sp4C;
-    s32 sp48;
-    f32 sp44;
-    Color sp40;
-    Color sp3C;
-    Color sp38;
-    Color sp34;
-    Color sp30;
-    Color sp2C;
-    Color sp28;
-    Color sp24;
-    Color sp20;
-    Color sp1C;
-    Color sp18;
-    Color sp14;
-    s32 sp10;
-    s32 spC;
-    Color sp8;
-
-    __ct__5ColorFUcUcUcUc(&sp40, 0xFFU, 0xFFU, 0xFFU, 0xFFU);
-    sp74 = (s32) sp40;
-    __ct__5ColorFUcUcUcUc(&sp3C, 0xFFU, 0xD7U, 0xFFU, 0xFFU);
-    sp78 = (s32) sp3C;
-    __ct__5ColorFUcUcUcUc(&sp38, 0xF0U, 0xFFU, 0xBEU, 0xFFU);
-    sp7C = (s32) sp38;
-    __ct__5ColorFUcUcUcUc(&sp34, 0xFFU, 0xFFU, 0xFFU, 0xFFU);
-    sp80 = (s32) sp34;
-    __ct__5ColorFUcUcUcUc(&sp30, 0xFFU, 0xE9U, 0xF1U, 0xFFU);
-    sp64 = (s32) sp30;
-    __ct__5ColorFUcUcUcUc(&sp2C, 0xFFU, 0xF1U, 0xFFU, 0xFFU);
-    sp68 = (s32) sp2C;
-    __ct__5ColorFUcUcUcUc(&sp28, 0xFAU, 0xFFU, 0xE8U, 0xFFU);
-    sp6C = (s32) sp28;
-    __ct__5ColorFUcUcUcUc(&sp24, 0xFFU, 0xE9U, 0xF1U, 0xFFU);
-    sp70 = (s32) sp24;
-    __ct__5ColorFUcUcUcUc(&sp20, 0xFFU, 0xE9U, 0x9EU, 0xFFU);
-    sp54 = (s32) sp20;
-    __ct__5ColorFUcUcUcUc(&sp1C, 0xFFU, 0xE9U, 0x9EU, 0xFFU);
-    sp58 = (s32) sp1C;
-    __ct__5ColorFUcUcUcUc(&sp18, 0xFFU, 0xE9U, 0x9EU, 0xFFU);
-    sp5C = (s32) sp18;
-    __ct__5ColorFUcUcUcUc(&sp14, 0xFFU, 0xE9U, 0x9EU, 0xFFU);
-    sp60 = (s32) sp14;
+// Draws the editor's frame: the face, sides and corner boxes in the current
+// mode's colours, then the top and bottom strips.
+void fn_8001E83C(void* ctx) {
+    u32 face[4];
+    u32 side[4];
+    u32 corner[4];
+    Color c0(0xFF, 0xFF, 0xFF, 0xFF);
+    face[0] = *(u32*)&c0;
+    Color c1(0xFF, 0xD7, 0xFF, 0xFF);
+    face[1] = *(u32*)&c1;
+    Color c2(0xF0, 0xFF, 0xBE, 0xFF);
+    face[2] = *(u32*)&c2;
+    Color c3(0xFF, 0xFF, 0xFF, 0xFF);
+    face[3] = *(u32*)&c3;
+    Color c4(0xFF, 0xE9, 0xF1, 0xFF);
+    side[0] = *(u32*)&c4;
+    Color c5(0xFF, 0xF1, 0xFF, 0xFF);
+    side[1] = *(u32*)&c5;
+    Color c6(0xFA, 0xFF, 0xE8, 0xFF);
+    side[2] = *(u32*)&c6;
+    Color c7(0xFF, 0xE9, 0xF1, 0xFF);
+    side[3] = *(u32*)&c7;
+    Color c8(0xFF, 0xE9, 0x9E, 0xFF);
+    corner[0] = *(u32*)&c8;
+    Color c9(0xFF, 0xE9, 0x9E, 0xFF);
+    corner[1] = *(u32*)&c9;
+    Color c10(0xFF, 0xE9, 0x9E, 0xFF);
+    corner[2] = *(u32*)&c10;
+    Color c11(0xFF, 0xE9, 0x9E, 0xFF);
+    corner[3] = *(u32*)&c11;
     fn_8002F36C();
-    fn_8002F5A4((s16) (lbl_804D58A8 + 0xA), (s16) (lbl_804D58AA + 0xA), 0, 0x62, 0x62, &(&sp74)[lbl_804D58A0]);
-    fn_8002F5A4((s16) (lbl_804D58A8 + 0xA), (s16) (lbl_804D58AA + 0x22), 0, 0x62, 0x18, &(&sp64)[lbl_804D58A0]);
-    fn_8002F5A4((s16) (lbl_804D58A8 + 0x3A), (s16) (lbl_804D58AA + 0xA), 0, 0x18, 0x62, &(&sp64)[lbl_804D58A0]);
-    fn_8002F5A4((s16) (lbl_804D58A8 + 0x3A), (s16) (lbl_804D58AA + 0x22), 0, 0x18, 0x18, &(&sp54)[lbl_804D58A0]);
+    fn_8002F5A4(lbl_804D58A8 + 0xA, lbl_804D58AA + 0xA, 0, 0x62, 0x62, (const KGXColor*)&face[lbl_804D58A0]);
+    fn_8002F5A4(lbl_804D58A8 + 0xA, lbl_804D58AA + 0x22, 0, 0x62, 0x18, (const KGXColor*)&side[lbl_804D58A0]);
+    fn_8002F5A4(lbl_804D58A8 + 0x3A, lbl_804D58AA + 0xA, 0, 0x18, 0x62, (const KGXColor*)&side[lbl_804D58A0]);
+    fn_8002F5A4(lbl_804D58A8 + 0x3A, lbl_804D58AA + 0x22, 0, 0x18, 0x18, (const KGXColor*)&corner[lbl_804D58A0]);
     fn_8002F108();
-    sp10 = lbl_804D7664;
-    fn_8002FBA4(4, &sp10);
+    fn_8002FBA4(4, lbl_804D7664);
     fn_8002FC08(2);
-    sp44 = (bitwise f32) lbl_800E2888.unk0;
-    sp48 = lbl_800E2888.unk4;
-    sp4C = lbl_800E2888.unk8;
-    sp50 = lbl_800E2888.unkC;
-    fn_8002FC3C(&sp44, lbl_804D58A8, lbl_804D58AA, (s16) (lbl_804D58A8 + 0x78), (s16) (lbl_804D58AA + 0x40), 0, lbl_800E2888.unkC, lbl_800E2888.unk8);
-    sp44 = 0.46875f;
-    sp4C = 0.9375f;
-    sp50 = 0.21875f;
-    fn_8002FC3C(&sp44, lbl_804D58A8, (s16) (lbl_804D58AA + 0x3E), (s16) (lbl_804D58A8 + 0x78), (s16) (lbl_804D58AA + 0x76), 0, 0.9375f, 0.46875f);
+    KTexRect uv = *(const KTexRect*)&lbl_800E2888;
+    fn_8002FC3C(&uv, lbl_804D58A8, lbl_804D58AA, lbl_804D58A8 + 0x78, lbl_804D58AA + 0x40, 0);
+    uv.u0 = 0.46875f;
+    uv.u1 = 0.9375f;
+    uv.v1 = 0.21875f;
+    fn_8002FC3C(&uv, lbl_804D58A8, lbl_804D58AA + 0x3E, lbl_804D58A8 + 0x78, lbl_804D58AA + 0x76, 0);
     fn_8002FC38();
-    spC = *__ct__5ColorFUcUcUcUc(&sp8, 0xFFU, 0xFFU, 0xFFU, 0xFFU);
-    fn_8002FBA4(4, &spC);
+    fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
 }
-#endif
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001EB9C(void **arg_sp0) {
-    s32 sp3C;
-    s32 sp38;
-    f32 sp34;
-    f32 sp30;
-    f32 sp2C;
-    f32 sp28;
-    f32 sp24;
-    f32 sp20;
-    f32 sp1C;
-    f32 sp18;
-    f32 sp14;
-    f32 sp10;
-    f32 spC;
-    f32 sp8;
-    f32 temp_f1;
-    f32 temp_f1_2;
-    f32 temp_f1_3;
-    f32 temp_f1_4;
-    f32 temp_f2;
-    f32 temp_f2_2;
-    f32 temp_f2_3;
-    f32 temp_f2_4;
-    f32 temp_f3;
-    f32 temp_f3_2;
-    f32 temp_f3_3;
-    f32 temp_f3_4;
-    s16 temp_r29;
-    s16 temp_r30;
-    s32 temp_r0;
-    s32 temp_r0_2;
-    s32 temp_r4;
-
-    M2C_STRUCT_COPY((s32) &sp34 + 4, (s32) (&lbl_800E2898 - 4) + 4, 0x20);
-    temp_r30 = lbl_804D58A8 + 0xB;
-    temp_r29 = lbl_804D58AA + 0xB;
-    fn_8002FC08(2, lbl_804D58AA, lbl_804D58A8);
-    temp_r4 = lbl_804D58A0 * 8;
-    temp_f3 = *(&sp38 + temp_r4);
-    temp_f2 = *(&sp3C + temp_r4);
-    temp_f1 = 0.375f + temp_f3;
-    sp28 = temp_f3;
-    sp2C = temp_f2;
-    sp30 = temp_f1;
-    sp34 = 0.28125f + temp_f2;
-    fn_8002FC3C(&sp28, temp_r30, temp_r29, (s16) (temp_r30 + 0x60), (s16) (temp_r29 + 0x48), 0, temp_f1, temp_f2, temp_f3);
-    temp_f3_2 = 0.1875f + sp28;
-    temp_f2_2 = 0.28125f + sp2C;
-    temp_f1_2 = 0.1875f + temp_f3_2;
-    sp18 = temp_f3_2;
-    sp1C = temp_f2_2;
-    sp20 = temp_f1_2;
-    sp24 = 0.09375f + temp_f2_2;
-    fn_8002FC3C(&sp18, (s16) (temp_r30 + 0x30), (s16) (temp_r29 + 0x48), (s16) (temp_r30 + 0x60), (s16) (temp_r29 + 0x60), 0, temp_f1_2, temp_f2_2, temp_f3_2, 0.1875f);
+// Draws the mode panel: its face for the current layout, the lower right
+// part, and the marks of the two configured modes.
+void fn_8001EB9C(void* ctx) {
+    KUVTable t = lbl_800E2898;
+    KTexRect face;
+    KTexRect lower;
+    KTexRect mark;
+    int x = lbl_804D58A8 + 0xB;
+    int y = lbl_804D58AA + 0xB;
+    fn_8002FC08(2);
+    face.u0 = t.e[lbl_804D58A0].u;
+    face.v0 = t.e[lbl_804D58A0].v;
+    face.u1 = 0.375f + face.u0;
+    face.v1 = 0.28125f + face.v0;
+    fn_8002FC3C(&face, x, y, x + 0x60, y + 0x48, 0);
+    lower.u0 = 0.1875f + face.u0;
+    lower.v0 = 0.28125f + face.v0;
+    lower.u1 = 0.1875f + lower.u0;
+    lower.v1 = 0.09375f + lower.v0;
+    fn_8002FC3C(&lower, x + 0x30, y + 0x48, x + 0x60, y + 0x60, 0);
     fn_8002FC38();
-    if ((s32) gKtieModeConfig[1] != -1) {
-        temp_r0 = (s32) gKtieModeConfig[1] * 8;
-        temp_f3_3 = *(&sp38 + temp_r0);
-        temp_f2_3 = 0.28125f + *(&sp3C + temp_r0);
-        sp8 = temp_f3_3;
-        temp_f1_3 = 0.09375f + temp_f3_3;
-        spC = temp_f2_3;
-        sp10 = temp_f1_3;
-        sp14 = 0.09375f + temp_f2_3;
-        fn_8002FC08(1, (s16) &sp38, (bitwise s16) temp_f1_3, temp_f2_3, temp_f3_3);
-        fn_8002FC3C(&sp8, temp_r30, (s16) (temp_r29 + 0x48), (s16) (temp_r30 + 0x18), (s16) (temp_r29 + 0x60), 0);
+    if (gKtieModeConfig[1] != -1) {
+        mark.u0 = t.e[gKtieModeConfig[1]].u;
+        mark.v0 = 0.28125f + t.e[gKtieModeConfig[1]].v;
+        mark.u1 = 0.09375f + mark.u0;
+        mark.v1 = 0.09375f + mark.v0;
+        fn_8002FC08(1);
+        fn_8002FC3C(&mark, x, y + 0x48, x + 0x18, y + 0x60, 0);
         fn_8002FC38();
     }
-    if ((s32) gKtieModeConfig[2] != -1) {
-        temp_r0_2 = (s32) gKtieModeConfig[2] * 8;
-        temp_f3_4 = *(&sp38 + temp_r0_2);
-        temp_f2_4 = 0.28125f + *(&sp3C + temp_r0_2);
-        sp8 = temp_f3_4;
-        temp_f1_4 = 0.09375f + temp_f3_4;
-        spC = temp_f2_4;
-        sp10 = temp_f1_4;
-        sp14 = 0.09375f + temp_f2_4;
-        fn_8002FC08(1, (s16) &sp38, (bitwise s16) temp_f1_4, temp_f2_4, temp_f3_4);
-        fn_8002FC3C(&sp8, (s16) (temp_r30 + 0x18), (s16) (temp_r29 + 0x48), (s16) (temp_r30 + 0x30), (s16) (temp_r29 + 0x60), 0);
+    if (gKtieModeConfig[2] != -1) {
+        mark.u0 = t.e[gKtieModeConfig[2]].u;
+        mark.v0 = 0.28125f + t.e[gKtieModeConfig[2]].v;
+        mark.u1 = 0.09375f + mark.u0;
+        mark.v1 = 0.09375f + mark.v0;
+        fn_8002FC08(1);
+        fn_8002FC3C(&mark, x + 0x18, y + 0x48, x + 0x30, y + 0x60, 0);
         fn_8002FC38();
     }
 }
-#endif
 void fn_8001EDC8(void* ctx) {
     KTexRect uv = lbl_800E28B8;
-    s16 y;
     s16 x;
+    s16 y;
     fn_8001EEE4(ctx, &x, &y);
-    x += fn_8001EEBC() + lbl_804D58A8;
-    y += fn_8001EED0() + lbl_804D58AA;
+    x += fn_8001EEBC(ctx) + lbl_804D58A8;
+    y += fn_8001EED0(ctx) + lbl_804D58AA;
     fn_8002F108();
     fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
     fn_8002FC08(1);
     fn_8002FC3C(&uv, x, y, x + 0x20, y + 0x20, 0);
     fn_8002FC38();
 }
-s16 fn_8001EEBC(void) {
+s16 fn_8001EEBC(void* ctx) {
     return lbl_804D7640 * lbl_804D763E;
 }
-s16 fn_8001EED0(void) {
+s16 fn_8001EED0(void* ctx) {
     return lbl_804D7642 * lbl_804D763E;
 }
 void fn_8001EEE4(void* ctx, s16* x, s16* y) {
@@ -2167,461 +1868,250 @@ void fn_8001F010(void* ctx, s16* x, s16* y) {
         fn_8001EEE4(ctx, x, y);
     }
 }
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001F044(void **arg0) {
-    s32 sp20;
-    s16 *sp1C;
-    s32 sp18;
-    f32 sp14;
-    s32 sp10;
-    Color spC;
-    s16 spA;
-    s16 sp8;
-    s16 temp_r0;
-    s16 temp_r4;
-    s16 temp_r5;
-    s16 temp_r6;
-
-    sp14 = lbl_800E28C8.unk0;
-    sp18 = lbl_800E28C8.unk4;
-    sp1C = lbl_800E28C8.unk8;
-    sp20 = lbl_800E28C8.unkC;
-    fn_8001FC88(&spA, &sp8, lbl_800E28C8.unk8, lbl_800E28C8.unk4, lbl_800E28C8.unk0, &lbl_800E28C8);
-    temp_r6 = sp8;
-    temp_r4 = spA;
-    temp_r5 = temp_r6 + ((s8) lbl_804D7634 * 0x18);
-    sp8 = temp_r5;
-    temp_r0 = temp_r4 + ((s8) lbl_804D7635 * 0x18);
-    spA = temp_r0;
-    spA = temp_r0 + fn_8001EEBC(arg0, temp_r4, temp_r5, temp_r6);
-    sp8 += fn_8001EED0(arg0);
+// Draws the cursor mark over the selected reel.
+void fn_8001F044(void* ctx) {
+    KTexRect uv = lbl_800E28C8;
+    s16 x;
+    s16 y;
+    fn_8001FC88(ctx, &x, &y);
+    y += lbl_804D7634 * 0x18;
+    x += lbl_804D7635 * 0x18;
+    x += fn_8001EEBC(ctx);
+    y += fn_8001EED0(ctx);
     fn_8002F108();
-    sp10 = *__ct__5ColorFUcUcUcUc(&spC, 0xFFU, 0xFFU, 0xFFU, 0xFFU);
-    fn_8002FBA4(4, &sp10);
+    fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
     fn_8002FC08(1);
-    fn_8002FC3C(&sp14, spA, sp8, (s16) (spA + 0x20), (s16) (sp8 + 0x20), 0);
+    fn_8002FC3C(&uv, x, y, x + 0x20, y + 0x20, 0);
     fn_8002FC38();
 }
-#endif
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001F158(s16 *arg0, s32 arg_sp0) {
-    f32 sp1C;
-    s32 sp18;
-    f32 sp14;
-    s32 *sp10;
-    s32 spC;
-    s16 spA;
-    s16 sp8;
-    s16 temp_r0;
-    s16 temp_r27;
-    s16 temp_r29;
-    s16 temp_r5;
-    s32 temp_r28;
-    s32 temp_r3;
-    s32 var_r26;
-    s32 var_r29;
-    s32 var_r30;
-    s32 var_r30_2;
-
-    temp_r28 = fn_8001E634();
+// Draws the selected reel's cells (the first one highlighted), then the
+// cells of the selected character's alternatives, then the cursor.
+void fn_8001F158(void* ctx) {
+    int n = fn_8001E634((KtieEditor*)ctx);
     fn_8002F108();
-    spC = lbl_804D7664;
-    fn_8002FBA4(4, &spC);
-    sp10 = lbl_800E28D8.unk0;
-    sp14 = lbl_800E28D8.unk4;
-    sp18 = lbl_800E28D8.unk8;
-    sp1C = lbl_800E28D8.unkC;
-    fn_8001FC88(arg0, &spA, &sp8, lbl_800E28D8.unk8, lbl_800E28D8.unk4, lbl_800E28D8.unk0, &lbl_800E28D8);
-    fn_8002FC08(temp_r28);
-    var_r29 = 0;
-    var_r30 = 0;
-loop_5:
-    if (var_r29 < temp_r28) {
-        temp_r5 = sp8 + var_r30;
-        if (var_r29 == 0) {
-            sp14 = 0.25f;
-            sp1C = 0.375f;
+    fn_8002FBA4(4, lbl_804D7664);
+    KTexRect uv = lbl_800E28D8;
+    s16 x;
+    s16 y;
+    fn_8001FC88(ctx, &x, &y);
+    fn_8002FC08(n);
+    for (int i = 0, dy = 0; i < n; i++, dy += 0x18) {
+        int top = y + dy;
+        if (i == 0) {
+            uv.v0 = 0.25f;
+            uv.v1 = 0.375f;
         } else {
-            sp14 = 0.375f;
-            sp1C = 0.5f;
+            uv.v0 = 0.375f;
+            uv.v1 = 0.5f;
         }
-        fn_8002FC3C((f32 *) &sp10, spA, temp_r5, (s16) (spA + 0x20), (s16) (temp_r5 + 0x20), 0);
-        var_r29 += 1;
-        var_r30 += 0x18;
-        goto loop_5;
+        fn_8002FC3C(&uv, x, top, x + 0x20, top + 0x20, 0);
     }
     fn_8002FC38();
-    (*arg0)->unkC(arg0, gKtieCol, gKtieRow, lbl_804D7634);
-    temp_r3 = fn_8001C40C();
-    if (temp_r3 > 1) {
-        sp14 = 0.25f;
-        sp1C = 0.375f;
-        fn_8002FC08(temp_r3 - 1, 0x3E800000);
-        var_r26 = 1;
-        var_r30_2 = 0x18;
-        temp_r27 = sp8 + ((s8) lbl_804D7634 * 0x18);
-        temp_r29 = temp_r27 + 0x20;
-loop_9:
-        if (var_r26 < temp_r3) {
-            temp_r0 = spA + var_r30_2;
-            fn_8002FC3C((f32 *) &sp10, temp_r0, temp_r27, (s16) (temp_r0 + 0x20), temp_r29, 0);
-            var_r26 += 1;
-            var_r30_2 += 0x18;
-            goto loop_9;
+    n = fn_8001C40C(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
+    if (n > 1) {
+        uv.v0 = 0.25f;
+        uv.v1 = 0.375f;
+        fn_8002FC08(n - 1);
+        int top = y + lbl_804D7634 * 0x18;
+        int bottom = top + 0x20;
+        for (int i = 1, dx = 0x18; i < n; i++, dx += 0x18) {
+            s16 left = x + dx;
+            fn_8002FC3C(&uv, left, top, left + 0x20, bottom, 0);
         }
         fn_8002FC38();
     }
-    fn_8001F044((void **) arg0);
+    fn_8001F044(ctx);
 }
-#endif
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001F310(void **arg0, s32 arg_sp0) {
-    f32 sp3C;
-    s32 sp38;
-    f32 sp34;
-    f32 sp30;
-    f32 sp2C;
-    s32 sp28;
-    f32 sp24;
-    f32 sp20;
-    f32 sp1C;
-    s32 sp18;
-    f32 sp14;
-    f32 sp10;
-    s32 spC;
-    s16 spA;
-    s16 sp8;
-    s32 temp_r30;
-    s32 temp_r31;
-    s32 temp_r6;
-    s32 var_r29;
-
-    temp_r30 = fn_8001E634(&lbl_800E2888);
-    (*arg0)->unk1C(arg0);
-    temp_r31 = fn_8002D8B0();
-    sp30 = lbl_800E2888.unk60;
-    sp34 = lbl_800E2888.unk64;
-    sp38 = lbl_800E2888.unk68;
-    sp3C = lbl_800E2888.unk6C;
-    sp20 = lbl_800E2888.unk70;
-    sp24 = lbl_800E2888.unk74;
-    sp28 = lbl_800E2888.unk78;
-    sp2C = lbl_800E2888.unk7C;
-    sp10 = lbl_800E2888.unk80;
-    sp14 = lbl_800E2888.unk84;
-    sp18 = lbl_800E2888.unk88;
-    sp1C = lbl_800E2888.unk8C;
-    fn_8002F108((s16) lbl_800E2888.unk88, lbl_800E2888.unk84, lbl_800E2888.unk80, lbl_800E2888.unk7C, lbl_800E2888.unk78, lbl_800E2888.unk74, lbl_800E2888.unk70, lbl_800E2888.unk6C);
-    spC = lbl_804D7664;
-    fn_8002FBA4(4, &spC);
-    fn_8002FC08(temp_r30 * 3);
-    fn_8001FD24(arg0, &spA, &sp8);
-    var_r29 = 0;
-loop_4:
-    if (var_r29 < temp_r30) {
-        fn_8002FC3C(&sp30, spA, sp8, (s16) (spA + 0xF), (s16) (sp8 + 0x20), 0);
-        fn_8002FC3C(&sp20, (s16) (spA + 0xF), sp8, (s16) ((temp_r31 + spA) - 7), (s16) (sp8 + 0x20), 0);
-        temp_r6 = temp_r31 + spA;
-        fn_8002FC3C(&sp10, (s16) (temp_r6 - 7), sp8, (s16) (temp_r6 + 8), (s16) (sp8 + 0x20), 0);
-        if (var_r29 == 0) {
-            sp14 = 0.375f;
-            sp24 = 0.375f;
-            sp34 = 0.375f;
-            sp1C = 0.5f;
-            sp2C = 0.5f;
-            sp3C = 0.5f;
+// Draws the word list's rows: each a left cap, a middle stretched to the
+// reel width and a right cap (the first row highlighted), then the words.
+void fn_8001F310(void* ctx) {
+    const KTexRect* rects = (const KTexRect*)((u8*)&lbl_800E2888 + 0x60);
+    int n = fn_8001E634((KtieEditor*)ctx);
+    int width = fn_8002D8B0(((KtieEditor*)ctx)->GetReelWidth());
+    KTexRect left = rects[0];
+    KTexRect mid = rects[1];
+    KTexRect right = rects[2];
+    fn_8002F108();
+    fn_8002FBA4(4, lbl_804D7664);
+    fn_8002FC08(n * 3);
+    s16 x;
+    s16 y;
+    fn_8001FD24(ctx, &x, &y);
+    for (int i = 0; i < n; i++) {
+        fn_8002FC3C(&left, x, y, x + 0xF, y + 0x20, 0);
+        fn_8002FC3C(&mid, x + 0xF, y, width + x - 7, y + 0x20, 0);
+        fn_8002FC3C(&right, width + x - 7, y, width + x + 8, y + 0x20, 0);
+        if (i == 0) {
+            left.v0 = mid.v0 = right.v0 = 0.375f;
+            left.v1 = mid.v1 = right.v1 = 0.5f;
         }
-        var_r29 += 1;
-        sp8 += 0x18;
-        goto loop_4;
+        y += 0x18;
     }
     fn_8002FC38();
-    fn_8001F4D4(arg0);
+    fn_8001F4D4(ctx);
 }
-#endif
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001F4D4(void **arg0, s32 arg_sp0) {
-    s32 sp40;
-    s32 sp3C;
-    s32 sp38;
-    f32 sp34;
-    s32 sp30;
-    s32 sp2C;
-    s32 sp28;
-    f32 sp24;
-    s32 sp20;
-    s32 sp1C;
-    s32 sp18;
-    f32 sp14;
-    s32 sp10;
-    Color spC;
-    s16 spA;
-    s16 sp8;
-    s16 temp_r0;
-    s16 temp_r4;
-    s16 temp_r5;
-    s16 temp_r6;
-    s32 temp_r31;
-    s32 temp_r6_2;
-
-    sp34 = lbl_800E2888.unk90;
-    sp38 = lbl_800E2888.unk94;
-    sp3C = lbl_800E2888.unk98;
-    sp40 = lbl_800E2888.unk9C;
-    sp24 = lbl_800E2888.unkA0;
-    sp28 = lbl_800E2888.unkA4;
-    sp2C = lbl_800E2888.unkA8;
-    sp30 = lbl_800E2888.unkAC;
-    sp14 = lbl_800E2888.unkB0;
-    sp18 = lbl_800E2888.unkB4;
-    sp1C = lbl_800E2888.unkB8;
-    sp20 = lbl_800E2888.unkBC;
-    (*arg0)->unk1C(lbl_800E2888.unkB8, lbl_800E2888.unkB4, lbl_800E2888.unkB0, lbl_800E2888.unkAC, lbl_800E2888.unkA8, lbl_800E2888.unkA4, lbl_800E2888.unkA0);
-    temp_r31 = fn_8002D8B0();
-    fn_8001FD24(arg0, &spA, &sp8);
-    temp_r6 = sp8;
-    temp_r4 = spA;
-    temp_r5 = temp_r6 + ((s8) lbl_804D7634 * 0x18);
-    sp8 = temp_r5;
-    temp_r0 = temp_r4 + ((s8) lbl_804D7635 * 0x18);
-    spA = temp_r0;
-    spA = temp_r0 + fn_8001EEBC(arg0, temp_r4, temp_r5, temp_r6);
-    sp8 += fn_8001EED0(arg0);
+// Draws the frame over the selected word (left cap, middle, right cap).
+void fn_8001F4D4(void* ctx) {
+    const KTexRect* rects = (const KTexRect*)((u8*)&lbl_800E2888 + 0x90);
+    KTexRect left = rects[0];
+    KTexRect mid = rects[1];
+    KTexRect right = rects[2];
+    int width = fn_8002D8B0(((KtieEditor*)ctx)->GetReelWidth());
+    s16 x;
+    s16 y;
+    fn_8001FD24(ctx, &x, &y);
+    y += lbl_804D7634 * 0x18;
+    x += lbl_804D7635 * 0x18;
+    x += fn_8001EEBC(ctx);
+    y += fn_8001EED0(ctx);
     fn_8002F108();
-    sp10 = *__ct__5ColorFUcUcUcUc(&spC, 0xFFU, 0xFFU, 0xFFU, 0xFFU);
-    fn_8002FBA4(4, &sp10);
+    fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
     fn_8002FC08(3);
-    fn_8002FC3C(&sp34, spA, sp8, (s16) (spA + 0xF), (s16) (sp8 + 0x20), 0);
-    fn_8002FC3C(&sp24, (s16) (spA + 0xF), sp8, (s16) ((temp_r31 + spA) - 7), (s16) (sp8 + 0x20), 0);
-    temp_r6_2 = temp_r31 + spA;
-    fn_8002FC3C(&sp14, (s16) (temp_r6_2 - 7), sp8, (s16) (temp_r6_2 + 8), (s16) (sp8 + 0x20), 0);
+    fn_8002FC3C(&left, x, y, x + 0xF, y + 0x20, 0);
+    fn_8002FC3C(&mid, x + 0xF, y, width + x - 7, y + 0x20, 0);
+    fn_8002FC3C(&right, width + x - 7, y, width + x + 8, y + 0x20, 0);
     fn_8002FC38();
 }
-#endif
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001F6AC(void **arg_sp0) {
-    f32 sp18;
-    f32 sp14;
-    f32 sp10;
-    f32 spC;
-    s32 sp8;
-    s16 temp_r25;
-    s16 temp_r27;
-    s16 temp_r28;
-    s16 temp_r29;
-    s16 temp_r30;
-    s16 temp_r31;
-    s16 var_r27;
-    s16 var_r28;
-    s32 var_r25;
-    s32 var_r26;
-    s32 var_r26_2;
-    s32 var_r29;
-
+// Draws the backgrounds of the history column (beside the selected row while
+// it has the cursor) and of the frequency column, one cell per word.
+void fn_8001F6AC(void* ctx) {
     fn_8002F108();
-    sp8 = lbl_804D7664;
-    fn_8002FBA4(4, &sp8);
-    temp_r28 = lbl_804D58A8;
-    var_r27 = lbl_804D58AA;
-    if ((s32) gKtieCol == 4) {
-        var_r27 += (s8) gKtieRow * 0x18;
+    fn_8002FBA4(4, lbl_804D7664);
+    s16 x = lbl_804D58A8;
+    s16 y = lbl_804D58AA;
+    if (gKtieCol == 4) {
+        y += gKtieRow * 0x18;
     }
-    temp_r31 = temp_r28 + 0xAF;
-    temp_r30 = temp_r28 + 0x87;
-    temp_r29 = temp_r28 + 0x8F;
-    var_r26 = 0;
-    var_r25 = 0;
-    spC = lbl_800E2948.unk0;
-    sp10 = lbl_800E2948.unk4;
-    sp14 = lbl_800E2948.unk8;
-    sp18 = lbl_800E2948.unkC;
-loop_3:
-    if ((u16) *(&lbl_804D7658 + var_r25) != 0) {
+    int right = x + 0xAF;
+    int left0 = x + 0x87;
+    int left1 = x + 0x8F;
+    int i = 0;
+    int k = 0;
+    KTexRect uv = lbl_800E2948;
+    do {
+        if (lbl_804D7658[k] == 0) {
+            break;
+        }
         fn_8002FC08(1);
-        if (var_r26 == 0) {
-            fn_8002FC3C(&spC, temp_r30, (s16) (var_r27 + 3), temp_r31, (s16) (var_r27 + 0x2B), 0);
-            var_r27 += 0x1B;
-            sp14 = 0.875f;
-            sp10 = 0.6875f;
-            sp18 = 0.8125f;
+        if (i == 0) {
+            fn_8002FC3C(&uv, left0, y + 3, right, y + 0x2B, 0);
+            y += 0x1B;
+            uv.u1 = 0.875f;
+            uv.v0 = 0.6875f;
+            uv.v1 = 0.8125f;
         } else {
-            fn_8002FC3C(&spC, temp_r29, (s16) (var_r27 + 3), temp_r31, (s16) (var_r27 + 0x23), 0);
-            var_r27 += 0x18;
+            fn_8002FC3C(&uv, left1, y + 3, right, y + 0x23, 0);
+            y += 0x18;
         }
         fn_8002FC38();
-        var_r26 += 1;
-        var_r25 += 2;
-        if (var_r26 < 4) {
-            goto loop_3;
+        i++;
+        k++;
+    } while (i < 4);
+    int right2 = x + 0x90;
+    int left2 = x + 0x70;
+    i = 0;
+    k = 0;
+    uv.u0 = 0.75f;
+    s16 y2 = lbl_804D58AA;
+    uv.v0 = 0.25f;
+    uv.u1 = 0.875f;
+    uv.v1 = 0.40625f;
+    do {
+        if (lbl_804D7650[k] == 0) {
+            break;
         }
-    }
-    temp_r25 = temp_r28 + 0x90;
-    temp_r27 = temp_r28 + 0x70;
-    var_r29 = 0;
-    var_r26_2 = 0;
-    spC = 0.75f;
-    var_r28 = lbl_804D58AA;
-    sp10 = 0.25f;
-    sp14 = 0.875f;
-    sp18 = 0.40625f;
-loop_9:
-    if ((u16) *(&lbl_804D7650 + var_r26_2) != 0) {
         fn_8002FC08(1);
-        if (var_r29 == 0) {
-            fn_8002FC3C(&spC, temp_r27, (s16) (var_r28 + 3), temp_r25, (s16) (var_r28 + 0x2B), 0);
-            var_r28 += 0x1B;
-            sp10 = 0.40625f;
-            sp18 = 0.53125f;
+        if (i == 0) {
+            fn_8002FC3C(&uv, left2, y2 + 3, right2, y2 + 0x2B, 0);
+            y2 += 0x1B;
+            uv.v0 = 0.40625f;
+            uv.v1 = 0.53125f;
         } else {
-            fn_8002FC3C(&spC, temp_r27, (s16) (var_r28 + 3), temp_r25, (s16) (var_r28 + 0x23), 0);
-            var_r28 += 0x18;
+            fn_8002FC3C(&uv, left2, y2 + 3, right2, y2 + 0x23, 0);
+            y2 += 0x18;
         }
         fn_8002FC38();
-        var_r29 += 1;
-        var_r26_2 += 2;
-        if (var_r29 < 4) {
-            goto loop_9;
-        }
-    }
+        i++;
+        k++;
+    } while (i < 4);
 }
-#endif
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001F8D0(s16 *arg0, s32 arg_sp0) {
-    s32 sp18;
-    Color sp14;
-    s32 sp10;
-    s16 spC;
-    s16 spA;
-    u16 sp8;
-    s32 temp_r0;
-    s32 temp_r30;
-    s32 temp_r3;
-    s32 var_r29_2;
-    s32 var_r31;
-    s32 var_r31_2;
-    s8 var_r29;
-
-    temp_r30 = fn_8001E634();
+// Draws the selected reel's characters, then the selected character's
+// alternatives to its right.
+void fn_8001F8D0(void* ctx) {
+    int n = fn_8001E634((KtieEditor*)ctx);
     fn_8002FFD4();
     fn_8002E0D4(1);
-    temp_r0 = *__ct__5ColorFUcUcUcUc(&sp14, 0U, 0U, 0U, 0xFFU);
-    sp18 = temp_r0;
-    sp10 = temp_r0;
-    GXSetChanMatColor(4, &sp10);
-    fn_8001FC88(arg0, &spC, &spA);
-    var_r29 = 0;
-    var_r31 = 0;
-    spC += 4;
-    spA += 4;
-loop_2:
-    if (var_r29 < temp_r30) {
-        fn_8002D59C(spC, (s16) (spA + var_r31), 0, (*arg0)->unkC(arg0, gKtieCol, gKtieRow, var_r29));
-        var_r29 += 1;
-        var_r31 += 0x18;
-        goto loop_2;
+    KGXColor black = (const KGXColor&)Color(0, 0, 0, 0xFF);
+    GXSetChanMatColor(4, black);
+    s16 x;
+    s16 y;
+    u16 c;
+    fn_8001FC88(ctx, &x, &y);
+    x += 4;
+    y += 4;
+    for (int i = 0, dy = 0; i < n; i++, dy += 0x18) {
+        fn_8002D59C(x, y + dy, 0, ((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, i));
     }
-    sp8 = (*arg0)->unkC(arg0, gKtieCol, gKtieRow, (s8) lbl_804D7634);
-    temp_r3 = fn_8001C40C();
-    if (temp_r3 > 1) {
-        var_r29_2 = 1;
-        var_r31_2 = 0x18;
-loop_6:
-        if (var_r29_2 < temp_r3) {
-            fn_8001C2A8(&sp8);
-            fn_8002D59C((s16) (spC + var_r31_2), (s16) (spA + ((s8) lbl_804D7634 * 0x18)), 0, sp8);
-            var_r29_2 += 1;
-            var_r31_2 += 0x18;
-            goto loop_6;
+    n = fn_8001C40C(c = ((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
+    if (n > 1) {
+        for (int i = 1, dx = 0x18; i < n; i++, dx += 0x18) {
+            fn_8001C2A8(&c);
+            fn_8002D59C(x + dx, y + lbl_804D7634 * 0x18, 0, c);
         }
     }
 }
-#endif
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001FA4C(void **arg0, s32 arg_sp0) {
-    s32 sp14;
-    Color sp10;
-    s32 spC;
-    s16 spA;
-    s16 sp8;
-    s32 temp_r0;
-    s32 temp_r31;
-    s8 var_r30;
-
-    temp_r31 = fn_8001E634();
-    (*arg0)->unk1C(arg0);
+// Draws the selected reel's words.
+void fn_8001FA4C(void* ctx) {
+    int n = fn_8001E634((KtieEditor*)ctx);
+    ((KtieEditor*)ctx)->GetReelWidth();
     fn_8002FFD4();
     fn_8002E0D4(1);
-    temp_r0 = *__ct__5ColorFUcUcUcUc(&sp10, 0U, 0U, 0U, 0xFFU);
-    sp14 = temp_r0;
-    spC = temp_r0;
-    GXSetChanMatColor(4, &spC);
-    fn_8001FD24(arg0, &spA, &sp8);
-    var_r30 = 0;
-    spA += 4;
-    sp8 += 4;
-loop_2:
-    if (var_r30 < temp_r31) {
-        fn_8002D9D8(spA, sp8, 0, (*arg0)->unk14(arg0, gKtieCol, gKtieRow, var_r30));
-        var_r30 += 1;
-        sp8 += 0x18;
-        goto loop_2;
+    KGXColor black = (const KGXColor&)Color(0, 0, 0, 0xFF);
+    GXSetChanMatColor(4, black);
+    s16 x;
+    s16 y;
+    fn_8001FD24(ctx, &x, &y);
+    x += 4;
+    y += 4;
+    for (int i = 0; i < n; i++) {
+        fn_8002D9D8(x, y, 0, ((KtieEditor*)ctx)->GetString(gKtieCol, gKtieRow, i));
+        y += 0x18;
     }
 }
-#endif
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_8001FB54(void **arg_sp0) {
-    s32 sp10;
-    Color spC;
-    s32 sp8;
-    s16 temp_r28;
-    s16 temp_r29;
-    s16 var_r28;
-    s16 var_r29;
-    s32 temp_r0;
-    s32 var_r27;
-    s32 var_r27_2;
-    s32 var_r31;
-    s32 var_r31_2;
-
+// Draws the history and frequency columns' characters.
+void fn_8001FB54(void* ctx) {
     fn_8002FFD4();
     fn_8002E0D4(1);
-    temp_r0 = *__ct__5ColorFUcUcUcUc(&spC, 0U, 0U, 0U, 0xFFU);
-    sp10 = temp_r0;
-    sp8 = temp_r0;
-    GXSetChanMatColor(4, &sp8);
-    temp_r28 = lbl_804D58A8 + 0x92;
-    var_r29 = lbl_804D58AA + 0xB;
-    if ((s8) gKtieCol == 4) {
-        var_r29 += (s8) gKtieRow * 0x18;
+    KGXColor black = (const KGXColor&)Color(0, 0, 0, 0xFF);
+    GXSetChanMatColor(4, black);
+    s16 x = lbl_804D58A8 + 0x92;
+    s16 y = lbl_804D58AA + 0xB;
+    if (gKtieCol == 4) {
+        y += gKtieRow * 0x18;
     }
-    var_r27 = 0;
-    var_r31 = 0;
-loop_3:
-    if ((u16) *(&lbl_804D7658 + var_r31) != 0) {
-        fn_8002D59C(temp_r28, var_r29, 0);
-        var_r27 += 1;
-        var_r31 += 2;
-        var_r29 += 0x18;
-        if (var_r27 < 4) {
-            goto loop_3;
+    int i = 0;
+    do {
+        u16 c = lbl_804D7658[i];
+        if (c == 0) {
+            break;
         }
-    }
-    var_r27_2 = 0;
-    var_r31_2 = 0;
-    temp_r29 = lbl_804D58A8 + 0x74;
-    var_r28 = lbl_804D58AA + 0xB;
-loop_6:
-    if ((u16) *(&lbl_804D7650 + var_r31_2) != 0) {
-        fn_8002D59C(temp_r29, var_r28, 0);
-        var_r27_2 += 1;
-        var_r31_2 += 2;
-        var_r28 += 0x18;
-        if (var_r27_2 < 4) {
-            goto loop_6;
+        fn_8002D59C(x, y, 0, c);
+        i++;
+        y += 0x18;
+    } while (i < 4);
+    i = 0;
+    s16 x2 = lbl_804D58A8 + 0x74;
+    s16 y2 = lbl_804D58AA + 0xB;
+    do {
+        u16 c = lbl_804D7650[i];
+        if (c == 0) {
+            break;
         }
-    }
+        fn_8002D59C(x2, y2, 0, c);
+        i++;
+        y2 += 0x18;
+    } while (i < 4);
 }
-#endif
 void fn_8001FC88(void* ctx, s16* x, s16* y) {
     s16 px = gKtieCol * 0x18 + lbl_804D58A8 + 7;
     s16 py = gKtieRow * 0x18 + lbl_804D58AA + 7;
