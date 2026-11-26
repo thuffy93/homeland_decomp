@@ -130,18 +130,23 @@ public:
     virtual u8 Update();   // slot 0x0C
     virtual u8 Draw(void* scene); // slot 0x10
     virtual u8 GetRotation(EffectScale* out); // slot 0x14
-    virtual void GetScale(EffectScale* out);  // slot 0x18
+    virtual u8 GetScale(EffectScale* out);  // slot 0x18
     virtual u8 IsDone();   // slot 0x1C
     virtual u8 V20(const Vec3* pos); // slot 0x20: shakes the camera near pos
     CCreature* Owner();    // fn_3_94B50 (placeholder)
+    u8 GetPosition(Vec3* out); // the owner's joint
+    u8 Expired();          // the owner gone or the time/animation over
 
-    /* 0x10 */ u8 unk10[8];
+    /* 0x10 */ u16 mOwner;  // the creature's object ID
+    /* 0x14 */ int mId;     // the model
     /* 0x18 */ s16 mStart; // placeholder
-    /* 0x1A */ s16 mEnd;   // placeholder
-    /* 0x1C */ u8 unk1C[4];
+    /* 0x1A */ s16 mEnd;   // placeholder (0: until the animation ends, <0: never)
+    /* 0x1C */ f32 mScale;
     /* 0x20 */ u8 mOwnerJoint; // placeholder
-    /* 0x21 */ u8 mMode;   // placeholder
-    /* 0x22 */ u8 unk22[3];
+    /* 0x21 */ u8 mMode;   // placeholder (0, 2: follows the joint; 2: and turns)
+    /* 0x22 */ u8 mScaleMode; // 0/3: the owner's scale and mass, 1: plain, 2: the owner's
+    /* 0x23 */ u8 mLayer;
+    /* 0x24 */ s8 mAdditive;
     /* 0x25 */ s8 mCheckField; // only while the creature passes FieldCheckB (placeholder)
     /* 0x26 */ u8 unk26[2];
     /* 0x28 */ u8 mFollow; // follows the creature (placeholder)
