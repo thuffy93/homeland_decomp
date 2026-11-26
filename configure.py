@@ -584,6 +584,7 @@ config.libs += [
 # are a coarse split by the statics each function uses.
 cflags_avetcp = [
     *cflags_dolphin,
+    "-inline noauto",  # no automatic inlining (avetcp_term, the DHCP callback)
 ]
 
 config.libs += [

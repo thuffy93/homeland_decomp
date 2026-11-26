@@ -24,11 +24,6 @@ int OSRestoreInterrupts(int level);
 #define UNLOCK() fn_80074188(lbl_804A2378[0])
 #define TCB(n) (&gTcbTable[n])
 
-/* A piece of the caller's data. */
-typedef struct UserPiece {
-    /* 0x0 */ s16 mLen;
-    /* 0x4 */ u32 mAddr;
-} UserPiece;
 
 s32 fn_8008AEF8(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 
@@ -187,15 +182,6 @@ s32 fn_8009D594(s32 a, s32 b, s32 c, s32 d, s32 e) {
 
 /* What a receive callback is given: the socket, the data's length and the
  * sender. */
-typedef struct RecvInfo {
-    /* 0x00 */ s16 mHandle;
-    /* 0x02 */ s16 mLen;
-    /* 0x04 */ u32 m4; /* the buffer the callback gives */
-    /* 0x08 */ s32 m8;
-    /* 0x0C */ s32 mC;
-} RecvInfo;
-
-typedef s16 (*RecvCallback)(s32 query, RecvInfo* info);
 
 void fn_8009DB58(RecvCallback cb, RecvInfo* info, IoList* list);
 
@@ -229,11 +215,6 @@ s32 fn_8009D6DC(s32 h) {
     return r;
 }
 
-/* An address (0x14 bytes: its family, 4 or 6, then the address). */
-typedef struct AveAddr {
-    /* 0x00 */ u32 mFamily;
-    /* 0x04 */ u8 mAddr[0x10];
-} AveAddr;
 
 s32 fn_8009C70C(s32 h, IoList* list, AveAddr* from, AveAddr* to, s32 port, AveAddr* via);
 
@@ -349,15 +330,6 @@ s32 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback 
     return n;
 }
 
-/* What a UDP receive callback is given. */
-typedef struct UdpRecvInfo {
-    /* 0x00 */ s16 mHandle;
-    /* 0x02 */ s16 mLen;
-    /* 0x04 */ s32 m4;
-    /* 0x08 */ AveAddr mFrom;
-    /* 0x1C */ AveAddr mTo;
-    /* 0x30 */ s16 mPort;
-} UdpRecvInfo;
 
 s32 fn_8009DAB0(IoList* list, AveAddr* from, AveAddr* to, s16 port, RecvCallback cb, s32 n) {
     UdpRecvInfo info;

@@ -111,4 +111,37 @@ void fn_80074960(void* dst, const void* src, u32 size); /* copies bytes */
 void fn_800817EC(BufCursor* c, u32 n);                 /* advances a cursor */
 void fn_8008190C(BufCursor* dst, BufCursor* src, u32 n); /* copies between cursors */
 
+
+/* An address (0x14 bytes: its family, 4 or 6, then the address). */
+typedef struct AveAddr {
+    /* 0x00 */ u32 mFamily;
+    /* 0x04 */ u8 mAddr[0x10];
+} AveAddr;
+
+/* A piece of the caller's data. */
+typedef struct UserPiece {
+    /* 0x0 */ s16 mLen;
+    /* 0x4 */ u32 mAddr;
+} UserPiece;
+
+typedef struct RecvInfo {
+    /* 0x00 */ s16 mHandle;
+    /* 0x02 */ s16 mLen;
+    /* 0x04 */ u32 m4; /* the buffer the callback gives */
+    /* 0x08 */ s32 m8;
+    /* 0x0C */ s32 mC;
+} RecvInfo;
+
+typedef s16 (*RecvCallback)(s32 query, RecvInfo* info);
+
+/* What a UDP receive callback is given. */
+typedef struct UdpRecvInfo {
+    /* 0x00 */ s16 mHandle;
+    /* 0x02 */ s16 mLen;
+    /* 0x04 */ s32 m4;
+    /* 0x08 */ AveAddr mFrom;
+    /* 0x1C */ AveAddr mTo;
+    /* 0x30 */ s16 mPort;
+} UdpRecvInfo;
+
 #endif
