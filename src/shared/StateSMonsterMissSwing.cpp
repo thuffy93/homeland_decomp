@@ -10,20 +10,36 @@ StateSMonsterMissSwing::StateSMonsterMissSwing(SCreature* owner, u16 target) {
     mKey.mKind = 6;
 }
 
-void StateSMonsterMissSwing::Act(SCreature* owner) {
-    SCreature* target = (SCreature*)owner->mZone->FindObject(mTarget);
+// Turns the owner toward a creature (unless its facing is locked).
+static inline void FaceToward(SCreature* owner, SCreature* target) {
     if (target) {
         Vec2* to = &target->mPos;
-        if (target && owner->mPos != *to) {
+        if (owner->mPos != *to) {
             f32 angle;
             fn_800087E0(&angle, &owner->mPos, to);
             if (!(owner->mFlags23 & 0x10)) {
                 owner->mFacing = angle;
             }
         }
+    }
+}
+
+void StateSMonsterMissSwing::Act(SCreature* owner) {
+    SCreature* target = (SCreature*)owner->mZone->FindObject(mTarget);
+    if (target) {
+        FaceToward(owner, target);
         owner->mZone->Touch();
-        u16 id = owner->mId;
-        u16 targetId = mTarget;
+#ifdef MODULE_SERVER
+        u16 targetId;
+        u16 id;
+        id = owner->mId;
+        targetId = mTarget;
+#else
+        u16 id;
+        u16 targetId;
+        targetId = mTarget;
+        id = owner->mId;
+#endif
         if (BeginHostMsg(0x26A)) {
             HostWriteU16(id);
             HostWriteU16(targetId);
