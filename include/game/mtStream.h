@@ -271,47 +271,69 @@ public:
     /* 0x2C */ u32 mRecvSeq;
 };
 
-class NetMessage;
+#include "game/NetMessage.h"
 
-// A session's incoming ring buffer, handed out a message at a time.
+// A session's incoming ring buffer of {u16 length, data} messages, handed
+// out one at a time (one that wraps is copied out to mScratch).
 class mpsReceiveBuffer : public mtObject_static {
 public:
     mpsReceiveBuffer();
     virtual ~mpsReceiveBuffer();
-    void Release();
+    u8 Release();
     NetMessage* Receive();
     void Reset();
-    u8 Create(u32 size, u16 port);
-    static void Reserve(u32 size, u16 port);
+    u8 Create(u32 size, u16 maxMessage);
+    static void Reserve(u32 size, u16 maxMessage);
 
     /* 0x04 */ u32 mSize;
     /* 0x08 */ u8* mData;
-    /* 0x0C */ u8 unkC[0xC];
+    /* 0x0C */ u16 mMaxMessage;
+    /* 0x10 */ u8* mScratch;
+    /* 0x14 */ u8 mWrapped;
+    /* 0x15 */ u8 mLengthBytes[2]; // (a length split by the wrap)
     /* 0x18 */ u32 mHead;
     /* 0x1C */ u32 mTail;
-    /* 0x20 */ u8 unk20[8];
-    /* 0x28 */ u8 mClosed; // (a bad message: the session closes)
-    /* 0x29 */ u8 unk29[0xF];
+    /* 0x20 */ u32 mMessageStart;
+    /* 0x24 */ u16 mMessageLength;
+    /* 0x26 */ u8 mHaveLength;
+    /* 0x27 */ u8 mHolding;
+    /* 0x28 */ u8 mClosed; // (a bad length: the session closes)
+    /* 0x2C */ NetMessage mMessage;
 };
 
-// A session's outgoing ring buffer.
+// A session's outgoing ring buffer: a message is written in place (or in
+// mScratch when it would wrap) and committed with its length.
 class mpsSendBuffer : public mtObject_static {
 public:
+    typedef u8 (*WaitCallback)(NetMessage* msg, void* ctx, int tries);
+
     mpsSendBuffer();
     virtual ~mpsSendBuffer();
     u8 Send();
-    NetMessage* Begin(u16 port);
+    NetMessage* Begin(u16 size);
     void SetCallback(void* cb, void* ctx);
     void Reset(int mode);
-    u8 Create(u32 size, u16 port);
-    static void Reserve(u32 size, u16 port);
+    u8 Create(u32 size, u16 maxMessage);
+    static void Reserve(u32 size, u16 maxMessage);
+
+    u32 Room() {
+        if (mSent <= mEnd) {
+            return mSize - (mEnd - mSent) - 1;
+        }
+        return mSent - mEnd - 1;
+    }
 
     /* 0x04 */ u32 mSize;
     /* 0x08 */ u8* mData;
-    /* 0x0C */ u8 unkC[0xC];
+    /* 0x0C */ u16 mMaxMessage; // (with its length)
+    /* 0x10 */ u8* mScratch;
+    /* 0x14 */ u8 mInScratch;
     /* 0x18 */ u32 mSent;
     /* 0x1C */ u32 mEnd;
-    /* 0x20 */ u8 unk20[0x18];
+    /* 0x20 */ u8 mBuilding;
+    /* 0x24 */ NetMessage mMessage;
+    /* 0x30 */ WaitCallback mCallback; // (asked while the buffer is full)
+    /* 0x34 */ void* mCallbackContext;
 };
 
 // The throughput history (one slot per second).
