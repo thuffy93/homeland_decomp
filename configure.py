@@ -2214,7 +2214,7 @@ config.libs += [
             Object(NonMatching, "client/unk_09E530.cpp"),
             Object(NonMatching, "client/unk_09ECDC.cpp", source="shared/unk_09ECDC.cpp"),
             Object(NonMatching, "client/mpsClientCipherManager.cpp", cflags=[*_cflags_rel_nopch, "-DMODULE_CLIENT"]),  # (the network library: no game prefix)
-            Object(NonMatching, "client/mtStreamOutputBuffer.cpp"),
+            Object(NonMatching, "client/mtStreamOutputBuffer.cpp", source="shared/mtStreamOutputBuffer.cpp", cflags=[*_cflags_rel_nopch, "-DMODULE_CLIENT"]),
         ],
     ),
     Rel(
@@ -2671,7 +2671,7 @@ config.libs += [
             Object(NonMatching, "server/unk_0E7110.cpp"),
             Object(NonMatching, "server/MenuGodTechChaseStrategy.cpp", source="shared/MenuGodTechChaseStrategy.cpp"),
             Object(NonMatching, "server/mpsGameObject.cpp"),
-            Object(NonMatching, "server/mtStreamOutputBuffer.cpp"),
+            Object(NonMatching, "server/mtStreamOutputBuffer.cpp", source="shared/mtStreamOutputBuffer.cpp", cflags=[*_cflags_rel_nopch, "-DMODULE_SERVER"]),
         ],
     ),
 ]

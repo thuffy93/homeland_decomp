@@ -6,6 +6,7 @@
 // NONMATCHING: draft.
 #include "types.h"
 #include "game/NetMessage.h"
+#include "game/mtStream.h"
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
@@ -290,12 +291,6 @@ void fn_3_A4A78(u16 size);
 void fn_3_A6C20(u16 sessionKey, u16 clientKey, u16 block);
 }
 
-class mtObject_static {
-public:
-    static void* operator new(u32 size) { return fn_3_A1C04(size); }
-    static void operator delete(void* p) { fn_3_A1BD8(p); }
-    virtual ~mtObject_static() {}
-};
 
 // A cipher session: wraps a session, encrypting what it sends and decrypting
 // what it receives (message 0x30), with a key exchange (0x34-0x36) and
@@ -1382,58 +1377,34 @@ extern "C" void fn_3_A1B8C(s16 port) {
 
 // ---- the library heap ------------------------------------------------------
 
-// The library's heap (a fixed block) and the dynamic one
-// (mtStreamOutputBuffer.cpp).
-class mtStaticMemoryManager {
-public:
-    mtStaticMemoryManager();
-    virtual ~mtStaticMemoryManager();
-    /* 0x04 */ u8 unk4[0x14];
-};
-class mtDynamicMemoryManager {
-public:
-    mtDynamicMemoryManager();
-    virtual ~mtDynamicMemoryManager();
-    /* 0x04 */ u8 unk4;
-};
-
 static mtStaticMemoryManager sStaticHeap;
 static mtDynamicMemoryManager sDynamicHeap;
 
-extern "C" {
-void fn_3_A1DC8(void* heap, void* p);
-void* fn_3_A1DCC(void* heap, u32 size);
-void fn_3_A1E3C(void* heap);
-u32 fn_3_A1E58(void* heap, void* mem, u32 size);
-u32 fn_3_A1EAC(void* heap);
-void fn_3_A1EB4(void* heap, u32 size);
-void fn_3_A1EF8(void* heap, u32 size);
-}
 
 extern "C" void fn_3_A1BD8(void* p) {
-    fn_3_A1DC8(&sStaticHeap, p);
+    sStaticHeap.Free(p);
 }
 
 extern "C" void* fn_3_A1C04(u32 size) {
-    return fn_3_A1DCC(&sStaticHeap, size);
+    return sStaticHeap.Alloc(size);
 }
 
 extern "C" void fn_3_A1C30() {
-    fn_3_A1E3C(&sStaticHeap);
+    sStaticHeap.Release();
 }
 
 extern "C" u32 fn_3_A1C58(void* mem, u32 size) {
-    return fn_3_A1E58(&sStaticHeap, mem, size);
+    return (u32)sStaticHeap.Init(mem, size);
 }
 
 extern "C" u32 fn_3_A1C8C() {
-    return fn_3_A1EAC(&sStaticHeap);
+    return sStaticHeap.GetSize();
 }
 
 extern "C" void fn_3_A1CB4(u32 size) {
-    fn_3_A1EB4(&sStaticHeap, size);
+    sStaticHeap.Unreserve(size);
 }
 
 extern "C" void fn_3_A1CE0(u32 size) {
-    fn_3_A1EF8(&sStaticHeap, size);
+    sStaticHeap.Reserve(size);
 }
