@@ -504,6 +504,11 @@ struct TFHList {
             }
             return mNode->mItem;
         }
+        void Next() {
+            if (mNode != 0) {
+                mNode = mNode->mNext;
+            }
+        }
         TFHList* mList;
         Node* mNode;
     };
@@ -554,6 +559,43 @@ struct TFHList {
             }
         }
     }
+    u32 Count() {
+        u32 n = 0;
+        for (Node* c = mHead; c != 0; c = c->mNext) {
+            n++;
+        }
+        return n;
+    }
+    // The first node holding item (or none).
+    It Find(T item) {
+        It it = Begin();
+        while (it.mNode != 0) {
+            if (*it == item) {
+                It r(it.mList, it.mNode);
+                return r;
+            }
+            it.Next();
+        }
+        It r(0, 0);
+        return r;
+    }
+    // Unlinks it's node (false when it is none or not in this list).
+    bool Remove(It it) {
+        if (it.mList == 0) {
+            return false;
+        }
+        for (Node* p = (Node*)this; p->mNext != 0; p = p->mNext) {
+            if (p->mNext == it.mNode) {
+                p->mNext = it.mNode->mNext;
+                if (it.mNode != 0) {
+                    it.mNode->mUsed = 0;
+                    it.mNode->mNext = 0;
+                }
+                return true;
+            }
+        }
+        return false;
+    }
     void Clear() {
         mHead = 0;
         memset(mNodes, 0, sizeof(mNodes));
@@ -602,6 +644,16 @@ extern TFHNodeList lbl_8046934C;  // the nodes queued again
 
 extern "C" {
 // --- hand prototypes ---
+void fn_800390B0();
+void fn_80037E6C();
+Vec* fn_80039B68(Vec* p);
+extern const Vec lbl_800F4E40;     // (0, 0, 0)
+struct TFHRenderMode { u32 mTvMode; u16 mFbWidth; u16 mEfbHeight; u16 mXfbHeight; u16 mViXOrigin; u16 mViYOrigin; }; // GXRenderModeObj's head
+extern TFHRenderMode lbl_801ACACC; // the render mode
+#define FIFO_F32 (*(volatile f32*)0xCC008000) // the GX write-gather pipe
+void fn_800398FC();
+void fn_80037C14(TFHSubstNode* node, int where);
+void fn_80037900(TFHSubstNode* node, int where);
 void fn_80039820(s8 on);
 extern s8 lbl_804D8248; // the fog is on
 extern GXColor lbl_804D8244; // the fog colour
@@ -751,7 +803,6 @@ extern s32 __vt__9SerLoader;
 extern s32 __vt__9TFHModule;
 extern s32 gTFHMaterial;
 extern int gTFHProjection;
-extern s32 lbl_801ACACC;
 extern s32 lbl_804D81D8;
 extern s32 lbl_804D81E0;
 extern s32 lbl_804D81E4;
@@ -768,14 +819,16 @@ extern f32 lbl_804D8240;
 extern f32 lbl_804D824C;
 extern s32 lbl_804DA778;
 extern s32 lbl_804DA77C;
-extern s32 lbl_801703DC;
+extern Vec lbl_801703DC; // the shadow light's position
+extern Vec lbl_801703AC[3]; // the shadow camera: eye, up, target
 extern s32 lbl_80170400;
 extern s32 lbl_80171470;
 extern s32 lbl_801714F0;
-extern s32 lbl_80460BF8;
+extern u8 lbl_80460BF8[]; // this unit's .bss (zero Vecs at 0xC, 0x18, 0x24)
+#define TFH_ZERO_VEC(off) (*(Vec*)(lbl_80460BF8 + (off)))
 extern s32 lbl_80469340;
-extern s32 lbl_8048668C;
-extern s32 lbl_804866D8;
+extern u32 lbl_8048668C[3]; // the work buffers' counts
+extern GXLightObj lbl_804866D8[8]; // the lights' GX objects
 extern f32 gTFHProjMtx[0x10];
 extern f32 gTFHEnvTexMtx[0xC];
 extern Point3d lbl_80486978;
@@ -784,10 +837,9 @@ extern Point3d lbl_80486990;
 extern Point3d lbl_8048699C;
 extern GXTexObj gTFHEnvTexObj;
 extern GXTexObj lbl_804869C8;
-extern s32 lbl_804D6238;
-extern s32 lbl_804D623C;
+extern GXColor lbl_804D6238; // the shadow texture's clear colour
+extern GXColor lbl_804D623C; // the shadow colour
 extern f32 lbl_800F4DE0[0x18];
-extern s32 lbl_800F4E40;
 extern s32 lbl_804D9B68;
 s32 Apply__24TFHSubstNodeObjectCameraFv(void *);
 s32 CalcSize__9TFHModuleFPUlP10DataStream(s32 *, s32 *);
@@ -814,18 +866,14 @@ u8 fn_80018224(void *, s32);
 s32 fn_8002FF78();
 s32 fn_800300A0();
 void fn_8003AA7C(u32* size, TFHModule* module);
-s32 qsort(s32, s32, s32, u32 (*)(void **, void **));
-f64 tan(void *, void *, f32, f32, f32);
-void fn_80037900(void *arg0, s32 arg1);
-void fn_80037C14(s32 arg0, s32 arg1);
-void fn_80037E6C(void);
+void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*));
+double tan(double x);
+double fabs(double x);
+void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 s32 LoadSpecular__23TFHSubstNodeObjectLightFP21TFHSubstNodeTransformfUlPC3Vec(void);
 void fn_800389A0(s32 arg0, s8 arg1, u8 arg2);
-void fn_800390B0(void);
 void fn_800397FC(int arg0);
 void fn_800398CC(f32 farg0);
-void fn_800398FC(void);
-Point3d *fn_80039B68(Point3d *arg0);
 // Sets the renderer up: the module table, the lists, the work buffers, the
 // view matrix, the colours and the two textures.
 void fn_80036870() {
@@ -1120,34 +1168,8 @@ int fn_800373BC(TFHAnimGroup* g) {
 // Stops an animation group (whether it was running).
 // Stops an animation group (whether it was running).
 u8 fn_80037494(TFHAnimGroup* g) {
-    TFHAnimList::It it;
-    TFHAnimList::Node* n;
-    for (n = lbl_80464CDC.mHead; n != 0; n = n->mNext) {
-        if (*TFHAnimList::It(&lbl_80464CDC, n) == g) {
-            it = TFHAnimList::It(&lbl_80464CDC, n);
-            goto found;
-        }
-    }
-    it = TFHAnimList::It(0, 0);
-found:
-    u8 ok;
-    TFHAnimList::It e = it;
-    if (e.mList == 0) {
-        ok = 0;
-    } else {
-        ok = 0;
-        for (TFHAnimList::Node* p = (TFHAnimList::Node*)&lbl_80464CDC; p->mNext != 0; p = p->mNext) {
-            if (p->mNext == e.mNode) {
-                p->mNext = e.mNode->mNext;
-                if (e.mNode != 0) {
-                    e.mNode->mUsed = 0;
-                    e.mNode->mNext = 0;
-                }
-                ok = 1;
-                break;
-            }
-        }
-    }
+    TFHAnimList::It it = lbl_80464CDC.Find(g);
+    u8 ok = lbl_80464CDC.Remove(it);
     if (ok) {
         fn_800324D0(g);
     }
@@ -1211,14 +1233,8 @@ void fn_800376C0() {
         fn_80037B40();
         it2.Next();
     }
-    while (true) {
-        u32 n = 0;
-        for (TFHNodeList::Node* c = lbl_8046934C.mHead; c != 0; c = c->mNext) {
-            n++;
-        }
-        if (n == 0) {
-            break;
-        }
+    u32 n;
+    while ((n = lbl_8046934C.Count()) != 0) {
         for (u32 i = 0; i < n; i++) {
             TFHNodeList::It b = lbl_8046934C.Begin();
             lbl_80467BCC.PushBack(*b);
@@ -1227,115 +1243,24 @@ void fn_800376C0() {
         fn_80037B40();
     }
 }
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_80037900(void *arg0, s32 arg1) {
-    s32 *sp24;
-    s32 *sp20;
-    s32 *sp1C;
-    s32 *sp18;
-    ?32 sp14;
-    s32 *sp10;
-    ?32 spC;
-    s32 *sp8;
-    s32 **var_r7;
-    s32 *temp_r0;
-    s32 *temp_r4;
-    s32 *var_r5;
-    s32 *var_r5_2;
-    s32 *var_r6;
-    s32 *var_r6_2;
-    s32 var_ctr;
-    s32 var_ctr_2;
-
-    if (!(arg0->unk4 & 2)) {
-        var_r7 = NULL;
-        switch (arg1) {                             /* irregular */
+// Queues a node to update (0: first, 1: last), unless it is hidden.
+void fn_80037900(TFHSubstNode* node, int where) {
+    if (!(((u8*)node)[4] & 2)) {
+        TFHNodeList* r = 0;
+        switch (where) {
         case 0:
-            var_r5 = lbl_80467BCC;
-            sp18 = lbl_80467BCC;
-            sp1C = *lbl_80467BCC;
-            sp20 = lbl_80467BCC;
-            sp24 = *lbl_80467BCC;
-loop_6:
-            temp_r4 = *var_r5;
-            if (temp_r4 == (s32 *) *lbl_80467BCC) {
-                var_r6 = &lbl_80467BCC[1];
-                var_ctr = 0x1F4;
-loop_8:
-                if ((s8) var_r6->unk4 == 0) {
-
-                } else {
-                    var_r6 += 0xC;
-                    var_ctr -= 1;
-                    if (var_ctr == 0) {
-                        var_r6 = NULL;
-                    } else {
-                        goto loop_8;
-                    }
-                }
-                if (var_r6 == NULL) {
-                    var_r7 = NULL;
-                } else {
-                    var_r6->unk4 = 1;
-                    var_r7 = lbl_80467BCC;
-                    var_r6[2] = arg0;
-                    var_r6->unk0 = *var_r5;
-                    *var_r5 = var_r6;
-                }
-            } else if (temp_r4 == NULL) {
-                var_r7 = NULL;
-            } else {
-                var_r5 = temp_r4;
-                goto loop_6;
-            }
+            r = lbl_80467BCC.Insert(lbl_80467BCC.Begin(), node);
             break;
         case 1:
-            spC = 0;
-            var_r5_2 = lbl_80467BCC;
-            sp8 = lbl_80467BCC;
-            sp10 = lbl_80467BCC;
-            sp14 = 0;
-loop_20:
-            temp_r0 = *var_r5_2;
-            if (temp_r0 == NULL) {
-                var_r6_2 = &lbl_80467BCC[1];
-                var_ctr_2 = 0x1F4;
-loop_22:
-                if ((s8) var_r6_2->unk4 == 0) {
-
-                } else {
-                    var_r6_2 += 0xC;
-                    var_ctr_2 -= 1;
-                    if (var_ctr_2 == 0) {
-                        var_r6_2 = NULL;
-                    } else {
-                        goto loop_22;
-                    }
-                }
-                if (var_r6_2 == NULL) {
-                    var_r7 = NULL;
-                } else {
-                    var_r6_2->unk4 = 1;
-                    var_r7 = lbl_80467BCC;
-                    var_r6_2[2] = arg0;
-                    var_r6_2->unk0 = *var_r5_2;
-                    *var_r5_2 = var_r6_2;
-                }
-            } else if (temp_r0 == NULL) {
-                var_r7 = NULL;
-            } else {
-                var_r5_2 = temp_r0;
-                goto loop_20;
-            }
+            r = lbl_80467BCC.Insert(lbl_80467BCC.End(), node);
             break;
         }
-        if (var_r7 == NULL) {
-loop_33:
-            goto loop_33;
+        if (r == 0) {
+            while (true) {
+            }
         }
     }
 }
-#endif
 // Queues a node to submit again (false when the queue is full).
 // Queues a node to submit again (false when the queue is full).
 bool fn_80037A88(TFHSubstNode* node) {
@@ -1350,113 +1275,22 @@ void fn_80037B40() {
         (*b)->Update();
     }
 }
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_80037C14(s32 arg0, s32 arg1) {
-    s32 *sp24;
-    s32 *sp20;
-    s32 *sp1C;
-    s32 *sp18;
-    ?32 sp14;
-    s32 *sp10;
-    ?32 spC;
-    s32 *sp8;
-    s32 **var_r7;
-    s32 *temp_r0;
-    s32 *temp_r4;
-    s32 *var_r5;
-    s32 *var_r5_2;
-    s32 *var_r6;
-    s32 *var_r6_2;
-    s32 var_ctr;
-    s32 var_ctr_2;
-
-    var_r7 = NULL;
-    switch (arg1) {                                 /* irregular */
+// Queues a node to update (0: first, 1: last).
+void fn_80037C14(TFHSubstNode* node, int where) {
+    TFHNodeList* r = 0;
+    switch (where) {
     case 0:
-        var_r5 = lbl_80467BCC;
-        sp18 = lbl_80467BCC;
-        sp1C = *lbl_80467BCC;
-        sp20 = lbl_80467BCC;
-        sp24 = *lbl_80467BCC;
-loop_5:
-        temp_r4 = *var_r5;
-        if (temp_r4 == (s32 *) *lbl_80467BCC) {
-            var_r6 = &lbl_80467BCC[1];
-            var_ctr = 0x1F4;
-loop_7:
-            if ((s8) var_r6->unk4 == 0) {
-
-            } else {
-                var_r6 += 0xC;
-                var_ctr -= 1;
-                if (var_ctr == 0) {
-                    var_r6 = NULL;
-                } else {
-                    goto loop_7;
-                }
-            }
-            if (var_r6 == NULL) {
-                var_r7 = NULL;
-            } else {
-                var_r6->unk4 = 1;
-                var_r7 = lbl_80467BCC;
-                var_r6[2] = arg0;
-                var_r6->unk0 = *var_r5;
-                *var_r5 = var_r6;
-            }
-        } else if (temp_r4 == NULL) {
-            var_r7 = NULL;
-        } else {
-            var_r5 = temp_r4;
-            goto loop_5;
-        }
+        r = lbl_80467BCC.Insert(lbl_80467BCC.Begin(), node);
         break;
     case 1:
-        spC = 0;
-        var_r5_2 = lbl_80467BCC;
-        sp8 = lbl_80467BCC;
-        sp10 = lbl_80467BCC;
-        sp14 = 0;
-loop_19:
-        temp_r0 = *var_r5_2;
-        if (temp_r0 == NULL) {
-            var_r6_2 = &lbl_80467BCC[1];
-            var_ctr_2 = 0x1F4;
-loop_21:
-            if ((s8) var_r6_2->unk4 == 0) {
-
-            } else {
-                var_r6_2 += 0xC;
-                var_ctr_2 -= 1;
-                if (var_ctr_2 == 0) {
-                    var_r6_2 = NULL;
-                } else {
-                    goto loop_21;
-                }
-            }
-            if (var_r6_2 == NULL) {
-                var_r7 = NULL;
-            } else {
-                var_r6_2->unk4 = 1;
-                var_r7 = lbl_80467BCC;
-                var_r6_2[2] = arg0;
-                var_r6_2->unk0 = *var_r5_2;
-                *var_r5_2 = var_r6_2;
-            }
-        } else if (temp_r0 == NULL) {
-            var_r7 = NULL;
-        } else {
-            var_r5_2 = temp_r0;
-            goto loop_19;
-        }
+        r = lbl_80467BCC.Insert(lbl_80467BCC.End(), node);
         break;
     }
-    if (var_r7 == NULL) {
-loop_32:
-        goto loop_32;
+    if (r == 0) {
+        while (true) {
+        }
     }
 }
-#endif
 // Calls a method on each queued node, emptying the queue.
 // Calls a method on each queued node, emptying the queue.
 void fn_80037D90(void (TFHSubstNode::*f)()) {
@@ -1466,153 +1300,103 @@ void fn_80037D90(void (TFHSubstNode::*f)()) {
         ((*b)->*f)();
     }
 }
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_80037E6C(void) {
-    f32 spB0;
-    f32 spAC;
-    f32 spA8;
-    f32 spA4;
-    f32 spA0;
-    f32 sp9C;
-    f32 sp98;
-    f32 sp94;
-    f32 sp90;
-    Point3d sp84;
-    Point3d sp78;
-    f32 sp74;
-    f32 sp70;
-    f32 sp6C;
-    f32 sp68;
-    f32 sp64;
-    f32 sp60;
-    f32 sp5C;
-    f32 sp58;
-    f32 sp54;
-    Point3d sp48;
-    Point3d sp3C;
-    Point3d sp30;
-    Point3d sp24;
-    Point3d sp18;
-    Point3d spC;
-    s32 sp8;
-    f32 (*temp_r3_2)[4];
-    f32 temp_f1;
-    f32 temp_f29;
-    f32 temp_f2;
-    f32 temp_f30;
-    f32 temp_f30_2;
-    f32 temp_f30_3;
-    f32 temp_f31;
-    f32 temp_f3;
-    s32 var_ctr;
-    s32 var_r27_2;
-    s32 var_r27_3;
-    s32 var_r27_4;
-    s32 var_r28_2;
-    s32 var_r28_3;
-    s32 var_r3;
-    struct _struct_lbl_8046AAC0_0x10 *var_r29;
-    u32 temp_r5;
-    u32 var_r25;
-    u32 var_r28;
-    u32 var_r30;
-    u32 var_r30_2;
-    u32 var_r31;
-    u8 var_r27;
-    void **temp_r3_3;
-    void *temp_r24;
-    void *temp_r3;
-    void *temp_r5_2;
-
-    if ((void *) gTFHCamera != NULL) {
-        gTFHMaterial = 0;
-        var_r3 = 0;
-        var_ctr = 3;
-        do {
-            *(&lbl_8048668C + var_r3) = 0;
-            var_r3 += 4;
-            var_ctr -= 1;
-        } while (var_ctr != 0);
-        GXLoadTexMtxImm((f32 (*)[4]) lbl_800F4DE0, 0x39U, GX_MTX3x4);
-        Apply__24TFHSubstNodeObjectCameraFv(gTFHCamera);
-        temp_f3 = (f32) lbl_801ACACC.unk4;
-        temp_r3 = gTFHCamera->unkC;
-        temp_f2 = (f32) lbl_801ACACC.unk6;
-        temp_f30 = temp_r3->unkC;
-        temp_f30_2 = -temp_f30;
-        temp_f29 = gTFHCamera->unkC->unkC * (f32) tan(temp_r3, gTFHCamera, gTFHCamera->unk1C * 0.5f, temp_f2, temp_f3);
-        spA0 = 0.0f;
-        spA4 = 0.0f;
-        temp_f31 = temp_f29 * (temp_f3 / temp_f2);
-        spB0 = temp_f30_2;
-        temp_f1 = -temp_f31;
-        spAC = temp_f29;
-        spA8 = temp_f1;
-        sp9C = temp_f1 - temp_f31;
-        PSVECCrossProduct((Point3d *) &spA8, (Point3d *) &sp9C, &lbl_80486978);
-        spA8 = temp_f31;
-        spAC = temp_f29;
-        spB0 = temp_f30_2;
-        sp9C = 0.0f;
-        spA0 = 2.0f * temp_f29;
-        spA4 = 0.0f;
-        PSVECCrossProduct((Point3d *) &spA8, (Point3d *) &sp9C, &lbl_80486990);
-        lbl_80486984.x = lbl_80486978.x;
-        var_r29 = lbl_8046AAC0;
-        var_r28 = 0U;
-        lbl_80486984.y = -lbl_80486978.y;
-        lbl_80486984.z = lbl_80486978.z;
-        lbl_8048699C.x = -lbl_80486990.x;
-        lbl_8048699C.y = lbl_80486990.y;
-        lbl_8048699C.z = lbl_80486990.z;
-loop_26:
-        if (var_r28 < (u32) lbl_804D81FC) {
-            temp_r3_2 = CalcViewMatrices__21TFHSubstNodeTransformFv(var_r29->unk4);
-            var_r27 = 1;
-            PSMTXTranspose(temp_r3_2, (f32 (*)[4]) &spB4[0]);
-            temp_f30_3 = var_r29->unk8->unkC->unk50;
-            sp90 = lbl_800F4DE0[0xC];
-            sp94 = lbl_800F4DE0[0xD];
-            sp98 = lbl_800F4DE0[0xE];
-            sp6C = lbl_800F4DE0[0xF];
-            sp70 = lbl_800F4DE0[0x10];
-            sp74 = lbl_800F4DE0[0x11];
-            PSMTXMultVecSR((f32 (*)[4]) &spB4[0], (Point3d *) &sp6C, (Point3d *) &sp6C);
-            sp60 = lbl_800F4DE0[0x12];
-            sp64 = lbl_800F4DE0[0x13];
-            sp68 = lbl_800F4DE0[0x14];
-            sp68 = -gTFHCamera->unkC->unkC;
-            PSMTXMultVec(temp_r3_2 + 0x30, (Point3d *) &sp60, (Point3d *) &sp60);
-            if (PSVECMag((Point3d *) &sp6C) != 0.0f) {
-                PSVECNormalize((Point3d *) &sp6C, &sp48);
-                if (((sp48.z * (sp98 - sp68)) + (((bitwise f32) sp48 * (sp90 - sp60)) + (sp48.y * (sp94 - sp64)))) < temp_f30_3) {
-                    sp54 = lbl_800F4DE0[0x15];
-                    sp58 = lbl_800F4DE0[0x16];
-                    sp5C = lbl_800F4DE0[0x17];
-                    sp5C = -gTFHCamera->unkC->unk10;
-                    PSMTXMultVec(temp_r3_2 + 0x30, (Point3d *) &sp54, (Point3d *) &sp54);
-                    PSVECNormalize((Point3d *) &sp6C, &sp3C);
-                    if (((sp3C.z * (sp98 - sp5C)) + (((bitwise f32) sp3C * (sp90 - sp54)) + (sp3C.y * (sp94 - sp58)))) > -temp_f30_3) {
-                        if ((int) gTFHProjection != GX_ORTHOGRAPHIC) {
-                            PSMTXMultVec(temp_r3_2 + 0x30, (Point3d *) &sp90, &sp78);
-                            PSMTXMultVecSR((f32 (*)[4]) &spB4[0], &lbl_80486990, &sp84);
-                            if (PSVECMag(&sp84) != 0.0f) {
-                                PSVECNormalize(&sp84, &sp30);
-                                if (((sp30.z * (sp98 - sp78.z)) + (((bitwise f32) sp30 * (sp90 - (bitwise f32) sp78)) + (sp30.y * (sp94 - sp78.y)))) < temp_f30_3) {
-                                    PSMTXMultVecSR((f32 (*)[4]) &spB4[0], &lbl_8048699C, &sp84);
-                                    if (PSVECMag(&sp84) != 0.0f) {
-                                        PSVECNormalize(&sp84, &sp24);
-                                        if (((sp24.z * (sp98 - sp78.z)) + (((bitwise f32) sp24 * (sp90 - (bitwise f32) sp78)) + (sp24.y * (sp94 - sp78.y)))) < temp_f30_3) {
-                                            PSMTXMultVecSR((f32 (*)[4]) &spB4[0], &lbl_80486978, &sp84);
-                                            if (PSVECMag(&sp84) != 0.0f) {
-                                                PSVECNormalize(&sp84, &sp18);
-                                                if (((sp18.z * (sp98 - sp78.z)) + (((bitwise f32) sp18 * (sp90 - (bitwise f32) sp78)) + (sp18.y * (sp94 - sp78.y)))) < temp_f30_3) {
-                                                    PSMTXMultVecSR((f32 (*)[4]) &spB4[0], &lbl_80486984, &sp84);
-                                                    if (PSVECMag(&sp84) != 0.0f) {
-                                                        PSVECNormalize(&sp84, &spC);
-                                                        if (((spC.z * (sp98 - sp78.z)) + (((bitwise f32) spC * (sp90 - (bitwise f32) sp78)) + (spC.y * (sp94 - sp78.y)))) < temp_f30_3) {
-                                                            var_r27 = 0;
-                                                        }
+// The distance of b from the plane through a with normal n (as a - b).
+static inline f32 TFHPlaneDist(const Vec& n, const Vec& a, const Vec& b) {
+    return n.x * (a.x - b.x) + n.y * (a.y - b.y) + n.z * (a.z - b.z);
+}
+// Draws the frame: applies the camera, builds the view frustum's side
+// planes, culls the submitted polygons against the frustum (sphere of the
+// polygon's radius around its origin), sorts each pass's survivors, loads
+// the submitted lights and draws the three passes, then the fade.
+void fn_80037E6C() {
+    if (gTFHCamera == 0) {
+        return;
+    }
+    TFHSubstNodeObjectCamera* cam;
+    gTFHMaterial = 0;
+    for (u32 i = 0; i < 3; i++) {
+        lbl_8048668C[i] = 0;
+    }
+    GXLoadTexMtxImm((const f32(*)[4])lbl_800F4DE0, 0x39, GX_MTX3x4);
+    ((TFHSubstNodeObjectCamera*)gTFHCamera)->Apply();
+    cam = (TFHSubstNodeObjectCamera*)gTFHCamera;
+    f32 aspect = (f32)lbl_801ACACC.mFbWidth / (f32)lbl_801ACACC.mEfbHeight;
+    f32 nearZ = -cam->mNode->mNear;
+    f32 halfH = ((TFHSubstNodeObjectCamera*)gTFHCamera)->mNode->mNear * (f32)tan(cam->mFov * 0.5f);
+    f32 halfW = halfH * aspect;
+    Vec a;
+    Vec b;
+    b.y = 0.0f;
+    b.z = 0.0f;
+    a.z = nearZ;
+    a.y = halfH;
+    a.x = -halfW;
+    b.x = -halfW - halfW;
+    PSVECCrossProduct(&a, &b, &lbl_80486978);
+    a.x = halfW;
+    a.y = halfH;
+    a.z = nearZ;
+    b.x = 0.0f;
+    b.y = halfH + halfH;
+    b.z = 0.0f;
+    PSVECCrossProduct(&a, &b, &lbl_80486990);
+    lbl_80486984.x = lbl_80486978.x;
+    lbl_80486984.y = -lbl_80486978.y;
+    lbl_80486984.z = lbl_80486978.z;
+    lbl_8048699C.x = -lbl_80486990.x;
+    lbl_8048699C.y = lbl_80486990.y;
+    lbl_8048699C.z = lbl_80486990.z;
+    TFHPolyEntry* e = lbl_8046AAC0;
+    for (u32 i = 0; i < lbl_804D81FC; i++, e++) {
+        MtxPtr m = e->mTransform->CalcViewMatrices();
+        u8 culled = 1;
+        Mtx t;
+        PSMTXTranspose(m, t);
+        f32 r = *(f32*)((u8*)e->mPolygon->mNode + 0x50);
+        Vec c = {0.0f, 0.0f, 0.0f};
+        Vec axis = {0.0f, 0.0f, 1.0f};
+        PSMTXMultVecSR(t, &axis, &axis);
+        Vec np = {0.0f, 0.0f, 0.0f};
+        np.z = -((TFHSubstNodeObjectCamera*)gTFHCamera)->mNode->mNear;
+        MtxPtr inv = (MtxPtr)((u8*)m + 0x30);
+        PSMTXMultVec(inv, &np, &np);
+        if (PSVECMag(&axis) != 0.0f) {
+            Vec n;
+            PSVECNormalize(&axis, &n);
+            if (TFHPlaneDist(n, c, np) < r) {
+                Vec fp = {0.0f, 0.0f, 0.0f};
+                fp.z = -((TFHSubstNodeObjectCamera*)gTFHCamera)->mNode->mFar;
+                PSMTXMultVec(inv, &fp, &fp);
+                Vec n2;
+                PSVECNormalize(&axis, &n2);
+                if (TFHPlaneDist(n2, c, fp) > -r) {
+                    if (gTFHProjection == 1) {
+                        culled = 0;
+                    } else {
+                        Vec cv;
+                        Vec pn;
+                        PSMTXMultVec(inv, &c, &cv);
+                        PSMTXMultVecSR(t, &lbl_80486990, &pn);
+                        if (PSVECMag(&pn) != 0.0f) {
+                            Vec n3;
+                            PSVECNormalize(&pn, &n3);
+                            if (TFHPlaneDist(n3, c, cv) < r) {
+                                PSMTXMultVecSR(t, &lbl_8048699C, &pn);
+                                if (PSVECMag(&pn) != 0.0f) {
+                                    Vec n4;
+                                    PSVECNormalize(&pn, &n4);
+                                    if (TFHPlaneDist(n4, c, cv) < r) {
+                                        PSMTXMultVecSR(t, &lbl_80486978, &pn);
+                                        if (PSVECMag(&pn) != 0.0f) {
+                                            Vec n5;
+                                            PSVECNormalize(&pn, &n5);
+                                            if (TFHPlaneDist(n5, c, cv) < r) {
+                                                PSMTXMultVecSR(t, &lbl_80486984, &pn);
+                                                if (PSVECMag(&pn) != 0.0f) {
+                                                    Vec n6;
+                                                    PSVECNormalize(&pn, &n6);
+                                                    if (TFHPlaneDist(n6, c, cv) < r) {
+                                                        culled = 0;
                                                     }
                                                 }
                                             }
@@ -1620,98 +1404,69 @@ loop_26:
                                     }
                                 }
                             }
-                        } else {
-                            var_r27 = 0;
                         }
                     }
                 }
             }
-            if (var_r27 == 0) {
-                var_r29->unk0 = temp_r3_2;
-                var_r31 = 0U;
-                var_r27_2 = 0;
-                var_r29->unkC = var_r29->unk0[2][3];
-                do {
-                    if (IsInPass__25TFHSubstNodeObjectPolygonFi(var_r29->unk8, var_r31) != 0) {
-                        temp_r5 = *(&lbl_8048668C + var_r27_2);
-                        if (temp_r5 < (u32) *(&lbl_801703D0 + var_r27_2)) {
-                            *(*(&lbl_80486680 + var_r27_2) + (temp_r5 * 4)) = var_r29;
-                            *(&lbl_8048668C + var_r27_2) = *(&lbl_8048668C + var_r27_2) + 1;
-                        }
+        }
+        if (!culled) {
+            e->m0 = (u32)m;
+            e->mDepth = ((MtxPtr)e->m0)[2][3];
+            for (u32 pass = 0; pass < 3; pass++) {
+                if (e->mPolygon->IsInPass(pass)) {
+                    u32 n = lbl_8048668C[pass];
+                    if (n < lbl_801703D0[pass]) {
+                        ((TFHPolyEntry**)lbl_80486680[pass])[n] = e;
+                        lbl_8048668C[pass]++;
                     }
-                    var_r31 += 1;
-                    var_r27_2 += 4;
-                } while (var_r31 < 3U);
+                }
             }
-            var_r28 += 1;
-            var_r29 += 0x10;
-            goto loop_26;
         }
-        qsort(lbl_80486680.unk0, lbl_8048668C.unk0, 4, fn_80039CA0);
-        qsort(lbl_80486680.unk4, lbl_8048668C.unk4, 4, fn_80039CDC);
-        qsort(lbl_80486680.unk8, lbl_8048668C.unk8, 4, fn_80039CDC);
-        GXSetProjection((f32 (*)[4]) gTFHProjMtx, gTFHProjection);
-        var_r30 = 0U;
-        var_r27_3 = 0;
-        var_r28_2 = 0;
-loop_29:
-        if (var_r30 < (u32) lbl_804D8208) {
-            temp_r5_2 = lbl_80486698 + var_r28_2;
-            temp_r3_3 = temp_r5_2->unk0;
-            (*temp_r3_3)->unk34(temp_r3_3, &lbl_804866D8 + var_r27_3, temp_r5_2->unk4);
-            var_r30 += 1;
-            var_r27_3 += 0x40;
-            var_r28_2 += 8;
-            goto loop_29;
-        }
-        DCStoreRange(&lbl_804866D8, 0x200U);
-        GXSetArray(GX_LIGHT_ARRAY, &lbl_804866D8, 0x40U);
-        lbl_804D8214 = 0;
-        lbl_804D8218 = 0;
-        lbl_804D8248 = 0;
-        sp8 = lbl_804D8244;
-        GXSetFog(GX_FOG_NONE, 0.0f, 1.0f, 0.1f, 1.0f, (GXColor) &sp8);
-        fn_800389A0(0, 1, 1U);
-        var_r30_2 = 0U;
-        var_r27_4 = 0;
-        do {
-            if ((var_r30_2 == 2U) && ((u32) *(&lbl_8048668C + var_r27_4) != 0U)) {
-                fn_8002FF78();
-                fn_800300A0();
-                GXSetProjection((f32 (*)[4]) gTFHProjMtx, gTFHProjection);
-                fn_800389A0(0, 1, 1U);
-            }
-            var_r25 = 0U;
-            var_r28_3 = 0;
-loop_36:
-            if (var_r25 < (u32) *(&lbl_8048668C + var_r27_4)) {
-                temp_r24 = *(*(&lbl_80486680 + var_r27_4) + var_r28_3);
-                lbl_804D8200 = (u32) (temp_r24 - lbl_8046AAC0) >> 4U;
-                GXSetCurrentMtx(0U);
-                GXLoadPosMtxImm(temp_r24->unk0, 0U);
-                GXLoadNrmMtxImm(temp_r24->unk0 + 0x60, 0U);
-                Draw__25TFHSubstNodeObjectPolygonFi(temp_r24->unk8, var_r30_2);
-                var_r25 += 1;
-                var_r28_3 += 4;
-                goto loop_36;
-            }
-            var_r30_2 += 1;
-            var_r27_4 += 4;
-        } while (var_r30_2 < 3U);
-        fn_80039820(0);
-        fn_800398FC();
-        fn_800389A0(1, 0, 1U);
     }
+    qsort(lbl_80486680[0], lbl_8048668C[0], 4, (int (*)(const void*, const void*))fn_80039CA0);
+    qsort(lbl_80486680[1], lbl_8048668C[1], 4, (int (*)(const void*, const void*))fn_80039CDC);
+    qsort(lbl_80486680[2], lbl_8048668C[2], 4, (int (*)(const void*, const void*))fn_80039CDC);
+    GXSetProjection((const f32(*)[4])gTFHProjMtx, gTFHProjection);
+    for (u32 i = 0; i < lbl_804D8208; i++) {
+        TFHLightEntry* l = &lbl_80486698[i];
+        l->mLight->InitLightObj(&lbl_804866D8[i], l->mTransform);
+    }
+    DCStoreRange(lbl_804866D8, 0x200);
+    GXSetArray(0x18, lbl_804866D8, 0x40);
+    lbl_804D8214 = 0;
+    lbl_804D8218 = 0;
+    lbl_804D8248 = 0;
+    GXSetFog(GX_FOG_NONE, 0.0f, 1.0f, 0.1f, 1.0f, lbl_804D8244);
+    fn_800389A0(0, 1, 1);
+    for (u32 pass = 0; pass < 3; pass++) {
+        if (pass == 2 && lbl_8048668C[pass] != 0) {
+            fn_8002FF78();
+            fn_800300A0();
+            GXSetProjection((const f32(*)[4])gTFHProjMtx, gTFHProjection);
+            fn_800389A0(0, 1, 1);
+        }
+        for (u32 i = 0; i < lbl_8048668C[pass]; i++) {
+            TFHPolyEntry* p = ((TFHPolyEntry**)lbl_80486680[pass])[i];
+            lbl_804D8200 = (u32)(p - lbl_8046AAC0);
+            GXSetCurrentMtx(0);
+            GXLoadPosMtxImm((MtxPtr)p->m0, 0);
+            GXLoadNrmMtxImm((MtxPtr)((u8*)p->m0 + 0x60), 0);
+            p->mPolygon->Draw(pass);
+        }
+    }
+    fn_80039820(0);
+    fn_800398FC();
+    fn_800389A0(1, 0, 1);
 }
-#endif
 // Submits a polygon to draw this frame (-1 when full).
 int fn_8003870C(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* polygon) {
     if (lbl_804D81FC >= 7100) {
         return -1;
     }
-    TFHPolyEntry* e = &lbl_8046AAC0[lbl_804D81FC++];
-    e->mTransform = transform;
-    e->mPolygon = polygon;
+    u32 n = lbl_804D81FC;
+    lbl_804D81FC = n + 1;
+    lbl_8046AAC0[n].mTransform = transform;
+    lbl_8046AAC0[n].mPolygon = polygon;
     return 0;
 }
 // Submits a light for this frame (-1 when full).
@@ -1719,9 +1474,10 @@ int fn_80038748(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light
     if (lbl_804D8208 >= 8) {
         return -1;
     }
-    TFHLightEntry* e = &lbl_80486698[lbl_804D8208++];
-    e->mTransform = transform;
-    e->mLight = light;
+    u32 n = lbl_804D8208;
+    lbl_804D8208 = n + 1;
+    lbl_80486698[n].mTransform = transform;
+    lbl_80486698[n].mLight = light;
     return 0;
 }
 // The ambient colour of a light mask (bit 0 or 1; else none).
@@ -1920,187 +1676,137 @@ SerLoader* fn_80038F68(TFHSource* src, u32 id) {
     }
     return s;
 }
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_800390B0(void) {
-    f32 sp130;
-    f32 sp120;
-    f32 sp30;
-    f32 sp2C;
-    f32 sp28;
-    f32 sp24;
-    f32 sp20;
-    f32 sp1C;
-    f32 sp18;
-    f32 sp14;
-    f32 sp10;
-    s32 spC;
-    s32 sp8;
-    s32 *temp_r27;
-    s32 *temp_r28;
-    s32 *temp_r3;
-    s32 *temp_r3_2;
-    s32 *temp_r9;
-    s32 *var_r30;
-    s32 *var_r3;
-    f32 temp_f1;
-    f32 temp_f25;
-    f32 temp_f25_2;
-    f32 temp_f25_3;
-    f32 temp_f26;
-    f32 temp_f27;
-    f32 temp_f27_2;
-    f32 temp_f28;
-    f32 temp_f29;
-    f32 temp_f2;
-    f32 temp_f30;
-    f32 temp_f31;
-    f32 temp_f4;
-
-    temp_r3 = "ModuleInfo";
-    if ((void *) gTFHCamera != NULL) {
-        GXSetScissor(0U, 0U, 0x168U, 0x168U);
-        GXSetViewport(0.0f, 0.0f, 360.0f, 360.0f, 0.0f, 1.0f);
-        C_MTXOrtho((f32 (*)[4]) &sp164[0], 180.0f, -180.0f, -180.0f, 180.0f, 10.0f, 1000.0f);
-        C_MTXLookAt((f32 (*)[4]) &sp134[0], temp_r3 + 0x2C, temp_r3 + 0x38, temp_r3 + 0x44);
-        GXSetProjection((f32 (*)[4]) &sp164[0], GX_ORTHOGRAPHIC);
-        GXLoadPosMtxImm((f32 (*)[4]) &sp134[0], 0U);
-        GXSetCurrentMtx(0U);
-        GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-        GXSetZCompLoc(1U);
-        GXSetZMode(0U, GX_LEQUAL, 1U);
-        GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
-        GXSetCullMode(GX_CULL_NONE);
-        GXClearVtxDesc();
-        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_TEX_S, GX_RGBA6, 0U);
-        GXSetNumChans(1U);
-        GXSetNumTevStages(1U);
-        GXSetNumTexGens(0U);
-        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
-        GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
-        GXSetChanCtrl(GX_COLOR0A0, 0U, GX_SRC_REG, GX_SRC_REG, 0U, GX_DF_NONE, GX_AF_NONE);
-        spC = lbl_804D6238;
-        GXSetChanMatColor(GX_COLOR0A0, (GXColor) &spC);
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4U);
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 360.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 360.0f;
-        *(f32 *)0xCC008000 = 360.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 360.0f;
-        GXSetScissor(4U, 4U, 0x160U, 0x160U);
-        temp_f25 = 2.0f * (f32) fabs(-1000.0);
-        PSMTXRotRad((f32 (*)[4]) &sp104[0], 0x78, 1.5707964f);
-        sp120 = lbl_801703DC.unk8;
-        sp104[3] = -lbl_801703DC.unk0;
-        sp130 = -lbl_801703DC.unk4 - temp_f25;
-        temp_f2 = gTFHCamera->unk18 / 160.0f;
-        temp_f4 = 30.0f * temp_f2;
-        temp_f27 = 50.0f * temp_f2;
-        temp_f25_2 = -temp_f4;
-        C_MTXOrtho((f32 (*)[4]) &spC4[0], temp_f27, temp_f25_2, temp_f25_2, temp_f4, -1000.0f + temp_f25, 1000.0f + temp_f25);
-        C_MTXLightOrtho((f32 (*)[4]) gTFHEnvTexMtx, temp_f27, temp_f25_2, temp_f25_2, temp_f4, 0.5f, -0.5f, 0.5f, 0.5f);
-        PSMTXConcat((f32 (*)[4]) gTFHEnvTexMtx, (f32 (*)[4]) &sp104[0], (f32 (*)[4]) gTFHEnvTexMtx);
-        GXSetProjection((f32 (*)[4]) &spC4[0], GX_ORTHOGRAPHIC);
-        GXSetCurrentMtx(0U);
-        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-        GXSetNumChans(1U);
-        GXSetNumTevStages(1U);
-        GXSetNumTexGens(1U);
-        GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, 0x3CU, 0U, 0x7DU);
-        GXLoadTexObj(&lbl_804869C8, GX_TEXMAP0);
-        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-        GXSetChanCtrl(GX_COLOR0A0, 0U, GX_SRC_REG, GX_SRC_REG, 0U, GX_DF_NONE, GX_AF_NONE);
-        GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1U, GX_TEVPREV);
-        GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1U, GX_TEVPREV);
-        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_RASC, GX_CC_ZERO);
-        GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO);
-        GXClearVtxDesc();
-        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_TEX_ST, GX_RGB8, 0U);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_RGB8, 0U);
-        var_r30 = *lbl_80461DEC;
-loop_16:
-        if (var_r30 == NULL) {
-            GXSetTexCopySrc(0U, 0U, 0x168U, 0x168U);
-            GXSetTexCopyDst(0xB4U, 0xB4U, GX_CTF_R8, 1U);
-            GXCopyTex(lbl_804D8230, 1U);
-            GXPixModeSync();
-            GXInvalidateTexAll();
-            DCInvalidateRange(lbl_804D8230, lbl_804D8234);
-            GXSetViewport(0.0f, 0.0f, (f32) lbl_801ACACC.unk4, (f32) lbl_801ACACC.unk6, 0.0f, 1.0f);
-            GXSetScissor(0U, 0U, (u32) lbl_801ACACC.unk4, (u32) lbl_801ACACC.unk6);
-        } else {
-            if (var_r30 == NULL) {
-loop_3:
-                goto loop_3;
-            }
-            temp_r27 = var_r30[2];
-            temp_r28 = temp_r27[6];
-            temp_f29 = (bitwise f32) temp_r27[7];
-            temp_f1 = (bitwise f32) temp_r27[8];
-            if (((s32 *) (temp_r28 + 0x10000) != (s32 *)-1U) && (temp_f1 > 0.0f) && (temp_f29 > 0.0f)) {
-                temp_r3_2 = temp_r27[2];
-                if (temp_r3_2 != NULL) {
-                    var_r3 = *temp_r3_2;
-                } else {
-                    var_r3 = NULL;
-                }
-                if ((u8) var_r3->unk110 != 0) {
-                    lbl_804D623C.unk3 = (s8) (200.0f * temp_f1);
-                    sp8 = lbl_804D623C.unk0;
-                    GXSetChanMatColor(GX_COLOR0A0, (GXColor) &sp8);
-                    if (temp_r28 >= (s32 *) temp_r27[3]) {
-loop_12:
-                        goto loop_12;
-                    }
-                    temp_r9 = temp_r27[2][(s32) temp_r28];
-                    temp_f28 = (bitwise f32) temp_r9[0x15];
-                    temp_f27_2 = (bitwise f32) temp_r9[0x19];
-                    temp_f26 = (bitwise f32) temp_r9[0x1D];
-                    sp10 = lbl_80460BF8.unk24;
-                    sp14 = lbl_80460BF8.unk28;
-                    sp18 = lbl_80460BF8.unk2C;
-                    sp10 = (bitwise f32) temp_r9[0x12];
-                    sp14 = (bitwise f32) temp_r9[0x16];
-                    sp18 = (bitwise f32) temp_r9[0x1A];
-                    sp1C = lbl_80460BF8.unk18;
-                    sp20 = lbl_80460BF8.unk1C;
-                    sp24 = lbl_80460BF8.unk20;
-                    sp1C = (bitwise f32) temp_r9[0x13];
-                    sp20 = (bitwise f32) temp_r9[0x17];
-                    sp24 = (bitwise f32) temp_r9[0x1B];
-                    sp28 = lbl_80460BF8.unkC;
-                    sp2C = lbl_80460BF8.unk10;
-                    sp30 = lbl_80460BF8.unk14;
-                    sp28 = (bitwise f32) temp_r9[0x14];
-                    sp2C = (bitwise f32) temp_r9[0x18];
-                    sp30 = (bitwise f32) temp_r9[0x1C];
-                    temp_f30 = PSVECMag((Point3d *) &sp10);
-                    temp_f25_3 = PSVECMag((Point3d *) &sp1C);
-                    temp_f31 = PSVECMag((Point3d *) &sp28);
-                    PSMTXTrans((f32 (*)[4]) &sp94[0], temp_f28, temp_f27_2, temp_f26);
-                    PSMTXScale((f32 (*)[4]) &sp64[0], temp_f30 * temp_f29, temp_f25_3, temp_f31 * temp_f29);
-                    PSMTXConcat((f32 (*)[4]) &sp94[0], (f32 (*)[4]) &sp64[0], (f32 (*)[4]) &sp94[0]);
-                    PSMTXConcat((f32 (*)[4]) &sp104[0], (f32 (*)[4]) &sp94[0], (f32 (*)[4]) &sp34[0]);
-                    GXLoadPosMtxImm((f32 (*)[4]) &sp34[0], 0U);
-                    GXCallDisplayList(&lbl_80170400, 0x20U);
-                    goto block_14;
-                }
-                goto block_14;
-            }
-block_14:
-            if (var_r30 != NULL) {
-                var_r30 = var_r30->unk0;
-            }
-            goto loop_16;
-        }
+// Renders the shadow texture: clears a 360x360 area, then draws each drawn
+// model's blob shadow (a textured quad at its shadow joint, scaled by the
+// joint's axes and the model's shadow size, faded by its alpha) seen from
+// the light (lbl_801703DC) and copies it into the environment texture.
+void fn_800390B0() {
+    if (gTFHCamera == 0) {
+        return;
     }
+    Mtx44 proj;
+    Mtx view;
+    GXSetScissor(0, 0, 360, 360);
+    GXSetViewport(0.0f, 0.0f, 360.0f, 360.0f, 0.0f, 1.0f);
+    C_MTXOrtho(proj, 180.0f, -180.0f, -180.0f, 180.0f, 10.0f, 1000.0f);
+    C_MTXLookAt(view, &lbl_801703AC[0], &lbl_801703AC[1], &lbl_801703AC[2]);
+    GXSetProjection(proj, 1);
+    GXLoadPosMtxImm(view, 0);
+    GXSetCurrentMtx(0);
+    GXSetBlendMode(0, 4, 5, 0);
+    GXSetZCompLoc(1);
+    GXSetZMode(0, 3, 1);
+    GXSetAlphaCompare(7, 0, 0, 7, 0);
+    GXSetCullMode(0);
+    GXClearVtxDesc();
+    GXSetVtxDesc(9, 1);
+    GXSetVtxAttrFmt(0, 9, 0, 4, 0);
+    GXSetNumChans(1);
+    GXSetNumTevStages(1);
+    GXSetNumTexGens(0);
+    GXSetTevOrder(0, 0xFF, 0xFF, 4);
+    GXSetTevOp(0, 4);
+    GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
+    GXSetChanMatColor(4, lbl_804D6238);
+    GXBegin(0x80, 0, 4);
+    FIFO_F32 = 0.0f;
+    FIFO_F32 = 0.0f;
+    FIFO_F32 = 360.0f;
+    FIFO_F32 = 0.0f;
+    FIFO_F32 = 360.0f;
+    FIFO_F32 = 360.0f;
+    FIFO_F32 = 0.0f;
+    FIFO_F32 = 360.0f;
+    GXSetScissor(4, 4, 352, 352);
+    f32 depth = 2.0f * (f32)__fabs(-1000.0);
+    Mtx light;
+    PSMTXRotRad(light, 'x', 1.5707964f);
+    light[0][3] = -lbl_801703DC.x;
+    light[1][3] = lbl_801703DC.z;
+    light[2][3] = -lbl_801703DC.y - depth;
+    f32 k = ((TFHSubstNodeObjectCamera*)gTFHCamera)->mDistance / 160.0f;
+    f32 t = 30.0f * k;
+    f32 r = 50.0f * k;
+    f32 b = -t;
+    Mtx44 lproj;
+    C_MTXOrtho(lproj, r, b, b, t, -1000.0f + depth, 1000.0f + depth);
+    C_MTXLightOrtho((MtxPtr)gTFHEnvTexMtx, r, b, b, t, 0.5f, -0.5f, 0.5f, 0.5f);
+    PSMTXConcat((MtxPtr)gTFHEnvTexMtx, light, (MtxPtr)gTFHEnvTexMtx);
+    GXSetProjection(lproj, 1);
+    GXSetCurrentMtx(0);
+    GXSetBlendMode(1, 4, 5, 0);
+    GXSetNumChans(1);
+    GXSetNumTevStages(1);
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
+    GXLoadTexObj(&lbl_804869C8, 0);
+    GXSetTevOrder(0, 0, 0, 4);
+    GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
+    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
+    GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
+    GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
+    GXSetTevAlphaIn(0, 7, 4, 5, 7);
+    GXClearVtxDesc();
+    GXSetVtxDesc(9, 1);
+    GXSetVtxDesc(0xD, 1);
+    GXSetVtxAttrFmt(0, 9, 1, 1, 0);
+    GXSetVtxAttrFmt(0, 0xD, 1, 1, 0);
+    TFHIter<TFHModelList> it(lbl_80461DEC.mHead);
+    while (!it.IsEnd()) {
+        TFHModelSubstance* s = it.Get()->mItem;
+        u32 joint = s->m18;
+        f32 size = s->m1C;
+        f32 alpha = s->m20;
+        if (joint != 0xFFFFFFFF && alpha > 0.0f && size > 0.0f) {
+            TFHSubstNode* root = s->mNodes != 0 ? s->mNodes[0] : 0;
+            if (((u8*)root)[0x110]) {
+                lbl_804D623C.a = 200.0f * alpha;
+                GXSetChanMatColor(4, lbl_804D623C);
+                if (joint >= s->mCount) {
+                    while (true) {
+                    }
+                }
+                TFHSubstNodeTransform* j = (TFHSubstNodeTransform*)s->mNodes[joint];
+                f32 x = j->mMtx[0][3];
+                f32 y = j->mMtx[1][3];
+                f32 z = j->mMtx[2][3];
+                Vec ax = TFH_ZERO_VEC(0x24);
+                ax.x = j->mMtx[0][0];
+                ax.y = j->mMtx[1][0];
+                ax.z = j->mMtx[2][0];
+                Vec ay = TFH_ZERO_VEC(0x18);
+                ay.x = j->mMtx[0][1];
+                ay.y = j->mMtx[1][1];
+                ay.z = j->mMtx[2][1];
+                Vec az = TFH_ZERO_VEC(0xC);
+                az.x = j->mMtx[0][2];
+                az.y = j->mMtx[1][2];
+                az.z = j->mMtx[2][2];
+                f32 sx = PSVECMag(&ax);
+                f32 sy = PSVECMag(&ay);
+                f32 sz = PSVECMag(&az);
+                Mtx tr;
+                Mtx sc;
+                Mtx m;
+                PSMTXTrans(tr, x, y, z);
+                PSMTXScale(sc, sx * size, sy, sz * size);
+                PSMTXConcat(tr, sc, tr);
+                PSMTXConcat(light, tr, m);
+                GXLoadPosMtxImm(m, 0);
+                GXCallDisplayList(&lbl_80170400, 0x20);
+            }
+        }
+        it.Next();
+    }
+    GXSetTexCopySrc(0, 0, 360, 360);
+    GXSetTexCopyDst(180, 180, 0x28, 1);
+    GXCopyTex(lbl_804D8230, 1);
+    GXPixModeSync();
+    GXInvalidateTexAll();
+    DCInvalidateRange(lbl_804D8230, lbl_804D8234);
+    GXSetViewport(0.0f, 0.0f, lbl_801ACACC.mFbWidth, lbl_801ACACC.mEfbHeight, 0.0f, 1.0f);
+    GXSetScissor(0, 0, lbl_801ACACC.mFbWidth, lbl_801ACACC.mEfbHeight);
 }
-#endif
 void fn_800397FC(int arg0) {
     if ((arg0 != GX_FOG_NONE) && ((arg0 < 2) || (arg0 > 7))) {
 loop_3:
@@ -2124,107 +1830,81 @@ void fn_80039820(s8 on) {
         }
     }
 }
-void fn_800398CC(f32 farg0) {
-    f32 var_f1;
-
-    var_f1 = farg0;
-    if (var_f1 < 1.0f) {
-
-    } else {
-        var_f1 = 1.0f;
-    }
-    if (var_f1 > 0.0f) {
-
-    } else {
-        var_f1 = 0.0f;
-    }
-    lbl_804D824C = var_f1;
+// Sets the screen fade (clamped to 0-1).
+void fn_800398CC(f32 fade) {
+    fade = fade < 1.0f ? fade : 1.0f;
+    fade = fade > 0.0f ? fade : 0.0f;
+    lbl_804D824C = fade;
 }
-#if 0 // NONMATCHING: m2c draft does not compile
-void fn_800398FC(void) {
-    s32 sp14;                                       /* compiler-managed */
-    s32 sp10;
-    s32 spC;
-    s32 sp8;
-    s32 temp_r0_2;
-    s8 temp_r0;
-
-    /*M2C_ERROR*/(/* unknown instruction: cror eq, lt, eq */);
-    if (lbl_804D824C != 0.0f) {
+// Draws the screen fade: the screen inverted toward white by the fade,
+// then darkened (two full-screen quads).
+void fn_800398FC() {
+    if (!(lbl_804D824C <= 0.0f)) {
         fn_8002FF78();
-        sp14 = lbl_804DA778;
-        temp_r0 = (s8) (255.0f * lbl_804D824C);
-        sp14 = temp_r0;
-        unksp15 = temp_r0;
-        unksp16 = temp_r0;
+        GXColor white = {0, 0, 0, 0};
+        u8 v = 255.0f * lbl_804D824C;
+        white.r = v;
+        white.g = v;
+        white.b = v;
         GXSetBlendMode(GX_BM_BLEND, GX_BL_INVDSTCLR, GX_BL_INVDSTCLR, GX_LO_CLEAR);
-        GXSetZCompLoc(1U);
-        GXSetZMode(1U, GX_ALWAYS, 0U);
-        GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
+        GXSetZCompLoc(1);
+        GXSetZMode(1, GX_ALWAYS, 0);
+        GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
         GXSetCullMode(GX_CULL_NONE);
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_TEX_ST, GX_RGBA6, 0U);
-        GXSetNumChans(1U);
-        spC = (s32) sp14;
-        GXSetChanMatColor(GX_COLOR0A0, (GXColor) &spC);
-        GXSetChanCtrl(GX_COLOR0A0, 0U, GX_SRC_REG, GX_SRC_REG, 0U, GX_DF_NONE, GX_AF_NONE);
-        GXSetNumTevStages(1U);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+        GXSetNumChans(1);
+        GXSetChanMatColor(GX_COLOR0A0, white);
+        GXSetChanCtrl(GX_COLOR0A0, 0, GX_SRC_REG, GX_SRC_REG, 0, GX_DF_NONE, GX_AF_NONE);
+        GXSetNumTevStages(1);
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
         GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4U);
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 900.0f;
-        *(f32 *)0xCC008000 = 640.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 900.0f;
-        *(f32 *)0xCC008000 = 640.0f;
-        *(f32 *)0xCC008000 = 480.0f;
-        *(f32 *)0xCC008000 = 900.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 480.0f;
-        *(f32 *)0xCC008000 = 900.0f;
-        temp_r0_2 = lbl_804DA77C;
-        sp10 = temp_r0_2;
-        unksp13 = (s8) (120.0f * lbl_804D824C);
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        FIFO_F32 = 0.0f;
+        FIFO_F32 = 0.0f;
+        FIFO_F32 = 900.0f;
+        FIFO_F32 = 640.0f;
+        FIFO_F32 = 0.0f;
+        FIFO_F32 = 900.0f;
+        FIFO_F32 = 640.0f;
+        FIFO_F32 = 480.0f;
+        FIFO_F32 = 900.0f;
+        FIFO_F32 = 0.0f;
+        FIFO_F32 = 480.0f;
+        FIFO_F32 = 900.0f;
+        GXColor black = {0, 0, 0, 0};
+        black.a = (u8)(120.0f * lbl_804D824C);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-        sp8 = temp_r0_2;
-        GXSetChanMatColor(GX_COLOR0A0, (GXColor) &sp8);
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4U);
-        *(void *)0xCC008000 = 0.0f;
-        *(void *)0xCC008000 = 0.0f;
-        *(void *)0xCC008000 = 900.0f;
-        *(void *)0xCC008000 = 640.0f;
-        *(void *)0xCC008000 = 0.0f;
-        *(void *)0xCC008000 = 900.0f;
-        *(void *)0xCC008000 = 640.0f;
-        *(void *)0xCC008000 = 480.0f;
-        *(void *)0xCC008000 = 900.0f;
-        *(void *)0xCC008000 = 0.0f;
-        *(void *)0xCC008000 = 480.0f;
-        *(void *)0xCC008000 = 900.0f;
+        GXSetChanMatColor(GX_COLOR0A0, black);
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        FIFO_F32 = 0.0f;
+        FIFO_F32 = 0.0f;
+        FIFO_F32 = 900.0f;
+        FIFO_F32 = 640.0f;
+        FIFO_F32 = 0.0f;
+        FIFO_F32 = 900.0f;
+        FIFO_F32 = 640.0f;
+        FIFO_F32 = 480.0f;
+        FIFO_F32 = 900.0f;
+        FIFO_F32 = 0.0f;
+        FIFO_F32 = 480.0f;
+        FIFO_F32 = 900.0f;
     }
 }
-#endif
-#if 0 // NONMATCHING: m2c draft does not compile
-Point3d *fn_80039B68(Point3d *arg0) {
-    s32 sp10;
-    f32 spC;
-    f32 sp8;
-
-    sp8 = lbl_800F4E40.unk0;
-    spC = lbl_800F4E40.unk4;
-    sp10 = lbl_800F4E40.unk8;
-    sp8 = (f32) (lbl_801ACACC.unkA - 0x28);
-    spC = (f32) lbl_801ACACC.unkC;
-    PSMTXMultVec((f32 (*)[4]) gTFHViewMtx, arg0, arg0);
-    PSMTX44MultVec((f32 (*)[4]) gTFHProjMtx, arg0, arg0);
-    arg0->x = sp8 + ((0.5f + (0.5f * arg0->x)) * (f32) lbl_801ACACC.unk4);
-    arg0->y = spC + ((0.5f + (-0.5f * arg0->y)) * (f32) lbl_801ACACC.unk6);
-    return arg0;
+// Projects a world point to the screen (in place).
+Vec* fn_80039B68(Vec* p) {
+    f32 x = (int)(lbl_801ACACC.mViXOrigin - 40);
+    f32 y = (int)lbl_801ACACC.mViYOrigin;
+    Vec origin = lbl_800F4E40;
+    origin.x = x;
+    origin.y = y;
+    PSMTXMultVec(gTFHViewMtx, p, p);
+    PSMTX44MultVec((Mtx44Ptr)gTFHProjMtx, p, p);
+    p->x = origin.x + (0.5f + 0.5f * p->x) * lbl_801ACACC.mFbWidth;
+    p->y = origin.y + (0.5f + -0.5f * p->y) * lbl_801ACACC.mEfbHeight;
+    return p;
 }
-#endif
 // Sorts polygons back to front.
 int fn_80039CA0(TFHPolyEntry** a, TFHPolyEntry** b) {
     f32 d = (*b)->mDepth - (*a)->mDepth;
