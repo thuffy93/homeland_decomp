@@ -150,7 +150,10 @@ void STechniqueFeatAbsorb::Absorb(SCreature* owner) {
     if (count > 0) {
         int spell = spells[fn_8001A7D8(&lbl_801ACAA4, 0, count - 1)];
         u16 target = mTarget;
-        int kind = GetTechnique(spell).mClass;
+        if (spell < 1 || spell >= 0xFB) {
+            HANG();
+        }
+        int kind = gTechniqueInfo[spell].mClass;
         u16 flags = ClassFlags(kind);
         if ((u32)(kind - 1) <= 1 || (flags & 0x50)) {
             target = owner->mId;
