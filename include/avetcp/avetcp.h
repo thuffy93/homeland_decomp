@@ -32,6 +32,30 @@ typedef struct PktTable {
 extern PktTable lbl_804A2320[]; /* the packet buffers */
 #define gPktTable (lbl_804A2320[0])
 
+/* A list of buffer pieces (a length and a cursor each, 0xC bytes): the
+ * 0x9C-byte work slots of unk_80081418 (up to 12 pieces). */
+typedef struct IoVec {
+    /* 0x0 */ s16 mLen;
+    /* 0x2 */ u8 unk2[2];
+    /* 0x4 */ BufCursor mCur;
+} IoVec;
+
+typedef struct IoList {
+    /* 0x0 */ u32 unk0;
+    /* 0x4 */ s32 mCount;
+    /* 0x8 */ u32 unk8;
+    /* 0xC */ IoVec mVecs[1];
+} IoList;
+
+/* A blocking call's state in a connection (8 bytes): busy (1), the caller
+ * sleeps (2), done (4), called back synchronously (8). */
+typedef struct TcbWait {
+    /* 0x0 */ u8 mFlags;
+    /* 0x1 */ u8 mCount;
+    /* 0x2 */ s16 mResult;
+    /* 0x4 */ s32 mQueue; /* the sleeping thread's queue */
+} TcbWait;
+
 /* A TCP connection (0x55C bytes); the table's base pointer is
  * lbl_804A2480, a connection's number is its index. */
 typedef struct Tcb {
@@ -50,16 +74,30 @@ typedef struct Tcb {
     /* 0x0E9 */ u8 unkE9[3];
     /* 0x0EC */ u32 mUserLen;        /* bytes asked for */
     /* 0x0F0 */ u32 mUserGot;        /* bytes given this round */
-    /* 0x0F4 */ u8 unkF4[0x200 - 0xF4];
+    /* 0x0F4 */ u8 unkF4[0x1FC - 0xF4];
+    /* 0x1FC */ s32 m1FC;
     /* 0x200 */ s32 mUserArg;        /* the receive callback's argument */
     /* 0x204 */ u8 mFlags2;
-    /* 0x205 */ u8 unk205[0x2D0 - 0x205];
+    /* 0x205 */ u8 unk205[0x2A4 - 0x205];
+    /* 0x2A4 */ TcbWait mRecvWait;
+    /* 0x2AC */ TcbWait mCloseWait;
+    /* 0x2B4 */ TcbWait mSendWait;
+    /* 0x2BC */ TcbWait mAcceptWait;
+    /* 0x2C4 */ u8 unk2C4[4];
+    /* 0x2C8 */ s32 m2C8;
+    /* 0x2CC */ u8 unk2CC[4];
     /* 0x2D0 */ s32 m2D0;
     /* 0x2D4 */ u8 unk2D4[0x534 - 0x2D4];
     /* 0x534 */ u32 mRecvSize;       /* the receive ring's size */
     /* 0x538 */ u8 unk538[4];
     /* 0x53C */ u32 m53C;
-    /* 0x540 */ u8 unk540[0x55C - 0x540];
+    /* 0x540 */ u8 unk540[4];
+    /* 0x544 */ u32 mRecvTimeout; /* in ms */
+    /* 0x548 */ u32 mSendTimeout;
+    /* 0x54C */ u32 mAcceptTimeout;
+    /* 0x550 */ u32 mRecvTicks;   /* the timeouts in 100 ms ticks */
+    /* 0x554 */ u32 mSendTicks;
+    /* 0x558 */ u32 mAcceptTicks;
 } Tcb;
 
 /* The connection table's base pointer; in .bss, not small data (declared

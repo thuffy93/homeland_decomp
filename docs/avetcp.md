@@ -90,6 +90,9 @@ Splitting a unit further, or moving a boundary, costs nothing while the unit is 
 - **`avetcp/unk_8007EA24.c`:** Van Jacobson TCP/IP header decompression (RFC 1144, the BSD `sl_uncompress_tcp` design), with `GETBYTE`/`DECODE` macros for the inlined byte reader. 96.5%: the two parameters get r27/r28 where the original has r30/r31.
 - **`avetcp/unk_80072EFC.c`:** the stack's memory layout (`AveConfig`, the size it needs, carving the caller's block) and each module's default-settings fill function. 28 of 33, .text 99.1%; the fills were generated from the asm (`tools/avetcp/fillgen.py`: each store in order with its width), the rest differ only in temporary registers.
 - **`avetcp/unk_80084800.c`:** the network interfaces (`IfEntry`, 0x34 bytes: flags, MTU, the driver's `IfOps`): add, remove, the checked calls into the operations, the flag tests and the MTU. 18 of 24, .text 98.5%.
+- **`avetcp/api.c`:** the socket API, all 34 functions written: routes, raw IP and UDP sockets (`udp_open`, `udp_send` and the receive callbacks), TCP (`tcp_create/bind/listen/connect/accept/send/receive/cancel/abort/delete` and their completion callbacks), and `if_up/down/config`. 12 of 34, .text 95.2%. The blocking calls share one pattern: a `TcbWait` (busy, sleeping, done, called back synchronously) in the connection, a timeout in 100 ms ticks, then sleep on the wait's thread queue. Misses: frame size where a named result costs a stack slot (`fn_8009E4F0`/`E58C`, 99.5%), one register the original reuses (`fn_8009D594`, `fn_8009DB58`), and the completion callbacks (`fn_8009DCDC`, `fn_8009EB78`) whose parameter types aren't settled.
+- **`avetcp/dns.c`:** part of the resolver (7 of 33 written): its state (`DnsState`, 0x40 bytes, `lbl_804A2238`) with the server, buffer, socket, name, request and query tables, `dns_init/term/close`, the tick, the next-server pick and the label encoder. 1 of 33, the written ones at 68-100%.
+- **Shared header additions (batch 4):** `IoVec`/`IoList` (moved from unk_80081418.c), `TcbWait`, and `Tcb` fields for the waits (0x2A4-0x2C8), `m1FC`, and the timeouts and their tick counts (0x544-0x558).
 - **Shared header:** `include/avetcp/avetcp.h` has `BufCursor`, `PktBuf`/`PktTable` (`gPktTable`), `Tcb` (a TCP connection, 0x55C bytes, `gTcbTable`) and the copy/cursor helpers.
 
 ### Patterns learned (batch 2)
@@ -119,3 +122,11 @@ Splitting a unit further, or moving a boundary, costs nothing while the unit is 
 3. Shared structures will emerge: the socket table, the pool area at `lbl_80488848`, and the lock/thread wrappers fn_800741A8 (lock), fn_80074188 (unlock), fn_80074528 and fn_800745A8 (thread resume/start). Put them in an `include/avetcp/` header as they become clear.
 4. **Name functions** where the API name is known. The 53 already-named APIs keep their names; game code calls them.
 5. **Flag a unit Matching** only after `rm -f build/GHEE91/ok` and a clean "5 files OK". Then give the unit its data ranges in splits.txt if it has statics.
+
+### Patterns learned (batch 4)
+
+- **The handle mask:** the API wrappers mask the handle in place (`h &= ~0xC00;`), not into a new local; the masked handle then gets the lowest saved register. Where the masked value is computed before a second argument check, put it right after the first check.
+- **No separate result local** where the original keeps the result in the register it frees (`h = fn(h, ...); UNLOCK(); return h;`); a named local costs a stack slot with this compiler even when it lives in a register.
+- **int numbers compared as s16:** a number returned from an allocator and passed on without `extsh` but compared with `extsh.` is an `s32` variable compared as `(s16)n < 0`, from an `s32`-returning function.
+- **Callback types:** a callback that receives a connection number and a result without extra `extsh` takes `s32` parameters.
+- **m2c misreads leftover argument registers:** check calls whose argument came straight from an incoming parameter register (fn_8009DAB0's first copy is from its second parameter, not a constant).

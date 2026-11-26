@@ -63,19 +63,7 @@ s32 fn_800814A0(BufCursor* c) {
 #define PKT_ENTRY(h) ((PktBuf*)(gPktTable.mBufs + (s16)((h) >> 24) * 0x3C))
 #define PKT_ADDR2(h) (PKT_ENTRY(h)->mSegs[(s16)(u8)((h) >> 16)].mOffset + ((u16)(h) + PKT_ENTRY(h)->mBase))
 
-/* A list of buffer pieces (a length and a cursor each, 0xC bytes). */
-typedef struct IoVec {
-    /* 0x0 */ s16 mLen;
-    /* 0x2 */ u8 unk2[2];
-    /* 0x4 */ BufCursor mCur;
-} IoVec;
-
-typedef struct IoList {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ s32 mCount;
-    /* 0x8 */ u32 unk8;
-    /* 0xC */ IoVec mVecs[1];
-} IoList;
+/* IoVec/IoList: include/avetcp/avetcp.h. */
 
 u16 fn_80094760(const u8* data, s16 words); /* the ones' complement sum of words */
 
