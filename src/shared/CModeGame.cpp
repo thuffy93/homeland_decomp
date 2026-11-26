@@ -1,10 +1,14 @@
-// CModeGame (client): the play mode. Enter starts the game systems and the
+// CModeGame (client and alone): the play mode. Enter starts the game systems and the
 // game tasks and watches the connection; Update runs the creatures, and
 // leaving (to the title, a lost connection or another zone) fades out and
-// moves to the next mode. Placeholder names.
+// moves to the next mode. Alone also opens the figure and accessory
+// modes (states 1, 2). Placeholder names.
 // NONMATCHING: draft. Update (82%): the original switches through a jump
 // table (cases 0-8); this one compiles to compares.
 #include "types.h"
+#ifdef MODULE_ALONE
+#include "alone/CModeGame.h"
+#endif
 #include "game/Mode.h"
 #include "game/TaskManager.h"
 #include "game/CSocket.h"
@@ -61,6 +65,20 @@ void WaitForHost();
 int GetModeIndex();
 void SetNextMode(Mode* mode);
 extern Mode* gCurrentMode;
+#ifdef MODULE_ALONE
+void HostA05B0(); // the host's game enter (SSystem::onGameEnter)
+void StartUnkTimer();
+void SetModeUpdateType(u8 type);
+extern u8 gModeUpdateType;
+extern "C" {
+void fn_2_729CC();
+void fn_2_A0ED4();
+extern int lbl_804D6DA4; // online
+}
+#define CAMERA_FADE 0x1BC
+#else
+#define CAMERA_FADE 0x200
+#endif
 extern CCreature* gLocalPlayer;
 
 // Unreferenced file statics (as in FrameMenuShopMoney).
@@ -139,8 +157,32 @@ public:
     /* 0x41D */ u8 m41D;
 };
 
+#ifdef MODULE_ALONE
+class CModeGameFigure : public Mode {
+public:
+    CModeGameFigure();
+    virtual void Enter();
+    virtual void Exit();
+    virtual void Update();
+    virtual void Draw();
+    /* 0x410 */ u8 m410[0xF4];
+};
+
+class CModeGameAccessory : public Mode {
+public:
+    CModeGameAccessory();
+    virtual void Enter();
+    virtual void Exit();
+    virtual void Update();
+    virtual void Draw();
+    /* 0x410 */ u8 m410[0xF0];
+};
+#endif
+
 static CModeGame* sCurrent;
+#ifndef MODULE_ALONE
 static LinkState sSaved;
+#endif
 
 static inline CSocketPS* Socket() {
     return (CSocketPS*)lbl_3_bss_54BE0;
@@ -167,10 +209,13 @@ CModeGame::CModeGame() : Mode(0xB) {
 void CModeGame::Enter() {
     fn_3_9CF10("CMG::enter start");
     lbl_804D79DD = 1;
+#ifdef MODULE_ALONE
+    HostA05B0();
+#endif
     fn_3_9CF10("CMG::enter aft SSystem::onGameEnter");
     mNext = 0;
     Color c;
-    *(u32*)&c = *(const u32*)((u8*)&gCamera + 0x200);
+    *(u32*)&c = *(const u32*)((u8*)&gCamera + CAMERA_FADE);
     fn_800307AC(&c);
     fn_80030934();
     fn_3_9E5D8();
@@ -200,6 +245,18 @@ void CModeGame::Enter() {
     gTaskProcessManager.SetState(9, 1);
     gTaskDrawManager.SetState(0, 1);
     gTaskDrawManager.SetState(1, 1);
+#ifdef MODULE_ALONE
+    gTaskDrawManager.SetState(5, 1);
+    gTaskDrawManager.SetState(6, 1);
+    gTaskDrawManager.SetState(0xD, 1);
+    gTaskDrawManager.SetState(7, 1);
+    gTaskDrawManager.SetState(8, 1);
+    gTaskDrawManager.SetState(4, 1);
+    gTaskDrawManager.SetState(9, 1);
+    gTaskDrawManager.SetState(0x13, 1);
+    gTaskDrawManager.SetState(0x14, 1);
+    gTaskDrawManager.SetState(0xF, 1);
+#else
     gTaskDrawManager.SetState(3, 1);
     gTaskDrawManager.SetState(4, 1);
     gTaskDrawManager.SetState(9, 1);
@@ -210,14 +267,17 @@ void CModeGame::Enter() {
     gTaskDrawManager.SetState(0xF, 1);
     gTaskDrawManager.SetState(0x10, 1);
     gTaskDrawManager.SetState(0xB, 1);
+#endif
     fn_3_9CF10("CMG::enter aft setup task");
     CSocketPS* s = Socket();
     if (!s->IsConnected()) {
         while (true) {
         }
     }
+#ifndef MODULE_ALONE
     s->SetDisconnectCallback(this, (void*)fn_3_5EAD8);
     fn_3_74820(this, fn_3_5EAFC);
+#endif
     *(int*)((u8*)s + 0x128) = 0;
     fn_3_9CF10("CMG::enter aft setup net");
     int state = lbl_804605AC;
@@ -228,12 +288,20 @@ void CModeGame::Enter() {
     } else if (state == 0) {
         fn_80030964(0);
     }
+#ifndef MODULE_ALONE
     if (*(int*)((u8*)&gCamera + 0x104) == 0x102) {
         fn_3_83028();
     }
+#endif
     fn_3_9CF10("CMG::enter end");
     mLost = 0;
 }
+
+#ifdef MODULE_ALONE
+extern "C" u8 fn_2_90A98(void* p) {
+    return *(int*)((u8*)p + 0x18) == 5;
+}
+#endif
 
 void CModeGame::Exit() {
     if (mLeave == 0) {
@@ -241,7 +309,9 @@ void CModeGame::Exit() {
         }
     }
     Socket()->Unk38();
+#ifndef MODULE_ALONE
     fn_3_74868();
+#endif
     fn_3_5CC1C(mLeave);
     Color black;
     *(u32*)&black = *(const u32*)&COLOR_BLACK;
@@ -279,6 +349,48 @@ static inline bool IsStopping(int s) {
     return r;
 }
 
+#ifdef MODULE_ALONE
+void CModeGame::Update() {
+    fn_3_74918();
+    switch ((u32)mState) {
+    case 0:
+        fn_3_825B0();
+        UpdateCreatures();
+        if (!lbl_804D6DA4) {
+            fn_2_729CC();
+        }
+        break;
+    case 1:
+        mLeave = 3;
+        SetNextMode(new CModeGameFigure);
+        break;
+    case 2:
+        mLeave = 3;
+        SetNextMode(new CModeGameAccessory);
+        break;
+    case 6:
+        fn_3_5E6E4(this);
+        break;
+    case 7: {
+        int state = lbl_804605AC;
+        if (!IsStopping(state)) {
+            fn_3_5A818();
+            mState = 8;
+        }
+        break;
+    }
+    case 8:
+        SetModeUpdateType(0);
+        fn_3_5E5B0(this, mNext);
+        ((TaskManager*)&gTaskProcessManager)->Execute();
+        return;
+    }
+    ((TaskManager*)&gTaskProcessManager)->Execute();
+    if (gModeUpdateType != 6) {
+        fn_2_A0ED4();
+    }
+}
+#else
 void CModeGame::Update() {
     fn_3_74918();
     fn_3_830AC();
@@ -314,6 +426,8 @@ void CModeGame::Update() {
     ((TaskManager*)&gTaskProcessManager)->Execute();
 }
 
+#endif
+
 void CModeGame::Draw() {
     ((TaskManager*)&gTaskDrawManager)->Execute();
 }
@@ -332,7 +446,9 @@ extern "C" void fn_3_5E5B0(CModeGame* mode, int next) {
 extern "C" void fn_3_5E62C(CModeGame* mode, int next, int save) {
     mode->mNext = next;
     Socket()->OnError(0);
+#ifndef MODULE_ALONE
     fn_3_83068();
+#endif
     WaitForHost();
     fn_3_32234(gLocalPlayer);
     fn_8001BFB8();
@@ -360,7 +476,12 @@ extern "C" void fn_3_5E74C(CModeGame* mode) {
     if (lbl_804D6D48 != 0xB) {
         fn_3_5E6E4(mode);
     } else {
+#ifdef MODULE_ALONE
+        mode->mState = 6;
+        StartUnkTimer();
+#else
         fn_3_5E6E4(mode);
+#endif
     }
     fn_8000C980(lbl_804D6FB8);
 }
@@ -377,6 +498,13 @@ extern "C" void fn_3_5E7C4(CModeGame* mode) {
     SetNextMode(new CModeGameMoveZone);
 }
 
+#ifdef MODULE_ALONE
+// Ends the game to the title, unsaved.
+extern "C" void fn_2_90F84(CModeGame* mode) {
+    fn_3_5E62C(mode, 5, 0);
+}
+#endif
+
 struct Mode11Reply {
     int a;
     int b;
@@ -388,7 +516,9 @@ struct Mode11Reply {
 extern "C" void fn_3_5E81C(CModeGame* mode, const Mode11Reply* reply) {
     fn_80030964(0);
     fn_800318A8();
+#ifndef MODULE_ALONE
     sSaved.Copy(&lbl_8017C660);
+#endif
     fn_800060D8(GetModeIndex(), reply->a, reply->b, reply->c, reply->d);
     if (NetMsgBegin(0x10B)) {
         NetMsgEnd();
@@ -402,6 +532,9 @@ extern "C" void fn_3_5E904(int result) {
     if (mode->mState == 9) {
         return;
     }
+#ifdef MODULE_ALONE
+    fn_3_5E5B0(mode, 0xB);
+#else
     if (result == 0) {
         lbl_8017C660.Copy(&sSaved);
         lbl_8017C660.mSaved = 1;
@@ -413,7 +546,22 @@ extern "C" void fn_3_5E904(int result) {
     } else {
         fn_3_5E5B0(mode, 0xB);
     }
+#endif
 }
+
+#ifdef MODULE_ALONE
+// Opens the figure mode.
+extern "C" void fn_2_91068(CModeGame* mode) {
+    Socket()->OnError(0);
+    mode->mState = 1;
+}
+
+// Opens the accessory mode.
+extern "C" void fn_2_910B4(CModeGame* mode) {
+    Socket()->OnError(0);
+    mode->mState = 2;
+}
+#else
 
 // Resets the link settings (the player left the game for good).
 extern "C" void fn_3_5E9FC(CModeGame* mode) {
@@ -451,6 +599,8 @@ extern "C" void fn_3_5EAFC(void* ctx, u8 lost) {
     }
 }
 
+#endif
+
 // The play mode (asserts the current mode is it).
 extern "C" CModeGame* fn_3_5EB6C() {
     Mode* m = gCurrentMode;
@@ -462,3 +612,15 @@ extern "C" CModeGame* fn_3_5EB6C() {
 }
 
 extern "C" void fn_3_5EB88() {}
+
+#ifdef MODULE_ALONE
+extern "C" CModeGame* fn_2_91120(Mode* m) {
+    if (m->mId != 0xB) {
+        while (true) {
+        }
+    }
+    return (CModeGame*)m;
+}
+
+extern "C" void fn_2_91130() {}
+#endif
