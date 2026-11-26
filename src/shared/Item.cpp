@@ -1,9 +1,12 @@
-// Items (client and alone): an item's base class and the item-table
+// Items (client, alone and server; the server lacks the descriptions): an item's base class and the item-table
 // queries (category, subtype, the technique an item teaches, power cost),
 // and ItemFormat, the printf the game's messages go through (%I an item's
 // name, %D a number with separators). Placeholder names.
 // NONMATCHING: draft.
 #include "types.h"
+#ifdef MODULE_SERVER
+#include "server/Item.h"
+#endif
 #ifdef MODULE_ALONE
 #include "alone/Item.h"
 #endif
@@ -40,11 +43,13 @@ Item::Item(int id) {
     mFlags = gItemKind[mId].mFlags;
 }
 
+#ifndef MODULE_SERVER // (not in the server's copy)
 const char* ItemDescription(int id) {
     return lbl_3_data_3854[id];
 }
+#endif
 
-#ifdef MODULE_ALONE
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
 extern "C" u8 fn_2_173C(int id) {
     return (gItemKind[id].mFlags >> 8) & 1;
 }
@@ -82,7 +87,7 @@ int ItemSubtype(int item) {
     return -1;
 }
 
-#ifdef MODULE_ALONE
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
 // The technique an item teaches (0: none).
 int ItemTechnique(int item) {
     for (int i = 0; i < 4; i++) {
@@ -95,6 +100,7 @@ int ItemTechnique(int item) {
 #endif
 
 // The item that teaches a technique (0: none).
+#ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" int fn_3_1608(int technique) {
     for (int i = 0; i < 4; i++) {
         if (technique == sItemTechniques[i].mTechnique) {
@@ -103,6 +109,7 @@ extern "C" int fn_3_1608(int technique) {
     }
     return 0;
 }
+#endif
 
 extern "C" int fn_3_1698(int kind);
 
@@ -123,7 +130,7 @@ extern "C" int fn_3_1698(int kind) {
     return 0;
 }
 
-#ifdef MODULE_ALONE
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
 struct ItemCost {
     s16 unk0;
     s16 unk2;
