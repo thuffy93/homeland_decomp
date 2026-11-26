@@ -688,8 +688,8 @@ int fn_4_8491C(void*, void*, bool);
 #define SBC_F1540 fn_4_8491C
 int RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_F263C RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb
-int fn_4_86F00(int, int, int);
-#define SBC_F3B0C fn_4_86F00
+int CanRelocatorThrow__FP9SCreatureP9SCreaturei(int, int, int);
+#define SBC_F3B0C CanRelocatorThrow__FP9SCreatureP9SCreaturei
 int fn_4_875CC(void*, void*, bool);
 #define SBC_F41D8 fn_4_875CC
 int CanRedirect__FP9SCreatureP9SCreature(int, int);
@@ -3829,8 +3829,8 @@ int fn_2_F1540(void*, void*, bool);
 #define SBC_F1540 fn_2_F1540
 int RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_F263C RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb
-int fn_2_F3B0C(int, int, int);
-#define SBC_F3B0C fn_2_F3B0C
+int CanRelocatorThrow__FP9SCreatureP9SCreaturei(int, int, int);
+#define SBC_F3B0C CanRelocatorThrow__FP9SCreatureP9SCreaturei
 int fn_2_F41D8(void*, void*, bool);
 #define SBC_F41D8 fn_2_F41D8
 int CanRedirect__FP9SCreatureP9SCreature(int, int);

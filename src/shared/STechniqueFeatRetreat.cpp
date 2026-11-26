@@ -1,6 +1,6 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: ApplyTo: the SetNoWarp callback address is built in r4, not r5
-// (scheduling).
+// NONMATCHING: ApplyTo: the wait is extended into r5 (the original: r3, then
+// the callback address straight into r5); scheduling.
 #include "game/STechnique.h"
 #include "game/Random.h"
 
@@ -40,6 +40,8 @@ static void OnRetreatEnd(SCreature* creature);
 
 void STechniqueFeatRetreat::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
     Phenomenon* phenomenon;
+    s16 frames;
+    int wait;
     owner->OnTechniqueTarget(target);
     PhenomenonResult result;
     result.mFlags = 0;
@@ -98,8 +100,9 @@ void STechniqueFeatRetreat::ApplyTo(SCreature* owner, SCreature* target, Techniq
     if (phenomenon) {
         target->Receive(phenomenon, &result, owner);
         if (result.mCondition == 0) {
-            int frames = VariantA(0x73, owner->unk2);
-            target->SetNoWarp(frames + 0xF, OnRetreatEnd);
+            frames = VariantA(0x73, owner->unk2);
+            wait = frames;
+            target->SetNoWarp((s16)wait + 0xF, OnRetreatEnd);
         }
         msg->Add(&result);
         delete phenomenon;
