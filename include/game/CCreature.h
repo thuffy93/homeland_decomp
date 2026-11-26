@@ -121,8 +121,8 @@ public:
     virtual void SetAngle(f32 angle);
     virtual void V14();
     virtual void V18(); // per frame (AppearanceCNpc::UpdateAll)
-    void Sync();        // fn_3_8E010 (placeholder)
-    void SyncModel();   // fn_3_90734 (placeholder)
+    static void Sync();      // fn_3_8E010 (placeholder)
+    static void SyncModel(); // fn_3_90734 (placeholder)
     void ClearFlag69(); // fn_3_8E364 (placeholder)
     void ShakeToEnd();  // fn_3_8E3E0 (placeholder)
     bool HasCondition(int id);

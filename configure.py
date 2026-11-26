@@ -2035,7 +2035,7 @@ config.libs += [
             Object(NonMatching, "client/unk_05C7B0.cpp"),
             Object(NonMatching, "client/unk_05C894.cpp"),
             Object(NonMatching, "client/unk_05C978.cpp"),
-            Object(NonMatching, "client/unk_05CA5C.cpp"),
+            Object(NonMatching, "client/unk_05CA5C.cpp", source="shared/unk_05CA5C.cpp"),
             Object(Matching, "client/CModeGameInit.cpp"),
             Object(NonMatching, "client/CModeGameMoveZone.cpp"),
             Object(NonMatching, "client/CModeGame.cpp"),
