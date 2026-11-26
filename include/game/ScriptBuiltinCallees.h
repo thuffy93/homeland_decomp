@@ -696,8 +696,8 @@ int CanRedirect__FP9SCreatureP9SCreature(int, int);
 #define SBC_F4BEC CanRedirect__FP9SCreatureP9SCreature
 int GiftPrepare__FP9SCreature(void*);
 #define SBC_F526C GiftPrepare__FP9SCreature
-int fn_4_88E0C(void*, int, void*, bool);
-#define SBC_F5A18 fn_4_88E0C
+int RateRockstoneWidely__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_F5A18 RateRockstoneWidely__FP9SCreatureiP9SCreatureb
 int RateSentinelBeam__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_F63E0 RateSentinelBeam__FP9SCreatureP9SCreatureb
 int RateSentinelZapWidely__FP9SCreatureb(void*, bool);
@@ -3837,8 +3837,8 @@ int CanRedirect__FP9SCreatureP9SCreature(int, int);
 #define SBC_F4BEC CanRedirect__FP9SCreatureP9SCreature
 int GiftPrepare__FP9SCreature(void*);
 #define SBC_F526C GiftPrepare__FP9SCreature
-int fn_2_F5A18(void*, int, void*, bool);
-#define SBC_F5A18 fn_2_F5A18
+int RateRockstoneWidely__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_F5A18 RateRockstoneWidely__FP9SCreatureiP9SCreatureb
 int RateSentinelBeam__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_F63E0 RateSentinelBeam__FP9SCreatureP9SCreatureb
 int RateSentinelZapWidely__FP9SCreatureb(void*, bool);
