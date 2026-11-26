@@ -30,7 +30,7 @@ class BackpackOwner;
 void BackOutOfShop(BackpackOwner* owner);
 extern "C" void fn_2_4B5AC(BackpackOwner* owner, int tech); // shows the learnt technique (placeholder)
 
-// The god techniques' shop data (main.dol tables by technique).
+// The god techniques' shop data (alone .rodata tables by technique).
 struct GodTechniqueCost {
     /* 0x0 */ s16 mPrice;
     /* 0x2 */ u8 _2[4];
