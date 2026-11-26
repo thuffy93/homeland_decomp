@@ -6,6 +6,7 @@
 // NONMATCHING: draft.
 #include "types.h"
 #include "game/mtStream.h"
+#include "game/NetMessage.h"
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
@@ -670,3 +671,6 @@ NETWRITE(unsigned char, 0)
 #include "shared/mtCipherModule.inc"
 #include "shared/mpsCipherManager.inc"
 #endif
+
+// ---- mpsCommunicationModule ------------------------------------------------
+#include "shared/mpsCommunicationModule.inc"

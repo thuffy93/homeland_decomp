@@ -271,4 +271,131 @@ public:
     /* 0x2C */ u32 mRecvSeq;
 };
 
+class NetMessage;
+
+// A session's incoming ring buffer, handed out a message at a time.
+class mpsReceiveBuffer : public mtObject_static {
+public:
+    mpsReceiveBuffer();
+    virtual ~mpsReceiveBuffer();
+    void Release();
+    NetMessage* Receive();
+    void Reset();
+    u8 Create(u32 size, u16 port);
+    static void Reserve(u32 size, u16 port);
+
+    /* 0x04 */ u32 mSize;
+    /* 0x08 */ u8* mData;
+    /* 0x0C */ u8 unkC[0xC];
+    /* 0x18 */ u32 mHead;
+    /* 0x1C */ u32 mTail;
+    /* 0x20 */ u8 unk20[8];
+    /* 0x28 */ u8 mClosed; // (a bad message: the session closes)
+    /* 0x29 */ u8 unk29[0xF];
+};
+
+// A session's outgoing ring buffer.
+class mpsSendBuffer : public mtObject_static {
+public:
+    mpsSendBuffer();
+    virtual ~mpsSendBuffer();
+    u8 Send();
+    NetMessage* Begin(u16 port);
+    void SetCallback(void* cb, void* ctx);
+    void Reset(int mode);
+    u8 Create(u32 size, u16 port);
+    static void Reserve(u32 size, u16 port);
+
+    /* 0x04 */ u32 mSize;
+    /* 0x08 */ u8* mData;
+    /* 0x0C */ u8 unkC[0xC];
+    /* 0x18 */ u32 mSent;
+    /* 0x1C */ u32 mEnd;
+    /* 0x20 */ u8 unk20[0x18];
+};
+
+// The throughput history (one slot per second).
+struct mpsTraffic {
+    /* 0x0 */ u32 mSent;
+    /* 0x4 */ u32 mReceived;
+};
+
+// A TCP session (client mpsClientCipherManager.cpp keeps the table of them).
+class mpsCommunicationModule : public mtObject_static {
+public:
+    typedef void (mpsCommunicationModule::*State)();
+
+    mpsCommunicationModule();
+    virtual ~mpsCommunicationModule();
+
+    void Idle();
+    void Ping();
+    void SetKeepAlive(u32 seconds);
+    u8 PollReceive();
+    void PollSend();
+    void Run();
+    void SetCallback(int kind, void* cb, void* ctx);
+    void Connecting();
+    void Close();
+    u8 Connect(const char* host, u16 port, u8 noDelay, u8 keepAlive);
+    u8 Create(u32 sendSize, u32 recvSize, u16 port);
+    static void Reserve(u32 sendSize, u32 recvSize, u16 port);
+    static void SendDone(s16 result, int unused, void* ctx);
+    static void ReceiveDone(s16 result, int unused, void* ctx);
+
+    void Count(u32 sent, u32 received);
+
+    NetMessage* Receive() {
+        mIn.mClosed = 0;
+        NetMessage* msg = mIn.mHead == mIn.mTail ? 0 : mIn.Receive();
+        if (mIn.mClosed) {
+            Close();
+        }
+        return msg;
+    }
+    void Release() { mIn.Release(); }
+    NetMessage* BeginSend() { return mOut.Begin(mPort); }
+    u8 Send() {
+        if (mOut.Send()) {
+            if (mState == &mpsCommunicationModule::Run) {
+                if (!mSendIdle || !mB4) {
+                    return 1;
+                }
+                PollSend();
+            }
+            return 1;
+        }
+        return 0;
+    }
+
+    /* 0x04 */ State mState;
+    /* 0x10 */ State mSubState;
+    /* 0x1C */ s16 mSocket;
+    /* 0x20 */ mpsSendBuffer mOut;
+    /* 0x58 */ mpsReceiveBuffer mIn;
+    /* 0x90 */ u16 mPort;
+    /* 0x94 */ int mStatus; // 0 none, 1 connecting, 2 connected
+    /* 0x98 */ s16 mError;
+    /* 0x9C */ u32 mRemoteAddress;
+    /* 0xA0 */ u16 mRemotePort;
+    /* 0xA4 */ u32 mLocalAddress;
+    /* 0xA8 */ u16 mLocalPort;
+    /* 0xAA */ u8 mSendIdle;
+    /* 0xAC */ s16 mSendResult;
+    /* 0xB0 */ u32 mSending;
+    /* 0xB4 */ u8 mB4;
+    /* 0xB5 */ u8 mReceiveIdle;
+    /* 0xB6 */ s16 mReceiveResult;
+    /* 0xB8 */ void* mSendCallback;
+    /* 0xBC */ void* mReceiveCallback;
+    /* 0xC0 */ void (*mCallback)(int, void*, int);
+    /* 0xC4 */ void* mCallbackContext;
+    /* 0xC8 */ u32 mKeepAlive; // (seconds)
+    /* 0xD0 */ s64 mLastPing;
+    /* 0xD8 */ u16 mTrafficSize;
+    /* 0xDC */ u32* mTrafficTimes;
+    /* 0xE0 */ mpsTraffic* mTraffic;
+    /* 0xE4 */ u32 mTrafficIndex;
+};
+
 #endif
