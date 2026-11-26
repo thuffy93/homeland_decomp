@@ -2,11 +2,11 @@
 
 #ifndef MODULE_SERVER
 // Writes the message's data (the second buffer when set).
-void mpsMessageObject::WriteTo(mtStreamOutputBuffer* out) {
-    Prepare();
-    if (mUseSecond) {
-        if (mHeaderSize) {
-            out->Write(mData2, mHeaderSize, 0, 2);
+void mpsMessage::WriteTo(mtStreamOutputBuffer* out) {
+    WriteHeader(out);
+    if (mHasOutput) {
+        if (mLength) {
+            out->Write(mBuffer, mLength, 0, 2);
         }
     } else {
         if (mSize) {

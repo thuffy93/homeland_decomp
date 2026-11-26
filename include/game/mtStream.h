@@ -429,26 +429,44 @@ public:
     /* 0xE4 */ u32 mTrafficIndex;
 };
 
-// A message object (written by mpsSendMessage).
-class mpsMessageObject {
+// A library message: read from received data, written into its own
+// buffer (or one given), with typed reader/writer streams over them.
+class mpsMessage : public mtObject_static {
 public:
-    virtual ~mpsMessageObject();
-    virtual void unkC();
-    virtual u32 Size();
-    virtual void unk14();
-    virtual void Prepare();
+    mpsMessage();
+    virtual ~mpsMessage();
+    virtual void Clear();
+    virtual u32 HeaderSize();
+    virtual void ReadHeader(mtStreamInputBuffer* in);
+    virtual void WriteHeader(mtStreamOutputBuffer* out);
 
     void WriteTo(mtStreamOutputBuffer* out);
+    void ReadFrom(mtStreamInputBuffer* in);
+    void Reset();
+    void Finish();
+    mtStreamOutputBuffer* Writer();
+    void EndRead();
+    mtStreamInputBuffer* Reader();
+    u8 Create(u32 capacity);
+    static void Reserve(u32 capacity);
 
     /* 0x04 */ u16 mId;
-    /* 0x06 */ u8 mUseSecond;
+    /* 0x06 */ u8 mHasOutput;
     /* 0x08 */ u8* mData;
     /* 0x0C */ u32 mSize;
-    /* 0x10 */ u8 unk10[0x18];
-    /* 0x28 */ u8* mData2;
-    /* 0x2C */ u8 unk2C[0xC];
-    /* 0x38 */ u32 mHeaderSize;
+    /* 0x10 */ u32 mReadPos;
+    /* 0x14 */ mtNetStreamInputBuffer mReader;
+    /* 0x24 */ u8 mReading;
+    /* 0x28 */ u8* mBuffer;
+    /* 0x2C */ u32 mBufferSize;
+    /* 0x30 */ u8* mOutData; // (another buffer to write into)
+    /* 0x34 */ u32 mOutSize;
+    /* 0x38 */ u32 mLength;
+    /* 0x3C */ mtNetStreamOutputBuffer mWriter;
+    /* 0x4C */ u8 unk4C[4];
+    /* 0x50 */ u8 mWriting;
 };
+typedef mpsMessage mpsMessageObject;
 
 struct OSMutex {
     u8 unk0[0x18];
@@ -478,6 +496,102 @@ public:
     /* 0x10 */ u16 m10;
     /* 0x14 */ u8* mEntries; // [mCount], 0x28 each
     /* 0x18 */ OSMutex mMutex;
+};
+
+// A fixed-capacity stack.
+template <class T>
+class mtStack : public mtObject_static {
+public:
+    mtStack();
+    virtual ~mtStack();
+    static void Reserve(int capacity);
+    u8 Create(int capacity);
+    u8 Push(T value);
+    T Pop();
+
+    /* 0x4 */ int mCapacity;
+    /* 0x8 */ T* mData;
+    /* 0xC */ int mTop;
+};
+
+template <class T>
+mtStack<T>::mtStack() {
+    mCapacity = 0;
+    mData = 0;
+    mTop = -1;
+}
+
+template <class T>
+mtStack<T>::~mtStack() {
+    if (mData) {
+        mtHeapFree(mData);
+        mData = 0;
+    }
+}
+
+template <class T>
+void mtStack<T>::Reserve(int capacity) {
+    if (capacity > 0) {
+        mtHeapReserve(capacity * 4);
+    }
+}
+
+template <class T>
+u8 mtStack<T>::Create(int capacity) {
+    if (capacity <= 0) {
+        return 0;
+    }
+    mCapacity = capacity;
+    mData = (T*)mtHeapAlloc(mCapacity * 4);
+    if (!mData) {
+        mCapacity = 0;
+        return 0;
+    }
+    mTop = -1;
+    return 1;
+}
+
+template <class T>
+u8 mtStack<T>::Push(T value) {
+    if (mTop >= mCapacity - 1) {
+        return 0;
+    }
+    mData[++mTop] = value;
+    return 1;
+}
+
+template <class T>
+T mtStack<T>::Pop() {
+    if (mTop == -1) {
+        return 0;
+    }
+    return mData[mTop--];
+}
+
+// The server's listening socket, handing accepted connections to sessions
+// from its pool.
+class mpsListenModule : public mtObject_static {
+public:
+    mpsListenModule();
+    virtual ~mpsListenModule();
+    mpsCommunicationModule* Poll();
+    static void AcceptCallback(s16 socket, u32* peer, s16 port, void* ctx);
+    void Release(mpsCommunicationModule* session);
+    void Stop();
+    u8 Listen(const char* host, u16 port, u8 noDelay, u8 keepAlive);
+    u8 Create(u16 count, u32 sendSize, u32 recvSize, u16 maxMessage);
+    static void Reserve(u16 count, u32 sendSize, u32 recvSize, u16 maxMessage);
+
+    /* 0x04 */ u16 mCount;
+    /* 0x08 */ mtStack<mpsCommunicationModule*> mPool;
+    /* 0x18 */ s16 mSocket;
+    /* 0x1C */ void* mDispatcher;
+    /* 0x20 */ u8 mIdle;
+    /* 0x22 */ s16 mAccepted; // (-4: none)
+    /* 0x24 */ u32 mPeer[5];
+    /* 0x38 */ s16 mPeerPort;
+    /* 0x3C */ u8 mListening;
+    /* 0x40 */ s16 mError;
 };
 
 #endif

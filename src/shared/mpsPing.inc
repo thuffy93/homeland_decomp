@@ -71,7 +71,7 @@ u8 mpsSendMessage(mpsSessionRef* ref, mpsMessageObject* m) {
     if (!msg) {
         return 0;
     }
-    if (m->mHeaderSize + m->Size() <= msg->mSize) {
+    if (m->mLength + m->HeaderSize() <= msg->mSize) {
         out.Attach(msg->mBegin, msg->mSize);
         m->WriteTo(&out);
         msg->mCur += out.mPos;
