@@ -1410,7 +1410,7 @@ config.libs += [
             Object(Matching, "alone/unk_077CF4.cpp"),
             Object(Matching, "alone/CToolItem.cpp", source="shared/CToolItem.cpp"),
             Object(Matching, "alone/CMoneyItem.cpp", source="shared/CMoneyItem.cpp"),
-            Object(NonMatching, "alone/unk_0782C8.cpp"),
+            Object(Matching, "alone/unk_0782C8.cpp"),
             Object(Matching, "alone/unk_078408.cpp"),
             Object(Matching, "alone/unk_0784EC.cpp"),
             Object(Matching, "alone/unk_0785D0.cpp"),
