@@ -2364,7 +2364,9 @@ extern ScreenLayer lbl_804605AC[4];
 Color* fn_80030D2C(int layer);                              // the layer's color
 void fn_80031090(int layer, const Color* to, s16 duration); // fades the layer to a color
 void fn_3_9D98C(void* object);                              // (placeholder)
-void fn_3_9D758();                                          // (placeholder)
+}
+void UpdateFieldShown(); // FieldShown.cpp
+extern "C" {
 void fn_3_17478(CameraFollow* follow);                      // (placeholder)
 void fn_3_17074(CameraField* field, f32 height);            // (placeholder)
 }
@@ -2413,7 +2415,7 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
         f32 height = *(f32*)((u8*)f + 0xE4);
         fn_3_17074(gCamera.GetField(), height);
     }
-    fn_3_9D758();
+    UpdateFieldShown();
     if (lbl_804605AC[2].mType != 6) {
         // Copy-constructed colours are copied as words in the original.
         Color cur;

@@ -169,7 +169,6 @@
 #define fn_3_83E94 fn_2_9F8C0
 #define fn_3_84C70 fn_2_1CDAC
 #define fn_3_84CF4 fn_2_1CE30
-#define fn_3_9D758 fn_2_33A58
 #define fn_3_9D98C fn_2_33C8C
 #define fn_3_9E374 fn_2_34674
 #define fn_3_AE54 fn_2_A11C
