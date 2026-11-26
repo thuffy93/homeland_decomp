@@ -1594,6 +1594,8 @@ u8 CMyPlayer::IsActing() {
 class MenuRingPC : public MenuRing {
 public:
     MenuRingPC(const MenuPoint& center, CMyPlayer* p, MenuStack* stack, int dir);
+
+    /* 0x10 */ void* mInfo;
 };
 
 // The item menu for a picked item (kind 2 for unusable equipment).
@@ -2956,6 +2958,8 @@ extern "C" void fn_3_313BC(CMyPlayer* p, const TextMsg* msg) {
 class MenuMap : public Menu {
 public:
     MenuMap(void* user, MenuStack* stack, s16 x, s16 y, int (*callback)(void* user, int result));
+
+    /* 0x10 */ u8 mStrategy[0x18];
 };
 
 extern "C" void fn_3_314E8(CMyPlayer* p, const PosMsg* msg) {
