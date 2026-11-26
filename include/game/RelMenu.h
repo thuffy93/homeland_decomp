@@ -64,6 +64,8 @@ public:
 
     // Sets the item text size and colour.
     void BeginText() const;
+    // A caption at (x, y) beside the window.
+    void SetCaption(s16 x, s16 y, const char* text);
     // Closes the frame's menu after frames frames.
     void SetTimeout(s16 frames, s8 fixed);
 
