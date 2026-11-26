@@ -1,7 +1,10 @@
-// The Creature base (client and alone; the splitter's unit name): a
+// The Creature base (client and alone Creature_2, server Creature; the
+// splitter's unit names): a
 // creature's setup, stats with their equipment and condition bonuses,
 // distances and angles, free-spot searches and its kind's class.
-// Placeholder names.
+// Placeholder names. The server builds the host's parts (CREATURE_HOST)
+// without the small virtuals its copy lacks (include/server/Creature_2.h
+// maps the client names, generated through the alone ones).
 // NONMATCHING: draft.
 #include "game/CCreature.h"
 #include "game/StateCC.h"
@@ -10,6 +13,14 @@
 #ifdef MODULE_ALONE
 #include "alone/Creature_2.h"
 #include "game/SCreature.h"
+#endif
+#ifdef MODULE_SERVER
+#include "server/Creature_2.h"
+#include "game/SCreature.h"
+#endif
+// The host's parts (alone and the server).
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
+#define CREATURE_HOST 1
 #endif
 
 #define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
@@ -35,7 +46,7 @@ s16 fn_3_87844(s16* value, int delta); // within 1..999
 u8 fn_3_87740(CCreature* c);
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
 extern "C" void fn_3_85308(CCreature* c, int type, int kind, const Vec2* pos, const f32* facing);
 f32 NormalizeAngle(f32 angle);
 
@@ -168,7 +179,7 @@ extern "C" int fn_3_85644(CCreature* c) {
     return 2;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
 // Adds to the HP within 0 and the maximum: the new HP.
 int AddHp(SCreature* creature, s16 amount) {
     CCreature* c = (CCreature*)creature;
@@ -197,10 +208,12 @@ int CCreature::GetForce() {
     return force;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
+#ifndef MODULE_SERVER // (not in the server's copy)
 int CCreature::V24() {
     return 0;
 }
+#endif
 #endif
 
 int CCreature::GetAgility() {
@@ -216,10 +229,12 @@ int CCreature::GetAgility() {
     return agility;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
+#ifndef MODULE_SERVER // (not in the server's copy)
 int CCreature::V28() {
     return 0;
 }
+#endif
 #endif
 
 int CCreature::GetMind() {
@@ -235,10 +250,12 @@ int CCreature::GetMind() {
     return mind;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
+#ifndef MODULE_SERVER // (not in the server's copy)
 int CCreature::V2C() {
     return 0;
 }
+#endif
 #endif
 
 static inline const MonsterStats& MonsterStatsOf(int kind) {
@@ -295,7 +312,7 @@ static inline s16 ChargeCost(u8 level, int charge) {
     return cost;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
 extern "C" u8 fn_2_207E0(CCreature* c) {
     return c->V74();
 }
@@ -318,10 +335,12 @@ int CCreature::GetAttack(int hand) {
     return attack;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
+#ifndef MODULE_SERVER // (not in the server's copy)
 int CCreature::V30() {
     return 0;
 }
+#endif
 #endif
 
 static inline f32 RoundF(f32 x) {
@@ -338,10 +357,12 @@ int CCreature::GetDefense() {
     return defense;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
+#ifndef MODULE_SERVER // (not in the server's copy)
 int CCreature::V34() {
     return 0;
 }
+#endif
 
 u8 GetKindBase(int kind);
 extern "C" u8 fn_2_209F8(u8* value, int delta); // within 0..100
@@ -356,9 +377,11 @@ u8 CriticalChance(CCreature* c) {
     return chance;
 }
 
+#ifndef MODULE_SERVER // (not in the server's copy)
 int CCreature::V38() {
     return 0;
 }
+#endif
 #endif
 
 extern const u32 gLevelExp[32][50];
@@ -433,7 +456,7 @@ int CCreature::GetMaxPower() {
     return power;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
 s16 CCreature::AddPower(int amount) {
     int power = mPower + amount;
     if (amount < 0) {
@@ -497,7 +520,7 @@ extern "C" f32 fn_3_861AC(CCreature* c) {
     return speed;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
 // The kind's speed.
 extern "C" void fn_2_1E580(CCreature* c) {
     c->m30 = gModelInfo[c->unk2].mSpeed;
@@ -513,7 +536,7 @@ void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves pos along 
 f32 fn_80008950(const Vec2* v);                              // the length (main.dol)
 Vec3* fn_80008E84(Vec3* out, const Vec2* pos);               // (x, 0, y) (main.dol)
 Vec2* fn_80008738(Vec2* out, const Vec3* in);                // (x, z) (main.dol)
-#ifndef MODULE_ALONE
+#ifndef CREATURE_HOST
 u8 fn_3_139D4(CameraField* field, f32 radius, const Vec3* to, void* at, int flags);
 #endif
 u8 fn_3_875F4(CCreature* a, CCreature* b);
@@ -610,7 +633,7 @@ extern "C" u8 fn_3_8621C(CCreature* self, Camera* area, const Vec2* from, const 
     return clear;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
 static inline bool FlagSet(s8 flags, int mask) {
     bool set;
     if (flags & mask) {
@@ -627,6 +650,7 @@ static inline bool IsFree(CCreature* c) {
 }
 
 // Can be targeted: present, alive (or a corpse that can be, or bound), and free.
+#ifndef MODULE_SERVER // (not in the server's copy)
 int CCreature::V60() {
     bool present = !m4B;
     if (present) {
@@ -634,6 +658,7 @@ int CCreature::V60() {
     }
     return present && IsFree(this);
 }
+#endif
 
 extern "C" u8 fn_2_1EB00(CCreature* c, const Vec2* to) {
     return c->GetCamera()->GetField()->IsBlocked(&c->mPos, to);
@@ -843,7 +868,7 @@ u8 CCreature::V54(Camera* area, f32 range, f32* facing, f32* turn, f32* distance
     return V58(area, &to) != 0;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
 // (FieldBlocked is declared in alone/Creature_2.h.)
 extern "C" u8 fn_2_20230(Camera* area, const Vec2* at, f32 size);
 
@@ -882,7 +907,7 @@ extern "C" u8 fn_2_20230(Camera* area, const Vec2* at, f32 size) {
 }
 #endif
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
 // Whether a creature of the other side is within a distance of a point.
 extern "C" u8 fn_2_1FE1C(CCreature* c, const Vec2* at, f32 distance) {
     f32 radius = c->mRadius;
@@ -939,7 +964,7 @@ extern "C" int fn_3_86D94(CCreature* c, Vec2* out, int want, Camera* area, const
     return found;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
 // Where a spot search stands (kept by the caller between frames).
 struct SpotState {
     /* 0x00 */ Vec2 mPos;
@@ -1161,10 +1186,12 @@ u8 CCreature::V58(Camera* area, const Vec2* to) {
     return 1;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
+#ifndef MODULE_SERVER // (not in the server's copy)
 u8 CCreature::V5C() {
     return IsFree(this);
 }
+#endif
 #endif
 
 extern "C" bool fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode) {
@@ -1327,18 +1354,21 @@ extern "C" u8 fn_3_87740(CCreature* c) {
     return 0;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
+#ifndef MODULE_SERVER // (not in the server's copy)
 FlagAndValue* CCreature::V8C() {
     return 0;
 }
+#endif
 #endif
 
 extern "C" void fn_3_877A0(const u16* item, u8 use) {
     lbl_3_data_1B298 = use ? *item : 0xFFFF;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
 // The base's deleting destructor.
+#ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" CCreature* fn_2_20918(CCreature* c, s16 flags) {
     if (c) {
         *(void***)((u8*)c + 0x54) = SCREATURE_BASE_VTABLE;
@@ -1349,12 +1379,15 @@ extern "C" CCreature* fn_2_20918(CCreature* c, s16 flags) {
     return c;
 }
 #endif
+#endif
 
+#ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" void fn_3_877C4(CCreature* c, s8 value) {
     c->m20 = value;
 }
+#endif
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
 extern const char* gCitizenNames[];
 
 static inline const char* const& CitizenName(int kind) {
@@ -1369,6 +1402,7 @@ static inline const char* const& CitizenName(int kind) {
     return gCitizenNames[kind];
 }
 
+#ifndef MODULE_SERVER // (not in the server's copy)
 const char* CCreature::GetName() {
     return CitizenName(unk2);
 }
@@ -1393,12 +1427,14 @@ CreatureWeapon* CCreature::GetWeapon() {
     return 0;
 }
 #endif
+#endif
 
 extern "C" int fn_3_877CC() {
     return 0;
 }
 
-#ifdef MODULE_ALONE
+#ifdef CREATURE_HOST
+#ifndef MODULE_SERVER // (not in the server's copy)
 u8 CCreature::V6C() {
     return 0;
 }
@@ -1406,6 +1442,7 @@ u8 CCreature::V6C() {
 u8 CCreature::V70() {
     return 0;
 }
+#endif
 
 extern "C" u8 fn_2_209F8(u8* value, int delta) {
     int v = *value + delta;
