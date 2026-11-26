@@ -2950,13 +2950,14 @@ extern "C" void fn_3_313BC(CMyPlayer* p, const TextMsg* msg) {
     }
 }
 
-extern "C" void* fn_3_69A20(void* menu, CMyPlayer* p, void* stack, s16 x, s16 y, int (*callback)(CMyPlayer*, int));
+// The map menu (MenuMap_Strategy.cpp).
+class MenuMap : public Menu {
+public:
+    MenuMap(void* user, MenuStack* stack, s16 x, s16 y, int (*callback)(void* user, int result));
+};
 
 extern "C" void fn_3_314E8(CMyPlayer* p, const PosMsg* msg) {
-    Menu* m = (Menu*)fn_80013694(0x28);
-    if (m) {
-        m = (Menu*)fn_3_69A20(m, p, p->mMenu, msg->mX, msg->mY, fn_3_2FC40);
-    }
+    Menu* m = new MenuMap(p, (MenuStack*)p->mMenu, msg->mX, msg->mY, (int (*)(void*, int))fn_3_2FC40);
     if (!m) {
         while (true) {
         }
