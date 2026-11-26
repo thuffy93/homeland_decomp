@@ -569,11 +569,13 @@ struct MpsNetSettings {
     dst->m2C[6] = src->m28[6]; \
 } while (0)
 
+int mpsNetPoll();
+struct mpsNetSettings;
+int mpsNetStart(const mpsNetSettings* s);
+
 extern "C" {
 void fn_3_AA588();
 int fn_3_AA4AC();
-int fn_3_A8D40();
-int fn_3_A931C(MpsNetSettings* s);
 int fn_3_AA7F0(MpsNetSettings* s);
 void fn_3_AB1D0();
 u8 fn_3_AB304(MpsManager* m);
@@ -596,7 +598,7 @@ extern "C" int fn_3_9FB6C() {
     if (sMgr.mStarted) {
         return 2;
     }
-    int error = fn_3_A8D40();
+    int error = mpsNetPoll();
     if (error != 0) {
         return error;
     }
@@ -619,7 +621,7 @@ extern "C" int fn_3_9FBE4(const NetConfig* config) {
     }
     MpsNetSettings s;
     CONVERT((&s), config);
-    return fn_3_A931C(&s);
+    return mpsNetStart((const mpsNetSettings*)&s);
 }
 
 extern "C" int fn_3_9FD14() {

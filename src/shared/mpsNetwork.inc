@@ -15,6 +15,17 @@ s16 ppp_stop(void* how);
 void ppp_term();
 void fn_80075BB4(void* options, int);               // PPP options
 void fn_80075C40(void* state);                      // the PPP state
+int fn_800A0990();                                   // the DHCP lease state
+s16 some_if_init(s16 handle, int, u16 mtu);
+s16 if_config(s16 handle, void* config);
+s16 route4_add(int, int, u32 gateway);
+s16 dns_init();
+s16 dns_set_server(void* server);
+s16 fn_80082234();                                   // Ethernet init
+s16 fn_80083704();                                   // the Ethernet interface
+int DHCP_init(s16 handle);
+int DHCP_hostname(u32 name);
+int DHCP_request_nb(int, int, u32 lease, int, u32* address, u32* netmask, u32* broadcast, int retries);
 }
 
 // The library's network settings (mpsClientCipherManager.cpp's
@@ -44,7 +55,9 @@ struct mpsNetSettings {
 };
 
 struct mpsNetState {
-    /* 0x000 */ u8 unk0[0x2C];
+    /* 0x000 */ u8 unk0[0x22];
+    /* 0x022 */ u8 mInitialized;
+    /* 0x023 */ u8 unk23[9];
     /* 0x02C */ mpsNetSettings mSettings;
     /* 0x074 */ u32 mDevice;
     /* 0x078 */ u32 mAddress;
@@ -53,12 +66,15 @@ struct mpsNetState {
     /* 0x084 */ u32 mGateway;
     /* 0x088 */ u32 mDns1;
     /* 0x08C */ u32 mDns2;
-    /* 0x090 */ u8 unk90[0x78];
+    /* 0x090 */ u8 unk90[0x70];
+    /* 0x100 */ s64 mDeadline; // (static addressing: link-up deadline)
     /* 0x108 */ int mStatus;
 };
 
 static mpsNetState sNet;
+static s16 sIfHandle = -1;
 static s16 sPppHandle = -1;
+static s16 sEtherHandle;
 
 // The PPP state (fn_80075C40).
 struct mpsPppState {
@@ -82,7 +98,7 @@ static inline int Report() {
 }
 
 // Waits on DHCP.
-static int PollDhcp() {
+static inline int WaitDhcp() {
     mpsNetState* n = &sNet;
     OSYieldThread();
     int state = fn_800A0998();
@@ -152,6 +168,11 @@ static int PollDhcp() {
         return 4;
     }
     return 0;
+}
+
+// (Kept out of line, unused.)
+static int PollDhcp() {
+    return WaitDhcp();
 }
 
 static inline void TakePppAddress(mpsPppState* p) {
@@ -349,4 +370,244 @@ static int StartPpp() {
     memset(&p, 0, 0x38);
     n->mStatus = 0;
     return 0;
+}
+
+// Whether the link is up.
+static inline u8 LinkUp(mpsNetState* n) {
+    if (sIfHandle == -1) {
+        return 0;
+    }
+    switch (n->mSettings.mMode) {
+    case 0:
+    case 1: {
+        mpsPppState p;
+        memset(&p, 0, 0x38);
+        fn_80075C40(&p);
+        if (p.mState == 4) {
+            return 1;
+        }
+        return 0;
+    }
+    case 2:
+        if (GetEtherLinkState() != 1) {
+            return 0;
+        }
+        if (fn_800A0990() == 3) {
+            return 1;
+        }
+        return 0;
+    case 3:
+        if (GetEtherLinkState() == 1) {
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Waits for the link with a static address.
+static inline int PollStatic(mpsNetState* n) {
+    OSYieldThread();
+    if (!LinkUp(n)) {
+        if (OSGetTime() >= n->mDeadline) {
+            return 0xC;
+        }
+        mpsNetSettings* s = &n->mSettings;
+        if (s->mCallback && !s->mCallback(5, s->mContext)) {
+            return 4;
+        }
+        return 0;
+    }
+    if (LinkUp(n) != 1) {
+        return 0x14;
+    }
+    mpsNetSettings* s = &n->mSettings;
+    n->mStatus = 6;
+    if (s->mCallback && !s->mCallback(6, s->mContext)) {
+        return 4;
+    }
+    return 0;
+}
+
+static inline int ConfigureInterface(mpsNetState* n) {
+    if (sIfHandle == -1) {
+        return 0x14;
+    }
+    struct {
+        u32 mLength;
+        u32 mAddress;
+        u32 mNetmask;
+        u32 mBroadcast;
+        u8 unk10[0xC];
+    } config;
+    memset(&config, 0, 0x1C);
+    config.mLength = 4;
+    config.mAddress = n->mAddress;
+    config.mNetmask = n->mNetmask;
+    config.mBroadcast = n->mBroadcast;
+    if (if_config(sIfHandle, &config)) {
+        return 6;
+    }
+    if (n->mGateway && route4_add(0, 0, n->mGateway)) {
+        return 6;
+    }
+    return 0;
+}
+
+static inline int ConfigureDns(mpsNetState* n) {
+    if (dns_init()) {
+        return 0x14;
+    }
+    struct {
+        u32 mLength;
+        u32 mAddress;
+    } dns;
+    dns.mLength = 4;
+    dns.mAddress = n->mDns1;
+    if (dns_set_server(&dns)) {
+        return 7;
+    }
+    if (n->mDns1 != n->mDns2 && n->mDns2) {
+        struct {
+            u32 mLength;
+            u32 mAddress;
+        } dns2;
+        dns2.mLength = 4;
+        dns2.mAddress = n->mDns2;
+        dns_set_server(&dns2);
+    }
+    return 0;
+}
+
+// Polls the link coming up (0 fine so far, else the error).
+int mpsNetPoll() {
+    mpsNetState* n = &sNet;
+    int error = 0;
+    switch (n->mSettings.mMode) {
+    case 0:
+        error = PollPpp();
+        break;
+    case 1:
+        error = PollPpp();
+        break;
+    case 2:
+        error = WaitDhcp();
+        break;
+    case 3:
+        error = PollStatic(n);
+        break;
+    }
+    if (n->mStatus == 6) {
+        mpsNetSettings* s = &n->mSettings;
+        if (s->mC && some_if_init(sIfHandle, 1, s->mC)) {
+            return 5;
+        }
+        error = ConfigureInterface(n);
+        if (error != 0) {
+            return error;
+        }
+        error = ConfigureDns(n);
+    }
+    return error;
+}
+
+#define OS_TICKS_PER_MS (OS_TIMER_CLOCK / 1000)
+
+// Waits a moment for the interface.
+static inline void WaitMs(u32 ms) {
+    s64 deadline = (OSGetTime() / OS_TICKS_PER_MS + ms) * OS_TICKS_PER_MS;
+    do {
+        OSYieldThread();
+    } while (OSGetTime() < deadline);
+}
+
+static inline int StartEther() {
+    if (fn_80082234() < 0) {
+        return 0x14;
+    }
+    s16 handle = fn_80083704();
+    if (handle < 0) {
+        return 0x14;
+    }
+    sEtherHandle = handle;
+    return 0;
+}
+
+static inline int StartDhcp(mpsNetState* n, mpsNetSettings* s) {
+    if (DHCP_init(sEtherHandle)) {
+        return 0x14;
+    }
+    if (s->mHostName && DHCP_hostname(s->mHostName)) {
+        return 0x14;
+    }
+    if (DHCP_request_nb(0, 0, 86400, 0, &n->mAddress, &n->mNetmask, &n->mBroadcast, 10)) {
+        return 0x14;
+    }
+    n->mStatus = 0;
+    return 0;
+}
+
+// Starts bringing the link up with the settings.
+int mpsNetStart(const mpsNetSettings* settings) {
+    mpsNetState* n = &sNet;
+    if (!n->mInitialized) {
+        return 1;
+    }
+    if (sIfHandle != -1) {
+        return 2;
+    }
+    mpsNetSettings* s = &n->mSettings;
+    *s = *settings;
+    int error;
+    if (n->mDevice == 0x02020000) {
+        if (settings->mMode != 0) {
+            return 3;
+        }
+        error = StartPpp();
+        if (error != 0) {
+            return error;
+        }
+        sIfHandle = sPppHandle;
+        return 0;
+    }
+    if (n->mDevice != 0x04020200) {
+        return 0x14;
+    }
+    switch (settings->mMode) {
+    case 1:
+        error = StartPpp();
+        if (error != 0) {
+            return error;
+        }
+        sIfHandle = sPppHandle;
+        return 0;
+    case 2:
+        error = StartEther();
+        if (error != 0) {
+            return error;
+        }
+        WaitMs(10);
+        error = StartDhcp(n, s);
+        if (error != 0) {
+            return error;
+        }
+        sIfHandle = sEtherHandle;
+        return 0;
+    case 3:
+        error = StartEther();
+        if (error != 0) {
+            return error;
+        }
+        WaitMs(10);
+        n->mAddress = settings->mAddress;
+        n->mNetmask = settings->mNetmask;
+        n->mBroadcast = settings->mBroadcast;
+        n->mGateway = settings->mGateway;
+        n->mDns1 = settings->mDns1;
+        n->mDns2 = settings->mDns2;
+        sIfHandle = sEtherHandle;
+        n->mDeadline = (OSGetTime() / OS_TICKS_PER_MS + 5000) * OS_TICKS_PER_MS;
+        return 0;
+    }
+    return 3;
 }
