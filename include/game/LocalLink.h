@@ -1,0 +1,64 @@
+#ifndef GAME_LOCALLINK_H
+#define GAME_LOCALLINK_H
+
+// The local link (alone): the client and the host exchange LocalMessages
+// through two MsgQueues instead of a socket (unk_01A960.cpp is the client
+// end, unk_01B2A4.cpp the host end, mtNetStreamInputBuffer.cpp the
+// message, unk_01B72C.cpp the shared state). Placeholder names.
+#include "types.h"
+#include "game/MsgQueue.h"
+
+class mpsStream;
+
+// (Its MsgWriter is a member: the vtable is set before it is built.)
+class mtNetStreamOutputBuffer {
+public:
+    mtNetStreamOutputBuffer(void* buf, u32 size) : mWriter(buf, size) {}
+    virtual ~mtNetStreamOutputBuffer() {}
+
+    /* 0x0 */ MsgWriter mWriter;
+};
+
+class mtNetStreamInputBuffer : public MemReader {
+public:
+    mtNetStreamInputBuffer(void* buf, int size) : MemReader(buf, size) {}
+    virtual ~mtNetStreamInputBuffer() {}
+};
+
+// A message of the local link (alone GameObject.cpp's LocalMessage).
+class LocalMessage {
+public:
+    LocalMessage();
+    LocalMessage(MemReader* reader, u32 size); // reads one from a queue
+
+    /* 0x000 */ u16 mId;
+    /* 0x002 */ u16 mClient;
+    /* 0x004 */ u8 unk4[4];
+    /* 0x008 */ u8 mData[0x300];
+    /* 0x308 */ u32 mSize;
+    /* 0x30C */ mtNetStreamOutputBuffer mOut;
+    /* 0x31C */ mtNetStreamInputBuffer mIn;
+};
+
+// Two countdowns, each with its start value (unk_01BD74.cpp).
+struct Countdowns {
+    void Clear();
+    void Set(s16 a, s16 b);
+    void Tick();
+
+    /* 0x0 */ s16 mStartA;
+    /* 0x2 */ s16 mA;
+    /* 0x4 */ s16 mStartB;
+    /* 0x6 */ s16 mB;
+};
+
+extern "C" {
+extern MsgQueue lbl_2_bss_69B0; // to the host (unk_01BD74.cpp)
+extern MsgQueue lbl_2_bss_69F4; // to the client
+extern int lbl_2_bss_2CE4;      // the client is connected (unk_01B72C.cpp)
+extern int lbl_2_bss_2CE8;      // the link state: 1 opening, 2 open
+extern int lbl_2_bss_2CEC;
+extern Countdowns lbl_2_bss_2CF0; // the host's receive interval
+}
+
+#endif

@@ -2,18 +2,13 @@
 // client's connection calls and its NetMessage, whose messages go to the
 // host's queue and come from the client's. Placeholder names.
 // NONMATCHING: draft.
-#include "game/MsgQueue.h"
+#include "game/LocalLink.h"
 #include "game/NetMessage.h"
 #include "game/main/mpsStream.h"
 #include "game/common.h"
 
 extern "C" {
 void fn_2_1B79C();          // the host's frame (unk_01B72C.cpp)
-extern int lbl_2_bss_2CE4;  // connected (unk_01B72C.cpp)
-extern int lbl_2_bss_2CE8;  // the link state (unk_01B8AC.cpp)
-extern int lbl_2_bss_2CEC;
-extern MsgQueue lbl_2_bss_69B0; // to the host (unk_01BD74.cpp)
-extern MsgQueue lbl_2_bss_69F4; // to the client
 }
 int GetModeFrameCount();
 

@@ -475,13 +475,13 @@ alone/unk_01B72C.cpp:
 	.text       start:0x0001B72C end:0x0001B8AC
 	.ctors      start:0x0000011C end:0x00000120
 	.rodata     start:0x00023CA0 end:0x00023CA8
-	.bss        start:0x00002C88 end:0x00002CE8
+	.bss        start:0x00002C88 end:0x00002CF8
 
 alone/unk_01B8AC.cpp:
 	.text       start:0x0001B8AC end:0x0001BC4C
 	.ctors      start:0x00000120 end:0x00000124
 	.rodata     start:0x00023CA8 end:0x00023CB0
-	.bss        start:0x00002CE8 end:0x00002D50
+	.bss        start:0x00002CF8 end:0x00002D50
 
 alone/unk_01BC4C.cpp:
 	.text       start:0x0001BC4C end:0x0001BD74
