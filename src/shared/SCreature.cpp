@@ -2080,10 +2080,23 @@ int SCreature::ReportFailure(PhenomenonResult* result) {
     switch (result->mSuccess) {
     case 1: case 2: case 3: case 4: case 5: case 6: case 7:
         if (mType & 0x10) {
+#ifdef MODULE_SERVER
+            u8 a;
+            s8 b;
+            u16 id;
             HostSendEscaped(WorldKeyB(this));
-            s8 b = result->mBytes[1];
-            u8 a = result->mSuccess;
-            u16 id = mId;
+            b = result->mBytes[1];
+            id = mId;
+            a = result->mSuccess;
+#else
+            u16 id;
+            u8 a;
+            s8 b;
+            HostSendEscaped(WorldKeyB(this));
+            b = result->mBytes[1];
+            a = result->mSuccess;
+            id = mId;
+#endif
             if (BeginHostMsg(0x1C1)) {
                 HostWriteU16(id);
                 HostWriteU8(a);
