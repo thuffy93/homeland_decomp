@@ -1,4 +1,5 @@
-// Reads a list of action targets from a message (client).
+// Reads a list of action targets from a message (client and alone; in alone
+// this unit also has ActionTargetList::Add and ActionTarget::operator=).
 #include "game/StateCC.h"
 #include "game/ManualMsgRecver.h"
 #include "game/main/mpsStream.h"
@@ -40,3 +41,7 @@ u32 ReadActionTargets(ActionTargetList* list, void* buf, u32 size) {
     }
     return count;
 }
+
+#ifdef MODULE_ALONE
+#include "shared/ActionTargetCopy.inc"
+#endif

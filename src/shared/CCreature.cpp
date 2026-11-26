@@ -3321,50 +3321,8 @@ extern "C" void fn_3_26360(CCreature* c, const u8* msg) {
     c->ChangeMotion(new (c) MotionStateCCAttack(&targets, 1, 0));
 }
 
-#ifndef MODULE_ALONE // elsewhere in alone
-void ActionTargetList::Add(const ActionTarget& target) {
-    mItems[mCount++] = target;
-    if (mCount > 30) {
-        while (true) {
-        }
-    }
-}
-#endif
-
-// Each union member in turn (the members' empty assignments make each a
-// field-by-field copy, as the implicit one would).
-#ifndef MODULE_ALONE // elsewhere in alone
-ActionTarget& ActionTarget::operator=(const ActionTarget& o) {
-    mKind = o.mKind;
-    mId = o.mId;
-    mFlags = o.mFlags;
-    unk7 = o.unk7;
-    mMove = o.mMove;
-    unkA = o.unkA;
-    unkB = o.unkB;
-    unkC = o.unkC;
-    unkD = o.unkD;
-    unkE = o.unkE;
-    unkF = o.unkF;
-    unkG = o.unkG;
-    unkH = o.unkH;
-    unkI = o.unkI;
-    unkJ = o.unkJ;
-    unkK = o.unkK;
-    unkL = o.unkL;
-    unkM = o.unkM;
-    unkN = o.unkN;
-    unkO = o.unkO;
-    unkP = o.unkP;
-    unkQ = o.unkQ;
-    unkR = o.unkR;
-    unkS = o.unkS;
-    unkT = o.unkT;
-    mFace = o.mFace;
-    mClones = o.mClones;
-    unkU = o.unkU;
-    return *this;
-}
+#ifndef MODULE_ALONE // in unk_087CEC.cpp in alone
+#include "shared/ActionTargetCopy.inc"
 #endif
 
 extern "C" const char* const gMsgMissCast4;
