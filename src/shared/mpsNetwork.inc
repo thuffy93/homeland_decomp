@@ -1027,3 +1027,97 @@ u8 mpsNetStop() {
     n->mStatus = 0;
     return 1;
 }
+
+// Brings the link up with the settings, waiting until it is done.
+int mpsNetStartBlocking(const mpsNetSettings* settings) {
+    mpsNetState* n = &sNet;
+    if (!n->mInitialized) {
+        return 1;
+    }
+    if (sIfHandle != -1) {
+        return 2;
+    }
+    mpsNetSettings* s = &n->mSettings;
+    *s = *settings;
+    int error;
+    if (n->mDevice == 0x02020000) {
+        if (settings->mMode != 0) {
+            return 3;
+        }
+        error = mpsConnectPpp(s);
+        if (error != 0) {
+            return error;
+        }
+        sIfHandle = sPppHandle;
+    } else if (n->mDevice == 0x04020200) {
+        switch (settings->mMode) {
+        case 1:
+            error = mpsConnectPpp(s);
+            if (error != 0) {
+                if (GetEtherLinkState() != 1) {
+                    return 0xC;
+                }
+                return error;
+            }
+            sIfHandle = sPppHandle;
+            break;
+        case 2:
+            error = StartEther();
+            if (error != 0) {
+                return error;
+            }
+            error = mpsConnectDhcp(s);
+            if (error != 0) {
+                if (GetEtherLinkState() != 1) {
+                    return 0xC;
+                }
+                return error;
+            }
+            sIfHandle = sEtherHandle;
+            break;
+        case 3: {
+            error = StartEther();
+            if (error != 0) {
+                return error;
+            }
+            WaitMs(10);
+            n->mAddress = settings->mAddress;
+            n->mNetmask = settings->mNetmask;
+            n->mBroadcast = settings->mBroadcast;
+            n->mGateway = settings->mGateway;
+            n->mDns1 = settings->mDns1;
+            n->mDns2 = settings->mDns2;
+            sIfHandle = sEtherHandle;
+            s64 deadline = (OSGetTime() / OS_TICKS_PER_MS + 5000) * OS_TICKS_PER_MS;
+            do {
+                OSYieldThread();
+                if (s->mCallback && !s->mCallback(5, s->mContext)) {
+                    return 4;
+                }
+                if (OSGetTime() >= deadline) {
+                    return 0xC;
+                }
+            } while (!LinkUpInline(n));
+            if (LinkUpInline(n) != 1) {
+                return 0x14;
+            }
+            if (s->mCallback && !s->mCallback(6, s->mContext)) {
+                return 4;
+            }
+            break;
+        }
+        default:
+            return 3;
+        }
+    } else {
+        return 0x14;
+    }
+    if (s->mC && some_if_init(sIfHandle, 1, s->mC)) {
+        return 5;
+    }
+    error = ConfigureInterface(n);
+    if (error != 0) {
+        return error;
+    }
+    return ConfigureDns(n);
+}

@@ -574,9 +574,9 @@ u8 mpsNetStop();
 int mpsIsLinkUp();
 struct mpsNetSettings;
 int mpsNetStart(const mpsNetSettings* s);
+int mpsNetStartBlocking(const mpsNetSettings* s);
 
 extern "C" {
-int fn_3_AA7F0(MpsNetSettings* s);
 void fn_3_AB1D0();
 u8 fn_3_AB304(MpsManager* m);
 void fn_3_A1C30();
@@ -646,7 +646,7 @@ extern "C" int fn_3_9FD60(const NetConfig* config) {
     }
     MpsNetSettings s;
     CONVERT((&s), config);
-    int error = fn_3_AA7F0(&s);
+    int error = mpsNetStartBlocking((const mpsNetSettings*)&s);
     if (error != 0) {
         return error;
     }
