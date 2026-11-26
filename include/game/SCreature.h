@@ -519,11 +519,26 @@ public:
     // What a confused owner does instead (placeholder).
     void OnConfused(); // fn_2_E0314
     // Walks the owner toward a point (placeholder).
-    void MoveToward(Vec2* to, f32 margin, int flag); // fn_2_E0C28
+    void MoveToward(const Vec2* to, f32 margin, int flag); // fn_2_E0C28
+    // The rest of MoveAlgorithm.cpp (placeholder names).
+    void Sidestep();                   // a blocked step: as far as it gets, else a random turn
+    void Walk();                       // a confused step
+    void SendMove();                   // message 0x18A
+    void SendPos();                    // message 0x18D
+    // The creatures within range, nearest first (out: up to 48).
+    static int SortByReach(SCreature* c, SCreature** out, f32 range);
+    u8 Steer(Angle dir, int flag, Vec2* to, f32 step, f32 distance);
+    u8 Straight(Angle dir, int flag, Vec2* to, f32 step, f32 distance);
+    u8 HitWall(f32 distance);          // "onStopByWall" / "onHitByWall"
+    u8 StopByCreature(int flag, Angle* dir); // "onStopByCreature"
 
-    /* 0x08 */ s16 m8;
+    /* 0x08 */ s16 m8; // frames blocked (MoveToward)
     /* 0x0A */ s16 mA;
-    /* 0x0C */ u8 unkC[0x18 - 0xC];
+    /* 0x0C */ s16 mWalked; // Walk's distance since the last turn
+    /* 0x0E */ s16 mStopped; // frames stopped by a creature
+    /* 0x10 */ s16 mWallFrames; // frames against a wall
+    /* 0x12 */ u8 unk12[2];
+    /* 0x14 */ int mWalkMode; // Walk: 2 wander, 1 tell the clients, 0 done
 };
 
 // Stands still near a creature (MoveAlgorithmTroubleStop.cpp). Placeholder.
