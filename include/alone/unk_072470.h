@@ -1,0 +1,10 @@
+#define fn_3_72470 fn_2_1BF14
+#define fn_3_72560 fn_2_1BFDC
+#define fn_3_728C0 fn_2_1C318
+#define fn_3_72A94 fn_2_1C4E0
+#define fn_3_72BC8 fn_2_1C5F8
+#define fn_3_72C20 fn_2_1C638
+#define lbl_3_rodata_26F08 lbl_2_rodata_3AA14
+#define lbl_3_rodata_26F0C lbl_2_rodata_3AA18
+#define lbl_3_rodata_26F10 lbl_2_rodata_3AA1C
+#define lbl_3_rodata_26F14 lbl_2_rodata_3AA20

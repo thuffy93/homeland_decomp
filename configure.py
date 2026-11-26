@@ -2081,7 +2081,7 @@ config.libs += [
             Object(Matching, "client/MenuMasterTechListStrategy.cpp", source="shared/MenuMasterTechListStrategy.cpp"),
             Object(Matching, "client/WorldChargeSheet.cpp"),
             Object(Matching, "client/MenuWorldChargeSheetStrategy.cpp"),
-            Object(NonMatching, "client/unk_072470.cpp"),
+            Object(NonMatching, "client/unk_072470.cpp", source="shared/unk_072470.cpp"),
             Object(NonMatching, "client/unk_072D60.cpp"),
             Object(NonMatching, "client/unk_0730C4.cpp"),
             Object(Matching, "client/MenuStrategyVariable.cpp", source="shared/MenuStrategyVariable.cpp"),

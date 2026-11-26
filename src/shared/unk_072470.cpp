@@ -1,9 +1,12 @@
-// The config menu (client): two on/off options, the music and sound
-// volumes (0-100 in steps of 5, heard as they change) and the bind
-// permission switch, with the account ID shown meanwhile; OK stores them
-// and says so, cancel puts the volumes back. Placeholder names.
+// The config menu (client and alone): two on/off options, the music and
+// sound volumes (0-100 in steps of 5, heard as they change) and (client)
+// the bind permission switch, with the account ID shown meanwhile; OK
+// stores them and says so, cancel puts the volumes back. Placeholder names.
 // NONMATCHING: draft.
 #include "types.h"
+#ifdef MODULE_ALONE
+#include "alone/unk_072470.h"
+#endif
 #include "game/common.h"
 #include "game/main/Frame.h"
 #include "game/main/Menu.h"
@@ -52,6 +55,7 @@ struct Point : public MenuPoint {
     }
 };
 
+#ifndef MODULE_ALONE
 class FrameAccountID : public Frame {
 public:
     FrameAccountID();
@@ -59,12 +63,15 @@ public:
     virtual void Update();
     virtual void Draw();
 };
+#endif
 
 extern "C" {
+#ifndef MODULE_ALONE
 void fn_3_730C4(void* user);                                                    // the bind switch
 void fn_3_730E4(MenuSwitch* menu, void* user, int index, const MenuPoint& pos);
 void fn_3_731F4(MenuSwitch* menu, void* user, int sel, u32 dir);
 void fn_3_73290();
+#endif
 void fn_3_728C0(MenuSwitch* menu, void* user, int sel, u32 dir);
 void fn_3_72560(MenuSwitch* menu, void* user, int index, const MenuPoint& pos);
 int fn_3_72A94(MenuSwitch* menu, void* user, int sel);
@@ -77,7 +84,9 @@ static const u8 sClosed = 0x40;
 
 static MenuPoint sPos = Point(0x8C, 0x64);
 static MenuPoint sSavedPos = Point(0x140, 0xA0);
+#ifndef MODULE_ALONE
 static FrameAccountID* sAccount;
+#endif
 static int sOldMusic;
 static int sMusic;
 static int sOldSound;
@@ -85,17 +94,27 @@ static int sSound;
 static u8 sOption0;
 static u8 sOption1;
 
+#ifdef MODULE_ALONE
+static const MenuSwitch::Desc sDesc = {{4, 0x14, 0x13C, 0x6C, 4, 1}, fn_3_728C0, fn_3_72560, fn_3_72A94, fn_3_72BC8};
+
+extern "C" void fn_3_72470(MenuStack* stack) {
+#else
 static u8 sEnabled[8] = {1, 1, 1, 1, 0};
 static const MenuSwitch::Desc sDesc = {{5, 0x14, 0x164, 0x83, 5, 1}, fn_3_728C0, fn_3_72560, fn_3_72A94, fn_3_72BC8};
 
 extern "C" void fn_3_72470(MenuStack* stack, void* user) {
+#endif
     sOldMusic = sMusic = lbl_804D6E00;
     sOldSound = sSound = lbl_804D6E01;
     sOption0 = lbl_804D6DFE != 0;
     sOption1 = lbl_804D6DFF != 0;
+#ifdef MODULE_ALONE
+    new MenuSwitch(sPos, 0, stack, &sDesc, fn_3_72C20, 0);
+#else
     fn_3_730C4(user);
     new MenuSwitch(sPos, 0, stack, &sDesc, fn_3_72C20, sEnabled);
     sAccount = new FrameAccountID();
+#endif
 }
 
 // The volume with its arrows.
@@ -132,9 +151,11 @@ extern "C" void fn_3_72560(MenuSwitch* menu, void* user, int index, const MenuPo
         VolumeText(text, sSound);
         fn_8002DF28(pos.x + 0xAA, pos.y, 0, text);
         break;
+#ifndef MODULE_ALONE
     case 4:
         fn_3_730E4(menu, user, index, pos);
         break;
+#endif
     }
 }
 
@@ -214,19 +235,25 @@ extern "C" void fn_3_728C0(MenuSwitch* menu, void* user, int sel, u32 dir) {
             break;
         }
         break;
+#ifndef MODULE_ALONE
     case 4:
         fn_3_731F4(menu, user, sel, dir);
         break;
+#endif
     }
 }
 
 extern "C" int fn_3_72A94(MenuSwitch* menu, void* user, int sel) {
+#ifndef MODULE_ALONE
     ((u8*)sAccount)[2] |= sClosed;
+#endif
     lbl_804D6DFE = sOption0;
     lbl_804D6DFF = sOption1;
     lbl_804D6E00 = sMusic;
     lbl_804D6E01 = sSound;
+#ifndef MODULE_ALONE
     fn_3_73290();
+#endif
     MenuPoint pos = MenuText::Place(sSavedPos, lbl_804D95CC, 0x14);
     MenuText* text = new MenuText(pos, 0, menu->mStack, 0, 0);
     strcpy(text->mText, lbl_804D95CC);
@@ -237,14 +264,18 @@ extern "C" int fn_3_72A94(MenuSwitch* menu, void* user, int sel) {
 }
 
 extern "C" int fn_3_72BC8(MenuSwitch* menu, void* user) {
+#ifndef MODULE_ALONE
     ((u8*)sAccount)[2] |= sClosed;
+#endif
     fn_80028CE0(sOldMusic);
     fn_80028DB4(sOldSound);
     return 1;
 }
 
 extern "C" void fn_3_72C20(MenuSwitch* menu) {
+#ifndef MODULE_ALONE
     if (!(((u8*)sAccount)[2] & sClosed)) {
         ((u8*)sAccount)[2] |= sClosed;
     }
+#endif
 }
