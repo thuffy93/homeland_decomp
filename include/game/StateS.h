@@ -24,7 +24,7 @@ public:
     static ActionStateSCreature* Expect(ActionStateSCreatureHandler* machine, int id);
 
     virtual int GetId() { return 0; } // slot 0x14
-    virtual u8 V18() { return 0; }    // slot 0x18; inline (weak copy in SCreature)
+    virtual bool V18() { return 0; }    // slot 0x18; inline (weak copy in SCreature)
 };
 
 extern const IdPair gNoIdPair; // placeholder
@@ -45,7 +45,7 @@ public:
     virtual void Update(SCreature* owner);
     virtual void Enter(SCreature* owner);
     virtual void Exit(SCreature* owner);
-    virtual u8 V18();
+    virtual bool V18();
     virtual void Start(SCreature* owner);      // slot 0x1C
     virtual void UpdateAct(SCreature* owner);  // slot 0x20
     virtual void UpdateRecover(SCreature* owner); // slot 0x24

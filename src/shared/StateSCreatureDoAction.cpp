@@ -194,6 +194,6 @@ bool StateSCreatureDoAction::IsTargetGone(SCreature* owner) {
     return owner->mZone->FindObject(mKey.mTargetId) == 0;
 }
 
-u8 StateSCreatureDoAction::V18() {
+bool StateSCreatureDoAction::V18() {
     return 1;
 }
