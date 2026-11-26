@@ -26,7 +26,7 @@ void fn_4_69EDC(void); // SNetStartupTask.cpp
 #if defined(MODULE_SERVER)
 // Empty inline function from a shared header whose single kept copy lands at
 // the start of this TU in server.rel (referenced by unrelated vtables).
-extern "C" void fn_4_B4C(void) {}
+extern "C" void Idle__22mpsCommunicationModuleFv(void) {}
 #endif
 
 ModeReset::ModeReset(bool hotReset) : Mode(9) {
