@@ -1117,8 +1117,8 @@ config.libs += [
     Rel(
         "alone",
         [
-            Object(NonMatching, "alone/unk_000000.cpp"),
-            Object(NonMatching, "alone/unk_000184.cpp"),
+            Object(Matching, "alone/unk_000000.cpp", source="shared/unk_000000.cpp"),
+            Object(Matching, "alone/unk_000184.cpp", source="shared/unk_000184.cpp"),
             Object(Matching, "alone/PackDiscLoader.cpp"),
             Object(Matching, "alone/Mode.cpp"),
             Object(Matching, "alone/ModeState.cpp"),
@@ -1801,8 +1801,8 @@ config.libs += [
     Rel(
         "client",
         [
-            Object(NonMatching, "client/unk_000000.cpp"),
-            Object(NonMatching, "client/unk_000184.cpp"),
+            Object(Matching, "client/unk_000000.cpp", source="shared/unk_000000.cpp"),
+            Object(Matching, "client/unk_000184.cpp", source="shared/unk_000184.cpp"),
             Object(Matching, "client/PackDiscLoader.cpp"),
             Object(Matching, "client/Mode.cpp"),
             Object(Matching, "client/ModeState.cpp"),
