@@ -2013,7 +2013,7 @@ config.libs += [
             Object(Matching, "client/StateCMonsterBindEscape.cpp", source="shared/StateCMonsterBindEscape.cpp"),
             Object(NonMatching, "client/unk_055370.cpp", source="shared/unk_055370.cpp"),
             Object(NonMatching, "client/SerLoaderLinear.cpp"),
-            Object(NonMatching, "client/unk_057F10.cpp"),
+            Object(NonMatching, "client/unk_057F10.cpp", source="shared/unk_057F10.cpp"),
             Object(NonMatching, "client/unk_057FFC.cpp"),
             Object(Matching, "client/unk_0580E0.cpp", source="shared/unk_0580E0.cpp"),
             Object(NonMatching, "client/FrameEquipStatChange.cpp", source="shared/FrameEquipStatChange.cpp"),
