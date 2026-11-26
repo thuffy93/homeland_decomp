@@ -398,6 +398,7 @@ public:
 // Uses up an item (the backpack's imbibe feat). Placeholder names.
 class PhenomenonImbibeItem : public Phenomenon {
 public:
+    PhenomenonImbibeItem(u16 item) : Phenomenon(0x5A, 0x21) { mItem = item; }
     PHENOMENON_DECLARE();
     /* 0x10 */ u16 mItem;
 };
