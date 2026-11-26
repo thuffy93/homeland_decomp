@@ -1,5 +1,5 @@
 // The zone jump kinds of the maps (host; PhenomenonZoneJumpOut reads them).
-// Generated from the original's bytes (build/scratch/data2c.py).
+// Generated from the original's bytes (tools/codegen/data2c.py).
 #include "types.h"
 #include "game/common.h"
 #include "game/SCreature.h"

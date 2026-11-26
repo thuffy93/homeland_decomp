@@ -1,5 +1,5 @@
 // The god system's texts (server; unk_09E528 and the god menus read them).
-// Generated from the original's bytes (build/scratch/data2c.py).
+// Generated from the original's bytes (tools/codegen/data2c.py).
 #include "types.h"
 #include "game/common.h"
 #include "game/SCreature.h"

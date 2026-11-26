@@ -1,5 +1,5 @@
 // A host table (placeholder; rodata records of 0x48 bytes).
-// Generated from the original's bytes (build/scratch/data2c.py).
+// Generated from the original's bytes (tools/codegen/data2c.py).
 #include "types.h"
 #include "game/common.h"
 #include "game/SCreature.h"
