@@ -238,24 +238,6 @@ struct MpsCipherConfig {
     /* 0x18 */ u16 mPlainIdCount;
 };
 
-// A key (mtStreamOutputBuffer.cpp).
-class MpsKey {
-public:
-    MpsKey();
-    virtual ~MpsKey();
-    virtual u8 Init(u16 size);
-    virtual void Set(const u8* data, u16 size);
-    /* 0x04 */ u8 unk4[0x10];
-};
-
-// A key stream (mtStreamOutputBuffer.cpp).
-class MpsKeyStream {
-public:
-    virtual ~MpsKeyStream();
-    virtual void unkC();
-    virtual u8 Reset(const u8* data, u16 size);
-};
-
 // The cipher (mtStreamOutputBuffer.cpp).
 class MpsCipher {
 public:
@@ -269,7 +251,7 @@ public:
     virtual u8 Decrypt(const u8* in, u32 size, u8* out, int* outSize);
 
     u8 SetRecvKey(const u8* data, u16 size) {
-        if (mRecvKey->Reset(data, size)) {
+        if (mRecvKey->SetKey(data, size)) {
             mRecvKeyed = 0;
             return 1;
         }
@@ -277,8 +259,8 @@ public:
     }
 
     /* 0x04 */ u8 unk4[4];
-    /* 0x08 */ MpsKeyStream* mSendKey;
-    /* 0x0C */ MpsKeyStream* mRecvKey;
+    /* 0x08 */ mtCipherModule* mSendKey;
+    /* 0x0C */ mtCipherModule* mRecvKey;
     /* 0x10 */ u8 unk10[0x14];
     /* 0x24 */ int mSendKeyed;
     /* 0x28 */ u8 mRekeyPending;
@@ -286,8 +268,7 @@ public:
 };
 
 extern "C" {
-u8 fn_3_A6B14(MpsCipher* c, MpsKey* a, MpsKey* c2, MpsKey* b, u16 sessionKey, u16 clientKey, u16 block);
-void fn_3_A4A78(u16 size);
+u8 fn_3_A6B14(MpsCipher* c, mtBlowfishCipherModule* a, mtBlowfishCipherModule* c2, mtBlowfishCipherModule* b, u16 sessionKey, u16 clientKey, u16 block);
 void fn_3_A6C20(u16 sessionKey, u16 clientKey, u16 block);
 }
 
@@ -339,9 +320,9 @@ public:
     }
 
     /* 0x04 */ MpsCipher mCipher;
-    /* 0x34 */ MpsKey mKey;
-    /* 0x48 */ MpsKey mClientKey;
-    /* 0x5C */ MpsKey mSessionKey;
+    /* 0x34 */ mtBlowfishCipherModule mKey;
+    /* 0x48 */ mtBlowfishCipherModule mClientKey;
+    /* 0x5C */ mtBlowfishCipherModule mSessionKey;
     /* 0x70 */ u8* mKeyData;
     /* 0x74 */ u16 mKeyLength;
     /* 0x76 */ u16 mClientKeyLength;
@@ -1070,7 +1051,7 @@ u8 mpsClientCipherManager::EndSend() {
         msg->WriteU16(0x31);
         msg->WriteData(mRandom, mRandomLength);
         Flush();
-        if (mCipher.mSendKey->Reset(mRandom, mRandomLength)) {
+        if (mCipher.mSendKey->SetKey(mRandom, mRandomLength)) {
             mCipher.mSendKeyed = 1;
         }
         mCipher.mRekeyPending = 0;
@@ -1117,7 +1098,7 @@ u8 mpsClientCipherManager::Hello() {
     for (int i = 0; i < mRandomLength; i++) {
         mRandom[i] = rand() % 256;
     }
-    if (mCipher.mSendKey->Reset(mRandom, mRandomLength)) {
+    if (mCipher.mSendKey->SetKey(mRandom, mRandomLength)) {
         mCipher.mSendKeyed = 1;
     }
     int size = mBufSize;
@@ -1217,15 +1198,15 @@ u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
         return 0;
     }
     u16 bufSize = BufferSize(config);
-    if (mKey.Init(config->mKeyLength)) {
-        mKey.Set(config->mKey, config->mKeyLength);
+    if (mKey.Create(config->mKeyLength)) {
+        mKey.SetKey(config->mKey, config->mKeyLength);
         mKeyLength = config->mKeyLength;
         mKeyData = (u8*)fn_3_A1C04(mKeyLength);
         if (mKeyData) {
             memcpy(mKeyData, config->mKey, mKeyLength);
-            if (mClientKey.Init(config->mClientKeyLength)) {
+            if (mClientKey.Create(config->mClientKeyLength)) {
                 mClientKeyLength = config->mClientKeyLength;
-                if (mSessionKey.Init(config->mSessionKeyLength)) {
+                if (mSessionKey.Create(config->mSessionKeyLength)) {
                     mRandom = (u8*)fn_3_A1C04(config->mSessionKeyLength);
                     mRandomLength = config->mSessionKeyLength;
                     if (mRandom) {
@@ -1287,10 +1268,10 @@ u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
 // Counts the allocations Init makes.
 void mpsClientCipherManager::CountHeap(const MpsCipherConfig* config) {
     u16 bufSize = BufferSize(config);
-    fn_3_A4A78(config->mKeyLength);
+    mtBlowfishCipherModule::Reserve(config->mKeyLength);
     fn_3_A1CE0(config->mKeyLength);
-    fn_3_A4A78(config->mClientKeyLength);
-    fn_3_A4A78(config->mSessionKeyLength);
+    mtBlowfishCipherModule::Reserve(config->mClientKeyLength);
+    mtBlowfishCipherModule::Reserve(config->mSessionKeyLength);
     fn_3_A1CE0(config->mSessionKeyLength);
     fn_3_A6C20(config->mSessionKeyLength, config->mClientKeyLength, config->mBlockLength);
     const u16* ids = config->mPlainIds;

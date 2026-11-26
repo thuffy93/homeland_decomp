@@ -592,6 +592,7 @@ mtStreamOutputBuffer::mtStreamOutputBuffer() {
 
 // ---- mtNetStreamOutputBuffer -----------------------------------------------
 
+
 #ifndef MODULE_SERVER
 mtNetStreamOutputBuffer::~mtNetStreamOutputBuffer() {}
 #endif
@@ -663,3 +664,8 @@ NETWRITE(signed char, 4)
 NETWRITE(unsigned int, 2)
 NETWRITE(unsigned short, 1)
 NETWRITE(unsigned char, 0)
+
+#ifndef MODULE_SERVER
+// ---- the cipher modules ----------------------------------------------------
+#include "shared/mtCipherModule.inc"
+#endif

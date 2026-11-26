@@ -44,13 +44,16 @@ public:
 #ifdef MODULE_SERVER
 #define mtHeapFree fn_4_EE1BC
 #define mtHeapAlloc fn_4_EE1E8
+#define mtHeapReserve fn_4_EE2C4
 #else
 #define mtHeapFree fn_3_A1BD8
 #define mtHeapAlloc fn_3_A1C04
+#define mtHeapReserve fn_3_A1CE0
 #endif
 extern "C" {
 void mtHeapFree(void* p);
 void* mtHeapAlloc(u32 size);
+void mtHeapReserve(u32 size);
 }
 
 // The base of the library's objects: they live in the library heap.
@@ -191,6 +194,40 @@ public:
     virtual mtStreamOutputBuffer& Write(int v);
     virtual mtStreamOutputBuffer& Write(const char* s);
     virtual mtStreamOutputBuffer& Write(const mtString& s);
+};
+
+// A cipher holding its key (kept XORed with 0x17).
+class mtCipherModule : public mtObject_static {
+public:
+    mtCipherModule();
+    virtual ~mtCipherModule();
+    virtual u8 Create(u16 capacity);
+    virtual u8 SetKey(const u8* key, u16 length);
+    virtual u8 GetKey(u8* out, u16* length);
+    virtual u8 Encrypt(const u8* in, u32 size, u8* out, u32* outSize) = 0;
+    virtual u8 Decrypt(const u8* in, u32 size, u8* out, u32* outSize) = 0;
+
+    static void Reserve(u16 capacity);
+
+    /* 0x4 */ u8* mKey;
+    /* 0x8 */ u16 mCapacity;
+    /* 0xA */ u16 mLength;
+};
+
+// Blowfish (ECB, each word byte-swapped: the little-endian layout).
+class mtBlowfishCipherModule : public mtCipherModule {
+public:
+    mtBlowfishCipherModule();
+    virtual ~mtBlowfishCipherModule();
+    virtual u8 Create(u16 capacity);
+    virtual u8 SetKey(const u8* key, u16 length);
+    virtual u8 Encrypt(const u8* in, u32 size, u8* out, u32* outSize);
+    virtual u8 Decrypt(const u8* in, u32 size, u8* out, u32* outSize);
+
+    static void Reserve(u16 capacity);
+
+    /* 0x0C */ u32* mP;   // [18]
+    /* 0x10 */ u32** mS;  // [4][256]
 };
 
 #endif
