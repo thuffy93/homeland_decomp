@@ -52,7 +52,7 @@ public:
 
     virtual const char* GetLabel(void* user) = 0;
     virtual Color GetColor(void* user) = 0;
-    virtual int IsEnabled(void* user) = 0;
+    virtual int IsEnabled(void* user) const = 0;
     virtual int Run(void* user, Menu* menu) = 0;
     virtual const char* GetHelp(void* user) = 0;
 };
@@ -62,7 +62,7 @@ public:
 class MenuItemSpiral {
 public:
     Color GetColor(void* user);
-    int IsEnabled(void* user);
+    int IsEnabled(void* user) const;
     const char* GetHelp(void* user);
 };
 
@@ -306,7 +306,7 @@ int MenuFrameSpiral::Input(PlayerPad* pad) {
     return 0;
 }
 
-int MenuItemSpiral::IsEnabled(void* user) {
+int MenuItemSpiral::IsEnabled(void* user) const {
     return 1;
 }
 
