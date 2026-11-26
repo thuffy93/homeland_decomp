@@ -68,8 +68,8 @@ extern s32 lbl_804D6DA4; // nonzero: a two-player save
 extern s32 lbl_804D6D48;
 extern u8 gNetObjects[];
 #ifdef MODULE_SERVER
-void fn_4_96490(void* list, mpsStream* s);
-extern u8 lbl_4_bss_5A314[];
+extern "C" void fn_4_96490(void* list, mpsStream* s); // GodStateHandler save (TState_GodSystem.cpp)
+extern u8 gGodChargeSheet[]; // the god charge sheet (server GodChargeSheet.cpp)
 extern u8 gActingList[];
 extern s32 lbl_4_bss_53FAC;
 extern u8 lbl_8017C690[];
@@ -251,7 +251,7 @@ void WriteSave(mpsStream* s) {
     fn_80026350(s);
 #ifdef MODULE_SERVER
     fn_80026330(s, "GodChargeSheet");
-    fn_80017490(lbl_4_bss_5A314, s);
+    fn_80017490(gGodChargeSheet, s);
     fn_80026350(s);
     fn_80026330(s, "GodSystem");
     fn_4_96490(gActingList, s);

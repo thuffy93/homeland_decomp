@@ -67,7 +67,7 @@ void fn_8001751C(void* p, mpsStream* s);
 #ifdef MODULE_SERVER
 // Server-only readers (address names).
 void fn_4_964F0(void* list, mpsStream* s);
-extern u8 lbl_4_bss_5A314[];
+extern u8 gGodChargeSheet[]; // the god charge sheet (server GodChargeSheet.cpp)
 extern u8 gActingList[];
 #else
 // Alone-only callees (address names).
@@ -329,7 +329,7 @@ u8 ReadSave(mpsStream* s) {
     }
 #ifdef MODULE_SERVER
     fn_80026390(s, "GodChargeSheet");
-    fn_8001751C(lbl_4_bss_5A314, s);
+    fn_8001751C(gGodChargeSheet, s);
     if (!fn_800263B0(s)) {
         return 0;
     }
