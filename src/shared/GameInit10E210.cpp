@@ -54,17 +54,17 @@ void fn_8000ADF0(void* a, void* b, int size);
 void fn_4_72EC8(void);
 void fn_4_72F24(void);
 void fn_4_64CA8(void);
-void fn_4_95154(void);
 void fn_4_956A4(void* list);
 void fn_4_A4860(void);
 void fn_4_A497C(void);
 u8 fn_4_69FD0(void);
 void fn_4_69EDC(void);
 #else
-void fn_2_115628(void);
 void fn_2_A0E40(void);
 #endif
 }
+
+void MusicInit(); // Host115628.cpp
 extern void* lbl_804D6FB8;
 extern int sSoundCount; // ZoneSound115D38.cpp
 #define SOUND_COUNT sSoundCount
@@ -124,7 +124,7 @@ extern "C" void GameStart(void) {
     ClearTeams();
     Host119B00();
 #ifdef MODULE_SERVER
-    fn_4_95154();
+    MusicInit();
     SOUND_COUNT = 0;
     fn_4_956A4(gActingList);
     fn_4_A4860();
@@ -132,7 +132,7 @@ extern "C" void GameStart(void) {
     gTaskDrawManager.Setup();
     lbl_804D78C2 = 0;
 #else
-    fn_2_115628();
+    MusicInit();
     SOUND_COUNT = 0;
 #endif
 }

@@ -267,9 +267,9 @@ extern int lbl_4_bss_599F8;
 #endif
 #define SBD_59130 lbl_4_bss_599F8
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_59A4C;
+extern int sVariant;
 #endif
-#define SBD_59184 lbl_4_bss_59A4C
+#define SBD_59184 sVariant
 #ifdef SBD_DECLARE
 extern int sPrisonerNames;
 #endif
@@ -295,9 +295,9 @@ extern int gJumpPoints;
 #endif
 #define SBD_5EF10 gJumpPoints
 #ifdef SBD_DECLARE
-extern int lbl_4_rodata_26520;
+extern int sGodUnk;
 #endif
-#define SBD_5EFC8 lbl_4_rodata_26520
+#define SBD_5EFC8 sGodUnk
 #ifdef SBD_DECLARE
 extern int sCaptureZones;
 #endif
@@ -1008,10 +1008,10 @@ int fn_4_74CC0(int, int);
 #define SBC_110A94 fn_4_74CC0
 int BagCall110B48__FP4SBagi(int, int);
 #define SBC_110B48 BagCall110B48__FP4SBagi
-int fn_4_95184(int);
-#define SBC_115658 fn_4_95184
-int fn_4_952D4(int);
-#define SBC_115898 fn_4_952D4
+int ZoneMusic__FUl(int);
+#define SBC_115658 ZoneMusic__FUl
+int FieldMusic__FUl(int);
+#define SBC_115898 FieldMusic__FUl
 int PlayMusic__9ZoneSoundFiUcUl(void*, int, u8, int);
 #define SBC_115D70 PlayMusic__9ZoneSoundFiUcUl
 int PlayMusic2__9ZoneSoundFiUcUl(void*, int, u8, int);
@@ -3408,9 +3408,9 @@ extern int lbl_2_bss_59130;
 #endif
 #define SBD_59130 lbl_2_bss_59130
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_59184;
+extern int sVariant;
 #endif
-#define SBD_59184 lbl_2_bss_59184
+#define SBD_59184 sVariant
 #ifdef SBD_DECLARE
 extern int sPrisonerNames;
 #endif
@@ -3436,9 +3436,9 @@ extern int gJumpPoints;
 #endif
 #define SBD_5EF10 gJumpPoints
 #ifdef SBD_DECLARE
-extern int lbl_2_rodata_5EFC8;
+extern int sGodUnk;
 #endif
-#define SBD_5EFC8 lbl_2_rodata_5EFC8
+#define SBD_5EFC8 sGodUnk
 #ifdef SBD_DECLARE
 extern int sCaptureZones;
 #endif
@@ -4149,10 +4149,10 @@ int fn_2_110A94(int, int);
 #define SBC_110A94 fn_2_110A94
 int BagCall110B48__FP4SBagi(int, int);
 #define SBC_110B48 BagCall110B48__FP4SBagi
-int fn_2_115658(int);
-#define SBC_115658 fn_2_115658
-int fn_2_115898(int);
-#define SBC_115898 fn_2_115898
+int ZoneMusic__FUl(int);
+#define SBC_115658 ZoneMusic__FUl
+int FieldMusic__FUl(int);
+#define SBC_115898 FieldMusic__FUl
 int PlayMusic__9ZoneSoundFiUcUl(void*, int, u8, int);
 #define SBC_115D70 PlayMusic__9ZoneSoundFiUcUl
 int PlayMusic2__9ZoneSoundFiUcUl(void*, int, u8, int);

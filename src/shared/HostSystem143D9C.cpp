@@ -74,8 +74,6 @@ void fn_80006A80(void);
 void fn_80006E40(int a);
 int fn_4_145F4(void);
 #else
-void fn_2_115AD4(void);
-void fn_2_115AF8(void);
 void* fn_2_91120(void* mode); // the mode's menu
 void fn_2_90D90(void* menu, int id, int a);
 void fn_2_A04BC(void);
@@ -213,12 +211,15 @@ void CardReset() {
     ALONE_ONLY(fn_80006DD0();)
 }
 
+void PlayLobbyMusic(); // Host115628.cpp (alone)
+void PlayTitleMusic();
+
 void Call115AD4() {
-    ALONE_ONLY(fn_2_115AD4();)
+    ALONE_ONLY(PlayLobbyMusic();)
 }
 
 void Call115AF8() {
-    ALONE_ONLY(fn_2_115AF8();)
+    ALONE_ONLY(PlayTitleMusic();)
 }
 
 u8 FlagDA9() {
