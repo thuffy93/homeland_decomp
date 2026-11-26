@@ -1835,7 +1835,7 @@ config.libs += [
             Object(NonMatching, "client/MenuFrameSpiral.cpp", source="shared/MenuFrameSpiral.cpp"),
             Object(Matching, "client/MenuFrameChargeSheet_2.cpp", source="shared/MenuFrameChargeSheet_2.cpp"),
             Object(NonMatching, "client/Balloon.cpp", source="shared/Balloon.cpp"),
-            Object(NonMatching, "client/unk_00BBC0.cpp"),
+            Object(NonMatching, "client/unk_00BBC0.cpp", source="shared/unk_00BBC0.cpp"),
             Object(Matching, "client/unk_00BF88.cpp"),
             Object(Matching, "client/unk_00C2A0.cpp"),
             Object(NonMatching, "client/unk_00C3C4.cpp"),
