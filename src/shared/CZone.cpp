@@ -22,7 +22,6 @@ void fn_3_5A7D4();
 void fn_3_60F74(ModeState* state);
 void fn_3_5E794(Mode* mode);
 void fn_3_5E7C4(Mode* mode);
-void fn_3_5DD24(Mode* mode);
 void fn_3_2CDD8(CMyPlayer* p);
 void fn_3_21A24(CCreature* c, int kind);
 void fn_3_21B78(CCreature* c, int kind);
@@ -40,6 +39,12 @@ struct SystemMode {
 extern SystemMode lbl_804605AC;
 
 static u8 sUnused = 3;
+
+// The mode between two zones (CModeGameMoveZone.cpp).
+class CModeGameMoveZone : public Mode {
+public:
+    void OnZoneDataEnd();
+};
 
 class CZone : public Zone {
 public:
@@ -229,7 +234,7 @@ extern "C" void fn_3_82900() {
 }
 
 extern "C" void fn_3_829F4() {
-    fn_3_5DD24(PlayMode(12));
+    ((CModeGameMoveZone*)PlayMode(12))->OnZoneDataEnd();
     fn_3_2CDD8((CMyPlayer*)gLocalPlayer);
     lbl_3_data_1452C = lbl_3_bss_5B78A == 0;
 }
