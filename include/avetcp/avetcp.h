@@ -59,7 +59,8 @@ typedef struct TcbWait {
 /* A TCP connection (0x55C bytes); the table's base pointer is
  * lbl_804A2480, a connection's number is its index. */
 typedef struct Tcb {
-    /* 0x000 */ u8 unk0[6];
+    /* 0x000 */ u8 unk0[4];
+    /* 0x004 */ u16 mUsed;           /* 1: the slot is in use */
     /* 0x006 */ s16 mState;
     /* 0x008 */ u8 unk8[3];
     /* 0x00B */ u8 mFlags;
@@ -100,10 +101,16 @@ typedef struct Tcb {
     /* 0x558 */ u32 mAcceptTicks;
 } Tcb;
 
-/* The connection table's base pointer; in .bss, not small data (declared
- * unsized so it gets full addressing). */
-extern Tcb* lbl_804A2480[];
-#define gTcbTable (lbl_804A2480[0])
+/* The TCP state (in .bss): the connection table first, then the table's
+ * size and the settings and counters unk_80093978 uses. */
+typedef struct TcpState {
+    /* 0x00 */ Tcb* mTable;
+    /* 0x04 */ s16 mCount;
+    /* 0x06 */ u8 unk6[0xB0 - 0x6];
+} TcpState;
+
+extern TcpState lbl_804A2480;
+#define gTcbTable (lbl_804A2480.mTable)
 
 #define TCB_INDEX(t) ((s16)((t) - gTcbTable))
 
