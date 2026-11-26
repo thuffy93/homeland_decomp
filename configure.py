@@ -2031,7 +2031,7 @@ config.libs += [
             Object(Matching, "client/unk_05C09C.cpp"),
             Object(Matching, "client/CToolItem.cpp", source="shared/CToolItem.cpp"),
             Object(Matching, "client/CMoneyItem.cpp", source="shared/CMoneyItem.cpp"),
-            Object(NonMatching, "client/unk_05C670.cpp"),
+            Object(Matching, "client/unk_05C670.cpp", source="shared/unk_05C670.cpp"),
             Object(Matching, "client/unk_05C7B0.cpp", source="shared/unk_05C7B0.cpp"),
             Object(Matching, "client/unk_05C894.cpp", source="shared/unk_05C894.cpp"),
             Object(Matching, "client/unk_05C978.cpp", source="shared/unk_05C978.cpp"),
