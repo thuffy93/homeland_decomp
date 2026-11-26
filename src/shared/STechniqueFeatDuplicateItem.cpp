@@ -1,6 +1,4 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: Execute (98.8%): the original compares mType with
-// "addis r0, r3, 0; cmplwi r0, 0x8011" (also in ImbibeItem, SerLoader); unsolved.
 #include "game/STechnique.h"
 
 // Duplicates an item of the owner's bag, paying for it (an account
@@ -13,6 +11,10 @@ public:
 
     /* 0x10 */ u16 mSlot; // the bag slot
 };
+
+// An account player's creature type, as an enum: compared as an int, it
+// gives the original's "addis r0, r3, 0; cmplwi r0, 0x8011".
+enum { kAccountType = 0x8011 };
 
 static Phenomenon* MakeDuplicate(SCreature* owner, u16 item);
 
@@ -44,7 +46,7 @@ u8 STechniqueFeatDuplicateItem::CanUse(SCreature* owner, int arg) {
 }
 
 void STechniqueFeatDuplicateItem::Execute(SCreature* owner, s16* time) {
-    if ((u32)owner->mType != 0x8011) {
+    if ((int)owner->mType != kAccountType) {
         HANG();
     }
     if (mTarget != owner->mId) {
