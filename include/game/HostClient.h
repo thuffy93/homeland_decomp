@@ -47,6 +47,7 @@ public:
 
 // What a client sends to log in (message 0x109's body; placeholders).
 struct ClientName {
+    ClientName() {}
     char mText[0xD];
 };
 
@@ -54,7 +55,7 @@ struct LoginInfo {
     /* 0x00 */ u8 mVersion;
     /* 0x04 */ u32 mAccount;
     /* 0x08 */ ClientName mName;
-    /* 0x18 */ u32 m18;
+    /* 0x18 */ int m18;
     /* 0x1C */ u8 m1C;
 };
 
@@ -126,7 +127,7 @@ public:
 // Logging in: the account's player joins the world.
 class StateClientLogin : public StateClient {
 public:
-    StateClientLogin(Client* client, LoginInfo* info);
+    StateClientLogin(Client* client, const LoginInfo* info);
 
     virtual void Update(Client* client);
     virtual void Enter(Client* client);
@@ -139,6 +140,9 @@ public:
     void Join();
     void Wait();
     void Fail(int code);
+#ifdef MODULE_SERVER
+    u8 IsBusy();
+#endif
 
     /* 0x04 */ int mPhase;
     /* 0x08 */ Client* mClient;
@@ -146,10 +150,11 @@ public:
     /* 0x10 */ u8 mVersion;
     /* 0x14 */ u32 mAccount;
     /* 0x18 */ ClientName mName;
-    /* 0x28 */ u32 m28;
-    /* 0x2C */ u8 m2C;
+    /* 0x28 */ int m28; // must match the host's (fn_80005F9C)
+    /* 0x2C */ u8 m2C;  // the player's look
+    /* 0x2D */ u8 unk2D[3];
     /* 0x30 */ s16 mTimer;
-    /* 0x32 */ u8 m32;
+    /* 0x32 */ s8 mBusySent;
     /* 0x33 */ s8 mAloneStart;
 };
 
