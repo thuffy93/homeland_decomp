@@ -236,7 +236,7 @@ void Client::SetA(int value) {
     if (State()->GetId() != 0) {
         HANG();
     }
-    mHandler.Change(new (this) StateClientCreateAccount(this, value));
+    mHandler.Change(new (this) StateClientCreateAccount(this, (const CreateAccountInfo*)value));
 #else
     HANG();
 #endif

@@ -159,10 +159,27 @@ public:
 };
 
 #ifdef MODULE_SERVER
+// A new account's password (placeholder).
+struct ClientPassword {
+    ClientPassword() {}
+    char mText[0x11];
+};
+
+// What Client::SetA's value points at: the new account (placeholders).
+struct CreateAccountInfo {
+    /* 0x00 */ u8 mVersion;
+    /* 0x04 */ u32 mAccount;
+    /* 0x08 */ ClientName mName;
+    /* 0x16 */ u16 m16;
+    /* 0x18 */ int m18;
+    /* 0x1C */ int m1C; // must match the host's (fn_80005F9C)
+    /* 0x20 */ ClientPassword mPassword;
+};
+
 // Making a new account (server StateClientCreateAccount.cpp; 0x44 bytes).
 class StateClientCreateAccount : public StateClient {
 public:
-    StateClientCreateAccount(Client* client, int value);
+    StateClientCreateAccount(Client* client, const CreateAccountInfo* info);
 
     virtual void Update(Client* client);
     virtual void Enter(Client* client);
@@ -170,9 +187,21 @@ public:
     virtual int GetId();
     virtual void OnClose(Client* client);
 
+    void Start();
+    void Fail(int code);
+    u8 IsBusy(int map);
     void Confirm();
 
-    u8 unk4[0x44 - 4];
+    /* 0x04 */ int mPhase;
+    /* 0x08 */ Client* mClient;
+    /* 0x0C */ SAccountPlayer* mPlayer;
+    /* 0x10 */ u8 mVersion;
+    /* 0x14 */ u32 mAccount;
+    /* 0x18 */ ClientName mName;
+    /* 0x26 */ u16 m26;
+    /* 0x28 */ int m28;
+    /* 0x2C */ int m2C;
+    /* 0x30 */ ClientPassword mPassword;
 };
 #endif
 
