@@ -1,0 +1,261 @@
+// The level-up announcements (alone): up to five creatures that levelled
+// up are queued; when the game is idle each is shown in the message log a
+// line at a time (its name and new level, the raised statuses, the new
+// techniques), then the log closes after half a second. Placeholder names.
+// NONMATCHING: draft.
+#include "types.h"
+#include "game/CCreature.h"
+#include "game/common.h"
+
+extern "C" {
+int ItemFormat(char* buf, int size, const char* fmt, ...); // Item.cpp
+void fn_8000C750(void* log, const char* text, int a); // adds a line
+void fn_8000C980(void* log);                          // closes the log
+void fn_8000C9AC(void* log, void (*onDone)(), int a, int b, int c); // waits for the player
+extern void* lbl_804D6FB8;   // the message log
+extern const char* const lbl_2_rodata_3A7AC; // "learnt %s"
+extern const char* const lbl_2_rodata_3A7E8; // "%s is now level %d"
+extern const char* const lbl_2_rodata_3A7EC; // the status lines
+extern const char* const lbl_2_rodata_3A7F0;
+extern const char* const lbl_2_rodata_3A7F4;
+extern const char* const lbl_2_rodata_3A7F8;
+extern const char* const lbl_2_rodata_3A7FC;
+extern const char* const lbl_2_rodata_3A800; // "%s learnt %s"
+}
+const char* AbioName(int id);
+void SetModeUpdateType(u8 type);
+extern u8 gModeUpdateType;
+extern CCreature* gLocalPlayer;
+extern CCreature* gSubPlayer;
+
+struct LevelUpInfo {
+    /* 0x00 */ s16 mLife;
+    /* 0x02 */ s16 mPower;
+    /* 0x04 */ s16 mForce;
+    /* 0x06 */ s16 mMind;
+    /* 0x08 */ s16 mAgility;
+    /* 0x0C */ int mTechCount;
+    /* 0x10 */ u8 mTechs[0x30];
+};
+
+class CLevelUpCreature : public CCreature {
+public:
+    void GetLevelUp(LevelUpInfo* out, u8 from, u8 to);
+};
+
+struct LevelUp {
+    bool operator==(const LevelUp& o) const {
+        return mCreature == o.mCreature && mFrom == o.mFrom && mTo == o.mTo;
+    }
+
+    CCreature* mCreature;
+    u8 mFrom;
+    u8 mTo;
+};
+
+// The queue.
+struct LevelUpList {
+    const LevelUp& operator[](int i) const {
+        if (i < 0 || i >= mCount) {
+            while (true) {
+            }
+        }
+        return mItems[i];
+    }
+
+    int Find(LevelUp e) const {
+        for (int i = 0; i < mCount; i++) {
+            if (mItems[i] == e) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    void Add(LevelUp e) {
+        if (Find(e) < 0 && mCount < 5) {
+            mItems[mCount++] = e;
+        }
+    }
+
+    LevelUp mItems[5];
+    int mCount;
+};
+
+static int sState; // 0 idle, 1 next line, 2 waiting, 3 closing
+static LevelUpList sList;
+static int sIndex;
+static int sLine;
+static int sTimer;
+
+static inline void SetLocked(u8 locked) {
+    *(u8*)(*(u8**)((u8*)gLocalPlayer + 0x6E8) + 0x84) = locked;
+}
+
+extern "C" {
+void fn_2_72A2C();
+void fn_2_72B34();
+void fn_2_72B44();
+void fn_2_72C40();
+u8 fn_2_72D08(char* out, int index, int line);
+u8 fn_2_72DCC(char* out, CCreature* c, u8 from, u8 to, int line);
+u8 fn_2_72FAC(char* out, CCreature* c, u8 from, u8 to, int line);
+}
+
+// A frame (alone CModeGame).
+extern "C" void fn_2_729CC() {
+    switch (sState) {
+    case 0:
+        fn_2_72A2C();
+        break;
+    case 1:
+        fn_2_72B44();
+        break;
+    case 3:
+        fn_2_72C40();
+        break;
+    }
+}
+
+// Starts showing the queue when the game is idle.
+extern "C" void fn_2_72A2C() {
+    if (sList.mCount == 0 || gModeUpdateType != 0) {
+        return;
+    }
+    char text[0x100];
+    *(u8*)(*(u8**)((u8*)gLocalPlayer + 0x6E8) + 0x84) = 0;
+    if (gSubPlayer) {
+        *(u8*)(*(u8**)((u8*)gSubPlayer + 0x6E8) + 0x84) = 0;
+    }
+    ((u8*)lbl_804D6FB8)[0x2A] = 0;
+    SetModeUpdateType(4);
+    sIndex = 0;
+    sLine = 0;
+    fn_2_72D08(text, 0, 0);
+    fn_8000C750(lbl_804D6FB8, text, 1);
+    sLine++;
+    fn_8000C9AC(lbl_804D6FB8, fn_2_72B34, 0, 2, 0);
+    sState = 2;
+}
+
+extern "C" void fn_2_72B34() {
+    sState = 1;
+}
+
+// The next line (or the next creature).
+extern "C" void fn_2_72B44() {
+    char text[0x100];
+    if (fn_2_72D08(text, sIndex, sLine)) {
+        fn_8000C750(lbl_804D6FB8, text, 1);
+        sLine++;
+    } else {
+        sLine = 0;
+        sIndex++;
+        if (fn_2_72D08(text, sIndex, 0)) {
+            fn_8000C750(lbl_804D6FB8, text, 1);
+            sLine++;
+        } else {
+            sTimer = 30;
+            sState = 3;
+            return;
+        }
+    }
+    fn_8000C9AC(lbl_804D6FB8, fn_2_72B34, 0, 2, 0);
+    sState = 2;
+}
+
+// Closes the log and unlocks the players.
+extern "C" void fn_2_72C40() {
+    if (sTimer-- > 0) {
+        return;
+    }
+    fn_8000C980(lbl_804D6FB8);
+    if (gModeUpdateType == 4) {
+        SetModeUpdateType(0);
+    }
+    ((u8*)lbl_804D6FB8)[0x2A] = 1;
+    if (gLocalPlayer) {
+        *(u8*)(*(u8**)((u8*)gLocalPlayer + 0x6E8) + 0x84) = 1;
+    }
+    if (gSubPlayer) {
+        *(u8*)(*(u8**)((u8*)gSubPlayer + 0x6E8) + 0x84) = 1;
+    }
+    sList.mCount = 0;
+    sState = 0;
+}
+
+// The text of a queued creature's line.
+extern "C" u8 fn_2_72D08(char* out, int index, int line) {
+    for (int i = 0; i < sList.mCount; i++) {
+        if (i == index) {
+            LevelUp e = sList[i];
+            if (e.mCreature->mType == 0x4011) {
+                return fn_2_72DCC(out, e.mCreature, e.mFrom, e.mTo, line);
+            }
+            if (e.mCreature->mType == 0x4013) {
+                return fn_2_72FAC(out, e.mCreature, e.mFrom, e.mTo, line);
+            }
+            break;
+        }
+    }
+    return 0;
+}
+
+struct StatusLine {
+    int mValue;
+    const char* mFormat;
+};
+
+// A player's lines: its new level, the raised statuses, the new techniques.
+extern "C" u8 fn_2_72DCC(char* out, CCreature* c, u8 from, u8 to, int line) {
+    LevelUpInfo info;
+    ((CLevelUpCreature*)c)->GetLevelUp(&info, from, to);
+    if (line-- == 0) {
+        ItemFormat(out, 0xFF, lbl_2_rodata_3A7E8, c->GetName(), to);
+        return 1;
+    }
+    StatusLine lines[5] = {
+        {info.mLife, lbl_2_rodata_3A7EC},  {info.mPower, lbl_2_rodata_3A7F0},
+        {info.mForce, lbl_2_rodata_3A7F4}, {info.mMind, lbl_2_rodata_3A7F8},
+        {info.mAgility, lbl_2_rodata_3A7FC},
+    };
+    for (int i = 0; i < 5; i++) {
+        if (lines[i].mValue != 0 && line-- == 0) {
+            ItemFormat(out, 0xFF, lines[i].mFormat, lines[i].mValue);
+            return 1;
+        }
+    }
+    for (int i = 0; i < info.mTechCount; i++) {
+        if (line-- == 0) {
+            ItemFormat(out, 0xFF, lbl_2_rodata_3A7AC, AbioName(info.mTechs[i]));
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// The second player's lines: its new level, then the new techniques.
+extern "C" u8 fn_2_72FAC(char* out, CCreature* c, u8 from, u8 to, int line) {
+    LevelUpInfo info;
+    ((CLevelUpCreature*)c)->GetLevelUp(&info, from, to);
+    if (line-- == 0) {
+        ItemFormat(out, 0xFF, lbl_2_rodata_3A7E8, c->GetName(), to);
+        return 1;
+    }
+    for (int i = 0; i < info.mTechCount; i++) {
+        if (line-- == 0) {
+            const char* tech = AbioName(info.mTechs[i]);
+            ItemFormat(out, 0xFF, lbl_2_rodata_3A800, c->GetName(), tech);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Queues a level-up (CMyPlayer_2, CNetPlayer); a repeat is ignored.
+extern "C" void fn_2_730B4(CCreature* c, u8 from, u8 to) {
+    LevelUp e;
+    e.mCreature = c;
+    e.mFrom = from;
+    e.mTo = to;
+    sList.Add(e);
+}
