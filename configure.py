@@ -1132,7 +1132,7 @@ config.libs += [
             Object(NonMatching, "alone/unk_002774.cpp"),
             Object(Matching, "alone/unk_002858.cpp"),
             Object(Matching, "alone/unk_002AE4.cpp"),
-            Object(NonMatching, "alone/unk_002BC8.cpp"),
+            Object(Matching, "alone/unk_002BC8.cpp"),
             Object(NonMatching, "alone/unk_002CAC.cpp"),
             Object(Matching, "alone/SocketBase.cpp"),
             Object(NonMatching, "alone/unk_003930.cpp"),
