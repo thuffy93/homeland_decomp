@@ -4,6 +4,7 @@
 // the client whose message is being handled (gCurClient, server
 // GameObject.cpp). Names are placeholders.
 #include "game/main/CellArray.h"
+#include "game/HostClient.h"
 
 #define HANG() while (true) {}
 
@@ -18,18 +19,6 @@ public:
     virtual void Free(int index);
 
     /* 0x18 */ u8* mGenerations;
-};
-
-struct ClientRecord {
-    ClientRecord();
-    static void* operator new(u32 size, int id);
-    void Update();
-    void Close();
-    void SetA(int value);
-    void SetB(int value);
-    void SetC(int value);
-
-    u8 unk0[0xB8];
 };
 
 extern "C" void* fn_80019178(void* records, int index); // CellArray::Get
@@ -47,7 +36,7 @@ void ClientManagerNop();
 }
 
 extern u32 gClientsActive;
-extern ClientRecord* gCurClient;
+extern Client* gCurClient;
 
 #ifdef MODULE_SERVER
 #define CLIENT_MAX 35
@@ -58,7 +47,7 @@ extern ClientRecord* gCurClient;
 ObjArray gClientRecords;
 
 void InitClients() {
-    gClientRecords.Create(2, sizeof(ClientRecord), CLIENT_MAX, (int)"ClientManager");
+    gClientRecords.Create(2, sizeof(Client), CLIENT_MAX, (int)"ClientManager");
 }
 
 void ShutdownClients() {
@@ -68,7 +57,7 @@ void ShutdownClients() {
 void UpdateClients() {
     if (gClientsActive) {
         for (int i = 0; i < gClientRecords.mCount; i++) {
-            ClientRecord* client = (ClientRecord*)fn_80019178(&gClientRecords, i);
+            Client* client = (Client*)fn_80019178(&gClientRecords, i);
             if (client) {
                 client->Update();
             }
@@ -76,8 +65,8 @@ void UpdateClients() {
     }
 }
 
-ClientRecord* NewClient(u16 id) {
-    return new (id) ClientRecord;
+Client* NewClient(u16 id) {
+    return new (id) Client;
 }
 
 void NewClientOrHang(u16 id) {
@@ -87,7 +76,7 @@ void NewClientOrHang(u16 id) {
 }
 
 void CloseClient(u16 id) {
-    ClientRecord* client = (ClientRecord*)fn_80019178(&gClientRecords, id);
+    Client* client = (Client*)fn_80019178(&gClientRecords, id);
     if (client) {
         client->Close();
     } else {
@@ -95,7 +84,7 @@ void CloseClient(u16 id) {
     }
 }
 
-static inline ClientRecord* const& CurClient() {
+static inline Client* const& CurClient() {
     return gCurClient;
 }
 
@@ -108,7 +97,7 @@ void CurClientSetB(int value) {
 }
 
 void CurClientSetC(int value) {
-    CurClient()->SetC(value);
+    CurClient()->SetC((LoginInfo*)value);
 }
 
 void CloseCurClient() {

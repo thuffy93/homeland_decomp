@@ -11,6 +11,7 @@
 #include "game/HostMsg.h"
 #include "game/ManualMsgSender.h"
 #include "game/SCreature.h"
+#include "game/HostClient.h"
 #include "game/ScriptBuiltinCallees.h"
 
 #define HANG() while (true) {}
@@ -34,12 +35,8 @@ public:
 
 class SPlayer;
 
-// A player's account (only its id and a flag are used here).
-struct HostAccount {
-    u16 mId;
-    u8 unk2[6];
-    s8 mGone;
-};
+// A player's account: its client record (game/HostClient.h).
+typedef Client HostAccount;
 
 // The recipients of the next message.
 struct HostRecipients {

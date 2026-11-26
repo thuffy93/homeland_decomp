@@ -1479,7 +1479,7 @@ config.libs += [
             Object(NonMatching, "alone/unk_0A3084.cpp"),
             Object(Matching, "alone/SManualMsgSender.cpp"),
             Object(Matching, "alone/SManualMsgRecver.cpp"),
-            Object(NonMatching, "alone/StateClientNone.cpp"),
+            Object(Matching, "alone/StateClientNone.cpp"),
             Object(Matching, "alone/unk_0A4454.cpp"),
             Object(Matching, "alone/unk_0A4794.cpp"),
             Object(NonMatching, "alone/StateClientLogin.cpp"),

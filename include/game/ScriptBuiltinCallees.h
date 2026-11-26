@@ -358,8 +358,8 @@ u8 fn_4_6D3A8(u16);
 #define SBC_A35EC fn_4_6D3A8
 void fn_4_6D424(void);
 #define SBC_A3668 fn_4_6D424
-u8 fn_4_70D24(void*);
-#define SBC_A3EA0 fn_4_70D24
+u8 Room__6ClientFv(void*);
+#define SBC_A3EA0 Room__6ClientFv
 int UpdateClients__Fv(void);
 #define SBC_A44B8 UpdateClients__Fv
 int fn_4_15764(void);
@@ -3499,8 +3499,8 @@ u8 fn_2_A35EC(u16);
 #define SBC_A35EC fn_2_A35EC
 void fn_2_A3668(void);
 #define SBC_A3668 fn_2_A3668
-u8 fn_2_A3EA0(void*);
-#define SBC_A3EA0 fn_2_A3EA0
+u8 Room__6ClientFv(void*);
+#define SBC_A3EA0 Room__6ClientFv
 int UpdateClients__Fv(void);
 #define SBC_A44B8 UpdateClients__Fv
 int fn_2_A5788(void);
