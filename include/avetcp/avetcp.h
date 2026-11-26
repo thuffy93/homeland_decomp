@@ -144,4 +144,44 @@ typedef struct UdpRecvInfo {
     /* 0x30 */ s16 mPort;
 } UdpRecvInfo;
 
+/* A PPPoE session's settings, as given to open (0x200 bytes): the AC name
+ * at 0, the service name at 0x100 (NUL-terminated strings). */
+typedef struct PppoeConfig {
+    u16 mWords[0x100];
+} PppoeConfig;
+
+#define PPPOE_AC_NAME(s) ((u8*)(s)->mConfig.mWords)
+#define PPPOE_SERVICE(s) ((u8*)(s)->mConfig.mWords + 0x100)
+
+/* A PPPoE session (0xE18 bytes): unk_800A3F0C.c (sessions) and ether.c
+ * (discovery). */
+typedef struct PppoeSession {
+    /* 0x000 */ s16 mState;   /* -1 free, 0 PADI, 1 PADO wait, 2 PADR, 3 PADS wait,
+                                 4 open, 5 closing, 6 closed by the peer */
+    /* 0x002 */ u16 mId;      /* the PPPoE session ID */
+    /* 0x004 */ s16 m4;       /* why it closed */
+    /* 0x006 */ s16 m6;
+    /* 0x008 */ s16 mRetries;
+    /* 0x00A */ u8 unkA[2];
+    /* 0x00C */ s32 mTimeout;
+    /* 0x010 */ s32 mStart;
+    /* 0x014 */ u8 mMac[6];
+    /* 0x01A */ u8 m1A[6];
+    /* 0x020 */ u16 mServiceOk; /* the offer's service name matched */
+    /* 0x022 */ u16 mAcNameOk;  /* the offer's AC name matched */
+    /* 0x024 */ u8* mPeerMac;
+    /* 0x028 */ u8* m28;        /* the AC cookie tag (0x104) */
+    /* 0x02C */ u16 m2C;
+    /* 0x02E */ u8 unk2E[2];
+    /* 0x030 */ u8* m30;        /* the relay session ID tag (0x110) */
+    /* 0x034 */ u16 m34;
+    /* 0x036 */ u8 mCookie[8];
+    /* 0x03E */ PppoeConfig mConfig;
+    /* 0x23E */ u8 mFrame[0x828 - 0x23E]; /* the frame being sent */
+    /* 0x828 */ u16 mFrameLen;
+    /* 0x82A */ u8 mRx[0xE14 - 0x82A];    /* the last discovery frame received */
+    /* 0xE14 */ u16 mRxLen;
+    /* 0xE16 */ u8 unkE16[2];
+} PppoeSession;
+
 #endif

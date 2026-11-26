@@ -4,34 +4,6 @@
  * placeholders. */
 #include "avetcp/avetcp.h"
 
-/* A session's settings, as given to open (0x200 bytes). */
-typedef struct PppoeConfig {
-    u16 mWords[0x100];
-} PppoeConfig;
-
-typedef struct PppoeSession {
-    /* 0x000 */ s16 mState;   /* -1 free, 4 open, 5 closing, 6 closed by the peer */
-    /* 0x002 */ u16 mId;      /* the PPPoE session ID */
-    /* 0x004 */ s16 m4;
-    /* 0x006 */ s16 m6;
-    /* 0x008 */ s16 mRetries;
-    /* 0x00A */ u8 unkA[2];
-    /* 0x00C */ s32 mTimeout;
-    /* 0x010 */ s32 mStart;
-    /* 0x014 */ u8 mMac[6];
-    /* 0x01A */ u8 m1A[6];
-    /* 0x020 */ u8 unk20[4];
-    /* 0x024 */ u8* mPeerMac;
-    /* 0x028 */ u32 m28;
-    /* 0x02C */ u8 unk2C[4];
-    /* 0x030 */ u32 m30;
-    /* 0x034 */ u8 unk34[2];
-    /* 0x036 */ u8 mCookie[8];
-    /* 0x03E */ PppoeConfig mConfig;
-    /* 0x23E */ u8 mFrame[0x828 - 0x23E];
-    /* 0x828 */ u16 mFrameLen;
-    /* 0x82A */ u8 unk82A[0xE18 - 0x82A];
-} PppoeSession;
 
 #define PPPOE_MAX 1
 
