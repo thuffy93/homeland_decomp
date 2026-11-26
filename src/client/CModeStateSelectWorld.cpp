@@ -92,7 +92,7 @@ public:
 };
 
 // A listed world (0xA0 bytes).
-struct WorldEntry {
+struct WorldListItem {
     /* 0x00 */ u8 unk0[8];
     /* 0x08 */ char mName[0x10];
     /* 0x18 */ s16 mWorld;
@@ -111,7 +111,7 @@ struct WorldList {
     /* 0x0000 */ int mResult;
     /* 0x0004 */ s8 mCount;
     /* 0x0008 */ int mTotal;
-    /* 0x000C */ WorldEntry mWorlds[50];
+    /* 0x000C */ WorldListItem mWorlds[50];
     /* 0x1F4C */ u16 mMaxBand;
 };
 
@@ -143,7 +143,7 @@ public:
     virtual int GetStatus();
     void OpenFilter();
     void UpdatePassword();
-    WorldEntry* GetSelectedWorld();
+    WorldListItem* GetSelectedWorld();
 
     /* 0x0C */ int mState; // 0 filter, 1 password, 4 waiting, 5 chosen, 6 back
     /* 0x10 */ FrameText* mComment;
@@ -324,7 +324,7 @@ extern "C" void fn_3_5F514(CModeStateSelectWorld* state, int sel) {
     state->mState = 5;
 }
 
-WorldEntry* CModeStateSelectWorld::GetSelectedWorld() {
+WorldListItem* CModeStateSelectWorld::GetSelectedWorld() {
     return &sList.mWorlds[sSelected];
 }
 
@@ -342,7 +342,7 @@ extern "C" void fn_3_5F588(CModeStateSelectWorld* state) {
 
 static int ChooseWorld(MenuSwitch* menu, void* user, int sel) {
     CModeStateSelectWorld* state = (CModeStateSelectWorld*)user;
-    WorldEntry* w = &sList.mWorlds[sel];
+    WorldListItem* w = &sList.mWorlds[sel];
     if ((u32)w->mMax >= 0x23) {
         fn_8000D6F4(lbl_3_rodata_26F4C, 3, sCurrent, fn_3_5F810);
         state->mState = 4;
@@ -383,7 +383,7 @@ struct ScrollOffset {
 
 static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) {
     CModeStateSelectWorld* state = (CModeStateSelectWorld*)user;
-    WorldEntry* w = &sList.mWorlds[index];
+    WorldListItem* w = &sList.mWorlds[index];
     s16 x = pos.x;
     s16 y = pos.y;
     if (index == menu->mFrame->mCursor) {
