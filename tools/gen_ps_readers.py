@@ -13,8 +13,14 @@ import re, sys
 
 ROOT = __file__.rsplit('/tools/', 1)[0]
 SERVER = '--server' in sys.argv
-ALONE = '--alone' in sys.argv
-if ALONE:
+ALONE = '--alone' in sys.argv and '--alone-host' not in sys.argv
+ALONE_HOST = '--alone-host' in sys.argv
+if ALONE_HOST:
+    # alone.rel's copy of the host's game socket (split as alone/GameObject.cpp):
+    # the server's readers, reading through mpsStream (no virtuals)
+    ASM = f'{ROOT}/build/GHEE91/alone/asm/alone/GameObject.s'
+    TABLE, KINDS, FIRST = 'lbl_2_data_219F8', 'lbl_2_data_219D0', 0x100
+elif ALONE:
     # alone.rel's copy of CSocketPS (local play): same tables, its own
     # message structs (and its own NetMessage S8/S16/S32/F32 reads)
     ASM = f'{ROOT}/build/GHEE91/alone/asm/alone/CSocketPS.s'
@@ -39,6 +45,10 @@ READS = {
     'ReadS16__10NetMessageFPs': ('ReadS16', 's16', 2), 'ReadU16__10NetMessageFPUs': ('ReadU16', 'u16', 2),
     'ReadS8__10NetMessageFPSc': ('ReadS8', 's8', 1), 'ReadU8__10NetMessageFPUc': ('ReadU8', 'u8', 1),
     'ReadF32__10NetMessageFPf': ('ReadF32', 'f32', 4),
+    'ReadU8__9mpsStreamFPUc': ('ReadU8', 'u8', 1), 'ReadU16__9mpsStreamFPUs': ('ReadU16', 'u16', 2),
+    'ReadU32__9mpsStreamFPUl': ('ReadU32', 'u32', 4), 'ReadS8__9mpsStreamFPSc': ('ReadS8', 's8', 1),
+    'ReadS16__9mpsStreamFPs': ('ReadS16', 's16', 2), 'ReadS32__9mpsStreamFPl': ('ReadS32', 's32', 4),
+    'ReadF32__9mpsStreamFPf': ('ReadF32', 'f32', 4),
 }
 
 

@@ -2422,21 +2422,21 @@ alone/unk_0A07F0.cpp:
 	.bss        start:0x00049AB8 end:0x00049B18
 
 alone/SNetStartupTask.cpp:
-	.text       start:0x000A0E10 end:0x000A113C
+	.text       start:0x000A0E10 end:0x000A119C
 	.ctors      start:0x00000590 end:0x00000594
 	.rodata     start:0x000505E8 end:0x000505F0
 	.data       start:0x00021908 end:0x000219D0
-	.bss        start:0x00049B18 end:0x00049BA0
+	.bss        start:0x00049B18 end:0x00049BA8
 
 alone/GameObject.cpp:
-	.text       start:0x000A113C end:0x000A3084
+	.text       start:0x000A119C end:0x000A30F8
 	.ctors      start:0x00000594 end:0x00000598
 	.rodata     start:0x000505F0 end:0x000505F8
 	.data       start:0x000219D0 end:0x00021F40
-	.bss        start:0x00049BA0 end:0x0004AC38
+	.bss        start:0x00049BA8 end:0x0004AC38
 
 alone/unk_0A3084.cpp:
-	.text       start:0x000A3084 end:0x000A3814
+	.text       start:0x000A30F8 end:0x000A3814
 	.ctors      start:0x00000598 end:0x0000059C
 	.rodata     start:0x000505F8 end:0x00050600
 	.bss        start:0x0004AC38 end:0x0004BCE0
