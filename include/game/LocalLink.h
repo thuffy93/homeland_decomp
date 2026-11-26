@@ -13,10 +13,11 @@ class mpsStream;
 // (Its MsgWriter is a member: the vtable is set before it is built.)
 class mtNetStreamOutputBuffer {
 public:
+    /* 0x0 */ MsgWriter mWriter;
+    /* 0xC */ // vtable (data members are declared first)
+
     mtNetStreamOutputBuffer(void* buf, u32 size) : mWriter(buf, size) {}
     virtual ~mtNetStreamOutputBuffer() {}
-
-    /* 0x0 */ MsgWriter mWriter;
 };
 
 class mtNetStreamInputBuffer : public MemReader {
