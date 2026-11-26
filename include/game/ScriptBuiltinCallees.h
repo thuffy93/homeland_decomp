@@ -684,8 +684,8 @@ int RateGolemPunch__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_F0964 RateGolemPunch__FP9SCreatureiP9SCreatureb
 int fn_4_84360(void*, int, void*, bool);
 #define SBC_F0F84 fn_4_84360
-int fn_4_8491C(void*, void*, bool);
-#define SBC_F1540 fn_4_8491C
+int RateHighJumpKick__FP9SCreatureP9SCreatureb(void*, void*, bool);
+#define SBC_F1540 RateHighJumpKick__FP9SCreatureP9SCreatureb
 int RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_F263C RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb
 int CanRelocatorThrow__FP9SCreatureP9SCreaturei(int, int, int);
@@ -3825,8 +3825,8 @@ int RateGolemPunch__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_F0964 RateGolemPunch__FP9SCreatureiP9SCreatureb
 int fn_2_F0F84(void*, int, void*, bool);
 #define SBC_F0F84 fn_2_F0F84
-int fn_2_F1540(void*, void*, bool);
-#define SBC_F1540 fn_2_F1540
+int RateHighJumpKick__FP9SCreatureP9SCreatureb(void*, void*, bool);
+#define SBC_F1540 RateHighJumpKick__FP9SCreatureP9SCreatureb
 int RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb(void*, void*, bool);
 #define SBC_F263C RatePenetrateGuardAttack__FP9SCreatureP9SCreatureb
 int CanRelocatorThrow__FP9SCreatureP9SCreaturei(int, int, int);
