@@ -129,6 +129,7 @@ public:
     virtual mtStreamInputBuffer& Read(mtString& out);
 
     void SetError(int error);
+    u32 Seek(int offset, int whence);
     u8* Detach();
     void Attach(u8* buffer, u32 size);
 
@@ -155,6 +156,9 @@ public:
 };
 
 // Writes values into a buffer.
+class mtNetStreamInputBuffer;
+int mtReadData(mtNetStreamInputBuffer* in, void* data, int size, int offset, int whence);
+
 class mtStreamOutputBuffer : public mtObject_static {
 public:
     mtStreamOutputBuffer();
@@ -174,6 +178,7 @@ public:
     // Copies data in at an offset from the start, end or cursor (whence
     // 0-2); returns the size copied or -1.
     int Write(const void* data, int size, int offset, int whence);
+    u32 Seek(int offset, int whence);
     u8* Detach();
     void Attach(u8* buffer, u32 size);
 
@@ -362,6 +367,7 @@ public:
     void SetCallback(int kind, void* cb, void* ctx);
     void Connecting();
     void Close();
+    void Attach(s16 socket);
     u8 Connect(const char* host, u16 port, u8 noDelay, u8 keepAlive);
     u8 Create(u32 sendSize, u32 recvSize, u16 port);
     static void Reserve(u32 sendSize, u32 recvSize, u16 port);

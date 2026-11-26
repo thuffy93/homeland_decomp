@@ -684,6 +684,56 @@ int mpsNetStart(const mpsNetSettings* settings) {
     return 3;
 }
 
+#ifdef MODULE_SERVER
+// The listening sockets' callbacks (the third table).
+u8 mpsRemoveListenCallback(s16 socket) {
+    mpsNetState* n = &sNet;
+    OSLockMutex(&n->mTable2Mutex);
+    u16 i;
+    for (i = 0; i < n->mTable2Count; i++) {
+        if (socket == n->mTable2[i]) {
+            break;
+        }
+    }
+    if (i == n->mTable2Count) {
+        OSUnlockMutex(&n->mTable2Mutex);
+        return 0;
+    }
+    n->mTable2Callbacks[i] = 0;
+    n->mTable2Contexts[i] = 0;
+    n->mTable2[i] = -1;
+    OSUnlockMutex(&n->mTable2Mutex);
+    return 1;
+}
+
+u8 mpsSetListenCallback(s16 socket, void* cb, void* ctx) {
+    mpsNetState* n = &sNet;
+    OSLockMutex(&n->mTable2Mutex);
+    u16 i;
+    for (i = 0; i < n->mTable2Count; i++) {
+        if (socket == n->mTable2[i]) {
+            break;
+        }
+    }
+    if (i == n->mTable2Count) {
+        for (i = 0; i < n->mTable2Count; i++) {
+            if (n->mTable2[i] == -1) {
+                break;
+            }
+        }
+        if (i == n->mTable2Count) {
+            OSUnlockMutex(&n->mTable2Mutex);
+            return 0;
+        }
+        n->mTable2[i] = socket;
+    }
+    n->mTable2Callbacks[i] = cb;
+    n->mTable2Contexts[i] = ctx;
+    OSUnlockMutex(&n->mTable2Mutex);
+    return 1;
+}
+#endif
+
 // ---- the sockets' completion callbacks -----------------------------------
 
 static inline int FindSocket(mpsNetState* n, s16 socket) {
@@ -1018,6 +1068,20 @@ int mpsConnectPpp(mpsNetSettings* s) {
     return 0;
 }
 
+#ifdef MODULE_SERVER
+extern "C" int sprintf(char* out, const char* format, ...);
+
+// Our address, dotted.
+void mpsGetAddressString(char* out) {
+    u32 a = sNet.mAddress;
+    sprintf(out, "%d.%d.%d.%d", a >> 24, (u8)(a >> 16), (u8)(a >> 8), (u8)a);
+}
+
+void mpsGetAddress(u32* out) {
+    *out = sNet.mAddress;
+}
+#endif
+
 // Whether the link is up.
 int mpsIsLinkUp() {
     return LinkUpInline(&sNet);
@@ -1143,6 +1207,27 @@ int mpsNetStartBlocking(const mpsNetSettings* settings) {
     }
     return ConfigureDns(n);
 }
+
+#ifdef MODULE_SERVER
+typedef void (*mpsListenCallback)(int result, s16 socket, int a, int b, void* ctx);
+void mpsListenDispatch(int result, s16 socket, int a, int b);
+
+void* mpsGetListenDispatcher() {
+    return (void*)mpsListenDispatch;
+}
+
+void mpsListenDispatch(int result, s16 socket, int a, int b) {
+    mpsNetState* n = &sNet;
+    OSLockMutex(&n->mTable2Mutex);
+    for (u16 i = 0; i < n->mTable2Count; i++) {
+        if (socket == n->mTable2[i]) {
+            ((mpsListenCallback)n->mTable2Callbacks[i])(result, socket, a, b, n->mTable2Contexts[i]);
+            break;
+        }
+    }
+    OSUnlockMutex(&n->mTable2Mutex);
+}
+#endif
 
 // ---- the completion dispatchers -------------------------------------------
 
@@ -1500,6 +1585,15 @@ void mpsNetGetDefaults(mpsNetDefaults* out) {
     out->mTableMode = n->mDefaults.mTableMode;
     out->mTable2Size = n->mDefaults.mTable2Size;
 }
+
+#ifdef MODULE_SERVER
+// Writes raw data into a message.
+u8 mpsWriteData(NetMessage* msg, const void* data, u16 size) {
+    memcpy(msg->mCur, data, size);
+    msg->mCur += size;
+    return 1;
+}
+#endif
 
 // Writes a message's kind.
 u8 mpsWriteKind(NetMessage* msg, u16 kind) {

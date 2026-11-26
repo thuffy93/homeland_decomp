@@ -117,6 +117,32 @@ mtStaticMemoryManager::mtStaticMemoryManager() {
 
 // ---- mtStreamInputBuffer ---------------------------------------------------
 
+// The position an offset from the start, end or cursor (whence 0-2) names.
+static inline u8 FindPosition(u32 size, u32 cur, int offset, int whence, u32& pos) {
+    switch (whence) {
+    case 0:
+        if (offset < 0 || size < (u32)offset) {
+            return 0;
+        }
+        pos = offset;
+        break;
+    case 1:
+        if (offset > 0 || size < (u32)-offset) {
+            return 0;
+        }
+        pos = size + offset;
+        break;
+    case 2:
+        pos = cur + offset;
+        if (size < pos) {
+            return 0;
+        }
+        break;
+    }
+    return 1;
+}
+
+
 int mtStreamInputBuffer::sError = -1;
 
 // Reads a terminated string (sError 10 at the end, 11 if unterminated).
@@ -171,6 +197,35 @@ READ(unsigned char, 0)
 void mtStreamInputBuffer::SetError(int error) {
     sError = error;
 }
+
+#ifdef MODULE_SERVER
+u32 mtStreamInputBuffer::Seek(int offset, int whence) {
+    u32 pos;
+    if (FindPosition(mSize, mPos, offset, whence, pos)) {
+        mPos = pos;
+    }
+    return mPos;
+}
+
+int mtReadData(mtNetStreamInputBuffer* in, void* data, int size, int offset, int whence) {
+    if (!data) {
+        return -1;
+    }
+    if (size < 0) {
+        return -1;
+    }
+    u32 pos;
+    if (!FindPosition(in->mSize, in->mPos, offset, whence, pos)) {
+        return -1;
+    }
+    if (in->mSize < pos + size) {
+        size = in->mSize - pos;
+    }
+    memcpy(data, in->mBuffer + pos, size);
+    in->mPos = pos + size;
+    return size;
+}
+#endif
 
 u8* mtStreamInputBuffer::Detach() {
     u8* buffer = mBuffer;
@@ -517,6 +572,16 @@ WRITE(unsigned char, 0)
 void mtStreamOutputBuffer::SetError(int error) {
     sError = error;
 }
+
+#ifdef MODULE_SERVER
+u32 mtStreamOutputBuffer::Seek(int offset, int whence) {
+    u32 pos;
+    if (FindPosition(mSize, mPos, offset, whence, pos)) {
+        mPos = pos;
+    }
+    return mPos;
+}
+#endif
 
 int mtStreamOutputBuffer::Write(const void* data, int size, int offset, int whence) {
     if (!data) {

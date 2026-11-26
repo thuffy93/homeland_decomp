@@ -296,6 +296,21 @@ void mpsCommunicationModule::Close() {
     mSubState = &mpsCommunicationModule::Idle;
 }
 
+#ifdef MODULE_SERVER
+// Takes over an accepted connection.
+void mpsCommunicationModule::Attach(s16 socket) {
+    if (socket != -1) {
+        Close();
+        mSocket = socket;
+        mLastPing = OSGetTime();
+        mState = &mpsCommunicationModule::Connecting;
+        mpsSetSendCallback(mSocket, (void*)SendDoneCallback, this);
+        mpsSetReceiveCallback(mSocket, (void*)ReceiveDoneCallback, this);
+        mStatus = 1;
+    }
+}
+#endif
+
 u8 mpsCommunicationModule::Connect(const char* host, u16 port, u8 noDelay, u8 keepAlive) {
     Close();
     struct {
