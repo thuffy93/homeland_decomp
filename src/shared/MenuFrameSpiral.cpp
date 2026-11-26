@@ -9,6 +9,9 @@
 #ifdef MODULE_ALONE
 #include "alone/MenuFrameSpiral.h"
 #endif
+#ifdef MODULE_SERVER
+#include "server/MenuFrameSpiral.h"
+#endif
 
 // The help box's window style (passed to the window drawer).
 static const u32 sHelpStyle[2] = {0xEBEBEBE6, 0x10101010};
