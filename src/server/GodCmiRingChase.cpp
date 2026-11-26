@@ -55,8 +55,6 @@ void fn_80031240(int a);
 void fn_80031268(void);
 void fn_80030E50(int a, int b, int c);
 void fn_4_99890(TState<GodSystem>* state, const char* text); // a message on the screen (placeholder)
-// GodAreaTile::GetZone, taken as returning int here (no extsh at the calls).
-int GetZone__11GodAreaTileFv(GodPick* pick);
 GodZone* fn_4_57FA4(int zone);
 int fn_4_E6C7C(GodZone* zone);
 int fn_8001BCF4(int a, int port, void (*change)(void), void (*done)(int result), int b, int c, int d, int e);
@@ -240,7 +238,7 @@ int GodCmiRingDown::Run(void* user, Menu* menu) {
         fn_80029A78(0x218, 100, 0x40, 0, 0, 0);
         return 1;
     }
-    int index = GetZone__11GodAreaTileFv(pick);
+    int index = ((GodAreaTile*)pick)->GetZone();
     GodZone* zone = fn_4_57FA4(index);
     bool other = false;
     int world = lbl_4_rodata_266A0[index];
@@ -279,7 +277,7 @@ int GodCmiRingDown::Run(void* user, Menu* menu) {
     screen->GetCursor(&cursor);
     fn_80031240(5);
     GodStateDetailView* s = new (&gActingList) GodStateDetailView;
-    s->SetZone(GetZone__11GodAreaTileFv(pick));
+    s->SetZone(((GodAreaTile*)pick)->GetZone());
     s->SetCursor(&cursor);
     GodStateHandler* h = &gActingList;
     h->Change(s);
