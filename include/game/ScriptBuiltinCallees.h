@@ -718,8 +718,8 @@ int RateSpellFrost__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FCA24 RateSpellFrost__FP9SCreatureiP9SCreatureb
 int RateSpellFire__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FCEB0 RateSpellFire__FP9SCreatureiP9SCreatureb
-int fn_4_90F1C(void*, int);
-#define SBC_FD678 fn_4_90F1C
+int HealLifeAmount__FP9SCreaturei(void*, int);
+#define SBC_FD678 HealLifeAmount__FP9SCreaturei
 int RateSpellAbsorbLife__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FDAD0 RateSpellAbsorbLife__FP9SCreatureiP9SCreatureb
 int RateSpellAbsorbPow__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
@@ -3859,8 +3859,8 @@ int RateSpellFrost__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FCA24 RateSpellFrost__FP9SCreatureiP9SCreatureb
 int RateSpellFire__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FCEB0 RateSpellFire__FP9SCreatureiP9SCreatureb
-int fn_2_FD678(void*, int);
-#define SBC_FD678 fn_2_FD678
+int HealLifeAmount__FP9SCreaturei(void*, int);
+#define SBC_FD678 HealLifeAmount__FP9SCreaturei
 int RateSpellAbsorbLife__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FDAD0 RateSpellAbsorbLife__FP9SCreatureiP9SCreatureb
 int RateSpellAbsorbPow__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
