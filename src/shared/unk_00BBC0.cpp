@@ -5,6 +5,9 @@
 // and a name lookup, not written here.
 // NONMATCHING: draft.
 #include "types.h"
+#ifdef MODULE_SERVER
+#include "server/unk_00BBC0.h"
+#endif
 #ifdef MODULE_ALONE
 #include "alone/unk_00BBC0.h"
 #endif
@@ -104,6 +107,7 @@ extern "C" void fn_3_BD2C(Camera* camera) {
 }
 
 // The nearest creature in the way of at.
+#ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at, int level) {
     CreatureIter it = CreatureIter(camera);
     CCreature* best = 0;
@@ -121,3 +125,4 @@ extern "C" CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at,
     }
     return best;
 }
+#endif

@@ -12,10 +12,17 @@ cu, base, mod, tu = args[:4]
 D = {'client': '3', 'alone': '2', 'server': '4'}
 d = D[mod]; sd = D[srcmod]
 c = functions(srcmod, cu); t = functions(mod, tu)
-assert [x[1] for x in c] == [x[1] for x in t], 'sizes differ'
+import difflib
+pairs = []
+sm = difflib.SequenceMatcher(None, [x[1] for x in c], [x[1] for x in t], autojunk=False)
+for op, i1, i2, j1, j2 in sm.get_opcodes():
+    if op == 'equal' or (op == 'replace' and i2 - i1 == j2 - j1):
+        pairs += list(zip(c[i1:i2], t[j1:j2]))
+    else:
+        print('// unpaired (%s): %s / %s' % (op, [x[0] for x in c[i1:i2]], [x[0] for x in t[j1:j2]]))
 SYM = re.compile(r'\b((?:fn|lbl|jumptable)_[%s%s]_\w+)' % (sd, d))
 m = {}
-for (cn, _, ci), (tn, _, ti) in zip(c, t):
+for (cn, _, ci), (tn, _, ti) in pairs:
     m.setdefault(cn, tn)
     if len(ci) == len(ti):
         for x, y in zip(ci, ti):
@@ -35,7 +42,7 @@ open('src/%s/%s.cpp' % (mod, tu), 'w').write('// See src/shared/%s.cpp.\n#includ
 p = 'config/GHEE91/%s/symbols.txt' % mod
 s = open(p).read()
 n = 0
-for (cn, _, _), (tn, _, _) in zip(c, t):
+for (cn, _, _), (tn, _, _) in pairs:
     if cn == tn or re.match(r'fn_%s_' % sd, cn):
         continue
     new = cn.replace('_%s_cpp' % cu, '_%s_cpp' % tu)
