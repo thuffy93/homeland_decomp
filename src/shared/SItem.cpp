@@ -1,6 +1,4 @@
 // SItem: the base of the items held by host creatures. Placeholder names.
-// NONMATCHING: FinishSpecial (99.1%): the original zero-extends mNetId
-// again before the shift (clrlslwi 16,2); no source form found yet.
 #include "game/SCreature.h"
 #include "game/STechnique.h"
 #include "game/StateS.h"
@@ -212,14 +210,14 @@ bool SItem::FinishSpecial(SCreature* user, u16 a, u16 b) {
                     return false;
                 }
                 ScriptValue args[2];
-                args[0] = IntValue(mNetId);
+                args[0] = IntValue((u16)mNetId);
                 args[1] = ScriptValue::Make(ScriptRawOf(player->ScriptSelf()));
                 return t->StartScriptWith(player, "onItemNetIDUsed", 2, args) != 0;
             }
         }
     } else {
         ScriptValue args[2];
-        args[0] = IntValue(mNetId);
+        args[0] = IntValue((u16)mNetId);
         args[1] = IntValue(b == 0xFFFF ? -1 : b);
         return player->StartScript(player->ScriptSelf(), "onUseEventItemNetID", 2, args) != 0;
     }
