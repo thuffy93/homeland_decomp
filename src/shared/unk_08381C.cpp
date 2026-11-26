@@ -8,6 +8,7 @@
 #include "alone/unk_08381C.h"
 #endif
 #include "game/CCreature.h"
+#include "game/Camera.h"
 #include "game/common.h"
 
 extern "C" {
@@ -32,6 +33,19 @@ extern u8 lbl_804D78C2;
 }
 CCreature* fn_3_22EC0(CCreature* c, int which); // the next creature bound to it
 extern CCreature* gLocalPlayer;
+#ifdef MODULE_ALONE
+extern "C" int lbl_804D6DA4; // online (main.dol)
+
+// A walk over the creatures in the object table (ObjectIters00B71C.cpp).
+struct ObjectRange {
+    ObjectRange(void* table, int from, int count);
+    void Next();
+
+    CCreature** mBegin;
+    CCreature** mEnd;
+    CCreature** mCur;
+};
+#endif
 
 // A music slot: the tune, its volume and its fade time.
 struct MusicSlot {
@@ -92,6 +106,28 @@ extern "C" void fn_3_838D8(int id, int volume, int frames, int a) {
         fn_80029868(id, volume, frames, a);
     }
 }
+
+#ifdef MODULE_ALONE
+extern "C" void fn_3_83D74(MusicSlot* s, int slot, int id, u8 volume, int fade);
+
+// Sets the event tune and plays it at once.
+extern "C" void fn_2_9F260(int id, u8 volume, int fade) {
+    sMuted = 0;
+    fn_3_83D74(&sEvent, 3, id, volume, fade);
+    if (sPaused || id == 0xFF) {
+        fn_80029764();
+    } else if (sPlaying == id) {
+        fn_800297D8(id, volume, fade / 50);
+        sPlayingVolume = volume;
+    } else {
+        fn_3_8387C(2000);
+        sPlaying = id;
+        sPlayingVolume = volume;
+        fn_80028E1C();
+        fn_3_838D8(id, volume, fade / 50, 1);
+    }
+}
+#endif
 
 extern "C" void fn_3_83908(int id) {
     if (sPlaying == id) {
@@ -287,6 +323,19 @@ extern "C" void fn_3_83E94() {
         return;
     }
     u8 danger = p ? p->V6C() : 0;
+#ifdef MODULE_ALONE
+    // Offline, any creature in danger counts.
+    if (!danger && !lbl_804D6DA4) {
+        ObjectRange r = ObjectRange(&gCamera, 0, 0x12);
+        while (r.mCur < r.mEnd) {
+            if ((*r.mCur)->V6C()) {
+                danger = 1;
+                break;
+            }
+            r.Next();
+        }
+    }
+#endif
     MusicSlot* s;
     u8 fighting = 0;
     if (p) {
