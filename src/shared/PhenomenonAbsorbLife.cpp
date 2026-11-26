@@ -53,8 +53,8 @@ void PhenomenonAbsorbLife::ApplyQuiet(PhenomenonResult* out) {
     ((AbsorbResult*)out)->mSuccess = 0;
 }
 
-int PhenomenonAbsorbLife::GetAmount(u8 clamp) {
-    int amount = CalcAmount(clamp ? 1 : 0);
+int PhenomenonAbsorbLife::GetAmount(u8 clamp) const {
+    int amount = ((PhenomenonAbsorbLife*)this)->CalcAmount(clamp ? 1 : 0);
     int max = (s16)mTarget->Base()->GetMaxHp();
     return amount < max ? amount : max;
 }

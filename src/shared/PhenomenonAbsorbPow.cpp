@@ -44,7 +44,7 @@ static f32 Chance(SCreature* source, SCreature* target) {
     return PhenomenonInterp(xs, ys, (u8)source->Base()->GetMind() - (u8)target->Base()->GetMind());
 }
 
-int PhenomenonAbsorbPow::GetAmount(u8 clamp) {
+int PhenomenonAbsorbPow::GetAmount(u8 clamp) const {
     return 100.0f * Chance(mSource, mTarget);
 }
 

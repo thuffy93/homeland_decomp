@@ -2,10 +2,6 @@
 // distance, pulls it closer); the four-way creatures (0x257-0x259) are
 // pushed along the nearest axis. Once moved, the target takes a normal or a
 // wind attack that grows with the distance. Placeholder names.
-// NONMATCHING: GetAmount (90%): the original loads mAttack in the prologue
-// (as if GetAmount were a const virtual; AbsorbPow's and StrokeBlow's do the
-// same), stores the damage's source before its target, and loads mSource
-// between the AttackInfo stores.
 #include "game/Phenomenon.h"
 #include "game/STechnique.h"
 #include "game/Angle.h"
@@ -187,7 +183,7 @@ static inline int BlowDamage(const PhenomenonBlow* blow, u8 clamp) {
     return 0;
 }
 
-int PhenomenonBlow::GetAmount(u8 clamp) {
+int PhenomenonBlow::GetAmount(u8 clamp) const {
     return BlowDamage(this, clamp);
 }
 

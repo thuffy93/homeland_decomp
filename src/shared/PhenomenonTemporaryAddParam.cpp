@@ -21,7 +21,7 @@ void PhenomenonTemporaryAddParam::Apply(PhenomenonResult* out) {
     result->mDelta = mTarget->mParams.Param(mParam) - before;
 }
 
-int PhenomenonTemporaryAddParam::GetAmount(u8 clamp) {
+int PhenomenonTemporaryAddParam::GetAmount(u8 clamp) const {
     if (clamp) {
         return Min(mAmount, 0x7F - mTarget->mParams.Param(mParam));
     }

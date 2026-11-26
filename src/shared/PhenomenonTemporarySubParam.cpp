@@ -23,6 +23,6 @@ int PhenomenonTemporarySubParam::GetId() {
     return 0x41;
 }
 
-int PhenomenonTemporarySubParam::GetAmount(u8 clamp) {
+int PhenomenonTemporarySubParam::GetAmount(u8 clamp) const {
     return mAmount;
 }

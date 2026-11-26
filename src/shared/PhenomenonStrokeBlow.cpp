@@ -1,8 +1,6 @@
 // A punch that knocks the target back: a normal attack, then (if it hit)
 // the target is pushed away from the source in 1.5-unit steps while it can
 // walk there. Placeholder names.
-// NONMATCHING: GetAmount: the original loads mPower in the prologue and
-// mTarget before mSource (scheduling).
 #include "game/Phenomenon.h"
 #include "game/STechnique.h"
 
@@ -100,18 +98,15 @@ void PhenomenonStrokeBlow::Apply(PhenomenonResult* out) {
     }
 }
 
-// The damage the punch would do (an inline on a const blow: its loads are
-// scheduled early).
+// The damage the punch would do.
 static inline int BlowDamage(const PhenomenonStrokeBlow* blow, u8 clamp) {
     PhenomenonDamageNormal damage(1, blow->mAttack, blow->mPower);
-    SCreature* target = blow->mTarget;
-    SCreature* source = blow->mSource;
-    damage.mTarget = target;
-    damage.mSource = source;
+    damage.mTarget = blow->mTarget;
+    damage.mSource = blow->mSource;
     return damage.GetAmount(clamp);
 }
 
-int PhenomenonStrokeBlow::GetAmount(u8 clamp) {
+int PhenomenonStrokeBlow::GetAmount(u8 clamp) const {
     return BlowDamage(this, clamp);
 }
 

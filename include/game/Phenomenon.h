@@ -67,7 +67,7 @@ public:
     virtual u8 V14() { return 0; }                  // slot 0x14; inline (weak copy in SCreature)
     virtual void ApplyAgain(PhenomenonResult* out); // slot 0x18
     virtual void ApplyQuiet(PhenomenonResult* out); // slot 0x1C
-    virtual int GetAmount(u8 clamp) { return 0; }   // slot 0x20; inline (weak copy in SCreature)
+    virtual int GetAmount(u8 clamp) const { return 0; }   // slot 0x20; inline (weak copy in SCreature)
 };
 
 #define PHENOMENON_DECLARE()               \
@@ -196,7 +196,7 @@ public:
     PhenomenonTemporaryAddParam(int amount, int time, int param);
     virtual int GetId();
     virtual void Apply(PhenomenonResult* out);
-    virtual int GetAmount(u8 clamp);                       // up to 0x7F with clamp
+    virtual int GetAmount(u8 clamp) const;                       // up to 0x7F with clamp
     virtual ParamResult* ResultData(PhenomenonResult* out) = 0; // slot 0x24
 
     /* 0x10 */ int mAmount;
@@ -223,7 +223,7 @@ public:
     PhenomenonTemporarySubParam(int amount, int time, int param);
     virtual void Apply(PhenomenonResult* out);
     virtual int GetId();
-    virtual int GetAmount(u8 clamp);
+    virtual int GetAmount(u8 clamp) const;
     virtual ParamResult* ResultData(PhenomenonResult* out) = 0; // slot 0x24
 
     /* 0x10 */ int mAmount;
@@ -351,7 +351,7 @@ public:
 // max HP.
 #define PHENOMENON_DAMAGE_BODY()             \
     PHENOMENON_DECLARE();                    \
-    virtual int GetAmount(u8 clamp)
+    virtual int GetAmount(u8 clamp) const
 
 class PhenomenonDamageNormal : public PhenomenonDamage {
 public:
@@ -388,8 +388,8 @@ public:
     void T::Apply(PhenomenonResult* out) {                     \
         PhenomenonDamage::Apply(out);                          \
     }                                                          \
-    int T::GetAmount(u8 clamp) {                               \
-        int amount = CalcDamage(clamp ? 1 : 0, 0);     \
+    int T::GetAmount(u8 clamp) const {                               \
+        int amount = ((T*)this)->CalcDamage(clamp ? 1 : 0, 0); \
         int max = (s16)mTarget->Base()->GetMaxHp();            \
         return amount < max ? amount : max;                    \
     }                                                          \
@@ -673,7 +673,7 @@ public:
     virtual void Apply(PhenomenonResult* out);
     int CalcAmount(int mode); // mode >= 1: with the target's resist rate
     virtual void ApplyQuiet(PhenomenonResult* out);
-    virtual int GetAmount(u8 clamp);
+    virtual int GetAmount(u8 clamp) const;
     virtual Phenomenon* Clone() const;
     virtual int GetId();
     /* 0x10 */ int mAmount;
@@ -685,7 +685,7 @@ public:
     PhenomenonAbsorbPow(int amount);
     virtual void Apply(PhenomenonResult* out);
     virtual void ApplyQuiet(PhenomenonResult* out);
-    virtual int GetAmount(u8 clamp); // the chance in percent
+    virtual int GetAmount(u8 clamp) const; // the chance in percent
     virtual Phenomenon* Clone() const;
     virtual int GetId();
     /* 0x10 */ int mAmount;
@@ -749,7 +749,7 @@ class PhenomenonBlow : public Phenomenon {
 public:
     PhenomenonBlow(int id, f32 distance, int attack, int type, int kind);
     PHENOMENON_DECLARE();
-    virtual int GetAmount(u8 clamp);
+    virtual int GetAmount(u8 clamp) const;
 
     /* 0x10 */ int mId;       // reported back (the technique)
     /* 0x14 */ f32 mDistance; // < 0: pulls the target closer
@@ -763,7 +763,7 @@ class PhenomenonStrokeBlow : public Phenomenon {
 public:
     PhenomenonStrokeBlow(int attack, s16 power, f32 distance);
     PHENOMENON_DECLARE();
-    virtual int GetAmount(u8 clamp);
+    virtual int GetAmount(u8 clamp) const;
 
     /* 0x10 */ int mAttack;
     /* 0x14 */ u8 mCritical;
