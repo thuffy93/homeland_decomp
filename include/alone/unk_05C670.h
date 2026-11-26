@@ -1,0 +1,8 @@
+#define lbl_3_rodata_26E48 lbl_2_rodata_3A97C
+#define lbl_3_rodata_26E4C lbl_2_rodata_3A980
+#define lbl_3_rodata_26E50 lbl_2_rodata_3A984
+#define lbl_3_rodata_26E54 lbl_2_rodata_3A988
+#define lbl_3_rodata_26E58 lbl_2_rodata_3A98C
+#define lbl_3_rodata_26E5C lbl_2_rodata_3A990
+#define lbl_3_data_14800 lbl_2_data_1B330
+#define lbl_3_data_14804 lbl_2_data_1B334

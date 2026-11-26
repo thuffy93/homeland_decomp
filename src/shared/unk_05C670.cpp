@@ -1,6 +1,9 @@
-// A data unit (client): a table of six labels (other units' strings, so
+// A data unit (client; alone unk_0782C8, whose data the splitter puts elsewhere): a table of six labels (other units' strings, so
 // filled in when the unit starts) around a zero word. Placeholder names.
 #include "types.h"
+#ifdef MODULE_ALONE
+#include "alone/unk_05C670.h"
+#endif
 #include "game/common.h"
 
 extern "C" {
