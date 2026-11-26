@@ -1,8 +1,6 @@
 // A zone jump-out tool's jump: checks that the jump can be made from the
 // target's zone, then sets the creature's pending zone change (or, to a
 // player, warps next to that player). Placeholder names.
-// NONMATCHING: FindJumpSpot: the stack layout matches (SpotFlag), but the
-// volatile flag store is scheduled early; the original stores it last.
 #include "game/HostRodata.h"
 #include "game/Phenomenon.h"
 
@@ -14,6 +12,16 @@ extern const s8 gMapJumpKind[];
 // The fixed destinations of the jumps of kinds 3 and 5 (alone 0x5EF10;
 // placeholder).
 extern const ZonePoint gJumpPoints[];
+
+// Where a spot search stands (FindSpot's third argument; Creature_2.cpp).
+struct JumpSpot {
+    /* 0x00 */ Vec2 mPos;
+    /* 0x08 */ u8 mOutside;
+    /* 0x0C */ u32 mRing;
+    /* 0x10 */ u32 mStep;
+    /* 0x14 */ s8 mRestart;
+    /* 0x15 */ s8 mOtherSide;
+};
 
 PhenomenonZoneJumpOut::PhenomenonZoneJumpOut(int kind, SToolZoneJumpOut* item, int arg) : Phenomenon(0x5A, 0x21) {
     mJumpKind = kind;
@@ -179,8 +187,7 @@ void PhenomenonZoneJumpOut::Check(PhenomenonResult* out) {
 
 u8 PhenomenonZoneJumpOut::FindJumpSpot(SCreature* creature, Vec2* out) {
     SpotSearch q;
-    SpotFlag h;
-    Vec2 spot;
+    JumpSpot st;
     q.mZone = creature->mZone;
     q.mPos = creature->mPos;
     q.mDistance = 4.0f;
@@ -192,11 +199,11 @@ u8 PhenomenonZoneJumpOut::FindJumpSpot(SCreature* creature, Vec2* out) {
     q.m24 = 0;
     q.m28 = 0xFFFF;
     q.m2A = -1;
-    h.mFresh = 1;
-    if (!FindSpot(creature, &q, &spot)) {
+    st.mRestart = 1;
+    if (!FindSpot(creature, &q, &st.mPos)) {
         return 0;
     }
-    *out = spot;
+    *out = st.mPos;
     return 1;
 }
 
