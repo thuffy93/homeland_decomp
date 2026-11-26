@@ -45,15 +45,18 @@ public:
 #define mtHeapFree fn_4_EE1BC
 #define mtHeapAlloc fn_4_EE1E8
 #define mtHeapReserve fn_4_EE2C4
+#define mtHeapUnreserve fn_4_EE298
 #else
 #define mtHeapFree fn_3_A1BD8
 #define mtHeapAlloc fn_3_A1C04
 #define mtHeapReserve fn_3_A1CE0
+#define mtHeapUnreserve fn_3_A1CB4
 #endif
 extern "C" {
 void mtHeapFree(void* p);
 void* mtHeapAlloc(u32 size);
 void mtHeapReserve(u32 size);
+void mtHeapUnreserve(u32 size);
 }
 
 // The base of the library's objects: they live in the library heap.

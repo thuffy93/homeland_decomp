@@ -18,15 +18,16 @@ s16 fn_8009E6CC(s16 socket, void* local, u16* localPort, void* remote, u16* remo
 }
 #define OS_TIMER_CLOCK (*(u32*)0x800000F8 / 4)
 
-// (A message of the kind given.)
-extern "C" void fn_3_ABAB4(NetMessage* msg, int kind);
+u8 mpsWriteKind(NetMessage* msg, u16 kind);
+void* mpsGetReceiveDispatcher();
+void* mpsGetSendDispatcher();
 
 #ifndef MODULE_SERVER
 // Sends a keepalive every mKeepAlive seconds.
 void mpsCommunicationModule::Ping() {
     s64 now = OSGetTime();
     if (now / OS_TIMER_CLOCK - mLastPing / OS_TIMER_CLOCK >= (s64)mKeepAlive) {
-        fn_3_ABAB4(mOut.Begin(2), 2);
+        mpsWriteKind(mOut.Begin(2), 2);
         mOut.Send();
         mLastPing = now;
     }
@@ -377,10 +378,6 @@ mpsCommunicationModule::~mpsCommunicationModule() {
     }
 }
 
-extern "C" {
-void* fn_3_AAF1C();
-void* fn_3_AAED8();
-}
 
 mpsCommunicationModule::mpsCommunicationModule() {
     mSocket = -1;
@@ -409,8 +406,8 @@ mpsCommunicationModule::mpsCommunicationModule() {
     mTrafficIndex = 0;
     mState = &mpsCommunicationModule::Idle;
     mSubState = &mpsCommunicationModule::Idle;
-    mSendCallback = fn_3_AAF1C();
-    mReceiveCallback = fn_3_AAED8();
+    mSendCallback = mpsGetSendDispatcher();
+    mReceiveCallback = mpsGetReceiveDispatcher();
 }
 
 // ---- mpsReceiveBuffer ------------------------------------------------------

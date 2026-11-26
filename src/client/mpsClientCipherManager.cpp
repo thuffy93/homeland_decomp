@@ -570,6 +570,11 @@ struct MpsNetSettings {
 } while (0)
 
 int mpsNetPoll();
+void mpsNetTerm();
+u8 mpsNetInit();
+struct mpsNetDefaults;
+void mpsNetGetDefaults(mpsNetDefaults* out);
+u8 mpsNetConfigure(const mpsNetDefaults* d);
 u8 mpsNetStop();
 int mpsIsLinkUp();
 struct mpsNetSettings;
@@ -577,8 +582,6 @@ int mpsNetStart(const mpsNetSettings* s);
 int mpsNetStartBlocking(const mpsNetSettings* s);
 
 extern "C" {
-void fn_3_AB1D0();
-u8 fn_3_AB304(MpsManager* m);
 void fn_3_A1C30();
 u32 fn_3_A1C58(void* mem, u32 size);
 u32 fn_3_A1C8C();
@@ -688,7 +691,7 @@ extern "C" void fn_3_9FEA8() {
             m->mUsed = 0;
         }
     }
-    fn_3_AB1D0();
+    mpsNetTerm();
     if (m->mHeapMemory) {
         fn_3_A1C30();
         m->mHeapMemory = 0;
@@ -700,7 +703,7 @@ extern "C" void fn_3_9FEA8() {
 // Makes the sessions (and their cipher wrappers).
 extern "C" u8 fn_3_A0030() {
     MpsManager* m = &sMgr;
-    if (!fn_3_AB304(m)) {
+    if (!mpsNetInit()) {
         return 0;
     }
     m->mSessions = (MpsSession**)fn_3_A1C04(m->mCount * 4);
@@ -788,8 +791,6 @@ struct MpsNetDefaults {
 };
 
 extern "C" {
-void fn_3_AB994(MpsNetDefaults* d);
-u8 fn_3_AB6C0(MpsNetDefaults* d, u16 a, u32 heapSize);
 }
 
 // Sets the library up with the configuration (counting the heap it needs).
@@ -825,7 +826,7 @@ extern "C" u8 fn_3_A036C(const MpsConfig* config) {
         }
     }
     MpsNetDefaults d;
-    fn_3_AB994(&d);
+    mpsNetGetDefaults((mpsNetDefaults*)&d);
     d.mOnline = m->mConfig.mMode != 0;
     d.mLocal = m->mConfig.mMode <= 1;
     d.m2 = 1;
@@ -833,7 +834,7 @@ extern "C" u8 fn_3_A036C(const MpsConfig* config) {
     d.mHeapSize = c->mHeapSize;
     d.m14 = c->m8;
     d.m18 = 1;
-    if (!fn_3_AB6C0(&d, c->m8, c->mHeapSize)) {
+    if (!mpsNetConfigure((const mpsNetDefaults*)&d)) {
         return 0;
     }
     fn_3_A1CE0(m->mCount * 4);
@@ -861,7 +862,7 @@ extern "C" void fn_3_A05A0(MpsConfig* out) {
     if (!m->m18) {
         memset(&m->mConfig, 0, sizeof(m->mConfig));
         MpsNetDefaults d;
-        fn_3_AB994(&d);
+        mpsNetGetDefaults((mpsNetDefaults*)&d);
         if (d.mOnline) {
             if (d.mLocal) {
                 m->mConfig.mMode = 1;
