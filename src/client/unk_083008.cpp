@@ -1,0 +1,175 @@
+// The lobby timer (client): the countdown to a game (with the player
+// count) shown in a corner and refreshed every frame, the request to leave
+// the lobby, and a second countdown the host can show. Placeholder names.
+// NONMATCHING: draft.
+#include "types.h"
+#include "game/RelFrame.h"
+#include "game/NetMsg.h"
+#include "game/Mode.h"
+#include "game/common.h"
+
+extern "C" {
+void* fn_3_5EB6C();                       // the play mode (placeholder)
+void fn_3_5E62C(void* mode, int id, int a); // changes mode
+void fn_80006350(void (*done)());         // waits for the network (main.dol)
+extern int lbl_804D959C; // the timer's place
+extern int lbl_804D95A0;
+}
+int CountPlayers();
+const char* FormatTime(u32 frames, int players);
+const char* FormatTime2(u32 frames);
+extern Mode* gCurrentMode;
+
+// A link's state (main.dol; as in unk_05CA5C.cpp).
+struct LinkState {
+    /* 0x00 */ s8 mActive;
+    /* 0x01 */ u8 unk1[0x2E];
+    /* 0x2F */ s8 m2F;
+};
+extern LinkState lbl_8017C660;
+
+// The frames' closed flag.
+static const u8 sClosed = 0x40;
+
+static int sState; // 0 off, 1 counting, 2 leaving, 3 left, 4 waiting, 5 the host's countdown
+static int sTimer;
+static FrameText* sFrame;
+static s8 sShown;
+
+static char sNone[8] = "";
+
+extern "C" void fn_3_83484();
+extern "C" void fn_3_8310C();
+extern "C" void fn_3_83274();
+extern "C" void fn_3_833E4();
+extern "C" void fn_3_832F4();
+
+extern "C" void fn_3_83008() {
+    sState = 0;
+    sTimer = 0;
+    sFrame = 0;
+    sShown = 0;
+}
+
+extern "C" void fn_3_83028() {
+    fn_3_83008();
+    if (NetMsgBegin(0x168)) {
+        NetMsgEnd();
+    }
+    sState = 1;
+}
+
+extern "C" void fn_3_83068() {
+    if (sState >= 4 || sState < 2) {
+        fn_3_83484();
+        sState = 0;
+    }
+}
+
+extern "C" void fn_3_830AC() {
+    switch (sState) {
+    case 1:
+        fn_3_8310C();
+        break;
+    case 2:
+        fn_3_83274();
+        break;
+    case 3:
+        break;
+    case 5:
+        fn_3_833E4();
+        break;
+    }
+}
+
+extern "C" void fn_3_8310C() {
+    if (sFrame) {
+        if (--sTimer < 0) {
+            sTimer = 0;
+        }
+        if (sTimer > 0 && (u32)sTimer % 18000 == 0) {
+            if (NetMsgBegin(0x168)) {
+                NetMsgEnd();
+            }
+        }
+        sFrame->SetCode((int)FormatTime(sTimer, CountPlayers()));
+    }
+}
+
+extern "C" void fn_3_831BC(const int* msg) {
+    if (sState == 1) {
+        sTimer = msg[0];
+        if (!sFrame) {
+            sFrame = new FrameText(lbl_804D959C, lbl_804D95A0, sNone);
+        }
+    }
+}
+
+extern "C" void fn_3_83248() {
+    fn_3_83484();
+    sState = 2;
+}
+
+extern "C" void fn_3_83274() {
+    Mode* mode = gCurrentMode;
+    if (mode ? mode->mId == 11 : 0) {
+        LinkState* s = &lbl_8017C660;
+        if (s->mActive) {
+            s->m2F = 0;
+        }
+        fn_80006350(fn_3_832F4);
+        sState = 3;
+    }
+}
+
+extern "C" void fn_3_832F4() {
+    if (NetMsgBegin(0x169)) {
+        NetMsgEnd();
+    }
+    sState = 0;
+}
+
+extern "C" void fn_3_83330() {
+    if (sState != 0) {
+        while (true) {
+        }
+    }
+    sState = 4;
+}
+
+// The host's countdown: whether to show it, and from how far.
+struct CountMsg {
+    s8 mShow;
+    int mFrames;
+};
+
+extern "C" void fn_3_83350(const CountMsg* msg) {
+    sShown = msg->mShow;
+    sTimer = msg->mFrames;
+    fn_3_83484();
+    if (sShown) {
+        sFrame = new FrameText(lbl_804D959C, lbl_804D95A0, sNone);
+    }
+    sState = 5;
+}
+
+extern "C" void fn_3_833E4() {
+    if (sShown) {
+        if (--sTimer < 0) {
+            sTimer = 0;
+        }
+        sFrame->SetCode((int)FormatTime2(sTimer));
+    }
+}
+
+extern "C" void fn_3_8344C() {
+    fn_3_5E62C(fn_3_5EB6C(), 11, 1);
+    sState = 0;
+}
+
+extern "C" void fn_3_83484() {
+    if (sFrame) {
+        ((u8*)sFrame)[2] |= sClosed;
+        sFrame = 0;
+    }
+}
