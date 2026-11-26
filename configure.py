@@ -2129,7 +2129,7 @@ config.libs += [
             Object(Matching, "client/unk_091E90.cpp", source="shared/unk_091E90.cpp"),
             Object(NonMatching, "client/AppearanceCPlayer.cpp", source="shared/AppearanceCPlayer.cpp"),
             Object(Matching, "client/AppearanceCNpc.cpp", source="shared/AppearanceCNpc.cpp"),
-            Object(NonMatching, "client/unk_093C34.cpp"),
+            Object(NonMatching, "client/unk_093C34.cpp", source="shared/unk_093C34.cpp"),
             Object(NonMatching, "client/Effect.cpp"),
             Object(NonMatching, "client/EffectCamera.cpp"),
             Object(NonMatching, "client/EffectCCr.cpp"),
