@@ -1,4 +1,5 @@
-// Ground-plane geometry helpers (alone unk_002CAC, server unk_002594):
+// Ground-plane geometry helpers (alone unk_002CAC, server unk_002594,
+// client unk_002808, which has no CircleIntersect):
 // circle intersection, a random point in a triangle, the plane through
 // three points and the height on it, and a point-in-triangle test on the
 // x/z plane. Names are placeholders.
@@ -22,6 +23,7 @@ struct Plane {
     f32 mD;
 };
 
+#ifndef MODULE_CLIENT
 // The intersections of the circle (c1, r1) with (c2, r2): 0 or 2 points.
 int CircleIntersect(Vec2* p1, Vec2* p2, const Vec2* c1, const Vec2* c2, f32 r1, f32 r2) {
     Vec2 d;
@@ -51,6 +53,7 @@ int CircleIntersect(Vec2* p1, Vec2* p2, const Vec2* c1, const Vec2* c2, f32 r1, 
     p2->y = y2 + c1->y;
     return 2;
 }
+#endif
 
 // A random point in the triangle (a, b, c).
 void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* c) {

@@ -546,9 +546,10 @@ void GXGetViewportv(f32* viewport);
 void qsort(void* base, unsigned long n, unsigned long size, int (*compare)(const f32*, const f32*));
 double sin(double x);
 double cos(double x);
-void fn_3_29E8(f32* plane, const Vec3* a, const Vec3* b, const Vec3* c); // the plane through three points
 extern u8 lbl_3_bss_5B748; // the camera is free (placeholder)
 }
+struct Plane;
+void MakePlane(Plane* out, const Vec3* a, const Vec3* b, const Vec3* c); // the plane through three points (Geometry002CAC.cpp)
 extern f32 gTFHProjMtx[4][4];
 extern int gTFHProjection;
 
@@ -654,7 +655,7 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
     above.x = eye.x;
     above.y = 100.0f + eye.y;
     above.z = eye.z;
-    fn_3_29E8(sView.mPlane, &eye, &side, &above);
+    MakePlane((Plane*)sView.mPlane, &eye, &side, &above);
     sView.mPlaneD = sView.mPlane[0] * CAM(f32, 0x134) + sView.mPlane[1] * CAM(f32, 0x138) +
                     sView.mPlane[2] * CAM(f32, 0x13C) + sView.mPlane[3];
     for (int i = 0; i < count; i++) {
