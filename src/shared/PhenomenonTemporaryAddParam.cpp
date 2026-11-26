@@ -1,6 +1,7 @@
 // Temporarily raises one of the target's parameters (STR, AGI or INT).
 // Placeholder names.
 #include "game/Phenomenon.h"
+static inline int Min(int a, int b) { return a < b ? a : b; }
 
 PhenomenonTemporaryAddParam::PhenomenonTemporaryAddParam(int amount, int time, int param)
     : Phenomenon(0x5A, 0x21), mAmount(amount), mTime(time), mParam(param) {
@@ -22,8 +23,7 @@ void PhenomenonTemporaryAddParam::Apply(PhenomenonResult* out) {
 
 int PhenomenonTemporaryAddParam::GetAmount(u8 clamp) {
     if (clamp) {
-        int limit = 0x7F - mTarget->mParams.Param(mParam);
-        return limit <= mAmount ? limit : mAmount;
+        return Min(mAmount, 0x7F - mTarget->mParams.Param(mParam));
     }
     return mAmount;
 }

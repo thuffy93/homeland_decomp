@@ -140,7 +140,7 @@ struct SCondition : public Condition {
         if (i < 13 || i > 15) {
             HANG();
         }
-        return mParams[i - 13];
+        return ((s8*)mParams - 13)[i];
     }
 
     virtual void OnAdd(int id);    // fn_2_CC330
