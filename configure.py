@@ -1903,7 +1903,7 @@ config.libs += [
             Object(Matching, "client/StateCCPMenuJintoriStatus.cpp", source="shared/StateCCPMenuJintoriStatus.cpp"),
             Object(NonMatching, "client/StateCCPWaitTeleTransport.cpp", source="shared/StateCCPWaitTeleTransport.cpp"),
             Object(Matching, "client/StateCCPWaitMessage.cpp", source="shared/StateCCPWaitMessage.cpp"),
-            Object(NonMatching, "client/unk_03D50C.cpp"),
+            Object(NonMatching, "client/unk_03D50C.cpp", source="shared/unk_03D50C.cpp"),
             Object(NonMatching, "client/MotionStateCCreature.cpp", source="shared/MotionStateCCreature.cpp"),
             Object(Matching, "client/MotionStateCCBlown.cpp", source="shared/MotionStateCCBlown.cpp"),
             Object(Matching, "client/MotionStateCCNormal.cpp", source="shared/MotionStateCCNormal.cpp"),
