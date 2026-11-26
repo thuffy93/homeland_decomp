@@ -1087,8 +1087,8 @@ config.libs += [
     Rel(
         "start",
         [
-            Object(NonMatching, "start/unk_000000.cpp"),
-            Object(NonMatching, "start/unk_000184.cpp"),
+            Object(Matching, "start/unk_000000.cpp", source="shared/unk_000000.cpp"),
+            Object(Matching, "start/unk_000184.cpp", source="shared/unk_000184.cpp"),
             Object(Matching, "start/PackDiscLoader.cpp"),
             Object(Matching, "start/Mode.cpp"),
             Object(Matching, "start/ModeManager.cpp"),
@@ -2168,8 +2168,8 @@ config.libs += [
     Rel(
         "server",
         [
-            Object(NonMatching, "server/unk_000000.cpp"),
-            Object(NonMatching, "server/unk_000184.cpp"),
+            Object(Matching, "server/unk_000000.cpp", source="shared/unk_000000.cpp"),
+            Object(Matching, "server/unk_000184.cpp", source="shared/unk_000184.cpp"),
             Object(Matching, "server/Mode.cpp"),
             Object(Matching, "server/ModeState.cpp"),
             Object(Matching, "server/ModeManager.cpp"),

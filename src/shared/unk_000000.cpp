@@ -1,4 +1,4 @@
-// The REL's prolog and epilog (client and alone): runs the static
+// The REL's prolog and epilog (every REL: start, alone, client, server): runs the static
 // constructors, then the module's main; the epilog runs the destructors.
 #include "types.h"
 #include "game/common.h"
@@ -10,9 +10,15 @@ extern VoidFunc _ctors[];
 extern VoidFunc _dtors[];
 }
 
-#ifdef MODULE_ALONE
+#if defined(MODULE_ALONE)
 void AloneMain();
 #define MODULE_MAIN AloneMain
+#elif defined(MODULE_SERVER)
+void ServerMain();
+#define MODULE_MAIN ServerMain
+#elif defined(MODULE_START)
+void StartMain();
+#define MODULE_MAIN StartMain
 #else
 void ClientMain();
 #define MODULE_MAIN ClientMain
