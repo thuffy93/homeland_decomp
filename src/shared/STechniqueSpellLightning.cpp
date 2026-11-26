@@ -2,38 +2,13 @@
 // NONMATCHING: a draft.
 #include "game/HostRodata.h"
 #include "game/STechnique.h"
+#include "game/TargetFilter.h"
 #include "game/StateCC.h"
 
-// TargetFilter (game/TargetFilter.h), declared here with the nested
-// predicate classes this unit's RTTI names (TargetFilter::ConditionObj,
-// TargetFilter::ConditionObjNotBind). Same layout and mangled names.
-class TargetFilter {
+// Extra test applied to each candidate (= TargetPredicate).
+class TargetFilter::ConditionObj {
 public:
-#ifdef MODULE_ALONE
-    enum { kMax = 48 };
-#else
-    enum { kMax = 65 };
-#endif
-    // Extra test applied to each candidate (= TargetPredicate).
-    class ConditionObj {
-    public:
-        virtual bool Test(CCreature* creature) = 0;
-    };
-    class ConditionObjNotBind;
-
-    static TargetFilter* Create(int kind, CCreature* owner, int heap);
-    static void PickRandom(CCreature** out, CCreature** list, u32 count);
-    static void Clear(CCreature** out) {
-        for (int i = kMax; i-- > 0;) {
-            out[i] = 0;
-        }
-    }
-
-    /* 0x0 */ CCreature* mOwner;
-    /* 0x4 */ int mFlags;
-    /* 0x8 */ // vtable
-    virtual u8 Unk08() = 0;
-    virtual void Collect(CCreature** out, ConditionObj* predicate) = 0;
+    virtual bool Test(CCreature* creature) = 0;
 };
 
 int TechniqueFilterKind(int id); // alone 0x1CEB8: the TargetFilter kind (placeholder)
@@ -165,7 +140,7 @@ void STechniqueSpellLightning::Execute(SCreature* owner, s16* time) {
             HANG();
         }
         TargetFilter::ConditionObjNotBind notBind(owner);
-        other->Collect(list.m, &notBind);
+        other->Collect(list.m, (TargetPredicate*)&notBind);
         delete other;
         ApplyRandom(owner, list, rest, &msg);
     }
