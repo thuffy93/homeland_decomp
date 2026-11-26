@@ -1,0 +1,120 @@
+// The static disc pack (client and alone; CModeStateLoginServer loads it):
+// the model packs, maps and textures every field shares, read once. The
+// two-player files are skipped in one player's game and the reverse; when
+// all are in, main.dol's three built-in resource blocks are registered.
+// Release (unk_05CA5C, leaving the game) frees them for the next load.
+// NONMATCHING: draft.
+#include "types.h"
+#ifdef MODULE_ALONE
+#include "alone/CStaticDiscLoader.h"
+#endif
+#include "game/PackDiscLoader.h"
+#include "game/main/SerLoader.h"
+#include "game/common.h"
+
+extern "C" {
+void fn_8002D1BC(int n); // the progress (main.dol)
+void fn_80038CFC(int file, int b, void* data, int heap, int a);
+void fn_80038F34(int file, int b, void* data);
+void* fn_80036B6C(u32 key, SerLoader* loader, void* buffer, int size, int align, int flag);
+void fn_80036F30();
+extern int lbl_804D6DA4;         // nonzero: two players
+extern SerMemSegment lbl_8016EDA4[]; // main.dol's built-in resource blocks
+extern SerMemSegment lbl_8016EDFC[];
+extern SerMemSegment lbl_8016EE54[];
+}
+void LoadModelPackFile(int a, int b, void* buffer);
+
+class AppearanceCCreature {
+public:
+    static void ReleaseHeaps();
+};
+
+class CStaticDiscLoader : public PackDiscLoader {
+public:
+    CStaticDiscLoader();
+    virtual ~CStaticDiscLoader() {}
+    virtual void Start();
+    virtual void OnFinished();
+    virtual bool ShouldLoad(int group, int index);
+};
+
+static u8 sLoaded;
+
+extern "C" {
+void fn_3_61748(int file, int b, void* data);
+void fn_3_61770(int file, int b, void* data);
+void fn_3_617A0(int file, int b, void* data);
+}
+
+static PackInfo::Param sParams[8] = {
+    {(u32)fn_3_61748, 4}, {(u32)fn_3_61748, 4}, {(u32)fn_3_61748, 4}, {(u32)fn_80038F34, 4},
+    {(u32)fn_80038F34, 4}, {(u32)fn_3_61770, 4}, {(u32)fn_3_617A0, 4}, {(u32)fn_80038F34, 4},
+};
+static PackInfo sPack = {0x8EF, 8, sParams};
+
+CStaticDiscLoader::CStaticDiscLoader() : PackDiscLoader(0) {
+    mPack = &sPack;
+    if (sLoaded) {
+        mDone = 1;
+    }
+}
+
+void CStaticDiscLoader::Start() {
+    if (!sLoaded) {
+        PackDiscLoader::Start();
+    }
+}
+
+// Frees the static pack (leaving the game).
+extern "C" void fn_3_61568() {
+    AppearanceCCreature::ReleaseHeaps();
+    fn_80036F30();
+    sLoaded = 0;
+}
+
+void CStaticDiscLoader::OnFinished() {
+    {
+        SerLoaderMem loader(lbl_8016EDA4);
+        fn_80036B6C(0x70000001, &loader, 0, 0, 2, 1);
+    }
+    {
+        SerLoaderMem loader(lbl_8016EDFC);
+        fn_80036B6C(0x70000002, &loader, 0, 0, 2, 1);
+    }
+    {
+        SerLoaderMem loader(lbl_8016EE54);
+        fn_80036B6C(0x70000003, &loader, 0, 0, 2, 1);
+    }
+    sLoaded = 1;
+}
+
+bool CStaticDiscLoader::ShouldLoad(int group, int index) {
+    if (!lbl_804D6DA4) {
+        if (group == 0x8F0 || group == 0x8F3) {
+            return 0;
+        }
+    } else if (group == 0x8EF || group == 0x8F2) {
+        return 0;
+    }
+    return 1;
+}
+
+extern "C" void fn_3_61748(int file, int b, void* data) {
+    LoadModelPackFile(file, b, data);
+    fn_8002D1BC(0xF);
+}
+
+extern "C" void fn_3_61770(int file, int b, void* data) {
+    fn_80038CFC(file, b, data, 2, 1);
+    fn_8002D1BC(5);
+}
+
+extern "C" void fn_3_617A0(int file, int b, void* data) {
+    if (!lbl_804D6DA4) {
+        fn_80018378(data);
+    } else {
+        fn_80038CFC(file, b, data, 2, 1);
+    }
+    fn_8002D1BC(5);
+}

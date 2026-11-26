@@ -56,6 +56,12 @@ struct SerMemSegment {
 // one stream.
 class SerLoaderMem : public SerLoader {
 public:
+    SerLoaderMem(SerMemSegment* segments) : SerLoader(0) {
+        mSegments = segments;
+        mSegment = segments;
+        mCur = segments->mStart;
+        mPos = 0;
+    }
     // The destructor and Tell are inline: their copies come after the
     // other methods in unk_80019C8C, as the vtable needs them.
     virtual ~SerLoaderMem() {}
