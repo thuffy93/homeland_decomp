@@ -421,6 +421,7 @@ public:
         while (true) {}
     }
 
+    TFHModule() : mId(-1), mCount(0), mNodes(0) {}
     virtual ~TFHModule();
     void Load(DataStream* stream, u32* heap);
     static void CalcSize(u32* size, DataStream* stream);
@@ -428,6 +429,7 @@ public:
     /* 0x4 */ u32 mId;
     /* 0x8 */ u32 mCount;
     /* 0xC */ TFHNode** mNodes;
+    /* 0x10 */ u32 mSize; // the bytes loaded (set by the loader, unk_80036870)
 };
 
 #endif
