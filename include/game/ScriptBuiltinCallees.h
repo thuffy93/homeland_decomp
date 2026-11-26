@@ -710,8 +710,8 @@ int RateVomitGel__FP9SCreatureiP9SCreatureUc(void*, int, void*, bool);
 #define SBC_FA11C RateVomitGel__FP9SCreatureiP9SCreatureUc
 int RateZapWidely__FP9SCreatureb(void*, bool);
 #define SBC_FA8B4 RateZapWidely__FP9SCreatureb
-int fn_4_8E4BC(void*, int, void*, bool);
-#define SBC_FB098 fn_4_8E4BC
+int RateSpellLightning__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_FB098 RateSpellLightning__FP9SCreatureiP9SCreatureb
 int RateBlast__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FC3E0 RateBlast__FP9SCreatureiP9SCreatureb
 int RateSpellFrost__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
@@ -3851,8 +3851,8 @@ int RateVomitGel__FP9SCreatureiP9SCreatureUc(void*, int, void*, bool);
 #define SBC_FA11C RateVomitGel__FP9SCreatureiP9SCreatureUc
 int RateZapWidely__FP9SCreatureb(void*, bool);
 #define SBC_FA8B4 RateZapWidely__FP9SCreatureb
-int fn_2_FB098(void*, int, void*, bool);
-#define SBC_FB098 fn_2_FB098
+int RateSpellLightning__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
+#define SBC_FB098 RateSpellLightning__FP9SCreatureiP9SCreatureb
 int RateBlast__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FC3E0 RateBlast__FP9SCreatureiP9SCreatureb
 int RateSpellFrost__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
