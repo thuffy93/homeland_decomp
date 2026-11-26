@@ -1,5 +1,19 @@
 // mpsCipherManager (mtStreamOutputBuffer.cpp).
 
+// Writes the message's data (the second buffer when set).
+void mpsMessageObject::WriteTo(mtStreamOutputBuffer* out) {
+    Prepare();
+    if (mUseSecond) {
+        if (mHeaderSize) {
+            out->Write(mData2, mHeaderSize, 0, 2);
+        }
+    } else {
+        if (mSize) {
+            out->Write(mData, mSize, 0, 2);
+        }
+    }
+}
+
 // The packets' checksum: the words, then the bytes into the first byte,
 // folded to 16 bits, byte-swapped.
 static inline u16 PacketChecksum(const u8* p, u32 n) {

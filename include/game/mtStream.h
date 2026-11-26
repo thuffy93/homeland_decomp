@@ -423,4 +423,55 @@ public:
     /* 0xE4 */ u32 mTrafficIndex;
 };
 
+// A message object (written by mpsSendMessage).
+class mpsMessageObject {
+public:
+    virtual ~mpsMessageObject();
+    virtual void unkC();
+    virtual u32 Size();
+    virtual void unk14();
+    virtual void Prepare();
+
+    void WriteTo(mtStreamOutputBuffer* out);
+
+    /* 0x04 */ u16 mId;
+    /* 0x06 */ u8 mUseSecond;
+    /* 0x08 */ u8* mData;
+    /* 0x0C */ u32 mSize;
+    /* 0x10 */ u8 unk10[0x18];
+    /* 0x28 */ u8* mData2;
+    /* 0x2C */ u8 unk2C[0xC];
+    /* 0x38 */ u32 mHeaderSize;
+};
+
+struct OSMutex {
+    u8 unk0[0x18];
+};
+
+class mpsPingTarget {
+public:
+    virtual ~mpsPingTarget();
+    virtual void Reset(u16 value);
+    virtual void Poll();
+};
+
+// The keepalive ping's peers.
+class mpsPingManager : public mtObject_static {
+public:
+    mpsPingManager();
+    virtual ~mpsPingManager();
+    u8 Create(u16 count);
+    static void Reserve(int count);
+    void Poll();
+    void Reset();
+
+    /* 0x04 */ u16 mCount;
+    /* 0x06 */ s16 mSocket;
+    /* 0x08 */ void* m8;
+    /* 0x0C */ mpsPingTarget* mTarget;
+    /* 0x10 */ u16 m10;
+    /* 0x14 */ u8* mEntries; // [mCount], 0x28 each
+    /* 0x18 */ OSMutex mMutex;
+};
+
 #endif

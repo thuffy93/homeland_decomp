@@ -679,3 +679,6 @@ NETWRITE(unsigned char, 0)
 #pragma readonly_strings on
 #include "shared/mpsNetwork.inc"
 #pragma readonly_strings reset
+
+// ---- the ping manager and messages ------------------------------------------
+#include "shared/mpsPing.inc"

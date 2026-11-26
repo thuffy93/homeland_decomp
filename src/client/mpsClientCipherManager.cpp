@@ -263,11 +263,7 @@ struct MpsConfig {
     /* 0x14 */ u8 mConfigCount;
 };
 
-// The port listener (mtStreamOutputBuffer.cpp).
-class MpsListener : public mtObject_static {
-public:
-    virtual ~MpsListener();
-};
+typedef mpsPingManager MpsListener;
 
 // The session table.
 struct MpsManager {
@@ -1224,11 +1220,6 @@ mpsClientCipherManager::mpsClientCipherManager() {
 
 // ---- the port listener -----------------------------------------------------
 
-extern "C" {
-MpsListener* fn_3_ABD28(void* p);
-u8 fn_3_ABAD0(MpsListener* l, s16 port);
-void fn_3_ABC48(s16 port);
-}
 
 extern "C" void fn_3_A1AA0() {
     MpsManager* m = &sMgr;
@@ -1245,21 +1236,17 @@ extern "C" u8 fn_3_A1B04() {
     if (!m->mPortSet) {
         return 0;
     }
-    void* p = fn_3_A1C04(0x30);
-    MpsListener* l = 0;
-    if (p) {
-        l = fn_3_ABD28(p);
-    }
+    MpsListener* l = new mpsPingManager;
     m->mListener = l;
     if (!l) {
         return 0;
     }
-    return fn_3_ABAD0(l, m->mPortValue) != 0;
+    return l->Create(m->mPortValue) != 0;
 }
 
-extern "C" void fn_3_A1B8C(s16 port) {
+extern "C" void fn_3_A1B8C(int port) {
     fn_3_A1CE0(0x30);
-    fn_3_ABC48(port);
+    mpsPingManager::Reserve(port);
     sMgr.mPortValue = port;
     sMgr.mPortSet = 1;
 }

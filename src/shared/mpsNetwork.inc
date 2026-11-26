@@ -74,10 +74,6 @@ struct mpsNetSettings {
     /* 0x44 */ u32 mDns2;
 };
 
-struct OSMutex {
-    u8 unk0[0x18];
-};
-
 // The stack's settings (fn_800730F4's).
 struct mpsNetDefaults {
     /* 0x00 */ u8 mOnline;
