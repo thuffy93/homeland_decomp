@@ -439,9 +439,32 @@ void HostSendAppear(u16 id, Vec2* pos, f32* facing, u16 kind, u32 look3, u8 b44,
                     s16 h5C4, u16 h24, u8 b160, s8 busy, s8 b49, u8 b5C6, s8 skill, u32 charge);
 #endif
 
+// Message 0x21F: the items in a player's bag.
+static inline void HostSendBag(u16 id, u16 bag, int money, u8 n, u16* ids, u16* kinds, u8* flags) {
+    if (BeginHostMsg(0x21F)) {
+        HostWriteU16(id);
+        HostWriteU16(bag);
+        HostWriteSize(money);
+        HostWriteU8(n);
+        HostWriteData(ids, n * 2);
+        HostWriteData(kinds, n * 2);
+        HostWriteData(flags, n);
+        EndHostMsg();
+    }
+}
+
 // Tells the clients about this player: its appearance (0x17C), its bag
 // (0x21F) and its state.
 void SAccountPlayer::SendAppear() {
+    u8 busy;
+    u8 level;
+    s16 power;
+    s16 hp;
+    int* charge;
+    u32 resist;
+    u32 exp;
+    u16 kind;
+    u16 id;
     u8 state[0x2E];
     u16 ids[14];
     u16 kinds[14];
@@ -456,50 +479,37 @@ void SAccountPlayer::SendAppear() {
     memcpy(&look3, &unk21, 3);
     Player490Save(m490, state);
     V154(look);
-    s8 busy = 0;
+    busy = 0;
     if (ActionId(this) == 3) {
         busy = 1;
     }
     mParams.GetLetters(letters, params);
-    u32 resist = mResistFlags;
-    u32 exp = mExp;
-    u8 level = unk14;
-    s16 power = mPower;
-    s16 hp = mHp;
-    u16 kind = unk2;
+    resist = mResistFlags;
+    exp = mExp;
+    level = unk14;
+    power = mPower;
+    hp = mHp;
+    kind = unk2;
     *(u32*)&facing = *(u32*)&mFacing;
     pos = mPos;
-    u16 id = mId;
-    int* charge = GetCharge();
-    HostSendAppear(id, &pos, &facing, kind, look3, m44, m161, m162, m58, m5C, hp, power, level, exp,
-                   resist, state, look, mParams.GetMask(), letters, params, unk4A, mState40, m5C0,
-                   m5C4, m24, m160, busy, mActive49, m5C6, mSkill20, *charge);
+    id = mId;
+    charge = GetCharge();
+    HostSendAppear(id, &pos, &facing, kind, look3, m44, m161, *(s8*)&m162, m58, m5C, hp, power, level,
+                   exp, resist, state, look, mParams.GetMask(), letters, params, unk4A, mState40, m5C0,
+                   m5C4, *(u16*)&m24, m160, busy, mActive49, m5C6, mSkill20, *charge);
     SBag* bag = (SBag*)m4C8;
     if (bag) {
-        u8 n = bag->mCount;
+        int n = bag->mCount;
         if (n > 0) {
             ItemArrayIter it = ItemArrayIter(bag->mItems, n, 0);
             int i = 0;
-            for (; !it.IsEnd(); it.Next()) {
+            for (; !it.IsEnd(); it.Next(), i++) {
                 SItem* item = ItemArrayItem(&it);
                 ids[i] = item->mNetId;
                 kinds[i] = item->mId;
                 flags[i] = item->mState;
-                i++;
             }
-            int money = GetMoney();
-            u16 me = mId;
-            u16 bagId = *(u16*)m4C8;
-            if (BeginHostMsg(0x21F)) {
-                HostWriteU16(me);
-                HostWriteU16(bagId);
-                HostWriteSize(money);
-                HostWriteU8(n);
-                HostWriteData(ids, n * 2);
-                HostWriteData(kinds, n * 2);
-                HostWriteData(flags, n);
-                EndHostMsg();
-            }
+            HostSendBag(mId, *(u16*)m4C8, GetMoney(), n, ids, kinds, flags);
         }
     }
     if (ActionId(this) == 2) {
