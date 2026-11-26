@@ -466,6 +466,7 @@ class PhenomenonTeleTransport : public Phenomenon {
 public:
     PhenomenonTeleTransport(int a, int b, SAccountPlayer* player);
     PHENOMENON_DECLARE();
+    void Send(PhenomenonResult* out);
     /* 0x10 */ int mA;
     /* 0x14 */ int mB;
     /* 0x18 */ SAccountPlayer* mPlayer;
