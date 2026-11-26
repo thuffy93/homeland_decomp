@@ -308,6 +308,12 @@ public:
     PhenomenonCondition(int kind, int a, const AttackInfo& info);
     PhenomenonCondition(int kind, int a);
     PHENOMENON_DECLARE();
+    virtual int GetAmount(u8 clamp) const;
+    f32 Chance(int resist) const; // how likely it takes (0-1)
+    u8 Roll();                    // whether a cure of 0xB/0xC works
+    u8 ClearAll();                // 0x1C: every condition
+    u8 ClearTemporary();          // 0x1D: the ones that aren't permanent
+    void ClearFirst();            // 0x1E: the first three slots
     /* 0x10 */ int mKind10;
     /* 0x14 */ int mB;
     /* 0x18 */ AttackInfo mInfo;
