@@ -14,6 +14,7 @@ extern "C" {
 extern Random lbl_801ACAA4; // the game's generator
 bool fn_8001A740(Random* r, int percent);   // true with the given chance
 bool fn_8001A790(Random* r, f32 chance);    // true with the given chance (0-1)
+s8 fn_8001A7D8(Random* r, s8 lo, s8 hi);     // lo..hi
 int fn_8001A938(Random* r, int lo, int hi); // lo..hi
 u8 fn_8001A830(Random* r, u8 lo, u8 hi);    // lo..hi
 u16 fn_8001A8E0(Random* r, u16 lo, u16 hi);  // lo..hi
