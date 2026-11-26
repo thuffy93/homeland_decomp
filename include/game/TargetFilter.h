@@ -59,6 +59,10 @@ public:
     enum { kMax = 65 };
 #endif
 
+    // Predicate classes some host units define (STechniqueSpellLightning).
+    class ConditionObj;
+    class ConditionObjNotBind;
+
     TargetFilter(CCreature* owner, int flags) {
         mOwner = owner;
         mFlags = flags;
