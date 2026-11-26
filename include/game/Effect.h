@@ -327,9 +327,18 @@ class EffectCCrIceShot : public EffectCCr {
 public:
     EffectCCrIceShot(const EffectSpec* spec, CCreature* from, CCreature* to, const EffectScale* scale);
     virtual ~EffectCCrIceShot();
+    virtual u8 Draw(void* scene);
+    virtual u8 IsDone();
+    virtual u8 V20(const Vec3* pos);
     static int TravelFrames(CCreature* from, CCreature* to); // fn_3_971EC (placeholder)
 
-    /* 0x30 */ u8 unk30[0x54];
+    /* 0x30 */ u16 mTarget;
+    /* 0x34 */ int mFrames;
+    /* 0x38 */ EffectScale mScale;
+    /* 0x44 */ Vec3 mPos;            // where the ice runs along the ground
+    /* 0x50 */ Vec3 mWobble;         // a random sideways offset
+    /* 0x5C */ EffectStdSpec mBurst; // each shard left behind
+    /* 0x80 */ s8 mFirst;
 };
 
 // A ranged attack shot (EffectCCrShotRemoteAttack.cpp).
