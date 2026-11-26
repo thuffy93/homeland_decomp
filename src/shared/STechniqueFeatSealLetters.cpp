@@ -5,7 +5,7 @@
 STECHNIQUE_CLASS(STechniqueFeatSealLetters);
 
 // The letters that can be sealed (Shift-JIS hiragana).
-static const u16 sLetters[46] = {
+static const u16 sLetters[47] = { // (zero-terminated)
     0x82A0, 0x82A2, 0x82A4, 0x82A6, 0x82A8, 0x82A9, 0x82AB, 0x82AD, 0x82AF, 0x82B1,
     0x82B3, 0x82B5, 0x82B7, 0x82B9, 0x82BB, 0x82BD, 0x82BF, 0x82C2, 0x82C4, 0x82C6,
     0x82C8, 0x82C9, 0x82CA, 0x82CB, 0x82CC, 0x82CD, 0x82D0, 0x82D3, 0x82D6, 0x82D9,
@@ -23,7 +23,8 @@ void STechniqueFeatSealLetters::Execute(SCreature* owner, s16* time) {
 void STechniqueFeatSealLetters::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
     s16 power;
     owner->OnTechniqueTarget(target);
-    u16 letters = sLetters[fn_8001A988(&lbl_801ACAA4, 0, 0x2D)];
+    // (read through a non-const pointer: the load is not hoisted above the result stores)
+    u16 letters = ((u16*)sLetters)[fn_8001A988(&lbl_801ACAA4, 0, 0x2D)];
     PhenomenonResult result;
     result.mFlags = 0;
     result.mDamageResult = 0;
