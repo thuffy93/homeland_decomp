@@ -11,6 +11,7 @@ extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
 void* memset(void* dst, int c, u32 n);
 void* memmove(void* dst, const void* src, u32 n);
+u32 strlen(const char* s);
 struct mtFILE {
     u8 unk0[0x50];
 };
@@ -146,14 +147,15 @@ mtStreamInputBuffer& mtStreamInputBuffer::Read(mtString& out) {
     return *this;
 }
 
-#define READ(type, code)                         \
-    void mtStreamInputBuffer::Read(type& out) {  \
-        if (mPos + sizeof(type) > mSize) {       \
-            sError = code;                       \
-            return;                              \
-        }                                        \
-        out = *(type*)(mBuffer + mPos);          \
-        mPos += sizeof(type);                    \
+#define READ(type, code)                                        \
+    mtStreamInputBuffer& mtStreamInputBuffer::Read(type& out) { \
+        if (mPos + sizeof(type) > mSize) {                      \
+            sError = code;                                      \
+            return *this;                                       \
+        }                                                       \
+        out = *(type*)(mBuffer + mPos);                         \
+        mPos += sizeof(type);                                   \
+        return *this;                                           \
     }
 
 READ(double, 9)
@@ -386,3 +388,278 @@ void mtString::resize(u32 n, bool keep) {
     mRep->mLength = n;
     mRep->Sharable();
 }
+
+// ---- mtNetStreamInputBuffer ------------------------------------------------
+
+#ifndef MODULE_SERVER
+mtNetStreamInputBuffer::~mtNetStreamInputBuffer() {}
+#endif
+
+mtStreamInputBuffer& mtNetStreamInputBuffer::Read(mtString& out) {
+    out.replace(0, npos, 0, 0);
+    u32 start = mPos;
+    u32 end = mSize;
+    if (start >= end) {
+        SetError(10);
+        return *this;
+    }
+    u32 i;
+    for (i = start; i < end; i++) {
+        if (mBuffer[i] == 0) {
+            break;
+        }
+    }
+    if (i != start) {
+        if (i >= end) {
+            SetError(11);
+            return *this;
+        }
+        mtString str((char*)mBuffer + start, i - start);
+        out.assign(str, 0, npos);
+    }
+    mPos = i + 1;
+    return *this;
+}
+
+mtStreamInputBuffer& mtNetStreamInputBuffer::Read(double& out) {
+    u32 pos = mPos;
+    u32 end = pos + 8;
+    if (end > mSize) {
+        SetError(9);
+        return *this;
+    }
+    mPos = end;
+    u32* src = (u32*)(mBuffer + pos);
+    ((u32*)&out)[0] = src[0];
+    ((u32*)&out)[1] = src[1];
+    return *this;
+}
+
+mtStreamInputBuffer& mtNetStreamInputBuffer::Read(float& out) {
+    if (mPos + 4 > mSize) {
+        SetError(8);
+        return *this;
+    }
+    u32 word = *(u32*)(mBuffer + mPos);
+    out = *(float*)&word;
+    mPos += 4;
+    return *this;
+}
+
+#define NETREAD(type, code)                                        \
+    mtStreamInputBuffer& mtNetStreamInputBuffer::Read(type& out) { \
+        if (mPos + sizeof(type) > mSize) {                         \
+            SetError(code);                                        \
+            return *this;                                          \
+        }                                                          \
+        out = *(type*)(mBuffer + mPos);                            \
+        mPos += sizeof(type);                                      \
+        return *this;                                              \
+    }
+
+NETREAD(int, 6)
+NETREAD(short, 5)
+NETREAD(signed char, 4)
+NETREAD(unsigned int, 2)
+NETREAD(unsigned short, 1)
+NETREAD(unsigned char, 0)
+
+// ---- mtStreamOutputBuffer --------------------------------------------------
+
+int mtStreamOutputBuffer::sError = -1;
+
+mtStreamOutputBuffer& mtStreamOutputBuffer::Write(const mtString& str) {
+    mtString::Rep* r = str.mRep;
+    u32 pos = mPos;
+    u32 n = r->mLength + 1;
+    if (pos + n > mSize) {
+        sError = 10;
+        return *this;
+    }
+    memcpy(mBuffer + pos, r->mData, n);
+    mPos += n;
+    return *this;
+}
+
+mtStreamOutputBuffer& mtStreamOutputBuffer::Write(const char* str) {
+    u32 pos = mPos;
+    u32 n = strlen(str) + 1;
+    if (pos + n > mSize) {
+        sError = 10;
+        return *this;
+    }
+    memcpy(mBuffer + pos, str, n);
+    mPos += n;
+    return *this;
+}
+
+#define WRITE(type, code)                                          \
+    mtStreamOutputBuffer& mtStreamOutputBuffer::Write(type v) {    \
+        if (mPos + sizeof(type) > mSize) {                         \
+            sError = code;                                         \
+            return *this;                                          \
+        }                                                          \
+        *(type*)(mBuffer + mPos) = v;                              \
+        mPos += sizeof(type);                                      \
+        return *this;                                              \
+    }
+
+WRITE(double, 9)
+WRITE(float, 8)
+WRITE(int, 6)
+WRITE(short, 5)
+WRITE(signed char, 4)
+WRITE(unsigned int, 2)
+WRITE(unsigned short, 1)
+WRITE(unsigned char, 0)
+
+void mtStreamOutputBuffer::SetError(int error) {
+    sError = error;
+}
+
+int mtStreamOutputBuffer::Write(const void* data, int size, int offset, int whence) {
+    if (!data) {
+        return -1;
+    }
+    if (size < 0) {
+        return -1;
+    }
+    u32 pos;
+    u8 ok;
+    switch (whence) {
+    case 0:
+        if (offset < 0 || mSize < (u32)offset) {
+            ok = 0;
+            break;
+        }
+        pos = offset;
+        ok = 1;
+        break;
+    case 1:
+        if (offset > 0 || mSize < (u32)-offset) {
+            ok = 0;
+            break;
+        }
+        pos = mSize + offset;
+        ok = 1;
+        break;
+    case 2:
+        pos = mPos + offset;
+        if (mSize < pos) {
+            ok = 0;
+            break;
+        }
+        ok = 1;
+        break;
+    default:
+        ok = 1;
+        break;
+    }
+    if (!ok) {
+        return -1;
+    }
+    if (mSize < pos + size) {
+        size = mSize - pos;
+    }
+    memcpy(mBuffer + pos, data, size);
+    mPos = pos + size;
+    return size;
+}
+
+u8* mtStreamOutputBuffer::Detach() {
+    u8* buffer = mBuffer;
+    mBuffer = 0;
+    mSize = 0;
+    mPos = 0;
+    return buffer;
+}
+
+void mtStreamOutputBuffer::Attach(u8* buffer, u32 size) {
+    if (buffer) {
+        mBuffer = buffer;
+        mSize = size;
+        mPos = 0;
+    }
+}
+
+mtStreamOutputBuffer::~mtStreamOutputBuffer() {}
+
+mtStreamOutputBuffer::mtStreamOutputBuffer() {
+    mBuffer = 0;
+    mSize = 0;
+    mPos = 0;
+}
+
+// ---- mtNetStreamOutputBuffer -----------------------------------------------
+
+#ifndef MODULE_SERVER
+mtNetStreamOutputBuffer::~mtNetStreamOutputBuffer() {}
+#endif
+
+mtStreamOutputBuffer& mtNetStreamOutputBuffer::Write(const mtString& str) {
+    mtString::Rep* r = str.mRep;
+    u32 pos = mPos;
+    u32 n = r->mLength + 1;
+    if (pos + n > mSize) {
+        SetError(10);
+        return *this;
+    }
+    memcpy(mBuffer + pos, r->mData, n);
+    mPos += n;
+    return *this;
+}
+
+mtStreamOutputBuffer& mtNetStreamOutputBuffer::Write(const char* str) {
+    u32 n = strlen(str) + 1;
+    u32 pos = mPos;
+    if (pos + n > mSize) {
+        SetError(10);
+        return *this;
+    }
+    memcpy(mBuffer + pos, str, n);
+    mPos += n;
+    return *this;
+}
+
+mtStreamOutputBuffer& mtNetStreamOutputBuffer::Write(double v) {
+    u32 pos = mPos;
+    if (pos + 8 > mSize) {
+        SetError(9);
+        return *this;
+    }
+    u32* w = (u32*)&v;
+    *(u32*)(mBuffer + pos) = w[0];
+    mPos += 4;
+    *(u32*)(mBuffer + mPos) = w[1];
+    mPos += 4;
+    return *this;
+}
+
+mtStreamOutputBuffer& mtNetStreamOutputBuffer::Write(float v) {
+    u32 pos = mPos;
+    if (pos + 4 > mSize) {
+        SetError(8);
+        return *this;
+    }
+    *(u32*)(mBuffer + pos) = *(u32*)&v;
+    mPos += 4;
+    return *this;
+}
+
+#define NETWRITE(type, code)                                         \
+    mtStreamOutputBuffer& mtNetStreamOutputBuffer::Write(type v) {   \
+        if (mPos + sizeof(type) > mSize) {                           \
+            SetError(code);                                          \
+            return *this;                                            \
+        }                                                            \
+        *(type*)(mBuffer + mPos) = v;                                \
+        mPos += sizeof(type);                                        \
+        return *this;                                                \
+    }
+
+NETWRITE(int, 6)
+NETWRITE(short, 5)
+NETWRITE(signed char, 4)
+NETWRITE(unsigned int, 2)
+NETWRITE(unsigned short, 1)
+NETWRITE(unsigned char, 0)

@@ -112,14 +112,14 @@ class mtStreamInputBuffer : public mtObject_static {
 public:
     mtStreamInputBuffer();
     virtual ~mtStreamInputBuffer();
-    virtual void Read(unsigned char& out);
-    virtual void Read(unsigned short& out);
-    virtual void Read(unsigned int& out);
-    virtual void Read(signed char& out);
-    virtual void Read(short& out);
-    virtual void Read(int& out);
-    virtual void Read(float& out);
-    virtual void Read(double& out);
+    virtual mtStreamInputBuffer& Read(unsigned char& out);
+    virtual mtStreamInputBuffer& Read(unsigned short& out);
+    virtual mtStreamInputBuffer& Read(unsigned int& out);
+    virtual mtStreamInputBuffer& Read(signed char& out);
+    virtual mtStreamInputBuffer& Read(short& out);
+    virtual mtStreamInputBuffer& Read(int& out);
+    virtual mtStreamInputBuffer& Read(float& out);
+    virtual mtStreamInputBuffer& Read(double& out);
     virtual mtStreamInputBuffer& Read(mtString& out);
 
     void SetError(int error);
@@ -131,6 +131,66 @@ public:
     /* 0x04 */ u8* mBuffer;
     /* 0x08 */ u32 mSize;
     /* 0x0C */ u32 mPos;
+};
+
+// The same for a message (word-wise, unaligned-safe).
+class mtNetStreamInputBuffer : public mtStreamInputBuffer {
+public:
+    virtual ~mtNetStreamInputBuffer();
+    virtual mtStreamInputBuffer& Read(unsigned char& out);
+    virtual mtStreamInputBuffer& Read(unsigned short& out);
+    virtual mtStreamInputBuffer& Read(unsigned int& out);
+    virtual mtStreamInputBuffer& Read(signed char& out);
+    virtual mtStreamInputBuffer& Read(short& out);
+    virtual mtStreamInputBuffer& Read(int& out);
+    virtual mtStreamInputBuffer& Read(float& out);
+    virtual mtStreamInputBuffer& Read(double& out);
+    virtual mtStreamInputBuffer& Read(mtString& out);
+};
+
+// Writes values into a buffer.
+class mtStreamOutputBuffer : public mtObject_static {
+public:
+    mtStreamOutputBuffer();
+    virtual ~mtStreamOutputBuffer();
+    virtual mtStreamOutputBuffer& Write(unsigned char v);
+    virtual mtStreamOutputBuffer& Write(unsigned short v);
+    virtual mtStreamOutputBuffer& Write(unsigned int v);
+    virtual mtStreamOutputBuffer& Write(float v);
+    virtual mtStreamOutputBuffer& Write(double v);
+    virtual mtStreamOutputBuffer& Write(signed char v);
+    virtual mtStreamOutputBuffer& Write(short v);
+    virtual mtStreamOutputBuffer& Write(int v);
+    virtual mtStreamOutputBuffer& Write(const char* s);
+    virtual mtStreamOutputBuffer& Write(const mtString& s);
+
+    void SetError(int error);
+    // Copies data in at an offset from the start, end or cursor (whence
+    // 0-2); returns the size copied or -1.
+    int Write(const void* data, int size, int offset, int whence);
+    u8* Detach();
+    void Attach(u8* buffer, u32 size);
+
+    static int sError;
+
+    /* 0x04 */ u8* mBuffer;
+    /* 0x08 */ u32 mSize;
+    /* 0x0C */ u32 mPos;
+};
+
+class mtNetStreamOutputBuffer : public mtStreamOutputBuffer {
+public:
+    virtual ~mtNetStreamOutputBuffer();
+    virtual mtStreamOutputBuffer& Write(unsigned char v);
+    virtual mtStreamOutputBuffer& Write(unsigned short v);
+    virtual mtStreamOutputBuffer& Write(unsigned int v);
+    virtual mtStreamOutputBuffer& Write(float v);
+    virtual mtStreamOutputBuffer& Write(double v);
+    virtual mtStreamOutputBuffer& Write(signed char v);
+    virtual mtStreamOutputBuffer& Write(short v);
+    virtual mtStreamOutputBuffer& Write(int v);
+    virtual mtStreamOutputBuffer& Write(const char* s);
+    virtual mtStreamOutputBuffer& Write(const mtString& s);
 };
 
 #endif
