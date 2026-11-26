@@ -266,6 +266,8 @@ struct MenuLayout {
 };
 
 // The window of a ring menu (unk_800111BC).
+extern "C" unsigned long strlen(const char* s);
+
 class MenuFrameRing : public MenuFrame {
 public:
     MenuFrameRing(const MenuPoint& center, void* user, MenuLayout* layout, Menu* menu, int dir,
@@ -280,10 +282,39 @@ public:
     void Init(const MenuPoint& center, void* user, MenuLayout* layout, Menu* menu, int dir,
               u8 flag, const MenuPoint& offset, const char* caption);
     void SetCenter(const MenuPoint& center);
+    // Whether item i is there and has a label.
+    u8 ItemShown(u32 i) {
+        if (i >= 8) {
+            while (true) {
+            }
+        }
+        u8 shown = 0;
+        MenuItemRing* item = mItems[i];
+        if (item != 0 && strlen(item->GetLabel(mUser)) != 0) {
+            shown = 1;
+        }
+        return shown;
+    }
 
-    /* 0x044 */ u8 _044[0xB4 - 0x44];
+    /* 0x044 */ MenuItemRing* mItems[8]; // around the ring, by direction / 2
+    /* 0x064 */ int (*mCallback)(void* user, Menu* menu); // cancelled (-1) or closed (-2)
+    /* 0x068 */ MenuPoint mCaptionPos;
+    /* 0x06C */ s16 mHelpX; // the help box (none while negative)
+    /* 0x06E */ s16 mHelpY;
+    /* 0x070 */ void* mUser;
+    /* 0x074 */ int mState; // 0 opening, 1 open, 2 chosen, 3 closing, 4 closed
+    /* 0x078 */ u32 mSel;
+    /* 0x07C */ s8 mStickDir;
+    /* 0x080 */ f32 mAngle; // where the ring is turned to
+    /* 0x084 */ s16 mTimer;
+    /* 0x088 */ int mChoice; // the chosen item (-1 cancelled, -2 closed)
+    /* 0x08C */ f32 mRadius;
+    /* 0x090 */ f32 mAlpha;
+    /* 0x094 */ f32 mScale[8]; // each item's size (the selection grows)
     /* 0x0B4 */ u8 mLocked;
-    /* 0x0B5 */ u8 _0B5[0x138 - 0xB5];
+    /* 0x0B5 */ u8 mCancelable;
+    /* 0x0B6 */ u8 mPaused; // input waits for a press (see fn_800123F4)
+    /* 0x0B7 */ char mText[0x81];
 };
 
 // Base of the menus (unk_800135C0).
