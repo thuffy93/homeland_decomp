@@ -401,6 +401,30 @@ public:
     /* 0x14 */ s16 mDelay;
 };
 
+// An effect kept in front of the camera (EffectScreen.cpp), facing it.
+struct EffectScreenSpec {
+    /* 0x0 */ int mId;
+    /* 0x4 */ s16 mDelay;
+    /* 0x6 */ s16 mDuration;
+    /* 0x8 */ u8 mVariant;
+};
+class EffectScreen : public Effect {
+public:
+    EffectScreen(const EffectScreenSpec* spec);
+    virtual ~EffectScreen() {}
+    virtual u8 Update();
+    virtual void Start(); // slot 0x10: creates the model
+    virtual u8 IsDone();  // slot 0x14
+    void Init(const EffectScreenSpec* spec);
+    u8 Finished();
+    void Place();
+
+    /* 0x10 */ int mId;
+    /* 0x14 */ s16 mDelay;
+    /* 0x16 */ s16 mDuration; // 0: until the animation ends; <0: forever
+    /* 0x18 */ u8 mVariant;
+};
+
 class EffectStd : public Effect {
 public:
     EffectStd(const EffectStdSpec* spec);
