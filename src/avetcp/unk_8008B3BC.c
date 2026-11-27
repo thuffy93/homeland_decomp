@@ -56,8 +56,8 @@ s16 fn_8009F444();
 s32 fn_8008B3BC(void);
 s32 fn_8008B408(void);
 s32 fn_8008B4A8(u8 *arg0, s16 arg1, s32 arg2);
-s32 fn_8008BA90(u8 *arg0, s32 arg1, s16 arg2, s32 arg3);
-s32 fn_8008BE08(u8 *arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4);
+s16 fn_8008BA90(u8 *arg0, s32 arg1, s16 arg2, s32 arg3);
+s16 fn_8008BE08(u8 *arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 fn_8008BF48(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s8 arg4);
 s16 fn_8008C058(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3);
 s16 fn_8008C21C(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, u32 arg4);
@@ -100,9 +100,9 @@ s32 fn_8008FC78(u8 *arg0, s8 arg1);
 s32 fn_8008FCCC(u8 *arg0, s8 arg1);
 s32 fn_8008FD20(u8 *arg0);
 s32 fn_8008FD58(u8 *arg0);
-s32 fn_8008FEA0(u8 *arg0);
-s32 fn_8008FEBC(u8 *arg0);
-s32 fn_80090004(s32 unused0, s32 unused1);
+s16 fn_8008FEA0(u8 *arg0);
+s16 fn_8008FEBC(u8 *arg0);
+s16 fn_80090004(s32 unused0, s32 unused1);
 void fn_80090048(u8 *arg0, s16 arg1, u8 *arg2);
 s32 fn_80090204(u8 *arg0, u8 *arg1, s16 arg2);
 s32 fn_800903A8(u8 *arg0, u8 *arg1, s16 arg2);
@@ -143,231 +143,278 @@ loop_2:
     return 0;
 }
 
-s32 fn_8008B4A8(u8 *arg0, s16 arg1, s32 arg2) {
-    s32 sp4C;
-    s32 sp48;
-    s32 sp38;
-    s32 sp34;
-    s32 sp30;
-    s8 sp2D;
-    s8 sp2C;
-    s32 sp28;
-    s8 sp25;
-    s8 sp24;
-    s32 sp20;
-    s8 sp1D;
-    s8 sp1C;
-    s32 sp8;
-    s16 temp_r3_2;
-    s16 temp_r5_2;
-    s16 var_r0;
-    s16 var_r0_2;
-    s16 var_r0_3;
-    s16 var_r19;
-    s16 var_r22;
-    s16 var_r27_2;
-    s16 var_r28;
-    s32 temp_r0;
-    s32 temp_r5;
-    u16 temp_r3;
-    u8 var_r20;
-    u8 *var_r21;
-    u8 *var_r23;
-    u8 *var_r24;
-    u8 *var_r27;
-    u8 *var_r28_2;
-    u8 *var_r3;
+#ifndef MIN
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#endif
+/* An ICMPv6 error to send back: type, code and the pointer parameter. */
+typedef struct Ip6InErr {
+    /* 0x0 */ u8 mType;
+    /* 0x1 */ u8 mCode;
+    /* 0x2 */ u8 unk2[2];
+    /* 0x4 */ s32 mParam;
+} Ip6InErr;
 
-    var_r23 = 0 /* saved_reg_r23 */;
-    if ((arg1 >= 0x28) && (fn_8008FBCC(arg2) != 0U)) {
-        if ((s32) (FIELD(arg0, u8 *, 0) & 0xF0) != 0x60) {
-            return -1;
-        }
-        var_r0 = FIELD(arg0, u16 *, 4) + 0x28;
-        if (var_r0 < arg1) {
+/* One piece of a received datagram's buffer list. */
+typedef struct Ip6InPiece {
+    /* 0x0 */ s16 mLen;
+    /* 0x2 */ u8 unk2[2];
+    /* 0x4 */ BufCursor mCur;
+} Ip6InPiece;
 
-        } else {
-            var_r0 = arg1;
-        }
-        if ((fn_8008EB7C(arg2) == 0) && (fn_8008EB9C((s32)(arg0 + 0x18)) < 0) && (fn_8008FEA0((u8 *)(arg0 + 0x18)) == 0)) {
-            if (fn_8008BA90((u8 *)(arg0), (s32)(arg0), (s16)(var_r0), (s32)(arg2)) == 0) {
-                return 0;
-            }
-            return -1;
-        }
-        sp48 = 6;
-        fn_80074960(&sp4C, arg0 + 8, 0x10);
-        sp34 = 6;
-        fn_80074960(&sp38, arg0 + 0x18, 0x10);
-        var_r20 = FIELD(arg0, u8 *, 6);
-        var_r28 = var_r0 - 0x28;
-        var_r27 = arg0 + 0x28;
-        var_r24 = arg0 + 6;
-        var_r22 = 0;
-        var_r19 = 0;
-loop_14:
-        if (var_r20 == 0x3B) {
-            return 0;
-        }
-        if (var_r28 < 8) {
-            sp2C = 4;
-            sp2D = 1;
-            sp30 = var_r24 - arg0;
-            fn_800886D4(&sp2C, arg0, var_r0, arg2);
-            goto block_85;
-        }
-        switch (var_r20) {                          /* switch 1 */
-        case 0x1:                                   /* switch 1 */
-        case 0x4:                                   /* switch 1 */
-        case 0x32:                                  /* switch 1 */
-        case 0x33:                                  /* switch 1 */
-            goto block_85;
-        case 0x0:                                   /* switch 1 */
-            if (var_r0 != (s32) (var_r28 + 0x28)) {
-                sp24 = 4;
-                sp25 = 1;
-                sp28 = var_r24 - arg0;
-                fn_800886D4(&sp24, arg0, var_r0, arg2);
-                var_r0_2 = -1;
-            } else if ((s16) (((FIELD(var_r27, u8 *, 1) + 1) * 8) - 2) > var_r28) {
-                var_r0_2 = -1;
-            } else if (fn_8008BE08(var_r27 + 2, var_r0, (s32)arg0, arg1, arg2) /* TODO: r4..r7 from the asm */ < 0) {
-                var_r0_2 = -1;
-            } else {
-                var_r0_2 = 0;
-            }
-            if (var_r0_2 >= 0) {
-            case 0x2B:                              /* switch 1 */
-block_44:
-                var_r24 = var_r27;
-                var_r20 = FIELD(var_r27, u8 *, 0);
-                temp_r0 = (FIELD(var_r27, u8 *, 1) + 1) * 8;
-                var_r28 -= temp_r0;
-                var_r27 += temp_r0;
-                goto loop_14;
-            }
-            goto block_85;
-        case 0x2C:                                  /* switch 1 */
-            temp_r3 = FIELD(var_r27, u16 *, 2);
-            if ((temp_r3 & 1) && ((var_r28 - 8) & 7)) {
-                if ((u32) ((temp_r3 >> 3U) & 0x1FFF) == 0) {
-                    sp1C = 4;
-                    sp1D = 0;
-                    sp20 = 4;
-                    fn_800886D4(&sp1C, arg0, var_r0, arg2);
-                }
-                var_r3 = NULL;
-            } else {
-                sp8 = arg2;
-                temp_r5 = var_r28 - 8;
-                var_r3 = fn_80093B3C(arg0, var_r0 - temp_r5, temp_r5, 0x3C, FIELD(var_r27, s32 *, 4), &sp48);
-            }
-            var_r23 = var_r3;
-            if (var_r3 == NULL) {
-                return -1;
-            }
-            var_r20 = FIELD(var_r27, u8 *, 0);
-            var_r22 = 1;
-        default:                                    /* switch 1 */
-            if (var_r22 == 0) {
-                var_r21 = fn_80081C44();
-                if (var_r21 == NULL) {
-                    var_r21 = NULL;
-                } else {
-                    FIELD(var_r21, s32 *, 4) = 0;
-                    temp_r5_2 = var_r0 - var_r28;
-                    FIELD(var_r21, s32 *, 8) = (s32) var_r0;
-                    FIELD((var_r21 + (FIELD(var_r21, s32 *, 4) * 0xC)), s16 *, 0xC) = temp_r5_2;
-                    fn_800818FC(var_r21 + ((FIELD(var_r21, s32 *, 4) * 0xC) + 0x10), arg0, temp_r5_2);
-                    FIELD(var_r21, s32 *, 4) = (s32) (FIELD(var_r21, s32 *, 4) + 1);
-                    FIELD((var_r21 + (FIELD(var_r21, s32 *, 4) * 0xC)), s16 *, 0xC) = var_r28;
-                    fn_800818FC(var_r21 + ((FIELD(var_r21, s32 *, 4) * 0xC) + 0x10), var_r27);
-                    FIELD(var_r21, s32 *, 4) = (s32) (FIELD(var_r21, s32 *, 4) + 1);
-                }
-                var_r23 = var_r21;
-                if (var_r21 == NULL) {
-                    return -0x101;
-                }
-                goto block_51;
-            }
-block_51:
-            switch ((s32) var_r20) {                /* switch 2; irregular */
-            case 0x3A:                              /* switch 2 */
-                if (fn_800882E4(var_r23, &sp4C, &sp38, FIELD(arg0, u8 *, 7), arg2) >= 0) {
-                    var_r19 = 1;
-                default:                            /* switch 2 */
-                    var_r28_2 = FIELD(lbl_804A22B8, u8 **, 4);
-                    var_r27_2 = 0;
-loop_75:
-                    if (var_r27_2 < (s16) FIELD(lbl_804A22B8, s16 *, 0)) {
-                        if (((u16) FIELD(var_r28_2, u16 *, 4) == 1) && ((u8) FIELD(var_r28_2, u8 *, 0x30) == var_r20) && ((u32) FIELD(var_r28_2, u32 *, 0x28) != 0U) && ((fn_8008FEBC((u8 *)(var_r28_2 + 6)) != 0) || (fn_80090004((s32)(var_r28_2 + 6), (s32)((u8*)&sp4C)) == 0)) && ((fn_8008FEBC((u8 *)(var_r28_2 + 0x16)) != 0) || (fn_80090004((s32)(var_r28_2 + 0x16), (s32)((u8*)&sp38)) == 0))) {
-                            fn_8009D138(var_r23, &sp4C, &sp38, FIELD(var_r28_2, u32 *, 0x28), var_r27_2);
-                            var_r19 = 1;
-                        }
-                        var_r27_2 += 1;
-                        var_r28_2 += 0x34;
-                        goto loop_75;
-                    }
-                    if (var_r19 == 1) {
-block_77:
-                        if (var_r22 == 1) {
-                            fn_80093AD4(var_r23);
-                        }
-                        fn_80081BF8(var_r23);
-                        return 0;
-                    }
-                    if (var_r22 != 1) {
-                        sp2C = 4;
-                        sp2D = 1;
-                        sp30 = var_r24 - arg0;
-                        fn_800886D4(&sp2C, arg0, var_r0, arg2);
-                    }
-                    goto block_82;
-                }
-block_82:
-                if (var_r22 == 1) {
-                    fn_80093AD4(var_r23);
-                }
-                fn_80081BF8(var_r23);
-                goto block_85;
-            case 0x6:                               /* switch 2 */
-                if (fn_80096910(var_r23, &sp48, &sp34) >= 0) {
-                    goto block_77;
-                }
-                goto block_82;
-            case 0x11:                              /* switch 2 */
-                temp_r3_2 = fn_8009C528(var_r23, &sp48, &sp34, arg2);
-                if (temp_r3_2 < 0) {
-                    if (temp_r3_2 != -2) {
+typedef struct Ip6InBuf {
+    /* 0x0 */ u8 unk0[4];
+    /* 0x4 */ s32 mCount;
+    /* 0x8 */ s32 mLen;
+    /* 0xC */ Ip6InPiece mPieces[1];
+} Ip6InBuf;
 
-                    } else {
-                        sp2C = 1;
-                        sp2D = 4;
-                        sp30 = 0;
-                        fn_800886D4(&sp2C, arg0, var_r0, arg2);
-                    }
-                    goto block_82;
-                }
-                goto block_77;
-            }
-            break;
-        case 0x3C:                                  /* switch 1 */
-            if ((s16) (((FIELD(var_r27, u8 *, 1) + 1) * 8) - 2) > var_r28) {
-                var_r0_3 = -1;
-            } else if (fn_8008BE08(var_r27 + 2, var_r0, (s32)arg0, arg1, arg2) /* TODO: r4..r7 from the asm */ < 0) {
-                var_r0_3 = -1;
-            } else {
-                var_r0_3 = 0;
-            }
-            if (var_r0_3 >= 0) {
-                goto block_44;
-            }
-            goto block_85;
-        }
-    } else {
-block_85:
+/* A raw IPv6 socket (0x34 bytes) and their table (lbl_804A22B8). */
+typedef struct Ip6InRaw {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ u16 mUsed;
+    /* 0x06 */ u8 mLocal[0x10];
+    /* 0x16 */ u8 mRemote[0x10];
+    /* 0x26 */ u8 unk26[2];
+    /* 0x28 */ u32 mRecv;
+    /* 0x2C */ u8 unk2C[4];
+    /* 0x30 */ u8 mProto;
+    /* 0x31 */ u8 unk31[3];
+} Ip6InRaw;
+
+typedef struct Ip6InRawTab {
+    /* 0x0 */ s16 mCount;
+    /* 0x2 */ u8 unk2[2];
+    /* 0x4 */ Ip6InRaw *mTable;
+} Ip6InRawTab;
+
+/* Hop-by-hop options: only right after the header; then the options. */
+static inline s16 Ip6InHopOpts(u8 *ext, s16 left, s16 plen, u8 *ip, s32 ifp, u8 *nxtp) {
+    Ip6InErr err;
+    s16 n;
+    if (plen != left + 0x28) {
+        err.mType = 4;
+        err.mCode = 1;
+        err.mParam = nxtp - ip;
+        fn_800886D4(&err, ip, plen, ifp);
         return -1;
     }
+    n = (ext[1] + 1) * 8 - 2;
+    if (n > left) {
+        return -1;
+    }
+    if (fn_8008BE08(ext + 2, n, (s32)ip, plen, ifp) < 0) {
+        return -1;
+    }
+    return 0;
+}
+
+/* Destination options. */
+static inline s16 Ip6InDstOpts(u8 *ext, s16 left, s16 plen, u8 *ip, s32 ifp) {
+    s16 n = (ext[1] + 1) * 8 - 2;
+    if (n > left) {
+        return -1;
+    }
+    if (fn_8008BE08(ext + 2, n, (s32)ip, plen, ifp) < 0) {
+        return -1;
+    }
+    return 0;
+}
+
+/* A fragment: into reassembly (the whole datagram when it's complete). */
+static inline Ip6InBuf *Ip6InFrag(u8 *ext, s16 left, s16 plen, u8 *ip, s32 ifp, AveAddr *src) {
+    Ip6InErr err;
+    u16 off = *(u16 *)(ext + 2);
+    u16 more = off & 1;
+    u16 offset = (off >> 3) & 0x1FFF;
+    s32 junk1, junk2;
+    if (more && ((left - 8) & 7)) {
+        if (offset == 0) {
+            err.mType = 4;
+            err.mCode = 0;
+            err.mParam = 4;
+            fn_800886D4(&err, ip, plen, ifp);
+        }
+        return NULL;
+    }
+    return (Ip6InBuf *)fn_80093B3C(ip, plen - (left - 8), left - 8, 0x3C, *(u32 *)(ext + 4), src, junk1, junk2, ifp);
+}
+
+/* The datagram as a two-piece list: the headers, then the payload. */
+static inline Ip6InBuf *Ip6InWrap(u8 *ip, u8 *ext, s16 left, s16 plen) {
+    Ip6InBuf *b = (Ip6InBuf *)fn_80081C44();
+    if (b == NULL) {
+        return NULL;
+    }
+    b->mCount = 0;
+    b->mLen = plen;
+    b->mPieces[b->mCount].mLen = plen - left;
+    fn_800818FC(&b->mPieces[b->mCount].mCur, ip, plen - left);
+    b->mCount++;
+    b->mPieces[b->mCount].mLen = left;
+    fn_800818FC(&b->mPieces[b->mCount].mCur, ext);
+    b->mCount++;
+    return b;
+}
+
+/* IPv6 input: checks the header, walks the extension headers (hop-by-hop,
+ * routing, fragment, destination options), and hands the payload to
+ * ICMPv6, TCP, UDP and the raw sockets; ICMPv6 errors for what it can't
+ * take. */
+s32 fn_8008B4A8(u8 *ip, s16 len, s32 ifp) {
+    AveAddr src;
+    AveAddr dst;
+    Ip6InErr err;
+    s16 plen;
+    u8 nxt;
+    s16 left;
+    u8 *ext;
+    u8 *nxtp;
+    s16 frag;
+    s16 delivered;
+    Ip6InBuf *m;
+
+    if (len < 0x28 || fn_8008FBCC(ifp) == NULL) {
+        goto bad;
+    }
+    if ((ip[0] & 0xF0) != 0x60) {
+        return -1;
+    }
+    plen = MIN(*(u16 *)(ip + 4) + 0x28, len);
+    if ((s16)fn_8008EB7C(ifp) == 0 && fn_8008EB9C((s32)(ip + 0x18)) < 0 && fn_8008FEA0(ip + 0x18) == 0) {
+        if (fn_8008BA90(ip, (s32)ip, plen, ifp) == 0) {
+            return 0;
+        }
+        return -1;
+    }
+    src.mFamily = 6;
+    fn_80074960(src.mAddr, ip + 8, 0x10);
+    dst.mFamily = 6;
+    fn_80074960(dst.mAddr, ip + 0x18, 0x10);
+    nxt = ip[6];
+    left = plen - 0x28;
+    ext = ip + 0x28;
+    nxtp = ip + 6;
+    frag = 0;
+    delivered = 0;
+    for (;;) {
+        if (nxt == 0x3B) {
+            return 0;
+        }
+        if (left < 8) {
+            err.mType = 4;
+            err.mCode = 1;
+            err.mParam = nxtp - ip;
+            fn_800886D4(&err, ip, plen, ifp);
+            goto bad;
+        }
+        switch (nxt) {
+        case 0:
+            if (Ip6InHopOpts(ext, left, plen, ip, ifp, nxtp) < 0) {
+                goto bad;
+            }
+            break;
+        case 0x2B:
+            break;
+        case 0x2C:
+            m = Ip6InFrag(ext, left, plen, ip, ifp, &src);
+            if (m == NULL) {
+                return -1;
+            }
+            nxt = ext[0];
+            frag = 1;
+            goto deliver;
+        case 0x3C:
+            if (Ip6InDstOpts(ext, left, plen, ip, ifp) < 0) {
+                goto bad;
+            }
+            break;
+        case 1:
+        case 4:
+        case 0x32:
+        case 0x33:
+            goto bad;
+        case 6:
+        case 0x11:
+        case 0x3A:
+        default:
+            goto deliver;
+        }
+        nxtp = ext;
+        nxt = ext[0];
+        {
+            s32 n = (ext[1] + 1) * 8;
+            left -= n;
+            ext += n;
+        }
+    }
+
+deliver:
+    if (frag == 0) {
+        m = Ip6InWrap(ip, ext, left, plen);
+        if (m == NULL) {
+            return -0x101;
+        }
+    }
+    switch (nxt) {
+    case 0x3A:
+        if (fn_800882E4(m, src.mAddr, dst.mAddr, ip[7], ifp) < 0) {
+            goto fail;
+        }
+        delivered = 1;
+        break;
+    case 6:
+        if (fn_80096910(m, &src, &dst) < 0) {
+            goto fail;
+        }
+        goto done;
+    case 0x11: {
+        s16 r = fn_8009C528(m, &src, &dst, ifp);
+        if (r >= 0) {
+            goto done;
+        }
+        if (r == -2) {
+            err.mType = 1;
+            err.mCode = 4;
+            err.mParam = 0;
+            fn_800886D4(&err, ip, plen, ifp);
+        }
+        goto fail;
+    }
+    }
+    {
+        Ip6InRawTab *g = (Ip6InRawTab *)lbl_804A22B8;
+        Ip6InRaw *r = g->mTable;
+        s16 k;
+        for (k = 0; k < g->mCount; k++, r++) {
+            if (r->mUsed == 1 && r->mProto == nxt && r->mRecv != 0 &&
+                (fn_8008FEBC(r->mLocal) != 0 || fn_80090004((s32)r->mLocal, (s32)src.mAddr) == 0) &&
+                (fn_8008FEBC(r->mRemote) != 0 || fn_80090004((s32)r->mRemote, (s32)dst.mAddr) == 0)) {
+                fn_8009D138(m, src.mAddr, dst.mAddr, r->mRecv, k);
+                delivered = 1;
+            }
+        }
+    }
+    if (delivered == 1) {
+    done:
+        if (frag == 1) {
+            fn_80093AD4(m);
+        }
+        fn_80081BF8(m);
+        return 0;
+    }
+    if (frag != 1) {
+        err.mType = 4;
+        err.mCode = 1;
+        err.mParam = nxtp - ip;
+        fn_800886D4(&err, ip, plen, ifp);
+    }
+fail:
+    if (frag == 1) {
+        fn_80093AD4(m);
+    }
+    fn_80081BF8(m);
+bad:
+    return -1;
 }
 
 /* An ICMPv6 error to send back (8 bytes): type, code, pointer/MTU. */
@@ -382,7 +429,7 @@ typedef struct Icmp6Err {
  * its hop-by-hop options, checks the hop limit, the route and the MTU
  * (answering with ICMPv6 errors unless it is a later fragment), then sends
  * the payload on. */
-s32 fn_8008BA90(u8 *h, s32 arg1, s16 len, s32 arg) {
+s16 fn_8008BA90(u8 *h, s32 arg1, s16 len, s32 arg) {
     volatile struct {
         u32 m0;
         u16 m4;
@@ -432,7 +479,7 @@ s32 fn_8008BA90(u8 *h, s32 arg1, s16 len, s32 arg) {
                 hl = ((ext[1] + 1) << 3) - 2;
                 if (hl > rem) {
                     r = -1;
-                } else if ((s16)fn_8008BE08(ext + 2, hl, (s32)pkt, len, arg) < 0) {
+                } else if (fn_8008BE08(ext + 2, hl, (s32)pkt, len, arg) < 0) {
                     r = -1;
                 } else {
                     r = 0;
@@ -509,7 +556,7 @@ s32 fn_8008BA90(u8 *h, s32 arg1, s16 len, s32 arg) {
     return res;
 }
 
-s32 fn_8008BE08(u8 *arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s16 fn_8008BE08(u8 *arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 * sp1C;
     s8 sp19;
     s8 sp18;
@@ -3272,14 +3319,14 @@ s32 fn_8008FD58(u8 *arg0) {
     return 0;
 }
 
-s32 fn_8008FEA0(u8 *arg0) {
+s16 fn_8008FEA0(u8 *arg0) {
     if ((u8) *arg0 == 0xFF) {
         return 1;
     }
     return 0;
 }
 
-s32 fn_8008FEBC(u8 *arg0) {
+s16 fn_8008FEBC(u8 *arg0) {
     if ((u8) FIELD(arg0, u8 *, 0) != 0) {
         return 0;
     }
@@ -3331,7 +3378,7 @@ s32 fn_8008FEBC(u8 *arg0) {
     return 1;
 }
 
-s32 fn_80090004(s32 unused0, s32 unused1) {
+s16 fn_80090004(s32 unused0, s32 unused1) {
     s32 temp_r3;
 
     temp_r3 = fn_80074920(0x10);

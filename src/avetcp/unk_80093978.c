@@ -53,7 +53,7 @@ s32 fn_80084C44();
 s32 fn_8008801C();
 s32 fn_800886D4();
 s16 fn_80088A30();
-s16 fn_80088AB4();
+u16 fn_80088AB4(); /* the checksum */
 s16 fn_80088B20();
 s16 fn_80088C18();
 s16 fn_80088C80();
@@ -127,7 +127,7 @@ void fn_80095538(void);
 s32 fn_80095628(u8 *arg0, s16 arg1);
 void fn_80095918(u8 *arg0);
 s16 fn_80095930(u8 *arg0);
-s32 fn_80096358(u8 *arg0, u8 *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5, s8 arg6);
+s16 fn_80096358(u8 *arg0, u8 *arg1, u16 arg2, u16 arg3, s32 arg4, s32 arg5, s8 arg6);
 u8 *fn_80096544(u8 *arg0);
 s16 fn_800966A8(u8 *arg0);
 u8 *fn_800966F8(u8 *arg0, u16 *arg1, u8 *arg2, u8 *arg3);
@@ -147,7 +147,7 @@ typedef struct TcpHdr {
 s32 fn_80096910(u8 *arg0, u8 *arg1, u8 *arg2);
 s32 fn_80098064(u8 *arg0, u8 *arg1, s16 arg2, u8 *arg3);
 void fn_80098254(u8 *arg0, s16 arg1, s32 arg2, s32 arg3);
-s32 fn_80098304(u8 *arg0);
+s16 fn_80098304(u8 *arg0);
 void fn_80098320(u8 *arg0);
 void fn_80098334(u8 *arg0, s32 arg1, s32 arg2);
 s32 fn_800983FC(u8 *arg0, s32 *arg1, s32 *arg2);
@@ -1885,7 +1885,7 @@ send:
 
 
 
-s32 fn_80096358(u8 *arg0, u8 *arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5, s8 arg6) {
+s16 fn_80096358(u8 *arg0, u8 *arg1, u16 arg2, u16 arg3, s32 arg4, s32 arg5, s8 arg6) {
     s16 sp56;
     s16 sp54;
     s16 sp52;
@@ -2064,852 +2064,730 @@ u8 *fn_800966F8(u8 *arg0, u16 *arg1, u8 *arg2, u8 *arg3) {
     return temp_r31;
 }
 
-s32 fn_80096910(u8 *arg0, u8 *arg1, u8 *arg2) {
-    s16 sp2C;
-    u8 sp28;
-    TcpHdr hdr;
-    s16 temp_r0_15;
-    s16 temp_r0_16;
-    s16 temp_r0_25;
-    s16 temp_r0_2;
-    s16 temp_r0_3;
-    s16 temp_r0_4;
-    s16 temp_r0_5;
-    s16 temp_r0_9;
-    s16 temp_r3_11;
-    s16 temp_r3_12;
-    s16 temp_r3_8;
-    s16 temp_r4_12;
-    s16 temp_r4_13;
-    s16 temp_r4_14;
-    s16 temp_r6;
-    s16 var_r0_6;
-    s16 var_r29;
-    s16 var_r29_2;
-    s32 temp_r0;
-    s32 temp_r0_12;
-    s32 temp_r0_14;
-    s32 temp_r0_17;
-    s32 temp_r0_19;
-    s32 temp_r0_23;
-    s32 temp_r0_6;
-    u8 * temp_r22;
-    s32 temp_r22_2;
-    s32 temp_r22_4;
-    s32 temp_r3_5;
-    s32 temp_r3_9;
-    s32 temp_r4_10;
-    s32 temp_r4_8;
-    s32 var_r0;
-    s32 var_r0_2;
-    s32 var_r0_3;
-    s32 var_r0_7;
-    s32 var_r14;
-    s32 var_r20;
-    s32 var_r22_3;
-    s32 var_r23_2;
-    s32 var_r26_2;
-    s32 var_r3;
-    s32 var_r3_2;
-    s32 var_r3_3;
-    s32 var_r3_4;
-    s32 var_r4;
-    s32 var_r4_2;
-    s32 var_r4_3;
-    u16 temp_r0_13;
-    u16 temp_r0_22;
-    u16 temp_r22_3;
-    u16 temp_r3_2;
-    u16 temp_r4;
-    u16 temp_r4_11;
-    u16 temp_r4_3;
-    u16 temp_r4_4;
-    u16 temp_r5_4;
-    u16 temp_r6_2;
-    u16 var_r25;
-    u16 var_r4_4;
-    u32 temp_r0_10;
-    u32 temp_r0_11;
-    u32 temp_r0_20;
-    u32 temp_r0_24;
-    u32 temp_r0_7;
-    u32 temp_r0_8;
-    u32 temp_r23;
-    u32 temp_r3_10;
-    u32 temp_r3_4;
-    u32 temp_r3_6;
-    u32 temp_r3_7;
-    u32 temp_r4_2;
-    u32 temp_r4_5;
-    u32 temp_r4_6;
-    u32 temp_r4_7;
-    u32 temp_r4_9;
-    u32 temp_r5;
-    u32 temp_r5_2;
-    u32 temp_r5_3;
-    u32 temp_r7;
-    u32 var_r0_4;
-    u32 var_r0_5;
-    u8 *var_r22;
-    u32 var_r22_2;
-    u32 var_r23;
-    u32 var_r3_5;
-    u32 var_r3_6;
-    u8 *temp_r3;
-    u8 temp_r0_18;
-    u8 temp_r0_21;
-    u8 var_r26;
-    u8 * temp_r3_3;
-    u8 *var_r30;
-    u8 *var_r30_2;
-    u8 *var_r31;
+/* The connection overlay tcp_input uses (0x55C bytes, as Tcb). */
+typedef struct TcpInCb {
+    /* 0x000 */ u8 unk0[4];
+    /* 0x004 */ u16 mUsed;
+    /* 0x006 */ s16 mState;
+    /* 0x008 */ u8 unk8[2];
+    /* 0x00A */ u8 mOpts;       /* 4: no delay ack; 0xC: data in SYN states */
+    /* 0x00B */ u8 mTFlags;     /* ACK now 1, RCVD FIN 8, 0x80 dropped */
+    /* 0x00C */ u8 unkC;
+    /* 0x00D */ u8 mDupAcks;
+    /* 0x00E */ u8 unkE[0xD8 - 0xE];
+    /* 0x0D8 */ u32 mRecvCount;
+    /* 0x0DC */ u8 unkDC[0x1FC - 0xDC];
+    /* 0x1FC */ s32 m1FC;
+    /* 0x200 */ s32 m200;
+    /* 0x204 */ u8 unk204[4];
+    /* 0x208 */ u32 mSndUna;
+    /* 0x20C */ u32 mSndNxt;
+    /* 0x210 */ u32 mSndUp;
+    /* 0x214 */ u32 mSndWl1;
+    /* 0x218 */ u32 mSndWl2;
+    /* 0x21C */ u32 mIss;
+    /* 0x220 */ u32 mSndWnd;
+    /* 0x224 */ u32 mRcvWnd;
+    /* 0x228 */ u32 mRcvNxt;
+    /* 0x22C */ u32 mRcvUp;
+    /* 0x230 */ u32 mIrs;
+    /* 0x234 */ u32 mRcvAdv;
+    /* 0x238 */ u32 mSndMax;
+    /* 0x23C */ u32 mCwnd;
+    /* 0x240 */ u32 mSsthresh;
+    /* 0x244 */ s16 mIdle;
+    /* 0x246 */ s16 mRtt;
+    /* 0x248 */ u32 mRtSeq;
+    /* 0x24C */ s16 mSrtt;
+    /* 0x24E */ s16 mRttVar;
+    /* 0x250 */ u32 mMaxSndWnd;
+    /* 0x254 */ u16 mRxtCur;
+    /* 0x256 */ u8 unk256[2];
+    /* 0x258 */ u32 mRxtShift;
+    /* 0x25C */ s16 mRexmt;
+    /* 0x25E */ s16 mPersist;
+    /* 0x260 */ s16 mKeep;
+    /* 0x262 */ s16 m2Msl;
+    /* 0x264 */ u16 mMss;
+    /* 0x266 */ u8 unk266[2];
+    /* 0x268 */ u16 mLport;
+    /* 0x26A */ u16 mFport;
+    /* 0x26C */ u8 unk26C[0x27C - 0x26C];
+    /* 0x27C */ u8 mLocal[0x14];
+    /* 0x290 */ u8 unk290[0x2C8 - 0x290];
+    /* 0x2C8 */ s32 m2C8;
+    /* 0x2CC */ s32 m2CC;
+    /* 0x2D0 */ s32 m2D0;
+    /* 0x2D4 */ s16 m2D4;
+    /* 0x2D6 */ u8 unk2D6[0x2F0 - 0x2D6];
+    /* 0x2F0 */ s32 m2F0;
+    /* 0x2F4 */ u32 m2F4;
+    /* 0x2F8 */ u8 unk2F8[0x324 - 0x2F8];
+    /* 0x324 */ u32 m324;
+    /* 0x328 */ u8 unk328[0x538 - 0x328];
+    /* 0x538 */ s16 m538;
+    /* 0x53A */ u8 unk53A[2];
+    /* 0x53C */ u32 m53C;
+    /* 0x540 */ s32 mCcMode;
+    /* 0x544 */ u8 unk544[0x55C - 0x544];
+} TcpInCb;
 
-    temp_r22 = arg0 + 0x18;
-    var_r14 = 0;
-    var_r23 = 0U;
-    var_r20 = 0;
-    temp_r6 = FIELD(arg0, s16 *, 0xC);
-    FIELD(arg0, u32 *, 8) = (u32) (FIELD(arg0, u32 *, 8) - temp_r6);
-    FIELD(arg0, s16 *, 0xC) = 0;
-    temp_r3 = (u8 *) (fn_80081840(temp_r22 + 4, temp_r6));
-    fn_80074960(&hdr, temp_r3, 2);
-    fn_80074960(&hdr.mDstPort, temp_r3 + 2, 2);
-    fn_80074960(&hdr.mSeq, temp_r3 + 4, 4);
-    fn_80074960(&hdr.mAck, temp_r3 + 8, 4);
-    fn_80074960(&hdr.mOffset, temp_r3 + 0xC, 1);
-    fn_80074960(&hdr.mFlags, temp_r3 + 0xD, 1);
-    fn_80074960(&hdr.mWindow, temp_r3 + 0xE, 2);
-    fn_80074960(&hdr.mSum, temp_r3 + 0x10, 2);
-    fn_80074960(&hdr.mUrgent, temp_r3 + 0x12, 2);
-    var_r26 = hdr.mFlags;
-    sp2C = (s16) var_r26;
-    temp_r0 = (s32) hdr.mOffset >> 2;
-    if ((u32) FIELD(arg0, u32 *, 8) < 0x14U) {
+/* The globals tcp_input reads (lbl_804A2480). */
+typedef struct TcpInGlob {
+    /* 0x00 */ u8 unk0[0x18];
+    /* 0x18 */ u32 mIss;
+    /* 0x1C */ u8 unk1C[2];
+    /* 0x1E */ s16 mRexmtThresh;
+    /* 0x20 */ u8 unk20[4];
+    /* 0x24 */ s16 m2Msl;
+    /* 0x26 */ u8 unk26[0xA0 - 0x26];
+    /* 0xA0 */ s16 mA0;
+} TcpInGlob;
+
+/* A segment as tcp_input gets it. */
+typedef struct TcpInPkt {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u32 mLen;
+    /* 0x0C */ s16 mHdrLen;
+    /* 0x0E */ u8 unkE[0xA];
+    /* 0x18 */ u32 m18;
+    /* 0x1C */ BufCursor mCur;
+} TcpInPkt;
+
+#ifndef MIN
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#endif
+#ifndef MAX
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#endif
+#define TIG ((TcpInGlob *)&lbl_804A2480)
+#define TIDX(t) ((s16)((Tcb *)(t) - gTcbTable))
+#define TNOTIFY(t, ev) fn_8009F018(TIDX(t), (t)->m2D0, 3, ev)
+
+/* The congestion window for a new connection, by the congestion mode. */
+static inline void TcpInitCwnd(TcpInCb *t) {
+    switch (t->mCcMode) {
+    case 1:
+        t->mCwnd = t->mMss;
+        break;
+    case 2:
+        t->mCwnd = t->mMss << 1;
+        break;
+    case 3:
+        t->mCwnd = MIN(t->mMss << 2, MAX(t->mMss << 1, 0x111C));
+        break;
+    default:
+        t->mCwnd = fn_8009A4AC((u8 *)t);
+        break;
+    }
+}
+
+/* Enters TIME_WAIT. */
+static inline void TcpTimeWait(TcpInCb *t) {
+    t->mState = 10;
+    if ((u32)fn_8009A478((u8 *)t) == 0) {
+        fn_8009A308((u8 *)t);
+    }
+    if ((u32)fn_8009A470((u8 *)t) == 0) {
+        fn_8009A2B8((u8 *)t);
+    }
+    fn_80095918((u8 *)t);
+    t->m2Msl = 0x78;
+}
+
+/* TCP input (BSD tcp_input): checks a segment, finds its connection (or a
+ * listener), runs the state machine on it (SYN handling, trimming to the
+ * window, RST, ACK processing with fast retransmit and the RTT estimate,
+ * window update, urgent data, data delivery and FIN), and answers. */
+s32 fn_80096910(u8 *arg0, u8 *src, u8 *dst) {
+    s16 oflags;
+    u32 tmp;
+    TcpHdr hdr;
+    TcpHdr *th;
+    TcpInCb *t;
+    TcpInCb *c;
+    s16 i;
+    TcpInCb *nt;
+    s16 tiflags;
+    u16 tlen;
+    u32 iss;
+    u8 *optp;
+    s32 drop;
+    s16 optlen;
+    TcpInPkt *m;
+    u16 off;
+    s32 needoutput;
+    s32 todrop;
+    s32 acked;
+    u32 n;
+    u32 win;
+
+    m = (TcpInPkt *)arg0;
+    optp = (u8 *)m + 0x18;
+    needoutput = 0;
+    iss = 0;
+    drop = 0;
+    m->mLen = m->mLen - m->mHdrLen;
+    m->mHdrLen = 0;
+    {
+        u8 *p = (u8 *)fn_80081840(optp + 4);
+        fn_80074960(&hdr.mSrcPort, p, 2);
+        fn_80074960(&hdr.mDstPort, p + 2, 2);
+        fn_80074960(&hdr.mSeq, p + 4, 4);
+        fn_80074960(&hdr.mAck, p + 8, 4);
+        fn_80074960(&hdr.mOffset, p + 0xC, 1);
+        fn_80074960(&hdr.mFlags, p + 0xD, 1);
+        fn_80074960(&hdr.mWindow, p + 0xE, 2);
+        fn_80074960(&hdr.mSum, p + 0x10, 2);
+        fn_80074960(&hdr.mUrgent, p + 0x12, 2);
+    }
+    th = &hdr;
+    tiflags = hdr.mFlags;
+    oflags = tiflags;
+    off = hdr.mOffset >> 2;
+    if (m->mLen < 0x14) {
         return -1;
     }
-    if (fn_80088AB4(arg1, arg2, 6, arg0, 0) == 0) {
-        temp_r0_2 = (u16) temp_r0 - 0x14;
-        if (temp_r0_2 != 0) {
-            var_r22 = (u8 *) (fn_80081840(temp_r22 + 4) + 0x14);
-        } else {
-            var_r22 = 0U;
+    if (fn_80088AB4(src, dst, 6, m, 0)) {
+        goto drop;
+    }
+    optlen = off - 0x14;
+    if (optlen != 0) {
+        optp = (u8 *)fn_80081840(&m->mCur) + 0x14;
+    } else {
+        optp = NULL;
+    }
+    if (off < 0x14) {
+        goto drop;
+    }
+    if ((u16)m->mLen < off) {
+        goto drop;
+    }
+    fn_80074960(&tmp, &th->mSeq, 4);
+    fn_80074960(&th->mSeq, &tmp, 4);
+    fn_80074960(&tmp, &th->mAck, 4);
+    fn_80074960(&th->mAck, &tmp, 4);
+    tlen = m->mLen - off;
+
+findpcb:
+    t = NULL;
+    for (c = (TcpInCb *)gTcbTable, i = 0; i < lbl_804A2480.mCount; c++, i++) {
+        if (c->mUsed != 0 && c->mState != 1 && c->mState != -1 && fn_80088DC0(c->mLocal, src) == 0 &&
+            c->mFport == hdr.mSrcPort && c->mLport == hdr.mDstPort) {
+            t = c;
+            break;
         }
-        if (((u16) temp_r0 >= 0x14U) && ((u16) FIELD(arg0, u32 *, 8) >= (u16) temp_r0)) {
-            fn_80074960(&sp28, &hdr + 4, 4);
-            fn_80074960(&hdr + 4, &sp28, 4);
-            fn_80074960(&sp28, &hdr + 8, 4);
-            fn_80074960(&hdr + 8, &sp28, 4);
-            var_r25 = FIELD(arg0, u32 *, 8) - (u16) temp_r0;
-loop_9:
-            var_r30 = ((u8*)gTcbTable);
-            var_r31 = NULL;
-            var_r29 = 0;
-loop_18:
-            if (var_r29 < (s16) FIELD(&lbl_804A2480, s16 *, 4)) {
-                if (((u16) FIELD(var_r30, u16 *, 4) != 0) && (temp_r0_3 = FIELD(var_r30, s16 *, 6), ((temp_r0_3 == 1) == 0)) && (temp_r0_3 != -1) && (fn_80088DC0(var_r30 + 0x27C, arg1) == 0) && ((u16) FIELD(var_r30, u16 *, 0x26A) == (u16) hdr.mSrcPort) && ((u16) FIELD(var_r30, u16 *, 0x268) == (u16) hdr.mDstPort)) {
-                    var_r31 = var_r30;
-                } else {
-                    var_r30 += 0x55C;
-                    var_r29 += 1;
-                    goto loop_18;
-                }
+    }
+    if (t == NULL) {
+        for (c = (TcpInCb *)gTcbTable, i = 0; i < lbl_804A2480.mCount; c++, i++) {
+            if (c->mUsed != 0 && c->mState == 1 && c->mLport == hdr.mDstPort &&
+                (fn_80088DC0(c->mLocal, src) == 0 || fn_80088D58(c->mLocal) != 0) &&
+                (c->mFport == hdr.mSrcPort || c->mFport == 0)) {
+                t = c;
+                break;
             }
-            if (var_r31 == NULL) {
-                var_r30_2 = ((u8*)gTcbTable);
-                var_r29_2 = 0;
-loop_30:
-                if (var_r29_2 < (s16) FIELD(&lbl_804A2480, s16 *, 4)) {
-                    if (((u16) FIELD(var_r30_2, u16 *, 4) != 0) && ((s16) FIELD(var_r30_2, s16 *, 6) == 1) && ((u16) FIELD(var_r30_2, u16 *, 0x268) == (u16) hdr.mDstPort) && ((fn_80088DC0(var_r30_2 + 0x27C, arg1) == 0) || (fn_80088D58(var_r30_2 + 0x27C) != 0)) && ((temp_r3_2 = FIELD(var_r30_2, u16 *, 0x26A), ((temp_r3_2 == (u16) hdr.mSrcPort) != 0)) || (temp_r3_2 == 0))) {
-                        var_r31 = var_r30_2;
-                    } else {
-                        var_r30_2 += 0x55C;
-                        var_r29_2 += 1;
-                        goto loop_30;
-                    }
-                }
+        }
+    }
+    if (t == NULL) {
+        goto dropwithreset;
+    }
+    if (t->mState == 0) {
+        if (t->mTFlags & 0x80) {
+            goto drop;
+        }
+        if (t->mOpts & 4) {
+            goto drop;
+        }
+    }
+    if (t->mState != 1) {
+        t->mIdle = 0;
+        t->mKeep = t->m2D4;
+    }
+    if (optp != NULL && t->mState != 1) {
+        fn_80098064((u8 *)t, optp, optlen, (u8 *)th);
+    }
+    t->mRcvWnd = (u16)(t->mRcvAdv - t->mRcvNxt);
+
+    switch (t->mState) {
+    case 1: {
+        if (tiflags & 4) {
+            TNOTIFY(t, 10);
+            goto drop;
+        }
+        if (tiflags & 0x10) {
+            goto dropwithreset;
+        }
+        if (!(tiflags & 2)) {
+            goto drop;
+        }
+        if (fn_80088CF8(dst, 0) == 1) {
+            goto drop;
+        }
+        nt = (TcpInCb *)fn_800966F8((u8 *)t, (u16 *)th, src, dst);
+        if (nt == NULL) {
+            goto drop;
+        }
+        if (optp != NULL) {
+            fn_80098064((u8 *)nt, optp, optlen, (u8 *)th);
+        }
+        if (iss) {
+            nt->mIss = iss;
+        } else {
+            nt->mIss = TIG->mIss;
+        }
+        TIG->mIss += 0xFA00;
+        nt->mIrs = hdr.mSeq;
+        nt->mSndUna = nt->mSndNxt = nt->mSndMax = nt->mSndUp = nt->m2F4 = nt->m324 = nt->mIss;
+        nt->mRcvAdv = nt->mRcvNxt = nt->mIrs + 1;
+        nt->mTFlags |= 1;
+        nt->mState = 3;
+        nt->mKeep = 0x96;
+        TcpInitCwnd(nt);
+        nt->m2D0 = t->m2CC;
+        t->m2CC = 0;
+        fn_8009EB78(TIDX(t), t->m2C8, TIDX(nt), nt->mLocal, nt->mLport, nt->mFport);
+        t = nt;
+        goto trimthenstep6;
+    }
+    case 2: {
+        s32 ack = tiflags & 0x10;
+        if ((ack && (s32)(hdr.mAck - t->mIss) <= 0) || (s32)(hdr.mAck - t->mSndMax) > 0) {
+            TNOTIFY(t, 14);
+            goto dropwithreset;
+        }
+        if (tiflags & 4) {
+            TNOTIFY(t, 10);
+            if (ack) {
+                fn_8009541C((u8 *)t, 1);
             }
-            if (var_r31 != NULL) {
-                temp_r0_4 = FIELD(var_r31, s16 *, 6);
-                if ((temp_r0_4 != 0) || (!(FIELD(var_r31, u8 *, 0xB) & 0x80) && !(FIELD(var_r31, u8 *, 0xA) & 4))) {
-                    if (temp_r0_4 != 1) {
-                        FIELD(var_r31, s16 *, 0x244) = 0;
-                        FIELD(var_r31, s16 *, 0x260) = (s16) FIELD(var_r31, s16 *, 0x2D4);
+            goto drop;
+        }
+        if (!(tiflags & 2)) {
+            goto drop;
+        }
+        if (ack) {
+            t->mSndUna = hdr.mAck;
+            t->m2F4 = hdr.mAck;
+            if ((s32)(t->mSndNxt - t->mSndUna) < 0) {
+                t->mSndNxt = t->mSndUna;
+            }
+        }
+        t->mRexmt = 0;
+        t->mIrs = hdr.mSeq;
+        t->mRcvAdv = t->mRcvNxt = t->mIrs + 1;
+        t->mTFlags |= 1;
+        if (ack && (s32)(t->mSndUna - t->mIss) > 0) {
+            TNOTIFY(t, 1);
+            t->mState = 4;
+            t->mMss = fn_800966A8((u8 *)t);
+            TcpInitCwnd(t);
+            if (t->mRtt) {
+                t->mSrtt = t->mRtt << 3;
+                t->mRttVar = t->mRtt << 1;
+                t->mRxtCur = (t->mSrtt >> 3) + t->mRttVar;
+                if (t->mRxtCur < 2) {
+                    t->mRxtCur = 2;
+                } else if (t->mRxtCur > 0x80) {
+                    t->mRxtCur = 0x80;
+                }
+                t->mRtt = 0;
+            }
+        } else {
+            t->mState = 3;
+        }
+    trimthenstep6:
+        hdr.mSeq++;
+        if (tlen > t->mRcvWnd) {
+            tlen = t->mRcvWnd;
+            tiflags &= ~1;
+        }
+        t->mSndWl1 = hdr.mSeq - 1;
+        t->mRcvUp = hdr.mSeq;
+        goto step6;
+    }
+    }
+
+    todrop = t->mRcvNxt - hdr.mSeq;
+    if (todrop > 0) {
+        if (tiflags & 2) {
+            hdr.mSeq++;
+            tiflags &= ~2;
+            if (hdr.mUrgent > 1) {
+                hdr.mUrgent--;
+            } else {
+                tiflags &= ~0x20;
+            }
+            todrop--;
+        }
+        if (todrop > tlen || (todrop == tlen && !(tiflags & 1))) {
+            if (!(tiflags & 1) || todrop != tlen + 1) {
+                goto dropafterack;
+            }
+            todrop = tlen;
+            tiflags &= ~1;
+            t->mTFlags |= 1;
+        }
+        drop += todrop;
+        hdr.mSeq += todrop;
+        tlen -= (u16)todrop;
+        if (hdr.mUrgent > (u16)todrop) {
+            hdr.mUrgent -= (u16)todrop;
+        } else {
+            hdr.mUrgent = 0;
+            tiflags &= ~0x20;
+        }
+    }
+    todrop = (hdr.mSeq + tlen) - (t->mRcvNxt + t->mRcvWnd);
+    if (todrop > 0) {
+        if (todrop >= tlen) {
+            if ((tiflags & 2) && t->mState == 10 && t->mRecvCount == 0 && (s32)(hdr.mSeq - t->mRcvNxt) > 0) {
+                iss = t->mRcvNxt + 0x1F400;
+                TNOTIFY(t, 4);
+                t->mTFlags |= 0x80;
+                fn_80096544((u8 *)t);
+                goto findpcb;
+            }
+            if (t->mRcvWnd != 0 || hdr.mSeq != t->mRcvNxt) {
+                goto dropafterack;
+            }
+            t->mTFlags |= 1;
+        }
+        tlen -= (u16)todrop;
+        tiflags &= ~9;
+    }
+    if (tiflags & 4) {
+        TNOTIFY(t, 10);
+        switch (t->mState) {
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 9:
+            t->mState = 0;
+            TNOTIFY(t, 4);
+            fn_8009E410(TIDX(t), t->m1FC, -5);
+            fn_8009DFD8(TIDX(t), t->m200, -5);
+            if (fn_80096544((u8 *)t) != NULL) {
+                t->mState = -1;
+            }
+            goto drop;
+        case 7:
+        case 8:
+        case 10:
+            TNOTIFY(t, 4);
+            t->mTFlags |= 0x80;
+            fn_80096544((u8 *)t);
+            goto drop;
+        }
+    }
+    if (tiflags & 2) {
+        goto dropafterack;
+    }
+    if (!(tiflags & 0x10)) {
+        goto drop;
+    }
+    switch (t->mState) {
+    case 3:
+        if ((s32)(t->mSndUna - hdr.mAck) > 0 || (s32)(hdr.mAck - t->mSndMax) > 0) {
+            goto dropwithreset;
+        }
+        TNOTIFY(t, 1);
+        t->mState = 4;
+        t->mMss = fn_800966A8((u8 *)t);
+        TcpInitCwnd(t);
+        t->mCwnd -= t->mMss;
+        t->mSndWl1 = hdr.mSeq - 1;
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        if ((s32)(hdr.mAck - t->mSndUna) <= 0 && t->mSndUna == t->m2F4) {
+            if (tlen == 0 && hdr.mWindow == t->mSndWnd) {
+                if (t->mRexmt == 0 || hdr.mAck != t->mSndUna) {
+                    t->mDupAcks = 0;
+                } else if (++t->mDupAcks == (u8)TIG->mRexmtThresh) {
+                    u32 onxt = t->mSndNxt;
+                    win = MIN(t->mSndWnd, t->mCwnd) / 2 / t->mMss;
+                    if (fn_80098304((u8 *)t) == 0) {
+                        t->m2F4 = t->mSndNxt;
+                        t->mDupAcks--;
+                        goto newack;
                     }
-                    if ((var_r22 != 0U) && ((s16) FIELD(var_r31, s16 *, 6) != 1)) {
-                        fn_80098064(var_r31, var_r22, temp_r0_2, (u8 *) &hdr);
+                    if (win < 2) {
+                        win = 2;
                     }
-                    FIELD(var_r31, u32 *, 0x224) = (u32) (u16) (FIELD(var_r31, u32 *, 0x234) - FIELD(var_r31, u32 *, 0x228));
-                    temp_r0_5 = FIELD(var_r31, s16 *, 6);
-                    switch (temp_r0_5) {            /* switch 1; irregular */
-                    case 1:                         /* switch 1 */
-                        if ((s16) var_r26 & 4) {
-                            fn_8009F018((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x2D0), 3, 0xA);
-                            goto block_355;
-                        }
-                        if (!((s16) var_r26 & 0x10)) {
-                            if (((s16) var_r26 & 2) && (fn_80088CF8(arg2, 0) != 1)) {
-                                temp_r3_3 = fn_800966F8(var_r31, (u16 *) &hdr, arg1, arg2);
-                                if (temp_r3_3 != NULL) {
-                                    if (var_r22 != 0U) {
-                                        fn_80098064(temp_r3_3, var_r22, temp_r0_2, (u8 *) &hdr);
-                                    }
-                                    if (var_r23 != 0U) {
-                                        FIELD(temp_r3_3, u32 *, 0x21C) = var_r23;
-                                    } else {
-                                        FIELD(temp_r3_3, u32 *, 0x21C) = (u32) FIELD(&lbl_804A2480, u32 *, 0x18);
-                                    }
-                                    FIELD(&lbl_804A2480, u32 *, 0x18) = (u32) (FIELD(&lbl_804A2480, u32 *, 0x18) + 0xFA00);
-                                    FIELD(temp_r3_3, s32 *, 0x230) = (s32) hdr.mSeq;
-                                    temp_r3_4 = FIELD(temp_r3_3, u32 *, 0x21C);
-                                    FIELD(temp_r3_3, u32 *, 0x324) = temp_r3_4;
-                                    FIELD(temp_r3_3, u32 *, 0x2F4) = temp_r3_4;
-                                    FIELD(temp_r3_3, u32 *, 0x210) = temp_r3_4;
-                                    FIELD(temp_r3_3, u32 *, 0x238) = temp_r3_4;
-                                    FIELD(temp_r3_3, u32 *, 0x20C) = temp_r3_4;
-                                    FIELD(temp_r3_3, u32 *, 0x208) = temp_r3_4;
-                                    temp_r3_5 = FIELD(temp_r3_3, s32 *, 0x230) + 1;
-                                    FIELD(temp_r3_3, s32 *, 0x228) = temp_r3_5;
-                                    FIELD(temp_r3_3, s32 *, 0x234) = temp_r3_5;
-                                    FIELD(temp_r3_3, u8 *, 0xB) = (u8) (FIELD(temp_r3_3, u8 *, 0xB) | 1);
-                                    FIELD(temp_r3_3, s16 *, 6) = 3;
-                                    FIELD(temp_r3_3, s16 *, 0x260) = 0x96;
-                                    temp_r0_6 = FIELD(temp_r3_3, s32 *, 0x540);
-                                    switch (temp_r0_6) { /* switch 2; irregular */
-                                    case 1:         /* switch 2 */
-                                        FIELD(temp_r3_3, s32 *, 0x23C) = (s32) FIELD(temp_r3_3, u16 *, 0x264);
-                                        break;
-                                    case 2:         /* switch 2 */
-                                        FIELD(temp_r3_3, s32 *, 0x23C) = (s32) (FIELD(temp_r3_3, u16 *, 0x264) * 2);
-                                        break;
-                                    case 3:         /* switch 2 */
-                                        temp_r4 = FIELD(temp_r3_3, u16 *, 0x264);
-                                        var_r3 = temp_r4 * 2;
-                                        if (var_r3 > 0x111C) {
-                                            var_r0 = var_r3;
-                                        } else {
-                                            var_r0 = 0x111C;
-                                        }
-                                        var_r4 = temp_r4 * 4;
-                                        if (var_r4 < var_r0) {
-
-                                        } else {
-                                            if (var_r3 > 0x111C) {
-
-                                            } else {
-                                                var_r3 = 0x111C;
-                                            }
-                                            var_r4 = var_r3;
-                                        }
-                                        FIELD(temp_r3_3, s32 *, 0x23C) = var_r4;
-                                        break;
-                                    default:        /* switch 2 */
-                                        FIELD(temp_r3_3, s32 *, 0x23C) = fn_8009A4AC(temp_r3_3);
-                                        break;
-                                    }
-                                    FIELD(temp_r3_3, s32 *, 0x2D0) = (s32) FIELD(var_r31, s32 *, 0x2CC);
-                                    FIELD(var_r31, s32 *, 0x2CC) = 0;
-                                    fn_8009EB78((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x2C8), (s16) ((temp_r3_3 - ((u8*)gTcbTable)) / 1372), temp_r3_3 + 0x27C, FIELD(temp_r3_3, u16 *, 0x268), FIELD(temp_r3_3, u16 *, 0x26A), (u32) ((temp_r3_3 - ((u8*)gTcbTable)) / 1372) >> 0x1FU);
-                                    var_r31 = temp_r3_3;
-block_114:
-                                    hdr.mSeq += 1;
-                                    temp_r3_6 = FIELD(var_r31, u32 *, 0x224);
-                                    if (var_r25 > temp_r3_6) {
-                                        var_r25 = (u16) temp_r3_6;
-                                        var_r26 &= 0xFFFFFFFE;
-                                    }
-                                    FIELD(var_r31, s32 *, 0x214) = (s32) (hdr.mSeq - 1);
-                                    FIELD(var_r31, u32 *, 0x22C) = hdr.mSeq;
-block_285:
-                                    if (((s16) var_r26 & 0x10) && ((temp_r5 = FIELD(var_r31, u32 *, 0x214), (((temp_r5 - hdr.mSeq) < 0) != 0)) || ((temp_r5 == hdr.mSeq) && ((temp_r5_2 = FIELD(var_r31, u32 *, 0x218), (((temp_r5_2 - (u32) hdr.mAck) < 0) != 0)) || ((temp_r5_2 == (u32) hdr.mAck) && ((u16) hdr.mWindow > (u32) FIELD(var_r31, u32 *, 0x220))))))) {
-                                        FIELD(var_r31, u32 *, 0x220) = (u32) (u16) hdr.mWindow;
-                                        FIELD(var_r31, u32 *, 0x214) = hdr.mSeq;
-                                        FIELD(var_r31, u32 *, 0x218) = (u32) hdr.mAck;
-                                        temp_r4_2 = FIELD(var_r31, u32 *, 0x220);
-                                        if (temp_r4_2 > (u32) FIELD(var_r31, u32 *, 0x250)) {
-                                            FIELD(var_r31, u32 *, 0x250) = temp_r4_2;
-                                        }
-                                        var_r14 = 1;
-                                    }
-                                    if (((s16) var_r26 & 0x20) && (hdr.mUrgent != 0) && !(FIELD(var_r31, u8 *, 0xB) & 8)) {
-                                        if ((u32) (hdr.mUrgent + fn_8009A49C(var_r31)) > 0x10000U) {
-                                            hdr.mUrgent = 0;
-                                            var_r26 &= 0xFFFFFFDF;
-                                        } else {
-                                            temp_r0_7 = hdr.mSeq + hdr.mUrgent;
-                                            if ((temp_r0_7 - FIELD(var_r31, u32 *, 0x22C)) > 0) {
-                                                FIELD(var_r31, u32 *, 0x22C) = temp_r0_7;
-                                            }
-                                        }
-                                    } else {
-                                        temp_r3_7 = FIELD(var_r31, u32 *, 0x228);
-                                        if (temp_r3_7 != (u32) FIELD(var_r31, u32 *, 0x22C)) {
-                                            FIELD(var_r31, u32 *, 0x22C) = temp_r3_7;
-                                        }
-                                    }
-                                    if (((var_r25 != 0) || (var_r26 & 1)) && !(FIELD(var_r31, u8 *, 0xB) & 8)) {
-                                        temp_r0_8 = FIELD(var_r31, u32 *, 0x228);
-                                        if ((hdr.mSeq == temp_r0_8) && (((s16) FIELD(var_r31, s16 *, 6) == 4) || (FIELD(var_r31, u8 *, 0xA) & 0xC))) {
-                                            var_r26_2 = sp2C & 1;
-                                            FIELD(var_r31, u32 *, 0x228) = (u32) (FIELD(var_r31, u32 *, 0x228) + var_r25);
-                                            if (!(FIELD(var_r31, u8 *, 0xA) & 4)) {
-                                                fn_8009A948(arg0, (u16) ((u16) temp_r0 + var_r20), var_r31);
-                                            }
-                                            if ((u32) FIELD(var_r31, u32 *, 0x53C) == 0U) {
-                                                if ((s16) FIELD(var_r31, s16 *, 0x538) == 0) {
-                                                    FIELD(var_r31, s16 *, 0x538) = (s16) (FIELD(&lbl_804A2480, s16 *, 0xA0) / 100);
-                                                }
-                                            } else {
-                                                FIELD(var_r31, u8 *, 0xB) = (u8) (FIELD(var_r31, u8 *, 0xB) | 1);
-                                            }
-                                        } else {
-                                            if ((hdr.mSeq - temp_r0_8) > 0) {
-                                                fn_8009B058(arg0, (u16) ((u16) temp_r0 + var_r20), var_r31, &hdr);
-                                            }
-                                            var_r26_2 = var_r26 & 0xFFFFFFFE;
-                                            FIELD(var_r31, u8 *, 0xB) = (u8) (FIELD(var_r31, u8 *, 0xB) | 1);
-                                        }
-                                    } else {
-                                        var_r26_2 = var_r26 & 0xFFFFFFFE;
-                                    }
-                                    if (var_r26_2 & 1) {
-                                        fn_8009F018((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x2D0), 3, 2);
-                                        if (!(FIELD(var_r31, u8 *, 0xB) & 8)) {
-                                            fn_8009A860(var_r31);
-                                            FIELD(var_r31, u8 *, 0xB) = (u8) (FIELD(var_r31, u8 *, 0xB) | 1);
-                                            FIELD(var_r31, u32 *, 0x228) = (u32) (FIELD(var_r31, u32 *, 0x228) + 1);
-                                        }
-                                        FIELD(var_r31, u8 *, 0xB) = (u8) (FIELD(var_r31, u8 *, 0xB) | 8);
-                                        temp_r0_9 = FIELD(var_r31, s16 *, 6);
-                                        switch (temp_r0_9) { /* switch 7; irregular */
-                                        default:    /* switch 7 */
-                                            FIELD(var_r31, s16 *, 6) = 5;
-                                            break;
-                                        case 6:     /* switch 7 */
-                                            FIELD(var_r31, s16 *, 6) = 7;
-                                            break;
-                                        case 9:     /* switch 7 */
-                                            FIELD(var_r31, s16 *, 6) = 0xA;
-                                            if (fn_8009A478(var_r31) == 0U) {
-                                                fn_8009A308(var_r31);
-                                            }
-                                            if (fn_8009A470(var_r31) == 0U) {
-                                                fn_8009A2B8(var_r31);
-                                            }
-                                            fn_80095918(var_r31);
-                                            FIELD(var_r31, s16 *, 0x262) = 0x78;
-                                            break;
-                                        case 10:    /* switch 7 */
-                                            FIELD(var_r31, s16 *, 0x262) = 0x78;
-                                            break;
-                                        }
-                                    }
-                                    if ((var_r14 != 0) || (FIELD(var_r31, u8 *, 0xB) & 1)) {
-                                        fn_80095930(var_r31);
-                                    }
-                                    return 0;
-                                }
-                            }
-                            goto block_355;
-                        }
-                        goto block_345;
-                    case 2:                         /* switch 1 */
-                        temp_r22_2 = (s16) var_r26 & 0x10;
-                        if (((temp_r22_2 != 0) && (((s32) hdr.mAck - FIELD(var_r31, s32 *, 0x21C)) <= 0)) || (((u32) hdr.mAck - FIELD(var_r31, u32 *, 0x238)) > 0)) {
-                            fn_8009F018((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x2D0), 3, 0xE);
-                            goto block_345;
-                        }
-                        if ((s16) var_r26 & 4) {
-                            fn_8009F018((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x2D0), 3, 0xA);
-                            if (temp_r22_2 != 0) {
-                                fn_8009541C(var_r31, 1);
-                            }
-                            goto block_355;
-                        }
-                        if ((s16) var_r26 & 2) {
-                            if (temp_r22_2 != 0) {
-                                FIELD(var_r31, u32 *, 0x208) = (u32) hdr.mAck;
-                                FIELD(var_r31, u32 *, 0x2F4) = (u32) hdr.mAck;
-                                temp_r0_10 = FIELD(var_r31, u32 *, 0x208);
-                                if ((FIELD(var_r31, u32 *, 0x20C) - temp_r0_10) < 0) {
-                                    FIELD(var_r31, u32 *, 0x20C) = temp_r0_10;
-                                }
-                            }
-                            FIELD(var_r31, s16 *, 0x25C) = 0;
-                            FIELD(var_r31, u32 *, 0x230) = hdr.mSeq;
-                            temp_r0_11 = FIELD(var_r31, u32 *, 0x230) + 1;
-                            FIELD(var_r31, u32 *, 0x228) = temp_r0_11;
-                            FIELD(var_r31, u32 *, 0x234) = temp_r0_11;
-                            FIELD(var_r31, u8 *, 0xB) = (u8) (FIELD(var_r31, u8 *, 0xB) | 1);
-                            if ((temp_r22_2 != 0) && ((FIELD(var_r31, u32 *, 0x208) - FIELD(var_r31, s32 *, 0x21C)) > 0)) {
-                                fn_8009F018((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x2D0), 3, 1);
-                                FIELD(var_r31, s16 *, 6) = 4;
-                                FIELD(var_r31, u16 *, 0x264) = fn_800966A8(var_r31);
-                                temp_r0_12 = FIELD(var_r31, s32 *, 0x540);
-                                switch (temp_r0_12) { /* switch 3; irregular */
-                                case 1:             /* switch 3 */
-                                    FIELD(var_r31, s32 *, 0x23C) = (s32) FIELD(var_r31, u16 *, 0x264);
-                                    break;
-                                case 2:             /* switch 3 */
-                                    FIELD(var_r31, s32 *, 0x23C) = (s32) (FIELD(var_r31, u16 *, 0x264) * 2);
-                                    break;
-                                case 3:             /* switch 3 */
-                                    temp_r4_3 = FIELD(var_r31, u16 *, 0x264);
-                                    var_r3_2 = temp_r4_3 * 2;
-                                    if (var_r3_2 > 0x111C) {
-                                        var_r0_2 = var_r3_2;
-                                    } else {
-                                        var_r0_2 = 0x111C;
-                                    }
-                                    var_r4_2 = temp_r4_3 * 4;
-                                    if (var_r4_2 < var_r0_2) {
-
-                                    } else {
-                                        if (var_r3_2 > 0x111C) {
-
-                                        } else {
-                                            var_r3_2 = 0x111C;
-                                        }
-                                        var_r4_2 = var_r3_2;
-                                    }
-                                    FIELD(var_r31, s32 *, 0x23C) = var_r4_2;
-                                    break;
-                                default:            /* switch 3 */
-                                    FIELD(var_r31, s32 *, 0x23C) = fn_8009A4AC(var_r31);
-                                    break;
-                                }
-                                temp_r3_8 = FIELD(var_r31, s16 *, 0x246);
-                                if (temp_r3_8 != 0) {
-                                    FIELD(var_r31, s16 *, 0x24C) = (s16) (temp_r3_8 * 8);
-                                    FIELD(var_r31, s16 *, 0x24E) = (s16) (FIELD(var_r31, s16 *, 0x246) * 2);
-                                    FIELD(var_r31, u16 *, 0x254) = (u16) (((s16) FIELD(var_r31, s16 *, 0x24C) >> 3) + FIELD(var_r31, s16 *, 0x24E));
-                                    temp_r0_13 = FIELD(var_r31, u16 *, 0x254);
-                                    if (temp_r0_13 < 2U) {
-                                        FIELD(var_r31, u16 *, 0x254) = 2U;
-                                    } else if (temp_r0_13 > 0x80U) {
-                                        FIELD(var_r31, u16 *, 0x254) = 0x80U;
-                                    }
-                                    FIELD(var_r31, s16 *, 0x246) = 0;
-                                }
-                            } else {
-                                FIELD(var_r31, s16 *, 6) = 3;
-                            }
-                            goto block_114;
-                        }
-                        goto block_355;
-                    default:                        /* switch 1 */
-                        var_r3_3 = FIELD(var_r31, u32 *, 0x228) - (s32) hdr.mSeq;
-                        if (var_r3_3 > 0) {
-                            if (var_r26 & 2) {
-                                hdr.mSeq = (s32) hdr.mSeq + 1;
-                                var_r26 &= 0xFFFFFFFD;
-                                if ((u16) hdr.mUrgent > 1U) {
-                                    hdr.mUrgent = (u16) hdr.mUrgent - 1;
-                                } else {
-                                    var_r26 &= 0xFFFFFFDF;
-                                }
-                                var_r3_3 -= 1;
-                            }
-                            if ((var_r3_3 > (s32) var_r25) || ((var_r3_3 == (s32) var_r25) && !(var_r26 & 1))) {
-                                if ((var_r26 & 1) && (var_r3_3 == (s32) (var_r25 + 1))) {
-                                    var_r3_3 = (s32) var_r25;
-                                    var_r26 &= 0xFFFFFFFE;
-                                    FIELD(var_r31, u8 *, 0xB) = (u8) (FIELD(var_r31, u8 *, 0xB) | 1);
-                                    goto block_129;
-                                }
-                                goto block_343;
-                            }
-block_129:
-                            var_r20 += var_r3_3;
-                            hdr.mSeq = (s32) hdr.mSeq + var_r3_3;
-                            var_r25 -= (u16) var_r3_3;
-                            if ((u16) hdr.mUrgent > (u16) var_r3_3) {
-                                hdr.mUrgent = (u16) hdr.mUrgent - (u16) var_r3_3;
-                            } else {
-                                hdr.mUrgent = 0;
-                                var_r26 &= 0xFFFFFFDF;
-                            }
-                            goto block_132;
-                        }
-block_132:
-                        temp_r5_3 = FIELD(var_r31, u32 *, 0x228);
-                        temp_r7 = FIELD(var_r31, u32 *, 0x224);
-                        temp_r0_14 = (hdr.mSeq + var_r25) - (temp_r5_3 + temp_r7);
-                        if (temp_r0_14 > 0) {
-                            if (temp_r0_14 >= (s32) var_r25) {
-                                if ((var_r26 & 2) && ((s16) FIELD(var_r31, s16 *, 6) == 0xA) && ((u32) FIELD(var_r31, u32 *, 0xD8) == 0U) && ((hdr.mSeq - temp_r5_3) > 0)) {
-                                    var_r23 = temp_r5_3 + 0x1F400;
-                                    fn_8009F018((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x2D0), 3, 4);
-                                    FIELD(var_r31, u8 *, 0xB) = (u8) (FIELD(var_r31, u8 *, 0xB) | 0x80);
-                                    fn_80096544(var_r31);
-                                    goto loop_9;
-                                }
-                                if ((temp_r7 == 0U) && (hdr.mSeq == temp_r5_3)) {
-                                    FIELD(var_r31, u8 *, 0xB) = (u8) (FIELD(var_r31, u8 *, 0xB) | 1);
-                                    goto block_142;
-                                }
-                                goto block_343;
-                            }
-block_142:
-                            var_r25 -= (u16) temp_r0_14;
-                            var_r26 &= ~9;
-                            goto block_143;
-                        }
-block_143:
-                        if ((s16) var_r26 & 4) {
-                            fn_8009F018((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x2D0), 3, 0xA);
-                            temp_r0_15 = FIELD(var_r31, s16 *, 6);
-                            switch (temp_r0_15) {   /* switch 4; irregular */
-                            default:                /* switch 4 */
-                            case 9:                 /* switch 4 */
-                                FIELD(var_r31, s16 *, 6) = 0;
-                                fn_8009F018((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x2D0), 3, 4);
-                                fn_8009E410((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x1FC), -5);
-                                fn_8009DFD8((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x200), -5);
-                                if (fn_80096544(var_r31) != 0U) {
-                                    FIELD(var_r31, s16 *, 6) = -1;
-                                }
-                                goto block_355;
-                            case 10:                /* switch 4 */
-                                fn_8009F018((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x2D0), 3, 4);
-                                FIELD(var_r31, u8 *, 0xB) = (u8) (FIELD(var_r31, u8 *, 0xB) | 0x80);
-                                fn_80096544(var_r31);
-                                goto block_355;
-                            }
-                        } else if (!((s16) var_r26 & 2)) {
-                            if ((s16) var_r26 & 0x10) {
-                                temp_r0_16 = FIELD(var_r31, s16 *, 6);
-                                if (temp_r0_16 != 3) {
-                                    if ((temp_r0_16 >= 3) && (temp_r0_16 < 0xB)) {
-                                        goto block_182;
-                                    }
-                                    goto block_285;
-                                }
-                                if (((FIELD(var_r31, u32 *, 0x208) - (s32) hdr.mAck) <= 0) && (((s32) hdr.mAck - FIELD(var_r31, u32 *, 0x238)) <= 0)) {
-                                    fn_8009F018((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x2D0), 3, 1);
-                                    FIELD(var_r31, s16 *, 6) = 4;
-                                    FIELD(var_r31, u16 *, 0x264) = fn_800966A8(var_r31);
-                                    temp_r0_17 = FIELD(var_r31, s32 *, 0x540);
-                                    switch (temp_r0_17) { /* switch 5; irregular */
-                                    case 1:         /* switch 5 */
-                                        FIELD(var_r31, s32 *, 0x23C) = (s32) FIELD(var_r31, u16 *, 0x264);
-                                        break;
-                                    case 2:         /* switch 5 */
-                                        FIELD(var_r31, s32 *, 0x23C) = (s32) (FIELD(var_r31, u16 *, 0x264) * 2);
-                                        break;
-                                    case 3:         /* switch 5 */
-                                        temp_r4_4 = FIELD(var_r31, u16 *, 0x264);
-                                        var_r3_4 = temp_r4_4 * 2;
-                                        if (var_r3_4 > 0x111C) {
-                                            var_r0_3 = var_r3_4;
-                                        } else {
-                                            var_r0_3 = 0x111C;
-                                        }
-                                        var_r4_3 = temp_r4_4 * 4;
-                                        if (var_r4_3 < var_r0_3) {
-
-                                        } else {
-                                            if (var_r3_4 > 0x111C) {
-
-                                            } else {
-                                                var_r3_4 = 0x111C;
-                                            }
-                                            var_r4_3 = var_r3_4;
-                                        }
-                                        FIELD(var_r31, s32 *, 0x23C) = var_r4_3;
-                                        break;
-                                    default:        /* switch 5 */
-                                        FIELD(var_r31, s32 *, 0x23C) = fn_8009A4AC(var_r31);
-                                        break;
-                                    }
-                                    FIELD(var_r31, s32 *, 0x23C) = (s32) (FIELD(var_r31, s32 *, 0x23C) - FIELD(var_r31, u16 *, 0x264));
-                                    FIELD(var_r31, s32 *, 0x214) = (s32) (hdr.mSeq - 1);
-block_182:
-                                    temp_r4_5 = FIELD(var_r31, u32 *, 0x208);
-                                    if ((((u32) hdr.mAck - temp_r4_5) <= 0) && (temp_r4_5 == (u32) FIELD(var_r31, u32 *, 0x2F4))) {
-                                        if ((var_r25 == 0) && ((u16) hdr.mWindow == (u32) FIELD(var_r31, u32 *, 0x220))) {
-                                            if (((s16) FIELD(var_r31, s16 *, 0x25C) == 0) || ((u32) hdr.mAck != temp_r4_5)) {
-                                                FIELD(var_r31, u8 *, 0xD) = 0U;
-                                                goto block_285;
-                                            }
-                                            temp_r0_18 = FIELD(var_r31, u8 *, 0xD) + 1;
-                                            FIELD(var_r31, u8 *, 0xD) = temp_r0_18;
-                                            if (temp_r0_18 == (u8) FIELD(&lbl_804A2480, s16 *, 0x1E)) {
-                                                var_r3_5 = FIELD(var_r31, u32 *, 0x220);
-                                                temp_r0_19 = FIELD(var_r31, s32 *, 0x23C);
-                                                temp_r23 = FIELD(var_r31, u32 *, 0x20C);
-                                                if (var_r3_5 < (u32) temp_r0_19) {
-
-                                                } else {
-                                                    var_r3_5 = (u32) temp_r0_19;
-                                                }
-                                                temp_r4_6 = var_r3_5 >> 1U;
-                                                var_r22_2 = temp_r4_6 / (u16) FIELD(var_r31, u16 *, 0x264);
-                                                if (fn_80098304(var_r31) == 0) {
-                                                    FIELD(var_r31, u32 *, 0x2F4) = (u32) FIELD(var_r31, u32 *, 0x20C);
-                                                    FIELD(var_r31, u8 *, 0xD) = (u8) (FIELD(var_r31, u8 *, 0xD) - 1);
-                                                    goto block_202;
-                                                }
-                                                if (var_r22_2 < 2U) {
-                                                    var_r22_2 = 2;
-                                                }
-                                                temp_r4_7 = var_r22_2 * FIELD(var_r31, u16 *, 0x264);
-                                                FIELD(var_r31, u32 *, 0x240) = temp_r4_7;
-                                                FIELD(var_r31, s16 *, 0x25C) = 0;
-                                                FIELD(var_r31, s16 *, 0x246) = 0;
-                                                FIELD(var_r31, u32 *, 0x20C) = (u32) hdr.mAck;
-                                                FIELD(var_r31, s32 *, 0x23C) = (s32) FIELD(var_r31, u16 *, 0x264);
-                                                fn_80095930(var_r31);
-                                                FIELD(var_r31, s32 *, 0x23C) = (s32) (FIELD(var_r31, u32 *, 0x240) + (FIELD(var_r31, u16 *, 0x264) * FIELD(var_r31, u8 *, 0xD)));
-                                                if ((temp_r23 - FIELD(var_r31, u32 *, 0x20C)) > 0) {
-                                                    FIELD(var_r31, u32 *, 0x20C) = temp_r23;
-                                                }
-                                                goto block_355;
-                                            }
-                                            if ((u8) FIELD(var_r31, u8 *, 0xD) > (u8) FIELD(&lbl_804A2480, s16 *, 0x1E)) {
-                                                temp_r4_8 = FIELD(var_r31, s32 *, 0x23C);
-                                                FIELD(var_r31, s32 *, 0x23C) = (s32) (temp_r4_8 + FIELD(var_r31, u16 *, 0x264));
-                                                fn_80095930(var_r31);
-                                                goto block_355;
-                                            }
-                                            goto block_285;
-                                        }
-                                        FIELD(var_r31, u8 *, 0xD) = 0U;
-                                        goto block_285;
-                                    }
-block_202:
-                                    temp_r0_20 = FIELD(var_r31, u32 *, 0x2F4);
-                                    temp_r4_9 = FIELD(var_r31, u32 *, 0x208);
-                                    if (((temp_r4_9 - temp_r0_20) < 0) && (((u32) hdr.mAck - temp_r0_20) < 0)) {
-                                        if ((var_r25 == 0) && ((u16) hdr.mWindow <= (u32) FIELD(var_r31, u32 *, 0x220))) {
-                                            if ((u32) hdr.mAck != temp_r4_9) {
-                                                temp_r22_3 = (u32) hdr.mAck - temp_r4_9;
-                                                fn_8009B73C(temp_r22_3, var_r31);
-                                                FIELD(var_r31, u32 *, 0x220) = (u32) (FIELD(var_r31, u32 *, 0x220) - temp_r22_3);
-                                                if ((u16) hdr.mWindow > (u32) FIELD(var_r31, u32 *, 0x220)) {
-                                                    FIELD(var_r31, u32 *, 0x220) = (u32) (u16) hdr.mWindow;
-                                                }
-                                                FIELD(var_r31, u32 *, 0x208) = (u32) hdr.mAck;
-                                            }
-                                            temp_r0_21 = FIELD(var_r31, u8 *, 0xD) + 1;
-                                            FIELD(var_r31, u8 *, 0xD) = temp_r0_21;
-                                            if (temp_r0_21 == (u8) FIELD(&lbl_804A2480, s16 *, 0x1E)) {
-                                                var_r0_4 = FIELD(var_r31, u32 *, 0x220);
-                                                temp_r3_9 = FIELD(var_r31, s32 *, 0x23C);
-                                                if (var_r0_4 < (u32) temp_r3_9) {
-
-                                                } else {
-                                                    var_r0_4 = (u32) temp_r3_9;
-                                                }
-                                                temp_r6_2 = FIELD(var_r31, u16 *, 0x264);
-                                                var_r0_5 = (u32) (var_r0_4 >> 1U) / temp_r6_2;
-                                                FIELD(var_r31, s32 *, 0x2F0) = (s32) (((FIELD(var_r31, u32 *, 0x20C) - FIELD(var_r31, u32 *, 0x208)) - (temp_r6_2 * FIELD(var_r31, u8 *, 0xD))) - temp_r6_2);
-                                                if ((s32) FIELD(var_r31, s32 *, 0x2F0) < 0) {
-                                                    FIELD(var_r31, s32 *, 0x2F0) = 0;
-                                                }
-                                                if (var_r0_5 < 2U) {
-                                                    var_r0_5 = 2;
-                                                }
-                                                temp_r5_4 = FIELD(var_r31, u16 *, 0x264);
-                                                FIELD(var_r31, u32 *, 0x240) = (u32) (var_r0_5 * temp_r5_4);
-                                                FIELD(var_r31, s16 *, 0x25C) = 0;
-                                                FIELD(var_r31, s16 *, 0x246) = 0;
-                                                temp_r4_10 = FIELD(var_r31, s32 *, 0x2F0);
-                                                FIELD(var_r31, s32 *, 0x23C) = (s32) (temp_r4_10 + FIELD(var_r31, u16 *, 0x264));
-                                                fn_80095930(var_r31);
-                                                FIELD(var_r31, s32 *, 0x23C) = (s32) FIELD(var_r31, u32 *, 0x240);
-                                                goto block_355;
-                                            }
-                                            if ((u8) FIELD(var_r31, u8 *, 0xD) > (u8) FIELD(&lbl_804A2480, s16 *, 0x1E)) {
-                                                temp_r4_11 = FIELD(var_r31, u16 *, 0x264);
-                                                FIELD(var_r31, s32 *, 0x2F0) = (s32) (FIELD(var_r31, s32 *, 0x2F0) - temp_r4_11);
-                                                fn_80095930(var_r31);
-                                                goto block_355;
-                                            }
-                                            goto block_285;
-                                        }
-                                        if ((u16) hdr.mWindow > (u32) FIELD(var_r31, u32 *, 0x220)) {
-                                            FIELD(var_r31, u32 *, 0x220) = (u32) (u16) hdr.mWindow;
-                                        } else {
-                                            FIELD(var_r31, u8 *, 0xD) = 0U;
-                                        }
-                                        goto block_285;
-                                    }
-                                    fn_80098320(var_r31);
-                                    FIELD(var_r31, s32 *, 0x2F0) = 0;
-                                    FIELD(var_r31, u32 *, 0x2F4) = (u32) hdr.mAck;
-                                    if ((s32) FIELD(var_r31, u8 *, 0xD) > (s16) FIELD(&lbl_804A2480, s16 *, 0x1E)) {
-                                        temp_r3_10 = FIELD(var_r31, u32 *, 0x240);
-                                        if ((u32) FIELD(var_r31, s32 *, 0x23C) > temp_r3_10) {
-                                            FIELD(var_r31, s32 *, 0x23C) = (s32) temp_r3_10;
-                                        }
-                                    }
-                                    FIELD(var_r31, u8 *, 0xD) = 0U;
-                                    if (((s32) hdr.mAck - FIELD(var_r31, u32 *, 0x238)) <= 0) {
-                                        temp_r3_11 = FIELD(var_r31, s16 *, 0x246);
-                                        temp_r22_4 = (s32) hdr.mAck - FIELD(var_r31, u32 *, 0x208);
-                                        if ((temp_r3_11 != 0) && (((s32) hdr.mAck - FIELD(var_r31, s32 *, 0x248)) > 0)) {
-                                            temp_r4_12 = FIELD(var_r31, s16 *, 0x24C);
-                                            if (temp_r4_12 != 0) {
-                                                var_r0_6 = (temp_r3_11 - 1) - (temp_r4_12 >> 3);
-                                                temp_r4_13 = temp_r4_12 + var_r0_6;
-                                                FIELD(var_r31, s16 *, 0x24C) = temp_r4_13;
-                                                if (temp_r4_13 <= 0) {
-                                                    FIELD(var_r31, s16 *, 0x24C) = 1;
-                                                }
-                                                if (var_r0_6 < 0) {
-                                                    var_r0_6 = -var_r0_6;
-                                                }
-                                                temp_r4_14 = FIELD(var_r31, s16 *, 0x24E);
-                                                temp_r3_12 = temp_r4_14 + (var_r0_6 - (temp_r4_14 >> 2));
-                                                FIELD(var_r31, s16 *, 0x24E) = temp_r3_12;
-                                                if (temp_r3_12 <= 0) {
-                                                    FIELD(var_r31, s16 *, 0x24E) = 1;
-                                                }
-                                            } else {
-                                                FIELD(var_r31, s16 *, 0x24C) = (s16) (temp_r3_11 * 8);
-                                                FIELD(var_r31, s16 *, 0x24E) = (s16) (FIELD(var_r31, s16 *, 0x246) * 2);
-                                            }
-                                            FIELD(var_r31, s16 *, 0x246) = 0;
-                                        }
-                                        if ((temp_r22_4 > 0) && ((u32) FIELD(var_r31, u32 *, 0x258) != 0U)) {
-                                            FIELD(var_r31, u32 *, 0x258) = 0U;
-                                            FIELD(var_r31, u16 *, 0x254) = (u16) (((s16) FIELD(var_r31, s16 *, 0x24C) >> 3) + FIELD(var_r31, s16 *, 0x24E));
-                                            temp_r0_22 = FIELD(var_r31, u16 *, 0x254);
-                                            if (temp_r0_22 < 2U) {
-                                                FIELD(var_r31, u16 *, 0x254) = 2U;
-                                            } else if (temp_r0_22 > 0x80U) {
-                                                FIELD(var_r31, u16 *, 0x254) = 0x80U;
-                                            }
-                                        }
-                                        if ((u32) hdr.mAck == (u32) FIELD(var_r31, u32 *, 0x238)) {
-                                            if ((s16) FIELD(var_r31, s16 *, 0x25C) != 0) {
-                                                FIELD(var_r31, s16 *, 0x25C) = 0;
-                                                FIELD(var_r31, u32 *, 0x258) = 0U;
-                                            }
-                                            var_r14 = 1;
-                                        } else if ((s16) FIELD(var_r31, s16 *, 0x25E) == 0) {
-                                            FIELD(var_r31, s16 *, 0x25C) = (s16) FIELD(var_r31, u16 *, 0x254);
-                                        }
-                                        if (temp_r22_4 != 0) {
-                                            temp_r0_23 = FIELD(var_r31, s32 *, 0x23C);
-                                            var_r4_4 = FIELD(var_r31, u16 *, 0x264);
-                                            if ((u32) temp_r0_23 > (u32) FIELD(var_r31, u32 *, 0x240)) {
-                                                var_r3_6 = (u32) (var_r4_4 * var_r4_4) / (u32) temp_r0_23;
-                                                if (var_r3_6 > 1U) {
-
-                                                } else {
-                                                    var_r3_6 = 1;
-                                                }
-                                                var_r4_4 = (u16) var_r3_6;
-                                            }
-                                            var_r0_7 = temp_r0_23 + var_r4_4;
-                                            if (var_r0_7 < 0xFFFF) {
-
-                                            } else {
-                                                var_r0_7 = 0xFFFF;
-                                            }
-                                            FIELD(var_r31, s32 *, 0x23C) = (s32) (u16) var_r0_7;
-                                            var_r23_2 = fn_8009A478(var_r31);
-                                            if (temp_r22_4 > var_r23_2) {
-                                                var_r22_3 = 1;
-                                            } else {
-                                                var_r23_2 = temp_r22_4;
-                                                var_r22_3 = 0;
-                                            }
-                                            fn_8009B73C((u16) var_r23_2, var_r31);
-                                            FIELD(var_r31, u32 *, 0x220) = (u32) (FIELD(var_r31, u32 *, 0x220) - (u16) var_r23_2);
-                                            FIELD(var_r31, u32 *, 0x208) = (u32) hdr.mAck;
-                                            temp_r0_24 = FIELD(var_r31, u32 *, 0x208);
-                                            if ((FIELD(var_r31, u32 *, 0x20C) - temp_r0_24) < 0) {
-                                                FIELD(var_r31, u32 *, 0x20C) = temp_r0_24;
-                                            }
-                                            temp_r0_25 = FIELD(var_r31, s16 *, 6);
-                                            switch (temp_r0_25) { /* switch 6; irregular */
-                                            case 6: /* switch 6 */
-                                                if (var_r22_3 != 0) {
-                                                    if (FIELD(var_r31, u8 *, 0xA) & 4) {
-                                                        FIELD(var_r31, s16 *, 0x262) = (s16) FIELD(&lbl_804A2480, s16 *, 0x24);
-                                                    }
-                                                    FIELD(var_r31, s16 *, 6) = 9;
-                                                }
-                                                goto block_285;
-                                            case 7: /* switch 6 */
-                                                if (var_r22_3 != 0) {
-                                                    FIELD(var_r31, s16 *, 6) = 0xA;
-                                                    if (fn_8009A478(var_r31) == 0U) {
-                                                        fn_8009A308(var_r31);
-                                                    }
-                                                    if (fn_8009A470(var_r31) == 0U) {
-                                                        fn_8009A2B8(var_r31);
-                                                    }
-                                                    fn_80095918(var_r31);
-                                                    FIELD(var_r31, s16 *, 0x262) = 0x78;
-                                                }
-                                                goto block_285;
-                                            case 8: /* switch 6 */
-                                                if (var_r22_3 != 0) {
-                                                    fn_8009F018((s16) ((var_r31 - ((u8*)gTcbTable)) / 1372), FIELD(var_r31, s32 *, 0x2D0), 3, 4);
-                                                    fn_80096544(var_r31);
-                                                    goto block_355;
-                                                }
-                                                goto block_285;
-                                            case 10: /* switch 6 */
-                                                FIELD(var_r31, s16 *, 0x262) = 0x78;
-                                                goto block_343;
-                                            }
-                                        } else {
-                                            goto block_285;
-                                        }
-                                    } else {
-                                        goto block_343;
-                                    }
-                                } else {
-                                    goto block_345;
-                                }
-                            } else {
-                                goto block_355;
-                            }
-                        } else {
-block_343:
-                            if (!(var_r26 & 4)) {
-                                FIELD(var_r31, u8 *, 0xB) = (u8) (FIELD(var_r31, u8 *, 0xB) | 1);
-                                fn_80095930(var_r31);
-                                return 0;
-                            }
-                            goto block_355;
-                        }
-                        break;
+                    t->mSsthresh = win * t->mMss;
+                    t->mRexmt = 0;
+                    t->mRtt = 0;
+                    t->mSndNxt = hdr.mAck;
+                    t->mCwnd = t->mMss;
+                    fn_80095930((u8 *)t);
+                    t->mCwnd = t->mSsthresh + t->mMss * t->mDupAcks;
+                    if ((s32)(onxt - t->mSndNxt) > 0) {
+                        t->mSndNxt = onxt;
                     }
-                } else {
-                    goto block_355;
+                    goto drop;
+                } else if (t->mDupAcks > (u8)TIG->mRexmtThresh) {
+                    t->mCwnd += t->mMss;
+                    fn_80095930((u8 *)t);
+                    goto drop;
                 }
             } else {
-block_345:
-                if (!((s16) var_r26 & 4) && (fn_80088CF8(arg2, 0) != 1)) {
-                    if ((s16) var_r26 & 0x10) {
-                        if (fn_80096358(arg1, arg2, (u16) hdr.mDstPort, (u16) hdr.mSrcPort, (s32) hdr.mAck, 0, 4) < 0) {
-                            return -1;
-                        }
-                        goto block_354;
+                t->mDupAcks = 0;
+            }
+            break;
+        }
+    newack:
+        if ((s32)(t->mSndUna - t->m2F4) < 0 && (s32)(hdr.mAck - t->m2F4) < 0) {
+            if (tlen == 0 && hdr.mWindow <= t->mSndWnd) {
+                if (hdr.mAck != t->mSndUna) {
+                    acked = hdr.mAck - t->mSndUna;
+                    fn_8009B73C(acked, t);
+                    t->mSndWnd -= acked;
+                    if (hdr.mWindow > t->mSndWnd) {
+                        t->mSndWnd = hdr.mWindow;
                     }
-                    if ((s16) var_r26 & 2) {
-                        var_r25 += 1;
-                    }
-                    if (fn_80096358(arg1, arg2, (u16) hdr.mDstPort, (u16) hdr.mSrcPort, 0, var_r25 + hdr.mSeq, 0x14) < 0) {
-                        return -1;
-                    }
-block_354:
-                    return 0;
+                    t->mSndUna = hdr.mAck;
                 }
-                goto block_355;
+                if (++t->mDupAcks == (u8)TIG->mRexmtThresh) {
+                    win = MIN(t->mSndWnd, t->mCwnd) / 2 / t->mMss;
+                    t->m2F0 = t->mSndNxt - t->mSndUna - t->mMss * t->mDupAcks - t->mMss;
+                    if (t->m2F0 < 0) {
+                        t->m2F0 = 0;
+                    }
+                    if (win < 2) {
+                        win = 2;
+                    }
+                    t->mSsthresh = win * t->mMss;
+                    t->mRexmt = 0;
+                    t->mRtt = 0;
+                    t->mCwnd = t->m2F0 + t->mMss;
+                    fn_80095930((u8 *)t);
+                    t->mCwnd = t->mSsthresh;
+                    goto drop;
+                } else if (t->mDupAcks > (u8)TIG->mRexmtThresh) {
+                    t->m2F0 -= t->mMss;
+                    fn_80095930((u8 *)t);
+                    goto drop;
+                }
+            } else if (hdr.mWindow > t->mSndWnd) {
+                t->mSndWnd = hdr.mWindow;
+            } else {
+                t->mDupAcks = 0;
+            }
+            break;
+        }
+        fn_80098320((u8 *)t);
+        t->m2F0 = 0;
+        t->m2F4 = hdr.mAck;
+        if (t->mDupAcks > TIG->mRexmtThresh && t->mCwnd > t->mSsthresh) {
+            t->mCwnd = t->mSsthresh;
+        }
+        t->mDupAcks = 0;
+        if ((s32)(hdr.mAck - t->mSndMax) > 0) {
+            goto dropafterack;
+        }
+        acked = hdr.mAck - t->mSndUna;
+        if (t->mRtt && (s32)(hdr.mAck - t->mRtSeq) > 0) {
+            if (t->mSrtt != 0) {
+                s16 delta = t->mRtt - 1 - (t->mSrtt >> 3);
+                if ((t->mSrtt += delta) <= 0) {
+                    t->mSrtt = 1;
+                }
+                if (delta < 0) {
+                    delta = -delta;
+                }
+                delta -= t->mRttVar >> 2;
+                if ((t->mRttVar += delta) <= 0) {
+                    t->mRttVar = 1;
+                }
+            } else {
+                t->mSrtt = t->mRtt << 3;
+                t->mRttVar = t->mRtt << 1;
+            }
+            t->mRtt = 0;
+        }
+        if (acked > 0 && t->mRxtShift) {
+            t->mRxtShift = 0;
+            t->mRxtCur = (t->mSrtt >> 3) + t->mRttVar;
+            if (t->mRxtCur < 2) {
+                t->mRxtCur = 2;
+            } else if (t->mRxtCur > 0x80) {
+                t->mRxtCur = 0x80;
+            }
+        }
+        if (hdr.mAck == t->mSndMax) {
+            if (t->mRexmt) {
+                t->mRexmt = 0;
+                t->mRxtShift = 0;
+            }
+            needoutput = 1;
+        } else if (t->mPersist == 0) {
+            t->mRexmt = t->mRxtCur;
+        }
+        if (acked == 0) {
+            break;
+        }
+        {
+            u32 cw = t->mCwnd;
+            u16 incr = t->mMss;
+            if (cw > t->mSsthresh) {
+                incr = MAX(incr * incr / cw, 1);
+            }
+            cw = MIN((s32)(cw + incr), 0xFFFF);
+            t->mCwnd = (u16)cw;
+        }
+        n = fn_8009A478((u8 *)t);
+        if (acked > (s32)n) {
+            acked = 1;
+        } else {
+            n = acked;
+            acked = 0;
+        }
+        fn_8009B73C(n, t);
+        t->mSndWnd -= (u16)n;
+        t->mSndUna = hdr.mAck;
+        if ((s32)(t->mSndNxt - t->mSndUna) < 0) {
+            t->mSndNxt = t->mSndUna;
+        }
+        switch (t->mState) {
+        case 6:
+            if (acked) {
+                if (t->mOpts & 4) {
+                    t->m2Msl = TIG->m2Msl;
+                }
+                t->mState = 9;
+            }
+            break;
+        case 7:
+            if (acked) {
+                TcpTimeWait(t);
+            }
+            break;
+        case 8:
+            if (acked) {
+                TNOTIFY(t, 4);
+                fn_80096544((u8 *)t);
+                goto drop;
+            }
+            break;
+        case 10:
+            t->m2Msl = 0x78;
+            goto dropafterack;
+        }
+        break;
+    }
+    goto step6;
+
+step6:
+    if ((tiflags & 0x10) &&
+        ((s32)(t->mSndWl1 - hdr.mSeq) < 0 ||
+         (t->mSndWl1 == hdr.mSeq && ((s32)(t->mSndWl2 - hdr.mAck) < 0 || (t->mSndWl2 == hdr.mAck && hdr.mWindow > t->mSndWnd))))) {
+        t->mSndWnd = hdr.mWindow;
+        t->mSndWl1 = hdr.mSeq;
+        t->mSndWl2 = hdr.mAck;
+        if (t->mSndWnd > t->mMaxSndWnd) {
+            t->mMaxSndWnd = t->mSndWnd;
+        }
+        needoutput = 1;
+    }
+    if ((tiflags & 0x20) && hdr.mUrgent != 0 && !(t->mTFlags & 8)) {
+        if ((u32)(hdr.mUrgent + fn_8009A49C((u8 *)t)) > 0x10000) {
+            hdr.mUrgent = 0;
+            tiflags &= ~0x20;
+        } else if ((s32)(hdr.mSeq + hdr.mUrgent - t->mRcvUp) > 0) {
+            t->mRcvUp = hdr.mSeq + hdr.mUrgent;
+        }
+    } else if (t->mRcvNxt != t->mRcvUp) {
+        t->mRcvUp = t->mRcvNxt;
+    }
+    if ((tlen != 0 || (tiflags & 1)) && !(t->mTFlags & 8)) {
+        if (hdr.mSeq == t->mRcvNxt && (t->mState == 4 || (t->mOpts & 0xC))) {
+            tiflags = oflags & 1;
+            t->mRcvNxt += tlen;
+            if (!(t->mOpts & 4)) {
+                fn_8009A948(m, (u16)(off + drop), t);
+            }
+            if (t->m53C == 0) {
+                if (t->m538 == 0) {
+                    t->m538 = TIG->mA0 / 100;
+                }
+            } else {
+                t->mTFlags |= 1;
             }
         } else {
-            goto block_355;
+            if ((s32)(hdr.mSeq - t->mRcvNxt) > 0) {
+                fn_8009B058(m, (u16)(off + drop), t, th);
+            }
+            tiflags &= ~1;
+            t->mTFlags |= 1;
         }
     } else {
-block_355:
-        return 0;
+        tiflags &= ~1;
     }
+    if (tiflags & 1) {
+        TNOTIFY(t, 2);
+        if (!(t->mTFlags & 8)) {
+            fn_8009A860(t);
+            t->mTFlags |= 1;
+            t->mRcvNxt++;
+        }
+        t->mTFlags |= 8;
+        switch (t->mState) {
+        case 3:
+        case 4:
+            t->mState = 5;
+            break;
+        case 6:
+            t->mState = 7;
+            break;
+        case 9:
+            TcpTimeWait(t);
+            break;
+        case 10:
+            t->m2Msl = 0x78;
+            break;
+        }
+    }
+    if (needoutput || (t->mTFlags & 1)) {
+        fn_80095930((u8 *)t);
+    }
+    return 0;
+
+dropafterack:
+    if (tiflags & 4) {
+        goto drop;
+    }
+    t->mTFlags |= 1;
+    fn_80095930((u8 *)t);
+    return 0;
+
+dropwithreset:
+    if (tiflags & 4) {
+        goto drop;
+    }
+    if (fn_80088CF8(dst, 0) == 1) {
+        goto drop;
+    }
+    if (tiflags & 0x10) {
+        if (fn_80096358(src, dst, hdr.mDstPort, hdr.mSrcPort, hdr.mAck, 0, 4) < 0) {
+            return -1;
+        }
+    } else {
+        if (tiflags & 2) {
+            tlen++;
+        }
+        if (fn_80096358(src, dst, hdr.mDstPort, hdr.mSrcPort, 0, hdr.mSeq + tlen, 0x14) < 0) {
+            return -1;
+        }
+    }
+    return 0;
+
+drop:
+    return 0;
 }
 
 s32 fn_80098064(u8 *arg0, u8 *arg1, s16 arg2, u8 *arg3) {
@@ -3041,7 +2919,7 @@ loop_7:
     }
 }
 
-s32 fn_80098304(u8 *arg0) {
+s16 fn_80098304(u8 *arg0) {
     if ((s16) FIELD(arg0, s16 *, 0x320) == -1) {
         return 1;
     }

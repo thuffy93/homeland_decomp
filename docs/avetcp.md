@@ -333,3 +333,53 @@ Patterns:
 - **Duplicated blocks with their own stack slots** (fn_80090C08's drop-and-report, twice) are a `static inline` helper: each inlined copy gets its own locals.
 
 Left, by missing bytes: fn_80096910 (TCP input, 6 KB, 50.6%; ~1660 lines of asm, needs a section-by-section rewrite of its own), fn_8007CA9C (2.8 KB, 64%), fn_8008B4A8 (IPv6 extension headers, 1.5 KB, 44%), fn_800762BC (73%), fn_8007F22C (73%), fn_80078758 (83%), fn_8009A948 (62%), fn_80098520 (72%), fn_8008100C (61%), fn_80080034 (56%), fn_8008C21C (48%), fn_80091890 (70%).
+
+## Polish pass 6 (hand rewrites of the three biggest gaps)
+
+| Function | What it is | Before | After |
+|---|---|---|---|
+| fn_80096910 (unk_80093978) | TCP input (BSD tcp_input), 6 KB | 50.6% | 98.1% (frame 0x78 as the original) |
+| fn_8007CA9C (unk_8007B768) | MD5Transform (RFC 1321) | 63.9% | 99.4% (size exact; only the Decode loop's registers differ) |
+| fn_8008B4A8 (unk_8008B3BC) | IPv6 input: extension headers, reassembly, dispatch | 44.0% | 91.4% |
+
+Units: unk_80093978 73.4 -> 83.7%, unk_8007B768 78.7 -> 91.4%, unk_8008B3BC 76.1 -> 79.4%.
+
+Patterns:
+- **Write recognised code from its reference.** tcp_input follows BSD's
+  structure (findpcb loop, LISTEN/SYN_SENT cases, trimthenstep6, the trim,
+  RST/ACK processing, step6, dodata, FIN, dropafterack/dropwithreset);
+  fn_8007CA5C/fn_8007CA9C are MD5Init/MD5Transform written with the RFC's
+  F/G/H/I and FF..II macros and its Decode loop inline. Writing the whole
+  function this way took both from ~50-60% to 94-99% in one step.
+- **A pointer to a stack struct kept in a register** (`TcpHdr *th = &hdr;`,
+  used for the pointer arguments and the seq/ack byte-swap copies) is what
+  makes the original hold `&hdr` in a saved register: 95.8 -> 97.5%.
+- **Labels inside a switch place the code there:** tcp_input's
+  `trimthenstep6:` block sits at the end of the SYN_SENT case, ending in
+  `goto step6`; moving it there took 93.8 -> 95.8%.
+- **`x = MIN(x + y, c)` then store** (the clamp assigned back to its
+  variable) gives the original's `bge; b; mr` shape; the ternary inside the
+  store expression doesn't.
+- **Return types the caller tests as `s16` should be `s16` in the
+  prototype and the definition** (fn_80098304, fn_80096358, fn_8008BA90,
+  fn_8008BE08, fn_8008FEA0, fn_8008FEBC, fn_80090004): a `(s16)` cast on an
+  `s32` return adds a second `extsh`. Check the callee's own score after the
+  change: fn_8008EB7C dropped 100 -> 87.5% with an `s16` return and was put
+  back.
+- **u16 parameters:** fn_80096358's port arguments are loaded `lhz` and
+  passed raw by both callers, so its parameters are `u16`; this also raised
+  its other caller fn_80095628.
+- **Checksum returns u16:** fn_80088AB4 is the checksum; declared `u16` its
+  test becomes the original's `clrlwi.`.
+- **A switch over a sparse set compiles to a jump table only with enough
+  explicit cases:** listing the delivered protocols (6, 0x11, 0x3A) next to
+  `default` in fn_8008B4A8's extension-header switch gave the table.
+- **A shared exit block placed where the original has it:** in fn_8008B4A8,
+  `done:` inside `if (delivered == 1) { ... }` right after the raw-socket
+  loop (87.7 -> 91.4%).
+- **Not solved:** which of tcp_input's low-use locals is spilled (the
+  original spills the saved flags to sp2C and keeps needoutput in r14; ours
+  the reverse; declaration order, `register`, `volatile` and a stack struct
+  didn't move it); fn_8008FBCC's argument (the original calls it without a
+  prototype, so the int goes in raw; a cast makes an indirect call);
+  fn_80093B3C's ninth argument on the stack with r9/r10 untouched.
