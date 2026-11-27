@@ -1177,7 +1177,7 @@ void mpsClientCipherManager::CountHeap(const MpsCipherConfig* config) {
     mpsCipherManager::Reserve(config->mSessionKeyLength, config->mClientKeyLength, config->mBlockLength);
     const u16* ids = config->mPlainIds;
     if (ids) {
-        int count = config->mPlainIdCount;
+        u16 count = config->mPlainIdCount;
         if (count) {
             u16 max = 0;
             u16 min = 0xFFFF;
