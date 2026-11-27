@@ -1341,13 +1341,7 @@ inline SMonster* AsMonster(SCreature* c) {
     return (c->mType & 0x20) ? (SMonster*)c : 0;
 }
 
-// A fellow (SFellow.cpp). Placeholder.
-class SFellow {
-public:
-    void ReturnHome(); // fn_2_C4A68: back to the home zone (placeholder)
-    /* 0x000 */ u8 unk0[0x500];
-    /* 0x500 */ u32 mOwner; // placeholder
-};
+class SFellow;
 SFellow* FellowOf(SCreature* creature); // fn_2_C4B88 (SFellow.cpp; placeholder)
 
 // A host player (SPlayer.cpp; 0x5B8 bytes). The layout comes from its
@@ -1397,6 +1391,27 @@ public:
     /* 0x5AC */ u8 mTurnFlag; // placeholder
     /* 0x5AD */ u8 unk5AD[0x5B4 - 0x5AD];
     /* 0x5B4 */ u8 m5B4[4]; // (HostBD28; returned by a virtual; placeholder)
+};
+
+// A fellow (SFellow.cpp; alone only; type 0x8014): an NPC who travels
+// with the player (SPlayer::mLeader is the player it follows, 0 when it
+// is free). Placeholder names.
+class SFellow : public SPlayer {
+public:
+    SFellow(int name);
+    virtual ~SFellow();
+    virtual void V90(int noWarp);
+    virtual void V94();
+    virtual void V98();
+    virtual u8 VAC(int* reason);
+    virtual void OnHpZero();
+    virtual void OnDying();
+    virtual void UpdateMove();
+    virtual void V10C();
+    virtual void V164(class List10C* list);
+    virtual void V174(class mpsStream* stream);
+    virtual void V178(class mpsStream* stream);
+    void ReturnHome(); // fn_2_C4A68: back to the home zone (placeholder)
 };
 
 // A sub player (SSubPlayer.cpp; type 0x8012): an NPC companion who joins

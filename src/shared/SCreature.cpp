@@ -1367,7 +1367,7 @@ u8 SCreature::IsFriendOf(SCreature* other) {
     if (mType & 0x10) {
         SFellow* fellow = FellowOf(other);
         if (fellow) {
-            return fellow->mOwner != 0;
+            return fellow->mLeader != 0;
         }
         return (other->mType & 0x10) != 0;
     }

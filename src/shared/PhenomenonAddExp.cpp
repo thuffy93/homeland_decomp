@@ -13,7 +13,7 @@ void PhenomenonAddExp::Apply(PhenomenonResult* out) {
             exp *= 1.15f;
         }
         SFellow* fellow = FellowOf(mTarget);
-        if (fellow && !fellow->mOwner) {
+        if (fellow && !fellow->mLeader) {
             exp = 0;
         } else if (mTarget->mHp > 0) {
             mTarget->AddExp(exp);

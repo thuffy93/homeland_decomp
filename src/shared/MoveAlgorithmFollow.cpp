@@ -187,10 +187,10 @@ void MoveAlgorithmFollow::Enter() {
     }
     SFellow* fellow = (mOwner->mType & 0x10) ? (SFellow*)mOwner : 0;
     if (fellow) {
-        if (!fellow->mOwner) {
+        if (!fellow->mLeader) {
             HANG();
         }
-        if (fellow->mOwner != (u32)leader) {
+        if (fellow->mLeader != leader) {
             HANG();
         }
         mIsFellow = 1;
