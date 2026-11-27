@@ -42,7 +42,7 @@ u32 fn_800748E0();
 s32 fn_80074940();
 s16 fn_800A40AC();
 s16 fn_800A40E0();
-s32 fn_800A4114();
+s16 fn_800A4114();
 s16 fn_800A4318();
 s32 fn_800A4464();
 s16 fn_800A45AC();
@@ -85,21 +85,21 @@ s32 fn_80072404(void) {
     if ((s16) lbl_804D8B14 == 0) {
         return -1;
     }
-    if ((s16) lbl_804D6AB0 < 0) {
+    if ((s16)(s32) lbl_804D6AB0 < 0) {
         return -1;
     }
     temp_r3 = fn_800A40AC();
-    switch (temp_r3) {                              /* irregular */
+    switch (temp_r3) {
     case 1:
         return 0xE;
-    case 3:
-        return 0x10;
-    case 5:
-        return 0x12;
-    case 4:
-        return 0x11;
     case 2:
         return 0xF;
+    case 3:
+        return 0x10;
+    case 4:
+        return 0x11;
+    case 5:
+        return 0x12;
     default:
         return 0;
     }
@@ -340,7 +340,8 @@ loop_56:
     if ((temp_r3_2 != 1) && (temp_r3_2 != -8)) {
         return -1;
     }
-    var_r30 = temp_r3 + var_r30 + 1;
+    var_r30 = temp_r3 + var_r30;
+    var_r30 += 1;
     var_r29 -= 1;
     goto loop_56;
 }
@@ -430,7 +431,7 @@ void fn_80072C28(void) {
     s32 var_r31;
 
     if ((s16) lbl_804D8B14 != 0) {
-        if ((s16) lbl_804D6AB0 >= 0) {
+        if ((s16)(s32) lbl_804D6AB0 >= 0) {
             fn_800A4464();
             var_r31 = 0;
 loop_3:
@@ -525,7 +526,8 @@ u32 fn_80072ECC(u8 *arg0, s32 arg1, u32 arg2) {
 
     lbl_804D8AF0 = arg1;
     lbl_804D8AF4 = FIELD(arg0, s32 *, 0x10);
-    temp_r3 = arg1 + lbl_804D8AF4;
+    temp_r3 = arg1;
+    temp_r3 += lbl_804D8AF4;
     if (temp_r3 > arg2) {
         lbl_804D8AF0 = 0;
         lbl_804D8AF4 = 0;

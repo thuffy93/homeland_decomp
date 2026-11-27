@@ -709,7 +709,7 @@ loop_14:
                 if ((u32) FIELD(arg1, u32 *, 0x20) == 0U) {
                     FIELD(arg1, s32 *, 0x28) = 0;
                     FIELD(arg1, s32 *, 0x24) = 0;
-                    FIELD(arg1, u8 *, 0x204) = (u8) (FIELD(arg1, u8 *, 0x204) & ~0x80);
+                    FIELD(arg1, u8 *, 0x204) &= ~0x80;
                 }
                 fn_8009DCDC(temp_r31, (*(u16 *)(sp3E + 0x2)), 0, &sp34);
                 temp_r29 = FIELD(arg1, s32 *, 0x24);
@@ -985,7 +985,8 @@ s32 fn_8009BB54(u32 off, u32 len, IoList* out, Tcb* t) {
                 k++;
                 while (k < t->mSegCount) {
                     i = k - first;
-                    src = &out->mVecs[i - 1];
+                    src = out->mVecs;
+                    src += i - 1;
                     dst = &out->mVecs[i];
                     for (; i > 0; i--) {
                         fn_80074960(&dst->mCur, &src->mCur, 8);
@@ -1028,7 +1029,8 @@ s32 fn_8009BB54(u32 off, u32 len, IoList* out, Tcb* t) {
         }
         len -= p->mLen;
     }
-    v = &out->mVecs[k];
+    v = out->mVecs;
+    v += k;
     p--;
     i--;
     while (i > -1) {
@@ -1043,7 +1045,8 @@ s32 fn_8009BB54(u32 off, u32 len, IoList* out, Tcb* t) {
     }
     v = &out->mVecs[k];
     if (seg < 0) {
-        pos = uoff + t->mSendRead;
+        pos = uoff;
+        pos += t->mSendRead;
         if (pos < t->mSendSize) {
             if (t->mSendRead + t->mSendCount <= t->mSendSize) {
                 out->mCount++;
@@ -1096,6 +1099,6 @@ s32 fn_8009C314(s32 arg0, u8 *arg1, s32 arg2) {
 block_6:
     FIELD(arg1, s32 *, 0x1FC) = arg2;
     fn_80074960((void*)(arg1 + 0x2C), (const void*)(arg0), (u32)(0x9C));
-    FIELD(arg1, u8 *, 0x204) = (u8) (FIELD(arg1, u8 *, 0x204) & ~0x80);
+    FIELD(arg1, u8 *, 0x204) &= ~0x80;
     return 0;
 }

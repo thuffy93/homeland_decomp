@@ -335,8 +335,8 @@ s16 fn_8009CB7C(void) {
 }
 
 static inline s16 PortUsed(UdpState* st, u16 port) {
-    Ucb* u;
     s16 i;
+    Ucb* u;
 
     u = st->mUcbs;
     for (i = 0; i < st->mCount; i++, u++) {
@@ -366,7 +366,7 @@ u16 fn_8009CC5C(void) {
     }
     while (PortUsed(st, *p)) {
         if (*p < st->mMaxPort) {
-            *p = *p + 1;
+            (*p)++;
         } else {
             *p = st->mMinPort;
         }

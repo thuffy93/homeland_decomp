@@ -903,7 +903,7 @@ void fn_8007B498(u8 *arg0) {
     temp_r31 = FIELD(arg0, u8 **, 0x30);
     *FIELD(arg0, s8 **, 0xC) = 2;
     temp_r4 = FIELD(arg0, s8 **, 0xC);
-    FIELD(temp_r4, u8 *, 2) = (u8) (FIELD(temp_r4, u8 *, 2) & 0xFFFFFFCF);
+    FIELD(temp_r4, u8 *, 2) &= 0xFFFFFFCF;
     FIELD(FIELD(arg0, s8 **, 0xC), s32 *, 0x10C) = 0;
     if (FIELD(temp_r31, s16 *, 0x1C) & 8) {
         temp_r4_2 = FIELD(temp_r31, u16 *, 0x24);

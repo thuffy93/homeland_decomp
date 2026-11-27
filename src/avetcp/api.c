@@ -1138,7 +1138,7 @@ typedef struct IfConfig {
 } IfConfig;
 
 s32 fn_8008A980(s32 a, s32 b, s32 c, s16 n);
-s32 fn_8008E154(void* addr, s16 a, s16 n, s32 b);
+s32 fn_8008E154(void* addr, s16 prefix, s16 a, s16 n, s32 b);
 
 s32 if_config(s16 n, IfConfig* cfg) {
     s32 r;
@@ -1157,7 +1157,7 @@ s32 if_config(s16 n, IfConfig* cfg) {
         if (cfg->mPrefix < 0 || cfg->mPrefix > 0x80) {
             r = -2;
         } else {
-            r = fn_8008E154(&cfg->m4, cfg->m16, n, cfg->m18);
+            r = fn_8008E154(&cfg->m4, cfg->mPrefix, cfg->m16, n, cfg->m18);
         }
         break;
     case 5:

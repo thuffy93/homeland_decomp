@@ -17,13 +17,13 @@ int OSSendMessage(OSMessageQueue* mq, void* msg, s32 flags);
 int OSReceiveMessage(OSMessageQueue* mq, void* msg, s32 flags);
 
 s32 ETHGetLinkStateAsync(s32* state);
-void ETHSendAsync(void* frame, void (*callback)(u8 status));
+void ETHSendAsync(void* frame, s32 length, void (*callback)(u8 status));
 void ETHSetProtoType(u16* types, s32 count);
 void ETHSetRecvCallback(s32 (*alloc)(u16 type, s32 len), void (*done)(u8* frame, s32 len));
 void ETHGetMACAddr(u8* mac);
 void ETHAddMulticastAddress(u8* mac);
 s32 ETHInit(s32 mode);
-void ETHSetMACAddr(void);
+void ETHSetMACAddr(u8* macaddr);
 
 /* A frame's descriptor (from the frame buffer pool). */
 typedef struct EtherDesc {
@@ -158,12 +158,14 @@ void fn_800A1F7C(void) {
     EtherDesc* d;
     void* done;
     u8* frame;
+    s32 len;
 
     while (1) {
         OSReceiveMessage(&gEthQ.mSendQ, &d, 1);
+        len = d->mLen;
         frame = d->mFrame;
-        if (d->mLen > 0) {
-            ETHSendAsync(frame, fn_800A2008);
+        if (len > 0) {
+            ETHSendAsync(frame, len, fn_800A2008);
             OSReceiveMessage(&lbl_804A7A50, &done, 1);
             lbl_804D8CDC--;
         }
@@ -336,7 +338,7 @@ s32 fn_800A25F4(EtherIf* e) {
         result = -1;
     } else {
         if (lbl_804D8CD4 != 0) {
-            ETHSetMACAddr();
+            ETHSetMACAddr((u8*)lbl_804D8CD4);
         }
         ETHGetMACAddr(e->mMac);
         i = 0;
@@ -693,6 +695,7 @@ s16 GetEtherLinkState(void) {
 /* Builds the Ethernet and PPPoE headers of a frame; the frame's length
  * (at least 60 bytes). */
 s16 fn_800A2FE0(u8* frame, u8* dst, u8* src, u16 ethertype, u8 code, u16 session, u16 len) {
+    u8* f;
     u8 ver;
     u16 t;
     u16 id;
@@ -700,11 +703,12 @@ s16 fn_800A2FE0(u8* frame, u8* dst, u8* src, u16 ethertype, u8 code, u16 session
     u8* pp;
     s16 size;
 
-    fn_80074960(frame, dst, 6);
-    fn_80074960(frame + 6, src, 6);
+    f = frame;
+    fn_80074960(f, dst, 6);
+    fn_80074960(f + 6, src, 6);
     t = ethertype;
-    fn_80074960(frame + 0xC, &t, 2);
-    pp = frame + 0xE;
+    fn_80074960(f + 0xC, &t, 2);
+    pp = f + 0xE;
     ver = 0x11;
     fn_80074960(pp, &ver, 1);
     fn_80074960(pp + 1, &code, 1);
@@ -718,7 +722,6 @@ s16 fn_800A2FE0(u8* frame, u8* dst, u8* src, u16 ethertype, u8 code, u16 session
     }
     return size;
 }
-
 s16 fn_800A31EC(PppoeSession* s);
 s16 fn_800A33F4(PppoeSession* s);
 
@@ -1119,17 +1122,19 @@ s16 fn_800A3904(u8* frame, u16 len) {
 
 /* A PADT's tags (only walked). */
 s16 fn_800A3B84(PppoeSession* s, u8* tags, u16 len) {
+    u8* p;
     u16 type;
     u16 size;
     s32 unused0; /* frame filler */
 
+    p = tags;
     while (len != 0) {
-        fn_80074960(&type, tags, 2);
+        fn_80074960(&type, p, 2);
         if (type == 0) {
             break;
         }
-        fn_80074960(&size, tags + 2, 2);
-        tags += size + 4;
+        fn_80074960(&size, p + 2, 2);
+        p += size + 4;
         len -= size + 4;
     }
     return 0;

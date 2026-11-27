@@ -4,8 +4,10 @@ ACCESS's AVE-TCP/IP stack from Nintendo's GameCube Network SDK
 (`"<< Network SDK - avetcp.a  Ver.1.27 build:May 18 2004 15:21:00>>"`),
 0x80071F20–0x800A5970 (211 KB, 768 functions). It has TCP/UDP, PPP, DNS,
 DHCP, a dial-script interpreter ("dix") and IPv6. There is no public
-source. The MDM and ETH code that follows it (0x800A5970–0x800AC970) is not
-covered here and stays in its auto block.
+source. The SDK MDM and ETH code that follows it (0x800A5970–0x800AC970) is not
+covered here: it is src/eth/eth.c (Matching) and src/mdm/mdm.c (99.8%), with
+include/eth/eth.h (host lane, 9aea23ae). ether.c calls ETH by its SDK names
+(ETHInit, ETHSetMACAddr, ETHSendAsync, ...) with eth.h's signatures.
 
 ## Compiler and flags
 
@@ -472,3 +474,22 @@ Three more functions exact (fn_80085090, fn_8008510C in unk_80084800; fn_800A3F0
 - **A parameter in the middle of the saved-register order is a local copy:** fn_800A3F0C's `tags` sits between the locals (r28) while `len` stays lowest (r25); `u8* tags = tagsIn;` declared between `found` and `i`, with `s` before `found`, gives the original's order (98.1 → 100%).
 - **objdiff vs report.json disagree on small gains:** fn_800A4114 at 99.64% in odiff (frame fixed by dropping `unused0` and moving `result` before `payload`) reads 99.22% in report.json against 99.3% before, so it was reverted. Check report.json before keeping a near-100 change.
 - Resisted (register colouring, nothing above moved them): fn_8008489C/fn_800848F0's total-vs-len registers (the `(total != stored) ? total : stored` form fixes the branch shape but not the colours), fn_80084800's pkt copy (r9 vs r4), fn_800A4114's `result` sharing `s`'s register, fn_800A45AC's table base through r0 (seven forms), fn_800A4464's argument load order (`&s->mFrame[0]`, a byte offset and an unprototyped call all the same), fn_8007EA24 (its parameters land in r27/r28 not r30/r31: K&R definition, parameter copies and orders, a chained `have = ok = 0` in GETBYTE all unchanged; the original keeps `have = ok` as a register copy), fn_8008190C (register order inside PKT_RESOLVE).
+
+## Polish pass 11
+
+Fifteen more functions exact, 26 up in all, none down (report.json against a baseline built on main 9aea23ae): if_config, fn_8009CC5C, fn_800A1F7C, fn_800A2FE0, fn_800A3B84, fn_80076E60, fn_80077CFC, fn_80077DF0, fn_80072ECC, fn_8007D8B4, fn_80088B20, fn_80088E50, fn_80090F04, fn_80090FB8, fn_8009976C. No new unit is Matching (the closest, unk_8007EA24, is one function at 96.5%).
+
+- **The pass-8 tools, finished:** splitassign/localbase/framefit over every unit's 90–99.99% functions. Only fn_80072ECC reached 100% (and three rose); the tools are spent.
+- **New `tools/avetcp/rmwfit.py <unit>...`:** rewrites m2c's byte read-modify-writes `FIELD(p, u8 *, o) = (u8) (FIELD(p, u8 *, o) | c);` as `FIELD(p, u8 *, o) |= c;` one at a time, keeping each only if its function doesn't fall. The plain form lets the compiler fold the address into an update load (`lbzu`); the compound form indexes the base like the original. Run over all six units that had the form: fn_80076E60, fn_8007D8B4 and fn_8009976C went to 100%, fn_80076E88 42 -> 75%.
+- **Calls with a lost argument:** a callee whose registers are all shifted by one, or a value compared and then left in the next argument register, is a call m2c gave too few arguments (if_config's fn_8008E154 takes the prefix it just range-checked; fn_80088B20 passes the field it tested; ETHSendAsync takes the length).
+- **Real parameter lists:** a function that reads its data from r5 or r6 has unused leading parameters (fn_80077DF0 takes three, fn_80077CFC four; m2c's `arg2`/`arg3` names were the hint).
+- **A value read once, used twice:** the original reads a field into one register and both adds it and passes it; ours re-read it. A block-local `u8 *buf = ...;` reproduces it.
+- **Local copies of parameters set the saved-register order:** `u8 *p = tags;` (fn_800A3B84), `u8 *f = frame;` (fn_800A2FE0), `s32 len = d->mLen;` (fn_800A1F7C).
+- **Frames 0x18–0x20 too small:** a real stack buffer (fn_80090F04's two buffers are 0x10 and 0x18 bytes) or an unused one declared first (fn_80090FB8: `u8 pad[0x18];`).
+- **s16 results:** a local or a function that holds an s16 call result without `extsh` is itself s16 (fn_80090F04 returns s16; fn_80088B20 returns s16, as its callers declare); conversely the original compares an s16 global loaded into r3 with `extsh.` when written `(s16)(s32) lbl` (fn_80072404/fn_80072C28 to 99.8%, r3 vs r0 left).
+- **Unextended callee results:** when the original compares an `extsh`ed copy but subtracts from the raw r3, the callee is declared s32 and the test casts: `s32 t = f(); if ((s16) t < 0x28) ...; return t - 0x28;` (fn_80088E50).
+- **Case blocks follow source order:** fn_80072404's switch lists its cases 1..5 in order.
+- **Increment in place:** `(*p)++` (or `*p += 1`) reloads the halfword like the original where `*p = *p + 1` reused the compared value (fn_8009CC5C).
+- **odiff vs report.json:** in several units odiff scores some untouched functions lower than report.json does (fn_800882E4, fn_8007275C, fn_80072544, fn_80072D04 read the same on the pre-pass file). Judge drops by report.json, not by odiff.
+
+Also from the host lane's ETH/MDM landing: ether.c's ETHSetMACAddr passes the configured MAC (`lbl_804D8CD4`), and ETHSendAsync has eth.h's three parameters (the length through a local, which keeps fn_800A1F7C at 100%).

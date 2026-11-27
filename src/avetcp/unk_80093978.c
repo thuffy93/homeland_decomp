@@ -1252,7 +1252,7 @@ loop_18:
                 FIELD(var_r28, s16 *, 0x538) = (s16) (temp_r3 - 1);
                 if ((s16) FIELD(var_r28, s16 *, 0x538) == 0) {
                     FIELD(var_r28, s16 *, 0x538) = (s16) (FIELD(&lbl_804A2480, s16 *, 0xA0) / 100);
-                    FIELD(var_r28, u8 *, 0xB) = (u8) (FIELD(var_r28, u8 *, 0xB) | 1);
+                    FIELD(var_r28, u8 *, 0xB) |= 1;
                     fn_80095930(var_r28);
                 }
             }
@@ -1964,7 +1964,7 @@ u8 *fn_80096544(u8 *arg0) {
     if (temp_r3 & 0x80) {
         if (!(temp_r3 & 0x20)) {
             fn_8009F018((s16) ((arg0 - ((u8*)gTcbTable)) / 1372), FIELD(arg0, s32 *, 0x2D0), 3, 3);
-            FIELD(arg0, u8 *, 0xB) = (u8) (FIELD(arg0, u8 *, 0xB) | 0x20);
+            FIELD(arg0, u8 *, 0xB) |= 0x20;
         }
         fn_8009A308(arg0);
         fn_8009A2B8(arg0);
@@ -3516,9 +3516,9 @@ s32 fn_80098F0C(s16 arg0, s16 arg1, u32 *arg2) {
         return 0;
     case 0x2002:
         if ((u32) *arg2 != 0) {
-            FIELD(temp_r3, u8 *, 0x2E8) = (u8) (FIELD(temp_r3, u8 *, 0x2E8) | 1);
+            FIELD(temp_r3, u8 *, 0x2E8) |= 1;
         } else {
-            FIELD(temp_r3, u8 *, 0x2E8) = (u8) (FIELD(temp_r3, u8 *, 0x2E8) & 0xFFFFFFFE);
+            FIELD(temp_r3, u8 *, 0x2E8) &= 0xFFFFFFFE;
         }
         /* Duplicate return node #62. Try simplifying control flow for better match */
         return 0;
@@ -3532,9 +3532,9 @@ s32 fn_80098F0C(s16 arg0, s16 arg1, u32 *arg2) {
         return 0;
     case 0x2008:
         if ((u32) *arg2 != 0) {
-            FIELD(temp_r3, u8 *, 0xB) = (u8) (FIELD(temp_r3, u8 *, 0xB) | 4);
+            FIELD(temp_r3, u8 *, 0xB) |= 4;
         } else {
-            FIELD(temp_r3, u8 *, 0xB) = (u8) (FIELD(temp_r3, u8 *, 0xB) & 0xFFFFFFFB);
+            FIELD(temp_r3, u8 *, 0xB) &= 0xFFFFFFFB;
         }
         /* Duplicate return node #62. Try simplifying control flow for better match */
         return 0;
@@ -3548,9 +3548,9 @@ s32 fn_80098F0C(s16 arg0, s16 arg1, u32 *arg2) {
         return 0;
     case 0x2020:
         if ((u32) *arg2 != 0) {
-            FIELD(temp_r3, u8 *, 0xB) = (u8) (FIELD(temp_r3, u8 *, 0xB) | 0x40);
+            FIELD(temp_r3, u8 *, 0xB) |= 0x40;
         } else {
-            FIELD(temp_r3, u8 *, 0xB) = (u8) (FIELD(temp_r3, u8 *, 0xB) & 0xFFFFFFBF);
+            FIELD(temp_r3, u8 *, 0xB) &= 0xFFFFFFBF;
         }
         /* Duplicate return node #62. Try simplifying control flow for better match */
         return 0;
@@ -3727,7 +3727,7 @@ s32 fn_800995A0(s16 arg0) {
     }
     temp_r3 = ((u8*)&gTcbTable[arg0]);
     FIELD(temp_r3, s16 *, 6) = 0;
-    FIELD(temp_r3, u8 *, 0xB) = (u8) (FIELD(temp_r3, u8 *, 0xB) | 0x80);
+    FIELD(temp_r3, u8 *, 0xB) |= 0x80;
     fn_80096544(temp_r3);
     return 0;
 }
@@ -3768,7 +3768,7 @@ block_19:
 loop_14:
         if (var_r27 < (s16) FIELD(&lbl_804A2480, s16 *, 4)) {
             if (((u16) FIELD(var_r28, u16 *, 4) != 0) && (arg0 == (s16) FIELD(var_r28, s16 *, 8))) {
-                FIELD(var_r28, u8 *, 0xB) = (u8) (FIELD(var_r28, u8 *, 0xB) | 0x80);
+                FIELD(var_r28, u8 *, 0xB) |= 0x80;
                 fn_80096544(var_r28);
             }
             var_r28 += 0x55C;
@@ -3797,8 +3797,8 @@ s32 fn_8009976C(s16 arg0) {
         return -4;
     }
     temp_r4 = ((u8*)&gTcbTable[arg0]);
-    FIELD(temp_r4, u8 *, 0xB) = (u8) (FIELD(temp_r4, u8 *, 0xB) | 0x80);
-    FIELD(temp_r4, u8 *, 0xA) = (u8) (FIELD(temp_r4, u8 *, 0xA) | 0xC);
+    temp_r4[0xB] |= 0x80;
+    temp_r4[0xA] |= 0xC;
     return fn_8009964C(arg0);
 }
 

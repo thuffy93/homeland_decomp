@@ -13,8 +13,8 @@ void * fn_80081C44();
 s32 fn_80089A10();
 u16 fn_80089EC8();
 u16 fn_80089F7C();
-s16 fn_8008A42C();
-s32 fn_8008A47C();
+s32 fn_8008A42C();
+s16 fn_8008A47C();
 s32 fn_8008AC64();
 void * fn_8008AC98();
 s32 fn_8008ADD0();
@@ -26,7 +26,7 @@ s32 fn_8008B394();
 s16 fn_8008BF48();
 u16 fn_8008C4F0();
 s32 fn_8008D29C();
-s16 fn_8008D37C();
+s32 fn_8008D37C();
 s16 fn_8008D3CC();
 s32 fn_8008E6E0();
 void * fn_8008E714();
@@ -50,7 +50,7 @@ s16 fn_800886D4(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3);
 s16 fn_800888DC(u8 arg0, s8 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5);
 s32 fn_80088A30(u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4, s32 arg5);
 u16 fn_80088AB4(u8 *arg0, u8 *arg1);
-s32 fn_80088B20(u8 *arg0, u8 *arg1);
+s16 fn_80088B20(u8 *arg0, u8 *arg1);
 s32 fn_80088C18(u8 *arg0, u8 *arg1);
 s32 fn_80088C80(u8 *arg0);
 s32 fn_80088CF8(u8 *arg0);
@@ -525,18 +525,18 @@ u16 fn_80088AB4(u8 *arg0, u8 *arg1) {
     }
 }
 
-s32 fn_80088B20(u8 *arg0, u8 *arg1) {
-    s32 temp_r0;
+s16 fn_80088B20(u8 *arg0, u8 *arg1) {
+    u32 a;
     u8 *temp_r3;
     u8 *temp_r3_2;
 
-    temp_r0 = FIELD(arg1, s32 *, 0);
-    switch (temp_r0) {                              /* irregular */
+    switch (FIELD(arg1, s32 *, 0)) {                              /* irregular */
     case 4:
-        if ((u32) FIELD(arg0, u32 *, 4) != 0U) {
+        a = FIELD(arg0, u32 *, 4);
+        if (a != 0U) {
             return 0;
         }
-        temp_r3 = fn_8008AC98(FIELD(arg1, s32 *, 4));
+        temp_r3 = fn_8008AC98(FIELD(arg1, s32 *, 4), a);
         if (temp_r3 == NULL) {
             return -6;
         }
@@ -649,8 +649,8 @@ s32 fn_80088DC0(u8 *arg0, u8 *arg1) {
 }
 
 s32 fn_80088E50(u8 *arg0, u8 *arg1) {
-    s16 temp_r3;
-    s16 temp_r3_2;
+    s32 temp_r3;
+    s32 temp_r3_2;
     u32 temp_r5;
     u8 *temp_r3_3;
     u8 *temp_r3_4;
@@ -666,7 +666,7 @@ s32 fn_80088E50(u8 *arg0, u8 *arg1) {
             return -6;
         }
         temp_r3 = fn_8008A42C(FIELD(temp_r3_3, s16 *, 2));
-        if (temp_r3 < 0x28) {
+        if ((s16) temp_r3 < 0x28) {
             return -6;
         }
         return temp_r3 - 0x28;
@@ -676,7 +676,7 @@ s32 fn_80088E50(u8 *arg0, u8 *arg1) {
             return -6;
         }
         temp_r3_2 = fn_8008D37C(FIELD(temp_r3_4, s16 *, 6));
-        if (temp_r3_2 < 0x3C) {
+        if ((s16) temp_r3_2 < 0x3C) {
             return -6;
         }
         return temp_r3_2 - 0x3C;
