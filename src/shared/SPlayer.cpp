@@ -3416,31 +3416,79 @@ public:
 #endif
 extern s8 gLukiWarned;
 
+// The memo list's insertion (as game/main/PoolList.inc's): a position and
+// the entry to put before it.
+struct MemoIter {
+    MemoIter(SCreatureMemos* list, SCreatureMemo* node) : mList(list), mNode(node) {}
+    SCreatureMemos* mList;
+    SCreatureMemo* mNode;
+};
+struct MemoValue {
+    EventSCreature* mObj;
+    u32 mTimer0;
+    u32 mTimer1;
+    FrameTimer& Timer() { return *(FrameTimer*)&mTimer0; }
+};
+static inline SCreatureMemo* MemoNewNode(SCreatureMemos* memos) {
+    SCreatureMemo* node = memos->mItems;
+    for (int k = 0; k < 2; k++, node++) {
+        if (!(s8)node->m4) {
+            return node;
+        }
+    }
+    return 0;
+}
+static inline void MemoInsert(SCreatureMemos* memos, MemoIter pos, const MemoValue& v) {
+    SCreatureMemo** p = &memos->mCount;
+    while (true) {
+        SCreatureMemo* n = *p;
+        if (n == pos.mNode) {
+            SCreatureMemo* node = MemoNewNode(memos);
+            if (node) {
+                node->m4 = 1;
+                node->m8 = (SCreatureTimed*)v.mObj;
+                node->mC = v.mTimer0;
+                node->m10 = v.mTimer1;
+                node->m0 = *p;
+                *p = node;
+            }
+            return;
+        }
+        if (!n) {
+            return;
+        }
+        p = &n->m0;
+    }
+}
+
+// A free object of the memo pool.
+static inline bool FindMemoSlot(SCreatureMemos* memos, void** buf, u32* size) {
+    for (u32 i = 0; i < 2; i++) {
+        if (i >= 2) {
+            HANG();
+        }
+        if (i >= 2) {
+            HANG();
+        }
+        if (!((1 << (i & 7)) & (s8)(&memos->m34)[i >> 3])) {
+            *size = memos->m2C;
+            *buf = memos->m30 + *size * i;
+            return true;
+        }
+    }
+    return false;
+}
+
 // Warns once that Luki is about to transform (a memo that fires after time).
 void SPlayer::WarnLowHp(s16 time) {
     if (!gLukiWarned) {
         SCreatureMemos* memos = &mMemos;
-        u8 found = 0;
         void* buf;
         u32 size;
-        for (u32 i = 0; i < 2; i++) {
-            if (i >= 2) {
-                HANG();
-            }
-            if (i >= 2) {
-                HANG();
-            }
-            if (!((1 << (i & 7)) & (s8)(&memos->m34)[i >> 3])) {
-                size = memos->m2C;
-                found = 1;
-                buf = memos->m30 + size * i;
-                break;
-            }
-        }
-        if (found) {
+        if (FindMemoSlot(memos, &buf, &size)) {
             EventSCreature* e = new (buf, size) EventSPlayerLukiTransform;
             memos = &mMemos;
-            if ((u8*)e < memos->m30) {
+            if (memos->m30 > (u8*)e) {
                 HANG();
             }
             if ((u8*)e > memos->m30 + memos->m2C) {
@@ -3451,36 +3499,12 @@ void SPlayer::WarnLowHp(s16 time) {
                 HANG();
             }
             (&memos->m34)[slot >> 3] |= 1 << (slot & 7);
-            struct {
-                EventSCreature* obj;
-                FrameTimer timer;
-            } add;
-            add.obj = e;
-            add.timer.Start(time);
-            SCreatureMemo** p = &memos->mCount;
-            while (true) {
-                if (!*p) {
-                    SCreatureMemo* node = memos->mItems;
-                    int k;
-                    for (k = 0; k < 2; k++, node++) {
-                        if (!node->m4) {
-                            break;
-                        }
-                    }
-                    if (k == 2) {
-                        node = 0;
-                    }
-                    if (node) {
-                        node->m4 = 1;
-                        node->m8 = (SCreatureTimed*)add.obj;
-                        *(FrameTimer*)&node->mC = add.timer;
-                        node->m0 = *p;
-                        *p = node;
-                    }
-                    break;
-                }
-                p = &(*p)->m0;
-            }
+            MemoValue add;
+            add.mObj = e;
+            add.Timer().Start(time);
+            MemoIter end = MemoIter(memos, 0);
+            MemoIter pos = end;
+            MemoInsert(memos, pos, add);
             gLukiWarned = 1;
         }
     }
