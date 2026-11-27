@@ -58,7 +58,6 @@ void fn_2_BC208(SPlayer* p);
 void fn_2_B98EC(SPlayer* p);
 void fn_2_B993C(SPlayer* p);
 void fn_2_B9EAC(SPlayer* p);
-void fn_2_BA184(SPlayer* p);
 }
 void HostBD28(void* p, u16 a);
 u8 WorldQuery1();
@@ -140,7 +139,8 @@ f32 CreatureDistance(CCreature* a, CCreature* b);
 // Its followers sorted by agility, fastest first.
 struct SortedFollowers {
     SortedFollowers(SPlayer* p);
-    SCreature** mCur;
+    SCreature* Get() { return mRingPtr->At(mIndex); }
+    SCreatureRing4* mRingPtr;
     int mIndex;
     SCreatureRing4 mRing;
 };
@@ -152,7 +152,7 @@ SortedFollowers::SortedFollowers(SPlayer* p) {
     mRing.mCount = 0;
     mRing = p->mFollowers;
     qsort(&mRing.mItems[mRing.mHead], mRing.mCount, 4, CompareAgility);
-    mCur = mRing.mItems;
+    mRingPtr = &mRing;
     mIndex = 0;
 }
 
@@ -206,9 +206,9 @@ SPlayer::SPlayer(int type, int a, const char* name) : SCreature(type, a) {
     m59E = 0xFFFF;
     mIdleTime = 0;
     m5A4 = 0;
-    m5A8 = 0;
+    mTurnFollower = 0;
     mTurnFlag = 0;
-    m5B0 = 0;
+    mTroubled = 0;
     m48D = 0;
     HostBD28(m5B4, 0);
 }
@@ -594,7 +594,7 @@ void SPlayer::UpdateMove() {
 void SPlayer::VF8() {
     TickGround();
     if (mFollowers.mCount > 0) {
-        fn_2_BA184(this);
+        TickFollowerTurn();
     }
     if (V70()) {
         TickPreBinders();
@@ -1713,6 +1713,7 @@ int ScriptRawOf(void* p);
 struct ScriptValue {
     ScriptValue() {}
     static ScriptValue Make(int raw);
+    int ToInt() const;
     int mRaw;
 };
 
@@ -1743,7 +1744,6 @@ public:
 };
 
 extern "C" {
-u8 fn_2_BA278(SPlayer* p);
 u8 fn_2_CA5B4(SActionQueue* queue, u16 a, u16 b); // a turn is queued (placeholder)
 u8 fn_2_BBB48(SPlayer* p);
 void fn_2_BBBE4(SPlayer* p, s16 power);
@@ -1765,7 +1765,7 @@ void SPlayer::Act(u16 target, int* kind) {
     OnIdle();
     NotifyAllies(count, allies, (ActionKind*)kind);
     m5AD = 0;
-    if (mFollowers.mCount > 0 && fn_2_BA278(this)) {
+    if (mFollowers.mCount > 0 && NoFollowerTurn()) {
         BA1E8();
         if (CanGuard()) {
             m5AD = 1;
@@ -1804,7 +1804,7 @@ struct FollowerRingIter {
 // Whether its turn must still wait (a follower or the queue holds one).
 u8 SPlayer::IsTurnWaitDone() {
     if (mFollowers.mCount > 0 && m5AD) {
-        if (!fn_2_BA278(this)) {
+        if (!NoFollowerTurn()) {
             return 1;
         }
         for (FollowerRingIter it(&mFollowers); it.mIndex < it.mRing->mCount; it.Next()) {
@@ -2127,6 +2127,632 @@ void PlayerEventLeave(SPlayer* p) {
         if (BeginHostMsg(0x1F8)) {
             HostWriteS16(id);
             HostWriteFloat(speed);
+            EndHostMsg();
+        }
+    }
+}
+
+// ---- Warp lists and followers.
+
+u8 RangeFilterRejects(void* filter, void* obj);
+int ScriptObjStop(ScriptObj* obj);
+void CreatureEventBegin(SCreature* creature, int a);
+struct ScriptManager;
+extern ScriptManager* gScriptManager;
+class StateSCreatureEvent : public ActionStateSCreature {
+public:
+    ScriptObj* GetScript();
+    s8& m15() { return *(s8*)((u8*)this + 0x15); }
+};
+
+// Not moving (MoveAlgorithmNull.cpp).
+class MoveAlgorithmNull : public MoveAlgorithm {
+public:
+    MoveAlgorithmNull(SCreature* owner) : MoveAlgorithm(owner) {}
+    virtual void Enter();
+    virtual void Update();
+    virtual int V14();
+};
+// Following a leader (MoveAlgorithmFollow.cpp).
+class MoveAlgorithmFollow : public MoveAlgorithm {
+public:
+    MoveAlgorithmFollow(SCreature* owner, SCreature* leader);
+    virtual void Enter();
+    virtual void Exit();
+    virtual void Update();
+    virtual int V14();
+
+    /* 0x18 */ u8 m18[0x24 - 0x18];
+};
+
+#ifdef MODULE_SERVER
+#define ZONE_EVENT_ON 0x524
+#define ZONE_EVENT_THREAD 0x52C
+#else
+#define ZONE_EVENT_ON 0x4E4
+#define ZONE_EVENT_THREAD 0x4EC
+#endif
+
+// It joins a warp list: whatever it does stops, and the ones it holds or
+// follows that stay behind let go.
+void SPlayer::V15C(List10C* list) {
+    int kind = *(int*)((u8*)list + 0x18);
+    m4FC = 1;
+    SCreature* leader = mLeader;
+    if (leader && !RangeFilterRejects(list, leader)) {
+        fn_2_B993C(this);
+    }
+    SCreature* c = GetLinked(1);
+    if (c && !RangeFilterRejects(list, c)) {
+        c->Halt(1, 0);
+    }
+    c = GetLinked(0);
+    if (c && !RangeFilterRejects(list, c)) {
+        c->Halt(1, 0);
+    }
+    SZone* zone = mZone;
+    if (zone) {
+        OnEscaped();
+        if (zone->MapId() == 0xCB) {
+            SetFlag22x10(0);
+        }
+    }
+    if (ActionId(this) == 2) {
+        ((StateSCreatureEvent*)CreatureEvent(this))->m15() = 1;
+        StartMove(new (this) MoveAlgorithmNull(this));
+        ScriptObj* script = ((StateSCreatureEvent*)CreatureEvent(this))->GetScript();
+        if (script && script != (ScriptObj*)gScriptManager) {
+            ScriptObjStop(script);
+        } else {
+            V14C();
+        }
+    }
+    if (m165) {
+        EndActing(true);
+    }
+    PlayerStop(this, 0);
+    GiftPrepare(this);
+    mWaitingTurn = 0;
+    SetAction(0);
+    if (kind == 3) {
+        SetAction(0);
+    }
+    fn_2_B9EAC(this);
+}
+
+void SPlayer::V160(List10C* list) {
+    CreatureEventBegin(this, 1);
+    unk21 &= ~0x10;
+    mFlags22 &= ~4;
+    unk21 &= ~0x20;
+    m4FC = 0;
+    mActionPending = 0;
+}
+
+void SPlayer::V164(List10C* list) {
+    m4F0 = mPos;
+    m4F8 = mFacing;
+    if (*(int*)((u8*)list + 0x18) == 2) {
+        SCondition* c = &mParams;
+        c->ClearAll();
+        c->ShowCC1C0();
+    }
+    PlayerEventLeave(this);
+}
+
+void SPlayer::V168() {
+    Escape();
+    SZone* zone = mZone;
+    if (*(int*)((u8*)zone + ZONE_EVENT_ON)) {
+        V144(*(void**)((u8*)zone + ZONE_EVENT_THREAD), 100000);
+    }
+    if (mZone->MapId() == 0xCB) {
+        SetFlag22x10(1);
+    }
+}
+
+// A creature starts following it (0x1FD).
+u8 SPlayer::AddFollower(SCreature* c) {
+    if ((u32)mFollowers.mCount >= 4) {
+        return 0;
+    }
+    if (((SPlayer*)c)->V170(this)) {
+        SCreatureRing4* ring = &mFollowers;
+        if ((u32)ring->mCount < 4) {
+            u32 j = ring->mHead + ring->mCount;
+            if (j >= 4) {
+                j -= 4;
+            }
+            ring->mItems[j] = c;
+            ring->mCount++;
+        }
+        HostSendEscaped(this);
+        u16 id = c->mId;
+        if (BeginHostMsg(0x1FD)) {
+            HostWriteS16(id);
+            HostWriteS8(1);
+            EndHostMsg();
+        }
+        return 1;
+    }
+    return 0;
+}
+
+u8 SPlayer::FollowersFull() {
+    return (u32)mFollowers.mCount >= 4;
+}
+
+static inline u8 RingRemove(SCreatureRing4* ring, SCreature* c) {
+    int n = ring->mCount;
+    u32 j = ring->mHead;
+    for (; n > 0; n--) {
+        if (ring->mItems[j] == c) {
+            break;
+        }
+        if (++j >= 4) {
+            j = 0;
+        }
+    }
+    if (n <= 0) {
+        return 0;
+    }
+    n--;
+    ring->mCount--;
+    for (; n > 0; n--) {
+        u32 k = j + 1;
+        if (k >= 4) {
+            k = 0;
+        }
+        ring->mItems[j] = ring->mItems[k];
+        j = k;
+    }
+    return 1;
+}
+
+extern "C" void fn_2_B9C38(SPlayer* follower, SPlayer* leader);
+
+// A follower stops following it (0x1FD).
+void SPlayer::RemoveFollower(SCreature* c) {
+    if (!RingRemove(&mFollowers, c)) {
+        HANG();
+    }
+    fn_2_B9C38((SPlayer*)c, this);
+    HostSendEscaped(this);
+    u16 id = c->mId;
+    if (BeginHostMsg(0x1FD)) {
+        HostWriteS16(id);
+        HostWriteS8(0);
+        EndHostMsg();
+    }
+}
+
+extern "C" void fn_2_B98EC(SPlayer* p) {
+    while (p->mFollowers.mCount > 0) {
+        p->RemoveFollower(p->mFollowers.mItems[p->mFollowers.mHead]);
+    }
+}
+
+// It stops following its leader.
+extern "C" void fn_2_B993C(SPlayer* p) {
+    if (p->mLeader) {
+        p->StartMove(new (p) MoveAlgorithmNull(p));
+        ((SPlayer*)p->mLeader)->EraseFollower(p);
+        p->mLeader = 0;
+    }
+}
+
+int SPlayer::FindFollower(SCreature* c) {
+    if (mFollowers.mCount > 0) {
+        int i = 0;
+        for (FollowerRingIter it(&mFollowers); it.mIndex < it.mRing->mCount; it.Next()) {
+            if (it.Get() == c) {
+                return i;
+            }
+            i++;
+        }
+        return -1;
+    }
+    return -1;
+}
+
+void SPlayer::EraseFollower(SCreature* c) {
+    if (!RingRemove(&mFollowers, c)) {
+        HANG();
+    }
+    HostSendEscaped(this);
+    u16 id = c->mId;
+    if (BeginHostMsg(0x1FD)) {
+        HostWriteS16(id);
+        HostWriteS8(0);
+        EndHostMsg();
+    }
+}
+
+static u8 CanFollowAlone(SPlayer* p);
+
+// It starts following leader.
+u8 SPlayer::V170(SCreature* leader) {
+    if (m48D == 1 && !CanFollowAlone(this)) {
+        return 0;
+    }
+    if (!mLeader) {
+        mLeader = leader;
+        SCreature* c = GetLinked(0);
+        if (c && c != leader) {
+            Halt(1, 0);
+        }
+        StartMove(new (this) MoveAlgorithmFollow(this, leader));
+        return 1;
+    }
+    return 0;
+}
+
+// It stops following leader (and may open its gift).
+extern "C" void fn_2_B9C38(SPlayer* follower, SPlayer* leader) {
+    if (follower->mLeader == leader) {
+        if (ActionId(follower) == 1 && !follower->CanGuard()) {
+            SAccountPlayer* account = follower->mType == 0x8011 ? (SAccountPlayer*)follower : 0;
+            if (account) {
+                account->ShowGift();
+            }
+        }
+        follower->StartMove(new (follower) MoveAlgorithmNull(follower));
+        follower->mLeader = 0;
+    }
+}
+
+static u8 AlwaysTrue() {
+    return 1;
+}
+
+static u8 CanFollowAlone(SPlayer* p) {
+    return AlwaysTrue();
+}
+
+// The ring of creatures following it from the second ring (+0x51C).
+void PushFollower(SCreature* leader, SCreature* c) {
+    SCreatureRing4* ring = &((SPlayer*)leader)->mFollowers2;
+    if ((u32)ring->mCount >= 4) {
+        HANG();
+    }
+    if ((u32)ring->mCount < 4) {
+        u32 j = ring->mHead + ring->mCount;
+        if (j >= 4) {
+            j -= 4;
+        }
+        ring->mItems[j] = c;
+        ring->mCount++;
+    }
+}
+
+void EraseFollower(SCreature* leader, SCreature* c) {
+    SPlayer* p = (SPlayer*)leader;
+    int i = 0;
+    FollowerRingIter it(&p->mFollowers2);
+    for (; it.mIndex < it.mRing->mCount; it.Next()) {
+        if (it.Get() == c) {
+            goto found;
+        }
+        i++;
+    }
+    i = -1;
+found:
+    if (i == -1) {
+        HANG();
+    }
+    RingRemove(&p->mFollowers2, c);
+}
+
+// Its second-ring followers stop.
+extern "C" void fn_2_B9EAC(SPlayer* p) {
+    while (p->mFollowers2.mCount > 0) {
+        SCreature* c = p->mFollowers2.mItems[p->mFollowers2.mHead];
+        c->SetMove(new (p) MoveAlgorithmNull(p));
+    }
+    if (p->mFollowers2.mCount != 0) {
+        HANG();
+    }
+}
+
+u8 SPlayer::TakeFollowerTurn() {
+    if (!V74() && StartActionTurn()) {
+        mTurnFlag = 1;
+        return 1;
+    }
+    return 0;
+}
+
+// Its script acts for the turn (onActionTurn).
+u8 SPlayer::StartActionTurn() {
+    if (mHp <= 0 || ActionId(this) == 2) {
+        return 0;
+    }
+    if (!VB8()) {
+        return 0;
+    }
+    if (!CanGuard() && mParams.mSlots[2] == 4) {
+        return 0;
+    }
+    if (ActConfused()) {
+        return 1;
+    }
+    ScriptValue arg;
+    arg.mRaw = -1;
+    CallMethod("onActionTurn", 1, (int)&arg);
+    return HasQueuedAction() != 0;
+}
+
+u8 SPlayer::AnyBinderV64(SCreature* other) {
+    SCreatureList list = GetWatchers(1);
+    for (int i = 0; i < list.mCount; i++) {
+        if (list[i]->V64(other)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Every 150 frames without a follower's turn, the fastest takes one.
+void SPlayer::TickFollowerTurn() {
+    if (NoFollowerTurn()) {
+        mIdleTime += mZone->mFrames;
+        if (mIdleTime >= 0x96) {
+            mIdleTime = 0;
+            BA1E8();
+        }
+    }
+}
+
+void SPlayer::BA1E8() {
+    if (mFollowers.mCount <= 0) {
+        HANG();
+    }
+    if (NoFollowerTurn()) {
+        SortedFollowers sorted(this);
+        mTurnFollower = sorted.Get();
+        m5A4 = 0xF;
+    }
+}
+
+u8 SPlayer::NoFollowerTurn() {
+    if (mFollowers.mCount <= 0) {
+        HANG();
+    }
+    return mTurnFollower == 0;
+}
+
+// Passes the follower turn on to the next follower when this one's time is up.
+void SPlayer::NextFollowerTurn() {
+    if (!NoFollowerTurn() && (m5A4 < 0 || (m5A4 -= mZone->mFrames) <= 0)) {
+        SCreature* next = 0;
+        SortedFollowers sorted(this);
+        while (sorted.mIndex < sorted.mRingPtr->mCount) {
+            if (sorted.Get() == mTurnFollower) {
+                if (((SPlayer*)mTurnFollower)->TakeFollowerTurn()) {
+                    if (sorted.mIndex < sorted.mRingPtr->mCount) {
+                        sorted.mIndex++;
+                    }
+                    if (sorted.mIndex < sorted.mRingPtr->mCount) {
+                        next = sorted.Get();
+                    }
+                    mTurnFollower = next;
+                    m5A4 = 0xF;
+                } else {
+                    if (sorted.mIndex < sorted.mRingPtr->mCount) {
+                        sorted.mIndex++;
+                    }
+                    if (sorted.mIndex < sorted.mRingPtr->mCount) {
+                        mTurnFollower = sorted.Get();
+                    }
+                }
+                return;
+            }
+            if (sorted.mIndex < sorted.mRingPtr->mCount) {
+                sorted.mIndex++;
+            }
+        }
+    }
+}
+
+int AgilityDelay(SCreature* creature);
+struct ScriptObject;
+ScriptObject* ScriptObjArrayAlloc(void* pool);
+void SetScriptElement(ScriptObject* obj, int index, ScriptValue value);
+ScriptValue GetScriptSlot(ScriptObject* obj, int index);
+void ScriptCall11E770(ScriptObject* obj);
+extern "C" u8 fn_2_CA618(SActionQueue* queue, u16 id, int count, const u16* ids);
+
+// The group of hands-holding creatures (ChainGather0BDD60.cpp).
+struct ChainCreature;
+struct ChainRing5 {
+    SCreature* At(int i) {
+        if (i >= (int)mCount) {
+            HANG();
+        }
+        u32 j = mHead + i;
+        if (j >= 5) {
+            j -= 5;
+        }
+        return mItems[j];
+    }
+    SCreature* mItems[5];
+    u32 mHead;
+    u32 mCount;
+};
+struct ChainRing {
+    void Gather(ChainCreature* c);
+    ChainRing5* mIter;
+    int mIterIndex;
+    ChainRing5 mRing;
+};
+
+#ifdef MODULE_SERVER
+#define ZONE_SCRIPT_POOL 0x22708
+#else
+#define ZONE_SCRIPT_POOL 0x22708
+#endif
+
+// Tells the followers in turn of their group's trouble.
+void SPlayer::TickTrouble() {
+    if (mFollowers.mCount <= 0) {
+        HANG();
+    }
+    SCreature* c = 0;
+    SortedFollowers first(this);
+    c = first.Get();
+    if (!c) {
+        HANG();
+    }
+    if (!AnyChainSlotElapsed(AgilityDelay(c))) {
+        mTroubled = 0;
+    }
+    if (!mTroubled || (mTroubleTime -= mZone->mFrames) <= 0) {
+        SortedFollowers sorted(this);
+        while (sorted.mIndex < sorted.mRingPtr->mCount) {
+            if (sorted.Get() == mTroubled) {
+                if (sorted.mIndex < sorted.mRingPtr->mCount) {
+                    sorted.mIndex++;
+                }
+                if (sorted.mIndex < sorted.mRingPtr->mCount) {
+                    c = sorted.Get();
+                    ((SPlayer*)c)->TellTrouble();
+                    mTroubled = c;
+                    mTroubleTime = 0;
+                }
+                return;
+            }
+            if (sorted.mIndex < sorted.mRingPtr->mCount) {
+                sorted.mIndex++;
+            }
+        }
+    }
+}
+
+u8 SPlayer::AnyChainSlotElapsed(int extra) {
+    ChainRing chain;
+    chain.Gather((ChainCreature*)this);
+    ChainRing it = chain;
+    while (it.mIterIndex < (int)it.mIter->mCount) {
+        if (it.mIter->At(it.mIterIndex)->AnySlotElapsed(extra)) {
+            return 1;
+        }
+        if (it.mIterIndex < (int)it.mIter->mCount) {
+            it.mIterIndex++;
+        }
+    }
+    return 0;
+}
+
+// The group members in trouble that are not already queued.
+void SPlayer::CollectTroubled(ScriptObject* list) {
+    int count = 0;
+    int k = 0;
+    u16 ids[5];
+    ChainRing chain;
+    chain.Gather((ChainCreature*)this);
+    ChainRing it = chain;
+    while (it.mIterIndex < (int)it.mIter->mCount) {
+        count++;
+        ids[k++] = it.mIter->At(it.mIterIndex)->mId;
+        if (it.mIterIndex < (int)it.mIter->mCount) {
+            it.mIterIndex++;
+        }
+    }
+    int n = 0;
+    if (AnySlotElapsedFor(this) && !fn_2_CA618(&mZone->mActions, mId, count, ids)) {
+        n = 1;
+        SetScriptElement(list, 0, ScriptValue::Make(ScriptRawOf(ScriptSelf())));
+    }
+    if (mLeader) {
+        ChainRing chain2;
+        chain2.Gather((ChainCreature*)this);
+        ChainRing it2 = chain2;
+        while (it2.mIterIndex < (int)it2.mIter->mCount) {
+            SCreature* m = it2.mIter->At(it2.mIterIndex);
+            if (this != m && CreatureDistance(Base(), m->Base()) < 36.0f && m->AnySlotElapsedFor(this) &&
+                !fn_2_CA618(&mZone->mActions, m->mId, count, ids)) {
+                SetScriptElement(list, n++, ScriptValue::Make(ScriptRawOf(m->ScriptSelf())));
+            }
+            if (it2.mIterIndex < (int)it2.mIter->mCount) {
+                it2.mIterIndex++;
+            }
+        }
+    }
+}
+
+// A follower hears of its group's trouble (onFellowHaveTrouble).
+u8 SPlayer::TellTrouble() {
+    if (m4EC) {
+        HANG();
+    }
+    if (!mLeader) {
+        HANG();
+    }
+    if (mHp <= 0 || ActionId(this) == 2 || V4C()->IsActionLocked()) {
+        return 0;
+    }
+    ScriptObject* list = ScriptObjArrayAlloc((u8*)mZone + ZONE_SCRIPT_POOL);
+    if (!list) {
+        HANG();
+    }
+    CollectTroubled(list);
+    ScriptValue first = GetScriptSlot(list, 0);
+    if (first.ToInt() > 0 && VB8()) {
+        ScriptValue arg = ScriptValue::Make(ScriptRawOf(list));
+        CallMethod("onFellowHaveTrouble", 1, (int)&arg);
+        ScriptCall11E770(list);
+        return 1;
+    }
+    ScriptCall11E770(list);
+    return 0;
+}
+
+// Which of the seven jump points' maps it has visited (0x262).
+template <int N>
+struct MapBits {
+    u8 Test(u32 i) const {
+        if (i >= N) {
+            HANG();
+        }
+        return (mBits[i >> 3] & (1 << (i & 7))) != 0;
+    }
+    s8 mBits[(N + 7) / 8];
+};
+#ifdef MODULE_SERVER
+#define gVisitedMaps lbl_4_bss_53370
+#else
+#define gVisitedMaps lbl_2_bss_57B20
+#endif
+extern MapBits<0x146> gVisitedMaps;
+extern const ZonePoint gJumpPoints[];
+
+struct Bits8 {
+    Bits8() { mBits[0] = 0; }
+    void Clear() { mBits[0] = 0; }
+    void Set(u32 i) {
+        if (i >= 7) {
+            HANG();
+        }
+        mBits[i >> 3] |= 1 << (i & 7);
+    }
+    u8 mBits[1];
+};
+
+void SPlayer::SendJumpPoints(s8 a) {
+    Bits8 bits;
+    bits.Clear();
+    if (mZone) {
+        for (u32 i = 0; i < 7; i++) {
+            if (gVisitedMaps.Test(gJumpPoints[i].mMap)) {
+                bits.Set(i);
+            }
+        }
+        HostSendEscaped(this);
+        u16 id = mId;
+        if (BeginHostMsg(0x262)) {
+            HostWriteS16(id);
+            HostWriteS8(a);
+            HostWriteData(bits.mBits, 1);
             EndHostMsg();
         }
     }

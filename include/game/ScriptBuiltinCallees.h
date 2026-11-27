@@ -3677,22 +3677,22 @@ int GetLookKind__7SPlayerFv(int);
 #define SBC_B5D04 GetLookKind__7SPlayerFv
 int fn_2_B5D0C(int, int);
 #define SBC_B5D0C fn_2_B5D0C
-int fn_2_B96B0(int, int);
-#define SBC_B96B0 fn_2_B96B0
-int fn_2_B97A4(int);
-#define SBC_B97A4 fn_2_B97A4
+int AddFollower__7SPlayerFP9SCreature(int, int);
+#define SBC_B96B0 AddFollower__7SPlayerFP9SCreature
+int FollowersFull__7SPlayerFv(int);
+#define SBC_B97A4 FollowersFull__7SPlayerFv
 int RemoveFollower__7SPlayerFP9SCreature(int, int);
 #define SBC_B97BC RemoveFollower__7SPlayerFP9SCreature
 int fn_2_B98EC(int);
 #define SBC_B98EC fn_2_B98EC
-int fn_2_B99C0(void*, void*);
-#define SBC_B99C0 fn_2_B99C0
-int fn_2_B9D24(int, int);
-#define SBC_B9D24 fn_2_B9D24
-u8 fn_2_BA0AC(int, int);
-#define SBC_BA0AC fn_2_BA0AC
-int fn_2_BAB30(int, int);
-#define SBC_BAB30 fn_2_BAB30
+int FindFollower__7SPlayerFP9SCreature(void*, void*);
+#define SBC_B99C0 FindFollower__7SPlayerFP9SCreature
+int CanFollowAlone__FP7SPlayer(int, int);
+#define SBC_B9D24 CanFollowAlone__FP7SPlayer
+u8 AnyBinderV64__7SPlayerFP9SCreature(int, int);
+#define SBC_BA0AC AnyBinderV64__7SPlayerFP9SCreature
+int SendJumpPoints__7SPlayerFSc(int, int);
+#define SBC_BAB30 SendJumpPoints__7SPlayerFSc
 int fn_2_BB650(int, int, u8, f32);
 #define SBC_BB650 fn_2_BB650
 int fn_2_BB79C(int, int, u8);

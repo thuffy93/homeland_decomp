@@ -1626,7 +1626,7 @@ public:
     virtual void V164(class List10C* list); // slot 0x164: enters the zone with it
     virtual void V168();             // slot 0x168
     virtual SCreature* GetHandsLeader(); // slot 0x16C (0 in SPlayer; placeholder)
-    virtual void V170(void* a);      // slot 0x170
+    virtual u8 V170(SCreature* leader); // slot 0x170: starts following leader (1: it does)
     virtual void V174(class mpsStream* stream); // slot 0x174: reads the saved state
     virtual void V178(class mpsStream* stream); // slot 0x178: writes the saved state
 
@@ -1657,6 +1657,21 @@ public:
     void ReleasePreBinders(int cause);
     void NotifyBinders(u32* count);
     void TickPreBinders();
+    u8 AddFollower(SCreature* c);
+    u8 FollowersFull();
+    int FindFollower(SCreature* c);
+    void EraseFollower(SCreature* c);
+    u8 TakeFollowerTurn();
+    u8 StartActionTurn();
+    u8 AnyBinderV64(SCreature* other);
+    void TickFollowerTurn();
+    u8 NoFollowerTurn();
+    void NextFollowerTurn();
+    void TickTrouble();
+    u8 AnyChainSlotElapsed(int extra);
+    void CollectTroubled(struct ScriptObject* list);
+    u8 TellTrouble();
+    void SendJumpPoints(s8 a);
 
     /* 0x47C */ u8 unk47C[0x480 - 0x47C];
     /* 0x480 */ char mName[0xD]; // GetName (placeholder)
@@ -1695,11 +1710,11 @@ public:
     /* 0x5A2 */ s16 mIdleTime; // placeholder
     /* 0x5A4 */ s16 m5A4;
     /* 0x5A6 */ u8 unk5A6[2];
-    /* 0x5A8 */ int m5A8;
+    /* 0x5A8 */ SCreature* mTurnFollower; // the follower whose turn it is
     /* 0x5AC */ u8 mTurnFlag; // placeholder
     /* 0x5AD */ s8 m5AD;
-    /* 0x5AE */ u8 unk5AE[2];
-    /* 0x5B0 */ int m5B0;
+    /* 0x5AE */ s16 mTroubleTime;
+    /* 0x5B0 */ SCreature* mTroubled; // the follower last told of trouble
     /* 0x5B4 */ u8 m5B4[4]; // (HostBD28; returned by a virtual; placeholder)
 };
 
