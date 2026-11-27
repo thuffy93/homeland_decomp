@@ -1580,7 +1580,7 @@ config.libs += [
             Object(NonMatching, "alone/SAbioBoxUnstable.cpp", source="shared/SAbioBoxUnstable.cpp"),
             Object(NonMatching, "alone/SCreature.cpp", source="shared/SCreature.cpp"),
             Object(NonMatching, "alone/SPlayer.cpp", source="shared/SPlayer.cpp"),
-            Object(NonMatching, "alone/SPlayerNetIDArray.cpp", source="shared/SPlayerNetIDArray.cpp"),
+            Object(Matching, "alone/SPlayerNetIDArray.cpp", source="shared/SPlayerNetIDArray.cpp"),
             Object(NonMatching, "alone/unk_0BDC7C.cpp"),
             Object(NonMatching, "alone/unk_0BDD60.cpp"),
             Object(Matching, "alone/unk_0BDFB8.cpp"),
