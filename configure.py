@@ -1590,7 +1590,7 @@ config.libs += [
             Object(NonMatching, "alone/SMonster.cpp", source="shared/SMonster.cpp"),
             Object(NonMatching, "alone/SCitizen.cpp", source="shared/SCitizen.cpp"),
             Object(NonMatching, "alone/SThoughtBeing.cpp", source="shared/SThoughtBeing.cpp"),
-            Object(NonMatching, "alone/unk_0C8F48.cpp"),
+            Object(Matching, "alone/unk_0C8F48.cpp"),
             Object(NonMatching, "alone/unk_0CA068.cpp"),
             Object(Matching, "alone/unk_0CA778.cpp"),
             Object(NonMatching, "alone/unk_0CA990.cpp"),

@@ -2598,17 +2598,17 @@ alone/SThoughtBeing.cpp:
 	.bss        start:0x0004C7D0 end:0x0004C828
 
 alone/unk_0C8F48.cpp:
-	.text       start:0x000C8F48 end:0x000CA068
+	.text       start:0x000C8F48 end:0x000CA0BC
 	.ctors      start:0x000005F8 end:0x000005FC
 	.rodata     start:0x00054B00 end:0x00054B40
 	.data       start:0x00024218 end:0x000242C0
-	.bss        start:0x0004C828 end:0x00052A68
+	.bss        start:0x0004C828 end:0x00052A88
 
 alone/unk_0CA068.cpp:
-	.text       start:0x000CA068 end:0x000CA778
+	.text       start:0x000CA0BC end:0x000CA778
 	.ctors      start:0x000005FC end:0x00000600
 	.rodata     start:0x00054B40 end:0x00054B48
-	.bss        start:0x00052A68 end:0x00052AE0
+	.bss        start:0x00052A88 end:0x00052AE0
 
 alone/unk_0CA778.cpp:
 	.text       start:0x000CA778 end:0x000CA990

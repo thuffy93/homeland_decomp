@@ -83,6 +83,28 @@ extern u8 gBoxStates[];                           // SAbioBoxStable.cpp
 u8 FindSummonSpot(Vec2* out, SZone* zone, const Vec2* center, const f32* angle, u32 tries, f32 size, f32 dist, f32 step);
 void SubPlayerJoined(SSubPlayer* p);
 }
+#ifndef MODULE_SERVER
+extern "C" {
+unsigned long strlen(const char* s);
+char* strcpy(char* dst, const char* src);
+char* strcat(char* dst, const char* src);
+int sprintf(char* buf, const char* format, ...);
+struct Random;
+extern Random lbl_801ACAA4;                       // the game's random generator
+u16 fn_8001A8E0(Random* r, u16 lo, u16 hi);
+void fn_8001B600(int n, char* buf, int size);     // a number as text
+int fn_80006BD0();                                // the local fellow's ID
+}
+extern const char* gCitizenNames[0x26C];
+extern u8 gScriptClasses[];
+void* FindScriptClass(void* table, const char* name);
+void ScriptInit(void* self, void* cls, SCreature* owner);
+struct MapText {
+    u8 unk0[4];
+    const char* mName;
+};
+MapText* FindMapText(int name);
+#endif
 f32 GetModelSize(int kind);
 void HostSendEscaped(SPlayer* player);
 
@@ -164,6 +186,15 @@ SAccountPlayer* NewAccountPlayer(int a, const u8* look, int b, const char* name)
     return ::new (CheckCell(gNetObjects.AllocBefore(sizeof(SAccountPlayer), PLAYER_MAX))) SAccountPlayer(a, look, b, name);
 }
 
+#ifndef MODULE_SERVER
+SAccountPlayer* NewAccountPlayerAt(u32 index, int a, const u8* look, int b, const char* name) {
+    if (index >= PLAYER_MAX) {
+        HANG();
+    }
+    return ::new (CheckCell(gNetObjects.AllocAt(sizeof(SAccountPlayer), index))) SAccountPlayer(a, look, b, name);
+}
+#endif
+
 SAccountPlayer* NewAccountPlayerWithId(u16 id, int a, const u8* look) {
     return ::new (CheckCell(gNetObjects.AllocId(sizeof(SAccountPlayer), id))) SAccountPlayer(a, look, -1, "\x83\x4E\x83\x47\x83\x58\x83\x5E\x81\x5B");
 }
@@ -175,6 +206,27 @@ SSubPlayer* NewSubPlayer(int name, SAccountPlayer* partner) {
     return ::new (CheckCell(gNetObjects.AllocAt(sizeof(SSubPlayer), 1))) SSubPlayer(name, partner);
 #endif
 }
+
+#ifndef MODULE_SERVER
+// A fellow built in a cell, with its script instance.
+SFellow* InitFellow(void* cell, int name) {
+    SFellow* f = ::new (CheckCell(cell)) SFellow(name);
+    void* cls = FindScriptClass(gScriptClasses, FindMapText(name)->mName);
+    if (!cls) {
+        HANG();
+    }
+    ScriptInit(&f->mScriptObj, cls, f);
+    return f;
+}
+
+SFellow* NewFellowAt(int index, int name) {
+    return InitFellow(gNetObjects.AllocAt(sizeof(SFellow), index), name);
+}
+
+SFellow* NewFellowWithId(u16 id, int name) {
+    return InitFellow(gNetObjects.AllocId(sizeof(SFellow), id), name);
+}
+#endif
 
 }
 
@@ -218,6 +270,52 @@ SCreature* MakeBoxStable(int a, u8 box, s8 kind, u16 count) {
 }
 
 u32 CountCreatures();
+SAccountPlayer* FindPlayerByAccount(int account);
+
+#ifndef MODULE_SERVER
+// The second local player: a free ID, and the citizen name of its kind (with
+// a number while it is taken) unless it has its own.
+SAccountPlayer* NewNamedPlayer(int kind, const char* name) {
+    if (lbl_804D6DA4 == 0) {
+        HANG();
+    }
+    if (CountCreatures() == PLAYER_MAX) {
+        return 0;
+    }
+    u16 id;
+    do {
+        id = fn_8001A8E0(&lbl_801ACAA4, 0x1000, 0xFFFF);
+    } while (FindPlayerByAccount(id));
+    char text[0x15] = {0};
+    if (name && strlen(name)) {
+        strcpy(text, name);
+    } else {
+        char base[0x15] = {0};
+        char number[4];
+        if (kind == 0) {
+            HANG();
+        }
+        if (kind >= 0x26C) {
+            HANG();
+        }
+        strcpy(base, gCitizenNames[kind]);
+        strcpy(text, base);
+        int i = 2;
+        do {
+            if (!FindPlayerByName(text)) {
+                break;
+            }
+            strcpy(text, base);
+            fn_8001B600(i, number, 2);
+            strcat(text, number);
+        } while (i++ < 10);
+    }
+    if (FindPlayerByName(text)) {
+        sprintf(text, "%d", id);
+    }
+    return NewAccountPlayer(kind, 0, id, text);
+}
+#endif
 
 }
 
@@ -408,6 +506,24 @@ SFellow* FellowById(int id) {
     HANG();
     return 0;
 }
+
+#ifndef MODULE_SERVER
+}
+
+SAccountPlayer* FirstAccountPlayer() {
+    SCreature* c = (SCreature*)fn_80019178(&gNetObjects, 0);
+    if (!c) {
+        HANG();
+    }
+    return ToAccountPlayer(c);
+}
+
+extern "C" {
+
+SFellow* LocalFellow() {
+    return FellowById(fn_80006BD0());
+}
+#endif
 
 int CreatureIndex(SCreature* c) {
     return gNetObjects.IndexOf(c);
