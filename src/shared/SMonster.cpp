@@ -662,6 +662,8 @@ int RelationC6550(void* monster, int player) {
 }
 
 // Picks the player to fight from two candidates.
+#pragma push
+#pragma optimization_level 2
 void SMonster::ChooseTarget(u16 a, u16 b) {
     if (!CanGuard() && !V70()) {
         HANG();
@@ -684,6 +686,7 @@ void SMonster::ChooseTarget(u16 a, u16 b) {
         mTarget = 0xFFFF;
     }
 }
+#pragma pop
 
 SCreature* SMonster::V120() {
     SCreature* c = mZone->Find(mTarget);

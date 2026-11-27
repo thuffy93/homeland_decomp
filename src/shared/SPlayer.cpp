@@ -1541,6 +1541,8 @@ extern "C" void fn_2_B5D20(SCreature* a, SCreature* b) {
 }
 
 // Binds the player of the two to the monster.
+#pragma push
+#pragma optimization_level 1
 static int Meet(SCreature* a, SCreature* b) {
     SPlayer* p = (a->mType & 0x10) ? (SPlayer*)a : 0;
     SMonster* m;
@@ -1552,6 +1554,7 @@ static int Meet(SCreature* a, SCreature* b) {
     }
     return p->Bind(m);
 }
+#pragma pop
 
 // Brings a and b together, moving whichever can move.
 static int Approach(SCreature* a, SCreature* b) {
@@ -2834,6 +2837,8 @@ struct ChainRing {
 #endif
 
 // Tells the followers in turn of their group's trouble.
+#pragma push
+#pragma optimization_level 2
 void SPlayer::TickTrouble() {
     if (mFollowers.mCount <= 0) {
         HANG();
@@ -2871,6 +2876,7 @@ void SPlayer::TickTrouble() {
         }
     }
 }
+#pragma pop
 
 u8 SPlayer::AnyChainSlotElapsed(int extra) {
     ChainRing chain;
