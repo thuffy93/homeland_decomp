@@ -269,6 +269,8 @@ u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, u8 code);
 u8 fn_4_174F0(SAbioBox* box, SCreature* by, int kind, u16 amount, s16 power);
 }
 
+#pragma push
+#pragma optimization_level 1
 u8 WorldStateQuery13C(void* obj, void* by, int kind, u16 a, s16 b) {
     SAbioBox* box = (SAbioBox*)obj;
     SCreature* c = (SCreature*)by;
@@ -294,6 +296,7 @@ u8 WorldStateQuery13C(void* obj, void* by, int kind, u16 a, s16 b) {
     }
     return 0;
 }
+#pragma pop
 
 // Gives the opener an item: 0 given, 1 bag full, 2 not allowed, 4 none (0x272).
 extern "C" u8 fn_4_16E90(SAbioBox* box, SCreature* by, int item) {
