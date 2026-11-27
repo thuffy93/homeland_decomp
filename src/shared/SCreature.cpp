@@ -213,7 +213,6 @@ extern ClientRecord* gCurClient;
 
 int GetModeFrameCount();
 
-void JumpPlayer(SAccountPlayer* player, int map, int a, int kind, u16 entry, f32 b); // alone 0xBF5F8 (placeholder)
 
 // A creature message with a 16-bit argument (placeholder).
 struct CreatureMsg {
@@ -2069,9 +2068,17 @@ ZoneJump* SCreature::GetZoneJump() {
 
 void EndTechnique(SCreature* creature) {
     if (creature->mZoneJump.mId != 0xFFFF) {
+        int map;
+        int a;
+        int kind;
+        u16 entry;
         SCreature* target = creature->mZone->Find(creature->mZoneJump.mId);
-        JumpPlayer(ToAccountPlayer(target), creature->mZoneJump.mMap,
-                   creature->mZoneJump.m8, creature->mZoneJump.mKind, creature->mZoneJump.mEntry, 0.5f);
+        entry = creature->mZoneJump.mEntry;
+        kind = creature->mZoneJump.mKind;
+        a = creature->mZoneJump.m8;
+        map = creature->mZoneJump.mMap;
+        SAccountPlayer* player = ToAccountPlayer(target);
+        player->WarpHere(map, a, kind, entry, 0.5f);
         creature->ClearZoneJump();
     }
 }
