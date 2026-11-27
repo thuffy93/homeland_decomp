@@ -456,8 +456,8 @@ int UnlockFacing__9SCreatureFv(int);
 #define SBC_ADE28 UnlockFacing__9SCreatureFv
 int SetFacingSpeed__9SCreatureFPff(int, f32*, f32);
 #define SBC_ADE90 SetFacingSpeed__9SCreatureFPff
-int fn_4_1E95C(int, int, f32*, f32);
-#define SBC_ADF44 fn_4_1E95C
+int SetFacingMotion__9SCreatureFiPff(int, int, f32*, f32);
+#define SBC_ADF44 SetFacingMotion__9SCreatureFiPff
 int Face__9SCreatureFP9SCreature(int, int);
 #define SBC_AE01C Face__9SCreatureFP9SCreature
 int SetHeading__9SCreatureFPC4Vec2i(void*, int*, void*);
@@ -560,8 +560,8 @@ int NearParty__7SPlayerFP12ScriptObject(int, int);
 #define SBC_BB884 NearParty__7SPlayerFP12ScriptObject
 int WorldKeyB__FPv(int);
 #define SBC_BD92C WorldKeyB__FPv
-int fn_4_30624(int, u8);
-#define SBC_BEB6C fn_4_30624
+int SendEscaped__14SAccountPlayerFi(int, u8);
+#define SBC_BEB6C SendEscaped__14SAccountPlayerFi
 u8 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri(int, int);
 #define SBC_BEC18 SetHandsPartner__14SAccountPlayerFP14SAccountPlayeri
 int SetHandsAll__14SAccountPlayerFUc(int, int);
