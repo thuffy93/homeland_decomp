@@ -1363,6 +1363,26 @@ public:
     /* 0x493 */ s8 mKind;
 };
 
+// A stable box (SAbioBoxStable.cpp): one of 250 boxes whose state (0 shut
+// for now, 1 opened, 2 broken) is kept in a saved table; its script's
+// onAsk decides what it gives, and taking anything opens it for good.
+// Placeholder names.
+class SAbioBoxStable : public SAbioBox {
+public:
+    SAbioBoxStable(int a, u8 box, s8 kind, u16 count);
+    virtual ~SAbioBoxStable() {}
+    virtual void V98();
+    virtual void OnOpen(SCreature* by);
+    virtual void OnItem(SCreature* by, int item, int result);
+    virtual void OnSpawn(SCreature* by, SCreature* spawned);
+    virtual void OnScore(SCreature* by, u16 score);
+    virtual void OnPhenomenon(SCreature* by, u8 code, u8 done);
+    virtual int V168() { return 1; }
+    void Close();
+
+    /* 0x494 */ u8 mBox; // its entry in the table
+};
+
 // A "thought being" (SThoughtBeing.cpp; type 0x8100): a creature that only
 // runs its script (its onTouch when a player touches it). Placeholder names.
 class SThoughtBeing : public SCreature {
