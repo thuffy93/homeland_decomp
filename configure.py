@@ -1157,7 +1157,7 @@ config.libs += [
             Object(Matching, "start/SerLoader.cpp"),
             Object(Matching, "start/unk_0017C8.cpp"),
             Object(Matching, "start/unk_001A50.cpp"),
-            Object(NonMatching, "start/ModeStartSelectPlayData.cpp"),
+            Object(Matching, "start/ModeStartSelectPlayData.cpp"),
             Object(Matching, "start/ModeStartLoadPlayData.cpp"),
             Object(NonMatching, "start/ModeStartCreatePlayData.cpp"),
             Object(Matching, "start/MenuSelectPlayData_Strategy.cpp"),

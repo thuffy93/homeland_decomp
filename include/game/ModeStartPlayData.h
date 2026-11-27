@@ -23,16 +23,75 @@ void fn_8000A0E4();
 }
 void SetNextMode(Mode* mode);
 
+class FramePlayDataInfo;
+class Menu;
+class MenuFix;
+class MenuSelectPlayData;
+class mpsStream;
+struct MemoryCardFile;
+
+// One play data's summary.
+struct PlayDataSlot {
+    /* 0x0 */ int mHours;
+    /* 0x4 */ int mMins;
+    /* 0x8 */ int m8;
+    /* 0xC */ u16 mC;
+};
+
 class ModeStartSelectPlayData : public Mode {
 public:
     ModeStartSelectPlayData() : Mode(2) {}
-    virtual ~ModeStartSelectPlayData();
+    virtual ~ModeStartSelectPlayData() {}
     virtual void Enter();
     virtual void Exit();
     virtual void Update();
     virtual void Draw();
 
-    /* 0x410 */ u8 unk410[0x4D4 - 0x410];
+    void Reset();
+    void Finish(int next);
+    void Next();
+    void CloseInfo();
+    static void OnRestore(int result);
+    static void OnFind(int result, MemoryCardFile* files, int count);
+    static void OnLoad(int result, mpsStream* s);
+    static int OnSelect(void* user, MenuSelectPlayData* menu, int sel);
+    static int OnAskErase(void* user, int choice);
+    static int OnNew(void* user, MenuSelectPlayData* menu, int sel);
+    static int OnOptions(void* user, MenuSelectPlayData* menu, int sel);
+    static int OnNetwork(void* user, MenuSelectPlayData* menu, int sel);
+    static int OnCancel(void* user, MenuSelectPlayData* menu);
+    static int OnCardMenu(void* user, MenuFix* menu, int sel);
+    static int OnCardMenuCancel(void* user, MenuFix* menu);
+    static void OnErase(int result);
+    static void OnFormat(int result);
+    static int OnOption(void* user, MenuFix* menu, int sel);
+    static int OnOptionCancel(void* user, MenuFix* menu);
+    static int OnConfirm(void* user, int choice);
+
+    /* 0x410 */ int mStep;
+    /* 0x414 */ int mNext;   // 0: load, 1: create, 2: network
+    /* 0x418 */ int mCount;  // files on the card
+    /* 0x41C */ int mSel;
+    /* 0x420 */ int mPrevSel;
+    /* 0x424 */ int mLoaded; // summaries read so far
+    /* 0x428 */ u8 m428;
+    /* 0x429 */ u8 m429;
+    /* 0x42A */ s8 mCreate;
+    /* 0x42C */ PlayDataSlot mSlots[10];
+    /* 0x4CC */ Menu* mMenu;
+    /* 0x4D0 */ FramePlayDataInfo* mInfo;
+};
+
+class ModeStartCreatePlayData : public Mode {
+public:
+    ModeStartCreatePlayData(u8 save);
+    virtual ~ModeStartCreatePlayData();
+    virtual void Enter();
+    virtual void Exit();
+    virtual void Update();
+    virtual void Draw();
+
+    /* 0x410 */ u8 unk410[0x4DC - 0x410];
 };
 
 class ModeStartLoadPlayData : public Mode {

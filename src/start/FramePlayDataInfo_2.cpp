@@ -20,12 +20,12 @@ public:
     virtual ~FramePlayDataInfo() {}
     virtual void Update();
     virtual void Draw();
-    void Set(int hours, int mins, int a, s16 b);
+    void Set(int hours, int mins, int a, u16 b);
 
     /* 0x18 */ int mHours;
     /* 0x1C */ int mMins;
     /* 0x20 */ int m20;
-    /* 0x24 */ s16 m24;
+    /* 0x24 */ u16 m24;
 };
 
 FramePlayDataInfo::FramePlayDataInfo() {
@@ -45,7 +45,7 @@ void FramePlayDataInfo::Draw() {
     DrawText(0x8C, 8, text, lbl_804D5C8C, 0x14);
 }
 
-void FramePlayDataInfo::Set(int hours, int mins, int a, s16 b) {
+void FramePlayDataInfo::Set(int hours, int mins, int a, u16 b) {
     if (hours <= 999) {
         mHours = hours;
         mMins = mins;

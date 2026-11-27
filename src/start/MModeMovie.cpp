@@ -3,7 +3,7 @@
 // (unk_0062EC.cpp), then waits for the disc to be ready and starts the next
 // movie or the play-data select mode. Names are placeholders.
 #include "types.h"
-#include "game/Mode.h"
+#include "game/ModeStartPlayData.h"
 #include "game/TaskManager.h"
 #include "game/main/Pad.h"
 extern "C" int OSGetResetButtonState(void);
@@ -40,18 +40,6 @@ void fn_1_74C4();                          // stops the sound
 void fn_1_74F0();                          // closes the movie
 u8 fn_1_7550();                            // the movie has ended
 }
-
-class ModeStartSelectPlayData : public Mode {
-public:
-    ModeStartSelectPlayData() : Mode(2) {}
-    virtual ~ModeStartSelectPlayData();
-    virtual void Enter();
-    virtual void Exit();
-    virtual void Update();
-    virtual void Draw();
-
-    /* 0x410 */ u8 unk410[0x4D4 - 0x410];
-};
 
 class MModeMovie : public Mode {
 public:
