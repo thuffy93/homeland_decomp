@@ -69,6 +69,7 @@ public:
     void Send(SCreature* owner, TechniqueMsg* msg);
     // After Execute (StateSCreatureUseTechnique; alone 0xE8508, placeholder).
     void Started(SCreature* owner);
+    u16 Target() const { return mTarget; } // a const getter: CanUseImpl loads it first
 
     /* 0x0 */ int mId;
     /* 0x4 */ int mKind; // < 0x1F

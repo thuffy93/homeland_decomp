@@ -3,9 +3,8 @@
 // and their table are generated (build/scratch/stgen.py) into
 // STechniqueFactory.inc.
 //
-// NONMATCHING (alone and server alike): CanUseImpl (register order),
-// Started (the loop's offset starts as `mr` from the index), RateImpl (the
-// bool flag is narrowed with clrlwi for V20's u8 parameter).
+// NONMATCHING (alone and server alike): Started (95.6%: the loop's offset
+// starts as `mr` from the index).
 #include "game/STechnique.h"
 #include "game/SCreature.h"
 #include "game/StateS.h"
@@ -112,7 +111,7 @@ u8 STechnique::CanUseImpl(SCreature* owner, int arg, u8 flag) {
     if (!(flag & 2) && owner->mParams.mSlots[0xB] != 0x21 && !IsSpell(mId)) {
         return 0;
     }
-    s16 power = owner->mPower;
+    s16 power = (s16)(int)owner->mPower;
     if (power < (s16)V1C(owner)) {
         *(int*)arg = 0;
         return 0;
@@ -122,7 +121,7 @@ u8 STechnique::CanUseImpl(SCreature* owner, int arg, u8 flag) {
         if (!target) {
             return 0;
         }
-        if (!(flag & 4) && !owner->mZone->FindObject(mTarget)) {
+        if (!(flag & 4) && !owner->mZone->FindObject(Target())) {
             return 0;
         }
         if (!(flag & 8) && ActionId(target) == 2) {
