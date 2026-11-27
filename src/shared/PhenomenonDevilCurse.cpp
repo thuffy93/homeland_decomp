@@ -106,6 +106,8 @@ void PhenomenonDevilCurse::Cure(PhenomenonResult* out) {
     delete heal;
 }
 
+#pragma push
+#pragma optimization_level 2
 int BestOfMindAgility(SCreature* c) {
     u8 best = c->Base()->GetMind();
     u8 agility = c->Base()->GetAgility();
@@ -114,5 +116,6 @@ int BestOfMindAgility(SCreature* c) {
     }
     return best;
 }
+#pragma pop
 
 PHENOMENON_DEFINE(PhenomenonDevilCurse, 0x37)

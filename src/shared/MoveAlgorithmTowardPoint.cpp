@@ -44,6 +44,8 @@ void MoveAlgorithmTowardPoint::Enter() {
 
 void MoveAlgorithmTowardPoint::Exit() {}
 
+#pragma push
+#pragma optimization_level 1
 void MoveAlgorithmTowardPoint::Update() {
     if (!((Camera*)mOwner->mZone)->GetField()) {
         HANG();
@@ -64,6 +66,7 @@ void MoveAlgorithmTowardPoint::Update() {
         MoveToward(&to, 0.0f, 0);
     }
 }
+#pragma pop
 
 int MoveAlgorithmTowardPoint::V14() {
     return 1;
