@@ -1383,6 +1383,31 @@ public:
     /* 0x494 */ u8 mBox; // its entry in the table
 };
 
+// An unstable box (SAbioBoxUnstable.cpp): a box of a kind from the box
+// table that vanishes after 840 frames (gone at 900) or once it has given
+// its uses away; what it gives is rolled from its kind's weighted list.
+// Placeholder names.
+class SAbioBoxUnstable : public SAbioBox {
+public:
+    SAbioBoxUnstable(int a, int kind);
+    virtual ~SAbioBoxUnstable() {}
+    virtual void V94();
+    virtual void OnAsk(SCreature* asker);
+    virtual void OnOpen(SCreature* by);
+    virtual void OnItem(SCreature* by, int item, int result);
+    virtual void OnSpawn(SCreature* by, SCreature* spawned);
+    virtual void OnScore(SCreature* by, u16 score);
+    virtual void OnPhenomenon(SCreature* by, u8 code, u8 done);
+    virtual int V168() { return 0; }
+    void SetKind(int kind);
+    void Vanish();
+    void Use();
+
+    /* 0x494 */ int mBoxKind;  // its entry in the box table
+    /* 0x498 */ int mPending;  // an item it still holds for the opener (bag full)
+    /* 0x49C */ s16 mAge;      // frames since it appeared
+};
+
 // A "thought being" (SThoughtBeing.cpp; type 0x8100): a creature that only
 // runs its script (its onTouch when a player touches it). Placeholder names.
 class SThoughtBeing : public SCreature {
