@@ -17,7 +17,7 @@ s32 fn_800722BC();
 s32 fn_800722C0();
 s32 fn_80073DF8();
 s32 fn_80074940();
-s32 fn_8007922C();
+s32 fn_8007922C(u8 *arg0, u8 arg1, u8 arg2, u8 *arg3);
 s16 fn_800793B0();
 
 s32 fn_8007B768(u8 *arg0, u8 *arg1, s32 arg2);
@@ -470,30 +470,30 @@ loop_26:
             var_r27 += 1;
             goto loop_26;
         }
-        FIELD(temp_r31, u16 *, 4) = (u16) (FIELD(temp_r31, u16 *, 4) + var_r28);
+        FIELD(temp_r31, u16 *, 4) += var_r28;
     }
 }
 
 s32 fn_8007C45C(u8 *arg0, s16 arg1) {
     switch (arg1) {                                 /* irregular */
     case 0:
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) | 8);
+        FIELD(arg0, s16 *, 4) |= 8;
         FIELD(arg0, s16 *, 0xC) = 0xC023;
         return 0;
     case 1:
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) & 0xFFFFFFF7);
+        FIELD(arg0, s16 *, 4) &= 0xFFFFFFF7;
         FIELD(arg0, s8 *, 0x19) = 0;
         /* Duplicate return node #9. Try simplifying control flow for better match */
         return 0;
     case 2:
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) | 8);
+        FIELD(arg0, s16 *, 4) |= 8;
         FIELD(arg0, s16 *, 0xC) = 0xC223;
         FIELD(arg0, s8 *, 0x18) = 5;
         FIELD(arg0, s8 *, 0x19) = 0;
         /* Duplicate return node #9. Try simplifying control flow for better match */
         return 0;
     case 4:
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) | 8);
+        FIELD(arg0, s16 *, 4) |= 8;
         FIELD(arg0, s16 *, 0xC) = 0xC223;
         FIELD(arg0, s8 *, 0x18) = 5;
         FIELD(arg0, s8 *, 0x19) = 1;
@@ -546,7 +546,7 @@ u8 *fn_8007C640(u8 *arg0, s16 arg1) {
         temp_r6 = FIELD(arg0, s32 *, 0);
         if ((s32) (temp_r6 - (u32) (arg0 + 8)) >= arg1) {
             FIELD(arg0, s32 *, 0) = (s32) (temp_r6 - arg1);
-            FIELD(arg0, u16 *, 4) = (u16) (FIELD(arg0, u16 *, 4) + arg1);
+            FIELD(arg0, u16 *, 4) += arg1;
             return arg0;
         }
     }
@@ -589,16 +589,17 @@ s16 fn_8007C680(u8 **arg0, u8 *arg1, u16 arg2) {
     return total;
 }
 
+typedef struct C760Buf { u8 *mData; u16 mLen; } C760Buf;
+
 void fn_8007C760(u8 **arg0, u16 arg1) {
-    u8 *temp_r5;
+    C760Buf *temp_r5;
 
     if (arg0 != NULL) {
-        temp_r5 = *arg0;
-        if (temp_r5 == NULL) {
-            return;
-        }
-        if ((arg1 != 0) && ((u16) FIELD(temp_r5, u16 *, 4) >= arg1)) {
-            FIELD(temp_r5, u16 *, 4) = arg1;
+        temp_r5 = (C760Buf *) *arg0;
+        if (temp_r5 != NULL) {
+            if ((arg1 != 0) && (temp_r5->mLen >= arg1)) {
+                temp_r5->mLen = arg1;
+            }
         }
     }
 }
@@ -677,7 +678,7 @@ void fn_8007C96C(u8 *arg0, s32 arg1, u32 arg2) {
     FIELD(arg0, u32 *, 0x10) = temp_r0;
     var_r5 = (temp_r3 >> 3U) & 0x3F;
     if (temp_r0 < temp_r5) {
-        FIELD(arg0, s32 *, 0x14) = (s32) (FIELD(arg0, s32 *, 0x14) + 1);
+        FIELD(arg0, s32 *, 0x14) += 1;
     }
     temp_r4 = 0x40 - var_r5;
     FIELD(arg0, s32 *, 0x14) = (s32) (FIELD(arg0, s32 *, 0x14) + (arg2 >> 0x1DU));

@@ -48,21 +48,21 @@ s32 fn_80090FB8(s32 arg0);
 void fn_80091058(void);
 void fn_800911A0(void);
 s16 fn_80091404(u8 *arg0, u8 *arg1, s32 arg3);
-s32 fn_80091574(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5);
+s16 fn_80091574(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5);
 s16 fn_800916C4(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3);
 s16 fn_800917D0(u8 *p, s32 len, u8 **opt, s16 *optlen);
 s32 fn_80091890(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u8 *arg4, s32 arg5);
 s16 fn_80091D60(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 fn_80091E54(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 fn_80091F24(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg3);
-s32 fn_80092190(s32 arg0, s32 len, u8 *src, s32 ifn);
-s32 fn_80092390(u8 *arg0, s32 arg1, s16 arg2);
-s16 fn_8009269C(u8 *arg0, s32 arg1, s32 arg3);
-s32 fn_80092764(u8 *p, s32 len, u8 *addr, s32 arg3);
+s16 fn_80091E54(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s16 fn_80091F24(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg2, s16 arg3);
+s16 fn_80092190(s32 arg0, s32 len, u8 *src, s16 ifn);
+s16 fn_80092390(u8 *arg0, s32 arg1, s16 arg2);
+s16 fn_8009269C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+s16 fn_80092764(u8 *p, s32 len, u8 *addr, s32 arg3);
 s16 fn_800928A0(u8 *arg0, u8 *arg1, u8 arg2, u8 *arg3, s16 arg4);
-s32 fn_80092C18(u8 *arg0);
-s32 fn_80092D5C(u8 *arg0);
+s16 fn_80092C18(u8 *arg0);
+s16 fn_80092D5C(u8 *arg0);
 s16 fn_80092EA4(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4);
 s32 fn_80093054(u8 *arg0, u8 *arg1, s32 arg2);
 u8 *fn_800931D8(u32 arg0, u32 arg1, s16 arg2, s16 arg3);
@@ -407,7 +407,7 @@ loop_35:
                 FIELD(var_r29, s16 *, 0xA) = (s16) (temp_r3 - 1);
                 temp_r4 = FIELD(var_r29, u8 **, 0x10);
                 if (temp_r4 != NULL) {
-                    FIELD(temp_r4, s16 *, 4) = (s16) (FIELD(temp_r4, s16 *, 4) - 1);
+                    FIELD(temp_r4, s16 *, 4) -= 1;
                 }
             } else {
                 temp_r0 = FIELD(var_r29, s16 *, 4);
@@ -545,7 +545,7 @@ s16 fn_80091404(u8 *arg0, u8 *arg1, s32 arg3) {
     return 0;
 }
 
-s32 fn_80091574(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5) {
+s16 fn_80091574(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5) {
     s32 sp20;
     s16 temp_r0_2;
     s16 var_r0;
@@ -602,10 +602,10 @@ loop_22:
 }
 
 s16 fn_800916C4(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
+    s16 optlen;
     BufCursor cur;
     u8 hdr[0x18];
     u8 *opt;
-    s16 optlen;
     u8 *p;
     s32 len;
     s16 r;
@@ -766,7 +766,7 @@ loop_27:
                         FIELD((temp_r3 + (FIELD(temp_r3, s32 *, 4) * 0xC)), s16 *, 0xC) = (s16) FIELD(FIELD(var_r30, u8 **, 0x10), s16 *, 0x30);
                         temp_r5 = FIELD(temp_r3, s32 *, 4) * 0xC;
                         fn_800818FC(temp_r3 + (temp_r5 + 0x10), FIELD(FIELD(var_r30, u8 **, 0x10), s32 *, 0x34), temp_r5);
-                        FIELD(temp_r3, s32 *, 4) = (s32) (FIELD(temp_r3, s32 *, 4) + 1);
+                        FIELD(temp_r3, s32 *, 4) += 1;
                         var_r22 = fn_8008C058(temp_r3, FIELD(var_r30, u8 **, 0x10) + 8, FIELD(var_r30, s16 *, 8), var_r30 + 0x28);
                         fn_80081BF8(temp_r3);
                     }
@@ -830,11 +830,11 @@ block_72:
 }
 
 s16 fn_80091D60(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 sp30;
-    s32 sp20;
-    s32 sp18;
+    u32 sp30[1];
+    u32 sp20[4];
+    u32 sp18[2];
     s16 temp_r31;
-    u8 * temp_r3;
+    s16 temp_r3;
     u8 * temp_r30;
     u32 temp_r31_2;
 
@@ -854,15 +854,15 @@ s16 fn_80091D60(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_r31_2 = temp_r31 - 0x18;
     if (temp_r31_2 >= 8U) {
         fn_800817EC((BufCursor*)(temp_r30 + 4), (u32)(0x18));
-        temp_r3 = (u8 *) (fn_80091E54((s32)(temp_r30), (s32)(temp_r31_2), (s32)(arg1), (s32)(arg3)));
-        if ((s32) temp_r3 < 0) {
-            return (s32) temp_r3;
+        temp_r3 = fn_80091E54((s32)(temp_r30), (s32)(temp_r31_2), (s32)(arg1), (s32)(arg3));
+        if (temp_r3 < 0) {
+            return temp_r3;
         }
     }
     return fn_80091F24((s32)((u8*)&sp18), (s32)(arg1), (s32)(arg2), (s32)(arg3));
 }
 
-s32 fn_80091E54(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s16 fn_80091E54(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 temp_r0_2;
     s32 var_r27;
     u8 temp_r0;
@@ -895,7 +895,7 @@ loop_10:
     goto loop_10;
 }
 
-s32 fn_80091F24(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s16 fn_80091F24(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 sp4A;
     s8 sp49;
     s8 sp48;
@@ -935,11 +935,11 @@ s32 fn_80091F24(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             temp_r5 = temp_r3_2 + 2;
             sp48 = 2;
             sp49 = (s8) (temp_r5 >> 3);
-            FIELD(temp_r3, s32 *, 8) = (s32) (FIELD(temp_r3, s32 *, 8) + temp_r5);
+            FIELD(temp_r3, s32 *, 8) += temp_r5;
             FIELD((temp_r3 + (FIELD(temp_r3, s32 *, 4) * 0xC)), s16 *, 0xC) = temp_r5;
             fn_800818FC(temp_r3 + ((FIELD(temp_r3, s32 *, 4) * 0xC) + 0x10), &sp48, temp_r5);
             var_r30 = 0x20;
-            FIELD(temp_r3, s32 *, 4) = (s32) (FIELD(temp_r3, s32 *, 4) + 1);
+            FIELD(temp_r3, s32 *, 4) += 1;
         }
     }
     temp_r28 = (u8 *) (fn_800928A0((u8 *)(temp_r3), (u8 *)(arg0 + 8), (u8)(var_r30), (u8 *)((u8*)&sp20), (s16)(arg3)));
@@ -947,14 +947,13 @@ s32 fn_80091F24(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return (s32) temp_r28;
 }
 
-s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg3) {
-    s32 sp28;
-    s32 sp18;
+s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg2, s16 arg3) {
+    u32 sp28[2];
+    u32 sp18[4];
     s16 temp_r31;
-    u8 * temp_r3;
+    s16 temp_r3;
     u8 * temp_r30;
     u32 temp_r31_2;
-    s32 unused0; /* frame filler */
 
     temp_r30 = arg0 + 0x18;
     temp_r31 = FIELD(arg0, s16 *, 0x18);
@@ -969,18 +968,18 @@ s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg3) {
     temp_r31_2 = temp_r31 - 0x10;
     if (temp_r31_2 >= 8U) {
         fn_800817EC((BufCursor*)(temp_r30 + 4), (u32)(0x10));
-        temp_r3 = (u8 *) (fn_80092190((s32)(temp_r30), (s32)(temp_r31_2), (u8 *)(arg1), (s32)(arg3)));
-        if ((s32) temp_r3 < 0) {
-            return (s32) temp_r3;
+        temp_r3 = fn_80092190((s32)(temp_r30), (s32)(temp_r31_2), (u8 *)(arg1), arg3);
+        if (temp_r3 < 0) {
+            return temp_r3;
         }
     }
-    return fn_80092390((u8 *)((u8*)&sp18), (s32)(arg1), (s16)(arg3));
+    return fn_80092390((u8 *)sp18, (s32)(arg1), arg3);
 }
 
 /* Runs a router advertisement's options: the source link-layer address,
  * the prefixes and the MTU; without a link-layer address, the router's
  * neighbour entry is marked as one too. */
-s32 fn_80092190(s32 arg0, s32 len, u8 *src, s32 ifn) {
+s16 fn_80092190(s32 arg0, s32 len, u8 *src, s16 ifn) {
     BufCursor c;
     u8 pre[0x20];
     struct {
@@ -1063,7 +1062,7 @@ s32 fn_80092190(s32 arg0, s32 len, u8 *src, s32 ifn) {
     return 0;
 }
 
-s32 fn_80092390(u8 *arg0, s32 arg1, s16 arg2) {
+s16 fn_80092390(u8 *arg0, s32 arg1, s16 arg2) {
     s32 sp2C;
     u8 *sp28;
     s32 sp24;
@@ -1183,15 +1182,14 @@ loop_40:
     return 0;
 }
 
-s16 fn_8009269C(u8 *arg0, s32 arg1, s32 arg3) {
-    s32 sp28;
-    s32 sp20;
-    s32 sp18;
+s16 fn_8009269C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u32 sp28[2];
+    u32 sp20[2];
+    s32 sp18[2];
     s16 temp_r31;
-    u8 * temp_r3;
+    s16 temp_r3;
     u8 * temp_r30;
     u32 temp_r31_2;
-    s32 unused0; /* frame filler */
 
     temp_r30 = arg0 + 0x18;
     temp_r31 = FIELD(arg0, s16 *, 0x18);
@@ -1203,17 +1201,17 @@ s16 fn_8009269C(u8 *arg0, s32 arg1, s32 arg3) {
     temp_r31_2 = temp_r31 - 8;
     if (temp_r31_2 >= 8U) {
         fn_800817EC((BufCursor*)(temp_r30 + 4), (u32)(8));
-        temp_r3 = (u8 *) (fn_80092764((u8 *)(temp_r30), (s32)(temp_r31_2), (u8 *)(arg1), (s32)(arg3)));
-        if ((s32) temp_r3 < 0) {
-            return (s32) temp_r3;
+        temp_r3 = fn_80092764((u8 *)(temp_r30), (s32)(temp_r31_2), (u8 *)(arg1), (s32)(arg3));
+        if (temp_r3 < 0) {
+            return temp_r3;
         }
     }
-    sp18 = arg1;
-    fn_8008CAB4(arg3, 0xC, &sp18);
+    sp18[0] = arg1;
+    fn_8008CAB4(arg3, 0xC, sp18);
     return 0;
 }
 
-s32 fn_80092764(u8 *p, s32 len, u8 *addr, s32 arg3) {
+s16 fn_80092764(u8 *p, s32 len, u8 *addr, s32 arg3) {
     s16 n;
     u8 *found;
     u8 *o;
@@ -1301,7 +1299,7 @@ block_7:
     FIELD(arg0, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) + 0x18);
     FIELD((arg0 + (FIELD(arg0, u32 *, 4) * 0xC)), s16 *, 0xC) = 0x18;
     fn_800818FC(arg0 + ((FIELD(arg0, u32 *, 4) * 0xC) + 0x10), &sp34, 0x18);
-    FIELD(arg0, u32 *, 4) = (u32) (FIELD(arg0, u32 *, 4) + 1);
+    FIELD(arg0, u32 *, 4) += 1;
     sp34 = 0x88;
     sp35 = 0;
     sp38 = arg2;
@@ -1344,7 +1342,7 @@ loop_23:
             var_r26 = 0;
         } else {
             temp_r23 = *var_r24;
-            FIELD(temp_r25, s16 *, 0x30) = (s16) (FIELD(temp_r25, s16 *, 0x30) + temp_r23);
+            FIELD(temp_r25, s16 *, 0x30) += temp_r23;
             if ((s16) FIELD(temp_r25, s16 *, 0x30) > (s16) FIELD(lbl_804A2330, s16 *, 0x14)) {
                 var_r26 = -0x10E;
             } else {
@@ -1385,7 +1383,7 @@ block_34:
     return fn_8008C058(arg0, arg3, arg4, var_r6);
 }
 
-s32 fn_80092C18(u8 *arg0) {
+s16 fn_80092C18(u8 *arg0) {
     s32 sp2C;
     s32 sp1C;
     u8 * sp18;
@@ -1434,7 +1432,7 @@ s32 fn_80092C18(u8 *arg0) {
     return temp_r31;
 }
 
-s32 fn_80092D5C(u8 *arg0) {
+s16 fn_80092D5C(u8 *arg0) {
     s32 sp2C;
     s32 sp1C;
     u8 * sp18;
@@ -1514,10 +1512,10 @@ s16 fn_80092EA4(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4) {
             temp_r5 = temp_r3_2 + 2;
             sp1C = 1;
             sp1D = (s8) (temp_r5 >> 3);
-            FIELD(arg0, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) + temp_r5);
+            FIELD(arg0, s32 *, 8) += temp_r5;
             FIELD((arg0 + (FIELD(arg0, s32 *, 4) * 0xC)), s16 *, 0xC) = temp_r5;
             fn_800818FC(arg0 + ((FIELD(arg0, s32 *, 4) * 0xC) + 0x10), &sp1C, temp_r5);
-            FIELD(arg0, s32 *, 4) = (s32) (FIELD(arg0, s32 *, 4) + 1);
+            FIELD(arg0, s32 *, 4) += 1;
         }
         goto block_9;
     }
@@ -1529,7 +1527,7 @@ block_9:
     FIELD(arg0, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) + 0x18);
     FIELD((arg0 + (FIELD(arg0, s32 *, 4) * 0xC)), s16 *, 0xC) = 0x18;
     fn_800818FC(arg0 + ((FIELD(arg0, s32 *, 4) * 0xC) + 0x10), &sp40, 0x18);
-    FIELD(arg0, s32 *, 4) = (s32) (FIELD(arg0, s32 *, 4) + 1);
+    FIELD(arg0, s32 *, 4) += 1;
     sp40 = 0x87;
     sp41 = 0;
     sp44 = 0;
@@ -1559,10 +1557,10 @@ s32 fn_80093054(u8 *arg0, u8 *arg1, s32 arg2) {
             temp_r5 = temp_r3 + 2;
             sp14 = 1;
             sp15 = (s8) (temp_r5 >> 3);
-            FIELD(arg0, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) + temp_r5);
+            FIELD(arg0, s32 *, 8) += temp_r5;
             FIELD((arg0 + (FIELD(arg0, s32 *, 4) * 0xC)), s16 *, 0xC) = temp_r5;
             fn_800818FC(arg0 + ((FIELD(arg0, s32 *, 4) * 0xC) + 0x10), &sp14, temp_r5);
-            FIELD(arg0, s32 *, 4) = (s32) (FIELD(arg0, s32 *, 4) + 1);
+            FIELD(arg0, s32 *, 4) += 1;
         }
     }
     FIELD(arg1, s16 *, 0x24) = 0;
@@ -1572,7 +1570,7 @@ s32 fn_80093054(u8 *arg0, u8 *arg1, s32 arg2) {
     FIELD(arg0, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) + 8);
     FIELD((arg0 + (FIELD(arg0, s32 *, 4) * 0xC)), s16 *, 0xC) = 8;
     fn_800818FC(arg0 + ((FIELD(arg0, s32 *, 4) * 0xC) + 0x10), &sp38, 8);
-    FIELD(arg0, s32 *, 4) = (s32) (FIELD(arg0, s32 *, 4) + 1);
+    FIELD(arg0, s32 *, 4) += 1;
     sp38 = 0x85;
     sp39 = 0;
     sp3C = 0;
@@ -1633,7 +1631,7 @@ u8 *fn_800931D8(u32 arg0, u32 arg1, s16 arg2, s16 arg3) {
                 FIELD((temp_r3_2 + (FIELD(temp_r3_2, s32 *, 4) * 0xC)), s16 *, 0xC) = (s16) FIELD(FIELD(temp_r3, u8 **, 0x10), s16 *, 0x30);
                 temp_r5 = FIELD(temp_r3_2, s32 *, 4) * 0xC;
                 fn_800818FC(temp_r3_2 + (temp_r5 + 0x10), FIELD(FIELD(temp_r3, u8 **, 0x10), s32 *, 0x34), temp_r5);
-                FIELD(temp_r3_2, s32 *, 4) = (s32) (FIELD(temp_r3_2, s32 *, 4) + 1);
+                FIELD(temp_r3_2, s32 *, 4) += 1;
                 fn_8008C058(temp_r3_2, FIELD(temp_r3, u8 **, 0x10) + 8, FIELD(temp_r3, s16 *, 8), temp_r3 + 0x28);
                 fn_80081BF8(temp_r3_2);
             }
@@ -1739,7 +1737,7 @@ loop_9:
         if ((u8) FIELD(var_r30, u8 *, 3) == 1) {
             if (fn_80074920(var_r30 + 0x14, arg0, 0x10) == 0) {
                 var_r29 = var_r30;
-                FIELD(var_r30, s16 *, 6) = (s16) (FIELD(var_r30, s16 *, 6) + 1);
+                FIELD(var_r30, s16 *, 6) += 1;
             } else if (var_r28 == NULL) {
                 var_r28 = var_r30;
             } else if ((s16) FIELD(var_r30, s16 *, 6) <= (s16) FIELD(var_r28, s16 *, 6)) {

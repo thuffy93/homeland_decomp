@@ -15,10 +15,10 @@ s32 fn_800818FC();
 s32 fn_80084B30();
 s32 fn_80084BBC();
 s32 fn_80084D64();
-s32 fn_80084E00();
-s16 fn_80084E84();
-s16 fn_80084F54();
-s32 fn_80085010();
+s32 fn_80084E00(s16 n, s32 a, s32 b);
+s32 fn_80084E84(s16 n, s32 a);
+s16 fn_80084F54(s16 n, s16 kind);
+s32 fn_80085010(s16 n, s32 a);
 s16 fn_80085090();
 s16 fn_800852A8();
 
@@ -33,7 +33,7 @@ s16 fn_8008A980(u32 arg0, s32 arg1, u32 arg2, s16 arg3);
 s32 fn_8008AC64(void);
 u8 *fn_8008AC98(u32 arg0, u32 arg1);
 s32 fn_8008ADD0(u32 arg0, u32 arg1, s32 arg2, u16 arg3, u32 arg4);
-s32 fn_8008AEF8(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5);
+s16 fn_8008AEF8(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5);
 s16 fn_8008B19C(u32 arg0);
 s32 fn_8008B230(s32 arg0);
 s32 fn_8008B250(u32 arg0, s16 arg1);
@@ -559,7 +559,7 @@ s32 fn_8008ADD0(u32 dst, u32 gw, s32 mask, u16 flags, u32 oldgw) {
     return 0;
 }
 
-s32 fn_8008AEF8(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5) {
+s16 fn_8008AEF8(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5) {
     s16 var_r11;
     s16 var_r12;
     s16 var_r28;

@@ -44,8 +44,8 @@ extern void *lbl_804A1FE8[]; /* the PPP lock */
 extern u8 lbl_804A9118[];
 extern u8 lbl_804D8B70;
 extern u8 lbl_804D9F16;
-extern u8 lbl_804D9F18[];
-extern u8 lbl_804D9F20[];
+extern u8 lbl_804D9F18[5];
+extern u8 lbl_804D9F20[7];
 extern u8 lbl_804D9F28[]; // "IPcp" (.sdata2)
 
 s32 fn_80071F20();
@@ -87,7 +87,7 @@ s32 fn_8007C5D4();
 u8 ** fn_8007C640();
 s16 fn_8007C680();
 s32 fn_8007C760();
-s32 fn_8007C794();
+u16 fn_8007C794(u8 *arg0);
 void * fn_8007C79C();
 s32 fn_8007C7E0();
 s32 fn_8007C96C();
@@ -178,7 +178,7 @@ void fn_80079380(s32 arg0);
 s32 fn_800793A4(void);
 void fn_800793AC(void);
 s32 fn_800793B0(u8 *arg0, s32 arg1);
-s32 fn_8007941C(u8 *arg0, s32 arg1);
+s16 fn_8007941C(u8 *arg0, s32 arg1);
 u16 fn_80079494(u8 *arg0);
 s32 fn_80079558(s32 arg0, u8 *arg1, u16 arg2);
 u32 fn_800795E8(u8 *arg0, u8 **arg1);
@@ -1022,7 +1022,7 @@ void fn_800771D8(u8 *arg0) {
     if ((u8) FIELD(arg0, u8 *, 3) != 0) {
         fn_8007922C((u8 *)(arg0), (u8)(2), (u8)(FIELD(temp_r30, u8 *, 0xE)), (u8 *)(fn_8007C5D4(FIELD(lbl_804A0AB8, s32 *, 0x1C), FIELD(temp_r30, u16 *, 0x10))));
         fn_8007FC5C(arg0 + 0x10);
-        FIELD(arg0, u8 *, 3) = (u8) (FIELD(arg0, u8 *, 3) - 1);
+        FIELD(arg0, u8 *, 3) -= 1;
         return;
     }
     temp_r30_3 = FIELD(arg0, s32 *, 0xC);
@@ -1086,7 +1086,7 @@ loop_19:
                 var_r4 = 1;
             }
             if (var_r4 != 0) {
-                FIELD(sp10, u16 *, 4) = (u16) (FIELD(sp10, u16 *, 4) - 1);
+                FIELD(sp10, u16 *, 4) -= 1;
                 temp_r3 = FIELD(sp10, u8 **, 0);
                 FIELD(sp10, u8 **, 0) = (u8 *) (temp_r3 + 1);
                 var_r0_2 = *temp_r3;
@@ -1123,7 +1123,7 @@ loop_38:
                 var_r4_2 = 1;
             }
             if (var_r4_2 != 0) {
-                FIELD(sp10, u16 *, 4) = (u16) (FIELD(sp10, u16 *, 4) - 1);
+                FIELD(sp10, u16 *, 4) -= 1;
                 temp_r3_2 = FIELD(sp10, u8 **, 0);
                 FIELD(sp10, u8 **, 0) = (u8 *) (temp_r3_2 + 1);
                 var_r0_3 = *temp_r3_2;
@@ -1229,7 +1229,7 @@ loop_17:
                 var_r4 = 1;
             }
             if (var_r4 != 0) {
-                FIELD(sp10, u16 *, 4) = (u16) (FIELD(sp10, u16 *, 4) - 1);
+                FIELD(sp10, u16 *, 4) -= 1;
                 temp_r3 = FIELD(sp10, u8 **, 0);
                 FIELD(sp10, u8 **, 0) = (u8 *) (temp_r3 + 1);
                 var_r0_2 = *temp_r3;
@@ -1262,7 +1262,7 @@ loop_34:
                 var_r4_2 = 1;
             }
             if (var_r4_2 != 0) {
-                FIELD(sp10, u16 *, 4) = (u16) (FIELD(sp10, u16 *, 4) - 1);
+                FIELD(sp10, u16 *, 4) -= 1;
                 temp_r3_2 = FIELD(sp10, u8 **, 0);
                 FIELD(sp10, u8 **, 0) = (u8 *) (temp_r3_2 + 1);
                 var_r0_4 = *temp_r3_2;
@@ -1294,7 +1294,7 @@ loop_34:
     FIELD(temp_r28, u16 *, 0x10) = (u16) (temp_r22_2 + 0x11);
     fn_8007922C((u8 *)(arg0), (u8)(2), (u8)(FIELD(temp_r28, u8 *, 0xE)), (u8 *)(fn_8007C5D4(FIELD(lbl_804A0968, s8 **, 0x16C), FIELD(temp_r28, u16 *, 0x10))));
     fn_8007FC5C(arg0 + 0x10);
-    FIELD(arg0, u8 *, 3) = (u8) (FIELD(arg0, u8 *, 3) - 1);
+    FIELD(arg0, u8 *, 3) -= 1;
     temp_r3_3 = FIELD(arg0, u8 *, 6);
     if (temp_r3_3 != 0) {
         FIELD(arg0, u8 *, 6) = (u8) (temp_r3_3 - 1);
@@ -2352,7 +2352,7 @@ block_8:
             return -1;
         }
         temp_r7 = temp_r31 + (FIELD(FIELD(arg0, u8 **, 0x2C), u8 *, 8) * 2);
-        FIELD(temp_r7, s16 *, 0x118) = (s16) (FIELD(temp_r7, s16 *, 0x118) + 1);
+        FIELD(temp_r7, s16 *, 0x118) += 1;
         return fn_80080F58(0, 0, FIELD(FIELD(arg0, u8 **, 0x2C), u16 *, 4), temp_r3, temp_r7);
     case 2:
     case 3:
@@ -2393,7 +2393,7 @@ s32 fn_800793B0(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-s32 fn_8007941C(u8 *arg0, s32 arg1) {
+s16 fn_8007941C(u8 *arg0, s32 arg1) {
     u8 sp10[0x4];
 
     if (arg0 == NULL) {
@@ -2717,13 +2717,13 @@ s32 fn_80079C98(s16 arg0, u8 *arg1) {
         FIELD(arg1, s16 *, 0x10) = 0x2D;
         FIELD(arg1, s16 *, 0x12) = 0x10;
         FIELD(arg1, s8 *, 0x14) = 1;
-        FIELD(arg1, s16 *, 4) = (s16) (FIELD(arg1, s16 *, 4) | 4);
-        FIELD(arg1, s16 *, 0x28) = (s16) (FIELD(arg1, s16 *, 0x28) | 4);
-        FIELD(arg1, s16 *, 0) = (s16) (FIELD(arg1, s16 *, 0) | 4);
+        FIELD(arg1, s16 *, 4) |= 4;
+        FIELD(arg1, s16 *, 0x28) |= 4;
+        FIELD(arg1, s16 *, 0) |= 4;
     } else if (arg0 != 0) {
-        FIELD(arg1, s16 *, 4) = (s16) (FIELD(arg1, s16 *, 4) & 0xFFFFFFFB);
-        FIELD(arg1, s16 *, 0) = (s16) (FIELD(arg1, s16 *, 0) & 0xFFFFFFFB);
-        FIELD(arg1, s16 *, 0x28) = (s16) (FIELD(arg1, s16 *, 0x28) & 0xFFFFFFFB);
+        FIELD(arg1, s16 *, 4) &= 0xFFFFFFFB;
+        FIELD(arg1, s16 *, 0) &= 0xFFFFFFFB;
+        FIELD(arg1, s16 *, 0x28) &= 0xFFFFFFFB;
     }
     return 0;
 }
@@ -2731,10 +2731,10 @@ s32 fn_80079C98(s16 arg0, u8 *arg1) {
 s32 fn_80079D14(u8 *arg0, s32 arg1) {
     if (arg1 == -1) {
         FIELD(arg0, s32 *, 0x1C) = 0;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) & 0xFFFFF7FF);
+        FIELD(arg0, s16 *, 4) &= 0xFFFFF7FF;
     } else {
         FIELD(arg0, s32 *, 0x1C) = arg1;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) | 0x800);
+        FIELD(arg0, s16 *, 4) |= 0x800;
     }
     return 0;
 }
@@ -2742,10 +2742,10 @@ s32 fn_80079D14(u8 *arg0, s32 arg1) {
 s32 fn_80079D4C(u8 *arg0, s32 arg1) {
     if (arg1 == -1) {
         FIELD(arg0, s32 *, 0x18) = 0;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) & 0xFFFFFDFF);
+        FIELD(arg0, s16 *, 4) &= 0xFFFFFDFF;
     } else {
         FIELD(arg0, s32 *, 0x18) = arg1;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) | 0x200);
+        FIELD(arg0, s16 *, 4) |= 0x200;
     }
     return 0;
 }
@@ -2753,10 +2753,10 @@ s32 fn_80079D4C(u8 *arg0, s32 arg1) {
 s32 fn_80079D84(u8 *arg0, s32 arg1) {
     if (arg1 == -1) {
         FIELD(arg0, s32 *, 0x1C) = 0;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) & 0xFFFFF7FF);
+        FIELD(arg0, s16 *, 4) &= 0xFFFFF7FF;
     } else {
         FIELD(arg0, s32 *, 0x1C) = arg1;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) | 0x800);
+        FIELD(arg0, s16 *, 4) |= 0x800;
     }
     return 0;
 }
@@ -2764,10 +2764,10 @@ s32 fn_80079D84(u8 *arg0, s32 arg1) {
 s32 fn_80079DBC(u8 *arg0, s32 arg1) {
     if (arg1 == -1) {
         FIELD(arg0, s32 *, 0x18) = 0;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) & 0xFFFFFDFF);
+        FIELD(arg0, s16 *, 4) &= 0xFFFFFDFF;
     } else {
         FIELD(arg0, s32 *, 0x18) = arg1;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) | 0x200);
+        FIELD(arg0, s16 *, 4) |= 0x200;
     }
     return 0;
 }
@@ -2775,10 +2775,10 @@ s32 fn_80079DBC(u8 *arg0, s32 arg1) {
 s32 fn_80079DF4(u8 *arg0, s32 arg1) {
     if (arg1 == -1) {
         FIELD(arg0, s32 *, 8) = 0;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) & 0xFFFFFFF7);
+        FIELD(arg0, s16 *, 4) &= 0xFFFFFFF7;
     } else {
         FIELD(arg0, s32 *, 8) = arg1;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) | 8);
+        FIELD(arg0, s16 *, 4) |= 8;
     }
     return 0;
 }
@@ -2786,10 +2786,10 @@ s32 fn_80079DF4(u8 *arg0, s32 arg1) {
 s32 fn_80079E2C(u8 *arg0, s32 arg1) {
     if (arg1 == -1) {
         FIELD(arg0, s32 *, 8) = 0;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) & 0xFFFFFFF7);
+        FIELD(arg0, s16 *, 4) &= 0xFFFFFFF7;
     } else {
         FIELD(arg0, s32 *, 8) = arg1;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) | 8);
+        FIELD(arg0, s16 *, 4) |= 8;
     }
     return 0;
 }
@@ -2834,12 +2834,14 @@ void fn_80079EE4(u8 *arg0) {
     FIELD(arg0, s8 *, 0) = 5;
 }
 
-void fn_80079F90(u8 *arg0) {
-    u8 *temp_r31;
+typedef struct F90Link { u8 unk0[0x98]; s32 m98; } F90Link;
 
-    temp_r31 = FIELD(arg0, u8 **, 0x30);
-    fn_8007F944(FIELD(temp_r31, s32 *, 0x98));
-    FIELD(temp_r31, s32 *, 0x98) = 0;
+void fn_80079F90(u8 *arg0) {
+    F90Link *temp_r31;
+
+    temp_r31 = FIELD(arg0, F90Link **, 0x30);
+    fn_8007F944(temp_r31->m98);
+    temp_r31->m98 = 0;
 }
 
 void fn_80079FC8(s32 arg0) {
@@ -2860,7 +2862,7 @@ void fn_80079FEC(u8 *arg0) {
     FIELD(temp_r5, s32 *, 0x44) = (s32) FIELD(temp_r5, s32 *, 0x20);
     FIELD(temp_r5, s32 *, 0x48) = (s32) FIELD(temp_r5, s32 *, 0x24);
     FIELD(temp_r5, s32 *, 0x30) = (s32) FIELD(temp_r5, s32 *, 0x54);
-    FIELD(temp_r5, s16 *, 0) = (s16) (FIELD(temp_r5, s16 *, 0) | (s16) FIELD(temp_r5, s32 *, 4));
+    FIELD(temp_r5, s16 *, 0) |= (s16) FIELD(temp_r5, s32 *, 4);
     FIELD(temp_r5, s16 *, 0x74) = 0;
-    FIELD(temp_r5, s16 *, 0x4C) = (s16) (FIELD(temp_r5, s16 *, 0x4C) | FIELD(temp_r5, s16 *, 0x50));
+    FIELD(temp_r5, s16 *, 0x4C) |= FIELD(temp_r5, s16 *, 0x50);
 }

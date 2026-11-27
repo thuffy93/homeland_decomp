@@ -14,7 +14,7 @@ extern s16 lbl_804D8BEC;
 extern u8 * lbl_804D8BE4;
 extern u8 * lbl_804D8BE8;
 extern u8 lbl_804A21F8[];
-extern u8 lbl_804D8BD4[];
+extern u8 lbl_804D8BD4[4];
 
 s16 GetEtherLinkState();
 s32 dix_init();
@@ -30,8 +30,8 @@ void * fn_80081C44();
 s32 fn_80084B30();
 s16 fn_80084E00();
 s16 fn_80084E84();
-s32 fn_80085010();
-s16 fn_80085090();
+s32 fn_80085010(s16 n, s32 a);
+s32 fn_80085090(s16 n, s32 a, s32 b, s32 c);
 s32 fn_80094C80();
 s32 fn_80094D08();
 s32 fn_80094F64();
@@ -49,13 +49,13 @@ void fn_80082364(void);
 s32 fn_80082384(void);
 s32 fn_800824DC(u8 *arg0, s16 arg1, s16 arg2, s16 arg3);
 void fn_80082750(void);
-s32 fn_80082838(s16 arg0, u8 *arg1, u8 *arg2);
+s16 fn_80082838(s16 arg0, u8 *arg1, u8 *arg2);
 s32 fn_80082AFC(s16 arg0, s32 arg1);
 s32 fn_80082C34(s16 arg0, s32 arg1);
 s16 fn_80082DBC(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, u32 arg5, s8 arg6, u32 arg7);
 void fn_80082F70(u8 *arg0, u8 *arg1);
 u8 *fn_800830D0(u8 *arg0, u8 *arg1);
-s32 fn_800831BC(u8 *arg0, u8 *arg1, s32 arg2);
+s16 fn_800831BC(u8 *arg0, u8 *arg1, s32 arg2);
 s32 fn_80083298(s16 arg0);
 u8 *fn_80083338(u8 *arg0, s16 arg1);
 u8 *fn_800833C0(s32 arg0, s32 arg1, u8 arg2, u32 arg3, u8 arg4, u32 arg5, s16 arg6);
@@ -504,7 +504,7 @@ loop_13:
     }
 }
 
-s32 fn_80082838(s16 arg0, u8 *arg1, u8 *arg2) {
+s16 fn_80082838(s16 arg0, u8 *arg1, u8 *arg2) {
     s32 sp3C;
     u8 *sp28;
     u8 *sp2C;
@@ -895,7 +895,7 @@ u8 *fn_800830D0(u8 *arg0, u8 *arg1) {
     return temp_r3;
 }
 
-s32 fn_800831BC(u8 *arg0, u8 *arg1, s32 arg2) {
+s16 fn_800831BC(u8 *arg0, u8 *arg1, s32 arg2) {
     s32 *temp_r0;
     s32 *var_r29;
     s16 var_r30;

@@ -153,7 +153,7 @@ s16 fn_8008A040(s16 n, s32 a, s32 b, s32 c);
 s16 fn_8008A0B0(s16 n, s32 a, s32 b);
 s32 fn_8008A1D4(void);
 
-s32 fn_8009D594(s32 a, s32 b, s32 c, s32 d, s32 e) {
+s16 fn_8009D594(s32 a, s32 b, s32 c, s32 d, s32 e) {
     s32 n;
     s16 r;
 
@@ -292,7 +292,7 @@ s16 fn_8009C944(s16 n, AveAddr* addr, s32 a, s32 b, RecvCallback cb);
 s16 fn_8009CA28(s16 n, AveAddr* addr, s32 a);
 s32 fn_8009CB7C(void);
 
-s32 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback cb) {
+s16 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback cb) {
     AveAddr none;
     s32 n;
     s16 r;

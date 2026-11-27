@@ -92,7 +92,7 @@ void fn_80074940(void* dst, s32 c, u32 size);           /* fills bytes */
 s16 fn_800748E0(const u8* s);                           /* a string's length */
 s16 fn_80074614(void (*entry)(void), void** thread);    /* makes a thread */
 void fn_800745A8(void* thread);                         /* starts a thread */
-void fn_8007456C(void);
+void fn_8007456C(void* arg0);
 void fn_800745C8(void* thread);
 void fn_80073DF8(s32* start);                           /* the time now */
 s32 fn_8008398C(s32 a, s32 b, s32 len, u8* frame);      /* hands a frame to IP */
@@ -251,7 +251,7 @@ void fn_800A2048(EtherIf* e, u8* frame, s32 len) {
 }
 
 /* Registers a protocol (an ethertype and its kind). */
-s32 fn_800A2390(EtherIf* e, s32 kind, u16 type) {
+s16 fn_800A2390(EtherIf* e, s32 kind, u16 type) {
     EtherProto* p;
     s32 i;
 
@@ -304,7 +304,7 @@ void fn_800A254C(EtherIf* e) {
     EtherDesc* d;
 
     if (lbl_804D8CC4 != 0) {
-        fn_8007456C();
+        fn_8007456C(lbl_804D8CC4);
         fn_800745C8(lbl_804D8CC4);
         lbl_804D8CC4 = 0;
     }
@@ -325,7 +325,7 @@ void fn_800A254C(EtherIf* e) {
 
 /* Starts: the adapter, its MAC and multicast addresses, the queues, the
  * send thread and the link poll. */
-s32 fn_800A25F4(EtherIf* e) {
+s16 fn_800A25F4(EtherIf* e) {
     EtherMulti* m;
     s16 result;
     s32 i;
@@ -375,7 +375,7 @@ s32 fn_800A25F4(EtherIf* e) {
     return 0;
 }
 
-s32 fn_800A277C(void) {
+s16 fn_800A277C(void) {
     return 0;
 }
 
@@ -599,10 +599,13 @@ done:
 
 /* Registers an IP ethertype. */
 s32 fn_800A2D80(s16 unit, u16 type) {
+    EtherIf* e;
+
     if (unit != 0) {
         return -0x113;
     }
-    if (fn_800A2390(&gEth, 1, type) < 0) {
+    e = &gEth;
+    if (fn_800A2390(e, 1, type) < 0) {
         return -0x113;
     }
     return 0;
@@ -666,10 +669,13 @@ void fn_800A2EF0(void) {
 
 /* Opens the interface. */
 s32 fn_800A2F2C(s16 unit) {
+    EtherIf* e;
+
     if (unit != 0) {
         return -0x113;
     }
-    if (fn_800A25F4(&gEth) < 0) {
+    e = &gEth;
+    if (fn_800A25F4(e) < 0) {
         return -0x113;
     }
     lbl_804D8CBC = 1;

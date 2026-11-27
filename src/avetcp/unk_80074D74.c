@@ -13,7 +13,7 @@ extern u8 lbl_804D8B4C;
 
 s32 fn_800727C8();
 u32 fn_800748E0();
-s32 fn_8007922C();
+s32 fn_8007922C(u8 *arg0, u8 arg1, u8 arg2, u8 *arg3);
 s16 fn_800793B0();
 s16 fn_8007C680();
 u16 fn_8007C794();
@@ -95,7 +95,7 @@ loop_21:
                 var_r4_2 = 0;
             }
         }
-        FIELD(temp_r31, s16 *, 0x1C) = (s16) (FIELD(temp_r31, s16 *, 0x1C) & ~(1 << var_r4_2));
+        FIELD(temp_r31, s16 *, 0x1C) &= ~(1 << var_r4_2);
         goto loop_31;
     }
     if (fn_8007C680(&sp10, &lbl_804D8B4C, 1) != 1) {
@@ -189,7 +189,7 @@ loop_35:
                 var_r4 = 0;
             }
         }
-        FIELD(temp_r31, s16 *, 0x1C) = (s16) (FIELD(temp_r31, s16 *, 0x1C) & ~(1 << var_r4));
+        FIELD(temp_r31, s16 *, 0x1C) &= ~(1 << var_r4);
     }
     goto loop_35;
 }
@@ -245,7 +245,7 @@ loop_13:
     if (var_r28 != 0) {
         return -1;
     }
-    FIELD(arg0, u8 *, 0xB) = (u8) (FIELD(arg0, u8 *, 0xB) + 1);
+    FIELD(arg0, u8 *, 0xB) += 1;
     return 0;
 }
 

@@ -36,7 +36,7 @@ s32 OSCreateThread();
 s32 OSDisableInterrupts();
 s32 OSGetCurrentThread();
 s32 OSGetTick();
-s32 OSGetTime();
+s64 OSGetTime(void);
 s32 OSInitMessageQueue();
 s32 OSInitMutex();
 s32 OSIsThreadTerminated();
@@ -365,13 +365,13 @@ s32 fn_800739C0(void) {
 }
 
 void fn_80073DB4(u8 *arg0) {
-    OSGetTime();
-    *arg0 = (u32) __div2i(0, (u32) *(u32 *)0x800000F8 >> 2U);
+    s64 t = OSGetTime();
+    *(u32 *)arg0 = t / (*(u32 *)0x800000F8 >> 2);
 }
 
 void fn_80073DF8(u8 *arg0) {
-    OSGetTime();
-    *arg0 = (u32) __div2i(0, *(u32 *)0x800000F8 / 4000);
+    s64 t = OSGetTime();
+    *(u32 *)arg0 = t / ((*(u32 *)0x800000F8 >> 2) / 1000);
 }
 
 void fn_80073E4C(u8 *arg0) {
@@ -927,8 +927,8 @@ void fn_80074A08(u8 *arg0) {
 }
 
 s32 fn_80074BAC(u8 *arg1) {
-    FIELD(arg1, s16 *, 4) = (s16) (FIELD(arg1, s16 *, 4) & 0xFFFFFFFB);
-    FIELD(arg1, s16 *, 0) = (s16) (FIELD(arg1, s16 *, 0) & 0xFFFFFFFB);
+    FIELD(arg1, s16 *, 4) &= 0xFFFFFFFB;
+    FIELD(arg1, s16 *, 0) &= 0xFFFFFFFB;
     FIELD(arg1, s16 *, 0x1C) = (s16) (FIELD(arg1, s16 *, 0x1C) & 0xFFFFFFFB);
     return 0;
 }
@@ -944,11 +944,11 @@ s32 fn_80074BD8(u8 *arg0, s32 arg1) {
         fn_80074960((void*)((u8*)&sp10), (const void*)(arg1 + 4), (u32)(4));
         FIELD(arg0, s32 *, 8) = sp14;
         FIELD(arg0, s32 *, 0xC) = sp10;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) | 2);
+        FIELD(arg0, s16 *, 4) |= 2;
     } else {
         FIELD(arg0, s32 *, 8) = 0;
         FIELD(arg0, s32 *, 0xC) = 0;
-        FIELD(arg0, s16 *, 4) = (s16) (FIELD(arg0, s16 *, 4) & 0xFFFFFFFD);
+        FIELD(arg0, s16 *, 4) &= 0xFFFFFFFD;
     }
     return 0;
 }
@@ -989,7 +989,7 @@ void fn_80074D04(u8 *arg0) {
     FIELD(temp_r5, s32 *, 0x30) = (s32) FIELD(temp_r5, s32 *, 0x18);
     FIELD(temp_r5, s32 *, 0x28) = (s32) FIELD(temp_r5, s32 *, 0x3C);
     FIELD(temp_r5, s32 *, 0x2C) = (s32) FIELD(temp_r5, s32 *, 0x40);
-    FIELD(temp_r5, s16 *, 0) = (s16) (FIELD(temp_r5, s16 *, 0) | (s16) FIELD(temp_r5, s32 *, 4));
+    FIELD(temp_r5, s16 *, 0) |= (s16) FIELD(temp_r5, s32 *, 4);
     FIELD(temp_r5, s16 *, 0x50) = 0;
-    FIELD(temp_r5, s16 *, 0x34) = (s16) (FIELD(temp_r5, s16 *, 0x34) | FIELD(temp_r5, s16 *, 0x38));
+    FIELD(temp_r5, s16 *, 0x34) |= FIELD(temp_r5, s16 *, 0x38);
 }

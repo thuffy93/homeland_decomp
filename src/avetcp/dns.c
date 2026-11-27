@@ -61,8 +61,7 @@ typedef struct DnsRequest {
     /* 0x000 */ s16 mUsed; /* 1: waiting */
     /* 0x002 */ u8 unk2[0x18 - 0x2];
     /* 0x018 */ s32 mTimer;
-    /* 0x01C */ s32 m1C; /* the name found, as labels */
-    /* 0x020 */ u8 unk20[0x11C - 0x20];
+    /* 0x01C */ s8 m1C[0x11C - 0x1C]; /* the name found, as labels */
 } DnsRequest;
 
 typedef void (*DnsCallback)(s16 n, AveAddr* addrs, s16 count, u8* name, s16 len);
@@ -253,7 +252,7 @@ s32 dns_init(void) {
     for (i = 0, rq = gDns.mRequests; i < gDns.mRequestCount; i++, rq++) {
         rq->mUsed = 0;
         rq->mTimer = 0;
-        rq->m1C = 0;
+        rq->m1C[0] = 0;
     }
     for (i = 0, q = gDns.mQueries; i < gDns.mQueryCount; q++) {
         q->mIndex = i++;
@@ -542,7 +541,7 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
 
 /* Adds a name server (an address of family 4 or 6): its index, or -2 if
  * it is listed already or the list is full. */
-s32 dns_set_server(AveAddr* a) {
+s16 dns_set_server(AveAddr* a) {
     s16 r;
     s16 i;
     AveAddr* s;
@@ -828,7 +827,7 @@ void fn_800866B0(s16 sock) {
     }
 }
 
-s32 fn_800868BC(u8* dst, const u8* name, s16 len);
+s16 fn_800868BC(u8* dst, const u8* name, s16 len);
 
 /* Builds a query message for name: the header, the name as labels, then
  * the type (AAAA here) and class IN. */
@@ -887,7 +886,7 @@ s16 fn_80086800(DnsQuery* q, const u8* name, s16 len) {
 
 /* Encodes a dotted name as DNS labels (a length byte before each part):
  * the encoded length, or -2 for an empty or over-long label. */
-s32 fn_800868BC(u8* dst, const u8* name, s16 len) {
+s16 fn_800868BC(u8* dst, const u8* name, s16 len) {
     u8* lenp;
     u8* out;
     s16 i;
@@ -1090,7 +1089,7 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
             rq = q->u.v.mRequest;
             if (rq != 0) {
                 rq->mTimer = rr.mTtl;
-                fn_80086DE0(q, rd + 0xA, rr.mLen, (s8*)&rq->m1C);
+                fn_80086DE0(q, rd + 0xA, rr.mLen, rq->m1C);
             }
             break;
         }
@@ -1189,7 +1188,7 @@ void fn_80086F88(DnsQuery* q, s16 err, s32 irq) {
             rq->mUsed = 0;
             i = 0;
             rq->mTimer = 0;
-            rq->m1C = 0;
+            rq->m1C[0] = 0;
             p = gDns.mQueries;
             for (; i < gDns.mQueryCount; i++, p++) {
                 if (p->u.v.mRequest == rq) {
@@ -1255,7 +1254,7 @@ void fn_80087154(DnsRequest* rq, s32 irq) {
     i = 0;
     rq->mUsed = 0;
     rq->mTimer = 0;
-    rq->m1C = 0;
+    rq->m1C[0] = 0;
     q = gDns.mQueries;
     for (; i < gDns.mQueryCount; i++, q++) {
         if (q->u.v.mRequest == rq) {
@@ -1345,7 +1344,7 @@ void fn_8008730C(DnsName* e, s32 irq) {
     }
 }
 
-s32 fn_800874D4(DnsName* e, DnsRecord* rec);
+s16 fn_800874D4(DnsName* e, DnsRecord* rec);
 
 /* A free record, or else the soonest-expiring one of another name (taken
  * from it). */
@@ -1385,7 +1384,7 @@ DnsRecord* fn_800873DC(DnsName* owner) {
 }
 
 /* Takes record rec (by its address) out of name e's list. */
-s32 fn_800874D4(DnsName* e, DnsRecord* rec) {
+s16 fn_800874D4(DnsName* e, DnsRecord* rec) {
     DnsRecord* r;
     DnsRecord* prev;
     s16 i;
@@ -1517,9 +1516,9 @@ void fn_800876D4(DnsQuery* q, s32 irq) {
                 if (rq == 0) {
                     v->mLen = -0x42;
                 } else if (v->mName == 0) {
-                    v->mLen = fn_80087B3C((s8*)&rq->m1C);
+                    v->mLen = fn_80087B3C(rq->m1C);
                 } else {
-                    v->mLen = fn_80087A60(v->mName, (s8*)&rq->m1C, v->mLen);
+                    v->mLen = fn_80087A60(v->mName, rq->m1C, v->mLen);
                 }
                 v->mCallback(q->mIndex, v->mName, v->mLen);
             }

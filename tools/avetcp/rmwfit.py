@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # rmwfit.py <unit> [<unit> ...]: rewrites m2c's byte read-modify-writes
 #   FIELD(p, u8 *, o) = (u8) (FIELD(p, u8 *, o) | c);
-# as compound assignments (FIELD(p, u8 *, o) |= c;), one at a time, keeping
+# (any integer field type; |, &, ^, + or -) as compound assignments
+# (FIELD(p, u8 *, o) |= c;), one at a time, keeping
 # each only if its function's objdiff score does not fall (greedy). GC/1.2.5
 # compiles the two differently: the plain form can fold the address into an
 # update load (lbzu), the compound form indexes the base like the original
@@ -9,7 +10,7 @@
 import re, subprocess, sys
 from pathlib import Path
 
-PAT = re.compile(r'FIELD\(([^,]+), (u8|s8) \*, ([^)]+)\) = \((?:u8|s8)\) \(FIELD\(\1, \2 \*, \3\) (\||&) ([^;]+)\);')
+PAT = re.compile(r'FIELD\(([^,]+), (u8|s8|u16|s16|u32|s32) \*, ([^)]+)\) = (?:\((?:u8|s8|u16|s16|u32|s32)\) )?\(FIELD\(\1, \2 \*, \3\) (\||&|\^|\+|-) ([^;]+)\);')
 FN = re.compile(r'^[A-Za-z_][\w \*]*?\b(\w+)\([^;]*\)\s*\{\s*$', re.M)
 
 

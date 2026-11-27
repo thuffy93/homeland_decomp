@@ -73,7 +73,7 @@ s32 fn_8009C3A0(void) {
     return 0;
 }
 
-s32 fn_8009C3E0(void) {
+s16 fn_8009C3E0(void) {
     Ucb* u;
     s16 i;
 

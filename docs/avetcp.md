@@ -493,3 +493,28 @@ Fifteen more functions exact, 26 up in all, none down (report.json against a bas
 - **odiff vs report.json:** in several units odiff scores some untouched functions lower than report.json does (fn_800882E4, fn_8007275C, fn_80072544, fn_80072D04 read the same on the pre-pass file). Judge drops by report.json, not by odiff.
 
 Also from the host lane's ETH/MDM landing: ether.c's ETHSetMACAddr passes the configured MAC (`lbl_804D8CD4`), and ETHSendAsync has eth.h's three parameters (the length through a local, which keeps fn_800A1F7C at 100%).
+
+## Polish pass 12
+
+31 functions newly exact, 98 up, none down (report.json, against the start-of-pass baseline). No unit became Matching.
+
+**Tools** (all keep a change only if no function in the unit drops; judge the result by report.json):
+- `rmwfit.py` now takes every integer field type and `| & ^ + -`: the six 56-byte `ppp` option setters (fn_80079D14…fn_80079E2C) went 91.3 -> 100% from `FIELD(p, s16 *, 4) |= 0x800`.
+- New `protofit.py <unit>...`: replaces unprototyped `s32 fn_X();` declarations with the definition's real signature when it has short parameters or a short return. Unprototyped calls promote short arguments (an extra extsh before the call).
+- New `retfit.py <unit>...`: tries `s16` for each `s32`-returning definition (and the unit's own prototypes). A function the original compiled without an extsh before its return returns `s16` (the caller extends). fn_80088CF8, fn_80088D58, dns_set_server, fn_800873DC.
+- New `sdafit.py <unit>...`: gives unsized small-data externs (`extern u8 lbl_804DXXXX[];`) their size from symbols.txt, which switches them to r13-relative addressing and changes register use (fn_80072544 87.6 -> 100%).
+- All four score a whole unit with one `objdiff-cli diff` run (every symbol's `match_percent` is in its JSON), so a unit takes seconds.
+
+**Patterns that closed functions:**
+- **m2c drops arguments already in r3.** A value tested and then passed on (`if (g) fn(g)`, `x = g; if (x < 0) …; fn(x)`) shows as `lha r3, g` / `extsh. r0, r3` before the call: pass it explicitly (fn_80072404, fn_80072C28, fn_80072BB4, fn_800A254C, fn_80088C80, fn_80089FB8).
+- **Arguments the original never sets.** When the original call sets only r5 (or only r4–r6), the callee's leading parameters are whatever the registers hold: pass uninitialized locals (fn_8007E528 → `fn_800770E4(user, passwd, p)`).
+- **Missing parameters in our own definitions.** A function that reads its last argument from r6 has an unused third parameter (fn_8009269C, fn_800920B8). Its stack buffers then follow from the m2c names (`sp28` = 0x28): size them as arrays (`u32 sp28[2]`).
+- **Pass-through short parameters.** An `s16` parameter passed on to an `s16` parameter goes unextended only if both are `s16` (fn_800920B8 → fn_80092190, fn_80092390).
+- **A typed struct pointer instead of FIELD() on the parameter** keeps the base in the saved register; FIELD() makes the compiler hoist the field address (`addi r31, r3, 0xcc`): fn_8009A2B8, fn_8009A308, fn_80079F90, fn_80072D04.
+- **A global's address held in a local** gives the original's `addi r0, …` / `mr r3, r0` (fn_800A2D80, fn_800A2F2C: `EtherIf* e = &gEth;`).
+- **Compare through the local.** `temp = fn(...); if (temp != g)` gives `cmpw r3, r0` where `fn(...) != g` (either order) gives `cmpw r0, r3` (fn_80072B1C).
+- **OSGetTime divides:** `s64 t = OSGetTime(); *(u32 *)p = t / (bus >> 2);` (fn_80073DB4, fn_80073DF8: the divisor is `(bus >> 2) / 1000`, not `bus / 4000`).
+- **Byte buffers m2c typed as words:** dns's `m1C` is the name buffer (`s8 m1C[0x100]`, cleared with `[0] = 0`).
+- **Unsigned divide by a constant** (`mulhwu`) means the dividend is unsigned (fn_8007B5D8's `u32 spC`).
+
+**Tried without effect:** a struct or a separate return copy for fn_8007C79C's `addi r3, r5, 0`; declaration orders for fn_80099BAC's r4/r5 swap; `lbl_804A2480.mCount` for `FIELD(&lbl_804A2480, s16 *, 4)` (0 of 24 kept); an inline accessor or one shared variable for the `lha r3` tests (before the dropped-argument fix); the ternary min in fn_800966A8/fn_8007C570 (lower); the `bge`/`b` empty-if shape in fn_800753EC (still unsolved).
