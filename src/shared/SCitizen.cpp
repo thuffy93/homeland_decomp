@@ -133,12 +133,12 @@ void SCitizen::V90(int noWarp) {
     f32 y = mPos.y;
     u16 id = mId;
     if (BeginHostMsg(0x180)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         HostWriteFloat(x);
         HostWriteFloat(y);
         HostWriteFloat(facing.v);
         HostWriteFloat(speed);
-        HostWriteS16(kind);
+        HostWriteU16(kind);
         HostWriteU32(lookWord);
         HostWriteU8(m44);
         HostWriteS8(d);
@@ -147,9 +147,9 @@ void SCitizen::V90(int noWarp) {
         HostWriteFloat(b);
         HostWriteU8(noWarp);
         HostWriteS16(hp);
-        HostWriteS16(m3E);
+        HostWriteU16(m3E);
         HostWriteU32(mask);
-        HostWriteS16(m24);
+        HostWriteU16(m24);
         HostWriteU8(m160);
         HostWriteS8(dying);
         HostWriteS8(active);
@@ -157,7 +157,7 @@ void SCitizen::V90(int noWarp) {
     }
     u16 id2 = mId;
     if (BeginHostMsg(0x278)) {
-        HostWriteS16(id2);
+        HostWriteU16(id2);
         HostWriteData(mName, 0x15);
         EndHostMsg();
     }
@@ -170,7 +170,7 @@ void WorldNamesSet(WorldNames13F* w, const char* name) {
     c->mZone->Touch();
     u16 id = c->mId;
     if (BeginHostMsg(0x278)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         HostWriteData(c->mName, 0x15);
         EndHostMsg();
     }
@@ -232,13 +232,13 @@ extern "C" void fn_4_3750C(WorldNames13F* w) {
     u8 m44 = c->m44;
     u16 id = c->mId;
     if (BeginHostMsg(0x1E3)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         HostWriteU8(m44);
         EndHostMsg();
     }
     u16 id2 = c->mId;
     if (BeginHostMsg(0x1E7)) {
-        HostWriteS16(id2);
+        HostWriteU16(id2);
         HostWriteU32(0x6A3);
         HostWriteS16(0);
         HostWriteS16(0);
@@ -301,8 +301,8 @@ void SCitizen::UpdateCapture() {
     mZone->Touch();
     u16 id = mId;
     if (BeginHostMsg(0x1F3)) {
-        HostWriteS16(id);
-        HostWriteU32(0xCE);
+        HostWriteU16(id);
+        HostWriteSize(0xCE);
         HostWriteU8(100);
         HostWriteS16(0);
         EndHostMsg();

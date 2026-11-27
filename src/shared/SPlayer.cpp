@@ -165,6 +165,13 @@ struct CreatureRef {
     SCreature* mCreature;
 };
 
+// A 16-bit value the server writes unsigned and alone signed.
+#ifdef MODULE_SERVER
+#define HostWriteId HostWriteU16
+#else
+#define HostWriteId HostWriteS16
+#endif
+
 // The facing, copied as a word.
 struct Facing {
     f32 v;
@@ -310,11 +317,11 @@ static inline void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 ki
                        const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, s16 m24, u8 m160, s8 m20,
                        u8 m48, u8 flags) {
     if (BeginHostMsg(0x17E)) {
-        HostWriteS16(id);
+        HostWriteId(id);
         HostWriteFloat(pos->x);
         HostWriteFloat(pos->y);
         HostWriteFloat(*facing);
-        HostWriteS16(kind);
+        HostWriteId(kind);
         HostWriteU32(look);
         HostWriteU8(m44);
         HostWriteS8(m161);
@@ -325,14 +332,14 @@ static inline void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 ki
         HostWriteS16(hp);
         HostWriteS16(power);
         HostWriteU8(m14);
-        HostWriteU32(exp);
+        HostWriteSize(exp);
         HostWriteData((void*)name, 0xD);
         HostWriteData((void*)items, 6);
-        HostWriteU32(charge);
+        HostWriteSize(charge);
         HostWriteData((void*)look4, 4);
         HostWriteU32(mask);
         HostWriteU8(m40);
-        HostWriteS16(m24);
+        HostWriteU16(m24);
         HostWriteU8(m160);
         HostWriteS8(m20);
         HostWriteU8(m48);
@@ -375,19 +382,21 @@ void SPlayer::V90(int noWarp) {
     SendPlayer(p->mId, &p->mPos, &p->mFacing, p->unk2, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
                p->mHp, p->mPower, p->unk14, p->mExp, p->GetName(), items, *p->GetCharge(), look4,
                p->mParams.GetMask(), p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48, flags.mBits[0]);
+#ifndef MODULE_SERVER
     if (lbl_804D6DA4 && p->mType == 0x8011 && p->mLeader) {
         u16 id = p->mId;
         if (BeginHostMsg(0x1FD)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteS8(1);
             EndHostMsg();
         }
     }
+#endif
     if (WorldQuery1()) {
         s8 team = p->mTeam4C;
         u16 id = p->mId;
         if (BeginHostMsg(0x1F4)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteS8(team);
             EndHostMsg();
         }
@@ -401,11 +410,11 @@ static void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32
                        const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, s16 m24, u8 m160, s8 m20,
                        u8 m48, u8 flags) {
     if (BeginHostMsg(0x17E)) {
-        HostWriteS16(id);
+        HostWriteId(id);
         HostWriteFloat(pos->x);
         HostWriteFloat(pos->y);
         HostWriteFloat(*facing);
-        HostWriteS16(kind);
+        HostWriteId(kind);
         HostWriteU32(look);
         HostWriteU8(m44);
         HostWriteS8(m161);
@@ -416,14 +425,14 @@ static void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32
         HostWriteS16(hp);
         HostWriteS16(power);
         HostWriteU8(m14);
-        HostWriteU32(exp);
+        HostWriteSize(exp);
         HostWriteData((void*)name, 0xD);
         HostWriteData((void*)items, 6);
-        HostWriteU32(charge);
+        HostWriteSize(charge);
         HostWriteData((void*)look4, 4);
         HostWriteU32(mask);
         HostWriteU8(m40);
-        HostWriteS16(m24);
+        HostWriteU16(m24);
         HostWriteU8(m160);
         HostWriteS8(m20);
         HostWriteU8(m48);
@@ -453,7 +462,7 @@ void PlayerStop(SCreature* c, int result) {
             p->mZone->Touch();
             u16 id = p->mId;
             if (BeginHostMsg(0x210)) {
-                HostWriteS16(id);
+                HostWriteU16(id);
                 HostWriteU8(result);
                 EndHostMsg();
             }
@@ -463,7 +472,7 @@ void PlayerStop(SCreature* c, int result) {
             HostSendEscaped(p);
             u16 id = p->mId;
             if (BeginHostMsg(0x268)) {
-                HostWriteS16(id);
+                HostWriteU16(id);
                 EndHostMsg();
             }
         }
@@ -506,7 +515,7 @@ extern "C" void fn_2_B3938(SCreature* c) {
         c->mZone->Touch();
         u16 id = c->mId;
         if (BeginHostMsg(0x1DA)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteU32(nFallen);
             HostWriteData(fallen, nFallen * 2);
             EndHostMsg();
@@ -649,9 +658,9 @@ void TellPlayer(SCreature* c, int cause) {
                 HostSendEscaped(p);
                 u16 id = p->mId;
                 if (BeginHostMsg(0x211)) {
-                    HostWriteS16(id);
+                    HostWriteU16(id);
                     HostWriteU32(flags);
-                    HostWriteU32(n);
+                    HostWriteSize(n);
                     HostWriteData(ids, n);
                     HostWriteS8(cause);
                     EndHostMsg();
@@ -660,9 +669,9 @@ void TellPlayer(SCreature* c, int cause) {
                 HostSendEscaped(p);
                 u16 id = p->mId;
                 if (BeginHostMsg(0x211)) {
-                    HostWriteS16(id);
+                    HostWriteU16(id);
                     HostWriteU32(flags);
-                    HostWriteU32(0);
+                    HostWriteSize(0);
                     HostWriteData(granted, 0);
                     HostWriteS8(cause);
                     EndHostMsg();
@@ -873,9 +882,9 @@ void SAccountPlayer::Equip(SItem* item, int notify) {
             u16 iid = item->mNetId;
             u16 id = mId;
             if (BeginHostMsg(0x20B)) {
-                HostWriteS16(id);
-                HostWriteS16(iid);
-                HostWriteS16(kind);
+                HostWriteU16(id);
+                HostWriteU16(iid);
+                HostWriteU16(kind);
                 HostWriteS8(1);
                 HostWriteS8(notify == 2);
                 EndHostMsg();
@@ -895,9 +904,9 @@ void SAccountPlayer::Unequip(SItem* item, int notify) {
                 u16 iid = item->mNetId;
                 u16 id = mId;
                 if (BeginHostMsg(0x20B)) {
-                    HostWriteS16(id);
-                    HostWriteS16(iid);
-                    HostWriteS16(kind);
+                    HostWriteU16(id);
+                    HostWriteU16(iid);
+                    HostWriteU16(kind);
                     HostWriteS8(0);
                     HostWriteS8(notify == 2);
                     EndHostMsg();
@@ -1163,8 +1172,8 @@ extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
         u16 who = monster->mId;
         u16 id = p->mId;
         if (BeginHostMsg(0x208)) {
-            HostWriteS16(id);
-            HostWriteS16(who);
+            HostWriteU16(id);
+            HostWriteU16(who);
             EndHostMsg();
         }
     }
@@ -1211,7 +1220,7 @@ void SPlayer::OnBound(SCreature* monster) {
         HostSendEscaped(this);
         u16 id = mId;
         if (BeginHostMsg(0x260)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteS8(waiting);
             EndHostMsg();
         }
@@ -1283,7 +1292,7 @@ void SPlayer::V11C(int cause) {
         mZone->Touch();
         u16 id = mId;
         if (BeginHostMsg(0x209)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             EndHostMsg();
         }
     }
@@ -1308,7 +1317,7 @@ void SPlayer::EndBattle(int cause) {
         HostSendEscaped(this);
         u16 id = mId;
         if (BeginHostMsg(0x268)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             EndHostMsg();
         }
         Escape();
@@ -2016,7 +2025,7 @@ void SPlayer::EndTurnWait() {
         HostSendEscaped(this);
         u16 id = mId;
         if (BeginHostMsg(0x25F)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             EndHostMsg();
         }
     }
@@ -2081,7 +2090,7 @@ void SPlayer::ActFailed(u16 target) {
         HostSendEscaped(this);
         u16 id = mId;
         if (BeginHostMsg(0x25F)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             EndHostMsg();
         }
     }
@@ -2220,7 +2229,7 @@ void SPlayer::SetPowerTo(int power) {
         s16 value = mPower;
         u16 id = mId;
         if (BeginHostMsg(0x25E)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteS16(value);
             EndHostMsg();
         }
@@ -2291,7 +2300,7 @@ void PlayerEventLeave(SPlayer* p) {
             p->unk21 &= ~0x10;
             u16 id = p->mId;
             if (BeginHostMsg(0x1CD)) {
-                HostWriteS16(id);
+                HostWriteU16(id);
                 HostWriteS8(0);
                 EndHostMsg();
             }
@@ -2304,7 +2313,7 @@ void PlayerEventLeave(SPlayer* p) {
         f32 speed = p->m30;
         u16 id = p->mId;
         if (BeginHostMsg(0x1F8)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteFloat(speed);
             EndHostMsg();
         }
@@ -2448,7 +2457,7 @@ u8 SPlayer::AddFollower(SCreature* c) {
         HostSendEscaped(this);
         u16 id = c->mId;
         if (BeginHostMsg(0x1FD)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteS8(1);
             EndHostMsg();
         }
@@ -2499,7 +2508,7 @@ void SPlayer::RemoveFollower(SCreature* c) {
     HostSendEscaped(this);
     u16 id = c->mId;
     if (BeginHostMsg(0x1FD)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         HostWriteS8(0);
         EndHostMsg();
     }
@@ -2541,7 +2550,7 @@ void SPlayer::EraseFollower(SCreature* c) {
     HostSendEscaped(this);
     u16 id = c->mId;
     if (BeginHostMsg(0x1FD)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         HostWriteS8(0);
         EndHostMsg();
     }
@@ -2986,7 +2995,7 @@ void SPlayer::SendJumpPoints(s8 a) {
         HostSendEscaped(this);
         u16 id = mId;
         if (BeginHostMsg(0x262)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteS8(a);
             HostWriteData(bits.mBits, 1);
             EndHostMsg();
@@ -3455,7 +3464,7 @@ void PlayerCallBBE94(SAccountPlayer* player, int cause) {
         s16 hp = player->mHp;
         u16 id = player->mId;
         if (BeginHostMsg(0x218)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteS8(1);
             HostWriteS16(hp);
             EndHostMsg();
@@ -3480,7 +3489,7 @@ void PlayerCallBBFA0(SAccountPlayer* player, int cause) {
         s16 now = player->mHp;
         u16 id = player->mId;
         if (BeginHostMsg(0x218)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteS8(0);
             HostWriteS16(now);
             EndHostMsg();
@@ -3530,9 +3539,9 @@ extern "C" void fn_2_BC208(SPlayer* p) {
         u16 id = p->mId;
         s8 set = HostBD10((u8*)p->V88());
         if (BeginHostMsg(0x219)) {
-            HostWriteS16(id);
+            HostWriteId(id);
             HostWriteS8(set);
-            HostWriteS16(value);
+            HostWriteId(value);
             EndHostMsg();
         }
     }
@@ -3565,7 +3574,7 @@ extern "C" void fn_2_BC31C(SPlayer* p, const PsPutAt* msg) {
         f32 y = p->mPos.y;
         u16 id = p->mId;
         if (BeginHostMsg(0x18A)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteU8(mode);
             HostWriteFloat(x);
             HostWriteFloat(y);
@@ -3641,7 +3650,7 @@ extern "C" void fn_2_BC5F4(SPlayer* p, const PsPutAt* msg) {
         f32 y = p->mPos.y;
         u16 id = p->mId;
         if (BeginHostMsg(0x188)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteU8(mode);
             HostWriteFloat(x);
             HostWriteFloat(y);
@@ -3704,8 +3713,8 @@ extern "C" void fn_2_BC8A4(SPlayer* p, PsStepAside* msg) {
         u16 other = msg->mOther;
         u16 id = p->mId;
         if (BeginHostMsg(0x20A)) {
-            HostWriteS16(id);
-            HostWriteS16(other);
+            HostWriteU16(id);
+            HostWriteU16(other);
             EndHostMsg();
         }
     }
@@ -3716,9 +3725,12 @@ extern "C" void fn_2_BC94C(SPlayer* p) {
     HostAddressParty(p);
     u16 id = p->mId;
     if (BeginHostMsg(0x1FE)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         EndHostMsg();
     }
+#ifdef MODULE_SERVER
+    gActingList.CreatureCall4(p->mId);
+#endif
 }
 
 struct PsU16 {
@@ -3737,10 +3749,14 @@ extern "C" void fn_2_BC9A4(SPlayer* p, const PsU16* msg) {
     u16 value = msg->mValue;
     u16 id = p->mId;
     if (BeginHostMsg(0x1FF)) {
-        HostWriteS16(id);
-        HostWriteS16(value);
+        HostWriteU16(id);
+        HostWriteU16(value);
         EndHostMsg();
     }
+#ifdef MODULE_SERVER
+    u16 ids[2] = {msg->mValue, 0};
+    gActingList.CreatureCall1((int)ids, p->mId);
+#endif
 }
 
 // 0x13F: (0x200).
@@ -3749,11 +3765,14 @@ extern "C" void fn_2_BCA20(SPlayer* p, PsU16List* msg) {
     s16 n = msg->mCount;
     u16 id = p->mId;
     if (BeginHostMsg(0x200)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         HostWriteS16(n);
         HostWriteData(msg->mItems, n * 2);
         EndHostMsg();
     }
+#ifdef MODULE_SERVER
+    gActingList.CreatureCall1((int)msg->mItems, p->mId);
+#endif
 }
 
 // 0x141: (0x201).
@@ -3762,11 +3781,15 @@ extern "C" void fn_2_BCAB8(SPlayer* p, PsU16List* msg) {
     s16 n = msg->mCount;
     u16 id = p->mId;
     if (BeginHostMsg(0x201)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         HostWriteS16(n);
         HostWriteData(msg->mItems, n * 2);
         EndHostMsg();
     }
+#ifdef MODULE_SERVER
+    gActingList.CreatureCall10(p->mId);
+    gActingList.CreatureCall1((int)msg->mItems, p->mId);
+#endif
 }
 
 // 0x140: it marks where it stands (0x202).
@@ -3774,10 +3797,13 @@ extern "C" void fn_2_BCB50(SPlayer* p) {
     HostAddressOthers(p);
     u16 id = p->mId;
     if (BeginHostMsg(0x202)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         EndHostMsg();
     }
     p->SetMark(&p->mPos);
+#ifdef MODULE_SERVER
+    gActingList.CreatureCall5(p->mId);
+#endif
 }
 
 // 0x142: (0x1AE).
@@ -3785,9 +3811,12 @@ extern "C" void fn_2_BCBBC(SPlayer* p) {
     HostAddressParty(p);
     u16 id = p->mId;
     if (BeginHostMsg(0x1AE)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         EndHostMsg();
     }
+#ifdef MODULE_SERVER
+    gActingList.Remove(p->mId);
+#endif
 }
 
 struct PsMoveTo {
@@ -3858,11 +3887,11 @@ extern "C" void fn_2_BCD7C(SPlayer* p, SMonster* m) {
     f32 py = p->mPos.y;
     u16 id = p->mId;
     if (BeginHostMsg(0x206)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         HostWriteFloat(px);
         HostWriteFloat(py);
         HostWriteFloat(pf.v);
-        HostWriteS16(mid);
+        HostWriteU16(mid);
         HostWriteFloat(mx);
         HostWriteFloat(my);
         HostWriteFloat(mf.v);
@@ -3878,7 +3907,7 @@ extern "C" void fn_2_BCFC4(SPlayer* p) {
     HostAddressZone(p);
     u16 id = p->mId;
     if (BeginHostMsg(0x20E)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         EndHostMsg();
     }
 }
@@ -4004,12 +4033,13 @@ extern "C" void fn_2_BD444(SPlayer* p, const PsTechnique* msg) {
                 HostSendEscaped(p);
                 u16 id = p->mId;
                 if (BeginHostMsg(0x25F)) {
-                    HostWriteS16(id);
+                    HostWriteU16(id);
                     EndHostMsg();
                 }
             }
         } else {
-            p->UseTechniqueAs(msg->mTechnique, msg->mKind, msg->mTarget, msg->mArg);
+            u16 target = msg->mTarget;
+            p->UseTechniqueAs(msg->mTechnique, msg->mKind, target, msg->mArg);
         }
     }
 }
@@ -4078,7 +4108,7 @@ extern "C" void fn_2_BD628(SPlayer* p, const PsCheat* msg) {
         s16 now = p->mHp;
         u16 id = p->mId;
         if (BeginHostMsg(0x1F9)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteS16(now);
             EndHostMsg();
         }

@@ -260,12 +260,12 @@ void SMonster::V90(int noWarp) {
     f32 y = mPos.y;
     u16 id = mId;
     if (BeginHostMsg(0x17F)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         HostWriteFloat(x);
         HostWriteFloat(y);
         HostWriteFloat(facing.v);
         HostWriteFloat(speed);
-        HostWriteS16(kind);
+        HostWriteU16(kind);
         HostWriteU32(lookWord);
         HostWriteU8(m44);
         HostWriteS8(d);
@@ -278,7 +278,7 @@ void SMonster::V90(int noWarp) {
         HostWriteS8(m4A);
         HostWriteS8(m165);
         HostWriteU8(state);
-        HostWriteS16(m24);
+        HostWriteU16(m24);
         HostWriteU8(m160);
         HostWriteS8(active);
         EndHostMsg();
@@ -287,7 +287,7 @@ void SMonster::V90(int noWarp) {
         s8 team = mTeam4C;
         u16 id2 = mId;
         if (BeginHostMsg(0x1F4)) {
-            HostWriteS16(id2);
+            HostWriteU16(id2);
             HostWriteS8(team);
             EndHostMsg();
         }
@@ -619,7 +619,7 @@ void SMonster::V11C(int cause) {
         mZone->Touch();
         u16 id = mId;
         if (BeginHostMsg(0x26B)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             EndHostMsg();
         }
     }
@@ -788,8 +788,8 @@ extern "C" u8 fn_2_C6D84(SMonster* m, SCreature* player, u8 force) {
     u16 who = p->mId;
     u16 id = m->mId;
     if (BeginHostMsg(0x26C)) {
-        HostWriteS16(id);
-        HostWriteS16(who);
+        HostWriteU16(id);
+        HostWriteU16(who);
         EndHostMsg();
     }
     return 1;
@@ -805,8 +805,8 @@ void SMonsterLeft(SMonster* m, SCreature* player, int cause) {
     u16 who = player->mId;
     u16 id = m->mId;
     if (BeginHostMsg(0x26D)) {
-        HostWriteS16(id);
-        HostWriteS16(who);
+        HostWriteU16(id);
+        HostWriteU16(who);
         EndHostMsg();
     }
     if (cause != 0 && cause != 1 && !m->HasQueuedAction() && !m->CanGuard() && !m->V70()) {
