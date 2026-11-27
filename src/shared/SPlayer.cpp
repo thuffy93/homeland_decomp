@@ -379,9 +379,28 @@ void SPlayer::V90(int noWarp) {
     flags.Push(p->m165 != 0);
     flags.Push(ActionId(p) == 3);
     flags.Push(p->mActive49 != 0);
-    SendPlayer(p->mId, &p->mPos, &p->mFacing, p->unk2, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
+#ifdef MODULE_SERVER
+    Vec2 pos = p->mPos;
+    f32 facing = p->mFacing;
+    SendPlayer(p->mId, &pos, &facing, p->unk2, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
                p->mHp, p->mPower, p->unk14, p->mExp, p->GetName(), items, *p->GetCharge(), look4,
                p->mParams.GetMask(), p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48, flags.mBits[0]);
+#else
+    u16 id = p->mId;
+    Vec2 pos = p->mPos;
+    f32 facing = p->mFacing;
+    u16 kind = p->unk2;
+    s16 hp = p->mHp;
+    s16 power = p->mPower;
+    u8 m14 = p->unk14;
+    u32 exp = p->mExp;
+    u32 mask = p->mParams.GetMask();
+    int* charge = p->GetCharge();
+    const char* name = p->GetName();
+    SendPlayer(id, &pos, &facing, kind, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp, hp, power, m14, exp,
+               name, items, *charge, look4, mask, p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48,
+               flags.mBits[0]);
+#endif
 #ifndef MODULE_SERVER
     if (lbl_804D6DA4 && p->mType == 0x8011 && p->mLeader) {
         u16 id = p->mId;
