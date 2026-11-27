@@ -19,8 +19,8 @@ struct SplineVec {
     }
 };
 
-void SplinePoint(const SplineVec& p0, const SplineVec& p1, const SplineVec& p2, const SplineVec& p3, f32 t,
-                 SplineVec* out) {
+extern "C" void fn_800091C0(const SplineVec& p0, const SplineVec& p1, const SplineVec& p2, const SplineVec& p3,
+                            SplineVec* out, f32 t) {
     f32 t2 = t * t;
     f32 t3 = t2 * t;
     SplineVec m2 = (p2 - p1 + p3 - p2) * 0.5f;
