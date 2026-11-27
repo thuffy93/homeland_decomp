@@ -1196,6 +1196,8 @@ s8 SCreature::CountActiveChain() {
     return 1;
 }
 
+#pragma push
+#pragma optimization_level 1
 int DrainPlayers(SCreature* creature, u8 drain, u8 quiet) {
     ExpInfo info = {2, 0x33};
     if (!quiet) {
@@ -1212,6 +1214,7 @@ int DrainPlayers(SCreature* creature, u8 drain, u8 quiet) {
     }
     return n;
 }
+#pragma pop
 
 f32 GetDirAngle(s8 dir); // (main.dol)
 extern "C" f32 fn_8000874C(void* a, f32* b);
@@ -1406,6 +1409,8 @@ u8 SCreature::IsFriendOf(SCreature* other) {
 
 // The HP and power a creature keeps when its rank changes from `from` to
 // `to`, in proportion to the maximums (placeholder).
+#pragma push
+#pragma optimization_level 2
 void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to) {
     int rank = c->mSkill20;
     c->SetRank(from);
@@ -1427,6 +1432,7 @@ void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to) {
     *hp = newHp;
     *power = v;
 }
+#pragma pop
 
 #pragma push
 #pragma optimization_level 1
@@ -1801,6 +1807,8 @@ static inline bool HurtBadly(s16 hp, s16 amount, SCreature* c) {
     return hp + amount < 0.5f * c->Base()->GetMaxHp();
 }
 
+#pragma push
+#pragma optimization_level 2
 void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show) {
     static const u8 kRevealed = 1;
     static const u8 kPanicked = 4;
@@ -1852,6 +1860,7 @@ void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 s
     }
     m169 = 3;
 }
+#pragma pop
 
 void SCreature::AttackTimes(s16* motion, s16* time) {
     int alt = Base()->UseAltSwing() ? 1 : 0;
@@ -3049,6 +3058,8 @@ void SCreature::TurnToRegion(u16 region) {
 }
 
 // Steps aside to a free spot near it (a region it may not stand in).
+#pragma push
+#pragma optimization_level 0
 void SCreature::TurnTo(u16 region) {
     SpotSearch search;
     SpotFlag flag;
@@ -3093,6 +3104,7 @@ void SCreature::TurnTo(u16 region) {
         SlideMoved(this);
     }
 }
+#pragma pop
 
 void SCreature::SetHeadingTo(int a) {
     SetHeading(EntryPos(a), (int)&mFacing);
