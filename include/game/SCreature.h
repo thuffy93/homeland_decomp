@@ -1672,6 +1672,23 @@ public:
     void CollectTroubled(struct ScriptObject* list);
     u8 TellTrouble();
     void SendJumpPoints(s8 a);
+    // Creatures with a distance (the script API's near lists).
+    struct NearEntry {
+        SCreature* mCreature;
+        f32 mDistance;
+    };
+    void SortByDistance(int n, NearEntry* e);
+    void SortByKind(int n, NearEntry* e);
+    int CollectChain(u8 withSelf, int max, NearEntry* out, f32 range);
+    int MergeNear(int max, NearEntry* out, int n, const NearEntry* in, int m);
+    int RemoveNear(NearEntry* e, int n, SCreature* c);
+    void NearChain(struct ScriptObject* list, u8 withSelf, f32 range);
+    void ChainByKind(struct ScriptObject* list, u8 withSelf);
+    void NearParty(struct ScriptObject* list);
+    u8 IsLowHp();
+    void WarnLowHp(s16 time);
+    void ResetLowHp();
+    u8 IsLukiKind();
 
     /* 0x47C */ u8 unk47C[0x480 - 0x47C];
     /* 0x480 */ char mName[0xD]; // GetName (placeholder)

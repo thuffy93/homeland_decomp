@@ -3693,12 +3693,12 @@ u8 AnyBinderV64__7SPlayerFP9SCreature(int, int);
 #define SBC_BA0AC AnyBinderV64__7SPlayerFP9SCreature
 int SendJumpPoints__7SPlayerFSc(int, int);
 #define SBC_BAB30 SendJumpPoints__7SPlayerFSc
-int fn_2_BB650(int, int, u8, f32);
-#define SBC_BB650 fn_2_BB650
-int fn_2_BB79C(int, int, u8);
-#define SBC_BB79C fn_2_BB79C
-int fn_2_BB884(int, int);
-#define SBC_BB884 fn_2_BB884
+int NearChain__7SPlayerFP12ScriptObjectUcf(int, int, u8, f32);
+#define SBC_BB650 NearChain__7SPlayerFP12ScriptObjectUcf
+int ChainByKind__7SPlayerFP12ScriptObjectUc(int, int, u8);
+#define SBC_BB79C ChainByKind__7SPlayerFP12ScriptObjectUc
+int NearParty__7SPlayerFP12ScriptObject(int, int);
+#define SBC_BB884 NearParty__7SPlayerFP12ScriptObject
 int WorldKeyB__FPv(int);
 #define SBC_BD92C WorldKeyB__FPv
 int SendEscaped__14SAccountPlayerFi(int, u8);

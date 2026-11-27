@@ -36,6 +36,7 @@
 #endif
 
 extern "C" {
+void* fn_80017DDC(u32 size, void* buf, u32 cap); // placement allocation with a size check (main.dol)
 u8 SameTeam(SCreature* a, SCreature* b);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void* memcpy(void* dst, const void* src, u32 n);
@@ -44,7 +45,7 @@ void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*)
 int fn_2_C9CD0(SPlayer* p);                 // its slot in the zone (placeholder)
 void fn_2_22838(void* list);                // clears a technique list
 void fn_2_2255C(void* list, int n, const u8* ids); // sets it
-u8 fn_2_BBE74();
+void fn_2_BC0B0(SPlayer* p);
 Vec3* fn_80008E84(Vec3* out, const Vec2* pos);
 int fn_2_476BC(int id); // the equipment stats (CMyPlayer_2.cpp)
 int fn_2_47714(int id);
@@ -566,7 +567,7 @@ void SPlayer::OnKilled(s16 power) {
 }
 
 void SPlayer::OnHpZero() {
-    if (fn_2_BBE74() && WorldQuery2()) {
+    if (IsLukiKind() && WorldQuery2()) {
         PlayerCallBBFA0((SAccountPlayer*)this, 0);
     }
     OnEscaped();
@@ -1745,8 +1746,6 @@ public:
 
 extern "C" {
 u8 fn_2_CA5B4(SActionQueue* queue, u16 a, u16 b); // a turn is queued (placeholder)
-u8 fn_2_BBB48(SPlayer* p);
-void fn_2_BBBE4(SPlayer* p, s16 power);
 }
 u8 CriticalChance(CCreature* creature);
 
@@ -1911,8 +1910,8 @@ void SPlayer::ActFailed(u16 target) {
 void SPlayer::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show) {
     SCreature::OnDamaged(by, amount, power, result, show);
     PlayerStop(this, 0);
-    if (unk2 == 0x11 && fn_2_BBB48(this)) {
-        fn_2_BBBE4(this, power);
+    if (unk2 == 0x11 && IsLowHp()) {
+        WarnLowHp(power);
     }
 }
 
@@ -2756,4 +2755,437 @@ void SPlayer::SendJumpPoints(s8 a) {
             EndHostMsg();
         }
     }
+}
+
+// ---- The saved state, and the frame.
+
+extern "C" {
+void fn_8001878C(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)
+void fn_800187B8(mpsStream* s, void* out, u32 size);
+int fn_2_229F8(const u8* ids);              // the number of techniques in a saved list
+void fn_2_22884(void* list, u8* out);       // saves a technique list
+void fn_2_BDB0(void* slots, mpsStream* s);  // saves the equipment slots
+void fn_2_110970(SBag* bag);                // (SBackpack.cpp)
+void fn_2_110DE8(SBag* bag, mpsStream* out);
+void fn_2_110EE4(SBag* bag, mpsStream* in);
+}
+void HostBE20(s8* slots, void* s);
+void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
+
+void SPlayer::V174(mpsStream* s) {
+    fn_8001878C(s, mName, 0xD);
+    s->ReadU16((u16*)&unk6[6]);
+    s->ReadU16((u16*)&mHp);
+    s->ReadU32((u32*)&mExp);
+    s->ReadU8(&unk14);
+    s->ReadU8(&mBaseParams[0]);
+    s->ReadU8(&mBaseParams[1]);
+    s->ReadU8(&mBaseParams[2]);
+    s->ReadU16((u16*)&m18);
+    s->ReadU16((u16*)&mPower);
+    s->ReadU8(&m48D);
+    u32 look;
+    s->ReadU32(&look);
+    memcpy(&unk21, &look, 3);
+    mParams.Load(s);
+    s->ReadU16((u16*)&m24);
+    s->ReadU8(&m160);
+    u8 techniques[0x2E];
+    fn_800187B8(s, techniques, 0x2E);
+    fn_2_2255C(m490, fn_2_229F8(techniques), techniques);
+    fn_2_22838(m490);
+    s->ReadU32(&mResistFlags);
+    u8 look4[4];
+    fn_800187B8(s, look4, 4);
+    V158(look4);
+    s->ReadS8(&mTeam4C);
+    if (V88()) {
+        HostBE20((s8*)V88(), s);
+    }
+    fn_2_110EE4(GetBag(), s);
+    if (mHp <= 0) {
+        AliveStateSCreatureHPZero* state = new (this) AliveStateSCreatureHPZero(0);
+        SetAliveState(state);
+        state->Reset();
+        mParams.ClearAll();
+        mActive49 = 1;
+    }
+}
+
+void SPlayer::V178(mpsStream* s) {
+    s16 hp;
+    s16 power;
+    RescaleStats(&hp, &power, this, mSkill20, 0);
+    s->WriteData(mName, 0xD);
+    s->WriteS16(*(s16*)&unk6[6]);
+    s->WriteS16(hp);
+    s->WriteU32(mExp);
+    s->WriteU8(unk14);
+    s->WriteU8(mBaseParams[0]);
+    s->WriteU8(mBaseParams[1]);
+    s->WriteU8(mBaseParams[2]);
+    s->WriteS16(m18);
+    s->WriteS16(power);
+    s->WriteU8(m48D);
+    u32 look = 0;
+    memcpy(&look, &unk21, 3);
+    s->WriteU32(look);
+    mParams.Save(s);
+    s->WriteS16(m24);
+    s->WriteU8(m160);
+    u8 techniques[0x2E];
+    fn_2_22884(m490, techniques);
+    s->WriteData(techniques, 0x2E);
+    s->WriteU32(mResistFlags & 0x3F);
+    u8 look4[4];
+    V154(look4);
+    s->WriteData(look4, 4);
+    s->WriteS8(mTeam4C);
+    if (V88()) {
+        fn_2_BDB0(V88(), s);
+    }
+    fn_2_110DE8(GetBag(), s);
+}
+
+void SPlayer::V94() {
+    Tick();
+    if (CanMeetNow()) {
+        FindEncounter();
+    }
+    if (mFollowers.mCount > 0) {
+        NextFollowerTurn();
+    }
+    if (mFollowers.mCount > 0) {
+        TickTrouble();
+    }
+    if (IsLukiKind()) {
+        fn_2_BC0B0(this);
+    }
+    if (mActionStates.mCurrent) {
+        mActionStates.mCurrent->Update(mActionStates.mOwner);
+    }
+    if (mAliveStates.mCurrent) {
+        mAliveStates.mCurrent->Update(mAliveStates.mOwner);
+    }
+    if (mFlags48 == 0) {
+        MoveGroup();
+    }
+    TickTimers();
+    if (!m4EC && mActive49) {
+        fn_2_110970(GetBag());
+    }
+    if (Base()->IsUndead() && ActionId(this) != 2) {
+        fn_2_110970(GetBag());
+    }
+}
+
+// ---- Near lists for the scripts.
+
+void SPlayer::SortByDistance(int n, NearEntry* e) {
+    for (int i = 0; i < n - 1; i++) {
+        int min = i;
+        for (int j = i + 1; j < n; j++) {
+            if (e[min].mDistance > e[j].mDistance) {
+                min = j;
+            }
+        }
+        if (min != i) {
+            NearEntry t = e[i];
+            e[i] = e[min];
+            e[min] = t;
+        }
+    }
+}
+
+void SPlayer::SortByKind(int n, NearEntry* e) {
+    for (int i = 0; i < n - 1; i++) {
+        int min = i;
+        for (int j = i + 1; j < n; j++) {
+            if (e[min].mCreature->unk2 > e[j].mCreature->unk2) {
+                min = j;
+            }
+        }
+        if (min != i) {
+            NearEntry t = e[i];
+            e[i] = e[min];
+            e[min] = t;
+        }
+    }
+}
+
+// The hand-holding group (and its partner) with their distances.
+int SPlayer::CollectChain(u8 withSelf, int max, NearEntry* out, f32 range) {
+    Vec2 pos = mPos;
+    int n = 0;
+    ChainRing chain;
+    chain.Gather((ChainCreature*)this);
+    ChainRing it = chain;
+    while (it.mIterIndex < (int)it.mIter->mCount) {
+        SCreature* c = it.mIter->At(it.mIterIndex);
+        if (withSelf || c != this) {
+            f32 r = Base()->mRadius;
+            f32 rc = c->Base()->mRadius;
+            f32 d = (fn_8000874C(&pos, &c->mPos) - r) - rc;
+            if (!(range > 0.0f) || !(d > range)) {
+                out[n].mCreature = c;
+                out[n++].mDistance = d;
+                if (n >= max) {
+                    break;
+                }
+            }
+        }
+        if (it.mIterIndex < (int)it.mIter->mCount) {
+            it.mIterIndex++;
+        }
+    }
+    if (n >= max) {
+        return n;
+    }
+    SAccountPlayer* account = mType == 0x8011 ? (SAccountPlayer*)this : 0;
+    if (account) {
+        SCreature* partner = account->Partner();
+        if (partner && partner->AliveStateId() != 2) {
+            out[n].mCreature = partner;
+            out[n++].mDistance = fn_8000874C(&pos, &partner->mPos);
+        }
+    }
+    return n;
+}
+
+int SPlayer::MergeNear(int max, NearEntry* out, int n, const NearEntry* in, int m) {
+    int count = n;
+    for (int i = 0; i < m; i++) {
+        SCreature* c = in[i].mCreature;
+        u8 dup = 0;
+        for (int j = 0; j < n; j++) {
+            if (out[j].mCreature == c) {
+                dup = 1;
+                break;
+            }
+        }
+        if (!dup && count < max) {
+            out[count].mCreature = c;
+            out[count++].mDistance = in[i].mDistance;
+        }
+    }
+    return count;
+}
+
+int SPlayer::RemoveNear(NearEntry* e, int n, SCreature* c) {
+    for (int i = 0; i < n;) {
+        if (e[i].mCreature == c) {
+            e[i] = e[--n];
+        } else {
+            i++;
+        }
+    }
+    return n;
+}
+
+void SetScriptSlot(ScriptObject* obj, int index, ScriptValue value);
+
+void SPlayer::NearChain(ScriptObject* list, u8 withSelf, f32 range) {
+    NearEntry e[0x28];
+    int n = CollectChain(withSelf, 6, e, range);
+    SortByDistance(n, e);
+    if (n > 0x28) {
+        n = 0x28;
+    }
+    int in = 0;
+    for (int i = 0; i < n; i++) {
+        if (!(e[i].mDistance > range)) {
+            in++;
+        }
+    }
+    SetScriptSlot(list, 0, ScriptValue::Make((in << 2) | 1));
+    int k = 0;
+    for (int i = 0; i < n; i++) {
+        if (e[i].mDistance <= range) {
+            SetScriptElement(list, k++, ScriptValue::Make(ScriptRawOf(e[i].mCreature->ScriptSelf())));
+        }
+    }
+}
+
+void SPlayer::ChainByKind(ScriptObject* list, u8 withSelf) {
+    NearEntry e[0x28];
+    int n = CollectChain(withSelf, 6, e, 0.0f);
+    SortByKind(n, e);
+    if (n > 0x28) {
+        n = 0x28;
+    }
+    SetScriptSlot(list, 0, ScriptValue::Make((n << 2) | 1));
+    for (int i = 0; i < n; i++) {
+        SetScriptElement(list, i, ScriptValue::Make(ScriptRawOf(e[i].mCreature->ScriptSelf())));
+    }
+}
+
+// Its whole party: its leader's group and every hand-holding member's group.
+void SPlayer::NearParty(ScriptObject* list) {
+    SPlayer* leader = (SPlayer*)mLeader;
+    if (!leader) {
+        leader = this;
+    }
+    NearEntry all[0x12];
+    int n = leader->CollectChain(0, 0x12, all, 0.0f);
+    Vec2 pos = leader->mPos;
+    NearEntry hands[0x12];
+    int m = 0;
+    for (SCreature* c = ResolveFirst(leader); c; c = c->GetLinked(1)) {
+        if (c != this) {
+            hands[m].mCreature = c;
+            hands[m++].mDistance = fn_8000874C(&pos, &c->mPos);
+            SPlayer* p = c->mType == 0x8011 ? (SPlayer*)c : 0;
+            if (p) {
+                NearEntry more[0x12];
+                int k = p->CollectChain(0, 0x12, more, 0.0f);
+                if (k > 0) {
+                    n = MergeNear(0x12, all, n, more, k);
+                }
+            }
+        }
+    }
+    n = RemoveNear(all, MergeNear(0x12, all, n, hands, m), this);
+    SAccountPlayer* account = mType == 0x8011 ? (SAccountPlayer*)this : 0;
+    if (account) {
+        SCreature* partner = account->Partner();
+        if (partner && partner->AliveStateId() == 2) {
+            n = RemoveNear(all, n, partner);
+        }
+    }
+    SortByDistance(n, all);
+    if (n > 0x28) {
+        n = 0x28;
+    }
+    SetScriptSlot(list, 0, ScriptValue::Make((n << 2) | 1));
+    for (int i = 0; i < n; i++) {
+        SetScriptElement(list, i, ScriptValue::Make(ScriptRawOf(all[i].mCreature->ScriptSelf())));
+    }
+}
+
+void PlayerEventEnd(SPlayer* p) {
+    if (p->mLeader) {
+        p->StartMove(new (p) MoveAlgorithmFollow(p, p->mLeader));
+    }
+}
+
+extern s8 gWorldFlagC;
+
+u8 SPlayer::IsLowHp() {
+    if (!IsLukiKind()) {
+        HANG();
+    }
+    u8 low = 0;
+    if (mHp > 0 && !WorldQuery2() && gWorldFlagC && CanGuard() && mHp <= 5) {
+        low = 1;
+    }
+    return low;
+}
+
+// A timed event of a creature (its memo pool; RTTI "EventSCreature").
+class EventSCreature {
+public:
+    static void* operator new(u32 size, void* buf, u32 cap) { return fn_80017DDC(size, buf, cap); }
+    virtual ~EventSCreature() {}
+    virtual void V0C() {}
+    virtual void V10(SCreature* c) = 0;
+};
+// Luki's transformation when its HP is low (EventSPlayerLukiTransform.cpp).
+class EventSPlayerLukiTransform : public EventSCreature {
+public:
+    EventSPlayerLukiTransform() {}
+    virtual void V10(SCreature* c);
+};
+
+#ifdef MODULE_SERVER
+#define gLukiWarned lbl_4_bss_LUKI
+#else
+#define gLukiWarned lbl_2_bss_57C6D
+#endif
+extern s8 gLukiWarned;
+
+// Warns once that Luki is about to transform (a memo that fires after time).
+void SPlayer::WarnLowHp(s16 time) {
+    if (!gLukiWarned) {
+        SCreatureMemos* memos = &mMemos;
+        u8 found = 0;
+        void* buf;
+        u32 size;
+        for (u32 i = 0; i < 2; i++) {
+            if (i >= 2) {
+                HANG();
+            }
+            if (i >= 2) {
+                HANG();
+            }
+            if (!((1 << (i & 7)) & (s8)(&memos->m34)[i >> 3])) {
+                size = memos->m2C;
+                found = 1;
+                buf = memos->m30 + size * i;
+                break;
+            }
+        }
+        if (found) {
+            EventSCreature* e = new (buf, size) EventSPlayerLukiTransform;
+            memos = &mMemos;
+            if ((u8*)e < memos->m30) {
+                HANG();
+            }
+            if ((u8*)e > memos->m30 + memos->m2C) {
+                HANG();
+            }
+            u32 slot = (u32)((u8*)e - memos->m30) / memos->m2C;
+            if (slot >= 2) {
+                HANG();
+            }
+            (&memos->m34)[slot >> 3] |= 1 << (slot & 7);
+            struct {
+                EventSCreature* obj;
+                FrameTimer timer;
+            } add;
+            add.obj = e;
+            add.timer.Start(time);
+            SCreatureMemo** p = &memos->mCount;
+            while (true) {
+                if (!*p) {
+                    SCreatureMemo* node = memos->mItems;
+                    int k;
+                    for (k = 0; k < 2; k++, node++) {
+                        if (!node->m4) {
+                            break;
+                        }
+                    }
+                    if (k == 2) {
+                        node = 0;
+                    }
+                    if (node) {
+                        node->m4 = 1;
+                        node->m8 = (SCreatureTimed*)add.obj;
+                        *(FrameTimer*)&node->mC = add.timer;
+                        node->m0 = *p;
+                        *p = node;
+                    }
+                    break;
+                }
+                p = &(*p)->m0;
+            }
+            gLukiWarned = 1;
+        }
+    }
+}
+
+void PlayerCallBBE94(SAccountPlayer* player, int a);
+
+void SPlayer::ResetLowHp() {
+    gLukiWarned = 0;
+    if (IsLowHp()) {
+        PlayerCallBBE94((SAccountPlayer*)this, 0);
+    }
+}
+
+u8 SPlayer::IsLukiKind() {
+    u8 r = 0;
+    if (unk2 == 0x11 || unk2 == 0x12) {
+        r = 1;
+    }
+    return r;
 }
