@@ -105,6 +105,19 @@ for ln in bad:
     if new != line:
         L[ln - 1] = new
         n += 1
+
+# "pointer/array required" on *(BASE + idx) where m2c typed a pointer field
+# as s32 (FIELD(x, s32 *, o) or *FIELD(x, s32 **, o)): byte arithmetic on the
+# base, then a byte read when the result is cast to (u8), else an s32 read.
+BASE = r'(\*?FIELD\((?:[^()]|\([^()]*\)|\((?:[^()]|\([^()]*\))*\))*?, s32 \*{1,2}, [0-9A-Fa-fx]+\))'
+for ln in sorted({int(ln) for ln, msg, a, b in items if 'pointer/array required' in msg}):
+    line = L[ln - 1]
+    new = re.sub(r'\(u8\) \*\(' + BASE + r' \+ ', r'(u8) *(u8 *)((u8 *)\1 + ', line)
+    new = re.sub(r'(?<![\w)])\*\(' + BASE + r' \+ ', r'*(s32 *)((u8 *)\1 + ', new)
+    if new != line:
+        L[ln - 1] = new
+        n += 1
+
 p.write_text('\n'.join(L))
 left = len(re.findall(r'Error:', err))
 print('%d fixed; %d errors before this round' % (n, left))

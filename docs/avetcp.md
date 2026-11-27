@@ -189,3 +189,23 @@ Splitting a unit further, or moving a boundary, costs nothing while the unit is 
   - `tools/avetcp/stackbuf.py <unit>`: m2c names the fields of a stack buffer a call fills (`fn(&sp14, 0x14)`, then `sp15`, `sp1A`...) without declaring them; this makes the base `u8 spYY[N]` and each field `*(T *)(spYY + off)` (T from the FIELD it's stored to, else u8/u16 by offset parity).
   - `tools/avetcp/ptrfix.py <unit>`: stores of a function or label through `s32 (**)()`/`s32 **` fields become `FIELD(x, void **, o) = (void *)name;`.
   - Order: m2cconv, then arity/autofix rounds, then stackbuf, then ptrfix, then cc.sh for the rest by hand.
+
+### Batch 10 (unk_80072404, unk_80074D74, unk_8007F22C, dix, unk_8008A254, unk_800A47A0)
+
+All six units are written whole and compile (before this batch they were asm):
+
+| Unit | Functions exact | .text |
+|---|---|---|
+| unk_80072404 (the timer/receive thread pair, a byte ring) | 5 of 18 | 91% |
+| unk_80074D74 (PPP option building and parsing) | 0 of 9 | 64% |
+| unk_8007F22C (VJ TCP/IP header compression; the free list) | 4 of 13 | 74% |
+| dix (the Ethernet II/DIX layer) | 0 of 14 | 63% |
+| unk_8008A254 | 8 of 19 | 61% |
+| unk_800A47A0 (the configuration-string parser) | 3 of 12 | 71% |
+
+- **Hand-fixed:** `fn_8007FBCC` (free-list append, 100%), `fn_8007F94C` (VJ `sl_compress_init`: receive states at +0x38, send states at +0x8F8, 16 of 0x8C bytes; 98%, a register swap), `dix_term` (95.6%).
+- **Guessed and marked:** in `fn_8007F22C` (VJ compress), the final copy `fn_80074960(var_r3_6, lbl_804A0E20 + 0x11B8, n)` gets its destination from the header cursor; m2c had lost it.
+- **Pipeline addition:** `autofix.py` now handles "pointer/array required" on `*(FIELD(x, s32 *, o) + idx)` (m2c typed a pointer field as s32): it casts the base to `u8 *` and reads a byte under a `(u8)` cast, else an s32. Check the width against the asm (unk_800A47A0's atoi result is a halfword store, `sthx`).
+- **Stack structs m2c splits into names:** when `stackbuf.py` sizes a buffer too short (the next buffer's start is the real end), widen it and turn the stray `spNN` names into `*(T *)(base + off)` with T from the asm's `lbz/lhz/lwz 0xNN(r1)`; bare `base` in a comparison is its first word (unk_8007F22C's `sp28`/`sp68`, two headers being compared).
+- **Irregular switches:** where m2c leaves `case N:` labels outside the switch (on a block reached by `goto`), put `case N: goto block_XX;` inside the switch and drop the stray labels.
+- **A typed global can hurt:** `dix_term` scored 95.6% with `extern u8 lbl_804A2220[]` and a `(DixState*)` local, but 83% with `extern DixState lbl_804A2220` (the compiler folds the first field access into an `lhau`).
