@@ -688,8 +688,9 @@ extern "C" void fn_3_203F0(CCreature* c, u16 area) {
         while (true) {
         }
     }
+    u32 flag = sBlockedFlag;
     for (u16 i = 0; i < ZoneField()->mHead.mObjectCount; i++) {
-        AreaAt(i)->mFlags |= sBlockedFlag;
+        AreaAt(i)->mFlags |= flag;
     }
     fn_3_206D8(c, &pos, 3);
     AreaAt(area)->mFlags &= ~0x10;
