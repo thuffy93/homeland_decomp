@@ -304,18 +304,8 @@ mpsMessage::~mpsMessage() {
     }
 }
 
-mpsMessage::mpsMessage() {
-    mId = 0;
-    mHasOutput = 0;
-    mData = 0;
-    mSize = 0;
-    mReadPos = 0;
-    mReading = 0;
-    mBuffer = 0;
-    mBufferSize = 0;
-    mOutData = 0;
-    mOutSize = 0;
-    mLength = 0;
-    mWriting = 0;
+mpsMessage::mpsMessage()
+    : mId(0), mHasOutput(0), mData(0), mSize(0), mReadPos(0), mReading(0), mBuffer(0), mBufferSize(0),
+      mOutData(0), mOutSize(0), mLength(0), mWriting(0) {
     Clear();
 }

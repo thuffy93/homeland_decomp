@@ -448,7 +448,9 @@ void mtString::resize(u32 n, bool keep) {
 // ---- mtNetStreamInputBuffer ------------------------------------------------
 
 #ifndef MODULE_SERVER
+#ifndef MODULE_SERVER
 mtNetStreamInputBuffer::~mtNetStreamInputBuffer() {}
+#endif
 #endif
 
 mtStreamInputBuffer& mtNetStreamInputBuffer::Read(mtString& out) {
@@ -660,7 +662,9 @@ mtStreamOutputBuffer::mtStreamOutputBuffer() {
 
 
 #ifndef MODULE_SERVER
+#ifndef MODULE_SERVER
 mtNetStreamOutputBuffer::~mtNetStreamOutputBuffer() {}
+#endif
 #endif
 
 mtStreamOutputBuffer& mtNetStreamOutputBuffer::Write(const mtString& str) {

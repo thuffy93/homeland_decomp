@@ -143,7 +143,12 @@ public:
 // The same for a message (word-wise, unaligned-safe).
 class mtNetStreamInputBuffer : public mtStreamInputBuffer {
 public:
+#ifdef MODULE_SERVER
+    // Inline in the server (its weak copy is in mpsGameObject.cpp).
+    virtual ~mtNetStreamInputBuffer() {}
+#else
     virtual ~mtNetStreamInputBuffer();
+#endif
     virtual mtStreamInputBuffer& Read(unsigned char& out);
     virtual mtStreamInputBuffer& Read(unsigned short& out);
     virtual mtStreamInputBuffer& Read(unsigned int& out);
@@ -191,7 +196,12 @@ public:
 
 class mtNetStreamOutputBuffer : public mtStreamOutputBuffer {
 public:
+#ifdef MODULE_SERVER
+    // Inline in the server (its weak copy is in mpsGameObject.cpp).
+    virtual ~mtNetStreamOutputBuffer() {}
+#else
     virtual ~mtNetStreamOutputBuffer();
+#endif
     virtual mtStreamOutputBuffer& Write(unsigned char v);
     virtual mtStreamOutputBuffer& Write(unsigned short v);
     virtual mtStreamOutputBuffer& Write(unsigned int v);
