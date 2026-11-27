@@ -61,7 +61,7 @@ struct HostStream {
 };
 struct HostStream3 {
     virtual void V8();
-    virtual void VC();
+    virtual void WriteU8(u8 v); // slot 0x0C
     virtual void V10();
     virtual void V14();
     virtual void WriteFloat(f32 v);
@@ -70,7 +70,6 @@ struct HostStream3 {
     virtual void V24();
     virtual void V28();
     virtual void V2C();
-    virtual void WriteU8(u8 v);
 };
 #define SEND_F32(x) ((HostStream3*)SBD_4ACB8)->WriteFloat(x)
 #define SEND_U8(x) ((HostStream3*)SBD_4ACB8)->WriteU8(x)
