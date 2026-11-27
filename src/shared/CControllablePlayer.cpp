@@ -320,11 +320,11 @@ public:
     /* 0x4 */ s16 mTimer;
 };
 s16 TechniqueCost(CCreature* creature, int technique); // (CAbio.cpp)
-extern const s8 gWeaponTableA[17];
-extern const f32 gWeaponTableB[17];
-extern const f32 gWeaponTableC[17];
-extern const int gWeaponTableD[17];
-extern const f32 gWeaponTableE[17];
+extern const s8 gGroundRevival[17];
+extern const f32 gGroundRecoverRate[17];
+extern const f32 gGroundRecoverAllRate[17];
+extern const int gGroundBlindness[17];
+extern const f32 gGroundShotRate[17];
 extern "C" {
 u8 fn_3_8614C(CCreature* creature); // the weapon's kind (placeholder)
 u8 fn_3_876C0(CCreature* creature); // (placeholder)
@@ -1517,27 +1517,27 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
         break;
     case 0x34:
     case 0xA0:
-        if (!mActive49 && gWeaponTableA[fn_3_8614C(this)] == -1) {
+        if (!mActive49 && gGroundRevival[fn_3_8614C(this)] == -1) {
             return 0;
         }
         break;
     case 0x33:
-        if (-1.0f == gWeaponTableC[fn_3_8614C(this)]) {
+        if (-1.0f == gGroundRecoverAllRate[fn_3_8614C(this)]) {
             return 0;
         }
         break;
     case 0x32:
-        if (-1.0f == gWeaponTableB[fn_3_8614C(this)]) {
+        if (-1.0f == gGroundRecoverRate[fn_3_8614C(this)]) {
             return 0;
         }
         break;
     case 0x36:
-        if (gWeaponTableD[fn_3_8614C(this)] == -1) {
+        if (gGroundBlindness[fn_3_8614C(this)] == -1) {
             return 0;
         }
         break;
     case 0x35:
-        if (-1.0f == gWeaponTableE[fn_3_8614C(this)]) {
+        if (-1.0f == gGroundShotRate[fn_3_8614C(this)]) {
             return 0;
         }
         break;

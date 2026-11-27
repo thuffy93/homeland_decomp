@@ -71,13 +71,13 @@ static const FieldInfo sFieldInfo[7] = {
 };
 
 // Per weapon kind (CControllablePlayer.cpp). Placeholder names.
-extern const s8 gWeaponTableA[17] = {80, 80, 20, -1, -1, -1, 20, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
-extern const f32 gWeaponTableB[17] = {1.5f, 1.0f, 1.5f, 0.625f, 0.625f, 1.0f, 1.5f, 0.5f, -1.0f,
+extern const s8 gGroundRevival[17] = {80, 80, 20, -1, -1, -1, 20, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+extern const f32 gGroundRecoverRate[17] = {1.5f, 1.0f, 1.5f, 0.625f, 0.625f, 1.0f, 1.5f, 0.5f, -1.0f,
                                       0.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f};
-extern const f32 gWeaponTableC[17] = {-1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 0.5f, 1.0f, 0.2f, -1.0f,
+extern const f32 gGroundRecoverAllRate[17] = {-1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 0.5f, 1.0f, 0.2f, -1.0f,
                                       -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f};
-extern const int gWeaponTableD[17] = {-1, -1, 5, 10, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
-extern const f32 gWeaponTableE[17] = {-1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 0.7f, 1.0f, 0.3f, -1.0f,
+extern const int gGroundBlindness[17] = {-1, -1, 5, 10, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+extern const f32 gGroundShotRate[17] = {-1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 0.7f, 1.0f, 0.3f, -1.0f,
                                       -1.0f, 0.3f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f};
 
 static char sNameBuffer[0x84];
