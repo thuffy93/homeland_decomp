@@ -278,6 +278,7 @@ struct ZoneEvent {
 // The zone a host creature is in (SZone.cpp). Placeholder names.
 class SZone : public Zone {
 public:
+    struct FilterObj; // a Collect predicate (PhenomenonTransform defines it)
     u8 GetWarpPos(int model, Vec2* out); // fn_2_10335C: 5 tries for a free spot
     SCreature* Find(u16 id);               // fn_2_103EFC
     // Calls a zone script event (alone 0x103108; placeholder).

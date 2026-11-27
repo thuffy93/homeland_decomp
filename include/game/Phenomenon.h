@@ -431,8 +431,12 @@ public:
 class PhenomenonTransform : public Phenomenon {
 public:
     PhenomenonTransform(u8 kind, SCreature* source, SCreature* target, u16 model);
-    PHENOMENON_DECLARE();
-    /* 0x10 */ u8 unk10[2];
+    // Apply is declared first: it is the key function, so this vtable comes
+    // out before FriendKindFilterObj's (the slot order is the base's).
+    virtual void Apply(PhenomenonResult* out);
+    virtual int GetId();
+    virtual Phenomenon* Clone() const;
+    /* 0x10 */ u8 unk10;
     /* 0x12 */ u16 mModel;
     /* 0x14 */ u8 mKind14; // the technique id
 };
