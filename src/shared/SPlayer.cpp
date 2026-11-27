@@ -2820,14 +2820,17 @@ void SPlayer::TickTrouble() {
     }
     SCreature* c = 0;
     SortedFollowers first(this);
-    c = first.Get();
+    while (first.mIndex < first.mRingPtr->mCount) {
+        c = first.Get();
+        break;
+    }
     if (!c) {
         HANG();
     }
     if (!AnyChainSlotElapsed(AgilityDelay(c))) {
         mTroubled = 0;
     }
-    if (!mTroubled || (mTroubleTime -= mZone->mFrames) <= 0) {
+    if (!mTroubled || (mTroubleTime -= mZone->mFrames, mTroubleTime <= 0)) {
         SortedFollowers sorted(this);
         while (sorted.mIndex < sorted.mRingPtr->mCount) {
             if (sorted.Get() == mTroubled) {
