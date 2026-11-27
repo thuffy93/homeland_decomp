@@ -332,8 +332,8 @@ int SMonster::Watch(SCreature* target) {
     int result = SCreature::Watch(target);
     NearIter it = NearIter(&mPos, mCallRange, mZone);
     while (it.mCur < it.mEnd) {
-        SCreature* c = *it.mCur;
-        SMonster* ally = (c->mType & 0x20) ? (SMonster*)c : 0;
+        SCreature* ally = *it.mCur;
+        ally = (ally->mType & 0x20) ? ally : 0;
         it.Next();
         if (ally && ally != this) {
             bool ok = !ally->V4C()->IsActionBlocked();
@@ -344,10 +344,18 @@ int SMonster::Watch(SCreature* target) {
                 ok = !ally->CanGuard();
             }
             if (ok) {
-                ok = !((ally->mType & 0x20) && ally->V70());
+                u8 near = (ally->mType >> 5) & 1;
+                if (near) {
+                    near = ally->V70();
+                }
+                ok = !near;
             }
             if (ok) {
-                ok = !(ally->V74() || ally->V78());
+                u8 linked = ally->V74();
+                if (!linked) {
+                    linked = ally->V78();
+                }
+                ok = !linked;
             }
             if (ok) {
                 ok = !(ally->mFlags23 & 8);
@@ -357,10 +365,19 @@ int SMonster::Watch(SCreature* target) {
             }
             if (ok) {
                 ActionStateSCreature* state = ally->mActionStates.Cur();
-                ok = !(state && state->V18());
+                u8 busy = state != 0;
+                if (busy) {
+                    busy = state->V18();
+                }
+                ok = !busy;
             }
             if (ok) {
-                ok = !(ally->unk2 == 0x10E || ally->unk2 == 0x10F);
+                u16 kind = ally->unk2;
+                u8 statue = kind == 0x10E;
+                if (!statue) {
+                    statue = kind == 0x10F;
+                }
+                ok = !statue;
             }
             if (ok && ActionId(ally) != 2 && ally->mParams.mSlots[1] != 1 && ally->IsEnemyOf(target)) {
                 ally->SCreature::Watch(target);

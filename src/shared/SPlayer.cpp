@@ -812,10 +812,18 @@ int SPlayer::CollectFollowers() {
             ok = !c->CanGuard();
         }
         if (ok) {
-            ok = !((c->mType & 0x20) && c->V70());
+            u8 near = (c->mType >> 5) & 1;
+            if (near) {
+                near = c->V70();
+            }
+            ok = !near;
         }
         if (ok) {
-            ok = !(c->V74() || c->V78());
+            u8 linked = c->V74();
+            if (!linked) {
+                linked = c->V78();
+            }
+            ok = !linked;
         }
         if (ok) {
             ok = !(c->mFlags23 & 8);
@@ -825,10 +833,19 @@ int SPlayer::CollectFollowers() {
         }
         if (ok) {
             ActionStateSCreature* state = c->mActionStates.Cur();
-            ok = !(state && state->V18());
+            u8 busy = state != 0;
+            if (busy) {
+                busy = state->V18();
+            }
+            ok = !busy;
         }
         if (ok) {
-            ok = !(c->unk2 == 0x10E || c->unk2 == 0x10F);
+            u16 kind = c->unk2;
+            u8 statue = kind == 0x10E;
+            if (!statue) {
+                statue = kind == 0x10F;
+            }
+            ok = !statue;
         }
         if (ok) {
             found[n++] = c;
@@ -2948,10 +2965,18 @@ extern "C" void fn_4_2BFD8(SPlayer* p) {
             ok = !m->CanGuard();
         }
         if (ok) {
-            ok = !((m->mType & 0x20) && m->V70());
+            u8 near = (m->mType >> 5) & 1;
+            if (near) {
+                near = m->V70();
+            }
+            ok = !near;
         }
         if (ok) {
-            ok = !(m->V74() || m->V78());
+            u8 linked = m->V74();
+            if (!linked) {
+                linked = m->V78();
+            }
+            ok = !linked;
         }
         if (ok) {
             ok = !(m->mFlags23 & 8);
@@ -2961,10 +2986,19 @@ extern "C" void fn_4_2BFD8(SPlayer* p) {
         }
         if (ok) {
             ActionStateSCreature* state = m->mActionStates.Cur();
-            ok = !(state && state->V18());
+            u8 busy = state != 0;
+            if (busy) {
+                busy = state->V18();
+            }
+            ok = !busy;
         }
         if (ok) {
-            ok = !(m->unk2 == 0x10E || m->unk2 == 0x10F);
+            u16 kind = m->unk2;
+            u8 statue = kind == 0x10E;
+            if (!statue) {
+                statue = kind == 0x10F;
+            }
+            ok = !statue;
         }
         if (ok) {
             int kind = m->mMove->V14();

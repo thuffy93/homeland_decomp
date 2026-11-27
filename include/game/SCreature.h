@@ -1542,6 +1542,7 @@ public:
     /* 0x4A4 / 0x4A8 */ u16 mLastAttacker;
     /* 0x4A8 / 0x4AC */ int mCopyClass; // the script class its copies are spawned from (PhenomenonDoppelganger)
     /* 0x4AC / 0x4B0 */ u16 mCopyKind;
+    /* 0x4AE / 0x4B2 */ u8 unk4AE[2];
     /* 0x4B0 / 0x4B4 */ s8 m4B0;
     /* 0x4B4 / 0x4B8 */ f32 mCallRange; // its allies within it join its fights
 };
