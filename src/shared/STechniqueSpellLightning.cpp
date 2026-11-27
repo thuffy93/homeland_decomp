@@ -1,5 +1,5 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: TargetFilter::ConditionObjNotBind::Test (73%: the original has a
+// NONMATCHING: TargetFilter::ConditionObjNotBind::Test (78%: the original has a
 // 0x20 frame, saves an unused r31 and reloads the spilled argument).
 #include "game/HostRodata.h"
 #include "game/STechnique.h"
@@ -215,5 +215,7 @@ int RateSpellLightning(SCreature* owner, int id, SCreature* target, bool flag) {
 }
 
 bool TargetFilter::ConditionObjNotBind::Test(CCreature* creature) {
-    return !mOwner->V64(*(SCreature**)&creature);
+    CCreature* list[1];
+    list[0] = creature;
+    return !mOwner->V64((SCreature*)list[0]);
 }
