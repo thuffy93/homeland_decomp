@@ -342,13 +342,28 @@ public:
 };
 
 // A ranged attack shot (EffectCCrShotRemoteAttack.cpp).
-class EffectCCrShotRemoteAttack : public EffectCCr {
+
+// A ranged attack shot (EffectCCrShotRemoteAttack.cpp): launched ahead of
+// the attacker, steered onto the target's joint, then flying on past it
+// and fading.
+class EffectCCrShotRemoteAttack : public EffectCCrShot {
 public:
-    EffectCCrShotRemoteAttack(const EffectSpec* spec, CCreature* from, CCreature* to, int a);
+    EffectCCrShotRemoteAttack(const EffectSpec* spec, CCreature* from, CCreature* to, int joint);
     virtual ~EffectCCrShotRemoteAttack();
+    virtual u8 IsDone();
     static int TravelFrames(CCreature* from, CCreature* to); // fn_3_983E8 (placeholder)
 
-    /* 0x30 */ u8 unk30[0x24];
+    void Launch(Vec3* pos, f32* angle);
+    void Steer(const Vec3* aim, f32 t);
+    EffectScale TargetPosition();
+    void Place(const EffectScale* pos, const EffectScale* rot);
+    void SetColor(void* color);
+    u8 Passed();
+
+    /* 0x3C */ Vec3 mPos;
+    /* 0x48 */ f32 mAngle;
+    /* 0x4C */ int mPhase; // 0: flying to the target, 1: past it
+    /* 0x50 */ f32 mSpeed;
 };
 
 // A boomerang (EffectCCrShotBoomerang.cpp).
