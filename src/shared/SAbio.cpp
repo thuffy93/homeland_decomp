@@ -1,0 +1,293 @@
+// SAbio (alone; server SAbio_2.cpp; type flag 0x80): a still creature, the
+// base of the boxes. Announced with message 0x182. One can be locked into a
+// jail cell (WorldObjectUse13C): it then holds the creature linked to it
+// (halting it after 300 frames), and fn_4_159E0 lets a creature out through
+// the cell's exit in the direction it comes from (0x212, 0x213). Also the
+// weak copies of SCreature's inline virtuals live here (SCreature.h).
+// Placeholder names.
+// NONMATCHING: draft.
+#include "types.h"
+#include "game/HostRodata.h"
+#include "game/SCreature.h"
+#include "game/StateS.h"
+#include "game/HostMsg.h"
+
+#ifdef MODULE_ALONE
+#define fn_4_15764 fn_2_A5788
+#define fn_4_159E0 fn_2_A59D4
+#define fn_4_15E3C fn_2_A5DD0
+#endif
+
+extern "C" {
+void* memcpy(void* dst, const void* src, u32 n);
+void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves a point along an angle
+}
+f32 GetDirAngle(s8 dir);
+f32 NormalizeAngle(f32 angle);
+int GetModeFrameCount();
+int UnkModeFrameFunc(int start);
+void EntryTrack(int entry, Vec2* pos);
+void AngleBetween(f32* angle, CCreature* from, CCreature* to);
+u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int a);
+
+// A jail cell's exit, and a cell.
+struct JailExit {
+    /* 0x0 */ Vec2 mPos;
+    /* 0x8 */ u16 mSlot;
+};
+struct JailCell {
+    /* 0x00 */ Vec2 mPos;
+    /* 0x08 */ u16 mSlot;
+    /* 0x0C */ JailExit* mExits[4]; // by direction (0, 4, 8, 12)
+};
+// A jail (22 of them, Host118864.cpp's rodata).
+struct Jail {
+    /* 0x00 */ JailCell* mCells;
+    /* 0x04 */ u32 mCount;
+    /* 0x08 */ u32 mIndex; // the cell the track goes through
+    /* 0x0C */ int mMap;
+    /* 0x10 */ int mEntry;
+};
+extern const Jail sJail604CC[22];
+
+// The facing, copied as a word.
+struct Facing {
+    f32 v;
+};
+
+static inline int ZoneId(SZone* zone) {
+    return *(int*)((u8*)zone + 0x104);
+}
+
+SAbio::SAbio(int a, int type) : SCreature(type, a) {
+    mCell = -1;
+}
+
+SAbio::~SAbio() {
+    mActionStates.Change(0);
+}
+
+// A frame: a jailer lets its prisoner go after 300 frames.
+void SAbio::V94() {
+    if (mFlags23 & 8) {
+        SCreature* held = GetLinked(0);
+        if (held && (u32)UnkModeFrameFunc(mLockTime) >= 300) {
+            held->Halt(1, 2);
+        }
+    }
+    if (mActionStates.mCurrent) {
+        mActionStates.mCurrent->Update(mActionStates.mOwner);
+    }
+    mEventLink.Update();
+    TickTimers();
+}
+
+// Tells the clients about it.
+void SAbio::V90(int noWarp) {
+    u32 look = 0;
+    memcpy(&look, &unk21, 3);
+    Facing facing = *(const Facing*)&mFacing;
+    u8 m44 = this->m44;
+    u16 m3E = this->m3E;
+    f32 b = m5C;
+    f32 a = m58;
+    u8 c = m162;
+    s8 d = m161;
+    u32 lookWord = look;
+    u16 kind = unk2;
+    f32 x = mPos.x;
+    f32 y = mPos.y;
+    u16 id = mId;
+    if (BeginHostMsg(0x182)) {
+        HostWriteS16(id);
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(facing.v);
+        HostWriteS16(kind);
+        HostWriteU32(lookWord);
+        HostWriteU8(m44);
+        HostWriteS8(d);
+        HostWriteS8(c);
+        HostWriteFloat(a);
+        HostWriteFloat(b);
+        HostWriteU8(noWarp);
+        HostWriteS16(m3E);
+        HostWriteS16(0);
+        EndHostMsg();
+    }
+}
+
+void SAbio::Escape() {
+    mActionStates.Change(0);
+}
+
+void SAbio::Act(u16 target, int* kind) {
+    Escape();
+}
+
+u8 SAbio::VAC(int* reason) {
+    *reason = 0;
+    if (V74()) {
+        *reason = 2;
+        return 0;
+    }
+    return 1;
+}
+
+// Hands joined: a jailer notes when it took its prisoner.
+void SAbio::VB0(int side, SCreature* other) {
+    if (mFlags23 & 8) {
+        mLockTime = GetModeFrameCount();
+    }
+}
+
+// Tracks every jail's current cell.
+extern "C" void fn_4_15764() {
+    const Jail* jail = sJail604CC;
+    for (u32 i = 0; i < 22; i++, jail++) {
+        if (jail->mIndex >= jail->mCount) {
+            HANG();
+        }
+        Vec2 pos;
+        pos.x = jail->mCells[jail->mIndex].mPos.x;
+        pos.y = jail->mCells[jail->mIndex].mPos.y;
+        EntryTrack(jail->mEntry, &pos);
+    }
+}
+
+// Locks the abio into a jail cell: it faces the cell's way, its cell slot
+// turns on, and the clients are told (0x277).
+void WorldObjectUse13C(void* obj, void* cell) {
+    SAbio* a = (SAbio*)obj;
+    if ((u32)cell >= 22) {
+        HANG();
+    }
+    a->mCell = (int)cell;
+    SZone* zone = a->mZone;
+    const Jail* jail = &sJail604CC[a->mCell];
+    if (jail->mMap != ZoneId(zone)) {
+        HANG();
+    }
+    a->SetHeadingTo(jail->mEntry);
+    u32 i;
+    const JailCell* c = jail->mCells;
+    for (i = 0; i < jail->mCount; i++, c++) {
+        u8 here = 0;
+        if (a->mPos.x == c->mPos.x && a->mPos.y == c->mPos.y) {
+            here = 1;
+        }
+        if (here) {
+            break;
+        }
+    }
+    if (i >= jail->mCount) {
+        HANG();
+    }
+    zone->SlotOn(c->mSlot, 0, 0, 0);
+    f32 facing = GetDirAngle(0);
+    a->LockFacing(&facing);
+    a->mFlags23 |= 8;
+    a->m168 = 0;
+    a->mFlags22 |= 4;
+    zone->Touch();
+    u16 id = a->mId;
+    Facing f = *(const Facing*)&a->mFacing;
+    f32 x = a->mPos.x;
+    f32 y = a->mPos.y;
+    if (BeginHostMsg(0x277)) {
+        HostWriteU16(id);
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(f.v);
+        EndHostMsg();
+    }
+}
+
+static inline f32 Abs(f32 x) {
+    return __fabs(x);
+}
+
+// A creature asks a jailer to be let out: it steps out through the cell's
+// exit on its side (0x212), and the clients are told it is done (0x213).
+extern "C" void fn_4_159E0(SAbio* a, SCreature* who) {
+    if (!(a->mFlags23 & 8)) {
+        HANG();
+    }
+    SZone* zone = a->mZone;
+    if (a == who->V7C(1) && (who->mActionStates.Cur() ? who->mActionStates.Cur()->GetId() : 0) != 2 &&
+        (a->mActionStates.Cur() ? a->mActionStates.Cur()->GetId() : 0) != 2 && who->mNoWarp <= 0 && a->mNoWarp <= 0) {
+        const Jail* jail = &sJail604CC[a->mCell];
+        const JailCell* c = jail->mCells;
+        u32 i;
+        for (i = 0; i < jail->mCount; i++, c++) {
+            u8 here = 0;
+            if (Abs(a->mPos.x - c->mPos.x) <= 0.001f && Abs(a->mPos.y - c->mPos.y) <= 0.001f) {
+                here = 1;
+            }
+            if (here) {
+                break;
+            }
+        }
+        if (i >= jail->mCount) {
+            HANG();
+        }
+        f32 angle;
+        AngleBetween(&angle, a->Base(), who->Base());
+        u32 dir = (u32)(NormalizeAngle(0.7853982f + angle) / 1.5707964f) * 4;
+        f32 facing = GetDirAngle(dir);
+        const JailExit* exit = c->mExits[dir / 4];
+        if (exit) {
+            Vec2 to;
+            to.x = who->mPos.x;
+            to.y = who->mPos.y;
+            fn_800088D0(&to, &facing, 8.0f);
+            if (CanWalkTo(who, who->mZone, &to, 3) && zone->SetTimer(c->mSlot, 30)) {
+                who->mPos.x = to.x;
+                who->mPos.y = to.y;
+                if (!(who->mFlags23 & 0x10)) {
+                    who->mFacing = facing;
+                }
+                a->mPos.x = exit->mPos.x;
+                a->mPos.y = exit->mPos.y;
+                who->SetNoWarp(0x10, 0);
+                a->SetNoWarp(0x10, 0);
+                zone->Touch();
+                u16 aid = a->mId;
+                u16 wid = who->mId;
+                Facing f = *(const Facing*)&who->mFacing;
+                f32 ax = a->mPos.x;
+                f32 ay = a->mPos.y;
+                f32 wx = who->mPos.x;
+                f32 wy = who->mPos.y;
+                if (BeginHostMsg(0x212)) {
+                    HostWriteU16(wid);
+                    HostWriteFloat(wx);
+                    HostWriteFloat(wy);
+                    HostWriteFloat(f.v);
+                    HostWriteU16(aid);
+                    HostWriteFloat(ax);
+                    HostWriteFloat(ay);
+                    EndHostMsg();
+                }
+                zone->SlotOn(exit->mSlot, 1, 0, 0);
+                a->mLockTime = GetModeFrameCount();
+            }
+        }
+    }
+    zone->Touch();
+    u16 id = who->mId;
+    if (BeginHostMsg(0x213)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+// The abio behind a world object (type flag 0x80).
+void* WorldObject13C(void* obj) {
+    if (!(((SCreature*)obj)->mType & 0x80)) {
+        HANG();
+    }
+    return obj;
+}
+
+extern "C" void fn_4_15E3C() {}

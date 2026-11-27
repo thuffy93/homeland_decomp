@@ -1323,6 +1323,27 @@ struct SCreatureStatus {
     /* 0xD */ u8 mKindD; // 0x17: STechniqueChangeCondition 0x44 is stronger (placeholder)
 };
 
+// An "abio" (SAbio.cpp; server SAbio_2.cpp; type flag 0x80): a still
+// creature, the base of the boxes (SAbioBox*). One can be locked into a
+// jail cell (sJail604CC): it then holds the creature linked to it, and lets
+// a creature through the cell's exits. Placeholder names.
+class SAbio : public SCreature {
+public:
+    SAbio(int a, int type);
+    virtual ~SAbio();
+    virtual u8 V80() { return 1; }
+    virtual void V90(int noWarp);
+    virtual void V94();
+    virtual u8 VAC(int* reason);
+    virtual void VB0(int side, SCreature* other);
+    virtual void Act(u16 target, int* kind);
+    virtual void Escape();
+
+    /* 0x47C */ u8 unk47C[4];
+    /* 0x480 */ int mCell;     // its jail cell, -1 for none
+    /* 0x484 */ u32 mLockTime; // when it took its prisoner (GetModeFrameCount)
+};
+
 // A "thought being" (SThoughtBeing.cpp; type 0x8100): a creature that only
 // runs its script (its onTouch when a player touches it). Placeholder names.
 class SThoughtBeing : public SCreature {
