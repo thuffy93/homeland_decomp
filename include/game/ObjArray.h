@@ -10,6 +10,9 @@ class ObjArray : public CellArray {
 public:
     ObjArray();
 
+    // A cell for the object with a given ID (main.dol 0x80019758).
+    void* AllocId(u32 size, u16 id);
+
     virtual void Init(void* mem, s32 cellSize, s32 count, int arg);
     virtual void Create(int heap, s32 cellSize, s32 count, int arg);
     virtual void Release();

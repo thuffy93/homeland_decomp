@@ -2325,7 +2325,7 @@ config.libs += [
             Object(NonMatching, "server/unk_012C94.cpp"),
             Object(NonMatching, "server/unk_013160.cpp"),
             Object(NonMatching, "server/unk_013804.cpp"),
-            Object(NonMatching, "server/SPlayer.cpp"),
+            Object(Matching, "server/SPlayer.cpp"),
             Object(NonMatching, "server/unk_015020.cpp"),
             Object(NonMatching, "server/SAbio_2.cpp"),
             Object(NonMatching, "server/SAbioBox.cpp", source="shared/SAbioBox.cpp"),
