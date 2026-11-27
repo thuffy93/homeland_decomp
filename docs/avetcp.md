@@ -209,3 +209,26 @@ All six units are written whole and compile (before this batch they were asm):
 - **Stack structs m2c splits into names:** when `stackbuf.py` sizes a buffer too short (the next buffer's start is the real end), widen it and turn the stray `spNN` names into `*(T *)(base + off)` with T from the asm's `lbz/lhz/lwz 0xNN(r1)`; bare `base` in a comparison is its first word (unk_8007F22C's `sp28`/`sp68`, two headers being compared).
 - **Irregular switches:** where m2c leaves `case N:` labels outside the switch (on a block reached by `goto`), put `case N: goto block_XX;` inside the switch and drop the stray labels.
 - **A typed global can hurt:** `dix_term` scored 95.6% with `extern u8 lbl_804A2220[]` and a `(DixState*)` local, but 83% with `extern DixState lbl_804A2220` (the compiler folds the first field access into an `lhau`).
+
+### Batch 11 (the last nine units)
+
+Every AVE-TCP unit now has a source; none is left as asm.
+
+| Unit | Written | Exact | .text |
+|---|---|---|---|
+| unk_80087D08 | 15 of 15 | 2 | 80.6% |
+| unk_80088F2C | 12 of 12 | 1 | 45.3% |
+| unk_80080034 | 8 of 8 | 0 | 72.8% |
+| unk_8007D614 | 25 of 25 | 7 | 75.9% |
+| unk_800736C0 | 48 of 48 | 22 | 65.2% |
+| unk_8007A06C | 18 of 18 | 4 | 48.9% |
+| unk_8009A948 | 9 of 9 | 0 | 51.0% |
+| unk_80081C8C | 26 of 26 | 3 | 72.2% |
+| unk_8007B768 | 25 of 25 | 6 | 55.5% |
+
+- **The libc wrappers are in unk_800736C0:** fn_80074920 = `memcmp`, fn_80074940 = `memset`, fn_80074960 = `memcpy`, each a one-call forward (m2c drafts them with no parameters; write them with the real ones). fn_800736C0's third parameter is an end pointer, not a count.
+- **The big-endian helpers are in unk_8007B768:** fn_8007D590 (get16), fn_8007D5B0 (get32), fn_8007D5DC (put16) and fn_8007D5F0 (put32). The put helpers are `*p++ = v >> N; ... return p;` (100%). The get helpers aren't matched: the original's get16 shifts by a register (`li r3, 8; slw`) and its get32 builds the first halfword with an `rlwimi`.
+- **Pipeline fix (`stackbuf.py`):** a declared pointer `spYY` (e.g. `u8 *sp14` that `fn_800830D0(&sp14)` fills) is no longer turned into a byte buffer; the undeclared `spXX` above it become their own `u8 *` locals, declared after it.
+- **A byte at offset 0 of a bss struct:** m2c's `lbl_804A0820 = 0/1` is a `stb` to its first byte: `FIELD(lbl_804A0820, u8 *, 0) = 0;`.
+- **The TCB index:** m2c's `(arg - lbl_804A2480) / 1372` is `TCB_INDEX((Tcb *) arg)` (avetcp.h).
+- **Argument counts settled from the asm:** fn_80089518 takes five (the caller sets r3–r7), fn_800817EC's count comes from r4 at the call (unk_80088F2C), fn_8008364C returns its pick (`u8 *`), and the `fn_80074960`/`fn_8008190C` calls m2c gave an extra argument take three.

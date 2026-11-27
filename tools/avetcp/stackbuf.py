@@ -6,6 +6,8 @@
 # buffer `u8 spYY[N]` and each spXX into `*(T *)(spYY + off)`; T is the
 # type of the FIELD it's assigned to (`FIELD(a, T *, o) = spXX;`), else u8
 # at an odd offset and u16 at an even one. `&spYY` becomes `spYY`.
+# A declared pointer spYY is left alone: the undeclared spXX becomes its own
+# local (batch 11, unk_80081C8C's fn_800830D0(&sp14) outputs).
 import re, subprocess, sys
 from pathlib import Path
 
@@ -27,6 +29,7 @@ for a, b in spans:
         continue
     decl = {}
     orig = {}
+    extra = {}
     bases_used = set()
     for i in range(a, b):
         m = re.match(r'^    (?:[\w ]+?\**) ?(sp[0-9A-F]+);$', L[i])
@@ -40,6 +43,15 @@ for a, b in spans:
             continue
         base = max(bases, key=lambda d: int(d[2:], 16))
         rel = off - int(base[2:], 16)
+        mb = re.match(r'^    ([\w ]+?\**) ?%s;$' % base, L[decl[base]])
+        if mb and '*' in mb.group(1):
+            # a declared pointer is its own variable (fn(&sp14) fills it):
+            # the undeclared one is a separate local, not a field of it
+            mt = re.search(r'FIELD\([^;]*?, (\w+) \*, [^;]*?\) = %s;' % u, body)
+            t = mt.group(1) if mt and mt.group(1) in TYPES else 'u8 *'
+            extra.setdefault(decl[base], []).append('    %s%s%s;' % (t, '' if t.endswith('*') else ' ', u))
+            fixed += 1
+            continue
         mt = re.search(r'FIELD\([^;]*?, (\w+) \*, [^;]*?\) = %s;' % u, body)
         t = mt.group(1) if mt and mt.group(1) in TYPES else ('u8' if off & 1 else 'u16')
         need = rel + TYPES.get(t, 4)
@@ -53,6 +65,8 @@ for a, b in spans:
             L[i] = re.sub(r'\b%s\b(?!\[)' % u, '(*(%s *)(%s + 0x%X))' % (t, base, rel), L[i])
         bases_used.add(base)
         fixed += 1
+    for di, ls in extra.items():
+        L[di] = L[di] + '\n' + '\n'.join(ls)
     # the base: &base is the buffer, a bare base its first field (old type)
     for d in bases_used:
         for i in range(a, b):
