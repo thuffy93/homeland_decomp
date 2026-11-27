@@ -1,5 +1,5 @@
 // The movie player (start.rel): plays an HVQM4 movie through the HVQM4
-// player (unk_00DE88.cpp), converting each decoded YUV frame into an I8 (Y)
+// player (hvqm4/HVQM4PlayerEx.c), converting each decoded YUV frame into an I8 (Y)
 // and an IA8 (UV) texture drawn full screen with a YUV->RGB TEV setup, and
 // streaming its sound through two MusyX streams (left, right). Used by
 // MModeMovie. Names are placeholders.
@@ -39,31 +39,31 @@ void fn_8002FC38();
 extern int lbl_804D7B6C;     // the music volume
 extern u8 lbl_800F4508[];
 
-// The HVQM4 player (unk_00DE88.cpp).
+// The HVQM4 player (hvqm4/HVQM4PlayerEx.c).
 typedef struct HVQM4PlayerEx HVQM4PlayerEx;
 typedef struct HVQM4BufvNode HVQM4BufvNode;
 typedef struct HVQM4BufaNode HVQM4BufaNode;
-HVQM4PlayerEx* fn_1_EE84(const char* filename, s32 buffers, s32 priority, u32 stackSize, s32 field,
+HVQM4PlayerEx* HVQM4PlayerExCreate(const char* filename, s32 buffers, s32 priority, u32 stackSize, s32 field,
                          void (*callback)(HVQM4PlayerEx*, s32, s32), s32 callbackArgument,
-                         s32* error);                         // HVQM4PlayerExCreate
-void fn_1_F428(HVQM4PlayerEx* player, u8 loop);               // sets looping
-s32 fn_1_F430(HVQM4PlayerEx* player, s32* error);             // HVQM4PlayerExClose
-s32 fn_1_F4BC(HVQM4PlayerEx* player);                         // HVQM4PlayerExStart
-s32 fn_1_F4E4(HVQM4PlayerEx* player);                         // HVQM4PlayerExCheckExecute
-u32 fn_1_F4EC(HVQM4PlayerEx* player);                         // HVQM4PlayerExGetWidth
-u32 fn_1_F4F4(HVQM4PlayerEx* player);                         // HVQM4PlayerExGetHeight
-void* fn_1_F4FC(HVQM4BufvNode* node);                         // HVQM4PlayerExBufvGetBuff
-void fn_1_F504(HVQM4BufvNode* node, s32 busy);                // HVQM4PlayerExBufvSetBusyFlag
-HVQM4BufvNode* fn_1_F50C(HVQM4PlayerEx* player);              // HVQM4PlayerExBufvGetDisp
-u16* fn_1_F5F8(HVQM4BufaNode* node);                          // HVQM4PlayerExBufaGetBuff
-u32 fn_1_F600(HVQM4BufaNode* node);                           // HVQM4PlayerExBufaGetSize
-void fn_1_F608(HVQM4PlayerEx* player, HVQM4BufaNode* node);   // HVQM4PlayerExBufaSetFree
-HVQM4BufaNode* fn_1_F62C(HVQM4PlayerEx* player);              // HVQM4PlayerExBufaGetSend
-s32 fn_1_F718(HVQM4PlayerEx* player);                         // the sound is playing
-void fn_1_F728(HVQM4PlayerEx* player);                        // HVQM4PlayerExControlExit
-s32 fn_1_DF84(HVQM4PlayerEx* player);                         // HVQM4PlayerExViRetrace
-void fn_1_DF3C();
-s32 fn_1_DF68();
+                         s32* error);
+void HVQM4PlayerExSetLoop(HVQM4PlayerEx* player, u8 loop);               // sets looping
+s32 HVQM4PlayerExClose(HVQM4PlayerEx* player, s32* error);
+s32 HVQM4PlayerExStart(HVQM4PlayerEx* player);
+s32 HVQM4PlayerExCheckExecute(HVQM4PlayerEx* player);
+u32 HVQM4PlayerExGetWidth(HVQM4PlayerEx* player);
+u32 HVQM4PlayerExGetHeight(HVQM4PlayerEx* player);
+void* HVQM4PlayerExBufvGetBuff(HVQM4BufvNode* node);
+void HVQM4PlayerExBufvSetBusyFlag(HVQM4BufvNode* node, s32 busy);
+HVQM4BufvNode* HVQM4PlayerExBufvGetDisp(HVQM4PlayerEx* player);
+u16* HVQM4PlayerExBufaGetBuff(HVQM4BufaNode* node);
+u32 HVQM4PlayerExBufaGetSize(HVQM4BufaNode* node);
+void HVQM4PlayerExBufaSetFree(HVQM4PlayerEx* player, HVQM4BufaNode* node);
+HVQM4BufaNode* HVQM4PlayerExBufaGetSend(HVQM4PlayerEx* player);
+s32 HVQM4PlayerExControlCheckNormal(HVQM4PlayerEx* player);
+void HVQM4PlayerExControlExit(HVQM4PlayerEx* player);
+s32 HVQM4PlayerExViRetrace(HVQM4PlayerEx* player);
+void HVQM4PlayerExShutdown();
+s32 HVQM4PlayerExIsActive();
 
 void fn_1_62EC(u8* src, u8* dst, u32 width, u32 height);
 void fn_1_65A0();
@@ -256,18 +256,18 @@ u8 fn_1_696C() {
     if (fn_1_7550()) {
         return 0;
     }
-    if (fn_1_DF84(sPlayer) == 0) {
+    if (HVQM4PlayerExViRetrace(sPlayer) == 0) {
         return 0;
     }
     u32 width;
     void* buf;
-    HVQM4BufvNode* node = fn_1_F50C(sPlayer);
+    HVQM4BufvNode* node = HVQM4PlayerExBufvGetDisp(sPlayer);
     if (node) {
-        buf = fn_1_F4FC(node);
-        width = fn_1_F4EC(sPlayer);
-        u32 height = fn_1_F4F4(sPlayer);
+        buf = HVQM4PlayerExBufvGetBuff(node);
+        width = HVQM4PlayerExGetWidth(sPlayer);
+        u32 height = HVQM4PlayerExGetHeight(sPlayer);
         fn_1_62EC((u8*)buf, sTexBuf, width, height);
-        fn_1_F504(node, 0);
+        HVQM4PlayerExBufvSetBusyFlag(node, 0);
     }
     return 1;
 }
@@ -275,8 +275,8 @@ u8 fn_1_696C() {
 // Draws the current frame full screen.
 void fn_1_6A48() {
     if (!fn_1_7550()) {
-        u32 width = fn_1_F4EC(sPlayer);
-        u32 height = fn_1_F4F4(sPlayer);
+        u32 width = HVQM4PlayerExGetWidth(sPlayer);
+        u32 height = HVQM4PlayerExGetHeight(sPlayer);
         fn_8002FF78();
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -318,13 +318,13 @@ void fn_1_6C70() {
         if (!sPlayer) {
             more = 0;
         } else {
-            HVQM4BufaNode* node = fn_1_F62C(sPlayer);
+            HVQM4BufaNode* node = HVQM4PlayerExBufaGetSend(sPlayer);
             if (!node) {
                 more = 0;
             } else {
-                if (fn_1_F718(sPlayer)) {
-                    u32 n = fn_1_F600(node);
-                    u16* p = fn_1_F5F8(node);
+                if (HVQM4PlayerExControlCheckNormal(sPlayer)) {
+                    u32 n = HVQM4PlayerExBufaGetSize(node);
+                    u16* p = HVQM4PlayerExBufaGetBuff(node);
                     for (; n != 0; n -= 4) {
                         sAudio[1][sAudioWrite & (AUDIO_RING - 1)] = *p++;
                         sAudio[0][sAudioWrite & (AUDIO_RING - 1)] = *p++;
@@ -333,7 +333,7 @@ void fn_1_6C70() {
                 } else {
                     more = 0;
                 }
-                fn_1_F608(sPlayer, node);
+                HVQM4PlayerExBufaSetFree(sPlayer, node);
             }
         }
         OSRestoreInterrupts(level);
@@ -463,7 +463,7 @@ s8 fn_1_737C(const char* path, int loop) {
     memset(sTexBuf, 0, 0x118000);
     DCFlushRangeNoSync(sTexBuf, 0x118000);
     u32 error;
-    sPlayer = fn_1_EE84(path, 15, 0x18, 0x2000, -1, fn_1_74A0, 0, (s32*)&error);
+    sPlayer = HVQM4PlayerExCreate(path, 15, 0x18, 0x2000, -1, fn_1_74A0, 0, (s32*)&error);
     if (!sPlayer) {
         if (error == 14) {
             return 1;
@@ -472,8 +472,8 @@ s8 fn_1_737C(const char* path, int loop) {
         sTexRaw = 0;
         return 0;
     }
-    fn_1_F428(sPlayer, loop);
-    fn_1_F4BC(sPlayer);
+    HVQM4PlayerExSetLoop(sPlayer, loop);
+    HVQM4PlayerExStart(sPlayer);
     sStarted = 0;
     return 1;
 }
@@ -484,14 +484,14 @@ void fn_1_74A0(HVQM4PlayerEx* player, s32 user, s32 status) {
 
 // Stops the movie (the sound keeps fading).
 void fn_1_74C4() {
-    fn_1_F728(sPlayer);
+    HVQM4PlayerExControlExit(sPlayer);
 }
 
 void fn_1_74F0() {
     if (sPlayer) {
         fn_1_7180();
         s32 error;
-        fn_1_F430(sPlayer, &error);
+        HVQM4PlayerExClose(sPlayer, &error);
         sPlayer = 0;
         fn_80018378(sTexRaw);
     }
@@ -502,14 +502,14 @@ bool fn_1_7550() {
     if (sPlayer == 0) {
         return true;
     } else {
-        return !fn_1_F4E4(sPlayer);
+        return !HVQM4PlayerExCheckExecute(sPlayer);
     }
 }
 
 void fn_1_7594() {
-    fn_1_DF3C();
+    HVQM4PlayerExShutdown();
 }
 
 bool fn_1_75B4() {
-    return fn_1_DF68() == 0;
+    return HVQM4PlayerExIsActive() == 0;
 }
