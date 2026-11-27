@@ -2371,6 +2371,48 @@ void SCreature::StartAction() {
 
 // Runs the current move algorithm, unless the creature is idle and may not
 // wander (placeholder).
+static inline bool CanWander(SCreature* c) {
+    bool ok = !c->V4C()->IsHeld();
+    if (ok) {
+        ok = c->mHp > 0;
+    }
+    if (ok) {
+        ok = !c->CanGuard();
+    }
+    if (ok) {
+        u8 near = (c->mType >> 5) & 1;
+        if (near) {
+            near = c->V70();
+        }
+        ok = !near;
+    }
+    if (ok) {
+        u8 linked = c->V74();
+        if (!linked) {
+            linked = c->V78();
+        }
+        ok = !linked;
+    }
+    if (ok) {
+        ok = !(c->mFlags23 & 8);
+    }
+    if (ok) {
+        ok = c->mNoWarp <= 0;
+    }
+    if (ok) {
+        ok = c->m45A <= 0;
+    }
+    if (ok) {
+        ActionStateSCreature* state = c->mActionStates.Cur();
+        bool busy = state != 0;
+        if (busy) {
+            busy = state->V18();
+        }
+        ok = !busy;
+    }
+    return ok;
+}
+
 void SCreature::UpdateMove() {
     if (ActionId(this) != 2) {
         if (mMove->V14() == 0xE) {
@@ -2379,33 +2421,10 @@ void SCreature::UpdateMove() {
             }
             return;
         }
-        bool ok = !V4C()->IsHeld();
-        if (ok) {
-            ok = mHp > 0;
+        if (!CanWander(this)) {
+            return;
         }
-        if (ok) {
-            ok = !CanGuard();
-        }
-        if (ok) {
-            ok = !((mType & 0x20) && V70());
-        }
-        if (ok) {
-            ok = !(V74() || V78());
-        }
-        if (ok) {
-            ok = !(mFlags23 & 8);
-        }
-        if (ok) {
-            ok = mNoWarp <= 0;
-        }
-        if (ok) {
-            ok = m45A <= 0;
-        }
-        if (ok) {
-            ActionStateSCreature* state = mActionStates.Cur();
-            ok = !(state && state->V18());
-        }
-        if (!ok || V74()) {
+        if (V74()) {
             return;
         }
     }
