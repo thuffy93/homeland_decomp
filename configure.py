@@ -1166,7 +1166,7 @@ config.libs += [
             Object(Matching, "start/StartTaskDrawManager.cpp"),
             Object(NonMatching, "start/unk_006200.cpp"),
             Object(NonMatching, "start/unk_0062EC.cpp"),
-            Object(NonMatching, "start/MModeMovie.cpp"),
+            Object(Matching, "start/MModeMovie.cpp"),
             # 0x7DC4-0xDE88 is the HVQM4 decoder: see the hvqm4 lib.
             Object(NonMatching, "start/unk_00DE88.cpp"),
         ],

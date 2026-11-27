@@ -2,7 +2,6 @@
 // opening, title, staff roll, ending or top) through the movie player
 // (unk_0062EC.cpp), then waits for the disc to be ready and starts the next
 // movie or the play-data select mode. Names are placeholders.
-// NONMATCHING: UpdateLoad (98%) copies the read buffer through r0.
 #include "types.h"
 #include "game/Mode.h"
 #include "game/TaskManager.h"
@@ -28,6 +27,9 @@ void fn_80030E50(int a, int b, int frames); // starts a fade (main.dol)
 void fn_8000586C(int a, int b);
 void fn_80023C10(s32 status); // reports the drive status (main.dol)
 void* fn_800182A8(int heap, u32 size); // allocates from a heap (main.dol)
+}
+static inline void* HeapAlloc(int heap, u32 size) { return fn_800182A8(heap, size); }
+extern "C" {
 void fn_80018378(void* p);             // frees to the game heap (main.dol)
 extern int lbl_804D6D48;               // how the game was booted (main.dol)
 extern u8 lbl_804D78C5;
@@ -70,9 +72,17 @@ public:
     /* 0x420 */ s8 mSkip;
 };
 
+#pragma readonly_strings on
+// The string pool has "movie/op.h4m" first, so a function naming it came
+// before the table. Nothing references it, and the REL link strips it.
+void MModeMoviePlayOpening() {
+    fn_1_737C("movie/op.h4m", 0);
+}
+
 static const char* sPaths[5] = {
     "movie/title.h4m", "movie/op.h4m", "movie/staff.h4m", "movie/te.h4m", "movie/top.h4m",
 };
+#pragma readonly_strings reset
 static u16 sDelay = 90; // frames before the movie can be skipped
 static const s8 sLoop[5] = {0, 0, 0, 0, 0};
 
@@ -191,7 +201,7 @@ void MModeMovie::UpdateLoad() {
     if (!DiscOpen(sPaths[mMovie], &info)) {
         return;
     }
-    void* buf = fn_800182A8(4, 100);
+    void* buf = HeapAlloc(4, 100);
     DiscReadAsync(&info, buf, 0x20, 0, 0);
     s32 status;
     do {
