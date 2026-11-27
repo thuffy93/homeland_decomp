@@ -1,0 +1,31 @@
+// start.rel's set-up and tear-down (the same shape as the client's
+// unk_05CA5C.cpp): the model heap, the title texture, the task managers and
+// the BGM. Names are placeholders.
+#include "types.h"
+#include "game/TaskManager.h"
+
+extern "C" {
+void fn_80036870(u32 size, int count); // the model heap (main.dol)
+void fn_80036ACC();
+void fn_8002E9A8(int slot, int id, int a); // loads a texture (main.dol)
+void fn_8002EAC8(int slot);                // frees it
+extern u8 lbl_804D78C2;
+}
+void BGMInit();
+void BGMStop();
+
+extern "C" void fn_1_1A50() {
+    fn_80036870(0xC00000, 10000);
+    fn_8002E9A8(0xE, 0x3B53, 2);
+    gTaskProcessManager.Setup();
+    gTaskDrawManager.Setup();
+    BGMInit();
+    lbl_804D78C2 = 0;
+}
+
+extern "C" void fn_1_1AB0() {
+    BGMStop();
+    lbl_804D78C2 = 1;
+    fn_8002EAC8(0xE);
+    fn_80036ACC();
+}
