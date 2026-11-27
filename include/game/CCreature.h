@@ -543,7 +543,8 @@ struct BinderList {
 // The name shown over a creature (CCreature+0xA8). Placeholder names.
 typedef Balloon NameLabel;
 
-// CCreature's base, named by its RTTI; it adds no members here.
+// The creature base shared by CCreature and (to come) SCreature, named by
+// its RTTI. It owns fields 0x00-0x53; the vtable pointer follows at 0x54.
 class Creature;
 inline void CreatureRestoreVtable(Creature* c); // CCreature.cpp: Creature's vtable store
 inline void CreatureInit(Creature* c, int type, int a, int b, const f32* facing); // CCreature.cpp
@@ -551,6 +552,44 @@ class Creature {
 public:
     Creature(int type, int a, int b, const f32* facing) { CreatureInit(this, type, a, b, facing); }
     ~Creature() { CreatureRestoreVtable(this); }
+    // Fields 0x00-0x53, shared by the client (CCreature) and host
+    // (SCreature) trees. Where the two trees' drafts named a field
+    // differently, an anonymous union keeps both names, each with the type
+    // its code was matched with (placeholders; unify when one wins).
+    /* 0x000 */ u16 mId;   // network object ID
+    /* 0x002 */ u16 unk2;  // model/kind (passed to motion lookups)
+    /* 0x004 */ u16 mType; // e.g. 0x4011 for the local player kind
+    /* 0x006 */ u8 unk6[2];
+    /* 0x008 */ f32 mRadius; // placeholder
+    /* 0x00C */ u8 unkC[2];
+    /* 0x00E */ s16 mHp;
+    /* 0x010 */ int mExp;
+    /* 0x014 */ union { u8 mLevel; u8 unk14; };
+    /* 0x015 */ u8 mBaseParams[3]; // STR, AGI, INT (placeholder)
+    /* 0x018 */ s16 m18; // power regeneration divisor (placeholder)
+    /* 0x01A */ s16 mPower;
+    /* 0x01C */ union { u32 mBuffs; u32 mResistFlags; }; // element guards (placeholder)
+    /* 0x020 */ union { s8 m20; s8 mSkill20; }; // the direct attacks' power cost (placeholder)
+    /* 0x021 */ union { s8 mFlags21; u8 unk21; }; // 0x10: cleared while warping in (placeholder)
+    /* 0x022 */ u8 mFlags22; // 0x04: cleared while warping in; 0x80: cannot be revived (placeholder)
+    /* 0x023 */ union { s8 mFlags23; u8 mFlags23U; }; // 0x10: facing locked
+    /* 0x024 */ union { u16 m24; s16 m24S; }; // a monster's name index while it is in state 0x11 (placeholder)
+    /* 0x026 */ u8 unk26[2];
+    /* 0x028 */ Vec2 mPos;
+    /* 0x030 */ f32 m30; // set by the constructor; sent with message 0x199 (placeholder)
+    /* 0x034 */ union { s16 mCells[4]; s16 mArea; }; // the field cells it stands in (-1: none)
+    /* 0x03C */ union { s16 mWarpCount; s16 m3C; }; // non-zero while warping (placeholder)
+    /* 0x03E */ union { s16 m3E; u16 m3EU; }; // placeholder
+    /* 0x040 */ union { u8 mBlockLevel; u8 mState40; }; // set by MotionStateCCFeatBlock (1-6)
+    /* 0x041 */ u8 unk41[3];
+    /* 0x044 */ union { int mAnimOverride; int m44; }; // 0xFF: none; sent as a byte with message 0x17C (placeholder)
+    /* 0x048 */ union { u8 unk48; u8 mFlags48; }; // 0x8: (placeholder; STechniqueFeatSubPlayerReturn)
+    /* 0x049 */ s8 mActive49; // placeholder
+    /* 0x04A */ s8 unk4A;
+    /* 0x04B */ u8 m4B; // placeholder
+    /* 0x04C */ union { s8 m4C; s8 mTeam4C; }; // placeholder
+    /* 0x04D */ u8 unk4D[3];
+    /* 0x050 */ f32 mFacing;
 };
 
 class CCreature : public Creature {
@@ -615,39 +654,6 @@ public:
         }
     }
 
-    /* 0x000 */ u16 mId;   // network object ID
-    /* 0x002 */ u16 unk2;  // model/kind (passed to motion lookups)
-    /* 0x004 */ u16 mType; // e.g. 0x4011 for the local player kind
-    /* 0x006 */ u8 unk6[2];
-    /* 0x008 */ f32 mRadius; // placeholder
-    /* 0x00C */ u8 unkC[2];
-    /* 0x00E */ s16 mHp; // placeholder
-    /* 0x010 */ int mExp; // placeholder
-    /* 0x014 */ u8 mLevel; // placeholder
-    /* 0x015 */ u8 unk15[5];
-    /* 0x01A */ s16 mPower; // placeholder
-    /* 0x01C */ u32 mBuffs;   // placeholder
-    /* 0x020 */ s8 m20; // placeholder
-    /* 0x021 */ s8 mFlags21; // 0x10: cleared while warping in (placeholder)
-    /* 0x022 */ u8 mFlags22; // 0x04: cleared while warping in (placeholder)
-    /* 0x023 */ s8 mFlags23; // 0x10: facing locked
-    /* 0x024 */ u16 m24; // a monster's name index while it is in state 0x11 (placeholder)
-    /* 0x026 */ u8 unk26[2];
-    /* 0x028 */ Vec2 mPos;
-    /* 0x030 */ f32 m30; // set by the constructor (placeholder)
-    /* 0x034 */ s16 mCells[4]; // the field cells it stands in (-1: none)
-    /* 0x03C */ s16 mWarpCount; // non-zero while warping (placeholder)
-    /* 0x03E */ s16 m3E; // placeholder
-    /* 0x040 */ u8 mBlockLevel; // set by MotionStateCCFeatBlock (1-6)
-    /* 0x041 */ u8 unk41[3];
-    /* 0x044 */ int mAnimOverride; // 0xFF: none (placeholder)
-    /* 0x048 */ u8 unk48;
-    /* 0x049 */ s8 mActive49; // placeholder
-    /* 0x04A */ s8 unk4A;
-    /* 0x04B */ u8 m4B; // placeholder
-    /* 0x04C */ s8 m4C; // placeholder
-    /* 0x04D */ u8 unk4D[3];
-    /* 0x050 */ f32 mFacing;
     /* 0x054 */ // vtable
     virtual ~CCreature();
     virtual void V0C(s8 a); // placeholder
