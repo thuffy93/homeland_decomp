@@ -15,9 +15,7 @@
 extern "C" {
 char* strcpy(char* dst, const char* src);
 void fn_2_223B8(void* obj, SCreature* owner, int a); // the object at SPlayer+0x490 (placeholder)
-void fn_2_B2D94(SPlayer* p, int noWarp);             // SPlayer's announcement (placeholder)
 void fn_2_B993C(SPlayer* p);                          // (SPlayer.cpp; placeholder)
-void* fn_2_B4CF0(SPlayer* p);                         // (SPlayer.cpp; placeholder)
 SZone* fn_2_1017EC(int map);                          // the zone of a map (placeholder)
 extern int lbl_804D6DA4;
 }
@@ -57,7 +55,7 @@ SFellow::~SFellow() {
 
 // Tells the clients about it and whether it is following.
 void SFellow::V90(int noWarp) {
-    fn_2_B2D94(this, noWarp);
+    SPlayer::V90(noWarp);
     s8 following = mLeader != 0;
     u16 id = mId;
     if (BeginHostMsg(0x1FD)) {
@@ -105,7 +103,7 @@ void SFellow::UpdateMove() {
 
 void* SFellow::V10C() {
     if (mLeader) {
-        return fn_2_B4CF0(this);
+        return SPlayer::V10C();
     }
     return 0;
 }

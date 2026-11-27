@@ -68,7 +68,7 @@ void StateSCreatureEscape::Act(SCreature* owner) {
 
 void StateSCreatureEscape::Finish(SCreature* owner) {
     if (mEscaped) {
-        if ((owner->mType & 0x10) && ToPlayer(owner)->m518 > 0) {
+        if ((owner->mType & 0x10) && ToPlayer(owner)->mFollowers.mCount > 0) {
             ToPlayer(owner)->BA1E8();
         }
         if (owner->mType & 0x10) {

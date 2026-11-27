@@ -875,7 +875,7 @@ void SAccountPlayer::CollectParty(PlayerParty* party) {
     if (partner) {
         party->Add(partner);
     }
-    for (FollowerIter it((FollowerQueue*)leader->unk504); it.Valid(); it.Next()) {
+    for (FollowerIter it((FollowerQueue*)&leader->mFollowers); it.Valid(); it.Next()) {
         party->Add(it.Get());
     }
     if (!lbl_804D6DA4) {
@@ -892,7 +892,7 @@ void SAccountPlayer::CollectParty(PlayerParty* party) {
         }
         if (p->m4EC) {
             party->Add(p);
-            for (FollowerIter it((FollowerQueue*)p->unk504); it.Valid(); it.Next()) {
+            for (FollowerIter it((FollowerQueue*)&p->mFollowers); it.Valid(); it.Next()) {
                 if (!IsNearCreature(leader, it.Get())) {
                     party->Add(it.Get());
                 }
@@ -950,7 +950,7 @@ u8 SAccountPlayer::CanMoveParty(int* reason) {
 
 // Whether all of p's followers can move along with this player.
 u8 SAccountPlayer::PartyReady(SAccountPlayer* p) {
-    for (FollowerIter it((FollowerQueue*)p->unk504); it.Valid(); it.Next()) {
+    for (FollowerIter it((FollowerQueue*)&p->mFollowers); it.Valid(); it.Next()) {
         SCreature* c = it.Get();
         if (c->CanGuard() || (c->mHp <= 0 && ResolveFirst(c) != this)) {
             return 0;
@@ -1228,8 +1228,8 @@ void SAccountPlayer::Arrive() {
     GiftPrepare(this);
     GiftStop(this);
     Halt(1, 0);
-    while (((FollowerQueue*)unk504)->mCount > 0) {
-        RemoveFollower(*(SCreature**)((u8*)this + 0x504 + ((FollowerQueue*)unk504)->mHead * 4));
+    while (((FollowerQueue*)&mFollowers)->mCount > 0) {
+        RemoveFollower(*(SCreature**)((u8*)this + 0x504 + ((FollowerQueue*)&mFollowers)->mHead * 4));
     }
     HostAddressParty(this);
     u16 id = mId;
@@ -1763,7 +1763,7 @@ void SAccountPlayer::FinishBusy(SAccountPlayer* by, u8 nobody) {
     mZone->CallClassMethod("ScenarioDevil", "onDevilizedMsg", 4, args.V());
     if (!nobody && !mZone->CheckEnding() && mZone->mMap != mHome.mMap) {
         Halt(1, 0);
-        if (m518 > 0) {
+        if (mFollowers.mCount > 0) {
             PlayerDropFollowers(this);
         }
         // (a volatile read: the original loads the point before the map)

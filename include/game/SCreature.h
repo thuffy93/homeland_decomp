@@ -1544,27 +1544,51 @@ SFellow* FellowOf(SCreature* creature); // fn_2_C4B88 (SFellow.cpp; placeholder)
 
 // A host player (SPlayer.cpp; 0x5B8 bytes). The layout comes from its
 // constructor (alone fn_2_B2B14). Placeholder names.
+// Up to four creatures in a ring buffer (SPlayer+0x504/+0x51C: its
+// followers). Placeholder names.
+struct SCreatureRing4 {
+    SCreature* At(int i) {
+        if (i >= mCount) {
+            HANG();
+        }
+        u32 j = mHead + i;
+        if (j >= 4) {
+            j -= 4;
+        }
+        return mItems[j];
+    }
+    /* 0x00 */ SCreature* mItems[4];
+    /* 0x10 */ u32 mHead;
+    /* 0x14 */ int mCount;
+};
+
 class SPlayer : public SCreature {
 public:
-    SPlayer(int type, int a, const char* name); // fn_2_B2B14
-    virtual ~SPlayer();                         // fn_2_B2CB4
+    SPlayer(int type, int a, const char* name);
+    virtual ~SPlayer();
 
-    u8 IsTurnWaitDone();  // fn_2_B82A0 (placeholder)
-    void OnIdle();        // fn_2_B85CC (placeholder)
-    void EndTurnWait();   // fn_2_B8398 (placeholder)
-
-    void BA1E8(); // fn_2_BA1E8 (placeholder)
-    void RemoveFollower(SCreature* c); // fn_2_B97BC (placeholder)
-
-    virtual void V94();      // fn_2_BB04C
-    virtual void OnHpZero(); // fn_2_B40C4
-    virtual void Escape();   // fn_2_B413C
+    virtual const char* GetName();
+    virtual int GetHitBonus();
+    virtual int GetEvadeBonus();
+    virtual int V24();
+    virtual int V28();
+    virtual int V2C();
+    virtual int V30();
+    virtual int V34();
+    virtual int V38();
+    virtual int* GetCharge();
+    virtual u8 V58(void* area, const Vec2* to);
+    virtual void V90(int noWarp);
+    virtual void V94();
+    virtual void V98();
+    virtual void OnKilled(s16 power);
+    virtual void OnHpZero();
+    virtual void UpdateMove();
+    virtual void VF8();
+    virtual void Escape();
+    virtual void* V10C();
     // Its own virtuals (slots 0x154-0x178; SCreature's end at 0x150).
     virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
-    // Slots 0x158-0x174 are the players' (SPlayer alone 0xB4CEC, 0xB9350,
-    // 0xB9568, 0xB95C8, 0xB962C, 0xB8CAC, 0xB9B70, 0xBAC64); the other
-    // creatures' vtables end at 0x150 or hold zeros. Placeholders.
-    // (SPlayer in game/StateS.h declares 0x158-0x16C again.)
     virtual void V158(const u8* look); // slot 0x158 (empty in SPlayer)
     // Slots 0x15C-0x164: a warp list (List10C, ZoneManager1088DC.cpp) that
     // the player joins, leaves, and enters the zone with.
@@ -1577,27 +1601,59 @@ public:
     virtual void V174(class mpsStream* stream); // slot 0x174: reads the saved state
     virtual void V178(class mpsStream* stream); // slot 0x178: writes the saved state
 
+    u8 IsTurnWaitDone();  // (placeholder)
+    void OnIdle();        // (placeholder)
+    void EndTurnWait();   // (placeholder)
+    void BA1E8();         // (placeholder)
+    void RemoveFollower(SCreature* c); // (placeholder)
+    void MoveGroup();                       // the group walks after its head
+    SCreature* MoveFollowers(SCreature* ahead); // its followers walk after ahead
+    int CollectFollowers();                 // the followers that can walk (m534)
+    void ResetFollowers();
+    void TouchFollowers();
+    int SumEquipped(int (*stat)(int id));
+
     /* 0x47C */ u8 unk47C[0x480 - 0x47C];
     /* 0x480 */ char mName[0xD]; // GetName (placeholder)
     /* 0x48D */ u8 m48D;
     /* 0x48E */ u8 unk48E[0x490 - 0x48E];
-    /* 0x490 */ u8 m490[0x4C8 - 0x490]; // (fn_2_223B8, fn_2_22884; placeholder)
-    /* 0x4C8 */ class SItem* m4C8;       // set by the constructor (placeholder)
-    /* 0x4CC */ u8 unk4CC[0x4E4 - 0x4CC];
+    // The techniques it knows (ids[0x30] and a count at +0x30; fn_2_22838
+    // clears it, fn_2_2255C sets it; STechniqueList in STechniqueFeatAbsorb).
+    /* 0x490 */ u8 m490[0x4C4 - 0x490];
+    /* 0x4C4 */ int m4C4;
+    /* 0x4C8 */ class SItem* m4C8;       // its bag (an SBackpack; placeholder)
+    /* 0x4CC */ int m4CC;
+    /* 0x4D0 */ int m4D0;
+    /* 0x4D4 */ int m4D4;
+    /* 0x4D8 */ u16 m4D8[3];
+    /* 0x4DE */ u8 unk4DE[2];
+    /* 0x4E0 */ int m4E0; // the weapon charge (GetCharge)
     /* 0x4E4 */ s8 mHandsReady; // set by a hands request (placeholder)
     /* 0x4E5 */ u8 mWaitingTurn;
     /* 0x4E6 */ u8 unk4E6[2];
     /* 0x4E8 */ int mPlayerIndex; // its slot in the zone (monsters' marks; placeholder)
     /* 0x4EC */ void* m4EC; // placeholder (SItem::FinishSpecial needs it set)
-    /* 0x4F0 */ u8 unk4F0[0x500 - 0x4F0];
+    /* 0x4F0 */ Vec2 m4F0;
+    /* 0x4F8 */ f32 m4F8;
+    /* 0x4FC */ u8 m4FC;
+    /* 0x4FD */ u8 unk4FD[3];
     /* 0x500 */ SCreature* mLeader; // placeholder
-    /* 0x504 */ u8 unk504[0x518 - 0x504];
-    /* 0x518 */ int m518; // placeholder
-    /* 0x51C */ u8 unk51C[0x5A2 - 0x51C];
+    /* 0x504 */ SCreatureRing4 mFollowers; // (mFollowers.mCount was m518)
+    /* 0x51C */ SCreatureRing4 mFollowers2;
+    /* 0x534 */ SCreature* m534[8]; // the followers walking after it (CollectFollowers)
+    /* 0x554 */ int m554;
+    /* 0x558 */ u8 unk558[0x598 - 0x558];
+    /* 0x598 */ int m598;
+    /* 0x59C */ s16 m59C;
+    /* 0x59E */ u16 m59E;
+    /* 0x5A0 */ u8 unk5A0[2];
     /* 0x5A2 */ s16 mIdleTime; // placeholder
-    /* 0x5A4 */ u8 unk5A4[0x5AC - 0x5A4];
+    /* 0x5A4 */ s16 m5A4;
+    /* 0x5A6 */ u8 unk5A6[2];
+    /* 0x5A8 */ int m5A8;
     /* 0x5AC */ u8 mTurnFlag; // placeholder
-    /* 0x5AD */ u8 unk5AD[0x5B4 - 0x5AD];
+    /* 0x5AD */ u8 unk5AD[3];
+    /* 0x5B0 */ int m5B0;
     /* 0x5B4 */ u8 m5B4[4]; // (HostBD28; returned by a virtual; placeholder)
 };
 
