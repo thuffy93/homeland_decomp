@@ -125,10 +125,15 @@ struct RGBA {
 struct Rect {
     Rect() {}
     Rect(f32 x, f32 y, f32 w, f32 h) {
-        mX0 = x;
-        mY0 = y;
-        mX1 = mX0 + (int)w;
-        mY1 = mY0 + (int)h;
+        f32 b[4];
+        b[0] = x;
+        b[1] = y;
+        b[2] = w;
+        b[3] = h;
+        mX0 = b[0];
+        mY0 = b[1];
+        mX1 = mX0 + (int)b[2];
+        mY1 = mY0 + (int)b[3];
     }
     int mX0;
     int mY0;
