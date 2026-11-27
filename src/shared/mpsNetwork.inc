@@ -1553,12 +1553,11 @@ u8 mpsNetConfigure(const mpsNetDefaults* d) {
 
 // The stack's settings (its defaults until set).
 void mpsNetGetDefaults(mpsNetDefaults* out) {
-    mpsNetState* n = &sNet;
-    if (!n->mDefaultsSet) {
-        memset(n, 0, 0x20);
-        n->mDefaultsSet = 1;
-        n->mDefaults.mTableMode = 0;
-        n->mDefaults.mTable2Size = 0;
+    if (!sNet.mDefaultsSet) {
+        memset(&sNet, 0, 0x20);
+        sNet.mDefaultsSet = 1;
+        sNet.mDefaults.mTableMode = 0;
+        sNet.mDefaults.mTable2Size = 0;
     }
     struct {
         s16 mOnline;
@@ -1573,24 +1572,24 @@ void mpsNetGetDefaults(mpsNetDefaults* out) {
         u8 unk1E[2];
     } settings;
     fn_800730F4(&settings);
-    n->mDefaults.mOnline = settings.mOnline != 0;
-    n->mDefaults.mLocal = settings.mLocal != 0;
-    n->mDefaults.m2 = settings.m4;
-    n->mDefaults.mSocketMax = settings.m6;
-    n->mDefaults.m8 = settings.m8;
-    n->mDefaults.mC = settings.mC;
-    n->mDefaults.m10 = settings.m10;
-    n->mDefaults.m14 = settings.m1C;
-    out->mOnline = n->mDefaults.mOnline;
-    out->mLocal = n->mDefaults.mLocal;
-    out->m2 = n->mDefaults.m2;
-    out->mSocketMax = n->mDefaults.mSocketMax;
-    out->m8 = n->mDefaults.m8;
-    out->mC = n->mDefaults.mC;
-    out->m10 = n->mDefaults.m10;
-    out->m14 = n->mDefaults.m14;
-    out->mTableMode = n->mDefaults.mTableMode;
-    out->mTable2Size = n->mDefaults.mTable2Size;
+    sNet.mDefaults.mOnline = settings.mOnline != 0;
+    sNet.mDefaults.mLocal = settings.mLocal != 0;
+    sNet.mDefaults.m2 = settings.m4;
+    sNet.mDefaults.mSocketMax = settings.m6;
+    sNet.mDefaults.m8 = settings.m8;
+    sNet.mDefaults.mC = settings.mC;
+    sNet.mDefaults.m10 = settings.m10;
+    sNet.mDefaults.m14 = settings.m1C;
+    out->mOnline = sNet.mDefaults.mOnline;
+    out->mLocal = sNet.mDefaults.mLocal;
+    out->m2 = sNet.mDefaults.m2;
+    out->mSocketMax = sNet.mDefaults.mSocketMax;
+    out->m8 = sNet.mDefaults.m8;
+    out->mC = sNet.mDefaults.mC;
+    out->m10 = sNet.mDefaults.m10;
+    out->m14 = sNet.mDefaults.m14;
+    out->mTableMode = sNet.mDefaults.mTableMode;
+    out->mTable2Size = sNet.mDefaults.mTable2Size;
 }
 
 #ifdef MODULE_SERVER
