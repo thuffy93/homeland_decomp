@@ -1,0 +1,137 @@
+// Loading the save file (start.rel, mode 4): load it, offer to erase a
+// damaged or foreign one, then go on to the game (main.dol scene 11) or back
+// to the play-data select mode. Names are placeholders.
+// The strings are the r3 translation patch's, padded with NULs to the
+// original (Japanese) strings' sizes.
+#include "game/ModeStartPlayData.h"
+#include "game/TaskManager.h"
+#include "game/RelMenu.h"
+
+#define HANG() while (true) {}
+
+extern "C" {
+MenuStack* fn_80015538(int player);
+void fn_8002538C(const char* name, CardCallback cb); // removes a save file (main.dol)
+extern const char* lbl_804D9638; // "the save data is damaged" (main.dol)
+extern const char* lbl_804D963C; // "the save data is from another game"
+}
+
+static MenuPoint sPos = MenuPoint(80, 120);
+static ModeStartLoadPlayData* sCurrent;
+static const char* sAskErase[2] = {
+    "Is it OK to erase this data?\0\0\0\0\0\0",
+    "Are you sure about erasing this data?\0\0\0\0\0",
+};
+
+ModeStartLoadPlayData::ModeStartLoadPlayData() : Mode(4) {
+    if (!(s8)lbl_8017CCB0[0]) {
+        HANG();
+    }
+    sCurrent = this;
+}
+
+void ModeStartLoadPlayData::Enter() {
+    gTaskProcessManager.MarkAllEntries();
+    gTaskProcessManager.SetupGameTasks();
+    gTaskDrawManager.MarkAllEntries();
+    gTaskDrawManager.SetupGameTasks();
+    mStep = 0;
+}
+
+void ModeStartLoadPlayData::Exit() {
+    fn_80009644();
+    fn_8000A0E4();
+}
+
+void ModeStartLoadPlayData::Update() {
+    switch (mStep) {
+    case 0:
+        Load();
+        break;
+    case 2:
+        Read();
+        break;
+    case 8:
+        Done();
+        break;
+    case 4:
+        AskErase();
+        break;
+    case 6:
+        Erase();
+        break;
+    case 9:
+        SetNextMode(new ModeStartSelectPlayData());
+        break;
+    }
+    TaskManager* tasks = &gTaskProcessManager;
+    tasks->Execute();
+}
+
+void ModeStartLoadPlayData::Draw() {
+    TaskManager* tasks = &gTaskDrawManager;
+    tasks->Execute();
+}
+
+void ModeStartLoadPlayData::Load() {
+    fn_800062A4(OnLoad);
+    mStep = 1;
+}
+
+void ModeStartLoadPlayData::OnLoad(int result) {
+    switch (result) {
+    case -0x7C:
+    case 0:
+        sCurrent->mStep = 2;
+        break;
+    case -0x7F:
+        fn_8000D6C4(lbl_804D9638, 2, 0, 0);
+        sCurrent->mStep = 4;
+        break;
+    case -0x7E:
+        fn_8000D6C4(lbl_804D963C, 2, 0, 0);
+        sCurrent->mStep = 4;
+        break;
+    default:
+        fn_8000C728(lbl_804D6FB8, "Failed to load this memory card\0\0\0\0\0\0\0", 1);
+        sCurrent->mStep = 9;
+        break;
+    }
+}
+
+void ModeStartLoadPlayData::Read() {
+    fn_80006EC4(OnRead);
+    mStep = 3;
+}
+
+void ModeStartLoadPlayData::OnRead(int result) {
+    sCurrent->mStep = 8;
+}
+
+void ModeStartLoadPlayData::Done() {
+    fn_8000586C(11, 0);
+}
+
+void ModeStartLoadPlayData::AskErase() {
+    new MenuYesNo(sPos, this, fn_80015538(0), OnAnswer, 2, sAskErase, 1, 0);
+    mStep = 5;
+}
+
+int ModeStartLoadPlayData::OnAnswer(void* user, int choice) {
+    if (choice == 1) {
+        sCurrent->mStep = 6;
+    } else {
+        sCurrent->mStep = 9;
+    }
+    return 1;
+}
+
+void ModeStartLoadPlayData::Erase() {
+    fn_8002538C(lbl_8017CCB0, OnErase);
+    mStep = 7;
+}
+
+void ModeStartLoadPlayData::OnErase(int result) {
+    fn_8000D984(2, 1);
+    SetNextMode(new ModeStartSelectPlayData());
+}
