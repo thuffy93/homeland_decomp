@@ -1428,6 +1428,8 @@ public:
     virtual void V90(int noWarp);
     virtual void V94();
     virtual void Escape();
+
+    /* 0x47C */ u8 unk47C[4];
 };
 
 // A citizen (SCitizen.cpp; type 0x8040): a townsperson with a name. As a

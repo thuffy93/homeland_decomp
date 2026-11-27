@@ -230,18 +230,8 @@ SFellow* NewFellowWithId(u16 id, int name) {
 
 }
 
-// SCreature.h's SMonster (server) and SThoughtBeing are 4 bytes short of
-// the sizes the original allocates, so those two give the size by hand.
-#ifdef MODULE_SERVER
-#define MONSTER_SIZE 0x4BC
-#else
-#define MONSTER_SIZE 0x4B8
-#endif
-#define THOUGHT_BEING_SIZE 0x480
-#define NEW_SIZED(size) ::new (SCreature::operator new(size))
-
 SCreature* MakeCreature0(int kind) {
-    return NEW_SIZED(MONSTER_SIZE) SMonster(kind);
+    return new SMonster(kind);
 }
 
 SCreature* MakeCreature1(int name) {
@@ -249,7 +239,7 @@ SCreature* MakeCreature1(int name) {
 }
 
 SCreature* MakeCreature2(int a) {
-    return NEW_SIZED(THOUGHT_BEING_SIZE) SThoughtBeing(a);
+    return new SThoughtBeing(a);
 }
 
 SCreature* MakeCreature3(int a) {
