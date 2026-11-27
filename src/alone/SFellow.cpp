@@ -103,10 +103,11 @@ void SFellow::UpdateMove() {
     SCreature::UpdateMove();
 }
 
-void SFellow::V10C() {
+void* SFellow::V10C() {
     if (mLeader) {
-        fn_2_B4CF0(this);
+        return fn_2_B4CF0(this);
     }
+    return 0;
 }
 
 // It cannot fall while following.

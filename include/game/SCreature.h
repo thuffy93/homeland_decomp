@@ -24,6 +24,8 @@ struct ScriptValue;
 struct ScriptObj;
 struct PhenomenonResult;
 
+extern const char* gCitizenNames[0x26C]; // (SCreature::GetName)
+
 class ActionStateSCreature;
 class AliveStateSCreature;
 
@@ -1066,47 +1068,87 @@ public:
     /* 0x050 */ f32 mFacing;
     /* 0x054 */ // vtable (Creature's; placeholder names)
     virtual ~SCreature();
-    virtual void SetRank(s8 rank); // slot 0x0C: mSkill20 and the stats with it (placeholder)
-    virtual const char* GetName();          // slot 0x10
+    // Slots 0x0C-0x150 marked "inline" are SCreature's inline virtuals: MWCC
+    // emits them as weak copies where a vtable needs them (the originals'
+    // are in SAbio_2 / alone SAbio).
+    virtual void SetRank(s8 rank) { mSkill20 = rank; } // slot 0x0C (inline; subclasses set the stats with it)
+    virtual const char* GetName() { // slot 0x10 (inline): the citizen name of its kind
+        int kind = unk2;
+        if (kind == 0) {
+            HANG();
+        }
+        if (kind >= 0x26C) {
+            HANG();
+        }
+        return gCitizenNames[kind];
+    }
     virtual u8 IsFriendOf(SCreature* other); // slot 0x14
     virtual void SetHp(s16 hp);              // slot 0x18
-    virtual int GetHitBonus();   // slot 0x1C (placeholder)
-    virtual int GetEvadeBonus(); // slot 0x20 (placeholder)
-    virtual void V24();
-    virtual void V28();
-    virtual void V2C();
-    virtual void V30();
-    virtual void V34();
-    virtual void V38();
-    virtual int* GetCharge(); // slot 0x3C: the weapon charge (placeholder)
-    virtual void V40();
-    virtual CreatureWeapon* GetWeapon(); // slot 0x44
+    virtual int GetHitBonus() { return 0; }   // slot 0x1C (inline; placeholder)
+    virtual int GetEvadeBonus() { return 0; } // slot 0x20 (inline; placeholder)
+    virtual int V24() { return 0; } // slots 0x24-0x40 (inline): equipment stats (as CCreature's)
+    virtual int V28() { return 0; }
+    virtual int V2C() { return 0; }
+    virtual int V30() { return 0; }
+    virtual int V34() { return 0; }
+    virtual int V38() { return 0; }
+    virtual int* GetCharge() { return 0; } // slot 0x3C (inline): the weapon charge (placeholder)
+    virtual int V40() { return 0; }
+    virtual CreatureWeapon* GetWeapon() { return 0; } // slot 0x44 (inline)
     virtual const u16* V48(); // slot 0x48: the equipped item IDs (placeholder)
-    virtual SCondition* V4C(); // slot 0x4C: &mParams
-    virtual struct SCreatureStatus* GetStatus(); // slot 0x50
+    virtual SCondition* V4C() { return &mParams; } // slot 0x4C (inline)
+    virtual struct SCreatureStatus* GetStatus() { return (struct SCreatureStatus*)&mParams; } // slot 0x50 (inline)
     // Finds a way around obstacles (placeholder; CCreature::V54).
     virtual u8 V54(SZone* zone, f32 step, f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54
     virtual u8 V58(void* area, const Vec2* to); // slot 0x58 (CCreature::V58)
-    virtual u8 V5C(); // slot 0x5C
-    virtual u8 V60(); // slot 0x60 (placeholder)
+    // Slots 0x5C/0x60 (inline): whether it can act / be acted on (none of
+    // the 0x4 (+0x22), 0x20 and 0x40 (+0x21) flags; V60 also needs it not
+    // paused and alive, flagged 0x2 or linked). Placeholder names.
+    u8 Flag22(u8 f) const {
+        u8 on;
+        if (mFlags22 & f) {
+            on = 1;
+        } else {
+            on = 0;
+        }
+        return on;
+    }
+    u8 Flag21(u8 f) const {
+        u8 on;
+        if (unk21 & f) {
+            on = 1;
+        } else {
+            on = 0;
+        }
+        return on;
+    }
+    u8 NotFlag22(u8 f) const { return !Flag22(f); }
+    u8 NotFlag21(u8 f) const { return !Flag21(f); }
+    virtual u8 V5C() {
+        return !Flag22(4) && !Flag21(0x20) && !Flag21(0x40);
+    }
+    virtual u8 V60() {
+        return unk4B[0] == 0 && (mHp != 0 || Flag22(2) || V74() || V78()) && NotFlag22(4) && NotFlag21(0x20) &&
+               NotFlag21(0x40);
+    }
     virtual u8 V64(SCreature* target); // slot 0x64 (placeholder)
     virtual u8 V68(int a); // slot 0x68 (placeholder)
-    virtual u8 CanGuard(); // slot 0x6C (placeholder)
-    virtual u8 V70();
-    virtual u8 V74(); // slot 0x74
-    virtual u8 V78(); // slot 0x78
-    virtual void V7C();
+    virtual u8 CanGuard() { return 0; } // slot 0x6C (inline; placeholder)
+    virtual u8 V70() { return 0; }      // slot 0x70 (inline)
+    virtual u8 V74() { return LinkId(0) != 0xFFFF; } // slot 0x74 (inline): linked on side 0
+    virtual u8 V78() { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
+    virtual SCreature* V7C(int side) { return GetLinked(side); } // slot 0x7C (inline)
     virtual u8 V80(); // slot 0x80 (placeholder)
     virtual int V84(); // slot 0x84 (placeholder; passed to FindFreePos)
-    virtual void* V88(); // slot 0x88 (placeholder)
-    virtual void* V8C(); // slot 0x8C (placeholder)
+    virtual void* V88() { return 0; } // slot 0x88 (inline; placeholder)
+    virtual void* V8C() { return 0; } // slot 0x8C (inline; placeholder)
     virtual void V90(int noWarp); // slot 0x90: a new creature (SZone::SetUpCreature; placeholder)
     virtual void V94();
     virtual void V98();
     virtual void SetPowerTo(int power); // slot 0x9C
-    virtual void VA0();
-    virtual u16 LinkId(int a); // slot 0xA4: the ID of a linked creature (placeholder)
-    virtual void SetLink(int side, u16 id); // slot 0xA8: 0xFFFF unlinks (placeholder)
+    virtual void VA0() {} // slot 0xA0 (inline)
+    virtual u16 LinkId(int a) { return m158[(u8)a]; } // slot 0xA4 (inline): the ID of a linked creature
+    virtual void SetLink(int side, u16 id) { m158[(u8)side] = id; } // slot 0xA8 (inline): 0xFFFF unlinks
     virtual u8 VAC(int* reason) { // slot 0xAC (placeholder)
         *reason = 0;
         return 0;
@@ -1116,8 +1158,8 @@ public:
         Behave();
         Escape();
     }
-    virtual void VB8();
-    virtual void ActFailed(u16 target);     // slot 0xBC (placeholder)
+    virtual u8 VB8() { return 1; } // slot 0xB8 (inline)
+    virtual void ActFailed(u16 target) { Escape(); } // slot 0xBC (inline; placeholder)
     virtual void OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show); // slot 0xC0 (placeholder)
     // Hit by an attack: how long it stuns (placeholder).
     virtual void OnAttacked(SCreature* by, s16 motion, s16* time, int damage); // slot 0xC4
@@ -1127,30 +1169,37 @@ public:
     virtual void OnRevive(int a);  // slot 0xD4 (placeholder)
     // A damage phenomenon for an attack (placeholder).
     virtual class PhenomenonDamage* MakeAttack(s16 power, int a, int flags, int b); // slot 0xD8
-    virtual u8 CanEscape(); // slot 0xDC (placeholder)
+    virtual u8 CanEscape() { return 0; } // slot 0xDC (inline; placeholder)
     virtual u8 VE0(Vec2* to); // slot 0xE0: walks to a point if it can (placeholder)
-    virtual void OnWatchedEscaped(SCreature* who); // slot 0xE4 (placeholder)
+    virtual void OnWatchedEscaped(SCreature* who) {} // slot 0xE4 (inline; placeholder)
     virtual int Watch(SCreature* target); // slot 0xE8: onFindEnemy (placeholder)
     virtual void VEC(u32 kind); // slot 0xEC: SetTimer (placeholder)
     virtual void VF0(u32 kind); // slot 0xF0: ClearTimer (placeholder)
     virtual void UpdateMove(); // slot 0xF4: runs the move algorithm (placeholder)
-    virtual void VF8();
-    virtual void Escape(); // slot 0xFC (placeholder)
-    virtual struct SBag* GetBag(); // slot 0x100 (placeholder)
-    virtual struct SEquipSlots* GetEquipSlots(); // slot 0x104 (placeholder)
-    virtual void* V108(); // slot 0x108: the equipped items (placeholder)
-    virtual void V10C();
-    virtual void V110();
-    virtual u8 V114(); // slot 0x114 (placeholder; a size class?)
-    virtual void OnEscaped(); // slot 0x118 (placeholder)
-    virtual void V11C();
-    virtual void V120();
+    virtual void VF8() {} // slot 0xF8 (inline)
+    virtual void Escape() { // slot 0xFC (inline; every creature kind overrides it)
+        while (true) {
+        }
+    }
+    virtual struct SBag* GetBag() { return 0; } // slot 0x100 (inline; placeholder)
+    virtual struct SEquipSlots* GetEquipSlots() { return 0; } // slot 0x104 (inline; placeholder)
+    virtual void* V108() { return 0; } // slot 0x108 (inline): the equipped items (placeholder)
+    virtual void* V10C() { return 0; } // slot 0x10C (inline)
+    virtual int V110() { return 0; } // slot 0x110 (inline)
+    virtual u8 V114() { return 0; } // slot 0x114 (inline; placeholder; a size class?)
+    virtual void OnEscaped() {} // slot 0x118 (inline; placeholder)
+    virtual void V11C() {} // slot 0x11C (inline)
+    virtual int V120() { return 0; } // slot 0x120 (inline)
     // The creatures watching this one (placeholder).
-    virtual SCreatureList GetWatchers(int a); // slot 0x124
-    virtual void V128();
-    virtual void V12C();
-    virtual u8 V130(SCreature* other); // slot 0x130 (placeholder)
-    virtual void V134(SCreature* helper); // slot 0x134: an ally helps (placeholder)
+    virtual SCreatureList GetWatchers(int a) { // slot 0x124 (inline: none)
+        SCreatureList list;
+        list.mCount = 0;
+        return list;
+    }
+    virtual int V128() { return 0; } // slot 0x128 (inline)
+    virtual int V12C() { return 0; } // slot 0x12C (inline)
+    virtual u8 V130(SCreature* other) { return 0; } // slot 0x130 (inline; placeholder)
+    virtual void V134(SCreature* helper) {} // slot 0x134 (inline): an ally helps (placeholder)
     // Before a technique of this creature is applied to target (placeholder).
     virtual void OnTechniqueTarget(SCreature* target); // slot 0x138
     virtual void EnterZone(SZone* zone, const Vec2& pos); // slot 0x13C
@@ -1158,7 +1207,7 @@ public:
     virtual u8 V144(void* thread, int a); // slot 0x144: a script started (placeholder)
     virtual void V148(); // slot 0x148: an event ended (placeholder)
     virtual void V14C(); // slot 0x14C: an event ended (placeholder)
-    virtual bool V150(); // slot 0x150 (placeholder)
+    virtual bool V150() { return false; } // slot 0x150 (inline; placeholder)
     virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
     // Slots 0x158-0x174 are the players' (SPlayer alone 0xB4CEC, 0xB9350,
     // 0xB9568, 0xB95C8, 0xB962C, 0xB8CAC, 0xB9B70, 0xBAC64); the other
@@ -1407,7 +1456,7 @@ public:
     virtual void OnHpZero();
     virtual void OnDying();
     virtual void UpdateMove();
-    virtual void V10C();
+    virtual void* V10C();
     virtual void V164(class List10C* list);
     virtual void V174(class mpsStream* stream);
     virtual void V178(class mpsStream* stream);
