@@ -1056,7 +1056,7 @@ void SAccountPlayer::V168() {
     if (m624) {
         HostSendEscaped(this);
         if (BeginHostMsg(0x172)) {
-            HostWriteU32(1);
+            HostWriteSize(1);
             EndHostMsg();
         }
         m624 = 0;
@@ -1067,7 +1067,7 @@ void SAccountPlayer::UpdateHome() {
     if (m622 != -1 && CanStartList(m622, -1)) {
         HostSendEscaped(this);
         if (BeginHostMsg(0x172)) {
-            HostWriteU32(2);
+            HostWriteSize(2);
             EndHostMsg();
         }
         m622 = -1;

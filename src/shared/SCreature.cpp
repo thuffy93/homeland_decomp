@@ -3195,7 +3195,7 @@ void SCreature::AddExpInfo(int amount, ExpInfo* info) {
         if (BeginHostMsg(0x1F5)) {
             HostWriteU16(id);
             HostWriteU8(kind);
-            HostWriteSize(text);
+            HostWriteU32(text);
             HostWriteSize(size);
             HostWriteData(data, size);
             EndHostMsg();
