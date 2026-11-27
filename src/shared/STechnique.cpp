@@ -38,7 +38,11 @@ extern SManualMsgSender gSManualMsgSender;
 
 int TechniqueFilterKind(int id); // alone 0x1CEB8: the TargetFilter kind (placeholder)
 u8 TechniqueC14C(int technique); // alone 0xC14C (placeholder)
+#ifdef MODULE_SERVER
+int TechniqueCost(SCreature* creature, int technique); // (SAbio.cpp; s16 there)
+#else
 int TechniqueCost(CCreature* creature, int technique); // (CAbio.cpp; s16 there)
+#endif
 void SendTechniqueAs(SCreature* owner, int id, TechniqueMsg* msg);
 #ifdef MODULE_SERVER
 #define CanStrikeFarAt fn_4_E6874
@@ -201,7 +205,11 @@ void SendTechniqueError(SCreature* owner, int reason) {
 }
 
 int STechnique::V1C(SCreature* owner) {
+#ifdef MODULE_SERVER
+    return TechniqueCost(owner, mId);
+#else
     return TechniqueCost(owner->Base(), mId);
+#endif
 }
 
 u8 CanStrikeFar(SCreature* owner) {
