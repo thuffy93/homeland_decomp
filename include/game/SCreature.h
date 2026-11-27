@@ -1399,6 +1399,24 @@ public:
     /* 0x5B4 */ u8 m5B4[4]; // (HostBD28; returned by a virtual; placeholder)
 };
 
+// A sub player (SSubPlayer.cpp; type 0x8012): an NPC companion who joins
+// hands with its partner player and keeps up with them (or brings them
+// along) when they drift apart. Placeholder names.
+class SSubPlayer : public SPlayer {
+public:
+    SSubPlayer(int name, class SAccountPlayer* partner);
+    virtual ~SSubPlayer();
+    virtual int GetHitBonus();
+    virtual int GetEvadeBonus();
+    virtual void V94();
+    virtual u8 VAC(int* reason);
+    virtual SCreature* GetHandsLeader();
+    void KeepUp(); // fn_4_36404
+
+    /* 0x5B8 */ class SAccountPlayer* mPartner;
+    /* 0x5BC */ s16 mApartTime; // frames spent too far from the partner
+};
+
 // A zone to enter: the map, the point and a name (SZonePointLoc.cpp).
 struct ZoneEntry {
     ZoneEntry();
