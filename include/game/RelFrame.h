@@ -48,7 +48,7 @@ public:
     virtual ~Frame();
     virtual void Update() = 0;
     virtual void Draw() = 0;
-    virtual bool IsVisible() const { return !(mFlags & 0x20); }
+    virtual bool IsVisible() const { return (mFlags >> 5) & 1 ? false : true; }
 };
 
 class FrameText : public Frame {

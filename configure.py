@@ -1151,7 +1151,7 @@ config.libs += [
             Object(Matching, "start/ModeManager.cpp"),
             Object(Matching, "start/ModeReset.cpp"),
             Object(Matching, "start/TaskManager.cpp"),
-            Object(NonMatching, "start/FramePlayDataInfo.cpp"),
+            Object(Matching, "start/FramePlayDataInfo.cpp"),
             Object(NonMatching, "start/MenuSelectPlayData.cpp"),
             Object(NonMatching, "start/unk_0015B8.cpp"),
             Object(NonMatching, "start/SerLoader.cpp"),
