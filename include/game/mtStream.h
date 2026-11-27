@@ -436,7 +436,7 @@ public:
     /* 0xD8 */ u16 mTrafficSize;
     /* 0xDC */ u32* mTrafficTimes;
     /* 0xE0 */ mpsTraffic* mTraffic;
-    /* 0xE4 */ u32 mTrafficIndex;
+    /* 0xE4 */ int mTrafficIndex;
 };
 
 // A library message: read from received data, written into its own

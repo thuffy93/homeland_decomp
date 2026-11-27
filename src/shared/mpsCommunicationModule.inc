@@ -46,13 +46,13 @@ void mpsCommunicationModule::SetKeepAlive(u32 seconds) {
 // Counts traffic in the history slot for this second.
 inline void mpsCommunicationModule::Count(u32 sent, u32 received) {
     u32 second = OSGetTime() / OS_TIMER_CLOCK;
-    u32 slot = second % mTrafficSize;
+    int slot = second % mTrafficSize;
     if (slot != mTrafficIndex || second != mTrafficTimes[slot]) {
         u32 gap = second - mTrafficTimes[mTrafficIndex];
         if (gap != 1) {
             if (gap < mTrafficSize) {
-                u32 last = mTrafficSize - 1;
-                u32 next = (mTrafficIndex + 1) & ((s32)((mTrafficIndex - last) | (last - mTrafficIndex)) >> 31);
+                int last = mTrafficSize - 1;
+                int next = (mTrafficIndex + 1) & ((s32)((mTrafficIndex - last) | (last - mTrafficIndex)) >> 31);
                 if (slot < next) {
                     memset(&mTraffic[next], 0, (mTrafficSize - next) * 8);
                     next = 0;
@@ -218,8 +218,23 @@ void mpsCommunicationModule::Connecting() {
         return;
     }
     switch (state) {
-    case 4:
+    case 4: {
+        struct {
+            u32 unk0;
+            u32 mAddress;
+            u8 unk8[0xC];
+        } local, remote;
+        u16 localPort;
+        u16 remotePort;
+        fn_8009E6CC(mSocket, &local, &localPort, &remote, &remotePort);
+        mRemoteAddress = local.mAddress;
+        mRemotePort = localPort;
+        mLocalAddress = remote.mAddress;
+        mLocalPort = remotePort;
+        mState = &mpsCommunicationModule::Run;
+        mStatus = 2;
         break;
+    }
     case 2:
     case 3:
     case 6:
@@ -227,27 +242,14 @@ void mpsCommunicationModule::Connecting() {
     case 8:
     case 9:
     case 10:
-        return;
+        break;
     default:
         mError = -0xB;
         mStatus = 0;
         mState = &mpsCommunicationModule::Idle;
         mSubState = &mpsCommunicationModule::Idle;
-        return;
+        break;
     }
-    struct {
-        u32 unk0;
-        u32 mAddress;
-    } local, remote;
-    u16 localPort;
-    u16 remotePort;
-    fn_8009E6CC(mSocket, &local, &localPort, &remote, &remotePort);
-    mRemoteAddress = local.mAddress;
-    mRemotePort = localPort;
-    mLocalAddress = remote.mAddress;
-    mLocalPort = remotePort;
-    mState = &mpsCommunicationModule::Run;
-    mStatus = 2;
 }
 
 u8 mpsRemoveReceiveCallback(s16 socket);
