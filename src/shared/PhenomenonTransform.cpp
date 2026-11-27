@@ -1,4 +1,6 @@
 // Changes the target into another model. Placeholder names.
+// NONMATCHING: Apply (94%): register allocation (the pick/list temps outrank
+// the parameters in the original) and 8 extra bytes.
 #include "game/Phenomenon.h"
 #include "game/Random.h"
 #include "game/Zone.h"
@@ -39,13 +41,13 @@ extern int gNetObjects;
 
 // A predicate for SZone::Collect (= CreaturePredicate).
 struct SZone::FilterObj {
-    virtual u8 Test(SCreature* creature) = 0;
+    virtual u8 Test(SCreature* creature) const = 0;
 };
 
 // The creatures of the same kind as the owner (placeholder).
 struct FriendKindFilterObj : public SZone::FilterObj {
     FriendKindFilterObj(SCreature* owner) : mOwner(owner) {}
-    virtual u8 Test(SCreature* creature);
+    virtual u8 Test(SCreature* creature) const;
 
     SCreature* mOwner;
 };
@@ -132,7 +134,7 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
                         HANG();
                     }
                     c = (SCreature*)list.mSlots[idx];
-                    if (c->unk2 != mSource->unk2) {
+                    if ((int)c->unk2 != (int)mSource->unk2) {
                         break;
                     }
                 }
@@ -156,8 +158,8 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
     out->mBytes[2] = mKind14;
 }
 
-u8 FriendKindFilterObj::Test(SCreature* creature) {
-    if (creature->unk2 == mOwner->unk2) {
+u8 FriendKindFilterObj::Test(SCreature* creature) const {
+    if ((int)mOwner->unk2 == (int)creature->unk2) {
         return 0;
     }
     return mOwner->IsFriendOf(creature);
