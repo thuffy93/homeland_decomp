@@ -193,6 +193,8 @@ void SCitizen::Escape() {
     }
 }
 
+#pragma push
+#pragma optimization_level 1
 u8 SCitizen::VAC(int* reason) {
     u8 busy = 0;
     *reason = 0;
@@ -205,6 +207,7 @@ u8 SCitizen::VAC(int* reason) {
     }
     return 1;
 }
+#pragma pop
 
 // Makes it a capture target.
 void WorldNamesSetB(WorldNames13F* w, void* target) {

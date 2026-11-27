@@ -617,6 +617,8 @@ extern "C" u8 fn_3_20210(CCreature* c) {
 
 // Players are friends of players (a named remote player only while it
 // says so); monsters of monsters.
+#pragma push
+#pragma optimization_level 1
 u8 CCreature::IsFriendOf(CCreature* other) {
     u16 type = mType;
     if (type & 0x10) {
@@ -630,6 +632,7 @@ u8 CCreature::IsFriendOf(CCreature* other) {
     }
     return 0;
 }
+#pragma pop
 
 extern "C" void fn_3_243FC(CCreature* c, int a, int frame);
 

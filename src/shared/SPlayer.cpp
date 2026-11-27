@@ -1543,7 +1543,7 @@ extern "C" void fn_2_B5D20(SCreature* a, SCreature* b) {
 // Binds the player of the two to the monster.
 #pragma push
 #pragma optimization_level 1
-static int Meet(SCreature* a, SCreature* b) {
+int Meet(SCreature* a, SCreature* b) {
     SPlayer* p = (a->mType & 0x10) ? (SPlayer*)a : 0;
     SMonster* m;
     if (p) {
