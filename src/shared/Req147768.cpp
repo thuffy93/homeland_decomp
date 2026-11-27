@@ -88,6 +88,9 @@ struct HostStream2 {
 #define SEND_ID(x) HOST->WriteU16(x)
 #define SEND_S16(x) HOST->WriteS16(x)
 #define SEND_U32(x) HOST->WriteU32(x)
+#ifndef fn_4_EFD3C
+#define fn_4_EFD3C Write__20mtStreamOutputBufferFPCviii // mtStreamOutputBuffer::Write(data, size, offset, whence), by its symbol name
+#endif
 #define SEND_DATA(p, n) fn_4_EFD3C((void*)SBD_4ACB8, p, n, 0, 2)
 extern "C" void fn_4_EFD3C(void* stream, void* data, u32 size, int, int);
 #else

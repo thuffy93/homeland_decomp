@@ -23,6 +23,7 @@ public:
     virtual u8 WriteS32(s32 v);
     virtual u8 WriteString(const char* s);
 };
+#define fn_4_EFD3C Write__20mtStreamOutputBufferFPCviii // mtStreamOutputBuffer::Write(data, size, offset, whence), by its symbol name
 extern "C" int fn_4_EFD3C(mtNetStreamOutputBuffer* w, const void* data, int size, int a, int b);
 #define mtWriteData fn_4_EFD3C
 

@@ -14,6 +14,9 @@ extern "C" {
 extern ServerStream* lbl_4_bss_55854; // unk_06CE00.cpp
 u8 fn_4_6D3A8(u16 id);                // unk_06CE00.cpp
 void fn_4_6D424(void);
+#ifndef fn_4_EFD3C
+#define fn_4_EFD3C Write__20mtStreamOutputBufferFPCviii // mtStreamOutputBuffer::Write(data, size, offset, whence), by its symbol name
+#endif
 void fn_4_EFD3C(ServerStream* stream, void* data, u32 size, int, int);
 }
 

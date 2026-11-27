@@ -141,6 +141,9 @@ void fn_4_6D424(void);
 void fn_8001BF98(PlayerPad* pad, FrameText** frame);
 void fn_8001BFB8(void);
 void* fn_8001983C(void* objects, u16 id);
+#ifndef fn_4_EFD3C
+#define fn_4_EFD3C Write__20mtStreamOutputBufferFPCviii // mtStreamOutputBuffer::Write(data, size, offset, whence), by its symbol name
+#endif
 void fn_4_EFD3C(GodAnnouncer* a, const char* text, int size, int b, int c);
 }
 void* FindScriptClass(void* image, const char* name);

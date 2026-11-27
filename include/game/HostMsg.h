@@ -21,6 +21,9 @@ public:
     virtual void WriteSize(u32 value); // slot 0x28
 };
 // Writes a block (SSocketMS.h's mtWriteData; C linkage, by address name).
+#ifndef fn_4_EFD3C
+#define fn_4_EFD3C Write__20mtStreamOutputBufferFPCviii // mtStreamOutputBuffer::Write(data, size, offset, whence), by its symbol name
+#endif
 #define HostStreamWriteData fn_4_EFD3C
 #define gHostStream lbl_4_bss_55854
 #define BeginHostMsg fn_4_6D3A8

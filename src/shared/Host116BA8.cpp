@@ -585,6 +585,9 @@ void CollectTeams(void* area, TeamSet* out) {
 }
 
 #ifdef MODULE_SERVER
+#ifndef fn_4_EFD3C
+#define fn_4_EFD3C Write__20mtStreamOutputBufferFPCviii // mtStreamOutputBuffer::Write(data, size, offset, whence), by its symbol name
+#endif
 extern "C" void fn_4_EFD3C(void* stream, void* data, u32 size, int, int); // the server stream write (as in SManualMsgSender.cpp)
 #define SEND_DATA(p, n) fn_4_EFD3C((void*)SBD_4ACB8, p, n, 0, 2)
 #else
