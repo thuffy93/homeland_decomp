@@ -139,7 +139,7 @@ public:
     SSocketMS();
     virtual void Update();
     virtual u8 Unk10() { return mState != 0; }
-    virtual u8 IsConnected() { return mState == 5; }
+    virtual u8 IsConnected(); // SSocketMS.cpp (the original returns bool: srwi; see SSocketMS.cpp)
     virtual void Connect(int ctx, int cb, const char* host, int port);
     virtual void OnError(int code);
     virtual void SetDisconnectCallback(void* ctx, void* cb);
