@@ -19,6 +19,9 @@
 #include "game/TargetFilter.h"
 
 #include "game/main/mpsStream.h"
+#ifdef MODULE_SERVER
+#include "game/GodState.h"
+#endif
 
 extern "C" {
 void* fn_8001983C(void* array, u16 id);                  // a net object by ID (main.dol)
@@ -2361,9 +2364,15 @@ void SCreature::StartAction() {
         if (mNoWarp <= 0) {
             mZone->Touch();
             Angle facing = *(Angle*)&mFacing;
+#ifdef MODULE_SERVER
+            u16 id = mId;
+            f32 x = mPos.x;
+            f32 y = mPos.y;
+#else
             f32 x = mPos.x;
             f32 y = mPos.y;
             u16 id = mId;
+#endif
             if (BeginHostMsg(0x188)) {
                 HostWriteU16(id);
                 HostWriteU8(0);
@@ -3739,14 +3748,6 @@ void SCreature::CancelEvent() {
 }
 
 void SCreature::Run1(s8* p) {
-#ifdef MODULE_SERVER
-    if (mEventLink.m8 == 0) {
-        const char* text = mParams.SealText((const char*)((u32)p));
-        mZone->Touch();
-        u32 size = strlen(text) + 1;
-        u16 id = mId;
-        if (BeginHostMsg(0x1A7)) {
-#else
     if (mEventLink.m8 == 0) {
         u16 id;
         u32 size;
@@ -3756,12 +3757,14 @@ void SCreature::Run1(s8* p) {
         size = strlen(text) + 1;
         id = mId;
         if (BeginHostMsg(0x1A7)) {
-#endif
             HostWriteU16(id);
             HostWriteSize(size);
             HostWriteData((void*)text, size);
             EndHostMsg();
         }
+#ifdef MODULE_SERVER
+        gActingList.CreatureCall0((int)text, (s16)strlen(text), mId);
+#endif
     }
 }
 
@@ -3777,14 +3780,6 @@ void SCreature::StartTalk(s8* p, int arg) {
 }
 
 void SCreature::SayB0F10(s8* p) {
-#ifdef MODULE_SERVER
-    if (mEventLink.m8 == 0) {
-        const char* text = mParams.SealText((const char*)((u32)p));
-        mZone->Touch();
-        u32 size = strlen(text) + 1;
-        u16 id = mId;
-        if (BeginHostMsg(0x1AA)) {
-#else
     if (mEventLink.m8 == 0) {
         u16 id;
         u32 size;
@@ -3794,12 +3789,15 @@ void SCreature::SayB0F10(s8* p) {
         size = strlen(text) + 1;
         id = mId;
         if (BeginHostMsg(0x1AA)) {
-#endif
             HostWriteU16(id);
             HostWriteSize(size);
             HostWriteData((void*)text, size);
             EndHostMsg();
         }
+#ifdef MODULE_SERVER
+        gActingList.CreatureCall2(mId);
+        gActingList.CreatureCall0((int)text, (s16)strlen(text), mId);
+#endif
     }
 }
 
