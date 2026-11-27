@@ -1564,6 +1564,60 @@ void SCreature::UseTechniqueById(int id, int a, int b) {
     UseTechniqueAs(id, gTechniqueInfo[id].mClass, a, b);
 }
 
+// (StateSCreatureUseTechnique.cpp; only its constructor is needed here)
+class StateSCreatureUseTechnique : public StateSCreatureDoAction {
+public:
+    StateSCreatureUseTechnique(SCreature* owner, int id, int kind, u16 target, int arg);
+    virtual void Act(SCreature* owner);
+    u8 unk1C[0x54 - 0x1C];
+};
+
+// Uses a technique: the basic actions (0xF5-0xFA) directly, any other one
+// through StateSCreatureUseTechnique. Self-targeted kinds aim at itself.
+void SCreature::UseTechniqueAs(int id, int kind, int a, int arg) {
+    u16 target = a;
+    if (kind == 2 || kind == 1) {
+        target = mId;
+    }
+    switch (id) {
+    case 0xF5:
+        Attack(target);
+        break;
+    case 0xF6:
+        EscapeFrom(mZone->Find(target));
+        break;
+    case 0xF7:
+        Guard();
+        break;
+    case 0xF8:
+        if (CanGuard()) {
+            if (mParams.mSlots[2] == 3) {
+                CanNotAct(1, target);
+            } else if (mParams.mSlots[2] == 4) {
+                CanNotAct(2, target);
+            } else {
+                CanNotAct(8, target);
+            }
+        } else if (V70() && (mType & 0x20)) {
+            if (mParams.mSlots[2] == 3) {
+                CanNotAct(1, target);
+            } else {
+                CanNotAct(8, target);
+            }
+        }
+        break;
+    case 0xF9:
+        FollowFar(mZone->Find(target));
+        break;
+    case 0xFA:
+        FollowNear(mZone->Find(target));
+        break;
+    default:
+        SetAction(new (this) StateSCreatureUseTechnique(this, id, kind, target, arg));
+        break;
+    }
+}
+
 void SCreature::CanNotAct(int reason, u16 target) {
     SetAction(new (this) StateSCreatureCanNotAction(this, reason, target));
 }
