@@ -8,6 +8,10 @@
 static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
 // The label windows' style.
 static const u32 sWindowStyle[2] = {0xEBEBEBE6, 0x10101010};
+// The name and comment windows' centres.
+static const f32 sBoxCenters[2][2] = {{320.0f, 80.0f}, {320.0f, 400.0f}};
+static const char sHelpText[] = "\xBB\x42 Button\xB0: Quit & Return";
+static const f32 sCamTarget[3] = {0.0f, 3.5f, -10.0f};
 
 #include "game/common.h"
 #include "game/Mode.h"
@@ -209,18 +213,25 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
-static inline u8 FadingIn(int s) {
-    return (u8)((u32)(s - 4) <= 1);
-}
-static inline u8 FadingIn6(int s) {
-    return FadingIn(s) || s == 6;
-}
-static inline u8 FadingIn7(int s) {
-    return FadingIn6(s) || s == 7;
-}
-static inline u8 Fading() {
+static inline bool Fading() {
     int s = lbl_804605AC;
-    return FadingIn7(s) || s == 8;
+    bool r8 = true;
+    bool r7 = true;
+    bool r6 = true;
+    bool r4 = true;
+    if (!(u8)((u32)(s - 4) <= 1)) {
+        r4 = false;
+    }
+    if (!r4 && s != 6) {
+        r6 = false;
+    }
+    if (!r6 && s != 7) {
+        r7 = false;
+    }
+    if (!r7 && s != 8) {
+        r8 = false;
+    }
+    return r8;
 }
 
 static inline const char* FigureName(u8 i) {
@@ -399,7 +410,7 @@ void CModeGameFigure::DrawLabels() {
     }
     fn_8002FF78();
     fn_8002F230();
-    Rect box(320.0f - 268.0f, 400.0f - 38.0f, 536.0f, 76.0f);
+    Rect box(sBoxCenters[1][0] - 268.0f, sBoxCenters[1][1] - 38.0f, 536.0f, 76.0f);
     fn_8000B180(0, sWindowStyle, 0, &box, 1.0f);
     const char* text = lbl_2_rodata_3AA64[0];
     if (mCursor != 0xFF && fn_80006D30(mCursor)) {
@@ -423,9 +434,8 @@ void CModeGameFigure::DrawLabels() {
 void CModeGameFigure::Step() {
     switch (mState) {
     case 0:
-        PackDiscLoader* loader = &mLoader;
-        if (!loader->IsDone()) {
-            loader->Update();
+        if (!mLoader.IsDone()) {
+            mLoader.Update();
         } else if (!Fading()) {
             Setup();
             mState = 1;
@@ -455,8 +465,6 @@ void CModeGameFigure::Step() {
         break;
     }
 }
-
-static const char sHelpText[] = "\xBB\x42 Button\xB0: Quit & Return";
 
 void CModeGameFigure::Setup() {
     mShelf = fn_80036FB8(0x9FC, 0, 0, 5);
@@ -569,8 +577,7 @@ void CModeGameFigure::Setup() {
     mMarkerAnim->mAnim->mLoop = true;
     UpdateMarker(0);
 
-    static const Pos3 sCamTarget = {0.0f, 3.5f, -10.0f};
-    mCamTarget = sCamTarget;
+    mCamTarget = *(const Pos3*)sCamTarget;
     mCamDistance = 180.0f;
     mCamFov = 10.0f;
     mCamPitch = -30.0f;
@@ -655,6 +662,7 @@ void CModeGameFigure::Setup() {
 }
 
 static const u8 sFrameClose[1] = {0x40};
+static const u8 sFrameHidden[1] = {0x20};
 
 void CModeGameFigure::Teardown() {
     if (mHelp) {
@@ -721,8 +729,6 @@ void CModeGameFigure::Teardown() {
     }
     fn_80036EAC(5);
 }
-
-static const u8 sFrameHidden[1] = {0x20};
 
 void CModeGameFigure::Input() {
     fn_80021EEC(0, &mPad);

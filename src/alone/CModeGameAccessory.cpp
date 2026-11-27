@@ -216,18 +216,25 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
-static inline u8 FadingIn(int s) {
-    return (u8)((u32)(s - 4) <= 1);
-}
-static inline u8 FadingIn6(int s) {
-    return FadingIn(s) || s == 6;
-}
-static inline u8 FadingIn7(int s) {
-    return FadingIn6(s) || s == 7;
-}
-static inline u8 Fading() {
+static inline bool Fading() {
     int s = lbl_804605AC;
-    return FadingIn7(s) || s == 8;
+    bool r8 = true;
+    bool r7 = true;
+    bool r6 = true;
+    bool r4 = true;
+    if (!(u8)((u32)(s - 4) <= 1)) {
+        r4 = false;
+    }
+    if (!r4 && s != 6) {
+        r6 = false;
+    }
+    if (!r6 && s != 7) {
+        r7 = false;
+    }
+    if (!r7 && s != 8) {
+        r8 = false;
+    }
+    return r8;
 }
 
 static inline int FigureKind(int i) {
@@ -244,6 +251,14 @@ static inline int& WornPart(u32 i) {
         }
     }
     return lbl_8017C838[i];
+}
+
+static inline void SetWornPart(int i, int item) {
+    if (i >= 4) {
+        while (true) {
+        }
+    }
+    lbl_8017C838[i] = item;
 }
 
 static const int sTextures[3] = {0x10, 0x12, 0x11};
@@ -493,9 +508,8 @@ static void LoadTexture(u32 i, void* data) {
 void CModeGameAccessory::Step() {
     switch (mState) {
     case 0:
-        PackDiscLoader* loader = &mLoader;
-        if (!loader->IsDone()) {
-            loader->Update();
+        if (!mLoader.IsDone()) {
+            mLoader.Update();
         } else if (!Fading()) {
             Setup();
             mState = 1;
@@ -750,8 +764,8 @@ void CModeGameAccessory::Leave() {
     fn_80029D18(0x10);
     mState = 3;
     fn_80030E50(0, 0, 30);
-    for (u32 i = 0; i < 4; i++) {
-        WornPart(i) = mWorn[i];
+    for (int i = 0; i < 4; i++) {
+        SetWornPart(i, mWorn[i]);
     }
 }
 
