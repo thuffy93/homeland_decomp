@@ -583,6 +583,12 @@ T mtStack<T>::Pop() {
     return mData[mTop--];
 }
 
+// A peer's address as the TCP stack reports it (20 bytes).
+struct mpsPeerAddress {
+    u32 mKind;
+    u32 mAddr[4]; // IPv4 or IPv6
+};
+
 // The server's listening socket, handing accepted connections to sessions
 // from its pool.
 class mpsListenModule : public mtObject_static {
@@ -590,7 +596,7 @@ public:
     mpsListenModule();
     virtual ~mpsListenModule();
     mpsCommunicationModule* Poll();
-    static void AcceptCallback(s16 socket, u32* peer, s16 port, void* ctx);
+    static void AcceptCallback(s16 socket, int unused, mpsPeerAddress* peer, s16 port, void* ctx);
     void Release(mpsCommunicationModule* session);
     void Stop();
     u8 Listen(const char* host, u16 port, u8 noDelay, u8 keepAlive);
@@ -603,7 +609,7 @@ public:
     /* 0x1C */ void* mDispatcher;
     /* 0x20 */ u8 mIdle;
     /* 0x22 */ s16 mAccepted; // (-4: none)
-    /* 0x24 */ u32 mPeer[5];
+    /* 0x24 */ mpsPeerAddress mPeer;
     /* 0x38 */ s16 mPeerPort;
     /* 0x3C */ u8 mListening;
     /* 0x40 */ s16 mError;

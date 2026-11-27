@@ -44,15 +44,11 @@ mpsCommunicationModule* mpsListenModule::Poll() {
     return session;
 }
 
-void mpsListenModule::AcceptCallback(s16 socket, u32* peer, s16 port, void* ctx) {
+void mpsListenModule::AcceptCallback(s16 socket, int unused, mpsPeerAddress* peer, s16 port, void* ctx) {
     mpsListenModule* l = (mpsListenModule*)ctx;
     if (l) {
         l->mAccepted = socket;
-        l->mPeer[0] = peer[0];
-        l->mPeer[1] = peer[1];
-        l->mPeer[2] = peer[2];
-        l->mPeer[3] = peer[3];
-        l->mPeer[4] = peer[4];
+        l->mPeer = *peer;
         l->mPeerPort = port;
         l->mIdle = 1;
     }
