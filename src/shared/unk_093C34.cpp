@@ -23,8 +23,11 @@ template <class T, int N>
 class TPoolList {
 public:
     struct Node {
-        Node() {}
-        ~Node() {}
+        Node() { mUsed = 0; }
+        ~Node() {
+            mUsed = 0;
+            mNext = 0;
+        }
         /* 0x0 */ Node* mNext;
         /* 0x4 */ s8 mUsed;
         /* 0x8 */ T mValue;

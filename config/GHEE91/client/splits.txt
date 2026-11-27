@@ -2234,13 +2234,13 @@ client/AppearanceCNpc.cpp:
 	.bss        start:0x0005E6E0 end:0x0005E758
 
 client/unk_093C34.cpp:
-	.text       start:0x00093C78 end:0x000940AC
+	.text       start:0x00093C78 end:0x00094164
 	.ctors      start:0x0000051C end:0x00000520
 	.rodata     start:0x0004F7C8 end:0x0004F7D0
 	.bss        start:0x0005E758 end:0x0005EC70
 
 client/Effect.cpp:
-	.text       start:0x000940AC end:0x00094480
+	.text       start:0x00094164 end:0x00094480
 	.ctors      start:0x00000520 end:0x00000524
 	.rodata     start:0x0004F7D0 end:0x0004F7D8
 	.data       start:0x0001E998 end:0x0001E9B8
