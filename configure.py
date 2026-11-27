@@ -1160,7 +1160,7 @@ config.libs += [
             Object(NonMatching, "start/ModeStartSelectPlayData.cpp"),
             Object(NonMatching, "start/ModeStartLoadPlayData.cpp"),
             Object(NonMatching, "start/ModeStartCreatePlayData.cpp"),
-            Object(NonMatching, "start/MenuSelectPlayData_Strategy.cpp"),
+            Object(Matching, "start/MenuSelectPlayData_Strategy.cpp"),
             Object(NonMatching, "start/FramePlayDataInfo_2.cpp"),
             Object(Matching, "start/StartTaskProcessManager.cpp"),
             Object(Matching, "start/StartTaskDrawManager.cpp"),
