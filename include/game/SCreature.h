@@ -1329,6 +1329,40 @@ public:
     /* 0x484 */ u32 mLockTime; // when it took its prisoner (GetModeFrameCount)
 };
 
+// A box (SAbioBox.cpp; type 0x8081): an abio players ask to open. Kind
+// (m493) 1 cannot be harmed, 2 opens for at most m490 players (each
+// once), 3 needs the asker's force at least m488, 4 runs away. When it
+// opens, the script answers through WorldStateQuery13C: an item, score, a
+// spawn, healing or a phenomenon for the opener, each told to the clients
+// and passed to the subclass (SAbioBoxStable, SAbioBoxUnstable).
+// Placeholder names.
+class SAbioBox : public SAbio {
+public:
+    SAbioBox(int a);
+    virtual ~SAbioBox() {}
+    virtual void V90(int noWarp);
+    virtual u8 CanEscape() { return 1; }
+    virtual void OnAsk(SCreature* asker);
+    virtual void OnOpen(SCreature* by) = 0;                         // slot 0x154
+    virtual void OnItem(SCreature* by, int item, int result) = 0;   // slot 0x158
+    virtual void OnSpawn(SCreature* by, SCreature* spawned) = 0;    // slot 0x15C
+    virtual void OnScore(SCreature* by, u16 score) = 0;             // slot 0x160
+    virtual void OnPhenomenon(SCreature* by, u8 code, u8 done) = 0; // slot 0x164
+    virtual int V168() = 0;                                         // slot 0x168
+
+    void Init();
+    void Setup(s8 kind, u16 count);
+    void Configure(s8 kind, u16 lo, u16 hi);
+    u8 TryOpen(SCreature* asker);
+    u8 HasOpened(SCreature* asker);
+
+    /* 0x488 */ u16 mOpeners[4]; // kind 2: who opened it (0xFFFF: free); kind 3: the force needed
+    /* 0x490 */ u8 mLeft;        // kind 2: openings left
+    /* 0x491 */ u8 unk491;
+    /* 0x492 */ u8 mState;       // 0: shut (sent with message 0x182)
+    /* 0x493 */ s8 mKind;
+};
+
 // A "thought being" (SThoughtBeing.cpp; type 0x8100): a creature that only
 // runs its script (its onTouch when a player touches it). Placeholder names.
 class SThoughtBeing : public SCreature {
