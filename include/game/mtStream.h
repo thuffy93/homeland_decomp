@@ -395,6 +395,11 @@ public:
         return msg;
     }
     void Release() { mIn.Release(); }
+    void Stop() {
+        mStatus = 0;
+        mState = &mpsCommunicationModule::Idle;
+        mSubState = &mpsCommunicationModule::Idle;
+    }
     NetMessage* BeginSend() { return mOut.Begin(mPort); }
     u8 Send() {
         if (mOut.Send()) {

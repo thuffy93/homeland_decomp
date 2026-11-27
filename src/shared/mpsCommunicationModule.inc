@@ -108,9 +108,7 @@ u8 mpsCommunicationModule::PollReceive() {
                 mError = 0;
                 return 1;
             }
-            mStatus = 0;
-            mState = &mpsCommunicationModule::Idle;
-            mSubState = &mpsCommunicationModule::Idle;
+            Stop();
             return 0;
         }
         if (mCallback) {
@@ -119,9 +117,7 @@ u8 mpsCommunicationModule::PollReceive() {
         return 1;
     }
     mError = result;
-    mStatus = 0;
-    mState = &mpsCommunicationModule::Idle;
-    mSubState = &mpsCommunicationModule::Idle;
+    Stop();
     return 0;
 }
 
@@ -147,9 +143,7 @@ void mpsCommunicationModule::PollSend() {
                 mOut.mSent -= mOut.mSize;
             }
         } else {
-            mStatus = 0;
-            mState = &mpsCommunicationModule::Idle;
-            mSubState = &mpsCommunicationModule::Idle;
+            Stop();
             return;
         }
     }
@@ -173,9 +167,7 @@ void mpsCommunicationModule::PollSend() {
         buffer.data = mOut.mData + mOut.mSent;
         mError = tcp_send(mSocket, mSendCallback, 1, &buffer);
         if (mError != -1) {
-            mStatus = 0;
-            mState = &mpsCommunicationModule::Idle;
-            mSubState = &mpsCommunicationModule::Idle;
+            Stop();
         }
     } else {
         mSending = 0;
@@ -212,9 +204,7 @@ void mpsCommunicationModule::Connecting() {
     s16 state;
     mError = fn_8009E628(mSocket, &state, 0, 0, 0);
     if (mError != 0) {
-        mStatus = 0;
-        mState = &mpsCommunicationModule::Idle;
-        mSubState = &mpsCommunicationModule::Idle;
+        Stop();
         return;
     }
     switch (state) {
@@ -245,9 +235,7 @@ void mpsCommunicationModule::Connecting() {
         break;
     default:
         mError = -0xB;
-        mStatus = 0;
-        mState = &mpsCommunicationModule::Idle;
-        mSubState = &mpsCommunicationModule::Idle;
+        Stop();
         break;
     }
 }
@@ -396,8 +384,7 @@ mpsCommunicationModule::~mpsCommunicationModule() {
 }
 
 
-mpsCommunicationModule::mpsCommunicationModule() {
-    mSocket = -1;
+mpsCommunicationModule::mpsCommunicationModule() : mSocket(-1) {
     mPort = 0;
     mStatus = 0;
     mError = 0;
