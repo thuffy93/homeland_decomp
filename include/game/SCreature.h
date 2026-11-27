@@ -1286,6 +1286,31 @@ public:
     virtual void Escape();
 };
 
+// A citizen (SCitizen.cpp; type 0x8040): a townsperson with a name. As a
+// capture target (the jailbreak event) it is kept facing its post and
+// turns every so often. The host code also sees it as WorldNames13F.
+// Placeholder names.
+class SCitizen : public SCreature {
+public:
+    SCitizen(int name);
+    virtual ~SCitizen();
+    virtual const char* GetName() { return mName; }
+    virtual u8 V80() { return 1; }
+    virtual void V90(int noWarp);
+    virtual void V94();
+    virtual u8 VAC(int* reason);
+    virtual void Escape();
+    void UpdateCapture(); // fn_4_377A0
+
+    /* 0x47C */ u8 unk47C[4];
+    /* 0x480 */ int mCapture; // the capture target, -1 for none
+    /* 0x484 */ s16 mCaptureTime;
+    /* 0x488 */ Vec2 m488[3];
+    /* 0x4A0 */ u8 m4A0;
+    /* 0x4A1 */ u8 m4A1;
+    /* 0x4A4 */ char mName[0x15];
+};
+
 // A monster (SMonster.cpp; type & 0x20). Placeholder names.
 class SMonster : public SCreature {
 public:
