@@ -934,6 +934,10 @@ cflags_hvqm4 = [
     "-sdata2 0",
 ]
 
+# The player (HVQM4PlayerEx and its buffers, DVD reader and allocator) has
+# its functions in reverse source order: deferred inlining.
+cflags_hvqm4player = ["-inline auto,deferred"]
+
 config.libs += [
     {
         "lib": "hvqm4",
@@ -946,6 +950,11 @@ config.libs += [
             Object(Matching, "hvqm4/HVQM4Pcm16.c"),
             Object(NonMatching, "hvqm4/HVQM4Adp8x.c"),
             Object(Matching, "hvqm4/HVQM4DecSnd.c"),
+            Object(NonMatching, "hvqm4/HVQM4PlayerEx.c", extra_cflags=cflags_hvqm4player),
+            Object(Matching, "hvqm4/HVQM4Bufa.c", extra_cflags=cflags_hvqm4player),
+            Object(Matching, "hvqm4/HVQM4Bufv.c", extra_cflags=cflags_hvqm4player),
+            Object(NonMatching, "hvqm4/HVQM4Dvd.c", extra_cflags=cflags_hvqm4player),
+            Object(Matching, "hvqm4/HVQM4Mem.c"),
         ],
     },
 ]
@@ -1167,8 +1176,7 @@ config.libs += [
             Object(NonMatching, "start/unk_006200.cpp"),
             Object(Matching, "start/unk_0062EC.cpp", extra_cflags=["-i include/libc"]),
             Object(Matching, "start/MModeMovie.cpp"),
-            # 0x7DC4-0xDE88 is the HVQM4 decoder: see the hvqm4 lib.
-            Object(NonMatching, "start/unk_00DE88.cpp"),
+            # 0x7DC4-0x10C54 is the HVQM4 decoder and player: see the hvqm4 lib.
         ],
     ),
     Rel(

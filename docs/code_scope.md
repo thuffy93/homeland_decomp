@@ -63,7 +63,9 @@ A scan on 2026-11-17 compared these ranges against 18 reference symbol maps. It 
     - `HVQM4Pcm16.c` and `HVQM4DecSnd.c` are **Matching** (2/2 and 3/3).
     - `HVQM4DecSnd` allocates a 0x24-byte context through `HVQM4Alloc`/`HVQM4Free` (0x10BFC/0x10C28, hooks at the end of the player code; the names are guesses) and keeps a copy of the format byte at +0x20.
     - `HVQM4Adpcm.c` (0/2) and `HVQM4Adp8x.c` (0/1) are mk-da's source, NonMatching on register allocation.
-  - **Player** (`start/unk_00DE88.cpp`, 0xDE88–0x10C54, ~11 KB): still asm. mk-da also has `HVQM4PlayerEx.c`, so it could be a starting point.
+  - **Player** (0xDE88–0x10C54, ~11 KB), five TUs built with `-inline auto,deferred` (their functions come out in reverse source order; mk-da's player is an older version):
+    - `HVQM4PlayerEx.c` (0xDE88–0xF73C), the player thread and its API. `HVQM4Dvd.c` (0xFE54–0x10BAC), the streaming DVD reader (in place of mk-da's SeqFile).
+    - `HVQM4Bufa.c` and `HVQM4Bufv.c` (mk-da's, plus a queued-node count) and `HVQM4Mem.c` (the `HVQM4Alloc`/`HVQM4Free` hooks, default OS heap 3, not deferred) are **Matching**.
 - **Minor:** `Font.cpp` (`unk_8002D31C`) contains a near-copy of DEMOPuts `LoadSheet` (0x8002D390).
 - **Nothing else.** The TFH* model/f-curve system and TCellArray are Chunsoft's own code. The alone, client and server RELs contain no library code.
 
