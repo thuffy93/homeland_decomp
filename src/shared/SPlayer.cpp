@@ -21,7 +21,15 @@
 #define PLAYER_GRANTS 0x13
 #endif
 
+#ifdef MODULE_SERVER
+#define SameTeam fn_4_E3A70
+#else
+#define SameTeam fn_2_1D6DC
+#endif
+
 extern "C" {
+u8 SameTeam(SCreature* a, SCreature* b);
+void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void* memcpy(void* dst, const void* src, u32 n);
 void fn_8001B72C(char* dst, const char* src, int size); // a bounded copy (main.dol)
 void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*));
@@ -165,7 +173,7 @@ SPlayer::SPlayer(int type, int a, const char* name) : SCreature(type, a) {
     mFollowers.mCount = 0;
     mFollowers2.mHead = 0;
     mFollowers2.mCount = 0;
-    m598 = 0;
+    mBinders.mCount = 0;
     m5B4[0] = 0;
     *(u16*)&m5B4[2] = 0;
     m4C8 = new SBackpack(this);
@@ -825,4 +833,324 @@ void SPlayer::V154(u8* out) {
 }
 
 void SPlayer::V158(const u8* look) {
+}
+
+void* SPlayer::V10C() {
+    if (mFlags48 == 0 && mHp > 0 && !V74() && m3C == 0 && mNoWarp <= 0 && ActionId(this) != 2 && ActionId(this) != 9) {
+        return (void*)(V114() != 8);
+    }
+    return 0;
+}
+
+extern "C" u8 fn_2_B5118(SCreature* player, SCreature* monster);
+
+// Whether it can bind the monster.
+int SPlayer::V110(SCreature* other) {
+    if (!(other->mType & 0x20)) {
+        HANG();
+    }
+    if (!V10C() || !other->V10C()) {
+        return 0;
+    }
+    if (fn_2_B5118(this, other)) {
+        return 0;
+    }
+    return !SameTeam(this, other);
+}
+
+// The monsters binding it from near.
+u8 SPlayer::V114() {
+    u8 count = 0;
+    for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
+        BindEntry entry = *it;
+        if (entry.mKind == 1) {
+            count++;
+        }
+    }
+    return count;
+}
+
+static u8 HasBinderKind(SPlayer* player, int mask);
+
+u8 SPlayer::CanGuard() {
+    return HasBinderKind(this, 1);
+}
+
+static u8 HasBinderKind(SPlayer* player, int mask) {
+    for (BindCursor it(&player->mBinders); !it.IsEnd(); ++it) {
+        BindEntry entry = *it;
+        if (mask & entry.mKind) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// The monsters binding it by any of the kinds in flags.
+SCreatureList SPlayer::GetWatchers(int flags) {
+    SCreatureList list;
+    list.mCount = 0;
+    for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
+        BindEntry entry = *it;
+        if (!mZone->Find(entry.mId)) {
+            HANG();
+        }
+        BindEntry e = *it;
+        if (flags & e.mKind) {
+            BindEntry binder = *it;
+            list.mItems[list.mCount++] = mZone->Find(binder.mId);
+            if (list.mCount > SCreatureList::MAX) {
+                HANG();
+            }
+        }
+    }
+    return list;
+}
+
+extern "C" u8 fn_2_B5118(SCreature* player, SCreature* monster) {
+    BindEntry key = {0, 1};
+    key.mId = monster->mId;
+    return FindBinder(((SPlayer*)player)->mBinders, key) >= 0;
+}
+
+u8 SameSide(CCreature* a, CCreature* b);
+extern "C" {
+void fn_2_B7A34(SPlayer* p, SCreature* monster, int cause); // stops pre-binding it
+void fn_2_B7CA0(SPlayer* p);
+void fn_2_A01CC(int a);
+void fn_2_B7F08(SPlayer* p, int cause);
+u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify);
+}
+void GiftPrepare(SCreature* owner);
+
+void SPlayer::Bind(SCreature* monster) {
+    if (!monster) {
+        HANG();
+    }
+    if (!SameSide(Base(), monster->Base())) {
+        HANG();
+    }
+    if (!V110(monster)) {
+        HANG();
+    }
+    if (fn_2_B5118(this, monster)) {
+        return;
+    }
+    if (V130(monster)) {
+        fn_2_B7A34(this, monster, 4);
+    }
+    if (mBinders.mCount == 8) {
+        if (V114() >= 8) {
+            HANG();
+        }
+        fn_2_B7CA0(this);
+    }
+    BindEntry key = {0, 1};
+    key.mId = monster->mId;
+    if (AddBinder(mBinders, key)) {
+        ((SMonster*)monster)->TakeTurn(this);
+        OnBound(monster);
+    }
+}
+
+// A monster binds it: its battle starts (0x260), waiting for its turn
+// when the turn wait is over.
+void SPlayer::OnBound(SCreature* monster) {
+    if (!monster) {
+        HANG();
+    }
+    if (GetStatus()->mState == 0x10) {
+        GiftPrepare(this);
+    }
+    SlotA first;
+    first.Set(this);
+    CreatureRef it = *(CreatureRef*)&first;
+    while (it.mCreature) {
+        ((SlotA*)&it)->Get()->mActionPending = 0;
+        it.Refresh();
+    }
+    if ((u8)V114() == 1) {
+        SetSlot(6, 0);
+        if (m165) {
+            EndActing(true);
+        }
+        if (!lbl_804D6DA4 && mType == 0x8011 && monster->unk2 == 0x68) {
+            fn_2_A01CC(0);
+        }
+        PlayerStop(this, 0);
+        if (ActionId(this) == 3) {
+            SetAction(new (this) StateSCreatureNormal);
+        }
+        s8 waiting = 0;
+        if (IsTurnWaitDone()) {
+            ActionStateSCreature* state = mActionStates.Cur();
+            if (!(state ? state->V18() : 0) && ActionId(this) != 0xB) {
+                SetAction(new (this) StateSPlayerWaitTurn);
+                waiting = 1;
+            }
+        }
+        HostSendEscaped(this);
+        u16 id = mId;
+        if (BeginHostMsg(0x260)) {
+            HostWriteS16(id);
+            HostWriteS8(waiting);
+            EndHostMsg();
+        }
+        if (!V4C()->IsActionBlocked()) {
+            ActionStateSCreature* state = mActionStates.Cur();
+            if (!(state ? state->V18() : 0)) {
+                m59E = monster->mId;
+                if (monster) {
+                    bool moved = 0;
+                    if (mPos.x != monster->mPos.x || mPos.y != monster->mPos.y) {
+                        moved = 1;
+                    }
+                    if (moved) {
+                        f32 angle;
+                        fn_800087E0(&angle, &mPos, &monster->mPos);
+                        if (!(mFlags23 & 0x10)) {
+                            mFacing = angle;
+                        }
+                    }
+                }
+                m5A0 = 1;
+                return;
+            }
+        }
+        m5A0 = 0;
+    }
+}
+
+// A monster stops binding it (0x208).
+extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
+    if (!monster) {
+        HANG();
+    }
+    BindEntry key = {0, 1};
+    key.mId = monster->mId;
+    BindIter it = FindIter(&p->mBinders, key);
+    if (it.IsEnd()) {
+        return 0;
+    }
+    if (it.mIndex >= it.mList->mCount) {
+        HANG();
+    }
+    p->mBinders.Erase(it.mIndex);
+    p->Unbound(monster, cause);
+    monster->Leave(p, cause);
+    p->mZone->PlayerAverage();
+    if (notify) {
+        p->mZone->Touch();
+        u16 who = monster->mId;
+        u16 id = p->mId;
+        if (BeginHostMsg(0x208)) {
+            HostWriteS16(id);
+            HostWriteS16(who);
+            EndHostMsg();
+        }
+    }
+    p->mZone->PlayerAverage();
+    return 1;
+}
+
+void SPlayer::Unbound(SCreature* monster, int cause) {
+    if (!monster) {
+        HANG();
+    }
+    if (!CanGuard()) {
+        EndBattle(cause);
+    }
+}
+
+void SPlayer::OnEscaped() {
+    V11C(0);
+    fn_2_B7F08(this, 6);
+}
+
+SMonster* CreatureCallC7BAC(CCreature* c);
+
+// Every monster binding it lets go (0x209).
+void SPlayer::V11C(int cause) {
+    BindList* list = &mBinders;
+    u8 bound = V114() != 0;
+    for (int i = 0; i < list->mCount;) {
+        BindEntry entry = (*list)[i];
+        if (entry.mKind == 1) {
+            BindEntry binder = (*list)[i];
+            mBinders.Erase(i);
+            list = &mBinders;
+            SCreature* c = mZone->Find(binder.mId);
+            if (!c) {
+                HANG();
+            }
+            CreatureCallC7BAC(c->Base())->Leave(this, cause);
+        } else {
+            if (i >= list->mCount) {
+                HANG();
+            }
+            i++;
+        }
+    }
+    if (bound) {
+        EndBattle(cause);
+        mZone->Touch();
+        u16 id = mId;
+        if (BeginHostMsg(0x209)) {
+            HostWriteS16(id);
+            EndHostMsg();
+        }
+    }
+}
+
+// Its battle is over.
+void SPlayer::EndBattle(int cause) {
+    ClearSlot(6);
+    if (unk4A) {
+        StopGuard(0);
+    }
+    if (mState40) {
+        StopState40(0);
+    }
+    if (mWaitingTurn) {
+        mWaitingTurn = 0;
+    }
+    if (m5AD) {
+        m5AD = 0;
+    }
+    if (ActionId(this) == 0xB) {
+        HostSendEscaped(this);
+        u16 id = mId;
+        if (BeginHostMsg(0x268)) {
+            HostWriteS16(id);
+            EndHostMsg();
+        }
+        Escape();
+    }
+    if (!m4EC && !HasQueuedAction()) {
+        Behave();
+    }
+    if (ActionId(this) == 1) {
+        SAccountPlayer* account = mType == 0x8011 ? (SAccountPlayer*)this : 0;
+        if (account) {
+            account->ShowGift();
+        }
+    }
+}
+
+SCreature* SPlayer::V120() {
+    SCreature* c = mZone->Find(m59E);
+    if (c && c->mHp > 0 && fn_2_B5118(this, c)) {
+        return c;
+    }
+    return 0;
+}
+
+u8 SPlayer::GetLookKind() {
+    return m48D;
+}
+
+extern "C" void fn_2_B5D0C(SPlayer* p, u8 kind) {
+    if (kind <= 2) {
+        p->m48D = kind;
+    }
 }

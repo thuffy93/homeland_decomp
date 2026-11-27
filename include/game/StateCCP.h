@@ -87,49 +87,7 @@ struct PlayerData {
 };
 
 // The local player (CControllablePlayer.cpp). Only the fields used so far.
-// One creature binding a player: its object ID and how it binds (1 near,
-// 2 remote). Placeholder names.
-struct BindEntry {
-    bool operator==(const BindEntry& other) const { return mId == other.mId && mKind == other.mKind; }
-
-    /* 0x0 */ u16 mId;
-    /* 0x4 */ int mKind;
-};
-
-struct BindList {
-    /* 0x00 */ BindEntry mItems[8];
-    /* 0x40 */ int mCount;
-
-    // Removes an entry if present.
-    void Remove(BindEntry key) {
-        int count = mCount;
-        int i;
-        for (i = 0; i < count; i++) {
-            if (mItems[i] == key) {
-                break;
-            }
-        }
-        if (i < count) {
-            Erase(i);
-        }
-    }
-    // Removes the entry at i.
-    void Erase(int i) {
-        mCount--;
-        for (; i < mCount; i++) {
-            mItems[i].mId = mItems[i + 1].mId;
-            mItems[i].mKind = mItems[i + 1].mKind;
-        }
-    }
-
-    const BindEntry& operator[](int i) const {
-        if (i < 0 || i >= mCount) {
-            while (true) {
-            }
-        }
-        return mItems[i];
-    }
-};
+#include "game/BindList.h"
 
 // A state handler whose state buffers live elsewhere; its data comes first,
 // the vtable at +0x10. Placeholder field names.

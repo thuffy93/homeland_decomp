@@ -3,6 +3,7 @@
 
 #include "game/CCreature.h"
 #include "game/TState.h"
+#include "game/BindList.h"
 #include "game/TState2.h"
 #include "game/Angle.h"
 #include "game/FrameTimer.h"
@@ -1587,6 +1588,13 @@ public:
     virtual void VF8();
     virtual void Escape();
     virtual void* V10C();
+    virtual int V110(SCreature* other);
+    virtual u8 V114();
+    virtual u8 CanGuard();
+    virtual void OnEscaped();
+    virtual void V11C(int cause);
+    virtual SCreature* V120();
+    virtual SCreatureList GetWatchers(int flags);
     // Its own virtuals (slots 0x154-0x178; SCreature's end at 0x150).
     virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
     virtual void V158(const u8* look); // slot 0x158 (empty in SPlayer)
@@ -1612,6 +1620,11 @@ public:
     void ResetFollowers();
     void TouchFollowers();
     int SumEquipped(int (*stat)(int id));
+    void Bind(SCreature* monster);          // a monster starts binding it
+    void OnBound(SCreature* monster);
+    void Unbound(SCreature* monster, int cause);
+    void EndBattle(int cause);
+    u8 GetLookKind();
 
     /* 0x47C */ u8 unk47C[0x480 - 0x47C];
     /* 0x480 */ char mName[0xD]; // GetName (placeholder)
@@ -1642,17 +1655,18 @@ public:
     /* 0x51C */ SCreatureRing4 mFollowers2;
     /* 0x534 */ SCreature* m534[8]; // the followers walking after it (CollectFollowers)
     /* 0x554 */ int m554;
-    /* 0x558 */ u8 unk558[0x598 - 0x558];
-    /* 0x598 */ int m598;
+    /* 0x558 */ BindList mBinders; // the monsters it binds (kind 1) or pre-binds (4), as CPlayer's
     /* 0x59C */ s16 m59C;
     /* 0x59E */ u16 m59E;
-    /* 0x5A0 */ u8 unk5A0[2];
+    /* 0x5A0 */ u8 m5A0;
+    /* 0x5A1 */ u8 unk5A1;
     /* 0x5A2 */ s16 mIdleTime; // placeholder
     /* 0x5A4 */ s16 m5A4;
     /* 0x5A6 */ u8 unk5A6[2];
     /* 0x5A8 */ int m5A8;
     /* 0x5AC */ u8 mTurnFlag; // placeholder
-    /* 0x5AD */ u8 unk5AD[3];
+    /* 0x5AD */ s8 m5AD;
+    /* 0x5AE */ u8 unk5AE[2];
     /* 0x5B0 */ int m5B0;
     /* 0x5B4 */ u8 m5B4[4]; // (HostBD28; returned by a virtual; placeholder)
 };

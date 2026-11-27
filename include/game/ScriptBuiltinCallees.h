@@ -3673,8 +3673,8 @@ int AmountOf__9SCreatureFP10PhenomenonP9SCreaturei(void*, void*, void*, bool);
 #define SBC_B23F0 AmountOf__9SCreatureFP10PhenomenonP9SCreaturei
 int Unequip__14SAccountPlayerFP5SItemi(void*, void*, int);
 #define SBC_B4A0C Unequip__14SAccountPlayerFP5SItemi
-int fn_2_B5D04(int);
-#define SBC_B5D04 fn_2_B5D04
+int GetLookKind__7SPlayerFv(int);
+#define SBC_B5D04 GetLookKind__7SPlayerFv
 int fn_2_B5D0C(int, int);
 #define SBC_B5D0C fn_2_B5D0C
 int fn_2_B96B0(int, int);
