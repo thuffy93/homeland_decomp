@@ -1123,15 +1123,11 @@ public:
         }
         return on;
     }
-    u8 NotFlag22(u8 f) const { return !Flag22(f); }
-    u8 NotFlag21(u8 f) const { return !Flag21(f); }
-    virtual u8 V5C() {
-        return !Flag22(4) && !Flag21(0x20) && !Flag21(0x40);
-    }
-    virtual u8 V60() {
-        return unk4B[0] == 0 && (mHp != 0 || Flag22(2) || V74() || V78()) && NotFlag22(4) && NotFlag21(0x20) &&
-               NotFlag21(0x40);
-    }
+    bool NotFlag22(u8 f) const { return !Flag22(f); }
+    bool NotFlag21(u8 f) const { return !Flag21(f); }
+    bool HpIsZero() const { return mHp == 0; }
+    virtual bool V5C(); // inline, below the class
+    virtual bool V60();
     virtual u8 V64(SCreature* target); // slot 0x64 (placeholder)
     virtual u8 V68(int a); // slot 0x68 (placeholder)
     virtual u8 CanGuard() { return 0; } // slot 0x6C (inline; placeholder)
@@ -1265,6 +1261,19 @@ public:
     /* 0x476 */ s16 m476; // frames until onHelped (placeholder)
     /* 0x478 */ int m478;
 };
+
+// Slots 0x5C/0x60, built at optimization level 0 as CCreature's are
+// (src/shared/CreatureFlags.inc).
+#pragma push
+#pragma optimization_level 0
+inline bool SCreature::V5C() {
+    return NotFlag22(4) && NotFlag21(0x20) && NotFlag21(0x40);
+}
+inline bool SCreature::V60() {
+    return !(s8)unk4B[0] && ((!HpIsZero() || Flag22(2)) || (V74() || V78())) && NotFlag22(4) && NotFlag21(0x20) &&
+           NotFlag21(0x40);
+}
+#pragma pop
 
 inline void SCreature::ChangeMove(MoveAlgorithm* m) {
     if (m && mMove == m) {
@@ -1415,7 +1424,7 @@ class SThoughtBeing : public SCreature {
 public:
     SThoughtBeing(int a);
     virtual ~SThoughtBeing();
-    virtual u8 V60() { return 0; }
+    virtual bool V60() { return 0; }
     virtual void V90(int noWarp);
     virtual void V94();
     virtual void Escape();

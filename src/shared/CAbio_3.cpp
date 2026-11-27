@@ -451,33 +451,18 @@ CreatureWeapon* CCreature::GetWeapon() {
     return 0;
 }
 
-static inline bool FlagSet(s8 flags, int mask) {
-    bool set;
-    if (flags & mask) {
-        set = 1;
-    } else {
-        set = 0;
-    }
-    return set;
+#include "shared/CreatureFlags.inc"
+
+#pragma push
+#pragma optimization_level 0
+bool CCreature::V5C() {
+    CREATURE_V5C_BODY
 }
 
-// Shown and free: not held in place, hidden or vanishing.
-static inline bool IsFree(CCreature* c) {
-    return !FlagSet(c->mFlags22, 4) && !FlagSet(c->mFlags21, 0x20) && !FlagSet(c->mFlags21, 0x40);
+bool CCreature::V60() {
+    CREATURE_V60_BODY
 }
-
-u8 CCreature::V5C() {
-    return IsFree(this);
-}
-
-// Can be targeted: present, alive (or a corpse that can be, or bound), and free.
-int CCreature::V60() {
-    bool present = !m4B;
-    if (present) {
-        present = !(mHp == 0) || FlagSet(mFlags22, 2) || V74() || V78();
-    }
-    return present && IsFree(this);
-}
+#pragma pop
 
 u8 CCreature::V6C() {
     return 0;

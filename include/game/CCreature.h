@@ -670,8 +670,8 @@ public:
     virtual struct CreatureStatus* GetStatus(); // slot 0x50 (placeholder)
     virtual u8 V54(class Camera* camera, f32 step, f32* facing, f32* turn, f32* distance, int a, int b); // a free path (placeholder)
     virtual u8 V58(class Camera* camera, const Vec2* to); // whether it can stand at to (placeholder)
-    virtual u8 V5C();
-    virtual int V60();
+    virtual bool V5C();
+    virtual bool V60();
     virtual u8 IsAlly(CCreature* other) { return 0; } // slot 0x64 (placeholder); inline: a weak copy lands in the first file that calls it
     virtual u8 V68(int condition); // whether it has the condition (placeholder)
     virtual u8 V6C();
