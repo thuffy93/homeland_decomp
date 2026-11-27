@@ -23,7 +23,7 @@ struct ScriptValue {
 };
 int ScriptRawOf(void* p);
 
-static u8 sBoxStates[250];
+u8 gBoxStates[250]; // (CreatureFactory.inc reads it)
 
 SAbioBoxStable::SAbioBoxStable(int a, u8 box, s8 kind, u16 count) : SAbioBox(a) {
     if (box >= 250) {
@@ -31,7 +31,7 @@ SAbioBoxStable::SAbioBoxStable(int a, u8 box, s8 kind, u16 count) : SAbioBox(a) 
     }
     Setup(kind, count);
     mBox = box;
-    switch (sBoxStates[box]) {
+    switch (gBoxStates[box]) {
     case 0:
         mState = 1;
         m44 = 0xFF;
@@ -48,7 +48,7 @@ SAbioBoxStable::SAbioBoxStable(int a, u8 box, s8 kind, u16 count) : SAbioBox(a) 
 // A new game: every box shut.
 extern "C" void fn_4_17A7C() {
     for (int i = 0; i < 250; i++) {
-        sBoxStates[i] = 0;
+        gBoxStates[i] = 0;
     }
 }
 
@@ -61,7 +61,7 @@ void SAbioBoxStable::V98() {
     if (mBox >= 250) {
         HANG();
     }
-    sBoxStates[mBox] = 2;
+    gBoxStates[mBox] = 2;
     EndHpZero();
     V148();
 }
@@ -99,18 +99,18 @@ void SAbioBoxStable::Close() {
     if (mBox >= 250) {
         HANG();
     }
-    sBoxStates[mBox] = 1;
+    gBoxStates[mBox] = 1;
     mState = 0;
     m44 = 2;
 }
 
 // The table, loaded and saved with the game.
 extern "C" void fn_4_17C9C(mpsStream* s) {
-    fn_800187B8(s, sBoxStates, 250);
+    fn_800187B8(s, gBoxStates, 250);
 }
 
 extern "C" void fn_4_17CC8(mpsStream* s) {
-    s->WriteData(sBoxStates, 250);
+    s->WriteData(gBoxStates, 250);
 }
 
 // The box behind a world object.

@@ -36,7 +36,6 @@
 #define Msg165 fn_4_14F08
 #define FindSummonSpot fn_4_366B4
 #define SubPlayerJoined fn_4_35F14
-#define gBoxStates lbl_4_bss_4F66C
 #else
 #define PLAYER_MAX 0x12
 #define CREATURE_MAX 0x6C
@@ -66,7 +65,6 @@
 #define Msg165 fn_2_C9F5C
 #define FindSummonSpot fn_2_C41F8
 #define SubPlayerJoined fn_2_C3B68
-#define gBoxStates lbl_2_bss_4C074
 #endif
 // The fellow with a given ID (it really takes the ID; its callers' symbol
 // has no parameters).
