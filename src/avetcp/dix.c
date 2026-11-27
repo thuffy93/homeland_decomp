@@ -258,101 +258,89 @@ loop_29:
     }
 }
 
+/* Sends a packet on a DIX (Ethernet II) protocol entry: builds the header
+   for a unicast (0), broadcast (1) or multicast (2) destination. */
 s32 fn_80083C08(s16 arg0, s16 arg1, u8 *arg2, s32 arg3) {
-    u16 sp20;
-    s8 sp1A;
-    u8 sp19;
-    u8 sp18;
-    u8 sp17;
-    u8 sp16;
-    s8 sp15;
-    s8 sp14;
-    s32 (*temp_r12)(s16, s8 *, s16);
-    s16 temp_r27;
-    s16 var_r3;
-    s16 var_r3_2;
-    u16 temp_r0;
-    u8 *temp_r29;
-    u8 *var_r30;
+    u8 *st;
+    u8 *ent;
+    u8 *dev;
+    s16 n;
+    s16 id;
+    s16 len;
+    s32 total;
+    s32 (*send)(s16, u8 *, s16);
+    u8 hdr[0xE];
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A2220, s16 *, 4))) {
+    st = lbl_804A2220;
+    if (arg0 < 0 || arg0 >= *(s16 *)(st + 4)) {
         return -0x111;
     }
-    temp_r29 = (u8 *) (FIELD(lbl_804A2220, s32 *, 0x10) + (arg0 * 0x10));
-    if ((s16) FIELD(temp_r29, s16 *, 0) == 0) {
+    ent = *(u8 **)(st + 0x10) + arg0 * 0x10;
+    if (*(s16 *)ent == 0) {
         return -2;
     }
-    var_r30 = FIELD(lbl_804A2220, u8 **, 0xC);
-    var_r3 = FIELD(lbl_804A2220, s16 *, 2);
-loop_10:
-    if (var_r3 <= 0) {
-        var_r30 = NULL;
-    } else if (((s16) FIELD(var_r30, s16 *, 0) != 0) && ((s16) FIELD(var_r30, s16 *, 2) == (s16) FIELD(temp_r29, s16 *, 2))) {
-
-    } else {
-        var_r3 -= 1;
-        var_r30 += 0x10;
-        goto loop_10;
+    id = *(s16 *)(ent + 2);
+    for (dev = *(u8 **)(st + 0xC), n = *(s16 *)(st + 2); n > 0; n--, dev += 0x10) {
+        if (*(s16 *)dev == 0 || *(s16 *)(dev + 2) != id) {
+            continue;
+        }
+        goto found;
     }
-    if (var_r30 == NULL) {
+    dev = 0;
+found:
+    if (dev == 0) {
         return -2;
     }
-    switch (arg1) {                                 /* switch 1; irregular */
-    case 0:                                         /* switch 1 */
-        fn_80074960(&sp14, arg2, 6);
-block_28:
-        var_r3_2 = fn_8008489C(arg3);
-        if (var_r3_2 > 0x5DC) {
-            return -2;
-        }
-        if ((s32) (var_r3_2 + 0xE) < 0x3C) {
-            var_r3_2 = 0x2E;
-        }
-        temp_r27 = var_r3_2 + 0xE;
-        FIELD(var_r30, s8 **, 0xC) = fn_800A19BC(temp_r27);
-        if ((s8 *) FIELD(var_r30, s8 **, 0xC) == NULL) {
-            return 0;
-        }
-        fn_80074960(&sp1A, var_r30 + 6, 6);
-        sp20 = FIELD(temp_r29, u16 *, 6);
-        fn_80074960(FIELD(var_r30, s8 **, 0xC), &sp14, 0xE);
-        fn_800848F0(FIELD(var_r30, s8 **, 0xC) + 0xE, arg3);
-        temp_r12 = FIELD((FIELD(lbl_804A2220, s32 *, 8) + (FIELD(temp_r29, s16 *, 4) * 0x1C)), s32 (**)(s16, s8 *, s16), 0x18);
-        if (temp_r12 != NULL) {
-            temp_r12(FIELD(var_r30, s16 *, 4), FIELD(var_r30, s8 **, 0xC), temp_r27);
-            return 0;
-        }
-        fn_800A1790(FIELD(var_r30, s8 **, 0xC));
-        return -0x111;
-    case 1:                                         /* switch 1 */
-        fn_80074940(&sp14, 0xFF, 6);
-        goto block_28;
-    case 2:                                         /* switch 1 */
-        temp_r0 = FIELD(temp_r29, u16 *, 6);
-        switch (temp_r0) {                          /* switch 2; irregular */
-        case 2048:                                  /* switch 2 */
-            sp14 = 1;
-            sp15 = 0;
-            sp16 = 5;
-            sp17 = FIELD(arg2, u8 *, 1) & 0x7F;
-            sp18 = FIELD(arg2, u8 *, 2);
-            sp19 = FIELD(arg2, u8 *, 3);
-            goto block_28;
-        case -31011:                                /* switch 2 */
-            sp14 = 0x33;
-            sp15 = 0x33;
-            sp16 = FIELD(arg2, u8 *, 0xC);
-            sp17 = FIELD(arg2, u8 *, 0xD);
-            sp18 = FIELD(arg2, u8 *, 0xE);
-            sp19 = FIELD(arg2, u8 *, 0xF);
-            goto block_28;
-        default:                                    /* switch 2 */
+    switch (arg1) {
+    case 0:
+        fn_80074960(hdr, arg2, 6);
+        break;
+    case 1:
+        fn_80074940(hdr, 0xFF, 6);
+        break;
+    case 2:
+        if (*(u16 *)(ent + 6) == 0x800) {
+            hdr[0] = 1;
+            hdr[1] = 0;
+            hdr[2] = 5;
+            hdr[3] = arg2[1] & 0x7F;
+            hdr[4] = arg2[2];
+            hdr[5] = arg2[3];
+        } else if (*(u16 *)(ent + 6) == 0x86DD) {
+            hdr[0] = hdr[1] = 0x33;
+            hdr[2] = arg2[0xC];
+            hdr[3] = arg2[0xD];
+            hdr[4] = arg2[0xE];
+            hdr[5] = arg2[0xF];
+        } else {
             return -2;
         }
         break;
-    default:                                        /* switch 1 */
+    default:
         return -2;
     }
+    len = fn_8008489C(arg3);
+    if (len > 0x5DC) {
+        return -2;
+    }
+    if (len + 0xE < 0x3C) {
+        len = 0x2E;
+    }
+    total = len + 0xE;
+    *(u8 **)(dev + 0xC) = (u8 *)fn_800A19BC(total);
+    if (*(u8 **)(dev + 0xC) == 0) {
+        return 0;
+    }
+    fn_80074960(hdr + 6, dev + 6, 6);
+    *(u16 *)(hdr + 0xC) = *(u16 *)(ent + 6);
+    fn_80074960(*(u8 **)(dev + 0xC), hdr, 0xE);
+    fn_800848F0(*(u8 **)(dev + 0xC) + 0xE, arg3);
+    if ((send = *(s32 (**)(s16, u8 *, s16))(*(u8 **)(st + 8) + *(s16 *)(ent + 4) * 0x1C + 0x18)) != 0) {
+        send(*(s16 *)(dev + 4), *(u8 **)(dev + 0xC), total);
+        return 0;
+    }
+    fn_800A1790(*(u8 **)(dev + 0xC));
+    return -0x111;
 }
 
 s32 fn_80083E78(s16 arg0) {

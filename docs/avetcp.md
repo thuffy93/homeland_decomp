@@ -318,3 +318,18 @@ Result: 53 functions up, none down (all units); no unit Matching yet. Finding: t
 - **What's left is hand work:** rewrite the m2c-shaped functions with few temporaries, biggest first (fn_80096910 TCP input 6 KB 51%, fn_8007BDA8 LCP options 0%, fn_8008B4A8 44%, fn_8007CA9C 64%, then the 60–80% functions).
 
 Tools added: overlay.py (FIELD accesses grouped by base, `--align`), fieldform.py (per-function FIELD/FIELD_B), fnover.py (per-function overlays), globover.py + structgen.py (global struct overlays), unusedlocals.py.
+
+## Polish pass 5 (hand rewrites)
+
+Eleven functions rewritten from the asm, none dropped: fn_8007BDA8 (LCP option check) 0 -> 100%, fn_8007C680 (read from a piece list) 65 -> 100%, fn_8007B768 55 -> 98.7%, fn_8007B8C4 69 -> 94.8%, fn_8007BBBC 18 -> 93%, fn_8007520C 23 -> 90.8%, fn_800753EC (IPCP option check) 82.5 -> 98.5%, fn_80090C08 (IPv6 neighbour send) 41.5 -> 97.5%, fn_80083C08 (DIX output) 42 -> 95.6%. Units: unk_8007B768 57 -> 78.7%, unk_80074D74 64 -> 77.5%, unk_800909E8 78.5 -> 82.2%, dix 63 -> 70.9%.
+
+Patterns:
+- **Short returns:** GC/1.2.5 doesn't sign-extend a `short` return in the callee; the caller does. A function every caller `extsh`es after the call returns `s16`, even though its body ends in a plain `mr r3`. Declare it `s16` in prototype and definition (fn_8007C680, fn_8007BDA8). If that costs the callee a little, rewrite the callee rather than casting at the call: a `(s16)` cast at the call site extends immediately and reshuffles the caller's registers.
+- **min():** `n = (a < b) ? a : b;` reproduces the original's load-then-conditional-move; `n = b; if (a < n) n = a;` adds a copy.
+- **Option getters:** the LCP/IPCP readers are one macro each: `fn_8007C680(cur, &buf, N) != N ? -1 : value` (16-bit: `(u16)fn_8007D590(&buf)`, 32-bit: `fn_8007D5B0(&buf)` with 0 on failure, 8-bit: `(s16)byte`).
+- **One variable, two roles:** where the original reuses one saved register for two values (fn_8007B768's last option type and inner counter), it's one s16 variable in the source; m2c splits it in two.
+- **Register numbers follow declaration order** in these functions: the first-declared local gets the highest saved register. Stack slots don't follow it reliably (several orders score the same).
+- **Signed compare of a byte:** `(s32)p[0x30] == 5` gives `cmpwi`; `p[0x30] == 5` gives `cmplwi`.
+- **Duplicated blocks with their own stack slots** (fn_80090C08's drop-and-report, twice) are a `static inline` helper: each inlined copy gets its own locals.
+
+Left, by missing bytes: fn_80096910 (TCP input, 6 KB, 50.6%; ~1660 lines of asm, needs a section-by-section rewrite of its own), fn_8007CA9C (2.8 KB, 64%), fn_8008B4A8 (IPv6 extension headers, 1.5 KB, 44%), fn_800762BC (73%), fn_8007F22C (73%), fn_80078758 (83%), fn_8009A948 (62%), fn_80098520 (72%), fn_8008100C (61%), fn_80080034 (56%), fn_8008C21C (48%), fn_80091890 (70%).

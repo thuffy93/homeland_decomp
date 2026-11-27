@@ -24,7 +24,7 @@ s32 fn_8007B768(u8 *arg0, u8 *arg1, s32 arg2);
 s32 fn_8007B8C4(u8 *arg0, u8 *arg1, s32 arg2);
 s32 fn_8007BA38(u8 *arg0, u8 *arg1, u32 arg2);
 s16 fn_8007BBBC(u8 *arg0, u8 *arg1, s32 arg2);
-s32 fn_8007BDA8(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4);
+s16 fn_8007BDA8(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4);
 u32 fn_8007C1E0(u8 *arg0);
 void fn_8007C28C(u8 **arg0, u8 *arg1, u8 arg2, u8 arg3, s32 arg4);
 s32 fn_8007C45C(u8 *arg0, s16 arg1);
@@ -33,7 +33,7 @@ s32 fn_8007C544(void);
 s16 fn_8007C570(u8 *arg0, s32 arg1, u16 arg2);
 s32 *fn_8007C5D4(s32 arg0, u16 arg1);
 u8 *fn_8007C640(u8 *arg0, s16 arg1);
-s32 fn_8007C680(u8 **arg0, u8 *arg1, u16 arg2);
+s16 fn_8007C680(u8 **arg0, u8 *arg1, u16 arg2);
 void fn_8007C760(u8 **arg0, u16 arg1);
 u16 fn_8007C794(u8 *arg0);
 u8 *fn_8007C79C(u16 arg0);
@@ -47,107 +47,82 @@ u8 *fn_8007D5DC(u8 *p, u16 v);
 u8 *fn_8007D5F0(u8 *p, u32 v);
 
 s32 fn_8007B768(u8 *arg0, u8 *arg1, s32 arg2) {
-    u8 sp14[0x4];
-    s32 sp10;
-    s16 var_r0;
-    s16 var_r29;
-    s16 var_r29_2;
-    s16 var_r30;
-    s32 temp_cr0_gt;
-    u8 *temp_r31;
+    u8 *st;
+    s32 left;
+    s16 k;
+    s32 cursor;
+    u8 opt[2];
 
-    var_r29 = 0;
-    sp10 = arg2;
-    temp_r31 = FIELD_B(arg0, u8 **, 0x30);
-    var_r30 = FIELD_B(arg1, s16 *, 2);
-    if ((u8) FIELD_B(arg1, u8 *, 1) != (u8) FIELD_B(arg0, u8 *, 1)) {
+    k = 0;
+    cursor = arg2;
+    st = *(u8 **)(arg0 + 0x30);
+    left = *(s16 *)(arg1 + 2);
+    if (arg1[1] != arg0[1]) {
         return -1;
     }
-loop_20:
-    if ((var_r30 <= 0) || (fn_800793B0(sp14, &sp10) == -1)) {
-        return 0;
-    }
-    var_r30 -= (*(u8 *)(sp14 + 0x1));
-    if (var_r30 < 0) {
-        return -1;
-    }
-    if (((*(u8 *)sp14) <= 8U) && (((s32) (*(u8 *)sp14) < var_r29) || !(FIELD_B(temp_r31, s16 *, 0x1C) & (1 << (*(u8 *)sp14))))) {
-        return -1;
-    }
-    var_r29_2 = (*(u8 *)(sp14 + 0x1)) - 2;
-loop_15:
-    temp_cr0_gt = var_r29_2 > 0;
-    var_r29_2 -= 1;
-    if (temp_cr0_gt == 0) {
-        var_r29 = (s16) (*(u8 *)sp14);
-        if (((u32) var_r29 <= 8U) && (((u32) var_r29 != 3U) || !(FIELD_B(temp_r31, s16 *, 0x1C) & (1 << var_r29)))) {
-            FIELD_B(temp_r31, s16 *, 0x1C) = (s16) (FIELD_B(temp_r31, s16 *, 0x1C) & ~(1 << (*(u8 *)sp14)));
+    while (left > 0 && fn_800793B0(opt, &cursor) != -1) {
+        if ((left -= opt[1]) < 0) {
+            return -1;
         }
-        goto loop_20;
+        if (opt[0] <= 8 && (opt[0] < k || !(*(s16 *)(st + 0x1C) & (1 << opt[0])))) {
+            return -1;
+        }
+        k = opt[1] - 2;
+        while (k-- > 0) {
+            if ((fn_8007C680((u8 **)&cursor, &lbl_804D8B8C, 1) != 1 ? -1 : (s16)lbl_804D8B8C) == -1) {
+                return -1;
+            }
+        }
+        k = opt[0];
+        if (opt[0] <= 8 && (opt[0] != 3 || !(*(s16 *)(st + 0x1C) & (1 << opt[0])))) {
+            *(s16 *)(st + 0x1C) &= ~(1 << opt[0]);
+        }
     }
-    if (fn_8007C680((u8 **)((u8*)&sp10), (u8 *)(&lbl_804D8B8C), (u16)(1)) != 1) {
-        var_r0 = -1;
-    } else {
-        var_r0 = (s16) lbl_804D8B8C;
-    }
-    if (var_r0 == -1) {
-        return -1;
-    }
-    goto loop_15;
+    return 0;
 }
 
 s32 fn_8007B8C4(u8 *arg0, u8 *arg1, s32 arg2) {
-    u8 sp14[0x4];
-    s32 sp10;
-    s16 temp_r3_2;
-    s16 temp_r3_3;
-    s16 var_r28;
-    s16 var_r29;
-    s32 temp_r4;
-    u8 *temp_r30;
-    u8 *temp_r31;
-    u8 *temp_r3;
+    u8 *st;
+    u8 *st2;
+    s32 left;
+    s16 last;
+    s32 cursor;
+    u8 opt[2];
+    s32 bit;
+    s16 r;
 
-    var_r28 = 0;
-    sp10 = arg2;
-    temp_r3 = FIELD_B(arg0, u8 **, 0x30);
-    var_r29 = FIELD_B(arg1, s16 *, 2);
-    temp_r31 = temp_r3;
-    temp_r30 = temp_r3;
-    if ((u8) FIELD_B(arg1, u8 *, 1) != (u8) FIELD_B(arg0, u8 *, 1)) {
+    last = 0;
+    cursor = arg2;
+    st = st2 = *(u8 **)(arg0 + 0x30);
+    left = *(s16 *)(arg1 + 2);
+    if (arg1[1] != arg0[1]) {
         return -1;
     }
-loop_19:
-    if ((var_r29 <= 0) || (fn_800793B0(sp14, &sp10) == -1)) {
-        return 0;
-    }
-    var_r29 -= (*(u8 *)(sp14 + 0x1));
-    if (var_r29 < 0) {
-        return -1;
-    }
-    if ((*(u8 *)sp14) <= 8U) {
-        if (((s32) (*(u8 *)sp14) < var_r28) || !(FIELD_B(temp_r31, s16 *, 0x1C) & (1 << (*(u8 *)sp14)))) {
-            temp_r3_2 = FIELD_B(temp_r31, s16 *, 0x1C);
-            temp_r4 = 1 << (*(u8 *)sp14);
-            if (temp_r3_2 & temp_r4) {
-                return -1;
-            }
-            FIELD_B(temp_r31, s16 *, 0x1C) = (s16) (temp_r3_2 | temp_r4);
-            var_r28 = 9;
-            goto block_12;
+    while (left > 0 && fn_800793B0(opt, &cursor) != -1) {
+        if ((left -= opt[1]) < 0) {
+            return -1;
         }
-        var_r28 = (s16) (*(u8 *)sp14);
-        goto block_12;
+        if (opt[0] <= 8) {
+            if (opt[0] < last || !(*(s16 *)(st + 0x1C) & (1 << opt[0]))) {
+                bit = 1 << opt[0];
+                if (*(s16 *)(st + 0x1C) & bit) {
+                    return -1;
+                }
+                *(s16 *)(st + 0x1C) |= bit;
+                last = 9;
+            } else {
+                last = opt[0];
+            }
+        }
+        r = fn_8007BDA8((s32)&cursor, st, st2, opt, 0);
+        if (r == -1) {
+            return -1;
+        }
+        if (r == 4 && opt[0] <= 8 && (opt[0] != 3 || !(*(s16 *)(st + 0x1C) & (1 << opt[0])))) {
+            *(s16 *)(st + 0x1C) &= ~(1 << opt[0]);
+        }
     }
-block_12:
-    temp_r3_3 = fn_8007BDA8((s32)((u8*)&sp10), (u8 *)(temp_r31), (u8 *)(temp_r30), (u8 *)((u8*)sp14), (s16)(0));
-    if (temp_r3_3 == -1) {
-        return -1;
-    }
-    if ((temp_r3_3 == 4) && ((*(u8 *)sp14) <= 8U) && (((*(u8 *)sp14) != 3) || !(FIELD_B(temp_r31, s16 *, 0x1C) & (1 << (*(u8 *)sp14))))) {
-        FIELD_B(temp_r31, s16 *, 0x1C) = (s16) (FIELD_B(temp_r31, s16 *, 0x1C) & ~(1 << (*(u8 *)sp14)));
-    }
-    goto loop_19;
+    return 0;
 }
 
 s32 fn_8007BA38(u8 *arg0, u8 *arg1, u32 arg2) {
@@ -219,252 +194,186 @@ loop_18:
 }
 
 s16 fn_8007BBBC(u8 *arg0, u8 *arg1, s32 arg2) {
-    u8 * sp18;
-    u8 sp14[0x4];
-    s32 sp10;
-    s16 temp_r24;
-    s16 temp_r3;
-    s16 var_r26;
-    s16 var_r29;
-    s16 var_r30;
-    u8 *var_r25;
-    u8 *temp_r31;
+    u8 *st;
+    s32 left;
+    s16 res;
+    u8 *self;
+    u8 *pkt;
+    s16 i;
+    u8 *p;
+    s16 mask;
+    u8 *out;
+    s32 cursor;
+    u8 opt[2];
+    s16 r;
 
-    var_r29 = 2;
-    sp10 = arg2;
-    temp_r31 = FIELD(arg0, u8 **, 0x30);
-    var_r30 = FIELD(arg1, s16 *, 2);
-    sp18 = 0;
-    FIELD(temp_r31, s16 *, 0x50) = 0;
-    sp18 = fn_8007C79C((u16)(1));
-    if ((u8) FIELD(temp_r31, u8 *, 0x4D) != 0) {
-        FIELD(temp_r31, s16 *, 0x58) = 0;
-        FIELD(temp_r31, s16 *, 0x50) = (s16) (FIELD(temp_r31, s16 *, 0x50) | 8);
+    i = 0;
+    self = arg0;
+    pkt = arg1;
+    res = 2;
+    cursor = arg2;
+    st = *(u8 **)(arg0 + 0x30);
+    left = *(s16 *)(arg1 + 2);
+    out = 0;
+    *(s16 *)(st + 0x50) = i;
+    out = fn_8007C79C(1);
+    if (st[0x4D] != 0) {
+        *(s16 *)(st + 0x58) = i;
+        *(s16 *)(st + 0x50) |= 8;
     }
-loop_13:
-    if ((var_r30 <= 0) || (fn_800793B0(sp14, &sp10) == -1)) {
-        if (var_r29 == 3) {
-            if ((u8) FIELD(arg0, u8 *, 6) != 0) {
-                var_r26 = 1;
-                var_r25 = lbl_800F5468 + 1;
-                temp_r24 = FIELD(temp_r31, s16 *, 0x38) & ~FIELD(temp_r31, s16 *, 0x50);
-loop_21:
-                if (var_r26 <= 8) {
-                    if (temp_r24 & (1 << var_r26)) {
-                        fn_8007C28C((u8 **)((u8*)&sp18), (u8 *)(temp_r31 + 0x50), (u8) var_r26, (u8)(*var_r25), (s32)(NULL));
-                    }
-                    var_r25 += 1;
-                    var_r26 += 1;
-                    goto loop_21;
-                }
-                FIELD(arg0, u8 *, 6) = (u8) (FIELD(arg0, u8 *, 6) - 1);
-            } else {
-                var_r29 = 4;
-            }
-        }
-        fn_8007922C(arg0, (u8) var_r29, FIELD(arg1, u8 *, 1), sp18);
-        return (s16) (var_r29 != 2);
-    }
-    var_r30 -= (*(u8 *)(sp14 + 0x1));
-    if (var_r30 < 0) {
-        return -1;
-    }
-    temp_r3 = fn_8007BDA8((s32)((u8*)&sp10), (u8 *)(temp_r31), (u8 *)(temp_r31 + 0x34), (u8 *)((u8*)sp14), (s16)(1));
-    if (temp_r3 == -1) {
-        return -1;
-    }
-    if (temp_r3 >= var_r29) {
-        if (temp_r3 > var_r29) {
-            sp18 = 0;
-            var_r29 = temp_r3;
-        }
-        if ((temp_r3 != 4) && ((*(u8 *)sp14) <= 8U)) {
-            FIELD(temp_r31, s16 *, 0x50) = (s16) (FIELD(temp_r31, s16 *, 0x50) | (1 << (*(u8 *)sp14)));
-        }
-        fn_8007C28C((u8 **) &sp18, temp_r31 + 0x50, (*(u8 *)sp14), (*(u8 *)(sp14 + 0x1)), (s32) &sp10);
-    }
-    goto loop_13;
-}
-
-s32 fn_8007BDA8(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4) {
-    s32 sp1C;
-    s16 temp_r0_2;
-    s16 temp_r3;
-    s16 var_r0_2;
-    s16 var_r0_4;
-    s16 var_r0_5;
-    s16 var_r31;
-    s32 temp_cr0_gt;
-    s32 var_r30;
-    u16 temp_r0_4;
-    u16 temp_r3_3;
-    u16 temp_r4_2;
-    u16 var_r0;
-    u16 var_r0_3;
-    u32 temp_r0_3;
-    u32 temp_r3_2;
-    u32 var_r3;
-    u32 var_r3_2;
-    u8 temp_r0;
-    u8 temp_r4;
-
-    var_r30 = 2;
-    temp_r0 = FIELD(arg3, u8 *, 0);
-    var_r31 = FIELD(arg3, u8 *, 1) - 2;
-    switch (temp_r0) {
-    case 1:
-        if (fn_8007C680((u8 **)(arg0), (u8 *)(&lbl_804D8B88), (u16)(2)) != 2) {
-            var_r0 = -1U;
-        } else {
-            var_r0 = fn_8007D590(&lbl_804D8B88);
-        }
-        FIELD(arg2, s16 *, 0x1E) = (s16) var_r0;
-        var_r31 -= 2;
-        temp_r0_2 = FIELD(arg2, s16 *, 0x1E);
-        if (temp_r0_2 < 0x80) {
-            FIELD(arg2, s16 *, 0x1E) = 0x80;
-            var_r30 = 3;
-        } else if (temp_r0_2 > 0x1000) {
-            FIELD(arg2, s16 *, 0x1E) = 0x1000;
-            var_r30 = 3;
-        }
-        if ((arg4 != 0) && (FIELD(arg2, s16 *, 4) & 2)) {
-            temp_r3 = FIELD(arg2, s16 *, 6);
-            if ((s16) FIELD(arg2, s16 *, 0x1E) > temp_r3) {
-                FIELD(arg2, s16 *, 0x1E) = temp_r3;
-                var_r30 = 3;
-            }
-        }
-block_61:
-        temp_r4 = FIELD(arg3, u8 *, 0);
-        if ((temp_r4 > 8U) || !(FIELD(arg2, s16 *, 0) & (1 << temp_r4))) {
-            var_r30 = 4;
-        }
-        if (var_r31 < 0) {
+    while (left > 0 && fn_800793B0(opt, &cursor) != -1) {
+        if ((left -= opt[1]) < 0) {
             return -1;
         }
-        if ((arg4 == 0) && (var_r31 > 0)) {
-loop_74:
-            temp_cr0_gt = var_r31 > 0;
-            var_r31 -= 1;
-            if (temp_cr0_gt == 0) {
-                goto block_75;
-            }
-            if (fn_8007C680((u8 **)(arg0), (u8 *)(&lbl_804D8B8C), (u16)(1)) != 1) {
-                var_r0_2 = -1;
-            } else {
-                var_r0_2 = (s16) lbl_804D8B8C;
-            }
-            if (var_r0_2 == -1) {
-                return -1;
-            }
-            goto loop_74;
+        r = fn_8007BDA8((s32)&cursor, st, st + 0x34, opt, 1);
+        if (r == -1) {
+            return -1;
         }
-block_75:
-        return var_r30;
-    case 2:
-        if (fn_8007C680((u8 **)(arg0), (u8 *)(&lbl_804D8B88), (u16)(4)) != 4) {
-            var_r3 = 0;
-        } else {
-            var_r3 = fn_8007D5B0(&lbl_804D8B88);
+        if (r < res) {
+            continue;
         }
-        FIELD(arg2, u32 *, 0x20) = var_r3;
-        var_r31 -= 4;
-        if ((s16) lbl_804D8B50 != 0) {
-            var_r30 = 4;
-        } else if ((arg4 == 0) || (FIELD(arg2, s16 *, 4) & 4)) {
-            temp_r3_2 = FIELD(arg2, u32 *, 0x20);
-            temp_r0_3 = temp_r3_2 | FIELD(arg2, s32 *, 8);
-            if (temp_r3_2 != temp_r0_3) {
-                FIELD(arg2, u32 *, 0x20) = temp_r0_3;
-                var_r30 = 3;
-            }
+        if (r > res) {
+            out = 0;
+            res = r;
         }
-        goto block_61;
-    case 3:
-        if (fn_8007C680((u8 **)(arg0), (u8 *)(&lbl_804D8B88), (u16)(2)) != 2) {
-            var_r0_3 = -1U;
-        } else {
-            var_r0_3 = fn_8007D590(&lbl_804D8B88);
+        if (r != 4 && opt[0] <= 8) {
+            *(s16 *)(st + 0x50) |= 1 << opt[0];
         }
-        FIELD(arg2, u16 *, 0x24) = var_r0_3;
-        var_r31 -= 2;
-        if ((u16) FIELD(arg2, u16 *, 0x24) == -0x3DDDU) {
-            if (fn_8007C680((u8 **)(arg0), (u8 *)(&lbl_804D8B8C), (u16)(1)) != 1) {
-                var_r0_4 = -1;
-            } else {
-                var_r0_4 = (s16) lbl_804D8B8C;
-            }
-            FIELD(arg2, s8 *, 0x30) = (s8) var_r0_4;
-            var_r31 -= 1;
-        }
-        if ((u8) FIELD(arg2, u8 *, 0x19) != 0) {
-            temp_r3_3 = FIELD(arg2, u16 *, 0x24);
-            if ((temp_r3_3 == -0x3FDDU) || ((temp_r3_3 == -0x3DDDU) && ((s32) (u8) FIELD(arg2, s8 *, 0x30) == 5))) {
-                FIELD(arg2, u16 *, 0xC) = temp_r3_3;
-                FIELD(arg2, u8 *, 0x18) = (u8) FIELD(arg2, s8 *, 0x30);
-                goto block_61;
-            }
-            FIELD(arg2, u16 *, 0x24) = 0xC023U;
-            FIELD(arg2, s8 *, 0x30) = 0;
-            var_r30 = 3;
-            FIELD(arg3, u8 *, 1) = 4U;
-loop_41:
-            if (var_r31 <= 0) {
-                goto block_61;
-            }
-            var_r31 -= 1;
-            if (fn_8007C680((u8 **)(arg0), (u8 *)(&lbl_804D8B8C), (u16)(1)) != 1) {
-                var_r0_5 = -1;
-            } else {
-                var_r0_5 = (s16) lbl_804D8B8C;
-            }
-            if (var_r0_5 == -1) {
-                return -1;
-            }
-            goto loop_41;
-        }
-        temp_r0_4 = FIELD(arg2, u16 *, 0x24);
-        temp_r4_2 = FIELD(arg2, u16 *, 0xC);
-        if ((temp_r0_4 != temp_r4_2) || ((temp_r0_4 == -0x3DDDU) && ((s8) (u8) FIELD(arg2, s8 *, 0x30) != (s8) FIELD(arg2, u8 *, 0x18)))) {
-            FIELD(arg2, u16 *, 0x24) = temp_r4_2;
-            var_r30 = 3;
-            FIELD(arg2, s8 *, 0x30) = (s8) FIELD(arg2, u8 *, 0x18);
-        }
-        goto block_61;
-    case 5:
-        if (fn_8007C680((u8 **)(arg0), (u8 *)(&lbl_804D8B88), (u16)(4)) != 4) {
-            var_r3_2 = 0;
-        } else {
-            var_r3_2 = fn_8007D5B0(&lbl_804D8B88);
-        }
-        FIELD(arg2, u32 *, 0x28) = var_r3_2;
-        var_r31 -= 4;
-        if (((u32) FIELD(arg2, u32 *, 0x28) == 0) || ((u32) FIELD(arg1, u32 *, 0x5C) == (u32) FIELD(arg1, u32 *, 0x28))) {
-            fn_80073DF8(&sp1C);
-            var_r30 = 3;
-            FIELD(arg2, u32 *, 0x28) = (u32) (FIELD(arg2, u32 *, 0x28) + sp1C);
-        }
-        goto block_61;
-    case 7:
-        if (!(FIELD(arg2, s16 *, 0) & 0x80)) {
-            var_r30 = 4;
-        }
-        goto block_61;
-    case 8:
-        if ((s16) lbl_804D8B50 != 0) {
-            var_r30 = 4;
-        } else if (!(FIELD(arg2, s16 *, 0) & 0x100)) {
-            var_r30 = 4;
-        }
-        goto block_61;
-    case 0:
-        var_r30 = 4;
-        goto block_61;
-    default:
-        var_r30 = 4;
-        goto block_61;
+        fn_8007C28C(&out, st + 0x50, opt[0], opt[1], (s32)&cursor);
     }
+    mask = *(s16 *)(st + 0x38) & ~*(s16 *)(st + 0x50);
+    if (res == 3) {
+        if (self[6] != 0) {
+            p = lbl_800F5468 + 1;
+            for (i = 1; i <= 8; i++, p++) {
+                if (mask & (1 << i)) {
+                    fn_8007C28C(&out, st + 0x50, i, *p, 0);
+                }
+            }
+            self[6]--;
+        } else {
+            res = 4;
+        }
+    }
+    fn_8007922C(self, (u8)res, pkt[1], out);
+    return (s16)(res != 2);
+}
+
+#define LCP_GET8(cur) (fn_8007C680((cur), &lbl_804D8B8C, 1) != 1 ? -1 : (s16)lbl_804D8B8C)
+#define LCP_GET16(cur) (fn_8007C680((cur), &lbl_804D8B88, 2) != 2 ? -1 : (u16)fn_8007D590(&lbl_804D8B88))
+#define LCP_GET32(cur) (fn_8007C680((cur), &lbl_804D8B88, 4) != 4 ? 0 : fn_8007D5B0(&lbl_804D8B88))
+
+/* Checks one received LCP option against our settings (2: ack, 3: nak, 4: reject). */
+s16 fn_8007BDA8(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4) {
+    s32 magic;
+    s16 left;
+    s16 res;
+
+    res = 2;
+    left = arg3[1] - 2;
+    switch (arg3[0]) {
+    case 1:
+        *(s16 *)(arg2 + 0x1E) = LCP_GET16((u8 **)arg0);
+        left -= 2;
+        if (*(s16 *)(arg2 + 0x1E) < 0x80) {
+            *(s16 *)(arg2 + 0x1E) = 0x80;
+            res = 3;
+        } else if (*(s16 *)(arg2 + 0x1E) > 0x1000) {
+            *(s16 *)(arg2 + 0x1E) = 0x1000;
+            res = 3;
+        }
+        if (arg4 != 0 && (*(s16 *)(arg2 + 4) & 2) && *(s16 *)(arg2 + 0x1E) > *(s16 *)(arg2 + 6)) {
+            *(s16 *)(arg2 + 0x1E) = *(s16 *)(arg2 + 6);
+            res = 3;
+        }
+        break;
+    case 2:
+        *(u32 *)(arg2 + 0x20) = LCP_GET32((u8 **)arg0);
+        left -= 4;
+        if (lbl_804D8B50 != 0) {
+            res = 4;
+            break;
+        }
+        if ((arg4 == 0 || (*(s16 *)(arg2 + 4) & 4)) &&
+            *(u32 *)(arg2 + 0x20) != (*(u32 *)(arg2 + 0x20) | *(u32 *)(arg2 + 8))) {
+            *(u32 *)(arg2 + 0x20) = *(u32 *)(arg2 + 0x20) | *(u32 *)(arg2 + 8);
+            res = 3;
+        }
+        break;
+    case 3:
+        *(u16 *)(arg2 + 0x24) = LCP_GET16((u8 **)arg0);
+        left -= 2;
+        if (*(u16 *)(arg2 + 0x24) == 0xC223) {
+            *(s8 *)(arg2 + 0x30) = LCP_GET8((u8 **)arg0);
+            left -= 1;
+        }
+        if (arg2[0x19] != 0) {
+            if (*(u16 *)(arg2 + 0x24) == 0xC023 || (*(u16 *)(arg2 + 0x24) == 0xC223 && (s32)arg2[0x30] == 5)) {
+                *(u16 *)(arg2 + 0xC) = *(u16 *)(arg2 + 0x24);
+                arg2[0x18] = arg2[0x30];
+                break;
+            }
+            *(u16 *)(arg2 + 0x24) = 0xC023;
+            arg2[0x30] = 0;
+            res = 3;
+            arg3[1] = 4;
+            while (left > 0) {
+                left--;
+                if (LCP_GET8((u8 **)arg0) == -1) {
+                    return -1;
+                }
+            }
+            break;
+        }
+        if (*(u16 *)(arg2 + 0x24) != *(u16 *)(arg2 + 0xC) ||
+            (*(u16 *)(arg2 + 0x24) == 0xC223 && *(s8 *)(arg2 + 0x30) != *(s8 *)(arg2 + 0x18))) {
+            *(u16 *)(arg2 + 0x24) = *(u16 *)(arg2 + 0xC);
+            res = 3;
+            arg2[0x30] = arg2[0x18];
+        }
+        break;
+    case 5:
+        *(u32 *)(arg2 + 0x28) = LCP_GET32((u8 **)arg0);
+        left -= 4;
+        if (*(u32 *)(arg2 + 0x28) == 0 || *(u32 *)(arg1 + 0x5C) == *(u32 *)(arg1 + 0x28)) {
+            fn_80073DF8(&magic);
+            res = 3;
+            *(u32 *)(arg2 + 0x28) += magic;
+        }
+        break;
+    case 7:
+        if (!(*(s16 *)arg2 & 0x80)) {
+            res = 4;
+        }
+        break;
+    case 8:
+        if (lbl_804D8B50 != 0) {
+            res = 4;
+        } else if (!(*(s16 *)arg2 & 0x100)) {
+            res = 4;
+        }
+        break;
+    case 0:
+        res = 4;
+        break;
+    default:
+        res = 4;
+        break;
+    }
+    if (arg3[0] > 8 || !(*(s16 *)arg2 & (1 << arg3[0]))) {
+        res = 4;
+    }
+    if (left < 0) {
+        return -1;
+    }
+    if (arg4 == 0 && left > 0) {
+        while (left-- > 0) {
+            if (LCP_GET8((u8 **)arg0) == -1) {
+                return -1;
+            }
+        }
+    }
+    return res;
 }
 
 u32 fn_8007C1E0(u8 *arg0) {
@@ -644,46 +553,40 @@ u8 *fn_8007C640(u8 *arg0, s16 arg1) {
     return NULL;
 }
 
-s32 fn_8007C680(u8 **arg0, u8 *arg1, u16 arg2) {
-    s32 var_r31;
-    u16 var_r27;
-    u16 var_r30;
-    u8 *var_r29;
-    u8 *temp_r26;
+typedef struct BufPiece {
+    u8 *mData;
+    u16 mLen;
+} BufPiece;
 
-    var_r29 = arg1;
-    var_r30 = arg2;
-    var_r31 = 0;
-    if (arg0 == NULL) {
+/* Reads len bytes from a list of pieces into dst (NULL: skip them); returns the count. */
+s16 fn_8007C680(u8 **arg0, u8 *arg1, u16 arg2) {
+    BufPiece **list = (BufPiece **)arg0;
+    u16 n;
+    BufPiece *p;
+    s16 total = 0;
+
+    if (list == NULL) {
         return 0;
     }
-loop_13:
-    if (var_r30 != 0) {
-        temp_r26 = *arg0;
-        if (temp_r26 != NULL) {
-            var_r27 = FIELD(temp_r26, u16 *, 4);
-            if (var_r30 < var_r27) {
-                var_r27 = var_r30;
+    while (arg2 != 0 && (p = *list) != NULL) {
+        n = (arg2 < p->mLen) ? arg2 : p->mLen;
+        if (arg1 != NULL) {
+            if ((s16)n == 1) {
+                *arg1 = *p->mData;
+            } else if ((s16)n > 1) {
+                fn_80074960(arg1, p->mData, (s16)n);
             }
-            if (var_r29 != NULL) {
-                if ((s16) var_r27 == 1) {
-                    *var_r29 = *FIELD(temp_r26, u8 **, 0);
-                } else if ((s16) var_r27 > 1) {
-                    fn_80074960(var_r29, FIELD(temp_r26, u8 **, 0), arg2 /* arity */);
-                }
-                var_r29 = &var_r29[(s16) var_r27];
-            }
-            var_r31 += var_r27;
-            FIELD(temp_r26, u8 **, 0) = &FIELD(temp_r26, u8 **, 0)[(s16) var_r27];
-            var_r30 -= var_r27;
-            FIELD(temp_r26, u16 *, 4) = (u16) (FIELD(temp_r26, u16 *, 4) - var_r27);
-            if ((u16) FIELD(temp_r26, u16 *, 4) == 0) {
-                var_r30 = 0;
-            }
-            goto loop_13;
+            arg1 += (s16)n;
+        }
+        total += n;
+        p->mData += (s16)n;
+        arg2 -= n;
+        p->mLen -= n;
+        if (p->mLen == 0) {
+            arg2 = 0;
         }
     }
-    return var_r31;
+    return total;
 }
 
 void fn_8007C760(u8 **arg0, u16 arg1) {

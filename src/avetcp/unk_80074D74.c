@@ -26,7 +26,7 @@ s32 fn_80074D74(u8 *arg0, u8 *arg1, s32 arg2);
 s32 fn_80074F00(u8 *arg0, u8 *arg1, s32 arg2);
 s32 fn_800750C0(u8 *arg0, u8 *arg1, u32 arg2);
 s16 fn_8007520C(u8 *arg0, u8 *arg1, s32 arg2);
-s32 fn_800753EC(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4);
+s16 fn_800753EC(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4);
 u32 fn_80075638(u8 *arg0);
 void fn_80075734(u8 *arg0, s32 arg1, s16 arg2);
 void fn_800757FC(u8 **arg0, u8 *arg1, s8 arg2, s8 arg3, s32 arg4);
@@ -250,181 +250,150 @@ loop_13:
 }
 
 s16 fn_8007520C(u8 *arg0, u8 *arg1, s32 arg2) {
-    s32 sp18;
-    u8 sp14[0x4];
-    s32 sp10;
-    s16 temp_r3_2;
-    s16 var_r29;
-    s16 var_r30;
-    s32 var_r0;
-    u8 temp_r3;
-    u8 var_r4;
-    u8 *temp_r31;
+    u8 *st;
+    s32 left;
+    s16 res;
+    s16 r;
+    u8 *pkt;
+    u8 *self;
+    u8 *out;
+    s32 cursor;
+    u8 opt[2];
+    u32 b;
+    s32 inRange;
 
-    var_r29 = 2;
-    sp10 = arg2;
-    temp_r31 = FIELD_B(arg0, u8 **, 0x30);
-    var_r30 = FIELD_B(arg1, s16 *, 2);
-    sp18 = 0;
-    FIELD_B(temp_r31, s16 *, 0x50) = 0;
-loop_20:
-    if ((var_r30 <= 0) || (fn_800793B0(sp14, &sp10) == -1)) {
-        if (var_r29 == 3) {
-            temp_r3 = FIELD_B(arg0, u8 *, 6);
-            if (temp_r3 != 0) {
-                FIELD_B(arg0, u8 *, 6) = (u8) (temp_r3 - 1);
-            } else {
-                var_r29 = 4;
-                fn_8007922C(arg0, 4U, FIELD_B(arg1, u8 *, 1), sp18);
-            }
+    self = arg0;
+    pkt = arg1;
+    res = 2;
+    cursor = arg2;
+    st = *(u8 **)(arg0 + 0x30);
+    left = *(s16 *)(arg1 + 2);
+    out = 0;
+    *(s16 *)(st + 0x50) = 0;
+    while (left > 0 && fn_800793B0(opt, &cursor) != -1) {
+        if ((left -= opt[1]) < 0) {
+            return -1;
         }
-        if (var_r29 > 3) {
-            return (s16) (var_r29 != 2);
+        r = fn_800753EC((s32)&cursor, st, st + 0x34, opt, 1);
+        if (r == -1) {
+            return -1;
         }
-        fn_8007922C(arg0, (u8) var_r29, FIELD_B(arg1, u8 *, 1), sp18);
-        return (s16) (var_r29 != 2);
-    }
-    var_r30 -= (*(u8 *)(sp14 + 0x1));
-    if (var_r30 < 0) {
-        return -1;
-    }
-    temp_r3_2 = fn_800753EC((s32)((u8*)&sp10), (u8 *)(temp_r31), (u8 *)(temp_r31 + 0x34), (u8 *)((u8*)sp14), (s16)(1));
-    if (temp_r3_2 == -1) {
-        return -1;
-    }
-    if (temp_r3_2 >= var_r29) {
-        if (temp_r3_2 > var_r29) {
-            sp18 = 0;
-            var_r29 = temp_r3_2;
+        if (r < res) {
+            continue;
         }
-        if (temp_r3_2 != 4) {
-            var_r4 = (*(u8 *)sp14);
-            if (var_r4 < 8U) {
-
-            } else {
-                var_r0 = 0;
-                if ((var_r4 >= 0x80U) && (var_r4 < 0x90U)) {
-                    var_r0 = 1;
+        if (r > res) {
+            out = 0;
+            res = r;
+        }
+        if (r != 4) {
+            b = opt[0];
+            if (b >= 8) {
+                inRange = 0;
+                if (b >= 0x80 && b < 0x90) {
+                    inRange = 1;
                 }
-                if (var_r0 != 0) {
-                    var_r4 -= 0x78;
+                if (inRange) {
+                    b -= 0x78;
                 } else {
-                    var_r4 = 0;
+                    b = 0;
                 }
             }
-            FIELD_B(temp_r31, s16 *, 0x50) = (s16) (FIELD_B(temp_r31, s16 *, 0x50) | (1 << var_r4));
+            *(s16 *)(st + 0x50) |= 1 << b;
         }
-        fn_800757FC((u8 **)&sp18, temp_r31 + 0x50, (*(u8 *)sp14), (*(u8 *)(sp14 + 0x1)), (s32)&sp10);
-        if (temp_r3_2 > 3) {
-            fn_8007922C(arg0, (u8) var_r29, FIELD_B(arg1, u8 *, 1), sp18);
+        fn_800757FC(&out, st + 0x50, opt[0], opt[1], (s32)&cursor);
+        if (r > 3) {
+            fn_8007922C(self, (u8)res, pkt[1], out);
         }
     }
-    goto loop_20;
+    if (res == 3) {
+        if (self[6] != 0) {
+            self[6]--;
+        } else {
+            res = 4;
+            fn_8007922C(self, 4, pkt[1], out);
+        }
+    }
+    r = res;
+    if (r > 3) {
+        return (s16)(r != 2);
+    }
+    fn_8007922C(self, (u8)res, pkt[1], out);
+    return (s16)(r != 2);
 }
 
-s32 fn_800753EC(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4) {
-    s16 var_r0_3;
-    s16 var_r31;
-    s32 temp_cr0_gt;
-    s32 temp_r3;
-    s32 var_r0_2;
-    s32 var_r30;
-    s32 var_r3;
-    s32 var_r3_2;
-    u16 var_r0;
-    u8 temp_r0;
-    u8 var_r4;
+#define IPCP_GET8(cur) (fn_8007C680((cur), &lbl_804D8B4C, 1) != 1 ? -1 : (s16)lbl_804D8B4C)
+#define IPCP_GET16(cur) (fn_8007C680((cur), &lbl_804D8B48, 2) != 2 ? -1 : (u16)fn_8007D590(&lbl_804D8B48))
+#define IPCP_GET32(cur) (fn_8007C680((cur), &lbl_804D8B48, 4) != 4 ? 0 : fn_8007D5B0(&lbl_804D8B48))
 
-    var_r30 = 2;
-    temp_r0 = FIELD(arg3, u8 *, 0);
-    var_r31 = FIELD(arg3, u8 *, 1) - 2;
-    switch ((s32) temp_r0) {                        /* irregular */
+/* Checks one received IPCP option (2: ack, 3: nak, 4: reject). */
+s16 fn_800753EC(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4) {
+    s16 left;
+    s16 res;
+    u32 b;
+    s32 inRange;
+    s32 a;
+
+    res = 2;
+    left = arg3[1] - 2;
+    switch (arg3[0]) {
     case 2:
-        if (fn_8007C680(arg0, &lbl_804D8B48, 2) != 2) {
-            var_r0 = -1U;
-        } else {
-            var_r0 = fn_8007D590(&lbl_804D8B48);
-        }
-        FIELD(arg2, s16 *, 0x30) = (s16) var_r0;
-        var_r30 = 4;
-        var_r31 -= 2;
+        *(s16 *)(arg2 + 0x30) = IPCP_GET16((u8 **)arg0);
+        res = 4;
+        left -= 2;
         break;
     case 1:
-        if (fn_8007C680(arg0, &lbl_804D8B48, 4) != 4) {
-            var_r3 = 0;
-        } else {
-            var_r3 = fn_8007D5B0(&lbl_804D8B48);
-        }
-        FIELD(arg2, s32 *, 0x20) = var_r3;
-        if (fn_8007C680(arg0, &lbl_804D8B48, 4) != 4) {
-            var_r3_2 = 0;
-        } else {
-            var_r3_2 = fn_8007D5B0(&lbl_804D8B48);
-        }
-        FIELD(arg2, s32 *, 0x24) = var_r3_2;
-        var_r31 -= 8;
+        *(u32 *)(arg2 + 0x20) = IPCP_GET32((u8 **)arg0);
+        *(u32 *)(arg2 + 0x24) = IPCP_GET32((u8 **)arg0);
+        left -= 8;
         if (arg4 == 0) {
-            FIELD(arg1, s32 *, 8) = (s32) FIELD(arg2, s32 *, 0x20);
-            FIELD(arg1, s32 *, 0xC) = (s32) FIELD(arg2, s32 *, 0x24);
-            FIELD(arg1, s32 *, 0x44) = (s32) FIELD(arg2, s32 *, 0x20);
-            FIELD(arg1, s32 *, 0x48) = (s32) FIELD(arg2, s32 *, 0x24);
+            *(u32 *)(arg1 + 0x8) = *(u32 *)(arg2 + 0x20);
+            *(u32 *)(arg1 + 0xC) = *(u32 *)(arg2 + 0x24);
+            *(u32 *)(arg1 + 0x44) = *(u32 *)(arg2 + 0x20);
+            *(u32 *)(arg1 + 0x48) = *(u32 *)(arg2 + 0x24);
+            break;
+        }
+        if ((a = *(s32 *)(arg2 + 0x20)) != 0 || *(s32 *)(arg2 + 0x24) != 0) {
+            *(u32 *)(arg1 + 0x3C) = a;
+            *(u32 *)(arg1 + 0x40) = *(u32 *)(arg2 + 0x24);
+            *(u32 *)(arg1 + 0x10) = *(u32 *)(arg2 + 0x20);
+            *(u32 *)(arg1 + 0x14) = *(u32 *)(arg2 + 0x24);
         } else {
-            temp_r3 = FIELD(arg2, s32 *, 0x20);
-            if ((temp_r3 != 0) || ((s32) FIELD(arg2, s32 *, 0x24) != 0)) {
-                FIELD(arg1, s32 *, 0x3C) = temp_r3;
-                FIELD(arg1, s32 *, 0x40) = (s32) FIELD(arg2, s32 *, 0x24);
-                FIELD(arg1, s32 *, 0x10) = (s32) FIELD(arg2, s32 *, 0x20);
-                FIELD(arg1, s32 *, 0x14) = (s32) FIELD(arg2, s32 *, 0x24);
-            } else {
-                var_r30 = 3;
-                FIELD(arg1, s32 *, 0x54) = (s32) FIELD(arg1, s32 *, 0x3C);
-                FIELD(arg1, s32 *, 0x58) = (s32) FIELD(arg1, s32 *, 0x40);
-            }
+            res = 3;
+            *(u32 *)(arg1 + 0x54) = *(u32 *)(arg1 + 0x3C);
+            *(u32 *)(arg1 + 0x58) = *(u32 *)(arg1 + 0x40);
         }
         break;
     default:
-        var_r30 = 4;
+        res = 4;
         break;
     }
-    var_r4 = FIELD(arg3, u8 *, 0);
-    if (var_r4 < 8U) {
-
+    b = arg3[0];
+    if (b < 8) {
     } else {
-        var_r0_2 = 0;
-        if ((var_r4 >= 0x80U) && (var_r4 < 0x90U)) {
-            var_r0_2 = 1;
+        inRange = 0;
+        if (b >= 0x80 && b < 0x90) {
+            inRange = 1;
         }
-        if (var_r0_2 != 0) {
-            var_r4 -= 0x78;
+        if (inRange) {
+            b -= 0x78;
         } else {
-            var_r4 = 0;
+            b = 0;
         }
     }
-    if (!(FIELD(arg2, s16 *, 0) & (1 << var_r4))) {
-        var_r30 = 4;
+    if (!(*(s16 *)arg2 & (1 << b))) {
+        res = 4;
     }
-    if (var_r31 < 0) {
+    if (left < 0) {
         return -1;
     }
-    if ((arg4 == 0) && (var_r31 > 0)) {
-loop_41:
-        temp_cr0_gt = var_r31 > 0;
-        var_r31 -= 1;
-        if (temp_cr0_gt == 0) {
-            goto block_42;
+    if (arg4 == 0 && left > 0) {
+        while (left-- > 0) {
+            if (IPCP_GET8((u8 **)arg0) == -1) {
+                return -1;
+            }
         }
-        if (fn_8007C680(arg0, &lbl_804D8B4C, 1) != 1) {
-            var_r0_3 = -1;
-        } else {
-            var_r0_3 = (s16) lbl_804D8B4C;
-        }
-        if (var_r0_3 == -1) {
-            return -1;
-        }
-        goto loop_41;
     }
-block_42:
-    return var_r30;
+    return res;
 }
 
 u32 fn_80075638(u8 *arg0) {
