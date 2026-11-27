@@ -26,8 +26,7 @@ u8 fn_4_EB40C(u8* server, mpsMessage* msg);
 
 u8 mpsSendAuth(MpsAuth* auth) {
     u8* server = lbl_4_bss_BD7F4;
-    mpsMessagePool* pool = (mpsMessagePool*)(server + 0x1FC);
-    mpsMessage* msg = pool->Acquire(0);
+    mpsMessage* msg = ((mpsMessagePool*)(server + 0x1FC))->Acquire(0);
     if (!msg) {
         return 0;
     }
@@ -37,6 +36,6 @@ u8 mpsSendAuth(MpsAuth* auth) {
     if (ok) {
         ok = fn_4_EB40C(server, msg);
     }
-    pool->Release(msg);
+    ((mpsMessagePool*)(server + 0x1FC))->Release(msg);
     return ok;
 }
