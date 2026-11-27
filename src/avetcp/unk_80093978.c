@@ -81,6 +81,26 @@ u8 *fn_80093B3C(u8 *arg0, u16 arg1, u16 arg2, s32 arg3, u32 arg4, s32 arg5, u16 
 u8 *fn_80093C78(u8 *arg0, u8 *arg1, u16 arg2, u16 arg3, u16 arg4, u8 arg5, s16 arg6);
 void fn_80094154(void);
 s32 fn_80094270(u8 *arg0);
+/* IP reassembly: the list of datagrams being put together. */
+typedef struct ReasmEntry {
+    u8 unk0[4];
+    s16 mUsed;                 /* 0x04 */
+    u8 unk6[2];
+    u8 mAddr[0x14];            /* 0x08: the sender (an AveAddr) */
+    u32 mId;                   /* 0x1C */
+    u8 unk20[4];
+    s16 m24;                   /* 0x24 */
+    u8 unk26[2];
+    struct ReasmEntry *mNext;  /* 0x28 */
+} ReasmEntry;
+
+typedef struct ReasmState {
+    s16 mCount;                /* 0x00 */
+    u8 unk2[0xE];
+    ReasmEntry *mHead;         /* 0x10 */
+    ReasmEntry *mTail;         /* 0x14 */
+} ReasmState;
+
 s32 fn_8009436C(s32 arg0, u32 arg1);
 u8 *fn_80094458(s32 arg0, s32 arg1, s8 arg2);
 s32 fn_800945E8(u8 *arg0);
@@ -588,38 +608,40 @@ s32 fn_80094270(u8 *arg0) {
 }
 
 s32 fn_8009436C(s32 arg0, u32 arg1) {
-    s16 var_r29;
-    u8 *var_r27;
-    u8 *var_r28;
+    ReasmState *st;
+    ReasmEntry **head;
+    ReasmEntry *prev;
+    ReasmEntry *e;
+    s16 i;
 
-    if ((u8 *) FIELD(lbl_804A2360, u8 **, 0x10) == NULL) {
+    st = (ReasmState *) lbl_804A2360;
+    head = &st->mHead;
+    if (st->mHead == 0) {
         return -1;
     }
-    var_r28 = FIELD(lbl_804A2360, u8 **, 0x10);
-    var_r27 = NULL;
-    var_r29 = 0;
-loop_12:
-    if ((var_r28 == NULL) || (var_r29 >= (s16) FIELD(lbl_804A2360, s16 *, 0))) {
-        return -1;
-    }
-    if ((fn_80088DC0(var_r28 + 8, arg0) == 0) && ((u32) FIELD(var_r28, u32 *, 0x1C) == arg1)) {
-        if (var_r27 != NULL) {
-            FIELD(var_r27, u8 **, 0x28) = (u8 *) FIELD(var_r28, u8 **, 0x28);
-        } else {
-            FIELD(lbl_804A2360, u8 **, 0x10) = (u8 *) FIELD(var_r28, u8 **, 0x28);
+    e = st->mHead;
+    prev = 0;
+    i = 0;
+    while (e != 0 && i < st->mCount) {
+        if (fn_80088DC0(e->mAddr, arg0) == 0 && e->mId == arg1) {
+            if (prev != 0) {
+                prev->mNext = e->mNext;
+            } else {
+                *head = e->mNext;
+            }
+            if (st->mTail == e) {
+                st->mTail = prev;
+            }
+            e->mUsed = 0;
+            e->mNext = 0;
+            e->m24 = 0;
+            return 0;
         }
-        if ((u8 *) FIELD(lbl_804A2360, u8 **, 0x14) == var_r28) {
-            FIELD(lbl_804A2360, u8 **, 0x14) = var_r27;
-        }
-        FIELD(var_r28, s16 *, 4) = 0;
-        FIELD(var_r28, u8 **, 0x28) = NULL;
-        FIELD(var_r28, s16 *, 0x24) = 0;
-        return 0;
+        prev = e;
+        e = e->mNext;
+        i++;
     }
-    var_r27 = var_r28;
-    var_r28 = FIELD(var_r28, u8 **, 0x28);
-    var_r29 += 1;
-    goto loop_12;
+    return -1;
 }
 
 u8 *fn_80094458(s32 arg0, s32 arg1, s8 arg2) {
@@ -3036,55 +3058,43 @@ void fn_80098320(u8 *arg0) {
 }
 
 void fn_80098334(u8 *arg0, s32 arg1, s32 arg2) {
-    s16 var_r9;
-    s32 temp_r6;
-    s32 temp_r6_2;
-    u8 *temp_r4;
-    u8 *var_r7;
-    u8 *var_r8;
+    Tcb *t;
+    TcbTimed *e;
+    TcbTimed *p;
+    s16 i;
 
-    var_r7 = arg0;
-    FIELD(arg0, s32 *, 0x2EC) = (s32) (FIELD(arg0, s32 *, 0x2EC) + (arg2 - arg1));
-    var_r8 = arg0;
-    var_r9 = 0;
-loop_12:
-    if (var_r9 > (s16) FIELD(arg0, s16 *, 0x320)) {
-        return;
-    }
-    temp_r6 = FIELD(var_r7, s32 *, 0x330);
-    if ((arg1 - temp_r6) < 0) {
-        if (var_r9 == 0) {
-            if ((arg2 - temp_r6) <= 0) {
-                if ((arg2 - FIELD(arg0, s32 *, 0x328)) >= 0) {
-                    FIELD(arg0, s32 *, 0x328) = arg2;
-                    FIELD(arg0, s32 *, 0x32C) = (s32) FIELD(arg0, s32 *, 0x238);
-                }
-            } else {
-                FIELD(arg0, s32 *, 0x328) = temp_r6;
-                FIELD(arg0, s32 *, 0x32C) = (s32) FIELD(arg0, s32 *, 0x238);
-                goto block_11;
-            }
-        } else {
-            if ((arg2 - temp_r6) <= 0) {
-                temp_r6_2 = var_r9 * 0x10;
-                temp_r4 = arg0 + temp_r6_2;
-                if ((arg2 - FIELD(temp_r4, s32 *, 0x328)) >= 0) {
-                    FIELD(temp_r4, s32 *, 0x328) = arg2;
-                    FIELD((arg0 + temp_r6_2), s32 *, 0x32C) = (s32) FIELD(arg0, s32 *, 0x238);
+    t = (Tcb *) arg0;
+    t->mSentBytes += arg2 - arg1;
+    e = t->mTimed;
+    p = t->mTimed;
+    for (i = 0; i <= t->mTimedCount; i++) {
+        if ((s32) (arg1 - e->mEnd) < 0) {
+            if (i == 0) {
+                if ((s32) (arg2 - e->mEnd) <= 0) {
+                    if ((s32) (arg2 - t->mTimed[0].mSeq) < 0) {
+                        return;
+                    }
+                    t->mTimed[0].mSeq = arg2;
+                    t->mTimed[0].mTime = t->mNow;
                     return;
                 }
-                return;
+                t->mTimed[0].mSeq = e->mEnd;
+                t->mTimed[0].mTime = t->mNow;
+            } else {
+                if ((s32) (arg2 - e->mEnd) <= 0) {
+                    if ((s32) (arg2 - t->mTimed[i].mSeq) < 0) {
+                        return;
+                    }
+                    t->mTimed[i].mSeq = arg2;
+                    t->mTimed[i].mTime = t->mNow;
+                    return;
+                }
+                p->mSeq = e->mEnd;
+                p->mTime = t->mNow;
             }
-            FIELD(var_r8, s32 *, 0x328) = temp_r6;
-            FIELD(var_r8, s32 *, 0x32C) = (s32) FIELD(arg0, s32 *, 0x238);
-            goto block_11;
         }
-    } else {
-block_11:
-        var_r7 += 0x10;
-        var_r8 += 0x10;
-        var_r9 += 1;
-        goto loop_12;
+        e++;
+        p++;
     }
 }
 

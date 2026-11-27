@@ -567,159 +567,87 @@ loop_55:
 }
 
 void fn_8009B4E4(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
-    s16 temp_r8;
-    s16 var_r10;
-    s32 temp_r4;
-    s32 temp_r7;
-    u8 *temp_r4_2;
-    u8 *var_r8;
-    u8 *var_r9;
+    Tcb *t;
+    s16 i;
 
-    if (arg1 >= 0) {
-        temp_r8 = FIELD(arg0, s16 *, 0xF8);
-        if ((arg1 <= (s32) (temp_r8 + 1)) && (arg1 <= 0x1F)) {
-            if (temp_r8 >= 0x1F) {
-                FIELD(arg0, s16 *, 0xF8) = 0x1E;
-            }
-            var_r10 = FIELD(arg0, s16 *, 0xF8);
-            var_r8 = arg0 + (var_r10 * 8);
-            var_r9 = var_r8;
-loop_7:
-            if (var_r10 >= arg1) {
-                temp_r7 = FIELD(var_r8, s32 *, 0xFC);
-                var_r10 -= 1;
-                temp_r4 = FIELD(var_r8, s32 *, 0x100);
-                var_r8 -= 8;
-                FIELD(var_r9, s32 *, 0x104) = temp_r7;
-                FIELD(var_r9, s32 *, 0x108) = temp_r4;
-                var_r9 -= 8;
-                goto loop_7;
-            }
-            temp_r4_2 = arg0 + (arg1 * 8);
-            FIELD(temp_r4_2, s32 *, 0xFC) = arg2;
-            FIELD(temp_r4_2, s32 *, 0x100) = arg3;
-            FIELD(arg0, s16 *, 0xF8) = (s16) (FIELD(arg0, s16 *, 0xF8) + 1);
-            FIELD(arg0, s32 *, 0xF4) = (s32) (FIELD(arg0, s32 *, 0xF4) + (arg3 - arg2));
-        }
+    t = (Tcb *) arg0;
+    if (arg1 < 0) {
+        return;
     }
+    if (arg1 > t->mOooCount + 1) {
+        return;
+    }
+    if (arg1 > 0x1F) {
+        return;
+    }
+    if (t->mOooCount >= 0x1F) {
+        t->mOooCount = 0x1E;
+    }
+    for (i = t->mOooCount; i >= arg1; i--) {
+        t->mOoo[i + 1] = t->mOoo[i];
+    }
+    t->mOoo[arg1].mStart = arg2;
+    t->mOoo[arg1].mEnd = arg3;
+    t->mOooCount++;
+    t->mOooBytes += arg3 - arg2;
 }
 
 void fn_8009B588(u8 *arg0) {
-    s16 var_r8;
-    s16 var_r9;
-    s32 temp_r0;
-    s32 temp_r4_2;
-    u32 temp_r4;
-    u8 *var_r5;
-    u8 *var_r6;
-    u8 *var_r7;
+    Tcb *t;
+    s16 i;
+    s16 j;
 
-    var_r7 = arg0;
-    var_r8 = 0;
-loop_8:
-    if (var_r8 >= 5) {
-        return;
-    }
-    temp_r4 = FIELD(var_r7, u32 *, 0x2FC);
-    if ((u32) FIELD(var_r7, u32 *, 0x2F8) != temp_r4) {
-        if ((temp_r4 - FIELD(arg0, s32 *, 0x228)) <= 0) {
-            var_r5 = arg0 + (var_r8 * 8);
-            var_r9 = var_r8;
-            var_r6 = var_r5;
-loop_5:
-            if (var_r9 < 4) {
-                temp_r4_2 = FIELD(var_r5, s32 *, 0x300);
-                var_r9 += 1;
-                temp_r0 = FIELD(var_r5, s32 *, 0x304);
-                var_r5 += 8;
-                FIELD(var_r6, s32 *, 0x2F8) = temp_r4_2;
-                FIELD(var_r6, s32 *, 0x2FC) = temp_r0;
-                var_r6 += 8;
-                goto loop_5;
-            }
-            FIELD(arg0, s32 *, 0x318) = 0;
-            FIELD(arg0, s32 *, 0x31C) = 0;
-        } else {
-            var_r7 += 8;
-            var_r8 += 1;
+    t = (Tcb *) arg0;
+    i = 0;
+    while (i < 5) {
+        if (t->mSack[i].mStart == t->mSack[i].mEnd) {
+            return;
         }
-        goto loop_8;
+        if ((s32) (t->mSack[i].mEnd - t->mRcvNext) <= 0) {
+            for (j = i; j < 4; j++) {
+                t->mSack[j] = t->mSack[j + 1];
+            }
+            t->mSack[4].mStart = 0;
+            t->mSack[4].mEnd = 0;
+        } else {
+            i++;
+        }
     }
 }
 
 void fn_8009B618(u8 *arg0) {
-    s16 temp_r0;
-    s16 var_r8;
-    s16 var_r8_2;
-    s16 var_r9;
-    s16 var_r9_2;
-    s32 temp_r0_2;
-    s32 temp_r0_3;
-    s32 temp_r4_2;
-    s32 temp_r4_3;
-    u8 *temp_r4;
-    u8 *var_r5;
-    u8 *var_r5_2;
-    u8 *var_r5_3;
-    u8 *var_r6;
-    u8 *var_r6_2;
-    u8 *var_r7;
+    Tcb *t;
+    u32 start;
+    u32 end;
+    s16 i;
+    s16 j;
+    s16 k;
 
-    temp_r0 = FIELD(arg0, s16 *, 0xFA);
-    if (temp_r0 != -1) {
-        temp_r4 = arg0 + (temp_r0 * 8);
-        var_r5 = arg0 + 0x20;
-        var_r6 = var_r5;
-        var_r8 = 4;
-loop_3:
-        if (var_r8 > 0) {
-            temp_r4_2 = FIELD(var_r5, s32 *, 0x2F0);
-            var_r8 -= 1;
-            temp_r0_2 = FIELD(var_r5, s32 *, 0x2F4);
-            var_r5 -= 8;
-            FIELD(var_r6, s32 *, 0x2F8) = temp_r4_2;
-            FIELD(var_r6, s32 *, 0x2FC) = temp_r0_2;
-            var_r6 -= 8;
-            goto loop_3;
+    t = (Tcb *) arg0;
+    if (t->mOooLast == -1) {
+        return;
+    }
+    start = t->mOoo[t->mOooLast].mStart;
+    end = t->mOoo[t->mOooLast].mEnd;
+    for (i = 4; i > 0; i--) {
+        t->mSack[i] = t->mSack[i - 1];
+    }
+    t->mSack[0].mStart = start;
+    t->mSack[0].mEnd = end;
+    for (i = 4; i > 0; i--) {
+        if (t->mSack[i].mStart == t->mSack[i].mEnd) {
+            continue;
         }
-        FIELD(arg0, s32 *, 0x2F8) = (s32) FIELD(temp_r4, s32 *, 0xFC);
-        var_r7 = arg0 + 0x20;
-        var_r8_2 = 4;
-        FIELD(arg0, s32 *, 0x2FC) = (s32) FIELD(temp_r4, s32 *, 0x100);
-loop_16:
-        if (var_r8_2 > 0) {
-            if ((u32) FIELD(var_r7, u32 *, 0x2F8) != (u32) FIELD(var_r7, u32 *, 0x2FC)) {
-                var_r9 = var_r8_2 - 1;
-                var_r5_2 = arg0 + (var_r9 * 8);
-loop_14:
-                if (var_r9 >= 0) {
-                    if (((FIELD(var_r7, u32 *, 0x2F8) - FIELD(var_r5_2, s32 *, 0x2F8)) >= 0) && ((FIELD(var_r7, u32 *, 0x2FC) - FIELD(var_r5_2, s32 *, 0x2FC)) <= 0)) {
-                        var_r9_2 = var_r8_2;
-                        var_r5_3 = arg0 + (var_r8_2 * 8);
-                        var_r6_2 = arg0 + (var_r8_2 * 8);
-loop_11:
-                        if (var_r9_2 < 5) {
-                            temp_r4_3 = FIELD(var_r5_3, s32 *, 0x300);
-                            var_r9_2 += 1;
-                            temp_r0_3 = FIELD(var_r5_3, s32 *, 0x304);
-                            var_r5_3 += 8;
-                            FIELD(var_r6_2, s32 *, 0x2F8) = temp_r4_3;
-                            FIELD(var_r6_2, s32 *, 0x2FC) = temp_r0_3;
-                            var_r6_2 += 8;
-                            goto loop_11;
-                        }
-                        FIELD(arg0, s32 *, 0x318) = 0;
-                        FIELD(arg0, s32 *, 0x31C) = 0;
-                    } else {
-                        var_r5_2 -= 8;
-                        var_r9 -= 1;
-                        goto loop_14;
-                    }
+        for (j = i - 1; j >= 0; j--) {
+            if ((s32) (t->mSack[i].mStart - t->mSack[j].mStart) >= 0 &&
+                (s32) (t->mSack[i].mEnd - t->mSack[j].mEnd) <= 0) {
+                for (k = i; k < 5; k++) {
+                    t->mSack[k] = t->mSack[k + 1];
                 }
+                t->mSack[4].mStart = 0;
+                t->mSack[4].mEnd = 0;
+                break;
             }
-            var_r7 -= 8;
-            var_r8_2 -= 1;
-            goto loop_16;
         }
     }
 }

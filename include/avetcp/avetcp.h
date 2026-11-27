@@ -60,6 +60,20 @@ typedef struct TcbWait {
 
 /* A TCP connection (0x55C bytes); the table's base pointer is
  * lbl_804A2480, a connection's number is its index. */
+/* A byte range [start, end) of the sequence space. */
+typedef struct TcbRange {
+    u32 mStart;
+    u32 mEnd;
+} TcbRange;
+
+/* A segment being timed: sent up to mSeq at mTime, ending at mEnd. */
+typedef struct TcbTimed {
+    u32 mSeq;
+    s32 mTime;
+    u32 mEnd;
+    u32 mC;
+} TcbTimed;
+
 typedef struct Tcb {
     /* 0x000 */ u8 unk0[4];
     /* 0x004 */ u16 mUsed;           /* 1: the slot is in use */
@@ -77,11 +91,18 @@ typedef struct Tcb {
     /* 0x0E9 */ u8 unkE9[3];
     /* 0x0EC */ u32 mUserLen;        /* bytes asked for */
     /* 0x0F0 */ u32 mUserGot;        /* bytes given this round */
-    /* 0x0F4 */ u8 unkF4[0x1FC - 0xF4];
+    /* 0x0F4 */ s32 mOooBytes;        /* bytes held out of order */
+    /* 0x0F8 */ s16 mOooCount;        /* ranges held */
+    /* 0x0FA */ s16 mOooLast;         /* the range added last (-1: none) */
+    /* 0x0FC */ TcbRange mOoo[32];   /* the out-of-order ranges (start, end) */
     /* 0x1FC */ s32 m1FC;
     /* 0x200 */ s32 mUserArg;        /* the receive callback's argument */
     /* 0x204 */ u8 mFlags2;
-    /* 0x205 */ u8 unk205[0x2A4 - 0x205];
+    /* 0x205 */ u8 unk205[0x228 - 0x205];
+    /* 0x228 */ u32 mRcvNext;         /* the next sequence number expected */
+    /* 0x22C */ u8 unk22C[0x238 - 0x22C];
+    /* 0x238 */ s32 mNow;             /* the connection's clock */
+    /* 0x23C */ u8 unk23C[0x2A4 - 0x23C];
     /* 0x2A4 */ TcbWait mRecvWait;
     /* 0x2AC */ TcbWait mCloseWait;
     /* 0x2B4 */ TcbWait mSendWait;
@@ -90,7 +111,14 @@ typedef struct Tcb {
     /* 0x2C8 */ s32 m2C8;
     /* 0x2CC */ u8 unk2CC[4];
     /* 0x2D0 */ s32 m2D0;
-    /* 0x2D4 */ u8 unk2D4[0x534 - 0x2D4];
+    /* 0x2D4 */ u8 unk2D4[0x2EC - 0x2D4];
+    /* 0x2EC */ s32 mSentBytes;       /* bytes sent and not yet timed */
+    /* 0x2F0 */ u8 unk2F0[0x2F8 - 0x2F0];
+    /* 0x2F8 */ TcbRange mSack[5];   /* the SACK blocks to report, newest first */
+    /* 0x320 */ s16 mTimedCount;      /* the last timed segment */
+    /* 0x322 */ u8 unk322[6];
+    /* 0x328 */ TcbTimed mTimed[4];  /* the segments being timed */
+    /* 0x368 */ u8 unk368[0x534 - 0x368];
     /* 0x534 */ u32 mRecvSize;       /* the receive ring's size */
     /* 0x538 */ u8 unk538[4];
     /* 0x53C */ u32 m53C;

@@ -253,3 +253,35 @@ Every AVE-TCP unit now has a source; none is left as asm.
   temporary (`n = arg0[6]; if (n) arg0[6] = n - 1;`).
 - Register assignment for saved registers did not follow declaration order
   in fn_8007A504 (all six orders tried score the same); it's left at 91%.
+
+## Polish pass 2
+
+Hand rewrites from the asm (functions that were 0% or m2c-shaped):
+
+| Function | Before | After | What it is |
+|---|---|---|---|
+| unk_8007A06C `fn_8007A690` | 0% | 97.7% | IPCP option parser (addresses 1/3, VJ compression 2, DNS 0x81/0x83) |
+| unk_80088F2C `fn_80089A10` | 0% | 94.2% | IP output: header, checksum, fragmentation over an IoList |
+| unk_80088F2C `fn_80089010` | 30.9% | 94.8% | IP input: checks, reassembly, protocol dispatch, raw sockets, ICMP unreachable |
+| unk_80088F2C `fn_80089EC8` | 25.3% | 100% | pseudo-header checksum |
+| unk_80088F2C `fn_80089F7C` | 78% | 100% | checksum of an IoList |
+| unk_80088F2C `fn_80088F74` | 43.8% | 94.2% | IP init (tags the raw-socket slots "IP4"+n) |
+| unk_80088F2C `fn_8008A1D4` | 65.8% | 100% | raw-socket slot allocation |
+| unk_80088F2C `fn_8008A0B0` | 74.6% | 99.3% | raw-socket bind |
+| unk_80088F2C `fn_80089944` | 87.8% | 99.2% | raw-socket send |
+| unk_8009A948 `fn_8009B4E4` | 40.3% | 100% | insert an out-of-order range |
+| unk_8009A948 `fn_8009B588` | 46.5% | 100% | drop SACK blocks below rcv.nxt |
+| unk_8009A948 `fn_8009B618` | 44.0% | 100% | report the newest range as a SACK block, drop contained ones |
+| unk_80093978 `fn_8009436C` | 0% | 95.2% | remove a reassembly entry |
+| unk_80093978 `fn_80098334` | 0% | 99.8% | update the timed segments after a send |
+
+Header (`include/avetcp/avetcp.h`), offsets unchanged: `TcbRange`, `TcbTimed`; `Tcb` gains `mOooBytes`/`mOooCount`/`mOooLast`/`mOoo[32]` (0xF4–0x1FC), `mRcvNext` (0x228), `mNow` (0x238), `mSentBytes` (0x2EC), `mSack[5]` (0x2F8), `mTimedCount` (0x320), `mTimed[4]` (0x328).
+
+Patterns:
+- **The ones'-complement fold:** `sum = (sum >> 16) + (sum & 0xFFFF); sum += sum >> 16;` gives the original's `clrlwi`/`srwi`/`add r3,r0,r3` (neither `(sum >> 16) + sum` nor its swap does).
+- **Frame padding:** when our frame is short by a few words just below the address-taken locals, unused named locals (`s32 pad0;`) declared after them fill it (fn_80089A10, fn_80089010).
+- **Typed parameters** instead of casting into locals remove an `addi`/`mr` copy (fn_80089A10's IoList, fn_80089944's u8 arguments; no conversions at the call).
+- **Range fields are unsigned** (`cmplw` on equality tests) but compared through `(s32)(a - b)`.
+- **Two scalars, not a struct temporary,** for a saved range: a struct copy goes to the stack.
+- **A one-case switch** reproduces `beq` into code + `b` past (fn_8007A690's `mProto == 0x2D` with a default branch; fn_80089010's `rc == -2`).
+- Not solved: fn_8007A690's `type < 8` mapping (`bge`/`b`, as in fn_8007A504); folding a struct member offset into each displacement when the original walks two pointers from the struct base (fn_80098334).
