@@ -1170,7 +1170,7 @@ public:
     virtual void OnRevive(int a);  // slot 0xD4 (placeholder)
     // A damage phenomenon for an attack (placeholder).
     virtual class PhenomenonDamage* MakeAttack(s16 power, int a, int flags, int b); // slot 0xD8
-    virtual u8 CanEscape() { return 0; } // slot 0xDC (inline; placeholder)
+    virtual u8 CanEscape(Angle* dir) { return 0; } // slot 0xDC (inline): whether it may escape that way (placeholder)
     virtual u8 VE0(Vec2* to); // slot 0xE0: walks to a point if it can (placeholder)
     virtual void OnWatchedEscaped(SCreature* who) {} // slot 0xE4 (inline; placeholder)
     virtual int Watch(SCreature* target); // slot 0xE8: onFindEnemy (placeholder)
@@ -1342,7 +1342,7 @@ public:
     SAbioBox(int a);
     virtual ~SAbioBox() {}
     virtual void V90(int noWarp);
-    virtual u8 CanEscape() { return 1; }
+    virtual u8 CanEscape(Angle* dir) { return 1; }
     virtual void OnAsk(SCreature* asker);
     virtual void OnOpen(SCreature* by) = 0;                         // slot 0x154
     virtual void OnItem(SCreature* by, int item, int result) = 0;   // slot 0x158
@@ -1469,7 +1469,7 @@ public:
     virtual void ActFailed(u16 target);
     virtual void OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show);
     virtual void OnHpZero();
-    virtual u8 CanEscape();
+    virtual u8 CanEscape(Angle* dir);
     virtual void OnWatchedEscaped(SCreature* who);
     virtual int Watch(SCreature* target);
     virtual void UpdateMove();
@@ -1600,6 +1600,22 @@ public:
     virtual u8 V70();
     virtual u8 V130(SCreature* other);
     virtual void V134(SCreature* helper);
+    virtual void Act(u16 target, int* kind);
+    virtual u8 VB8();
+    virtual void ActFailed(u16 target);
+    virtual void OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show);
+    virtual class PhenomenonDamage* MakeAttack(s16 power, int a, int flags, int b);
+    virtual u8 CanEscape(Angle* dir);
+    virtual const u16* V48();
+    virtual u8 VE0(Vec2* to);
+    virtual void OnWatchedEscaped(SCreature* who);
+    virtual void OnRevive(int a);
+    virtual void VEC(u32 kind);
+    virtual void VF0(u32 kind);
+    virtual void SetPowerTo(int power);
+    virtual void VA0();
+    virtual u8 V144(void* thread, int priority);
+    virtual void OnAsk(SCreature* asker);
     // Its own virtuals (slots 0x154-0x178; SCreature's end at 0x150).
     virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
     virtual void V158(const u8* look); // slot 0x158 (empty in SPlayer)
@@ -1639,6 +1655,8 @@ public:
     void OnUnprebound(SCreature* monster, int cause);
     void DropFarthestPreBinder();
     void ReleasePreBinders(int cause);
+    void NotifyBinders(u32* count);
+    void TickPreBinders();
 
     /* 0x47C */ u8 unk47C[0x480 - 0x47C];
     /* 0x480 */ char mName[0xD]; // GetName (placeholder)

@@ -2017,7 +2017,7 @@ void SCreature::OnHitSpecial(SCreature* by, s16 motion, int damage) {
 }
 
 u8 SCreature::FindEscapePos(Angle* dir, Vec2* out) {
-    if (!CanEscape()) {
+    if (!CanEscape(dir)) {
         return 0;
     }
     u8 found = 0;

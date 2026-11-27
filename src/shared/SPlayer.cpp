@@ -13,7 +13,15 @@
 #include "game/SItem.h"
 #include "game/Camera.h"
 #include "game/ManualMsgSender.h"
+#include "game/Phenomenon.h"
+#include "game/Random.h"
 #include "game/main/mpsStream.h"
+
+#ifdef MODULE_SERVER
+#define ZONE_EVENT_FLAG 0x530
+#else
+#define ZONE_EVENT_FLAG 0x4F0
+#endif
 
 #ifdef MODULE_SERVER
 #define PLAYER_GRANTS 0x13
@@ -51,7 +59,6 @@ void fn_2_B98EC(SPlayer* p);
 void fn_2_B993C(SPlayer* p);
 void fn_2_B9EAC(SPlayer* p);
 void fn_2_BA184(SPlayer* p);
-void fn_2_B86F8(SPlayer* p);
 }
 void HostBD28(void* p, u16 a);
 u8 WorldQuery1();
@@ -590,7 +597,7 @@ void SPlayer::VF8() {
         fn_2_BA184(this);
     }
     if (V70()) {
-        fn_2_B86F8(this);
+        TickPreBinders();
     }
 }
 
@@ -1718,6 +1725,409 @@ void SPlayer::V134(SCreature* helper) {
         if (VB8() && mParams.mSlots[2] != 4 && !ActConfused()) {
             ScriptValue arg = ScriptValue::Make(ScriptRawOf(helper->ScriptSelf()));
             CallMethod("onHaveRemoteAction", 1, (int)&arg);
+        }
+    }
+}
+
+// ---- Turns.
+
+// Waits for the hands it asked for (StateSPlayerWaitConnectHands.cpp).
+class StateSPlayerWaitConnectHands : public ActionStateSCreature {
+public:
+    StateSPlayerWaitConnectHands() { mPartner = 0; }
+    virtual void Update(SCreature* owner);
+    virtual void Enter(SCreature* owner);
+    virtual void Exit(SCreature* owner);
+    virtual int GetId();
+    /* 0x4 */ int mPartner;
+};
+
+extern "C" {
+u8 fn_2_BA278(SPlayer* p);
+u8 fn_2_CA5B4(SActionQueue* queue, u16 a, u16 b); // a turn is queued (placeholder)
+u8 fn_2_BBB48(SPlayer* p);
+void fn_2_BBBE4(SPlayer* p, s16 power);
+}
+u8 CriticalChance(CCreature* creature);
+
+void SPlayer::Act(u16 target, int* kind) {
+    if (CanGuard()) {
+        SetTarget(target);
+    }
+    s8 count;
+    SCreature* allies[SCreatureList::MAX];
+    CollectTargetedAllies(&count, allies);
+    u32 n;
+    NotifyBinders(&n);
+    if (n == 0) {
+        V11C(2);
+    }
+    OnIdle();
+    NotifyAllies(count, allies, (ActionKind*)kind);
+    m5AD = 0;
+    if (mFollowers.mCount > 0 && fn_2_BA278(this)) {
+        BA1E8();
+        if (CanGuard()) {
+            m5AD = 1;
+        }
+    }
+    if (IsTurnWaitDone()) {
+        SetAction(new (this) StateSPlayerWaitTurn);
+    } else {
+        EndTurnWait();
+    }
+}
+
+u8 SPlayer::VB8() {
+    if (HasQueuedAction()) {
+        return 0;
+    }
+    if (ActionId(this) == 0xB) {
+        return 0;
+    }
+    return 1;
+}
+
+// A walk over a follower ring.
+struct FollowerRingIter {
+    FollowerRingIter(SCreatureRing4* ring) : mRing(ring), mIndex(0) {}
+    SCreature* Get() { return mRing->At(mIndex); }
+    void Next() {
+        if (mIndex < mRing->mCount) {
+            mIndex++;
+        }
+    }
+    SCreatureRing4* mRing;
+    int mIndex;
+};
+
+// Whether its turn must still wait (a follower or the queue holds one).
+u8 SPlayer::IsTurnWaitDone() {
+    if (mFollowers.mCount > 0 && m5AD) {
+        if (!fn_2_BA278(this)) {
+            return 1;
+        }
+        for (FollowerRingIter it(&mFollowers); it.mIndex < it.mRing->mCount; it.Next()) {
+            if (((SPlayer*)it.Get())->mTurnFlag) {
+                return 1;
+            }
+        }
+    }
+    SZone* zone = mZone;
+    if (zone) {
+        return fn_2_CA5B4(&zone->mActions, mId, mId);
+    }
+    return 0;
+}
+
+// Its turn is over (0x25F while it has m4EC).
+void SPlayer::EndTurnWait() {
+    FaceTarget();
+    if (mHandsReady) {
+        if (ActionId(this) != 0xA) {
+            SetAction(new (this) StateSPlayerWaitConnectHands);
+        }
+    } else {
+        Escape();
+    }
+    if (!m4EC && !CanGuard()) {
+        Behave();
+    }
+    if (m4EC) {
+        HostSendEscaped(this);
+        u16 id = mId;
+        if (BeginHostMsg(0x25F)) {
+            HostWriteS16(id);
+            EndHostMsg();
+        }
+    }
+}
+
+// The monsters binding it get their turn.
+void SPlayer::NotifyBinders(u32* count) {
+    if (CanGuard()) {
+        BindList* list = &mBinders;
+        *count = 0;
+        for (int i = 0; i < list->mCount; i++) {
+            BindEntry entry = (*list)[i];
+            if (entry.mKind == 1) {
+                BindEntry binder = (*list)[i];
+                CCreature* c = (CCreature*)mZone->FindObject(binder.mId);
+                if (c) {
+                    (*count)++;
+                    CreatureCallC7BAC(c)->OnActionTurn(this);
+                }
+            }
+            if (i >= list->mCount) {
+                HANG();
+            }
+        }
+    }
+}
+
+// The pre-binders in reach get a turn; the others let go.
+void SPlayer::OnIdle() {
+    BindList copy = mBinders;
+    for (BindCursor it(&copy); !it.IsEnd(); ++it) {
+        BindEntry entry = *it;
+        if (entry.mKind == 2) {
+            BindEntry binder = *it;
+            CCreature* c = (CCreature*)mZone->FindObject(binder.mId);
+            if (c) {
+                SMonster* m = CreatureCallC7BAC(c);
+                if (!InReach(m)) {
+                    Unprebind(m, 2);
+                } else {
+                    m->OnActionTurn(this);
+                }
+            }
+        }
+    }
+}
+
+void SPlayer::TickPreBinders() {
+    if (!V70()) {
+        m59C = 0;
+    }
+    m59C += mZone->mFrames;
+    if (m59C >= 0x1E) {
+        m59C = 0;
+        OnIdle();
+    }
+}
+
+void SPlayer::ActFailed(u16 target) {
+    Escape();
+    if (m4EC) {
+        HostSendEscaped(this);
+        u16 id = mId;
+        if (BeginHostMsg(0x25F)) {
+            HostWriteS16(id);
+            EndHostMsg();
+        }
+    }
+}
+
+void SPlayer::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show) {
+    SCreature::OnDamaged(by, amount, power, result, show);
+    PlayerStop(this, 0);
+    if (unk2 == 0x11 && fn_2_BBB48(this)) {
+        fn_2_BBBE4(this, power);
+    }
+}
+
+// Its attack: with its weapon when it holds one and is well.
+PhenomenonDamage* SPlayer::MakeAttack(s16 power, int a, int flags, int b) {
+    u8 weapon = a;
+    if (GetStatus()->mState != 0x21) {
+        weapon = 0;
+    }
+    SWeapon* w = (SWeapon*)PlayerEquipped((SAccountPlayer*)this, 0);
+    PhenomenonDamage* p;
+    if (weapon && w) {
+        u8 crit = CriticalChance(Base());
+        p = w->MakeDamage(this, Base()->GetAttack(b), crit, power, flags);
+    } else {
+        p = new PhenomenonDamageNormal(1, (s16)Base()->GetAttack(b), power);
+        p->SetCritical(CriticalChance(Base()));
+        p->mDamageFlags = flags;
+    }
+    p->mSource = this;
+    return p;
+}
+
+void AngleBetween(f32* angle, CCreature* from, CCreature* to);
+u8 IsAngleNear(f32 a, f32 b, f32 range);
+void PlayerEventEnd(SPlayer* p);
+class StateSCreatureEvent;
+StateSCreatureEvent* CreatureEvent(SCreature* creature);
+extern "C" void fn_2_1E580(CCreature* c);
+#ifdef MODULE_SERVER
+#define PlayerInit490 fn_4_E7110
+#else
+#define PlayerInit490 fn_2_223B8
+#endif
+extern "C" void PlayerInit490(void* p, SCreature* owner, int a);
+
+// Whether it gets away from the monsters binding it: by its agility
+// against the fastest of them, better when none faces it, and with the
+// escape charm (item 0x46).
+u8 SPlayer::CanEscape(Angle* dir) {
+    s16 fastest = -1;
+    u8 unseen = 0;
+    SCreatureList list = GetWatchers(1);
+    for (int i = 0; i < list.mCount; i++) {
+        SCreature* m = list[i];
+        if (m) {
+            if ((m->mType & 0x20) && ((const s8*)&(gMonsterStats - 0x27)[m->unk2])[1]) {
+                return 0;
+            }
+            if (m->mParams.mSlots[2] != 4 && m->mParams.mSlots[2] != 3) {
+                if ((u8)m->Base()->GetAgility() > fastest) {
+                    fastest = (u8)m->Base()->GetAgility();
+                }
+                f32 angle;
+                AngleBetween(&angle, Base(), m->Base());
+                if (IsAngleNear(dir->value, angle, 0.7853982f)) {
+                    unseen = 1;
+                }
+            }
+        }
+    }
+    f32 chance = 1.0f;
+    bool stunned = mParams.mSlots[3] == 5;
+    if (fastest != -1) {
+        if (unseen) {
+            chance = (stunned ? 0.8 : 0.0) + (f32)((u8)Base()->GetAgility() - (u8)fastest) / 100.0f;
+        } else {
+            chance = (stunned ? 1.0 : 0.5) + (f32)((u8)Base()->GetAgility() - (u8)fastest) / 100.0f;
+        }
+    }
+    if (V48() && V48()[1] == 0x46) {
+        chance += 0.5f;
+    }
+    return fn_8001A790(&lbl_801ACAA4, chance) != 0;
+}
+
+const u16* SPlayer::V48() {
+    return m4D8;
+}
+
+// Walks to a point unless that leaves its hands' leader too far behind.
+u8 SPlayer::VE0(Vec2* to) {
+    SCreature* leader = GetHandsLeader();
+    if (leader && fn_8000874C(to, &leader->mPos) > 14.0f) {
+        return 0;
+    }
+    return SCreature::VE0(to);
+}
+
+SCreature* SPlayer::GetHandsLeader() {
+    return 0;
+}
+
+// The last monster binding it escaped: it escapes too.
+void SPlayer::OnWatchedEscaped(SCreature* who) {
+    if ((u8)V114() == 1) {
+        if (mHp > 0 && ActionId(this) == 1) {
+            SetAction(new (this) StateSPlayerEscaped);
+        }
+        if (ActionId(this) == 0xB) {
+            mWaitingTurn = 0;
+            SetAction(new (this) StateSPlayerEscaped);
+        }
+    }
+}
+
+void SPlayer::OnRevive(int a) {
+    SCreature::OnRevive(a);
+    if (ActionId(this) != 2) {
+        PlayerEventEnd(this);
+    }
+}
+
+void SPlayer::VEC(u32 kind) {
+    SCreature::VEC(kind);
+}
+
+void SPlayer::VF0(u32 kind) {
+    SCreature::VF0(kind);
+}
+
+void SPlayer::SetPowerTo(int power) {
+    SCreature::SetPowerTo(power);
+    if (m4EC) {
+        HostSendEscaped(this);
+        s16 value = mPower;
+        u16 id = mId;
+        if (BeginHostMsg(0x25E)) {
+            HostWriteS16(id);
+            HostWriteS16(value);
+            EndHostMsg();
+        }
+    }
+}
+
+// Its stats changed: keeps its HP and power in step with the maxima.
+void SPlayer::VA0() {
+    s16 maxHp = Base()->GetMaxHp();
+    int maxPower = Base()->GetMaxPower();
+    Base()->ApplyStats();
+    s16 hp = mHp;
+    if (Base()->GetMaxHp() > maxHp) {
+        hp += Base()->GetMaxHp() - maxHp;
+    } else if (mHp > Base()->GetMaxHp()) {
+        hp = Base()->GetMaxHp();
+    }
+    SetHp(hp);
+    if (Base()->GetMaxPower() > maxPower) {
+        mPower += Base()->GetMaxPower() - maxPower;
+    } else if (mPower > Base()->GetMaxPower()) {
+        mPower = Base()->GetMaxPower();
+    }
+    PlayerInit490(m490, this, 0);
+    u8 tell = 0;
+    if (unk2 == 1 && unk14 >= 10 && !(mResistFlags & 0x3F)) {
+        tell = 1;
+        mResistFlags |= 1 << fn_8001A830(&lbl_801ACAA4, 0, 5);
+    }
+    u8 linked = 0;
+    if (V74() || V78()) {
+        linked = 1;
+    }
+    if (linked) {
+        tell = 1;
+    }
+    if (tell) {
+        TellLeader(1);
+    }
+}
+
+u8 SPlayer::V144(void* thread, int priority) {
+    if (ActionId(this) != 2 || *(int*)((u8*)CreatureEvent(this) + 0x10) < priority) {
+        PlayerStop(this, 0);
+        mWaitingTurn = 0;
+    }
+    return SCreature::V144(thread, priority);
+}
+
+void SPlayer::OnAsk(SCreature* asker) {
+    if ((mType == 0x8011 && !m4EC) || mType == 0x8014) {
+        if (m165) {
+            EndActing(true);
+        }
+        SCreature::OnAsk(asker);
+    }
+}
+
+// An event lets it go: its look and speed come back (0x1CD, 0x1F8).
+void PlayerEventLeave(SPlayer* p) {
+    if ((p->mType != 0x8014 || p->mLeader) && !(p->mFlags48 & 8)) {
+        SZone* zone = p->mZone;
+        if (!zone) {
+            HANG();
+        }
+        zone->Touch();
+        if (!*((s8*)p->mZone + ZONE_EVENT_FLAG)) {
+            p->unk21 &= ~0x10;
+            u16 id = p->mId;
+            if (BeginHostMsg(0x1CD)) {
+                HostWriteS16(id);
+                HostWriteS8(0);
+                EndHostMsg();
+            }
+        }
+        p->mFlags22 &= ~4;
+        p->unk21 &= ~0x80;
+        fn_2_1E580(p->Base());
+        p->m44 = 0xFF;
+        p->m161 = -1;
+        f32 speed = p->m30;
+        u16 id = p->mId;
+        if (BeginHostMsg(0x1F8)) {
+            HostWriteS16(id);
+            HostWriteFloat(speed);
+            EndHostMsg();
         }
     }
 }

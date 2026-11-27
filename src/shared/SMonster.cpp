@@ -310,7 +310,7 @@ int SMonster::V34() {
     return MonsterStat16(Stats(unk2));
 }
 
-u8 SMonster::CanEscape() {
+u8 SMonster::CanEscape(Angle* dir) {
     return fn_8001AA98(&lbl_801ACAA4, 0.0f, 1.0f) < 0.9f;
 }
 
