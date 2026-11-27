@@ -5,18 +5,13 @@
 #include "game/Item.h"
 
 class SCreature;
+class SPlayer;
 class Phenomenon;
 struct PhenomenonResult;
 struct TechniqueMsg;
 class SAccountPlayer;
 
-// A host creature's backpack (SBackpack.cpp); what the items' V2C/V30 get.
-// Placeholder names.
-struct SBackpack {
-    /* 0x00 */ u8 unk0[0x48];
-    /* 0x48 */ SCreature* mOwner;
-    /* 0x4C */ // the item list
-};
+struct SBackpack; // below: what the items' V2C/V30 get
 
 // Sends an item use's results to the clients (SItem.cpp; placeholder).
 void SendItemResult(SCreature* user, int a, u16 target, u16 netId, int id, TechniqueMsg* msg);
@@ -69,6 +64,26 @@ struct SItem : public Item {
     virtual Phenomenon* MakePhenomenon(SCreature* user, SCreature* target);    // slot 0x28 (SItem: none)
     virtual void V2C(SBackpack* bag); // slot 0x2C (SItem: nothing)
     virtual void V30(SBackpack* bag); // slot 0x30 (SItem: nothing)
+};
+
+// A host creature's backpack (SBackpack.cpp): the bag item, holding up to
+// 14 items in a list over its slot block. The host code also sees it as
+// SBag (SCreature.h). Placeholder names.
+struct SBackpack : public SItem {
+    SBackpack(SPlayer* owner);
+    virtual ~SBackpack();
+
+    // Its item list (an ItemList, ItemList.h; kept opaque here because
+    // some host sources declare their own ItemList).
+    struct List {
+        /* 0x0 */ SItem** mItems;
+        /* 0x4 */ u8 mMax;
+        /* 0x5 */ u8 mCount;
+    };
+
+    /* 0x10 */ SItem* mSlots[14];
+    /* 0x48 */ SCreature* mOwner;
+    /* 0x4C */ List mList;
 };
 
 // Usable tools (SToolItem.cpp).
