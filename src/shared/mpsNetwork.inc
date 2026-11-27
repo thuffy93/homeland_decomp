@@ -128,6 +128,7 @@ static s16 sEtherHandle = -1;
 // The PPP state (fn_80075C40).
 struct mpsPppState {
     /* 0x00 */ s16 mResult;
+    /* 0x02 */ s16 unk2;
     /* 0x04 */ s16 mState;
     /* 0x06 */ s16 mError;
     /* 0x08 */ u8 unk8[8];
@@ -1090,8 +1091,31 @@ void mpsGetAddress(u32* out) {
 #endif
 
 // Whether the link is up.
+// The same test as LinkUpInline, written with boolean results.
 int mpsIsLinkUp() {
-    return LinkUpInline(&sNet);
+    if (sIfHandle == -1) {
+        return 0;
+    }
+    switch (sNet.mSettings.mMode) {
+    case 0:
+    case 1: {
+        mpsPppState p;
+        memset(&p, 0, 0x38);
+        fn_80075C40(&p);
+        if (p.mState == 4) {
+            return 1;
+        }
+        return 0;
+    }
+    case 2:
+        if (GetEtherLinkState() != 1) {
+            return 0;
+        }
+        return fn_800A0990() == 3;
+    case 3:
+        return GetEtherLinkState() == 1;
+    }
+    return 0;
 }
 
 // Takes the link down.
