@@ -1185,11 +1185,11 @@ public:
     virtual struct SEquipSlots* GetEquipSlots() { return 0; } // slot 0x104 (inline; placeholder)
     virtual void* V108() { return 0; } // slot 0x108 (inline): the equipped items (placeholder)
     virtual void* V10C() { return 0; } // slot 0x10C (inline)
-    virtual int V110() { return 0; } // slot 0x110 (inline)
+    virtual int V110(SCreature* other) { return 0; } // slot 0x110 (inline)
     virtual u8 V114() { return 0; } // slot 0x114 (inline; placeholder; a size class?)
     virtual void OnEscaped() {} // slot 0x118 (inline; placeholder)
-    virtual void V11C() {} // slot 0x11C (inline)
-    virtual int V120() { return 0; } // slot 0x120 (inline)
+    virtual void V11C(int a) {} // slot 0x11C (inline)
+    virtual SCreature* V120() { return 0; } // slot 0x120 (inline)
     // The creatures watching this one (placeholder).
     virtual SCreatureList GetWatchers(int a) { // slot 0x124 (inline: none)
         SCreatureList list;
@@ -1197,7 +1197,7 @@ public:
         return list;
     }
     virtual int V128() { return 0; } // slot 0x128 (inline)
-    virtual int V12C() { return 0; } // slot 0x12C (inline)
+    virtual int V12C(SCreature* other) { return 0; } // slot 0x12C (inline)
     virtual u8 V130(SCreature* other) { return 0; } // slot 0x130 (inline; placeholder)
     virtual void V134(SCreature* helper) {} // slot 0x134 (inline): an ally helps (placeholder)
     // Before a technique of this creature is applied to target (placeholder).
@@ -1445,30 +1445,94 @@ public:
     /* 0x4A4 */ char mName[0x15];
 };
 
-// A monster (SMonster.cpp; type & 0x20). Placeholder names.
+// A monster (SMonster.cpp; type 0x8020). It keeps a 2-bit mark per player
+// (0: none, 1: met) and the player it is fighting (mTarget), answers the
+// players' turns through its script (onActionTurn, onHaveRemoteAction,
+// onEscaped), and when it falls shares its exp among the players near it
+// and may drop a box. Placeholder names.
 class SMonster : public SCreature {
 public:
+    SMonster(int kind);
+    virtual ~SMonster();
+    virtual int GetHitBonus();
+    virtual int GetEvadeBonus();
+    virtual int V30();
+    virtual int V34();
+    virtual u8 V64(SCreature* other);
+    virtual u8 CanGuard(); // a player is fighting it (placeholder name)
+    virtual u8 V70();      // a player is near it in battle (placeholder)
+    virtual void V90(int noWarp);
+    virtual void V94();
+    virtual void Act(u16 target, int* kind);
+    virtual u8 VB8();
+    virtual void ActFailed(u16 target);
+    virtual void OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show);
+    virtual void OnHpZero();
+    virtual u8 CanEscape();
+    virtual void OnWatchedEscaped(SCreature* who);
+    virtual int Watch(SCreature* target);
+    virtual void UpdateMove();
+    virtual void VF8();
+    virtual void Escape();
+    virtual void* V10C();
+    virtual int V110(SCreature* other);
+    virtual u8 V114();
+    virtual void OnEscaped();
+    virtual void V11C(int cause);
+    virtual SCreature* V120();
+    virtual SCreatureList GetWatchers(int a);
+    virtual int V128();
+    virtual int V12C(SCreature* other);
+    virtual u8 V130(SCreature* other);
+    virtual void V134(SCreature* helper);
+    virtual void OnTechniqueTarget(SCreature* target);
+    virtual void EnterZone(SZone* zone, const Vec2& pos);
+    virtual void OnAsk(SCreature* asker);
+
     bool CanBeVeiled(); // fn_2_C7B60: flag 0x40 at +0x23 clear (placeholder)
     // Retargets from from to to when it targets from (alone 0xC710C; placeholder).
     void SwitchTarget(SCreature* from, SCreature* to);
-#ifdef MODULE_SERVER
-    /* 0x47C */ u8 unk47C[0x48A - 0x47C];
+    void ClearEvent();
+    void TakeTurn(SCreature* player);           // a player's turn came (placeholder)
+    void Leave(SCreature* player, int cause);   // a player left the fight (placeholder)
+    void ChooseTarget(u16 a, u16 b);
+    void FaceTarget();
+    f32 EscapeChance(SCreature* player);
+    void ShareExp();
+    SPlayer* LastAttacker();
+    void OnActionTurn(SCreature* player);
+    void MissSwing(SCreature* target);
+    void NopC7B58();
+    void NopC7B5C();
+    void NopC7BBC();
+    u8 Fights(SCreature* player); // the player fights it
+
+    /* 0x47C */ u8 unk47C[4];
+    // A 2-bit mark per player (MonsterList480.cpp; units that define
+    // MonsterList480 first may define SMONSTER_MARKS to see it as one).
+#if defined(SMONSTER_MARKS)
+    /* 0x480 */ MonsterList480 mMarks;
+#elif defined(MODULE_SERVER)
+    /* 0x480 */ u8 mMarks[9];
 #else
-    /* 0x47C */ u8 unk47C[0x486 - 0x47C];
+    /* 0x480 */ u8 mMarks[5];
 #endif
     /* 0x486 / 0x48A */ IdPair mPair;
     /* 0x48A / 0x48E */ u16 mLastId;
-    /* 0x48C / 0x490 */ u8 unk48C[0x48F - 0x48C];
+    /* 0x48C / 0x490 */ u16 mTarget; // the player it fights, 0xFFFF for none
+    /* 0x48E / 0x492 */ u8 m48E;
     /* 0x48F / 0x493 */ s8 mStayHome; // walks back past mWatchRange from home (placeholder)
-    /* 0x490 / 0x494 */ u8 unk490[1];
+    /* 0x490 / 0x494 */ s8 mDropped;  // it has dropped its box
     /* 0x491 / 0x495 */ s8 mHasStolen;  // mStolenItem is set (placeholder)
     /* 0x492 / 0x496 */ u16 mStolenItem; // the item ID it stole (placeholder)
-    /* 0x494 / 0x498 */ u8 unk494[0x498 - 0x494];
+    /* 0x494 / 0x498 */ u16 mEvent; // 0xFFFF: none
     /* 0x498 / 0x49C */ Vec2 mHome; // placeholder
     /* 0x4A0 / 0x4A4 */ f32 mWatchRange; // placeholder
-    /* 0x4A4 / 0x4A8 */ u8 unk4A4[4];
+    /* 0x4A4 / 0x4A8 */ u16 mLastAttacker;
     /* 0x4A8 / 0x4AC */ int mCopyClass; // the script class its copies are spawned from (PhenomenonDoppelganger)
     /* 0x4AC / 0x4B0 */ u16 mCopyKind;
+    /* 0x4B0 / 0x4B4 */ s8 m4B0;
+    /* 0x4B4 / 0x4B8 */ f32 mCallRange; // its allies within it join its fights
 };
 
 inline SMonster* AsMonster(SCreature* c) {
@@ -1522,7 +1586,8 @@ public:
     /* 0x4CC */ u8 unk4CC[0x4E4 - 0x4CC];
     /* 0x4E4 */ s8 mHandsReady; // set by a hands request (placeholder)
     /* 0x4E5 */ u8 mWaitingTurn;
-    /* 0x4E6 */ u8 unk4E6[0x4EC - 0x4E6];
+    /* 0x4E6 */ u8 unk4E6[2];
+    /* 0x4E8 */ int mPlayerIndex; // its slot in the zone (monsters' marks; placeholder)
     /* 0x4EC */ void* m4EC; // placeholder (SItem::FinishSpecial needs it set)
     /* 0x4F0 */ u8 unk4F0[0x500 - 0x4F0];
     /* 0x500 */ SCreature* mLeader; // placeholder

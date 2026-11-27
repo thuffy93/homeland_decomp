@@ -494,6 +494,7 @@ struct NpcStats {
 extern const NpcStats gNpcStats[6]; // kinds 0x21-0x26 (client unk_00CEE4)
 
 struct MonsterStats {
+    // 0x00: its brain kind (BrainKind); 0x04: the exp it gives (int).
     /* 0x00 */ u8 unk0[8];
     /* 0x08 */ int mMoney; // the money it carries
     /* 0x0C */ s16 mHp;
@@ -502,12 +503,20 @@ struct MonsterStats {
     /* 0x11 */ u8 mA;
     /* 0x12 */ u8 mB;
     /* 0x13 */ u8 mC;
+    // 0x14/0x16: s16s (SMonster::V30/V34); 0x18/0x19: the hit and evade bonuses.
     /* 0x14 */ u8 unk14[0x1A - 0x14];
     /* 0x1A */ u8 mBase;
     /* 0x1B */ u8 mRates[13];
     /* 0x28 */ u8 unk28[0x2C - 0x28];
 };
 extern const MonsterStats gMonsterStats[]; // kinds 0x27-0x147
+// (The fields inside its byte arrays; placeholder names.)
+inline u8 MonsterBrain(const MonsterStats& s) { return s.unk0[0]; }
+inline int MonsterExp(const MonsterStats& s) { return *(const int*)&s.unk0[4]; }
+inline s16 MonsterStat14(const MonsterStats& s) { return *(const s16*)&s.unk14[0]; }
+inline s16 MonsterStat16(const MonsterStats& s) { return *(const s16*)&s.unk14[2]; }
+inline s8 MonsterHitBonus(const MonsterStats& s) { return (s8)s.unk14[4]; }
+inline s8 MonsterEvadeBonus(const MonsterStats& s) { return (s8)s.unk14[5]; }
 
 // Up to as many creatures as the object table holds (CCreature::VA4).
 // Placeholder names.
