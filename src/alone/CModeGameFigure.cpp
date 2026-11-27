@@ -239,7 +239,8 @@ static inline int FigureModel(u8 i) {
     return i == 14 ? 499 : i + 1;
 }
 
-static void LoadDone() {
+// Also the accessory screen's first pack step (CModeGameAccessory.cpp).
+void LoadDone() {
     fn_80038CFC(5, 1);
 }
 
