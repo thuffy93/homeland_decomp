@@ -384,6 +384,23 @@ public:
 
 // A free-standing effect at a position (EffectStd.cpp) and its spec.
 
+// An effect that shows a model's camera (EffectCamera.cpp): from its delay
+// on, the game camera looks through the camera node of the model (played
+// backwards when mPersist is set) until the animation ends.
+class EffectCamera : public Effect {
+public:
+    EffectCamera(const EffectSpec* spec);
+    virtual ~EffectCamera();
+    virtual u8 Update();
+    virtual void Start(); // slot 0x10: creates the model
+    virtual u8 IsDone();  // slot 0x14
+    void Init(const EffectSpec* spec);
+    u8 Finished();
+
+    /* 0x10 */ int mId;
+    /* 0x14 */ s16 mDelay;
+};
+
 class EffectStd : public Effect {
 public:
     EffectStd(const EffectStdSpec* spec);

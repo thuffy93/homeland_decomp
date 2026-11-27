@@ -1,0 +1,113 @@
+// A camera effect (client and alone): from its delay on, the game camera
+// looks through the camera node of an effect model (a single model, or a
+// one-part model group, played backwards when mPersist is set) until its
+// animation ends; deleting it gives the camera back.
+#include "types.h"
+#ifdef MODULE_ALONE
+#include "alone/unk_0172C4.h"
+#endif
+#include "game/Effect.h"
+#include "game/Camera.h"
+#include "game/main/TFHSubstNode.h"
+
+extern "C" {
+EffectModel* fn_80036FB8(u32 id, int a, int b, int heap); // create a model
+void fn_80037130(EffectModel* model);
+EffectModelGroup* fn_80037250(u32 id, int a, int b, int heap); // create a model group
+void fn_800373BC(EffectModelGroup* group);
+void fn_8003238C(EffectModelGroup* group);
+void fn_3_1761C(CameraFollow* f, EffectModel* model); // look through the model's camera
+void fn_3_17664(CameraFollow* f, EffectModel* model); // stop looking through it
+}
+
+EffectCamera::EffectCamera(const EffectSpec* spec) {
+    Init(spec);
+}
+
+EffectCamera::~EffectCamera() {
+    EffectModelRef it = EffectModelRef(this);
+    if (it.Get()) {
+        fn_3_17664(&gCamera.mFollow, it.Get());
+    }
+}
+
+void EffectCamera::Init(const EffectSpec* spec) {
+    mId = spec->mId;
+    mDelay = spec->unk4;
+}
+
+u8 EffectCamera::Update() {
+    u8 done = 0;
+    if (mTime >= mDelay) {
+        if (!mPlain && !mModel && mId != -1) {
+            Start();
+        }
+        done = IsDone();
+    }
+    mTime++;
+    return done;
+}
+
+void EffectCamera::Start() {
+    mModel = fn_80037250(mId, 0, 0, 4);
+    if (mModel) {
+        fn_8003238C(mModel);
+        if (!mModel->mCount) {
+            return;
+        }
+        fn_800373BC(mModel);
+        if (mModel->mCount == 0) {
+            while (true) {
+            }
+        }
+        if (mModel->mCount > 1) {
+            while (true) {
+            }
+        }
+        mModel->Part(0);
+        if (mPersist) {
+            TFHSubstNodeAnimation* anim = mModel->mAnim;
+            anim->mTime = anim->mNode->mEndTime;
+            anim->WrapTime();
+            mModel->mAnim->mSpeed = -1.0f;
+        }
+    } else {
+        mPlain = fn_80036FB8(mId, 0, 0, 4);
+        if (!mPlain) {
+            return;
+        }
+        fn_80037130(mPlain);
+    }
+    EffectModelRef it = EffectModelRef(this);
+    if (it.Done() || it.HasNext()) {
+        while (true) {
+        }
+    }
+    fn_3_1761C(&gCamera.mFollow, it.Get());
+}
+
+u8 EffectCamera::Finished() {
+    if (!mPlain && (!mModel || !mModel->mCount)) {
+        return 1;
+    }
+    if (mModel) {
+        u8 done;
+        if (!mPersist) {
+            TFHSubstNodeAnimation* anim = mModel->mAnim;
+            done = 0;
+            if (!anim->mLoop && anim->mTime >= anim->mNode->mEndTime) {
+                done = 1;
+            }
+        } else {
+            done = 0.0f == mModel->mAnim->mTime;
+        }
+        if (!done) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+u8 EffectCamera::IsDone() {
+    return Finished() != 0;
+}

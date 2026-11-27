@@ -126,7 +126,8 @@ void fn_3_182C0(CameraFollow* f, f32 speed);
 struct Effect9B8C4;
 struct Effect94480;
 Effect* fn_3_9B8C4(void* p, const void* spec); // an effect's constructor
-Effect* fn_3_94480(void* p, const void* spec);  // another one
+Effect* __ct__12EffectCameraFPC10EffectSpec(void* p, const void* spec); // EffectCamera.cpp
+#define fn_3_94480 __ct__12EffectCameraFPC10EffectSpec
 
 void fn_3_7FF10();
 void fn_3_7FFC0(u8 keep, int mode);
