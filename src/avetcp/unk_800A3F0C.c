@@ -20,13 +20,14 @@ void fn_800720D4(void* task);
 #define sSessions lbl_804A82F0
 
 /* The session whose cookie tag (0x0103) is in the given discovery tags. */
-PppoeSession* fn_800A3F0C(u8* tags, u16 len) {
+PppoeSession* fn_800A3F0C(u8* tagsIn, u16 len) {
     u16 type;
     u16 size;
-    PppoeSession* found;
     PppoeSession* s;
-    u8* cookie;
+    PppoeSession* found;
+    u8* tags = tagsIn;
     s16 i;
+    u8* cookie;
 
     found = 0;
     while (len != 0) {

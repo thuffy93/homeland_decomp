@@ -1249,8 +1249,8 @@ s32 fn_80087080(DnsQuery* q) {
 
 /* A reverse lookup's request timed out: its queries end. */
 void fn_80087154(DnsRequest* rq, s32 irq) {
-    DnsQuery* q;
     s16 i;
+    DnsQuery* q;
 
     i = 0;
     rq->mUsed = 0;

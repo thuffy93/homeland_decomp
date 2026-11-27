@@ -263,11 +263,29 @@ s32 fn_80085010(s16 n, s32 a) {
 }
 
 s32 fn_80085090(s16 n, s32 a, s32 b, s32 c) {
-    IF_CALL(n, mOpC, (n, a, b, c));
+    IfEntry* e;
+    IF_CHECK(n);
+    e = &lbl_804D8BF0.mEntries[n];
+    if (e->mUsed == 0) {
+        return -2;
+    }
+    if (e->mOps.mOpC == 0) {
+        return -2;
+    }
+    return ((s32 (*)(s16, s32, s32, s32))e->mOps.mOpC)(n, a, b, c);
 }
 
 s32 fn_8008510C(s16 n, s32 a) {
-    IF_CALL(n, mOp8, (n, a));
+    IfEntry* e;
+    IF_CHECK(n);
+    e = &lbl_804D8BF0.mEntries[n];
+    if (e->mUsed == 0) {
+        return -2;
+    }
+    if (e->mOps.mOp8 == 0) {
+        return -2;
+    }
+    return ((s32 (*)(s16, s32))e->mOps.mOp8)(n, a);
 }
 
 #define IF_FLAG(n, bit)                                    \

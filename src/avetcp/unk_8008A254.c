@@ -514,10 +514,10 @@ block_20:
  * route through oldgw gets a new host route. */
 s32 fn_8008ADD0(u32 dst, u32 gw, s32 mask, u16 flags, u32 oldgw) {
     In4State *st = (In4State *)lbl_804A22A0;
-    In4Route *r;
-    s16 dflt;
-    s16 i;
     s16 n;
+    s16 i;
+    s16 dflt;
+    In4Route *r;
 
     dflt = 0;
     i = 0;

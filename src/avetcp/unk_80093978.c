@@ -611,9 +611,9 @@ s32 fn_80094270(u8 *arg0) {
 s32 fn_8009436C(s32 arg0, u32 arg1) {
     ReasmState *st;
     ReasmEntry **head;
-    ReasmEntry *prev;
-    ReasmEntry *e;
     s16 i;
+    ReasmEntry *e;
+    ReasmEntry *prev;
 
     st = (ReasmState *) lbl_804A2360;
     head = &st->mHead;
