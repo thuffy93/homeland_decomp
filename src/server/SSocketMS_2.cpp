@@ -289,11 +289,14 @@ void SSocketMS::OnMessage(mpsMessage* msg) {
             mSentTime = 0;
         }
         switch ((u16)id) {
-        case 0x2000:
-            OnLoginReply(r);
+        case 0x701D:
+            OnNotice(r);
             break;
         case 0x2009:
             OnMatchingServerReply(r);
+            break;
+        case 0x2000:
+            OnLoginReply(r);
             break;
         case 0x2010:
             OnPing(r);
@@ -339,9 +342,6 @@ void SSocketMS::OnMessage(mpsMessage* msg) {
             break;
         case 0x201B:
             On201BReply(r);
-            break;
-        case 0x701D:
-            OnNotice(r);
             break;
         case 0x7001:
             break;
