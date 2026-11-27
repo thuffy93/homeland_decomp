@@ -52,7 +52,7 @@ public:
     virtual ~SSocketMS();
     virtual void Update();
     virtual u8 Unk10();
-    virtual u8 IsConnected();
+    virtual bool IsConnected();
     void Request201B(void* ctx, const char* text);
 };
 extern SSocketMS lbl_4_bss_54548;

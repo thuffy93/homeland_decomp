@@ -111,7 +111,7 @@ void CModeGameMoveZone::Enter() {
 }
 
 #ifndef MODULE_ALONE
-u8 CSocket::IsConnected() {
+bool CSocket::IsConnected() {
     return mState == 5;
 }
 #endif

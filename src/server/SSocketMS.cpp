@@ -229,7 +229,7 @@ void fn_4_64E48(int time) {
 
 }
 
-u8 SSocketMS::IsConnected() {
+bool SSocketMS::IsConnected() {
     return mState == 5;
 }
 

@@ -9,7 +9,7 @@
 class CSocketPS : public SocketBase {
 public:
     virtual u8 Unk10();
-    virtual u8 IsConnected();
+    virtual bool IsConnected();
     virtual void Connect(int a, int b, const char* host, int d);
     virtual void OnError(int code);
     virtual void SetDisconnectCallback(void* ctx, void* cb);
