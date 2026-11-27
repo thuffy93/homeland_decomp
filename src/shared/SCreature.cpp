@@ -194,7 +194,13 @@ Vec2* EntryPos(int entry); // alone 0x101FD0 (SZone.cpp; placeholder)
 
 void FindPlace(Vec2* out, struct Camera* area, const Vec2* pos, struct PlaceObject* obj, u8 strict);
 
+#ifdef MODULE_SERVER
+// Adds to a byte, keeping it within 1..max (a weak copy at the end of the server unit;
+// alone's is in CCreature.cpp).
+inline u8 SetBaseValue(void* p, int max, int delta);
+#else
 void SetBaseValue(void* p, int kind, int value); // alone 0x43DB0 (placeholder)
+#endif
 
 static inline void CopyVec2(Vec2* dst, const Vec2* src) {
     dst->x = src->x;
@@ -823,6 +829,14 @@ int SCreature::Heal(s16 amount, SCreature* by, s16 power) {
     }
     return AddHp(this, amount);
 }
+
+#ifdef MODULE_SERVER
+// A stub returning 0 here was folded with AliveStateSCreature::GetId by the
+// linker, so it has that name (as in alone StateClientLogin.cpp).
+extern "C" int GetId__19AliveStateSCreatureFv(void* self) {
+    return 0;
+}
+#endif
 
 int SCreature::RestoreHp(SCreature* by, s16 power) {
     if (mHp <= 0) {
@@ -4434,3 +4448,18 @@ void SCreature::SetScriptClass(const CreatureMsg* msg) {
 
 void SCreature::PsNop(const CreatureMsg* msg) {
 }
+
+#ifdef MODULE_SERVER
+inline u8 SetBaseValue(void* p, int max, int delta) {
+    int v = *(u8*)p + delta;
+    if (delta < 0) {
+        if (v < 1) {
+            v = 1;
+        }
+    } else if (v > (u8)max) {
+        v = (u8)max;
+    }
+    *(u8*)p = v;
+    return *(u8*)p;
+}
+#endif
