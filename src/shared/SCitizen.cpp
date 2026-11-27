@@ -93,26 +93,41 @@ SCitizen::~SCitizen() {
 
 // Tells the clients about it, then its name.
 void SCitizen::V90(int noWarp) {
+    u16 m24;
+    u16 kind;
+    u8 m44;
+    s8 d;
+    s8 c;
+    f32 speed;
+    f32 a;
+    u16 m3E;
+    u32 mask;
+    f32 b;
+    s8 active;
+    u8 m160;
+    u32 lookWord;
+    s16 hp;
+    u8 dying;
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    s8 dying = 0;
+    dying = 0;
     if ((mActionStates.Cur() ? mActionStates.Cur()->GetId() : 0) == 3) {
         dying = 1;
     }
-    s8 active = mActive49;
-    u8 m160 = this->m160;
-    u16 m24 = *(const u16*)&this->m24;
-    u32 mask = mParams.GetMask();
-    s16 hp = mHp;
-    u16 m3E = this->m3E;
-    u8 m44 = this->m44;
-    f32 b = m5C;
-    f32 a = m58;
-    u8 c = m162;
-    s8 d = m161;
-    u32 lookWord = look;
-    u16 kind = unk2;
-    f32 speed = fn_4_E486C(this);
+    active = mActive49;
+    m160 = this->m160;
+    m24 = *(const u16*)&this->m24;
+    mask = mParams.GetMask();
+    hp = mHp;
+    m3E = this->m3E;
+    m44 = this->m44;
+    b = m5C;
+    a = m58;
+    c = *(const s8*)&m162;
+    d = m161;
+    lookWord = look;
+    kind = unk2;
+    speed = fn_4_E486C(this);
     Facing facing = *(const Facing*)&mFacing;
     f32 x = mPos.x;
     f32 y = mPos.y;

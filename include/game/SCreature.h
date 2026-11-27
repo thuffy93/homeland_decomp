@@ -1452,6 +1452,7 @@ public:
     /* 0x488 */ Vec2 m488[3];
     /* 0x4A0 */ u8 m4A0;
     /* 0x4A1 */ u8 m4A1;
+    /* 0x4A2 */ u8 unk4A2[2];
     /* 0x4A4 */ char mName[0x15];
 };
 
