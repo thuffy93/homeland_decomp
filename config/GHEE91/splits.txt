@@ -2062,6 +2062,7 @@ avetcp/unk_800A47A0.c:
 
 mdm/mdm.c:
 	.text       start:0x800A5970 end:0x800A8364
+	.rodata     start:0x800F57F0 end:0x800F5838
 	.data       start:0x801765C0 end:0x801766B8
 	.bss        start:0x804A9168 end:0x804A92A0
 	.sdata      start:0x804D6B08 end:0x804D6C68
