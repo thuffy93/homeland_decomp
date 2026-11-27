@@ -1,8 +1,6 @@
 // A technique (feat or spell) on the host. Placeholder names.
 // NONMATCHING: TargetFilter::ConditionObjNotBind::Test (73%: the original has a
-// 0x20 frame, saves an unused r31 and reloads the spilled argument) and the
-// .data order (the weak ConditionObj vtable lands at the end, not after the
-// NotBind vtable).
+// 0x20 frame, saves an unused r31 and reloads the spilled argument).
 #include "game/HostRodata.h"
 #include "game/STechnique.h"
 #include "game/TargetFilter.h"
@@ -102,8 +100,10 @@ struct FilterListIter {
 class STechniqueSpellLightning : public STechnique {
 public:
     STechniqueSpellLightning(int id, int kind);
-    virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
+    // Execute is declared first (the key function), which puts the
+    // ConditionObj vtable right after ConditionObjNotBind's in .data.
     virtual void Execute(SCreature* owner, s16* time);
+    virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual int V20(SCreature* owner, SCreature* target, u8 flag);
     void ApplyRandom(SCreature* owner, CreatureList list, int count, TechniqueMsg* msg);
     int Damage(SCreature* owner, u8 middle);
