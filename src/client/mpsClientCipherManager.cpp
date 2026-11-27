@@ -265,27 +265,19 @@ struct MpsConfig {
 
 typedef mpsPingManager MpsListener;
 
-// The session table.
-struct MpsManager {
-    /* 0x00 */ MpsConfig mConfig;
-    /* 0x18 */ u8 m18;
-    /* 0x19 */ u8 mInitialized;
-    /* 0x1A */ u8 unk1A[2];
-    /* 0x1C */ void* mHeapMemory;
-    /* 0x20 */ u8 mStarted;
-    /* 0x21 */ u8 unk21;
-    /* 0x22 */ u16 mCount;
-    /* 0x24 */ MpsSession** mSessions;
-    /* 0x28 */ MpsCipherSession** mCiphers; // (null: no ciphers)
-    /* 0x2C */ u8* mUsed;
-    /* 0x30 */ u8 mPortSet;
-    /* 0x32 */ s16 mPortValue;
-    /* 0x34 */ MpsListener* mListener;
-};
-
-extern "C" {
-}
-static MpsManager sMgr;
+// The session table (separate statics, as in the original).
+static MpsConfig sMgr; // the configuration
+static u8 sConfigSet;
+static u8 sInitialized;
+static void* sHeapMemory;
+static u8 sStarted;
+static u16 sCount;
+static MpsSession** sSessions;
+static MpsCipherSession** sCiphers; // (null: no ciphers)
+static u8* sUsed;
+static u8 sPortSet;
+static s16 sPortValue;
+static MpsListener* sListener;
 extern "C" {
 }
 
@@ -293,65 +285,60 @@ extern "C" {
 
 
 // (Each call checks the handle the same way.)
-#define BAD(m, i) ((i) < 0 || (m)->mCount <= (i) || !(m)->mUsed[i])
+#define BAD(i) ((i) < 0 || sCount <= (i) || !sUsed[i])
 
 // Sets the session's key.
 extern "C" void fn_3_9F378(u32 session, int key) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return;
     }
-    m->mSessions[i]->SetKeepAlive(key);
+    sSessions[i]->SetKeepAlive(key);
 }
 
 // Sets one of its callbacks.
 extern "C" void fn_3_9F3D4(u32 session, void* cb, void* ctx, int kind) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return;
     }
-    m->mSessions[i]->SetCallback(kind, cb, ctx);
+    sSessions[i]->SetCallback(kind, cb, ctx);
 }
 
 // Releases the received message.
 extern "C" void fn_3_9F444(u32 session) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return;
     }
-    if (m->mCiphers && m->mCiphers[i]) {
-        m->mCiphers[i]->ReleaseMessage();
+    if (sCiphers && sCiphers[i]) {
+        sCiphers[i]->ReleaseMessage();
     } else {
-        m->mSessions[i]->mIn.Release();
+        sSessions[i]->mIn.Release();
     }
 }
 
 // The next received message, or null.
 extern "C" NetMessage* fn_3_9F4C8(u32 session) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return 0;
     }
-    if (m->mCiphers && m->mCiphers[i]) {
-        return m->mCiphers[i]->Receive();
+    if (sCiphers && sCiphers[i]) {
+        return sCiphers[i]->Receive();
     }
-    return m->mSessions[i]->Receive();
+    return sSessions[i]->Receive();
 }
 
 u8 mpsEndSend(u32 session) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return 0;
     }
-    if (m->mCiphers && m->mCiphers[i]) {
-        return m->mCiphers[i]->EndSend();
+    if (sCiphers && sCiphers[i]) {
+        return sCiphers[i]->EndSend();
     }
-    MpsSession* s = m->mSessions[i];
+    MpsSession* s = sSessions[i];
     if (s->mOut.Send()) {
         if (s->mState == &mpsCommunicationModule::Run) {
             if (!s->mSendIdle || !s->mB4) {
@@ -366,38 +353,35 @@ u8 mpsEndSend(u32 session) {
 
 NetMessage* mpsBeginSend(u32 session) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return 0;
     }
-    if (m->mCiphers && m->mCiphers[i]) {
-        return m->mCiphers[i]->BeginSend();
+    if (sCiphers && sCiphers[i]) {
+        return sCiphers[i]->BeginSend();
     }
-    MpsSession* s = m->mSessions[i];
+    MpsSession* s = sSessions[i];
     return s->mOut.Begin(s->mPort);
 }
 
 // Authenticates (cipher sessions only).
 extern "C" u8 fn_3_9F708(u32 session) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return 0;
     }
-    if (m->mCiphers && m->mCiphers[i]) {
-        return m->mCiphers[i]->Answer();
+    if (sCiphers && sCiphers[i]) {
+        return sCiphers[i]->Answer();
     }
     return 0;
 }
 
 extern "C" u8 fn_3_9F780(u32 session) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return 0;
     }
-    if (m->mCiphers && m->mCiphers[i]) {
-        return m->mCiphers[i]->Hello();
+    if (sCiphers && sCiphers[i]) {
+        return sCiphers[i]->Hello();
     }
     return 0;
 }
@@ -405,52 +389,47 @@ extern "C" u8 fn_3_9F780(u32 session) {
 // The session's error.
 extern "C" int fn_3_9F7F8(u32 session) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return 0;
     }
-    return m->mSessions[i]->mError;
+    return sSessions[i]->mError;
 }
 
 // The session's status.
 extern "C" int fn_3_9F840(u32 session) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return 0;
     }
-    return m->mSessions[i]->mStatus;
+    return sSessions[i]->mStatus;
 }
 
 // Disconnects.
 extern "C" void fn_3_9F888(u32 session) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return;
     }
-    m->mSessions[i]->Close();
+    sSessions[i]->Close();
 }
 
 // Connects.
 extern "C" u8 fn_3_9F8E4(u32 session, const char* host, u16 port, u8 a, u8 b) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return 0;
     }
-    return m->mSessions[i]->Connect(host, port, a, b);
+    return sSessions[i]->Connect(host, port, a, b);
 }
 
 // Closes the session (its slot is free again).
 extern "C" void fn_3_9F944(u32 session) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (BAD(m, i)) {
+    if (BAD(i)) {
         return;
     }
-    m->mSessions[i]->Close();
-    m->mUsed[i] = 0;
+    sSessions[i]->Close();
+    sUsed[i] = 0;
 }
 
 struct MpsBufferConfig {
@@ -464,38 +443,36 @@ extern "C" u32 fn_3_9F9BC(const MpsBufferConfig* buf, const MpsCipherConfig* cip
     if (!buf) {
         return 0;
     }
-    MpsManager* m = &sMgr;
     int i;
-    for (i = 0; i < m->mCount; i++) {
-        if (m->mUsed[i]) {
+    for (i = 0; i < sCount; i++) {
+        if (sUsed[i]) {
             continue;
         }
-        MpsSession* s = m->mSessions[i];
+        MpsSession* s = sSessions[i];
         if (buf->mBuffer != s->mOut.mSize || buf->mCipher != s->mIn.mSize || buf->mPort != s->mPort) {
             continue;
         }
         if (cipher && cipher->mOn) {
-            if (!(m->mCiphers && m->mCiphers[i]) || !m->mCiphers[i]->Matches(cipher)) {
+            if (!(sCiphers && sCiphers[i]) || !sCiphers[i]->Matches(cipher)) {
                 continue;
             }
-        } else if (m->mCiphers && m->mCiphers[i]) {
+        } else if (sCiphers && sCiphers[i]) {
             continue;
         }
         break;
     }
-    if (i == m->mCount) {
+    if (i == sCount) {
         return 0;
     }
-    m->mUsed[i] = 1;
+    sUsed[i] = 1;
     return i + 1;
 }
 
 // Runs the session's state.
 extern "C" void fn_3_9FAE0(u32 session) {
     int i = session - 1;
-    MpsManager* m = &sMgr;
-    if (i >= 0 && i < m->mCount && m->mUsed[i]) {
-        MpsSession* s = m->mSessions[i];
+    if (i >= 0 && i < sCount && sUsed[i]) {
+        MpsSession* s = sSessions[i];
         (s->*s->mState)();
     }
 }
@@ -542,7 +519,7 @@ struct MpsNetSettings {
 #define CONVERT(dst, src) \
     do { \
     memset(dst, 0, sizeof(*dst)); \
-    dst->mMode = sMgr.mConfig.mMode; \
+    dst->mMode = sMgr.mMode; \
     dst->m4 = src->m0; \
     dst->m8 = src->m4; \
     dst->mC = src->m8; \
@@ -586,15 +563,15 @@ u32 fn_3_A1C8C();
 // Stops the network link.
 extern "C" void fn_3_9FB40() {
     mpsNetStop();
-    sMgr.mStarted = 0;
+    sStarted = 0;
 }
 
 // Polls the link starting (0 fine, 1 no library, 2 already up, else its error).
 extern "C" int fn_3_9FB6C() {
-    if (!sMgr.mInitialized) {
+    if (!sInitialized) {
         return 1;
     }
-    if (sMgr.mStarted) {
+    if (sStarted) {
         return 2;
     }
     int error = mpsNetPoll();
@@ -602,17 +579,17 @@ extern "C" int fn_3_9FB6C() {
         return error;
     }
     if (mpsIsLinkUp() == 1) {
-        sMgr.mStarted = 1;
+        sStarted = 1;
     }
     return 0;
 }
 
 // Starts bringing the link up with the settings.
 extern "C" int fn_3_9FBE4(const NetConfig* config) {
-    if (!sMgr.mInitialized) {
+    if (!sInitialized) {
         return 1;
     }
-    if (sMgr.mStarted) {
+    if (sStarted) {
         return 2;
     }
     if (!config) {
@@ -629,15 +606,15 @@ extern "C" int fn_3_9FD14() {
 
 extern "C" void fn_3_9FD34() {
     mpsNetStop();
-    sMgr.mStarted = 0;
+    sStarted = 0;
 }
 
 // Brings the link up with the settings at once.
 extern "C" int fn_3_9FD60(const NetConfig* config) {
-    if (!sMgr.mInitialized) {
+    if (!sInitialized) {
         return 1;
     }
-    if (sMgr.mStarted) {
+    if (sStarted) {
         return 2;
     }
     if (!config) {
@@ -649,105 +626,107 @@ extern "C" int fn_3_9FD60(const NetConfig* config) {
     if (error != 0) {
         return error;
     }
-    sMgr.mStarted = 1;
+    sStarted = 1;
     return 0;
 }
 
 // Tears the library down.
 extern "C" void fn_3_9FEA8() {
-    MpsManager* m = &sMgr;
-    if (m->mCount != 0) {
-        if (m->mCiphers) {
-            for (int i = 0; i < m->mCount; i++) {
-                if (m->mCiphers[i]) {
-                    delete m->mCiphers[i];
-                    m->mCiphers[i] = 0;
+    if (sCount != 0) {
+        int i;
+        if (sCiphers) {
+            for (i = 0; i < sCount; i++) {
+                if (sCiphers[i]) {
+                    delete sCiphers[i];
+                    sCiphers[i] = 0;
                 }
             }
         }
-        if (m->mSessions) {
-            for (int i = 0; i < m->mCount; i++) {
-                if (m->mSessions[i]) {
-                    delete m->mSessions[i];
-                    m->mSessions[i] = 0;
+        if (sSessions) {
+            for (i = 0; i < sCount; i++) {
+                if (sSessions[i]) {
+                    delete sSessions[i];
+                    sSessions[i] = 0;
                 }
             }
         }
-        m->mCount = 0;
-        if (m->mCiphers) {
-            fn_3_A1BD8(m->mCiphers);
-            m->mCiphers = 0;
+        sCount = 0;
+        if (sCiphers) {
+            fn_3_A1BD8(sCiphers);
+            sCiphers = 0;
         }
-        if (m->mSessions) {
-            fn_3_A1BD8(m->mSessions);
-            m->mSessions = 0;
+        if (sSessions) {
+            fn_3_A1BD8(sSessions);
+            sSessions = 0;
         }
-        if (m->mUsed) {
-            fn_3_A1BD8(m->mUsed);
-            m->mUsed = 0;
+        if (sUsed) {
+            fn_3_A1BD8(sUsed);
+            sUsed = 0;
         }
     }
     mpsNetTerm();
-    if (m->mHeapMemory) {
+    if (sHeapMemory) {
         fn_3_A1C30();
-        m->mHeapMemory = 0;
+        sHeapMemory = 0;
     }
-    m->m18 = 0;
-    m->mInitialized = 0;
+    sConfigSet = 0;
+    sInitialized = 0;
 }
 
 // Makes the sessions (and their cipher wrappers).
 extern "C" u8 fn_3_A0030() {
-    MpsManager* m = &sMgr;
     if (!mpsNetInit()) {
         return 0;
     }
-    m->mSessions = (MpsSession**)fn_3_A1C04(m->mCount * 4);
-    if (!m->mSessions) {
+    MpsSession** sessions = (MpsSession**)fn_3_A1C04(sCount * 4);
+    sSessions = sessions;
+    if (!sessions) {
         return 0;
     }
-    for (int i = 0; i < m->mCount; i++) {
-        m->mSessions[i] = 0;
+    for (int i = 0; i < sCount; i++) {
+        sSessions[i] = 0;
     }
-    m->mUsed = (u8*)fn_3_A1C04(m->mCount);
-    if (!m->mUsed) {
+    u8* used = (u8*)fn_3_A1C04(sCount);
+    sUsed = used;
+    if (!used) {
         return 0;
     }
-    for (int i = 0; i < m->mCount; i++) {
-        m->mUsed[i] = 0;
+    for (int i = 0; i < sCount; i++) {
+        sUsed[i] = 0;
     }
-    if (m->mConfig.mCipherConfigs) {
-        m->mCiphers = (MpsCipherSession**)fn_3_A1C04(m->mCount * 4);
-        if (!m->mCiphers) {
+    if (sMgr.mCipherConfigs) {
+        MpsCipherSession** ciphers = (MpsCipherSession**)fn_3_A1C04(sCount * 4);
+        sCiphers = ciphers;
+        if (!ciphers) {
             return 0;
         }
-        for (int i = 0; i < m->mCount; i++) {
-            m->mCiphers[i] = 0;
+        for (int i = 0; i < sCount; i++) {
+            sCiphers[i] = 0;
         }
     }
-    for (int i = 0; i < m->mCount; i++) {
-        m->mSessions[i] = new MpsSession;
-        if (!m->mSessions[i]) {
-            return 0;
-        }
-    }
-    for (int i = 0; i < m->mConfig.mConfigCount; i++) {
-        MpsSessionConfig* c = &m->mConfig.mConfigs[i];
-        if (!m->mSessions[i]->Create(c->mBuffer, c->mCipher, c->mPort)) {
+    for (int i = 0; i < sCount; i++) {
+        sSessions[i] = new MpsSession;
+        if (!sSessions[i]) {
             return 0;
         }
     }
-    if (m->mConfig.mCipherConfigs) {
-        for (int i = 0; i < m->mCount; i++) {
-            if (m->mConfig.mCipherConfigs[i].mOn) {
-                m->mCiphers[i] = new MpsCipherSession;
-                if (!m->mCiphers[i]) {
+    for (int i = 0; i < sMgr.mConfigCount; i++) {
+        MpsSessionConfig* c = &sMgr.mConfigs[i];
+        if (!sSessions[i]->Create(c->mBuffer, c->mCipher, c->mPort)) {
+            return 0;
+        }
+    }
+    if (sMgr.mCipherConfigs) {
+        for (int i = 0; i < sCount; i++) {
+            if (sMgr.mCipherConfigs[i].mOn) {
+                sCiphers[i] = new MpsCipherSession;
+                if (!sCiphers[i]) {
                     return 0;
                 }
-                if (!m->mCiphers[i]->Init(&m->mConfig.mCipherConfigs[i])) {
+                if (!sCiphers[i]->Init(&sMgr.mCipherConfigs[i])) {
                     return 0;
                 }
-                m->mCiphers[i]->mSession = m->mSessions[i];
+                sCiphers[i]->mSession = sSessions[i];
             }
         }
     }
@@ -759,13 +738,13 @@ extern "C" u8 fn_3_A02B4(void* mem, u32 size) {
     if (!mem || !size) {
         return 0;
     }
-    if (sMgr.mHeapMemory) {
+    if (sHeapMemory) {
         return 0;
     }
     if (size < fn_3_A1C8C()) {
         return 0;
     }
-    sMgr.mHeapMemory = mem;
+    sHeapMemory = mem;
     return fn_3_A1C58(mem, size) != 0;
 }
 
@@ -791,23 +770,22 @@ extern "C" {
 
 // Sets the library up with the configuration (counting the heap it needs).
 extern "C" u8 fn_3_A036C(const MpsConfig* config) {
-    MpsManager* m = &sMgr;
     if (!config) {
         return 0;
     }
-    if (m->mInitialized) {
+    if (sInitialized) {
         return 0;
     }
     if (!config->mConfigs || !config->mConfigCount) {
         return 0;
     }
-    MpsConfig* c = &m->mConfig;
+    MpsConfig* c = &sMgr;
     c->mMode = config->mMode;
     c->mHeapSize = config->mHeapSize;
     c->m8 = config->m8;
     c->mConfigs = config->mConfigs;
     c->mCipherConfigs = config->mCipherConfigs;
-    m->mCount = c->mConfigCount = config->mConfigCount;
+    sCount = c->mConfigCount = config->mConfigCount;
     for (int i = 0; i < c->mConfigCount; i++) {
         MpsSessionConfig* sc = &c->mConfigs[i];
         if (sc->mPort == 0) {
@@ -823,29 +801,29 @@ extern "C" u8 fn_3_A036C(const MpsConfig* config) {
     }
     MpsNetDefaults d;
     mpsNetGetDefaults((mpsNetDefaults*)&d);
-    d.mOnline = m->mConfig.mMode != 0;
-    d.mLocal = m->mConfig.mMode <= 1;
+    d.mOnline = sMgr.mMode != 0;
+    d.mLocal = sMgr.mMode <= 1;
     d.m2 = 1;
-    d.mSessions = m->mCount >= 2 ? m->mCount : 2;
+    d.mSessions = sCount >= 2 ? sCount : 2;
     d.mHeapSize = c->mHeapSize;
     d.m14 = c->m8;
     d.m18 = 1;
     if (!mpsNetConfigure((const mpsNetDefaults*)&d)) {
         return 0;
     }
-    fn_3_A1CE0(m->mCount * 4);
-    fn_3_A1CE0(m->mCount);
-    for (int i = 0; i < m->mCount; i++) {
+    fn_3_A1CE0(sCount * 4);
+    fn_3_A1CE0(sCount);
+    for (int i = 0; i < sCount; i++) {
         fn_3_A1CE0(sizeof(MpsSession));
     }
     if (c->mCipherConfigs) {
-        fn_3_A1CE0(m->mCount * sizeof(mpsClientCipherManager));
-        for (int i = 0; i < m->mCount; i++) {
+        fn_3_A1CE0(sCount * sizeof(mpsClientCipherManager));
+        for (int i = 0; i < sCount; i++) {
             fn_3_A1CE0(sizeof(mpsClientCipherManager));
         }
     }
-    m->mInitialized = 1;
-    m->m18 = 1;
+    sInitialized = 1;
+    sConfigSet = 1;
     return 1;
 }
 
@@ -854,32 +832,32 @@ extern "C" void fn_3_A05A0(MpsConfig* out) {
     if (!out) {
         return;
     }
-    if (!sMgr.m18) {
-        memset(&sMgr.mConfig, 0, sizeof(sMgr.mConfig));
+    if (!sConfigSet) {
+        memset(&sMgr, 0, sizeof(sMgr));
         MpsNetDefaults d;
         mpsNetGetDefaults((mpsNetDefaults*)&d);
         if (d.mOnline) {
             if (d.mLocal) {
-                sMgr.mConfig.mMode = 1;
+                sMgr.mMode = 1;
             } else {
-                sMgr.mConfig.mMode = 3;
+                sMgr.mMode = 3;
             }
         } else {
-            sMgr.mConfig.mMode = 0;
+            sMgr.mMode = 0;
         }
-        sMgr.mConfig.mHeapSize = d.mHeapSize;
-        sMgr.mConfig.m8 = d.m14;
-        sMgr.mConfig.mConfigs = 0;
-        sMgr.mConfig.mCipherConfigs = 0;
-        sMgr.mConfig.mConfigCount = 0;
-        sMgr.m18 = 1;
+        sMgr.mHeapSize = d.mHeapSize;
+        sMgr.m8 = d.m14;
+        sMgr.mConfigs = 0;
+        sMgr.mCipherConfigs = 0;
+        sMgr.mConfigCount = 0;
+        sConfigSet = 1;
     }
-    out->mMode = sMgr.mConfig.mMode;
-    out->mHeapSize = sMgr.mConfig.mHeapSize;
-    out->m8 = sMgr.mConfig.m8;
-    out->mConfigs = sMgr.mConfig.mConfigs;
-    out->mCipherConfigs = sMgr.mConfig.mCipherConfigs;
-    out->mConfigCount = sMgr.mConfig.mConfigCount;
+    out->mMode = sMgr.mMode;
+    out->mHeapSize = sMgr.mHeapSize;
+    out->m8 = sMgr.m8;
+    out->mConfigs = sMgr.mConfigs;
+    out->mCipherConfigs = sMgr.mCipherConfigs;
+    out->mConfigCount = sMgr.mConfigCount;
 }
 
 
@@ -1221,33 +1199,31 @@ mpsClientCipherManager::mpsClientCipherManager() {
 
 
 extern "C" void fn_3_A1AA0() {
-    MpsManager* m = &sMgr;
-    if (m->mListener) {
-        delete m->mListener;
-        m->mListener = 0;
+    if (sListener) {
+        delete sListener;
+        sListener = 0;
     }
-    m->mPortValue = 0;
-    m->mPortSet = 0;
+    sPortValue = 0;
+    sPortSet = 0;
 }
 
 extern "C" u8 fn_3_A1B04() {
-    MpsManager* m = &sMgr;
-    if (!m->mPortSet) {
+    if (!sPortSet) {
         return 0;
     }
     MpsListener* l = new mpsPingManager;
-    m->mListener = l;
+    sListener = l;
     if (!l) {
         return 0;
     }
-    return l->Create(m->mPortValue) != 0;
+    return l->Create(sPortValue) != 0;
 }
 
 extern "C" void fn_3_A1B8C(int port) {
     fn_3_A1CE0(0x30);
     mpsPingManager::Reserve(port);
-    sMgr.mPortValue = port;
-    sMgr.mPortSet = 1;
+    sPortValue = port;
+    sPortSet = 1;
 }
 
 // ---- the library heap ------------------------------------------------------
