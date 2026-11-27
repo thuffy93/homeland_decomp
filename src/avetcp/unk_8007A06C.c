@@ -18,7 +18,7 @@ extern u8 lbl_804A0BE8[];
 extern u8 lbl_804A1FE8[];
 extern u8 lbl_804D8B80;
 extern u8 lbl_804D8B84;
-extern u8 lbl_804D9F30[];
+extern const char lbl_804D9F30[4]; // (.sdata2)
 
 s32 fn_80073DF8();
 s32 fn_80074188();
@@ -752,55 +752,63 @@ loop_6:
     goto loop_6;
 }
 
-void fn_8007B0A8(u8 *arg0) {
-    u8 *temp_r8;
-    u8 *temp_r9;
+// LCP's FSM definition (lbl_804A0BE8): name, protocol, timers, callbacks, option sets.
+typedef struct LcpTmpl {
+    u32 w[6];
+} LcpTmpl;
 
-    FIELD(lbl_804A0BE8, void **, 0) = (void *)lbl_804D9F30;
-    FIELD(lbl_804A0BE8, s16 *, 4) = 0xC021;
-    FIELD(lbl_804A0BE8, s16 *, 6) = 0xFFE;
-    FIELD(lbl_804A0BE8, s8 *, 8) = 0;
-    FIELD(lbl_804A0BE8, s8 *, 9) = 0x14;
-    FIELD(lbl_804A0BE8, s8 *, 0xA) = 0xA;
-    FIELD(lbl_804A0BE8, s8 *, 0xB) = 3;
-    FIELD(lbl_804A0BE8, s32 *, 0xC) = 0x3E8;
-    FIELD(lbl_804A0BE8, void **, 0x10) = (void *)fn_8007B494;
-    FIELD(lbl_804A0BE8, void **, 0x14) = (void *)fn_8007B6C4;
-    FIELD(lbl_804A0BE8, void **, 0x18) = (void *)fn_8007B6B4;
-    FIELD(lbl_804A0BE8, void **, 0x1C) = (void *)fn_8007B498;
-    FIELD(lbl_804A0BE8, void **, 0x20) = (void *)fn_8007B640;
-    FIELD(lbl_804A0BE8, void **, 0x24) = (void *)fn_8007B690;
-    FIELD(lbl_804A0BE8, void **, 0x28) = (void *)fn_8007C1E0;
-    temp_r8 = arg0 + 4;
-    FIELD(lbl_804A0BE8, void **, 0x2C) = (void *)fn_8007BBBC;
-    temp_r9 = lbl_804A0BE8 + 0x3C;
-    FIELD(lbl_804A0BE8, void **, 0x30) = (void *)fn_8007BA38;
-    FIELD(lbl_804A0BE8, void **, 0x34) = (void *)fn_8007B8C4;
-    FIELD(lbl_804A0BE8, void **, 0x38) = (void *)fn_8007B768;
+typedef struct LcpOptSet {
+    s16 mCount;
+    LcpTmpl mWant;
+    LcpTmpl mAllow;
+} LcpOptSet;
+
+typedef struct LcpFsmDef {
+    void *mName;
+    u16 mProto;
+    s16 mMaxCode;
+    s8 m8;
+    s8 m9;
+    s8 mA;
+    s8 mB;
+    s32 mTimeout;
+    void *mFuncs[11];
+    LcpOptSet mLocal;
+    LcpOptSet mPeer;
+} LcpFsmDef;
+
+void fn_8007B0A8(u8 *arg0) {
+    LcpFsmDef *d = (LcpFsmDef *)lbl_804A0BE8;
+    u8 *fsm = arg0 + 4;
+
+    d->mName = (void *)lbl_804D9F30;
+    d->mProto = 0xC021;
+    d->mMaxCode = 0xFFE;
+    d->m8 = 0;
+    d->m9 = 0x14;
+    d->mA = 0xA;
+    d->mB = 3;
+    d->mTimeout = 0x3E8;
+    d->mFuncs[0] = (void *)fn_8007B494;
+    d->mFuncs[1] = (void *)fn_8007B6C4;
+    d->mFuncs[2] = (void *)fn_8007B6B4;
+    d->mFuncs[3] = (void *)fn_8007B498;
+    d->mFuncs[4] = (void *)fn_8007B640;
+    d->mFuncs[5] = (void *)fn_8007B690;
+    d->mFuncs[6] = (void *)fn_8007C1E0;
+    d->mFuncs[7] = (void *)fn_8007BBBC;
+    d->mFuncs[8] = (void *)fn_8007BA38;
+    d->mFuncs[9] = (void *)fn_8007B8C4;
+    d->mFuncs[10] = (void *)fn_8007B768;
     FIELD(arg0, u8 **, 0x10) = arg0;
-    FIELD(temp_r8, void **, 0x2C) = (void *)lbl_804A0BE8;
-    FIELD(temp_r8, u8 **, 0x30) = temp_r9;
-    FIELD(temp_r9, s32 *, 4) = (s32) FIELD(lbl_800F5450, s32 *, 0);
-    FIELD(temp_r9, s32 *, 8) = (s32) FIELD(lbl_800F5450, s32 *, 4);
-    FIELD(temp_r9, s32 *, 0xC) = (s32) FIELD(lbl_800F5450, s32 *, 8);
-    FIELD(temp_r9, s32 *, 0x10) = (s32) FIELD(lbl_800F5450, s32 *, 0xC);
-    FIELD(temp_r9, s32 *, 0x14) = (s32) FIELD(lbl_800F5450, s32 *, 0x10);
-    FIELD(temp_r9, s32 *, 0x18) = (s32) FIELD(lbl_800F5450, s32 *, 0x14);
-    FIELD(lbl_804A0BE8, s16 *, 0x3C) = 0x1AE;
-    FIELD(temp_r9, s32 *, 0x38) = (s32) FIELD(lbl_800F5450, s32 *, 0);
-    FIELD(temp_r9, s32 *, 0x3C) = (s32) FIELD(lbl_800F5450, s32 *, 4);
-    FIELD(temp_r9, s32 *, 0x40) = (s32) FIELD(lbl_800F5450, s32 *, 8);
-    FIELD(temp_r9, s32 *, 0x44) = (s32) FIELD(lbl_800F5450, s32 *, 0xC);
-    FIELD(temp_r9, s32 *, 0x48) = (s32) FIELD(lbl_800F5450, s32 *, 0x10);
-    FIELD(temp_r9, s32 *, 0x4C) = (s32) FIELD(lbl_800F5450, s32 *, 0x14);
-    FIELD(temp_r9, s32 *, 0x50) = (s32) FIELD(lbl_800F5450, s32 *, 0);
-    FIELD(temp_r9, s32 *, 0x54) = (s32) FIELD(lbl_800F5450, s32 *, 4);
-    FIELD(temp_r9, s32 *, 0x58) = (s32) FIELD(lbl_800F5450, s32 *, 8);
-    FIELD(temp_r9, s32 *, 0x5C) = (s32) FIELD(lbl_800F5450, s32 *, 0xC);
-    FIELD(temp_r9, s32 *, 0x60) = (s32) FIELD(lbl_800F5450, s32 *, 0x10);
-    FIELD(temp_r9, s32 *, 0x64) = (s32) FIELD(lbl_800F5450, s32 *, 0x14);
-    FIELD(temp_r9, s16 *, 0x34) = 0x1AE;
-    fn_800781F4(temp_r8, FIELD(lbl_800F5450, s32 *, 0x10), 0x1AE, fn_8007B8C4, lbl_800F5450, temp_r8, temp_r9, lbl_800F5450);
+    FIELD(fsm, void **, 0x2C) = d;
+    FIELD(fsm, void **, 0x30) = &d->mLocal;
+    d->mLocal.mWant = *(LcpTmpl *)lbl_800F5450;
+    d->mLocal.mCount = 0x1AE;
+    d->mPeer.mWant = *(LcpTmpl *)lbl_800F5450;
+    d->mPeer.mAllow = *(LcpTmpl *)lbl_800F5450;
+    d->mPeer.mCount = 0x1AE;
+    fn_800781F4(fsm);
 }
 
 s32 fn_8007B250(u8 *arg0, u8 *arg1) {

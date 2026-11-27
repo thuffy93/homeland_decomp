@@ -163,99 +163,112 @@ loop_12:
     return -0x111;
 }
 
-u8 *fn_8008398C(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
-    u16 sp20;
-    u16 sp1A;
-    u16 sp14;
-    s16 temp_r4;
-    s16 var_r5;
-    s16 var_r5_2;
-    s16 var_r5_3;
-    u8 *temp_r31;
-    u8 *var_r3;
-    u8 *var_r4;
-    u8 *var_r4_2;
+// The receive path's protocol table entries and receive slots.
+typedef struct DixProto {
+    /* 0x0 */ s16 mUsed;
+    /* 0x2 */ s16 mIf;
+    /* 0x4 */ s16 mKey;
+    /* 0x6 */ u16 mType;
+    /* 0x8 */ u8 unk8[4];
+    /* 0xC */ struct DixSlot *mSlot;
+} DixProto;
 
-    fn_80074960((void*)((u8*)&sp14), (const void*)(arg3), (u32)(6));
-    fn_80074960((void*)((u8*)&sp1A), (const void*)(arg3 + 6), (u32)(6));
-    fn_80074960((void*)((u8*)&sp20), (const void*)(arg3 + 0xC), (u32)(2));
-    switch (arg1) {                                 /* irregular */
-    case 0:
-        if (arg2 > 0x5EA) {
-            return NULL;
-        }
-        var_r5 = FIELD(lbl_804A2220, s16 *, 4);
-        var_r4 = FIELD(lbl_804A2220, u8 **, 0x10);
-loop_9:
-        if (var_r5 <= 0) {
-            var_r4 = NULL;
-        } else if (((s16) FIELD(var_r4, s16 *, 0) != 0) && ((s16) FIELD(var_r4, s16 *, 4) == arg0) && ((u16) FIELD(var_r4, u16 *, 6) == sp20)) {
+typedef struct DixSlot {
+    /* 0x0 */ s16 mUsed;
+    /* 0x2 */ s16 mKey;
+    /* 0x4 */ s16 mProto;
+    /* 0x6 */ s16 mIf;
+    /* 0x8 */ s16 mLen;
+    /* 0xA */ u8 mData[0x5EE];
+} DixSlot;
 
-        } else {
-            var_r5 -= 1;
-            var_r4 += 0x10;
-            goto loop_9;
-        }
-        if (var_r4 == NULL) {
-            return NULL;
-        }
-        FIELD(var_r4, u8 **, 0xC) = NULL;
-        var_r5_2 = FIELD(lbl_804A2220, s16 *, 6);
-        var_r3 = FIELD(lbl_804A2220, u8 **, 0x14);
-loop_17:
-        if (var_r5_2 <= 0) {
-            var_r3 = NULL;
-        } else if ((s16) FIELD(var_r3, s16 *, 0) == 0) {
-            FIELD(var_r3, s16 *, 0) = 1;
-            FIELD(var_r3, s16 *, 2) = arg0;
-            FIELD(var_r3, s16 *, 4) = (s16) ((s32) (var_r4 - FIELD(lbl_804A2220, u8 **, 0x10)) / 16);
-            FIELD(var_r3, s16 *, 6) = (s16) FIELD(var_r4, s16 *, 2);
-            FIELD(var_r3, s16 *, 8) = arg2;
-        } else {
-            var_r5_2 -= 1;
-            var_r3 += 0x5F8;
-            goto loop_17;
-        }
-        if (var_r3 == NULL) {
-            return NULL;
-        }
-        FIELD(var_r4, u8 **, 0xC) = var_r3;
-        return var_r3 + 0xA;
-    case 1:
-        var_r5_3 = FIELD(lbl_804A2220, s16 *, 4);
-        var_r4_2 = FIELD(lbl_804A2220, u8 **, 0x10);
-loop_29:
-        if (var_r5_3 <= 0) {
-            var_r4_2 = NULL;
-        } else if (((s16) FIELD(var_r4_2, s16 *, 0) != 0) && ((s16) FIELD(var_r4_2, s16 *, 4) == arg0) && ((u16) FIELD(var_r4_2, u16 *, 6) == sp20)) {
+typedef struct DixRecvState {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ s16 mProtoCount;
+    /* 0x06 */ s16 mSlotCount;
+    /* 0x08 */ u8 unk8[8];
+    /* 0x10 */ DixProto *mProtos;
+    /* 0x14 */ DixSlot *mSlots;
+} DixRecvState;
 
-        } else {
-            var_r5_3 -= 1;
-            var_r4_2 += 0x10;
-            goto loop_29;
+typedef struct DixHdr {
+    u8 mDst[6];
+    u8 mSrc[6];
+    u16 mType;
+} DixHdr;
+
+static inline DixProto *DixFindProto(DixRecvState *st, s16 key, u16 type) {
+    DixProto *e = st->mProtos;
+    s16 n;
+    for (n = st->mProtoCount; n > 0; n--, e++) {
+        if (e->mUsed != 0 && e->mKey == key && e->mType == type) {
+            return e;
         }
-        if (var_r4_2 == NULL) {
-            return NULL;
-        }
-        temp_r31 = FIELD(var_r4_2, u8 **, 0xC);
-        if (temp_r31 == NULL) {
-            return NULL;
-        }
-        if (((s16) FIELD(temp_r31, s16 *, 2) != arg0) || ((s16) FIELD(temp_r31, s16 *, 4) != (s16) ((s32) (var_r4_2 - FIELD(lbl_804A2220, u8 **, 0x10)) / 16)) || ((s16) FIELD(temp_r31, s16 *, 6) != (s16) FIELD(var_r4_2, s16 *, 2)) || (temp_r4 = FIELD(temp_r31, s16 *, 8), ((temp_r4 == arg2) == 0))) {
-            OSDisableInterrupts();
-            FIELD(temp_r31, s16 *, 0) = 0;
-            FIELD(temp_r31, s16 *, 2) = 0;
-            FIELD(temp_r31, s16 *, 4) = 0;
-            FIELD(temp_r31, s16 *, 6) = 0;
-            FIELD(temp_r31, s16 *, 8) = 0;
-            OSRestoreInterrupts();
-            return NULL;
-        }
-        fn_80084800(temp_r31 + 0x18, temp_r4 - 0xE);
-        return NULL;
-    default:
-        return NULL;
     }
+    return 0;
+}
+
+u8 *fn_8008398C(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
+    DixHdr h;
+    DixRecvState *st = (DixRecvState *)lbl_804A2220;
+    DixProto *e;
+    DixSlot *s;
+    s16 n;
+
+    fn_80074960(h.mDst, (u8 *)arg3, 6);
+    fn_80074960(h.mSrc, (u8 *)arg3 + 6, 6);
+    fn_80074960(&h.mType, (u8 *)arg3 + 12, 2);
+    if (arg1 == 0) {
+        if (arg2 > 0x5EA) {
+            return 0;
+        }
+        e = DixFindProto(st, arg0, h.mType);
+        if (e == 0) {
+            return 0;
+        }
+        e->mSlot = 0;
+        s = st->mSlots;
+        for (n = st->mSlotCount; n > 0; n--, s++) {
+            if (s->mUsed == 0) {
+                s->mUsed = 1;
+                s->mKey = arg0;
+                s->mProto = e - st->mProtos;
+                s->mIf = e->mIf;
+                s->mLen = arg2;
+                break;
+            }
+        }
+        if (n <= 0) {
+            s = 0;
+        }
+        if (s == 0) {
+            return 0;
+        }
+        e->mSlot = s;
+        return s->mData;
+    } else if (arg1 == 1) {
+        e = DixFindProto(st, arg0, h.mType);
+        if (e == 0) {
+            return 0;
+        }
+        s = e->mSlot;
+        if (s == 0) {
+            return 0;
+        }
+        if (s->mKey == arg0 && s->mProto == (s16)(e - st->mProtos) && s->mIf == e->mIf && s->mLen == arg2) {
+            fn_80084800(s->mData + 0xE, s->mLen - 0xE);
+            return 0;
+        }
+        OSDisableInterrupts();
+        s->mUsed = 0;
+        s->mKey = 0;
+        s->mProto = 0;
+        s->mIf = 0;
+        s->mLen = 0;
+        OSRestoreInterrupts();
+        return 0;
+    }
+    return 0;
 }
 
 /* Sends a packet on a DIX (Ethernet II) protocol entry: builds the header

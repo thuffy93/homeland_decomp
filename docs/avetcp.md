@@ -383,3 +383,25 @@ Patterns:
   didn't move it); fn_8008FBCC's argument (the original calls it without a
   prototype, so the int goes in raw; a cast makes an indirect call);
   fn_80093B3C's ninth argument on the stack with r9/r10 untouched.
+
+## Polish pass 7
+
+Six functions rewritten by hand; none dropped anywhere.
+
+| Function | Unit | Before → after | What it is |
+|---|---|---|---|
+| fn_8007E6FC | unk_8007D614 | 27.4 → 99.8% | PPP link config from the settings (fills a 0x28-byte struct for fn_80072D04) |
+| fn_80074A08 | unk_800736C0 | 39.4 → 89.3% | IPV6CP FSM definition setup |
+| fn_8007B0A8 | unk_8007A06C | 41.0 → 89.0% | LCP FSM definition setup |
+| fn_8008C21C | unk_8008B3BC | 48.5 → 89.1% | IPv6 fragmentation |
+| fn_80079AAC | ppp | 37.8 → 83.1% | IPCP FSM definition setup |
+| fn_8008398C | dix | 56.5 → 74.6% | Ethernet II receive (protocol lookup, receive slots) |
+
+Patterns:
+- **A struct whose only use is `&local`:** m2c drafts it as separate locals, and the compiler then drops the stores it can't see used (fn_8007E6FC compiled to 116 of 404 bytes). Declare one struct local.
+- **Unused leading parameter:** if the asm takes its arguments from r4/r5, the function has an unused first parameter (check the callers: ppp.c already passed three).
+- **Value chains:** `x == 0 ? 0 : x == 1 ? 1 : 0` ternaries match the original's compare chains better than if/else with a shared temporary (98.9 → 99.8%).
+- **FSM definitions** (LCP lbl_804A0BE8, IPCP lbl_804A0B10, IPV6CP lbl_804A06A0): `{ void *mName; u16 mProto; s16 mMaxCode; s8 m8..mB; s32 mTimeout; void *mFuncs[11]; OptSet mLocal, mPeer; }`, with `OptSet { s16 mCount; Tmpl mWant, mAllow; }` and the template copied by struct assignment. The protocol field is unsigned (`lis 1; subi` builds 0x8021/0x8057/0xC021). The name is a small `.sdata2` string: declaring it with its size (`extern const char x[8]`) gives the original's `li r0, x@sda21`. For IPCP, though, the sized declaration lost the `stwu` store and scored worse (71 against 50%), so ppp.c keeps `extern u8 lbl_804D9F28[]`.
+- **Lists walked with a trailing pointer:** the original indexes `(u8 *)list + i * 12` and reads at +0xC, i.e. `((IoVec *)((u8 *)list + i * 12))[1]` (fn_8008C21C 87.6 → 89.1%).
+- **Stack object order:** swapping two struct locals' declarations swapped their slots (fn_8008C21C).
+- **A duplicated lookup loop:** in fn_8008398C a `static inline` helper scored best (74.5%) even though its locals shift the stack by 4. The inline goto form gets the size exact and the stack right but scores 73.5%. The rest is register assignment.

@@ -102,7 +102,7 @@ s32 fn_8007E3EC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
 s16 fn_8007E528(void);
 s16 fn_8007E5A4(void);
 s32 fn_8007E634(u8 *arg0);
-s32 fn_8007E6FC(s16 arg1, u8 *arg2);
+s16 fn_8007E6FC(s32 unused, s16 arg1, u8 *arg2);
 s32 fn_8007E890(u8 *arg0, u8 *arg1);
 
 void fn_8007D614(void) {
@@ -703,93 +703,50 @@ s32 fn_8007E634(u8 *arg0) {
     return 0;
 }
 
-s32 fn_8007E6FC(s16 arg1, u8 *arg2) {
-    s32 sp34;
-    s32 sp30;
-    s32 sp2C;
-    s16 sp2A;
-    s16 sp28;
-    s32 sp24;
-    s32 sp20;
-    s32 sp1C;
-    s32 sp18;
-    s32 sp14;
-    s32 sp10;
-    s16 temp_r6;
-    s16 temp_r7;
-    s16 temp_r8;
-    s32 var_r0;
-    s32 var_r3;
-    s32 var_r3_2;
-    s32 var_r3_3;
+typedef struct PppLinkCfg {
+    s32 mMode;
+    s32 mAuth;
+    s32 mCompress;
+    s32 m1C;
+    s32 mAccm;
+    s32 m24;
+    s16 m28;
+    s16 mFlag;
+    s32 m2C;
+    s32 m30;
+    s32 m34;
+    } PppLinkCfg;
 
-    temp_r6 = FIELD(arg2, s16 *, 0x80);
-    temp_r7 = FIELD(arg2, s16 *, 0x7E);
-    temp_r8 = FIELD(arg2, s16 *, 0x7C);
-    if (arg1 == 0) {
-        var_r3 = 0;
-    } else if (arg1 == 1) {
-        var_r3 = 1;
-    } else {
-        var_r3 = 0;
-    }
-    sp10 = var_r3;
-    switch (temp_r6) {                              /* switch 1; irregular */
-    case 0:                                         /* switch 1 */
-        var_r3_2 = 2;
-        break;
-    case 1:                                         /* switch 1 */
-        var_r3_2 = 1;
-        break;
-    case 2:                                         /* switch 1 */
-        var_r3_2 = 0;
-        break;
-    default:                                        /* switch 1 */
-        var_r3_2 = 2;
-        break;
-    }
-    sp14 = var_r3_2;
-    if (temp_r7 == 0) {
-        var_r0 = 0;
-    } else if (temp_r7 == 1) {
-        var_r0 = 2;
-    } else {
-        var_r0 = 0;
-    }
-    sp18 = var_r0;
-    var_r3_3 = 1;
-    sp1C = 1;
-    switch (temp_r8) {                              /* switch 2; irregular */
-    case 0:                                         /* switch 2 */
-        var_r3_3 = 0;
-        break;
-    case 2:                                         /* switch 2 */
-        var_r3_3 = 2;
-        break;
-    case 3:                                         /* switch 2 */
-        var_r3_3 = 3;
-        break;
-    case 4:                                         /* switch 2 */
-        var_r3_3 = 4;
-        break;
-    case 5:                                         /* switch 2 */
-        var_r3_3 = 5;
-        break;
-    case 6:                                         /* switch 2 */
-        var_r3_3 = 6;
-        break;
-    default:                                        /* switch 2 */
-        var_r3_3 = 2;
-        break;
-    }
-    sp20 = var_r3_3;
-    sp24 = 1;
-    sp28 = 0;
-    sp2C = FIELD(arg2, s32 *, 0x64);
-    sp2A = FIELD(arg2, u16 *, 0) & 4;
-    sp30 = FIELD(arg2, s32 *, 0xD0);
-    sp34 = FIELD(arg2, s32 *, 0xD4);
-    if (fn_80072D04(&sp10) != 0) {
+s16 fn_8007E6FC(s32 unused, s16 arg1, u8 *arg2) {
+    struct {
+        s32 mMode;
+        s32 mAuth;
+        s32 mCompress;
+        s32 m1C;
+        s32 mAccm;
+        s32 m24;
+        s16 m28;
+        s16 mFlag;
+        s32 m2C;
+        s32 m30;
+        s32 m34;
+    } cfg;
+    s16 a = FIELD(arg2, s16 *, 0x80);
+    s16 b = FIELD(arg2, s16 *, 0x7E);
+    s16 c = FIELD(arg2, s16 *, 0x7C);
+
+    cfg.mMode = arg1 == 0 ? 0 : arg1 == 1 ? 1 : 0;
+    cfg.mAuth = a == 0 ? 2 : a == 1 ? 1 : a == 2 ? 0 : 2;
+    cfg.mCompress = b == 0 ? 0 : b == 1 ? 2 : 0;
+    cfg.m1C = 1;
+    cfg.mAccm = c == 0 ? 0 : c == 1 ? 1 : c == 2 ? 2 : c == 3 ? 3 : c == 4 ? 4 : c == 5 ? 5 : c == 6 ? 6 : 2;
+    cfg.m24 = 1;
+    cfg.m28 = 0;
+    cfg.m2C = FIELD(arg2, s32 *, 0x64);
+    cfg.mFlag = FIELD(arg2, u16 *, 0) & 4;
+    cfg.m30 = FIELD(arg2, s32 *, 0xD0);
+    cfg.m34 = FIELD(arg2, s32 *, 0xD4);
+    if (fn_80072D04(&cfg) != 0) {
         return -1;
     }
     lbl_804D8B54 = 1;
