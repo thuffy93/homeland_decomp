@@ -5,11 +5,6 @@
 // is to be repeated, the players are sent home and a new countdown runs
 // before the world ends. The dtk unit name comes from SSocketMS's weak
 // IsConnected copy. Names are placeholders.
-// NONMATCHING: only IsConnected (88%): the original returns bool (srwi), but
-// SocketBase.h/CSocket.h declare it u8 (extrwi). With bool in SocketBase.h,
-// CSocket.h, SSocketMS.h (and the local declarations in NetMsg.inc,
-// CMyPlayer_2.cpp, MIRingGameComment.cpp, CModeGameMoveZone.cpp) the unit
-// matches and links (5 files OK), and client CSocket::IsConnected matches too.
 #include "types.h"
 // SocketBase.h's view of Frame is renamed so that RelFrame.h's FrameText
 // (0x120 bytes) can be used.

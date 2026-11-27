@@ -2437,7 +2437,7 @@ config.libs += [
             Object(Matching, "server/unk_064414.cpp"),
             Object(Matching, "server/SZonePointLoc.cpp"),
             Object(NonMatching, "server/unk_0647C8.cpp"),
-            Object(NonMatching, "server/SSocketMS.cpp"),
+            Object(Matching, "server/SSocketMS.cpp"),
             Object(NonMatching, "server/unk_065B88.cpp"),
             Object(NonMatching, "server/unk_066240.cpp"),
             Object(NonMatching, "server/SModeGameInit.cpp"),
