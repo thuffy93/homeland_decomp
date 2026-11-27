@@ -55,7 +55,7 @@ s16 fn_80091D60(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 fn_80091E54(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 fn_80091F24(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg3);
-s32 fn_80092190(s32 arg0, s32 arg1, u8 *arg2, s32 arg3);
+s32 fn_80092190(s32 arg0, s32 len, u8 *src, s32 ifn);
 s32 fn_80092390(u8 *arg0, s32 arg1, s16 arg2);
 s16 fn_8009269C(u8 *arg0, s32 arg1, s32 arg3);
 s32 fn_80092764(u8 *p, s32 len, u8 *addr, s32 arg3);
@@ -991,94 +991,90 @@ s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg3) {
     return fn_80092390((u8 *)((u8*)&sp18), (s32)(arg1), (s16)(arg3));
 }
 
-s32 fn_80092190(s32 arg0, s32 arg1, u8 *arg2, s32 arg3) {
-    BufCursor sp58;
-    u8 sp38[0x20];
-    s32 sp34;
-    s32 sp30;
-    s16 sp2C;
-    u8 *sp28;
-    u8 sp20[8];
-    s32 sp1C;
-    u8 * sp18;
-    s16 temp_r0_2;
-    s16 var_r27;
-    s32 var_r28;
-    u8 temp_r0;
-    u8 temp_r0_3;
-    u8 *temp_r3;
-    u8 * temp_r3_2;
-    u8 *var_r26;
-    u8 *var_r31;
+/* Runs a router advertisement's options: the source link-layer address,
+ * the prefixes and the MTU; without a link-layer address, the router's
+ * neighbour entry is marked as one too. */
+s32 fn_80092190(s32 arg0, s32 len, u8 *src, s32 ifn) {
+    BufCursor c;
+    u8 pre[0x20];
+    struct {
+        u8 *mAddr;
+        u16 mLen;
+        u32 mValid;
+        u32 mPref;
+    } pi;
+    u8 mtu[8];
+    struct {
+        u8 *mSrc;
+        u32 mMtu;
+    } mi;
+    u8 *pkt = (u8 *)arg0;
+    s16 olen;
+    u8 *o;
+    u8 *lla;
+    s16 n;
+    u8 *e;
 
-    var_r28 = arg1;
-    var_r31 = NULL;
-loop_18:
-    if (var_r28 < 8) {
-        if (var_r31 == NULL) {
-            var_r27 = FIELD(lbl_804A2330, s16 *, 2);
-            var_r26 = FIELD(lbl_804A2330, u8 **, 0xC);
-loop_25:
-            if (var_r27 <= 0) {
-                var_r26 = NULL;
-            } else if (((u8) FIELD(var_r26, u8 *, 3) == 1) && (fn_80074920(var_r26 + 0x16, arg2, 0x10) == 0)) {
-
-            } else {
-                var_r27 -= 1;
-                var_r26 += 0x48;
-                goto loop_25;
+    lla = 0;
+    while (len >= 8) {
+        o = fn_80081840(pkt + 4);
+        if (o[1] == 0) {
+            return -0x10E;
+        }
+        olen = o[1] << 3;
+        if ((len -= olen) < 0) {
+            return -0x10E;
+        }
+        switch (o[0]) {
+        default:
+            fn_800817EC((BufCursor *)(pkt + 4), olen);
+            break;
+        case 1:
+            lla = o + 2;
+            fn_800931D8((u32)src, (u32)lla, olen - 2, ifn)[0xC] |= 0x80;
+            fn_800817EC((BufCursor *)(pkt + 4), olen);
+            break;
+        case 3:
+            if (olen == sizeof(pre)) {
+                fn_800818FC(&c, pre);
+                fn_8008190C(&c, (BufCursor *)(pkt + 4), 0x20);
+                pi.mAddr = pre + 0x10;
+                pi.mLen = pre[2];
+                pi.mValid = *(u32 *)(pre + 8);
+                pi.mPref = *(u32 *)(pre + 4);
+                fn_8008CAB4(ifn, 2, &pi);
             }
-            if (var_r26 != NULL) {
-                FIELD(var_r26, u8 *, 0xC) = (u8) (FIELD(var_r26, u8 *, 0xC) | 0x80);
+            fn_800817EC((BufCursor *)(pkt + 4), olen);
+            break;
+        case 5:
+            if (olen == sizeof(mtu)) {
+                fn_800818FC(&c, mtu);
+                fn_8008190C(&c, (BufCursor *)(pkt + 4), 8);
+                mi.mSrc = src;
+                mi.mMtu = *(u32 *)(mtu + 4);
+                fn_8008CAB4(ifn, 4, &mi);
             }
+            fn_800817EC((BufCursor *)(pkt + 4), olen);
+            break;
         }
-        return 0;
     }
-    temp_r3 = fn_80081840(arg0 + 4);
-    temp_r0 = FIELD(temp_r3, u8 *, 1);
-    if (temp_r0 == 0) {
-        return -0x10E;
-    }
-    temp_r0_2 = temp_r0 * 8;
-    var_r28 -= temp_r0_2;
-    if (var_r28 < 0) {
-        return -0x10E;
-    }
-    temp_r0_3 = FIELD(temp_r3, u8 *, 0);
-    switch ((s32) temp_r0_3) {                      /* irregular */
-    default:
-        fn_800817EC((BufCursor*)(arg0 + 4), (u32)(temp_r0_2));
-        break;
-    case 1:
-        var_r31 = temp_r3 + 2;
-        temp_r3_2 = fn_800931D8((u32)(arg2), (u32)(var_r31), (s16)(temp_r0_2 - 2), (s16)(arg3));
-        FIELD(temp_r3_2, u8 *, 0xC) = (u8) (FIELD(temp_r3_2, u8 *, 0xC) | 0x80);
-        fn_800817EC((BufCursor*)(arg0 + 4), (u32)(temp_r0_2));
-        break;
-    case 3:
-        if ((u32) temp_r0_2 == 0x20U) {
-            fn_800818FC(&sp58, sp38);
-            fn_8008190C((BufCursor*)((u8*)&sp58), (BufCursor*)(arg0 + 4), (u32)(0x20));
-            sp28 = sp38 + 0x10;
-            sp2C = sp38[2];
-            sp30 = *(u32 *)(sp38 + 8);
-            sp34 = *(u32 *)(sp38 + 4);
-            fn_8008CAB4(arg3, 2, &sp28, *(u32 *)(sp38 + 8));
+    if (lla == 0) {
+        n = *(s16 *)(lbl_804A2330 + 2);
+        e = *(u8 **)(lbl_804A2330 + 0xC);
+        while (n > 0) {
+            if (e[3] == 1 && fn_80074920(e + 0x16, src, 0x10) == 0) {
+                goto found;
+            }
+            n--;
+            e += 0x48;
         }
-        fn_800817EC((BufCursor*)(arg0 + 4), (u32)(temp_r0_2));
-        break;
-    case 5:
-        if ((u32) temp_r0_2 == 8U) {
-            fn_800818FC(&sp58, sp20);
-            fn_8008190C((BufCursor*)((u8*)&sp58), (BufCursor*)(arg0 + 4), (u32)(8));
-            sp18 = arg2;
-            sp1C = *(u32 *)(sp20 + 4);
-            fn_8008CAB4(arg3, 4, &sp18);
+        e = 0;
+    found:
+        if (e != 0) {
+            e[0xC] |= 0x80;
         }
-        fn_800817EC((BufCursor*)(arg0 + 4), (u32)(temp_r0_2));
-        break;
     }
-    goto loop_18;
+    return 0;
 }
 
 s32 fn_80092390(u8 *arg0, s32 arg1, s16 arg2) {
@@ -1771,80 +1767,99 @@ loop_9:
     return var_r28;
 }
 
-s32 fn_80093630(s32 arg0, u8 *arg1, s16 arg2) {
-    s16 temp_r3;
-    s16 var_r25;
-    s16 var_r30;
-    u32 temp_r0;
-    u32 temp_r0_2;
-    u32 temp_r0_3;
-    u32 temp_r0_4;
-    u8 *var_r26;
-    u8 *var_r27;
-    u8 *var_r28;
-    u8 *var_r30_2;
+/* A default router (0x24 bytes). */
+typedef struct Nd6Router {
+    /* 0x00 */ u8 unk0[3];
+    /* 0x03 */ u8 mUsed;
+    /* 0x04 */ s16 mLife;
+    /* 0x06 */ u8 unk6[2];
+    /* 0x08 */ s16 mPref;
+    /* 0x0A */ u8 unkA[2];
+    /* 0x0C */ s32 mReachable;
+    /* 0x10 */ s32 mRetrans;
+    /* 0x14 */ u8 mAddr[0x10];
+} Nd6Router;
 
-    var_r27 = 0 /* saved_reg_r27 */;
-    var_r26 = NULL;
-    var_r25 = FIELD(lbl_804A2330, s16 *, 0x24);
-    var_r30 = FIELD(lbl_804A2330, s16 *, 4);
-    var_r28 = FIELD(lbl_804A2330, u8 **, 0x10);
-loop_13:
-    if (var_r30 <= 0) {
-        if (var_r26 != NULL) {
-            FIELD(var_r26, s8 *, 3) = 1;
-            var_r30_2 = var_r26;
-            goto block_19;
-        }
-        if (var_r27 != NULL) {
-            var_r30_2 = var_r27;
-block_19:
-            fn_80074960((void*)(var_r30_2 + 0x14), (const void*)(arg0), (u32)(0x10));
-            FIELD(var_r30_2, s16 *, 4) = arg2;
-            FIELD(var_r30_2, s16 *, 8) = (s16) FIELD(arg1, s16 *, 6);
-            temp_r0 = FIELD(arg1, u32 *, 8);
-            if (temp_r0 != 0) {
-                FIELD(var_r30_2, u32 *, 0xC) = temp_r0;
-                FIELD(lbl_804A2330, s16 *, 0x26) = (s16) (FIELD(var_r30_2, u32 *, 0xC) / 1000);
+/* The parts of a router advertisement used here. */
+typedef struct Nd6Ra {
+    /* 0x0 */ u8 unk0[6];
+    /* 0x6 */ s16 mPref;
+    /* 0x8 */ u32 mReachable;
+    /* 0xC */ u32 mRetrans;
+} Nd6Ra;
+
+/* The neighbour-discovery state (lbl_804A2330) as used here. */
+typedef struct Nd6Glob {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ s16 mRouterMax;
+    /* 0x06 */ u8 unk6[0xA];
+    /* 0x10 */ Nd6Router *mRouters;
+    /* 0x14 */ u8 unk14[0x10];
+    /* 0x24 */ s16 mPrefLimit;
+    /* 0x26 */ s16 mReachableSec;
+    /* 0x28 */ s16 mRetransSec;
+    /* 0x2A */ s16 mRetransSec1;
+} Nd6Glob;
+
+/* Adds or refreshes the default router addr from advertisement ra: a free
+ * slot, else the entry with the lowest preference. */
+s32 fn_80093630(s32 addr, u8 *arg1, s16 life) {
+    Nd6Glob *g = (Nd6Glob *)lbl_804A2330;
+    Nd6Ra *ra = (Nd6Ra *)arg1;
+    Nd6Router *fr;
+    Nd6Router *lo;
+    Nd6Router *e;
+    s16 best;
+    s16 n;
+
+    fr = 0;
+    best = g->mPrefLimit;
+    n = g->mRouterMax;
+    e = g->mRouters;
+    for (; n > 0; n--, e++) {
+        if (e->mUsed != 1) {
+            if (fr == 0) {
+                fr = e;
             }
-            temp_r0_2 = FIELD(arg1, u32 *, 0xC);
-            if (temp_r0_2 != 0) {
-                FIELD(var_r30_2, u32 *, 0x10) = temp_r0_2;
-                FIELD(lbl_804A2330, s16 *, 0x28) = (s16) (FIELD(var_r30_2, u32 *, 0x10) / 1000);
-                FIELD(lbl_804A2330, s16 *, 0x2A) = (s16) ((FIELD(var_r30_2, u32 *, 0x10) / 1000) + 1);
+            continue;
+        }
+        if (fn_80074920(e->mAddr, addr, 0x10) == 0) {
+            e->mLife = life;
+            e->mPref = ra->mPref;
+            if (ra->mReachable != 0) {
+                e->mReachable = ra->mReachable;
+            }
+            if (ra->mRetrans != 0) {
+                e->mRetrans = ra->mRetrans;
             }
             return 0;
         }
+        if (e->mPref < best) {
+            lo = e;
+            best = e->mPref;
+        }
+    }
+    if (fr != 0) {
+        fr->mUsed = 1;
+        e = fr;
+    } else if (lo != 0) {
+        e = lo;
+    } else {
         return -0x10E;
     }
-    if ((u8) FIELD(var_r28, u8 *, 3) != 1) {
-        if (var_r26 == NULL) {
-            var_r26 = var_r28;
-        }
-        goto block_12;
+    fn_80074960(e->mAddr, (void *)addr, 0x10);
+    e->mLife = life;
+    e->mPref = ra->mPref;
+    if (ra->mReachable != 0) {
+        e->mReachable = ra->mReachable;
+        g->mReachableSec = e->mReachable / 1000;
     }
-    if (fn_80074920(var_r28 + 0x14, arg0, 0x10) == 0) {
-        FIELD(var_r28, s16 *, 4) = arg2;
-        FIELD(var_r28, s16 *, 8) = (s16) FIELD(arg1, s16 *, 6);
-        temp_r0_3 = FIELD(arg1, u32 *, 8);
-        if (temp_r0_3 != 0) {
-            FIELD(var_r28, u32 *, 0xC) = temp_r0_3;
-        }
-        temp_r0_4 = FIELD(arg1, u32 *, 0xC);
-        if (temp_r0_4 != 0) {
-            FIELD(var_r28, u32 *, 0x10) = temp_r0_4;
-        }
-        return 0;
+    if (ra->mRetrans != 0) {
+        e->mRetrans = ra->mRetrans;
+        g->mRetransSec = e->mRetrans / 1000;
+        g->mRetransSec1 = e->mRetrans / 1000 + 1;
     }
-    temp_r3 = FIELD(var_r28, s16 *, 8);
-    if (temp_r3 < var_r25) {
-        var_r27 = var_r28;
-        var_r25 = temp_r3;
-    }
-block_12:
-    var_r30 -= 1;
-    var_r28 += 0x24;
-    goto loop_13;
+    return 0;
 }
 
 u8 *fn_800937E0(void) {

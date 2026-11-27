@@ -102,207 +102,229 @@ s16 fn_8008A42C(s16 arg0) {
     return FIELD(temp_r3, s16 *, 4);
 }
 
-s32 fn_8008A47C(u8 *arg0, s32 arg1, s16 arg2) {
-    s16 var_r8;
-    s32 temp_r5;
-    s32 temp_r5_2;
-    s32 temp_r7_2;
-    s32 temp_r8;
-    u8 *temp_r7;
-    u8 *var_r9;
+/* An IPv4 interface address (0x18 bytes). */
+typedef struct In4Addr {
+    /* 0x00 */ s16 mState;
+    /* 0x02 */ u8 unk2[2];
+    /* 0x04 */ u32 mAddr;
+    /* 0x08 */ u32 m8;
+    /* 0x0C */ u32 mC;
+    /* 0x10 */ u32 m10;
+    /* 0x14 */ struct In4Addr *mNext;
+} In4Addr;
 
-    if ((arg2 < 0) || (arg2 >= (s16) FIELD(lbl_804A22A0, s16 *, 2))) {
+/* An IPv4 interface (0x1C bytes). */
+typedef struct In4If {
+    /* 0x00 */ s16 mState;
+    /* 0x02 */ s16 mIf;
+    /* 0x04 */ s16 m4;
+    /* 0x06 */ u8 unk6[2];
+    /* 0x08 */ u32 mAddr;
+    /* 0x0C */ u32 mC;
+    /* 0x10 */ u32 m10;
+    /* 0x14 */ u32 m14;
+    /* 0x18 */ In4Addr *mAddrs;
+} In4If;
+
+/* An IPv4 route (0x14 bytes). */
+typedef struct In4Route {
+    /* 0x00 */ u16 mFlags;   /* in use 1 */
+    /* 0x02 */ s16 mIf;
+    /* 0x04 */ u32 mDst;
+    /* 0x08 */ u32 mMask;
+    /* 0x0C */ u32 mGate;
+    /* 0x10 */ u8 unk10[2];
+    /* 0x12 */ s16 mFlags2;  /* host route 1 */
+} In4Route;
+
+/* The IPv4 state (lbl_804A22A0) as used here. */
+typedef struct In4State {
+    /* 0x00 */ s16 mRouteCount;
+    /* 0x02 */ s16 mIfCount;
+    /* 0x04 */ s16 mAddrMax;
+    /* 0x06 */ u8 unk6[2];
+    /* 0x08 */ In4Route *mRoutes;
+    /* 0x0C */ In4If *mIfs;
+} In4State;
+
+/* Finds interface idx's address on dst's network into *out. */
+s32 fn_8008A47C(u8 *out, s32 dst, s16 idx) {
+    In4State *st = (In4State *)lbl_804A22A0;
+    In4If *ifp;
+    In4Addr *a;
+    s16 k;
+    s16 max;
+
+    if (idx < 0 || idx >= st->mIfCount) {
         return -6;
     }
-    temp_r7 = (u8 *) (FIELD(lbl_804A22A0, s32 *, 0xC) + (arg2 * 0x1C));
-    if ((s16) FIELD(temp_r7, s16 *, 0) == 1) {
-        temp_r5 = FIELD(temp_r7, s32 *, 0x14);
-        temp_r8 = FIELD(temp_r7, s32 *, 8);
-        if ((u32) (temp_r5 & temp_r8) == (u32) (temp_r5 & arg1)) {
-            *arg0 = temp_r8;
+    ifp = &st->mIfs[idx];
+    if (ifp->mState == 1) {
+        if ((ifp->m14 & ifp->mAddr) == (ifp->m14 & dst)) {
+            *(u32 *)out = ifp->mAddr;
             return 0;
         }
-        var_r9 = FIELD(temp_r7, u8 **, 0x18);
-        var_r8 = 0;
-loop_10:
-        if ((var_r9 == NULL) || (var_r8 >= (s16) FIELD(lbl_804A22A0, s16 *, 4))) {
-            /* Duplicate return node #12. Try simplifying control flow for better match */
-            return -6;
+        a = ifp->mAddrs;
+        k = 0;
+        max = st->mAddrMax;
+        for (; a != 0 && k < max; a = a->mNext, k++) {
+            if ((a->m10 & a->mAddr) == (a->m10 & dst)) {
+                *(u32 *)out = a->mAddr;
+                return 0;
+            }
         }
-        temp_r5_2 = FIELD(var_r9, s32 *, 0x10);
-        temp_r7_2 = FIELD(var_r9, s32 *, 4);
-        if ((u32) (temp_r5_2 & temp_r7_2) == (u32) (temp_r5_2 & arg1)) {
-            *arg0 = temp_r7_2;
-            return 0;
-        }
-        var_r9 = FIELD(var_r9, u8 **, 0x14);
-        var_r8 += 1;
-        goto loop_10;
     }
     return -6;
 }
 
-s32 fn_8008A538(s16 arg0, s32 arg1, s16 arg2, s32 arg3) {
-    s32 sp2C;
-    s32 sp28;
-    s32 sp24;
-    s32 sp20;
-    s32 sp18;
-    s16 var_r25;
-    s16 var_r28;
-    s32 var_r24;
-    u8 *temp_r30;
-    u8 *var_r23;
+/* Copies interface idx's addresses (family, address, mask, broadcast) to
+ * the cursor out while room lasts; returns how many. */
+s32 fn_8008A538(s16 idx, s32 out, s16 room, s32 arg) {
+    struct {
+        u32 mFamily;
+        u32 mAddr;
+        u32 mMask;
+        u32 mBcast;
+        u8 unk10[0xC];
+    } rec;
+    BufCursor c;
+    In4State *st = (In4State *)lbl_804A22A0;
+    In4If *ifp;
+    In4Addr *a;
+    s32 n;
+    s16 k;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A22A0, s16 *, 2))) {
+    if (idx < 0 || idx >= st->mIfCount) {
         return -0x109;
     }
-    temp_r30 = (u8 *) (FIELD(lbl_804A22A0, s32 *, 0xC) + (arg0 * 0x1C));
-    if ((s16) FIELD(temp_r30, s16 *, 0) != 1) {
+    ifp = &st->mIfs[idx];
+    if (ifp->mState != 1) {
         return -2;
     }
-    if ((u32) arg2 < 0x1CU) {
+    if (room < sizeof(rec)) {
         return -2;
     }
-    sp20 = 4;
-    sp24 = FIELD(temp_r30, s32 *, 8);
-    sp28 = FIELD(temp_r30, s32 *, 0x14);
-    sp2C = FIELD(temp_r30, s32 *, 0xC);
-    fn_800818FC(&sp18, &sp20);
-    fn_8008190C((BufCursor*)(arg1), (BufCursor*)((u8*)&sp18), (u32)(0x1C));
-    fn_800817EC((BufCursor*)(arg1), (u32)(0x1C));
-    var_r23 = FIELD(temp_r30, u8 **, 0x18);
-    var_r24 = 1;
-    var_r25 = 0;
-    var_r28 = arg2 - 0x1C;
-loop_9:
-    if (((u32) var_r28 >= 0x1CU) && (var_r23 != NULL) && (var_r25 < (s16) FIELD(lbl_804A22A0, s16 *, 4))) {
-        sp20 = 4;
-        sp24 = FIELD(var_r23, s32 *, 4);
-        sp28 = FIELD(var_r23, s32 *, 0x10);
-        sp2C = FIELD(var_r23, s32 *, 8);
-        fn_800818FC(&sp18, &sp20);
-        fn_8008190C((BufCursor*)(arg1), (BufCursor*)((u8*)&sp18), (u32)(0x1C));
-        fn_800817EC((BufCursor*)(arg1), (u32)(0x1C));
-        var_r23 = FIELD(var_r23, u8 **, 0x14);
-        var_r24 += 1;
-        var_r25 += 1;
-        var_r28 -= 0x1C;
-        goto loop_9;
+    rec.mFamily = 4;
+    rec.mAddr = ifp->mAddr;
+    rec.mMask = ifp->m14;
+    rec.mBcast = ifp->mC;
+    fn_800818FC(&c, &rec);
+    fn_8008190C((BufCursor *)out, &c, sizeof(rec));
+    fn_800817EC((BufCursor *)out, sizeof(rec));
+    a = ifp->mAddrs;
+    n = 1;
+    k = 0;
+    room -= sizeof(rec);
+    while (room >= sizeof(rec) && a != 0 && k < st->mAddrMax) {
+        rec.mFamily = 4;
+        rec.mAddr = a->mAddr;
+        rec.mMask = a->m10;
+        rec.mBcast = a->m8;
+        fn_800818FC(&c, &rec);
+        fn_8008190C((BufCursor *)out, &c, sizeof(rec));
+        fn_800817EC((BufCursor *)out, sizeof(rec));
+        a = a->mNext;
+        n++;
+        k++;
+        room -= sizeof(rec);
     }
-    if (fn_80084E84(arg0, FIELD(temp_r30, s16 *, 2)) <= 6) {
-        fn_80084E00(arg0, FIELD(temp_r30, s16 *, 2), arg3);
+    if ((s16)fn_80084E84(idx, ifp->mIf) <= 6) {
+        fn_80084E00(idx, ifp->mIf, arg);
     }
-    return var_r24;
+    return n;
 }
 
-s32 fn_8008A6CC(s16 arg0) {
-    s16 var_r0;
-    s16 var_r0_2;
-    s16 var_r28;
-    s16 var_r4;
-    s16 var_r4_2;
-    s16 var_r6;
-    u32 var_r25;
-    u8 *temp_r27;
-    u8 *temp_r3;
-    u8 *var_r26;
-    u8 *var_r3;
-    u8 *var_r3_2;
-    u8 *var_r5;
+/* Removes interface idx's addresses and its routes. */
+s32 fn_8008A6CC(s16 idx) {
+    In4State *st = (In4State *)lbl_804A22A0;
+    In4If *ifp;
+    In4Addr *a;
+    In4Addr *next;
+    In4Route *r;
+    u32 gate;
+    u32 dst;
+    s16 i;
+    s16 n;
+    s16 k;
+    s16 ok;
 
-    var_r25 = 0 /* saved_reg_r25 */;
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A22A0, s16 *, 2))) {
+    if (idx < 0 || idx >= st->mIfCount) {
         return -0x109;
     }
-    temp_r27 = FIELD(lbl_804A22A0, u8 **, 0xC) + (arg0 * 0x1C);
-    if ((s16) FIELD(temp_r27, s16 *, 0) != 1) {
+    ifp = &st->mIfs[idx];
+    if (ifp->mState != 1) {
         return 0;
     }
-    var_r26 = FIELD(temp_r27, u8 **, 0x18);
-    var_r28 = 0;
-loop_22:
-    if ((var_r26 != NULL) && (var_r28 < (s16) FIELD(lbl_804A22A0, s16 *, 4))) {
-        if (fn_800852A8(arg0) == 0) {
-            if ((s16) FIELD(lbl_804A22A0, s16 *, 2) <= 0) {
-                var_r0 = 0;
-            } else if ((s16) FIELD(FIELD(lbl_804A22A0, u8 **, 0xC), s16 *, 0) != 1) {
-                var_r0 = 0;
+    a = ifp->mAddrs;
+    k = 0;
+    while (a != 0 && k < st->mAddrMax) {
+        if (fn_800852A8(idx) == 0) {
+            if (st->mIfCount <= 0) {
+                ok = 0;
+            } else if (st->mIfs[0].mState != 1) {
+                ok = 0;
             } else {
-                var_r25 = FIELD(FIELD(lbl_804A22A0, u8 **, 0xC), u32 *, 8);
-                var_r0 = 1;
+                gate = st->mIfs[0].mAddr;
+                ok = 1;
             }
-            if (var_r0 != 0) {
-                var_r4 = 0;
-                var_r3 = FIELD(lbl_804A22A0, u8 **, 8);
-loop_20:
-                if (var_r4 < (s16) FIELD(lbl_804A22A0, s16 *, 0)) {
-                    if ((FIELD(var_r3, u16 *, 0) & 1) && ((u32) FIELD(var_r3, u32 *, 4) == (u32) FIELD(var_r26, u32 *, 4)) && ((u32) FIELD(var_r3, u32 *, 0xC) == var_r25) && ((s32) (FIELD(var_r3, s16 *, 0x12) & 1) == 1)) {
-                        FIELD(var_r3, u16 *, 0) = 0U;
-                    } else {
-                        var_r4 += 1;
-                        var_r3 += 0x14;
-                        goto loop_20;
+            if (ok != 0) {
+                dst = a->mAddr;
+                for (i = 0, r = st->mRoutes; i < st->mRouteCount; i++, r++) {
+                    if ((r->mFlags & 1) && r->mDst == dst && r->mGate == gate && (r->mFlags2 & 1) == 1) {
+                        r->mFlags = 0;
+                        break;
                     }
                 }
             }
         }
-        fn_80084D64(arg0, FIELD(temp_r27, s16 *, 2), 2, var_r26 + 4);
-        temp_r3 = FIELD(var_r26, u8 **, 0x14);
-        var_r28 += 1;
-        FIELD(var_r26, s16 *, 0) = 0;
-        FIELD(var_r26, u32 *, 4) = 0U;
-        FIELD(var_r26, s32 *, 0xC) = 0;
-        FIELD(var_r26, s32 *, 8) = 0;
-        FIELD(var_r26, s32 *, 0x10) = 0;
-        FIELD(var_r26, u8 **, 0x14) = NULL;
-        var_r26 = temp_r3;
-        goto loop_22;
+        fn_80084D64(idx, ifp->mIf, 2, &a->mAddr);
+        next = a->mNext;
+        a->mState = 0;
+        a->mAddr = 0;
+        a->mC = 0;
+        a->m8 = 0;
+        a->m10 = 0;
+        k++;
+        a->mNext = 0;
+        a = next;
     }
-    if (fn_800852A8(arg0) == 0) {
-        if ((s16) FIELD(lbl_804A22A0, s16 *, 2) <= 0) {
-            var_r0_2 = 0;
-        } else if ((s16) FIELD(FIELD(lbl_804A22A0, u8 **, 0xC), s16 *, 0) != 1) {
-            var_r0_2 = 0;
+    if (fn_800852A8(idx) == 0) {
+        if (st->mIfCount <= 0) {
+            ok = 0;
+        } else if (st->mIfs[0].mState != 1) {
+            ok = 0;
         } else {
-            var_r25 = FIELD(FIELD(lbl_804A22A0, u8 **, 0xC), u32 *, 8);
-            var_r0_2 = 1;
+            gate = st->mIfs[0].mAddr;
+            ok = 1;
         }
-        if (var_r0_2 != 0) {
-            var_r4_2 = 0;
-            var_r3_2 = FIELD(lbl_804A22A0, u8 **, 8);
-loop_38:
-            if (var_r4_2 < (s16) FIELD(lbl_804A22A0, s16 *, 0)) {
-                if ((FIELD(var_r3_2, u16 *, 0) & 1) && ((u32) FIELD(var_r3_2, u32 *, 4) == (u32) FIELD(temp_r27, u32 *, 8)) && ((u32) FIELD(var_r3_2, u32 *, 0xC) == var_r25) && ((s32) (FIELD(var_r3_2, s16 *, 0x12) & 1) == 1)) {
-                    FIELD(var_r3_2, u16 *, 0) = 0U;
-                } else {
-                    var_r4_2 += 1;
-                    var_r3_2 += 0x14;
-                    goto loop_38;
+        if (ok != 0) {
+            dst = ifp->mAddr;
+            for (i = 0, r = st->mRoutes; i < st->mRouteCount; i++, r++) {
+                if ((r->mFlags & 1) && r->mDst == dst && r->mGate == gate && (r->mFlags2 & 1) == 1) {
+                    r->mFlags = 0;
+                    break;
                 }
             }
         }
     }
-    var_r6 = FIELD(lbl_804A22A0, s16 *, 0);
-    var_r5 = FIELD(lbl_804A22A0, u8 **, 8);
-loop_44:
-    if (var_r6 > 0) {
-        if ((FIELD(var_r5, u16 *, 0) & 1) && ((s16) FIELD(var_r5, s16 *, 2) == arg0)) {
-            FIELD(var_r5, u16 *, 0) = 0U;
+    n = st->mRouteCount;
+    r = st->mRoutes;
+    while (n > 0) {
+        if ((r->mFlags & 1) && r->mIf == idx) {
+            r->mFlags = 0;
         }
-        var_r6 -= 1;
-        var_r5 += 0x14;
-        goto loop_44;
+        n--;
+        r++;
     }
-    fn_80085010(arg0, FIELD(temp_r27, s16 *, 2));
-    FIELD(temp_r27, s16 *, 0) = 0;
-    FIELD(temp_r27, s16 *, 2) = 0;
-    FIELD(temp_r27, s16 *, 4) = 0;
-    FIELD(temp_r27, u32 *, 8) = 0U;
-    FIELD(temp_r27, s32 *, 0x10) = 0;
-    FIELD(temp_r27, s32 *, 0xC) = 0;
-    FIELD(temp_r27, s32 *, 0x14) = 0;
-    FIELD(temp_r27, u8 **, 0x18) = NULL;
+    fn_80085010(idx, ifp->mIf);
+    ifp->mState = 0;
+    ifp->mIf = 0;
+    ifp->m4 = 0;
+    ifp->mAddr = 0;
+    ifp->m10 = 0;
+    ifp->mC = 0;
+    ifp->m14 = 0;
+    ifp->mAddrs = 0;
     return 0;
 }
 
@@ -483,52 +505,54 @@ block_20:
     goto loop_21;
 }
 
-s32 fn_8008ADD0(u32 arg0, u32 arg1, s32 arg2, u16 arg3, u32 arg4) {
-    s16 var_r11;
-    s16 var_r12;
-    u16 temp_r4;
-    u16 var_r6;
-    u32 temp_r9;
-    u8 *var_r31;
+/* Applies an ICMP redirect: the routes through oldgw to dst (a host route
+ * with flags & 4, else a network one) go through gw instead; a default
+ * route through oldgw gets a new host route. */
+s32 fn_8008ADD0(u32 dst, u32 gw, s32 mask, u16 flags, u32 oldgw) {
+    In4State *st = (In4State *)lbl_804A22A0;
+    In4Route *r;
+    s16 dflt;
+    s16 i;
+    s16 n;
 
-    var_r6 = arg3;
-    var_r12 = 0;
-    var_r11 = 0;
-    var_r31 = FIELD(lbl_804A22A0, u8 **, 8);
-loop_13:
-    if (var_r11 >= (s16) FIELD(lbl_804A22A0, s16 *, 0)) {
-        if ((var_r12 != 0) && (fn_8008AEF8(arg2, arg1, 1, 2, var_r6, 0 /* arity */) != 0)) {
-            return -1;
+    dflt = 0;
+    i = 0;
+    r = st->mRoutes;
+    n = st->mRouteCount;
+    for (; i < n; i++, r++) {
+        if (!(r->mFlags & 1) || r->mGate != oldgw) {
+            continue;
         }
-        return 0;
-    }
-    temp_r4 = FIELD(var_r31, u16 *, 0);
-    if ((temp_r4 & 1) && ((u32) FIELD(var_r31, u32 *, 0xC) == arg4)) {
-        temp_r9 = FIELD(var_r31, u32 *, 4);
-        if (temp_r9 == 0) {
-            var_r6 |= 2;
-            var_r12 = 1;
-            goto block_12;
+        if (r->mDst == 0) {
+            flags |= 2;
+            dflt = 1;
+            continue;
         }
-        if (var_r6 & 4) {
-            if (!((temp_r4 == 0) & 4) && (temp_r9 == arg0)) {
-                FIELD(var_r31, u16 *, 0) = (u16) (var_r6 | 0x20);
-                FIELD(var_r31, u32 *, 0xC) = arg1;
-                return 0;
+        if (flags & 4) {
+            if (!r->mFlags & 4) {
+                continue;
             }
-            goto block_12;
-        }
-        if (!(temp_r4 & 4) && ((u32) (arg0 & FIELD(var_r31, s32 *, 8)) == (u32) (temp_r9 & arg2))) {
-            FIELD(var_r31, u16 *, 0) = (u16) (var_r6 | 0x10);
-            FIELD(var_r31, u32 *, 0xC) = arg1;
+            if (r->mDst != dst) {
+                continue;
+            }
+            r->mFlags = flags | 0x20;
+            r->mGate = gw;
             return 0;
         }
-        goto block_12;
+        if (r->mFlags & 4) {
+            continue;
+        }
+        if ((dst & r->mMask) != (r->mDst & mask)) {
+            continue;
+        }
+        r->mFlags = flags | 0x10;
+        r->mGate = gw;
+        return 0;
     }
-block_12:
-    var_r11 += 1;
-    var_r31 += 0x14;
-    goto loop_13;
+    if (dflt != 0 && (s16)fn_8008AEF8(dst, mask, gw, 1, 2, flags) != 0) {
+        return -1;
+    }
+    return 0;
 }
 
 s32 fn_8008AEF8(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5) {
@@ -670,39 +694,33 @@ block_40:
     return 0;
 }
 
-s16 fn_8008B19C(u32 arg0) {
-    s16 var_r6;
-    s16 var_r7;
-    u8 *var_r8;
-    u8 *var_r9;
+/* The interface that has address addr (-1: none). */
+s16 fn_8008B19C(u32 addr) {
+    In4State *st = (In4State *)lbl_804A22A0;
+    In4If *ifp;
+    In4Addr *a;
+    s16 i;
+    s16 k;
+    s16 max;
+    s16 n;
 
-    var_r8 = FIELD(lbl_804A22A0, u8 **, 0xC);
-    var_r6 = 0;
-loop_11:
-    if (var_r6 >= (s16) FIELD(lbl_804A22A0, s16 *, 2)) {
-        return -1;
+    ifp = st->mIfs;
+    i = 0;
+    max = st->mAddrMax;
+    n = st->mIfCount;
+    for (; i < n; i++, ifp++) {
+        if (ifp->mState == 1) {
+            if (ifp->mAddr == addr) {
+                return i;
+            }
+            for (a = ifp->mAddrs, k = 0; a != 0 && k < max; a = a->mNext, k++) {
+                if (a->mAddr == addr) {
+                    return i;
+                }
+            }
+        }
     }
-    if ((s16) FIELD(var_r8, s16 *, 0) == 1) {
-        if ((u32) FIELD(var_r8, u32 *, 8) == arg0) {
-            return var_r6;
-        }
-        var_r9 = FIELD(var_r8, u8 **, 0x18);
-        var_r7 = 0;
-loop_8:
-        if ((var_r9 == NULL) || (var_r7 >= (s16) FIELD(lbl_804A22A0, s16 *, 4))) {
-            goto block_10;
-        }
-        if ((u32) FIELD(var_r9, u32 *, 4) == arg0) {
-            return var_r6;
-        }
-        var_r9 = FIELD(var_r9, u8 **, 0x14);
-        var_r7 += 1;
-        goto loop_8;
-    }
-block_10:
-    var_r6 += 1;
-    var_r8 += 0x1C;
-    goto loop_11;
+    return -1;
 }
 
 s32 fn_8008B230(s32 arg0) {

@@ -80,7 +80,17 @@ typedef struct Tcb {
     /* 0x006 */ s16 mState;
     /* 0x008 */ u8 unk8[3];
     /* 0x00B */ u8 mFlags;
-    /* 0x00C */ u8 unkC[0xC8 - 0xC];
+    /* 0x00C */ u8 unkC[4];
+    /* 0x010 */ BufCursor mSendBuf;  /* the send ring's start */
+    /* 0x018 */ u8 unk18[8];
+    /* 0x020 */ u32 mSendCount;      /* bytes waiting in the send ring */
+    /* 0x024 */ u32 mSendRead;       /* the read offset in the send ring */
+    /* 0x028 */ u8 unk28[4];
+    /* 0x02C */ s16 mSegFirstLen;    /* the first segment's length */
+    /* 0x02E */ u8 unk2E[2];
+    /* 0x030 */ u32 mSegCount;       /* user segments queued after the ring */
+    /* 0x034 */ u32 mSegBytes;
+    /* 0x038 */ IoVec mSegs[12];
     /* 0x0C8 */ BufCursor mRecvBuf;  /* the receive ring's start */
     /* 0x0D0 */ u8 unkD0[8];
     /* 0x0D8 */ u32 mRecvCount;      /* bytes waiting in the ring */
@@ -118,7 +128,8 @@ typedef struct Tcb {
     /* 0x320 */ s16 mTimedCount;      /* the last timed segment */
     /* 0x322 */ u8 unk322[6];
     /* 0x328 */ TcbTimed mTimed[4];  /* the segments being timed */
-    /* 0x368 */ u8 unk368[0x534 - 0x368];
+    /* 0x368 */ u8 unk368[0x530 - 0x368];
+    /* 0x530 */ u32 mSendSize;       /* the send ring's size */
     /* 0x534 */ u32 mRecvSize;       /* the receive ring's size */
     /* 0x538 */ u8 unk538[4];
     /* 0x53C */ u32 m53C;

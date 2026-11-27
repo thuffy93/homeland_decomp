@@ -1981,6 +1981,7 @@ avetcp/unk_8007A06C.c:
 
 avetcp/unk_8007B768.c:
 	.text       start:0x8007B768 end:0x8007D614
+	.data       start:0x80176210 end:0x80176238
 
 avetcp/unk_8007D614.c:
 	.text       start:0x8007D614 end:0x8007EA24
@@ -1990,6 +1991,7 @@ avetcp/unk_8007EA24.c:
 
 avetcp/unk_8007F22C.c:
 	.text       start:0x8007F22C end:0x80080034
+	.data       start:0x80176238 end:0x80176278
 
 avetcp/unk_80080034.c:
 	.text       start:0x80080034 end:0x80081418
@@ -2011,6 +2013,7 @@ avetcp/dns.c:
 
 avetcp/unk_80087D08.c:
 	.text       start:0x80087D08 end:0x80088F2C
+	.data       start:0x80176278 end:0x801762C8
 
 avetcp/unk_80088F2C.c:
 	.text       start:0x80088F2C end:0x8008A254
@@ -2020,6 +2023,7 @@ avetcp/unk_8008A254.c:
 
 avetcp/unk_8008B3BC.c:
 	.text       start:0x8008B3BC end:0x800909E8
+	.data       start:0x801762C8 end:0x80176478
 
 avetcp/unk_800909E8.c:
 	.text       start:0x800909E8 end:0x80093978
@@ -2033,6 +2037,7 @@ avetcp/unk_8009A4D0.c:
 
 avetcp/unk_8009A948.c:
 	.text       start:0x8009A948 end:0x8009C3A0
+	.data       start:0x801764D8 end:0x80176530
 
 avetcp/avetcp_init.c:
 	.text       start:0x8009C3A0 end:0x8009D1D0

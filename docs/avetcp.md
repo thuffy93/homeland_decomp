@@ -285,3 +285,23 @@ Patterns:
 - **Two scalars, not a struct temporary,** for a saved range: a struct copy goes to the stack.
 - **A one-case switch** reproduces `beq` into code + `b` past (fn_8007A690's `mProto == 0x2D` with a default branch; fn_80089010's `rc == -2`).
 - Not solved: fn_8007A690's `type < 8` mapping (`bge`/`b`, as in fn_8007A504); folding a struct member offset into each displacement when the original walks two pointers from the struct base (fn_80098334).
+
+## Polish pass 3
+
+Twelve functions rewritten by hand from the asm (no drops elsewhere): fn_80095930 (tcp_output) 52 → 98.8%, fn_8009BB54 (send gather) 19.5 → 93%, fn_800739C0 11 → 83%, fn_8008D6C0 (IPv6 interface removal) 21 → 95%, fn_8008BA90 (IPv6 forward) 32 → 91%, fn_80092190 (RA options) 0 → 91%, fn_80093630 (default routers) 0 → 98%, and in unk_8008A254 fn_8008A6CC, A47C, A538, ADD0, B19C (18–56% → 96–99%).
+
+Patterns:
+- **The biggest one: no `FIELD()` on a hot base pointer.** `FIELD(t, T*, off)` is pointer arithmetic, so the compiler hoists each field's address into its own saved register and spills the rest (tcp_output had a 0x118 frame against 0x80). Real struct members address as base+displacement. A local typed overlay (`TcpCb`, `Nd6State`, `In4State`, …, members by offset) took tcp_output from 65% to 96% with no logic change. (An array-index `FIELD` was not enough, and the m2c-shaped TCP input function stays oversized because of its ~100 temporaries.)
+- **Locals are laid out in reverse declaration order** (the first declared gets the highest address). Declare the stack buffers from the original's highest offset down.
+- **Unused named locals still take a slot** (two leftover pointer locals shifted every offset by 8). A frame a few words short can be filled with an unused array declared first, but the compiler drops it when never referenced.
+- **Don't reuse one variable for two values**: reusing `err` for an early call result put a value in two registers and cost a saved register.
+- **`MIN(field, call)` assigned to an s16** gives the original's single extsh at the assignment; testing a separate `if (a < b) b = a` extends at each use instead.
+- **Unsigned compares against `sizeof`**: `cmplwi` on a sign-extended length means the source compared with `sizeof(buffer)`.
+- **A `default:` placed first** in the switch matches the original's block order; the advance repeated in every case (not after the switch) matches its size.
+- **Index loops over arrays of structs** (`out->mVecs[i]`) give the original's strength-reduced `base + i*size` with folded displacements; explicit pointer walking adds an `addi` per pointer.
+- **A struct kept in memory** (load, decrement, store of a byte field) needs `volatile`; otherwise it lives in a register.
+- **Leftover argument registers at a call are usually real arguments**: `fn_80098334(t, una + off, una + off + len)` (the batch-7 guess of `0, 0` was wrong).
+- **A precedence bug in the original**: `if (!r->mFlags & 4)` (cntlzw then a test of bit 2, always false) reproduces fn_8008ADD0 exactly.
+- **Jump tables**: a unit whose switch tables sit in an unsplit data block scores its switch functions oddly; unk_8007B768, unk_8007F22C, unk_80087D08, unk_8008B3BC and unk_8009A948 now own their jump-table `.data` ranges (splits.txt). Their `.data` still scores 0 until the switch functions match.
+
+Still to do: fn_80096910 (TCP input, 6 KB, 50%: needs a full rewrite with few temporaries and a typed Tcb), fn_8007BDA8 (LCP options, 0%), fn_8007CA9C (64%), fn_8008B4A8 (44%), and the 60–80% functions listed by bytes missing.

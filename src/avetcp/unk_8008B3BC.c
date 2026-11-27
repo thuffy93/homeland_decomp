@@ -369,138 +369,143 @@ block_85:
     }
 }
 
-s32 fn_8008BA90(u8 *arg0, s32 arg1, s16 arg2, s32 arg3) {
-    u8 sp4B;
-    u8 sp4A;
-    u16 sp48;
-    s32 sp44;
-    s32 sp34;
-    s32 sp24;
-    s32 sp20;
-    s8 sp1D;
-    s8 sp1C;
-    u8 * sp18;
-    s8 sp15;
-    s8 sp14;
-    s16 temp_r0;
-    s16 temp_r30;
-    s16 temp_r3_3;
-    s16 var_r0;
-    s16 var_r27;
-    s16 var_r29;
-    s32 temp_r0_2;
-    s32 var_r21;
-    u32 var_r26;
-    u8 temp_r3;
-    u8 var_r4;
-    u8 * temp_r3_2;
-    u8 *temp_r3_4;
-    u8 * var_r25;
-    u8 *var_r28;
-    u8 *var_r6;
+/* An ICMPv6 error to send back (8 bytes): type, code, pointer/MTU. */
+typedef struct Icmp6Err {
+    /* 0x0 */ u8 mType;
+    /* 0x1 */ u8 mCode;
+    /* 0x2 */ u8 unk2[2];
+    /* 0x4 */ s32 mParam;
+} Icmp6Err;
 
-    var_r25 = 0 /* saved_reg_r25 */;
-    var_r26 = 0 /* saved_reg_r26 */;
-    temp_r30 = arg2 - 0x28;
-    var_r29 = temp_r30;
-    var_r28 = (u8 *) (arg1 + 0x28);
-    var_r6 = (u8 *) (arg1 + 6);
-    var_r27 = 0;
-    sp44 = FIELD(arg0, s32 *, 0);
-    sp48 = (u16) FIELD(arg0, s32 *, 0);
-    sp4B = FIELD(arg0, u8 *, 6);
-    sp4A = FIELD(arg0, u8 *, 7);
-    var_r4 = FIELD(arg0, u8 *, 6);
-loop_17:
-    if (var_r29 < 8) {
-        if ((sp4A == 0) || (temp_r3 = sp4A - 1, sp4A = temp_r3, ((temp_r3 == 0) != 0))) {
-            if ((var_r27 == 0) || (var_r26 == 0)) {
-                sp1C = 3;
-                sp1D = 0;
-                sp20 = 0;
-                fn_800886D4(&sp1C, arg1, arg2, arg3);
+/* Forwards the IPv6 packet h (len bytes with its 0x28-byte header): runs
+ * its hop-by-hop options, checks the hop limit, the route and the MTU
+ * (answering with ICMPv6 errors unless it is a later fragment), then sends
+ * the payload on. */
+s32 fn_8008BA90(u8 *h, s32 arg1, s16 len, s32 arg) {
+    volatile struct {
+        u32 m0;
+        u16 m4;
+        u8 mHops;
+        u8 mNext;
+    } info;
+    u8 addrs[0x20];
+    Icmp6Err e2;
+    Icmp6Err e1;
+    u8 *pkt = (u8 *)arg1;
+    s32 total;
+    s32 plen;
+    s16 rem;
+    u8 *ext;
+    u8 *prev;
+    s16 frag;
+    u32 fragoff;
+    u8 nxt;
+    s16 r;
+    s16 hl;
+    u8 *rt;
+    u8 *hop;
+    IoList *io;
+    s32 res;
+
+    total = len;
+    plen = total - 0x28;
+    rem = plen;
+    ext = pkt + 0x28;
+    prev = pkt + 6;
+    frag = 0;
+    info.m0 = *(u32 *)h;
+    info.m4 = *(u16 *)h;
+    info.mNext = h[6];
+    info.mHops = h[7];
+    nxt = h[6];
+    while (rem >= 8) {
+        switch (nxt) {
+        case 0:
+            if (rem + 0x28 != total) {
+                e1.mType = 4;
+                e1.mCode = 1;
+                e1.mParam = prev - pkt;
+                fn_800886D4(&e1, pkt, len, arg);
+                r = -1;
+            } else {
+                hl = ((ext[1] + 1) << 3) - 2;
+                if (hl > rem) {
+                    r = -1;
+                } else if ((s16)fn_8008BE08(ext + 2, hl, (s32)pkt, len, arg) < 0) {
+                    r = -1;
+                } else {
+                    r = 0;
+                }
             }
-            return -1;
-        }
-        temp_r3_2 = fn_8008E714((u8 *)(arg0 + 0x18), (s32)(arg0 + 8));
-        if (temp_r3_2 == NULL) {
-            if ((var_r27 == 0) || (var_r26 == 0)) {
-                sp1C = 1;
-                sp1D = 0;
-                sp20 = 0;
-                fn_800886D4(&sp1C, arg1, arg2, arg3);
+            if (r < 0) {
+                return -1;
             }
-            return -1;
+            prev = ext;
+            nxt = ext[0];
+            rem -= (ext[1] + 1) << 3;
+            ext += (ext[1] + 1) << 3;
+            continue;
+        case 0x2C:
+            frag = 1;
+            fragoff = *(u16 *)(ext + 2) & 0xFFF8;
+            break;
         }
-        temp_r0 = FIELD(temp_r3_2, s16 *, 2);
-        if (temp_r0 != 1) {
-            if ((temp_r0 >= 1) && (temp_r0 < 4)) {
-                var_r25 = temp_r3_2 + 0x18;
-            }
-        } else {
-            var_r25 = arg0 + 0x18;
-        }
-        temp_r3_3 = fn_8008D37C(FIELD(temp_r3_2, s16 *, 6));
-        if (arg2 > temp_r3_3) {
-            if ((var_r27 == 0) || (var_r26 == 0)) {
-                sp1C = 2;
-                sp1D = 0;
-                sp20 = (s32) temp_r3_3;
-                fn_800886D4(&sp1C, arg1, arg2, arg3);
-            }
-            return -1;
-        }
-        temp_r3_4 = fn_80081C44();
-        if (temp_r3_4 == NULL) {
-            return -1;
-        }
-        FIELD(temp_r3_4, s32 *, 4) = 0;
-        FIELD(temp_r3_4, s32 *, 8) = (s32) temp_r30;
-        FIELD((temp_r3_4 + (FIELD(temp_r3_4, s32 *, 4) * 0xC)), s16 *, 0xC) = temp_r30;
-        fn_800818FC(temp_r3_4 + ((FIELD(temp_r3_4, s32 *, 4) * 0xC) + 0x10), arg1 + 0x28, temp_r30);
-        FIELD(temp_r3_4, s32 *, 4) = (s32) (FIELD(temp_r3_4, s32 *, 4) + 1);
-        fn_80074960(&sp24, arg0 + 8, 0x10);
-        fn_80074960(&sp34, arg0 + 0x18, 0x10);
-        if ((fn_8008FEA0((u8 *)(var_r25)) == 0) && (fn_8008EB5C((s32)(FIELD(temp_r3_2, s16 *, 6))) != 0)) {
-            var_r21 = fn_80090C08(temp_r3_4, var_r25, &sp24, FIELD(temp_r3_2, s16 *, 6));
-        } else {
-            var_r21 = fn_8008C058((u8 *)(temp_r3_4), (u8 *)((u8*)&sp24), (s32)(FIELD(temp_r3_2, s16 *, 6)), (s32)(0));
-        }
-        fn_80081BF8(temp_r3_4);
-        return var_r21;
+        rem = 0;
     }
-    switch ((s32) var_r4) {                         /* irregular */
-    case 0:
-        if (arg2 != (s32) (var_r29 + 0x28)) {
-            sp14 = 4;
-            sp15 = 1;
-            sp18 = var_r6 - arg1;
-            fn_800886D4(&sp14, arg1, arg2, arg3);
-            var_r0 = -1;
-        } else if ((s16) (((FIELD(var_r28, u8 *, 1) + 1) * 8) - 2) > var_r29) {
-            var_r0 = -1;
-        } else if (fn_8008BE08(var_r28 + 2, arg1, arg2, arg3, 0 /* arity */) < 0) {
-            var_r0 = -1;
-        } else {
-            var_r0 = 0;
+    if (info.mHops == 0 || --info.mHops == 0) {
+        if (frag == 0 || fragoff == 0) {
+            e2.mType = 3;
+            e2.mCode = 0;
+            e2.mParam = 0;
+            fn_800886D4(&e2, pkt, len, arg);
         }
-        if (var_r0 < 0) {
-            return -1;
-        }
-        var_r6 = var_r28;
-        var_r4 = FIELD(var_r28, u8 *, 0);
-        temp_r0_2 = (FIELD(var_r28, u8 *, 1) + 1) * 8;
-        var_r29 -= temp_r0_2;
-        var_r28 += temp_r0_2;
-        goto loop_17;
-    case 44:
-        var_r27 = 1;
-        var_r26 = FIELD(var_r28, u16 *, 2) & 0xFFF8;
-        /* fallthrough */
-    default:
-        var_r29 = 0;
-        goto loop_17;
+        return -1;
     }
+    if ((rt = fn_8008E714(h + 0x18, (s32)(h + 8))) == 0) {
+        if (frag == 0 || fragoff == 0) {
+            e2.mType = 1;
+            e2.mCode = 0;
+            e2.mParam = 0;
+            fn_800886D4(&e2, pkt, len, arg);
+        }
+        return -1;
+    }
+    switch (*(s16 *)(rt + 2)) {
+    case 1:
+        hop = h + 0x18;
+        break;
+    case 2:
+    case 3:
+        hop = rt + 0x18;
+        break;
+    }
+    r = fn_8008D37C(*(s16 *)(rt + 6));
+    if (len > r) {
+        if (frag == 0 || fragoff == 0) {
+            e2.mType = 2;
+            e2.mCode = 0;
+            e2.mParam = r;
+            fn_800886D4(&e2, pkt, len, arg);
+        }
+        return -1;
+    }
+    if ((io = (IoList *)fn_80081C44()) == 0) {
+        return -1;
+    }
+    io->mCount = 0;
+    io->unk8 = plen;
+    io->mVecs[io->mCount].mLen = plen;
+    fn_800818FC(&io->mVecs[io->mCount].mCur, pkt + 0x28);
+    io->mCount++;
+    fn_80074960(addrs, h + 8, 0x10);
+    fn_80074960(addrs + 0x10, h + 0x18, 0x10);
+    if ((s16)fn_8008FEA0(hop) == 0 && (s16)fn_8008EB5C(*(s16 *)(rt + 6)) != 0) {
+        res = fn_80090C08(io, hop, addrs, *(s16 *)(rt + 6));
+    } else {
+        res = fn_8008C058((u8 *)io, addrs, *(s16 *)(rt + 6), 0);
+    }
+    fn_80081BF8(io);
+    return res;
 }
 
 s32 fn_8008BE08(u8 *arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -1540,180 +1545,157 @@ loop_9:
     return var_r28;
 }
 
-s32 fn_8008D6C0(s16 arg0) {
-    s32 sp3C;
-    s32 sp2C;
-    s32 sp1C;
-    s32 spC;
-    s16 var_r0;
-    s16 var_r0_2;
-    s16 var_r0_3;
-    s16 var_r0_4;
-    s16 var_r0_5;
-    s16 var_r0_6;
-    s16 var_r23;
-    s16 var_r24_2;
-    s16 var_r28;
-    s16 var_r6;
-    s32 temp_r3;
-    s32 temp_r3_2;
-    s32 temp_r3_3;
-    s32 temp_r3_4;
-    u8 *temp_r23;
-    u8 *temp_r27;
-    u8 *var_r23_2;
-    u8 *var_r24;
-    u8 *var_r26;
-    u8 *var_r5;
+/* An IPv6 interface address (0x2C bytes): in use, its prefix and a link. */
+typedef struct Nd6Addr {
+    /* 0x00 */ s16 mState;
+    /* 0x02 */ u8 mAddr[0x10];
+    /* 0x12 */ s16 m12;
+    /* 0x14 */ u8 unk14[0x14];
+    /* 0x28 */ struct Nd6Addr *mNext;
+} Nd6Addr;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A22F8, s16 *, 2))) {
+/* An IPv6 interface (0x30 bytes). */
+typedef struct Nd6If {
+    /* 0x00 */ s16 mState;
+    /* 0x02 */ s16 mIf;
+    /* 0x04 */ u8 mAddr[0x10];   /* the link-local address */
+    /* 0x14 */ s16 m14;
+    /* 0x16 */ u8 unk16[0x10];
+    /* 0x26 */ s16 m26;
+    /* 0x28 */ Nd6Addr *m28;
+    /* 0x2C */ Nd6Addr *mAddrs;
+} Nd6If;
+
+/* A route (0x2A bytes): destination, gateway, interface, prefix length. */
+typedef struct Nd6Route {
+    /* 0x00 */ s16 mState;
+    /* 0x02 */ u8 unk2[4];
+    /* 0x06 */ s16 mIf;
+    /* 0x08 */ u8 mDst[0x10];
+    /* 0x18 */ u8 mGate[0x10];
+    /* 0x28 */ s16 mPrefix;
+} Nd6Route;
+
+/* The IPv6 state (lbl_804A22F8) as fn_8008D6C0 sees it. */
+typedef struct Nd6State {
+    /* 0x00 */ s16 mRouteCount;
+    /* 0x02 */ s16 mIfCount;
+    /* 0x04 */ s16 mAddrMax;
+    /* 0x06 */ u8 unk6[0x12];
+    /* 0x18 */ Nd6Route *mRoutes;
+    /* 0x1C */ Nd6If *mIfs;
+} Nd6State;
+
+static __inline s16 AddrCmp(void *a, void *b) {
+    s32 r = fn_80074920(a, b, 0x10);
+    return r < 0 ? -1 : (r > 0 ? 1 : 0);
+}
+
+/* Removes interface idx's addresses, its routes and its multicast groups. */
+s32 fn_8008D6C0(s16 idx) {
+    u8 gate[0x10];
+    u8 grp[0x10];
+    u8 dst[0x10];
+    u8 dst2[0x10];
+    Nd6State *st = (Nd6State *)lbl_804A22F8;
+    Nd6If *ifp;
+    Nd6Addr *a;
+    Nd6Addr *next;
+    Nd6Route *r;
+    s16 n;
+    s16 k;
+    s16 ok;
+
+    if (idx < 0 || idx >= st->mIfCount) {
         return -0x10A;
     }
-    temp_r27 = FIELD(lbl_804A22F8, u8 **, 0x1C) + (arg0 * 0x30);
-    if ((s16) FIELD(temp_r27, s16 *, 0) != 1) {
+    ifp = &st->mIfs[idx];
+    if (ifp->mState != 1) {
         return 0;
     }
-    var_r26 = FIELD(temp_r27, u8 **, 0x2C);
-    var_r28 = 0;
-loop_32:
-    if ((var_r26 != NULL) && (var_r28 < (s16) FIELD(lbl_804A22F8, s16 *, 4))) {
-        if (fn_800852A8(arg0) == 0) {
-            if ((s16) FIELD(lbl_804A22F8, s16 *, 2) <= 0) {
-                var_r0 = 0;
-            } else if ((s16) *FIELD(lbl_804A22F8, s16 **, 0x1C) != 1) {
-                var_r0 = 0;
+    a = ifp->mAddrs;
+    k = 0;
+    while (a != 0 && k < st->mAddrMax) {
+        if (fn_800852A8(idx) == 0) {
+            if (st->mIfCount <= 0) {
+                ok = 0;
+            } else if (st->mIfs[0].mState != 1) {
+                ok = 0;
             } else {
-                fn_80074960(&sp3C, FIELD(lbl_804A22F8, s16 **, 0x1C) + 4, 0x10);
-                var_r0 = 1;
+                fn_80074960(gate, st->mIfs[0].mAddr, 0x10);
+                ok = 1;
             }
-            if (var_r0 != 0) {
-                fn_80090048((u8 *)((u8*)&sp1C), (s16)(0x80), (u8 *)(var_r26 + 2));
-                var_r23 = FIELD(lbl_804A22F8, s16 *, 0);
-                var_r24 = FIELD(lbl_804A22F8, u8 **, 0x18);
-loop_30:
-                if (var_r23 > 0) {
-                    if (((s16) FIELD(var_r24, s16 *, 0) == 1) && ((s16) FIELD(var_r24, s16 *, 0x28) == 0x80)) {
-                        temp_r3 = fn_80074920(var_r24 + 8, &sp1C, 0x10);
-                        if (temp_r3 < 0) {
-                            var_r0_2 = -1;
-                        } else if (temp_r3 > 0) {
-                            var_r0_2 = 1;
-                        } else {
-                            var_r0_2 = 0;
-                        }
-                        if (var_r0_2 == 0) {
-                            temp_r3_2 = fn_80074920(var_r24 + 0x18, &sp3C, 0x10);
-                            if (temp_r3_2 < 0) {
-                                var_r0_3 = -1;
-                            } else if (temp_r3_2 > 0) {
-                                var_r0_3 = 1;
-                            } else {
-                                var_r0_3 = 0;
-                            }
-                            if (var_r0_3 == 0) {
-                                FIELD(var_r24, s16 *, 0) = 0;
-                            } else {
-                                goto block_29;
-                            }
-                        } else {
-                            goto block_29;
-                        }
-                    } else {
-block_29:
-                        var_r23 -= 1;
-                        var_r24 += 0x2A;
-                        goto loop_30;
+            if (ok != 0) {
+                fn_80090048(dst, 0x80, a->mAddr);
+                n = st->mRouteCount;
+                r = st->mRoutes;
+                while (n > 0) {
+                    if (r->mState == 1 && r->mPrefix == 0x80 && AddrCmp(r->mDst, dst) == 0 && AddrCmp(r->mGate, gate) == 0) {
+                        r->mState = 0;
+                        break;
                     }
+                    n--;
+                    r++;
                 }
             }
         }
-        fn_80084D64(arg0, FIELD(temp_r27, s16 *, 2), 2, var_r26 + 2);
-        fn_8008FC14((u8 *)((u8*)&sp2C), (u8 *)(var_r26 + 2));
-        fn_80084CC8(arg0, FIELD(temp_r27, s16 *, 2), 2, &sp2C);
-        temp_r23 = FIELD(var_r26, u8 **, 0x28);
-        FIELD(var_r26, s16 *, 0) = 0;
-        fn_80074940(var_r26 + 2, 0, 0x10);
-        FIELD(var_r26, s16 *, 0x12) = 0;
-        var_r28 += 1;
-        FIELD(var_r26, u8 **, 0x28) = NULL;
-        var_r26 = temp_r23;
-        goto loop_32;
+        fn_80084D64(idx, ifp->mIf, 2, a->mAddr);
+        fn_8008FC14(grp, a->mAddr);
+        fn_80084CC8(idx, ifp->mIf, 2, grp);
+        next = a->mNext;
+        a->mState = 0;
+        fn_80074940(a->mAddr, 0, 0x10);
+        a->m12 = 0;
+        k++;
+        a->mNext = 0;
+        a = next;
     }
-    if (fn_800852A8(arg0) == 0) {
-        if ((s16) FIELD(lbl_804A22F8, s16 *, 2) <= 0) {
-            var_r0_4 = 0;
-        } else if ((s16) *FIELD(lbl_804A22F8, s16 **, 0x1C) != 1) {
-            var_r0_4 = 0;
+    if (fn_800852A8(idx) == 0) {
+        if (st->mIfCount <= 0) {
+            ok = 0;
+        } else if (st->mIfs[0].mState != 1) {
+            ok = 0;
         } else {
-            fn_80074960(&sp3C, FIELD(lbl_804A22F8, s16 **, 0x1C) + 4, 0x10);
-            var_r0_4 = 1;
+            fn_80074960(gate, st->mIfs[0].mAddr, 0x10);
+            ok = 1;
         }
-        if (var_r0_4 != 0) {
-            fn_80090048((u8 *)((u8*)&spC), (s16)(0x80), (u8 *)(temp_r27 + 4));
-            var_r24_2 = FIELD(lbl_804A22F8, s16 *, 0);
-            var_r23_2 = FIELD(lbl_804A22F8, u8 **, 0x18);
-loop_58:
-            if (var_r24_2 > 0) {
-                if (((s16) FIELD(var_r23_2, s16 *, 0) == 1) && ((s16) FIELD(var_r23_2, s16 *, 0x28) == 0x80)) {
-                    temp_r3_3 = fn_80074920(var_r23_2 + 8, &spC, 0x10);
-                    if (temp_r3_3 < 0) {
-                        var_r0_5 = -1;
-                    } else if (temp_r3_3 > 0) {
-                        var_r0_5 = 1;
-                    } else {
-                        var_r0_5 = 0;
-                    }
-                    if (var_r0_5 == 0) {
-                        temp_r3_4 = fn_80074920(var_r23_2 + 0x18, &sp3C, 0x10);
-                        if (temp_r3_4 < 0) {
-                            var_r0_6 = -1;
-                        } else if (temp_r3_4 > 0) {
-                            var_r0_6 = 1;
-                        } else {
-                            var_r0_6 = 0;
-                        }
-                        if (var_r0_6 == 0) {
-                            FIELD(var_r23_2, s16 *, 0) = 0;
-                        } else {
-                            goto block_57;
-                        }
-                    } else {
-                        goto block_57;
-                    }
-                } else {
-block_57:
-                    var_r24_2 -= 1;
-                    var_r23_2 += 0x2A;
-                    goto loop_58;
+        if (ok != 0) {
+            fn_80090048(dst2, 0x80, ifp->mAddr);
+            n = st->mRouteCount;
+            r = st->mRoutes;
+            while (n > 0) {
+                if (r->mState == 1 && r->mPrefix == 0x80 && AddrCmp(r->mDst, dst2) == 0 && AddrCmp(r->mGate, gate) == 0) {
+                    r->mState = 0;
+                    break;
                 }
+                n--;
+                r++;
             }
         }
     }
-    var_r6 = FIELD(lbl_804A22F8, s16 *, 0);
-    var_r5 = FIELD(lbl_804A22F8, u8 **, 0x18);
-loop_64:
-    if (var_r6 > 0) {
-        if (((s16) FIELD(var_r5, s16 *, 0) == 1) && ((s16) FIELD(var_r5, s16 *, 6) == arg0)) {
-            FIELD(var_r5, s16 *, 0) = 0;
+    n = st->mRouteCount;
+    r = st->mRoutes;
+    while (n > 0) {
+        if (r->mState == 1 && r->mIf == idx) {
+            r->mState = 0;
         }
-        var_r6 -= 1;
-        var_r5 += 0x2A;
-        goto loop_64;
+        n--;
+        r++;
     }
-    fn_8008FC14((u8 *)((u8*)&sp2C), (u8 *)(temp_r27 + 4));
-    fn_80084CC8(arg0, FIELD(temp_r27, s16 *, 2), 2, &sp2C);
-    fn_8008FCCC((u8 *)((u8*)&sp2C), (s8)(2));
-    fn_80084CC8(arg0, FIELD(temp_r27, s16 *, 2), 2, &sp2C);
-    fn_8008FCCC((u8 *)((u8*)&sp2C), (s8)(1));
-    fn_80084CC8(arg0, FIELD(temp_r27, s16 *, 2), 2, &sp2C);
-    fn_80085010(arg0, FIELD(temp_r27, s16 *, 2));
-    FIELD(temp_r27, s16 *, 0) = 0;
-    FIELD(temp_r27, s16 *, 2) = 0;
-    FIELD(temp_r27, s16 *, 0x26) = 0;
-    fn_80074940(temp_r27 + 4, 0, 0x10);
-    FIELD(temp_r27, s16 *, 0x14) = 0;
-    FIELD(temp_r27, u8 **, 0x2C) = NULL;
-    FIELD(temp_r27, s32 *, 0x28) = 0;
+    fn_8008FC14(grp, ifp->mAddr);
+    fn_80084CC8(idx, ifp->mIf, 2, grp);
+    fn_8008FCCC(grp, 2);
+    fn_80084CC8(idx, ifp->mIf, 2, grp);
+    fn_8008FCCC(grp, 1);
+    fn_80084CC8(idx, ifp->mIf, 2, grp);
+    fn_80085010(idx, ifp->mIf);
+    ifp->mState = 0;
+    ifp->mIf = 0;
+    ifp->m26 = 0;
+    fn_80074940(ifp->mAddr, 0, 0x10);
+    ifp->m14 = 0;
+    ifp->mAddrs = 0;
+    ifp->m28 = 0;
     return 0;
 }
 
