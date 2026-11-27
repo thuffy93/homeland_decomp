@@ -3,7 +3,8 @@
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
-#define FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+#define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
+#define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 extern s16 lbl_804D8B50;
 extern s16 lbl_804D8B52;
@@ -376,7 +377,7 @@ s32 fn_800809EC(s32 arg0, s16 arg1, u16 arg2) {
     var_r5 = 0;
 loop_5:
     if (var_r5 < 2) {
-        if (((s16) FIELD(var_r6, s16 *, 2) != 0) && ((u16) FIELD(var_r6, u16 *, 4) == arg2)) {
+        if (((s16) FIELD_B(var_r6, s16 *, 2) != 0) && ((u16) FIELD_B(var_r6, u16 *, 4) == arg2)) {
             var_r31 = var_r5;
         } else {
             var_r6 += 4;
@@ -387,26 +388,26 @@ loop_5:
     if (var_r5 >= 2) {
         return 0;
     }
-    var_r8 = FIELD(lbl_804A0AF8, s16 **, 0xC);
-    var_r30 = FIELD(lbl_804A0AF8, s32 *, 0x10);
+    var_r8 = FIELD_B(lbl_804A0AF8, s16 **, 0xC);
+    var_r30 = FIELD_B(lbl_804A0AF8, s32 *, 0x10);
     var_r7 = 0;
 loop_15:
-    if (var_r7 >= (s16) FIELD(lbl_804A0AF8, s16 *, 0x16)) {
+    if (var_r7 >= (s16) FIELD_B(lbl_804A0AF8, s16 *, 0x16)) {
         return 0;
     }
     if ((s16) *var_r8 == 0) {
         *var_r8 = 1;
         var_r0 = arg1;
-        if (var_r0 < (s16) FIELD(lbl_804A0AF8, s16 *, 0x14)) {
+        if (var_r0 < (s16) FIELD_B(lbl_804A0AF8, s16 *, 0x14)) {
 
         } else {
-            var_r0 = FIELD(lbl_804A0AF8, s16 *, 0x14);
+            var_r0 = FIELD_B(lbl_804A0AF8, s16 *, 0x14);
         }
         fn_80074960((void*)(var_r30), (const void*)(arg0), (u32)(var_r0));
-        fn_80084800(var_r30, var_r0, FIELD(lbl_804A0AF8, s16 *, 0), var_r31, FIELD((lbl_804A0AF8 + (var_r31 * 4)), u16 *, 4));
+        fn_80084800(var_r30, var_r0, FIELD_B(lbl_804A0AF8, s16 *, 0), var_r31, FIELD_B((lbl_804A0AF8 + (var_r31 * 4)), u16 *, 4));
         return 0;
     }
-    var_r30 += FIELD(lbl_804A0AF8, s16 *, 0x14);
+    var_r30 += FIELD_B(lbl_804A0AF8, s16 *, 0x14);
     var_r7 += 1;
     var_r8 += 2;
     goto loop_15;

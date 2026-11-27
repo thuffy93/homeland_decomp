@@ -3,7 +3,8 @@
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
-#define FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+#define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
+#define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 extern s16 lbl_804D8B52;
 extern s16 lbl_804D8B54;
@@ -116,17 +117,17 @@ s32 fn_8007D63C(void) {
 s32 fn_8007D668(u8 *arg0) {
     u8 *temp_r28;
 
-    temp_r28 = FIELD(arg0, u8 **, 0xC);
-    FIELD(arg0, s16 *, 8) = 0;
+    temp_r28 = FIELD_B(arg0, u8 **, 0xC);
+    FIELD_B(arg0, s16 *, 8) = 0;
 loop_11:
-    if ((u8) FIELD(arg0, u8 *, 0) == 5) {
-        FIELD(arg0, s16 *, 8) = 0;
+    if ((u8) FIELD_B(arg0, u8 *, 0) == 5) {
+        FIELD_B(arg0, s16 *, 8) = 0;
         return 0;
     }
-    if ((fn_8007614C() != 0) || ((s16) FIELD(arg0, s16 *, 8) != 0) || ((u8) *temp_r28 == 4)) {
+    if ((fn_8007614C() != 0) || ((s16) FIELD_B(arg0, s16 *, 8) != 0) || ((u8) *temp_r28 == 4)) {
         fn_800782AC(arg0);
-        fn_800782AC(FIELD(arg0, u8 **, 0xC) + 4);
-        FIELD(arg0, s16 *, 8) = 0;
+        fn_800782AC(FIELD_B(arg0, u8 **, 0xC) + 4);
+        FIELD_B(arg0, s16 *, 8) = 0;
         if ((s16) lbl_804D8B56 != 0) {
             lbl_804D8B58 = 6;
         } else {
@@ -135,7 +136,7 @@ loop_11:
         lbl_804D8B60 = 8;
         return -0x11;
     }
-    if ((u8) FIELD(lbl_804A0820, u8 *, 4) != 5) {
+    if ((u8) FIELD_B(lbl_804A0820, u8 *, 4) != 5) {
         return -0x12;
     }
     fn_80074188(lbl_804A1FE8);

@@ -3,7 +3,8 @@
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
-#define FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+#define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
+#define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 extern s16 lbl_804D8B50;
 extern s16 lbl_804D8B52;
@@ -440,23 +441,33 @@ s32 fn_8007614C(void) {
     return 0;
 }
 
+typedef struct Ov_fn_800761B8_0 {
+    u8 unk0[0x22];
+    s16 m22;
+    u8 unk24[0x3C];
+    u32 m60;
+    u8 unk64[0x74];
+    u8 mD8;
+    u8 unkD9[0x3];
+    u8 mDC;
+} Ov_fn_800761B8_0;
 s32 fn_800761B8(void) {
     fn_800782AC((u8 *)(lbl_804A0748 + 0xDC), (s32)(lbl_804A0748));
-    if ((u8) FIELD(lbl_804A0748, u8 *, 0xDC) == 6) {
+    if ((u8) ((Ov_fn_800761B8_0 *)(lbl_804A0748))->mDC == 6) {
 loop_3:
-        if ((u8) FIELD(lbl_804A0748, u8 *, 0xD8) != 0) {
-            fn_80074188(FIELD(lbl_804A1FE8, s32 *, 0));
+        if ((u8) ((Ov_fn_800761B8_0 *)(lbl_804A0748))->mD8 != 0) {
+            fn_80074188(FIELD_B(lbl_804A1FE8, s32 *, 0));
             fn_8007FB00();
-            fn_800743CC(FIELD(lbl_804A1FE8, s16 *, 8));
-            fn_800741A8(FIELD(lbl_804A1FE8, s32 *, 0));
+            fn_800743CC(FIELD_B(lbl_804A1FE8, s16 *, 8));
+            fn_800741A8(FIELD_B(lbl_804A1FE8, s32 *, 0));
             goto loop_3;
         }
     }
     lbl_804D8B5C = 0;
     lbl_804D8B60 = 7;
     fn_8007E214(0);
-    if (((s16) FIELD(lbl_804A0748, s16 *, 0x22) != 0) && ((u32) FIELD(lbl_804A0748, u32 *, 0x60) != 0U) && (fn_800748E0() != 0U)) {
-        fn_800A47A0(FIELD(lbl_804A0748, u32 *, 0x60), lbl_804A0748);
+    if (((s16) ((Ov_fn_800761B8_0 *)(lbl_804A0748))->m22 != 0) && ((u32) ((Ov_fn_800761B8_0 *)(lbl_804A0748))->m60 != 0U) && (fn_800748E0() != 0U)) {
+        fn_800A47A0(((Ov_fn_800761B8_0 *)(lbl_804A0748))->m60, lbl_804A0748);
     }
     if ((s16) lbl_804D8B54 != 0) {
         fn_80072C28();

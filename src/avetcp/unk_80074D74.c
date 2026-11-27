@@ -3,7 +3,8 @@
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
-#define FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+#define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
+#define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 extern u8 lbl_80175F80[];
 extern u8 lbl_804A9118[];
@@ -262,25 +263,25 @@ s16 fn_8007520C(u8 *arg0, u8 *arg1, s32 arg2) {
 
     var_r29 = 2;
     sp10 = arg2;
-    temp_r31 = FIELD(arg0, u8 **, 0x30);
-    var_r30 = FIELD(arg1, s16 *, 2);
+    temp_r31 = FIELD_B(arg0, u8 **, 0x30);
+    var_r30 = FIELD_B(arg1, s16 *, 2);
     sp18 = 0;
-    FIELD(temp_r31, s16 *, 0x50) = 0;
+    FIELD_B(temp_r31, s16 *, 0x50) = 0;
 loop_20:
     if ((var_r30 <= 0) || (fn_800793B0(sp14, &sp10) == -1)) {
         if (var_r29 == 3) {
-            temp_r3 = FIELD(arg0, u8 *, 6);
+            temp_r3 = FIELD_B(arg0, u8 *, 6);
             if (temp_r3 != 0) {
-                FIELD(arg0, u8 *, 6) = (u8) (temp_r3 - 1);
+                FIELD_B(arg0, u8 *, 6) = (u8) (temp_r3 - 1);
             } else {
                 var_r29 = 4;
-                fn_8007922C(arg0, 4U, FIELD(arg1, u8 *, 1), sp18);
+                fn_8007922C(arg0, 4U, FIELD_B(arg1, u8 *, 1), sp18);
             }
         }
         if (var_r29 > 3) {
             return (s16) (var_r29 != 2);
         }
-        fn_8007922C(arg0, (u8) var_r29, FIELD(arg1, u8 *, 1), sp18);
+        fn_8007922C(arg0, (u8) var_r29, FIELD_B(arg1, u8 *, 1), sp18);
         return (s16) (var_r29 != 2);
     }
     var_r30 -= (*(u8 *)(sp14 + 0x1));
@@ -311,11 +312,11 @@ loop_20:
                     var_r4 = 0;
                 }
             }
-            FIELD(temp_r31, s16 *, 0x50) = (s16) (FIELD(temp_r31, s16 *, 0x50) | (1 << var_r4));
+            FIELD_B(temp_r31, s16 *, 0x50) = (s16) (FIELD_B(temp_r31, s16 *, 0x50) | (1 << var_r4));
         }
         fn_800757FC((u8 **)&sp18, temp_r31 + 0x50, (*(u8 *)sp14), (*(u8 *)(sp14 + 0x1)), (s32)&sp10);
         if (temp_r3_2 > 3) {
-            fn_8007922C(arg0, (u8) var_r29, FIELD(arg1, u8 *, 1), sp18);
+            fn_8007922C(arg0, (u8) var_r29, FIELD_B(arg1, u8 *, 1), sp18);
         }
     }
     goto loop_20;

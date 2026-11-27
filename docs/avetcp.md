@@ -305,3 +305,16 @@ Patterns:
 - **Jump tables**: a unit whose switch tables sit in an unsplit data block scores its switch functions oddly; unk_8007B768, unk_8007F22C, unk_80087D08, unk_8008B3BC and unk_8009A948 now own their jump-table `.data` ranges (splits.txt). Their `.data` still scores 0 until the switch functions match.
 
 Still to do: fn_80096910 (TCP input, 6 KB, 50%: needs a full rewrite with few temporaries and a typed Tcb), fn_8007BDA8 (LCP options, 0%), fn_8007CA9C (64%), fn_8008B4A8 (44%), and the 60–80% functions listed by bytes missing.
+
+## Polish pass 4: FIELD() forms and overlays
+
+Result: 53 functions up, none down (all units); no unit Matching yet. Finding: the mechanical levers are used up; the remaining gains need hand rewrites.
+
+- **`FIELD` is now an indexed access** in every unit: `#define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])`. A constant index compiles as base+displacement like a struct member (all FIELD offsets are multiples of their type's size; `tools/avetcp/overlay.py <unit> --align` checks). 53 functions rose; the 15 that scored lower keep m2c's byte form through `FIELD_B` (`tools/avetcp/fieldform.py <unit> <fn>...` switches functions).
+- **Overlays add nothing on top of that.** Typing every hot base pointer per function (`tools/avetcp/fnover.py <unit> <fn>`: a typedef'd overlay struct per base, accesses rewritten as `((Ov *)(base))->mXX`) compiles identically to the indexed FIELD in every function that uses it; on the FIELD_B functions it was 1 up, 8 down (kept only for ppp fn_800761B8, 75.8 -> 77.1%). Pass 3's tcp_output jump came with its hand rewrite, not the overlay alone.
+- **Typing a global as a struct didn't help** either (`tools/avetcp/globover.py`; TcpState's 83 accesses in unk_80093978: 1 up, 2 down, reverted). The original's `lwz @l` table load is still unexplained.
+- **Unused locals:** only the deliberate frame fillers remain (`tools/avetcp/unusedlocals.py <unit>`).
+- **m2c `--reg-vars saved`** gives more locals, not fewer (TCP input: 149 vs 114), so re-drafting doesn't fix the oversized frames.
+- **What's left is hand work:** rewrite the m2c-shaped functions with few temporaries, biggest first (fn_80096910 TCP input 6 KB 51%, fn_8007BDA8 LCP options 0%, fn_8008B4A8 44%, fn_8007CA9C 64%, then the 60–80% functions).
+
+Tools added: overlay.py (FIELD accesses grouped by base, `--align`), fieldform.py (per-function FIELD/FIELD_B), fnover.py (per-function overlays), globover.py + structgen.py (global struct overlays), unusedlocals.py.

@@ -3,7 +3,8 @@
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
-#define FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+#define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
+#define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 extern u8 lbl_804A2330[];
 
@@ -194,34 +195,34 @@ s16 fn_80090C08(u8 *arg0, s32 arg1, s32 arg2, s16 arg3) {
     if (temp_r3 == NULL) {
         return -0x10E;
     }
-    temp_r0 = FIELD(temp_r3, s16 *, 6);
+    temp_r0 = FIELD_B(temp_r3, s16 *, 6);
     switch (temp_r0) {                              /* switch 1; irregular */
     case 2:                                         /* switch 1 */
-        temp_r0_2 = FIELD(temp_r3, s16 *, 4);
+        temp_r0_2 = FIELD_B(temp_r3, s16 *, 4);
         switch (temp_r0_2) {                        /* switch 2; irregular */
         case 2:                                     /* switch 2 */
-            FIELD(temp_r3, s16 *, 8) = arg3;
-            FIELD(temp_r3, s16 *, 4) = 3;
-            FIELD(temp_r3, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x2C);
+            FIELD_B(temp_r3, s16 *, 8) = arg3;
+            FIELD_B(temp_r3, s16 *, 4) = 3;
+            FIELD_B(temp_r3, s16 *, 0xA) = (s16) FIELD_B(lbl_804A2330, s16 *, 0x2C);
         default:                                    /* switch 2 */
             return fn_8008C058(arg0, arg2, arg3, temp_r3 + 0x28);
         case 0:                                     /* switch 2 */
 block_27:
-            if ((void *) FIELD(temp_r3, u8 **, 0x10) == NULL) {
-                FIELD(temp_r3, u8 **, 0x10) = fn_800937E0();
+            if ((void *) FIELD_B(temp_r3, u8 **, 0x10) == NULL) {
+                FIELD_B(temp_r3, u8 **, 0x10) = fn_800937E0();
             }
-            temp_r29 = FIELD(temp_r3, u8 **, 0x10);
-            var_r27 = FIELD(arg0, u32 *, 4);
-            var_r25_2 = FIELD(temp_r29, s32 *, 0x34);
-            FIELD(temp_r29, s16 *, 0x30) = 0;
+            temp_r29 = FIELD_B(temp_r3, u8 **, 0x10);
+            var_r27 = FIELD_B(arg0, u32 *, 4);
+            var_r25_2 = FIELD_B(temp_r29, s32 *, 0x34);
+            FIELD_B(temp_r29, s16 *, 0x30) = 0;
             var_r24 = arg0 + (var_r27 * 0xC);
 loop_33:
             if (var_r27 == 0) {
                 var_r25 = 0;
             } else {
                 temp_r23 = *var_r24;
-                FIELD(temp_r29, s16 *, 0x30) = (s16) (FIELD(temp_r29, s16 *, 0x30) + temp_r23);
-                if ((s16) FIELD(temp_r29, s16 *, 0x30) > (s16) FIELD(lbl_804A2330, s16 *, 0x14)) {
+                FIELD_B(temp_r29, s16 *, 0x30) = (s16) (FIELD_B(temp_r29, s16 *, 0x30) + temp_r23);
+                if ((s16) FIELD_B(temp_r29, s16 *, 0x30) > (s16) FIELD_B(lbl_804A2330, s16 *, 0x14)) {
                     var_r25 = -0x10E;
                 } else {
                     fn_800818FC(&sp28, var_r25_2);
@@ -233,58 +234,58 @@ loop_33:
                 }
             }
             if (var_r25 < 0) {
-                temp_r3_2 = FIELD(temp_r3, u8 **, 0x10);
+                temp_r3_2 = FIELD_B(temp_r3, u8 **, 0x10);
                 if (temp_r3_2 != NULL) {
-                    FIELD(temp_r3_2, s8 *, 3) = 0;
-                    FIELD(temp_r3, u8 **, 0x10) = NULL;
+                    FIELD_B(temp_r3_2, s8 *, 3) = 0;
+                    FIELD_B(temp_r3, u8 **, 0x10) = NULL;
                 }
-                if (FIELD(temp_r3, u8 *, 0xC) & 0x80) {
+                if (FIELD_B(temp_r3, u8 *, 0xC) & 0x80) {
                     temp_r3_3 = fn_8009356C((s32)(temp_r3 + 0x16));
                     if (temp_r3_3 == 0U) {
                         sp18 = temp_r3 + 0x16;
-                        fn_8008CAB4(FIELD(temp_r3, s16 *, 8), 6, &sp18);
+                        fn_8008CAB4(FIELD_B(temp_r3, s16 *, 8), 6, &sp18);
                     } else {
                         sp24 = temp_r3_3 + 0x14;
                         sp20 = temp_r3 + 0x16;
-                        fn_8008CAB4(FIELD(temp_r3, s16 *, 8), 7, &sp20);
+                        fn_8008CAB4(FIELD_B(temp_r3, s16 *, 8), 7, &sp20);
                     }
                 }
-                FIELD(temp_r3, s8 *, 3) = 0;
-                FIELD(temp_r3, s16 *, 0x26) = 0;
+                FIELD_B(temp_r3, s8 *, 3) = 0;
+                FIELD_B(temp_r3, s16 *, 0x26) = 0;
                 return var_r25;
             }
-            fn_80074960((void*)(FIELD(temp_r3, u8 **, 0x10) + 8), (const void*)(arg2), (u32)(0x28));
-            FIELD(temp_r3, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x2A);
-            temp_r5 = FIELD(temp_r3, s16 *, 0xA);
-            temp_r4 = FIELD(temp_r3, u8 **, 0x10);
-            FIELD(temp_r4, s16 *, 4) = temp_r5;
-            FIELD(temp_r3, s16 *, 0x14) = 0;
+            fn_80074960((void*)(FIELD_B(temp_r3, u8 **, 0x10) + 8), (const void*)(arg2), (u32)(0x28));
+            FIELD_B(temp_r3, s16 *, 0xA) = (s16) FIELD_B(lbl_804A2330, s16 *, 0x2A);
+            temp_r5 = FIELD_B(temp_r3, s16 *, 0xA);
+            temp_r4 = FIELD_B(temp_r3, u8 **, 0x10);
+            FIELD_B(temp_r4, s16 *, 4) = temp_r5;
+            FIELD_B(temp_r3, s16 *, 0x14) = 0;
             return fn_80092C18(temp_r3);
         }
         break;
     case 3:                                         /* switch 1 */
-        temp_r3_4 = FIELD(temp_r3, u8 **, 0x10);
+        temp_r3_4 = FIELD_B(temp_r3, u8 **, 0x10);
         if (temp_r3_4 != NULL) {
-            FIELD(temp_r3_4, s8 *, 3) = 0;
-            FIELD(temp_r3, u8 **, 0x10) = NULL;
+            FIELD_B(temp_r3_4, s8 *, 3) = 0;
+            FIELD_B(temp_r3, u8 **, 0x10) = NULL;
         }
-        if (FIELD(temp_r3, u8 *, 0xC) & 0x80) {
+        if (FIELD_B(temp_r3, u8 *, 0xC) & 0x80) {
             temp_r3_5 = fn_8009356C((s32)(temp_r3 + 0x16));
             if (temp_r3_5 == 0U) {
                 sp30 = temp_r3 + 0x16;
-                fn_8008CAB4(FIELD(temp_r3, s16 *, 8), 6, &sp30);
+                fn_8008CAB4(FIELD_B(temp_r3, s16 *, 8), 6, &sp30);
             } else {
                 sp3C = temp_r3_5 + 0x14;
                 sp38 = temp_r3 + 0x16;
-                fn_8008CAB4(FIELD(temp_r3, s16 *, 8), 7, &sp38);
+                fn_8008CAB4(FIELD_B(temp_r3, s16 *, 8), 7, &sp38);
             }
         }
-        FIELD(temp_r3, s8 *, 3) = 0;
-        FIELD(temp_r3, s16 *, 0x26) = 0;
-        FIELD(temp_r3, s8 *, 3) = 1;
-        FIELD(temp_r3, s16 *, 8) = arg3;
+        FIELD_B(temp_r3, s8 *, 3) = 0;
+        FIELD_B(temp_r3, s16 *, 0x26) = 0;
+        FIELD_B(temp_r3, s8 *, 3) = 1;
+        FIELD_B(temp_r3, s16 *, 8) = arg3;
         fn_80074960((void*)(temp_r3 + 0x16), (const void*)(arg1), (u32)(0x10));
-        FIELD(temp_r3, s16 *, 4) = 0;
+        FIELD_B(temp_r3, s16 *, 4) = 0;
         goto block_27;
     default:                                        /* switch 1 */
         return -0x10E;

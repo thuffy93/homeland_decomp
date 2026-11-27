@@ -3,7 +3,8 @@
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
-#define FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+#define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
+#define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 extern s16 lbl_804D8B50;
 extern u8 lbl_800F5468[];
@@ -57,9 +58,9 @@ s32 fn_8007B768(u8 *arg0, u8 *arg1, s32 arg2) {
 
     var_r29 = 0;
     sp10 = arg2;
-    temp_r31 = FIELD(arg0, u8 **, 0x30);
-    var_r30 = FIELD(arg1, s16 *, 2);
-    if ((u8) FIELD(arg1, u8 *, 1) != (u8) FIELD(arg0, u8 *, 1)) {
+    temp_r31 = FIELD_B(arg0, u8 **, 0x30);
+    var_r30 = FIELD_B(arg1, s16 *, 2);
+    if ((u8) FIELD_B(arg1, u8 *, 1) != (u8) FIELD_B(arg0, u8 *, 1)) {
         return -1;
     }
 loop_20:
@@ -70,7 +71,7 @@ loop_20:
     if (var_r30 < 0) {
         return -1;
     }
-    if (((*(u8 *)sp14) <= 8U) && (((s32) (*(u8 *)sp14) < var_r29) || !(FIELD(temp_r31, s16 *, 0x1C) & (1 << (*(u8 *)sp14))))) {
+    if (((*(u8 *)sp14) <= 8U) && (((s32) (*(u8 *)sp14) < var_r29) || !(FIELD_B(temp_r31, s16 *, 0x1C) & (1 << (*(u8 *)sp14))))) {
         return -1;
     }
     var_r29_2 = (*(u8 *)(sp14 + 0x1)) - 2;
@@ -79,8 +80,8 @@ loop_15:
     var_r29_2 -= 1;
     if (temp_cr0_gt == 0) {
         var_r29 = (s16) (*(u8 *)sp14);
-        if (((u32) var_r29 <= 8U) && (((u32) var_r29 != 3U) || !(FIELD(temp_r31, s16 *, 0x1C) & (1 << var_r29)))) {
-            FIELD(temp_r31, s16 *, 0x1C) = (s16) (FIELD(temp_r31, s16 *, 0x1C) & ~(1 << (*(u8 *)sp14)));
+        if (((u32) var_r29 <= 8U) && (((u32) var_r29 != 3U) || !(FIELD_B(temp_r31, s16 *, 0x1C) & (1 << var_r29)))) {
+            FIELD_B(temp_r31, s16 *, 0x1C) = (s16) (FIELD_B(temp_r31, s16 *, 0x1C) & ~(1 << (*(u8 *)sp14)));
         }
         goto loop_20;
     }
@@ -109,11 +110,11 @@ s32 fn_8007B8C4(u8 *arg0, u8 *arg1, s32 arg2) {
 
     var_r28 = 0;
     sp10 = arg2;
-    temp_r3 = FIELD(arg0, u8 **, 0x30);
-    var_r29 = FIELD(arg1, s16 *, 2);
+    temp_r3 = FIELD_B(arg0, u8 **, 0x30);
+    var_r29 = FIELD_B(arg1, s16 *, 2);
     temp_r31 = temp_r3;
     temp_r30 = temp_r3;
-    if ((u8) FIELD(arg1, u8 *, 1) != (u8) FIELD(arg0, u8 *, 1)) {
+    if ((u8) FIELD_B(arg1, u8 *, 1) != (u8) FIELD_B(arg0, u8 *, 1)) {
         return -1;
     }
 loop_19:
@@ -125,13 +126,13 @@ loop_19:
         return -1;
     }
     if ((*(u8 *)sp14) <= 8U) {
-        if (((s32) (*(u8 *)sp14) < var_r28) || !(FIELD(temp_r31, s16 *, 0x1C) & (1 << (*(u8 *)sp14)))) {
-            temp_r3_2 = FIELD(temp_r31, s16 *, 0x1C);
+        if (((s32) (*(u8 *)sp14) < var_r28) || !(FIELD_B(temp_r31, s16 *, 0x1C) & (1 << (*(u8 *)sp14)))) {
+            temp_r3_2 = FIELD_B(temp_r31, s16 *, 0x1C);
             temp_r4 = 1 << (*(u8 *)sp14);
             if (temp_r3_2 & temp_r4) {
                 return -1;
             }
-            FIELD(temp_r31, s16 *, 0x1C) = (s16) (temp_r3_2 | temp_r4);
+            FIELD_B(temp_r31, s16 *, 0x1C) = (s16) (temp_r3_2 | temp_r4);
             var_r28 = 9;
             goto block_12;
         }
@@ -143,8 +144,8 @@ block_12:
     if (temp_r3_3 == -1) {
         return -1;
     }
-    if ((temp_r3_3 == 4) && ((*(u8 *)sp14) <= 8U) && (((*(u8 *)sp14) != 3) || !(FIELD(temp_r31, s16 *, 0x1C) & (1 << (*(u8 *)sp14))))) {
-        FIELD(temp_r31, s16 *, 0x1C) = (s16) (FIELD(temp_r31, s16 *, 0x1C) & ~(1 << (*(u8 *)sp14)));
+    if ((temp_r3_3 == 4) && ((*(u8 *)sp14) <= 8U) && (((*(u8 *)sp14) != 3) || !(FIELD_B(temp_r31, s16 *, 0x1C) & (1 << (*(u8 *)sp14))))) {
+        FIELD_B(temp_r31, s16 *, 0x1C) = (s16) (FIELD_B(temp_r31, s16 *, 0x1C) & ~(1 << (*(u8 *)sp14)));
     }
     goto loop_19;
 }

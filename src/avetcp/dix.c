@@ -3,7 +3,8 @@
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
-#define FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+#define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
+#define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 /* The DIX (Ethernet II) layer's state and its protocol entries. */
 typedef struct DixEntry {
@@ -600,12 +601,12 @@ s16 fn_80084498(s16 arg0, u16 arg1, s32 arg2, s32 arg3) {
     u8 *temp_r24;
     u8 *var_r27;
 
-    var_r27 = FIELD(lbl_804A2220, u8 **, 0xC);
-    var_r8 = FIELD(lbl_804A2220, s16 *, 2);
+    var_r27 = FIELD_B(lbl_804A2220, u8 **, 0xC);
+    var_r8 = FIELD_B(lbl_804A2220, s16 *, 2);
 loop_5:
     if (var_r8 <= 0) {
         var_r27 = NULL;
-    } else if (((s16) FIELD(var_r27, s16 *, 0) != 0) && ((s16) FIELD(var_r27, s16 *, 2) == arg0)) {
+    } else if (((s16) FIELD_B(var_r27, s16 *, 0) != 0) && ((s16) FIELD_B(var_r27, s16 *, 2) == arg0)) {
 
     } else {
         var_r8 -= 1;
@@ -618,14 +619,14 @@ loop_5:
     if ((arg1 != 0x800) && (arg1 != -0x7923U) && (arg1 != 0x806)) {
         return -2;
     }
-    var_r8_2 = FIELD(lbl_804A2220, s16 *, 4);
-    var_r26 = FIELD(lbl_804A2220, s16 **, 0x10);
+    var_r8_2 = FIELD_B(lbl_804A2220, s16 *, 4);
+    var_r26 = FIELD_B(lbl_804A2220, s16 **, 0x10);
     var_r5 = var_r8_2;
     var_r4 = var_r26;
 loop_19:
     if (var_r5 <= 0) {
         var_r4 = NULL;
-    } else if (((s16) FIELD(var_r4, s16 *, 0) != 0) && ((s16) FIELD(var_r4, s16 *, 4) == (s16) FIELD(var_r27, s16 *, 4)) && ((u16) FIELD(var_r4, u16 *, 6) == arg1)) {
+    } else if (((s16) FIELD_B(var_r4, s16 *, 0) != 0) && ((s16) FIELD_B(var_r4, s16 *, 4) == (s16) FIELD_B(var_r27, s16 *, 4)) && ((u16) FIELD_B(var_r4, u16 *, 6) == arg1)) {
 
     } else {
         var_r5 -= 1;
@@ -648,24 +649,24 @@ loop_27:
     if (var_r26 == NULL) {
         return -0x111;
     }
-    FIELD(var_r26, s16 *, 0) = 1;
-    FIELD(var_r26, u16 *, 6) = arg1;
-    FIELD(var_r26, s16 *, 2) = arg0;
-    FIELD(var_r26, s16 *, 4) = (s16) FIELD(var_r27, s16 *, 4);
-    temp_r24 = (u8 *) (FIELD(lbl_804A2220, s32 *, 8) + (FIELD(var_r27, s16 *, 4) * 0x1C));
-    temp_r12 = FIELD(temp_r24, s16 (**)(u16), 4);
-    temp_r25 = (s16) ((s32) (var_r26 - FIELD(lbl_804A2220, s16 **, 0x10)) / 16);
+    FIELD_B(var_r26, s16 *, 0) = 1;
+    FIELD_B(var_r26, u16 *, 6) = arg1;
+    FIELD_B(var_r26, s16 *, 2) = arg0;
+    FIELD_B(var_r26, s16 *, 4) = (s16) FIELD_B(var_r27, s16 *, 4);
+    temp_r24 = (u8 *) (FIELD_B(lbl_804A2220, s32 *, 8) + (FIELD_B(var_r27, s16 *, 4) * 0x1C));
+    temp_r12 = FIELD_B(temp_r24, s16 (**)(u16), 4);
+    temp_r25 = (s16) ((s32) (var_r26 - FIELD_B(lbl_804A2220, s16 **, 0x10)) / 16);
     if (temp_r12 != NULL) {
         var_r3 = temp_r12(arg1);
         if (var_r3 < 0) {
             goto block_46;
         }
-        temp_r12_2 = FIELD(temp_r24, s16 (**)(s16, void *), 0x14);
+        temp_r12_2 = FIELD_B(temp_r24, s16 (**)(s16, void *), 0x14);
         if (temp_r12_2 != NULL) {
-            var_r3 = temp_r12_2(FIELD(var_r27, s16 *, 4), var_r27 + 6);
+            var_r3 = temp_r12_2(FIELD_B(var_r27, s16 *, 4), var_r27 + 6);
             if (var_r3 == 6) {
                 if ((s32) arg1 != 0x800) {
-                    FIELD(var_r26, s16 *, 8) = -1;
+                    FIELD_B(var_r26, s16 *, 8) = -1;
                     goto block_45;
                 }
                 fn_80081C8C(arg0);
@@ -673,7 +674,7 @@ loop_27:
                 if (var_r3 < 0) {
                     goto block_46;
                 }
-                FIELD(var_r26, s16 *, 8) = var_r3;
+                FIELD_B(var_r26, s16 *, 8) = var_r3;
 block_45:
                 return temp_r25;
             }
@@ -684,8 +685,8 @@ block_45:
     }
     var_r3 = -0x111;
 block_46:
-    FIELD(var_r26, s16 *, 0) = 0;
-    FIELD(var_r26, u16 *, 6) = 0U;
+    FIELD_B(var_r26, s16 *, 0) = 0;
+    FIELD_B(var_r26, u16 *, 6) = 0U;
     return var_r3;
 }
 
