@@ -157,18 +157,19 @@ mtStreamInputBuffer& mtStreamInputBuffer::Read(mtString& out) {
     }
     u32 i;
     for (i = start; i < end; i++) {
-        if (mBuffer[i] == 0) {
+        if (((char*)mBuffer)[i] == 0) {
             break;
         }
     }
     if (i != start) {
-        if (i >= end) {
+        if (i < end) {
+            mtString str((char*)mBuffer + start, i - start);
+            out.assign(str, 0, npos);
+        } else {
             int* error = &sError;
             *error = 11;
             return *this;
         }
-        mtString str((char*)mBuffer + start, i - start);
-        out.assign(str, 0, npos);
     }
     mPos = i + 1;
     return *this;
@@ -463,17 +464,18 @@ mtStreamInputBuffer& mtNetStreamInputBuffer::Read(mtString& out) {
     }
     u32 i;
     for (i = start; i < end; i++) {
-        if (mBuffer[i] == 0) {
+        if (((s8*)mBuffer)[i] == 0) {
             break;
         }
     }
     if (i != start) {
-        if (i >= end) {
+        if (i < end) {
+            mtString str((char*)mBuffer + start, i - start);
+            out.assign(str, 0, npos);
+        } else {
             SetError(11);
             return *this;
         }
-        mtString str((char*)mBuffer + start, i - start);
-        out.assign(str, 0, npos);
     }
     mPos = i + 1;
     return *this;
