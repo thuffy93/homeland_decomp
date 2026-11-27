@@ -49,11 +49,22 @@ for i in range(0, len(blocks), 2):
     fns.append((name, lines[:k], '\n'.join(lines[k:]).rstrip()))
 defined = {n for n, _, _ in fns}
 data = set()
+# Small-data scalars (m2c declares them `extern s16 lbl_804D....;`) keep
+# m2c's type: they're assigned and compared as scalars (batch 9, ppp).
+SCALAR = re.compile(r'^extern ((?:volatile )?(?:s8|u8|s16|u16|s32|u32|f32|f64|[su]8 \*|[su]16 \*|[su]32 \*|void \*)) ?(lbl_804D[0-9A-F]{4});$')
+scalars = {}
 for n, decls, _ in fns:
     for l in decls:
-        m = re.match(r'^extern .+?\b(\w+)(\[.*\])?;', l.strip())
+        l2 = re.sub(r'\s*/\*.*?\*/', '', l).strip()
+        ms = SCALAR.match(l2)
+        if ms and ms.group(2) not in hdr_names:
+            t = ms.group(1).replace('void *', 'u8 *')
+            scalars.setdefault(ms.group(2), 'extern %s %s;' % (t, ms.group(2)))
+            continue
+        m = re.match(r'^extern .+?\b(\w+)(\[.*\])?;', l2)
         if m and m.group(1) not in hdr_names:
             data.add(m.group(1))
+data -= set(scalars)
 
 
 def fixt(t):
@@ -73,7 +84,9 @@ for n, decls, _ in fns:
             continue
         m = re.match(r'^extern .+?\b(\w+)(\[.*\])?;$', l)
         if m:
-            if m.group(1) in data:
+            if m.group(1) in scalars:
+                ext_d.setdefault(m.group(1), scalars[m.group(1)])
+            elif m.group(1) in data:
                 ext_d.setdefault(m.group(1), 'extern u8 %s[];' % m.group(1))
             continue
         m = re.match(r'^(.+?)\b(\w+)\((.*)\);$', l)
