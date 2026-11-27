@@ -143,14 +143,14 @@ start/unk_006200.cpp:
 	.text       start:0x00006200 end:0x000062EC
 	.ctors      start:0x00000050 end:0x00000054
 	.rodata     start:0x00003D38 end:0x00003D68
-	.data       start:0x000007F0 end:0x00000830
+	.data       start:0x000007F0 end:0x000008B0
 	.bss        start:0x00001870 end:0x000018C8
 
 start/unk_0062EC.cpp:
 	.text       start:0x000062EC end:0x000076C0
 	.ctors      start:0x00000054 end:0x00000058
 	.rodata     start:0x00003D68 end:0x00003D88
-	.data       start:0x00000830 end:0x000008B8
+	.data       start:0x000008B0 end:0x000008B8
 	.bss        start:0x000018C8 end:0x00009990
 
 start/MModeMovie.cpp:
