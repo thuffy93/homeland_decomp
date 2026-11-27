@@ -721,11 +721,12 @@ u8 mpsSetListenCallback(s16 socket, void* cb, void* ctx) {
                 break;
             }
         }
-        if (i == n->mTable2Count) {
+        if (i != n->mTable2Count) {
+            n->mTable2[i] = socket;
+        } else {
             OSUnlockMutex(&n->mTable2Mutex);
             return 0;
         }
-        n->mTable2[i] = socket;
     }
     n->mTable2Callbacks[i] = cb;
     n->mTable2Contexts[i] = ctx;
@@ -755,9 +756,10 @@ u8 mpsRemoveReceiveCallback(s16 socket) {
         n->mReceiveContexts[socket] = 0;
         break;
     case 1: {
+        s16* sockets = n->mSockets;
         u16 i;
         for (i = 0; i < n->mSocketCount; i++) {
-            if (socket == n->mSockets[i]) {
+            if (socket == sockets[i]) {
                 break;
             }
         }
@@ -768,7 +770,7 @@ u8 mpsRemoveReceiveCallback(s16 socket) {
         n->mReceiveCallbacks[i] = 0;
         n->mReceiveContexts[i] = 0;
         if (!n->mSendCallbacks[i] && !n->mSendContexts[i]) {
-            n->mSockets[i] = -1;
+            sockets[i] = -1;
         }
         break;
     }
@@ -786,23 +788,25 @@ u8 mpsSetReceiveCallback(s16 socket, void* cb, void* ctx) {
         n->mReceiveContexts[socket] = ctx;
         break;
     case 1: {
+        s16* sockets = n->mSockets;
         u16 i;
         for (i = 0; i < n->mSocketCount; i++) {
-            if (socket == n->mSockets[i]) {
+            if (socket == sockets[i]) {
                 break;
             }
         }
         if (i == n->mSocketCount) {
             for (i = 0; i < n->mSocketCount; i++) {
-                if (n->mSockets[i] == -1) {
+                if (sockets[i] == -1) {
                     break;
                 }
             }
-            if (i == n->mSocketCount) {
+            if (i != n->mSocketCount) {
+                sockets[i] = socket;
+            } else {
                 OSUnlockMutex(&n->mReceiveMutex);
                 return 0;
             }
-            n->mSockets[i] = socket;
         }
         n->mReceiveCallbacks[i] = cb;
         n->mReceiveContexts[i] = ctx;
@@ -822,9 +826,10 @@ u8 mpsRemoveSendCallback(s16 socket) {
         n->mSendContexts[socket] = 0;
         break;
     case 1: {
+        s16* sockets = n->mSockets;
         u16 i;
         for (i = 0; i < n->mSocketCount; i++) {
-            if (socket == n->mSockets[i]) {
+            if (socket == sockets[i]) {
                 break;
             }
         }
@@ -835,7 +840,7 @@ u8 mpsRemoveSendCallback(s16 socket) {
         n->mSendCallbacks[i] = 0;
         n->mSendContexts[i] = 0;
         if (!n->mReceiveCallbacks[i] && !n->mReceiveContexts[i]) {
-            n->mSockets[i] = -1;
+            sockets[i] = -1;
         }
         break;
     }
@@ -853,23 +858,25 @@ u8 mpsSetSendCallback(s16 socket, void* cb, void* ctx) {
         n->mSendContexts[socket] = ctx;
         break;
     case 1: {
+        s16* sockets = n->mSockets;
         u16 i;
         for (i = 0; i < n->mSocketCount; i++) {
-            if (socket == n->mSockets[i]) {
+            if (socket == sockets[i]) {
                 break;
             }
         }
         if (i == n->mSocketCount) {
             for (i = 0; i < n->mSocketCount; i++) {
-                if (n->mSockets[i] == -1) {
+                if (sockets[i] == -1) {
                     break;
                 }
             }
-            if (i == n->mSocketCount) {
+            if (i != n->mSocketCount) {
+                sockets[i] = socket;
+            } else {
                 OSUnlockMutex(&n->mSendMutex);
                 return 0;
             }
-            n->mSockets[i] = socket;
         }
         n->mSendCallbacks[i] = cb;
         n->mSendContexts[i] = ctx;
