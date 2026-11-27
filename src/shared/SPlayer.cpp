@@ -915,15 +915,12 @@ extern "C" u8 fn_2_B5118(SCreature* player, SCreature* monster) {
 
 u8 SameSide(CCreature* a, CCreature* b);
 extern "C" {
-void fn_2_B7A34(SPlayer* p, SCreature* monster, int cause); // stops pre-binding it
-void fn_2_B7CA0(SPlayer* p);
 void fn_2_A01CC(int a);
-void fn_2_B7F08(SPlayer* p, int cause);
 u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify);
 }
 void GiftPrepare(SCreature* owner);
 
-void SPlayer::Bind(SCreature* monster) {
+int SPlayer::Bind(SCreature* monster) {
     if (!monster) {
         HANG();
     }
@@ -934,23 +931,25 @@ void SPlayer::Bind(SCreature* monster) {
         HANG();
     }
     if (fn_2_B5118(this, monster)) {
-        return;
+        return 0;
     }
     if (V130(monster)) {
-        fn_2_B7A34(this, monster, 4);
+        Unprebind(monster, 4);
     }
     if (mBinders.mCount == 8) {
         if (V114() >= 8) {
             HANG();
         }
-        fn_2_B7CA0(this);
+        DropFarthestPreBinder();
     }
     BindEntry key = {0, 1};
     key.mId = monster->mId;
     if (AddBinder(mBinders, key)) {
         ((SMonster*)monster)->TakeTurn(this);
         OnBound(monster);
+        return 1;
     }
+    return 0;
 }
 
 // A monster binds it: its battle starts (0x260), waiting for its turn
@@ -1064,7 +1063,7 @@ void SPlayer::Unbound(SCreature* monster, int cause) {
 
 void SPlayer::OnEscaped() {
     V11C(0);
-    fn_2_B7F08(this, 6);
+    ReleasePreBinders(6);
 }
 
 SMonster* CreatureCallC7BAC(CCreature* c);
@@ -1152,5 +1151,573 @@ u8 SPlayer::GetLookKind() {
 extern "C" void fn_2_B5D0C(SPlayer* p, u8 kind) {
     if (kind <= 2) {
         p->m48D = kind;
+    }
+}
+
+// ---- Encounters: a player and a monster meet and are placed for battle.
+
+f32 ReachDistance(CCreature* a, CCreature* b);
+int CircleIntersect(Vec2* out1, Vec2* out2, const Vec2* c1, const Vec2* c2, f32 r1, f32 r2);
+extern "C" {
+f32 fn_8000874C(const Vec2* a, const Vec2* b); // distance (main.dol)
+void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
+void fn_2_BCD7C(SPlayer* p, SMonster* m); // the encounter message (placeholder)
+}
+f32 NormalizeAngle(f32 angle);
+
+// A predicate for SZone::Collect (as PhenomenonTransform.cpp has it).
+struct SZone::FilterObj {
+    virtual u8 Test(SCreature* creature) const = 0;
+};
+template <class T, int N>
+struct TPtrArray {
+    struct SortObj {
+        virtual int Compare(T* a, T* b) const = 0;
+    };
+};
+
+// The creatures nearer to the owner first.
+struct NearerSortObj : public TPtrArray<SCreature, 48>::SortObj {
+    NearerSortObj(SCreature* owner) : mOwner(owner) {}
+    virtual int Compare(SCreature* a, SCreature* b) const;
+    SCreature* mOwner;
+};
+
+// The enemies the owner could bind from where they stand.
+struct EnemyBindableInPreBindDistanceFilterObj : public SZone::FilterObj {
+    EnemyBindableInPreBindDistanceFilterObj(SCreature* owner) : mOwner(owner) {}
+    virtual u8 Test(SCreature* creature) const;
+    SCreature* mOwner;
+};
+
+// The steps of whether a creature can take part in an encounter.
+static inline bool IsDead(SCreature* c) {
+    return c->mHp <= 0;
+}
+static inline bool CanAct(SCreature* c) {
+    bool ok = 0;
+    if (!c->V4C()->IsActionBlocked() && !IsDead(c)) {
+        ok = 1;
+    }
+    return ok;
+}
+static inline bool CanActFree(SCreature* c) {
+    bool ok = 0;
+    if (CanAct(c) && !c->CanGuard()) {
+        ok = 1;
+    }
+    return ok;
+}
+static inline bool IsLinked(SCreature* c) {
+    bool linked = 0;
+    if (c->V74() || c->V78()) {
+        linked = 1;
+    }
+    return linked;
+}
+static inline bool CanActAlone(SCreature* c) {
+    bool ok = 0;
+    if (CanActFree(c) && !IsLinked(c)) {
+        ok = 1;
+    }
+    return ok;
+}
+static inline bool IsWarpBlocked(SCreature* c) {
+    return c->mNoWarp > 0;
+}
+static inline bool CanWarp(SCreature* c) {
+    bool ok = 0;
+    if (CanActAlone(c) && !IsWarpBlocked(c)) {
+        ok = 1;
+    }
+    return ok;
+}
+static inline bool IsBusy(SCreature* c) {
+    bool busy = 0;
+    ActionStateSCreature* state = c->mActionStates.Cur();
+    if (state && state->V18()) {
+        busy = 1;
+    }
+    return busy;
+}
+static inline bool CanMove(SCreature* c) {
+    bool ok = 0;
+    if (CanWarp(c) && !IsBusy(c)) {
+        ok = 1;
+    }
+    return ok;
+}
+static inline bool IsStatue(SCreature* c) {
+    bool statue = 0;
+    if (c->unk2 == 0x10E || c->unk2 == 0x10F) {
+        statue = 1;
+    }
+    return statue;
+}
+static inline bool CanEncounter(SCreature* c) {
+    bool ok = 0;
+    if (CanMove(c) && !IsStatue(c)) {
+        ok = 1;
+    }
+    return ok;
+}
+
+static int Approach(SCreature* a, SCreature* b);
+static int MeetBoth(SCreature* a, SCreature* b);
+static int MeetBeside(SCreature* a, SCreature* b);
+static u8 GatherAllies(SCreature* c, SCreatureList* list, u8 free, u8 first);
+static int MeetAlly(SCreature* c, SCreature* other, u8 free);
+
+static inline void AddTo(SCreatureList* list, SCreature* c) {
+    list->mItems[list->mCount++] = c;
+    if (list->mCount > SCreatureList::MAX) {
+        HANG();
+    }
+}
+
+// A and b meet: if they can be placed side by side they bind, and the
+// others near each that are free join in.
+extern "C" void fn_2_B5D20(SCreature* a, SCreature* b) {
+    if (!b) {
+        HANG();
+    }
+    if (!a->V110(b)) {
+        return;
+    }
+    SCreatureList withA;
+    withA.mCount = 0;
+    SCreatureList withB;
+    withB.mCount = 0;
+    bool freeA = CanEncounter(a);
+    bool freeB = CanEncounter(b);
+    if (Approach(a, b) == 1) {
+        AddTo(&withA, b);
+        if ((u8)a->V114() == 1) {
+            GatherAllies(a, &withA, freeA, 1);
+        }
+        if ((u8)b->V114() == 1) {
+            GatherAllies(b, &withB, freeB, 0);
+        }
+        for (int i = 0; i < withA.mCount; i++) {
+            fn_2_BCD7C((SPlayer*)a, CreatureCallC7BAC(withA[i]->Base()));
+        }
+        for (int i = 0; i < withB.mCount; i++) {
+            fn_2_BCD7C(WorldKeyB(withB[i]), (SMonster*)b);
+        }
+    }
+}
+
+// Binds the player of the two to the monster.
+static int Meet(SCreature* a, SCreature* b) {
+    SPlayer* p = (a->mType & 0x10) ? (SPlayer*)a : 0;
+    SMonster* m;
+    if (p) {
+        m = CreatureCallC7BAC(b->Base());
+    } else {
+        p = WorldKeyB(b);
+        m = CreatureCallC7BAC(a->Base());
+    }
+    return p->Bind(m);
+}
+
+// Brings a and b together, moving whichever can move.
+static int Approach(SCreature* a, SCreature* b) {
+    bool moveA = 0;
+    CameraField* field = ((Camera*)a->mZone)->GetField();
+    moveA = CanEncounter(a);
+    bool moveB = CanEncounter(b);
+    int met;
+    if (moveA && moveB) {
+        met = MeetBoth(a, b);
+    } else if (moveA && !moveB) {
+        met = MeetBeside(a, b);
+    } else if (!moveA && moveB) {
+        met = MeetBeside(b, a);
+    } else {
+        met = 0;
+    }
+    if (met) {
+        return met;
+    }
+    if (ReachDistance(a->Base(), b->Base()) <= 2.0f && !field->IsBlocked(&a->mPos, &b->mPos) &&
+        a->IsSpotClear(b, &a->mPos) && b->IsSpotClear(a, &b->mPos)) {
+        met = Meet(a, b);
+    }
+    return met;
+}
+
+// Both walk halfway; failing that, one walks beside the other.
+static int MeetBoth(SCreature* a, SCreature* b) {
+    if (!CanEncounter(a)) {
+        HANG();
+    }
+    if (!CanEncounter(b)) {
+        HANG();
+    }
+    CameraField* field = ((Camera*)a->mZone)->GetField();
+    if (!field) {
+        HANG();
+    }
+    Vec2 pa = a->mPos;
+    Vec2 pb = b->mPos;
+    Vec2 oldA = pa;
+    Vec2 oldB = pb;
+    f32 half = fn_8000874C(&pa, &pb) * 0.5f;
+    f32 angle;
+    fn_800087E0(&angle, &pa, &oldB);
+    fn_800088D0(&pa, &angle, (half - a->Base()->mRadius) - 1.0f);
+    f32 angle2;
+    fn_800087E0(&angle2, &pb, &oldA);
+    fn_800088D0(&pb, &angle2, (half - b->Base()->mRadius) - 1.0f);
+    a->mPos = pa;
+    b->mPos = pb;
+    if (a->IsSpotClear(b, &pa) && b->IsSpotClear(a, &pb) && !field->IsBlocked(&pa, &pb) &&
+        !field->IsBlocked(&oldA, &pa) && !field->IsBlocked(&oldB, &pb)) {
+        int met = Meet(a, b);
+        if (met) {
+            return met;
+        }
+    }
+    a->mPos = oldA;
+    b->mPos = oldB;
+    int met = MeetBeside(a, b);
+    if (!met) {
+        met = MeetBeside(b, a);
+    }
+    return met;
+}
+
+// A walks to b's side, trying angles out from straight on.
+static int MeetBeside(SCreature* a, SCreature* b) {
+    CameraField* field = ((Camera*)a->mZone)->GetField();
+    if (!field) {
+        return 0;
+    }
+    Vec2 from = a->mPos;
+    Vec2 to = b->mPos;
+    f32 angle;
+    fn_800087E0(&angle, &to, &from);
+    f32 offset = 0.0f;
+    f32 start = offset;
+    f32 base = angle;
+    f32 limit = 3.1415927f;
+    f32 distance = 2.0f + (a->Base()->mRadius + b->Base()->mRadius);
+    while (offset < limit) {
+        f32 dir = NormalizeAngle(base + NormalizeAngle(offset));
+        Vec2 at = to;
+        fn_800088D0(&at, &dir, distance);
+        a->mPos = at;
+        if (a->IsSpotClear(b, &a->mPos) && b->IsSpotClear(a, &b->mPos) && !field->IsBlocked(&from, &at) &&
+            !field->IsBlocked(&at, &to)) {
+            int met = Meet(a, b);
+            if (met) {
+                return met;
+            }
+        }
+        a->mPos = from;
+        if (offset <= start) {
+            offset = 0.08726646f - offset;
+        } else {
+            offset = -offset;
+        }
+    }
+    return 0;
+}
+
+// The enemies near c that can join its encounter.
+static u8 GatherAllies(SCreature* c, SCreatureList* list, u8 free, u8 first) {
+    ((Camera*)c->mZone)->GetField();
+    NearerSortObj order(c);
+    EnemyBindableInPreBindDistanceFilterObj filter(c);
+    ZoneTable table = c->mZone->Collect((CreaturePredicate*)&filter, (CreatureOrder*)&order);
+    u8 found = 0;
+    SCreature** p = (SCreature**)table.mSlots;
+    SCreature** end = p + ZONE_SLOTS;
+    if (!*p) {
+        while (!*++p && p < end) {
+        }
+    }
+    while (p < end) {
+        if (!CanEncounter(*p)) {
+            if (MeetAlly(c, *p, free) == 1) {
+                AddTo(list, *p);
+                found |= 1;
+            }
+        }
+        if (first && MeetBeside(*p, c) == 1) {
+            AddTo(list, *p);
+            found |= 1;
+        }
+        while (!*++p && p < end) {
+        }
+    }
+    return found;
+}
+
+// An enemy that cannot move joins c: c steps between it and the one it fights.
+static int MeetAlly(SCreature* c, SCreature* other, u8 free) {
+    if (!c->V114()) {
+        HANG();
+    }
+    if (CanEncounter(other)) {
+        HANG();
+    }
+    CameraField* field = ((Camera*)c->mZone)->GetField();
+    Vec2 old = c->mPos;
+    if (free && (u8)c->V114() == 1) {
+        SCreatureList watchers = c->GetWatchers(1);
+        if (watchers.mCount != 1) {
+            HANG();
+        }
+        SCreature* w = watchers[0];
+        Vec2 hit1;
+        Vec2 hit2;
+        f32 r = c->Base()->mRadius;
+        int n = CircleIntersect(&hit1, &hit2, &w->mPos, &other->mPos, 2.0f + (w->Base()->mRadius + r),
+                                2.0f + (other->Base()->mRadius + r));
+        if (n > 0) {
+            if (n == 1) {
+                c->mPos = hit1;
+            } else if (n == 2) {
+                f32 d2 = fn_8000874C(&c->mPos, &hit2);
+                if (fn_8000874C(&c->mPos, &hit1) < d2) {
+                    c->mPos = hit1;
+                } else {
+                    c->mPos = hit2;
+                }
+            }
+            if (c->IsSpotClear(other, &c->mPos) && other->IsSpotClear(c, &other->mPos) &&
+                !field->IsBlocked(&old, &c->mPos) && !field->IsBlocked(&c->mPos, &other->mPos)) {
+                int met = Meet(c, other);
+                if (met) {
+                    return met;
+                }
+            }
+        }
+        c->mPos = old;
+    }
+    if (ReachDistance(c->Base(), other->Base()) <= 2.0f && other->IsSpotClear(c, &other->mPos) &&
+        !field->IsBlocked(&c->mPos, &other->mPos)) {
+        return Meet(c, other);
+    }
+    return 0;
+}
+
+int SPlayer::V128() {
+    if (mFlags48 == 0 && mHp > 0 && mNoWarp <= 0 && ActionId(this) != 2 && ActionId(this) != 9) {
+        return 1;
+    }
+    return 0;
+}
+
+// Whether it can pre-bind the monster.
+int SPlayer::V12C(SCreature* other) {
+    if (!(other->mType & 0x20)) {
+        HANG();
+    }
+    if (!V128() || !other->V128()) {
+        return 0;
+    }
+    if (fn_2_B5118(this, other) || V130(other)) {
+        return 0;
+    }
+    return !SameTeam(this, other);
+}
+
+u8 SPlayer::V70() {
+    return HasBinderKind(this, 2);
+}
+
+void SPlayer::SetTarget(u16 id) {
+    if (CanGuard()) {
+        SZone* zone = mZone;
+        if (zone) {
+            SCreature* c = zone->Find(id);
+            if (c && (c->mType & 0x20) && c->mHp > 0 && fn_2_B5118(this, c)) {
+                m59E = id;
+            }
+        }
+    }
+}
+
+// Faces the monster it fights, choosing another when that one is gone.
+void SPlayer::FaceTarget() {
+    if (CanGuard() && !V4C()->IsActionBlocked()) {
+        SCreature* c = mZone->Find(m59E);
+        if (!c || c->mHp <= 0 || !fn_2_B5118(this, c)) {
+            m59E = 0xFFFF;
+            SCreatureList list = GetWatchers(1);
+            for (int i = 0; i < list.mCount; i++) {
+                if (list[i]->mHp > 0) {
+                    m59E = list[i]->mId;
+                    break;
+                }
+            }
+        }
+        SCreature* target = mZone->Find(m59E);
+        if (target) {
+            Face(target);
+        }
+    }
+}
+
+u8 SPlayer::CanMeetNow() {
+    u8 ok = 0;
+    if (!m4EC && !V74() && !V78() && V10C()) {
+        ok = 1;
+    }
+    return ok;
+}
+
+// Walks the zone's monsters with the creature walk (ObjectIters00B71C.cpp).
+struct KindIter {
+    KindIter(void* table, int from, int count, int kind);
+    void Next();
+
+    SCreature** mBegin;
+    SCreature** mEnd;
+    SCreature** mCur;
+    int mKind;
+};
+
+#ifdef MODULE_SERVER
+#define MONSTER_FROM 0x23
+#define MONSTER_COUNT 0x1E
+#else
+#define MONSTER_FROM 0x12
+#define MONSTER_COUNT 0x1E
+#endif
+
+// Meets a monster that is near enough (within 3).
+void SPlayer::FindEncounter() {
+    if (m4EC) {
+        HANG();
+    }
+    if (!V10C()) {
+        HANG();
+    }
+    if (mFlags48 == 0) {
+        SCreature* found = 0;
+        KindIter it = KindIter(mZone, MONSTER_FROM, MONSTER_COUNT, 0x8020);
+        while (it.mCur < it.mEnd) {
+            SCreature* m = *it.mCur;
+            if (V110(m) && (!CanGuard() || !m->CanGuard()) && ReachDistance(Base(), m->Base()) < 3.0f) {
+                found = m;
+            }
+            it.Next();
+        }
+        if (found) {
+            fn_2_B5D20(this, found);
+        }
+    }
+}
+
+u8 SPlayer::V130(SCreature* other) {
+    BindEntry key = {0, 2};
+    key.mId = other->mId;
+    return FindBinder(mBinders, key) >= 0;
+}
+
+// Stops pre-binding the monster.
+void SPlayer::Unprebind(SCreature* monster, int cause) {
+    if (!monster) {
+        HANG();
+    }
+    if (!V130(monster)) {
+        HANG();
+    }
+    BindEntry key = {0, 2};
+    key.mId = monster->mId;
+    RemovePreBinder(FindIter(&mBinders, key), cause);
+}
+
+void SMonsterLeft(SMonster* m, SCreature* player, int cause);
+
+BindIter SPlayer::RemovePreBinder(BindIter it, int cause) {
+    BindEntry entry = (*it.mList)[it.mIndex];
+    if (entry.mKind != 2) {
+        HANG();
+    }
+    BindEntry binder = (*it.mList)[it.mIndex];
+    SMonster* monster = CreatureCallC7BAC(mZone->Find(binder.mId)->Base());
+    if (it.mIndex >= it.mList->mCount) {
+        HANG();
+    }
+    int index = it.mIndex;
+    mBinders.Erase(index);
+    int at = it.mIndex;
+    OnUnprebound(monster, cause);
+    SMonsterLeft(monster, this, cause);
+    BindIter next(&mBinders);
+    next.mIndex = at;
+    return next;
+}
+
+void SPlayer::OnUnprebound(SCreature* monster, int cause) {
+}
+
+// Full: lets go of the pre-binder farthest from it.
+void SPlayer::DropFarthestPreBinder() {
+    SCreature* far = 0;
+    SCreatureList list = GetWatchers(2);
+    for (int i = 0; i < list.mCount; i++) {
+        SMonster* m = CreatureCallC7BAC(list[i]->Base());
+        if (CreatureDistance(Base(), m->Base()) > -1.0f) {
+            far = m;
+        }
+    }
+    if (far) {
+        Unprebind(far, 3);
+    }
+}
+
+// A monster starts pre-binding it.
+extern "C" u8 fn_2_B7DA8(SPlayer* p, SCreature* monster) {
+    if (!monster) {
+        HANG();
+    }
+    if (!p->V12C(monster)) {
+        HANG();
+    }
+    BindEntry key = {0, 2};
+    key.mId = monster->mId;
+    return AddBinder(p->mBinders, key);
+}
+
+extern "C" void fn_2_B7EDC(SPlayer* p, SCreature* monster, u8 cause) {
+    if (!monster) {
+        HANG();
+    }
+    p->Unprebind(monster, cause);
+}
+
+void SPlayer::ReleasePreBinders(int cause) {
+    for (BindIter it(&mBinders); !it.IsEnd();) {
+        BindEntry entry = *it;
+        if (entry.mKind == 2) {
+            it = RemovePreBinder(it, cause);
+        } else {
+            ++it;
+        }
+    }
+}
+
+int ScriptRawOf(void* p);
+struct ScriptValue {
+    ScriptValue() {}
+    static ScriptValue Make(int raw);
+    int mRaw;
+};
+
+// A remote action reaches it (onHaveRemoteAction).
+void SPlayer::V134(SCreature* helper) {
+    if (!m4EC && ActionId(this) != 2) {
+        if (mHp <= 0) {
+            HANG();
+        }
+        if (VB8() && mParams.mSlots[2] != 4 && !ActConfused()) {
+            ScriptValue arg = ScriptValue::Make(ScriptRawOf(helper->ScriptSelf()));
+            CallMethod("onHaveRemoteAction", 1, (int)&arg);
+        }
     }
 }

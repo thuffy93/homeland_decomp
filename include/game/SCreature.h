@@ -1595,6 +1595,11 @@ public:
     virtual void V11C(int cause);
     virtual SCreature* V120();
     virtual SCreatureList GetWatchers(int flags);
+    virtual int V128();
+    virtual int V12C(SCreature* other);
+    virtual u8 V70();
+    virtual u8 V130(SCreature* other);
+    virtual void V134(SCreature* helper);
     // Its own virtuals (slots 0x154-0x178; SCreature's end at 0x150).
     virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
     virtual void V158(const u8* look); // slot 0x158 (empty in SPlayer)
@@ -1620,11 +1625,20 @@ public:
     void ResetFollowers();
     void TouchFollowers();
     int SumEquipped(int (*stat)(int id));
-    void Bind(SCreature* monster);          // a monster starts binding it
+    int Bind(SCreature* monster);           // a monster starts binding it (1: bound)
     void OnBound(SCreature* monster);
     void Unbound(SCreature* monster, int cause);
     void EndBattle(int cause);
     u8 GetLookKind();
+    void SetTarget(u16 id);
+    void FaceTarget();
+    u8 CanMeetNow();
+    void FindEncounter();
+    void Unprebind(SCreature* monster, int cause);
+    BindIter RemovePreBinder(BindIter it, int cause);
+    void OnUnprebound(SCreature* monster, int cause);
+    void DropFarthestPreBinder();
+    void ReleasePreBinders(int cause);
 
     /* 0x47C */ u8 unk47C[0x480 - 0x47C];
     /* 0x480 */ char mName[0xD]; // GetName (placeholder)
