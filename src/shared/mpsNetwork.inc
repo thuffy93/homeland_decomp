@@ -362,6 +362,27 @@ static inline int StartPppWith(mpsNetSettings* settings) {
     }
     sPppHandle = handle;
     struct {
+        s16 mFlags;
+        s16 m2;
+        s16 m4;
+        u32 mUser;
+        u32 mPassword;
+        u32 mServiceName;
+        u32 m14;
+        u8 unk18[0xC];
+        s16 mNoAuth;
+        s16 mChap;
+        s16 mMtu;
+        u8 unk2A[0xA];
+        s16 m34;
+        s16 m36;
+        u8 unk38[4];
+        s16 mAccomp;
+        s16 mPcomp;
+        s16 mMagic;
+        u8 unk42[0x2A];
+    } config;
+    struct {
         s16 m0;
         s16 m2;
         s16 m4;
@@ -383,32 +404,11 @@ static inline int StartPppWith(mpsNetSettings* settings) {
     options.m50 = 0;
     options.m54 = 0;
     fn_80075BB4(&options, 1);
-    struct {
-        s16 mFlags;
-        s16 m2;
-        s16 m4;
-        u32 mUser;
-        u32 mPassword;
-        u32 mServiceName;
-        u32 m14;
-        u8 unk18[0xC];
-        s16 mNoAuth;
-        s16 mChap;
-        s16 mMtu;
-        u8 unk2A[0xA];
-        s16 m34;
-        s16 m36;
-        u8 unk38[4];
-        s16 mAccomp;
-        s16 mPcomp;
-        s16 mMagic;
-        u8 unk42[0x2A];
-    } config;
     memset(&config, 0, 0x6C);
     u32 device = n->mDevice;
     config.mFlags = 1;
     if (device - 0x04020000 == 0x200) {
-        config.mFlags = 1 | 4;
+        config.mFlags |= 4;
     }
     mpsNetSettings* s = settings;
     config.m2 = 4;
@@ -422,15 +422,15 @@ static inline int StartPppWith(mpsNetSettings* settings) {
     s = settings;
     config.m34 = 4;
     config.mMtu = s->mMtu;
-    config.mNoAuth = s->mUseAuth == 0;
+    config.mNoAuth = !s->mUseAuth;
     config.mChap = s->mUseChap != 0;
     if (device - 0x02020000 == 0) {
         config.m36 = 0x5DC;
     }
     s = settings;
-    config.mAccomp = s->mNoAccomp == 0;
-    config.mPcomp = s->mNoPcomp == 0;
-    config.mMagic = s->mNoMagic == 0;
+    config.mAccomp = !s->mNoAccomp;
+    config.mPcomp = !s->mNoPcomp;
+    config.mMagic = !s->mNoMagic;
     if (ppp_start(&config) < 0) {
         return 0x14;
     }
