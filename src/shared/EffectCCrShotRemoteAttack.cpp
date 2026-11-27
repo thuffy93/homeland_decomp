@@ -126,17 +126,15 @@ u8 EffectCCrShotRemoteAttack::IsDone() {
 }
 
 void EffectCCrShotRemoteAttack::Launch(Vec3* pos, f32* angle) {
-    Vec3 p;
-    GetPosition(&p);
-    *pos = p;
+    EffectScale p;
+    GetPosition((Vec3*)&p);
+    *(EffectScale*)pos = p;
     CCreature* c = Owner();
     if (!c) {
         HANG();
     }
     Vec2 dir = ((const Angle*)&c->mFacing)->ToVec2();
-    Vec2 v;
-    v.x = dir.x * 7.0f;
-    v.y = dir.y * 7.0f;
+    Vec2 v(dir.x * 7.0f, dir.y * 7.0f);
     Vec3 off;
     fn_80008E84(&off, &v);
     EffectScale scale;
@@ -144,9 +142,12 @@ void EffectCCrShotRemoteAttack::Launch(Vec3* pos, f32* angle) {
     off.x = off.x * scale.x;
     off.y = off.y * scale.y;
     off.z = off.z * scale.z;
-    pos->x = pos->x + off.x;
-    pos->y = pos->y + off.y;
-    pos->z = pos->z + off.z;
+    f32 x = pos->x + off.x;
+    f32 y = pos->y + off.y;
+    f32 z = pos->z + off.z;
+    pos->x = x;
+    pos->y = y;
+    pos->z = z;
     *angle = c->mFacing;
 }
 
