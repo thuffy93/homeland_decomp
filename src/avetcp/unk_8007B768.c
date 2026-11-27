@@ -1106,16 +1106,22 @@ void fn_8007CA9C(u8 *arg0, s32 arg1) {
     fn_80074940(sp10, 0, 0x40, temp_r6_6, temp_r7_5, temp_r8_5, temp_r9_3, temp_r10_2);
 }
 
+/* Big-endian 16-bit read (each byte shifted into place one at a time). */
 s32 fn_8007D590(u8 *p) {
-    u16 v = *p++ << 8;
-    return (u16) (v | *p);
+    u16 v = *p++;
+    v <<= 8;
+    return v | *p;
 }
 
+/* Big-endian 32-bit read. */
 s32 fn_8007D5B0(u8 *p) {
-    u8 *q = p + 1;
-    u32 v = (u16) ((p[0] << 8) | q[0]);
-    v = (v << 8) | q[1];
-    return (v << 8) | q[2];
+    u32 v = *p++;
+    v <<= 8;
+    v |= *p++;
+    v <<= 8;
+    v |= *p++;
+    v <<= 8;
+    return v | *p;
 }
 
 u8 *fn_8007D5DC(u8 *p, u16 v) {

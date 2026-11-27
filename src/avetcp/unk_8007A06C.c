@@ -52,6 +52,13 @@ s32 fn_80080BD4();
 s32 fn_8007A06C(u8 *arg0, u8 *arg1, s32 arg2);
 s32 fn_8007A1F8(u8 *arg0, u8 *arg1, s32 arg2);
 s32 fn_8007A3B8(u8 *arg0, u8 *arg1, u32 arg2);
+/* The option-negotiation state fn_8007A504 works on (only the fields used). */
+typedef struct PppOptCtx {
+    u8 unk0[0x4C];
+    u8 m4C[0x74 - 0x4C];
+    s16 mMask; /* 0x74: the option kinds seen */
+} PppOptCtx;
+
 s16 fn_8007A504(u8 *arg0, u8 *arg1, s32 arg2);
 s32 fn_8007A690(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4);
 u32 fn_8007AC80(u8 *arg0);
@@ -286,69 +293,65 @@ loop_13:
 }
 
 s16 fn_8007A504(u8 *arg0, u8 *arg1, s32 arg2) {
-    s32 sp18;
-    u8 sp14[0x4];
-    s32 sp10;
-    s16 temp_r3_2;
-    s16 var_r29;
-    s16 var_r30;
-    s32 var_r0;
-    u8 temp_r3;
-    u8 var_r4;
-    u8 *temp_r31;
+    s32 result;
+    u8 opt[4];
+    PppOptCtx *ctx;
+    s32 left;
+    s16 best;
+    s16 rc;
+    u32 type;
+    s32 inRange;
+    u8 n;
 
-    var_r29 = 2;
-    sp10 = arg2;
-    temp_r31 = FIELD(arg0, u8 **, 0x30);
-    var_r30 = FIELD(arg1, s16 *, 2);
-    sp18 = 0;
-    FIELD(temp_r31, s16 *, 0x74) = 0;
-loop_19:
-    if ((var_r30 <= 0) || (fn_800793B0(sp14, &sp10) == -1)) {
-        if (var_r29 == 3) {
-            temp_r3 = FIELD(arg0, u8 *, 6);
-            if (temp_r3 != 0) {
-                FIELD(arg0, u8 *, 6) = (u8) (temp_r3 - 1);
-            } else {
-                var_r29 = 4;
-            }
+    best = 2;
+    ctx = FIELD(arg0, PppOptCtx **, 0x30);
+    left = FIELD(arg1, s16 *, 2);
+    result = 0;
+    ctx->mMask = 0;
+    while (left > 0 && fn_800793B0(opt, &arg2) != -1) {
+        left -= opt[1];
+        if (left < 0) {
+            return -1;
         }
-        fn_8007922C(arg0, (u8) var_r29, FIELD(arg1, u8 *, 1), sp18);
-        return (s16) (var_r29 != 2);
-    }
-    var_r30 -= (*(u8 *)(sp14 + 0x1));
-    if (var_r30 < 0) {
-        return -1;
-    }
-    temp_r3_2 = fn_8007A690((s32)((u8*)&sp10), (u8 *)(temp_r31), (u8 *)(temp_r31 + 0x4C), (u8 *)((u8*)sp14), (s16)(1));
-    if (temp_r3_2 == -1) {
-        return -1;
-    }
-    if (temp_r3_2 >= var_r29) {
-        if (temp_r3_2 > var_r29) {
-            sp18 = 0;
-            var_r29 = temp_r3_2;
+        rc = fn_8007A690((s32) &arg2, (u8 *) ctx, ctx->m4C, opt, 1);
+        if (rc == -1) {
+            return -1;
         }
-        if (temp_r3_2 != 4) {
-            var_r4 = (*(u8 *)sp14);
-            if (var_r4 < 8U) {
-
+        if (rc < best) {
+            continue;
+        }
+        if (rc > best) {
+            result = 0;
+            best = rc;
+        }
+        if (rc != 4) {
+            type = opt[0];
+            if (type < 8) {
             } else {
-                var_r0 = 0;
-                if ((var_r4 >= 0x80U) && (var_r4 < 0x90U)) {
-                    var_r0 = 1;
+                inRange = 0;
+                if (type >= 0x80 && type < 0x90) {
+                    inRange = 1;
                 }
-                if (var_r0 != 0) {
-                    var_r4 -= 0x78;
+                if (inRange) {
+                    type -= 0x78;
                 } else {
-                    var_r4 = 0;
+                    type = 0;
                 }
             }
-            FIELD(temp_r31, s16 *, 0x74) = (s16) (FIELD(temp_r31, s16 *, 0x74) | (1 << var_r4));
+            ctx->mMask |= 1 << type;
         }
-        fn_8007AE44((u8 **) &sp18, temp_r31 + 0x74, (*(u8 *)sp14), (*(u8 *)(sp14 + 0x1)), (s32) &sp10);
+        fn_8007AE44((u8 **) &result, (u8 *) &ctx->mMask, opt[0], opt[1], (s32) &arg2);
     }
-    goto loop_19;
+    if (best == 3) {
+        n = arg0[6];
+        if (n != 0) {
+            arg0[6] = n - 1;
+        } else {
+            best = 4;
+        }
+    }
+    fn_8007922C(arg0, (u8) best, FIELD(arg1, u8 *, 1), result);
+    return best != 2;
 }
 
 s32 fn_8007A690(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4) {

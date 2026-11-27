@@ -232,3 +232,24 @@ Every AVE-TCP unit now has a source; none is left as asm.
 - **A byte at offset 0 of a bss struct:** m2c's `lbl_804A0820 = 0/1` is a `stb` to its first byte: `FIELD(lbl_804A0820, u8 *, 0) = 0;`.
 - **The TCB index:** m2c's `(arg - lbl_804A2480) / 1372` is `TCB_INDEX((Tcb *) arg)` (avetcp.h).
 - **Argument counts settled from the asm:** fn_80089518 takes five (the caller sets r3–r7), fn_800817EC's count comes from r4 at the call (unk_80088F2C), fn_8008364C returns its pick (`u8 *`), and the `fn_80074960`/`fn_8008190C` calls m2c gave an extra argument take three.
+
+## Polish pass 1 (patterns)
+
+- **Byte-wise big-endian reads** are written one byte at a time with a
+  running shift: `u16 v = *p++; v <<= 8; return v | *p;` gives the original's
+  `li r3,8; slw` (a register shift) in fn_8007D590, and the u32 form
+  (`v = *p++; v <<= 8; v |= *p++; ...`) gives fn_8007D5B0's `rlwimi` then
+  `slwi`/`or` pairs. Shifts written as `(p[0] << 8) | p[1]` fold into
+  `rlwimi` chains instead. Both are 100% now.
+- **Address-taken parameters**: when the original stores a parameter to the
+  stack at entry (`stw r5, 0x10(r1)`), pass `&param` instead of copying it
+  to a local; the copy costs a saved register (fn_8007A504).
+- **A struct type for a context pointer** stops MWCC from hoisting
+  `ctx + 0x74` into a saved register when the field is used several times;
+  FIELD() offsets get CSE'd (fn_8007A504: `PppOptCtx`).
+- **m2c's flag variables are real**: `inRange = 0; if (...) inRange = 1;
+  if (inRange) ...` reproduces the original's `li r0,0 / li r0,1 / cmpwi`;
+  folding it into the condition loses it. Likewise a decrement through a
+  temporary (`n = arg0[6]; if (n) arg0[6] = n - 1;`).
+- Register assignment for saved registers did not follow declaration order
+  in fn_8007A504 (all six orders tried score the same); it's left at 91%.
