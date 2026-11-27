@@ -58,10 +58,10 @@ start	0xDE88	0xB4	fn_1_DE88 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 
 start	0xDF3C	0x2C	fn_1_DF3C -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
 start	0xDF68	0x1C	fn_1_DF68 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
 start	0xDF84	0x254	fn_1_DF84 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
-start	0xE1D8	0x19C	fn_1_E1D8 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
-start	0xE374	0x1BC	fn_1_E374 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
-start	0xE530	0x458	fn_1_E530 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
-start	0xE988	0x3B8	fn_1_E988 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xE1D8	0x19C	fn_1_E1D8 -> decv_init	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xE374	0x1BC	fn_1_E374 -> decv_decode	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xE530	0x458	fn_1_E530 -> gop_decode	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
+start	0xE988	0x3B8	fn_1_E988 -> _HVQM4PlayerExThread	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
 start	0xED40	0x144	fn_1_ED40 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
 start	0xEE84	0x5A4	fn_1_EE84 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
 start	0xF428	0x8	fn_1_F428 -> ?	HVQM4PlayerEx.c (+game movie glue?)	none (lsw1 HVQM4PlayerEx is ProDG, partial)	no public MW source
