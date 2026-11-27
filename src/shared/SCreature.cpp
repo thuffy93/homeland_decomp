@@ -1428,8 +1428,10 @@ void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to) {
     *power = v;
 }
 
+#pragma push
+#pragma optimization_level 1
 void SCreature::SetFlag22x10(u8 on) {
-    u8 old = (mFlags22 >> 4) & 1;
+    u32 old = (mFlags22 >> 4) & 1;
     if (on) {
         mFlags22 |= 0x10;
     } else {
@@ -1445,9 +1447,12 @@ void SCreature::SetFlag22x10(u8 on) {
         }
     }
 }
+#pragma pop
 
+#pragma push
+#pragma optimization_level 1
 void SCreature::SetFlag22x20(u8 on) {
-    u8 old = (mFlags22 >> 4) & 1;
+    u32 old = (mFlags22 >> 4) & 1;
     if (on) {
         mFlags22 |= 0x20;
     } else {
@@ -1463,6 +1468,7 @@ void SCreature::SetFlag22x20(u8 on) {
         }
     }
 }
+#pragma pop
 
 bool SCreature::IsEnemyOf(SCreature* other) {
     u8* mine = (u8*)V4C();
