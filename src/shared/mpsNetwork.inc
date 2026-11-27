@@ -158,16 +158,17 @@ static inline u8 ReleaseDhcpInline(mpsNetState* n) {
             OSYieldThread();
             state = fn_800A0998();
             switch (state) {
+            case 1:
+            case 2:
+                return 0;
+            case 4:
+            case 5:
+                return 0;
             case -1:
                 printf("DHCP_release_nb timeout\n\n");
                 return 0;
             case -2:
                 printf("DHCP_release_nb failed\n\n");
-                return 0;
-            case 1:
-            case 2:
-            case 4:
-            case 5:
                 return 0;
             case 0:
             case 3:
