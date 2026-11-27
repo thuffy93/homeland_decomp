@@ -279,12 +279,13 @@ void fn_800A2410(EtherIf* e) {
     s32 n;
     s32 i;
 
-    t = e->mTypes;
+    t = (u16*)e; /* walks from the struct base: stores at t[0x26] = mTypes */
     n = 0;
     for (i = 0; i < 5; i++) {
         if (e->mProtos[i].mKind != 0) {
             n++;
-            *t++ = e->mProtos[i].mType;
+            t[0x26] = e->mProtos[i].mType;
+            t++;
         }
     }
     for (i = n; i < 5; i++) {
@@ -378,6 +379,7 @@ s32 fn_800A277C(void) {
 
 /* Sends a frame of len bytes (copied into a new frame buffer). */
 s32 fn_800A2784(void* data, int len) {
+    s32 unused0; /* frame filler */
     u16 n;
     u8* frame;
     EtherDesc* d;
@@ -406,7 +408,7 @@ u16 fn_800A2830(u8** frame, s16* len) {
 
     if (OSReceiveMessage(&lbl_804A5A30, &d, 0) == 1) {
         *frame = d->mFrame;
-        *len = d->mLen;
+        *(u16*)len = d->mLen;
         return d->mLen;
     }
     return 0;
@@ -420,6 +422,7 @@ s32 fn_800A28B0(void) {
     EtherProto* p;
     s32 i;
     EtherDesc* d;
+    s32 unused; /* the original's frame has a slot below d */
 
     q = &gEthQ;
     p = q->mEth.mProtos;
@@ -470,6 +473,8 @@ s32 fn_800A29C0(u8* out) {
 
 /* The interface operations (for unk_80084800's IfOps). */
 s32 fn_800A2A6C(s16 unit, u8* frame, s16 len) {
+    s32 unused0; /* frame filler */
+    s32 unused1; /* frame filler */
     s16 n;
     EtherDesc* d;
 
@@ -508,6 +513,7 @@ s32 fn_800A2AF8(s16 unit, u8* out) {
 
 /* Leaves a multicast address. */
 s32 fn_800A2B58(s16 unit, u8* addr) {
+    s32 unused0; /* frame filler */
     EtherMulti* m;
     s32 i;
 
@@ -527,6 +533,7 @@ s32 fn_800A2B58(s16 unit, u8* addr) {
 
 /* Joins a multicast address. */
 s32 fn_800A2BFC(s16 unit, u8* addr) {
+    s32 unused0; /* frame filler */
     EtherMulti* m;
     s32 i;
     EtherMulti* free;
@@ -899,6 +906,7 @@ s16 fn_800A33F4(PppoeSession* s) {
 
 /* The end-of-list tag. */
 s16 fn_800A3574(u8** p) {
+    s32 unused0; /* frame filler */
     u16 t;
     u16 n;
 
@@ -1022,6 +1030,7 @@ s16 fn_800A3904(u8* frame, u16 len) {
     u8* tags;
     s16 result;
     PppoeSession* s;
+    s32 unused0; /* frame filler */
 
     pp = frame + 0xE;
     tags = pp + 6;
@@ -1111,6 +1120,7 @@ s16 fn_800A3904(u8* frame, u16 len) {
 s16 fn_800A3B84(PppoeSession* s, u8* tags, u16 len) {
     u16 type;
     u16 size;
+    s32 unused0; /* frame filler */
 
     while (len != 0) {
         fn_80074960(&type, tags, 2);

@@ -405,3 +405,49 @@ Patterns:
 - **Lists walked with a trailing pointer:** the original indexes `(u8 *)list + i * 12` and reads at +0xC, i.e. `((IoVec *)((u8 *)list + i * 12))[1]` (fn_8008C21C 87.6 → 89.1%).
 - **Stack object order:** swapping two struct locals' declarations swapped their slots (fn_8008C21C).
 - **A duplicated lookup loop:** in fn_8008398C a `static inline` helper scored best (74.5%) even though its locals shift the stack by 4. The inline goto form gets the size exact and the stack right but scores 73.5%. The rest is register assignment.
+
+## Polish pass 8: near-misses to 100%
+
+Aim: exact matches (progress counts only 100% functions). Worked from the
+90–99.99% list, highest first. Patterns that closed functions:
+
+- **`0xFF` byte constants:** a store of 0xFF through an `s8*` compiles to
+  `li rX, -1`; the original's `li rX, 0xff` needs the store through `u8*`.
+- **Frame size and slot position:** GC/1.2.5 gives each named local a slot,
+  so an unused `s32 unused;` declared *before* an address-taken local moves
+  that local up by 4 and grows the frame by 8; declared after, it fills the
+  frame below. `tools/avetcp/framefit.py <unit> <fn>...` tries one or two
+  fillers at the top or bottom of the declarations (and dropping unused
+  locals), keeping the best. A buffer passed to a status call can be bigger
+  than one word (`s32 sp8[7]` gave a 0x28 frame).
+- **A table's address kept in a saved register:** where the original loads
+  `lis/addi r31, lbl@...` before a call and reuses r31 after, the source read
+  the global through a local: `u8 *st = lbl_X;` declared first.
+  `tools/avetcp/localbase.py <unit> <fn>...` tries this per global.
+- **Two-statement pointer arithmetic:** `u = &table[n];` as
+  `u = table; u += n;`, `p = mem + k;` as `p = mem; p += k;`, and
+  `a + b + c` as `t = a + b; t += c;` reproduce the original's register use
+  (the destination loaded first, then accumulated).
+  `tools/avetcp/splitassign.py <unit> <fn>...` tries these one assignment at
+  a time.
+- **Lost or invented arguments (m2c):** "unused" parameters are often passed
+  straight through (memcmp's two pointers in fn_80090004; a callback called
+  with the caller's argument, not the object it was loaded from); a call
+  written `f(x, x)` is usually `f(x)` (fn_80077B3C); the IP queue send takes
+  three arguments. Check the call's r3–r8 against the asm.
+- **Store widths:** `*(u16 *)p = 0`, `*(u32 *)p = OSGetTick()` where m2c wrote
+  a byte store.
+- **Return types:** a function whose original doesn't truncate its result
+  returns the callee's type (fn_80088AB4 is u16 like the checksums it
+  returns).
+- **Walking from a struct's base:** a pointer that starts at the struct and
+  stores at a fixed offset (`t = (u16*)e; t[0x26] = ...; t++`) where the
+  original's stores are `sth r0, 0x4c(r6)`.
+
+Resisted (register allocation the levers above don't move): constant
+registers in fn_800A0FD4/DHCP_request_nb/fn_800A254C, the r3 vs r4 temp in
+fn_80088C80/fn_800A1F7C, the ent/dev and spill choices noted in earlier
+passes, fn_8007E6FC's struct slot (it sits 4 bytes higher than the
+original's; reordering and widening didn't move it), fn_80085090/8008510C's
+separate sign-extended index (a separate index variable and an s32 parameter
+both failed).

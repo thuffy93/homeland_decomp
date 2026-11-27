@@ -226,7 +226,8 @@ s32 fn_8009C8BC(s16 n) {
     if (n < 0 || n >= gUdp.mCount) {
         return -4;
     }
-    u = &gUdp.mUcbs[n];
+    u = gUdp.mUcbs;
+    u += n;
     if (u->mUsed == 0) {
         return -4;
     }
@@ -242,7 +243,8 @@ s32 fn_8009C944(s16 n, AveAddr* addr, s16 port, s32 event, RecvCallback cb) {
     if (n < 0 || n >= gUdp.mCount) {
         return -4;
     }
-    u = &gUdp.mUcbs[n];
+    u = gUdp.mUcbs;
+    u += n;
     if (u->mUsed == 0) {
         return -4;
     }
@@ -275,7 +277,8 @@ s32 fn_8009CA28(s16 n, AveAddr* addr, u16 port) {
     if (addr != 0 && fn_80088C80(addr) < 0) {
         return -4;
     }
-    u = &gUdp.mUcbs[n];
+    u = gUdp.mUcbs;
+    u += n;
     if (u->mUsed == 0) {
         return -4;
     }

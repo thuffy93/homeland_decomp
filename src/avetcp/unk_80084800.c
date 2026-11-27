@@ -98,6 +98,7 @@ void fn_800818FC(BufCursor* c, u32 addr);
 
 /* Copies a piece list into a flat buffer; returns the length. */
 s16 fn_800848F0(u32 dst, u8* list) {
+    s32 unused0; /* frame filler */
     BufCursor c;
     s16 total = 0;
     s16 i = *(s32*)(list + 4);

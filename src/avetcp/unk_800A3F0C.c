@@ -120,6 +120,7 @@ s16 fn_800A3904(u8* frame, u16 len);          /* a discovery frame */
 /* Receives: expires timed-out sessions, then takes a frame and returns
  * the number of the session its payload (copied to buf) is for. */
 s16 fn_800A4114(u8* buf, u16 size, u16* outLen) {
+    s32 unused0; /* frame filler */
     PppoeSession* sessions = sSessions;
     u16 type;
     u8* frame;

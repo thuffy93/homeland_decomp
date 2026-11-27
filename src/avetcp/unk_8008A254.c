@@ -198,7 +198,8 @@ s32 fn_8008A538(s16 idx, s32 out, s16 room, s32 arg) {
     if (idx < 0 || idx >= st->mIfCount) {
         return -0x109;
     }
-    ifp = &st->mIfs[idx];
+    ifp = st->mIfs;
+    ifp += idx;
     if (ifp->mState != 1) {
         return -2;
     }
@@ -237,6 +238,8 @@ s32 fn_8008A538(s16 idx, s32 out, s16 room, s32 arg) {
 
 /* Removes interface idx's addresses and its routes. */
 s32 fn_8008A6CC(s16 idx) {
+    s32 unused0; /* frame filler */
+    s32 unused1; /* frame filler */
     In4State *st = (In4State *)lbl_804A22A0;
     In4If *ifp;
     In4Addr *a;

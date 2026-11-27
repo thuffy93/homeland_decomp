@@ -154,17 +154,20 @@ void fn_8009F480(void) {
 /* Takes the options of an ACK: the address, mask, broadcast address, the
  * lease, the domain name, the name servers and the router. */
 s32 fn_8009F628(u8* msg) {
+    u8 *gb = (u8 *)lbl_804D8C7C;
     u8* opts;
     u8* v;
     s32 mask;
     u8 n;
+    s32 unused0; /* frame filler */
+    s32 unused1; /* frame filler */
 
     opts = msg + 0xEC;
     fn_800A15C0(0xF, 4, msg + 0x10);
-    lbl_804D8C7C = 0;
+    gb = 0;
     if (fn_800A0B08(opts, 1, &v) == 4) {
         fn_800A15C0(1, 4, v);
-        lbl_804D8C7C++;
+        gb++;
     } else {
         if (!(lbl_804D8C1C & 0x80000000)) {
             mask = 0xFF000000;
@@ -180,7 +183,7 @@ s32 fn_8009F628(u8* msg) {
     }
     if (fn_800A0B08(opts, 0x1C, &v) == 4) {
         fn_800A15C0(2, 4, v);
-        lbl_804D8C7C++;
+        gb++;
     } else {
         fn_800A15C0(2, 0, 0);
         lbl_804D8C24 = (lbl_804D8C1C & lbl_804D8C20) | ~lbl_804D8C20;
@@ -285,6 +288,7 @@ s32 fn_8009FA64(u8* m) {
     u16 n;
     u8* p;
     u8* q;
+    s32 unused0; /* frame filler */
 
     g = lbl_804A2538;
     fn_80074940(m, 0, 0x5DC);
@@ -371,6 +375,7 @@ s32 fn_8009FCF0(u8* m) {
     u16 n;
     u8* p;
     u8* q;
+    s32 unused0; /* frame filler */
 
     g = lbl_804A2538;
     fn_80074940(m, 0, 0x5DC);
@@ -1024,6 +1029,7 @@ s32 DHCP_init(s16 n) {
 /* Opens the client's socket for renew, rebind and inform. */
 s32 fn_800A1318(void) {
     AveAddr any;
+    s32 unused0; /* frame filler */
 
     if (lbl_804D6AEC == 4 || lbl_804D6AEC == 5 || lbl_804D6AEC == 6) {
         if (lbl_804D8C0C > -1) {
@@ -1054,6 +1060,8 @@ s32 fn_800A13E0(s32 up) {
     DhcpIfAddr cfg2;
     s32 cur;
     s32 r;
+    s32 unused0; /* frame filler */
+    s32 unused1; /* frame filler */
 
     if (if_up(lbl_804D6AE8, buf, 0x1C, mac) < 0) {
         cur = 0;

@@ -36,7 +36,7 @@ s32 fn_8008FCCC();
 s16 fn_8008FD20();
 s16 fn_8008FEA0();
 s16 fn_8008FEBC();
-s32 fn_80094C80();
+s32 fn_80094C80(void (*task)(void));
 s32 fn_80094D08();
 
 void fn_800909E8(void);
@@ -73,10 +73,12 @@ u8 *fn_800937E0(void);
 void fn_800938A8(u8 *arg0);
 
 void fn_800909E8(void) {
-    fn_80094C80(fn_80090BE4, lbl_804A2330);
-    fn_800733C0(lbl_804A2330);
-    FIELD(lbl_804A2330, s16 *, 2) = 0;
-    FIELD(lbl_804A2330, s16 *, 4) = 0;
+    u8 *st = lbl_804A2330;
+
+    fn_80094C80(fn_80090BE4);
+    fn_800733C0(st);
+    FIELD(st, s16 *, 2) = 0;
+    FIELD(st, s16 *, 4) = 0;
 }
 
 s32 fn_80090A34(void) {
@@ -189,6 +191,7 @@ static inline void NdDrop(u8 *e) {
 
 /* Sends a packet to an IPv6 neighbour, resolving its link address first. */
 s16 fn_80090C08(u8 *arg0, s32 arg1, s32 arg2, s16 arg3) {
+    s32 unused0; /* frame filler */
     u8 *g;
     u8 *e;
     s32 v;
@@ -501,6 +504,7 @@ s16 fn_80091404(u8 *arg0, u8 *arg1, s32 arg3) {
     u8 * temp_r27;
     u32 temp_r28_2;
     u8 *temp_r3_2;
+    s32 unused0; /* frame filler */
 
     temp_r27 = arg0 + 0x18;
     sp28 = 0x38;
@@ -645,7 +649,7 @@ s16 fn_800917D0(u8 *p, s32 len, u8 **opt, s16 *optlen) {
         if (len < 0) {
             return -0x10E;
         }
-        if (o[0] != 2) {
+        if ((s32)o[0] != 2) {
             fn_800817EC((BufCursor *)(p + 4), n);
         } else {
             *opt = o + 2;
@@ -949,6 +953,7 @@ s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg3) {
     u8 * temp_r3;
     u8 * temp_r30;
     u32 temp_r31_2;
+    s32 unused0; /* frame filler */
 
     temp_r30 = arg0 + 0x18;
     temp_r31 = FIELD(arg0, s16 *, 0x18);
@@ -1185,6 +1190,7 @@ s16 fn_8009269C(u8 *arg0, s32 arg1, s32 arg3) {
     u8 * temp_r3;
     u8 * temp_r30;
     u32 temp_r31_2;
+    s32 unused0; /* frame filler */
 
     temp_r30 = arg0 + 0x18;
     temp_r31 = FIELD(arg0, s16 *, 0x18);
@@ -1290,7 +1296,7 @@ block_7:
     FIELD(arg3, s16 *, 0x24) = 0;
     FIELD(arg3, s32 *, 0x20) = 0;
     FIELD(arg3, u8 *, 0x27) = 0x3AU;
-    FIELD(arg3, s8 *, 0x26) = 0xFF;
+    FIELD(arg3, u8 *, 0x26) = 0xFF;
     FIELD(arg0, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) + 0x18);
     FIELD((arg0 + (FIELD(arg0, u32 *, 4) * 0xC)), s16 *, 0xC) = 0x18;
     fn_800818FC(arg0 + ((FIELD(arg0, u32 *, 4) * 0xC) + 0x10), &sp34, 0x18);
@@ -1389,6 +1395,7 @@ s32 fn_80092C18(u8 *arg0) {
     u8 *temp_r3;
     u8 *temp_r3_2;
     u8 *temp_r3_4;
+    s32 unused0; /* frame filler */
 
     temp_r3 = fn_80081C44();
     if (temp_r3 == NULL) {
@@ -1437,6 +1444,7 @@ s32 fn_80092D5C(u8 *arg0) {
     u8 *temp_r3;
     u8 *temp_r3_2;
     u8 *temp_r3_4;
+    s32 unused0; /* frame filler */
 
     temp_r3 = fn_80081C44();
     if (temp_r3 == NULL) {
@@ -1516,7 +1524,7 @@ block_9:
     FIELD(arg2, s16 *, 0x24) = 0;
     FIELD(arg2, s32 *, 0x20) = 0;
     FIELD(arg2, u8 *, 0x27) = 0x3AU;
-    FIELD(arg2, s8 *, 0x26) = 0xFF;
+    FIELD(arg2, u8 *, 0x26) = 0xFF;
     FIELD(arg0, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) + 0x18);
     FIELD((arg0 + (FIELD(arg0, s32 *, 4) * 0xC)), s16 *, 0xC) = 0x18;
     fn_800818FC(arg0 + ((FIELD(arg0, s32 *, 4) * 0xC) + 0x10), &sp40, 0x18);
@@ -1559,7 +1567,7 @@ s32 fn_80093054(u8 *arg0, u8 *arg1, s32 arg2) {
     FIELD(arg1, s16 *, 0x24) = 0;
     FIELD(arg1, s32 *, 0x20) = 0;
     FIELD(arg1, u8 *, 0x27) = 0x3AU;
-    FIELD(arg1, s8 *, 0x26) = 0xFF;
+    FIELD(arg1, u8 *, 0x26) = 0xFF;
     FIELD(arg0, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) + 8);
     FIELD((arg0 + (FIELD(arg0, s32 *, 4) * 0xC)), s16 *, 0xC) = 8;
     fn_800818FC(arg0 + ((FIELD(arg0, s32 *, 4) * 0xC) + 0x10), &sp38, 8);

@@ -375,7 +375,7 @@ void fn_80073DF8(u8 *arg0) {
 }
 
 void fn_80073E4C(u8 *arg0) {
-    *arg0 = OSGetTick();
+    *(u32 *)arg0 = OSGetTick();
 }
 
 void fn_80073E7C(u32 arg0, s32 arg1, s32 arg2) {
@@ -482,7 +482,7 @@ void fn_80074084(u32 arg0) {
         }
     }
     if (var_r5 < 2) {
-        *(lbl_8049FF50 + (var_r5 * 0x3A8)) = 0;
+        *(u32 *)(lbl_8049FF50 + (var_r5 * 0x3A8)) = 0;
     }
 }
 
@@ -614,7 +614,7 @@ s32 fn_80074290(u8 *arg0) {
 }
 
 void fn_8007439C(u8 *arg0) {
-    *arg0 = OSGetCurrentThread();
+    *(s32 *)arg0 = OSGetCurrentThread();
 }
 
 void fn_800743CC(s32 arg0) {
@@ -892,6 +892,7 @@ typedef struct Ip6cpFsmDef {
 } Ip6cpFsmDef;
 
 void fn_80074A08(u8 *arg0) {
+    u8 *gb = (u8 *)lbl_80175F68;
     Ip6cpFsmDef *d = (Ip6cpFsmDef *)lbl_804A06A0;
     u8 *fsm = arg0 + 0xD4;
 
@@ -917,10 +918,10 @@ void fn_80074A08(u8 *arg0) {
     FIELD(arg0, u8 **, 0xE0) = arg0;
     FIELD(fsm, void **, 0x2C) = d;
     FIELD(fsm, void **, 0x30) = &d->mLocal;
-    d->mLocal.mWant = *(Ip6cpTmpl *)lbl_80175F68;
+    d->mLocal.mWant = *(Ip6cpTmpl *)gb;
     d->mLocal.mCount = lbl_804D6AE0;
-    d->mPeer.mWant = *(Ip6cpTmpl *)lbl_80175F68;
-    d->mPeer.mAllow = *(Ip6cpTmpl *)lbl_80175F68;
+    d->mPeer.mWant = *(Ip6cpTmpl *)gb;
+    d->mPeer.mAllow = *(Ip6cpTmpl *)gb;
     d->mPeer.mCount = lbl_804D6AE0;
     fn_800781F4(fsm);
 }
@@ -962,6 +963,8 @@ void fn_80074C94(u8 *arg0) {
 }
 
 void fn_80074CA4(u8 *arg0) {
+    s32 unused0; /* frame filler */
+    s32 unused1; /* frame filler */
     fn_8007FC38(arg0 + 0x10);
     *arg0 = 5;
 }

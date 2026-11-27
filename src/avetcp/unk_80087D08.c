@@ -11,7 +11,7 @@ s32 fn_800818FC();
 s32 fn_80081BF8();
 void * fn_80081C44();
 s32 fn_80089A10();
-s32 fn_80089EC8();
+u16 fn_80089EC8();
 u16 fn_80089F7C();
 s16 fn_8008A42C();
 s32 fn_8008A47C();
@@ -49,7 +49,7 @@ s16 fn_800882E4(u8 *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4);
 s16 fn_800886D4(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3);
 s16 fn_800888DC(u8 arg0, s8 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5);
 s32 fn_80088A30(u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4, s32 arg5);
-s32 fn_80088AB4(u8 *arg0, u8 *arg1);
+u16 fn_80088AB4(u8 *arg0, u8 *arg1);
 s32 fn_80088B20(u8 *arg0, u8 *arg1);
 s32 fn_80088C18(u8 *arg0, u8 *arg1);
 s32 fn_80088C80(u8 *arg0);
@@ -509,7 +509,7 @@ s32 fn_80088A30(u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4, s32 arg5) {
     }
 }
 
-s32 fn_80088AB4(u8 *arg0, u8 *arg1) {
+u16 fn_80088AB4(u8 *arg0, u8 *arg1) {
     s32 temp_r0;
 
     temp_r0 = FIELD(arg0, s32 *, 0);

@@ -130,7 +130,7 @@ s32 ppp_term(void);
 s16 ppp_init(void);
 u8 *fn_80075B6C(void);
 u8 *fn_80075BB4(u32 arg0);
-void fn_80075C40(void);
+void fn_80075C40(u8 *stat);
 s32 ppp_stop(u8 *arg0);
 s32 ppp_start(u8 *arg0);
 s32 ppp_stat(u8 *arg0);
@@ -259,6 +259,7 @@ loop_4:
 }
 
 u8 *fn_80075B6C(void) {
+    s32 unused0; /* frame filler */
     fn_800741A8(lbl_804A1FE8[0]);
     fn_80074188(lbl_804A1FE8[0]);
     return lbl_804A0748 + 0x1C;
@@ -275,8 +276,8 @@ u8 *fn_80075BB4(u32 arg0) {
     return lbl_804A0748 + 0x1C;
 }
 
-void fn_80075C40(void) {
-    ppp_stat(0 /* arity */);
+void fn_80075C40(u8 *stat) {
+    ppp_stat(stat);
 }
 
 s32 ppp_stop(u8 *arg0) {
@@ -1365,10 +1366,12 @@ s32 fn_80077B3C(u8 *arg0) {
 }
 
 void fn_80077B70(void) {
-    fn_8008499C(FIELD(lbl_804A0AF8, s16 *, 0));
-    FIELD(lbl_804A0AF8, s16 *, 0) = -1;
-    FIELD(lbl_804A0AF8, s16 *, 0x16) = 0;
-    fn_80072270(lbl_804A0AF8);
+    u8 *st = lbl_804A0AF8;
+
+    fn_8008499C(FIELD(st, s16 *, 0));
+    FIELD(st, s16 *, 0) = -1;
+    FIELD(st, s16 *, 0x16) = 0;
+    fn_80072270(st);
 }
 
 s16 fn_80077BBC(void) {
@@ -1425,6 +1428,7 @@ loop_6:
 }
 
 s32 fn_80077CFC(s16 arg0, s32 arg3) {
+    s32 unused0; /* frame filler */
     s16 temp_r3;
     u8 *temp_r31;
 
@@ -1448,6 +1452,7 @@ s32 fn_80077CFC(s16 arg0, s32 arg3) {
 }
 
 s32 fn_80077DF0(s16 arg0, s32 arg2) {
+    s32 unused0; /* frame filler */
     s16 temp_r3;
     u8 *temp_r31;
 
@@ -2285,7 +2290,7 @@ void fn_80079160(u8 *arg0) {
     FIELD(arg0, u8 *, 3) = (u8) FIELD(arg0, u8 *, 4);
     FIELD(arg0, u8 *, 6) = (u8) FIELD(arg0, u8 *, 7);
     temp_r4 = FIELD(arg0, u8 **, 0x2C);
-    FIELD(temp_r4, s32 (**)(void *), 0x14)(temp_r4);
+    FIELD(temp_r4, s32 (**)(void *), 0x14)(arg0);
 }
 
 s32 fn_800791B8(u8 *arg0) {
@@ -2388,7 +2393,6 @@ s32 fn_800793B0(u8 *arg0, s32 arg1) {
 }
 
 s32 fn_8007941C(u8 *arg0, s32 arg1) {
-    s32 sp12;
     u8 sp10[0x4];
 
     if (arg0 == NULL) {
@@ -2399,7 +2403,7 @@ s32 fn_8007941C(u8 *arg0, s32 arg1) {
     }
     FIELD(arg0, u8 *, 0) = (*(u8 *)sp10);
     FIELD(arg0, u8 *, 1) = (*(u8 *)(sp10 + 0x1));
-    FIELD(arg0, s16 *, 2) = fn_8007D590(&sp12);
+    FIELD(arg0, s16 *, 2) = fn_8007D590(sp10 + 2);
     return 0;
 }
 

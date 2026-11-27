@@ -471,7 +471,7 @@ s32 fn_80080C5C(s32 arg0, s16 arg1) {
         }
         temp_r3_3 = fn_8007C640(4);
         temp_r3_4 = *temp_r3_3;
-        FIELD(temp_r3_4, s8 *, 0) = 0xFF;
+        FIELD(temp_r3_4, u8 *, 0) = 0xFF;
         FIELD(temp_r3_4, s8 *, 1) = 3;
         fn_8007D5DC(temp_r3_4 + 2, 0x57);
         if (temp_r3_3 == NULL) {
@@ -491,7 +491,7 @@ s32 fn_80080C5C(s32 arg0, s16 arg1) {
         }
         temp_r3_2 = fn_8007C640(4);
         temp_r3_5 = *temp_r3_2;
-        FIELD(temp_r3_5, s8 *, 0) = 0xFF;
+        FIELD(temp_r3_5, u8 *, 0) = 0xFF;
         FIELD(temp_r3_5, s8 *, 1) = 3;
         fn_8007D5DC(temp_r3_5 + 2, 0x57);
         if (temp_r3_2 == NULL) {
@@ -544,7 +544,7 @@ block_39:
         }
         temp_r3 = fn_8007C640(sp40, 4);
         temp_r3_8 = *temp_r3;
-        FIELD(temp_r3_8, s8 *, 0) = 0xFF;
+        FIELD(temp_r3_8, u8 *, 0) = 0xFF;
         FIELD(temp_r3_8, s8 *, 1) = 3;
         fn_8007D5DC(temp_r3_8 + 2, var_r6);
         if (temp_r3 == NULL) {
@@ -565,7 +565,7 @@ s32 fn_80080F58(s32 arg2, s32 arg3) {
     }
     temp_r3 = fn_8007C640(arg3, 4);
     temp_r3_2 = *temp_r3;
-    FIELD(temp_r3_2, s8 *, 0) = 0xFF;
+    FIELD(temp_r3_2, u8 *, 0) = 0xFF;
     FIELD(temp_r3_2, s8 *, 1) = 3;
     fn_8007D5DC(temp_r3_2 + 2, arg2);
     if (temp_r3 == NULL) {

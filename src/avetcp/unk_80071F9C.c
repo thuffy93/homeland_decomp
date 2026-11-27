@@ -165,6 +165,7 @@ void fn_800720D0(void) {
 }
 
 void fn_800720D4(BufConfig* c) {
+    u8 *gb = (u8 *)lbl_800F5338;
     c->m0 = lbl_80488848 + 0x107C;
     c->m4 = 6;
     c->m8 = lbl_80488848 + 0xE7C;
@@ -202,12 +203,12 @@ void fn_800720D4(BufConfig* c) {
     c->m4C->mNames[5] = lbl_804D9EE0;
     c->m4C->mNames[6] = lbl_804D9EE8;
     c->m4C->mNames[7] = lbl_804D9EF0;
-    c->m4C->m2C = lbl_800F5338;
-    c->m4C->m30 = lbl_800F5338 + 0xC;
+    c->m4C->m2C = gb;
+    c->m4C->m30 = gb + 0xC;
     c->m4C->m34 = lbl_804D9EF8;
     c->m4C->m38 = 0xD;
-    c->m4C->m3C = lbl_800F5338 + 0x18;
-    c->m4C->m40 = lbl_800F5338 + 0x9C;
+    c->m4C->m3C = gb + 0x18;
+    c->m4C->m40 = gb + 0x9C;
     c->m4C->m44 = 0;
 }
 

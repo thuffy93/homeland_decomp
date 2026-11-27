@@ -778,6 +778,7 @@ typedef struct LcpFsmDef {
 } LcpFsmDef;
 
 void fn_8007B0A8(u8 *arg0) {
+    u8 *gb = (u8 *)lbl_800F5450;
     LcpFsmDef *d = (LcpFsmDef *)lbl_804A0BE8;
     u8 *fsm = arg0 + 4;
 
@@ -803,10 +804,10 @@ void fn_8007B0A8(u8 *arg0) {
     FIELD(arg0, u8 **, 0x10) = arg0;
     FIELD(fsm, void **, 0x2C) = d;
     FIELD(fsm, void **, 0x30) = &d->mLocal;
-    d->mLocal.mWant = *(LcpTmpl *)lbl_800F5450;
+    d->mLocal.mWant = *(LcpTmpl *)gb;
     d->mLocal.mCount = 0x1AE;
-    d->mPeer.mWant = *(LcpTmpl *)lbl_800F5450;
-    d->mPeer.mAllow = *(LcpTmpl *)lbl_800F5450;
+    d->mPeer.mWant = *(LcpTmpl *)gb;
+    d->mPeer.mAllow = *(LcpTmpl *)gb;
     d->mPeer.mCount = 0x1AE;
     fn_800781F4(fsm);
 }

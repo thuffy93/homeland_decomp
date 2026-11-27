@@ -595,9 +595,9 @@ config.libs += [
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "avetcp/unk_80071F20.c"),
-            Object(NonMatching, "avetcp/unk_80071F9C.c"),
+            Object(Matching, "avetcp/unk_80071F9C.c"),
             Object(NonMatching, "avetcp/unk_80072404.c"),
-            Object(NonMatching, "avetcp/unk_80072EFC.c"),
+            Object(Matching, "avetcp/unk_80072EFC.c"),
             Object(NonMatching, "avetcp/unk_800736C0.c"),
             Object(NonMatching, "avetcp/unk_80074D74.c"),
             Object(NonMatching, "avetcp/ppp.c"),

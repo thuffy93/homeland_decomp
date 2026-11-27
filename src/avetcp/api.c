@@ -918,6 +918,7 @@ s32 tcp_connect(s32 h, AveAddr* addr, s32 a, AveAddr* opts) {
     s32 r;
     void* o;
     void* tm;
+    s32 unused0; /* frame filler */
 
     if (h & 0xC00) {
         return -4;

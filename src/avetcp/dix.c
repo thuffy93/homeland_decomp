@@ -288,7 +288,8 @@ s32 fn_80083C08(s16 arg0, s16 arg1, u8 *arg2, s32 arg3) {
     if (arg0 < 0 || arg0 >= *(s16 *)(st + 4)) {
         return -0x111;
     }
-    ent = *(u8 **)(st + 0x10) + arg0 * 0x10;
+    ent = *(u8 **)(st + 0x10);
+    ent += arg0 * 0x10;
     if (*(s16 *)ent == 0) {
         return -2;
     }
@@ -720,7 +721,7 @@ loop_5:
         FIELD(arg1, s8 *, 0) = (s8) ((*(u8 *)sp10) | 2);
         FIELD(arg1, u8 *, 1) = (*(u8 *)(sp10 + 0x1));
         FIELD(arg1, u8 *, 2) = (*(u8 *)(sp10 + 0x2));
-        FIELD(arg1, s8 *, 3) = 0xFF;
+        FIELD(arg1, u8 *, 3) = 0xFF;
         FIELD(arg1, s8 *, 4) = 0xFE;
         FIELD(arg1, u8 *, 5) = (*(u8 *)(sp10 + 0x3));
         FIELD(arg1, u8 *, 6) = (*(u8 *)(sp10 + 0x4));

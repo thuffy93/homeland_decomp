@@ -1077,27 +1077,28 @@ void fn_80094E5C(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     m.mType = arg4;
     m.m6 = arg1;
     m.m8 = arg0;
-    fn_80073F28(FIELD(lbl_804A2378, s32 *, 4), &m, 0xC, lbl_804A2378);
+    fn_80073F28(FIELD(lbl_804A2378, s32 *, 4), &m, 0xC);
 }
 
 void fn_80094EA4(void) {
+    u8 *gb = (u8 *)lbl_804A2378;
     IpMsg m;
     IpMsgSlot* slot;
     s16 i;
 
     for (;;) {
-        fn_80073E7C(FIELD(lbl_804A2378, s32 *, 4), &m, 0xC);
-        fn_800741A8(FIELD(lbl_804A2378, s32 *, 0));
-        slot = (IpMsgSlot*)(lbl_804A2378 + 0x14);
+        fn_80073E7C(FIELD(gb, s32 *, 4), &m, 0xC);
+        fn_800741A8(FIELD(gb, s32 *, 0));
+        slot = (IpMsgSlot*)(gb + 0x14);
         for (i = 0; i < 3; i++, slot++) {
             if (slot->mUsed != 0 && slot->mType == (u16)m.mType) {
-                if (((IpMsgSlot*)(lbl_804A2378 + 0x14))[i].mFunc != 0) {
-                    ((IpMsgSlot*)(lbl_804A2378 + 0x14))[i].mFunc(m.m8, m.m6, m.m0, m.m2);
+                if (((IpMsgSlot*)(gb + 0x14))[i].mFunc != 0) {
+                    ((IpMsgSlot*)(gb + 0x14))[i].mFunc(m.m8, m.m6, m.m0, m.m2);
                 }
                 break;
             }
         }
-        fn_80074188(FIELD(lbl_804A2378, s32 *, 0));
+        fn_80074188(FIELD(gb, s32 *, 0));
         fn_80084C44(m.m0, m.m2, m.m8);
         fn_80074508();
     }
@@ -1886,6 +1887,7 @@ send:
 
 
 s16 fn_80096358(u8 *arg0, u8 *arg1, u16 arg2, u16 arg3, s32 arg4, s32 arg5, s8 arg6) {
+    s32 unused0; /* frame filler */
     s16 sp56;
     s16 sp54;
     s16 sp52;
@@ -1999,6 +2001,7 @@ s16 fn_800966A8(u8 *arg0) {
 }
 
 u8 *fn_800966F8(u8 *arg0, u16 *arg1, u8 *arg2, u8 *arg3) {
+    s32 unused0; /* frame filler */
     s16 temp_r3;
     s16 temp_r3_2;
     u16 temp_r0;
@@ -4162,6 +4165,7 @@ s32 fn_8009A308(u8 *arg0) {
 }
 
 s32 fn_8009A358(u8 *arg0) {
+    s32 unused; /* frame filler */
     s32 spC;
 
     if ((u8) FIELD(arg0, u8 *, 0xCC) == 0) {
@@ -4183,6 +4187,7 @@ block_4:
 }
 
 s32 fn_8009A3E8(u8 *arg0) {
+    s32 unused; /* frame filler */
     s32 spC;
 
     if ((u8) FIELD(arg0, u8 *, 0x14) == 0) {

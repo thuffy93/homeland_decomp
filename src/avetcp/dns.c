@@ -622,6 +622,7 @@ void fn_8008603C(void) {
     s16 typeA;
     UserPiece p;
     s16 typeAAAA;
+    s32 unused0; /* frame filler */
 
     i = 0;
     q = gDns.mQueries;
@@ -927,6 +928,8 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len);
 /* Parses an answer to query q: checks the ID and the response code, skips
  * the questions and takes each answer record. */
 s16 fn_8008695C(DnsQuery* q) {
+    s32 unused0; /* frame filler */
+    s32 unused1; /* frame filler */
     DnsBuf* b;
     u8* m;
     u8* p;
@@ -1123,13 +1126,15 @@ s16 fn_80086DE0(DnsQuery* q, u8* p, s16 len, s8* out) {
             out += c + 1;
         }
         p += c + 1;
-        n = n + c + 1;
+        n = n + c;
+        n += 1;
     }
     return n;
 }
 
 /* The rest of a compressed name, following its pointers. */
 void fn_80086EBC(DnsQuery* q, s16 n, u8* p, s8* out) {
+    s32 unused0; /* frame filler */
     u8* np;
     u8 c;
     s32 k;
@@ -1204,6 +1209,8 @@ void fn_80086F88(DnsQuery* q, s16 err, s32 irq) {
 
 /* Frees query q (closing its socket). */
 s32 fn_80087080(DnsQuery* q) {
+    s32 unused0; /* frame filler */
+    s32 unused1; /* frame filler */
     DnsBuf* b;
     s32 r;
 

@@ -455,7 +455,8 @@ s16 fn_80089944(IoList *list, s16 arg1, u32 arg2, u32 arg3, u8 arg4, u8 arg5, u8
     if (arg1 >= ip->mRawCount || arg1 < 0) {
         return -4;
     }
-    e = &ip->mRaw[arg1];
+    e = ip->mRaw;
+    e += arg1;
     if (e->mUsed == 0) {
         return -4;
     }

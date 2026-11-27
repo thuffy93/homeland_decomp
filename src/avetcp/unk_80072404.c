@@ -163,6 +163,7 @@ s32 *fn_80072544(void) {
 }
 
 s32 fn_8007261C(s32 arg0, s32 arg1) {
+    s32 unused0; /* frame filler */
     s32 temp_r0;
     s32 temp_r29;
     s32 temp_r30;
@@ -363,7 +364,7 @@ void fn_80072A7C(void) {
 }
 
 s32 fn_80072A80(void) {
-    s32 sp8;
+    s32 sp8[7]; /* the link status block fn_800A8200 fills */
 
     if ((s16) lbl_804D8B14 != 0) {
         if ((s16) lbl_804D6AB0 < 0) {
@@ -375,14 +376,14 @@ s32 fn_80072A80(void) {
         }
         return 0;
     }
-    if (fn_800A8200(&sp8) == 3) {
+    if (fn_800A8200(sp8) == 3) {
         return 1;
     }
     return 0;
 }
 
 s32 fn_80072B0C(u8 *arg0) {
-    *arg0 = 0;
+    *(u16 *)arg0 = 0;
     return 0;
 }
 

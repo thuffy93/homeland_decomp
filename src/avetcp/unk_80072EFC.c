@@ -50,7 +50,7 @@ extern u8 lbl_80498FCC[];
 extern u8 lbl_8049B798[];
 
 u32 fn_80072ECC(AveConfig* c, u32 p, u32 end);
-u32 fn_800736C0(AveConfig* c, u32 end);
+u32 fn_800736C0(AveConfig* c, u32 p, u32 end); /* lays out its pools from p; returns the next free byte */
 u32 fn_800A1724(AveConfig* c, u32 p, u32 end);
 s32 fn_800730F4(AveConfig* c);
 s16 fn_800A16D8(AveConfig* c);
@@ -67,6 +67,7 @@ void fn_800A2A6C(void);
 
 /* Carves the caller's block (mem, size) into the stack's tables. */
 s32 fn_80072EFC(u32 mem, s32 size) {
+    s32 unused0; /* frame filler */
     AveConfig cfg;
     u32 end;
     s32 need;
@@ -81,15 +82,17 @@ s32 fn_80072EFC(u32 mem, s32 size) {
         return -1;
     }
     lbl_804D8B1C = mem;
-    p = mem + cfg.mNumA * 0x44;
+    p = mem;
+    p += cfg.mNumA * 0x44;
     if (p > end) {
         return -1;
     }
     lbl_804D8B20 = p;
-    if (p + cfg.mNumTcb * 0x55C > end) {
+    p += cfg.mNumTcb * 0x55C;
+    if (p > end) {
         return -1;
     }
-    p = fn_800736C0(&cfg, end);
+    p = fn_800736C0(&cfg, p, end);
     if (p == 0) {
         return -1;
     }
@@ -152,7 +155,8 @@ s32 fn_800730F4(AveConfig* c) {
     p->mNumTcb = lbl_804D6ABC;
     sizeTcb = lbl_804D6ABC * 0x55C;
     p->m10 = lbl_804D6ACC;
-    total = sizeA + sizeTcb + lbl_804D6ACC;
+    total = sizeA + sizeTcb;
+    total += lbl_804D6ACC;
     p->m8 = lbl_804D6AC0;
     p->mC = lbl_804D6AC8;
     p->m14 = lbl_804D8B24;
@@ -168,26 +172,27 @@ void fn_800731BC(void) {
 }
 
 void fn_800731CC(u8* p) {
+    u8 *gb = (u8 *)lbl_8048E740;
     *(u16*)(p + 0x2) = 0;
     *(u32*)(p + 0x4) = (u32)lbl_804D8B2C;
     lbl_804D8B2C[0] = 2;
     lbl_804D8B2C[1] = 4;
     lbl_804D8B2C[2] = 8;
     *(u16*)(p + 0x8) = 2;
-    *(u32*)(p + 0xC) = (u32)(lbl_8048E740 + 0x4BA8);
+    *(u32*)(p + 0xC) = (u32)(gb + 0x4BA8);
     *(u16*)(p + 0x12) = 6;
     *(u16*)(p + 0x14) = 0x200;
-    *(u32*)(p + 0x18) = (u32)(lbl_8048E740 + 0x39A8);
+    *(u32*)(p + 0x18) = (u32)(gb + 0x39A8);
     *(u16*)(p + 0x1C) = 9;
-    *(u32*)(p + 0x20) = (u32)(lbl_8048E740 + 0x3960);
+    *(u32*)(p + 0x20) = (u32)(gb + 0x3960);
     *(u16*)(p + 0x24) = 0x20;
-    *(u32*)(p + 0x2C) = (u32)(lbl_8048E740 + 0x3460);
+    *(u32*)(p + 0x2C) = (u32)(gb + 0x3460);
     *(u16*)(p + 0x26) = 0x10;
-    *(u32*)(p + 0x30) = (u32)(lbl_8048E740 + 0x13A0);
+    *(u32*)(p + 0x30) = (u32)(gb + 0x13A0);
     *(u16*)(p + 0x28) = 0x10;
-    *(u32*)(p + 0x34) = (u32)(lbl_8048E740 + 0x1E0);
+    *(u32*)(p + 0x34) = (u32)(gb + 0x1E0);
     *(u16*)(p + 0x38) = 8;
-    *(u32*)(p + 0x3C) = (u32)lbl_8048E740;
+    *(u32*)(p + 0x3C) = (u32)gb;
     lbl_804D8B18 |= 8;
 }
 
@@ -226,6 +231,7 @@ void fn_80073344(void) {
 }
 
 void fn_80073348(u8* p) {
+    u8 *gb = (u8 *)lbl_8048E740;
     *(u16*)(p + 0x0) = 0x1a;
     *(u16*)(p + 0x2) = 0x3;
     *(u16*)(p + 0x4) = 0x9;
@@ -238,24 +244,25 @@ void fn_80073348(u8* p) {
     *(u16*)(p + 0xe) = 0x2;
     *(u16*)(p + 0x16) = 0x1e;
     *(u16*)(p + 0x12) = 0x500;
-    *(u32*)(p + 0x18) = (u32)(lbl_8048E740 + 0x4F10);
-    *(u32*)(p + 0x1c) = (u32)(lbl_8048E740 + 0x4E80);
-    *(u32*)(p + 0x20) = (u32)(lbl_8048E740 + 0x4CF4);
-    *(u32*)(p + 0x24) = (u32)(lbl_8048E740 + 0x4C2C);
+    *(u32*)(p + 0x18) = (u32)(gb + 0x4F10);
+    *(u32*)(p + 0x1c) = (u32)(gb + 0x4E80);
+    *(u32*)(p + 0x20) = (u32)(gb + 0x4CF4);
+    *(u32*)(p + 0x24) = (u32)(gb + 0x4C2C);
 }
 
 void fn_800733C0(void) {
 }
 
 void fn_800733C4(u8* p) {
+    u8 *gb = (u8 *)lbl_8048E740;
     *(u16*)(p + 0x0) = 0x2;
     *(u16*)(p + 0x2) = 0x8;
     *(u16*)(p + 0x4) = 0x8;
     *(u16*)(p + 0x14) = 0x5dc;
-    *(u32*)(p + 0x8) = (u32)(lbl_8048E740 + 0x626C);
-    *(u32*)(p + 0xc) = (u32)(lbl_8048E740 + 0x602C);
-    *(u32*)(p + 0x10) = (u32)(lbl_8048E740 + 0x5F0C);
-    *(u32*)(p + 0x18) = (u32)(lbl_8048E740 + 0x5354);
+    *(u32*)(p + 0x8) = (u32)(gb + 0x626C);
+    *(u32*)(p + 0xc) = (u32)(gb + 0x602C);
+    *(u32*)(p + 0x10) = (u32)(gb + 0x5F0C);
+    *(u32*)(p + 0x18) = (u32)(gb + 0x5354);
 }
 
 void fn_8007340C(void) {
