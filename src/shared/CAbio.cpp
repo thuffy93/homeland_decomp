@@ -9,7 +9,6 @@ struct TechniqueInfo {
     /* 0x00 */ u8 unk0[0x14];
 };
 extern const TechniqueInfo gTechniqueInfo[];
-#define gTechniqueNames gTechniqueMasks // (the server's name for the table)
 #else
 #include "game/StateCC.h"
 typedef CCreature AbioCreature;
@@ -18,6 +17,7 @@ typedef CCreature AbioCreature;
 #if defined(MODULE_ALONE) || defined(MODULE_SERVER)
 #define IsTechniqueFlagged IsPowerAttack // (alone's name, as STechniqueDirectAttack)
 #define HAS_TECHNIQUE_C14C
+#define gTechniqueNames gTechniqueMasks // (the host modules' name for the table)
 #endif
 
 extern "C" {
