@@ -1208,22 +1208,7 @@ public:
     virtual void V148(); // slot 0x148: an event ended (placeholder)
     virtual void V14C(); // slot 0x14C: an event ended (placeholder)
     virtual bool V150() { return false; } // slot 0x150 (inline; placeholder)
-    virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
-    // Slots 0x158-0x174 are the players' (SPlayer alone 0xB4CEC, 0xB9350,
-    // 0xB9568, 0xB95C8, 0xB962C, 0xB8CAC, 0xB9B70, 0xBAC64); the other
-    // creatures' vtables end at 0x150 or hold zeros. Placeholders.
-    // (SPlayer in game/StateS.h declares 0x158-0x16C again.)
-    virtual void V158(const u8* look); // slot 0x158 (empty in SPlayer)
-    // Slots 0x15C-0x164: a warp list (List10C, ZoneManager1088DC.cpp) that
-    // the player joins, leaves, and enters the zone with.
-    virtual void V15C(class List10C* list); // slot 0x15C: joins a warp list
-    virtual void V160(class List10C* list); // slot 0x160: leaves it
-    virtual void V164(class List10C* list); // slot 0x164: enters the zone with it
-    virtual void V168();             // slot 0x168
-    virtual SCreature* GetHandsLeader(); // slot 0x16C (0 in SPlayer; placeholder)
-    virtual void V170(void* a);      // slot 0x170
-    virtual void V174(class mpsStream* stream); // slot 0x174: reads the saved state
-    virtual void V178(class mpsStream* stream); // slot 0x178: writes the saved state
+    // (Slots 0x154 on are each subclass's own: SPlayer's are declared there.)
     // The layout below comes from the constructor (alone fn_2_A7E10), which
     // is the same in alone and the server. SCreature is 0x47C bytes; the
     // subclasses' fields start there.
@@ -1431,14 +1416,23 @@ public:
     virtual void V94();      // fn_2_BB04C
     virtual void OnHpZero(); // fn_2_B40C4
     virtual void Escape();   // fn_2_B413C
-    virtual void V158(const u8* look);
-    virtual void V15C(class List10C* list);
-    virtual void V160(class List10C* list);
-    virtual void V164(class List10C* list);
-    virtual void V168();
-    virtual SCreature* GetHandsLeader(); // slot 0x16C (placeholder)
-    virtual void V174(class mpsStream* stream); // reads the saved state
-    virtual void V178(class mpsStream* stream); // writes the saved state
+    // Its own virtuals (slots 0x154-0x178; SCreature's end at 0x150).
+    virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
+    // Slots 0x158-0x174 are the players' (SPlayer alone 0xB4CEC, 0xB9350,
+    // 0xB9568, 0xB95C8, 0xB962C, 0xB8CAC, 0xB9B70, 0xBAC64); the other
+    // creatures' vtables end at 0x150 or hold zeros. Placeholders.
+    // (SPlayer in game/StateS.h declares 0x158-0x16C again.)
+    virtual void V158(const u8* look); // slot 0x158 (empty in SPlayer)
+    // Slots 0x15C-0x164: a warp list (List10C, ZoneManager1088DC.cpp) that
+    // the player joins, leaves, and enters the zone with.
+    virtual void V15C(class List10C* list); // slot 0x15C: joins a warp list
+    virtual void V160(class List10C* list); // slot 0x160: leaves it
+    virtual void V164(class List10C* list); // slot 0x164: enters the zone with it
+    virtual void V168();             // slot 0x168
+    virtual SCreature* GetHandsLeader(); // slot 0x16C (0 in SPlayer; placeholder)
+    virtual void V170(void* a);      // slot 0x170
+    virtual void V174(class mpsStream* stream); // slot 0x174: reads the saved state
+    virtual void V178(class mpsStream* stream); // slot 0x178: writes the saved state
 
     /* 0x47C */ u8 unk47C[0x480 - 0x47C];
     /* 0x480 */ char mName[0xD]; // GetName (placeholder)

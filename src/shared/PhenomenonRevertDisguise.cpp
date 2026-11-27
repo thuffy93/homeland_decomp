@@ -21,7 +21,7 @@ void PhenomenonRevertDisguise::Apply(PhenomenonResult* out) {
     if (cond->mSlots[0xB] != 0x21) {
         cond->Remove(0xB);
     }
-    SCreature* player = (mSource->mType & 0x10) ? mSource : 0;
+    SPlayer* player = (mSource->mType & 0x10) ? (SPlayer*)mSource : 0;
     if (player) {
         u8 look[4];
         player->V154(look);
