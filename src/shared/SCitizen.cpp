@@ -116,10 +116,10 @@ void SCitizen::V90(int noWarp) {
     }
     active = mActive49;
     m160 = this->m160;
-    m24 = *(const u16*)&this->m24;
+    m24 = *(const u16*)&this->m24S;
     mask = mParams.GetMask();
     hp = mHp;
-    m3E = this->m3E;
+    m3E = this->m3EU;
     m44 = this->m44;
     b = m5C;
     a = m58;

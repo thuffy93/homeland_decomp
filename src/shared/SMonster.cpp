@@ -241,7 +241,7 @@ void SMonster::V90(int noWarp) {
     memcpy(&look, &unk21, 3);
     s8 active = mActive49;
     u8 m160 = this->m160;
-    s16 m24 = this->m24;
+    s16 m24 = this->m24S;
     u8 state = mState40;
     s8 m165 = this->m165;
     s8 m4A = unk4A;

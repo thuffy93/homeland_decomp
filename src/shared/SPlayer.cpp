@@ -384,7 +384,7 @@ void SPlayer::V90(int noWarp) {
     f32 facing = p->mFacing;
     SendPlayer(p->mId, &pos, &facing, p->unk2, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
                p->mHp, p->mPower, p->unk14, p->mExp, p->GetName(), items, *p->GetCharge(), look4,
-               p->mParams.GetMask(), p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48, flags.mBits[0]);
+               p->mParams.GetMask(), p->mState40, p->m24S, p->m160, p->mSkill20, p->mFlags48, flags.mBits[0]);
 #else
     u16 id = p->mId;
     Vec2 pos = p->mPos;
@@ -398,7 +398,7 @@ void SPlayer::V90(int noWarp) {
     int* charge = p->GetCharge();
     const char* name = p->GetName();
     SendPlayer(id, &pos, &facing, kind, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp, hp, power, m14, exp,
-               name, items, *charge, look4, mask, p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48,
+               name, items, *charge, look4, mask, p->mState40, p->m24S, p->m160, p->mSkill20, p->mFlags48,
                flags.mBits[0]);
 #endif
 #ifndef MODULE_SERVER

@@ -88,7 +88,7 @@ void SAbio::V90(int noWarp) {
     memcpy(&look, &unk21, 3);
     Facing facing = *(const Facing*)&mFacing;
     u8 m44 = this->m44;
-    u16 m3E = this->m3E;
+    u16 m3E = this->m3EU;
     f32 b = m5C;
     f32 a = m58;
     u8 c = m162;

@@ -101,7 +101,6 @@ static const u32 sUnkTable[502] = {
 #define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
 
 extern "C" {
-extern u8 lbl_3_data_1B2B0[];  // Creature's vtable (Creature.cpp)
 void fn_3_85308(CCreature* c, int type, int a, int b, const f32* facing); // Creature's init
 void* memcpy(void* dst, const void* src, u32 n);
 void fn_3_29058(CCreature* c); // its motion buffer (CMyPlayer.cpp)
@@ -146,7 +145,7 @@ struct ReactionCopy {
 
 inline void CreatureInit(Creature* cr, int type, int a, int b, const f32* facing) {
     CCreature* c = (CCreature*)cr;
-    *(void**)((u8*)c + 0x54) = lbl_3_data_1B2B0;
+    *(void**)((u8*)c + 0x54) = __vt__8Creature;
     for (int i = 2; i >= 0; i--) {
         (&c->mFlags21)[i] = 0;
     }
@@ -216,7 +215,7 @@ CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f)
 #ifndef MODULE_ALONE // Creature's destructor is elsewhere in alone
 extern "C" CCreature* fn_3_1F5F0(CCreature* c, s16 del) {
     if (c) {
-        *(void**)((u8*)c + 0x54) = lbl_3_data_1B2B0;
+        *(void**)((u8*)c + 0x54) = __vt__8Creature;
         if (del > 0) {
             ::operator delete(c);
         }
@@ -224,10 +223,6 @@ extern "C" CCreature* fn_3_1F5F0(CCreature* c, s16 del) {
     return c;
 }
 #endif
-
-inline void CreatureRestoreVtable(Creature* c) {
-    *(void**)((u8*)c + 0x54) = lbl_3_data_1B2B0;
-}
 
 CCreature::~CCreature() {
     if (!CF(s8, 0x3B4)) {

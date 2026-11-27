@@ -651,21 +651,6 @@ struct SCreatureIdList {
 // in this project, so Base() gives the CCreature view for those calls.
 // Host fields past the base are placeholders found by the Phenomenon/StateS
 // classes.
-// The "Creature" base (Creature_2.cpp), which this project names
-// CCreature's for the client. Only its constructor and its inline virtual
-// destructor (which puts back its vtable) are modelled here; the fields and
-// the vtable are declared in SCreature. Placeholder name.
-#ifdef MODULE_SERVER
-extern void* lbl_4_data_17180[];
-#define SCREATURE_BASE_VTABLE lbl_4_data_17180
-#else
-extern void* lbl_2_data_97D8[];
-#define SCREATURE_BASE_VTABLE lbl_2_data_97D8
-#endif
-struct SCreatureBase {
-    SCreatureBase(int type, int a); // fn_2_1D444
-    ~SCreatureBase() { *(void***)((u8*)this + 0x54) = SCREATURE_BASE_VTABLE; }
-};
 
 // The creature's script instance (SCreature+0x60; AmeCreature.cpp).
 struct AmeCreature {
@@ -809,7 +794,7 @@ struct SCreatureMemos : public SCreatureMemoArray {
     /* 0x34 */ u8 m34;
 };
 
-class SCreature : public SCreatureBase {
+class SCreature : public Creature {
 public:
     CCreature* Base() { return (CCreature*)this; }
 
@@ -1034,39 +1019,7 @@ public:
 
     int AliveStateId() { return mAliveStates.Cur() ? mAliveStates.Cur()->GetId() : 0; }
 
-    /* 0x000 */ u16 mId; // network object ID
-    /* 0x002 */ u16 unk2;
-    /* 0x004 */ u16 mType;
-    /* 0x006 */ u8 unk6[8];
-    /* 0x00E */ s16 mHp;
-    /* 0x010 */ int mExp;
-    /* 0x014 */ u8 unk14;
-    /* 0x015 */ u8 mBaseParams[3]; // STR, AGI, INT (placeholder)
-    /* 0x018 */ s16 m18; // power regeneration divisor (placeholder)
-    /* 0x01A */ s16 mPower;
-    /* 0x01C */ u32 mResistFlags; // element guards (placeholder)
-    /* 0x020 */ s8 mSkill20; // used by the direct attacks' power cost (placeholder)
-    /* 0x021 */ u8 unk21;
-    /* 0x022 */ u8 mFlags22; // 0x80: cannot be revived (placeholder)
-    /* 0x023 */ u8 mFlags23; // 0x10: facing locked
-    /* 0x024 */ s16 m24;
-    /* 0x026 */ u8 unk26[2];
-    /* 0x028 */ Vec2 mPos;
-    /* 0x030 */ f32 m30; // sent with message 0x199 (placeholder)
-    /* 0x034 */ s16 mArea; // the field area under it (placeholder)
-    /* 0x036 */ u8 unk36[6];
-    /* 0x03C */ s16 m3C;
-    /* 0x03E */ u16 m3E;
-    /* 0x040 */ u8 mState40; // 1: invulnerable? (placeholder)
-    /* 0x041 */ u8 unk41[3];
-    /* 0x044 */ int m44; // sent as a byte with message 0x17C (placeholder)
-    /* 0x048 */ u8 mFlags48; // 0x8: (placeholder; STechniqueFeatSubPlayerReturn)
-    /* 0x049 */ s8 mActive49;
-    /* 0x04A */ s8 unk4A;
-    /* 0x04B */ u8 unk4B[1];
-    /* 0x04C */ s8 mTeam4C; // (placeholder)
-    /* 0x04D */ u8 unk4D[0x50 - 0x4D];
-    /* 0x050 */ f32 mFacing;
+    // 0x00-0x53: Creature's fields (CCreature.h).
     /* 0x054 */ // vtable (Creature's; placeholder names)
     virtual ~SCreature();
     // Slots 0x0C-0x150 marked "inline" are SCreature's inline virtuals: MWCC

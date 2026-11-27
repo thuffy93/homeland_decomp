@@ -198,7 +198,6 @@
 #define lbl_3_bss_5B78C lbl_2_bss_49378
 #define lbl_3_bss_5C12C lbl_2_bss_6F0C
 #define lbl_3_data_1B298 lbl_2_data_97C0
-#define lbl_3_data_1B2B0 lbl_2_data_97D8
 #define lbl_3_data_7F90 lbl_2_data_E5E0
 #define lbl_3_data_7FDC lbl_2_data_E62C
 #define lbl_3_data_802C lbl_2_data_E67C

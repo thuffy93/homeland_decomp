@@ -666,7 +666,7 @@ u8 SameSideCb(SCreature* a, SCreature* b);
 int OtherSideCb(SCreature* a, SCreature* b);
 u8 FriendCb(SCreature* a, SCreature* b);
 
-SCreature::SCreature(int type, int a) : SCreatureBase(type, a), mParams(this), mEventLink(this) {
+SCreature::SCreature(int type, int a) : Creature(type, a), mParams(this), mEventLink(this) {
     mId = fn_800197F8(&gNetObjects, this);
     mActionPending = 0;
     mZone = 0;
@@ -1319,7 +1319,7 @@ void SCreature::SetM3E(u16 value, u8 flag) {
     if (!(mType & 0x40) && !(mType & 0x80)) {
         HANG();
     }
-    m3E = value;
+    m3EU = value;
     if (flag) {
         unk21 |= 1;
     } else {
@@ -1332,7 +1332,7 @@ void SCreature::SetM3E(u16 value, u8 flag) {
     u16 v = m3E;
 #else
     s8 bit = unk21 & 1;
-    u16 v = m3E;
+    u16 v = m3EU;
     u16 id = mId;
 #endif
     if (BeginHostMsg(0x1DB)) {

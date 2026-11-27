@@ -51,8 +51,8 @@ extern "C" void fn_3_85308(CCreature* c, int type, int kind, const Vec2* pos, co
 f32 NormalizeAngle(f32 angle);
 
 // The host's creature base: cleared flags, then set up facing nowhere.
-SCreatureBase::SCreatureBase(int type, int kind) {
-    *(void***)((u8*)this + 0x54) = SCREATURE_BASE_VTABLE;
+Creature::Creature(int type, int kind) {
+    *(void**)((u8*)this + 0x54) = __vt__8Creature;
     for (int i = 2; i >= 0; i--) {
         ((u8*)this)[0x21 + i] = 0;
     }
@@ -1360,7 +1360,7 @@ extern "C" void fn_3_877A0(const u16* item, u8 use) {
 #ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" CCreature* fn_2_20918(CCreature* c, s16 flags) {
     if (c) {
-        *(void***)((u8*)c + 0x54) = SCREATURE_BASE_VTABLE;
+        *(void**)((u8*)c + 0x54) = __vt__8Creature;
         if (flags > 0) {
             ::operator delete(c);
         }

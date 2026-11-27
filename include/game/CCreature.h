@@ -546,12 +546,13 @@ typedef Balloon NameLabel;
 // The creature base shared by CCreature and (to come) SCreature, named by
 // its RTTI. It owns fields 0x00-0x53; the vtable pointer follows at 0x54.
 class Creature;
-inline void CreatureRestoreVtable(Creature* c); // CCreature.cpp: Creature's vtable store
+extern void* __vt__8Creature[];
 inline void CreatureInit(Creature* c, int type, int a, int b, const f32* facing); // CCreature.cpp
 class Creature {
 public:
     Creature(int type, int a, int b, const f32* facing) { CreatureInit(this, type, a, b, facing); }
-    ~Creature() { CreatureRestoreVtable(this); }
+    Creature(int type, int kind); // the host's (Creature_2.cpp)
+    ~Creature() { *(void**)((u8*)this + 0x54) = __vt__8Creature; }
     // Fields 0x00-0x53, shared by the client (CCreature) and host
     // (SCreature) trees. Where the two trees' drafts named a field
     // differently, an anonymous union keeps both names, each with the type
@@ -586,7 +587,7 @@ public:
     /* 0x048 */ union { u8 unk48; u8 mFlags48; }; // 0x8: (placeholder; STechniqueFeatSubPlayerReturn)
     /* 0x049 */ s8 mActive49; // placeholder
     /* 0x04A */ s8 unk4A;
-    /* 0x04B */ u8 m4B; // placeholder
+    /* 0x04B */ union { u8 m4B; u8 unk4B[1]; }; // placeholder
     /* 0x04C */ union { s8 m4C; s8 mTeam4C; }; // placeholder
     /* 0x04D */ u8 unk4D[3];
     /* 0x050 */ f32 mFacing;
