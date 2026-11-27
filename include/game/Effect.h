@@ -417,9 +417,13 @@ class EffectCCrShotExploitToRecover : public EffectCCr {
 public:
     EffectCCrShotExploitToRecover(const EffectSpec* spec, CCreature* from, CCreature* to, u8 kind);
     virtual ~EffectCCrShotExploitToRecover();
+    virtual u8 IsDone();
+    virtual u8 V20(const Vec3* pos);
     static int TravelFrames(CCreature* from, CCreature* to); // fn_3_999B4 (placeholder)
 
-    /* 0x30 */ u8 unk30[0xC];
+    /* 0x30 */ u16 mTarget;
+    /* 0x34 */ int mJoint;  // the target's joint
+    /* 0x38 */ int mFrames; // flight time
 };
 
 // A gas that drifts from one creature to another's chest (EffectCCrFeatBlockGas.cpp,
