@@ -1329,7 +1329,7 @@ void SCreature::SetM3E(u16 value, u8 flag) {
 #ifdef MODULE_SERVER
     u16 id = mId;
     s8 bit = unk21 & 1;
-    u16 v = m3E;
+    u16 v = m3EU;
 #else
     s8 bit = unk21 & 1;
     u16 v = m3EU;
