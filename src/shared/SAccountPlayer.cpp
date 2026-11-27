@@ -1825,6 +1825,32 @@ int SAccountPlayer::FreeAllSlots() {
     return n;
 }
 
+#ifdef MODULE_SERVER
+extern "C" {
+void fn_4_13540(int account);                  // (unk_013160.cpp; placeholder)
+void fn_4_EB34C(void* net, u16 id);            // drops a connection (StateClientNone.cpp's NetDisconnect)
+void fn_8001BA64(char** out, long value);      // formats a number (main.dol)
+}
+extern void* gClientsActive;                   // the network connection set
+extern const char* const lbl_4_rodata_263B8[]; // "%s (%s) was kicked" (unk_094DC4.cpp)
+
+// Kicks a player off the server (MenuGodGame; placeholder name).
+extern "C" u8 fn_4_33750(SAccountPlayer* p) {
+    char buf[0x100];
+    char id[0x100];
+    if (!p->m4EC) {
+        return 0;
+    }
+    fn_4_13540(p->m5B8);
+    fn_4_EB34C(gClientsActive, *(u16*)p->m4EC);
+    char* out = id;
+    fn_8001BA64(&out, p->m5B8);
+    sprintf(buf, lbl_4_rodata_263B8[0], p->GetName(), id);
+    fn_4_139B0(buf, 0, 0, 1);
+    return 1;
+}
+#endif
+
 // Message 0x116: the player steps on a route node (a warp, or an event).
 struct MsgRoute {
     u8 unk0[2];
