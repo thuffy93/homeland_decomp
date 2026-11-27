@@ -6,6 +6,8 @@
 // ModeStartLoadPlayData.cpp) and creating one (ModeStartCreatePlayData.cpp).
 // Each runs a small step machine from Update. Names are placeholders.
 #include "game/Mode.h"
+#include "game/PackDiscLoader.h"
+#include "game/main/Pad.h"
 
 typedef void (*CardCallback)(int result);
 
@@ -82,16 +84,76 @@ public:
     /* 0x4D0 */ FramePlayDataInfo* mInfo;
 };
 
+struct SceneModel;
+struct SceneModelGroup;
+class FrameText;
+class MenuStack;
+
+// Creating a play data (mode 3): pick a boy or a girl in a 3D scene, enter
+// a name (checked against the names already on the card), confirm, then
+// write the new save file and start the game.
 class ModeStartCreatePlayData : public Mode {
 public:
     ModeStartCreatePlayData(u8 save);
-    virtual ~ModeStartCreatePlayData();
+    virtual ~ModeStartCreatePlayData() {}
     virtual void Enter();
     virtual void Exit();
     virtual void Update();
     virtual void Draw();
 
-    /* 0x410 */ u8 unk410[0x4DC - 0x410];
+    void Step();
+    void Setup();
+    void Teardown();
+    void Input();
+    void SetAnims();
+    void UpdateScene();
+    void Confirm();
+    void ResetFiles();
+    void Retry();
+    void Leave(int next);
+    void CloseName();
+    void DrawName();
+    static void OnLoaded(int result);
+    static void OnKeyboard(int result);
+    static void OnCreated(int result);
+    static int OnAnswer(void* user, int choice);
+    static void OnFind(int result, MemoryCardFile* files, int count);
+    static void OnRead(int result, mpsStream* s);
+    static void OnErrorClosed(void* arg);
+
+    /* 0x410 */ MenuStack* mStack;
+    /* 0x414 */ SceneModel* mChars[2];
+    /* 0x41C */ SceneModelGroup* mAnims[2];
+    /* 0x424 */ SceneModel* mStands[2];
+    /* 0x42C */ SceneModel* mCamera;
+    /* 0x430 */ SceneModel* mLights[5];
+    /* 0x444 */ SceneModel* mStage;
+    /* 0x448 */ FrameText* mText;
+    /* 0x44C */ FrameText* mNameText;
+    /* 0x450 */ f32 mCamTarget[3];
+    /* 0x45C */ f32 mCamDistance;
+    /* 0x460 */ f32 mCamFov;
+    /* 0x464 */ f32 mCamPitch;
+    /* 0x468 */ f32 mCamYaw;
+    /* 0x46C */ f32 mSlide;  // 0: boy, 1: girl
+    /* 0x470 */ f32 mNameFade;
+    /* 0x474 */ int mResult;
+    /* 0x478 */ int mStep;
+    /* 0x47C */ int mNext;   // 0: the game, 1: back to the select mode
+    /* 0x480 */ PackDiscLoader mLoader;
+    /* 0x48C */ PlayerPad mPad;
+    /* 0x494 */ int mGender;
+    /* 0x498 */ s16 mDim;
+    /* 0x49A */ s16 mDimStep;
+    /* 0x49C */ s8 mReady;
+    /* 0x49D */ s8 mSave;
+    /* 0x49E */ s8 mShowName;
+    /* 0x49F */ s8 mDone;
+    /* 0x4A0 */ char mFileName[0x20];
+    /* 0x4C0 */ char mName[0x10];
+    /* 0x4D0 */ int mFileCount;
+    /* 0x4D4 */ int mFileIndex;
+    /* 0x4D8 */ int m4D8;
 };
 
 class ModeStartLoadPlayData : public Mode {
