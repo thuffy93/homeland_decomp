@@ -91,11 +91,12 @@ static void fn_800A78A0(void);
 static void fn_800A79CC(s32 chan, OSContext* context);
 
 static inline u8 ReadReg(u8 reg) {
+    BOOL ret;
     u16 cmd;
     u8 val;
 
     cmd = reg << 8;
-    EXISelect(0, 2, 4);
+    ret = EXISelect(0, 2, 4);
     EXIImm(0, &cmd, sizeof(cmd), EXI_WRITE, NULL);
     EXISync(0);
     EXIImm(0, &val, sizeof(val), EXI_READ, NULL);
@@ -193,11 +194,13 @@ static void fn_800A5994(s32 len) {
 
 static void fn_800A5B4C(s32 chan, OSContext* context) {
     s32 i;
+    s32 n;
     void (*callback)(s32);
 
     i = 0;
     while (Recv.tailLen > 0) {
-        EXIImm(0, Recv.tail + i, Recv.tailLen < 4 ? Recv.tailLen : 4, EXI_READ, NULL);
+        n = Min4(Recv.tailLen);
+        EXIImm(0, Recv.tail + i, n, EXI_READ, NULL);
         EXISync(0);
         i += 4;
         Recv.tailLen -= 4;
@@ -214,8 +217,8 @@ static void fn_800A5B4C(s32 chan, OSContext* context) {
     if (Recv.size - Recv.received < Regs.fifoLevel || Recv.last == TRUE) {
         Recv.last = FALSE;
         Recv.active = FALSE;
-        callback = Recv.callback;
-        if (callback) {
+        if (Recv.callback) {
+            callback = Recv.callback;
             Recv.callback = NULL;
             InCallback = TRUE;
             callback(Recv.received);
@@ -281,7 +284,7 @@ static void fn_800A5D0C(s32 chan, OSContext* context) {
             EXIImm(0, &cmd, sizeof(cmd), EXI_WRITE, NULL);
             EXISync(0);
             while (Line.count > 0) {
-                n = Line.count < 4 ? Line.count : 4;
+                n = Min4(Line.count);
                 EXIImm(0, Line.buf + Line.len, n, EXI_READ, NULL);
                 EXISync(0);
                 Line.count -= n;
@@ -312,13 +315,13 @@ static inline void Notify(s32 result) {
 /* Parses the result lines in Line.buf. */
 static void fn_800A6300(void) {
     u8* buf;
-    u8* p;
     u8* q;
+    u8* p;
     u8* end;
     s32 n;
 
+    p = Line.buf;
     buf = Line.buf;
-    p = buf;
     end = Line.buf + Line.len;
     while (*p == '\r' || *p == '\n') {
         p++;
@@ -385,16 +388,31 @@ static void fn_800A6300(void) {
 }
 
 /* Reads the response to a command until OK (1) or ERROR (-6). */
-static s32 fn_800A678C(void) {
+static inline u8 ReadResponse(void) {
     u32 cmd;
+    u8 c;
+
+    cmd = 0x23000100;
+    EXISelect(0, 2, 4);
+    EXIImm(0, &cmd, sizeof(cmd), EXI_WRITE, NULL);
+    EXISync(0);
+    EXIImm(0, &c, sizeof(c), EXI_READ, NULL);
+    EXISync(0);
+    EXIDeselect(0);
+    return c;
+}
+
+static s32 fn_800A678C(void) {
     u8 c;
     u8 count;
     s32 i;
-    s32 err;
     BOOL o;
+    s32 err;
+    const char* error;
 
     o = FALSE;
     err = 0;
+    error = "ERROR";
     while (TRUE) {
         count = ReadReg(0x05);
         if (count == 0) {
@@ -402,15 +420,9 @@ static s32 fn_800A678C(void) {
             continue;
         }
         for (i = 0; i < count; i++) {
-            cmd = 0x23000100;
-            EXISelect(0, 2, 4);
-            EXIImm(0, &cmd, sizeof(cmd), EXI_WRITE, NULL);
-            EXISync(0);
-            EXIImm(0, &c, sizeof(c), EXI_READ, NULL);
-            EXISync(0);
-            EXIDeselect(0);
+            c = ReadResponse();
             Line.buf[Line.len++] = c;
-            if (c == (s8)"ERROR"[err]) {
+            if (c == error[err]) {
                 err++;
                 if (err == 5) {
                     return -6;
@@ -577,6 +589,7 @@ void fn_800A7084(void) {
 static void fn_800A7124(const char* s) {
     s32 len;
     u32 cmd;
+    s32 n;
 
     len = strlen(s);
     while (ReadReg(0x04) > 0x40 - len) {
@@ -586,7 +599,8 @@ static void fn_800A7124(const char* s) {
     EXIImm(0, &cmd, sizeof(cmd), EXI_WRITE, NULL);
     EXISync(0);
     while (len > 0) {
-        EXIImm(0, (void*)s, len > 4 ? 4 : len, EXI_WRITE, NULL);
+        n = len > 4 ? 4 : len;
+        EXIImm(0, (void*)s, n, EXI_WRITE, NULL);
         EXISync(0);
         len -= 4;
         s += 4;
@@ -597,7 +611,6 @@ static void fn_800A7124(const char* s) {
 /* Reads what the modem has received into buf; returns the length. */
 s32 fn_800A7260(u8* buf) {
     u32 cmd;
-    s32 len;
     u32 start;
     u32 end;
     u8* head;
@@ -606,11 +619,18 @@ s32 fn_800A7260(u8* buf) {
     s32 headLen;
     s32 dmaLen;
     s32 tailLen;
+    s32 len;
+    s32 n;
 
     if (Recv.active) {
         return -5;
     }
-    if (Recv.first) {
+    if (Recv.first == FALSE) {
+        if (Recv.ready == FALSE) {
+            return 0;
+        }
+        WaitLock();
+    } else {
         Recv.first = FALSE;
         Recv.ready = FALSE;
         WaitLock();
@@ -619,11 +639,6 @@ s32 fn_800A7260(u8* buf) {
         WriteReg(0x13, 0);
         WriteReg(0x10, 0);
         WriteReg(0x11, 1);
-    } else {
-        if (Recv.ready == FALSE) {
-            return 0;
-        }
-        WaitLock();
     }
     Recv.ready = FALSE;
     len = ReadReg(0x0B) << 8;
@@ -660,7 +675,8 @@ s32 fn_800A7260(u8* buf) {
         }
     }
     while (headLen > 0) {
-        EXIImm(0, head, headLen > 4 ? 4 : headLen, EXI_READ, NULL);
+        n = headLen > 4 ? 4 : headLen;
+        EXIImm(0, head, n, EXI_READ, NULL);
         EXISync(0);
         headLen -= 4;
         head += 4;
@@ -713,39 +729,42 @@ static void fn_800A7864(s32 chan, OSContext* context) {
 static void fn_800A78A0(void) {
     s32 len;
     s32 room;
+    u8* p;
+    u32 last;
     u32 start;
     u32 end;
     u32 cmd;
 
     room = 0x201 - Regs.sendLevel;
+    p = Send.ptr;
     len = Send.remain;
     if (len >= room) {
         len = room;
     }
-    end = (u32)(Send.ptr + len);
+    last = (u32)(p + len);
     Send.remain -= len;
-    start = OSRoundUp32B(Send.ptr);
+    start = OSRoundUp32B(p);
+    end = OSRoundDown32B(last);
     Send.tail = NULL;
-    end = OSRoundDown32B(end);
     Send.dma = NULL;
     Send.head = NULL;
     Send.tailLen = 0;
     Send.dmaLen = 0;
     Send.headLen = 0;
     if (start >= end) {
-        Send.head = Send.ptr;
+        Send.head = p;
         Send.headLen = len;
     } else {
-        if ((u32)Send.ptr != start) {
-            Send.head = Send.ptr;
-            Send.headLen = start - (u32)Send.ptr;
+        if ((u32)p != start) {
+            Send.head = p;
+            Send.headLen = start - (u32)p;
         }
         Send.dma = (u8*)start;
         Send.dmaLen = end - start;
         DCStoreRange(Send.dma, Send.dmaLen);
-        if (end < (u32)(Send.ptr + len)) {
+        if (end < last) {
             Send.tail = (u8*)end;
-            Send.tailLen = (u32)(Send.ptr + len) - end;
+            Send.tailLen = last - end;
         }
     }
     EXISelect(0, 2, 4);
@@ -755,11 +774,13 @@ static void fn_800A78A0(void) {
 
 static void fn_800A79CC(s32 chan, OSContext* context) {
     s32 i;
+    s32 n;
     void (*callback)(s32);
 
     i = 0;
     while (Send.headLen > 0) {
-        EXIImm(0, Send.head + i, Send.headLen < 4 ? Send.headLen : 4, EXI_WRITE, NULL);
+        n = Min4(Send.headLen);
+        EXIImm(0, Send.head + i, n, EXI_WRITE, NULL);
         EXISync(0);
         i += 4;
         Send.headLen -= 4;
@@ -771,7 +792,8 @@ static void fn_800A79CC(s32 chan, OSContext* context) {
     }
     i = 0;
     while (Send.tailLen > 0) {
-        EXIImm(0, Send.tail + i, Send.tailLen < 4 ? Send.tailLen : 4, EXI_WRITE, NULL);
+        n = Min4(Send.tailLen);
+        EXIImm(0, Send.tail + i, n, EXI_WRITE, NULL);
         EXISync(0);
         i += 4;
         Send.tailLen -= 4;
@@ -798,8 +820,7 @@ static void fn_800A79CC(s32 chan, OSContext* context) {
 
 /* TRUE if the transmit FIFO has room. */
 BOOL fn_800A7C04(void) {
-    u8 hi;
-    u8 lo;
+    u16 n;
 
     if (Send.busy == TRUE) {
         return TRUE;
@@ -807,12 +828,12 @@ BOOL fn_800A7C04(void) {
     if (InCallback == FALSE) {
         WaitLock();
     }
-    hi = ReadReg(0x09);
-    lo = ReadReg(0x0A);
+    n = ReadReg(0x09) << 8;
+    n += ReadReg(0x0A);
     if (InCallback == FALSE) {
         EXIUnlock(0);
     }
-    if ((u16)((hi << 8) + lo) < Regs.sendLevel) {
+    if (n < Regs.sendLevel) {
         return FALSE;
     }
     return TRUE;

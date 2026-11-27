@@ -639,7 +639,7 @@ config.libs += [
     {
         "lib": "mdm",
         "mw_version": "GC/1.2.5n",
-        "cflags": [*cflags_dolphin, "-inline noauto"],
+        "cflags": [*cflags_dolphin, "-inline noauto", "-char signed"],
         "progress_category": "sdk",
         "objects": [
             Object(NonMatching, "mdm/mdm.c"),
