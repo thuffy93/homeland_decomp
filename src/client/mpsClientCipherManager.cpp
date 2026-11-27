@@ -783,7 +783,7 @@ struct MpsNetDefaults {
     /* 0x0C */ u8 unkC[8];
     /* 0x14 */ u16 m14;
     /* 0x18 */ int m18;
-    /* 0x1C */ u8 unk1C[8];
+    /* 0x1C */ u8 unk1C[4];
 };
 
 extern "C" {
@@ -854,33 +854,32 @@ extern "C" void fn_3_A05A0(MpsConfig* out) {
     if (!out) {
         return;
     }
-    MpsManager* m = &sMgr;
-    if (!m->m18) {
-        memset(&m->mConfig, 0, sizeof(m->mConfig));
+    if (!sMgr.m18) {
+        memset(&sMgr.mConfig, 0, sizeof(sMgr.mConfig));
         MpsNetDefaults d;
         mpsNetGetDefaults((mpsNetDefaults*)&d);
         if (d.mOnline) {
             if (d.mLocal) {
-                m->mConfig.mMode = 1;
+                sMgr.mConfig.mMode = 1;
             } else {
-                m->mConfig.mMode = 3;
+                sMgr.mConfig.mMode = 3;
             }
         } else {
-            m->mConfig.mMode = 0;
+            sMgr.mConfig.mMode = 0;
         }
-        m->mConfig.mHeapSize = d.mHeapSize;
-        m->mConfig.m8 = d.m14;
-        m->mConfig.mConfigs = 0;
-        m->mConfig.mCipherConfigs = 0;
-        m->mConfig.mConfigCount = 0;
-        m->m18 = 1;
+        sMgr.mConfig.mHeapSize = d.mHeapSize;
+        sMgr.mConfig.m8 = d.m14;
+        sMgr.mConfig.mConfigs = 0;
+        sMgr.mConfig.mCipherConfigs = 0;
+        sMgr.mConfig.mConfigCount = 0;
+        sMgr.m18 = 1;
     }
-    out->mMode = m->mConfig.mMode;
-    out->mHeapSize = m->mConfig.mHeapSize;
-    out->m8 = m->mConfig.m8;
-    out->mConfigs = m->mConfig.mConfigs;
-    out->mCipherConfigs = m->mConfig.mCipherConfigs;
-    out->mConfigCount = m->mConfig.mConfigCount;
+    out->mMode = sMgr.mConfig.mMode;
+    out->mHeapSize = sMgr.mConfig.mHeapSize;
+    out->m8 = sMgr.mConfig.m8;
+    out->mConfigs = sMgr.mConfig.mConfigs;
+    out->mCipherConfigs = sMgr.mConfig.mCipherConfigs;
+    out->mConfigCount = sMgr.mConfig.mConfigCount;
 }
 
 
