@@ -1616,6 +1616,12 @@ public:
     virtual void VA0();
     virtual u8 V144(void* thread, int priority);
     virtual void OnAsk(SCreature* asker);
+    virtual void* V108();
+    virtual struct SEquipSlots* GetEquipSlots();
+    virtual int V40();
+    virtual CreatureWeapon* GetWeapon();
+    virtual u8 V64(SCreature* target);
+    virtual u8 V80();
     // Its own virtuals (slots 0x154-0x178; SCreature's end at 0x150).
     virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
     virtual void V158(const u8* look); // slot 0x158 (empty in SPlayer)
@@ -1689,6 +1695,8 @@ public:
     void WarnLowHp(s16 time);
     void ResetLowHp();
     u8 IsLukiKind();
+    void CheckLukiRevert();
+    u8 AnyChainBound();
 
     /* 0x47C */ u8 unk47C[0x480 - 0x47C];
     /* 0x480 */ char mName[0xD]; // GetName (placeholder)

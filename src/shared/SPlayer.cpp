@@ -45,7 +45,6 @@ void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*)
 int fn_2_C9CD0(SPlayer* p);                 // its slot in the zone (placeholder)
 void fn_2_22838(void* list);                // clears a technique list
 void fn_2_2255C(void* list, int n, const u8* ids); // sets it
-void fn_2_BC0B0(SPlayer* p);
 Vec3* fn_80008E84(Vec3* out, const Vec2* pos);
 int fn_2_476BC(int id); // the equipment stats (CMyPlayer_2.cpp)
 int fn_2_47714(int id);
@@ -1169,7 +1168,7 @@ int CircleIntersect(Vec2* out1, Vec2* out2, const Vec2* c1, const Vec2* c2, f32 
 extern "C" {
 f32 fn_8000874C(const Vec2* a, const Vec2* b); // distance (main.dol)
 void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
-void fn_2_BCD7C(SPlayer* p, SMonster* m); // the encounter message (placeholder)
+void fn_2_BCD7C(SPlayer* p, SMonster* m);
 }
 f32 NormalizeAngle(f32 angle);
 
@@ -2859,7 +2858,7 @@ void SPlayer::V94() {
         TickTrouble();
     }
     if (IsLukiKind()) {
-        fn_2_BC0B0(this);
+        CheckLukiRevert();
     }
     if (mActionStates.mCurrent) {
         mActionStates.mCurrent->Update(mActionStates.mOwner);
@@ -3188,4 +3187,771 @@ u8 SPlayer::IsLukiKind() {
         r = 1;
     }
     return r;
+}
+
+// Luki transforms (0x218) while main.dol is in its first mode; the
+// highest cause is remembered.
+extern "C" void fn_2_102250(int on); // sets the world mode (placeholder)
+#ifdef MODULE_SERVER
+#define gLukiCause lbl_4_bss_LUKICAUSE
+#else
+#define gLukiCause lbl_2_bss_57C6C
+#endif
+extern u8 gLukiCause;
+
+void PlayerCallBBE94(SAccountPlayer* player, int cause) {
+    if (!((SPlayer*)player)->IsLukiKind()) {
+        HANG();
+    }
+    if (WorldQuery2()) {
+        if ((u8)cause > gLukiCause) {
+            gLukiCause = cause;
+        }
+    } else {
+        gLukiCause = cause;
+        fn_2_102250(1);
+        player->unk2 = 0x12;
+        player->Base()->ApplyStats();
+        player->SetHp(player->Base()->GetMaxHp());
+        player->mZone->Touch();
+        s16 hp = player->mHp;
+        u16 id = player->mId;
+        if (BeginHostMsg(0x218)) {
+            HostWriteS16(id);
+            HostWriteS8(1);
+            HostWriteS16(hp);
+            EndHostMsg();
+        }
+    }
+}
+
+void PlayerCallBBFA0(SAccountPlayer* player, int cause) {
+    if (!((SPlayer*)player)->IsLukiKind()) {
+        HANG();
+    }
+    if (WorldQuery2() && (u8)cause >= gLukiCause) {
+        fn_2_102250(0);
+        player->unk2 = 0x11;
+        player->Base()->ApplyStats();
+        s16 hp = player->Base()->GetMaxHp();
+        if (player->mHp < hp) {
+            hp = player->mHp;
+        }
+        player->SetHp(hp);
+        player->mZone->Touch();
+        s16 now = player->mHp;
+        u16 id = player->mId;
+        if (BeginHostMsg(0x218)) {
+            HostWriteS16(id);
+            HostWriteS8(0);
+            HostWriteS16(now);
+            EndHostMsg();
+        }
+    }
+}
+
+// Luki changes back once no one in its group is bound.
+void SPlayer::CheckLukiRevert() {
+    if (!IsLukiKind()) {
+        HANG();
+    }
+    if (WorldQuery2() && !AnyChainBound()) {
+        PlayerCallBBFA0((SAccountPlayer*)this, 0);
+    }
+}
+
+u8 SPlayer::AnyChainBound() {
+    ChainRing chain;
+    chain.Gather((ChainCreature*)this);
+    ChainRing it = chain;
+    while (it.mIterIndex < (int)it.mIter->mCount) {
+        if (it.mIter->At(it.mIterIndex)->CanGuard()) {
+            return 1;
+        }
+        if (it.mIterIndex < (int)it.mIter->mCount) {
+            it.mIterIndex++;
+        }
+    }
+    return 0;
+}
+
+u8 HostBD10(u8* charge);
+u16 HostBD40(void* charge);
+u16 HostBD80(void* charge);
+void HostAddressParty(SCreature* c);
+
+// Its equipment charge (0x219).
+extern "C" void fn_2_BC208(SPlayer* p) {
+    if (p->V88()) {
+        s16 value;
+        if (HostBD10((u8*)p->V88())) {
+            value = HostBD80(p->V88());
+        } else {
+            value = HostBD40(p->V88());
+        }
+        u16 id = p->mId;
+        s8 set = HostBD10((u8*)p->V88());
+        if (BeginHostMsg(0x219)) {
+            HostWriteS16(id);
+            HostWriteS8(set);
+            HostWriteS16(value);
+            EndHostMsg();
+        }
+    }
+}
+
+// The game messages from a player's client (GameObject.cpp's table).
+struct PsPutAt {
+    /* 0x0 */ u16 mId;
+    /* 0x2 */ u8 mMode;
+    /* 0x4 */ Vec2 mPos;
+    /* 0xC */ f32 mFacing;
+};
+
+// 0x138: it stands somewhere (0x18A).
+extern "C" void fn_2_BC31C(SPlayer* p, const PsPutAt* msg) {
+    if (!p->CanGuard()) {
+        if (p->mNoWarp > 0) {
+            HANG();
+        }
+        p->TouchFollowers();
+        p->mPos = msg->mPos;
+        if (!(p->mFlags23 & 0x10)) {
+            p->mFacing = msg->mFacing;
+        }
+        p->mActionPending = 1;
+        HostAddressParty(p);
+        u8 mode = msg->mMode;
+        Facing facing = *(const Facing*)&msg->mFacing;
+        f32 x = p->mPos.x;
+        f32 y = p->mPos.y;
+        u16 id = p->mId;
+        if (BeginHostMsg(0x18A)) {
+            HostWriteS16(id);
+            HostWriteU8(mode);
+            HostWriteFloat(x);
+            HostWriteFloat(y);
+            HostWriteFloat(facing.v);
+            EndHostMsg();
+        }
+    }
+}
+
+void SlideMoved(SCreature* creature);
+u8 StepAside(SCreature* c, SCreature* other, f32* angle);
+void HostAddressOthers(SPlayer* player);
+
+// 0x139: its hand-holding chain moved (0x18B).
+extern "C" void fn_2_BC464(SPlayer* p, mpsStream* in) {
+    if (!p->CanGuard()) {
+        if (p->mNoWarp > 0) {
+            HANG();
+        }
+        p->TouchFollowers();
+        u16 id;
+        u8 mode;
+        u32 count;
+        in->ReadU16(&id);
+        in->ReadU8(&mode);
+        in->ReadU32(&count);
+        SlotA first;
+        first.Set(p);
+        u32 n = 0;
+        CreatureRef it = *(CreatureRef*)&first;
+        while (it.mCreature && n < count) {
+            SCreature* c = ((SlotA*)&it)->Get();
+            Vec2 pos;
+            f32 facing;
+            in->ReadVec2(&pos.x);
+            in->ReadAngle(&facing);
+            c->mPos = pos;
+            if (!(c->mFlags23 & 0x10)) {
+                c->mFacing = facing;
+            }
+            SlideMoved(c);
+            if (c->mType & 0x10) {
+                PlayerStop(WorldKeyB(c), 0);
+            }
+            it.Refresh();
+            n++;
+        }
+        HostAddressParty(p);
+        mpsStream* out = (mpsStream*)gSManualMsgSender.Begin(0x18B);
+        out->WriteS16(p->mId);
+        out->WriteU8(mode);
+        p->WriteChain(out, n);
+        gSManualMsgSender.Send();
+    }
+}
+
+// 0x13A: it stopped somewhere (0x188).
+extern "C" void fn_2_BC5F4(SPlayer* p, const PsPutAt* msg) {
+    p->ResetFollowers();
+    if (!p->CanGuard()) {
+        if (p->mNoWarp > 0) {
+            HANG();
+        }
+        p->mPos = msg->mPos;
+        if (!(p->mFlags23 & 0x10)) {
+            p->mFacing = msg->mFacing;
+        }
+        p->mActionPending = 0;
+        HostAddressParty(p);
+        u8 mode = msg->mMode;
+        Facing facing = *(const Facing*)&p->mFacing;
+        f32 x = p->mPos.x;
+        f32 y = p->mPos.y;
+        u16 id = p->mId;
+        if (BeginHostMsg(0x188)) {
+            HostWriteS16(id);
+            HostWriteU8(mode);
+            HostWriteFloat(x);
+            HostWriteFloat(y);
+            HostWriteFloat(facing.v);
+            EndHostMsg();
+        }
+    }
+}
+
+// 0x13B: its chain stopped (0x189).
+extern "C" void fn_2_BC73C(SPlayer* p, mpsStream* in) {
+    if (!p->CanGuard()) {
+        if (p->mNoWarp > 0) {
+            HANG();
+        }
+        u16 id;
+        u8 mode;
+        u32 count;
+        in->ReadU16(&id);
+        in->ReadU8(&mode);
+        in->ReadU32(&count);
+        SlotA first;
+        first.Set(p);
+        u32 n = 0;
+        CreatureRef it = *(CreatureRef*)&first;
+        while (it.mCreature && n < count) {
+            SCreature* c = ((SlotA*)&it)->Get();
+            Vec2 pos;
+            f32 facing;
+            in->ReadVec2(&pos.x);
+            in->ReadAngle(&facing);
+            c->mPos = pos;
+            if (!(c->mFlags23 & 0x10)) {
+                c->mFacing = facing;
+            }
+            c->mActionPending = 0;
+            it.Refresh();
+            n++;
+        }
+        HostAddressParty(p);
+        mpsStream* out = (mpsStream*)gSManualMsgSender.Begin(0x189);
+        out->WriteS16(p->mId);
+        out->WriteU8(mode);
+        p->WriteChain(out, n);
+        gSManualMsgSender.Send();
+    }
+}
+
+struct PsStepAside {
+    /* 0x0 */ u16 mId;
+    /* 0x4 */ f32 mAngle;
+    /* 0x8 */ u16 mOther;
+};
+
+// 0x13C: it asks another to step aside (0x20A when it cannot).
+extern "C" void fn_2_BC8A4(SPlayer* p, PsStepAside* msg) {
+    SCreature* c = p->mZone->Find(msg->mOther);
+    if (c && !StepAside(c, p, &msg->mAngle)) {
+        p->mZone->Touch();
+        u16 other = msg->mOther;
+        u16 id = p->mId;
+        if (BeginHostMsg(0x20A)) {
+            HostWriteS16(id);
+            HostWriteS16(other);
+            EndHostMsg();
+        }
+    }
+}
+
+// 0x13D: (0x1FE).
+extern "C" void fn_2_BC94C(SPlayer* p) {
+    HostAddressParty(p);
+    u16 id = p->mId;
+    if (BeginHostMsg(0x1FE)) {
+        HostWriteS16(id);
+        EndHostMsg();
+    }
+}
+
+struct PsU16 {
+    /* 0x0 */ u16 mId;
+    /* 0x2 */ u16 mValue;
+};
+struct PsU16List {
+    /* 0x0 */ u16 mId;
+    /* 0x2 */ s16 mCount;
+    /* 0x4 */ u16 mItems[1];
+};
+
+// 0x13E: (0x1FF).
+extern "C" void fn_2_BC9A4(SPlayer* p, const PsU16* msg) {
+    HostAddressParty(p);
+    u16 value = msg->mValue;
+    u16 id = p->mId;
+    if (BeginHostMsg(0x1FF)) {
+        HostWriteS16(id);
+        HostWriteS16(value);
+        EndHostMsg();
+    }
+}
+
+// 0x13F: (0x200).
+extern "C" void fn_2_BCA20(SPlayer* p, PsU16List* msg) {
+    HostAddressParty(p);
+    s16 n = msg->mCount;
+    u16 id = p->mId;
+    if (BeginHostMsg(0x200)) {
+        HostWriteS16(id);
+        HostWriteS16(n);
+        HostWriteData(msg->mItems, n * 2);
+        EndHostMsg();
+    }
+}
+
+// 0x141: (0x201).
+extern "C" void fn_2_BCAB8(SPlayer* p, PsU16List* msg) {
+    HostAddressParty(p);
+    s16 n = msg->mCount;
+    u16 id = p->mId;
+    if (BeginHostMsg(0x201)) {
+        HostWriteS16(id);
+        HostWriteS16(n);
+        HostWriteData(msg->mItems, n * 2);
+        EndHostMsg();
+    }
+}
+
+// 0x140: it marks where it stands (0x202).
+extern "C" void fn_2_BCB50(SPlayer* p) {
+    HostAddressOthers(p);
+    u16 id = p->mId;
+    if (BeginHostMsg(0x202)) {
+        HostWriteS16(id);
+        EndHostMsg();
+    }
+    p->SetMark(&p->mPos);
+}
+
+// 0x142: (0x1AE).
+extern "C" void fn_2_BCBBC(SPlayer* p) {
+    HostAddressParty(p);
+    u16 id = p->mId;
+    if (BeginHostMsg(0x1AE)) {
+        HostWriteS16(id);
+        EndHostMsg();
+    }
+}
+
+struct PsMoveTo {
+    /* 0x0 */ u16 mId;
+    /* 0x2 */ u16 mMonster;
+    /* 0x4 */ Vec2 mPos;
+};
+
+// 0x143: it walked up to a monster: they meet when one of its group is in reach.
+extern "C" void fn_2_BCC14(SPlayer* p, const PsMoveTo* msg) {
+    SCreature* c = p->mZone->Find(msg->mMonster);
+    if (c) {
+        SMonster* m = CreatureCallC7BAC(c->Base());
+        if (p->V110(m) && (!p->CanGuard() || !m->CanGuard())) {
+            if (!p->CanGuard()) {
+                p->mPos = msg->mPos;
+            }
+            if (p->V74()) {
+                HANG();
+            }
+            SCreature* q = p;
+            u8 near = 0;
+            for (; q; q = q->GetLinked(1)) {
+                if (ReachDistance(q->Base(), m->Base()) <= 15.0f) {
+                    near = 1;
+                    break;
+                }
+            }
+            if (near) {
+                fn_2_B5D20(p, m);
+            }
+        }
+    }
+}
+
+static const u8 sEncounterBound[1] = {1};
+static const u8 sEncounterMonsterFirst[1] = {2};
+
+// The encounter, told to the clients (0x207 for a chain, 0x206).
+extern "C" void fn_2_BCD7C(SPlayer* p, SMonster* m) {
+    if (p->V74()) {
+        HANG();
+    }
+    u8 flags = 0;
+    if (p->m5A0) {
+        flags = sEncounterBound[0];
+    }
+    if (m->m48E) {
+        flags |= sEncounterMonsterFirst[0];
+    }
+    p->mZone->Touch();
+    if (p->V78()) {
+        mpsStream* out = (mpsStream*)gSManualMsgSender.Begin(0x207);
+        out->WriteS16(p->mId);
+        out->WriteU8(flags);
+        out->WriteS16(m->mId);
+        out->WriteVec2(&m->mPos.x);
+        out->WriteF32(&m->mFacing);
+        p->WriteChain(out, 0x30);
+        gSManualMsgSender.Send();
+    }
+    Facing mf = *(const Facing*)&m->mFacing;
+    f32 mx = m->mPos.x;
+    Facing pf = *(const Facing*)&p->mFacing;
+    f32 my = m->mPos.y;
+    u16 mid = m->mId;
+    f32 px = p->mPos.x;
+    f32 py = p->mPos.y;
+    u16 id = p->mId;
+    if (BeginHostMsg(0x206)) {
+        HostWriteS16(id);
+        HostWriteFloat(px);
+        HostWriteFloat(py);
+        HostWriteFloat(pf.v);
+        HostWriteS16(mid);
+        HostWriteFloat(mx);
+        HostWriteFloat(my);
+        HostWriteFloat(mf.v);
+        HostWriteU8(flags);
+        EndHostMsg();
+    }
+}
+
+void HostAddressZone(SCreature* c);
+
+// 0x144: (0x20E).
+extern "C" void fn_2_BCFC4(SPlayer* p) {
+    HostAddressZone(p);
+    u16 id = p->mId;
+    if (BeginHostMsg(0x20E)) {
+        HostWriteS16(id);
+        EndHostMsg();
+    }
+}
+
+// 0x145: it attacks.
+extern "C" void fn_2_BD01C(SPlayer* p, const PsU16* msg) {
+    if (ActionId(p) != 2 && p->mHp > 0) {
+        SCreature* c = p->mZone->Find(msg->mValue);
+        if (c && !(c->mType & 0x20)) {
+            HANG();
+        }
+        p->Attack(msg->mValue);
+    }
+}
+
+// 0x147: it cannot act.
+extern "C" void fn_2_BD0B8(SPlayer* p, const PsU16* msg) {
+    if (ActionId(p) != 2 && p->mHp > 0) {
+        p->SetAction(new (p) StateSCreatureCanNotAction(p, msg->mValue, 0xFFFF));
+    }
+}
+
+// 0x146: it guards.
+extern "C" void fn_2_BD158(SPlayer* p) {
+    if (ActionId(p) != 2) {
+        p->Guard();
+    }
+}
+
+struct PsAngle {
+    /* 0x0 */ u16 mId;
+    /* 0x4 */ Angle mAngle;
+};
+
+// 0x148: it escapes.
+extern "C" void fn_2_BD1B4(SPlayer* p, const PsAngle* msg) {
+    if (ActionId(p) != 2 && p->mHp > 0) {
+        p->SetAction(new (p) StateSCreatureEscape(p, msg->mAngle));
+    }
+}
+
+class StateSCreatureUseItem : public StateSCreatureDoAction {
+public:
+    StateSCreatureUseItem(SCreature* owner, u16 slot, int kind, u16 target, u16 b, int c);
+    StateSCreatureUseItem(SCreature* owner, u16 slot, u16 a, u16 b);
+    virtual int GetId();
+    virtual bool IsBlocked(SCreature* owner);
+    virtual void Act(SCreature* owner);
+    virtual void Finish(SCreature* owner);
+
+    /* 0x1C */ u16 mSlot;
+    /* 0x1E */ u16 mItem;
+    /* 0x20 */ int mKind;
+    /* 0x24 */ u16 mA;
+    /* 0x26 */ u16 mB;
+    /* 0x28 */ int mC;
+};
+
+struct PsUseItem {
+    /* 0x0 */ u16 mId;
+    /* 0x2 */ u16 mSlot;
+    /* 0x4 */ u16 mKind;
+    /* 0x6 */ u16 mTarget;
+    /* 0x8 */ u16 mB;
+    /* 0xC */ int mC;
+};
+
+// 0x149: it uses an item.
+extern "C" void fn_2_BD24C(SPlayer* p, const PsUseItem* msg) {
+    if (p->mFlags48) {
+        HANG();
+    }
+    if (ActionId(p) != 2) {
+        p->SetAction(new (p) StateSCreatureUseItem(p, msg->mSlot, msg->mKind, msg->mTarget, msg->mB, msg->mC));
+    }
+}
+
+// 0x14A: it uses an item on a target.
+extern "C" void fn_2_BD2F8(SPlayer* p, const PsUseItem* msg) {
+    if (p->mFlags48) {
+        HANG();
+    }
+    if (ActionId(p) != 2 && p->mHp > 0) {
+        p->SetAction(new (p) StateSCreatureUseItem(p, msg->mSlot, msg->mKind, msg->mTarget));
+    }
+}
+
+extern "C" void fn_2_BD3A8(SPlayer* p) {
+    p->SendJumpPoints(0);
+}
+
+void SendTeamList(SPlayer* player);
+
+extern "C" void fn_2_BD3CC(SPlayer* p) {
+    SendTeamList(p);
+}
+
+extern "C" void fn_2_A59D4(SCreature* c, SPlayer* by); // (placeholder)
+
+extern "C" void fn_2_BD3EC(SPlayer* p, const PsU16* msg) {
+    SCreature* c = p->mZone->Find(msg->mValue);
+    if (!(c->mType & 0x80)) {
+        c = 0;
+    }
+    if (c) {
+        fn_2_A59D4(c, p);
+    }
+}
+
+struct PsTechnique {
+    /* 0x0 */ u16 mId;
+    /* 0x2 */ u8 mTechnique;
+    /* 0x4 */ u16 mKind;
+    /* 0x6 */ u16 mTarget;
+    /* 0x8 */ int mArg;
+};
+
+// 0x14B?: it uses a technique (only Revive while down).
+extern "C" void fn_2_BD444(SPlayer* p, const PsTechnique* msg) {
+    if (ActionId(p) != 2) {
+        if (p->mHp <= 0 && msg->mTechnique != 0x34) {
+            if (p->m4EC) {
+                HostSendEscaped(p);
+                u16 id = p->mId;
+                if (BeginHostMsg(0x25F)) {
+                    HostWriteS16(id);
+                    EndHostMsg();
+                }
+            }
+        } else {
+            p->UseTechniqueAs(msg->mTechnique, msg->mKind, msg->mTarget, msg->mArg);
+        }
+    }
+}
+
+class StateSPlayerRequestConnectHands : public StateSCreatureDoAction {
+public:
+    StateSPlayerRequestConnectHands(SCreature* owner, u16 target);
+    virtual bool IsBlocked(SCreature* owner);
+    virtual void Fail(SCreature* owner);
+    virtual void Act(SCreature* owner);
+    virtual int GetId();
+
+    /* 0x1C */ int mReason;
+};
+
+// It asks to hold hands.
+extern "C" void fn_2_BD518(SPlayer* p, const PsU16* msg) {
+    if (ActionId(p) != 2 && p->mHp > 0) {
+        p->SetAction(new (p) StateSPlayerRequestConnectHands(p, msg->mValue));
+    }
+}
+
+extern "C" void fn_2_BD5B0(SPlayer* p) {
+    p->Halt(0, 0);
+}
+
+extern "C" void fn_2_BD5D8(SPlayer* p) {
+    fn_2_B3938(p);
+}
+
+extern "C" void fn_2_BD5F8(SPlayer* p) {
+    PlayerStop(p, 0);
+}
+
+extern "C" void fn_2_BD61C(SPlayer* p, const PsU16* msg) {
+    p->m48D = (u8)msg->mValue;
+}
+
+struct PsCheat {
+    /* 0x0 */ u16 mId;
+    /* 0x4 */ int mKind;
+};
+
+// The debug HP changes (0x1F9).
+extern "C" void fn_2_BD628(SPlayer* p, const PsCheat* msg) {
+    s16 hp = p->mHp;
+    if (hp > 0) {
+        switch (msg->mKind) {
+        case 0:
+            p->SetHp(hp + 10);
+            break;
+        case 1:
+            p->Damage(0, 10, 0, 0, 1);
+            break;
+        case 2:
+            p->Damage(0, hp - 1, 0, 0, 1);
+            break;
+        case 3:
+            p->SetHp(p->Base()->GetMaxHp());
+            break;
+        case 4:
+            p->Damage(0, hp, 0, 0, 1);
+            break;
+        }
+        HostAddressZone(p);
+        s16 now = p->mHp;
+        u16 id = p->mId;
+        if (BeginHostMsg(0x1F9)) {
+            HostWriteS16(id);
+            HostWriteS16(now);
+            EndHostMsg();
+        }
+    }
+}
+
+// The debug power changes.
+extern "C" void fn_2_BD76C(SPlayer* p, const PsCheat* msg) {
+    switch (msg->mKind) {
+    case 0:
+        p->GainPower(10);
+        break;
+    case 1:
+        p->LosePower(10);
+        break;
+    case 2:
+        p->SetPowerTo(p->Base()->GetMaxPower());
+        break;
+    case 3:
+        p->SetPowerTo(0);
+        break;
+    }
+}
+
+extern "C" void fn_2_BD80C() {
+}
+
+// A walk over the creatures of an area (ObjectIters00B71C.cpp).
+struct CreatureIter {
+    CreatureIter(Camera* area);
+    void Next();
+    SCreature** mBegin;
+    SCreature** mEnd;
+    SCreature** mCur;
+};
+
+// The debug: everyone with full power uses technique 200 (players) or 8.
+extern "C" void fn_2_BD810(SPlayer* p, const PsCheat* msg) {
+    int kind = msg->mKind;
+    if (kind < 2 && kind >= 0) {
+        CreatureIter it = CreatureIter((Camera*)p->mZone);
+        while (it.mCur < it.mEnd) {
+            SCreature* c = *it.mCur;
+            if (c->mHp > 0) {
+                c->SetPowerTo(c->Base()->GetMaxPower());
+                switch (msg->mKind) {
+                case 0:
+                    if (c->mType & 0x10) {
+                        c->UseTechniqueById(0xC8, 0xFFFF, 0);
+                    }
+                    break;
+                case 1:
+                    c->UseTechniqueById(8, 0xFFFF, 0);
+                    break;
+                }
+            }
+            it.Next();
+        }
+    }
+}
+
+SPlayer* WorldKeyB(void* creature) {
+    if (!(((SCreature*)creature)->mType & 0x10)) {
+        HANG();
+    }
+    return (SPlayer*)creature;
+}
+
+extern "C" void fn_2_BD93C() {
+}
+
+int NearerSortObj::Compare(SCreature* a, SCreature* b) const {
+    f32 da = CreatureDistance(mOwner->Base(), a->Base());
+    f32 db = CreatureDistance(mOwner->Base(), b->Base());
+    if (da == db) {
+        return 0;
+    }
+    if (da < db) {
+        return -1;
+    }
+    return 1;
+}
+
+u8 EnemyBindableInPreBindDistanceFilterObj::Test(SCreature* c) const {
+    u8 ok = 0;
+    if (SameSide(mOwner->Base(), c->Base()) && mOwner->V110(c) && ReachDistance(mOwner->Base(), c->Base()) < 3.0f) {
+        ok = 1;
+    }
+    return ok;
+}
+
+void* SPlayer::V108() {
+    return &m4CC;
+}
+
+SEquipSlots* SPlayer::GetEquipSlots() {
+    return (SEquipSlots*)&m4CC;
+}
+
+int SPlayer::V40() {
+    return (int)&m4E0;
+}
+
+CreatureWeapon* SPlayer::GetWeapon() {
+    return (CreatureWeapon*)m4D8;
+}
+
+u8 SPlayer::V64(SCreature* target) {
+    return fn_2_B5118(this, target);
+}
+
+u8 SPlayer::V80() {
+    return 1;
 }
