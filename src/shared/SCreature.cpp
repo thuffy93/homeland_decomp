@@ -381,7 +381,12 @@ extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // move 
 
 u8 IsBlockedAt(SCreature* c, Vec2* pos);                      // alone 0x1EB54 (Creature_2.cpp; placeholder)
 
-u8 LevelForExp(SCreature* c, u8 level, int oldExp, int newExp); // alone 0x1E0E4 (Creature_2.cpp; placeholder)
+#ifdef MODULE_SERVER
+#define LevelForExp fn_4_E4448
+#else
+#define LevelForExp fn_2_1E0E4
+#endif
+extern "C" u8 LevelForExp(SCreature* c, u8 level, int oldExp, int newExp); // Creature_2.cpp (placeholder)
 
 void MonsterUnveil(SMonster* m, s16 time);                      // alone 0xC7AE8 (SMonster.cpp; placeholder)
 

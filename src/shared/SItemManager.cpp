@@ -18,7 +18,7 @@ unsigned long strlen(const char* s);
 void* fn_80019178(void* array, int index); // CellArray::Get (main.dol)
 }
 
-void fn_800187B8(mpsStream* stream, u8* out, u32 count); // bytes (main.dol)
+extern "C" void fn_800187B8(mpsStream* stream, u8* out, u32 count); // bytes (main.dol)
 
 
 

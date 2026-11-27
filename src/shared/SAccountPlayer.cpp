@@ -416,15 +416,15 @@ struct ItemArrayIter {
     SItem** mCur;
 };
 
+struct Item;
+Item* ItemIterGet(ItemArrayIter* it); // ItemList.cpp
+
 #ifdef MODULE_SERVER
-#define ItemArrayItem fn_4_1CF0
 #define Player490Save fn_4_E7718
 #else
-#define ItemArrayItem fn_2_2394
 #define Player490Save fn_2_22884
 #endif
 extern "C" {
-SItem* ItemArrayItem(ItemArrayIter* it);       // (placeholder)
 void Player490Save(void* obj, void* out);       // the object at SPlayer+0x490 (placeholder)
 }
 
@@ -504,7 +504,7 @@ void SAccountPlayer::SendAppear() {
             ItemArrayIter it = ItemArrayIter(bag->mItems, n, 0);
             int i = 0;
             for (; !it.IsEnd(); it.Next(), i++) {
-                SItem* item = ItemArrayItem(&it);
+                SItem* item = (SItem*)ItemIterGet(&it);
                 ids[i] = item->mNetId;
                 kinds[i] = item->mId;
                 flags[i] = item->mState;
@@ -2704,6 +2704,41 @@ void* SAccountPlayer::V8C() {
 bool SAccountPlayer::V150() {
     return m4EC != 0;
 }
+
+#ifdef MODULE_SERVER
+ItemArrayIter::ItemArrayIter(SItem** items, int count, int reverse) {
+    mBegin = items;
+    mEnd = items + count;
+    mCount = count;
+    mReverse = reverse;
+    Reset();
+}
+
+void ItemArrayIter::Reset() {
+    mCur = mReverse == 0 ? mBegin : mEnd - 1;
+}
+
+u8 ItemArrayIter::IsEnd() {
+    u8 end = 0;
+    SItem** cur = mCur;
+    if (cur >= mEnd || cur < mBegin) {
+        end = 1;
+    }
+    return end;
+}
+
+void ItemArrayIter::Next() {
+    if (IsEnd()) {
+        while (true) {
+        }
+    }
+    if (mReverse == 0) {
+        mCur++;
+    } else {
+        mCur--;
+    }
+}
+#endif
 
 // A party member that cannot move along: guarding, or down and not
 // revived by the leader.
