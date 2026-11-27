@@ -3126,9 +3126,15 @@ void SCreature::MoveTo(const Vec2* pos, s16 motion, u8 face, f32 speed) {
     mPos = *pos;
     ResetTrail();
     mZone->Touch();
+#ifdef MODULE_SERVER
+    u16 id = mId;
+    f32 px = pos->x;
+    f32 py = pos->y;
+#else
     f32 px = pos->x;
     f32 py = pos->y;
     u16 id = mId;
+#endif
     if (BeginHostMsg(0x1E8)) {
         HostWriteU16(id);
         HostWriteFloat(px);
