@@ -271,8 +271,7 @@ static inline u32 Round8(u32 n) {
 }
 
 u8 mpsCipherManager::Setup(mtCipherModule* key, mtCipherModule* sendKey, mtCipherModule* recvKey, u16 sendLength, u16 recvLength, u32 blockLength) {
-    u32 keys = sendLength + recvLength;
-    keys = Round8(keys + 0xA);
+    u32 keys = Round8(0xA + sendLength + recvLength);
     u32 block = Round8(blockLength + 8);
     mBufferSize = keys >= block ? keys : block;
     mBuffer = (u8*)mtHeapAlloc(mBufferSize);
@@ -289,8 +288,7 @@ u8 mpsCipherManager::Setup(mtCipherModule* key, mtCipherModule* sendKey, mtCiphe
 }
 
 void mpsCipherManager::Reserve(u16 sendLength, u16 recvLength, u32 blockLength) {
-    u32 keys = sendLength + recvLength;
-    keys = Round8(keys + 0xA);
+    u32 keys = Round8(0xA + sendLength + recvLength);
     u32 block = Round8(blockLength + 8);
     mtHeapReserve(keys >= block ? keys : block);
     mtHeapReserve(sendLength >= recvLength ? sendLength : recvLength);
