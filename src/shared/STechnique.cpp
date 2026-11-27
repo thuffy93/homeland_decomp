@@ -250,6 +250,6 @@ int STechnique::RateImpl(SCreature* owner, bool flag) {
     return rate;
 }
 
-int STechnique::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechnique::V20(SCreature* owner, SCreature* target, bool flag) {
     return 0;
 }

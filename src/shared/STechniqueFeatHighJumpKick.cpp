@@ -21,7 +21,7 @@ public:
     STechniqueFeatHighJumpKick(u16 target);
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     int Rate(SCreature* owner, bool flag);
 };
 
@@ -95,7 +95,7 @@ static void OnKickEnd(SCreature* creature) {
     creature->OnEscaped();
 }
 
-int STechniqueFeatHighJumpKick::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueFeatHighJumpKick::V20(SCreature* owner, SCreature* target, bool flag) {
     Phenomenon* phenomenon = new PhenomenonDamageNormal(1, 1.15f * (s16)owner->Base()->GetAttack(1), 0x6E);
     int result = target->WouldReceive(owner, mId, phenomenon, flag ? 1 : 0);
     delete phenomenon;

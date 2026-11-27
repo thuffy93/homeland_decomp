@@ -12,7 +12,7 @@ public:
     STechniqueFeatCountdown(int id, int kind, u16 target);
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     Phenomenon* MakePhenomenon(SCreature* owner);
     int Rate(SCreature* owner, bool flag);
 };
@@ -48,7 +48,7 @@ Phenomenon* STechniqueFeatCountdown::MakePhenomenon(SCreature* owner) {
     return new PhenomenonDamageNormal(0, (int)(0.5f * (s16)owner->Base()->GetAttack(1)), VariantB(0x28, owner->unk2));
 }
 
-int STechniqueFeatCountdown::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueFeatCountdown::V20(SCreature* owner, SCreature* target, bool flag) {
     Phenomenon* phenomenon = MakePhenomenon(owner);
     int result = target->WouldReceive(owner, mId, phenomenon, flag ? 1 : 0);
     delete phenomenon;

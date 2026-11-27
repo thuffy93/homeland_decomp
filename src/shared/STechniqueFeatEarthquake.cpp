@@ -12,7 +12,7 @@ public:
     STechniqueFeatEarthquake(TechniqueParam& param);
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     Phenomenon* MakePhenomenon(SCreature* owner, SCreature* target);
 };
 
@@ -44,7 +44,7 @@ Phenomenon* STechniqueFeatEarthquake::MakePhenomenon(SCreature* owner, SCreature
     return new PhenomenonDamageNormal(0, amount, power);
 }
 
-int STechniqueFeatEarthquake::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueFeatEarthquake::V20(SCreature* owner, SCreature* target, bool flag) {
     Phenomenon* phenomenon = MakePhenomenon(owner, target);
     int result = target->WouldReceive(owner, mId, phenomenon, flag ? 1 : 0);
     delete phenomenon;

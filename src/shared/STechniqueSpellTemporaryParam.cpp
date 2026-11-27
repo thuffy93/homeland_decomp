@@ -19,7 +19,7 @@ public:
     STechniqueSpellTemporaryParam(TechniqueParam& param);
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     Phenomenon* MakePhenomenon(SCreature* owner, SCreature* target, int id);
     int Rate(SCreature* owner, bool flag);
 };
@@ -106,7 +106,7 @@ int STechniqueSpellTemporaryParam::Rate(SCreature* owner, bool flag) {
     return RateImpl(owner, flag);
 }
 
-int STechniqueSpellTemporaryParam::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueSpellTemporaryParam::V20(SCreature* owner, SCreature* target, bool flag) {
     Phenomenon* phenomenon = MakePhenomenon(owner, target, mId);
     int result = target->WouldReceive(owner, mId, phenomenon, flag ? 1 : 0);
     delete phenomenon;

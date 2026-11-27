@@ -20,7 +20,7 @@ public:
     STechniqueSpellFire(TechniqueParam& param);
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     Phenomenon* MakePhenomenon(SCreature* owner, u8 middle);
     u16 Power(SCreature* owner, u8 middle);
     static const SpellPower* FindPower(int id);
@@ -73,7 +73,7 @@ const SpellPower* STechniqueSpellFire::FindPower(int id) {
     HANG();
 }
 
-int STechniqueSpellFire::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueSpellFire::V20(SCreature* owner, SCreature* target, bool flag) {
     Phenomenon* phenomenon = MakePhenomenon(owner, 1);
     return WouldReceiveOnce(target, owner, mId, phenomenon, flag);
 }

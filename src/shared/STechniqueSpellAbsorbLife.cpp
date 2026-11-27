@@ -6,7 +6,7 @@ class STechniqueSpellAbsorbLife : public STechnique {
 public:
     STechniqueSpellAbsorbLife(TechniqueParam& param);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     void Apply(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     Phenomenon* MakePhenomenon(SCreature* owner, u8 middle) const;
     int Rate(SCreature* owner, bool flag);
@@ -52,7 +52,7 @@ Phenomenon* STechniqueSpellAbsorbLife::MakePhenomenon(SCreature* owner, u8 middl
     return new PhenomenonAbsorbLife(amount);
 }
 
-int STechniqueSpellAbsorbLife::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueSpellAbsorbLife::V20(SCreature* owner, SCreature* target, bool flag) {
     Phenomenon* phenomenon = MakePhenomenon(owner, 1);
     return WouldReceiveOnce(target, owner, mId, phenomenon, flag);
 }

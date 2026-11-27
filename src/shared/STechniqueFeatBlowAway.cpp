@@ -32,7 +32,7 @@ public:
     STechniqueFeatBlowAway(int id, int kind, u16 target);
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     Phenomenon* MakePhenomenon(SCreature* owner, int id, SCreature* target, int arg);
     void Report(SCreature* target, bool moved);
     int Variant(SCreature* owner);
@@ -186,7 +186,7 @@ int STechniqueFeatBlowAway::Variant(SCreature* owner) {
     }
 }
 
-int STechniqueFeatBlowAway::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueFeatBlowAway::V20(SCreature* owner, SCreature* target, bool flag) {
     Phenomenon* p = MakePhenomenon(owner, mId, 0, 0);
     int result = target->WouldReceive(owner, mId, p, flag ? 1 : 0);
     delete p;

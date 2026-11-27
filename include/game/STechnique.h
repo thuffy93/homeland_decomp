@@ -83,7 +83,7 @@ public:
     virtual void V18(SCreature* owner) {}                   // slot 0x18
     virtual int V1C(SCreature* owner);                      // slot 0x1C
     // Whether the technique would affect the target (placeholder).
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag); // slot 0x20
+    virtual int V20(SCreature* owner, SCreature* target, bool flag); // slot 0x20
 };
 
 // Builds technique `id` in `buf` (STechnique.cpp's factory; placeholder).

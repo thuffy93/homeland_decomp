@@ -8,7 +8,7 @@ public:
     STechniqueFeatBreath(TechniqueParam& param);
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     Phenomenon* MakePhenomenon(SCreature* owner, u8 middle);
     int Rate(SCreature* owner, bool flag);
 };
@@ -52,7 +52,7 @@ Phenomenon* STechniqueFeatBreath::MakePhenomenon(SCreature* owner, u8 middle) {
     }
 }
 
-int STechniqueFeatBreath::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueFeatBreath::V20(SCreature* owner, SCreature* target, bool flag) {
     Phenomenon* phenomenon = MakePhenomenon(owner, 1);
     return WouldReceiveOnce(target, owner, mId, phenomenon, flag);
 }

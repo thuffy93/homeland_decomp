@@ -34,7 +34,7 @@ public:
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void OnStart(SCreature* owner);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     void ApplyAll(SCreature* owner, TechniqueMsg* msg, u8 max);
     void ApplyAround(SCreature* owner, TechniqueMsg* msg, u8 max);
     Phenomenon* MakePhenomenon(SCreature* owner, int id);
@@ -143,7 +143,7 @@ u8 STechniqueFeatRockstoneWidely::MaxTargets() {
     return 1;
 }
 
-int STechniqueFeatRockstoneWidely::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueFeatRockstoneWidely::V20(SCreature* owner, SCreature* target, bool flag) {
     mRated++;
     Phenomenon* p = MakePhenomenon(owner, mId);
     int result = target->WouldReceive(owner, mId, p, flag ? 1 : 0);

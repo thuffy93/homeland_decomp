@@ -7,7 +7,7 @@ public:
     STechniqueSpellAbsorbPow(TechniqueParam& param);
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     int Rate(SCreature* owner, bool flag);
 
     /* 0x10 */ u8 mCount; // targets counted by V20 while rating
@@ -51,7 +51,7 @@ int STechniqueSpellAbsorbPow::Rate(SCreature* owner, bool flag) {
     return rate / mCount;
 }
 
-int STechniqueSpellAbsorbPow::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueSpellAbsorbPow::V20(SCreature* owner, SCreature* target, bool flag) {
     Phenomenon* phenomenon = MakeAbsorbPow(owner, target, mId, flag ? 1 : 0);
     int result = target->WouldReceive(owner, mId, phenomenon, flag ? 1 : 0);
     delete phenomenon;

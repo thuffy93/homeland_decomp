@@ -7,7 +7,7 @@ public:
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual u8 CanUse(SCreature* owner, int arg);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
 };
 
 STechniqueFeatDevilForceVeil::STechniqueFeatDevilForceVeil(TechniqueParam& param) : STechnique(param) {}
@@ -36,7 +36,7 @@ u8 STechniqueFeatDevilForceVeil::CanUse(SCreature* owner, int arg) {
     return CanUseImpl(owner, arg, 0);
 }
 
-int STechniqueFeatDevilForceVeil::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueFeatDevilForceVeil::V20(SCreature* owner, SCreature* target, bool flag) {
     SMonster* monster = AsMonster(owner);
     if (monster && monster->CanBeVeiled()) {
         return 100;

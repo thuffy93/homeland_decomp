@@ -7,7 +7,7 @@ public:
     STechniqueFeatSentinelZapWidely(TechniqueParam& param);
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     int Rate(SCreature* owner, bool flag);
 };
 
@@ -29,7 +29,7 @@ void STechniqueFeatSentinelZapWidely::ApplyTo(SCreature* owner, SCreature* targe
     msg->Add(&result);
 }
 
-int STechniqueFeatSentinelZapWidely::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueFeatSentinelZapWidely::V20(SCreature* owner, SCreature* target, bool flag) {
     PhenomenonFire fire(0, 0xCD, 0);
     return target->WouldReceive(owner, mId, &fire, flag ? 1 : 0);
 }

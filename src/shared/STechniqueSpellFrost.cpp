@@ -19,7 +19,7 @@ public:
     STechniqueSpellFrost(int id, int kind, u16 target);
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     Phenomenon* MakePhenomenon(SCreature* owner, int id, u8 middle);
     int Rate(SCreature* owner, bool flag);
 };
@@ -91,7 +91,7 @@ Phenomenon* STechniqueSpellFrost::MakePhenomenon(SCreature* owner, int id, u8 mi
     return new PhenomenonCold(2, amount, VariantB(0x7C, owner->unk2), condition * (u8)owner->Base()->GetMind(), info);
 }
 
-int STechniqueSpellFrost::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueSpellFrost::V20(SCreature* owner, SCreature* target, bool flag) {
     Phenomenon* phenomenon = MakePhenomenon(owner, mId, 1);
     int result = target->WouldReceive(owner, mId, phenomenon, flag ? 1 : 0);
     delete phenomenon;

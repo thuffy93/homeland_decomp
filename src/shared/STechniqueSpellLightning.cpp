@@ -104,7 +104,7 @@ public:
     // ConditionObj vtable right after ConditionObjNotBind's in .data.
     virtual void Execute(SCreature* owner, s16* time);
     virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
-    virtual int V20(SCreature* owner, SCreature* target, u8 flag);
+    virtual int V20(SCreature* owner, SCreature* target, bool flag);
     void ApplyRandom(SCreature* owner, CreatureList list, int count, TechniqueMsg* msg);
     int Damage(SCreature* owner, u8 middle);
     int Rate(SCreature* owner, bool flag);
@@ -197,7 +197,7 @@ int STechniqueSpellLightning::Rate(SCreature* owner, bool flag) {
     return rate / mRated * MinU8(mRated, GetLightningInfo(mId)->mTargets);
 }
 
-int STechniqueSpellLightning::V20(SCreature* owner, SCreature* target, u8 flag) {
+int STechniqueSpellLightning::V20(SCreature* owner, SCreature* target, bool flag) {
     mRated++;
     const LightningInfo* info = GetLightningInfo(mId);
     u16 netId = owner->unk2;
