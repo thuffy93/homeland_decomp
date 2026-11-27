@@ -53,7 +53,7 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
 | odenotstub | 8006D98C | 8006D994 | 1/1 | |
 | dvd | 8006D994 | 80071F20 | 89/89 | TP / MP6 86/89 |
 | **AVE-TCP 1.27** | 80071F20 | 800A5970 | 39/768 | Nintendont signatures only |
-| **mdm** | 800A5970 | 800A8364 | `MDMInit` (guess) at 800A6920 | no public source |
+| **mdm** | 800A5970 | 800A8364 | 17/24 (99.8%) | written from asm (`src/mdm/mdm.c`, GC/1.2.5n + `-char signed`) |
 | eth | 800A8364 | 800AC970 | 14/20, plus 4 guesses | mkdd `eth.c` |
 
 - **AVE-TCP:** the signature matches name `avetcp_init` (8009CE74, the function that references the version string), `avetcp_term`, and the `ppp_*`, `dix_*`, `dns_*`, `tcp_*`, `udp_*`, `if_*`, `DHCP_*` and `route4_add` APIs. They mark the layer boundaries but leave the internals unnamed. Two pairs come out ambiguous: `tcp_setsockopt`/`getsockopt` and `tcp_stat`/`getaddr`.
@@ -171,5 +171,5 @@ Data layout notes for OS, GX and texPalette:
    - `-DDOLPHIN_SDK -DSDK_REVISION=1`.
 2. Apply names from `sdk_map.tsv` and split the units from `sdk_units.txt`. Done for every Dolphin SDK library, plus `AXComp.c`.
 3. Build OS and GX with `SDK_REVISION=2`. Done.
-4. Port ETH from doldecomp/mkdd `libs/dolphin/eth/eth.c` and adapt it to the Aug 2004 version.
-5. Leave AVE-TCP, MDM and NETCFG as asm. Use the Nintendont names only as anchors.
+4. Port ETH from doldecomp/mkdd `libs/dolphin/eth/eth.c` and adapt it to the Aug 2004 version. Done 2026-11-27: `src/eth/eth.c` is Matching, 20/20.
+5. MDM is written from asm (99.8%). NETCFG stays asm. Cuyler36/dolnetbp has MDM/ETH/NETCFG sources, but no licence, so this repo does not import them (the user's decision, 2026-11-27). Use the Nintendont names only as anchors.
