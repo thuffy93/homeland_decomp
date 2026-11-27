@@ -543,10 +543,10 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
 /* Adds a name server (an address of family 4 or 6): its index, or -2 if
  * it is listed already or the list is full. */
 s32 dns_set_server(AveAddr* a) {
+    s16 r;
+    s16 i;
     AveAddr* s;
     AveAddr* free;
-    s16 i;
-    s16 r;
 
     if (fn_800736B4(8) == 0) {
         return -9;
@@ -1351,8 +1351,8 @@ s32 fn_800874D4(DnsName* e, DnsRecord* rec);
  * from it). */
 DnsRecord* fn_800873DC(DnsName* owner) {
     DnsRecord* best;
-    DnsRecord* r;
     s16 i;
+    DnsRecord* r;
 
     if (owner == 0) {
         return 0;
@@ -1419,8 +1419,8 @@ s32 fn_800874D4(DnsName* e, DnsRecord* rec) {
 
 /* Appends record rec to name e's list. */
 s32 fn_80087644(DnsName* e, DnsRecord* rec) {
-    DnsRecord* r;
     s16 i;
+    DnsRecord* r;
 
     if (e == 0 || rec == 0) {
         return -1;

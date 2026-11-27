@@ -659,6 +659,7 @@ s32 fn_8009E4F0(s32 h, s32 a, u32 b) {
 s32 fn_8009919C(s32 n, s32 a, u32 b);
 
 s32 fn_8009E58C(s32 h, s32 a, u32 b) {
+    s32 r;
 
     if (h & 0xC00) {
         return -2;
@@ -668,9 +669,9 @@ s32 fn_8009E58C(s32 h, s32 a, u32 b) {
         return -2;
     }
     LOCK();
-    h = fn_8009919C(h, a, b);
+    r = fn_8009919C(h, a, b);
     UNLOCK();
-    return h;
+    return r;
 }
 
 s32 fn_800993A4(s32 n, s32 a, s32 b, s32 c, s32 d);
@@ -875,9 +876,11 @@ void fn_80099818(s32 n, void* opts, void* timeouts);
 s32 fn_80099878(s32 n, AveAddr* addr, s32 a, s32 b);
 
 s32 tcp_listen(s32 h, AveAddr* addr, s32 a, s32 b, TcpOpts* opts, TcpTimeouts* timeouts) {
+    TcpTimeouts noTimeouts;
     AveAddr none;
     TcpOpts noOpts;
-    TcpTimeouts noTimeouts;
+    s16 sfill0;
+    s32 sfill1;
 
     if (h & 0xC00) {
         return -4;

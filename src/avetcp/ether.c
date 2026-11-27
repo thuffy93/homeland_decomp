@@ -514,8 +514,8 @@ s32 fn_800A2AF8(s16 unit, u8* out) {
 /* Leaves a multicast address. */
 s32 fn_800A2B58(s16 unit, u8* addr) {
     s32 unused0; /* frame filler */
-    EtherMulti* m;
     s32 i;
+    EtherMulti* m;
 
     if (unit != 0) {
         return -0x113;
@@ -534,9 +534,9 @@ s32 fn_800A2B58(s16 unit, u8* addr) {
 /* Joins a multicast address. */
 s32 fn_800A2BFC(s16 unit, u8* addr) {
     s32 unused0; /* frame filler */
-    EtherMulti* m;
     s32 i;
     EtherMulti* free;
+    EtherMulti* m;
 
     if (unit != 0) {
         return -0x113;
@@ -906,9 +906,10 @@ s16 fn_800A33F4(PppoeSession* s) {
 
 /* The end-of-list tag. */
 s16 fn_800A3574(u8** p) {
-    s32 unused0; /* frame filler */
     u16 t;
     u16 n;
+    s16 unused1;
+    s32 unused0;
 
     t = 0;
     fn_80074960(*p, &t, 2);

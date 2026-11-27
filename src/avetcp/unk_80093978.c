@@ -1560,6 +1560,8 @@ s16 fn_80095930(u8 *arg0) {
     u16 sp1C;
     u32 sp18;
     u32 sp14;
+    s16 sfill0;
+    s32 sfill1;
     TcpHdr *th;
     TcpGlob *g;
     u8 *opt;

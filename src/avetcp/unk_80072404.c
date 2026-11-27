@@ -165,9 +165,9 @@ s32 *fn_80072544(void) {
 s32 fn_8007261C(s32 arg0, s32 arg1) {
     s32 unused0; /* frame filler */
     s32 temp_r0;
-    s32 temp_r29;
-    s32 temp_r30;
     s32 temp_r31;
+    s32 temp_r30;
+    s32 temp_r29;
 
     temp_r29 = lbl_804D8AE8;
     fn_800741A8(lbl_804D8AEC);

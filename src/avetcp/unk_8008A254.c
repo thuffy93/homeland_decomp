@@ -152,9 +152,9 @@ typedef struct In4State {
 s32 fn_8008A47C(u8 *out, s32 dst, s16 idx) {
     In4State *st = (In4State *)lbl_804A22A0;
     In4If *ifp;
-    In4Addr *a;
-    s16 k;
     s16 max;
+    s16 k;
+    In4Addr *a;
 
     if (idx < 0 || idx >= st->mIfCount) {
         return -6;

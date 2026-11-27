@@ -326,9 +326,9 @@ typedef struct VjComp {
 } VjComp;
 
 s32 *fn_8007F94C(s16 arg0, s16 arg1) {
-    VjComp* comp = (VjComp*)lbl_804A0E20;
     VjCstate* tstate;
     s16 i;
+    VjComp* comp = (VjComp*)lbl_804A0E20;
 
     if (arg0 > 0 && arg0 <= 16) {
         comp->mRstate = comp->mRstates;

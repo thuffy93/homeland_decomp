@@ -59,20 +59,18 @@ s16 fn_80085308(IfOps* ops, s16 flags);
 /* Hands a received packet of type to the interface (IP, ARP and IPv6 go to
  * the IP input). */
 void fn_80084800(void* pkt, s32 a, s16 n, s32 b, u16 type) {
-    if (n < 0) {
+    if (n < 0 || !(n < lbl_804D8BF0.mCount)) {
         return;
     }
-    if (n < lbl_804D8BF0.mCount) {
-        switch (type) {
-        default:
-            lbl_804D8BF0.mEntries[n].mOps.mOutput(b, pkt);
-            break;
-        case 0x800:
-        case 0x806:
-        case 0x86DD:
-            fn_80094E5C(pkt);
-            break;
-        }
+    switch (type) {
+    default:
+        lbl_804D8BF0.mEntries[n].mOps.mOutput(b, pkt);
+        break;
+    case 0x800:
+    case 0x806:
+    case 0x86DD:
+        fn_80094E5C(pkt);
+        break;
     }
 }
 
@@ -253,9 +251,9 @@ s16 fn_80084F54(s16 n, s16 kind) {
     if (kind == -1) {
         return e->mMtu;
     }
-    mtu = e->mOps.mMtu(kind);
-    if (e->mMtu != 0 && mtu >= e->mMtu) {
-        mtu = e->mMtu;
+    mtu = ((s16 (*)(s16))e->mOps.mMtu)(kind);
+    if (e->mMtu != 0) {
+        mtu = (mtu < e->mMtu) ? mtu : e->mMtu;
     }
     return mtu;
 }

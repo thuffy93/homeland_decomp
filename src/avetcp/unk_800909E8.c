@@ -298,7 +298,7 @@ s32 fn_80090F04(s32 arg0, s32 arg1) {
 
 s32 fn_80090FB8(s32 arg0) {
     s32 sp1C;
-    s32 spC;
+    u8 spC[0x10];
     s32 temp_r31;
     u8 *temp_r3;
 
@@ -309,10 +309,10 @@ s32 fn_80090FB8(s32 arg0) {
     FIELD(temp_r3, s32 *, 4) = 0;
     FIELD(temp_r3, s32 *, 8) = 0;
     fn_8008FC78(&sp1C, 2);
-    if (fn_8008FA84(&spC, arg0) < 0) {
-        fn_80074940(&spC, 0, 0x10);
+    if (fn_8008FA84(spC, arg0) < 0) {
+        fn_80074940(spC, 0, 0x10);
     }
-    temp_r31 = fn_80093054((u8 *)(temp_r3), (u8 *)((u8*)&spC), (s32)(arg0));
+    temp_r31 = fn_80093054((u8 *)(temp_r3), spC, (s32)(arg0));
     fn_80081BF8(temp_r3);
     return temp_r31;
 }

@@ -451,3 +451,14 @@ passes, fn_8007E6FC's struct slot (it sits 4 bytes higher than the
 original's; reordering and widening didn't move it), fn_80085090/8008510C's
 separate sign-extended index (a separate index variable and an s32 parameter
 both failed).
+
+## Polish pass 9
+
+Six more functions exact (fn_80084F54, fn_800A3574, fn_8007261C, fn_80087644, fn_800A2B58, fn_800A2BFC), 21 up, none down. No unit became Matching: the closest (unk_80084800, unk_800A3F0C) still have 3–5 functions at 93–99% held by register choice.
+
+- **New tool `tools/avetcp/slotfit.py <unit> <fn>...`:** searches orders of a function's leading plain declarations (cast initializers allowed, no calls) plus up to two fillers (`s16`/`s32`), keeping the best score. It found the layouts for four of the six (slot and frame misses the order rules don't predict). Run it on any function whose diff is only stack offsets or the frame size.
+- **A call through a generic `s32 (*)()` op whose result the original leaves unextended** is an `s16`-returning call: cast at the call, `((s16 (*)(s16))e->mOps.mMtu)(kind)` (fn_80084F54). Combined with a ternary min inside `if (x != 0)` it reproduces the `beq`/`bge`/`b`/`mr` tail.
+- **`if (a < 0 || !(a < count)) return;`** gives the `blt`-into-code + `b` past shape (fn_80084800, 93.8 → 96.7%).
+- **One variable, two roles (again):** fn_800A4318 reuses `hdr` for `s->mMac` (`hdr = s->mMac;` before the peer copy), which fixes its saved-register order (90.2 → 95.2%).
+- **The pass-8 tools (splitassign/localbase/framefit) are spent:** a sweep over 4 units changed 5 functions by 1–2 points and none to 100%; it was stopped early.
+- Resisted: fn_8009E58C/fn_8009E4F0 (frame 8 bytes bigger than the original's with no named locals; a result local, param reuse and an extra local didn't shrink it), fn_8008489C/fn_800848F0 (the final `total == stored` clamp's `beq`/`b`), fn_800A400C (the table base goes through r0), fn_800A4318's two load placements, fn_8007F94C (r5 vs r7), fn_8008A47C.

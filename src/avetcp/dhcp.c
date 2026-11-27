@@ -269,7 +269,8 @@ s32 fn_8009F8D0(u8* m) {
         p += 0xFF;
     } else if (n != 0) {
         p[0] = 0xC;
-        k = n + 1;
+        k = n;
+        k += 1;
         p[1] = k;
         p += 2;
         fn_80074960(p, (g + 0x1294), k);
@@ -305,7 +306,8 @@ s32 fn_8009FA64(u8* m) {
     *(s32*)(m + 0xEC) = lbl_804D8C40;
     m[0xF0] = 0x35;
     m[0xF1] = 1;
-    p = m + 0xEC + 0xA;
+    p = m + 0xEC;
+    p += 0xA;
     m[0xF2] = 3;
     m[0xF3] = 0x3D;
     m[0xF4] = 7;
@@ -356,7 +358,8 @@ s32 fn_8009FA64(u8* m) {
         p += 0xFF;
     } else if (n != 0) {
         p[0] = 0xC;
-        k = n + 1;
+        k = n;
+        k += 1;
         p[1] = k;
         p += 2;
         fn_80074960(p, (g + 0x1294), k);
@@ -390,7 +393,8 @@ s32 fn_8009FCF0(u8* m) {
     *(u16*)(m + 0xA) = 0;
     fn_80074960(m + 0x1C, lbl_804D8C10, 6);
     *(s32*)(m + 0xEC) = lbl_804D8C40;
-    p = m + 0xEC + 0xA;
+    p = m + 0xEC;
+    p += 0xA;
     m[0xF0] = 0x35;
     m[0xF1] = 1;
     m[0xF2] = 1;
@@ -428,7 +432,8 @@ s32 fn_8009FCF0(u8* m) {
         p += 0xFF;
     } else if (n != 0) {
         p[0] = 0xC;
-        k = n + 1;
+        k = n;
+        k += 1;
         p[1] = k;
         p += 2;
         fn_80074960(p, (g + 0x1294), k);
@@ -698,7 +703,8 @@ s32 fn_800A057C(void) {
                 wait = lbl_804D6AF0[lbl_804D8C84];
             }
             fn_80073E4C(&r);
-            lbl_804D8C8C = r % 2000 + wait * 1000 - 1000;
+            lbl_804D8C8C = r % 2000;
+            lbl_804D8C8C += wait * 1000 - 1000;
             lbl_804D8C00 = 2;
         }
         break;
@@ -1141,7 +1147,8 @@ s32 fn_800A15C0(s16 id, s16 len, const void* data) {
     r = -1;
     for (i = 0; i < 12; i++, o++) {
         if (id == o->mId) {
-            e = &lbl_80176530[i];
+            e = lbl_80176530;
+            e += i;
             r = 0;
             switch (e->mKind) {
             case 0:
@@ -1151,9 +1158,11 @@ s32 fn_800A15C0(s16 id, s16 len, const void* data) {
                     fn_80074960(lbl_80176530[i].mData, data, lbl_80176530[i].mSize);
                     if (e->mKind == 0) {
                         if (len < lbl_80176530[i].mSize) {
-                            end = lbl_80176530[i].mData + len;
+                            end = lbl_80176530[i].mData;
+                            end += len;
                         } else {
-                            end = lbl_80176530[i].mData + lbl_80176530[i].mSize - 1;
+                            end = lbl_80176530[i].mData;
+                            end += lbl_80176530[i].mSize - 1;
                         }
                         *end = 0;
                     }

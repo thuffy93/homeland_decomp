@@ -125,6 +125,7 @@ s16 fn_800A4114(u8* buf, u16 size, u16* outLen) {
     u16 type;
     u8* frame;
     u16 len;
+    s32 sfill1;
     u16 plen;
     AveTime now;
     s16 i;
@@ -183,8 +184,8 @@ s32 fn_800A4318(s16 n, u8* frame, s16 len) {
     PppoeSession* s;
     u8* hdr;
     u16 type;
-    u8 code;
     u8 verType;
+    u8 code;
     u16 id;
     s16 size;
 
@@ -205,8 +206,9 @@ s32 fn_800A4318(s16 n, u8* frame, s16 len) {
     size = len;
     fn_80074960(hdr + 4, &size, 2);
     type = 0x8864;
+    hdr = s->mMac;
     fn_80074960(frame, s->mPeerMac, 6);
-    fn_80074960(frame + 6, s->mMac, 6);
+    fn_80074960(frame + 6, hdr, 6);
     fn_80074960(frame + 0xC, &type, 2);
     s->mFrameLen = len + 0x14;
     if (s->mFrameLen < 0x3C) {
