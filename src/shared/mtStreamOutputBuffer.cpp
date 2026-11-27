@@ -118,7 +118,7 @@ mtStaticMemoryManager::mtStaticMemoryManager() {
 // ---- mtStreamInputBuffer ---------------------------------------------------
 
 // The position an offset from the start, end or cursor (whence 0-2) names.
-static inline u8 FindPosition(u32 size, u32 cur, int offset, int whence, u32& pos) {
+static inline u8 FindPosition(const u32& size, const u32& cur, int offset, int whence, u32& pos) {
     switch (whence) {
     case 0:
         if (offset < 0 || size < (u32)offset) {
