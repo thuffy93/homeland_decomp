@@ -422,9 +422,20 @@ static const Sprite sTabs[4] = {
     {28, 151, 0, 0, 104, 56},
 };
 
-static inline void DrawSprite(const Sprite* s) {
-    ScreenRect uv(s->u, s->v, s->u + s->w, s->v + s->h);
-    fn_8003052C(0x11, &uv, s->x, s->y, 900.0f);
+struct UV {
+    int u0, v0, u1, v1;
+};
+
+static inline void SetUV(UV* uv, const Sprite* s) {
+    uv->u0 = s->u;
+    uv->v0 = s->v;
+    uv->u1 = s->u + s->w;
+    uv->v1 = s->v + s->h;
+}
+
+static inline void DrawSprite(UV* uv, const Sprite* s) {
+    SetUV(uv, s);
+    fn_8003052C(0x11, uv, s->x, s->y, 900.0f);
 }
 
 void CModeGameAccessory::DrawScreen() {
@@ -438,20 +449,22 @@ void CModeGameAccessory::DrawScreen() {
     }
     fn_8002F230();
     fn_8003061C(0x10, 0.0f, 0.0f, 900.0f);
-    DrawSprite(&sTabOn[mPage]);
+    UV uv;
+    DrawSprite(&uv, &sTabOn[mPage]);
     for (int i = 3; i >= 0; i--) {
         RGBA c = {0xFF, 0xFF, 0xFF, 0x00};
         c.a = 255.0f * mTabFade[i];
         GXSetChanMatColor(4, *(TextColor*)&c);
-        DrawSprite(&sTabs[i]);
+        DrawSprite(&uv, &sTabs[i]);
         GXSetChanMatColor(4, *(const TextColor*)&COLOR_WHITE);
     }
     f32 blink = __fabs(mBlink);
     RGBA c = {0xFF, 0xFF, 0xFF, 0x00};
     const Sprite* spot = &sCursorSpots[mCursor];
+    SetUV(&uv, spot);
     c.a = 255.0f * blink;
     GXSetChanMatColor(4, *(TextColor*)&c);
-    DrawSprite(spot);
+    fn_8003052C(0x11, &uv, spot->x, spot->y, 900.0f);
     GXSetChanMatColor(4, *(const TextColor*)&COLOR_WHITE);
     mBlink -= 0.03;
     if (mBlink <= -1.0f) {
