@@ -1274,6 +1274,18 @@ struct SCreatureStatus {
     /* 0xD */ u8 mKindD; // 0x17: STechniqueChangeCondition 0x44 is stronger (placeholder)
 };
 
+// A "thought being" (SThoughtBeing.cpp; type 0x8100): a creature that only
+// runs its script (its onTouch when a player touches it). Placeholder names.
+class SThoughtBeing : public SCreature {
+public:
+    SThoughtBeing(int a);
+    virtual ~SThoughtBeing();
+    virtual u8 V60() { return 0; }
+    virtual void V90(int noWarp);
+    virtual void V94();
+    virtual void Escape();
+};
+
 // A monster (SMonster.cpp; type & 0x20). Placeholder names.
 class SMonster : public SCreature {
 public:
