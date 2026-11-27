@@ -2007,6 +2007,9 @@ struct FollowerRingIter {
     SCreatureRing4* mRing;
     int mIndex;
 };
+static inline FollowerRingIter BeginFollowers(SCreatureRing4* ring) {
+    return FollowerRingIter(ring);
+}
 
 // Whether its turn must still wait (a follower or the queue holds one).
 u8 SPlayer::IsTurnWaitDone() {
@@ -2551,7 +2554,7 @@ extern "C" void fn_2_B993C(SPlayer* p) {
 int SPlayer::FindFollower(SCreature* c) {
     if (mFollowers.mCount > 0) {
         int i = 0;
-        for (FollowerRingIter it(&mFollowers); it.mIndex < it.mRing->mCount; it.Next()) {
+        for (FollowerRingIter it = BeginFollowers(&mFollowers); it.mIndex < it.mRing->mCount; it.Next()) {
             if (it.Get() == c) {
                 return i;
             }
@@ -3288,15 +3291,21 @@ void SPlayer::ChainByKind(ScriptObject* list, u8 withSelf) {
 }
 
 // Its whole party: its leader's group and every hand-holding member's group.
+#ifdef MODULE_SERVER
+#define NEAR_PARTY_MAX 0x23
+#else
+#define NEAR_PARTY_MAX 0x12
+#endif
+
 void SPlayer::NearParty(ScriptObject* list) {
     SPlayer* leader = (SPlayer*)mLeader;
     if (!leader) {
         leader = this;
     }
-    NearEntry all[0x12];
-    int n = leader->CollectChain(0, 0x12, all, 0.0f);
+    NearEntry all[NEAR_PARTY_MAX];
+    int n = leader->CollectChain(0, NEAR_PARTY_MAX, all, 0.0f);
     Vec2 pos = leader->mPos;
-    NearEntry hands[0x12];
+    NearEntry hands[NEAR_PARTY_MAX];
     int m = 0;
     for (SCreature* c = ResolveFirst(leader); c; c = c->GetLinked(1)) {
         if (c != this) {
@@ -3304,15 +3313,16 @@ void SPlayer::NearParty(ScriptObject* list) {
             hands[m++].mDistance = fn_8000874C(&pos, &c->mPos);
             SPlayer* p = c->mType == 0x8011 ? (SPlayer*)c : 0;
             if (p) {
-                NearEntry more[0x12];
-                int k = p->CollectChain(0, 0x12, more, 0.0f);
+                NearEntry more[NEAR_PARTY_MAX];
+                int k = p->CollectChain(0, NEAR_PARTY_MAX, more, 0.0f);
                 if (k > 0) {
-                    n = MergeNear(0x12, all, n, more, k);
+                    n = MergeNear(NEAR_PARTY_MAX, all, n, more, k);
                 }
             }
         }
     }
-    n = RemoveNear(all, MergeNear(0x12, all, n, hands, m), this);
+    n = RemoveNear(all, MergeNear(NEAR_PARTY_MAX, all, n, hands, m), this);
+#ifndef MODULE_SERVER
     SAccountPlayer* account = mType == 0x8011 ? (SAccountPlayer*)this : 0;
     if (account) {
         SCreature* partner = account->Partner();
@@ -3320,6 +3330,7 @@ void SPlayer::NearParty(ScriptObject* list) {
             n = RemoveNear(all, n, partner);
         }
     }
+#endif
     SortByDistance(n, all);
     if (n > 0x28) {
         n = 0x28;
