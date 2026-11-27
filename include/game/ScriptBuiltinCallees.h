@@ -532,32 +532,32 @@ int AmountOf__9SCreatureFP10PhenomenonP9SCreaturei(void*, void*, void*, bool);
 #define SBC_B23F0 AmountOf__9SCreatureFP10PhenomenonP9SCreaturei
 int Unequip__14SAccountPlayerFP5SItemi(void*, void*, int);
 #define SBC_B4A0C Unequip__14SAccountPlayerFP5SItemi
-int fn_4_27038(int);
-#define SBC_B5D04 fn_4_27038
+int GetLookKind__7SPlayerFv(int);
+#define SBC_B5D04 GetLookKind__7SPlayerFv
 int fn_4_27040(int, int);
 #define SBC_B5D0C fn_4_27040
-int fn_4_2AA6C(int, int);
-#define SBC_B96B0 fn_4_2AA6C
-int fn_4_2AB78(int);
-#define SBC_B97A4 fn_4_2AB78
+int AddFollower__7SPlayerFP9SCreature(int, int);
+#define SBC_B96B0 AddFollower__7SPlayerFP9SCreature
+int FollowersFull__7SPlayerFv(int);
+#define SBC_B97A4 FollowersFull__7SPlayerFv
 int RemoveFollower__7SPlayerFP9SCreature(int, int);
 #define SBC_B97BC RemoveFollower__7SPlayerFP9SCreature
 int fn_4_2ACD8(int);
 #define SBC_B98EC fn_4_2ACD8
-int fn_4_2ADAC(void*, void*);
-#define SBC_B99C0 fn_4_2ADAC
-int fn_4_2B1C4(int, int);
-#define SBC_B9D24 fn_4_2B1C4
-u8 fn_4_2B54C(int, int);
-#define SBC_BA0AC fn_4_2B54C
-int fn_4_2C26C(int, int);
-#define SBC_BAB30 fn_4_2C26C
-int fn_4_2CDAC(int, int, u8, f32);
-#define SBC_BB650 fn_4_2CDAC
-int fn_4_2CEF8(int, int, u8);
-#define SBC_BB79C fn_4_2CEF8
-int fn_4_2CFE0(int, int);
-#define SBC_BB884 fn_4_2CFE0
+int FindFollower__7SPlayerFP9SCreature(void*, void*);
+#define SBC_B99C0 FindFollower__7SPlayerFP9SCreature
+int CanFollowAlone__FP7SPlayerP9SCreature(int, int);
+#define SBC_B9D24 CanFollowAlone__FP7SPlayerP9SCreature
+u8 AnyBinderV64__7SPlayerFP9SCreature(int, int);
+#define SBC_BA0AC AnyBinderV64__7SPlayerFP9SCreature
+int SendJumpPoints__7SPlayerFSc(int, int);
+#define SBC_BAB30 SendJumpPoints__7SPlayerFSc
+int NearChain__7SPlayerFP12ScriptObjectUcf(int, int, u8, f32);
+#define SBC_BB650 NearChain__7SPlayerFP12ScriptObjectUcf
+int ChainByKind__7SPlayerFP12ScriptObjectUc(int, int, u8);
+#define SBC_BB79C ChainByKind__7SPlayerFP12ScriptObjectUc
+int NearParty__7SPlayerFP12ScriptObject(int, int);
+#define SBC_BB884 NearParty__7SPlayerFP12ScriptObject
 int WorldKeyB__FPv(int);
 #define SBC_BD92C WorldKeyB__FPv
 int fn_4_30624(int, u8);
@@ -3687,8 +3687,8 @@ int fn_2_B98EC(int);
 #define SBC_B98EC fn_2_B98EC
 int FindFollower__7SPlayerFP9SCreature(void*, void*);
 #define SBC_B99C0 FindFollower__7SPlayerFP9SCreature
-int CanFollowAlone__FP7SPlayer(int, int);
-#define SBC_B9D24 CanFollowAlone__FP7SPlayer
+int CanFollowAlone__FP7SPlayerP9SCreature(int, int);
+#define SBC_B9D24 CanFollowAlone__FP7SPlayerP9SCreature
 u8 AnyBinderV64__7SPlayerFP9SCreature(int, int);
 #define SBC_BA0AC AnyBinderV64__7SPlayerFP9SCreature
 int SendJumpPoints__7SPlayerFSc(int, int);

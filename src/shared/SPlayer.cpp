@@ -29,6 +29,81 @@
 #define PLAYER_GRANTS 0x13
 #endif
 
+// The server's names for the alone address names used here.
+#ifdef MODULE_SERVER
+#define fn_2_110970 fn_4_74B9C
+#define fn_2_110DE8 fn_4_75020
+#define fn_2_110EE4 fn_4_7511C
+#define fn_2_1D6DC fn_4_E3A70
+#define fn_2_1E580 fn_4_E48E4
+#define fn_2_223B8 fn_4_E7110
+#define fn_2_2255C fn_4_E72FC
+#define fn_2_22838 fn_4_E76CC
+#define fn_2_22884 fn_4_E7718
+#define fn_2_229F8 fn_4_E7798
+#define fn_2_A01CC fn_4_13234
+#define fn_2_A59D4 fn_4_159E0
+#define fn_2_B3938 fn_4_249A0
+#define fn_2_B5118 fn_4_26404
+#define fn_2_B53A8 fn_4_26694
+#define fn_2_B5D0C fn_4_27040
+#define fn_2_B5D20 fn_4_27054
+#define fn_2_B7DA8 fn_4_290FC
+#define fn_2_B7EDC fn_4_29230
+#define fn_2_B98EC fn_4_2ACD8
+#define fn_2_B993C fn_4_2AD28
+#define fn_2_B9C38 fn_4_2B03C
+#define fn_2_B9EAC fn_4_2B34C
+#define fn_2_BC208 fn_4_2D93C
+#define fn_2_BC31C fn_4_2DA74
+#define fn_2_BC464 fn_4_2DBF8
+#define fn_2_BC5F4 fn_4_2DD88
+#define fn_2_BC73C fn_4_2DF0C
+#define fn_2_BC8A4 fn_4_2E074
+#define fn_2_BC94C fn_4_2E134
+#define fn_2_BC9A4 fn_4_2E1B0
+#define fn_2_BCA20 fn_4_2E268
+#define fn_2_BCAB8 fn_4_2E334
+#define fn_2_BCB50 fn_4_2E410
+#define fn_2_BCBBC fn_4_2E498
+#define fn_2_BCC14 fn_4_2E514
+#define fn_2_BCD7C fn_4_2E67C
+#define fn_2_BCFC4 fn_4_2E930
+#define fn_2_BD01C fn_4_2E994
+#define fn_2_BD0B8 fn_4_2EA30
+#define fn_2_BD158 fn_4_2EAD0
+#define fn_2_BD1B4 fn_4_2EB2C
+#define fn_2_BD24C fn_4_2EBC4
+#define fn_2_BD2F8 fn_4_2EC70
+#define fn_2_BD3A8 fn_4_2ED20
+#define fn_2_BD3CC fn_4_2ED44
+#define fn_2_BD3EC fn_4_2ED64
+#define fn_2_BD444 fn_4_2EDBC
+#define fn_2_BD518 fn_4_2EE9C
+#define fn_2_BD5B0 fn_4_2EF34
+#define fn_2_BD5D8 fn_4_2EF5C
+#define fn_2_BD5F8 fn_4_2EF7C
+#define fn_2_BD61C fn_4_2EFA0
+#define fn_2_BD628 fn_4_2EFAC
+#define fn_2_BD76C fn_4_2F108
+#define fn_2_BD80C fn_4_2F1A8
+#define fn_2_BD810 fn_4_2F1AC
+#define fn_2_BD93C fn_4_2F2D8
+#define fn_2_BDB0 fn_4_A970
+#define fn_2_C9CD0 fn_4_14C78
+#define fn_2_CA5B4 fn_4_3B85C
+#define fn_2_CA618 fn_4_3B8C0
+#define fn_2_102250 fn_4_58AC8
+#define fn_2_476BC fn_4_25CB0
+#define fn_2_47714 fn_4_25D08
+#define fn_2_4776C fn_4_25D60
+#define fn_2_477C4 fn_4_25DB8
+#define fn_2_4781C fn_4_25E10
+#define fn_2_47874 fn_4_25E68
+#define fn_2_478C8 fn_4_25EBC
+#define fn_2_4791C fn_4_25F10
+#endif
+
 #ifdef MODULE_SERVER
 #define SameTeam fn_4_E3A70
 #else
@@ -229,10 +304,48 @@ SPlayer::~SPlayer() {
     }
 }
 
+#ifdef MODULE_SERVER
+static inline void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32 look, u8 m44, s8 m161, s8 m162,
+                       f32 m58, f32 m5C, u8 noWarp, s16 hp, s16 power, u8 m14, u32 exp, const char* name,
+                       const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, s16 m24, u8 m160, s8 m20,
+                       u8 m48, u8 flags) {
+    if (BeginHostMsg(0x17E)) {
+        HostWriteS16(id);
+        HostWriteFloat(pos->x);
+        HostWriteFloat(pos->y);
+        HostWriteFloat(*facing);
+        HostWriteS16(kind);
+        HostWriteU32(look);
+        HostWriteU8(m44);
+        HostWriteS8(m161);
+        HostWriteS8(m162);
+        HostWriteFloat(m58);
+        HostWriteFloat(m5C);
+        HostWriteU8(noWarp);
+        HostWriteS16(hp);
+        HostWriteS16(power);
+        HostWriteU8(m14);
+        HostWriteU32(exp);
+        HostWriteData((void*)name, 0xD);
+        HostWriteData((void*)items, 6);
+        HostWriteU32(charge);
+        HostWriteData((void*)look4, 4);
+        HostWriteU32(mask);
+        HostWriteU8(m40);
+        HostWriteS16(m24);
+        HostWriteU8(m160);
+        HostWriteS8(m20);
+        HostWriteU8(m48);
+        HostWriteU8(flags);
+        EndHostMsg();
+    }
+}
+#else
 static void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32 look, u8 m44, s8 m161, s8 m162,
                        f32 m58, f32 m5C, u8 noWarp, s16 hp, s16 power, u8 m14, u32 exp, const char* name,
                        const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, s16 m24, u8 m160, s8 m20,
                        u8 m48, u8 flags);
+#endif
 
 // Tells the clients about it (0x17E; with a leader, 0x1FD; its team, 0x1F4).
 void SPlayer::V90(int noWarp) {
@@ -282,6 +395,7 @@ void SPlayer::V90(int noWarp) {
     fn_2_BC208(p);
 }
 
+#ifndef MODULE_SERVER
 static void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32 look, u8 m44, s8 m161, s8 m162,
                        f32 m58, f32 m5C, u8 noWarp, s16 hp, s16 power, u8 m14, u32 exp, const char* name,
                        const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, s16 m24, u8 m160, s8 m20,
@@ -317,14 +431,17 @@ static void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32
         EndHostMsg();
     }
 }
+#endif
 
 int* SPlayer::GetCharge() {
     return &m4E0;
 }
 
+#ifndef MODULE_SERVER // (the server's is in its SPlayer.cpp)
 const char* SPlayer::GetName() {
     return mName;
 }
+#endif
 
 // A hands request ends (0x210; while escaped, 0x268).
 void PlayerStop(SCreature* c, int result) {
@@ -790,37 +907,101 @@ void SAccountPlayer::Unequip(SItem* item, int notify) {
     }
 }
 
+#ifdef MODULE_SERVER
+// An item's equipment stats (as CMyPlayer_2.cpp has them; the server's
+// copies of the accessors live here).
+struct ItemStats {
+    /* 0x00 */ u8 unk0[6];
+    /* 0x06 */ s16 m6;
+    /* 0x08 */ s16 m8;
+    /* 0x0A */ s8 mA;
+    /* 0x0B */ s8 mB;
+    /* 0x0C */ s8 mC;
+    /* 0x0D */ s8 mD;
+    /* 0x0E */ s8 mE;
+    /* 0x0F */ s8 mF;
+    /* 0x10 */ u8 unk10[8];
+};
+static inline void CheckItem(int id) {
+    if (id < 1 || id > 0x75) {
+        while (true) {
+        }
+    }
+}
+#define STAT(id, f) (CheckItem(id), ((const ItemStats*)(gItemTable - 1))[(id)].f)
+#endif
+
 int SPlayer::GetHitBonus() {
     return SumEquipped(fn_2_476BC);
 }
+#ifdef MODULE_SERVER
+extern "C" int fn_2_476BC(int id) {
+    return STAT(id, mD);
+}
+#endif
 
 int SPlayer::GetEvadeBonus() {
     return SumEquipped(fn_2_47714);
 }
+#ifdef MODULE_SERVER
+extern "C" int fn_2_47714(int id) {
+    return STAT(id, mE);
+}
+#endif
 
 int SPlayer::V24() {
     return SumEquipped(fn_2_4776C);
 }
+#ifdef MODULE_SERVER
+extern "C" int fn_2_4776C(int id) {
+    return STAT(id, mA);
+}
+#endif
 
 int SPlayer::V28() {
     return SumEquipped(fn_2_477C4);
 }
+#ifdef MODULE_SERVER
+extern "C" int fn_2_477C4(int id) {
+    return STAT(id, mB);
+}
+#endif
 
 int SPlayer::V2C() {
     return SumEquipped(fn_2_4781C);
 }
+#ifdef MODULE_SERVER
+extern "C" int fn_2_4781C(int id) {
+    return STAT(id, mC);
+}
+#endif
 
 int SPlayer::V30() {
     return SumEquipped(fn_2_47874);
 }
+#ifdef MODULE_SERVER
+extern "C" int fn_2_47874(int id) {
+    return STAT(id, m6);
+}
+#endif
 
 int SPlayer::V34() {
     return SumEquipped(fn_2_478C8);
 }
+#ifdef MODULE_SERVER
+extern "C" int fn_2_478C8(int id) {
+    return STAT(id, m8);
+}
+#endif
 
 int SPlayer::V38() {
     return SumEquipped(fn_2_4791C);
 }
+#ifdef MODULE_SERVER
+extern "C" int fn_2_4791C(int id) {
+    return STAT(id, mF);
+}
+#endif
 
 int SPlayer::SumEquipped(int (*stat)(int id)) {
     int sum = 0;
@@ -959,6 +1140,38 @@ int SPlayer::Bind(SCreature* monster) {
     return 0;
 }
 
+// A monster stops binding it (0x208).
+extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
+    if (!monster) {
+        HANG();
+    }
+    BindEntry key = {0, 1};
+    key.mId = monster->mId;
+    BindIter it = FindIter(&p->mBinders, key);
+    if (it.IsEnd()) {
+        return 0;
+    }
+    if (it.mIndex >= it.mList->mCount) {
+        HANG();
+    }
+    p->mBinders.Erase(it.mIndex);
+    p->Unbound(monster, cause);
+    monster->Leave(p, cause);
+    p->mZone->PlayerAverage();
+    if (notify) {
+        p->mZone->Touch();
+        u16 who = monster->mId;
+        u16 id = p->mId;
+        if (BeginHostMsg(0x208)) {
+            HostWriteS16(id);
+            HostWriteS16(who);
+            EndHostMsg();
+        }
+    }
+    p->mZone->PlayerAverage();
+    return 1;
+}
+
 // A monster binds it: its battle starts (0x260), waiting for its turn
 // when the turn wait is over.
 void SPlayer::OnBound(SCreature* monster) {
@@ -1025,38 +1238,6 @@ void SPlayer::OnBound(SCreature* monster) {
         }
         m5A0 = 0;
     }
-}
-
-// A monster stops binding it (0x208).
-extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
-    if (!monster) {
-        HANG();
-    }
-    BindEntry key = {0, 1};
-    key.mId = monster->mId;
-    BindIter it = FindIter(&p->mBinders, key);
-    if (it.IsEnd()) {
-        return 0;
-    }
-    if (it.mIndex >= it.mList->mCount) {
-        HANG();
-    }
-    p->mBinders.Erase(it.mIndex);
-    p->Unbound(monster, cause);
-    monster->Leave(p, cause);
-    p->mZone->PlayerAverage();
-    if (notify) {
-        p->mZone->Touch();
-        u16 who = monster->mId;
-        u16 id = p->mId;
-        if (BeginHostMsg(0x208)) {
-            HostWriteS16(id);
-            HostWriteS16(who);
-            EndHostMsg();
-        }
-    }
-    p->mZone->PlayerAverage();
-    return 1;
 }
 
 void SPlayer::Unbound(SCreature* monster, int cause) {
@@ -2366,11 +2547,11 @@ void SPlayer::EraseFollower(SCreature* c) {
     }
 }
 
-static u8 CanFollowAlone(SPlayer* p);
+static u8 CanFollowAlone(SPlayer* p, SCreature* leader);
 
 // It starts following leader.
 u8 SPlayer::V170(SCreature* leader) {
-    if (m48D == 1 && !CanFollowAlone(this)) {
+    if (m48D == 1 && !CanFollowAlone(this, leader)) {
         return 0;
     }
     if (!mLeader) {
@@ -2399,12 +2580,26 @@ extern "C" void fn_2_B9C38(SPlayer* follower, SPlayer* leader) {
     }
 }
 
-static u8 AlwaysTrue() {
+// Whether the two may travel together (on the server, when either can
+// jump to the other).
+static u8 CanFollowCheck(SCreature* a, SCreature* b) {
+#ifdef MODULE_SERVER
+    SAccountPlayer* pa = a->mType == 0x8011 ? (SAccountPlayer*)a : 0;
+    SAccountPlayer* pb = b->mType == 0x8011 ? (SAccountPlayer*)b : 0;
+    if (!pa || !pb) {
+        return 1;
+    }
+    if (pa->CanJumpTo(pb)) {
+        return 1;
+    }
+    return pb->CanJumpTo(pa) != 0;
+#else
     return 1;
+#endif
 }
 
-static u8 CanFollowAlone(SPlayer* p) {
-    return AlwaysTrue();
+static u8 CanFollowAlone(SPlayer* p, SCreature* leader) {
+    return CanFollowCheck(p, leader);
 }
 
 // The ring of creatures following it from the second ring (+0x51C).
@@ -2704,6 +2899,49 @@ u8 SPlayer::TellTrouble() {
     ScriptCall11E770(list);
     return 0;
 }
+
+#ifdef MODULE_SERVER
+// The monsters near it that are wandering walk toward it (unk_09E528).
+extern "C" void fn_4_2BFD8(SPlayer* p) {
+    KindIter it = KindIter(p->mZone, MONSTER_FROM, MONSTER_COUNT, 0x8020);
+    while (it.mCur < it.mEnd) {
+        SCreature* m = *it.mCur;
+        bool ok = !m->V4C()->IsActionBlocked();
+        if (ok) {
+            ok = m->mHp > 0;
+        }
+        if (ok) {
+            ok = !m->CanGuard();
+        }
+        if (ok) {
+            ok = !((m->mType & 0x20) && m->V70());
+        }
+        if (ok) {
+            ok = !(m->V74() || m->V78());
+        }
+        if (ok) {
+            ok = !(m->mFlags23 & 8);
+        }
+        if (ok) {
+            ok = m->mNoWarp <= 0;
+        }
+        if (ok) {
+            ActionStateSCreature* state = m->mActionStates.Cur();
+            ok = !(state && state->V18());
+        }
+        if (ok) {
+            ok = !(m->unk2 == 0x10E || m->unk2 == 0x10F);
+        }
+        if (ok) {
+            int kind = m->mMove->V14();
+            if ((kind == 5 || kind == 4) && ReachDistance(p->Base(), m->Base()) < 50.0f) {
+                m->SetMove(new (m) MoveAlgorithmTowardCreature(m, p, 50.0f, 0.5f));
+            }
+        }
+        it.Next();
+    }
+}
+#endif
 
 // Which of the seven jump points' maps it has visited (0x262).
 template <int N>
@@ -3096,7 +3334,7 @@ public:
 };
 
 #ifdef MODULE_SERVER
-#define gLukiWarned lbl_4_bss_LUKI
+#define gLukiWarned lbl_4_bss_534BD
 #else
 #define gLukiWarned lbl_2_bss_57C6D
 #endif
@@ -3193,7 +3431,7 @@ u8 SPlayer::IsLukiKind() {
 // highest cause is remembered.
 extern "C" void fn_2_102250(int on); // sets the world mode (placeholder)
 #ifdef MODULE_SERVER
-#define gLukiCause lbl_4_bss_LUKICAUSE
+#define gLukiCause lbl_4_bss_534BC
 #else
 #define gLukiCause lbl_2_bss_57C6C
 #endif
