@@ -86,8 +86,8 @@ u16 HostBD80__FPv(void*);
 #define SBC_BD80 HostBD80__FPv
 int HostBE88__FPUsiUsUs(int, u16, int, int);
 #define SBC_BE88 HostBE88__FPUsiUsUs
-s16 fn_4_ADDC(int, int);
-#define SBC_C21C fn_4_ADDC
+s16 TechniqueCost__FP9SCreaturei(int, int);
+#define SBC_C21C TechniqueCost__FP9SCreaturei
 #ifdef SBD_DECLARE
 extern int lbl_4_data_BC78;
 #endif

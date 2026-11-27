@@ -1,10 +1,23 @@
-// Technique helpers (client, and alone Creature.cpp): names, the MP cost after the
-// equipment's discount, the sort order and the field feats, plus the
-// per-weapon-kind tables CControllablePlayer reads. Placeholder names.
+// Technique helpers (client, alone Creature.cpp and server SAbio.cpp):
+// names, the MP cost after the equipment's discount, the sort order (not
+// in the server) and the field feats, plus the per-weapon-kind tables
+// CControllablePlayer reads. Placeholder names.
+#ifdef MODULE_SERVER
+#include "game/SCreature.h"
+typedef SCreature AbioCreature;
+struct TechniqueInfo {
+    /* 0x00 */ u8 unk0[0x14];
+};
+extern const TechniqueInfo gTechniqueInfo[];
+#define gTechniqueNames gTechniqueMasks // (the server's name for the table)
+#else
 #include "game/StateCC.h"
+typedef CCreature AbioCreature;
+#endif
 
-#ifdef MODULE_ALONE
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
 #define IsTechniqueFlagged IsPowerAttack // (alone's name, as STechniqueDirectAttack)
+#define HAS_TECHNIQUE_C14C
 #endif
 
 extern "C" {
@@ -24,6 +37,7 @@ struct FieldInfo {
     /* 0x4 */ int mMotion;
 };
 
+#ifndef MODULE_SERVER
 // The sort key of each technique (SortTechniques).
 static const u8 sTechniqueOrder[252] = {
     0x00, 0xFA, 0x8C, 0x01, 0x02, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21,
@@ -43,6 +57,7 @@ static const u8 sTechniqueOrder[252] = {
     0x88, 0x89, 0x8A, 0x8B, 0xE6, 0xE7, 0xE8, 0xE9, 0xEA, 0xEB, 0xEC, 0xED, 0xEE, 0xEF, 0xDD, 0xDE,
     0x03, 0xF0, 0xF1, 0xF2, 0xF3, 0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9, 0x00,
 };
+#endif
 
 // The field feats.
 static const FieldInfo sFieldInfo[7] = {
@@ -84,7 +99,7 @@ const char* AbioName(int id) {
     return gTechniqueNames[id];
 }
 
-#ifdef MODULE_ALONE
+#ifdef HAS_TECHNIQUE_C14C
 // Whether the technique is a spell or one of 0xF1-0xF4, other than 0xE2,
 // 0xEE and 0xEF (SCreature.cpp).
 static inline bool IsF1ToF4(int technique) {
@@ -126,7 +141,7 @@ s16 AddClamped(s16* value, int delta, s16 min, s16 max);
 
 // The technique's MP cost for the creature: spells cost less with
 // equipment that lowers it (bonus 13), but at least 1.
-s16 TechniqueCost(CCreature* creature, int technique) {
+s16 TechniqueCost(AbioCreature* creature, int technique) {
     if (technique < 1 || technique >= 0xFB) {
         HANG();
     }
@@ -140,6 +155,11 @@ s16 TechniqueCost(CCreature* creature, int technique) {
     return cost;
 }
 
+#ifdef MODULE_SERVER
+const u16* SCreature::V48() {
+    return 0;
+}
+#else
 u16* CCreature::V48() {
     return 0;
 }
@@ -158,6 +178,7 @@ int CompareTechniques(const void* a, const void* b) {
     }
     return x > y;
 }
+#endif
 
 const FieldInfo* GetFieldInfo(int technique) {
     const FieldInfo* found = 0;
