@@ -1323,9 +1323,15 @@ void SCreature::SetM3E(u16 value, u8 flag) {
         *(s8*)&unk21 &= ~1;
     }
     mZone->Touch();
+#ifdef MODULE_SERVER
+    u16 id = mId;
+    s8 bit = unk21 & 1;
+    u16 v = m3E;
+#else
     s8 bit = unk21 & 1;
     u16 v = m3E;
     u16 id = mId;
+#endif
     if (BeginHostMsg(0x1DB)) {
         HostWriteU16(id);
         HostWriteU16(v);
@@ -3058,10 +3064,17 @@ void SCreature::TurnTo(u16 region) {
         FacePoint(this, &spot);
         mPos = spot;
         mZone->Touch();
+#ifdef MODULE_SERVER
+        u16 id = mId;
+        Angle facing = *(Angle*)&mFacing;
+        f32 x = mPos.x;
+        f32 y = mPos.y;
+#else
         Angle facing = *(Angle*)&mFacing;
         f32 x = mPos.x;
         f32 y = mPos.y;
         u16 id = mId;
+#endif
         if (BeginHostMsg(0x18C)) {
             HostWriteU16(id);
             HostWriteFloat(x);
@@ -4434,8 +4447,13 @@ void SCreature::PsEmote(const CreatureMsg* msg) {
         break;
     }
     mZone->Touch();
+#ifdef MODULE_SERVER
+    u16 id = mId;
+    s8 kind = *(const s8*)&msg->mArg;
+#else
     s8 kind = *(const s8*)&msg->mArg;
     u16 id = mId;
+#endif
     if (BeginHostMsg(0x1E0)) {
         HostWriteU16(id);
         HostWriteS8(kind);

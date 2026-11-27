@@ -70,9 +70,15 @@ void SShield::OnGuard(SCreature* owner, SCreature* attacker, s16 power, int a, i
         TechniqueMsg msg;
         msg.Add(&result);
         owner->mZone->Touch();
+#ifdef MODULE_SERVER
+        u16 id = owner->mId;
+        u8* data = msg.mWriter.Begin();
+        u32 size = msg.mWriter.Size();
+#else
         u8* data = msg.mWriter.Begin();
         u32 size = msg.mWriter.Size();
         u16 id = owner->mId;
+#endif
         if (BeginHostMsg(0x1BA)) {
             HostWriteU16(id);
             HostWriteS16(power);

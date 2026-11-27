@@ -19,8 +19,13 @@ void StateSPlayerWaitConnectHands::Update(SCreature* owner) {}
 void StateSPlayerWaitConnectHands::Enter(SCreature* owner) {
     SPlayer* self = ToPlayer(owner);
     self->mZone->Touch();
+#ifdef MODULE_SERVER
+    u16 id = self->mId;
+    Angle facing = *(Angle*)&self->mFacing;
+#else
     Angle facing = *(Angle*)&self->mFacing;
     u16 id = self->mId;
+#endif
     if (BeginHostMsg(0x20F)) {
         HostWriteU16(id);
         HostWriteFloat(facing.value);

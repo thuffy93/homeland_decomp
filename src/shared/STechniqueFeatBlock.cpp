@@ -71,9 +71,15 @@ void StateHit(SCreature* c, SCreature* by, s16 motion, s16* time) {
         TechniqueMsg msg;
         msg.Add(&result);
         c->mZone->Touch();
+#ifdef MODULE_SERVER
+        u16 id = c->mId;
+        u8* data = msg.mWriter.Begin();
+        u32 size = msg.mWriter.Size();
+#else
         u8* data = msg.mWriter.Begin();
         u32 size = msg.mWriter.Size();
         u16 id = c->mId;
+#endif
         if (BeginHostMsg(0x1BB)) {
             HostWriteU16(id);
             HostWriteU8(kind);

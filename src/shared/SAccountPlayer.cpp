@@ -513,8 +513,13 @@ void SAccountPlayer::SendAppear() {
         }
     }
     if (ActionId(this) == 2) {
+#ifdef MODULE_SERVER
+        u16 me = mId;
+        int event = CreatureEventId(this);
+#else
         int event = CreatureEventId(this);
         u16 me = mId;
+#endif
         if (BeginHostMsg(0x265)) {
             HostWriteU16(me);
             HostWriteSize(event);
@@ -522,8 +527,13 @@ void SAccountPlayer::SendAppear() {
         }
     }
     if (WorldQuery1()) {
+#ifdef MODULE_SERVER
+        u16 me = mId;
+        s8 team = mTeam4C;
+#else
         s8 team = mTeam4C;
         u16 me = mId;
+#endif
         if (BeginHostMsg(0x1F4)) {
             HostWriteU16(me);
             HostWriteS8(team);
