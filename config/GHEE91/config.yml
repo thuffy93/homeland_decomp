@@ -28,9 +28,12 @@ block_relocations:
 # 0x803380FF in lbl_8016D330 (unk_8002D31C) is a colour, not a pointer into
 # the save data buffer lbl_8031CF80.
 - target: .bss:0x803380FF
-# addi r0, r29, 0x5C00 in fn_800AB3EC (EXI code) is a constant offset, not a
+# addi r0, r29, 0x5C00 in ETHInit (EXI code) is a constant offset, not a
 # pointer near unk_80005794's __sinit.
 - source: .text:0x800ABA18
+# So are lis r29, 0x8000 and addi r0, r29, 0x5B00 there (0xC0005B00).
+- source: .text:0x800AB790
+- source: .text:0x800AB90C
 # lbl_800FFF00 (unk_8002327C, 0x6C520 bytes) is image data: its words that
 # look like code addresses (0x80008000 etc.) are not pointers.
 - source: .data:0x800FFF00

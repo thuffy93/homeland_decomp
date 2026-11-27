@@ -631,6 +631,31 @@ config.libs += [
     },
 ]
 
+# The SDK's network adapter drivers ("<< Dolphin SDK - MDM/ETH release build:
+# Aug  2 2004 >>"): MDM, the modem driver (no public source), and ETH, the
+# broadband adapter driver (ported from doldecomp/mkdd's older eth.c).
+# See docs/sdk.md.
+config.libs += [
+    {
+        "lib": "mdm",
+        "mw_version": "GC/1.2.5n",
+        "cflags": cflags_dolphin,
+        "progress_category": "sdk",
+        "objects": [
+            Object(NonMatching, "mdm/mdm.c"),
+        ],
+    },
+    {
+        "lib": "eth",
+        "mw_version": "GC/1.2.5n",
+        "cflags": cflags_dolphin,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "eth/eth.c"),
+        ],
+    },
+]
+
 # MusyX 2.0.3 sound library (Factor 5). Sources from AxioDL/musyx (commit
 # 2a0e01ae; license in src/musyx/LICENSE) as vendored by Decomp-Robot/pokemon-xd.
 # Flags copy XD's "runtime" lib: its base flags (== cflags_base) plus the MusyX

@@ -22,8 +22,8 @@ void ETHSetProtoType(u16* types, s32 count);
 void ETHSetRecvCallback(s32 (*alloc)(u16 type, s32 len), void (*done)(u8* frame, s32 len));
 void ETHGetMACAddr(u8* mac);
 void ETHAddMulticastAddress(u8* mac);
-s32 fn_800AB3EC(s32 mode);
-void fn_800ABE90(void);
+s32 ETHInit(s32 mode);
+void ETHSetMACAddr(void);
 
 /* A frame's descriptor (from the frame buffer pool). */
 typedef struct EtherDesc {
@@ -332,11 +332,11 @@ s32 fn_800A25F4(EtherIf* e) {
         return 0;
     }
     fn_80074940(e, 0, sizeof(EtherIf));
-    if (fn_800AB3EC(lbl_804D8CD8) != 1) {
+    if (ETHInit(lbl_804D8CD8) != 1) {
         result = -1;
     } else {
         if (lbl_804D8CD4 != 0) {
-            fn_800ABE90();
+            ETHSetMACAddr();
         }
         ETHGetMACAddr(e->mMac);
         i = 0;

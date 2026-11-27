@@ -2060,6 +2060,20 @@ avetcp/unk_800A3F0C.c:
 avetcp/unk_800A47A0.c:
 	.text       start:0x800A47A0 end:0x800A5970
 
+mdm/mdm.c:
+	.text       start:0x800A5970 end:0x800A8364
+	.data       start:0x801765C0 end:0x801766B8
+	.bss        start:0x804A9168 end:0x804A92A0
+	.sdata      start:0x804D6B08 end:0x804D6C68
+	.sbss       start:0x804D8D48 end:0x804D8D68
+
+eth/eth.c:
+	.text       start:0x800A8364 end:0x800AC970
+	.data       start:0x801766B8 end:0x80176730
+	.bss        start:0x804A92A0 end:0x804A9EE0
+	.sdata      start:0x804D6C68 end:0x804D6C78
+	.sbss       start:0x804D8D68 end:0x804D8DD8
+
 musyx/runtime/seq.c:
 	.text       start:0x800AC970 end:0x800B08D4
 	.data       start:0x80176730 end:0x80176780
