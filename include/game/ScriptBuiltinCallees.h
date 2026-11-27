@@ -132,8 +132,8 @@ int Finish__10mpsMessageFv(void*);
 #define SBC_1B198 Finish__10mpsMessageFv
 int Reset__10mpsMessageFv(void*);
 #define SBC_1B1AC Reset__10mpsMessageFv
-int fn_4_EAE30(void*, void*, u16, void*);
-#define SBC_1B4F8 fn_4_EAE30
+int Broadcast__21mpsPlayerServerSystemFPUsUsP10mpsMessage(void*, void*, u16, void*);
+#define SBC_1B4F8 Broadcast__21mpsPlayerServerSystemFPUsUsP10mpsMessage
 int GetMaxHp__9CCreatureFv(int);
 #define SBC_1D714 GetMaxHp__9CCreatureFv
 int GetForce__9CCreatureFv(int);

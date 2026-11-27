@@ -84,7 +84,7 @@ struct mpsLinkState {
 };
 
 // The server's mps session system (*lbl_4_bss_544AC).
-class mpsServerSystem {
+class mpsPlayerServerSystem {
 public:
     u8 Connect(const char* host, u16 port, u8 a, u8 b);
     void Disconnect();

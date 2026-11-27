@@ -3039,12 +3039,28 @@ server/MenuGodTechChaseStrategy.cpp:
 	.data       start:0x00017210 end:0x00019A78
 	.bss        start:0x000BD730 end:0x000BD788
 
+server/mpsPlayerServerSystem.cpp:
+	.text       start:0x000E8184 end:0x000EAB98
+	.rodata     start:0x0003CE58 end:0x0003CF10
+	.data       start:0x00019A78 end:0x00019C38
+	.bss        start:0x000BD788 end:0x000BD7F8
+
+server/mpsPlayerServerSystem_2.cpp:
+	.text       start:0x000EAB98 end:0x000ED758
+	.rodata     start:0x0003CF10 end:0x0003CF48
+	.data       start:0x00019C38 end:0x00019DA8
+
 server/mpsGameObject.cpp:
-	.text       start:0x000E8184 end:0x000EE34C
+	.text       start:0x000ED758 end:0x000ED7D8
+	.rodata     start:0x0003CF48 end:0x0003CF58
+	.data       start:0x00019DA8 end:0x00019DE8
+
+server/mpsPSCipherManager.cpp:
+	.text       start:0x000ED7D8 end:0x000EE34C
 	.ctors      start:0x00000708 end:0x0000070C
-	.rodata     start:0x0003CE58 end:0x0003CFB0
-	.data       start:0x00019A78 end:0x00019E60
-	.bss        start:0x000BD788 end:0x000BD830
+	.rodata     start:0x0003CF58 end:0x0003CFB0
+	.data       start:0x00019DE8 end:0x00019E60
+	.bss        start:0x000BD7F8 end:0x000BD830
 
 server/mtStreamOutputBuffer.cpp:
 	.text       start:0x000EE34C end:0x000F9DA4

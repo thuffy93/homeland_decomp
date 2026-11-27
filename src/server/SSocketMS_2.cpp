@@ -8,7 +8,7 @@
 #define HANG() while (true) {}
 
 extern "C" {
-extern mpsServerSystem* lbl_4_bss_544AC;
+extern mpsPlayerServerSystem* lbl_4_bss_544AC;
 extern const int lbl_804D965C;   // socket error code
 extern const int lbl_804D9580;   // request timeout, seconds
 extern const u8 lbl_804D9584;
@@ -36,7 +36,7 @@ int sprintf(char* buf, const char* fmt, ...);
 #define OS_TIMER_CLOCK (*(u32*)0x800000F8 / 4)
 #define OSTicksToMilliseconds(ticks) ((ticks) / (OS_TIMER_CLOCK / 1000))
 
-static inline void SendMessage(mpsServerSystem* sys, mpsMessage* msg) {
+static inline void SendMessage(mpsPlayerServerSystem* sys, mpsMessage* msg) {
     if (sys->Send(msg) && sys->mLink && sys->mLink->mNeedsFlush) {
         sys->Flush();
     }
@@ -411,7 +411,7 @@ void SSocketMS::OnError(int code) {
         mDisconnectCb.mCode = code;
         return;
     }
-    mpsServerSystem* sys = gServerSystem;
+    mpsPlayerServerSystem* sys = gServerSystem;
     sys->Disconnect();
     mSubState = 0;
     for (int i = 0; i < 100; i++) {
@@ -475,7 +475,7 @@ void SSocketMS::GetMatchingServer(void* ctx, MsReplyCallback cb) {
     if (mMsg) {
         mMatchCb.ctx = ctx;
         mMatchCb.fn = cb;
-        mpsServerSystem* sys = gServerSystem;
+        mpsPlayerServerSystem* sys = gServerSystem;
         u32 zero = 0;
         MpsAuth auth;
         auth.len1 = 4;
@@ -497,7 +497,7 @@ void SSocketMS::JoinWorld(void* ctx, MsReplyCallback cb, s32 world, u16 token) {
     }
     mJoinCb.ctx = ctx;
     mJoinCb.fn = cb;
-    mpsServerSystem* sys = gServerSystem;
+    mpsPlayerServerSystem* sys = gServerSystem;
     mMsg->Reset();
     mMsg->mId = 0x2006;
     mtNetStreamOutputBuffer* w = mMsg->Writer();
@@ -513,7 +513,7 @@ void SSocketMS::Request2007(void* ctx, MsResultCallback cb, s32 a, s32 b, u16 c)
     if (mMsg) {
         m2007Cb.ctx = ctx;
         m2007Cb.fn = cb;
-        mpsServerSystem* sys = gServerSystem;
+        mpsPlayerServerSystem* sys = gServerSystem;
         mMsg->Reset();
         mMsg->mId = 0x2007;
         mtNetStreamOutputBuffer* w = mMsg->Writer();
@@ -531,7 +531,7 @@ void SSocketMS::Request2005(void* ctx, MsResultCallback cb, int a) {
     if (mMsg) {
         m2005Cb.ctx = ctx;
         m2005Cb.fn = cb;
-        mpsServerSystem* sys = gServerSystem;
+        mpsPlayerServerSystem* sys = gServerSystem;
         mMsg->Reset();
         mMsg->mId = 0x2005;
         mMsg->Writer()->WriteS8(a);
@@ -544,7 +544,7 @@ void SSocketMS::Request2005(void* ctx, MsResultCallback cb, int a) {
 
 void SSocketMS::Request2011(s32 a, int b, s32 c, int d, int e) {
     if (mMsg) {
-        mpsServerSystem* sys = gServerSystem;
+        mpsPlayerServerSystem* sys = gServerSystem;
         mMsg->Reset();
         mMsg->mId = 0x2011;
         mtNetStreamOutputBuffer* w = mMsg->Writer();
@@ -564,7 +564,7 @@ void SSocketMS::Request2012(void* ctx, MsReplyCallback cb) {
     if (mMsg) {
         m2012Cb.ctx = ctx;
         m2012Cb.fn = cb;
-        mpsServerSystem* sys = gServerSystem;
+        mpsPlayerServerSystem* sys = gServerSystem;
         mMsg->Reset();
         mMsg->mId = 0x2012;
         SendMessage(sys, mMsg);
@@ -578,7 +578,7 @@ void SSocketMS::RegisterWorld(void* ctx, MsResultCallback cb, MsWorldRecord* wor
         u32 ip;
         m2001Cb.ctx = ctx;
         m2001Cb.fn = cb;
-        mpsServerSystem* sys;
+        mpsPlayerServerSystem* sys;
         (sys = gServerSystem)->GetLocalAddress(&ip);
         mMsg->Reset();
         mMsg->mId = 0x2001;
@@ -605,7 +605,7 @@ void SSocketMS::Request200F(void* ctx, MsResultCallback cb, u32 a, int b, int c)
     if (mMsg) {
         m2004Cb.ctx = ctx;
         m2004Cb.fn = cb;
-        mpsServerSystem* sys = gServerSystem;
+        mpsPlayerServerSystem* sys = gServerSystem;
         mMsg->Reset();
         mMsg->mId = 0x200F;
         mtNetStreamOutputBuffer* w = mMsg->Writer();
@@ -623,7 +623,7 @@ void SSocketMS::Request2004(void* ctx, MsResultCallback cb, int a, int b) {
     if (mMsg) {
         m2004Cb.ctx = ctx;
         m2004Cb.fn = cb;
-        mpsServerSystem* sys = gServerSystem;
+        mpsPlayerServerSystem* sys = gServerSystem;
         mMsg->Reset();
         mMsg->mId = 0x2004;
         mtNetStreamOutputBuffer* w = mMsg->Writer();
@@ -639,7 +639,7 @@ void SSocketMS::Request2004(void* ctx, MsResultCallback cb, int a, int b) {
 void SSocketMS::Request2008(void* ctx, MsReplyCallback cb) {
     m2008Cb.ctx = ctx;
     m2008Cb.fn = cb;
-    mpsServerSystem* sys = gServerSystem;
+    mpsPlayerServerSystem* sys = gServerSystem;
     mMsg->Reset();
     mMsg->mId = 0x2008;
     SendMessage(sys, mMsg);
@@ -648,7 +648,7 @@ void SSocketMS::Request2008(void* ctx, MsReplyCallback cb) {
 }
 
 void SSocketMS::Request2015(int count, s32* values) {
-    mpsServerSystem* sys = gServerSystem;
+    mpsPlayerServerSystem* sys = gServerSystem;
     mMsg->Reset();
     mMsg->mId = 0x2015;
     mtNetStreamOutputBuffer* w = mMsg->Writer();
@@ -665,7 +665,7 @@ void SSocketMS::Request2015(int count, s32* values) {
 void SSocketMS::Request2014(void* ctx, MsResultCallback cb) {
     m2014Cb.ctx = ctx;
     m2014Cb.fn = cb;
-    mpsServerSystem* sys = gServerSystem;
+    mpsPlayerServerSystem* sys = gServerSystem;
     u32 zero = 0;
     u32 ip;
     MpsAuth auth;
@@ -686,7 +686,7 @@ void SSocketMS::Request2014(void* ctx, MsResultCallback cb) {
 
 void SSocketMS::Request201B(void* ctx, const char* text) {
     if (mMsg) {
-        mpsServerSystem* sys = gServerSystem;
+        mpsPlayerServerSystem* sys = gServerSystem;
         mMsg->Reset();
         mMsg->mId = 0x201B;
         mMsg->Writer()->WriteString(text);
@@ -734,7 +734,7 @@ void SSocketMS::OnPing(mtNetStreamInputBuffer* r) {
     r->ReadS8(&unk);
     r->ReadS32(&token);
     r->ReadU16(&value);
-    mpsServerSystem* sys = gServerSystem;
+    mpsPlayerServerSystem* sys = gServerSystem;
     mMsg->mId = 0x2010;
     mMsg->Reset();
     mtNetStreamOutputBuffer* w = mMsg->Writer();

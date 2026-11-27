@@ -268,6 +268,13 @@ public:
     u8 Setup(mtCipherModule* key, mtCipherModule* sendKey, mtCipherModule* recvKey, u16 sendLength, u16 recvLength, u32 blockLength);
     static void Reserve(u16 sendLength, u16 recvLength, u32 blockLength);
 
+    u8 SetSendKey(const u8* data, u16 size) {
+        if (mSendKey->SetKey(data, size)) {
+            mSendSeq = 1;
+            return 1;
+        }
+        return 0;
+    }
     u8 SetRecvKey(const u8* data, u16 size) {
         if (mRecvKey->SetKey(data, size)) {
             mRecvSeq = 0;
