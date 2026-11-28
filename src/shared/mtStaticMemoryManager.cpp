@@ -100,7 +100,7 @@ void* mtStaticMemoryManager::Alloc(u32 size) {
     mCur += 4;
     mFree -= 4;
     u8* p = mCur;
-    mCur = (u8*)(total + (u32)p - 4);
+    mCur = p + total - 4;
     mFree -= total - 4;
     return p;
 }
