@@ -10,13 +10,13 @@ extern u8 gObjectTable[];
 
 static const u8 sUnused[8] = {0xEB, 0xEB, 0xEB, 0xE6, 0x10, 0x10, 0x10, 0x10};
 
+static inline bool IsSentinel(CCreature* c) {
+    return c->unk2 == 0x10E || c->unk2 == 0x10F;
+}
+
 EffectCCrSentinelBeam::EffectCCrSentinelBeam(const EffectSpec* spec, CCreature* from, u16 target, int joint)
     : EffectCCrBeam(spec, from, target, joint) {
-    u8 ok = 0;
-    if (from->unk2 == 0x10E || from->unk2 == 0x10F) {
-        ok = 1;
-    }
-    if (!ok) {
+    if (!IsSentinel(from)) {
         HANG();
     }
 }
@@ -31,8 +31,6 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
-#pragma push
-#pragma opt_common_subs off
 u8 EffectCCrSentinelBeam::IsDone() {
     if (EffectCCr::IsDone()) {
         return 1;
@@ -60,37 +58,37 @@ u8 EffectCCrSentinelBeam::IsDone() {
     EffectModelInstance* near = model->Part(28);
     f32 world[3][4];
     ((TFHSubstNodeTransform*)far)->CalcWorldMatrix(world);
+    f32 wx = world[0][3];
+    f32 wy = world[1][3];
+    f32 wz = world[2][3];
     EffectModelInstance* root = model->Instance();
     EffectScale size = root->mScale;
     Vec3 d;
-    d.x = to.x - world[0][3];
-    d.y = to.y - world[1][3];
-    d.z = to.z - world[2][3];
+    d.x = to.x - wx;
+    d.y = to.y - wy;
+    d.z = to.z - wz;
     f32 len = PSVECMag((Vec*)&d);
     if (len < 0.0001f) {
         len = 0.0001f;
     }
     len = len / (10.0f * size.x);
-    EffectScale scale;
-    scale.x = 1.0f;
-    scale.y = 1.0f;
-    scale.z = 0.0f;
+    EffectScale scale = {1.0f, 1.0f, 0.0f};
     scale.z = len;
-    if (model->mData->mId != 0x67A) {
+    if ((u32)model->mData->mId != 0x67A) {
         HANG();
     }
     far->mScale = scale;
     near->mScale = scale;
     EffectModelInstance* body = ((EffectModel*)from->mModel->mSkeleton)->Part(8);
+    f32 ry = body->mRot.y;
     root = model->Instance();
     root->mRot.x = 0.0f;
-    root->mRot.y = body->mRot.y;
+    root->mRot.y = ry;
     root->mRot.z = 0.0f;
     root->mRot.x = WrapAngle(root->mRot.x);
     root->mRot.y = WrapAngle(root->mRot.y);
     root->mRot.z = WrapAngle(root->mRot.z);
     return 0;
 }
-#pragma pop
 
 EffectCCrSentinelBeam::~EffectCCrSentinelBeam() {}
