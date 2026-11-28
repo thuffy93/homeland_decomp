@@ -67,6 +67,14 @@ SAbio::~SAbio() {
     mActionStates.Change(0);
 }
 
+// The creature states' empty base virtuals (TState.h) are defined here.
+template <>
+void TState<SCreature>::Enter(SCreature*) {}
+#ifndef MODULE_SERVER // (the server's is in SPlayer)
+template <>
+void TState<SCreature>::Exit(SCreature*) {}
+#endif
+
 // A frame: a jailer lets its prisoner go after 300 frames.
 void SAbio::V94() {
     if (mFlags23 & 8) {
@@ -81,6 +89,9 @@ void SAbio::V94() {
     mEventLink.Update();
     TickTimers();
 }
+
+template <>
+void TState<SCreature>::Update(SCreature*) {}
 
 // Tells the clients about it.
 void SAbio::V90(int noWarp) {
