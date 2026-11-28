@@ -1522,9 +1522,9 @@ u32 fn_8003880C(u8 mask) {
 }
 // Loads the specular lights of a mask after the diffuse ones; the GX lights used.
 u32 fn_800388C8(u8 mask, const Vec* eye, f32 shininess) {
-    u32 bit = 1 << lbl_804D821C;
     u32 used = 0;
     u32 n = 0;
+    u32 bit = 1 << lbl_804D821C;
     for (u32 i = 0; i < lbl_804D8208; i++) {
         TFHLightEntry* e = &lbl_80486698[i];
         if (mask & e->mLight->mKind) {
@@ -1920,8 +1920,8 @@ int fn_80039CA0(TFHPolyEntry** a, TFHPolyEntry** b) {
 int fn_80039CDC(TFHPolyEntry** a, TFHPolyEntry** b) {
     TFHPolyEntry* pa = *a;
     TFHPolyEntry* pb = *b;
-    int la = *(int*)((u8*)pa->mTransform + 0x10C);
     int lb = *(int*)((u8*)pb->mTransform + 0x10C);
+    int la = *(int*)((u8*)pa->mTransform + 0x10C);
     if (la < lb) {
         return -1;
     }

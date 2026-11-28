@@ -526,7 +526,7 @@ Also from the host lane's ETH/MDM landing: ether.c's ETHSetMACAddr passes the co
 **Tools:** the pass-12 tools (sdafit, protofit, retfit) over every unit kept nothing (0 kept everywhere): they're used up. Two new searches over a function's leading plain declarations, both scored with `tools/codegen/odiff.py`:
 - `tools/avetcp/permfit.py <unit> <fn> [nfixed]`: every order of the last five declarations (or all after the first `nfixed`). fn_80093630 97.8 -> 100%, fn_8009CB7C 94.2 -> 100%, plus 18 raised.
 - `tools/avetcp/swapfit.py <unit> <fn>`: pairwise-swap hill-climb, any number of declarations. fn_8008B19C (98.9 -> 100%), fn_80086410 (94.8 -> 100%), plus 13 raised.
-Saved registers are given out by declaration order (first-declared highest), so a diff that's only a permutation of r23–r31 is usually closed by one of these. Volatile registers (r3–r12) and byte temporaries don't follow declaration order: fn_8008ADD0, fn_8008F86C and fn_8008A0B0's sock/n swap resisted every order.
+Saved registers are given out by declaration order (first-declared highest), so a diff that's only a permutation of r23–r31 is usually closed by one of these. Both are generalized as `tools/codegen/declfit.py <unit> <symbol> [--perm N] [--dry]` (any module, C or C++, wrappers and `source=` shared files followed; see docs/main_dol_status.md). Volatile registers (r3–r12) and byte temporaries don't follow declaration order: fn_8008ADD0, fn_8008F86C and fn_8008A0B0's sock/n swap resisted every order.
 
 **By hand:**
 - **fn_8008A538:** the loop locals' order k, n, a (the target's r25, r24, r23).

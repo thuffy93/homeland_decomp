@@ -1197,11 +1197,11 @@ s32 IsReady__10KtieEditorFv(KEd *this) {
 // only while it has words); the word list is refreshed on entering it or
 // moving in it.
 void fn_8001D22C(void* ctx) {
-    int col0 = gKtieCol;
     int row0 = gKtieRow;
-    int lim = (lbl_804D7660 > 0) + 3;
-    int col = col0;
+    int col0 = gKtieCol;
     int row = row0;
+    int col = col0;
+    int lim = (lbl_804D7660 > 0) + 3;
     if (KPadRepeat(25)) {
         fn_8001C1D4();
         col++;
@@ -1598,8 +1598,8 @@ void fn_8001E218(void* ctx, u16* text) {
     }
 }
 u8 fn_8001E3A0(void* ctx, u16* out) {
-    u16 chars[4];
     u16 counts[4];
+    u16 chars[4];
     for (int i = 0; i < 4; i++) {
         chars[i] = 0;
         counts[i] = 0;
