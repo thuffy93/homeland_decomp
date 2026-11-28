@@ -60,6 +60,8 @@ PhenomenonTransform::PhenomenonTransform(u8 kind, SCreature* source, SCreature* 
 
 #pragma push
 #pragma opt_propagation off
+#pragma push
+#pragma opt_loop_invariants off
 void PhenomenonTransform::Apply(PhenomenonResult* out) {
     ZoneTable list;
     u16 model = mSource->unk2;
@@ -159,6 +161,7 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
     out->mHalf8 = model;
     out->mBytes[2] = mKind14;
 }
+#pragma pop
 #pragma pop
 
 u8 FriendKindFilterObj::Test(SCreature* creature) const {

@@ -935,6 +935,8 @@ SCreature* SCreature::LinkRoot() {
     return c;
 }
 
+#pragma push
+#pragma optimize_for_size off
 void SCreature::ConnectHands(SCreature* other, f32 a, int b, int c) {
     if (V78()) {
         HANG();
@@ -1001,6 +1003,7 @@ void SCreature::ConnectHands(SCreature* other, f32 a, int b, int c) {
         TellLeader(1);
     }
 }
+#pragma pop
 
 void SCreature::VB0(int side, SCreature* other) {
 }
