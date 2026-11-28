@@ -134,7 +134,7 @@ public:
     virtual void Unk10() {}
     virtual void Unk14() = 0;
     virtual void OnSystemMessage(mpsMessage* msg) = 0;
-    virtual int OnClientReady(u16 id) { return 1; }
+    virtual u8 OnClientReady(u16 id) { return 1; }
     virtual void OnClientLeave(u16 id) {}
     virtual int OnClientData(u16 id, u8* data, u16 size, u32 kind, void* msg);
     virtual void OnLinkUp() {}
@@ -371,7 +371,7 @@ public:
     u8 Setup(u16 maxId, u8* key, u16 keyLength, u16 sendLength, u16 recvLength, u16 blockLength, u16* plainIds, u16 plainCount);
     static void Reserve(u16 maxId, u16 keyLength, u16 sendLength, u16 recvLength, u16 blockLength, u16* plainIds, u16 plainCount);
 
-    u8 IsEncrypted(u16 id) {
+    bool IsEncrypted(u16 id) {
         if (!mPlain || id < mPlainMin || mPlainMax < id) {
             return 1;
         }
@@ -379,22 +379,43 @@ public:
     }
     u8 Encrypt(u32 id, const u8* in, u32 size, u8* out, u32* outSize) {
         mpsCipherManager* m = Get(id);
-        if (!m) {
-            return 0;
+        if (m) {
+            m->mSendSeq = m4;
+            u8 ok = m->Encrypt(in, size, out, outSize);
+            m4 = m->mSendSeq;
+            m8 = m->mRekeyPending;
+            return ok;
         }
-        m->mSendSeq = m4;
-        u8 ok = m->Encrypt(in, size, out, outSize);
-        m4 = m->mSendSeq;
-        m8 = m->mRekeyPending;
-        return ok;
+        return 0;
     }
-    u8 Accept(u32 id, const u8* in, u32 size, u8* out, u32* outSize) {
+    u8 Decrypt(u32 id, const u8* in, u32 size, u8* out, u32* outSize) {
         mpsCipherManager* m = Get(id);
         if (!m) {
             return 0;
         }
-        m->mSendSeq = m4;
-        return m->Accept(in, size, out, outSize);
+        return m->Decrypt(in, size, out, outSize);
+    }
+    u8 CheckEcho(u32 id, const u8* in, u32 size) {
+        mpsCipherManager* m = Get(id);
+        if (!m) {
+            return 0;
+        }
+        return m->CheckEcho(in, size);
+    }
+    u8 SetRecvKey(u32 id, const u8* key, u16 size) {
+        mpsCipherManager* m = Get(id);
+        if (!m) {
+            return 0;
+        }
+        return m->SetRecvKey(key, size);
+    }
+    u8 Accept(u32 id, const u8* in, u32 size, u8* out, u32* outSize) {
+        mpsCipherManager* m = Get(id);
+        if (m) {
+            m->mSendSeq = m4;
+            return m->Accept(in, size, out, outSize);
+        }
+        return 0;
     }
 
     /* 0x14 */ mpsCipherManager** mManagers;
@@ -454,7 +475,7 @@ public:
     u32 Queued(u16 id, int which);
     u32 Capacity(u16 id, int which);
     void UpdateRekey();
-    static void ClientCallback(NetMessage* msg, u16 id, int kind);
+    static void ClientCallback(NetMessage* msg, u32 id, int kind);
     void RunClient(u16 id);
     void ListReady(u16* ids, u16* count);
     void Broadcast(u16* ids, u16 count, mpsMessage* msg);

@@ -23,10 +23,10 @@ extern "C" u32 fn_4_EAB98(mpsPlayerServerSystem* sys, u16 id, int which) {
                 return c->mOut.Room();
             }
             mpsReceiveBuffer* in = &c->mIn;
-            if (in->mTail <= in->mHead) {
-                return in->mSize - (in->mHead - in->mTail) - 1;
+            if (in->mHead <= in->mTail) {
+                return in->mSize - (in->mTail - in->mHead) - 1;
             }
-            return in->mTail - in->mHead - 1;
+            return in->mHead - in->mTail - 1;
         }
     }
     return 0;
@@ -63,8 +63,8 @@ void mpsPlayerServerSystem::UpdateRekey() {
     }
 }
 
-void mpsPlayerServerSystem::ClientCallback(NetMessage* msg, u16 id, int kind) {
-    gServerSystem->mGame->OnClientData(id, msg->mBegin, msg->mSize, kind, msg);
+void mpsPlayerServerSystem::ClientCallback(NetMessage* msg, u32 id, int kind) {
+    gServerSystem->mGame->OnClientData((u16)id, msg->mBegin, msg->mSize, kind, msg);
 }
 
 void mpsPlayerServerSystem::RunClient(u16 id) {
@@ -88,7 +88,7 @@ void mpsPlayerServerSystem::Broadcast(u16* ids, u16 count, mpsMessage* msg) {
     msg->WriteTo(&mWriter);
     u8* data;
     u16 size;
-    if (mCiphers && mCiphers->IsEncrypted(msg->mId)) {
+    if (mCiphers && mCiphers->IsEncrypted((u16)msg->mId)) {
         u8* buf = mCipherBuffer;
         *(u16*)buf = ((mpsGameMessage*)msg)->mFrom;
         *(u16*)(buf + 2) = 0x30;
@@ -359,14 +359,7 @@ void mpsPlayerServerSystem::StateClientRun(u16 id) {
             u16 kind = *(u16*)in->mBegin;
             if (kind == 0x30) {
                 u32 len = mCipherBufferSize;
-                mpsCipherManager* m = mCiphers->Get(id);
-                u8 ok;
-                if (m) {
-                    ok = m->Decrypt(in->mBegin + 2, in->mSize - 2, mCipherBuffer, &len);
-                } else {
-                    ok = 0;
-                }
-                if (!ok) {
+                if (!mCiphers->Decrypt(id, in->mBegin + 2, in->mSize - 2, mCipherBuffer, &len)) {
                     mReader.Detach();
                     c->Release();
                     Disconnect(id);
@@ -411,10 +404,7 @@ void mpsPlayerServerSystem::StateClientRun(u16 id) {
                         mtStreamInputBuffer* r = msg->Reader();
                         u8* key = r->mBuffer;
                         u16 len = r->mSize;
-                        mpsCipherManager* m = mCiphers->Get(id);
-                        if (m) {
-                            m->SetRecvKey(key, len);
-                        }
+                        mCiphers->SetRecvKey(id, key, len);
                         mMessage->EndRead();
                     }
                 } else {
@@ -519,14 +509,7 @@ void mpsPlayerServerSystem::StateClientEcho(u16 id) {
         if (in->mSize >= 2) {
             u16 kind = *(u16*)in->mBegin;
             if (kind == 0x36) {
-                mpsCipherManager* m = mCiphers->Get(id);
-                u8 ok;
-                if (m) {
-                    ok = m->CheckEcho(in->mBegin + 2, in->mSize - 2);
-                } else {
-                    ok = 0;
-                }
-                if (!ok) {
+                if (!mCiphers->CheckEcho(id, in->mBegin + 2, in->mSize - 2)) {
                     c->Release();
                     Disconnect(id);
                     return;
