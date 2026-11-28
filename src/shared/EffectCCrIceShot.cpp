@@ -22,10 +22,7 @@ f32 CreatureDistance(CCreature* a, CCreature* b);
 static const u8 sUnused[8] = {0xEB, 0xEB, 0xEB, 0xE6, 0x10, 0x10, 0x10, 0x10};
 
 EffectCCrIceShot::EffectCCrIceShot(const EffectSpec* spec, CCreature* from, CCreature* to, const EffectScale* scale)
-    : EffectCCr(spec, from) {
-    mScale.x = scale->x;
-    mScale.y = scale->y;
-    mScale.z = scale->z;
+    : EffectCCr(spec, from), mScale(*scale) {
     if (!from) {
         HANG();
     }
@@ -49,10 +46,17 @@ EffectCCrIceShot::EffectCCrIceShot(const EffectSpec* spec, CCreature* from, CCre
     mBurst.unk21 = mAdditive;
 }
 
-static inline f32 Settle(f32 v, f32 step) {
+static inline f32 Settle(const f32& v, f32 step) {
     f32 m = (f32)__fabs(v) - step;
-    m = m > 0.0f ? m : 0.0f;
-    return (v >= 0.0f ? 1.0f : -1.0f) * m;
+    return (v >= 0.0f ? 1.0f : -1.0f) * (m > 0.0f ? m : 0.0f);
+}
+
+static inline f32 FMin(f32 a, f32 b) {
+    return a < b ? a : b;
+}
+
+static inline f32 FMax(f32 a, f32 b) {
+    return a > b ? a : b;
 }
 
 u8 EffectCCrIceShot::IsDone() {
@@ -84,21 +88,15 @@ u8 EffectCCrIceShot::IsDone() {
             mWobble.z = Settle(mWobble.z, 0.3f);
         } else {
             f32 t = 1.0f / (steps + 1);
-            Vec2 at;
-            at.x = mPos.x;
-            at.y = mPos.z;
+            Vec2 at(mPos.x, mPos.z);
             f32 angle;
             fn_800087E0(&angle, &at, &to);
             f32 m[3][4];
             PSMTXRotRad(m, 'y', angle);
             mWobble.x += fn_8001AA98(lbl_801ACAA4, -1.0f, 1.0f);
             mWobble.z += fn_8001AA98(lbl_801ACAA4, -0.3f, 0.3f);
-            f32 x = mWobble.x;
-            x = x < 2.0f ? x : 2.0f;
-            mWobble.x = x > -2.0f ? x : -2.0f;
-            f32 z = mWobble.z;
-            z = z < 0.3f ? z : 0.3f;
-            mWobble.z = z > -0.3f ? z : -0.3f;
+            mWobble.x = FMax(FMin(mWobble.x, 2.0f), -2.0f);
+            mWobble.z = FMax(FMin(mWobble.z, 0.3f), -0.3f);
             PSMTXMultVec(m, &mWobble, &mWobble);
             mPos.x = mPos.x + t * (to.x - mPos.x);
             mPos.z = mPos.z + t * (to.y - mPos.z);
@@ -107,10 +105,7 @@ u8 EffectCCrIceShot::IsDone() {
         if (!field) {
             HANG();
         }
-        Vec3 ground;
-        ground.x = mPos.x;
-        ground.y = 0.0f;
-        ground.z = mPos.z;
+        Vec3 ground(mPos.x, 0.0f, mPos.z);
         mPos.y = field->GroundY(&ground, mPos.y);
         PSVECAdd(&mPos, &mWobble, (Vec3*)&mBurst.mPos);
         DropIfDead(new (4) EffectStd(&mBurst));
