@@ -355,6 +355,8 @@ void CPlayer::VE8(CCreature* monster) {
 // Removes a creature binding the player from afar.
 #pragma push
 #pragma optimization_level 2
+#pragma push
+#pragma opt_propagation off
 void CPlayer::VEC(CCreature* monster) {
     BindEntry key = {0, 2};
     key.mId = monster->mBeamNode;
@@ -366,8 +368,11 @@ void CPlayer::VEC(CCreature* monster) {
     mBinders.Erase(it.mIndex);
 }
 #pragma pop
+#pragma pop
 
 // The creatures binding the player by any of the kinds in flags.
+#pragma push
+#pragma opt_propagation off
 BinderList CPlayer::VA4(int flags) {
     BinderList list;
     for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
@@ -379,6 +384,7 @@ BinderList CPlayer::VA4(int flags) {
     }
     return list;
 }
+#pragma pop
 
 u8 HasBinderKind(CPlayer* player, int mask) {
     for (BindCursor it(&player->mBinders); !it.IsEnd(); ++it) {
@@ -474,6 +480,8 @@ void UpdateBind(CCreature* obj, CMonster* monster) {
 
 #pragma push
 #pragma optimization_level 2
+#pragma push
+#pragma opt_propagation off
 BindIter RemoveNearBinder(CCreature* obj, BindIter it) {
     CPlayer* player = (CPlayer*)obj;
     if (it.mIndex >= it.mList->mCount) {
@@ -503,7 +511,10 @@ BindIter RemoveNearBinder(CCreature* obj, BindIter it) {
     return next;
 }
 #pragma pop
+#pragma pop
 
+#pragma push
+#pragma opt_propagation off
 void CPlayer::VF4() {
     ReleasePreBinders(this);
     for (BindIter it(&mBinders); !it.IsEnd();) {
@@ -519,7 +530,10 @@ void CPlayer::VF4() {
         }
     }
 }
+#pragma pop
 
+#pragma push
+#pragma opt_propagation off
 void ReleasePreBinders(CPlayer* player) {
     for (BindIter it(&player->mBinders); !it.IsEnd();) {
         BindEntry entry = *it;
@@ -530,6 +544,7 @@ void ReleasePreBinders(CPlayer* player) {
         }
     }
 }
+#pragma pop
 
 // Drops the pre-binders that have stopped walking.
 extern "C" void fn_3_34F54(CPlayer* player) {
@@ -830,6 +845,8 @@ struct MsgTechniques {
     u8 mIds[0x2E];
     s8 mAnnounce;
 };
+#pragma push
+#pragma opt_dead_assignments off
 extern "C" void fn_3_35DCC(CControllablePlayer* player, const MsgTechniques* msg) {
     if (msg->mAnnounce && !msg->mForget) {
         FloatText* text = &player->mFloatText;
@@ -852,6 +869,7 @@ extern "C" void fn_3_35DCC(CControllablePlayer* player, const MsgTechniques* msg
         player->mTechsShown = player->mTechs;
     }
 }
+#pragma pop
 
 // The player's buffs changed (message 0x211): announces new ones to the
 // local player.

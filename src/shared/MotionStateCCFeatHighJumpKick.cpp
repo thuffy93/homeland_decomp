@@ -67,6 +67,8 @@ public:
     /* 0x40A */ s16 mHitAt;
 };
 
+#pragma push
+#pragma opt_propagation off
 void MotionStateCCFeatHighJumpKick::Enter(CCreature* owner) {
     mTargets[0];
     if (mTargets[0].mKind != 0x2C) {
@@ -100,6 +102,7 @@ void MotionStateCCFeatHighJumpKick::Enter(CCreature* owner) {
         mPhase = 3;
     }
 }
+#pragma pop
 
 void MotionStateCCFeatHighJumpKick::Update(CCreature* owner) {
     switch (mPhase) {

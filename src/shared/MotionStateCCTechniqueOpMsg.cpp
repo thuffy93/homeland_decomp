@@ -125,6 +125,8 @@ extern const char* const lbl_3_rodata_26B00; // (placeholder)
 #define T0(T, off) (*(const T*)((const u8*)&(*targets)[0] + (off)))
 
 // The technique's main and operation messages, by technique.
+#pragma push
+#pragma opt_propagation off
 extern "C" void fn_3_480C8(MotionStateCCTechniqueOpMsg* state, int technique, const ActionTargetList* targets) {
     char text[0x40];
     char opText[0x40];
@@ -381,6 +383,7 @@ extern "C" void fn_3_480C8(MotionStateCCTechniqueOpMsg* state, int technique, co
     fn_3_48028(state, message);
     fn_3_48050(state, op);
 }
+#pragma pop
 
 int MotionStateCCTechniqueOpMsg::GetId() {
     return 0x2C;

@@ -1176,6 +1176,8 @@ void AppearanceCCreature::UpdateAll() {
     AppearanceCNpc::UpdateAll();
 }
 
+#pragma push
+#pragma opt_common_subs off
 void AppearanceCCreature::V18() {
     if (mSkeleton) {
         // the name fades in near the camera
@@ -1374,6 +1376,7 @@ void AppearanceCCreature::V18() {
     int left = mBC5A - 1;
     mBC5A = left > 0 ? left : 0;
 }
+#pragma pop
 
 #ifdef MODULE_ALONE
 // In alone these CCreature defaults live here (client: CAbio_3.cpp).

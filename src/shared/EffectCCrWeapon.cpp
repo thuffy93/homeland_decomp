@@ -36,6 +36,8 @@ u8 EffectCCrWeapon::IsDone() {
     return 0;
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 void EffectCCrWeapon::GetWeaponPos(Vec3* out) {
     EffectModel* weapon = WeaponModel();
     if (weapon) {
@@ -47,6 +49,7 @@ void EffectCCrWeapon::GetWeaponPos(Vec3* out) {
         PSVECScale(&mid, out, 0.5f);
     }
 }
+#pragma pop
 
 void EffectCCrWeapon::GetWeaponScale(Vec3* out) {
     EffectModel* weapon = WeaponModel();

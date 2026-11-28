@@ -550,6 +550,8 @@ static inline u8 IsLocalPlayer(CCreature* c) {
 
 // Whether the creature is drawn: not hidden, in view, and (unless the
 // local player sees hidden things) not invisible or blinking off.
+#pragma push
+#pragma opt_propagation off
 u8 IsDrawn(CCreature* c) {
     if (!c->FieldCheckB()) {
         return 0;
@@ -579,6 +581,7 @@ u8 IsDrawn(CCreature* c) {
     }
     return 1;
 }
+#pragma pop
 
 u8 CCreature::FieldCheckB() {
     s8 flags = mFlags36D;
@@ -2142,6 +2145,8 @@ extern "C" void fn_3_2385C(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f32 b
 
 // The facing arc a held or holding creature may turn within (none: the
 // 31.415928 sentinel).
+#pragma push
+#pragma opt_common_subs off
 extern "C" void fn_3_2360C(CCreature* c) {
     f32 holdLo = 31.415928f;
     f32 holdHi = holdLo;
@@ -2173,6 +2178,7 @@ extern "C" void fn_3_2360C(CCreature* c) {
         PF(c, f32, 0x2F0) = 31.415928f;
     }
 }
+#pragma pop
 
 // Intersects the arcs [a0, a1] and [b0, b1] (either may be none).
 extern "C" void fn_3_2385C(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f32 b0, f32 b1) {
@@ -2344,6 +2350,8 @@ void fn_3_20B18(CCreature* c);
 
 // Per frame: stats, moving, motions, facing, blinking, the local
 // player's sight, and the hidden flags.
+#pragma push
+#pragma opt_common_subs off
 void CCreature::VDC() {
     fn_3_1FC20(this);
     fn_3_1FFE4(this);
@@ -2394,6 +2402,7 @@ void CCreature::VDC() {
         mFlags36D &= ~8;
     }
 }
+#pragma pop
 
 template <>
 void TState<CCreature>::Update(CCreature* owner) {
@@ -3793,6 +3802,8 @@ extern const char* const lbl_3_rodata_269C0; // (placeholder)
 extern const u32 lbl_3_rodata_367D8;         // (placeholder colour)
 
 // A word over each creature listed.
+#pragma push
+#pragma opt_dead_assignments off
 extern "C" void fn_3_27A54(CCreature* c, const u8* msg) {
     u32 color = lbl_3_rodata_367D8;
     u32 count = *(const u32*)(msg + 4);
@@ -3804,6 +3815,7 @@ extern "C" void fn_3_27A54(CCreature* c, const u8* msg) {
         }
     }
 }
+#pragma pop
 
 extern "C" void fn_3_27AE8(CCreature* c, const u8* msg) {
     c->m3E = *(const u16*)(msg + 2);
@@ -3977,6 +3989,8 @@ struct JumpMsg {
 };
 
 // Jumps to a point (facing it, if told).
+#pragma push
+#pragma opt_common_subs off
 extern "C" void fn_3_28078(CCreature* c, const JumpMsg* msg) {
     c->mMover.Stop(c);
     if (msg->mFace && Differs(c->mPos, msg->mTo)) {
@@ -3990,6 +4004,7 @@ extern "C" void fn_3_28078(CCreature* c, const JumpMsg* msg) {
     }
     c->ChangeMotion(new (c) MotionStateCCJump(msg->mHeight, msg->mFrames, Vec2(msg->mTo)));
 }
+#pragma pop
 
 extern "C" void fn_3_28184(CCreature* c, const u8* msg) {
     c->mMover.Stop(c);

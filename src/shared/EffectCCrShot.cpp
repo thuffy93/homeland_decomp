@@ -64,6 +64,8 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 void EffectCCrShot::Move(EffectModel* model, const Vec3* to, f32 t) {
     EffectModelInstance* inst = model->Instance();
     EffectScale p = inst->mPos;
@@ -86,6 +88,7 @@ void EffectCCrShot::Move(EffectModel* model, const Vec3* to, f32 t) {
         inst->mRot.z = WrapAngle(inst->mRot.z);
     }
 }
+#pragma pop
 
 
 u8 EffectCCrShot::V20(const Vec3* pos) {

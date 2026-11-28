@@ -814,6 +814,8 @@ static inline bool CanBind(CCreature* c) {
     return big;
 }
 
+#pragma push
+#pragma opt_common_subs off
 u8 CControllablePlayer::CanReach(CCreature* monster) {
     if (V74()) {
         while (true) {
@@ -837,6 +839,7 @@ u8 CControllablePlayer::CanReach(CCreature* monster) {
     }
     return 0;
 }
+#pragma pop
 
 // A monster binds the player.
 void CControllablePlayer::VF0(CCreature* monster) {
@@ -1880,6 +1883,8 @@ extern "C" void fn_3_1E990(CControllablePlayer* player, const u8* msg) {
 // The jintori status window.
 #pragma push
 #pragma optimization_level 2
+#pragma push
+#pragma opt_common_subs off
 extern "C" void fn_3_1EAD8(CControllablePlayer* player, const u8* msg) {
     int count = (s8)msg[2];
     if (count > 13) {
@@ -1896,6 +1901,7 @@ extern "C" void fn_3_1EAD8(CControllablePlayer* player, const u8* msg) {
         ((StateCCPMenuJintoriStatus*)player->mStates.Get())->OpenWindow(player, (s8)msg[2], pairs[0]);
     }
 }
+#pragma pop
 #pragma pop
 
 extern "C" void fn_3_1EBB0(CControllablePlayer* player) {

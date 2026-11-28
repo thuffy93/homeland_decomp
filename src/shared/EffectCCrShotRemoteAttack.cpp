@@ -125,6 +125,8 @@ u8 EffectCCrShotRemoteAttack::IsDone() {
     return 0;
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 void EffectCCrShotRemoteAttack::Launch(Vec3* pos, f32* angle) {
     EffectScale p;
     GetPosition((Vec3*)&p);
@@ -150,9 +152,12 @@ void EffectCCrShotRemoteAttack::Launch(Vec3* pos, f32* angle) {
     pos->z = z;
     *angle = c->mFacing;
 }
+#pragma pop
 
 #pragma push
 #pragma optimization_level 2
+#pragma push
+#pragma opt_propagation off
 void EffectCCrShotRemoteAttack::Steer(const Vec3* aim, f32 t) {
     f32 dx = aim->x - mPos.x;
     f32 dy = aim->y - mPos.y;
@@ -175,6 +180,7 @@ void EffectCCrShotRemoteAttack::Steer(const Vec3* aim, f32 t) {
     }
     mAngle = a;
 }
+#pragma pop
 #pragma pop
 
 static const EffectScale sZero = {0.0f, 0.0f, 0.0f};

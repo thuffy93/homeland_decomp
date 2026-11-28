@@ -269,6 +269,8 @@ static inline const MonsterStats& MonsterStatsOf(int kind) {
 }
 
 // A creature changed into a monster takes the monster's stats.
+#pragma push
+#pragma opt_common_subs off
 u8 CCreature::GetBaseForce() {
     if (unk2 == 8 && m24 != 0 && fn_3_85440(m24) == 0x20) {
         int kind = m24;
@@ -278,6 +280,7 @@ u8 CCreature::GetBaseForce() {
     }
     return PF(this, u8, 0x15);
 }
+#pragma pop
 
 u8 CCreature::GetBaseAgility() {
     if (unk2 == 8 && m24 != 0 && fn_3_85440(m24) == 0x20) {
@@ -992,6 +995,8 @@ static inline void RestoreCell(SZone* zone, u16 cell) {
 
 // Searches rings of spots around a position, both sides by turns; resumes
 // where it stopped.
+#pragma push
+#pragma opt_dead_assignments off
 u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out) {
     SpotState* st = (SpotState*)out;
     if (st->mRestart) {
@@ -1060,6 +1065,7 @@ u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out) {
     }
     return 0;
 }
+#pragma pop
 
 // The same search for a free spot of a size in the zone.
 extern "C" u8 fn_2_1F9DC(SpotSearch* search, SpotState* st, f32 size) {
@@ -1262,6 +1268,8 @@ u8 CCreature::UseAltSwing() {
     return 0;
 }
 
+#pragma push
+#pragma opt_propagation off
 f32 CCreature::WalkSpeed(int mode) {
     CCreature* c = this;
     if (c->V74() && !(c->mFlags21 & 0x80)) {
@@ -1281,6 +1289,7 @@ f32 CCreature::WalkSpeed(int mode) {
     }
     return fn_3_861AC(c);
 }
+#pragma pop
 
 // The creature at the root of what it is part of.
 extern "C" CCreature* fn_3_8754C(CCreature* c) {

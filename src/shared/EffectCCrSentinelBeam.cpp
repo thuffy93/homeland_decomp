@@ -31,6 +31,8 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
+#pragma push
+#pragma opt_common_subs off
 u8 EffectCCrSentinelBeam::IsDone() {
     if (EffectCCr::IsDone()) {
         return 1;
@@ -89,5 +91,6 @@ u8 EffectCCrSentinelBeam::IsDone() {
     root->mRot.z = WrapAngle(root->mRot.z);
     return 0;
 }
+#pragma pop
 
 EffectCCrSentinelBeam::~EffectCCrSentinelBeam() {}

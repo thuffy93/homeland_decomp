@@ -1086,6 +1086,8 @@ struct KnockEffect {
 };
 
 // Kind 0x27: knocked back (and hurt), dodged, or nothing.
+#pragma push
+#pragma opt_common_subs off
 extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     u8 flags = TD(t, u8, 0x19);
@@ -1143,6 +1145,7 @@ extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const Ac
         }
     }
 }
+#pragma pop
 
 extern const int lbl_3_rodata_26DDC; // (placeholder)
 
@@ -1162,6 +1165,8 @@ static inline void FaceActor(CCreature* target, CCreature* actor) {
 }
 
 // Kind 0x28: a blow that knocks back (and hurts), dodged, or only shown.
+#pragma push
+#pragma opt_common_subs off
 extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     u8 flags = TD(t, u8, 0x16);
@@ -1219,6 +1224,7 @@ extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const Ac
         }
     }
 }
+#pragma pop
 
 // A move to a point's effect (kinds 0x1E, 0x1F). Placeholder names.
 struct MoveEffect {

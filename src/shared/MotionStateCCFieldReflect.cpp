@@ -139,6 +139,8 @@ void MotionStateCCFieldReflect::Update(CCreature* owner) {
     }
 }
 
+#pragma push
+#pragma opt_propagation off
 void MotionStateCCFieldReflect::Start(CCreature* owner, int technique, CCreature* caster, s8 show,
                                       ActionTargetList* targets) {
     int kind;
@@ -167,6 +169,7 @@ void MotionStateCCFieldReflect::Start(CCreature* owner, int technique, CCreature
         MotionStateCCFieldReflect(owner, kind, technique, caster, show, targets);
     owner->mReflect->Enter(owner);
 }
+#pragma pop
 
 int MotionStateCCFieldReflect::Delay(CCreature* owner, CCreature* target) {
     return 30;

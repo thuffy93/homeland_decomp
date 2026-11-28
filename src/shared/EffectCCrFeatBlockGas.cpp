@@ -35,6 +35,8 @@ EffectCCrFeatBlockGas::EffectCCrFeatBlockGas(const EffectSpec* spec, CCreature* 
     mPuff.unk21 = mAdditive;
 }
 
+#pragma push
+#pragma opt_common_subs off
 u8 EffectCCrFeatBlockGas::IsDone() {
     CCreature* from = Owner();
     if (!from) {
@@ -76,6 +78,7 @@ u8 EffectCCrFeatBlockGas::IsDone() {
     }
     return left <= 0;
 }
+#pragma pop
 
 int EffectCCrFeatBlockGas::TravelFrames(CCreature* from, CCreature* to) {
     return (int)((f32)ceil(CreatureDistance(from, to) * 0.25f) - 1.0f) * 5;

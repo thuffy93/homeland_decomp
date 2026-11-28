@@ -1076,6 +1076,8 @@ extern "C" void fn_3_35B14(CCreature* player, const u16* text); // (CPlayer.cpp)
 extern CCreature* gLocalPlayer;
 
 // The keyboard's text changed: show it (and send it) as typed so far.
+#pragma push
+#pragma opt_propagation off
 extern "C" void fn_3_2D7D0(const u16* text) {
     CCreature* me = gLocalPlayer;
     u16 buf[30];
@@ -1101,6 +1103,7 @@ extern "C" void fn_3_2D7D0(const u16* text) {
         NetMsgEnd();
     }
 }
+#pragma pop
 
 extern "C" void fn_3_2D8A8(int result) {
     CMyPlayer* me = (CMyPlayer*)gLocalPlayer;
@@ -1181,6 +1184,8 @@ static inline FieldGate* GatesOf(CameraField* field) {
 }
 
 // Walks, warping through the gates crossed on the way.
+#pragma push
+#pragma opt_common_subs off
 void CMyPlayer::Walk(const Vec2* from, const Vec2* to, u8 a) {
     if (mTurning || V74()) {
         return;
@@ -1201,6 +1206,7 @@ void CMyPlayer::Walk(const Vec2* from, const Vec2* to, u8 a) {
         gate = fn_3_163D0(field, gate, from, to, a, mRadius, WalkSpeed(0), &angle, (u8*)this + 0x700);
     }
 }
+#pragma pop
 
 f32 CreatureDistance(CCreature* a, CCreature* b); // (placeholder)
 
@@ -1867,6 +1873,8 @@ static inline void ShowText(CMyPlayer* p, const char* text) {
 }
 
 // The answer to "use it?".
+#pragma push
+#pragma opt_dead_assignments off
 extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1: {
@@ -1910,6 +1918,7 @@ extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
     }
     return 1;
 }
+#pragma pop
 
 // The target chosen for an item.
 extern "C" int fn_3_2F24C(CMyPlayer* p, Menu* menu, CCreature* target) {
@@ -2352,6 +2361,8 @@ static inline f32* LookAt(CameraFollow* f) {
 }
 
 // Points the camera at the player.
+#pragma push
+#pragma opt_propagation off
 extern "C" void fn_3_30244(CMyPlayer* p) {
     Camera* cam = &gCamera;
     f32 z = p->mPos.y;
@@ -2363,6 +2374,7 @@ extern "C" void fn_3_30244(CMyPlayer* p) {
         at[2] = z;
     }
 }
+#pragma pop
 
 // A screen layer (main.dol unk_800308CC).
 struct ScreenLayer {
@@ -2459,6 +2471,8 @@ int fn_3_B9C0(Balloon* b); // (placeholder)
 
 // Every 90 frames while typing, sends the text typed so far (or that the
 // keyboard is open or closed).
+#pragma push
+#pragma opt_propagation off
 extern "C" void fn_3_30580(CMyPlayer* p) {
     if (!lbl_804D6DA4) {
         return;
@@ -2510,6 +2524,7 @@ extern "C" void fn_3_30580(CMyPlayer* p) {
     }
     p->m6FB = 90;
 }
+#pragma pop
 
 // The host's backpack message (placeholder names).
 struct BackpackMsg {
@@ -3326,6 +3341,8 @@ public:
 };
 
 // The god technique chase: the players to chase.
+#pragma push
+#pragma opt_dead_assignments off
 extern "C" void fn_3_31DBC(CMyPlayer* p, mpsStream* s) {
 #ifndef MODULE_ALONE
     u16 id;
@@ -3348,6 +3365,7 @@ extern "C" void fn_3_31DBC(CMyPlayer* p, mpsStream* s) {
                          (MenuGodTechChase::Handler)fn_3_2DFE8);
 #endif
 }
+#pragma pop
 
 class MenuJintoriMember {
 public:
@@ -3600,6 +3618,8 @@ static char sCost[0x20];
 static char sExtra[0x24];
 
 // The technique's name and cost (plus the extra cost, when flagged).
+#pragma push
+#pragma opt_common_subs off
 const char* TmiSpiral::GetHelp(void* user) {
     int id = m0;
     CMyPlayer* p = (CMyPlayer*)user;
@@ -3614,6 +3634,7 @@ const char* TmiSpiral::GetHelp(void* user) {
     }
     return sHelp;
 }
+#pragma pop
 
 CMyPlayer::~CMyPlayer() {}
 

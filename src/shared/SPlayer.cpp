@@ -1119,6 +1119,8 @@ static u8 HasBinderKind(SPlayer* player, int mask) {
 }
 
 // The monsters binding it by any of the kinds in flags.
+#pragma push
+#pragma opt_common_subs off
 SCreatureList SPlayer::GetWatchers(int flags) {
     SCreatureList list;
     list.mCount = 0;
@@ -1138,6 +1140,7 @@ SCreatureList SPlayer::GetWatchers(int flags) {
     }
     return list;
 }
+#pragma pop
 
 extern "C" u8 fn_2_B5118(SCreature* player, SCreature* monster) {
     BindEntry key = {0, 1};
@@ -1690,6 +1693,8 @@ static u8 GatherAllies(SCreature* c, SCreatureList* list, u8 free, u8 first) {
 }
 
 // An enemy that cannot move joins c: c steps between it and the one it fights.
+#pragma push
+#pragma opt_common_subs off
 static int MeetAlly(SCreature* c, SCreature* other, u8 free) {
     if (!c->V114()) {
         HANG();
@@ -1737,6 +1742,7 @@ static int MeetAlly(SCreature* c, SCreature* other, u8 free) {
     }
     return 0;
 }
+#pragma pop
 
 int SPlayer::V128() {
     if (mFlags48 == 0 && mHp > 0 && mNoWarp <= 0 && ActionId(this) != 2 && ActionId(this) != 9) {
@@ -1926,6 +1932,8 @@ extern "C" void fn_2_B7EDC(SPlayer* p, SCreature* monster, u8 cause) {
     p->Unprebind(monster, cause);
 }
 
+#pragma push
+#pragma opt_propagation off
 void SPlayer::ReleasePreBinders(int cause) {
     for (BindIter it(&mBinders); !it.IsEnd();) {
         BindEntry entry = *it;
@@ -1936,6 +1944,7 @@ void SPlayer::ReleasePreBinders(int cause) {
         }
     }
 }
+#pragma pop
 
 int ScriptRawOf(void* p);
 struct ScriptValue {
@@ -2033,6 +2042,8 @@ static inline FollowerRingIter BeginFollowers(SCreatureRing4* ring) {
 // Whether its turn must still wait (a follower or the queue holds one).
 #pragma push
 #pragma optimization_level 2
+#pragma push
+#pragma opt_propagation off
 u8 SPlayer::IsTurnWaitDone() {
     if (mFollowers.mCount > 0 && m5AD) {
         if (!NoFollowerTurn()) {
@@ -2050,6 +2061,7 @@ u8 SPlayer::IsTurnWaitDone() {
     }
     return 0;
 }
+#pragma pop
 #pragma pop
 
 // Its turn is over (0x25F while it has m4EC).
@@ -2671,6 +2683,8 @@ void PushFollower(SCreature* leader, SCreature* c) {
     }
 }
 
+#pragma push
+#pragma opt_propagation off
 void EraseFollower(SCreature* leader, SCreature* c) {
     SPlayer* p = (SPlayer*)leader;
     int i = 0;
@@ -2688,6 +2702,7 @@ found:
     }
     RingRemove(&p->mFollowers2, c);
 }
+#pragma pop
 
 // Its second-ring followers stop.
 extern "C" void fn_2_B9EAC(SPlayer* p) {
@@ -2768,6 +2783,8 @@ u8 SPlayer::NoFollowerTurn() {
 }
 
 // Passes the follower turn on to the next follower when this one's time is up.
+#pragma push
+#pragma opt_propagation off
 void SPlayer::NextFollowerTurn() {
     if (!NoFollowerTurn() && (m5A4 < 0 || (m5A4 -= mZone->mFrames) <= 0)) {
         SCreature* next = 0;
@@ -2799,6 +2816,7 @@ void SPlayer::NextFollowerTurn() {
         }
     }
 }
+#pragma pop
 
 int AgilityDelay(SCreature* creature);
 struct ScriptObject;
@@ -2841,6 +2859,8 @@ struct ChainRing {
 // Tells the followers in turn of their group's trouble.
 #pragma push
 #pragma optimization_level 2
+#pragma push
+#pragma opt_propagation off
 void SPlayer::TickTrouble() {
     if (mFollowers.mCount <= 0) {
         HANG();
@@ -2878,6 +2898,7 @@ void SPlayer::TickTrouble() {
         }
     }
 }
+#pragma pop
 #pragma pop
 
 u8 SPlayer::AnyChainSlotElapsed(int extra) {
@@ -3297,6 +3318,8 @@ int SPlayer::RemoveNear(NearEntry* e, int n, SCreature* c) {
 
 void SetScriptSlot(ScriptObject* obj, int index, ScriptValue value);
 
+#pragma push
+#pragma opt_common_subs off
 void SPlayer::NearChain(ScriptObject* list, u8 withSelf, f32 range) {
     NearEntry e[0x28];
     int n = CollectChain(withSelf, 6, e, range);
@@ -3318,6 +3341,7 @@ void SPlayer::NearChain(ScriptObject* list, u8 withSelf, f32 range) {
         }
     }
 }
+#pragma pop
 
 void SPlayer::ChainByKind(ScriptObject* list, u8 withSelf) {
     NearEntry e[0x28];
@@ -3488,6 +3512,8 @@ static inline bool FindMemoSlot(SCreatureMemos* memos, void** buf, u32* size) {
 }
 
 // Warns once that Luki is about to transform (a memo that fires after time).
+#pragma push
+#pragma opt_common_subs off
 void SPlayer::WarnLowHp(s16 time) {
     if (!gLukiWarned) {
         SCreatureMemos* memos = &mMemos;
@@ -3517,6 +3543,7 @@ void SPlayer::WarnLowHp(s16 time) {
         }
     }
 }
+#pragma pop
 
 void PlayerCallBBE94(SAccountPlayer* player, int a);
 

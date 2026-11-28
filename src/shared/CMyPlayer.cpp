@@ -470,6 +470,8 @@ struct ScreenPos {
 static TextColor sNameBack = {0, 0, 0x40, 0xFF};
 
 // Draws the names over the creatures.
+#pragma push
+#pragma opt_propagation off
 void DrawNames() {
     static TextColor sHighlight = lbl_804D5CA0;
     fn_8002FF78();
@@ -554,6 +556,7 @@ void DrawNames() {
         range.Next();
     }
 }
+#pragma pop
 
 extern "C" {
 void fn_3_1F720(CCreature* c, u8 a, s8 b, s8 c2, f32 d, f32 e, u8 f); // the status (CCreature.cpp)

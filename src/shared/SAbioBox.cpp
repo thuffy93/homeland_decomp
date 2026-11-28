@@ -390,6 +390,8 @@ extern "C" u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, u8 code) {
 }
 
 // Applies a phenomenon to the opener and sends the result (0x275).
+#pragma push
+#pragma opt_propagation off
 extern "C" u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, u8 code) {
     u8 done = 0;
     u8 buffer[0x2EE];
@@ -416,6 +418,7 @@ extern "C" u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, u8 code) {
     box->OnPhenomenon(by, code, done);
     return done;
 }
+#pragma pop
 
 // An elemental hit on the opener (kinds 7-11: normal, fire, wind, cold, lightning).
 extern "C" u8 fn_4_174F0(SAbioBox* box, SCreature* by, int kind, u16 amount, s16 power) {
@@ -465,6 +468,8 @@ struct MonsterDrops {
 };
 extern const u8 lbl_4_rodata_17A58[]; // the monster table (0x4A bytes each)
 
+#pragma push
+#pragma opt_dead_assignments off
 u16 MonsterItem(int monster) {
     const MonsterDrops* m = (const MonsterDrops*)(lbl_4_rodata_17A58 + (s16)MonsterStat28(monster) * 0x4A);
     struct {
@@ -511,3 +516,4 @@ u16 MonsterItem(int monster) {
     }
     return 0;
 }
+#pragma pop

@@ -256,6 +256,8 @@ Rgba MotionStateCCSpellDoppelganger::Tint() {
     return fn_80007F40(sKeys, sTick);
 }
 
+#pragma push
+#pragma opt_propagation off
 void MotionStateCCSpellDoppelganger::Spin(const Vec2& center) {
     f32 facing = sFacing;
     HideModels();
@@ -297,6 +299,7 @@ void MotionStateCCSpellDoppelganger::Spin(const Vec2& center) {
     sSpin += 2.0f;
     sTick = (sTick + 1) % 60;
 }
+#pragma pop
 
 void MotionStateCCSpellDoppelganger::HideModels() {
     sMainModel->Instance()->mShown = 0;

@@ -104,6 +104,8 @@ u8 BagDuplicate(SBag* bag, int id) {
 }
 
 // Takes an item out and deletes it, telling the clients.
+#pragma push
+#pragma opt_common_subs off
 u8 BagRemove(SBag* bag, SItem* item) {
     if (item && ListHas(ListOf(bag), item)) {
         u16 netId = item->mNetId;
@@ -125,8 +127,11 @@ u8 BagRemove(SBag* bag, SItem* item) {
     }
     return 0;
 }
+#pragma pop
 
 // Takes an item out without deleting it, telling the clients.
+#pragma push
+#pragma opt_common_subs off
 u8 BagTake(SBag* bag, SItem* item) {
     if (item && ListHas(ListOf(bag), item)) {
         u16 netId = item->mNetId;
@@ -145,6 +150,7 @@ u8 BagTake(SBag* bag, SItem* item) {
     }
     return 0;
 }
+#pragma pop
 
 // Deletes the items used through UseSpecial (flag 0x80).
 extern "C" void fn_4_74B9C(SBag* bag) {
@@ -181,6 +187,8 @@ extern "C" u8 fn_4_74CC0(SBag* bag, int id) {
 }
 
 // Deletes everything but money (telling the clients when notify is set).
+#pragma push
+#pragma opt_common_subs off
 void BagCall110B48(SBag* bag, int notify) {
     ItemArrayIter it = ItemArrayIter((SItem**)ListOf(bag)->mItems, ListOf(bag)->mCount, 1);
     while (!it.IsEnd()) {
@@ -206,6 +214,7 @@ void BagCall110B48(SBag* bag, int notify) {
         }
     }
 }
+#pragma pop
 
 SItem* SBag::Find(u16 id) {
     SItem* item = fn_8001983C(gIdObjects, id);
@@ -229,6 +238,8 @@ u32 BagHasRoom(SBag* bag) {
 }
 
 // The money item (made when there is none).
+#pragma push
+#pragma opt_common_subs off
 extern "C" SItem* fn_4_74FAC(SBag* bag) {
     int index = ListIndexOf(ListOf(bag), 0x77, 0);
     if (index != -1) {
@@ -238,6 +249,7 @@ extern "C" SItem* fn_4_74FAC(SBag* bag) {
     BagAdd(bag, money, 0);
     return money;
 }
+#pragma pop
 
 // Saves the contents (ID and, for money, the amount) and the equipped slots.
 extern "C" void fn_4_75020(SBag* bag, mpsStream* out) {

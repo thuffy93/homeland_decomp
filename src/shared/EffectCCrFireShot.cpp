@@ -38,6 +38,8 @@ EffectCCrFireShot::EffectCCrFireShot(const EffectSpec* spec, CCreature* from, CC
     mFire.unk21 = mAdditive;
 }
 
+#pragma push
+#pragma opt_common_subs off
 u8 EffectCCrFireShot::IsDone() {
     int left = mStart + mFrames - mTime;
     CCreature* target = fn_8001983C(gObjectTable, mTarget);
@@ -86,6 +88,7 @@ u8 EffectCCrFireShot::IsDone() {
     }
     return left <= 0;
 }
+#pragma pop
 
 int EffectCCrFireShot::TravelFrames(CCreature* from, CCreature* to) {
     return (int)((f32)ceil(CreatureDistance(from, to) / 3.5f) - 1.0f) * 3;

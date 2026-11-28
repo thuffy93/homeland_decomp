@@ -266,9 +266,12 @@ extern "C" u8 fn_3_3A02C(PlayerHud* hud, CCreature* c) {
     return shows;
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 CCreature* PlayerHud::Target() {
     if (mTarget.mMode == 1) {
         return GetObject(mTarget.mId);
     }
     return 0;
 }
+#pragma pop
