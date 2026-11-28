@@ -367,6 +367,29 @@ struct mpsTraffic {
     /* 0x4 */ u32 mReceived;
 };
 
+// Opt-in shapes of Stop() and Send() (default: in-class bodies). MWCC emits
+// the member-pointer constants of every inline body a TU parses, used or
+// not (in-class bodies in reverse order: Run, Idle, Idle):
+//  MPSCOMM_STATES_OUT_OF_CLASS: out-of-class inlines after the class
+//      (constants in definition order: Idle, Idle, Run);
+//  MPSCOMM_STATES_DECL_ONLY: declarations only (no constants; the TU must
+//      not call them).
+#define MPSCOMM_STOP_BODY \
+    mStatus = 0; \
+    mState = &mpsCommunicationModule::Idle; \
+    mSubState = &mpsCommunicationModule::Idle;
+#define MPSCOMM_SEND_BODY \
+    if (mOut.Send()) { \
+        if (mState == &mpsCommunicationModule::Run) { \
+            if (!mSendIdle || !mB4) { \
+                return 1; \
+            } \
+            PollSend(); \
+        } \
+        return 1; \
+    } \
+    return 0;
+
 // A TCP session (client mpsClientCipherManager.cpp keeps the table of them).
 class mpsCommunicationModule : public mtObject_static {
 public:
@@ -402,24 +425,21 @@ public:
         return msg;
     }
     void Release() { mIn.Release(); }
+#if !defined(MPSCOMM_STATES_OUT_OF_CLASS) && !defined(MPSCOMM_STATES_DECL_ONLY)
     void Stop() {
-        mStatus = 0;
-        mState = &mpsCommunicationModule::Idle;
-        mSubState = &mpsCommunicationModule::Idle;
+        MPSCOMM_STOP_BODY
     }
+#else
+    void Stop();
+#endif
     NetMessage* BeginSend() { return mOut.Begin(mPort); }
+#if !defined(MPSCOMM_STATES_OUT_OF_CLASS) && !defined(MPSCOMM_STATES_DECL_ONLY)
     u8 Send() {
-        if (mOut.Send()) {
-            if (mState == &mpsCommunicationModule::Run) {
-                if (!mSendIdle || !mB4) {
-                    return 1;
-                }
-                PollSend();
-            }
-            return 1;
-        }
-        return 0;
+        MPSCOMM_SEND_BODY
     }
+#else
+    u8 Send();
+#endif
 
     /* 0x04 */ State mState;
     /* 0x10 */ State mSubState;
@@ -450,6 +470,15 @@ public:
     /* 0xE0 */ mpsTraffic* mTraffic;
     /* 0xE4 */ int mTrafficIndex;
 };
+
+#ifdef MPSCOMM_STATES_OUT_OF_CLASS
+inline void mpsCommunicationModule::Stop() {
+    MPSCOMM_STOP_BODY
+}
+inline u8 mpsCommunicationModule::Send() {
+    MPSCOMM_SEND_BODY
+}
+#endif
 
 // A library message: read from received data, written into its own
 // buffer (or one given), with typed reader/writer streams over them.
