@@ -814,7 +814,7 @@ alone/unk_032A20.cpp:
 	.text       start:0x00032A20 end:0x0003338C
 	.ctors      start:0x000001E8 end:0x000001EC
 	.rodata     start:0x00036A60 end:0x00036AA8
-	.data       start:0x0000D778 end:0x0000D788
+	.data       start:0x0000D778 end:0x0000D7E0
 	.bss        start:0x000098A8 end:0x00009960
 
 alone/unk_03338C.cpp:
@@ -827,7 +827,7 @@ alone/CellArray.cpp:
 	.text       start:0x00033A58 end:0x00033C8C
 	.ctors      start:0x000001F0 end:0x000001F4
 	.rodata     start:0x00036AC8 end:0x00036AD0
-	.data       start:0x0000D788 end:0x0000D7E8
+	.data       start:0x0000D7E0 end:0x0000D7E8
 	.bss        start:0x000099B8 end:0x00009A10
 
 alone/unk_033C8C.cpp:
