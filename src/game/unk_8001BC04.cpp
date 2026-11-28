@@ -120,7 +120,7 @@ u16 fn_8001DEEC(void);
 void fn_8001DF18(void* ctx, int mode);
 void fn_8001DFDC(void* ctx);
 void fn_8001E0C0(void* ctx);
-void fn_8001E0EC(void* ctx);
+void fn_8001E0EC(void);
 void fn_8001E118(void);
 void fn_8001E144(void);
 u16* fn_8001E178(void* ctx);
@@ -576,7 +576,7 @@ void fn_8001BCF4(int maxLen, u8 port, s32 (*change)(u16*), s32 (*done)(s32), int
     *(int*)(lbl_804D58B4 + 4) = e;
     fn_80022D50(lbl_804D58B4);
     fn_8001C840(text);
-    fn_8001E0EC(0);
+    fn_8001E0EC();
     fn_8001E118();
     fn_8001E144();
     lbl_804D7628 = 1;
@@ -685,10 +685,10 @@ void fn_8001C1EC(u8 on) {
     }
     if (lbl_804D58B3 != on) {
         lbl_804D58B3 = on;
-        if ((s8)on) {
+        if (lbl_804D58B3) {
             fn_8001E4C0(ed);
         } else {
-            fn_8001E0EC(ed);
+            fn_8001E0EC();
             fn_8001E118();
             fn_8001DE04(lbl_804D7614);
         }
@@ -1512,7 +1512,7 @@ void fn_8001DFDC(void* ctx) {
 void fn_8001E0C0(void* ctx) {
     fn_8001DF18(ctx, gKtieModeConfig[0]);
 }
-void fn_8001E0EC(void* ctx) {
+void fn_8001E0EC(void) {
     for (int i = 0; i < 4; i++) {
         lbl_804D7650[i] = 0;
     }
@@ -1645,7 +1645,7 @@ void fn_8001E4C0(void* ctx) {
     fn_8001E550(ctx);
 }
 void fn_8001E4FC(void* ctx) {
-    fn_8001E0EC(ctx);
+    fn_8001E0EC();
     fn_8001E218(ctx, fn_8001E178(ctx));
     lbl_804D7660 = fn_8001E3A0(ctx, lbl_804D7650);
 }
