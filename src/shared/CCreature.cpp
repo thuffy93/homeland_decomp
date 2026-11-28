@@ -662,7 +662,7 @@ extern "C" void fn_3_203D8(CCreature* c, int condition) {
 static inline CameraField* ZoneField() {
     return (CameraField*)((u8*)&gCamera + 0x108);
 }
-static const u32 sBlockedFlag = 0x10; // FieldObject: no walls
+static const volatile u32 sBlockedFlag = 0x10; // FieldObject: no walls (the original loads it from .rodata)
 extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a);
 
 static inline FieldObject* AreaAt(u16 i) {
