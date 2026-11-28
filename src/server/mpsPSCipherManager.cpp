@@ -76,17 +76,17 @@ u8 mpsPSCipherManager::Setup(u16 maxId, u8* key, u16 keyLength, u16 sendLength, 
                                 for (u16 i = 0; i <= maxId; i++) {
                                     mtCipherModule* recv = new mtBlowfishCipherModule;
                                     if (!recv) {
-                                        return 0;
+                                        goto fail;
                                     }
                                     if (!recv->Create(recvLength)) {
-                                        return 0;
+                                        goto fail;
                                     }
                                     mpsCipherManager* m = new mpsCipherManager;
                                     if (!m) {
-                                        return 0;
+                                        goto fail;
                                     }
                                     if (!m->Setup(mKey, mSendKey, recv, sendLength, recvLength, blockLength)) {
-                                        return 0;
+                                        goto fail;
                                     }
                                     Register(i, m);
                                     mManagers[i] = m;
@@ -96,17 +96,16 @@ u8 mpsPSCipherManager::Setup(u16 maxId, u8* key, u16 keyLength, u16 sendLength, 
                                     mPlainMin = 0xFFFF;
                                     mPlainMax = 0;
                                     for (u16 i = 0; i < plainCount; i++) {
-                                        u16 id = plainIds[i];
-                                        if (id < mPlainMin) {
-                                            mPlainMin = id;
+                                        if (plainIds[i] < mPlainMin) {
+                                            mPlainMin = plainIds[i];
                                         }
-                                        if (mPlainMax < id) {
-                                            mPlainMax = id;
+                                        if (mPlainMax < plainIds[i]) {
+                                            mPlainMax = plainIds[i];
                                         }
                                     }
                                     mPlain = (u8*)mtHeapAlloc((mPlainMax - mPlainMin + 1) * 2);
                                     if (!mPlain) {
-                                        return 0;
+                                        goto fail;
                                     }
                                     for (u16 i = mPlainMin; i <= mPlainMax; i++) {
                                         mPlain[i - mPlainMin] = 0;
@@ -122,16 +121,18 @@ u8 mpsPSCipherManager::Setup(u16 maxId, u8* key, u16 keyLength, u16 sendLength, 
                                 mIds = (u16*)mtHeapAlloc(n * 2);
                                 return 1;
                             }
-                            return 0;
+                            goto fail;
                         }
+                    bad:
                         return 0;
                     }
-                    return 0;
+                    goto fail;
                 }
-                return 0;
+                goto bad;
             }
         }
     }
+fail:
     return 0;
 }
 
@@ -160,8 +161,8 @@ void mpsPSCipherManager::Reserve(u16 maxId, u16 keyLength, u16 sendLength, u16 r
         u16 hi = 0;
         for (u16 i = 0; i < plainCount; i++) {
             u16 id = plainIds[i];
-            if (id < lo) {
-                lo = id;
+            if (plainIds[i] < lo) {
+                lo = plainIds[i];
             }
             if (hi < id) {
                 hi = id;
