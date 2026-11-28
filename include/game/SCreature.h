@@ -612,6 +612,7 @@ struct SCreatureList {
     enum { MAX = 18 };
 #endif
     SCreatureList() {}
+    SCreatureList(int count) { mCount = count; } // (an empty list returned in place)
     SCreature* operator[](int i) {
         if (i >= mCount) {
             HANG();
@@ -1112,11 +1113,7 @@ public:
     virtual void V11C(int a) {} // slot 0x11C (inline)
     virtual SCreature* V120() { return 0; } // slot 0x120 (inline)
     // The creatures watching this one (placeholder).
-    virtual SCreatureList GetWatchers(int a) { // slot 0x124 (inline: none)
-        SCreatureList list;
-        list.mCount = 0;
-        return list;
-    }
+    virtual SCreatureList GetWatchers(int a) { return SCreatureList(0); } // slot 0x124 (inline: none)
     virtual int V128() { return 0; } // slot 0x128 (inline)
     virtual int V12C(SCreature* other) { return 0; } // slot 0x12C (inline)
     virtual u8 V130(SCreature* other) { return 0; } // slot 0x130 (inline; placeholder)
