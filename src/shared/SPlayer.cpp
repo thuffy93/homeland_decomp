@@ -239,8 +239,8 @@ SortedFollowers::SortedFollowers(SPlayer* p) {
 }
 
 static int CompareAgility(const void* a, const void* b) {
-    CCreature* x = *(CCreature**)b;
     CCreature* y = *(CCreature**)a;
+    CCreature* x = *(CCreature**)b;
     if ((u8)y->GetAgility() > (u8)x->GetAgility()) {
         return -1;
     }
