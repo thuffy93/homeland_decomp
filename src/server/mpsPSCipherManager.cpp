@@ -20,10 +20,11 @@ mpsCipherManager* mpsMultiCipherManager_Table::Get(u32 id) {
 
 // A new shared send key for every player, sent as message 0x31.
 void mpsPSCipherManager::Rekey() {
-    for (u16 i = 0; i < mKeyLength; i++) {
+    u16 i = 0;
+    mpsPlayerServerSystem* sys = gServerSystem;
+    for (; i < mKeyLength; i++) {
         mKeyData[i] = rand() % 256;
     }
-    mpsPlayerServerSystem* sys = gServerSystem;
     u16 count = 0;
     sys->ListReady(mIds, &count);
     if (count) {
@@ -53,84 +54,82 @@ u8 mpsPSCipherManager::Setup(u16 maxId, u8* key, u16 keyLength, u16 sendLength, 
     mKeyLength = sendLength;
     u32 n = maxId + 1;
     mManagers = (mpsCipherManager**)mtHeapAlloc(n * 4);
-    if (!mManagers) {
-        return 0;
-    }
-    mRecvKeys = (mtCipherModule**)mtHeapAlloc(n * 4);
-    if (!mManagers) {
-        return 0;
-    }
-    mKey = new mtBlowfishCipherModule;
-    if (!mKey) {
-        return 0;
-    }
-    if (!mKey->Create(keyLength)) {
-        return 0;
-    }
-    mKey->SetKey(key, keyLength);
-    mSendKey = new mtBlowfishCipherModule;
-    if (!mSendKey) {
-        return 0;
-    }
-    if (!mSendKey->Create(sendLength)) {
-        return 0;
-    }
-    mKeyData = (u8*)mtHeapAlloc(sendLength);
-    if (!mKeyData) {
-        return 0;
-    }
-    for (u16 i = 0; i < mKeyLength; i++) {
-        mKeyData[i] = rand() % 256;
-    }
-    mSendKey->SetKey(mKeyData, mKeyLength);
-    for (u16 i = 0; i <= maxId; i++) {
-        mtCipherModule* recv = new mtBlowfishCipherModule;
-        if (!recv) {
-            return 0;
-        }
-        if (!recv->Create(recvLength)) {
-            return 0;
-        }
-        mpsCipherManager* m = new mpsCipherManager;
-        if (!m) {
-            return 0;
-        }
-        if (!m->Setup(mKey, mSendKey, recv, sendLength, recvLength, blockLength)) {
-            return 0;
-        }
-        Register(i, m);
-        mManagers[i] = m;
-        mRecvKeys[i] = recv;
-    }
-    if (plainIds && plainCount) {
-        mPlainMin = 0xFFFF;
-        mPlainMax = 0;
-        for (u16 i = 0; i < plainCount; i++) {
-            u16 id = plainIds[i];
-            if (id < mPlainMin) {
-                mPlainMin = id;
+    if (mManagers) {
+        mRecvKeys = (mtCipherModule**)mtHeapAlloc(n * 4);
+        if (mManagers) {
+            mKey = new mtBlowfishCipherModule;
+            if (mKey) {
+                if (mKey->Create(keyLength)) {
+                    mKey->SetKey(key, keyLength);
+                    mSendKey = new mtBlowfishCipherModule;
+                    if (mSendKey) {
+                        if (mSendKey->Create(sendLength)) {
+                            mKeyData = (u8*)mtHeapAlloc(sendLength);
+                            if (mKeyData) {
+                                for (u16 i = 0; i < mKeyLength; i++) {
+                                    mKeyData[i] = rand() % 256;
+                                }
+                                mSendKey->SetKey(mKeyData, mKeyLength);
+                                for (u16 i = 0; i <= maxId; i++) {
+                                    mtCipherModule* recv = new mtBlowfishCipherModule;
+                                    if (!recv) {
+                                        return 0;
+                                    }
+                                    if (!recv->Create(recvLength)) {
+                                        return 0;
+                                    }
+                                    mpsCipherManager* m = new mpsCipherManager;
+                                    if (!m) {
+                                        return 0;
+                                    }
+                                    if (!m->Setup(mKey, mSendKey, recv, sendLength, recvLength, blockLength)) {
+                                        return 0;
+                                    }
+                                    Register(i, m);
+                                    mManagers[i] = m;
+                                    mRecvKeys[i] = recv;
+                                }
+                                if (plainIds && plainCount) {
+                                    mPlainMin = 0xFFFF;
+                                    mPlainMax = 0;
+                                    for (u16 i = 0; i < plainCount; i++) {
+                                        u16 id = plainIds[i];
+                                        if (id < mPlainMin) {
+                                            mPlainMin = id;
+                                        }
+                                        if (mPlainMax < id) {
+                                            mPlainMax = id;
+                                        }
+                                    }
+                                    mPlain = (u8*)mtHeapAlloc((mPlainMax - mPlainMin + 1) * 2);
+                                    if (!mPlain) {
+                                        return 0;
+                                    }
+                                    for (u16 i = mPlainMin; i <= mPlainMax; i++) {
+                                        mPlain[i - mPlainMin] = 0;
+                                    }
+                                    for (u16 i = 0; i < plainCount; i++) {
+                                        mPlain[plainIds[i] - mPlainMin] = 1;
+                                    }
+                                } else {
+                                    mPlainMin = 0;
+                                    mPlainMax = 0;
+                                    mPlain = 0;
+                                }
+                                mIds = (u16*)mtHeapAlloc(n * 2);
+                                return 1;
+                            }
+                            return 0;
+                        }
+                        return 0;
+                    }
+                    return 0;
+                }
+                return 0;
             }
-            if (mPlainMax < id) {
-                mPlainMax = id;
-            }
         }
-        mPlain = (u8*)mtHeapAlloc((mPlainMax - mPlainMin + 1) * 2);
-        if (!mPlain) {
-            return 0;
-        }
-        for (u16 i = mPlainMin; i <= mPlainMax; i++) {
-            mPlain[i - mPlainMin] = 0;
-        }
-        for (u16 i = 0; i < plainCount; i++) {
-            mPlain[plainIds[i] - mPlainMin] = 1;
-        }
-    } else {
-        mPlainMin = 0;
-        mPlainMax = 0;
-        mPlain = 0;
     }
-    mIds = (u16*)mtHeapAlloc(n * 2);
-    return 1;
+    return 0;
 }
 
 void mpsPSCipherManager::Reserve(u16 maxId, u16 keyLength, u16 sendLength, u16 recvLength, u16 blockLength,
