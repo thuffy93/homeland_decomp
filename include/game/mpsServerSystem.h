@@ -7,6 +7,7 @@
 // mpsPlayerServerSystem).
 
 #include "types.h"
+#define MTSTACK_DTOR_INLINE inline
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
 #include "types.h"
@@ -135,11 +136,11 @@ public:
     virtual void OnSystemMessage(mpsMessage* msg) = 0;
     virtual int OnClientReady(u16 id) { return 1; }
     virtual void OnClientLeave(u16 id) {}
-    virtual int OnClientData(u16 id, u8* data, u16 size, int kind, void* msg);
+    virtual int OnClientData(u16 id, u8* data, u16 size, u32 kind, void* msg);
     virtual void OnLinkUp() {}
     virtual void OnLinkDown() {}
     virtual void OnLinkLost() {}
-    virtual int OnLinkData(u8* data, u16 size, int kind, void* msg);
+    virtual int OnLinkData(u8* data, u16 size, u32 kind, void* msg);
 };
 
 // ---- the message factories and containers --------------------------------------
@@ -199,7 +200,10 @@ mtQueue<T>::~mtQueue() {
 
 template <class T>
 void mtQueue<T>::Reserve(u32 capacity) {
-    if (capacity && capacity != (u32)-1) {
+    if (capacity) {
+        if (capacity == (u32)-1) {
+            return;
+        }
         mtHeapReserve((capacity + 1) * sizeof(T));
     }
 }
@@ -297,10 +301,7 @@ u8 mpsUniMessageFactory<T>::Make(u16 count, u32 capacity) {
 template <class T>
 mpsUniMessageFactory<T>::~mpsUniMessageFactory() {
     while (mPool.mTop != -1) {
-        mpsMessage* msg = mPool.Pop();
-        if (msg) {
-            delete msg;
-        }
+        delete mPool.Pop();
     }
 }
 
@@ -428,7 +429,7 @@ public:
     void Update();
     void StateClientNone(u16 id);
     void Term();
-    u8 Init(u32 seed);
+    u8 Init();
     void StateNone();
 
     u32 Queued(u16 id, int which);
@@ -499,8 +500,9 @@ public:
     }
     void Release(u16 row, u16 id) {
         u8* p = mPending[row];
+        u16 i = 0;
         p[id] = 0;
-        for (u16 i = 0; i < mMaxClients; i++, p++) {
+        for (; i < mMaxClients; i++, p++) {
             if (*p) {
                 return;
             }

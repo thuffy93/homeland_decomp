@@ -214,7 +214,10 @@ void mpsPlayerServerSystem::Term() {
         mtHeapFree(mPending);
         mPending = 0;
     }
-    u16 timers = mTimeout ? mMaxClients : 0;
+    u16 timers = 0;
+    if (mTimeout) {
+        timers = mMaxClients;
+    }
     if (mTickTimer != 0xFFFF) {
         timers++;
     }
@@ -233,11 +236,11 @@ void mpsPlayerServerSystem::Term() {
     gServerConfigSet = 0;
 }
 
-u8 mpsPlayerServerSystem::Init(u32 seed) {
+u8 mpsPlayerServerSystem::Init() {
     if (!gServerConfigured) {
         return 0;
     }
-    srand(OSGetTime() * seed);
+    srand((u32)this * (u32)OSGetTime());
     if (!mpsNetInit()) {
         return 0;
     }
@@ -245,7 +248,10 @@ u8 mpsPlayerServerSystem::Init(u32 seed) {
     if (!mGame) {
         return 0;
     }
-    u16 timers = gServerConfig.mTimeout ? gServerConfig.mMaxClients : 0;
+    u16 timers = 0;
+    if (gServerConfig.mTimeout) {
+        timers = gServerConfig.mMaxClients;
+    }
     if (gServerConfig.mTickRate) {
         timers++;
     }
@@ -484,12 +490,12 @@ extern "C" void fn_4_E9504() {
     }
 }
 
-extern "C" mpsPlayerServerSystem* fn_4_E9558(u32 seed) {
+extern "C" mpsPlayerServerSystem* fn_4_E9558() {
     if (gServerSystem) {
         return 0;
     }
     gServerSystem = new mpsPlayerServerSystem;
-    if (!gServerSystem->Init(seed)) {
+    if (!gServerSystem->Init()) {
         if (gServerSystem) {
             delete gServerSystem;
             gServerSystem = 0;
@@ -528,7 +534,10 @@ extern "C" u8 fn_4_E9654(const mpsServerConfig* config) {
     if (!mpsNetConfigure(&net)) {
         return 0;
     }
-    u16 timers = gServerConfig.mTimeout ? gServerConfig.mMaxClients : 0;
+    u16 timers = 0;
+    if (gServerConfig.mTimeout) {
+        timers = gServerConfig.mMaxClients;
+    }
     if (gServerConfig.mTickRate) {
         timers++;
     }

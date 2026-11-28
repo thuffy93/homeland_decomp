@@ -6,7 +6,7 @@
 
 // ---- the game object -------------------------------------------------------------
 
-int mpsGameObject::OnLinkData(u8* data, u16 size, int kind, void* msg) {
+int mpsGameObject::OnLinkData(u8* data, u16 size, u32 kind, void* msg) {
     if (kind == 1) {
         gServerSystem->RunLink();
         return 1;
@@ -14,7 +14,7 @@ int mpsGameObject::OnLinkData(u8* data, u16 size, int kind, void* msg) {
     return 0;
 }
 
-int mpsGameObject::OnClientData(u16 id, u8* data, u16 size, int kind, void* msg) {
+int mpsGameObject::OnClientData(u16 id, u8* data, u16 size, u32 kind, void* msg) {
     if (kind == 1) {
         gServerSystem->RunClient(id);
         return 1;

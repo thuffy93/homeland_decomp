@@ -543,8 +543,13 @@ mtStack<T>::mtStack() {
     mTop = -1;
 }
 
+// (MTSTACK_DTOR_INLINE: inline in units that see the definition before
+// using it, like the server's mpsPlayerServerSystem.cpp; empty by default)
+#ifndef MTSTACK_DTOR_INLINE
+#define MTSTACK_DTOR_INLINE
+#endif
 template <class T>
-mtStack<T>::~mtStack() {
+MTSTACK_DTOR_INLINE mtStack<T>::~mtStack() {
     if (mData) {
         mtHeapFree(mData);
         mData = 0;

@@ -173,9 +173,7 @@ void mpsPSCipherManager::Reserve(u16 maxId, u16 keyLength, u16 sendLength, u16 r
 mpsPSCipherManager::~mpsPSCipherManager() {
     if (mManagers) {
         for (u16 i = 0; i <= mMaxId; i++) {
-            if (mManagers[i]) {
-                delete mManagers[i];
-            }
+            delete mManagers[i];
         }
         mtHeapFree(mManagers);
         mManagers = 0;
@@ -194,9 +192,7 @@ mpsPSCipherManager::~mpsPSCipherManager() {
     }
     if (mRecvKeys) {
         for (u16 i = 0; i <= mMaxId; i++) {
-            if (mRecvKeys[i]) {
-                delete mRecvKeys[i];
-            }
+            delete mRecvKeys[i];
         }
         mtHeapFree(mRecvKeys);
         mRecvKeys = 0;
