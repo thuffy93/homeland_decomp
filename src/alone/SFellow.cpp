@@ -121,6 +121,8 @@ void SFellow::OnDying() {
     }
 }
 
+#pragma push
+#pragma optimization_level 1
 u8 SFellow::VAC(int* reason) {
     u8 busy = 0;
     *reason = 0;
@@ -133,6 +135,7 @@ u8 SFellow::VAC(int* reason) {
     }
     return 1;
 }
+#pragma pop
 
 // Entering a zone with a warp list: revived if it arrives fallen through a
 // revival (kind 2), and healed in the home zone.

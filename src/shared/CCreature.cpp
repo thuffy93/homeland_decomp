@@ -1930,9 +1930,12 @@ void CCreature::ToIdleMotion() {
 extern "C" void* fn_8001983C(void* objects, u16 id); // an object by ID (main.dol)
 
 // The creature it is held by (0) or holds (1).
+#pragma push
+#pragma optimization_level 1
 extern "C" CCreature* fn_3_22EC0(CCreature* c, u8 which) {
     return (CCreature*)fn_8001983C(&gObjectTable, (&c->mHeldBy)[which]);
 }
+#pragma pop
 
 // Whether the creature sees hidden things (a buff, or a sharp enough eye).
 u8 CanSeeHidden(CCreature* c) {
@@ -1971,6 +1974,8 @@ void CCreature::VC8(CCreature* other, int effect) {
 extern "C" void fn_3_239A4(CCreature* c, u8 held, u8 holding);
 
 // Lets go: of the creature holding it, and of the one it holds.
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_3_23068(CCreature* c, u8 held, u8 holding) {
     if (held) {
         CCreature* holder = fn_3_22EC0(c, 0);
@@ -2004,6 +2009,7 @@ extern "C" void fn_3_23068(CCreature* c, u8 held, u8 holding) {
     }
     fn_3_239A4(c, held, holding);
 }
+#pragma pop
 
 void CCreature::SetFlagPair(int index, int on) {
     if ((u32)index >= 2) {
@@ -2427,6 +2433,8 @@ extern "C" void fn_3_1F928(CCreature* c, s16 hp, s16 frames);
 extern const int lbl_3_rodata_26C94; // (placeholder)
 
 // HP taken (shown after a delay); a zombie's charm glows.
+#pragma push
+#pragma optimization_level 1
 extern "C" void fn_3_24114(CCreature* c, int a, int amount, s16 hp, s16 frames) {
     fn_3_1F928(c, hp, frames);
     if (((u8*)c->GetStatus())[0xB] == 0x21 && c->mHp > 0 && c->GetWeapon() &&
@@ -2443,6 +2451,7 @@ extern "C" void fn_3_24114(CCreature* c, int a, int amount, s16 hp, s16 frames) 
         PF(c, s16, 0x348) = at;
     }
 }
+#pragma pop
 
 
 // Dies.
@@ -2546,6 +2555,8 @@ void CCreature::StartEffect(const EffectParam* param) {
 
 // Whether the creature can warp out with its own motion (alive, and not
 // of kinds 3 or 4).
+#pragma push
+#pragma optimization_level 1
 extern "C" u8 fn_3_2469C(CCreature* c) {
     u8 can = 0;
     u8 alive = 0;
@@ -2557,6 +2568,7 @@ extern "C" u8 fn_3_2469C(CCreature* c) {
     }
     return can;
 }
+#pragma pop
 
 class MotionStateCCFeatMeditate : public MotionStateCCTechnique {
 public:

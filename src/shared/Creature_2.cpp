@@ -167,6 +167,8 @@ void Creature::SetHp(s16 hp) {
 }
 
 // How hurt the creature is: 0 fine, 1 hurt, 2 badly.
+#pragma push
+#pragma optimization_level 2
 extern "C" int fn_3_85644(CCreature* c) {
     s16 hp = c->mHp;
     if (hp > 0.5f * (s16)c->GetMaxHp()) {
@@ -177,6 +179,7 @@ extern "C" int fn_3_85644(CCreature* c) {
     }
     return 2;
 }
+#pragma pop
 
 #ifdef CREATURE_HOST
 // Adds to the HP within 0 and the maximum: the new HP.

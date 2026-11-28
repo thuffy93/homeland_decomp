@@ -1046,12 +1046,15 @@ void SMonster::NopC7B58() {
 void SMonster::NopC7B5C() {
 }
 
+#pragma push
+#pragma optimization_level 0
 bool SMonster::CanBeVeiled() {
     if (!(mFlags23 & 0x40)) {
         return true;
     }
     return false;
 }
+#pragma pop
 
 int BrainKind(void* brain) {
     return MonsterBrain(Stats(((SMonster*)brain)->unk2));
