@@ -7,6 +7,11 @@
 #ifdef MODULE_ALONE
 #include "alone/unk_09E530.h"
 #endif
+// The shared headers' leading .rodata blocks (game/HostRodata.h), in the
+// client units' order; nothing references them.
+static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
+static const u32 sRodataHead[2] = {0, 0};
+static const u32 sRodataHead6[2] = {6, 0};
 #include "game/ZonePools.h"
 #include "game/common.h"
 
@@ -128,7 +133,6 @@ void fn_3_9E650() {
 
 // Draws the spots as quads, then shades the field behind them.
 void fn_3_9E6C4() {
-    u32 unused[6] = {0xEBEBEBE6, 0x10101010, 0, 0, 6, 0}; // (kept by the original: its slot and initializer)
     if (lbl_3_bss_5B78C) {
     u8 menu = 0;
     if (gLocalPlayer[0x72D] && *(u32*)(gLocalPlayer + 0x730) >= 4) {
@@ -159,7 +163,7 @@ void fn_3_9E6C4() {
     fn_8002EC24(6);
     SpotVec origin = {0.0f, 0.0f, 0.0f};
     origin.x = (f32)(lbl_801ACACC.mX - 0x28);
-    origin.y = (f32)lbl_801ACACC.mY;
+    origin.y = (f32)(int)lbl_801ACACC.mY;
     CellArray::Iterator it(&sSpots);
     while (!it.IsEnd()) {
         Spot* s = (Spot*)it.Get();
