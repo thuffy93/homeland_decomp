@@ -1575,10 +1575,11 @@ static inline int TechniqueClassOf(int id) {
 
 // Runs a shortcut whose button is pressed.
 u8 CMyPlayer::IsActing() {
+    PlayerPad* pad = &mPad;
     for (u32 i = 0; i < SHORTCUT_COUNT; i++) {
         MenuItemRing* item = sShortcuts[i];
         u32 mask = item->m0;
-        if (PadButtonsHeld(&mPad, mask) && strlen(item->GetLabel(this)) && item->IsEnabled(this)) {
+        if (PadButtonsHeld(pad, mask) && strlen(item->GetLabel(this)) && item->IsEnabled(this)) {
             CancelInput();
             SetControl(0, 0, 0, 0);
             fn_80029D18(20);
@@ -1586,7 +1587,7 @@ u8 CMyPlayer::IsActing() {
             return 1;
         }
     }
-    if (((PadGetStatus(&mPad)->mButtons >> 10) & 1) && mTechs.IndexOf(0xE2) >= 0 &&
+    if (((PadGetStatus(pad)->mButtons >> 10) & 1) && mTechs.IndexOf(0xE2) >= 0 &&
         ((CTechniqueUser*)this)->CanUseTechnique(0xE2)) {
         CancelInput();
         SetControl(0, 0, 0, 0);
@@ -1596,7 +1597,7 @@ u8 CMyPlayer::IsActing() {
         UseTechnique(0xE2, &cls, target, *(int*)&facing);
         return 1;
     }
-    if (SHORTCUT_LAST_OK((PadGetStatus(&mPad)->mButtons >> 12) & 1) && fn_3_69F90()) {
+    if (SHORTCUT_LAST_OK((PadGetStatus(pad)->mButtons >> 12) & 1) && fn_3_69F90()) {
         CancelInput();
         SetControl(0, 0, 0, 0);
         fn_80029D18(20);
