@@ -184,6 +184,7 @@ public:
 class EffectCCrDirForCr : public EffectCCr {
 public:
     EffectCCrDirForCr(const EffectSpec* spec, CCreature* on, CCreature* toward);
+    virtual ~EffectCCrDirForCr();
     virtual u8 GetRotation(EffectScale* out);
 
     /* 0x30 */ u16 mToward;

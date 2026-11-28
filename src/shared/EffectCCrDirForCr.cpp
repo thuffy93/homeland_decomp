@@ -33,3 +33,5 @@ u8 EffectCCrDirForCr::GetRotation(EffectScale* out) {
     }
     return ok;
 }
+
+EffectCCrDirForCr::~EffectCCrDirForCr() {}
