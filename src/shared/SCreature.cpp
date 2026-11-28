@@ -1412,6 +1412,8 @@ u8 SCreature::IsFriendOf(Creature* other_) {
 // `to`, in proportion to the maximums (placeholder).
 #pragma push
 #pragma optimization_level 2
+#pragma push
+#pragma opt_propagation off
 void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to) {
     int rank = c->mSkill20;
     c->SetRank(from);
@@ -1433,6 +1435,7 @@ void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to) {
     *hp = newHp;
     *power = v;
 }
+#pragma pop
 #pragma pop
 
 #pragma push
@@ -2301,6 +2304,8 @@ void SCreature::VF0(u32 kind) {
     }
 }
 
+#pragma push
+#pragma peephole off
 void SCreature::OnTechniqueTarget(SCreature* target) {
     if (!target) {
         HANG();
@@ -2317,6 +2322,7 @@ void SCreature::OnTechniqueTarget(SCreature* target) {
         }
     }
 }
+#pragma pop
 
 // Within reach of another creature (placeholder).
 u8 SCreature::InReach(SCreature* other) {
@@ -3593,6 +3599,8 @@ u8 SCreature::IsSpotClear(SCreature* group, Vec2* pos) {
     return 1;
 }
 
+#pragma push
+#pragma opt_common_subs off
 u8 SCreature::V68(int model) {
     const SCreatureList& watchers = GetWatchers(1);
     for (int i = 0; i < watchers.mCount; i++) {
@@ -3602,6 +3610,7 @@ u8 SCreature::V68(int model) {
     }
     return 0;
 }
+#pragma pop
 
 #pragma push
 #pragma optimization_level 2
@@ -4420,11 +4429,14 @@ int SCreature::AttackAmount(SCreature* target, u8 clamp) {
     return amount;
 }
 
+#pragma push
+#pragma optimize_for_size off
 int SCreature::AmountOf(Phenomenon* p, SCreature* by, int clamp) {
     p->mTarget = this;
     p->mSource = by;
     return p->GetAmount(clamp != 0);
 }
+#pragma pop
 
 int SCreature::WouldReceive(SCreature* by, int technique, Phenomenon* p, int flag) {
     p->mSource = by;

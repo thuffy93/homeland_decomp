@@ -42,6 +42,8 @@ void STechniqueSpellFrost::ApplyTo(SCreature* owner, SCreature* target, Techniqu
     msg->Add(&result);
 }
 
+#pragma push
+#pragma opt_propagation off
 Phenomenon* STechniqueSpellFrost::MakePhenomenon(SCreature* owner, int id, u8 middle) {
     u16 range;
     AttackInfo info;
@@ -90,6 +92,7 @@ Phenomenon* STechniqueSpellFrost::MakePhenomenon(SCreature* owner, int id, u8 mi
     int amount = FrostDamage(base, owner->Base()->GetMind(), mind, range, middle);
     return new PhenomenonCold(2, amount, VariantB(0x7C, owner->unk2), condition * (u8)owner->Base()->GetMind(), info);
 }
+#pragma pop
 
 int STechniqueSpellFrost::V20(SCreature* owner, SCreature* target, bool flag) {
     Phenomenon* phenomenon = MakePhenomenon(owner, mId, 1);
