@@ -686,7 +686,7 @@ Vec3 AppearanceCCreature::Position() {
 
 f32 AppearanceCCreature::Scale() {
     if (mKind != 0) {
-        if (mOwner->GetStatus()->mState == 0x11 && (mOwner->mType & 0x10)) {
+        if (((CreatureStatus*)mOwner->GetStatus())->mState == 0x11 && (mOwner->mType & 0x10)) {
             return GetMassRatio(mOwner->unk2, mKind);
         }
         return gModelInfo[mKind].mScale;
@@ -909,7 +909,7 @@ void AppearanceCCreature::UpdateIdle() {
         anim = 1;
         moveMode = 2;
         reverse = mBC6A[1] != 0;
-    } else if (mOwner->V6C() || ((mOwner->mType & 0x20) && mOwner->V70())) {
+    } else if (mOwner->CanGuard() || ((mOwner->mType & 0x20) && mOwner->V70())) {
         anim = 2;
         moveMode = 1;
         random = 1;

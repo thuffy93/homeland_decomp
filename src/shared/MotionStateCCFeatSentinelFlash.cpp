@@ -64,7 +64,7 @@ void MotionStateCCFeatSentinelFlash::Enter(CCreature* owner) {
         flash.mEffect->mFollow = 1;
     }
     fn_80029A78(0x1E9, 100, 0x40, 0, 0, 0);
-    if (owner->IsAlly(gLocalPlayer)) {
+    if (owner->V64(gLocalPlayer)) {
         follow = &gCamera.mFollow;
         follow->SetDistance(250.0f, 9, -1);
         follow->SetPitch(-40.0f, 9, -1);

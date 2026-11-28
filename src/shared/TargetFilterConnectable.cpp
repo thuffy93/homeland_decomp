@@ -26,7 +26,7 @@ void TargetFilterConnectable::Collect(CCreature** out, TargetPredicate* predicat
         if (ReachDistance(mOwner, c) > 2.0f) {
             continue;
         }
-        if (!c->CanConnect()) {
+        if (!c->V80()) {
             continue;
         }
         Add(out, c);

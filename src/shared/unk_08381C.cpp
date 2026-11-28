@@ -322,13 +322,13 @@ extern "C" void fn_3_83E94() {
         fn_3_8387C(2000);
         return;
     }
-    u8 danger = p ? p->V6C() : 0;
+    u8 danger = p ? p->CanGuard() : 0;
 #ifdef MODULE_ALONE
     // Offline, any creature in danger counts.
     if (!danger && !lbl_804D6DA4) {
         ObjectRange r = ObjectRange(&gCamera, 0, 0x12);
         while (r.mCur < r.mEnd) {
-            if ((*r.mCur)->V6C()) {
+            if ((*r.mCur)->CanGuard()) {
                 danger = 1;
                 break;
             }

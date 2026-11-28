@@ -454,7 +454,7 @@ void Appearance::EffectOff() {
 void AppearanceCPlayer::UpdateVisibility() {
     switch (mWeaponShow) {
     case 0:
-        mWeaponVisible = mOwner->V6C();
+        mWeaponVisible = mOwner->CanGuard();
         break;
     case 1:
         mWeaponVisible = 1;
@@ -563,7 +563,7 @@ void AppearanceCPlayer::UpdateTint() {
     if (!weapon || !Root(weapon)->mVisible) {
         return;
     }
-    if (!mOwner->V3C()) {
+    if (!mOwner->GetCharge()) {
         while (true) {
         }
     }
@@ -578,7 +578,7 @@ void AppearanceCPlayer::UpdateTint() {
             break;
         }
     }
-    int charge = *mOwner->V3C();
+    int charge = *mOwner->GetCharge();
     f32 glow = 0.0f;
     if (charge > 0) {
         glow = 1.0f - (f32)labs(mBlink - 10) / 10.0f;

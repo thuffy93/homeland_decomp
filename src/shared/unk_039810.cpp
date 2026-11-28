@@ -101,7 +101,7 @@ void PlayerHud::Update() {
         Close();
         return;
     }
-    CreatureStatus* status = mOwner->GetStatus();
+    CreatureStatus* status = (CreatureStatus*)mOwner->GetStatus();
     if (mOwner->V74() || ((Condition*)(status))->IsActionLocked() || ((u8*)status)[2] == 3) {
         Close();
         return;

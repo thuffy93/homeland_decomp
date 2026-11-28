@@ -1071,6 +1071,7 @@ void SMonster::VF8() {
     TickGround();
 }
 
-u8 SMonster::V64(SCreature* other) {
+u8 SMonster::V64(Creature* other_) {
+    SCreature* other = (SCreature*)other_;
     return Fights(other);
 }

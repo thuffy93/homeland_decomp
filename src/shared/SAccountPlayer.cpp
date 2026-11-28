@@ -1647,8 +1647,8 @@ void PlayerRefresh(void* player) {
     ((SAccountPlayer*)player)->SetBusy(0, 0);
 }
 
-void* SAccountPlayer::V88() {
-    return m5B4;
+FlagAndValue* SAccountPlayer::V88() {
+    return (FlagAndValue*)m5B4;
 }
 
 void SAccountPlayer::SetBusy(SCreature* by, s16 busy) {
@@ -2733,8 +2733,8 @@ SAccountPlayer* ToAccountPlayer(SCreature* creature) {
     return (SAccountPlayer*)creature;
 }
 
-void* SAccountPlayer::V8C() {
-    return m5B4;
+FlagAndValue* SAccountPlayer::V8C() {
+    return (FlagAndValue*)m5B4;
 }
 
 bool SAccountPlayer::V150() {

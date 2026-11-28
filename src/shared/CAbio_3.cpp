@@ -348,8 +348,8 @@ int CAbio::VD0() {
 void CCreature::SetStats(int a, int b, s16 c) {
 }
 
-int CCreature::V4C() {
-    return (int)&mCondition;
+SCondition* CCreature::V4C() {
+    return (SCondition*)&mCondition;
 }
 
 u8 CCreature::VA0() {
@@ -382,7 +382,7 @@ u8 CCreature::V78() {
 
 #endif
 
-CCreature* CCreature::Resolve(int which) {
+CCreature* CCreature::V7C(int which) {
     return fn_3_22EC0(this, which);
 }
 
@@ -403,51 +403,51 @@ static inline const char* const& CitizenName(int kind) {
     return gCitizenNames[kind];
 }
 
-const char* CCreature::GetName() {
+const char* Creature::GetName() {
     return CitizenName(unk2);
 }
 
-int CCreature::V1C() {
+int Creature::GetHitBonus() {
     return 0;
 }
 
-int CCreature::V20() {
+int Creature::GetEvadeBonus() {
     return 0;
 }
 
-int CCreature::V24() {
+int Creature::V24() {
     return 0;
 }
 
-int CCreature::V28() {
+int Creature::V28() {
     return 0;
 }
 
-int CCreature::V2C() {
+int Creature::V2C() {
     return 0;
 }
 
-int CCreature::V30() {
+int Creature::V30() {
     return 0;
 }
 
-int CCreature::V34() {
+int Creature::V34() {
     return 0;
 }
 
-int CCreature::V38() {
+int Creature::V38() {
     return 0;
 }
 
-int* CCreature::V40() {
+int* Creature::V40() {
     return 0;
 }
 
-int* CCreature::V3C() {
+int* Creature::GetCharge() {
     return 0;
 }
 
-CreatureWeapon* CCreature::GetWeapon() {
+CreatureWeapon* Creature::GetWeapon() {
     return 0;
 }
 
@@ -455,24 +455,24 @@ CreatureWeapon* CCreature::GetWeapon() {
 
 #pragma push
 #pragma optimization_level 0
-bool CCreature::V5C() {
+bool Creature::V5C() {
     CREATURE_V5C_BODY
 }
 
-bool CCreature::V60() {
+bool Creature::V60() {
     CREATURE_V60_BODY
 }
 #pragma pop
 
-u8 CCreature::V6C() {
+u8 Creature::CanGuard() {
     return 0;
 }
 
-u8 CCreature::V70() {
+u8 Creature::V70() {
     return 0;
 }
 
-FlagAndValue* CCreature::V8C() {
+FlagAndValue* Creature::V8C() {
     return 0;
 }
 #endif

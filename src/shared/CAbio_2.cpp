@@ -1351,8 +1351,8 @@ extern "C" void fn_3_FE80(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 #pragma pop
 
-CreatureStatus* CCreature::GetStatus() {
-    return (CreatureStatus*)&mCondition;
+SCreatureStatus* CCreature::GetStatus() {
+    return (SCreatureStatus*)&mCondition;
 }
 
 extern "C" void fn_3_FF14(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
@@ -1423,7 +1423,7 @@ extern "C" void fn_3_10078(ActionTarget* t, CCreature* actor, int frame, const A
     }
 }
 
-FlagAndValue* CCreature::V88() {
+FlagAndValue* Creature::V88() {
     return 0;
 }
 

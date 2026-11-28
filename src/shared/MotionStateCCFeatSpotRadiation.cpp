@@ -68,7 +68,7 @@ void MotionStateCCFeatSpotRadiation::Enter(CCreature* owner) {
         ((CControllablePlayer*)player)->CancelInput();
         player->SetControl(0, 0, 0, 0);
     }
-    if (owner->Kind() == 0x72 && owner->IsAlly(player)) {
+    if (owner->Kind() == 0x72 && owner->V64(player)) {
         PullBackCamera();
         mCameraMoved = 1;
     }

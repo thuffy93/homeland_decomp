@@ -14,7 +14,7 @@ public:
     CCitizen(int id, int name, int a, int b, int c, int d, f32 e);
     virtual ~CCitizen();
     virtual const char* GetName();
-    virtual u8 CanConnect();
+    virtual u8 V80();
     virtual void VBC();
     virtual int VD0();
     virtual void VDC();
@@ -78,6 +78,6 @@ int CCitizen::VD0() {
     return 1;
 }
 
-u8 CCitizen::CanConnect() {
+u8 CCitizen::V80() {
     return 1;
 }

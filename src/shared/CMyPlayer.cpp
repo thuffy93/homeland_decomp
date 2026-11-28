@@ -609,8 +609,8 @@ extern "C" void fn_3_29804(const u8* msg) {
     if (((const s8*)msg)[0x7F]) {
         fn_3_243A8(p);
     }
-    p->V0C(msg[0x90]);
-    *p->V3C() = *(const int*)(msg + 0x94);
+    p->SetRank(msg[0x90]);
+    *p->GetCharge() = *(const int*)(msg + 0x94);
     fn_3_245F0(p, msg[0x80]);
     p->mCondition.SetMask(*(const int*)(msg + 0x68));
     fn_3_1FCA8(p, 0);
@@ -656,7 +656,7 @@ extern "C" void fn_3_29804(const u8* msg) {
     }
 }
 
-int* CMyPlayer::V3C() {
+int* CMyPlayer::GetCharge() {
     return (int*)((u8*)this + 0x79C);
 }
 
@@ -732,11 +732,11 @@ extern "C" void fn_3_29C0C(const u8* msg) {
     if (f4) {
         fn_3_24880(p);
     }
-    p->V0C(msg[0x55]);
+    p->SetRank(msg[0x55]);
     fn_3_245F0(p, msg[0x50]);
     p->mCondition.SetMask(*(const int*)(msg + 0x4C));
     fn_3_1FCA8(p, 0);
-    *p->V3C() = *(const int*)(msg + 0x44);
+    *p->GetCharge() = *(const int*)(msg + 0x44);
     if (!ApplyTransform(p, msg[0x54], *(const u16*)(msg + 0x52))) {
         for (u32 i = 0; i < 4; i++) {
             p->SetPart(i, msg[0x48 + i]);

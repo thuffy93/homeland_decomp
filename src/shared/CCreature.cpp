@@ -145,7 +145,6 @@ struct ReactionCopy {
 
 inline void CreatureInit(Creature* cr, int type, int a, int b, const f32* facing) {
     CCreature* c = (CCreature*)cr;
-    *(void**)((u8*)c + 0x54) = __vt__8Creature;
     for (int i = 2; i >= 0; i--) {
         (&c->mFlags21)[i] = 0;
     }
@@ -213,15 +212,6 @@ CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f)
 
 // Creature's destructor (its vtable back in place).
 #ifndef MODULE_ALONE // Creature's destructor is elsewhere in alone
-extern "C" CCreature* fn_3_1F5F0(CCreature* c, s16 del) {
-    if (c) {
-        *(void**)((u8*)c + 0x54) = __vt__8Creature;
-        if (del > 0) {
-            ::operator delete(c);
-        }
-    }
-    return c;
-}
 #endif
 
 CCreature::~CCreature() {
@@ -520,7 +510,7 @@ void CCreature::V98(int from, int to) {
 }
 
 // The kind's variant: the maxima follow.
-void CCreature::V0C(s8 a) {
+void CCreature::SetRank(s8 a) {
     m20 = a;
     mConditionMax = GetMaxHp();
     mPowerMax33A = GetMaxPower();
@@ -619,7 +609,8 @@ extern "C" u8 fn_3_20210(CCreature* c) {
 // says so); monsters of monsters.
 #pragma push
 #pragma optimization_level 1
-u8 CCreature::IsFriendOf(CCreature* other) {
+u8 CCreature::IsFriendOf(Creature* other_) {
+    CCreature* other = (CCreature*)other_;
     u16 type = mType;
     if (type & 0x10) {
         if (other->mType == 0x4013 && PF(other, s8, 0x411)) {
@@ -951,7 +942,7 @@ extern "C" f32 fn_3_20C50(CCreature* c) {
     if (0.0f != speed) {
         return speed;
     }
-    if (c->V6C()) {
+    if (c->CanGuard()) {
         return 0.5235988f;
     }
     if (c->V74()) {
@@ -2043,7 +2034,7 @@ extern "C" u8 fn_3_2324C(CCreature* c) {
     if (!notMonster && !c->mMover.mActive) {
         still = 1;
     }
-    if (still && !c->V6C()) {
+    if (still && !c->CanGuard()) {
         boss = 1;
     }
     if (boss) {
@@ -2288,13 +2279,13 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     if (bound) {
         return;
     }
-    if (V6C() && VA0() != 1) {
+    if (CanGuard() && VA0() != 1) {
         return;
     }
     u8 show = 0;
     if (mType == 0x4011) {
         show = 1;
-    } else if (IsAlly(gLocalPlayer) && gLocalPlayer->VA0() == 1) {
+    } else if (V64(gLocalPlayer) && gLocalPlayer->VA0() == 1) {
         show = 1;
     }
     if (!show) {
@@ -2307,7 +2298,7 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     f32 facing = mFacing;
     f32 yaw = 6.2831855f - facing;
     f32 dist = mRadius * 1.5f;
-    if (!V6C()) {
+    if (!CanGuard()) {
         fn_80008F8C(&eye, &facing, dist);
         yaw += 0.34906587f;
         f32 back = NormalizeAngle(3.1415927f + facing);
@@ -2332,8 +2323,8 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     fn_3_9DBD4((u8*)gLocalPlayer + 0x72C, this, &eye, &at, frames, length, a, b, yaw, d);
 }
 
-Camera* CCreature::GetCamera() {
-    return &gCamera;
+int CCreature::V84() {
+    return (int)&gCamera;
 }
 
 extern "C" {
@@ -3103,7 +3094,7 @@ extern "C" void fn_3_25BCC(CCreature* c, mpsStream* s) {
     CCreature* me = gLocalPlayer;
     for (int i = 0; i < targets.mCount; i++) {
         if (targets[i].mId == me->mId) {
-            if (!c->IsAlly(me) && !*((u8*)gLocalPlayer + 0x72D)) {
+            if (!c->V64(me) && !*((u8*)gLocalPlayer + 0x72D)) {
                 follow->ResetDistance();
             }
             break;
@@ -3819,7 +3810,7 @@ extern "C" void fn_3_27B1C(CCreature* c, const u8* msg) {
     // (A volatile read reproduces the original's load order; the original
     // source likely read it some other way.)
     int old = (s8)*(volatile s8*)&c->m20;
-    c->V0C(((const s8*)msg)[2]);
+    c->SetRank(((const s8*)msg)[2]);
     fn_3_1F928(c, *(const s16*)(msg + 4), 0);
     fn_3_1F99C(c, *(const s16*)(msg + 6), 0);
     if ((((const s8*)msg)[8] & (c->mType == 0x4011)) && ((const s8*)msg)[2] > old) {

@@ -39,7 +39,7 @@ const char* MIRingCHTurn::GetLabel(void* user) {
 int MIRingCHTurn::IsEnabled(void* user) {
     u8 enabled = 0;
     CControllablePlayer* p = (CControllablePlayer*)user;
-    if (!p->V6C() && !p->V74() && p->V78()) {
+    if (!p->CanGuard() && !p->V74() && p->V78()) {
         enabled = 1;
     }
     return enabled;
@@ -83,7 +83,7 @@ const char* MIRingCHConnect::GetLabel(void* user) {
 int MIRingCHConnect::IsEnabled(void* user) {
     u8 enabled = 0;
     CControllablePlayer* p = (CControllablePlayer*)user;
-    if (!p->V6C() && !p->V74()) {
+    if (!p->CanGuard() && !p->V74()) {
         enabled = 1;
     }
     return enabled;

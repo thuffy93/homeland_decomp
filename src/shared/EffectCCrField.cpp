@@ -34,7 +34,7 @@ u8 EffectCCrField::IsDone() {
         return 1;
     }
     if (mShow) {
-        if (owner->GetStatus()->mFieldKind == 0x21 || !owner->mModel->mShadowOn) {
+        if (((CreatureStatus*)owner->GetStatus())->mFieldKind == 0x21 || !owner->mModel->mShadowOn) {
             return 1;
         }
         if (!owner->FieldCheckA() || !owner->FieldCheckB()) {

@@ -895,7 +895,6 @@ public:
     void Guard();
     void UseTechniqueById(int id, int a, int b);
     void UseTechniqueAs(int id, int kind, int a, int b); // fn_2_AAA6C
-    void ClearActive();
     void ReviveFull();
     void ClearZoneJump();
     void ResetTrail();
@@ -1025,36 +1024,12 @@ public:
     // Slots 0x0C-0x150 marked "inline" are SCreature's inline virtuals: MWCC
     // emits them as weak copies where a vtable needs them (the originals'
     // are in SAbio_2 / alone SAbio).
-    virtual void SetRank(s8 rank) { mSkill20 = rank; } // slot 0x0C (inline; subclasses set the stats with it)
-    virtual const char* GetName() { // slot 0x10 (inline): the citizen name of its kind
-        int kind = unk2;
-        if (kind == 0) {
-            HANG();
-        }
-        if (kind >= 0x26C) {
-            HANG();
-        }
-        return gCitizenNames[kind];
-    }
-    virtual u8 IsFriendOf(SCreature* other); // slot 0x14
+    virtual u8 IsFriendOf(Creature* other); // slot 0x14
     virtual void SetHp(s16 hp);              // slot 0x18
-    virtual int GetHitBonus() { return 0; }   // slot 0x1C (inline; placeholder)
-    virtual int GetEvadeBonus() { return 0; } // slot 0x20 (inline; placeholder)
-    virtual int V24() { return 0; } // slots 0x24-0x40 (inline): equipment stats (as CCreature's)
-    virtual int V28() { return 0; }
-    virtual int V2C() { return 0; }
-    virtual int V30() { return 0; }
-    virtual int V34() { return 0; }
-    virtual int V38() { return 0; }
-    virtual int* GetCharge() { return 0; } // slot 0x3C (inline): the weapon charge (placeholder)
-    virtual int V40() { return 0; }
-    virtual CreatureWeapon* GetWeapon() { return 0; } // slot 0x44 (inline)
-    virtual const u16* V48(); // slot 0x48: the equipped item IDs (placeholder)
     virtual SCondition* V4C() { return &mParams; } // slot 0x4C (inline)
     virtual struct SCreatureStatus* GetStatus() { return (struct SCreatureStatus*)&mParams; } // slot 0x50 (inline)
     // Finds a way around obstacles (placeholder; CCreature::V54).
-    virtual u8 V54(SZone* zone, f32 step, f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54
-    virtual u8 V58(void* area, const Vec2* to); // slot 0x58 (CCreature::V58)
+    virtual u8 V54(void* zone, f32 step, f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54
     // Slots 0x5C/0x60 (inline): whether it can act / be acted on (none of
     // the 0x4 (+0x22), 0x20 and 0x40 (+0x21) flags; V60 also needs it not
     // paused and alive, flagged 0x2 or linked). Placeholder names.
@@ -1079,19 +1054,15 @@ public:
     bool NotFlag22(u8 f) const { return !Flag22(f); }
     bool NotFlag21(u8 f) const { return !Flag21(f); }
     bool HpIsZero() const { return mHp == 0; }
-    virtual bool V5C(); // inline, below the class
-    virtual bool V60();
-    virtual u8 V64(SCreature* target); // slot 0x64 (placeholder)
     virtual u8 V68(int a); // slot 0x68 (placeholder)
-    virtual u8 CanGuard() { return 0; } // slot 0x6C (inline; placeholder)
-    virtual u8 V70() { return 0; }      // slot 0x70 (inline)
     virtual u8 V74() { return LinkId(0) != 0xFFFF; } // slot 0x74 (inline): linked on side 0
     virtual u8 V78() { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
     virtual SCreature* V7C(int side) { return GetLinked(side); } // slot 0x7C (inline)
-    virtual u8 V80(); // slot 0x80 (placeholder)
-    virtual int V84(); // slot 0x84 (placeholder; passed to FindFreePos)
-    virtual void* V88() { return 0; } // slot 0x88 (inline; placeholder)
-    virtual void* V8C() { return 0; } // slot 0x8C (inline; placeholder)
+#ifdef MODULE_SERVER
+    virtual int V84(); // slot 0x84: its zone (placeholder; passed to FindFreePos)
+#else
+    virtual int V84() { return (int)mZone; } // (inline in alone; weak copy in SAbio)
+#endif
     virtual void V90(int noWarp); // slot 0x90: a new creature (SZone::SetUpCreature; placeholder)
     virtual void V94();
     virtual void V98();
@@ -1219,13 +1190,28 @@ public:
 // (src/shared/CreatureFlags.inc).
 #pragma push
 #pragma optimization_level 0
-inline bool SCreature::V5C() {
-    return NotFlag22(4) && NotFlag21(0x20) && NotFlag21(0x40);
+#ifdef MODULE_SERVER
+// The server's copies of Creature's slots 0x10, 0x5C and 0x60 are inline.
+inline bool Creature::V5C() {
+    return ((SCreature*)this)->NotFlag22(4) && ((SCreature*)this)->NotFlag21(0x20) &&
+           ((SCreature*)this)->NotFlag21(0x40);
 }
-inline bool SCreature::V60() {
-    return !(s8)unk4B[0] && ((!HpIsZero() || Flag22(2)) || (V74() || V78())) && NotFlag22(4) && NotFlag21(0x20) &&
-           NotFlag21(0x40);
+inline bool Creature::V60() {
+    return !(s8)unk4B[0] && ((!((SCreature*)this)->HpIsZero() || ((SCreature*)this)->Flag22(2)) || (V74() || V78())) &&
+           ((SCreature*)this)->NotFlag22(4) && ((SCreature*)this)->NotFlag21(0x20) && ((SCreature*)this)->NotFlag21(0x40);
 }
+extern const char* gCitizenNames[];
+inline const char* Creature::GetName() { // slot 0x10: the citizen name of its kind
+    int kind = unk2;
+    if (kind == 0) {
+        HANG();
+    }
+    if (kind >= 0x26C) {
+        HANG();
+    }
+    return gCitizenNames[kind];
+}
+#endif
 #pragma pop
 
 inline void SCreature::ChangeMove(MoveAlgorithm* m) {
@@ -1424,7 +1410,7 @@ public:
     virtual int GetEvadeBonus();
     virtual int V30();
     virtual int V34();
-    virtual u8 V64(SCreature* other);
+    virtual u8 V64(Creature* other);
     virtual u8 CanGuard(); // a player is fighting it (placeholder name)
     virtual u8 V70();      // a player is near it in battle (placeholder)
     virtual void V90(int noWarp);
@@ -1572,7 +1558,7 @@ public:
     virtual void OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show);
     virtual class PhenomenonDamage* MakeAttack(s16 power, int a, int flags, int b);
     virtual u8 CanEscape(Angle* dir);
-    virtual const u16* V48();
+    virtual u16* V48();
     virtual u8 VE0(Vec2* to);
     virtual void OnWatchedEscaped(SCreature* who);
     virtual void OnRevive(int a);
@@ -1584,9 +1570,9 @@ public:
     virtual void OnAsk(SCreature* asker);
     virtual void* V108();
     virtual struct SEquipSlots* GetEquipSlots();
-    virtual int V40();
+    virtual int* V40();
     virtual CreatureWeapon* GetWeapon();
-    virtual u8 V64(SCreature* target);
+    virtual u8 V64(Creature* target);
     virtual u8 V80();
     // Its own virtuals (slots 0x154-0x178; SCreature's end at 0x150).
     virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
@@ -1916,8 +1902,8 @@ public:
     void Recv137(const void* msg);
 
     virtual const char* GetName();          // slot 0x10 (alone fn_2_BF130)
-    virtual void* V88();                    // slot 0x88
-    virtual void* V8C();                    // slot 0x8C
+    virtual FlagAndValue* V88();            // slot 0x88
+    virtual FlagAndValue* V8C();            // slot 0x8C
     virtual void V94();                     // slot 0x94
     virtual u8 VAC(int* reason);           // slot 0xAC
     virtual void VB0(int side, SCreature* other); // slot 0xB0

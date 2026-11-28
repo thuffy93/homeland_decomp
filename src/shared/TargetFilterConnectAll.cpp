@@ -6,7 +6,7 @@ void TargetFilterConnectAll::Collect(CCreature** out, TargetPredicate* predicate
     CCreature* c = 0;
     for (;;) {
         if (c) {
-            c = c->Resolve(1);
+            c = c->V7C(1);
         } else {
             c = mOwner;
         }

@@ -721,7 +721,7 @@ void CControllablePlayer::VE0(CCreature* monster) {
 }
 
 void CControllablePlayer::VE4(CCreature* monster) {
-    if (!V6C()) {
+    if (!CanGuard()) {
         IsBusy();
     }
 }
@@ -744,10 +744,10 @@ void CControllablePlayer::SeekBinder() {
             !BindsMonster(this, (CMonster*)monster) && !PreBindsMonster(this, (CMonster*)monster) &&
             CanReach(monster)) {
             f32 distance = ReachDistance(this, monster);
-            if (monster->V6C()) {
+            if (monster->CanGuard()) {
                 distance -= 0.5f;
             }
-            if ((V6C() || IsBusy()) && (monster->V6C() || ((CMonster*)monster)->HasPreBinder())) {
+            if ((CanGuard() || IsBusy()) && (monster->CanGuard() || ((CMonster*)monster)->HasPreBinder())) {
             } else if (distance < bestDistance) {
                 best = monster;
                 bestDistance = distance;
@@ -790,7 +790,7 @@ static inline bool CanBind(CCreature* c) {
     if (!((Condition*)(c->V4C()))->IsActionBlocked() && !IsDead(c)) {
         can = true;
     }
-    if (can && !c->V6C()) {
+    if (can && !c->CanGuard()) {
         free = true;
     }
     if (free) {
@@ -941,7 +941,7 @@ void CControllablePlayer::ReturnToNormal() {
         if (GetInputMode() != 5) {
             ChangeState(this, new (this) StateCCPHPZero);
         }
-    } else if (V6C()) {
+    } else if (CanGuard()) {
         ChangeState(this, new (this) StateCCPBindMenu);
     } else {
         ChangeState(this, new (this) StateCCPNormal);
@@ -1446,7 +1446,7 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
     if (mCondition.mSlots[0xB] == 0x11 && ((u32)(id - 0x37) <= 1 || id == 0x39)) {
         return 0;
     }
-    if (GetTechnique(id).mClass == 4 && !V6C()) {
+    if (GetTechnique(id).mClass == 4 && !CanGuard()) {
         return 0;
     }
     switch (id) {
@@ -1474,7 +1474,7 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
         if (held) {
             return 0;
         }
-        if (V6C()) {
+        if (CanGuard()) {
             return 0;
         }
         break;
@@ -1505,13 +1505,13 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
     case 0x16:
     case 0x17:
     case 0xA3:
-        if (!V6C()) {
+        if (!CanGuard()) {
             return 0;
         }
         break;
     case 0xC:
     case 0x9D:
-        if (V6C()) {
+        if (CanGuard()) {
             return 0;
         }
         break;
@@ -1543,7 +1543,7 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
         break;
     case 0xE0:
     case 0xE1:
-        if (V6C()) {
+        if (CanGuard()) {
             return 0;
         }
         break;

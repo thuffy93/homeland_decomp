@@ -16,7 +16,7 @@ void TargetFilterBind::Collect(CCreature** out, TargetPredicate* predicate) {
         if (predicate && !predicate->Test(c)) {
             continue;
         }
-        if (!mOwner->IsAlly(c)) {
+        if (!mOwner->V64(c)) {
             continue;
         }
         Add(out, c);

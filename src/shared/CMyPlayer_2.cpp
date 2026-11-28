@@ -323,7 +323,7 @@ static inline void CheckItem(int id) {
 // The table indexed by item ID (IDs start at 1).
 #define STAT(id, f) (CheckItem(id), ((const ItemStats*)(gItemTable - 1))[(id)].f)
 
-int CMyPlayer::V1C() {
+int CMyPlayer::GetHitBonus() {
     return fn_3_2C12C(this, fn_3_2BE9C);
 }
 
@@ -331,7 +331,7 @@ extern "C" int fn_3_2BE9C(int id) {
     return STAT(id, mD);
 }
 
-int CMyPlayer::V20() {
+int CMyPlayer::GetEvadeBonus() {
     return fn_3_2C12C(this, fn_3_2BEF4);
 }
 
@@ -610,13 +610,13 @@ extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
     }
     switch (*(const int*)use) {
     case 0:
-        if ((item->mFlags & 0x80) && p->V6C()) {
+        if ((item->mFlags & 0x80) && p->CanGuard()) {
             return 0;
         }
         switch (item->mId) {
         case 0x30:
         case 0x31:
-            if (*p->V3C() == 0) {
+            if (*p->GetCharge() == 0) {
                 return 0;
             }
             break;
@@ -634,7 +634,7 @@ extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
             }
             break;
         case 0x8A:
-            if (p->V6C()) {
+            if (p->CanGuard()) {
                 return 0;
             }
             break;
@@ -655,7 +655,7 @@ extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
         break;
     case 5:
     case 6:
-        if (p->V6C()) {
+        if (p->CanGuard()) {
             return 0;
         }
         break;
@@ -905,7 +905,7 @@ extern const char* const lbl_3_rodata_26B10; // (placeholder)
 
 // Whether a technique item can be used now.
 extern "C" u8 fn_3_2D0E8(CMyPlayer* p, CItem* item) {
-    if ((item->mFlags & 0x80) && (p->V6C() || p->V70())) {
+    if ((item->mFlags & 0x80) && (p->CanGuard() || p->V70())) {
         { FloatText* ft = &p->mFloatText; ft->ShowColored(lbl_3_rodata_26BE4, lbl_3_rodata_367D8); }
         return 0;
     }

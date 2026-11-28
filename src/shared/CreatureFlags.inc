@@ -1,10 +1,10 @@
 // CCreature::V5C/V60's flag tests (Creature_2.cpp in alone, CAbio_3.cpp in
 // the client). Both functions are built at optimization level 0: every
 // inline result keeps its own register and each && converts to bool.
-static inline bool HpIsZero(CCreature* c) {
+static inline bool HpIsZero(const Creature* c) {
     return c->mHp == 0;
 }
-static inline u8 Flag22(CCreature* c, u8 mask) {
+static inline u8 Flag22(const Creature* c, u8 mask) {
     u8 on;
     if (c->mFlags22 & mask) {
         on = 1;
@@ -13,7 +13,7 @@ static inline u8 Flag22(CCreature* c, u8 mask) {
     }
     return on;
 }
-static inline u8 Flag21(CCreature* c, u8 mask) {
+static inline u8 Flag21(const Creature* c, u8 mask) {
     u8 on;
     if (c->mFlags21 & mask) {
         on = 1;
@@ -22,10 +22,10 @@ static inline u8 Flag21(CCreature* c, u8 mask) {
     }
     return on;
 }
-static inline bool NotFlag22(CCreature* c, u8 mask) {
+static inline bool NotFlag22(const Creature* c, u8 mask) {
     return !Flag22(c, mask);
 }
-static inline bool NotFlag21(CCreature* c, u8 mask) {
+static inline bool NotFlag21(const Creature* c, u8 mask) {
     return !Flag21(c, mask);
 }
 

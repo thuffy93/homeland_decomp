@@ -58,7 +58,7 @@ void MotionStateCCFeatSentinelZapWidely::Enter(CCreature* owner) {
     }
     fn_80029A78(0x1EB, 100, 0x40, 0, 0, 0);
     fn_80029A78(0x1E8, 100, 0x40, 0x72, 0, 0);
-    if (owner->IsAlly(gLocalPlayer)) {
+    if (owner->V64(gLocalPlayer)) {
         PullBackCamera();
         mCameraMoved = 1;
     }

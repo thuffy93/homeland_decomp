@@ -2222,8 +2222,8 @@ u8 SPlayer::CanEscape(Angle* dir) {
     return fn_8001A790(&lbl_801ACAA4, chance) != 0;
 }
 
-const u16* SPlayer::V48() {
-    return m4D8;
+u16* SPlayer::V48() {
+    return (u16*)m4D8;
 }
 
 // Walks to a point unless that leaves its hands' leader too far behind.
@@ -4317,15 +4317,16 @@ SEquipSlots* SPlayer::GetEquipSlots() {
     return (SEquipSlots*)&m4CC;
 }
 
-int SPlayer::V40() {
-    return (int)&m4E0;
+int* SPlayer::V40() {
+    return (int*)&m4E0;
 }
 
 CreatureWeapon* SPlayer::GetWeapon() {
     return (CreatureWeapon*)m4D8;
 }
 
-u8 SPlayer::V64(SCreature* target) {
+u8 SPlayer::V64(Creature* target_) {
+    SCreature* target = (SCreature*)target_;
     return fn_2_B5118(this, target);
 }
 

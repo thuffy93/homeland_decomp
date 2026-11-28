@@ -146,7 +146,7 @@ void MotionStateCCFieldReflect::Start(CCreature* owner, int technique, CCreature
     ActionTarget* t;
     int frame;
     int i;
-    kind = owner->GetStatus()->mFieldKind;
+    kind = ((CreatureStatus*)owner->GetStatus())->mFieldKind;
     frame = HitFrame(owner, caster, technique);
     ActionParam param = sParam;
     param.b = technique;

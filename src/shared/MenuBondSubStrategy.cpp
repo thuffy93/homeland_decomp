@@ -97,7 +97,7 @@ void MenuBondSubStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
 bool MenuBondSubStrategy::IsEnabled(int index) const {
     switch (index) {
     case 1:
-        if (mOwner->V6C()) {
+        if (mOwner->CanGuard()) {
             return 0;
         }
     }

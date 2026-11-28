@@ -14,12 +14,12 @@ struct CreatureRef2 {
 
 void CreatureRef::Refresh() {
     if (mCreature) {
-        mCreature = mCreature->Resolve(1);
+        mCreature = mCreature->V7C(1);
     }
 }
 
 void CreatureRef2::Refresh() {
     if (mCreature) {
-        mCreature = mCreature->Resolve(1);
+        mCreature = mCreature->V7C(1);
     }
 }

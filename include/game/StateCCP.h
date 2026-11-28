@@ -119,7 +119,7 @@ public:
     virtual void VDC();                 // fn_3_33CF8
 
     // Inline overrides; their weak copies landed in other units.
-    virtual u8 CanConnect() { return 1; }
+    virtual u8 V80() { return 1; } // slot 0x80 (CanConnect)
     virtual FlagAndValue* V88() { return (FlagAndValue*)&m400; }
     virtual FlagAndValue* V8C() { return (FlagAndValue*)&m400; }
     virtual u8 VC0() { return mWarn != 0; }
@@ -127,9 +127,9 @@ public:
     virtual void VB0(const Vec2* to);           // EscapeTo (fn_3_351B0)
 
     // CCreature overrides (CPlayer.cpp).
-    virtual u8 V58(class Camera* camera, const Vec2* to); // fn_3_33DF0
-    virtual u8 IsAlly(CCreature* other);     // fn_3_340E8
-    virtual u8 V6C();                        // fn_3_3411C
+    virtual u8 V58(void* camera, const Vec2* to); // fn_3_33DF0
+    virtual u8 V64(Creature* other);         // fn_3_340E8 (IsAlly)
+    virtual u8 CanGuard();                   // fn_3_3411C
     virtual u8 V70();                        // fn_3_3524C
     virtual u8 VA0();                        // fn_3_341DC
     virtual void VA8();                      // fn_3_35120
@@ -422,15 +422,15 @@ public:
     CMyPlayer(int id, int a, int b, int c, int d, int e, s16 f, u8 level, int exp, int techs);
     virtual ~CMyPlayer();
     virtual const char* GetName();
-    virtual int V1C();
-    virtual int V20();
+    virtual int GetHitBonus();
+    virtual int GetEvadeBonus();
     virtual int V24();
     virtual int V28();
     virtual int V2C();
     virtual int V30();
     virtual int V34();
     virtual int V38();
-    virtual int* V3C(); // fn_3_29B18, in CMyPlayer.cpp
+    virtual int* GetCharge(); // fn_3_29B18, in CMyPlayer.cpp
     virtual int* V40(); // placeholder
     virtual struct CreatureWeapon* GetWeapon();
     virtual u16* V48();

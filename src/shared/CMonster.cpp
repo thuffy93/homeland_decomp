@@ -162,7 +162,7 @@ ActionStateCMonster* CMonster::ActionStateCMonsterHandler::Get() {
 
 void CCreature::OnLanded() {
     CMonster* self = (CMonster*)this;
-    if (V6C()) {
+    if (CanGuard()) {
         self->mStates.Change(new (self) StateCMonsterBind);
     } else {
         self->mStates.Change(new (self) StateCMonsterMove);
@@ -245,12 +245,12 @@ void CMonster::StartBind() {
 }
 
 void CMonster::EndBind() {
-    if (!V6C()) {
+    if (!CanGuard()) {
         mStates.Change(new (this) StateCMonsterMove);
     }
 }
 
-u8 CMonster::V6C() {
+u8 CMonster::CanGuard() {
     for (ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots); range.mCur < range.mEnd; range.Next()) {
         if (BindsMonster(*range.mCur, this)) {
             return 1;

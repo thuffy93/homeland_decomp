@@ -52,7 +52,6 @@ f32 NormalizeAngle(f32 angle);
 
 // The host's creature base: cleared flags, then set up facing nowhere.
 Creature::Creature(int type, int kind) {
-    *(void**)((u8*)this + 0x54) = __vt__8Creature;
     for (int i = 2; i >= 0; i--) {
         ((u8*)this)[0x21 + i] = 0;
     }
@@ -160,10 +159,10 @@ s16 CCreature::GetMaxHp() {
     return hp;
 }
 
-void CCreature::SetHp(s16 hp) {
+void Creature::SetHp(s16 hp) {
     mHp = hp;
-    if (mHp > (s16)GetMaxHp()) {
-        mHp = GetMaxHp();
+    if (mHp > (s16)((CCreature*)this)->GetMaxHp()) {
+        mHp = ((CCreature*)this)->GetMaxHp();
     }
 }
 
@@ -210,7 +209,7 @@ int CCreature::GetForce() {
 
 #ifdef CREATURE_HOST
 #ifndef MODULE_SERVER // (not in the server's copy)
-int CCreature::V24() {
+int Creature::V24() {
     return 0;
 }
 #endif
@@ -231,7 +230,7 @@ int CCreature::GetAgility() {
 
 #ifdef CREATURE_HOST
 #ifndef MODULE_SERVER // (not in the server's copy)
-int CCreature::V28() {
+int Creature::V28() {
     return 0;
 }
 #endif
@@ -252,7 +251,7 @@ int CCreature::GetMind() {
 
 #ifdef CREATURE_HOST
 #ifndef MODULE_SERVER // (not in the server's copy)
-int CCreature::V2C() {
+int Creature::V2C() {
     return 0;
 }
 #endif
@@ -337,7 +336,7 @@ int CCreature::GetAttack(int hand) {
 
 #ifdef CREATURE_HOST
 #ifndef MODULE_SERVER // (not in the server's copy)
-int CCreature::V30() {
+int Creature::V30() {
     return 0;
 }
 #endif
@@ -359,7 +358,7 @@ int CCreature::GetDefense() {
 
 #ifdef CREATURE_HOST
 #ifndef MODULE_SERVER // (not in the server's copy)
-int CCreature::V34() {
+int Creature::V34() {
     return 0;
 }
 #endif
@@ -378,7 +377,7 @@ u8 CriticalChance(CCreature* c) {
 }
 
 #ifndef MODULE_SERVER // (not in the server's copy)
-int CCreature::V38() {
+int Creature::V38() {
     return 0;
 }
 #endif
@@ -640,7 +639,7 @@ extern "C" u8 fn_3_8621C(CCreature* self, Camera* area, const Vec2* from, const 
 #ifndef MODULE_SERVER // (not in the server's copy)
 #pragma push
 #pragma optimization_level 0
-bool CCreature::V60() {
+bool Creature::V60() {
     CREATURE_V60_BODY
 }
 #pragma pop
@@ -730,7 +729,8 @@ extern "C" int fn_3_87014(CCreature* c, Camera* area, const Vec2* to, int mode, 
 
 // A free way to step along: sweeps the facing either side (how far and in
 // what steps by kind) and takes the side that gets furthest.
-u8 CCreature::V54(Camera* area, f32 range, f32* facing, f32* turn, f32* distance, int kind, int mode) {
+u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, int kind, int mode) {
+    Camera* area = (Camera*)area_;
     u8 skipAllies = 0;
     f32 limit;
     f32 step;
@@ -771,7 +771,7 @@ u8 CCreature::V54(Camera* area, f32 range, f32* facing, f32* turn, f32* distance
     f32 dist;
     f32 lo;
     f32 hi;
-    if (fn_3_86658(this, area, facing, mode, skipAllies, &dist, &lo, &hi, range)) {
+    if (fn_3_86658((CCreature*)this, area, facing, mode, skipAllies, &dist, &lo, &hi, range)) {
         *turn = *facing;
         *distance = range;
         return 1;
@@ -784,8 +784,8 @@ u8 CCreature::V54(Camera* area, f32 range, f32* facing, f32* turn, f32* distance
             fn_800088D0(&ahead, facing, range);
             *turn = *facing;
             *distance = range;
-            if (!fn_3_87148(this, area, &mPos, 3) || GetCamera()->GetField()->IsBlocked(&mPos, &back)) {
-                if (!fn_3_86564(this, &ahead)) {
+            if (!fn_3_87148((CCreature*)this, area, &mPos, 3) || ((CCreature*)this)->GetCamera()->GetField()->IsBlocked(&mPos, &back)) {
+                if (!fn_3_86564((CCreature*)this, &ahead)) {
                     return 1;
                 }
             }
@@ -803,7 +803,7 @@ u8 CCreature::V54(Camera* area, f32 range, f32* facing, f32* turn, f32* distance
         Angle a;
         a.value = base;
         a += left;
-        u8 done = fn_3_86658(this, area, &a.value, mode, skipAllies, &dist, &lo, &hi,
+        u8 done = fn_3_86658((CCreature*)this, area, &a.value, mode, skipAllies, &dist, &lo, &hi,
                              range * (f32)cos(65.0f * (left / 90.0f)));
         if (bestLeft < dist) {
             bestLeft = dist;
@@ -823,7 +823,7 @@ u8 CCreature::V54(Camera* area, f32 range, f32* facing, f32* turn, f32* distance
         Angle a;
         a.value = base;
         a += right;
-        u8 done = fn_3_86658(this, area, &a.value, mode, skipAllies, &dist, &lo, &hi,
+        u8 done = fn_3_86658((CCreature*)this, area, &a.value, mode, skipAllies, &dist, &lo, &hi,
                              range * (f32)cos(70.0f * (right / 90.0f)));
         if (bestRight < dist) {
             bestRight = dist;
@@ -1160,12 +1160,12 @@ extern "C" int fn_3_87014(CCreature* c, Camera* area, const Vec2* to, int mode, 
     return 0;
 }
 
-u8 CCreature::V58(Camera* area, const Vec2* to) {
+u8 Creature::V58(void* area_, const Vec2* to) {
     f32 radius = mRadius;
-    if (area->GetField() && V5C()) {
+    if (((Camera*)area_)->GetField() && V5C()) {
         Vec3 at;
         fn_80008E84(&at, to);
-        if (!fn_3_139D4(area->GetField(), radius, &at, mCells, 4)) {
+        if (!fn_3_139D4(((Camera*)area_)->GetField(), radius, &at, mCells, 4)) {
             return 0;
         }
     }
@@ -1176,7 +1176,7 @@ u8 CCreature::V58(Camera* area, const Vec2* to) {
 #ifndef MODULE_SERVER // (not in the server's copy)
 #pragma push
 #pragma optimization_level 0
-bool CCreature::V5C() {
+bool Creature::V5C() {
     CREATURE_V5C_BODY
 }
 #pragma pop
@@ -1282,7 +1282,7 @@ f32 CCreature::WalkSpeed(int mode) {
 // The creature at the root of what it is part of.
 extern "C" CCreature* fn_3_8754C(CCreature* c) {
     CCreature* next;
-    while ((next = c->Resolve(0)) != 0) {
+    while ((next = c->V7C(0)) != 0) {
         c = next;
     }
     return c;
@@ -1290,7 +1290,7 @@ extern "C" CCreature* fn_3_8754C(CCreature* c) {
 
 extern "C" CCreature* fn_3_875A0(CCreature* c) {
     CCreature* next;
-    while ((next = c->Resolve(0)) != 0) {
+    while ((next = c->V7C(0)) != 0) {
         c = next;
     }
     return c;
@@ -1345,7 +1345,7 @@ extern "C" u8 fn_3_87740(CCreature* c) {
 
 #ifdef CREATURE_HOST
 #ifndef MODULE_SERVER // (not in the server's copy)
-FlagAndValue* CCreature::V8C() {
+FlagAndValue* Creature::V8C() {
     return 0;
 }
 #endif
@@ -1358,21 +1358,12 @@ extern "C" void fn_3_877A0(const u16* item, u8 use) {
 #ifdef CREATURE_HOST
 // The base's deleting destructor.
 #ifndef MODULE_SERVER // (not in the server's copy)
-extern "C" CCreature* fn_2_20918(CCreature* c, s16 flags) {
-    if (c) {
-        *(void**)((u8*)c + 0x54) = __vt__8Creature;
-        if (flags > 0) {
-            ::operator delete(c);
-        }
-    }
-    return c;
-}
 #endif
 #endif
 
 #ifndef MODULE_SERVER // (not in the server's copy)
-extern "C" void fn_3_877C4(CCreature* c, s8 value) {
-    c->m20 = value;
+void Creature::SetRank(s8 value) {
+    m20 = value;
 }
 #endif
 
@@ -1392,43 +1383,43 @@ static inline const char* const& CitizenName(int kind) {
 }
 
 #ifndef MODULE_SERVER // (not in the server's copy)
-const char* CCreature::GetName() {
+const char* Creature::GetName() {
     return CitizenName(unk2);
 }
 
-int CCreature::V1C() {
+int Creature::GetHitBonus() {
     return 0;
 }
 
-int CCreature::V20() {
+int Creature::GetEvadeBonus() {
     return 0;
 }
 
-int* CCreature::V40() {
+int* Creature::V40() {
     return 0;
 }
 
-int* CCreature::V3C() {
+int* Creature::GetCharge() {
     return 0;
 }
 
-CreatureWeapon* CCreature::GetWeapon() {
+CreatureWeapon* Creature::GetWeapon() {
     return 0;
 }
 #endif
 #endif
 
-extern "C" int fn_3_877CC() {
+u8 Creature::V68(int) {
     return 0;
 }
 
 #ifdef CREATURE_HOST
 #ifndef MODULE_SERVER // (not in the server's copy)
-u8 CCreature::V6C() {
+u8 Creature::CanGuard() {
     return 0;
 }
 
-u8 CCreature::V70() {
+u8 Creature::V70() {
     return 0;
 }
 #endif

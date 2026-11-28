@@ -254,12 +254,12 @@ void CPlayer::SetStats(int a, int b, s16 c) {
     }
 }
 
-u8 CPlayer::V58(Camera* camera, const Vec2* to) {
+u8 CPlayer::V58(void* camera_, const Vec2* to) {
     f32 radius = mRadius;
-    if (camera->GetField() && V5C()) {
+    if (((Camera*)camera_)->GetField() && V5C()) {
         Vec3 at;
         fn_80008E84(&at, to);
-        if (!fn_3_139D4(camera->GetField(), radius, &at, mCells, 0x20)) {
+        if (!fn_3_139D4(((Camera*)camera_)->GetField(), radius, &at, mCells, 0x20)) {
             return 0;
         }
     }
@@ -297,14 +297,15 @@ void UpdatePreBind(CCreature* obj, CMonster* monster) {
     }
 }
 
-u8 CPlayer::IsAlly(CCreature* other) {
+u8 CPlayer::V64(Creature* other_) {
+    CCreature* other = (CCreature*)other_;
     if (other->mType & 0x20) {
         return BindsMonster(this, (CMonster*)other);
     }
     return 0;
 }
 
-u8 CPlayer::V6C() {
+u8 CPlayer::CanGuard() {
     return HasBinderKind(this, 1);
 }
 
@@ -402,7 +403,7 @@ void AddPreBinder(CCreature* obj, CMonster* monster, const Vec2* to, const f32* 
         }
     }
     u8 move = 0;
-    if (!((CControllablePlayer*)player)->IsBusy() && !player->V6C()) {
+    if (!((CControllablePlayer*)player)->IsBusy() && !player->CanGuard()) {
         move = 1;
     }
     BindEntry key = {0, 4};
@@ -492,7 +493,7 @@ BindIter RemoveNearBinder(CCreature* obj, BindIter it) {
     }
     int index = it.mIndex;
     player->mBinders.Erase(index);
-    if (!player->V6C()) {
+    if (!player->CanGuard()) {
         player->VF8();
         fn_3_83E94();
     }
@@ -513,7 +514,7 @@ void CPlayer::VF4() {
             ++it;
         }
     }
-    if (V6C()) {
+    if (CanGuard()) {
         while (true) {
         }
     }
@@ -1109,8 +1110,8 @@ extern "C" void fn_3_36B98(CCreature* player, const u8* msg) {
 
 // message 0x215
 extern "C" void fn_3_36C24(CCreature* player, const u8* msg) {
-    if (player->V3C()) {
-        *player->V3C() = *(const int*)(msg + 4);
+    if (player->GetCharge()) {
+        *player->GetCharge() = *(const int*)(msg + 4);
     }
 }
 

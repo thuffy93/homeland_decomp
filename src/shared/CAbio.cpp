@@ -156,11 +156,11 @@ s16 TechniqueCost(AbioCreature* creature, int technique) {
 }
 
 #ifdef MODULE_SERVER
-const u16* SCreature::V48() {
+u16* Creature::V48() {
     return 0;
 }
 #else
-u16* CCreature::V48() {
+u16* Creature::V48() {
     return 0;
 }
 

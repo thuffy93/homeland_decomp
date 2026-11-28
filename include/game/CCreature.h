@@ -546,13 +546,11 @@ typedef Balloon NameLabel;
 // The creature base shared by CCreature and (to come) SCreature, named by
 // its RTTI. It owns fields 0x00-0x53; the vtable pointer follows at 0x54.
 class Creature;
-extern void* __vt__8Creature[];
 inline void CreatureInit(Creature* c, int type, int a, int b, const f32* facing); // CCreature.cpp
 class Creature {
 public:
     Creature(int type, int a, int b, const f32* facing) { CreatureInit(this, type, a, b, facing); }
     Creature(int type, int kind); // the host's (Creature_2.cpp)
-    ~Creature() { *(void**)((u8*)this + 0x54) = __vt__8Creature; }
     // Fields 0x00-0x53, shared by the client (CCreature) and host
     // (SCreature) trees. Where the two trees' drafts named a field
     // differently, an anonymous union keeps both names, each with the type
@@ -591,6 +589,50 @@ public:
     /* 0x04C */ union { s8 m4C; s8 mTeam4C; }; // placeholder
     /* 0x04D */ u8 unk4D[3];
     /* 0x050 */ f32 mFacing;
+    /* 0x054 */ // vtable
+    // Virtual slots 0x08-0x8C, shared by CCreature and SCreature. Names are
+    // the host drafts' placeholders (CCreature keeps the client's old names
+    // as forwarders). The server's copies of most are inline (weak copies
+    // land in SAbio_2); alone's and the client's are in Creature_2.cpp.
+#ifdef MODULE_SERVER
+#define CREATURE_SLOT(decl, body) virtual decl body
+#else
+#define CREATURE_SLOT(decl, body) virtual decl;
+#endif
+    virtual ~Creature() {}
+    CREATURE_SLOT(void SetRank(s8 rank), { m20 = rank; }) // slot 0x0C
+    CREATURE_SLOT(const char* GetName(), ;)              // slot 0x10 (server: below SCreature)
+    virtual u8 IsFriendOf(Creature* other) = 0;          // slot 0x14
+    virtual void SetHp(s16 hp);                          // slot 0x18: clamped to the maximum
+    CREATURE_SLOT(int GetHitBonus(), { return 0; })      // slot 0x1C: equipment stats (players)
+    CREATURE_SLOT(int GetEvadeBonus(), { return 0; })    // slot 0x20
+    CREATURE_SLOT(int V24(), { return 0; })              // slots 0x24-0x38
+    CREATURE_SLOT(int V28(), { return 0; })
+    CREATURE_SLOT(int V2C(), { return 0; })
+    CREATURE_SLOT(int V30(), { return 0; })
+    CREATURE_SLOT(int V34(), { return 0; })
+    CREATURE_SLOT(int V38(), { return 0; })
+    CREATURE_SLOT(int* GetCharge(), { return 0; })       // slot 0x3C: the weapon charge
+    CREATURE_SLOT(int* V40(), { return 0; })
+    CREATURE_SLOT(struct CreatureWeapon* GetWeapon(), { return 0; }) // slot 0x44
+    virtual u16* V48();                                  // slot 0x48: the equipped item IDs (players)
+    virtual struct SCondition* V4C() = 0;                // slot 0x4C
+    virtual struct SCreatureStatus* GetStatus() = 0;     // slot 0x50
+    virtual u8 V54(void* area, f32 step, f32* facing, f32* turn, f32* distance, int a, int b); // a free path
+    virtual u8 V58(void* area, const Vec2* to);          // whether it can stand at to
+    virtual bool V5C();                                  // whether it can act (server: below SCreature)
+    virtual bool V60();                                  // whether it can be acted on
+    virtual u8 V64(Creature* other) { return 0; }        // slot 0x64: an ally (client IsAlly)
+    virtual u8 V68(int condition);                       // whether it has the condition
+    CREATURE_SLOT(u8 CanGuard(), { return 0; })          // slot 0x6C
+    CREATURE_SLOT(u8 V70(), { return 0; })
+    virtual u8 V74() = 0;
+    virtual u8 V78() = 0;
+    virtual Creature* V7C(int side) = 0;                 // slot 0x7C (client Resolve)
+    virtual u8 V80() { return 0; }                       // slot 0x80 (client CanConnect)
+    virtual int V84() = 0;                               // slot 0x84 (client GetCamera)
+    CREATURE_SLOT(struct FlagAndValue* V88(), { return 0; }) // a charge
+    CREATURE_SLOT(struct FlagAndValue* V8C(), { return 0; }) // players: the same charge as V88
 };
 
 class CCreature : public Creature {
@@ -655,41 +697,20 @@ public:
         }
     }
 
-    /* 0x054 */ // vtable
+    // Slots 0x08-0x8C it overrides (the rest are Creature's).
     virtual ~CCreature();
-    virtual void V0C(s8 a); // placeholder
-    virtual const char* GetName(); // slot 0x10 (placeholder)
-    virtual u8 IsFriendOf(CCreature* other); // slot 0x14 (placeholder)
-    virtual void SetHp(s16 hp); // slot 0x18: clamped to the maximum (placeholder)
-    virtual int V1C(); // an equipment stat (players; placeholder)
-    virtual int V20(); // an equipment stat (players; placeholder)
-    virtual int V24(); // an equipment stat (players; placeholder)
-    virtual int V28(); // an equipment stat (players; placeholder)
-    virtual int V2C(); // an equipment stat (players; placeholder)
-    virtual int V30(); // an equipment stat (players; placeholder)
-    virtual int V34(); // an equipment stat (players; placeholder)
-    virtual int V38(); // an equipment stat (players; placeholder)
-    virtual int* V3C(); // placeholder
-    virtual int* V40(); // placeholder
-    virtual struct CreatureWeapon* GetWeapon(); // slot 0x44 (placeholder)
-    virtual u16* V48(); // the equipped item IDs (players only; placeholder)
-    virtual int V4C();
-    virtual struct CreatureStatus* GetStatus(); // slot 0x50 (placeholder)
-    virtual u8 V54(class Camera* camera, f32 step, f32* facing, f32* turn, f32* distance, int a, int b); // a free path (placeholder)
-    virtual u8 V58(class Camera* camera, const Vec2* to); // whether it can stand at to (placeholder)
-    virtual bool V5C();
-    virtual bool V60();
-    virtual u8 IsAlly(CCreature* other) { return 0; } // slot 0x64 (placeholder); inline: a weak copy lands in the first file that calls it
-    virtual u8 V68(int condition); // whether it has the condition (placeholder)
-    virtual u8 V6C();
-    virtual u8 V70();
+    virtual void SetRank(s8 a);              // slot 0x0C
+    virtual u8 IsFriendOf(Creature* other);  // slot 0x14
+    virtual struct SCondition* V4C();        // slot 0x4C (its condition)
+    virtual struct SCreatureStatus* GetStatus(); // slot 0x50
+    virtual u8 V68(int condition);           // whether it has the condition (placeholder)
     virtual u8 V74();
     virtual u8 V78();
-    virtual CCreature* Resolve(int a); // slot 0x7C (placeholder)
-    virtual u8 CanConnect() { return 0; } // slot 0x80 (placeholder); inline, as IsAlly
-    virtual struct Camera* GetCamera(); // slot 0x84 (placeholder)
-    virtual struct FlagAndValue* V88(); // a charge (placeholder)
-    virtual struct FlagAndValue* V8C(); // players: the same charge as V88 (placeholder)
+    virtual CCreature* V7C(int a);           // slot 0x7C (placeholder)
+    virtual int V84();                       // slot 0x84: its camera (placeholder)
+    // Typed views of Creature's slots.
+    struct Camera* GetCamera() { return (struct Camera*)V84(); }
+
     virtual void V90();
     virtual void SetStats(int a, int b, s16 c) ; // slot 0x94 (placeholder)
     virtual void V98(int a, int b); // placeholder

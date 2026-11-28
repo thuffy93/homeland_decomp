@@ -174,8 +174,8 @@ void TargetFilter::FromList(CCreature** out, CCreature** list) {
     Clear(out);
     for (CreatureListIt it(list); it.More(); it.Next()) {
         CCreature* c = it.Get();
-        if (c->GetStatus()->mState != 0x10 &&
-            !((mOwner->mType & 0x10) && (mFlags & 4) && c->GetStatus()->mState == 0x12)) {
+        if (((CreatureStatus*)c->GetStatus())->mState != 0x10 &&
+            !((mOwner->mType & 0x10) && (mFlags & 4) && ((CreatureStatus*)c->GetStatus())->mState == 0x12)) {
             Add(out, c);
         }
     }

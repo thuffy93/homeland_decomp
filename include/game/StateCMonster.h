@@ -64,7 +64,7 @@ public:
     void UpdateBinders();
     void StartBind();
     void EndBind();
-    virtual u8 V6C();
+    virtual u8 CanGuard();
     u8 IsBoundBy(CCreature* other);
     virtual int VD0();
     virtual void VDC();
@@ -73,7 +73,7 @@ public:
     virtual void VB0(const Vec2* to);
     virtual u8 V70();
     virtual void VBC();
-    virtual u8 IsAlly(CCreature* other) { return IsBoundBy(other); }
+    virtual u8 V64(Creature* other) { return IsBoundBy((CCreature*)other); } // IsAlly
 
     /* 0x3B8 */ ActionStateCMonsterHandler mStates;
     /* 0x3CC */ u8 m3CC;

@@ -53,7 +53,7 @@ static int SwingDelay(int kind, u8 alt);
 
 void CCreature::PlayAttackSound(int frame) {
     CreatureWeapon* weapon = GetWeapon();
-    if (weapon && GetStatus()->mState == 0x21) {
+    if (weapon && ((CreatureStatus*)GetStatus())->mState == 0x21) {
         int item;
         int kind = mModel->GetWeaponKind();
         item = weapon->mItem;

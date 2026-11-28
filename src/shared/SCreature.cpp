@@ -1390,7 +1390,8 @@ void SCreature::SpreadRank(int cause) {
     }
 }
 
-u8 SCreature::IsFriendOf(SCreature* other) {
+u8 SCreature::IsFriendOf(Creature* other_) {
+    SCreature* other = (SCreature*)other_;
     if (other == this) {
         return 1;
     }
@@ -1931,7 +1932,8 @@ void SCreature::OnHpZero() {
     }
 }
 
-void SCreature::ClearActive() {
+// Slot 0xD0: marks it inactive (the subclasses add to it).
+void SCreature::OnDying() {
     mActive49 = 0;
     unk4B[0] = 1;
 }
@@ -3247,8 +3249,9 @@ f32 SlideStep(SCreature* creature, f32 distance) {
     return distance < max ? distance : max;
 }
 
-u8 SCreature::V54(SZone* zone, f32 step, f32* facing, f32* angle, f32* distance, int a, int b) {
-    if (Base()->CCreature::V54((Camera*)zone, step, facing, angle, distance, a, b)) {
+u8 SCreature::V54(void* zone_, f32 step, f32* facing, f32* angle, f32* distance, int a, int b) {
+    SZone* zone = (SZone*)zone_;
+    if (Base()->Creature::V54((Camera*)zone, step, facing, angle, distance, a, b)) {
         if (V5C()) {
             Vec2 pos = mPos;
             fn_800088D0(&pos, angle, *distance);

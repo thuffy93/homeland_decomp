@@ -167,7 +167,7 @@ u8 MotionPlayer::IsDone() {
 // The definition's creature effect, when its end frame comes.
 extern "C" void fn_3_5AEEC(MotionPlayer* p, MotionDef* def) {
     if (def->mEnd == 0 && def->mEffect) {
-        if (p->mCreature->GetStatus()->unk2[0] == 3 && p->mMotion >= 0x77 && p->mMotion <= 0x89) {
+        if (((CreatureStatus*)p->mCreature->GetStatus())->unk2[0] == 3 && p->mMotion >= 0x77 && p->mMotion <= 0x89) {
             return;
         }
         s16 a = def->m1A;
