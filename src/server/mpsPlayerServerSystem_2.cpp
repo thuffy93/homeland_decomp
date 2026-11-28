@@ -19,6 +19,8 @@ static inline void RunModule(mpsCommunicationModule* m) {
 
 // ---- the system: the clients ------------------------------------------------------
 
+#pragma push
+#pragma opt_common_subs off
 extern "C" u32 fn_4_EAB98(mpsPlayerServerSystem* sys, u16 id, int which) {
     if (id < sys->mMaxClients) {
         mpsCommunicationModule* c = sys->mClients[id];
@@ -35,6 +37,7 @@ extern "C" u32 fn_4_EAB98(mpsPlayerServerSystem* sys, u16 id, int which) {
     }
     return 0;
 }
+#pragma pop
 
 extern "C" u32 fn_4_EAC2C(mpsPlayerServerSystem* sys, u16 id, int which) {
     if (id < sys->mMaxClients) {

@@ -248,6 +248,8 @@ void mpsPlayerServerSystem::Term() {
     gServerConfigSet = 0;
 }
 
+#pragma push
+#pragma opt_propagation off
 u8 mpsPlayerServerSystem::Init() {
     if (!gServerConfigured) {
         return 0;
@@ -492,6 +494,7 @@ u8 mpsPlayerServerSystem::Init() {
     }
     return 1;
 }
+#pragma pop
 
 void mpsPlayerServerSystem::StateNone() {}
 
@@ -525,6 +528,8 @@ extern "C" u32 fn_4_E9634() {
     return mtHeapGetSize();
 }
 
+#pragma push
+#pragma opt_common_subs off
 extern "C" u8 fn_4_E9654(const mpsServerConfig* config) {
     if (gServerConfigured) {
         return 0;
@@ -659,6 +664,7 @@ extern "C" u8 fn_4_E9654(const mpsServerConfig* config) {
     gServerConfigured = 1;
     return 1;
 }
+#pragma pop
 
 extern "C" void fn_4_E9C6C(mpsServerConfig* out) {
     if (!gServerConfigSet) {
