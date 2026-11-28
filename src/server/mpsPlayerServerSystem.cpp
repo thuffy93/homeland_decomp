@@ -701,3 +701,6 @@ mpsPlayerServerSystem::mpsPlayerServerSystem()
       mLinkKey(0), mLinkSendKey(0), mLinkRecvKey(0), mLinkKeyData(0), mLinkKeyLength(0), mLinkCipher(0),
       mLinkPlain(0), mLinkPlainMin(0), mLinkPlainMax(0), mLinkBuffer(0), mLinkBufferSize(0) {}
 
+// Class-template members are instantiated at the end of the TU and take the pragma state
+// in force there: the message factories were built without common-subexpression elimination.
+#pragma opt_common_subs off
