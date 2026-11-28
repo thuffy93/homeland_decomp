@@ -763,7 +763,7 @@ void SCreature::Tick() {
     TickB0B14();
 }
 
-void SCreature::NopA8558() {
+void EventSCreature::V0C() {
 }
 
 void SCreature::TickTimers() {

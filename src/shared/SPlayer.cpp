@@ -3450,14 +3450,6 @@ u8 SPlayer::IsLowHp() {
     return low;
 }
 
-// A timed event of a creature (its memo pool; RTTI "EventSCreature").
-class EventSCreature {
-public:
-    static void* operator new(u32 size, void* buf, u32 cap) { return fn_80017DDC(size, buf, cap); }
-    virtual ~EventSCreature() {}
-    virtual void V0C() {}
-    virtual void V10(SCreature* c) = 0;
-};
 // Luki's transformation when its HP is low (EventSPlayerLukiTransform.cpp).
 class EventSPlayerLukiTransform : public EventSCreature {
 public:

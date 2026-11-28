@@ -5,17 +5,6 @@
 #include "game/SCreature.h"
 #include "game/StateS.h"
 
-extern "C" void* fn_80017DDC(u32 size, void* buf, u32 cap); // placement allocation with a size check (main.dol)
-
-// A timed event of a creature (its memo pool; RTTI "EventSCreature").
-class EventSCreature {
-public:
-    static void* operator new(u32 size, void* buf, u32 cap) { return fn_80017DDC(size, buf, cap); }
-    virtual ~EventSCreature() {}
-    virtual void V0C(); // (its key function: the vtable is SPlayer's, not emitted here)
-    virtual void V10(SCreature* c) = 0;
-};
-
 class EventSPlayerLukiTransform : public EventSCreature {
 public:
     EventSPlayerLukiTransform() {}

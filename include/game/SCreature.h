@@ -860,7 +860,6 @@ public:
     u8 InReach(SCreature* other);             // fn_2_ACD94: reach distance <= 18
     void UpdateB062C();                       // fn_2_B062C (empty)
     void Tick();                              // fn_2_A838C: once a frame (subclasses call it; placeholder)
-    void NopA8558();                          // fn_2_A8558 (empty; placeholder)
     void TickB08A8();                         // fn_2_B08A8 (placeholder)
     void TickB0B14();                         // fn_2_B0B14 (placeholder)
     void WriteChain(class mpsStream* stream, u32 max); // fn_2_ACFD0 (SPlayer saves; placeholder)
@@ -1977,5 +1976,16 @@ struct SpotFlag {
 SAccountPlayer* ToAccountPlayer(SCreature* creature); // fn_2_C388C
 // Summons a sub-player for an account player (unk_0C8F48.cpp). Placeholder.
 void* SummonSubPlayer(int kind, SAccountPlayer* owner); // fn_2_C9728
+
+// A timed event of a creature (its memo pool; RTTI "EventSCreature"). Its
+// subclasses (EventSPlayerLukiTransform) are queued by SPlayer::WarnLowHp.
+extern "C" void* fn_80017DDC(u32 size, void* buf, u32 cap); // placement allocation with a size check (main.dol)
+class EventSCreature {
+public:
+    static void* operator new(u32 size, void* buf, u32 cap) { return fn_80017DDC(size, buf, cap); }
+    virtual ~EventSCreature() {}
+    virtual void V0C(); // SCreature.cpp (empty)
+    virtual void V10(SCreature* c) = 0;
+};
 
 #endif
