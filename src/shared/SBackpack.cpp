@@ -189,6 +189,8 @@ extern "C" u8 fn_4_74CC0(SBag* bag, int id) {
 // Deletes everything but money (telling the clients when notify is set).
 #pragma push
 #pragma opt_common_subs off
+#pragma push
+#pragma opt_loop_invariants off
 void BagCall110B48(SBag* bag, int notify) {
     ItemArrayIter it = ItemArrayIter((SItem**)ListOf(bag)->mItems, ListOf(bag)->mCount, 1);
     while (!it.IsEnd()) {
@@ -214,6 +216,7 @@ void BagCall110B48(SBag* bag, int notify) {
         }
     }
 }
+#pragma pop
 #pragma pop
 
 SItem* SBag::Find(u16 id) {
@@ -252,6 +255,8 @@ extern "C" SItem* fn_4_74FAC(SBag* bag) {
 #pragma pop
 
 // Saves the contents (ID and, for money, the amount) and the equipped slots.
+#pragma push
+#pragma opt_loop_invariants off
 extern "C" void fn_4_75020(SBag* bag, mpsStream* out) {
     for (int i = 0; i < 14; i++) {
         SItem* item = (SItem*)ItemAt(ListOf(bag), i);
@@ -279,8 +284,11 @@ extern "C" void fn_4_75020(SBag* bag, mpsStream* out) {
         }
     }
 }
+#pragma pop
 
 // Loads what fn_4_75020 saved.
+#pragma push
+#pragma opt_loop_invariants off
 extern "C" void fn_4_7511C(SBag* bag, mpsStream* in) {
     for (int i = 0; i < 14; i++) {
         u16 id;
@@ -311,3 +319,4 @@ extern "C" void fn_4_7511C(SBag* bag, mpsStream* in) {
         }
     }
 }
+#pragma pop

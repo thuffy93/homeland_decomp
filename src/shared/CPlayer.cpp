@@ -285,6 +285,8 @@ bool PreBindsMonster(CCreature* obj, CMonster* monster) {
     return FindBinder(((CPlayer*)obj)->mBinders, key) >= 0;
 }
 
+#pragma push
+#pragma opt_loop_invariants off
 void UpdatePreBind(CCreature* obj, CMonster* monster) {
     if (!monster) {
         while (true) {
@@ -296,6 +298,7 @@ void UpdatePreBind(CCreature* obj, CMonster* monster) {
         RemovePreBinder(obj, FindIter(&((CPlayer*)obj)->mBinders, key));
     }
 }
+#pragma pop
 
 u8 CPlayer::V64(Creature* other_) {
     CCreature* other = (CCreature*)other_;
@@ -467,6 +470,8 @@ void CPlayer::VF0(CCreature* other) {
     fn_3_83E94();
 }
 
+#pragma push
+#pragma opt_loop_invariants off
 void UpdateBind(CCreature* obj, CMonster* monster) {
     if (!monster) {
         while (true) {
@@ -480,6 +485,7 @@ void UpdateBind(CCreature* obj, CMonster* monster) {
         RemoveNearBinder(obj, FindIter(&((CPlayer*)obj)->mBinders, key));
     }
 }
+#pragma pop
 
 #pragma push
 #pragma optimization_level 2

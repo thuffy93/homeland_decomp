@@ -1191,6 +1191,8 @@ int SPlayer::Bind(SCreature* monster) {
 }
 
 // A monster stops binding it (0x208).
+#pragma push
+#pragma opt_loop_invariants off
 extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
     if (!monster) {
         HANG();
@@ -1221,6 +1223,7 @@ extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
     p->mZone->PlayerAverage();
     return 1;
 }
+#pragma pop
 
 // A monster binds it: its battle starts (0x260), waiting for its turn
 // when the turn wait is over.
@@ -1863,6 +1866,8 @@ u8 SPlayer::V130(SCreature* other) {
 }
 
 // Stops pre-binding the monster.
+#pragma push
+#pragma opt_loop_invariants off
 void SPlayer::Unprebind(SCreature* monster, int cause) {
     if (!monster) {
         HANG();
@@ -1874,6 +1879,7 @@ void SPlayer::Unprebind(SCreature* monster, int cause) {
     key.mId = monster->mId;
     RemovePreBinder(FindIter(&mBinders, key), cause);
 }
+#pragma pop
 
 void SMonsterLeft(SMonster* m, SCreature* player, int cause);
 
@@ -2588,6 +2594,8 @@ extern "C" void fn_2_B993C(SPlayer* p) {
     }
 }
 
+#pragma push
+#pragma opt_loop_invariants off
 int SPlayer::FindFollower(SCreature* c) {
     if (mFollowers.mCount > 0) {
         int i = 0;
@@ -2601,6 +2609,7 @@ int SPlayer::FindFollower(SCreature* c) {
     }
     return -1;
 }
+#pragma pop
 
 void SPlayer::EraseFollower(SCreature* c) {
     if (!RingRemove(&mFollowers, c)) {
@@ -2688,6 +2697,8 @@ void PushFollower(SCreature* leader, SCreature* c) {
 
 #pragma push
 #pragma opt_propagation off
+#pragma push
+#pragma opt_loop_invariants off
 void EraseFollower(SCreature* leader, SCreature* c) {
     SPlayer* p = (SPlayer*)leader;
     int i = 0;
@@ -2705,6 +2716,7 @@ found:
     }
     RingRemove(&p->mFollowers2, c);
 }
+#pragma pop
 #pragma pop
 
 // Its second-ring followers stop.

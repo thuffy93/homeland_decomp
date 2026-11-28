@@ -741,6 +741,8 @@ extern "C" int fn_3_87014(CCreature* c, Camera* area, const Vec2* to, int mode, 
 
 // A free way to step along: sweeps the facing either side (how far and in
 // what steps by kind) and takes the side that gets furthest.
+#pragma push
+#pragma opt_lifetimes off
 u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, int kind, int mode) {
     Camera* area = (Camera*)area_;
     u8 skipAllies = 0;
@@ -865,6 +867,7 @@ u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, 
     fn_800088D0(&to, turn, *distance);
     return V58(area, &to) != 0;
 }
+#pragma pop
 
 #ifdef CREATURE_HOST
 // (FieldBlocked is declared in alone/Creature_2.h.)
@@ -925,6 +928,8 @@ extern "C" u8 fn_2_1FE1C(CCreature* c, const Vec2* at, f32 distance) {
 // Free spots at a distance around a direction, trying angles either side:
 // how many it found (up to want), or -1 if none and some were outside the
 // cell.
+#pragma push
+#pragma opt_lifetimes off
 extern "C" int fn_3_86D94(CCreature* c, Vec2* out, int want, Camera* area, const Vec2* from, const f32* angle,
                           u32 count, int mode, f32 range, f32 step, u16 cell) {
     *out = *from;
@@ -961,6 +966,7 @@ extern "C" int fn_3_86D94(CCreature* c, Vec2* out, int want, Camera* area, const
     }
     return found;
 }
+#pragma pop
 
 #ifdef CREATURE_HOST
 // Where a spot search stands (kept by the caller between frames).
@@ -1003,6 +1009,8 @@ static inline void RestoreCell(SZone* zone, u16 cell) {
 // where it stopped.
 #pragma push
 #pragma opt_dead_assignments off
+#pragma push
+#pragma opt_loop_invariants off
 u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out) {
     SpotState* st = (SpotState*)out;
     if (st->mRestart) {
@@ -1071,6 +1079,7 @@ u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out) {
     }
     return 0;
 }
+#pragma pop
 #pragma pop
 
 // The same search for a free spot of a size in the zone.

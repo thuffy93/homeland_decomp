@@ -195,6 +195,8 @@ extern "C" void fn_3_39B58(PlayerHud* hud, HudCandidate* best) {
 }
 
 // The zone's places in front of the player.
+#pragma push
+#pragma opt_loop_invariants off
 extern "C" void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
     u32 count = CAM(u32, 0x510);
     Vec2 pos = hud->mOwner->mPos;
@@ -221,6 +223,7 @@ extern "C" void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
         fn_3_39EE8(hud, &t, best, d, off);
     }
 }
+#pragma pop
 
 // Keeps the better of a target and the best so far: the nearer when
 // they're within 10 degrees of each other, else the one more ahead.

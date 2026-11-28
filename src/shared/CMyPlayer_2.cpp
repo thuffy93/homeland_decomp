@@ -1186,6 +1186,8 @@ static inline FieldGate* GatesOf(CameraField* field) {
 // Walks, warping through the gates crossed on the way.
 #pragma push
 #pragma opt_common_subs off
+#pragma push
+#pragma opt_loop_invariants off
 void CMyPlayer::Walk(const Vec2* from, const Vec2* to, u8 a) {
     if (mTurning || V74()) {
         return;
@@ -1206,6 +1208,7 @@ void CMyPlayer::Walk(const Vec2* from, const Vec2* to, u8 a) {
         gate = fn_3_163D0(field, gate, from, to, a, mRadius, WalkSpeed(0), &angle, (u8*)this + 0x700);
     }
 }
+#pragma pop
 #pragma pop
 
 f32 CreatureDistance(CCreature* a, CCreature* b); // (placeholder)
