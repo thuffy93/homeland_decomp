@@ -1009,8 +1009,7 @@ void fn_80036DD4(TFHResEntry* e) {
         if (e->mOwned) {
             fn_80018378(e->mModule);
         }
-        int i = lbl_80461DC8.IndexOf(e);
-        ((CellArray*)&lbl_80461DC8)->Free(i);
+        ((CellArray*)&lbl_80461DC8)->Free(lbl_80461DC8.IndexOf(e));
     }
 }
 void fn_80036E58() {
@@ -1021,6 +1020,8 @@ void fn_80036E58() {
     }
 }
 // Unloads the modules in a heap.
+#pragma push
+#pragma opt_loop_invariants off
 void fn_80036EAC(int heap) {
     CellArray::Iterator it(&lbl_80461DC8);
     while (!it.IsEnd()) {
@@ -1031,6 +1032,7 @@ void fn_80036EAC(int heap) {
         it.Next();
     }
 }
+#pragma pop
 // Unloads the modules except ids 0x70000005-0x7000000A (the field's).
 void fn_80036F30() {
     CellArray::Iterator it(&lbl_80461DC8);
@@ -1308,6 +1310,8 @@ static inline f32 TFHPlaneDist(const Vec& n, const Vec& a, const Vec& b) {
 // planes, culls the submitted polygons against the frustum (sphere of the
 // polygon's radius around its origin), sorts each pass's survivors, loads
 // the submitted lights and draws the three passes, then the fade.
+#pragma push
+#pragma opt_loop_invariants off
 void fn_80037E6C() {
     if (gTFHCamera == 0) {
         return;
@@ -1458,7 +1462,10 @@ void fn_80037E6C() {
     fn_800398FC();
     fn_800389A0(1, 0, 1);
 }
+#pragma pop
 // Submits a polygon to draw this frame (-1 when full).
+#pragma push
+#pragma opt_common_subs off
 int fn_8003870C(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* polygon) {
     if (lbl_804D81FC >= 7100) {
         return -1;
@@ -1469,6 +1476,7 @@ int fn_8003870C(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* pol
     lbl_8046AAC0[n].mPolygon = polygon;
     return 0;
 }
+#pragma pop
 // Submits a light for this frame (-1 when full).
 int fn_80038748(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light) {
     if (lbl_804D8208 >= 8) {
@@ -1654,6 +1662,8 @@ void fn_80038F34(int file, int b, void* data) {
 }
 // A loader over a module's source: memory segments (0), a disc file (1) or
 // an entry of a TFH pack file (2). Allocated from the tail of heap 4.
+#pragma push
+#pragma opt_dead_assignments off
 SerLoader* fn_80038F68(TFHSource* src, u32 id) {
     SerLoader* s;
     switch (src->mKind) {
@@ -1676,10 +1686,13 @@ SerLoader* fn_80038F68(TFHSource* src, u32 id) {
     }
     return s;
 }
+#pragma pop
 // Renders the shadow texture: clears a 360x360 area, then draws each drawn
 // model's blob shadow (a textured quad at its shadow joint, scaled by the
 // joint's axes and the model's shadow size, faded by its alpha) seen from
 // the light (lbl_801703DC) and copies it into the environment texture.
+#pragma push
+#pragma peephole off
 void fn_800390B0() {
     if (gTFHCamera == 0) {
         return;
@@ -1807,6 +1820,7 @@ void fn_800390B0() {
     GXSetViewport(0.0f, 0.0f, lbl_801ACACC.mFbWidth, lbl_801ACACC.mEfbHeight, 0.0f, 1.0f);
     GXSetScissor(0, 0, lbl_801ACACC.mFbWidth, lbl_801ACACC.mEfbHeight);
 }
+#pragma pop
 void fn_800397FC(int arg0) {
     if ((arg0 != GX_FOG_NONE) && ((arg0 < 2) || (arg0 > 7))) {
 loop_3:

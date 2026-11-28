@@ -988,6 +988,8 @@ void fn_8001CAD8(void) {
         fn_8001C8E0(lbl_800F7D98[i]);
     }
 }
+#pragma push
+#pragma optimize_for_size off
 void fn_8001CB2C(void* ctx) {
     if (fn_80022DE0(lbl_804D58B4)) {
         int state = lbl_804605AC;
@@ -1023,6 +1025,7 @@ void fn_8001CB2C(void* ctx) {
         }
     }
 }
+#pragma pop
 void fn_8001CC48(void* ctx) {
     fn_8001E628();
     if (fn_8001C54C()) {
@@ -1075,6 +1078,8 @@ static inline u8 KAt(int col, int row) {
 // selected reel's character, or opens the reel), the corner cells switch
 // mode or close, and the other buttons delete, change the character's
 // form, switch mode or close; otherwise the D-pad moves the cursor.
+#pragma push
+#pragma opt_common_subs off
 void fn_8001CCF4(void* ctx) {
     if (KPadPressed(8)) {
         fn_8001C1D4();
@@ -1185,6 +1190,7 @@ void fn_8001CCF4(void* ctx) {
         fn_8001D22C(ctx);
     }
 }
+#pragma pop
 bool KtieEditor::IsReady() {
     return 0;
 }
@@ -1196,6 +1202,8 @@ s32 IsReady__10KtieEditorFv(KEd *this) {
 // Moves the cursor on the reel grid with the D-pad (column 4, the word list,
 // only while it has words); the word list is refreshed on entering it or
 // moving in it.
+#pragma push
+#pragma optimization_level 1
 void fn_8001D22C(void* ctx) {
     int row0 = gKtieRow;
     int col0 = gKtieCol;
@@ -1243,6 +1251,7 @@ void fn_8001D22C(void* ctx) {
         fn_8001E550(ctx);
     }
 }
+#pragma pop
 // The input while a reel is open: A picks the character, the other buttons
 // close the reel, delete or change the character's form, and the D-pad picks
 // the character (up/down, wrapping) and its alternative (left/right).
@@ -1458,6 +1467,8 @@ u16 fn_8001DEEC(void) {
     }
     return 0;
 }
+#pragma push
+#pragma optimize_for_size off
 void fn_8001DF18(void* ctx, int mode) {
     if (mode == -1 || mode == 4 || mode == lbl_804D58A0) {
         return;
@@ -1481,6 +1492,7 @@ void fn_8001DF18(void* ctx, int mode) {
     }
     fn_8001DFDC(ctx);
 }
+#pragma pop
 void fn_8001DFDC(void* ctx) {
     KtieEditor* ed = (KtieEditor*)ctx;
     if (lbl_804D7638) {
@@ -1553,6 +1565,8 @@ u16* fn_8001E178(void* ctx) {
 // like the text typed so far, the character after the match gets the weight
 // of the match's length (and a bonus when the whole text matches the word's
 // start). With no text, each word's first character gets a fixed score.
+#pragma push
+#pragma opt_common_subs off
 void fn_8001E218(void* ctx, u16* text) {
     fn_8001E144();
     u32 len = 0;
@@ -1597,6 +1611,7 @@ void fn_8001E218(void* ctx, u16* text) {
         }
     }
 }
+#pragma pop
 u8 fn_8001E3A0(void* ctx, u16* out) {
     u16 counts[4];
     u16 chars[4];
@@ -1638,6 +1653,8 @@ void fn_8001E4FC(void* ctx) {
     fn_8001E218(ctx, fn_8001E178(ctx));
     lbl_804D7660 = fn_8001E3A0(ctx, lbl_804D7650);
 }
+#pragma push
+#pragma opt_common_subs off
 void fn_8001E550(void* ctx) {
     u16 buf[0x108];
     fn_8001E118();
@@ -1657,6 +1674,7 @@ void fn_8001E550(void* ctx) {
         }
     }
 }
+#pragma pop
 void fn_8001E61C(void) {
     lbl_804D7638 = 1;
 }
@@ -1773,6 +1791,8 @@ void fn_8001E83C(void* ctx) {
 }
 // Draws the mode panel: its face for the current layout, the lower right
 // part, and the marks of the two configured modes.
+#pragma push
+#pragma peephole off
 void fn_8001EB9C(void* ctx) {
     KUVTable t = lbl_800E2898;
     KTexRect face;
@@ -1811,6 +1831,7 @@ void fn_8001EB9C(void* ctx) {
         fn_8002FC38();
     }
 }
+#pragma pop
 void fn_8001EDC8(void* ctx) {
     KTexRect uv = lbl_800E28B8;
     s16 x;
@@ -2172,6 +2193,8 @@ void fn_8001FE70(void) {
 void fn_8001FF90(void* ctx) {
     fn_8001FFB8(ctx, lbl_804D763A, lbl_804D763C);
 }
+#pragma push
+#pragma opt_propagation off
 void fn_8001FFB8(void* ctx, s16 x, s16 y) {
     s16 cy;
     s16 cx;
@@ -2188,6 +2211,7 @@ void fn_8001FFB8(void* ctx, s16 x, s16 y) {
     lbl_804D7640 = lbl_804D7640 / 3;
     lbl_804D7642 = lbl_804D7642 / 3;
 }
+#pragma pop
 void fn_800200D4(u8* dst, int size, u16* src) {
     if (dst == 0) {
         while (true) {
