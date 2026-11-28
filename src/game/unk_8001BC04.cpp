@@ -130,7 +130,7 @@ void fn_8001E4C0(void* ctx);
 void fn_8001E4FC(void* ctx);
 void fn_8001E550(void* ctx);
 void fn_8001E61C(void);
-void fn_8001E628(void);
+void fn_8001E628(void* ctx);
 int fn_8001E634(KtieEditor* ed);
 void fn_8001E708(void* ctx);
 void fn_8001E83C(void* ctx);
@@ -737,8 +737,9 @@ int fn_8001C32C(int c) {
 // 0x81A0 the plain form): the matching member of its group in the form
 // table; the character itself if it has no such form.
 u16 fn_8001C37C(u16 c, u16 mark) {
+    u16* p;
     u16* group = 0;
-    for (u16* p = lbl_804D9458; *p != 0x8140; p++) {
+    for (p = lbl_804D9458; *p != 0x8140; p++) {
         if (*p == 0xFFFF) {
             group = p;
         } else if (c == *p) {
@@ -1027,7 +1028,7 @@ void fn_8001CB2C(void* ctx) {
 }
 #pragma pop
 void fn_8001CC48(void* ctx) {
-    fn_8001E628();
+    fn_8001E628(ctx);
     if (fn_8001C54C()) {
         lbl_804D7628 = 3;
         lbl_80304B4C[0] = 0;
@@ -1270,7 +1271,7 @@ void fn_8001D470(void* ctx) {
     } else if (KPadPressed(9)) {
         fn_8001C1D4();
         lbl_804D7644 = 3;
-        fn_8001E628();
+        fn_8001E628(ctx);
         fn_80021F5C(lbl_804D58B4);
         fn_80029D18(3);
     } else if (KPadPressed(5)) {
@@ -1338,7 +1339,7 @@ void fn_8001D998(void* ctx) {
     } else {
         fn_8001DBC8(ctx, (u8*)ed->GetString(gKtieCol, gKtieRow, lbl_804D7634), 1);
     }
-    fn_8001E628();
+    fn_8001E628(ctx);
     gKtieCol = lbl_804D945C;
     gKtieRow = lbl_804D945D;
     fn_8001FF90(ctx);
@@ -1383,7 +1384,7 @@ void fn_8001DB24(void* ctx, u16 c, u8 flag) {
     }
 }
 void fn_8001DBC8(void* ctx, u8* s, u8 flag) {
-    u16 buf[0x110];
+    u16 buf[0x100];
     if (s == 0) {
         while (true) {
         }
@@ -1454,7 +1455,8 @@ void fn_8001DE04(void* ctx) {
 void fn_8001DE58(void* ctx) {
     if (fn_8001C40C(fn_8001DEEC()) > 1) {
         fn_8001C2A8(&lbl_80304B4C[lbl_804D7636 - 1]);
-        fn_8001FDFC(ctx, fn_8001C478(lbl_80304B4C[lbl_804D7636 - 1]));
+        u16 m = fn_8001C478(lbl_80304B4C[lbl_804D7636 - 1]);
+        fn_8001FDFC(ctx, m);
         if (lbl_804D58B3) {
             fn_8001E4C0(ctx);
         }
@@ -1496,7 +1498,7 @@ void fn_8001DFDC(void* ctx) {
     KtieEditor* ed = (KtieEditor*)ctx;
     if (lbl_804D7638) {
         if (fn_8001E634(ed) <= 1) {
-            fn_8001E628();
+            fn_8001E628(ctx);
         } else {
             if (lbl_804D7634 >= fn_8001E634(ed)) {
                 lbl_804D7634 = fn_8001E634(ed) - 1;
@@ -1678,7 +1680,7 @@ void fn_8001E550(void* ctx) {
 void fn_8001E61C(void) {
     lbl_804D7638 = 1;
 }
-void fn_8001E628(void) {
+void fn_8001E628(void* ctx) {
     lbl_804D7638 = 0;
 }
 int fn_8001E634(KtieEditor* ed) {
