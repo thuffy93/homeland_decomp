@@ -2,6 +2,7 @@
 // machine over the main.dol TCP stack (mState; Run polls mSubState and the
 // transfers).
 // NONMATCHING: draft.
+#define MPSCOMM_STATES_OUT_OF_CLASS
 #include "types.h"
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
@@ -195,8 +196,8 @@ u8 mpsCommunicationModule::Connect(const char* host, u16 port, u8 noDelay, u8 ke
     return 1;
 }
 
-#if defined(MODULE_SERVER)
-// Takes over an accepted connection.
+// Takes over an accepted connection. (Both modules compile it, and the
+// keepalive setter, for their state constants; the link strips the unused one.)
 void mpsCommunicationModule::Attach(s16 socket) {
     if (socket != -1) {
         Close();
@@ -208,7 +209,6 @@ void mpsCommunicationModule::Attach(s16 socket) {
         mStatus = 1;
     }
 }
-#endif
 
 void mpsCommunicationModule::Close() {
     if (mSocket != -1) {
@@ -418,7 +418,6 @@ u8 mpsCommunicationModule::PollReceive() {
     return 0;
 }
 
-#if !defined(MODULE_SERVER)
 void mpsCommunicationModule::SetKeepAlive(u32 seconds) {
     mKeepAlive = seconds;
     if (seconds) {
@@ -427,7 +426,6 @@ void mpsCommunicationModule::SetKeepAlive(u32 seconds) {
     }
     mSubState = &mpsCommunicationModule::Idle;
 }
-#endif
 
 // Sends a keepalive every mKeepAlive seconds.
 void mpsCommunicationModule::Ping() {
