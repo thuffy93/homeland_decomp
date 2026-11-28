@@ -3028,6 +3028,8 @@ u8 SwapPlaces(SCreature* a, SCreature* b) {
 
 // Turns to a region unless the creature could walk there with every other
 // region blocked (placeholder name).
+#pragma push
+#pragma optimization_level 3
 void SCreature::TurnToRegion(u16 region) {
     static const u32 kBlocked = 0x10;
     SPlayer* player = (mType & 0x10) ? (SPlayer*)this : 0;
@@ -3058,6 +3060,7 @@ void SCreature::TurnToRegion(u16 region) {
         }
     }
 }
+#pragma pop
 
 // Steps aside to a free spot near it (a region it may not stand in).
 #pragma push
@@ -3600,10 +3603,13 @@ u8 SCreature::V68(int model) {
     return 0;
 }
 
+#pragma push
+#pragma optimization_level 2
 int AgilityDelay(SCreature* creature) {
     u8 agility = creature->Base()->GetAgility();
     return (int)(22.0f * ((f32)(255 - agility) / 255.0f));
 }
+#pragma pop
 
 u8 SCreature::SlotElapsed(int i, int extra) {
     if (m3FC[i] != 0) {

@@ -570,6 +570,8 @@ u8 SAccountPlayer::CanJumpTo(SCreature* other) {
 }
 
 // Gives another player a jump slot (show: say so).
+#pragma push
+#pragma optimization_level 3
 u8 SAccountPlayer::SetHandsPartner(SAccountPlayer* other, int show) {
     u16 id = other->mId;
     if (id == mId) {
@@ -594,6 +596,7 @@ u8 SAccountPlayer::SetHandsPartner(SAccountPlayer* other, int show) {
     }
     HANG();
 }
+#pragma pop
 
 void SAccountPlayer::SetHandsAll(u8 both) {
     PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
