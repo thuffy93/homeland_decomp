@@ -353,7 +353,7 @@ mtStreamInputBuffer& mtStreamInputBuffer::Read(mtString& out) {
     }
     u32 i;
     for (i = start; i < end; i++) {
-        if (((char*)mBuffer)[i] == 0) {
+        if ((int)mBuffer[i] == 0) {
             break;
         }
     }

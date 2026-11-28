@@ -61,13 +61,12 @@ mtStreamInputBuffer& mtNetStreamInputBuffer::Read(float& out) {
 
 mtStreamInputBuffer& mtNetStreamInputBuffer::Read(double& out) {
     u32 pos = mPos;
-    u32 end = pos + 8;
-    if (end > mSize) {
+    if (pos + 8 > mSize) {
         SetError(9);
         return *this;
     }
-    mPos = end;
     u32* src = (u32*)(mBuffer + pos);
+    mPos = pos + 8;
     ((u32*)&out)[0] = src[0];
     ((u32*)&out)[1] = src[1];
     return *this;
@@ -83,7 +82,7 @@ mtStreamInputBuffer& mtNetStreamInputBuffer::Read(mtString& out) {
     }
     u32 i;
     for (i = start; i < end; i++) {
-        if (((s8*)mBuffer)[i] == 0) {
+        if ((int)mBuffer[i] == 0) {
             break;
         }
     }
