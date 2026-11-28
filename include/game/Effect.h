@@ -39,7 +39,7 @@ struct EffectModelRef {
     struct EffectModel* Get();            // fn_3_94268
     void Next();                          // to the effect's next model
     u8 HasNext();                         // another model follows this one
-    u8 Done();                            // Get() == 0
+    bool Done();                          // Get() == 0
 
     class Effect* mEffect;
     int mIndex;

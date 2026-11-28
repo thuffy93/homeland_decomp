@@ -59,15 +59,19 @@ EffectModel* EffectModelRef::Get() {
 }
 
 void EffectModelRef::Next() {
-    if (mIndex != -1) {
-        if (mEffect->mPlain) {
+    int i = mIndex;
+    if (i == -1) {
+        return;
+    }
+    Effect* e = mEffect;
+    if (e->mPlain) {
+        mIndex = -1;
+        return;
+    }
+    if (e->mModel) {
+        mIndex = i + 1;
+        if ((u32)mIndex >= mEffect->mModel->mCount) {
             mIndex = -1;
-        }
-        if (mEffect->mModel) {
-            mIndex++;
-            if ((u32)mIndex >= mEffect->mModel->mCount) {
-                mIndex = -1;
-            }
         }
     }
 }
@@ -82,6 +86,6 @@ u8 EffectModelRef::HasNext() {
     return 0;
 }
 
-u8 EffectModelRef::Done() {
+bool EffectModelRef::Done() {
     return Get() == 0;
 }
