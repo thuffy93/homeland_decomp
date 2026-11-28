@@ -62,29 +62,6 @@ extern const char* lbl_804D95E8;
 #define kNamedFiles ((const char* const*)lbl_8016C460)
 #define kPackName lbl_804D5BC0
 
-// The request ring.
-class DiscQueue {
-public:
-    DiscQueue();
-
-    DiscLoad* Alloc();
-    DiscLoad* PeekHead();
-    void ResetRead();
-    DiscLoad* PeekNext();
-    void AdvanceRead();
-    void PopHead();
-    void Clear();
-    u32 Count();
-
-    DiscLoad* Item(u32 i) { return (DiscLoad*)mItems[i]; }
-
-    /* 0x0000 */ u8 mItems[255][0x64];
-    /* 0x639C */ u8 mUsed[255];
-    /* 0x649C */ u32 mHead; // the oldest request
-    /* 0x64A0 */ u32 mRead; // the one being read
-    /* 0x64A4 */ u32 mTail; // the next free slot
-    /* 0x64A8 */ u32 unk64A8;
-};
 
 extern "C" {
 DiscLoad* lbl_804D78B0; // the request being read
@@ -101,7 +78,10 @@ u8 lbl_804D78C6;        // the reads started this frame
 }
 #define sCurrent lbl_804D78B0
 
+#pragma push
+#pragma dont_inline on
 static DiscQueue sQueue;
+#pragma pop
 
 extern "C" {
 void fn_80023320(void);
@@ -477,7 +457,7 @@ extern "C" u32 fn_80023E2C(void) {
 }
 
 // Whether the disc is the game's (its game and maker codes).
-extern "C" int fn_80023E78(const char* maker, const char* game) {
+extern "C" bool fn_80023E78(const char* maker, const char* game) {
     const char* id = (const char*)DiscGetID();
     if (strncmp(id, game, 4) != 0) {
         return 0;
@@ -573,10 +553,4 @@ u32 DiscQueue::Count() {
         return tail - head;
     }
     return tail + (255 - head);
-}
-
-// NONMATCHING: the original calls this from the static initializer (its
-// copy, fn_800241D8, comes after it); ours is inlined there.
-inline DiscQueue::DiscQueue() {
-    Clear();
 }

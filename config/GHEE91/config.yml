@@ -12,11 +12,13 @@ symbols: config/GHEE91/symbols.txt
 splits: config/GHEE91/splits.txt
 # Adds FORCEFILES for game TUs that only contain their __sinit.
 ldscript_template: config/GHEE91/ldscript.lcf
-# main.dol functions in source-built units that nothing references (the
-# linker would strip them).
+# main.dol functions and data in source-built units that nothing references
+# (the linker would strip them). lbl_800FFF00 is unk_8002327C's 0x6C520-byte
+# image block.
 force_active:
 - fn_8000AB10
 - fn_8000AC84
+- lbl_800FFF00
 # 0x804D204F at .data 0x800F8680 is text (in game data lbl_800F8650), not a
 # pointer into MusyX hw_dolphin.c's .bss.
 block_relocations:

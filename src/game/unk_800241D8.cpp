@@ -1,8 +1,8 @@
-// main.dol 0x80024208-0x80024600: DiscLoad (the class name from its RTTI), one
+// main.dol 0x800241D8-0x80024600: DiscLoad (the class name from its RTTI), one
 // queued file read of the disc system (unk_8002327C), allocated from its own
-// pool. (0x800241D8, which opens this unit's address range, is the inline
-// constructor of unk_8002327C's global, emitted after its __sinit.) Method
-// and member names are guesses.
+// pool. The unit opens with the constructor of unk_8002327C's request ring
+// (DiscQueue), which that unit's __sinit calls out of line. Method and member
+// names are guesses.
 
 extern "C" {
 // unk_8002327C: the disc system.
@@ -25,6 +25,10 @@ void* fn_800248C8(void* data, u32 size);
 }
 
 #include "game/main/DiscLoad.h"
+
+DiscQueue::DiscQueue() {
+    Clear();
+}
 
 void* DiscLoad::operator new(unsigned long size) {
     return fn_80023EE8(size);

@@ -11,7 +11,6 @@ This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19
 - `unk_800210A4` and `unk_800215D0`: they hold only orphan `.sdata2` constants.
 
 ### Never attempted, or barely started (large)
-- `unk_8002327C`: about 475 KB of `.data` tables, ending with jump tables.
 - `unk_8001BC04`: 18 KB, the chat word list and the soft-keyboard tables.
 - `unk_80036870`: the 14 KB TFH renderer. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known.
 - `unk_800111BC`: about 7.6 KB, three float-heavy functions.
@@ -28,7 +27,6 @@ These differ only in register allocation or scheduling unless noted.
 | `unk_8000F21C` | MenuFrameScroll | Input: `row` is CSE'd, so `mLines - 1` gets r3 first |
 | `unk_8000DAF0`, `unk_8000E38C`, `unk_80010248` | MenuFrame, MenuFrameRowCol, MenuFrameWorldCreate | mY is loaded before mX (and the right edge computed before the left). This is register allocation, not evaluation order: a named local for x didn't fix it. unk_8000DAF0's `__sinit` (96%): its sdata2 colour is named `sFocusedColor` now; the rest is that load scheduled one slot earlier in ours |
 | `TFHFCurveMaterialTexture{Offset,Tiling}{U,V}`, `TFHFCurveObjectPolygonBlendWeight` | TFH curves | 99.4%/99.2%: the second virtual call loads `mIndex` after the vtable in ours (a local target pointer or a named Evaluate temporary didn't help); BlendWeight's epilogue restores in a different order |
-| `unk_8002327C` | disc system | 35/37; DiscQueue's ctor is inlined into the static initializer in ours (in-class definition, out-of-line `inline` after the object, and `dont_inline` pragmas all tried) |
 | `unk_800287C0` | MusyX sound groups, music channels, effect slots | 55/57, .text 100% (2026-11-26: two buffers as one `char buf[2][0x40]` array; volume passed inline as a call argument instead of through a local). fn_80028AA8 and fn_80029A78: regalloc. Its statics are addressed from `lbl_8033D020` (+0x10 into the unit) in the original but from the section start in ours; enlarging `sUnused` to 0x40 and dropping `sChannels`' 32-byte alignment lines the offsets up but scores worse (anchor names still differ), so that layout is not used |
 | `unk_80024600` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
 | `unk_8002CBA0` | loading screen | a callee-saved permutation from strength-reduced temporaries |
@@ -66,7 +64,7 @@ See `include/game/main/MenuList.h` and `PoolList.inc`.
 
 ### Splits
 - A unit's `.data` runs from the end of the previous unit's vtable to the end of its own.
-- An inline constructor called from a `__sinit` is emitted right after it.
+- A constructor that a `__sinit` calls out of line, sitting right after that `__sinit`, is the first function of the NEXT unit, not an inline copy (GameSettings, StatLog, DiscQueue). Define it non-inline there; MWCC always inlines a same-TU inline ctor into the `__sinit`. unk_8002327C matched this way (2026-11-28), with its unreferenced image block `lbl_800FFF00` in `force_active:`.
 - `__sinit`-only units go in FORCEFILES (`config/GHEE91/ldscript.lcf`).
 - Unreferenced functions that must survive go in `force_active:` in `config.yml`, because dtk strips the flag from `symbols.txt`.
 

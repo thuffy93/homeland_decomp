@@ -49,4 +49,29 @@ public:
     virtual int Start();
 };
 
+// The request ring of the disc system (unk_8002327C). Its constructor is
+// the first function of unk_800241D8, right after unk_8002327C's __sinit.
+class DiscQueue {
+public:
+    DiscQueue();
+
+    DiscLoad* Alloc();
+    DiscLoad* PeekHead();
+    void ResetRead();
+    DiscLoad* PeekNext();
+    void AdvanceRead();
+    void PopHead();
+    void Clear();
+    u32 Count();
+
+    DiscLoad* Item(u32 i) { return (DiscLoad*)mItems[i]; }
+
+    /* 0x0000 */ u8 mItems[255][0x64];
+    /* 0x639C */ u8 mUsed[255];
+    /* 0x649C */ u32 mHead; // the oldest request
+    /* 0x64A0 */ u32 mRead; // the one being read
+    /* 0x64A4 */ u32 mTail; // the next free slot
+    /* 0x64A8 */ u32 unk64A8;
+};
+
 #endif
