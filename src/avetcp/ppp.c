@@ -2295,17 +2295,17 @@ void fn_80079160(u8 *arg0) {
 }
 
 s32 fn_800791B8(u8 *arg0) {
-    u8 temp_r3;
-    u8 *temp_r4;
+    u8 n;
+    u8 *ops;
 
-    temp_r3 = FIELD(arg0, u8 *, 3);
-    if (temp_r3 == 0) {
+    n = arg0[3];
+    if (n == 0) {
         return -1;
     }
-    FIELD(arg0, u8 *, 3) = (u8) (temp_r3 - 1);
+    arg0[3] = n - 1;
     fn_8007FC5C(arg0 + 0x10);
-    temp_r4 = FIELD(arg0, u8 **, 0x2C);
-    return fn_8007922C((u8 *)(arg0), (u8)(1), (u8)(0), (u8 *)(FIELD(temp_r4, s32 (**)(void *, void *), 0x28)(arg0, temp_r4)));
+    ops = *(u8 **)(arg0 + 0x2C);
+    return fn_8007922C(arg0, 1, 0, ((u8 *(*)(u8 *, u8 *))*(void **)(ops + 0x28))(arg0, ops));
 }
 
 s32 fn_8007922C(u8 *arg0, u8 arg1, u8 arg2, u8 *arg3) {
@@ -2517,72 +2517,72 @@ u32 fn_800795E8(u8 *arg0, u8 **arg1) {
 }
 
 u8 **fn_8007975C(u8 *arg0, s32 arg1, u16 arg2) {
-    s32 sp30;
-    s32 sp2C;
-    u16 sp2A;
-    u8 sp29;
-    u8 sp28;
-    u16 sp26;
-    u16 sp24;
-    u16 sp22;
-    u8 sp21;
-    s8 sp20;
-    s32 temp_r3_4;
-    u8 **temp_r27;
-    u8 **temp_r3;
-    u8 *temp_r29;
-    u16 temp_r3_2;
-    u16 var_r31;
-    u16 var_r3;
-    u32 temp_r3_3;
-    u8 var_r5;
+    struct {
+        u8 mVhl;
+        u8 mTos;
+        u16 mLen;
+        u16 mId;
+        u16 mOff;
+        u8 mTtl;
+        u8 mProto;
+        u16 mSum;
+        u32 mSrc;
+        u32 mDst;
+        u8 mOpt[0x2C];
+    } h;
+    u8 fill[0xC];
+    u16 hlen;
+    u8 *hp;
+    u8 *data;
+    u16 off;
+    u32 n;
+    u32 sum;
 
-    var_r31 = FIELD(arg0, u8 *, 0x17) + 0x14;
-    if (var_r31 > 0x40U) {
-        var_r31 = 0x40;
+    hp = (u8 *)&h;
+    hlen = arg0[0x17] + 0x14;
+    if (hlen > 0x40) {
+        hlen = 0x40;
     }
-    temp_r3 = fn_8007C640(arg1, var_r31);
-    temp_r27 = temp_r3;
-    temp_r29 = *temp_r3;
-    sp20 = (FIELD(arg0, u8 *, 0x13) * 0x10) | ((var_r31 >> 2U) & 0x3FFF);
-    sp21 = FIELD(arg0, u8 *, 0x14);
-    sp22 = FIELD(arg0, u16 *, 8);
-    sp24 = FIELD(arg0, u16 *, 0xA);
-    var_r3 = (u16) ((s32) FIELD(arg0, u16 *, 0xC) >> 3);
-    if ((u8) FIELD(arg0, u8 *, 0x11) != 0) {
-        var_r3 |= 0x4000;
+    {
+        extern u8 **fn_8007C640(s32, u16);
+        arg1 = (s32)fn_8007C640(arg1, hlen);
     }
-    if ((u8) FIELD(arg0, u8 *, 0x12) != 0) {
-        var_r3 |= 0x2000;
+    data = *(u8 **)arg1;
+    h.mVhl = (arg0[0x13] << 4) | ((hlen >> 2) & 0x3FFF);
+    h.mTos = arg0[0x14];
+    h.mLen = *(u16 *)(arg0 + 8);
+    h.mId = *(u16 *)(arg0 + 0xA);
+    off = *(u16 *)(arg0 + 0xC) >> 3;
+    if (arg0[0x11] != 0) {
+        off |= 0x4000;
     }
-    sp26 = var_r3;
-    sp28 = FIELD(arg0, u8 *, 0x15);
-    sp29 = FIELD(arg0, u8 *, 0x16);
+    if (arg0[0x12] != 0) {
+        off |= 0x2000;
+    }
+    h.mOff = off;
+    h.mTtl = arg0[0x15];
+    h.mProto = arg0[0x16];
     if (arg2 != 0) {
-        sp2A = FIELD(arg0, u16 *, 0xE);
+        h.mSum = *(u16 *)(arg0 + 0xE);
     } else {
-        sp2A = 0;
+        h.mSum = 0;
     }
-    sp2C = FIELD(arg0, s32 *, 0);
-    sp30 = FIELD(arg0, s32 *, 4);
-    var_r5 = FIELD(arg0, u8 *, 0x17);
-    if (var_r5 != 0) {
-        if (var_r5 < 0x2CU) {
-
-        } else {
-            var_r5 = 0x2C;
-        }
-        fn_80074960(&sp20 + 0x14, arg0 + 0x18, (u16) var_r5);
+    h.mSrc = *(u32 *)arg0;
+    h.mDst = *(u32 *)(arg0 + 4);
+    n = arg0[0x17];
+    if (n != 0) {
+        n = (n < 0x2C) ? n : 0x2C;
+        fn_80074960(hp + 0x14, arg0 + 0x18, n);
     }
-    fn_80074960(temp_r29, &sp20, var_r31);
+    fn_80074960(data, hp, hlen);
     if (arg2 == 0) {
-        temp_r3_2 = fn_80079558((s32)(0), (u8 *)(temp_r27), (u16)(var_r31));
-        temp_r3_3 = (temp_r3_2 >> 0x10U) + temp_r3_2;
-        temp_r3_4 = temp_r3_3 + (temp_r3_3 >> 0x10U);
-        sp2A = ~(temp_r3_4 | temp_r3_4);
+        sum = fn_80079558(0, (u8 *)arg1, hlen);
+        sum = (sum >> 16) + (sum & 0xFFFF);
+        sum += sum >> 16;
+        h.mSum = ~sum;
     }
-    fn_80074960(temp_r29, &sp20, var_r31);
-    return temp_r27;
+    fn_80074960(data, hp, hlen);
+    return (u8 **)arg1;
 }
 
 s32 fn_800798D8(u8 *arg0) {

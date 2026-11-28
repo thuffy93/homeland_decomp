@@ -673,21 +673,23 @@ s32 fn_80089FB8(s16 arg0) {
 }
 
 s32 fn_8008A040(s16 arg0, s32 arg1, s32 arg2, u32 arg3) {
-    u8 *temp_r7;
+    struct RawEnt { u8 pad0[4]; u16 m4; u8 pad6[2]; s32 m8; u8 padC[4]; u32 m10; s32 m14; u8 pad18[4]; } *e;
+    struct RawTab { s16 mCount; u8 pad2[2]; struct RawEnt *mEnts; } *t;
 
-    if ((arg0 >= (s16) FIELD(lbl_804A2278, s16 *, 0)) || (arg0 < 0)) {
+    t = (struct RawTab *)lbl_804A2278;
+    if ((arg0 >= t->mCount) || (arg0 < 0)) {
         return -4;
     }
-    temp_r7 = (u8 *) (FIELD(lbl_804A2278, s32 *, 4) + (arg0 * 0x1C));
-    if ((u16) FIELD(temp_r7, u16 *, 4) == 0) {
+    e = &t->mEnts[arg0];
+    if (e->m4 == 0) {
         return -4;
     }
-    if ((u32) FIELD(temp_r7, u32 *, 0x10) != 0U) {
+    if (e->m10 != 0U) {
         return -4;
     }
-    FIELD(temp_r7, s32 *, 8) = arg1;
-    FIELD(temp_r7, s32 *, 0x14) = arg2;
-    FIELD(temp_r7, u32 *, 0x10) = arg3;
+    e->m8 = arg1;
+    e->m14 = arg2;
+    e->m10 = arg3;
     return 0;
 }
 

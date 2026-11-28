@@ -157,7 +157,7 @@ extern TcpState lbl_804A2480;
 
 void fn_80074960(void* dst, const void* src, u32 size); /* copies bytes */
 void fn_800817EC(BufCursor* c, u32 n);                 /* advances a cursor */
-void fn_8008190C(BufCursor* dst, BufCursor* src, u32 n); /* copies between cursors */
+void fn_8008190C(); /* copies between cursors */
 
 
 /* An address (0x14 bytes: its family, 4 or 6, then the address). */

@@ -47,7 +47,7 @@ s32 fn_80074794();
 s32 fn_80074880();
 s32 fn_800748A0();
 s32 fn_800748C0();
-s16 fn_800748E0();
+s32 fn_800748E0();
 s32 fn_80074900();
 s32 fn_80074940();
 void * fn_80075B6C();
@@ -255,79 +255,80 @@ loop_4:
     return var_r29;
 }
 
-s16 fn_800A4C08(u8 *arg0) {
-    s16 *temp_r3;
-    s16 var_r0;
-    s16 var_r23_2;
-    s16 var_r26_2;
-    s32 temp_r23;
-    s32 var_r23;
-    s32 var_r26;
-    s32 var_r27;
-    u8 * temp_r24;
-    u8 * var_r24;
-    s8 *temp_r25;
-    u8 temp_r0;
+struct DialState {
+    u8 **mValues;
+    u8 pad4[0xC];
+    u8 **mCmd;
+    u8 pad14[0x1C];
+    u8 *mOut;
+    u8 *mRx;
+    u8 pad38[0xE];
+    s16 mMax;
+};
+#define DIAL ((struct DialState *)lbl_804A9118)
+#define DIAL_MACROS ((u8 **)lbl_800F57D8)
 
-    var_r27 = 0;
-    var_r26 = 0;
-    *FIELD(lbl_804A9118, s8 **, 0x30) = 0;
-loop_8:
-    if ((u8) *(u8 *)((u8 *)FIELD(FIELD(lbl_804A9118, u8 **, 0x10), s32 *, 0) + var_r26) != 0) {
-        var_r23 = 0;
-        var_r24 = lbl_800F57D8;
-loop_4:
-        if ((s8 *) *var_r24 != NULL) {
-            if (fn_80074880(*var_r24, FIELD(FIELD(lbl_804A9118, u8 **, 0x10), s32 *, 0) + var_r26, fn_800748E0()) != 0) {
-                var_r24 += 4;
-                var_r23 += 1;
-                goto loop_4;
+s16 fn_800A4C08(u8 *arg0) {
+    s16 len;
+    s32 o;
+    s32 n;
+    s32 i;
+    s16 tmo;
+    struct DialState *st;
+    s16 r;
+    u8 **rx;
+    u8 c;
+
+    st = DIAL;
+    o = 0;
+    n = 0;
+    *DIAL->mOut = 0;
+    while ((*DIAL->mCmd)[n] != 0) {
+        i = 0;
+        for (; DIAL_MACROS[i] != NULL; i++) {
+            if (fn_80074880(DIAL_MACROS[i], *DIAL->mCmd + n, fn_800748E0(DIAL_MACROS[i])) == 0) {
+                break;
             }
         }
-        temp_r23 = var_r23 * 4;
-        temp_r24 = &(lbl_800F57D8)[var_r23];
-        if ((s8 *) *temp_r24 == NULL) {
-            temp_r0 = *(s32 *)((u8 *)FIELD(FIELD(lbl_804A9118, u8 **, 0x10), s32 *, 0) + var_r26);
-            var_r26 += 1;
-            *(FIELD(lbl_804A9118, s8 **, 0x30) + var_r27) = temp_r0;
-            var_r27 += 1;
+        if (DIAL_MACROS[i] == NULL) {
+            c = (*DIAL->mCmd)[n];
+            n++;
+            DIAL->mOut[o] = c;
+            o++;
         } else {
-            fn_80074774(FIELD(lbl_804A9118, s8 **, 0x30) + var_r27, *(s32 *)((u8 *)FIELD(lbl_804A9118, s32 *, 0) + temp_r23));
-            var_r27 += fn_800748E0(*(s32 *)((u8 *)FIELD(lbl_804A9118, s32 *, 0) + temp_r23));
-            var_r26 += fn_800748E0(*temp_r24);
+            fn_80074774(DIAL->mOut + o, DIAL->mValues[i]);
+            o += fn_800748E0(DIAL->mValues[i]);
+            n += fn_800748E0(DIAL_MACROS[i]);
         }
-        goto loop_8;
     }
-    *(FIELD(lbl_804A9118, s8 **, 0x30) + var_r27) = 0;
-    temp_r3 = FIELD(FIELD(lbl_804A9118, u8 **, 0x10), s16 **, 4);
-    if (temp_r3 == NULL) {
-        var_r23_2 = FIELD(arg0, s16 *, 4);
+    DIAL->mOut[o] = 0;
+    if (DIAL->mCmd[1] == NULL) {
+        tmo = *(s16 *)(arg0 + 4);
     } else {
-        var_r23_2 = *temp_r3;
+        tmo = *(s16 *)DIAL->mCmd[1];
     }
-    temp_r25 = FIELD(lbl_804A9118, s8 **, 0x30);
-    var_r26_2 = fn_800748E0(FIELD(lbl_804A9118, s8 **, 0x30));
+    len = fn_800748E0(DIAL->mOut);
+    arg0 = DIAL->mOut;
     fn_80073DF8(&lbl_804D8CE8);
-    lbl_804D8CEC = var_r23_2 * 0x3E8;
-    if (var_r26_2 > (s16) FIELD(lbl_804A9118, s16 *, 0x46)) {
-        var_r26_2 = FIELD(lbl_804A9118, s16 *, 0x46);
+    lbl_804D8CEC = tmo * 1000;
+    if (len > st->mMax) {
+        len = st->mMax;
     }
-    if (fn_800A5788(FIELD(lbl_804A9118, s32 *, 0x34), var_r26_2) != 0) {
-        var_r0 = -1;
+    rx = &st->mRx;
+    if (fn_800A5788((s32)*rx, len) != 0) {
+        r = -1;
     } else {
-loop_18:
-        if (fn_80074794(FIELD(lbl_804A9118, s32 *, 0x34), temp_r25, var_r26_2) == 0) {
-            var_r0 = 0;
-        } else {
-            fn_80074900(FIELD(lbl_804A9118, s32 *, 0x34), FIELD(lbl_804A9118, s32 *, 0x34) + 1, var_r26_2 - 1);
-            if (fn_800A5788(FIELD(lbl_804A9118, s32 *, 0x34) + (var_r26_2 - 1), 1) != 0) {
-                var_r0 = -1;
-            } else {
-                goto loop_18;
+        while (fn_80074794(*rx, arg0, len) != 0) {
+            fn_80074900(*rx, *rx + 1, len - 1);
+            if (fn_800A5788((s32)(*rx + (len - 1)), 1) != 0) {
+                r = -1;
+                goto done;
             }
         }
+        r = 0;
     }
-    if (var_r0 != 0) {
+done:
+    if (r != 0) {
         return 4;
     }
     return 0;
@@ -500,133 +501,83 @@ loop_5:
     }
 }
 
-s16 fn_800A5298(u8 *arg0, u8 *arg1, u8 **arg2) {
-    s16 var_r6;
-    s16 var_r6_2;
-    s32 var_r7_2;
-    s32 var_r8;
-    u8 *temp_r3;
-    u8 *var_r3;
-    u8 *var_r3_2;
-    u8 *var_r4;
-    u8 *var_r4_2;
-    u8 *var_r7;
-    u8 temp_r0;
-    u8 temp_r0_2;
-    u8 temp_r0_3;
-    u8 temp_r0_4;
-    u8 temp_r6;
-
-    var_r4 = arg1;
-    var_r7 = arg0;
-    var_r6 = 0;
-loop_2:
-    temp_r0 = *var_r7;
-    var_r7 += 1;
-    if (temp_r0 == 0x20) {
-        var_r6 += 1;
-        goto loop_2;
+static inline s16 CfgSkipSpaces(u8 *p) {
+    s16 n = 0;
+    while (*p++ == ' ') {
+        n++;
     }
-    var_r3 = arg0 + var_r6;
-    temp_r0_2 = *var_r3;
-    if (temp_r0_2 == 0) {
+    return n;
+}
+
+s16 fn_800A5298(u8 *arg0, u8 *arg1, u8 **arg2) {
+    u8 c;
+    s32 esc;
+    s32 hex;
+    s32 v;
+
+    arg0 += CfgSkipSpaces(arg0);
+    c = *arg0;
+    if (c == 0) {
         return 0;
     }
-    if (temp_r0_2 == 0x22) {
-        var_r7_2 = 0;
-        var_r8 = 0;
-        var_r3 += 1;
-loop_34:
-        temp_r6 = *var_r3;
-        var_r3 += 1;
-        if (temp_r6 != 0) {
-            if (temp_r6 == 0xA) {
-
-            } else {
-                if (var_r8 != 0) {
-                    if ((temp_r6 >= 0x30U) && (temp_r6 <= 0x39U)) {
-                        var_r8 -= 1;
-                        if (var_r8 == 0) {
-                            *var_r4 = temp_r6;
-                            var_r4 += 1;
-                        }
-                    } else if ((temp_r6 >= 0x61U) && (temp_r6 <= 0x66U)) {
-                        var_r8 -= 1;
-                        if (var_r8 == 0) {
-                            *var_r4 = temp_r6;
-                            var_r4 += 1;
-                        }
-                    } else {
-                        var_r8 = 0;
+    if (c == '"') {
+        esc = 0;
+        hex = 0;
+        v = 0;
+        arg0++;
+        while ((c = *arg0++) != 0 && c != '\n') {
+            if (hex != 0) {
+                if (c >= '0' && c <= '9') {
+                    v = c + (v << 4) - 0x30;
+                    if (--hex == 0) {
+                        *arg1++ = c;
                     }
-                    goto loop_34;
-                }
-                if (var_r7_2 != 0) {
-                    switch (temp_r6) {              /* irregular */
-                    case 0x72:
-                        *var_r4 = 0xD;
-                        var_r4 += 1;
-                        break;
-                    case 0x6E:
-                        *var_r4 = 0xA;
-                        var_r4 += 1;
-                        break;
-                    case 0x5C:
-                        *var_r4 = 0x5C;
-                        var_r4 += 1;
-                        break;
-                    case 0x22:
-                        *var_r4 = 0x22;
-                        var_r4 += 1;
-                        break;
-                    case 0x78:
-                        var_r8 = 2;
-                        break;
+                } else if (c >= 'a' && c <= 'f') {
+                    v = c + (v << 4) - 0x26;
+                    if (--hex == 0) {
+                        *arg1++ = c;
                     }
-                    var_r7_2 = 0;
-                    goto loop_34;
-                }
-                if (temp_r6 == 0x5C) {
-                    var_r7_2 = 1;
-                    goto loop_34;
-                }
-                if (temp_r6 == 0x22) {
-                    var_r3 += 1;
                 } else {
-                    *var_r4 = temp_r6;
-                    var_r4 += 1;
-                    goto loop_34;
+                    hex = 0;
                 }
+            } else if (esc != 0) {
+                if (c == 'r') {
+                    *arg1++ = '\r';
+                } else if (c == 'n') {
+                    *arg1++ = '\n';
+                } else if (c == '\\') {
+                    *arg1++ = '\\';
+                } else if (c == '"') {
+                    *arg1++ = '"';
+                } else if (c == 'x') {
+                    hex = 2;
+                    v = 0;
+                }
+                esc = 0;
+            } else if (c == '\\') {
+                esc = 1;
+            } else if (c == '"') {
+                arg0++;
+                break;
+            } else {
+                *arg1++ = c;
             }
         }
     } else {
-loop_42:
-        temp_r0_3 = *var_r3;
-        var_r3 += 1;
-        if ((temp_r0_3 != 0) && (temp_r0_3 != 0xA)) {
-            if ((temp_r0_3 != 0x20) && (temp_r0_3 != 0x2C) && (temp_r0_3 != 0x22)) {
-                *var_r4 = temp_r0_3;
-                var_r4 += 1;
-                goto loop_42;
+        while ((c = *arg0++) != 0 && c != '\n') {
+            if (c == ' ' || c == ',' || c == '"') {
+                break;
             }
+            *arg1++ = c;
         }
     }
-    var_r6_2 = 0;
-    *var_r4 = 0;
-    temp_r3 = var_r3 - 1;
-    var_r4_2 = temp_r3;
-loop_46:
-    temp_r0_4 = *var_r4_2;
-    var_r4_2 += 1;
-    if (temp_r0_4 == 0x20) {
-        var_r6_2 += 1;
-        goto loop_46;
+    *arg1 = 0;
+    arg0--;
+    arg0 += CfgSkipSpaces(arg0);
+    if (*arg0 == ',') {
+        arg0++;
     }
-    var_r3_2 = temp_r3 + var_r6_2;
-    if ((u8) *var_r3_2 == 0x2C) {
-        var_r3_2 += 1;
-    }
-    *arg2 = var_r3_2;
+    *arg2 = arg0;
     return 1;
 }
 
@@ -757,7 +708,7 @@ block_6:
         lbl_804D8CEC = 0U;
         return -1;
     }
-    if (((u32) (lbl_804D8CEC + 0x10000) != -1U) && ((u32) (sp14 - lbl_804D8CE8) > (u32) lbl_804D8CEC)) {
+    if (((u32) (lbl_804D8CEC) != 0xFFFFFFFF) && ((u32) (sp14 - lbl_804D8CE8) > (u32) lbl_804D8CEC)) {
         lbl_804D8CEC = 0U;
         return -1;
     }

@@ -561,74 +561,79 @@ block_12:
 }
 
 u16 **fn_8007FE90(u8 *arg0, s32 arg1, u8 *arg2) {
-    u16 sp26;
-    u16 sp24;
-    u16 sp22;
-    s8 sp21;
-    s8 sp20;
-    s32 sp1C;
-    s32 sp18;
-    u16 sp16;
-    u16 sp14;
-    s8 var_r4;
-    u16 **temp_r3;
-    u16 *temp_r28;
-    u16 temp_r26;
-    u8 temp_r0;
-    u8 var_r31;
+    struct {
+        u16 mSport;
+        u16 mDport;
+        u32 mSeq;
+        u32 mAck;
+        u8 mOff;
+        u8 mFlags;
+        u16 mWin;
+        u16 mSum;
+        u16 mUrg;
+        u8 mOpt[0x28];
+    } h;
+    u32 olen;
+    u16 **pkt;
+    u8 *hp;
+    u8 *data;
+    u8 t;
+    u8 f;
+    u16 len;
 
-    var_r31 = 0;
-    temp_r0 = FIELD(arg0, u8 *, 0x1B);
-    if ((temp_r0 != 0) && (temp_r0 <= 0x28U)) {
-        var_r31 = temp_r0;
-    } else if ((u16) FIELD(arg0, u16 *, 0x12) != 0) {
-        var_r31 = 4;
+    olen = 0;
+    t = arg0[0x1B];
+    if (t != 0 && t <= 0x28) {
+        olen = t;
+    } else if (*(u16 *)(arg0 + 0x12) != 0) {
+        olen = 4;
     }
-    temp_r3 = (void *)fn_8007C640(arg1, var_r31 + 0x14);
-    if (temp_r3 == NULL) {
+    pkt = (u16 **)fn_8007C640(arg1, olen + 0x14);
+    if (pkt == NULL) {
         return NULL;
     }
-    temp_r28 = *temp_r3;
-    sp14 = FIELD(arg0, u16 *, 0);
-    var_r4 = 0;
-    sp16 = FIELD(arg0, u16 *, 2);
-    sp18 = FIELD(arg0, s32 *, 4);
-    sp1C = FIELD(arg0, s32 *, 8);
-    sp20 = ((var_r31 + 0x14) * 4) & 0xFC;
-    if ((u8) FIELD(arg0, u8 *, 0x15) != 0) {
-        var_r4 = 0x20;
+    data = (u8 *)*pkt;
+    hp = (u8 *)&h;
+    h.mSport = *(u16 *)arg0;
+    f = 0;
+    h.mDport = *(u16 *)(arg0 + 2);
+    h.mSeq = *(u32 *)(arg0 + 4);
+    h.mAck = *(u32 *)(arg0 + 8);
+    h.mOff = (olen + 0x14) << 2;
+    if (arg0[0x15] != 0) {
+        f |= 0x20;
     }
-    if ((u8) FIELD(arg0, u8 *, 0x16) != 0) {
-        var_r4 |= 0x10;
+    if (arg0[0x16] != 0) {
+        f |= 0x10;
     }
-    if ((u8) FIELD(arg0, u8 *, 0x17) != 0) {
-        var_r4 |= 8;
+    if (arg0[0x17] != 0) {
+        f |= 8;
     }
-    if ((u8) FIELD(arg0, u8 *, 0x18) != 0) {
-        var_r4 |= 4;
+    if (arg0[0x18] != 0) {
+        f |= 4;
     }
-    if ((u8) FIELD(arg0, u8 *, 0x19) != 0) {
-        var_r4 |= 2;
+    if (arg0[0x19] != 0) {
+        f |= 2;
     }
-    if ((u8) FIELD(arg0, u8 *, 0x1A) != 0) {
-        var_r4 |= 1;
+    if (arg0[0x1A] != 0) {
+        f |= 1;
     }
-    sp21 = var_r4;
-    sp22 = FIELD(arg0, u16 *, 0xC);
+    h.mFlags = f;
+    h.mWin = *(u16 *)(arg0 + 0xC);
     if (arg2 == NULL) {
-        sp24 = FIELD(arg0, u16 *, 0xE);
+        h.mSum = *(u16 *)(arg0 + 0xE);
     } else {
-        sp24 = 0;
+        h.mSum = 0;
     }
-    sp26 = FIELD(arg0, u16 *, 0x10);
-    if ((u16) var_r31 > 0U) {
-        fn_80074960(&sp14 + 0x14, arg0 + 0x1C, FIELD(arg0, u8 *, 0x1B));
+    h.mUrg = *(u16 *)(arg0 + 0x10);
+    if ((u16)olen > 0) {
+        fn_80074960(hp + 0x14, arg0 + 0x1C, arg0[0x1B]);
     }
-    temp_r26 = var_r31 + 0x14;
-    fn_80074960(temp_r28, &sp14, (u8) temp_r26);
+    len = olen + 0x14;
+    fn_80074960(data, hp, len);
     if (arg2 != NULL) {
-        sp24 = fn_80079494(arg2, temp_r3, FIELD(arg2, u16 *, 0xA));
+        h.mSum = fn_80079494(arg2, pkt, *(u16 *)(arg2 + 0xA));
     }
-    fn_80074960(temp_r28, &sp14, (u8) temp_r26);
-    return temp_r3;
+    fn_80074960(data, hp, len);
+    return pkt;
 }

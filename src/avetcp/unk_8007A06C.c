@@ -696,7 +696,7 @@ s32 fn_8007B250(u8 *arg0, u8 *arg1) {
             FIELD(temp_r3, u16 *, 6) = temp_r4;
         }
         FIELD(temp_r3, s32 *, 8) = (s32) FIELD(arg1, s32 *, 0);
-        if ((u32) (FIELD(temp_r3, s32 *, 8) + 0x10000) != -1U) {
+        if ((u32) (FIELD(temp_r3, s32 *, 8)) != 0xFFFFFFFF) {
             FIELD(temp_r3, s16 *, 4) |= 4;
             FIELD(temp_r3, s16 *, 0) |= 4;
         } else {

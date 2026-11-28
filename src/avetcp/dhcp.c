@@ -95,7 +95,7 @@ s32 fn_800A057C(void);
 s32 fn_800A015C(void);
 s32 fn_8009FEE0(void);
 s32 fn_800A13E0(s32 up);
-s32 fn_800A15C0(s16 id, s16 len, const void* data);
+s32 fn_800A15C0();
 u8 fn_800A0B08(u8* opts, u8 code, u8** out);
 void fn_800A09A0(u8* opts);
 s32 fn_800A1318(void);
@@ -1138,7 +1138,11 @@ s32 fn_800A14F8(s16 id, void* out) {
 
 /* Stores option id's value (len bytes; a string is cut to its size), or
  * clears it. */
-s32 fn_800A15C0(s16 id, s16 len, const void* data) {
+s32 fn_800A15C0(id, len, data)
+s16 id;
+s16 len;
+const void* data;
+{
     DhcpOption* o;
     DhcpOption* e;
     u8* end;

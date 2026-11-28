@@ -746,42 +746,30 @@ void fn_80074774(void) {
 }
 
 s32 fn_80074794(u8 *arg0, u8 *arg1, u32 arg2) {
-    s16 var_r31;
-    u8 *var_r26;
-    u8 *var_r27;
-    u8 temp_r0;
-    u8 temp_r3;
-    u8 var_r29;
-    u8 var_r30;
+    s16 i;
+    s32 c1;
+    s32 c2;
 
-    var_r26 = arg0;
-    var_r27 = arg1;
-    var_r31 = 0;
-loop_8:
-    if (((u32) var_r31 >= arg2) || (temp_r0 = *var_r26, ((temp_r0 == 0) != 0)) || (temp_r3 = *var_r27, ((temp_r3 == 0) != 0))) {
-        if (((u8) *var_r26 == 0) && ((u8) *var_r27 == 0)) {
-            return 0;
+    for (i = 0; (u32)i < arg2 && *arg0 != 0 && *arg1 != 0; i++, arg0++, arg1++) {
+        c1 = *arg0;
+        c2 = *arg1;
+        if (islower(c1)) {
+            c1 = toupper(c1);
         }
-        if ((u32) var_r31 == arg2) {
-            return 0;
+        if (islower(c2)) {
+            c2 = toupper(c2);
         }
-        return 1;
+        if (c1 != c2) {
+            return c1 - c2;
+        }
     }
-    var_r30 = temp_r0;
-    var_r29 = temp_r3;
-    if (islower(var_r30) != 0) {
-        var_r30 = toupper(var_r30);
+    if (*arg0 == 0 && *arg1 == 0) {
+        return 0;
     }
-    if (islower(var_r29) != 0) {
-        var_r29 = toupper(var_r29);
+    if ((u32)i == arg2) {
+        return 0;
     }
-    if ((s32) var_r30 != (s32) var_r29) {
-        return var_r30 - var_r29;
-    }
-    var_r31 += 1;
-    var_r26 += 1;
-    var_r27 += 1;
-    goto loop_8;
+    return 1;
 }
 
 void fn_80074880(void) {

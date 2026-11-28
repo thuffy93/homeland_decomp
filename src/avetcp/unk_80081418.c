@@ -233,7 +233,11 @@ void fn_800818FC(BufCursor* c, u32 addr) {
     e = (PktBuf*)(gPktTable.mBufs + idx * 0x3C);                            \
     out = e->mSegs[(s16)(u8)((h) >> 16)].mOffset + ((u16)(h) + e->mBase)
 
-void fn_8008190C(BufCursor* dst, BufCursor* src, u32 n) {
+void fn_8008190C(dst, src, n)
+BufCursor* dst;
+BufCursor* src;
+u32 n;
+{
     PktBuf* e;
     u32 h;
     u32 a;
