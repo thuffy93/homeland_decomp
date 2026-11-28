@@ -2498,7 +2498,7 @@ config.libs += [
             Object(NonMatching, "server/SModeGame.cpp"),
             Object(Matching, "server/SModeStateInit.cpp"),
             Object(NonMatching, "server/SModeStateConnectTest.cpp"),
-            Object(NonMatching, "server/SModeStateServerWorldCreate.cpp"),
+            Object(Matching, "server/SModeStateServerWorldCreate.cpp"),
             Object(Matching, "server/SModeStateWorldContinue.cpp"),
             Object(Matching, "server/SModeStateWorldDestroy.cpp"),
             Object(NonMatching, "server/SModeStateWorldClear.cpp"),
