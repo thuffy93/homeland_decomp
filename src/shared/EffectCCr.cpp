@@ -53,12 +53,12 @@ u8 EffectCCr::Update() {
         if (Expired()) {
             return 1;
         }
-        if (!mPlain && !mModel && mId != -1) {
+        if (!mPlain && !mModel && (u32)mId != 0xFFFFFFFF) {
             Vec3 pos;
             if (!GetPosition(&pos)) {
                 return 1;
             }
-            if (!mFollow && V20(&pos)) {
+            if (!*(s8*)&mFollow && V20(&pos)) { // tested as signed
                 return 1;
             }
             if (!Draw(&pos)) {
@@ -114,20 +114,26 @@ u8 EffectCCr::Draw(void* scene) {
         }
         fn_80037130(mPlain);
     }
-    for (EffectModelRef it = EffectModelRef(this); !it.Done(); it.Next()) {
+    EffectModelRef it = EffectModelRef(this);
+    f32 pz, py, px;
+    px = pos->x;
+    py = pos->y;
+    pz = pos->z;
+    for (; !it.Done(); it.Next()) {
         EffectModel* model = it.Get();
         EffectModelInstance* inst = model->Instance();
-        inst->mPos.x = pos->x;
-        inst->mPos.y = pos->y;
-        inst->mPos.z = pos->z;
+        inst->mPos.x = px;
+        inst->mPos.y = py;
+        inst->mPos.z = pz;
         inst->mRot = rot;
         inst->mRot.x = WrapAngle(inst->mRot.x);
         inst->mRot.y = WrapAngle(inst->mRot.y);
         inst->mRot.z = WrapAngle(inst->mRot.z);
         inst->mScale = scale;
         fn_8003A418(model, mLayer);
-        model->mFlag15 = mAdditive != 0;
-        fn_8003A8D0(model, &mColor, mAdditive);
+        s8 add = mAdditive;
+        model->mFlag15 = add != 0;
+        fn_8003A8D0(model, &mColor, add);
     }
     return 1;
 }
@@ -137,13 +143,13 @@ u8 EffectCCr::GetPosition(Vec3* out) {
     if (c && c->mModel) {
         return c->mModel->GetJoint(out, mOwnerJoint);
     }
-    out->z = out->y = out->x = 0.0f;
+    out->x = out->y = out->z = 0.0f;
     return 0;
 }
 
 u8 EffectCCr::GetRotation(EffectScale* out) {
     u8 ok = 0;
-    out->z = out->y = out->x = 0.0f;
+    out->x = out->y = out->z = 0.0f;
     CCreature* c = Owner();
     if (c) {
         ok = 1;
@@ -159,7 +165,7 @@ u8 EffectCCr::GetRotation(EffectScale* out) {
 
 u8 EffectCCr::GetScale(EffectScale* out) {
     u8 ok = 0;
-    out->z = out->y = out->x = 1.0f;
+    out->x = out->y = out->z = 1.0f;
     CCreature* c = Owner();
     if (c) {
         AppearanceCCreature* a = c->mModel;
@@ -199,9 +205,10 @@ u8 EffectCCr::Expired() {
     if (end >= 0) {
         if (end == 0) {
             if (mModel) {
-                u8 done;
+                TFHSubstNodeAnimation* anim;
+                bool done;
                 if (!mPersist) {
-                    TFHSubstNodeAnimation* anim = mModel->mAnim;
+                    anim = mModel->mAnim;
                     done = 0;
                     if (!anim->mLoop && anim->mTime >= *(f32*)((u8*)anim->mNode + 0x14)) {
                         done = 1;
@@ -259,8 +266,6 @@ u8 EffectCCr::IsDone() {
 }
 
 u8 EffectCCr::V20(const Vec3* pos) {
-    Vec2 at;
-    at.x = pos->x;
-    at.y = pos->z;
+    Vec2 at(pos->x, pos->z);
     return gCamera.mFollow.ShakeAt(&at, 37.5f);
 }
