@@ -836,11 +836,11 @@ s16 fn_800868BC(u8* dst, const u8* name, s16 len);
 /* Builds a query message for name: the header, the name as labels, then
  * the type (AAAA here) and class IN. */
 s16 fn_80086740(DnsQuery* q, const u8* name, s16 len) {
-    u8* m;
+    u16 tail[2];
     u8* qd;
     s16 n;
     s16 total;
-    u16 tail[2];
+    u8* m;
 
     m = q->mBuf->mData;
     *(u16*)m = q->mId;
@@ -866,11 +866,11 @@ s16 fn_80086740(DnsQuery* q, const u8* name, s16 len) {
 
 /* The same for type A. */
 s16 fn_80086800(DnsQuery* q, const u8* name, s16 len) {
-    u8* m;
+    u16 tail[2];
     u8* qd;
     s16 n;
     s16 total;
-    u16 tail[2];
+    u8* m;
 
     m = q->mBuf->mData;
     *(u16*)m = q->mId;
@@ -1540,12 +1540,12 @@ void fn_800876D4(DnsQuery* q, s32 irq) {
 /* Copies a forward lookup's answer to the caller: the canonical name (or
  * its length) and the addresses of the family asked for. */
 void fn_80087904(DnsResult* r) {
-    DnsName* e;
-    DnsRecord* rec;
+    s16 i;
+    s16 n;
     u8* out;
     s8* p;
-    s16 n;
-    s16 i;
+    DnsName* e;
+    DnsRecord* rec;
     s16 len;
     s8 c;
 

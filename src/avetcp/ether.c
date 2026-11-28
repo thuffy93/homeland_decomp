@@ -868,13 +868,13 @@ s16 fn_800A35EC(u8** p, PppoeSession* s);
 
 /* The PADI tags: the service name, the AC name, the cookie. */
 s16 fn_800A33F4(PppoeSession* s) {
-    u8* p;
-    u16 t0;
+    u16 end1;
+    u16 end0;
     u16 n0;
     u16 t1;
     u16 n1;
-    u16 end0;
-    u16 end1;
+    u16 t0;
+    u8* p;
     s16 len;
     s16 total;
     s16 ac;

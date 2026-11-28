@@ -657,24 +657,29 @@ void fn_800745A8(void) {
     OSResumeThread();
 }
 
+/* A thread slot of the stack (0x330 bytes). */
+typedef struct AveThreadSlot {
+    s32 mUsed;
+    u32 mThread;
+    u8 unk8[0x320 - 8];
+    s32 (*mFunc)(void *);
+    u8 unk324[0x330 - 0x324];
+} AveThreadSlot;
+
 void fn_800745C8(u32 arg0) {
     u16 n;
-    u8 *base;
-    u8 *var_r4;
+    AveThreadSlot *base;
     s32 i;
 
     n = lbl_804D8B40;
-    i = 0;
-    base = lbl_804D8B44;
-    var_r4 = base;
-    for (; i < n; i++) {
-        if (arg0 == *(u32 *) (var_r4 + 4)) {
+    base = (AveThreadSlot *)lbl_804D8B44;
+    for (i = 0; i < n; i++) {
+        if (arg0 == base[i].mThread) {
             break;
         }
-        var_r4 += 0x330;
     }
     if (i < n) {
-        *(s32 *) (base + i * 0x330) = 0;
+        base[i].mUsed = 0;
     }
 }
 
@@ -718,27 +723,21 @@ loop_1:
 s32 fn_800746F8(void) {
     u32 self;
     u16 n;
-    u8 *base;
-    u8 *var_r4;
+    AveThreadSlot *base;
     s32 i;
-    u8 *t;
 
     self = OSGetCurrentThread();
     n = lbl_804D8B40;
-    i = 0;
-    base = lbl_804D8B44;
-    var_r4 = base;
-    for (; i < n; i++) {
-        if (self == *(u32 *) (var_r4 + 4)) {
+    base = (AveThreadSlot *)lbl_804D8B44;
+    for (i = 0; i < n; i++) {
+        if (self == base[i].mThread) {
             break;
         }
-        var_r4 += 0x330;
     }
     if (i >= n) {
         return 0;
     }
-    t = base + i * 0x330;
-    (*(s32 (**)(void *)) (t + 0x320))(t);
+    base[i].mFunc(&base[i]);
     return 0;
 }
 

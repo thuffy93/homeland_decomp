@@ -267,9 +267,9 @@ u16 fn_8009CC5C(void);
 
 /* Binds block n to a local address and port (0: a free one). */
 s32 fn_8009CA28(s16 n, AveAddr* addr, u16 port) {
-    Ucb* u;
-    Ucb* p;
     s16 i;
+    Ucb* p;
+    Ucb* u;
 
     if (n < 0 || n >= gUdp.mCount) {
         return -4;

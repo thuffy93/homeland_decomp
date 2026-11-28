@@ -521,8 +521,8 @@ s32 fn_8009FEE0(void) {
 s32 fn_800A015C(void) {
     s32 now;
     UserPiece piece;
-    AveAddr to;
     AveAddr from;
+    AveAddr to;
     s32 r;
     s16 n;
     s32 server;
@@ -634,13 +634,13 @@ s32 fn_800A015C(void) {
  * socket and sends DHCPDISCOVER until an offer comes. */
 s32 fn_800A057C(void) {
     s32 now;
+    s32 r;
     DhcpIfAddr cfg;
-    DhcpIfAddr cfg2;
     AveAddr any;
     UserPiece piece;
     AveAddr to;
     AveAddr from;
-    s32 r;
+    DhcpIfAddr cfg2;
     s16 n;
     u8 wait;
 

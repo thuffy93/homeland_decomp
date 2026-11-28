@@ -55,9 +55,9 @@ s32 fn_80091890(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u8 *arg4, s32 arg5);
 s16 fn_80091D60(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s16 fn_80091E54(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s16 fn_80091F24(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg2, s16 arg3);
-s16 fn_80092190(s32 arg0, s32 len, u8 *src, s16 ifn);
-s16 fn_80092390(u8 *arg0, s32 arg1, s16 arg2);
+s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+s16 fn_80092190(s32 arg0, s32 len, u8 *src, s32 ifn);
+s16 fn_80092390(); /* K&R */
 s16 fn_8009269C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s16 fn_80092764(u8 *p, s32 len, u8 *addr, s32 arg3);
 s16 fn_800928A0(u8 *arg0, u8 *arg1, u8 arg2, u8 *arg3, s16 arg4);
@@ -65,7 +65,7 @@ s16 fn_80092C18(u8 *arg0);
 s16 fn_80092D5C(u8 *arg0);
 s16 fn_80092EA4(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4);
 s32 fn_80093054(u8 *arg0, u8 *arg1, s32 arg2);
-u8 *fn_800931D8(u32 arg0, u32 arg1, s16 arg2, s16 arg3);
+u8 *fn_800931D8(); /* K&R: callers pass the interface unconverted */
 u8 *fn_800933D8(s32 arg0, s32 arg1, s16 arg2);
 u8 *fn_8009356C(s32 arg0);
 s32 fn_80093630(s32 arg0, u8 *arg1, s16 arg2);
@@ -868,7 +868,10 @@ s16 fn_80091E54(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (fn_8008FEBC(arg2) != 0) {
             return -0x10E;
         }
-        fn_800931D8(arg2, (u32)(opt + 2), (s16)(len - 2), arg3);
+        {
+            extern u8 *fn_800931D8(u32, u32, s16, s16);
+            fn_800931D8(arg2, (u32)(opt + 2), (s16)(len - 2), arg3);
+        }
         fn_800817EC((BufCursor *)(arg0 + 4), len);
     }
     return 0;
@@ -926,7 +929,7 @@ s16 fn_80091F24(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return (s32) temp_r28;
 }
 
-s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg2, s16 arg3) {
+s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 sp28[2];
     u32 sp18[4];
     s16 temp_r31;
@@ -958,7 +961,7 @@ s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg2, s16 arg3) {
 /* Runs a router advertisement's options: the source link-layer address,
  * the prefixes and the MTU; without a link-layer address, the router's
  * neighbour entry is marked as one too. */
-s16 fn_80092190(s32 arg0, s32 len, u8 *src, s16 ifn) {
+s16 fn_80092190(s32 arg0, s32 len, u8 *src, s32 ifn) {
     BufCursor c;
     u8 pre[0x20];
     struct {
@@ -1041,7 +1044,11 @@ s16 fn_80092190(s32 arg0, s32 len, u8 *src, s16 ifn) {
     return 0;
 }
 
-s16 fn_80092390(u8 *arg0, s32 arg1, s16 arg2) {
+s16 fn_80092390(arg0, arg1, arg2)
+    u8 *arg0;
+    s32 arg1;
+    s16 arg2;
+{
     s32 sp2C;
     u8 *sp28;
     s32 sp24;
@@ -1386,10 +1393,10 @@ typedef struct Nd6Neigh {
 } Nd6Neigh;
 
 s16 fn_80092C18(u8 *arg0) {
-    u8 *q;
+    s16 ret;
     Nd6Neigh *e;
     u8 *r;
-    s16 ret;
+    u8 *q;
     s32 pad[3];
     u8 dst[0x10];
     u8 src[0x10];
@@ -1433,10 +1440,10 @@ s16 fn_80092C18(u8 *arg0) {
 }
 
 s16 fn_80092D5C(u8 *arg0) {
-    u8 *q;
+    s16 ret;
     Nd6Neigh *e;
     u8 *r;
-    s16 ret;
+    u8 *q;
     s32 pad[3];
     u8 dst[0x10];
     u8 src[0x10];
@@ -1605,7 +1612,12 @@ static inline void Nd6FlushQueued(u8 *e) {
     fn_80081BF8(q);
 }
 
-u8 *fn_800931D8(u32 arg0, u32 arg1, s16 arg2, s16 arg3) {
+u8 *fn_800931D8(arg0, arg1, arg2, arg3)
+    u32 arg0;
+    u32 arg1;
+    s16 arg2;
+    s16 arg3;
+{
     u8 *e;
     s32 len;
 

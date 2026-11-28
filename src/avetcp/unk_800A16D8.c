@@ -141,12 +141,12 @@ void fn_800A1790(void* data) {
 }
 
 void* fn_800A19BC(u32 size) {
-    Block* found = 0;
-    Block* b;
-    Block* left;
-    Block* right;
     int level;
     s32 l;
+    Block* left;
+    Block* right;
+    Block* found = 0;
+    Block* b;
     s32 i;
 
     if (size > 0x600) {

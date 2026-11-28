@@ -39,7 +39,6 @@ s32 route4_add(s32 a, s32 b, s32 c) {
 s32 fn_80089F7C(IoList* list, s32 a);
 
 s32 fn_8009D258(s8 count, UserPiece* pieces) {
-    IoVec* v;
     s16 i;
     IoList* list;
     s32 r;
@@ -52,11 +51,10 @@ s32 fn_8009D258(s8 count, UserPiece* pieces) {
     }
     list->mCount = count;
     list->unk8 = 0;
-    i = count - 1;
-    for (v = &list->mVecs[i]; i >= 0; i--, v--, pieces++) {
+    for (i = count - 1; i >= 0; i--, pieces++) {
         list->unk8 += pieces->mLen;
-        v->mLen = pieces->mLen;
-        fn_800818EC(&v->mCur, pieces->mAddr);
+        list->mVecs[i].mLen = pieces->mLen;
+        fn_800818EC(&list->mVecs[i].mCur, pieces->mAddr);
     }
     r = fn_80089F7C(list, 1);
     fn_80081BF8(list);
@@ -349,10 +347,10 @@ s32 fn_8009DAB0(IoList* list, AveAddr* from, AveAddr* to, s16 port, RecvCallback
 /* Asks the callback for a buffer (query 0), copies the data in and hands
  * it over (query 1). */
 void fn_8009DB58(RecvCallback cb, RecvInfo* info, IoList* list) {
-    BufCursor c;
-    IoVec* v;
-    s16 len;
     s16 n;
+    IoVec* v;
+    BufCursor c;
+    s16 len;
 
     len = info->mLen;
     if (cb(0, info) != 0) {

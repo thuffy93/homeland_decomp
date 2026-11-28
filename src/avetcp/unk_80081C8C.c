@@ -798,16 +798,16 @@ block_23:
 }
 
 void fn_80082F70(u8 *arg0, u8 *arg1) {
-    s32 sp10;
+    u8 **var_r31;
     u8 * var_r27;
-    s16 temp_r0;
+    u8 **var_r6;
     s16 var_r26;
     s16 var_r30;
     s16 var_r7;
     s32 var_r25;
-    u8 **var_r31;
+    s32 sp10;
     u8 **var_r5;
-    u8 **var_r6;
+    s16 temp_r0;
     u8 *temp_r3;
     u8 *temp_r4;
 
@@ -1072,9 +1072,9 @@ loop_6:
 
 u8 *fn_8008364C(s16 arg0) {
     s16 temp_r4;
-    s16 var_r7;
-    u8 *var_r3;
     u8 *var_r6;
+    u8 *var_r3;
+    s16 var_r7;
 
     var_r7 = FIELD(lbl_804A21F8, s16 *, 0);
     var_r6 = FIELD(lbl_804A21F8, u8 **, 0x10);

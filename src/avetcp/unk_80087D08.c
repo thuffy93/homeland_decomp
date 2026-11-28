@@ -10,7 +10,7 @@
 s32 fn_800818FC();
 s32 fn_80081BF8();
 void * fn_80081C44();
-s32 fn_80089A10();
+s16 fn_80089A10();
 u16 fn_80089EC8();
 u16 fn_80089F7C();
 s32 fn_8008A42C();
@@ -43,7 +43,7 @@ s16 fn_8009269C();
 s32 fn_8009C47C();
 
 s16 fn_80087D08(u8 *arg0, s32 arg1, s32 arg2);
-s32 fn_8008801C(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3);
+s16 fn_8008801C(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3);
 s16 fn_800881AC(u8 arg0, s8 arg1, s32 arg2, s32 arg3, u8 *arg4);
 s16 fn_800882E4(u8 *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4);
 s16 fn_800886D4(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3);
@@ -59,21 +59,23 @@ s32 fn_80088DC0(u8 *arg0, u8 *arg1);
 s32 fn_80088E50(u8 *arg0, u8 *arg1);
 
 s16 fn_80087D08(u8 *arg0, s32 arg1, s32 arg2) {
+    s16 temp_r3;
     s32 sp4C;
+    u32 var_r26;
     s32 sp48;
     u8 sp44[0x4];
+    s32 sfill1;
     u8 sp2C[0x12];
-    u8 sp24;
-    s32 sp20;
-    u8 * temp_r4;
-    s32 var_r0;
     u8 * var_r28;
-    s16 temp_r3;
+    u8 sp24;
+    s32 var_r0;
+    s32 sp20;
+    s16 sfill0;
     s32 var_r3;
     u8 *temp_r3_2;
     u8 *var_r27;
     u8 * temp_r26;
-    u32 var_r26;
+    u8 * temp_r4;
 
     temp_r26 = arg0 + 0x18;
     fn_800818FC(&sp4C, sp44);
@@ -87,20 +89,18 @@ s16 fn_80087D08(u8 *arg0, s32 arg1, s32 arg2) {
         if (temp_r3_2 == NULL) {
             return -0x101;
         }
-        var_r27 = temp_r3_2;
-        var_r26 = 0U;
-        FIELD(temp_r3_2, u32 *, 4) = (u32) (FIELD(arg0, s32 *, 4) - 1);
-        FIELD(temp_r3_2, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) - FIELD(arg0, s16 *, 0xC));
-        var_r28 = arg0 + (FIELD(arg0, s32 *, 4) * 0xC);
-loop_8:
-        if (var_r26 < (u32) FIELD(temp_r3_2, u32 *, 4)) {
-            temp_r4 = var_r28 + 4;
-            FIELD(var_r27, s16 *, 0xC) = (s16) *var_r28;
-            var_r28 -= 0xC;
-            fn_80074960(var_r27 + 0x10, temp_r4, 8);
-            var_r27 += 0xC;
-            var_r26 += 1;
-            goto loop_8;
+        {
+            IoList *in = (IoList *)arg0;
+            IoList *out = (IoList *)temp_r3_2;
+            IoVec *src;
+
+            out->mCount = in->mCount - 1;
+            out->unk8 = in->unk8 - in->mVecs[0].mLen;
+            src = (IoVec *)(arg0 + in->mCount * sizeof(IoVec));
+            for (var_r26 = 0; var_r26 < (u32)out->mCount; var_r26++) {
+                out->mVecs[var_r26].mLen = src->mLen;
+                fn_80074960(&out->mVecs[var_r26].mCur, &(src--)->mCur, 8);
+            }
         }
         temp_r3 = fn_800881AC(0, 0, arg2, arg1, temp_r3_2);
         if (temp_r3 < 0) {
@@ -172,10 +172,10 @@ loop_8:
     }
 }
 
-s32 fn_8008801C(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3) {
+s16 fn_8008801C(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3) {
     s16 temp_r0;
     s16 var_r3;
-    s32 temp_r28;
+    s16 temp_r28;
     s32 temp_r5;
     u8 *temp_r3;
 

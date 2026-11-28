@@ -723,17 +723,17 @@ s16 fn_8008C058(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3) {
 }
 
 s16 fn_8008C21C(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, u32 arg4) {
+    s16 j;
+    IoVec *src;
+    s16 k;
     Frag6List fl;
-    Frag6Hdr fh;
-    IoList *pkt = (IoList *)arg0;
-    u32 room;
     s32 off;
     s16 i;
-    s16 j;
-    s16 k;
+    Frag6Hdr fh;
+    IoList *pkt = (IoList *)arg0;
     s16 left;
-    IoVec *src;
     IoVec *dst;
+    u32 room;
     u32 t;
     s16 r;
 
