@@ -13,6 +13,10 @@ int rand();
 
 #pragma readonly_strings on
 
+static inline void RunModule(mpsCommunicationModule* m) {
+    (m->*m->mState)();
+}
+
 // ---- the system: the clients ------------------------------------------------------
 
 extern "C" u32 fn_4_EAB98(mpsPlayerServerSystem* sys, u16 id, int which) {
@@ -70,7 +74,7 @@ void mpsPlayerServerSystem::ClientCallback(NetMessage* msg, u32 id, int kind) {
 void mpsPlayerServerSystem::RunClient(u16 id) {
     if (id < mMaxClients && mClients[id]) {
         mpsCommunicationModule* c = mClients[id];
-        (c->*c->mState)();
+        RunModule(c);
     }
 }
 
@@ -236,7 +240,7 @@ void mpsPlayerServerSystem::LinkCallback(NetMessage* msg, void* ctx, int kind) {
 }
 
 void mpsPlayerServerSystem::RunLink() {
-    (mLink.*mLink.mState)();
+    RunModule(&mLink);
 }
 
 u8 mpsPlayerServerSystem::Send(mpsMessage* msg) {
@@ -349,7 +353,7 @@ int mpsPlayerServerSystem::NetStartBlocking(const mpsNetStartParams* p) {
 // Connected and keyed: messages (0x30: encrypted) go to the game.
 void mpsPlayerServerSystem::StateClientRun(u16 id) {
     mpsCommunicationModule* c = mClients[id];
-    (c->*c->mState)();
+    RunModule(c);
     u8 got = 0;
     NetMessage* in;
     while ((in = c->Receive()) != 0) {
@@ -441,7 +445,7 @@ void mpsPlayerServerSystem::StateClientRun(u16 id) {
 // Connected without ciphers.
 void mpsPlayerServerSystem::StateClientPlain(u16 id) {
     mpsCommunicationModule* c = mClients[id];
-    (c->*c->mState)();
+    RunModule(c);
     u8 got = 0;
     NetMessage* in;
     while ((in = c->Receive()) != 0) {
@@ -501,7 +505,7 @@ void mpsPlayerServerSystem::StateClientPlain(u16 id) {
 // Waiting for the client to echo our key (0x36).
 void mpsPlayerServerSystem::StateClientEcho(u16 id) {
     mpsCommunicationModule* c = mClients[id];
-    (c->*c->mState)();
+    RunModule(c);
     NetMessage* in = 0;
     u8 got = 0;
     in = c->Receive();
@@ -574,7 +578,7 @@ void mpsPlayerServerSystem::StateClientHello(u16 id) {
 // Waiting for the client's hello (0x34).
 void mpsPlayerServerSystem::StateClientAccept(u16 id) {
     mpsCommunicationModule* c = mClients[id];
-    (c->*c->mState)();
+    RunModule(c);
     NetMessage* in = 0;
     u8 got = 0;
     in = c->Receive();
@@ -635,7 +639,7 @@ void mpsPlayerServerSystem::StateClientAccept(u16 id) {
 // Just accepted: once the connection is up, start the handshake (or run).
 void mpsPlayerServerSystem::StateClientConnected(u16 id) {
     mpsCommunicationModule* c = mClients[id];
-    (c->*c->mState)();
+    RunModule(c);
     if (c->mStatus == 2) {
         if (!mCiphers) {
             if (!mGame->OnClientReady(id)) {
@@ -652,7 +656,7 @@ void mpsPlayerServerSystem::StateClientConnected(u16 id) {
 // ---- the link's states ----------------------------------------------------------
 
 void mpsPlayerServerSystem::StateLinkRun() {
-    (mLink.*mLink.mState)();
+    RunModule(&mLink);
     NetMessage* in;
     while ((in = Recv(&mLink)) != 0) {
         if (in->mSize >= 2) {
@@ -716,7 +720,7 @@ void mpsPlayerServerSystem::StateLinkRun() {
 }
 
 void mpsPlayerServerSystem::StateLinkPlain() {
-    (mLink.*mLink.mState)();
+    RunModule(&mLink);
     NetMessage* in;
     while ((in = Recv(&mLink)) != 0) {
         if (in->mSize >= 2) {
@@ -755,7 +759,7 @@ void mpsPlayerServerSystem::StateLinkPlain() {
 
 // Waiting for the server's answer to our hello (0x35); echoes it (0x36).
 void mpsPlayerServerSystem::StateLinkAnswer() {
-    (mLink.*mLink.mState)();
+    RunModule(&mLink);
     NetMessage* in = 0;
     in = mLink.Receive();
     if (in) {
@@ -806,7 +810,7 @@ void mpsPlayerServerSystem::StateLinkHello() {
 }
 
 void mpsPlayerServerSystem::StateLinkConnecting() {
-    (mLink.*mLink.mState)();
+    RunModule(&mLink);
     switch (mLink.mStatus) {
     case 2:
         if (!mLinkCipher) {
