@@ -8,6 +8,9 @@
 
 #include "types.h"
 #define MTSTACK_DTOR_INLINE inline
+// (declared before mtStack: MWCC emits class template members at the end of
+// the TU in reverse order of the templates' first declarations)
+template <class T> class mtQueue;
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
 #include "types.h"
@@ -160,6 +163,8 @@ public:
 
 class mpsMessageFactory {
 public:
+    // (a user ctor: with an implicit one MWCC emits the factories' ctors late)
+    mpsMessageFactory() {}
     virtual ~mpsMessageFactory() {}
     virtual mpsMessage* Create(int flags) = 0;
     virtual void Release(mpsMessage* msg) = 0;
@@ -600,7 +605,7 @@ public:
     /* 0x050 */ mpsListenModule mListener;
     /* 0x094 */ mpsCommunicationModule** mClients;
     /* 0x098 */ ClientState* mClientStates;
-    /* 0x09C */ mpsUniMessageFactory<mpsGameMessage>* mMessages;
+    /* 0x09C */ mpsMessageFactory* mMessages; // (an mpsUniMessageFactory<mpsGameMessage>)
     /* 0x0A0 */ u8 mA0;
     /* 0x0A4 */ u32 mTimeout; // (ms)
     /* 0x0A8 */ mtNetStreamInputBuffer mReader;

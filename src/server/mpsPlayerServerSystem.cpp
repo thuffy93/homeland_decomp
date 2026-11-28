@@ -356,7 +356,7 @@ u8 mpsPlayerServerSystem::Init() {
     if (!mMessages) {
         return 0;
     }
-    if (!mMessages->Make(gServerConfig.mMessageCount, gServerConfig.mMaxMessage)) {
+    if (!((mpsUniMessageFactory<mpsGameMessage>*)mMessages)->Make(gServerConfig.mMessageCount, gServerConfig.mMaxMessage)) {
         return 0;
     }
     mA0 = 0;
