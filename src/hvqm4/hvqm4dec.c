@@ -325,6 +325,8 @@ static inline int getDeltaDC(VideoState* ws, BitBufferWithTree* dcval, BitBuffer
 
 #pragma push
 #pragma optimization_level 3
+#pragma push
+#pragma opt_loop_invariants off
 static void IpicDcvDec(VideoState* ws)
 {
   int c;
@@ -367,6 +369,7 @@ static void IpicDcvDec(VideoState* ws)
     }
   }
 }
+#pragma pop
 #pragma pop
 
 static void MakeNest(VideoState* ws, int x, int y)
@@ -1533,6 +1536,8 @@ static void decode_PB_cc(VideoState* ws, MCHandler* mc, int proctype, int mcbtyp
 }
 
 
+#pragma push
+#pragma opt_dead_assignments off
 static void PrediAotBlock(VideoState* ws, u8* blk, u8* mblk, int blkWidth, u8 nbasis, u8* nestPtr, int nestWidth, int p, int mx, int my)
 {
   s32 sum[16];
@@ -1722,6 +1727,7 @@ static void PrediAotBlock(VideoState* ws, u8* blk, u8* mblk, int blkWidth, u8 nb
     blk += blkWidth;
   }
 }
+#pragma pop
 
 static s32 GetMCAotSum(VideoState* ws, s32 sum[16], u8 nbasis, u8* nestTop, int nestWidth, int p)
 {
