@@ -560,3 +560,25 @@ Patterns that closed them:
 - **A counted multiply-accumulate as separate `r +=` statements** gives the original's add order (fn_80073840).
 
 Resisted this pass: fn_800745C8/fn_800746F8 (98%, base and loop pointer swapped, no declaration or assignment order fixes it); fn_80086740/fn_80086800 (91%, the compiler folds `n + 0xC` back into `n` and keeps `n` live); fn_8007E058 (88%, the string lengths need an int-returning fn_800748E0 declaration, which would change other functions); fn_80088A30 (97%, an `extsh` after fn_8008BF48 whose `s16` declaration the rest of the file needs); fn_80083E78 (92%), fn_8009DCDC (97%), fn_80073E7C (92%), DHCP_hostname (96%).
+
+## Polish pass 15 (IPCP/LCP twins, DIX, neighbour tables)
+
+unk_80074D74 (IPCP) and unk_8007A06C (LCP) are near-identical twins: fix a function once, then port it with the offset (0x1C vs 0x28), scratch byte (lbl_804D8B4C vs lbl_804D8B84) and callee names changed.
+
+- **The option-kind mapping is an inline function with early returns** (`OptKind`): `if (k < 8) return k; ok = 0; if (k >= 0x80 && k < 0x90) ok = 1; if (ok) return k - 0x78; return 0;` on a `u32` k. An inlined early `return` is what gives the original's `bge`/`b` shape; the same block written as statements or a macro gives `blt`. The reverse mapping (`OptCode`: `< 8` as is, `< 0x20` plus 0x78, else 0) is the same kind of helper.
+- **A function inlined into its neighbour:** fn_80075638 contains fn_80075734's body (it even reuses the condition register of its own null test). Both call one `static inline` helper (`OptAddAll`); the helper's parameter evaluation order (the mask read before the null test) only comes out right as a helper, not as a statement macro.
+- **`&arg2` instead of a local copy** of a cursor parameter, plus a slotfit filler, fixed the frame of fn_80074D74/fn_8007A06C.
+- **Callee parameter types follow the caller's extensions:** fn_800757FC/fn_8007AE44 take `s32` kind and length (the caller passes values up to 0x97 unextended, and the callee uses them without `extsh`/`clrlwi`). Declaring them `s8` made every caller add an `extsb`.
+- **Loops that jump to their test first are `for`/`while` loops,** and `cur`-driven reads as the loop condition (`while ((c = READ8(&cur)) != -1)`) give the rotated shape of fn_800750C0.
+- **One temporary copied to two variables:** `init = x; min1 = init; min2 = init;` gives `lha r0; mr; mr`, where `min1 = min2 = x` loads straight into one of them (fn_800933D8, 98.4 → 100%).
+- **Stores through a typed struct pointer stop the field-address hoist** (`addi rX, base, off; sth r0, 0(rX)`): fn_800938A8 80 → 100% with only an `Nd6Params *`.
+- **Declaration order moves scratch registers too,** not only saved ones (fn_80083F0C, 99.3 → 100%).
+- **OSDisableInterrupts' result goes to OSRestoreInterrupts** (m2c drops it); **driver callbacks get the key and type** already in r3/r4.
+- **DIX state:** lbl_804A2220 is one block (`DixAll` in dix.c: driver/entry/protocol/slot counts at 0x0–0x6, their tables at 0x8–0x14); DixDriver has mInit 0x0, mClose 0x8, mJoin 0xC, mLeave 0x10, mGetMac 0x14.
+- **A buffer cursor on the stack is 8 bytes** (`u32 sub[2]`, the fn_800818FC/fn_8008190C sub-cursor). With 16 bytes fn_80091404 was 99.9%; with 8 it is exact.
+- **The ND option walkers** (fn_80091574, fn_80091E54, fn_80092764) share one loop: `while (len >= 8) { o = fn_80081840(cur); if (o[1] == 0) return -0x10E; n = o[1] * 8; if ((len -= n) < 0) return -0x10E; ... }`. The `(len -= n) < 0` form gives `subf.`; `(s32)o[0] != 1` gives `cmpwi`.
+- **A neighbour lookup as an inline helper** (`Nd6FindByRouter`, `Nd6FindByAddr`) and a typed queue (`Nd6Queue`, entries of 0xC bytes) give fn_800937E0/fn_800931D8 their shapes. `Nd6Neigh` in unk_800909E8.c describes the 0x48-byte neighbour entry.
+
+Resisted: the in-place `extsh r3, r3` of an `s16` index parameter in fn_800841EC/800842DC/800843CC/80083FB8 (ours extends into a new register; an `s32` parameter with casts, direct global use and index forms all failed); the `bne`/`b` empty-then in fn_800750C0/fn_8007A3B8 (98.7%); a saved-register swap with a compiler address temporary in fn_800758FC (99.3%); dix_init's base pointer (96%). Also: the `s16` interface argument of the ND callers (fn_80091D60 → fn_80091E54 → fn_800931D8, and fn_8009269C → fn_80092764) is passed without `extsh` all the way down, so the original had `s16` throughout, including the callees in other units (fn_8008F3BC, fn_80091F24); changing only this unit lowers the callers, so fn_80091E54/fn_80092764/fn_80091574 keep one `extsh r6`. The argument order of `fn_800931D8(addr, opt + 2, n - 2, ifn)` (ours moves the plain arguments first) is still open, as are the r30/r31 swap in fn_80092C18/fn_80092D5C (96%) and the `bne`/`b` null test in fn_800931D8 (99.1%).
+
+**Tool fix:** tools/avetcp/repfn.py matched calls inside an `if (...) {` as definitions and could replace the wrong code; it now requires a definition at column 0.
