@@ -49,7 +49,7 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
 | gx | 80065584 | 8006CBDC | 164/164 | TTYD (rev 2) 100% |
 | texPalette | 8006CBDC | 8006CDC8 | 3/3 | TTYD 100% |
 | amcstubs | 8006CDC8 | 8006CDF8 | 8/8 | TTYD 100% |
-| **netcfg** | 8006CDF8 | 8006D98C | 0/15 | no public source |
+| **netcfg** | 8006CDF8 | 8006D98C | 15/15 (14 exact) | written from asm (`src/netcfg/`, 3 units, GC/1.2.5n + `cflags_dolphin`) |
 | odenotstub | 8006D98C | 8006D994 | 1/1 | |
 | dvd | 8006D994 | 80071F20 | 89/89 | TP / MP6 86/89 |
 | **AVE-TCP 1.27** | 80071F20 | 800A5970 | 39/768 | Nintendont signatures only |
@@ -163,6 +163,23 @@ Data layout notes for OS, GX and texPalette:
 - The game's own data sits just before OS: `.data` 0x80173060–0x80173148 and `.sdata` 0x804D6920–0x804D6950.
 - `AXComp.c` is a data-only unit inside MusyX's link order, between `synth_dbtab.c` and `synth_adsr.c`, as in Pokémon XD. The 0x10 bytes of padding before the table stay in the auto-generated gap (see [musyx.md](musyx.md)).
 
+## NETCFG
+
+NETCFG ("<< Dolphin SDK - NETCFG release build: Aug  2 2004 09:58:44 (0x2301) >>") was written from the asm only (2026-11-27). Cuyler36/dolnetbp was not consulted. It reads the `__NETCONFIG.INF` memory card file, which the game loads itself (`src/game/unk_80027FC0.cpp`). The file holds a 0x2000-byte card header and two copies of the settings, each a 0x200-byte header plus 0x1E00 bytes of data. `NETCFGLoad` keeps the newer copy whose MD5 digest checks out; the digest uses AVE-TCP's MD5 (`fn_8007CA5C`/`C96C`/`C7E0`).
+
+The library has no public header, so the names in `include/netcfg/netcfg.h` describe what each function reads. The split into three units follows data ownership:
+
+| Unit | Functions | Data | Status |
+|---|---|---|---|
+| `netcfg/NETCFG.c` | `NETCFGInit`, `NETCFGLoad` | version string, state (`.bss`/`.sbss`), the join strings (`.sdata`) | Matching |
+| `netcfg/NETCFGBba.c` | the 10 `NETCFGGet*` getters | none | Matching |
+| `netcfg/NETCFGEtc.c` | `NETCFGDescramble`, `NETCFGCheckDigest`, `NETCFGIsConfigFile` | the four 0x100-byte password orders (`.rodata`), `"__NETCONFIG.INF"` | 2/3; `NETCFGDescramble` is at 98% (register swap in its second loop) |
+
+Matching notes:
+- **Loop counters:** an `s32` (long) loop counter makes mwcc emit a zero-trip guard (`cmpwi` and `bge`) even when the bounds are constant. An `int` counter doesn't.
+- **Separate local buffers:** `NETCFGLoad` hashes one stack region made of separate arrays. One array plus offsets made mwcc hoist the offset addresses into saved registers. A `u64` array gives the first buffer its 8-byte alignment.
+- **`.sbss` order:** mwcc emits static `.sbss` variables before global ones, and globals in reverse declaration order.
+
 ## Import plan
 
 1. Vendor doldecomp/dolsdk2004; the TTYD copy is proven to match. Add DolphinLib-style libs to `configure.py` with these settings:
@@ -172,4 +189,4 @@ Data layout notes for OS, GX and texPalette:
 2. Apply names from `sdk_map.tsv` and split the units from `sdk_units.txt`. Done for every Dolphin SDK library, plus `AXComp.c`.
 3. Build OS and GX with `SDK_REVISION=2`. Done.
 4. Port ETH from doldecomp/mkdd `libs/dolphin/eth/eth.c` and adapt it to the Aug 2004 version. Done 2026-11-27: `src/eth/eth.c` is Matching, 20/20.
-5. MDM is written from asm (99.8%). NETCFG stays asm. Cuyler36/dolnetbp has MDM/ETH/NETCFG sources, but no licence, so this repo does not import them (the user's decision, 2026-11-27). Use the Nintendont names only as anchors.
+5. MDM is written from asm (99.8%), and so is NETCFG (see [NETCFG](#netcfg)). Cuyler36/dolnetbp has MDM/ETH/NETCFG sources, but no licence, so this repo does not import them (the user's decision, 2026-11-27). Use the Nintendont names only as anchors.

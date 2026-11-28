@@ -1911,6 +1911,21 @@ dolphin/texPalette/texPalette.c:
 dolphin/amcstubs/AmcExi2Stubs.c:
 	.text       start:0x8006CDC8 end:0x8006CDF8
 
+netcfg/NETCFG.c:
+	.text       start:0x8006CDF8 end:0x8006D228
+	.data       start:0x80175B68 end:0x80175BB0
+	.bss        start:0x80488478 end:0x80488640
+	.sdata      start:0x804D6A60 end:0x804D6A78
+	.sbss       start:0x804D89F8 end:0x804D8A00
+
+netcfg/NETCFGBba.c:
+	.text       start:0x8006D228 end:0x8006D534
+
+netcfg/NETCFGEtc.c:
+	.text       start:0x8006D534 end:0x8006D98C
+	.rodata     start:0x800F4F28 end:0x800F5328
+	.data       start:0x80175BB0 end:0x80175BC0
+
 dolphin/odenotstub/odenotstub.c:
 	.text       start:0x8006D98C end:0x8006D994
 

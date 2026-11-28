@@ -1,5 +1,5 @@
 // main.dol 0x80021170-0x800214A8: the network settings read from the
-// system's network configuration (the fn_8006xxxx library): connection type,
+// system's network configuration (NETCFG, src/netcfg): connection type,
 // DHCP host name, PPPoE user and password, or a static address. The client's
 // CNetStartupTask reads the global copy (lbl_8017C848) field by field. Names
 // are guesses.
@@ -7,18 +7,18 @@
 extern "C" {
 char* strcpy(char* dst, const char* src);
 // The network configuration library (0x8006CDF8 onwards).
-void fn_8006CDF8(void);
-int fn_8006CE54(int a);
-void fn_8006D228(u8* type);
-void fn_8006D2A0(int index, u32* out);
-void fn_8006D344(char** out);
-void fn_8006D370(char** out);
-void fn_8006D3AC(u32* out);
-void fn_8006D41C(u32* out);
-void fn_8006D45C(u32* out);
-void fn_8006D49C(u32* out);
-void fn_8006D4DC(char** out);
-void fn_8006D508(char** out);
+void NETCFGInit(void);
+int NETCFGLoad(int a);
+void NETCFGGetConnectionType(u8* type);
+void NETCFGGetDnsServer(int index, u32* out);
+void NETCFGGetPppoeUser(char** out);
+void NETCFGGetPppoePassword(char** out);
+void NETCFGGetMtu(u32* out);
+void NETCFGGetIpAddress(u32* out);
+void NETCFGGetNetmask(u32* out);
+void NETCFGGetGateway(u32* out);
+void NETCFGGetDhcpHostName(char** out);
+void NETCFGGetPppoeServiceName(char** out);
 }
 
 class NetSettings {
@@ -87,34 +87,34 @@ void NetSettings::ClearPassword() {
 }
 
 void NetSettings::Load(int a) {
-    fn_8006CDF8();
+    NETCFGInit();
     Clear();
-    if (fn_8006CE54(a) == -1) {
+    if (NETCFGLoad(a) == -1) {
         return;
     }
-    fn_8006D228(&mType);
-    fn_8006D3AC(&mC);
-    fn_8006D2A0(0, &m4);
-    fn_8006D2A0(1, &m8);
+    NETCFGGetConnectionType(&mType);
+    NETCFGGetMtu(&mC);
+    NETCFGGetDnsServer(0, &m4);
+    NETCFGGetDnsServer(1, &m8);
     char* str;
     switch (mType) {
     case 0:
-        fn_8006D4DC(&str);
+        NETCFGGetDhcpHostName(&str);
         strcpy(mHostName, str);
         break;
     case 1:
-        fn_8006D344(&str);
+        NETCFGGetPppoeUser(&str);
         strcpy(mUser, str);
-        fn_8006D370(&str);
+        NETCFGGetPppoePassword(&str);
         strcpy(mPassword, str);
         mPasswordSaved = mPassword[0] != 0;
-        fn_8006D508(&str);
+        NETCFGGetPppoeServiceName(&str);
         strcpy(mServiceName, str);
         break;
     case 2:
-        fn_8006D41C(&mAddress);
-        fn_8006D45C(&mNetmask);
-        fn_8006D49C(&mGateway);
+        NETCFGGetIpAddress(&mAddress);
+        NETCFGGetNetmask(&mNetmask);
+        NETCFGGetGateway(&mGateway);
         break;
     case 3:
         return;

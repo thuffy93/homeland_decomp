@@ -646,6 +646,17 @@ config.libs += [
         ],
     },
     {
+        "lib": "netcfg",
+        "mw_version": "GC/1.2.5n",
+        "cflags": cflags_dolphin,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "netcfg/NETCFG.c"),
+            Object(Matching, "netcfg/NETCFGBba.c"),
+            Object(NonMatching, "netcfg/NETCFGEtc.c"),
+        ],
+    },
+    {
         "lib": "eth",
         "mw_version": "GC/1.2.5n",
         "cflags": cflags_dolphin,

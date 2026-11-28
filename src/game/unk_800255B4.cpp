@@ -107,7 +107,7 @@ void fn_80028364(mpsStream* s);
 // unk_8002E8E8.
 void fn_8002EDD4(void* pal);
 // Whether a file is one of ours (REL-side helper in main.dol).
-int fn_8006D8D4(u8 attr, CARDStat* stat);
+int NETCFGIsConfigFile(u8 attr, CARDStat* stat);
 
 // The error messages (unk_800215D0's .sdata2).
 extern const char* const lbl_804D95F0;
@@ -613,7 +613,7 @@ extern "C" void fn_800262A4(void* arg) {
     lbl_804D79BC = 55;
 }
 
-// The first file that fn_8006D8D4 accepts (-1 if none).
+// The first file that NETCFGIsConfigFile accepts (-1 if none).
 extern "C" s32 fn_800262B0() {
     s32 result = -1;
     for (s32 i = 0; i < 127; i++) {
@@ -621,7 +621,7 @@ extern "C" s32 fn_800262B0() {
         u8 attr;
         CARDGetStatus(lbl_804D79B8, i, &stat);
         CARDGetAttributes(lbl_804D79B8, i, &attr);
-        if (fn_8006D8D4(attr, &stat)) {
+        if (NETCFGIsConfigFile(attr, &stat)) {
             result = i;
             break;
         }
