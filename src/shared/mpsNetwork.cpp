@@ -1648,6 +1648,8 @@ static int StartPpp() {
 }
 
 // Waits on PPP.
+#pragma push
+#pragma opt_dead_assignments off
 static int PollPpp() {
     OSYieldThread();
     mpsPppState p;
@@ -1720,6 +1722,7 @@ static int PollPpp() {
     }
     return 0;
 }
+#pragma pop
 
 // (Kept out of line, unused.)
 static int PollDhcp() {

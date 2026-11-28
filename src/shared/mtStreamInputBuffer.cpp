@@ -104,6 +104,8 @@ static inline const u32& Min(const u32& a, const u32& b) {
     return b < a ? b : a;
 }
 
+#pragma push
+#pragma opt_propagation off
 void mtString::resize(u32 n, bool keep) {
     if (n > max_size()) {
         fprintf(stderr, "basic_string::length error.  Resizing out of range\n");
@@ -149,6 +151,7 @@ void mtString::resize(u32 n, bool keep) {
     mRep->mLength = n;
     mRep->Sharable();
 }
+#pragma pop
 
 void mtString::init(const char* begin, const char* end, const Alloc& a, Tag t) {
     Rep* r = (Rep*)fn_80017D84(sizeof(Rep));
@@ -226,6 +229,8 @@ mtString& mtString::assign(const mtString& str, u32 pos, u32 n) {
     return *this;
 }
 
+#pragma push
+#pragma opt_common_subs off
 mtString& mtString::replace(u32 pos, u32 n1, u32 n2, char c) {
     if (pos > mRep->mLength) {
         fprintf(stderr, "basic_string::replace pos out of range\n");
@@ -259,6 +264,7 @@ mtString& mtString::replace(u32 pos, u32 n1, u32 n2, char c) {
     }
     return *this;
 }
+#pragma pop
 
 mtStreamInputBuffer::mtStreamInputBuffer() {
     mBuffer = 0;

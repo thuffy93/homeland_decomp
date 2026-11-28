@@ -89,6 +89,8 @@ mpsCipherManager::~mpsCipherManager() {
     }
 }
 
+#pragma push
+#pragma opt_propagation off
 void mpsCipherManager::Reserve(u16 sendLength, u16 recvLength, u32 blockLength) {
     u32 keys = Round8(0xA + sendLength + recvLength);
     u32 block = Round8(blockLength + 8);
@@ -96,6 +98,7 @@ void mpsCipherManager::Reserve(u16 sendLength, u16 recvLength, u32 blockLength) 
     mtHeapReserve(sendLength >= recvLength ? sendLength : recvLength);
     mtHeapReserve(sendLength >= recvLength ? sendLength : recvLength);
 }
+#pragma pop
 
 u8 mpsCipherManager::Setup(mtCipherModule* key, mtCipherModule* sendKey, mtCipherModule* recvKey, u16 sendLength, u16 recvLength, u32 blockLength) {
     u32 keys = Round8(0xA + sendLength + recvLength);
@@ -114,6 +117,8 @@ u8 mpsCipherManager::Setup(mtCipherModule* key, mtCipherModule* sendKey, mtCiphe
     return 1;
 }
 
+#pragma push
+#pragma opt_common_subs off
 u8 mpsCipherManager::MakeHello(u8* out, u32* outSize) {
     u16 keyLength = mKeyBufferSize;
     mSendKey->GetKey(mKeyBuffer, &keyLength);
@@ -132,7 +137,10 @@ u8 mpsCipherManager::MakeHello(u8* out, u32* outSize) {
     *(u16*)mBuffer = PacketChecksum(mBuffer + 2, total - 2);
     return mKey->Encrypt(mBuffer, total, out, outSize);
 }
+#pragma pop
 
+#pragma push
+#pragma opt_common_subs off
 u8 mpsCipherManager::Accept(const u8* in, u32 size, u8* out, u32* outSize) {
     u32 n = mBufferSize;
     if (!mKey->Decrypt(in, size, mBuffer, &n)) {
@@ -184,7 +192,10 @@ u8 mpsCipherManager::Accept(const u8* in, u32 size, u8* out, u32* outSize) {
     *(u16*)mBuffer = PacketChecksum(mBuffer + 2, total - 2);
     return mKey->Encrypt(mBuffer, total, out, outSize);
 }
+#pragma pop
 
+#pragma push
+#pragma opt_common_subs off
 u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     u32 n = mBufferSize;
     if (!mKey->Decrypt(in, size, mBuffer, &n)) {
@@ -249,6 +260,7 @@ u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     *(u16*)mBuffer = PacketChecksum(mBuffer + 2, total - 2);
     return mKey->Encrypt(mBuffer, total, out, outSize);
 }
+#pragma pop
 
 u8 mpsCipherManager::CheckEcho(const u8* in, u32 size) {
     u32 n = mBufferSize;
@@ -284,6 +296,8 @@ u8 mpsCipherManager::CheckEcho(const u8* in, u32 size) {
     return 1;
 }
 
+#pragma push
+#pragma opt_common_subs off
 u8 mpsCipherManager::Encrypt(const u8* in, u32 size, u8* out, u32* outSize) {
     u32 total = size + 8;
     u8* p = mBuffer;
@@ -299,6 +313,7 @@ u8 mpsCipherManager::Encrypt(const u8* in, u32 size, u8* out, u32* outSize) {
     *(u16*)mBuffer = PacketChecksum(mBuffer + 2, size + 6);
     return mSendKey->Encrypt(mBuffer, total, out, outSize);
 }
+#pragma pop
 
 u8 mpsCipherManager::Decrypt(const u8* in, u32 size, u8* out, u32* outSize) {
     u32 n = mBufferSize;

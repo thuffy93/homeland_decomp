@@ -141,6 +141,8 @@ mpsListenModule::~mpsListenModule() {
     }
 }
 
+#pragma push
+#pragma opt_common_subs off
 void mpsListenModule::Reserve(u16 count, u32 sendSize, u32 recvSize, u16 maxMessage) {
     mtStack<mpsCommunicationModule*>::Reserve(count);
     for (int i = 0; i < count; i++) {
@@ -148,7 +150,10 @@ void mpsListenModule::Reserve(u16 count, u32 sendSize, u32 recvSize, u16 maxMess
         mpsCommunicationModule::Reserve(sendSize, recvSize, maxMessage);
     }
 }
+#pragma pop
 
+#pragma push
+#pragma opt_common_subs off
 u8 mpsListenModule::Create(u16 count, u32 sendSize, u32 recvSize, u16 maxMessage) {
     if (!mPool.Create(count)) {
         return 0;
@@ -173,6 +178,7 @@ u8 mpsListenModule::Create(u16 count, u32 sendSize, u32 recvSize, u16 maxMessage
     mError = 0;
     return 1;
 }
+#pragma pop
 
 u8 mpsListenModule::Listen(const char* host, u16 port, u8 noDelay, u8 keepAlive) {
     if (mSocket != -1) {
