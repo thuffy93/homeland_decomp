@@ -7,14 +7,11 @@
 extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
 extern "C" double ceil(double x);
-Vec3* fn_80008E84(Vec3* out, const Vec2* pos); // a field point (main.dol)
+extern "C" Vec3* fn_80008E84(Vec3* out, const Vec2* pos); // a field point (main.dol)
 f32 CreatureDistance(CCreature* a, CCreature* b);
 
 EffectCCrFeatBlockGas::EffectCCrFeatBlockGas(const EffectSpec* spec, CCreature* from, CCreature* to, const Vec3* scale)
-    : EffectCCr(spec, from) {
-    mScale.x = scale->x;
-    mScale.y = scale->y;
-    mScale.z = scale->z;
+    : EffectCCr(spec, from), mScale(*(const EffectScale*)scale) {
     if (!from) {
         HANG();
     }
@@ -81,7 +78,7 @@ u8 EffectCCrFeatBlockGas::IsDone() {
 #pragma pop
 
 int EffectCCrFeatBlockGas::TravelFrames(CCreature* from, CCreature* to) {
-    return (int)((f32)ceil(CreatureDistance(from, to) * 0.25f) - 1.0f) * 5;
+    return (int)((f32)ceil(CreatureDistance(from, to) / 4.0f) - 1.0f) * 5;
 }
 
 EffectCCrFeatBlockGas::~EffectCCrFeatBlockGas() {}
