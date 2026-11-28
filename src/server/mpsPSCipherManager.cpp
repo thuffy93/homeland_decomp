@@ -3,7 +3,10 @@
 // heap. Placeholder names.
 // NONMATCHING: draft.
 #include "types.h"
+#define MPSCOMM_STATES_DECL_ONLY
 #include "game/mpsServerSystem.h"
+
+#pragma readonly_strings on
 
 extern "C" {
 int rand();

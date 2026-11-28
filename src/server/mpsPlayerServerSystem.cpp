@@ -6,7 +6,10 @@
 // Placeholder names.
 // NONMATCHING: draft.
 #include "types.h"
+#define MPSCOMM_STATES_OUT_OF_CLASS
 #include "game/mpsServerSystem.h"
+
+#pragma readonly_strings on
 
 extern "C" {
 void* memset(void* dst, int c, u32 n);
@@ -34,6 +37,15 @@ void mpsPlayerServerSystem::GetLocalAddressString(char* out) {
 
 void mpsPlayerServerSystem::GetLocalAddress(u32* out) {
     mpsGetAddress(out);
+}
+
+// (Init's member-pointer constants come before Update's: these inlines are
+// defined first.)
+static inline void ResetClientState(mpsPlayerServerSystem::ClientState* state) {
+    *state = &mpsPlayerServerSystem::StateClientPlain;
+}
+static inline void ResetLinkState(mpsPlayerServerSystem* sys) {
+    sys->mState = &mpsPlayerServerSystem::StateNone;
 }
 
 // Accepts a connection, runs every client's state, then the link's.
@@ -338,7 +350,7 @@ u8 mpsPlayerServerSystem::Init() {
         return 0;
     }
     for (int i = 0; i < mMaxClients; i++) {
-        mClientStates[i] = &mpsPlayerServerSystem::StateClientRun;
+        ResetClientState(&mClientStates[i]);
     }
     mMessages = new mpsUniMessageFactory<mpsGameMessage>;
     if (!mMessages) {
@@ -400,7 +412,7 @@ u8 mpsPlayerServerSystem::Init() {
         return 0;
     }
     mLink.SetCallback(0, (void*)LinkCallback, 0);
-    mState = &mpsPlayerServerSystem::StateNone;
+    ResetLinkState(this);
     if (!mLinkMessages.Make(gServerConfig.mLinkMessageCount, gServerConfig.mLinkMaxMessage)) {
         return 0;
     }
