@@ -358,6 +358,43 @@ struct mpsServerConfig {
     /* 0x5C */ u16 mLinkRecvKeyLength;
     /* 0x60 */ u16* mLinkPlainIds;
     /* 0x64 */ u16 mLinkPlainCount;
+
+    // (a user copy: an implicit one would defer the functions that copy the
+    // config to the end of the TU, out of the original order)
+    mpsServerConfig& operator=(const mpsServerConfig& o) {
+        mNetMode = o.mNetMode;
+        mNet4 = o.mNet4;
+        mNet8 = o.mNet8;
+        mGame = o.mGame;
+        mTickRate = o.mTickRate;
+        mMaxClients = o.mMaxClients;
+        mSendSize = o.mSendSize;
+        mRecvSize = o.mRecvSize;
+        mMaxMessage = o.mMaxMessage;
+        mMessageCount = o.mMessageCount;
+        mTimeout = o.mTimeout;
+        mCipher = o.mCipher;
+        mKey = o.mKey;
+        mKeyLength = o.mKeyLength;
+        mSendKeyLength = o.mSendKeyLength;
+        mRekey = o.mRekey;
+        mRecvKeyLength = o.mRecvKeyLength;
+        mPlainIds = o.mPlainIds;
+        mPlainCount = o.mPlainCount;
+        mLinkSendSize = o.mLinkSendSize;
+        mLinkRecvSize = o.mLinkRecvSize;
+        mLinkMaxMessage = o.mLinkMaxMessage;
+        mLinkMessageCount = o.mLinkMessageCount;
+        mKeepAlive = o.mKeepAlive;
+        mLinkCipher = o.mLinkCipher;
+        mLinkKey = o.mLinkKey;
+        mLinkKeyLength = o.mLinkKeyLength;
+        mLinkSendKeyLength = o.mLinkSendKeyLength;
+        mLinkRecvKeyLength = o.mLinkRecvKeyLength;
+        mLinkPlainIds = o.mLinkPlainIds;
+        mLinkPlainCount = o.mLinkPlainCount;
+        return *this;
+    }
 };
 
 // ---- the per-player ciphers ----------------------------------------------------
@@ -561,7 +598,6 @@ public:
     /* 0x038 */ mtQueue<u16> mFree;
     /* 0x04C */ u8** mPending; // [client][client]: acks owed
     /* 0x050 */ mpsListenModule mListener;
-    /* 0x090 */ u8 mListenerTail[4]; // (the real mpsListenModule is 0x44: its mListening is a word at 0x3C)
     /* 0x094 */ mpsCommunicationModule** mClients;
     /* 0x098 */ ClientState* mClientStates;
     /* 0x09C */ mpsUniMessageFactory<mpsGameMessage>* mMessages;

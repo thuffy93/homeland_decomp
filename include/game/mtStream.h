@@ -652,7 +652,7 @@ public:
     /* 0x22 */ s16 mAccepted; // (-4: none)
     /* 0x24 */ mpsPeerAddress mPeer;
     /* 0x38 */ s16 mPeerPort;
-    /* 0x3C */ u8 mListening;
+    /* 0x3C */ u32 mListening;
     /* 0x40 */ s16 mError;
 };
 
