@@ -2500,7 +2500,7 @@ config.libs += [
             Object(NonMatching, "server/SModeStateConnectTest.cpp"),
             Object(NonMatching, "server/SModeStateServerWorldCreate.cpp"),
             Object(Matching, "server/SModeStateWorldContinue.cpp"),
-            Object(NonMatching, "server/SModeStateWorldDestroy.cpp"),
+            Object(Matching, "server/SModeStateWorldDestroy.cpp"),
             Object(NonMatching, "server/SModeStateWorldClear.cpp"),
             Object(Matching, "server/STaskProcessManager.cpp"),
             Object(Matching, "server/STaskDrawManager.cpp"),
