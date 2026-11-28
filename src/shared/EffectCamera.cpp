@@ -39,7 +39,7 @@ void EffectCamera::Init(const EffectSpec* spec) {
 u8 EffectCamera::Update() {
     u8 done = 0;
     if (mTime >= mDelay) {
-        if (!mPlain && !mModel && mId != -1) {
+        if (!mPlain && !mModel && (u32)mId != 0xFFFFFFFF) {
             Start();
         }
         done = IsDone();
@@ -86,16 +86,15 @@ void EffectCamera::Start() {
     fn_3_1761C(&gCamera.mFollow, it.Get());
 }
 
-#pragma push
-#pragma optimization_level 2
 u8 EffectCamera::Finished() {
     if (!mPlain && (!mModel || !mModel->mCount)) {
         return 1;
     }
     if (mModel) {
-        u8 done;
+        TFHSubstNodeAnimation* anim;
+        bool done;
         if (!mPersist) {
-            TFHSubstNodeAnimation* anim = mModel->mAnim;
+            anim = mModel->mAnim;
             done = 0;
             if (!anim->mLoop && anim->mTime >= anim->mNode->mEndTime) {
                 done = 1;
@@ -104,12 +103,13 @@ u8 EffectCamera::Finished() {
             done = 0.0f == mModel->mAnim->mTime;
         }
         if (!done) {
-            return 0;
+            goto no;
         }
     }
     return 1;
+no:
+    return 0;
 }
-#pragma pop
 
 u8 EffectCamera::IsDone() {
     return Finished() != 0;

@@ -59,7 +59,7 @@ void EffectScreen::Init(const EffectScreenSpec* spec) {
 u8 EffectScreen::Update() {
     u8 done = 0;
     if (mTime >= mDelay) {
-        if (!mPlain && !mModel && mId != -1) {
+        if (!mPlain && !mModel && (u32)mId != 0xFFFFFFFF) {
             Start();
         }
         done = IsDone();
@@ -108,9 +108,10 @@ u8 EffectScreen::Finished() {
     if (mDuration >= 0) {
         if (mDuration == 0) {
             if (mModel) {
-                u8 done;
+                TFHSubstNodeAnimation* anim;
+                bool done;
                 if (!mPersist) {
-                    TFHSubstNodeAnimation* anim = mModel->mAnim;
+                    anim = mModel->mAnim;
                     done = 0;
                     if (!anim->mLoop && anim->mTime >= anim->mNode->mEndTime) {
                         done = 1;
@@ -119,7 +120,7 @@ u8 EffectScreen::Finished() {
                     done = 0.0f == mModel->mAnim->mTime;
                 }
                 if (!done) {
-                    return 0;
+                    goto no;
                 }
             }
             return 1;
@@ -127,6 +128,7 @@ u8 EffectScreen::Finished() {
             return 1;
         }
     }
+no:
     return 0;
 }
 
@@ -154,9 +156,10 @@ void EffectScreen::Place() {
         inst->mRot.x = WrapAngle(inst->mRot.x);
         inst->mRot.y = WrapAngle(inst->mRot.y);
         inst->mRot.z = WrapAngle(inst->mRot.z);
+    } else {
+        fn_800325C4(mModel, &pos);
+        fn_80032628(mModel, &rot);
     }
-    fn_800325C4(mModel, &pos);
-    fn_80032628(mModel, &rot);
 }
 
 // Where in front of the camera, and turned which way.
@@ -174,7 +177,8 @@ static void CameraPose(Vec3* pos, EffectScale* rot) {
     f32 x = m[0][3];
     f32 y = m[1][3];
     f32 z = m[2][3];
-    PSVECScale(&dir, (Vec*)pos, -(1.5f / (f32)tan(camera->mFov * 0.5f)));
+    f32 t = (f32)tan(camera->mFov / 2.0f);
+    PSVECScale(&dir, (Vec*)pos, -(1.5f / t));
     pos->x += x;
     pos->y += y;
     pos->z += z;

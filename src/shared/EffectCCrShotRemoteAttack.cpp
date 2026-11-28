@@ -198,6 +198,8 @@ EffectScale EffectCCrShotRemoteAttack::TargetPosition() {
     return p;
 }
 
+#pragma push
+#pragma optimize_for_size off
 void EffectCCrShotRemoteAttack::Place(const EffectScale* pos, const EffectScale* rot) {
     if (mPlain) {
         EffectModelInstance* inst = mPlain->Instance();
@@ -221,6 +223,7 @@ void EffectCCrShotRemoteAttack::Place(const EffectScale* pos, const EffectScale*
         }
     }
 }
+#pragma pop
 
 void EffectCCrShotRemoteAttack::SetColor(void* color) {
     if (mPlain) {
