@@ -205,7 +205,13 @@ extern u16 lbl_804D7650[4];
 extern u16 lbl_804D7658[4];
 extern s8 lbl_804D7660;
 extern s8 lbl_804D7661;
-extern Color lbl_804D7664;
+// A colour held as one word (copied from a Color with a word copy).
+struct KColorWord {
+    u8 r, g, b, a;
+    KColorWord(const Color& c) { *(u32*)this = *(const u32*)&c; }
+};
+extern KColorWord lbl_804D7664;
+#define sTextColor (*(Color*)&lbl_804D7664)
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 extern s32 lbl_804DA768;
@@ -1780,7 +1786,7 @@ void fn_8001E83C(void* ctx) {
     fn_8002F5A4(lbl_804D58A8 + 0x3A, lbl_804D58AA + 0xA, 0, 0x18, 0x62, (const KGXColor*)&side[lbl_804D58A0]);
     fn_8002F5A4(lbl_804D58A8 + 0x3A, lbl_804D58AA + 0x22, 0, 0x18, 0x18, (const KGXColor*)&corner[lbl_804D58A0]);
     fn_8002F108();
-    fn_8002FBA4(4, lbl_804D7664);
+    fn_8002FBA4(4, sTextColor);
     fn_8002FC08(2);
     KTexRect uv = *(const KTexRect*)&lbl_800E2888;
     fn_8002FC3C(&uv, lbl_804D58A8, lbl_804D58AA, lbl_804D58A8 + 0x78, lbl_804D58AA + 0x40, 0);
@@ -1912,7 +1918,7 @@ void fn_8001F044(void* ctx) {
 void fn_8001F158(void* ctx) {
     int n = fn_8001E634((KtieEditor*)ctx);
     fn_8002F108();
-    fn_8002FBA4(4, lbl_804D7664);
+    fn_8002FBA4(4, sTextColor);
     KTexRect uv = lbl_800E28D8;
     s16 x;
     s16 y;
@@ -1955,7 +1961,7 @@ void fn_8001F310(void* ctx) {
     KTexRect mid = rects[1];
     KTexRect right = rects[2];
     fn_8002F108();
-    fn_8002FBA4(4, lbl_804D7664);
+    fn_8002FBA4(4, sTextColor);
     fn_8002FC08(n * 3);
     s16 x;
     s16 y;
@@ -1999,7 +2005,7 @@ void fn_8001F4D4(void* ctx) {
 // it has the cursor) and of the frequency column, one cell per word.
 void fn_8001F6AC(void* ctx) {
     fn_8002F108();
-    fn_8002FBA4(4, lbl_804D7664);
+    fn_8002FBA4(4, sTextColor);
     s16 x = lbl_804D58A8;
     s16 y = lbl_804D58AA;
     if (gKtieCol == 4) {
@@ -2293,5 +2299,5 @@ u16 fn_800201F8(u16 c) {
 void fn_800202E0(void) {
     fn_80029D18(0x12);
 }
-Color lbl_804D7664 = Color(0xFF, 0xC3, 0xAF, 0xFF);
+KColorWord lbl_804D7664 = Color(0xFF, 0xC3, 0xAF, 0xFF);
 }
