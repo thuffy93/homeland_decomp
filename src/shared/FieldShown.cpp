@@ -5,8 +5,8 @@
 // in the fourth step or later of an action. On a change the field and the
 // background colour are switched. Names are placeholders.
 // NONMATCHING (96%): the input-mode test is made a flag (cntlzw) in the
-// original, and the two colours' stack slots are swapped; .data: the
-// original also has TCellArray<Particle>'s RTTI and vtable here.
+// original, and the two colours' stack slots are swapped. (TCellArray<
+// Particle>'s RTTI and vtable, once split here, are ParticleSystem's.)
 #include "types.h"
 #include "game/common.h"
 #include "game/Camera.h"
