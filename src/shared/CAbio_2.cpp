@@ -1412,6 +1412,8 @@ extern "C" void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const Ac
 #pragma pop
 
 // Kind 0x37: 0xD0, and the creature's charge is set.
+#pragma push
+#pragma peephole off
 extern "C" void fn_3_10078(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     if (!target) {
@@ -1428,6 +1430,7 @@ extern "C" void fn_3_10078(ActionTarget* t, CCreature* actor, int frame, const A
         target->V88()->SetChecked(TD(t, u16, 0xA));
     }
 }
+#pragma pop
 
 FlagAndValue* Creature::V88() {
     return 0;

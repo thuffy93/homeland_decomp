@@ -423,6 +423,8 @@ void AddPreBinder(CCreature* obj, CMonster* monster, const Vec2* to, const f32* 
     }
 }
 
+#pragma push
+#pragma peephole off
 BindIter RemovePreBinder(CCreature* obj, BindIter it) {
     CPlayer* player = (CPlayer*)obj;
     BindEntry entry = (*it.mList)[it.mIndex];
@@ -444,6 +446,7 @@ BindIter RemovePreBinder(CCreature* obj, BindIter it) {
     next.mIndex = index;
     return next;
 }
+#pragma pop
 
 // A monster binds the player.
 void CPlayer::VF0(CCreature* other) {
@@ -482,6 +485,8 @@ void UpdateBind(CCreature* obj, CMonster* monster) {
 #pragma optimization_level 2
 #pragma push
 #pragma opt_propagation off
+#pragma push
+#pragma peephole off
 BindIter RemoveNearBinder(CCreature* obj, BindIter it) {
     CPlayer* player = (CPlayer*)obj;
     if (it.mIndex >= it.mList->mCount) {
@@ -510,6 +515,7 @@ BindIter RemoveNearBinder(CCreature* obj, BindIter it) {
     next.mIndex = index;
     return next;
 }
+#pragma pop
 #pragma pop
 #pragma pop
 

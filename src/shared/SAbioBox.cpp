@@ -375,19 +375,25 @@ extern "C" u8 fn_4_17214(SAbioBox* box, SCreature* by, s16 amount) {
     return done;
 }
 
+#pragma push
+#pragma scheduling off
 extern "C" u8 fn_4_172A8(SAbioBox* box, SCreature* by, u16 amount) {
     Phenomenon* p = new PhenomenonHealPow(amount);
     u8 done = fn_4_173B0(box, by, p, 4);
     delete p;
     return done;
 }
+#pragma pop
 
+#pragma push
+#pragma scheduling off
 extern "C" u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, u8 code) {
     Phenomenon* p = new PhenomenonCondition(condition, 3);
     u8 done = fn_4_173B0(box, by, p, code);
     delete p;
     return done;
 }
+#pragma pop
 
 // Applies a phenomenon to the opener and sends the result (0x275).
 #pragma push

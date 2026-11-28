@@ -377,6 +377,8 @@ void AppearanceCPlayer::UpdateSlotTimers() {
     }
 }
 
+#pragma push
+#pragma scheduling off
 void AppearanceCPlayer::RefreshSlot(int slot) {
     if (mOwner->GetWeapon()) {
         int item = ((u16*)mOwner->GetWeapon())[slot];
@@ -392,6 +394,7 @@ void AppearanceCPlayer::RefreshSlot(int slot) {
         }
     }
 }
+#pragma pop
 
 void AppearanceCPlayer::SetWeaponShow(int show) {
     if (show >= 3) {

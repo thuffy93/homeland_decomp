@@ -58,10 +58,13 @@ void MotionStateCCSpellFire::Enter(CCreature* owner) {
     mTargets[0].Apply(owner, frame, &mParam);
 }
 
+#pragma push
+#pragma scheduling off
 int MotionStateCCSpellFire::GetHitFrame(CCreature* owner, CCreature* target) {
     int travel = EffectCCrFireShot::TravelFrames(owner, target);
     return (s16)((s16)mPlayer.GetFrame() + (travel + 6));
 }
+#pragma pop
 
 int MotionStateCCSpellFire::GetId() {
     return 0x57;

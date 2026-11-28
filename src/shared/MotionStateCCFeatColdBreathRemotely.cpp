@@ -33,10 +33,13 @@ void MotionStateCCFeatColdBreathRemotely::Enter(CCreature* owner) {
     mTargets[0].Apply(owner, frame, &mParam);
 }
 
+#pragma push
+#pragma scheduling off
 int MotionStateCCFeatColdBreathRemotely::GetHitFrame(CCreature* owner, CCreature* target) {
     int travel = EffectCCrIceShot::TravelFrames(owner, target);
     return (s16)((s16)mPlayer.GetFrame() + (travel + 6));
 }
+#pragma pop
 
 void MotionStateCCFeatColdBreathRemotely::Update(CCreature* owner) {
     s16 frame = mPlayer.CurFrame();

@@ -403,9 +403,12 @@ static inline const char* const& CitizenName(int kind) {
     return gCitizenNames[kind];
 }
 
+#pragma push
+#pragma scheduling off
 const char* Creature::GetName() {
     return CitizenName(unk2);
 }
+#pragma pop
 
 int Creature::GetHitBonus() {
     return 0;
@@ -459,9 +462,12 @@ bool Creature::V5C() {
     CREATURE_V5C_BODY
 }
 
+#pragma push
+#pragma scheduling off
 bool Creature::V60() {
     CREATURE_V60_BODY
 }
+#pragma pop
 #pragma pop
 
 u8 Creature::CanGuard() {

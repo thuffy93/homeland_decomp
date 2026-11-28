@@ -150,13 +150,19 @@ static inline const NpcStats& Bonus(int kind) {
     return gNpcStats[kind - 0x21];
 }
 
+#pragma push
+#pragma scheduling off
 int SSubPlayer::GetHitBonus() {
     return (s8)Bonus(unk2).unk7[0xC - 7];
 }
+#pragma pop
 
+#pragma push
+#pragma scheduling off
 int SSubPlayer::GetEvadeBonus() {
     return (s8)Bonus(unk2).unk7[0xD - 7];
 }
+#pragma pop
 
 u8 SSubPlayer::VAC(int* reason) {
     u8 busy = 0;

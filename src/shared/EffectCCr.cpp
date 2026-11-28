@@ -71,9 +71,12 @@ u8 EffectCCr::Update() {
     return done;
 }
 
+#pragma push
+#pragma peephole off
 CCreature* EffectCCr::Owner() {
     return fn_8001983C(gObjectTable, mOwner);
 }
+#pragma pop
 
 static inline f32 WrapAngle(f32 a) {
     while (a < 0.0f) {

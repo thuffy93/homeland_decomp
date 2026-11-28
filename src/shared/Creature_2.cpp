@@ -404,6 +404,8 @@ static inline u32 LevelExp(int kind, u8 level) {
 }
 
 // The level a player reaches with an experience change.
+#pragma push
+#pragma peephole off
 extern "C" u8 fn_3_85DF4(CCreature* c, u8 level, int from, int to) {
     if (!(c->mType & 0x10)) {
         while (true) {
@@ -424,6 +426,7 @@ extern "C" u8 fn_3_85DF4(CCreature* c, u8 level, int from, int to) {
     }
     return level;
 }
+#pragma pop
 
 struct LevelStats {
     s16 mHp;
@@ -645,9 +648,12 @@ extern "C" u8 fn_3_8621C(CCreature* self, Camera* area, const Vec2* from, const 
 #ifndef MODULE_SERVER // (not in the server's copy)
 #pragma push
 #pragma optimization_level 0
+#pragma push
+#pragma scheduling off
 bool Creature::V60() {
     CREATURE_V60_BODY
 }
+#pragma pop
 #pragma pop
 #endif
 
@@ -1395,9 +1401,12 @@ static inline const char* const& CitizenName(int kind) {
 }
 
 #ifndef MODULE_SERVER // (not in the server's copy)
+#pragma push
+#pragma scheduling off
 const char* Creature::GetName() {
     return CitizenName(unk2);
 }
+#pragma pop
 
 int Creature::GetHitBonus() {
     return 0;

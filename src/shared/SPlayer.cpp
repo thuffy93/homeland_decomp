@@ -471,6 +471,8 @@ const char* SPlayer::GetName() {
 #endif
 
 // A hands request ends (0x210; while escaped, 0x268).
+#pragma push
+#pragma peephole off
 void PlayerStop(SCreature* c, int result) {
     SPlayer* p = (SPlayer*)c;
     if (p->mHandsReady) {
@@ -499,6 +501,7 @@ void PlayerStop(SCreature* c, int result) {
         }
     }
 }
+#pragma pop
 
 // Lets go of the hands it holds: the fallen in the chain are named (0x1DA),
 // or the chain is rejoined in place (0x1D9).
