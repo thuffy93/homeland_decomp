@@ -353,85 +353,89 @@ void mpsPlayerServerSystem::StateClientRun(u16 id) {
     u8 got = 0;
     NetMessage* in;
     while ((in = c->Receive()) != 0) {
-        if (in->mSize < 2) {
-            c->Release();
-            Disconnect(id);
-            return;
-        }
-        u8* data = 0;
-        u16 size = 0;
-        u16 kind = *(u16*)in->mBegin;
-        if (kind == 0x30) {
-            u32 len = mCipherBufferSize;
-            mpsCipherManager* m = mCiphers->Get(id);
-            u8 ok;
-            if (m) {
-                ok = m->Decrypt(in->mBegin + 2, in->mSize - 2, mCipherBuffer, &len);
-            } else {
-                ok = 0;
-            }
-            if (!ok) {
-                mReader.Detach();
-                c->Release();
-                Disconnect(id);
-                return;
-            }
-            data = mCipherBuffer;
-            size = len;
-        } else if (kind != 2) {
-            if (mCiphers->IsEncrypted(kind)) {
-                mReader.Detach();
-                c->Release();
-                Disconnect(id);
-                return;
-            }
-            data = in->mBegin;
-            size = in->mSize;
-        }
-        if (data) {
-            mReader.Attach(data, size);
-            mtStreamInputBuffer::sError = -1;
-            mMessage->ReadFrom(&mReader);
-            if (mtStreamInputBuffer::sError != -1) {
-                mReader.Detach();
-                c->Release();
-                Disconnect(id);
-                return;
-            }
-            mMessage->mFrom = id;
-            mpsGameMessage* msg = mMessage;
-            if (msg->mId == 0x41) {
-                u16 from;
-                msg->Reader()->Read(from);
-                mMessage->EndRead();
-                if (from < mMaxClients) {
-                    Ack(msg->mFrom, from);
-                } else {
-                    Disconnect(msg->mFrom);
-                }
-            } else if (msg->mId == 0x31) {
-                mtStreamInputBuffer* r = msg->Reader();
-                u8* key = r->mBuffer;
-                u16 len = r->mSize;
+        if (in->mSize >= 2) {
+            u8* data = 0;
+            u16 size = 0;
+            u16 kind = *(u16*)in->mBegin;
+            if (kind == 0x30) {
+                u32 len = mCipherBufferSize;
                 mpsCipherManager* m = mCiphers->Get(id);
+                u8 ok;
                 if (m) {
-                    m->SetRecvKey(key, len);
+                    ok = m->Decrypt(in->mBegin + 2, in->mSize - 2, mCipherBuffer, &len);
+                } else {
+                    ok = 0;
                 }
-                mMessage->EndRead();
-            } else {
-                mtStreamInputBuffer::sError = -1;
-                mGame->OnReceive(mMessage);
-                if (mtStreamInputBuffer::sError != -1) {
+                if (!ok) {
+                    mReader.Detach();
+                    c->Release();
+                    Disconnect(id);
+                    return;
+                }
+                data = mCipherBuffer;
+                size = len;
+            } else if (kind != 2) {
+                if (!mCiphers->IsEncrypted(kind)) {
+                    data = in->mBegin;
+                    size = in->mSize;
+                } else {
                     mReader.Detach();
                     c->Release();
                     Disconnect(id);
                     return;
                 }
             }
-            mReader.Detach();
+            if (data) {
+                mReader.Attach(data, size);
+                mtStreamInputBuffer::sError = -1;
+                mMessage->ReadFrom(&mReader);
+                if (mtStreamInputBuffer::sError != -1) {
+                    mReader.Detach();
+                    c->Release();
+                    Disconnect(id);
+                    return;
+                }
+                mMessage->mFrom = id;
+                mpsGameMessage* msg = mMessage;
+                if (msg->mId != 0x41) {
+                    if (msg->mId != 0x31) {
+                        mtStreamInputBuffer::sError = -1;
+                        mGame->OnReceive(mMessage);
+                        if (mtStreamInputBuffer::sError != -1) {
+                            mReader.Detach();
+                            c->Release();
+                            Disconnect(id);
+                            return;
+                        }
+                    } else {
+                        mtStreamInputBuffer* r = msg->Reader();
+                        u8* key = r->mBuffer;
+                        u16 len = r->mSize;
+                        mpsCipherManager* m = mCiphers->Get(id);
+                        if (m) {
+                            m->SetRecvKey(key, len);
+                        }
+                        mMessage->EndRead();
+                    }
+                } else {
+                    u16 from;
+                    msg->Reader()->Read(from);
+                    mMessage->EndRead();
+                    if (from < mMaxClients) {
+                        Ack(from, msg->mFrom);
+                    } else {
+                        Disconnect(msg->mFrom);
+                    }
+                }
+                mReader.Detach();
+            }
+            c->Release();
+            got = 1;
+        } else {
+            c->Release();
+            Disconnect(id);
+            return;
         }
-        c->Release();
-        got = 1;
     }
     if (mTimeout) {
         if (got) {
@@ -451,44 +455,47 @@ void mpsPlayerServerSystem::StateClientPlain(u16 id) {
     u8 got = 0;
     NetMessage* in;
     while ((in = c->Receive()) != 0) {
-        if (in->mSize < 2) {
-            c->Release();
-            Disconnect(id);
-            return;
-        }
-        mReader.Attach(in->mBegin, in->mSize);
-        mtStreamInputBuffer::sError = -1;
-        mMessage->ReadFrom(&mReader);
-        if (mtStreamInputBuffer::sError != -1) {
-            mReader.Detach();
-            c->Release();
-            Disconnect(id);
-            return;
-        }
-        mMessage->mFrom = id;
-        mpsGameMessage* msg = mMessage;
-        if (msg->mId == 0x41) {
-            u16 from;
-            msg->Reader()->Read(from);
-            mMessage->EndRead();
-            if (from < mMaxClients) {
-                Ack(msg->mFrom, from);
-            } else {
-                Disconnect(msg->mFrom);
-            }
-        } else if (msg->mId != 2) {
+        if (in->mSize >= 2) {
+            mReader.Attach(in->mBegin, in->mSize);
             mtStreamInputBuffer::sError = -1;
-            mGame->OnReceive(mMessage);
+            mMessage->ReadFrom(&mReader);
             if (mtStreamInputBuffer::sError != -1) {
                 mReader.Detach();
                 c->Release();
                 Disconnect(id);
                 return;
             }
+            mMessage->mFrom = id;
+            mpsGameMessage* msg = mMessage;
+            if (msg->mId != 0x41) {
+                if (msg->mId != 2) {
+                    mtStreamInputBuffer::sError = -1;
+                    mGame->OnReceive(mMessage);
+                    if (mtStreamInputBuffer::sError != -1) {
+                        mReader.Detach();
+                        c->Release();
+                        Disconnect(id);
+                        return;
+                    }
+                }
+            } else {
+                u16 from;
+                msg->Reader()->Read(from);
+                mMessage->EndRead();
+                if (from < mMaxClients) {
+                    Ack(from, msg->mFrom);
+                } else {
+                    Disconnect(msg->mFrom);
+                }
+            }
+            mReader.Detach();
+            c->Release();
+            got = 1;
+        } else {
+            c->Release();
+            Disconnect(id);
+            return;
         }
-        mReader.Detach();
-        c->Release();
-        got = 1;
     }
     if (mTimeout) {
         if (got) {
@@ -509,40 +516,41 @@ void mpsPlayerServerSystem::StateClientEcho(u16 id) {
     u8 got = 0;
     in = c->Receive();
     if (in) {
-        if (in->mSize < 2) {
-            c->Release();
-            Disconnect(id);
-            return;
-        }
-        u16 kind = *(u16*)in->mBegin;
-        if (kind == 0x36) {
-            mpsCipherManager* m = mCiphers->Get(id);
-            u8 ok;
-            if (m) {
-                ok = m->CheckEcho(in->mBegin + 2, in->mSize - 2);
-            } else {
-                ok = 0;
-            }
-            if (!ok) {
+        if (in->mSize >= 2) {
+            u16 kind = *(u16*)in->mBegin;
+            if (kind == 0x36) {
+                mpsCipherManager* m = mCiphers->Get(id);
+                u8 ok;
+                if (m) {
+                    ok = m->CheckEcho(in->mBegin + 2, in->mSize - 2);
+                } else {
+                    ok = 0;
+                }
+                if (!ok) {
+                    c->Release();
+                    Disconnect(id);
+                    return;
+                }
+                mRekeying--;
+                mRekeyWait[id] = 0;
+                if (!mGame->OnClientReady(id)) {
+                    c->Release();
+                    Disconnect(id);
+                    return;
+                }
+                mClientStates[id] = &mpsPlayerServerSystem::StateClientRun;
+            } else if (kind != 2) {
                 c->Release();
                 Disconnect(id);
                 return;
             }
-            mRekeying--;
-            mRekeyWait[id] = 0;
-            if (!mGame->OnClientReady(id)) {
-                c->Release();
-                Disconnect(id);
-                return;
-            }
-            mClientStates[id] = &mpsPlayerServerSystem::StateClientRun;
-        } else if (kind != 2) {
+            c->Release();
+            got = 1;
+        } else {
             c->Release();
             Disconnect(id);
             return;
         }
-        c->Release();
-        got = 1;
     }
     if (mTimeout) {
         if (got) {
@@ -553,10 +561,6 @@ void mpsPlayerServerSystem::StateClientEcho(u16 id) {
             Disconnect(id);
         }
     }
-}
-
-int mpsGameObject::OnClientReady(u16 id) {
-    return 1;
 }
 
 // Answers a hello kept while a rekey was going on.
@@ -592,46 +596,47 @@ void mpsPlayerServerSystem::StateClientAccept(u16 id) {
     u8 got = 0;
     in = c->Receive();
     if (in) {
-        if (in->mSize < 2) {
-            c->Release();
-            Disconnect(id);
-            return;
-        }
-        u16 kind = *(u16*)in->mBegin;
-        if (kind == 0x34) {
-            u8 idle;
-            if (mRekeyIdle) {
-                idle = 1;
-                mRekeying++;
-            } else {
-                idle = 0;
-            }
-            if (!idle) {
-                mHelloSizes[id] = in->mSize - 2;
-                memcpy(mHellos[id], in->mBegin + 2, mHelloSizes[id]);
-                mClientStates[id] = &mpsPlayerServerSystem::StateClientHello;
-                c->Release();
-                return;
-            }
-            mRekeyWait[id] = 1;
-            u32 len = mCipherBufferSize;
-            if (!mCiphers->Accept(id, in->mBegin + 2, in->mSize - 2, mCipherBuffer, &len)) {
+        if (in->mSize >= 2) {
+            u16 kind = *(u16*)in->mBegin;
+            if (kind == 0x34) {
+                u8 idle;
+                if (mRekeyIdle) {
+                    idle = 1;
+                    mRekeying++;
+                } else {
+                    idle = 0;
+                }
+                if (!idle) {
+                    mHelloSizes[id] = in->mSize - 2;
+                    memcpy(mHellos[id], in->mBegin + 2, mHelloSizes[id]);
+                    mClientStates[id] = &mpsPlayerServerSystem::StateClientHello;
+                    c->Release();
+                    return;
+                }
+                mRekeyWait[id] = 1;
+                u32 len = mCipherBufferSize;
+                if (!mCiphers->Accept(id, in->mBegin + 2, in->mSize - 2, mCipherBuffer, &len)) {
+                    c->Release();
+                    Disconnect(id);
+                    return;
+                }
+                NetMessage* out = c->BeginSend();
+                mpsWriteKind(out, 0x35);
+                mpsWriteData(out, mCipherBuffer, len);
+                c->Send();
+                mClientStates[id] = &mpsPlayerServerSystem::StateClientEcho;
+            } else if (kind != 2) {
                 c->Release();
                 Disconnect(id);
                 return;
             }
-            NetMessage* out = c->BeginSend();
-            mpsWriteKind(out, 0x35);
-            mpsWriteData(out, mCipherBuffer, len);
-            c->Send();
-            mClientStates[id] = &mpsPlayerServerSystem::StateClientEcho;
-        } else if (kind != 2) {
+            c->Release();
+            got = 1;
+        } else {
             c->Release();
             Disconnect(id);
             return;
         }
-        c->Release();
-        got = 1;
     }
     if (mTimeout) {
         if (got) {
@@ -667,57 +672,57 @@ void mpsPlayerServerSystem::StateLinkRun() {
     (mLink.*mLink.mState)();
     NetMessage* in;
     while ((in = mLink.Receive()) != 0) {
-        if (in->mSize < 2) {
-            mLink.Release();
-            Disconnect();
-            return;
-        }
-        u8* data;
-        u16 size;
-        u16 kind = *(u16*)in->mBegin;
-        if (kind == 0x30) {
-            u32 len = mLinkBufferSize;
-            if (!mLinkCipher->Decrypt(in->mBegin + 2, in->mSize - 2, mLinkBuffer, &len)) {
+        if (in->mSize >= 2) {
+            u8* data;
+            u16 size;
+            u16 kind = *(u16*)in->mBegin;
+            if (kind == 0x30) {
+                u32 len = mLinkBufferSize;
+                if (!mLinkCipher->Decrypt(in->mBegin + 2, in->mSize - 2, mLinkBuffer, &len)) {
+                    mLink.Release();
+                    Disconnect();
+                    return;
+                }
+                data = mLinkBuffer;
+                size = len;
+            } else if (!LinkEncrypted(kind)) {
+                data = in->mBegin;
+                size = in->mSize;
+            } else {
                 mLink.Release();
                 Disconnect();
                 return;
             }
-            data = mLinkBuffer;
-            size = len;
-        } else {
-            if (LinkEncrypted(kind)) {
-                mLink.Release();
-                Disconnect();
-                return;
-            }
-            data = in->mBegin;
-            size = in->mSize;
-        }
-        mLinkReader.Attach(data, size);
-        mtStreamInputBuffer::sError = -1;
-        mLinkMessage.ReadFrom(&mLinkReader);
-        if (mtStreamInputBuffer::sError != -1) {
-            mLinkReader.Detach();
-            mLink.Release();
-            Disconnect();
-            return;
-        }
-        if (mLinkMessage.mId == 0x31) {
-            mtStreamInputBuffer* r = mLinkMessage.Reader();
-            mLinkCipher->SetRecvKey(r->mBuffer, r->mSize);
-            mLinkMessage.EndRead();
-        } else {
+            mLinkReader.Attach(data, size);
             mtStreamInputBuffer::sError = -1;
-            mGame->OnSystemMessage(&mLinkMessage);
+            mLinkMessage.ReadFrom(&mLinkReader);
             if (mtStreamInputBuffer::sError != -1) {
                 mLinkReader.Detach();
                 mLink.Release();
                 Disconnect();
                 return;
             }
+            if (mLinkMessage.mId == 0x31) {
+                mtStreamInputBuffer* r = mLinkMessage.Reader();
+                mLinkCipher->SetRecvKey(r->mBuffer, r->mSize);
+                mLinkMessage.EndRead();
+            } else {
+                mtStreamInputBuffer::sError = -1;
+                mGame->OnSystemMessage(&mLinkMessage);
+                if (mtStreamInputBuffer::sError != -1) {
+                    mLinkReader.Detach();
+                    mLink.Release();
+                    Disconnect();
+                    return;
+                }
+            }
+            mLinkReader.Detach();
+            mLink.Release();
+        } else {
+            mLink.Release();
+            Disconnect();
+            return;
         }
-        mLinkReader.Detach();
-        mLink.Release();
     }
     if (mKeepAlive && mTimer.Expired(mKeepAliveTimer)) {
         mpsMessage* msg = mLinkMessages.Create(0);
@@ -731,30 +736,31 @@ void mpsPlayerServerSystem::StateLinkPlain() {
     (mLink.*mLink.mState)();
     NetMessage* in;
     while ((in = mLink.Receive()) != 0) {
-        if (in->mSize < 2) {
-            mLink.Release();
-            Disconnect();
-            return;
-        }
-        mLinkReader.Attach(in->mBegin, in->mSize);
-        mtStreamInputBuffer::sError = -1;
-        mLinkMessage.ReadFrom(&mLinkReader);
-        if (mtStreamInputBuffer::sError != -1) {
+        if (in->mSize >= 2) {
+            mLinkReader.Attach(in->mBegin, in->mSize);
+            mtStreamInputBuffer::sError = -1;
+            mLinkMessage.ReadFrom(&mLinkReader);
+            if (mtStreamInputBuffer::sError != -1) {
+                mLinkReader.Detach();
+                mLink.Release();
+                Disconnect();
+                return;
+            }
+            mtStreamInputBuffer::sError = -1;
+            mGame->OnSystemMessage(&mLinkMessage);
+            if (mtStreamInputBuffer::sError != -1) {
+                mLinkReader.Detach();
+                mLink.Release();
+                Disconnect();
+                return;
+            }
             mLinkReader.Detach();
             mLink.Release();
-            Disconnect();
-            return;
-        }
-        mtStreamInputBuffer::sError = -1;
-        mGame->OnSystemMessage(&mLinkMessage);
-        if (mtStreamInputBuffer::sError != -1) {
-            mLinkReader.Detach();
+        } else {
             mLink.Release();
             Disconnect();
             return;
         }
-        mLinkReader.Detach();
-        mLink.Release();
     }
     if (mKeepAlive && mTimer.Expired(mKeepAliveTimer)) {
         mpsMessage* msg = mLinkMessages.Create(0);
@@ -770,38 +776,37 @@ void mpsPlayerServerSystem::StateLinkAnswer() {
     NetMessage* in = 0;
     in = mLink.Receive();
     if (in) {
-        if (in->mSize < 2) {
-            mLink.Release();
-            Disconnect();
-            return;
-        }
-        u16 kind = *(u16*)in->mBegin;
-        if (kind == 0x35) {
-            u32 len = mLinkBufferSize;
-            if (!mLinkCipher->Respond(in->mBegin + 2, in->mSize - 2, mLinkBuffer, &len)) {
+        if (in->mSize >= 2) {
+            u16 kind = *(u16*)in->mBegin;
+            if (kind == 0x35) {
+                u32 len = mLinkBufferSize;
+                if (!mLinkCipher->Respond(in->mBegin + 2, in->mSize - 2, mLinkBuffer, &len)) {
+                    mLink.Release();
+                    Disconnect();
+                    return;
+                }
+                NetMessage* out = mLink.BeginSend();
+                mpsWriteKind(out, 0x36);
+                mpsWriteData(out, mLinkBuffer, len);
+                mLink.Send();
+                mGame->OnLinkUp();
+                if (mKeepAlive) {
+                    mTimer.Set(mKeepAliveTimer, mKeepAlive, 1);
+                }
+                mState = &mpsPlayerServerSystem::StateLinkRun;
+            } else if (kind != 2) {
                 mLink.Release();
                 Disconnect();
                 return;
             }
-            NetMessage* out = mLink.BeginSend();
-            mpsWriteKind(out, 0x36);
-            mpsWriteData(out, mLinkBuffer, len);
-            mLink.Send();
-            mGame->OnLinkUp();
-            if (mKeepAlive) {
-                mTimer.Set(mKeepAliveTimer, mKeepAlive, 1);
-            }
-            mState = &mpsPlayerServerSystem::StateLinkRun;
-        } else if (kind != 2) {
+            mLink.Release();
+        } else {
             mLink.Release();
             Disconnect();
             return;
         }
-        mLink.Release();
     }
 }
-
-void mpsGameObject::OnLinkUp() {}
 
 // Sends our hello (0x34).
 void mpsPlayerServerSystem::StateLinkHello() {

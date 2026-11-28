@@ -130,15 +130,15 @@ class mpsGameObject {
 public:
     virtual ~mpsGameObject() {}
     virtual void OnReceive(mpsMessage* msg) = 0;
-    virtual void Unk10();
+    virtual void Unk10() {}
     virtual void Unk14() = 0;
     virtual void OnSystemMessage(mpsMessage* msg) = 0;
-    virtual int OnClientReady(u16 id);
-    virtual void OnClientLeave(u16 id);
+    virtual int OnClientReady(u16 id) { return 1; }
+    virtual void OnClientLeave(u16 id) {}
     virtual int OnClientData(u16 id, u8* data, u16 size, int kind, void* msg);
-    virtual void OnLinkUp();
-    virtual void OnLinkDown();
-    virtual void OnLinkLost();
+    virtual void OnLinkUp() {}
+    virtual void OnLinkDown() {}
+    virtual void OnLinkLost() {}
     virtual int OnLinkData(u8* data, u16 size, int kind, void* msg);
 };
 
@@ -371,7 +371,7 @@ public:
     static void Reserve(u16 maxId, u16 keyLength, u16 sendLength, u16 recvLength, u16 blockLength, u16* plainIds, u16 plainCount);
 
     u8 IsEncrypted(u16 id) {
-        if (!mPlain || id < mPlainMin || id > mPlainMax) {
+        if (!mPlain || id < mPlainMin || mPlainMax < id) {
             return 1;
         }
         return mPlain[id - mPlainMin] == 0;
@@ -410,6 +410,9 @@ public:
 
 // ---- the system ----------------------------------------------------------------
 
+class mpsPlayerServerSystem;
+extern "C" void fn_4_EB34C(mpsPlayerServerSystem* sys, u16 id);
+
 class mpsPlayerServerSystem : public mtObject_static {
 public:
     typedef void (mpsPlayerServerSystem::*State)();
@@ -440,7 +443,7 @@ public:
     void Announce(u16 id);
     u8 GetAddress(u16 id, u32* address, u16* port);
     void DisconnectAll();
-    void Disconnect(u16 id);
+    void Disconnect(u16 id) { fn_4_EB34C(this, id); }
     void StopListening();
     void Listen(u16 port, u8 noDelay, u8 keepAlive);
     u8 Flush();
@@ -489,7 +492,7 @@ public:
         return mLink.Send();
     }
     u8 LinkEncrypted(u16 id) {
-        if (!mLinkPlain || id < mLinkPlainMin || id > mLinkPlainMax) {
+        if (!mLinkPlain || id < mLinkPlainMin || mLinkPlainMax < id) {
             return 1;
         }
         return mLinkPlain[id - mLinkPlainMin] == 0;
@@ -516,6 +519,7 @@ public:
     /* 0x038 */ mtQueue<u16> mFree;
     /* 0x04C */ u8** mPending; // [client][client]: acks owed
     /* 0x050 */ mpsListenModule mListener;
+    /* 0x090 */ u8 mListenerTail[4]; // (the real mpsListenModule is 0x44: its mListening is a word at 0x3C)
     /* 0x094 */ mpsCommunicationModule** mClients;
     /* 0x098 */ ClientState* mClientStates;
     /* 0x09C */ mpsUniMessageFactory<mpsGameMessage>* mMessages;
@@ -545,6 +549,7 @@ public:
     /* 0x214 */ mtNetStreamInputBuffer mLinkReader;
     /* 0x224 */ mpsMessage mLinkMessage;
     /* 0x278 */ mtNetStreamOutputBuffer mLinkWriter;
+    /* 0x288 */ u32 m288;
     /* 0x28C */ mtCipherModule* mLinkKey;
     /* 0x290 */ mtCipherModule* mLinkSendKey;
     /* 0x294 */ mtCipherModule* mLinkRecvKey;
@@ -565,6 +570,8 @@ static inline u32 Align8(u32 n) {
     return n;
 }
 
+// (mtStreamOutputBuffer.cpp's mpsAuth.inc reads it by this name)
+#define gServerSystem lbl_4_bss_BD7F4
 extern mpsServerConfig gServerConfig;
 extern u8 gServerConfigSet;
 extern u8 gServerConfigured;

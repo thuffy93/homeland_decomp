@@ -43,7 +43,7 @@ void mpsPlayerServerSystem::Update() {
     }
     mpsCommunicationModule* session;
     if (mPort == 1) {
-        if (!mListener.mListening) {
+        if (!mListener.mIdle) {
             session = 0;
         } else {
             session = mListener.Poll();
@@ -116,14 +116,6 @@ void mpsPlayerServerSystem::Update() {
         mGame->Unk10();
     }
 }
-
-void mpsGameObject::Unk10() {}
-
-void mpsGameObject::OnLinkDown() {}
-
-void mpsGameObject::OnLinkLost() {}
-
-void mpsGameObject::OnClientLeave(u16 id) {}
 
 void mpsPlayerServerSystem::StateClientNone(u16 id) {}
 
@@ -674,46 +666,11 @@ mpsPlayerServerSystem::~mpsPlayerServerSystem() {
     Term();
 }
 
-mpsPlayerServerSystem::mpsPlayerServerSystem() {
-    mNetUp = 0;
-    mGame = 0;
-    mTimers = 0;
-    mTickTimer = 0xFFFF;
-    mKeepAliveTimer = 0xFFFF;
-    mMaxClients = 0;
-    mPort = 0;
-    mPending = 0;
-    mClients = 0;
-    mClientStates = 0;
-    mMessages = 0;
-    mA0 = 0;
-    mTimeout = 0;
-    mMessage = 0;
-    mBuffer = 0;
-    mBufferSize = 0;
-    mCiphers = 0;
-    mCipherBuffer = 0;
-    mCipherBufferSize = 0;
-    mHellos = 0;
-    mHelloSizes = 0;
-    mRekeyTimer = 0xFFFF;
-    mRekeyIdle = 1;
-    mRekeying = 0;
-    mRekeyWait = 0;
-    mF8 = 0;
-    mFC = 0;
-    mKeepAlive = 0;
-    mState = 0;
-    mLinkKey = 0;
-    mLinkSendKey = 0;
-    mLinkRecvKey = 0;
-    mLinkKeyData = 0;
-    mLinkKeyLength = 0;
-    mLinkCipher = 0;
-    mLinkPlain = 0;
-    mLinkPlainMin = 0;
-    mLinkPlainMax = 0;
-    mLinkBuffer = 0;
-    mLinkBufferSize = 0;
-}
+mpsPlayerServerSystem::mpsPlayerServerSystem()
+    : mNetUp(0), mGame(0), mTimers(0), mTickTimer(0xFFFF), mKeepAliveTimer(0xFFFF), mMaxClients(0), mPort(0),
+      mPending(0), mClients(0), mClientStates(0), mMessages(0), mA0(0), mTimeout(0), mMessage(0), mBuffer(0),
+      mBufferSize(0), mCiphers(0), mCipherBuffer(0), mCipherBufferSize(0), mHellos(0), mHelloSizes(0),
+      mRekeyTimer(0xFFFF), mRekeyIdle(1), mRekeying(0), mRekeyWait(0), mF8(0), mFC(0), mKeepAlive(0), mState(0),
+      mLinkKey(0), mLinkSendKey(0), mLinkRecvKey(0), mLinkKeyData(0), mLinkKeyLength(0), mLinkCipher(0),
+      mLinkPlain(0), mLinkPlainMin(0), mLinkPlainMax(0), mLinkBuffer(0), mLinkBufferSize(0) {}
 
