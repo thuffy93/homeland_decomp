@@ -145,7 +145,7 @@ public:
     virtual u8 GetScale(EffectScale* out);  // slot 0x18
     virtual u8 IsDone();   // slot 0x1C
     virtual u8 V20(const Vec3* pos); // slot 0x20: shakes the camera near pos
-    CCreature* Owner();    // fn_3_94B50 (placeholder)
+    CCreature* Owner() const; // fn_3_94B50 (placeholder)
     u8 GetPosition(Vec3* out); // the owner's joint
     u8 Expired();          // the owner gone or the time/animation over
 
