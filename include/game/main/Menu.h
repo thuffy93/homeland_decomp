@@ -279,7 +279,7 @@ public:
     virtual int Close();
     virtual int Input(PlayerPad* pad);
 
-    void Init(const MenuPoint& center, void* user, MenuLayout* layout, Menu* menu, int dir,
+    void Init(const MenuPoint& center, void* user, const MenuLayout* layout, Menu* menu, int dir,
               u8 flag, const MenuPoint& offset, const char* caption);
     void SetCenter(const MenuPoint& center);
     // Whether item i is there and has a label.

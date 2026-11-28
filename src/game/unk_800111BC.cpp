@@ -13,6 +13,9 @@
 #include "game/main/Pad.h"
 #include "game/Angle.h"
 
+// An unused colour (the same dark red as COLOR_DARK_RED), built by the __sinit.
+static Color sUnusedRed(0xC8, 0x40, 0x40, 0xFF);
+
 #define HANG() while (true) {}
 
 extern "C" {
@@ -93,7 +96,7 @@ static const int sNeighbours[2] = {1, 7};
 // The help and caption boxes' color.
 static const TextColor sBoxColor = {0xEB, 0xEB, 0xEB, 0xE6};
 
-void MenuFrameRing::Init(const MenuPoint& center, void* user, MenuLayout* layout, Menu* menu,
+void MenuFrameRing::Init(const MenuPoint& center, void* user, const MenuLayout* layout, Menu* menu,
                          int dir, u8 flag, const MenuPoint& offset, const char* caption) {
     MenuPoint size;
     size.x = 0;
@@ -308,10 +311,10 @@ void MenuFrameRing::Draw() {
     TextColor color = *(const TextColor*)&COLOR_WHITE;
     switch (mState) {
     case 0:
-        color.a = 255.0f * (mAlpha * (mTimer * 0.25f));
+        color.a = 255.0f * (mAlpha * (mTimer / 4.0f));
         break;
     case 3:
-        color.a = 255.0f * (mAlpha * (1.0f - mTimer * 0.25f));
+        color.a = 255.0f * (mAlpha * (1.0f - mTimer / 4.0f));
         break;
     default:
         color.a = 255.0f * mAlpha;
@@ -361,10 +364,10 @@ void MenuFrameRing::Draw() {
         f32 t = 1.0f;
         switch (mState) {
         case 0:
-            t = (mTimer + 1) * 0.25f;
+            t = (mTimer + 1) / 4.0f;
             break;
         case 3:
-            t = (4 - mTimer) * 0.25f;
+            t = (4 - mTimer) / 4.0f;
             break;
         }
         lbl_804D7CDC = 0x140;
@@ -372,10 +375,14 @@ void MenuFrameRing::Draw() {
         f32 w = fn_8002D72C(help) + 16;
         f32 h = 36.0f;
         int rect[4];
-        rect[0] = mHelpX;
-        rect[1] = mHelpY;
-        rect[2] = rect[0] + (int)w;
-        rect[3] = rect[1] + (int)h;
+        int x;
+        int y;
+        y = mHelpY;
+        x = mHelpX;
+        rect[0] = x;
+        rect[1] = y;
+        rect[2] = x + (int)w;
+        rect[3] = y + (int)h;
         fn_8002F108();
         fn_8000B180(0, box, 0, rect, t);
         if (t == 1.0f) {
@@ -391,10 +398,10 @@ void MenuFrameRing::Draw() {
         f32 t = 1.0f;
         switch (mState) {
         case 0:
-            t = (mTimer + 1) * 0.25f;
+            t = (mTimer + 1) / 4.0f;
             break;
         case 3:
-            t = (4 - mTimer) * 0.25f;
+            t = (4 - mTimer) / 4.0f;
             break;
         }
         lbl_804D7CDC = 0x140;
@@ -407,10 +414,14 @@ void MenuFrameRing::Draw() {
             }
         }
         int rect[4];
-        rect[0] = mCaptionPos.x;
-        rect[1] = mCaptionPos.y;
-        rect[2] = rect[0] + (int)w;
-        rect[3] = rect[1] + (int)h;
+        int x;
+        int y;
+        y = mCaptionPos.y;
+        x = mCaptionPos.x;
+        rect[0] = x;
+        rect[1] = y;
+        rect[2] = x + (int)w;
+        rect[3] = y + (int)h;
         fn_8002F108();
         fn_8000B180(0, box, 0, rect, t);
         if (t == 1.0f) {
@@ -435,8 +446,8 @@ extern "C" void fn_800123F4(MenuFrameRing* frame, u8 paused) {
 }
 
 void MenuFrameRing::SetCenter(const MenuPoint& center) {
-    mRight = mX = center.x;
-    mBottom = mY = center.y;
+    mX = mRight = center.x;
+    mY = mBottom = center.y;
 }
 
 // Puts the caption centred above the ring.
@@ -487,7 +498,7 @@ extern "C" void fn_800124D8(MenuFrameRing* frame, u32 index) {
     switch (frame->mState) {
     case 0: {
         out = 1.0f - (f32)pow(0.5, frame->mTimer);
-        u8 a = 255.0f * (frame->mTimer * 0.25f);
+        u8 a = 255.0f * (frame->mTimer / 4.0f);
         text.a = a;
         color.a = a;
         white.a = a;
@@ -495,7 +506,7 @@ extern "C" void fn_800124D8(MenuFrameRing* frame, u32 index) {
     }
     case 3: {
         out = 1.0f - (f32)pow(0.5, 4 - frame->mTimer);
-        u8 a = 255.0f * (1.0f - frame->mTimer * 0.25f);
+        u8 a = 255.0f * (1.0f - frame->mTimer / 4.0f);
         text.a = a;
         color.a = a;
         white.a = a;
