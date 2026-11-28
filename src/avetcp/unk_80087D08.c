@@ -69,11 +69,11 @@ s16 fn_80087D08(u8 *arg0, s32 arg1, s32 arg2) {
     s32 var_r0;
     u8 * var_r28;
     s16 temp_r3;
-    u8 * temp_r26;
     s32 var_r3;
-    u32 var_r26;
     u8 *temp_r3_2;
     u8 *var_r27;
+    u8 * temp_r26;
+    u32 var_r26;
 
     temp_r26 = arg0 + 0x18;
     fn_800818FC(&sp4C, sp44);

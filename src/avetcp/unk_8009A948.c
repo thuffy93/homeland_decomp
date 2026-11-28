@@ -822,28 +822,28 @@ typedef struct SendRec {
  * the record ring (record mode), or from the byte ring and then the user
  * segments queued after it. */
 s32 fn_8009BB54(u32 off, u32 len, IoList* out, Tcb* t) {
+    s32 idx;
     SendRec rec;
     BufCursor c30;
     BufCursor c28;
     BufCursor c20;
-    BufCursor c18;
     u32 left;
-    s32 idx;
+    u32 pos;
     s32 start;
     s32 n;
     s32 i;
     s32 j;
-    s16 tmp;
-    IoVec* src;
     IoVec* dst;
-    u32 uoff;
+    IoVec* src;
+    s16 tmp;
     s32 seg;
+    BufCursor c18;
     s32 k;
-    u32 pos;
+    u32 uoff;
     u32 cnt;
-    IoVec* p;
     IoVec* v;
     s32 first;
+    IoVec* p;
     u32 got;
     s16 l;
 

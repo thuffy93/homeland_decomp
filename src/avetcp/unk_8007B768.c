@@ -50,17 +50,16 @@ s32 fn_8007B768(u8 *arg0, u8 *arg1, s32 arg2) {
     u8 *st;
     s32 left;
     s16 k;
-    s32 cursor;
+    s32 sfill1;
     u8 opt[2];
 
     k = 0;
-    cursor = arg2;
     st = *(u8 **)(arg0 + 0x30);
     left = *(s16 *)(arg1 + 2);
     if (arg1[1] != arg0[1]) {
         return -1;
     }
-    while (left > 0 && fn_800793B0(opt, &cursor) != -1) {
+    while (left > 0 && fn_800793B0(opt, &arg2) != -1) {
         if ((left -= opt[1]) < 0) {
             return -1;
         }
@@ -69,7 +68,7 @@ s32 fn_8007B768(u8 *arg0, u8 *arg1, s32 arg2) {
         }
         k = opt[1] - 2;
         while (k-- > 0) {
-            if ((fn_8007C680((u8 **)&cursor, &lbl_804D8B8C, 1) != 1 ? -1 : (s16)lbl_804D8B8C) == -1) {
+            if ((fn_8007C680((u8 **)&arg2, &lbl_804D8B8C, 1) != 1 ? -1 : (s16)lbl_804D8B8C) == -1) {
                 return -1;
             }
         }
@@ -197,13 +196,13 @@ s16 fn_8007BBBC(u8 *arg0, u8 *arg1, s32 arg2) {
     u8 *st;
     s32 left;
     s16 res;
-    u8 *self;
+    u8 *p;
     u8 *pkt;
     s16 i;
-    u8 *p;
+    u8 *self;
     s16 mask;
-    u8 *out;
     s32 cursor;
+    u8 *out;
     u8 opt[2];
     s16 r;
 

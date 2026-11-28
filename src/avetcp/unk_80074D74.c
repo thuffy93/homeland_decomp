@@ -256,8 +256,8 @@ s16 fn_8007520C(u8 *arg0, u8 *arg1, s32 arg2) {
     s16 r;
     u8 *pkt;
     u8 *self;
-    u8 *out;
     s32 cursor;
+    u8 *out;
     u8 opt[2];
     u32 b;
     s32 inRange;

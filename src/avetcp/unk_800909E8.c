@@ -1793,11 +1793,11 @@ typedef struct Nd6Glob {
 s32 fn_80093630(s32 addr, u8 *arg1, s16 life) {
     Nd6Glob *g = (Nd6Glob *)lbl_804A2330;
     Nd6Ra *ra = (Nd6Ra *)arg1;
-    Nd6Router *fr;
-    Nd6Router *lo;
-    Nd6Router *e;
-    s16 best;
     s16 n;
+    Nd6Router *e;
+    Nd6Router *lo;
+    Nd6Router *fr;
+    s16 best;
 
     fr = 0;
     best = g->mPrefLimit;

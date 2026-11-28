@@ -204,12 +204,12 @@ void fn_8007D8DC(u8 *arg0) {
 }
 
 void fn_8007D908(u8 *arg0, s32 arg1) {
-    s16 sp12;
-    u8 sp10;
-    s32 spC;
     u8 *temp_r30;
+    s32 spC;
+    u8 sp10;
     u8 *temp_r30_2;
     u8 *temp_r30_3;
+    s16 sp12;
 
     spC = arg1;
     temp_r30 = FIELD(arg0, u8 **, 0x30);

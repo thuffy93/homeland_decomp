@@ -203,11 +203,11 @@ void fn_800A2008(u8 status) {
 void fn_800A2048(EtherIf* e, u8* frame, s32 len) {
     EtherProto* p;
     u16* type;
-    u16 kind;
     s32 i;
     EtherQueues* q;
-    EtherMulti* m;
     s32 j;
+    EtherMulti* m;
+    u16 kind;
 
     p = e->mProtos;
     type = (u16*)(frame + 0xC);
@@ -326,9 +326,9 @@ void fn_800A254C(EtherIf* e) {
 /* Starts: the adapter, its MAC and multicast addresses, the queues, the
  * send thread and the link poll. */
 s16 fn_800A25F4(EtherIf* e) {
-    EtherMulti* m;
     s16 result;
     s32 i;
+    EtherMulti* m;
 
     if (lbl_804D8CB8 == 1) {
         return 0;
@@ -1033,9 +1033,9 @@ s16 fn_800A3D28(PppoeSession* s, u8* tags, u16 len);
 
 /* A received discovery frame: PADO (7), PADS (0x65) or PADT (0xA7). */
 s16 fn_800A3904(u8* frame, u16 len) {
-    u16 size;
-    u8 code;
     u16 id;
+    u8 code;
+    u16 size;
     u8* pp;
     u8* tags;
     s16 result;

@@ -1014,20 +1014,20 @@ loop_48:
 }
 
 s32 fn_8008CAB4(s16 arg0, u32 arg1, u8 *arg2) {
-    u8 *gb = (u8 *)lbl_804A22F8;
-    s32 sp5C;
+    s32 *temp_r28;
+    s32 sp24;
     s32 sp44;
     s32 sp34;
-    s32 sp24;
-    s32 sp14;
+    s32 sp5C;
+    s16 var_r0_10;
+    u8 *gb = (u8 *)lbl_804A22F8;
+    u8 *var_r28;
+    u8 *var_r29;
+    s16 var_r30;
     s32 *temp_r25_2;
-    s32 *temp_r26;
-    s32 *temp_r28;
-    s32 *temp_r28_2;
-    s16 temp_r28_3;
     s16 temp_r3;
     s16 var_r0;
-    s16 var_r0_10;
+    s32 sp14;
     s16 var_r0_2;
     s16 var_r0_3;
     s16 var_r0_4;
@@ -1040,7 +1040,7 @@ s32 fn_8008CAB4(s16 arg0, u32 arg1, u8 *arg2) {
     s16 var_r27;
     s16 var_r27_2;
     s16 var_r27_3;
-    s16 var_r30;
+    s32 *temp_r28_2;
     s16 var_r3;
     s32 temp_r3_10;
     s32 temp_r3_11;
@@ -1056,8 +1056,8 @@ s32 fn_8008CAB4(s16 arg0, u32 arg1, u8 *arg2) {
     u8 *var_r26;
     u8 *var_r26_2;
     u8 *var_r26_3;
-    u8 *var_r28;
-    u8 *var_r29;
+    s32 *temp_r26;
+    s16 temp_r28_3;
 
     if ((arg0 < 0) || (arg0 >= (s16) FIELD_B(gb, s16 *, 2))) {
         return -0x10A;
@@ -1636,17 +1636,17 @@ static __inline s16 AddrCmp(void *a, void *b) {
 
 /* Removes interface idx's addresses, its routes and its multicast groups. */
 s32 fn_8008D6C0(s16 idx) {
-    u8 gate[0x10];
-    u8 grp[0x10];
-    u8 dst[0x10];
+    s16 k;
     u8 dst2[0x10];
+    Nd6Route *r;
+    u8 gate[0x10];
     Nd6State *st = (Nd6State *)lbl_804A22F8;
     Nd6If *ifp;
     Nd6Addr *a;
     Nd6Addr *next;
-    Nd6Route *r;
+    u8 grp[0x10];
     s16 n;
-    s16 k;
+    u8 dst[0x10];
     s16 ok;
 
     if (idx < 0 || idx >= st->mIfCount) {
@@ -2043,15 +2043,15 @@ block_111:
 }
 
 s16 fn_8008E154(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
-    u8 *gb = (u8 *)lbl_804A22F8;
+    s32 sp3C;
     s32 sp6B;
     s32 sp64;
     s32 sp5C;
     s32 sp4C;
-    s32 sp3C;
+    u8 *gb = (u8 *)lbl_804A22F8;
     s32 sp28;
     s32 sp18;
-    s32 var_r25;
+    s32 temp_r0;
     s16 temp_r0_2;
     s16 temp_r3;
     s16 temp_r3_2;
@@ -2063,7 +2063,7 @@ s16 fn_8008E154(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
     s16 var_r24_2;
     s16 var_r25_2;
     s16 var_r26;
-    s32 temp_r0;
+    s32 var_r25;
     s32 temp_r3_3;
     s32 temp_r3_4;
     s32 temp_r3_5;

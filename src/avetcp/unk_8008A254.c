@@ -191,9 +191,9 @@ s32 fn_8008A538(s16 idx, s32 out, s16 room, s32 arg) {
     BufCursor c;
     In4State *st = (In4State *)lbl_804A22A0;
     In4If *ifp;
-    In4Addr *a;
-    s32 n;
     s16 k;
+    s32 n;
+    In4Addr *a;
 
     if (idx < 0 || idx >= st->mIfCount) {
         return -0x109;
@@ -701,12 +701,12 @@ block_40:
 /* The interface that has address addr (-1: none). */
 s16 fn_8008B19C(u32 addr) {
     In4State *st = (In4State *)lbl_804A22A0;
+    s16 max;
+    s16 i;
+    s16 n;
+    s16 k;
     In4If *ifp;
     In4Addr *a;
-    s16 i;
-    s16 k;
-    s16 max;
-    s16 n;
 
     ifp = st->mIfs;
     i = 0;

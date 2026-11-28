@@ -229,8 +229,8 @@ s32 fn_800A4B40(u8 *arg0) {
     s32 sp10;
     s32 spC;
     s16 *temp_r3;
-    s32 var_r29;
     u32 var_r30;
+    s32 var_r29;
 
     var_r29 = 0;
     fn_80073DF8(&sp10);

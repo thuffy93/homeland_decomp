@@ -614,8 +614,8 @@ AveAddr* fn_80086398(DnsQuery* q);
  * server, or fails when all were tried. A query for any family that had an
  * answer for one asks once more for the other (type 1, then 0x1C). */
 void fn_8008603C(void) {
-    DnsQuery* q;
     AveAddr* s;
+    DnsQuery* q;
     s16 i;
     s16 err;
     s16 typeA;
@@ -725,13 +725,13 @@ void fn_8008730C(DnsName* e, s32 irq);
 /* The cache's tick: records whose TTL ran out are dropped, and names left
  * without records are freed. */
 void fn_80086410(void) {
-    DnsName* e;
-    DnsRecord* rec;
+    s16 n;
+    s16 j;
     DnsRecord* prev;
     DnsRecord* t;
     s16 i;
-    s16 j;
-    s16 n;
+    DnsRecord* rec;
+    DnsName* e;
 
     i = 0;
     e = gDns.mNames;
@@ -1116,7 +1116,7 @@ s16 fn_80086DE0(DnsQuery* q, u8* p, s16 len, s8* out) {
             break;
         }
         if (c & 0xC0) {
-            fn_80086EBC(q, n, q->mRecvBuf->mData + (u16)((p[1] & 0xFF) | ((c & ~0xC0) << 8)), out);
+            fn_80086EBC(q, n, q->mRecvBuf->mData + (u16)(((c & ~0xC0) << 8) | (p[1] & 0xFF)), out);
             n += 2;
             break;
         }
@@ -1124,8 +1124,8 @@ s16 fn_80086DE0(DnsQuery* q, u8* p, s16 len, s8* out) {
             fn_80074960(out, p, c + 1);
             out += c + 1;
         }
-        p += c + 1;
         n = n + c;
+        p += c + 1;
         n += 1;
     }
     return n;
@@ -1141,7 +1141,7 @@ void fn_80086EBC(DnsQuery* q, s16 n, u8* p, s8* out) {
     c = *p;
     while (c != 0) {
         if (c & 0xC0) {
-            np = q->mRecvBuf->mData + (u16)((p[1] & 0xFF) | ((c & ~0xC0) << 8));
+            np = q->mRecvBuf->mData + (u16)(((c & ~0xC0) << 8) | (p[1] & 0xFF));
             if (np == p) {
                 break;
             }
@@ -1169,9 +1169,9 @@ void fn_80086EBC(DnsQuery* q, s16 n, u8* p, s8* out) {
 /* Ends query q with an error (or 0) and reports it. */
 void fn_80086F88(DnsQuery* q, s16 err, s32 irq) {
     DnsRequest* rq;
-    DnsQuery* p;
     DnsName* e;
     s16 i;
+    DnsQuery* p;
 
     switch (q->mKind) {
     case 1:
@@ -1271,10 +1271,10 @@ void fn_80087154(DnsRequest* rq, s32 irq) {
 DnsName* fn_800871E4(void) {
     DnsName* best;
     DnsName* e;
-    DnsQuery* q;
-    s16 i;
     s16 used;
     s16 j;
+    DnsQuery* q;
+    s16 i;
 
     i = 0;
     best = 0;

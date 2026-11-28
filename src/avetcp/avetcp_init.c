@@ -74,8 +74,8 @@ s32 fn_8009C3A0(void) {
 }
 
 s16 fn_8009C3E0(void) {
-    Ucb* u;
     s16 i;
+    Ucb* u;
 
     fn_800732A8(&gUdp);
     u = gUdp.mUcbs;
@@ -306,8 +306,8 @@ s32 fn_8009CA28(s16 n, AveAddr* addr, u16 port) {
 
 /* A free block, set up: its index, or -0x104. */
 s16 fn_8009CB7C(void) {
-    Ucb* u;
     s16 i;
+    Ucb* u;
 
     i = 0;
     u = gUdp.mUcbs;

@@ -274,9 +274,9 @@ u8 *fn_8008398C(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
 /* Sends a packet on a DIX (Ethernet II) protocol entry: builds the header
    for a unicast (0), broadcast (1) or multicast (2) destination. */
 s32 fn_80083C08(s16 arg0, s16 arg1, u8 *arg2, s32 arg3) {
-    u8 *st;
-    u8 *ent;
     u8 *dev;
+    u8 *ent;
+    u8 *st;
     s16 n;
     s16 id;
     s16 len;

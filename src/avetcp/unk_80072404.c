@@ -254,8 +254,8 @@ s32 fn_80072840(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 var_r0;
     s32 var_r0_2;
     s32 var_r0_3;
-    s32 var_r29;
     s32 var_r30;
+    s32 var_r29;
     u32 temp_r3;
 
     var_r31 = 0 /* saved_reg_r31 */;

@@ -39,9 +39,9 @@ s32 route4_add(s32 a, s32 b, s32 c) {
 s32 fn_80089F7C(IoList* list, s32 a);
 
 s32 fn_8009D258(s8 count, UserPiece* pieces) {
-    IoList* list;
     IoVec* v;
     s16 i;
+    IoList* list;
     s32 r;
 
     LOCK();
@@ -90,9 +90,9 @@ typedef struct IpOpts {
 s32 fn_80089944(IoList* list, s32 h, s32 a, s32 b, u8 ttl, u8 flags, u8 tos);
 
 s32 fn_8009D3C0(s32 h, s32 a, s32 b, IpOpts* opts, s8 count, UserPiece* pieces) {
-    IoList* list;
     UserPiece* p;
     s8 i;
+    IoList* list;
     s32 r;
     u8 ttl;
     u8 flags;
@@ -221,9 +221,9 @@ s32 fn_8009C70C(s32 h, IoList* list, AveAddr* from, AveAddr* to, s32 port, AveAd
 s32 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count, UserPiece* pieces) {
     AveAddr none;
     u8 noVia[0x10];
-    IoList* list;
     UserPiece* p;
     s8 i;
+    IoList* list;
     s32 r;
 
     if ((h & 0xC00) != 0x400) {
@@ -516,10 +516,10 @@ s32 fn_8009DFD8(s16 n, TcbDone cb, s16 result) {
 s16 fn_80098DE0(s16 n, IoList* list, u32 cb, s32 a);
 
 s16 tcp_send(s32 h, u32 cb, s8 count, UserPiece* pieces) {
-    s16 n;
+    IoList* list;
     s16 r;
     Tcb* t;
-    IoList* list;
+    s16 n;
     UserPiece* p;
     IoVec* v;
 

@@ -349,11 +349,11 @@ loop_13:
 }
 
 s16 fn_8007A504(u8 *arg0, u8 *arg1, s32 arg2) {
+    s16 best;
     s32 result;
-    u8 opt[4];
     PppOptCtx *ctx;
     s32 left;
-    s16 best;
+    u8 opt[4];
     s16 rc;
     u32 type;
     s32 inRange;
@@ -893,11 +893,11 @@ void fn_8007B494(void) {
 }
 
 void fn_8007B498(u8 *arg0) {
-    s32 spC;
+    u16 temp_r4_3;
     s8 *temp_r30;
     s8 *temp_r4;
     u16 temp_r4_2;
-    u16 temp_r4_3;
+    s32 spC;
     u8 *temp_r31;
 
     temp_r31 = FIELD(arg0, u8 **, 0x30);

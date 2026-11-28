@@ -518,3 +518,21 @@ Also from the host lane's ETH/MDM landing: ether.c's ETHSetMACAddr passes the co
 - **Unsigned divide by a constant** (`mulhwu`) means the dividend is unsigned (fn_8007B5D8's `u32 spC`).
 
 **Tried without effect:** a struct or a separate return copy for fn_8007C79C's `addi r3, r5, 0`; declaration orders for fn_80099BAC's r4/r5 swap; `lbl_804A2480.mCount` for `FIELD(&lbl_804A2480, s16 *, 4)` (0 of 24 kept); an inline accessor or one shared variable for the `lha r3` tests (before the dropped-argument fix); the ternary min in fn_800966A8/fn_8007C570 (lower); the `bge`/`b` empty-if shape in fn_800753EC (still unsolved).
+
+## Polish pass 13
+
+7 functions newly exact, 38 up, none down (report.json, against the start-of-pass baseline). No unit became Matching.
+
+**Tools:** the pass-12 tools (sdafit, protofit, retfit) over every unit kept nothing (0 kept everywhere): they're used up. Two new searches over a function's leading plain declarations, both scored with `tools/codegen/odiff.py`:
+- `tools/avetcp/permfit.py <unit> <fn> [nfixed]`: every order of the last five declarations (or all after the first `nfixed`). fn_80093630 97.8 -> 100%, fn_8009CB7C 94.2 -> 100%, plus 18 raised.
+- `tools/avetcp/swapfit.py <unit> <fn>`: pairwise-swap hill-climb, any number of declarations. fn_8008B19C (98.9 -> 100%), fn_80086410 (94.8 -> 100%), plus 13 raised.
+Saved registers are given out by declaration order (first-declared highest), so a diff that's only a permutation of r23–r31 is usually closed by one of these. Volatile registers (r3–r12) and byte temporaries don't follow declaration order: fn_8008ADD0, fn_8008F86C and fn_8008A0B0's sock/n swap resisted every order.
+
+**By hand:**
+- **fn_8008A538:** the loop locals' order k, n, a (the target's r25, r24, r23).
+- **fn_80089944:** using the `gIp` macro directly instead of copying it to a local keeps the table address in the `lis` register (`addi r10, r10, …`). The same change made fn_8008A0B0 worse (90%), and a sweep of every `T *v = (T *)lbl_X;` copy kept nothing.
+- **fn_80086DE0:** the compression-pointer offset written as `((c & ~0xC0) << 8) | (p[1] & 0xFF)` (high byte first) and `p += c + 1;` placed between `n = n + c;` and `n += 1;`.
+- **fn_8008A0B0:** `for (i = 0; i < n; i++, e++)` instead of `e++` in the body (99.29 -> 99.59%).
+- **fn_8007B768:** the cursor is the address-taken parameter `&arg2`, not a local copy, then slotfit for the frame (98.70 -> 98.74%).
+
+**Tried without effect:** inline `In6*` predicates for fn_8008F86C's scope chain (61%: the m2c flag form is the original's shape); fn_8008489C's tail as if/assign, switch, or with s16 ternary arms (all worse); `c` reloaded at fn_80086EBC's loop head (81%); `k` as s32/u8/s8/u16 in fn_8007B768.

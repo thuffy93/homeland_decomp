@@ -138,8 +138,8 @@ s32 fn_80088F2C(void) {
 
 s32 fn_80088F74(void) {
     IpState *ip;
-    RawSock *e;
     s16 i;
+    RawSock *e;
 
     ip = (IpState *) lbl_804A2278;
     fn_80073410(ip);
@@ -448,14 +448,12 @@ block_33:
 }
 
 s16 fn_80089944(IoList *list, s16 arg1, u32 arg2, u32 arg3, u8 arg4, u8 arg5, u8 arg6) {
-    IpState *ip;
     RawSock *e;
 
-    ip = gIp;
-    if (arg1 >= ip->mRawCount || arg1 < 0) {
+    if (arg1 >= gIp->mRawCount || arg1 < 0) {
         return -4;
     }
-    e = ip->mRaw;
+    e = gIp->mRaw;
     e += arg1;
     if (e->mUsed == 0) {
         return -4;
@@ -479,17 +477,17 @@ s16 fn_80089A10(IoList *list, u32 arg1, u32 arg2, u8 arg3, u8 arg4, u8 arg5, s8 
     u32 sum;
     s16 rc;
     s16 ifno;
-    u32 hop;
+    s16 units;
     s16 len;
     s16 mtu;
     s16 chunk;
-    s16 units;
     s16 off;
-    s16 rem;
+    u32 hop;
     s16 n;
+    s16 rem;
     s32 i;
-    s32 j;
     s16 last;
+    s32 j;
 
     ip = (IpState *) lbl_804A2278;
     route = (IpRoute *) fn_8008AC98(arg1, arg2);
@@ -716,11 +714,10 @@ s32 fn_8008A0B0(s16 arg0, u32 arg1, u8 arg2) {
     }
     n = ip->mRawCount;
     e = ip->mRaw;
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++, e++) {
         if (e->mUsed != 0 && e->mProto == arg2) {
             return -3;
         }
-        e++;
     }
     sock->mC = arg1;
     sock->mProto = arg2;

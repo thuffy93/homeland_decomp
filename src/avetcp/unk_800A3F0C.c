@@ -130,8 +130,8 @@ s16 fn_800A4114(u8* buf, u16 size, u16* outLen) {
     AveTime now;
     s16 i;
     PppoeSession* s;
-    u8* payload;
     s16 result;
+    u8* payload;
 
     fn_80073DF8(&now);
     for (s = sessions, i = 0; i < PPPOE_MAX; s++, i++) {
@@ -273,8 +273,8 @@ s16 fn_800A45AC(const PppoeConfig* config) {
     PppoeSession* sessions = sSessions;
     AveTime now;
     PppoeSession* self;
-    PppoeSession* s;
     s16 i;
+    PppoeSession* s;
     PppoeSession* found;
     s16 n;
     s16 reused;
