@@ -1341,7 +1341,7 @@ config.libs += [
             Object(NonMatching, "alone/EffectScreen.cpp", source="shared/EffectScreen.cpp"),
             Object(NonMatching, "alone/EffectStd.cpp", source="shared/EffectStd.cpp"),
             Object(NonMatching, "alone/unk_032A20.cpp"),
-            Object(NonMatching, "alone/unk_03338C.cpp"),
+            Object(Matching, "alone/unk_03338C.cpp"),
             Object(NonMatching, "alone/CellArray.cpp"),
             Object(NonMatching, "alone/unk_033C8C.cpp"),
             Object(NonMatching, "alone/unk_034830.cpp"),
