@@ -86,6 +86,8 @@ void EffectCamera::Start() {
     fn_3_1761C(&gCamera.mFollow, it.Get());
 }
 
+#pragma push
+#pragma optimization_level 2
 u8 EffectCamera::Finished() {
     if (!mPlain && (!mModel || !mModel->mCount)) {
         return 1;
@@ -107,6 +109,7 @@ u8 EffectCamera::Finished() {
     }
     return 1;
 }
+#pragma pop
 
 u8 EffectCamera::IsDone() {
     return Finished() != 0;

@@ -23,6 +23,8 @@ MotionStateCCFeatRemoteAttack::MotionStateCCFeatRemoteAttack(int technique, cons
     mMotion = 0x1C;
 }
 
+#pragma push
+#pragma optimization_level 2
 void MotionStateCCFeatRemoteAttack::Enter(CCreature* owner) {
     if (mTargets.mCount != 1) {
         HANG();
@@ -40,6 +42,7 @@ void MotionStateCCFeatRemoteAttack::Enter(CCreature* owner) {
     s16 frame = (s16)MotionLength(1, kind) + travel;
     mTargets[0].Apply(owner, frame, &mParam);
 }
+#pragma pop
 
 void MotionStateCCFeatRemoteAttack::Update(CCreature* owner) {
     CCreature* target = FindCreature(mTargets[0].GetId());

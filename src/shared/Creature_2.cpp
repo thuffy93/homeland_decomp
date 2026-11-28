@@ -183,6 +183,8 @@ extern "C" int fn_3_85644(CCreature* c) {
 
 #ifdef CREATURE_HOST
 // Adds to the HP within 0 and the maximum: the new HP.
+#pragma push
+#pragma optimization_level 1
 int AddHp(SCreature* creature, s16 amount) {
     CCreature* c = (CCreature*)creature;
     s16 hp = c->mHp + amount;
@@ -191,6 +193,7 @@ int AddHp(SCreature* creature, s16 amount) {
     c->SetHp(clamped > 0 ? clamped : 0);
     return c->mHp;
 }
+#pragma pop
 #endif
 
 // The force: base, a skill, a buff, equipment and a condition.
@@ -458,11 +461,14 @@ extern "C" void fn_3_85F64(CCreature* c, s16 power) {
     c->mPower = c->mPower < (s16)max ? c->mPower : max;
 }
 
+#pragma push
+#pragma optimization_level 1
 int CCreature::GetMaxPower() {
     s16 power = PF(this, s16, 0x18);
     fn_3_877D4(&power, (int)(power * (m20 / 12.0f)));
     return power;
 }
+#pragma pop
 
 #ifdef CREATURE_HOST
 s16 CCreature::AddPower(int amount) {
@@ -1412,9 +1418,12 @@ static inline const char* const& CitizenName(int kind) {
 #ifndef MODULE_SERVER // (not in the server's copy)
 #pragma push
 #pragma scheduling off
+#pragma push
+#pragma optimization_level 0
 const char* Creature::GetName() {
     return CitizenName(unk2);
 }
+#pragma pop
 #pragma pop
 
 int Creature::GetHitBonus() {

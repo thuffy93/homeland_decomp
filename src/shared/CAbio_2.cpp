@@ -28,6 +28,8 @@ struct PhenomenonResult {
 };
 extern u8 lbl_2_data_8EC8[]; // each result type's data size (placeholder)
 
+#pragma push
+#pragma peephole off
 void PhenomenonResult::Write(MsgWriter* writer) {
     u8* start = ((mpsStream*)writer)->mCur;
     mpsStream* s = (mpsStream*)writer;
@@ -41,6 +43,7 @@ void PhenomenonResult::Write(MsgWriter* writer) {
         }
     }
 }
+#pragma pop
 #endif
 
 extern "C" {

@@ -526,6 +526,8 @@ void CControllablePlayer::SetControlLater(int a, int b) {
 }
 
 // Walks by the pad; returns whether it moved.
+#pragma push
+#pragma optimization_level 2
 u8 CControllablePlayer::CanWalk() {
     u8 walked = 0;
     mWalkMode = 0;
@@ -675,6 +677,7 @@ u8 CControllablePlayer::CanWalk() {
     }
     return walked;
 }
+#pragma pop
 
 void CControllablePlayer::WalkTo(const Vec2* to, int mode) {
     fn_3_1DE74(this, to);

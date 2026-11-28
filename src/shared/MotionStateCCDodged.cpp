@@ -31,6 +31,8 @@ void MotionStateCCDodged::Enter(CCreature* owner) {
     mStartFacing = owner->mFacing;
 }
 
+#pragma push
+#pragma optimization_level 2
 void MotionStateCCDodged::Update(CCreature* owner) {
     bool skip = owner->unk2 == 0x10E || owner->unk2 == 0x10F;
     if (!skip) {
@@ -44,6 +46,7 @@ void MotionStateCCDodged::Update(CCreature* owner) {
     }
     MotionStateCCMES::Update(owner);
 }
+#pragma pop
 
 void MotionStateCCDodged::Exit(CCreature* owner) {
     owner->mDodgeFree = 1;

@@ -472,6 +472,8 @@ static TextColor sNameBack = {0, 0, 0x40, 0xFF};
 // Draws the names over the creatures.
 #pragma push
 #pragma opt_propagation off
+#pragma push
+#pragma opt_common_subs off
 void DrawNames() {
     static TextColor sHighlight = lbl_804D5CA0;
     fn_8002FF78();
@@ -556,6 +558,7 @@ void DrawNames() {
         range.Next();
     }
 }
+#pragma pop
 #pragma pop
 
 extern "C" {
@@ -759,6 +762,8 @@ extern "C" void* fn_3_2A080(CCreature* p) {
 }
 
 // Creates a monster from the host's message.
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_3_2A088(const u8* msg) {
     CCreature* m = CreateMonster(*(const u16*)msg, *(const u16*)(msg + 0x14), (int)(msg + 4), (int)(msg + 0xC),
                                  *(const int*)(msg + 0x18), *(const s16*)(msg + 0x2A), *(const f32*)(msg + 0x10));
@@ -779,8 +784,11 @@ extern "C" void fn_3_2A088(const u8* msg) {
     ApplyTransform(m, msg[0x36], *(const u16*)(msg + 0x34));
     m->mActive49 = msg[0x37];
 }
+#pragma pop
 
 // Creates a citizen from the host's message.
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_3_2A16C(const u8* msg) {
     CCreature* c = CreateCitizen(*(const u16*)msg, *(const u16*)(msg + 0x14), (int)(msg + 4), (int)(msg + 0xC),
                                  *(const int*)(msg + 0x18), *(const s16*)(msg + 0x2A), *(const f32*)(msg + 0x10));
@@ -797,11 +805,14 @@ extern "C" void fn_3_2A16C(const u8* msg) {
     ApplyTransform(c, msg[0x36], *(const u16*)(msg + 0x34));
     c->mActive49 = msg[0x38];
 }
+#pragma pop
 
 CCreature* ToCreature(void* object); // (CCreature.cpp)
 CControllablePlayer* ControllerOf(CCreature* creature); // (CPlayer.cpp)
 
 // Creates a thought being from the host's message.
+#pragma push
+#pragma optimization_level 1
 extern "C" void fn_3_2A234(const u8* msg) {
     CCreature* t = CreateThoughtBeing(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4), (int)(msg + 0xC),
                                       *(const int*)(msg + 0x14));
@@ -811,6 +822,7 @@ extern "C" void fn_3_2A234(const u8* msg) {
     }
     fn_3_1F720(t, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
 }
+#pragma pop
 
 // Creates an abio from the host's message.
 #pragma push

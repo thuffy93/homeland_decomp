@@ -3419,6 +3419,8 @@ public:
 static const MenuGrid sSheetGrid = {0, 0x14, 0x22C, 0, 0, 1};
 
 // Opens the charge sheet at its last line.
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_3_31F90(CMyPlayer* p, const s16* msg) {
 #ifndef MODULE_ALONE
     s16 count = msg[1];
@@ -3436,6 +3438,7 @@ extern "C" void fn_3_31F90(CMyPlayer* p, const s16* msg) {
     m->mFrame->SetCursor(grid.mCount - 1);
 #endif
 }
+#pragma pop
 
 extern "C" void fn_3_32090(CMyPlayer* p, const s16* msg) {
 #ifndef MODULE_ALONE

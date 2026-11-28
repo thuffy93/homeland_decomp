@@ -94,6 +94,8 @@ template <>
 void TState<SCreature>::Update(SCreature*) {}
 
 // Tells the clients about it.
+#pragma push
+#pragma optimization_level 1
 void SAbio::V90(int noWarp) {
     u32 look = 0;
     memcpy(&look, &unk21, 3);
@@ -127,6 +129,7 @@ void SAbio::V90(int noWarp) {
         EndHostMsg();
     }
 }
+#pragma pop
 
 void SAbio::Escape() {
     mActionStates.Change(0);

@@ -398,6 +398,8 @@ extern "C" u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, u8 code) {
 // Applies a phenomenon to the opener and sends the result (0x275).
 #pragma push
 #pragma opt_propagation off
+#pragma push
+#pragma optimization_level 1
 extern "C" u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, u8 code) {
     u8 done = 0;
     u8 buffer[0x2EE];
@@ -424,6 +426,7 @@ extern "C" u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, u8 code) {
     box->OnPhenomenon(by, code, done);
     return done;
 }
+#pragma pop
 #pragma pop
 
 // An elemental hit on the opener (kinds 7-11: normal, fire, wind, cold, lightning).

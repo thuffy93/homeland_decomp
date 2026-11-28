@@ -127,6 +127,8 @@ u8 EffectCCrShotRemoteAttack::IsDone() {
 
 #pragma push
 #pragma opt_dead_assignments off
+#pragma push
+#pragma opt_common_subs off
 void EffectCCrShotRemoteAttack::Launch(Vec3* pos, f32* angle) {
     EffectScale p;
     GetPosition((Vec3*)&p);
@@ -152,6 +154,7 @@ void EffectCCrShotRemoteAttack::Launch(Vec3* pos, f32* angle) {
     pos->z = z;
     *angle = c->mFacing;
 }
+#pragma pop
 #pragma pop
 
 #pragma push

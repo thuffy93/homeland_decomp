@@ -1193,6 +1193,8 @@ int SPlayer::Bind(SCreature* monster) {
 // A monster stops binding it (0x208).
 #pragma push
 #pragma opt_loop_invariants off
+#pragma push
+#pragma opt_propagation off
 extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
     if (!monster) {
         HANG();
@@ -1223,6 +1225,7 @@ extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
     p->mZone->PlayerAverage();
     return 1;
 }
+#pragma pop
 #pragma pop
 
 // A monster binds it: its battle starts (0x260), waiting for its turn
@@ -1310,6 +1313,8 @@ void SPlayer::OnEscaped() {
 SMonster* CreatureCallC7BAC(CCreature* c);
 
 // Every monster binding it lets go (0x209).
+#pragma push
+#pragma optimization_level 2
 void SPlayer::V11C(int cause) {
     BindList* list = &mBinders;
     u8 bound = V114() != 0;
@@ -1341,6 +1346,7 @@ void SPlayer::V11C(int cause) {
         }
     }
 }
+#pragma pop
 
 // Its battle is over.
 void SPlayer::EndBattle(int cause) {
@@ -1868,6 +1874,8 @@ u8 SPlayer::V130(SCreature* other) {
 // Stops pre-binding the monster.
 #pragma push
 #pragma opt_loop_invariants off
+#pragma push
+#pragma opt_common_subs off
 void SPlayer::Unprebind(SCreature* monster, int cause) {
     if (!monster) {
         HANG();
@@ -1879,6 +1887,7 @@ void SPlayer::Unprebind(SCreature* monster, int cause) {
     key.mId = monster->mId;
     RemovePreBinder(FindIter(&mBinders, key), cause);
 }
+#pragma pop
 #pragma pop
 
 void SMonsterLeft(SMonster* m, SCreature* player, int cause);

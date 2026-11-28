@@ -405,9 +405,12 @@ static inline const char* const& CitizenName(int kind) {
 
 #pragma push
 #pragma scheduling off
+#pragma push
+#pragma optimization_level 0
 const char* Creature::GetName() {
     return CitizenName(unk2);
 }
+#pragma pop
 #pragma pop
 
 int Creature::GetHitBonus() {

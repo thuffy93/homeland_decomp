@@ -236,6 +236,8 @@ void SMonster::ClearEvent() {
 }
 
 // Tells the clients about it (0x17F, and its team: 0x1F4).
+#pragma push
+#pragma optimization_level 1
 void SMonster::V90(int noWarp) {
     u32 look = 0;
     memcpy(&look, &unk21, 3);
@@ -293,6 +295,7 @@ void SMonster::V90(int noWarp) {
         }
     }
 }
+#pragma pop
 
 int SMonster::GetHitBonus() {
     return MonsterHitBonus(Stats(unk2));
