@@ -30,7 +30,7 @@ s32 fn_8008A47C(u8 *arg0, s32 arg1, s16 arg2);
 s32 fn_8008A538(s16 arg0, s32 arg1, s16 arg2, s32 arg3);
 s32 fn_8008A6CC(s16 arg0);
 s16 fn_8008A980(u32 arg0, s32 arg1, u32 arg2, s16 arg3);
-s32 fn_8008AC64(void);
+s32 fn_8008AC64(u32 arg0, u32 arg1);
 u8 *fn_8008AC98(u32 arg0, u32 arg1);
 s32 fn_8008ADD0(u32 arg0, u32 arg1, s32 arg2, u16 arg3, u32 arg4);
 s16 fn_8008AEF8(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5);
@@ -435,8 +435,8 @@ loop_37:
     return 0;
 }
 
-s32 fn_8008AC64(void) {
-    if (fn_8008AC98(0, 0 /* arity */) != 0U) {
+s32 fn_8008AC64(u32 arg0, u32 arg1) {
+    if (fn_8008AC98(arg0, arg1) != 0U) {
         return 1;
     }
     return 0;

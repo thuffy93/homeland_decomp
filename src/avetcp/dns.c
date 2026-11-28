@@ -202,19 +202,20 @@ void fn_800866B0(s16 sock);
 s16 fn_80086518(s16 query, UdpRecvInfo* info);
 
 s32 dns_term(void) {
-    DnsQuery* q;
-    s16 i;
     s32 r;
+    s16 i;
+    DnsState* d = &gDns;
+    DnsQuery* q;
 
-    gDns.mActive = 0;
-    q = gDns.mQueries;
+    d->mActive = 0;
     r = fn_8009D044(fn_80085F98);
-    for (i = 0; i < gDns.mQueryCount; i++, q++) {
+    q = d->mQueries;
+    for (i = 0; i < d->mQueryCount; i++, q++) {
         if (q->mUsed != 0) {
             fn_80087080(q);
         }
     }
-    fn_800731BC(&gDns);
+    fn_800731BC(d);
     return r;
 }
 
@@ -272,13 +273,15 @@ s32 dns_init(void) {
 }
 
 s32 dns_close(s16 n) {
-    if (n < 0 || n > gDns.mQueryCount) {
+    DnsState *d = &gDns;
+
+    if (n < 0 || n > d->mQueryCount) {
         return -2;
     }
-    if (gDns.mQueries[n].mUsed == 0) {
+    if (d->mQueries[n].mUsed == 0) {
         return -2;
     }
-    return fn_80087080(&gDns.mQueries[n]);
+    return fn_80087080(&d->mQueries[n]);
 }
 
 /* Collects a forward lookup's result: the addresses (count in and out) and
@@ -704,16 +707,17 @@ void fn_80086220(DnsQuery* q) {
 
 /* The next server to ask for a query. */
 AveAddr* fn_80086398(DnsQuery* q) {
+    DnsState* d = &gDns;
     AveAddr* s;
     s16 i;
 
-    for (i = 0; i < gDns.mServerCount; i++) {
-        s = &gDns.mServers[(q->mFirst + q->mTried) % gDns.mServerCount];
+    for (i = 0; i < d->mServerCount; i++) {
+        s = &d->mServers[(q->mFirst + q->mTried) % d->mServerCount];
         if (s->mFamily != 0) {
-            if (q->mTried < gDns.mTries) {
+            if (q->mTried < d->mTries) {
                 return s;
             }
-            return 0;
+            break;
         }
         q->mTried++;
     }
@@ -835,6 +839,7 @@ s16 fn_80086740(DnsQuery* q, const u8* name, s16 len) {
     u8* m;
     u8* qd;
     s16 n;
+    s16 total;
     u16 tail[2];
 
     m = q->mBuf->mData;
@@ -852,8 +857,10 @@ s16 fn_80086740(DnsQuery* q, const u8* name, s16 len) {
     }
     tail[0] = 0x1C;
     tail[1] = 1;
-    fn_80074960(qd + n, tail, 4);
-    q->mBuf->mLen = n + 0xC + 4;
+    qd += n;
+    total = n + 0xC;
+    fn_80074960(qd, tail, 4);
+    q->mBuf->mLen = total + 4;
     return 0;
 }
 
@@ -862,6 +869,7 @@ s16 fn_80086800(DnsQuery* q, const u8* name, s16 len) {
     u8* m;
     u8* qd;
     s16 n;
+    s16 total;
     u16 tail[2];
 
     m = q->mBuf->mData;
@@ -879,45 +887,46 @@ s16 fn_80086800(DnsQuery* q, const u8* name, s16 len) {
     }
     tail[0] = 1;
     tail[1] = 1;
-    fn_80074960(qd + n, tail, 4);
-    q->mBuf->mLen = n + 0xC + 4;
+    qd += n;
+    total = n + 0xC;
+    fn_80074960(qd, tail, 4);
+    q->mBuf->mLen = total + 4;
     return 0;
 }
 
 /* Encodes a dotted name as DNS labels (a length byte before each part):
  * the encoded length, or -2 for an empty or over-long label. */
 s16 fn_800868BC(u8* dst, const u8* name, s16 len) {
-    u8* lenp;
-    u8* out;
     s16 i;
     u8 n;
+    u8* lenp;
     u8 c;
 
     lenp = dst;
     n = 0;
     i = 0;
-    out = dst + 1;
-    for (; i < len; i++, out++, name++) {
+    dst++;
+    for (; i < len; i++, dst++, name++) {
         c = *name;
-        if (c == '.') {
+        if ((s32) c == '.') {
             if (n == 0) {
                 return -2;
             }
             *lenp = n;
-            lenp = out;
+            lenp = dst;
             n = 0;
         } else {
             if (++n > 0x3F) {
                 return -2;
             }
-            *out = c;
+            *dst = c;
         }
     }
     if (n == 0) {
         return -2;
     }
     *lenp = n;
-    *out = 0;
+    *dst = 0;
     return len + 2;
 }
 

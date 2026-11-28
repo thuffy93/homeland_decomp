@@ -92,7 +92,7 @@ s32 fn_8008D508(s16 arg0, s32 arg1, s16 arg2, s32 arg3);
 s32 fn_8008D6C0(s16 arg0);
 s16 fn_8008DAC8(u8 *arg0, s16 arg1);
 s16 fn_8008E154(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
-s32 fn_8008E6E0(void);
+s32 fn_8008E6E0(u8 *arg0, s32 arg1);
 u8 *fn_8008E714(u8 *arg0, s32 arg1);
 s16 fn_8008E92C(s32 arg0, s16 arg1, u8 *arg2, s16 arg3, s16 arg4, s16 arg5);
 s32 fn_8008EB5C(s32 n);
@@ -2267,8 +2267,8 @@ block_74:
     return var_r26;
 }
 
-s32 fn_8008E6E0(void) {
-    if (fn_8008E714(0, 0 /* arity */) != 0U) {
+s32 fn_8008E6E0(u8 *arg0, s32 arg1) {
+    if (fn_8008E714(arg0, arg1) != 0U) {
         return 1;
     }
     return 0;

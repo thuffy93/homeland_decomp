@@ -536,3 +536,27 @@ Saved registers are given out by declaration order (first-declared highest), so 
 - **fn_8007B768:** the cursor is the address-taken parameter `&arg2`, not a local copy, then slotfit for the frame (98.70 -> 98.74%).
 
 **Tried without effect:** inline `In6*` predicates for fn_8008F86C's scope chain (61%: the m2c flag form is the original's shape); fn_8008489C's tail as if/assign, switch, or with s16 ternary arms (all worse); `c` reloaded at fn_80086EBC's loop head (81%); `k` as s32/u8/s8/u16 in fn_8007B768.
+
+## Polish pass 14 (mid band, 60-90%)
+
+28 functions made exact by hand from the asm; 40 up in all, 0 down (report.json). No new unit Matching.
+
+Patterns that closed them:
+- **Forwarding wrappers take their callee's real parameters** (m2c drafted them with no parameters and passed zeros): `s32 fn_80082254(s16 a, s32 b) { return fn_80082AFC(a, b); }`. Use the callee's exact types (an `s16` stays unextended), and return its result. Same for fn_80082274/344/364, fn_8008AC64, fn_8008E6E0.
+- **Unused leading parameters:** if the body reads r4 first, the function has an unused first parameter (fn_80074BAC).
+- **Callers show the real signature:** `DHCP_get_gateway` is `(s32 unused, void *addr)`, as the game's mpsNetwork.inc calls it. fn_80088A30 takes six parameters `(list, to, from, opt, b, proto)`, as its callers pass them. Grep the callers before trusting m2c's parameter list.
+- **Counted searches are `for` loops with an int index:** a u16-count `mtctr`/`bdnz` loop comes from `for (i = 0; i < count; i++) { ... break; }` (fn_800738A0, fn_800738D8, fn_800741C8, where the compiler unrolled 8 entries). m2c's goto/decrement form doesn't give `bdnz`.
+- **Bottom-tested loops** (`b` to the test, body, test at the end) are `while (n > 0) {...}` or `while (n != 0) {...}` (fn_8008364C, fn_8007E154).
+- **Volatile scratch registers follow assignment order** for loop pointers and indices. Swapping two assignments closed fn_800738D8; `tools/avetcp/asgfit.py <unit> <fn> "<stmt>" ...` tries all orders of a run of assignments.
+- **Stores the original keeps before a load:** `DHCP_get_gateway`/`DHCP_get_dns` write the error global through a volatile access (`DHCP_ERR_V`) only in those two functions; making the global itself volatile lowered DHCP_init.
+- **A typed struct pointer stops the field-address hoist** (fn_800744C0, fn_8007FC5C, fn_8009C314). A one-bit flag at 0x204 read with `extrwi` and cleared with `rlwimi` is a `u8 m : 1` bitfield.
+- **Duplicated tests are an inlined helper:** fn_8007FC5C inlines fn_8007FC38, and fn_8009C314's `flag ? a : b + a` is an inline returning the pending bytes.
+- **Local base pointers** to a global's address (`DnsState *d = &gDns;`) for dns_close, dns_term, fn_80086398, fn_80093978 and fn_800821D4; in dns_term the table load also moves after the call.
+- **Reuse the parameter as the cursor:** fn_800868BC advances `dst` itself instead of a separate `out`.
+- **Six paired `lwz`/`stw` are one struct assignment** (fn_8007B6C4: `*(LcpOptBlock *)(t + 0x1C) = *(LcpOptBlock *)(t + 4)`).
+- **Frame and slot fillers:** an unused local fixes an 8-byte-short frame (fn_800821D4); `s32 spC; s32 fill;` in that order puts spC at 0xC (fn_800724A8).
+- **Block order of a retry loop:** `if (A) goto retry; if (B == 1) goto receive; retry: ...; goto loop; receive:` gives the original's placement (fn_800724A8).
+- **A min written as a ternary** into one `s16` local (fn_8007C570, fn_800966A8).
+- **A counted multiply-accumulate as separate `r +=` statements** gives the original's add order (fn_80073840).
+
+Resisted this pass: fn_800745C8/fn_800746F8 (98%, base and loop pointer swapped, no declaration or assignment order fixes it); fn_80086740/fn_80086800 (91%, the compiler folds `n + 0xC` back into `n` and keeps `n` live); fn_8007E058 (88%, the string lengths need an int-returning fn_800748E0 declaration, which would change other functions); fn_80088A30 (97%, an `extsh` after fn_8008BF48 whose `s16` declaration the rest of the file needs); fn_80083E78 (92%), fn_8009DCDC (97%), fn_80073E7C (92%), DHCP_hostname (96%).

@@ -451,31 +451,45 @@ void fn_8007FBCC(u8 *arg0, s32 arg1) {
 
 void fn_8007FC38(u8 *arg0) {
     if (arg0 != NULL) {
-        if ((u8) FIELD(arg0, u8 *, 0x18) != 1) {
-            return;
+        if (arg0[0x18] == 1) {
+            arg0[0x18] = 0;
         }
-        FIELD(arg0, u8 *, 0x18) = 0U;
+    }
+}
+
+typedef struct PppTimer {
+    u8 pad0[4];
+    u32 mPeriod;
+    u32 mLeft;
+    u8 mTask[4];
+    u32 mTaskOn;
+    u8 pad14[4];
+    u8 mOn;
+} PppTimer;
+
+static inline void PppTimerStop(PppTimer *t) {
+    if (t != NULL) {
+        if (t->mOn == 1) {
+            t->mOn = 0;
+        }
     }
 }
 
 void fn_8007FC5C(u8 *arg0) {
-    u32 temp_r0_2;
-    u8 temp_r0;
+    PppTimer *t = (PppTimer *) arg0;
 
-    if (arg0 != NULL) {
-        temp_r0 = FIELD(arg0, u8 *, 0x18);
-        if ((temp_r0 == 1) && (arg0 != NULL) && (temp_r0 == 1)) {
-            FIELD(arg0, u8 *, 0x18) = 0U;
+    if (t != NULL) {
+        if (t->mOn == 1) {
+            PppTimerStop(t);
         }
-        temp_r0_2 = FIELD(arg0, u32 *, 4);
-        if (temp_r0_2 != 0U) {
-            FIELD(arg0, u32 *, 8) = temp_r0_2;
-            if ((u32) FIELD(arg0, u32 *, 8) == 0U) {
-                FIELD(arg0, u32 *, 8) = 1U;
+        if (t->mPeriod != 0U) {
+            t->mLeft = t->mPeriod;
+            if (t->mLeft == 0U) {
+                t->mLeft = 1U;
             }
-            fn_80073DF8(arg0 + 0xC);
-            if ((u32) FIELD(arg0, u32 *, 0x10) != 0U) {
-                FIELD(arg0, u8 *, 0x18) = 1U;
+            fn_80073DF8(t->mTask);
+            if (t->mTaskOn != 0U) {
+                t->mOn = 1;
             }
         }
     }

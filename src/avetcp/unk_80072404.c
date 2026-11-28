@@ -105,29 +105,37 @@ s32 fn_80072404(void) {
     }
 }
 
+typedef struct AveSend {
+    s32 mDev;
+    s32 mLeft;
+} AveSend;
+
 void fn_800724A8(void) {
     s32 spC;
-    s32 *temp_r3;
+    s32 fill; /* stack filler: spC sits at 0xC in the original */
+    AveSend *t;
 
 loop_1:
-    temp_r3 = fn_80072544();
-    if (temp_r3 == NULL) {
+    t = (AveSend *) fn_80072544();
+    if (t == NULL) {
         fn_80074548();
         goto loop_1;
     }
 loop_3:
     if (fn_800A7C04() != 0) {
-block_5:
-        fn_80074508();
-        goto loop_3;
+        goto retry;
     }
-    if (fn_800A77F0(FIELD(temp_r3, s32 *, 0), FIELD(temp_r3, s32 *, 4), fn_8007272C) != 1) {
-        goto block_5;
+    if (fn_800A77F0(t->mDev, t->mLeft, fn_8007272C) == 1) {
+        goto receive;
     }
+retry:
+    fn_80074508();
+    goto loop_3;
+receive:
     do {
         OSReceiveMessage(lbl_8048E4F8, &spC, 1);
-        FIELD(temp_r3, s32 *, 4) -= spC;
-    } while ((s32) FIELD(temp_r3, s32 *, 4) > 0);
+        t->mLeft -= spC;
+    } while (t->mLeft > 0);
     fn_80074508();
     goto loop_1;
 }

@@ -50,7 +50,7 @@ s32 dix_term(void);
 s16 dix_init(void);
 u8 *fn_8008398C(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
 s32 fn_80083C08(s16 arg0, s16 arg1, u8 *arg2, s32 arg3);
-s16 fn_80083E78(s16 arg0);
+s16 fn_80083E78(s16 arg0, u8 *arg1, u8 *arg2);
 s32 fn_80083F0C(s16 arg0, s32 arg1);
 s32 fn_80083FB8(s16 arg0, s16 arg1, u8 *arg2);
 s32 fn_80084110(s16 arg0, s16 arg1, s32 arg2);
@@ -357,8 +357,9 @@ found:
     return -0x111;
 }
 
-s16 fn_80083E78(s16 arg0) {
+s16 fn_80083E78(s16 arg0, u8 *arg1, u8 *arg2) {
     u8 *temp_r6;
+    s16 h;
 
     if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A2220, s16 *, 4))) {
         return -0x111;
@@ -370,8 +371,8 @@ s16 fn_80083E78(s16 arg0) {
     if ((s32) FIELD(temp_r6, u16 *, 6) != 0x800) {
         return -2;
     }
-    if ((s16) FIELD(temp_r6, s16 *, 8) >= 0) {
-        return fn_80082344();
+    if ((h = FIELD(temp_r6, s16 *, 8)) >= 0) {
+        return fn_80082344(h, arg1, arg2);
     }
     return -2;
 }

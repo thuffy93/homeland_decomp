@@ -185,10 +185,12 @@ s32 fn_8009A49C(u8 *arg0);
 s32 fn_8009A4AC(u8 *arg0);
 
 s32 fn_80093978(void) {
+    u8 *p = lbl_804A2360;
+
     fn_80094C80(fn_80094154);
-    fn_80073480(lbl_804A2360);
-    FIELD(lbl_804A2360, s16 *, 0) = 0;
-    FIELD(lbl_804A2360, s16 *, 2) = 0;
+    fn_80073480(p);
+    ((s16 *) p)[0] = 0;
+    ((s16 *) p)[1] = 0;
     return 0;
 }
 
@@ -1994,12 +1996,7 @@ s16 fn_800966A8(u8 *arg0) {
 
     temp_r3 = fn_80088E50(arg0 + 0x27C, arg0 + 0x290);
     var_r0 = FIELD(arg0, u16 *, 0x264);
-    if ((s32) var_r0 < temp_r3) {
-
-    } else {
-        var_r0 = (u16) temp_r3;
-    }
-    return (s16) var_r0;
+    return (s16) ((s32) var_r0 < temp_r3 ? var_r0 : temp_r3);
 }
 
 u8 *fn_800966F8(u8 *arg0, u16 *arg1, u8 *arg2, u8 *arg3) {

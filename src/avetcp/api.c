@@ -403,11 +403,11 @@ s32 tcp_cancel(s32 h, s32 a) {
 
 typedef void (*TcbCallback)(s32 a, s32 b, s32 c, s32 d);
 
-s32 fn_8009DCDC(s16 n, TcbCallback cb, s16 result, s32* arg) {
+s32 fn_8009DCDC(s16 n, TcbCallback cb, s32 result, s32* arg) {
     Tcb* t = TCB(n);
 
     if (cb != 0 && !(t->mCloseWait.mFlags & 8)) {
-        cb(result, n, *arg, 0);
+        ((void (*)(s32, s32, s32)) cb)(result, n, *arg);
     } else if (!(t->mSendWait.mFlags & 4)) {
         t->mCloseWait.mResult = result;
         t->mSendWait.mFlags |= 4;

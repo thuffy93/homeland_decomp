@@ -48,7 +48,7 @@ s16 fn_800881AC(u8 arg0, s8 arg1, s32 arg2, s32 arg3, u8 *arg4);
 s16 fn_800882E4(u8 *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4);
 s16 fn_800886D4(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3);
 s16 fn_800888DC(u8 arg0, s8 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5);
-s32 fn_80088A30(u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4, s32 arg5);
+s16 fn_80088A30(u8 *list, u8 *to, u8 *from, u8 *opt, s32 b, s32 proto);
 u16 fn_80088AB4(u8 *arg0, u8 *arg1);
 s16 fn_80088B20(u8 *arg0, u8 *arg1);
 s32 fn_80088C18(u8 *arg0, u8 *arg1);
@@ -493,17 +493,14 @@ s16 fn_800888DC(u8 arg0, s8 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5) {
     return 0;
 }
 
-s32 fn_80088A30(u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4, s32 arg5) {
-    s32 temp_r0;
-
-    temp_r0 = FIELD(arg2, s32 *, 0);
-    switch (temp_r0) {                              /* irregular */
+/* IP output by address family: 4 is IPv4 (the TOS/TTL/DF options), 6 IPv6 */
+s16 fn_80088A30(u8 *list, u8 *to, u8 *from, u8 *opt, s32 b, s32 proto) {
+    switch (*(s32 *) from) {
     case 4:
-        return fn_80089A10(FIELD(arg1, s32 *, 4), FIELD(arg2, s32 *, 4), FIELD(arg3, u8 *, 0), FIELD(arg3, u8 *, 1), FIELD(arg3, u8 *, 2), arg5);
+        return fn_80089A10(list, *(s32 *) (to + 4), *(s32 *) (from + 4), opt[0], opt[1], opt[2], proto);
     case 6:
-        return fn_8008BF48(arg1 + 4, arg2 + 4, arg4, arg5);
+        return fn_8008BF48(list, to + 4, from + 4, b, proto);
     case 0:
-        /* fallthrough */
     default:
         return -2;
     }

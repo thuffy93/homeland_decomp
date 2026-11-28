@@ -875,9 +875,8 @@ s32 fn_80076E60(u8 *arg0) {
 }
 
 s32 fn_80076E88(u8 *arg0) {
-    u8 *temp_r4;
+    u8 *temp_r4 = arg0 + 0xA0;
 
-    temp_r4 = arg0 + 0xA0;
     FIELD(arg0, s8 *, 0xA0) = 1;
     FIELD(arg0, u8 *, 0xA2) |= 0x10;
     FIELD(arg0, u8 *, 2) |= 0x10;
@@ -1574,7 +1573,8 @@ s32 fn_800780C0(s16 arg0) {
     if ((arg0 != 0) && (arg0 != 1)) {
         return -0x112;
     }
-    temp_r4 = lbl_804A0AF8 + (arg0 * 4);
+    temp_r4 = lbl_804A0AF8;
+    temp_r4 += arg0 * 4;
     FIELD(temp_r4, s16 *, 2) = 0;
     FIELD(temp_r4, s16 *, 4) = 0;
     return 0;

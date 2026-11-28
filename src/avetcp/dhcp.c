@@ -84,6 +84,8 @@ extern u32 lbl_804D8CA0;
 extern s32 lbl_804D8CA4;
 extern s32 lbl_804D8CA8;
 extern s32 lbl_804D8CAC;    /* the last error */
+/* the API getters write it as a volatile (their store comes before the state load) */
+#define DHCP_ERR_V (*(volatile s32 *) &lbl_804D8CAC)
 
 #define gMsg lbl_804A2538
 #define gHostName (lbl_804A2538 + 0x1294)
@@ -728,7 +730,7 @@ s32 fn_800A057C(void) {
 
 /* Sets the host name sent with the messages. */
 s32 DHCP_hostname(const u8* name) {
-    u16 n;
+    u32 n;
 
     lbl_804D8CAC = 0;
     if (name == 0) {
@@ -814,33 +816,33 @@ u8 fn_800A0B08(u8* opts, u8 code, u8** out) {
 }
 
 /* The router learned (as option 6 of the table). */
-s32 DHCP_get_gateway(void* addr) {
-    lbl_804D8CAC = 0;
+s32 DHCP_get_gateway(s32 unused, void* addr) {
+    DHCP_ERR_V = 0;
     if (lbl_804D6AEC != 3 && lbl_804D6AEC != 4 && lbl_804D6AEC != 5) {
-        lbl_804D8CAC = 2;
+        DHCP_ERR_V = 2;
         return -1;
     }
     if (fn_800A14F8(6, addr) != 0) {
-        lbl_804D8CAC = 0x10;
+        DHCP_ERR_V = 0x10;
     }
     return 0;
 }
 
 /* The domain name and the two name servers learned. */
 s32 DHCP_get_dns(s32 unused, void* domain, void* dns1, void* dns2) {
-    lbl_804D8CAC = 0;
+    DHCP_ERR_V = 0;
     if (lbl_804D6AEC != 3 && lbl_804D6AEC != 4 && lbl_804D6AEC != 5) {
-        lbl_804D8CAC = 2;
+        DHCP_ERR_V = 2;
         return -1;
     }
     if (fn_800A14F8(4, dns1) != 0) {
-        lbl_804D8CAC = 0xE;
+        DHCP_ERR_V = 0xE;
     }
-    if (fn_800A14F8(5, dns2) != 0 && lbl_804D8CAC == 0) {
-        lbl_804D8CAC = 0xF;
+    if (fn_800A14F8(5, dns2) != 0 && DHCP_ERR_V == 0) {
+        DHCP_ERR_V = 0xF;
     }
-    if (fn_800A14F8(3, domain) != 0 && lbl_804D8CAC == 0) {
-        lbl_804D8CAC = 0xD;
+    if (fn_800A14F8(3, domain) != 0 && DHCP_ERR_V == 0) {
+        DHCP_ERR_V = 0xD;
     }
     return 0;
 }

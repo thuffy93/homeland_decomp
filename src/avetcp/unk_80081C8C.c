@@ -41,11 +41,11 @@ s32 fn_80081C8C(s16 arg0);
 void fn_80081DA0(void);
 s32 fn_800821D4(void);
 void fn_80082234(void);
-void fn_80082254(void);
-void fn_80082274(void);
+s32 fn_80082254(s16 arg0, s32 arg1);
+s32 fn_80082274(s16 arg0, s32 arg1);
 s32 fn_80082294(s16 arg0);
-void fn_80082344(void);
-void fn_80082364(void);
+s16 fn_80082344(s16 arg0, u8 *arg1, u8 *arg2);
+s16 fn_80082364(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, u32 arg5, s8 arg6, u32 arg7);
 s32 fn_80082384(void);
 s32 fn_800824DC(u8 *arg0, s16 arg1, s16 arg2, s16 arg3);
 void fn_80082750(void);
@@ -245,13 +245,16 @@ void fn_80081DA0(void) {
 }
 
 s32 fn_800821D4(void) {
+    u8 *p = lbl_804A21F8;
+    u8 *fill; /* frame filler: the original's frame is 8 bytes bigger */
+
     fn_80094F64(0x806);
     fn_80094C80(fn_80082750);
-    fn_80073504(lbl_804A21F8);
-    FIELD(lbl_804A21F8, s16 *, 0) = 0;
-    FIELD(lbl_804A21F8, s16 *, 2) = 0;
-    FIELD(lbl_804A21F8, s16 *, 4) = 0;
-    FIELD(lbl_804A21F8, s16 *, 8) = 0;
+    fn_80073504(p);
+    ((s16 *) p)[0] = 0;
+    ((s16 *) p)[1] = 0;
+    ((s16 *) p)[2] = 0;
+    ((s16 *) p)[4] = 0;
     return 0;
 }
 
@@ -259,12 +262,12 @@ void fn_80082234(void) {
     fn_80082384();
 }
 
-void fn_80082254(void) {
-    fn_80082AFC(0, 0 /* arity */);
+s32 fn_80082254(s16 arg0, s32 arg1) {
+    return fn_80082AFC(arg0, arg1);
 }
 
-void fn_80082274(void) {
-    fn_80082C34(0, 0 /* arity */);
+s32 fn_80082274(s16 arg0, s32 arg1) {
+    return fn_80082C34(arg0, arg1);
 }
 
 s32 fn_80082294(s16 arg0) {
@@ -292,12 +295,12 @@ s32 fn_80082294(s16 arg0) {
     return 0;
 }
 
-void fn_80082344(void) {
-    fn_80082838(0, 0, 0 /* arity */);
+s16 fn_80082344(s16 arg0, u8 *arg1, u8 *arg2) {
+    return fn_80082838(arg0, arg1, arg2);
 }
 
-void fn_80082364(void) {
-    fn_80082DBC(0, 0, 0, 0, 0, 0, 0, 0 /* arity */);
+s16 fn_80082364(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, u32 arg5, s8 arg6, u32 arg7) {
+    return fn_80082DBC(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 }
 
 s32 fn_80082384(void) {
@@ -1076,8 +1079,7 @@ u8 *fn_8008364C(s16 arg0) {
     var_r7 = FIELD(lbl_804A21F8, s16 *, 0);
     var_r6 = FIELD(lbl_804A21F8, u8 **, 0x10);
     var_r3 = NULL;
-loop_8:
-    if (var_r7 > 0) {
+    while (var_r7 > 0) {
         temp_r4 = FIELD(var_r6, s16 *, 0);
         if ((temp_r4 != 0) && (temp_r4 != arg0)) {
             if (var_r3 == NULL) {
@@ -1088,7 +1090,6 @@ loop_8:
         }
         var_r7 -= 1;
         var_r6 += 0x18;
-        goto loop_8;
     }
     return var_r3;
 }

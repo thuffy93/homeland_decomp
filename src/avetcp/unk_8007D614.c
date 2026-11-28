@@ -532,17 +532,15 @@ s32 fn_8007E154(u8 *arg0, u16 arg1) {
 
     var_r31 = arg1;
     var_r30 = arg0;
-loop_5:
-    if (var_r31 == 0) {
-        return 0;
+    while (var_r31 != 0) {
+        if ((fn_80072B1C(1, &sp10, &spE) != 0) && (spE != 1)) {
+            return -1;
+        }
+        var_r31 -= 1;
+        *var_r30 = sp10;
+        var_r30 += 1;
     }
-    if ((fn_80072B1C(1, &sp10, &spE) != 0) && (spE != 1)) {
-        return -1;
-    }
-    var_r31 -= 1;
-    *var_r30 = sp10;
-    var_r30 += 1;
-    goto loop_5;
+    return 0;
 }
 
 s32 fn_8007E1D4(s32 arg0, s32 arg1) {

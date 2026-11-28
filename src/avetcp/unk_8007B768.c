@@ -513,26 +513,23 @@ s32 fn_8007C544(void) {
 }
 
 s16 fn_8007C570(u8 *arg0, s32 arg1, u16 arg2) {
-    u16 var_r4;
+    s16 n;
 
     if (arg1 == 0) {
         return 0;
     }
-    var_r4 = FIELD(arg0, u16 *, 4);
-    if (var_r4 < arg2) {
-
-    } else {
-        var_r4 = arg2;
-    }
-    fn_80074960((void*)(arg1), (const void*)(FIELD(arg0, s32 *, 0)), (u32)((s16) var_r4));
-    return (s16) var_r4;
+    n = FIELD(arg0, u16 *, 4) < arg2 ? FIELD(arg0, u16 *, 4) : arg2;
+    fn_80074960((void*)(arg1), (const void*)(FIELD(arg0, s32 *, 0)), (u32) n);
+    return n;
 }
 
 s32 *fn_8007C5D4(s32 arg0, u16 arg1) {
     s32 *temp_r31;
+    s32 *head;
 
-    FIELD(FIELD(lbl_804A0C90, s32 **, 0xC), s32 *, 0) = (s32) ((u8 *) FIELD(lbl_804A0C90, s32 **, 0xC) + ((FIELD(lbl_804A0C90, s32 *, 0) + 0x83) & 0xFFFFFFFC));
-    temp_r31 = FIELD(lbl_804A0C90, s32 **, 0xC);
+    head = FIELD(lbl_804A0C90, s32 **, 0xC);
+    *head = (s32) ((u8 *) head + ((FIELD(lbl_804A0C90, s32 *, 0) + 0x83) & 0xFFFFFFFC));
+    temp_r31 = head;
     fn_80074960((void *) FIELD(temp_r31, s32 *, 0), (const void *) arg0, arg1);
     FIELD(temp_r31, u16 *, 4) = arg1;
     return temp_r31;

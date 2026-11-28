@@ -1080,25 +1080,30 @@ s32 fn_8009BB54(u32 off, u32 len, IoList* out, Tcb* t) {
     return 0;
 }
 
-s32 fn_8009C314(s32 arg0, u8 *arg1, s32 arg2) {
-    u32 temp_r0;
-    u32 var_r0;
+typedef struct SendPend {
+    u8 pad0[0x20];
+    s32 m20;
+    u8 pad24[0x10];
+    u32 m34;
+    u8 pad38[0x1FC - 0x38];
+    s32 m1FC;
+    u8 pad200[4];
+    u8 mFlag : 1;
+    u8 mRest : 7;
+} SendPend;
 
-    temp_r0 = ((u8) FIELD(arg1, u8 *, 0x204) >> 7U) & 1;
-    if (temp_r0 == 1) {
-        if (temp_r0 != 0) {
-            var_r0 = FIELD(arg1, u32 *, 0x34);
-        } else {
-            var_r0 = FIELD(arg1, s32 *, 0x20) + FIELD(arg1, u32 *, 0x34);
-        }
-        if (var_r0 != 0U) {
-            return -1;
-        }
-        goto block_6;
+static inline u32 SendPendBytes(SendPend *t) {
+    return t->mFlag ? t->m34 : t->m20 + t->m34;
+}
+
+s32 fn_8009C314(s32 arg0, u8 *arg1, s32 arg2) {
+    SendPend *t = (SendPend *) arg1;
+
+    if (t->mFlag == 1 && SendPendBytes(t) != 0) {
+        return -1;
     }
-block_6:
-    FIELD(arg1, s32 *, 0x1FC) = arg2;
+    t->m1FC = arg2;
     fn_80074960((void*)(arg1 + 0x2C), (const void*)(arg0), (u32)(0x9C));
-    FIELD(arg1, u8 *, 0x204) &= ~0x80;
+    t->mFlag = 0;
     return 0;
 }

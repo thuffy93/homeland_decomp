@@ -968,6 +968,11 @@ void fn_8007B6B4(u8 *arg0) {
     *FIELD(arg0, s8 **, 0xC) = 1;
 }
 
+/* the negotiated options, copied whole into the acknowledged set */
+typedef struct LcpOptBlock {
+    s32 m[6];
+} LcpOptBlock;
+
 void fn_8007B6C4(u8 *arg0) {
     s32 spC;
     u8 *temp_r31;
@@ -977,12 +982,7 @@ void fn_8007B6C4(u8 *arg0) {
         fn_80073DF8(&spC);
         FIELD(temp_r31, s32 *, 0x10) += spC;
     }
-    FIELD(temp_r31, s32 *, 0x1C) = (s32) FIELD(temp_r31, s16 *, 4);
-    FIELD(temp_r31, s32 *, 0x20) = (s32) FIELD(temp_r31, s32 *, 8);
-    FIELD(temp_r31, s32 *, 0x24) = (s32) FIELD(temp_r31, s32 *, 0xC);
-    FIELD(temp_r31, s32 *, 0x28) = (s32) FIELD(temp_r31, s32 *, 0x10);
-    FIELD(temp_r31, s32 *, 0x2C) = (s32) FIELD(temp_r31, s32 *, 0x14);
-    FIELD(temp_r31, s32 *, 0x30) = (s32) FIELD(temp_r31, s32 *, 0x18);
+    *(LcpOptBlock *) (temp_r31 + 0x1C) = *(LcpOptBlock *) (temp_r31 + 4);
     FIELD(temp_r31, s16 *, 0) |= FIELD(temp_r31, s16 *, 4);
     FIELD(temp_r31, s16 *, 0x50) = 0;
     FIELD(temp_r31, s16 *, 0x34) |= FIELD(temp_r31, s16 *, 0x38);

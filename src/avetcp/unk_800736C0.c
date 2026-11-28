@@ -110,7 +110,7 @@ s32 fn_80074920(const void* a, const void* b, u32 n);
 void fn_80074940(void* dst, s32 c, u32 n);
 s32 fn_80074980(u8 *arg0);
 void fn_80074A08(u8 *arg0);
-s32 fn_80074BAC(u8 *arg1);
+s32 fn_80074BAC(u8 *arg0, u8 *arg1);
 s32 fn_80074BD8(u8 *arg0, s32 arg1);
 void fn_80074C90(void);
 void fn_80074C94(u8 *arg0);
@@ -217,6 +217,7 @@ block_22:
 
 s32 fn_80073840(u8 *arg0) {
     s32 var_r7;
+    s32 r;
 
     var_r7 = 2;
     if ((s16) FIELD(arg0, s16 *, 0) != 0) {
@@ -225,50 +226,41 @@ s32 fn_80073840(u8 *arg0) {
     if ((s16) FIELD(arg0, s16 *, 2) != 0) {
         var_r7 += 2;
     }
-    return ((FIELD(arg0, s32 *, 0xC) + 0x330) * var_r7) + ((FIELD(arg0, s32 *, 8) + 0xC) * FIELD(arg0, u16 *, 6) * 2) + (FIELD(arg0, s32 *, 0x14) * 2) + FIELD(arg0, s32 *, 0x18);
+    r = (FIELD(arg0, s32 *, 0xC) + 0x330) * var_r7;
+    r += (FIELD(arg0, s32 *, 8) + 0xC) * FIELD(arg0, u16 *, 6) * 2;
+    r += FIELD(arg0, s32 *, 0x14) * 2;
+    r += FIELD(arg0, s32 *, 0x18);
+    return r;
 }
 
 void fn_800738A0(u32 arg0) {
-    u16 var_ctr;
     u8 *var_r4;
+    s32 i;
 
     var_r4 = lbl_804D8B3C;
-    var_ctr = lbl_804D8B38;
-    if ((s32) lbl_804D8B38 > 0) {
-loop_1:
-        if ((u32) FIELD(var_r4, u32 *, 8) == arg0) {
-            FIELD(var_r4, s32 *, 0) = 0;
+    for (i = 0; i < lbl_804D8B38; i++) {
+        if (*(u32 *) (var_r4 + 8) == arg0) {
+            *(s32 *) var_r4 = 0;
             return;
         }
         var_r4 += 0xC;
-        var_ctr -= 1;
-        if (var_ctr == 0) {
-            return;
-        }
-        goto loop_1;
     }
 }
 
 s32 fn_800738D8(s32 arg0) {
-    s32 var_r5;
-    u16 var_ctr;
     u8 *var_r4;
+    s32 var_r5;
+    s32 i;
 
-    var_r5 = 0;
     var_r4 = lbl_804D8B3C;
-    var_ctr = lbl_804D8B38;
-    if ((s32) lbl_804D8B38 > 0) {
-loop_1:
-        if (((s32) FIELD(var_r4, s32 *, 0) == 0) && ((s32) FIELD(var_r4, s32 *, 4) >= arg0)) {
-            FIELD(var_r4, s32 *, 0) = arg0;
-            var_r5 = FIELD(var_r4, s32 *, 8);
-        } else {
-            var_r4 += 0xC;
-            var_ctr -= 1;
-            if (var_ctr != 0) {
-                goto loop_1;
-            }
+    var_r5 = 0;
+    for (i = 0; i < lbl_804D8B38; i++) {
+        if (*(s32 *) var_r4 == 0 && *(s32 *) (var_r4 + 4) >= arg0) {
+            *(s32 *) var_r4 = arg0;
+            var_r5 = *(s32 *) (var_r4 + 8);
+            break;
         }
+        var_r4 += 0xC;
     }
     return var_r5;
 }
@@ -380,7 +372,9 @@ void fn_80073E4C(u8 *arg0) {
 
 void fn_80073E7C(u32 arg0, s32 arg1, s32 arg2) {
     s32 *sp14;
+    s32 *msg;
     s32 var_r5;
+    s32 fill; /* frame filler */
 
     var_r5 = 0;
     if (arg0 != (u32) FIELD(lbl_8049FF50, u32 *, 4)) {
@@ -391,8 +385,9 @@ void fn_80073E7C(u32 arg0, s32 arg1, s32 arg2) {
     }
     if (var_r5 < 2) {
         OSReceiveMessage(lbl_8049FF50 + (var_r5 * 0x3A8) + 8, &sp14, 1);
-        fn_80074960((void*)(arg1), (const void*)(sp14 + 4), (u32)(arg2));
-        *sp14 = 0;
+        msg = sp14;
+        fn_80074960((void*)(arg1), (const void*)((u8 *) msg + 4), (u32)(arg2));
+        *msg = 0;
     }
 }
 
@@ -518,45 +513,17 @@ void fn_800741A8(void) {
 }
 
 void fn_800741C8(u32 arg0) {
-    s32 var_r5;
-    u8 *temp_r4;
-    u8 *temp_r4_2;
-    u8 *temp_r4_3;
-    u8 *temp_r4_4;
-    u8 *temp_r4_5;
+    u8 *p;
+    s32 i;
 
-    var_r5 = 0;
-    if (arg0 != (u32) FIELD(lbl_8049FE50, u32 *, 4)) {
-        temp_r4 = lbl_8049FE50 + 0x20;
-        var_r5 = 1;
-        if (arg0 != (u32) FIELD(temp_r4, u32 *, 4)) {
-            var_r5 = 2;
-            temp_r4_2 = temp_r4 + 0x20;
-            if (arg0 != (u32) FIELD(temp_r4, u32 *, 0x24)) {
-                var_r5 = 3;
-                temp_r4_3 = temp_r4_2 + 0x20;
-                if (arg0 != (u32) FIELD(temp_r4_2, u32 *, 0x24)) {
-                    var_r5 = 4;
-                    temp_r4_4 = temp_r4_3 + 0x20;
-                    if (arg0 != (u32) FIELD(temp_r4_3, u32 *, 0x24)) {
-                        var_r5 = 5;
-                        temp_r4_5 = temp_r4_4 + 0x20;
-                        if (arg0 != (u32) FIELD(temp_r4_4, u32 *, 0x24)) {
-                            var_r5 = 6;
-                            if (arg0 != (u32) FIELD(temp_r4_5, u32 *, 0x24)) {
-                                var_r5 = 7;
-                                if (arg0 != (u32) FIELD((temp_r4_5 + 0x20), u32 *, 0x24)) {
-                                    var_r5 = 8;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+    p = lbl_8049FE50;
+    for (i = 0; i < 8; i++, p += 0x20) {
+        if (arg0 == *(u32 *) (p + 4)) {
+            break;
         }
     }
-    if (var_r5 < 8) {
-        *(lbl_8049FE50 + (var_r5 << 5)) = 0;
+    if (i < 8) {
+        *(s32 *) (lbl_8049FE50 + (i << 5)) = 0;
     }
 }
 
@@ -652,11 +619,19 @@ loop_1:
     OSRestoreInterrupts(temp_r30);
 }
 
+typedef struct AveThreadHolder {
+    u8 pad0[0x28];
+    s32 mThread;
+    s32 mActive;
+} AveThreadHolder;
+
 void fn_800744C0(u8 *arg0) {
-    if (OSIsThreadTerminated(FIELD(arg0, s32 *, 0x28)) == 0) {
-        OSResumeThread(FIELD(arg0, s32 *, 0x28));
+    AveThreadHolder *h = (AveThreadHolder *) arg0;
+
+    if (OSIsThreadTerminated(h->mThread) == 0) {
+        OSResumeThread(h->mThread);
     }
-    FIELD(arg0, s32 *, 0x2C) = 0;
+    h->mActive = 0;
 }
 
 void fn_80074508(void) {
@@ -683,26 +658,23 @@ void fn_800745A8(void) {
 }
 
 void fn_800745C8(u32 arg0) {
-    s32 var_r7;
-    u16 var_ctr;
+    u16 n;
+    u8 *base;
     u8 *var_r4;
+    s32 i;
 
-    var_r7 = 0;
-    var_ctr = lbl_804D8B40;
-    var_r4 = lbl_804D8B44;
-    if ((s32) lbl_804D8B40 > 0) {
-loop_1:
-        if (arg0 != (u32) FIELD(var_r4, u32 *, 4)) {
-            var_r4 += 0x330;
-            var_r7 += 1;
-            var_ctr -= 1;
-            if (var_ctr != 0) {
-                goto loop_1;
-            }
+    n = lbl_804D8B40;
+    i = 0;
+    base = lbl_804D8B44;
+    var_r4 = base;
+    for (; i < n; i++) {
+        if (arg0 == *(u32 *) (var_r4 + 4)) {
+            break;
         }
+        var_r4 += 0x330;
     }
-    if (var_r7 < (s32) lbl_804D8B40) {
-        *(lbl_804D8B44 + (var_r7 * 0x330)) = 0;
+    if (i < n) {
+        *(s32 *) (base + i * 0x330) = 0;
     }
 }
 
@@ -744,32 +716,29 @@ loop_1:
 }
 
 s32 fn_800746F8(void) {
-    s32 var_r7;
-    u16 var_ctr;
-    u32 temp_r3;
-    u8 *temp_r3_2;
+    u32 self;
+    u16 n;
+    u8 *base;
     u8 *var_r4;
+    s32 i;
+    u8 *t;
 
-    temp_r3 = OSGetCurrentThread();
-    var_r7 = 0;
-    var_ctr = lbl_804D8B40;
-    var_r4 = lbl_804D8B44;
-    if ((s32) lbl_804D8B40 > 0) {
-loop_1:
-        if (temp_r3 != (u32) FIELD(var_r4, u32 *, 4)) {
-            var_r4 += 0x330;
-            var_r7 += 1;
-            var_ctr -= 1;
-            if (var_ctr != 0) {
-                goto loop_1;
-            }
+    self = OSGetCurrentThread();
+    n = lbl_804D8B40;
+    i = 0;
+    base = lbl_804D8B44;
+    var_r4 = base;
+    for (; i < n; i++) {
+        if (self == *(u32 *) (var_r4 + 4)) {
+            break;
         }
+        var_r4 += 0x330;
     }
-    if (var_r7 >= (s32) lbl_804D8B40) {
+    if (i >= n) {
         return 0;
     }
-    temp_r3_2 = lbl_804D8B44 + (var_r7 * 0x330);
-    FIELD(temp_r3_2, s32 (**)(void *), 0x320)(temp_r3_2);
+    t = base + i * 0x330;
+    (*(s32 (**)(void *)) (t + 0x320))(t);
     return 0;
 }
 
@@ -926,7 +895,7 @@ void fn_80074A08(u8 *arg0) {
     fn_800781F4(fsm);
 }
 
-s32 fn_80074BAC(u8 *arg1) {
+s32 fn_80074BAC(u8 *arg0, u8 *arg1) {
     FIELD(arg1, s16 *, 4) &= 0xFFFFFFFB;
     FIELD(arg1, s16 *, 0) &= 0xFFFFFFFB;
     FIELD(arg1, s16 *, 0x1C) = (s16) (FIELD(arg1, s16 *, 0x1C) & 0xFFFFFFFB);
