@@ -1,0 +1,114 @@
+// The host game mode's first state (server and alone; RTTI
+// "SModeStateInit"): brings the network layer up, then loads the script
+// image (two players: 0x39A2, one: 0x39A1) and the field grid, and reports
+// done (3) or failed (4). The client's is CModeStateInit.inc. Placeholder
+// names.
+#include "types.h"
+#include "game/ModeState.h"
+#include "game/NetConnectTask.h"
+#ifdef MODULE_SERVER
+#include "game/GodState.h"
+#endif
+
+struct GridData;
+
+#ifdef MODULE_ALONE
+#define fn_4_6A12C fn_2_A0ED4
+#endif
+extern "C" {
+void fn_4_6A12C(); // the network layer's frame (placeholder)
+void fn_800232C8();
+void fn_8002350C(int id, void (*done)(int, int, void*), int a, int b, int c); // loads a file by id
+void fn_8002D1BC(int a);
+void fn_80018378(void* p); // frees a block
+extern s32 lbl_804D6DA4;   // nonzero: two players
+}
+void LoadScriptImage(u8* image);
+void SetCurrentGrid(GridData* grid);
+
+class SModeStateInit : public ModeState {
+public:
+    SModeStateInit(Mode* owner);
+    virtual void Update();
+    virtual void Enter();
+    virtual void Exit();
+    virtual void Draw();
+    virtual int GetStatus();
+
+    static void OnConnected(void* ctx, bool ok);
+    void LoadFiles();
+    static void OnScript(int id, int size, void* data);
+    static void OnGrid(int id, int size, void* data);
+
+    static SModeStateInit* sInstance;
+
+    /* 0x0C */ int mStep; // 0 connecting, 2 loading, 3 done, 4 failed
+    /* 0x10 */ NetConnectTask mConnect;
+};
+
+SModeStateInit* SModeStateInit::sInstance;
+
+SModeStateInit::SModeStateInit(Mode* owner) : ModeState(5, owner) {
+    sInstance = this;
+}
+
+void SModeStateInit::Enter() {
+#ifdef MODULE_SERVER
+    gActingList.ToWorldView();
+#endif
+    mStep = 0;
+    mConnect.Start(this, OnConnected, 1, 0);
+}
+
+void SModeStateInit::Exit() {}
+
+void SModeStateInit::Update() {
+    fn_4_6A12C();
+    switch (mStep) {
+    case 0:
+        mConnect.Update();
+        break;
+    case 1:
+        LoadFiles();
+        break;
+    }
+}
+
+void SModeStateInit::Draw() {}
+
+int SModeStateInit::GetStatus() {
+    switch (mStep) {
+    case 3:
+        return 1;
+    case 4:
+        return 2;
+    }
+    return 0;
+}
+
+void SModeStateInit::OnConnected(void* ctx, bool ok) {
+    if (ok) {
+        sInstance->mStep = 1;
+    } else {
+        sInstance->mStep = 4;
+    }
+}
+
+void SModeStateInit::LoadFiles() {
+    fn_800232C8();
+    fn_8002350C((lbl_804D6DA4 ? 0 : -1) + 0x39A2, OnScript, 0, 0, 0);
+    fn_8002350C(0x39A3, OnGrid, 0, 0, 0);
+    mStep = 2;
+}
+
+void SModeStateInit::OnScript(int id, int size, void* data) {
+    LoadScriptImage((u8*)data);
+    fn_8002D1BC(10);
+    fn_80018378(data);
+}
+
+void SModeStateInit::OnGrid(int id, int size, void* data) {
+    SetCurrentGrid((GridData*)data);
+    fn_8002D1BC(10);
+    sInstance->mStep = 3;
+}
