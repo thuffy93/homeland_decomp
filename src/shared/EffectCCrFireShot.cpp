@@ -14,10 +14,7 @@ f32 CreatureDistance(CCreature* a, CCreature* b);
 static const u8 sUnused[8] = {0xEB, 0xEB, 0xEB, 0xE6, 0x10, 0x10, 0x10, 0x10};
 
 EffectCCrFireShot::EffectCCrFireShot(const EffectSpec* spec, CCreature* from, CCreature* to, const Vec3* scale)
-    : EffectCCr(spec, from) {
-    mScale.x = scale->x;
-    mScale.y = scale->y;
-    mScale.z = scale->z;
+    : EffectCCr(spec, from), mScale(*(const EffectScale*)scale) {
     if (!from) {
         HANG();
     }
@@ -26,7 +23,8 @@ EffectCCrFireShot::EffectCCrFireShot(const EffectSpec* spec, CCreature* from, CC
     }
     mTarget = to->mBeamNode;
     mFrames = TravelFrames(from, to);
-    mPos = from->mModel->Position();
+    Vec3 pos = from->mModel->Position();
+    mPos = pos;
     mEnd = -1;
     mFire.mId = mId;
     mFire.unk6 = 0;
@@ -50,9 +48,9 @@ u8 EffectCCrFireShot::IsDone() {
         return 1;
     }
     if (left >= 0 && left % 3 == 0) {
-        int steps = left / 3;
         f32 x = target->mPos.x;
         f32 z = target->mPos.y;
+        int steps = left / 3;
         if (steps == 0) {
             mPos.x = x;
             mPos.z = z;
@@ -65,10 +63,7 @@ u8 EffectCCrFireShot::IsDone() {
         if (!field) {
             HANG();
         }
-        Vec3 at;
-        at.x = mPos.x;
-        at.y = 0.0f;
-        at.z = mPos.z;
+        Vec3 at(mPos.x, 0.0f, mPos.z);
         mPos.y = field->GroundY(&at, mPos.y);
         mFire.mPos.x = mPos.x;
         mFire.mPos.y = 0.5f + mPos.y;
