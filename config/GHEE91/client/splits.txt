@@ -2460,8 +2460,78 @@ client/mpsClientCipherManager.cpp:
 	.data       start:0x0001F6F0 end:0x0001F780
 	.bss        start:0x0005F798 end:0x0005F808
 
+client/mtDynamicMemoryManager.cpp:
+	.text       start:0x000A1D68 end:0x000A1DC8
+	.rodata     start:0x0004FC68 end:0x0004FC80
+	.data       start:0x0001F780 end:0x0001F798
+
+client/mtStaticMemoryManager.cpp:
+	.text       start:0x000A1DC8 end:0x000A1F98
+	.rodata     start:0x0004FC80 end:0x0004FC98
+	.data       start:0x0001F798 end:0x0001F7B0
+
+client/mtStreamInputBuffer.cpp:
+	.text       start:0x000A1F98 end:0x000A2DA0
+	.rodata     start:0x0004FC98 end:0x0004FDA0
+	.data       start:0x0001F7B0 end:0x0001F808
+
+client/mtNetStreamInputBuffer.cpp:
+	.text       start:0x000A2DA0 end:0x000A3238
+	.rodata     start:0x0004FDA0 end:0x0004FDE0
+	.data       start:0x0001F808 end:0x0001F870
+
 client/mtStreamOutputBuffer.cpp:
-	.text       start:0x000A1D68 end:0x000AC32C
-	.rodata     start:0x0004FC68 end:0x0004FFF0
-	.data       start:0x0001F780 end:0x00020D68
-	.bss        start:0x0005F808 end:0x0005F924
+	.text       start:0x000A3238 end:0x000A372C
+	.rodata     start:0x0004FDE0 end:0x0004FE08
+	.data       start:0x0001F870 end:0x0001F8C8
+
+client/mtNetStreamOutputBuffer.cpp:
+	.text       start:0x000A372C end:0x000A3BD0
+	.rodata     start:0x0004FE08 end:0x0004FE48
+	.data       start:0x0001F8C8 end:0x0001F938
+
+client/mtBlowfishCipherModule.cpp:
+	.text       start:0x000A3BD0 end:0x000A51F8
+	.rodata     start:0x0004FE48 end:0x0004FE80
+	.data       start:0x0001F938 end:0x000209F8
+	.bss        start:0x0005F808 end:0x0005F810
+
+client/mtCipherModule.cpp:
+	.text       start:0x000A51F8 end:0x000A5548
+	.rodata     start:0x0004FE80 end:0x0004FEA0
+	.data       start:0x000209F8 end:0x00020A38
+
+client/mpsMessage.cpp:
+	.text       start:0x000A5548 end:0x000A55DC
+
+client/mpsCipherManager.cpp:
+	.text       start:0x000A55DC end:0x000A6DE4
+	.rodata     start:0x0004FEA0 end:0x0004FEC8
+	.data       start:0x00020A38 end:0x00020A78
+
+client/mpsCommunicationModule.cpp:
+	.text       start:0x000A6DE4 end:0x000A7D44
+	.rodata     start:0x0004FEC8 end:0x0004FEF0
+	.data       start:0x00020A78 end:0x00020B40
+
+client/mpsReceiveBuffer.cpp:
+	.text       start:0x000A7D44 end:0x000A81F4
+	.rodata     start:0x0004FEF0 end:0x0004FF18
+	.data       start:0x00020B40 end:0x00020B68
+
+client/mpsSendBuffer.cpp:
+	.text       start:0x000A81F4 end:0x000A86EC
+	.rodata     start:0x0004FF18 end:0x0004FF38
+	.data       start:0x00020B68 end:0x00020B90
+
+client/mpsNetwork.cpp:
+	.text       start:0x000A86EC end:0x000ABAD0
+	.rodata     start:0x0004FF38 end:0x0004FFD0
+	.data       start:0x00020B90 end:0x00020D40
+	.bss        start:0x0005F810 end:0x0005F920
+
+client/mpsPing.cpp:
+	.text       start:0x000ABAD0 end:0x000AC32C
+	.rodata     start:0x0004FFD0 end:0x0004FFF0
+	.data       start:0x00020D40 end:0x00020D68
+	.bss        start:0x0005F920 end:0x0005F924

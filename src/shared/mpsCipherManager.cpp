@@ -1,20 +1,26 @@
-// mpsCipherManager (mtStreamOutputBuffer.cpp).
+// The network library's cipher manager: the session handshake and the
+// packet encryption.
+// NONMATCHING: draft.
+#include "types.h"
+#include "game/mtStream.h"
+#include "game/NetMessage.h"
 
-#ifndef MODULE_SERVER
-// Writes the message's data (the second buffer when set).
-void mpsMessage::WriteTo(mtStreamOutputBuffer* out) {
-    WriteHeader(out);
-    if (mHasOutput) {
-        if (mLength) {
-            out->Write(mBuffer, mLength, 0, 2);
-        }
-    } else {
-        if (mSize) {
-            out->Write(mData, mSize, 0, 2);
-        }
-    }
+extern "C" {
+void* memcpy(void* dst, const void* src, u32 n);
+void* memset(void* dst, int c, u32 n);
+void* memmove(void* dst, const void* src, u32 n);
+u32 strlen(const char* s);
+struct mtFILE {
+    u8 unk0[0x50];
+};
+extern mtFILE __files[];
+int fprintf(mtFILE* f, const char* format, ...);
+void abort();
 }
-#endif
+#define stderr (&__files[2])
+static const u32 npos = (u32)-1;
+static inline u32 max_size() { return (u32)-2; }
+
 
 // The packets' checksum: the words, then the bytes into the first byte,
 // folded to 16 bits, byte-swapped.

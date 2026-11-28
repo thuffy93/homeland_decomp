@@ -1,5 +1,42 @@
-// The network bring-up (mtStreamOutputBuffer.cpp): DHCP or PPPoE over the
-// main.dol stack, reported through the configuration's callback.
+// The network library's bring-up: DHCP or PPPoE over the main.dol stack,
+// reported through the configuration's callback; the socket callback tables.
+// NONMATCHING: draft.
+#include "types.h"
+#include "game/mtStream.h"
+#include "game/NetMessage.h"
+
+extern "C" {
+void* memcpy(void* dst, const void* src, u32 n);
+void* memset(void* dst, int c, u32 n);
+void* memmove(void* dst, const void* src, u32 n);
+u32 strlen(const char* s);
+struct mtFILE {
+    u8 unk0[0x50];
+};
+extern mtFILE __files[];
+int fprintf(mtFILE* f, const char* format, ...);
+void abort();
+}
+#define stderr (&__files[2])
+#define OS_TIMER_CLOCK (*(u32*)0x800000F8 / 4)
+extern "C" {
+s64 OSGetTime();
+void OSYieldThread();
+s16 tcp_create();
+s16 tcp_connect(s16 socket, void* address, u16 port, int flags);
+s16 tcp_send(s16 socket, void* callback, int count, void* buffers);
+s16 tcp_receive(s16 socket, void* callback, s16 size, void* buffer);
+s16 tcp_cancel(s16 socket, int which);
+s16 tcp_abort(s16 socket);
+s16 tcp_delete(s16 socket);
+s16 fn_8009E4F0(s16 socket, int option, void* value);   // set an option
+s16 fn_8009E628(s16 socket, s16* state, int, int, int); // the state
+s16 fn_8009E6CC(s16 socket, void* local, u16* localPort, void* remote, u16* remotePort);
+}
+static const u32 npos = (u32)-1;
+static inline u32 max_size() { return (u32)-2; }
+
+#pragma readonly_strings on
 
 struct OSMutex;
 
