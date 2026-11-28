@@ -126,39 +126,44 @@ struct mpsNetDefaults {
     /* 0x1C */ u16 mTable2Size;
 };
 
-struct mpsNetState {
-    /* 0x000 */ mpsNetDefaults mDefaults;
-    /* 0x020 */ u8 mDefaultsSet;
-    /* 0x021 */ u8 mReady;
-    /* 0x022 */ u8 mInitialized;
-    /* 0x024 */ u32 mHeapSize;
-    /* 0x028 */ void* mHeap;
-    /* 0x02C */ mpsNetSettings mSettings;
-    /* 0x074 */ u32 mDevice;
-    /* 0x078 */ u32 mAddress;
-    /* 0x07C */ u32 mNetmask;
-    /* 0x080 */ u32 mBroadcast;
-    /* 0x084 */ u32 mGateway;
-    /* 0x088 */ u32 mDns1;
-    /* 0x08C */ u32 mDns2;
-    /* 0x090 */ s16* mSockets;
-    /* 0x094 */ u16 mSocketCount;
-    /* 0x098 */ void** mSendCallbacks;
-    /* 0x09C */ void** mSendContexts;
-    /* 0x0A0 */ OSMutex mSendMutex;
-    /* 0x0B8 */ void** mReceiveCallbacks;
-    /* 0x0BC */ void** mReceiveContexts;
-    /* 0x0C0 */ OSMutex mReceiveMutex;
-    /* 0x0D8 */ s16* mTable2;
-    /* 0x0DC */ u16 mTable2Count;
-    /* 0x0E0 */ void** mTable2Callbacks;
-    /* 0x0E4 */ void** mTable2Contexts;
-    /* 0x0E8 */ OSMutex mTable2Mutex;
-    /* 0x100 */ s64 mDeadline; // (static addressing: link-up deadline)
-    /* 0x108 */ int mStatus;
-};
 
-static mpsNetState sNet;
+// The library's state: separate statics (functions that use several are
+// addressed from the .bss base).
+static mpsNetDefaults sDefaults; // 0x000
+static u8 sDefaultsSet; // 0x020
+static u8 sReady; // 0x021
+static u8 sInitialized; // 0x022
+static u32 sHeapSize; // 0x024
+static void* sHeap; // 0x028
+static mpsNetSettings sSettings; // 0x02C
+static u32 sDevice; // 0x074
+static u32 sAddress; // 0x078
+static u32 sNetmask; // 0x07C
+static u32 sBroadcast; // 0x080
+static u32 sGateway; // 0x084
+static u32 sDns1; // 0x088
+static u32 sDns2; // 0x08C
+static s16* sSockets; // 0x090
+static u16 sSocketCount; // 0x094
+static void** sSendCallbacks; // 0x098
+static void** sSendContexts; // 0x09C
+static OSMutex sSendMutex; // 0x0A0
+static void** sReceiveCallbacks; // 0x0B8
+static void** sReceiveContexts; // 0x0BC
+static OSMutex sReceiveMutex; // 0x0C0
+static s16* sTable2; // 0x0D8
+static u16 sTable2Count; // 0x0DC
+static void** sTable2Callbacks; // 0x0E0
+static void** sTable2Contexts; // 0x0E4
+static OSMutex sTable2Mutex; // 0x0E8
+static s64 sDeadline; // 0x100   (static addressing: link-up deadline)
+static int sStatus; // 0x108
+
+
+// (The defaults are a struct: functions that read them take its address.)
+static inline mpsNetDefaults* Defaults() {
+    return &sDefaults;
+}
 static s16 sIfHandle = -1;
 static s16 sPppHandle = -1;
 static s16 sEtherHandle = -1;
@@ -178,17 +183,17 @@ struct mpsPppState {
 };
 
 static inline int Report() {
-    mpsNetSettings* s = &sNet.mSettings;
-    if (s->mCallback && !s->mCallback(sNet.mStatus, s->mContext)) {
+    mpsNetSettings* s = &sSettings;
+    if (s->mCallback && !s->mCallback(sStatus, s->mContext)) {
         return 1;
     }
     return 0;
 }
 
 // Gives the DHCP lease back (1 when done).
-static inline u8 ReleaseDhcpInline(mpsNetState* n) {
-    if (n->mAddress) {
-        if (fn_800A0FD4(0, n->mAddress, 1) != 0) {
+static inline u8 ReleaseDhcpInline() {
+    if (sAddress) {
+        if (fn_800A0FD4(0, sAddress, 1) != 0) {
             return 0;
         }
         int state;
@@ -216,9 +221,9 @@ static inline u8 ReleaseDhcpInline(mpsNetState* n) {
         } while (state != 0);
     }
     DHCP_terminate();
-    n->mAddress = 0;
-    n->mNetmask = 0;
-    n->mBroadcast = 0;
+    sAddress = 0;
+    sNetmask = 0;
+    sBroadcast = 0;
     return 1;
 }
 #define ReleaseDhcp ReleaseDhcpInline
@@ -254,25 +259,24 @@ static inline void StopEther() {
 
 // Waits on DHCP.
 static inline int WaitDhcp() {
-    mpsNetState* n = &sNet;
     OSYieldThread();
     int state = fn_800A0998();
     switch (state) {
     case 0:
-        n->mStatus = 1;
+        sStatus = 1;
         break;
     case 1:
     case 2:
-        n->mStatus = 4;
+        sStatus = 4;
         break;
     case 3:
-        if (DHCP_get_gateway(0, &n->mGateway) != 0) {
+        if (DHCP_get_gateway(0, &sGateway) != 0) {
             return 0x14;
         }
-        if (DHCP_get_dns(0, 0, &n->mDns1, &n->mDns2) != 0) {
+        if (DHCP_get_dns(0, 0, &sDns1, &sDns2) != 0) {
             return 0x14;
         }
-        n->mStatus = 6;
+        sStatus = 6;
         break;
     case 4:
     case 5:
@@ -288,9 +292,9 @@ static inline int WaitDhcp() {
         printf("DHCP_request_nb wait failed. error state (state:%d)\n\n", state);
         return 0x13;
     }
-    mpsNetSettings* s = &n->mSettings;
-    if (s->mCallback && !s->mCallback(n->mStatus, s->mContext)) {
-        ReleaseDhcp(n);
+    mpsNetSettings* s = &sSettings;
+    if (s->mCallback && !s->mCallback(sStatus, s->mContext)) {
+        ReleaseDhcp();
         return 4;
     }
     return 0;
@@ -299,19 +303,19 @@ static inline int WaitDhcp() {
 static int PollDhcp();
 
 static inline void TakePppAddress(mpsPppState* p) {
-    mpsNetSettings* s = &sNet.mSettings;
-    sNet.mNetmask = 0;
-    sNet.mAddress = p->mAddress;
-    sNet.mBroadcast = 0;
+    mpsNetSettings* s = &sSettings;
+    sNetmask = 0;
+    sAddress = p->mAddress;
+    sBroadcast = 0;
     u32 dns1 = s->mDns1;
     if (!dns1) {
         dns1 = p->mDns1;
     }
-    sNet.mDns1 = dns1;
-    if (!sNet.mSettings.mDns2) {
-        sNet.mDns2 = p->mDns2;
+    sDns1 = dns1;
+    if (!sSettings.mDns2) {
+        sDns2 = p->mDns2;
     } else {
-        sNet.mDns2 = sNet.mSettings.mDns2;
+        sDns2 = sSettings.mDns2;
     }
 }
 
@@ -319,7 +323,6 @@ static int PollPpp();
 
 // Starts PPPoE with the settings.
 static inline int StartPppWith(mpsNetSettings* settings) {
-    mpsNetState* n = &sNet;
     s16 handle = ppp_init();
     if (handle < 0) {
         return 0x14;
@@ -369,7 +372,7 @@ static inline int StartPppWith(mpsNetSettings* settings) {
     options.m54 = 0;
     fn_80075BB4(&options, 1);
     memset(&config, 0, 0x6C);
-    u32 device = n->mDevice;
+    u32 device = sDevice;
     config.mFlags = 1;
     if (device - 0x04020000 == 0x200) {
         config.mFlags |= 4;
@@ -400,18 +403,18 @@ static inline int StartPppWith(mpsNetSettings* settings) {
     }
     mpsPppState p;
     memset(&p, 0, 0x38);
-    n->mStatus = 0;
+    sStatus = 0;
     return 0;
 }
 
 static int StartPpp();
 
 // Whether the link is up.
-static inline int LinkUpInline(mpsNetState* n) {
+static inline int LinkUpInline() {
     if (sIfHandle == -1) {
         return 0;
     }
-    switch (n->mSettings.mMode) {
+    switch (sSettings.mMode) {
     case 0:
     case 1: {
         mpsPppState p;
@@ -440,30 +443,30 @@ static inline int LinkUpInline(mpsNetState* n) {
 }
 
 // Waits for the link with a static address.
-static inline int PollStatic(mpsNetState* n) {
+static inline int PollStatic() {
     OSYieldThread();
-    if (!LinkUpInline(n)) {
-        if (OSGetTime() >= n->mDeadline) {
+    if (!LinkUpInline()) {
+        if (OSGetTime() >= sDeadline) {
             return 0xC;
         }
-        mpsNetSettings* s = &n->mSettings;
+        mpsNetSettings* s = &sSettings;
         if (s->mCallback && !s->mCallback(5, s->mContext)) {
             return 4;
         }
         return 0;
     }
-    if (LinkUpInline(n) != 1) {
+    if (LinkUpInline() != 1) {
         return 0x14;
     }
-    mpsNetSettings* s = &n->mSettings;
-    n->mStatus = 6;
+    mpsNetSettings* s = &sSettings;
+    sStatus = 6;
     if (s->mCallback && !s->mCallback(6, s->mContext)) {
         return 4;
     }
     return 0;
 }
 
-static inline int ConfigureInterface(mpsNetState* n) {
+static inline int ConfigureInterface() {
     if (sIfHandle == -1) {
         return 0x14;
     }
@@ -476,19 +479,19 @@ static inline int ConfigureInterface(mpsNetState* n) {
     } config;
     memset(&config, 0, 0x1C);
     config.mLength = 4;
-    config.mAddress = n->mAddress;
-    config.mNetmask = n->mNetmask;
-    config.mBroadcast = n->mBroadcast;
+    config.mAddress = sAddress;
+    config.mNetmask = sNetmask;
+    config.mBroadcast = sBroadcast;
     if (if_config(sIfHandle, &config)) {
         return 6;
     }
-    if (n->mGateway && route4_add(0, 0, n->mGateway)) {
+    if (sGateway && route4_add(0, 0, sGateway)) {
         return 6;
     }
     return 0;
 }
 
-static inline int ConfigureDns(mpsNetState* n) {
+static inline int ConfigureDns() {
     if (dns_init()) {
         return 0x14;
     }
@@ -497,17 +500,17 @@ static inline int ConfigureDns(mpsNetState* n) {
         u32 mAddress;
     } dns;
     dns.mLength = 4;
-    dns.mAddress = n->mDns1;
+    dns.mAddress = sDns1;
     if (dns_set_server(&dns)) {
         return 7;
     }
-    if (n->mDns1 != n->mDns2 && n->mDns2) {
+    if (sDns1 != sDns2 && sDns2) {
         struct {
             u32 mLength;
             u32 mAddress;
         } dns2;
         dns2.mLength = 4;
-        dns2.mAddress = n->mDns2;
+        dns2.mAddress = sDns2;
         dns_set_server(&dns2);
     }
     return 0;
@@ -537,21 +540,21 @@ static inline int StartEther() {
     return 0;
 }
 
-static inline int StartDhcp(mpsNetState* n, mpsNetSettings* s) {
+static inline int StartDhcp(mpsNetSettings* s) {
     if (DHCP_init(sEtherHandle)) {
         return 0x14;
     }
     if (s->mHostName && DHCP_hostname(s->mHostName)) {
         return 0x14;
     }
-    if (DHCP_request_nb(0, 0, 86400, 0, &n->mAddress, &n->mNetmask, &n->mBroadcast, 10)) {
+    if (DHCP_request_nb(0, 0, 86400, 0, &sAddress, &sNetmask, &sBroadcast, 10)) {
         return 0x14;
     }
-    n->mStatus = 0;
+    sStatus = 0;
     return 0;
 }
 
-int mpsNetStart(const mpsNetSettings* settings);
+int mpsNetStart(mpsNetSettings* settings);
 
 #ifdef MODULE_SERVER
 u8 mpsRemoveListenCallback(s16 socket);
@@ -561,10 +564,10 @@ u8 mpsSetListenCallback(s16 socket, void* cb, void* ctx);
 
 // ---- the sockets' completion callbacks -----------------------------------
 
-static inline int FindSocket(mpsNetState* n, s16 socket) {
+static inline int FindSocket(s16 socket) {
     u16 i;
-    for (i = 0; i < n->mSocketCount; i++) {
-        if (socket == n->mSockets[i]) {
+    for (i = 0; i < sSocketCount; i++) {
+        if (socket == sSockets[i]) {
             break;
         }
     }
@@ -599,7 +602,7 @@ int mpsIsLinkUp();
 
 u8 mpsNetStop();
 
-int mpsNetStartBlocking(const mpsNetSettings* settings);
+int mpsNetStartBlocking(mpsNetSettings* settings);
 
 #ifdef MODULE_SERVER
 typedef void (*mpsListenCallback)(int result, s16 socket, int a, int b, void* ctx);
@@ -637,7 +640,7 @@ void mpsNetTerm();
 
 u8 mpsNetInit();
 
-u8 mpsNetConfigure(const mpsNetDefaults* d);
+u8 mpsNetConfigure(mpsNetDefaults* d);
 
 void mpsNetGetDefaults(mpsNetDefaults* out);
 
@@ -665,11 +668,11 @@ u8 mpsWriteData(NetMessage* msg, const void* data, u16 size) {
 
 // The stack's settings (its defaults until set).
 void mpsNetGetDefaults(mpsNetDefaults* out) {
-    if (!sNet.mDefaultsSet) {
-        memset(&sNet, 0, 0x20);
-        sNet.mDefaultsSet = 1;
-        sNet.mDefaults.mTableMode = 0;
-        sNet.mDefaults.mTable2Size = 0;
+    if (!sDefaultsSet) {
+        memset(&sDefaults, 0, 0x20);
+        sDefaultsSet = 1;
+        sDefaults.mTableMode = 0;
+        sDefaults.mTable2Size = 0;
     }
     struct {
         s16 mOnline;
@@ -684,48 +687,47 @@ void mpsNetGetDefaults(mpsNetDefaults* out) {
         u8 unk1E[2];
     } settings;
     fn_800730F4(&settings);
-    sNet.mDefaults.mOnline = settings.mOnline != 0;
-    sNet.mDefaults.mLocal = settings.mLocal != 0;
-    sNet.mDefaults.m2 = settings.m4;
-    sNet.mDefaults.mSocketMax = settings.m6;
-    sNet.mDefaults.m8 = settings.m8;
-    sNet.mDefaults.mC = settings.mC;
-    sNet.mDefaults.m10 = settings.m10;
-    sNet.mDefaults.m14 = settings.m1C;
-    out->mOnline = sNet.mDefaults.mOnline;
-    out->mLocal = sNet.mDefaults.mLocal;
-    out->m2 = sNet.mDefaults.m2;
-    out->mSocketMax = sNet.mDefaults.mSocketMax;
-    out->m8 = sNet.mDefaults.m8;
-    out->mC = sNet.mDefaults.mC;
-    out->m10 = sNet.mDefaults.m10;
-    out->m14 = sNet.mDefaults.m14;
-    out->mTableMode = sNet.mDefaults.mTableMode;
-    out->mTable2Size = sNet.mDefaults.mTable2Size;
+    sDefaults.mOnline = settings.mOnline != 0;
+    sDefaults.mLocal = settings.mLocal != 0;
+    sDefaults.m2 = settings.m4;
+    sDefaults.mSocketMax = settings.m6;
+    sDefaults.m8 = settings.m8;
+    sDefaults.mC = settings.mC;
+    sDefaults.m10 = settings.m10;
+    sDefaults.m14 = settings.m1C;
+    out->mOnline = sDefaults.mOnline;
+    out->mLocal = sDefaults.mLocal;
+    out->m2 = sDefaults.m2;
+    out->mSocketMax = sDefaults.mSocketMax;
+    out->m8 = sDefaults.m8;
+    out->mC = sDefaults.mC;
+    out->m10 = sDefaults.m10;
+    out->m14 = sDefaults.m14;
+    out->mTableMode = sDefaults.mTableMode;
+    out->mTable2Size = sDefaults.mTable2Size;
 }
 
 // Sets the stack's settings (counting the heap they need).
-u8 mpsNetConfigure(const mpsNetDefaults* d) {
-    mpsNetState* n = &sNet;
-    n->mDefaults.mOnline = d->mOnline;
-    n->mDefaults.mLocal = d->mLocal;
-    n->mDefaults.m2 = d->m2;
-    n->mDefaults.mSocketMax = d->mSocketMax;
-    n->mDefaults.m8 = d->m8;
-    n->mDefaults.mC = d->mC;
-    n->mDefaults.m10 = d->m10;
-    n->mDefaults.m14 = d->m14;
-    n->mDefaults.mTableMode = d->mTableMode;
-    n->mDefaults.mTable2Size = d->mTable2Size;
-    if (n->mReady) {
-        mtHeapUnreserve(n->mHeapSize);
+u8 mpsNetConfigure(mpsNetDefaults* d) {
+    sDefaults.mOnline = d->mOnline;
+    sDefaults.mLocal = d->mLocal;
+    sDefaults.m2 = d->m2;
+    sDefaults.mSocketMax = d->mSocketMax;
+    sDefaults.m8 = d->m8;
+    sDefaults.mC = d->mC;
+    sDefaults.m10 = d->m10;
+    sDefaults.m14 = d->m14;
+    sDefaults.mTableMode = d->mTableMode;
+    sDefaults.mTable2Size = d->mTable2Size;
+    if (sReady) {
+        mtHeapUnreserve(sHeapSize);
         u32 count;
-        switch (n->mDefaults.mTableMode) {
+        switch (sDefaults.mTableMode) {
         case 0:
             count = 0x8000;
             break;
         case 1:
-            count = n->mDefaults.mSocketMax;
+            count = sDefaults.mSocketMax;
             if (count) {
                 mtHeapUnreserve(count * 2);
             }
@@ -740,26 +742,26 @@ u8 mpsNetConfigure(const mpsNetDefaults* d) {
             mtHeapUnreserve(bytes);
             mtHeapUnreserve(bytes);
         }
-        u16 count2 = n->mDefaults.mTable2Size;
+        u16 count2 = sDefaults.mTable2Size;
         if (count2) {
             mtHeapUnreserve(count2 * 2);
             mtHeapUnreserve(count2 * 4);
             mtHeapUnreserve(count2 * 4);
         }
     }
-    if (!n->mDefaults.mOnline && !n->mDefaults.mLocal) {
+    if (!sDefaults.mOnline && !sDefaults.mLocal) {
         return 0;
     }
-    if (n->mDefaults.m2 > 0x200) {
+    if (sDefaults.m2 > 0x200) {
         return 0;
     }
-    if (n->mDefaults.mSocketMax > 0x2000) {
+    if (sDefaults.mSocketMax > 0x2000) {
         return 0;
     }
-    if ((int)n->mDefaults.m8 >= 0xFFFF) {
+    if ((int)sDefaults.m8 >= 0xFFFF) {
         return 0;
     }
-    if ((int)n->mDefaults.mC < 0x1000) {
+    if ((int)sDefaults.mC < 0x1000) {
         return 0;
     }
     struct {
@@ -775,27 +777,27 @@ u8 mpsNetConfigure(const mpsNetDefaults* d) {
         u8 unk1E[2];
     } settings;
     memset(&settings, 0, 0x20);
-    settings.mOnline = n->mDefaults.mOnline;
-    settings.mLocal = n->mDefaults.mLocal;
-    settings.m4 = n->mDefaults.m2;
-    settings.m6 = n->mDefaults.mSocketMax;
-    settings.m8 = n->mDefaults.m8;
-    settings.mC = n->mDefaults.mC;
-    settings.m10 = n->mDefaults.m10;
-    settings.m1C = n->mDefaults.m14;
+    settings.mOnline = sDefaults.mOnline;
+    settings.mLocal = sDefaults.mLocal;
+    settings.m4 = sDefaults.m2;
+    settings.m6 = sDefaults.mSocketMax;
+    settings.m8 = sDefaults.m8;
+    settings.mC = sDefaults.mC;
+    settings.m10 = sDefaults.m10;
+    settings.m1C = sDefaults.m14;
     int size = fn_80073010(&settings);
     if (size < 0) {
         return 0;
     }
-    n->mHeapSize = size;
+    sHeapSize = size;
     mtHeapReserve(size);
     u32 count;
-    switch (n->mDefaults.mTableMode) {
+    switch (sDefaults.mTableMode) {
     case 0:
         count = 0x8000;
         break;
     case 1:
-        count = n->mDefaults.mSocketMax;
+        count = sDefaults.mSocketMax;
         if (count) {
             mtHeapReserve(count * 2);
         }
@@ -810,186 +812,176 @@ u8 mpsNetConfigure(const mpsNetDefaults* d) {
         mtHeapReserve(bytes);
         mtHeapReserve(bytes);
     }
-    u16 count2 = n->mDefaults.mTable2Size;
+    u16 count2 = sDefaults.mTable2Size;
     if (count2) {
         mtHeapReserve(count2 * 2);
         mtHeapReserve(count2 * 4);
         mtHeapReserve(count2 * 4);
     }
-    n->mReady = 1;
-    n->mDefaultsSet = 1;
+    sReady = 1;
+    sDefaultsSet = 1;
     return 1;
 }
 
 u8 mpsNetInit() {
-    mpsNetState* n = &sNet;
-    if (!n->mReady) {
+    if (!sReady) {
         return 0;
     }
-    if (n->mInitialized) {
+    if (sInitialized) {
         return 0;
     }
-    u32 count;
-    switch (n->mDefaults.mTableMode) {
+    u16 count;
+    switch (sDefaults.mTableMode) {
     case 0:
         count = 0x8000;
         break;
     case 1:
-        count = n->mDefaults.mSocketMax;
+        count = sDefaults.mSocketMax;
         if (count) {
-            n->mSockets = (s16*)mtHeapAlloc((u16)(count * 2));
-            if (!n->mSockets) {
+            if (!(sSockets = (s16*)mtHeapAlloc(count * 2))) {
                 return 0;
             }
             for (int i = 0; i < (int)count; i++) {
-                n->mSockets[i] = -1;
+                sSockets[i] = -1;
             }
-            n->mSocketCount = count;
+            sSocketCount = count;
         }
         break;
     default:
         return 0;
     }
     if (count) {
-        u32 bytes = count * 4;
-        n->mSendCallbacks = (void**)mtHeapAlloc(bytes);
-        n->mSendContexts = (void**)mtHeapAlloc(bytes);
-        OSInitMutex(&n->mSendMutex);
-        n->mReceiveCallbacks = (void**)mtHeapAlloc(bytes);
-        n->mReceiveContexts = (void**)mtHeapAlloc(bytes);
-        OSInitMutex(&n->mReceiveMutex);
-        if (!n->mSendCallbacks || !n->mSendContexts || !n->mReceiveCallbacks || !n->mReceiveContexts) {
+        sSendCallbacks = (void**)mtHeapAlloc(count * 4);
+        sSendContexts = (void**)mtHeapAlloc(count * 4);
+        OSInitMutex(&sSendMutex);
+        sReceiveCallbacks = (void**)mtHeapAlloc(count * 4);
+        sReceiveContexts = (void**)mtHeapAlloc(count * 4);
+        OSInitMutex(&sReceiveMutex);
+        if (!sSendCallbacks || !sSendContexts || !sReceiveCallbacks || !sReceiveContexts) {
             return 0;
         }
     }
-    u16 count2 = n->mDefaults.mTable2Size;
+    int count2 = sDefaults.mTable2Size;
     if (count2) {
-        n->mTable2 = (s16*)mtHeapAlloc(count2 * 2);
-        if (!n->mTable2) {
+        if (!(sTable2 = (s16*)mtHeapAlloc(count2 * 2))) {
             return 0;
         }
         for (int i = 0; i < count2; i++) {
-            n->mTable2[i] = -1;
+            sTable2[i] = -1;
         }
-        n->mTable2Count = count2;
-        n->mTable2Callbacks = (void**)mtHeapAlloc(count2 * 4);
-        n->mTable2Contexts = (void**)mtHeapAlloc(count2 * 4);
-        OSInitMutex(&n->mTable2Mutex);
-        if (!n->mTable2Callbacks || !n->mTable2Contexts) {
+        sTable2Count = count2;
+        sTable2Callbacks = (void**)mtHeapAlloc(count2 * 4);
+        sTable2Contexts = (void**)mtHeapAlloc(count2 * 4);
+        OSInitMutex(&sTable2Mutex);
+        if (!sTable2Callbacks || !sTable2Contexts) {
             return 0;
         }
     }
-    n->mHeap = mtHeapAlloc(n->mHeapSize);
-    if (!n->mHeap) {
+    if (!(sHeap = mtHeapAlloc(sHeapSize))) {
         return 0;
     }
-    if (fn_80072EFC(n->mHeap, n->mHeapSize)) {
+    if (fn_80072EFC(sHeap, sHeapSize)) {
         return 0;
     }
-    if (EXIGetType(0, 2, &n->mDevice) == 0) {
+    if (EXIGetType(0, 2, &sDevice) == 0) {
         return 0;
     }
     if (avetcp_init()) {
         return 0;
     }
-    n->mInitialized = 1;
+    sInitialized = 1;
     return 1;
 }
 
 void mpsNetTerm() {
-    mpsNetState* n = &sNet;
-    if (n->mInitialized) {
+    if (sInitialized) {
         avetcp_term();
-        n->mInitialized = 0;
+        sInitialized = 0;
     }
-    if (n->mHeap) {
-        mtHeapFree(n->mHeap);
-        n->mHeap = 0;
+    if (sHeap) {
+        mtHeapFree(sHeap);
+        sHeap = 0;
     }
-    if (n->mSockets) {
-        mtHeapFree(n->mSockets);
-        n->mSockets = 0;
-        n->mSocketCount = 0;
+    if (sSockets) {
+        mtHeapFree(sSockets);
+        sSockets = 0;
+        sSocketCount = 0;
     }
-    if (n->mSendCallbacks) {
-        mtHeapFree(n->mSendCallbacks);
-        n->mSendCallbacks = 0;
+    if (sSendCallbacks) {
+        mtHeapFree(sSendCallbacks);
+        sSendCallbacks = 0;
     }
-    if (n->mSendContexts) {
-        mtHeapFree(n->mSendContexts);
-        n->mSendContexts = 0;
+    if (sSendContexts) {
+        mtHeapFree(sSendContexts);
+        sSendContexts = 0;
     }
-    if (n->mReceiveCallbacks) {
-        mtHeapFree(n->mReceiveCallbacks);
-        n->mReceiveCallbacks = 0;
+    if (sReceiveCallbacks) {
+        mtHeapFree(sReceiveCallbacks);
+        sReceiveCallbacks = 0;
     }
-    if (n->mReceiveContexts) {
-        mtHeapFree(n->mReceiveContexts);
-        n->mReceiveContexts = 0;
+    if (sReceiveContexts) {
+        mtHeapFree(sReceiveContexts);
+        sReceiveContexts = 0;
     }
-    if (n->mTable2) {
-        mtHeapFree(n->mTable2);
-        n->mTable2 = 0;
-        n->mTable2Count = 0;
+    if (sTable2) {
+        mtHeapFree(sTable2);
+        sTable2 = 0;
+        sTable2Count = 0;
     }
-    if (n->mTable2Callbacks) {
-        mtHeapFree(n->mTable2Callbacks);
-        n->mTable2Callbacks = 0;
+    if (sTable2Callbacks) {
+        mtHeapFree(sTable2Callbacks);
+        sTable2Callbacks = 0;
     }
-    if (n->mTable2Contexts) {
-        mtHeapFree(n->mTable2Contexts);
-        n->mTable2Contexts = 0;
+    if (sTable2Contexts) {
+        mtHeapFree(sTable2Contexts);
+        sTable2Contexts = 0;
     }
-    n->mDefaultsSet = 0;
-    n->mReady = 0;
+    sDefaultsSet = 0;
+    sReady = 0;
 }
 
 void mpsSendDirect(int result, s16 socket) {
-    mpsNetState* n = &sNet;
-    OSLockMutex(&n->mSendMutex);
-    mpsSocketCallback cb = (mpsSocketCallback)n->mSendCallbacks[socket];
+    OSLockMutex(&sSendMutex);
+    mpsSocketCallback cb = (mpsSocketCallback)sSendCallbacks[socket];
     if (cb) {
-        cb(result, socket, n->mSendContexts[socket]);
+        cb(result, socket, sSendContexts[socket]);
     }
-    OSUnlockMutex(&n->mSendMutex);
+    OSUnlockMutex(&sSendMutex);
 }
 
 void mpsSendByTable(int result, s16 socket) {
-    mpsNetState* n = &sNet;
-    OSLockMutex(&n->mSendMutex);
-    for (u16 i = 0; i < n->mSocketCount; i++) {
-        if (socket == n->mSockets[i]) {
-            ((mpsSocketCallback)n->mSendCallbacks[i])(result, socket, n->mSendContexts[i]);
+    OSLockMutex(&sSendMutex);
+    for (u16 i = 0; i < sSocketCount; i++) {
+        if (socket == sSockets[i]) {
+            ((mpsSocketCallback)sSendCallbacks[i])(result, socket, sSendContexts[i]);
             break;
         }
     }
-    OSUnlockMutex(&n->mSendMutex);
+    OSUnlockMutex(&sSendMutex);
 }
 
 void mpsReceiveDirect(int result, s16 socket) {
-    mpsNetState* n = &sNet;
-    OSLockMutex(&n->mReceiveMutex);
-    mpsSocketCallback cb = (mpsSocketCallback)n->mReceiveCallbacks[socket];
+    OSLockMutex(&sReceiveMutex);
+    mpsSocketCallback cb = (mpsSocketCallback)sReceiveCallbacks[socket];
     if (cb) {
-        cb(result, socket, n->mReceiveContexts[socket]);
+        cb(result, socket, sReceiveContexts[socket]);
     }
-    OSUnlockMutex(&n->mReceiveMutex);
+    OSUnlockMutex(&sReceiveMutex);
 }
 
 void mpsReceiveByTable(int result, s16 socket) {
-    mpsNetState* n = &sNet;
-    OSLockMutex(&n->mReceiveMutex);
-    for (u16 i = 0; i < n->mSocketCount; i++) {
-        if (socket == n->mSockets[i]) {
-            ((mpsSocketCallback)n->mReceiveCallbacks[i])(result, socket, n->mReceiveContexts[i]);
+    OSLockMutex(&sReceiveMutex);
+    for (u16 i = 0; i < sSocketCount; i++) {
+        if (socket == sSockets[i]) {
+            ((mpsSocketCallback)sReceiveCallbacks[i])(result, socket, sReceiveContexts[i]);
             break;
         }
     }
-    OSUnlockMutex(&n->mReceiveMutex);
+    OSUnlockMutex(&sReceiveMutex);
 }
 
 void* mpsGetSendDispatcher() {
-    switch (sNet.mDefaults.mTableMode) {
+    switch (sDefaults.mTableMode) {
     case 0:
         return (void*)mpsSendDirect;
     case 1:
@@ -999,7 +991,7 @@ void* mpsGetSendDispatcher() {
 }
 
 void* mpsGetReceiveDispatcher() {
-    switch (sNet.mDefaults.mTableMode) {
+    switch (sDefaults.mTableMode) {
     case 0:
         return (void*)mpsReceiveDirect;
     case 1:
@@ -1010,15 +1002,14 @@ void* mpsGetReceiveDispatcher() {
 
 #if defined(MODULE_SERVER)
 void mpsListenDispatch(int result, s16 socket, int a, int b) {
-    mpsNetState* n = &sNet;
-    OSLockMutex(&n->mTable2Mutex);
-    for (u16 i = 0; i < n->mTable2Count; i++) {
-        if (socket == n->mTable2[i]) {
-            ((mpsListenCallback)n->mTable2Callbacks[i])(result, socket, a, b, n->mTable2Contexts[i]);
+    OSLockMutex(&sTable2Mutex);
+    for (u16 i = 0; i < sTable2Count; i++) {
+        if (socket == sTable2[i]) {
+            ((mpsListenCallback)sTable2Callbacks[i])(result, socket, a, b, sTable2Contexts[i]);
             break;
         }
     }
-    OSUnlockMutex(&n->mTable2Mutex);
+    OSUnlockMutex(&sTable2Mutex);
 }
 #endif
 
@@ -1029,18 +1020,17 @@ void* mpsGetListenDispatcher() {
 #endif
 
 // Brings the link up with the settings, waiting until it is done.
-int mpsNetStartBlocking(const mpsNetSettings* settings) {
-    mpsNetState* n = &sNet;
-    if (!n->mInitialized) {
+int mpsNetStartBlocking(mpsNetSettings* settings) {
+    if (!sInitialized) {
         return 1;
     }
     if (sIfHandle != -1) {
         return 2;
     }
-    mpsNetSettings* s = &n->mSettings;
+    mpsNetSettings* s = &sSettings;
     *s = *settings;
     int error;
-    if (n->mDevice == 0x02020000) {
+    if (sDevice == 0x02020000) {
         if (settings->mMode != 0) {
             return 3;
         }
@@ -1049,7 +1039,7 @@ int mpsNetStartBlocking(const mpsNetSettings* settings) {
             return error;
         }
         sIfHandle = sPppHandle;
-    } else if (n->mDevice == 0x04020200) {
+    } else if (sDevice == 0x04020200) {
         switch (settings->mMode) {
         case 1:
             error = mpsConnectPpp(s);
@@ -1081,12 +1071,12 @@ int mpsNetStartBlocking(const mpsNetSettings* settings) {
                 return error;
             }
             WaitMs(10);
-            n->mAddress = settings->mAddress;
-            n->mNetmask = settings->mNetmask;
-            n->mBroadcast = settings->mBroadcast;
-            n->mGateway = settings->mGateway;
-            n->mDns1 = settings->mDns1;
-            n->mDns2 = settings->mDns2;
+            sAddress = settings->mAddress;
+            sNetmask = settings->mNetmask;
+            sBroadcast = settings->mBroadcast;
+            sGateway = settings->mGateway;
+            sDns1 = settings->mDns1;
+            sDns2 = settings->mDns2;
             sIfHandle = sEtherHandle;
             s64 deadline = (OSGetTime() / OS_TICKS_PER_MS + 5000) * OS_TICKS_PER_MS;
             do {
@@ -1097,8 +1087,8 @@ int mpsNetStartBlocking(const mpsNetSettings* settings) {
                 if (OSGetTime() >= deadline) {
                     return 0xC;
                 }
-            } while (!LinkUpInline(n));
-            if (LinkUpInline(n) != 1) {
+            } while (!LinkUpInline());
+            if (LinkUpInline() != 1) {
                 return 0x14;
             }
             if (s->mCallback && !s->mCallback(6, s->mContext)) {
@@ -1115,29 +1105,28 @@ int mpsNetStartBlocking(const mpsNetSettings* settings) {
     if (s->mC && some_if_init(sIfHandle, 1, s->mC)) {
         return 5;
     }
-    error = ConfigureInterface(n);
+    error = ConfigureInterface();
     if (error != 0) {
         return error;
     }
-    return ConfigureDns(n);
+    return ConfigureDns();
 }
 
 // Takes the link down.
 u8 mpsNetStop() {
-    mpsNetState* n = &sNet;
     dns_term();
     if (sIfHandle != -1 && if_down(sIfHandle, 4) == 0) {
         sIfHandle = -1;
     }
-    if (n->mDevice == 0x02020000) {
+    if (sDevice == 0x02020000) {
         StopPpp();
-    } else if (n->mDevice == 0x04020200) {
-        switch (n->mSettings.mMode) {
+    } else if (sDevice == 0x04020200) {
+        switch (sSettings.mMode) {
         case 1:
             StopPpp();
             break;
         case 2:
-            ReleaseDhcp(n);
+            ReleaseDhcp();
             StopEther();
             break;
         case 3:
@@ -1145,7 +1134,7 @@ u8 mpsNetStop() {
             break;
         }
     }
-    n->mStatus = 0;
+    sStatus = 0;
     return 1;
 }
 
@@ -1155,7 +1144,7 @@ int mpsIsLinkUp() {
     if (sIfHandle == -1) {
         return 0;
     }
-    switch (sNet.mSettings.mMode) {
+    switch (sSettings.mMode) {
     case 0:
     case 1: {
         mpsPppState p;
@@ -1179,14 +1168,14 @@ int mpsIsLinkUp() {
 
 #if defined(MODULE_SERVER)
 void mpsGetAddress(u32* out) {
-    *out = sNet.mAddress;
+    *out = sAddress;
 }
 #endif
 
 #if defined(MODULE_SERVER)
 // Our address, dotted.
 void mpsGetAddressString(char* out) {
-    u32 a = sNet.mAddress;
+    u32 a = sAddress;
     sprintf(out, "%d.%d.%d.%d", a >> 24, (u8)(a >> 16), (u8)(a >> 8), (u8)a);
 }
 #endif
@@ -1197,7 +1186,6 @@ int mpsConnectPpp(mpsNetSettings* s) {
     if (error != 0) {
         return error;
     }
-    mpsNetState* n = &sNet;
     mpsPppState p;
     memset(&p, 0, 0x38);
     u8 waiting = 1;
@@ -1265,32 +1253,31 @@ int mpsConnectPpp(mpsNetSettings* s) {
             return 4;
         }
     } while (waiting);
-    n->mNetmask = 0;
-    n->mAddress = p.mAddress;
-    n->mBroadcast = 0;
+    sNetmask = 0;
+    sAddress = p.mAddress;
+    sBroadcast = 0;
     u32 dns1 = s->mDns1;
     if (!dns1) {
         dns1 = p.mDns1;
     }
-    n->mDns1 = dns1;
+    sDns1 = dns1;
     u32 dns2 = s->mDns2;
     if (!dns2) {
         dns2 = p.mDns2;
     }
-    n->mDns2 = dns2;
+    sDns2 = dns2;
     return 0;
 }
 
 // Connects with DHCP, waiting until it is done.
 int mpsConnectDhcp(mpsNetSettings* s) {
-    mpsNetState* n = &sNet;
     if (DHCP_init(sEtherHandle)) {
         return 0x14;
     }
     if (s->mHostName && DHCP_hostname(s->mHostName)) {
         return 0x14;
     }
-    if (DHCP_request_nb(0, 0, 86400, 0, &n->mAddress, &n->mNetmask, &n->mBroadcast, 10)) {
+    if (DHCP_request_nb(0, 0, 86400, 0, &sAddress, &sNetmask, &sBroadcast, 10)) {
         return 0x14;
     }
     int status = 0;
@@ -1306,10 +1293,10 @@ int mpsConnectDhcp(mpsNetSettings* s) {
             status = 4;
             break;
         case 3:
-            if (DHCP_get_gateway(0, &n->mGateway) != 0) {
+            if (DHCP_get_gateway(0, &sGateway) != 0) {
                 return 0x14;
             }
-            if (DHCP_get_dns(0, 0, &n->mDns1, &n->mDns2) != 0) {
+            if (DHCP_get_dns(0, 0, &sDns1, &sDns2) != 0) {
                 return 0x14;
             }
             status = 6;
@@ -1319,17 +1306,12 @@ int mpsConnectDhcp(mpsNetSettings* s) {
         case 6:
             return 0x14;
         case -1:
-            if (GetEtherLinkState() == 1) {
-                printf("DHCP_request_nb timeout\n\n");
-                return 0x13;
-            }
-            return 0xC;
+            return 0x13;
         case -2:
-            printf("DHCP_request_nb wait failed. error state (state:%d)\n\n", state);
             return 0x13;
         }
         if (s->mCallback && !s->mCallback(status, s->mContext)) {
-            ReleaseDhcp(n);
+            ReleaseDhcp();
             return 4;
         }
         if (status == 6) {
@@ -1340,7 +1322,7 @@ int mpsConnectDhcp(mpsNetSettings* s) {
 
 // (Kept out of line.)
 u8 mpsReleaseDhcp() {
-    return ReleaseDhcpInline(&sNet);
+    return ReleaseDhcpInline();
 }
 
 // Resolves a dotted address or a host name.
@@ -1380,171 +1362,166 @@ u8 mpsResolve(const char* host, void* out) {
 }
 
 u8 mpsSetSendCallback(s16 socket, void* cb, void* ctx) {
-    mpsNetState* n = &sNet;
-    OSLockMutex(&n->mSendMutex);
-    switch (n->mDefaults.mTableMode) {
+    OSLockMutex(&sSendMutex);
+    switch (sDefaults.mTableMode) {
     case 0:
-        n->mSendCallbacks[socket] = cb;
-        n->mSendContexts[socket] = ctx;
+        sSendCallbacks[socket] = cb;
+        sSendContexts[socket] = ctx;
         break;
     case 1: {
-        s16* sockets = n->mSockets;
+        s16* sockets = sSockets;
         u16 i;
-        for (i = 0; i < n->mSocketCount; i++) {
+        for (i = 0; i < sSocketCount; i++) {
             if (socket == sockets[i]) {
                 break;
             }
         }
-        if (i == n->mSocketCount) {
-            for (i = 0; i < n->mSocketCount; i++) {
+        if (i == sSocketCount) {
+            for (i = 0; i < sSocketCount; i++) {
                 if (sockets[i] == -1) {
                     break;
                 }
             }
-            if (i != n->mSocketCount) {
+            if (i != sSocketCount) {
                 sockets[i] = socket;
             } else {
-                OSUnlockMutex(&n->mSendMutex);
+                OSUnlockMutex(&sSendMutex);
                 return 0;
             }
         }
-        n->mSendCallbacks[i] = cb;
-        n->mSendContexts[i] = ctx;
+        sSendCallbacks[i] = cb;
+        sSendContexts[i] = ctx;
         break;
     }
     }
-    OSUnlockMutex(&n->mSendMutex);
+    OSUnlockMutex(&sSendMutex);
     return 1;
 }
 
 u8 mpsRemoveSendCallback(s16 socket) {
-    mpsNetState* n = &sNet;
-    OSLockMutex(&n->mSendMutex);
-    switch (n->mDefaults.mTableMode) {
+    OSLockMutex(&sSendMutex);
+    switch (sDefaults.mTableMode) {
     case 0:
-        n->mSendCallbacks[socket] = 0;
-        n->mSendContexts[socket] = 0;
+        sSendCallbacks[socket] = 0;
+        sSendContexts[socket] = 0;
         break;
     case 1: {
-        s16* sockets = n->mSockets;
+        s16* sockets = sSockets;
         u16 i;
-        for (i = 0; i < n->mSocketCount; i++) {
+        for (i = 0; i < sSocketCount; i++) {
             if (socket == sockets[i]) {
                 break;
             }
         }
-        if (i == n->mSocketCount) {
-            OSUnlockMutex(&n->mSendMutex);
+        if (i == sSocketCount) {
+            OSUnlockMutex(&sSendMutex);
             return 0;
         }
-        n->mSendCallbacks[i] = 0;
-        n->mSendContexts[i] = 0;
-        if (!n->mReceiveCallbacks[i] && !n->mReceiveContexts[i]) {
+        sSendCallbacks[i] = 0;
+        sSendContexts[i] = 0;
+        if (!sReceiveCallbacks[i] && !sReceiveContexts[i]) {
             sockets[i] = -1;
         }
         break;
     }
     }
-    OSUnlockMutex(&n->mSendMutex);
+    OSUnlockMutex(&sSendMutex);
     return 1;
 }
 
 u8 mpsSetReceiveCallback(s16 socket, void* cb, void* ctx) {
-    mpsNetState* n = &sNet;
-    OSLockMutex(&n->mReceiveMutex);
-    switch (n->mDefaults.mTableMode) {
+    OSLockMutex(&sReceiveMutex);
+    switch (sDefaults.mTableMode) {
     case 0:
-        n->mReceiveCallbacks[socket] = cb;
-        n->mReceiveContexts[socket] = ctx;
+        sReceiveCallbacks[socket] = cb;
+        sReceiveContexts[socket] = ctx;
         break;
     case 1: {
-        s16* sockets = n->mSockets;
+        s16* sockets = sSockets;
         u16 i;
-        for (i = 0; i < n->mSocketCount; i++) {
+        for (i = 0; i < sSocketCount; i++) {
             if (socket == sockets[i]) {
                 break;
             }
         }
-        if (i == n->mSocketCount) {
-            for (i = 0; i < n->mSocketCount; i++) {
+        if (i == sSocketCount) {
+            for (i = 0; i < sSocketCount; i++) {
                 if (sockets[i] == -1) {
                     break;
                 }
             }
-            if (i != n->mSocketCount) {
+            if (i != sSocketCount) {
                 sockets[i] = socket;
             } else {
-                OSUnlockMutex(&n->mReceiveMutex);
+                OSUnlockMutex(&sReceiveMutex);
                 return 0;
             }
         }
-        n->mReceiveCallbacks[i] = cb;
-        n->mReceiveContexts[i] = ctx;
+        sReceiveCallbacks[i] = cb;
+        sReceiveContexts[i] = ctx;
         break;
     }
     }
-    OSUnlockMutex(&n->mReceiveMutex);
+    OSUnlockMutex(&sReceiveMutex);
     return 1;
 }
 
 u8 mpsRemoveReceiveCallback(s16 socket) {
-    mpsNetState* n = &sNet;
-    OSLockMutex(&n->mReceiveMutex);
-    switch (n->mDefaults.mTableMode) {
+    OSLockMutex(&sReceiveMutex);
+    switch (sDefaults.mTableMode) {
     case 0:
-        n->mReceiveCallbacks[socket] = 0;
-        n->mReceiveContexts[socket] = 0;
+        sReceiveCallbacks[socket] = 0;
+        sReceiveContexts[socket] = 0;
         break;
     case 1: {
-        s16* sockets = n->mSockets;
+        s16* sockets = sSockets;
         u16 i;
-        for (i = 0; i < n->mSocketCount; i++) {
+        for (i = 0; i < sSocketCount; i++) {
             if (socket == sockets[i]) {
                 break;
             }
         }
-        if (i == n->mSocketCount) {
-            OSUnlockMutex(&n->mReceiveMutex);
+        if (i == sSocketCount) {
+            OSUnlockMutex(&sReceiveMutex);
             return 0;
         }
-        n->mReceiveCallbacks[i] = 0;
-        n->mReceiveContexts[i] = 0;
-        if (!n->mSendCallbacks[i] && !n->mSendContexts[i]) {
+        sReceiveCallbacks[i] = 0;
+        sReceiveContexts[i] = 0;
+        if (!sSendCallbacks[i] && !sSendContexts[i]) {
             sockets[i] = -1;
         }
         break;
     }
     }
-    OSUnlockMutex(&n->mReceiveMutex);
+    OSUnlockMutex(&sReceiveMutex);
     return 1;
 }
 
 #if defined(MODULE_SERVER)
 u8 mpsSetListenCallback(s16 socket, void* cb, void* ctx) {
-    mpsNetState* n = &sNet;
-    OSLockMutex(&n->mTable2Mutex);
+    OSLockMutex(&sTable2Mutex);
     u16 i;
-    for (i = 0; i < n->mTable2Count; i++) {
-        if (socket == n->mTable2[i]) {
+    for (i = 0; i < sTable2Count; i++) {
+        if (socket == sTable2[i]) {
             break;
         }
     }
-    if (i == n->mTable2Count) {
-        for (i = 0; i < n->mTable2Count; i++) {
-            if (n->mTable2[i] == -1) {
+    if (i == sTable2Count) {
+        for (i = 0; i < sTable2Count; i++) {
+            if (sTable2[i] == -1) {
                 break;
             }
         }
-        if (i != n->mTable2Count) {
-            n->mTable2[i] = socket;
+        if (i != sTable2Count) {
+            sTable2[i] = socket;
         } else {
-            OSUnlockMutex(&n->mTable2Mutex);
+            OSUnlockMutex(&sTable2Mutex);
             return 0;
         }
     }
-    n->mTable2Callbacks[i] = cb;
-    n->mTable2Contexts[i] = ctx;
-    OSUnlockMutex(&n->mTable2Mutex);
+    sTable2Callbacks[i] = cb;
+    sTable2Contexts[i] = ctx;
+    OSUnlockMutex(&sTable2Mutex);
     return 1;
 }
 #endif
@@ -1552,39 +1529,37 @@ u8 mpsSetListenCallback(s16 socket, void* cb, void* ctx) {
 #if defined(MODULE_SERVER)
 // The listening sockets' callbacks (the third table).
 u8 mpsRemoveListenCallback(s16 socket) {
-    mpsNetState* n = &sNet;
-    OSLockMutex(&n->mTable2Mutex);
+    OSLockMutex(&sTable2Mutex);
     u16 i;
-    for (i = 0; i < n->mTable2Count; i++) {
-        if (socket == n->mTable2[i]) {
+    for (i = 0; i < sTable2Count; i++) {
+        if (socket == sTable2[i]) {
             break;
         }
     }
-    if (i == n->mTable2Count) {
-        OSUnlockMutex(&n->mTable2Mutex);
+    if (i == sTable2Count) {
+        OSUnlockMutex(&sTable2Mutex);
         return 0;
     }
-    n->mTable2Callbacks[i] = 0;
-    n->mTable2Contexts[i] = 0;
-    n->mTable2[i] = -1;
-    OSUnlockMutex(&n->mTable2Mutex);
+    sTable2Callbacks[i] = 0;
+    sTable2Contexts[i] = 0;
+    sTable2[i] = -1;
+    OSUnlockMutex(&sTable2Mutex);
     return 1;
 }
 #endif
 
 // Starts bringing the link up with the settings.
-int mpsNetStart(const mpsNetSettings* settings) {
-    mpsNetState* n = &sNet;
-    if (!n->mInitialized) {
+int mpsNetStart(mpsNetSettings* settings) {
+    if (!sInitialized) {
         return 1;
     }
     if (sIfHandle != -1) {
         return 2;
     }
-    mpsNetSettings* s = &n->mSettings;
+    mpsNetSettings* s = &sSettings;
     *s = *settings;
     int error;
-    if (n->mDevice == 0x02020000) {
+    if (sDevice == 0x02020000) {
         if (settings->mMode != 0) {
             return 3;
         }
@@ -1595,7 +1570,7 @@ int mpsNetStart(const mpsNetSettings* settings) {
         sIfHandle = sPppHandle;
         return 0;
     }
-    if (n->mDevice != 0x04020200) {
+    if (sDevice != 0x04020200) {
         return 0x14;
     }
     switch (settings->mMode) {
@@ -1612,7 +1587,7 @@ int mpsNetStart(const mpsNetSettings* settings) {
             return error;
         }
         WaitMs(10);
-        error = StartDhcp(n, s);
+        error = StartDhcp(s);
         if (error != 0) {
             return error;
         }
@@ -1624,14 +1599,14 @@ int mpsNetStart(const mpsNetSettings* settings) {
             return error;
         }
         WaitMs(10);
-        n->mAddress = settings->mAddress;
-        n->mNetmask = settings->mNetmask;
-        n->mBroadcast = settings->mBroadcast;
-        n->mGateway = settings->mGateway;
-        n->mDns1 = settings->mDns1;
-        n->mDns2 = settings->mDns2;
+        sAddress = settings->mAddress;
+        sNetmask = settings->mNetmask;
+        sBroadcast = settings->mBroadcast;
+        sGateway = settings->mGateway;
+        sDns1 = settings->mDns1;
+        sDns2 = settings->mDns2;
         sIfHandle = sEtherHandle;
-        n->mDeadline = (OSGetTime() / OS_TICKS_PER_MS + 5000) * OS_TICKS_PER_MS;
+        sDeadline = (OSGetTime() / OS_TICKS_PER_MS + 5000) * OS_TICKS_PER_MS;
         return 0;
     }
     return 3;
@@ -1639,9 +1614,8 @@ int mpsNetStart(const mpsNetSettings* settings) {
 
 // Polls the link coming up (0 fine so far, else the error).
 int mpsNetPoll() {
-    mpsNetState* n = &sNet;
     int error = 0;
-    switch (n->mSettings.mMode) {
+    switch (sSettings.mMode) {
     case 0:
         error = PollPpp();
         break;
@@ -1652,55 +1626,54 @@ int mpsNetPoll() {
         error = WaitDhcp();
         break;
     case 3:
-        error = PollStatic(n);
+        error = PollStatic();
         break;
     }
-    if (n->mStatus == 6) {
-        mpsNetSettings* s = &n->mSettings;
+    if (sStatus == 6) {
+        mpsNetSettings* s = &sSettings;
         if (s->mC && some_if_init(sIfHandle, 1, s->mC)) {
             return 5;
         }
-        error = ConfigureInterface(n);
+        error = ConfigureInterface();
         if (error != 0) {
             return error;
         }
-        error = ConfigureDns(n);
+        error = ConfigureDns();
     }
     return error;
 }
 
 static int StartPpp() {
-    return StartPppWith(&sNet.mSettings);
+    return StartPppWith(&sSettings);
 }
 
 // Waits on PPP.
 static int PollPpp() {
-    mpsNetState* n = &sNet;
     OSYieldThread();
     mpsPppState p;
     fn_80075C40(&p);
     switch (p.mState) {
     case 1:
-        n->mStatus = 1;
+        sStatus = 1;
         break;
     case 2:
-        n->mStatus = 2;
+        sStatus = 2;
         break;
     case 3:
-        n->mStatus = 3;
+        sStatus = 3;
         break;
     case 4:
-        n->mStatus = 6;
+        sStatus = 6;
         if (p.mResult != 1) {
             return 0x14;
         }
         TakePppAddress(&p);
         break;
     case 5:
-        n->mStatus = 0;
+        sStatus = 0;
         return 0x14;
     case 8:
-        n->mStatus = 0;
+        sStatus = 0;
         switch (p.mError) {
         case 0:
         case 1:
@@ -1737,12 +1710,12 @@ static int PollPpp() {
             return 0x14;
         }
     }
-    mpsNetSettings* s = &n->mSettings;
-    if (s->mCallback && !s->mCallback(n->mStatus, s->mContext)) {
+    mpsNetSettings* s = &sSettings;
+    if (s->mCallback && !s->mCallback(sStatus, s->mContext)) {
         StopPpp();
         return 4;
     }
-    if (n->mStatus == 6) {
+    if (sStatus == 6) {
         TakePppAddress(&p);
     }
     return 0;
