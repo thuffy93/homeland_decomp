@@ -671,7 +671,7 @@ void mpsPlayerServerSystem::StateClientConnected(u16 id) {
 void mpsPlayerServerSystem::StateLinkRun() {
     (mLink.*mLink.mState)();
     NetMessage* in;
-    while ((in = mLink.Receive()) != 0) {
+    while ((in = Recv(&mLink)) != 0) {
         if (in->mSize >= 2) {
             u8* data;
             u16 size;
@@ -702,11 +702,7 @@ void mpsPlayerServerSystem::StateLinkRun() {
                 Disconnect();
                 return;
             }
-            if (mLinkMessage.mId == 0x31) {
-                mtStreamInputBuffer* r = mLinkMessage.Reader();
-                mLinkCipher->SetRecvKey(r->mBuffer, r->mSize);
-                mLinkMessage.EndRead();
-            } else {
+            if (mLinkMessage.mId != 0x31) {
                 mtStreamInputBuffer::sError = -1;
                 mGame->OnSystemMessage(&mLinkMessage);
                 if (mtStreamInputBuffer::sError != -1) {
@@ -715,6 +711,10 @@ void mpsPlayerServerSystem::StateLinkRun() {
                     Disconnect();
                     return;
                 }
+            } else {
+                mtStreamInputBuffer* r = mLinkMessage.Reader();
+                mLinkCipher->SetRecvKey(r->mBuffer, r->mSize);
+                mLinkMessage.EndRead();
             }
             mLinkReader.Detach();
             mLink.Release();
@@ -735,7 +735,7 @@ void mpsPlayerServerSystem::StateLinkRun() {
 void mpsPlayerServerSystem::StateLinkPlain() {
     (mLink.*mLink.mState)();
     NetMessage* in;
-    while ((in = mLink.Receive()) != 0) {
+    while ((in = Recv(&mLink)) != 0) {
         if (in->mSize >= 2) {
             mLinkReader.Attach(in->mBegin, in->mSize);
             mtStreamInputBuffer::sError = -1;

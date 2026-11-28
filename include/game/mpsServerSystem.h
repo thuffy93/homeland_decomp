@@ -411,6 +411,25 @@ public:
 
 // ---- the system ----------------------------------------------------------------
 
+// A connection's next message (mpsCommunicationModule::Receive as this
+// library's units inline it).
+static inline NetMessage* Take(mpsReceiveBuffer* in) {
+    NetMessage* msg = 0;
+    in->mClosed = 0;
+    if (in->mHead == in->mTail) {
+    } else {
+        msg = in->Receive();
+    }
+    return msg;
+}
+static inline NetMessage* Recv(mpsCommunicationModule* c) {
+    NetMessage* msg = Take(&c->mIn);
+    if (c->mIn.mClosed) {
+        c->Close();
+    }
+    return msg;
+}
+
 class mpsPlayerServerSystem;
 extern "C" void fn_4_EB34C(mpsPlayerServerSystem* sys, u16 id);
 
@@ -476,7 +495,7 @@ public:
         NetMessage* out = mLink.BeginSend();
         mLinkWriter.Attach(out->mBegin, out->mSize);
         msg->WriteTo(&mLinkWriter);
-        if (mLinkCipher && LinkEncrypted(msg->mId)) {
+        if (mLinkCipher && LinkEncrypted((u16)msg->mId)) {
             u8* buf = mLinkBuffer;
             *(u16*)buf = 0x30;
             u32 len = mLinkBufferSize - 2;
@@ -486,13 +505,13 @@ public:
                 return 0;
             }
             mLinkWriter.mPos = 0;
-            mLinkWriter.mtStreamOutputBuffer::Write(buf, len + 2, 0, 2);
+            mLinkWriter.mtStreamOutputBuffer::Write(mLinkBuffer, len + 2, 0, 2);
         }
         out->mCur = out->mBegin + mLinkWriter.mPos;
         mLinkWriter.Detach();
         return mLink.Send();
     }
-    u8 LinkEncrypted(u16 id) {
+    bool LinkEncrypted(u16 id) {
         if (!mLinkPlain || id < mLinkPlainMin || mLinkPlainMax < id) {
             return 1;
         }
