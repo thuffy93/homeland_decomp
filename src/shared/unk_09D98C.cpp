@@ -59,7 +59,7 @@ struct ObjectRange {
 };
 
 // A model's animation (TFHSubstNodeAnimation; placeholder fields).
-struct BindAnim {
+struct TFHSubstNodeAnimation {
     void WrapTime();
     /* 0x00 */ u8 unk0[0x10];
     /* 0x10 */ f32 mTime;
@@ -69,7 +69,7 @@ struct BindAnim {
 
 struct BindGroup {
     /* 0x0 */ u8 unk0[4];
-    /* 0x4 */ BindAnim* mAnim;
+    /* 0x4 */ TFHSubstNodeAnimation* mAnim;
 };
 
 struct BindNode {
@@ -331,7 +331,7 @@ void fn_3_9DED4(BindView* v) {
     fn_800373BC(v->mGroup);
     fn_800322AC(v->mGroup, v->mModel);
     v->mGroup->mAnim->mPlaying = 0;
-    BindAnim* anim = v->mGroup->mAnim;
+    TFHSubstNodeAnimation* anim = v->mGroup->mAnim;
     anim->mTime = 5.0f - (f32)(v->mLength - 4);
     anim->WrapTime();
     if (v->mFrame >= v->mLength - 5) {
