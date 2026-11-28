@@ -159,6 +159,8 @@ struct JumpParams {
 #define P(T, off) (*(const T*)((const u8*)params + (off)))
 
 // A motion state the host started on the creature, from its message.
+#pragma push
+#pragma optimization_level 3
 extern "C" MotionStateCCreature* fn_3_3DAB8(CCreature* c, int kind, const void* params) {
     switch (kind) {
     case 1:
@@ -216,6 +218,7 @@ extern "C" MotionStateCCreature* fn_3_3DAB8(CCreature* c, int kind, const void* 
         }
     }
 }
+#pragma pop
 
 void MotionStateCCreature::ShowMessage(CCreature* owner) {
     while (true) {

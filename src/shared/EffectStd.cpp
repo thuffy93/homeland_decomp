@@ -25,6 +25,8 @@ EffectStd::EffectStd(const EffectStdSpec* spec) {
     Init(spec);
 }
 
+#pragma push
+#pragma optimization_level 3
 void EffectStd::Init(const EffectStdSpec* spec) {
     mId = spec->mId;
     mDelay = spec->unk4;
@@ -35,6 +37,7 @@ void EffectStd::Init(const EffectStdSpec* spec) {
     mFlag31 = spec->unk21;
     mNoShake = 0;
 }
+#pragma pop
 
 u8 EffectStd::Update() {
     u8 done = 0;
