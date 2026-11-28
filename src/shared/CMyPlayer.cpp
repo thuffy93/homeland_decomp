@@ -683,8 +683,7 @@ struct FlagReader {
             while (true) {
             }
         }
-        int i = mPos++;
-        if ((1 << (i % 8)) & mBits[i / 8]) {
+        if ((1 << (mPos % 8)) & mBits[mPos++ / 8]) {
             return true;
         }
         return false;
