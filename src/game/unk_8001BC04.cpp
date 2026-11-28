@@ -794,7 +794,7 @@ u16 fn_8001C478(u16 c) {
     return 0x81A0;
 }
 u8 fn_8001C508(u8* s) {
-    if (*s == 0) {
+    if ((s8)*s == 0) {
         return 1;
     }
     return fn_8001C574(s) != 0;
@@ -1646,7 +1646,8 @@ void fn_8001E4C0(void* ctx) {
 }
 void fn_8001E4FC(void* ctx) {
     fn_8001E0EC();
-    fn_8001E218(ctx, fn_8001E178(ctx));
+    u16* s = fn_8001E178(ctx);
+    fn_8001E218(ctx, s);
     lbl_804D7660 = fn_8001E3A0(ctx, lbl_804D7650);
 }
 #pragma push
