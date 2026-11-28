@@ -1878,6 +1878,8 @@ extern "C" void fn_3_1E990(CControllablePlayer* player, const u8* msg) {
 }
 
 // The jintori status window.
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_3_1EAD8(CControllablePlayer* player, const u8* msg) {
     int count = (s8)msg[2];
     if (count > 13) {
@@ -1894,6 +1896,7 @@ extern "C" void fn_3_1EAD8(CControllablePlayer* player, const u8* msg) {
         ((StateCCPMenuJintoriStatus*)player->mStates.Get())->OpenWindow(player, (s8)msg[2], pairs[0]);
     }
 }
+#pragma pop
 
 extern "C" void fn_3_1EBB0(CControllablePlayer* player) {
     ChangeState(player, new (player) StateCCPEscaped);

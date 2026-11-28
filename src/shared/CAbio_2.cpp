@@ -115,6 +115,8 @@ void ActionTarget::Read(mpsStream* stream) {
     fn_800187B8(stream, &mMove, sDataSizes[mKind]);
 }
 
+#pragma push
+#pragma optimization_level 2
 void ActionTarget::Apply(CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(mId);
     if (mFlags & 4) {
@@ -288,6 +290,7 @@ void ActionTarget::Apply(CCreature* actor, int frame, const ActionParam* param) 
     }
     fn_3_10944(unk7, target, frame);
 }
+#pragma pop
 
 u8 ActionTarget::IsHit() {
     if ((unkA.unkD & 4) || (unkA.unkD & 0x10)) {
@@ -329,6 +332,8 @@ static inline void TakeDamage(ActionTarget* t, CCreature* target, CCreature* act
 }
 
 // Kind 1: a creature knocked down (the 0x33 technique also shows its effect).
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_3_DB18(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     if (param->a == 2 && param->b == 0x33) {
@@ -349,6 +354,7 @@ extern "C" void fn_3_DB18(ActionTarget* t, CCreature* actor, int frame, const Ac
         fn_3_1F928(target, 0, frame);
     }
 }
+#pragma pop
 
 // The damage shown for a hit (or a miss, a dodge or a guard).
 extern "C" void fn_3_DC14(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
@@ -1223,6 +1229,8 @@ struct MoveEffect {
 };
 
 // Kind 0x29: moved to a point, or blocked (1, 2).
+#pragma push
+#pragma optimization_level 1
 extern "C" void fn_3_FBFC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     u8 result = TD(t, u8, 0x15);
@@ -1253,6 +1261,7 @@ extern "C" void fn_3_FBFC(ActionTarget* t, CCreature* actor, int frame, const Ac
         target->StartEffect(&e);
     }
 }
+#pragma pop
 
 // Kind 0x2A: moved to a point (0x1F), unless blocked.
 extern "C" void fn_3_FCBC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
@@ -1332,12 +1341,15 @@ struct FlagAndValue {
 };
 
 // Kind 0x32: the actor's element changes.
+#pragma push
+#pragma optimization_level 1
 extern "C" void fn_3_FE80(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     if ((int)((u8*)actor->GetStatus())[0xC] != 0x21) {
         actor->mCondition.Drop(((u8*)actor->GetStatus())[0xC]);
     }
     fn_3_20310(actor, TD(t, u8, 0x8), frame);
 }
+#pragma pop
 
 CreatureStatus* CCreature::GetStatus() {
     return (CreatureStatus*)&mCondition;
@@ -1365,6 +1377,8 @@ extern "C" void fn_3_FF18(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x36: one of three results.
+#pragma push
+#pragma optimization_level 1
 extern "C" void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     if (!target) {
@@ -1389,6 +1403,7 @@ extern "C" void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const Ac
         target->StartEffect(&e);
     }
 }
+#pragma pop
 
 // Kind 0x37: 0xD0, and the creature's charge is set.
 extern "C" void fn_3_10078(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
@@ -1477,6 +1492,8 @@ extern "C" void fn_3_10228(ActionTarget* t, CCreature* actor, int frame, const A
 extern "C" void fn_3_1029C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
 
 // Kind 0x3D: one of six results over the actor.
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_3_102A0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     u8 show = 0;
     EffectParam e(0x63, 0x21);
@@ -1512,6 +1529,7 @@ extern "C" void fn_3_102A0(ActionTarget* t, CCreature* actor, int frame, const A
         actor->StartEffect(&e);
     }
 }
+#pragma pop
 
 // Kind 0x3E: a flag on the creature set or cleared.
 extern "C" void fn_3_103CC(ActionTarget* t, CCreature* target, int frame, const ActionParam* param) {
@@ -1661,6 +1679,8 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
 }
 
 // A field reflect's element raised (kind 4, technique 3).
+#pragma push
+#pragma optimization_level 1
 extern "C" void fn_3_108B0(ActionTarget* t, CCreature* actor, int frame, int b) {
     CCreature* target = FindCreature(t->mId);
     switch (b) {
@@ -1678,6 +1698,7 @@ extern "C" void fn_3_108B0(ActionTarget* t, CCreature* actor, int frame, int b) 
     }
     }
 }
+#pragma pop
 
 // After any target: a field reflect broken (1) and one ending (2, 4: shown).
 extern "C" void fn_3_10944(u8 effect, CCreature* c, int frame) {

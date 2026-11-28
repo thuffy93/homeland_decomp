@@ -533,6 +533,8 @@ extern "C" int fn_3_2C534(CMyPlayer* p, int result);
 
 // Shows the time-out message after 15 minutes without input; after 90
 // seconds, tells the host the player is idle every 300 frames.
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_3_2C3BC(CMyPlayer* p) {
 #ifndef MODULE_ALONE
     if (lbl_804D784C > 54000) {
@@ -563,6 +565,7 @@ extern "C" void fn_3_2C3BC(CMyPlayer* p) {
     }
 #endif
 }
+#pragma pop
 
 #ifndef MODULE_ALONE
 extern "C" int fn_3_2C534(CMyPlayer* p, int result) {
@@ -1312,6 +1315,8 @@ Menu* CMyPlayer::OpenMainMenu() {
 extern "C" int lbl_804D7628; // (main.dol)
 
 // The bind ring; once closed, it waits for the button.
+#pragma push
+#pragma optimization_level 1
 Menu* CMyPlayer::V128() {
     if (lbl_804D7628 == 1) {
         return 0;
@@ -1329,6 +1334,7 @@ Menu* CMyPlayer::V128() {
     mBindersDown = 0;
     return menu;
 }
+#pragma pop
 
 extern "C" int fn_3_2DEB0(CMyPlayer* p) {
     p->mBindersDown = 1;
@@ -1963,6 +1969,8 @@ extern "C" int fn_3_2F2C0(MenuMoney* menu, CMyPlayer* p) {
 }
 
 // Puts the picked item (or an amount of money) into the creature pointed at.
+#pragma push
+#pragma optimization_level 2
 extern "C" int fn_3_2F3F8(MenuMoney* menu, CMyPlayer* p) {
     int amount = 0;
     if (menu) {
@@ -1992,6 +2000,7 @@ extern "C" int fn_3_2F3F8(MenuMoney* menu, CMyPlayer* p) {
     }
     return 1;
 }
+#pragma pop
 
 extern "C" int fn_3_2F51C() {
     return 1;
@@ -2382,6 +2391,8 @@ static inline u8 SameColor(const Color& a, const Color& b) {
 }
 
 // The camera and the screen tint (darker while the player is inactive).
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_3_302BC(CMyPlayer* p) {
     p->mModel->Position();
     CameraFollow* f = &gCamera.mFollow;
@@ -2439,6 +2450,7 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
         }
     }
 }
+#pragma pop
 
 extern "C" {
 const u16* fn_8001C28C(); // the text typed so far (main.dol)
@@ -2743,6 +2755,8 @@ int fn_3_2FBE4(Menu* menu, CMyPlayer* p);
 static MoneySpec sShopMoney = {0x10, 8, (int (*)(MenuMoney*, CMyPlayer*))fn_3_2FB88, (int (*)())fn_3_2FBE4};
 
 // Asks the player for an amount of money.
+#pragma push
+#pragma optimization_level 0
 extern "C" void fn_3_30E58(CMyPlayer* p, const PosMsg* msg) {
     MenuPoint pos;
     pos.y = msg->mY;
@@ -2752,6 +2766,7 @@ extern "C" void fn_3_30E58(CMyPlayer* p, const PosMsg* msg) {
         m->SetTimeout(300, 0);
     }
 }
+#pragma pop
 
 class MenuShopBuy : public Menu {
 public:

@@ -28,6 +28,8 @@ EffectCCr::EffectCCr(const EffectSpec* spec, CCreature* on) {
     Init(spec, on);
 }
 
+#pragma push
+#pragma optimization_level 2
 void EffectCCr::Init(const EffectSpec* spec, CCreature* on) {
     mOwner = on->mBeamNode;
     mId = spec->mId;
@@ -43,6 +45,7 @@ void EffectCCr::Init(const EffectSpec* spec, CCreature* on) {
     mFollow = 0;
     mColor = COLOR_WHITE;
 }
+#pragma pop
 
 u8 EffectCCr::Update() {
     u8 done = 0;

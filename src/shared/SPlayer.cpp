@@ -2032,6 +2032,8 @@ static inline FollowerRingIter BeginFollowers(SCreatureRing4* ring) {
 }
 
 // Whether its turn must still wait (a follower or the queue holds one).
+#pragma push
+#pragma optimization_level 2
 u8 SPlayer::IsTurnWaitDone() {
     if (mFollowers.mCount > 0 && m5AD) {
         if (!NoFollowerTurn()) {
@@ -2049,6 +2051,7 @@ u8 SPlayer::IsTurnWaitDone() {
     }
     return 0;
 }
+#pragma pop
 
 // Its turn is over (0x25F while it has m4EC).
 void SPlayer::EndTurnWait() {
@@ -3841,6 +3844,8 @@ struct PsU16List {
 };
 
 // 0x13E: (0x1FF).
+#pragma push
+#pragma optimization_level 1
 extern "C" void fn_2_BC9A4(SPlayer* p, const PsU16* msg) {
     HostAddressParty(p);
     u16 value = msg->mValue;
@@ -3855,8 +3860,11 @@ extern "C" void fn_2_BC9A4(SPlayer* p, const PsU16* msg) {
     gActingList.CreatureCall1((int)ids, p->mId);
 #endif
 }
+#pragma pop
 
 // 0x13F: (0x200).
+#pragma push
+#pragma optimization_level 1
 extern "C" void fn_2_BCA20(SPlayer* p, PsU16List* msg) {
     HostAddressParty(p);
     s16 n = msg->mCount;
@@ -3871,8 +3879,11 @@ extern "C" void fn_2_BCA20(SPlayer* p, PsU16List* msg) {
     gActingList.CreatureCall1((int)msg->mItems, p->mId);
 #endif
 }
+#pragma pop
 
 // 0x141: (0x201).
+#pragma push
+#pragma optimization_level 1
 extern "C" void fn_2_BCAB8(SPlayer* p, PsU16List* msg) {
     HostAddressParty(p);
     s16 n = msg->mCount;
@@ -3888,6 +3899,7 @@ extern "C" void fn_2_BCAB8(SPlayer* p, PsU16List* msg) {
     gActingList.CreatureCall1((int)msg->mItems, p->mId);
 #endif
 }
+#pragma pop
 
 // 0x140: it marks where it stands (0x202).
 extern "C" void fn_2_BCB50(SPlayer* p) {

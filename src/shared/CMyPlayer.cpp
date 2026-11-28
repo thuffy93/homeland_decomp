@@ -234,6 +234,8 @@ void ReleaseCreatures() {
     gObjectTable.Release();
 }
 
+#pragma push
+#pragma optimization_level 0
 void DeleteCreatures() {
     ObjArray* table = &gObjectTable;
     for (int i = table->mCount; i--;) {
@@ -242,6 +244,7 @@ void DeleteCreatures() {
         }
     }
 }
+#pragma pop
 
 // Runs every creature; deletes those marked.
 void UpdateCreatures() {
@@ -390,6 +393,8 @@ static u8 sReflectBuffers[0x41][0x168];
 static u8 sStateBuffers[0x41][0x20];
 
 // Gives a creature its motion state buffers.
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_3_29058(CCreature* c) {
     int i = gObjectTable.IndexOf(c);
     c->mMotions.mOwner = c;
@@ -398,6 +403,7 @@ extern "C" void fn_3_29058(CCreature* c) {
     *(u8**)&c->mMotions.unk8[0] = buf;
     *(u8**)&c->mMotions.unk8[4] = buf + 0x488;
 }
+#pragma pop
 
 extern "C" void fn_3_290B8(CCreature* c) {
     if (c->mMotions.mCurrent) {
@@ -419,6 +425,8 @@ extern "C" void fn_3_29200(CCreature* c) {
 }
 
 // Gives a player its action state buffers.
+#pragma push
+#pragma optimization_level 1
 extern "C" void fn_3_29248(CControllablePlayer* p) {
     int i = gObjectTable.IndexOf(p);
     p->mStates.mOwner = p;
@@ -427,6 +435,7 @@ extern "C" void fn_3_29248(CControllablePlayer* p) {
     p->mStates.mBufA = buf;
     *(u8**)p->mStates.mBufB0 = buf + 0x10;
 }
+#pragma pop
 
 extern "C" void fn_3_292A8(CControllablePlayer* p) {
     if (p->mStates.mState) {
@@ -802,6 +811,8 @@ extern "C" void fn_3_2A234(const u8* msg) {
 }
 
 // Creates an abio from the host's message.
+#pragma push
+#pragma optimization_level 1
 extern "C" void fn_3_2A2A4(const u8* msg) {
     CCreature* a = CreateAbio(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4), (int)(msg + 0xC),
                               *(const int*)(msg + 0x14), *(const u16*)(msg + 0x28));
@@ -812,6 +823,7 @@ extern "C" void fn_3_2A2A4(const u8* msg) {
     fn_3_1F720(a, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
     a->m3E = *(const u16*)(msg + 0x26);
 }
+#pragma pop
 
 // Links pairs of creatures, up to an 0xFFFF.
 extern "C" void fn_3_2A328(mpsStream* stream) {

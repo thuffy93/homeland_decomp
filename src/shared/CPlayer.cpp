@@ -352,6 +352,8 @@ void CPlayer::VE8(CCreature* monster) {
 }
 
 // Removes a creature binding the player from afar.
+#pragma push
+#pragma optimization_level 2
 void CPlayer::VEC(CCreature* monster) {
     BindEntry key = {0, 2};
     key.mId = monster->mBeamNode;
@@ -362,6 +364,7 @@ void CPlayer::VEC(CCreature* monster) {
     }
     mBinders.Erase(it.mIndex);
 }
+#pragma pop
 
 // The creatures binding the player by any of the kinds in flags.
 BinderList CPlayer::VA4(int flags) {
@@ -468,6 +471,8 @@ void UpdateBind(CCreature* obj, CMonster* monster) {
     }
 }
 
+#pragma push
+#pragma optimization_level 2
 BindIter RemoveNearBinder(CCreature* obj, BindIter it) {
     CPlayer* player = (CPlayer*)obj;
     if (it.mIndex >= it.mList->mCount) {
@@ -496,6 +501,7 @@ BindIter RemoveNearBinder(CCreature* obj, BindIter it) {
     next.mIndex = index;
     return next;
 }
+#pragma pop
 
 void CPlayer::VF4() {
     ReleasePreBinders(this);
@@ -752,6 +758,8 @@ struct MsgPosition {
     Vec2 mPos;
     f32 mAngle;
 };
+#pragma push
+#pragma optimization_level 1
 extern "C" void fn_3_35B80(CPlayer* player, const MsgPosition* msg) {
     player->mPos = msg->mPos;
     if (!(player->mFlags23 & 0x10)) {
@@ -777,6 +785,7 @@ extern "C" void fn_3_35B80(CPlayer* player, const MsgPosition* msg) {
         fn_3_176C0(player);
     }
 }
+#pragma pop
 
 // A technique learned or forgotten (message 0x204).
 struct MsgTechnique {
