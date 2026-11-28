@@ -472,7 +472,7 @@ public:
 // A shot that drains life back to the caster (EffectCCrShotExploitToRecover.cpp).
 class EffectCCrShotExploitToRecover : public EffectCCr {
 public:
-    EffectCCrShotExploitToRecover(const EffectSpec* spec, CCreature* from, CCreature* to, u8 kind);
+    EffectCCrShotExploitToRecover(const EffectSpec* spec, CCreature* from, CCreature* to, int kind);
     virtual ~EffectCCrShotExploitToRecover();
     virtual u8 IsDone();
     virtual u8 V20(const Vec3* pos);
