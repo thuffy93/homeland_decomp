@@ -2257,7 +2257,7 @@ config.libs += [
             Object(NonMatching, "client/EffectScreen.cpp", source="shared/EffectScreen.cpp"),
             Object(NonMatching, "client/EffectStd.cpp", source="shared/EffectStd.cpp"),
             Object(NonMatching, "client/unk_09C720.cpp"),
-            Object(NonMatching, "client/unk_09D08C.cpp"),
+            Object(Matching, "client/unk_09D08C.cpp"),
             Object(NonMatching, "client/CellArray.cpp"),
             Object(NonMatching, "client/unk_09D98C.cpp"),
             Object(NonMatching, "client/unk_09E530.cpp"),
