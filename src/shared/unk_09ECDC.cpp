@@ -31,10 +31,10 @@ public:
     ~MarkerPool() {}
 };
 
-// (Raw storage: the pool is set up elsewhere, not by this unit's
-// initializer.)
+// The markers' pool is SpotSystem's global (unk_09E530), set up and
+// destroyed there.
 extern "C" {
-u32 lbl_3_bss_5F728[6];
+extern u32 lbl_3_bss_5F728[6]; // (SpotSystem's TCellArray<Spot>, unk_09E530)
 #define sPool (*(MarkerPool*)lbl_3_bss_5F728)
 
 // The pool's destructor (weak in the original).
