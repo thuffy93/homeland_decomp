@@ -793,10 +793,10 @@ u8 CCreature::SetControl(int control, int b, int c, int d) {
         CF(f32, 0x370) = *(f32*)((u8*)&mMover + 0);
         CF(f32, 0x374) = *(f32*)((u8*)&mMover + 4);
         CF(f32, 0x378) = *(f32*)((u8*)&mMover + 8);
-        return changed;
+        goto done;
     }
     if (mMover.mActive) {
-        return changed;
+        goto done;
     }
     if ((u8)d || !V74()) {
         u8 moved = 0;
@@ -812,32 +812,56 @@ u8 CCreature::SetControl(int control, int b, int c, int d) {
         }
     }
     if (V74()) {
-        return changed;
+        goto done;
     }
-    PointerSlot it;
-    it.Set(this);
-    CCreature* chain[0x40];
-    u32 n = 0;
-    while (it.mPtr) {
-        chain[n] = (CCreature*)it.Get();
-        if (n != 0) {
-            if (PF(chain[n], s8, 0x368)) {
-                break;
+    {
+        PointerSlot it;
+        it.Set(this);
+        CCreature* chain[0x40];
+        u32 n = 0;
+        while (it.mPtr) {
+            chain[n] = (CCreature*)it.Get();
+            if (n != 0) {
+                if (PF(chain[n], s8, 0x368)) {
+                    break;
+                }
+                changed = changed | chain[n]->SetControl(control, b, 0, 1);
             }
-            changed |= chain[n]->SetControl(control, b, 0, 1);
+            ((CreatureRef*)&it)->Refresh();
+            n++;
         }
-        ((CreatureRef*)&it)->Refresh();
-        n++;
-    }
-    if ((u8)d || !changed) {
-        return changed;
-    }
-    if (m386) {
-        if (n == 1) {
+        if ((u8)d || !changed) {
+            goto done;
+        }
+        if (m386) {
+            if (n == 1) {
+                f32 facing = CF(f32, 0x378);
+                Vec2 pos = *(Vec2*)((u8*)this + 0x370);
+                u16 id = mId;
+                if (NetMsgBegin(0x138)) {
+                    NetMsgWriteU16(id);
+                    NetMsgWriteU8(b);
+                    NetMsgWriteVec2(&pos);
+                    NetMsgWriteFloatPtr(&facing);
+                    NetMsgEnd();
+                }
+            } else {
+                mpsStream* s = fn_3_368C(gManualMsgSender, 0x139);
+                s->WriteS16(mId);
+                s->WriteU8(b);
+                s->WriteU32(n);
+                for (u32 i = 0; i < n; i++) {
+                    CCreature* m = chain[i];
+                    s->WriteVec2((const f32*)((u8*)m + 0x370));
+                    s->WriteF32((const f32*)((u8*)m + 0x378));
+                }
+                fn_3_36A4(gManualMsgSender);
+            }
+        } else if (n == 1) {
             f32 facing = CF(f32, 0x378);
             Vec2 pos = *(Vec2*)((u8*)this + 0x370);
             u16 id = mId;
-            if (NetMsgBegin(0x138)) {
+            if (NetMsgBegin(0x13A)) {
                 NetMsgWriteU16(id);
                 NetMsgWriteU8(b);
                 NetMsgWriteVec2(&pos);
@@ -845,7 +869,7 @@ u8 CCreature::SetControl(int control, int b, int c, int d) {
                 NetMsgEnd();
             }
         } else {
-            mpsStream* s = fn_3_368C(gManualMsgSender, 0x139);
+            mpsStream* s = fn_3_368C(gManualMsgSender, 0x13B);
             s->WriteS16(mId);
             s->WriteU8(b);
             s->WriteU32(n);
@@ -856,29 +880,8 @@ u8 CCreature::SetControl(int control, int b, int c, int d) {
             }
             fn_3_36A4(gManualMsgSender);
         }
-    } else if (n == 1) {
-        f32 facing = CF(f32, 0x378);
-        Vec2 pos = *(Vec2*)((u8*)this + 0x370);
-        u16 id = mId;
-        if (NetMsgBegin(0x13A)) {
-            NetMsgWriteU16(id);
-            NetMsgWriteU8(b);
-            NetMsgWriteVec2(&pos);
-            NetMsgWriteFloatPtr(&facing);
-            NetMsgEnd();
-        }
-    } else {
-        mpsStream* s = fn_3_368C(gManualMsgSender, 0x13B);
-        s->WriteS16(mId);
-        s->WriteU8(b);
-        s->WriteU32(n);
-        for (u32 i = 0; i < n; i++) {
-            CCreature* m = chain[i];
-            s->WriteVec2((const f32*)((u8*)m + 0x370));
-            s->WriteF32((const f32*)((u8*)m + 0x378));
-        }
-        fn_3_36A4(gManualMsgSender);
     }
+done:
     return changed;
 }
 
