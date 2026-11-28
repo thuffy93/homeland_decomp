@@ -381,8 +381,7 @@ void SPlayer::V90(int noWarp) {
     flags.Push(p->mActive49 != 0);
 #ifdef MODULE_SERVER
     Vec2 pos = p->mPos;
-    f32 facing = p->mFacing;
-    SendPlayer(p->mId, &pos, &facing, p->unk2, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
+    SendPlayer(p->mId, &pos, &p->mFacing, p->unk2, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
                p->mHp, p->mPower, p->unk14, p->mExp, p->GetName(), items, *p->GetCharge(), look4,
                p->mParams.GetMask(), p->mState40, p->m24S, p->m160, p->mSkill20, p->mFlags48, flags.mBits[0]);
 #else
