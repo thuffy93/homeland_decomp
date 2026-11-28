@@ -637,13 +637,9 @@ void fn_8001C0D4(void) {
     s32 var_ctr;
     s32 var_r3;
 
-    var_r3 = 0;
-    var_ctr = 0x2710;
-    do {
-        *(lbl_80304D50 + var_r3) = 0xFFFF;
-        var_r3 += 2;
-        var_ctr -= 1;
-    } while (var_ctr != 0);
+    for (var_r3 = 0; var_r3 < 0x2710; var_r3++) {
+        lbl_80304D50[var_r3] = 0xFFFF;
+    }
     lbl_804D764C = 0;
     gKtieKana = 0;
     lbl_804D58AC = 0x44;
@@ -725,14 +721,14 @@ void fn_8001C2DC(u16* c, int n) {
     }
 }
 // Katakana to hiragana (SJIS); other characters are returned as they are.
-int fn_8001C32C(u16 c) {
-    if (c >= 0x8340 && c <= 0x837E) {
+int fn_8001C32C(int c) {
+    if ((u16)c >= 0x8340 && (u16)c <= 0x837E) {
         return c - 0xA1;
     }
-    if (c >= 0x8380 && c <= 0x8393) {
+    if ((u16)c >= 0x8380 && (u16)c <= 0x8393) {
         return c - 0xA2;
     }
-    if (c == 0x8394) {
+    if ((u16)c == 0x8394) {
         return 0x82A4;
     }
     return c;
@@ -815,10 +811,10 @@ u8 fn_8001C574(u8 *arg0) {
         return 1U;
     }
 loop_2:
-    temp_r4 = *var_r3;
+    temp_r4 = *(u16*)var_r3;
     var_r3 += 2;
     if ((u8) temp_r4 != 0) {
-        if (temp_r4 != -0x7EC0U) {
+        if (temp_r4 != 0x8140) {
             return 0U;
         }
         goto loop_2;
@@ -1352,7 +1348,7 @@ s32 GetString__10KtieEditorFScScSc(KEd *this, s8 arg0, s8 arg1, s8 arg2) {
 }
 #endif
 u8 fn_8001DA78(void* ctx, u16 c) {
-    if (c == 0x814A || c == 0x814B || c == 0x81A0) {
+    if ((u32)c == 0x814A || (u32)c == 0x814B || (u32)c == 0x81A0) {
         if (lbl_804D7636 <= 0) {
             while (true) {
             }
@@ -1689,7 +1685,7 @@ int fn_8001E634(KtieEditor* ed) {
 }
 u16 KtieEditor::ComposeChar(s8 col, s8 row, s8 index) {
     u16 c = GetChar(col, row, index);
-    if (c == 0x814A || c == 0x814B || c == 0x81A0) {
+    if ((u32)c == 0x814A || (u32)c == 0x814B || (u32)c == 0x81A0) {
         if (lbl_804D7636 > 0) {
             return fn_8001C37C(lbl_80304B4C[lbl_804D7636 - 1], c);
         }
