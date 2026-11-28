@@ -1,5 +1,6 @@
 // The network library's output stream (writes into a buffer).
 // NONMATCHING: draft.
+#define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
@@ -19,6 +20,8 @@ void abort();
 #define stderr (&__files[2])
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
+
+#pragma readonly_strings on
 
 // The position an offset from the start, end or cursor (whence 0-2) names.
 static inline u8 FindPosition(const u32& size, const u32& cur, int offset, int whence, u32& pos) {
@@ -49,31 +52,6 @@ static inline u8 FindPosition(const u32& size, const u32& cur, int offset, int w
 
 int mtStreamOutputBuffer::sError = -1;
 
-mtStreamOutputBuffer& mtStreamOutputBuffer::Write(const mtString& str) {
-    mtString::Rep* r = str.mRep;
-    u32 pos = mPos;
-    u32 n = r->mLength + 1;
-    if (pos + n > mSize) {
-        sError = 10;
-        return *this;
-    }
-    memcpy(mBuffer + pos, r->mData, n);
-    mPos += n;
-    return *this;
-}
-
-mtStreamOutputBuffer& mtStreamOutputBuffer::Write(const char* str) {
-    u32 pos = mPos;
-    u32 n = strlen(str) + 1;
-    if (pos + n > mSize) {
-        sError = 10;
-        return *this;
-    }
-    memcpy(mBuffer + pos, str, n);
-    mPos += n;
-    return *this;
-}
-
 #define WRITE(type, code)                                          \
     mtStreamOutputBuffer& mtStreamOutputBuffer::Write(type v) {    \
         if (mPos + sizeof(type) > mSize) {                         \
@@ -85,28 +63,29 @@ mtStreamOutputBuffer& mtStreamOutputBuffer::Write(const char* str) {
         return *this;                                              \
     }
 
-WRITE(double, 9)
-WRITE(float, 8)
-WRITE(int, 6)
-WRITE(short, 5)
-WRITE(signed char, 4)
-WRITE(unsigned int, 2)
-WRITE(unsigned short, 1)
-WRITE(unsigned char, 0)
-
-void mtStreamOutputBuffer::SetError(int error) {
-    sError = error;
+mtStreamOutputBuffer::mtStreamOutputBuffer() {
+    mBuffer = 0;
+    mSize = 0;
+    mPos = 0;
 }
 
-#ifdef MODULE_SERVER
-u32 mtStreamOutputBuffer::Seek(int offset, int whence) {
-    u32 pos;
-    if (FindPosition(mSize, mPos, offset, whence, pos)) {
-        mPos = pos;
+mtStreamOutputBuffer::~mtStreamOutputBuffer() {}
+
+void mtStreamOutputBuffer::Attach(u8* buffer, u32 size) {
+    if (buffer) {
+        mBuffer = buffer;
+        mSize = size;
+        mPos = 0;
     }
-    return mPos;
 }
-#endif
+
+u8* mtStreamOutputBuffer::Detach() {
+    u8* buffer = mBuffer;
+    mBuffer = 0;
+    mSize = 0;
+    mPos = 0;
+    return buffer;
+}
 
 int mtStreamOutputBuffer::Write(const void* data, int size, int offset, int whence) {
     if (!data) {
@@ -157,26 +136,58 @@ int mtStreamOutputBuffer::Write(const void* data, int size, int offset, int when
     return size;
 }
 
-u8* mtStreamOutputBuffer::Detach() {
-    u8* buffer = mBuffer;
-    mBuffer = 0;
-    mSize = 0;
-    mPos = 0;
-    return buffer;
-}
-
-void mtStreamOutputBuffer::Attach(u8* buffer, u32 size) {
-    if (buffer) {
-        mBuffer = buffer;
-        mSize = size;
-        mPos = 0;
+#if defined(MODULE_SERVER)
+u32 mtStreamOutputBuffer::Seek(int offset, int whence) {
+    u32 pos;
+    if (FindPosition(mSize, mPos, offset, whence, pos)) {
+        mPos = pos;
     }
+    return mPos;
+}
+#endif
+
+void mtStreamOutputBuffer::SetError(int error) {
+    sError = error;
 }
 
-mtStreamOutputBuffer::~mtStreamOutputBuffer() {}
+WRITE(unsigned char, 0)
 
-mtStreamOutputBuffer::mtStreamOutputBuffer() {
-    mBuffer = 0;
-    mSize = 0;
-    mPos = 0;
+WRITE(unsigned short, 1)
+
+WRITE(unsigned int, 2)
+
+WRITE(signed char, 4)
+
+WRITE(short, 5)
+
+WRITE(int, 6)
+
+WRITE(float, 8)
+
+WRITE(double, 9)
+
+mtStreamOutputBuffer& mtStreamOutputBuffer::Write(const char* str) {
+    u32 pos = mPos;
+    u32 n = strlen(str) + 1;
+    if (pos + n > mSize) {
+        sError = 10;
+        return *this;
+    }
+    memcpy(mBuffer + pos, str, n);
+    mPos += n;
+    return *this;
 }
+
+mtStreamOutputBuffer& mtStreamOutputBuffer::Write(const mtString& str) {
+    mtString::Rep* r = str.mRep;
+    u32 pos = mPos;
+    u32 n = r->mLength + 1;
+    if (pos + n > mSize) {
+        sError = 10;
+        return *this;
+    }
+    memcpy(mBuffer + pos, r->mData, n);
+    mPos += n;
+    return *this;
+}
+

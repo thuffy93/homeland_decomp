@@ -1,5 +1,6 @@
 // The network library's interval timers (server).
 // NONMATCHING: draft.
+#define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
@@ -19,5 +20,7 @@ void abort();
 #define stderr (&__files[2])
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
+
+#pragma readonly_strings on
 
 #include "shared/mtIntervalTimer.inc"

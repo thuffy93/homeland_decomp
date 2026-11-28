@@ -1,5 +1,6 @@
 // The network library's session receive buffer.
 // NONMATCHING: draft.
+#define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
@@ -19,6 +20,8 @@ void abort();
 #define stderr (&__files[2])
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
+
+#pragma readonly_strings on
 
 extern "C" {
 s64 OSGetTime();
@@ -40,26 +43,74 @@ u8 mpsWriteKind(NetMessage* msg, u16 kind);
 void* mpsGetReceiveDispatcher();
 void* mpsGetSendDispatcher();
 
-
 // ---- mpsReceiveBuffer ------------------------------------------------------
 
-u8 mpsReceiveBuffer::Release() {
-    if (!mHolding) {
+mpsReceiveBuffer::mpsReceiveBuffer() {
+    mSize = 0;
+    mData = 0;
+    mMaxMessage = 0;
+    mScratch = 0;
+    mWrapped = 0;
+    mHead = 0;
+    mTail = 0;
+    mMessageStart = 0;
+    mMessageLength = 0;
+    mHaveLength = 0;
+    mHolding = 0;
+    mClosed = 0;
+}
+
+mpsReceiveBuffer::~mpsReceiveBuffer() {
+    if (mData) {
+        mtHeapFree(mData);
+        mData = 0;
+    }
+    if (mScratch) {
+        mtHeapFree(mScratch);
+        mScratch = 0;
+    }
+}
+
+void mpsReceiveBuffer::Reserve(u32 size, u16 maxMessage) {
+    if (size) {
+        mtHeapReserve(size);
+        mtHeapReserve(maxMessage);
+    }
+}
+
+u8 mpsReceiveBuffer::Create(u32 size, u16 maxMessage) {
+    if (!size) {
         return 0;
     }
-    if (!mWrapped) {
-        mHead += mMessageLength;
-        if (mHead == mSize) {
-            mHead = 0;
-        }
-    } else {
-        mHead += mMessageLength;
-        mHead -= mSize;
-        mWrapped = 0;
+    mData = (u8*)mtHeapAlloc(size);
+    if (!mData) {
+        return 0;
     }
+    mSize = size;
+    mScratch = (u8*)mtHeapAlloc(maxMessage);
+    if (!mScratch) {
+        mtHeapFree(mData);
+        mData = 0;
+        mSize = 0;
+        return 0;
+    }
+    mMaxMessage = maxMessage;
+    mHead = 0;
+    mTail = 0;
+    mMessageStart = 0;
+    mMessageLength = 0;
     mHaveLength = 0;
     mHolding = 0;
     return 1;
+}
+
+void mpsReceiveBuffer::Reset() {
+    mHead = 0;
+    mTail = 0;
+    mMessageStart = 0;
+    mMessageLength = 0;
+    mHaveLength = 0;
+    mHolding = 0;
 }
 
 NetMessage* mpsReceiveBuffer::Receive() {
@@ -119,70 +170,22 @@ NetMessage* mpsReceiveBuffer::Receive() {
     return &mMessage;
 }
 
-void mpsReceiveBuffer::Reset() {
-    mHead = 0;
-    mTail = 0;
-    mMessageStart = 0;
-    mMessageLength = 0;
-    mHaveLength = 0;
-    mHolding = 0;
-}
-
-u8 mpsReceiveBuffer::Create(u32 size, u16 maxMessage) {
-    if (!size) {
+u8 mpsReceiveBuffer::Release() {
+    if (!mHolding) {
         return 0;
     }
-    mData = (u8*)mtHeapAlloc(size);
-    if (!mData) {
-        return 0;
+    if (!mWrapped) {
+        mHead += mMessageLength;
+        if (mHead == mSize) {
+            mHead = 0;
+        }
+    } else {
+        mHead += mMessageLength;
+        mHead -= mSize;
+        mWrapped = 0;
     }
-    mSize = size;
-    mScratch = (u8*)mtHeapAlloc(maxMessage);
-    if (!mScratch) {
-        mtHeapFree(mData);
-        mData = 0;
-        mSize = 0;
-        return 0;
-    }
-    mMaxMessage = maxMessage;
-    mHead = 0;
-    mTail = 0;
-    mMessageStart = 0;
-    mMessageLength = 0;
     mHaveLength = 0;
     mHolding = 0;
     return 1;
 }
 
-void mpsReceiveBuffer::Reserve(u32 size, u16 maxMessage) {
-    if (size) {
-        mtHeapReserve(size);
-        mtHeapReserve(maxMessage);
-    }
-}
-
-mpsReceiveBuffer::~mpsReceiveBuffer() {
-    if (mData) {
-        mtHeapFree(mData);
-        mData = 0;
-    }
-    if (mScratch) {
-        mtHeapFree(mScratch);
-        mScratch = 0;
-    }
-}
-
-mpsReceiveBuffer::mpsReceiveBuffer() {
-    mSize = 0;
-    mData = 0;
-    mMaxMessage = 0;
-    mScratch = 0;
-    mWrapped = 0;
-    mHead = 0;
-    mTail = 0;
-    mMessageStart = 0;
-    mMessageLength = 0;
-    mHaveLength = 0;
-    mHolding = 0;
-    mClosed = 0;
-}

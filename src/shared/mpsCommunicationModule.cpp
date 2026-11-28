@@ -22,6 +22,8 @@ void abort();
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
 
+#pragma readonly_strings on
+
 extern "C" {
 s64 OSGetTime();
 void OSYieldThread();
@@ -41,27 +43,6 @@ s16 fn_8009E6CC(s16 socket, void* local, u16* localPort, void* remote, u16* remo
 u8 mpsWriteKind(NetMessage* msg, u16 kind);
 void* mpsGetReceiveDispatcher();
 void* mpsGetSendDispatcher();
-
-// Sends a keepalive every mKeepAlive seconds.
-void mpsCommunicationModule::Ping() {
-    s64 now = OSGetTime();
-    if (now / OS_TIMER_CLOCK - mLastPing / OS_TIMER_CLOCK >= (s64)mKeepAlive) {
-        mpsWriteKind(mOut.Begin(2), 2);
-        mOut.Send();
-        mLastPing = now;
-    }
-}
-
-#ifndef MODULE_SERVER
-void mpsCommunicationModule::SetKeepAlive(u32 seconds) {
-    mKeepAlive = seconds;
-    if (seconds) {
-        mSubState = &mpsCommunicationModule::Ping;
-        return;
-    }
-    mSubState = &mpsCommunicationModule::Idle;
-}
-#endif
 
 // Counts traffic in the history slot for this second.
 inline void mpsCommunicationModule::Count(u32 sent, u32 received) {
@@ -89,6 +70,302 @@ inline void mpsCommunicationModule::Count(u32 sent, u32 received) {
     } else {
         mTraffic[slot].mSent += sent;
         mTraffic[slot].mReceived += received;
+    }
+}
+
+static void ReceiveDoneCallback(s16 result, int unused, void* ctx);
+
+static void SendDoneCallback(s16 result, int unused, void* ctx);
+
+u8 mpsRemoveReceiveCallback(s16 socket);
+u8 mpsSetReceiveCallback(s16 socket, void* cb, void* ctx);
+u8 mpsRemoveSendCallback(s16 socket);
+u8 mpsSetSendCallback(s16 socket, void* cb, void* ctx);
+u8 mpsResolve(const char* host, void* out);
+
+mpsCommunicationModule::mpsCommunicationModule() : mSocket(-1) {
+    mPort = 0;
+    mStatus = 0;
+    mError = 0;
+    mRemoteAddress = 0;
+    mRemotePort = 0;
+    mLocalAddress = 0;
+    mLocalPort = 0;
+    mSendIdle = 1;
+    mSendResult = 0;
+    mSending = 0;
+    mB4 = 1;
+    mReceiveIdle = 1;
+    mReceiveResult = 0;
+    mSendCallback = 0;
+    mReceiveCallback = 0;
+    mCallback = 0;
+    mCallbackContext = 0;
+    mKeepAlive = 0;
+    mLastPing = 0;
+    mTrafficSize = 0;
+    mTrafficTimes = 0;
+    mTraffic = 0;
+    mTrafficIndex = 0;
+    mState = &mpsCommunicationModule::Idle;
+    mSubState = &mpsCommunicationModule::Idle;
+    mSendCallback = mpsGetSendDispatcher();
+    mReceiveCallback = mpsGetReceiveDispatcher();
+}
+
+mpsCommunicationModule::~mpsCommunicationModule() {
+    Close();
+    if (mTrafficTimes) {
+        mtHeapFree(mTrafficTimes);
+        mTrafficTimes = 0;
+    }
+    if (mTraffic) {
+        mtHeapFree(mTraffic);
+        mTraffic = 0;
+    }
+}
+
+void mpsCommunicationModule::Reserve(u32 sendSize, u32 recvSize, u16 port) {
+    if (!sendSize || !recvSize) {
+        return;
+    }
+    mpsSendBuffer::Reserve(sendSize, port);
+    mpsReceiveBuffer::Reserve(recvSize, port);
+    mtHeapReserve(300 * 4);
+    mtHeapReserve(300 * 8);
+}
+
+u8 mpsCommunicationModule::Create(u32 sendSize, u32 recvSize, u16 port) {
+    if (!sendSize || !recvSize) {
+        return 0;
+    }
+    if (!mOut.Create(sendSize, port) || !mIn.Create(recvSize, port)) {
+        return 0;
+    }
+    mTrafficSize = 300;
+    mTrafficTimes = (u32*)mtHeapAlloc(mTrafficSize * 4);
+    mTraffic = (mpsTraffic*)mtHeapAlloc(mTrafficSize * 8);
+    if (!mTrafficTimes || !mTraffic) {
+        return 0;
+    }
+    mPort = port;
+    Close();
+    return 1;
+}
+
+u8 mpsCommunicationModule::Connect(const char* host, u16 port, u8 noDelay, u8 keepAlive) {
+    Close();
+    struct {
+        u32 unk0;
+        u32 mAddress;
+    } address;
+    if (!mpsResolve(host, &address)) {
+        return 0;
+    }
+    mError = tcp_create();
+    if (mError < 0) {
+        return 0;
+    }
+    mSocket = mError;
+    if (noDelay) {
+        int on = 1;
+        mError = fn_8009E4F0(mSocket, 0x2008, &on);
+        if (mError != 0) {
+            return 0;
+        }
+    }
+    if (keepAlive) {
+        int on = 1;
+        mError = fn_8009E4F0(mSocket, 0x2001, &on);
+        if (mError != 0) {
+            return 0;
+        }
+    }
+    mLocalAddress = address.mAddress;
+    mLocalPort = port;
+    mError = tcp_connect(mSocket, &address, port, 0);
+    if (mError != 0) {
+        return 0;
+    }
+    mLastPing = OSGetTime();
+    mState = &mpsCommunicationModule::Connecting;
+    mpsSetSendCallback(mSocket, (void*)SendDoneCallback, this);
+    mpsSetReceiveCallback(mSocket, (void*)ReceiveDoneCallback, this);
+    mStatus = 1;
+    return 1;
+}
+
+#if defined(MODULE_SERVER)
+// Takes over an accepted connection.
+void mpsCommunicationModule::Attach(s16 socket) {
+    if (socket != -1) {
+        Close();
+        mSocket = socket;
+        mLastPing = OSGetTime();
+        mState = &mpsCommunicationModule::Connecting;
+        mpsSetSendCallback(mSocket, (void*)SendDoneCallback, this);
+        mpsSetReceiveCallback(mSocket, (void*)ReceiveDoneCallback, this);
+        mStatus = 1;
+    }
+}
+#endif
+
+void mpsCommunicationModule::Close() {
+    if (mSocket != -1) {
+        s16 state;
+        if (fn_8009E628(mSocket, &state, 0, 0, 0) == 0) {
+            if (state != -1) {
+                tcp_cancel(mSocket, 1);
+                tcp_cancel(mSocket, 2);
+                tcp_abort(mSocket);
+            } else {
+                tcp_delete(mSocket);
+            }
+        }
+        mpsRemoveSendCallback(mSocket);
+        mpsRemoveReceiveCallback(mSocket);
+        mSocket = -1;
+    }
+    mStatus = 0;
+    mError = 0;
+    mRemoteAddress = 0;
+    mRemotePort = 0;
+    mLocalAddress = 0;
+    mLocalPort = 0;
+    mSendIdle = 1;
+    mSendResult = 0;
+    mSending = 0;
+    mReceiveIdle = 1;
+    mReceiveResult = 0;
+    mKeepAlive = 0;
+    mLastPing = 0;
+    mOut.Reset(0);
+    mIn.Reset();
+    for (u16 i = 0; i < mTrafficSize; i++) {
+        mTrafficTimes[i] = 0;
+        memset(&mTraffic[i], 0, 8);
+    }
+    mTrafficIndex = 0;
+    mState = &mpsCommunicationModule::Idle;
+    mSubState = &mpsCommunicationModule::Idle;
+}
+
+// Waits for the connection.
+void mpsCommunicationModule::Connecting() {
+    OSYieldThread();
+    s16 state;
+    mError = fn_8009E628(mSocket, &state, 0, 0, 0);
+    if (mError != 0) {
+        Stop();
+        return;
+    }
+    switch (state) {
+    case 4: {
+        struct {
+            u32 unk0;
+            u32 mAddress;
+            u8 unk8[0xC];
+        } local, remote;
+        u16 localPort;
+        u16 remotePort;
+        fn_8009E6CC(mSocket, &local, &localPort, &remote, &remotePort);
+        mRemoteAddress = local.mAddress;
+        mRemotePort = localPort;
+        mLocalAddress = remote.mAddress;
+        mLocalPort = remotePort;
+        mState = &mpsCommunicationModule::Run;
+        mStatus = 2;
+        break;
+    }
+    case 2:
+    case 3:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        break;
+    default:
+        mError = -0xB;
+        Stop();
+        break;
+    }
+}
+
+void mpsCommunicationModule::SetCallback(int kind, void* cb, void* ctx) {
+    if (kind == 0) {
+        mOut.SetCallback(cb, ctx);
+        return;
+    }
+    mCallback = (void (*)(int, void*, int))cb;
+    mCallbackContext = ctx;
+}
+
+void mpsCommunicationModule::Run() {
+    (this->*mSubState)();
+    if (PollReceive()) {
+        PollSend();
+    }
+}
+
+static void SendDoneCallback(s16 result, int unused, void* ctx) {
+    mpsCommunicationModule* m = (mpsCommunicationModule*)ctx;
+    if (m) {
+        m->mSendResult = result;
+        m->mSendIdle = 1;
+    }
+}
+
+// Starts sending what is buffered.
+void mpsCommunicationModule::PollSend() {
+    if (!mSendIdle) {
+        return;
+    }
+    u32 sent = mSending;
+    if (sent) {
+        if (mSendResult == 0) {
+            Count(sent, 0);
+            mOut.mSent += mSending;
+            if (mOut.mSize <= mOut.mSent) {
+                mOut.mSent -= mOut.mSize;
+            }
+        } else {
+            Stop();
+            return;
+        }
+    }
+    u32 n;
+    if (mOut.mSent <= mOut.mEnd) {
+        n = mOut.mEnd - mOut.mSent;
+    } else {
+        n = mOut.mSize - mOut.mSent;
+    }
+    if (n > 0x2000) {
+        n = 0x2000;
+    }
+    if (n) {
+        mSending = n;
+        mSendIdle = 0;
+        struct {
+            s16 size;
+            u8* data;
+        } buffer;
+        buffer.size = n;
+        buffer.data = mOut.mData + mOut.mSent;
+        mError = tcp_send(mSocket, mSendCallback, 1, &buffer);
+        if (mError != -1) {
+            Stop();
+        }
+    } else {
+        mSending = 0;
+    }
+}
+
+static void ReceiveDoneCallback(s16 result, int unused, void* ctx) {
+    mpsCommunicationModule* m = (mpsCommunicationModule*)ctx;
+    if (m) {
+        m->mReceiveResult = result;
+        m->mReceiveIdle = 1;
     }
 }
 
@@ -141,295 +418,24 @@ u8 mpsCommunicationModule::PollReceive() {
     return 0;
 }
 
-static void ReceiveDoneCallback(s16 result, int unused, void* ctx) {
-    mpsCommunicationModule* m = (mpsCommunicationModule*)ctx;
-    if (m) {
-        m->mReceiveResult = result;
-        m->mReceiveIdle = 1;
-    }
-}
-
-// Starts sending what is buffered.
-void mpsCommunicationModule::PollSend() {
-    if (!mSendIdle) {
+#if !defined(MODULE_SERVER)
+void mpsCommunicationModule::SetKeepAlive(u32 seconds) {
+    mKeepAlive = seconds;
+    if (seconds) {
+        mSubState = &mpsCommunicationModule::Ping;
         return;
     }
-    u32 sent = mSending;
-    if (sent) {
-        if (mSendResult == 0) {
-            Count(sent, 0);
-            mOut.mSent += mSending;
-            if (mOut.mSize <= mOut.mSent) {
-                mOut.mSent -= mOut.mSize;
-            }
-        } else {
-            Stop();
-            return;
-        }
-    }
-    u32 n;
-    if (mOut.mSent <= mOut.mEnd) {
-        n = mOut.mEnd - mOut.mSent;
-    } else {
-        n = mOut.mSize - mOut.mSent;
-    }
-    if (n > 0x2000) {
-        n = 0x2000;
-    }
-    if (n) {
-        mSending = n;
-        mSendIdle = 0;
-        struct {
-            s16 size;
-            u8* data;
-        } buffer;
-        buffer.size = n;
-        buffer.data = mOut.mData + mOut.mSent;
-        mError = tcp_send(mSocket, mSendCallback, 1, &buffer);
-        if (mError != -1) {
-            Stop();
-        }
-    } else {
-        mSending = 0;
-    }
-}
-
-static void SendDoneCallback(s16 result, int unused, void* ctx) {
-    mpsCommunicationModule* m = (mpsCommunicationModule*)ctx;
-    if (m) {
-        m->mSendResult = result;
-        m->mSendIdle = 1;
-    }
-}
-
-void mpsCommunicationModule::Run() {
-    (this->*mSubState)();
-    if (PollReceive()) {
-        PollSend();
-    }
-}
-
-void mpsCommunicationModule::SetCallback(int kind, void* cb, void* ctx) {
-    if (kind == 0) {
-        mOut.SetCallback(cb, ctx);
-        return;
-    }
-    mCallback = (void (*)(int, void*, int))cb;
-    mCallbackContext = ctx;
-}
-
-// Waits for the connection.
-void mpsCommunicationModule::Connecting() {
-    OSYieldThread();
-    s16 state;
-    mError = fn_8009E628(mSocket, &state, 0, 0, 0);
-    if (mError != 0) {
-        Stop();
-        return;
-    }
-    switch (state) {
-    case 4: {
-        struct {
-            u32 unk0;
-            u32 mAddress;
-            u8 unk8[0xC];
-        } local, remote;
-        u16 localPort;
-        u16 remotePort;
-        fn_8009E6CC(mSocket, &local, &localPort, &remote, &remotePort);
-        mRemoteAddress = local.mAddress;
-        mRemotePort = localPort;
-        mLocalAddress = remote.mAddress;
-        mLocalPort = remotePort;
-        mState = &mpsCommunicationModule::Run;
-        mStatus = 2;
-        break;
-    }
-    case 2:
-    case 3:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-        break;
-    default:
-        mError = -0xB;
-        Stop();
-        break;
-    }
-}
-
-u8 mpsRemoveReceiveCallback(s16 socket);
-u8 mpsSetReceiveCallback(s16 socket, void* cb, void* ctx);
-u8 mpsRemoveSendCallback(s16 socket);
-u8 mpsSetSendCallback(s16 socket, void* cb, void* ctx);
-u8 mpsResolve(const char* host, void* out);
-
-void mpsCommunicationModule::Close() {
-    if (mSocket != -1) {
-        s16 state;
-        if (fn_8009E628(mSocket, &state, 0, 0, 0) == 0) {
-            if (state != -1) {
-                tcp_cancel(mSocket, 1);
-                tcp_cancel(mSocket, 2);
-                tcp_abort(mSocket);
-            } else {
-                tcp_delete(mSocket);
-            }
-        }
-        mpsRemoveSendCallback(mSocket);
-        mpsRemoveReceiveCallback(mSocket);
-        mSocket = -1;
-    }
-    mStatus = 0;
-    mError = 0;
-    mRemoteAddress = 0;
-    mRemotePort = 0;
-    mLocalAddress = 0;
-    mLocalPort = 0;
-    mSendIdle = 1;
-    mSendResult = 0;
-    mSending = 0;
-    mReceiveIdle = 1;
-    mReceiveResult = 0;
-    mKeepAlive = 0;
-    mLastPing = 0;
-    mOut.Reset(0);
-    mIn.Reset();
-    for (u16 i = 0; i < mTrafficSize; i++) {
-        mTrafficTimes[i] = 0;
-        memset(&mTraffic[i], 0, 8);
-    }
-    mTrafficIndex = 0;
-    mState = &mpsCommunicationModule::Idle;
     mSubState = &mpsCommunicationModule::Idle;
-}
-
-#ifdef MODULE_SERVER
-// Takes over an accepted connection.
-void mpsCommunicationModule::Attach(s16 socket) {
-    if (socket != -1) {
-        Close();
-        mSocket = socket;
-        mLastPing = OSGetTime();
-        mState = &mpsCommunicationModule::Connecting;
-        mpsSetSendCallback(mSocket, (void*)SendDoneCallback, this);
-        mpsSetReceiveCallback(mSocket, (void*)ReceiveDoneCallback, this);
-        mStatus = 1;
-    }
 }
 #endif
 
-u8 mpsCommunicationModule::Connect(const char* host, u16 port, u8 noDelay, u8 keepAlive) {
-    Close();
-    struct {
-        u32 unk0;
-        u32 mAddress;
-    } address;
-    if (!mpsResolve(host, &address)) {
-        return 0;
-    }
-    mError = tcp_create();
-    if (mError < 0) {
-        return 0;
-    }
-    mSocket = mError;
-    if (noDelay) {
-        int on = 1;
-        mError = fn_8009E4F0(mSocket, 0x2008, &on);
-        if (mError != 0) {
-            return 0;
-        }
-    }
-    if (keepAlive) {
-        int on = 1;
-        mError = fn_8009E4F0(mSocket, 0x2001, &on);
-        if (mError != 0) {
-            return 0;
-        }
-    }
-    mLocalAddress = address.mAddress;
-    mLocalPort = port;
-    mError = tcp_connect(mSocket, &address, port, 0);
-    if (mError != 0) {
-        return 0;
-    }
-    mLastPing = OSGetTime();
-    mState = &mpsCommunicationModule::Connecting;
-    mpsSetSendCallback(mSocket, (void*)SendDoneCallback, this);
-    mpsSetReceiveCallback(mSocket, (void*)ReceiveDoneCallback, this);
-    mStatus = 1;
-    return 1;
-}
-
-u8 mpsCommunicationModule::Create(u32 sendSize, u32 recvSize, u16 port) {
-    if (!sendSize || !recvSize) {
-        return 0;
-    }
-    if (!mOut.Create(sendSize, port) || !mIn.Create(recvSize, port)) {
-        return 0;
-    }
-    mTrafficSize = 300;
-    mTrafficTimes = (u32*)mtHeapAlloc(mTrafficSize * 4);
-    mTraffic = (mpsTraffic*)mtHeapAlloc(mTrafficSize * 8);
-    if (!mTrafficTimes || !mTraffic) {
-        return 0;
-    }
-    mPort = port;
-    Close();
-    return 1;
-}
-
-void mpsCommunicationModule::Reserve(u32 sendSize, u32 recvSize, u16 port) {
-    if (!sendSize || !recvSize) {
-        return;
-    }
-    mpsSendBuffer::Reserve(sendSize, port);
-    mpsReceiveBuffer::Reserve(recvSize, port);
-    mtHeapReserve(300 * 4);
-    mtHeapReserve(300 * 8);
-}
-
-mpsCommunicationModule::~mpsCommunicationModule() {
-    Close();
-    if (mTrafficTimes) {
-        mtHeapFree(mTrafficTimes);
-        mTrafficTimes = 0;
-    }
-    if (mTraffic) {
-        mtHeapFree(mTraffic);
-        mTraffic = 0;
+// Sends a keepalive every mKeepAlive seconds.
+void mpsCommunicationModule::Ping() {
+    s64 now = OSGetTime();
+    if (now / OS_TIMER_CLOCK - mLastPing / OS_TIMER_CLOCK >= (s64)mKeepAlive) {
+        mpsWriteKind(mOut.Begin(2), 2);
+        mOut.Send();
+        mLastPing = now;
     }
 }
 
-
-mpsCommunicationModule::mpsCommunicationModule() : mSocket(-1) {
-    mPort = 0;
-    mStatus = 0;
-    mError = 0;
-    mRemoteAddress = 0;
-    mRemotePort = 0;
-    mLocalAddress = 0;
-    mLocalPort = 0;
-    mSendIdle = 1;
-    mSendResult = 0;
-    mSending = 0;
-    mB4 = 1;
-    mReceiveIdle = 1;
-    mReceiveResult = 0;
-    mSendCallback = 0;
-    mReceiveCallback = 0;
-    mCallback = 0;
-    mCallbackContext = 0;
-    mKeepAlive = 0;
-    mLastPing = 0;
-    mTrafficSize = 0;
-    mTrafficTimes = 0;
-    mTraffic = 0;
-    mTrafficIndex = 0;
-    mState = &mpsCommunicationModule::Idle;
-    mSubState = &mpsCommunicationModule::Idle;
-    mSendCallback = mpsGetSendDispatcher();
-    mReceiveCallback = mpsGetReceiveDispatcher();
-}

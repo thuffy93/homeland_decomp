@@ -1,5 +1,6 @@
 // The network library's per-session cipher manager table (server).
 // NONMATCHING: draft.
+#define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
@@ -20,5 +21,7 @@ void abort();
 extern "C" int printf(const char* format, ...);
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
+
+#pragma readonly_strings on
 
 #include "shared/mpsServer2.inc"

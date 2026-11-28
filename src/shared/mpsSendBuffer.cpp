@@ -1,5 +1,6 @@
 // The network library's session send buffer.
 // NONMATCHING: draft.
+#define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
@@ -19,6 +20,8 @@ void abort();
 #define stderr (&__files[2])
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
+
+#pragma readonly_strings on
 
 extern "C" {
 s64 OSGetTime();
@@ -40,8 +43,105 @@ u8 mpsWriteKind(NetMessage* msg, u16 kind);
 void* mpsGetReceiveDispatcher();
 void* mpsGetSendDispatcher();
 
-
 // ---- mpsSendBuffer ---------------------------------------------------------
+
+mpsSendBuffer::mpsSendBuffer() {
+    mSize = 0;
+    mData = 0;
+    mMaxMessage = 0;
+    mScratch = 0;
+    mInScratch = 0;
+    mSent = 0;
+    mEnd = 0;
+    mBuilding = 0;
+    mCallback = 0;
+    mCallbackContext = 0;
+}
+
+mpsSendBuffer::~mpsSendBuffer() {
+    if (mData) {
+        mtHeapFree(mData);
+        mData = 0;
+    }
+    if (mScratch) {
+        mtHeapFree(mScratch);
+        mScratch = 0;
+    }
+}
+
+void mpsSendBuffer::Reserve(u32 size, u16 maxMessage) {
+    if (size) {
+        if (maxMessage > 0xFFFD) {
+        } else {
+            mtHeapReserve(size);
+            mtHeapReserve(maxMessage + 2);
+        }
+    }
+}
+
+u8 mpsSendBuffer::Create(u32 size, u16 maxMessage) {
+    if (!size) {
+        return 0;
+    }
+    if (maxMessage > 0xFFFD) {
+        return 0;
+    }
+    mData = (u8*)mtHeapAlloc(size);
+    if (!mData) {
+        return 0;
+    }
+    mSize = size;
+    u32 total = maxMessage + 2;
+    mScratch = (u8*)mtHeapAlloc(total);
+    if (!mScratch) {
+        mtHeapFree(mData);
+        mData = 0;
+        mSize = 0;
+        return 0;
+    }
+    mMaxMessage = total;
+    mSent = 0;
+    mEnd = 0;
+    mBuilding = 0;
+    return 1;
+}
+
+void mpsSendBuffer::Reset(int mode) {
+    mSent = 0;
+    mEnd = 0;
+    mBuilding = 0;
+}
+
+void mpsSendBuffer::SetCallback(void* cb, void* ctx) {
+    mCallback = (WaitCallback)cb;
+    mCallbackContext = ctx;
+}
+
+NetMessage* mpsSendBuffer::Begin(u16 size) {
+    if (mBuilding) {
+        return 0;
+    }
+    u16 total = size + 2;
+    if (mSize < size || mMaxMessage < total) {
+        return 0;
+    }
+    u32 room = mSent - mEnd - 1;
+    if (mSent <= mEnd) {
+        room = mSize - (mEnd - mSent) - 1;
+    }
+    if (total <= room && total <= mSize - mEnd) {
+        mMessage.mBegin = mData + (mEnd + 2);
+        mMessage.mCur = mMessage.mBegin;
+        mMessage.mSize = size;
+    } else {
+        mMessage.mBegin = mScratch + 2;
+        mMessage.mCur = mMessage.mBegin;
+        mMessage.mSize = size;
+        mInScratch = 1;
+    }
+    mBuilding = 1;
+    return &mMessage;
+}
 
 u8 mpsSendBuffer::Send() {
     if (!mBuilding) {
@@ -91,100 +191,3 @@ u8 mpsSendBuffer::Send() {
     return ok;
 }
 
-NetMessage* mpsSendBuffer::Begin(u16 size) {
-    if (mBuilding) {
-        return 0;
-    }
-    u16 total = size + 2;
-    if (mSize < size || mMaxMessage < total) {
-        return 0;
-    }
-    u32 room = mSent - mEnd - 1;
-    if (mSent <= mEnd) {
-        room = mSize - (mEnd - mSent) - 1;
-    }
-    if (total <= room && total <= mSize - mEnd) {
-        mMessage.mBegin = mData + (mEnd + 2);
-        mMessage.mCur = mMessage.mBegin;
-        mMessage.mSize = size;
-    } else {
-        mMessage.mBegin = mScratch + 2;
-        mMessage.mCur = mMessage.mBegin;
-        mMessage.mSize = size;
-        mInScratch = 1;
-    }
-    mBuilding = 1;
-    return &mMessage;
-}
-
-void mpsSendBuffer::SetCallback(void* cb, void* ctx) {
-    mCallback = (WaitCallback)cb;
-    mCallbackContext = ctx;
-}
-
-void mpsSendBuffer::Reset(int mode) {
-    mSent = 0;
-    mEnd = 0;
-    mBuilding = 0;
-}
-
-u8 mpsSendBuffer::Create(u32 size, u16 maxMessage) {
-    if (!size) {
-        return 0;
-    }
-    if (maxMessage > 0xFFFD) {
-        return 0;
-    }
-    mData = (u8*)mtHeapAlloc(size);
-    if (!mData) {
-        return 0;
-    }
-    mSize = size;
-    u32 total = maxMessage + 2;
-    mScratch = (u8*)mtHeapAlloc(total);
-    if (!mScratch) {
-        mtHeapFree(mData);
-        mData = 0;
-        mSize = 0;
-        return 0;
-    }
-    mMaxMessage = total;
-    mSent = 0;
-    mEnd = 0;
-    mBuilding = 0;
-    return 1;
-}
-
-void mpsSendBuffer::Reserve(u32 size, u16 maxMessage) {
-    if (size) {
-        if (maxMessage > 0xFFFD) {
-        } else {
-            mtHeapReserve(size);
-            mtHeapReserve(maxMessage + 2);
-        }
-    }
-}
-
-mpsSendBuffer::~mpsSendBuffer() {
-    if (mData) {
-        mtHeapFree(mData);
-        mData = 0;
-    }
-    if (mScratch) {
-        mtHeapFree(mScratch);
-        mScratch = 0;
-    }
-}
-
-mpsSendBuffer::mpsSendBuffer() {
-    mSize = 0;
-    mData = 0;
-    mMaxMessage = 0;
-    mScratch = 0;
-    mInScratch = 0;
-    mSent = 0;
-    mEnd = 0;
-    mBuilding = 0;
-    mCallback = 0;
-    mCallbackContext = 0;
-}

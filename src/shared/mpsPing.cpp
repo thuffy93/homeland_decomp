@@ -1,5 +1,6 @@
 // The network library's ping manager and library-level messages (client).
 // NONMATCHING: draft.
+#define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
@@ -22,11 +23,145 @@ extern "C" void OSInitMutex(OSMutex* m);
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
 
+#pragma readonly_strings on
+
 // The ping manager and the library-level messages (mtStreamOutputBuffer.cpp).
 
 extern "C" void fn_8009D350();
 
 static mpsPingManager* sPingManager;
+
+// ---- messages ----------------------------------------------------------------
+
+struct mpsSessionRef {
+    /* 0x0 */ u32 unk0;
+    /* 0x4 */ u32 mSession;
+};
+
+static u8 ReadPing(mtStreamInputBuffer* in, MpsPing* ping);
+static u8 WritePing(mtStreamOutputBuffer* out, MpsPing* ping);
+static u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth);
+
+static u8 ReadPing(mtStreamInputBuffer* in, MpsPing* ping);
+
+static u8 WritePing(mtStreamOutputBuffer* out, MpsPing* ping);
+
+u8 mpsSendAuth(u32 session, MpsAuth* auth) {
+    NetMessage* msg = mpsBeginSend(session);
+    mtNetStreamOutputBuffer out;
+    out.Attach(msg->mBegin, msg->mSize);
+    out.mtNetStreamOutputBuffer::Write((unsigned short)0x7000);
+    if (!WriteAuth(&out, auth)) {
+        msg->mCur = msg->mBegin;
+        mpsEndSend(session);
+        return 0;
+    }
+    msg->mCur += out.mPos;
+    out.Detach();
+    return mpsEndSend(session);
+}
+
+u8 mpsSendPing(u32 session, MpsPing ping) {
+    NetMessage* msg = mpsBeginSend(session);
+    mtNetStreamOutputBuffer out;
+    out.Attach(msg->mBegin, msg->mSize);
+    out.mtNetStreamOutputBuffer::Write((unsigned short)0x41);
+    if (!WritePing(&out, &ping)) {
+        msg->mCur = msg->mBegin;
+        mpsEndSend(session);
+        return 0;
+    }
+    msg->mCur += out.mPos;
+    out.Detach();
+    return mpsEndSend(session);
+}
+
+static u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth) {
+    out->Write(auth->len1);
+    if (auth->len1 && auth->len1 != out->Write(auth->data1, auth->len1, 0, 2)) {
+        return 0;
+    }
+    out->Write(auth->len2);
+    if (auth->len2 && auth->len2 != out->Write(auth->data2, auth->len2, 0, 2)) {
+        return 0;
+    }
+    return mtStreamOutputBuffer::sError == -1;
+}
+
+static u8 WritePing(mtStreamOutputBuffer* out, MpsPing* ping) {
+    out->Write(ping->value);
+    return mtStreamOutputBuffer::sError == -1;
+}
+
+static u8 ReadPing(mtStreamInputBuffer* in, MpsPing* ping) {
+    in->Read(ping->value);
+    return mtStreamInputBuffer::sError == -1;
+}
+
+u8 mpsReadPing(NetMessage* msg, MpsPing* out) {
+    if (!msg) {
+        return 0;
+    }
+    mtNetStreamInputBuffer in;
+    in.Attach(msg->mCur, msg->mSize - (msg->mCur - msg->mBegin));
+    if (ReadPing(&in, out)) {
+        msg->mCur += in.mPos;
+        in.Detach();
+        return 1;
+    }
+    in.Detach();
+    return 0;
+}
+
+u8 mpsSendMessage(mpsSessionRef* ref, mpsMessageObject* m) {
+    mtNetStreamOutputBuffer out;
+    NetMessage* msg = mpsBeginSend(ref->mSession);
+    if (!msg) {
+        return 0;
+    }
+    if (m->mLength + m->HeaderSize() <= msg->mSize) {
+        out.Attach(msg->mBegin, msg->mSize);
+        m->WriteTo(&out);
+        msg->mCur += out.mPos;
+        return mpsEndSend(ref->mSession);
+    }
+    mpsEndSend(ref->mSession);
+    return 0;
+}
+
+void mpsPingManager::Reset() {
+    mTarget->Reset(0xFFFF);
+}
+
+void mpsPingManager::Poll() {
+    mTarget->Poll();
+}
+
+mpsPingManager::mpsPingManager() {
+    mCount = 0;
+    mSocket = -1;
+    m8 = 0;
+    mTarget = 0;
+    m10 = 0;
+    mEntries = 0;
+    sPingManager = this;
+}
+
+mpsPingManager::~mpsPingManager() {
+    if (mSocket != -1) {
+        fn_8009D350();
+        mSocket = -1;
+    }
+    sPingManager = 0;
+}
+
+void mpsPingManager::Reserve(int count) {
+    if ((u16)count != 0xFFFF) {
+        mtHeapReserve(0x10);
+        mtHeapReserve(0x10);
+        mtHeapReserve((u16)count * 0x28);
+    }
+}
 
 u8 mpsPingManager::Create(u16 count) {
     if (count == 0xFFFF) {
@@ -46,133 +181,3 @@ u8 mpsPingManager::Create(u16 count) {
     return 1;
 }
 
-void mpsPingManager::Reserve(int count) {
-    if ((u16)count != 0xFFFF) {
-        mtHeapReserve(0x10);
-        mtHeapReserve(0x10);
-        mtHeapReserve((u16)count * 0x28);
-    }
-}
-
-mpsPingManager::~mpsPingManager() {
-    if (mSocket != -1) {
-        fn_8009D350();
-        mSocket = -1;
-    }
-    sPingManager = 0;
-}
-
-mpsPingManager::mpsPingManager() {
-    mCount = 0;
-    mSocket = -1;
-    m8 = 0;
-    mTarget = 0;
-    m10 = 0;
-    mEntries = 0;
-    sPingManager = this;
-}
-
-void mpsPingManager::Poll() {
-    mTarget->Poll();
-}
-
-void mpsPingManager::Reset() {
-    mTarget->Reset(0xFFFF);
-}
-
-// ---- messages ----------------------------------------------------------------
-
-
-struct mpsSessionRef {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ u32 mSession;
-};
-
-u8 mpsSendMessage(mpsSessionRef* ref, mpsMessageObject* m) {
-    mtNetStreamOutputBuffer out;
-    NetMessage* msg = mpsBeginSend(ref->mSession);
-    if (!msg) {
-        return 0;
-    }
-    if (m->mLength + m->HeaderSize() <= msg->mSize) {
-        out.Attach(msg->mBegin, msg->mSize);
-        m->WriteTo(&out);
-        msg->mCur += out.mPos;
-        return mpsEndSend(ref->mSession);
-    }
-    mpsEndSend(ref->mSession);
-    return 0;
-}
-
-static u8 ReadPing(mtStreamInputBuffer* in, MpsPing* ping);
-static u8 WritePing(mtStreamOutputBuffer* out, MpsPing* ping);
-u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth);
-
-u8 mpsReadPing(NetMessage* msg, MpsPing* out) {
-    if (!msg) {
-        return 0;
-    }
-    mtNetStreamInputBuffer in;
-    in.Attach(msg->mCur, msg->mSize - (msg->mCur - msg->mBegin));
-    if (ReadPing(&in, out)) {
-        msg->mCur += in.mPos;
-        in.Detach();
-        return 1;
-    }
-    in.Detach();
-    return 0;
-}
-
-static u8 ReadPing(mtStreamInputBuffer* in, MpsPing* ping) {
-    in->Read(ping->value);
-    return mtStreamInputBuffer::sError == -1;
-}
-
-static u8 WritePing(mtStreamOutputBuffer* out, MpsPing* ping) {
-    out->Write(ping->value);
-    return mtStreamOutputBuffer::sError == -1;
-}
-
-
-u8 mpsSendPing(u32 session, MpsPing ping) {
-    NetMessage* msg = mpsBeginSend(session);
-    mtNetStreamOutputBuffer out;
-    out.Attach(msg->mBegin, msg->mSize);
-    out.mtNetStreamOutputBuffer::Write((unsigned short)0x41);
-    if (!WritePing(&out, &ping)) {
-        msg->mCur = msg->mBegin;
-        mpsEndSend(session);
-        return 0;
-    }
-    msg->mCur += out.mPos;
-    out.Detach();
-    return mpsEndSend(session);
-}
-
-
-u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth) {
-    out->Write(auth->len1);
-    if (auth->len1 && auth->len1 != out->Write(auth->data1, auth->len1, 0, 2)) {
-        return 0;
-    }
-    out->Write(auth->len2);
-    if (auth->len2 && auth->len2 != out->Write(auth->data2, auth->len2, 0, 2)) {
-        return 0;
-    }
-    return mtStreamOutputBuffer::sError == -1;
-}
-
-u8 mpsSendAuth(u32 session, MpsAuth* auth) {
-    NetMessage* msg = mpsBeginSend(session);
-    mtNetStreamOutputBuffer out;
-    out.Attach(msg->mBegin, msg->mSize);
-    out.mtNetStreamOutputBuffer::Write((unsigned short)0x7000);
-    if (!WriteAuth(&out, auth)) {
-        msg->mCur = msg->mBegin;
-        mpsEndSend(session);
-        return 0;
-    }
-    msg->mCur += out.mPos;
-    out.Detach();
-    return mpsEndSend(session);
-}

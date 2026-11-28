@@ -1,6 +1,7 @@
 // The network library's listen module (server): accepts sessions into a
 // pool of mpsCommunicationModules.
 // NONMATCHING: draft.
+#define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
@@ -36,6 +37,7 @@ s16 fn_8009E6CC(s16 socket, void* local, u16* localPort, void* remote, u16* remo
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
 
+#pragma readonly_strings on
 
 extern "C" {
 s16 tcp_accept(s16 socket, void* callback, int);
@@ -62,42 +64,114 @@ static inline void StopListening(mpsListenModule* l) {
     l->mListening = 0;
 }
 
-mpsCommunicationModule* mpsListenModule::Poll() {
-    mpsCommunicationModule* session = 0;
-    if (mAccepted >= 0) {
-        if (mPool.mTop != -1) {
-            session = mPool.Pop();
-            session->Attach(mAccepted);
-        } else {
-            tcp_abort(mAccepted);
-        }
-        mAccepted = -4;
+// (The stack of free sessions: its members are written out as specializations,
+// last first, since deferred inlining emits them in reverse.)
+template <>
+mpsCommunicationModule* mtStack<mpsCommunicationModule*>::Pop() {
+    if (mTop == -1) {
+        return 0;
     }
-    mIdle = 0;
-    mError = tcp_accept(mSocket, mDispatcher, 0);
-    if (mError != -1) {
-        StopListening(this);
-    }
-    return session;
+    return mData[mTop--];
 }
 
-void mpsListenModule::AcceptCallback(s16 socket, int unused, mpsPeerAddress* peer, s16 port, void* ctx) {
-    mpsListenModule* l = (mpsListenModule*)ctx;
-    if (l) {
-        l->mAccepted = socket;
-        l->mPeer = *peer;
-        l->mPeerPort = port;
-        l->mIdle = 1;
+template <>
+u8 mtStack<mpsCommunicationModule*>::Push(mpsCommunicationModule* value) {
+    if (mTop >= mCapacity - 1) {
+        return 0;
+    }
+    mData[++mTop] = value;
+    return 1;
+}
+
+template <>
+u8 mtStack<mpsCommunicationModule*>::Create(int capacity) {
+    if (capacity <= 0) {
+        return 0;
+    }
+    mCapacity = capacity;
+    mData = (mpsCommunicationModule**)mtHeapAlloc(mCapacity * 4);
+    if (!mData) {
+        mCapacity = 0;
+        return 0;
+    }
+    mTop = -1;
+    return 1;
+}
+
+template <>
+void mtStack<mpsCommunicationModule*>::Reserve(int capacity) {
+    if (capacity > 0) {
+        mtHeapReserve(capacity * 4);
     }
 }
 
-void mpsListenModule::Release(mpsCommunicationModule* session) {
-    session->Close();
-    mPool.Push(session);
+template <>
+mtStack<mpsCommunicationModule*>::~mtStack() {
+    if (mData) {
+        mtHeapFree(mData);
+        mData = 0;
+    }
 }
 
-void mpsListenModule::Stop() {
+template <>
+mtStack<mpsCommunicationModule*>::mtStack() {
+    mCapacity = 0;
+    mData = 0;
+    mTop = -1;
+}
+
+mpsListenModule::mpsListenModule() {
+    mCount = 0;
+    mSocket = -1;
+    mDispatcher = 0;
+    mIdle = 1;
+    mAccepted = -4;
+    mPeerPort = 0;
+    mListening = 0;
+    mError = 0;
+}
+
+mpsListenModule::~mpsListenModule() {
     StopListening(this);
+    while (mPool.mTop != -1) {
+        mpsCommunicationModule* s = mPool.Pop();
+        if (s) {
+            delete s;
+        }
+    }
+}
+
+void mpsListenModule::Reserve(u16 count, u32 sendSize, u32 recvSize, u16 maxMessage) {
+    mtStack<mpsCommunicationModule*>::Reserve(count);
+    for (int i = 0; i < count; i++) {
+        mtHeapReserve(sizeof(mpsCommunicationModule));
+        mpsCommunicationModule::Reserve(sendSize, recvSize, maxMessage);
+    }
+}
+
+u8 mpsListenModule::Create(u16 count, u32 sendSize, u32 recvSize, u16 maxMessage) {
+    if (!mPool.Create(count)) {
+        return 0;
+    }
+    for (int i = 0; i < count; i++) {
+        mpsCommunicationModule* s = new mpsCommunicationModule;
+        if (!s) {
+            return 0;
+        }
+        if (!s->Create(sendSize, recvSize, maxMessage)) {
+            return 0;
+        }
+        mPool.Push(s);
+    }
+    mCount = count;
+    mSocket = -1;
+    mDispatcher = mpsGetListenDispatcher();
+    mIdle = 1;
+    mAccepted = -4;
+    mPeerPort = 0;
+    mListening = 0;
+    mError = 0;
+    return 1;
 }
 
 u8 mpsListenModule::Listen(const char* host, u16 port, u8 noDelay, u8 keepAlive) {
@@ -148,58 +222,41 @@ u8 mpsListenModule::Listen(const char* host, u16 port, u8 noDelay, u8 keepAlive)
     return 1;
 }
 
-u8 mpsListenModule::Create(u16 count, u32 sendSize, u32 recvSize, u16 maxMessage) {
-    if (!mPool.Create(count)) {
-        return 0;
-    }
-    for (int i = 0; i < count; i++) {
-        mpsCommunicationModule* s = new mpsCommunicationModule;
-        if (!s) {
-            return 0;
-        }
-        if (!s->Create(sendSize, recvSize, maxMessage)) {
-            return 0;
-        }
-        mPool.Push(s);
-    }
-    mCount = count;
-    mSocket = -1;
-    mDispatcher = mpsGetListenDispatcher();
-    mIdle = 1;
-    mAccepted = -4;
-    mPeerPort = 0;
-    mListening = 0;
-    mError = 0;
-    return 1;
-}
-
-void mpsListenModule::Reserve(u16 count, u32 sendSize, u32 recvSize, u16 maxMessage) {
-    mtStack<mpsCommunicationModule*>::Reserve(count);
-    for (int i = 0; i < count; i++) {
-        mtHeapReserve(sizeof(mpsCommunicationModule));
-        mpsCommunicationModule::Reserve(sendSize, recvSize, maxMessage);
-    }
-}
-
-mpsListenModule::~mpsListenModule() {
+void mpsListenModule::Stop() {
     StopListening(this);
-    while (mPool.mTop != -1) {
-        mpsCommunicationModule* s = mPool.Pop();
-        if (s) {
-            delete s;
-        }
+}
+
+void mpsListenModule::Release(mpsCommunicationModule* session) {
+    session->Close();
+    mPool.Push(session);
+}
+
+void mpsListenModule::AcceptCallback(s16 socket, int unused, mpsPeerAddress* peer, s16 port, void* ctx) {
+    mpsListenModule* l = (mpsListenModule*)ctx;
+    if (l) {
+        l->mAccepted = socket;
+        l->mPeer = *peer;
+        l->mPeerPort = port;
+        l->mIdle = 1;
     }
 }
 
-mpsListenModule::mpsListenModule() {
-    mCount = 0;
-    mSocket = -1;
-    mDispatcher = 0;
-    mIdle = 1;
-    mAccepted = -4;
-    mPeerPort = 0;
-    mListening = 0;
-    mError = 0;
+mpsCommunicationModule* mpsListenModule::Poll() {
+    mpsCommunicationModule* session = 0;
+    if (mAccepted >= 0) {
+        if (mPool.mTop != -1) {
+            session = mPool.Pop();
+            session->Attach(mAccepted);
+        } else {
+            tcp_abort(mAccepted);
+        }
+        mAccepted = -4;
+    }
+    mIdle = 0;
+    mError = tcp_accept(mSocket, mDispatcher, 0);
+    if (mError != -1) {
+        StopListening(this);
+    }
+    return session;
 }
 
-template class mtStack<mpsCommunicationModule*>;

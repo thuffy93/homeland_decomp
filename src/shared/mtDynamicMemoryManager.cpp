@@ -1,5 +1,6 @@
 // The network library's dynamic memory manager (a heap-backed one).
 // NONMATCHING: draft.
+#define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
@@ -20,8 +21,11 @@ void abort();
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
 
-mtDynamicMemoryManager::~mtDynamicMemoryManager() {}
+#pragma readonly_strings on
 
 mtDynamicMemoryManager::mtDynamicMemoryManager() {
     m4 = 0;
 }
+
+mtDynamicMemoryManager::~mtDynamicMemoryManager() {}
+

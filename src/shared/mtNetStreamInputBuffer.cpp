@@ -1,5 +1,6 @@
 // The network library's network-order input stream.
 // NONMATCHING: draft.
+#define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
@@ -20,13 +21,57 @@ void abort();
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
 
+#pragma readonly_strings on
+
 // ---- mtNetStreamInputBuffer ------------------------------------------------
 
-#ifndef MODULE_SERVER
-#ifndef MODULE_SERVER
-mtNetStreamInputBuffer::~mtNetStreamInputBuffer() {}
-#endif
-#endif
+#define NETREAD(type, code)                                        \
+    mtStreamInputBuffer& mtNetStreamInputBuffer::Read(type& out) { \
+        if (mPos + sizeof(type) > mSize) {                         \
+            SetError(code);                                        \
+            return *this;                                          \
+        }                                                          \
+        out = *(type*)(mBuffer + mPos);                            \
+        mPos += sizeof(type);                                      \
+        return *this;                                              \
+    }
+
+NETREAD(unsigned char, 0)
+
+NETREAD(unsigned short, 1)
+
+NETREAD(unsigned int, 2)
+
+NETREAD(signed char, 4)
+
+NETREAD(short, 5)
+
+NETREAD(int, 6)
+
+mtStreamInputBuffer& mtNetStreamInputBuffer::Read(float& out) {
+    if (mPos + 4 > mSize) {
+        SetError(8);
+        return *this;
+    }
+    u32 word = *(u32*)(mBuffer + mPos);
+    out = *(float*)&word;
+    mPos += 4;
+    return *this;
+}
+
+mtStreamInputBuffer& mtNetStreamInputBuffer::Read(double& out) {
+    u32 pos = mPos;
+    u32 end = pos + 8;
+    if (end > mSize) {
+        SetError(9);
+        return *this;
+    }
+    mPos = end;
+    u32* src = (u32*)(mBuffer + pos);
+    ((u32*)&out)[0] = src[0];
+    ((u32*)&out)[1] = src[1];
+    return *this;
+}
 
 mtStreamInputBuffer& mtNetStreamInputBuffer::Read(mtString& out) {
     out.replace(0, npos, 0, 0);
@@ -55,45 +100,7 @@ mtStreamInputBuffer& mtNetStreamInputBuffer::Read(mtString& out) {
     return *this;
 }
 
-mtStreamInputBuffer& mtNetStreamInputBuffer::Read(double& out) {
-    u32 pos = mPos;
-    u32 end = pos + 8;
-    if (end > mSize) {
-        SetError(9);
-        return *this;
-    }
-    mPos = end;
-    u32* src = (u32*)(mBuffer + pos);
-    ((u32*)&out)[0] = src[0];
-    ((u32*)&out)[1] = src[1];
-    return *this;
-}
+#if !defined(MODULE_SERVER) && !defined(MODULE_SERVER)
+mtNetStreamInputBuffer::~mtNetStreamInputBuffer() {}
+#endif
 
-mtStreamInputBuffer& mtNetStreamInputBuffer::Read(float& out) {
-    if (mPos + 4 > mSize) {
-        SetError(8);
-        return *this;
-    }
-    u32 word = *(u32*)(mBuffer + mPos);
-    out = *(float*)&word;
-    mPos += 4;
-    return *this;
-}
-
-#define NETREAD(type, code)                                        \
-    mtStreamInputBuffer& mtNetStreamInputBuffer::Read(type& out) { \
-        if (mPos + sizeof(type) > mSize) {                         \
-            SetError(code);                                        \
-            return *this;                                          \
-        }                                                          \
-        out = *(type*)(mBuffer + mPos);                            \
-        mPos += sizeof(type);                                      \
-        return *this;                                              \
-    }
-
-NETREAD(int, 6)
-NETREAD(short, 5)
-NETREAD(signed char, 4)
-NETREAD(unsigned int, 2)
-NETREAD(unsigned short, 1)
-NETREAD(unsigned char, 0)

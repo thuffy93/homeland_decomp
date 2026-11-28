@@ -1,5 +1,6 @@
 // The network library's cipher module base (a key buffer).
 // NONMATCHING: draft.
+#define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
@@ -20,31 +21,29 @@ void abort();
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
 
+#pragma readonly_strings on
+
 // ---- mtCipherModule --------------------------------------------------------
 
-u8 mtCipherModule::GetKey(u8* out, u16* length) {
-    if (!mKey || !out || *length < mLength) {
-        return 0;
-    }
-    memcpy(out, mKey, mLength);
-    u8* p = out;
-    for (int i = 0; i < mLength; i++) {
-        *p++ ^= 0x17;
-    }
-    *length = mLength;
-    return 1;
+mtCipherModule::mtCipherModule() {
+    mKey = 0;
+    mCapacity = 0;
+    mLength = 0;
 }
 
-u8 mtCipherModule::SetKey(const u8* key, u16 length) {
-    if (mCapacity < length) {
-        return 0;
+mtCipherModule::~mtCipherModule() {
+    if (mKey) {
+        mtHeapFree(mKey);
+        mKey = 0;
     }
-    memcpy(mKey, key, length);
-    for (int i = 0; i < length; i++) {
-        mKey[i] ^= 0x17;
+    mCapacity = 0;
+    mLength = 0;
+}
+
+void mtCipherModule::Reserve(u16 capacity) {
+    if (capacity) {
+        mtHeapReserve(capacity);
     }
-    mLength = length;
-    return 1;
 }
 
 u8 mtCipherModule::Create(u16 capacity) {
@@ -60,23 +59,28 @@ u8 mtCipherModule::Create(u16 capacity) {
     return 1;
 }
 
-void mtCipherModule::Reserve(u16 capacity) {
-    if (capacity) {
-        mtHeapReserve(capacity);
+u8 mtCipherModule::SetKey(const u8* key, u16 length) {
+    if (mCapacity < length) {
+        return 0;
     }
+    memcpy(mKey, key, length);
+    for (int i = 0; i < length; i++) {
+        mKey[i] ^= 0x17;
+    }
+    mLength = length;
+    return 1;
 }
 
-mtCipherModule::~mtCipherModule() {
-    if (mKey) {
-        mtHeapFree(mKey);
-        mKey = 0;
+u8 mtCipherModule::GetKey(u8* out, u16* length) {
+    if (!mKey || !out || *length < mLength) {
+        return 0;
     }
-    mCapacity = 0;
-    mLength = 0;
+    memcpy(out, mKey, mLength);
+    u8* p = out;
+    for (int i = 0; i < mLength; i++) {
+        *p++ ^= 0x17;
+    }
+    *length = mLength;
+    return 1;
 }
 
-mtCipherModule::mtCipherModule() {
-    mKey = 0;
-    mCapacity = 0;
-    mLength = 0;
-}
