@@ -758,14 +758,16 @@ u16 fn_8001C37C(u16 c, u16 mark) {
 // The number of forms of a character: its group in the form table (groups
 // start with 0xFFFF, the table ends with 0x8140) less one; 1 if it has none.
 s32 fn_8001C40C(u16 c) {
+    u16* p;
     u16* group = 0;
-    for (u16* p = lbl_804D9458; *p != 0x8140; p++) {
+    for (p = lbl_804D9458; *p != 0x8140; p++) {
         if (*p == 0xFFFF) {
             group = p;
         }
         if (c == *p) {
+            u16* q;
             int n = 0;
-            for (u16* q = group + 1; *q != 0xFFFF && *q != 0x8140; q++) {
+            for (q = group + 1; *q != 0xFFFF && *q != 0x8140; q++) {
                 n++;
             }
             return n - 1;
@@ -776,8 +778,9 @@ s32 fn_8001C40C(u16 c) {
 // The mark a character carries (its position in its group of the form
 // table): 0x81A0 plain, 0x814A dakuten, 0x814B handakuten.
 u16 fn_8001C478(u16 c) {
+    u16* p;
     int k = 0;
-    for (u16* p = lbl_804D9458; *p != 0x8140; k++, p++) {
+    for (p = lbl_804D9458; *p != 0x8140; k++, p++) {
         if (*p == 0xFFFF) {
             k = 0;
         } else if (c == *p) {
@@ -943,8 +946,9 @@ void fn_8001C8E0(u16* s) {
 }
 u16* fn_8001C9F4(u16* p, u8* out) {
     u16* end = lbl_80304D50 + 0x2710;
-    while (*p != 0xFFF0) {
-        if (*p == 0xFFFF) {
+    u16 c;
+    while ((c = *p) != 0xFFF0) {
+        if (c == 0xFFFF) {
             return 0;
         }
         p++;
@@ -1411,8 +1415,7 @@ void fn_8001DCA4(void* ctx) {
 }
 void fn_8001DCD0(void* ctx) {
     if (lbl_804D7636 > 0) {
-        lbl_804D7636--;
-        lbl_80304B4C[lbl_804D7636] = 0;
+        lbl_80304B4C[--lbl_804D7636] = 0;
         fn_8001FDFC(ctx, 0xFFFF);
         if (lbl_804D58B3) {
             fn_8001E4C0(ctx);
