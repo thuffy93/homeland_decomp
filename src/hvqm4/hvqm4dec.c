@@ -323,6 +323,8 @@ static inline int getDeltaDC(VideoState* ws, BitBufferWithTree* dcval, BitBuffer
   }
 }
 
+#pragma push
+#pragma optimization_level 3
 static void IpicDcvDec(VideoState* ws)
 {
   int c;
@@ -365,6 +367,7 @@ static void IpicDcvDec(VideoState* ws)
     }
   }
 }
+#pragma pop
 
 static void MakeNest(VideoState* ws, int x, int y)
 {
