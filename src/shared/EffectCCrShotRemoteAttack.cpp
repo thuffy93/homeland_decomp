@@ -44,6 +44,16 @@ static inline f32 SqrtF(f32 x) {
     return x;
 }
 
+static inline Vec2 AngleDir(f32 angle) {
+    Angle a;
+    a.value = NormalizeAngle(angle);
+    return a.ToVec2();
+}
+
+static inline f32 FMax(f32 a, f32 b) {
+    return a > b ? a : b;
+}
+
 static inline f32 WrapAngle(f32 a) {
     while (a < 0.0f) {
         a += 6.2831855f;
@@ -88,7 +98,7 @@ u8 EffectCCrShotRemoteAttack::IsDone() {
         } else if (Passed() || left < 0) {
             mPhase = 1;
         } else {
-            EffectScale aim = to;
+            Vec3 aim(to.x, to.y, to.z);
             Steer((Vec3*)&aim, 1.0f / (left + 1));
             EffectScale rot;
             rot.y = mAngle;
@@ -98,24 +108,23 @@ u8 EffectCCrShotRemoteAttack::IsDone() {
         }
     }
     if (mPhase == 1) {
-        if (mTime > mStart + (mFrames + 3)) {
+        if (mTime > mStart + mFrames + 3) {
             return 1;
         }
-        f32 step = mSpeed * 0.5f;
-        Angle a;
-        a.value = NormalizeAngle(mAngle);
-        Vec2 dir = a.ToVec2();
+        f32 step = mSpeed / 2.0f;
+        Vec2 dir = AngleDir(mAngle);
         Vec2 v;
-        v.x = dir.x * step;
         v.y = dir.y * step;
+        v.x = dir.x * step;
         Vec3 d;
         fn_80008E84(&d, &v);
         mPos.x = mPos.x + d.x;
         mPos.y += d.y;
         mPos.z += d.z;
         EffectScale rot;
+        f32 ang = mAngle;
         rot.x = 0.0f;
-        rot.y = mAngle;
+        rot.y = ang;
         rot.z = 0.0f;
         Place((EffectScale*)&mPos, &rot);
         RGBA color = {0xFF, 0xFF, 0xFF, 0xFF};
@@ -125,20 +134,24 @@ u8 EffectCCrShotRemoteAttack::IsDone() {
     return 0;
 }
 
-#pragma push
-#pragma opt_dead_assignments off
-#pragma push
-#pragma opt_common_subs off
 void EffectCCrShotRemoteAttack::Launch(Vec3* pos, f32* angle) {
     EffectScale p;
     GetPosition((Vec3*)&p);
-    *(EffectScale*)pos = p;
+    f32 px = p.x;
+    f32 py = p.y;
+    f32 pz = p.z;
+    pos->x = px;
+    pos->y = py;
+    pos->z = pz;
     CCreature* c = Owner();
     if (!c) {
         HANG();
     }
     Vec2 dir = ((const Angle*)&c->mFacing)->ToVec2();
-    Vec2 v(dir.x * 7.0f, dir.y * 7.0f);
+    Vec2 v;
+    f32 k = 7.0f;
+    v.y = dir.y * k;
+    v.x = dir.x * k;
     Vec3 off;
     fn_80008E84(&off, &v);
     EffectScale scale;
@@ -146,45 +159,32 @@ void EffectCCrShotRemoteAttack::Launch(Vec3* pos, f32* angle) {
     off.x = off.x * scale.x;
     off.y = off.y * scale.y;
     off.z = off.z * scale.z;
-    f32 x = pos->x + off.x;
-    f32 y = pos->y + off.y;
-    f32 z = pos->z + off.z;
-    pos->x = x;
-    pos->y = y;
-    pos->z = z;
+    *pos = Vec3(pos->x + off.x, pos->y + off.y, pos->z + off.z);
     *angle = c->mFacing;
 }
-#pragma pop
-#pragma pop
 
-#pragma push
-#pragma optimization_level 2
-#pragma push
-#pragma opt_propagation off
 void EffectCCrShotRemoteAttack::Steer(const Vec3* aim, f32 t) {
     f32 dx = aim->x - mPos.x;
     f32 dy = aim->y - mPos.y;
     f32 dz = aim->z - mPos.z;
     f32 len = SqrtF(dz * dz + (dx * dx + dy * dy));
-    f32 speed = len * t;
-    speed = speed > 0.5f ? speed : 0.5f;
+    f32 speed = FMax(len * t, 0.5f);
     mSpeed = speed;
     Vec3 d;
     d.x = dx;
     d.y = dy;
     d.z = dz;
     Normalize(&d);
-    mPos.x = mPos.x + d.x * speed;
-    mPos.y += d.y * speed;
-    mPos.z += d.z * speed;
+    Vec3 s(d.x * speed, d.y * speed, d.z * speed);
+    mPos.x = mPos.x + s.x;
+    mPos.y += s.y;
+    mPos.z += s.z;
     f32 a = 1.5707964f - (f32)atan2(dz, dx);
     if (a < 0.0f) {
-        a += 6.2831855f;
+        a = 6.2831855f + a;
     }
     mAngle = a;
 }
-#pragma pop
-#pragma pop
 
 static const EffectScale sZero = {0.0f, 0.0f, 0.0f};
 
@@ -208,8 +208,7 @@ void EffectCCrShotRemoteAttack::Place(const EffectScale* pos, const EffectScale*
         inst->mRot.x = WrapAngle(inst->mRot.x);
         inst->mRot.y = WrapAngle(inst->mRot.y);
         inst->mRot.z = WrapAngle(inst->mRot.z);
-    }
-    if (mModel) {
+    } else if (mModel) {
         for (u32 i = 0; i < mModel->mCount; i++) {
             EffectModelInstance* inst = mModel->Part(i)->Instance();
             EffectScale p = *pos;
@@ -226,8 +225,7 @@ void EffectCCrShotRemoteAttack::Place(const EffectScale* pos, const EffectScale*
 void EffectCCrShotRemoteAttack::SetColor(void* color) {
     if (mPlain) {
         fn_8003A8D0(mPlain, color);
-    }
-    if (mModel) {
+    } else if (mModel) {
         for (u32 i = 0; i < mModel->mCount; i++) {
             fn_8003A8D0(mModel->Part(i), color);
         }
@@ -235,7 +233,7 @@ void EffectCCrShotRemoteAttack::SetColor(void* color) {
 }
 
 u8 EffectCCrShotRemoteAttack::Passed() {
-    EffectScale to = TargetPosition();
+    const EffectScale& to = TargetPosition();
     f32 dx = to.x - mPos.x;
     f32 dy = to.y - mPos.y;
     f32 dz = to.z - mPos.z;
@@ -245,14 +243,10 @@ u8 EffectCCrShotRemoteAttack::Passed() {
     }
     Angle a;
     a.value = NormalizeAngle(mAngle);
-    Vec2 dir = a.ToVec2();
+    const Vec2& dir = a.ToVec2();
     Vec3 f;
     fn_80008E84(&f, &dir);
-    Vec3 d;
-    d.x = dx;
-    d.y = dy;
-    d.z = dz;
-    return Dot(&f, &d) <= 0.0f;
+    return Dot(&f, &Vec3(dx, dy, dz)) <= 0.0f;
 }
 
 int EffectCCrShotRemoteAttack::TravelFrames(CCreature* from, CCreature* to) {

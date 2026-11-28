@@ -99,7 +99,9 @@ u8 EffectCCrShotBoomerang::IsDone() {
     if (0.0f == t) {
         f32 hand[3][4];
         ((TFHSubstNodeTransform*)owner->mModel->mSkeleton->Bone(6))->CalcWorldMatrix(hand);
-        *(Vec3*)&inst->mPos = Vec3(hand[0][3], hand[1][3], hand[2][3]);
+        EffectScale hp;
+        hp.x = hand[0][3]; hp.y = hand[1][3]; hp.z = hand[2][3];
+        inst->mPos = hp;
         mSpeedOut = 1.3333334f * dist / mFrames;
         mSpeedSide = 0.5f * mSpeedOut;
     } else {
