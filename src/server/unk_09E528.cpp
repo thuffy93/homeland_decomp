@@ -118,7 +118,7 @@ struct PoolIter {
 };
 
 extern "C" {
-int fn_80006E08(void);
+u8 fn_80006E08(void);
 void fn_80029A78(int screen, int a, int b, int c, int d, int e);
 void fn_80029D18(int a);
 void fn_8001B56C(int value, char* out);
@@ -536,7 +536,7 @@ void AskYesNo(MenuStack* stack) {
     MenuPoint offset;
     offset.x = 0x78;
     offset.y = 0x8C;
-    char cost[0x10];
+    char cost[0x64];
     fn_8001B56C(MiracleCost(sMiracle), cost);
     sprintf(sQuestion, lbl_4_rodata_263A8, MiracleName(sMiracle), cost);
     if (strlen(sQuestion) >= 0x64) {
@@ -545,7 +545,7 @@ void AskYesNo(MenuStack* stack) {
     new MenuRingYesNo(center, stack, *(MenuStack**)((u8*)stack + 4), OnYesNo, 1, 1, offset, sQuestion);
 }
 
-int UnlockOption(s16 i);
+int UnlockOption(int i);
 
 int OnYesNo(void* user, int choice, MenuRingYesNo* menu) {
     if (choice == 1) {
@@ -1090,7 +1090,7 @@ int OnChase(void* user, MenuGodTechChase* menu) {
 }
 
 // Unlocks a god option (announced to everyone).
-int UnlockOption(s16 i) {
+int UnlockOption(int i) {
     if (i >= 5) {
         HANG();
     }
