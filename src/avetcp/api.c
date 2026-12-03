@@ -409,7 +409,8 @@ s32 tcp_cancel(s32 h, s32 a) {
 typedef void (*TcbCallback)(s32 a, s32 b, s32 c, s32 d);
 
 s32 fn_8009DCDC(s16 n, TcbCallback cb, s32 result, s32* arg) {
-    Tcb* t = TCB(n);
+    Tcb* t = gTcbTable;
+    t += n;
 
     if (cb != 0 && !(t->mCloseWait.mFlags & 8)) {
         ((void (*)(s32, s32, s32)) cb)(result, n, *arg);
@@ -494,11 +495,13 @@ s16 tcp_receive(s32 h, s16 cb, s16 len, s32 buf){
 typedef void (*TcbDone)(s32 result, s32 n);
 
 s32 fn_8009DFD8(s16 n, TcbDone cb, s16 result) {
-    Tcb* t = TCB(n);
+    Tcb* t = gTcbTable;
     u8 f;
 
+    t += n;
+
     if (cb != 0 && !(t->mRecvWait.mFlags & 8)) {
-        cb(result, n);
+        ((void (*)(s16, s32))cb)(result, n);
         t->mRecvWait.mResult = result;
         t->mRecvWait.mFlags &= ~1;
         t->mRecvWait.mFlags |= 4;
@@ -620,11 +623,12 @@ s16 tcp_send(s32 h, u32 cb, s8 count, UserPiece* pieces) {
 }
 
 s32 fn_8009E410(s16 n, TcbDone cb, s16 result) {
-    Tcb* t = TCB(n);
+    Tcb* t = gTcbTable;
     u8 f;
 
+    t += n;
     if (cb != 0 && !(t->mSendWait.mFlags & 8)) {
-        cb(result, n);
+        ((void (*)(s16, s32))cb)(result, n);
         t->mSendWait.mResult = result;
         t->mSendWait.mFlags &= ~1;
         t->mSendWait.mFlags |= 4;

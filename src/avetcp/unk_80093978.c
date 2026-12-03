@@ -1959,7 +1959,11 @@ u8 *fn_80096544(u8 *arg0) {
         fn_8009A2B8(arg0);
         temp_r3_2 = FIELD(arg0, s16 *, 8);
         if ((u32) temp_r3_2 != -1U) {
-            temp_r4 = ((u8*)&gTcbTable[temp_r3_2]);
+            {
+                Tcb *t_ = gTcbTable;
+                t_ += temp_r3_2;
+                temp_r4 = (u8 *)t_;
+            }
             if ((u16) FIELD(temp_r4, u16 *, 4) == 1) {
                 FIELD(temp_r4, s16 *, 0x2C6) -= 1;
             }
@@ -3357,7 +3361,11 @@ s32 fn_80098B70(s16 arg0, u16 arg1) {
     if (var_r0 < 0) {
         return -4;
     }
-    temp_r29 = ((u8*)&gTcbTable[arg0]);
+    {
+        Tcb *t_ = gTcbTable;
+        t_ += arg0;
+        temp_r29 = (u8 *)t_;
+    }
     if (arg1 & 0xFFF8) {
         return -2;
     }
@@ -3569,7 +3577,11 @@ s32 fn_8009919C(s16 arg0, s16 arg1, s32 *arg2) {
     if (var_r0 < 0) {
         return -4;
     }
-    temp_r4 = ((u8*)&gTcbTable[arg0]);
+    {
+        Tcb *t_ = gTcbTable;
+        t_ += arg0;
+        temp_r4 = (u8 *)t_;
+    }
     switch (arg1) {                                 /* irregular */
     case 0x8:
         *arg2 = (s16) FIELD(temp_r4, s16 *, 0x2D4) >> 1;
@@ -3687,7 +3699,11 @@ s32 fn_800994B4(s16 arg0, s32 arg1, s32 arg2, u16 *arg3, u16 *arg4) {
     if (var_r0 < 0) {
         return -4;
     }
-    temp_r31 = ((u8*)&gTcbTable[arg0]);
+    {
+        Tcb *t_ = gTcbTable;
+        t_ += arg0;
+        temp_r31 = (u8 *)t_;
+    }
     fn_80074960(arg1, temp_r31 + 0x290, 0x14);
     fn_80074960(arg2, temp_r31 + 0x27C, 0x14);
     *arg3 = FIELD(temp_r31, u16 *, 0x268);
@@ -3777,7 +3793,11 @@ s16 fn_8009976C(s16 arg0) {
 void fn_80099818(s16 arg0, u8 *arg1, u8 *arg2) {
     u8 * temp_r31;
 
-    temp_r31 = ((u8*)&gTcbTable[arg0]);
+    {
+        Tcb *t_ = gTcbTable;
+        t_ += arg0;
+        temp_r31 = (u8 *)t_;
+    }
     fn_80074960(temp_r31 + 0x2D6, arg1, 3);
     fn_80074960(temp_r31 + 0x2DC, arg2, 0xC);
 }
@@ -3796,7 +3816,11 @@ s32 fn_80099878(s16 arg0, u8 *arg1, s16 arg2, s16 arg3) {
     if (var_r0 < 0) {
         return -4;
     }
-    temp_r29 = ((u8*)&gTcbTable[arg0]);
+    {
+        Tcb *t = gTcbTable;
+        t += arg0;
+        temp_r29 = (u8 *)t;
+    }
     if ((s16) FIELD(temp_r29, s16 *, 6) >= 1) {
         return -4;
     }
@@ -3902,7 +3926,11 @@ s32 fn_80099C00(s16 arg0, s32 arg1, s32 arg2) {
     if (var_r0 < 0) {
         return -4;
     }
-    temp_r8 = ((u8*)&gTcbTable[arg0]);
+    {
+        Tcb *t_ = gTcbTable;
+        t_ += arg0;
+        temp_r8 = (u8 *)t_;
+    }
     if ((s16) FIELD(temp_r8, s16 *, 6) != 1) {
         return -4;
     }
@@ -3940,7 +3968,11 @@ s32 fn_80099D1C(s16 arg0, u8 *arg1, u16 arg2) {
     if (var_r0 < 0) {
         return -4;
     }
-    temp_r30 = ((u8*)&gTcbTable[arg0]);
+    {
+        Tcb *t_ = gTcbTable;
+        t_ += arg0;
+        temp_r30 = (u8 *)t_;
+    }
     if ((u16) FIELD(temp_r30, u16 *, 0x268) != 0) {
         return -3;
     }
