@@ -55,6 +55,8 @@ public:
     virtual void Exit();
     virtual void Update();
     virtual void Draw();
+
+    /* 0x410 */ u8 unk410[0x10]; // (CModeGame.cpp)
 };
 
 class CModeGameMoveZone : public Mode {
