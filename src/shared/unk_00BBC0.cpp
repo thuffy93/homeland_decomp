@@ -126,3 +126,54 @@ extern "C" CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at,
     return best;
 }
 #endif
+
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
+class SZone;
+class SCreature;
+u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int flag); // Creature_2.cpp
+extern "C" int FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs(CCreature* c, Vec2* out, int a, SZone* area, Vec2* from, f32* angle, int tries, int b, f32 range,
+                f32 step, u16 exclude); // Creature_2.cpp
+
+extern "C" char* strcpy(char* dst, const char* src);
+
+// A free spot for c near to, searching rings step apart up to range: to
+// itself if c can walk there, else the first free position on a ring.
+// FindSpotNear(SZone*, Vec2*, SCreature*, Vec2*, f32*, f32, f32), defined
+// with C linkage so that it stays in address order with the fn_3_ ones.
+extern "C" u8 FindSpotNear__FP5SZoneP4Vec2P9SCreatureP4Vec2Pfff(SZone* zone, Vec2* out, SCreature* c, Vec2* to, f32* angle, f32 range, f32 step) {
+    f32 r;
+    for (r = 0.0f; r <= range; r += step) {
+        if (r == 0.0f) {
+            if (CanWalkTo(c, zone, to, 0)) {
+                Vec2 v = *to;
+                *out = v;
+                return 1;
+            }
+        } else if (FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs((CCreature*)c, out, 1, zone, to, angle, 8, 0, r, 0.3926991f, 0xFFFF)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// The name of a place (sPlaceNames: 0x146 entries; -1: none).
+extern "C" const char* sPlaceNames[];
+static char sPlaceName[0x2C];
+
+extern "C" const char* PlaceName(int id) {
+    sPlaceName[0] = 0;
+    if (id == -1) {
+        return sPlaceName;
+    }
+    if (id >= 0x146) {
+        for (;;) {
+        }
+    }
+    if (id < 0) {
+        for (;;) {
+        }
+    }
+    strcpy(sPlaceName, sPlaceNames[id]);
+    return sPlaceName;
+}
+#endif

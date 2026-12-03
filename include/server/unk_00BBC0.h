@@ -6,4 +6,4 @@
 #define fn_3_BCE4 fn_4_9F84
 #define fn_3_BD2C fn_4_9FCC
 // unmapped: fn_3_BDB8
-
+#define sPlaceNames lbl_4_data_2438

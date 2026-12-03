@@ -1727,7 +1727,7 @@ ZoneEntry SZone::GetEnding() {
 
 #ifndef MODULE_SERVER
 extern "C" SCreature* fn_2_C953C(int kind, int a);                  // unk_0C8F48.cpp (placeholder)
-extern "C" int fn_2_B5C4(int map);                                   // (placeholder)
+extern "C" int PlaceName(int map);                                   // unk_00BBC0.cpp: the place name
 extern "C" void SetHome__14SAccountPlayerFiUsPCcUc(SCreature* c, int map, int a, int b, int d); // (placeholder)
 void StartList4(SZone* zone, int obj, int kind, int d); // ZoneManager1088DC.cpp
 void AddToListAt(SCreature* c, const f32* pos, const f32* dir);
@@ -1739,7 +1739,7 @@ SCreature* SZone::SpawnObject(void* cls, int kind, int dir, f32 x, f32 y) {
         return 0;
     }
     ScriptInit(c->ScriptSelf(), cls, c);
-    SetHome__14SAccountPlayerFiUsPCcUc(c, mMap, 0, fn_2_B5C4(mMap), 1);
+    SetHome__14SAccountPlayerFiUsPCcUc(c, mMap, 0, PlaceName(mMap), 1);
     StartList4(0, mMap, 1, 1);
     f32 facing = GetDirAngle(dir);
     f32 pos[2];

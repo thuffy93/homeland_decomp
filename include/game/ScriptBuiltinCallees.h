@@ -64,8 +64,8 @@ void fn_4_9E7C(int, f32*, u16, f32);
 #define SBC_B1C8 fn_4_9E7C
 void fn_4_9EE8(int, u16);
 #define SBC_B234 fn_4_9EE8
-int fn_4_A18C(int);
-#define SBC_B5C4 fn_4_A18C
+int PlaceName(int);
+#define SBC_B5C4 PlaceName
 #ifdef SBD_DECLARE
 extern int gCitizenNames;
 #endif
@@ -3227,8 +3227,8 @@ void fn_2_B1C8(int, f32*, u16, f32);
 #define SBC_B1C8 fn_2_B1C8
 void fn_2_B234(int, u16);
 #define SBC_B234 fn_2_B234
-int fn_2_B5C4(int);
-#define SBC_B5C4 fn_2_B5C4
+int PlaceName(int);
+#define SBC_B5C4 PlaceName
 #ifdef SBD_DECLARE
 extern int gCitizenNames;
 #endif

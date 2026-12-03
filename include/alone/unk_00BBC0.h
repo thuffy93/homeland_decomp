@@ -9,3 +9,4 @@
 #define lbl_3_bss_2150 lbl_2_bss_1AC8
 #define lbl_3_rodata_9750 lbl_2_rodata_9D30
 #define lbl_3_rodata_9754 lbl_2_rodata_9D34
+#define sPlaceNames lbl_2_data_5930
