@@ -1,6 +1,5 @@
 // The network library's static memory manager: blocks carved from one
 // buffer, each with its size in the word before it.
-// NONMATCHING: draft.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -100,7 +99,7 @@ void* mtStaticMemoryManager::Alloc(u32 size) {
     mCur += 4;
     mFree -= 4;
     u8* p = mCur;
-    mCur = p + total - 4;
+    mCur = &p[total - 4];
     mFree -= total - 4;
     return p;
 }
