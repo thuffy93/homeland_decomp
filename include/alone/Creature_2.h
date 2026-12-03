@@ -12,7 +12,6 @@ unsigned char FieldBlocked(CameraField* field, Vec3* at, short* cells, int flags
 #define fn_3_13FC4 fn_2_14900
 #define fn_3_85308 fn_2_1D4D8
 #define fn_3_85440 fn_2_1D610
-#define fn_3_854D4 fn_2_1D6A4
 #define fn_3_8550C fn_2_1D6DC
 #define fn_3_85644 ConditionKind__FP9SCreature
 #define fn_3_85DF4 fn_2_1E0E4

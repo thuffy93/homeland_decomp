@@ -125,8 +125,6 @@ extern "C" int fn_3_85440(int kind) {
     }
 }
 
-extern "C" void fn_3_854D4() {
-}
 
 // Whether two creatures are on opposite sides (players and monsters).
 u8 SameSide(CCreature* a, CCreature* b) {

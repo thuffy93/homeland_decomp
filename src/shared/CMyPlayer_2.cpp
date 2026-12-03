@@ -3528,7 +3528,6 @@ CMyPlayer* ToMyPlayer(CControllablePlayer* player) {
     return (CMyPlayer*)player;
 }
 
-extern "C" void fn_3_322C4() {}
 
 const char* MIRingAme::GetLabel(void* user) {
     return mText;

@@ -102,4 +102,3 @@ void GetScriptObject(void* obj) {
     }
 }
 
-void ScriptArrayNop() {}

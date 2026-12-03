@@ -31,7 +31,6 @@ public:
     void UpdateClear();
     static void OnNetStartup(void* ctx, bool ok);
     static SModeGame* Get(); // the current mode (it must be this one)
-    static void Nop();
 
     /* 0x410 */ int mStep; // 0 wait for the god system, 1 play, 2 clear, 3 ended, 4 failed
     /* 0x414 */ SSocketMS* mSocket;

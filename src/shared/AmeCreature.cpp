@@ -2,8 +2,6 @@
 // "AmeCreature"): an AmeInstance of owner kind 4 with 32 slots and its
 // creature's object ID; its class name is the creature's name. (SCreature.h
 // keeps a sized placeholder of it.) Placeholder names.
-// NONMATCHING: ScriptNameId (75%) ends in a blr after its hang loop that
-// the original lacks.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/Ame.h"
@@ -35,7 +33,6 @@ class AmeCreature : public AmeInstance {
 public:
     AmeCreature();
     virtual void GetClassName(char* out);
-    static void Nop();
 
     /* 0x18 */ ScriptValue mSlotBuf[0x20];
     /* 0x98 */ u16 mObjectId;
@@ -70,7 +67,6 @@ void ScriptNameId(const char* obj) {
     }
 }
 
-void AmeCreature::Nop() {}
 
 void AmeCreature::GetClassName(char* out) {
     strcpy(out, ((NamedObject*)WorldLookup(this))->GetName());

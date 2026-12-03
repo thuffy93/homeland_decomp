@@ -611,7 +611,6 @@ extern "C" CModeGame* fn_3_5EB6C() {
     return (CModeGame*)m;
 }
 
-extern "C" void fn_3_5EB88() {}
 
 #ifdef MODULE_ALONE
 extern "C" CModeGame* fn_2_91120(Mode* m) {
@@ -622,5 +621,4 @@ extern "C" CModeGame* fn_2_91120(Mode* m) {
     return (CModeGame*)m;
 }
 
-extern "C" void fn_2_91130() {}
 #endif

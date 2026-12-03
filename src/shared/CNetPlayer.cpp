@@ -214,7 +214,6 @@ extern "C" CNetPlayer* fn_3_33654(CCreature* c) {
     return (CNetPlayer*)c;
 }
 
-extern "C" void fn_3_33664() {}
 
 CNetPlayer::~CNetPlayer() {}
 

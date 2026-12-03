@@ -264,4 +264,3 @@ SModeGame* SModeGame::Get() {
     return (SModeGame*)mode;
 }
 
-void SModeGame::Nop() {}

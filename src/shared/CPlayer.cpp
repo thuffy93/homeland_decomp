@@ -1287,5 +1287,3 @@ CControllablePlayer* ControllerOf(CCreature* creature) {
     return (CControllablePlayer*)creature;
 }
 
-extern "C" void fn_3_3721C() {
-}

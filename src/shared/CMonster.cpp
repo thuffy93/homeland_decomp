@@ -425,4 +425,3 @@ CCreature* ToCreature(void* obj) {
     }
 }
 
-void CMonsterUnused() {}
