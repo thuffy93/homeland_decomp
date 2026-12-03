@@ -298,7 +298,7 @@ void CModeGame::Enter() {
 }
 
 #ifdef MODULE_ALONE
-extern "C" u8 fn_2_90A98(void* p) {
+extern "C" bool fn_2_90A98(void* p) {
     return *(int*)((u8*)p + 0x18) == 5;
 }
 #endif

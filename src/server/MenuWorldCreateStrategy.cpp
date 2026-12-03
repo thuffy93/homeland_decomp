@@ -5,8 +5,8 @@
 // fixed list); "OK" asks to confirm and calls back with the record, "back"
 // asks to quit. The rows edit a static copy of the record (the server
 // counterpart of the client's MenuWorldFilterStrategy). Placeholder names.
-// NONMATCHING: Choose (92.5%: the yes/no position and case 5 scheduling),
-// OnRepeat (92.5%: the bool's narrowing), DrawItem (97.7%), the static
+// NONMATCHING: Choose (96.6%: the yes/no position and case 5 scheduling),
+// DrawItem (97.7%), the static
 // initializer (81%) and the constructors (99%).
 #include "types.h"
 #include "game/common.h"
@@ -85,7 +85,7 @@ struct MsWorldRecord {
     /* 0x02 */ char password[0x11];
     /* 0x13 */ char comment[0x65];
     /* 0x78 */ int startDelay;
-    /* 0x7C */ u8 repeat;
+    /* 0x7C */ bool repeat;
 };
 
 typedef void (*WorldCreatedCallback)(void* ctx, const MsWorldRecord* world);
@@ -389,7 +389,7 @@ int MenuWorldCreateStrategy::OnDelayCancel(void* user, MenuFix* menu) {
 }
 
 int MenuWorldCreateStrategy::OnRepeat(void* user, MenuFix* menu, int sel) {
-    sWorld.repeat = (u8)(sel == 1);
+    sWorld.repeat = sel == 1;
     return 1;
 }
 
