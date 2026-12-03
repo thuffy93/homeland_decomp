@@ -396,3 +396,10 @@ extern const u32 lbl_3_rodata_1804[4] = {0x82A882A4, 0x82AF82CC, 0x82D082D9, 0x8
 extern const u32 lbl_3_rodata_1814[4] = {0x82B782A2, 0x82E082F1, 0x82CC834A, 0x834D0000};
 extern const u32 lbl_3_rodata_1824[4] = {0x82B182A4, 0x82E082F1, 0x82CC834A, 0x834D0000};
 }
+
+// The item names and descriptions (.data; generated from the asm).
+#if defined(MODULE_CLIENT)
+#include "shared/ItemData_client.inc"
+#elif defined(MODULE_ALONE)
+#include "shared/ItemData_alone.inc"
+#endif
