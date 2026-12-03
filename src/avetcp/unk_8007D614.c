@@ -103,7 +103,7 @@ s16 fn_8007E528(void);
 s16 fn_8007E5A4(void);
 s32 fn_8007E634(u8 *arg0);
 s16 fn_8007E6FC(s16 unused, s16 arg1, u8 *arg2);
-s16 fn_8007E890(u8 *arg0, u8 *arg1);
+s16 fn_8007E890();
 
 void fn_8007D614(void) {
     fn_80072040(lbl_804A0E08);
@@ -756,49 +756,50 @@ s16 fn_8007E6FC(s16 unused, s16 arg1, u8 *arg2){
     return 0;
 }
 
-s16 fn_8007E890(u8 *arg0, u8 *arg1) {
-    u8 sp6A[0x2A];
-    u8 sp54[0x16];
-    s32 sp10;
-    s32 sp8;
-    u8 * temp_r6;
-    u8 *temp_r5;
+/* A PPP option record (0x40 bytes, fn_800795E8 fills it) and its state
+ * (0x44 bytes, fn_8007FCEC), copied into the context's 0x8C-byte table entry. */
+typedef struct { u8 d[0x16]; u8 mIdx; u8 e[0x40 - 0x17]; s32 align[0]; } PppOptRec;
+typedef struct { s32 w[0x11]; } PppOptState;
+typedef struct { u8 pad[8]; PppOptRec rec; PppOptState state; } PppOptEnt;
+typedef struct {
+    u8 pad0[4];
+    PppOptEnt *mTable; /* 0x04 */
+    u8 pad8;
+    u8 mMax;           /* 0x09 */
+    u8 padA[2];
+    u8 mCur;           /* 0x0C */
+    u8 mFlags;         /* 0x0D */
+    u8 padE[0x28 - 0xE];
+    s32 mCount;        /* 0x28 */
+    u8 pad2C[4];
+    s32 mRejects;      /* 0x30 */
+} PppOptCtx2;
 
-    fn_800795E8(sp54);
-    fn_8007FCEC(&sp10, arg1);
-    if ((*(u8 *)sp6A) > (u8) FIELD(arg0, u8 *, 9)) {
-        FIELD(arg0, s32 *, 0x30) += 1;
-        if (arg0 == NULL) {
+s16 fn_8007E890(PppOptCtx2 *ctx, s32 *arg1) {
+    PppOptRec rec;
+    PppOptState state;
+    PppOptEnt *e;
+    u8 idx;
+
+    fn_800795E8(&rec);
+    fn_8007FCEC(&state, arg1);
+    idx = rec.mIdx;
+    if (idx > ctx->mMax) {
+        ctx->mRejects++;
+        if (ctx == NULL) {
             return 0;
         }
-        FIELD(arg0, u8 *, 0xD) |= 1;
+        ctx->mFlags |= 1;
         return 0;
     }
-    FIELD(arg0, u8 *, 0xC) = (*(u8 *)sp6A);
-    temp_r5 = (u8 *) (FIELD(arg0, s32 *, 4) + ((*(u8 *)sp6A) * 0x8C));
-    FIELD(arg0, u8 *, 0xD) &= 0xFFFFFFFE;
-    temp_r6 = temp_r5 + 0x40;
-    (*(u8 *)sp6A) = 6;
-    FIELD(temp_r5, s32 *, 8) = (*(s32 *)sp54);
-    FIELD(temp_r5, s32 *, 0xC) = (*(s32 *)(sp54 + 0x4));
-    FIELD(temp_r5, s32 *, 0x10) = (*(s32 *)(sp54 + 0x8));
-    FIELD(temp_r5, s32 *, 0x14) = (*(s32 *)(sp54 + 0xC));
-    FIELD(temp_r5, s32 *, 0x18) = (*(s32 *)(sp54 + 0x10));
-    FIELD(temp_r5, s32 *, 0x1C) = (s32) (*(u16 *)(sp54 + 0x14));
-    FIELD(temp_r5, s32 *, 0x20) = (*(s32 *)(sp6A + 0x2));
-    FIELD(temp_r5, s32 *, 0x24) = (*(s32 *)(sp6A + 0x6));
-    FIELD(temp_r5, s32 *, 0x28) = (*(s32 *)(sp6A + 0xA));
-    FIELD(temp_r5, s32 *, 0x2C) = (*(s32 *)(sp6A + 0xE));
-    FIELD(temp_r5, s32 *, 0x30) = (*(s32 *)(sp6A + 0x12));
-    FIELD(temp_r5, s32 *, 0x34) = (*(s32 *)(sp6A + 0x16));
-    FIELD(temp_r5, s32 *, 0x38) = (*(s32 *)(sp6A + 0x1A));
-    FIELD(temp_r5, s32 *, 0x3C) = (*(s32 *)(sp6A + 0x1E));
-    FIELD(temp_r5, s32 *, 0x40) = (*(s32 *)(sp6A + 0x22));
-    FIELD(temp_r5, s32 *, 0x44) = (*(s32 *)(sp6A + 0x26));
-    M2C_STRUCT_COPY(temp_r6 + 8, (s32) &sp8 + 8, 0x40);
-    FIELD((temp_r6 + 0x40), s32 *, 8) = (s32) FIELD((&sp8 + 0x40), s32 *, 8);
-    *arg1 = fn_8007FE90(&sp10, *arg1, 0);
-    *arg1 = fn_8007975C(sp54, *arg1, 1);
-    FIELD(arg0, s32 *, 0x28) += 1;
+    e = &ctx->mTable[idx];
+    ctx->mCur = idx;
+    ctx->mFlags &= ~1;
+    rec.mIdx = 6;
+    e->rec = rec;
+    e->state = state;
+    *arg1 = fn_8007FE90(&state, *arg1, 0);
+    *arg1 = fn_8007975C(&rec, *arg1, 1);
+    ctx->mCount++;
     return fn_8007C794(*arg1);
 }

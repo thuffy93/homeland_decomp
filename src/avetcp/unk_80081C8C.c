@@ -28,10 +28,10 @@ s32 fn_800818FC();
 s32 fn_80081BF8();
 void * fn_80081C44();
 s32 fn_80084B30();
-s16 fn_80084E00();
-s16 fn_80084E84();
+s16 fn_80084E00(s16 a, s16 b, u8 *c);
+s16 fn_80084E84(s16 a, s16 b);
 s32 fn_80085010(s16 n, s32 a);
-s32 fn_80085090(s16 n, s32 a, s32 b, s32 c);
+s32 fn_80085090(s16 n, s32 a, s16 b, u8 *c);
 s32 fn_80094C80();
 s32 fn_80094D08();
 s32 fn_80094F64();
@@ -45,14 +45,14 @@ s32 fn_80082254(s16 arg0, s32 arg1);
 s32 fn_80082274(s16 arg0, s32 arg1);
 s32 fn_80082294(s16 arg0);
 s16 fn_80082344(s16 arg0, u8 *arg1, u8 *arg2);
-s16 fn_80082364(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, u32 arg5, s8 arg6, u32 arg7);
+s16 fn_80082364();
 s32 fn_80082384(void);
-s32 fn_800824DC(u8 *arg0, s16 arg1, s16 arg2, s16 arg3);
+s32 fn_800824DC();
 void fn_80082750(void);
 s16 fn_80082838(s16 arg0, u8 *arg1, u8 *arg2);
 s32 fn_80082AFC(s16 arg0, s32 arg1);
 s32 fn_80082C34(s16 arg0, s32 arg1);
-s16 fn_80082DBC(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, u32 arg5, s8 arg6, u32 arg7);
+s16 fn_80082DBC();
 void fn_80082F70(u8 *arg0, u8 *arg1);
 u8 *fn_800830D0(u8 *arg0, u8 *arg1);
 s16 fn_800831BC(u8 *arg0, u8 *arg1, s32 arg2);
@@ -299,7 +299,17 @@ s16 fn_80082344(s16 arg0, u8 *arg1, u8 *arg2) {
     return fn_80082838(arg0, arg1, arg2);
 }
 
-s16 fn_80082364(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, u32 arg5, s8 arg6, u32 arg7) {
+/* A pass-through to fn_80082DBC (K&R): its arguments go through as ints. */
+s16 fn_80082364(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+    s32 arg0;
+    s32 arg1;
+    s32 arg2;
+    s32 arg3;
+    s32 arg4;
+    u32 arg5;
+    s32 arg6;
+    u32 arg7;
+{
     return fn_80082DBC(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 }
 
@@ -362,98 +372,138 @@ s32 fn_80082384(void) {
     return 0;
 }
 
-s32 fn_800824DC(u8 *arg0, s16 arg1, s16 arg2, s16 arg3) {
-    u8 * sp40;
-    u8 *sp3C;
-    u8 * sp38;
-    u8 * sp34;
-    u8 *sp30;
-    s32 sp28;
-    u8 *sp14;
-    u8 *sp18;
-    u8 *sp1C;
-    u8 *sp20;
-    u8 *sp24;
-    u8 * temp_r3;
-    u8 * temp_r3_2;
-    s16 var_r0;
-    s16 var_r27;
-    s16 var_r7;
-    u16 temp_r0;
-    u8 * temp_r3_4;
-    u8 temp_r26;
-    u8 *temp_r3_3;
-    u8 *var_r29;
-    u8 *var_r31;
+/* An ARP cache entry (0x20 bytes) in lbl_804A21F8's table. */
+typedef struct {
+    s16 mUsed;    /* 0x00 */
+    s16 mIf;      /* 0x02 */
+    s16 m4;       /* 0x04 */
+    s16 mH;       /* 0x06 */
+    s16 mIdx;     /* 0x08 */
+    s16 mA;       /* 0x0A */
+    s16 mC;       /* 0x0C */
+    u8 mHwLen;    /* 0x0E */
+    u8 mPLen;     /* 0x0F */
+    s16 m10;      /* 0x10 */
+    u8 mHw[6];    /* 0x12 */
+    u8 mProto[4]; /* 0x18 */
+    s32 m1C;      /* 0x1C */
+} ArpEnt;
+/* An address entry (0x18 bytes) in lbl_804A21F8's second table. */
+typedef struct {
+    s16 mUsed;    /* 0x00 */
+    u8 pad2[3];
+    u8 mLen;      /* 0x05 */
+    u8 pad6[0x12 - 6];
+    u8 mAddr[6];  /* 0x12 */
+} ArpAddr;
+typedef struct {
+    s16 mAddrCount; /* 0x00 */
+    s16 mCount;   /* 0x02 */
+    u8 pad4[0x10 - 4];
+    ArpAddr *mAddrs; /* 0x10 */
+    ArpEnt *mTable; /* 0x14 */
+} ArpGlob;
+/* An ARP packet's fields, located (fn_800824DC) or allocated (fn_800830D0). */
+typedef struct {
+    u8 *mHdr;
+    u8 *mSha;
+    u8 *mSpa;
+    u8 *mTha;
+    u8 *mTpa;
+} ArpParts;
 
-    if (arg1 < 8) {
-        return -1;
-    }
-    if (arg2 < 0) {
-        return -1;
-    }
-    if (arg2 < 0) {
-        var_r29 = NULL;
-    } else {
-        var_r29 = FIELD(lbl_804A21F8, u8 **, 0x14);
-        var_r7 = 0;
-loop_12:
-        if (var_r7 >= (s16) FIELD(lbl_804A21F8, s16 *, 2)) {
-            var_r29 = NULL;
-        } else if (((s16) FIELD(var_r29, s16 *, 0) == 1) && ((s16) FIELD(var_r29, s16 *, 2) == arg2) && ((s16) FIELD(var_r29, s16 *, 6) == arg3)) {
 
-        } else {
-            var_r7 += 1;
-            var_r29 += 0x20;
-            goto loop_12;
+static inline ArpEnt *ArpFind(ArpGlob *g, s16 ifn, s16 h) {
+    ArpEnt *e;
+    s16 i;
+
+    if (ifn < 0) {
+        return NULL;
+    }
+    e = g->mTable;
+    for (i = 0; i < g->mCount; i++, e++) {
+        if (e->mUsed == 1 && e->mIf == ifn && e->mH == h) {
+            return e;
         }
     }
-    if (var_r29 == NULL) {
-        return -1;
-    }
-    if ((fn_80074920(var_r29 + 0xA, (s32 *)6) == 0) && ((temp_r0 = FIELD(arg0, u16 *, 6), ((temp_r0 == 1) != 0)) || (temp_r0 == 2))) {
-        var_r0 = 1;
-    } else {
-        var_r0 = -1;
-    }
-    if (var_r0 < 0) {
-        return -1;
-    }
-    sp30 = arg0;
-    temp_r3 = arg0 + 8;
-    sp34 = temp_r3;
-    temp_r3_2 = temp_r3 + FIELD(var_r29, u8 *, 0xE);
-    sp38 = temp_r3_2;
-    temp_r3_3 = temp_r3_2 + FIELD(var_r29, u8 *, 0xF);
-    sp3C = temp_r3_3;
-    sp40 = temp_r3_3 + FIELD(var_r29, u8 *, 0xE);
-    var_r27 = FIELD(lbl_804A21F8, s16 *, 0);
-    temp_r26 = FIELD(var_r29, u8 *, 0xF);
-    var_r31 = FIELD(lbl_804A21F8, u8 **, 0x10);
-loop_29:
-    if (var_r27 <= 0) {
-        var_r31 = NULL;
-    } else if (((u8) FIELD(var_r31, u8 *, 5) == temp_r26) && ((s16) FIELD(var_r31, s16 *, 0) != 0) && (fn_80074920(var_r31 + 0x12, sp38) == 0)) {
+    return NULL;
+}
 
+static inline s16 ArpCheck(u8 *pkt, ArpEnt *e) {
+    s16 r;
+
+    if (fn_80074920(pkt, &e->mA, 6) == 0 && (*(u16 *)(pkt + 6) == 1 || *(u16 *)(pkt + 6) == 2)) {
+        r = 1;
     } else {
-        var_r27 -= 1;
-        var_r31 += 0x18;
-        goto loop_29;
+        r = -1;
     }
-    if (var_r31 != NULL) {
-        fn_800833C0((s32)(FIELD(var_r29, s16 *, 2)), (s32)(FIELD(var_r29, s16 *, 4)), (u8)(FIELD(var_r29, u8 *, 0xF)), (u32)(sp38), (u8)(FIELD(var_r29, u8 *, 0xE)), (u32)(sp34), (s16)(2));
+    return r;
+}
+
+static inline ArpAddr *ArpFindAddr(ArpGlob *g, u8 len, u8 *addr) {
+    s16 n;
+    ArpAddr *a;
+
+    n = g->mAddrCount;
+    for (a = g->mAddrs; n > 0; n--, a++) {
+        if (a->mLen == len && a->mUsed != 0 && fn_80074920(a->mAddr, addr, a->mLen) == 0) {
+            return a;
+        }
     }
-    if (((u16) FIELD(arg0, u16 *, 6) == 1) && (fn_800831BC((u8 *)(var_r29), (u8 *)((u8*)&sp30), (s32)((u8*)&sp28)) > 0)) {
-        temp_r3_4 = fn_800830D0((u8 *)((u8*)&sp14), (u8 *)(var_r29));
-        if (temp_r3_4 != 0U) {
-            FIELD(sp14, s16 *, 6) = 2;
-            fn_80074960(sp18, &sp28, FIELD(var_r29, u8 *, 0xE));
-            fn_80074960(sp20, sp34, FIELD(var_r29, u8 *, 0xE));
-            fn_80074960(sp1C, sp40, FIELD(var_r29, u8 *, 0xF));
-            fn_80074960(sp24, sp38, FIELD(var_r29, u8 *, 0xF));
-            fn_80084B30(FIELD(var_r29, s16 *, 2), arg3, 0, sp34, temp_r3_4);
-            if (temp_r3_4 != 0U) {
-                fn_80081BF8(temp_r3_4);
+    return NULL;
+}
+
+/* ARP input: a packet on interface ifn for entry h. */
+s32 fn_800824DC(pkt, len, ifn, h)
+    u8 *pkt;
+    s16 len;
+    s16 ifn;
+    s16 h;
+{
+    ArpGlob *g;
+    ArpEnt *e;
+    u8 *q;
+    u8 *p;
+    ArpParts in;
+    u8 hw[8];
+    ArpParts out;
+
+    g = (ArpGlob *)lbl_804A21F8;
+    if (len < 8) {
+        return -1;
+    }
+    if (ifn < 0) {
+        return -1;
+    }
+    e = ArpFind(g, ifn, h);
+    if (e == NULL) {
+        return -1;
+    }
+    if (ArpCheck(pkt, e) < 0) {
+        return -1;
+    }
+    in.mHdr = pkt;
+    p = pkt + 8;
+    in.mSha = p;
+    p += e->mHwLen;
+    in.mSpa = p;
+    p += e->mPLen;
+    in.mTha = p;
+    in.mTpa = p + e->mHwLen;
+    if (ArpFindAddr(g, e->mPLen, in.mSpa) != NULL) {
+        fn_800833C0(e->mIf, e->m4, e->mPLen, (u32)in.mSpa, e->mHwLen, (u32)in.mSha, 2);
+    }
+    if (*(u16 *)(pkt + 6) == 1 && fn_800831BC((u8 *)e, (u8 *)&in, (s32)hw) > 0) {
+        q = fn_800830D0((u8 *)&out, (u8 *)e);
+        if (q != NULL) {
+            *(u16 *)(out.mHdr + 6) = 2;
+            fn_80074960(out.mSha, hw, e->mHwLen);
+            fn_80074960(out.mTha, in.mSha, e->mHwLen);
+            fn_80074960(out.mSpa, in.mTpa, e->mPLen);
+            fn_80074960(out.mTpa, in.mSpa, e->mPLen);
+            fn_80084B30(e->mIf, h, 0, in.mSha, q);
+            if (q != NULL) {
+                fn_80081BF8(q);
             }
         }
     }
@@ -727,70 +777,77 @@ block_27:
     goto loop_25;
 }
 
-s16 fn_80082DBC(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, u32 arg5, s8 arg6, u32 arg7) {
-    s16 *var_r31;
-    s16 temp_r3;
-    s16 temp_r3_2;
-    s16 var_r4;
-    s32 temp_r0;
+s16 fn_80082DBC(ifn, a1, a2, a3, hwlen, hw, plen, proto)
+    s16 ifn;
+    s16 a1;
+    s16 a2;
+    s16 a3;
+    s16 hwlen;
+    u8 *hw;
+    s16 plen;
+    u8 *proto;
+{
+    ArpEnt *e;
+    s16 h;
+    s16 i;
+    ArpEnt *base;
+    s16 r;
+    s16 idx;
 
-    if (fn_800736B4(4) == 0) {
+    if ((s16)fn_800736B4(4) == 0) {
         return -0x10D;
     }
-    if (arg0 < 0) {
+    if (ifn < 0) {
         return -1;
     }
-    temp_r3 = fn_80085090(arg0, 0x806, arg6, arg7);
-    if (temp_r3 < 0) {
-        return temp_r3;
+    h = fn_80085090(ifn, 0x806, plen, proto);
+    if (h < 0) {
+        return h;
     }
-    var_r4 = 0;
-    var_r31 = FIELD(lbl_804A21F8, s16 **, 0x14);
-loop_10:
-    if (var_r4 >= (s16) FIELD(lbl_804A21F8, s16 *, 2)) {
-        var_r31 = NULL;
-    } else if ((s16) *var_r31 == 0) {
-
-    } else {
-        var_r4 += 1;
-        var_r31 += 0x20;
-        goto loop_10;
+    i = 0;
+    e = base = ((ArpGlob *)lbl_804A21F8)->mTable;
+    while (i < ((ArpGlob *)lbl_804A21F8)->mCount) {
+        if (e->mUsed == 0) {
+            goto found;
+        }
+        i++;
+        e++;
     }
-    if (var_r31 == NULL) {
-        fn_80085010(arg0, temp_r3);
+    e = NULL;
+found:
+    if (e == NULL) {
+        fn_80085010(ifn, h);
         return -0x10D;
     }
-    FIELD(var_r31, s16 *, 0) = 1;
-    FIELD(var_r31, s16 *, 2) = arg0;
-    temp_r0 = (s32) (var_r31 - FIELD(lbl_804A21F8, s16 **, 0x14)) / 32;
-    FIELD(var_r31, s16 *, 4) = arg1;
-    FIELD(var_r31, s16 *, 6) = temp_r3;
-    FIELD(var_r31, s16 *, 8) = (s16) temp_r0;
-    FIELD(var_r31, s16 *, 0xA) = arg2;
-    FIELD(var_r31, s16 *, 0xC) = arg3;
-    if (arg4 < 0) {
-        temp_r3_2 = fn_80084E84(arg0, temp_r3);
-        if (temp_r3_2 < 0) {
+    e->mUsed = 1;
+    e->mIf = ifn;
+    idx = e - base;
+    e->m4 = a1;
+    e->mH = h;
+    e->mIdx = idx;
+    e->mA = a2;
+    e->mC = a3;
+    if (hwlen < 0) {
+        r = fn_80084E84(ifn, h);
+        if (r < 0) {
             return -0x10D;
         }
-        FIELD(var_r31, s8 *, 0xE) = (s8) temp_r3_2;
-        goto block_19;
+        e->mHwLen = r;
+    } else {
+        e->mHwLen = hwlen;
     }
-    FIELD(var_r31, s8 *, 0xE) = (s8) arg4;
-block_19:
-    FIELD(var_r31, s8 *, 0xF) = arg6;
-    FIELD(var_r31, s16 *, 0x10) = 0;
-    if (arg5 == 0U) {
-        if (fn_80084E00(arg0, temp_r3, var_r31 + 0x12) < 0) {
+    e->mPLen = plen;
+    e->m10 = 0;
+    if (hw == NULL) {
+        if ((s16)fn_80084E00(ifn, h, e->mHw) < 0) {
             return -0x10D;
         }
-        goto block_23;
+    } else {
+        fn_80074960(e->mHw, hw, hwlen);
     }
-    fn_80074960((void*)(var_r31 + 0x12), (const void*)(arg5), (u32)(arg4));
-block_23:
-    fn_80074960((void*)(var_r31 + 0x18), (const void*)(arg7), (u32)((s16) arg6));
-    FIELD(var_r31, s32 *, 0x1C) = 0;
-    return (s16) temp_r0;
+    fn_80074960(e->mProto, proto, plen);
+    e->m1C = 0;
+    return idx;
 }
 
 void fn_80082F70(u8 *arg0, u8 *arg1) {

@@ -652,3 +652,30 @@ Four more exact (fn_80099EB8, fn_8008AC98, fn_800881AC, fn_800888DC), 9 up, none
   - fn_800882E4 (97.3%): the frame is 0x80 where the original's is 0x78.
   - fn_80082384 (95.6%): an `mr r30, r0`, and `n4` is in r27 instead of r31.
   - fn_80076D20 (~89%): the timer/fsm order.
+
+## Polish pass 21 (fn_8007E890, routing and ARP rewrites)
+
+Newly exact: fn_8007E890 (60 → 100), fn_8008E714 (→ 100). Raised: fn_8007FCEC 69 → 96.3,
+fn_8008D508 61 → 96.6, fn_80082DBC 68 → 97.0, fn_800824DC 64 → 97.45. No unit newly Matching.
+
+Patterns:
+
+- **Record tables are struct copies.** fn_8007E890's two unrolled copies into the table entry
+  are `e->rec = rec; e->state = state;` with a 0x40-byte record (unrolled) and a 0x44-byte
+  state (looped). Size the structs to get the right copy shape.
+- **Keep an index in a local** (`idx = rec.mIdx;`) when the original doesn't reload it after
+  a store that could alias.
+- **Statement order drives scheduling.** fn_8007FCEC matched further once
+  `flags = hdr.mFlags; hlen = ...` moved right after the ack store.
+- **Filler local for a short frame.** `s32 fill;` gave fn_8008E714 its missing word.
+- **K&R definition plus an s16 prototype at the callee** passes short params through raw.
+  When a callee becomes K&R/unprototyped, its existing pass-through wrapper (fn_80082364)
+  picks up extsh/extsb; fix it by making the wrapper K&R with s32/u32 params.
+- **Inline helper with an early `return e`** gives the "bne + b" loop shape for table
+  searches (ArpFind, ArpFindAddr, Rt6IsLinkLocal).
+- **A running pointer** (`p = ...; p += len`) builds chained field addresses (ARP sha/spa/tha/tpa).
+
+Left over (register assignment only, unaffected by declaration permutations):
+fn_8008D508 (params in r22–r25 in the original), fn_800824DC (h/e/pkt rotated among
+r28–r30; a late copy of pkt didn't change it), fn_80082DBC. fn_800886D4 and fn_800779F4
+were tried again without gain.

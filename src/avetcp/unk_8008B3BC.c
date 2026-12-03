@@ -88,7 +88,7 @@ s16 fn_8008D0F4();
 s32 fn_8008D29C(s32 arg0, s16 arg1);
 s16 fn_8008D37C(s16 arg0);
 s32 fn_8008D3CC(s32 arg0, s32 arg1, s16 arg2);
-s32 fn_8008D508(s16 arg0, s32 arg1, s16 arg2, s32 arg3);
+s32 fn_8008D508();
 s32 fn_8008D6C0(s16 arg0);
 s16 fn_8008DAC8();
 s16 fn_8008E154(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
@@ -1549,63 +1549,99 @@ loop_13:
     return 0;
 }
 
-s32 fn_8008D508(s16 arg0, s32 arg1, s16 arg2, s32 arg3) {
-    s32 sp38;
-    s16 sp36;
-    s16 sp34;
-    s32 sp24;
-    s32 sp20;
-    s32 sp18;
-    s16 temp_r5;
-    s16 var_r24;
-    s16 var_r29;
-    s32 var_r28;
-    u8 *temp_r27;
-    u8 *var_r26;
+/* The default-router list as 0x1C-byte records (type 6, address, the two
+ * lifetimes and a flag word), written to the caller's cursor: the router
+ * entry first, then its list of prefixes. */
+typedef struct {
+    s32 mType;
+    u8 mAddr[16];
+    s16 mA;
+    s16 mB;
+    s32 mC;
+} Nd6Rec;
+typedef struct Nd6PfxNode {
+    u8 pad0[2];
+    u8 mAddr[16];        /* 0x02 */
+    s16 mA;              /* 0x12 */
+    u8 pad14[4];
+    s16 mB;              /* 0x18 */
+    u8 pad1A[0x28 - 0x1A];
+    struct Nd6PfxNode *mNext; /* 0x28 */
+} Nd6PfxNode;
+typedef struct {
+    s16 mState;          /* 0x00 */
+    s16 mIf;             /* 0x02 */
+    u8 mAddr[16];        /* 0x04 */
+    s16 mA;              /* 0x14 */
+    u8 pad16[4];
+    s16 mB;              /* 0x1A */
+    u8 pad1C[0x28 - 0x1C];
+    s32 mC;              /* 0x28 */
+    Nd6PfxNode *mPfx;    /* 0x2C */
+} Nd6RtrEnt;
+typedef struct {
+    u8 pad0[2];
+    s16 mRtrCount;       /* 0x02 */
+    s16 mPfxMax;         /* 0x04 */
+    u8 pad6[0x1C - 6];
+    Nd6RtrEnt *mRtrs;    /* 0x1C */
+} Nd6RtrGlob;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A22F8, s16 *, 2))) {
+s32 fn_8008D508(idx, cur, len, arg3)
+    s16 idx;
+    BufCursor *cur;
+    s16 len;
+    s32 arg3;
+{
+    Nd6RtrGlob *g;
+    u8 *addr;
+    s16 i;
+    s32 count;
+    Nd6RtrEnt *ent;
+    Nd6PfxNode *node;
+    Nd6Rec rec;
+    BufCursor bc;
+
+    g = (Nd6RtrGlob *)lbl_804A22F8;
+    if (idx < 0 || idx >= g->mRtrCount) {
         return -0x10A;
     }
-    temp_r27 = (u8 *) (FIELD(lbl_804A22F8, u8 **, 0x1C) + (arg0 * 0x30));
-    if ((s16) FIELD(temp_r27, s16 *, 0) != 1) {
+    ent = &g->mRtrs[idx];
+    if (ent->mState != 1) {
         return -2;
     }
-    if ((u32) arg2 < 0x1CU) {
+    if ((u32)len < 0x1C) {
         return -2;
     }
-    sp20 = 6;
-    fn_80074960(&sp24, temp_r27 + 4, 0x10);
-    sp34 = FIELD(temp_r27, s16 *, 0x14);
-    sp36 = FIELD(temp_r27, s16 *, 0x1A);
-    sp38 = FIELD(temp_r27, s32 *, 0x28);
-    fn_800818FC(&sp18, &sp20);
-    fn_8008190C((BufCursor*)(arg1), (BufCursor*)((u8*)&sp18), (u32)(0x1C));
-    fn_800817EC((BufCursor*)(arg1), (u32)(0x1C));
-    var_r26 = FIELD(temp_r27, u8 **, 0x2C);
-    var_r28 = 1;
-    var_r29 = 0;
-    var_r24 = arg2 - 0x1C;
-loop_9:
-    if (((u32) var_r24 >= 0x1CU) && (var_r26 != NULL) && (var_r29 < (s16) FIELD(lbl_804A22F8, s16 *, 4))) {
-        sp20 = 6;
-        fn_80074960(&sp24, var_r26 + 2, 0x10);
-        sp34 = FIELD(var_r26, s16 *, 0x12);
-        temp_r5 = FIELD(var_r26, s16 *, 0x18);
-        sp36 = temp_r5;
-        sp38 = 0;
-        fn_800818FC(&sp18, &sp20, temp_r5);
-        fn_8008190C((BufCursor*)(arg1), (BufCursor*)((u8*)&sp18), (u32)(0x1C));
-        fn_800817EC((BufCursor*)(arg1), (u32)(0x1C));
-        var_r26 = FIELD(var_r26, u8 **, 0x28);
-        var_r28 += 1;
-        var_r29 += 1;
-        var_r24 -= 0x1C;
-        goto loop_9;
+    addr = rec.mAddr;
+    rec.mType = 6;
+    fn_80074960(addr, ent->mAddr, 0x10);
+    rec.mA = ent->mA;
+    rec.mB = ent->mB;
+    rec.mC = ent->mC;
+    fn_800818FC(&bc, &rec);
+    fn_8008190C(cur, &bc, 0x1C);
+    fn_800817EC(cur, 0x1C);
+    node = ent->mPfx;
+    count = 1;
+    i = 0;
+    for (len -= 0x1C; (u32)len >= 0x1C && node != NULL && i < g->mPfxMax; len -= 0x1C) {
+        rec.mType = 6;
+        fn_80074960(addr, node->mAddr, 0x10);
+        rec.mA = node->mA;
+        rec.mB = node->mB;
+        rec.mC = 0;
+        fn_800818FC(&bc, &rec);
+        fn_8008190C(cur, &bc, 0x1C);
+        fn_800817EC(cur, 0x1C);
+        node = node->mNext;
+        count++;
+        i++;
     }
-    if (fn_80084E84(arg0, FIELD(temp_r27, s16 *, 2)) <= 6) {
-        fn_80084E00(arg0, FIELD(temp_r27, s16 *, 2), arg3);
+    if (fn_80084E84(idx, ent->mIf) <= 6) {
+        fn_80084E00(idx, ent->mIf, arg3);
     }
-    return var_r28;
+    return count;
 }
 
 /* An IPv6 interface address (0x2C bytes): in use, its prefix and a link. */
@@ -2297,95 +2333,105 @@ s32 fn_8008E6E0(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-u8 *fn_8008E714(u8 *arg0, s32 arg1) {
-    s16 temp_r0;
-    s16 var_r0;
-    s16 var_r0_2;
-    s16 var_r30;
-    u8 temp_r3;
-    u8 *var_r26;
-    u8 *var_r27;
-    u8 *var_r28;
-    u8 *var_r29;
+/* The IPv6 route table (0x2A-byte entries at lbl_804A22F8 + 0x18). */
+typedef struct {
+    s16 mUsed;      /* 0x00 */
+    s16 mType;      /* 0x02: 1 on-link, 2 router, 3 host */
+    u8 pad4[2];
+    s16 mIf;        /* 0x06 */
+    u8 mAddr[0x20]; /* 0x08 */
+    s16 mPrefix;    /* 0x28 */
+} Rt6Ent;
+typedef struct {
+    s16 mCount;     /* 0x00 */
+    u8 pad2[0x18 - 2];
+    Rt6Ent *mRoutes; /* 0x18 */
+} Rt6Glob;
 
-    var_r28 = NULL;
-    var_r27 = NULL;
-    var_r26 = NULL;
-    var_r30 = 0;
-    var_r29 = FIELD(lbl_804A22F8, u8 **, 0x18);
-loop_38:
-    if (var_r30 >= (s16) FIELD(lbl_804A22F8, s16 *, 0)) {
-        if (var_r28 != NULL) {
-            return var_r28;
-        }
-        if (var_r27 != NULL) {
-            return var_r27;
-        }
-        if (var_r26 != NULL) {
-            return var_r26;
-        }
-        return NULL;
-    }
-    if ((s16) FIELD(var_r29, s16 *, 0) == 1) {
-        temp_r0 = FIELD(var_r29, s16 *, 2);
-        switch (temp_r0) {                          /* irregular */
-        case 3:
-            if (fn_800903A8(var_r29 + 8, arg0, FIELD(var_r29, s16 *, 0x28)) == 0) {
-                return var_r29;
-            }
-            goto block_37;
-        case 1:
-            if ((u8) FIELD(arg0, u8 *, 0) == 0xFF) {
-                var_r0 = 1;
-            } else {
-                var_r0 = 0;
-            }
-            if (var_r0 != 0) {
-                if (fn_8008ECAC(arg1, FIELD(var_r29, s16 *, 6)) != 0) {
-                    var_r28 = var_r29;
-                }
-            } else if (fn_800903A8(var_r29 + 8, arg0, FIELD(var_r29, s16 *, 0x28)) == 0) {
-                if ((u8) FIELD(arg0, u8 *, 0) != 0xFE) {
-                    var_r0_2 = 0;
-                } else {
-                    temp_r3 = FIELD(arg0, u8 *, 1);
-                    if (!(temp_r3 & 0x80) || (temp_r3 & 0x40)) {
-                        var_r0_2 = 0;
-                    } else {
-                        var_r0_2 = 1;
-                    }
-                }
-                if (var_r0_2 != 0) {
-                    if (fn_8008ECAC(arg1, FIELD(var_r29, s16 *, 6)) != 0) {
-                        var_r28 = var_r29;
-                    }
-                } else if (var_r28 == NULL) {
-                    var_r28 = var_r29;
-                } else if ((s16) FIELD(var_r29, s16 *, 0x28) > (s16) FIELD(var_r28, s16 *, 0x28)) {
-                    var_r28 = var_r29;
-                }
-            }
-            goto block_37;
-        case 2:
-            if (fn_8008FEBC(var_r29 + 8) != 0) {
-                if (var_r26 == NULL) {
-                    var_r26 = var_r29;
-                }
-            } else if (fn_800903A8(var_r29 + 8, arg0, FIELD(var_r29, s16 *, 0x28)) == 0) {
-                if (var_r27 == NULL) {
-                    var_r27 = var_r29;
-                } else if ((s16) FIELD(var_r29, s16 *, 0x28) > (s16) FIELD(var_r27, s16 *, 0x28)) {
-                    var_r27 = var_r29;
-                }
-            }
-            goto block_37;
-        }
+static inline s16 Rt6IsLinkLocal(u8 *a) {
+    s16 r;
+    u8 b;
+    if (a[0] != 0xFE) {
+        r = 0;
     } else {
-block_37:
-        var_r30 += 1;
-        var_r29 += 0x2A;
-        goto loop_38;
+        b = a[1];
+        if (!(b & 0x80) || (b & 0x40)) {
+            r = 0;
+        } else {
+            r = 1;
+        }
     }
+    return r;
+}
+
+/* The route for dst: a host route at once, else the longest on-link
+ * prefix, the longest router prefix, then the default router. */
+u8 *fn_8008E714(u8 *dst, s32 ifp) {
+    Rt6Glob *g;
+    s16 i;
+    Rt6Ent *e;
+    Rt6Ent *link;
+    Rt6Ent *rtr;
+    Rt6Ent *def;
+    s32 fill; /* the original's frame has one more word */
+
+    g = (Rt6Glob *)lbl_804A22F8;
+    link = NULL;
+    rtr = NULL;
+    def = NULL;
+    i = 0;
+    for (e = g->mRoutes; i < g->mCount; i++, e++) {
+        if (e->mUsed != 1) {
+            continue;
+        }
+        switch (e->mType) {
+        case 3:
+            if (fn_800903A8(e->mAddr, dst, e->mPrefix) == 0) {
+                return (u8 *)e;
+            }
+            break;
+        case 1:
+            if (Ip6IsMcast(dst)) {
+                if (fn_8008ECAC(ifp, e->mIf) != 0) {
+                    link = e;
+                }
+            } else if (fn_800903A8(e->mAddr, dst, e->mPrefix) == 0) {
+                if (Rt6IsLinkLocal(dst)) {
+                    if (fn_8008ECAC(ifp, e->mIf) != 0) {
+                        link = e;
+                    }
+                } else if (link == NULL) {
+                    link = e;
+                } else if (e->mPrefix > link->mPrefix) {
+                    link = e;
+                }
+            }
+            break;
+        case 2:
+            if (fn_8008FEBC(e->mAddr) != 0) {
+                if (def == NULL) {
+                    def = e;
+                }
+            } else if (fn_800903A8(e->mAddr, dst, e->mPrefix) == 0) {
+                if (rtr == NULL) {
+                    rtr = e;
+                } else if (e->mPrefix > rtr->mPrefix) {
+                    rtr = e;
+                }
+            }
+            break;
+        }
+    }
+    if (link != NULL) {
+        return (u8 *)link;
+    }
+    if (rtr != NULL) {
+        return (u8 *)rtr;
+    }
+    if (def != NULL) {
+        return (u8 *)def;
+    }
+    return NULL;
 }
 
 s16 fn_8008E92C(s32 arg0, s16 arg1, u8 *arg2, s16 arg3, s16 arg4, s16 arg5) {

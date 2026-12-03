@@ -495,69 +495,91 @@ void fn_8007FC5C(u8 *arg0) {
     }
 }
 
+/* A TCP header as read off the wire, and the parsed segment fn_8007FCEC
+ * fills (flag bytes, MSS option, the options themselves). */
+typedef struct {
+    u16 mSport, mDport;
+    u32 mSeq, mAck;
+    u8 mOff, mFlags;
+    u16 mWin, mSum, mUrp;
+} TcpWireHdr;
+typedef struct {
+    u16 mSport, mDport; /* 0x00 */
+    u32 mSeq, mAck;     /* 0x04 */
+    u16 mWin, mSum;     /* 0x0C */
+    u16 mUrp;           /* 0x10 */
+    s16 mMss;           /* 0x12 */
+    u8 pad14;
+    u8 mUrg, mAckf, mPsh, mRst, mSyn, mFin; /* 0x15 */
+    u8 mOptLen;         /* 0x1B */
+    u8 mOpts[40];       /* 0x1C */
+} TcpSegIn;
+
 u32 fn_8007FCEC(u8 *arg0, u8 *arg1) {
-    u8 sp14[0x14];
-    s32 temp_cr0_lt;
-    u32 temp_r31;
-    u8 temp_r0;
-    u8 temp_r3;
-    u8 var_r5;
-    u8 var_r6;
-    u8 *var_r4;
+    TcpWireHdr hdr;
+    u8 *p;
+    u16 len;
+    u16 read;
+    u8 flags;
+    u16 n;
+    u32 hlen;
+    TcpSegIn *seg = (TcpSegIn *)arg0;
+    u8 c;
 
-    temp_cr0_lt = fn_8007C680(arg1, sp14, 0x14) < 0x14U;
-    FIELD(arg0, u16 *, 0) = (*(u16 *)sp14);
-    FIELD(arg0, u16 *, 2) = (*(u16 *)(sp14 + 0x2));
-    FIELD(arg0, s32 *, 4) = (*(s32 *)(sp14 + 0x4));
-    FIELD(arg0, s32 *, 8) = (*(s32 *)(sp14 + 0x8));
-    FIELD(arg0, s8 *, 0x15) = (s8) ((*(u8 *)(sp14 + 0xD)) & 0x20);
-    temp_r31 = ((*(u16 *)(sp14 + 0xC)) >> 2U) & 0x3C;
-    FIELD(arg0, s8 *, 0x16) = (s8) ((*(u8 *)(sp14 + 0xD)) & 0x10);
-    FIELD(arg0, s8 *, 0x17) = (s8) ((*(u8 *)(sp14 + 0xD)) & 8);
-    FIELD(arg0, s8 *, 0x18) = (s8) ((*(u8 *)(sp14 + 0xD)) & 4);
-    FIELD(arg0, s8 *, 0x19) = (s8) ((*(u8 *)(sp14 + 0xD)) & 2);
-    FIELD(arg0, s8 *, 0x1A) = (s8) ((*(u8 *)(sp14 + 0xD)) & 1);
-    FIELD(arg0, u16 *, 0xC) = (*(u16 *)(sp14 + 0xE));
-    FIELD(arg0, u16 *, 0xE) = (*(u16 *)(sp14 + 0x10));
-    FIELD(arg0, u16 *, 0x10) = (*(u16 *)(sp14 + 0x12));
-    FIELD(arg0, s16 *, 0x12) = 0;
-    FIELD(arg0, u8 *, 0x1B) = (u8) (temp_r31 - 0x14);
-    if ((temp_cr0_lt != 0) || (temp_r31 < 0x14U)) {
-        return 0U;
+    read = fn_8007C680(arg1, &hdr, 0x14);
+    seg->mSport = hdr.mSport;
+    seg->mDport = hdr.mDport;
+    seg->mSeq = hdr.mSeq;
+    seg->mAck = hdr.mAck;
+    flags = hdr.mFlags;
+    hlen = (hdr.mOff >> 2) & 0x3C;
+    seg->mUrg = flags & 0x20;
+    seg->mAckf = flags & 0x10;
+    seg->mPsh = flags & 8;
+    seg->mRst = flags & 4;
+    seg->mSyn = flags & 2;
+    seg->mFin = flags & 1;
+    seg->mWin = hdr.mWin;
+    seg->mSum = hdr.mSum;
+    seg->mUrp = hdr.mUrp;
+    seg->mMss = 0;
+    seg->mOptLen = hlen - 0x14;
+    if (read < 0x14 || hlen < 0x14) {
+        return 0;
     }
-    if ((u8) FIELD(arg0, u8 *, 0x1B) == 0) {
-        return temp_r31;
+    if (seg->mOptLen == 0) {
+        return hlen;
     }
-    if ((s32) FIELD(arg0, u8 *, 0x1B) > (s32) fn_8007C794(*arg1)) {
-        return 0U;
+    if (seg->mOptLen > fn_8007C794(*(u32 *)arg1)) {
+        return 0;
     }
-    fn_8007C680(arg1, arg0 + 0x1C);
-    var_r6 = FIELD(arg0, u8 *, 0x1B);
-    var_r4 = arg0 + 0x1C;
-loop_17:
-    if ((u16) var_r6 != 0) {
-        temp_r0 = FIELD(var_r4, u8 *, 0);
-        if (temp_r0 != 0) {
-            if (temp_r0 == 1) {
-                var_r5 = 1;
-                goto block_12;
-            }
-            temp_r3 = FIELD(var_r4, u8 *, 1);
-            var_r5 = temp_r3;
-            if (temp_r3 != 0) {
-block_12:
-                if ((s32) temp_r0 != 2) {
-
-                } else if ((u16) var_r5 == 4) {
-                    FIELD(arg0, s16 *, 0x12) = (s16) ((FIELD(var_r4, u8 *, 3) & ~0xFF00) | ((FIELD(var_r4, u8 *, 2) << 8) & 0xFF00));
-                }
-                var_r6 -= var_r5;
-                var_r4 += (u16) var_r5;
-                goto loop_17;
+    fn_8007C680(arg1, seg->mOpts, seg->mOptLen);
+    n = seg->mOptLen;
+    p = seg->mOpts;
+    while (n != 0) {
+        c = p[0];
+        if (c == 0) {
+            break;
+        }
+        if (c == 1) {
+            len = 1;
+        } else {
+            len = p[1];
+            if (len == 0) {
+                break;
             }
         }
+        switch (c) {
+        case 2:
+            if (len == 4) {
+                seg->mMss = (p[2] << 8) | p[3];
+            }
+            break;
+        }
+        n -= len;
+        p += len;
     }
-    return temp_r31;
+    return hlen;
 }
 
 u16 **fn_8007FE90(u8 *arg0, s32 arg1, u8 *arg2) {
