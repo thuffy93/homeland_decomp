@@ -20,7 +20,7 @@
 #endif
 
 extern const u8 sBoxTable[]; // the box/monster table (0x4A bytes each)
-extern "C" u8 fn_4_16E90(SAbioBox* box, SCreature* by, int item); // gives an item (SAbioBox.cpp)
+extern "C" bool fn_4_16E90(SAbioBox* box, SCreature* by, int item); // gives an item (SAbioBox.cpp)
 u8 WorldStateQuery13C(void* obj, void* by, int kind, u16 a, s16 b);
 extern "C" s16 fn_8001A888(Random* r, s16 lo, s16 hi); // lo..hi (main.dol)
 

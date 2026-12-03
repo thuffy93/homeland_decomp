@@ -1682,7 +1682,7 @@ public:
     /* 0x4DE */ u8 unk4DE[2];
     /* 0x4E0 */ int m4E0; // the weapon charge (GetCharge)
     /* 0x4E4 */ s8 mHandsReady; // set by a hands request (placeholder)
-    /* 0x4E5 */ u8 mWaitingTurn;
+    /* 0x4E5 */ s8 mWaitingTurn;
     /* 0x4E6 */ u8 unk4E6[2];
     /* 0x4E8 */ int mPlayerIndex; // its slot in the zone (monsters' marks; placeholder)
     /* 0x4EC */ void* m4EC; // placeholder (SItem::FinishSpecial needs it set)

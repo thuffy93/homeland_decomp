@@ -262,7 +262,7 @@ u8 SAbioBox::HasOpened(SCreature* asker) {
 // The script's answer to an opening (kinds 0-11).
 u8 WorldStateQuery13C(void* obj, void* by, int kind, u16 a, s16 b);
 extern "C" {
-u8 fn_4_16E90(SAbioBox* box, SCreature* by, int item);
+bool fn_4_16E90(SAbioBox* box, SCreature* by, int item);
 u8 fn_4_1702C(SAbioBox* box, SCreature* by);
 void fn_4_17124(SAbioBox* box, SAccountPlayer* by, u16 score);
 u8 fn_4_17214(SAbioBox* box, SCreature* by, s16 amount);
@@ -282,7 +282,7 @@ u8 WorldStateQuery13C(void* obj, void* by, int kind, u16 a, s16 b) {
     }
     switch (kind) {
     case 0:
-        return fn_4_16E90(box, c, a);
+        return ((u8 (*)(SAbioBox*, SCreature*, int))fn_4_16E90)(box, c, a); // (read as a u8 here)
     case 2:
         return fn_4_1702C(box, c);
     case 1:
@@ -302,7 +302,7 @@ u8 WorldStateQuery13C(void* obj, void* by, int kind, u16 a, s16 b) {
 #pragma pop
 
 // Gives the opener an item: 0 given, 1 bag full, 2 not allowed, 4 none (0x272).
-extern "C" u8 fn_4_16E90(SAbioBox* box, SCreature* by, int item) {
+extern "C" bool fn_4_16E90(SAbioBox* box, SCreature* by, int item) {
     int result = 4;
     if (item == 0) {
         result = 0;

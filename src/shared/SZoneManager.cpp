@@ -222,9 +222,12 @@ void DeleteZones() {
 void RequestZone(int map) {
     SZone* zone = ZoneById(map);
     if (zone == NULL) {
-        int max = sZones.mCount;
-        if ((u32)sZones.CountUsed() == (u32)max && !FreeZone()) {
-            HANG();
+        u32 max = sZones.mCount;
+        u32 used = sZones.CountUsed();
+        if (used == max) {
+            if (!FreeZone()) {
+                HANG();
+            }
         }
         zone = new SZone(map);
     }

@@ -91,6 +91,8 @@ public:
     void SetPlayer(SAccountPlayer* player);
     void Start(ScriptObj* obj, int text, int arg);
     u8 GiveGift(SCreature* receiver);
+
+    u8 mBody[0x60 - sizeof(ActionStateSCreature)]; // (0x60 bytes in all)
 };
 
 StateSCreatureEvent* CreatureEvent(SCreature* creature); // the current event state (alone 0xB1D30)
