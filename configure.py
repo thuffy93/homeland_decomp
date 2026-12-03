@@ -2761,7 +2761,7 @@ config.libs += [
             Object(NonMatching, "server/mpsListenModule.cpp", source="shared/mpsListenModule.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(NonMatching, "server/mpsMessage.cpp", source="shared/mpsMessage.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(NonMatching, "server/mpsCipherManager.cpp", source="shared/mpsCipherManager.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
-            Object(NonMatching, "server/mpsMultiCipherManager.cpp", source="shared/mpsMultiCipherManager.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
+            Object(Matching, "server/mpsMultiCipherManager.cpp", source="shared/mpsMultiCipherManager.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(NonMatching, "server/mtBlowfishCipherModule.cpp", source="shared/mtBlowfishCipherModule.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "server/mtCipherModule.cpp", source="shared/mtCipherModule.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(NonMatching, "server/mpsAuth.cpp", source="shared/mpsAuth.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_MW_VERSION),
