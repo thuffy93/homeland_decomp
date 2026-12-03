@@ -89,7 +89,7 @@ void DrawGodPoints() {
         int x = sDigits.x + (3 - n + i) * 0xE;
         fn_8002FC3C(&lbl_800F4848[digits[i]], x, sDigits.y, x + 0xF, sDigits.y + 0x17, 0);
     }
-    fn_8002FC3C(&lbl_800F49A8, sBar.x + 6, sBar.y, sBar.x + length + 7, sBar.y + 0x17, 0);
+    fn_8002FC3C(&lbl_800F49A8, sBar.x + 6, sBar.y, sBar.x + 7 + length, sBar.y + 0x17, 0);
     fn_8002FC38();
 }
 
