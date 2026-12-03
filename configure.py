@@ -2637,7 +2637,7 @@ config.libs += [
             Object(Matching, "server/GodPanel.cpp"),
             Object(NonMatching, "server/GodCreature.cpp"),
             Object(NonMatching, "server/GodAreaTile.cpp"),
-            Object(NonMatching, "server/unk_097D98.cpp"),
+            Object(Matching, "server/unk_097D98.cpp"),
             Object(Matching, "server/unk_09863C.cpp"),
             Object(Matching, "server/CellArray_2.cpp"),
             Object(Matching, "server/unk_098BB0.cpp"),

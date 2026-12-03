@@ -3,7 +3,6 @@
 // creature's panel (to the front), finding them, hit testing, and updating
 // and drawing them all; also the lines between the area tiles. Names are
 // placeholders.
-// NONMATCHING: ShowPanel/HidePanel (99%): register allocation.
 #include "types.h"
 #include "game/common.h"
 #include "game/SCreature.h"
@@ -162,7 +161,7 @@ void RemoveLines(GodAreaTile* to) {
 }
 
 void ShowPanel(GodPanel* p) {
-    if (gGodDrawList[0] == p) {
+    if (p == gGodDrawList[0]) {
         return;
     }
     HidePanel(p);
@@ -183,7 +182,7 @@ void ShowPanel(GodPanel* p) {
 
 void HidePanel(GodPanel* p) {
     for (int i = 0; i < 0x4C; i++) {
-        if (gGodDrawList[i] == p) {
+        if (p == gGodDrawList[i]) {
             gGodDrawList[i] = 0;
             return;
         }
