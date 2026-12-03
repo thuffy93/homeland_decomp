@@ -1,5 +1,5 @@
-// NONMATCHING: Add/AddFor/IsTurn/Remove 86-93% (register choice and where
-// the pair's halves are loaded); the rest exact.
+// NONMATCHING: Add/AddFor/IsTurn/Remove 88-98% (scheduling of the node
+// stores and the pair's loads); the rest exact.
 // The zone's turn queue of actions (SZone::mActions; alone unk_0CA068,
 // server unk_03B364): a pool list (game/main/PoolList.inc) of who acts on
 // whom, and the queries the action states make of it. Placeholder names.
@@ -106,8 +106,11 @@ public:
                 if (!node) {
                     return Iterator();
                 }
+                T v;
+                v.a = value.a;
+                v.b = value.b;
                 node->mUsed = 1;
-                node->mValue = value;
+                node->mValue = v;
                 node->mNext = *p;
                 *p = node;
                 return Iterator(this, node);
@@ -126,8 +129,11 @@ public:
     }
 
     Iterator Find(const T& value) {
+        T v;
+        v.a = value.a;
+        v.b = value.b;
         for (Iterator it = Begin(); !it.IsEnd(); ++it) {
-            if (*it == value) {
+            if (*it == v) {
                 return it;
             }
         }
@@ -222,17 +228,20 @@ void SActionQueue::AddFor(ActionKey* key, IdPair* pair) {
 // Whether the key's actor may act now: nothing queued before its pair
 // involves it (or, with a target, the target).
 u8 SActionQueue::IsTurn(ActionKey* key) {
+    ActionPool::Iterator begin = Pool(this)->Begin();
     ActionPool::Iterator self = Pool(this)->Find(PairOf(key));
     *self;
     if (key->mTargetId == 0xFFFF) {
-        for (ActionPool::Iterator it = Pool(this)->Begin(); !Same(it, self); ++it) {
-            if ((*it).b == key->mActorId) {
+        u16 actor = key->mActorId;
+        for (ActionPool::Iterator it = begin; !Same(it, self); ++it) {
+            if ((*it).b == actor) {
                 return 0;
             }
         }
     } else {
-        for (ActionPool::Iterator it = Pool(this)->Begin(); !Same(it, self); ++it) {
-            if ((*it).b == key->mActorId || (*it).a == key->mTargetId || (*it).b == key->mTargetId) {
+        u16 actor = key->mActorId;
+        for (ActionPool::Iterator it = begin; !Same(it, self); ++it) {
+            if ((*it).b == actor || (*it).a == key->mTargetId || (*it).b == key->mTargetId) {
                 return 0;
             }
         }

@@ -1,4 +1,4 @@
-// NONMATCHING: fn_2_22884 99% (the count's register), server fn_4_E7648 96%.
+// NONMATCHING: fn_2_22884 99% (the count's register).
 // A player's technique list on the host (alone unk_0223B8, server
 // unk_0E7110; SPlayer+0x490): client unk_08BDC4's TechniqueArray with the
 // host's additions, which tell the clients what was learnt or forgotten
@@ -203,7 +203,7 @@ void fn_4_E7648(TechniqueArray* a, SPlayer* owner) {
     int n = 0;
     for (u32 i = 0; i < (u32)a->mCount; i++) {
         u8 id = TechniqueAt(a, i);
-        if (id != 4 && (s8)id != 3) {
+        if (id != 4 && (u8)(s8)id != 3) {
             ids[n++] = id;
         }
     }
