@@ -58,7 +58,7 @@ public:
     void StartShutdown();
     void CancelShutdown();
     void ResetShutdown();
-    u8 AnyEventZone();
+    s8 AnyEventZone();
     void StartRestart();
     void ClearAutoSave();
     void AutoSave();

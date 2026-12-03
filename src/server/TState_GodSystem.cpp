@@ -52,8 +52,8 @@ void fn_4_139B0(const char* text, int a, int b, int c);
 void fn_4_EB2E8(void* clients);
 u8 fn_4_132E8(void);
 void fn_80029D50(int screen);
-u8 fn_4_14688(void);
-void fn_4_6564C(int a, int b);
+int fn_4_14688(void);
+void fn_4_6564C(void); // SSocketMS.cpp
 void fn_8001878C(mpsStream* s, void* data, u32 size);
 void* fn_8001983C(void* objects, u16 id);
 void fn_8000586C(int a, int b);
@@ -82,11 +82,12 @@ extern void* lbl_804D6FB8;
 extern int lbl_804D7984;
 extern GodAnnouncer* lbl_4_bss_55854;
 extern const char lbl_8017CCB0[];
-extern u8 gClientsActive[];
+class mpsPlayerServerSystem;
+extern mpsPlayerServerSystem* gClientsActive; // SNetStartupTask.cpp
 extern const char* lbl_804D96A8;
 extern u8 gNetObjects[];
 extern const int lbl_4_rodata_266A0[]; // each map's world (0x4D: none)
-extern const char lbl_4_rodata_2632C[];
+extern const char* const lbl_4_rodata_2632C[];
 extern const char* const lbl_4_rodata_2636C; // (unk_094DC4's texts)
 extern const char* const lbl_4_rodata_26370;
 extern CellArray sZones;
@@ -146,7 +147,10 @@ static void OnShutdownFaded(int a, int b, void* data);
 
 // The shutdown countdown (true: the screens stop).
 u8 GodStateHandler::TickShutdown() {
-    switch (mPhase) {
+    int phase;
+    do {
+    phase = mPhase;
+    switch (phase) {
     case 1: {
         if (AnyEventZone()) {
             CancelShutdown();
@@ -167,7 +171,7 @@ u8 GodStateHandler::TickShutdown() {
                 fn_4_6D424();
             }
             char num[0x64];
-            char text[0x64];
+            char text[0xC8];
             fn_8001B56C(seconds, num);
             sprintf(text, "\x82\xa0\x82\xc6 %s\x82\xd1\x82\xe5\x82\xa4\x82\xc5 \x82\xbf\x82\xe3\x82\xa4\x82\xbe\x82\xf1\x82\xb5\x82\xdc\x82\xb7\x81\x42", num, lbl_8017CCB0);
             fn_4_139B0(text, 0, 0, 1);
@@ -210,6 +214,7 @@ u8 GodStateHandler::TickShutdown() {
     case 8:
         return 0;
     }
+    } while (mPhase != phase);
     return 0;
 }
 
@@ -222,11 +227,17 @@ void GodStateHandler::Draw() {
 // A zone of the server starts: the god learns of its world (a message the
 // first time), and the screen hears of it; the event zones open the detail
 // screen.
-static inline bool GodFlagOn(GodStateHandler* h, u32 i) {
+static inline bool GodFlagGet(GodStateHandler* h, u32 i) {
     if (i >= 0x4C) {
         HANG();
     }
     return ((1 << (i & 7)) & (s8)h->mGodFlags[i >> 3]) != 0;
+}
+static inline bool GodFlagOn(GodStateHandler* h, u32 i) {
+    if (i >= 0x4C) {
+        HANG();
+    }
+    return GodFlagGet(h, i);
 }
 static inline void GodFlagSet(GodStateHandler* h, u32 i) {
     if (i >= 0x4C) {
@@ -239,12 +250,13 @@ void GodStateHandler::AddZone(SZone* zone) {
     int map = z->mMap;
     int world = lbl_4_rodata_266A0[map];
     if (world != 0x4D) {
-        if (!GodFlagOn(this, world)) {
+        bool on = GodFlagOn(this, world);
+        if (!on) {
             const GodAreaInfo* info = GodMapArea(map);
             int m = z->mMap;
             if (m != 0x13 && m != 0xBF && info->mName[0] != 0) {
                 char text[0x64];
-                sprintf(text, lbl_4_rodata_2632C, info->mName);
+                sprintf(text, lbl_4_rodata_2632C[0], info->mName);
                 fn_4_139B0(text, 0, 0, 1);
             }
         }
@@ -256,7 +268,8 @@ void GodStateHandler::AddZone(SZone* zone) {
         if (m == 0x104 || m == 0x105) {
             GodStateDetailView* s = new (&gActingList) GodStateDetailView;
             if (s != 0 && s->SetZone(z->mMap)) {
-                gActingList.Change(s);
+                GodStateHandler* h = &gActingList;
+                h->Change(s);
             }
         }
     }
@@ -374,7 +387,8 @@ void GodStateHandler::StartShutdown() {
     }
     mAutoSave = -1;
     if (((GodState*)gActingList.mState)->GetId() != 1) {
-        gActingList.Change(new (&gActingList) GodStateWorldView);
+        GodStateHandler* h = &gActingList;
+        h->Change(new (h) GodStateWorldView);
     }
 }
 
@@ -396,7 +410,7 @@ void GodStateHandler::ResetShutdown() {
 }
 
 // Whether a zone has an event going on.
-u8 GodStateHandler::AnyEventZone() {
+s8 GodStateHandler::AnyEventZone() {
     for (CellArrayIterator3 it = CellArrayIterator3(&sZones); !it.IsEnd(); it.Next()) {
         if (((GodZone*)it.Get())->m524 != 0) {
             return 1;
@@ -411,9 +425,10 @@ void GodStateHandler::StartRestart() {
     mSaveAtEnd = 0;
     mCountdown = 0x96;
     mAutoSave = -1;
-    fn_4_6564C(0x96, 0);
+    fn_4_6564C();
     if (((GodState*)gActingList.mState)->GetId() != 1) {
-        gActingList.Change(new (&gActingList) GodStateWorldView);
+        GodStateHandler* h = &gActingList;
+        h->Change(new (h) GodStateWorldView);
     }
 }
 
