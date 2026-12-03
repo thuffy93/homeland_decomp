@@ -279,7 +279,7 @@ void CModeGame::Enter() {
     fn_3_74820(this, fn_3_5EAFC);
 #endif
     *(int*)((u8*)s + 0x128) = 0;
-    fn_3_9CF10("CMG::enter aft setup net");
+    fn_3_9CF10("CMG::enter aft setup network");
     int state = lbl_804605AC;
     if (state == 4) {
         fn_80030964(0);
