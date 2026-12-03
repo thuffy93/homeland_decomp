@@ -128,6 +128,12 @@ parser.add_argument(
     help="builds equivalent (but non-matching) or modded objects",
 )
 parser.add_argument(
+    "--link-all",
+    dest="link_all",
+    action="store_true",
+    help="also link NonMatching objects (a full-source build: won't match, used to test that our code links and runs)",
+)
+parser.add_argument(
     "--warn",
     dest="warn",
     type=str,
@@ -368,7 +374,7 @@ def Rel(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 
 
 Matching = True                   # Object matches and should be linked
-NonMatching = False               # Object does not match and should not be linked
+NonMatching = bool(args.link_all)  # Object does not match; linked only with --link-all
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
 

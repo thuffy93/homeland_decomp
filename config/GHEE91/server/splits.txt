@@ -2554,7 +2554,7 @@ server/unk_0A4860.cpp:
 	.ctors      start:0x000005D4 end:0x000005D8
 	.rodata     start:0x0002A950 end:0x0002BE50
 	.data       start:0x00012530 end:0x00012550
-	.bss        start:0x00069528 end:0x00069588
+	.bss        start:0x00069528 end:0x000695A8
 
 server/unk_0A6020.cpp:
 	.text       start:0x000A6020 end:0x000A9C5C
