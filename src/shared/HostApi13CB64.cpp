@@ -1523,6 +1523,9 @@ void Host13F0C0(int p0, int p1, f32 fp0, f32 fp1, f32 fp2) {
 #pragma push
 #pragma optimization_level 1
 void Host13F1B0(int point, u32 a, u32 b, f32 angle) {
+    f32 x;
+    f32 z;
+    u16 id;
     Camera* zone;
     SAccountPlayer* me = Acc();
     zone = *(Camera**)((u8*)me + 0x110);
@@ -1533,17 +1536,17 @@ void Host13F1B0(int point, u32 a, u32 b, f32 angle) {
         ok = RouteSpot(zone->GetField(), point, (Vec2*)pos, &dir);
     }
     if (!ok) HANG();
-    f32 z = pos[1];
-    f32 x = pos[0];
+    z = pos[1];
+    x = pos[0];
     SBC_A31D0((int)me);
-    u16 id = me->mId;
+    id = me->mId;
     if (SBC_A35EC(0x24C)) {
         SEND_U16(id);
         SEND_F32(x);
         SEND_F32(angle);
         SEND_F32(z);
-        SEND_U32(a);
-        SEND_U32(b);
+        SEND_SIZE(a);
+        SEND_SIZE(b);
         SBC_A3668();
     }
 }
