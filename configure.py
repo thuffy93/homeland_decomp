@@ -2739,7 +2739,7 @@ config.libs += [
             Object(NonMatching, "server/Creature.cpp"),
             Object(NonMatching, "server/unk_0E6B44.cpp"),
             Object(Matching, "server/unk_0E6C28.cpp"),
-            Object(NonMatching, "server/unk_0E6DEC.cpp"),
+            Object(Matching, "server/unk_0E6DEC.cpp"),
             Object(Matching, "server/unk_0E6F7C.cpp"),
             Object(NonMatching, "server/unk_0E7110.cpp"),
             Object(NonMatching, "server/MenuGodTechChaseStrategy.cpp", source="shared/MenuGodTechChaseStrategy.cpp"),
