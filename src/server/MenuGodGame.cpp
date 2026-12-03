@@ -40,6 +40,7 @@ MIRingGameConfig gGameConfig;
 MIRingGameComment gGameComment;
 MenuGodGame* gGodGameMenu;
 static char sKickQuestion[0x100];
+char gGodComment[0x104]; // the comment being typed (MIRingGameComment)
 
 MenuGodGame* OpenGodGameMenu(int mode) {
     if (gGodGameMenu != 0) {

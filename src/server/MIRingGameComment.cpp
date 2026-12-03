@@ -4,13 +4,14 @@
 // player, the log, and the yes/no questions for starting, ending and
 // saving the game. The ring itself is MenuGodGame.cpp. Names are
 // placeholders.
-// NONMATCHING: first pass (.text 86%). The original reaches MenuGodGame's
-// .bss (the comment being edited) and its own statics as offsets from a
-// section base, the way a unit addresses its own statics, as if the two
-// splits were one unit (yet each has its own __sinit); ours goes through
-// the symbols. .data: our item vtables come out in the reverse order.
+// NONMATCHING (.text 87%): the original reaches gGodCommentEdit as an
+// offset from MenuGodGame's .bss start, and its own sSettings from its own
+// .bss start (section-relative), where ours goes through the symbols; the
+// yes/no items' MenuRingYesNo arguments are scheduled differently. .data:
+// our item vtables come out in the reverse order. The comment buffer
+// (gGodComment) is MenuGodGame's: this unit's .bss starts with its own
+// common statics, then sSettings (initialized in __sinit).
 #include "types.h"
-static char sComment[0x104]; // the comment typed
 #include "game/common.h"
 #include "game/SCreature.h"
 #include "game/GodState.h"
@@ -43,6 +44,8 @@ extern s8 lbl_804D6DFC;
 extern s8 lbl_804D6DFD;
 extern s8 lbl_804D6DFF;
 }
+extern char gGodComment[]; // the comment typed (MenuGodGame)
+#define sComment gGodComment
 extern WorldComment lbl_8017C690;    // the world record
 // The master-server socket (SSocketMS.h, which pulls in RelFrame.h; only
 // these here).
@@ -286,6 +289,12 @@ int MIRingGameSave::Run(void* user, Menu* menu) {
 
 // The settings being edited.
 struct GameSettingsEdit {
+    GameSettingsEdit() {
+        Pt pos(0xB9, 0xAA);
+        Pt notice(0x140, 0xA0);
+        *(u32*)&mPos = *(u32*)&pos;
+        *(u32*)&mNoticePos = *(u32*)&notice;
+    }
     /* 0x00 */ MenuPoint mPos;
     /* 0x04 */ MenuPoint mNoticePos;
     /* 0x08 */ FrameAccountID* mAccount;
@@ -471,9 +480,4 @@ static void OnSettingsClosed(MenuSwitch* menu) {
 }
 #pragma pop
 
-static struct SettingsPlace {
-    SettingsPlace() {
-        sSettings.mPos = Pt(0xB9, 0xAA);
-        sSettings.mNoticePos = Pt(0x140, 0xA0);
-    }
-} sSettingsPlace;
+static u8 sSettingsPlace; // unused
