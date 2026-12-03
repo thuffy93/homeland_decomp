@@ -347,8 +347,8 @@ void World139C50() {
 
 void World139D80(int arg0) {
 #ifdef MODULE_SERVER
-    u16 temp_r30;
     u8 temp_r31;
+    u16 temp_r30;
     void* temp_r3;
 
     temp_r3 = ((void*)SBC_11AA24());
@@ -383,8 +383,8 @@ void World139D80(int arg0) {
 
 void World139E0C() {
 #ifdef MODULE_SERVER
-    u16 temp_r30;
     u8 temp_r31;
+    u16 temp_r30;
     void* temp_r3;
 
     temp_r3 = ((void*)SBC_11AA24());
@@ -739,7 +739,7 @@ loop_3:
     temp_r31_2 = M2C_FIELD(temp_r31, u16*, 0);
     if (((u8)SBC_A35EC((int)(0x1E2))) != 0) {
         ((M2CV_0_10_u16_int*)((*(void***)&SBD_4ACB8)))->f(temp_r31_2);
-        ((M2CV_0_C_u8_int*)((*(void***)&SBD_4ACB8)))->f(arg0);
+        ((M2CV_0_C_u8_int*)((*(void***)&SBD_4ACB8)))->f((u8)(s8)arg0);
         ((M2CV_0_24_s16_int*)((*(void***)&SBD_4ACB8)))->f(arg1);
         ((M2CV_0_24_s16_int*)((*(void***)&SBD_4ACB8)))->f(arg2);
         SBC_A3668();
@@ -771,6 +771,20 @@ loop_3:
 #endif
 }
 
+#ifdef MODULE_SERVER
+// The server's message stream (mpsStream's virtual writers).
+struct WStreamV {
+    virtual void d8();
+    virtual void U8(u8);
+    virtual void W16(u16);
+    virtual void W32(u32);
+    virtual void F32(f32);
+    virtual void d1C();
+    virtual void S8(s8);
+    virtual void S16(s16);
+};
+#endif
+
 void World139F34(int arg0, int arg1, u32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, int arg7, f32 farg0) {
     u16 temp_r26_2;
     void* temp_r26;
@@ -787,6 +801,19 @@ loop_3:
     SBC_A341C((int)(M2C_FIELD(temp_r26, void**, 0x110)));
     temp_r26_2 = M2C_FIELD(temp_r26, u16*, 0);
     if (((u8)SBC_A35EC((int)(0x1E7))) != 0) {
+#ifdef MODULE_SERVER
+        (*(WStreamV**)&SBD_4ACB8)->W16(temp_r26_2);
+        (*(WStreamV**)&SBD_4ACB8)->W32(arg2);
+        (*(WStreamV**)&SBD_4ACB8)->S16(arg0);
+        (*(WStreamV**)&SBD_4ACB8)->S16(arg1);
+        (*(WStreamV**)&SBD_4ACB8)->F32(farg0);
+        (*(WStreamV**)&SBD_4ACB8)->U8((u8)(s8)arg4);
+        (*(WStreamV**)&SBD_4ACB8)->U8((u8)(s8)arg5);
+        (*(WStreamV**)&SBD_4ACB8)->U8((u8)(s8)arg6);
+        (*(WStreamV**)&SBD_4ACB8)->U8((u8)(s8)arg3);
+        (*(WStreamV**)&SBD_4ACB8)->S8(arg7);
+        (*(WStreamV**)&SBD_4ACB8)->S8(0);
+#else
         SBC_80018A94((int)((*(void**)&SBD_4ACB8)), (s16)((s16) temp_r26_2));
         SBC_80018ACC((int)((*(void**)&SBD_4ACB8)), (int)(arg2));
         SBC_80018A94((int)((*(void**)&SBD_4ACB8)), (s16)(arg0));
@@ -798,6 +825,7 @@ loop_3:
         SBC_80018A7C((int)((*(void**)&SBD_4ACB8)), (u8)(arg3));
         SBC_80018A64((void*)((*(void**)&SBD_4ACB8)), (s8)(arg7));
         SBC_80018A64((void*)((*(void**)&SBD_4ACB8)), (s8)(0));
+#endif
         SBC_A3668();
     }
 }

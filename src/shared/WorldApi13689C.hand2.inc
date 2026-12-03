@@ -244,7 +244,7 @@ bool World137518() {
         return 0;
     }
     int reason = ((StateSCreatureCanNotAction*)c->mActionStates.Cur())->mReason;
-    return reason == 0x39 || reason == 0x3A || reason == 0x3B || reason == 0x3C;
+    return (reason == 0x39 || reason == 0x3A || reason == 0x3B || reason == 0x3C) ? true : false;
 }
 
 bool World137634(void* obj) {
@@ -815,7 +815,8 @@ bool World13AF98(void* obj) {
     SCreature* c = CurrentWorld13C();
     Vec2 mine;
     Vec2 theirs;
-    bool r = c->FindHandsPos(&mine, &theirs, WorldLookup(obj), 1) != 0; return r;
+    SCreature* t = WorldLookup(obj);
+    return c->FindHandsPos(&mine, &theirs, t, 1) ? true : false;
 }
 
 void World13B048() {
@@ -968,7 +969,7 @@ bool World13B98C(int id) {
     if (SBC_13B8C0(id) == 1 && World13B918(id) == 1) {
         ok = 1;
     }
-    bool r = ok != 0; return r;
+    return ok ? true : false;
 }
 
 void World13B9EC(int model) {

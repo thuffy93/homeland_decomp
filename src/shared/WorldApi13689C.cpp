@@ -6,6 +6,17 @@
 #include "types.h"
 #define SBD_DECLARE
 #include "game/ScriptBuiltinCallees.h"
+#ifdef MODULE_SERVER
+#define fn_800087E0 fn_800087E0_h
+#define gModelInfo gModelInfo_h
+#define gCitizenNames gCitizenNames_h
+#define fn_8001A938 fn_8001A938_h
+#include "game/GodState.h"
+#undef fn_800087E0
+#undef gModelInfo
+#undef gCitizenNames
+#undef fn_8001A938
+#endif
 
 struct VT54 {
     u8 unk0[0x54];
@@ -325,9 +336,16 @@ void World1386E0() {
     SBC_A341C(*(int*)((u8*)t0 + 0x110));
     u16 l0 = *(u16*)((u8*)t0 + 0x0);
     if ((u8)SBC_A35EC(430)) {
+#ifdef MODULE_SERVER
+        ((VT0*)SBD_4ACB8)->v10(l0);
+#else
         SBC_80018A94(SBD_4ACB8, (s16)l0);
+#endif
         SBC_A3668();
     }
+#ifdef MODULE_SERVER
+    gActingList.Remove(*(u16*)((u8*)t0 + 0x0));
+#endif
 }
 
 void World138740() {
@@ -335,9 +353,16 @@ void World138740() {
     SBC_A341C(*(int*)((u8*)t0 + 0x110));
     u16 l0 = *(u16*)((u8*)t0 + 0x0);
     if ((u8)SBC_A35EC(429)) {
+#ifdef MODULE_SERVER
+        ((VT0*)SBD_4ACB8)->v10(l0);
+#else
         SBC_80018A94(SBD_4ACB8, (s16)l0);
+#endif
         SBC_A3668();
     }
+#ifdef MODULE_SERVER
+    gActingList.CreatureCall9(*(u16*)((u8*)t0 + 0x0));
+#endif
 }
 
 int World1387A0(int p0, int p1) {
