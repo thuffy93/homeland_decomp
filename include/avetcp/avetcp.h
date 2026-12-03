@@ -147,7 +147,8 @@ typedef struct Tcb {
 typedef struct TcpState {
     /* 0x00 */ Tcb* mTable;
     /* 0x04 */ s16 mCount;
-    /* 0x06 */ u8 unk6[0xB0 - 0x6];
+    /* 0x06 */ s16 mNext;    /* where the next free-entry search starts */
+    /* 0x08 */ u8 unk8[0xB0 - 0x8];
 } TcpState;
 
 extern TcpState lbl_804A2480;

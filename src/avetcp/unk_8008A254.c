@@ -483,70 +483,58 @@ s32 fn_8008AC64(u32 arg0, u32 arg1) {
 }
 
 u8 *fn_8008AC98(u32 arg0, u32 arg1) {
-    s16 var_r9;
-    u16 temp_r8;
-    u32 temp_r0;
-    u32 temp_r6;
-    u8 *var_r10;
-    u8 *var_r11;
-    u8 *var_r12;
-    u8 *var_r31;
+    u16 flags;
+    s16 i;
+    In4Route* r;
+    In4Route* exact;
+    In4Route* net;
+    In4Route* def;
+    u32 masked;
 
-    var_r11 = NULL;
-    var_r10 = FIELD(lbl_804A22A0, u8 **, 8);
-    var_r12 = NULL;
-    var_r31 = NULL;
-    var_r9 = 0;
-loop_21:
-    if (var_r9 >= (s16) FIELD(lbl_804A22A0, s16 *, 0)) {
-        if (var_r11 != NULL) {
-            return var_r11;
+    exact = NULL;
+    r = ((In4State*)lbl_804A22A0)->mRoutes;
+    net = NULL;
+    def = NULL;
+    for (i = 0; i < ((In4State*)lbl_804A22A0)->mRouteCount; i++, r++) {
+        flags = r->mFlags;
+        masked = arg0 & r->mMask;
+        if (!(flags & 1)) {
+            continue;
         }
-        if (var_r12 != NULL) {
-            return var_r12;
+        if ((flags & 4) && r->mDst == arg0) {
+            return (u8*)r;
         }
-        if (var_r31 != NULL) {
-            return var_r31;
-        }
-        return NULL;
-    }
-    temp_r8 = FIELD(var_r10, u16 *, 0);
-    temp_r6 = arg0 & FIELD(var_r10, s32 *, 8);
-    if (temp_r8 & 1) {
-        if ((temp_r8 & 4) && ((u32) FIELD(var_r10, u32 *, 4) == arg0)) {
-            return var_r10;
-        }
-        if ((temp_r8 & 8) && ((s16) FIELD(var_r10, s16 *, 0x12) == 1)) {
-            if (((u32) (arg0) == 0xFFFFFFFF) || (arg0 == 0)) {
-                if ((u32) FIELD(var_r10, u32 *, 0xC) == arg1) {
-                    var_r11 = var_r10;
-                } else {
-                    goto block_13;
+        if ((flags & 8) && r->mFlags2 == 1) {
+            if (arg0 == 0xFFFFFFFF || arg0 == 0) {
+                if (r->mGate == arg1) {
+                    exact = r;
+                    continue;
                 }
-            } else if ((u32) FIELD(var_r10, u32 *, 4) == temp_r6) {
-                var_r11 = var_r10;
-            } else {
-                goto block_13;
-            }
-        } else {
-block_13:
-            if (temp_r8 & 2) {
-                temp_r0 = FIELD(var_r10, u32 *, 4);
-                if (temp_r0 == 0U) {
-                    if (var_r31 == NULL) {
-                        var_r31 = var_r10;
-                    }
-                } else if ((temp_r0 == temp_r6) && (var_r12 == NULL)) {
-                    var_r12 = var_r10;
-                }
+            } else if (r->mDst == masked) {
+                exact = r;
+                continue;
             }
         }
-        goto block_20;
+        if (flags & 2) {
+            if (r->mDst == 0) {
+                if (def == NULL) {
+                    def = r;
+                }
+            } else if (r->mDst == masked && net == NULL) {
+                net = r;
+            }
+        }
     }
-block_20:
-    var_r9 += 1;
-    var_r10 += 0x14;
-    goto loop_21;
+    if (exact != NULL) {
+        return (u8*)exact;
+    }
+    if (net != NULL) {
+        return (u8*)net;
+    }
+    if (def != NULL) {
+        return (u8*)def;
+    }
+    return NULL;
 }
 
 /* Applies an ICMP redirect: the routes through oldgw to dst (a host route

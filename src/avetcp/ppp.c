@@ -185,6 +185,31 @@ u32 fn_800795E8(u8 *arg0, u8 **arg1);
 u8 **fn_8007975C(u8 *arg0, s32 arg1, u16 arg2);
 s32 fn_800798D8(u8 *arg0);
 void fn_80079AAC(u8 *arg0);
+
+typedef struct PppOptTmpl {
+    u32 w[9];
+} PppOptTmpl;
+
+typedef struct PppOptSet {
+    s16 mCount;
+    PppOptTmpl mWant;
+    PppOptTmpl mAllow;
+} PppOptSet;
+
+// IPCP's FSM definition (lbl_804A0B10): name, protocol, timers, callbacks, option sets.
+typedef struct PppFsmDef {
+    void *mName;
+    s16 mProto;
+    s16 mMaxCode;
+    s8 m8;
+    s8 m9;
+    s8 mA;
+    s8 mB;
+    s32 mTimeout;
+    void *mFuncs[11];
+    PppOptSet mLocal;
+    PppOptSet mPeer;
+} PppFsmDef;
 s32 fn_80079C98(s16 arg0, u8 *arg1);
 s32 fn_80079D14(u8 *arg0, s32 arg1);
 s32 fn_80079D4C(u8 *arg0, s32 arg1);
@@ -823,48 +848,47 @@ loop_13:
 }
 
 void fn_80076D20(u8 *arg0) {
-    u8 temp_r5;
-    u8 *temp_r4;
-    u8 *temp_r6;
-    u8 *temp_r7;
+    u8 *g;
+    u8 *fsm;
+    u8 *timer;
 
-    temp_r4 = arg0 + 0xA0;
-    if ((u32) FIELD(arg0, u32 *, 0xD0) == 0U) {
-        FIELD(lbl_804A0968, void **, 0x114) = (void *)lbl_804D9F18;
-        FIELD(lbl_804A0968, s16 *, 0x118) = 0xC223;
-        FIELD(lbl_804A0968, s16 *, 0x11A) = 0x70;
-        FIELD(lbl_804A0968, s8 *, 0x11C) = 3;
-        FIELD(lbl_804A0968, s8 *, 0x11F) = 0;
-        FIELD(lbl_804A0968, u8 *, 0x11D) = (u8) FIELD(lbl_804A0968, u8 *, 0x18C);
-        temp_r7 = lbl_804A0968 + 0x114;
-        temp_r6 = lbl_804A0968 + 0x100;
-        FIELD(lbl_804A0968, u8 *, 0x11E) = (u8) FIELD(lbl_804A0968, u8 *, 0x18D);
-        FIELD(lbl_804A0968, s32 *, 0x120) = (s32) (FIELD(lbl_804A0968, u16 *, 0x18E) * 0x3E8);
-        FIELD(lbl_804A0968, void **, 0x124) = (void *)fn_800793AC;
-        FIELD(lbl_804A0968, void **, 0x128) = (void *)fn_800793AC;
-        FIELD(lbl_804A0968, void **, 0x12C) = (void *)fn_800793AC;
-        FIELD(lbl_804A0968, void **, 0x130) = (void *)fn_800793AC;
-        FIELD(lbl_804A0968, void **, 0x134) = (void *)fn_800793AC;
-        FIELD(lbl_804A0968, void **, 0x138) = (void *)fn_800793AC;
-        FIELD(lbl_804A0968, void **, 0x13C) = (void *)fn_800779F4;
-        FIELD(lbl_804A0968, s32 (**)(), 0x140) = fn_800793A4;
-        FIELD(lbl_804A0968, s32 (**)(), 0x144) = fn_800793A4;
-        FIELD(lbl_804A0968, s32 (**)(), 0x148) = fn_800793A4;
-        FIELD(lbl_804A0968, s32 (**)(), 0x14C) = fn_800793A4;
-        FIELD(temp_r4, u8 **, 0xC) = arg0;
-        FIELD(temp_r4, u8 **, 0x2C) = temp_r7;
-        FIELD(temp_r4, u8 **, 0x30) = temp_r6;
-        FIELD(temp_r4, u8 *, 4) = (u8) FIELD(FIELD(temp_r4, u8 **, 0x2C), u8 *, 9);
-        FIELD(temp_r4, u8 *, 7) = (u8) FIELD(FIELD(temp_r4, u8 **, 0x2C), u8 *, 0xA);
-        FIELD(temp_r4, u8 *, 5) = (u8) FIELD(FIELD(temp_r4, u8 **, 0x2C), u8 *, 0xB);
-        FIELD(arg0, s8 *, 0xA0) = 0;
-        FIELD(temp_r4, u8 *, 3) = (u8) FIELD(temp_r4, u8 *, 4);
-        temp_r5 = FIELD(temp_r4, u8 *, 7);
-        FIELD(temp_r4, u8 *, 6) = temp_r5;
-        FIELD(temp_r4, void **, 0x20) = (void *)fn_800771D8;
-        FIELD(temp_r4, u8 **, 0x24) = temp_r4;
-        fn_8007FBCC(temp_r4 + 0x10, FIELD(FIELD(temp_r4, u8 **, 0x2C), s32 *, 0xC), temp_r5, temp_r6, temp_r7, fn_800793A4, fn_800779F4, fn_800793AC);
+    g = lbl_804A0968;
+    fsm = arg0 + 0xA0;
+    if (FIELD(arg0, u32 *, 0xD0) != 0) {
+        return;
     }
+    ((PppFsmDef *)(g + 0x114))->mName = (void *)lbl_804D9F18;
+    *(u16 *)&((PppFsmDef *)(g + 0x114))->mProto = 0xC223;
+    ((PppFsmDef *)(g + 0x114))->mMaxCode = 0x70;
+    ((PppFsmDef *)(g + 0x114))->m8 = 3;
+    ((PppFsmDef *)(g + 0x114))->mB = 0;
+    ((PppFsmDef *)(g + 0x114))->m9 = g[0x18C];
+    ((PppFsmDef *)(g + 0x114))->mA = g[0x18D];
+    ((PppFsmDef *)(g + 0x114))->mTimeout = *(u16 *)(g + 0x18E) * 1000;
+    ((PppFsmDef *)(g + 0x114))->mFuncs[0] = (void *)fn_800793AC;
+    ((PppFsmDef *)(g + 0x114))->mFuncs[1] = (void *)fn_800793AC;
+    ((PppFsmDef *)(g + 0x114))->mFuncs[2] = (void *)fn_800793AC;
+    ((PppFsmDef *)(g + 0x114))->mFuncs[3] = (void *)fn_800793AC;
+    ((PppFsmDef *)(g + 0x114))->mFuncs[4] = (void *)fn_800793AC;
+    ((PppFsmDef *)(g + 0x114))->mFuncs[5] = (void *)fn_800793AC;
+    ((PppFsmDef *)(g + 0x114))->mFuncs[6] = (void *)fn_800779F4;
+    ((PppFsmDef *)(g + 0x114))->mFuncs[7] = (void *)fn_800793A4;
+    ((PppFsmDef *)(g + 0x114))->mFuncs[8] = (void *)fn_800793A4;
+    ((PppFsmDef *)(g + 0x114))->mFuncs[9] = (void *)fn_800793A4;
+    ((PppFsmDef *)(g + 0x114))->mFuncs[10] = (void *)fn_800793A4;
+    timer = fsm + 0x10;
+    FIELD(fsm, u8 **, 0xC) = arg0;
+    FIELD(fsm, PppFsmDef **, 0x2C) = (PppFsmDef *)(g + 0x114);
+    FIELD(fsm, u8 **, 0x30) = g + 0x100;
+    fsm[4] = FIELD(fsm, PppFsmDef **, 0x2C)->m9;
+    fsm[7] = FIELD(fsm, PppFsmDef **, 0x2C)->mA;
+    fsm[5] = FIELD(fsm, PppFsmDef **, 0x2C)->mB;
+    fsm[0] = 0;
+    fsm[3] = fsm[4];
+    fsm[6] = fsm[7];
+    FIELD(fsm, void **, 0x20) = (void *)fn_800771D8;
+    FIELD(fsm, u8 **, 0x24) = fsm;
+    fn_8007FBCC(timer, FIELD(fsm, PppFsmDef **, 0x2C)->mTimeout);
 }
 
 s32 fn_80076E60(u8 *arg0) {
@@ -1304,55 +1328,53 @@ loop_34:
     fn_800782AC((u8 *)(temp_r23 + 4), 0);
 }
 
+static inline u16 PppStrSize(void* s) {
+    return (u16)fn_800748E0(s) + 1;
+}
+
 u8 *fn_800779F4(u8 *arg0) {
     s32 sp14;
-    u8 sp12;
-    u16 sp10;
-    s32 spC;
-    s16 var_r4;
-    s32 temp_r4_2;
-    s8 *temp_r30;
-    s8 *var_r30;
-    u16 temp_r4_3;
-    u16 var_r0;
-    u8 *temp_r3;
-    u8 *temp_r4;
+    struct {
+        s32 a;
+        u16 b;
+        u8 c;
+    } name;
+    s16 i;
+    u8 *p;
+    struct {
+        u8 *mData;
+        u16 mLen;
+    } *pkt;
+    u8 *cfg;
+    s16 n;
 
-    temp_r4 = FIELD(arg0, u8 **, 0x30);
-    spC = lbl_804D9F10;
-    sp10 = lbl_804D9F14;
-    sp12 = lbl_804D9F16;
-    if (((u32) FIELD(temp_r4, u32 *, 0) == 0U) || ((u32) FIELD(temp_r4, u32 *, 4) == 0U)) {
+    cfg = FIELD(arg0, u8 **, 0x30);
+    name.a = lbl_804D9F10;
+    name.b = lbl_804D9F14;
+    name.c = lbl_804D9F16;
+    if (FIELD(cfg, u32 *, 0) == 0 || FIELD(cfg, u32 *, 4) == 0) {
         return NULL;
     }
-    temp_r3 = fn_8007C79C(0);
-    if (temp_r3 == NULL) {
+    pkt = fn_8007C79C(0);
+    if (pkt == NULL) {
         return NULL;
     }
-    temp_r30 = FIELD(temp_r3, s8 **, 0);
+    p = pkt->mData;
     fn_80073E4C(&sp14);
-    temp_r4_2 = sp14 & 0x1F;
-    lbl_804D8B72 = temp_r4_2 + 0x10;
-    *temp_r30 = (s8) lbl_804D8B72;
-    var_r30 = temp_r30 + 1;
-    fn_80073E4C(&sp14, temp_r4_2);
-    var_r4 = 0;
-loop_7:
-    if (var_r4 < (s32) lbl_804D8B72) {
-        var_r4 += 1;
-        *var_r30 = (s8) sp14;
-        var_r30 += 1;
-        goto loop_7;
+    lbl_804D8B72 = (sp14 & 0x1F) + 0x10;
+    *p++ = lbl_804D8B72;
+    fn_80073E4C(&sp14);
+    for (i = 0; i < lbl_804D8B72; i++) {
+        *p++ = sp14;
     }
-    fn_800748C0(var_r30, &spC);
-    FIELD(temp_r3, u16 *, 4) = (u16) (lbl_804D8B72 + (fn_800748E0(&spC) + 1 + FIELD(temp_r3, u16 *, 4)));
-    temp_r4_3 = FIELD(temp_r3, u16 *, 4);
-    var_r0 = temp_r4_3;
-    if ((s16) temp_r4_3 > (s16) FIELD(lbl_804A0AB8, s16 *, 0x2C)) {
-        var_r0 = (u16) FIELD(lbl_804A0AB8, s16 *, 0x2C);
+    fn_800748C0(p, &name);
+    pkt->mLen = lbl_804D8B72 + PppStrSize(&name) + pkt->mLen;
+    n = pkt->mLen;
+    if (n > FIELD(lbl_804A0AB8, s16 *, 0x2C)) {
+        n = FIELD(lbl_804A0AB8, s16 *, 0x2C);
     }
-    fn_80074960((void*)(FIELD(lbl_804A0AB8, s32 *, 8)), (const void*)(FIELD(temp_r3, s8 **, 0)), (u32)((s16) var_r0));
-    return temp_r3;
+    fn_80074960((void*)FIELD(lbl_804A0AB8, s32 *, 8), (const void*)pkt->mData, (u32)n);
+    return (u8*)pkt;
 }
 
 s32 fn_80077B3C(u8 *arg0) {
@@ -2653,30 +2675,6 @@ loop_15:
     }
 }
 
-typedef struct PppOptTmpl {
-    u32 w[9];
-} PppOptTmpl;
-
-typedef struct PppOptSet {
-    s16 mCount;
-    PppOptTmpl mWant;
-    PppOptTmpl mAllow;
-} PppOptSet;
-
-// IPCP's FSM definition (lbl_804A0B10): name, protocol, timers, callbacks, option sets.
-typedef struct PppFsmDef {
-    void *mName;
-    s16 mProto;
-    s16 mMaxCode;
-    s8 m8;
-    s8 m9;
-    s8 mA;
-    s8 mB;
-    s32 mTimeout;
-    void *mFuncs[11];
-    PppOptSet mLocal;
-    PppOptSet mPeer;
-} PppFsmDef;
 
 #define LCP_DEF (*(PppFsmDef *)lbl_804A0B10)
 void fn_80079AAC(u8 *arg0) {

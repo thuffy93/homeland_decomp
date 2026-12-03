@@ -304,61 +304,57 @@ s16 fn_80082364(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, u32 arg5, s8 a
 }
 
 s32 fn_80082384(void) {
-    s16 var_r28;
-    s16 var_r29_2;
-    s16 var_r29_3;
-    s16 var_r31_2;
-    s32 var_r27;
-    u8 *var_r28_2;
-    u8 *var_r28_3;
-    u8 *var_r29;
-    u8 *var_r31;
+    s16 *size;
+    u8 *p2;
+    u8 *st;
+    s16 n2;
+    s16 n3;
+    u8 *p1;
+    s16 n1;
+    u8 *p3;
+    u8 *p4;
+    s32 off;
+    s16 n4;
 
+    st = lbl_804A21F8;
     if (fn_800736B4(4) != 0) {
         return -9;
     }
-    fn_80073514(lbl_804A21F8);
-    var_r28 = FIELD(lbl_804A21F8, s16 *, 0);
-    var_r29 = FIELD(lbl_804A21F8, u8 **, 0x10);
-loop_4:
-    if (var_r28 > 0) {
-        fn_80074940(var_r29, 0, 0x18);
-        FIELD(var_r29, s16 *, 0) = 0;
-        var_r28 -= 1;
-        FIELD(var_r29, s32 *, 8) = 0;
-        var_r29 += 0x18;
-        goto loop_4;
+    fn_80073514(st);
+    n1 = *(s16 *)(st + 0);
+    p1 = *(u8 **)(st + 0x10);
+    while (n1 > 0) {
+        fn_80074940(p1, 0, 0x18);
+        *(s16 *)p1 = 0;
+        n1--;
+        *(s32 *)(p1 + 8) = 0;
+        p1 += 0x18;
     }
-    var_r29_2 = FIELD(lbl_804A21F8, s16 *, 2);
-    var_r31 = FIELD(lbl_804A21F8, u8 **, 0x14);
-loop_7:
-    if (var_r29_2 > 0) {
-        fn_80074940(var_r31, 0, 0x20);
-        var_r31 += 0x20;
-        var_r29_2 -= 1;
-        goto loop_7;
+    n2 = *(s16 *)(st + 2);
+    p2 = *(u8 **)(st + 0x14);
+    while (n2 > 0) {
+        fn_80074940(p2, 0, 0x20);
+        p2 += 0x20;
+        n2--;
     }
-    var_r29_3 = FIELD(lbl_804A21F8, s16 *, 4);
-    var_r28_2 = FIELD(lbl_804A21F8, u8 **, 0x1C);
-    var_r27 = FIELD(lbl_804A21F8, s32 *, 0x20);
-loop_10:
-    if (var_r29_3 > 0) {
-        fn_80074940(var_r28_2, 0, 0x10);
-        var_r29_3 -= 1;
-        FIELD(var_r28_2, s16 *, 8) = (s16) FIELD(lbl_804A21F8, s16 *, 6);
-        FIELD(var_r28_2, s32 *, 0xC) = var_r27;
-        var_r28_2 += 0x10;
-        var_r27 += FIELD(lbl_804A21F8, s16 *, 6);
-        goto loop_10;
+    n3 = *(s16 *)(st + 4);
+    size = (s16 *)(st + 6);
+    p3 = *(u8 **)(st + 0x1C);
+    off = *(s32 *)(st + 0x20);
+    while (n3 > 0) {
+        fn_80074940(p3, 0, 0x10);
+        n3--;
+        *(s16 *)(p3 + 8) = *size;
+        *(s32 *)(p3 + 0xC) = off;
+        p3 += 0x10;
+        off += *size;
     }
-    var_r31_2 = FIELD(lbl_804A21F8, s16 *, 8);
-    var_r28_3 = FIELD(lbl_804A21F8, u8 **, 0x18);
-loop_13:
-    if (var_r31_2 > 0) {
-        fn_80074940(var_r28_3, 0, 0xC);
-        var_r28_3 += 0xC;
-        var_r31_2 -= 1;
-        goto loop_13;
+    n4 = *(s16 *)(st + 8);
+    p4 = *(u8 **)(st + 0x18);
+    while (n4 > 0) {
+        fn_80074940(p4, 0, 0xC);
+        p4 += 0xC;
+        n4--;
     }
     fn_80094FD4(0x806, fn_800824DC);
     fn_80094D08(0xEA60, 1, fn_80082750);

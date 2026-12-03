@@ -630,3 +630,25 @@ Two more exact (fn_80099818, fn_80099878), 11 up, none down in report.json.
   fn_800993A4 doesn't fold in any form (its next statement is a null test that the scheduler interleaves).
 - **fn_8009DFD8 / fn_8009E410** (the receive/send completion callbacks, 94.6% → 99.3%): the folded table load, plus calling the callback as `((void (*)(s16, s32))cb)(result, n)`. The original passes `result` raw (s16 on both sides) and `n` extended. Left: `n` is extended into r6 instead of in place in r3 (declfit, K&R and other callback types all tried).
 - **Tried, no gain:** fn_80092EA4's shared 0x18 register (a `len` variable, an inline `IoListAdd`, an assignment as the argument); fn_8007FE90's `cmplwi`/`ble` test (`olen` as u16 scored 89%); fn_8007B768's r4/r29 copy (using `k` in the tests: 92–95%).
+
+## Polish pass 20 (the 50–90% band by missing bytes)
+
+Four more exact (fn_80099EB8, fn_8008AC98, fn_800881AC, fn_800888DC), 9 up, none down in report.json. tcbfit.py found no uncovered sites. The band was ranked by size × (100 − score) and rewritten from the asm.
+
+- **TcpState.mNext (0x6)** is where fn_80099EB8's free-entry search starts. The function copies `mNext`, `mCount` and `mTable` into locals, wraps `next` with `if (count <= next) next = 0;` and keeps the oldest TIME_WAIT entry (state 0xA, flag 0x80, the smaller 0x262) as a fallback. m2c had dropped the memset's first argument.
+- **Declaration order picks the scratch registers too** (fn_8008AC98, fn_80082384): run declfit with every initializer moved into a statement (it skips declarations that have initializers), and give each loop its own variables instead of reusing one. A helper local that only aliases a global (`st = lbl_804A21F8`) has to stay when the original keeps the global in a register. Using the global directly dropped fn_80082384 from 95% to 76%.
+- **ICMPv6 handlers (unk_80087D08)**:
+  - `switch (code) { case 0: ...; break; default: return -1; }` gives the original's `beq X; b Y`. An `if` does not.
+  - Cases that share the default (`case 3: default: return -1;`) still appear in the compare tree.
+  - The order of the source cases sets the order of the blocks. In fn_800882E4 the order is 0x80, 1, 2, 0x85–0x89, `default`, then `case 3: case 4: case 0x81: break;`.
+  - Stack slots follow the struct sizes. The 4-byte ICMP header is declared as `{u8 type; s8 code; s16 sum; u32 next;}` (8 bytes) where the original reserved 8.
+  - The echo reply reuses `arg0` as the backward source pointer, so the original's register sharing comes out.
+- **Inline helpers block reassociation** (ppp.c fn_800779F4, 62% → 99.8%): `lbl + (u16)strlen(s) + 1 + len` was reassociated around the `+ 1`. Writing it as `static inline u16 PppStrSize(void *s) { return (u16)fn_800748E0(s) + 1; }` keeps the original's order.
+- **An unsigned constant into a signed field**: `*(u16 *)&def->mProto = 0xC223;` gives the `li` the original has without retyping `mProto`. Retyping it as u16 raised fn_80076D20 but dropped fn_80079AAC (83 → 79 in report.json). PppOptTmpl, PppOptSet and PppFsmDef now sit at the top of ppp.c.
+- **odiff vs report.json**: odiff showed fn_80079AAC at 71% at HEAD where report.json has 83%. Judge only by report.json.
+- **Still open:**
+  - fn_800886D4 (99.97%): `addr[16]` sits one slot off.
+  - fn_800779F4: an r3/r4 swap.
+  - fn_800882E4 (97.3%): the frame is 0x80 where the original's is 0x78.
+  - fn_80082384 (95.6%): an `mr r30, r0`, and `n4` is in r27 instead of r31.
+  - fn_80076D20 (~89%): the timer/fsm order.

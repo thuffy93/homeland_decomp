@@ -4006,49 +4006,49 @@ block_25:
 }
 
 s16 fn_80099EB8(void) {
-    s16 var_r29;
-    s16 var_r31;
-    s16 var_r7;
-    u8 *temp_r3;
-    u8 *var_r30;
+    s16 bestIdx;
+    Tcb* best;
+    s16 next;
+    s16 count;
+    Tcb* table;
+    s16 i;
+    Tcb* t;
 
-    var_r7 = 0;
-    var_r31 = 0;
-    var_r30 = NULL;
-    var_r29 = FIELD(&lbl_804A2480, s16 *, 6);
-loop_12:
-    if (var_r7 >= (s16) FIELD(&lbl_804A2480, s16 *, 4)) {
-        if (var_r30 != NULL) {
-            fn_80096544(var_r30);
-            fn_80074940(var_r30, 0, 0x55C);
-            fn_80099FE0(var_r31);
-            return var_r31;
+    bestIdx = 0;
+    best = NULL;
+    next = lbl_804A2480.mNext;
+    count = lbl_804A2480.mCount;
+    table = lbl_804A2480.mTable;
+    for (i = 0; i < count; i++) {
+        next++;
+        if (count <= next) {
+            next = 0;
         }
-        return -0x103;
-    }
-    var_r29 += 1;
-    if ((s16) FIELD(&lbl_804A2480, s16 *, 4) <= var_r29) {
-        var_r29 = 0;
-    }
-    temp_r3 = ((u8*)&gTcbTable[var_r29]);
-    if ((u16) FIELD(temp_r3, u16 *, 4) == 0) {
-        fn_80074940(NULL, 0x55C);
-        fn_80099FE0(var_r29);
-        return var_r29;
-    }
-    if (((s16) FIELD(temp_r3, s16 *, 6) == 0xA) && (FIELD(temp_r3, u8 *, 0xB) & 0x80)) {
-        if (var_r30 != NULL) {
-            if ((s16) FIELD(temp_r3, s16 *, 0x262) < (s16) FIELD(var_r30, s16 *, 0x262)) {
-                var_r30 = temp_r3;
-                var_r31 = var_r29;
+        t = &table[next];
+        if (t->mUsed == 0) {
+            fn_80074940(t, 0, 0x55C);
+            fn_80099FE0(next);
+            return next;
+        }
+        if (*(s16*)((u8*)t + 6) == 0xA && (*((u8*)t + 0xB) & 0x80)) {
+            if (best != NULL) {
+                if (*(s16*)((u8*)t + 0x262) < *(s16*)((u8*)best + 0x262)) {
+                    best = t;
+                    bestIdx = next;
+                }
+            } else {
+                best = t;
+                bestIdx = next;
             }
-        } else {
-            var_r30 = temp_r3;
-            var_r31 = var_r29;
         }
     }
-    var_r7 += 1;
-    goto loop_12;
+    if (best != NULL) {
+        fn_80096544((u8*)best);
+        fn_80074940(best, 0, 0x55C);
+        fn_80099FE0(bestIdx);
+        return bestIdx;
+    }
+    return -0x103;
 }
 
 void fn_80099FE0(s16 arg0) {
