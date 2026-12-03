@@ -2004,9 +2004,14 @@ extern "C" void* fn_80017DDC(u32 size, void* buf, u32 cap); // placement allocat
 class EventSCreature {
 public:
     static void* operator new(u32 size, void* buf, u32 cap) { return fn_80017DDC(size, buf, cap); }
-    virtual ~EventSCreature() {}
+    // Declared without inline, defined inline below: no TU defines this "key"
+    // function, so no TU gets the vtable strong. It is weak wherever it is used
+    // and the link keeps the first copy (SPlayer_2's), and V0C can be out of
+    // line in SCreature.cpp without dragging the vtable there.
+    virtual ~EventSCreature();
     virtual void V0C(); // SCreature.cpp (empty)
     virtual void V10(SCreature* c) = 0;
 };
+inline EventSCreature::~EventSCreature() {}
 
 #endif
