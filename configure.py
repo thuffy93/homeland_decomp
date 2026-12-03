@@ -2787,6 +2787,28 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
 # Uncomment to enable the link order callback.
 # config.link_order_callback = link_order_callback
 
+# --link-all: data for NonMatching units whose sources don't define all of it
+# yet (raw bytes from the original; see docs/full_source_build.md). Linked only
+# in the full-source build.
+LINK_ALL_EXTRA_DOL = ["linkall/unk_8001BC04_data.c"]
+if args.link_all:
+    config.libs.append(
+        {
+            "lib": "linkall",
+            "mw_version": "GC/1.2.5",
+            "cflags": cflags_dolphin,
+            "progress_category": "game",
+            "objects": [Object(Matching, f) for f in LINK_ALL_EXTRA_DOL],
+        }
+    )
+
+    def link_all_order(module_id: int, objects: List[str]) -> List[str]:
+        if module_id == 0:  # DOL
+            return objects + LINK_ALL_EXTRA_DOL
+        return objects
+
+    config.link_order_callback = link_all_order
+
 
 # Optional extra categories for progress tracking
 # Adjust as desired for your project
