@@ -22,7 +22,7 @@ class CThoughtBeing : public CCreature {
 public:
     CThoughtBeing(int id, int a, int b, int c, int d);
     virtual ~CThoughtBeing();
-    virtual int V60();
+    virtual bool V60();
     virtual int VD0();
     virtual void VDC();
 
@@ -68,6 +68,6 @@ int CThoughtBeing::VD0() {
     return 0;
 }
 
-int CThoughtBeing::V60() {
+bool CThoughtBeing::V60() {
     return 0;
 }
