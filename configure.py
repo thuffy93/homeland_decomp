@@ -2374,7 +2374,7 @@ config.libs += [
             Object(Matching, "server/unk_02F954.cpp"),
             Object(NonMatching, "server/SAccountPlayer.cpp", source="shared/SAccountPlayer.cpp"),
             Object(NonMatching, "server/SSubPlayer.cpp", source="shared/SSubPlayer.cpp"),
-            Object(NonMatching, "server/unk_0369DC.cpp"),
+            Object(Matching, "server/unk_0369DC.cpp"),
             Object(NonMatching, "server/SCitizen.cpp", source="shared/SCitizen.cpp"),
             Object(NonMatching, "server/SMonster.cpp", source="shared/SMonster.cpp"),
             Object(NonMatching, "server/SThoughtBeing.cpp", source="shared/SThoughtBeing.cpp"),

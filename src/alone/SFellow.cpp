@@ -7,6 +7,9 @@
 // Placeholder names.
 // NONMATCHING: draft.
 #include "types.h"
+#ifdef MODULE_SERVER
+#include "server/unk_0369DC.h"
+#endif
 #include "game/SCreature.h"
 #include "game/StateS.h"
 #include "game/HostMsg.h"
@@ -42,6 +45,7 @@ static inline int ZoneMap(SZone* zone) {
     return *(int*)((u8*)zone + 0xC0);
 }
 
+#ifndef MODULE_SERVER // (the server keeps only the helpers)
 SFellow::SFellow(int name) : SPlayer(0x8014, name, CitizenName(name)) {
     if (lbl_804D6DA4 != 0) {
         HANG();
@@ -81,6 +85,7 @@ void SFellow::V98() {
 void SFellow::V94() {
     SPlayer::V94();
 }
+#endif
 
 // Renames the player and tells the clients.
 void PlayerSetName(SAccountPlayer* player, const char* name) {
@@ -90,13 +95,14 @@ void PlayerSetName(SAccountPlayer* player, const char* name) {
         p->mZone->Touch();
         u16 id = p->mId;
         if (BeginHostMsg(0x1FA)) {
-            HostWriteS16(id);
+            HostWriteU16(id);
             HostWriteData(p->mName, 0xD);
             EndHostMsg();
         }
     }
 }
 
+#ifndef MODULE_SERVER // (the server keeps only the helpers)
 void SFellow::UpdateMove() {
     SCreature::UpdateMove();
 }
@@ -137,6 +143,8 @@ u8 SFellow::VAC(int* reason) {
 }
 #pragma pop
 
+#endif
+#ifndef MODULE_SERVER
 // Entering a zone with a warp list: revived if it arrives fallen through a
 // revival (kind 2), and healed in the home zone.
 void SFellow::V164(List10C* list) {
@@ -149,6 +157,8 @@ void SFellow::V164(List10C* list) {
         Base()->SetPower(Base()->GetMaxPower());
     }
 }
+
+#endif
 
 // Puts it in a zone at a point, or just turns it there if it is already in it.
 extern "C" void fn_2_C4A0C(SFellow* f, SZone* zone, const f32* dir, const f32* pos) {
@@ -179,6 +189,7 @@ void PlayerCallC4ADC(SAccountPlayer* player, int a) {
     CommitList();
 }
 
+#ifndef MODULE_SERVER // (the server keeps only the helpers)
 void SFellow::V174(mpsStream* stream) {
     SPlayer::V174(stream);
 }
@@ -186,6 +197,7 @@ void SFellow::V174(mpsStream* stream) {
 void SFellow::V178(mpsStream* stream) {
     SPlayer::V178(stream);
 }
+#endif
 
 // The fellow behind a creature.
 SCreature* WorldAccountPlayer(void* c) {
