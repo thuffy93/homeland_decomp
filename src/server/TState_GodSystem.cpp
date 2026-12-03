@@ -43,7 +43,7 @@ GodStateHandler gActingList;
 
 extern "C" {
 int fn_80015538(int a);
-void fn_8000C980(void* a, int b);
+void fn_8000C980(void* a);
 u8 fn_4_6D3A8(int a);
 void fn_4_6D424(void);
 void fn_8001B56C(int value, char* out);
@@ -110,7 +110,7 @@ void GodStateHandler::ToWorldView() {
     mPhase = 0;
     mSaveAtEnd = 0;
     mAutoSave = 0x4650;
-    fn_8000C980(lbl_804D6FB8, 0);
+    fn_8000C980(lbl_804D6FB8);
 }
 
 void TState<GodSystem>::Enter(GodSystem* owner) {
@@ -136,7 +136,7 @@ void fn_4_95890(void) {
     if (lbl_804D7984 == 0 && !gActingList.TickShutdown()) {
         gActingList.AutoSave();
         if (gActingList.mState != 0) {
-            gActingList.mState->Update(0);
+            gActingList.mState->Update((GodSystem*)&gActingList);
         }
     }
 }
