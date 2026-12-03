@@ -117,6 +117,7 @@ struct PoolIter {
     int mIndex;
 };
 
+void SendTechniqueAs(SCreature* c, int id, TechniqueMsg* msg);
 extern "C" {
 u8 fn_80006E08(void);
 void fn_80029A78(int screen, int a, int b, int c, int d, int e);
@@ -130,7 +131,6 @@ void* memcpy(void* dst, const void* src, u32 n);
 void fn_4_99890(GodState* s, const char* text);
 void fn_4_2BFD8(SCreature* c);
 int fn_8001AB0C(Random* r, int range);
-void SendTechniqueAs(SCreature* c, int id, TechniqueMsg* msg);
 int fn_8001BCF4(int a, int port, void (*change)(void), void (*done)(void), int b, int c, int d, int e);
 const char* fn_8001C28C(void);
 void fn_4_9CE34(const char* text, char* out); // GodCmiRingChase
@@ -181,6 +181,7 @@ static inline const GodMiracle* Miracle(int i) {
     return &lbl_4_rodata_2A0A8[i];
 }
 
+static inline bool CanPay(int i) { return gActingList.mPoints >= Miracle(i)->mCost; }
 u8 IsGodEnabled();
 
 // Whether what is picked suits a miracle.
@@ -567,7 +568,7 @@ int CastBless() {
     if (player == 0) {
         return 7;
     }
-    if (gActingList.mPoints < Miracle(sMiracle)->mCost) {
+    if (!CanPay(sMiracle)) {
         return 0xE;
     }
     if (!CanTarget(sMiracle)) {
@@ -612,7 +613,7 @@ int CastSummon(int kind) {
     if (!free) {
         return 9;
     }
-    if (gActingList.mPoints < Miracle(sMiracle)->mCost) {
+    if (!CanPay(sMiracle)) {
         return 0xE;
     }
     if (!CanTarget(sMiracle)) {
@@ -707,7 +708,7 @@ int CastBox(s16 kind) {
         }
         return r;
     }
-    if (gActingList.mPoints < Miracle(sMiracle)->mCost) {
+    if (!CanPay(sMiracle)) {
         return 0xE;
     }
     if (!CanTarget(sMiracle)) {
@@ -754,7 +755,7 @@ int CastLightning(int i) {
     if (ActionId(c) == 2) {
         return 0x12;
     }
-    if (gActingList.mPoints < Miracle(sMiracle)->mCost) {
+    if (!CanPay(sMiracle)) {
         return 0xE;
     }
     if (!CanTarget(sMiracle)) {
@@ -801,25 +802,26 @@ static inline int AliveId(SCreature* c) {
 }
 
 // Healing the picked creature.
+static inline bool SameHp(s16 a, s16 b) { return a == b; }
 int CastHeal() {
     SCreature* c = gActingList.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
     }
     if (c->mActive49 != 0 || AliveId(c) == 2) {
-        return 8;
+        return 2;
     }
     if ((c->mType & 0x40) || (c->mType & 0x100) || (c->mType & 0x80)) {
         return 2;
     }
-    int hp = c->mHp;
-    if (c->Base()->GetMaxHp() == hp && !c->Base()->IsUndead()) {
+    u16 hp = c->mHp;
+    if (SameHp(c->Base()->GetMaxHp(), hp) && !c->Base()->IsUndead()) {
         return 0xF;
     }
     if (ActionId(c) == 2) {
         return 0x12;
     }
-    if (gActingList.mPoints < Miracle(sMiracle)->mCost) {
+    if (!CanPay(sMiracle)) {
         return 0xE;
     }
     if (!CanTarget(sMiracle)) {
@@ -848,12 +850,12 @@ int CastStrength() {
         return 2;
     }
     if (c->mActive49 != 0 || AliveId(c) == 2) {
-        return 8;
+        return 2;
     }
     if (ActionId(c) == 2) {
         return 0x12;
     }
-    if (gActingList.mPoints < Miracle(sMiracle)->mCost) {
+    if (!CanPay(sMiracle)) {
         return 0xE;
     }
     if (!CanTarget(sMiracle)) {
@@ -864,7 +866,7 @@ int CastStrength() {
     }
     PhenomenonTemporaryAddParam* p =
         new PhenomenonTemporaryAddStr(0.25f * (f32)c->Base()->GetBaseForce(),
-                                      30.0f * (14.0f + 5.0f * ((f32)c->Base()->GetMind() / 255.0f)));
+                                      30.0f * (14.0f + 5.0f * ((f32)(u8)c->Base()->GetMind() / 255.0f)));
     p->mTarget = c;
     int now = *(s8*)((u8*)c + 0x18E);
     if (now < p->GetAmount(1)) {
@@ -879,11 +881,12 @@ int CastStrength() {
         StartEffect(4, &at);
         fn_80029A78(0x1A, 0x64, 0x40, 0, 0, 0);
         delete p;
-        sCooldown = 7;
-        return 1;
+    } else {
+        delete p;
+        return 0x10;
     }
-    delete p;
-    return 0x10;
+    sCooldown = 7;
+    return 1;
 }
 
 // Reviving the picked dead creature (the cost grows with its level).
@@ -893,7 +896,7 @@ int CastRevive() {
         return 2;
     }
     if (c->mActive49 == 0 || AliveId(c) != 2) {
-        return 8;
+        return 2;
     }
     if (ActionId(c) == 2) {
         return 0x12;
@@ -902,7 +905,7 @@ int CastRevive() {
         return 2;
     }
     int level = c->unk14;
-    s16 cost = 0.5f + 33000.0f * (f32)pow(2.05f, (f32)(level - 1) / 49.0f) / 12.0f;
+    s16 cost = 12.0f + 16988.0f * (f32)pow(2.3f, (f32)(level - 1) / 49.0f);
     if (gActingList.mPoints < cost) {
         return 0xE;
     }
