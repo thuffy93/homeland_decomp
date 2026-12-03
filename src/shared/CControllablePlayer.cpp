@@ -17,6 +17,10 @@
 #include "game/StateCC.h"
 #include "game/RelMenu.h"
 
+// The menu stack read through a call (loaded before the points are built).
+class MenuStack;
+template <class T> static inline MenuStack* OwnerMenu(T* p) { return (MenuStack*)p->mMenu; }
+
 extern "C" {
 void fn_3_29248(CControllablePlayer* player); // (CMyPlayer.cpp)
 void fn_3_292A8(CControllablePlayer* player); // (CMyPlayer.cpp)
@@ -1967,7 +1971,7 @@ extern "C" void fn_3_1EDF4(CControllablePlayer* player) {
         sDesc.mGrid.mRows = 5;
         sInit = 1;
     }
-    new MenuScrollVariable(MenuPoint(0x9C, 0x1E), player, (MenuStack*)player->mMenu, &sDesc);
+    new MenuScrollVariable(MenuPoint(0x9C, 0x1E), player, OwnerMenu(player), &sDesc);
     ((u8*)player->mMenu)[0x84] = 1;
 }
 

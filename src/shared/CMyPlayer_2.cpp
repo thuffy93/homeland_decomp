@@ -2793,7 +2793,7 @@ extern "C" void fn_3_30E58(CMyPlayer* p, const PosMsg* msg) {
     MenuPoint pos;
     pos.y = msg->mY;
     pos.x = msg->mX;
-    MenuMoney* m = new MenuMoney(pos, p, p->mRemoteMenu, &sShopMoney, 0, p->GetMoney());
+    MenuMoney* m = new MenuMoney(pos, p, PlayerRemoteMenu(p), &sShopMoney, 0, p->GetMoney());
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
     }
