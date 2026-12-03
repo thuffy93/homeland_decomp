@@ -156,7 +156,7 @@ void fn_8001FF90(void* ctx);
 void fn_8001FFB8(void* ctx, s16 x, s16 y);
 void fn_800200D4(u8* dst, int size, u16* src);
 u16 fn_800201F8(u16 c);
-void* fn_80020B38(void* mem);
+void* __ct__16KtieEditorNumberFv(void* mem); // KtieEditorNumber (unk_80020B38.cpp)
 void fn_80021EEC(int a, u8* pad);
 void fn_80022D50(u8* pad);
 void fn_80022D90(u8* pad);
@@ -898,7 +898,7 @@ void fn_8001C794(void) {
     case 0: {
         void* p = KtieEditor::operator new(4);
         if (p) {
-            fn_80020B38(p);
+            __ct__16KtieEditorNumberFv(p);
         }
         break;
     }
