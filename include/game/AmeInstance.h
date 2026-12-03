@@ -17,6 +17,9 @@ class ScriptManager;
 #define GAME_SCRIPTVALUE_DEFINED
 struct ScriptValue {
     ScriptValue() {}
+    static ScriptValue Make(int raw); // ScriptValue1204A8.cpp
+    int ToInt() const;
+    bool operator==(ScriptValue other) const { return (u32)mRaw == (u32)other.mRaw; }
     int mRaw;
 };
 #endif
@@ -35,6 +38,17 @@ public:
     /* 0x14 */ // vtable
 
     virtual void GetClassName(char* out);
+};
+
+// A script array (RTTI "AmeArray", class "Array"; AmeInstance_4.cpp): slot 0
+// holds the count, the elements follow (up to 0x28).
+class AmeArray : public AmeInstance {
+public:
+    AmeArray(AmeInstanceArray* array);
+    AmeArray(int owner, AmeInstanceArray* array);
+    void Init();
+
+    /* 0x18 */ ScriptValue mSlotBuf[0x29];
 };
 
 void SetScriptClass(ScriptObject* obj, ScriptClass* cls);
