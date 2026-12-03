@@ -2043,6 +2043,7 @@ u8 SPlayer::VB8() {
 // A walk over a follower ring.
 struct FollowerRingIter {
     FollowerRingIter(SCreatureRing4* ring) : mRing(ring), mIndex(0) {}
+    ~FollowerRingIter() {} // (keeps it in memory, as the original)
     SCreature* Get() { return mRing->At(mIndex); }
     void Next() {
         if (mIndex < mRing->mCount) {
@@ -2607,7 +2608,7 @@ extern "C" void fn_2_B993C(SPlayer* p) {
 int SPlayer::FindFollower(SCreature* c) {
     if (mFollowers.mCount > 0) {
         int i = 0;
-        for (FollowerRingIter it = BeginFollowers(&mFollowers); it.mIndex < it.mRing->mCount; it.Next()) {
+        for (FollowerRingIter it(&mFollowers); it.mIndex < it.mRing->mCount; it.Next()) {
             if (it.Get() == c) {
                 return i;
             }
