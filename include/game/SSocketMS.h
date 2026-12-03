@@ -225,7 +225,6 @@ public:
     /* 0x1C0 */ MsResultCb m2016Cb;
     /* 0x1C8 */ int mConnecting;
     /* 0x1CC */ int mError;
-    /* 0x1D0 */ u8 unk1D0[8];
 };
 
 // Publishes the host's world (server SSocketMS_3.cpp; placeholder name):
