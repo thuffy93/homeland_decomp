@@ -586,8 +586,9 @@ int Host13CCB8(int p0) {
 }
 
 void Host13CD00(int id, int n) {
+    s32 k = id;
     while (n-- != 0) {
-        SBC_110710(Bag(), id);
+        SBC_110710(Bag(), k);
     }
 }
 
@@ -600,8 +601,9 @@ int Host13CDAC(int p0) {
 }
 
 void Host13CDF4(int id, int n) {
+    s32 k = id;
     while (n-- != 0) {
-        SBC_110A94(Bag(), id);
+        SBC_110A94(Bag(), k);
     }
 }
 
@@ -644,9 +646,9 @@ void Host13D06C(int id) {
 // Whether the bag holds a tool of this kind.
 int Host13D120(int kind) {
     int bag = Bag();
+    int iter[5];
     int it[5];
     SBC_7781C(it, *(int*)(bag + 0x4C), *(u8*)(bag + 0x51), 0);
-    int iter[5];
     iter[0] = it[0];
     iter[1] = it[1];
     iter[2] = it[2];
@@ -655,7 +657,7 @@ int Host13D120(int kind) {
     for (; !SBC_77888(iter); SBC_778B4(iter)) {
         u8* item = (u8*)SBC_25A0(iter);
         if (!item) HANG();
-        if (item[4] == 4 && kind == ItemSubtype(*(u16*)(item + 2))) {
+        if ((int)item[4] == 4 && kind == ItemSubtype(*(u16*)(item + 2))) {
             return 1;
         }
     }
@@ -848,7 +850,11 @@ void Host13D780(int map, int point, u32 side) {
     if (side >= 0xF) HANG();
     SAccountPlayer* me = Acc();
     u8* zone = *(u8**)((u8*)me + 0x110);
+#ifdef MODULE_SERVER
+    if (zone && *(int*)(zone + 0x524)) HANG();
+#else
     if (zone && *(int*)(zone + 0x4E4)) HANG();
+#endif
     if (*((u8*)me + 0x48) != 0) {
         return;
     }
@@ -933,10 +939,11 @@ int Host13DC64() {
 }
 
 void Host13DC8C(int world, int map, int point, const char* name) {
+    s32 m = map;
     for (PoolIter it = PoolIter(&gNetObjectsView, 0, MAX_PLAYERS, 0x8011); it.mIndex < it.mEnd; it.Next()) {
         SAccountPlayer* p = (SAccountPlayer*)it.Get();
         if (world == *(s16*)((u8*)p + 0x5C8)) {
-            p->SetHome(map, point, name, 1);
+            p->SetHome(m, point, name, 1);
         }
     }
 }
@@ -1365,11 +1372,13 @@ int Host13EB34(int p0) {
 
 void Host13EB54(ScriptValue* list, int how) {
     ScriptObject* obj = CheckScriptZero(list);
+    s32 h = how;
     int n = 0;
     for (CellIter it = CellIter(&gNetObjectsView, 0, MAX_PLAYERS); it.mIndex < it.mEnd; it.Next()) {
         SAccountPlayer* p = AsAccount((HCreature*)it.Get());
-        if (p && PlayerIsActive(p, how)) {
-            SetScriptElement(obj, n++, ScriptValue::Make(ScriptRawOf((u8*)p + 0x60)));
+        if (p && PlayerIsActive(p, h)) {
+            SetScriptElement(obj, n, ScriptValue::Make(ScriptRawOf((u8*)p + 0x60)));
+            n++;
         }
     }
     SetCount(obj, n);
