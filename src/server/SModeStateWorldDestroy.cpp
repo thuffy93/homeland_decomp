@@ -5,6 +5,7 @@
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/SSocketMS.h"
+#include "game/WorldWithdrawer.h"
 
 extern "C" {
 void fn_4_6A12C(); // the network layer's frame (placeholder)
@@ -15,20 +16,6 @@ extern MsWorldRecord lbl_8017C690; // the world's record
 }
 extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
 
-// Withdraws the host's world from the master server (server unk_0706EC;
-// placeholder name), as WorldPublisher publishes it.
-class WorldWithdrawer {
-public:
-    WorldWithdrawer(SSocketMS* socket, ISocketMS* ms);
-    void Withdraw(void* ctx, void (*cb)(void*, int), int a);
-    void Update();
-
-    /* 0x000 */ MsConnect mSession;
-    /* 0x090 */ SSocketMS* mSocket;
-    /* 0x094 */ int mState;
-    /* 0x098 */ void* mCtx;
-    /* 0x09C */ void (*mCb)(void*, int);
-};
 
 class SModeStateWorldDestroy : public ModeState {
 public:
