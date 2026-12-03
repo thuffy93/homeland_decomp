@@ -3561,13 +3561,12 @@ const char* TmiSpiral::GetLabel(void* user) {
 Color TmiSpiral::GetColor(void* user) {
     int id = m0;
     const TechniqueInfo& info = GetTechnique(id);
-    const u8* rgba = (const u8*)&info + 0xA; // the technique's own color
-    Color c;
-    c.r = rgba[0];
-    c.g = rgba[1];
-    c.b = rgba[2];
-    c.a = rgba[3];
     Color own;
+    Color c; // the technique's own color (info+0xA)
+    c.r = ((const u8*)&info)[0xA];
+    c.g = ((const u8*)&info)[0xB];
+    c.b = ((const u8*)&info)[0xC];
+    c.a = ((const u8*)&info)[0xD];
     *(u32*)&own = *(const u32*)&c;
     if (SameColor(own, COLOR_WHITE)) {
         bool feat = false;
