@@ -9,6 +9,9 @@
 #ifdef MODULE_ALONE
 #include "alone/unk_0172C4.h"
 #endif
+#ifdef MODULE_SERVER
+#include "server/unk_0172C4.h"
+#endif
 
 // Unreferenced in this unit; kept as in the original (see HostRodata.h).
 static const u32 sCameraUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
@@ -78,6 +81,7 @@ CameraFollow::~CameraFollow() {
 }
 
 // Loads the camera model and resets the view.
+#ifndef MODULE_SERVER
 extern "C" void fn_3_17340(CameraFollow* f) {
     if (!f->mModel) {
         f->mModel = fn_80036FB8(0x70000007, 0, 0, 4);
@@ -104,6 +108,7 @@ extern "C" void fn_3_17340(CameraFollow* f) {
     f->mZoomed = 0;
     f->mZoomDistance = 100.0f;
 }
+#endif
 
 extern "C" void fn_3_17424(CameraFollow* f) {
     if (f->mModel) {
@@ -115,6 +120,7 @@ extern "C" void fn_3_17424(CameraFollow* f) {
 }
 
 // A frame: the tweens, then the eye from a model's camera or our own.
+#ifndef MODULE_SERVER
 extern "C" void fn_3_17478(CameraFollow* f) {
     fn_3_1758C(f);
     if (f->mOverride) {
@@ -142,7 +148,9 @@ extern "C" void fn_3_17478(CameraFollow* f) {
         fn_3_176C0(f);
     }
 }
+#endif
 
+#ifndef MODULE_SERVER
 extern "C" void fn_3_1758C(CameraFollow* f) {
     u8 moved = fn_3_18478(f);
     u8 pitched = fn_3_186E4(f);
@@ -152,6 +160,7 @@ extern "C" void fn_3_1758C(CameraFollow* f) {
         fn_3_17B30(f, &f->mCur.mTarget);
     }
 }
+#endif
 
 // Uses a model's camera (one whose camera node is of kind 2).
 extern "C" void fn_3_1761C(CameraFollow* f, ModelSkeleton* model) {
@@ -187,6 +196,7 @@ extern "C" void fn_3_17664(CameraFollow* f, ModelSkeleton* model) {
 }
 
 // Places the camera model: the eye (following or shaken) and the target.
+#ifndef MODULE_SERVER
 extern "C" void fn_3_176C0(CameraFollow* f) {
     if (!f->mModel) {
         return;
@@ -227,6 +237,7 @@ extern "C" void fn_3_176C0(CameraFollow* f) {
     NODE(root, f32, 0x28) = f->mCur.mFocus.z;
     lbl_801703DC = target;
 }
+#endif
 
 extern "C" void fn_3_178B4(CameraFollow* f, f32 fov) {
     f->mCur.mFov = fov;
@@ -282,6 +293,7 @@ extern "C" void fn_3_17900(CameraFollow* f, u8 mode, const Vec3* view) {
 }
 
 // Back to the saved view, every tween stopped.
+#ifndef MODULE_SERVER
 void CameraFollow::Release() {
     mCur.mMode = mSaved.mMode;
     mCur.mFov = mSaved.mFov;
@@ -306,12 +318,14 @@ void CameraFollow::Release() {
     mRollTween.mSpinning = 0;
     mZoomed = 0;
 }
+#endif
 
 static inline f32 Radians(f32 degrees) {
     return 6.2831855f * degrees / 360.0f;
 }
 
 // Looks at a point: the eye from the distance, the pitch and the roll.
+#ifndef MODULE_SERVER
 extern "C" void fn_3_17B30(CameraFollow* f, const Vec3* at) {
     f->mCur.mTarget = *at;
     if (!(f->mCur.mDistance > 0.0f)) {
@@ -327,6 +341,7 @@ extern "C" void fn_3_17B30(CameraFollow* f, const Vec3* at) {
     f->mCur.mFocus.y = f->mCur.mTarget.y + up;
     f->mCur.mFocus.z = f->mCur.mTarget.z + z;
 }
+#endif
 
 void CameraFollow::Hold() {
     mCur.mMode = 2;
@@ -343,11 +358,13 @@ extern "C" void fn_3_17C84(CameraFollow* f, f32 fov, const Vec3* eye, const Vec3
 }
 
 // Whether a point is within a distance of the target.
+#ifndef MODULE_SERVER
 u8 CameraFollow::ShakeAt(const Vec2* pos, f32 radius) {
     Vec2 at;
     fn_80008738(&at, &mCur.mTarget);
     return fn_8000874C(&at, pos) < radius;
 }
+#endif
 
 // Starts a tween of the target (frames 0: at once).
 static inline void StartMove(CameraFollow* f, const Vec3* pos, int frames, int ease) {
@@ -364,6 +381,7 @@ static inline void StartMove(CameraFollow* f, const Vec3* pos, int frames, int e
     f->mMoveEase = ease;
 }
 
+#ifndef MODULE_SERVER
 void CameraFollow::MoveTo(const Vec3* pos, int frames, int ease) {
     if (frames < 0) {
         while (true) {
@@ -380,7 +398,9 @@ void CameraFollow::MoveTo(const Vec3* pos, int frames, int ease) {
     mCur.mHeld = 1;
     mFollowed = 0;
 }
+#endif
 
+#ifndef MODULE_SERVER
 void CameraFollow::Follow(CCreature* creature, const Vec3* focus, int frames, int ease) {
     if (frames < 0) {
         while (true) {
@@ -399,7 +419,9 @@ void CameraFollow::Follow(CCreature* creature, const Vec3* focus, int frames, in
         mCur.mHeld = 1;
     }
 }
+#endif
 
+#ifndef MODULE_SERVER
 void CameraFollow::Track(CCreature* creature, int frames, int ease) {
     f32 z = creature->mPos.y;
     f32 h = mHeight;
@@ -409,7 +431,9 @@ void CameraFollow::Track(CCreature* creature, int frames, int ease) {
     at.z = z;
     Follow(creature, &at, frames, ease);
 }
+#endif
 
+#ifndef MODULE_SERVER
 void CameraFollow::SetDistance(f32 distance, int frames, int ease) {
     if (frames < 0) {
         while (true) {
@@ -430,7 +454,9 @@ void CameraFollow::SetDistance(f32 distance, int frames, int ease) {
         mDistTween.mEase = ease;
     }
 }
+#endif
 
+#ifndef MODULE_SERVER
 void CameraFollow::SetPitch(f32 pitch, int frames, int ease) {
     if (frames < 0) {
         while (true) {
@@ -447,6 +473,7 @@ void CameraFollow::SetPitch(f32 pitch, int frames, int ease) {
         mPitchTween.mEase = ease;
     }
 }
+#endif
 
 static inline f32 WrapDegrees(f32 a) {
     while (a < 0.0f) {
@@ -458,6 +485,7 @@ static inline f32 WrapDegrees(f32 a) {
     return a;
 }
 
+#ifndef MODULE_SERVER
 void CameraFollow::SetRoll(f32 roll, int frames, int ease) {
     if (frames < 0) {
         while (true) {
@@ -491,16 +519,20 @@ void CameraFollow::SetRoll(f32 roll, int frames, int ease) {
         mRollTween.mTween.mEase = ease;
     }
 }
+#endif
 
 // Keeps rolling at a speed.
+#ifndef MODULE_SERVER
 extern "C" void fn_3_182C0(CameraFollow* f, f32 speed) {
     f->mRollTween.mSpinning = 1;
     f->mRollTween.mTween.mFrames = 0;
     f->mRollTween.mTween.mTotal = 0;
     f->mRollTween.mTween.mStep = speed;
 }
+#endif
 
 // Zooms out for something of a size (when zooming is allowed).
+#ifndef MODULE_SERVER
 extern "C" void fn_3_182DC(CameraFollow* f, f32 size) {
     if (lbl_804D6DFE) {
         f->mZoomed = 1;
@@ -516,26 +548,33 @@ extern "C" void fn_3_182DC(CameraFollow* f, f32 size) {
         f->SetDistance(f->mZoomDistance, 6, -1);
     }
 }
+#endif
 
+#ifndef MODULE_SERVER
 void CameraFollow::ResetDistance() {
     mZoomed = 0;
     SetDistance(mSaved.mDistance, 0x10, -1);
     mZoomDistance = 100.0f;
 }
+#endif
 
+#ifndef MODULE_SERVER
 extern "C" void fn_3_183B0(CameraFollow* f) {
     if (lbl_804D6DFE) {
         f->mZoomed = 1;
         f->SetDistance(f->mZoomDistance, 0, 0);
     }
 }
+#endif
 
+#ifndef MODULE_SERVER
 void CameraFollow::Reset() {
     Track(gLocalPlayer, 8, -1);
     SetDistance(mSaved.mDistance, 8, -1);
     SetPitch(mSaved.mPitch, 8, -1);
     SetRoll(0.0f, 8, -1);
 }
+#endif
 
 // How much of a tween's step this frame takes (eased in, out or even).
 static inline f32 Ease(s16 left, s16 total, int ease) {
@@ -555,6 +594,7 @@ static inline f32 Ease(s16 left, s16 total, int ease) {
 }
 
 // The target's tween (dropped when the followed creature moves away).
+#ifndef MODULE_SERVER
 extern "C" u8 fn_3_18478(CameraFollow* f) {
     u8 moved = 0;
     if (f->mMoveFrames > 0) {
@@ -596,7 +636,9 @@ extern "C" u8 fn_3_18478(CameraFollow* f) {
     }
     return moved;
 }
+#endif
 
+#ifndef MODULE_SERVER
 extern "C" u8 fn_3_186E4(CameraFollow* f) {
     u8 changed = 0;
     if (f->mPitchTween.mFrames > 0) {
@@ -609,7 +651,9 @@ extern "C" u8 fn_3_186E4(CameraFollow* f) {
     }
     return changed;
 }
+#endif
 
+#ifndef MODULE_SERVER
 extern "C" u8 fn_3_187EC(CameraFollow* f) {
     u8 changed = 0;
     if (f->mDistTween.mFrames > 0) {
@@ -622,7 +666,9 @@ extern "C" u8 fn_3_187EC(CameraFollow* f) {
     }
     return changed;
 }
+#endif
 
+#ifndef MODULE_SERVER
 extern "C" u8 fn_3_188F4(CameraFollow* f) {
     u8 changed = 0;
     if (f->mRollTween.mSpinning) {
@@ -644,3 +690,4 @@ extern "C" u8 fn_3_188F4(CameraFollow* f) {
     }
     return changed;
 }
+#endif
