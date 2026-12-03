@@ -41,9 +41,9 @@ extern void* gClientsActive; // the network connection set
 #define ClientStatsFor fn_4_72F58
 #define gClientTimeout lbl_804D9578
 #define gClientLateMs lbl_804D9574
-#define ClientMode fn_4_67734
-#define ModeOnMsg10B fn_4_693A4
-#define ModeOnMsg10C fn_4_69760
+#define ClientMode Get__9SModeGameFv
+#define ModeOnMsg10B OnPlayerGone__20SModeStateWorldClearFPv
+#define ModeOnMsg10C OnClientDone__20SModeStateWorldClearFPv
 #else
 #define NetQueued fn_2_1B5C0
 #define NetCapacity fn_2_1B598

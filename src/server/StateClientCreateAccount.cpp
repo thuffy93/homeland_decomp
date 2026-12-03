@@ -33,7 +33,7 @@ extern ModeHeader* gCurrentMode;
 #define gHostReady lbl_4_bss_54520
 #define AccountInUse fn_4_13508
 #define gDirectIp lbl_804D6DCC
-#define ClientMode fn_4_67734
+#define ClientMode Get__9SModeGameFv
 #define ZoneById fn_4_57FA4
 
 extern "C" {

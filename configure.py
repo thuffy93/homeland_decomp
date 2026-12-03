@@ -2494,7 +2494,7 @@ config.libs += [
             Object(Matching, "server/SSocketMS.cpp"),
             Object(NonMatching, "server/unk_065B88.cpp"),
             Object(NonMatching, "server/unk_066240.cpp"),
-            Object(NonMatching, "server/SModeGameInit.cpp"),
+            Object(Matching, "server/SModeGameInit.cpp"),
             Object(NonMatching, "server/SModeGame.cpp"),
             Object(Matching, "server/SModeStateInit.cpp"),
             Object(NonMatching, "server/SModeStateConnectTest.cpp"),

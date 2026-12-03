@@ -198,14 +198,14 @@ public:
 
     void LogScores();
     void WaitLeft();
-    static void OnPlayerGone();
+    void OnPlayerGone(void* msg); // message 0x10B (StateClientNone.cpp)
     void Report();
     void WaitReported();
     static void OnReported(void* ctx, int result);
     void DeleteWorld();
     static void OnDeleted(int result);
     void WaitClients();
-    void OnClientDone();
+    void OnClientDone(void* msg); // message 0x10C (StateClientNone.cpp)
 
     static SModeStateWorldClear* sInstance;
 
@@ -302,7 +302,7 @@ void SModeStateWorldClear::WaitLeft() {
     mStep = 2;
 }
 
-void SModeStateWorldClear::OnPlayerGone() {
+void SModeStateWorldClear::OnPlayerGone(void* msg) {
     u8* p = (u8*)gCurClient->mPlayer;
     if (p) {
         gStatLog.Remove(*(int*)(p + 0x5B8));
@@ -368,7 +368,7 @@ void SModeStateWorldClear::WaitClients() {
     mStep = 7;
 }
 
-void SModeStateWorldClear::OnClientDone() {
+void SModeStateWorldClear::OnClientDone(void* msg) {
     mDone.Set(gCurClient->mId, 1);
 }
 

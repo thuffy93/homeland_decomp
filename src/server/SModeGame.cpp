@@ -1,0 +1,267 @@
+// The host's game mode (server; RTTI "SModeGame", mode 0x11; see
+// game/SModeGame.h): starts the god system's world view and the network,
+// reports the world to the master server every so often, and clears the
+// world (SModeStateWorldClear) when the game ends. Placeholder names.
+// NONMATCHING: Get (85.7%) ends in an unreachable blr the original lacks;
+// OnPlayerList (99.7%) and OnNotice (84.6%) differ in scheduling.
+#include "types.h"
+#include "game/SModeGame.h"
+#include "game/ModeState.h"
+#include "game/TaskManager.h"
+#include "game/SSocketMS.h"
+#include "game/GodState.h"
+#include "game/SCreature.h"
+
+class SModeStateWorldClear : public ModeState {
+public:
+    SModeStateWorldClear(Mode* owner, int kind);
+    virtual void Draw();
+    virtual int GetStatus();
+    u8 unk[0x20 - 0xC];
+};
+
+extern "C" {
+extern int lbl_804D6D48;  // boot mode
+extern s8 lbl_804D6DFB;   // (the music is on)
+extern u8 lbl_804D79DD;   // the game runs
+void fn_8000586C(int, int);
+void fn_800309F4(int a);
+void fn_80030A38(int a, int b);
+void fn_800081DC(MsWorldRecord* world);
+void fn_80029D50(int id);
+void fn_80029A78(int id, int a, int b, int c, int d, int e);
+void fn_8000A0E4();
+int fn_800214A8(int result); // result code -> error code
+void fn_4_6A12C(); // the network layer's frame (SNetStartupTask.cpp)
+void fn_4_6A220(void* ctx, void (*callback)(void* ctx, bool ok)); // starts it
+void fn_4_6A268(); // stops it
+void fn_4_EB2E8(void* sys);
+void fn_4_3C710(void* clock); // the clock's frame (placeholder)
+void fn_4_64D60();  // the god system's frame
+void fn_4_64E48();
+int fn_4_145F4();
+int fn_4_14688();
+SAccountPlayer* fn_4_1485C(int account); // the player with an account id (placeholder)
+void fn_4_13B74(const char* text, int a); // shows a notice (placeholder)
+extern MsWorldRecord lbl_8017C690; // the world's record
+}
+void HostA05B0();
+void HostA05E8();
+extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
+extern u8 lbl_4_bss_54520;        // the world was continued/published
+extern int lbl_4_bss_53FAC;       // the god system's state
+extern s8 lbl_4_bss_53FD8;        // it failed
+extern void* gClientsActive;
+extern Mode* gCurrentMode;
+extern const char* const lbl_4_rodata_263BC; // the notice title
+
+// The master server's player list (0x2008).
+struct PlayerListReply {
+    /* 0x0 */ int mResult;
+    /* 0x4 */ s8 mCount;
+    /* 0x8 */ int mAccounts[1];
+};
+
+struct NoticeReply {
+    /* 0x0 */ int unk0;
+    /* 0x4 */ int mAccount;
+};
+
+void SModeGame::Enter() {
+    HostA05B0();
+    lbl_804D79DD = 1;
+    gActingList.ToWorldView();
+    mSocket = &lbl_4_bss_54548;
+    mReporting = 1;
+    mReportTimer = 1;
+    mPlayersAsked = 0;
+    fn_4_6A220(this, OnNetStartup);
+    fn_800309F4(0);
+    if (mSocket->IsConnected()) {
+        if (lbl_4_bss_53FAC == 0) {
+            mSocket->mUnk148 = 1;
+            SetStep(1);
+        } else {
+            fn_800081DC(&lbl_8017C690);
+            fn_4_64E48();
+            SetStep(0);
+        }
+        mSocket->SetNoticeCallbacks(this, OnText, (MsReplyCallback)OnNotice);
+    } else {
+        SetStep(1);
+    }
+    if (lbl_804D6DFB) {
+        fn_80029D50(0x21C);
+        fn_80029A78(0x21C, 100, 0x40, 0, 0, 0);
+    }
+    gTaskProcessManager.SetState(0, 1);
+    gTaskDrawManager.SetState(0, 1);
+    gTaskDrawManager.SetState(1, 1);
+    gTaskProcessManager.SetState(6, 2);
+    gTaskDrawManager.SetState(5, 2);
+    fn_80030A38(0, 0x2D);
+}
+
+void SModeGame::Exit() {
+    fn_80029D50(0x21C);
+    lbl_4_bss_54520 = 0;
+    fn_4_6A268();
+    fn_4_EB2E8(gClientsActive);
+    mSocket->OnError(0);
+    HostA05E8();
+    gActingList.Shutdown();
+    fn_8000A0E4();
+    lbl_804D79DD = 0;
+}
+
+void SModeGame::Update() {
+    fn_4_6A12C();
+    if (mState != NULL) {
+        mState->Update();
+    }
+    fn_4_3C710(mClock);
+    fn_4_64D60();
+    switch (mStep) {
+    case 0:
+        UpdateWait();
+        break;
+    case 1:
+        UpdatePlay();
+        break;
+    case 2:
+        UpdateClear();
+        break;
+    case 4:
+        Exit();
+        fn_8000586C(0xB, 1);
+        return;
+    }
+    TaskManager* process = &gTaskProcessManager;
+    process->Execute();
+}
+
+void SModeGame::Draw() {
+    TaskManager* draw = &gTaskDrawManager;
+    draw->Execute();
+}
+
+void SModeGame::SetStep(int step) {
+    if (mStep != step) {
+        switch (step) {
+        case 1:
+            gActingList.Forward4();
+            break;
+        case 2:
+            gActingList.Forward5();
+            break;
+        }
+        mStep = step;
+    }
+}
+
+// Waits for the god system to start.
+void SModeGame::UpdateWait() {
+    if (lbl_4_bss_53FAC == 0) {
+        if (lbl_4_bss_53FD8) {
+            SetStep(4);
+            return;
+        }
+        mSocket->mUnk148 = 1;
+        SetStep(1);
+    }
+}
+
+void SModeGame::UpdatePlay() {
+    if (mSocket->IsConnected()) {
+        if (lbl_804D6D48 == 0x12 && !mPlayersAsked) {
+            mSocket->Request2008(this, OnPlayerList);
+            mPlayersAsked = 1;
+        }
+        if (mReporting) {
+            if (mReportTimer > 0) {
+                if (--mReportTimer == 0) {
+                    s8 b = fn_4_145F4();
+                    s8 a = fn_4_14688();
+                    mSocket->Request2004(this, OnReported, a, b);
+                }
+            }
+        }
+    }
+}
+
+// The players the master server still lists leave.
+void SModeGame::OnPlayerList(void* ctx, void* reply) {
+    PlayerListReply* r = (PlayerListReply*)reply;
+    if (r->mResult == 0) {
+        int n = r->mCount;
+        for (int i = 0; i < n; i++) {
+            SAccountPlayer* p = fn_4_1485C(r->mAccounts[i]);
+            if (p) {
+                p->SetLeft();
+            }
+        }
+    }
+}
+
+void SModeGame::OnReported(void* ctx, int result) {
+    SModeGame* self = (SModeGame*)ctx;
+    if (result == 0) {
+        self->mReportTimer = self->mSocket->GetUnk144Seconds();
+        return;
+    }
+    if (result == 2) {
+        self->mSocket->OnError(fn_800214A8(result));
+        return;
+    }
+    self->mSocket->OnError(0);
+}
+
+void SModeGame::OnText(void* ctx, const char* text) {
+    fn_4_13B74(lbl_4_rodata_263BC, 10);
+    fn_4_13B74(text, 10);
+}
+
+int SModeGame::OnNotice(void* ctx, void* reply) {
+    SAccountPlayer* p = fn_4_1485C(((NoticeReply*)reply)->mAccount);
+    if (p) {
+        p->SetLeft();
+    }
+    return 0;
+}
+
+void SModeGame::StopReporting() {
+    if (mSocket->IsConnected()) {
+        mSocket->Request2005(0, 0, 2);
+        mReporting = 0;
+    }
+}
+
+void SModeGame::ClearWorld(int kind) {
+    mSocket->ClearCallbacks();
+    ChangeState(new (this) SModeStateWorldClear(this, kind));
+    SetStep(2);
+}
+
+void SModeGame::UpdateClear() {}
+
+void SModeGame::OnNetStartup(void* ctx, bool ok) {
+    SModeGame* self = (SModeGame*)ctx;
+    if (ok) {
+        self->SetStep(3);
+        gTaskProcessManager.SetState(0, 2);
+        fn_80029D50(0x21C);
+        return;
+    }
+    self->SetStep(4);
+}
+
+SModeGame* SModeGame::Get() {
+    Mode* mode = gCurrentMode;
+    if (mode->mId != 0x11) {
+        while (true) {
+        }
+    }
+    return (SModeGame*)mode;
+}
+
+void SModeGame::Nop() {}
