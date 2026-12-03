@@ -13,6 +13,9 @@
 #include "game/main/Menu.h"
 #include "game/main/Pad.h"
 
+// A menu's stack, read through a call (loaded before the points are built).
+static inline MenuStack* MenuStackOf(Menu* menu) { return menu->mStack; }
+
 extern "C" {
 int sprintf(char* s, const char* format, ...);
 char* strcpy(char* dst, const char* src);
@@ -342,13 +345,13 @@ int MenuWorldCreateStrategy::Choose(int sel) {
         break;
     }
     case 5:
-        new MenuFix(Point(0x9A, 0xD7), this, mMenu->mStack, (const MenuFix::Desc*)&sRepeatDesc);
+        new MenuFix(Point(0x9A, 0xD7), this, MenuStackOf(mMenu), (const MenuFix::Desc*)&sRepeatDesc);
         break;
     case 7:
-        new MenuYesNo(yes, this, mMenu->mStack, OnConfirm, 1, 0);
+        new MenuYesNo(yes, this, MenuStackOf(mMenu), OnConfirm, 1, 0);
         break;
     case 8:
-        new MenuYesNo(yes, this, mMenu->mStack, OnQuit, 1, 0);
+        new MenuYesNo(yes, this, MenuStackOf(mMenu), OnQuit, 1, 0);
         break;
     }
     return 0;

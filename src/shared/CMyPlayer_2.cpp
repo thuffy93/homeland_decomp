@@ -1712,11 +1712,14 @@ extern const char* const lbl_3_rodata_26BCC;
 extern const char* const lbl_3_rodata_26C64;
 extern const char* const lbl_3_rodata_26C6C;
 
+// A menu's stack, read through a call (loaded before the points are built).
+static inline MenuStack* MenuStackOf(Menu* menu) { return menu->mStack; }
+
 static MoneySpec sGiveMoney = {0x10, 8, fn_3_2F2C0, fn_3_2F51C};
 static MoneySpec sDropMoney = {0x10, 8, fn_3_2F3F8, fn_3_2F51C};
 
 static inline void AskYesNo(CMyPlayer* p, Menu* menu, const char* question) {
-    MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, menu->mStack, (MenuRingYesNoCallback)fn_3_2EF38, 1, 0,
+    MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EF38, 1, 0,
                                          MenuPoint(0, 0), question);
     fn_80012418(m->mFrame);
 }
@@ -1814,21 +1817,21 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
     case 4: {
         char text[0x100];
         sprintf(text, "%s\x82\xf0\x82\xb7\x82\xc4\x82\xdc\x82\xb7\x82\xa9\x81\x48", item->GetName());
-        MenuRingYesNo* m = new MenuRingYesNo(sCenter, p, menu->mStack, (MenuRingYesNoCallback)fn_3_2EE3C, 1, 0,
+        MenuRingYesNo* m = new MenuRingYesNo(sCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EE3C, 1, 0,
                                              MenuPoint(0, 0), text);
         fn_80012418(m->mFrame);
         return 0;
     }
     case 5:
         if (item->mKind == 1) {
-            new MenuMoney(MenuPoint(0x168, 0x8C), p, menu->mStack, &sGiveMoney, 0, p->GetMoney());
+            new MenuMoney(MenuPoint(0x168, 0x8C), p, MenuStackOf(menu), &sGiveMoney, 0, p->GetMoney());
         } else {
             fn_3_2F2C0(0, p);
         }
         return 0;
     case 6:
         if (item->mKind == 1) {
-            new MenuMoney(MenuPoint(0x168, 0x8C), p, menu->mStack, &sDropMoney, 0, p->GetMoney());
+            new MenuMoney(MenuPoint(0x168, 0x8C), p, MenuStackOf(menu), &sDropMoney, 0, p->GetMoney());
         } else {
             fn_3_2F3F8(0, p);
         }
@@ -2146,7 +2149,7 @@ int DuplicateItem(BackpackOwner* owner, Item* item, Menu* menu) {
         while (true) {
         }
     }
-    MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, owner, menu->mStack, (MenuRingYesNoCallback)fn_3_2F998, 1, 0,
+    MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, owner, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2F998, 1, 0,
                                          MenuPoint(0, 0), text);
     fn_80012418(m->mFrame);
     return 0;
