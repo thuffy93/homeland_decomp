@@ -862,14 +862,14 @@ static inline const WTechniqueInfo& WTechnique(int id) {
     if (id < 1 || id >= 0xFB) {
         HANG();
     }
-    return W_TECHNIQUE_INFO[id];
+    return *(const WTechniqueInfo*)&((const u8*)W_TECHNIQUE_INFO)[id * 0x14];
 }
 
 static inline WTechniqueClass& WTechniqueClassOf(int cls) {
     if (cls >= 0x1F) {
         HANG();
     }
-    return W_TECHNIQUE_CLASS[cls];
+    return *(WTechniqueClass*)&((u8*)W_TECHNIQUE_CLASS)[cls * 8];
 }
 
 void World13B2E0(int id, int arg, void* target) {
@@ -880,14 +880,14 @@ void World13B2E0(int id, int arg, void* target) {
     u16 tid;
     if (target) {
         int cls = WTechnique(id).mClass;
-        if ((WTechniqueClassOf(cls).mFlags & 3) != 1) {
+        if ((u32)(WTechniqueClassOf(cls).mFlags & 3) != 1) {
             tid = 0xFFFF;
         } else {
             tid = WorldLookup(target)->mId;
         }
     } else {
         int cls = WTechnique(id).mClass;
-        if (id == 0xF8 || (WTechniqueClassOf(cls).mFlags & 3) != 1) {
+        if (id == 0xF8 || (u32)(WTechniqueClassOf(cls).mFlags & 3) != 1) {
             tid = 0xFFFF;
         } else {
             return;
@@ -923,7 +923,7 @@ bool World13B6F0(int id, void* target) {
         }
     }
     int cls = WTechnique(id).mClass;
-    if ((WTechniqueClassOf(cls).mFlags & 3) != 1) {
+    if ((u32)(WTechniqueClassOf(cls).mFlags & 3) != 1) {
         return 1;
     }
     if (target) {
@@ -986,8 +986,9 @@ void World13B9EC(int model) {
 
 void World13BAC4() {
     SCreature* c = CurrentWorld13C();
-    if (c->mParams.mSlots[0xB] != CONDITION_NONE) {
-        c->mParams.Remove(0xB);
+    SCondition* cond = &c->mParams;
+    if (cond->mSlots[0xB] != CONDITION_NONE) {
+        cond->Remove(0xB);
         PhenomenonRevertDisguise ph(0x3F, c, 0, 0);
         PhenomenonResult result;
         result.mFlags = 0;
