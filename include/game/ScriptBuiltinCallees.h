@@ -334,6 +334,8 @@ int fn_4_138F8(void*, int, int, int);
 #define SBC_A0888 fn_4_138F8
 int fn_4_139B0(int, bool, int, int);
 #define SBC_A0920 fn_4_139B0
+int fn_4_13A20(int, int, int);
+#define SBC_A0924 fn_4_13A20
 int fn_4_13AD8(void);
 #define SBC_A09BC fn_4_13AD8
 int fn_4_13B40(void);
@@ -344,6 +346,10 @@ int fn_4_13D00(int, int);
 #define SBC_A0B54 fn_4_13D00
 int fn_4_13D34(int, int);
 #define SBC_A0B58 fn_4_13D34
+int fn_4_13D38(int, int);
+#define SBC_A0BD8 fn_4_13D38
+int fn_4_13D98(int, int);
+#define SBC_A0C2C fn_4_13D98
 int fn_4_13DF8(int);
 #define SBC_A0C80 fn_4_13DF8
 void fn_4_69C9C(void);
@@ -3475,6 +3481,8 @@ int fn_2_A0888(void*, int, int, int);
 #define SBC_A0888 fn_2_A0888
 int fn_2_A0920(int, bool, int, int);
 #define SBC_A0920 fn_2_A0920
+int fn_2_A0924(int, int, int);
+#define SBC_A0924 fn_2_A0924
 int fn_2_A09BC(void);
 #define SBC_A09BC fn_2_A09BC
 int fn_2_A09F0(void);
@@ -3485,6 +3493,10 @@ int fn_2_A0B54(int, int);
 #define SBC_A0B54 fn_2_A0B54
 int fn_2_A0B58(int, int);
 #define SBC_A0B58 fn_2_A0B58
+int fn_2_A0BD8(int, int);
+#define SBC_A0BD8 fn_2_A0BD8
+int fn_2_A0C2C(int, int);
+#define SBC_A0C2C fn_2_A0C2C
 int fn_2_A0C80(int);
 #define SBC_A0C80 fn_2_A0C80
 void fn_2_A0E10(void);

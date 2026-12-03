@@ -13,8 +13,38 @@
 #define NULL 0
 #endif
 
+// The running script's owner (gScriptManager->mThreads->+0x9228), read
+// through the manager's address as in the original.
+static inline u32 ScriptMgr() {
+    return SBD_A8FBC;
+}
+static inline u32 RunningOwner(u32 mgr) {
+    return *(u32*)(*(u32*)mgr + 0x9228);
+}
+
+static inline int LookupWorldKey(void* name) {
+    u32 obj = (u32)SBC_11EA74((int)name);
+    if (obj == 0 || (obj & 3)) {
+        while (true) {
+        }
+    }
+    return SBC_BD92C((int)obj);
+}
+
 void Host146C7C(int arg0) {
     SBC_A0B58((int)(2), (int)(arg0));
+}
+
+void SBC_146CA4(void* name, int arg) {
+    SBC_A0BD8(LookupWorldKey(name), arg);
+}
+
+void SBC_146CF0(int arg) {
+    u32 mgr = ScriptMgr();
+    u32 owner;
+    if (mgr != 0 && (owner = RunningOwner(mgr)) != 0) {
+        SBC_A0C2C(owner, arg);
+    }
 }
 
 void Host146D3C(int arg0) {
@@ -37,12 +67,48 @@ loop_2:
     SBC_A09BC();
 }
 
+#ifdef MODULE_SERVER
+extern "C" void fn_4_13B0C(int owner);
+void SBC_146DB8() {
+    u32 mgr = ScriptMgr();
+    u32 owner;
+    if (mgr != 0 && (owner = RunningOwner(mgr)) != 0) {
+        fn_4_13B0C(owner);
+    }
+}
+#else
+extern "C" void* lbl_804D6FB8;
+void SBC_146DB8() {
+    SBC_8000C980((int)lbl_804D6FB8);
+}
+#endif
+
 void Host146DE4(u16 arg0, s8* arg1, int arg2) {
     SBC_A07F0((int)(arg1), (bool)(arg2 != 0), (int)((s32) arg0));
 }
 
+void SBC_146E18(int arg0, void* name, const char* text) {
+    SBC_A0888((void*)LookupWorldKey(name), (int)text, 0, 0);
+}
+
+void SBC_146E70(int arg0, const char* text, int a, int b) {
+    SBC_A0920((int)text, a != 0, 0, (u8)(b != 0));
+}
+
+void SBC_146EAC(int arg0, const char* text) {
+    u32 mgr = ScriptMgr();
+    u32 owner;
+    if (mgr != 0 && (owner = RunningOwner(mgr)) != 0) {
+        SBC_A0924(owner, (int)text, 0);
+    }
+}
+
 void Host146EF8() {
 
+}
+
+int SBC_146EFC() {
+    return *(u8*)&SBD_49B14 ? 1 : 0;
 }
 
 void Host146F14() {

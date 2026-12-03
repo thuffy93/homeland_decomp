@@ -1161,11 +1161,13 @@ int ScriptObj::OpAppendPlayerName(int* args) {
         while (true) {
         }
     }
+#ifndef MODULE_SERVER
     NamedObject* p = PlayerC9CAC();
     strcpy(&mText[mTextLength], p->mVtable->GetName(p));
     while (mText[mTextLength] != 0) {
         mTextLength++;
     }
+#endif
     return 0;
 }
 
