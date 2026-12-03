@@ -39,11 +39,18 @@ struct TCellIter : public CellArray::Iterator {
     u32 unk8;
 };
 
+struct SZonePassengerGroupArray;
+
+// A walk over the object lists: its out-of-line constructor returns the
+// iterator (Host10C27C.cpp).
+struct SZonePassengerGroupIter : public TCellIter {
+    SZonePassengerGroupIter(SZonePassengerGroupArray* array);
+};
+
 // The object lists (Host10C27C.cpp has the members).
 struct SZonePassengerGroupArray {
     ~SZonePassengerGroupArray();
 
-    TCellIter Begin();
     void Setup();
     void Release();
     SZonePassengerGroup* Find(void* object);

@@ -511,7 +511,7 @@ u8 CanStartList(int id, s16 value) {
     if (ZoneFlag(id)) {
         return 0;
     }
-    TCellIter it = sListPool.Begin();
+    TCellIter it = SZonePassengerGroupIter(&sListPool);
     for (; !it.IsEnd(); it.Next()) {
         List10C* list = (List10C*)it.Get();
         if (id == list->mB && list->m1C != 0 && value != list->m2C) {
@@ -1131,7 +1131,7 @@ void ListState2(List10C* list) {
         return;
     }
     if (list->m1C != 0) {
-        TCellIter it = sListPool.Begin();
+        TCellIter it = SZonePassengerGroupIter(&sListPool);
         for (; !it.IsEnd(); it.Next()) {
             List10C* other = (List10C*)it.Get();
             if (other != list && other->m2C != list->m2C && other->mB == list->mB) {

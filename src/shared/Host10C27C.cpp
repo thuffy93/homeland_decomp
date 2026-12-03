@@ -2,7 +2,8 @@
 // its walk, setup ("SZonePassengerGroupArray", 18 cells of 0x34; the
 // server's 35), release, the list holding an object and whether a list
 // with a value exists. Names are placeholders.
-// NONMATCHING: Begin (92%): the original also returns the result pointer.
+// The walk is an iterator class whose out-of-line constructor (returning
+// this) callers copy from.
 #include "types.h"
 #include "game/common.h"
 #include "game/ZonePools.h"
@@ -15,9 +16,7 @@
 
 u8 RangeFilterRejects(void* filter, void* obj);
 
-TCellIter SZonePassengerGroupArray::Begin() {
-    return TCellIter(&mCells);
-}
+SZonePassengerGroupIter::SZonePassengerGroupIter(SZonePassengerGroupArray* array) : TCellIter(&array->mCells) {}
 
 void SZonePassengerGroupArray::Setup() {
     mCells.Create(2, 0x34, PLAYER_MAX, (int)"SZonePassengerGroupArray");
@@ -28,7 +27,7 @@ void SZonePassengerGroupArray::Release() {
 }
 
 SZonePassengerGroup* SZonePassengerGroupArray::Find(void* object) {
-    TCellIter it = Begin();
+    TCellIter it = SZonePassengerGroupIter(this);
     for (; !it.IsEnd(); it.Next()) {
         void* list = it.Get();
         if (RangeFilterRejects(list, object)) {
@@ -39,7 +38,7 @@ SZonePassengerGroup* SZonePassengerGroupArray::Find(void* object) {
 }
 
 u8 SZonePassengerGroupArray::HasValue(s16 value) {
-    TCellIter it = Begin();
+    TCellIter it = SZonePassengerGroupIter(this);
     for (; !it.IsEnd(); it.Next()) {
         if (value == *(s16*)((u8*)it.Get() + 0x2C)) {
             return 1;
