@@ -531,6 +531,11 @@ extern u8 lbl_3_bss_54BE0[]; // the socket (NetMsg.cpp)
 extern const char* const lbl_3_rodata_26E30;       // the time-out message (placeholder)
 extern "C" int fn_3_2C534(CMyPlayer* p, int result);
 
+// A player's menu stacks, read through a call: the menus then load them
+// before building their points.
+template <class T> static inline MenuStack* PlayerMenu(T* p) { return (MenuStack*)p->mMenu; }
+template <class T> static inline MenuStack* PlayerRemoteMenu(T* p) { return (MenuStack*)p->mRemoteMenu; }
+
 // Shows the time-out message after 15 minutes without input; after 90
 // seconds, tells the host the player is idle every 300 frames.
 #pragma push
@@ -540,7 +545,7 @@ extern "C" void fn_3_2C3BC(CMyPlayer* p) {
     if (lbl_804D784C > 54000) {
         ((SocketBase*)lbl_3_bss_54BE0)->OnError(0);
         MenuPoint pos = MenuText::Place(MenuPoint(320, 240), lbl_3_rodata_26E30, 20);
-        MenuText* text = new MenuText(pos, p, (MenuStack*)p->mRemoteMenu, (MenuText::Callback)fn_3_2C534, 0);
+        MenuText* text = new MenuText(pos, p, PlayerRemoteMenu(p), (MenuText::Callback)fn_3_2C534, 0);
         if (!text) {
             while (true) {
             }
@@ -1323,7 +1328,7 @@ static MenuLayout sBindLayout = {
 };
 
 Menu* CMyPlayer::OpenMainMenu() {
-    return new MenuRing(MenuPoint(320, 240), this, (MenuStack*)mMenu, &sMainLayout, 4, 1, MenuPoint(0, 0), sNoTitle);
+    return new MenuRing(MenuPoint(320, 240), this, PlayerMenu(this), &sMainLayout, 4, 1, MenuPoint(0, 0), sNoTitle);
 }
 
 extern "C" int lbl_804D7628; // (main.dol)
@@ -1339,7 +1344,7 @@ Menu* CMyPlayer::V128() {
         return 0;
     }
     MenuRing* menu =
-        new MenuRing(MenuPoint(320, 240), this, (MenuStack*)mMenu, &sBindLayout, 4, 1, MenuPoint(0, 0), "");
+        new MenuRing(MenuPoint(320, 240), this, PlayerMenu(this), &sBindLayout, 4, 1, MenuPoint(0, 0), "");
     fn_80029D18(20);
     menu->Lock();
     *(u16*)((u8*)menu->mFrame + 0x6C) = 0x7E;
@@ -1361,7 +1366,7 @@ static const MenuGrid sBagGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
 extern "C" void fn_3_2DEC0(CMyPlayer* p) {
     MenuGrid grid = sBagGrid;
     grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
-    new MenuBackpack(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mMenu, &grid);
+    new MenuBackpack(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerMenu(p), &grid);
 }
 
 class StateCCPMenuJintoriStatus : public ActionStateCCP {
@@ -1421,7 +1426,7 @@ extern "C" int fn_3_2DFE8(CMyPlayer* p, Menu* menu) {
 static MenuLayout sConnectLayout = {{0, 0, &sDisconnect, 0, &sTurn, 0, &sConnect, 0}, 0, 116.0f};
 
 extern "C" Menu* fn_3_2E050(CMyPlayer* p) {
-    return new MenuRing(MenuPoint(320, 240), p, (MenuStack*)p->mMenu, &sConnectLayout, 6, 1, MenuPoint(0, 0), "");
+    return new MenuRing(MenuPoint(320, 240), p, PlayerMenu(p), &sConnectLayout, 6, 1, MenuPoint(0, 0), "");
 }
 
 // MenuStatusMy's constructor (MenuStrategyStatusMy.cpp).
@@ -1505,7 +1510,7 @@ Menu* CMyPlayer::V120() {
     }
     MenuPoint center(320, 0x130);
     MenuPoint offset(0x5E, 0x186);
-    Menu* menu = new MenuSpiral(&center, this, (MenuStack*)mMenu, &sSpiral, sel, (int)&offset);
+    Menu* menu = new MenuSpiral(&center, this, PlayerMenu(this), &sSpiral, sel, (int)&offset);
     mBindersDown = 0;
     return menu;
 }
@@ -1542,7 +1547,7 @@ static MenuLayout sCommandLayout = {
 };
 
 extern "C" Menu* fn_3_2E2E4(CMyPlayer* p) {
-    return new MenuRing(sCenter, p, (MenuStack*)p->mMenu, &sCommandLayout, 4, 1, MenuPoint(0, 0), "");
+    return new MenuRing(sCenter, p, PlayerMenu(p), &sCommandLayout, 4, 1, MenuPoint(0, 0), "");
 }
 #endif
 
@@ -1877,7 +1882,7 @@ extern "C" CCreature* fn_3_24074(CCreature* c, int condition); // (placeholder)
 
 static inline void ShowText(CMyPlayer* p, const char* text) {
     MenuPoint pos = MenuText::Place(MenuPoint(320, 240), text, 20);
-    MenuText* m = new MenuText(pos, p, (MenuStack*)p->mMenu, 0, 0);
+    MenuText* m = new MenuText(pos, p, PlayerMenu(p), 0, 0);
     strcpy(m->mText, text);
     int h = MenuText::TextHeight(m->mText, m->mFrame->mFontSize);
     int w = MenuText::TextWidth(m->mText, m->mFrame->mFontSize);
@@ -2046,7 +2051,7 @@ public:
 // Opens the bond item menu for a bond item.
 extern "C" void fn_3_2F524(CMyPlayer* p, CItem* item) {
     p->mBondMenu =
-        new MenuBondItem(MenuPoint(240, 120), p, (MenuStack*)p->mMenu, (CCreature*)item, fn_3_2F5A4, fn_3_2F69C);
+        new MenuBondItem(MenuPoint(240, 120), p, PlayerMenu(p), (CCreature*)item, fn_3_2F5A4, fn_3_2F69C);
 }
 
 class MenuBondSub : public Menu {
@@ -2062,7 +2067,7 @@ extern "C" int fn_3_2F5A4(CControllablePlayer* player, MenuBondItem* menu) {
         StateCCPWaitTalk::sB = 0xFFFF;
         return 3;
     }
-    new MenuBondSub(player, (MenuStack*)player->mMenu, menu);
+    new MenuBondSub(player, PlayerMenu(player), menu);
     return 0;
 }
 
@@ -2101,7 +2106,7 @@ static const MenuGrid sImbibeGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
 extern "C" void fn_3_2F6D8(CMyPlayer* p) {
     MenuGrid grid = sImbibeGrid;
     grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
-    new MenuBackpackFeatImbibeItem(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mMenu, &grid);
+    new MenuBackpackFeatImbibeItem(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerMenu(p), &grid);
 }
 
 // Sends the imbibe feat on an item.
@@ -2131,7 +2136,7 @@ static const MenuGrid sDuplicateGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
 extern "C" void fn_3_2F828(CMyPlayer* p) {
     MenuGrid grid = sDuplicateGrid;
     grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
-    new MenuBackpackFeatDuplicateItem(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mMenu, &grid);
+    new MenuBackpackFeatDuplicateItem(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerMenu(p), &grid);
 }
 
 extern "C" void fn_8001B56C(int value, char* out); // formats a number (main.dol)
@@ -2729,7 +2734,7 @@ extern "C" void fn_3_30AF4(CMyPlayer* p, mpsStream* s) {
     MenuPoint offset;
     offset.x = ox;
     offset.y = oy;
-    MenuRing* m = new MenuRing(center, p, (MenuStack*)p->mRemoteMenu, &sTextRingLayout, dir, 1, offset, caption);
+    MenuRing* m = new MenuRing(center, p, PlayerRemoteMenu(p), &sTextRingLayout, dir, 1, offset, caption);
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
     }
@@ -2762,7 +2767,7 @@ extern "C" void fn_3_30D84(CMyPlayer* p, const QuestionMsg* msg) {
     pos.x = msg->mX;
     sQuestion[msg->mLength] = 0;
     pos.y = y;
-    MenuYesNo* m = new MenuYesNo(pos, p, (MenuStack*)p->mRemoteMenu, (MenuYesNoCallback)fn_3_2FAFC, 1, sQuestions, 1, 1);
+    MenuYesNo* m = new MenuYesNo(pos, p, PlayerRemoteMenu(p), (MenuYesNoCallback)fn_3_2FAFC, 1, sQuestions, 1, 1);
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
     }
@@ -2832,7 +2837,7 @@ extern "C" void fn_3_30F00(CMyPlayer* p, const ShopMsg* msg) {
 }
 
 extern "C" void fn_3_30F9C(CMyPlayer* p) {
-    Menu* m = new MenuShopSell((BackpackOwner*)p, (MenuStack*)p->mRemoteMenu);
+    Menu* m = new MenuShopSell((BackpackOwner*)p, PlayerRemoteMenu(p));
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
     }
@@ -2852,7 +2857,7 @@ void fn_3_2FF9C(BackpackOwner* owner);
 }
 
 extern "C" void fn_3_31004(CMyPlayer* p, const MasterMsg* msg) {
-    Menu* m = new MenuMasterTechList(p, (MenuStack*)p->mRemoteMenu, msg->mCount, msg->mIds,
+    Menu* m = new MenuMasterTechList(p, PlayerRemoteMenu(p), msg->mCount, msg->mIds,
                                      (MenuMasterTechList::Handler)fn_3_2FF04, (MenuMasterTechList::Handler)fn_3_2FF50,
                                      (MenuMasterTechList::Handler)fn_3_2FF9C);
     if (lbl_804D6DA4) {
@@ -2918,7 +2923,7 @@ extern "C" void fn_3_31114(CMyPlayer* p, const NumberMsg* msg) {
     sNumber.mMax = msg->mMax;
     sNumber.mWidth = (digits + 1) / 2;
     sNumber.mValue = msg->mValue;
-    Menu* m = new MenuNumber(MenuPoint(msg->mX, msg->mY), p, (MenuStack*)p->mRemoteMenu, &sNumber);
+    Menu* m = new MenuNumber(MenuPoint(msg->mX, msg->mY), p, PlayerRemoteMenu(p), &sNumber);
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
     }
@@ -2980,7 +2985,7 @@ extern "C" void fn_3_313BC(CMyPlayer* p, const TextMsg* msg) {
     if (msg->mY >= 0) {
         pos.y = msg->mY;
     }
-    MenuText* m = new MenuText(pos, p, (MenuStack*)p->mRemoteMenu, (MenuText::Callback)fn_3_2FC40, 5);
+    MenuText* m = new MenuText(pos, p, PlayerRemoteMenu(p), (MenuText::Callback)fn_3_2FC40, 5);
     if (!m) {
         while (true) {
         }
@@ -3005,7 +3010,7 @@ public:
 };
 
 extern "C" void fn_3_314E8(CMyPlayer* p, const PosMsg* msg) {
-    Menu* m = new MenuMap(p, (MenuStack*)p->mMenu, msg->mX, msg->mY, (int (*)(void*, int))fn_3_2FC40);
+    Menu* m = new MenuMap(p, PlayerMenu(p), msg->mX, msg->mY, (int (*)(void*, int))fn_3_2FC40);
     if (!m) {
         while (true) {
         }
@@ -3254,7 +3259,7 @@ static const MenuGrid sValuablesGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
 extern "C" void fn_3_31A34(CMyPlayer* p) {
     MenuGrid grid = sValuablesGrid;
     grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
-    Menu* m = new MenuBackpackValuables(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mRemoteMenu, &grid);
+    Menu* m = new MenuBackpackValuables(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerRemoteMenu(p), &grid);
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
     }
@@ -3265,7 +3270,7 @@ static const MenuGrid sKeeperGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
 extern "C" void fn_3_31AE0(CMyPlayer* p, const u8* msg) {
     MenuGrid grid = sKeeperGrid;
     grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
-    Menu* m = new MenuItemKeeperValuables(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mRemoteMenu, &grid,
+    Menu* m = new MenuItemKeeperValuables(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerRemoteMenu(p), &grid,
                                           msg + 2);
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
@@ -3277,7 +3282,7 @@ static const MenuGrid sDropGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
 extern "C" void fn_3_31B9C(CMyPlayer* p, const u8* msg) {
     MenuGrid grid = sDropGrid;
     grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
-    Menu* m = new MenuBackpackDrop(MenuPoint(20, 0x56), (BackpackOwner*)p, (MenuStack*)p->mRemoteMenu, &grid,
+    Menu* m = new MenuBackpackDrop(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerRemoteMenu(p), &grid,
                                    ((const s8*)msg)[2]);
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
@@ -3373,7 +3378,7 @@ extern "C" void fn_3_31DBC(CMyPlayer* p, mpsStream* s) {
         s->ReadS8(&e->mKind);
         s->ReadU8(&e->mFlags);
     }
-    new MenuGodTechChase(MenuPoint(0x50, 0x50), p, (MenuStack*)p->mRemoteMenu, entries, count,
+    new MenuGodTechChase(MenuPoint(0x50, 0x50), p, PlayerRemoteMenu(p), entries, count,
                          (MenuGodTechChase::Handler)fn_3_2DFE8);
 #endif
 }
@@ -3442,7 +3447,7 @@ extern "C" void fn_3_31F90(CMyPlayer* p, const s16* msg) {
     grid.mCount = count;
     grid.mHeight = (count < 10 ? count : 10) * 23 + 16;
     grid.mRows = count < 10 ? count : 10;
-    Menu* m = new MenuWorldChargeSheet(MenuPoint(40, y), (MenuStack*)p->mRemoteMenu, &grid, &gWorldChargeSheet,
+    Menu* m = new MenuWorldChargeSheet(MenuPoint(40, y), PlayerRemoteMenu(p), &grid, &gWorldChargeSheet,
                                        &p->mId);
     m->mFrame->SetCursor(grid.mCount - 1);
 #endif
