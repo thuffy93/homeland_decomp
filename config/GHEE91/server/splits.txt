@@ -2353,17 +2353,16 @@ server/unk_095154.cpp:
 	.bss        start:0x000599F8 end:0x00059A50
 
 server/TState_GodSystem.cpp:
-	.text       start:0x000956A4 end:0x00096C38
+	.text       start:0x000956A4 end:0x00096CA0
 	.ctors      start:0x00000560 end:0x00000564
 	.rodata     start:0x00026698 end:0x000266A0
-	.data       start:0x00010BF0 end:0x00010C68
+	.data       start:0x00010BF0 end:0x00010CD0
 	.bss        start:0x00059A50 end:0x00059C70
 
 server/GodStateHandler.cpp:
-	.text       start:0x00096C38 end:0x00096D84
+	.text       start:0x00096CA0 end:0x00096D84
 	.ctors      start:0x00000564 end:0x00000568
 	.rodata     start:0x000266A0 end:0x00029D98
-	.data       start:0x00010C68 end:0x00010CD0
 	.bss        start:0x00059C70 end:0x00059CC8
 
 server/unk_096D84.cpp:

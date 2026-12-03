@@ -1,9 +1,6 @@
-// The god system's screen machine's vtables, destructor and Get (server
-// GodStateHandler; the handler itself is TState_GodSystem's gActingList),
-// and the god system's map tables.
-// NONMATCHING: the destructor (96%) has the implicit destructor's second
-// null check; .data: the original emits GodStateHandler's name and RTTI
-// before TStateHandler's, and that vtable last.
+// The god system's map tables (server GodStateHandler). The handler's
+// implicit destructor, TStateHandler::Get and their vtables follow
+// TState_GodSystem's __sinit, so they belong to that unit.
 #include "types.h"
 #include "game/common.h"
 #include "game/GodState.h"
@@ -461,5 +458,3 @@ extern const u32 lbl_4_rodata_28930[1304] = {
     0x00000000, 0x00000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0xFFFFFFFF,
 };
 
-GodStateHandler::~GodStateHandler() {
-}

@@ -26,8 +26,8 @@ class GodCreature;
 class GodSystem; // the owner type of the screens (the handler passes itself)
 
 
-// The god system's screen machine (gActingList; GodStateHandler.cpp has
-// its vtable and destructor).
+// The god system's screen machine (gActingList; TState_GodSystem.cpp emits
+// its vtable and implicit destructor).
 class GodStateHandler : public TStateHandler<GodSystem, 200> {
 public:
     GodStateHandler() {
@@ -36,7 +36,6 @@ public:
         }
         mOptions = 0;
     }
-    virtual ~GodStateHandler(); // GodStateHandler.cpp
 
     void ToWorldView();
     void Shutdown();

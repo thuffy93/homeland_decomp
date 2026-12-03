@@ -6,8 +6,9 @@
 // and to the detail screen's creatures. TState<GodSystem>'s base virtuals
 // are here. Names are placeholders.
 // NONMATCHING: TickShutdown/StartShutdown/StartRestart (86-91%): register
-// allocation; .data: this unit also emits TStateHandler<GodSystem,
-// 200>'s weak RTTI and vtable (the original's are only in GodStateHandler).
+// allocation. The handler's implicit destructor (96%) has one null check
+// fewer than the original's (whose gActingList may be a class holding a
+// GodStateHandler as its first member).
 #include "types.h"
 #include "game/common.h"
 #include "game/GodState.h"
