@@ -297,7 +297,12 @@ int GodState::MenuKind() {
         return 1;
     }
     if (lbl_4_bss_53FB4 == 1) {
-        return fn_4_145F4() <= 0 ? 2 : 1;
+        int n = fn_4_145F4();
+        int kind = 2;
+        if (n > 0) {
+            kind = 1;
+        }
+        return kind;
     }
     return 1;
 }
