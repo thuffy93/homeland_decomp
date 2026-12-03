@@ -298,8 +298,13 @@ const char* MiracleDesc(int i) {
 
 // The cast miracle's cost is paid (not for the free ones).
 void PayMiracle() {
-    if (sMiracle != 9 && sMiracle != 6) {
+    switch (sMiracle) {
+    case 6:
+    case 9:
+        break;
+    default:
         gActingList.AddPoints(-Miracle(sMiracle)->mCost);
+        break;
     }
 }
 
@@ -400,6 +405,8 @@ int ConfirmMiracle(Menu* menu) {
     case 0:
         PayMiracle();
         return 3;
+    default:
+        return 3;
     case 6:
         return 0;
     case 2:
@@ -441,8 +448,6 @@ int ConfirmMiracle(Menu* menu) {
     case 18:
         text = lbl_4_rodata_26368;
         break;
-    default:
-        return 3;
     }
     fn_4_99890((GodState*)gActingList.mState, text);
     fn_80029D18(0x11);
@@ -745,7 +750,12 @@ struct LightningKind {
 
 // Lightning on the picked creature (three strengths).
 int CastLightning(int i) {
-    SCreature* c = gActingList.CurrentPicked();
+    SCreature* c;
+    int effect;
+    int kind;
+    LightningKind* k;
+    int amount;
+    c = gActingList.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
     }
@@ -772,13 +782,11 @@ int CastLightning(int i) {
     if (i - 2 >= 3) {
         HANG();
     }
-    LightningKind* k = &kinds[i - 2];
-    int effect = k->mEffect;
-    int kind = c->unk2;
-    int amount = k->mBase + fn_8001AB0C(&lbl_801ACAA4, k->mRange);
-    AttackInfo info(0x384, 1, 0, 0, 0, 0);
-    int b = VariantB(0xA4, kind);
-    PhenomenonLightning p(3, amount, VariantA(0x75, kind) + b, 0, info);
+    k = &kinds[i - 2];
+    effect = k->mEffect;
+    amount = k->mBase + fn_8001AB0C(&lbl_801ACAA4, k->mRange);
+    kind = c->unk2;
+    PhenomenonLightning p(3, amount, VariantA(0x75, kind) + VariantB(0xA4, kind), 0, AttackInfo(0x384, 1, 0, 0, 0, 0));
     TechniqueMsg msg;
     PhenomenonResult result;
     result.mFlags = 0;
