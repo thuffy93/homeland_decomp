@@ -32,6 +32,9 @@ extern const ErrorText lbl_3_rodata_3CF8[32];  // the other errors
 extern const ErrorText lbl_3_rodata_7978[25];
 }
 
+// The error texts (generated from the asm).
+#include "shared/ErrorTexts.inc"
+
 static char sText[0x100];
 static char sText2[0x104];
 static char sFormat[] = "\x83\x47\x83\x89\x81\x5B\x83\x52\x81\x5B\x83\x68:[%d]\n%s";
