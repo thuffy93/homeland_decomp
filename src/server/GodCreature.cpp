@@ -89,7 +89,7 @@ u16 GodCreature::GetId() {
 }
 
 void GodCreature::Update() {
-    if (mId != mCreature->mId) {
+    if (mCreature->mId != mId) {
         HANG();
     }
     Vec2 to(mCreature->mPos.x, mCreature->mPos.y);
@@ -99,7 +99,7 @@ void GodCreature::Update() {
     if (dist > 8.0f * mCreature->Base()->WalkSpeed(0)) {
         f32 angle;
         fn_800087E0(&angle, &mPos, &to);
-        fn_800088D0(&mPos, &angle, dist * 0.125f);
+        fn_800088D0(&mPos, &angle, dist / 8.0f);
     } else if (dist > mCreature->Base()->WalkSpeed(0)) {
         f32 speed = mCreature->Base()->WalkSpeed(0);
         f32 angle;
