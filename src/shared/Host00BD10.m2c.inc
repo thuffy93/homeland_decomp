@@ -1,5 +1,7 @@
 // m2c drafts for this unit (tools/codegen/m2cdrive.py); only functions
 // that match are kept. Placeholder names (alone address).
+#include "game/main/mpsStream.h"
+
 #ifndef M2C_FIELD
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #endif
@@ -33,8 +35,33 @@ void HostBD48(int arg0, u16 arg1) {
     SBC_BE88((int)(arg0 + 2), (u16)(arg1), (int)(0), (int)(0x64));
 }
 
+#ifndef MODULE_SERVER
+extern "C" void fn_2_BD78(void* arg0, u16 arg1) {
+    M2C_FIELD(arg0, u16*, 2) = arg1;
+}
+#endif
+
 u16 HostBD80(void* arg0) {
     return M2C_FIELD(arg0, u16*, 2);
+}
+
+void HostBD88(void* arg0, u16 arg1) {
+    u16* p = &M2C_FIELD(arg0, u16*, 2);
+    *p += arg1;
+    *p = *p < 10000 ? *p : 10000;
+}
+
+// Saves the slot pair (SPlayer's equipment slots).
+#ifdef MODULE_SERVER
+#define fn_2_BDB0 fn_4_A970
+#endif
+extern "C" void fn_2_BDB0(s8* arg0, mpsStream* s) {
+    s->WriteS8(*arg0);
+    if (*arg0) {
+        s->WriteS16(M2C_FIELD(arg0, u16*, 2));
+    } else {
+        s->WriteS16(M2C_FIELD(arg0, u16*, 2));
+    }
 }
 
 void HostBE20(s8* arg0, void* arg1) {

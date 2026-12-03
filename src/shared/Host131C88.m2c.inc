@@ -14,12 +14,42 @@
 #endif
 
 
+void SetModeUpdateType(u8 type);
+extern "C" {
+void fn_80006350(void (*done)());
+extern u8 lbl_804D6D59;
+}
+
+#ifdef MODULE_SERVER
+extern "C" void fn_4_C608C() {
+}
+#define fn_2_131D14 fn_4_C60C8
+#define fn_2_131D28 fn_4_C60DC
+#else
+extern "C" void fn_2_131C88() {
+    SetModeUpdateType(0);
+}
+
+extern "C" void fn_2_131CAC() {
+    SetModeUpdateType(1);
+    fn_80006350(fn_2_131C88);
+}
+#endif
+
 void Host131CDC(int arg0) {
     if (arg0 != 0) {
         SBC_A0258((int)(1));
         return;
     }
     SBC_A026C((int)(1));
+}
+
+extern "C" int fn_2_131D14() {
+    return (u8)(lbl_804D6D59 == 0);
+}
+
+extern "C" int fn_2_131D28() {
+    return (u8)(lbl_804D6D59 == 1);
 }
 
 void Host131D40() {

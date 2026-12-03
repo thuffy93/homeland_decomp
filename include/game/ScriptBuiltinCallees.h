@@ -287,9 +287,9 @@ extern int lbl_4_bss_69A60;
 #endif
 #define SBD_59520 lbl_4_bss_69A60
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_69AC0;
+extern int sRandomNames;
 #endif
-#define SBD_59580 lbl_4_bss_69AC0
+#define SBD_59580 sRandomNames
 #ifdef SBD_DECLARE
 extern int gJumpPoints;
 #endif
@@ -3428,9 +3428,9 @@ extern int lbl_2_bss_59520;
 #endif
 #define SBD_59520 lbl_2_bss_59520
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_59580;
+extern int sRandomNames;
 #endif
-#define SBD_59580 lbl_2_bss_59580
+#define SBD_59580 sRandomNames
 #ifdef SBD_DECLARE
 extern int gJumpPoints;
 #endif
