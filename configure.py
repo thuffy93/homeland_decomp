@@ -2663,7 +2663,7 @@ config.libs += [
             Object(NonMatching, "server/FrameJintoriPoint.cpp"),
             Object(NonMatching, "server/MenuWorldCreateStrategy.cpp"),
             Object(NonMatching, "server/MenuGodTargetSelectStrategy.cpp"),
-            Object(NonMatching, "server/MenuGodGame.cpp"),
+            Object(Matching, "server/MenuGodGame.cpp"),
             Object(NonMatching, "server/MIRingGameComment.cpp"),
             Object(Matching, "server/MenuScroll.cpp"),
             Object(NonMatching, "server/unk_0A4860.cpp"),

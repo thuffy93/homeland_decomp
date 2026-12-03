@@ -20,7 +20,7 @@ static const u8 sFrameHidden[1] = {0x40};
 extern "C" {
 int sprintf(char* buf, const char* format, ...);
 void fn_80012418(void* frame);
-void* fn_4_A0FB8(void* mem);        // the game menu's panel (a 0x18-byte frame)
+void* __ct__16FrameWorldStatusFv(void* mem); // FrameWorldStatus::FrameWorldStatus(), the game menu's panel (a 0x18-byte frame)
 u8 fn_4_33750(SCreature* c);        // kicks a player (placeholder)
 void fn_4_64E48(int a);
 void fn_4_99890(GodState* s, const char* text); // shows a message (MenuRing)
@@ -34,7 +34,7 @@ int fn_8001BCF4(int a, int port, void (*change)(void), void (*done)(int result),
                 int e);                     // the software keyboard (main.dol)
 const char* fn_8001C28C(void);              // its text
 void fn_8001BF98(int port);                 // closes it
-void fn_4_A4438(int x, int y, void* user, void (*chosen)(void*, SCreature*)); // the player list (MenuScroll.cpp)
+void Open__11MenuGodKickFssPvPFPvPv_v(int x, int y, void* user, void (*chosen)(void*, SCreature*)); // MenuGodKick::Open, the player list (MenuScroll.cpp)
 extern s16 lbl_804D58A8; // the keyboard's place
 extern s16 lbl_804D58AA;
 extern u8 lbl_804D7639;
@@ -151,7 +151,7 @@ public:
     }
     virtual int Run(void* user, Menu* menu) {
         if (mOn) {
-            fn_4_A4438(0x3C, 0x8C, user, AskKick);
+            Open__11MenuGodKickFssPvPFPvPv_v(0x3C, 0x8C, user, AskKick);
             return 0;
         }
         OpenGameSettings(menu->mStack);
@@ -284,7 +284,7 @@ MenuGodGame::MenuGodGame(const MenuPoint& center, MenuStack* stack, MenuLayout* 
     }
     void* mem = Frame::operator new(0x18);
     if (mem != 0) {
-        mem = fn_4_A0FB8(mem);
+        mem = __ct__16FrameWorldStatusFv(mem);
     }
     mPanel = (Frame*)mem;
 }
