@@ -22,7 +22,7 @@ static const u32 sRodataHead6[2] = {6, 0};
 
 extern "C" {
 unsigned long strlen(const char* s);
-u8 fn_80015A68(MenuStack* stack);  // a menu is open
+void* fn_80015A68(MenuStack* stack);  // a menu is open
 void fn_80015854(MenuStack* stack); // closes the menus
 void fn_80021EEC(int a, const PlayerPad* pad);
 void fn_80031240(int frames);      // starts a fade
@@ -55,9 +55,16 @@ MenuGodGame* OpenGodGameMenu(int mode); // MenuGodGame.cpp
 // The god's pad (port 0).
 extern const PlayerPad lbl_4_rodata_29E70 = {0};
 // The frame flags set: hidden, closed.
-static const u8 sFrameFlags[2] = {0x20, 0x40};
-#define sFrameHide (&sFrameFlags[0])
-#define sFrameClose (&sFrameFlags[1])
+static inline const u8* FrameHideFlag() {
+    static const u8 kHide = 0x20;
+    return &kHide;
+}
+static inline const u8* FrameCloseFlag() {
+    static const u8 kClose = 0x40;
+    return &kClose;
+}
+#define sFrameHide (FrameHideFlag())
+#define sFrameClose (FrameCloseFlag())
 
 static char sEmpty[] = ""; // the frames' and the ring's text
 
