@@ -18,7 +18,7 @@ struct Camera;
 
 extern "C" {
 void fn_2_1BF14(MenuStack* stack);                   // the config menu (unk_072470's alone copy)
-u8 fn_2_54860(void* player);                         // whether the player may go home
+u8 fn_2_54860();                                     // whether the player may go home (AmiRingSingleCS.cpp)
 int fn_2_54894(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
 u8 fn_2_A0280();                                     // saving is possible
 u8 fn_2_74B84(int map);                              // the map forbids saving
@@ -162,11 +162,11 @@ class MIRingGameRetreat : public MenuItemRing {
 public:
     MIRingGameRetreat() : mRetreat(0) {}
     virtual void Update(void* user, Menu* menu) {
-        if (!fn_2_54860(user)) {
+        if (!fn_2_54860()) {
             mRetreat = 0;
             return;
         }
-        u8 enabled;
+        int enabled;
         if (mRetreat) {
             enabled = IsEnabled(user);
         } else {
@@ -174,9 +174,10 @@ public:
             enabled = IsEnabled(user);
             mRetreat = 0;
         }
-        if (enabled) {
+        if (enabled & 0xFF) {
             PlayerPad pad = *(PlayerPad*)((u8*)StackOf(user) + 0x7C);
-            if (fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0) {
+            u8 pressed = fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0;
+            if (pressed) {
                 fn_80029D18(4);
                 mRetreat = !mRetreat;
             }
