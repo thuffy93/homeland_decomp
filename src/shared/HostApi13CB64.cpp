@@ -320,6 +320,20 @@ static inline SAccountPlayer* AsAccount(HCreature* c) {
 }
 
 // Tells the client about a hand-in-hand request (msg 0x25A..0x25C).
+#ifdef MODULE_SERVER
+// (written out in place on the server: its registers follow the caller's)
+#define SendPair(me, other, msg) \
+    { \
+        SBC_A31D0((int)(me)); \
+        u16 oid = (other)->mId; \
+        u16 mid = (me)->mId; \
+        if (SBC_A35EC(msg)) { \
+            SEND_U16(mid); \
+            SEND_U16(oid); \
+            SBC_A3668(); \
+        } \
+    }
+#else
 static inline void SendPair(SAccountPlayer* me, SAccountPlayer* other, u16 msg) {
     SBC_A31D0((int)me);
     u16 oid = other->mId;
@@ -330,6 +344,7 @@ static inline void SendPair(SAccountPlayer* me, SAccountPlayer* other, u16 msg) 
         SBC_A3668();
     }
 }
+#endif
 
 int Host13D2C0(int slot, int how);
 
