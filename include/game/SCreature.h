@@ -587,21 +587,42 @@ public:
     /* 0x29 */ u8 unk29[0x2C - 0x29];
 };
 
-// The creature's event link (SCreature+0x1C0; unk_0CA990.cpp; placeholder
+// An event's text, shown a page at a time (SEventLink+0xC; placeholder
 // names).
+struct EventText {
+    EventText();
+    void Clear();
+    void Set(const char* text, bool shared);
+    bool IsDone();
+    void GetPage(const char** text, int* len);
+    void NextPage();
+
+    /* 0x00 */ char mBuf[0x64];
+    /* 0x64 */ const char* mCur; // the page shown
+    /* 0x68 */ const char* mEnd; // its end
+};
+
+// The creature's event link (SCreature+0x1C0; src/shared/SEventLink.cpp;
+// placeholder names).
 struct SEventLink {
     SEventLink(SCreature* owner); // fn_2_CA990
     void Start(ScriptObj* obj, SAccountPlayer* player, int a, u8 b, int c); // alone 0xCA9E4
-    void Cancel();  // alone 0xCAA9C
+    u8 Cancel();    // alone 0xCAA9C
     void Close();   // alone 0xCAE6C
     void Reset();   // alone 0xCAF00 (placeholder)
     void Finish();  // alone 0xCAF6C
     void Update();  // alone 0xCAFA0 (placeholder)
+    void SendPage();                         // alone 0xCAB54 (placeholder)
+    int PageTime(const char* text, int len); // alone 0xCAD98 (placeholder)
 
     /* 0x00 */ SCreature* mOwner;
-    /* 0x04 */ u8 unk4[4];
-    /* 0x08 */ void* m8; // an event is running (placeholder)
-    /* 0x0C */ u8 unkC[0x84 - 0xC];
+    /* 0x04 */ class SAccountPlayer* mPlayer; // the player it talks to (0: none)
+    /* 0x08 */ ScriptObj* mScript; // the event's script (0: none running)
+    /* 0x0C */ EventText mText;
+    /* 0x78 */ int mTimer;  // frames the page stays up (no player)
+    /* 0x7C */ s8 m7C;      // sent with message 0x1A9 (placeholder)
+    /* 0x7D */ s8 m7D;      // sent with messages 0x1A8/0x1A9 (placeholder)
+    /* 0x80 */ int mSpeed;  // frames per character (text code 0xFD sets it)
 };
 
 // A fixed-size list of host creatures (returned by value). Placeholder names.

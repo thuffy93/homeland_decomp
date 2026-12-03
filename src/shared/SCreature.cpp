@@ -3879,7 +3879,7 @@ void SCreature::CancelEvent() {
 }
 
 void SCreature::Run1(s8* p) {
-    if (mEventLink.m8 == 0) {
+    if (mEventLink.mScript == 0) {
         u16 id;
         u32 size;
         const char* text;
@@ -3911,7 +3911,7 @@ void SCreature::StartTalk(s8* p, int arg) {
 }
 
 void SCreature::SayB0F10(s8* p) {
-    if (mEventLink.m8 == 0) {
+    if (mEventLink.mScript == 0) {
         u16 id;
         u32 size;
         const char* text;
