@@ -505,6 +505,8 @@ int AskChoice(Request* r, int choice) {
 }
 
 // Sends the player the item flags and waits.
+#pragma push
+#pragma optimization_level 0
 int AskItems(Request* r) {
     int err = BeginRequest(r);
     if (err != 0) {
@@ -521,6 +523,7 @@ int AskItems(Request* r) {
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
     return 0;
 }
+#pragma pop
 
 // Answers with a text (at most 0x40 characters).
 void ReplyText(Request* r, int len, const char* text) {
@@ -655,6 +658,8 @@ int MessageBoxList(Request* r, u32 a4, u32 a5, int a6, ScriptObject* list) {
     return SendMessageBox(r, 0, 0, 0, a4, a5, a6, GetScriptSlot(list, 0).ToInt(), 0.0f, (ScriptValue*)((u8*)list + 0x1C));
 }
 
+#pragma push
+#pragma peephole off
 int MessageBoxListText(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32 a5, int a6, ScriptObject* list) {
     int err = BeginRequest(r);
     if (err != 0) {
@@ -662,6 +667,7 @@ int MessageBoxListText(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32
     }
     return SendMessageBox(r, a1, a2, text, a4, a5, a6, GetScriptSlot(list, 0).ToInt(), 0.0f, (ScriptValue*)((u8*)list + 0x1C));
 }
+#pragma pop
 
 // Sends an object's 0x30-byte record and waits.
 int AskRecord(Request* r, void* obj) {
@@ -733,6 +739,10 @@ int AskPairs(Request* r, ScriptObject* list, ScriptObject* out) {
     return -3;
 }
 
+#pragma push
+#ifdef MODULE_SERVER
+#pragma optimization_level 1
+#endif
 int AskPosition(Request* r, int a, int b, u32 c, u32 d, u32 e) {
     ScriptObj* running = gScriptManager;
     if (r->mWaiter != 0) {
@@ -757,6 +767,7 @@ int AskPosition(Request* r, int a, int b, u32 c, u32 d, u32 e) {
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
     return 0xFA0A1EFD;
 }
+#pragma pop
 
 void TextDone(Request* r);
 

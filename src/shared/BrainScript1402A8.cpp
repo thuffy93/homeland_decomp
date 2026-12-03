@@ -84,10 +84,13 @@ void BrainSetHomeHere() {
     b->mHasHome = 1;
 }
 
+#pragma push
+#pragma opt_propagation off
 int BrainC6D84(void* id) {
     Brain* b = CurrentBrain();
     return (u8)SBC_C6D84(b, WorldKeyB(WorldLookup(id)), 0) != 0;
 }
+#pragma pop
 
 int BrainC6FF4(void* id) {
     return SBC_C6FF4(CurrentBrain(), WorldKeyB(WorldLookup(id)), 0);
@@ -97,10 +100,13 @@ int BrainC705C() {
     return SBC_C705C(CurrentBrain(), 0);
 }
 
+#pragma push
+#pragma optimization_level 1
 int BrainRelation(void* id) {
     Brain* b = CurrentBrain();
     return RelationC6550(b, WorldKeyB(WorldLookup(id))) != 0;
 }
+#pragma pop
 
 void BrainRelatedCreatures(ScriptValue* list) {
     ScriptObject* obj = CheckScriptZero(list);

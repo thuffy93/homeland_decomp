@@ -361,6 +361,8 @@ void ResetTeams() {
     }
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 int CountTeamPlayers(int team) {
     int n = 0;
     PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
@@ -372,6 +374,7 @@ int CountTeamPlayers(int team) {
     }
     return n;
 }
+#pragma pop
 
 // Up to 5 team numbers.
 struct TeamChoice {
@@ -453,6 +456,8 @@ void TeamBase(s8 team, s16* out) {
     out[1] = sTeamBases[team].mPoint;
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 int TeamCall117194(s8 level, s8 count, s8* members) {
     if (sTeams.Count() >= 13) {
         HANG();
@@ -476,6 +481,7 @@ int TeamCall117194(s8 level, s8 count, s8* members) {
         sTeamMembers.Add(((s16*)members)[i]);
     }
 }
+#pragma pop
 
 int TeamCall116EE4() {
     TeamCall117194(sDefaultLevels[0], 2, (s8*)sDefaultTeam0);
@@ -699,6 +705,8 @@ struct PlayerList {
 };
 
 // Sends each team's players to its start point.
+#pragma push
+#pragma opt_dead_assignments off
 int TeamCall117950(void* p) {
     PlayerList list;
     for (int team = 0; team < 5; team++) {
@@ -718,6 +726,7 @@ int TeamCall117950(void* p) {
         }
     }
 }
+#pragma pop
 
 struct ScriptObj;
 struct ScriptValue {

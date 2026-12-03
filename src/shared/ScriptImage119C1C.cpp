@@ -200,6 +200,8 @@ int ScriptNameId(void* image, const char* name) {
     return id == -1 ? -1 : id + ScriptImage::SECOND_IMAGE;
 }
 
+#pragma push
+#pragma opt_common_subs off
 int ScriptImage::NameId(const char* name) {
     u8 hash;
     int mid;
@@ -258,6 +260,7 @@ int ScriptImage::NameId(const char* name) {
     }
     return -1;
 }
+#pragma pop
 
 const char* ScriptStringById(void* image, u32 id) {
     if ((int)id < ScriptImage::SECOND_IMAGE) {

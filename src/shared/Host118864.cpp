@@ -490,6 +490,8 @@ void CallCaptureSub(SZone* zone) {
     }
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 void WorldCallE(void* a, void* p) {
     u32 door = (u32)a;
     if (door >= 12) {
@@ -500,6 +502,7 @@ void WorldCallE(void* a, void* p) {
         ApplyDoor(door, p, 1);
     }
 }
+#pragma pop
 
 void ApplyDoor(u32 door, void* zone, int quiet) {
     if (door >= 12) {

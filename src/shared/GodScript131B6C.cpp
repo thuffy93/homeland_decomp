@@ -111,6 +111,8 @@ void GodScreenWith(int screen, int a) {
 #endif
 }
 
+#pragma push
+#pragma optimization_level 1
 void SetGodOption(u8 which, int on) {
 #ifdef MODULE_SERVER
     if (which >= 2) {
@@ -125,3 +127,4 @@ void SetGodOption(u8 which, int on) {
     lbl_804D6DFA = v;
 #endif
 }
+#pragma pop

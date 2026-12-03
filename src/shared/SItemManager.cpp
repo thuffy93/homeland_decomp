@@ -2,8 +2,8 @@
 // of items (gIdObjects), item creation by ID, and the per-item flags of the
 // unique items (IDs 0x77-0x171; bit 0: still available, bit 1: known).
 // Names are placeholders.
-// NONMATCHING: HostCallA (99.7%): the original frame is 0x10 bigger (an
-// extra 4-byte slot below the second notice buffer).
+// NONMATCHING: HostCallA (99.8%): r25/r26 swap between the item and the
+// hoisted flag pointer. Its walk uses the 12-byte iterator (frame 0x140).
 #include "game/SCreature.h"
 #include "game/Item.h"
 #include "game/StateCC.h"
@@ -188,7 +188,7 @@ void TakeItemFromOwner(SItem* item);
 
 void HostCallA(void* p, int notice) {
     int id = (int)p;
-    CellArray::Iterator it(&gIdObjects);
+    CellArrayIterator3 it(&gIdObjects);
     if (id < ITEM_FIRST || id > ITEM_LAST) {
         HANG();
     }

@@ -130,6 +130,8 @@ void fn_4_3C910(GameLeaver* l) {
 }
 
 // Once the save is done, reports the accounts.
+#pragma push
+#pragma opt_propagation off
 void fn_4_3C92C(GameLeaver* l) {
     if (lbl_804D7984 == 0) {
         SSocketMS* socket = &lbl_4_bss_54548;
@@ -145,5 +147,6 @@ void fn_4_3C92C(GameLeaver* l) {
         l->mState = 0;
     }
 }
+#pragma pop
 
 }

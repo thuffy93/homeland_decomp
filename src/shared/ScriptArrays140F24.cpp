@@ -112,6 +112,8 @@ void ScriptArrayAppend(int n, ScriptValue* values) {
 // Keeps the elements for which the named method or member of argv[0]
 // returns true (or false, with a '!' before the name). The element is
 // passed as the first argument, then argv[2..].
+#pragma push
+#pragma opt_propagation off
 void ScriptArrayFilter(int argc, ScriptValue* argv) {
     if (argc < 2) {
         while (true) {
@@ -163,6 +165,7 @@ void ScriptArrayFilter(int argc, ScriptValue* argv) {
         SetScriptElement(obj, i, kept[i]);
     }
 }
+#pragma pop
 
 static inline void DropNils(ScriptObject* obj, int count) {
     int out;

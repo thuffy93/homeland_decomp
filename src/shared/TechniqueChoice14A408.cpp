@@ -76,6 +76,8 @@ void TechniqueChoice::Reset() {
     mChosen = 0;
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 void TechniqueChoice::Add(int weight, int technique, u32 key, int margin) {
     if (weight <= 0) {
         return;
@@ -123,6 +125,7 @@ void TechniqueChoice::Add(int weight, int technique, u32 key, int margin) {
     mCandidates[i].mTechnique = technique;
     mCandidates[i].mKey = key;
 }
+#pragma pop
 
 void TechniqueChoice::Choose() {
     int weights[MAX];
