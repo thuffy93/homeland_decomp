@@ -1942,7 +1942,7 @@ extern "C" u8 fn_2_B7DA8(SPlayer* p, SCreature* monster) {
     return AddBinder(p->mBinders, key);
 }
 
-extern "C" void fn_2_B7EDC(SPlayer* p, SCreature* monster, u8 cause) {
+extern "C" void fn_2_B7EDC(SPlayer* p, SCreature* monster, int cause) {
     if (!monster) {
         HANG();
     }
@@ -4225,8 +4225,14 @@ extern "C" void fn_2_BD5F8(SPlayer* p) {
     PlayerStop(p, 0);
 }
 
-extern "C" void fn_2_BD61C(SPlayer* p, const PsU16* msg) {
-    p->m48D = (u8)msg->mValue;
+// A player id and a byte.
+struct PsU8 {
+    /* 0x0 */ u16 mId;
+    /* 0x2 */ u8 mValue;
+};
+
+extern "C" void fn_2_BD61C(SPlayer* p, const PsU8* msg) {
+    p->m48D = msg->mValue;
 }
 
 struct PsCheat {
