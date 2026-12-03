@@ -2,7 +2,6 @@
 // "AmeInstanceArray"): 32 cells of 0xBC bytes (TObjArray<AmeInstance>) and
 // each cell's owning script manager; creates arrays, creature arrays and
 // words, and frees a manager's objects. Placeholder names.
-// NONMATCHING: .data only (the original's ends in a padding word).
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/Ame.h"
