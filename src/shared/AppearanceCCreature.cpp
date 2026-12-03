@@ -1694,6 +1694,13 @@ int AppearanceCCreature::GetWeaponKind() {
     return gCreatureKindTable[mKind];
 }
 
+#ifdef MODULE_ALONE
+// A creature kind's info, by kind (alone's figure menu).
+extern "C" const CreatureKindInfo* fn_2_26F4C(int kind) {
+    return &gCreatureKindInfo[gCreatureKindTable[kind]];
+}
+#endif
+
 const CreatureKindInfo* AppearanceCCreature::KindInfo() {
     return &gCreatureKindInfo[GetWeaponKind()];
 }
