@@ -490,19 +490,18 @@ void Zone133FE8(ScriptObject* list, int kind) {
     switch (kind) {
     case 0:
     case 0xB:
-        break;
-    default: {
-        SCreature* cs[0x12];
-        int n;
-        SBC_14A260((void*)list, (void**)cs, &n);
-        SBC_A341C(self);
-        for (int i = 0; i < n; i++) {
-            SCreature* c = cs[i];
-            c->SetNoWarp(DropFrames(kind), 0);
-            SBC_AD178((int)c, kind);
-        }
-        break;
+        return;
     }
+    SCreature* cs[0x12];
+    int n;
+    SBC_14A260((void*)list, (void**)cs, &n);
+    SBC_A341C(self);
+    int k = kind;
+    for (int i = 0; i < n; i++) {
+        s16 f = DropFrames(k);
+        SCreature* c = cs[i];
+        c->SetNoWarp(f, 0);
+        SBC_AD178((int)c, k);
     }
 }
 
