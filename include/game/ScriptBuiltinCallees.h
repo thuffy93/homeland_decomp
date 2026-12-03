@@ -1794,8 +1794,8 @@ void World139928__Fi(int);
 #define SBC_139928 World139928__Fi
 void World1399CC__Fi(int);
 #define SBC_1399CC World1399CC__Fi
-void fn_4_CE124(int);
-#define SBC_139A70 fn_4_CE124
+void World139A70__Fi(int);
+#define SBC_139A70 World139A70__Fi
 void World139AE0__Fi(int);
 #define SBC_139AE0 World139AE0__Fi
 int World139B1C__Fv(void);
@@ -1842,14 +1842,14 @@ int World13A2C4__Fv(void);
 #define SBC_13A2C4 World13A2C4__Fv
 void World13A2EC__Fif(f32, int);
 #define SBC_13A2EC World13A2EC__Fif
-void fn_4_CEB0C(f32, int, f32, f32);
-#define SBC_13A338 fn_4_CEB0C
-void fn_4_CEB70(f32, int, f32, f32);
-#define SBC_13A39C fn_4_CEB70
+void World13A338__Fifff(f32, int, f32, f32);
+#define SBC_13A338 World13A338__Fifff
+void World13A39C__Fifff(f32, int, f32, f32);
+#define SBC_13A39C World13A39C__Fifff
 void World13A430__FsUsf(f32, int, int);
 #define SBC_13A430 World13A430__FsUsf
-void fn_4_CEC84(f32, int, f32, f32);
-#define SBC_13A4B0 fn_4_CEC84
+void World13A4B0__Fifff(f32, int, f32, f32);
+#define SBC_13A4B0 World13A4B0__Fifff
 void World13A544__FsUsf(f32, int, int);
 #define SBC_13A544 World13A544__FsUsf
 void World13A5C4__Fv(void);
@@ -1876,32 +1876,32 @@ void World13AB54__Fiff(int, f32, f32);
 #define SBC_13AB54 World13AB54__Fiff
 void World13AC14__Fiii(int, int, int);
 #define SBC_13AC14 World13AC14__Fiii
-void fn_4_CF5C4(void*, int, int);
-#define SBC_13ACC4 fn_4_CF5C4
+void World13ACC4__FPvii(void*, int, int);
+#define SBC_13ACC4 World13ACC4__FPvii
 void World13ADE4__Fv(void);
 #define SBC_13ADE4 World13ADE4__Fv
 void World13AE10__Fv(void);
 #define SBC_13AE10 World13AE10__Fv
-int fn_4_CF738(void);
-#define SBC_13AE38 fn_4_CF738
-void* fn_4_CF7B4(void);
-#define SBC_13AEB4 fn_4_CF7B4
+int World13AE38__Fv(void);
+#define SBC_13AE38 World13AE38__Fv
+void* World13AEB4__Fv(void);
+#define SBC_13AEB4 World13AEB4__Fv
 int World13AEF0__Fi(void*);
 #define SBC_13AEF0 World13AEF0__Fi
 void* World13AF48__Fv(void);
 #define SBC_13AF48 World13AF48__Fv
 int World13AF70__Fv(void);
 #define SBC_13AF70 World13AF70__Fv
-int fn_4_CF898(void*);
-#define SBC_13AF98 fn_4_CF898
+int World13AF98__FPv(void*);
+#define SBC_13AF98 World13AF98__FPv
 void World13AFFC__Fii(int, int);
 #define SBC_13AFFC World13AFFC__Fii
-void fn_4_CF948(void);
-#define SBC_13B048 fn_4_CF948
-void fn_4_CF978(int);
-#define SBC_13B078 fn_4_CF978
-int fn_4_CF9B0(void);
-#define SBC_13B0B0 fn_4_CF9B0
+void World13B048__Fv(void);
+#define SBC_13B048 World13B048__Fv
+void World13B078__Fi(int);
+#define SBC_13B078 World13B078__Fi
+int World13B0B0__Fv(void);
+#define SBC_13B0B0 World13B0B0__Fv
 void World13B120__Fi(const char*);
 #define SBC_13B120 World13B120__Fi
 void World13B154__Fi(const char*);
@@ -1914,10 +1914,10 @@ void World13B248__Fv(void);
 #define SBC_13B248 World13B248__Fv
 void World13B26C__Fi(void*);
 #define SBC_13B26C World13B26C__Fi
-void fn_4_CFBB8(int, void*);
-#define SBC_13B2B8 fn_4_CFBB8
-void fn_4_CFBE0(int, int, void*);
-#define SBC_13B2E0 fn_4_CFBE0
+void World13B2B8__FiPv(int, void*);
+#define SBC_13B2B8 World13B2B8__FiPv
+void World13B2E0__FiiPv(int, int, void*);
+#define SBC_13B2E0 World13B2E0__FiiPv
 void World13B440__Fi(int);
 #define SBC_13B440 World13B440__Fi
 void World13B50C__Fi(int);
@@ -1930,20 +1930,20 @@ void World13B668__Fv(void);
 #define SBC_13B668 World13B668__Fv
 int World13B68C__Fi(void*);
 #define SBC_13B68C World13B68C__Fi
-int fn_4_D0050(int, void*);
-#define SBC_13B6F0 fn_4_D0050
+int World13B6F0__FiPv(int, void*);
+#define SBC_13B6F0 World13B6F0__FiPv
 int World13B8C0__Fi(int);
 #define SBC_13B8C0 World13B8C0__Fi
-int fn_4_D0278(int);
-#define SBC_13B918 fn_4_D0278
-int fn_4_D02EC(int);
-#define SBC_13B98C fn_4_D02EC
-void fn_4_D034C(int);
-#define SBC_13B9EC fn_4_D034C
-void fn_4_D0424(void);
-#define SBC_13BAC4 fn_4_D0424
-int fn_4_D050C(void);
-#define SBC_13BBAC fn_4_D050C
+int World13B918__Fi(int);
+#define SBC_13B918 World13B918__Fi
+int World13B98C__Fi(int);
+#define SBC_13B98C World13B98C__Fi
+void World13B9EC__Fi(int);
+#define SBC_13B9EC World13B9EC__Fi
+void World13BAC4__Fv(void);
+#define SBC_13BAC4 World13BAC4__Fv
+int World13BBAC__Fv(void);
+#define SBC_13BBAC World13BBAC__Fv
 int World13BBF4__Fii(int, void*);
 #define SBC_13BBF4 World13BBF4__Fii
 int World13BC5C__Fi(void*);
@@ -1952,10 +1952,10 @@ int World13BCB4__Fv(void);
 #define SBC_13BCB4 World13BCB4__Fv
 int World13BCE4__Fv(void);
 #define SBC_13BCE4 World13BCE4__Fv
-int fn_4_D0674(void);
-#define SBC_13BD14 fn_4_D0674
-int fn_4_D06A8(void*, f32, f32, f32);
-#define SBC_13BD48 fn_4_D06A8
+int World13BD14__Fv(void);
+#define SBC_13BD14 World13BD14__Fv
+int World13BD48__FPvfff(void*, f32, f32, f32);
+#define SBC_13BD48 World13BD48__FPvfff
 void World13BE7C__Fv(void);
 #define SBC_13BE7C World13BE7C__Fv
 void World13BEA4__FiiUl(int, int, void*);
@@ -1966,12 +1966,12 @@ void World13BF1C__Fv(void);
 #define SBC_13BF1C World13BF1C__Fv
 void World13BF30__Fv(void);
 #define SBC_13BF30 World13BF30__Fv
-void fn_4_D08B8(void);
-#define SBC_13BF58 fn_4_D08B8
-int fn_4_D0918(void);
-#define SBC_13BFB8 fn_4_D0918
-void* fn_4_D0944(void);
-#define SBC_13BFE4 fn_4_D0944
+void World13BF58__Fv(void);
+#define SBC_13BF58 World13BF58__Fv
+int World13BFB8__Fv(void);
+#define SBC_13BFB8 World13BFB8__Fv
+void* World13BFE4__Fv(void);
+#define SBC_13BFE4 World13BFE4__Fv
 void World13C010__Fv(void);
 #define SBC_13C010 World13C010__Fv
 int World13C050__Fi(int);
@@ -4953,8 +4953,8 @@ void World139928__Fi(int);
 #define SBC_139928 World139928__Fi
 void World1399CC__Fi(int);
 #define SBC_1399CC World1399CC__Fi
-void fn_2_139A70(int);
-#define SBC_139A70 fn_2_139A70
+void World139A70__Fi(int);
+#define SBC_139A70 World139A70__Fi
 void World139AE0__Fi(int);
 #define SBC_139AE0 World139AE0__Fi
 int World139B1C__Fv(void);
@@ -5001,14 +5001,14 @@ int World13A2C4__Fv(void);
 #define SBC_13A2C4 World13A2C4__Fv
 void World13A2EC__Fif(f32, int);
 #define SBC_13A2EC World13A2EC__Fif
-void fn_2_13A338(f32, int, f32, f32);
-#define SBC_13A338 fn_2_13A338
-void fn_2_13A39C(f32, int, f32, f32);
-#define SBC_13A39C fn_2_13A39C
+void World13A338__Fifff(f32, int, f32, f32);
+#define SBC_13A338 World13A338__Fifff
+void World13A39C__Fifff(f32, int, f32, f32);
+#define SBC_13A39C World13A39C__Fifff
 void World13A430__FsUsf(f32, int, int);
 #define SBC_13A430 World13A430__FsUsf
-void fn_2_13A4B0(f32, int, f32, f32);
-#define SBC_13A4B0 fn_2_13A4B0
+void World13A4B0__Fifff(f32, int, f32, f32);
+#define SBC_13A4B0 World13A4B0__Fifff
 void World13A544__FsUsf(f32, int, int);
 #define SBC_13A544 World13A544__FsUsf
 void World13A5C4__Fv(void);
@@ -5035,32 +5035,32 @@ void World13AB54__Fiff(int, f32, f32);
 #define SBC_13AB54 World13AB54__Fiff
 void World13AC14__Fiii(int, int, int);
 #define SBC_13AC14 World13AC14__Fiii
-void fn_2_13ACC4(void*, int, int);
-#define SBC_13ACC4 fn_2_13ACC4
+void World13ACC4__FPvii(void*, int, int);
+#define SBC_13ACC4 World13ACC4__FPvii
 void World13ADE4__Fv(void);
 #define SBC_13ADE4 World13ADE4__Fv
 void World13AE10__Fv(void);
 #define SBC_13AE10 World13AE10__Fv
-int fn_2_13AE38(void);
-#define SBC_13AE38 fn_2_13AE38
-void* fn_2_13AEB4(void);
-#define SBC_13AEB4 fn_2_13AEB4
+int World13AE38__Fv(void);
+#define SBC_13AE38 World13AE38__Fv
+void* World13AEB4__Fv(void);
+#define SBC_13AEB4 World13AEB4__Fv
 int World13AEF0__Fi(void*);
 #define SBC_13AEF0 World13AEF0__Fi
 void* World13AF48__Fv(void);
 #define SBC_13AF48 World13AF48__Fv
 int World13AF70__Fv(void);
 #define SBC_13AF70 World13AF70__Fv
-int fn_2_13AF98(void*);
-#define SBC_13AF98 fn_2_13AF98
+int World13AF98__FPv(void*);
+#define SBC_13AF98 World13AF98__FPv
 void World13AFFC__Fii(int, int);
 #define SBC_13AFFC World13AFFC__Fii
-void fn_2_13B048(void);
-#define SBC_13B048 fn_2_13B048
-void fn_2_13B078(int);
-#define SBC_13B078 fn_2_13B078
-int fn_2_13B0B0(void);
-#define SBC_13B0B0 fn_2_13B0B0
+void World13B048__Fv(void);
+#define SBC_13B048 World13B048__Fv
+void World13B078__Fi(int);
+#define SBC_13B078 World13B078__Fi
+int World13B0B0__Fv(void);
+#define SBC_13B0B0 World13B0B0__Fv
 void World13B120__Fi(const char*);
 #define SBC_13B120 World13B120__Fi
 void World13B154__Fi(const char*);
@@ -5073,10 +5073,10 @@ void World13B248__Fv(void);
 #define SBC_13B248 World13B248__Fv
 void World13B26C__Fi(void*);
 #define SBC_13B26C World13B26C__Fi
-void fn_2_13B2B8(int, void*);
-#define SBC_13B2B8 fn_2_13B2B8
-void fn_2_13B2E0(int, int, void*);
-#define SBC_13B2E0 fn_2_13B2E0
+void World13B2B8__FiPv(int, void*);
+#define SBC_13B2B8 World13B2B8__FiPv
+void World13B2E0__FiiPv(int, int, void*);
+#define SBC_13B2E0 World13B2E0__FiiPv
 void World13B440__Fi(int);
 #define SBC_13B440 World13B440__Fi
 void World13B50C__Fi(int);
@@ -5089,20 +5089,20 @@ void World13B668__Fv(void);
 #define SBC_13B668 World13B668__Fv
 int World13B68C__Fi(void*);
 #define SBC_13B68C World13B68C__Fi
-int fn_2_13B6F0(int, void*);
-#define SBC_13B6F0 fn_2_13B6F0
+int World13B6F0__FiPv(int, void*);
+#define SBC_13B6F0 World13B6F0__FiPv
 int World13B8C0__Fi(int);
 #define SBC_13B8C0 World13B8C0__Fi
-int fn_2_13B918(int);
-#define SBC_13B918 fn_2_13B918
-int fn_2_13B98C(int);
-#define SBC_13B98C fn_2_13B98C
-void fn_2_13B9EC(int);
-#define SBC_13B9EC fn_2_13B9EC
-void fn_2_13BAC4(void);
-#define SBC_13BAC4 fn_2_13BAC4
-int fn_2_13BBAC(void);
-#define SBC_13BBAC fn_2_13BBAC
+int World13B918__Fi(int);
+#define SBC_13B918 World13B918__Fi
+int World13B98C__Fi(int);
+#define SBC_13B98C World13B98C__Fi
+void World13B9EC__Fi(int);
+#define SBC_13B9EC World13B9EC__Fi
+void World13BAC4__Fv(void);
+#define SBC_13BAC4 World13BAC4__Fv
+int World13BBAC__Fv(void);
+#define SBC_13BBAC World13BBAC__Fv
 int World13BBF4__Fii(int, void*);
 #define SBC_13BBF4 World13BBF4__Fii
 int World13BC5C__Fi(void*);
@@ -5111,10 +5111,10 @@ int World13BCB4__Fv(void);
 #define SBC_13BCB4 World13BCB4__Fv
 int World13BCE4__Fv(void);
 #define SBC_13BCE4 World13BCE4__Fv
-int fn_2_13BD14(void);
-#define SBC_13BD14 fn_2_13BD14
-int fn_2_13BD48(void*, f32, f32, f32);
-#define SBC_13BD48 fn_2_13BD48
+int World13BD14__Fv(void);
+#define SBC_13BD14 World13BD14__Fv
+int World13BD48__FPvfff(void*, f32, f32, f32);
+#define SBC_13BD48 World13BD48__FPvfff
 void World13BE7C__Fv(void);
 #define SBC_13BE7C World13BE7C__Fv
 void World13BEA4__FiiUl(int, int, void*);
@@ -5125,12 +5125,12 @@ void World13BF1C__Fv(void);
 #define SBC_13BF1C World13BF1C__Fv
 void World13BF30__Fv(void);
 #define SBC_13BF30 World13BF30__Fv
-void fn_2_13BF58(void);
-#define SBC_13BF58 fn_2_13BF58
-int fn_2_13BFB8(void);
-#define SBC_13BFB8 fn_2_13BFB8
-void* fn_2_13BFE4(void);
-#define SBC_13BFE4 fn_2_13BFE4
+void World13BF58__Fv(void);
+#define SBC_13BF58 World13BF58__Fv
+int World13BFB8__Fv(void);
+#define SBC_13BFB8 World13BFB8__Fv
+void* World13BFE4__Fv(void);
+#define SBC_13BFE4 World13BFE4__Fv
 void World13C010__Fv(void);
 #define SBC_13C010 World13C010__Fv
 int World13C050__Fi(int);

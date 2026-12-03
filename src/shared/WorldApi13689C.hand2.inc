@@ -2,11 +2,15 @@
 #define fn_800087E0 fn_800087E0_h
 #define gModelInfo gModelInfo_h
 #define gCitizenNames gCitizenNames_h
+#define fn_8001A938 fn_8001A938_h
 #include "game/SCreature.h"
+#include "game/StateS.h"
+#include "game/STechnique.h"
+#include "game/TargetFilter.h"
 #undef fn_800087E0
 #undef gModelInfo
 #undef gCitizenNames
-#include "game/StateS.h"
+#undef fn_8001A938
 
 SCreature* CurrentWorld13C();
 SCreature* WorldLookup(void* obj);
@@ -19,6 +23,18 @@ void AngleBetween(f32* angle, CCreature* from, CCreature* to);
 u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int flag);
 u8 RouteRandomPoint(CameraField* field, int node, Vec2* out);
 extern "C" void fn_800088D0(Vec2* pos, f32* angle, f32 distance);
+void SendTechniqueAs(SCreature* owner, int id, TechniqueMsg* msg);
+
+// A walk along a hand-holding chain (as SPlayer.cpp has it).
+struct SlotA {
+    void Set(void* p);
+    SCreature* Get();
+    void* mPtr;
+};
+struct CreatureRef {
+    void Refresh();
+    SCreature* mCreature;
+};
 
 // The host message stream (as HostMsg.h, whose declarations clash with the
 // callee header's).
@@ -728,4 +744,320 @@ void World1397DC(f32 distance) {
 void World139880() {
     SCreature* c = CurrentWorld13C();
     c->SetMove(new (c) MoveAlgorithmNull(c));
+}
+
+void World139A70(int on) {
+    SCreature* c = CurrentWorld13C();
+    u8 flag = on != 0;
+    SlotA it;
+    it.Set(c);
+    while (it.mPtr) {
+        it.Get()->SetFlag22x10(flag);
+        ((CreatureRef*)&it)->Refresh();
+    }
+}
+
+void World13A338(int motion, f32 speed, f32 x, f32 y) {
+    SCreature* c = CurrentWorld13C();
+    Vec2 to;
+    to.x = x;
+    to.y = y;
+    c->MoveTo(&to, motion, 1, speed);
+}
+
+void World13A39C(int motion, f32 speed, f32 dx, f32 dy) {
+    SCreature* c = CurrentWorld13C();
+    Vec2 to(c->mPos.x + dx, c->mPos.y + dy);
+    c->MoveTo(&to, motion, 1, speed);
+}
+
+void World13A4B0(int motion, f32 speed, f32 dx, f32 dy) {
+    SCreature* c = CurrentWorld13C();
+    Vec2 to(c->mPos.x + dx, c->mPos.y + dy);
+    c->MoveTo(&to, motion, 0, speed);
+}
+
+void World13ACC4(void* obj, int frames, int show) {
+    SCreature* c = CurrentWorld13C();
+    SCreature* other = WorldLookup(obj);
+    while (c->V78()) {
+        c = c->GetLinked(1);
+    }
+    Vec2 mine;
+    Vec2 theirs;
+    if (!c->FindHandsPos(&mine, &theirs, other, 0) && !c->FindHandsPos(&mine, &theirs, other, 1)) {
+        HANG();
+    }
+    c->mPos = mine;
+    other->mPos = theirs;
+    c->ConnectHands(other, frames, 0, show != 0);
+}
+
+bool World13AE38() {
+    u8 linked;
+    SCreature* c = CurrentWorld13C();
+    linked = 0;
+    if (c->V74() || c->V78()) {
+        linked = 1;
+    }
+    return linked;
+}
+
+AmeCreature* World13AEB4() {
+    SCreature* other = CurrentWorld13C()->GetLinked(1);
+    if (other) {
+        return &other->mScriptObj;
+    }
+    return 0;
+}
+
+bool World13AF98(void* obj) {
+    SCreature* c = CurrentWorld13C();
+    Vec2 mine;
+    Vec2 theirs;
+    return c->FindHandsPos(&mine, &theirs, WorldLookup(obj), 1) != 0;
+}
+
+void World13B048() {
+    CurrentWorld13C()->SetM3E(0xFFFF, 0);
+}
+
+void World13B078(int on) {
+    SCreature* c = CurrentWorld13C();
+    c->m168 = on != 0;
+}
+
+bool World13B0B0() {
+    SCreature* c = CurrentWorld13C();
+    u8 ok = 0;
+    if (!c->V4C()->IsActionLocked() && c->mParams.mSlots[2] != 3) {
+        ok = 1;
+    }
+    return ok != 0;
+}
+
+void World13B2E0(int id, int arg, void* target);
+
+void World13B2B8(int id, void* target) {
+    World13B2E0(id, 0, target);
+}
+
+// The technique tables (StateCC.h's TechniqueInfo / TechniqueClass).
+struct WTechniqueInfo {
+    u8 unk0[0x10];
+    int mClass;
+};
+
+struct WTechniqueClass {
+    const char* mName;
+    u16 mFlags;
+    u16 unk6;
+};
+
+#define W_TECHNIQUE_INFO ((const WTechniqueInfo*)&SBD_B048)
+#define W_TECHNIQUE_CLASS ((WTechniqueClass*)&SBD_96C8)
+#define W_TECHNIQUE_MASKS ((const char**)&SBD_A86C)
+
+static inline const WTechniqueInfo& WTechnique(int id) {
+    if (id < 1 || id >= 0xFB) {
+        HANG();
+    }
+    return W_TECHNIQUE_INFO[id];
+}
+
+static inline WTechniqueClass& WTechniqueClassOf(int cls) {
+    if (cls >= 0x1F) {
+        HANG();
+    }
+    return W_TECHNIQUE_CLASS[cls];
+}
+
+void World13B2E0(int id, int arg, void* target) {
+    SCreature* c = CurrentWorld13C();
+    if (ActionId(c) == 2) {
+        HANG();
+    }
+    u16 tid;
+    if (target) {
+        int cls = WTechnique(id).mClass;
+        if ((WTechniqueClassOf(cls).mFlags & 3) != 1) {
+            tid = 0xFFFF;
+        } else {
+            tid = WorldLookup(target)->mId;
+        }
+    } else {
+        int cls = WTechnique(id).mClass;
+        if (id == 0xF8 || (WTechniqueClassOf(cls).mFlags & 3) != 1) {
+            tid = 0xFFFF;
+        } else {
+            return;
+        }
+    }
+    c->UseTechniqueById(id, tid, arg);
+}
+
+#ifdef MODULE_SERVER
+s16 TechniqueCost(SCreature* creature, int technique);
+#define W_COST_OF(c) (c)
+#else
+s16 TechniqueCost(CCreature* creature, int technique);
+#define W_COST_OF(c) ((CCreature*)(c))
+#endif
+int TechniqueFilterKind(int id);
+
+bool World13B6F0(int id, void* target) {
+    SCreature* c = CurrentWorld13C();
+    if (c->mZone->mActions.Has(c->mId)) {
+        return 0;
+    }
+    if (TechniqueCost(W_COST_OF(c), id) > c->mPower) {
+        return 0;
+    }
+    if (c->mParams.mSlots[2] == 3) {
+        u8 ok = 0;
+        if (id >= 0xB0 && id <= 0xF0) {
+            ok = 1;
+        }
+        if (!ok) {
+            return 0;
+        }
+    }
+    int cls = WTechnique(id).mClass;
+    if ((WTechniqueClassOf(cls).mFlags & 3) != 1) {
+        return 1;
+    }
+    if (target) {
+        SCreature* t = WorldLookup(target);
+        TargetFilter* filter = TargetFilter::Create(TechniqueFilterKind(cls), (CCreature*)c, 3);
+        if (!filter) {
+            HANG();
+        }
+        CCreature* list[TargetFilter::kMax];
+        TargetFilter::Clear(list);
+        filter->Collect(list, 0);
+        delete filter;
+        u8 found;
+        for (int i = 0; i < TargetFilter::kMax; i++) {
+            if (list[i] == (CCreature*)t) {
+                found = 1;
+                goto done;
+            }
+        }
+        found = 0;
+    done:
+        return found != 0;
+    }
+    return 0;
+}
+
+bool World13B8C0(int id);
+
+int World13B918(int id) {
+    SCondition* cond = &CurrentWorld13C()->mParams;
+    if (cond->mSlots[6] == 10) {
+        return 0;
+    }
+    if (cond->mSlots[6] == 9 && cond->IsTextSealed(W_TECHNIQUE_MASKS[id])) {
+        return 0;
+    }
+    return 1;
+}
+
+bool World13B98C(int id) {
+    u8 ok = 0;
+    if (SBC_13B8C0(id) == 1 && World13B918(id) == 1) {
+        ok = 1;
+    }
+    return ok != 0;
+}
+
+void World13B9EC(int model) {
+    SCreature* c = CurrentWorld13C();
+    PhenomenonTransform ph(0x3E, c, 0, model);
+    PhenomenonResult result;
+    result.mFlags = 0;
+    result.mDamageResult = 0;
+    TechniqueMsg msg;
+    c->Receive(&ph, &result, c);
+    result.mByteC = 0;
+    msg.Add(&result);
+    SendTechniqueAs(c, 0x3E, &msg);
+}
+
+void World13BAC4() {
+    SCreature* c = CurrentWorld13C();
+    if (c->mParams.mSlots[0xB] != CONDITION_NONE) {
+        c->mParams.Remove(0xB);
+        PhenomenonRevertDisguise ph(0x3F, c, 0, 0);
+        PhenomenonResult result;
+        result.mFlags = 0;
+        result.mDamageResult = 0;
+        TechniqueMsg msg;
+        c->Receive(&ph, &result, c);
+        result.mByteC = 0;
+        msg.Add(&result);
+        SendTechniqueAs(c, 0x3F, &msg);
+    }
+}
+
+u16 World13BBAC() {
+    SMonster* m = AsMonster(CurrentWorld13C());
+    if (!m) {
+        return 0;
+    }
+    return m->mStolenItem;
+}
+
+int World13BD14() {
+    SCreature* c = CurrentWorld13C();
+    if (!c) {
+        HANG();
+    }
+    return c->m4C;
+}
+
+u8 IsAngleNear(f32 a, f32 b, f32 range);
+f32 ReachDistance(CCreature* a, CCreature* b);
+
+bool World13BD48(void* obj, f32 degrees, f32 near, f32 reach) {
+    SCreature* c = CurrentWorld13C();
+    SCreature* t = WorldLookup(obj);
+    if (((Camera*)c->mZone)->GetField()->IsBlocked(&c->mPos, &t->mPos)) {
+        return 0;
+    }
+    f32 d = ReachDistance((CCreature*)c, (CCreature*)t);
+    f32 a;
+    AngleBetween(&a, (CCreature*)c, (CCreature*)t);
+    if (IsAngleNear(c->mFacing, a, 6.2831855f * (degrees * 0.5f) / 360.0f) && d < near) {
+        return 1;
+    }
+    if (d < reach) {
+        return 1;
+    }
+    return 0;
+}
+
+// The technique a creature's script picked (TechniqueChoice14A408.cpp).
+struct TechniqueChoice {
+    u8 unk0[0x78];
+    int mChosen;
+
+    int Technique(int i);
+    u32 Key(int i);
+};
+#define W_CHOICE (*(TechniqueChoice*)&SBD_AC0C4)
+
+void World13BF58() {
+    int i = W_CHOICE.mChosen;
+    int id = W_CHOICE.Technique(i);
+    void* key = (void*)W_CHOICE.Key(i);
+    World13B2B8(id, key);
+}
+
+int World13BFB8() {
+    return W_CHOICE.Technique(W_CHOICE.mChosen);
+}
+
+int World13BFE4() {
+    return W_CHOICE.Key(W_CHOICE.mChosen);
 }
