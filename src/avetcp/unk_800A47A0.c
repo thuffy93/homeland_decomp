@@ -387,80 +387,92 @@ loop_10:
     return 0;
 }
 
-s32 fn_800A4F88(u8 *arg0) {
-    s32 sp10;
-    u16 spC;
-    s32 temp_r22;
-    s32 var_r22;
-    s32 var_r25;
-    u16 var_r26;
-    u8 * temp_r23;
-    u8 * var_r23;
-    u8 temp_r0;
-    u8 temp_r4;
-    u8 *temp_r3;
+/* The dial-string state (lbl_804A9118): the values, the template, the output. */
+typedef struct CfgState {
+    char **mValues; /* 0x00: one per key in lbl_800F57D8 */
+    u8 pad4[0xC];
+    char **mTmpl;   /* 0x10 */
+    u8 pad14[0x14];
+    char *mOut;     /* 0x28 */
+} CfgState;
+typedef struct CfgArg {
+    s16 m0;
+    s16 m2;
+    s16 m4;
+    u8 pad6[6];
+    char *mC;
+} CfgArg;
+#define CFG (*(CfgState *)lbl_804A9118)
+#define CFG_KEYS ((char **)lbl_800F57D8)
 
-    temp_r3 = fn_80075B6C(lbl_804A9118);
-    if (temp_r3 == NULL) {
+s32 fn_800A4F88(u8 *arg0) {
+    u16 spC;
+    s32 sp10;
+    CfgArg *a;
+    CfgState *g;
+    u8 *ent;
+    s32 k;
+    char **key;
+    s32 pos;
+    s32 len;
+    u8 c;
+
+    a = (CfgArg *)arg0;
+    g = (CfgState *)lbl_804A9118;
+    ent = fn_80075B6C(arg0);
+    if (ent == NULL) {
         return -3;
     }
-    *FIELD(lbl_804A9118, u8 **, 0x28) = 0;
-    if ((s16) FIELD(arg0, s16 *, 0) == 0) {
-        if ((u32) FIELD(temp_r3, u32 *, 0xC) != 0U) {
-            fn_800748C0(FIELD(lbl_804A9118, u8 **, 0x28));
+    *g->mOut = 0;
+    if (a->m0 == 0) {
+        if (*(char **)(ent + 0xC) != NULL) {
+            fn_800748C0(g->mOut, *(char **)(ent + 0xC));
         }
-    } else if ((u32) FIELD(temp_r3, u32 *, 0x10) != 0U) {
-        fn_800748C0(FIELD(lbl_804A9118, u8 **, 0x28));
+    } else if (*(char **)(ent + 0x10) != NULL) {
+        fn_800748C0(g->mOut, *(char **)(ent + 0x10));
     }
-    if ((s16) FIELD(arg0, s16 *, 2) != 0) {
-        fn_80074774(FIELD(lbl_804A9118, u8 **, 0x28), FIELD(arg0, s32 *, 0xC));
+    if (a->m2 != 0) {
+        fn_80074774(g->mOut, a->mC);
     }
-    var_r26 = fn_800748E0(FIELD(lbl_804A9118, u8 **, 0x28));
-    var_r25 = 0;
-loop_17:
-    if ((u8) *(u8 *)((u8 *)*FIELD(lbl_804A9118, s32 **, 0x10) + var_r25) != 0) {
-        var_r22 = 0;
-        var_r23 = lbl_800F57D8;
-loop_13:
-        if ((u8 *) *var_r23 != NULL) {
-            if (fn_80074880(*var_r23, *FIELD(lbl_804A9118, s32 **, 0x10) + var_r25, fn_800748E0()) != 0) {
-                var_r23 += 4;
-                var_r22 += 1;
-                goto loop_13;
+    len = fn_800748E0(g->mOut);
+    pos = 0;
+    while ((*CFG.mTmpl)[pos] != 0) {
+        k = 0;
+        key = &CFG_KEYS[k];
+        while (*key != NULL) {
+            if (fn_80074880(*key, *CFG.mTmpl + pos, fn_800748E0(*key)) == 0) {
+                break;
             }
+            key++;
+            k++;
         }
-        temp_r22 = var_r22 * 4;
-        temp_r23 = &(lbl_800F57D8)[var_r22];
-        if ((u8 *) *temp_r23 == NULL) {
-            temp_r0 = *(s32 *)((u8 *)*FIELD(lbl_804A9118, s32 **, 0x10) + var_r25);
-            var_r25 += 1;
-            FIELD(lbl_804A9118, u8 **, 0x28)[var_r26] = temp_r0;
-            var_r26 += 1;
+        key = &CFG_KEYS[k];
+        if (*key == NULL) {
+            g->mOut[len] = (*CFG.mTmpl)[pos++];
+            len++;
         } else {
-            fn_80074774(&FIELD(lbl_804A9118, u8 **, 0x28)[var_r26], *(s32 *)((u8 *)FIELD(lbl_804A9118, s32 *, 0) + temp_r22));
-            var_r26 += fn_800748E0(*(s32 *)((u8 *)FIELD(lbl_804A9118, s32 *, 0) + temp_r22));
-            var_r25 += fn_800748E0(*temp_r23);
-        }
-        goto loop_17;
-    }
-    if ((s32) var_r26 > 0) {
-        temp_r4 = FIELD(temp_r3, u8 *, 0x38);
-        if (temp_r4 != (u8) FIELD(&FIELD(lbl_804A9118, u8 **, 0x28)[var_r26], u8 *, -1)) {
-            FIELD(lbl_804A9118, u8 **, 0x28)[var_r26] = temp_r4;
-            var_r26 += 1;
+            fn_80074774(g->mOut + len, g->mValues[k]);
+            len += fn_800748E0(g->mValues[k]);
+            pos += fn_800748E0(*key);
         }
     }
-    FIELD(lbl_804A9118, u8 **, 0x28)[var_r26] = 0;
-loop_22:
-    if ((fn_8007E120(&spC) == 0) && (spC != 0)) {
-        if (fn_8007E154(&sp10, 1) == 0) {
-            goto loop_22;
+    if (len > 0) {
+        c = ent[0x38];
+        if (c != (u8)g->mOut[len - 1]) {
+            g->mOut[len] = c;
+            len++;
         }
     }
-    if (fn_8007E1D4(FIELD(lbl_804A9118, u8 **, 0x28), fn_800748E0(FIELD(lbl_804A9118, u8 **, 0x28))) != 0) {
+    g->mOut[len] = 0;
+    while (fn_8007E120(&spC) == 0 && spC != 0) {
+        if (fn_8007E154(&sp10, 1) != 0) {
+            break;
+        }
+    }
+    if (fn_8007E1D4(g->mOut, (u16)fn_800748E0(g->mOut)) != 0) {
         return 4;
     }
-    return fn_800A54AC(FIELD(arg0, s16 *, 4));
+    return fn_800A54AC(a->m4);
 }
 
 void fn_800A51A0(s16 arg0, s16 arg1, u8 *arg2, s16 *arg3, s16 *arg4) {

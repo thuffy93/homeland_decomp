@@ -1002,21 +1002,18 @@ s32 fn_80087644(DnsName* e, DnsRecord* rec);
 s32 fn_80087BA4(DnsRecord* a, DnsRecord* b);
 
 static inline DnsRecord* FindRecord(DnsName* e, DnsRecord* key) {
-    DnsRecord* r;
     s16 i;
+    DnsRecord* r;
 
     if (e == 0 || key == 0) {
         return 0;
     }
-    r = e->mRecords;
-    for (i = 0;; r = r->mNext, i++) {
-        if (r == 0 || i >= gDns.mRecordCount) {
-            return 0;
-        }
+    for (r = e->mRecords, i = 0; r != 0 && i < gDns.mRecordCount; r = r->mNext, i++) {
         if (fn_80087BA4(r, key) == 0) {
             return r;
         }
     }
+    return 0;
 }
 
 /* Takes one answer record: A and AAAA records are cached for the name,
@@ -1028,28 +1025,28 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
     DnsRecord* rec;
     DnsName* e;
     DnsRequest* rq;
-    u8* rd;
-    s16 nlen;
-    s16 total;
+    s16 n;
 
-    nlen = ((s16 (*)(DnsQuery*, u8*, s16))fn_80086DE0)(q, p, len);
-    rd = p + nlen;
-    if (len < nlen + 0xA) {
+    n = fn_80086DE0(q, p, len, 0);
+    p += n;
+    if (len < n + 0xA) {
         return len;
     }
-    fn_80074960(&rr, rd, 0xA);
-    total = nlen + 0xA;
-    if (len < total + rr.mLen) {
+    fn_80074960(&rr, p, 0xA);
+    n += 0xA;
+    if (len < n + rr.mLen) {
         return len;
     }
-    if (rr.mClass == 1) {
+    n += rr.mLen;
+    switch (rr.mClass) {
+    case 1:
         switch (rr.mType) {
         case 1:
             e = q->u.r.mEntry;
             if (e != 0) {
                 key.mType = 1;
                 key.mAddr.mFamily = 4;
-                fn_80074960(key.mAddr.mAddr, rd + 0xA, 4);
+                fn_80074960(key.mAddr.mAddr, p + 0xA, 4);
                 rec = FindRecord(e, &key);
                 if (rec == 0) {
                     rec = fn_800873DC(e);
@@ -1059,7 +1056,7 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
                     rec->mUsed = 1;
                     rec->mType = 1;
                     rec->mAddr.mFamily = 4;
-                    fn_80074960(rec->mAddr.mAddr, rd + 0xA, 4);
+                    fn_80074960(rec->mAddr.mAddr, p + 0xA, 4);
                     rec->mOwner = e;
                     fn_80087644(e, rec);
                 }
@@ -1069,7 +1066,7 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
         case 5:
             e = q->u.r.mEntry;
             if (e != 0 && e->mCanon[0] == 0) {
-                fn_80086DE0(q, rd + 0xA, rr.mLen, e->mCanon);
+                fn_80086DE0(q, p + 0xA, rr.mLen, e->mCanon);
             }
             break;
         case 0x1C:
@@ -1077,7 +1074,7 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
             if (e != 0) {
                 key.mType = 0x1C;
                 key.mAddr.mFamily = 6;
-                fn_80074960(key.mAddr.mAddr, rd + 0xA, 0x10);
+                fn_80074960(key.mAddr.mAddr, p + 0xA, 0x10);
                 rec = FindRecord(e, &key);
                 if (rec == 0) {
                     rec = fn_800873DC(e);
@@ -1087,7 +1084,7 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
                     rec->mUsed = 1;
                     rec->mType = 0x1C;
                     rec->mAddr.mFamily = 6;
-                    fn_80074960(rec->mAddr.mAddr, rd + 0xA, 0x10);
+                    fn_80074960(rec->mAddr.mAddr, p + 0xA, 0x10);
                     rec->mOwner = e;
                     fn_80087644(e, rec);
                 }
@@ -1098,12 +1095,13 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
             rq = q->u.v.mRequest;
             if (rq != 0) {
                 rq->mTimer = rr.mTtl;
-                fn_80086DE0(q, rd + 0xA, rr.mLen, rq->m1C);
+                fn_80086DE0(q, p + 0xA, rr.mLen, rq->m1C);
             }
             break;
         }
+        break;
     }
-    return total + rr.mLen;
+    return n;
 }
 
 void fn_80086EBC(DnsQuery* q, s16 n, u8* p, s8* out);

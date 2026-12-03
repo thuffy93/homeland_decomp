@@ -608,106 +608,96 @@ s32 fn_800843CC(s16 arg0) {
     return 0;
 }
 
+/* A protocol entry for interface ifno and key with this type (0: none). */
+static inline DixProto *DixFindIfProto(DixAll *st, s16 key, u16 type) {
+    DixProto *e;
+    s16 n;
+
+    e = st->mProtos;
+    for (n = st->mProtoCount; n > 0; n--, e++) {
+        if (e->mUsed != 0 && e->mKey == key && e->mType == type) {
+            return e;
+        }
+    }
+    return 0;
+}
+
+/* A free protocol entry (0: none). */
+static inline DixProto *DixAllocProto(DixAll *st) {
+    DixProto *e;
+    s16 n;
+
+    e = st->mProtos;
+    for (n = st->mProtoCount; n > 0; n--, e++) {
+        if (e->mUsed == 0) {
+            return e;
+        }
+    }
+    return 0;
+}
+
+typedef s16 (*DixOpenFn)(u16 type);
+typedef s16 (*DixMacFn)(s16 key, u8 *mac);
+
 s16 fn_80084498(s16 arg0, u16 arg1, s32 arg2, s32 arg3) {
-    s16 (*temp_r12)(u16);
-    s16 (*temp_r12_2)(s16, void *);
-    s16 *var_r26;
-    s16 *var_r4;
-    s16 temp_r25;
-    s16 var_r3;
-    s16 var_r5;
-    s16 var_r8;
-    s16 var_r8_2;
-    u8 *temp_r24;
-    u8 *var_r27;
+    DixAll *st;
+    DixEntry *e;
+    DixProto *p;
+    DixDriver *d;
+    s16 idx;
+    s16 r;
 
-    var_r27 = FIELD_B(lbl_804A2220, u8 **, 0xC);
-    var_r8 = FIELD_B(lbl_804A2220, s16 *, 2);
-loop_5:
-    if (var_r8 <= 0) {
-        var_r27 = NULL;
-    } else if (((s16) FIELD_B(var_r27, s16 *, 0) != 0) && ((s16) FIELD_B(var_r27, s16 *, 2) == arg0)) {
-
-    } else {
-        var_r8 -= 1;
-        var_r27 += 0x10;
-        goto loop_5;
-    }
-    if (var_r27 == NULL) {
+    st = (DixAll *)lbl_804A2220;
+    e = DixFindEntry(st, arg0);
+    if (e == 0) {
         return -0x111;
     }
-    if ((arg1 != 0x800) && (arg1 != -0x7923U) && (arg1 != 0x806)) {
+    if (arg1 != 0x800 && arg1 != 0x86DD && arg1 != 0x806) {
         return -2;
     }
-    var_r8_2 = FIELD_B(lbl_804A2220, s16 *, 4);
-    var_r26 = FIELD_B(lbl_804A2220, s16 **, 0x10);
-    var_r5 = var_r8_2;
-    var_r4 = var_r26;
-loop_19:
-    if (var_r5 <= 0) {
-        var_r4 = NULL;
-    } else if (((s16) FIELD_B(var_r4, s16 *, 0) != 0) && ((s16) FIELD_B(var_r4, s16 *, 4) == (s16) FIELD_B(var_r27, s16 *, 4)) && ((u16) FIELD_B(var_r4, u16 *, 6) == arg1)) {
-
-    } else {
-        var_r5 -= 1;
-        var_r4 += 0x10;
-        goto loop_19;
-    }
-    if (var_r4 != NULL) {
+    if (DixFindIfProto(st, e->m4, arg1) != 0) {
         return -2;
     }
-loop_27:
-    if (var_r8_2 <= 0) {
-        var_r26 = NULL;
-    } else if ((s16) *var_r26 == 0) {
-
-    } else {
-        var_r8_2 -= 1;
-        var_r26 += 0x10;
-        goto loop_27;
-    }
-    if (var_r26 == NULL) {
+    p = DixAllocProto(st);
+    if (p == 0) {
         return -0x111;
     }
-    FIELD_B(var_r26, s16 *, 0) = 1;
-    FIELD_B(var_r26, u16 *, 6) = arg1;
-    FIELD_B(var_r26, s16 *, 2) = arg0;
-    FIELD_B(var_r26, s16 *, 4) = (s16) FIELD_B(var_r27, s16 *, 4);
-    temp_r24 = (u8 *) (FIELD_B(lbl_804A2220, s32 *, 8) + (FIELD_B(var_r27, s16 *, 4) * 0x1C));
-    temp_r12 = FIELD_B(temp_r24, s16 (**)(u16), 4);
-    temp_r25 = (s16) ((s32) (var_r26 - FIELD_B(lbl_804A2220, s16 **, 0x10)) / 16);
-    if (temp_r12 != NULL) {
-        var_r3 = temp_r12(arg1);
-        if (var_r3 < 0) {
-            goto block_46;
+    p->mUsed = 1;
+    p->mType = arg1;
+    p->mIf = arg0;
+    p->mKey = e->m4;
+    d = &st->mDrivers[e->m4];
+    idx = p - st->mProtos;
+    if (*(DixOpenFn *)d->unk4 != 0) {
+        r = (*(DixOpenFn *)d->unk4)(arg1);
+        if (r < 0) {
+            goto fail;
         }
-        temp_r12_2 = FIELD_B(temp_r24, s16 (**)(s16, void *), 0x14);
-        if (temp_r12_2 != NULL) {
-            var_r3 = temp_r12_2(FIELD_B(var_r27, s16 *, 4), var_r27 + 6);
-            if (var_r3 == 6) {
-                if ((s32) arg1 != 0x800) {
-                    FIELD_B(var_r26, s16 *, 8) = -1;
-                    goto block_45;
+        if (d->mGetMac != 0) {
+            r = ((DixMacFn)d->mGetMac)(e->m4, e->unk6);
+            if (r == 6) {
+                if (arg1 == 0x800) {
+                    fn_80081C8C(arg0);
+                    r = fn_80082364(arg0, idx, 1, arg1, 6, e->unk6, arg2, arg3);
+                    if (r < 0) {
+                        goto fail;
+                    }
+                    *(s16 *)p->unk8 = r;
+                } else {
+                    *(s16 *)p->unk8 = -1;
                 }
-                fn_80081C8C(arg0);
-                var_r3 = fn_80082364(arg0, temp_r25, 1, arg1, 6, var_r27 + 6, arg2, arg3);
-                if (var_r3 < 0) {
-                    goto block_46;
-                }
-                FIELD_B(var_r26, s16 *, 8) = var_r3;
-block_45:
-                return temp_r25;
+                return idx;
             }
-            goto block_46;
+            goto fail;
         }
-        var_r3 = -0x111;
-        goto block_46;
+        r = -0x111;
+        goto fail;
     }
-    var_r3 = -0x111;
-block_46:
-    FIELD_B(var_r26, s16 *, 0) = 0;
-    FIELD_B(var_r26, u16 *, 6) = 0U;
-    return var_r3;
+    r = -0x111;
+fail:
+    p->mUsed = 0;
+    p->mType = 0;
+    return r;
 }
 
 s32 fn_800846F4(s16 arg0, u8 *arg1) {

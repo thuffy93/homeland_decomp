@@ -27,7 +27,7 @@ s32 fn_80074940();
 s32 fn_800818FC();
 s32 fn_80081BF8();
 void * fn_80081C44();
-s32 fn_80084B30();
+s16 fn_80084B30();
 s16 fn_80084E00(s16 a, s16 b, u8 *c);
 s16 fn_80084E84(s16 a, s16 b);
 s32 fn_80085010(s16 n, s32 a);
@@ -553,106 +553,114 @@ loop_13:
     }
 }
 
-s16 fn_80082838(s16 arg0, u8 *arg1, u8 *arg2) {
-    s32 sp3C;
-    u8 *sp28;
-    u8 *sp2C;
-    u8 *sp30;
-    u8 *sp34;
-    u8 *sp38;
-    u8 *sp14;
-    u8 *sp18;
-    u8 *sp1C;
-    u8 *sp20;
-    u8 *sp24;
-    s16 var_r0;
-    s16 var_r25;
-    s32 temp_cr0_eq;
-    s32 var_r28;
-    u8 temp_r24;
-    u8 * temp_r25;
-    u8 *temp_r3;
-    u8 *temp_r3_2;
-    u8 *temp_r3_3;
-    u8 *var_r30;
-    u8 *var_r3;
+/* An ARP cache entry (0x18 bytes) of lbl_804A21F8's address table. */
+typedef struct ArpCache {
+    s16 mUsed;     /* 0x00: 1 while resolving */
+    s16 mTimer;    /* 0x02 */
+    u8 pad4;
+    u8 mLen;       /* 0x05 */
+    u8 pad6[2];
+    u8 *mPending;  /* 0x08 */
+    u8 mHw[6];     /* 0x0C */
+    u8 mAddr[6];   /* 0x12 */
+} ArpCache;
+typedef struct {
+    s16 mAddrCount;  /* 0x00 */
+    s16 mCount;      /* 0x02 */
+    u8 pad4[6];
+    s16 mTimeoutA;   /* 0x0A */
+    s16 mTimeoutB;   /* 0x0C */
+    u8 padE[2];
+    ArpCache *mAddrs; /* 0x10 */
+    ArpEnt *mTable;   /* 0x14 */
+} ArpCacheGlob;
 
-    if ((arg0 >= 0) && (arg0 < (s16) FIELD(lbl_804A21F8, s16 *, 2))) {
-        var_r0 = 1;
+static inline ArpEnt *ArpCacheIf(ArpCacheGlob *g, s16 n) {
+    s16 ok;
+
+    if (n >= 0 && n < g->mCount) {
+        ok = 1;
     } else {
-        var_r0 = -1;
+        ok = -1;
     }
-    if (var_r0 >= 0) {
-        var_r3 = (u8 *) (FIELD(lbl_804A21F8, s32 *, 0x14) + (arg0 << 5));
-    } else {
-        var_r3 = NULL;
+    if (ok >= 0) {
+        return &g->mTable[n];
     }
-    if (var_r3 == NULL) {
+    return NULL;
+}
+
+static inline ArpCache *ArpCacheFind(ArpCacheGlob *g, u8 len, u8 *addr) {
+    ArpCache *c;
+    s16 k;
+
+    c = g->mAddrs;
+    for (k = g->mAddrCount; k > 0; k--, c++) {
+        if (c->mLen == len && c->mUsed != 0 && fn_80074920(c->mAddr, addr) == 0) {
+            return c;
+        }
+    }
+    return NULL;
+}
+
+/* Sends an ARP reply for e's address to addr. */
+static inline void ArpSendReply(ArpEnt *e, u8 *addr) {
+    ArpParts pk;
+    u8 *b;
+
+    b = fn_800830D0((u8 *)&pk, (u8 *)e);
+    if (b != NULL) {
+        *(s16 *)(pk.mHdr + 6) = 1;
+        fn_80074960(pk.mSha, e->mHw, e->mHwLen);
+        fn_80074960(pk.mSpa, e->mProto, e->mPLen);
+        fn_80074940(pk.mTha, 0, e->mHwLen);
+        fn_80074960(pk.mTpa, addr, e->mPLen);
+        fn_80084B30(e->mIf, e->mH, 1, NULL, b);
+        if (b != NULL) {
+            fn_80081BF8(b);
+        }
+    }
+}
+
+s16 fn_80082838(s16 arg0, u8 *arg1, u8 *arg2) {
+    ArpCacheGlob *g;
+    ArpEnt *e;
+    ArpCache *c;
+    ArpCache *nc;
+    s16 r;
+    u8 hw[6];
+
+    g = (ArpCacheGlob *)lbl_804A21F8;
+    e = ArpCacheIf(g, arg0);
+    if (e == NULL) {
         return -2;
     }
-    temp_r24 = FIELD(var_r3, u8 *, 0xF);
-    var_r28 = 0;
-    var_r25 = FIELD(lbl_804A21F8, s16 *, 0);
-    var_r30 = FIELD(lbl_804A21F8, u8 **, 0x10);
-loop_15:
-    if (var_r25 <= 0) {
-        var_r30 = NULL;
-    } else if (((u8) FIELD(var_r30, u8 *, 5) == temp_r24) && ((s16) FIELD(var_r30, s16 *, 0) != 0) && (fn_80074920(var_r30 + 0x12, arg1) == 0)) {
-
-    } else {
-        var_r25 -= 1;
-        var_r30 += 0x18;
-        goto loop_15;
-    }
-    if (var_r30 != NULL) {
-        FIELD(var_r30, s16 *, 2) = (s16) FIELD(lbl_804A21F8, s16 *, 0xA);
-        if ((s16) FIELD(var_r30, s16 *, 0) != 1) {
-            var_r28 = fn_80084B30(FIELD(var_r3, s16 *, 2), FIELD(var_r3, s16 *, 4), 0, var_r30 + 0xC, arg2);
+    r = 0;
+    c = ArpCacheFind(g, e->mPLen, arg1);
+    if (c != NULL) {
+        c->mTimer = g->mTimeoutA;
+        if (c->mUsed != 1) {
+            r = fn_80084B30(e->mIf, e->m4, 0, c->mHw, arg2);
         } else {
-            temp_r3 = FIELD(var_r30, u8 **, 8);
-            temp_cr0_eq = temp_r3 == NULL;
-            if (temp_cr0_eq == 0) {
-                if (temp_cr0_eq == 0) {
-                    FIELD(temp_r3, s32 *, 0) = 0;
-                    FIELD(FIELD(var_r30, u8 **, 8), s16 *, 6) = 0;
-                    FIELD(FIELD(var_r30, u8 **, 8), s16 *, 4) = 0;
+            if (c->mPending != NULL) {
+                if (c->mPending != NULL) {
+                    *(s32 *)c->mPending = 0;
+                    *(s16 *)(c->mPending + 6) = 0;
+                    *(s16 *)(c->mPending + 4) = 0;
                 }
-                FIELD(var_r30, u8 **, 8) = NULL;
+                c->mPending = NULL;
             }
-            fn_80082F70(var_r30, arg2);
-            temp_r3_2 = fn_800830D0((u8 *)((u8*)&sp28), (u8 *)(var_r3));
-            if (temp_r3_2 != NULL) {
-                FIELD(sp28, s16 *, 6) = 1;
-                fn_80074960(sp2C, var_r3 + 0x12, FIELD(var_r3, u8 *, 0xE));
-                fn_80074960(sp30, var_r3 + 0x18, FIELD(var_r3, u8 *, 0xF));
-                fn_80074940(sp34, 0, FIELD(var_r3, u8 *, 0xE));
-                fn_80074960(sp38, arg1, FIELD(var_r3, u8 *, 0xF));
-                fn_80084B30(FIELD(var_r3, s16 *, 2), FIELD(var_r3, s16 *, 6), 1, NULL, temp_r3_2);
-                if (temp_r3_2 != NULL) {
-                    fn_80081BF8(temp_r3_2);
-                }
-            }
-            FIELD(var_r30, s16 *, 2) = (s16) FIELD(lbl_804A21F8, s16 *, 0xC);
+            fn_80082F70((u8 *)c, arg2);
+            ArpSendReply(e, arg1);
+            c->mTimer = g->mTimeoutB;
         }
     } else {
-        fn_80074940(&sp3C, 0, 6U);
-        temp_r25 = fn_800833C0((s32)(FIELD(var_r3, s16 *, 2)), (s32)(FIELD(var_r3, s16 *, 4)), (u8)(FIELD(var_r3, u8 *, 0xF)), (u32)(arg1), (u8)(FIELD(var_r3, u8 *, 0xE)), (u32)((u8*)&sp3C), (s16)(1));
-        fn_80082F70(arg2, arg1 /* arity */);
-        temp_r3_3 = fn_800830D0((u8 *)((u8*)&sp14), (u8 *)(var_r3));
-        if (temp_r3_3 != NULL) {
-            FIELD(sp14, s16 *, 6) = 1;
-            fn_80074960(sp18, var_r3 + 0x12, FIELD(var_r3, u8 *, 0xE));
-            fn_80074960(sp1C, var_r3 + 0x18, FIELD(var_r3, u8 *, 0xF));
-            fn_80074940(sp20, 0, FIELD(var_r3, u8 *, 0xE));
-            fn_80074960(sp24, arg1, FIELD(var_r3, u8 *, 0xF));
-            fn_80084B30(FIELD(var_r3, s16 *, 2), FIELD(var_r3, s16 *, 6), 1, NULL, temp_r3_3);
-            if (temp_r3_3 != NULL) {
-                fn_80081BF8(temp_r3_3);
-            }
-        }
-        FIELD(temp_r25, s16 *, 2) = (s16) FIELD(lbl_804A21F8, s16 *, 0xC);
+        fn_80074940(hw, 0, 6);
+        nc = (ArpCache *)fn_800833C0(e->mIf, e->m4, e->mPLen, (u32)arg1, e->mHwLen, (u32)hw, 1);
+        fn_80082F70((u8 *)nc, arg2);
+        ArpSendReply(e, arg1);
+        nc->mTimer = g->mTimeoutB;
     }
-    return var_r28;
+    return r;
 }
 
 s32 fn_80082AFC(s16 arg0, s32 arg1) {
@@ -709,72 +717,93 @@ loop_22:
     goto loop_22;
 }
 
-s32 fn_80082C34(s16 arg0, s32 arg1) {
-    s32 *temp_r0;
-    s32 *temp_r4;
-    s32 *var_r29;
-    s32 *var_r5;
-    s16 var_r0;
-    s16 var_r3;
-    s16 var_r6;
-    u8 *var_r30;
+/* A queued address entry (0x0C bytes) in lbl_804A21F8's pending pool. */
+typedef struct ArpPend {
+    struct ArpPend *mNext; /* 0x00 */
+    s16 mUsed;             /* 0x04 */
+    u8 mAddr[4];           /* 0x06 */
+} ArpPend;
+typedef struct {
+    s16 mAddrCount;  /* 0x00 */
+    s16 mCount;      /* 0x02 */
+    u8 pad4[4];
+    s16 mPendCount;  /* 0x08 */
+    u8 padA[0x14 - 0xA];
+    ArpEnt *mTable;  /* 0x14 */
+    ArpPend *mPend;  /* 0x18 */
+} ArpPendGlob;
 
-    if ((arg0 >= 0) && (arg0 < (s16) FIELD(lbl_804A21F8, s16 *, 2))) {
-        var_r0 = 1;
-    } else {
-        var_r0 = -1;
+static inline s16 ArpIfValid(ArpPendGlob *g, s16 n) {
+    if (n >= 0 && n < g->mCount) {
+        return 1;
     }
-    if (var_r0 >= 0) {
-        var_r30 = (u8 *) (FIELD(lbl_804A21F8, s32 *, 0x14) + (arg0 << 5));
-    } else {
-        var_r30 = NULL;
+    return -1;
+}
+
+static inline ArpEnt *ArpIfGet(ArpPendGlob *g, s16 n) {
+    if (ArpIfValid(g, n) >= 0) {
+        return &g->mTable[n];
     }
-    if (var_r30 == NULL) {
+    return NULL;
+}
+
+static inline ArpPend *ArpPendAlloc(ArpPendGlob *g) {
+    ArpPend *a;
+    s16 c;
+
+    a = g->mPend;
+    c = g->mPendCount;
+    while (c > 0) {
+        if (a->mUsed == 0) {
+            a->mUsed = 1;
+            a->mNext = NULL;
+            fn_80074940(a->mAddr, 0, 4);
+            return a;
+        }
+        c--;
+        a++;
+    }
+    return NULL;
+}
+
+s32 fn_80082C34(s16 arg0, s32 arg1) {
+    ArpPendGlob *g;
+    ArpEnt *e;
+    ArpPend *a;
+    ArpPend *p;
+    ArpPend *q;
+    s16 i;
+
+    g = (ArpPendGlob *)lbl_804A21F8;
+    e = ArpIfGet(g, arg0);
+    if (e == NULL) {
         return -1;
     }
-    if ((s16) FIELD(var_r30, s16 *, 0) == 0) {
+    if (e->mUsed == 0) {
         return -1;
     }
-    var_r29 = FIELD(lbl_804A21F8, s32 **, 0x18);
-    var_r3 = FIELD(lbl_804A21F8, s16 *, 8);
-loop_15:
-    if (var_r3 <= 0) {
-        var_r29 = NULL;
-    } else if ((s16) FIELD(var_r29, s16 *, 4) == 0) {
-        FIELD(var_r29, s16 *, 4) = 1;
-        FIELD(var_r29, s32 **, 0) = NULL;
-        fn_80074940(var_r29 + 6, 0, 4);
-    } else {
-        var_r3 -= 1;
-        var_r29 += 0xC;
-        goto loop_15;
-    }
-    if (var_r29 == NULL) {
+    a = ArpPendAlloc(g);
+    if (a == NULL) {
         return -1;
     }
-    fn_80074960((void*)(var_r29 + 6), (const void*)(arg1), (u32)(4));
-    FIELD(var_r29, s16 *, 4) = 1;
-    FIELD(var_r29, s32 **, 0) = NULL;
-    temp_r0 = FIELD(var_r30, s32 **, 0x1C);
-    if (temp_r0 == NULL) {
-        FIELD(var_r30, s32 **, 0x1C) = var_r29;
-        goto block_27;
-    }
-    var_r5 = temp_r0;
-    var_r6 = 0;
-loop_25:
-    temp_r4 = (s32 *) *var_r5;
-    if (temp_r4 == NULL) {
-        *var_r5 = (s32) var_r29;
-block_27:
+    fn_80074960(a->mAddr, (const void *)arg1, 4);
+    a->mUsed = 1;
+    a->mNext = NULL;
+    p = (ArpPend *)e->m1C;
+    if (p == NULL) {
+        e->m1C = (s32)a;
         return 0;
     }
-    var_r6 += 1;
-    if ((s16) FIELD(lbl_804A21F8, s16 *, 8) <= var_r6) {
-        return -1;
+    i = 0;
+    while ((q = p->mNext) != NULL) {
+        i++;
+        if (g->mPendCount <= i) {
+            return -1;
+        }
+        p = q;
     }
-    var_r5 = temp_r4;
-    goto loop_25;
+    p->mNext = a;
+    return 0;
 }
 
 s16 fn_80082DBC(ifn, a1, a2, a3, hwlen, hw, plen, proto)

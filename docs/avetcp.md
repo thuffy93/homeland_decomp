@@ -719,3 +719,37 @@ eight forms tried); an `addi r3,rX,0` return copy of a pointer (fn_8007C79C);
 register colouring in fn_80099BAC and fn_8008489C; fn_800882E4's frame (8 bytes too
 big; removing v/d/r/val or udp doesn't change it, and 0x8–0x1C holds no referenced
 slot); dhcp fn_800A0FD4 schedules `li r3,6` before the first store.
+
+## Polish pass 23 (the mid band)
+
+7 functions up, 1 newly exact (fn_80090850), no drops. Raised: fn_8008C7E4
+75 → 99.2%, fn_80082838 63 → 97.3%, fn_80086AD8 77 → 95.3%, fn_80082C34 67 → 87.6%,
+fn_80084498 64 → 85.4%, fn_800A4F88 76 → 82.6%. No unit newly complete.
+
+- **Use indexed slot access (`b->mSlot[k].f`), not a slot pointer.** With typed
+  structs in place of FIELD() offsets, MWCC strength-reduces the index the way the
+  original did. A `PktSlot *s` cursor doesn't (fn_80090850, now exact).
+- **Write inline search helpers as bottom-tested `for` loops with two exit
+  conditions**, e.g. `for (r = head, i = 0; r && i < max; r = r->mNext, i++)`. This
+  reproduces the original `b` to the test (dns FindRecord, arp ArpCacheFind,
+  fn_8008C7E4).
+- **Declare the callee as `s16`** when the caller does `extsh` on the result. A
+  `s32 fn()` declaration plus an `s16` local adds an extra extsh (fn_80084B30 in
+  fn_80082838).
+- **`switch` with one real case** gives the `beq`/`b` shape where `if (x == 1)` gives
+  `bne`. A `case 3:` that m2c rendered as a fall-through into `case 2:` was really a
+  duplicated body plus `break` (fn_8008C7E4: 87.8 → 98.1% for both). After that, the
+  local declaration order still decides the saved-register colouring. 4! orders are
+  cheap to brute-force.
+- **Mix a local base with direct global access.** fn_800A4F88 reads most fields
+  through `g = &CFG` but the template straight from `CFG.mTmpl`. m2c also passed the
+  wrong argument to fn_80075B6C there (it's `arg0`). Check call arguments against
+  the asm.
+- **Still unsolved: the copy pattern (`addi r0,…@l; mr rN,r0`).** There are about 12
+  real cases (scan for both instructions on our side). tools/avetcp/globfit.py
+  automates pass 22's rule (`python3 tools/avetcp/globfit.py <unit> <fn>`: for each
+  `x = lbl…;` local, it substitutes the global at the first use after the first
+  `return`). It kept nothing. For fn_80072D04 (98.6%), the following all failed:
+  moving the assignment, initialising at the declaration, indexed forms, the global
+  everywhere, and reordering statements. dix_term shows the pattern without any early
+  return, so the pass-22 rule isn't the whole story.
