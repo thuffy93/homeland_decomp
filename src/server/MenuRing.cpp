@@ -446,7 +446,7 @@ void GodState::HandleShortcuts() {
             MenuItemRing* item = sShortcuts[i];
             u32 mask = item->m0;
             if (PadButtonsHeld((PlayerPad*)&lbl_4_rodata_29E70, mask) && strlen(item->GetLabel(this)) != 0 &&
-                item->IsEnabled(this)) {
+                (u8)item->IsEnabled(this)) {
                 fn_80029A78(0x14, 0x64, 0x40, 0, 0, 0);
                 item->Run(this, 0);
                 return;
@@ -458,7 +458,7 @@ void GodState::HandleShortcuts() {
         ((SZone*)z)->CountPlayers();
     }
     if (GameMenuMode() != 0 &&
-        (fn_80022DE0((PlayerPad*)&lbl_4_rodata_29E70)
+        (u8)(fn_80022DE0((PlayerPad*)&lbl_4_rodata_29E70)
              ? (lbl_8030A138[lbl_4_rodata_29E70.mPort].mButtons >> 12) & 1
              : 0)) {
         OpenGodGameMenu(GameMenuMode());

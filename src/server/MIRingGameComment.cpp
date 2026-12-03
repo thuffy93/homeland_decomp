@@ -210,9 +210,9 @@ int MIRingGameConfig::Run(void* user, Menu* menu) {
 }
 
 void MIRingGameKick::Update(void* user, Menu* menu) {
-    if (IsEnabled(user)) {
+    if ((u8)IsEnabled(user)) {
         PlayerPad pad = *(PlayerPad*)((u8*)gActingList.m1BC + 0x7C);
-        if (fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0) {
+        if ((u8)(fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0)) {
             fn_80029D18(4);
             mOn = !mOn;
         }

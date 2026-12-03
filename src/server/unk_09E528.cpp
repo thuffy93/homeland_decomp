@@ -223,7 +223,7 @@ u8 CanTarget(int i) {
 }
 
 // Whether a miracle can be cast now.
-int CanCast(int i) {
+u8 CanCast(int i) {
     int points = gActingList.mPoints;
     if (!IsGodEnabled()) {
         return 0;
