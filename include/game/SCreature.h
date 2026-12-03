@@ -1539,6 +1539,7 @@ public:
     virtual const char* GetName();
     virtual int GetHitBonus();
     virtual int GetEvadeBonus();
+    virtual struct SBag* GetBag(); // (defined in SAbioBox.cpp, as the original)
     virtual int V24();
     virtual int V28();
     virtual int V2C();

@@ -20,7 +20,6 @@
 
 #ifdef MODULE_ALONE
 #define fn_4_16720 fn_2_A6254
-#define fn_4_17024 fn_2_A6A84
 #define fn_4_16E90 fn_2_A691C
 #define fn_4_1702C fn_2_A6A8C
 #define fn_4_17124 fn_2_A6B60
@@ -336,8 +335,9 @@ extern "C" bool fn_4_16E90(SAbioBox* box, SCreature* by, int item) {
     return result == 0;
 }
 
-extern "C" void* fn_4_17024(SPlayer* p) {
-    return p->m4C8;
+// The player's bag (SPlayer's override; the original defines it here).
+SBag* SPlayer::GetBag() {
+    return (SBag*)m4C8;
 }
 
 // Spawns a creature near it for the opener (0x273).
