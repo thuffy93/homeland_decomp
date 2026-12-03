@@ -130,7 +130,7 @@ public:
     u8 IsCharged();
     static void UpdateAll(); // every player and NPC model
     u8 IsCreatureKind();
-    void SetEffect(u32 effect, s16 frames);
+    void SetEffect(u32 effect, int frames);
     void ClearEffect();
     const struct CreatureKindInfo* KindInfo();
     f32 ScaledSize();

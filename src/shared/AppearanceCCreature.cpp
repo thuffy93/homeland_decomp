@@ -1518,7 +1518,7 @@ u8 CCreature::V74() {
 }
 #endif
 
-void AppearanceCCreature::SetEffect(u32 effect, s16 frames) {
+void AppearanceCCreature::SetEffect(u32 effect, int frames) {
     if (mMode == 2) {
         while (true) {
         }
