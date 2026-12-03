@@ -284,29 +284,34 @@ bool Zone13302C(f32 x, f32 y) {
     return 1;
 }
 
+static inline void SetCountZ(ScriptObject* obj, int n) {
+    SetScriptSlot(obj, 0, ScriptValue::Make((n << 2) | 1));
+}
+
 static inline int AliveId(u8* c) {
     int* s = *(int**)(c + 0x258);
     return s ? ((VT0*)s)->v14() : 0;
 }
 
 void Zone133108(ScriptValue* out) {
+    u8* c;
     void* self = (void*)SBC_11AA58();
     ScriptObject* obj = CheckScriptZero(out);
     int n = 0;
-    CreatureIter it = CreatureIter(self, 0, 0x12);
+    CreatureIter it = CreatureIter(self, 0, MAX_PLAYERS);
     for (; it.mCur < it.mEnd; it.Next()) {
-        u8* c = (u8*)*it.mCur;
+        c = (u8*)*it.mCur;
         if (*(u16*)(c + 4) != 0x8012 || AliveId(c) != 2) {
             SetScriptElement(obj, n, ScriptValue::Make(ScriptRawOf(c + 0x60)));
             n++;
         }
     }
-    SetScriptSlot(obj, 0, ScriptValue::Make((n << 2) | 1));
+    SetCountZ(obj, n);
 }
 
 int Zone133258() {
     int n = 0;
-    CreatureIter it = CreatureIter((void*)SBC_11AA58(), 0, 0x12);
+    CreatureIter it = CreatureIter((void*)SBC_11AA58(), 0, MAX_PLAYERS);
     for (; it.mCur < it.mEnd; it.Next()) {
         u8* c = (u8*)*it.mCur;
         if (*(u16*)(c + 4) != 0x8012 || AliveId(c) != 2) {
@@ -320,12 +325,12 @@ void Zone133338(ScriptValue* out) {
     void* self = (void*)SBC_11AA58();
     ScriptObject* obj = CheckScriptZero(out);
     int n = 0;
-    KindIter it = KindIter(self, 0, 0x12, 0x8011);
+    KindIter it = KindIter(self, 0, MAX_PLAYERS, 0x8011);
     for (; it.mCur < it.mEnd; it.Next()) {
         SetScriptElement(obj, n, ScriptValue::Make(ScriptRawOf((u8*)*it.mCur + 0x60)));
         n++;
     }
-    SetScriptSlot(obj, 0, ScriptValue::Make((n << 2) | 1));
+    SetCountZ(obj, n);
 }
 
 void Zone133438(ScriptValue* out) {
@@ -340,11 +345,11 @@ void Zone133438(ScriptValue* out) {
             n++;
         }
     }
-    SetScriptSlot(obj, 0, ScriptValue::Make((n << 2) | 1));
+    SetCountZ(obj, n);
 }
 
 void Zone13352C() {
-    KindIter it = KindIter((void*)SBC_11AA58(), 0x12, 0x1E, 0x8020);
+    KindIter it = KindIter((void*)SBC_11AA58(), MAX_PLAYERS, 0x1E, 0x8020);
     for (; it.mCur < it.mEnd; it.Next()) {
         ((WCreatureVT*)*it.mCur)->v98();
     }
@@ -507,19 +512,30 @@ void Zone134744(int r, int g, int b, int a, int on, f32 time) {
     self->SetFog(30.0f * time, (ZoneColor*)&Color(r, g, b, a), on);
 }
 
+static inline void* BeginMsg(u16 id) {
+    return W_SENDER->Begin(id);
+}
+
 void Zone1351A8(const char* text) {
     SBC_A341C(SBC_11AA58());
-    void* s = W_SENDER->Begin(0x2A3);
+    void* s = BeginMsg(0x2A3);
     u32 n = SBC_800D685C((int)text) + 1;
     SBC_80018ACC((int)s, n);
     SBC_80018B8C(s, (void*)text, n);
     W_SENDER->Send();
 }
 
+// The zone id in a zone-list cell (server cells are 0x44 bigger before it).
+#ifdef MODULE_SERVER
+#define CELL_ZONE_ID 0x104
+#else
+#define CELL_ZONE_ID 0xC0
+#endif
+
 void Zone135368() {
     CellArray::Iterator it = CellArray::Iterator(W_ZONES);
     for (; !it.IsEnd(); it.Next()) {
-        MoveZone(*(int*)((u8*)it.Get() + 0xC0), 0, 0, 4);
+        MoveZone(*(int*)((u8*)it.Get() + CELL_ZONE_ID), 0, 0, 4);
     }
 }
 
@@ -527,8 +543,9 @@ void Zone1353E4(void* list) {
     ScriptObject* obj = GetScriptObject(list);
     CellArray::Iterator it = CellArray::Iterator(W_ZONES);
     for (; !it.IsEnd(); it.Next()) {
-        if (!ScriptArrayContains(obj, &ScriptValue::Make((*(int*)((u8*)it.Get() + 0xC0) << 2) | 1))) {
-            MoveZone(*(int*)((u8*)it.Get() + 0xC0), 0, 0, 4);
+        ScriptValue v = ScriptValue::Make((*(int*)((u8*)it.Get() + CELL_ZONE_ID) << 2) | 1);
+        if (!ScriptArrayContains(obj, &v)) {
+            MoveZone(*(int*)((u8*)it.Get() + CELL_ZONE_ID), 0, 0, 4);
         }
     }
 }

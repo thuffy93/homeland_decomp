@@ -4,6 +4,7 @@
 // Function names are placeholders (their alone address).
 // NONMATCHING: the other functions of this unit are not written yet.
 #include "types.h"
+#include "game/MaxPlayers.h"
 #define SBD_DECLARE
 #include "game/ScriptBuiltinCallees.h"
 
