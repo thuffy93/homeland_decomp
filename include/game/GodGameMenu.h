@@ -20,70 +20,11 @@ struct WorldComment {
     /* 0x7C */ u8 mRepeat;
 };
 
-// The game items (MIRingGameComment.cpp).
-class MIRingGameComment : public MenuItemRing {
-public:
-    MIRingGameComment() {}
-    virtual const char* GetLabel(void* user);
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingGameKick : public MenuItemRing {
-public:
-    MIRingGameKick() : mOn(0) {}
-    virtual void Update(void* user, Menu* menu);
-
-    /* 0x8 */ s8 mOn;
-};
-class MIRingGameConfig : public MIRingGameKick {
-public:
-    MIRingGameConfig() {}
-    virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingGameLog : public MenuItemRing {
-public:
-    MIRingGameLog() {}
-    virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingGameWorldClearLobbyExit : public MenuItemRing {
-public:
-    MIRingGameWorldClearLobbyExit() {}
-    virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingGameStart : public MenuItemRing {
-public:
-    MIRingGameStart() {}
-    virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingGameExit : public MenuItemRing {
-public:
-    MIRingGameExit() {}
-    virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-class MIRingGameSave : public MenuItemRing {
-public:
-    MIRingGameSave() {}
-    virtual const char* GetLabel(void* user);
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
-};
-
-// The world comment being edited (MIRingGameComment.cpp).
-struct GodCommentEdit {
-    GodCommentEdit() {
-        mTitle = 0;
-        mInput = 0;
-    }
-
-    /* 0x00 */ FrameText* mInput;
-    /* 0x04 */ FrameText* mTitle;
-    /* 0x08 */ WorldComment mComment;
-};
+// The world comment being edited (three separate globals: the original
+// addresses them from the .bss base).
+extern FrameText* gCommentInput;
+extern FrameText* gCommentTitle;
+extern WorldComment gCommentRecord;
 
 class MenuGodGame : public MenuRing {
 public:
@@ -96,7 +37,6 @@ public:
     /* 0x14 */ SCreature* mKick; // the player asked about
 };
 
-extern GodCommentEdit gGodCommentEdit;
 extern MenuGodGame* gGodGameMenu;
 
 MenuGodGame* OpenGodGameMenu(int mode);
