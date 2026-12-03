@@ -29,7 +29,7 @@ public:
     /* 0x14C */ int mLastError;
 
     virtual void Update();
-    virtual u8 Unk10();
+    virtual bool Unk10();
     virtual bool IsConnected();
     virtual void Connect(int a, int b, const char* host, int d);
     virtual void OnError(int code);

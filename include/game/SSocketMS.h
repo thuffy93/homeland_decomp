@@ -138,7 +138,7 @@ class SSocketMS : public SocketBase, public ISocketMS {
 public:
     SSocketMS();
     virtual void Update();
-    virtual u8 Unk10() { return mState != 0; }
+    virtual bool Unk10() { return mState != 0; }
     virtual bool IsConnected(); // SSocketMS.cpp
     virtual void Connect(int ctx, int cb, const char* host, int port);
     virtual void OnError(int code);

@@ -448,7 +448,7 @@ extern "C" void fn_3_75908(CSocket* s) {
     s->Unk3C();
 }
 
-u8 CSocket::Unk10() {
+bool CSocket::Unk10() {
     return mState != 0;
 }
 

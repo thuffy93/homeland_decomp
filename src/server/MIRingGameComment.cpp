@@ -51,7 +51,7 @@ public:
     u8 unk0[0x14];
     virtual ~SSocketMS();
     virtual void Update();
-    virtual u8 Unk10();
+    virtual bool Unk10();
     virtual bool IsConnected();
     void Request201B(void* ctx, const char* text);
 };

@@ -3,10 +3,7 @@
 // address, logs on to the master server and asks it for a matching server,
 // then connects to that one and asks it to test this host (0x2014), and
 // shows the outcome in a dialog; done (11) when it closes. Placeholder names.
-// NONMATCHING: OnMatchingServer (80.6%) loads sInstance in another order;
-// the weak SSocketMS::Unk10 emitted here (73.8%) wants a bool return (its
-// declarations in SocketBase.h, CSocket.h, SSocketMS.h, NetMsg.inc,
-// CMyPlayer_2.cpp and MIRingGameComment.cpp say u8).
+// NONMATCHING: OnMatchingServer (80.6%) loads sInstance in another order.
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/SSocketMS.h"
