@@ -1423,7 +1423,7 @@ struct TPtrArray {
 };
 
 // The creatures nearer to the owner first.
-struct NearerSortObj : public TPtrArray<SCreature, 48>::SortObj {
+struct NearerSortObj : public TPtrArray<SCreature, 65>::SortObj {
     NearerSortObj(SCreature* owner) : mOwner(owner) {}
     virtual int Compare(SCreature* a, SCreature* b) const;
     SCreature* mOwner;
