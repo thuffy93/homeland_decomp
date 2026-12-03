@@ -534,8 +534,14 @@ int CallMethod__9SCreatureFPCcii(void*, s8*, int, int);
 #define SBC_B1DC0 CallMethod__9SCreatureFPCcii
 int EventClearScript__9SCreatureFv(void*);
 #define SBC_B1E6C EventClearScript__9SCreatureFv
-int CollectNear__FP9SCreatureP12ScriptObjectPFP9SCreatureP9SCreature_Ucf(int, int, f32);
+int CollectNear__FP9SCreatureP12ScriptObjectPFP9SCreatureP9SCreature_Ucf(int, int, void*, f32);
 #define SBC_B1ECC CollectNear__FP9SCreatureP12ScriptObjectPFP9SCreatureP9SCreature_Ucf
+int SameSideCb__FP9SCreatureP9SCreature(int, int);
+#define SBC_B211C SameSideCb__FP9SCreatureP9SCreature
+int OtherSideCb__FP9SCreatureP9SCreature(int, int);
+#define SBC_B213C OtherSideCb__FP9SCreatureP9SCreature
+int FriendCb__FP9SCreatureP9SCreature(int, int);
+#define SBC_B2168 FriendCb__FP9SCreatureP9SCreature
 int HasAllyWithin__9SCreatureFf(int, f32);
 #define SBC_B2194 HasAllyWithin__9SCreatureFf
 int SetFlag23x4__9SCreatureFUc(int, u8);
@@ -2962,7 +2968,7 @@ int Technique__15TechniqueChoiceFi(void*, int);
 #define SBC_14A79C Technique__15TechniqueChoiceFi
 int Key__15TechniqueChoiceFi(void*, int);
 #define SBC_14A7C0 Key__15TechniqueChoiceFi
-int TechniqueChoiceNop__Fv(void);
+int TechniqueChoiceNop__Fv(void*, int);
 #define SBC_14A7E4 TechniqueChoiceNop__Fv
 #ifdef SBD_DECLARE
 int fn_80006A3C(int);
@@ -3697,8 +3703,14 @@ int CallMethod__9SCreatureFPCcii(void*, s8*, int, int);
 #define SBC_B1DC0 CallMethod__9SCreatureFPCcii
 int EventClearScript__9SCreatureFv(void*);
 #define SBC_B1E6C EventClearScript__9SCreatureFv
-int CollectNear__FP9SCreatureP12ScriptObjectPFP9SCreatureP9SCreature_Ucf(int, int, f32);
+int CollectNear__FP9SCreatureP12ScriptObjectPFP9SCreatureP9SCreature_Ucf(int, int, void*, f32);
 #define SBC_B1ECC CollectNear__FP9SCreatureP12ScriptObjectPFP9SCreatureP9SCreature_Ucf
+int SameSideCb__FP9SCreatureP9SCreature(int, int);
+#define SBC_B211C SameSideCb__FP9SCreatureP9SCreature
+int OtherSideCb__FP9SCreatureP9SCreature(int, int);
+#define SBC_B213C OtherSideCb__FP9SCreatureP9SCreature
+int FriendCb__FP9SCreatureP9SCreature(int, int);
+#define SBC_B2168 FriendCb__FP9SCreatureP9SCreature
 int HasAllyWithin__9SCreatureFf(int, f32);
 #define SBC_B2194 HasAllyWithin__9SCreatureFf
 int SetFlag23x4__9SCreatureFUc(int, u8);
@@ -6125,7 +6137,7 @@ int Technique__15TechniqueChoiceFi(void*, int);
 #define SBC_14A79C Technique__15TechniqueChoiceFi
 int Key__15TechniqueChoiceFi(void*, int);
 #define SBC_14A7C0 Key__15TechniqueChoiceFi
-int TechniqueChoiceNop__Fv(void);
+int TechniqueChoiceNop__Fv(void*, int);
 #define SBC_14A7E4 TechniqueChoiceNop__Fv
 #ifdef SBD_DECLARE
 int fn_80006A3C(int);

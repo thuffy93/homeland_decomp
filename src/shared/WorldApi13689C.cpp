@@ -277,17 +277,17 @@ int World13835C(int p0) {
 
 int World13839C(int p0, f32 fp0) {
     int t0 = SBC_14A310(p0);
-    return SBC_B1ECC(SBC_11AA24(), t0, fp0);
+    return SBC_B1ECC(SBC_11AA24(), t0, (void*)SBC_B211C, fp0);
 }
 
 int World1383EC(int p0, f32 fp0) {
     int t0 = SBC_14A310(p0);
-    return SBC_B1ECC(SBC_11AA24(), t0, fp0);
+    return SBC_B1ECC(SBC_11AA24(), t0, (void*)SBC_B213C, fp0);
 }
 
 int World13843C(int p0, f32 fp0) {
     int t0 = SBC_14A310(p0);
-    return SBC_B1ECC(SBC_11AA24(), t0, fp0);
+    return SBC_B1ECC(SBC_11AA24(), t0, (void*)SBC_B2168, fp0);
 }
 
 int World13848C(int p0, int p1, f32 fp0) {
@@ -301,7 +301,7 @@ int World138550(int p0, int p1) {
 }
 
 bool World1385A4(f32 fp0) {
-    return (u8)(SBC_B2194(SBC_11AA24(), fp0)) != 0;
+    bool r = (u8)(SBC_B2194(SBC_11AA24(), fp0)) != 0; return r;
 }
 
 int World138618(int p0) {
@@ -615,7 +615,7 @@ int World13AE10() {
 bool World13AEF0(int p0) {
     int t0 = SBC_11AA24();
     int t1 = SBC_11EA74(p0);
-    return (u8)(SBC_20714(t0, t1)) != 0;
+    bool r = (u8)(SBC_20714(t0, t1)) != 0; return r;
 }
 
 int World13AF48() {
@@ -662,7 +662,7 @@ int World13B5D8(int p0) {
 bool World13B60C(int p0) {
     int t0 = SBC_11AA24();
     int t2 = SBC_11EA74(SBC_11EAB0(p0));
-    return (u8)(SBC_AAE54(t0, t2)) != 0;
+    bool r = (u8)(SBC_AAE54(t0, t2)) != 0; return r;
 }
 
 int World13B668() {
@@ -672,19 +672,19 @@ int World13B668() {
 bool World13B68C(int p0) {
     int t0 = SBC_11AA24();
     int t1 = SBC_11EA74(p0);
-    return (u8)((VT54*)t0)->v64(t1) != 0;
+    bool r = (u8)((VT54*)t0)->v64(t1) != 0; return r;
 }
 
 bool World13BBF4(int p0, int p1) {
     int t0 = SBC_11AA24();
     int t1 = SBC_11EA74(p1);
-    return (u8)(SBC_F3B0C(t0, t1, p0)) != 0;
+    bool r = (u8)(SBC_F3B0C(t0, t1, p0)) != 0; return r;
 }
 
 bool World13BC5C(int p0) {
     int t0 = SBC_11AA24();
     int t1 = SBC_11EA74(p0);
-    return (u8)(SBC_F4BEC(t0, t1)) != 0;
+    bool r = (u8)(SBC_F4BEC(t0, t1)) != 0; return r;
 }
 
 bool World13BCE4() {
@@ -692,8 +692,7 @@ bool World13BCE4() {
 }
 
 int World13C010() {
-    ((VT54*)SBC_11AA24())->v10();
-    return SBC_14A7E4();
+    return SBC_14A7E4(&SBD_AC0C4, ((VT54*)SBC_11AA24())->v10());
 }
 
 int World13C050(int p0) {

@@ -815,7 +815,7 @@ bool World13AF98(void* obj) {
     SCreature* c = CurrentWorld13C();
     Vec2 mine;
     Vec2 theirs;
-    return c->FindHandsPos(&mine, &theirs, WorldLookup(obj), 1) != 0;
+    bool r = c->FindHandsPos(&mine, &theirs, WorldLookup(obj), 1) != 0; return r;
 }
 
 void World13B048() {
@@ -968,7 +968,7 @@ bool World13B98C(int id) {
     if (SBC_13B8C0(id) == 1 && World13B918(id) == 1) {
         ok = 1;
     }
-    return ok != 0;
+    bool r = ok != 0; return r;
 }
 
 void World13B9EC(int model) {
