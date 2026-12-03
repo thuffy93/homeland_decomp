@@ -2,7 +2,7 @@
 
 This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19, after 16 batches of decompilation. **65.7% of main.dol's code matches** (600 KB of 914 KB), and the whole game is at 27.1%. All the off-the-shelf libraries are imported and matching; see [sdk.md](sdk.md), [musyx.md](musyx.md), [runtime.md](runtime.md) and [code_scope.md](code_scope.md). The batches stopped because the remaining units were costing a lot for little progress: three of the last four batches matched only 1–2 units each.
 
-## Units still NonMatching (34)
+## Units still NonMatching (33)
 
 ### Can never match on this disc
 - `unk_80016B04` (MenuRingYesNo) and `unk_80020B38`: the r3 translation patch overwrote bytes inside their compiler-generated RTTI. MenuRingYesNo is already 100% in code and data. Both would match against a retail GHEJ91 disc.
@@ -10,10 +10,10 @@ This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19
 ### Data only
 - `unk_800210A4` and `unk_800215D0`: they hold only orphan `.sdata2` constants.
 
-### Never attempted, or barely started (large)
-- `unk_8001BC04`: 18 KB, the chat word list and the soft-keyboard tables.
-- `unk_80036870`: the 14 KB TFH renderer. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known.
-- `unk_800111BC`: about 7.6 KB, three float-heavy functions.
+### Drafted, being polished (2026-11-28)
+- `unk_8001BC04` (KtieEditor): 18 KB, the chat word list and the soft-keyboard tables. 67/96 exact (50 before batch 45); `__sinit` matches. The rest are m2c-derived drafts: look for implicit arguments (calls the original makes with r3 left over, e.g. fn_8001E0EC takes none and fn_8001E628 takes the editor), wrong pointer widths, and leaf-function declaration order.
+- `unk_80036870`: the 14 KB TFH renderer, 36/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. fn_80037130/800373BC/80037A88 (99.9%) differ only in the stack slots of TCellArray::PushBack's temporaries.
+- `unk_800111BC` (MenuFrameRing): 13/15. Input (96%) uses one more saved register (the ItemShown inline's `shown` locals don't share a register with a later call result as in the original); fn_800124D8 is at 92%.
 
 ### Near-misses
 These differ only in register allocation or scheduling unless noted.
@@ -46,6 +46,14 @@ Found with `tools/mwcc_debug.sh`:
 - **CSE'd values:** a swap involving a CSE'd value needs a source change that stops the CSE. Reordering declarations won't fix it.
 - **Leaf functions:** the first-declared local gets the lowest volatile register.
 - **Declaration-order search (2026-11-27):** `tools/codegen/declfit.py <unit> <symbol> [--perm N] [--dry]` reorders a function's leading plain declarations (swap hill-climb, or every order of the last N) and keeps the best odiff score. It works for any module's unit and follows wrappers and `source=` to the shared file; it skips declarations whose initializer calls a function. Run on 163 near-misses (90–99.99%) in main.dol, the server god units and the shared SerLoader/FieldDiscLoader/Host115628 sources: only 21 had two or more reorderable declarations. TFH renderer `fn_800388C8` (98.75 -> 100%) and `fn_80039CDC` (98.33 -> 100%) became exact; KtieEditor `fn_8001D22C` and `fn_8001E3A0` rose slightly. The other 17 (FrameSystemMessage::Draw, fn_80025928, fn_80029A78, GodAreaTile::Draw, CastSummon/CastBox, OnHeader, ...) are not declaration-order misses.
+
+### Codegen patterns from batch 45 (2026-11-28)
+- `c == 0x814A || c == 0x814B` is merged into a range check by our compiler but not in the original: compare `(u32)c`.
+- An int times float constant with the conversion first (`fmuls conv, k`): write `t / 4.0f` instead of `t * 0.25f`.
+- A field loaded before an earlier store (MenuFrameRing::Init's layout radius) means a `const` pointer parameter.
+- A global `Color` initialized from a constructed temporary with one `lwz/stw` from the stack slot: a non-POD word type whose constructor takes `const Color&` and copies the word (KtieEditor's `KColorWord`).
+- `x = y = v` stores in the other order from `y = x = v`; try both.
+- An unreferenced `static Color` in a unit's `.sbss` right after the common colours shows up only as an extra constructor call in the `__sinit`.
 
 ### Functions emitted at the end of the TU
 Each of these moves a function to the end of the translation unit:
