@@ -298,8 +298,9 @@ void CModeGame::Enter() {
 }
 
 #ifdef MODULE_ALONE
-extern "C" bool fn_2_90A98(void* p) {
-    return *(int*)((u8*)p + 0x18) == 5;
+// (alone defines CSocket::IsConnected here; the client in CModeGameMoveZone.cpp)
+bool CSocket::IsConnected() {
+    return mState == 5;
 }
 #endif
 

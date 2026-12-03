@@ -1084,8 +1084,8 @@ public:
 #else
     virtual int V84() { return (int)mZone; } // (inline in alone; weak copy in SAbio)
 #endif
-    virtual void V90(int noWarp); // slot 0x90: a new creature (SZone::SetUpCreature; placeholder)
-    virtual void V94();
+    virtual void V90(int noWarp) = 0; // slot 0x90: a new creature (SZone::SetUpCreature; placeholder)
+    virtual void V94() = 0;
     virtual void V98();
     virtual void SetPowerTo(int power); // slot 0x9C
     virtual void VA0() {} // slot 0xA0 (inline)
