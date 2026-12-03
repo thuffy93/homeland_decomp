@@ -198,8 +198,8 @@ int World137140() {
     return (s16)SBC_1DF88(SBC_11AA24());
 }
 
-int World137168() {
-    return SBC_11AA24();
+f32 World137168() {
+    return *(f32*)((u8*)SBC_11AA24() + 0x8);
 }
 
 int World1372D8() {
@@ -251,8 +251,8 @@ int World13793C() {
     return (u8)SBC_1E4B0(SBC_11AA24());
 }
 
-int World137ABC() {
-    return SBC_11AA24();
+f32 World137ABC() {
+    return *(f32*)((u8*)SBC_11AA24() + 0x50);
 }
 
 int World137B38(int p0) {
@@ -703,3 +703,4 @@ int World13C050(int p0) {
 #include "shared/WorldApi13689C.hand.inc"
 
 #include "shared/WorldApi13689C.m2c.inc"
+#include "shared/WorldApi13689C.hand2.inc"
