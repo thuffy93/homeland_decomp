@@ -273,6 +273,7 @@ alone/unk_00C5B4.cpp:
 	.text       start:0x0000C5B4 end:0x0000C698
 	.ctors      start:0x000000A0 end:0x000000A4
 	.rodata     start:0x0000A480 end:0x0000B048
+	.data       start:0x00005E98 end:0x00008EC8
 	.bss        start:0x00001D80 end:0x00001DD8
 
 alone/unk_00C698.cpp:
@@ -333,7 +334,7 @@ alone/CAbio.cpp:
 	.text       start:0x0000D62C end:0x00010E38
 	.ctors      start:0x000000C8 end:0x000000CC
 	.rodata     start:0x00017FC0 end:0x00018030
-	.data       start:0x00005E98 end:0x000090D0
+	.data       start:0x00008EC8 end:0x000090D0
 	.bss        start:0x000020F0 end:0x00002148
 
 alone/unk_010E38.cpp:
