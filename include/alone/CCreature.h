@@ -201,7 +201,6 @@
 #define lbl_3_data_7F90 lbl_2_data_E5E0
 #define lbl_3_data_7FDC lbl_2_data_E62C
 #define lbl_3_data_802C lbl_2_data_E67C
-#define lbl_3_data_8134 lbl_2_data_E784
 #define lbl_3_rodata_23998 lbl_2_rodata_37458
 #define lbl_3_rodata_239A8 lbl_2_rodata_37468
 #define lbl_3_rodata_24188 lbl_2_rodata_37C48

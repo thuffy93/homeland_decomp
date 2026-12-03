@@ -113,7 +113,6 @@ void fn_3_21B78(CCreature* c, int frames);
 u8 fn_3_85DF4(CCreature* c, int level, int oldExp, int exp); // the level for the experience
 void fn_3_1FAE8(CCreature* c, int levels, s16 frame);
 }
-extern u8 lbl_3_data_8134[]; // CreatureMotionMachine's vtable
 extern u8 lbl_3_bss_5C12C[]; // the shared balloon (placeholder)
 extern u16 lbl_3_data_1B298; // the creature using it (0xFFFF: none)
 void DropFrames(int frames);
