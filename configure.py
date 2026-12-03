@@ -2802,10 +2802,26 @@ if args.link_all:
         }
     )
 
+    # The same for the RELs (module id: 2 alone, 3 client, 4 server).
+    LINK_ALL_EXTRA_REL = {
+        2: ["linkall/alone_Item_data.c"],
+        3: ["linkall/client_Item_data.c"],
+        4: ["linkall/server_unk_003250_data.c"],
+    }
+    config.libs.append(
+        {
+            "lib": "linkall_rel",
+            "mw_version": "GC/2.6",
+            "cflags": _cflags_rel_nopch,
+            "progress_category": "game",
+            "objects": [Object(Matching, f) for fs in LINK_ALL_EXTRA_REL.values() for f in fs],
+        }
+    )
+
     def link_all_order(module_id: int, objects: List[str]) -> List[str]:
         if module_id == 0:  # DOL
             return objects + LINK_ALL_EXTRA_DOL
-        return objects
+        return objects + LINK_ALL_EXTRA_REL.get(module_id, [])
 
     config.link_order_callback = link_all_order
 
