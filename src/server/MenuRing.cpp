@@ -117,9 +117,11 @@ void GodState::Tick() {
         ScreenPos c;
         GetCursor(&c);
         Frame* p = mPanel;
-        if (c.x < 0xAA && p->mX == 0x14) {
+        int px = p->mX;
+        int cx = c.x;
+        if (cx < 0xAA && px == 0x14) {
             p->Move(0x1F4, 0x88);
-        } else if (c.x > 0x1C2 && p->mX == 0x1F4) {
+        } else if (cx > 0x1C2 && px == 0x1F4) {
             p->Move(0x14, 0x88);
         }
         if (WorldQuery1()) {
@@ -142,9 +144,9 @@ void GodState::Update(GodSystem* owner) {
     fn_80022DE0((PlayerPad*)&lbl_4_rodata_29E70);
     ScreenPos c;
     GetCursor(&c);
-    s8 sx = fn_80022DE0((PlayerPad*)&lbl_4_rodata_29E70) ? lbl_8030A138[lbl_4_rodata_29E70.mPort].mStickX : 0;
+    s8 sx = fn_80022DE0((PlayerPad*)&lbl_4_rodata_29E70) ? (u8)lbl_8030A138[lbl_4_rodata_29E70.mPort].mStickX : 0;
     c.x = (f32)c.x + 0.08f * sx;
-    s8 sy = fn_80022DE0((PlayerPad*)&lbl_4_rodata_29E70) ? lbl_8030A138[lbl_4_rodata_29E70.mPort].mStickY : 0;
+    s8 sy = fn_80022DE0((PlayerPad*)&lbl_4_rodata_29E70) ? (u8)lbl_8030A138[lbl_4_rodata_29E70.mPort].mStickY : 0;
     c.y = (f32)c.y - 0.08f * sy;
     if (c.x < 0) {
         c.x = 0;
@@ -309,6 +311,8 @@ void GodState::OpenMenuIfIdle(GodSystem* owner) {
 void GodState::OpenMenu() {
     CloseMenus();
     switch (MenuKind()) {
+    case 0:
+        break;
     case 1:
         OpenCommandMenu();
         break;
