@@ -59,9 +59,17 @@ public:
 
 // MenuItemSpiral's default methods are this unit's (its vtable is not:
 // they are declared here without it; see CMyPlayer_2.cpp for the class).
+// A colour copied as one word (the original's Color copies so; see
+// src/game/unk_8001BC04.cpp's KColorWord). Same layout as Color.
+struct SpiralColor {
+    u8 r, g, b, a;
+    SpiralColor(const Color& c) { *(u32*)this = *(const u32*)&c; }
+    SpiralColor(const SpiralColor& c) { *(u32*)this = *(const u32*)&c; }
+};
+
 class MenuItemSpiral {
 public:
-    Color GetColor(void* user);
+    SpiralColor GetColor(void* user); // (returns a Color)
     int IsEnabled(void* user) const;
     const char* GetHelp(void* user);
 };
@@ -632,7 +640,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     fn_8002DF28((int)(x - 0.5f * w), (int)(y - 0.5f * (s16)font), 0, label);
 }
 
-Color MenuItemSpiral::GetColor(void* user) {
+SpiralColor MenuItemSpiral::GetColor(void* user) {
     return COLOR_WHITE;
 }
 
