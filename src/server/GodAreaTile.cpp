@@ -66,11 +66,9 @@ u8 GodAreaTile::HitTest(const ScreenPos* at) {
 void GodAreaTile::Draw() {
     s8 occupied = 0;
     int count = 0;
-    s16 x = mInfo->mX;
-    s16 y = mInfo->mY;
     ScreenPos pos;
-    pos.x = x;
-    pos.y = y;
+    s16 x = pos.x = mInfo->mX;
+    s16 y = pos.y = mInfo->mY;
     if (x == 0 && y == 0) {
         return;
     }
