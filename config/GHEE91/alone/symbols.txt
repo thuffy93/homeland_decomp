@@ -23683,6 +23683,7 @@ lbl_2_bss_469A0 = .bss:0x000469A0; // type:object size:0x51 align:4
 lbl_2_bss_469F1 = .bss:0x000469F1; // type:object size:0xF data:byte
 lbl_2_bss_46A00 = .bss:0x00046A00; // type:object size:0x11B0 data:4byte
 lbl_2_bss_47BB0 = .bss:0x00047BB0; // type:object size:0x44
+lbl_2_bss_47BF4 = .bss:0x00047BF4; // type:object size:0xC
 lbl_2_bss_47C00 = .bss:0x00047C00; // type:object size:0x20 data:4byte
 lbl_2_bss_47C20 = .bss:0x00047C20; // type:object size:0x58 align:4 data:float
 lbl_2_bss_47C78 = .bss:0x00047C78; // type:object size:0x54 align:4 data:float

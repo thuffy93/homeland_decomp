@@ -11,7 +11,7 @@
 
 // The client end of the local link (unk_01A960.cpp).
 struct LocalClient {
-    u8 m0[0x50];
+    u8 m0[0x44];
 };
 
 extern "C" {
