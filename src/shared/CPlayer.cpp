@@ -4,6 +4,7 @@
 // are at 73-99.9%. Most misses are the binder list walks. The .data can't
 // match: this unit emits a weak __vt__15BindCCrIterator that the linker
 // dropped (it kept the copy at 0x7894), shifting what follows.
+#include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CPlayer.h"
 #endif
@@ -227,7 +228,7 @@ CPlayer::CPlayer(int id, int type, int a, int b, int c, int d, int e, s16 f)
 }
 
 void* CPlayer::operator new(unsigned long size) {
-    if (CountPlayers() < 35) {
+    if (CountPlayers() < MAX_PLAYERS) {
         return gObjectTable.Alloc(size);
     }
     return 0;

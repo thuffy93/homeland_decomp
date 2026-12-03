@@ -1934,7 +1934,8 @@ extern "C" void fn_3_1EC3C(CControllablePlayer* player, const u8* msg) {
 
 extern "C" void fn_3_1ED68(CControllablePlayer* player, const u8* msg) {
     u8 on = ((const s8*)msg)[2] != 0;
-    ((u8*)player->GetData())[0xB17E] = on;
+    // mHud.mEnabled, stored by offset (a field access codes differently)
+    ((u8*)player->GetData())[0x820 + sizeof(PlayerDataTargeting) + 0x1E] = on;
 }
 
 extern "C" void fn_3_1EDB8(CControllablePlayer* player) {

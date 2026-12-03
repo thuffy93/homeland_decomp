@@ -64,9 +64,15 @@ public:
     /* 0x00 */ u8 m0[0x38];
 };
 
-class FrameText : public Frame {
+// The UI text frame (main/Frame.h), 0x120 bytes; this unit's Frame is the
+// network one, so it only borrows Frame's operator new.
+class FrameText {
 public:
+    static void* operator new(unsigned long size) { return Frame::operator new(size); }
     FrameText(s16 x, s16 y, int cols, const char* text);
+    void SetCode(int code) { ((Frame*)this)->SetCode(code); }
+
+    u8 m0[0x120];
 };
 
 // The world last entered (main.dol, unk_8000713C.cpp).
@@ -172,8 +178,8 @@ static const u8 sClosed = 0x40;
 static inline CSocketPS* Socket() {
     return (CSocketPS*)lbl_3_bss_54BE0;
 }
-static inline void CloseFrame(Frame* f) {
-    f->mFlags |= sClosed;
+static inline void CloseFrame(FrameText* t) {
+    ((Frame*)t)->mFlags |= sClosed;
 }
 
 extern "C" {

@@ -3,6 +3,7 @@
 // keeps the splitter's name. Placeholder names.
 // NONMATCHING: all 41 functions written (.text 90%); 24 match. The
 // remote player spawn (fn_3_29C0C, 67%) is the furthest off.
+#include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer.h"
 #endif
@@ -224,7 +225,7 @@ struct ReflectSet {
 };
 
 void InitCreatures() {
-    gObjectTable.Create(2, 0x7AC, 0x41, (int)"CCreatureManager");
+    gObjectTable.Create(2, 0x7AC, 0x1E + MAX_PLAYERS, (int)"CCreatureManager");
     gLocalPlayer = 0;
     gSubPlayer = 0;
 }

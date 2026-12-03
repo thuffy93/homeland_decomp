@@ -7,6 +7,7 @@
 // names (server; alone/SZoneManager.h maps them). Placeholder names.
 // NONMATCHING: the update, request, free and sleep loops (97-99.7%) differ
 // in registers; EntryTrack (82.5%) loads the position's y first.
+#include "game/MaxPlayers.h"
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/SZoneManager.h"
@@ -444,7 +445,7 @@ void WorldCall5() {
         HostWriteS8(0);
         EndHostMsg();
     }
-    for (PoolIter it = PoolIter(gNetObjects, 0, 0x23, 0x8011); it.mIndex < it.mEnd; it.Next()) {
+    for (PoolIter it = PoolIter(gNetObjects, 0, MAX_PLAYERS, 0x8011); it.mIndex < it.mEnd; it.Next()) {
         ((SAccountPlayer*)it.Get())->SetBusyDone();
     }
 }
