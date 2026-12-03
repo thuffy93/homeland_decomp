@@ -2665,7 +2665,7 @@ config.libs += [
             Object(NonMatching, "server/MenuGodTargetSelectStrategy.cpp"),
             Object(NonMatching, "server/MenuGodGame.cpp"),
             Object(NonMatching, "server/MIRingGameComment.cpp"),
-            Object(NonMatching, "server/MenuScroll.cpp"),
+            Object(Matching, "server/MenuScroll.cpp"),
             Object(NonMatching, "server/unk_0A4860.cpp"),
             Object(Matching, "server/unk_0A6020.cpp"),
             Object(Matching, "server/unk_0A9C5C.cpp"),

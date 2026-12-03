@@ -1,8 +1,6 @@
 // The god's kick menu (server MenuScroll unit; RTTI "MenuGodKick"): lists
 // the connected players and calls back with the one chosen; with nobody
 // connected it only logs a notice. Placeholder names.
-// NONMATCHING: Open (95%): the menu position goes through a copied
-// temporary (main.dol's MenuPoint has no constructor).
 #include "types.h"
 #include "game/main/Menu.h"
 #include "game/GodState.h"
@@ -47,12 +45,13 @@ extern void* lbl_804D6FB8; // the message log
 }
 void* WorldKeyB(void* creature);
 
-static inline MenuPoint Point(s16 x, s16 y) {
-    MenuPoint p;
-    p.x = x;
-    p.y = y;
-    return p;
-}
+// A MenuPoint built in place (main.dol's MenuPoint has no constructor).
+struct Point : MenuPoint {
+    Point(u16 ax, u16 ay) {
+        x = ax;
+        y = ay;
+    }
+};
 
 typedef void (*KickCallback)(void* ctx, void* player);
 
@@ -85,8 +84,8 @@ MenuGodKick* MenuGodKick::Open(s16 x, s16 y, void* ctx, KickCallback cb) {
     for (CellIter it = CellIter(gNetObjects, 0, 0x23); it.mIndex < it.mEnd; it.Next()) {
         KickPlayer* p = (KickPlayer*)it.Get();
         if (p->mClient) {
-            count++;
             sItems[j].mLabel = p->GetName();
+            count++;
             sItems[j].mHandler = OnChosen;
             players[k] = p;
             k++;
