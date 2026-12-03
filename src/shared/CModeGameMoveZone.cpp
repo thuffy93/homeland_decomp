@@ -4,6 +4,9 @@
 // (client). Alone first waits for the players to settle.
 // Placeholder names.
 // NONMATCHING: draft.
+#ifdef MODULE_ALONE
+#define lbl_3_bss_497F4 lbl_2_bss_44F24 // link-all: the alone name (tools/linkall/map_nowhere.py)
+#endif
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/CModeGameMoveZone.h"

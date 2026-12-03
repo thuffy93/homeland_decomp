@@ -4,6 +4,9 @@
 // 0x1EFD8; .text 94%. The weak TState<CControllablePlayer> Update, Enter
 // and Exit copies would need inline bodies in TState.h.
 #ifdef MODULE_ALONE
+#ifdef MODULE_ALONE
+#define lbl_3_data_5090 gProvideExpAmount // link-all: the alone name (tools/linkall/map_nowhere.py)
+#endif
 #include "alone/CControllablePlayer.h"
 #endif
 #include "game/StateCCP.h"

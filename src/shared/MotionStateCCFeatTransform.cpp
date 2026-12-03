@@ -34,7 +34,7 @@ public:
     /* 0x3F4 */ u8 mDone;
 };
 
-static int ApplyTransform(CCreature* owner, u8 technique, u16 form);
+int ApplyTransform(CCreature* owner, u8 technique, u16 form);
 
 static inline const TransformTarget* Data(const ActionTarget& t) {
     return (const TransformTarget*)t.mRaw;
@@ -115,7 +115,7 @@ void MotionStateCCFeatTransform::Transform(CCreature* owner) {
     }
 }
 
-static int ApplyTransform(CCreature* owner, u8 technique, u16 form) {
+int ApplyTransform(CCreature* owner, u8 technique, u16 form) {
     switch (technique) {
     case 0x37:
     case 0x38:

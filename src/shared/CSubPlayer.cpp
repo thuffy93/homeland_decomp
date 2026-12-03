@@ -4,6 +4,13 @@
 // sInputMode with addi + lbz 0 in the original. The .data split still
 // starts at 0x8E10; 0x8E10-0x9030 is CPlayer's and 0x9030-0x90C0 is
 // CPlayerNetIDArray's (its matched source emits no .data).
+#ifdef MODULE_ALONE
+#define lbl_3_rodata_26B0C lbl_2_rodata_3A62C // link-all: the alone name (tools/linkall/map_nowhere.py)
+#endif
+#ifdef MODULE_ALONE
+#define fn_3_1CED4 fn_2_389DC // link-all: the alone names (as include/alone/CControllablePlayer.h)
+#define fn_3_1CEDC fn_2_389E4
+#endif
 #include "game/StateCCP.h"
 #include "game/StateCC.h"
 #include "game/MenuTechnique.h"

@@ -3,6 +3,9 @@
 // models round the player. The state is a block of the player's data.
 // Placeholder names.
 // NONMATCHING: draft.
+#ifdef MODULE_ALONE
+#define lbl_3_rodata_26EF4 lbl_2_rodata_3AA0C // link-all: the alone name (tools/linkall/map_nowhere.py)
+#endif
 #include "game/CCreature.h"
 #include "game/StateCC.h"
 #include "game/TargetFilter.h"

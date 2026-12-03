@@ -63,9 +63,9 @@ int GetField__6CameraFv(int);
 int fn_4_A18C(int);
 #define SBC_B5C4 fn_4_A18C
 #ifdef SBD_DECLARE
-extern int lbl_4_data_1901C;
+extern int gCitizenNames;
 #endif
-#define SBD_B674 lbl_4_data_1901C
+#define SBD_B674 gCitizenNames
 void* __ct__12CreatureIterFPvii(void*, void*, int, int);
 #define SBC_B71C __ct__12CreatureIterFPvii
 void* __ct__12CreatureIterFP6Camera(void*, void*);

@@ -8,6 +8,9 @@
 // JointPosition, GetJoint, StartAnim, V18. Further (~90%): PoseOffset,
 // HeadPosition, ScaledSize, and BlockPool's Free and Alloc.
 #ifdef MODULE_ALONE
+#ifdef MODULE_ALONE
+#define gCreatureKindInfo lbl_2_rodata_18258 // link-all: the alone name (tools/linkall/map_nowhere.py)
+#endif
 #include "alone/AppearanceCCreature.h"
 #endif
 #include "game/CCreature.h"

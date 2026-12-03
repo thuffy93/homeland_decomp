@@ -2790,7 +2790,7 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
 # --link-all: data for NonMatching units whose sources don't define all of it
 # yet (raw bytes from the original; see docs/full_source_build.md). Linked only
 # in the full-source build.
-LINK_ALL_EXTRA_DOL = ["linkall/unk_8001BC04_data.c", "linkall/unk_80036870_data.c"]
+LINK_ALL_EXTRA_DOL = ["linkall/unk_8001BC04_data.c", "linkall/unk_80036870_data.c", "linkall/main_extra.c"]
 if args.link_all:
     config.libs.append(
         {
@@ -2804,10 +2804,15 @@ if args.link_all:
 
     # The same for the RELs (module id: 2 alone, 3 client, 4 server).
     LINK_ALL_EXTRA_REL = {
-        2: ["linkall/alone_Item_data.c"],
-        3: ["linkall/client_Item_data.c"],
-        4: ["linkall/server_unk_003250_data.c"],
+        2: [],
+        3: [],
+        4: [],
     }
+    # Definitions copied from the original asm by tools/linkall/gen_missing.py.
+    for _mid, _m in ((2, "alone"), (3, "client"), (4, "server")):
+        for _f in (f"{_m}_auto.s", f"{_m}_alias.s", f"{_m}_manual.s"):
+            if Path(f"src/linkall/{_f}").exists():
+                LINK_ALL_EXTRA_REL[_mid].append(f"linkall/{_f}")
     config.libs.append(
         {
             "lib": "linkall_rel",
@@ -2824,6 +2829,15 @@ if args.link_all:
         return objects + LINK_ALL_EXTRA_REL.get(module_id, [])
 
     config.link_order_callback = link_all_order
+
+    # Sources can tell a link-all build apart (#ifdef LINK_ALL), e.g. to leave
+    # out dead code the original's linker dropped.
+    for _lib in config.libs:
+        if _lib.get("cflags") is not None:
+            _lib["cflags"] = [*_lib["cflags"], "-DLINK_ALL"]
+        for _obj in _lib.get("objects", []):
+            if _obj.options.get("cflags") is not None:
+                _obj.options["cflags"] = [*_obj.options["cflags"], "-DLINK_ALL"]
 
 
 # Optional extra categories for progress tracking

@@ -1293,6 +1293,11 @@ struct MenuPart {
 };
 extern MenuPart gMenuPartA, gMenuPartB, gMenuPartC, gMenuPartD, gMenuPartE, gMenuPartF, gMenuPartG;
 extern u8 lbl_3_bss_45FBC[]; // the main ring's top item (placeholder)
+#ifdef MODULE_ALONE
+#define RING_TOP_ITEM 0 // alone has no single-CS ring (its table slot is null)
+#else
+#define RING_TOP_ITEM lbl_3_bss_45FBC
+#endif
 
 extern "C" int fn_3_2DEB0(CMyPlayer* p);
 
@@ -1307,7 +1312,7 @@ static MIRingCHTurn sTurn;
 
 static char sNoTitle[4] = ""; // the main ring's title
 static MenuLayout sMainLayout = {
-    {0, lbl_3_bss_45FBC, &gMenuPartB, &gMenuPartD, &gMenuPartF, &gMenuPartA, &gMenuPartC, &gMenuPartE},
+    {0, RING_TOP_ITEM, &gMenuPartB, &gMenuPartD, &gMenuPartF, &gMenuPartA, &gMenuPartC, &gMenuPartE},
     0,
     96.0f,
 };

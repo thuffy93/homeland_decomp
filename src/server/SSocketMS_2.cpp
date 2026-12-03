@@ -2,6 +2,9 @@
 // docs/NETWORK.md. Unlike the client's CSocketMS, this drives the server-side
 // mps library directly: messages come from the system's pool and are written
 // through mtNetStream readers/writers.
+#ifdef MODULE_SERVER
+#define lbl_4_bss_544AC gClientsActive // link-all: the server name (tools/linkall/map_nowhere.py)
+#endif
 #include "types.h"
 #include "game/SSocketMS.h"
 

@@ -4,6 +4,9 @@
 // undead), and the charge meter. Also the small HP/power bar other menus
 // draw. Placeholder names.
 // NONMATCHING: draft.
+#ifdef MODULE_ALONE
+#define gClientFrame gAloneFrame // link-all: the alone name (tools/linkall/map_nowhere.py)
+#endif
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_059058.h"

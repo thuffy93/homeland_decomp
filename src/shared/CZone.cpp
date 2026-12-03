@@ -3,6 +3,9 @@
 // while the zone plays a scene. gInputLocked says how far along it is.
 // Placeholder names.
 // NONMATCHING: draft.
+#ifdef MODULE_ALONE
+#define gClientFrame gAloneFrame // link-all: the alone name (tools/linkall/map_nowhere.py)
+#endif
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/CZone.h"

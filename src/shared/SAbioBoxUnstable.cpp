@@ -4,6 +4,9 @@
 // kind's weighted rewards (WorldStateQuery13C); an item that did not fit
 // the opener's bag is kept for their next try. Placeholder names.
 // NONMATCHING: draft.
+#ifdef MODULE_ALONE
+#define lbl_4_rodata_17A58 lbl_2_rodata_50650 // link-all: the alone name (tools/linkall/map_nowhere.py)
+#endif
 #include "types.h"
 #include "game/SCreature.h"
 #include "game/HostMsg.h"

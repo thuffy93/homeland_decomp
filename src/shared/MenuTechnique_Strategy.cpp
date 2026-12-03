@@ -3,6 +3,12 @@
 // to the technique list, keeping the cursor on the chosen technique.
 // NONMATCHING: the strategy's constructor (99.4%) and Refresh (99.8%) (the
 // bit array's zero is loaded one instruction later).
+#ifdef MODULE_ALONE
+#define gMsgNoTechniques lbl_2_rodata_3A9BC // link-all: the alone name (tools/linkall/map_nowhere.py)
+#endif
+#ifdef MODULE_CLIENT
+#define gMsgNoTechniques lbl_3_rodata_26E88 // link-all: the client name (tools/linkall/map_nowhere.py)
+#endif
 #include "game/RelMenu.h"
 #include "game/StateCCP.h"
 #include "game/common.h"

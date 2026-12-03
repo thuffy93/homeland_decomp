@@ -6,6 +6,9 @@
 // the clients and passed on to the subclass. MonsterItem picks a monster's
 // drop by weight. Placeholder names.
 // NONMATCHING: draft.
+#ifdef MODULE_ALONE
+#define lbl_4_rodata_17A58 lbl_2_rodata_50650 // link-all: the alone name (tools/linkall/map_nowhere.py)
+#endif
 #include "types.h"
 #include "game/SCreature.h"
 #include "game/StateS.h"

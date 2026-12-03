@@ -4,6 +4,9 @@
 // their message's data. Placeholder names.
 // NONMATCHING: draft (gCamera, defined here, is the client's zone object;
 // its constructor in the sinit is left out).
+#ifdef MODULE_ALONE
+#define lbl_3_bss_5B790 lbl_2_bss_4937C // link-all: the alone name (tools/linkall/map_nowhere.py)
+#endif
 #include "game/CCreature.h"
 #include "game/Camera.h"
 #include "game/Effect.h"

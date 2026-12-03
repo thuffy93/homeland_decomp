@@ -3,6 +3,9 @@
 // Placeholder names.
 // NONMATCHING: draft.
 #ifdef MODULE_ALONE
+#ifdef MODULE_ALONE
+#define lbl_3_bss_5B790 lbl_2_bss_4937C // link-all: the alone name (tools/linkall/map_nowhere.py)
+#endif
 #include "alone/unk_05A508.h"
 #endif
 #include "types.h"

@@ -2632,7 +2632,7 @@ void SPlayer::EraseFollower(SCreature* c) {
     }
 }
 
-static u8 CanFollowAlone(SPlayer* p, SCreature* leader);
+u8 CanFollowAlone(SPlayer* p, SCreature* leader);
 
 // It starts following leader.
 u8 SPlayer::V170(SCreature* leader) {
@@ -2667,7 +2667,7 @@ extern "C" void fn_2_B9C38(SPlayer* follower, SPlayer* leader) {
 
 // Whether the two may travel together (on the server, when either can
 // jump to the other).
-static u8 CanFollowCheck(SCreature* a, SCreature* b) {
+u8 CanFollowCheck(SCreature* a, SCreature* b) {
 #ifdef MODULE_SERVER
     SAccountPlayer* pa = a->mType == 0x8011 ? (SAccountPlayer*)a : 0;
     SAccountPlayer* pb = b->mType == 0x8011 ? (SAccountPlayer*)b : 0;
@@ -2683,7 +2683,7 @@ static u8 CanFollowCheck(SCreature* a, SCreature* b) {
 #endif
 }
 
-static u8 CanFollowAlone(SPlayer* p, SCreature* leader) {
+u8 CanFollowAlone(SPlayer* p, SCreature* leader) {
     return CanFollowCheck(p, leader);
 }
 

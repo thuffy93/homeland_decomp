@@ -3,6 +3,12 @@
 // and closes on any button, or closes by itself after a time; closing
 // calls back. Placeholder names.
 // NONMATCHING: draft.
+#ifdef MODULE_SERVER
+#define lbl_3_rodata_34F0 lbl_4_rodata_3AE0 // link-all: the server name (tools/linkall/map_nowhere.py)
+#endif
+#ifdef MODULE_SERVER
+#define lbl_3_rodata_3C14 lbl_4_rodata_4204 // link-all: the server name (tools/linkall/map_nowhere.py)
+#endif
 #include "types.h"
 #ifdef MODULE_SERVER
 #include "server/FrameDialog.h"

@@ -650,6 +650,7 @@ u8 FieldTriAttr(const u8* attrs, s16 tri) {
 // Loads one of the zone's files from a block in memory. Unused (the REL
 // linker drops it); it is where SerLoader's vtable and weak destructor come
 // from.
+#ifndef LINK_ALL // dead code: the original's linker drops it, and its vtable comes from nowhere
 class FieldMemLoader : public SerLoader {
 public:
     FieldMemLoader(void* data, u32 size) : SerLoader(0) {
@@ -683,6 +684,7 @@ void FieldLoadFromMemory(CameraField* f, int file, void* data, u32 size, int hea
         break;
     }
 }
+#endif
 
 static const u32 sObjNoWalls[1] = {0x10};
 static const u32 sObjUnkMask[1] = {0xFFFFFFFF};
