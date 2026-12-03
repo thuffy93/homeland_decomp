@@ -3,6 +3,10 @@
 // either side. The script is told "onSafe" once nobody is near or time is
 // up; citizen 0x249 calls "onCornered" when a player reaches it. Placeholder
 // names.
+// NONMATCHING: Update (99.99%): AwayFromBoth's out/a/b stack slots come out in
+// the reverse order (original out 0x10, a 0xC, b 0x8). Tried: a function-scope or
+// block `Angle out`, Away taking pointers/const refs/returning Angle, an
+// AngleR (with ctor) return, AwayFromBoth returning Angle.
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/Angle.h"

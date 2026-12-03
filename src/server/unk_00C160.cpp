@@ -1,4 +1,6 @@
 // NONMATCHING: Write loads this/writer through the copies (r29/r30), not r3/r4.
+// Tried: a const method, the alone form ((mpsStream*)writer)->mCur, (u8*)this + 8,
+// opt_propagation/common_subs/dead_assignments/lifetimes off, levels 1-3.
 // PhenomenonResult::Write (server; alone has it at the head of CAbio), and the
 // host's technique tables: gProvideExpAmount, the techniques' debug names,
 // and each phenomenon result type's data size (lbl_4_data_4A20).

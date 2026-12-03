@@ -2,7 +2,13 @@
 // Generated from the assembly: simple call chains only; the callees are
 // reached through game/ScriptBuiltinCallees.h by their alone address.
 // Function names are placeholders (their alone address).
-// NONMATCHING: the other functions of this unit are not written yet.
+// NONMATCHING: alone Host13F30C (t1/t2 in r30/r31 swapped; tried every
+// declare-up-front order of t1/t2/l0/l1, s32/s16 copies, Acc()/SCreature*
+// forms) and server Host13F3D4 (the id is copied with `mr` into a second
+// register; s16 copies give extsh, optimization_level 1 gives clrlwi).
+// Tricks that worked here: an s32 copy of the parameter that must win the
+// higher register (Host13CD00, Host13DC8C, Host13EB54), declaring locals at
+// the top and assigning them later (Host13F1B0).
 #include "types.h"
 #define SBD_DECLARE
 #include "game/ScriptBuiltinCallees.h"

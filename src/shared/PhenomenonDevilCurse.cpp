@@ -1,6 +1,9 @@
 // Curses the target: raises its curse gauge (the charge at V88) by a chance
 // from the source's and the target's best of mind and agility; a target
 // whose gauge is already set is cured instead. Placeholder names.
+// NONMATCHING: BestOfMindAgility: the original keeps the mind value unnarrowed
+// (mr) and narrows at the compare; int locals do that but then share one
+// register with the creature (tried int/u32/s32 mixes, optimization_level 0-4).
 #include "game/HostRodata.h"
 #include "game/Phenomenon.h"
 #include "game/HostMsg.h"

@@ -2,7 +2,9 @@
 // creates either an animated model group or a single model, and ends when its
 // duration runs out or, with no duration, when the animation ends.
 // NONMATCHING: Init (90%): register choice and the order of the two byte
-// loads at the end of the copy.
+// loads at the end of the copy. The original alternates r5/r6 for the six
+// words; tried one 6-word struct copy, per-word copies, Words3 with a ctor,
+// dtor or operator=, optimization_level 4.
 #include "game/Effect.h"
 #include "game/Camera.h"
 #include "game/main/TFHSubstNode.h"

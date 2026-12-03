@@ -2,6 +2,9 @@
 // looks through the camera node of an effect model (a single model, or a
 // one-part model group, played backwards when mPersist is set) until its
 // animation ends; deleting it gives the camera back.
+// NONMATCHING: Start (98.8%): the original reloads mCount for Part(0)'s
+// bounds check; tried a local model pointer, typed re-reads (*(u32*)&,
+// *(int*)&), a count local.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_0172C4.h"
