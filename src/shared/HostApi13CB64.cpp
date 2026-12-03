@@ -4,9 +4,7 @@
 // Function names are placeholders (their alone address).
 // NONMATCHING: the other functions of this unit are not written yet.
 #include "types.h"
-
 #define SBD_DECLARE
-
 #include "game/ScriptBuiltinCallees.h"
 
 struct VT54 {
@@ -91,27 +89,16 @@ struct VT0 {
 // m2c drafts for this unit (tools/codegen/m2cdrive.py); only functions
 // that match are kept. Placeholder names (alone address).
 #ifndef M2C_FIELD
-
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
 #endif
-
 #ifndef M2C_BITWISE
-
 #define M2C_BITWISE(type, expr) ((type)(expr))
-
 #endif
-
 #ifndef M2C_UNK
-
 #define M2C_UNK int
-
 #endif
-
 #ifndef NULL
-
 #define NULL 0
-
 #endif
 
 struct M2CV_0_14__int {
@@ -193,7 +180,6 @@ struct M2CV_54_100__int {
 extern "C" void ServerAskDD7EC__FP7Request(int); // server only (Req147768.cpp)
 
 #endif
-
 #ifdef MODULE_SERVER
 
 // the server's message stream (virtual writes)
@@ -209,7 +195,6 @@ struct Stream13F8F0 {
 };
 
 #endif
-
 #ifdef MODULE_SERVER
 
 extern "C" int ServerAskDCE9C__FP7Request(int); // server only (Req147768.cpp)
@@ -219,6 +204,7 @@ extern "C" int ServerAskDCE9C__FP7Request(int); // server only (Req147768.cpp)
 // Hand-written part of HostApi13CB64.cpp (functions the generator can't
 // do). Names are placeholders (alone address).
 
+#include "game/MaxPlayers.h"
 #define HANG() for (;;)
 
 struct ScriptValue {
@@ -242,27 +228,16 @@ struct Vec2;
 struct Request;
 
 ScriptObject* CheckScriptZero(ScriptValue* v);
-
 void SetScriptSlot(ScriptObject* obj, int index, ScriptValue value);
-
 void SetScriptElement(ScriptObject* obj, int index, ScriptValue value);
-
 int ScriptRawOf(void* p);
-
 int ItemSubtype(int id);
-
 SItem* ItemAt(const struct ItemList* list, int i);
-
 u8 PlayerIsActive(void* player, int how);
-
 u8 RoutePoint(CameraField* field, u16 point, Vec2* pos);
-
 u8 RouteSpot(CameraField* field, u16 point, Vec2* pos, f32* angle);
-
 void SendChoice(Request* req, u32 a, u32 b, const char* text, u32 c, u32 d, u8 e, const char** choices);
-
 int HostA047C(int music);
-
 int HostA049C(int music);
 
 class Camera {
@@ -301,32 +276,39 @@ struct HStream {
     virtual void v1C();
     virtual void WriteS8(s8 v);
     virtual void WriteS16(s16 v);
+    virtual void WriteSize(u32 v);
 };
 
 #define H_STREAM ((HStream*)SBD_4ACB8)
-
+#define SEND_SIZE(x) H_STREAM->WriteSize(x)
 #define SEND_U16(x) H_STREAM->WriteU16(x)
-
 #define SEND_U32(x) H_STREAM->WriteU32(x)
-
 #define SEND_F32(x) H_STREAM->WriteFloat(x)
-
 #define ACC_REQUEST 0x6A8
-
 #else
-
 #define SEND_U16(x) SBC_80018A94(SBD_4ACB8, x)
-
 #define SEND_U32(x) SBC_80018ACC(SBD_4ACB8, x)
-
+#define SEND_SIZE(x) SBC_80018ACC(SBD_4ACB8, x)
 #define SEND_F32(x) SBC_80018B2C(SBD_4ACB8, x)
-
 #define ACC_REQUEST 0x688
-
 #endif
+#define ACC() ((SAccountPlayer*)SBC_C388C(SBC_11AA24()))
+int HostBD80(void* p);
 
 static inline SAccountPlayer* Acc() {
     return (SAccountPlayer*)SBC_C388C(SBC_11AA24());
+}
+
+static inline int KeyOf(int p) {
+    return SBC_BD92C(SBC_11EA74(p));
+}
+
+static inline int MeKey() {
+    return SBC_BD92C(SBC_11AA24());
+}
+
+static inline int ObjOf(int p) {
+    return SBC_149DB0(p);
 }
 
 static inline int Bag() {
@@ -361,15 +343,16 @@ struct HState {
     virtual int GetId();
 };
 
-static inline void SendCantMove(SAccountPlayer* me, int reason) {
+static inline void SendCantMove(SAccountPlayer* me, int* reason) {
     SBC_A31D0((int)me);
     u16 id = me->mId;
     if (SBC_A35EC(0x21D)) {
         SEND_U16(id);
         SBC_A3668();
     }
+    u32 why = *reason;
     if (SBC_A35EC(0x172)) {
-        SEND_U32(reason);
+        SEND_SIZE(why);
         SBC_A3668();
     }
 }
@@ -389,9 +372,9 @@ struct PoolIter {
 
     PoolView* mArray;
     int unk4;
+    int unk8;
     int mEnd;
     int mIndex;
-    int unk10;
 };
 
 struct CellIter {
@@ -407,7 +390,11 @@ struct CellIter {
 
 #define gNetObjectsView (*(PoolView*)&SBD_52A68)
 
-#define sJumpPoints ((s16*)&SBD_5EF10)
+struct JumpPoint {
+    s16 mPoint;
+    s16 m2;
+};
+#define sJumpPoints ((JumpPoint*)&SBD_5EF10)
 
 struct NameRow16 {
     const char* mName;
@@ -420,7 +407,6 @@ struct NameRow12 {
 };
 
 #define sFieldNames ((NameRow16*)&SBD_3AE8)
-
 #define sZoneNames ((NameRow12*)&SBD_420C)
 
 static char sFieldName[0x18];
@@ -473,7 +459,7 @@ int Host13DF68(int p0, int p1);
 int Host13DFB4(int p0, int p1);
 int Host13E000(int p0, int p1);
 int Host13E164(int p0, int p1);
-void Host13E1B0();
+int Host13E1B0();
 int Host13E1D8(int p0, int p1);
 int Host13E23C(int p0);
 int Host13E28C(int p0);
@@ -486,7 +472,7 @@ int Host13E600();
 int Host13E62C();
 int Host13E6BC();
 int Host13E6DC();
-void Host13E7C0();
+int Host13E7C0();
 int Host13E7F0();
 int Host13E81C();
 int Host13E854(int p0, int p1, int p2);
@@ -497,7 +483,7 @@ int Host13E97C(int p0, int p1);
 int Host13E9C8();
 int Host13E9F0();
 int Host13EA78(int p0);
-bool Host13EAB4(int p0);
+int Host13EAB4(int p0);
 int Host13EAF8(int p0);
 int Host13EB34(int p0);
 int Host13ECF8(int p0, int p1, int p2, int p3, int p4, f32 fp0);
@@ -617,7 +603,7 @@ int Host13CEBC(int p0) {
 }
 
 void Host13CF04(int id) {
-    SAccountPlayer* me = Acc();
+    SAccountPlayer* me = ACC();
     SAccountPlayer* other = AsAccount((HCreature*)SBC_11EA74(id));
     if (other) {
         SendPair(me, other, 0x25A);
@@ -625,7 +611,7 @@ void Host13CF04(int id) {
 }
 
 void Host13CFB8(int id) {
-    SAccountPlayer* me = Acc();
+    SAccountPlayer* me = ACC();
     SAccountPlayer* other = AsAccount((HCreature*)SBC_11EA74(id));
     if (other) {
         SendPair(me, other, 0x25B);
@@ -633,7 +619,7 @@ void Host13CFB8(int id) {
 }
 
 void Host13D06C(int id) {
-    SAccountPlayer* me = Acc();
+    SAccountPlayer* me = ACC();
     SAccountPlayer* other = AsAccount((HCreature*)SBC_11EA74(id));
     if (other) {
         SendPair(me, other, 0x25C);
@@ -662,19 +648,19 @@ int Host13D120(int kind) {
 }
 
 int Host13D1F8(int id, int how) {
-    if (SBC_13CB64(id) == 0) {
-        return 0;
+    if (SBC_13CB64(id) != 0) {
+        SAccountPlayer* me = ACC();
+        Host13D2C0(ItemSubtype(id), 0);
+        int bag = ((VT54*)me)->v100();
+        SItem* item = ItemAt((struct ItemList*)(bag + 0x4C), SBC_2268(bag + 0x4C, id, 0));
+        if (how) {
+            me->Equip(item, 2);
+        } else {
+            me->Equip(item, 1);
+        }
+        return 1;
     }
-    SAccountPlayer* me = Acc();
-    Host13D2C0(ItemSubtype(id), 0);
-    int bag = ((VT54*)me)->v100();
-    SItem* item = ItemAt((struct ItemList*)(bag + 0x4C), SBC_2268(bag + 0x4C, id, 0));
-    if (how) {
-        me->Equip(item, 2);
-    } else {
-        me->Equip(item, 1);
-    }
-    return 1;
+    return 0;
 }
 
 int Host13D2C0(int slot, int how) {
@@ -853,7 +839,7 @@ void Host13D780(int map, int point, u32 side) {
     }
     int reason;
     if (!me->CanMoveParty(&reason)) {
-        SendCantMove(me, reason);
+        SendCantMove(me, &reason);
         return;
     }
     HState* state = *(HState**)((u8*)me + 0x244);
@@ -873,11 +859,11 @@ bool Host13D8D8() {
 int Host13D910() {
     SAccountPlayer* me = Acc();
     int reason;
-    if (me->CanMoveParty(&reason)) {
-        return 1;
+    if (!me->CanMoveParty(&reason)) {
+        SendCantMove(me, &reason);
+        return 0;
     }
-    SendCantMove(me, reason);
-    return 0;
+    return 1;
 }
 
 int Host13D9BC() {
@@ -885,8 +871,8 @@ int Host13D9BC() {
 }
 
 int Host13D9E4(int p0) {
-    int t1 = SBC_BD92C(SBC_11AA24());
-    int t3 = SBC_BD92C(SBC_11EA74(p0));
+    int t1 = MeKey();
+    int t3 = KeyOf(p0);
     return (u8)(SBC_B96B0(t1, t3));
 }
 
@@ -895,8 +881,8 @@ bool Host13DA3C() {
 }
 
 int Host13DA70(int p0) {
-    int t1 = SBC_BD92C(SBC_11AA24());
-    int t3 = SBC_BD92C(SBC_11EA74(p0));
+    int t1 = MeKey();
+    int t3 = KeyOf(p0);
     return SBC_B97BC(t1, t3);
 }
 
@@ -911,8 +897,8 @@ int Host13DAF8(int p0) {
 }
 
 bool Host13DB48(int p0) {
-    int t1 = SBC_BD92C(SBC_11AA24());
-    int t3 = SBC_BD92C(SBC_11EA74(p0));
+    int t1 = MeKey();
+    int t3 = KeyOf(p0);
     return (u8)(SBC_B9D24(t1, t3)) != 0;
 }
 
@@ -932,7 +918,7 @@ int Host13DC64() {
 }
 
 void Host13DC8C(int world, int map, int point, const char* name) {
-    for (PoolIter it = PoolIter(&gNetObjectsView, 0, 0x12, 0x8011); it.mIndex < it.mEnd; it.Next()) {
+    for (PoolIter it = PoolIter(&gNetObjectsView, 0, MAX_PLAYERS, 0x8011); it.mIndex < it.mEnd; it.Next()) {
         SAccountPlayer* p = (SAccountPlayer*)it.Get();
         if (world == *(s16*)((u8*)p + 0x5C8)) {
             p->SetHome(map, point, name, 1);
@@ -941,7 +927,7 @@ void Host13DC8C(int world, int map, int point, const char* name) {
 }
 
 void Host13DD64(const char* name) {
-    for (PoolIter it = PoolIter(&gNetObjectsView, 0, 0x12, 0x8011); it.mIndex < it.mEnd; it.Next()) {
+    for (PoolIter it = PoolIter(&gNetObjectsView, 0, MAX_PLAYERS, 0x8011); it.mIndex < it.mEnd; it.Next()) {
         ((SAccountPlayer*)it.Get())->SetHome(0x102, 0, name, 0);
     }
 }
@@ -968,7 +954,7 @@ int Host13DED0(int p0) {
 }
 
 int Host13DF08(int i) {
-    return sJumpPoints[i];
+    return sJumpPoints[i].mPoint;
 }
 
 int Host13DF1C(int p0, int p1) {
@@ -1044,40 +1030,24 @@ int Host13E164(int p0, int p1) {
 #endif
 }
 
-void Host13E1B0() {
+int Host13E1B0() {
     SBC_C388C(SBC_11AA24());
+    return -1;
 }
 
 int Host13E1D8(int p0, int p1) {
-#ifdef MODULE_SERVER
     int t1 = SBC_C388C(SBC_11AA24());
-    int t2 = SBC_149DB0(p1);
-    int t3 = SBC_149DB0(p0);
-    return SBC_147FDC((int)((u8*)t1 + 0x6A8), t3, t2);
-#else
-    int t1 = SBC_C388C(SBC_11AA24());
-    int t2 = SBC_149DB0(p1);
-    int t3 = SBC_149DB0(p0);
-    return SBC_147FDC((int)((u8*)t1 + 0x688), t3, t2);
-#endif
+    return SBC_147FDC((int)((u8*)t1 + ACC_REQUEST), ObjOf(p0), ObjOf(p1));
 }
 
 int Host13E23C(int p0) {
-#ifdef MODULE_SERVER
     int t1 = SBC_C388C(SBC_11AA24());
-    int t2 = SBC_149DB0(p0);
-    return SBC_148144((int)((u8*)t1 + 0x6A8), t2);
-#else
-    int t1 = SBC_C388C(SBC_11AA24());
-    int t2 = SBC_149DB0(p0);
-    return SBC_148144((int)((u8*)t1 + 0x688), t2);
-#endif
+    return SBC_148144((int)((u8*)t1 + ACC_REQUEST), ObjOf(p0));
 }
 
 int Host13E28C(int p0) {
     int t1 = SBC_C388C(SBC_11AA24());
-    int t3 = SBC_BD92C(SBC_11EA74(p0));
-    return SBC_C0D48(t1, t3);
+    return SBC_C0D48(t1, KeyOf(p0));
 }
 
 int Host13E2DC(int p0) {
@@ -1252,30 +1222,27 @@ int Host13E6DC() {
 
 const char* Host13E6FC(int music) {
     int field = HostA049C(music);
-    if (field == 0xFF) {
-        return 0;
+    if (field != 0xFF) {
+        if ((u32)field >= 0x3C) HANG();
+        strcpy(sFieldName, sFieldNames[field].mName);
+        return sFieldName;
     }
-    if ((u32)field >= 0x3C) HANG();
-    strcpy(sFieldName, sFieldNames[field].mName);
-    return sFieldName;
+    return 0;
 }
 
 const char* Host13E75C(int music) {
     int zone = HostA047C(music);
-    if (zone == 0xFF) {
-        return 0;
+    if (zone != 0xFF) {
+        if ((u8)zone >= 0xF) HANG();
+        strcpy(sZoneName, sZoneNames[zone].mName);
+        return sZoneName;
     }
-    if ((u8)zone >= 0xF) HANG();
-    strcpy(sZoneName, sZoneNames[zone].mName);
-    return sZoneName;
+    return 0;
 }
 
-void Host13E7C0() {
-#ifdef MODULE_SERVER
-    SBC_1486A4((int)((u8*)SBC_C388C(SBC_11AA24()) + 0x6A8));
-#else
-    SBC_1486A4((int)((u8*)SBC_C388C(SBC_11AA24()) + 0x688));
-#endif
+int Host13E7C0() {
+    SBC_1486A4((int)((u8*)SBC_C388C(SBC_11AA24()) + ACC_REQUEST));
+    return 0;
 }
 
 int Host13E7F0() {
@@ -1360,7 +1327,7 @@ int Host13E9F0() {
 u16 Host13EA18() {
     SAccountPlayer* me = Acc();
     if ((u8)SBC_2088C((int)me)) {
-        return SBC_BD80((void*)((VT54*)me)->v88());
+        return HostBD80((void*)((VT54*)me)->v88());
     }
     return 0;
 }
@@ -1369,8 +1336,8 @@ int Host13EA78(int p0) {
     return SBC_C0D6C(SBC_C388C(SBC_11AA24()), p0, 1);
 }
 
-bool Host13EAB4(int p0) {
-    return (u8)(SBC_C0DE8(SBC_C388C(SBC_11AA24()), p0)) != 0;
+int Host13EAB4(int p0) {
+    return (u8)SBC_C0DE8(SBC_C388C(SBC_11AA24()), p0) ? 1 : 0;
 }
 
 int Host13EAF8(int p0) {
@@ -1384,7 +1351,7 @@ int Host13EB34(int p0) {
 void Host13EB54(ScriptValue* list, int how) {
     ScriptObject* obj = CheckScriptZero(list);
     int n = 0;
-    for (CellIter it = CellIter(&gNetObjectsView, 0, 0x12); it.mIndex < it.mEnd; it.Next()) {
+    for (CellIter it = CellIter(&gNetObjectsView, 0, MAX_PLAYERS); it.mIndex < it.mEnd; it.Next()) {
         SAccountPlayer* p = AsAccount((HCreature*)it.Get());
         if (p && PlayerIsActive(p, how)) {
             SetScriptElement(obj, n++, ScriptValue::Make(ScriptRawOf((u8*)p + 0x60)));
