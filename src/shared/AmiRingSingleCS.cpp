@@ -360,6 +360,9 @@ extern "C" u8 fn_3_39510() {
 static int OnGoHome(void* user, int choice, MenuRingYesNo* menu);
 
 // Asks whether to go home (or retreat).
+// A menu's stack, read through a call (loaded before the points are built).
+static inline MenuStack* MenuStackOf(Menu* menu) { return menu->mStack; }
+
 extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat) {
 #ifdef MODULE_ALONE
     const char* text;
@@ -374,7 +377,7 @@ extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat) {
     const char* text = retreat ? lbl_3_rodata_26E28 : lbl_3_rodata_26E2C;
 #endif
     MenuRingYesNo* m =
-        new MenuRingYesNo(MenuPoint(0x140, 0xF0), user, menu->mStack, OnGoHome, 1, 0, MenuPoint(0, 0), text);
+        new MenuRingYesNo(MenuPoint(0x140, 0xF0), user, MenuStackOf(menu), OnGoHome, 1, 0, MenuPoint(0, 0), text);
     fn_80012418(m->mFrame);
     return 0;
 }
