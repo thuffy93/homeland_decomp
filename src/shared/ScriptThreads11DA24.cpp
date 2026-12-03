@@ -3,9 +3,8 @@
 // or a member of a script object creates a thread, and the pool runs all
 // threads until none is pending. The thread class itself is in another
 // unit; names are placeholders.
-// NONMATCHING: StopAll (99.8%): code matches but the original frame is
-// 0x20, not 0x10, as if the iterator were 16 bytes. Unused locals, an
-// inline helper and a while loop don't reproduce it.
+// StopAll walks with the 12-byte iterator (CellArrayIterator3), which gives
+// the original's 0x20 frame.
 #include "types.h"
 #include "game/main/CellArray.h"
 
@@ -207,7 +206,7 @@ void AmeThreadArray::RunAll() {
 }
 
 void AmeThreadArray::StopAll() {
-    Iterator it(this);
+    CellArrayIterator3 it(this);
     for (; !it.IsEnd(); it.Next()) {
         ScriptObjStop((ScriptObj*)it.Get());
     }
