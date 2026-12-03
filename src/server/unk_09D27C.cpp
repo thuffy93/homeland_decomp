@@ -48,6 +48,7 @@ GodLogSender gGodLogSender;
 char gGodLogLines[500][0x3B]; // the snapshot
 
 void GodLogSender::Start(SAccountPlayer* player) {
+    s16 n;
     GodChargeSheet* sheet = &gGodChargeSheet;
     bool empty = sheet->mHead == 0;
     if (mTo != 0xFFFF || empty) {
@@ -64,7 +65,7 @@ void GodLogSender::Start(SAccountPlayer* player) {
     mLines = sheet->mHead;
     HostSendEscaped(player);
     u16 id = player->mId;
-    s16 n = mLines;
+    n = mLines;
     if (BeginHostMsg(0x256)) {
         HostWriteU16(id);
         HostWriteS16(n);

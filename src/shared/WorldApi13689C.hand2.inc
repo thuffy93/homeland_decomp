@@ -445,6 +445,7 @@ static inline void SetCount(ScriptObject* obj, int n) {
 }
 
 void World138134(ScriptValue* out, SCreature* c, u8 kind) {
+    int n;
     SCreatureList (WorldWatchers::*get)();
     if (kind) {
         get = &WorldWatchers::World1382E0;
@@ -453,7 +454,7 @@ void World138134(ScriptValue* out, SCreature* c, u8 kind) {
     }
     ScriptObject* obj = CheckScriptZero(out);
     SCreatureList list = (((WorldWatchers*)c)->*get)();
-    int n = 0;
+    n = 0;
     for (int i = 0; i < list.mCount; i++) {
         SetScriptElement(obj, n, ScriptValue::Make(ScriptRawOf(&list[i]->mScriptObj)));
         n++;
