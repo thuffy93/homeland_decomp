@@ -131,14 +131,14 @@ void fn_4_99890(GodState* s, const char* text);
 void fn_4_2BFD8(SCreature* c);
 int fn_8001AB0C(Random* r, int range);
 void SendTechniqueAs(SCreature* c, int id, TechniqueMsg* msg);
-int fn_8001BCF4(int a, PlayerPad* pad, void (*change)(void), void (*done)(void), int b, int c, int d, int e);
+int fn_8001BCF4(int a, int port, void (*change)(void), void (*done)(void), int b, int c, int d, int e);
 const char* fn_8001C28C(void);
-void fn_4_9CE34(char* out);
-void fn_4_138F8(const char* a, const char* b, int c, int d);
+void fn_4_9CE34(const char* text, char* out); // GodCmiRingChase
+void fn_4_138F8(void* to, const char* b, int c, int d);
 void fn_4_139B0(const char* text, int a, int b, int c);
 u8 fn_4_6D3A8(int a);
 void fn_4_6D424(void);
-void fn_8001BF98(PlayerPad* pad, FrameText** frame);
+void fn_8001BF98(int port);
 void fn_8001BFB8(void);
 void* fn_8001983C(void* objects, u16 id);
 #ifndef fn_4_EFD3C
@@ -934,7 +934,7 @@ int CastWhisper() {
     if (c->mType != 0x8011) {
         return 2;
     }
-    fn_8001BCF4(0x2A, &lbl_4_rodata_29E70, OnWhisperChange, OnWhisperDone, 0, 0, -1, 3);
+    fn_8001BCF4(0x2A, lbl_4_rodata_29E70.mPort, OnWhisperChange, OnWhisperDone, 0, 0, -1, 3);
     sWhisperFrame = new FrameText(0x44, 0x64, 0x15, 2);
     sWhisperTo = c->mId;
     return 6;
@@ -950,13 +950,12 @@ static void OnWhisperDone() {
     if (strlen(fn_8001C28C()) != 0) {
         char text[0x74];
         char line[0x74];
-        strcpy(text, fn_8001C28C());
-        fn_4_9CE34(text);
+        fn_4_9CE34(fn_8001C28C(), text);
         if (sWhisperTo != 0xFFFF) {
             SPlayer* p = (SPlayer*)FindPlayer(sWhisperTo);
             if (p != 0) {
-                fn_4_138F8(lbl_4_rodata_2639C, 0, 1, 0);
-                fn_4_138F8((const char*)p, text, 0, 0);
+                fn_4_138F8(p, lbl_4_rodata_2639C, 0, 1);
+                fn_4_138F8(p, text, 0, 0);
                 sprintf(line, lbl_4_rodata_263A0, ((SCreature*)p)->GetName());
                 fn_4_139B0(line, 0, 0, 1);
                 fn_4_139B0(text, 0, 0, 1);
@@ -982,7 +981,7 @@ static void OnWhisperDone() {
         sWhisperFrame->mFlags |= sFrameHidden[0];
     }
     sWhisperFrame = 0;
-    fn_8001BF98(&lbl_4_rodata_29E70, &sWhisperFrame);
+    fn_8001BF98(lbl_4_rodata_29E70.mPort);
 }
 
 int OnChase(void* user, MenuGodTechChase* menu);
