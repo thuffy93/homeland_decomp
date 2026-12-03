@@ -1250,7 +1250,7 @@ config.libs += [
             Object(NonMatching, "alone/ManualMsgSender.cpp"),
             Object(Matching, "alone/unk_003EF4.cpp"),
             Object(NonMatching, "alone/NetConnectTask.cpp"),
-            Object(NonMatching, "alone/FrameNetWait.cpp"),
+            Object(Matching, "alone/FrameNetWait.cpp"),
             Object(Matching, "alone/FrameNetWait_2.cpp"),
             Object(Matching, "alone/MenuText_Strategy.cpp", source="shared/MenuText_Strategy.cpp"),
             Object(NonMatching, "alone/MenuNumber_Strategy.cpp", source="shared/MenuNumber_Strategy.cpp"),
