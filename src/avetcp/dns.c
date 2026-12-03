@@ -1630,23 +1630,20 @@ s16 fn_80087A60(u8* dst, s8* src, s16 len) {
 }
 
 /* The dotted length of a name in labels. */
-s16 fn_80087B3C(s8* p) {
-    s16 n;
+s16 fn_80087B3C(s8 *p) {
     s8 c;
+    s16 n;
 
-    n = 0;
-    while (n < 0xFF) {
+    for (n = 0; n < 0xFF; n += c + 1) {
         c = *p++;
         if (c == 0) {
-            n--;
-            return n;
+            return --n;
         }
-        if (n + (c + 1) <= 0xFF) {
+        if (n + c + 1 <= 0xFF) {
             p += c;
         } else {
             return 0xFF;
         }
-        n = c + n + 1;
     }
     return n;
 }

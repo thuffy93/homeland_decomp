@@ -56,7 +56,7 @@ s32 fn_80083FB8(s16 arg0, s16 arg1, u8 *arg2);
 s32 fn_80084110(s16 arg0, s16 arg1, s32 arg2);
 s32 fn_800841EC(s16 arg0, s32 arg1);
 s32 fn_800842DC(s16 arg0);
-s32 fn_8008437C(s16 arg0);
+s32 fn_8008437C();
 s32 fn_800843CC(s16 arg0);
 s16 fn_80084498(s16 arg0, u16 arg1, s32 arg2, s32 arg3);
 s32 fn_800846F4(s16 arg0, u8 *arg1);
@@ -118,7 +118,7 @@ s16 dix_init(void) {
     if (fn_800736B4(2) != 0) {
         return -9;
     }
-    fn_800735E0(st);
+    fn_800735E0(lbl_804A2220);
     pent = &((DixState *)st)->mEntries;
     fn_80074940(((DixState *)st)->mEntries, 0, ((DixState *)st)->m2 * 0x10);
     fn_80074940(*(u8 **)(st + 0x10), 0, ((DixState *)st)->m4 * 0x10);
@@ -563,11 +563,17 @@ s32 fn_800842DC(s16 arg0) {
     return 6;
 }
 
-s32 fn_8008437C(s16 arg0) {
+s32 fn_8008437C(arg0)
+s16 arg0;
+{
+    u8 *e;
+
     if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A2220, s16 *, 4))) {
         return -0x111;
     }
-    if (FIELD((u8 *)FIELD(lbl_804A2220, s32 *, 0x10) + (arg0 * 0x10), s16 *, 0) == 0) {
+    e = FIELD(lbl_804A2220, u8 **, 0x10);
+    e += arg0 * 0x10;
+    if (*(s16 *)e == 0) {
         return -2;
     }
     return 0x5DC;

@@ -240,17 +240,10 @@ loop_5:
 }
 
 s32 fn_80093AD4(u8 *arg0) {
-    u8 * var_r31;
-    u32 var_r30;
+    u32 i;
 
-    var_r30 = 0U;
-    var_r31 = arg0 + (0 * 0xC);
-loop_2:
-    if (var_r30 < (u32) FIELD(arg0, u32 *, 4)) {
-        fn_800814A0(var_r31 + 0x10);
-        var_r31 += 0xC;
-        var_r30 += 1;
-        goto loop_2;
+    for (i = 0; i < *(u32 *)(arg0 + 4); i++) {
+        fn_800814A0(arg0 + i * 0xC + 0x10);
     }
     return 0;
 }
@@ -712,38 +705,33 @@ block_15:
     return var_r26;
 }
 
-s32 fn_800945E8(u8 *arg0) {
-    s16 var_r26;
-    u8 *temp_r28;
-    u8 *var_r27;
-    u8 *var_r29;
+s32 fn_800945E8(u8 *self) {
+    u8 *g = lbl_804A2360;
+    u8 *q;
+    u8 *cur;
+    u8 *c;
+    s16 n;
 
-    var_r26 = FIELD(lbl_804A2360, s16 *, 0);
-    var_r27 = FIELD(lbl_804A2360, u8 **, 8);
-loop_8:
-    if (var_r26 > 0) {
-        if (((s16) FIELD(var_r27, s16 *, 4) == 1) && (var_r27 != arg0)) {
-            var_r29 = FIELD(var_r27, u8 **, 0x2C);
-loop_5:
-            if (var_r29 != NULL) {
-                temp_r28 = var_r29;
-                var_r29 = FIELD(var_r29, u8 **, 0x14);
-                fn_800814A0(temp_r28 + 8);
-                FIELD(temp_r28, s16 *, 4) = 0;
-                FIELD(temp_r28, s32 *, 0x14) = 0;
-                goto loop_5;
+    n = *(s16 *)g;
+    c = *(u8 **)(g + 8);
+    for (; n > 0; n--, c += 0x34) {
+        if (*(s16 *)(c + 4) == 1 && c != self) {
+            q = *(u8 **)(c + 0x2C);
+            while (q != NULL) {
+                cur = q;
+                q = *(u8 **)(q + 0x14);
+                fn_800814A0(cur + 8);
+                *(s16 *)(cur + 4) = 0;
+                *(s32 *)(cur + 0x14) = 0;
             }
-            FIELD(var_r27, s16 *, 4) = 0;
-            FIELD(var_r27, s32 *, 0x28) = 0;
-            FIELD(var_r27, s16 *, 0x24) = 0;
+            *(s16 *)(c + 4) = 0;
+            *(s32 *)(c + 0x28) = 0;
+            *(s16 *)(c + 0x24) = 0;
         }
-        var_r26 -= 1;
-        var_r27 += 0x34;
-        goto loop_8;
     }
-    FIELD(arg0, s32 *, 0x28) = 0;
-    FIELD(lbl_804A2360, u8 **, 0x10) = arg0;
-    FIELD(lbl_804A2360, u8 **, 0x14) = arg0;
+    *(s32 *)(self + 0x28) = 0;
+    *(u8 **)(g + 0x10) = self;
+    *(u8 **)(g + 0x14) = self;
     return 0;
 }
 
@@ -893,13 +881,14 @@ s32 fn_80094A00(void) {
 }
 
 void fn_80094B04(void) {
-    u32 sp8;
+    u8 *p = lbl_804A2378;
+    u32 self;
 
-    fn_8007439C(&sp8);
-    if ((sp8 != (u32) FIELD(lbl_804A2378, u32 *, 8)) && (sp8 != (u32) FIELD(lbl_804A2378, u32 *, 0xC))) {
-        fn_80074188(FIELD(lbl_804A2378, s32 *, 0));
+    fn_8007439C(&self);
+    if (self != *(u32 *)(p + 8) && self != *(u32 *)(p + 0xC)) {
+        fn_80074188(*(s32 *)(p + 0));
         fn_80074508();
-        fn_800741A8(FIELD(lbl_804A2378, s32 *, 0));
+        fn_800741A8(*(s32 *)(p + 0));
     }
 }
 
@@ -957,33 +946,29 @@ loop_20:
     goto loop_1;
 }
 
-s32 fn_80094C80(void (*arg0)()) {
-    u8 * var_r5;
-    s16 var_r6;
-    u8 *temp_r4;
+s32 fn_80094C80(void (*fn)()) {
+    u8 *base = lbl_804A2378;
+    u8 *p;
+    s16 i;
 
-    if (arg0 == 0U) {
+    if (fn == 0) {
         return -0x100;
     }
-    var_r5 = lbl_804A2378;
-    var_r6 = 0;
-loop_7:
-    if (var_r6 >= 0xB) {
-        return -0x100;
+    p = lbl_804A2378;
+    for (i = 0; i < 0xB; i++) {
+        if (*(s16 *)(p + 0x2C) != 0 && *(void (**)())(p + 0x3C) == fn) {
+            u8 *e = base + i * 0x14;
+            *(s16 *)(e + 0x2C) = 0;
+            *(s32 *)(e + 0x3C) = 0;
+            *(s16 *)(e + 0x2E) = 0;
+            *(s32 *)(e + 0x30) = 0;
+            *(s32 *)(e + 0x34) = 0;
+            *(s32 *)(e + 0x38) = 0;
+            return 0;
+        }
+        p += 0x14;
     }
-    if (((s16) FIELD(var_r5, s16 *, 0x2C) != 0) && ((u32) FIELD(var_r5, u32 *, 0x3C) == (u32) arg0)) {
-        temp_r4 = lbl_804A2378 + (var_r6 * 0x14);
-        FIELD(temp_r4, s16 *, 0x2C) = 0;
-        FIELD(temp_r4, s32 *, 0x3C) = 0;
-        FIELD(temp_r4, s16 *, 0x2E) = 0;
-        FIELD(temp_r4, s32 *, 0x30) = 0;
-        FIELD(temp_r4, s32 *, 0x34) = 0;
-        FIELD(temp_r4, s32 *, 0x38) = 0;
-        return 0;
-    }
-    var_r5 += 0x14;
-    var_r6 += 1;
-    goto loop_7;
+    return -0x100;
 }
 
 s32 fn_80094D08(s32 arg0, s16 arg1, void (*arg2)()) {
@@ -1093,65 +1078,52 @@ void fn_80094EA4(void) {
     }
 }
 
-s32 fn_80094F64(u16 arg0) {
-    u8 * var_r5;
-    s16 var_r6;
-    u8 *temp_r4;
+s32 fn_80094F64(u16 port) {
+    u8 *base = lbl_804A2378;
+    u8 *p = base;
+    s16 i;
 
-    var_r5 = lbl_804A2378;
-    var_r6 = 0;
-loop_5:
-    if (var_r6 >= 3) {
-        return -0x100;
+    for (i = 0; i < 3; i++) {
+        if (*(s16 *)(p + 0x14) != 0 && *(u16 *)(p + 0x16) == port) {
+            u8 *e = base + i * 8;
+            *(s16 *)(e + 0x14) = 0;
+            *(s16 *)(e + 0x16) = 0;
+            *(s32 *)(e + 0x18) = 0;
+            return 0;
+        }
+        p += 8;
     }
-    if (((s16) FIELD(var_r5, s16 *, 0x14) != 0) && ((u16) FIELD(var_r5, u16 *, 0x16) == arg0)) {
-        temp_r4 = lbl_804A2378 + (var_r6 * 8);
-        FIELD(temp_r4, s16 *, 0x14) = 0;
-        FIELD(temp_r4, s16 *, 0x16) = 0;
-        FIELD(temp_r4, s32 *, 0x18) = 0;
-        return 0;
-    }
-    var_r5 += 8;
-    var_r6 += 1;
-    goto loop_5;
+    return -0x100;
 }
 
-s32 fn_80094FD4(u16 arg0, u32 arg1) {
-    u8 * var_r7;
-    s16 var_r8;
-    s16 var_r9;
-    u8 *temp_r5;
+s32 fn_80094FD4(u16 port, u32 val) {
+    u8 *base = lbl_804A2378;
+    u8 *p;
+    s16 i;
+    s16 found;
 
-    if (arg1 == 0U) {
+    if (val == 0U) {
         return -0x100;
     }
-    var_r7 = lbl_804A2378;
-    var_r9 = -1;
-    var_r8 = 0;
-loop_9:
-    if (var_r8 >= 3) {
-        if ((var_r9 < 0) || (var_r9 >= 3)) {
-            return -0x100;
+    p = lbl_804A2378;
+    found = -1;
+    for (i = 0; i < 3; p += 8, i++) {
+        if (*(s16 *)(p + 0x14) != 0) {
+            if (*(u16 *)(p + 0x16) == port) {
+                return -0x100;
+            }
+        } else if (found < 0) {
+            found = i;
         }
-        temp_r5 = lbl_804A2378 + (var_r9 * 8);
-        FIELD(temp_r5, s16 *, 0x14) = 1;
-        FIELD(temp_r5, u16 *, 0x16) = arg0;
-        FIELD(temp_r5, u32 *, 0x18) = arg1;
-        return 0;
     }
-    if ((s16) FIELD(var_r7, s16 *, 0x14) != 0) {
-        if ((u16) FIELD(var_r7, u16 *, 0x16) == arg0) {
-            return -0x100;
-        }
-        goto block_8;
+    if (found < 0 || found >= 3) {
+        return -0x100;
     }
-    if (var_r9 < 0) {
-        var_r9 = var_r8;
-    }
-block_8:
-    var_r7 += 8;
-    var_r8 += 1;
-    goto loop_9;
+    p = base + found * 8;
+    *(s16 *)(p + 0x14) = 1;
+    *(u16 *)(p + 0x16) = port;
+    *(u32 *)(p + 0x18) = val;
+    return 0;
 }
 
 s32 fn_8009507C(void) {
@@ -2871,44 +2843,30 @@ loop_23:
     return 0;
 }
 
-void fn_80098254(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
-    s16 temp_r8;
-    s16 var_r10;
-    s32 temp_r4;
-    s32 temp_r7;
-    u8 *temp_r4_2;
-    u8 *var_r8;
-    u8 *var_r9;
+/* The timed-segment list as fn_80098254 sees it: up to 32 entries at 0x330. */
+typedef struct TcbTimedTab {
+    u8 pad[0x320];
+    s16 mCount;
+    u8 pad322[0x330 - 0x322];
+    TcbTimed mEnts[32];
+} TcbTimedTab;
 
-    if (arg1 >= 0) {
-        temp_r8 = FIELD(arg0, s16 *, 0x320);
-        if ((arg1 <= (s32) (temp_r8 + 1)) && (arg1 <= 0x1F)) {
-            if (temp_r8 >= 0x1F) {
-                FIELD(arg0, s16 *, 0x320) = 0x1E;
-            }
-            var_r10 = FIELD(arg0, s16 *, 0x320);
-            var_r8 = arg0 + (var_r10 * 0x10);
-            var_r9 = var_r8;
-loop_7:
-            if (var_r10 >= arg1) {
-                var_r10 -= 1;
-                FIELD(var_r9, s32 *, 0x340) = (s32) FIELD(var_r8, s32 *, 0x330);
-                FIELD(var_r9, s32 *, 0x344) = (s32) FIELD(var_r8, s32 *, 0x334);
-                temp_r7 = FIELD(var_r8, s32 *, 0x338);
-                temp_r4 = FIELD(var_r8, s32 *, 0x33C);
-                var_r8 -= 0x10;
-                FIELD(var_r9, s32 *, 0x348) = temp_r7;
-                FIELD(var_r9, s32 *, 0x34C) = temp_r4;
-                var_r9 -= 0x10;
-                goto loop_7;
-            }
-            temp_r4_2 = arg0 + (arg1 * 0x10);
-            FIELD(temp_r4_2, s32 *, 0x330) = arg2;
-            FIELD(temp_r4_2, s32 *, 0x334) = arg3;
-            FIELD(temp_r4_2, s32 *, 0x338) = arg3;
-            FIELD(temp_r4_2, s32 *, 0x33C) = (s32) FIELD(arg0, s32 *, 0x238);
-            FIELD(arg0, s16 *, 0x320) += 1;
+void fn_80098254(u8 *arg0, s16 pos, s32 seq, s32 end) {
+    TcbTimedTab *t = (TcbTimedTab *)arg0;
+    s16 i;
+
+    if (pos >= 0 && pos <= t->mCount + 1 && pos <= 0x1F) {
+        if (t->mCount >= 0x1F) {
+            t->mCount = 0x1E;
         }
+        for (i = t->mCount; i >= pos; i--) {
+            t->mEnts[i + 1] = t->mEnts[i];
+        }
+        t->mEnts[pos].mSeq = seq;
+        t->mEnts[pos].mTime = end;
+        t->mEnts[pos].mEnd = end;
+        t->mEnts[pos].mC = ((Tcb *)arg0)->mNow;
+        t->mCount++;
     }
 }
 
@@ -3006,30 +2964,24 @@ loop_8:
     goto loop_8;
 }
 
-s16 fn_800984C0(u8 *arg0, s32 arg1) {
-    s16 temp_r5;
-    s16 var_r6;
-    u8 *var_r3;
+s16 fn_800984C0(u8 *arg0, s32 now) {
+    s16 count;
+    s16 i;
 
-    var_r3 = arg0;
-    temp_r5 = FIELD(var_r3, s16 *, 0x320);
-    if (temp_r5 == -1) {
+    count = *(s16 *)(arg0 + 0x320);
+    if (count == -1) {
         return 0;
     }
-    if ((FIELD(var_r3, s32 *, 0x32C) - arg1) < 0) {
+    if ((*(s32 *)(arg0 + 0x32C) - now) < 0) {
         return 1;
     }
-    var_r6 = 0;
-loop_8:
-    if (var_r6 >= temp_r5) {
-        return 0;
+    for (i = 0; i < count; i++) {
+        if ((*(s32 *)(arg0 + 0x33C) - now) < 0) {
+            return 1;
+        }
+        arg0 += 0x10;
     }
-    if ((FIELD(var_r3, s32 *, 0x33C) - arg1) < 0) {
-        return 1;
-    }
-    var_r3 += 0x10;
-    var_r6 += 1;
-    goto loop_8;
+    return 0;
 }
 
 void fn_80098520(u8 *arg0, u8 *arg1, u8 *arg2, s16 arg3) {

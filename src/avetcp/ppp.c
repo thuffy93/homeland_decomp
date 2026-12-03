@@ -156,6 +156,14 @@ void fn_80077B70(void);
 s16 fn_80077BBC(void);
 s32 fn_80077CFC(s16 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 fn_80077DF0(s16 arg0, s32 arg1, s32 arg2);
+typedef struct PppBufPool {
+    u8 pad[0xC];
+    s16 *mUsed;
+    u32 mBase;
+    s16 mSize;
+    s16 mCount;
+} PppBufPool;
+
 s32 fn_80077EE4(s16 arg0, u32 arg1);
 s32 fn_80077F70(s16 arg0);
 s32 fn_80077F94(s16 arg0);
@@ -1396,56 +1404,43 @@ void fn_80077B70(void) {
 }
 
 s16 fn_80077BBC(void) {
-    s32 (*sp30)();
-    s32 (*sp2C)();
-    s32 (*sp28)();
-    s32 (*sp24)();
-    s32 (*sp20)();
-    s32 (*sp1C)();
-    s32 (*sp18)();
-    s32 (*sp14)();
-    s32 (*sp10)();
-    s32 (*spC)();
-    s32 (*sp8)();
-    s16 *var_r6;
-    s16 temp_r3;
-    s16 var_r5;
+    u8 *p;
+    s16 id;
+    s16 i;
+    s16 *used;
+    void *ops[11];
 
-    if (fn_80072338(lbl_804A0AF8) != 0) {
+    p = lbl_804A0AF8;
+    if (fn_80072338() != 0) {
         return -9;
     }
     fn_8007227C(lbl_804A0AF8);
-    sp8 = (void *)fn_8007816C;
-    spC = (void *)fn_80078104;
-    sp10 = (void *)fn_800780C0;
-    sp14 = (void *)fn_80078040;
-    sp18 = (void *)fn_80078008;
-    sp1C = (void *)fn_80077FB8;
-    sp20 = (void *)fn_80077F94;
-    sp24 = (void *)fn_80077F70;
-    sp28 = (void *)fn_80077EE4;
-    sp2C = (void *)fn_80077DF0;
-    sp30 = (void *)fn_80077CFC;
-    temp_r3 = fn_80084A24(&sp8, 2);
-    if (temp_r3 < 0) {
+    ops[0] = (void *)fn_8007816C;
+    ops[1] = (void *)fn_80078104;
+    ops[2] = (void *)fn_800780C0;
+    ops[3] = (void *)fn_80078040;
+    ops[4] = (void *)fn_80078008;
+    ops[5] = (void *)fn_80077FB8;
+    ops[6] = (void *)fn_80077F94;
+    ops[7] = (void *)fn_80077F70;
+    ops[8] = (void *)fn_80077EE4;
+    ops[9] = (void *)fn_80077DF0;
+    ops[10] = (void *)fn_80077CFC;
+    id = fn_80084A24(ops, 2);
+    if (id < 0) {
         fn_80072330(0);
-        return temp_r3;
+        return id;
     }
-    FIELD(lbl_804A0AF8, s16 *, 0) = temp_r3;
-    var_r5 = 0;
-    FIELD(lbl_804A0AF8, s16 *, 2) = 0;
-    FIELD(lbl_804A0AF8, s16 *, 4) = 0;
-    FIELD(lbl_804A0AF8, s16 *, 6) = 0;
-    FIELD(lbl_804A0AF8, s16 *, 8) = 0;
-    var_r6 = FIELD(lbl_804A0AF8, s16 **, 0xC);
-loop_6:
-    if (var_r5 < (s16) FIELD(lbl_804A0AF8, s16 *, 0x16)) {
-        *var_r6 = 0;
-        var_r5 += 1;
-        var_r6 += 2;
-        goto loop_6;
+    *(s16 *)(p + 0) = id;
+    *(s16 *)(p + 2) = 0;
+    *(s16 *)(p + 4) = 0;
+    *(s16 *)(p + 6) = 0;
+    *(s16 *)(p + 8) = 0;
+    used = *(s16 **)(p + 0xC);
+    for (i = 0; i < *(s16 *)(p + 0x16); i++, used++) {
+        *used = 0;
     }
-    return temp_r3;
+    return id;
 }
 
 s32 fn_80077CFC(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -1497,29 +1492,25 @@ s32 fn_80077DF0(s16 arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-s32 fn_80077EE4(s16 arg0, u32 arg1) {
-    s16 *var_r7;
-    s16 var_r6;
-    u32 var_r8;
+s32 fn_80077EE4(s16 kind, u32 addr) {
+    PppBufPool *pool = (PppBufPool *)lbl_804A0AF8;
+    s16 *used;
+    s16 i;
+    u32 a;
 
-    if ((arg0 != 0) && (arg0 != 1)) {
+    if (kind != 0 && kind != 1) {
         return -0x112;
     }
-    var_r7 = FIELD(lbl_804A0AF8, s16 **, 0xC);
-    var_r6 = 0;
-    var_r8 = FIELD(lbl_804A0AF8, u32 *, 0x10);
-loop_9:
-    if (var_r6 >= (s16) FIELD(lbl_804A0AF8, s16 *, 0x16)) {
-        return -0x112;
+    used = pool->mUsed;
+    i = 0;
+    a = pool->mBase;
+    for (; i < pool->mCount; a += pool->mSize, i++, used++) {
+        if (*used != 0 && a <= addr && addr < a + pool->mSize) {
+            *used = 0;
+            return 0;
+        }
     }
-    if (((s16) *var_r7 != 0) && (var_r8 <= arg1) && (arg1 < (u32) (var_r8 + FIELD(lbl_804A0AF8, s16 *, 0x14)))) {
-        *var_r7 = 0;
-        return 0;
-    }
-    var_r8 += FIELD(lbl_804A0AF8, s16 *, 0x14);
-    var_r6 += 1;
-    var_r7 += 2;
-    goto loop_9;
+    return -0x112;
 }
 
 s32 fn_80077F70(s16 arg0) {
@@ -1602,29 +1593,23 @@ s32 fn_800780C0(s16 arg0) {
     return 0;
 }
 
-s16 fn_80078104(s16 arg0, s16 arg1) {
-    s16 var_r3;
-    u8 *temp_r5;
+s16 fn_80078104(s16 id, s16 val) {
+    u8 *p = lbl_804A0AF8;
+    s16 slot;
 
-    if (arg0 != (s16) FIELD(lbl_804A0AF8, s16 *, 0)) {
+    if (id != *(s16 *)p) {
         return -0x112;
     }
-    if ((s16) FIELD(lbl_804A0AF8, s16 *, 2) == 0) {
-        var_r3 = 0;
-        /* Duplicate return node #7. Try simplifying control flow for better match */
-        temp_r5 = lbl_804A0AF8 + (var_r3 * 4);
-        FIELD(temp_r5, s16 *, 2) = 1;
-        FIELD(temp_r5, s16 *, 4) = arg1;
-        return var_r3;
+    if (*(s16 *)(p + 2) == 0) {
+        slot = 0;
+    } else if (*(s16 *)(p + 6) == 0) {
+        slot = 1;
+    } else {
+        return -0x112;
     }
-    if ((s16) FIELD(lbl_804A0AF8, s16 *, 6) == 0) {
-        var_r3 = 1;
-        temp_r5 = lbl_804A0AF8 + (var_r3 * 4);
-        FIELD(temp_r5, s16 *, 2) = 1;
-        FIELD(temp_r5, s16 *, 4) = arg1;
-        return var_r3;
-    }
-    return -0x112;
+    *(s16 *)(p + slot * 4 + 2) = 1;
+    *(s16 *)(p + slot * 4 + 4) = val;
+    return slot;
 }
 
 s32 fn_8007816C(s16 arg0, u8 *arg1) {
@@ -2430,22 +2415,20 @@ s16 fn_8007941C(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-u16 fn_80079494(u8 *arg0) {
-    s32 temp_r3;
-    s32 var_r7;
-    u16 temp_r3_2;
-    u32 temp_r3_3;
-    u8 *temp_r8;
+u16 fn_80079494(u8 *p) {
+    u32 sum = 0;
+    s32 i;
+    u32 x;
 
-    var_r7 = 0;
-    if (arg0 != NULL) {
-        temp_r8 = arg0 + 1;
-        var_r7 = (FIELD(arg0, u8 *, 0) << 8) + FIELD(arg0, u8 *, 1) + (FIELD(temp_r8, u8 *, 1) << 8) + FIELD(temp_r8, u8 *, 2) + (FIELD(temp_r8, u8 *, 3) << 8) + FIELD(temp_r8, u8 *, 4) + (FIELD(temp_r8, u8 *, 5) << 8) + FIELD(temp_r8, u8 *, 6) + (FIELD(temp_r8, u8 *, 7) << 8) + FIELD(temp_r8, u8 *, 8) + (FIELD(temp_r8, u8 *, 9) << 8) + FIELD(temp_r8, u8 *, 0xA);
+    if (p != NULL) {
+        for (i = 0; i < 12; i += 2) {
+            sum += (p[i] << 8) + p[i + 1];
+        }
     }
-    temp_r3_2 = fn_80079558(var_r7, 0, 0 /* arity */);
-    temp_r3_3 = (temp_r3_2 >> 0x10U) + temp_r3_2;
-    temp_r3 = temp_r3_3 + (temp_r3_3 >> 0x10U);
-    return (u16) ~(temp_r3 | temp_r3);
+    x = ((u32 (*)())fn_80079558)(sum);
+    x = (x >> 16) + (x & 0xFFFF);
+    x += x >> 16;
+    return ~x;
 }
 
 s32 fn_80079558(s32 arg0, u8 *arg1, u16 arg2) {

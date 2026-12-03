@@ -934,18 +934,13 @@ void fn_80074CE0(s32 arg0) {
 }
 
 void fn_80074D04(u8 *arg0) {
-    u8 *temp_r5;
+    typedef struct { s32 w[6]; } W6;
+    u8 *p = *(u8 **)(arg0 + 0x30);
 
-    temp_r5 = FIELD(arg0, u8 **, 0x30);
-    FIELD(temp_r5, s32 *, 0x1C) = (s32) FIELD(temp_r5, s32 *, 4);
-    FIELD(temp_r5, s32 *, 0x20) = (s32) FIELD(temp_r5, s32 *, 8);
-    FIELD(temp_r5, s32 *, 0x24) = (s32) FIELD(temp_r5, s32 *, 0xC);
-    FIELD(temp_r5, s32 *, 0x28) = (s32) FIELD(temp_r5, s32 *, 0x10);
-    FIELD(temp_r5, s32 *, 0x2C) = (s32) FIELD(temp_r5, s32 *, 0x14);
-    FIELD(temp_r5, s32 *, 0x30) = (s32) FIELD(temp_r5, s32 *, 0x18);
-    FIELD(temp_r5, s32 *, 0x28) = (s32) FIELD(temp_r5, s32 *, 0x3C);
-    FIELD(temp_r5, s32 *, 0x2C) = (s32) FIELD(temp_r5, s32 *, 0x40);
-    FIELD(temp_r5, s16 *, 0) |= (s16) FIELD(temp_r5, s32 *, 4);
-    FIELD(temp_r5, s16 *, 0x50) = 0;
-    FIELD(temp_r5, s16 *, 0x34) |= FIELD(temp_r5, s16 *, 0x38);
+    *(W6 *)(p + 0x1C) = *(W6 *)(p + 4);
+    *(s32 *)(p + 0x28) = *(s32 *)(p + 0x3C);
+    *(s32 *)(p + 0x2C) = *(s32 *)(p + 0x40);
+    *(s16 *)(p + 0) |= *(s16 *)(p + 4);
+    *(s16 *)(p + 0x50) = 0;
+    *(s16 *)(p + 0x34) |= *(s16 *)(p + 0x38);
 }

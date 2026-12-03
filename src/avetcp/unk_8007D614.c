@@ -147,45 +147,45 @@ loop_11:
 }
 
 void fn_8007D780(u8 *arg0) {
-    u8 temp_r5;
-    u8 *temp_r4;
-    u8 *temp_r6;
+    u8 *d = lbl_804A0CC0;
+    u8 *f = arg0 + 0x38;
+    u8 *list;
+    u8 n;
 
-    temp_r4 = arg0 + 0x38;
-    if ((u32) FIELD(arg0, u32 *, 0x68) == 0U) {
-        FIELD(lbl_804A0CC0, void **, 0) = (void *)lbl_804D9F38;
-        FIELD(lbl_804A0CC0, s16 *, 4) = 0xC023;
-        FIELD(lbl_804A0CC0, s16 *, 6) = 0xE;
-        FIELD(lbl_804A0CC0, s8 *, 8) = 1;
-        FIELD(lbl_804A0CC0, s8 *, 0xB) = 0;
-        FIELD(lbl_804A0CC0, u8 *, 9) = (u8) FIELD(lbl_804A0CC0, u8 *, 0x15A);
-        temp_r6 = lbl_804A0CC0 + 0x3C;
-        FIELD(lbl_804A0CC0, u8 *, 0xA) = (u8) FIELD(lbl_804A0CC0, u8 *, 0x15B);
-        FIELD(lbl_804A0CC0, s32 *, 0xC) = (s32) (FIELD(lbl_804A0CC0, u16 *, 0x15C) * 0x3E8);
-        FIELD(lbl_804A0CC0, void **, 0x10) = (void *)fn_800793AC;
-        FIELD(lbl_804A0CC0, void **, 0x14) = (void *)fn_800793AC;
-        FIELD(lbl_804A0CC0, void **, 0x18) = (void *)fn_800793AC;
-        FIELD(lbl_804A0CC0, void **, 0x1C) = (void *)fn_800793AC;
-        FIELD(lbl_804A0CC0, void **, 0x20) = (void *)fn_800793AC;
-        FIELD(lbl_804A0CC0, void **, 0x24) = (void *)fn_800793AC;
-        FIELD(lbl_804A0CC0, void **, 0x28) = (void *)fn_8007E058;
-        FIELD(lbl_804A0CC0, void **, 0x2C) = (void *)fn_800793A4;
-        FIELD(lbl_804A0CC0, void **, 0x30) = (void *)fn_800793A4;
-        FIELD(lbl_804A0CC0, void **, 0x34) = (void *)fn_800793A4;
-        FIELD(lbl_804A0CC0, void **, 0x38) = (void *)fn_800793A4;
-        FIELD(temp_r4, u8 **, 0xC) = arg0;
-        FIELD(temp_r4, void **, 0x2C) = (void *)lbl_804A0CC0;
-        FIELD(temp_r4, u8 **, 0x30) = temp_r6;
-        FIELD(temp_r4, u8 *, 4) = (u8) FIELD(FIELD(temp_r4, s32 **, 0x2C), u8 *, 9);
-        FIELD(temp_r4, u8 *, 7) = (u8) FIELD(FIELD(temp_r4, s32 **, 0x2C), u8 *, 0xA);
-        FIELD(temp_r4, u8 *, 5) = (u8) FIELD(FIELD(temp_r4, s32 **, 0x2C), u8 *, 0xB);
-        FIELD(arg0, s8 *, 0x38) = 0;
-        FIELD(temp_r4, u8 *, 3) = (u8) FIELD(temp_r4, u8 *, 4);
-        temp_r5 = FIELD(temp_r4, u8 *, 7);
-        FIELD(temp_r4, u8 *, 6) = temp_r5;
-        FIELD(temp_r4, void **, 0x20) = (void *)fn_8007DBB8;
-        FIELD(temp_r4, u8 **, 0x24) = temp_r4;
-        fn_8007FBCC(temp_r4 + 0x10, FIELD(FIELD(temp_r4, s32 **, 0x2C), s32 *, 0xC), temp_r5, temp_r6, fn_800793A4, fn_8007E058, fn_800793AC, FIELD(lbl_804A0CC0, u8 *, 0x15B));
+    if (*(u32 *)(arg0 + 0x68) == 0U) {
+        *(void **)(d + 0) = (void *)lbl_804D9F38;
+        *(u16 *)(d + 4) = 0xC023;
+        *(s16 *)(d + 6) = 0xE;
+        *(s8 *)(d + 8) = 1;
+        *(s8 *)(d + 0xB) = 0;
+        *(u8 *)(d + 9) = *(u8 *)(d + 0x15A);
+        list = f + 0x10;
+        n = *(u8 *)(d + 0x15B);
+        *(u8 *)(d + 0xA) = n;
+        *(s32 *)(d + 0xC) = *(u16 *)(d + 0x15C) * 1000;
+        *(void **)(d + 0x10) = (void *)fn_800793AC;
+        *(void **)(d + 0x14) = (void *)fn_800793AC;
+        *(void **)(d + 0x18) = (void *)fn_800793AC;
+        *(void **)(d + 0x1C) = (void *)fn_800793AC;
+        *(void **)(d + 0x20) = (void *)fn_800793AC;
+        *(void **)(d + 0x24) = (void *)fn_800793AC;
+        *(void **)(d + 0x28) = (void *)fn_8007E058;
+        *(void **)(d + 0x2C) = (void *)fn_800793A4;
+        *(void **)(d + 0x30) = (void *)fn_800793A4;
+        *(void **)(d + 0x34) = (void *)fn_800793A4;
+        *(void **)(d + 0x38) = (void *)fn_800793A4;
+        *(u8 **)(f + 0xC) = arg0;
+        *(u8 **)(f + 0x2C) = d;
+        *(u8 **)(f + 0x30) = d + 0x3C;
+        *(u8 *)(f + 4) = *(*(u8 **)(f + 0x2C) + 9);
+        *(u8 *)(f + 7) = *(*(u8 **)(f + 0x2C) + 0xA);
+        *(u8 *)(f + 5) = *(*(u8 **)(f + 0x2C) + 0xB);
+        *(s8 *)(f + 0) = 0;
+        *(u8 *)(f + 3) = *(u8 *)(f + 4);
+        *(u8 *)(f + 6) = *(u8 *)(f + 7);
+        *(void **)(f + 0x20) = (void *)fn_8007DBB8;
+        *(u8 **)(f + 0x24) = f;
+        fn_8007FBCC(list, *(s32 *)(*(u8 **)(f + 0x2C) + 0xC));
     }
 }
 

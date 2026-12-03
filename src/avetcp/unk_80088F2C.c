@@ -142,7 +142,7 @@ s32 fn_80088F74(void) {
     RawSock *e;
 
     ip = (IpState *) lbl_804A2278;
-    fn_80073410(ip);
+    fn_80073410(lbl_804A2278);
     e = ip->mRaw;
     for (i = 0; i < ip->mRawCount; i++) {
         e->mTag[0] = 'I';

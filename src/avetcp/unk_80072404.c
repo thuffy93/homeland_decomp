@@ -67,7 +67,7 @@ u16 fn_8007261C(s32 arg0, s32 arg1);
 void fn_80072724(s32 arg0);
 void fn_8007272C(s32 arg0);
 s32 fn_8007275C(void);
-s32 fn_800727C8(s16 arg1);
+s32 fn_800727C8(u8 *arg0, s16 arg1);
 s32 fn_80072840(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 fn_80072A34(s32 arg0);
 void fn_80072A7C(void);
@@ -236,122 +236,113 @@ s32 fn_8007275C(void) {
     }
 }
 
-s32 fn_800727C8(s16 arg1) {
-    s32 var_r4;
+s32 fn_800727C8(u8 *arg0, s16 arg1) {
+    s32 mode;
 
-    switch (arg1) {                                 /* irregular */
+    switch (arg1) {
     case 0:
-        var_r4 = 1;
-block_7:
-        lbl_804D8B10 = 4;
-        if (fn_800A7DA0(var_r4, fn_80072724) != 1) {
-            return -1;
-        }
-        return 0;
+        mode = 1;
+        break;
     case 1:
-        var_r4 = 2;
-        goto block_7;
+        mode = 2;
+        break;
     default:
         return -1;
     }
+    lbl_804D8B10 = 4;
+    if (fn_800A7DA0(arg0, mode, fn_80072724) != 1) {
+        return -1;
+    }
+    return 0;
 }
 
-s32 fn_80072840(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 var_r31;
-    s32 temp_r3_2;
-    s32 var_r0;
-    s32 var_r0_2;
-    s32 var_r0_3;
-    s32 var_r30;
-    s32 var_r29;
-    u32 temp_r3;
+s32 fn_80072840(s32 arg0, s32 arg1, s32 arg2, s32 n, s32 p) {
+    s32 mode;
+    s32 ok;
+    u32 len;
+    s32 r;
 
-    var_r31 = 0 /* saved_reg_r31 */;
-    var_r0 = 1;
-    var_r29 = arg3;
-    var_r30 = arg4;
-    switch (arg0) {                                 /* switch 1; irregular */
-    case 1:                                         /* switch 1 */
-        var_r31 = 1;
+    ok = 1;
+    switch (arg0) {
+    case 1:
+        mode = 1;
         break;
-    case 2:                                         /* switch 1 */
-        var_r31 = 2;
+    case 2:
+        mode = 2;
         break;
-    case 3:                                         /* switch 1 */
-        var_r31 = 3;
+    case 3:
+        mode = 3;
         break;
-    case 4:                                         /* switch 1 */
-        var_r31 = 4;
+    case 4:
+        mode = 4;
         break;
-    case 5:                                         /* switch 1 */
-        var_r31 = 5;
+    case 5:
+        mode = 5;
         break;
-    case 0:                                         /* switch 1 */
-        var_r31 = 2;
+    case 0:
+        mode = 2;
         break;
-    default:                                        /* switch 1 */
-        var_r0 = 0;
+    default:
+        ok = 0;
         break;
     }
-    if ((var_r0 != 0) && (fn_800A8014(var_r31) != 1)) {
+    if (ok != 0 && fn_800A8014(mode) != 1) {
         return -1;
     }
-    var_r0_2 = 1;
-    switch (arg1) {                                 /* switch 2; irregular */
-    case 1:                                         /* switch 2 */
-        var_r31 = 1;
+    ok = 1;
+    switch (arg1) {
+    case 1:
+        mode = 1;
         break;
-    case 2:                                         /* switch 2 */
-        var_r31 = 2;
+    case 2:
+        mode = 2;
         break;
-    case 3:                                         /* switch 2 */
-        var_r31 = 3;
+    case 3:
+        mode = 3;
         break;
-    default:                                        /* switch 2 */
-    case 0:                                         /* switch 2 */
-        var_r0_2 = 0;
+    case 0:
+    default:
+        ok = 0;
         break;
     }
-    if ((var_r0_2 != 0) && (fn_800A80C0(var_r31) != 1)) {
+    if (ok != 0 && fn_800A80C0(mode) != 1) {
         return -1;
     }
-    var_r0_3 = 1;
-    switch (arg2) {                                 /* switch 3; irregular */
-    case 1:                                         /* switch 3 */
-        var_r31 = 1;
+    ok = 1;
+    switch (arg2) {
+    case 1:
+        mode = 1;
         break;
-    case 2:                                         /* switch 3 */
-        var_r31 = 2;
+    case 2:
+        mode = 2;
         break;
-    case 3:                                         /* switch 3 */
-        var_r31 = 3;
+    case 3:
+        mode = 3;
         break;
-    case 4:                                         /* switch 3 */
-        var_r31 = 4;
+    case 4:
+        mode = 4;
         break;
-    default:                                        /* switch 3 */
-        var_r0_3 = 0;
+    case 0:
+    default:
+        ok = 0;
         break;
     }
-    if ((var_r0_3 != 0) && (fn_800A815C(var_r31) != 1)) {
+    if (ok != 0 && fn_800A815C(mode) != 1) {
         return -1;
     }
-loop_56:
-    if (var_r29 == 0) {
-        return 0;
+    for (; n != 0; n--) {
+        len = fn_800748E0(p);
+        if (len > 0x3F) {
+            return -1;
+        }
+        r = fn_800A6F1C(p);
+        if (r != 1 && r != -8) {
+            return -1;
+        }
+        p = len + p;
+        p += 1;
     }
-    temp_r3 = fn_800748E0(var_r30);
-    if (temp_r3 > 0x3FU) {
-        return -1;
-    }
-    temp_r3_2 = fn_800A6F1C(var_r30);
-    if ((temp_r3_2 != 1) && (temp_r3_2 != -8)) {
-        return -1;
-    }
-    var_r30 = temp_r3 + var_r30;
-    var_r30 += 1;
-    var_r29 -= 1;
-    goto loop_56;
+    return 0;
 }
 
 s32 fn_80072A34(s32 arg0) {
@@ -485,10 +476,8 @@ typedef struct PppoeCfgArg { u8 unk0[0x1A]; s16 m1A; s32 *m1C; u32 m20; u32 m24;
 s32 fn_80072D04(u8 *arg0) {
     PppoeCfgArg *c = (PppoeCfgArg *) arg0;
     u8 *gb;
-    s32 *temp_r0;
-    u8 * var_r31;
-    s16 var_r3;
-    s32 temp_r31;
+    u8 *name;
+    s32 r;
 
     gb = lbl_8048E4F8;
     if ((u32) lbl_804D8AF0 == 0U) {
@@ -507,35 +496,34 @@ s32 fn_80072D04(u8 *arg0) {
         if (lbl_804D6AB0 < 0) {
             return 2;
         }
-        goto block_25;
-    }
-    lbl_804D8B14 = 0;
-    if (RingReset() < 0) {
-        return 2;
-    }
-    temp_r0 = c->m1C;
-    if (temp_r0 != NULL) {
-        var_r31 = (u8 *)temp_r0;
     } else {
-        var_r31 = (u8 *) lbl_804D9F00;
-    }
-    fn_80074188(lbl_804A1FE8[0]);
-    temp_r31 = fn_800A6920(var_r31);
-    fn_800741A8(lbl_804A1FE8[0]);
-    if (temp_r31 == 1) {
-        fn_800A7F20(5);
-        OSInitMessageQueue(gb, gb + 0x20, 0xA);
-        if (fn_80074290(&lbl_804D8AEC) < 0) {
+        lbl_804D8B14 = 0;
+        if (RingReset() < 0) {
             return 2;
         }
-        if (fn_80074614(fn_800724A8, &lbl_804D8AE8) < 0) {
+        if (c->m1C != NULL) {
+            name = (u8 *)c->m1C;
+        } else {
+            name = (u8 *) lbl_804D9F00;
+        }
+        fn_80074188(lbl_804A1FE8[0]);
+        r = fn_800A6920(name);
+        fn_800741A8(lbl_804A1FE8[0]);
+        if (r == 1) {
+            fn_800A7F20(5);
+            OSInitMessageQueue(gb, gb + 0x20, 0xA);
+            if (fn_80074290(&lbl_804D8AEC) < 0) {
+                return 2;
+            }
+            if (fn_80074614(fn_800724A8, &lbl_804D8AE8) < 0) {
+                return 2;
+            }
+            fn_800745A8(lbl_804D8AE8);
+        } else {
             return 2;
         }
-        fn_800745A8(lbl_804D8AE8);
-block_25:
-        return 0;
     }
-    return 2;
+    return 0;
 }
 
 u32 fn_80072ECC(u8 *arg0, s32 arg1, u32 arg2) {

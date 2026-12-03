@@ -76,7 +76,7 @@ typedef struct Frag6List {
 } Frag6List;
 
 s16 fn_8008C21C(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, u32 arg4);
-u16 fn_8008C4F0(s32 arg0, s16 arg1, s8 arg2, u8 *arg3, s16 arg4);
+u16 fn_8008C4F0(u8 *src, u8 *dst, s8 nh, u8 *l, s16 flag);
 s32 fn_8008C5DC(void);
 s32 fn_8008C63C(void);
 s32 fn_8008C6EC(s32 arg0, s32 arg1, s16 arg2);
@@ -134,26 +134,21 @@ s32 fn_8008B3BC(void) {
 }
 
 s32 fn_8008B408(void) {
-    s16 var_r8;
-    u8 temp_r0;
-    u8 *var_r9;
+    u8 *g = lbl_804A22B8;
+    s16 i;
+    u8 *e;
 
-    fn_800732C0(lbl_804A22B8);
-    var_r9 = FIELD(lbl_804A22B8, u8 **, 4);
-    var_r8 = 0;
-loop_2:
-    if (var_r8 < (s16) FIELD(lbl_804A22B8, s16 *, 0)) {
-        FIELD(var_r9, s8 *, 0) = 0x49;
-        temp_r0 = (u8) var_r8;
-        var_r8 += 1;
-        FIELD(var_r9, s8 *, 1) = 0x50;
-        FIELD(var_r9, s8 *, 2) = 0x36;
-        FIELD(var_r9, u8 *, 3) = temp_r0;
-        FIELD(var_r9, s16 *, 4) = 0;
-        var_r9 += 0x34;
-        goto loop_2;
+    fn_800732C0(g);
+    e = *(u8 **)(g + 4);
+    for (i = 0; i < *(s16 *)g; i++) {
+        e[0] = 0x49;
+        e[1] = 0x50;
+        e[2] = 0x36;
+        e[3] = (u8)i;
+        *(s16 *)(e + 4) = 0;
+        e += 0x34;
     }
-    FIELD(lbl_804A22B8, s32 *, 8) = 1;
+    *(s32 *)(g + 8) = 1;
     fn_80094FD4(0x86DD, fn_8008B4A8);
     return 0;
 }
@@ -826,35 +821,32 @@ s16 fn_8008C21C(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, u32 arg4) {
     return r;
 }
 
-u16 fn_8008C4F0(s32 arg0, s16 arg1, s8 arg2, u8 *arg3, s16 arg4){
-    s8 sp43;
-    s8 sp42;
-    s8 sp41;
-    s8 sp40;
-    s32 sp3C;
-    s32 sp2C;
-    s32 sp1C;
-    s32 temp_r3;
-    u16 temp_r31;
-    u16 temp_r31_2;
-    u32 temp_r3_2;
+u16 fn_8008C4F0(u8 *src, u8 *dst, s8 nh, u8 *l, s16 flag) {
+    struct {
+        u8 mSrc[0x10];
+        u8 mDst[0x10];
+        u32 mLen;
+        u8 mZero[3];
+        u8 mNext;
+    } ph;
+    u32 sum;
 
-    fn_80074960((void*)((u8*)&sp1C), (const void*)(arg0), (u32)(0x10));
-    fn_80074960((void*)((u8*)&sp2C), (const void*)(arg1), (u32)(0x10));
-    sp40 = 0;
-    sp41 = 0;
-    sp42 = 0;
-    sp43 = arg2;
-    if (arg4 == 0) {
-        sp3C = (s32) (u16) (FIELD(arg3, s32 *, 8) - FIELD(arg3, s16 *, 0xC));
+    fn_80074960(ph.mSrc, src, 0x10);
+    fn_80074960(ph.mDst, dst, 0x10);
+    ph.mZero[0] = 0;
+    ph.mZero[1] = 0;
+    ph.mZero[2] = 0;
+    ph.mNext = nh;
+    if (flag == 0) {
+        ph.mLen = (u16)(*(s32 *)(l + 8) - *(s16 *)(l + 0xC));
     } else {
-        sp3C = (s32) (u16) FIELD(arg3, s32 *, 8);
+        ph.mLen = (u16)*(s32 *)(l + 8);
     }
-    temp_r31 = fn_80094760(&sp1C, 0x14);
-    temp_r31_2 = temp_r31 + fn_8008150C(arg3, arg4);
-    temp_r3_2 = (temp_r31_2 >> 0x10U) + temp_r31_2;
-    temp_r3 = temp_r3_2 + (temp_r3_2 >> 0x10U);
-    return (u16) ~(temp_r3 | temp_r3);
+    sum = fn_80094760(&ph, 0x14);
+    sum += (u16)fn_8008150C(l, flag);
+    sum = (sum >> 16) + (sum & 0xFFFF);
+    sum += sum >> 16;
+    return ~sum;
 }
 
 s32 fn_8008C5DC(void) {
@@ -3018,7 +3010,7 @@ s16 arg0;
         return NULL;
     }
     temp_r3 = FIELD(lbl_804A22F8, u8 **, 0x1C) + (arg0 * 0x30);
-    if ((s16) *temp_r3 != 1) {
+    if (*(s16 *)temp_r3 != 1) {
         return NULL;
     }
     return temp_r3;

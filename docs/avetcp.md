@@ -679,3 +679,43 @@ Left over (register assignment only, unaffected by declaration permutations):
 fn_8008D508 (params in r22–r25 in the original), fn_800824DC (h/e/pkt rotated among
 r28–r30; a late copy of pkt didn't change it), fn_80082DBC. fn_800886D4 and fn_800779F4
 were tried again without gain.
+
+## Polish pass 22 (small functions, the local-base copy)
+
+30 functions up, 25 newly exact, no drops: fn_800727C8, fn_80072840, fn_80074D04,
+fn_80077BBC, fn_80078104, fn_8007C45C, fn_8007C640, fn_8007F944, fn_80082384,
+fn_80083338, fn_800836B0, dix_init, fn_8008437C, fn_80087B3C, fn_80088F74,
+fn_8008B408, fn_8008FBCC, fn_80093AD4, fn_800945E8, fn_80094B04, fn_80094C80,
+fn_80094F64, fn_80094FD4, fn_80098254, fn_800984C0. No unit newly complete
+(unk_80072404 is down to fn_80072D04 at 98.6%).
+
+- **The local-base copy (`addi r0,…@l; mr rN,r0`) is solved.** When a local takes a
+  global's address before an early-return test, write the first use after the test
+  as the global itself, not the local: `st = lbl; if (fn(4)) return -9;
+  fn_80073514(lbl_804A21F8); … st->…`. The original computes the address straight
+  into the saved register. It worked for fn_80082384, fn_80077BBC, dix_init,
+  fn_80088F74 (first use a call argument) and fn_80094C80/fn_80094FD4 (first use
+  `p = lbl;`). It doesn't work when the first use is `lbl + off` or sits in only
+  one branch (fn_80072D04, fn_80094D08); dix_term then gets `lhau`. Scan for
+  candidates: an `addi r0, …@l` on our side of an odiff `!` line (~30 functions).
+- **Base then `e += i * N` as its own statement** gives `add` + `lha 0(e)` instead of a
+  folded `lhax` (fn_8008437C, fn_8008FBCC; FBCC also wanted an s16 load, not a u8).
+- **m2c's "irregular" switch with a goto into a shared tail** is a plain switch with
+  `break`s and the tail after it; check the asm for a dropped parameter (fn_800727C8
+  takes a pointer in r3 that it passes through). With an explicit `case 0:` next to
+  `default:`, the compare tree matches (fn_80072840).
+- **Struct copies:** typedef `struct { s32 w[6]; }` copies emit the paired lwz/stw
+  runs; copy the last two words as two s32 stores when the original interleaves them
+  (fn_80074D04).
+- **Small expression grids pay:** fn_80087B3C was exact only for
+  `for (…; n += c + 1)` with `return --n;` and `n + c + 1 <= 0xFF`; 20 combinations
+  went from 70% to 100% in one run.
+- **`if (x == 0) { return; }` with an empty body** keeps the `cmplwi` (fn_8007F944).
+- **An `if/else` around a whole tail** fixes return-block order where m2c's
+  `goto block_N` put `return 0` mid-function (fn_80072D04 97.6 → 98.6%).
+
+Unsolved: the `bne; blr` shape of a nested null check (fn_8007FC38, fn_8007C760:
+eight forms tried); an `addi r3,rX,0` return copy of a pointer (fn_8007C79C);
+register colouring in fn_80099BAC and fn_8008489C; fn_800882E4's frame (8 bytes too
+big; removing v/d/r/val or udp doesn't change it, and 0x8–0x1C holds no referenced
+slot); dhcp fn_800A0FD4 schedules `li r3,6` before the first store.

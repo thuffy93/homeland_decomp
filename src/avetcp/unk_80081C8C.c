@@ -314,6 +314,7 @@ s16 fn_80082364(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7)
 }
 
 s32 fn_80082384(void) {
+    s16 n4;
     s16 *size;
     u8 *p2;
     u8 *st;
@@ -324,13 +325,12 @@ s32 fn_80082384(void) {
     u8 *p3;
     u8 *p4;
     s32 off;
-    s16 n4;
 
     st = lbl_804A21F8;
     if (fn_800736B4(4) != 0) {
         return -9;
     }
-    fn_80073514(st);
+    fn_80073514(lbl_804A21F8);
     n1 = *(s16 *)(st + 0);
     p1 = *(u8 **)(st + 0x10);
     while (n1 > 0) {
@@ -1011,25 +1011,22 @@ loop_7:
     return -1;
 }
 
-u8 *fn_80083338(u8 *arg0, s16 arg1) {
-    u8 *var_r7;
+u8 *fn_80083338(u8 *arg0, s16 id) {
+    u8 *base;
+    u8 *e;
 
-    if (arg1 < 0) {
+    if (id < 0) {
         return NULL;
     }
-    var_r7 = FIELD(lbl_804A21F8, u8 **, 0x14);
-    *arg0 = 0;
-loop_8:
-    if ((s16) *arg0 >= (s16) FIELD(lbl_804A21F8, s16 *, 2)) {
-        *arg0 = -1;
-        return NULL;
+    base = lbl_804A21F8;
+    e = *(u8 **)(base + 0x14);
+    for (*(s16 *)arg0 = 0; *(s16 *)arg0 < *(s16 *)(base + 2); e += 0x20, (*(s16 *)arg0)++) {
+        if (*(s16 *)e == 1 && *(s16 *)(e + 2) == id && *(u16 *)(e + 0xC) == 0x800) {
+            return e;
+        }
     }
-    if (((s16) FIELD(var_r7, s16 *, 0) == 1) && ((s16) FIELD(var_r7, s16 *, 2) == arg1) && ((u16) FIELD(var_r7, u16 *, 0xC) == 0x800)) {
-        return var_r7;
-    }
-    var_r7 += 0x20;
-    *arg0 += 1;
-    goto loop_8;
+    *(s16 *)arg0 = -1;
+    return NULL;
 }
 
 u8 *fn_800833C0(s32 arg0, s32 arg1, u8 arg2, u32 arg3, u8 arg4, u32 arg5, s16 arg6) {
@@ -1148,21 +1145,16 @@ u8 *fn_8008364C(s16 arg0) {
 }
 
 u8 *fn_800836B0(void) {
-    s16 *var_r3;
-    s16 var_r4;
+    u8 *p = lbl_804A21F8;
+    s16 n = *(s16 *)p;
+    s16 *e = *(s16 **)(p + 0x10);
 
-    var_r4 = FIELD(lbl_804A21F8, s16 *, 0);
-    var_r3 = FIELD(lbl_804A21F8, s16 **, 0x10);
-loop_3:
-    if (var_r4 <= 0) {
-        return NULL;
+    for (; n > 0; n--, e += 0xC) {
+        if (*e == 0) {
+            return (u8 *)e;
+        }
     }
-    if ((s16) *var_r3 != 0) {
-        var_r4 -= 1;
-        var_r3 += 0x18;
-        goto loop_3;
-    }
-    return (u8 *) var_r3;
+    return NULL;
 }
 
 void fn_800836E4(void) {

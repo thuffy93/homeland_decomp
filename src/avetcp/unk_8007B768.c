@@ -473,34 +473,27 @@ loop_26:
     }
 }
 
-s32 fn_8007C45C(u8 *arg0, s16 arg1) {
-    switch (arg1) {                                 /* irregular */
-    case 0:
-        FIELD(arg0, s16 *, 4) |= 8;
-        FIELD(arg0, s16 *, 0xC) = 0xC023;
-        return 0;
-    case 1:
-        FIELD(arg0, s16 *, 4) &= 0xFFFFFFF7;
-        FIELD(arg0, s8 *, 0x19) = 0;
-        /* Duplicate return node #9. Try simplifying control flow for better match */
-        return 0;
-    case 2:
-        FIELD(arg0, s16 *, 4) |= 8;
-        FIELD(arg0, s16 *, 0xC) = 0xC223;
-        FIELD(arg0, s8 *, 0x18) = 5;
-        FIELD(arg0, s8 *, 0x19) = 0;
-        /* Duplicate return node #9. Try simplifying control flow for better match */
-        return 0;
-    case 4:
-        FIELD(arg0, s16 *, 4) |= 8;
-        FIELD(arg0, s16 *, 0xC) = 0xC223;
-        FIELD(arg0, s8 *, 0x18) = 5;
-        FIELD(arg0, s8 *, 0x19) = 1;
-        /* Duplicate return node #9. Try simplifying control flow for better match */
-        return 0;
-    default:
+s32 fn_8007C45C(u8 *o, s16 kind) {
+    if (kind == 0) {
+        *(s16 *)(o + 4) |= 8;
+        *(u16 *)(o + 0xC) = 0xC023;
+    } else if (kind == 1) {
+        *(s16 *)(o + 4) &= ~8;
+        o[0x19] = 0;
+    } else if (kind == 2) {
+        *(s16 *)(o + 4) |= 8;
+        *(u16 *)(o + 0xC) = 0xC223;
+        o[0x18] = 5;
+        o[0x19] = 0;
+    } else if (kind == 4) {
+        *(s16 *)(o + 4) |= 8;
+        *(u16 *)(o + 0xC) = 0xC223;
+        o[0x18] = 5;
+        o[0x19] = 1;
+    } else {
         return 1;
     }
+    return 0;
 }
 
 void fn_8007C51C(void) {
@@ -536,13 +529,10 @@ s32 *fn_8007C5D4(s32 arg0, u16 arg1) {
 }
 
 u8 *fn_8007C640(u8 *arg0, s16 arg1) {
-    u32 temp_r6;
-
     if (arg0 != NULL) {
-        temp_r6 = FIELD(arg0, s32 *, 0);
-        if ((s32) (temp_r6 - (u32) (arg0 + 8)) >= arg1) {
-            FIELD(arg0, s32 *, 0) = (s32) (temp_r6 - arg1);
-            FIELD(arg0, u16 *, 4) += arg1;
+        if (*(s32 *)arg0 - (s32)(arg0 + 8) >= arg1) {
+            *(s32 *)arg0 -= arg1;
+            *(u16 *)(arg0 + 4) += arg1;
             return arg0;
         }
     }

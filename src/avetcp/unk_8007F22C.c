@@ -302,7 +302,9 @@ block_83:
 }
 
 void fn_8007F944(u32 arg0) {
-
+    if (arg0 == 0) {
+        return;
+    }
 }
 
 /* VJ compression state (RFC 1144's struct slcompress). */
