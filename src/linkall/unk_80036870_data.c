@@ -16,13 +16,3 @@ u32 lbl_80170400[8] = {0x800004FF, 0x00FF0000, 0x0100FF01, 0x00010001, 0x0101FF0
 u32 lbl_804D6238[1] = {0xFFFFFFFF};
 u32 lbl_804D623C[1] = {0xFFFFFF00};
 
-/* An m2c leftover in src/avetcp/unk_8007F22C.c (a struct copy it couldn't
-   express) called as a function; defined here so the full-source build links.
-   TODO: replace that call with the real struct copy. */
-void M2C_STRUCT_COPY(int dst, int src, int size) {
-    u8* d = (u8*)dst;
-    u8* s = (u8*)src;
-    while (size-- > 0) {
-        *d++ = *s++;
-    }
-}

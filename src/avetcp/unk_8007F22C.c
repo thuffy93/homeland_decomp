@@ -2,6 +2,11 @@
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
 
+/* The saved TCP/IP headers (0x84 bytes), copied as one struct. */
+typedef struct VjSave {
+    u32 w[0x21];
+} VjSave;
+
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
@@ -46,11 +51,7 @@ u32 fn_8007FCEC(u8 *arg0, u8 *arg1);
 u16 **fn_8007FE90(u8 *arg0, s32 arg1, u8 *arg2);
 
 s32 fn_8007F22C(u8 *arg0, s8 ***arg1, s16 arg2) {
-    s32 sp84;
-    u8 sp68[0x1C];
-    u8 sp60[0x8];
-    u8 sp40[0x20];
-    u8 sp28[0x18];
+    u8 sp28[0x84]; /* the received headers (IP and TCP), one object: m2c had split it as sp28/sp40/sp60/sp68/sp84 */
     s16 temp_r22_2;
     s16 temp_r24_2;
     s16 var_r28;
@@ -93,15 +94,15 @@ s32 fn_8007F22C(u8 *arg0, s8 ***arg1, s16 arg2) {
         *arg1 = fn_8007975C(sp28, *arg1, 1);
         return 0x40;
     }
-    temp_r24_2 = temp_r24 + fn_8007FCEC((u8 *)((u8*)sp68), (u8 *)(arg1));
-    if (((*(u8 *)(sp68 + 0x19)) != 0) || ((*(u8 *)(sp68 + 0x1A)) != 0) || ((*(u8 *)(sp68 + 0x18)) != 0) || ((*(u8 *)(sp68 + 0x16)) == 0)) {
+    temp_r24_2 = temp_r24 + fn_8007FCEC((u8 *)((u8*)(sp28 + 0x40)), (u8 *)(arg1));
+    if (((*(u8 *)((sp28 + 0x40) + 0x19)) != 0) || ((*(u8 *)((sp28 + 0x40) + 0x1A)) != 0) || ((*(u8 *)((sp28 + 0x40) + 0x18)) != 0) || ((*(u8 *)((sp28 + 0x40) + 0x16)) == 0)) {
         FIELD(arg0, s32 *, 0x14) += 1;
-        *arg1 = (s8 **)fn_8007FE90((u8 *)((u8*)sp68), (s32)(*arg1), (u8 *)(0));
+        *arg1 = (s8 **)fn_8007FE90((u8 *)((u8*)(sp28 + 0x40)), (s32)(*arg1), (u8 *)(0));
         *arg1 = fn_8007975C(sp28, *arg1, 1);
         return 0x40;
     }
 loop_12:
-    if (((*(u32 *)sp28) != (u32) FIELD(var_r31, u32 *, 8)) || ((*(u32 *)(sp28 + 0x4)) != (u32) FIELD(var_r31, u32 *, 0xC)) || ((*(u16 *)sp68) != (u16) FIELD(var_r31, u16 *, 0x48)) || ((*(u16 *)(sp68 + 0x2)) != (u16) FIELD(var_r31, u16 *, 0x4A))) {
+    if (((*(u32 *)sp28) != (u32) FIELD(var_r31, u32 *, 8)) || ((*(u32 *)(sp28 + 0x4)) != (u32) FIELD(var_r31, u32 *, 0xC)) || ((*(u16 *)(sp28 + 0x40)) != (u16) FIELD(var_r31, u16 *, 0x48)) || ((*(u16 *)((sp28 + 0x40) + 0x2)) != (u16) FIELD(var_r31, u16 *, 0x4A))) {
         if (var_r31 != temp_r26) {
             var_r22 = (u8 *) (var_r31);
             var_r31 = FIELD(var_r31, u8 **, 4);
@@ -122,22 +123,22 @@ loop_12:
         }
     }
     temp_r26_2 = (u8 *) (var_r31 + 0x48);
-    if (((*(u8 *)(sp28 + 0x13)) == (u8) FIELD(var_r31, u8 *, 0x1B)) && ((*(u8 *)(sp28 + 0x17)) == (u8) FIELD(var_r31, u8 *, 0x1F)) && ((*(u16 *)(sp28 + 0x14)) == (u8) FIELD(var_r31, u8 *, 0x1C)) && ((*(u8 *)(sp28 + 0x11)) == (u8) FIELD(var_r31, u8 *, 0x19)) && ((*(u8 *)(sp28 + 0x15)) == (u8) FIELD(var_r31, u8 *, 0x1D)) && ((*(u8 *)(sp68 + 0x1B)) == (u8) FIELD(var_r31, u8 *, 0x63)) && (((*(u8 *)(sp28 + 0x17)) == 0) || (fn_80074920(sp40, var_r31 + 0x20) == 0)) && (((*(u8 *)(sp68 + 0x1B)) == 0) || (fn_80074920(&sp84, var_r31 + 0x64) == 0))) {
-        if ((*(u8 *)(sp68 + 0x15)) != 0) {
-            if (((*(u16 *)(sp68 + 0x10)) >= 0x100U) || ((*(u16 *)(sp68 + 0x10)) == 0)) {
+    if (((*(u8 *)(sp28 + 0x13)) == (u8) FIELD(var_r31, u8 *, 0x1B)) && ((*(u8 *)(sp28 + 0x17)) == (u8) FIELD(var_r31, u8 *, 0x1F)) && ((*(u16 *)(sp28 + 0x14)) == (u8) FIELD(var_r31, u8 *, 0x1C)) && ((*(u8 *)(sp28 + 0x11)) == (u8) FIELD(var_r31, u8 *, 0x19)) && ((*(u8 *)(sp28 + 0x15)) == (u8) FIELD(var_r31, u8 *, 0x1D)) && ((*(u8 *)((sp28 + 0x40) + 0x1B)) == (u8) FIELD(var_r31, u8 *, 0x63)) && (((*(u8 *)(sp28 + 0x17)) == 0) || (fn_80074920((sp28 + 0x18), var_r31 + 0x20) == 0)) && (((*(u8 *)((sp28 + 0x40) + 0x1B)) == 0) || (fn_80074920((sp28 + 0x5C), var_r31 + 0x64) == 0))) {
+        if ((*(u8 *)((sp28 + 0x40) + 0x15)) != 0) {
+            if (((*(u16 *)((sp28 + 0x40) + 0x10)) >= 0x100U) || ((*(u16 *)((sp28 + 0x40) + 0x10)) == 0)) {
                 FIELD(lbl_804A0E20, s8 *, 0x11B8) = 0;
                 var_r3 = fn_8007D5DC(var_r25 + 1);
             } else {
-                FIELD(lbl_804A0E20, s8 *, 0x11B8) = (s8) (*(u16 *)(sp68 + 0x10));
+                FIELD(lbl_804A0E20, s8 *, 0x11B8) = (s8) (*(u16 *)((sp28 + 0x40) + 0x10));
                 var_r3 = var_r25 + 1;
             }
             var_r25 = var_r3;
             var_r28 = 1;
             goto block_40;
         }
-        if ((*(u16 *)(sp68 + 0x10)) == (u16) FIELD(temp_r26_2, u16 *, 0x10)) {
+        if ((*(u16 *)((sp28 + 0x40) + 0x10)) == (u16) FIELD(temp_r26_2, u16 *, 0x10)) {
 block_40:
-            temp_r4 = (*(u16 *)(sp68 + 0xC)) - FIELD(temp_r26_2, u16 *, 0xC);
+            temp_r4 = (*(u16 *)((sp28 + 0x40) + 0xC)) - FIELD(temp_r26_2, u16 *, 0xC);
             if (temp_r4 != 0) {
                 if ((temp_r4 >= 0x100U) || (temp_r4 == 0)) {
                     *var_r25 = 0;
@@ -149,7 +150,7 @@ block_40:
                 var_r25 = var_r3_2;
                 var_r28 |= 2;
             }
-            temp_r22 = (*(u16 *)(sp68 + 0x8)) - FIELD(temp_r26_2, s32 *, 8);
+            temp_r22 = (*(u16 *)((sp28 + 0x40) + 0x8)) - FIELD(temp_r26_2, s32 *, 8);
             if (temp_r22 != 0) {
                 if (temp_r22 <= -1U) {
                     if ((temp_r22 >= 0x100U) || (temp_r22 == 0)) {
@@ -166,7 +167,7 @@ block_40:
                 goto block_83;
             }
 block_53:
-            temp_r26_3 = (*(u16 *)(sp68 + 0x4)) - FIELD(temp_r26_2, s32 *, 4);
+            temp_r26_3 = (*(u16 *)((sp28 + 0x40) + 0x4)) - FIELD(temp_r26_2, s32 *, 4);
             if (temp_r26_3 != 0) {
                 if (temp_r26_3 <= -1U) {
                     if ((temp_r26_3 >= 0x100U) || (temp_r26_3 == 0)) {
@@ -225,28 +226,10 @@ block_70:
                     var_r25 = var_r3_5;
                     var_r28 |= 0x20;
                 }
-                if ((*(u8 *)(sp68 + 0x17)) != 0) {
+                if ((*(u8 *)((sp28 + 0x40) + 0x17)) != 0) {
                     var_r28 |= 0x10;
                 }
-                temp_r5 = (u8 *) (var_r31 + 0x40);
-                FIELD(var_r31, u32 *, 8) = (*(u32 *)sp28);
-                FIELD(var_r31, u32 *, 0xC) = (*(u32 *)(sp28 + 0x4));
-                FIELD(var_r31, u16 *, 0x10) = (s32) (*(u16 *)(sp28 + 0x8));
-                FIELD(var_r31, s32 *, 0x14) = (s32) (*(u16 *)(sp28 + 0xC));
-                FIELD(var_r31, s32 *, 0x18) = (s32) (*(u16 *)(sp28 + 0x10));
-                FIELD(var_r31, u8 *, 0x1C) = (s32) (*(u16 *)(sp28 + 0x14));
-                FIELD(var_r31, s32 *, 0x20) = (*(s32 *)sp40);
-                FIELD(var_r31, s32 *, 0x24) = (*(s32 *)(sp40 + 0x4));
-                FIELD(var_r31, s32 *, 0x28) = (*(s32 *)(sp40 + 0x8));
-                FIELD(var_r31, s32 *, 0x2C) = (*(s32 *)(sp40 + 0xC));
-                FIELD(var_r31, s32 *, 0x30) = (*(s32 *)(sp40 + 0x10));
-                FIELD(var_r31, s32 *, 0x34) = (*(s32 *)(sp40 + 0x14));
-                FIELD(var_r31, s32 *, 0x38) = (*(s32 *)(sp40 + 0x18));
-                FIELD(var_r31, s32 *, 0x3C) = (*(s32 *)(sp40 + 0x1C));
-                FIELD(var_r31, s32 *, 0x40) = (*(s32 *)sp60);
-                FIELD(var_r31, s32 *, 0x44) = (*(s32 *)(sp60 + 0x4));
-                M2C_STRUCT_COPY((s32) temp_r5 + 8, (s32) sp60 + 8, 0x40);
-                FIELD((temp_r5 + 0x40), s32 *, 8) = (s32) FIELD((sp60 + 0x40), s32 *, 8);
+                *(VjSave *)(var_r31 + 8) = *(VjSave *)sp28; /* the saved headers, one struct copy */
                 temp_r22_2 = var_r25 - (lbl_804A0E20 + 0x11B8);
                 if ((arg2 == 0) || ((u8) FIELD(arg0, u8 *, 0xB) != (u8) FIELD(var_r31, u8 *, 0))) {
                     temp_r3_2 = fn_8007C640(*arg1, temp_r22_2 + 4);
@@ -263,7 +246,7 @@ block_70:
                     *temp_r3_5 = (s8) var_r28;
                     var_r3_6 = temp_r3_5 + 1;
                 }
-                fn_8007D5DC(var_r3_6, (*(u16 *)(sp68 + 0xE)));
+                fn_8007D5DC(var_r3_6, (*(u16 *)((sp28 + 0x40) + 0xE)));
                 fn_80074960(var_r3_6, lbl_804A0E20 + 0x11B8, temp_r22_2);
                 FIELD(arg0, s32 *, 0x1C) += 1;
                 return 0x80;
@@ -273,29 +256,11 @@ block_70:
         }
     } else {
 block_83:
-        temp_r6 = (u8 *) (var_r31 + 0x40);
         (*(u8 *)(sp28 + 0x16)) = FIELD(var_r31, u8 *, 0);
-        FIELD(var_r31, u32 *, 8) = (*(u32 *)sp28);
-        FIELD(var_r31, u32 *, 0xC) = (*(u32 *)(sp28 + 0x4));
-        FIELD(var_r31, u16 *, 0x10) = (s32) (*(u16 *)(sp28 + 0x8));
-        FIELD(var_r31, s32 *, 0x14) = (s32) (*(u16 *)(sp28 + 0xC));
-        FIELD(var_r31, s32 *, 0x18) = (s32) (*(u16 *)(sp28 + 0x10));
-        FIELD(var_r31, u8 *, 0x1C) = (s32) (*(u16 *)(sp28 + 0x14));
-        FIELD(var_r31, s32 *, 0x20) = (*(s32 *)sp40);
-        FIELD(var_r31, s32 *, 0x24) = (*(s32 *)(sp40 + 0x4));
-        FIELD(var_r31, s32 *, 0x28) = (*(s32 *)(sp40 + 0x8));
-        FIELD(var_r31, s32 *, 0x2C) = (*(s32 *)(sp40 + 0xC));
-        FIELD(var_r31, s32 *, 0x30) = (*(s32 *)(sp40 + 0x10));
-        FIELD(var_r31, s32 *, 0x34) = (*(s32 *)(sp40 + 0x14));
-        FIELD(var_r31, s32 *, 0x38) = (*(s32 *)(sp40 + 0x18));
-        FIELD(var_r31, s32 *, 0x3C) = (*(s32 *)(sp40 + 0x1C));
-        FIELD(var_r31, s32 *, 0x40) = (*(s32 *)sp60);
-        FIELD(var_r31, s32 *, 0x44) = (*(s32 *)(sp60 + 0x4));
-        M2C_STRUCT_COPY((s32) temp_r6 + 8, (s32) sp60 + 8, 0x40);
-        FIELD((temp_r6 + 0x40), s32 *, 8) = (s32) FIELD((sp60 + 0x40), s32 *, 8);
+        *(VjSave *)(var_r31 + 8) = *(VjSave *)sp28; /* the saved headers, one struct copy */
         FIELD(arg0, u8 *, 0xB) = (u8) FIELD(var_r31, u8 *, 0);
         FIELD(arg0, s32 *, 0x18) += 1;
-        *arg1 = (s8 **)fn_8007FE90((u8 *)((u8*)sp68), (s32)(*arg1), (u8 *)(0));
+        *arg1 = (s8 **)fn_8007FE90((u8 *)((u8*)(sp28 + 0x40)), (s32)(*arg1), (u8 *)(0));
         *arg1 = fn_8007975C(sp28, *arg1, 1);
         return 0x70;
     }
