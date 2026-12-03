@@ -60,6 +60,10 @@ extern int gTechniqueInfo;
 #define SBD_B048 gTechniqueInfo
 int GetField__6CameraFv(int);
 #define SBC_B1AC GetField__6CameraFv
+void fn_4_9E7C(int, f32*, u16, f32);
+#define SBC_B1C8 fn_4_9E7C
+void fn_4_9EE8(int, u16);
+#define SBC_B234 fn_4_9EE8
 int fn_4_A18C(int);
 #define SBC_B5C4 fn_4_A18C
 #ifdef SBD_DECLARE
@@ -1230,42 +1234,42 @@ void* Zone132960__Fiiif(int, int, f32, int);
 #define SBC_132960 Zone132960__Fiiif
 void* Zone132A18__Fiifff(int, int, f32, f32, f32);
 #define SBC_132A18 Zone132A18__Fiifff
-void* fn_4_C6F10(int, f32, int);
-#define SBC_132AF8 fn_4_C6F10
-void* fn_4_C6F8C(int, f32, f32, f32);
-#define SBC_132B74 fn_4_C6F8C
+void* Zone132AF8__FiUsf(int, f32, int);
+#define SBC_132AF8 Zone132AF8__FiUsf
+void* Zone132B74__Fifff(int, f32, f32, f32);
+#define SBC_132B74 Zone132B74__Fifff
 void* Zone132CB4__Fif(f32, int);
 #define SBC_132CB4 Zone132CB4__Fif
 void* Zone132CF8__Ffff(f32, f32, f32);
 #define SBC_132CF8 Zone132CF8__Ffff
-void* fn_4_C715C(int);
-#define SBC_132D44 fn_4_C715C
+void* Zone132D44__Fi(int);
+#define SBC_132D44 Zone132D44__Fi
 void* Zone132DB4__Fv(void);
 #define SBC_132DB4 Zone132DB4__Fv
 void* Zone132E00__Fiiiiiif(int, int, f32, int, int, int, int);
 #define SBC_132E00 Zone132E00__Fiiiiiif
-void* fn_4_C72E4(int, int, f32, f32, f32);
-#define SBC_132ECC fn_4_C72E4
+void* Zone132ECC__Fiifff(int, int, f32, f32, f32);
+#define SBC_132ECC Zone132ECC__Fiifff
 void Zone132FD4__Fi(void*);
 #define SBC_132FD4 Zone132FD4__Fi
-int fn_4_C72EC(f32, f32);
-#define SBC_13302C fn_4_C72EC
-void fn_4_C73C8(void*);
-#define SBC_133108 fn_4_C73C8
+int Zone13302C__Fff(f32, f32);
+#define SBC_13302C Zone13302C__Fff
+void Zone133108__FP11ScriptValue(void*);
+#define SBC_133108 Zone133108__FP11ScriptValue
 const char* Zone133230__Fv(void);
 #define SBC_133230 Zone133230__Fv
-int fn_4_C7518(void);
-#define SBC_133258 fn_4_C7518
+int Zone133258__Fv(void);
+#define SBC_133258 Zone133258__Fv
 int Zone133310__Fv(void);
 #define SBC_133310 Zone133310__Fv
-void fn_4_C75F8(void*);
-#define SBC_133338 fn_4_C75F8
-void fn_4_C76F8(void*);
-#define SBC_133438 fn_4_C76F8
-void fn_4_C77EC(void);
-#define SBC_13352C fn_4_C77EC
-void fn_4_C7878(void);
-#define SBC_1335B8 fn_4_C7878
+void Zone133338__FP11ScriptValue(void*);
+#define SBC_133338 Zone133338__FP11ScriptValue
+void Zone133438__FP11ScriptValue(void*);
+#define SBC_133438 Zone133438__FP11ScriptValue
+void Zone13352C__Fv(void);
+#define SBC_13352C Zone13352C__Fv
+void Zone1335B8__Fv(void);
+#define SBC_1335B8 Zone1335B8__Fv
 int Zone13363C__Fv(void);
 #define SBC_13363C Zone13363C__Fv
 void Zone133660__Fi(int);
@@ -1278,8 +1282,8 @@ void Zone133728__Fi(int);
 #define SBC_133728 Zone133728__Fi
 void Zone13375C__Fii(int, int);
 #define SBC_13375C Zone13375C__Fii
-void fn_4_C7A60(int, int, int, int, int);
-#define SBC_1337A0 fn_4_C7A60
+void Zone1337A0__Fiiiii(int, int, int, int, int);
+#define SBC_1337A0 Zone1337A0__Fiiiii
 void Zone13384C__Fif(int, f32);
 #define SBC_13384C Zone13384C__Fif
 int Zone133890__Fv(void);
@@ -1290,18 +1294,18 @@ void Zone1338C8__Fi(int);
 #define SBC_1338C8 Zone1338C8__Fi
 void Zone133904__Fi(int);
 #define SBC_133904 Zone133904__Fi
-void fn_4_C7C1C(void);
-#define SBC_13395C fn_4_C7C1C
-int fn_4_C7CA8(f32, f32);
-#define SBC_1339E8 fn_4_C7CA8
-f32 fn_4_C7D34(f32, f32);
-#define SBC_133A74 fn_4_C7D34
-f32 fn_4_C7DA4(int);
-#define SBC_133AE4 fn_4_C7DA4
-void fn_4_C7E4C(int, f32, f32);
-#define SBC_133B8C fn_4_C7E4C
-void fn_4_C7F6C(int);
-#define SBC_133C8C fn_4_C7F6C
+void Zone13395C__Fv(void);
+#define SBC_13395C Zone13395C__Fv
+int Zone1339E8__Fff(f32, f32);
+#define SBC_1339E8 Zone1339E8__Fff
+f32 Zone133A74__Fff(f32, f32);
+#define SBC_133A74 Zone133A74__Fff
+f32 Zone133AE4__FUs(int);
+#define SBC_133AE4 Zone133AE4__FUs
+void Zone133B8C__FUsff(int, f32, f32);
+#define SBC_133B8C Zone133B8C__FUsff
+void Zone133C8C__FUs(int);
+#define SBC_133C8C Zone133C8C__FUs
 void Zone133D00__Fiii(int, int, int);
 #define SBC_133D00 Zone133D00__Fiii
 void Zone133D54__Fv(void);
@@ -1316,14 +1320,14 @@ void Zone133E74__Fii(int, int);
 #define SBC_133E74 Zone133E74__Fii
 int Zone133EB8__Fv(void);
 #define SBC_133EB8 Zone133EB8__Fv
-int fn_4_C81C8(int);
-#define SBC_133EE0 fn_4_C81C8
-f32 fn_4_C821C(int);
-#define SBC_133F34 fn_4_C821C
+int Zone133EE0__FUs(int);
+#define SBC_133EE0 Zone133EE0__FUs
+f32 Zone133F34__FUl(int);
+#define SBC_133F34 Zone133F34__FUl
 void Zone133FC4__Fi(int);
 #define SBC_133FC4 Zone133FC4__Fi
-void fn_4_C82D0(void*, int);
-#define SBC_133FE8 fn_4_C82D0
+void Zone133FE8__FP12ScriptObjecti(void*, int);
+#define SBC_133FE8 Zone133FE8__FP12ScriptObjecti
 void Zone1340A8__Fv(void);
 #define SBC_1340A8 Zone1340A8__Fv
 void Zone1340DC__Fv(void);
@@ -1374,8 +1378,8 @@ void Zone13465C__Ff(f32);
 #define SBC_13465C Zone13465C__Ff
 void Zone1346D0__Ff(f32);
 #define SBC_1346D0 Zone1346D0__Ff
-void fn_4_C8A74(f32, int, int, int, int, int);
-#define SBC_134744 fn_4_C8A74
+void Zone134744__FUcUcUcUcUcf(f32, int, int, int, int, int);
+#define SBC_134744 Zone134744__FUcUcUcUcUcf
 void Zone1347E4__Fiiiff(f32, int, f32, int, int);
 #define SBC_1347E4 Zone1347E4__Fiiiff
 void Zone1348E0__Fiiiff(f32, int, f32, int, int);
@@ -1412,8 +1416,8 @@ void Zone1350D8__Fii(int, int);
 #define SBC_1350D8 Zone1350D8__Fii
 void Zone135150__Fi(int);
 #define SBC_135150 Zone135150__Fi
-void fn_4_C969C(const char*);
-#define SBC_1351A8 fn_4_C969C
+void Zone1351A8__FPCc(const char*);
+#define SBC_1351A8 Zone1351A8__FPCc
 void Zone135228__Fv(void);
 #define SBC_135228 Zone135228__Fv
 void Zone13525C__Fv(void);
@@ -1424,32 +1428,32 @@ void Zone1352D0__Fi(int);
 #define SBC_1352D0 Zone1352D0__Fi
 void Zone135320__Fv(void);
 #define SBC_135320 Zone135320__Fv
-void fn_4_C985C(void);
-#define SBC_135368 fn_4_C985C
-void fn_4_C98D8(void*);
-#define SBC_1353E4 fn_4_C98D8
+void Zone135368__Fv(void);
+#define SBC_135368 Zone135368__Fv
+void Zone1353E4__FPv(void*);
+#define SBC_1353E4 Zone1353E4__FPv
 void Zone1354AC__Fiiii(int, int, int, int);
 #define SBC_1354AC Zone1354AC__Fiiii
 void Zone135504__Fiiiii(int, int, int, int, int);
 #define SBC_135504 Zone135504__Fiiiii
-void fn_4_C9A30(void*, int, int, int, int);
-#define SBC_13553C fn_4_C9A30
-void fn_4_C9B78(void*, int, int, int, int, const char*);
-#define SBC_135684 fn_4_C9B78
-void fn_4_C9CC4(void*, int, int, int, int);
-#define SBC_1357D0 fn_4_C9CC4
+void Zone13553C__FPviUsii(void*, int, int, int, int);
+#define SBC_13553C Zone13553C__FPviUsii
+void Zone135684__FPviUsiii(void*, int, int, int, int, const char*);
+#define SBC_135684 Zone135684__FPviUsiii
+void Zone1357D0__FP11ScriptValueiUsii(void*, int, int, int, int);
+#define SBC_1357D0 Zone1357D0__FP11ScriptValueiUsii
 void Zone1359B0__Fii(int, int);
 #define SBC_1359B0 Zone1359B0__Fii
 void Zone1359E0__Fi(int);
 #define SBC_1359E0 Zone1359E0__Fi
-void fn_4_C9F00(f32, f32, f32, f32, f32, f32, f32);
-#define SBC_135A0C fn_4_C9F00
-void fn_4_C9F74(f32, f32, f32, int, int);
-#define SBC_135A80 fn_4_C9F74
-void fn_4_C9FE4(f32, f32, f32, int, int);
-#define SBC_135AF0 fn_4_C9FE4
-void fn_4_CA054(int, f32, int, int);
-#define SBC_135B60 fn_4_CA054
+void Zone135A0C__Ffffffff(f32, f32, f32, f32, f32, f32, f32);
+#define SBC_135A0C Zone135A0C__Ffffffff
+void Zone135A80__FUlUlfff(f32, f32, f32, int, int);
+#define SBC_135A80 Zone135A80__FUlUlfff
+void Zone135AF0__FUlUlfff(f32, f32, f32, int, int);
+#define SBC_135AF0 Zone135AF0__FUlUlfff
+void Zone135B60__FUsUlUlf(int, f32, int, int);
+#define SBC_135B60 Zone135B60__FUsUlUlf
 void Zone135C18__Fiii(void*, int, int);
 #define SBC_135C18 Zone135C18__Fiii
 void Zone135C80__Fii(int, int);
@@ -1464,16 +1468,16 @@ void Zone135DCC__Fii(int, int);
 #define SBC_135DCC Zone135DCC__Fii
 void Zone135E10__Fiif(f32, int, int);
 #define SBC_135E10 Zone135E10__Fiif
-void fn_4_CA358(int, int);
-#define SBC_135E64 fn_4_CA358
+void Zone135E64__FUlUl(int, int);
+#define SBC_135E64 Zone135E64__FUlUl
 void Zone135EB4__Ff(f32);
 #define SBC_135EB4 Zone135EB4__Ff
-void fn_4_CA3DC(f32, f32, f32, f32, f32, f32, int, int);
-#define SBC_135EE8 fn_4_CA3DC
+void Zone135EE8__FUlUlffffff(f32, f32, f32, f32, f32, f32, int, int);
+#define SBC_135EE8 Zone135EE8__FUlUlffffff
 void Zone135F70__Fii(int, int);
 #define SBC_135F70 Zone135F70__Fii
-void fn_4_CA4A8(void*);
-#define SBC_135FB4 fn_4_CA4A8
+void Zone135FB4__FPCc(void*);
+#define SBC_135FB4 Zone135FB4__FPCc
 void Zone13601C__Ff(f32);
 #define SBC_13601C Zone13601C__Ff
 void Zone136050__Fv(void);
@@ -1488,18 +1492,18 @@ void Zone136120__Fi(int);
 #define SBC_136120 Zone136120__Fi
 void Zone13615C__Fi(int);
 #define SBC_13615C Zone13615C__Fi
-void fn_4_CA68C(int, int, int, int, int, int, int);
-#define SBC_136198 fn_4_CA68C
-void fn_4_CA714(int, int, int, int, int, int, int);
-#define SBC_136220 fn_4_CA714
+void Zone136198__FUcUcUcUcUcUci(int, int, int, int, int, int, int);
+#define SBC_136198 Zone136198__FUcUcUcUcUcUci
+void Zone136220__FUcUcUcUcUcUci(int, int, int, int, int, int, int);
+#define SBC_136220 Zone136220__FUcUcUcUcUcUci
 void Zone1362A8__Fi(int);
 #define SBC_1362A8 Zone1362A8__Fi
 void Zone1362DC__Fi(int);
 #define SBC_1362DC Zone1362DC__Fi
 void Zone136310__FiiUlUciffffi(int, int, int, int, f32, f32, f32, f32, int);
 #define SBC_136310 Zone136310__FiiUlUciffffi
-void fn_4_CA9B4(int, int, int, int, int, f32, f32, int);
-#define SBC_136454 fn_4_CA9B4
+void Zone136454__FisUlUcUsScff(int, int, int, int, int, f32, f32, int);
+#define SBC_136454 Zone136454__FisUlUcUsScff
 void Zone136584__FiiUlUci(int, int, int, int);
 #define SBC_136584 Zone136584__FiiUlUci
 void Zone136640__FiUl(int, int);
@@ -3219,6 +3223,10 @@ extern int gTechniqueInfo;
 #define SBD_B048 gTechniqueInfo
 int GetField__6CameraFv(int);
 #define SBC_B1AC GetField__6CameraFv
+void fn_2_B1C8(int, f32*, u16, f32);
+#define SBC_B1C8 fn_2_B1C8
+void fn_2_B234(int, u16);
+#define SBC_B234 fn_2_B234
 int fn_2_B5C4(int);
 #define SBC_B5C4 fn_2_B5C4
 #ifdef SBD_DECLARE
@@ -4389,42 +4397,42 @@ void* Zone132960__Fiiif(int, int, f32, int);
 #define SBC_132960 Zone132960__Fiiif
 void* Zone132A18__Fiifff(int, int, f32, f32, f32);
 #define SBC_132A18 Zone132A18__Fiifff
-void* fn_2_132AF8(int, f32, int);
-#define SBC_132AF8 fn_2_132AF8
-void* fn_2_132B74(int, f32, f32, f32);
-#define SBC_132B74 fn_2_132B74
+void* Zone132AF8__FiUsf(int, f32, int);
+#define SBC_132AF8 Zone132AF8__FiUsf
+void* Zone132B74__Fifff(int, f32, f32, f32);
+#define SBC_132B74 Zone132B74__Fifff
 void* Zone132CB4__Fif(f32, int);
 #define SBC_132CB4 Zone132CB4__Fif
 void* Zone132CF8__Ffff(f32, f32, f32);
 #define SBC_132CF8 Zone132CF8__Ffff
-void* fn_2_132D44(int);
-#define SBC_132D44 fn_2_132D44
+void* Zone132D44__Fi(int);
+#define SBC_132D44 Zone132D44__Fi
 void* Zone132DB4__Fv(void);
 #define SBC_132DB4 Zone132DB4__Fv
 void* Zone132E00__Fiiiiiif(int, int, f32, int, int, int, int);
 #define SBC_132E00 Zone132E00__Fiiiiiif
-void* fn_2_132ECC(int, int, f32, f32, f32);
-#define SBC_132ECC fn_2_132ECC
+void* Zone132ECC__Fiifff(int, int, f32, f32, f32);
+#define SBC_132ECC Zone132ECC__Fiifff
 void Zone132FD4__Fi(void*);
 #define SBC_132FD4 Zone132FD4__Fi
-int fn_2_13302C(f32, f32);
-#define SBC_13302C fn_2_13302C
-void fn_2_133108(void*);
-#define SBC_133108 fn_2_133108
+int Zone13302C__Fff(f32, f32);
+#define SBC_13302C Zone13302C__Fff
+void Zone133108__FP11ScriptValue(void*);
+#define SBC_133108 Zone133108__FP11ScriptValue
 const char* Zone133230__Fv(void);
 #define SBC_133230 Zone133230__Fv
-int fn_2_133258(void);
-#define SBC_133258 fn_2_133258
+int Zone133258__Fv(void);
+#define SBC_133258 Zone133258__Fv
 int Zone133310__Fv(void);
 #define SBC_133310 Zone133310__Fv
-void fn_2_133338(void*);
-#define SBC_133338 fn_2_133338
-void fn_2_133438(void*);
-#define SBC_133438 fn_2_133438
-void fn_2_13352C(void);
-#define SBC_13352C fn_2_13352C
-void fn_2_1335B8(void);
-#define SBC_1335B8 fn_2_1335B8
+void Zone133338__FP11ScriptValue(void*);
+#define SBC_133338 Zone133338__FP11ScriptValue
+void Zone133438__FP11ScriptValue(void*);
+#define SBC_133438 Zone133438__FP11ScriptValue
+void Zone13352C__Fv(void);
+#define SBC_13352C Zone13352C__Fv
+void Zone1335B8__Fv(void);
+#define SBC_1335B8 Zone1335B8__Fv
 int Zone13363C__Fv(void);
 #define SBC_13363C Zone13363C__Fv
 void Zone133660__Fi(int);
@@ -4437,8 +4445,8 @@ void Zone133728__Fi(int);
 #define SBC_133728 Zone133728__Fi
 void Zone13375C__Fii(int, int);
 #define SBC_13375C Zone13375C__Fii
-void fn_2_1337A0(int, int, int, int, int);
-#define SBC_1337A0 fn_2_1337A0
+void Zone1337A0__Fiiiii(int, int, int, int, int);
+#define SBC_1337A0 Zone1337A0__Fiiiii
 void Zone13384C__Fif(int, f32);
 #define SBC_13384C Zone13384C__Fif
 int Zone133890__Fv(void);
@@ -4449,18 +4457,18 @@ void Zone1338C8__Fi(int);
 #define SBC_1338C8 Zone1338C8__Fi
 void Zone133904__Fi(int);
 #define SBC_133904 Zone133904__Fi
-void fn_2_13395C(void);
-#define SBC_13395C fn_2_13395C
-int fn_2_1339E8(f32, f32);
-#define SBC_1339E8 fn_2_1339E8
-f32 fn_2_133A74(f32, f32);
-#define SBC_133A74 fn_2_133A74
-f32 fn_2_133AE4(int);
-#define SBC_133AE4 fn_2_133AE4
-void fn_2_133B8C(int, f32, f32);
-#define SBC_133B8C fn_2_133B8C
-void fn_2_133C8C(int);
-#define SBC_133C8C fn_2_133C8C
+void Zone13395C__Fv(void);
+#define SBC_13395C Zone13395C__Fv
+int Zone1339E8__Fff(f32, f32);
+#define SBC_1339E8 Zone1339E8__Fff
+f32 Zone133A74__Fff(f32, f32);
+#define SBC_133A74 Zone133A74__Fff
+f32 Zone133AE4__FUs(int);
+#define SBC_133AE4 Zone133AE4__FUs
+void Zone133B8C__FUsff(int, f32, f32);
+#define SBC_133B8C Zone133B8C__FUsff
+void Zone133C8C__FUs(int);
+#define SBC_133C8C Zone133C8C__FUs
 void Zone133D00__Fiii(int, int, int);
 #define SBC_133D00 Zone133D00__Fiii
 void Zone133D54__Fv(void);
@@ -4475,14 +4483,14 @@ void Zone133E74__Fii(int, int);
 #define SBC_133E74 Zone133E74__Fii
 int Zone133EB8__Fv(void);
 #define SBC_133EB8 Zone133EB8__Fv
-int fn_2_133EE0(int);
-#define SBC_133EE0 fn_2_133EE0
-f32 fn_2_133F34(int);
-#define SBC_133F34 fn_2_133F34
+int Zone133EE0__FUs(int);
+#define SBC_133EE0 Zone133EE0__FUs
+f32 Zone133F34__FUl(int);
+#define SBC_133F34 Zone133F34__FUl
 void Zone133FC4__Fi(int);
 #define SBC_133FC4 Zone133FC4__Fi
-void fn_2_133FE8(void*, int);
-#define SBC_133FE8 fn_2_133FE8
+void Zone133FE8__FP12ScriptObjecti(void*, int);
+#define SBC_133FE8 Zone133FE8__FP12ScriptObjecti
 void Zone1340A8__Fv(void);
 #define SBC_1340A8 Zone1340A8__Fv
 void Zone1340DC__Fv(void);
@@ -4533,8 +4541,8 @@ void Zone13465C__Ff(f32);
 #define SBC_13465C Zone13465C__Ff
 void Zone1346D0__Ff(f32);
 #define SBC_1346D0 Zone1346D0__Ff
-void fn_2_134744(f32, int, int, int, int, int);
-#define SBC_134744 fn_2_134744
+void Zone134744__FUcUcUcUcUcf(f32, int, int, int, int, int);
+#define SBC_134744 Zone134744__FUcUcUcUcUcf
 void Zone1347E4__Fiiiff(f32, int, f32, int, int);
 #define SBC_1347E4 Zone1347E4__Fiiiff
 void Zone1348E0__Fiiiff(f32, int, f32, int, int);
@@ -4571,8 +4579,8 @@ void Zone1350D8__Fii(int, int);
 #define SBC_1350D8 Zone1350D8__Fii
 void Zone135150__Fi(int);
 #define SBC_135150 Zone135150__Fi
-void fn_2_1351A8(const char*);
-#define SBC_1351A8 fn_2_1351A8
+void Zone1351A8__FPCc(const char*);
+#define SBC_1351A8 Zone1351A8__FPCc
 void Zone135228__Fv(void);
 #define SBC_135228 Zone135228__Fv
 void Zone13525C__Fv(void);
@@ -4583,32 +4591,32 @@ void Zone1352D0__Fi(int);
 #define SBC_1352D0 Zone1352D0__Fi
 void Zone135320__Fv(void);
 #define SBC_135320 Zone135320__Fv
-void fn_2_135368(void);
-#define SBC_135368 fn_2_135368
-void fn_2_1353E4(void*);
-#define SBC_1353E4 fn_2_1353E4
+void Zone135368__Fv(void);
+#define SBC_135368 Zone135368__Fv
+void Zone1353E4__FPv(void*);
+#define SBC_1353E4 Zone1353E4__FPv
 void Zone1354AC__Fiiii(int, int, int, int);
 #define SBC_1354AC Zone1354AC__Fiiii
 void Zone135504__Fiiiii(int, int, int, int, int);
 #define SBC_135504 Zone135504__Fiiiii
-void fn_2_13553C(void*, int, int, int, int);
-#define SBC_13553C fn_2_13553C
-void fn_2_135684(void*, int, int, int, int, const char*);
-#define SBC_135684 fn_2_135684
-void fn_2_1357D0(void*, int, int, int, int);
-#define SBC_1357D0 fn_2_1357D0
+void Zone13553C__FPviUsii(void*, int, int, int, int);
+#define SBC_13553C Zone13553C__FPviUsii
+void Zone135684__FPviUsiii(void*, int, int, int, int, const char*);
+#define SBC_135684 Zone135684__FPviUsiii
+void Zone1357D0__FP11ScriptValueiUsii(void*, int, int, int, int);
+#define SBC_1357D0 Zone1357D0__FP11ScriptValueiUsii
 void Zone1359B0__Fii(int, int);
 #define SBC_1359B0 Zone1359B0__Fii
 void Zone1359E0__Fi(int);
 #define SBC_1359E0 Zone1359E0__Fi
-void fn_2_135A0C(f32, f32, f32, f32, f32, f32, f32);
-#define SBC_135A0C fn_2_135A0C
-void fn_2_135A80(f32, f32, f32, int, int);
-#define SBC_135A80 fn_2_135A80
-void fn_2_135AF0(f32, f32, f32, int, int);
-#define SBC_135AF0 fn_2_135AF0
-void fn_2_135B60(int, f32, int, int);
-#define SBC_135B60 fn_2_135B60
+void Zone135A0C__Ffffffff(f32, f32, f32, f32, f32, f32, f32);
+#define SBC_135A0C Zone135A0C__Ffffffff
+void Zone135A80__FUlUlfff(f32, f32, f32, int, int);
+#define SBC_135A80 Zone135A80__FUlUlfff
+void Zone135AF0__FUlUlfff(f32, f32, f32, int, int);
+#define SBC_135AF0 Zone135AF0__FUlUlfff
+void Zone135B60__FUsUlUlf(int, f32, int, int);
+#define SBC_135B60 Zone135B60__FUsUlUlf
 void Zone135C18__Fiii(void*, int, int);
 #define SBC_135C18 Zone135C18__Fiii
 void Zone135C80__Fii(int, int);
@@ -4623,16 +4631,16 @@ void Zone135DCC__Fii(int, int);
 #define SBC_135DCC Zone135DCC__Fii
 void Zone135E10__Fiif(f32, int, int);
 #define SBC_135E10 Zone135E10__Fiif
-void fn_2_135E64(int, int);
-#define SBC_135E64 fn_2_135E64
+void Zone135E64__FUlUl(int, int);
+#define SBC_135E64 Zone135E64__FUlUl
 void Zone135EB4__Ff(f32);
 #define SBC_135EB4 Zone135EB4__Ff
-void fn_2_135EE8(f32, f32, f32, f32, f32, f32, int, int);
-#define SBC_135EE8 fn_2_135EE8
+void Zone135EE8__FUlUlffffff(f32, f32, f32, f32, f32, f32, int, int);
+#define SBC_135EE8 Zone135EE8__FUlUlffffff
 void Zone135F70__Fii(int, int);
 #define SBC_135F70 Zone135F70__Fii
-void fn_2_135FB4(void*);
-#define SBC_135FB4 fn_2_135FB4
+void Zone135FB4__FPCc(void*);
+#define SBC_135FB4 Zone135FB4__FPCc
 void Zone13601C__Ff(f32);
 #define SBC_13601C Zone13601C__Ff
 void Zone136050__Fv(void);
@@ -4647,18 +4655,18 @@ void Zone136120__Fi(int);
 #define SBC_136120 Zone136120__Fi
 void Zone13615C__Fi(int);
 #define SBC_13615C Zone13615C__Fi
-void fn_2_136198(int, int, int, int, int, int, int);
-#define SBC_136198 fn_2_136198
-void fn_2_136220(int, int, int, int, int, int, int);
-#define SBC_136220 fn_2_136220
+void Zone136198__FUcUcUcUcUcUci(int, int, int, int, int, int, int);
+#define SBC_136198 Zone136198__FUcUcUcUcUcUci
+void Zone136220__FUcUcUcUcUcUci(int, int, int, int, int, int, int);
+#define SBC_136220 Zone136220__FUcUcUcUcUcUci
 void Zone1362A8__Fi(int);
 #define SBC_1362A8 Zone1362A8__Fi
 void Zone1362DC__Fi(int);
 #define SBC_1362DC Zone1362DC__Fi
 void Zone136310__FiiUlUciffffi(int, int, int, int, f32, f32, f32, f32, int);
 #define SBC_136310 Zone136310__FiiUlUciffffi
-void fn_2_136454(int, int, int, int, int, f32, f32, int);
-#define SBC_136454 fn_2_136454
+void Zone136454__FisUlUcUsScff(int, int, int, int, int, f32, f32, int);
+#define SBC_136454 Zone136454__FisUlUcUsScff
 void Zone136584__FiiUlUci(int, int, int, int);
 #define SBC_136584 Zone136584__FiiUlUci
 void Zone136640__FiUl(int, int);

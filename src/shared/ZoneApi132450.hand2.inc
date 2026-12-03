@@ -15,6 +15,18 @@ class SAccountPlayer;
 class SZone {
 public:
     void DropPlayer(SAccountPlayer* player);
+    // (part 3)
+    void* SpawnObject(void* cls, int a, int dir, f32 x, f32 y);
+    void Send288(struct Vec3* from, struct Vec3* to, f32 f);
+    void Send289(struct Vec3* at, u32 a, u32 b);
+    void Send28A(struct Vec3* at, u32 a, u32 b);
+    void Send291(f32 f, u32 a, u32 b);
+    void Send293(struct Vec3* at, f32 a, f32 b, f32 c, u32 d, u32 e);
+    void Send295(struct Vec3* at);
+    void SetColors01(const struct ZoneColor* a, const struct ZoneColor* b, int frames);
+    void SetColors23(const struct ZoneColor* a, const struct ZoneColor* b, int frames);
+    void SetFog(s16 frames, const struct ZoneColor* color, u8 on);
+    void SlotsOn(u16 a, u16 b, u16 c, u16 d, u16 e);
 };
 extern "C" int lbl_804D6DA4;
 
