@@ -1070,8 +1070,6 @@ SMonster* CreatureCallC7BAC(CCreature* c) {
     return (SMonster*)c;
 }
 
-void SMonster::NopC7BBC() {
-}
 
 void SMonster::VF8() {
     TickGround();

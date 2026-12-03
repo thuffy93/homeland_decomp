@@ -1452,7 +1452,6 @@ public:
     void MissSwing(SCreature* target);
     void NopC7B58();
     void NopC7B5C();
-    void NopC7BBC();
     u8 Fights(SCreature* player); // the player fights it
 
     /* 0x47C */ u8 unk47C[4];

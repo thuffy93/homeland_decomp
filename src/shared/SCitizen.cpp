@@ -14,7 +14,6 @@
 #define fn_4_E486C fn_2_1E508
 #define fn_4_374D0 fn_2_C83EC
 #define fn_4_3750C fn_2_C8428
-#define fn_4_379C8 fn_2_C881C
 #endif
 
 extern "C" {
@@ -320,7 +319,6 @@ WorldNames13F* WorldKeyA(void* creature) {
     return (WorldNames13F*)creature;
 }
 
-extern "C" void fn_4_379C8() {}
 
 void CitizenReset(void* citizen) {
     SCitizen* c = (SCitizen*)citizen;

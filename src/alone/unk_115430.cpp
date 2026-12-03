@@ -100,7 +100,6 @@ struct MapTextIter {
     int mIndex;
 };
 
-void MapTextsNone() {}
 
 MapTextIter* BeginMapTexts(MapTextIter* it) {
     return it->Init();

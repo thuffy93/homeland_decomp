@@ -841,8 +841,6 @@ added:
     }
 }
 
-extern "C" void fn_3_575A0() {
-}
 
 extern "C" void fn_3_575A4(TechniqueTargeting* t) {
     int i = 2;

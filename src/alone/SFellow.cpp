@@ -195,7 +195,6 @@ SCreature* WorldAccountPlayer(void* c) {
     return (SCreature*)c;
 }
 
-extern "C" void fn_2_C4B84() {}
 
 SFellow* FellowOf(SCreature* c) {
     if (c->mType == 0x8014) {

@@ -200,7 +200,6 @@ public:
     int Read32();
     int ReadArg(char type);
     void AddWait(void* a, void* b);
-    void WaitNop();
     void RemoveWait(void* a, void* b);
     void Run();
     void Suspend();
@@ -429,7 +428,6 @@ void ScriptObj::AddWait(void* a, void* b) {
     }
 }
 
-void ScriptObj::WaitNop() {}
 
 void ScriptObj::RemoveWait(void* a, void* b) {
     if (a == 0) {

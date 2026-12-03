@@ -88,7 +88,6 @@
 #define fn_2_BD76C fn_4_2F108
 #define fn_2_BD80C fn_4_2F1A8
 #define fn_2_BD810 fn_4_2F1AC
-#define fn_2_BD93C fn_4_2F2D8
 #define fn_2_BDB0 fn_4_A970
 #define fn_2_C9CD0 fn_4_14C78
 #define fn_2_CA5B4 fn_4_3B85C
@@ -4328,8 +4327,6 @@ SPlayer* WorldKeyB(void* creature) {
     return (SPlayer*)creature;
 }
 
-extern "C" void fn_2_BD93C() {
-}
 
 int NearerSortObj::Compare(SCreature* a, SCreature* b) const {
     f32 da = CreatureDistance(mOwner->Base(), a->Base());

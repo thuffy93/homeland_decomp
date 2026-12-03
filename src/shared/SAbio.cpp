@@ -15,7 +15,6 @@
 #ifdef MODULE_ALONE
 #define fn_4_15764 fn_2_A5788
 #define fn_4_159E0 fn_2_A59D4
-#define fn_4_15E3C fn_2_A5DD0
 #endif
 
 extern "C" {
@@ -304,4 +303,3 @@ void* WorldObject13C(void* obj) {
     return obj;
 }
 
-extern "C" void fn_4_15E3C() {}
