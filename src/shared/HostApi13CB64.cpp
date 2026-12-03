@@ -446,7 +446,7 @@ int Host13D9E4(int p0);
 bool Host13DA3C();
 int Host13DA70(int p0);
 int Host13DAF8(int p0);
-bool Host13DB48(int p0);
+int Host13DB48(int p0);
 int Host13DBA8(int p0, int p1, int p2);
 void Host13DBFC(int p0, int p1, int p2);
 int Host13DC64();
@@ -727,7 +727,7 @@ int Host13D540() {
 }
 
 bool Host13D568(int id, int show) {
-    SAccountPlayer* me = Acc();
+    SAccountPlayer* me = ACC();
     SAccountPlayer* other = AsAccount((HCreature*)SBC_11EA74(id));
     u8 ok = 0;
     if (other) {
@@ -832,7 +832,7 @@ void Host13D780(int map, int point, u32 side) {
     if (map < 0) HANG();
     if (side >= 0xF) HANG();
     SAccountPlayer* me = Acc();
-    int zone = *(int*)((u8*)me + 0x110);
+    u8* zone = *(u8**)((u8*)me + 0x110);
     if (zone && *(int*)(zone + 0x4E4)) HANG();
     if (*((u8*)me + 0x48) != 0) {
         return;
@@ -896,10 +896,10 @@ int Host13DAF8(int p0) {
     return SBC_BB884(t1, t2);
 }
 
-bool Host13DB48(int p0) {
+int Host13DB48(int p0) {
     int t1 = MeKey();
     int t3 = KeyOf(p0);
-    return (u8)(SBC_B9D24(t1, t3)) != 0;
+    return (u8)SBC_B9D24(t1, t3) ? 1 : 0;
 }
 
 int Host13DBA8(int p0, int p1, int p2) {
@@ -1397,7 +1397,7 @@ int Host13EDE4(int p0, int p1, int p2, int p3, int p4) {
 }
 
 void Host13EE48(ScriptValue* list) {
-    SAccountPlayer* me = Acc();
+    SAccountPlayer* me = ACC();
     ScriptObject* obj = CheckScriptZero(list);
     int n = 0;
     for (u8* c = (u8*)SBC_206C0((int)me); c; c = (u8*)SBC_A8BB4(c, 1)) {
@@ -1497,8 +1497,9 @@ void Host13F0C0(int p0, int p1, f32 fp0, f32 fp1, f32 fp2) {
 }
 
 void Host13F1B0(int point, u32 a, u32 b, f32 angle) {
+    Camera* zone;
     SAccountPlayer* me = Acc();
-    Camera* zone = *(Camera**)((u8*)me + 0x110);
+    zone = *(Camera**)((u8*)me + 0x110);
     f32 pos[2];
     f32 dir;
     u8 ok = RoutePoint(zone->GetField(), point, (Vec2*)pos);
