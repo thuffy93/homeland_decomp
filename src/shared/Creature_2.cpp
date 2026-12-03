@@ -206,7 +206,7 @@ int CCreature::GetForce() {
     fn_3_8780C(&force, V24());
     u8* condition = (u8*)V4C();
     if (condition[8] == 0xD) {
-        fn_3_8780C(&force, ((s8*)condition)[0x22]);
+        fn_3_8780C(&force, (s8)condition[0x22]);
     }
     return force;
 }
