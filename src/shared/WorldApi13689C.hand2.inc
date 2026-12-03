@@ -748,7 +748,8 @@ void World139880() {
 
 void World139A70(int on) {
     SCreature* c = CurrentWorld13C();
-    u8 flag = on != 0;
+    bool b = on;
+    u8 flag = b;
     SlotA it;
     it.Set(c);
     while (it.mPtr) {
@@ -777,6 +778,30 @@ void World13A4B0(int motion, f32 speed, f32 dx, f32 dy) {
     c->MoveTo(&to, motion, 0, speed);
 }
 
+void World13A6FC(int arg0, f32 farg0) {
+    if (arg0 < 0) {
+loop_1:
+        goto loop_1;
+    }
+    SBC_AF12C((int)(((void*)SBC_11AA24())), (int)(arg0), (int)(0U), (int)(0), (f32)(farg0), (f32)(0.0f), (f32)(0.0f));
+}
+
+void World13A768(int arg0, f32 farg0, f32 farg1) {
+    if (arg0 < 0) {
+loop_1:
+        goto loop_1;
+    }
+    SBC_AF12C((int)(((void*)SBC_11AA24())), (int)(arg0), (int)(0U), (int)(0), (f32)(farg0), (f32)(0.0f), (f32)(farg1));
+}
+
+void World13A83C(int arg0, int arg1) {
+    if (arg0 < 0) {
+loop_1:
+        goto loop_1;
+    }
+    SBC_AF12C((int)(((void*)SBC_11AA24())), (int)(arg0), (int)(1U), (int)(arg1), (f32)(5.0f), (f32)(0.0f), (f32)(0.0f));
+}
+
 void World13ACC4(void* obj, int frames, int show) {
     SCreature* c = CurrentWorld13C();
     SCreature* other = WorldLookup(obj);
@@ -790,7 +815,7 @@ void World13ACC4(void* obj, int frames, int show) {
     }
     c->mPos = mine;
     other->mPos = theirs;
-    c->ConnectHands(other, frames, 0, show != 0);
+    c->ConnectHands(other, frames, 0, (u8)(show != 0));
 }
 
 bool World13AE38() {
@@ -1030,7 +1055,7 @@ bool World13BD48(void* obj, f32 degrees, f32 near, f32 reach) {
     f32 d = ReachDistance((CCreature*)c, (CCreature*)t);
     f32 a;
     AngleBetween(&a, (CCreature*)c, (CCreature*)t);
-    if (IsAngleNear(c->mFacing, a, 6.2831855f * (degrees * 0.5f) / 360.0f) && d < near) {
+    if (IsAngleNear(c->mFacing, a, 6.2831855f * (degrees / 2.0f) / 360.0f) && d < near) {
         return 1;
     }
     if (d < reach) {

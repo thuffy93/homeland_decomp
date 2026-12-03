@@ -417,30 +417,6 @@ void World139E0C() {
 #endif
 }
 
-void World13A6FC(int arg0, f32 farg0) {
-    if (arg0 < 0) {
-loop_1:
-        goto loop_1;
-    }
-    SBC_AF12C((int)(((void*)SBC_11AA24())), (int)(arg0), (int)(0U), (int)(0), (f32)(farg0), (f32)(0.0f), (f32)(0.0f));
-}
-
-void World13A768(int arg0, f32 farg0, f32 farg1) {
-    if (arg0 < 0) {
-loop_1:
-        goto loop_1;
-    }
-    SBC_AF12C((int)(((void*)SBC_11AA24())), (int)(arg0), (int)(0U), (int)(0), (f32)(farg0), (f32)(0.0f), (f32)(farg1));
-}
-
-void World13A83C(int arg0, int arg1) {
-    if (arg0 < 0) {
-loop_1:
-        goto loop_1;
-    }
-    SBC_AF12C((int)(((void*)SBC_11AA24())), (int)(arg0), (int)(1U), (int)(arg1), (f32)(5.0f), (f32)(0.0f), (f32)(0.0f));
-}
-
 void World13AA6C() {
 #ifdef MODULE_SERVER
     u16 temp_r31;
