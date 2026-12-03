@@ -159,8 +159,8 @@ void GodStateDetailView::Start() {
         FocusOn(mFocus);
         sHasTarget = 0;
     } else {
-        sCursor.x = (f32)v->mMinX + v->mWidth * 0.5f;
-        sCursor.y = (f32)v->mMinY + v->mHeight * 0.5f;
+        sCursor.x = (f32)v->mMinX + v->mWidth / 2.0f;
+        sCursor.y = (f32)v->mMinY + v->mHeight / 2.0f;
         PickNext(0);
     }
     ScrollToCursor(v, sc);
@@ -326,7 +326,7 @@ u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
     return 0;
 }
 
-static void OnCancelDone(int a, int b, void* data);
+void OnCancelDone(int a, int b, void* data);
 
 // Back to the map the zone is on.
 void GodStateDetailView::Cancel() {
@@ -335,7 +335,7 @@ void GodStateDetailView::Cancel() {
     mNext = 5;
 }
 
-static void OnCancelDone(int a, int b, void* data) {
+void OnCancelDone(int a, int b, void* data) {
     GodStateHandler* sys = &gActingList;
     GodStateDetailView* self = (GodStateDetailView*)sys->mState;
     GodZone* zone = fn_4_57FA4(self->mZone);
