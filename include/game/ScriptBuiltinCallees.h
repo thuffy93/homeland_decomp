@@ -2020,32 +2020,32 @@ int Host13CC84__Fv(void);
 #define SBC_13CC84 Host13CC84__Fv
 void Host13CCB8__Fi(int);
 #define SBC_13CCB8 Host13CCB8__Fi
-void fn_4_D1714(int, int);
-#define SBC_13CD00 fn_4_D1714
+void Host13CD00__Fii(int, int);
+#define SBC_13CD00 Host13CD00__Fii
 void Host13CD64__Fi(int);
 #define SBC_13CD64 Host13CD64__Fi
 void Host13CDAC__Fi(int);
 #define SBC_13CDAC Host13CDAC__Fi
-void fn_4_D1808(int, int);
-#define SBC_13CDF4 fn_4_D1808
+void Host13CDF4__Fii(int, int);
+#define SBC_13CDF4 Host13CDF4__Fii
 void Host13CE58__Fv(void);
 #define SBC_13CE58 Host13CE58__Fv
 int Host13CE94__Fv(void);
 #define SBC_13CE94 Host13CE94__Fv
 void Host13CEBC__Fi(int);
 #define SBC_13CEBC Host13CEBC__Fi
-void fn_4_D1918(void*);
-#define SBC_13CF04 fn_4_D1918
-void fn_4_D19E4(void*);
-#define SBC_13CFB8 fn_4_D19E4
-void fn_4_D1AB0(void*);
-#define SBC_13D06C fn_4_D1AB0
-int fn_4_D1B7C(int);
-#define SBC_13D120 fn_4_D1B7C
-int fn_4_D1C54(int, int);
-#define SBC_13D1F8 fn_4_D1C54
-int fn_4_D1D1C(int, int);
-#define SBC_13D2C0 fn_4_D1D1C
+void Host13CF04__Fi(void*);
+#define SBC_13CF04 Host13CF04__Fi
+void Host13CFB8__Fi(void*);
+#define SBC_13CFB8 Host13CFB8__Fi
+void Host13D06C__Fi(void*);
+#define SBC_13D06C Host13D06C__Fi
+int Host13D120__Fi(int);
+#define SBC_13D120 Host13D120__Fi
+int Host13D1F8__Fii(int, int);
+#define SBC_13D1F8 Host13D1F8__Fii
+int Host13D2C0__Fii(int, int);
+#define SBC_13D2C0 Host13D2C0__Fii
 void Host13D348__Fi(int);
 #define SBC_13D348 Host13D348__Fi
 void Host13D384__Fi(int);
@@ -2054,24 +2054,24 @@ int Host13D3C0__Fv(void);
 #define SBC_13D3C0 Host13D3C0__Fv
 void Host13D3E8__Fi(int);
 #define SBC_13D3E8 Host13D3E8__Fi
-void fn_4_D1E80(int);
-#define SBC_13D424 fn_4_D1E80
+void Host13D424__Fi(int);
+#define SBC_13D424 Host13D424__Fi
 int Host13D464__Fv(void);
 #define SBC_13D464 Host13D464__Fv
 int Host13D48C__Fv(void);
 #define SBC_13D48C Host13D48C__Fv
 void Host13D4B4__Fi(int);
 #define SBC_13D4B4 Host13D4B4__Fi
-void fn_4_D1F4C(int);
-#define SBC_13D4F0 fn_4_D1F4C
+void Host13D4F0__Fi(int);
+#define SBC_13D4F0 Host13D4F0__Fi
 int Host13D540__Fv(void);
 #define SBC_13D540 Host13D540__Fv
-int fn_4_D1FC4(void*, int);
-#define SBC_13D568 fn_4_D1FC4
+int Host13D568__Fii(void*, int);
+#define SBC_13D568 Host13D568__Fii
 int Host13D5F4__Fv(void);
 #define SBC_13D5F4 Host13D5F4__Fv
-int fn_4_D2084(void);
-#define SBC_13D628 fn_4_D2084
+int Host13D628__Fv(void);
+#define SBC_13D628 Host13D628__Fv
 void Host13D638__Fi(int);
 #define SBC_13D638 Host13D638__Fi
 void Host13D658__Fii(int, int);
@@ -2080,12 +2080,12 @@ void Host13D67C__FiUsUli(int, int, int);
 #define SBC_13D67C Host13D67C__FiUsUli
 void Host13D75C__Fii(int, int);
 #define SBC_13D75C Host13D75C__Fii
-void fn_4_D21DC(int, int, int);
-#define SBC_13D780 fn_4_D21DC
-int fn_4_D234C(void);
-#define SBC_13D8D8 fn_4_D234C
-int fn_4_D2384(void);
-#define SBC_13D910 fn_4_D2384
+void Host13D780__FiiUl(int, int, int);
+#define SBC_13D780 Host13D780__FiiUl
+int Host13D8D8__Fv(void);
+#define SBC_13D8D8 Host13D8D8__Fv
+int Host13D910__Fv(void);
+#define SBC_13D910 Host13D910__Fv
 int Host13D9BC__Fv(void);
 #define SBC_13D9BC Host13D9BC__Fv
 int Host13D9E4__Fi(void*);
@@ -2106,10 +2106,10 @@ void Host13DBFC__Fiii(int, int, const char*);
 #define SBC_13DBFC Host13DBFC__Fiii
 int Host13DC64__Fv(void);
 #define SBC_13DC64 Host13DC64__Fv
-void fn_4_D2718(int, int, int, const char*);
-#define SBC_13DC8C fn_4_D2718
-void fn_4_D27F0(const char*);
-#define SBC_13DD64 fn_4_D27F0
+void Host13DC8C__FiiiPCc(int, int, int, const char*);
+#define SBC_13DC8C Host13DC8C__FiiiPCc
+void Host13DD64__FPCc(const char*);
+#define SBC_13DD64 Host13DD64__FPCc
 void Host13DE18__Fv(int);
 #define SBC_13DE18 Host13DE18__Fv
 void Host13DE1C__Fii(void*, int);
@@ -2120,8 +2120,8 @@ void Host13DE90__Fi(int);
 #define SBC_13DE90 Host13DE90__Fi
 int Host13DED0__Fi(int);
 #define SBC_13DED0 Host13DED0__Fi
-int fn_4_D2994(int);
-#define SBC_13DF08 fn_4_D2994
+int Host13DF08__Fi(int);
+#define SBC_13DF08 Host13DF08__Fi
 int Host13DF1C__Fii(int, ScriptValue*);
 #define SBC_13DF1C Host13DF1C__Fii
 int Host13DF68__Fii(int, ScriptValue*);
@@ -2130,8 +2130,8 @@ int Host13DFB4__Fii(int, ScriptValue*);
 #define SBC_13DFB4 Host13DFB4__Fii
 int Host13E000__Fii(int, ScriptValue*);
 #define SBC_13E000 Host13E000__Fii
-int fn_4_D2AD8(int, int, const char*, int, int, int, const char*, const char*, const char*, const char*, const char*, const char*, const char*, const char*);
-#define SBC_13E04C fn_4_D2AD8
+int Host13E04C__FUlUlPCcUlUlUcPCcPCcPCcPCcPCcPCcPCcPCc(int, int, const char*, int, int, int, const char*, const char*, const char*, const char*, const char*, const char*, const char*, const char*);
+#define SBC_13E04C Host13E04C__FUlUlPCcUlUlUcPCcPCcPCcPCcPCcPCcPCcPCc
 int Host13E0FC__Fiiii(int, int, const char*);
 #define SBC_13E0FC Host13E0FC__Fiiii
 int Host13E164__Fii(int, int);
@@ -2168,10 +2168,10 @@ int Host13E6BC__Fv(int);
 #define SBC_13E6BC Host13E6BC__Fv
 int Host13E6DC__Fv(int);
 #define SBC_13E6DC Host13E6DC__Fv
-const char* fn_4_D3188(int);
-#define SBC_13E6FC fn_4_D3188
-const char* fn_4_D31E8(int);
-#define SBC_13E75C fn_4_D31E8
+const char* Host13E6FC__Fi(int);
+#define SBC_13E6FC Host13E6FC__Fi
+const char* Host13E75C__Fi(int);
+#define SBC_13E75C Host13E75C__Fi
 int Host13E7C0__Fv(void);
 #define SBC_13E7C0 Host13E7C0__Fv
 int Host13E7F0__Fv(void);
@@ -2196,8 +2196,8 @@ void Host13E9C8__Fv(void);
 #define SBC_13E9C8 Host13E9C8__Fv
 void Host13E9F0__Fv(void);
 #define SBC_13E9F0 Host13E9F0__Fv
-int fn_4_D34F0(void);
-#define SBC_13EA18 fn_4_D34F0
+int Host13EA18__Fv(void);
+#define SBC_13EA18 Host13EA18__Fv
 int Host13EA78__Fi(int);
 #define SBC_13EA78 Host13EA78__Fi
 int Host13EAB4__Fi(int);
@@ -2206,8 +2206,8 @@ void Host13EAF8__Fi(int);
 #define SBC_13EAF8 Host13EAF8__Fi
 int Host13EB34__Fi(int);
 #define SBC_13EB34 Host13EB34__Fi
-void fn_4_D362C(void*, int);
-#define SBC_13EB54 fn_4_D362C
+void Host13EB54__FP11ScriptValuei(void*, int);
+#define SBC_13EB54 Host13EB54__FP11ScriptValuei
 const char* Host13EC84__Fiiiiii(int, int, int, const char*, const char*);
 #define SBC_13EC84 Host13EC84__Fiiiiii
 const char* Host13ECF8__Fiiiiif(f32, int, int, int, const char*, const char*);
@@ -2216,20 +2216,20 @@ const char* Host13ED70__Fiiiiii(int, int, int, const char*, const char*);
 #define SBC_13ED70 Host13ED70__Fiiiiii
 int Host13EDE4__Fiiiii(int, int, int, int, int);
 #define SBC_13EDE4 Host13EDE4__Fiiiii
-void fn_4_D3920(void*);
-#define SBC_13EE48 fn_4_D3920
-void fn_4_D39F4(const char*);
-#define SBC_13EF1C fn_4_D39F4
-int fn_4_D39F8(void);
-#define SBC_13EF54 fn_4_D39F8
+void Host13EE48__FP11ScriptValue(void*);
+#define SBC_13EE48 Host13EE48__FP11ScriptValue
+void Host13EF1C__FPCc(const char*);
+#define SBC_13EF1C Host13EF1C__FPCc
+int Host13EF54__Fv(void);
+#define SBC_13EF54 Host13EF54__Fv
 void Host13EF70__Fv(void);
 #define SBC_13EF70 Host13EF70__Fv
 void Host13EFD0__Fiifff(f32, f32, f32, int, int);
 #define SBC_13EFD0 Host13EFD0__Fiifff
 void Host13F0C0__Fiifff(f32, f32, f32, int, int);
 #define SBC_13F0C0 Host13F0C0__Fiifff
-void fn_4_D3CF0(int, f32, int, int);
-#define SBC_13F1B0 fn_4_D3CF0
+void Host13F1B0__FiUlUlf(int, f32, int, int);
+#define SBC_13F1B0 Host13F1B0__FiUlUlf
 void Host13F30C__Fiii(void*, int, int);
 #define SBC_13F30C Host13F30C__Fiii
 void Host13F3D4__Fii(int, int);
@@ -3161,7 +3161,7 @@ int __ptmf_scall4(int*, int);
 #endif
 #define SBC_800CD788 __ptmf_scall4
 #ifdef SBD_DECLARE
-int strcpy(int*, int, int*);
+char* strcpy(char*, const char*);
 #endif
 #define SBC_800D67A4 strcpy
 #ifdef SBD_DECLARE
@@ -5179,32 +5179,32 @@ int Host13CC84__Fv(void);
 #define SBC_13CC84 Host13CC84__Fv
 void Host13CCB8__Fi(int);
 #define SBC_13CCB8 Host13CCB8__Fi
-void fn_2_13CD00(int, int);
-#define SBC_13CD00 fn_2_13CD00
+void Host13CD00__Fii(int, int);
+#define SBC_13CD00 Host13CD00__Fii
 void Host13CD64__Fi(int);
 #define SBC_13CD64 Host13CD64__Fi
 void Host13CDAC__Fi(int);
 #define SBC_13CDAC Host13CDAC__Fi
-void fn_2_13CDF4(int, int);
-#define SBC_13CDF4 fn_2_13CDF4
+void Host13CDF4__Fii(int, int);
+#define SBC_13CDF4 Host13CDF4__Fii
 void Host13CE58__Fv(void);
 #define SBC_13CE58 Host13CE58__Fv
 int Host13CE94__Fv(void);
 #define SBC_13CE94 Host13CE94__Fv
 void Host13CEBC__Fi(int);
 #define SBC_13CEBC Host13CEBC__Fi
-void fn_2_13CF04(void*);
-#define SBC_13CF04 fn_2_13CF04
-void fn_2_13CFB8(void*);
-#define SBC_13CFB8 fn_2_13CFB8
-void fn_2_13D06C(void*);
-#define SBC_13D06C fn_2_13D06C
-int fn_2_13D120(int);
-#define SBC_13D120 fn_2_13D120
-int fn_2_13D1F8(int, int);
-#define SBC_13D1F8 fn_2_13D1F8
-int fn_2_13D2C0(int, int);
-#define SBC_13D2C0 fn_2_13D2C0
+void Host13CF04__Fi(void*);
+#define SBC_13CF04 Host13CF04__Fi
+void Host13CFB8__Fi(void*);
+#define SBC_13CFB8 Host13CFB8__Fi
+void Host13D06C__Fi(void*);
+#define SBC_13D06C Host13D06C__Fi
+int Host13D120__Fi(int);
+#define SBC_13D120 Host13D120__Fi
+int Host13D1F8__Fii(int, int);
+#define SBC_13D1F8 Host13D1F8__Fii
+int Host13D2C0__Fii(int, int);
+#define SBC_13D2C0 Host13D2C0__Fii
 void Host13D348__Fi(int);
 #define SBC_13D348 Host13D348__Fi
 void Host13D384__Fi(int);
@@ -5213,24 +5213,24 @@ int Host13D3C0__Fv(void);
 #define SBC_13D3C0 Host13D3C0__Fv
 void Host13D3E8__Fi(int);
 #define SBC_13D3E8 Host13D3E8__Fi
-void fn_2_13D424(int);
-#define SBC_13D424 fn_2_13D424
+void Host13D424__Fi(int);
+#define SBC_13D424 Host13D424__Fi
 int Host13D464__Fv(void);
 #define SBC_13D464 Host13D464__Fv
 int Host13D48C__Fv(void);
 #define SBC_13D48C Host13D48C__Fv
 void Host13D4B4__Fi(int);
 #define SBC_13D4B4 Host13D4B4__Fi
-void fn_2_13D4F0(int);
-#define SBC_13D4F0 fn_2_13D4F0
+void Host13D4F0__Fi(int);
+#define SBC_13D4F0 Host13D4F0__Fi
 int Host13D540__Fv(void);
 #define SBC_13D540 Host13D540__Fv
-int fn_2_13D568(void*, int);
-#define SBC_13D568 fn_2_13D568
+int Host13D568__Fii(void*, int);
+#define SBC_13D568 Host13D568__Fii
 int Host13D5F4__Fv(void);
 #define SBC_13D5F4 Host13D5F4__Fv
-int fn_2_13D628(void);
-#define SBC_13D628 fn_2_13D628
+int Host13D628__Fv(void);
+#define SBC_13D628 Host13D628__Fv
 void Host13D638__Fi(int);
 #define SBC_13D638 Host13D638__Fi
 void Host13D658__Fii(int, int);
@@ -5239,12 +5239,12 @@ void Host13D67C__FiUsUli(int, int, int);
 #define SBC_13D67C Host13D67C__FiUsUli
 void Host13D75C__Fii(int, int);
 #define SBC_13D75C Host13D75C__Fii
-void fn_2_13D780(int, int, int);
-#define SBC_13D780 fn_2_13D780
-int fn_2_13D8D8(void);
-#define SBC_13D8D8 fn_2_13D8D8
-int fn_2_13D910(void);
-#define SBC_13D910 fn_2_13D910
+void Host13D780__FiiUl(int, int, int);
+#define SBC_13D780 Host13D780__FiiUl
+int Host13D8D8__Fv(void);
+#define SBC_13D8D8 Host13D8D8__Fv
+int Host13D910__Fv(void);
+#define SBC_13D910 Host13D910__Fv
 int Host13D9BC__Fv(void);
 #define SBC_13D9BC Host13D9BC__Fv
 int Host13D9E4__Fi(void*);
@@ -5265,10 +5265,10 @@ void Host13DBFC__Fiii(int, int, const char*);
 #define SBC_13DBFC Host13DBFC__Fiii
 int Host13DC64__Fv(void);
 #define SBC_13DC64 Host13DC64__Fv
-void fn_2_13DC8C(int, int, int, const char*);
-#define SBC_13DC8C fn_2_13DC8C
-void fn_2_13DD64(const char*);
-#define SBC_13DD64 fn_2_13DD64
+void Host13DC8C__FiiiPCc(int, int, int, const char*);
+#define SBC_13DC8C Host13DC8C__FiiiPCc
+void Host13DD64__FPCc(const char*);
+#define SBC_13DD64 Host13DD64__FPCc
 void Host13DE18__Fv(int);
 #define SBC_13DE18 Host13DE18__Fv
 void Host13DE1C__Fii(void*, int);
@@ -5279,8 +5279,8 @@ void Host13DE90__Fi(int);
 #define SBC_13DE90 Host13DE90__Fi
 int Host13DED0__Fi(int);
 #define SBC_13DED0 Host13DED0__Fi
-int fn_2_13DF08(int);
-#define SBC_13DF08 fn_2_13DF08
+int Host13DF08__Fi(int);
+#define SBC_13DF08 Host13DF08__Fi
 int Host13DF1C__Fii(int, ScriptValue*);
 #define SBC_13DF1C Host13DF1C__Fii
 int Host13DF68__Fii(int, ScriptValue*);
@@ -5289,8 +5289,8 @@ int Host13DFB4__Fii(int, ScriptValue*);
 #define SBC_13DFB4 Host13DFB4__Fii
 int Host13E000__Fii(int, ScriptValue*);
 #define SBC_13E000 Host13E000__Fii
-int fn_2_13E04C(int, int, const char*, int, int, int, const char*, const char*, const char*, const char*, const char*, const char*, const char*, const char*);
-#define SBC_13E04C fn_2_13E04C
+int Host13E04C__FUlUlPCcUlUlUcPCcPCcPCcPCcPCcPCcPCcPCc(int, int, const char*, int, int, int, const char*, const char*, const char*, const char*, const char*, const char*, const char*, const char*);
+#define SBC_13E04C Host13E04C__FUlUlPCcUlUlUcPCcPCcPCcPCcPCcPCcPCcPCc
 int Host13E0FC__Fiiii(int, int, const char*);
 #define SBC_13E0FC Host13E0FC__Fiiii
 int Host13E164__Fii(int, int);
@@ -5327,10 +5327,10 @@ int Host13E6BC__Fv(int);
 #define SBC_13E6BC Host13E6BC__Fv
 int Host13E6DC__Fv(int);
 #define SBC_13E6DC Host13E6DC__Fv
-const char* fn_2_13E6FC(int);
-#define SBC_13E6FC fn_2_13E6FC
-const char* fn_2_13E75C(int);
-#define SBC_13E75C fn_2_13E75C
+const char* Host13E6FC__Fi(int);
+#define SBC_13E6FC Host13E6FC__Fi
+const char* Host13E75C__Fi(int);
+#define SBC_13E75C Host13E75C__Fi
 int Host13E7C0__Fv(void);
 #define SBC_13E7C0 Host13E7C0__Fv
 int Host13E7F0__Fv(void);
@@ -5355,8 +5355,8 @@ void Host13E9C8__Fv(void);
 #define SBC_13E9C8 Host13E9C8__Fv
 void Host13E9F0__Fv(void);
 #define SBC_13E9F0 Host13E9F0__Fv
-int fn_2_13EA18(void);
-#define SBC_13EA18 fn_2_13EA18
+int Host13EA18__Fv(void);
+#define SBC_13EA18 Host13EA18__Fv
 int Host13EA78__Fi(int);
 #define SBC_13EA78 Host13EA78__Fi
 int Host13EAB4__Fi(int);
@@ -5365,8 +5365,8 @@ void Host13EAF8__Fi(int);
 #define SBC_13EAF8 Host13EAF8__Fi
 int Host13EB34__Fi(int);
 #define SBC_13EB34 Host13EB34__Fi
-void fn_2_13EB54(void*, int);
-#define SBC_13EB54 fn_2_13EB54
+void Host13EB54__FP11ScriptValuei(void*, int);
+#define SBC_13EB54 Host13EB54__FP11ScriptValuei
 const char* Host13EC84__Fiiiiii(int, int, int, const char*, const char*);
 #define SBC_13EC84 Host13EC84__Fiiiiii
 const char* Host13ECF8__Fiiiiif(f32, int, int, int, const char*, const char*);
@@ -5375,20 +5375,20 @@ const char* Host13ED70__Fiiiiii(int, int, int, const char*, const char*);
 #define SBC_13ED70 Host13ED70__Fiiiiii
 int Host13EDE4__Fiiiii(int, int, int, int, int);
 #define SBC_13EDE4 Host13EDE4__Fiiiii
-void fn_2_13EE48(void*);
-#define SBC_13EE48 fn_2_13EE48
-void fn_2_13EF1C(const char*);
-#define SBC_13EF1C fn_2_13EF1C
-int fn_2_13EF54(void);
-#define SBC_13EF54 fn_2_13EF54
+void Host13EE48__FP11ScriptValue(void*);
+#define SBC_13EE48 Host13EE48__FP11ScriptValue
+void Host13EF1C__FPCc(const char*);
+#define SBC_13EF1C Host13EF1C__FPCc
+int Host13EF54__Fv(void);
+#define SBC_13EF54 Host13EF54__Fv
 void Host13EF70__Fv(void);
 #define SBC_13EF70 Host13EF70__Fv
 void Host13EFD0__Fiifff(f32, f32, f32, int, int);
 #define SBC_13EFD0 Host13EFD0__Fiifff
 void Host13F0C0__Fiifff(f32, f32, f32, int, int);
 #define SBC_13F0C0 Host13F0C0__Fiifff
-void fn_2_13F1B0(int, f32, int, int);
-#define SBC_13F1B0 fn_2_13F1B0
+void Host13F1B0__FiUlUlf(int, f32, int, int);
+#define SBC_13F1B0 Host13F1B0__FiUlUlf
 void Host13F30C__Fiii(void*, int, int);
 #define SBC_13F30C Host13F30C__Fiii
 void Host13F3D4__Fii(int, int);
@@ -6320,7 +6320,7 @@ int __ptmf_scall4(int*, int);
 #endif
 #define SBC_800CD788 __ptmf_scall4
 #ifdef SBD_DECLARE
-int strcpy(int*, int, int*);
+char* strcpy(char*, const char*);
 #endif
 #define SBC_800D67A4 strcpy
 #ifdef SBD_DECLARE

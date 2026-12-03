@@ -1480,5 +1480,5 @@
 800CD4C8	800CD4C8	int	int,int,int,int
 800CD540	800CD540	int	void*,int*,int*,int,int,int*
 800CD788	800CD788	int	int*,int
-800D67A4	800D67A4	int	int*,int,int*
+800D67A4	800D67A4	char*	char*,const char*
 800D685C	800D685C	u32	int
