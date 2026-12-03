@@ -2,9 +2,8 @@
 // world comment, the log, and starting, ending or saving the game by the
 // mode), the items themselves and the yes/no questions they ask. The
 // settings menu is MIRingGameComment.cpp. Names are placeholders.
-// NONMATCHING: AskKick (74%) and the yes/no items' Run (66%): the
-// MenuRingYesNo arguments are scheduled differently; .data: ours keeps weak
-// MenuRing/MenuItemRing vtables the original's link dropped.
+// NONMATCHING: .data: ours keeps weak MenuRing/MenuItemRing vtables the
+// original's link dropped.
 #include "types.h"
 static const u8 sFrameHidden[1] = {0x40};
 #include "game/common.h"
@@ -87,6 +86,9 @@ FrameText* gCommentTitle;
 WorldComment gCommentRecord;
 
 static inline GodState* Screen() { return (GodState*)gActingList.mState; }
+// The menu's stack, read through a call: the yes/no questions then load it
+// before building their points.
+static inline MenuStack* StackOf(Menu* menu) { return menu->mStack; }
 static inline void OnCommentChange();
 static inline void OnCommentDone(int result);
 
@@ -179,7 +181,7 @@ public:
         return lbl_804D96B4[0];
     }
     virtual int Run(void* user, Menu* menu) {
-        MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, menu->mStack, OnRestart, 1, 0, Pt(0, 0),
+        MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnRestart, 1, 0, Pt(0, 0),
                                              *(const char* const*)lbl_4_rodata_262F0);
         fn_80012418(m->mFrame);
         return 0;
@@ -192,7 +194,7 @@ public:
         return lbl_804D96B8[0];
     }
     virtual int Run(void* user, Menu* menu) {
-        MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, menu->mStack, OnStart, 1, 0, Pt(0, 0),
+        MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnStart, 1, 0, Pt(0, 0),
                                              *(const char* const*)lbl_4_rodata_262F4);
         fn_80012418(m->mFrame);
         return 0;
@@ -205,7 +207,7 @@ public:
         return lbl_804D96B0[0];
     }
     virtual int Run(void* user, Menu* menu) {
-        MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, menu->mStack, OnExit, 1, 0, Pt(0, 0),
+        MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnExit, 1, 0, Pt(0, 0),
                                              *(const char* const*)lbl_4_rodata_262EC);
         fn_80012418(m->mFrame);
         return 0;
@@ -221,7 +223,7 @@ public:
         return 1;
     }
     virtual int Run(void* user, Menu* menu) {
-        MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, menu->mStack, OnSave, 1, 1, Pt(0, 0),
+        MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnSave, 1, 1, Pt(0, 0),
                                              *(const char* const*)lbl_804D96CC);
         fn_80012418(m->mFrame);
         return 0;
@@ -353,16 +355,13 @@ int OnStart(void* user, int choice, MenuRingYesNo* menu) {
 
 int OnKick(void* user, int choice, MenuRingYesNo* menu);
 
-#pragma push
-#pragma opt_dead_assignments off
 void AskKick(void* user, SCreature* c) {
     sprintf(sKickQuestion, lbl_4_rodata_263B4[0], c->GetName());
     gGodGameMenu->mKick = c;
     MenuRingYesNo* m =
-        new MenuRingYesNo(Pt(0x140, 0xF0), user, gGodGameMenu->mStack, OnKick, 1, 0, Pt(0, 0), sKickQuestion);
+        new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(gGodGameMenu), OnKick, 1, 0, Pt(0, 0), sKickQuestion);
     fn_80012418(m->mFrame);
 }
-#pragma pop
 
 int OnKick(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
