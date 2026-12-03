@@ -42,7 +42,7 @@ GodCreature::GodCreature(SCreature* creature) {
 const char* GodCreature::Label() {
     SCreature* c = mCreature;
     if ((int)c->unk2 != 0x248) {
-        if (IS_HIDDEN((s8)c->unk21)) {
+        if (IS_HIDDEN(c->mFlags21)) {
             return 0;
         }
     }
@@ -59,7 +59,7 @@ u8 GodCreature::HitTest(ScreenPos* at) {
 }
 
 void GodCreature::Draw() {
-    if (IS_HIDDEN((s8)mCreature->unk21)) {
+    if (IS_HIDDEN(mCreature->mFlags21)) {
         return;
     }
     ScreenPos at;
@@ -72,7 +72,7 @@ void GodCreature::Draw() {
 void GodCreature::DrawBalloon() {
     SCreature* c = mCreature;
     if ((int)c->unk2 != 0x248) {
-        if (IS_HIDDEN((s8)c->unk21)) {
+        if (IS_HIDDEN(c->mFlags21)) {
             return;
         }
     }
