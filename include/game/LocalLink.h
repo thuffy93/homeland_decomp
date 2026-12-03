@@ -54,7 +54,7 @@ struct Countdowns {
 };
 
 extern "C" {
-extern MsgQueue lbl_2_bss_69B0; // to the host (unk_01BD74.cpp)
+extern MsgQueue lbl_2_bss_69B0; // to the host (unk_01BC4C.cpp)
 extern MsgQueue lbl_2_bss_69F4; // to the client
 extern int lbl_2_bss_2CE4;      // the client is connected (unk_01B72C.cpp)
 extern int lbl_2_bss_2CE8;      // the link state: 1 opening, 2 open
