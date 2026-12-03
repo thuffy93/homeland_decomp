@@ -1003,12 +1003,13 @@ static const u8 sChaseUndead[1] = {2};
 // The players to chase, by name: a menu, or sent to a player.
 void ShowChase(u8 send, SPlayer* to) {
     ChaseEntry entries[0x23];
-    int n = 0;
+    s16 n = 0;
     for (PoolIter it = PoolIter(gNetObjects, 0, 0x23, 0x8011); it.mIndex < it.mEnd; it.Next()) {
         SCreature* c = (SCreature*)((u8*)*(void**)((u8*)it.mArray + 4) + it.mIndex * *(int*)((u8*)it.mArray + 0xC));
+        const char* name = c->GetName();
         ChaseEntry* e = &entries[n];
-        strcpy(e->mName, c->GetName());
-        u8 flags = 0;
+        strcpy(e->mName, name);
+        int flags = 0;
         e->mId = c->mId;
         if (c->V150()) {
             flags = sChaseBonded[0];

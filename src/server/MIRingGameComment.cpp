@@ -55,13 +55,24 @@ public:
     virtual void Draw();
 };
 
+// A point with constructors: copied as a word, returned through memory.
+struct SetPos : public MenuPoint {
+    SetPos(u16 px, u16 py) {
+        x = px;
+        y = py;
+    }
+    SetPos(const SetPos& o) {
+        *(u32*)this = *(const u32*)&o;
+    }
+};
+
 // A message menu (main.dol MenuText; RelMenu.h has it, which can't be
 // included here).
 class MenuText : public Menu {
 public:
     typedef int (*Callback)(void* user, int result);
     MenuText(const MenuPoint& pos, void* user, MenuStack* stack, Callback callback, s16 delay);
-    static MenuPoint Place(MenuPoint pos, const char* text, int fontSize);
+    static SetPos Place(MenuPoint pos, const char* text, int fontSize);
     static int TextHeight(const char* text, int fontSize);
     static int TextWidth(const char* text, int fontSize);
 
@@ -69,11 +80,11 @@ public:
     u8 unkC8[0xE0 - 0xC8];
 };
 
-static void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir);
-static void DrawSetting(MenuSwitch* menu, void* user, int index, const MenuPoint& pos);
-static int ConfirmSettings(MenuSwitch* menu, void* user, int sel);
-static int CancelSettings(MenuSwitch* menu, void* user);
-static void OnSettingsClosed(MenuSwitch* menu);
+void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir);
+void DrawSetting(MenuSwitch* menu, void* user, int index, const MenuPoint& pos);
+int ConfirmSettings(MenuSwitch* menu, void* user, int sel);
+int CancelSettings(MenuSwitch* menu, void* user);
+void OnSettingsClosed(MenuSwitch* menu);
 
 static const MenuSwitch::Desc sSettingsDesc = {
     {4, 0x14, 0x114, 0x6C, 4, 1},
@@ -86,17 +97,8 @@ static const u8 sFrameHidden[1] = {0x40};
 
 // The settings being edited (separate statics: the original addresses them
 // from this file's .bss base).
-struct Place : public MenuPoint {
-    Place(u16 px, u16 py) {
-        x = px;
-        y = py;
-    }
-    Place(const Place& o) {
-        *(u32*)this = *(const u32*)&o;
-    }
-};
-static Place sPos = Place(0xB9, 0xAA);
-static Place sNoticePos = Place(0x140, 0xA0);
+static SetPos sPos = SetPos(0xB9, 0xAA);
+static SetPos sNoticePos = SetPos(0x140, 0xA0);
 static FrameAccountID* sAccount;
 static int sOldVolume;
 static int sVolume; // 0..100
@@ -117,7 +119,7 @@ void OpenGameSettings(MenuStack* stack) {
     sAccount = new FrameAccountID();
 }
 
-static void DrawSetting(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) {
+void DrawSetting(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) {
     menu->BeginText();
     switch (index) {
     case 0:
@@ -130,7 +132,7 @@ static void DrawSetting(MenuSwitch* menu, void* user, int index, const MenuPoint
         break;
     case 2: {
         fn_8002DF28(pos.x, pos.y, 0, lbl_4_rodata_263C8[0]);
-        char text[0x90];
+        char text[0x80];
         strcpy(text, sVolume >= 5 ? lbl_804D95BC[0] : lbl_804D95B8[0]);
         if (sVolume < 10) {
             strcat(text, lbl_804D95B8[0]);
@@ -150,7 +152,7 @@ static void DrawSetting(MenuSwitch* menu, void* user, int index, const MenuPoint
     }
 }
 
-static void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir) {
+void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir) {
     switch (sel) {
     case 0:
         switch (dir) {
@@ -182,7 +184,7 @@ static void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir) {
             break;
         case 3:
         case 4:
-            if ((u8)sMusic == 1) {
+            if ((int)(u8)sMusic == 1) {
                 sMusic = 0;
                 fn_80029D50(0x21C);
             }
@@ -220,7 +222,7 @@ static void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir) {
             break;
         case 3:
         case 4:
-            if ((u8)sFlag3 == 1) {
+            if ((int)(u8)sFlag3 == 1) {
                 sFlag3 = 0;
                 fn_80029D18(4);
             }
@@ -230,7 +232,7 @@ static void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir) {
     }
 }
 
-static int ConfirmSettings(MenuSwitch* menu, void* user, int sel) {
+int ConfirmSettings(MenuSwitch* menu, void* user, int sel) {
     sAccount->mFlags |= sFrameHidden[0];
     lbl_804D6DFF = sSubtitles != 0;
     lbl_804D6DFB = sMusic != 0;
@@ -247,7 +249,7 @@ static int ConfirmSettings(MenuSwitch* menu, void* user, int sel) {
 
 #pragma push
 #pragma opt_propagation off
-static int CancelSettings(MenuSwitch* menu, void* user) {
+int CancelSettings(MenuSwitch* menu, void* user) {
     sAccount->mFlags |= sFrameHidden[0];
     fn_80028DB4(sOldVolume);
     if (sOldMusic != sMusic) {
@@ -264,9 +266,9 @@ static int CancelSettings(MenuSwitch* menu, void* user) {
 
 #pragma push
 #pragma optimization_level 1
-static void OnSettingsClosed(MenuSwitch* menu) {
+void OnSettingsClosed(MenuSwitch* menu) {
     FrameAccountID* f = sAccount;
-    if (!(f->mFlags & 0x40)) {
+    if (!((f->mFlags >> 6) & 1)) {
         f->mFlags |= sFrameHidden[0];
     }
 }
