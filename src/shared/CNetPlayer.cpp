@@ -1,8 +1,7 @@
 // CNetPlayer: a remote player (client). Placeholder names.
-// NONMATCHING: all 28 functions written (.text 95%). The vtable's V3C and
-// GetWeapon slots hold copies with the same code from other units
-// (fn_3_2A080 in CMyPlayer.cpp, fn_3_EBEC in CAbio_2.cpp), which this
-// source can't reproduce; ToNetPlayer (fn_3_33654) ends without a blr.
+// NONMATCHING: all 28 functions written (.text 95%). Its GetCharge and
+// GetWeapon overrides are defined in CMyPlayer.cpp and CAbio_2.cpp, where
+// the original has them; ToNetPlayer (fn_3_33654) ends without a blr.
 #ifdef MODULE_ALONE
 #include "alone/CNetPlayer.h"
 #endif

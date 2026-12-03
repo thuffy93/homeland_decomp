@@ -465,6 +465,8 @@ public:
                u8 named, int equips); // name: a string, equips: three item IDs
     virtual ~CNetPlayer();
     virtual const char* GetName();
+    virtual int* GetCharge();             // CMyPlayer.cpp
+    virtual CreatureWeapon* GetWeapon();  // CAbio_2.cpp
     virtual int* V40();
     virtual u16* V48();
     virtual void V98(int a, int b);

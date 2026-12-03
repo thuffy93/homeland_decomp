@@ -17,7 +17,6 @@
 #define fn_3_29804 fn_2_44FFC
 #define fn_3_29B20 fn_2_45318
 #define fn_3_29C0C fn_2_45404
-#define fn_3_2A080 fn_2_45878
 #define fn_3_2A088 fn_2_45880
 #define fn_3_2A16C fn_2_45964
 #define fn_3_2A234 fn_2_45A2C

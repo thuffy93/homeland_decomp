@@ -781,8 +781,8 @@ extern "C" void fn_3_EA78(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // A remote player's equipment (at +0x418).
-extern "C" void* fn_3_EBEC(u8* p) {
-    return p + 0x418;
+CreatureWeapon* CNetPlayer::GetWeapon() {
+    return (CreatureWeapon*)mEquips;
 }
 
 // Kind 0x10: healed (0xC1; 0xC2 for the 0x33 technique), or hurt when negative.

@@ -758,8 +758,9 @@ extern "C" void fn_3_29C0C(const u8* msg) {
     }
 }
 
-extern "C" void* fn_3_2A080(CCreature* p) {
-    return (u8*)p + 0x414;
+// A remote player's weapon charge (CNetPlayer's override, defined here).
+int* CNetPlayer::GetCharge() {
+    return &m414;
 }
 
 // Creates a monster from the host's message.
