@@ -248,7 +248,7 @@ static int CompareAgility(const void* a, const void* b) {
 
 SPlayer::SPlayer(int type, int a, const char* name) : SCreature(type, a) {
     f32 unused;
-    *(int*)m490 = 0;
+    *(int*)(m490 + 0x30) = 0; // the technique count (TechniqueArray::mCount at +0x30)
     m4C4 = 0;
     m4CC = 0;
     m4D0 = 0;

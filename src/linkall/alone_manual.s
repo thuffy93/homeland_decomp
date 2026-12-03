@@ -10,16 +10,6 @@
 	b fn_2_3CD0C
 .endfn CenterHeight__9CCreatureFv
 
-# CSocket::IsConnected: inlined everywhere in alone; the client's out-of-line copy.
-.balign 4
-.fn IsConnected__7CSocketFv, global
-	lwz r0, 0x18(r3)
-	subfic r0, r0, 0x5
-	cntlzw r0, r0
-	srwi r3, r0, 5
-	blr
-.endfn IsConnected__7CSocketFv
-
 # SCreature's vtable slots 0x90/0x94 are null in the original (pure virtual);
 # the source declares them. Never called: trap like the game's own hangs.
 .balign 4
