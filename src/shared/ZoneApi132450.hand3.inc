@@ -724,7 +724,7 @@ void Zone136220(int r0, int g0, int b0, int r1, int g1, int b1, int frames) {
     W_ZONE()->SetColors23((ZoneColor*)&Color(r0, g0, b0, 0xFF), (ZoneColor*)&Color(r1, g1, b1, 0xFF), frames);
 }
 
-void Zone136454(int a, s16 b, u32 c, u8 d, u16 e, s8 f, f32 g, f32 h) {
+void Zone136454(int a, int b, u32 c, int d, int e, int f, f32 g, f32 h) {
     if (a < 0) {
         ZHANG();
     }
@@ -733,14 +733,25 @@ void Zone136454(int a, s16 b, u32 c, u8 d, u16 e, s8 f, f32 g, f32 h) {
     }
     SBC_A341C(SBC_11AA58());
     if ((u8)SBC_A35EC(0x2BB)) {
+#ifdef MODULE_SERVER
+        WSTREAM->W32(c);
+        WSTREAM->S16(a);
+        WSTREAM->S16(b);
+        WSTREAM->W16(e);
+        WSTREAM->F32(g);
+        WSTREAM->F32(h);
+        WSTREAM->U8(d);
+        WSTREAM->S8(f);
+#else
         SEND_U32(c);
         SEND_S16(a);
         SEND_S16(b);
-        SEND_S16(e);
+        SEND_S16((u16)e);
         SEND_F32(g);
         SEND_F32(h);
         SEND_U8(d);
         SEND_S8(f);
+#endif
         SBC_A3668();
     }
 }

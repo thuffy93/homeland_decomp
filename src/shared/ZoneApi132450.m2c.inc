@@ -34,6 +34,10 @@ loop_1:
 #endif
 }
 
+#ifdef MODULE_SERVER
+#include "game/ScriptStreamV.h"
+#endif
+
 void Zone136640(int arg0, u32 arg1) {
     if (arg0 < 0) {
 loop_1:
@@ -41,8 +45,13 @@ loop_1:
     }
     SBC_A341C((int)(((void*)SBC_11AA58())));
     if (((u8)SBC_A35EC((int)(0x2BD))) != 0) {
+#ifdef MODULE_SERVER
+        WSTREAM->W32(arg1);
+        WSTREAM->S16(arg0);
+#else
         SBC_80018ACC((int)((*(void**)&SBD_4ACB8)), (int)(arg1));
         SBC_80018A94((int)((*(void**)&SBD_4ACB8)), (s16)((s16) arg0));
+#endif
         SBC_A3668();
     }
 }
@@ -98,6 +107,17 @@ loop_3:
     }
     SBC_A341C((int)(((void*)SBC_11AA58())));
     if (((u8)SBC_A35EC((int)(0x2BA))) != 0) {
+#ifdef MODULE_SERVER
+        WSTREAM->W32(arg2);
+        WSTREAM->S16(arg0);
+        WSTREAM->S16(arg1);
+        WSTREAM->F32(farg0);
+        WSTREAM->F32(farg1);
+        WSTREAM->F32(farg2);
+        WSTREAM->F32(farg3);
+        WSTREAM->U8((u8)(s8)arg3);
+        WSTREAM->S8(arg4);
+#else
         SBC_80018ACC((int)((*(void**)&SBD_4ACB8)), (int)(arg2));
         SBC_80018A94((int)((*(void**)&SBD_4ACB8)), (s16)((s16) arg0));
         SBC_80018A94((int)((*(void**)&SBD_4ACB8)), (s16)(arg1));
@@ -107,6 +127,7 @@ loop_3:
         SBC_80018B2C((int)((*(void**)&SBD_4ACB8)), (f32)(farg3));
         SBC_80018A7C((int)((*(void**)&SBD_4ACB8)), (u8)(arg3));
         SBC_80018A64((void*)((*(void**)&SBD_4ACB8)), (s8)(arg4));
+#endif
         SBC_A3668();
     }
 }
@@ -122,10 +143,17 @@ loop_3:
     }
     SBC_A341C((int)(((void*)SBC_11AA58())));
     if (((u8)SBC_A35EC((int)(0x2BC))) != 0) {
+#ifdef MODULE_SERVER
+        WSTREAM->W32(arg2);
+        WSTREAM->S16(arg0);
+        WSTREAM->S16(arg1);
+        WSTREAM->U8((u8)(s8)arg3);
+#else
         SBC_80018ACC((int)((*(void**)&SBD_4ACB8)), (int)(arg2));
         SBC_80018A94((int)((*(void**)&SBD_4ACB8)), (s16)((s16) arg0));
         SBC_80018A94((int)((*(void**)&SBD_4ACB8)), (s16)(arg1));
         SBC_80018A7C((int)((*(void**)&SBD_4ACB8)), (u8)(arg3));
+#endif
         SBC_A3668();
     }
 }

@@ -40,7 +40,7 @@ struct MarkEntry {
 
 u8* Zone132450(int id) {
     u8* c = (u8*)SBC_103EFC((void*)SBC_11AA58(), id);
-    return c ? c + 0x60 : 0;
+    return !c ? 0 : c + 0x60;
 }
 
 void* Zone132CB4(int a, f32 f) {
@@ -131,7 +131,7 @@ void Zone136730(int on) {
     if (on) {
         self[ZOFF(0x23C)] |= 1;
     } else {
-        self[ZOFF(0x23C)] &= ~1;
+        ((s8*)self)[ZOFF(0x23C)] &= ~1;
     }
 }
 

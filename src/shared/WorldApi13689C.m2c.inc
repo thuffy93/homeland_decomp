@@ -772,17 +772,7 @@ loop_3:
 }
 
 #ifdef MODULE_SERVER
-// The server's message stream (mpsStream's virtual writers).
-struct WStreamV {
-    virtual void d8();
-    virtual void U8(u8);
-    virtual void W16(u16);
-    virtual void W32(u32);
-    virtual void F32(f32);
-    virtual void d1C();
-    virtual void S8(s8);
-    virtual void S16(s16);
-};
+#include "game/ScriptStreamV.h"
 #endif
 
 void World139F34(int arg0, int arg1, u32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, int arg7, f32 farg0) {
@@ -802,17 +792,17 @@ loop_3:
     temp_r26_2 = M2C_FIELD(temp_r26, u16*, 0);
     if (((u8)SBC_A35EC((int)(0x1E7))) != 0) {
 #ifdef MODULE_SERVER
-        (*(WStreamV**)&SBD_4ACB8)->W16(temp_r26_2);
-        (*(WStreamV**)&SBD_4ACB8)->W32(arg2);
-        (*(WStreamV**)&SBD_4ACB8)->S16(arg0);
-        (*(WStreamV**)&SBD_4ACB8)->S16(arg1);
-        (*(WStreamV**)&SBD_4ACB8)->F32(farg0);
-        (*(WStreamV**)&SBD_4ACB8)->U8((u8)(s8)arg4);
-        (*(WStreamV**)&SBD_4ACB8)->U8((u8)(s8)arg5);
-        (*(WStreamV**)&SBD_4ACB8)->U8((u8)(s8)arg6);
-        (*(WStreamV**)&SBD_4ACB8)->U8((u8)(s8)arg3);
-        (*(WStreamV**)&SBD_4ACB8)->S8(arg7);
-        (*(WStreamV**)&SBD_4ACB8)->S8(0);
+        WSTREAM->W16(temp_r26_2);
+        WSTREAM->W32(arg2);
+        WSTREAM->S16(arg0);
+        WSTREAM->S16(arg1);
+        WSTREAM->F32(farg0);
+        WSTREAM->U8((u8)(s8)arg4);
+        WSTREAM->U8((u8)(s8)arg5);
+        WSTREAM->U8((u8)(s8)arg6);
+        WSTREAM->U8((u8)(s8)arg3);
+        WSTREAM->S8(arg7);
+        WSTREAM->S8(0);
 #else
         SBC_80018A94((int)((*(void**)&SBD_4ACB8)), (s16)((s16) temp_r26_2));
         SBC_80018ACC((int)((*(void**)&SBD_4ACB8)), (int)(arg2));

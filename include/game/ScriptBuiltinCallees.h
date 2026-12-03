@@ -1508,8 +1508,8 @@ void Zone1362DC__Fi(int);
 #define SBC_1362DC Zone1362DC__Fi
 void Zone136310__FiiUlUciffffi(int, int, int, int, f32, f32, f32, f32, int);
 #define SBC_136310 Zone136310__FiiUlUciffffi
-void Zone136454__FisUlUcUsScff(int, int, int, int, int, f32, f32, int);
-#define SBC_136454 Zone136454__FisUlUcUsScff
+void Zone136454__FiiUliiiff(int, int, int, int, int, f32, f32, int);
+#define SBC_136454 Zone136454__FiiUliiiff
 void Zone136584__FiiUlUci(int, int, int, int);
 #define SBC_136584 Zone136584__FiiUlUci
 void Zone136640__FiUl(int, int);
@@ -4677,8 +4677,8 @@ void Zone1362DC__Fi(int);
 #define SBC_1362DC Zone1362DC__Fi
 void Zone136310__FiiUlUciffffi(int, int, int, int, f32, f32, f32, f32, int);
 #define SBC_136310 Zone136310__FiiUlUciffffi
-void Zone136454__FisUlUcUsScff(int, int, int, int, int, f32, f32, int);
-#define SBC_136454 Zone136454__FisUlUcUsScff
+void Zone136454__FiiUliiiff(int, int, int, int, int, f32, f32, int);
+#define SBC_136454 Zone136454__FiiUliiiff
 void Zone136584__FiiUlUci(int, int, int, int);
 #define SBC_136584 Zone136584__FiiUlUci
 void Zone136640__FiUl(int, int);

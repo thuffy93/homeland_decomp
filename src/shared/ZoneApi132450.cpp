@@ -153,8 +153,7 @@ int Zone134280() {
 
 int Zone1342A8(int p0) {
     int t0 = SBC_11AA58();
-    int t2 = SBC_BD92C(SBC_11EA74(p0));
-    return SBC_1049FC(t0, 1, t2);
+    return SBC_1049FC(t0, 1, SBC_BD92C(SBC_11EA74(p0)));
 }
 
 int Zone1342F8() {
