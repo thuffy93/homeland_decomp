@@ -1496,6 +1496,8 @@ void Host13F0C0(int p0, int p1, f32 fp0, f32 fp1, f32 fp2) {
 #endif
 }
 
+#pragma push
+#pragma optimization_level 1
 void Host13F1B0(int point, u32 a, u32 b, f32 angle) {
     Camera* zone;
     SAccountPlayer* me = Acc();
@@ -1521,6 +1523,7 @@ void Host13F1B0(int point, u32 a, u32 b, f32 angle) {
         SBC_A3668();
     }
 }
+#pragma pop
 
 void Host13F30C(int p0, int p1, int p2) {
 #ifdef MODULE_SERVER
@@ -1552,6 +1555,11 @@ void Host13F30C(int p0, int p1, int p2) {
 #endif
 }
 
+#ifndef MODULE_SERVER
+// (no common subexpressions in the alone build)
+#pragma push
+#pragma optimization_level 1
+#endif
 void Host13F3D4(int p0, int p1) {
 #ifdef MODULE_SERVER
     int t1 = SBC_C388C(SBC_11AA24());
@@ -1577,6 +1585,9 @@ void Host13F3D4(int p0, int p1) {
     }
 #endif
 }
+#ifndef MODULE_SERVER
+#pragma pop
+#endif
 
 void Host13F480(int p0, int p1, f32 fp0) {
 #ifdef MODULE_SERVER
