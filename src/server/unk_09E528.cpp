@@ -937,6 +937,12 @@ static void OnWhisperChange();
 static void OnWhisperDone();
 
 // Whispering to the picked player: the text is typed on a keyboard.
+// The pad's port, read through a call (the address goes straight to the
+// argument register).
+static inline u8 PadPort(const PlayerPad* pad) {
+    return pad->mPort;
+}
+
 int CastWhisper() {
     SCreature* c = gActingList.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
@@ -945,10 +951,10 @@ int CastWhisper() {
     if (c->mType != 0x8011) {
         return 2;
     }
-    fn_8001BCF4(0x2A, lbl_4_rodata_29E70.mPort, OnWhisperChange, OnWhisperDone, 0, 0, -1, 3);
+    fn_8001BCF4(0x2A, PadPort(&lbl_4_rodata_29E70), OnWhisperChange, OnWhisperDone, 0, 0, -1, 3);
     sWhisperFrame = new FrameText(0x44, 0x64, 0x15, 2);
     sWhisperTo = c->mId;
-    return 6;
+    return 5;
 }
 
 static void OnWhisperChange() {
@@ -1118,7 +1124,7 @@ int UnlockOption(int i) {
         lbl_4_bss_55854->Begin(0);
         fn_4_6D424();
     }
-    return 1;
+    return 0;
 }
 
 void CloseWhisper() {
