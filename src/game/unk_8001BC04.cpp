@@ -1805,9 +1805,9 @@ void fn_8001EB9C(void* ctx) {
     KUVTable t = lbl_800E2898;
     KTexRect face;
     KTexRect lower;
-    KTexRect mark;
-    int x = lbl_804D58A8 + 0xB;
     int y = lbl_804D58AA + 0xB;
+    int x = lbl_804D58A8 + 0xB;
+    KTexRect mark;
     fn_8002FC08(2);
     face.u0 = t.e[lbl_804D58A0].u;
     face.v0 = t.e[lbl_804D58A0].v;
