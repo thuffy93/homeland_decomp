@@ -95,3 +95,29 @@ The link-all build fails when code reaches a large object through small-data (sd
 1. Boot the link-all build in Dolphin. A unit that crashes or misbehaves there
    has a real logic bug; a NonMatching score alone doesn't show that.
 2. Shiftability: add padding to one function and check the game still runs.
+
+## Booting it
+
+Make a test disc from your r3 image with every module replaced:
+
+    python3 tools/allbin.py --iso "<r3 iso>" build-iso \
+        --file main.dol=build/GHEE91/main.dol --file start.rel=build/GHEE91/start/start.rel \
+        --file alone.rel=build/GHEE91/alone/alone.rel --file client.rel=build/GHEE91/client/client.rel \
+        --file server.rel=build/GHEE91/server/server.rel <empty dir> out.iso
+
+As of 2026-12-03 it reaches the title screen in Dolphin. (`build-iso` rewrites
+the all.bin offset table inside main.dol; it now finds the table by its
+contents. Before, it wrote at the original's address, which in a rebuilt DOL
+is other data, and the boot hung loading the sound table.)
+
+Disable Dolphin game patches that write fixed addresses (e.g. a "local
+master server" hostname patch at 0x800E2D10): the full-source build moves data.
+
+## Bisecting a boot problem
+
+`LINK_ALL_ORIG=<file>` (one object-name glob per line, e.g. `avetcp/*`) makes
+those NonMatching objects link the original code instead of their source;
+their link-all data files are dropped to match. To bisect inside a main.dol
+unit, `#if 0` functions out and give the original asm through
+`LINK_ALL_EXTRA_DOL=linkall/<file>.s` (comma-separated extra files; RELs get
+hidden functions filled in by gen_missing.py automatically).

@@ -327,6 +327,14 @@ def patched_dol(src, new_offsets, base=None):
     """main.dol (src's, or base bytes) with the all.bin offset table replaced."""
     dol = bytearray(src.dol if base is None else base)
     o = src.dol_offset(OFFSET_TABLE, 4 * (ENTRY_COUNT + 1))
+    if base is not None:
+        # A rebuilt main.dol (e.g. the full-source build) may have moved the
+        # table: find it by its contents, not the original's address.
+        table = src.dol[o:o + 4 * (ENTRY_COUNT + 1)]
+        found = bytes(dol).find(table)
+        if found >= 0:
+            dol[found:found + len(table)] = struct.pack(f">{ENTRY_COUNT + 1}I", *new_offsets)
+            return bytes(dol)
     if base is not None and dol[:0xE4] != bytearray(src.dol[:0xE4]):
         # header may differ (extra sections); the table's section must not move
         offs = struct.unpack_from(">18I", dol, 0)

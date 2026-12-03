@@ -13,6 +13,7 @@
 ###
 
 import argparse
+import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -374,7 +375,13 @@ def Rel(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 
 
 Matching = True                   # Object matches and should be linked
-NonMatching = bool(args.link_all)  # Object does not match; linked only with --link-all
+class _LinkAllNonMatching:
+    """NonMatching in a --link-all build: resolved to True/False below."""
+    def __bool__(self) -> bool:
+        return True
+
+
+NonMatching = _LinkAllNonMatching() if args.link_all else False  # Object does not match; linked only with --link-all
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
 
@@ -2791,6 +2798,8 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
 # yet (raw bytes from the original; see docs/full_source_build.md). Linked only
 # in the full-source build.
 LINK_ALL_EXTRA_DOL = ["linkall/unk_8001BC04_data.c", "linkall/unk_80036870_data.c", "linkall/main_extra.c"]
+if os.environ.get("LINK_ALL_EXTRA_DOL"):  # bisecting: extra link-all files (src-relative)
+    LINK_ALL_EXTRA_DOL += os.environ["LINK_ALL_EXTRA_DOL"].split(",")
 if args.link_all:
     config.libs.append(
         {
@@ -2829,6 +2838,31 @@ if args.link_all:
         return objects + LINK_ALL_EXTRA_REL.get(module_id, [])
 
     config.link_order_callback = link_all_order
+
+    # Bisecting a boot problem: LINK_ALL_ORIG names a file of object names
+    # (fnmatch globs, one per line, # comments) that link the original code
+    # instead of their NonMatching source (docs/full_source_build.md).
+    import fnmatch
+    _orig = []
+    if os.environ.get("LINK_ALL_ORIG"):
+        for _line in Path(os.environ["LINK_ALL_ORIG"]).read_text().splitlines():
+            _line = _line.split("#")[0].strip()
+            if _line:
+                _orig.append(_line)
+    for _lib in config.libs:
+        for _obj in _lib.get("objects", []):
+            if isinstance(_obj.completed, _LinkAllNonMatching):
+                _obj.completed = not any(fnmatch.fnmatch(_obj.name, g) for g in _orig)
+    # a unit's link-all data file goes when the unit links the original
+    _back = {Path(_obj.name).stem for _lib in config.libs for _obj in _lib.get("objects", [])
+             if _obj.completed is False and any(fnmatch.fnmatch(_obj.name, g) for g in _orig)}
+    _owner = {"main_extra": "unk_8000DAF0"}  # main_extra.c holds that unit's constant
+    _drop = [f for f in LINK_ALL_EXTRA_DOL
+             if _owner.get(Path(f).stem, Path(f).stem.removesuffix("_data")) in _back]
+    for _f in _drop:
+        LINK_ALL_EXTRA_DOL.remove(_f)
+    for _lib in config.libs:
+        _lib["objects"] = [o for o in _lib.get("objects", []) if o.name not in _drop]
 
     # Sources can tell a link-all build apart (#ifdef LINK_ALL), e.g. to leave
     # out dead code the original's linker dropped.
