@@ -31,7 +31,7 @@ void ZoneLoad(SZone* zone);            // alone 0x10722C (placeholder)
 void ZoneUpdate1017BC(SZone* zone);    // alone 0x1017BC (placeholder)
 void ScriptRelease(void* self);        // alone 0x11E870 (placeholder)
 void FindPlace(Vec2* out, struct Camera* area, const Vec2* pos, struct PlaceObject* obj, u8 strict);
-extern "C" void ZoneObjB04__FPv(ZoneTask* task, int mode, void* obj); // alone 0x106B04 (placeholder)
+void Host106B04(ZoneTask* task, int mode, u8* script); // unk_106A78.cpp (placeholder)
 extern s8 gZonesActive;                // alone .bss 0x49A3A (placeholder)
 
 extern CellArray sZones; // the zones (TObjArray<SZone>)
@@ -96,10 +96,7 @@ static int CompareCreatures(const void* a, const void* b);
 
 
 int UnkModeFrameFunc(int start);
-#ifdef MODULE_SERVER
-#define fn_2_106F04 fn_4_5DC88
-#endif
-extern "C" void fn_2_106F04(ZoneTask* task); // unk_106A78.cpp (placeholder)
+void Host106F04(ZoneTask* task); // unk_106A78.cpp (placeholder)
 void EventTick(ZoneEvent* ev);               // Host10DBD4.cpp
 
 
@@ -292,12 +289,11 @@ extern CellArray gNetObjects; // the net objects (creatures and items)
 
 
 #ifdef MODULE_SERVER
-#define fn_2_106C88 fn_4_5D9F4
 #define ZONE_OBJ_4E0 0x520
 #else
 #define ZONE_OBJ_4E0 0x4E0
 #endif
-extern "C" void fn_2_106C88(void* obj, int a, int b); // unk_106A78.cpp (placeholder)
+void Host106C88(ZoneTask* task, int unused, int result); // unk_106A78.cpp (placeholder)
 
 
 
@@ -578,7 +574,7 @@ void SZone::Update() {
     case kStateLoaded:
         return;
     case kStateRunning:
-        fn_2_106F04(&mTask);
+        Host106F04(&mTask);
         for (ObjectRange it = ObjectRange((Camera*)this); it.mCur < it.mEnd; it.Next()) {
             c = *it.mCur;
             if (!(c->mFlags48 & 8) && !c->mFlags48) {
@@ -1150,7 +1146,7 @@ void SZone::Search(SCreature* c, int point) {
     }
 }
 void SZone::StartTask(int mode, void* obj) {
-    ZoneObjB04__FPv(&mTask, mode, obj);
+    Host106B04(&mTask, mode, (u8*)obj);
 }
 // Tells the clients each player here is released (message 0x1D2), then
 // passes a and b on to the object at +0x4E0 (placeholder).
@@ -1167,7 +1163,7 @@ void SZone::ReleasePlayers(int a, int b) {
             }
         }
     }
-    fn_2_106C88((u8*)this + ZONE_OBJ_4E0, a, b);
+    Host106C88((ZoneTask*)((u8*)this + ZONE_OBJ_4E0), a, b);
 }
 void SZone::PlacePlayersAt(u16 entry) {
     if (*(int*)((u8*)this + ZONE_OBJ_4E0 + 4) == 0) {

@@ -900,10 +900,10 @@ int Host106AE8__FPv(void*);
 #define SBC_106AE8 Host106AE8__FPv
 int Host106D88__FPv(int);
 #define SBC_106D88 Host106D88__FPv
-int fn_4_5DB38(int, int, int);
-#define SBC_106DB4 fn_4_5DB38
-int fn_4_5DCB8(void*);
-#define SBC_106F34 fn_4_5DCB8
+int Host106DB4__FPviP11ScriptValue(int, int, int);
+#define SBC_106DB4 Host106DB4__FPviP11ScriptValue
+int Host106F34__FP8ZoneTask(void*);
+#define SBC_106F34 Host106F34__FP8ZoneTask
 void ResetZoneLoader__Fv(void);
 #define SBC_107200 ResetZoneLoader__Fv
 u8 ZoneLoaderIdle__Fv(void);
@@ -4059,10 +4059,10 @@ int Host106AE8__FPv(void*);
 #define SBC_106AE8 Host106AE8__FPv
 int Host106D88__FPv(int);
 #define SBC_106D88 Host106D88__FPv
-int fn_2_106DB4(int, int, int);
-#define SBC_106DB4 fn_2_106DB4
-int fn_2_106F34(void*);
-#define SBC_106F34 fn_2_106F34
+int Host106DB4__FPviP11ScriptValue(int, int, int);
+#define SBC_106DB4 Host106DB4__FPviP11ScriptValue
+int Host106F34__FP8ZoneTask(void*);
+#define SBC_106F34 Host106F34__FP8ZoneTask
 void ResetZoneLoader__Fv(void);
 #define SBC_107200 ResetZoneLoader__Fv
 u8 ZoneLoaderIdle__Fv(void);
