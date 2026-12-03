@@ -106,7 +106,7 @@ s32 fn_8009436C(s32 arg0, u32 arg1);
 u8 *fn_80094458(s32 arg0, s32 arg1, s8 arg2);
 s32 fn_800945E8(u8 *arg0);
 s32 fn_80094698(void);
-u16 fn_80094760(u16* w, s16 n);
+u16 fn_80094760();
 void fn_800948FC(void);
 void fn_80094930(void);
 s32 fn_80094978(void);
@@ -786,7 +786,10 @@ loop_9:
 
 /* The ones' complement sum of n 16-bit words (BSD in_cksum style; an odd
  * leading byte is folded in through a byte union). */
-u16 fn_80094760(u16* w, s16 n) {
+u16 fn_80094760(w, n)
+u16* w;
+s16 n;
+{
     union {
         u8 c[2];
         u16 s;

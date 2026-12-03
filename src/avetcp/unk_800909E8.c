@@ -1487,101 +1487,122 @@ s16 fn_80092D5C(u8 *arg0) {
 }
 
 s16 fn_80092EA4(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4) {
-    s32 sp48;
-    s32 sp44;
-    s16 sp42;
-    s8 sp41;
-    s8 sp40;
-    s32 sp1E;
-    s8 sp1D;
-    s8 sp1C;
-    s16 temp_r3;
-    s16 temp_r3_2;
-    s16 temp_r5;
-    s32 var_r30;
+    s32 link;
+    s32 ifx;
+    u8 *src;
+    s32 tgt;
+    IoList *q;
+    struct {
+        u8 mType;
+        u8 mCode;
+        s16 mSum;
+        s32 mRsv;
+        u8 mTarget[0x10];
+    } ns;
+    struct {
+        u8 mType;
+        u8 mLen;
+        u8 mLla[0x22];
+    } opt;
+    s16 n;
+    s16 len;
+    s32 fn_800818FC(void *dst, void *src, s16 len);
 
-    var_r30 = arg4;
-    if (fn_8008FEA0(arg1) != 0) {
+    q = (IoList *)arg0;
+    tgt = arg1;
+    src = arg2;
+    ifx = arg3;
+    link = arg4;
+    if (fn_8008FEA0(tgt) != 0) {
         return -0x10E;
     }
-    if (fn_8008FEA0(arg2 + 0x10) != 0) {
-        var_r30 = 0;
+    if (fn_8008FEA0(src + 0x10) != 0) {
+        link = 0;
     }
-    if (fn_8008FEBC(arg2) == 0) {
-        temp_r3 = fn_8008F540(arg2, arg3);
-        if (temp_r3 < 0) {
-            return temp_r3;
+    if (fn_8008FEBC(src) == 0) {
+        n = fn_8008F540(src, ifx);
+        if (n < 0) {
+            return n;
         }
-        temp_r3_2 = fn_8008F9B4(&sp1E, 0x20, arg3);
-        if (temp_r3_2 > 0) {
-            temp_r5 = temp_r3_2 + 2;
-            sp1C = 1;
-            sp1D = (s8) (temp_r5 >> 3);
-            FIELD(arg0, s32 *, 8) += temp_r5;
-            FIELD((arg0 + (FIELD(arg0, s32 *, 4) * 0xC)), s16 *, 0xC) = temp_r5;
-            fn_800818FC(arg0 + ((FIELD(arg0, s32 *, 4) * 0xC) + 0x10), &sp1C, temp_r5);
-            FIELD(arg0, s32 *, 4) += 1;
+        n = fn_8008F9B4(opt.mLla, 0x20, ifx);
+        if (n > 0) {
+            len = n + 2;
+            opt.mType = 1;
+            opt.mLen = len >> 3;
+            q->unk8 += len;
+            q->mVecs[q->mCount].mLen = len;
+            fn_800818FC(&q->mVecs[q->mCount].mCur, &opt, len);
+            q->mCount++;
         }
-        goto block_9;
     }
-block_9:
-    FIELD(arg2, s16 *, 0x24) = 0;
-    FIELD(arg2, s32 *, 0x20) = 0;
-    FIELD(arg2, u8 *, 0x27) = 0x3AU;
-    FIELD(arg2, u8 *, 0x26) = 0xFF;
-    FIELD(arg0, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) + 0x18);
-    FIELD((arg0 + (FIELD(arg0, s32 *, 4) * 0xC)), s16 *, 0xC) = 0x18;
-    fn_800818FC(arg0 + ((FIELD(arg0, s32 *, 4) * 0xC) + 0x10), &sp40, 0x18);
-    FIELD(arg0, s32 *, 4) += 1;
-    sp40 = 0x87;
-    sp41 = 0;
-    sp44 = 0;
-    fn_80074960((void*)((u8*)&sp48), (const void*)(arg1), (u32)(0x10));
-    sp42 = 0;
-    sp42 = fn_8008C4F0(arg2, arg2 + 0x10, FIELD(arg2, u8 *, 0x27), arg0, 1);
-    return fn_8008C058(arg0, arg2, arg3, var_r30);
+    *(s16 *)(src + 0x24) = 0;
+    *(s32 *)(src + 0x20) = 0;
+    src[0x27] = 0x3A;
+    src[0x26] = 0xFF;
+    q->unk8 += 0x18;
+    q->mVecs[q->mCount].mLen = 0x18;
+    fn_800818FC(&q->mVecs[q->mCount].mCur, &ns, 0x18);
+    q->mCount++;
+    ns.mType = 0x87;
+    ns.mCode = 0;
+    ns.mRsv = 0;
+    fn_80074960(ns.mTarget, (void *)tgt, 0x10);
+    ns.mSum = 0;
+    ns.mSum = fn_8008C4F0(src, src + 0x10, src[0x27], q, 1);
+    return fn_8008C058(q, src, ifx, link);
 }
 
 s32 fn_80093054(u8 *arg0, u8 *arg1, s32 arg2) {
-    s32 sp3C;
-    s16 sp3A;
-    s8 sp39;
-    s8 sp38;
-    s32 sp16;
-    s8 sp15;
-    s8 sp14;
-    s16 temp_r3;
-    s16 temp_r5;
+    s32 ifx;
+    u8 *src;
+    IoList *q;
+    struct {
+        u8 mType;
+        u8 mCode;
+        s16 mSum;
+        s32 mRsv;
+    } rs;
+    struct {
+        u8 mType;
+        u8 mLen;
+        u8 mLla[0x22];
+    } opt;
+    s16 n;
+    s16 len;
+    s32 fn_800818FC(void *dst, void *src, s16 len);
 
-    if (fn_8008FEA0(arg1 + 0x10) == 0) {
+    q = (IoList *)arg0;
+    src = arg1;
+    ifx = arg2;
+    if (fn_8008FEA0(src + 0x10) == 0) {
         return -0x10E;
     }
-    if (fn_8008FEBC(arg1) == 0) {
-        temp_r3 = fn_8008F9B4(&sp16, 0x20, arg2);
-        if (temp_r3 > 0) {
-            temp_r5 = temp_r3 + 2;
-            sp14 = 1;
-            sp15 = (s8) (temp_r5 >> 3);
-            FIELD(arg0, s32 *, 8) += temp_r5;
-            FIELD((arg0 + (FIELD(arg0, s32 *, 4) * 0xC)), s16 *, 0xC) = temp_r5;
-            fn_800818FC(arg0 + ((FIELD(arg0, s32 *, 4) * 0xC) + 0x10), &sp14, temp_r5);
-            FIELD(arg0, s32 *, 4) += 1;
+    if (fn_8008FEBC(src) == 0) {
+        n = fn_8008F9B4(opt.mLla, 0x20, ifx);
+        if (n > 0) {
+            len = n + 2;
+            opt.mType = 1;
+            opt.mLen = len >> 3;
+            q->unk8 += len;
+            q->mVecs[q->mCount].mLen = len;
+            fn_800818FC(&q->mVecs[q->mCount].mCur, &opt, len);
+            q->mCount++;
         }
     }
-    FIELD(arg1, s16 *, 0x24) = 0;
-    FIELD(arg1, s32 *, 0x20) = 0;
-    FIELD(arg1, u8 *, 0x27) = 0x3AU;
-    FIELD(arg1, u8 *, 0x26) = 0xFF;
-    FIELD(arg0, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) + 8);
-    FIELD((arg0 + (FIELD(arg0, s32 *, 4) * 0xC)), s16 *, 0xC) = 8;
-    fn_800818FC(arg0 + ((FIELD(arg0, s32 *, 4) * 0xC) + 0x10), &sp38, 8);
-    FIELD(arg0, s32 *, 4) += 1;
-    sp38 = 0x85;
-    sp39 = 0;
-    sp3C = 0;
-    sp3A = 0;
-    sp3A = fn_8008C4F0(arg1, arg1 + 0x10, FIELD(arg1, u8 *, 0x27), arg0, 1);
-    return fn_8008C058(arg0, arg1, arg2, 0);
+    *(s16 *)(src + 0x24) = 0;
+    *(s32 *)(src + 0x20) = 0;
+    src[0x27] = 0x3A;
+    src[0x26] = 0xFF;
+    q->unk8 += 8;
+    q->mVecs[q->mCount].mLen = 8;
+    fn_800818FC(&q->mVecs[q->mCount].mCur, &rs, 8);
+    q->mCount++;
+    rs.mType = 0x85;
+    rs.mCode = 0;
+    rs.mRsv = 0;
+    rs.mSum = 0;
+    rs.mSum = fn_8008C4F0(src, src + 0x10, src[0x27], q, 1);
+    return fn_8008C058(q, src, ifx, 0);
 }
 
 /* A queued-packet list (fn_80081C44). */

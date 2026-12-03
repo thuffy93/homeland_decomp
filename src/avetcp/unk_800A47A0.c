@@ -63,7 +63,7 @@ s32 fn_800A4F88(u8 *arg0);
 void fn_800A51A0(s16 arg0, s16 arg1, u8 *arg2, s16 *arg3, s16 *arg4);
 s16 fn_800A5298(u8 *arg0, u8 *arg1, u8 **arg2);
 s32 fn_800A54AC(s16 arg0);
-s16 fn_800A5788(s32 arg0, s16 arg1);
+s16 fn_800A5788();
 void fn_800A589C(void);
 s32 fn_800A58C0(void);
 void fn_800A591C(void);
@@ -676,7 +676,10 @@ block_33:
     return 0;
 }
 
-s16 fn_800A5788(s32 arg0, s16 arg1) {
+s16 fn_800A5788(arg0, arg1)
+s32 arg0;
+s16 arg1;
+{
     u16 sp18;
     s32 sp14;
     s16 var_r29;

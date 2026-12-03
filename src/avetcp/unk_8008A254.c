@@ -79,7 +79,7 @@ s32 fn_8008B230(s32 arg0);
 s32 fn_8008B250(u32 arg0, s16 arg1);
 s32 fn_8008B2D8(u32 arg0);
 s32 fn_8008B2F0(s16 arg0);
-s16 *fn_8008B34C(s16 arg0);
+s16 *fn_8008B34C();
 s32 fn_8008B394(s32 arg0, s32 arg1);
 
 s32 fn_8008A254(void) {
@@ -750,7 +750,9 @@ s32 fn_8008B2F0(s16 arg0) {
     return 0;
 }
 
-s16 *fn_8008B34C(s16 arg0) {
+s16 *fn_8008B34C(arg0)
+s16 arg0;
+{
     s16 *temp_r3;
 
     if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A22A0, s16 *, 2))) {

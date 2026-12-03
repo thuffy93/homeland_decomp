@@ -24,7 +24,7 @@ s16 fn_80088B20(AveAddr* a, AveAddr* b);
 s16 fn_80088A30(IoList* list, AveAddr* to, AveAddr* from, s32 a, s32 b, s32 proto);
 s32 fn_80088C80(AveAddr* a);
 s16 fn_80084F04(s16 n, s16 mtu);
-s32 fn_8009DAB0(IoList* list, AveAddr* from, AveAddr* to, s16 port, RecvCallback cb, s32 n);
+s32 fn_8009DAB0();
 void fn_8009DB58(RecvCallback cb, void* info, IoList* list);
 s32 fn_80094C80(void (*task)(void));
 s32 fn_80094D08(s32 ms, s32 a, void (*task)(void));
@@ -237,7 +237,13 @@ s32 fn_8009C8BC(s16 n) {
 }
 
 /* Connects block n to a remote address and port, with its callbacks. */
-s32 fn_8009C944(s16 n, AveAddr* addr, s16 port, s32 event, RecvCallback cb) {
+s32 fn_8009C944(n, addr, port, event, cb)
+s16 n;
+AveAddr* addr;
+s16 port;
+s32 event;
+RecvCallback cb;
+{
     Ucb* u;
 
     if (n < 0 || n >= gUdp.mCount) {
@@ -266,7 +272,11 @@ s32 fn_8009C944(s16 n, AveAddr* addr, s16 port, s32 event, RecvCallback cb) {
 u16 fn_8009CC5C(void);
 
 /* Binds block n to a local address and port (0: a free one). */
-s32 fn_8009CA28(s16 n, AveAddr* addr, u16 port) {
+s32 fn_8009CA28(n, addr, port)
+s16 n;
+AveAddr* addr;
+u16 port;
+{
     s16 i;
     Ucb* p;
     Ucb* u;

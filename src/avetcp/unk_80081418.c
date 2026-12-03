@@ -65,7 +65,7 @@ s32 fn_800814A0(BufCursor* c) {
 
 /* IoVec/IoList: include/avetcp/avetcp.h. */
 
-u16 fn_80094760(const u8* data, s16 words); /* the ones' complement sum of words */
+u16 fn_80094760(); /* the ones' complement sum of words */
 
 /* The ones' complement checksum over a list's pieces (from the last when
  * reverse is 1, else from the second); an odd byte carries to the next. */

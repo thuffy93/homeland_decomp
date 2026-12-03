@@ -125,8 +125,8 @@ s16 fn_80089A10(IoList *list, u32 arg1, u32 arg2, u8 arg3, u8 arg4, u8 arg5, s8 
 u16 fn_80089EC8(s32 arg0, s32 arg1, s8 arg2, u8 *arg3, s16 arg4);
 u16 fn_80089F7C(IoList *list, s16 reverse);
 s32 fn_80089FB8(s16 arg0);
-s32 fn_8008A040(s16 arg0, s32 arg1, s32 arg2, u32 arg3);
-s32 fn_8008A0B0(s16 arg0, u32 arg1, u8 arg2);
+s32 fn_8008A040();
+s32 fn_8008A0B0();
 s16 fn_8008A1D4(void);
 
 s32 fn_80088F2C(void) {
@@ -672,7 +672,12 @@ s32 fn_80089FB8(s16 arg0) {
     return 0;
 }
 
-s32 fn_8008A040(s16 arg0, s32 arg1, s32 arg2, u32 arg3) {
+s32 fn_8008A040(arg0, arg1, arg2, arg3)
+s16 arg0;
+s32 arg1;
+s32 arg2;
+u32 arg3;
+{
     struct RawEnt { u8 pad0[4]; u16 m4; u8 pad6[2]; s32 m8; u8 padC[4]; u32 m10; s32 m14; u8 pad18[4]; } *e;
     struct RawTab { s16 mCount; u8 pad2[2]; struct RawEnt *mEnts; } *t;
 
@@ -680,7 +685,8 @@ s32 fn_8008A040(s16 arg0, s32 arg1, s32 arg2, u32 arg3) {
     if ((arg0 >= t->mCount) || (arg0 < 0)) {
         return -4;
     }
-    e = &t->mEnts[arg0];
+    e = t->mEnts;
+    e += arg0;
     if (e->m4 == 0) {
         return -4;
     }
@@ -693,7 +699,11 @@ s32 fn_8008A040(s16 arg0, s32 arg1, s32 arg2, u32 arg3) {
     return 0;
 }
 
-s32 fn_8008A0B0(s16 arg0, u32 arg1, u8 arg2) {
+s32 fn_8008A0B0(arg0, arg1, arg2)
+s16 arg0;
+u32 arg1;
+u8 arg2;
+{
     IpState *ip;
     RawSock *sock;
     s16 i;

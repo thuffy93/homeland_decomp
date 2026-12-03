@@ -102,7 +102,7 @@ s32 fn_8007E3EC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
 s16 fn_8007E528(void);
 s16 fn_8007E5A4(void);
 s32 fn_8007E634(u8 *arg0);
-s16 fn_8007E6FC(s32 unused, s16 arg1, u8 *arg2);
+s16 fn_8007E6FC(s16 unused, s16 arg1, u8 *arg2);
 s16 fn_8007E890(u8 *arg0, u8 *arg1);
 
 void fn_8007D614(void) {
@@ -719,7 +719,7 @@ typedef struct PppLinkCfg {
     s32 m34;
     } PppLinkCfg;
 
-s16 fn_8007E6FC(s32 unused, s16 arg1, u8 *arg2) {
+s16 fn_8007E6FC(s16 unused, s16 arg1, u8 *arg2){
     struct {
         s32 mMode;
         s32 mAuth;

@@ -147,8 +147,8 @@ s32 fn_8009D3C0(s32 h, s32 a, s32 b, IpOpts* opts, s8 count, UserPiece* pieces) 
     return r;
 }
 
-s16 fn_8008A040(s16 n, s32 a, s32 b, s32 c);
-s16 fn_8008A0B0(s16 n, s32 a, s32 b);
+s16 fn_8008A040();
+s16 fn_8008A0B0();
 s32 fn_8008A1D4(void);
 
 s16 fn_8009D594(s32 a, s32 b, s32 c, s32 d, s32 e) {
@@ -286,8 +286,8 @@ s32 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count
     return r;
 }
 
-s16 fn_8009C944(s16 n, AveAddr* addr, s32 a, s32 b, RecvCallback cb);
-s16 fn_8009CA28(s16 n, AveAddr* addr, s32 a);
+s16 fn_8009C944();
+s16 fn_8009CA28();
 s32 fn_8009CB7C(void);
 
 s16 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback cb) {
@@ -329,7 +329,14 @@ s16 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback 
 }
 
 
-s32 fn_8009DAB0(IoList* list, AveAddr* from, AveAddr* to, s16 port, RecvCallback cb, s32 n) {
+s32 fn_8009DAB0(list, from, to, port, cb, n)
+IoList* list;
+AveAddr* from;
+AveAddr* to;
+s16 port;
+RecvCallback cb;
+s32 n;
+{
     UdpRecvInfo info;
 
     info.mHandle = n | 0x400;
@@ -418,7 +425,7 @@ s32 fn_8009DCDC(s16 n, TcbCallback cb, s32 result, s32* arg) {
 s16 fn_80098AF4(s32 n);
 s16 fn_80098CC4(s16 n, BufCursor* c, s16 len, u32 cb);
 
-s16 tcp_receive(s32 h, u32 cb, s16 len, s32 buf) {
+s16 tcp_receive(s32 h, s16 cb, s16 len, s32 buf){
     BufCursor c;
     s16 n;
     s16 r;
