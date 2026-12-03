@@ -222,29 +222,33 @@ void GodStateHandler::Draw() {
 // A zone of the server starts: the god learns of its world (a message the
 // first time), and the screen hears of it; the event zones open the detail
 // screen.
+static inline bool GodFlagOn(GodStateHandler* h, u32 i) {
+    if (i >= 0x4C) {
+        HANG();
+    }
+    return ((1 << (i & 7)) & (s8)h->mGodFlags[i >> 3]) != 0;
+}
+static inline void GodFlagSet(GodStateHandler* h, u32 i) {
+    if (i >= 0x4C) {
+        HANG();
+    }
+    h->mGodFlags[i >> 3] |= 1 << (i & 7);
+}
 void GodStateHandler::AddZone(SZone* zone) {
     GodZone* z = (GodZone*)zone;
     int map = z->mMap;
-    u32 world = lbl_4_rodata_266A0[map];
+    int world = lbl_4_rodata_266A0[map];
     if (world != 0x4D) {
-        if (world >= 0x4C) {
-            HANG();
-        }
-        u8* byte = &mGodFlags[world >> 3];
-        int bit = 1 << (world & 7);
-        if (!(*byte & bit)) {
-            int m = z->mMap;
+        if (!GodFlagOn(this, world)) {
             const GodAreaInfo* info = GodMapArea(map);
+            int m = z->mMap;
             if (m != 0x13 && m != 0xBF && info->mName[0] != 0) {
                 char text[0x64];
                 sprintf(text, lbl_4_rodata_2632C, info->mName);
                 fn_4_139B0(text, 0, 0, 1);
             }
         }
-        if (world >= 0x4C) {
-            HANG();
-        }
-        *byte |= bit;
+        GodFlagSet(this, world);
     }
     if (mState != 0) {
         ((GodState*)mState)->OnZoneAdded(zone);
