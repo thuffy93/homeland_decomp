@@ -1733,6 +1733,7 @@ public:
 // A zone to enter: the map, the point and a name (SZonePointLoc.cpp).
 struct ZoneEntry {
     ZoneEntry();
+    ZoneEntry(const struct ZoneEntrySource* src); // SZonePointLoc.cpp
     void Set(int map, u16 point, const char* name);
     /* 0x0 */ s16 mMap;
     /* 0x2 */ u16 mPoint;

@@ -251,13 +251,13 @@ extern int sZones;
 #endif
 #define SBD_57B00 sZones
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_53370;
+extern int sMarked;
 #endif
-#define SBD_57B20 lbl_4_bss_53370
+#define SBD_57B20 sMarked
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_5339C;
+extern int sBitsAC;
 #endif
-#define SBD_57B4C lbl_4_bss_5339C
+#define SBD_57B4C sBitsAC
 #ifdef SBD_DECLARE
 extern int gWorldId;
 #endif
@@ -3392,13 +3392,13 @@ extern int sZones;
 #endif
 #define SBD_57B00 sZones
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_57B20;
+extern int sMarked;
 #endif
-#define SBD_57B20 lbl_2_bss_57B20
+#define SBD_57B20 sMarked
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_57B4C;
+extern int sBitsAC;
 #endif
-#define SBD_57B4C lbl_2_bss_57B4C
+#define SBD_57B4C sBitsAC
 #ifdef SBD_DECLARE
 extern int gWorldId;
 #endif
