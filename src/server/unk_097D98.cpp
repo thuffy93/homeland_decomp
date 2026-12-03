@@ -100,7 +100,7 @@ GodCreature* FindCreaturePanel(u16 id) {
     return 0;
 }
 
-GodPanel* PanelAt(const ScreenPos* at) {
+GodPanel* PanelAt(ScreenPos* at) {
     for (int i = 0; i < 0x4C; i++) {
         GodPanel* p = gGodDrawList[i];
         if (p != 0 && p->HitTest(at)) {

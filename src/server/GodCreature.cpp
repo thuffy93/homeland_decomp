@@ -26,7 +26,7 @@ void fn_4_9270(Balloon* b);
 void fn_4_92C4(Balloon* b, s16 a, const void* msg, int c, int d, u8 e);
 void fn_4_93F4(Balloon* b);
 }
-void GodDrawCreature(SCreature* c, const ScreenPos* at); // unk_0A4860
+void GodDrawCreature(SCreature* c, ScreenPos* at); // unk_0A4860
 void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner); // unk_09DB68
 
 // Hidden on the map (the flags at +0x21).
@@ -49,7 +49,7 @@ const char* GodCreature::Label() {
     return c->GetName();
 }
 
-u8 GodCreature::HitTest(const ScreenPos* at) {
+u8 GodCreature::HitTest(ScreenPos* at) {
     f32 dx = mPos.x - at->x;
     f32 dy = mPos.y - at->y;
     if (dx < 5.0f && dx > -5.0f && dy < 2.0f && dy > -9.0f) {

@@ -86,13 +86,10 @@ void GodStateDungeonView::GetCursor(ScreenPos* out) {
     out->y = sCursor.y;
 }
 
-#pragma push
-#pragma scheduling off
-void GodStateDungeonView::SetCursor(const ScreenPos* pos) {
+void GodStateDungeonView::SetCursor(ScreenPos* pos) {
     sCursor.x = pos->x;
     sCursor.y = pos->y;
 }
-#pragma pop
 
 int GodStateDungeonView::GetId() {
     return 2;

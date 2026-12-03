@@ -34,7 +34,7 @@ static inline f32 SqrtF(f32 x) {
     return x;
 }
 
-void GodDrawMarker(int kind, const ScreenPos* at, u32 count, u8 blink, u8 occupied); // unk_0A4860
+void GodDrawMarker(int kind, ScreenPos* at, u32 count, u8 blink, u8 occupied); // unk_0A4860
 
 void GodAreaTile::GetPos(ScreenPos* out) {
     if (mInfo == 0) {
@@ -56,7 +56,7 @@ GodAreaTile::GodAreaTile(u32 dungeon) {
     mIsArea = 0;
 }
 
-u8 GodAreaTile::HitTest(const ScreenPos* at) {
+u8 GodAreaTile::HitTest(ScreenPos* at) {
     Vec2 p(mInfo->mX, mInfo->mY);
     f32 dx = p.x - at->x;
     f32 dy = p.y - at->y;

@@ -263,7 +263,7 @@ void fn_4_A49F0(void) {
 
 // A marker (kind 0: big, 1: small, else medium): fading by its level when
 // fade, glowing when picked, with the level's digits.
-void GodDrawMarker(int kind, const ScreenPos* pos, u32 level, u8 picked, u8 fade) {
+void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
     if (level > 0x23) {
         HANG();
     }
@@ -363,7 +363,7 @@ struct SCreature {
     /* 0x492 */ u8 m492;
 };
 
-void GodDrawCreature(SCreature* c, const ScreenPos* at) {
+void GodDrawCreature(SCreature* c, ScreenPos* at) {
     f32 kx = 2.0f * lbl_4_bss_69588.mScaleX;
     f32 ky = 2.0f * lbl_4_bss_69588.mScaleY;
     s16 x = kx * (f32)(at->x - lbl_4_bss_695A4.x) / lbl_4_bss_69588.mWidth;

@@ -82,13 +82,10 @@ void GodStateWorldView::GetCursor(ScreenPos* out) {
     out->y = sCursor.y;
 }
 
-#pragma push
-#pragma scheduling off
-void GodStateWorldView::SetCursor(const ScreenPos* pos) {
+void GodStateWorldView::SetCursor(ScreenPos* pos) {
     sCursor.x = pos->x;
     sCursor.y = pos->y;
 }
-#pragma pop
 
 int GodStateWorldView::GetId() {
     return 1;

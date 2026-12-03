@@ -524,15 +524,12 @@ void GodStateDetailView::FocusOn(u16* id) {
     ShowPanel(FindCreaturePanel(*id));
 }
 
-#pragma push
-#pragma optimization_level 0
-void GodStateDetailView::SetTarget(const ScreenPos* pos, int value) {
+void GodStateDetailView::SetTarget(ScreenPos* pos, int value) {
     sTarget.x = pos->x;
     sTarget.y = pos->y;
     mFocus = (u16*)value;
     sHasTarget = 1;
 }
-#pragma pop
 
 // Picks the next marked creature after the picked one and centers on it.
 #pragma push
@@ -604,13 +601,10 @@ void GodStateDetailView::GetCursor(ScreenPos* out) {
     out->y = sCursor.y;
 }
 
-#pragma push
-#pragma optimization_level 0
-void GodStateDetailView::SetCursor(const ScreenPos* pos) {
+void GodStateDetailView::SetCursor(ScreenPos* pos) {
     sCursor.x = pos->x;
     sCursor.y = pos->y;
 }
-#pragma pop
 
 int GodStateDetailView::GetId() {
     return 3;

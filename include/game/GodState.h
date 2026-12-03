@@ -108,7 +108,7 @@ public:
     virtual void OnZoneRemoved(class SZone* zone); // fn_4_99494
     virtual void UpdateTexts();            // fn_4_992D4
     virtual void GetCursor(ScreenPos* out) = 0;
-    virtual void SetCursor(const ScreenPos* pos) = 0;
+    virtual void SetCursor(ScreenPos* pos) = 0;
     virtual int GetId();                   // fn_4_96000
     virtual void ShowLabel(const char* text, ScreenPos at); // fn_4_993A8 (placeholder)
     virtual void Cancel();                 // fn_4_9A018
@@ -159,7 +159,7 @@ public:
     virtual void OnZoneAdded(class SZone* zone);   // fn_4_9A278
     virtual void OnZoneRemoved(class SZone* zone); // fn_4_9A2C8
     virtual void GetCursor(ScreenPos* out);      // fn_4_9A2E8
-    virtual void SetCursor(const ScreenPos* pos); // fn_4_9A300
+    virtual void SetCursor(ScreenPos* pos); // fn_4_9A300
     virtual int GetId();                   // fn_4_9A318
 };
 
@@ -171,7 +171,7 @@ public:
     virtual void Enter(GodSystem* owner);  // fn_4_9A414
     virtual void Exit(GodSystem* owner);   // fn_4_9A5C0
     virtual void GetCursor(ScreenPos* out);      // fn_4_9A624
-    virtual void SetCursor(const ScreenPos* pos); // fn_4_9A63C
+    virtual void SetCursor(ScreenPos* pos); // fn_4_9A63C
     virtual int GetId();                   // fn_4_9A654
     virtual void Cancel();                 // fn_4_9A4C8
 };
@@ -187,7 +187,7 @@ public:
     GodPanel();          // fn_4_96F48
     virtual ~GodPanel(); // fn_4_96F58
     virtual const char* Label() = 0;                 // its name, or 0
-    virtual u8 HitTest(const ScreenPos* at) = 0;
+    virtual u8 HitTest(ScreenPos* at) = 0;
     virtual void Draw() = 0;
     virtual void DrawBalloon();                      // fn_4_97024: nothing
     virtual void GetPos(ScreenPos* out) = 0; // where it is on the map
@@ -219,7 +219,7 @@ public:
     GodAreaTile(u32 dungeon);  // fn_4_9795C (placeholder overload)
     virtual ~GodAreaTile();
     virtual const char* Label();
-    virtual u8 HitTest(const ScreenPos* at);
+    virtual u8 HitTest(ScreenPos* at);
     virtual void Draw();
     virtual void GetPos(ScreenPos* out);
 
@@ -266,7 +266,7 @@ GodAreaTile* FindTile(int tile);
 GodAreaTile* FindZoneTile(GodZone* zone);
 GodAreaTile* FindMapTile(int map);
 GodCreature* FindCreaturePanel(u16 id);
-GodPanel* PanelAt(const ScreenPos* at);
+GodPanel* PanelAt(ScreenPos* at);
 void UpdatePanels();
 void GodPanels97FC4(class SZone* zone); // a zone came up (nothing)
 void DrawPanels();
@@ -288,7 +288,7 @@ public:
     GodCreature(class SCreature* creature); // fn_4_9710C
     virtual ~GodCreature();
     virtual const char* Label();
-    virtual u8 HitTest(const ScreenPos* at);
+    virtual u8 HitTest(ScreenPos* at);
     virtual void Draw();
     virtual void DrawBalloon();
     virtual void GetPos(ScreenPos* out);
@@ -332,7 +332,7 @@ public:
     virtual void Exit(GodSystem* owner);
     virtual void UpdateTexts();
     virtual void GetCursor(ScreenPos* out);
-    virtual void SetCursor(const ScreenPos* pos);
+    virtual void SetCursor(ScreenPos* pos);
     virtual int GetId();
     virtual void Cancel();
 
@@ -344,7 +344,7 @@ public:
     int PickedValue();
     u8 SetZone(int zone);
     void FocusOn(u16* id);
-    void SetTarget(const ScreenPos* pos, int value);
+    void SetTarget(ScreenPos* pos, int value);
     void PickNext(u8 sound);
 
     /* 0x28 */ int mPhase; // 0: loading, 1: waiting, 2: shown
