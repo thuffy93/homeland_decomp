@@ -15,7 +15,9 @@ done
 python3 configure.py --non-matching --link-all >/dev/null
 for i in 1 2 3 4 5 6; do
     if ninja -k 0 >build/GHEE91/linkall_regen.log 2>&1; then
-        echo "link-all build links (pass $i)"; exit 0
+        echo "link-all build links (pass $i)"
+        python3 tools/linkall/check.py | tail -1
+        exit 0
     fi
     python3 tools/linkall/gen_missing.py
     python3 tools/linkall/map_nowhere.py

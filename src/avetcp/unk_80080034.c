@@ -372,7 +372,7 @@ s32 fn_800809EC(s32 arg0, s16 arg1, u16 arg2) {
     s16 var_r7;
     s32 var_r30;
 
-    var_r31 = 0 /* saved_reg_r31 */;
+    var_r31 = 0 /* saved_reg_r31: uninitialized in the original too (checked, tools/linkall/check.py) */;
     var_r6 = lbl_804A0AF8;
     var_r5 = 0;
 loop_5:

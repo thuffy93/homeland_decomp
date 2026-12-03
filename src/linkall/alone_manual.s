@@ -23,11 +23,17 @@
 # SCreature's vtable slots 0x90/0x94 are null in the original (pure virtual);
 # the source declares them. Never called: trap like the game's own hangs.
 .balign 4
+# link-all expected-ref V90__9SCreatureFi: vtable slot only; null in the original, so a call crashes there too
+# link-all expected-ref V94__9SCreatureFv: vtable slot only; null in the original, so a call crashes there too
 .fn V90__9SCreatureFi, global
-	b V90__9SCreatureFi
+	lis r12, 0xDEAD
+	lwz r0, 0x20(r12) # link-all trap 20: a crash at 0xDEAD0020 means V90__9SCreatureFi was reached
+	b .
 .endfn V90__9SCreatureFi
 
 .balign 4
 .fn V94__9SCreatureFv, global
-	b V94__9SCreatureFv
+	lis r12, 0xDEAD
+	lwz r0, 0x21(r12) # link-all trap 21: a crash at 0xDEAD0021 means V94__9SCreatureFv was reached
+	b .
 .endfn V94__9SCreatureFv

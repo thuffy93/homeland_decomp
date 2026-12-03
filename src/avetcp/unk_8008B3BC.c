@@ -1869,7 +1869,7 @@ s16 arg1;
     u8 *var_r29;
     u8 *var_r31;
 
-    var_r29 = 0 /* saved_reg_r29 */;
+    var_r29 = 0 /* saved_reg_r29: uninitialized in the original too (checked, tools/linkall/check.py) */;
     if ((arg1 <= 0) || (arg1 >= (s16) FIELD(lbl_804A22F8, s16 *, 2))) {
         return -0x10A;
     }

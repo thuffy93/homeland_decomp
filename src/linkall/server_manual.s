@@ -33,25 +33,37 @@
 # SCreature's vtable slots 0x90/0x94 are null in the original (pure virtual);
 # the source declares them. Never called: trap like the game's own hangs.
 .balign 4
+# link-all expected-ref V90__9SCreatureFi: vtable slot only; null in the original, so a call crashes there too
+# link-all expected-ref V94__9SCreatureFv: vtable slot only; null in the original, so a call crashes there too
 .fn V90__9SCreatureFi, global
-	b V90__9SCreatureFi
+	lis r12, 0xDEAD
+	lwz r0, 0x10(r12) # link-all trap 10: a crash at 0xDEAD0010 means V90__9SCreatureFi was reached
+	b .
 .endfn V90__9SCreatureFi
 
 .balign 4
 .fn V94__9SCreatureFv, global
-	b V94__9SCreatureFv
+	lis r12, 0xDEAD
+	lwz r0, 0x11(r12) # link-all trap 11: a crash at 0xDEAD0011 means V94__9SCreatureFv was reached
+	b .
 .endfn V94__9SCreatureFv
 
 # The script's alone-only speaker lookups (alone FirstAccountPlayer, fn_2_C9CAC):
 # the server compiles that branch out (ScriptThread11A5D0.cpp). Unreachable here.
+# link-all expected-ref PlayerC9C70__Fv: only when lbl_804D6DA4 == 0 (offline), never on the server
+# link-all expected-ref PlayerC9CAC__Fv: same guard (OpAppendPlayerName hangs first when online)
 .balign 4
 .fn PlayerC9C70__Fv, global
-	b PlayerC9C70__Fv
+	lis r12, 0xDEAD
+	lwz r0, 0x12(r12) # link-all trap 12: a crash at 0xDEAD0012 means PlayerC9C70__Fv was reached
+	b .
 .endfn PlayerC9C70__Fv
 
 .balign 4
 .fn PlayerC9CAC__Fv, global
-	b PlayerC9CAC__Fv
+	lis r12, 0xDEAD
+	lwz r0, 0x13(r12) # link-all trap 13: a crash at 0xDEAD0013 means PlayerC9CAC__Fv was reached
+	b .
 .endfn PlayerC9CAC__Fv
 
 # Where the source's SZoneCollectInfo stores its own vtable, the original

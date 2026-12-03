@@ -671,7 +671,7 @@ s32 fn_80082AFC(s16 arg0, s32 arg1) {
     s16 var_r27;
     u8 *var_r29;
 
-    var_r31 = 0 /* saved_reg_r31 */;
+    var_r31 = 0 /* saved_reg_r31: uninitialized in the original too (checked, tools/linkall/check.py) */;
     if ((arg0 >= 0) && (arg0 < (s16) FIELD(lbl_804A21F8, s16 *, 2))) {
         var_r0 = 1;
     } else {

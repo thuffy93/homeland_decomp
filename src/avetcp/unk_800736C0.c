@@ -591,7 +591,7 @@ void fn_800743CC(s32 arg0) {
     s32 var_r5;
     u8 *var_r31;
 
-    var_r31 = 0 /* saved_reg_r31 */;
+    var_r31 = 0 /* saved_reg_r31: uninitialized in the original too (checked, tools/linkall/check.py) */;
     var_ctr = 0x40;
     var_r4 = lbl_8049F250;
     temp_r30 = OSDisableInterrupts();

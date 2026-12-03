@@ -5,6 +5,11 @@ and builds; `python3 configure.py && ninja` goes back to the normal build.
 The generated `src/linkall/*_auto.s` / `*_alias.s` are git-ignored: they are
 copies of the original code and data made from your disc, like `build/`'s asm.
 
+**Smoke check:** `python3 tools/linkall/check.py` (regen.sh runs it) lists
+link-all traps that linked code references, m2c leftovers and stack buffers
+used past their size. A crash at `0xDEAD00NN` means trap NN in
+`src/linkall/*_manual.s` was reached.
+
 `python3 configure.py --non-matching --link-all && ninja` links every
 **NonMatching** source object too, instead of its asm. The result won't match
 the retail files (the checksum step fails by design). It tests that our C/C++
