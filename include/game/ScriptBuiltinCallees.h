@@ -1986,28 +1986,28 @@ void QueryWorldNop__Fv(void);
 #define SBC_13C2E4 QueryWorldNop__Fv
 int Host13C3CC__Fv(void);
 #define SBC_13C3CC Host13C3CC__Fv
-int fn_4_D0D60(void*);
-#define SBC_13C400 fn_4_D0D60
-void* fn_4_D0DB8(void);
-#define SBC_13C458 fn_4_D0DB8
-int fn_4_D0DF4(void*);
-#define SBC_13C494 fn_4_D0DF4
-void fn_4_D0E54(void*);
-#define SBC_13C4F4 fn_4_D0E54
-void Host13C530__FUc(int);
-#define SBC_13C530 Host13C530__FUc
-void fn_4_D0F2C(int, int, int, int, int, int, int, f32, int);
-#define SBC_13C5B4 fn_4_D0F2C
-void fn_4_D1124(int);
-#define SBC_13C728 fn_4_D1124
-void fn_4_D11BC(void*);
-#define SBC_13C7A8 fn_4_D11BC
+int Host13C400__Fi(void*);
+#define SBC_13C400 Host13C400__Fi
+void* Host13C458__Fv(void);
+#define SBC_13C458 Host13C458__Fv
+int Host13C494__Fi(void*);
+#define SBC_13C494 Host13C494__Fi
+void Host13C4F4__FP11ScriptValue(void*);
+#define SBC_13C4F4 Host13C4F4__FP11ScriptValue
+void Host13C530__Fi(int);
+#define SBC_13C530 Host13C530__Fi
+void Host13C5B4__FiiUliiiiif(int, int, int, int, int, int, int, f32, int);
+#define SBC_13C5B4 Host13C5B4__FiiUliiiiif
+void Host13C728__Fi(int);
+#define SBC_13C728 Host13C728__Fi
+void Host13C7A8__Fi(void*);
+#define SBC_13C7A8 Host13C7A8__Fi
 int Host13C880__Fi(int);
 #define SBC_13C880 Host13C880__Fi
-int fn_4_D12E0(void);
-#define SBC_13C8CC fn_4_D12E0
-int fn_4_D1348(int);
-#define SBC_13C934 fn_4_D1348
+int Host13C8CC__Fv(void);
+#define SBC_13C8CC Host13C8CC__Fv
+int Host13C934__Fi(int);
+#define SBC_13C934 Host13C934__Fi
 int Host13CB64__Fi(int);
 #define SBC_13CB64 Host13CB64__Fi
 int Host13CBC8__Fi(int);
@@ -5145,28 +5145,28 @@ void QueryWorldNop__Fv(void);
 #define SBC_13C2E4 QueryWorldNop__Fv
 int Host13C3CC__Fv(void);
 #define SBC_13C3CC Host13C3CC__Fv
-int fn_2_13C400(void*);
-#define SBC_13C400 fn_2_13C400
-void* fn_2_13C458(void);
-#define SBC_13C458 fn_2_13C458
-int fn_2_13C494(void*);
-#define SBC_13C494 fn_2_13C494
-void fn_2_13C4F4(void*);
-#define SBC_13C4F4 fn_2_13C4F4
-void Host13C530__FUc(int);
-#define SBC_13C530 Host13C530__FUc
-void fn_2_13C5B4(int, int, int, int, int, int, int, f32, int);
-#define SBC_13C5B4 fn_2_13C5B4
-void fn_2_13C728(int);
-#define SBC_13C728 fn_2_13C728
-void fn_2_13C7A8(void*);
-#define SBC_13C7A8 fn_2_13C7A8
+int Host13C400__Fi(void*);
+#define SBC_13C400 Host13C400__Fi
+void* Host13C458__Fv(void);
+#define SBC_13C458 Host13C458__Fv
+int Host13C494__Fi(void*);
+#define SBC_13C494 Host13C494__Fi
+void Host13C4F4__FP11ScriptValue(void*);
+#define SBC_13C4F4 Host13C4F4__FP11ScriptValue
+void Host13C530__Fi(int);
+#define SBC_13C530 Host13C530__Fi
+void Host13C5B4__FiiUliiiiif(int, int, int, int, int, int, int, f32, int);
+#define SBC_13C5B4 Host13C5B4__FiiUliiiiif
+void Host13C728__Fi(int);
+#define SBC_13C728 Host13C728__Fi
+void Host13C7A8__Fi(void*);
+#define SBC_13C7A8 Host13C7A8__Fi
 int Host13C880__Fi(int);
 #define SBC_13C880 Host13C880__Fi
-int fn_2_13C8CC(void);
-#define SBC_13C8CC fn_2_13C8CC
-int fn_2_13C934(int);
-#define SBC_13C934 fn_2_13C934
+int Host13C8CC__Fv(void);
+#define SBC_13C8CC Host13C8CC__Fv
+int Host13C934__Fi(int);
+#define SBC_13C934 Host13C934__Fi
 int Host13CB64__Fi(int);
 #define SBC_13CB64 Host13CB64__Fi
 int Host13CBC8__Fi(int);
