@@ -312,24 +312,24 @@ u8 IsEnd__13ItemArrayIterFv(int*);
 #define SBC_77888 IsEnd__13ItemArrayIterFv
 int Next__13ItemArrayIterFv(int*);
 #define SBC_778B4 Next__13ItemArrayIterFv
-int fn_4_13160(void);
-#define SBC_A00F8 fn_4_13160
-int fn_4_13210(void);
-#define SBC_A01A8 fn_4_13210
+int HostA00F8__Fv(void);
+#define SBC_A00F8 HostA00F8__Fv
+int HostA01A8__FUl(void);
+#define SBC_A01A8 HostA01A8__FUl
 int HostA0258__Fi(int);
 #define SBC_A0258 HostA0258__Fi
 int HostA026C__Fi(int);
 #define SBC_A026C HostA026C__Fi
-void fn_4_13470(int);
-#define SBC_A03B8 fn_4_13470
+void Host13470__Fi(int);
+#define SBC_A03B8 Host13470__Fi
 int HostA047C__Fi(void);
 #define SBC_A047C HostA047C__Fi
 int HostA049C__Fi(void);
 #define SBC_A049C HostA049C__Fi
-void fn_4_13618(void*);
-#define SBC_A0604 fn_4_13618
-void fn_4_1368C(void*);
-#define SBC_A0678 fn_4_1368C
+void HostA0604__FP9mpsStream(void*);
+#define SBC_A0604 HostA0604__FP9mpsStream
+void HostA0678__FP9mpsStream(void*);
+#define SBC_A0678 HostA0678__FP9mpsStream
 int HostSay__FPCcbi(int, bool, int);
 #define SBC_A07F0 HostSay__FPCcbi
 int fn_4_138F8(void*, int, int, int);
@@ -3471,24 +3471,24 @@ u8 IsEnd__13ItemArrayIterFv(int*);
 #define SBC_77888 IsEnd__13ItemArrayIterFv
 int Next__13ItemArrayIterFv(int*);
 #define SBC_778B4 Next__13ItemArrayIterFv
-int fn_2_A00F8(void);
-#define SBC_A00F8 fn_2_A00F8
-int fn_2_A01A8(void);
-#define SBC_A01A8 fn_2_A01A8
+int HostA00F8__Fv(void);
+#define SBC_A00F8 HostA00F8__Fv
+int HostA01A8__FUl(void);
+#define SBC_A01A8 HostA01A8__FUl
 int HostA0258__Fi(int);
 #define SBC_A0258 HostA0258__Fi
 int HostA026C__Fi(int);
 #define SBC_A026C HostA026C__Fi
-void fn_2_A03B8(int);
-#define SBC_A03B8 fn_2_A03B8
+void HostA03B8__Fi(int);
+#define SBC_A03B8 HostA03B8__Fi
 int HostA047C__Fi(void);
 #define SBC_A047C HostA047C__Fi
 int HostA049C__Fi(void);
 #define SBC_A049C HostA049C__Fi
-void fn_2_A0604(void*);
-#define SBC_A0604 fn_2_A0604
-void fn_2_A0678(void*);
-#define SBC_A0678 fn_2_A0678
+void HostA0604__FP9mpsStream(void*);
+#define SBC_A0604 HostA0604__FP9mpsStream
+void HostA0678__FP9mpsStream(void*);
+#define SBC_A0678 HostA0678__FP9mpsStream
 int HostSay__FPCcbi(int, bool, int);
 #define SBC_A07F0 HostSay__FPCcbi
 int fn_2_A0888(void*, int, int, int);
