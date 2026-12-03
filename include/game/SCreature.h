@@ -1632,7 +1632,7 @@ public:
     void NotifyBinders(u32* count);
     void TickPreBinders();
     u8 AddFollower(SCreature* c);
-    u8 FollowersFull();
+    bool FollowersFull();
     int FindFollower(SCreature* c);
     void EraseFollower(SCreature* c);
     u8 TakeFollowerTurn();

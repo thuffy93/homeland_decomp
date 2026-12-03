@@ -2540,7 +2540,7 @@ u8 SPlayer::AddFollower(SCreature* c) {
     return 0;
 }
 
-u8 SPlayer::FollowersFull() {
+bool SPlayer::FollowersFull() {
     return (u32)mFollowers.mCount >= 4;
 }
 
