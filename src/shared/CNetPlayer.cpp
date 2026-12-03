@@ -13,7 +13,7 @@
 extern "C" {
 char* strcpy(char* dst, const char* src);
 int fn_3_85440(int kind); // (placeholder)
-void fn_3_332B4(CNetPlayer* p, u16 item, s16 frames);
+void fn_3_332B4(CNetPlayer* p, int item, s16 frames);
 void fn_3_333A0(CNetPlayer* p);
 void fn_3_333AC(CNetPlayer* p);
 void fn_3_3325C(CNetPlayer* p, const char* name);
@@ -48,7 +48,7 @@ CNetPlayer::CNetPlayer(int id, int kind, int b, int c, int d, int e, int f, int 
         mEquips[i] = 0;
         u16 item = ((const u16*)equips)[i];
         if (item) {
-            fn_3_332B4(this, item, 0);
+            ((void (*)(CNetPlayer*, u16, s16))fn_3_332B4)(this, item, 0); // (passed as a u16)
         }
     }
     mLevelUpTimer = 0;
@@ -67,7 +67,7 @@ extern "C" void fn_3_3325C(CNetPlayer* p, const char* name) {
 // Puts on an item.
 #pragma push
 #pragma optimization_level 1
-extern "C" void fn_3_332B4(CNetPlayer* p, u16 item, s16 frames) {
+extern "C" void fn_3_332B4(CNetPlayer* p, int item, s16 frames) {
     if (!item) {
         while (true) {
         }
