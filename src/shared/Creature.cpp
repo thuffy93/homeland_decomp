@@ -7,6 +7,9 @@
 #ifdef MODULE_ALONE
 #include "alone/Creature.h"
 #endif
+#ifdef MODULE_SERVER
+#include "server/unk_0E3168.h"
+#endif
 #include "types.h"
 #include "game/StateCC.h"
 #include "game/common.h"
@@ -54,8 +57,8 @@ TechniqueClass gTechniqueClass[0x1F] = {
     {lbl_3_rodata_4ABD0, 0xE012},
 };
 
-#ifdef MODULE_ALONE
-// alone has the class names here (the client's are in unk_08BB6C).
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
+// alone and the server have the class names here (the client's are in unk_08BB6C).
 extern u32 lbl_2_data_9550[2] = {0x82C882B5, 0x00000000};
 extern u32 lbl_2_data_9558[2] = {0x82B682D4, 0x82F10000};
 extern u32 lbl_2_data_9560[2] = {0x82DD82A9, 0x82BD0000};
@@ -104,6 +107,7 @@ extern const char* const lbl_3_rodata_4ABD0 = (const char*)lbl_2_data_96B0;
 #endif
 
 
+#ifndef MODULE_SERVER // (not in the server's copy)
 // The classes for nobody, the user or everyone.
 static inline bool IsUntargeted(const int* cls) {
     int k = *cls;
@@ -146,6 +150,8 @@ extern "C" CCreature* fn_3_84CF4(const int* cls, CCreature* user) {
         }
     }
 }
+
+#endif
 
 // A technique's target filter kind (TargetFilter::Create).
 extern "C" int fn_3_84D7C(int technique) {
