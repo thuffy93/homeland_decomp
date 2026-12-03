@@ -2,8 +2,8 @@
 // of the dungeon's floors (the range of the current dungeon map in the
 // dungeons' table) with their lines; cancelling goes back to the world
 // map. Names are placeholders.
-// NONMATCHING: SetCursor loads both coordinates before storing; .data:
-// ours keeps the weak TState<GodSystem> vtable the original's link dropped.
+// Its weak TState<GodSystem> vtable is dropped at link (report.json .data
+// shows 39%, but the unit links byte-identical).
 #include "types.h"
 static const u8 sFrameHidden[1] = {0x40};
 #include "game/common.h"
