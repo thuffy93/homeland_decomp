@@ -2882,7 +2882,7 @@ f32 AddOneAndAHalf__Fi(int);
 #define SBC_1470F4 AddOneAndAHalf__Fi
 int ScaleInt__Fif(int, f32);
 #define SBC_147130 ScaleInt__Fif
-int fn_4_DB7DC(void);
+void fn_4_DB7DC(void);
 #define SBC_147270 fn_4_DB7DC
 void fn_4_DBA70(void*);
 #define SBC_1475A0 fn_4_DBA70
@@ -3045,7 +3045,7 @@ int fn_8001878C(void*, void*, int);
 #endif
 #define SBC_8001878C fn_8001878C
 #ifdef SBD_DECLARE
-int fn_800187B8(int, int);
+int fn_800187B8(void*, void*, u32);
 #endif
 #define SBC_800187B8 fn_800187B8
 #ifdef SBD_DECLARE
@@ -6041,7 +6041,7 @@ f32 AddOneAndAHalf__Fi(int);
 #define SBC_1470F4 AddOneAndAHalf__Fi
 int ScaleInt__Fif(int, f32);
 #define SBC_147130 ScaleInt__Fif
-int fn_2_147270(void);
+void fn_2_147270(void);
 #define SBC_147270 fn_2_147270
 void fn_2_1475A0(void*);
 #define SBC_1475A0 fn_2_1475A0
@@ -6204,7 +6204,7 @@ int fn_8001878C(void*, void*, int);
 #endif
 #define SBC_8001878C fn_8001878C
 #ifdef SBD_DECLARE
-int fn_800187B8(int, int);
+int fn_800187B8(void*, void*, u32);
 #endif
 #define SBC_800187B8 fn_800187B8
 #ifdef SBD_DECLARE
