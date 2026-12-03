@@ -17,7 +17,7 @@ void fn_3_5E74C(void* mode);      // leaves it
 void fn_3_72D60(MenuStack* stack, void* user, int (*done)(int result)); // saves
 void fn_3_72470(MenuStack* stack); // the config menu (unk_072470.cpp)
 u8 fn_3_39510(void* player);       // whether the player may go home
-void fn_3_39544(void* player, Menu* menu, int a); // goes home
+int fn_3_39544(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
 void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log (main.dol)
 void fn_80012418(void* frame);
 extern int lbl_804D6DA4;
@@ -98,6 +98,10 @@ public:
     /* 0x8 */ s8 mRetreat;
 };
 
+// A menu's stack, read through a call: the question then loads it before
+// building its points.
+static inline MenuStack* MenuStackOf(Menu* menu) { return menu->mStack; }
+
 int OnReturnAsked(void* user, int choice, MenuRingYesNo* menu);
 
 class MIRingGameReturnHome : public MIRingGameRetreat {
@@ -111,9 +115,9 @@ public:
     }
     virtual int Run(void* user, Menu* menu) {
         if (mRetreat) {
-            fn_3_39544(user, menu, 0);
+            return fn_3_39544(user, menu, 0);
         } else {
-            MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, menu->mStack, OnReturnAsked, 1, 0,
+            MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), OnReturnAsked, 1, 0,
                                                  Point(0, 0), lbl_804D96E8[0]);
             fn_80012418(m->mFrame);
         }

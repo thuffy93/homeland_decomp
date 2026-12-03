@@ -19,7 +19,7 @@ struct Camera;
 extern "C" {
 void fn_2_1BF14(MenuStack* stack);                   // the config menu (unk_072470's alone copy)
 u8 fn_2_54860(void* player);                         // whether the player may go home
-void fn_2_54894(void* player, Menu* menu, int a);    // goes home
+int fn_2_54894(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
 u8 fn_2_A0280();                                     // saving is possible
 u8 fn_2_74B84(int map);                              // the map forbids saving
 void fn_2_90EAC();
@@ -78,6 +78,10 @@ struct DangerCheck {
 };
 
 // A player's menu stack (CControllablePlayer+0x6E8).
+// A menu's stack, read through a call: the questions then load it before
+// building their points.
+static inline MenuStack* MenuStackOf(Menu* menu) { return menu->mStack; }
+
 static inline MenuStack* StackOf(void* player) {
     return *(MenuStack**)((u8*)player + 0x6E8);
 }
@@ -193,15 +197,14 @@ public:
     }
     virtual int Run(void* user, Menu* menu) {
         if (mRetreat) {
-            fn_2_54894(user, menu, 0);
-            return 0;
+            return fn_2_54894(user, menu, 0);
         }
         if (!SaveOk(1)) {
             fn_8000C728(lbl_804D6FB8, lbl_804D96DC, 0);
             return 3;
         }
         u8 two = TwoPlayers();
-        MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, menu->mStack, fn_2_81080, 1, 0, Point(0, 0),
+        MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), fn_2_81080, 1, 0, Point(0, 0),
                                              two ? lbl_804D96E4 : lbl_804D96E0);
         fn_80012418(m->mFrame);
         if (two) {
@@ -222,15 +225,14 @@ public:
     }
     virtual int Run(void* user, Menu* menu) {
         if (mRetreat) {
-            fn_2_54894(user, menu, 0);
-            return 0;
+            return fn_2_54894(user, menu, 0);
         }
         if (SaveOk(1)) {
             fn_2_80F50(menu);
             return 0;
         }
         u8 two = TwoPlayers();
-        MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, menu->mStack, fn_2_80E64, 1, 1, Point(0, 0),
+        MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), fn_2_80E64, 1, 1, Point(0, 0),
                                              two ? lbl_804D96D0 : lbl_804D96CC);
         fn_80012418(m->mFrame);
         if (two) {
@@ -249,7 +251,7 @@ public:
             return 1;
         }
         u8 two = TwoPlayers();
-        MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, menu->mStack, fn_2_80D98, 1, 1, Point(0, 0),
+        MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), fn_2_80D98, 1, 1, Point(0, 0),
                                              two ? lbl_804D96D0 : lbl_804D96CC);
         fn_80012418(m->mFrame);
         if (two) {
@@ -409,7 +411,7 @@ extern "C" void fn_2_80F24(int result) {
 // Asks whether to quit.
 extern "C" void fn_2_80F50(Menu* menu) {
     const char* text = SaveOk(0) ? lbl_804D96D4 : lbl_804D96D8;
-    MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), 0, menu->mStack, fn_2_81024, 1, 0, Point(0, 0), text);
+    MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), 0, MenuStackOf(menu), fn_2_81024, 1, 0, Point(0, 0), text);
     fn_80012418(m->mFrame);
 }
 
