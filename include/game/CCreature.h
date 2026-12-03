@@ -601,7 +601,13 @@ public:
 #endif
     virtual ~Creature() {}
     CREATURE_SLOT(void SetRank(s8 rank), { m20 = rank; }) // slot 0x0C
-    CREATURE_SLOT(const char* GetName(), ;)              // slot 0x10 (server: below SCreature)
+#ifdef MODULE_SERVER
+    // Declared inline (defined below SCreature) so that SetHp is the key
+    // function: the vtable is emitted only in Creature.cpp, as the original.
+    virtual inline const char* GetName(); // slot 0x10
+#else
+    virtual const char* GetName();        // slot 0x10
+#endif
     virtual u8 IsFriendOf(Creature* other) = 0;          // slot 0x14
     virtual void SetHp(s16 hp);                          // slot 0x18: clamped to the maximum
     CREATURE_SLOT(int GetHitBonus(), { return 0; })      // slot 0x1C: equipment stats (players)
