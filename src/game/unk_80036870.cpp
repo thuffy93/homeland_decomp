@@ -821,7 +821,7 @@ extern s32 lbl_804DA778;
 extern s32 lbl_804DA77C;
 extern Vec lbl_801703DC; // the shadow light's position
 extern Vec lbl_801703AC[3]; // the shadow camera: eye, up, target
-extern s32 lbl_80170400;
+extern s32 lbl_80170400[]; // a 0x20-byte display list
 extern s32 lbl_80171470;
 extern s32 lbl_801714F0;
 extern u8 lbl_80460BF8[]; // this unit's .bss (zero Vecs at 0xC, 0x18, 0x24)
@@ -1806,7 +1806,7 @@ void fn_800390B0() {
                 PSMTXConcat(tr, sc, tr);
                 PSMTXConcat(light, tr, m);
                 GXLoadPosMtxImm(m, 0);
-                GXCallDisplayList(&lbl_80170400, 0x20);
+                GXCallDisplayList(lbl_80170400, 0x20);
             }
         }
         it.Next();
@@ -1957,3 +1957,46 @@ TFHModelList lbl_80461DEC;
 TFHAnimList lbl_80464CDC;
 TFHNodeList lbl_80467BCC;
 TFHNodeList lbl_8046934C;
+
+// Link-all (docs/full_source_build.md): the unit's zero-initialized objects,
+// defined after the functions so the code is unchanged; the initialized ones
+// are in src/linkall/unk_80036870_data.c.
+u8 lbl_80460BF8[0x30];
+u8 lbl_80460C28[0x11A0];
+TFHPolyEntry lbl_8046AAC0[7100];
+void* lbl_80486680[3];
+u32 lbl_8048668C[3];
+TFHLightEntry lbl_80486698[8];
+GXLightObj lbl_804866D8[8];
+f32 gTFHProjMtx[0x10];
+Mtx gTFHViewMtx;
+f32 gTFHEnvTexMtx[0xC];
+Point3d lbl_80486978;
+Point3d lbl_80486984;
+Point3d lbl_80486990;
+Point3d lbl_8048699C;
+GXTexObj gTFHEnvTexObj;
+GXTexObj lbl_804869C8;
+GXColor lbl_804D81F4;
+void* lbl_804D81F8;
+u32 lbl_804D81FC;
+u32 lbl_804D8200;
+s32 gTFHMaterial;
+u32 lbl_804D8208;
+GXColor lbl_804D820C;
+GXColor lbl_804D8210;
+u8 lbl_804D8214;
+u32 lbl_804D8218;
+u32 lbl_804D821C;
+void* gTFHCamera;
+int gTFHProjection;
+s32 lbl_804D8228;
+int lbl_804D822C;
+void* lbl_804D8230;
+u32 lbl_804D8234;
+int lbl_804D8238;
+f32 lbl_804D823C;
+f32 lbl_804D8240;
+GXColor lbl_804D8244;
+s8 lbl_804D8248;
+f32 lbl_804D824C;

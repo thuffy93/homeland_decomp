@@ -177,7 +177,9 @@ extern int lbl_804D7620;
 extern s32 (*lbl_804D7618)(u16*);
 extern s32 (*lbl_804D761C)(s32);
 extern u8 lbl_8030A138[];
-extern int lbl_804605AC;
+// The screen layers (unk_800308CC's ScreenLayer[4]); only layer 0's type is read here.
+struct KScreenLayer { int mType; u8 mRest[0x2C - 4]; };
+extern KScreenLayer lbl_804605AC[4];
 extern s32 lbl_804D75F0;
 extern Color lbl_804D75F8;
 extern Color lbl_804D75FC;
@@ -999,7 +1001,7 @@ void fn_8001CAD8(void) {
 #pragma optimize_for_size off
 void fn_8001CB2C(void* ctx) {
     if (fn_80022DE0(lbl_804D58B4)) {
-        int state = lbl_804605AC;
+        int state = lbl_804605AC[0].mType;
         u8 a = 1, b = 1, c = 1, d = 1;
         if (!((u32)(state - 4) <= 1)) {
             d = 0;

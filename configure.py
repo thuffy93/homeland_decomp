@@ -2790,7 +2790,7 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
 # --link-all: data for NonMatching units whose sources don't define all of it
 # yet (raw bytes from the original; see docs/full_source_build.md). Linked only
 # in the full-source build.
-LINK_ALL_EXTRA_DOL = ["linkall/unk_8001BC04_data.c"]
+LINK_ALL_EXTRA_DOL = ["linkall/unk_8001BC04_data.c", "linkall/unk_80036870_data.c"]
 if args.link_all:
     config.libs.append(
         {
