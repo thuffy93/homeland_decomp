@@ -67,10 +67,10 @@ static inline u8 F8(void* user, int offset) {
     return ((u8*)user)[offset];
 }
 // The player's state allows a plain command (not down, not bound).
-static inline u8 CanAct(void* user) {
+static inline int CanAct(void* user) {
     Condition* c = &P(user)->mCondition;
-    u8 ok = 0;
-    if (!(s8)F8(user, 0x49) && c->mSlots[2] != 3 && c->mSlots[0xB] == 0x21 && !c->IsActionLocked()) {
+    int ok = 0;
+    if (!((s8*)user)[0x49] && c->mSlots[2] != 3 && c->mSlots[0xB] == 0x21 && !c->IsActionLocked()) {
         ok = 1;
     }
     return ok;
@@ -82,7 +82,7 @@ public:
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu);
-    u8 CanShow(void* user);
+    bool CanShow(void* user);
 };
 
 AmiRingStatus::AmiRingStatus() : MenuItemRing(0x40) {}
@@ -109,7 +109,7 @@ int AmiRingStatus::Run(void* user, Menu* menu) {
     return 0;
 }
 
-u8 AmiRingStatus::CanShow(void* user) {
+bool AmiRingStatus::CanShow(void* user) {
     P(user)->GetCamera();
     return lbl_3_bss_5B78A == 0;
 }
