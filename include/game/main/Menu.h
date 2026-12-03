@@ -225,6 +225,7 @@ public:
                       MenuStrategy* strategy) {
         Init(pos, desc, menu, strategy);
     }
+    MenuFrameDiscrete() {} // (for subclasses with their own Init)
     virtual ~MenuFrameDiscrete() {}
     virtual void Draw();
     virtual int Input(PlayerPad* pad);

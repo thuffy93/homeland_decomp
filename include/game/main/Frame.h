@@ -97,6 +97,7 @@ public:
 // menu's strategy is active.
 class FrameAttachmentCaption : public FrameText {
 public:
+    FrameAttachmentCaption(s16 x, s16 y, const char* text, Menu* menu) : FrameText(x, y, text) { mMenu = menu; }
     virtual ~FrameAttachmentCaption();
     virtual bool IsVisible() const;
 

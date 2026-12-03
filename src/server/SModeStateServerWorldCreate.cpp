@@ -8,6 +8,8 @@
 #include "game/ModeState.h"
 #include "game/SSocketMS.h"
 
+// MenuWorldCreate::MenuWorldCreate (MenuWorldCreateStrategy.cpp), by its symbol.
+#define fn_4_A1AEC __ct__15MenuWorldCreateFPvP9MenuStackPFPvPC13MsWorldRecord_vPFPv_vPC13MsWorldRecord
 extern "C" {
 void fn_4_6A12C(); // the network layer's frame (placeholder)
 void fn_80030A38(int a, int b);
