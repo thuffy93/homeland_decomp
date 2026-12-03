@@ -59,7 +59,7 @@ extern int lbl_4_bss_5A158;
 extern "C" {
 u8 fn_80023CDC(void);
 void fn_800232C8(void);
-void fn_80023694(void (*done)(int a, int b, void* data));
+void fn_80023694(int file, void (*done)(int a, int b, void* data));
 void fn_8002EA54(int slot, void* data);
 void fn_8002EAC8(int slot);
 void fn_80031268(void);
@@ -101,8 +101,7 @@ void GodStateDetailView::Update(GodSystem* owner) {
     case 0:
         if (fn_80023CDC()) {
             fn_800232C8();
-            GodMapValue(mZone);
-            fn_80023694(OnMapLoaded);
+            fn_80023694(GodMapValue(mZone), OnMapLoaded);
             mPhase = 1;
         }
         break;

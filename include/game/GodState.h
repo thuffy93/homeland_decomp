@@ -67,7 +67,7 @@ public:
     bool HasFlag(s16 i);
     void SaveNow();
     int AddPoints(int n);
-    u8 IsDetailOf(u16 id);
+    bool IsDetailOf(u16 id);
     class GodState* Find(int id); // fn_4_98BF4
     void CreatureCall0(int a, int b, u16 id);
     void CreatureCall1(int a, u16 id);

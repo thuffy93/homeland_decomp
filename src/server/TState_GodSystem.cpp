@@ -504,7 +504,7 @@ void* GodState::operator new(u32 size, GodStateHandler* handler) {
 }
 
 // Whether the detail screen shows the zone a net object is in.
-u8 GodStateHandler::IsDetailOf(u16 id) {
+bool GodStateHandler::IsDetailOf(u16 id) {
     if (mState == 0) {
         return 0;
     }
