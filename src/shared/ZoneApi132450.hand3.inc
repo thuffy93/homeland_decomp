@@ -207,11 +207,11 @@ public:
 #define W_ROUTE_POINT ((u8 (*)(int, u16, Vec2*))SBC_16D20)
 #define W_ROUTE_SPOT ((u8 (*)(int, u16, Vec2*, f32*))SBC_16E3C)
 #define W_GROUND_Y ((f32 (*)(int, Vec3*, f32))SBC_14A84)
-#define W_ROUTE_RANDOM ((u8 (*)(int, int, Vec2*))SBC_18240)
+#define W_ROUTE_RANDOM ((u8 (*)(int, u16, Vec2*))SBC_18240)
 
 void* Zone132B74(int kind, f32 angle, f32 x, f32 y);
 
-void* Zone132AF8(int kind, u16 point, f32 angle) {
+void* Zone132AF8(int kind, int point, f32 angle) {
     Vec2 pos;
     if (!W_ROUTE_POINT(SBC_B1AC(SBC_11AA58()), point, &pos)) {
         ZHANG();
@@ -225,7 +225,7 @@ void* Zone132B74(int kind, f32 angle, f32 x, f32 y) {
     }
     u8* self = (u8*)SBC_11AA58();
     u8* c = ((u8* (*)(int))SBC_C9BB4)(kind);
-    if (*(int*)(c + 0x500) || (c[0x48] & 1)) {
+    if (*(void**)(c + 0x500) || (c[0x48] & 1)) {
         return 0;
     }
     Vec2 pos;
@@ -271,7 +271,8 @@ void* Zone132ECC(int cls, int a, f32 angle, f32 x, f32 y) {
 }
 
 bool Zone13302C(f32 x, f32 y) {
-    CreatureIter it = CreatureIter((Camera*)SBC_11AA58());
+    Camera* self = (Camera*)SBC_11AA58();
+    CreatureIter it = CreatureIter(self);
     for (; it.mCur < it.mEnd; it.Next()) {
         u8* c = (u8*)*it.mCur;
         if (*(u16*)(c + 4) & 0x20) {
@@ -353,7 +354,8 @@ void Zone13352C() {
 }
 
 void Zone1335B8() {
-    CreatureIter it = CreatureIter((Camera*)SBC_11AA58());
+    Camera* self = (Camera*)SBC_11AA58();
+    CreatureIter it = CreatureIter(self);
     for (; it.mCur < it.mEnd; it.Next()) {
         u8* c = (u8*)*it.mCur;
         if (*(s8*)(c + 0x16A)) {
@@ -417,7 +419,7 @@ f32 Zone133A74(f32 x, f32 y) {
     return W_GROUND_Y(SBC_B1AC(self), &p, 0.0f);
 }
 
-f32 Zone133AE4(u16 point) {
+f32 Zone133AE4(int point) {
     int self = SBC_11AA58();
     Vec2 pos;
     f32 angle;
@@ -435,7 +437,7 @@ f32 Zone133AE4(u16 point) {
     return W_GROUND_Y(SBC_B1AC(self), &p, 0.0f);
 }
 
-void Zone133B8C(u16 point, f32 height, f32 f) {
+void Zone133B8C(int point, f32 height, f32 f) {
     int self = SBC_11AA58();
     Vec2 pos;
     if (!W_ROUTE_POINT(SBC_B1AC(self), point, &pos)) {
@@ -448,24 +450,24 @@ void Zone133B8C(u16 point, f32 height, f32 f) {
     SBC_B1C8(self, &p.x, point, f);
     SBC_A341C(self);
     if ((u8)SBC_A35EC(0x280)) {
-        SEND_S16(point);
+        SEND_S16((u16)point);
         SEND_F32(height);
         SEND_F32(f);
         SBC_A3668();
     }
 }
 
-void Zone133C8C(u16 point) {
+void Zone133C8C(int point) {
     int self = SBC_11AA58();
     SBC_B234(self, point);
     SBC_A341C(self);
     if ((u8)SBC_A35EC(0x281)) {
-        SEND_S16(point);
+        SEND_S16((u16)point);
         SBC_A3668();
     }
 }
 
-int Zone133EE0(u16 point) {
+int Zone133EE0(int point) {
     Vec2 pos;
     if (!W_ROUTE_RANDOM(SBC_B1AC(SBC_11AA58()), point, &pos)) {
         ZHANG();
@@ -504,9 +506,9 @@ void Zone133FE8(ScriptObject* list, int kind) {
     }
 }
 
-void Zone134744(u8 r, u8 g, u8 b, u8 a, u8 on, f32 time) {
+void Zone134744(int r, int g, int b, int a, int on, f32 time) {
     SZone* self = W_ZONE();
-    self->SetFog(FRAMES(time), (ZoneColor*)&Color(r, g, b, a), on);
+    self->SetFog(30.0f * time, (ZoneColor*)&Color(r, g, b, a), on);
 }
 
 void Zone1351A8(const char* text) {
@@ -676,7 +678,7 @@ void Zone135AF0(u32 a, u32 b, f32 x, f32 y, f32 z) {
     self->Send28A(&at, a, b);
 }
 
-void Zone135B60(u16 point, u32 a, u32 b, f32 height) {
+void Zone135B60(int point, u32 a, u32 b, f32 height) {
     int self = SBC_11AA58();
     Vec2 pos;
     f32 angle;
@@ -710,23 +712,16 @@ void Zone135EE8(u32 a, u32 b, f32 x, f32 z, f32 y, f32 f0, f32 f1, f32 f2) {
 void Zone135FB4(const char* name) {
     SZone* self = W_ZONE();
     u8* c = (u8*)WorldLookup(ScriptNameId(name));
-    Vec3 at;
-    at.x = *(f32*)(c + 0x28);
-    at.y = 0.0f;
-    at.z = *(f32*)(c + 0x2C);
+    Vec3 at(*(f32*)(c + 0x28), 0.0f, *(f32*)(c + 0x2C));
     self->Send295(&at);
 }
 
-void Zone136198(u8 r0, u8 g0, u8 b0, u8 r1, u8 g1, u8 b1, int frames) {
-    Color c1(r1, g1, b1, 0xFF);
-    Color c0(r0, g0, b0, 0xFF);
-    W_ZONE()->SetColors01((ZoneColor*)&c0, (ZoneColor*)&c1, frames);
+void Zone136198(int r0, int g0, int b0, int r1, int g1, int b1, int frames) {
+    W_ZONE()->SetColors01((ZoneColor*)&Color(r0, g0, b0, 0xFF), (ZoneColor*)&Color(r1, g1, b1, 0xFF), frames);
 }
 
-void Zone136220(u8 r0, u8 g0, u8 b0, u8 r1, u8 g1, u8 b1, int frames) {
-    Color c1(r1, g1, b1, 0xFF);
-    Color c0(r0, g0, b0, 0xFF);
-    W_ZONE()->SetColors23((ZoneColor*)&c0, (ZoneColor*)&c1, frames);
+void Zone136220(int r0, int g0, int b0, int r1, int g1, int b1, int frames) {
+    W_ZONE()->SetColors23((ZoneColor*)&Color(r0, g0, b0, 0xFF), (ZoneColor*)&Color(r1, g1, b1, 0xFF), frames);
 }
 
 void Zone136454(int a, s16 b, u32 c, u8 d, u16 e, s8 f, f32 g, f32 h) {
