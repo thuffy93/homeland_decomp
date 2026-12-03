@@ -79,6 +79,8 @@ void GodState::Enter(GodSystem* owner) {
     mMenusOn = 1;
 }
 
+#pragma push
+#pragma opt_common_subs off
 void GodState::Exit(GodSystem* owner) {
     mFrame->mFlags |= sFrameClose[0];
     CloseMenus();
@@ -92,6 +94,7 @@ void GodState::Exit(GodSystem* owner) {
         mPanel->mFlags |= sFrameClose[0];
     }
 }
+#pragma pop
 
 void GodState::Tick() {
     if (sCooldown) {

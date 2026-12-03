@@ -510,6 +510,8 @@ int GodStateDetailView::PickedValue() {
     return 0;
 }
 
+#pragma push
+#pragma optimization_level 0
 u8 GodStateDetailView::SetZone(int zone) {
     if (lbl_4_rodata_28930[zone].mFile == 0xFFFFFFFF) {
         return 0;
@@ -517,19 +519,25 @@ u8 GodStateDetailView::SetZone(int zone) {
     mZone = zone;
     return 1;
 }
+#pragma pop
 
 void GodStateDetailView::FocusOn(u16* id) {
     ShowPanel(FindCreaturePanel(*id));
 }
 
+#pragma push
+#pragma optimization_level 0
 void GodStateDetailView::SetTarget(const ScreenPos* pos, int value) {
     sTarget.x = pos->x;
     sTarget.y = pos->y;
     mFocus = (u16*)value;
     sHasTarget = 1;
 }
+#pragma pop
 
 // Picks the next marked creature after the picked one and centers on it.
+#pragma push
+#pragma opt_common_subs off
 void GodStateDetailView::PickNext(u8 sound) {
     GodCreature* old = mPicked;
     GodZone* zone = fn_4_57FA4(mZone);
@@ -590,16 +598,20 @@ void GodStateDetailView::PickNext(u8 sound) {
     }
     }
 }
+#pragma pop
 
 void GodStateDetailView::GetCursor(ScreenPos* out) {
     out->x = sCursor.x;
     out->y = sCursor.y;
 }
 
+#pragma push
+#pragma optimization_level 0
 void GodStateDetailView::SetCursor(const ScreenPos* pos) {
     sCursor.x = pos->x;
     sCursor.y = pos->y;
 }
+#pragma pop
 
 int GodStateDetailView::GetId() {
     return 3;

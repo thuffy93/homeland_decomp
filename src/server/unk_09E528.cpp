@@ -556,6 +556,8 @@ int OnYesNo(void* user, int choice, MenuRingYesNo* menu) {
 }
 
 // A blessing on the picked player.
+#pragma push
+#pragma opt_common_subs off
 int CastBless() {
     SCreature* c = gActingList.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
@@ -577,8 +579,11 @@ int CastBless() {
     fn_80029A78(0x214, 0x64, 0x40, 0, 0, 0);
     return 1;
 }
+#pragma pop
 
 // A monster of a kind at the cursor.
+#pragma push
+#pragma opt_common_subs off
 int CastSummon(int kind) {
     GodState* s = (GodState*)gActingList.mState;
     ScreenPos cur;
@@ -626,6 +631,7 @@ int CastSummon(int kind) {
     fn_80029A78(0x21B, 0x64, 0x40, 0, 0, 0);
     return 1;
 }
+#pragma pop
 
 // A monster of the zone's event near the cursor.
 int CastMonster() {
@@ -670,6 +676,8 @@ int CastMonster() {
 }
 
 // A box at the cursor.
+#pragma push
+#pragma opt_propagation off
 int CastBox(s16 kind) {
     GodState* s = (GodState*)gActingList.mState;
     ScreenPos cur;
@@ -713,6 +721,7 @@ int CastBox(s16 kind) {
     fn_80029A78(0x210, 0x64, 0x40, 0, 0, 0);
     return 1;
 }
+#pragma pop
 
 // What the creature is doing (StateS.h's ActionStateSCreature; GetId is
 // its slot 0x14).

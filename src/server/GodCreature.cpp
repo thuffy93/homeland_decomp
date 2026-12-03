@@ -136,9 +136,12 @@ void GodCreature::Balloon8FC8() {
     fn_4_8FC8(&mBalloon);
 }
 
+#pragma push
+#pragma optimize_for_size off
 void GodCreature::Show(const void* msg, int a, int b) {
     fn_4_92C4(&mBalloon, (s16)a, msg, 1, 0, (s8)b != 0);
 }
+#pragma pop
 
 void GodCreature::Open() {
     mBalloon.unk104 = 1;

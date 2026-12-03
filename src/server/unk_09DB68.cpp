@@ -57,6 +57,8 @@ static inline f32 Max(f32 limit, f32 v) {
     return v > limit ? v : limit;
 }
 
+#pragma push
+#pragma opt_loop_invariants off
 void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     ScreenPos cursor;
     ((GodState*)gActingList.mState)->GetCursor(&cursor);
@@ -206,3 +208,4 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     fn_8002F108();
     GXSetTevOp(0, 0);
 }
+#pragma pop

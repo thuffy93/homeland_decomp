@@ -153,6 +153,8 @@ int OnStart(void* user, int choice, MenuRingYesNo* menu) {
 
 int OnKick(void* user, int choice, MenuRingYesNo* menu);
 
+#pragma push
+#pragma opt_dead_assignments off
 void AskKick(void* user, SCreature* c) {
     sprintf(sKickQuestion, lbl_4_rodata_263B4[0], c->GetName());
     gGodGameMenu->mKick = c;
@@ -160,6 +162,7 @@ void AskKick(void* user, SCreature* c) {
         new MenuRingYesNo(Pt(0x140, 0xF0), user, gGodGameMenu->mStack, OnKick, 1, 0, Pt(0, 0), sKickQuestion);
     fn_80012418(m->mFrame);
 }
+#pragma pop
 
 int OnKick(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {

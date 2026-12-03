@@ -1,7 +1,6 @@
 // The god's world map screen (server, id 1): entering it shows the tiles
 // of the areas whose god flags are set and of the live zones, with their
 // lines; it keeps its cursor across visits. Names are placeholders.
-// NONMATCHING: SetCursor loads both coordinates before storing.
 #include "types.h"
 #include "game/common.h"
 #include "game/SCreature.h"
@@ -10,7 +9,7 @@
 #define HANG() while (true) {}
 #define GOD_FLAG_MAX 0x146
 
-extern s8 lbl_4_bss_53370[]; // the god flag bits
+extern s8 sMarked[]; // the god flag bits (SZoneManager)
 extern CellArray sZones;     // TState_GodSystem
 extern "C" GodZone* fn_80019178(CellArray* cells, int index); // CellArray::Get
 void GodHide();              // unk_0A4860
@@ -20,7 +19,7 @@ static inline bool IsGodFlag(int id) {
     if ((u32)i >= GOD_FLAG_MAX) {
         HANG();
     }
-    return (1 << (i & 7)) & lbl_4_bss_53370[(u32)i >> 3];
+    return (1 << (i & 7)) & sMarked[(u32)i >> 3];
 }
 
 // A screen position set up at startup.
@@ -83,10 +82,13 @@ void GodStateWorldView::GetCursor(ScreenPos* out) {
     out->y = sCursor.y;
 }
 
+#pragma push
+#pragma scheduling off
 void GodStateWorldView::SetCursor(const ScreenPos* pos) {
     sCursor.x = pos->x;
     sCursor.y = pos->y;
 }
+#pragma pop
 
 int GodStateWorldView::GetId() {
     return 1;

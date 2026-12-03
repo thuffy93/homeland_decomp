@@ -2642,7 +2642,7 @@ config.libs += [
             Object(Matching, "server/CellArray_2.cpp"),
             Object(Matching, "server/unk_098BB0.cpp"),
             Object(NonMatching, "server/MenuRing.cpp"),
-            Object(NonMatching, "server/GodStateWorldView.cpp"),
+            Object(Matching, "server/GodStateWorldView.cpp"),
             Object(NonMatching, "server/GodStateDungeonView.cpp"),
             Object(NonMatching, "server/GodStateDetailView.cpp"),
             Object(Matching, "server/GodChargeSheet.cpp"),

@@ -167,6 +167,8 @@ int MIRingGameComment::Run(void* user, Menu* menu) {
     return 1;
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 static void OnCommentDone(int result) {
     if (result == 2) {
         strcpy(sComment, fn_8001C28C());
@@ -183,6 +185,7 @@ static void OnCommentDone(int result) {
     }
     fn_8001BF98(lbl_4_rodata_29E70[0]);
 }
+#pragma pop
 
 static void OnCommentChange() {
     gGodCommentEdit.mInput->SetWrappedText(fn_8001C28C(), 0x33);
@@ -220,6 +223,8 @@ const char* MIRingGameLog::GetLabel(void* user) {
     return lbl_4_rodata_262FC[0];
 }
 
+#pragma push
+#pragma opt_common_subs off
 int MIRingGameLog::Run(void* user, Menu* menu) {
     ChargeSheet* sheet = &gGodChargeSheet;
     if (sheet->mHead == 0) {
@@ -229,6 +234,7 @@ int MIRingGameLog::Run(void* user, Menu* menu) {
     OpenChargeSheetLeft(sheet->mHead, (MenuStack*)gActingList.m1BC, sheet);
     return 0;
 }
+#pragma pop
 
 const char* MIRingGameWorldClearLobbyExit::GetLabel(void* user) {
     return lbl_804D96B4[0];
@@ -437,6 +443,8 @@ static int ConfirmSettings(MenuSwitch* menu, void* user, int sel) {
     return 1;
 }
 
+#pragma push
+#pragma opt_propagation off
 static int CancelSettings(MenuSwitch* menu, void* user) {
     GameSettingsEdit* s = &sSettings;
     s->mAccount->mFlags |= sFrameHidden[0];
@@ -451,13 +459,17 @@ static int CancelSettings(MenuSwitch* menu, void* user) {
     }
     return 1;
 }
+#pragma pop
 
+#pragma push
+#pragma optimization_level 1
 static void OnSettingsClosed(MenuSwitch* menu) {
     FrameAccountID* f = sSettings.mAccount;
     if (!(f->mFlags & 0x40)) {
         f->mFlags |= sFrameHidden[0];
     }
 }
+#pragma pop
 
 static struct SettingsPlace {
     SettingsPlace() {
