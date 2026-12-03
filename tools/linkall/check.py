@@ -15,6 +15,8 @@
 #      (`u8 spXX[N]` accessed at `spXX + off` with off >= N): m2c sizes a
 #      buffer by the accesses it saw, so a struct copy or a call can run past
 #      it (the bug fixed in 37603422).
+#   4. main.dol objects of 0x200+ bytes that were 32-byte aligned in the
+#      original but aren't in this build (textures, DMA and card buffers).
 #
 # usage: python3 tools/linkall/check.py   (after tools/linkall/regen.sh)
 import re
@@ -131,6 +133,32 @@ def check_buffers(srcs):
     return n
 
 
+def check_alignment():
+    # Large objects 32-byte aligned in the original but not here: GX textures,
+    # DMA buffers and the card work area need it, and the original often has
+    # it only by placement (unk_800255B4's sWorkArea broke saving).
+    print("== 4. main.dol objects that lost 32-byte alignment")
+    orig = {}
+    for l in (ROOT / "config" / "GHEE91" / "symbols.txt").read_text().splitlines():
+        m = re.match(r"(\S+) = \.(?:bss|data|sbss|sdata|rodata):0x([0-9A-F]+); // type:object size:0x([0-9A-F]+)", l)
+        if m:
+            orig[m.group(1)] = (int(m.group(2), 16), int(m.group(3), 16))
+    out = subprocess.run([NM, str(BUILD / "main.elf")], capture_output=True, text=True).stdout
+    now = {}
+    for l in out.splitlines():
+        p = l.split()
+        if len(p) == 3:
+            now.setdefault(p[2], int(p[0], 16))
+    n = 0
+    for name, (a, size) in sorted(orig.items()):
+        if a % 32 == 0 and size >= 0x200 and name in now and now[name] % 32:
+            n += 1
+            print(f"  {name} (size {size:#x}): {a:#x} -> {now[name]:#x}")
+    if not n:
+        print("  none")
+    return n
+
+
 def main():
     if not (ROOT / "src" / "linkall").exists():
         sys.exit("no src/linkall: run tools/linkall/regen.sh first")
@@ -138,8 +166,9 @@ def main():
     a = check_traps()
     b = check_leftovers(srcs)
     c = check_buffers(srcs)
-    print(f"\n{a} referenced trap(s), {b} m2c leftover line(s), {c} buffer overrun(s)")
-    sys.exit(1 if a + b + c else 0)
+    d = check_alignment()
+    print(f"\n{a} referenced trap(s), {b} m2c leftover line(s), {c} buffer overrun(s), {d} misaligned object(s)")
+    sys.exit(1 if a + b + c + d else 0)
 
 
 if __name__ == "__main__":

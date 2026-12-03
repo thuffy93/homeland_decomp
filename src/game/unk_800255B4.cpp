@@ -136,7 +136,9 @@ u32 fn_80026484(const u8* data, u32 size);
 
 void SaveClear();
 
-static u8 sWorkArea[0xA000];
+// The card work area: CARDMount DMAs the card's directory and block tables
+// into it, so it must be 32-byte aligned (the original is only by placement).
+static u8 sWorkArea[0xA000] __attribute__((aligned(32)));
 static char sFileName[0x20];
 static CARDFileInfo sFileInfo;
 static CARDStat sStat;

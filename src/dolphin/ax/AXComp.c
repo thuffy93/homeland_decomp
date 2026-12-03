@@ -3,7 +3,13 @@
 
 #include "__ax.h"
 
+/* The DSP reads this by DMA (musyx hw_dspctrl.c): 32-byte aligned, which the
+   original gets by placement. */
+#ifdef LINK_ALL
+u16 __AXCompressorTable[3360] __attribute__((aligned(32))) = {
+#else
 u16 __AXCompressorTable[3360] = {
+#endif
     0x7FA1, 0x7F43, 0x7EE6, 0x7E88, 0x7E2B, 0x7DCE,
 	0x7D72, 0x7D16, 0x7CBA, 0x7C5E, 0x7C02, 0x7BA7,
 	0x7B4C, 0x7AF1, 0x7A97, 0x7A3D, 0x79E3, 0x7989,

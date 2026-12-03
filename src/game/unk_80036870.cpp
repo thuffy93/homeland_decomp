@@ -1963,7 +1963,11 @@ TFHNodeList lbl_8046934C;
 // are in src/linkall/unk_80036870_data.c.
 u8 lbl_80460BF8[0x30];
 u8 lbl_80460C28[0x11A0];
+#ifdef LINK_ALL
+TFHPolyEntry lbl_8046AAC0[7100] __attribute__((aligned(32))); // 32-aligned in the original, by placement
+#else
 TFHPolyEntry lbl_8046AAC0[7100];
+#endif
 void* lbl_80486680[3];
 u32 lbl_8048668C[3];
 TFHLightEntry lbl_80486698[8];
