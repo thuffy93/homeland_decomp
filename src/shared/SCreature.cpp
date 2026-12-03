@@ -833,9 +833,9 @@ int SCreature::Heal(s16 amount, SCreature* by, s16 power) {
 }
 
 #ifdef MODULE_SERVER
-// A stub returning 0 here was folded with AliveStateSCreature::GetId by the
-// linker, so it has that name (as in alone StateClientLogin.cpp).
-extern "C" int GetId__19AliveStateSCreatureFv(void* self) {
+// AliveStateSCreature's key function: defining it here emits its vtable
+// (alone's copy was folded into StateClientLogin's identical IsBusy).
+int AliveStateSCreature::GetId() {
     return 0;
 }
 #endif
