@@ -57,6 +57,8 @@ public:
 
 CZone::~CZone() {}
 
+ZoneCell::ZoneCell() {}
+
 // Player IDs without repeats (unk_087B7C.cpp): at most 35 online and 18
 // offline. Its Assign is called by its symbol.
 #ifdef MODULE_ALONE

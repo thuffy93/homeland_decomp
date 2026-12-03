@@ -28,7 +28,11 @@ struct ZoneTable {
 // A 0x14-byte cell of the zone (its empty constructor is CZone.cpp's in
 // alone; placeholder).
 struct ZoneCell {
-    ZoneCell() {}
+#ifdef MODULE_SERVER
+    ZoneCell() {} // (the host emits it inline, in SZone)
+#else
+    ZoneCell(); // (out of line, CZone.cpp)
+#endif
     /* 0x00 */ f32 m0;
     /* 0x04 */ f32 m4;
     /* 0x08 */ f32 m8;
