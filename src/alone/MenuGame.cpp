@@ -193,7 +193,7 @@ public:
         if (mRetreat) {
             return 1;
         }
-        return fn_2_80D2C((CControllablePlayer*)user);
+        return ((int (*)(CControllablePlayer*))fn_2_80D2C)((CControllablePlayer*)user); // (read as an int)
     }
     virtual int Run(void* user, Menu* menu) {
         if (mRetreat) {
@@ -221,7 +221,7 @@ public:
         if (mRetreat) {
             return 1;
         }
-        return fn_2_80D2C((CControllablePlayer*)user);
+        return ((int (*)(CControllablePlayer*))fn_2_80D2C)((CControllablePlayer*)user); // (read as an int)
     }
     virtual int Run(void* user, Menu* menu) {
         if (mRetreat) {
@@ -245,7 +245,7 @@ public:
 class MIRingGameSave : public MenuItemRing {
 public:
     virtual const char* GetLabel(void* user) { return lbl_804D96AC; }
-    virtual int IsEnabled(void* user) { return fn_2_80D2C((CControllablePlayer*)user); }
+    virtual int IsEnabled(void* user) { return ((int (*)(CControllablePlayer*))fn_2_80D2C)((CControllablePlayer*)user); }
     virtual int Run(void* user, Menu* menu) {
         if (!SaveOk(1)) {
             return 1;

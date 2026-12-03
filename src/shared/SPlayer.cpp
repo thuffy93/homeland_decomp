@@ -2030,7 +2030,7 @@ void SPlayer::Act(u16 target, int* kind) {
     }
 }
 
-u8 SPlayer::VB8() {
+bool SPlayer::VB8() {
     if (HasQueuedAction()) {
         return 0;
     }

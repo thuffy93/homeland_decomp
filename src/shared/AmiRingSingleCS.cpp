@@ -321,7 +321,7 @@ int AmiRingAsk::Run(void* user, Menu* menu) {
     return 0;
 }
 
-extern "C" u8 fn_3_39510();
+extern "C" int fn_3_39510();
 extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat);
 
 class AmiRingRetreat : public MenuItemRing {
@@ -335,7 +335,7 @@ public:
 AmiRingRetreat::AmiRingRetreat() : MenuItemRing(0) {}
 
 const char* AmiRingRetreat::GetLabel(void* user) {
-    if ((s8)F8(user, 0x49)) {
+    if (((s8*)user)[0x49]) {
         return lbl_3_rodata_26E24;
     }
     return sNone;
@@ -350,7 +350,7 @@ int AmiRingRetreat::Run(void* user, Menu* menu) {
 }
 
 // Whether the player may go home from here.
-extern "C" u8 fn_3_39510() {
+extern "C" int fn_3_39510() {
     if (!lbl_3_data_1452C || *(int*)((u8*)&gCamera + 0x104) == 0x102) {
         return 0;
     }

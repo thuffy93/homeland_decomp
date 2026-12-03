@@ -1100,7 +1100,7 @@ public:
         Behave();
         Escape();
     }
-    virtual u8 VB8() { return 1; } // slot 0xB8 (inline)
+    virtual bool VB8() { return 1; } // slot 0xB8 (inline)
     virtual void ActFailed(u16 target) { Escape(); } // slot 0xBC (inline; placeholder)
     virtual void OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show); // slot 0xC0 (placeholder)
     // Hit by an attack: how long it stuns (placeholder).
@@ -1433,7 +1433,7 @@ public:
     virtual void V90(int noWarp);
     virtual void V94();
     virtual void Act(u16 target, int* kind);
-    virtual u8 VB8();
+    virtual bool VB8();
     virtual void ActFailed(u16 target);
     virtual void OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show);
     virtual void OnHpZero();
@@ -1569,7 +1569,7 @@ public:
     virtual u8 V130(SCreature* other);
     virtual void V134(SCreature* helper);
     virtual void Act(u16 target, int* kind);
-    virtual u8 VB8();
+    virtual bool VB8();
     virtual void ActFailed(u16 target);
     virtual void OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show);
     virtual class PhenomenonDamage* MakeAttack(s16 power, int a, int flags, int b);

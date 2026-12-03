@@ -911,7 +911,7 @@ void SMonster::ActFailed(u16 target) {
     }
 }
 
-u8 SMonster::VB8() {
+bool SMonster::VB8() {
     return !HasQueuedAction();
 }
 
