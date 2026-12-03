@@ -1,5 +1,8 @@
 // A server unit with only the common header's statics (its other code was
-// inlined or dropped). Initializer-only: the REL link drops it when built
-// from source, so it stays NonMatching.
+// inlined or dropped), plus the zone sort's order global. Defining that
+// global keeps the unit in the REL link (an initializer-only object is dropped).
 #include "types.h"
 #include "game/common.h"
+
+// The order SZone's qsort compares by (set in src/shared/SZone.cpp).
+void* lbl_4_bss_535C4;
