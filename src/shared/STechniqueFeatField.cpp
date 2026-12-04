@@ -1,6 +1,6 @@
 // A technique (feat or spell) on the host. Placeholder names.
 // NONMATCHING: Execute (98.2%): the field info pointer gets r31, not r27
-// (allocation order); TargetFlags (98.2%): the table addresses swap registers.
+// (allocation order).
 #include "game/STechnique.h"
 #include "game/TargetFilter.h"
 #include "game/StateCC.h"
@@ -169,8 +169,17 @@ void PhenomenonEnded(SCreature* c, SCreature* by, int arg, Phenomenon* p) {
 }
 
 // Which creatures a technique's TargetFilter takes (TargetFilter mFlags).
+// The technique's class index (bounds-checked). The volatile return type is a
+// codegen fit found by decomp-permuter: it addresses the info table base first.
+static inline volatile u32 TechniqueClassOf(int id) {
+    if (id < 1 || id >= 0xFB) {
+        HANG();
+    }
+    return gTechniqueInfo[id].mClass;
+}
+
 int TargetFlags(int id) {
-    u16 f = gTechniqueClass[GetTechnique(id).mClass].mFlags;
+    u16 f = gTechniqueClass[TechniqueClassOf(id)].mFlags;
     int flags = 0;
     if (f & 0x10) {
         flags |= 2;
