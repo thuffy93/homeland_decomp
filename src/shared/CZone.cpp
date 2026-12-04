@@ -243,7 +243,7 @@ extern "C" void fn_3_82900() {
 extern "C" void fn_3_829F4() {
     ((CModeGameMoveZone*)PlayMode(12))->OnZoneDataEnd();
     fn_3_2CDD8((CMyPlayer*)gLocalPlayer);
-    lbl_3_data_1452C = lbl_3_bss_5B78A == 0;
+    *(bool*)&lbl_3_data_1452C = lbl_3_bss_5B78A == 0;
 }
 
 extern "C" void fn_3_82B0C();
@@ -327,8 +327,7 @@ static inline CCreature* FindNpc(u16 id) {
 }
 
 extern "C" void fn_3_82CE8(const KindMsg* msg) {
-    int n = msg->mCount;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < msg->mCount; i++) {
         CCreature* c = FindNpc(msg->mIds[i]);
         fn_3_21A24(c, msg->mKind);
         c->unk48 |= 1;
