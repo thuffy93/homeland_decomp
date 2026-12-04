@@ -666,9 +666,26 @@ static inline bool MusicLocked() {
 }
 
 extern "C" void fn_3_811B0(const void* msg) {
-    if (!MusicLocked()) {
-        fn_80030E50(0, 0, M(int, 0));
+    GameState* g = &lbl_804605AC;
+    int mode = g->mMode;
+    if ((u32)(mode - 1) <= 1) {
+        return;
     }
+    u8 a = 0;
+    if (mode == 4 && !g->mBusy) {
+        a = 1;
+    }
+    if (a) {
+        return;
+    }
+    u8 b = 0;
+    if (mode == 5 && !lbl_804605AC.mBusy) {
+        b = 1;
+    }
+    if (b) {
+        return;
+    }
+    fn_80030E50(0, 0, M(int, 0));
 }
 
 extern "C" void fn_3_81248(const void* msg) {
@@ -676,9 +693,26 @@ extern "C" void fn_3_81248(const void* msg) {
 }
 
 extern "C" void fn_3_8127C(const void* msg) {
-    if (!MusicLocked()) {
-        fn_80030F70(0, 0, M(int, 0));
+    GameState* g = &lbl_804605AC;
+    int mode = g->mMode;
+    if ((u32)(mode - 1) <= 1) {
+        return;
     }
+    u8 a = 0;
+    if (mode == 4 && !g->mBusy) {
+        a = 1;
+    }
+    if (a) {
+        return;
+    }
+    u8 b = 0;
+    if (mode == 5 && !lbl_804605AC.mBusy) {
+        b = 1;
+    }
+    if (b) {
+        return;
+    }
+    fn_80030F70(0, 0, M(int, 0));
 }
 
 extern "C" void fn_3_81314(const void* msg) {
