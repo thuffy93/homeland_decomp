@@ -48,7 +48,7 @@ void FrameLevelUpTechniqueStrategy::Set(int count, const u8* techs) {
     s32 shown = n;
     techs += skip < 0 ? 0 : skip;
     for (int i = 0; i < n; i++) {
-        mTechs[i] = *techs++;
+        mTechs[i] = techs[i];
     }
     static const u8 kHidden = 0x20;
     if (mCount == 0) {

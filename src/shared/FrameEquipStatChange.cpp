@@ -72,7 +72,7 @@ void FrameEquipStatChange::Draw() {
 void FrameEquipStatChange::DrawRow(int y, const char* label, int before, int after) {
     TextColor colors[2] = {lbl_804D5C90, lbl_804D5C98};
     DrawText(0x10, y, label, lbl_804D5C8C, 0x14);
-    char text[0x20];
+    char text[0x10];
     sprintf(text, "%3d \x81\xa8", before);
     DrawText(0x60, y, text, lbl_804D5C8C, 0x14);
     sprintf(text, "%3d", after);
