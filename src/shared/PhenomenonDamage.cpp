@@ -1,8 +1,6 @@
 // Damage: the amount after defense or INT, resist rates, a random spread
 // and guards; a physical hit can miss, be critical, kill outright or cause
 // a condition. Placeholder names.
-// Batch 57: MindRate's PhenomenonInterp float swap is the same as
-// PhenomenonSealLetters Apply (see there for what was tried).
 #include "game/Phenomenon.h"
 #include "game/Random.h"
 
@@ -144,7 +142,7 @@ f32 MindRate(SCreature* source, SCreature* target) {
     static const f32 sMindRatio[4] = {0.25f, 0.75f, 1.25f, 2.0f};
     static const f32 sMindRate[4] = {0.4f, 0.7f, 0.9f, 1.0f};
     return PhenomenonInterp(sMindRatio, sMindRate,
-                            (f32)(u8)source->Base()->GetMind() / (f32)(u8)target->Base()->GetMind());
+                            PhenomenonInterpArg((f32)(u8)source->Base()->GetMind() / (f32)(u8)target->Base()->GetMind()));
 }
 
 void PhenomenonDamage::ScaleCondition(int damage) {

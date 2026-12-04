@@ -245,6 +245,13 @@ PHENOMENON_PARAM_CLASS(PhenomenonTemporarySubInt, PhenomenonTemporarySubParam);
 
 // Piecewise-linear lookup in a 4-point table (xs ascending), clamped at
 // both ends.
+// Passes a float through an inline. Some callers of PhenomenonInterp
+// (PhenomenonSealLetters, MindRate) need it around x: the temporary makes x
+// get the original's float register.
+inline f32 PhenomenonInterpArg(f32 v) {
+    return v;
+}
+
 inline f32 PhenomenonInterp(const f32* xs, const f32* ys, f32 x) {
     int i;
     for (i = 0; i < 4; i++) {
