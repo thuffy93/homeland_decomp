@@ -2,13 +2,13 @@
 // Generated from the assembly: simple call chains only; the callees are
 // reached through game/ScriptBuiltinCallees.h by their alone address.
 // Function names are placeholders (their alone address).
-// NONMATCHING: alone Host13F30C (t1/t2 in r30/r31 swapped; tried every
-// declare-up-front order of t1/t2/l0/l1, s32/s16 copies, Acc()/SCreature*
-// forms) and server Host13F3D4 (the id is copied with `mr` into a second
-// register; s16 copies give extsh, optimization_level 1 gives clrlwi).
+// NONMATCHING (server only): Host13F3D4 (the id is copied with `mr` into a
+// second register; s16 copies give extsh, optimization_level 1 gives clrlwi).
+// The alone unit matches.
 // Tricks that worked here: an s32 copy of the parameter that must win the
 // higher register (Host13CD00, Host13DC8C, Host13EB54), declaring locals at
-// the top and assigning them later (Host13F1B0).
+// the top and assigning them later (Host13F1B0), masking loaded ids with
+// & 0xFFFF to renumber registers (alone Host13F30C, found by decomp-permuter).
 #include "types.h"
 #define SBD_DECLARE
 #include "game/ScriptBuiltinCallees.h"
@@ -875,7 +875,7 @@ void Host13D780(int map, int point, u32 side) {
         SBC_B1CC8(me);
         SBC_B1E6C(me);
     }
-    me->WarpHere(map, 0, side, point, 0.0f);
+    me->WarpHere(map, 0, side, point, 0.5f);
 }
 
 bool Host13D8D8() {
@@ -1576,8 +1576,8 @@ void Host13F30C(int p0, int p1, int p2) {
     int t1 = SBC_C388C(SBC_11AA24());
     int t2 = SBC_11EA74(p0);
     SBC_A31D0(t1);
-    u16 l0 = *(u16*)((u8*)t1 + 0x0);
-    u16 l1 = *(u16*)((u8*)t2 + 0x0);
+    u16 l1 = *(u16*)((u8*)t2 + 0x0) & 0xFFFF;
+    u16 l0 = *(u16*)((u8*)t1 + 0x0) & 0xFFFF;
     if ((u8)SBC_A35EC(590)) {
         SBC_80018A94(SBD_4ACB8, (s16)l0);
         SBC_80018A94(SBD_4ACB8, (s16)l1);

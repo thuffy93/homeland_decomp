@@ -1882,7 +1882,7 @@ config.libs += [
             Object(Matching, "alone/unk_13C158.cpp"),
             Object(Matching, "alone/unk_13C280.cpp"),
             Object(Matching, "alone/unk_13C3CC.cpp"),
-            Object(NonMatching, "alone/unk_13CB64.cpp"),
+            Object(Matching, "alone/unk_13CB64.cpp"),
             Object(Matching, "alone/unk_13FAD8.cpp"),
             Object(Matching, "alone/unk_13FCA4.cpp"),
             Object(NonMatching, "alone/unk_1402A8.cpp"),
