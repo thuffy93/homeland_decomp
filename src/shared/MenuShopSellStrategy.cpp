@@ -2,8 +2,6 @@
 // sellable ones (kind flag 8) can be picked, a picked item can be put back,
 // and their prices add up to the money gained. Selling sends the picked
 // items' network IDs and the total. The list follows backpack changes.
-// NONMATCHING: OnChanged (99.6%: the add's operand order) and DrawItem
-// (98.8%: the stack slot of the equipped mark's colour).
 #include "game/MenuShop.h"
 #include "game/MenuBackpack.h"
 #include "game/main/Pad.h"
@@ -54,6 +52,12 @@ static inline void SetColor(const TextColor& color) {
     GXSetChanMatColor(4, color);
 }
 
+// The item text colour: normal while the frame has focus, greyed out
+// otherwise.
+static inline void SetItemColor(const MenuFrame* frame) {
+    SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
+}
+
 static inline u8 PadButton10Held(PlayerPad* pad) {
     return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 10) & 1 : 0;
 }
@@ -98,7 +102,7 @@ public:
 class MenuShopSell : public Menu {
 public:
     MenuShopSell(BackpackOwner* owner, MenuStack* stack);
-    virtual ~MenuShopSell();
+    virtual ~MenuShopSell() {}
 
     /* 0x10 */ MenuShopSellStrategy mStrategy;
 };
@@ -125,8 +129,13 @@ MenuShopSellStrategy::~MenuShopSellStrategy() {
     mOwner->mObserver = 0;
 }
 
+// The list size read through a getter (the add takes it second).
+static inline u8 ItemCount(const ItemList& list) {
+    return list.mCount;
+}
+
 void MenuShopSellStrategy::OnChanged() {
-    ((MenuFrameRowCol*)mMenu->mFrame)->SetCount(mBackpack->mList.mCount + (mConfirmed ? 1 : 0));
+    ((MenuFrameRowCol*)mMenu->mFrame)->SetCount(ItemCount(mBackpack->mList) + (mConfirmed ? 1 : 0));
     if (mSelected != 0xFFFF) {
         Reselect(mSelected);
     }
@@ -151,20 +160,19 @@ void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     if (index < 0) {
-        SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
+        SetItemColor(frame);
         fn_8002DF28(pos.x, pos.y, 0, gMsgBackpackEmpty);
         return;
     }
-    MenuShopSellStrategy* self = (MenuShopSellStrategy*)this;
-    if (index == self->EndIndex()) {
+    if (index == ((MenuShopSellStrategy*)this)->EndIndex()) {
         if (!mConfirmed) {
             while (true) {
             }
         }
-        if (self->PickedCount()) {
-            GXSetChanMatColor(4, lbl_804D5CAC);
+        if (((MenuShopSellStrategy*)this)->PickedCount()) {
+            SetColor(lbl_804D5CAC);
         } else {
-            GXSetChanMatColor(4, lbl_804D91A0);
+            SetColor(lbl_804D91A0);
         }
         fn_8002DF28(pos.x, pos.y, 0, gMsgShopSellEnd);
         return;
@@ -173,15 +181,16 @@ void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     if (!item) {
         return;
     }
-    if ((frame->mFrameFlags & 1) && self->CanPick(index)) {
-        GXSetChanMatColor(4, lbl_804D919C);
+    if ((frame->mFrameFlags & 1) && ((MenuShopSellStrategy*)this)->CanPick(index)) {
+        SetColor(lbl_804D919C);
     } else {
-        GXSetChanMatColor(4, lbl_804D91A0);
+        SetColor(lbl_804D91A0);
     }
-    if (self->IsPicked(index)) {
-        GXSetChanMatColor(4, lbl_804D5CA8);
+    if (((MenuShopSellStrategy*)this)->IsPicked(index)) {
+        SetColor(lbl_804D5CA8);
     }
-    int width = fn_8002DF28(pos.x, pos.y, 0, item->GetName());
+    const char* name = item->GetName();
+    int width = fn_8002DF28(pos.x, pos.y, 0, name);
     u16 fontSize = frame->mFontSize;
     int priceWidth = 0;
     if (item->mFlags & 8) {
@@ -334,5 +343,3 @@ bool MenuShopSellStrategy::Reselect(u16 index) {
 bool MenuShopSellStrategy::IsSpecial(int index) {
     return IsPicked(index);
 }
-
-MenuShopSell::~MenuShopSell() {}
