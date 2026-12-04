@@ -2,8 +2,7 @@
 // of items (gIdObjects), item creation by ID, and the per-item flags of the
 // unique items (IDs 0x77-0x171; bit 0: still available, bit 1: known).
 // Names are placeholders.
-// NONMATCHING: HostCallA (99.8%): r25/r26 swap between the item and the
-// hoisted flag pointer. Its walk uses the 12-byte iterator (frame 0x140).
+// HostCallA's walk uses the 12-byte iterator (frame 0x140).
 #include "game/SCreature.h"
 #include "game/Item.h"
 #include "game/StateCC.h"
@@ -186,6 +185,10 @@ void SetItemKnown(int id) {
 
 void TakeItemFromOwner(SItem* item);
 
+// The item under the cursor (an inline in the original: it gives the item
+// its register).
+static inline SItem* ItemAt(CellArrayIterator3& it) { return (SItem*)it.Get(); }
+
 void HostCallA(void* p, int notice) {
     int id = (int)p;
     CellArrayIterator3 it(&gIdObjects);
@@ -197,7 +200,7 @@ void HostCallA(void* p, int notice) {
         notice = 0;
     }
     for (; !it.IsEnd(); it.Next()) {
-        SItem* item = (SItem*)it.Get();
+        SItem* item = ItemAt(it);
         if (id == item->mId) {
             if (!IsItemTaken(id) && (s8)notice) {
                 Notice(gHostText12, id);
