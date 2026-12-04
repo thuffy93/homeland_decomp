@@ -1,7 +1,11 @@
 // mpsPSCipherManager (server.rel, the network library): the players'
 // ciphers (a shared send key, a receive key per player), and the library
 // heap. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: draft. Setup (99.6%): the plain-id min/max loop keeps
+// plainIds[i] in r4 and re-extends it (clrlwi) for the max compare, where
+// ours reloads it; the earlier id loop's counter is r22 (ours r20).
+// Batch 59 tried: the id in a u16/int/u32/s32 local (with (u16) casts at the
+// compares), a const u16& to it, `(id = plainIds[i]) < mPlainMin`.
 #include "types.h"
 #define MPSCOMM_STATES_DECL_ONLY
 #include "game/mpsServerSystem.h"

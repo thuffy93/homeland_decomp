@@ -5,7 +5,15 @@
  * receive FIFO is read with 0x28000000 | (n << 8), the transmit FIFO written
  * with 0x68000000 (data) or 0x63000000 (AT commands), and responses come
  * through 0x23000000. Function names are placeholders: AVE-TCP calls them by
- * address (src/avetcp/unk_80072404.c). */
+ * address (src/avetcp/unk_80072404.c).
+ * NONMATCHING: 7 functions; 5 differ only in stack slots or frame size
+ * (fn_800A5994, fn_800A5B4C, fn_800A6920, fn_800A7260, fn_800A79CC).
+ * Batch 59: with this compiler an unused but assigned local (ReadReg/
+ * WriteReg's `ret`) still takes a stack slot; dropping WriteReg's `ret`
+ * fixes fn_800A5B4C's frame (0x38 -> 0x30) but breaks fn_800A7260's, so the
+ * original probably used different helpers per function. All 24 orders/forms
+ * of ReadReg's and WriteReg's locals: the current one scores best overall.
+ * fn_800A5994: moving cmd's declaration doesn't move its slot. */
 #include <string.h>
 
 #include <dolphin/exi.h>

@@ -10,6 +10,11 @@
 // Batch 57: a standalone harness of the AngleTo/Away/AwayFromBoth tail
 // reproduces the slot order; decomp-permuter with --stack-diffs (15 min) found
 // only ties.
+// Batch 59: within one inline expansion the first-created slot is the lowest
+// (ours: out 0x8, then the call's a/b copies 0xC/0x10); the call's by-value
+// copies always come out a below b. Tried: Away(f32, f32) with Angle locals,
+// explicit copies, reversed/nested inline params, out as an Away param or a
+// block local in Update, AwayFromBoth called directly, AngleTo inside Away.
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/Angle.h"

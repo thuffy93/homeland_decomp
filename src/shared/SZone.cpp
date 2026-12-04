@@ -2,6 +2,10 @@
 // action queue. Placeholder names.
 // NONMATCHING: a draft; most functions are not written yet. The layout is in
 // game/SCreature.h (class SZone).
+// Server CanSleep (87.5%): the original keeps the players loop's shape (b to
+// the test, body `li r3,0; b end`) with no found flag or Next call left.
+// Batch 59 tried: `return 0` in a for/while body (becomes an if), the flag as
+// int/u8/s32 or a count, a goto, the loop in an inline returning bool.
 #include "game/SCreature.h"
 #include "game/main/CellArray.h"
 #include "game/StateS.h"

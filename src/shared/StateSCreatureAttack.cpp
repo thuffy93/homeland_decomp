@@ -7,6 +7,11 @@
 // targetId > base > power in allocation order). Tried on top: AttackCost
 // through wrappers (depth 2), a local AttackCost copy with s32/mask/int
 // level/return forms, the message one level deeper, autowrap.py.
+// Batch 59 (on top of Send1B4): skill read into named locals before each
+// AttackCost, the cost or the owner's power as named locals, and the message
+// data as a plain mBegin field into a named local (the StateHit fix; 99.62).
+// In the original skill/base can't reuse r30/r29 (msg/data), so they must
+// interfere with or be coloured after those; ours reuse them.
 #include "game/StateS.h"
 #include "game/STechnique.h"
 #include "game/HostMsg.h"
