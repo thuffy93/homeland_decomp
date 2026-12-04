@@ -1,6 +1,4 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: ApplyTo: the wait is extended into r5 (the original: r3, then
-// the callback address straight into r5); scheduling.
 #include "game/STechnique.h"
 #include "game/Random.h"
 
@@ -102,7 +100,8 @@ void STechniqueFeatRetreat::ApplyTo(SCreature* owner, SCreature* target, Techniq
         if (result.mCondition == 0) {
             frames = VariantA(0x73, owner->unk2);
             wait = frames;
-            target->SetNoWarp((s16)wait + 0xF, OnRetreatEnd);
+            frames = (s16)wait + 0xF;
+            target->SetNoWarp(frames, OnRetreatEnd);
         }
         msg->Add(&result);
         delete phenomenon;
