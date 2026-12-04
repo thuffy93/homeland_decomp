@@ -1,14 +1,7 @@
 // A creature running a script event (talking to players, who queue up to
 // take part). Placeholder names.
-// NONMATCHING: Enter/Exit (99.4-99.8%, the MoveAlgorithmNull temporary and
-// two message values get other registers). StopAll/Next read the queue
-// count as a u32 in the loop test, so Pop reloads it as in the original.
-// Batch 57: `char v` for m14 in Exit fixes its load (lbz r0 then extsb;
-// the same fix as STechniqueFeatProvideInt), leaving the MoveAlgorithmNull
-// temporary. Tried for that: a local pointer (MoveAlgorithm*/Null*), an owner
-// copy, id2 masked/block-scoped/int, the block ids declared up front;
-// decomp-permuter on a faithful harness of alone Enter found a zero only by
-// reusing id2 as the operator new size plus id/event copies (not adopted).
+// StopAll/Next read the queue count as a u32 in the loop test, so Pop
+// reloads it as in the original.
 #include "game/StateS.h"
 #include "game/Condition.h"
 #include "game/HostMsg.h"
@@ -228,27 +221,37 @@ StateSCreatureEvent::StateSCreatureEvent(SCreature* owner, ScriptRef* ref, int a
     mGiftObj = 0xFFFF;
 }
 
+// The event messages. Written as inline helpers (with the ids masked) so
+// their temporaries are numbered as in the original: the register order of
+// Enter/Exit depends on it.
+static inline void Send265(SCreature* o) {
+    u16 id;
+    u32 event;
+    event = CreatureEventId(o);
+    id = o->mId & 0xFFFF;
+    if (BeginHostMsg(0x265)) {
+        HostWriteU16(id);
+        HostWriteSize(event);
+        EndHostMsg();
+    }
+}
+
+static inline void Send1E4(SCreature* o) {
+    u16 id = o->mId & 0xFFFF;
+    if (BeginHostMsg(0x1E4)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
 void StateSCreatureEvent::Enter(SCreature* owner) {
-    u16 id2;
     mTimer = 1;
     if (owner->mType == 0x8011 || owner->mType == 0x8012) {
         HostSendEscaped(ToPlayer(owner));
-        u16 id;
-        u32 event;
-        event = CreatureEventId(owner);
-        id = owner->mId;
-        if (BeginHostMsg(0x265)) {
-            HostWriteU16(id);
-            HostWriteSize(event);
-            EndHostMsg();
-        }
+        Send265(owner);
     }
     owner->mZone->Touch();
-    id2 = owner->mId;
-    if (BeginHostMsg(0x1E4)) {
-        HostWriteU16(id2);
-        EndHostMsg();
-    }
+    Send1E4(owner);
     CreatureEventBegin(owner, 1);
     m14 = 0;
     m15 = 0;
@@ -284,6 +287,37 @@ void StateSCreatureEvent::Update(SCreature* owner) {
     }
 }
 
+static inline void Send266(SCreature* o, char v) {
+    u16 id = o->mId & 0xFFFF;
+    if (BeginHostMsg(0x266)) {
+        HostWriteU16(id);
+        HostWriteS8(v);
+        EndHostMsg();
+    }
+}
+
+static inline void Send1DE(SCreature* o) {
+    u16 id = o->mId & 0xFFFF;
+    if (BeginHostMsg(0x1DE)) {
+        HostWriteU16(id);
+        HostWriteS8(0);
+        EndHostMsg();
+    }
+}
+
+static inline void NotifyEnd(SCreature* o, s8* p) {
+    if ((o->mType == 0x8011 || o->mType == 0x8012) && !(o->mFlags48 & 8)) {
+        HostSendEscaped(ToPlayer(o));
+        char v = *p;
+        Send266(o, v);
+    }
+}
+
+static inline void NotifyGift(SCreature* o) {
+    o->mZone->Touch();
+    Send1DE(o);
+}
+
 void StateSCreatureEvent::Exit(SCreature* owner) {
     if (owner->mHp > 0) {
         owner->CallMethod("onEventModeEnd", 0, 0);
@@ -291,26 +325,9 @@ void StateSCreatureEvent::Exit(SCreature* owner) {
     if (ZoneEventFlag(owner->mZone) == 0) {
         owner->unk21 &= ~0x20;
     }
-    if ((owner->mType == 0x8011 || owner->mType == 0x8012) && !(owner->mFlags48 & 8)) {
-        HostSendEscaped(ToPlayer(owner));
-        u16 id;
-        char v;
-        v = m14;
-        id = owner->mId;
-        if (BeginHostMsg(0x266)) {
-            HostWriteU16(id);
-            HostWriteS8(v);
-            EndHostMsg();
-        }
-    }
+    NotifyEnd(owner, &m14);
     if (mGiftObj != 0xFFFF) {
-        owner->mZone->Touch();
-        u16 id = owner->mId;
-        if (BeginHostMsg(0x1DE)) {
-            HostWriteU16(id);
-            HostWriteS8(0);
-            EndHostMsg();
-        }
+        NotifyGift(owner);
     }
     if (mMode == 2) {
         if (!mPartner) {
