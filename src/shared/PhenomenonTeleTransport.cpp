@@ -2,8 +2,6 @@
 // feat). The target is the giver; mPlayer receives. Result mSuccess: 0 the
 // item vanished, 1 sent, 2 failed (no room, not enough money), 3 the item
 // cannot be sent, 4 the receiver is offline. Placeholder names.
-// NONMATCHING: Apply (99.4%): the original's switch has one more `b` after
-// the compare tree (an extra empty case?).
 #include "game/Phenomenon.h"
 #include "game/HostMsg.h"
 #include "game/StateS.h"
@@ -43,11 +41,11 @@ PhenomenonTeleTransport::PhenomenonTeleTransport(int a, int b, SAccountPlayer* p
 void PhenomenonTeleTransport::Apply(PhenomenonResult* out) {
     Send(out);
     switch (out->mSuccess) {
+    case 1:
+        return;
     case 0:
         HostSendEscaped(WorldKeyB(mTarget));
         SAY_TEXT(lbl_804D96F0);
-        break;
-    case 1:
         break;
     case 2: {
         char buf[100];
@@ -68,7 +66,7 @@ void PhenomenonTeleTransport::Apply(PhenomenonResult* out) {
         SAY_TEXT(lbl_804D96FC);
         break;
     default:
-        return;
+        break;
     }
 }
 
