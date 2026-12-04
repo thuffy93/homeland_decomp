@@ -1,6 +1,6 @@
 // Techniques (feats or spells) on the host. Placeholder names.
-// NONMATCHING: the Amount functions (98.9-99.2%): the original loads the
-// target's bonus byte into r0 before sign-extending it into its register.
+// The Amount functions hold the target's bonus in a plain `char` (signed char
+// loads it straight into the register; found by decomp-permuter).
 #include "game/STechnique.h"
 
 // Gives some of the owner's strength to the target (temporarily).
@@ -16,7 +16,7 @@ public:
 int STechniqueFeatProvideStr::Amount(SCreature* owner, SCreature* target) {
     int n;
     int a;
-    int b;
+    char b;
     a = 0.25f * owner->Base()->GetBaseForce();
     n = Have(owner) - 1;
     if (a < n) {
@@ -59,7 +59,7 @@ public:
 int STechniqueFeatProvideAgi::Amount(SCreature* owner, SCreature* target) {
     int n;
     int a;
-    int b;
+    char b;
     a = 0.5f * owner->Base()->GetBaseAgility();
     n = Have(owner) - 1;
     if (a < n) {
@@ -102,7 +102,7 @@ public:
 int STechniqueFeatProvideInt::Amount(SCreature* owner, SCreature* target) {
     int n;
     int a;
-    int b;
+    char b;
     a = 0.5f * owner->Base()->GetBaseMind();
     n = Have(owner) - 1;
     if (a < n) {
