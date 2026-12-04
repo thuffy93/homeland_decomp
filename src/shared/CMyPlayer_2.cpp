@@ -515,7 +515,7 @@ extern "C" void fn_3_2C308(CMyPlayer* p) {
     }
 }
 
-extern "C" int lbl_804D784C;                       // frames without input (main.dol)
+extern "C" u32 lbl_804D784C;                       // frames without input (main.dol)
 // The socket's interface (SocketBase.h, which can't be included beside RelFrame.h).
 class SocketBase {
 public:
@@ -544,7 +544,8 @@ extern "C" void fn_3_2C3BC(CMyPlayer* p) {
 #ifndef MODULE_ALONE
     if (lbl_804D784C > 54000) {
         ((SocketBase*)lbl_3_bss_54BE0)->OnError(0);
-        MenuPoint pos = MenuText::Place(MenuPoint(320, 240), lbl_3_rodata_26E30, 20);
+        MenuPoint center(320, 240);
+        MenuPoint pos = MenuText::Place(center, lbl_3_rodata_26E30, 20);
         MenuText* text = new MenuText(pos, p, PlayerRemoteMenu(p), (MenuText::Callback)fn_3_2C534, 0);
         if (!text) {
             while (true) {
@@ -3428,6 +3429,8 @@ class MenuWorldChargeSheet : public Menu {
 public:
     MenuWorldChargeSheet(const MenuPoint& pos, MenuStack* stack, const MenuGrid* grid, ChargeSheet* sheet,
                          const u16* id);
+
+    /* 0x10 */ u8 unk10[0x14]; // its strategy (MenuWorldChargeSheetStrategy.cpp; placeholder)
 };
 
 static const MenuGrid sSheetGrid = {0, 0x14, 0x22C, 0, 0, 1};
@@ -3437,7 +3440,7 @@ static const MenuGrid sSheetGrid = {0, 0x14, 0x22C, 0, 0, 1};
 #pragma optimization_level 2
 extern "C" void fn_3_31F90(CMyPlayer* p, const s16* msg) {
 #ifndef MODULE_ALONE
-    s16 count = msg[1];
+    int count = msg[1];
     fn_80015854(p->mMenu);
     int y = 90;
     if (count < 10) {
