@@ -1,9 +1,4 @@
 // A monster using the item it holds. Placeholder names.
-// NONMATCHING: Execute (99.3%): the monster and the held item swap registers
-// (the message writer temporary is allocated before the item).
-// Batch 57 tried: all 24 declare-up-front orders of item/monster/
-// target/result, with and without `& 0xFFFF` on the held item (no change). A C
-// harness could not reproduce the UseKind temporary.
 #include "game/STechnique.h"
 
 struct ItemKindInfo {
@@ -44,12 +39,18 @@ STECHNIQUE_CLASS_E(STechniqueFeatUseItem);
 
 STechniqueFeatUseItem::STechniqueFeatUseItem(TechniqueParam& param) : STechnique(0x71, 4, param.mTarget) {}
 
+// The held item read through an inline: its temporary is numbered above the
+// message pointer's, so the item and the monster get the original registers.
+static inline int HeldItemOf(SMonster* m) {
+    return HeldItem(m);
+}
+
 void STechniqueFeatUseItem::Execute(SCreature* owner, s16* time) {
     int item;
     SMonster* monster = CreatureCallC7BAC(owner->Base());
     SCreature* target = owner->mZone->Find(mTarget);
     owner->OnTechniqueTarget(target);
-    item = HeldItem(monster);
+    item = HeldItemOf(monster);
     int result;
     if (item != 0) {
         if (ItemQueryB(item)) {
