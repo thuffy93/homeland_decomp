@@ -124,6 +124,14 @@ Knowing this turns guessing into steering; check a variant with `dbgvar.py`.
   then `d` as function locals (WorldApi13689C's facing functions).
 - GC/1.2.5n (the SDK's MDM driver): a local that is assigned but never read
   still gets a stack slot, which changes the frame size.
+- By-value struct arguments follow the same rule (batch 61, the menu
+  DrawItems): a `TextColor` passed straight to `GXSetChanMatColor` gets a
+  function-level copy slot, one passed through `SetColor(const TextColor&)`
+  gets its copy below those, and one passed through an inline that calls
+  `SetColor` (two levels deep) gets the lowest. When a later call's copy (the
+  mark colour) sits *above* earlier ones in the original, route the earlier
+  calls through the inline; when one copy is lowest of all, nest it a level
+  deeper (`SetItemColor(frame)`).
 
 ## Tricks that closed functions
 
@@ -184,6 +192,34 @@ who gets r31, r30, … Most were found by the permuter, then reused by hand.
 - **Read a twice-used global pointer once:** `View* v = gList.mState;
   v->mFlag = 1; v->Show();` when the original doesn't reload it after the
   store.
+- **No `self` copy of `this`:** `T* self = (T*)this;` adds a copy vreg that
+  let the scheduler put the vptr load before `mr r3`; calling through
+  `((T*)this)->F()` each time matched (MenuShopSellStrategy::DrawItem).
+- **Bounds-checked index by reference:** `ItemNameOf(const u16& id)` (check,
+  then `gItemNames[id]`) kept the table address after the scaled index, where
+  a by-value `u16` or a local scheduled it first (MenuShopBuyStrategy).
+- **Raw s16 in a saved register:** `int frame = CurFrame();` with `(s16)frame`
+  at each use gives the original's raw `lha` into a saved register plus an
+  `extsh` per use; `s16 frame = ...` normalises once.
+- **No reassociation:** `t = travel + 6; t = (s16)frame + t;` as separate
+  statements keeps `+ 6` on travel; `frame + (travel + 6)` is reassociated.
+- **A callee's return type** can be the whole difference: the permuter
+  matched SpellFire's GetHitFrame by declaring `MotionPlayer::GetFrame` as
+  returning `short`. Before proposing such a header change, measure it on
+  every caller with an include overlay (`-i overlay/` ahead of `include`;
+  batch 61's `impact.py`): here it closed four functions and moved ten.
+
+## Data layout
+
+- **Inline destructor of the wrapper class:** a `Menu` subclass whose
+  destructor sits at the very end of `.text` in the original, after the
+  strategy's functions, had it defined inline in the class
+  (`virtual ~MenuShopBuy() {}`). That also emits the strategy's RTTI and
+  vtable before the menu's in `.data`, as in the original; out of line, the
+  menu's vtable came first and the REL link failed its SHA check.
+- A weak vtable our object emits that the original unit lacks
+  (`__vt__18MyBackpackObserver`) is dropped at link and does not block the
+  SHA check, though objdiff's `.data` score shows it.
 
 ## Gotchas
 
