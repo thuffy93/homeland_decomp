@@ -2666,7 +2666,7 @@ config.libs += [
             Object(Matching, "server/unk_09E444.cpp"),
             Object(NonMatching, "server/unk_09E528.cpp"),
             Object(NonMatching, "server/FrameWorldStatus.cpp"),
-            Object(NonMatching, "server/FrameGodNameText.cpp"),
+            Object(Matching, "server/FrameGodNameText.cpp"),
             Object(NonMatching, "server/FrameJintoriPoint.cpp"),
             Object(NonMatching, "server/MenuWorldCreateStrategy.cpp"),
             Object(NonMatching, "server/MenuGodTargetSelectStrategy.cpp"),
