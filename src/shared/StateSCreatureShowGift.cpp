@@ -1,8 +1,5 @@
 // A creature offering a gift (an item or money) to another; the receiver
 // takes it with Give. Placeholder names.
-// NONMATCHING (server only): Enter: `this`, the ids and the party get
-// other registers (r28 for `this`). decomp-permuter on a faithful harness with
-// the real HostStream inlines (15 min) found nothing.
 #include "game/StateS.h"
 #include "game/Condition.h"
 #include "game/HostMsg.h"
@@ -141,23 +138,52 @@ void StateSCreatureShowGift::Update(SCreature* owner) {
     }
 }
 
-void StateSCreatureShowGift::Enter(SCreature* owner) {
-    GiftPrepare(owner);
-    GiftStop(owner);
-    owner->mZone->Touch();
-    u16 id = owner->mId;
+// Enter's messages. The inline nesting decides the order MWCC numbers their
+// temporaries in (each inline depth in statement order), and so the
+// registers: server needs target/party, then id, then pid.
+static inline void Send1DD(SCreature* o) {
+    u16 id = o->mId;
     if (BeginHostMsg(0x1DD)) {
         HostWriteU16(id);
         HostWriteS8(1);
         EndHostMsg();
     }
+}
+
+static inline void Touch1DD(SCreature* o) {
+    o->mZone->Touch();
+    Send1DD(o);
+}
+
+static inline u16 PlayerId(SAccountPlayer* p) {
+    return p->mId;
+}
+
+static inline void Send248b(u16 pid, u16 target, s8 party) {
+    if (BeginHostMsg(0x248)) {
+        HostWriteU16(pid);
+        HostWriteU16(target);
+        HostWriteS8(party);
+        EndHostMsg();
+    }
+}
+
+static inline void Send248(SAccountPlayer* p, StateSCreatureShowGift* s) {
+    u16 pid = PlayerId(p);
+    s8 party = s->mParty;
+    u16 target = s->mTarget;
+    Send248b(pid, target, party);
+}
+
+void StateSCreatureShowGift::Enter(SCreature* owner) {
+    GiftPrepare(owner);
+    GiftStop(owner);
+    Touch1DD(owner);
     SAccountPlayer* player = AsAccountPlayer(owner);
     if (player) {
         HostSendEscaped((SPlayer*)player);
 #ifdef MODULE_SERVER
-        u16 pid = player->mId;
-        s8 party = mParty;
-        u16 target = mTarget;
+        Send248(player, this);
 #else
         u16 target;
         s8 party;
@@ -165,13 +191,13 @@ void StateSCreatureShowGift::Enter(SCreature* owner) {
         party = mParty;
         target = mTarget;
         pid = player->mId;
-#endif
         if (BeginHostMsg(0x248)) {
             HostWriteU16(pid);
             HostWriteU16(target);
             HostWriteS8(party);
             EndHostMsg();
         }
+#endif
     }
 }
 
