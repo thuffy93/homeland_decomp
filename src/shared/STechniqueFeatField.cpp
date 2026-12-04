@@ -1,9 +1,4 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: Execute (98.2%): the field info pointer gets r31, not r27
-// (allocation order).
-// Batch 57 tried: info declared after msg/result, declared up front,
-// volatile, non-const, an int id local. A C harness does not reproduce the
-// PhenomenonField/TechniqueMsg constructors.
 #include "game/STechnique.h"
 #include "game/TargetFilter.h"
 #include "game/StateCC.h"
@@ -38,13 +33,20 @@ STECHNIQUE_CLASS_E(STechniqueFeatField);
 
 STechniqueFeatField::STechniqueFeatField(TechniqueParam& param) : STechnique(param) {}
 
+// A byte read through a reference-taking inline with a const return: in
+// Execute it gives the info pointer r27 as in the original (a plain u8
+// return does not).
+static inline const u8 ByteOf(const u8& v) {
+    return v;
+}
+
 void STechniqueFeatField::Execute(SCreature* owner, s16* time) {
     const FieldInfo* info = GetFieldInfo(mId);
     TechniqueMsg msg;
     PhenomenonResult result;
     result.mFlags = 0;
     result.mDamageResult = 0;
-    PhenomenonField field(info->mField, info->mArg1, info->mArg2);
+    PhenomenonField field(ByteOf(info->mField), info->mArg1, info->mArg2);
     owner->Receive(&field, &result, owner);
     msg.Add(&result);
     Send(owner, &msg);
