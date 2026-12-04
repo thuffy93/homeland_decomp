@@ -158,6 +158,32 @@ who gets r31, r30, … Most were found by the permuter, then reused by hand.
   where `x = a * b;` gives it `x`'s (HVQM4PlayerExCreate).
 - **A stance read through a getter plus a plain-field named local** together
   reordered four saved registers in StateHit; neither alone did.
+- **Subtract in place for floats:** `dx -= c; pan = k * (dx / d);` keeps the
+  difference in `dx`'s FPR, where `k * ((dx - c) / d)` gives it a new one
+  (unk_8002A3E4, batch 60). The float twin of "multiply in place".
+- **A const cast as a call argument:** `F((const u8)mIndex, ...)` adds a temp
+  like a getter inline and fixed an epilogue restore order
+  (TFHFCurveObjectPolygonBlendWeight).
+- **`(bool)x` vs `x != 0`:** for a `u8` argument, `(bool)(s8)b` gives
+  `subic`/`subfe` + `clrlwi` where `!= 0` gives `neg`/`or`/`srwi`. Check for
+  a leftover `#pragma optimize_for_size off` first: it changed the result too
+  (GodCreature::Show).
+- **Struct arguments by value without a copy:** if the original passes a
+  local `TextColor`/`GXColor` straight from its own slot (no `lwz`/`stw` copy
+  to an argument slot), the callee takes it by `const T&` (the same ABI for
+  structs). A by-value argument copied straight from `.rodata` is
+  `*(const T*)sTable`, not a named local. Function-scope `static const`
+  colours are read in place; plain `const` locals are copied from templates
+  (FrameGodNameText).
+- **`c = test ? c : 0` vs `if (!test) c = 0`:** the ternary gives the
+  original's `beq; b; li 0` shape (FrameGodNameText).
+- **A temporary that sits below another and is stored late** was built
+  inside an inline callee: a constructor overload that makes the zero size
+  itself (`MenuFrame(pos, menu, strategy, font, animate)`) put it at 0x8 under
+  the position at 0xC (MenuGodTargetSelect).
+- **Read a twice-used global pointer once:** `View* v = gList.mState;
+  v->mFlag = 1; v->Show();` when the original doesn't reload it after the
+  store.
 
 ## Gotchas
 
