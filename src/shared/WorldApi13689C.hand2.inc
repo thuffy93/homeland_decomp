@@ -322,23 +322,10 @@ static inline Angle MakeAngle(f32 v) {
     return a;
 }
 
-// The direction from one creature to another.
-static inline Angle AngleTo(SCreature* from, SCreature* to) {
-    Angle a;
-    f32 v;
-    AngleBetween(&v, (CCreature*)from, (CCreature*)to);
-    a.value = v;
-    return a;
-}
-
-// The direction from a creature to a point.
-static inline Angle AngleToPoint(SCreature* from, Vec2* to) {
-    f32 v;
-    fn_800087E0(&v, (int)&from->mPos, (int*)to);
-    Angle a;
-    a.value = v;
-    return a;
-}
+// The facing functions below compute the direction (AngleBetween or
+// fn_800087E0) into `v` and copy it through two Angle locals written out in
+// the function: as an inline returning Angle, the inline's locals get the
+// lower stack slots and the slots come out reversed.
 
 void World137AE0(f32 angle) {
     SCreature* c = CurrentWorld13C();
@@ -354,7 +341,11 @@ void World137B84(f32 angle) {
 
 void World137C50(void* obj) {
     SCreature* c = CurrentWorld13C();
-    Angle d = AngleTo(c, WorldLookup(obj));
+    Angle a;
+    f32 v;
+    AngleBetween(&v, (CCreature*)c, (CCreature*)WorldLookup(obj));
+    a.value = v;
+    Angle d = a;
     c->SetFacing(&d.value);
 }
 
@@ -366,7 +357,11 @@ void World137CB8(f32 angle, f32 speed) {
 
 void World137D48(void* obj, f32 speed) {
     SCreature* c = CurrentWorld13C();
-    Angle d = AngleTo(c, WorldLookup(obj));
+    Angle a;
+    f32 v;
+    AngleBetween(&v, (CCreature*)c, (CCreature*)WorldLookup(obj));
+    a.value = v;
+    Angle d = a;
     c->SetFacingSpeed(&d.value, 6.2831855f * speed / 360.0f);
 }
 
@@ -399,7 +394,11 @@ void World137F08(u16 point, f32 speed) {
     if (!RouteRandomPoint(((Camera*)zone)->GetField(), point, &to)) {
         HANG();
     }
-    Angle d = AngleToPoint(c, &to);
+    Angle a;
+    f32 v;
+    fn_800087E0(&v, (int)&c->mPos, (int*)&to);
+    a.value = v;
+    Angle d = a;
     c->SetFacingSpeed(&d.value, 6.2831855f * speed / 360.0f);
 }
 
@@ -408,7 +407,11 @@ void World137FDC(f32 x, f32 y, f32 speed) {
     Vec2 to;
     to.x = x;
     to.y = y;
-    Angle d = AngleToPoint(c, &to);
+    Angle a;
+    f32 v;
+    fn_800087E0(&v, (int)&c->mPos, (int*)&to);
+    a.value = v;
+    Angle d = a;
     c->SetFacingSpeed(&d.value, 6.2831855f * speed / 360.0f);
 }
 
