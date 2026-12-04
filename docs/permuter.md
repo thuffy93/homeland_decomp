@@ -2,10 +2,11 @@
 
 Most units that are 1–3 functions short of Matching miss because of register
 or stack-slot choices: the instructions are right, but two values sit in each
-other's registers. Hand-written variants rarely find the fix. Batches 56–57 of
+other's registers. Hand-written variants rarely find the fix. Batches 56–58 of
 the host lane ran [decomp-permuter](https://github.com/simonlindholm/decomp-permuter)
-on standalone copies of such functions and flipped 16 module-units in two
-batches. This page is the recipe, plus the source tricks it keeps finding.
+on standalone copies of such functions (and, from batch 58, searched the real
+source with autowrap.py) and flipped 29 module-units in three batches. This
+page is the recipe, plus the source tricks it keeps finding.
 
 ## Setup (once)
 
@@ -29,6 +30,8 @@ in worktrees that link `build/` tools in.
 | `mktarget.sh <asm-symbol> <module> <name>` | Builds `target.o` in the current directory from the original's dtk asm, renamed to the name `base.c` uses. |
 | `mktgt.py base.o target.o 'N:asm' ...` | Builds a target by patching instructions in *our* object (Nth instruction of .text) to the original's. Use it with a minimal harness (see below). |
 | `odiff.sh a.o b.o` | Instruction diff with symbol names masked. |
+| `autowrap.py <path> <signature-start> <fn-prefix> <mod[,mod]> <unit> [--pairs]` | Searches automatically **on the real C++ source**, no harness needed. It wraps each member read, implicit member and call argument of one function in a tiny template inline (by reference, by value, const return), one at a time (and with `--pairs`, two at a time), and scores each variant in every module (~0.3 s each). Restores the file. It found two batch 58 fixes on its own. |
+| `dbgvar.py <variants.py> <name\|-> <mangled-fn>` | Applies one `vrun.py` variant (or `-` for the file as is), runs `tools/mwcc_debug.sh`, and prints the vreg → register order with neighbour counts and each vreg's defining PCode line. `FPR=1` for floats. Output goes to `build/permuter/`. |
 
 ## Workflow per function
 
@@ -80,6 +83,27 @@ tail as `base.c`, compile it, and build `target.o` by patching *that* object's
 differing instructions to the original's with `mktgt.py`. The permuter then
 searches a tiny function. This found the STechniqueFeatRetreat fix in seconds.
 
+## How MWCC allocates registers (worked out with mwcc_debug)
+
+Knowing this turns guessing into steering; check a variant with `dbgvar.py`.
+
+- **Numbering:** parameters first, then named locals, then frontend temps in
+  *reverse* creation order, then backend temps in code order.
+- **Colouring:** within a pass, the highest vreg number is coloured first. Each
+  value takes the lowest free register already in use, otherwise a new saved
+  register from r31 down.
+- **Neighbours:** a value with more than 28 interference neighbours moves to a
+  later pass and is coloured earlier. `& 0xFFFF` and extra temps add neighbours.
+- **Inlines:** inline locals and parameters are frontend temps. Inlines expand
+  one depth level at a time, in statement order within each level, so wrapping
+  a block in an inline, nesting it one level deeper, or reading one value
+  through a getter moves allocation in a controlled way.
+- **Floats:** for a constant times a load (`5.0f * radius`), reading the load
+  through an inline swaps which gets f0 and which f1. Passing a value through an
+  `f32` inline fixes similar swaps.
+- **Level 0 fingerprint:** an unused saved r31 plus an argument spilled to
+  `0x8(r1)` and reloaded means `optimization_level 0` with `scheduling off`.
+
 ## Tricks that closed functions
 
 Each of these changes the compiler's virtual-register numbering, which decides
@@ -96,8 +120,12 @@ who gets r31, r30, … Most were found by the permuter, then reused by hand.
 - **`char` vs `s8`:** a plain `char` local gives `lbz r0` then `extsb`; `s8` or
   `int` loads straight into the target register.
 - **Tiny getter inlines:** wrapping a call or a field read in a
-  `static inline` fixed three swaps. An inline returning `volatile u32` flipped
-  the add operand order in table indexing.
+  `static inline` fixed about ten swaps across batches 57–58 (`autowrap.py`
+  automates the search). An inline returning `volatile u32` flipped the add
+  operand order in table indexing; one returning `const u8` (not plain `u8`)
+  matched where nothing else did.
+- **Message blocks as inlines:** moving a `BeginHostMsg … EndHostMsg` block into
+  an inline (or nesting it one level deeper) reorders its temporaries.
 - **Switch shape:** listing `case N: return;` first emits the extra `b` after
   the compare tree.
 - **Bool and narrowing:** `bool r = X != 0; return r;`, `(u8)(x != 0)`, keep
