@@ -7,7 +7,7 @@
 template <int N>
 struct BitArray {
     void Clear() {
-        for (int i = sizeof(mBits) - 1; i >= 0; i--) {
+        for (int i = sizeof(mBits); i-- > 0;) {
             mBits[i] = 0;
         }
     }

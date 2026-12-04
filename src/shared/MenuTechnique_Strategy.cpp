@@ -35,16 +35,8 @@ static inline bool IsSpecialTechnique(int id) {
 
 #include "game/MenuTechnique.h"
 
-// BitArray::Clear with the count-down written as `i-- > 0`: the original's
-// loop keeps the zero in r3 and the index in r4.
-static inline void ClearUsable(BitArray<0xFB>& a) {
-    for (int i = sizeof(a.mBits); i-- > 0;) {
-        a.mBits[i] = 0;
-    }
-}
-
 MenuTechnique::Strategy::Strategy(MenuTechnique* menu) : MenuStrategyVariable(this, OnSelect, OnCancel) {
-    ClearUsable(mUsable);
+    mUsable.Clear();
     mMenu = menu;
     mTechs = (TechniqueArray*)((u8*)mMenu->mPlayer + 0x480);
     mSelected = 0;
@@ -78,7 +70,7 @@ void MenuTechnique::Strategy::Refresh(CControllablePlayer* player) {
         }
     }
     mTechs->Sort();
-    ClearUsable(mUsable);
+    mUsable.Clear();
     int n = Count();
     for (int i = 0; i < n; i++) {
         mUsable.Set(i, ((CTechniqueUser*)player)->CanUseTechnique(TechAt(i)));
