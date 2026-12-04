@@ -1049,8 +1049,8 @@ extern "C" void fn_3_820EC() {
             c.r = (f32)(*(Color*)&s->mFrom).r + t * ((f32)(*(Color*)&s->mTo).r - (f32)(*(Color*)&s->mFrom).r);
             c.g = (f32)(*(Color*)&s->mFrom).g + t * ((f32)(*(Color*)&s->mTo).g - (f32)(*(Color*)&s->mFrom).g);
             c.b = (f32)(*(Color*)&s->mFrom).b + t * ((f32)(*(Color*)&s->mTo).b - (f32)(*(Color*)&s->mFrom).b);
-            s->mFrame++;
             c.a = (f32)(*(Color*)&s->mFrom).a + t * ((f32)(*(Color*)&s->mTo).a - (f32)(*(Color*)&s->mFrom).a);
+            s->mFrame++;
         }
         fn_3_82328(i, &c);
     }
