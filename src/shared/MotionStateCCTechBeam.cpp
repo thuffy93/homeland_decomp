@@ -1,8 +1,6 @@
 // A technique that fires a beam at each target (alone and client), after
 // showing its operation message; the spec comes from the constructing
 // code.
-// NONMATCHING: Enter (98%): register allocation of the loop differs (this,
-// owner, index and target in other saved registers).
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -15,6 +13,12 @@ public:
     /* 0x484 */ int mBeamA;
 };
 
+// The target's beam node through a getter returning const: that numbers its
+// register as in the original (found by tools/permuter/autowrap.py).
+static inline const u16 BeamNodeOf(CCreature* c) {
+    return c->mBeamNode;
+}
+
 void MotionStateCCTechBeam::Enter(CCreature* owner) {
     Prepare(owner);
     ShowOpMessage(owner);
@@ -26,7 +30,7 @@ void MotionStateCCTechBeam::Enter(CCreature* owner) {
             HANG();
         }
         EffectPtr<EffectCCrBeam> beam;
-        beam.Set(new (4) EffectCCrBeam(&mSpec, owner, target->mBeamNode, mBeamA));
+        beam.Set(new (4) EffectCCrBeam(&mSpec, owner, BeamNodeOf(target), mBeamA));
     }
 }
 
