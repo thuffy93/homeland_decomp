@@ -449,7 +449,8 @@ extern "C" void fn_3_6C890(MenuStrategyStatusMy* s) {
     s->mOutDir = 1;
     s->mOutFrame = 0;
     int count = fn_3_6C6C0(s);
-    s->mInPage = (s->mPage + (fn_3_6C6C0(s) - 1)) % count;
+    int back = fn_3_6C6C0(s) - 1;
+    s->mInPage = (back + s->mPage) % count;
     s->mInDir = 0;
     s->mInFrame = 0;
     s->mCurve = 2;
@@ -459,7 +460,8 @@ extern "C" void fn_3_6C91C(MenuStrategyStatusMy* s) {
     if (s->mOutPage == -1) {
         return;
     }
-    if (++s->mOutFrame == 6) {
+    s->mOutFrame++;
+    if (s->mOutFrame == 6) {
         s->mOutPage = -1;
         s->mInputDelay = 5;
     }
@@ -469,7 +471,8 @@ extern "C" void fn_3_6C958(MenuStrategyStatusMy* s) {
     if (s->mInPage == -1) {
         return;
     }
-    if (++s->mInFrame == 6) {
+    s->mInFrame++;
+    if (s->mInFrame == 6) {
         s->mPage = s->mInPage;
         s->mInPage = -1;
         s->mInputDelay = 5;
