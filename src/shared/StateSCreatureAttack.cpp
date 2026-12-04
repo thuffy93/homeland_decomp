@@ -52,6 +52,9 @@ void StateSCreatureAttack::Act(SCreature* owner) {
     s16 motion;
     s16 time;
     s16 stun;
+    u16 targetId;
+    s16 power;
+    u16 id;
     SCreature* target = (SCreature*)owner->mZone->FindObject(mKey.mTargetId);
     if (!target) {
         HANG();
@@ -75,9 +78,9 @@ void StateSCreatureAttack::Act(SCreature* owner) {
     owner->mZone->Touch();
     data = msg.mWriter.Begin();
     size = msg.mWriter.Size();
-    s16 power = owner->mPower;
-    u16 targetId = mKey.mTargetId;
-    u16 id = owner->mId;
+    power = owner->mPower;
+    id = owner->mId;
+    targetId = mKey.mTargetId;
     if (BeginHostMsg(0x1B4)) {
         HostWriteU16(id);
         HostWriteU16(targetId);
