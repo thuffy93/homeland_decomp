@@ -1946,12 +1946,14 @@ struct SkyColor {
     u8 r, g, b, a;
 };
 
-static inline SkyColor* SkyColorOf(TFHModelSubstance* m) {
-    return (SkyColor*)((u8*)m->GetNode(2) + 0xC);
+// The colour of a sky model's node: models 0 and 2 keep it in node 2,
+// models 1 and 3 in node 1 (setting the wrong one hangs on a two-node model).
+static inline SkyColor* SkyColorOf(TFHModelSubstance* m, int node) {
+    return (SkyColor*)((u8*)m->GetNode(node) + 0xC);
 }
 
 void FieldSetSkyColor0(CameraField* f, const SkyColor* c) {
-    SkyColor* d = SkyColorOf(f->CF_MODELS[0]);
+    SkyColor* d = SkyColorOf(f->CF_MODELS[0], 2);
     d->r = c->r;
     d->g = c->g;
     d->b = c->b;
@@ -1959,7 +1961,7 @@ void FieldSetSkyColor0(CameraField* f, const SkyColor* c) {
 }
 
 void FieldSetSkyColor1(CameraField* f, const SkyColor* c) {
-    SkyColor* d = SkyColorOf(f->CF_MODELS[1]);
+    SkyColor* d = SkyColorOf(f->CF_MODELS[1], 1);
     d->r = c->r;
     d->g = c->g;
     d->b = c->b;
@@ -1967,7 +1969,7 @@ void FieldSetSkyColor1(CameraField* f, const SkyColor* c) {
 }
 
 void FieldSetSkyColor2(CameraField* f, const SkyColor* c) {
-    SkyColor* d = SkyColorOf(f->CF_MODELS[2]);
+    SkyColor* d = SkyColorOf(f->CF_MODELS[2], 2);
     d->r = c->r;
     d->g = c->g;
     d->b = c->b;
@@ -1975,7 +1977,7 @@ void FieldSetSkyColor2(CameraField* f, const SkyColor* c) {
 }
 
 void FieldSetSkyColor3(CameraField* f, const SkyColor* c) {
-    SkyColor* d = SkyColorOf(f->CF_MODELS[3]);
+    SkyColor* d = SkyColorOf(f->CF_MODELS[3], 1);
     d->r = c->r;
     d->g = c->g;
     d->b = c->b;
@@ -1983,19 +1985,19 @@ void FieldSetSkyColor3(CameraField* f, const SkyColor* c) {
 }
 
 SkyColor* FieldSkyColor0(CameraField* f) {
-    return SkyColorOf(f->CF_MODELS[0]);
+    return SkyColorOf(f->CF_MODELS[0], 2);
 }
 
 SkyColor* FieldSkyColor1(CameraField* f) {
-    return SkyColorOf(f->CF_MODELS[1]);
+    return SkyColorOf(f->CF_MODELS[1], 1);
 }
 
 SkyColor* FieldSkyColor2(CameraField* f) {
-    return SkyColorOf(f->CF_MODELS[2]);
+    return SkyColorOf(f->CF_MODELS[2], 2);
 }
 
 SkyColor* FieldSkyColor3(CameraField* f) {
-    return SkyColorOf(f->CF_MODELS[3]);
+    return SkyColorOf(f->CF_MODELS[3], 1);
 }
 
 // The sky's hour offset.
