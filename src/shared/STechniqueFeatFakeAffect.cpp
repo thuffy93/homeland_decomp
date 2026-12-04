@@ -11,14 +11,20 @@ public:
 
 STechniqueFeatFakeAffect::STechniqueFeatFakeAffect(int id, int kind, u16 target) : STechnique(id, kind, target) {}
 
+// The effect read through an inline and the id masked: their temporaries
+// give the server owner one more neighbour, which it needs for r31.
+static inline u8 RandomEffect() {
+    return fn_8001A830(&lbl_801ACAA4, 0, 0xD);
+}
+
 void STechniqueFeatFakeAffect::Execute(SCreature* owner, s16* time) {
     u16 id;
-    u8 effect = fn_8001A830(&lbl_801ACAA4, 0, 0xD);
+    u8 effect = RandomEffect();
     if (effect >= 10) {
         effect = 9;
     }
     owner->mZone->Touch();
-    id = owner->mId;
+    id = owner->mId & 0xFFFF;
     if (BeginHostMsg(0x1C4)) {
         HostWriteU16(id);
         HostWriteU8(effect);
