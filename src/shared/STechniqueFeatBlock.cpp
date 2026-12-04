@@ -1,6 +1,11 @@
 // A technique (feat or spell) on the host. Placeholder names.
 // NONMATCHING: StateHit (99%): the parameters and the message size get
 // other registers (allocation order).
+// Batch 58: the 0x1BB message as an inline with `u8* data = Begin(); u32
+// size = mCur - data;` reaches 99.49/99.55; data and kind then swap (the
+// original orders size > kind > msg > data, but kind is a named local and
+// so numbered below the msg temporary). Tried: the post-check body as an
+// inline (worse), named MsgWriter*/TechniqueMsg* locals, autowrap.py.
 #include "game/STechnique.h"
 #include "game/StateCC.h"
 #include "game/HostMsg.h"

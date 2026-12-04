@@ -4,6 +4,10 @@
 // mEscaped;` before SendEscape puts the id load where the original has it, and
 // the up-front order pos/id/e/n/i is the best of 144 orders (alone); the rodata
 // step pointer still gets r28 instead of r29.
+// Batch 58: the step pointer is a backend temp numbered before the watchers
+// loop's temps, so it is coloured after them. Tried: the step constant
+// through inlines, a Turn(Angle&) helper, autowrap.py. Server also loads
+// the id before x/y.
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 

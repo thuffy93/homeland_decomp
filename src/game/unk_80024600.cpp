@@ -1,7 +1,10 @@
 // main.dol 0x80024600-0x80024A3C: decompression of "COMP" files (an LZSS
 // variant with an 8 KiB window; see tools/comp.py). Names are guesses.
 // Draft: in fn_800248C8 the original schedules the li r3,4 for the heap
-// argument before the load of the decompressed size.
+// argument before the load of the decompressed size. Batch 58 tried: a new
+// local for the size, the load inside the call, u32 load, heap/size inlines,
+// a result temp, pragma levels 1-3 and scheduling off, decomp-permuter on a
+// faithful C harness (15 min, ties only).
 
 extern "C" {
 void* memmove(void* dst, const void* src, unsigned long n);

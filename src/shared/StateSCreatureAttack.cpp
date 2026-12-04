@@ -1,6 +1,12 @@
 // A plain attack on the target. Placeholder names.
 // NONMATCHING: Act (99%): register allocation only (the original gives the
 // message data/size and the block pointer the top registers).
+// Batch 58: the 0x1B4 message as an inline Send1B4(id, targetId, power, &msg)
+// with data/size inside reaches 99.75/99.65; then only the AttackCost
+// skill/base temps miss (the original needs them interleaved: id > skill >
+// targetId > base > power in allocation order). Tried on top: AttackCost
+// through wrappers (depth 2), a local AttackCost copy with s32/mask/int
+// level/return forms, the message one level deeper, autowrap.py.
 #include "game/StateS.h"
 #include "game/STechnique.h"
 #include "game/HostMsg.h"

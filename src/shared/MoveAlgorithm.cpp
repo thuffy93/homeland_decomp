@@ -4,7 +4,8 @@
 // Placeholder names.
 //
 // NONMATCHING (alone and server alike): FindWatched and Steer allocate
-// their saved registers in another order.
+// their saved registers in another order (batch 58: autowrap.py over member
+// reads and call arguments found nothing).
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/StateS.h"
