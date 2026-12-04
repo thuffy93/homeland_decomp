@@ -1,8 +1,6 @@
 // The money window of the shop menus (alone and client): the player's money
 // and, while a purchase or sale is being chosen, the change (red minus or
 // green plus) and the amount after it.
-// NONMATCHING: Draw (98.9%): the original computes the difference twice for
-// the absolute value, and loads the two amounts into other registers.
 #include "game/RelFrame.h"
 
 extern "C" {
@@ -29,6 +27,7 @@ FrameMenuShopMoney::FrameMenuShopMoney() : Frame(0x8E, 0x5A, 0, 0, 0, 0) {
 void FrameMenuShopMoney::Draw() {
     BeginDraw();
     char text[36];
+    long zero = 0; // the sign tests compare against a variable (found by decomp-permuter)
     strcpy(text, " Money:");
     DrawText(8, 0xC, text, lbl_804D5C8C, 0x14);
     fn_8002DFF0(0x134, mY + 0xC, mMoney);
@@ -43,8 +42,8 @@ void FrameMenuShopMoney::Draw() {
         fn_8002DF28(0x14A, mY + 0xC, 0, "\x81\x7B");
     }
     if (mMoney != mAfter) {
-        GXSetChanMatColor(4, mAfter < 0 ? lbl_804D5C90 : lbl_804D5C8C);
-        fn_8002DFF0(0x1B0, mY + 0xC, mMoney - mAfter > 0 ? mMoney - mAfter : -(mMoney - mAfter));
+        GXSetChanMatColor(4, mAfter < zero ? lbl_804D5C90 : lbl_804D5C8C);
+        fn_8002DFF0(0x1B0, mY + 0xC, mMoney - mAfter > zero ? mMoney - mAfter : -(mMoney - mAfter));
         strcpy(text, " boru");
         GXSetChanMatColor(4, lbl_804D5C8C);
         fn_8002DF28(0x1B0, mY + 0xC, 0, text);
