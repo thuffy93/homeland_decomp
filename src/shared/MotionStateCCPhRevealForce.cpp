@@ -1,21 +1,22 @@
 // "Reveal force" (alone and client): an effect on the creature, coloured by
 // how many condition slots are in use (red, yellow, green keys).
-// NONMATCHING: ShowMessage (99.7%): r5/r6 swap in the colour table's runtime
-// initialisation.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
 void MotionEffectSound(int motion, CCreature* creature); // fn_3_5AD54 (placeholder)
 
+// The colours as plain bytes (copied a word at a time, unlike Color): with u32
+// the table's runtime initialisation swaps two registers.
+struct KeyColor { u8 r, g, b, a; };
 struct ColorKey {
     f32 t; // -1: end
-    u32 color;
+    KeyColor color;
 };
 extern "C" void fn_80007F40(Color* out, const ColorKey* keys, f32 t); // colour along keys (main.dol)
 
-static u32 sRed = 0xA40025FF;
-static u32 sYellow = 0xFFD63FFF;
-static u32 sGreen = 0x67CC67FF;
+static KeyColor sRed = {0xA4, 0x00, 0x25, 0xFF};
+static KeyColor sYellow = {0xFF, 0xD6, 0x3F, 0xFF};
+static KeyColor sGreen = {0x67, 0xCC, 0x67, 0xFF};
 // Unreferenced file statics (placeholders).
 static u8 sUnkC = 1;
 static f64 sUnk10 = 3.0;
@@ -44,7 +45,7 @@ void MotionStateCCPhRevealForce::ShowMessage(CCreature* owner) {
             {0.2f, sRed},
             {0.5f, sYellow},
             {1.0f, sGreen},
-            {-1.0f, 0xFFFFFFFF},
+            {-1.0f, {0xFF, 0xFF, 0xFF, 0xFF}},
         };
         Color color;
         fn_80007F40(&color, sKeys, (f32)owner->mConditionNow / (f32)owner->mConditionMax);
