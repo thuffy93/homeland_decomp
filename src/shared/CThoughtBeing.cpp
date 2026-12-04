@@ -1,7 +1,6 @@
 // A creature that notices the players (alone and client): it tells the
 // server when either player comes within reach, and waits five frames
 // after one leaves before reporting it again. Names are placeholders.
-// NONMATCHING: VDC (99.8%: the two IDs sent to the server swap registers).
 #include "game/CCreature.h"
 #include "game/NetMsg.h"
 
@@ -9,8 +8,14 @@ f32 ReachDistance(CCreature* a, CCreature* b);
 extern CCreature* gLocalPlayer;
 extern CCreature* gSubPlayer; // the second local player (placeholder)
 
-// Tells the server that a player came within reach of the creature.
-static inline void SendNear(int id, int playerId) {
+// Tells the server that a player came within reach of the creature. The
+// IDs are declared before they are read (player's first) to match the
+// original's register choice and load order.
+static inline void SendNear(CCreature* self, CCreature* player) {
+    u16 id;
+    u16 playerId;
+    playerId = player->mId;
+    id = self->mId;
     if (NetMsgBegin(0x162)) {
         NetMsgWriteU16(id);
         NetMsgWriteU16(playerId);
@@ -51,7 +56,7 @@ void CThoughtBeing::VDC() {
             if (!mNear[i]) {
                 mNear[i] = 1;
                 if (mCooldown[i] == 0) {
-                    SendNear(mId, player->mId);
+                    SendNear(this, player);
                 }
             }
         } else if (mNear[i]) {
