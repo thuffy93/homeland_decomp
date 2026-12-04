@@ -1148,7 +1148,7 @@ config.libs += [
             Object(Matching, "game/TFHFCurveObjectLightColG.cpp"),
             Object(Matching, "game/TFHFCurveObjectLightColR.cpp"),
             Object(Matching, "game/TFHFCurveObjectLightPointCutoff.cpp"),
-            Object(NonMatching, "game/TFHFCurveObjectPolygonBlendWeight.cpp"),
+            Object(Matching, "game/TFHFCurveObjectPolygonBlendWeight.cpp"),
             Object(Matching, "game/TFHFCurveStandard.cpp"),
             Object(Matching, "game/TFHFCurveTransformPosX.cpp"),
             Object(Matching, "game/TFHFCurveTransformPosY.cpp"),
