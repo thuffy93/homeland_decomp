@@ -1338,7 +1338,7 @@ void ScriptObjStop(ScriptObj* t) {
             ScriptWait saved = *w;
             w->mA = 0;
             w->mB = 0;
-            ((void (*)(ScriptObj*))saved.mA)(t);
+            ((void (*)(ScriptObj*, void*))saved.mA)(t, saved.mB); // with its context, as the original
         }
     }
     ThreadsCall11F01C(t->mArray->mB, t);
