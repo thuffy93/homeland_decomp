@@ -96,7 +96,7 @@ void fn_800313DC(int a, int b, s16 c, u8 d, TexPoint at, f32 e); // the point by
 void fn_800318A8();
 void fn_800318E0(void* p);
 void fn_8001878C(mpsStream* s, void* out, u32 size);
-void fn_800320F4(u8 a, u8 b, int c, int d);
+void fn_800320F4(bool a, bool b, int c, int d); // u8 in main.dol; this caller passes the bools unmasked
 Color fn_8002E7E0(u16 a);
 void fn_800397FC(int a);
 void fn_80039B68(Vec3* pos); // to the screen (main.dol)
@@ -138,7 +138,7 @@ void fn_3_7FFC0(u8 keep, int mode);
 void fn_3_800E4(Balloon* b);
 void fn_3_80100(u8 hide);
 void fn_3_801A0(u8 hide, u16 except);
-void fn_3_8029C(u8 on);
+void fn_3_8029C(int on);
 void fn_3_80F14(u8 on);
 void fn_3_80F70(u8 on);
 void fn_3_81FD0();
@@ -286,9 +286,9 @@ extern "C" void fn_3_80260() {
     fn_3_81FD0();
 }
 
-extern "C" void fn_3_8029C(u8 on) {
+extern "C" void fn_3_8029C(int on) {
     lbl_3_bss_5B788 = on;
-    if ((s8)on) {
+    if (*(s8*)&lbl_3_bss_5B788) {
         fn_800397FC(lbl_3_bss_5B784);
     } else {
         fn_800397FC(0);
@@ -589,12 +589,13 @@ extern "C" void fn_3_80F9C() {
 
 extern "C" void fn_3_80FBC(const void* msg) {
     int a = M(int, 0);
+    u16 b = M(int, 4);
     lbl_804D7DA4 = a;
     if ((u16)a == 0) {
-        lbl_804D7DA6 = M(int, 4);
+        lbl_804D7DA6 = b;
         return;
     }
-    lbl_804D7DA6 = a ? (u16)a : 0;
+    lbl_804D7DA6 = b == 0 ? 0 : (u16)a;
 }
 
 extern "C" void fn_3_80FFC(const void* msg) {
@@ -622,7 +623,10 @@ extern "C" void fn_3_8108C(const void* msg) {
 }
 
 extern "C" void fn_3_810A8(const void* msg) {
-    lbl_804D7DA8 = fn_8002E7E0(M(int, 0));
+    // Returned in r3 as a plain word (our Color has a constructor, so it would
+    // come back through a hidden pointer).
+    u32 c = ((u32 (*)(u16))fn_8002E7E0)(M(int, 0));
+    lbl_804D7DA8 = *(Color*)&c;
 }
 
 extern "C" void fn_3_810FC(mpsStream* s) {
@@ -678,14 +682,14 @@ extern "C" void fn_3_8127C(const void* msg) {
 }
 
 extern "C" void fn_3_81314(const void* msg) {
-    u8 layer = M(u8, 6);
+    u32 layer = M(u8, 6);
     if (layer > 3) {
         while (true) {
         }
     }
     lbl_804605AC.m30 = layer;
-    Color c(M(u8, 2), M(u8, 3), M(u8, 4), M(u8, 5));
-    fn_80031090(1, &c, M(s16, 0));
+    // The colour is a temporary passed by reference (the constructor's this).
+    ((void (*)(int, const Color&, s16))fn_80031090)(1, Color(M(u8, 2), M(u8, 3), M(u8, 4), M(u8, 5)), M(s16, 0));
 }
 
 static inline void ShowAt(const void* msg, int on, s16 x, s16 y) {
@@ -917,9 +921,7 @@ extern "C" void fn_3_81E2C(const void* msg) {
     spec.m4 = M(s16, 4);
     spec.m6 = M(s16, 6);
     spec.m8 = M(u8, 8);
-    void* p = operator new(0x1C, 4);
-    Effect* e = p ? fn_3_9B8C4(p, &spec) : 0;
-    DropDead(e);
+    DropDead(new (4) EffectScreen((const EffectScreenSpec*)&spec));
 }
 
 extern "C" void fn_3_81EDC(const void* msg) {
@@ -927,9 +929,7 @@ extern "C" void fn_3_81EDC(const void* msg) {
     Spec94480 spec = sSpec;
     spec.mId = M(int, 0);
     spec.m4 = M(s16, 4);
-    void* p = operator new(0x18, 4);
-    Effect* e = p ? fn_3_94480(p, &spec) : 0;
-    DropDead(e);
+    DropDead(new (4) EffectCamera((const EffectSpec*)&spec));
 }
 
 extern "C" void fn_3_81F70() {
