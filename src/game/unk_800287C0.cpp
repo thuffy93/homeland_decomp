@@ -4,6 +4,13 @@
 // named in sBgmNames, each with its own volume) and 64 sound effect slots
 // (delayed starts, fades). An alarm runs the fades every 50 ms. Everything is
 // called by address (the RELs too), so the address names are kept.
+// NONMATCHING: fn_80028AA8 (99.8%): with state/c/i declared up front only
+// &sGroups's register differs (the original takes r28, ours reuses the
+// statics base r29); the 24 declaration orders, a named sGroups pointer
+// (top or late), and for/do-while/!= forms of the pop loop don't change it.
+// fn_80029A78 (99.65%): `exact` and s->mDelay swap r12/r31; s32/u8/int
+// exact, in-place `d +=`, d up front and autowrap --pairs didn't help, and a
+// 15-minute permuter run (harness exact) found nothing.
 
 extern "C" {
 void* memcpy(void* dst, const void* src, unsigned long n);
@@ -484,9 +491,12 @@ extern "C" void fn_80028AA8() {
     if (lbl_804D7B68) {
         OSCancelAlarm(&sAlarm);
         fn_80029764();
-        for (int i = 0; i < 2; i++) {
-            BgmChannel* c = &sChannels[i];
-            int* state = &c->mBgm.mState;
+        int* state;
+        BgmChannel* c;
+        int i;
+        for (i = 0; i < 2; i++) {
+            c = &sChannels[i];
+            state = &c->mBgm.mState;
             while (*state != 0) {
                 if (fn_80023DD4()) {
                     break;
