@@ -106,7 +106,14 @@ inline void* SerLoaderLinear::operator new(u32 size) {
 }
 
 #define CAMERA ((u8*)&gCamera)
+// alone's Camera is 0x44 bytes shorter before the field (0x4D4 vs 0x518).
+#ifdef MODULE_ALONE
+#define FIELD ((CameraField*)(CAMERA + 0xC4))
+#define CAMERA_NAME 0x23D
+#else
 #define FIELD ((CameraField*)(CAMERA + 0x108))
+#define CAMERA_NAME 0x281
+#endif
 
 // Unreferenced file statics (as in the server's SerLoaderLinear).
 static u32 sRed = 0xA40025FF;
@@ -206,7 +213,7 @@ void OnHeader(int file, int b, void* data) {
     fn_3_9C720();
     u8* src = hdr->mName;
     for (int i = 0; i < 0xC; i++) {
-        CAMERA[0x281 + i] = *src++;
+        CAMERA[CAMERA_NAME + i] = *src++;
     }
     u32 w = *(u32*)&hdr->mColor;
     Color* c = (Color*)&w;
