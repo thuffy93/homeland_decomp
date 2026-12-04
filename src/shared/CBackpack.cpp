@@ -101,7 +101,8 @@ void ItemArrayIter::Reset() {
 
 u8 ItemArrayIter::IsEnd() {
     u8 end = 0;
-    if (mCur >= mEnd || mCur < mBegin) {
+    IterItem** cur = mCur;
+    if (cur >= mEnd || cur < mBegin) {
         end = 1;
     }
     return end;

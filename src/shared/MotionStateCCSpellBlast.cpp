@@ -16,6 +16,14 @@ void MotionStateCCSpellBlast::Enter(CCreature* owner) {
     ApplyTargetsAtHitFrame(owner);
 }
 
+// A target with the bounds check against the count read before the loop.
+static inline ActionTarget& TargetAt(ActionTargetArray& a, int i, int count) {
+    if (i >= count) {
+        HANG();
+    }
+    return a.mItems[i];
+}
+
 int MotionStateCCSpellBlast::GetHitFrame(CCreature* owner, CCreature* target) {
     int count;
     int frame;
@@ -35,10 +43,7 @@ int MotionStateCCSpellBlast::GetHitFrame(CCreature* owner, CCreature* target) {
     }
     count = mTargets.mCount;
     for (u32 i = 0; i < count; i++) {
-        if ((int)i >= count) {
-            HANG();
-        }
-        if (FindCreature(mTargets.mItems[i].GetId()) == target) {
+        if (FindCreature(TargetAt(mTargets, i, count).GetId()) == target) {
             return frame;
         }
         frame += 4;
