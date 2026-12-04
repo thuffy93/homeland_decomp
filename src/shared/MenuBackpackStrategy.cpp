@@ -219,8 +219,14 @@ int MenuBackpackStrategy::Count() {
     return count;
 }
 
+// A tiny wrapper around the list lookup: the original's call result goes
+// straight to r31 (found by decomp-permuter).
+static inline int ListIndexOfItem(ItemList* list, Item* item) {
+    return ItemListIndexOf(list, item);
+}
+
 int MenuBackpackStrategy::IndexOf(Item* item) {
-    int index = ItemListIndexOf(&mOwner->mBackpack->mList, item);
+    int index = ListIndexOfItem(&mOwner->mBackpack->mList, item);
     if (fn_3_2D0CC(mOwner)) {
         if (index > MoneyIndex()) {
             index--;
