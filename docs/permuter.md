@@ -1,0 +1,116 @@
+# Closing register-allocation near-misses with decomp-permuter
+
+Most units that are 1–3 functions short of Matching miss because of register
+or stack-slot choices: the instructions are right, but two values sit in each
+other's registers. Hand-written variants rarely find the fix. Batches 56–57 of
+the host lane ran [decomp-permuter](https://github.com/simonlindholm/decomp-permuter)
+on standalone copies of such functions and flipped 16 module-units in two
+batches. This page is the recipe, plus the source tricks it keeps finding.
+
+## Setup (once)
+
+```sh
+git clone https://github.com/simonlindholm/decomp-permuter build/decomp-permuter
+python3 -m venv build/permuter-venv
+build/permuter-venv/bin/pip install pycparser toml Levenshtein   # see its README for the current list
+```
+
+Both live under `build/`, so git ignores them. The scripts below find the repo
+root with `git rev-parse` (override with `HOMELAND_ROOT=`), so they also work
+in worktrees that link `build/` tools in.
+
+## Tools (`tools/permuter/`)
+
+| Script | Does |
+|---|---|
+| `fs.py <mod> <Unit> [fn-prefix]` | Rebuilds one unit and prints objdiff's per-function match, with the differing instructions for one function. Same scoring as report.json (`functionRelocDiffs=none`). |
+| `vrun.py <variants.py>` | Scores a list of source variants for one function in the real file, then restores the file. The variants file sets `MOD`, `UNIT`, `FN`, `PATH`, `START`/`END` (the text region to replace) and `VARIANTS = [(name, text)]`. `SHOW=1` prints the diffs. |
+| `compile_cpp.sh` | The permuter's compile script: compiles the permuter's C **as C++** inside `extern "C"` with the game's GC/2.6 flags, so codegen matches the real source. |
+| `mktarget.sh <asm-symbol> <module> <name>` | Builds `target.o` in the current directory from the original's dtk asm, renamed to the name `base.c` uses. |
+| `mktgt.py base.o target.o 'N:asm' ...` | Builds a target by patching instructions in *our* object (Nth instruction of .text) to the original's. Use it with a minimal harness (see below). |
+| `odiff.sh a.o b.o` | Instruction diff with symbol names masked. |
+
+## Workflow per function
+
+1. **Read the unit's `NONMATCHING` comment.** Don't repeat recorded failures.
+2. **Cheap tricks first**, with `vrun.py` (list below). Declaration order alone
+   closed several functions.
+3. **Make a case directory** (anywhere under `build/scratch/`):
+   - `base.c`: the function as C. Declare callees as plain C functions; use
+     fixed-width typedefs. Keep it as close to the real source as possible.
+   - `compile.sh`: a copy of `tools/permuter/compile_cpp.sh`. Optional
+     `prelude.hpp` beside it holds real C++ classes and inlines:
+     - write a virtual call as `V_Class_method(obj, args)` and declare it as a
+       C function; the script rewrites it to `((Class*)(obj))->method(args)`;
+     - functions named `P_name` are defined in the prelude (the real inline
+       helpers); their C declarations in `base.c` are dropped.
+   - `target.o`: from `mktarget.sh`, or from `mktgt.py` for a minimal harness.
+   - `settings.toml`:
+     ```toml
+     func_name = "Retreat"
+     compiler_type = "mwcc"
+     objdump_command = "build/binutils/powerpc-eabi-objdump -dr -EB -mpowerpc -M broadway"
+     ```
+     (use an absolute objdump path if you run the permuter from elsewhere).
+4. **Check fidelity before running.** Compile `base.c` and run
+   `odiff.sh base.o target.o`. The diff must be *exactly* the real near-miss (the
+   same swapped registers as in `fs.py`'s output). If the harness differs
+   elsewhere (e.g. C can't reproduce a C++ constructor or placement new), fix the
+   prelude or don't run it: the permuter will optimise the wrong problem.
+5. **Run**, bounded:
+   ```sh
+   build/permuter-venv/bin/python build/decomp-permuter/permuter.py <case-dir> \
+       --stop-on-zero --best-only -j4
+   ```
+   under `timeout 15m`. Several cases in parallel are fine on 12 cores. For
+   stack-slot misses add `--stack-diffs`.
+6. **Minimise the winner** before translating. Permuter zeros often carry odd
+   constructs (`unsigned long long` casts, `& 0xFF`, a variable reused as a
+   constant). Remove pieces until the score leaves zero; keep the smallest form.
+7. **Translate to the real C++**, confirm with `fs.py`, then `ninja` must say
+   **"5 files OK"** before flipping the unit to Matching. objdiff ignores
+   relocations, so a unit at 100% can still fail the SHA check (batch 56: a
+   `0.0f` that should have been `0.5f`). Run `tools/linkall/floatconsts.py`
+   too. For shared sources, check that the other module doesn't regress.
+
+### Minimal harness for big functions
+
+When the real function is large but the miss is local, write only the relevant
+tail as `base.c`, compile it, and build `target.o` by patching *that* object's
+differing instructions to the original's with `mktgt.py`. The permuter then
+searches a tiny function. This found the STechniqueFeatRetreat fix in seconds.
+
+## Tricks that closed functions
+
+Each of these changes the compiler's virtual-register numbering, which decides
+who gets r31, r30, … Most were found by the permuter, then reused by hand.
+
+- **Declaration order:** declare every local at the top in a particular order
+  and assign later. Different orders score differently; sweep them with
+  `vrun.py`.
+- **Mask a load:** `u16 x = *(u16*)p & 0xFFFF;` — no new instructions, but a
+  new temp that renumbers registers. Loading the two values in the other
+  order can matter too.
+- **Odd-typed copies:** an `s32` copy of a parameter; a `u64` cast in an
+  address (`*(u16*)(u64)p`); an `s64` temporary (`s64 w; s32 x = w = (s32)v;`).
+- **`char` vs `s8`:** a plain `char` local gives `lbz r0` then `extsb`; `s8` or
+  `int` loads straight into the target register.
+- **Tiny getter inlines:** wrapping a call or a field read in a
+  `static inline` fixed three swaps. An inline returning `volatile u32` flipped
+  the add operand order in table indexing.
+- **Switch shape:** listing `case N: return;` first emits the extra `b` after
+  the compare tree.
+- **Bool and narrowing:** `bool r = X != 0; return r;`, `(u8)(x != 0)`, keep
+  values `int` and narrow with `(u8)` only at the compare/return.
+
+## Gotchas
+
+- Don't run two ninja-based `vrun.py` jobs in the same checkout at once.
+- A watcher loop using `pgrep -f permuter.py` matches itself and never exits;
+  use `pgrep -x` or a pid file, and kill leftovers before removing a worktree.
+- The permuter parses C only; everything C++ goes through `compile_cpp.sh`'s
+  `V_`/`P_` rewriting and the prelude.
+- Argument-order scheduling misses (e.g. PsOn_0171) are not reachable by the
+  permuter's rewrites; 122k iterations found nothing.
+- Case directories contain objects built from the original game; keep them
+  under `build/` (git-ignored), never commit them.
