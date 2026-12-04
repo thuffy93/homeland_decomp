@@ -11,6 +11,7 @@
 #endif
 #include "game/ZonePools.h"
 #include "game/common.h"
+#include "game/CameraOfs.h"
 
 struct Particle; // unk_09D08C
 
@@ -130,8 +131,8 @@ void fn_3_9C794() {
 void fn_3_9C834() {
     if ((sParticles.mFlags & CellArray::FLAG_INIT) && sSettings.mRate != 0.0f && sMesh && sShown) {
         if (sSpawning) {
-            f32 x = *(f32*)(gCamera + 0x134);
-            f32 z = *(f32*)(gCamera + 0x13C);
+            f32 x = *(f32*)(gCamera + CAM_OFS(0x134));
+            f32 z = *(f32*)(gCamera + CAM_OFS(0x13C));
             f32 min[3] = {0.0f, 0.0f, 0.0f};
             f32 max[3] = {0.0f, 0.0f, 0.0f};
             min[0] = x - 60.0f;

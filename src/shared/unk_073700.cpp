@@ -298,7 +298,7 @@ static inline f32 SqrtF(f32 x) {
     return x;
 }
 
-#define CAM(T, off) (*(T*)((u8*)&gCamera + (off)))
+#define CAM(T, off) (*(T*)((u8*)&gCamera + CAM_OFS(off)))
 
 struct FloatTextEntry {
     f32 mDistance;

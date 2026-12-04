@@ -61,7 +61,7 @@ void UpdateFieldShown() {
     if (sFirst || sShown != shown) {
         if (shown) {
             FieldSetVisible(gCamera.GetField(), 1);
-            GXColor c = *(GXColor*)(CAMERA + 0x200);
+            GXColor c = *(GXColor*)(CAMERA + CAM_OFS(0x200));
             fn_800307AC(&c);
             fn_3_9CAEC(1);
         } else {

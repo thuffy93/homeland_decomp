@@ -1221,7 +1221,7 @@ f32 CreatureDistance(CCreature* a, CCreature* b); // (placeholder)
 void CMyPlayer::VE8(CCreature* monster) {
     CPlayer::VE8(monster);
     CameraFollow* f = &gCamera.mFollow;
-    if (((u8*)&gCamera)[0x1B4] && CreatureDistance(this, monster) >= 8.0f) {
+    if (((u8*)&gCamera)[CAM_OFS(0x1B4)] && CreatureDistance(this, monster) >= 8.0f) {
         u8 keep = 0;
         if (unk72D && unk730 >= 4) {
             keep = 1;
@@ -2425,7 +2425,7 @@ static inline u8 SameColor(const Color& a, const Color& b) {
 extern "C" void fn_3_302BC(CMyPlayer* p) {
     p->mModel->Position();
     CameraFollow* f = &gCamera.mFollow;
-    CCreature* followed = *(CCreature**)((u8*)&gCamera + 0x1FC);
+    CCreature* followed = *(CCreature**)((u8*)&gCamera + CAM_OFS(0x1FC));
     if (followed) {
         f32 z = followed->mModel->Position().z;
         AppearanceCCreature* model = followed->mModel;

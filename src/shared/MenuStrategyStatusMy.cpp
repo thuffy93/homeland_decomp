@@ -6,6 +6,7 @@
 #include "game/CCreature.h"
 #include "game/main/Pad.h"
 #include "game/common.h"
+#include "game/CameraOfs.h"
 #ifdef MODULE_ALONE
 #include "alone/MenuStrategyStatusMy.h"
 #endif
@@ -54,7 +55,7 @@ static u8 sUnkC = 1;
 static f64 sUnk10 = 3.0;
 static f64 sUnk18 = 0.5;
 
-#define CAM(T, off) (*(T*)((u8*)&gCamera + (off)))
+#define CAM(T, off) (*(T*)((u8*)&gCamera + CAM_OFS(off)))
 extern u8 gCamera[];
 
 // The party walk (unk_00BF88).

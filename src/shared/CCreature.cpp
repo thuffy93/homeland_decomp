@@ -659,7 +659,7 @@ extern "C" void fn_3_203D8(CCreature* c, int condition) {
 // The zone map (gCamera+0x108); its objects are the areas a creature may
 // be blocked by.
 static inline CameraField* ZoneField() {
-    return (CameraField*)((u8*)&gCamera + 0x108);
+    return (CameraField*)((u8*)&gCamera + CAM_OFS(0x108));
 }
 static const volatile u32 sBlockedFlag = 0x10; // FieldObject: no walls (the original loads it from .rodata)
 extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a);
@@ -3111,7 +3111,7 @@ extern "C" void fn_3_25BCC(CCreature* c, mpsStream* s) {
         return;
     }
     CameraFollow* follow = &gCamera.mFollow;
-    if (!*((u8*)&gCamera + 0x1B4)) {
+    if (!*((u8*)&gCamera + CAM_OFS(0x1B4))) {
         return;
     }
     CCreature* me = gLocalPlayer;

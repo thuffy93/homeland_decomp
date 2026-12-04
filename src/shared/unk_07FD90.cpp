@@ -157,7 +157,7 @@ struct ObjectRange {
     CCreature** mCur;
 };
 
-#define MAP ((void*)((u8*)&gCamera + 0x108))
+#define MAP ((void*)((u8*)&gCamera + CAM_OFS(0x108)))
 #define FOLLOW (&gCamera.mFollow)
 
 extern "C" void fn_3_7FD90() {
@@ -168,7 +168,7 @@ extern "C" void fn_3_7FD90() {
     lbl_3_bss_5B78B = 0;
     lbl_3_bss_5B78D = 0;
     lbl_3_bss_5B789 = 0xFF;
-    PF(&gCamera, int, 0x104) = -1;
+    PF(&gCamera, int, CAM_OFS(0x104)) = -1; // alone's original has no such store (dropping it scores lower)
     lbl_3_bss_5B790 = -1;
     for (int i = 0; i < 4; i++) {
         lbl_3_bss_5B754[i].mFrames = 0;
@@ -193,14 +193,14 @@ extern "C" u8 fn_3_7FDF0(const Vec2* from, const f32* angle, f32 length) {
 }
 
 extern "C" void fn_3_7FEF4(int map) {
-    lbl_3_bss_5B790 = PF(&gCamera, int, 0x104);
-    PF(&gCamera, int, 0x104) = map;
+    lbl_3_bss_5B790 = PF(&gCamera, int, CAM_OFS(0x104));
+    PF(&gCamera, int, CAM_OFS(0x104)) = map;
 }
 
 // An event starts: the balloons are cleared.
 extern "C" void fn_3_7FF10() {
     lbl_3_bss_5B748 = 1;
-    for (ObjectRange r = ObjectRange(&gCamera, 0, 0x23); r.mCur < r.mEnd; r.Next()) {
+    for (ObjectRange r = ObjectRange(&gCamera, 0, CAM_PLAYER_SLOTS); r.mCur < r.mEnd; r.Next()) {
         (*r.mCur)->GetBalloon()->Clear();
     }
     if (PF(gLocalPlayer, u8, 0x72D)) {
@@ -255,7 +255,7 @@ extern "C" void fn_3_800E4(Balloon* b) {
 
 // Hides (or shows) every creature.
 extern "C" void fn_3_80100(u8 hide) {
-    for (ObjectRange r = ObjectRange(&gCamera, 0, 0x23); r.mCur < r.mEnd; r.Next()) {
+    for (ObjectRange r = ObjectRange(&gCamera, 0, CAM_PLAYER_SLOTS); r.mCur < r.mEnd; r.Next()) {
         CCreature* c = *r.mCur;
         if (hide) {
             c->mFlags21 |= 0x20;
@@ -266,7 +266,7 @@ extern "C" void fn_3_80100(u8 hide) {
 }
 
 extern "C" void fn_3_801A0(u8 hide, u16 except) {
-    for (ObjectRange r = ObjectRange(&gCamera, 0, 0x23); r.mCur < r.mEnd; r.Next()) {
+    for (ObjectRange r = ObjectRange(&gCamera, 0, CAM_PLAYER_SLOTS); r.mCur < r.mEnd; r.Next()) {
         CCreature* c = *r.mCur;
         if (except == c->mId) {
             continue;

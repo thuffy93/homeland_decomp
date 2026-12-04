@@ -351,7 +351,7 @@ int AmiRingRetreat::Run(void* user, Menu* menu) {
 
 // Whether the player may go home from here.
 extern "C" int fn_3_39510() {
-    if (!lbl_3_data_1452C || *(int*)((u8*)&gCamera + 0x104) == 0x102) {
+    if (!lbl_3_data_1452C || *(int*)((u8*)&gCamera + CAM_OFS(0x104)) == 0x102) {
         return 0;
     }
     return 1;

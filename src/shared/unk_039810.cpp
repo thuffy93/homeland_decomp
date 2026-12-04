@@ -51,14 +51,14 @@ struct ZonePlace {
     /* 0x10 */ f32 mRadius;
 };
 
-#define CAM(T, off) (*(T*)((u8*)&gCamera + (off)))
+#define CAM(T, off) (*(T*)((u8*)&gCamera + CAM_OFS(off)))
 
 static inline ZonePlace* GetPlace(u32 i) {
     if (i >= CAM(u32, 0x510)) {
         while (true) {
         }
     }
-    return &((ZonePlace*)((u8*)&gCamera + 0x290))[i];
+    return &((ZonePlace*)((u8*)&gCamera + CAM_OFS(0x290)))[i];
 }
 
 // A target with how far it is and how far off the facing.

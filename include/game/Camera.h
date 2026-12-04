@@ -3,8 +3,10 @@
 
 #include "types.h"
 #include "game/common.h"
+#include "game/CameraOfs.h"
 
 class CCreature;
+
 
 // The camera's state: its mode, field of view, distance and pitch, the eye
 // and the target (CameraFollow has the current and a saved one; copied member

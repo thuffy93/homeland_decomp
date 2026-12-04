@@ -201,7 +201,7 @@ extern const TexRect lbl_800F47C8; // the wait mark
 extern f32 gTFHViewMtx[3][4];
 extern "C" void fn_3_99D4(int x, int y, int w, int h, u8 tail, const TextColor* color, int tabW, int tabH,
                           u32 tailX);
-#define CAM(T, off) (*(T*)((u8*)&gCamera + (off)))
+#define CAM(T, off) (*(T*)((u8*)&gCamera + CAM_OFS(off)))
 #ifndef MODULE_SERVER // (not in the server's copy)
 void Balloon::Draw(CCreature* owner, int height) {
     fn_8002FF78();
