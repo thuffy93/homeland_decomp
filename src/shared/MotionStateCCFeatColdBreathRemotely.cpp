@@ -1,6 +1,9 @@
 // The remote "cold breath" feat (alone and client): an ice bolt to the
 // single target, with a sound on the motion's message frame.
-// NONMATCHING: GetHitFrame (87%): same re-association as MotionStateCCSpellFire.
+// NONMATCHING: GetHitFrame (99.1%): as MotionStateCCSpellFire's.
+// MotionPlayer::GetFrame returning s16 (StateCC.h; the original's lha
+// fits either) makes it exact, but that header belongs to the CCreature
+// session and the change moves ten other functions (batch 61).
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -33,13 +36,14 @@ void MotionStateCCFeatColdBreathRemotely::Enter(CCreature* owner) {
     mTargets[0].Apply(owner, frame, &mParam);
 }
 
-#pragma push
-#pragma scheduling off
 int MotionStateCCFeatColdBreathRemotely::GetHitFrame(CCreature* owner, CCreature* target) {
+    int t;
     int travel = EffectCCrIceShot::TravelFrames(owner, target);
-    return (s16)((s16)mPlayer.GetFrame() + (travel + 6));
+    int frame = mPlayer.GetFrame();
+    t = travel + 6;
+    t = (s16)frame + t;
+    return (s16)t;
 }
-#pragma pop
 
 void MotionStateCCFeatColdBreathRemotely::Update(CCreature* owner) {
     s16 frame = mPlayer.CurFrame();

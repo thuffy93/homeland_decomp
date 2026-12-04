@@ -1,7 +1,11 @@
 // A creature dodges (alone and client): shows the "dodged" message and, for
 // the first five frames, sways the model sideways from its position.
-// NONMATCHING: Update (91%): the original keeps the raw frame in a saved
-// register and sign-extends it at each use, and the skip flag lands in r0.
+// NONMATCHING: Update (98.9%): the rodata pool base takes r31 and the frame
+// r30 (swapped), and the skip flag lands in r3, not r0. The pool base is a
+// backend temp, so it outnumbers the frame and is coloured first (both under
+// 28 neighbours). Tried the frame as a named local or the field, repeated
+// CurFrame() reads, a skip inline/if/int/u8, declarations at the top, levels
+// 1 and 4.
 #include "game/StateCC.h"
 
 f32 NormalizeAngle(f32 angle);
@@ -36,11 +40,11 @@ void MotionStateCCDodged::Enter(CCreature* owner) {
 void MotionStateCCDodged::Update(CCreature* owner) {
     bool skip = owner->unk2 == 0x10E || owner->unk2 == 0x10F;
     if (!skip) {
-        s16 frame = mPlayer.CurFrame();
-        if (frame >= 0 && frame < 5) {
+        int frame = mPlayer.CurFrame();
+        if ((s16)frame >= 0 && (s16)frame < 5) {
             Vec3 pos = owner->GetPosition();
             f32 angle = NormalizeAngle(mAngle + NormalizeAngle(1.5707964f));
-            fn_80008F8C(&pos, &angle, 3.0f * sSway[frame]);
+            fn_80008F8C(&pos, &angle, 3.0f * sSway[(s16)frame]);
             owner->mModel->SetPosition(&pos);
         }
     }

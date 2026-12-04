@@ -1,8 +1,10 @@
 // Throwing an item at a creature (alone and client): thrown at oneself it
 // applies when the motion ends; otherwise the item flies to the target and
 // applies on arrival.
-// NONMATCHING: Enter (96%): the unk2 load and the final extsh are scheduled
-// differently around the bounds checks.
+// NONMATCHING: Enter (98.1%): the final extsh of start + travel comes right
+// after the add instead of after the other argument moves. Tried an s16
+// total local (before or after the target reference, declared at the top),
+// s16 start, an int travel, an ApplyAt inline with an s16 or int frame.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -36,7 +38,8 @@ void MotionStateCCThrowItem::Enter(CCreature* owner) {
         HANG();
     }
     if (owner == target) {
-        mTargets[0].Apply(owner, MotionLength(mMotion, owner->unk2), &mParam);
+        u16 kind = owner->unk2;
+        mTargets[0].Apply(owner, MotionLength(mMotion, kind), &mParam);
         return;
     }
     int start = MotionLength(0, owner->unk2);
