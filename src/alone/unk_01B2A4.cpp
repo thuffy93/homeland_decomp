@@ -31,9 +31,13 @@ public:
 
 LocalLink::LocalLink() {}
 
-static LocalLink sLink;
+// SNetStartupTask.cpp and HostMsg0A3084.cpp reach these two by their labels,
+// so they carry those names (one object each, as in the original).
+#define sLink lbl_2_bss_2934
+#define sMessage lbl_2_bss_2954
+LocalLink sLink;
 static GameObject sHost;
-static LocalMessage sMessage;
+LocalMessage sMessage;
 static int sLastState;
 
 extern "C" int fn_2_1B2A8(LocalLink* link) {

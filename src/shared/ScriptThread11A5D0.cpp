@@ -71,7 +71,9 @@ struct ThreadClock {
     /* 0x540 */ u8 mStrings[1];
 };
 void ClockCall106E58(void* p);                               // alone 0x106E58
-void ClockNotify(ThreadClock* clock, void* thread, int how); // alone 0x104768
+// SZone::ReleasePlayers (alone 0x104768): the clock is the zone; called by
+// its symbol name since SZone's class isn't visible here.
+extern "C" void ReleasePlayers__5SZoneFii(ThreadClock* zone, void* thread, int how);
 void ThreadsCall11F01C(void* b, void* thread);               // alone 0x11F01C
 
 struct WorldObjectView {
@@ -1320,11 +1322,11 @@ void ScriptObjStop(ScriptObj* t) {
     ThreadClock* clock = t->mArray->mA;
     if (clock->mOwnerThread == t) {
         if (state == 3) {
-            ClockNotify(clock, t, 1);
+            ReleasePlayers__5SZoneFii(clock, t, 1);
         } else {
             clock->m4F0 = 1;
             ClockCall106E58(clock->m4E0);
-            ClockNotify(clock, t, 2);
+            ReleasePlayers__5SZoneFii(clock, t, 2);
             clock->m4F0 = 0;
         }
     } else {

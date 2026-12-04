@@ -17,6 +17,14 @@
 #      it (the bug fixed in 37603422).
 #   4. main.dol objects of 0x200+ bytes that were 32-byte aligned in the
 #      original but aren't in this build (textures, DMA and card buffers).
+#   5. REL data copied from the original (src/linkall/<m>_auto.s) although
+#      its unit is built from source and has its own object at that place:
+#      two objects where the original had one. Typically a source defines it
+#      as a static (`static LocalMessage sMessage;`) while another source
+#      names it by its label (`lbl_2_bss_2954`); each side then uses its own
+#      copy (the alone ZoneSound::PlayMusic crash). Fix: give the source's
+#      object the label's name (or make the users name the source's object).
+#      Read-only data (.rodata, .sdata2) is left out: a copy of it is harmless.
 #
 # usage: python3 tools/linkall/check.py   (after tools/linkall/regen.sh)
 import re
@@ -159,6 +167,68 @@ def check_alignment():
     return n
 
 
+REL_DATA = (".data", ".bss", ".sdata", ".sbss")
+
+
+def original_objects(mod):
+    # name -> (unit, section, unit offset, size) of the module's asm data objects
+    objs = {}
+    for f in sorted((BUILD / mod / "asm").rglob("*.s")):
+        unit = str(f.relative_to(BUILD / mod / "asm"))[:-2]
+        pending = None
+        for line in f.read_text().splitlines():
+            m = re.match(r"^# (\.\w+):0x([0-9A-F]+) \| 0x[0-9A-F]+ \| size: 0x([0-9A-F]+)", line)
+            if m:
+                pending = (m.group(1), int(m.group(2), 16), int(m.group(3), 16))
+                continue
+            m = re.match(r'^\.obj ("[^"]+"|[^,\s]+),', line.strip())
+            if m and pending:
+                if pending[0] in REL_DATA:
+                    objs.setdefault(m.group(1).strip('"'), (unit,) + pending)
+                pending = None
+    return objs
+
+
+def object_data_symbols(obj):
+    # (section, offset) -> [(name, size)] of an object's data symbols
+    out = subprocess.run([NM.replace("-nm", "-objdump"), "-t", str(obj)], capture_output=True, text=True).stdout
+    syms = {}
+    for line in out.splitlines():
+        m = re.match(r"^([0-9a-f]{8}) (.{7}) (\.\w+)\s+([0-9a-f]{8}) (\S+)$", line)
+        if m and m.group(3) in REL_DATA and "O" in m.group(2):
+            syms.setdefault((m.group(3), int(m.group(1), 16)), []).append((m.group(5), int(m.group(4), 16)))
+    return syms
+
+
+def check_duplicates():
+    print("== 5. REL data copied from the original beside the source's own object")
+    n = 0
+    for mod in ("alone", "client", "server"):
+        auto = ROOT / "src" / "linkall" / f"{mod}_auto.s"
+        if not auto.exists():
+            continue
+        copied = {c.strip('"') for c in re.findall(r'^\.obj ("[^"]+"|[^,\s]+),', auto.read_text(), re.M)}
+        objs = original_objects(mod)
+        cache = {}
+        for name in sorted(copied):
+            if name not in objs:
+                continue
+            unit, sect, off, size = objs[name]
+            obj = BUILD / "src" / f"{unit}.o"
+            if not obj.exists():
+                continue  # the unit is linked from the original: the copy is the only one
+            if obj not in cache:
+                cache[obj] = object_data_symbols(obj)
+            here = [s for (sec, o), xs in cache[obj].items() if sec == sect and off <= o < off + size for s in xs]
+            if here:
+                n += 1
+                has = ", ".join(f"{s} ({sz:#x})" for s, sz in here[:3])
+                print(f"  {mod} {name} ({sect} size {size:#x}): {unit} has {has}")
+    if not n:
+        print("  none")
+    return n
+
+
 def main():
     if not (ROOT / "src" / "linkall").exists():
         sys.exit("no src/linkall: run tools/linkall/regen.sh first")
@@ -167,8 +237,10 @@ def main():
     b = check_leftovers(srcs)
     c = check_buffers(srcs)
     d = check_alignment()
-    print(f"\n{a} referenced trap(s), {b} m2c leftover line(s), {c} buffer overrun(s), {d} misaligned object(s)")
-    sys.exit(1 if a + b + c + d else 0)
+    e = check_duplicates()
+    print(f"\n{a} referenced trap(s), {b} m2c leftover line(s), {c} buffer overrun(s), "
+          f"{d} misaligned object(s), {e} duplicated object(s)")
+    sys.exit(1 if a + b + c + d + e else 0)
 
 
 if __name__ == "__main__":

@@ -134,7 +134,14 @@ static void (CameraField::*sFileLoaders[4])(SerLoader*, int) = {
 
 static int sMap;
 static int sStep;
-static u8 sDone;
+// The field is loaded: CModeStateLoginServer and CModeGameMoveZone wait on
+// it by its label, so it carries that name (one object, as in the original).
+#ifdef MODULE_ALONE
+#define sDone lbl_2_bss_44F24
+#else
+#define sDone lbl_3_bss_497F4
+#endif
+u8 sDone;
 
 void ReadNextStep();
 void FinishFieldLoad();
