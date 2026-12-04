@@ -1,9 +1,7 @@
 // Curses the target: raises its curse gauge (the charge at V88) by a chance
 // from the source's and the target's best of mind and agility; a target
 // whose gauge is already set is cured instead. Placeholder names.
-// NONMATCHING: BestOfMindAgility: the original keeps the mind value unnarrowed
-// (mr) and narrows at the compare; int locals do that but then share one
-// register with the creature (tried int/u32/s32 mixes, optimization_level 0-4).
+// NONMATCHING (alone only): Curse.
 #include "game/HostRodata.h"
 #include "game/Phenomenon.h"
 #include "game/HostMsg.h"
@@ -111,13 +109,18 @@ void PhenomenonDevilCurse::Cure(PhenomenonResult* out) {
 
 #pragma push
 #pragma optimization_level 2
+// The mind through an inline (it keeps the creature and the mind apart).
+static inline int MindOf(SCreature* c) {
+    return c->Base()->GetMind();
+}
+
 int BestOfMindAgility(SCreature* c) {
-    u8 best = c->Base()->GetMind();
-    u8 agility = c->Base()->GetAgility();
-    if (agility > best) {
+    int best = MindOf(c);
+    int agility = c->Base()->GetAgility();
+    if ((u8)agility > (u8)best) {
         best = agility;
     }
-    return best;
+    return (u8)best;
 }
 #pragma pop
 
