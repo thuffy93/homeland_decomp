@@ -197,16 +197,14 @@ void SSocketMS::StateConnected() {
     }
 }
 
-// NONMATCHING: identical instructions, but `this` and the saved send time get
-// r30/r31 swapped. Declaration order, early returns, a helper inline and the
-// tools/permute.py statement shuffle did not change it.
 void SSocketMS::StateOnline() {
     if (mSubState != 2) {
         OnError(0x409);
     } else if (mCancelled) {
         OnError(0x3F0);
     } else if (mPendingId != 0xFFFF) {
-        s32 sent = (s32)mSentTime;
+        s64 wide; // a 64-bit copy gives `this` r31 (found by decomp-permuter)
+        s32 sent = wide = (s32)mSentTime;
         s32 elapsed = OSTicksToMilliseconds((s32)OSGetTime() - sent);
         s32 limit = lbl_804D9580 * 1000;
         if (mPendingId == 0x2001 || mPendingId == 0x2014) {

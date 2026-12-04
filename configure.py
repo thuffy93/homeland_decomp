@@ -2522,7 +2522,7 @@ config.libs += [
             Object(NonMatching, "server/unk_06CE00.cpp"),
             Object(Matching, "server/SManualMsgSender.cpp"),
             Object(Matching, "server/SManualMsgRecver.cpp"),
-            Object(NonMatching, "server/SSocketMS_2.cpp"),
+            Object(Matching, "server/SSocketMS_2.cpp"),
             Object(Matching, "server/SSocketMS_3.cpp"),
             Object(Matching, "server/unk_0706EC.cpp"),
             Object(NonMatching, "server/StateClientNone.cpp"),
