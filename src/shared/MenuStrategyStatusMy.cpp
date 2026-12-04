@@ -121,21 +121,42 @@ public:
 struct ConditionState {
     bool Has(int slot, u8 value) const { return value == mSlots[slot]; }
     bool IsShaky() const { return mSlots[0] == 0; }
-    bool IsConfused() const { return Has(1, 1); }
-    bool IsSlow() const { return Has(2, 2); }
-    bool IsBound() const { return Has(2, 3); }
-    bool IsAsleep() const { return Has(2, 4); }
-    bool IsInvisible() const { return Has(3, 5); }
-    bool IsBlind() const { return Has(4, 6); }
-    bool IsDeaf() const { return Has(5, 7); }
-    bool IsHellEared() const { return Has(5, 8); }
-    bool IsMouthSealed() const { return Has(6, 10); }
-    bool IsLetterSealed() const { return Has(6, 9); }
-    bool IsPoisoned() const { return Has(7, 11); }
-    bool IsBadlyPoisoned() const { return Has(7, 12); }
+    bool IsConfused() const;
+    bool IsSlow() const;
+    bool IsBound() const;
+    bool IsAsleep() const;
+    bool IsInvisible() const;
+    bool IsBlind() const;
+    bool IsDeaf() const;
+    bool IsHellEared() const;
+    bool IsMouthSealed() const;
+    bool IsLetterSealed() const;
+    bool IsPoisoned() const;
+    bool IsBadlyPoisoned() const;
 
     u8 mSlots[8];
 };
+
+// The tests are out-of-line functions (the condition table takes their
+// addresses) built without scheduling at optimization level 1: the
+// original converts the constant to u8 at run time after the load.
+// The loaded byte still gets r3 where the original has r4 (98.6%).
+#pragma push
+#pragma optimization_level 1
+#pragma scheduling off
+bool ConditionState::IsConfused() const { return Has(1, 1); }
+bool ConditionState::IsSlow() const { return Has(2, 2); }
+bool ConditionState::IsBound() const { return Has(2, 3); }
+bool ConditionState::IsAsleep() const { return Has(2, 4); }
+bool ConditionState::IsInvisible() const { return Has(3, 5); }
+bool ConditionState::IsBlind() const { return Has(4, 6); }
+bool ConditionState::IsDeaf() const { return Has(5, 7); }
+bool ConditionState::IsHellEared() const { return Has(5, 8); }
+bool ConditionState::IsMouthSealed() const { return Has(6, 10); }
+bool ConditionState::IsLetterSealed() const { return Has(6, 9); }
+bool ConditionState::IsPoisoned() const { return Has(7, 11); }
+bool ConditionState::IsBadlyPoisoned() const { return Has(7, 12); }
+#pragma pop
 
 typedef bool (ConditionState::*ConditionTest)() const;
 
