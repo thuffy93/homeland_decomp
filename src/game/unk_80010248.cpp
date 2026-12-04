@@ -139,6 +139,11 @@ int MenuFrameWorldCreate::Input(PlayerPad* pad) {
     return MenuFrameDiscrete::Input(pad);
 }
 
+// The bar's x is read through an inline, so it is loaded after mY.
+static inline int LeftOf(const Frame* f) {
+    return f->mX;
+}
+
 void MenuFrameWorldCreate::Draw() {
     DrawWindow();
     SetTextSize(mFontSize + 4);
@@ -164,7 +169,7 @@ void MenuFrameWorldCreate::Draw() {
     int col;
     GetRowCol(&row, &col, mCursor);
     if (mCols == 1) {
-        DrawBar(MenuPosI(mX + 8 + (u16)(mFontSize / 2),
+        DrawBar(MenuPosI(LeftOf(this) + 8 + (u16)(mFontSize / 2),
                          mY + 43 + mItemHeight * row + (mItemHeight - mFontSize) / 2));
         BeginText();
     }
