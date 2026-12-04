@@ -842,14 +842,19 @@ extern "C" void fn_3_817C4(const void* msg) {
     fn_3_8029C(M(s8, 0) != 0);
 }
 
+// A colour's initial value, copied as one word.
+struct FadeWord {
+    u32 v;
+};
+
 // Fades a pair of the screen colours (at once when frames is 0).
 #define FADE_PAIR(first, CUR_A, CUR_B, SET_A, SET_B)                                                          \
-    static const u32 sA = 0xFF;                                                                               \
-    static const u32 sB = 0xFF;                                                                               \
+    static const FadeWord sA = {0xFF};                                                                        \
+    static const FadeWord sB = {0xFF};                                                                        \
     Color a;                                                                                                  \
     Color b;                                                                                                  \
-    *(u32*)&a = sA;                                                                                           \
-    *(u32*)&b = sB;                                                                                           \
+    *(FadeWord*)&a = sA;                                                                                      \
+    *(FadeWord*)&b = sB;                                                                                      \
     a.r = M(u8, 0);                                                                                           \
     a.g = M(u8, 1);                                                                                           \
     a.b = M(u8, 2);                                                                                           \
@@ -858,22 +863,20 @@ extern "C" void fn_3_817C4(const void* msg) {
     b.b = M(u8, 5);                                                                                           \
     if (M(s16, 6) > 0) {                                                                                      \
         void* map = MAP;                                                                                      \
-        FadeSlot* s = &lbl_3_bss_5B754[first];                                                                \
-        (*(Color*)&s->mFrom) = *CUR_A(map);                                                                               \
-        (*(Color*)&s->mTo) = a;                                                                                           \
-        s->mFrames = M(s16, 6);                                                                               \
-        s->mFrame = 0;                                                                                        \
-        s = &lbl_3_bss_5B754[first + 1];                                                                      \
-        (*(Color*)&s->mFrom) = *CUR_B(map);                                                                               \
-        (*(Color*)&s->mTo) = b;                                                                                           \
-        s->mFrames = M(s16, 6);                                                                               \
-        s->mFrame = 0;                                                                                        \
+        *(Color*)&lbl_3_bss_5B754[first].mFrom = *CUR_A(map);                                                \
+        *(Color*)&lbl_3_bss_5B754[first].mTo = a;                                                            \
+        lbl_3_bss_5B754[first].mFrames = M(s16, 6);                                                           \
+        lbl_3_bss_5B754[first].mFrame = 0;                                                                    \
+        *(Color*)&lbl_3_bss_5B754[first + 1].mFrom = *CUR_B(map);                                            \
+        *(Color*)&lbl_3_bss_5B754[first + 1].mTo = b;                                                        \
+        lbl_3_bss_5B754[first + 1].mFrames = M(s16, 6);                                                       \
+        lbl_3_bss_5B754[first + 1].mFrame = 0;                                                                \
     } else {                                                                                                  \
         void* map = MAP;                                                                                      \
         SET_A(map, &a);                                                                                       \
         SET_B(map, &b);                                                                                       \
-        (*(Color*)&lbl_3_bss_5B754[first].mTo) = a;                                                                       \
-        (*(Color*)&lbl_3_bss_5B754[first + 1].mTo) = b;                                                                   \
+        *(Color*)&lbl_3_bss_5B754[first].mTo = a;                                                            \
+        *(Color*)&lbl_3_bss_5B754[first + 1].mTo = b;                                                        \
         lbl_3_bss_5B754[first].mFrames = 0;                                                                   \
         lbl_3_bss_5B754[first + 1].mFrames = 0;                                                               \
     }
