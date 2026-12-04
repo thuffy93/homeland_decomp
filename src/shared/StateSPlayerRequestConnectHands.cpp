@@ -99,9 +99,31 @@ bool StateSPlayerRequestConnectHands::IsBlocked(SCreature* owner) {
     return 0;
 }
 
+#ifdef MODULE_SERVER
+// Fail's copy: the ID goes in a local of the caller, declared before the
+// player, which gives the original's register order.
+static inline void SendFailureId(SCreature* self, int* reason, u16& id) {
+    self->mZone->Touch();
+    id = self->mId;
+    u8 r = *reason;
+    if (BeginHostMsg(0x210)) {
+        HostWriteU16(id);
+        HostWriteU8(r);
+        EndHostMsg();
+    }
+}
+
+#endif
+
 void StateSPlayerRequestConnectHands::Fail(SCreature* owner) {
+#ifdef MODULE_SERVER
+    u16 id;
+    SPlayer* self = ToPlayer(owner);
+    SendFailureId(self, &mReason, id);
+#else
     SPlayer* self = ToPlayer(owner);
     SendFailure(self, &mReason);
+#endif
     self->ActFailed(mKey.mTargetId);
 }
 
