@@ -1,7 +1,6 @@
 // The "combo" feats (alone and client): techniques 0x62-0x64 each with its
 // own motion; hits up to two targets on frames 13 and 22.
-// NONMATCHING: HitFrame (90%): the original restores r31 after the lhax
-// (same as MotionStateCCFeatBarrage; exact with an s16 GetFrame).
+// HitFrame reads the frame through MotionPlayer::GetFrameS16.
 #include "game/StateCC.h"
 
 extern "C" const char* const gMsgCombo1; // placeholder names; defined
@@ -61,7 +60,7 @@ void MotionStateCCFeatCombo::Update(CCreature* owner) {
 
 int MotionStateCCFeatCombo::HitFrame(int i) {
     s16 frames[3] = {13, 22, 0};
-    frames[2] = mPlayer.GetFrame();
+    frames[2] = mPlayer.GetFrameS16();
     return frames[i];
 }
 

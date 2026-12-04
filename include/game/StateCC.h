@@ -49,6 +49,9 @@ public:
     MotionPlayer();
     void Start(int motion, CCreature* creature);
     int GetFrame(); // the definition's mFrame
+    // The same function seen as returning s16: some callers use it that way
+    // (the original seems to have had two accessors). Same symbol.
+    s16 GetFrameS16();
     int GetEndFrame(); // its mEnd
     s16 GetLength();   // its mLength
     // Callers narrow the result again (`s16 f = CurFrame();`), which leaves
@@ -68,6 +71,10 @@ public:
     /* 0x8C */ s16 mCurFrame; // frames played
     /* 0x8E */ u8 unk8E[2];
 };
+extern "C" s16 GetFrame__12MotionPlayerFv(MotionPlayer* self);
+inline s16 MotionPlayer::GetFrameS16() {
+    return GetFrame__12MotionPlayerFv(this);
+}
 
 // A motion state that plays one motion ("MES"), then returns the creature
 // to its idle motion (MotionStateCCMES.cpp). Motion 0xE1 means none.

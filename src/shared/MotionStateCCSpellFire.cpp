@@ -1,10 +1,7 @@
 // The fire spells (alone and client): a fireball to the single target,
 // small, medium or large by technique; the target is hit when it lands.
-// NONMATCHING: GetHitFrame (99.1%): the frame's extsh and travel + 6 take
-// r0/r4 instead of r3/r0. Written as separate statements (no reassociation).
-// MotionPlayer::GetFrame returning s16 (StateCC.h; the original's lha
-// fits either) makes it exact, but that header belongs to the CCreature
-// session and the change moves ten other functions (batch 61).
+// GetHitFrame calls GetFrame as returning s16 (GetFrame__12MotionPlayerFv,
+// StateCC.h), written as separate statements (no reassociation).
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -64,7 +61,8 @@ void MotionStateCCSpellFire::Enter(CCreature* owner) {
 int MotionStateCCSpellFire::GetHitFrame(CCreature* owner, CCreature* target) {
     int t;
     int travel = EffectCCrFireShot::TravelFrames(owner, target);
-    int frame = mPlayer.GetFrame();
+    // GetFrame seen as returning s16, called directly (an inline wrapper adds a temp).
+    int frame = GetFrame__12MotionPlayerFv(&mPlayer);
     t = travel + 6;
     t = (s16)frame + t;
     return (s16)t;
