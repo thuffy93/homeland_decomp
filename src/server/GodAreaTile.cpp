@@ -2,7 +2,10 @@
 // record (the areas' and the dungeons' tables), hit testing within 16
 // pixels, and drawing it with the number of players in its zones (an
 // area counts all the zones of its tile). Names are placeholders.
-// NONMATCHING: HitTest (93%) loads at->x early; Draw (99%): registers.
+// NONMATCHING: HitTest (93%) loads at->x early; Draw (99.6%): mInfo should
+// stay in r3 (x r4, y r5); ours gives it r5. Batch 60 tried: an info local
+// (pointer or reference), separate x/y and pos stores, chained or comma
+// declarations, pos.x/pos.y tests without x/y, and autowrap --pairs.
 #include "types.h"
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 #include "game/common.h"

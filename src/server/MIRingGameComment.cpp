@@ -5,7 +5,9 @@
 // .bss from its base and follow its __sinit). Names are placeholders.
 // NONMATCHING: OpenGameSettings and the switch callbacks address
 // sSettings from this file's .bss base (several separate statics in the
-// original, one struct here).
+// original, one struct here). OpenGameSettings also hoists `li r3,0x44`
+// (operator new's size) to the top, so its temps avoid r3; ours puts sFlag3's
+// in r3 (autowrap had no candidates).
 #include "types.h"
 #include "game/common.h"
 #include "game/SCreature.h"

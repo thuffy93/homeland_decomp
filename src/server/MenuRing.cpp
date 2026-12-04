@@ -6,7 +6,10 @@
 // placeholders.
 // NONMATCHING: register and branch-layout details (Exit 82%: the original
 // addresses the two frame-flag bytes separately); .data: our MenuRing and
-// GodCommandMenu vtables come out in the other order.
+// GodCommandMenu vtables come out in the other order. OpenCommandMenu
+// (96.7%): the MenuRing constructor's arguments are scheduled differently
+// (the original materialises sEmpty first and &center last). Batch 60 tried
+// the center by value (49%), a (const char*) cast on sEmpty, and autowrap.
 #include "types.h"
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};

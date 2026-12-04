@@ -3,6 +3,10 @@
 // with a scroll bar.
 // NONMATCHING: Input (99.9%): in the "down" branch the original gives the
 // cursor row r3 and mLines - 1 r4; ours swaps them (register allocation only).
+// mwcc_debug: mLines - 1 is a backend temp (r117) coloured before the CSE'd
+// row (r53). Batch 60 tried: the operands swapped, `(int)` casts, a
+// `last`/`lastLine` local (with -- or -= 1; copy-propagated into the temp),
+// `int r = mTop + row`, `row & 0xFFFFFFFF`, and autowrap --pairs: no change.
 #include "game/main/Menu.h"
 
 extern "C" {

@@ -2,7 +2,10 @@
 // name, the play time, the players, the password and the guidance count.
 // Placeholder names.
 // NONMATCHING: Draw (96%): the sprintf arguments are set up in another
-// order.
+// order: the original moves each PlayTime result to r4 before the % 60 and
+// builds the format address in r0. Batch 60 tried seconds/minutes as locals
+// in every order, `%=` in place, both calls inside the sprintf (96.0, seconds
+// then gets r29 as in the original), a Mod60 inline, a fmt local, autowrap.
 #include "types.h"
 #include "game/main/Frame.h"
 

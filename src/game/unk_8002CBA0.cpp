@@ -1,7 +1,9 @@
 // main.dol 0x8002CBA0-0x8002D31C: the loading screen: a progress text and
 // three lamps that light up as the load advances. Names are guesses.
 // NONMATCHING: fn_8002CC98 (~98%): same code, saved registers assigned in a
-// different order (declaration-order permutations tried).
+// different order (declaration-order permutations tried). Batch 60:
+// autowrap --pairs found nothing; a 15-minute permuter run on an exact C++
+// harness (TexRect with its operator=) found no zero.
 #include "game/main/Frame.h"
 
 // Texture coordinates of an icon in the 2D sheet.

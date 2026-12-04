@@ -2,7 +2,7 @@
 
 This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19, after 16 batches of decompilation. **65.7% of main.dol's code matches** (600 KB of 914 KB), and the whole game is at 27.1%. All the off-the-shelf libraries are imported and matching; see [sdk.md](sdk.md), [musyx.md](musyx.md), [runtime.md](runtime.md) and [code_scope.md](code_scope.md). The batches stopped because the remaining units were costing a lot for little progress: three of the last four batches matched only 1–2 units each.
 
-## Units still NonMatching (33)
+## Units still NonMatching (30 after batch 60)
 
 ### Can never match on this disc
 - `unk_80016B04` (MenuRingYesNo) and `unk_80020B38`: the r3 translation patch overwrote bytes inside their compiler-generated RTTI. MenuRingYesNo is already 100% in code and data. Both would match against a retail GHEJ91 disc.
@@ -25,15 +25,14 @@ These differ only in register allocation or scheduling unless noted.
 | `unk_800255B4` | memory card driver | 32/33; r30/r31 swap from a hoisted `&sFileInfo.fileNo` |
 | `unk_80015418` | MenuStack | 19/20; prologue order in fn_80015AAC |
 | `unk_8000F21C` | MenuFrameScroll | Input: `row` is CSE'd, so `mLines - 1` gets r3 first |
-| `unk_8000DAF0`, `unk_8000E38C`, `unk_80010248` | MenuFrame, MenuFrameRowCol, MenuFrameWorldCreate | mY is loaded before mX (and the right edge computed before the left). This is register allocation, not evaluation order: a named local for x didn't fix it. unk_8000DAF0's `__sinit` (96%): its sdata2 colour is named `sFocusedColor` now; the rest is that load scheduled one slot earlier in ours |
-| `TFHFCurveMaterialTexture{Offset,Tiling}{U,V}`, `TFHFCurveObjectPolygonBlendWeight` | TFH curves | 99.4%/99.2%: the second virtual call loads `mIndex` after the vtable in ours (a local target pointer or a named Evaluate temporary didn't help); BlendWeight's epilogue restores in a different order |
-| `unk_800287C0` | MusyX sound groups, music channels, effect slots | 55/57, .text 100% (2026-11-26: two buffers as one `char buf[2][0x40]` array; volume passed inline as a call argument instead of through a local). fn_80028AA8 and fn_80029A78: regalloc. Its statics are addressed from `lbl_8033D020` (+0x10 into the unit) in the original but from the section start in ours; enlarging `sUnused` to 0x40 and dropping `sChannels`' 32-byte alignment lines the offsets up but scores worse (anchor names still differ), so that layout is not used |
+| `unk_8000DAF0`, `unk_80010248` | MenuFrame, MenuFrameWorldCreate | DrawWindow (99.6%, both): the arrow's `y + mArrowFrame` gets r7 instead of r4 (mwcc_debug: it is coloured after the four argument temps; batch 60's tries are in unk_8000DAF0's note). MenuFrameWorldCreate::Draw and MenuFrameRowCol (unk_8000E38C, Matching) were closed in batch 60 by reading the bar's x through an inline (`LeftOf(this)`). unk_8000DAF0's `__sinit` (96%): its sdata2 colour is named `sFocusedColor` now; the rest is that load scheduled one slot earlier in ours |
+| `TFHFCurveMaterialTexture{Offset,Tiling}{U,V}` | TFH curves | 99.4%: the second virtual call loads `mIndex` after the vtable in ours (a local target pointer, a named Evaluate temporary, `(const u32)mIndex`, autowrap and a 15-minute permuter run didn't help). BlendWeight matched in batch 60 with `(const u8)mIndex` |
+| `unk_800287C0` | MusyX sound groups, music channels, effect slots | 55/57, .text 100% (2026-11-26: two buffers as one `char buf[2][0x40]` array; volume passed inline as a call argument instead of through a local). fn_80028AA8 (99.8% since batch 60: only &sGroups's register) and fn_80029A78: regalloc, see the unit's note. Its statics are addressed from `lbl_8033D020` (+0x10 into the unit) in the original but from the section start in ours; enlarging `sUnused` to 0x40 and dropping `sChannels`' 32-byte alignment lines the offsets up but scores worse (anchor names still differ), so that layout is not used |
 | `unk_80024600` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
 | `unk_8002CBA0` | loading screen | a callee-saved permutation from strength-reduced temporaries |
 | `unk_800317CC` | message log | regalloc in 3 functions |
 | `unk_8002D31C` | Font.cpp | 14/22; mostly regalloc, plus structural differences in fn_8002D9D8, fn_8002DD7C and fn_8002E5A0 |
-| `unk_8002A3E4`, `unk_80007CF4`, `unk_800091C0` | positioned sound, colour lerp, spline point | float register and scheduling differences |
-| TFHFCurveMaterialTexture{Tiling,Offset}{U,V}, TFHFCurveObjectPolygonBlendWeight | f-curve leaves | 99.4–99.8%; the vtable load is scheduled before `mIndex` in ours |
+| `unk_80007CF4`, `unk_800091C0` | colour lerp, spline point | float register and scheduling differences (unk_8002A3E4 matched in batch 60: `dx -= c` in place keeps the offset's FPR) |
 | `unk_800446DC`, `unk_80045260`, `unk_80046844`, `unk_80048174`, `unk_80049620` | TFH material, transform and polygon substances | the Vfunc18 link-binding loop keeps link fields in compiler temporaries in the original |
 
 ## Lessons

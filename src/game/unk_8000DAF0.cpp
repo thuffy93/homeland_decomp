@@ -2,6 +2,12 @@
 // opening animation, item text setup, caption and auto-close timeout.
 // NONMATCHING: DrawWindow (99.6%): in the arrow's coordinates the original
 // computes x + 12 before x - 12 and keeps y + mArrowFrame in r4.
+// mwcc_debug: ay (a named local, or a low CSE temp without one) is coloured
+// after the four argument temps, so it gets r7. Batch 60 tried (also for
+// unk_80010248's copy): 48 int/s16 x0/y0/x1/y1 declaration orders, ay
+// through an inline or template getter, no ay at all, s16 ay, x0/x1 named
+// before ay (copy-propagated away), and a 15-minute permuter run on an exact
+// minimal harness (best 50, no zero).
 #include "game/main/Menu.h"
 
 extern "C" {
