@@ -1,8 +1,6 @@
 // A sentinel reflects an attack with its shield (alone and client): the
 // shield bone turns toward the attacker a step at a time; when the
 // reflect frame comes, a message, sound and counter effect play.
-// NONMATCHING: Update (99%): register swap only (model r27 / bone r26 in the
-// original, the reverse here).
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -54,8 +52,17 @@ void MotionStateCCReflectBySentinelShield::Enter(CCreature* owner) {
     model->mShieldGlow = 1.0f;
 }
 
+// The shield bone, filled into the caller's local: that keeps the model in
+// r27 and the bone in r26 as in the original.
+static inline void GetShieldBone(AppearanceCCreature* m, ModelBone*& out) {
+    out = m->mSkeleton->Bone(0x2D);
+}
+
 void MotionStateCCReflectBySentinelShield::Update(CCreature* owner) {
-    EffectPtr<EffectCCrSentinelCounter> effect;
+    // Held as the base effect: a pointer to the counter itself would make this
+    // file emit the counter's implicit destructor, which the client link then
+    // keeps in place of the original's.
+    EffectPtr<EffectCCr> effect;
     AppearanceCCreature* model = owner->mModel;
     CCreature* attacker = fn_8001983C(gObjectTable, mAttacker);
     f32 angle = 0.0f;
@@ -63,7 +70,8 @@ void MotionStateCCReflectBySentinelShield::Update(CCreature* owner) {
         f32 a;
         AngleBetween(&a, owner, attacker);
         angle = a;
-        ModelBone* bone = model->mSkeleton->Bone(0x2D);
+        ModelBone* bone;
+        GetShieldBone(model, bone);
         BoneRot rot = bone->mRot;
         f32 y = rot.y;
         f32 d = WrapAngle((1.0471976f + a) - y);
@@ -87,7 +95,7 @@ void MotionStateCCReflectBySentinelShield::Update(CCreature* owner) {
             fn_8002A3F8(0x1E6, attacker->GetPosition(), 100, 0, 1);
             effect.Set(new (4) EffectCCrSentinelCounter(owner, angle));
             if (effect.mEffect) {
-                effect.mEffect->mFollow = 1;
+                ((EffectCCrSentinelCounter*)effect.mEffect)->mFollow = 1;
             }
         } else if (model->mPose48 != 4) {
             owner->ToIdleMotion();
