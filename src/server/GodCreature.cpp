@@ -3,8 +3,6 @@
 // (at up to its walking speed, or an eighth of the way when far behind),
 // hit testing and drawing on the map. The gActingList creature calls
 // forward to the balloon. Names are placeholders.
-// NONMATCHING: register allocation (Label/Draw/DrawBalloon load the flags
-// into r0, Update's id compare, HitTest's first load is scheduled early).
 #include "types.h"
 static const u32 sRodataHead[2] = {0, 0};
 static const u32 sRodataHead6[2] = {6, 0};
@@ -88,8 +86,14 @@ u16 GodCreature::GetId() {
     return mId;
 }
 
+// The creature's id read through an inline: the original compares it as the
+// second operand.
+static inline u16 IdOf(const SCreature* c) {
+    return c->mId;
+}
+
 void GodCreature::Update() {
-    if (mCreature->mId != mId) {
+    if (IdOf(mCreature) != mId) {
         HANG();
     }
     Vec2 to(mCreature->mPos.x, mCreature->mPos.y);
@@ -136,12 +140,10 @@ void GodCreature::Balloon8FC8() {
     fn_4_8FC8(&mBalloon);
 }
 
-#pragma push
-#pragma optimize_for_size off
+// A bool cast (not `!= 0`) gives the original's subic/subfe + clrlwi.
 void GodCreature::Show(const void* msg, int a, int b) {
-    fn_4_92C4(&mBalloon, (s16)a, msg, 1, 0, (s8)b != 0);
+    fn_4_92C4(&mBalloon, (s16)a, msg, 1, 0, (bool)(s8)b);
 }
-#pragma pop
 
 void GodCreature::Open() {
     mBalloon.unk104 = 1;
