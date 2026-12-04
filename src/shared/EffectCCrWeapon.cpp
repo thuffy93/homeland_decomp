@@ -1,8 +1,11 @@
 // A glow on a creature's weapon (alone and client): each frame the effect's
 // models follow the weapon model's position (midway between two of its nodes)
 // and scale.
-// NONMATCHING: GetWeaponPos (97.7%): the original adds the y, z, then x
-// components; every order tried here gives x first or a different schedule.
+// NONMATCHING: GetWeaponPos (97.9%): the original adds the y, z, then x
+// components, loading b's y and z before a's but adding a + b. Tried all six
+// member-assignment orders and named-local orders with a + b and b + a, b
+// copied into locals first, Vec3 temporaries of a and/or b, autowrap; a C
+// permuter harness got 80 -> 40 in 10 min.
 #include "game/Effect.h"
 #include "game/StateCC.h"
 

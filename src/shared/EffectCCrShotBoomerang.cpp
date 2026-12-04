@@ -2,7 +2,10 @@
 // toward the target, it decelerates out to the target along a curve, then
 // comes back; it spins all the while.
 // NONMATCHING: IsDone (99.9%): the thrower position's x/y/z take f30/f28/f27
-// instead of f28/f27/f30, and one load is scheduled a slot later.
+// instead of f28/f27/f30, and one load is scheduled a slot later. x and z
+// both have over 28 neighbours; x (renumbered @365) is coloured first. Tried
+// named x/y/z locals, the fwd initializer, dx/dy/dz and frame orders, a
+// target-position copy, from declared earlier, autowrap --pairs.
 #include "game/Effect.h"
 #include "game/StateCC.h"
 #include "game/main/TFHSubstNode.h"

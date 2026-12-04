@@ -1,6 +1,7 @@
 // The "barrage" feat (alone and client): hits up to three targets on fixed
 // frames 11, 18 and 31 (a fourth falls on the current frame).
-// NONMATCHING: HitFrame (90%): the epilogue restores r31 before r0.
+// NONMATCHING: HitFrame (90%): the epilogue restores r31 before r0. Exact
+// as written once MotionPlayer::GetFrame returns s16 (see SpellFire's note).
 #include "game/StateCC.h"
 
 extern "C" const char* const gMsgBarrage; // placeholder name

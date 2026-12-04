@@ -4,7 +4,8 @@
 // animation ends; deleting it gives the camera back.
 // NONMATCHING: Start (98.8%): the original reloads mCount for Part(0)'s
 // bounds check; tried a local model pointer, typed re-reads (*(u32*)&,
-// *(int*)&), a count local.
+// *(int*)&), a count local, the checks in an inline (with or without the
+// Part call), a count getter, a switch, >= 2, autowrap --pairs.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_0172C4.h"

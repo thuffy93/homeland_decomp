@@ -1,7 +1,7 @@
 // The "combo" feats (alone and client): techniques 0x62-0x64 each with its
 // own motion; hits up to two targets on frames 13 and 22.
 // NONMATCHING: HitFrame (90%): the original restores r31 after the lhax
-// (same as MotionStateCCFeatBarrage).
+// (same as MotionStateCCFeatBarrage; exact with an s16 GetFrame).
 #include "game/StateCC.h"
 
 extern "C" const char* const gMsgCombo1; // placeholder names; defined
