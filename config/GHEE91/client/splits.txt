@@ -1476,7 +1476,7 @@ client/FrameEquipStatChange.cpp:
 	.text       start:0x000581C4 end:0x000586D8
 	.ctors      start:0x00000358 end:0x0000035C
 	.rodata     start:0x00026F80 end:0x00026F90
-	.data       start:0x00011AD0 end:0x00014278
+	.data       start:0x000141B8 end:0x00014278
 	.bss        start:0x00049900 end:0x00049958
 
 client/FrameMenuShopMoney.cpp:
