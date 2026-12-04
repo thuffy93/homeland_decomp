@@ -1,6 +1,10 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: Absorb (98.8%): the spell loop's index/count registers rotate
-// (r7/r5 vs r6/r7) and the class flags miss a clrlwi copy.
+// NONMATCHING: Absorb (alone 99.43%, server 99.34%): the spell loop's
+// index/count/id registers rotate (ours i r7, count r5, id r6; original r6,
+// r7, r5). Batch 59: ClassFlags returning int (narrowed into the u16 local)
+// gives the original's lhz + clrlwi. Tried for the loop: i declared up front
+// (before or after count), the list declared first, i++ instead of Next, the
+// id in a local, the loop as an inline, autowrap.py (and pairs).
 #include "game/STechnique.h"
 #include "game/StateS.h"
 #include "game/StateCC.h"
@@ -43,7 +47,7 @@ struct STechniqueList {
     /* 0x30 */ int mCount;
 };
 
-static inline u16 ClassFlags(int kind) {
+static inline int ClassFlags(int kind) {
     return gTechniqueClass[kind].mFlags;
 }
 
