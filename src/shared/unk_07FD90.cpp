@@ -2,11 +2,13 @@
 // camera's moves and views, hiding creatures, map changes, the screen
 // fades, music and sound, text settings and effects. The handlers take
 // their message's data. Placeholder names.
-// NONMATCHING: draft (gCamera, defined here, is the client's zone object;
-// its constructor in the sinit is left out).
+// NONMATCHING: draft (gCamera, defined here, is the client's zone object).
 #ifdef MODULE_ALONE
 #define lbl_3_bss_5B790 lbl_2_bss_4937C // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
+// gCamera is defined here as the zone object; the headers' `extern Camera
+// gCamera` is renamed out of the way and the Camera view restored below.
+#define gCamera gCameraHeaderDecl
 #include "game/CCreature.h"
 #include "game/Camera.h"
 #include "game/Effect.h"
@@ -14,6 +16,15 @@
 #ifdef MODULE_ALONE
 #include "alone/unk_07FD90.h"
 #endif
+#include "game/Zone.h"
+#undef gCamera
+
+// The client zone (CZone.cpp; its vtable and destructor are there).
+class CZone : public Zone {
+public:
+    virtual ~CZone();
+    virtual void V0C();
+};
 
 #define M(T, off) (*(const T*)((const u8*)(msg) + (off)))
 #define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
@@ -46,9 +57,12 @@ struct TexPoint {
     s16 y;
 };
 
+CZone gCamera; // the zone object (after the common header's statics)
+#define gCamera (*(Camera*)&gCamera)
+
 extern "C" {
 // This unit's globals.
-extern u8 lbl_3_bss_5B748; // an event is on (the camera is free)
+u8 lbl_3_bss_5B748; // an event is on (the camera is free)
 int gAppearanceModelId;
 int gAppearanceAnimId;
 FadeSlot lbl_3_bss_5B754[4];
