@@ -745,7 +745,7 @@ void CControllablePlayer::SeekBinder() {
     if ((u8)VA0() == 8) {
         return;
     }
-    KindRange range = KindRange(&gCamera, 35, 30, 0x4020);
+    KindRange range = KindRange(&gCamera, CAM_PLAYER_SLOTS, 30, 0x4020); // the monsters, after the player slots
     CCreature* best = 0;
     f32 bestDistance = *(f32*)__float_max;
     while (range.mCur < range.mEnd) {
