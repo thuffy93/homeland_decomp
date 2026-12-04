@@ -2,9 +2,8 @@
 // Generated from the assembly: simple call chains only; the callees are
 // reached through game/ScriptBuiltinCallees.h by their alone address.
 // Function names are placeholders (their alone address).
-// NONMATCHING (server only): Host13F3D4 (the id is copied with `mr` into a
-// second register; s16 copies give extsh, optimization_level 1 gives clrlwi).
-// The alone unit matches.
+// Both modules match. Server Host13F3D4 copies the id into a second register:
+// an int copy of a u16 read through a u64 cast and masked (decomp-permuter).
 // Tricks that worked here: an s32 copy of the parameter that must win the
 // higher register (Host13CD00, Host13DC8C, Host13EB54), declaring locals at
 // the top and assigning them later (Host13F1B0), masking loaded ids with
@@ -1597,10 +1596,13 @@ void Host13F3D4(int p0, int p1) {
 #ifdef MODULE_SERVER
     int t1 = SBC_C388C(SBC_11AA24());
     SBC_A31D0(t1);
-    u16 l0 = *(u16*)((u8*)t1 + 0x0);
+    // The id is copied into a second register: an int copy of a masked u16
+    // read through a u64 cast (found by decomp-permuter).
+    u16 l0 = *(u16*)(u64)t1 & 0xFFFF;
+    int l1 = l0;
     if ((u8)SBC_A35EC(590)) {
         ((VT0*)SBD_4ACB8)->v10(l0);
-        ((VT0*)SBD_4ACB8)->v10(l0);
+        ((VT0*)SBD_4ACB8)->v10(l1);
         ((VT0*)SBD_4ACB8)->v28(p0);
         ((VT0*)SBD_4ACB8)->v28(p1);
         SBC_A3668();
