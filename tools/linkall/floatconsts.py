@@ -4,6 +4,11 @@
 # compiled object. A function that loads a different value computes something
 # else, though objdiff may score it well (a wrong radius, scale or epsilon).
 #
+# Known blind spot: a load through a base register (a pool address in a
+# register, lfs off(rN)) carries no relocation in our object, so its value
+# shows as orig-only though the function has it (SCreature::OnHitSpecial,
+# MoveZone); check those by hand.
+#
 # usage: python3 tools/linkall/floatconsts.py [module ...]   (after ninja;
 #        default alone client server)
 import re, struct, subprocess, sys
@@ -30,7 +35,11 @@ def orig_values(mod):
                 continue
             m = re.match(r'^\.(float|double)\s+(\S+)', s)
             if m:
-                try: vals[cur].append(float(m.group(2)))
+                try:
+                    v = float(m.group(2))
+                    if m.group(1) == 'float':  # dtk prints the f32 in decimal: read it back as an f32
+                        v = struct.unpack('>f', struct.pack('>f', v))[0]
+                    vals[cur].append(v)
                 except ValueError: pass
                 continue
             m = re.match(r'^\.4byte\s+(0x[0-9A-Fa-f]+)$', s)
@@ -51,7 +60,7 @@ def orig_funcs(mod, vals):
             if fn and m and LOAD.match(m.group(1)):
                 sym = m.group(2); dbl = m.group(1).startswith('lfd')
                 v = vals.get(sym)
-                if v: out[fn][round(v[0], 6)] += 1
+                if v: out[fn][v[0]] += 1
     return out
 
 
@@ -98,7 +107,7 @@ def ours_funcs(mod):
                     v = struct.unpack('>f', d[off:off + 4])[0]
                 else:
                     continue
-                out[fn][round(v, 6)] += 1
+                out[fn][v] += 1
     return out
 
 
