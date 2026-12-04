@@ -32,6 +32,8 @@ in worktrees that link `build/` tools in.
 | `odiff.sh a.o b.o` | Instruction diff with symbol names masked. |
 | `autowrap.py <path> <signature-start> <fn-prefix> <mod[,mod]> <unit> [--pairs]` | Searches automatically **on the real C++ source**, no harness needed. It wraps each member read, implicit member and call argument of one function in a tiny template inline (by reference, by value, const return), one at a time (and with `--pairs`, two at a time), and scores each variant in every module (~0.3 s each). Restores the file. It found two batch 58 fixes on its own. |
 | `dbgvar.py <variants.py> <name\|-> <mangled-fn>` | Applies one `vrun.py` variant (or `-` for the file as is), runs `tools/mwcc_debug.sh`, and prints the vreg → register order with neighbour counts and each vreg's defining PCode line. `FPR=1` for floats. Output goes to `build/permuter/`. |
+| `vall.py <variants.py>` | Like `vrun.py`, but prints every function of the unit under 100% (and the summed loss) per variant: for changes to a helper several functions share. |
+| `diffkind.py <tsv>` | Classifies each function's diff (TSV of unit, symbol, %, size, as `lanefns.py` prints) as `slot` (only `r1` offsets differ), `reg` (only registers) or `other`. Finds stack-layout misses, which the rules below can often fix by hand. |
 
 ## Workflow per function
 
@@ -103,6 +105,25 @@ Knowing this turns guessing into steering; check a variant with `dbgvar.py`.
   `f32` inline fixes similar swaps.
 - **Level 0 fingerprint:** an unused saved r31 plus an argument spilled to
   `0x8(r1)` and reloaded means `optimization_level 0` with `scheduling off`.
+- **Named local vs inline result:** a named local assigned from an inline's
+  return (`u8* data = w.Begin();`) merges into the inline's temporary and is
+  numbered with the temps. Assigned from a plain field read
+  (`u8* data = w.mBegin;`), it stays a named local, numbered low, so it is
+  coloured later (StateHit, batch 59).
+
+## Stack slots (worked out in batch 59)
+
+- Function-scope locals take slots from the top of the frame down, in
+  declaration order.
+- An inline's locals and the by-value argument copies of a call go below them.
+  Within one inline expansion, the first one created gets the *lowest* slot;
+  earlier expansions sit above later ones.
+- So if the original has a copy *below* an inline's locals (e.g.
+  `Angle d = AngleTo(...)` where `d` sits under the inline's `a` and `v`), the
+  original wrote the inline out by hand in the function: declare `a`, `v`,
+  then `d` as function locals (WorldApi13689C's facing functions).
+- GC/1.2.5n (the SDK's MDM driver): a local that is assigned but never read
+  still gets a stack slot, which changes the frame size.
 
 ## Tricks that closed functions
 
@@ -130,6 +151,13 @@ who gets r31, r30, … Most were found by the permuter, then reused by hand.
   the compare tree.
 - **Bool and narrowing:** `bool r = X != 0; return r;`, `(u8)(x != 0)`, keep
   values `int` and narrow with `(u8)` only at the compare/return.
+- **Getter return type:** a getter returning `int` for a `u16` field, stored
+  into a `u16` local, gives `lhz r0` + `clrlwi rN,r0,16` where a `u16` return
+  loads straight into rN (STechniqueFeatAbsorb).
+- **Multiply in place:** `x = a; x *= b;` puts the product in `a`'s register,
+  where `x = a * b;` gives it `x`'s (HVQM4PlayerExCreate).
+- **A stance read through a getter plus a plain-field named local** together
+  reordered four saved registers in StateHit; neither alone did.
 
 ## Gotchas
 
