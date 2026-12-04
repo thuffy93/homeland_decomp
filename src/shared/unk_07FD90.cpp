@@ -363,6 +363,11 @@ extern "C" void fn_3_804C0(const void* msg) {
         if (gLocalPlayer) {
             PF(gLocalPlayer, u8, 0x43C) = 0;
         }
+#ifdef MODULE_ALONE
+        if (gSubPlayer) { // the second local player (alone only)
+            PF(gSubPlayer, u8, 0x43C) = 0;
+        }
+#endif
     }
 }
 
@@ -374,6 +379,11 @@ extern "C" void fn_3_8052C(const void* msg) {
         if (gLocalPlayer) {
             PF(gLocalPlayer, u8, 0x43C) = 0;
         }
+#ifdef MODULE_ALONE
+        if (gSubPlayer) { // the second local player (alone only)
+            PF(gSubPlayer, u8, 0x43C) = 0;
+        }
+#endif
     }
 }
 
