@@ -32,7 +32,8 @@ void FieldSetVisible(CameraField* f, u8 on);
 #define CAMERA ((u8*)&gCamera)
 
 static inline u8 IsMenuMode(CControllablePlayer* p) {
-    return p->GetInputMode() == 13;
+    u8 menu = p->GetInputMode() == 13;
+    return menu;
 }
 
 static u8 sShown = 1;

@@ -111,7 +111,7 @@ void MenuNumber::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         while (true) {
         }
     }
-    char text[0x20];
+    char text[0x10];
     int value = mMenu->mStrategy.mInput.mValue;
     u32 n = value;
     if (value < 0) {
@@ -120,7 +120,7 @@ void MenuNumber::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     } else {
         text[0] = ' ';
     }
-    sprintf(text + 1, "%*d", mInput.mCount, n % (u32)pow(10.0, mInput.mCount));
+    sprintf(text + 1, "%*d", mInput.mCount, n % (u32)pow(10.0, (int)mInput.mCount));
     fn_8002DF28(pos.x, pos.y, 0, text);
 }
 

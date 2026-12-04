@@ -56,7 +56,7 @@ int MenuMoney::Strategy::Input(int sel, PlayerPad* pad) {
 }
 
 void MenuMoney::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
-    char number[0x50];
+    char number[0x18];
     fn_8001B56C(mInput.mValue, number);
     static const TextColor sCursor = {0xFF, 0x64, 0x64, 0xC8};
     TextColor cursor = sCursor;
@@ -71,13 +71,14 @@ void MenuMoney::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
         while (true) {
         }
     }
-    int last = mInput.mCount - 1;
-    for (int i = last; i >= 0; i--) {
+    int i = mInput.mCount - 1;
+    int last = i;
+    for (; i >= 0; i--) {
         char digit[0x18];
         fn_8001B56C(mInput.mValue / (int)pow(10.0, i) % 10, digit);
         int y = pos.y;
         if (i == mInput.mCursor) {
-            y -= mDigitSize >> 2;
+            y -= (u32)mDigitSize >> 2;
         }
         fn_8002DF28(pos.x + mDigitSize * (last - i), y, 0, digit);
     }
