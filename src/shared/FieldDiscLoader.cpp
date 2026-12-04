@@ -73,7 +73,7 @@ void fn_8002D1BC(int n);
 void fn_8002EA54(int texture, void* data);
 void fn_80038CFC(int file, int b, void* data, int heap, int a);
 void* fn_80036B6C(u32 key, void* loader, void* buffer, int size, int align, int flag);
-void fn_800397FC(void);
+void fn_800397FC(int mode); // hangs unless mode is 0 or 2-7
 void fn_3_7FEF4(int map);
 void fn_3_9CF10(const char* name);
 void fn_3_9C720(void);
@@ -212,8 +212,9 @@ void OnHeader(int file, int b, void* data) {
     Color* c = (Color*)&w;
     Color* d = (Color*)&f->mHead.mF8;
     *d = *c;
-    lbl_3_bss_5B784 = hdr->m28;
-    fn_800397FC();
+    int mode = hdr->m28;
+    lbl_3_bss_5B784 = mode;
+    fn_800397FC(mode);
     lbl_804D8244[0] = hdr->mFog[0];
     lbl_804D8244[1] = hdr->mFog[1];
     lbl_804D8244[2] = hdr->mFog[2];
