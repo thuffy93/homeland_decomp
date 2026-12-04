@@ -893,13 +893,10 @@ static const EffectStdSpec sSpecAt = {0};
 static const EffectStdSpec sSpecOnCell = {0};
 
 static inline void StartEffect(const EffectStdSpec* spec) {
-    EffectStd* e = new (4) EffectStd(spec);
-    if (e && !e->mAlive) {
-        delete e;
-        e = 0;
-    }
-    if (e) {
-        PF(e, u8, 0x34) = 1;
+    EffectPtr<EffectStd> e;
+    e.Set(new (4) EffectStd(spec));
+    if (e.mEffect) {
+        PF(e.mEffect, u8, 0x34) = 1;
     }
 }
 
@@ -912,20 +909,25 @@ extern "C" void fn_3_81B98(const void* msg) {
     spec.mPos.x = M(f32, 8);
     spec.mPos.y = M(f32, 0xC);
     spec.mPos.z = M(f32, 0x10);
-    spec.mScale.x = spec.mScale.y = spec.mScale.z = M(f32, 0x14);
+    spec.mScale.z = spec.mScale.y = spec.mScale.x = M(f32, 0x14);
     spec.mVariant = M(u8, 0x18);
     spec.unk21 = M(u8, 0x19);
     StartEffect(&spec);
 }
 
 // An effect on a map cell, on the ground.
+// The field through a tiny inline (the result goes straight to r30).
+static inline CameraField* FieldOf(Camera* c) {
+    return c->GetField();
+}
+
 extern "C" void fn_3_81CAC(const void* msg) {
     Vec2 p;
     if (!RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 8), &p)) {
         while (true) {
         }
     }
-    CameraField* field = gCamera.GetField();
+    CameraField* field = FieldOf(&gCamera);
     Vec3 w;
     f32 y = field->GroundY(fn_80008E84(&w, &p), 0.0f);
     EffectStdSpec spec = sSpecOnCell;
@@ -935,7 +937,7 @@ extern "C" void fn_3_81CAC(const void* msg) {
     spec.mPos.x = p.x;
     spec.mPos.y = y + M(f32, 0xC);
     spec.mPos.z = p.y;
-    spec.mScale.x = spec.mScale.y = spec.mScale.z = M(f32, 0x10);
+    spec.mScale.z = spec.mScale.y = spec.mScale.x = M(f32, 0x10);
     spec.mVariant = M(u8, 0x14);
     spec.unk21 = M(u8, 0x15);
     StartEffect(&spec);
