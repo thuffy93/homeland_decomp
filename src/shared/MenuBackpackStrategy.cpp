@@ -1,7 +1,8 @@
 // The backpack menu and its strategy (alone and client).
-// NONMATCHING: DrawItem (92.3%: this/index registers and the order of two
-// colour temporaries on the stack) and IndexOf (96.9%: the list index is
-// moved through r0).
+// NONMATCHING: DrawItem (99.6%): this and index take r27/r31 the wrong way
+// round (both have 19 neighbours, so index, the higher vreg, is coloured
+// first), and the mark's room takes r28 instead of index's r27. Tried a
+// self copy, an index copy, w/room declared earlier, autowrap --pairs.
 #include "game/MenuBackpack.h"
 #include "game/main/Pad.h"
 #include "game/NetMsg.h"
@@ -137,9 +138,19 @@ void MenuBackpackStrategy::ShowCaption(Item* item) {
     }
 }
 
+static inline void SetColor(const TextColor& color) {
+    GXSetChanMatColor(4, color);
+}
+
+// The item text colour, by focus. Nested one inline deeper than SetColor so
+// its colour copy sits lowest on the stack, as in the original.
+static inline void SetItemColor(const MenuFrame* frame) {
+    SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
+}
+
 void MenuBackpackStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index < 0) {
-        GXSetChanMatColor(4, (frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
+        SetItemColor(frame);
         fn_8002DF28(pos.x, pos.y, 0, gMsgBackpackEmpty);
         return;
     }
@@ -148,14 +159,16 @@ void MenuBackpackStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         return;
     }
     if ((frame->mFrameFlags & 1) && CanChoose(index)) {
-        GXSetChanMatColor(4, lbl_804D919C);
+        SetColor(lbl_804D919C);
     } else {
-        GXSetChanMatColor(4, lbl_804D91A0);
+        SetColor(lbl_804D91A0);
     }
-    int width = fn_8002DF28(pos.x, pos.y, 0, item->GetName());
+    const char* name = item->GetName();
+    int width = fn_8002DF28(pos.x, pos.y, 0, name);
+    u16 fontSize = frame->mFontSize;
     if (item->mState & 1) {
         s16 x = pos.x + width;
-        s16 y = pos.y - (0x18 - frame->mFontSize) / 2;
+        s16 y = pos.y - (0x18 - fontSize) / 2;
         s16 room = frame->mRight - 8 - x;
         if (fn_8000FA7C(frame)) {
             room -= 0x10;
