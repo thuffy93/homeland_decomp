@@ -1,8 +1,6 @@
 // An item that can be equipped (alone and client): equipping it records
 // its ID in the owner's slot for its subtype and in the equipment slot
 // array.
-// NONMATCHING: Equip (96.3%: the subtype goes through an extra copy before
-// landing in r30).
 #include "game/Item.h"
 #include "game/StateCCP.h"
 
@@ -27,8 +25,14 @@ CEquipment::CEquipment(u16 netId, int id) : CItem(netId, id) {
 
 CEquipment::~CEquipment() {}
 
+// The subtype call goes through a tiny inline: its result then goes straight
+// to r30, as in the original (the decomp-permuter trick from IndexOf).
+static inline int SubtypeOf(int id) {
+    return ItemSubtype(id);
+}
+
 void CEquipment::Equip(CControllablePlayer* owner, u8 on) {
-    int slot = ItemSubtype(mId);
+    int slot = SubtypeOf(mId);
     if (!owner->GetWeapon()) {
         while (true) {
         }
