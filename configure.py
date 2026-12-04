@@ -2660,7 +2660,7 @@ config.libs += [
             Object(NonMatching, "server/GodStateDetailView.cpp"),
             Object(Matching, "server/GodChargeSheet.cpp"),
             Object(Matching, "server/GodCmiRingChase.cpp"),
-            Object(NonMatching, "server/unk_09D27C.cpp"),
+            Object(Matching, "server/unk_09D27C.cpp"),
             Object(NonMatching, "server/unk_09D6E8.cpp"),
             Object(NonMatching, "server/unk_09DB68.cpp"),
             Object(Matching, "server/unk_09E444.cpp"),

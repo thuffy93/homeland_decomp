@@ -2,7 +2,6 @@
 // log, then its lines a few at a time as the player's socket has room
 // (messages 0x256 start, 0x257 a line, 0x258 done or refused). One player
 // at a time. Names are placeholders.
-// NONMATCHING: Start/Tick (99.6%): register allocation.
 #include "types.h"
 #include "game/common.h"
 #include "game/SCreature.h"
@@ -77,12 +76,23 @@ void GodLogSender::Start(SAccountPlayer* player) {
     mPos = 0;
 }
 
+// The locals are declared up front: this order gives the original registers.
 void GodLogSender::Tick() {
+    SAccountPlayer* player;
+    int room;
+    int n;
+    int i;
+    u16 id;
+    s16 count;
+    s16 len;
+    u16 to;
+    char* line;
+    void* socket;
     if (mTo == 0xFFFF) {
         return;
     }
-    void* socket = 0;
-    SAccountPlayer* player = FindPlayer(mTo);
+    socket = 0;
+    player = FindPlayer(mTo);
     if (player != 0) {
         socket = player->m4EC;
     }
@@ -90,16 +100,16 @@ void GodLogSender::Tick() {
         mTo = 0xFFFF;
         return;
     }
-    int room = fn_4_70CF0(socket) - 0x800;
+    room = fn_4_70CF0(socket) - 0x800;
     if (room < 0x3B) {
         return;
     }
-    int n = room / 0x3B;
-    for (int i = 0; i < n; i++) {
+    n = room / 0x3B;
+    for (i = 0; i < n; i++) {
         HostSendEscaped(player);
-        char* line = gGodLogLines[mPos];
-        s16 len = strlen(line) + 1;
-        u16 id = mTo;
+        line = gGodLogLines[mPos];
+        len = strlen(line) + 1;
+        id = mTo;
         if (BeginHostMsg(0x257)) {
             HostWriteU16(id);
             HostWriteS16(len);
@@ -109,8 +119,8 @@ void GodLogSender::Tick() {
         mPos++;
         if (mPos >= mLines) {
             HostSendEscaped(player);
-            s16 count = mCount;
-            u16 to = mTo;
+            count = mCount;
+            to = mTo;
             if (BeginHostMsg(0x258)) {
                 HostWriteU16(to);
                 HostWriteS8(1);
