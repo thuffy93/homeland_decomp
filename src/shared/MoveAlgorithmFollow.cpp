@@ -5,8 +5,11 @@
 //
 // NONMATCHING (alone and server alike): Update allocates this/leader/owner
 // to r31/r30/r29 where the original has r30/r29/r31 (the CanMove inline's
-// owner temp has 27 previous neighbours; the original's apparently >28);
-// Follow's two `0.1 + radii` sums load 0.1 into f2 instead of f1.
+// owner temp has 27 previous neighbours; the original's apparently >28).
+// Batch 58 tried: owner copied into a local for CanMove (28 neighbours,
+// still one short), masks/int copies inside a CanMove copy, CanMove written
+// out with named locals, autowrap.py (every member read and call argument
+// through Rd/Id/Cv template inlines, and pairs).
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/Condition.h"
@@ -245,6 +248,11 @@ void MoveAlgorithmFollow::Update() {
     }
 }
 
+// The radius read through an inline: the 0.1 constant then gets f1.
+static inline f32 RadiusOf(SCreature* c) {
+    return c->Base()->mRadius;
+}
+
 void MoveAlgorithmFollow::Follow(SCreature* target) {
     Vec2 pos;
     Angle toward;
@@ -288,7 +296,7 @@ void MoveAlgorithmFollow::Follow(SCreature* target) {
     }
     if (!target->mActionPending) {
         pos = target->mPos;
-        reach = 0.1 + (mOwner->Base()->mRadius + target->Base()->mRadius);
+        reach = 0.1 + (RadiusOf(mOwner) + target->Base()->mRadius);
         distance = fn_8000874C(&mOwner->mPos, &pos) - reach;
         if (distance < 5.0) {
             Arrive(target);
@@ -307,7 +315,7 @@ void MoveAlgorithmFollow::Follow(SCreature* target) {
         }
         f32 to = AngleTo(&mOwner->mPos, &target->mPos);
         pos = target->mPos;
-        reach = 0.1 + (mOwner->Base()->mRadius + target->Base()->mRadius);
+        reach = 0.1 + (RadiusOf(mOwner) + target->Base()->mRadius);
         distance = fn_8000874C(&mOwner->mPos, &pos) - reach;
         if (distance < 8.0f) {
             Arrive(target);
