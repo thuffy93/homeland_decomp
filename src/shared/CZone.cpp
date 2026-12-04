@@ -212,12 +212,12 @@ extern "C" void fn_3_82854() {
         }
     }
     int mode = (&lbl_804605AC)->mMode;
-    if (mode == 1 || mode == 2 || mode == 8) {
+    if ((u32)(mode - 1) <= 1 || mode == 8) {
         fn_3_82900();
     } else {
         fn_80031240(0x1E);
-        gInputLocked = 4;
         lbl_3_bss_5BBBC = gClientFrame;
+        gInputLocked = 4;
     }
 }
 
