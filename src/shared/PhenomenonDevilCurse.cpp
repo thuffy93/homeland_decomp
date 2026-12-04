@@ -1,7 +1,6 @@
 // Curses the target: raises its curse gauge (the charge at V88) by a chance
 // from the source's and the target's best of mind and agility; a target
 // whose gauge is already set is cured instead. Placeholder names.
-// NONMATCHING (alone only): Curse.
 #include "game/HostRodata.h"
 #include "game/Phenomenon.h"
 #include "game/HostMsg.h"
@@ -90,7 +89,7 @@ void PhenomenonDevilCurse::Curse(PhenomenonResult* out) {
         HostBD88(mSource->V88(), HostBD40(mTarget->V88()) - before);
         HostSendEscaped(WorldKeyB(mSource));
         total = HostBD80(mSource->V88());
-        id = mSource->mId;
+        id = mSource->mId & 0xFFFF;
         if (BeginHostMsg(0x21B)) {
             HostWriteU16(id);
             HostWriteU16(total);
