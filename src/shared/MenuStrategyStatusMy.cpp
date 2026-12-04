@@ -625,21 +625,20 @@ extern "C" void fn_3_6CEE0(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
 }
 
 // The party page: the player (when the party has room) and each member.
+static inline void DrawRowB(const MenuStrategyStatusMy* s, const MenuPoint& pos, int i, CCreature* c) {
+    MenuPoint p = pos;
+    p.y = pos.y + i * 0x1C + 0x1E;
+    fn_3_6DCA8(s, p, c);
+}
+
 extern "C" void fn_3_6CF00(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
     PartyList list;
     int i = 0;
     if (s->mPartyCount < 4) {
-        MenuPoint p = pos;
-        p.y = pos.y + i * 0x1C + 0x1E;
-        i = 1;
-        fn_3_6DCA8(s, p, s->mPlayer);
+        DrawRowB(s, pos, i++, s->mPlayer);
     }
-    MenuPoint base = pos;
     for (; !list.IsDone(); list.Next()) {
-        MenuPoint p = base;
-        p.y = base.y + i * 0x1C + 0x1E;
-        fn_3_6DCA8(s, p, list.Get());
-        i++;
+        DrawRowB(s, pos, i++, list.Get());
     }
 }
 
