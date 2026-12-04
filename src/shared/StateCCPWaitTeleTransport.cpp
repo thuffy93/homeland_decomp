@@ -187,7 +187,8 @@ int StateCCPWaitTeleTransport::OnPick(void* unused, int index) {
     s32 money;
     u16 target;
     u16 id;
-    target = sIds[index];
+    const u16* ids = sIds;
+    target = ids[index];
     id = sOwner->mId;
     money = sMoney;
     item = sItem;
