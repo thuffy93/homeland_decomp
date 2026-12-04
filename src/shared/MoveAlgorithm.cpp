@@ -4,9 +4,7 @@
 // Placeholder names.
 //
 // NONMATCHING (alone and server alike): FindWatched and Steer allocate
-// their saved registers in another order; Sidestep multiplies with the
-// copied speed (f31) where the original uses the call result (f1);
-// StopByCreature loads 5.0f and the radius into each other's registers.
+// their saved registers in another order.
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/StateS.h"
@@ -132,9 +130,15 @@ MoveAlgorithm::MoveAlgorithm(SCreature* owner) : TState2<SCreature>(owner) {
     mStopped = 0;
 }
 
+// Through an inline, the call result stays a temporary of its own: the
+// original multiplies it, not the copied speed (f31).
+static inline f32 SpeedOf(SCreature* c) {
+    return c->Base()->WalkSpeed(0);
+}
+
 void MoveAlgorithm::Sidestep() {
     u32 frames = mOwner->mZone->mFrames;
-    f32 speed = mOwner->Base()->WalkSpeed(0);
+    f32 speed = SpeedOf(mOwner);
     Vec2 to = mOwner->mPos;
     fn_800088D0(&to, &mOwner->mFacing, speed * frames);
     if (CanWalkTo(mOwner, mOwner->mZone, &to, 0) && !IsBlockedAt(mOwner, &to)) {
@@ -557,11 +561,17 @@ u8 MoveAlgorithm::HitWall(f32 distance) {
     return 0;
 }
 
+// Read through an inline, the radius is numbered before the 5.0f constant
+// and gets f1 (the constant f0), as in the original.
+static inline f32 RadiusOf(SCreature* c) {
+    return c->Base()->mRadius;
+}
+
 u8 MoveAlgorithm::StopByCreature(int flag, Angle* dir) {
     SZone* zone = mOwner->mZone;
     s16 stopped = mStopped;
     mStopped = 0;
-    NearIter it = NearIter(&mOwner->mPos, 5.0f * mOwner->Base()->mRadius, mOwner->mZone);
+    NearIter it = NearIter(&mOwner->mPos, 5.0f * RadiusOf(mOwner), mOwner->mZone);
     for (; it.mCur < it.mEnd; it.Next()) {
         SCreature* c = (SCreature*)*it.mCur;
         SCreature* owner = mOwner;
