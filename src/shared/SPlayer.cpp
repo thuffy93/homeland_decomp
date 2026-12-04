@@ -213,6 +213,7 @@ struct RingPairIter {
     u8 m0;
     int mIndex;
     SCreatureRing4* mRings;
+    SCreatureRing4* mSecond; // RingPairIter0BDFB8.cpp: the iterator is 0x10 bytes
 };
 
 f32 CreatureDistance(CCreature* a, CCreature* b);
