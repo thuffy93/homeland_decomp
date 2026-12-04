@@ -9,8 +9,6 @@
  * SeqFileClearCancel), looping (the thread restarts at the first GOP) and
  * an A/V sync in HVQM4PlayerExViRetrace that shortens or stretches the
  * frame time when video runs ahead of or behind audio.
- * NONMATCHING: HVQM4PlayerExCreate (99.9%: registers in the default sound
- * buffer size).
  */
 #include "hvqm4buf.h"
 #include "hvqm4snd.h"
@@ -422,7 +420,8 @@ HVQM4PlayerEx* HVQM4PlayerExCreate(const char* filename, s32 buffers, s32 priori
     u32 samples = HVQM4PlayerExSoundBufferSize((u8*)player->sound, player->header.sampleCount,
                                                HVQM4PlayerExGetSoundFormat(player) + 1);
     if (samples == 0) {
-      samples = player->header.sound.sampleRate * player->header.frameTime;
+      samples = player->header.sound.sampleRate;
+      samples *= player->header.frameTime;
       samples = (samples / 1000000 + 64) * 4 & ~127;
     } else {
       samples = (samples + 64) & ~31;
