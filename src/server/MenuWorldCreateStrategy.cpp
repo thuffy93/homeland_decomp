@@ -104,7 +104,6 @@ public:
     virtual int Input(PlayerPad* pad);
     virtual void DrawCursor();
     virtual void DrawBar(const MenuPos& pos);
-    u8 unk64[0x70 - 0x64];
 };
 
 class MenuWorldCreate;

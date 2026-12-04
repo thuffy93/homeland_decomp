@@ -1596,7 +1596,7 @@ class StateSCreatureUseTechnique : public StateSCreatureDoAction {
 public:
     StateSCreatureUseTechnique(SCreature* owner, int id, int kind, u16 target, int arg);
     virtual void Act(SCreature* owner);
-    u8 unk1C[0x54 - 0x1C];
+    /* 0x1C */ u8 mTechnique[TECHNIQUE_BUF]; // 0x54 bytes in alone, 0x78 in server
 };
 
 // Uses a technique: the basic actions (0xF5-0xFA) directly, any other one
