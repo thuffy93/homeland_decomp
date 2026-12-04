@@ -295,9 +295,12 @@ extern "C" void fn_3_8029C(u8 on) {
     }
 }
 
+#pragma push
+#pragma optimization_level 3 // the byte copy reuses r3, as in the original
 extern "C" void fn_3_802E8(const void* msg) {
     lbl_3_data_1B0F0 = M(u8, 0);
 }
+#pragma pop
 
 // A map's door: the players are reset to it in a field mode.
 extern "C" void fn_3_802F8(const void* msg) {
@@ -762,12 +765,15 @@ extern "C" void fn_3_81640(const void* msg) {
 extern "C" void fn_3_81708(const void* msg) {
     s8 v = M(s8, 0);
     lbl_3_bss_5B78A = v;
-    lbl_3_data_1452C = v == 0;
+    *(bool*)&lbl_3_data_1452C = v == 0;
 }
 
+#pragma push
+#pragma optimization_level 3 // the byte copy reuses r3, as in the original
 extern "C" void fn_3_8172C(const void* msg) {
     lbl_3_bss_5B78B = M(u8, 0);
 }
+#pragma pop
 
 extern "C" void fn_3_8173C() {
     fn_80030964(0);
@@ -934,13 +940,19 @@ extern "C" void fn_3_81F90() {
     fn_3_5A7D4();
 }
 
+#pragma push
+#pragma optimization_level 3 // the byte copy reuses r3, as in the original
 extern "C" void fn_3_81FB0(const void* msg) {
     lbl_3_bss_5B78C = M(u8, 0);
 }
+#pragma pop
 
+#pragma push
+#pragma optimization_level 3 // the byte copy reuses r3, as in the original
 extern "C" void fn_3_81FC0(const void* msg) {
     lbl_3_bss_5B78D = M(u8, 0);
 }
+#pragma pop
 
 extern "C" void fn_3_81FD0() {
     void* map = MAP;
