@@ -45,11 +45,15 @@ struct GameState {
 };
 
 // A screen fade between two colours.
+// (no constructor: the slots are plain .bss, not built in the sinit)
+struct FadeColor {
+    u8 r, g, b, a;
+};
 struct FadeSlot {
     /* 0x0 */ s16 mFrames;
     /* 0x2 */ s16 mFrame;
-    /* 0x4 */ Color mFrom;
-    /* 0x8 */ Color mTo;
+    /* 0x4 */ FadeColor mFrom;
+    /* 0x8 */ FadeColor mTo;
 };
 
 struct TexPoint {
@@ -474,10 +478,7 @@ extern "C" void fn_3_809B0(const void* msg) {
         f32 z = c->mPos.y;
         CameraFollow* f = FOLLOW;
         f32 h = f->mHeight;
-        Vec3 at;
-        at.x = c->mPos.x;
-        at.y = c->mModel->Position().y + h;
-        at.z = z;
+        Vec3 at(c->mPos.x, c->mModel->Position().y + h, z);
         f->Follow(c, &at, M(int, 4), M(int, 8));
     }
 }
@@ -488,10 +489,7 @@ extern "C" void fn_3_80A78(const void* msg) {
         f32 z = me->mPos.y;
         CameraFollow* f = FOLLOW;
         f32 h = f->mHeight;
-        Vec3 at;
-        at.x = me->mPos.x;
-        at.y = me->mModel->Position().y + h;
-        at.z = z;
+        Vec3 at(me->mPos.x, me->mModel->Position().y + h, z);
         f->Follow(me, &at, M(int, 0), M(int, 4));
     }
 }
@@ -536,10 +534,7 @@ extern "C" void fn_3_80CF4(const void* msg) {
         CameraFollow* f = FOLLOW;
         f32 h = f->mHeight;
         f32 z = me->mPos.y;
-        Vec3 at;
-        at.x = me->mPos.x;
-        at.y = me->mModel->Position().y + h;
-        at.z = z;
+        Vec3 at(me->mPos.x, me->mModel->Position().y + h, z);
         f->SetPitch(f->mSaved.mPitch, M(int, 0), M(int, 4));
         f->SetDistance(f->mSaved.mDistance, M(int, 0), M(int, 4));
         f->SetRoll(0.0f, M(int, 0), M(int, 4));
@@ -864,21 +859,21 @@ extern "C" void fn_3_817C4(const void* msg) {
     if (M(s16, 6) > 0) {                                                                                      \
         void* map = MAP;                                                                                      \
         FadeSlot* s = &lbl_3_bss_5B754[first];                                                                \
-        s->mFrom = *CUR_A(map);                                                                               \
-        s->mTo = a;                                                                                           \
+        (*(Color*)&s->mFrom) = *CUR_A(map);                                                                               \
+        (*(Color*)&s->mTo) = a;                                                                                           \
         s->mFrames = M(s16, 6);                                                                               \
         s->mFrame = 0;                                                                                        \
         s = &lbl_3_bss_5B754[first + 1];                                                                      \
-        s->mFrom = *CUR_B(map);                                                                               \
-        s->mTo = b;                                                                                           \
+        (*(Color*)&s->mFrom) = *CUR_B(map);                                                                               \
+        (*(Color*)&s->mTo) = b;                                                                                           \
         s->mFrames = M(s16, 6);                                                                               \
         s->mFrame = 0;                                                                                        \
     } else {                                                                                                  \
         void* map = MAP;                                                                                      \
         SET_A(map, &a);                                                                                       \
         SET_B(map, &b);                                                                                       \
-        lbl_3_bss_5B754[first].mTo = a;                                                                       \
-        lbl_3_bss_5B754[first + 1].mTo = b;                                                                   \
+        (*(Color*)&lbl_3_bss_5B754[first].mTo) = a;                                                                       \
+        (*(Color*)&lbl_3_bss_5B754[first + 1].mTo) = b;                                                                   \
         lbl_3_bss_5B754[first].mFrames = 0;                                                                   \
         lbl_3_bss_5B754[first + 1].mFrames = 0;                                                               \
     }
@@ -1029,7 +1024,7 @@ extern "C" void fn_3_82088() {
     for (u32 i = 0; i < 4; i++) {
         FadeSlot* s = &lbl_3_bss_5B754[i];
         s->mFrames = 0;
-        fn_3_82328(i, &s->mTo);
+        fn_3_82328(i, (Color*)&s->mTo);
     }
 }
 
@@ -1042,15 +1037,15 @@ extern "C" void fn_3_820EC() {
         }
         Color c;
         if (s->mFrame >= s->mFrames) {
-            c = s->mTo;
+            c = (*(Color*)&s->mTo);
             s->mFrames = 0;
         } else {
             f32 t = (f32)s->mFrame / (f32)s->mFrames;
-            c.r = (f32)s->mFrom.r + t * ((f32)s->mTo.r - (f32)s->mFrom.r);
-            c.g = (f32)s->mFrom.g + t * ((f32)s->mTo.g - (f32)s->mFrom.g);
-            c.b = (f32)s->mFrom.b + t * ((f32)s->mTo.b - (f32)s->mFrom.b);
+            c.r = (f32)(*(Color*)&s->mFrom).r + t * ((f32)(*(Color*)&s->mTo).r - (f32)(*(Color*)&s->mFrom).r);
+            c.g = (f32)(*(Color*)&s->mFrom).g + t * ((f32)(*(Color*)&s->mTo).g - (f32)(*(Color*)&s->mFrom).g);
+            c.b = (f32)(*(Color*)&s->mFrom).b + t * ((f32)(*(Color*)&s->mTo).b - (f32)(*(Color*)&s->mFrom).b);
             s->mFrame++;
-            c.a = (f32)s->mFrom.a + t * ((f32)s->mTo.a - (f32)s->mFrom.a);
+            c.a = (f32)(*(Color*)&s->mFrom).a + t * ((f32)(*(Color*)&s->mTo).a - (f32)(*(Color*)&s->mFrom).a);
         }
         fn_3_82328(i, &c);
     }
