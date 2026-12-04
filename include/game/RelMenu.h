@@ -52,6 +52,11 @@ public:
         Init(pos, size, menu, strategy, fontSize);
         mAnimate = animate;
     }
+    // The same with a zero size (fitted to the items).
+    MenuFrame(const MenuPoint& pos, Menu* menu, MenuStrategy* strategy, u16 fontSize, u8 animate) {
+        Init(pos, MenuPoint(0, 0), menu, strategy, fontSize);
+        mAnimate = animate;
+    }
     // Sets up the window at pos, size big, items fontSize pixels high.
     void Init(const MenuPoint& pos, const MenuPoint& size, Menu* menu, MenuStrategy* strategy, u16 fontSize);
     virtual ~MenuFrame();

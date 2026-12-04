@@ -2,8 +2,8 @@
 // menu over the screen, which keeps scrolling; confirm casts the miracle
 // and cancel gives it up (moving the god menu back to the cursor). The
 // creature balloons are hidden meanwhile. Names are placeholders.
-// NONMATCHING: the constructor (88%): the frame's two zero points are laid
-// out on the stack in the other order.
+// The frame's zero size is built inside the MenuFrame constructor (so it
+// sits below the position on the stack), and the state is read once.
 #include "types.h"
 #include "game/common.h"
 #include "game/SCreature.h"
@@ -49,15 +49,16 @@ void CancelMiracle(Menu* menu);  // unk_09E528
 int ConfirmMiracle(Menu* menu);
 
 MenuGodTargetSelect::MenuGodTargetSelect(MenuStack* stack, const char* text) : Menu(stack), mStrategy(this) {
-    MenuFrame* frame = new MenuFrame(MenuPoint(0, 0), MenuPoint(0, 0), this, &mStrategy, 0x14, 0);
+    MenuFrame* frame = new MenuFrame(MenuPoint(0, 0), this, &mStrategy, 0x14, 0);
     mFrame = frame;
     Show();
     fn_80015CE0(mStack);
     if (((GodState*)gActingList.mState)->GetId() != 3) {
         HANG();
     }
-    ((GodStateDetailView*)gActingList.mState)->mFollowing = 1;
-    ((GodState*)gActingList.mState)->ShowHint(text);
+    GodStateDetailView* view = (GodStateDetailView*)gActingList.mState;
+    view->mFollowing = 1;
+    view->ShowHint(text);
     sShowBalloons = 0;
 }
 
