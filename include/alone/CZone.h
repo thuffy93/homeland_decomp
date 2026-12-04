@@ -31,5 +31,4 @@
 #define lbl_3_bss_5BBB8 lbl_2_bss_4977C
 #define lbl_3_bss_5BBBC lbl_2_bss_49780
 #define lbl_3_data_1452C lbl_2_data_1B05C
-#define lbl_3_data_1B130 lbl_2_data_21908
 #define lbl_3_rodata_36928 lbl_2_rodata_4A708

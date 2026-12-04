@@ -7,6 +7,7 @@
 #ifdef MODULE_ALONE
 #define lbl_3_bss_497F4 lbl_2_bss_44F24 // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
+#include "game/ZoneScene.h"
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/CModeGameMoveZone.h"
@@ -32,7 +33,6 @@ void fn_3_5CC1C(int mode);   // clears the zone (unk_05CA5C.cpp)
 void fn_3_83068();           // stops the lobby timer (unk_083008.cpp)
 void fn_3_9CF10(const char* name); // marks a profile point
 extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocket (NetMsg.cpp)
-extern int lbl_3_data_1B130;    // the zone (CZone.cpp)
 extern int lbl_3_bss_5BC14;     // the lobby timer's state (unk_083008.cpp)
 extern u8 lbl_3_bss_497F4;      // the field is loaded
 extern int lbl_804605AC;        // the system state (main.dol)
@@ -140,7 +140,7 @@ void CModeGameMoveZone::Update() {
         mState = 1;
 #endif
     case 1:
-        StartFieldLoad(lbl_3_data_1B130);
+        StartFieldLoad(ZoneScene<int>::sId);
         mState = 2;
     case 2:
         Load();

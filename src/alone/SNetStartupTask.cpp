@@ -3,10 +3,6 @@
 // system, so starting the "network" only opens the link; the alone
 // counterpart of server SNetStartupTask.cpp. Other units call these by
 // their address names. Placeholder names.
-// NONMATCHING: .data only. The original's starts with a -1 word and the
-// weak PlayerNetIDArray vtable and RTTI (the copy the linker kept; see
-// ZoneManager1088DC.cpp), pulled in by something no longer in .text. All
-// 14 functions match.
 #include "types.h"
 #include "game/NetStartupTask.h"
 

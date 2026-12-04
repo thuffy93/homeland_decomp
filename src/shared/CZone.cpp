@@ -6,6 +6,7 @@
 #ifdef MODULE_ALONE
 #define gClientFrame gAloneFrame // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
+#include "game/ZoneScene.h"
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/CZone.h"
@@ -68,8 +69,10 @@ ZoneCell::ZoneCell() {}
 #define PLAYER_ID_MAX 35
 #define IdSetAssign Assign__7IdSet35FPCUsi
 #endif
-struct IdSet {
-    const u16& operator[](int i) const {
+template <class T, int N>
+class TUniqueSet {
+public:
+    const T& operator[](int i) const {
         if (i < 0 || i >= mCount) {
             while (true) {
             }
@@ -77,13 +80,11 @@ struct IdSet {
         return mIds[i];
     }
 
-    u16 mIds[PLAYER_ID_MAX];
+    T mIds[N];
     int mCount;
 };
+typedef TUniqueSet<u16, PLAYER_ID_MAX> IdSet;
 extern "C" void IdSetAssign(IdSet* set, const u16* ids, int count);
-
-template <class T, int N>
-class TUniqueSet : public IdSet {};
 
 class PlayerNetIDArray : public TUniqueSet<u16, PLAYER_ID_MAX> {
 public:
@@ -117,7 +118,8 @@ int gInputLocked;
 CPlayerNetIDArray lbl_3_bss_5BB68; // the players kept
 int lbl_3_bss_5BBB8;               // the kind
 int lbl_3_bss_5BBBC;               // the frame the release was asked
-int lbl_3_data_1B130 = -1;         // the scene
+template <class T>
+int ZoneScene<T>::sId = -1;
 
 static inline Mode* ModeIf(Mode** current, int id) {
     return (*current)->mId == id ? *current : 0;
@@ -138,7 +140,7 @@ static inline CPlayer* ToPlayer(CCreature* c) {
 
 extern "C" void fn_3_82588() {
     lbl_3_bss_5BB68.mCount = 0;
-    lbl_3_data_1B130 = -1;
+    ZoneScene<int>::sId = -1;
     gInputLocked = 0;
 }
 
@@ -199,7 +201,7 @@ extern "C" void fn_3_82758(const KeepMsg* msg) {
         fn_3_21A24(p, msg->mKind);
     }
     IdSetAssign(&lbl_3_bss_5BB68, msg->mIds, n);
-    lbl_3_data_1B130 = msg->mScene;
+    ZoneScene<int>::sId = msg->mScene;
     gInputLocked = 3;
 }
 

@@ -1592,7 +1592,7 @@ config.libs += [
             Object(NonMatching, "alone/unk_09F174.cpp"),
             Object(Matching, "alone/unk_0A00F8.cpp"),
             Object(Matching, "alone/unk_0A07F0.cpp"),
-            Object(NonMatching, "alone/SNetStartupTask.cpp"),
+            Object(Matching, "alone/SNetStartupTask.cpp"),
             Object(Matching, "alone/GameObject.cpp"),
             Object(NonMatching, "alone/unk_0A3084.cpp"),
             Object(Matching, "alone/SManualMsgSender.cpp"),

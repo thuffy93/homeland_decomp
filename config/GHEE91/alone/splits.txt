@@ -2391,7 +2391,7 @@ alone/CZone.cpp:
 	.text       start:0x0009E40C end:0x0009EEF8
 	.ctors      start:0x00000578 end:0x0000057C
 	.rodata     start:0x0004A708 end:0x0004A710
-	.data       start:0x000218C8 end:0x00021908
+	.data       start:0x000218C8 end:0x00021968
 	.bss        start:0x000496F8 end:0x00049788
 
 alone/unk_09EEF8.cpp:
@@ -2428,7 +2428,7 @@ alone/SNetStartupTask.cpp:
 	.text       start:0x000A0E10 end:0x000A119C
 	.ctors      start:0x00000590 end:0x00000594
 	.rodata     start:0x000505E8 end:0x000505F0
-	.data       start:0x00021908 end:0x000219D0
+	.data       start:0x00021968 end:0x000219D0
 	.bss        start:0x00049B18 end:0x00049BA8
 
 alone/GameObject.cpp:
