@@ -163,6 +163,12 @@ void PhenomenonDamage::ScaleCondition(int damage) {
     }
 }
 
+// A word read through an inline: it renumbers the fire resist flags so
+// CalcDamage gets the original registers.
+static inline u32 ReadU32(u32& v) {
+    return v;
+}
+
 int PhenomenonDamage::CalcDamage(int mode, u8 critical) {
     f32 amount = mAmount;
     switch (mType) {
@@ -260,7 +266,7 @@ int PhenomenonDamage::CalcDamage(int mode, u8 critical) {
         case 0:
             break;
         case 1: {
-            u32 flags = mTarget->mResistFlags;
+            u32 flags = ReadU32(mTarget->mResistFlags);
             if (flags & 0x81) {
                 value *= 0.5f;
             }
