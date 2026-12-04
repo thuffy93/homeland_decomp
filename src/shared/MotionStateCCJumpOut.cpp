@@ -71,7 +71,7 @@ void MotionStateCCJumpOut::Enter(CCreature* owner) {
     owner->mHeight = 0.0f;
     owner->mTurnFree = 0;
     mFrames = DropFrames(9);
-    mSpeed = 0.5f * (mFrames / 2);
+    mSpeed = 0.05f * (mFrames / 2);
     fn_8002A3F8(0x9C, owner->GetPosition(), 100, 0, 1);
     owner->mWarpCount++;
     bool player = owner->mType == 0x4011 || owner->mType == 0x4012;

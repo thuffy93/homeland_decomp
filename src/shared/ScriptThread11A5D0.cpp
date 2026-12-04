@@ -593,7 +593,7 @@ void ScriptObj::Suspend() {
 }
 
 void ScriptObj::Sleep(f32 seconds) {
-    mWait = (int)(60.0f * seconds);
+    mWait = (int)(30.0f * seconds);
     mState = 1;
 }
 

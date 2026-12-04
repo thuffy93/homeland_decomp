@@ -1144,7 +1144,7 @@ extern "C" u8 fn_2_1F9DC(SpotSearch* search, SpotState* st, f32 size) {
 // checking along the way.
 u8 WalkTo(SCreature* creature, int area, Vec2* from, Vec2* to, int mode) {
     CCreature* c = (CCreature*)creature;
-    f32 step = 0.25f * fn_3_861A4(c);
+    f32 step = 1.5f * fn_3_861A4(c);
     f32 angle;
     fn_800087E0(&angle, from, to);
     f32 facing = angle;
