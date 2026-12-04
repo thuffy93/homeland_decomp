@@ -1845,7 +1845,7 @@ config.libs += [
             Object(Matching, "alone/SToolBoomerang.cpp", source="shared/SToolBoomerang.cpp"),
             Object(Matching, "alone/unk_1134CC.cpp"),
             Object(Matching, "alone/SWeapon.cpp", source="shared/SWeapon.cpp"),
-            Object(NonMatching, "alone/SShield.cpp", source="shared/SShield.cpp"),
+            Object(Matching, "alone/SShield.cpp", source="shared/SShield.cpp"),
             Object(Matching, "alone/SNecklace.cpp", source="shared/SNecklace.cpp"),
             Object(NonMatching, "alone/unk_114DA4.cpp"),
             Object(NonMatching, "alone/unk_114FBC.cpp"),

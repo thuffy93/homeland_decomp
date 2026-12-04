@@ -1,9 +1,9 @@
 // Shields: their effects when the owner guards, and their uses. Placeholder
 // names.
-// NONMATCHING (alone 99.85%, server 98.6%): OnGuard: the message data and
-// size swap r27/r28 (alone). Batch 57 tried: the 6 orders of data/size/id,
-// declaring them up front, an int/s32 size, size as mCur - data, a MsgWriter*
-// local.
+// NONMATCHING (server only, 98.6%): OnGuard: the original keeps the new
+// PhenomenonCondition in r27 and copies it into p (r26, shared with damage);
+// ours coalesces them. Alone matched once the 0x1BA message became an inline
+// with size as mCur - data (batch 58). Tried for server: `p = 0` up front.
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/STechnique.h"
@@ -35,6 +35,19 @@ void SShield::OnEquip(SCreature* owner, u8 on, bool notify) {
         slots->mShield = this;
     } else {
         slots->mShield = 0;
+    }
+}
+
+static inline void Send1BA(SCreature* o, TechniqueMsg* m, s16 power) {
+    u16 id = o->mId;
+    u8* data = m->mWriter.Begin();
+    u32 size = m->mWriter.mCur - data;
+    if (BeginHostMsg(0x1BA)) {
+        HostWriteU16(id);
+        HostWriteS16(power);
+        HostWriteSize(size);
+        HostWriteData(data, size);
+        EndHostMsg();
     }
 }
 
@@ -74,22 +87,7 @@ void SShield::OnGuard(SCreature* owner, SCreature* attacker, s16 power, int a, i
         TechniqueMsg msg;
         msg.Add(&result);
         owner->mZone->Touch();
-#ifdef MODULE_SERVER
-        u16 id = owner->mId;
-        u8* data = msg.mWriter.Begin();
-        u32 size = msg.mWriter.Size();
-#else
-        u8* data = msg.mWriter.Begin();
-        u32 size = msg.mWriter.Size();
-        u16 id = owner->mId;
-#endif
-        if (BeginHostMsg(0x1BA)) {
-            HostWriteU16(id);
-            HostWriteS16(power);
-            HostWriteSize(size);
-            HostWriteData(data, size);
-            EndHostMsg();
-        }
+        Send1BA(owner, &msg, power);
     }
 }
 
