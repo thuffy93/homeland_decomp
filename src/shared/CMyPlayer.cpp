@@ -194,8 +194,8 @@ void* memset(void* dst, int c, unsigned long n);
 }
 // The creatures kept across a zone change (CZone.cpp). Placeholder.
 struct KeepList {
-    /* 0x00 */ u16 mIds[0x24];
-    /* 0x48 */ int mCount;
+    /* 0x00 */ u16 mIds[(CAM_PLAYER_SLOTS + 1) & ~1]; // a player slot each: 0x12 in alone, 0x24 in the client
+    /* 0x24/0x48 */ int mCount;
     /* 0x4C */ u8 unk4C[4];
 };
 extern KeepList lbl_3_bss_5BB68;
