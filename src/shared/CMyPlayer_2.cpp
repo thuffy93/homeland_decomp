@@ -207,6 +207,8 @@ struct SlotArray3 {
 class CBackpack : public CItem {
 public:
     CBackpack(u16 netId, int id);
+
+    /* 0x14 */ u8 unk14[0xC]; // mBagIndex and its item list (CBackpack.cpp): 0x20 bytes in all
 };
 
 // A pool of 0x504 bytes (placeholder).

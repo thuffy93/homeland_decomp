@@ -20,6 +20,8 @@ public:
 class CBackpack : public CItem {
 public:
     CBackpack(u16 netId, int index);
+
+    /* 0x14 */ u8 unk14[0xC]; // mBagIndex and its item list (CBackpack.cpp): 0x20 bytes in all
 };
 
 TObjArray<CItem> gItemPool;
