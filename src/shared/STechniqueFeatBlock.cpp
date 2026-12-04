@@ -1,11 +1,4 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: StateHit (99%): the parameters and the message size get
-// other registers (allocation order).
-// Batch 58: the 0x1BB message as an inline with `u8* data = Begin(); u32
-// size = mCur - data;` reaches 99.49/99.55; data and kind then swap (the
-// original orders size > kind > msg > data, but kind is a named local and
-// so numbered below the msg temporary). Tried: the post-check body as an
-// inline (worse), named MsgWriter*/TechniqueMsg* locals, autowrap.py.
 #include "game/STechnique.h"
 #include "game/StateCC.h"
 #include "game/HostMsg.h"
@@ -59,10 +52,29 @@ int BlockKind(int id) {
     }
 }
 
+// StateHit reads the stance through StanceOf and the message data as a plain
+// field into a named local; with Begin() or a plain read of mState40, the
+// size, stance, message and data take each other's registers.
+static inline int StanceOf(SCreature* c) {
+    return c->mState40;
+}
+
+static inline void Send1BB(SCreature* c, int kind, s16 motion, u8* data, u32 size) {
+    u16 id = c->mId;
+    if (BeginHostMsg(0x1BB)) {
+        HostWriteU16(id);
+        HostWriteU8(kind);
+        HostWriteS16(motion);
+        HostWriteSize(size);
+        HostWriteData(data, size);
+        EndHostMsg();
+    }
+}
+
 // A creature hits a blocking one: the attacker gets the stance's condition
 // (SCreature.cpp).
 void StateHit(SCreature* c, SCreature* by, s16 motion, s16* time) {
-    int kind = c->mState40;
+    int kind = StanceOf(c);
     if (kind == 0 || kind == 1) {
         HANG();
     }
@@ -76,23 +88,8 @@ void StateHit(SCreature* c, SCreature* by, s16 motion, s16* time) {
         TechniqueMsg msg;
         msg.Add(&result);
         c->mZone->Touch();
-#ifdef MODULE_SERVER
-        u16 id = c->mId;
-        u8* data = msg.mWriter.Begin();
-        u32 size = msg.mWriter.Size();
-#else
-        u8* data = msg.mWriter.Begin();
-        u32 size = msg.mWriter.Size();
-        u16 id = c->mId;
-#endif
-        if (BeginHostMsg(0x1BB)) {
-            HostWriteU16(id);
-            HostWriteU8(kind);
-            HostWriteS16(motion);
-            HostWriteSize(size);
-            HostWriteData(data, size);
-            EndHostMsg();
-        }
+        u8* data = msg.mWriter.mBegin;
+        Send1BB(c, kind, motion, data, msg.mWriter.mCur - data);
         int variants[5] = {0xB0, 0xB1, 0xB2, 0xB3, 0xB4};
         VariantB(variants[kind - 2], c->unk2);
     }
