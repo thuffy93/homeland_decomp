@@ -7,6 +7,9 @@
 // the reverse order (original out 0x10, a 0xC, b 0x8). Tried: a function-scope or
 // block `Angle out`, Away taking pointers/const refs/returning Angle, an
 // AngleR (with ctor) return, AwayFromBoth returning Angle.
+// Batch 57: a standalone harness of the AngleTo/Away/AwayFromBoth tail
+// reproduces the slot order; decomp-permuter with --stack-diffs (15 min) found
+// only ties.
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/Angle.h"

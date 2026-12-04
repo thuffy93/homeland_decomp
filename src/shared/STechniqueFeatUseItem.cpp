@@ -1,6 +1,9 @@
 // A monster using the item it holds. Placeholder names.
 // NONMATCHING: Execute (99.3%): the monster and the held item swap registers
 // (the message writer temporary is allocated before the item).
+// Batch 57 tried: all 24 declare-up-front orders of item/monster/
+// target/result, with and without `& 0xFFFF` on the held item (no change). A C
+// harness could not reproduce the UseKind temporary.
 #include "game/STechnique.h"
 
 struct ItemKindInfo {

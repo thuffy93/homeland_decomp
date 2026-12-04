@@ -1,6 +1,8 @@
 // Damage: the amount after defense or INT, resist rates, a random spread
 // and guards; a physical hit can miss, be critical, kill outright or cause
 // a condition. Placeholder names.
+// Batch 57: MindRate's PhenomenonInterp float swap is the same as
+// PhenomenonSealLetters Apply (see there for what was tried).
 #include "game/Phenomenon.h"
 #include "game/Random.h"
 

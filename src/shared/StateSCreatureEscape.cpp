@@ -1,5 +1,9 @@
 // Escaping from a fight: the creature moves to a free spot in a direction
 // (a monster tries all 16), then runs off. Placeholder names.
+// NONMATCHING: Act (alone 99.87%, server 98.3%). Batch 57: `s8 e =
+// mEscaped;` before SendEscape puts the id load where the original has it, and
+// the up-front order pos/id/e/n/i is the best of 144 orders (alone); the rodata
+// step pointer still gets r28 instead of r29.
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 
@@ -31,6 +35,8 @@ static inline void SendEscape(s8 escaped, u16 id, f32 x, f32 y, Angle dir) {
 
 void StateSCreatureEscape::Act(SCreature* owner) {
     Vec2 pos;
+    u16 id;
+    s8 e;
     int n;
     int i;
     if (owner->mType & 0x20) {
@@ -47,7 +53,9 @@ void StateSCreatureEscape::Act(SCreature* owner) {
     owner->mZone->Touch();
     f32 x = pos.x;
     f32 y = pos.y;
-    SendEscape(mEscaped, owner->mId, x, y, mDir);
+    e = mEscaped;
+    id = owner->mId;
+    SendEscape(e, id, x, y, mDir);
     if (!mEscaped) {
         pos = owner->mPos;
         mTimer = 30;

@@ -5,6 +5,9 @@
 //
 // NONMATCHING (alone and server alike): Started (95.6%: the loop's offset
 // starts as `mr` from the index).
+// Batch 57 tried: `int i` at function top, `int i = 0;` before the
+// loop (in and outside the if); decomp-permuter on a faithful harness (15 min)
+// found nothing.
 #include "game/STechnique.h"
 #include "game/SCreature.h"
 #include "game/StateS.h"

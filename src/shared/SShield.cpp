@@ -1,5 +1,9 @@
 // Shields: their effects when the owner guards, and their uses. Placeholder
 // names.
+// NONMATCHING (alone 99.85%, server 98.6%): OnGuard: the message data and
+// size swap r27/r28 (alone). Batch 57 tried: the 6 orders of data/size/id,
+// declaring them up front, an int/s32 size, size as mCur - data, a MsgWriter*
+// local.
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/STechnique.h"

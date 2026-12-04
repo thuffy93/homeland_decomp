@@ -1,6 +1,9 @@
 // A technique (feat or spell) on the host. Placeholder names.
 // NONMATCHING: Execute (98.2%): the field info pointer gets r31, not r27
 // (allocation order).
+// Batch 57 tried: info declared after msg/result, declared up front,
+// volatile, non-const, an int id local. A C harness does not reproduce the
+// PhenomenonField/TechniqueMsg constructors.
 #include "game/STechnique.h"
 #include "game/TargetFilter.h"
 #include "game/StateCC.h"

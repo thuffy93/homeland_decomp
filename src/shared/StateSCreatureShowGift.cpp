@@ -1,5 +1,8 @@
 // A creature offering a gift (an item or money) to another; the receiver
 // takes it with Give. Placeholder names.
+// NONMATCHING (server only): Enter: `this`, the ids and the party get
+// other registers (r28 for `this`). decomp-permuter on a faithful harness with
+// the real HostStream inlines (15 min) found nothing.
 #include "game/StateS.h"
 #include "game/Condition.h"
 #include "game/HostMsg.h"

@@ -3,6 +3,12 @@
 // NONMATCHING: Enter/Exit (99.4-99.8%, the MoveAlgorithmNull temporary and
 // two message values get other registers). StopAll/Next read the queue
 // count as a u32 in the loop test, so Pop reloads it as in the original.
+// Batch 57: `char v` for m14 in Exit fixes its load (lbz r0 then extsb;
+// the same fix as STechniqueFeatProvideInt), leaving the MoveAlgorithmNull
+// temporary. Tried for that: a local pointer (MoveAlgorithm*/Null*), an owner
+// copy, id2 masked/block-scoped/int, the block ids declared up front;
+// decomp-permuter on a faithful harness of alone Enter found a zero only by
+// reusing id2 as the operator new size plus id/event copies (not adopted).
 #include "game/StateS.h"
 #include "game/Condition.h"
 #include "game/HostMsg.h"
@@ -288,7 +294,7 @@ void StateSCreatureEvent::Exit(SCreature* owner) {
     if ((owner->mType == 0x8011 || owner->mType == 0x8012) && !(owner->mFlags48 & 8)) {
         HostSendEscaped(ToPlayer(owner));
         u16 id;
-        int v;
+        char v;
         v = m14;
         id = owner->mId;
         if (BeginHostMsg(0x266)) {
