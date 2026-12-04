@@ -2,8 +2,6 @@
 // prices; picked items go into the basket, and a mark shows items that
 // would raise the player's attack or defence. Buying sends the basket's
 // item IDs and total.
-// NONMATCHING: DrawItem (98.9%: the stack slot of the better-item mark's
-// colour).
 #include "game/MenuShop.h"
 #include "game/Item.h"
 #include "game/main/Pad.h"
@@ -31,8 +29,12 @@ extern TextColor lbl_804D5CAC; // "end" colour with a basket
 }
 
 int ItemSubtype(int item);                                  // fn_3_15B8
-CItem* CreateItem(u16 netId, int id);                       // (CItem)
-CItem* EquipItem(BackpackOwner* owner, CItem* item);        // CMyPlayer (placeholder)
+#ifdef MODULE_ALONE
+#define fn_3_5B640 fn_2_77298
+#define fn_3_2CFE4 fn_2_486B4
+#endif
+extern "C" CItem* fn_3_5B640(u16 netId, int id);             // creates an item (unk_05B558.cpp)
+extern "C" CItem* fn_3_2CFE4(BackpackOwner* owner, CItem* item); // equips it (CMyPlayer_2.cpp)
 void BuyItems(BackpackOwner* owner, u8 count, u16* ids, int total); // CMyPlayer (placeholder)
 
 class CMyPlayer {
@@ -89,7 +91,7 @@ public:
 class MenuShopBuy : public Menu {
 public:
     MenuShopBuy(BackpackOwner* owner, MenuStack* stack, s8 count, const u16* ids, const int* prices, int max);
-    virtual ~MenuShopBuy();
+    virtual ~MenuShopBuy() {}
 
     /* 0x10 */ MenuShopBuyStrategy mStrategy;
 };
@@ -123,6 +125,16 @@ MenuShopBuyStrategy::MenuShopBuyStrategy(Menu* menu, BackpackOwner* owner, s8 co
     }
 }
 
+// An item's name, bounds-checked (the check by reference keeps the
+// original's scheduling of the table address).
+static inline const char* ItemNameOf(const u16& id) {
+    if (id >= 0x172) {
+        while (true) {
+        }
+    }
+    return gItemNames[id];
+}
+
 void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
@@ -132,9 +144,9 @@ void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
             }
         }
         if (((MenuShopBuyStrategy*)this)->PickedCount()) {
-            GXSetChanMatColor(4, lbl_804D5CAC);
+            SetColor(lbl_804D5CAC);
         } else {
-            GXSetChanMatColor(4, lbl_804D91A0);
+            SetColor(lbl_804D91A0);
         }
         fn_8002DF28(pos.x, pos.y, 0, gMsgShopEnd);
         return;
@@ -148,17 +160,12 @@ void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
     if (((MenuShopBuyStrategy*)this)->IsPicked(index)) {
         color = lbl_804D5CA8;
     }
-    GXSetChanMatColor(4, color);
+    SetColor(color);
     if ((u32)index >= (u32)mCount) {
         while (true) {
         }
     }
-    u16 id = mIds[index];
-    if (id >= 0x172) {
-        while (true) {
-        }
-    }
-    int width = fn_8002DF28(pos.x, pos.y, 0, gItemNames[id]);
+    int width = fn_8002DF28(pos.x, pos.y, 0, ItemNameOf(mIds[index]));
     if (IsBetter(index)) {
         s16 x = pos.x + width;
         s16 y = pos.y - (0x18 - frame->mFontSize) / 2;
@@ -168,7 +175,7 @@ void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
         fn_8002FC38();
         frame->BeginText();
     }
-    GXSetChanMatColor(4, color);
+    SetColor(color);
     fn_8002DFF0(pos.x + 0x108, pos.y, mPrices[index]);
 }
 
@@ -187,7 +194,7 @@ bool MenuShopBuyStrategy::IsBetter(int index) const {
     if (subtype == -1 || subtype == 2) {
         return 0;
     }
-    CItem* item = CreateItem(0xFFFF, *id);
+    CItem* item = fn_3_5B640(0xFFFF, *id);
     if (!item) {
         while (true) {
         }
@@ -198,7 +205,7 @@ bool MenuShopBuyStrategy::IsBetter(int index) const {
     } else {
         before = (s16)((CCreature*)mOwner)->GetDefense();
     }
-    CItem* old = EquipItem(mOwner, item);
+    CItem* old = fn_3_2CFE4(mOwner, item);
     int after;
     if (subtype == 0) {
         after = (s16)((CCreature*)mOwner)->GetAttack(1);
@@ -206,9 +213,9 @@ bool MenuShopBuyStrategy::IsBetter(int index) const {
         after = (s16)((CCreature*)mOwner)->GetDefense();
     }
     if (old) {
-        EquipItem(mOwner, old);
+        fn_3_2CFE4(mOwner, old);
     } else {
-        EquipItem(mOwner, item);
+        fn_3_2CFE4(mOwner, item);
     }
     if (item) {
         delete item;
@@ -306,5 +313,3 @@ const char* MenuShopBuyStrategy::ConfirmLabel(int index) {
 u8 MenuShopBuyStrategy::MaxPicked() {
     return mMax;
 }
-
-MenuShopBuy::~MenuShopBuy() {}
