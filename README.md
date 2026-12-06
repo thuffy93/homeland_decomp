@@ -35,6 +35,29 @@ automatically to run the Windows compilers.
 The build splits the original binaries, relinks them, and verifies every output against
 `config/GHEE91/build.sha1`.
 
+## Status
+
+As of December 2026 (`d8fe76c9`), counting only byte-exact functions and fully matching units:
+
+| Module | Code matched | Functions | Units complete |
+|--------|-------------:|----------:|---------------:|
+| `main.dol` | 77.11% | 3,546 / 3,976 | 370 / 442 |
+| `start.rel` | 83.35% | 265 / 280 | 27 / 33 |
+| `alone.rel` | 71.07% | 8,157 / 9,199 | 489 / 679 |
+| `client.rel` | 61.72% | 3,651 / 4,361 | 240 / 377 |
+| `server.rel` | 74.46% | 6,139 / 6,760 | 346 / 472 |
+| **Total** | **71.87%** | **21,758 / 24,576** | **1,472 / 2,003** |
+
+- The matching build reproduces all five binaries byte for byte.
+- **Full-source build:** `python3 configure.py --non-matching --link-all && ninja` links every
+  object from C/C++, including the units that don't match yet. The result boots in Dolphin to the
+  title screen. See `docs/full_source_build.md`.
+- The Dolphin SDK, MSL/runtime and MusyX libraries are mostly matched (see `docs/sdk.md`,
+  `docs/runtime.md`, `docs/musyx.md`). Every unit of the AVE-TCP network stack has source and is
+  being polished toward a match (`docs/avetcp.md`).
+- Open near-misses and what has been tried on them are kept in `NONMATCHING` comments in the
+  source and in `docs/main_dol_status.md`. Techniques that closed functions are in `docs/permuter.md`.
+
 ## Progress
 
 After `ninja`, `python3 tools/progress.py` prints matched code, functions and complete units per
