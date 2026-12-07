@@ -594,7 +594,7 @@ void CommitList() {
         for (it.Reset(); !it.IsDone(); it.Next()) {
             it.mCur->mObject->JoinList(sList);
         }
-        WorldObject* objects[PLAYER_MAX + 2];
+        WorldObject* objects[PLAYER_MAX];
         u16 ids[PLAYER_MAX];
         int count;
         ListObjects(sList, objects);
@@ -1097,7 +1097,7 @@ void ListState1(List10C* list) {
             zone->LeaveHero(c);
             zone->RemoveCreature(c);
         }
-        WorldObject* objects[PLAYER_MAX + 2];
+        WorldObject* objects[PLAYER_MAX];
         u16 ids[PLAYER_MAX];
         ListObjects(list, objects);
         HostAddressPlayers((SPlayer**)objects, list->mCount);
@@ -1299,7 +1299,7 @@ static inline void SendListKind(u16 id, int kind, int n, u16* ids) {
 void ListState7(List10C* list) {
     SZone* zone;
     zone = (SZone*)list->UseB();
-    WorldObject* objects[PLAYER_MAX + 2];
+    WorldObject* objects[PLAYER_MAX];
     u16 ids[PLAYER_MAX];
     int count;
     ListObjects(list, objects);
@@ -1376,7 +1376,7 @@ void ListNodeEnter(List10C* list, ListNode10C* node) {
     SBC_10B214(node);
     SBC_10315C(zone, c, &((ObjView*)c)->mPos);
     node->mFlags |= 4;
-    WorldObject* objects[PLAYER_MAX + 2];
+    WorldObject* objects[PLAYER_MAX];
     int count;
     ListObjects(list, objects);
     HostAddressPlayers((SPlayer**)objects, list->mCount);
