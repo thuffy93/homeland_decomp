@@ -4175,7 +4175,7 @@ extern "C" void fn_2_BCD7C(SPlayer* p, SMonster* m) {
         out->WriteS16(m->mId);
         out->WriteVec2(&m->mPos.x);
         out->WriteF32(&m->mFacing);
-        p->WriteChain(out, 0x30);
+        p->WriteChain(out, CAMERA_SLOTS);
         gSManualMsgSender.Send();
     } else {
     Facing mf = *(const Facing*)&m->mFacing;

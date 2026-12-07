@@ -1077,10 +1077,12 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
 #ifndef MODULE_SERVER
     CCreature* me = gLocalPlayer;
 #endif
+    int c;
     u8 quiet = 0;
     while (true) {
         const char* next;
-        u16 c = fn_3_A4B8(b->mPending, &next);
+        u16 ch = fn_3_A4B8(b->mPending, &next);
+        c = ch;
         if (c == 0) {
 #ifndef MODULE_SERVER
             if (b->mMode == 0) {
@@ -1138,24 +1140,24 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
             return;
         }
         switch (c >> 8) {
-        case 0xFD:
-            b->mSpeed = b->mWait = c & 0xFF;
-            continue;
         case 0xFE:
             b->mWait = c & 0xFF;
             return;
+        case 0xFD:
+            b->mWait = b->mSpeed = c & 0xFF;
+            continue;
         case '#':
-            b->AddIcon(c);
+            b->AddIcon(ch);
             continue;
         }
-        b->AddIcon(c);
+        b->AddIcon(ch);
         b->mWait = b->mSpeed;
 #ifndef MODULE_SERVER
         if (fn_3_B5F8(b, c)) {
             if (lbl_3_data_1B298 == owner->mId) {
                 fn_3_84288();
             } else {
-                Vec3 pos = owner->GetPosition();
+                const Vec3& pos = owner->GetPosition();
                 fn_3_842C8(&pos, lbl_3_data_5000);
             }
         }
