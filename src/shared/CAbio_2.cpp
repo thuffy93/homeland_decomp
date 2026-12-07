@@ -312,7 +312,7 @@ void ActionTarget::Trigger(CCreature* actor) {
 }
 
 extern "C" {
-void fn_3_1F928(CCreature* c, int a, s16 frame);                          // (CCreature.cpp)
+void fn_3_1F928(CCreature* c, s16 a, int frame);                          // (CCreature.cpp)
 void fn_3_24114(CCreature* c, CCreature* actor, int shown, s16 amount, int frame, int a); // takes the damage
 void fn_3_20310(CCreature* c, int element, int frame);                     // the element's effect
 }
@@ -345,7 +345,7 @@ extern "C" void fn_3_DB18(ActionTarget* t, CCreature* actor, int frame, const Ac
             e.unk4 = frame;
             e.unk8 = 0xD8;
             target->StartEffect(&e);
-            fn_3_1F928(target, 0, frame + 20);
+            fn_3_1F928(target, 0, (s16)(frame + 20));
         } else {
             EffectParam e;
             e.mId = 0x64;
@@ -830,7 +830,7 @@ extern const int lbl_3_rodata_26C94;
 extern const int lbl_3_rodata_26C98;
 extern const int lbl_3_rodata_26C9C;
 extern "C" {
-void fn_3_1F99C(CCreature* c, s16 value, s16 frame); // (CCreature.cpp)
+void fn_3_1F99C(CCreature* c, s16 value, int frame); // (CCreature.cpp)
 void fn_3_1F9F8(CCreature* c, int value, int frame); // (CCreature.cpp)
 }
 
@@ -882,7 +882,7 @@ extern "C" void fn_3_EE84(ActionTarget* t, CCreature* actor, int frame, const Ac
     target->StartEffect(&e);
     fn_3_1F9F8(target, TD(t, int, 0xC), frame);
     int later = (s16)frame + 3;
-    fn_3_1F928(target, TD(t, s16, 0x10), later);
+    fn_3_1F928(target, TD(t, s16, 0x10), (s16)later);
     fn_3_1F99C(target, TD(t, s16, 0x12), later);
 }
 
@@ -899,7 +899,7 @@ extern "C" void fn_3_F038(ActionTarget* t, CCreature* actor, int frame, const Ac
     if (target->mType == 0x4011) {
         fn_3_2C568((CMyPlayer*)target, TD(t, int, 0x18), frame);
     }
-    fn_3_1F928(target, TD(t, s16, 0x10), frame + 3);
+    fn_3_1F928(target, TD(t, s16, 0x10), (s16)(frame + 3));
     fn_3_1F99C(target, TD(t, s16, 0x12), frame);
 }
 

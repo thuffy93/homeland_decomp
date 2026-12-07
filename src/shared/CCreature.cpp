@@ -280,7 +280,7 @@ Balloon* CCreature::GetBalloon() {
 }
 
 // The HP set, shown after frames (now if 0).
-extern "C" void fn_3_1F928(CCreature* c, s16 hp, s16 frames) {
+extern "C" void fn_3_1F928(CCreature* c, s16 hp, int frames) {
     if (PF(c, s16, 0x33C) > 0) {
         PF(c, s16, 0x334) = c->mHp;
     }
@@ -292,7 +292,7 @@ extern "C" void fn_3_1F928(CCreature* c, s16 hp, s16 frames) {
 }
 
 // The power set, shown after frames (now if 0).
-extern "C" void fn_3_1F99C(CCreature* c, s16 power, s16 frames) {
+extern "C" void fn_3_1F99C(CCreature* c, s16 power, int frames) {
     c->mPower = power;
     PF(c, s16, 0x33C) = frames;
     if (PF(c, s16, 0x33C) == 0) {
@@ -2440,13 +2440,13 @@ extern "C" CCreature* fn_3_24074(CCreature* c, int kind) {
     return 0;
 }
 
-extern "C" void fn_3_1F928(CCreature* c, s16 hp, s16 frames);
+extern "C" void fn_3_1F928(CCreature* c, s16 hp, int frames);
 extern const int lbl_3_rodata_26C94; // (placeholder)
 
 // HP taken (shown after a delay); a zombie's charm glows.
 #pragma push
 #pragma optimization_level 1
-extern "C" void fn_3_24114(CCreature* c, int a, int amount, s16 hp, s16 frames) {
+extern "C" void fn_3_24114(CCreature* c, int a, int amount, s16 hp, int frames) {
     fn_3_1F928(c, hp, frames);
     if (((u8*)c->GetStatus())[0xB] == 0x21 && c->mHp > 0 && c->GetWeapon() &&
         *(u16*)((u8*)c->GetWeapon() + 4) == 0x66) {
@@ -3838,7 +3838,7 @@ extern "C" void fn_3_27AE8(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_1F99C(CCreature* c, s16 power, s16 frames);
+extern "C" void fn_3_1F99C(CCreature* c, s16 power, int frames);
 extern const char* const lbl_3_rodata_26B58; // (placeholder)
 
 // A new level (the local player is told when it rises).
