@@ -2272,7 +2272,10 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     if (target && IsGolemAce(target->unk2)) {
         return;
     }
-    if (frames <= 0 || gSubPlayer) {
+    if (frames < 1) {
+        return;
+    }
+    if (gSubPlayer) {
         return;
     }
     u8 bound = 0;
@@ -2298,8 +2301,10 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     fn_80008E84(&eye, &mPos);
     Vec3 at;
     fn_80008E84(&at, &mPos);
-    f32 facing = mFacing;
-    f32 yaw = 6.2831855f - facing;
+    // dir stays in a register; facing is the copy whose address is passed.
+    f32 dir = mFacing;
+    f32 facing = dir;
+    f32 yaw = 6.2831855f - dir;
     f32 dist = mRadius * 1.5f;
     if (!CanGuard()) {
         fn_80008F8C(&eye, &facing, dist);
@@ -2308,7 +2313,7 @@ void CCreature::StartAttack(int motion, CCreature* target) {
         fn_80008F8C(&at, &back, 1.5f * dist);
     } else {
         fn_80008F8C(&eye, &facing, dist);
-        if (facing < 3.1415927f) {
+        if (dir < 3.1415927f) {
             yaw += 0.7853982f;
         } else {
             yaw -= 0.7853982f;
