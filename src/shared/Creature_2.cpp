@@ -772,10 +772,7 @@ u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, 
     case 1: {
         limit = 1.0471976f;
         step = 0.08726647f;
-        u8 moving = 0;
-        if (V74() || V78()) {
-            moving = 1;
-        }
+        u8 moving = CreatureLinked(this);
         if (moving) {
             skipAllies = 1;
         }
@@ -1287,19 +1284,13 @@ u8 CCreature::UseAltSwing() {
     return 0;
 }
 
-#pragma push
-#pragma opt_propagation off
 f32 CCreature::WalkSpeed(int mode) {
     CCreature* c = this;
     if (c->V74() && !(c->mFlags21 & 0x80)) {
         c = fn_3_8754C(c);
     }
     if (c->mFlags22 & 0x10) {
-        u8 moving = 0;
-        if (c->V74() || c->V78()) {
-            moving = 1;
-        }
-        if (!moving) {
+        if (!CreatureLinked(c)) {
             return 0.05f;
         }
     }
@@ -1308,7 +1299,6 @@ f32 CCreature::WalkSpeed(int mode) {
     }
     return fn_3_861AC(c);
 }
-#pragma pop
 
 // The creature at the root of what it is part of.
 extern "C" CCreature* fn_3_8754C(CCreature* c) {

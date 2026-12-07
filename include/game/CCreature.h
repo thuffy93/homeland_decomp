@@ -663,6 +663,16 @@ public:
     CREATURE_SLOT(struct FlagAndValue* V8C(), { return 0; }) // players: the same charge as V88
 };
 
+// Whether it is linked to another creature on either side (held or
+// holding).
+inline u8 CreatureLinked(Creature* c) {
+    u8 linked = 0;
+    if (c->V74() || c->V78()) {
+        linked = 1;
+    }
+    return linked;
+}
+
 class CCreature : public Creature {
 public:
     CCreature(int id, int flags, int a, int b, int c, int d, int e, s16 power); // fn_3_1F300 (placeholder args)
