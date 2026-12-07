@@ -120,15 +120,12 @@ void MotionEffectStart(int motion, CCreature* creature) {
     const MotionDef* def = fn_3_5A9F0(fn_3_5AA10(motion, KindOf(creature)));
     for (u32 i = 0; i < 2; i++) {
         const EffectSpec* spec = (const EffectSpec*)def->mEffects[i];
-        EffectCCr* e = 0;
+        EffectPtr<EffectCCr> e;
+        e.mEffect = 0;
         if ((u32)spec->mId == 0xFFFFFFFF) {
             break;
         }
-        e = new (4) EffectCCr(spec, creature);
-        if (e && !e->mAlive) {
-            delete e;
-            e = 0;
-        }
+        e.Set(new (4) EffectCCr(spec, creature));
     }
 }
 
