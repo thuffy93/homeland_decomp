@@ -2448,7 +2448,7 @@ extern "C" void fn_3_24114(CCreature* c, int a, int amount, s16 hp, int frames) 
     if (((u8*)c->GetStatus())[0xB] == 0x21 && c->mHp > 0 && c->GetWeapon() &&
         *(u16*)((u8*)c->GetWeapon() + 4) == 0x66) {
         EffectParam param(0x63, 0x21);
-        s16 at = frames + 1;
+        int at = frames + 1;
         param.unk4 = at;
         param.unk8 = 0xB5;
         param.unkC = lbl_3_rodata_26C94;
