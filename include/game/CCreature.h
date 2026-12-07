@@ -308,7 +308,7 @@ struct EffectParam {
     /* 0x10 */ int unk10;
     /* 0x14 */ s8 unk14;
     /* 0x18 */ int unk18;
-    /* 0x1C */ u8 unk1C[0xC]; // size inferred from callers' stack frames
+    /* 0x1C */ u8 unk1C[0x8]; // size: two records sit 0x24 apart (fn_3_DB18)
 
     EffectParam() {}
     EffectParam(int id, s8 b) {
