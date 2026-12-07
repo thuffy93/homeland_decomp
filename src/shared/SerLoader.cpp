@@ -989,7 +989,12 @@ void FollowRemove(CameraFollow* f, TFHModelSubstance* model);
 
 extern s32 lbl_804D6DA4; // nonzero: two players
 
-static inline u16 RouteNodeCount(CameraField* f) {
+static inline u32 RouteNodeCount(CameraField* f) {
+    return f->mPointCount + f->mMarkerCount + f->mAreaCount + f->mSpotCount;
+}
+
+// The same total narrowed to u16 (the route walkers).
+static inline u16 RouteNodeCount16(CameraField* f) {
     return f->mPointCount + f->mMarkerCount + f->mAreaCount + f->mSpotCount;
 }
 
@@ -1001,15 +1006,14 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     }
     u8 buf[0x200];
     u16 counts[4][3];
-    u8 skipE;
-    f32 skipD, skipC, skipB, skipA;
+    RouteMarker skip;
     u16 linkCounts[3];
-    u8 maskOne[3] = {1, 1, 0};
-    u8 maskTwo[3] = {1, 0, 1};
+    s8 maskOne[3] = {1, 1, 0};
+    s8 maskTwo[3] = {1, 0, 1};
     f32 skipF;
     u16 triCount, vertCount;
-    u16 skip2, skip1, skip0;
-    u8* mask = maskTwo;
+    u16 skip0, skip1, skip2;
+    s8* mask = maskTwo;
     if (lbl_804D6DA4 == 0) {
         mask = maskOne;
     }
@@ -1029,9 +1033,10 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
         }
     }
     mNodes = 0;
+    u32 size;
     u16 n = RouteNodeCount(this);
     if (n != 0) {
-        u32 size = n * sizeof(RouteNode);
+        size = n * sizeof(RouteNode);
         mNodes = (RouteNode*)fn_800182A8(heap, size);
         total += size;
         for (int i = 0; i < n; i++) {
@@ -1040,7 +1045,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     }
     mPoints = 0;
     if (mPointCount != 0) {
-        u32 size = mPointCount * sizeof(Vec2);
+        u32 size = (u16)(mPointCount * sizeof(Vec2));
         mPoints = (Vec2*)fn_800182A8(heap, size);
         total += size;
         if (mPoints == 0) {
@@ -1065,7 +1070,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     }
     mMarkers = 0;
     if (mMarkerCount != 0) {
-        u32 size = mMarkerCount * sizeof(RouteMarker);
+        u32 size = (u16)(mMarkerCount * sizeof(RouteMarker));
         mMarkers = (RouteMarker*)fn_800182A8(heap, size);
         total += size;
         if (mMarkers == 0) {
@@ -1083,11 +1088,11 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
                 loader->Read(&mMarkers[k].m10, 1);
                 k++;
             } else {
-                loader->Read(&skipA, 4);
-                loader->Read(&skipB, 4);
-                loader->Read(&skipC, 4);
-                loader->Read(&skipD, 4);
-                loader->Read(&skipE, 1);
+                loader->Read(&skip.m00, 4);
+                loader->Read(&skip.m04, 4);
+                loader->Read(&skip.m08, 4);
+                loader->Read(&skip.m0C, 4);
+                loader->Read(&skip.m10, 1);
             }
         }
     }
@@ -1096,7 +1101,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     }
     mAreas = 0;
     if (mAreaCount != 0) {
-        u32 size = mAreaCount * sizeof(RouteArea);
+        u32 size = (u16)(mAreaCount * sizeof(RouteArea));
         mAreas = (RouteArea*)fn_800182A8(heap, size);
         total += size;
         if (mAreas == 0) {
@@ -1111,29 +1116,32 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
             if (mask[j]) {
                 mAreas[k].mVertCount = vertCount;
                 mAreas[k].mTriCount = triCount;
-                u32 vertSize = (u16)(vertCount * sizeof(Vec2));
+                u16 vertSize = vertCount * sizeof(Vec2);
                 mAreas[k].mVerts = (Vec2*)fn_800182A8(heap, vertSize);
+                total += vertSize;
                 if (mAreas[k].mVerts == 0) {
                     HANG();
                 }
                 loader->Read(mAreas[k].mVerts, vertSize);
-                u32 triSize = triCount * 6;
-                total += vertSize + triSize;
+                u16 triSize = triCount * 6;
                 mAreas[k].mTris = (u16*)fn_800182A8(heap, triSize);
+                total += triSize;
                 if (mAreas[k].mTris == 0) {
                     HANG();
                 }
                 loader->Read(mAreas[k].mTris, triSize);
                 k++;
             } else {
-                if ((u16)(vertCount * sizeof(Vec2)) >= sizeof(buf)) {
+                u16 len = vertCount * sizeof(Vec2);
+                if (len >= sizeof(buf)) {
                     HANG();
                 }
-                loader->Read(buf, (u16)(vertCount * sizeof(Vec2)));
-                if ((u16)(triCount * 6) >= sizeof(buf)) {
+                loader->Read(buf, len);
+                len = triCount * 6;
+                if (len >= sizeof(buf)) {
                     HANG();
                 }
-                loader->Read(buf, (u16)(triCount * 6));
+                loader->Read(buf, len);
             }
         }
     }
@@ -1142,7 +1150,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     }
     mSpots = 0;
     if (mSpotCount != 0) {
-        u32 size = mSpotCount * sizeof(Vec3);
+        u32 size = (u16)(mSpotCount * sizeof(Vec3));
         mSpots = (Vec3*)fn_800182A8(heap, size);
         total += size;
         if (mSpots == 0) {
@@ -1171,7 +1179,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
         }
     }
     if (mLinkCount != 0) {
-        u32 size = mLinkCount * 6;
+        u32 size = (u16)(mLinkCount * 6);
         mLinks = (u16*)fn_800182A8(heap, size);
         total += size;
         if (mLinks == 0) {
@@ -1190,16 +1198,16 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
                     loader->Read(&skip2, 2);
                 } else {
                     loader->Read(&mLinks[at], 2);
-                    loader->Read(&mLinks[at + 1], 2);
-                    loader->Read(&mLinks[at + 2], 2);
+                    loader->Read(&mLinks[at] + 1, 2);
+                    loader->Read(&mLinks[at] + 2, 2);
                     read = 1;
                 }
             }
             if (j == 0 || j == 1) {
                 if (lbl_804D6DA4 == 0) {
                     loader->Read(&mLinks[at], 2);
-                    loader->Read(&mLinks[at + 1], 2);
-                    loader->Read(&mLinks[at + 2], 2);
+                    loader->Read(&mLinks[at] + 1, 2);
+                    loader->Read(&mLinks[at] + 2, 2);
                     read = 1;
                 } else {
                     loader->Read(&skip0, 2);
@@ -1669,7 +1677,7 @@ u16 RouteFirstStep(CameraField* f, const Vec2* from, const Vec2* to, RouteGates*
 // and where.
 u16 RouteNextStep(CameraField* f, u16 node, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit) {
     u16 index;
-    int n = RouteNodeCount(f);
+    int n = RouteNodeCount16(f);
     RouteNode* nodes = f->mNodes;
     for (u16 i = node + 1; i < n; i++) {
         if (!nodes[i].mUsed) {
