@@ -305,14 +305,14 @@ const char* CMyPlayer::GetName() {
 // An item's equipment stats, as laid out in gItemTable (placeholder names).
 struct ItemStats {
     /* 0x00 */ u8 unk0[6];
-    /* 0x06 */ s16 m6;
-    /* 0x08 */ s16 m8;
-    /* 0x0A */ s8 mA;
-    /* 0x0B */ s8 mB;
-    /* 0x0C */ s8 mC;
-    /* 0x0D */ s8 mD;
-    /* 0x0E */ s8 mE;
-    /* 0x0F */ s8 mF;
+    /* 0x06 */ s16 mAttack;  // weapons
+    /* 0x08 */ s16 mDefense; // armour
+    /* 0x0A */ s8 mForce;
+    /* 0x0B */ s8 mAgility;
+    /* 0x0C */ s8 mMind;
+    /* 0x0D */ s8 mHit;      // to-hit bonus
+    /* 0x0E */ s8 mEvade;
+    /* 0x0F */ s8 mCritical; // critical-hit chance
     /* 0x10 */ u8 unk10[8];
 };
 
@@ -330,7 +330,7 @@ int CMyPlayer::GetHitBonus() {
 }
 
 extern "C" int fn_3_2BE9C(int id) {
-    return STAT(id, mD);
+    return STAT(id, mHit);
 }
 
 int CMyPlayer::GetEvadeBonus() {
@@ -338,7 +338,7 @@ int CMyPlayer::GetEvadeBonus() {
 }
 
 extern "C" int fn_3_2BEF4(int id) {
-    return STAT(id, mE);
+    return STAT(id, mEvade);
 }
 
 int CMyPlayer::V24() {
@@ -346,7 +346,7 @@ int CMyPlayer::V24() {
 }
 
 extern "C" int fn_3_2BF4C(int id) {
-    return STAT(id, mA);
+    return STAT(id, mForce);
 }
 
 int CMyPlayer::V28() {
@@ -354,7 +354,7 @@ int CMyPlayer::V28() {
 }
 
 extern "C" int fn_3_2BFA4(int id) {
-    return STAT(id, mB);
+    return STAT(id, mAgility);
 }
 
 int CMyPlayer::V2C() {
@@ -362,7 +362,7 @@ int CMyPlayer::V2C() {
 }
 
 extern "C" int fn_3_2BFFC(int id) {
-    return STAT(id, mC);
+    return STAT(id, mMind);
 }
 
 int CMyPlayer::V30() {
@@ -370,7 +370,7 @@ int CMyPlayer::V30() {
 }
 
 extern "C" int fn_3_2C054(int id) {
-    return STAT(id, m6);
+    return STAT(id, mAttack);
 }
 
 int CMyPlayer::V34() {
@@ -378,7 +378,7 @@ int CMyPlayer::V34() {
 }
 
 extern "C" int fn_3_2C0A8(int id) {
-    return STAT(id, m8);
+    return STAT(id, mDefense);
 }
 
 int CMyPlayer::V38() {
@@ -386,7 +386,7 @@ int CMyPlayer::V38() {
 }
 
 extern "C" int fn_3_2C0FC(int id) {
-    return STAT(id, mF);
+    return STAT(id, mCritical);
 }
 
 // Sums one stat over the equipped items.

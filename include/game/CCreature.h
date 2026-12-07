@@ -22,7 +22,9 @@ struct CreatureStatus {
     /* 0xC */ u8 mFieldKind; // field reflect kind (placeholder)
 };
 
-// Item table (0x18 bytes per item, by item ID - 1). Placeholder names.
+// Item table: the equipment, items 1-0x75 (0x18 bytes per item, by item ID - 1;
+// ItemSubtype: 1-0x35 weapons, 0x36-0x55 armour, 0x56-0x75 accessories).
+// Placeholder names except where the stats below say otherwise.
 // One of an item's stat bonuses; kind 14 ends the list.
 struct ItemBonus {
     /* 0x0 */ int mKind;
@@ -31,7 +33,10 @@ struct ItemBonus {
 struct ItemInfo {
     /* 0x00 */ u8 unk0[3];
     /* 0x03 */ u8 mWeaponKind;
-    /* 0x04 */ u8 unk4[0x10]; // 0x6/0x8 s16 and 0xA-0xF s8 equipment stats
+    // 0x06 s16 attack, 0x08 s16 defense, 0x0A-0x0F s8 force, agility, mind,
+    // hit, evade, critical; 0x10 s16 (accessories). See ItemStats in
+    // SPlayer.cpp / CMyPlayer_2.cpp, and Creature_2.cpp for how each is used.
+    /* 0x04 */ u8 unk4[0x10];
     /* 0x14 */ const ItemBonus* mBonuses;
 };
 extern ItemInfo gItemTable[];

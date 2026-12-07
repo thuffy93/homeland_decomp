@@ -17,10 +17,10 @@ enum { kAccountType = 0x8011 };
 // An item's stat bonuses (the item table, checked).
 struct ItemStats {
     /* 0x00 */ u8 unk0[6];
-    /* 0x06 */ s16 mStr;
-    /* 0x08 */ s16 mAgi;
+    /* 0x06 */ s16 mAttack;  // weapons (subtype 0)
+    /* 0x08 */ s16 mDefense; // armour (subtype 1)
     /* 0x0A */ u8 unkA[6];
-    /* 0x10 */ s16 mPow;
+    /* 0x10 */ s16 mPow;     // accessories (subtype 2); meaning not yet known
     /* 0x12 */ u8 unk12[6];
 };
 static inline ItemStats* ItemEntry(int item) {
@@ -112,13 +112,13 @@ Phenomenon* MakeImbibe(SCreature* owner, int item) {
     } else if (category == 4) {
         switch (ItemSubtype(item)) {
         case 0:
-            amount = ItemEntry(item)->mStr;
+            amount = ItemEntry(item)->mAttack;
             if (amount >= 0) {
                 return new PhenomenonTemporaryAddStr(amount, 0x708);
             }
             break;
         case 1:
-            amount = ItemEntry(item)->mAgi;
+            amount = ItemEntry(item)->mDefense;
             if (amount >= 0) {
                 return new PhenomenonTemporaryAddAgi(amount, 0x708);
             }

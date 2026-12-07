@@ -993,14 +993,14 @@ void SAccountPlayer::Unequip(SItem* item, int notify) {
 // copies of the accessors live here).
 struct ItemStats {
     /* 0x00 */ u8 unk0[6];
-    /* 0x06 */ s16 m6;
-    /* 0x08 */ s16 m8;
-    /* 0x0A */ s8 mA;
-    /* 0x0B */ s8 mB;
-    /* 0x0C */ s8 mC;
-    /* 0x0D */ s8 mD;
-    /* 0x0E */ s8 mE;
-    /* 0x0F */ s8 mF;
+    /* 0x06 */ s16 mAttack;  // weapons
+    /* 0x08 */ s16 mDefense; // armour
+    /* 0x0A */ s8 mForce;
+    /* 0x0B */ s8 mAgility;
+    /* 0x0C */ s8 mMind;
+    /* 0x0D */ s8 mHit;      // to-hit bonus
+    /* 0x0E */ s8 mEvade;
+    /* 0x0F */ s8 mCritical; // critical-hit chance
     /* 0x10 */ u8 unk10[8];
 };
 static inline void CheckItem(int id) {
@@ -1017,7 +1017,7 @@ int SPlayer::GetHitBonus() {
 }
 #ifdef MODULE_SERVER
 extern "C" int fn_2_476BC(int id) {
-    return STAT(id, mD);
+    return STAT(id, mHit);
 }
 #endif
 
@@ -1026,7 +1026,7 @@ int SPlayer::GetEvadeBonus() {
 }
 #ifdef MODULE_SERVER
 extern "C" int fn_2_47714(int id) {
-    return STAT(id, mE);
+    return STAT(id, mEvade);
 }
 #endif
 
@@ -1035,7 +1035,7 @@ int SPlayer::V24() {
 }
 #ifdef MODULE_SERVER
 extern "C" int fn_2_4776C(int id) {
-    return STAT(id, mA);
+    return STAT(id, mForce);
 }
 #endif
 
@@ -1044,7 +1044,7 @@ int SPlayer::V28() {
 }
 #ifdef MODULE_SERVER
 extern "C" int fn_2_477C4(int id) {
-    return STAT(id, mB);
+    return STAT(id, mAgility);
 }
 #endif
 
@@ -1053,7 +1053,7 @@ int SPlayer::V2C() {
 }
 #ifdef MODULE_SERVER
 extern "C" int fn_2_4781C(int id) {
-    return STAT(id, mC);
+    return STAT(id, mMind);
 }
 #endif
 
@@ -1062,7 +1062,7 @@ int SPlayer::V30() {
 }
 #ifdef MODULE_SERVER
 extern "C" int fn_2_47874(int id) {
-    return STAT(id, m6);
+    return STAT(id, mAttack);
 }
 #endif
 
@@ -1071,7 +1071,7 @@ int SPlayer::V34() {
 }
 #ifdef MODULE_SERVER
 extern "C" int fn_2_478C8(int id) {
-    return STAT(id, m8);
+    return STAT(id, mDefense);
 }
 #endif
 
@@ -1080,7 +1080,7 @@ int SPlayer::V38() {
 }
 #ifdef MODULE_SERVER
 extern "C" int fn_2_4791C(int id) {
-    return STAT(id, mF);
+    return STAT(id, mCritical);
 }
 #endif
 
