@@ -251,7 +251,7 @@ void MenuWorldCreateStrategy::ShowHelp(int sel) {
 }
 
 void MenuWorldCreateStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
-    char buf[0x78];
+    char buf[0x64];
     Color color = kItemColor;
     GXSetChanMatColor(4, *(const TextColor*)&color);
     fn_8002DF28(pos.x, pos.y, 0, sRowLabels[index]);
@@ -260,11 +260,10 @@ void MenuWorldCreateStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     p.x += (frame->mFontSize - 2) * 6;
     switch (index) {
     case 0: {
-        int location = sWorld.location;
+        s16 location = sWorld.location;
         int group = fn_4_E02A0(location);
         if (fn_4_E0268() > 1 && strlen(fn_4_E0308(location)) <= 0x18) {
-            const char* name = fn_4_E0308(location);
-            sprintf(buf, "%s\x81@%s", fn_4_E0340(group), name);
+            sprintf(buf, "%s\x81@%s", fn_4_E0340(group), fn_4_E0308(location));
             text = buf;
         } else {
             text = fn_4_E0308(location);
@@ -300,7 +299,7 @@ void MenuWorldCreateStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
         text = buf;
         break;
     case 5:
-        sprintf(buf, "%s", sRepeatItems[sWorld.repeat != 0].mLabel);
+        sprintf(buf, "%s", sRepeatItems[sWorld.repeat ? 1 : 0].mLabel);
         text = buf;
         break;
     }
