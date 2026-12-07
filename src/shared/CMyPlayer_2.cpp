@@ -1860,7 +1860,7 @@ extern "C" int fn_3_2EE3C(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
     CItem* item = fn_3_2E6F4(p);
     switch (choice) {
     case 1: {
-        char text[0x30];
+        char text[0x20];
         sprintf(text, lbl_3_rodata_26BF8, gItemNames[item->mId]);
         { FloatText* ft = &p->mFloatText; ft->ShowColored(text, gFloatTextColor); }
         u16 itemId = item->mNetId;
@@ -2489,6 +2489,26 @@ const u16* fn_8001C28C(); // the text typed so far (main.dol)
 int fn_3_B9C0(Balloon* b); // (placeholder)
 }
 
+// The chat line typed so far (n characters with the terminator).
+static inline void SendChatLine(CMyPlayer* p, int n, u16* buf) {
+    u16 id = p->mId;
+    if (NetMsgBegin(0x141)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteS16(n);
+        NetMsgWriteU16Array(buf, n);
+        NetMsgEnd();
+    }
+}
+
+// A player message with only the player id.
+static inline void SendPlayerMsg(CMyPlayer* p, u16 type) {
+    u16 id = p->mId;
+    if (NetMsgBegin(type)) {
+        NetMsgWriteU16(id);
+        NetMsgEnd();
+    }
+}
+
 // Every 90 frames while typing, sends the text typed so far (or that the
 // keyboard is open or closed).
 #pragma push
@@ -2502,10 +2522,10 @@ extern "C" void fn_3_30580(CMyPlayer* p) {
     }
     const u16* text = fn_8001C28C();
     if (text && p->GetBalloon()->unk104) {
-        u16 buf[30];
+        u16 buf[0x15];
         int n = 0;
         int i;
-        for (i = 0; text[i]; i++, n++) {
+        for (i = 0; text[i]; n++, i++) {
             u16 c = text[i];
             if (c == 0x8140) {
                 c = 0x20;
@@ -2516,31 +2536,18 @@ extern "C" void fn_3_30580(CMyPlayer* p) {
         }
         buf[i] = 0;
         n++;
-        u16 id = p->mId;
-        if (NetMsgBegin(0x141)) {
-            NetMsgWriteU16(id);
-            NetMsgWriteS16(n);
-            NetMsgWriteU16Array(buf, n);
-            NetMsgEnd();
-        }
+        SendChatLine(p, n, buf);
     } else if (p->GetBalloon()->unk104) {
         u8 open = 0;
-        if (p->GetBalloon()->unk104 && !fn_3_B9C0(p->GetBalloon())) {
+        Balloon* b = p->GetBalloon();
+        if (b->unk104 && (u32)fn_3_B9C0(b) == 0) {
             open = 1;
         }
         if (open) {
-            u16 id = p->mId;
-            if (NetMsgBegin(0x13D)) {
-                NetMsgWriteU16(id);
-                NetMsgEnd();
-            }
+            SendPlayerMsg(p, 0x13D);
         }
     } else {
-        u16 id = p->mId;
-        if (NetMsgBegin(0x142)) {
-            NetMsgWriteU16(id);
-            NetMsgEnd();
-        }
+        SendPlayerMsg(p, 0x142);
     }
     p->m6FB = 90;
 }
