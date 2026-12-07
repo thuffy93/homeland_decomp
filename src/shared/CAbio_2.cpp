@@ -1085,6 +1085,7 @@ extern "C" void fn_3_F7AC(ActionTarget* t, CCreature* actor, int frame, const Ac
 struct KnockEffect {
     /* 0x00 */ int mId;
     /* 0x04 */ s16 unk4;
+    /* 0x06 */ u8 unk6[2];
     /* 0x08 */ u8 mMoved;
     /* 0x0C */ f32 mX;
     /* 0x10 */ f32 mY;
