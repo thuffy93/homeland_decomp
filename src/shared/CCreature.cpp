@@ -2980,7 +2980,7 @@ extern "C" void fn_3_25744(CCreature* c, const u8* msg) {
     if (!(c->mFlags23 & 0x10)) {
         c->mFacing = *(const f32*)(msg + 4);
     }
-    s16 turns = *(const s16*)(msg + 2);
+    int turns = *(const s16*)(msg + 2);
     f32 speed = *(const f32*)(msg + 8);
     f32 total = 6.2831855f * turns;
     if (speed > 0.0f) {
@@ -3002,7 +3002,7 @@ extern "C" void fn_3_25744(CCreature* c, const u8* msg) {
             }
         }
     }
-    int frames = Abs((int)(total / speed));
+    int frames = __abs((int)(total / speed));
     if (turns == -1) {
         frames = -1;
     }
@@ -3970,7 +3970,7 @@ public:
 };
 class MotionStateCCYMove : public MotionStateCCreature {
 public:
-    MotionStateCCYMove(f32 height, s16 frames, s8 a, int b, f32 c, f32 d);
+    MotionStateCCYMove(f32 height, s16 frames, u8 a, int b, f32 c, f32 d);
     u8 unk4[0x14];
 };
 

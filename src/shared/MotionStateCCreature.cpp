@@ -121,7 +121,7 @@ public:
 };
 class MotionStateCCYMove : public MotionStateCCreature {
 public:
-    MotionStateCCYMove(f32 height, s16 frames, s8 a, int b, f32 c, f32 d);
+    MotionStateCCYMove(f32 height, s16 frames, u8 a, int b, f32 c, f32 d);
     u8 unk4[0x14];
 };
 class MotionStateCCSpellAbsorbReflected : public MotionStateCCreature {
@@ -204,7 +204,7 @@ extern "C" MotionStateCCreature* fn_3_3DAB8(CCreature* c, int kind, const void* 
     case 0x1C:
         return new (c) MotionStateCSPReturn;
     case 3:
-        return new (c) MotionStateCCYMove(P(f32, 0), P(s16, 4), P(s8, 0x10), P(int, 0x14), P(f32, 8), P(f32, 0xC));
+        return new (c) MotionStateCCYMove(P(f32, 0), P(s16, 4), P(u8, 0x10), P(int, 0x14), P(f32, 8), P(f32, 0xC));
     case 0x6A:
         return new (c) MotionStateCCSpellAbsorbReflected(P(int, 0), P(u8, 4));
     case 0x5E:
