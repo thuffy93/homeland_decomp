@@ -498,6 +498,7 @@ static inline int ConfigureDns() {
     struct {
         u32 mLength;
         u32 mAddress;
+        u8 unk8[0xC]; // the rest of a 16-byte (IPv6) address
     } dns;
     dns.mLength = 4;
     dns.mAddress = sDns1;
@@ -508,6 +509,7 @@ static inline int ConfigureDns() {
         struct {
             u32 mLength;
             u32 mAddress;
+            u8 unk8[0xC]; // the rest of a 16-byte (IPv6) address
         } dns2;
         dns2.mLength = 4;
         dns2.mAddress = sDns2;
