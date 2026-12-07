@@ -141,7 +141,7 @@ extern "C" void fn_3_89428(PasswordInput* in) {
     if (n > 0x40) {
         n = 0x40;
     }
-    char text[0x50];
+    char text[0x41];
     for (int i = 0; i < (int)n; i += 2) {
         memcpy(text + i, sMask, 2);
     }
