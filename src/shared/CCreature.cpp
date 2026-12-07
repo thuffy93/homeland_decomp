@@ -2073,67 +2073,75 @@ extern "C" int fn_3_86D94(CCreature* c, Vec2* out, int a, Camera* camera, const 
 
 // Leads a monster beside the creature: 0 moved, 1 not yet, 2 timed out,
 // 3 blocked, 4 already near.
+static inline f32 Reach(CCreature* c) {
+    return 0.1f * c->mModel->ScaledSize() + c->mRadius;
+}
+static inline f32 Reach2(CCreature* c) {
+    return c->mRadius + 0.1f * c->mModel->ScaledSize();
+}
+
 extern "C" int fn_3_23390(CCreature* c, CCreature* target, u8 quiet) {
-    f32 range = 0.1f * c->mModel->ScaledSize() + c->mRadius + target->mRadius + 0.1f * target->mModel->ScaledSize();
-    if (CreatureDistance(c, target) <= range) {
-        PF(c, s16, 0x362) = 60;
-        return 4;
-    }
-    if (!fn_3_2324C(target)) {
-        return 1;
-    }
-    if (target->mFlags23 & 8) {
-        if (!(target->mType & 0x80)) {
-            while (true) {
+    f32 mineSize = c->mModel->ScaledSize();
+    f32 theirSize = target->mModel->ScaledSize();
+    f32 mine = 0.1f * mineSize + c->mRadius;
+    f32 range = mine + target->mRadius + 0.1f * theirSize;
+    if (CreatureDistance(c, target) > range) {
+        if (!fn_3_2324C(target)) {
+            return 1;
+        }
+        if (target->mFlags23 & 8) {
+            if (!(target->mType & 0x80)) {
+                while (true) {
+                }
             }
-        }
-        if (quiet) {
-            while (true) {
+            if (quiet) {
+                while (true) {
+                }
             }
+            if (--PF(c, s16, 0x362) <= 0) {
+                PF(c, s16, 0x362) = 60;
+                return 2;
+            }
+            return 1;
         }
-        s16 left = PF(c, s16, 0x362) - 1;
-        PF(c, s16, 0x362) = left;
-        if (left <= 0) {
-            PF(c, s16, 0x362) = 60;
-            return 2;
-        }
-        return 1;
-    }
-    int view = target->VCC();
-    if (!quiet) {
-        int mine = c->VCC();
-        switch (view) {
-        case 0:
-            view = mine;
-            break;
-        case 1:
-            if (mine == 3) {
+        int view = target->VCC();
+        if (!quiet) {
+            int mine = c->VCC();
+            switch (view) {
+            case 0:
                 view = mine;
+                break;
+            case 1:
+                if (mine == 3) {
+                    view = mine;
+                }
+                break;
             }
-            break;
         }
+        f32 angle;
+        AngleBetween(&angle, c, target);
+        Vec2 spot;
+        int found = fn_3_86D94(target, &spot, 1, c->GetCamera(), &c->mPos, &angle, 0x2D, view, range, 0.017453292f,
+                               target->m3EU);
+        if (found > 0) {
+            target->mPos = spot;
+            target->unk36A = 0;
+            return 0;
+        }
+        if (!quiet && found == -1 && (target->mFlags21 & 1) && target->unk36A == 0) {
+            target->unk36A = 60;
+            return 3;
+        }
+        return 1;
     }
-    f32 angle;
-    AngleBetween(&angle, c, target);
-    Vec2 spot;
-    int found = fn_3_86D94(target, &spot, 1, c->GetCamera(), &c->mPos, &angle, 0x2D, view, range, 0.017453292f,
-                           (u16)target->m3E);
-    if (found > 0) {
-        target->mPos = spot;
-        target->unk36A = 0;
-        return 0;
-    }
-    if (!quiet && found == -1 && (target->mFlags21 & 1) && target->unk36A == 0) {
-        target->unk36A = 60;
-        return 3;
-    }
-    return 1;
+    PF(c, s16, 0x362) = 60;
+    return 4;
 }
 
 extern "C" u8 fn_3_871F0(CCreature* c, Camera* camera, const Vec2* pos, int a); // out of view (placeholder)
 
-u8 CCreature::VCC() {
-    u8 far = 0;
+int CCreature::VCC() {
+    int far = 0;
     if (fn_3_871F0(this, &gCamera, &mPos, 0)) {
         far = 2;
     }

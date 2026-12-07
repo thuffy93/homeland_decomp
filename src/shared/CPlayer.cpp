@@ -746,8 +746,8 @@ void CPlayer::V100(int reason) {
     }
 }
 
-u8 CPlayer::VCC() {
-    u8 level = 0;
+int CPlayer::VCC() {
+    int level = 0;
     if (fn_3_871F0(this, &gCamera, &mPos, 2)) {
         level = 3;
     } else if (fn_3_871F0(this, &gCamera, &mPos, 1)) {

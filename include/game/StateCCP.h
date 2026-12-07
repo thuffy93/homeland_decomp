@@ -135,7 +135,7 @@ public:
     virtual void VA8();                      // fn_3_35120
     virtual struct BinderList VA4(int flags); // fn_3_34524
     virtual void VBC();                      // fn_3_35458
-    virtual u8 VCC();                        // fn_3_359CC
+    virtual int VCC();                       // fn_3_359CC
 
     virtual void VE0(CCreature* monster) {} // a monster starts binding it
     virtual void VE4(CCreature* monster) {} // and stops
