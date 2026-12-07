@@ -1260,49 +1260,50 @@ struct MoveEffect {
 #pragma optimization_level 1
 extern "C" void fn_3_FBFC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
-    u8 result = TD(t, u8, 0x15);
+    u32 result = TD(t, u8, 0x15);
+    EffectParam e;
     if (result == 0) {
-        MoveEffect m;
-        m.unk4 = 0;
-        m.mId = 0x1E;
-        m.mPos[0] = TD(t, f32, 0x8);
-        m.mPos[1] = TD(t, f32, 0xC);
-        m.mPos[2] = TD(t, f32, 0x10);
-        m.mFrame = frame;
-        target->StartEffect((EffectParam*)&m);
+        ((MoveEffect*)&e)->unk4 = 0;
+        ((MoveEffect*)&e)->mId = 0x1E;
+        ((MoveEffect*)&e)->mPos[0] = TD(t, f32, 0x8);
+        ((MoveEffect*)&e)->mPos[1] = TD(t, f32, 0xC);
+        ((MoveEffect*)&e)->mPos[2] = TD(t, f32, 0x10);
+        ((MoveEffect*)&e)->mFrame = frame;
     } else {
-        EffectParam e;
         e.unk4 = frame;
         e.mId = 0x64;
         switch (result) {
+        default:
+            while (true) {
+            }
         case 1:
             e.unk8 = lbl_3_rodata_268DC;
             break;
         case 2:
             e.unk8 = lbl_3_rodata_26B3C;
             break;
-        default:
-            while (true) {
-            }
         }
-        target->StartEffect(&e);
     }
+    target->StartEffect(&e);
 }
 #pragma pop
 
 // Kind 0x2A: moved to a point (0x1F), unless blocked.
 extern "C" void fn_3_FCBC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    EffectParam e;
+    MoveEffect& m = *(MoveEffect*)&e;
     if (TD(t, u8, 0x14) == 0) {
-        MoveEffect m;
         m.unk4 = 0;
         m.mId = 0x1F;
         m.mPos[0] = TD(t, f32, 0x8);
         m.mPos[1] = TD(t, f32, 0xC);
         m.mPos[2] = TD(t, f32, 0x10);
         m.mFrame = frame;
-        target->StartEffect((EffectParam*)&m);
+    } else if (TD(t, u8, 0x14) != 0) {
+        return;
     }
+    target->StartEffect(&e);
 }
 
 // Kind 0x2E: 0x67 with a value.
