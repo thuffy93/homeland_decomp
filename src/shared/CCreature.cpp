@@ -87,12 +87,11 @@ static const u32 sUnkTable[502] = {
 };
 
 // The camera's creature slots and area number (smaller in alone).
+#include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
-#define CAMERA_SLOTS 0x30
 #define CAMERA_PLAYER_SLOTS 0x12
 #define CAMERA_AREA 0xC0
 #else
-#define CAMERA_SLOTS 0x41
 #define CAMERA_PLAYER_SLOTS 0x23
 #define CAMERA_AREA 0x104
 #endif
@@ -807,7 +806,7 @@ u8 CCreature::SetControl(int control, int b, int c, int d) {
     {
         PointerSlot it;
         it.Set(this);
-        CCreature* chain[0x40];
+        CCreature* chain[CAMERA_SLOTS];
         u32 n = 0;
         while (it.mPtr) {
             chain[n] = (CCreature*)it.Get();

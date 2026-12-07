@@ -988,8 +988,8 @@ extern "C" void fn_3_36300(CPlayer* player, mpsStream* stream) {
     stream->ReadU16(&id);
     stream->ReadVec2((f32*)&to);
     stream->ReadAngle(&angle);
-    Vec2 points[0x41];
-    AngleSlot angles[0x41];
+    Vec2 points[CAMERA_SLOTS];
+    AngleSlot angles[CAMERA_SLOTS];
     u32 total;
     stream->ReadU32(&total);
     PointerSlot it;

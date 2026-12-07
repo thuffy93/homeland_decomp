@@ -9,6 +9,7 @@
 #endif
 #include "alone/CControllablePlayer.h"
 #endif
+#include "game/MaxPlayers.h"
 #include "game/StateCCP.h"
 #include "game/StateCMonster.h"
 #include "game/MenuTechnique.h"
@@ -1622,8 +1623,8 @@ extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
         while (true) {
         }
     }
-    Vec2 old[0x41];
-    CCreature* chain[0x41];
+    Vec2 old[CAMERA_SLOTS];
+    CCreature* chain[CAMERA_SLOTS];
     u32 n = 0;
     CCreature* c = player;
     do {
