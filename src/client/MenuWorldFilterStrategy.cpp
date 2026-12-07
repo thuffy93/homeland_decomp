@@ -24,7 +24,7 @@ extern u8 lbl_804D7639;
 extern TextColor lbl_804D919C; // item colour
 extern TextColor lbl_804D91A0; // greyed-out item colour
 int fn_3_846D4(int world);         // the world's group (placeholder)
-unsigned long fn_3_8469C();        // number of groups (placeholder)
+unsigned long fn_3_8469C(int group); // the worlds in a group (unk_084644.cpp)
 const char* fn_3_8473C(int world); // the world's name (placeholder)
 const char* fn_3_84774(int group); // the group's name (placeholder)
 void fn_3_5DA8(const MenuPoint& pos, void* user, MenuStack* stack, void (*onPick)(void* user, int world),
@@ -247,7 +247,7 @@ void MenuWorldFilterStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     switch (index) {
     case 0: {
         int group = fn_3_846D4(mFilter.mWorld);
-        if (fn_3_8469C() > 1 && strlen(fn_3_8473C(mFilter.mWorld)) <= 0x18) {
+        if (fn_3_8469C(group) > 1 && strlen(fn_3_8473C(mFilter.mWorld)) <= 0x18) {
             sprintf(buf, "%s\x81@%s", fn_3_84774(group), fn_3_8473C(mFilter.mWorld));
             text = buf;
         } else {

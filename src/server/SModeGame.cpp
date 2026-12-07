@@ -27,7 +27,7 @@ extern u8 lbl_804D79DD;   // the game runs
 void fn_8000586C(int, int);
 void fn_800309F4(int a);
 void fn_80030A38(int a, int b);
-void fn_800081DC(MsWorldRecord* world);
+s32 fn_800081DC(MsWorldRecord* world); // the world's time limit
 void fn_80029D50(int id);
 void fn_80029A78(int id, int a, int b, int c, int d, int e);
 void fn_8000A0E4();
@@ -38,7 +38,7 @@ void fn_4_6A268(); // stops it
 void fn_4_EB2E8(void* sys);
 void fn_4_3C710(void* clock); // the clock's frame (placeholder)
 void fn_4_64D60();  // the god system's frame
-void fn_4_64E48();
+void fn_4_64E48(int time);
 int fn_4_145F4();
 int fn_4_14688();
 SAccountPlayer* fn_4_1485C(int account); // the player with an account id (placeholder)
@@ -82,8 +82,7 @@ void SModeGame::Enter() {
             mSocket->mUnk148 = 1;
             SetStep(1);
         } else {
-            fn_800081DC(&lbl_8017C690);
-            fn_4_64E48();
+            fn_4_64E48(fn_800081DC(&lbl_8017C690));
             SetStep(0);
         }
         mSocket->SetNoticeCallbacks(this, OnText, (MsReplyCallback)OnNotice);

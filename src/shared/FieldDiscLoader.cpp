@@ -68,7 +68,7 @@ void fn_800232C8(void);
 u8 fn_80023CDC(void);                                         // the disc is free
 void fn_80023414(int file, int a, DiscCallback done, int b); // reads a file
 u32 fn_80023394(int file);                                    // its size
-void fn_80023334(int file);
+u32 fn_80023334(int file); // the file's size
 void fn_8002D1BC(int n);
 void fn_8002EA54(int texture, void* data);
 void fn_80038CFC(int file, int b, void* data, int heap, int a);
@@ -79,7 +79,7 @@ void fn_3_9CF10(const char* name);
 void fn_3_9C720(void);
 void fn_3_9CA70(void* data);
 void fn_3_9CAC4(void* data);
-void fn_3_9CEE0(void);
+void fn_3_9CEE0(u32 size);
 void fn_3_17340(CameraFollow* f);
 void fn_3_17900(CameraFollow* f, u8 mode, const Vec3* view);
 extern FileRange lbl_800E2EF8[];
@@ -264,8 +264,7 @@ void OnFile(int file, u32 b, void* data) {
         fn_80018378(data);
     } else if (b == 4) {
         fn_3_9CAC4(data);
-        fn_80023334(file);
-        fn_3_9CEE0();
+        fn_3_9CEE0(fn_80023334(file));
     } else if (b == 5) {
         if (lbl_804D6DA4 == 0) {
             fn_8002EA54(0xE, data);
