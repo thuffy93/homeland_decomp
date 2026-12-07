@@ -474,14 +474,16 @@ extern "C" int ItemFormat(char* buf, int size, const char* fmt, ...);
 // The level changed: up shows an effect and the new level, down a message.
 void CCreature::V98(int from, int to) {
     char text[0x20];
-    if ((u8)to > (u8)from) {
+    u8 t = to;
+    u8 f = from;
+    if (t > f) {
         EffectParam e;
         e.mId = 0x16;
         e.unk4 = 0;
         e.unk8 = 0xB7;
         StartEffect(&e);
         ItemFormat(text, 0x20, lbl_3_rodata_26CA0, (u8)to);
-    } else if ((u8)to < (u8)from) {
+    } else if (t < f) {
         ItemFormat(text, 0x20, lbl_3_rodata_26CA4);
     }
     FloatText* ft = &mFloatText;
