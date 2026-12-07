@@ -218,7 +218,11 @@ struct Vec2Pod {
 
 int ScriptRawOf(void* p);
 
-struct ClientRecord;
+// The client a message came from (as SModeStateWorldClear.cpp reads it).
+struct ClientRecord {
+    /* 0x0 */ u32 mId;
+    /* 0x4 */ SCreature* mPlayer;
+};
 
 extern ClientRecord* gCurClient;
 
@@ -2229,8 +2233,9 @@ void SCreature::ClearZoneJump() {
 
 void SCreature::TickPower() {
     m166 += mZone->mFrames;
-    int power = mPower;
-    s16 max = Base()->GetMaxPower();
+    s16 max = mPower; // (one variable holds the power, then the maximum)
+    int power = max;
+    max = Base()->GetMaxPower();
     if ((s16)power == max) {
         if (m166 >= 0) {
             EndActing(true);
@@ -3325,7 +3330,7 @@ void SCreature::SetAliveState(AliveStateSCreature* state) {
 void SCreature::AddExp(int exp) {
     if (mHp > 0) {
         int old = mExp;
-        int v = old + exp;
+        int v = mExp + exp; // (read again)
         int lim = 0xFFFFFF;
         if (v < lim) {
             lim = v;
@@ -4530,10 +4535,12 @@ void SCreature::PsSetHp(const CreatureMsg* msg) {
 void SCreature::KillByClient(const CreatureMsg* msg) {
     ClientRecord* client;
     s16 power;
+    ClientRecord* cur;
     power = msg->mArg;
-    client = gCurClient;
+    cur = gCurClient;
+    client = cur;
     while (mHp > 0) {
-        Damage(*(SCreature**)((u8*)client + 4), 999, power, 0, 1);
+        Damage(client->mPlayer, 999, power, 0, 1);
     }
 }
 
