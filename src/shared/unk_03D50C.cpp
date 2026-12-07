@@ -94,8 +94,11 @@ public:
 
     void PushBack(const T& value) {
         Iterator end = End();
-        Iterator pos(this, (Node*)this);
-        Node* p = pos.mNode;
+        Insert(end, value);
+    }
+
+    void Insert(Iterator end, const T& value) {
+        Node* p = (Node*)this;
         while (true) {
             if (p->mNext == end.mNode) {
                 Node* n = Alloc();
@@ -136,9 +139,8 @@ public:
 // Queues a motion (CCreature::StartEffect).
 extern "C" void fn_3_3D50C(CreatureMotionQueue* q, const EffectParam* param) {
     if (q->mList.Count() == 8) {
-        CreatureMotionQueue::List::Iterator it = q->mList.Begin();
-        q->State(*it)->ShowMessage(q->mOwner);
-        q->mList.Erase(it);
+        q->State(*q->mList.Begin())->ShowMessage(q->mOwner);
+        q->mList.Erase(q->mList.Begin());
     }
     // EffectParam's head is the queued entry.
     q->mList.PushBack(*(const MotionEntry*)param);
