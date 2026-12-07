@@ -913,7 +913,7 @@ int CastRevive() {
         return 2;
     }
     int level = c->unk14;
-    s16 cost = 12.0f + 16988.0f * (f32)pow(2.3f, (f32)(level - 1) / 49.0f);
+    s16 cost = 16988.0f * (f32)pow((f32)(level - 1) / 49.0f, 2.3f) + 12.0f;
     if (gActingList.mPoints < cost) {
         return 0xE;
     }
