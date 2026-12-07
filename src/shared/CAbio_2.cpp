@@ -319,6 +319,16 @@ void fn_3_20310(CCreature* c, int element, int frame);                     // th
 
 // The damage figure's effect (kind 0x61), shown value and element filled in
 // by the caller.
+// What EffectParam(0x63, 0x21) sets, on an existing record.
+static inline void InitCondition(EffectParam& e) {
+    e.mId = 0x63;
+    e.unk8 = 0xAE;
+    e.unkC = 0;
+    e.unk10 = 0;
+    e.unk14 = 0x21;
+    e.unk18 = 0;
+}
+
 static inline void InitDamage(EffectParam& e) {
     e.mId = 0x61;
     e.unk8 = 0x9E;
@@ -791,12 +801,7 @@ extern "C" void fn_3_EBF4(ActionTarget* t, CCreature* actor, int frame, const Ac
     int value = TD(t, int, 0x8);
     EffectParam e;
     if (value >= 0) {
-        e.mId = 0x63;
-        e.unk8 = 0xAE;
-        e.unkC = 0;
-        e.unk10 = 0;
-        e.unk14 = 0x21;
-        e.unk18 = 0;
+        InitCondition(e);
         e.unk4 = frame;
         e.unk8 = 0xC1;
         if (param->a == 1 && param->b == 0x33) {
@@ -1057,22 +1062,20 @@ extern "C" void fn_3_F680(ActionTarget* t, CCreature* actor, int frame, const Ac
 // Kind 0x25: conditions cured (or nothing to cure).
 extern "C" void fn_3_F6E8(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    EffectParam e;
     if (TD(t, u16, 0x8) == 0) {
-        EffectParam e;
         e.mId = 0x64;
-        e.unkC = lbl_3_rodata_268DC;
-        e.unk4 = frame;
-        target->StartEffect(&e);
+        e.unk8 = lbl_3_rodata_268DC;
     } else {
-        EffectParam e(0x63, 0x21);
+        InitCondition(e);
         e.unk8 = 0xAE;
         e.unkC = 0;
         e.unk14 = 9;
         fn_3_20310(target, 9, frame);
         target->mCondition.Seal(TD(t, u16, 0x8));
-        e.unk4 = frame;
-        target->StartEffect(&e);
     }
+    e.unk4 = frame;
+    target->StartEffect(&e);
 }
 
 extern "C" void fn_3_F7AC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
