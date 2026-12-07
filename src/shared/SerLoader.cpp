@@ -1439,21 +1439,16 @@ void CameraField::LoadFile5(SerLoader* loader, int heap) {
         w->mMaxZ = -99999.0f;
         w->mMaxX = -99999.0f;
         for (int t = 0; t < w->mTriCount; t++) {
-            Vec2* verts = w->mVerts;
             u16* tri = &w->mTris[t * 3];
-            Vec2* a = &verts[tri[0]];
-            Vec2* b = &verts[tri[1]];
+            Vec2* a = &w->mVerts[tri[0]];
+            Vec2* b = &w->mVerts[tri[1]];
+            Vec2* c = &w->mVerts[tri[2]];
             f32 minX = MinOf(a->x, b->x);
-            Vec2* c = &verts[tri[2]];
-            if (c->x < minX) {
-                minX = c->x;
-            }
+            minX = MinOf(c->x, minX);
             f32 maxX = MaxOf(a->x, b->x);
             maxX = MaxOf(c->x, maxX);
             f32 minZ = MinOf(a->y, b->y);
-            if (c->y < minZ) {
-                minZ = c->y;
-            }
+            minZ = MinOf(c->y, minZ);
             f32 maxZ = MaxOf(a->y, b->y);
             maxZ = MaxOf(c->y, maxZ);
             w->mMinX = MinOf(w->mMinX, minX);
