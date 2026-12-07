@@ -1721,43 +1721,52 @@ extern "C" void fn_3_108B0(ActionTarget* t, CCreature* actor, int frame, int b) 
 #pragma pop
 
 // After any target: a field reflect broken (1) and one ending (2, 4: shown).
+static inline void StartReflect(CCreature* c, int frame) {
+    EffectParam e;
+    e.unk4 = frame;
+    InitCondition(e);
+    e.unkC = lbl_3_rodata_26D38;
+    e.unk8 = 0xDF;
+    c->StartEffect(&e);
+    c->ShowFieldReflect(5, frame);
+}
+static inline void StartFieldReflect(CCreature* c, int frame, u8 flags) {
+    EffectParam e;
+    e.unk4 = frame;
+    InitCondition(e);
+    u32 end = flags & 4;
+    if (end) {
+        e.unkC = (int)gMsgFieldReflectEnd;
+    } else {
+        e.unkC = lbl_3_rodata_2695C;
+    }
+    switch (((u8*)c)[0x64]) {
+    case 0x13:
+        e.unk8 = 0xDB;
+        break;
+    case 0x14:
+        e.unk8 = 0xDC;
+        break;
+    case 0x15:
+        e.unk8 = 0xDD;
+        break;
+    case 0x16:
+        e.unk8 = 0xDE;
+        break;
+    }
+    c->StartEffect(&e);
+    if (end) {
+        c->ShowFieldReflect(((u8*)c)[0x64], frame);
+    }
+}
+
 extern "C" void fn_3_10944(u8 effect, CCreature* c, int frame) {
     u8 flags = effect;
     if (flags & 1) {
-        EffectParam e(0x63, 0x21);
-        e.unk4 = frame;
-        e.unkC = lbl_3_rodata_26D38;
-        e.unk8 = 0xDF;
-        c->StartEffect(&e);
-        c->ShowFieldReflect(5, frame);
+        StartReflect(c, frame);
     }
     if (flags & 2) {
-        EffectParam e(0x63, 0x21);
-        e.unk4 = frame;
-        u32 end = flags & 4;
-        if (end) {
-            e.unkC = (int)gMsgFieldReflectEnd;
-        } else {
-            e.unkC = lbl_3_rodata_2695C;
-        }
-        switch (((u8*)c)[0x64]) {
-        case 0x13:
-            e.unk8 = 0xDB;
-            break;
-        case 0x14:
-            e.unk8 = 0xDC;
-            break;
-        case 0x15:
-            e.unk8 = 0xDD;
-            break;
-        case 0x16:
-            e.unk8 = 0xDE;
-            break;
-        }
-        c->StartEffect(&e);
-        if (end) {
-            c->ShowFieldReflect(((u8*)c)[0x64], frame);
-        }
+        StartFieldReflect(c, frame, flags);
     }
 }
 
