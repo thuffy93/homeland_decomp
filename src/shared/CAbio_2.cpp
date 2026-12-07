@@ -285,7 +285,7 @@ void ActionTarget::Apply(CCreature* actor, int frame, const ActionParam* param) 
         fn_3_10228(this, actor, frame, param);
         break;
     default: {
-        char text[0x120];
+        char text[0x100];
         sprintf(text, "execute\x82\xaa\x91\xce\x89\x9e\x82\xb5\x82\xc8\x82\xa2Phenomenon\x82\xc5\x82\xb7\x81\x42_type:%d", mKind);
         while (true) {
         }
