@@ -598,8 +598,11 @@ u8 CCreature::FieldCheckA() {
 // In some states only the local players are drawn.
 extern "C" u8 fn_3_20210(CCreature* c) {
     u8 others = 1;
-    if (PF(gLocalPlayer, u8, 0x308) != 6 && !(((CControllablePlayer*)gLocalPlayer)->GetInputMode() == 13)) {
-        others = 0;
+    if (PF(gLocalPlayer, u8, 0x308) != 6) {
+        bool m = ((CControllablePlayer*)gLocalPlayer)->GetInputMode() == 13;
+        if (!m) {
+            others = 0;
+        }
     }
     if (others && !IsLocalPlayer(c)) {
         return 0;
@@ -711,12 +714,12 @@ extern const char* const lbl_3_rodata_26B1C;
 // Why an action can't be done (0-2).
 extern "C" const char* fn_3_205EC(int reason) {
     switch (reason) {
+    case 2:
+        return lbl_3_rodata_26B14;
     case 0:
         return lbl_3_rodata_26B18;
     case 1:
         return lbl_3_rodata_26B1C;
-    case 2:
-        return lbl_3_rodata_26B14;
     }
     return 0;
 }
@@ -1053,10 +1056,7 @@ extern "C" void fn_3_21004(CCreature* c) {
     if (!bound) {
         return;
     }
-    u8 free = NoneSet(&c->mBinds, 1);
-    if (free) {
-        free = !(c->mFlags21 & 0x80);
-    }
+    bool free = NoneSet(&c->mBinds, 1) && !(c->mFlags21 & 0x80);
     if (!free) {
         return;
     }
@@ -1067,7 +1067,9 @@ extern "C" void fn_3_21004(CCreature* c) {
     Angle a;
     a.value = c->mFacing;
     bool clamped = a.Clamp(PF(c, f32, 0x2EC), PF(c, f32, 0x2F0));
-    c->SetFacing(a.value);
+    if (!(c->mFlags23 & 0x10)) {
+        c->mFacing = a.value;
+    }
     if (clamped && !c->V74()) {
         c->SetFacing(NormalizeAngle(PF(c, f32, 0x2EC)));
     }
@@ -3045,7 +3047,7 @@ extern "C" void fn_3_25958(CCreature* c, const u8* msg) {
 u32 ReadActionTargets(ActionTargetList* list, void* buf, u32 size);
 class CToolItem {
 public:
-    static void ShowGot(int id, CCreature* creature);
+    static void ShowGot(int id, CCreature* creature, CCreature* from);
 };
 extern const char* gItemNames[];
 extern const char* const lbl_3_rodata_2693C; // (placeholders)
@@ -3074,7 +3076,7 @@ extern "C" void fn_3_25964(CCreature* c, mpsStream* s) {
     if (kind == 0) {
         ActionTargetList targets;
         ReadActionTargets(&targets, s->mCur, size);
-        CToolItem::ShowGot(item, c);
+        CToolItem::ShowGot(item, c, FindCreature(from));
         fn_3_21D84(c, item, &targets);
         fn_3_85F64(c, power);
     } else {

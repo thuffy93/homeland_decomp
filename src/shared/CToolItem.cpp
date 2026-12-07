@@ -12,7 +12,7 @@ CToolItem::CToolItem(u16 netId, int id) : CItem(netId, id) {
 CToolItem::~CToolItem() {}
 
 // Shows "<item> obtained"-style text over a creature.
-void CToolItem::ShowGot(int id, CCreature* creature) {
+void CToolItem::ShowGot(int id, CCreature* creature, CCreature* from) {
     char text[256];
     text[0] = 0;
     sprintf(text, gMsgGotItem, gItemNames[id]);

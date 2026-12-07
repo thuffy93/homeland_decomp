@@ -49,7 +49,7 @@ class CToolItem : public CItem {
 public:
     CToolItem(u16 netId, int id);
     virtual ~CToolItem();
-    static void ShowGot(int id, CCreature* creature);
+    static void ShowGot(int id, CCreature* creature, CCreature* from); // from: unused (0 when none)
 };
 
 // Money (CMoneyItem.cpp): the amount (0-99999) and the amount shown,
