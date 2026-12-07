@@ -75,15 +75,15 @@ struct BindIter {
 };
 
 // Adds an entry unless present or the list is full.
-static inline bool AddBinder(BindList& list, BindEntry key) {
+static inline u8 AddBinder(BindList& list, BindEntry key) {
     if (FindBinder(list, key) >= 0) {
-        return false;
+        return 0;
     }
     if (list.mCount < 8) {
         list.mItems[list.mCount++] = key;
-        return true;
+        return 1;
     }
-    return false;
+    return 0;
 }
 
 // The position of an entry (the end if absent).

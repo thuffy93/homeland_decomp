@@ -1972,7 +1972,7 @@ extern "C" u8 fn_2_B7DA8(SPlayer* p, SCreature* monster) {
         HANG();
     }
     if (!p->V12C(monster)) {
-        HANG();
+        return 0;
     }
     BindEntry key = {0, 2};
     key.mId = monster->mId;
@@ -2929,7 +2929,7 @@ struct ChainRing {
 };
 
 #ifdef MODULE_SERVER
-#define ZONE_SCRIPT_POOL 0x22708
+#define ZONE_SCRIPT_POOL 0x22748
 #else
 #define ZONE_SCRIPT_POOL 0x22708
 #endif
@@ -3032,6 +3032,12 @@ void SPlayer::CollectTroubled(ScriptObject* list) {
 }
 
 // A follower hears of its group's trouble (onFellowHaveTrouble).
+// A script list's count (slot 0), read through an inline: its temporary
+// sits below the caller's own, as in the original.
+static inline int ScriptCountOf(ScriptObject* list) {
+    return GetScriptSlot(list, 0).ToInt();
+}
+
 u8 SPlayer::TellTrouble() {
     if (m4EC) {
         HANG();
@@ -3047,8 +3053,7 @@ u8 SPlayer::TellTrouble() {
         HANG();
     }
     CollectTroubled(list);
-    ScriptValue first = GetScriptSlot(list, 0);
-    if (first.ToInt() > 0 && VB8()) {
+    if (ScriptCountOf(list) > 0 && VB8()) {
         ScriptValue arg = ScriptValue::Make(ScriptRawOf(list));
         CallMethod("onFellowHaveTrouble", 1, (int)&arg);
         ScriptCall11E770(list);
@@ -3962,8 +3967,15 @@ struct PsU16List {
 #pragma optimization_level 1
 extern "C" void fn_2_BC9A4(SPlayer* p, const PsU16* msg) {
     HostAddressParty(p);
+#ifdef MODULE_SERVER
     u16 value = msg->mValue;
     u16 id = p->mId;
+#else
+    u16 id;
+    u16 value;
+    value = msg->mValue;
+    id = p->mId;
+#endif
     if (BeginHostMsg(0x1FF)) {
         HostWriteU16(id);
         HostWriteU16(value);
@@ -4107,10 +4119,10 @@ extern "C" void fn_2_BCD7C(SPlayer* p, SMonster* m) {
         HANG();
     }
     u8 flags = 0;
-    if (p->m5A0) {
+    if (*(s8*)&p->m5A0) {
         flags = sEncounterBound[0];
     }
-    if (m->m48E) {
+    if (*(s8*)&m->m48E) {
         flags |= sEncounterMonsterFirst[0];
     }
     p->mZone->Touch();
@@ -4123,7 +4135,7 @@ extern "C" void fn_2_BCD7C(SPlayer* p, SMonster* m) {
         out->WriteF32(&m->mFacing);
         p->WriteChain(out, 0x30);
         gSManualMsgSender.Send();
-    }
+    } else {
     Facing mf = *(const Facing*)&m->mFacing;
     f32 mx = m->mPos.x;
     Facing pf = *(const Facing*)&p->mFacing;
@@ -4143,6 +4155,7 @@ extern "C" void fn_2_BCD7C(SPlayer* p, SMonster* m) {
         HostWriteFloat(mf.v);
         HostWriteU8(flags);
         EndHostMsg();
+    }
     }
 }
 
