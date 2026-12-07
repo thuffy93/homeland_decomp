@@ -698,10 +698,9 @@ void MoveZone(int map, int a, int b, int kind) {
             g = next;
         }
         SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
-        if (move != 0) {
-            new (move) SZoneCollectInfo(map, a, 0, b, zone->Update1017BC(), kind, g, 0.0f, VEC2_ZERO.x,
-                                        VEC2_ZERO.y, GetDirAngle(0), SBC_10A43C());
-        }
+        // (no null check: the original constructs it unconditionally)
+        new (move) SZoneCollectInfo(map, a, 0, b, zone->Update1017BC(), kind, g, 0.0f, VEC2_ZERO.x,
+                                    VEC2_ZERO.y, GetDirAngle(0), SBC_10A43C());
         CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
         for (; it.mIndex < it.mEnd; it.Next()) {
             SCreature* o = (SCreature*)it.Get();
@@ -747,10 +746,8 @@ void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, int cue) {
             maps->Check(i);
         }
         SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
-        if (move != 0) {
-            new (move) SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
-                                        GetDirAngle(0), SBC_10A43C());
-        }
+        new (move) SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
+                                    GetDirAngle(0), SBC_10A43C());
         CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
         for (; it.mIndex < it.mEnd; it.Next()) {
             SCreature* o = (SCreature*)it.Get();
@@ -847,10 +844,8 @@ void MoveAll(int map, int a, int b, u16 g) {
         SBC_10A474(0);
     }
     SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
-    if (move != 0) {
-        new (move) SZoneCollectInfo(map, a, 1, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
-                                    GetDirAngle(0), SBC_10A43C());
-    }
+    new (move) SZoneCollectInfo(map, a, 1, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
+                                GetDirAngle(0), SBC_10A43C());
     CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
     for (; it.mIndex < it.mEnd; it.Next()) {
         move->Add(IdOf((SCreature*)it.Get()));
