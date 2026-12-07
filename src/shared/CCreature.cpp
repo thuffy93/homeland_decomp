@@ -3521,10 +3521,13 @@ extern "C" void fn_3_26F58(CCreature* c, const u8* msg) {
     CheckLevelKind(msg[2]);
     CCondition* reaction = &c->mCondition;
     reaction->Add(msg[2]);
-    u8 kind = msg[2];
+    int kind = msg[2];
     s8 level = msg[3];
-    CheckLevelKind(kind);
-    ((s8*)reaction)[kind + 0x15] = level;
+    if (kind < 0xD || kind > 0xF) {
+        while (true) {
+        }
+    }
+    reaction->mParams[kind - 0xD] = level;
     reaction->Play(kind, ((const s8*)msg)[4]);
 }
 
