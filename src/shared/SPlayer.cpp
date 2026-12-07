@@ -2828,7 +2828,9 @@ u8 SPlayer::StartActionTurn() {
 
 u8 SPlayer::AnyBinderV64(SCreature* other) {
     SCreatureList list = GetWatchers(1);
-    for (int i = 0; i < list.mCount; i++) {
+    int i;
+    int n = list.mCount;
+    for (i = 0; i < n; i++) {
         if (list[i]->V64(other)) {
             return 1;
         }
