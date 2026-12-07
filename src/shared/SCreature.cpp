@@ -1,6 +1,7 @@
 // A creature on the host (alone and server). Placeholder names.
 // NONMATCHING: a draft; most functions are not written yet. The layout is in
 // game/SCreature.h.
+#include "game/MaxPlayers.h"
 #include "game/HostRodata.h"
 #include "game/Condition.h"
 
@@ -4339,7 +4340,7 @@ struct NearEntry {
 // 40), into a script array (World13839C and others; placeholder).
 void CollectNear(SCreature* c, ScriptObject* out, u8 (*pred)(SCreature*, SCreature*), f32 range) {
     int n;
-    NearEntry list[47];
+    NearEntry list[CAMERA_SLOTS];
     Camera* area = (Camera*)c->mZone;
     Vec2 pos;
     pos.x = c->mPos.x;

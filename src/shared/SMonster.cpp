@@ -171,16 +171,18 @@ static inline f32 Interp(const f32* xs, const f32* ys, f32 x) {
 }
 
 static inline f32 Round(f32 x) {
-    return x >= 0.0f ? floor(x + 0.5f) : ceil(x - 0.5f);
+    return x >= 0.0f ? (f32)floor(x + 0.5f) : (f32)ceil(x - 0.5f);
 }
 
 static inline f32 Sqrt(f32 x) {
+    volatile f32 y;
     if (x > 0.0f) {
         double guess = __frsqrte((double)x);
         guess = 0.5 * guess * (3.0 - guess * guess * x);
         guess = 0.5 * guess * (3.0 - guess * guess * x);
         guess = 0.5 * guess * (3.0 - guess * guess * x);
-        return (f32)(x * guess);
+        y = (f32)(x * guess);
+        return y;
     }
     return x;
 }
@@ -1004,8 +1006,9 @@ void SMonster::ShareExp() {
         }
     }
     if (mZone->PlayerAverage() >= 0x400) {
-        u8 buffer[0x1C2];
-        MsgWriter writer(buffer, 0x1C2);
+        // A 0x19-byte result for each player.
+        u8 buffer[SCreatureList::MAX * 0x19];
+        MsgWriter writer(buffer, SCreatureList::MAX * 0x19);
         for (u32 i = 0; i < count; i++) {
             SCreature* p = mZone->Find(ids[i]);
             int m = 0;
