@@ -2170,7 +2170,7 @@ void SPlayer::OnIdle() {
     for (BindCursor it(&copy); !it.IsEnd(); ++it) {
         BindEntry entry = *it;
         if (entry.mKind == 2) {
-            BindEntry binder = *it;
+            BindEntry binder = (*it.mList)[it.mIndex]; // (checked against the list)
             CCreature* c = (CCreature*)mZone->FindObject(binder.mId);
             if (c) {
                 SMonster* m = CreatureCallC7BAC(c);
@@ -2573,14 +2573,13 @@ u8 SPlayer::AddFollower(SCreature* c) {
         return 0;
     }
     if (((SPlayer*)c)->V170(this)) {
-        SCreatureRing4* ring = &mFollowers;
-        if ((u32)ring->mCount < 4) {
-            u32 j = ring->mHead + ring->mCount;
+        if ((u32)mFollowers.mCount < 4) {
+            u32 j = mFollowers.mHead + mFollowers.mCount;
             if (j >= 4) {
                 j -= 4;
             }
-            ring->mItems[j] = c;
-            ring->mCount++;
+            mFollowers.mItems[j] = c;
+            mFollowers.mCount++;
         }
         HostSendEscaped(this);
         u16 id = c->mId;
@@ -4268,9 +4267,7 @@ extern "C" void fn_2_A59D4(SCreature* c, SPlayer* by); // (placeholder)
 
 extern "C" void fn_2_BD3EC(SPlayer* p, const PsU16* msg) {
     SCreature* c = p->mZone->Find(msg->mValue);
-    if (!(c->mType & 0x80)) {
-        c = 0;
-    }
+    c = (c->mType & 0x80) ? c : 0;
     if (c) {
         fn_2_A59D4(c, p);
     }
@@ -4345,6 +4342,13 @@ struct PsCheat {
 
 // The debug HP changes (0x1F9).
 extern "C" void fn_2_BD628(SPlayer* p, const PsCheat* msg) {
+#ifdef MODULE_SERVER
+    s16 now;
+    u16 id;
+#else
+    u16 id;
+    s16 now;
+#endif
     s16 hp = p->mHp;
     if (hp > 0) {
         switch (msg->mKind) {
@@ -4365,8 +4369,8 @@ extern "C" void fn_2_BD628(SPlayer* p, const PsCheat* msg) {
             break;
         }
         HostAddressZone(p);
-        s16 now = p->mHp;
-        u16 id = p->mId;
+        now = p->mHp;
+        id = p->mId;
         if (BeginHostMsg(0x1F9)) {
             HostWriteU16(id);
             HostWriteS16(now);
@@ -4427,6 +4431,8 @@ extern "C" void fn_2_BD810(SPlayer* p, const PsCheat* msg) {
             }
             it.Next();
         }
+    } else {
+        HANG(); // (only kinds 0 and 1)
     }
 }
 
