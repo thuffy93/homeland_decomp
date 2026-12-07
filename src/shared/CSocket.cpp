@@ -431,15 +431,20 @@ extern "C" void fn_3_75808(CSocket* s) {
 
 // Tells the callers about the error (after it was shown).
 void CSocket::Unk3C() {
-    if (mConnecting != 1) {
+    switch (mConnecting) {
+    case 1:
+        if (mConnectCb) {
+            mConnectCb(mConnectCtx, mLastError);
+            memset(&mConnectCtx, 0, 8);
+            mConnecting = 0;
+        }
+        break;
+    default:
         if (mDropCb) {
             mDropCb(mDropCtx, mLastError, 0);
             memset(&mDropCtx, 0, 0x10);
         }
-    } else if (mConnectCb) {
-        mConnectCb(mConnectCtx, mLastError);
-        memset(&mConnectCtx, 0, 8);
-        mConnecting = 0;
+        break;
     }
     Init();
 }
