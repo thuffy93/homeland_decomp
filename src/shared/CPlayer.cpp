@@ -1075,34 +1075,29 @@ extern "C" void fn_3_365F4(CControllablePlayer* player, const MsgEquip* msg) {
         }
     }
     if (msg->mAnnounce) {
+        char buf[0x20];
         if (msg->mEquip) {
-            char buf[0x30];
             if (strlen(gItemNames[kind]) <= 0x12) {
                 sprintf(buf, lbl_3_rodata_26BEC, gItemNames[kind]);
             } else {
                 sprintf(buf, lbl_3_rodata_26BF0, gItemNames[kind]);
             }
-            player->mFloatText.unk90 = 0;
-            u32 color = gFloatTextColor;
-            player->mFloatText.Show(buf, &color);
+            { FloatText* ft = &player->mFloatText; ft->ShowColored(buf, gFloatTextColor); }
             switch (ItemSubtype(kind)) {
             case 0:
-                SetMotion(player, new (player) MotionStateCCMES(0x8F));
+                player->mMotions.Change(new ((CCreature*)player) MotionStateCCMES(0x8F));
                 break;
             case 1:
-                SetMotion(player, new (player) MotionStateCCMES(0x90));
+                player->mMotions.Change(new ((CCreature*)player) MotionStateCCMES(0x90));
                 break;
             case 2:
-                SetMotion(player, new (player) MotionStateCCMES(0x91));
+                player->mMotions.Change(new ((CCreature*)player) MotionStateCCMES(0x91));
                 break;
             }
         } else {
-            char buf[0x30];
             sprintf(buf, lbl_3_rodata_26BF4, gItemNames[kind]);
-            player->mFloatText.unk90 = 0;
-            u32 color = gFloatTextColor;
-            player->mFloatText.Show(buf, &color);
-            SetMotion(player, new (player) MotionStateCCMES(0x92));
+            { FloatText* ft = &player->mFloatText; ft->ShowColored(buf, gFloatTextColor); }
+            player->mMotions.Change(new ((CCreature*)player) MotionStateCCMES(0x92));
         }
     }
 }
