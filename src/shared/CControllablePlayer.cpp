@@ -1738,11 +1738,10 @@ extern "C" void fn_3_1E288(CControllablePlayer* player, int count, const u8* ids
     if (count > 0x13) {
         return;
     }
-    int added[0x20];
+    int added[0x13];
     int n = 0;
-    const u8* p = ids;
-    for (int i = 0; i < count; i++, p++) {
-        u8 id = *p;
+    for (int i = 0; i < count; i++) {
+        int id = ids[i];
         if (player->mTechs.IndexOf(id) < 0) {
             added[n++] = id;
         }
