@@ -1344,25 +1344,27 @@ void FieldSetAnimSpeeds(CameraField* f, f32 speed) {
 // The ground mesh (file 4).
 void CameraField::LoadFile4(SerLoader* loader, int heap) {
     u16 n, tris, m, cells;
+    u32 size;
     if (loader == 0) {
         return;
     }
     loader->Read(&n, 2);
     mVertCount = n;
-    u32 vertSize = n * sizeof(Vec3);
-    mVerts = (Vec3*)fn_800182A8(heap, vertSize);
-    loader->Read(mVerts, vertSize);
+    size = n * sizeof(Vec3);
+    mVerts = (Vec3*)fn_800182A8(heap, size);
+    loader->Read(mVerts, size);
+    u32 total = size;
     loader->Read(&m, 2);
     mEdgeCount = m;
-    u32 size120 = m * 4;
-    mEdges = (u16*)fn_800182A8(heap, size120);
-    loader->Read(mEdges, size120);
-    u32 total = vertSize + size120;
+    size = m * 4;
+    mEdges = (u16*)fn_800182A8(heap, size);
+    loader->Read(mEdges, size);
+    total += size;
     loader->Read(&cells, 2);
     mCellCount = cells;
-    u32 cellSize = mCellCount * sizeof(FieldCell);
-    mCells = (FieldCell*)fn_800182A8(heap, cellSize);
-    total += cellSize;
+    size = mCellCount * sizeof(FieldCell);
+    mCells = (FieldCell*)fn_800182A8(heap, size);
+    total += size;
     for (u32 i = 0; i < mCellCount; i++) {
         FieldCell* c = &mCells[i];
         loader->Read(&tris, 2);
@@ -1372,12 +1374,14 @@ void CameraField::LoadFile4(SerLoader* loader, int heap) {
         loader->Read(&c->mMaxX, 4);
         loader->Read(&c->mMaxZ, 4);
         if (tris != 0) {
-            u32 triSize = tris * 6;
-            c->mTris = (u16*)fn_800182A8(heap, triSize);
-            loader->Read(c->mTris, triSize);
-            c->mAttrs = (u8*)fn_800182A8(heap, tris);
-            loader->Read(c->mAttrs, tris);
-            total += triSize + tris;
+            size = tris * 6;
+            c->mTris = (u16*)fn_800182A8(heap, size);
+            loader->Read(c->mTris, size);
+            total += size;
+            u16 k = tris;
+            c->mAttrs = (u8*)fn_800182A8(heap, k);
+            loader->Read(c->mAttrs, k);
+            total += k;
         }
         if (mMinX > c->mMinX) {
             mMinX = c->mMinX;
