@@ -31,3 +31,4 @@
 #define lbl_3_rodata_2685C lbl_2_rodata_3A314
 #define lbl_3_rodata_26888 lbl_2_rodata_3A340
 #define fn_3_84D7C TechniqueFilterKind__Fi // (by hand: not paired by the generator)
+#define lbl_3_rodata_367D4 lbl_2_rodata_4A13C // (by hand: the float text colour, unk_08A318)
