@@ -1474,9 +1474,12 @@ struct EnemyBindableInPreBindDistanceFilterObj : public SZone::FilterObj {
 static inline bool IsDead(SCreature* c) {
     return c->mHp <= 0;
 }
+static inline bool IsAlive(SCreature* c) {
+    return !IsDead(c);
+}
 static inline bool CanAct(SCreature* c) {
     bool ok = 0;
-    if (!c->V4C()->IsActionBlocked() && !IsDead(c)) {
+    if (!c->V4C()->IsActionBlocked() && IsAlive(c)) {
         ok = 1;
     }
     return ok;
@@ -1505,9 +1508,12 @@ static inline bool CanActAlone(SCreature* c) {
 static inline bool IsWarpBlocked(SCreature* c) {
     return c->mNoWarp > 0;
 }
+static inline bool IsWarpFree(SCreature* c) {
+    return !IsWarpBlocked(c);
+}
 static inline bool CanWarp(SCreature* c) {
     bool ok = 0;
-    if (CanActAlone(c) && !IsWarpBlocked(c)) {
+    if (CanActAlone(c) && IsWarpFree(c)) {
         ok = 1;
     }
     return ok;
