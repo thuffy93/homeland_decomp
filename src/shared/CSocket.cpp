@@ -19,6 +19,9 @@ void OSYieldThread();
 void fn_8002D210(int a);
 u8 fn_80023CDC();
 void fn_8000D6F4(const char* text, int buttons, void* ctx, void (*cb)(void*)); // a message box
+#ifdef MODULE_ALONE
+#define fn_3_3308 fn_2_3930 // link-all: the alone name
+#endif
 const char* fn_3_3308(int code); // the error's text
 extern s16 gSocketRetryWait;
 extern int lbl_804D7984;

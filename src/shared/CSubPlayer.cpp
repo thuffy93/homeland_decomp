@@ -11,6 +11,12 @@
 #define fn_3_1CED4 fn_2_389DC // link-all: the alone names (as include/alone/CControllablePlayer.h)
 #define fn_3_1CEDC fn_2_389E4
 #endif
+#ifdef MODULE_ALONE
+#define fn_3_1CFB0 fn_2_38AB8 // link-all: the alone names
+#define fn_3_37ADC fn_2_52E2C
+#define fn_3_37C1C fn_2_52F6C
+#define fn_3_37C44 fn_2_52F94
+#endif
 #include "game/StateCCP.h"
 #include "game/StateCC.h"
 #include "game/MenuTechnique.h"

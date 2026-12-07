@@ -111,3 +111,4 @@
 #define lbl_3_rodata_26C90 lbl_2_rodata_3A7AC
 #define lbl_3_rodata_26CC8 lbl_2_rodata_3A7E4
 #define lbl_3_rodata_367D0 lbl_2_rodata_4A138
+#define fn_3_139D4 FieldBlocked__FP11CameraFieldP4Vec3Psif // (by hand: not paired by the generator)

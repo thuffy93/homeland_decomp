@@ -98,3 +98,4 @@
 #define lbl_3_rodata_26E38 lbl_2_rodata_3A96C
 #define lbl_3_rodata_26E3C lbl_2_rodata_3A970
 #define lbl_3_rodata_26E40 lbl_2_rodata_3A974
+#define fn_3_8614C GroundType__FP9CCreature // (by hand: not paired by the generator)

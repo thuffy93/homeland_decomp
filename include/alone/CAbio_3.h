@@ -35,3 +35,4 @@
 #define lbl_3_rodata_26C40 lbl_2_rodata_3A75C
 #define lbl_3_rodata_26C44 lbl_2_rodata_3A760
 #define lbl_3_rodata_367D8 lbl_2_rodata_4A140
+#define fn_3_22EC0 fn_2_3E974 // (by hand: not paired by the generator)

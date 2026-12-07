@@ -50,3 +50,4 @@
 #define lbl_3_rodata_36544 lbl_2_rodata_49FF4
 #define lbl_3_rodata_36548 lbl_2_rodata_49FF8
 #define lbl_3_rodata_36568 lbl_2_rodata_4A018
+#define fn_3_85644 ConditionKind__FP9SCreature // (by hand: not paired by the generator)

@@ -114,3 +114,4 @@
 #define lbl_3_rodata_26DEC lbl_2_rodata_3A924
 #define lbl_3_rodata_26DF0 lbl_2_rodata_3A928
 #define lbl_3_rodata_26DF4 lbl_2_rodata_3A92C
+#define fn_3_85F64 SetPower__9CCreatureFi // (by hand: not paired by the generator)

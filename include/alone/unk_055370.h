@@ -30,3 +30,4 @@
 #define lbl_3_rodata_26834 lbl_2_rodata_3A2EC
 #define lbl_3_rodata_2685C lbl_2_rodata_3A314
 #define lbl_3_rodata_26888 lbl_2_rodata_3A340
+#define fn_3_84D7C TechniqueFilterKind__Fi // (by hand: not paired by the generator)

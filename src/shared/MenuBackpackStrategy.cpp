@@ -3,6 +3,11 @@
 // round (both have 19 neighbours, so index, the higher vreg, is coloured
 // first), and the mark's room takes r28 instead of index's r27. Tried a
 // self copy, an index copy, w/room declared earlier, autowrap --pairs.
+#ifdef MODULE_ALONE
+#define fn_3_2C5B0 fn_2_47C80 // link-all: the alone names
+#define fn_3_2D0CC fn_2_4879C
+#define fn_3_2DF48 fn_2_49618
+#endif
 #include "game/MenuBackpack.h"
 #include "game/main/Pad.h"
 #include "game/NetMsg.h"

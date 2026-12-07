@@ -150,3 +150,4 @@
 #define lbl_3_rodata_36910 lbl_2_rodata_4A6F0
 #define lbl_3_rodata_36918 lbl_2_rodata_4A6F8
 #define lbl_3_rodata_36920 lbl_2_rodata_4A700
+#define fn_3_15764 fn_2_162B8 // (by hand: not paired by the generator)

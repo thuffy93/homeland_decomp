@@ -19,3 +19,4 @@
 #define lbl_3_rodata_4AD30 lbl_2_rodata_31CA0
 #define lbl_3_rodata_4AD88 lbl_2_rodata_31CF8
 #define lbl_3_rodata_4ADD8 lbl_2_rodata_31D48
+#define fn_3_875A0 ResolveFirst__FP9SCreature // (by hand: not paired by the generator)

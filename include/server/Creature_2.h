@@ -56,3 +56,5 @@ unsigned char FieldBlocked(CameraField* field, Vec3* at, short* cells, int flags
 #define fn_2_20230 fn_4_E6298
 #define fn_2_207E0 fn_4_E6848
 #define fn_2_209F8 fn_4_E6980
+#define fn_3_1644 ItemQueryA__Fi // (by hand: not paired by the generator)
+#define fn_3_16A18 FieldMark__FP11CameraFieldUsP4Vec2 // (by hand: not paired by the generator)

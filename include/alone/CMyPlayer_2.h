@@ -246,3 +246,4 @@
 #define lbl_3_rodata_367D8 lbl_2_rodata_4A140
 #define lbl_3_rodata_A284 lbl_2_rodata_AC58
 #define fn_3_69F90 fn_2_808EC // (MenuGame's first function; found for the link-all build)
+#define fn_3_87740 IsUndead__9CCreatureFv // (by hand: not paired by the generator)
