@@ -1884,7 +1884,8 @@ extern const char* const lbl_3_rodata_26C68; // (placeholder)
 extern "C" CCreature* fn_3_24074(CCreature* c, int condition); // (placeholder)
 
 static inline void ShowText(CMyPlayer* p, const char* text) {
-    MenuPoint pos = MenuText::Place(MenuPoint(320, 240), text, 20);
+    MenuPoint center(320, 240);
+    MenuPoint pos = MenuText::Place(center, text, 20);
     MenuText* m = new MenuText(pos, p, PlayerMenu(p), 0, 0);
     strcpy(m->mText, text);
     int h = MenuText::TextHeight(m->mText, m->mFrame->mFontSize);
