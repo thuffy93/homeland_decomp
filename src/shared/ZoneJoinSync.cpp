@@ -6,9 +6,9 @@
 // (0x183-0x185 in chunked messages), the sounds and the script's
 // _onAfterClientSoundInit. Other units call these by their address names
 // (server; alone/SerLoader_3.h maps them).
-// NONMATCHING: ZoneSendLinks (93.8%) and ZoneSendHolders (96.6%) differ in
-// registers, ZoneSendState (99%+) in one load's place. Alone's .data also
-// holds weak SerLoader RTTI this source does not emit.
+// NONMATCHING: ZoneSendLinks (93.8%) differs in registers, ZoneSendState
+// (99%+) in one load's place. Alone's .data also holds weak SerLoader RTTI
+// this source does not emit.
 #include "game/MaxPlayers.h"
 #include "types.h"
 #ifdef MODULE_ALONE
