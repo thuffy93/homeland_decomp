@@ -8,6 +8,8 @@
 #endif
 #include "game/CCreature.h"
 #include "game/StateCC.h"
+#include "game/StateCCP.h"
+#include "game/MaxPlayers.h"
 #include "game/TargetFilter.h"
 #include "game/Camera.h"
 #include "game/Angle.h"
@@ -137,7 +139,7 @@ struct TechniqueTargeting {
     /* 0xA000 */ u8 mCursorBuffer[0x400];
     /* 0xA400 */ u8 mCursorAnimBuffer[0x400];
     /* 0xA800 */ CCreature* mTarget;
-    /* 0xA804 */ u16 mMarked[35]; // 0xFFFF: none
+    /* 0xA804 */ u16 mMarked[MAX_PLAYERS + 1]; // 0xFFFF-terminated
     /* 0xA84C */ TargetFilter* mFilter;
     /* 0xA850 */ CCreature* mActor;
     /* 0xA854 */ ModelSkeleton* mAimModel;
@@ -175,13 +177,13 @@ extern "C" void fn_3_55370(TechniqueTargeting* t) {
     t->mCursorAnim = 0;
     t->mTechnique = -1;
     t->mFocus = 0xFFFF;
-    for (int i = 0; i < 35; i++) {
+    for (int i = 0; i < MAX_PLAYERS; i++) {
         t->mMarked[i] = 0xFFFF;
     }
 }
 
 static inline PlayerData* DataOf(CCreature* c) {
-    return (*(PlayerData* (**)(CCreature*))(*(u8**)((u8*)c + 0x54) + 0x110))(c);
+    return ((CControllablePlayer*)c)->GetData();
 }
 
 // Starts picking targets for a technique: its filter, the first targets
@@ -203,7 +205,7 @@ extern "C" void fn_3_553C4(TechniqueTargeting* t, CCreature* actor, const int* t
     TargetFilter::Clear(found.mItems);
     t->mFilter->Collect(all.mItems, 0);
     t->mFilter->FromList(found.mItems, all.mItems);
-    for (int i = 0; i < 35; i++) {
+    for (int i = 0; i < MAX_PLAYERS; i++) {
         t->mMarked[i] = 0xFFFF;
     }
     if (fn_3_574C4(t)) {
@@ -247,7 +249,7 @@ extern "C" void fn_3_553C4(TechniqueTargeting* t, CCreature* actor, const int* t
     fn_800322AC(t->mCursorAnim, t->mCursor);
     (*(u8**)((u8*)t->mCursorAnim + 4))[0x18] = 1;
     fn_3_57558(t);
-    PF(DataOf(t->mActor), u8, 0xB17E) = 0;
+    DataOf(t->mActor)->mHud.mEnabled = 0;
     if (CanControlCamera(t->mActor)) {
         u16 kind = gTechniqueClass[t->mTechnique].mFlags & 0x3000;
         if (kind == 0x3000 || kind == 0x2000) {
@@ -296,7 +298,7 @@ extern "C" void fn_3_55784(TechniqueTargeting* t) {
         t->mFilter = 0;
     }
     t->mTarget = 0;
-    PF(DataOf(t->mActor), u8, 0xB17E) = 1;
+    DataOf(t->mActor)->mHud.mEnabled = 1;
 }
 
 
@@ -561,7 +563,7 @@ extern "C" u8 fn_3_55D5C(TechniqueTargeting* t) {
     if (t->mFocus != 0xFFFF) {
         return 1;
     }
-    for (int i = 0; i < 35; i++) {
+    for (int i = 0; i < MAX_PLAYERS; i++) {
         if (t->mMarked[i] != 0xFFFF) {
             return 1;
         }
