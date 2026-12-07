@@ -1422,6 +1422,12 @@ extern "C" void fn_3_21B78(CCreature* c, int kind) {
 
 extern "C" void fn_3_19BC4(ActionTarget* dst, const ActionTarget* src); // ActionTarget's copy
 
+// Room for an ActionTarget that its copy (fn_3_19BC4) fills in: the
+// original builds the copy without running the default constructor first.
+struct ActionTargetRaw {
+    u32 w[7];
+};
+
 // Using an item: its motion by item.
 extern "C" void fn_3_21D84(CCreature* c, int item, const ActionTargetList* targets) {
     switch (item) {
@@ -1451,13 +1457,14 @@ extern "C" void fn_3_21D84(CCreature* c, int item, const ActionTargetList* targe
         break;
     case 0x78:
     case 0x79:
-        if ((*targets)[0].mId == c->mId) {
+        u16 id = (*targets)[0].mId;
+        if (id == c->mId) {
             ActionParam param;
             param.a = 2;
             param.b = 0x79;
-            ActionTarget t;
-            fn_3_19BC4(&t, &(*targets)[0]);
-            t.Apply(c, 0, &param);
+            ActionTargetRaw t;
+            fn_3_19BC4((ActionTarget*)&t, &(*targets)[0]);
+            ((ActionTarget*)&t)->Apply(c, 0, &param);
         } else {
             c->ChangeMotion(new (c) MotionStateCCUseItem(item, targets));
         }
