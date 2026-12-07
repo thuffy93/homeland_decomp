@@ -1995,7 +1995,8 @@ extern "C" void fn_3_23068(CCreature* c, u8 held, u8 holding) {
         }
         c->VC4(0, 0xFFFF);
         holder->VC4(1, 0xFFFF);
-        holder->mModel->Detach(c->mBeamNode);
+        u16 node = c->mBeamNode;
+        holder->mModel->Detach(node);
         fn_3_239A4(holder, 0, 1);
     }
     if (holding) {
@@ -2010,7 +2011,8 @@ extern "C" void fn_3_23068(CCreature* c, u8 held, u8 holding) {
         }
         c->VC4(1, 0xFFFF);
         other->VC4(0, 0xFFFF);
-        c->mModel->Detach(other->mBeamNode);
+        u16 node = other->mBeamNode;
+        c->mModel->Detach(node);
         fn_3_239A4(other, 1, 0);
     }
     fn_3_239A4(c, held, holding);
@@ -3112,12 +3114,13 @@ extern "C" void fn_3_25BCC(CCreature* c, mpsStream* s) {
         return;
     }
     CameraFollow* follow = &gCamera.mFollow;
-    if (!*((u8*)&gCamera + CAM_OFS(0x1B4))) {
+    if (!*((u8*)follow + 0xA4)) { // (a follow flag, read through it)
         return;
     }
     CCreature* me = gLocalPlayer;
     for (int i = 0; i < targets.mCount; i++) {
-        if (targets[i].mId == me->mId) {
+        ActionTarget* t = &targets[i];
+        if (t->mId == me->mId) {
             if (!c->V64(me) && !*((u8*)gLocalPlayer + 0x72D)) {
                 follow->ResetDistance();
             }
@@ -3153,7 +3156,7 @@ extern "C" void fn_3_25DA0(CCreature* c, const u8* msg) {
     }
     switch (msg[2]) {
     case 1:
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(fn_3_205EC(((const s8*)msg)[3])); }
+        { const char* t = fn_3_205EC(((const s8*)msg)[3]); FloatText* ft = &c->mFloatText; ft->ShowDefault(t); }
         break;
     case 7:
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B34); }
@@ -3280,13 +3283,14 @@ extern const char* const lbl_3_rodata_26A10;
 extern "C" void fn_3_261F4(CCreature* c, const u8* msg) {
     CCreature* other = FindCreature(*(const u16*)(msg + 2));
     if (other) {
+        const Vec2* to = &other->mPos;
         u8 moved = 0;
-        if (c->mPos.x != other->mPos.x || c->mPos.y != other->mPos.y) {
+        if (c->mPos.x != to->x || c->mPos.y != to->y) {
             moved = 1;
         }
         if (moved) {
             f32 angle;
-            fn_800087E0(&angle, &c->mPos, &other->mPos);
+            fn_800087E0(&angle, &c->mPos, to);
             if (!(c->mFlags23 & 0x10)) {
                 c->mFacing = angle;
             }
@@ -3744,9 +3748,8 @@ struct ChainFacingMsg {
     f32 mFacings[1];
 };
 extern "C" void fn_3_27720(CCreature* c, const ChainFacingMsg* msg) {
-    u32 count = msg->mCount;
     CCreature* m = c;
-    for (u32 i = 0; m && i < count; i++) {
+    for (u32 i = 0; m && i < msg->mCount; i++) {
         CCreature* next = fn_3_22EC0(m, 1);
         fn_3_23068(m, m->V74(), m->V78());
         if (!(m->mFlags23 & 0x10)) {
