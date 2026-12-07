@@ -96,7 +96,7 @@ void fn_3_9E530() {
 
 void fn_3_9E56C() {
     if (sSpots.mFlags & CellArray::FLAG_INIT) {
-        CellArray::Iterator it(&sSpots);
+        CellArrayIterator3 it(&sSpots);
         while (!it.IsEnd()) {
             fn_3_9ED4C((Spot*)it.Get());
             it.Next();
@@ -164,7 +164,7 @@ void fn_3_9E6C4() {
     SpotVec origin = {0.0f, 0.0f, 0.0f};
     origin.x = (f32)(lbl_801ACACC.mX - 0x28);
     origin.y = (f32)(int)lbl_801ACACC.mY;
-    CellArray::Iterator it(&sSpots);
+    CellArrayIterator3 it(&sSpots);
     while (!it.IsEnd()) {
         Spot* s = (Spot*)it.Get();
         SpotVec pos = s->mPos;

@@ -114,7 +114,7 @@ void fn_3_9C720() {
 void fn_3_9C794() {
     sSpawning = 0;
     if (sParticles.mFlags & CellArray::FLAG_INIT) {
-        CellArray::Iterator it(&sParticles);
+        CellArrayIterator3 it(&sParticles);
         while (!it.IsEnd()) {
             fn_3_9D33C((Particle*)it.Get(), 1);
             it.Next();
@@ -168,7 +168,7 @@ void fn_3_9C834() {
                 }
             }
         }
-        CellArray::Iterator it(&sParticles);
+        CellArrayIterator3 it(&sParticles);
         while (!it.IsEnd()) {
             fn_3_9D3B8((Particle*)it.Get());
             it.Next();
