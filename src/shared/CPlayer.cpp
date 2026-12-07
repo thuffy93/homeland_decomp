@@ -204,6 +204,19 @@ u8 HasBinderKind(CPlayer* player, int mask);          // fn_3_3464C (placeholder
 void ReleasePreBinders(CPlayer* player);              // fn_3_34E90 (placeholder)
 bool BindsMonster(CCreature* obj, CMonster* monster);
 
+// The citizen name of a kind (as the server's inline Creature::GetName).
+static inline const char* PlayerKindName(int kind) {
+    if (kind == 0) {
+        while (true) {
+        }
+    }
+    if (kind >= 0x26C) {
+        while (true) {
+        }
+    }
+    return gCitizenNames[kind];
+}
+
 CPlayer::CPlayer(int id, int type, int a, int b, int c, int d, int e, s16 f)
     : CCreature(id, type, a, b, c, d, e, f) {
     mBinders.mCount = 0;
@@ -215,15 +228,7 @@ CPlayer::CPlayer(int id, int type, int a, int b, int c, int d, int e, s16 f)
         }
     }
     InitModel(unk2, 0);
-    if (unk2 == 0) {
-        while (true) {
-        }
-    }
-    if (unk2 >= 0x26C) {
-        while (true) {
-        }
-    }
-    mLabel.SetText(gCitizenNames[unk2]);
+    mLabel.SetText(PlayerKindName(unk2));
     mWarn = 0;
 }
 
