@@ -11,7 +11,7 @@
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 
-StateSCreatureEscape::StateSCreatureEscape(SCreature* owner, Angle dir) {
+StateSCreatureEscape::StateSCreatureEscape(SCreature* owner, const Angle& dir) {
     mDir = dir;
     mEscaped = 0;
     mKey.mActorId = owner->mId;

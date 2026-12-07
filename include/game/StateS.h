@@ -110,7 +110,7 @@ public:
 // names.
 class StateSCreatureEscape : public StateSCreatureDoAction {
 public:
-    StateSCreatureEscape(SCreature* owner, Angle dir);
+    StateSCreatureEscape(SCreature* owner, const Angle& dir);
     virtual bool IsBlocked(SCreature* owner);
     virtual void Act(SCreature* owner);
     virtual void Finish(SCreature* owner);
