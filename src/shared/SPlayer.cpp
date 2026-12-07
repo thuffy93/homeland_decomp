@@ -639,6 +639,8 @@ void TellPlayer(SCreature* c, int cause) {
             continue;
         }
         switch (m->unk2) {
+        case 0x10: // (listed, does nothing)
+            break;
         case 0x1:
             kept |= (m->mResistFlags & 0x3F) << 7;
             break;
