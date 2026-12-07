@@ -801,7 +801,7 @@ void SPlayer::MoveGroup() {
         linked = 1;
     }
     if (linked) {
-        SCreature* group[0x12];
+        SCreature* group[ZONE_SLOTS];
         int n = GetGroup(group);
         if (group[0] == this) {
             SCreature* ahead = group[n - 1];
@@ -1598,7 +1598,7 @@ int Meet(SCreature* a, SCreature* b) {
         m = CreatureCallC7BAC(b->Base());
     } else {
         p = WorldKeyB(b);
-        m = CreatureCallC7BAC(a->Base());
+        m = CreatureCallC7BAC((CCreature*)a);
     }
     return p->Bind(m);
 }
@@ -2044,7 +2044,7 @@ void SPlayer::Act(u16 target, int* kind) {
         SetTarget(target);
     }
     s8 count;
-    SCreature* allies[SCreatureList::MAX];
+    SCreature* allies[ZONE_SLOTS];
     CollectTargetedAllies(&count, allies);
     u32 n;
     NotifyBinders(&n);
@@ -3379,10 +3379,17 @@ int SPlayer::RemoveNear(NearEntry* e, int n, SCreature* c) {
 
 void SetScriptSlot(ScriptObject* obj, int index, ScriptValue value);
 
+// A list's count goes in slot 0 (written through an inline: its value's
+// stack slots sit below the caller's own, as in the original).
+static inline void SetScriptCount(ScriptObject* list, int n) {
+    SetScriptSlot(list, 0, ScriptValue::Make((n << 2) | 1));
+}
+
 #pragma push
 #pragma opt_common_subs off
 void SPlayer::NearChain(ScriptObject* list, u8 withSelf, f32 range) {
-    NearEntry e[0x28];
+    NearEntry e[6];
+    int k;
     int n = CollectChain(withSelf, 6, e, range);
     SortByDistance(n, e);
     if (n > 0x28) {
@@ -3390,28 +3397,30 @@ void SPlayer::NearChain(ScriptObject* list, u8 withSelf, f32 range) {
     }
     int in = 0;
     for (int i = 0; i < n; i++) {
-        if (!(e[i].mDistance > range)) {
-            in++;
+        if (e[i].mDistance > range) {
+            continue;
         }
+        in++;
     }
-    SetScriptSlot(list, 0, ScriptValue::Make((in << 2) | 1));
-    int k = 0;
+    SetScriptCount(list, in);
+    k = 0;
     for (int i = 0; i < n; i++) {
         if (e[i].mDistance <= range) {
-            SetScriptElement(list, k++, ScriptValue::Make(ScriptRawOf(e[i].mCreature->ScriptSelf())));
+            SetScriptElement(list, k, ScriptValue::Make(ScriptRawOf(e[k].mCreature->ScriptSelf())));
+            k++;
         }
     }
 }
 #pragma pop
 
 void SPlayer::ChainByKind(ScriptObject* list, u8 withSelf) {
-    NearEntry e[0x28];
+    NearEntry e[6];
     int n = CollectChain(withSelf, 6, e, 0.0f);
     SortByKind(n, e);
     if (n > 0x28) {
         n = 0x28;
     }
-    SetScriptSlot(list, 0, ScriptValue::Make((n << 2) | 1));
+    SetScriptCount(list, n);
     for (int i = 0; i < n; i++) {
         SetScriptElement(list, i, ScriptValue::Make(ScriptRawOf(e[i].mCreature->ScriptSelf())));
     }
@@ -3912,6 +3921,11 @@ extern "C" void fn_2_BC94C(SPlayer* p) {
 #endif
 }
 
+struct PsU8 {
+    /* 0x0 */ u16 mId;
+    /* 0x2 */ u8 mValue;
+};
+
 struct PsU16 {
     /* 0x0 */ u16 mId;
     /* 0x2 */ u16 mValue;
@@ -3945,6 +3959,8 @@ extern "C" void fn_2_BC9A4(SPlayer* p, const PsU16* msg) {
 #pragma push
 #pragma optimization_level 1
 extern "C" void fn_2_BCA20(SPlayer* p, PsU16List* msg) {
+    // Written twice: the declaration order differs by module.
+#ifdef MODULE_SERVER
     HostAddressParty(p);
     s16 n = msg->mCount;
     u16 id = p->mId;
@@ -3954,8 +3970,20 @@ extern "C" void fn_2_BCA20(SPlayer* p, PsU16List* msg) {
         HostWriteData(msg->mItems, n * 2);
         EndHostMsg();
     }
-#ifdef MODULE_SERVER
     gActingList.CreatureCall1((int)msg->mItems, p->mId);
+#else
+    u16 id;
+    s16 n;
+    PsU16List* list = msg;
+    HostAddressParty(p);
+    n = list->mCount;
+    id = p->mId;
+    if (BeginHostMsg(0x200)) {
+        HostWriteU16(id);
+        HostWriteS16(n);
+        HostWriteData(list->mItems, n * 2);
+        EndHostMsg();
+    }
 #endif
 }
 #pragma pop
@@ -3964,18 +3992,28 @@ extern "C" void fn_2_BCA20(SPlayer* p, PsU16List* msg) {
 #pragma push
 #pragma optimization_level 1
 extern "C" void fn_2_BCAB8(SPlayer* p, PsU16List* msg) {
+    // The declaration order differs (the server's later calls keep msg live).
+#ifdef MODULE_SERVER
+    PsU16List* list = msg;
+    s16 n;
+    u16 id;
+#else
+    u16 id;
+    s16 n;
+    PsU16List* list = msg;
+#endif
     HostAddressParty(p);
-    s16 n = msg->mCount;
-    u16 id = p->mId;
+    n = list->mCount;
+    id = p->mId;
     if (BeginHostMsg(0x201)) {
         HostWriteU16(id);
         HostWriteS16(n);
-        HostWriteData(msg->mItems, n * 2);
+        HostWriteData(list->mItems, n * 2);
         EndHostMsg();
     }
 #ifdef MODULE_SERVER
     gActingList.CreatureCall10(p->mId);
-    gActingList.CreatureCall1((int)msg->mItems, p->mId);
+    gActingList.CreatureCall1((int)list->mItems, p->mId);
 #endif
 }
 #pragma pop
@@ -4112,7 +4150,7 @@ extern "C" void fn_2_BD01C(SPlayer* p, const PsU16* msg) {
 }
 
 // 0x147: it cannot act.
-extern "C" void fn_2_BD0B8(SPlayer* p, const PsU16* msg) {
+extern "C" void fn_2_BD0B8(SPlayer* p, const PsU8* msg) {
     if (ActionId(p) != 2 && p->mHp > 0) {
         p->SetAction(new (p) StateSCreatureCanNotAction(p, msg->mValue, 0xFFFF));
     }
@@ -4263,11 +4301,6 @@ extern "C" void fn_2_BD5F8(SPlayer* p) {
 }
 
 // A player id and a byte.
-struct PsU8 {
-    /* 0x0 */ u16 mId;
-    /* 0x2 */ u8 mValue;
-};
-
 extern "C" void fn_2_BD61C(SPlayer* p, const PsU8* msg) {
     p->m48D = msg->mValue;
 }
