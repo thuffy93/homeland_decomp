@@ -27,7 +27,7 @@ void fn_8002FFD4();
 void fn_8002FC38();
 void fn_8002FA24(int a, int b);
 void fn_80030228(f32* uv, int a, const void* rect); // a texture rectangle's UVs
-void fn_8000B180(f32 t, const void* style, int a, const void* rect); // a window
+void fn_8000B180(int a, const void* style, int b, const void* rect, f32 t); // a window (unk_8000A918.cpp)
 int fn_8002D72C(const char* text);
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, int frac);
@@ -338,11 +338,35 @@ struct HelpRect {
 static const u8 sOddSlots[4] = {1, 3, 5, 7};
 static const u8 sEvenSlots[4] = {0, 2, 4, 6};
 
-static const Vec3 sCursor[4] = {
-    Vec3(20.0f, 50.0f, 0.0f), Vec3(-20.0f, 50.0f, 0.0f), Vec3(-20.0f, 18.0f, 0.0f), Vec3(20.0f, 18.0f, 0.0f)};
+// The cursor's corners (plain data, copied whole).
+struct SpiralQuad {
+    f32 p[4][3];
+};
+static const SpiralQuad sCursor = {{{20.0f, 50.0f, 0.0f}, {-20.0f, 50.0f, 0.0f}, {-20.0f, 18.0f, 0.0f}, {20.0f, 18.0f, 0.0f}}};
+
+// A texture rectangle's corners (copied whole).
+struct SpiralUV {
+    f32 v[4];
+};
 
 #define WGPIPE (*(volatile f32*)0xCC008000)
 
+struct HelpBox : HelpRect {
+    HelpBox(int x, int y, f32 w, f32 h) {
+        f32 b[2];
+        b[0] = w;
+        b[1] = h;
+        mX0 = x;
+        mY0 = y;
+        mX1 = mX0 + (int)b[0];
+        mY1 = mY0 + (int)b[1];
+    }
+};
+static inline SpiralUV TexUV(SpiralRect* r) {
+    SpiralUV t;
+    fn_80030228(t.v, 3, r);
+    return t;
+}
 void MenuFrameSpiral::Draw() {
     if (mState == 4) {
         return;
@@ -352,10 +376,7 @@ void MenuFrameSpiral::Draw() {
     for (int i = mCount - 1; i >= 0; i--) {
         fn_3_7A18(this, i);
     }
-    Vec3 quad[4];
-    for (int i = 0; i < 4; i++) {
-        quad[i] = sCursor[i];
-    }
+    SpiralQuad corners = sCursor;
     Color color;
     *(u32*)&color = *(const u32*)&COLOR_WHITE;
     switch (mState) {
@@ -374,36 +395,30 @@ void MenuFrameSpiral::Draw() {
     f32 r[3][4];
     PSMTXRotRad(r, 'z', -mAngle);
     PSMTXConcat(m, r, m);
-    PSMTXMultVecArray(m, quad, quad, 4);
+    PSMTXMultVecArray(m, (Vec3*)corners.p, (Vec3*)corners.p, 4);
     fn_8002F108();
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
     GXSetBlendMode(1, 4, 5, 0);
     GXSetChanMatColor(4, color);
     GXSetTevOp(0, 0);
-    f32 t[4];
-    fn_80030228(t, 3, &sCursorRect);
-    f32 uv[4];
-    uv[0] = t[0];
-    uv[1] = t[1];
-    uv[2] = t[2];
-    uv[3] = t[3];
+    SpiralUV uvs = TexUV(&sCursorRect);
     fn_8002FA24(1, 3);
-    WGPIPE = quad[0].x;
-    WGPIPE = quad[0].y;
-    WGPIPE = uv[0];
-    WGPIPE = uv[1];
-    WGPIPE = quad[1].x;
-    WGPIPE = quad[1].y;
-    WGPIPE = uv[2];
-    WGPIPE = uv[1];
-    WGPIPE = quad[2].x;
-    WGPIPE = quad[2].y;
-    WGPIPE = uv[2];
-    WGPIPE = uv[3];
-    WGPIPE = quad[3].x;
-    WGPIPE = quad[3].y;
-    WGPIPE = uv[0];
-    WGPIPE = uv[3];
+    WGPIPE = corners.p[0][0];
+    WGPIPE = corners.p[0][1];
+    WGPIPE = uvs.v[0];
+    WGPIPE = uvs.v[1];
+    WGPIPE = corners.p[1][0];
+    WGPIPE = corners.p[1][1];
+    WGPIPE = uvs.v[2];
+    WGPIPE = uvs.v[1];
+    WGPIPE = corners.p[2][0];
+    WGPIPE = corners.p[2][1];
+    WGPIPE = uvs.v[2];
+    WGPIPE = uvs.v[3];
+    WGPIPE = corners.p[3][0];
+    WGPIPE = corners.p[3][1];
+    WGPIPE = uvs.v[0];
+    WGPIPE = uvs.v[3];
     fn_8002FC38();
     const char* help = mItems[mSel]->GetHelp(mUser);
     if (mHelpX < 0 || mHelpY < 0 || !help) {
@@ -426,13 +441,9 @@ void MenuFrameSpiral::Draw() {
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     f32 w = fn_8002D72C(help) + 0x10;
-    HelpRect box;
-    box.mX0 = mHelpX;
-    box.mY0 = mHelpY;
-    box.mY1 = mHelpY + (int)36.0f;
-    box.mX1 = mHelpX + (int)w;
+    HelpBox box(mHelpX, mHelpY, w, 36.0f);
     fn_8002F108();
-    fn_8000B180(shown, sHelpStyle, 0, &box);
+    fn_8000B180(0, sHelpStyle, 0, &box, shown);
     if (1.0f == shown) {
         fn_8002FFD4();
         GXSetChanMatColor(4, lbl_804D5C8C);
