@@ -3479,8 +3479,10 @@ void SPlayer::NearParty(ScriptObject* list) {
     int m = 0;
     for (SCreature* c = ResolveFirst(leader); c; c = c->GetLinked(1)) {
         if (c != this) {
-            hands[m].mCreature = c;
-            hands[m++].mDistance = fn_8000874C(&pos, &c->mPos);
+            NearEntry* h = &hands[m];
+            h->mCreature = c;
+            h->mDistance = fn_8000874C(&pos, &c->mPos);
+            m++;
             SPlayer* p = c->mType == 0x8011 ? (SPlayer*)c : 0;
             if (p) {
                 NearEntry more[NEAR_PARTY_MAX];
