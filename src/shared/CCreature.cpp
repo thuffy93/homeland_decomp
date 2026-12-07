@@ -3403,18 +3403,17 @@ extern "C" void fn_3_268F4(CCreature* c, const u8* msg) {
 #pragma push
 #pragma optimization_level 2
 extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
-    s16 who = *(const s16*)(msg + 4);
-    u8 kind = msg[2];
+    int kind = msg[2];
     int motions[5] = {0xB0, 0xB1, 0xB2, 0xB3, 0xB4};
     ActionTarget target;
     int motion = motions[kind - 2];
     ActionTargetReader reader((void*)(msg + 0xC), *(const u32*)(msg + 8));
     reader.Next(&target);
     EffectParam param(0x63, 0x21);
-    param.unk4 = who;
+    param.unk4 = *(const s16*)(msg + 4);
     param.unk8 = motion;
     c->StartEffect(&param);
-    s16 length = MotionLength(motion, *(int*)((u8*)c->mModel + 0xBC44));
+    int length = MotionLength(motion, *(int*)((u8*)c->mModel + 0xBC44));
     CCreature* other = FindCreature(target.mId);
     switch (kind) {
     case 3:
