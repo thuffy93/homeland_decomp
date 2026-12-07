@@ -5,7 +5,35 @@
 // 0x17E. Placeholder names.
 // NONMATCHING: draft (in progress).
 #include "types.h"
+// The unit's .rodata (both modules): the host blocks, then more
+// unreferenced header constants (the same block as SCreature.cpp's, here
+// before the host table; it ends with two u16 lists of the client messages
+// a joining player may send), the host table and the zone sizes. Names are
+// placeholders.
+#define HOSTRODATA_TABLE_ONLY
+#include "types.h"
+static const u32 sRodataHead[2] = {0, 0};
+static const u32 sRodataHead6[2] = {6, 0};
+static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
+static const u32 sPlayerRodata[116] = {
+    0x1EC, 0x1EC, 0x1EC, 0x34, 0x1, 0x20, 0x1, 0x1EC,
+    0x1, 0x1, 0x1, 0x1, 0x1, 0x2, 0xC, 0xC,
+    0x2, 0x4, 0x4, 0x2, 0x2, 0x6, 0x18, 0x80,
+    0x84, 0x4, 0x4, 0x2, 0xC, 0x2, 0x4, 0x8,
+    0x4C, 0x4, 0x6, 0x80, 0x1C, 0x1C, 0x4, 0x4,
+    0x8, 0x8, 0x4, 0xC, 0x2, 0x4, 0x2, 0x2,
+    0x2, 0x8, 0x8, 0x8, 0x4, 0x4, 0x2, 0x2,
+    0x10, 0x1EC, 0x10, 0x1EC, 0xC, 0x2, 0x4, 0x2E,
+    0x2, 0x2E, 0x2, 0xC, 0x2, 0x4, 0x2, 0x4,
+    0x8, 0x10, 0x8, 0xC, 0x2, 0x2, 0x4, 0x4,
+    0x2, 0x2, 0x2, 0x4, 0x8, 0x8, 0x4, 0x8,
+    0x4, 0x4, 0x4, 0x4, 0x4, 0x4, 0x4, 0x4,
+    0x82, 0x4, 0x4, 0x20, 0x4, 0x1, 0x6, 0x4,
+    0x1, 0x1, 0x1EC, 0x1070108, 0x109010A, 0x112012F, 0x1300140, 0xFFFF0000,
+    0x1070108, 0x109010A, 0x12F0130, 0x140FFFF,
+};
 #include "game/HostRodata.h"
+static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
 #include "game/SCreature.h"
 #include "game/StateS.h"
 #include "game/HostMsg.h"
@@ -276,7 +304,8 @@ SPlayer::SPlayer(int type, int a, const char* name) : SCreature(type, a) {
     SetAction(0);
     SetAliveState(0);
     if (a == 0x1D) {
-        mResistFlags |= 0x40;
+        static const u32 kFlag = 0x40;
+        mResistFlags |= kFlag;
     }
     mHandsReady = 0;
     mWaitingTurn = 0;
@@ -314,7 +343,7 @@ SPlayer::~SPlayer() {
 #ifdef MODULE_SERVER
 static inline void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32 look, u8 m44, s8 m161, s8 m162,
                        f32 m58, f32 m5C, u8 noWarp, s16 hp, s16 power, u8 m14, u32 exp, const char* name,
-                       const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, s16 m24, u8 m160, s8 m20,
+                       const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, u16 m24, u8 m160, s8 m20,
                        u8 m48, u8 flags) {
     if (BeginHostMsg(0x17E)) {
         HostWriteId(id);
@@ -350,7 +379,7 @@ static inline void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 ki
 #else
 static void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32 look, u8 m44, s8 m161, s8 m162,
                        f32 m58, f32 m5C, u8 noWarp, s16 hp, s16 power, u8 m14, u32 exp, const char* name,
-                       const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, s16 m24, u8 m160, s8 m20,
+                       const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, u16 m24, u8 m160, s8 m20,
                        u8 m48, u8 flags);
 #endif
 
@@ -383,7 +412,7 @@ void SPlayer::V90(int noWarp) {
     Vec2 pos = p->mPos;
     SendPlayer(p->mId, &pos, &p->mFacing, p->unk2, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
                p->mHp, p->mPower, p->unk14, p->mExp, p->GetName(), items, *p->GetCharge(), look4,
-               p->mParams.GetMask(), p->mState40, p->m24S, p->m160, p->mSkill20, p->mFlags48, flags.mBits[0]);
+               p->mParams.GetMask(), p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48, flags.mBits[0]);
 #else
     u16 id = p->mId;
     Vec2 pos = p->mPos;
@@ -397,7 +426,7 @@ void SPlayer::V90(int noWarp) {
     int* charge = p->GetCharge();
     const char* name = p->GetName();
     SendPlayer(id, &pos, &facing, kind, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp, hp, power, m14, exp,
-               name, items, *charge, look4, mask, p->mState40, p->m24S, p->m160, p->mSkill20, p->mFlags48,
+               name, items, *charge, look4, mask, p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48,
                flags.mBits[0]);
 #endif
 #ifndef MODULE_SERVER
@@ -425,14 +454,14 @@ void SPlayer::V90(int noWarp) {
 #ifndef MODULE_SERVER
 static void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32 look, u8 m44, s8 m161, s8 m162,
                        f32 m58, f32 m5C, u8 noWarp, s16 hp, s16 power, u8 m14, u32 exp, const char* name,
-                       const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, s16 m24, u8 m160, s8 m20,
+                       const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, u16 m24, u8 m160, s8 m20,
                        u8 m48, u8 flags) {
     if (BeginHostMsg(0x17E)) {
-        HostWriteId(id);
+        HostWriteS16((int)id);
         HostWriteFloat(pos->x);
         HostWriteFloat(pos->y);
         HostWriteFloat(*facing);
-        HostWriteId(kind);
+        HostWriteS16((int)kind);
         HostWriteU32(look);
         HostWriteU8(m44);
         HostWriteS8(m161);
@@ -594,6 +623,11 @@ void TellPlayer(SCreature* c, int cause) {
     if (c != ResolveFirst(c)) {
         HANG();
     }
+    static const u32 kLead = 0x4000;
+    static const u32 kFlagA = 0x40000;
+    static const u32 kFlagB = 0x10000;
+    static const u32 kFlagC = 0x1000;
+    static const u32 kFlagD = 0x20000;
     u32 lead = 0;
     u32 all = 0;
     u32 kept = 0;
@@ -606,22 +640,22 @@ void TellPlayer(SCreature* c, int cause) {
             kept |= (m->mResistFlags & 0x3F) << 7;
             break;
         case 0x14:
-            lead |= 0x4000;
+            lead |= kLead;
             break;
         case 0x1D:
-            all |= 0x40000;
+            all |= kFlagA;
             break;
         case 0x16:
-            all |= 0x10000;
+            all |= kFlagB;
             break;
         case 0x1F0:
-            all |= 0x10000;
+            all |= kFlagB;
             break;
         case 0x1F1:
-            all |= 0x1000;
+            all |= kFlagC;
             break;
         case 0x1F2:
-            all |= 0x20000;
+            all |= kFlagD;
             break;
         }
     }
@@ -1645,15 +1679,17 @@ static int MeetBeside(SCreature* a, SCreature* b) {
     }
     Vec2 from = a->mPos;
     Vec2 to = b->mPos;
+    f32 dir;
+    f32 start, base, limit, distance, offset;
     f32 angle;
     fn_800087E0(&angle, &to, &from);
-    f32 offset = 0.0f;
-    f32 start = offset;
-    f32 base = angle;
-    f32 limit = 3.1415927f;
-    f32 distance = 2.0f + (a->Base()->mRadius + b->Base()->mRadius);
+    offset = 0.0f;
+    start = offset;
+    base = angle;
+    limit = 3.1415927f;
+    distance = 2.0f + (a->Base()->mRadius + b->Base()->mRadius);
     while (offset < limit) {
-        f32 dir = NormalizeAngle(base + NormalizeAngle(offset));
+        dir = NormalizeAngle(base + NormalizeAngle(offset));
         Vec2 at = to;
         fn_800088D0(&at, &dir, distance);
         a->mPos = at;
@@ -1666,7 +1702,7 @@ static int MeetBeside(SCreature* a, SCreature* b) {
         }
         a->mPos = from;
         if (offset <= start) {
-            offset = 0.08726646f - offset;
+            offset = 0.08726647f - offset;
         } else {
             offset = -offset;
         }
@@ -3174,7 +3210,7 @@ void SPlayer::V174(mpsStream* s) {
 void SPlayer::V178(mpsStream* s) {
     s16 hp;
     s16 power;
-    RescaleStats(&hp, &power, this, mSkill20, 0);
+    RescaleStats(&hp, &power, this, (u8)mSkill20, 0);
     s->WriteData(mName, 0xD);
     s->WriteS16(*(s16*)&unk6[6]);
     s->WriteS16(hp);
