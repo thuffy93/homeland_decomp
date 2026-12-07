@@ -890,7 +890,9 @@ done:
 // Faces an angle and locks the facing.
 extern "C" void fn_3_20AD4(CCreature* c, const f32* angle) {
     c->mFlags23 &= ~0x10;
-    c->SetFacing(*angle);
+    if (!(c->mFlags23 & 0x10)) {
+        c->mFacing = *angle;
+    }
     if (!(c->mFlags23 & 0x10)) {
         c->mFacing2E8 = c->mFacing;
     }
@@ -3667,8 +3669,9 @@ extern "C" void fn_3_273F4(CCreature* c, const u8* msg) {
         c->mFlags22 &= ~0x40;
     }
     if (((const s8*)msg)[3]) {
+        const char* t = ((const s8*)msg)[2] ? lbl_3_rodata_26C48 : lbl_3_rodata_26C4C;
         FloatText* text = &c->mFloatText;
-        text->ShowDefault(((const s8*)msg)[2] ? lbl_3_rodata_26C48 : lbl_3_rodata_26C4C);
+        text->ShowDefault(t);
     }
 }
 
@@ -3881,7 +3884,7 @@ extern "C" void fn_3_27D30(CCreature* c) {
 
 // An animation, or an effect while it lasts.
 extern "C" void fn_3_27D50(CCreature* c, const u8* msg) {
-    s16 frames = *(const s16*)(msg + 4);
+    int frames = *(const s16*)(msg + 4);
     if (frames != 0) {
         EffectParam param;
         param.mId = 0x15;
@@ -3891,7 +3894,7 @@ extern "C" void fn_3_27D50(CCreature* c, const u8* msg) {
         c->StartEffect(&param);
     } else {
         s16 hold = *(const s16*)(msg + 6);
-        CreatureEffect(c, msg[2], 2, 0, hold == 0, hold > 0 ? hold : 0, 1);
+        CreatureEffect(c, msg[2], 2, 0, hold == 0 ? true : false, hold > 0 ? hold : 0, 1);
     }
 }
 
