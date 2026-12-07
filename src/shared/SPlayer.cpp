@@ -3784,6 +3784,19 @@ struct PsPutAt {
 };
 
 // 0x138: it stands somewhere (0x18A).
+// A creature's position and facing, to the host (0x188 / 0x18A). The alone
+// copies send through this inline (it orders their temporaries).
+static inline void SendPosition(int type, u16 id, u8 mode, f32 x, f32 y, Facing facing) {
+    if (BeginHostMsg(type)) {
+        HostWriteU16(id);
+        HostWriteU8(mode);
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(facing.v);
+        EndHostMsg();
+    }
+}
+
 extern "C" void fn_2_BC31C(SPlayer* p, const PsPutAt* msg) {
     if (!p->CanGuard()) {
         if (p->mNoWarp > 0) {
@@ -3796,6 +3809,7 @@ extern "C" void fn_2_BC31C(SPlayer* p, const PsPutAt* msg) {
         }
         p->mActionPending = 1;
         HostAddressParty(p);
+#ifdef MODULE_SERVER
         u8 mode = msg->mMode;
         Facing facing = *(const Facing*)&msg->mFacing;
         f32 x = p->mPos.x;
@@ -3809,6 +3823,9 @@ extern "C" void fn_2_BC31C(SPlayer* p, const PsPutAt* msg) {
             HostWriteFloat(facing.v);
             EndHostMsg();
         }
+#else
+        SendPosition(0x18A, p->mId, msg->mMode, p->mPos.x, p->mPos.y, *(const Facing*)&msg->mFacing);
+#endif
     }
 }
 
@@ -3874,6 +3891,7 @@ extern "C" void fn_2_BC5F4(SPlayer* p, const PsPutAt* msg) {
         }
         p->mActionPending = 0;
         HostAddressParty(p);
+#ifdef MODULE_SERVER
         u8 mode = msg->mMode;
         Facing facing = *(const Facing*)&p->mFacing;
         f32 x = p->mPos.x;
@@ -3887,6 +3905,9 @@ extern "C" void fn_2_BC5F4(SPlayer* p, const PsPutAt* msg) {
             HostWriteFloat(facing.v);
             EndHostMsg();
         }
+#else
+        SendPosition(0x188, p->mId, msg->mMode, p->mPos.x, p->mPos.y, *(const Facing*)&p->mFacing);
+#endif
     }
 }
 
