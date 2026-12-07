@@ -4,6 +4,7 @@
 // four) and leader, and its turn wait; it announces itself with message
 // 0x17E. Placeholder names.
 // NONMATCHING: draft (in progress).
+#include "game/MaxPlayers.h"
 #include "types.h"
 // The unit's .rodata (both modules): the host blocks, then more
 // unreferenced header constants (the same block as SCreature.cpp's, here
@@ -544,13 +545,15 @@ extern "C" void fn_2_B3938(SCreature* c) {
     if (c->CanGuard()) {
         return;
     }
-    SCreature* chain[0x12];
-    u16 fallen[0x30];
+    SCreature* chain[CAMERA_SLOTS];
+    u16 fallen[CAMERA_SLOTS];
     u32 count = 0;
     u32 nFallen = 0;
+    CreatureRef it;
+    it.mCreature = 0;
     SlotA first;
     first.Set(c);
-    CreatureRef it = *(CreatureRef*)&first;
+    it = *(CreatureRef*)&first;
     while (it.mCreature) {
         SCreature* m = ((SlotA*)&it)->Get();
         if (!m->V150()) {
