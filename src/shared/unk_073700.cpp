@@ -160,15 +160,13 @@ void FloatText::Show(const char* text, const u32* color) {
         return;
     }
     for (int i = 2; i > 0; i--) {
-        Line* l = &mLines[i];
-        Line* prev = &mLines[i - 1];
-        strcpy(l->mText, prev->mText);
-        l->mTime = prev->mTime;
-        l->mColor[0] = prev->mColor[0];
-        l->mColor[1] = prev->mColor[1];
-        l->mColor[2] = prev->mColor[2];
-        l->mColor[3] = prev->mColor[3];
-        l->mDelay = prev->mDelay;
+        strcpy(mLines[i].mText, mLines[i - 1].mText);
+        mLines[i].mTime = mLines[i - 1].mTime;
+        mLines[i].mColor[0] = mLines[i - 1].mColor[0];
+        mLines[i].mColor[1] = mLines[i - 1].mColor[1];
+        mLines[i].mColor[2] = mLines[i - 1].mColor[2];
+        mLines[i].mColor[3] = mLines[i - 1].mColor[3];
+        mLines[i].mDelay = mLines[i - 1].mDelay;
     }
     strncpy(mLines[0].mText, text, 0x1E);
     mLines[0].mText[0x1E] = 0;
