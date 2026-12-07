@@ -15,7 +15,11 @@ ActionTarget& ActionTarget::operator=(const ActionTarget& o) {
     mId = o.mId;
     mFlags = o.mFlags;
     unk7 = o.unk7;
-    mMove = o.mMove;
+    // (the move's words are copied as one block)
+    struct Words {
+        u32 w[4];
+    };
+    *(Words*)&mMove = *(const Words*)&o.mMove;
     unkA = o.unkA;
     unkB = o.unkB;
     unkC = o.unkC;
