@@ -1099,8 +1099,9 @@ struct KnockEffect {
 extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     u8 flags = TD(t, u8, 0x19);
+    EffectParam e;
+    KnockEffect& k = *(KnockEffect*)&e;
     if (flags & 4) {
-        EffectParam e;
         e.unk4 = frame;
         InitDamage(e);
         e.unkC = -2;
@@ -1111,7 +1112,6 @@ extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const Ac
     u8 moved = flags & 1;
     u32 hurt = (flags >> 1) & 1;
     if (moved || hurt) {
-        KnockEffect k;
         k.unk4 = 0;
         k.mId = 0x1D;
         k.mFrame = frame;
@@ -1134,9 +1134,8 @@ extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const Ac
             k.mDamage = TD(t, s16, 0x10);
             k.mElement = TD(t, u8, 0x17);
         }
-        target->StartEffect((EffectParam*)&k);
+        target->StartEffect(&e);
     } else if (TD(t, s8, 0x1A)) {
-        EffectParam e;
         e.mId = 0x64;
         e.unk4 = frame;
         if (TD(t, s16, 0x14) == 0) {
