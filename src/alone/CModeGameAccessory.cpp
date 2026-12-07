@@ -433,8 +433,8 @@ struct UV {
 
 static inline void SetUV(UV* uv, const Sprite* s) {
     uv->u0 = s->u;
-    uv->v0 = s->v;
     uv->u1 = s->u + s->w;
+    uv->v0 = s->v;
     uv->v1 = s->v + s->h;
 }
 
@@ -480,8 +480,11 @@ void CModeGameAccessory::DrawScreen() {
         if (fn_80006C40(item)) {
             f32 s = mSlotScale[i];
             f32 off = 24.0f * (1.0f - s);
-            ScreenRect uv((item % 10) * 48, (item / 10) * 48, (item % 10) * 48 + 48, (item / 10) * 48 + 48);
-            fn_8003040C(0x12, &uv, 233.0f + off + 51.0f * (i % 5), 37.0f + off + 51.0f * (i / 5), 900.0f, s, s);
+            uv.u0 = (item % 10) * 48;
+            uv.v0 = (item / 10) * 48;
+            uv.u1 = (item % 10) * 48 + 48;
+            uv.v1 = (item / 10) * 48 + 48;
+            fn_8003040C(0x12, (ScreenRect*)&uv, 233.0f + off + 51.0f * (i % 5), 37.0f + off + 51.0f * (i / 5), 900.0f, s, s);
         }
     }
     if (mLabelFade > 0.0f) {
