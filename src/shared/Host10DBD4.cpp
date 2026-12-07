@@ -75,6 +75,16 @@ struct PlaceArgs {
 };
 
 f32 GetModelSize(int kind);
+
+// Where a spot search stands (as Creature_2.cpp's SpotState).
+struct SpotState {
+    /* 0x00 */ Vec2 mPos;
+    /* 0x08 */ u8 mOutside;
+    /* 0x0C */ u32 mRing;
+    /* 0x10 */ u32 mStep;
+    /* 0x14 */ s8 mRestart;
+    /* 0x15 */ s8 mOtherSide;
+};
 u8 WorldQuery1();
 int TeamCall1173DC(s16 map);
 f32 NormalizeAngle(f32 angle);
@@ -84,10 +94,10 @@ int fn_8001A938(void* rng, int lo, int hi); // a random int in [lo, hi]
 f32 fn_8001AA98(void* rng, f32 lo, f32 hi); // a random float
 f32 fn_8000874C(const Vec2* from, const Vec2* to); // the distance
 #ifdef MODULE_SERVER
-u8 fn_4_E5B24(PlaceArgs* args, Vec2* out);
+u8 fn_4_E5B24(PlaceArgs* args, SpotState* st, f32 size);
 #define FindSpawnPlace fn_4_E5B24
 #else
-u8 fn_2_1F9DC(PlaceArgs* args, Vec2* out);
+u8 fn_2_1F9DC(PlaceArgs* args, SpotState* st, f32 size);
 #define FindSpawnPlace fn_2_1F9DC
 #endif
 }
@@ -192,9 +202,8 @@ void Host10DD80(void* p) {
 // Spawns an entry near a position.
 SCreature* EventSpawnAt(ZoneEvent* ev, const Vec2* pos, int b) {
     SpawnEntry* e = &ev->mEntries[EventPick(ev)];
-    GetModelSize(e->mKind);
-    Vec2 out;
-    u8 flag = 1;
+    f32 size = GetModelSize(e->mKind);
+    SpotState st;
     PlaceArgs args;
     args.mZone = ev->mZone;
     args.mPos.x = pos->x;
@@ -208,10 +217,11 @@ SCreature* EventSpawnAt(ZoneEvent* ev, const Vec2* pos, int b) {
     args.m24 = 3;
     args.m28 = 0xFFFF;
     args.m2A = -1;
-    if (!FindSpawnPlace(&args, &out)) {
+    st.mRestart = 1;
+    if (FindSpawnPlace(&args, &st, size) == 0) {
         return 0;
     }
-    return ev->mZone->Spawn(e->mClass, e->mKind, 0, b, out.x, out.y);
+    return ev->mZone->Spawn(e->mClass, e->mKind, 0, b, st.mPos.x, st.mPos.y);
 }
 
 // Spawns an entry at a free zone point, away from the players (and from
