@@ -626,7 +626,8 @@ void ReplyList(Request* r, u8 count, u16* ids, int result) {
     ScriptValue a = Value((result << 2) | 1);
     if (Reply(r, &a)) {
         for (int i = 0; i < count; i++) {
-            ScriptValue e = Value((ids[i] << 2) | 1);
+            ScriptValue e;
+            e.Make((ids[i] << 2) | 1);
             SetScriptElement(r->mList, i, e);
         }
     }
@@ -642,7 +643,8 @@ void ReplyObjects(Request* r, u8 count, u16* ids, int result) {
             r->mIds[i] = ids[i];
         }
         for (int j = 0; j < count; j++) {
-            ScriptValue e = Value((*(u16*)((u8*)SBC_8001983C(gIdObjects, ids[j]) + 2) << 2) | 1);
+            ScriptValue e;
+            e.Make((*(u16*)((u8*)SBC_8001983C(gIdObjects, ids[j]) + 2) << 2) | 1);
             SetScriptElement((ScriptObject*)r->mChoice, j, e);
         }
     }
