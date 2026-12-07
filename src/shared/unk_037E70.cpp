@@ -80,9 +80,11 @@ void CreatureMover::Update(CCreature* creature) {
             }
         }
         u8 nearer = 0;
-        if (distance >= 0.1f) {
-            f32 angle;
-            fn_800087E0(&angle, (const Vec2*)&creature->mPos, &mTo);
+        if (!(distance < 0.1f)) {
+            f32 dir;
+            f32 a;
+            fn_800087E0(&a, (const Vec2*)&creature->mPos, &mTo);
+            f32 angle = a;
             if (creature->V74() && !(creature->mFlags21 & 0x80)) {
                 creature->SetFacing(NormalizeAngle(angle + NormalizeAngle(0.7853982f)));
                 creature->SetModelFlag(1);
@@ -105,7 +107,7 @@ void CreatureMover::Update(CCreature* creature) {
             if (distance < step) {
                 step = distance;
             }
-            f32 dir = angle;
+            dir = angle;
             fn_800088D0(&creature->mPos, &dir, step);
             f32 now;
             fn_800087E0(&now, (const Vec2*)&creature->mPos, &mTo);
@@ -130,9 +132,10 @@ void CreatureMover::Update(CCreature* creature) {
         CCreature* target = FindCreature(mFaceId);
         if (target) {
             creature->mTurning = 0;
-            if (target && creature->mPos != target->mPos) {
+            const Vec2& to = target->mPos;
+            if (target && creature->mPos != to) {
                 f32 angle;
-                fn_800087E0(&angle, (const Vec2*)&creature->mPos, &target->mPos);
+                fn_800087E0(&angle, (const Vec2*)&creature->mPos, &to);
                 creature->SetFacing(angle);
             }
         } else {
