@@ -126,22 +126,6 @@ public:
     void Add(void* item, int lo, int hi);
 };
 
-struct ReactionWords {
-    s16 v[8];
-};
-// The shown reaction state copied from the real one (as the implicit
-// assignment of the reaction class copies it).
-struct ReactionCopy {
-    /* 0x00 */ u8 m0[0x11];
-    /* 0x12 */ ReactionWords m12;
-    /* 0x22 */ u8 m22[3];
-    /* 0x25 */ struct Gap {
-        u8 b[7];
-        Gap& operator=(const Gap&) { return *this; }
-    } m25;
-    /* 0x2C */ int m2C;
-};
-
 inline void CreatureInit(Creature* cr, int type, int a, int b, const f32* facing) {
     CCreature* c = (CCreature*)cr;
     for (int i = 2; i >= 0; i--) {
@@ -150,7 +134,7 @@ inline void CreatureInit(Creature* cr, int type, int a, int b, const f32* facing
     fn_3_85308(c, type, a, b, facing);
 }
 
-CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f)
+CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, s16 f)
     : Creature(type, a, b, (const f32*)c), mCondition(this), mShownCondition(this), mBinds(0), mFlags36D(0), m3B4(0) {
     if (!((mFlags23 >> 4) & 1)) {
         mFacing2E8 = *(const f32*)c;
@@ -168,7 +152,7 @@ CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, int f)
     mPower338 = mPower;
     mConditionMax = GetMaxHp();
     mPowerMax33A = GetMaxPower();
-    *(ReactionCopy*)&mShownCondition = *(ReactionCopy*)&mCondition;
+    mShownCondition = mCondition;
     CF(int, 0x340) = mExp;
     CF(s16, 0x344) = 0;
     CF(u8, 0x346) = mLevel;

@@ -656,7 +656,7 @@ public:
 
 class CCreature : public Creature {
 public:
-    CCreature(int id, int flags, int a, int b, int c, int d, int e, int f); // fn_3_1F300 (placeholder args)
+    CCreature(int id, int flags, int a, int b, int c, int d, int e, s16 power); // fn_3_1F300 (placeholder args)
     static void* operator new(unsigned long size); // fn_3_1F868: from the object table
     static void operator delete(void* p);                                   // fn_3_1F8B4
     void InitModel(int model, int a); // fn_3_21738 (placeholder)
