@@ -1007,15 +1007,13 @@ Vec3 CCreature::GetPosition() {
     Vec3 p;
     fn_80008E84(&p, &mPos);
     if (CF(int, 0x350) == 1) {
-        p.x += CF(f32, 0x358) * (f32)cos(CF(f32, 0x35C));
+        f32 c = cos(CF(f32, 0x35C));
+        p.x += CF(f32, 0x358) * c;
     }
     f32 ground = GroundHeight();
-    p.y = fn_3_21258(this) + ground;
-    Vec3 out;
-    out.x = p.x;
-    out.y = p.y;
-    out.z = p.z;
-    return out;
+    f32 h = fn_3_21258(this);
+    p.y = h + ground;
+    return p;
 }
 
 
@@ -1245,10 +1243,7 @@ void CCreature::InitModel(int model, int mode) {
         while (true) {
         }
     }
-    Vec3 pos;
-    pos.x = mPos.x;
-    pos.y = 0.0f;
-    pos.z = mPos.y;
+    Vec3 pos(mPos.x, 0.0f, mPos.y);
     f32 angle;
     if (mode == 2) {
         angle = mFacing;
