@@ -347,23 +347,33 @@ static inline void TakeDamage(ActionTarget* t, CCreature* target, CCreature* act
 // Kind 1: a creature knocked down (the 0x33 technique also shows its effect).
 #pragma push
 #pragma optimization_level 2
+static inline void StartBound(CCreature* target, int frame) {
+    EffectParam e;
+    e.unk4 = frame;
+    InitCondition(e);
+    e.unk8 = 0xD8;
+    target->StartEffect(&e);
+    fn_3_1F928(target, 0, (s16)(frame + 20));
+}
+
+static inline void StartUnbound(CCreature* target, int frame) {
+    EffectParam e;
+    e.unk4 = frame;
+    e.mId = 0x64;
+    e.unk8 = lbl_3_rodata_268DC;
+    target->StartEffect(&e);
+}
+
+// The down flag is a signed byte at 0x8 (TD comes later in this file).
 extern "C" void fn_3_DB18(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     if (param->a == 2 && param->b == 0x33) {
-        if ((s8)t->unkA.unk0) {
-            EffectParam e(0x63, 0x21);
-            e.unk4 = frame;
-            e.unk8 = 0xD8;
-            target->StartEffect(&e);
-            fn_3_1F928(target, 0, (s16)(frame + 20));
+        if (*(s8*)((u8*)t + 8)) {
+            StartBound(target, frame);
         } else {
-            EffectParam e;
-            e.mId = 0x64;
-            e.unk4 = frame;
-            e.unk8 = lbl_3_rodata_268DC;
-            target->StartEffect(&e);
+            StartUnbound(target, frame);
         }
-    } else if ((s8)t->unkA.unk0) {
+    } else if (*(s8*)((u8*)t + 8)) {
         fn_3_1F928(target, 0, frame);
     }
 }
