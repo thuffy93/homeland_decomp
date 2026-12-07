@@ -1091,6 +1091,17 @@ static inline void SendFacings(u32 k, AngleSlot* f) {
     }
 }
 
+// The leave message (0x1D7).
+static inline void SendLeave(u16 id, Angle facing, u8 sides, u8 cause) {
+    if (BeginHostMsg(0x1D7)) {
+        HostWriteU16(id);
+        HostWriteFloat(facing.value);
+        HostWriteU8(sides);
+        HostWriteU8(cause);
+        EndHostMsg();
+    }
+}
+
 u8 SCreature::Leave(u8 both, u8 send, u8 cause) {
     static const u8 kFront = 1;
     static const u8 kBack = 2;
@@ -1115,15 +1126,7 @@ u8 SCreature::Leave(u8 both, u8 send, u8 cause) {
     }
     if (sides && send) {
         mZone->Touch();
-        Angle facing = *(Angle*)&mFacing;
-        u16 id = mId;
-        if (BeginHostMsg(0x1D7)) {
-            HostWriteU16(id);
-            HostWriteFloat(facing.value);
-            HostWriteU8(sides);
-            HostWriteU8(cause);
-            EndHostMsg();
-        }
+        SendLeave(mId, *(Angle*)&mFacing, sides, cause);
     }
     return sides;
 }
@@ -1328,6 +1331,25 @@ u8 SCreature::FindHandsPos(Vec2* mine, Vec2* theirs, SCreature* other, int side)
     return 1;
 }
 
+// The 0x1DB message: the creature's m3E value and flag.
+static inline void SendM3E(SCreature* c) {
+#ifdef MODULE_SERVER
+    u16 id = c->mId;
+    s8 bit = c->unk21 & 1;
+    u16 v = c->m3EU;
+#else
+    s8 bit = c->unk21 & 1;
+    u16 v = c->m3EU;
+    u16 id = c->mId;
+#endif
+    if (BeginHostMsg(0x1DB)) {
+        HostWriteU16(id);
+        HostWriteU16(v);
+        HostWriteS8(bit);
+        EndHostMsg();
+    }
+}
+
 void SCreature::SetM3E(u16 value, u8 flag) {
     if (!(mType & 0x40) && !(mType & 0x80)) {
         HANG();
@@ -1339,21 +1361,7 @@ void SCreature::SetM3E(u16 value, u8 flag) {
         *(s8*)&unk21 &= ~1;
     }
     mZone->Touch();
-#ifdef MODULE_SERVER
-    u16 id = mId;
-    s8 bit = unk21 & 1;
-    u16 v = m3EU;
-#else
-    s8 bit = unk21 & 1;
-    u16 v = m3EU;
-    u16 id = mId;
-#endif
-    if (BeginHostMsg(0x1DB)) {
-        HostWriteU16(id);
-        HostWriteU16(v);
-        HostWriteS8(bit);
-        EndHostMsg();
-    }
+    SendM3E(this);
 }
 
 void SCreature::TellLeader(int a) {
@@ -4479,8 +4487,25 @@ void SCreature::OnOutGenConnectHands(const CreatureMsg* msg) {
     StartEventScript(player, "onOutGenConnectHands", 1, &v);
 }
 
+// The emote message (0x1E0).
+static inline void SendEmote(SCreature* c, const CreatureMsg* msg, s16 time) {
+#ifdef MODULE_SERVER
+    u16 id = c->mId;
+    s8 kind = *(const s8*)&msg->mArg;
+#else
+    s8 kind = *(const s8*)&msg->mArg;
+    u16 id = c->mId;
+#endif
+    if (BeginHostMsg(0x1E0)) {
+        HostWriteU16(id);
+        HostWriteS8(kind);
+        HostWriteS16(time);
+        EndHostMsg();
+    }
+}
+
 void SCreature::PsEmote(const CreatureMsg* msg) {
-    s16 time;
+    int time;
     s8 k = *(const s8*)&msg->mArg;
     if (k >= 21) {
         HANG();
@@ -4500,19 +4525,7 @@ void SCreature::PsEmote(const CreatureMsg* msg) {
         break;
     }
     mZone->Touch();
-#ifdef MODULE_SERVER
-    u16 id = mId;
-    s8 kind = *(const s8*)&msg->mArg;
-#else
-    s8 kind = *(const s8*)&msg->mArg;
-    u16 id = mId;
-#endif
-    if (BeginHostMsg(0x1E0)) {
-        HostWriteU16(id);
-        HostWriteS8(kind);
-        HostWriteS16(time);
-        EndHostMsg();
-    }
+    SendEmote(this, msg, time);
 }
 
 void SCreature::PsSetHp(const CreatureMsg* msg) {
