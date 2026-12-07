@@ -2255,11 +2255,11 @@ static inline u8 IsGolemAce(u16 kind) {
 }
 
 extern CCreature* gSubPlayer;
-extern "C" {
-s16 MotionParam6(int motion, int kind); // the attack camera's frames (placeholder)
+int MotionParam6(int motion, int kind); // the attack camera's frames (placeholder)
 int MotionParam8(int motion, int kind);
 int MotionParamC(int motion, int kind);
 int MotionParam10(int motion, int kind);
+extern "C" {
 void fn_80008F8C(Vec3* pos, const f32* angle, f32 distance); // move along an angle
 void fn_3_9DBD4(void* view, CCreature* c, const Vec3* eye, const Vec3* at, int frames, int length, int a, int b,
                 f32 yaw, int d); // starts an attack camera (placeholder)

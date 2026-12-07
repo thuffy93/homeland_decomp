@@ -205,7 +205,7 @@ int MotionLength(int motion, int kind) {
     return fn_3_5A9F0(fn_3_5AA10(motion, kind))->mFrame;
 }
 
-s16 MotionParam6(int motion, int kind) {
+int MotionParam6(int motion, int kind) {
     return fn_3_5A9F0(fn_3_5AA10(motion, kind))->m6;
 }
 
