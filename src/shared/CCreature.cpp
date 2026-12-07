@@ -1281,8 +1281,7 @@ void CCreature::UpdateModel() {
         p = head;
         *(Vec3*)((u8*)GetBalloon() + 0x4) = p;
     }
-    s8 flags = mFlags21;
-    if (((flags >> 1) & 1) && (flags & 4)) {
+    if (((mFlags21 >> 1) & 1) && (mFlags21 & 4)) {
         CF(f32, 0x2F4) += (mFlags21 & 8) ? 0.05235988f : 0.10471976f;
     }
     if (CF(int, 0x350) != 0) {
@@ -3711,7 +3710,8 @@ extern "C" void fn_3_274E4(CCreature* c, const u8* msg) {
     MarkMoved(c, (const Vec2*)(msg + 8));
     other->mMover.Start(other, (const Vec2*)(msg + 0x18), (const f32*)(msg + 0x14), 1, 0, 0, 1.0f);
     MarkMoved(other, (const Vec2*)(msg + 0x18));
-    c->VC8(other, ((const s8*)msg)[0x20] != 0);
+    u8 f = ((const s8*)msg)[0x20] != 0;
+    c->VC8(other, f);
     fn_3_83E94();
 }
 

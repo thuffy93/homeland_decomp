@@ -763,8 +763,8 @@ public:
     /* 0x350 */ u8 unk350[0x14];
     /* 0x364 */ s8 mBinds; // bind flags (SetFlagPair)
     /* 0x365 */ s8 mSunk;  // sunk into the ground (fn_3_213D4)
-    /* 0x366 */ u8 mDodgeFree; // cleared while dodging (placeholder)
-    /* 0x367 */ u8 mTurnFree; // cleared while a feat spins the model (placeholder)
+    /* 0x366 */ s8 mDodgeFree; // cleared while dodging (placeholder)
+    /* 0x367 */ s8 mTurnFree; // cleared while a feat spins the model (placeholder)
     /* 0x368 */ u8 unk368;
     /* 0x369 */ s8 m369; // delete at the end of the frame (placeholder)
     /* 0x36A */ u8 unk36A;
