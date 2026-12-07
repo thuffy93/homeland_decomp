@@ -998,8 +998,8 @@ extern "C" void fn_3_F3D8(ActionTarget* t, CCreature* actor, int frame, const Ac
         e.unk8 = effect;
     }
     e.unk14 = condition;
-    e.unkC = 0;
     e.unk18 = (s8)info[1];
+    e.unkC = 0;
     target->StartEffect(&e);
     CCondition* r = &target->mCondition;
     r->Add(condition);
