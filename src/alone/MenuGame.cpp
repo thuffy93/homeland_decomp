@@ -69,12 +69,16 @@ struct CreatureIter {
 };
 
 // The CCreature virtual asked here (slot 0x6C: in danger).
-struct DangerCheck {
+class DangerCheck {
+public:
     u8 unk0[0x54];
-    struct VTable {
-        void* unk[0x1B];
-        u8 (*V6C)(DangerCheck* c);
-    }* mVtable;
+    // slots 0x08-0x68 (unused here)
+    virtual void S08(); virtual void S0C(); virtual void S10(); virtual void S14(); virtual void S18();
+    virtual void S1C(); virtual void S20(); virtual void S24(); virtual void S28(); virtual void S2C();
+    virtual void S30(); virtual void S34(); virtual void S38(); virtual void S3C(); virtual void S40();
+    virtual void S44(); virtual void S48(); virtual void S4C(); virtual void S50(); virtual void S54();
+    virtual void S58(); virtual void S5C(); virtual void S60(); virtual void S64(); virtual void S68();
+    virtual u8 V6C();
 };
 
 // A player's menu stack (CControllablePlayer+0x6E8).
@@ -337,7 +341,7 @@ extern "C" u8 fn_2_80C00(u8 report) {
     while (it.mCur < it.mEnd) {
         CCreature* c = *it.mCur;
         DangerCheck* fellow = (DangerCheck*)FellowOf((SCreature*)c);
-        if (fellow && *(void**)((u8*)fellow + 0x500) && fellow->mVtable->V6C(fellow)) {
+        if (fellow && *(void**)((u8*)fellow + 0x500) && fellow->V6C()) {
             ok = 0;
             why = lbl_804D96EC;
         }
