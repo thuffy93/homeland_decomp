@@ -2054,7 +2054,11 @@ public:
     typedef void (*CloseHandler)(CControllablePlayer* player, MenuBondItem* menu);
     MenuBondItem(const MenuPoint& pos, CControllablePlayer* player, MenuStack* stack, CCreature* target,
                  ConfirmHandler onConfirm, CloseHandler onClose);
+#ifdef MODULE_ALONE
+    /* 0x10 */ u8 unk10[0x168]; // fewer bond entries (MenuBondItem_Strategy.cpp)
+#else
     /* 0x10 */ u8 unk10[0x298];
+#endif
 };
 
 // Opens the bond item menu for a bond item.
@@ -2102,11 +2106,15 @@ void CBondPlayer::UseBondItem(CControllablePlayer* player, CCreature* target, u1
 class MenuBackpackFeatImbibeItem : public Menu {
 public:
     MenuBackpackFeatImbibeItem(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid);
+
+    /* 0x10 */ u8 unk10[0x34 - 0x10]; // the strategy (see its unit)
 };
 class MenuBackpackFeatDuplicateItem : public Menu {
 public:
     MenuBackpackFeatDuplicateItem(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack,
                                   const MenuGrid* grid);
+
+    /* 0x10 */ u8 unk10[0x34 - 0x10]; // the strategy (see its unit)
 };
 
 static const MenuGrid sImbibeGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
@@ -3260,16 +3268,22 @@ extern "C" void fn_3_319A0(CMyPlayer* p, mpsStream* s) {
 class MenuBackpackValuables : public Menu {
 public:
     MenuBackpackValuables(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid);
+
+    /* 0x10 */ u8 unk10[0x34 - 0x10]; // the strategy (see its unit)
 };
 class MenuItemKeeperValuables : public Menu {
 public:
     MenuItemKeeperValuables(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid,
                             const u8* kept);
+
+    /* 0x10 */ u8 unk10[0x128 - 0x10]; // the strategy (see its unit)
 };
 class MenuBackpackDrop : public Menu {
 public:
     MenuBackpackDrop(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid,
                      s8 canCancel);
+
+    /* 0x10 */ u8 unk10[0x38 - 0x10]; // the strategy (see its unit)
 };
 
 static const MenuGrid sValuablesGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
@@ -3373,6 +3387,8 @@ public:
     typedef int (*Handler)(void* user, MenuGodTechChase* menu);
     MenuGodTechChase(const MenuPoint& pos, void* user, MenuStack* stack, const ChaseEntry* entries, int count,
                      Handler handler);
+
+    /* 0x10 */ u8 unk10[0x29C - 0x10]; // the strategy (see its unit)
 };
 
 // The god technique chase: the players to chase.

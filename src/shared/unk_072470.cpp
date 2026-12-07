@@ -45,6 +45,7 @@ public:
     static int TextWidth(const char* text, int fontSize);
 
     /* 0x10 */ char mText[0xB8];
+    /* 0xC8 */ u8 mStrategy[0x18]; // RelMenu.h
 };
 
 // A menu point built in place (as GodGameMenu.h's).

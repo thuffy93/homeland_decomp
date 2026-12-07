@@ -95,6 +95,8 @@ class MenuGodTechChase;
 class MenuGodTechChaseStrategy {
 public:
     u16 SelectedId() const;
+
+    u8 unk0[0x288]; // see MenuGodTechChaseStrategy.cpp
 };
 class MenuGodTechChase {
 public:

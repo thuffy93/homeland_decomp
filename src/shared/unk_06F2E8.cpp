@@ -39,6 +39,8 @@ public:
 
     MenuGray(const MenuPoint& pos, void* user, MenuStack* stack, const TMenuFixDesc<void, MenuGray>* desc,
              const s8* enabled);
+
+    /* 0x10 */ u8 mStrategy[0x2C - 0x10]; // main/Menu.h
 };
 
 // The frames' closed flag.

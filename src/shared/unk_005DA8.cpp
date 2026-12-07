@@ -39,6 +39,7 @@ public:
     MenuScroll(const MenuPoint& pos, void* user, MenuStack* stack, const TMenuFixDesc<void, MenuScroll>* desc);
 
     /* 0x10 */ int mCursor;
+    /* 0x14 */ u8 unk14[0x28 - 0x14];
 };
 
 typedef void (*WorldCallback)(void* user, int world);
