@@ -836,6 +836,16 @@ struct MsgTechnique {
     s8 mForget;
     u8 mId;
 };
+// Whether it is the local player's type (0x4011 or 0x4012).
+static inline bool IsMyPlayerType(CCreature* c) {
+    bool is = false;
+    if (c->mType == 0x4011 || c->mType == 0x4012) {
+        is = true;
+    }
+    return is;
+}
+
+
 extern "C" void fn_3_35C84(CControllablePlayer* player, const MsgTechnique* msg) {
     if (!msg->mForget) {
         char buf[0x100];
@@ -844,10 +854,7 @@ extern "C" void fn_3_35C84(CControllablePlayer* player, const MsgTechnique* msg)
         u32 color = gFloatTextColor;
         player->mFloatText.Show(buf, &color);
     }
-    bool local = false;
-    if (player->mType == 0x4011 || player->mType == 0x4012) {
-        local = true;
-    }
+    bool local = IsMyPlayerType(player);
     if (local) {
         u8 id = msg->mId;
         bool ok;
@@ -883,10 +890,7 @@ extern "C" void fn_3_35DCC(CControllablePlayer* player, const MsgTechniques* msg
             text->ShowColored(buf, gFloatTextColor);
         }
     }
-    bool local = false;
-    if (player->mType == 0x4011 || player->mType == 0x4012) {
-        local = true;
-    }
+    bool local = IsMyPlayerType(player);
     if (local) {
         if (msg->mForget) {
             player->mTechs.Remove(msg->mCount, msg->mIds);
@@ -914,11 +918,12 @@ extern "C" void fn_3_35F30(CControllablePlayer* player, const MsgBuffs* msg) {
                                          lbl_3_rodata_26B8C, lbl_3_rodata_26B90, lbl_3_rodata_26B94,
                                          lbl_3_rodata_26B98, lbl_3_rodata_26B9C, lbl_3_rodata_26BA0,
                                          lbl_3_rodata_26BA4, lbl_3_rodata_26BA8, lbl_3_rodata_26BAC};
-    u32 old = player->mBuffs;
+    u32 was = player->mBuffs;
+    u32 old = was;
     u32 buffs = msg->mBuffs;
     player->mBuffs = buffs;
     if (msg->mAnnounce && player->mType == 0x4011) {
-        if ((buffs & 0x3F) && !(old & 0x3F)) {
+        if ((buffs & 0x3F) && !(was & 0x3F)) {
             for (int i = 0; i < 6; i++) {
                 if (buffs & (1 << i)) {
                     fn_8000C728(lbl_804D6FB8, sItemMsgs[i], 1);
@@ -936,7 +941,7 @@ extern "C" void fn_3_35F30(CControllablePlayer* player, const MsgBuffs* msg) {
             }
         }
         if (count > 2) {
-            char buf[0xA0];
+            char buf[0x80];
             sprintf(buf, lbl_3_rodata_26B64, count);
             fn_8000C728(lbl_804D6FB8, buf, 1);
         } else if (count > 0) {
@@ -945,10 +950,7 @@ extern "C" void fn_3_35F30(CControllablePlayer* player, const MsgBuffs* msg) {
             }
         }
     }
-    bool local = false;
-    if (player->mType == 0x4011 || player->mType == 0x4012) {
-        local = true;
-    }
+    bool local = IsMyPlayerType(player);
     if (local) {
         fn_3_1E288(player, msg->mTechnique, msg->mData, msg->mAnnounce != 0);
     }
