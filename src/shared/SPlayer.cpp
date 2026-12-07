@@ -1104,9 +1104,9 @@ void SPlayer::V154(u8* out) {
 void SPlayer::V158(const u8* look) {
 }
 
-void* SPlayer::V10C() {
+u8 SPlayer::V10C() {
     if (mFlags48 == 0 && mHp > 0 && !V74() && m3C == 0 && mNoWarp <= 0 && ActionId(this) != 2 && ActionId(this) != 9) {
-        return (void*)(V114() != 8);
+        return V114() != 8;
     }
     return 0;
 }
@@ -1114,7 +1114,7 @@ void* SPlayer::V10C() {
 extern "C" u8 fn_2_B5118(SCreature* player, SCreature* monster);
 
 // Whether it can bind the monster.
-int SPlayer::V110(SCreature* other) {
+u8 SPlayer::V110(SCreature* other) {
     if (!(other->mType & 0x20)) {
         HANG();
     }
@@ -1800,7 +1800,7 @@ int SPlayer::V128() {
 }
 
 // Whether it can pre-bind the monster.
-int SPlayer::V12C(SCreature* other) {
+u8 SPlayer::V12C(SCreature* other) {
     if (!(other->mType & 0x20)) {
         HANG();
     }
@@ -1886,10 +1886,11 @@ void SPlayer::FindEncounter() {
         HANG();
     }
     if (mFlags48 == 0) {
+        SCreature* m;
         SCreature* found = 0;
         KindIter it = KindIter(mZone, MONSTER_FROM, MONSTER_COUNT, 0x8020);
         while (it.mCur < it.mEnd) {
-            SCreature* m = *it.mCur;
+            m = *it.mCur;
             if (V110(m) && (!CanGuard() || !m->CanGuard()) && ReachDistance(Base(), m->Base()) < 3.0f) {
                 found = m;
             }
@@ -2310,8 +2311,7 @@ void SPlayer::OnWatchedEscaped(SCreature* who) {
     if ((u8)V114() == 1) {
         if (mHp > 0 && ActionId(this) == 1) {
             SetAction(new (this) StateSPlayerEscaped);
-        }
-        if (ActionId(this) == 0xB) {
+        } else if (ActionId(this) == 0xB) {
             mWaitingTurn = 0;
             SetAction(new (this) StateSPlayerEscaped);
         }
@@ -2400,6 +2400,18 @@ void SPlayer::OnAsk(SCreature* asker) {
 }
 
 // An event lets it go: its look and speed come back (0x1CD, 0x1F8).
+#ifndef MODULE_SERVER
+static inline void SendSpeed(SPlayer* p) {
+    f32 speed = p->m30;
+    u16 id = p->mId;
+    if (BeginHostMsg(0x1F8)) {
+        HostWriteU16(id);
+        HostWriteFloat(speed);
+        EndHostMsg();
+    }
+}
+#endif
+
 void PlayerEventLeave(SPlayer* p) {
     if ((p->mType != 0x8014 || p->mLeader) && !(p->mFlags48 & 8)) {
         SZone* zone = p->mZone;
@@ -2417,17 +2429,22 @@ void PlayerEventLeave(SPlayer* p) {
             }
         }
         p->mFlags22 &= ~4;
-        p->unk21 &= ~0x80;
+        p->mFlags21 &= ~0x80;
         fn_2_1E580(p->Base());
         p->m44 = 0xFF;
         p->m161 = -1;
-        f32 speed = p->m30;
+        // Its speed (0x1F8); the modules order the reads differently.
+#ifdef MODULE_SERVER
         u16 id = p->mId;
+        f32 speed = p->m30;
         if (BeginHostMsg(0x1F8)) {
             HostWriteU16(id);
             HostWriteFloat(speed);
             EndHostMsg();
         }
+#else
+        SendSpeed(p);
+#endif
     }
 }
 
@@ -4063,9 +4080,8 @@ extern "C" void fn_2_BCC14(SPlayer* p, const PsMoveTo* msg) {
             if (p->V74()) {
                 HANG();
             }
-            SCreature* q = p;
             u8 near = 0;
-            for (; q; q = q->GetLinked(1)) {
+            for (SCreature* q = p; q; q = q->GetLinked(1)) {
                 if (ReachDistance(q->Base(), m->Base()) <= 15.0f) {
                     near = 1;
                     break;
