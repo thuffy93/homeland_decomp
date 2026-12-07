@@ -276,7 +276,7 @@ extern "C" void fn_3_62424(MenuFrameJintoriStatus* f, int row, const MenuPoint* 
     lbl_804D7CE6 = 2;
     GXSetChanMatColor(4, lbl_804D5C8C);
     fn_8002DF28(p.x + 0x28, p.y + 2, 0, fn_3_C3DC(index));
-    char text[0x140];
+    char text[0x100];
     fn_8001B56C(f->mEntries[index].mRank, text);
     s16 y = p.y;
     p.x = at->x + 0xFA;
