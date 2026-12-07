@@ -1235,28 +1235,28 @@ extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
     BindEntry key = {0, 1};
     key.mId = monster->mId;
     BindIter it = FindIter(&p->mBinders, key);
-    if (it.IsEnd()) {
-        return 0;
-    }
-    if (it.mIndex >= it.mList->mCount) {
-        HANG();
-    }
-    p->mBinders.Erase(it.mIndex);
-    p->Unbound(monster, cause);
-    monster->Leave(p, cause);
-    p->mZone->PlayerAverage();
-    if (notify) {
-        p->mZone->Touch();
-        u16 who = monster->mId;
-        u16 id = p->mId;
-        if (BeginHostMsg(0x208)) {
-            HostWriteU16(id);
-            HostWriteU16(who);
-            EndHostMsg();
+    if (!it.IsEnd()) {
+        if (it.mIndex >= it.mList->mCount) {
+            HANG();
         }
+        p->mBinders.Erase(it.mIndex);
+        p->Unbound(monster, cause);
+        monster->Leave(p, cause);
+        p->mZone->PlayerAverage();
+        if (notify) {
+            p->mZone->Touch();
+            u16 who = monster->mId;
+            u16 id = p->mId;
+            if (BeginHostMsg(0x208)) {
+                HostWriteU16(id);
+                HostWriteU16(who);
+                EndHostMsg();
+            }
+        }
+        p->mZone->PlayerAverage();
+        return 1;
     }
-    p->mZone->PlayerAverage();
-    return 1;
+    return 0;
 }
 #pragma pop
 #pragma pop
