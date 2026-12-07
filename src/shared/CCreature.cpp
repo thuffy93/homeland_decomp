@@ -3930,6 +3930,8 @@ extern "C" void fn_3_27E48(CCreature* c) {
 // An effect the host puts on the creature (following it).
 extern "C" void fn_3_27E94(CCreature* c, const u8* msg) {
     EffectSpec spec = {0, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0};
+    u8 a = msg[0x14];
+    u8 b = msg[0x15];
     spec.mId = *(const int*)(msg + 4);
     spec.unk4 = *(const s16*)(msg + 8);
     spec.unk6 = *(const s16*)(msg + 0xA);
@@ -3938,8 +3940,8 @@ extern "C" void fn_3_27E94(CCreature* c, const u8* msg) {
     spec.unkD = msg[0x11];
     spec.unkE = msg[0x12];
     spec.mVariant = msg[0x13];
-    ((u8*)&spec.unk10)[0] = msg[0x14];
-    ((u8*)&spec.unk10)[1] = msg[0x15];
+    ((u8*)&spec.unk10)[0] = a;
+    ((u8*)&spec.unk10)[1] = b;
     EffectPtr<EffectCCr> effect;
     effect.mEffect = new (4) EffectCCr(&spec, c);
     if (effect.mEffect && !effect.mEffect->mAlive) {
