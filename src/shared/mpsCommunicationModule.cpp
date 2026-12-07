@@ -159,6 +159,7 @@ u8 mpsCommunicationModule::Connect(const char* host, u16 port, u8 noDelay, u8 ke
     struct {
         u32 unk0;
         u32 mAddress;
+        u8 unk8[0xC]; // the rest of a 16-byte (IPv6) address
     } address;
     if (!mpsResolve(host, &address)) {
         return 0;
