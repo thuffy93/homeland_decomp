@@ -494,7 +494,7 @@ void Zone133FE8(ScriptObject* list, int kind) {
     case 0xB:
         return;
     }
-    SCreature* cs[0x12];
+    SCreature* cs[MAX_PLAYERS];
     int n;
     SBC_14A260((void*)list, (void**)cs, &n);
     SBC_A341C(self);
