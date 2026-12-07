@@ -65,9 +65,14 @@ static inline f32 AngleDistance(const Angle& a, const Angle& b) {
     return Distance__5AngleCFRC5Angle(&a, &b);
 }
 
+// A node's position (plain data, copied whole).
+struct NodeVec {
+    f32 x, y, z;
+};
+
 struct TFHSubstNodeTransform {
     u8 unk0[0x20];
-    Vec3 mPos;
+    NodeVec mPos;
     Vec3 mRot;
     Vec3 mScale;
     u8 unk44[0x110 - 0x44];
@@ -387,6 +392,13 @@ static inline void SetRot(TFHSubstNodeTransform* n, f32 x, f32 y, f32 z) {
 // Marks the targets: for a self technique each listed creature (keeping
 // their marked counts), otherwise the target under the aim model, which
 // eases there; the local player sees what it cannot target dimmed.
+static inline f32 NodeDistance(const NodeVec& a, const Vec3& b) {
+    Vec3 d;
+    d.x = a.x - b.x;
+    d.y = a.y - b.y;
+    d.z = a.z - b.z;
+    return PSVECMag(&d);
+}
 extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
     static const u32 sOnTarget = 0xFF8080FF;
     static const u32 sOffTarget = 0x808080FF;
@@ -496,23 +508,16 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
             }
             fn_8003A8D0(t->mAimModel, *(const Color*)&sOffTarget);
         }
-        Vec3 cur = Root(t->mAimModel)->mPos;
+        NodeVec cur = Root(t->mAimModel)->mPos;
         switch (mode) {
         case 1:
-            if (ease) {
-                Vec3 d;
-                d.x = cur.x - pos.x;
-                d.y = cur.y - pos.y;
-                d.z = cur.z - pos.z;
-                if (PSVECMag(&d) >= lbl_3_data_1196C) {
-                    cur.x = cur.x + 0.5f * (pos.x - cur.x);
-                    cur.y = cur.y + 0.5f * (pos.y - cur.y);
-                    cur.z = cur.z + 0.5f * (pos.z - cur.z);
-                    goto moved;
-                }
+            if (!ease || NodeDistance(cur, pos) < lbl_3_data_1196C) {
+                cur = *(NodeVec*)&pos;
+            } else {
+                cur.x = cur.x + 0.5f * (pos.x - cur.x);
+                cur.y = cur.y + 0.5f * (pos.y - cur.y);
+                cur.z = cur.z + 0.5f * (pos.z - cur.z);
             }
-            cur = pos;
-        moved:
             Root(t->mAimModel)->mPos = cur;
             SetRot(Root(t->mAimModel), 1.5707964f, 0.0f, 0.0f);
             break;
@@ -624,7 +629,7 @@ extern "C" void fn_3_568D0(TechniqueTargeting* t) {
             continue;
         }
         w.y += 1.5f;
-        Vec3 at = w;
+        NodeVec at = *(NodeVec*)&w;
         root->mPos = at;
         root->mVisible = 1;
         fn_8003A8D0(m, color);
