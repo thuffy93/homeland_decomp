@@ -845,9 +845,11 @@ int ScriptObj::OpStoreElement(int* args) {
 }
 
 int ScriptObj::OpLoadElement(int* args) {
+    ScriptValue e;
     ScriptValue obj = PopObject();
     ScriptValue i = PopInt();
-    mStack.Push(GetScriptElement((ScriptObject*)ScriptValueText(&obj), i.ToInt()));
+    e = GetScriptElement((ScriptObject*)ScriptValueText(&obj), i.ToInt());
+    mStack.Push(e);
     return 0;
 }
 
@@ -1193,11 +1195,8 @@ int ScriptObj::OpPushUnnamed(int* args) {
 }
 
 static inline void SaveFrame(ScriptObj* t) {
-    ScriptFrame f;
-    f.mSelf = t->mSelf;
-    f.mFrame = t->mFrame;
-    f.mArgCount = t->mArgCount;
-    f.mPc = t->mPc;
+    // mSelf, mFrame, mArgCount and mPc are a ScriptFrame, copied whole.
+    ScriptFrame f = *(ScriptFrame*)&t->mSelf;
     if ((u32)t->mDepth >= 10) {
         while (true) {
         }
