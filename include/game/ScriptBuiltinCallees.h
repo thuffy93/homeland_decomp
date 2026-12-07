@@ -116,20 +116,20 @@ u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
 #define SBC_14A84 GroundY__11CameraFieldFPC4Vec3f
-int RouteNodeKind__FP11CameraFieldiPUs(void*, int, void*);
-#define SBC_16C9C RouteNodeKind__FP11CameraFieldiPUs
+int RouteNodeKind__FP11CameraFieldUsPUs(void*, int, void*);
+#define SBC_16C9C RouteNodeKind__FP11CameraFieldUsPUs
 u8 RoutePoint__FP11CameraFieldUsP4Vec2(u16, f32*);
 #define SBC_16D20 RoutePoint__FP11CameraFieldUsP4Vec2
 void RouteMarkerLine__FP11CameraFieldUsP4Vec2P4Vec2(void*, int, Vec2*, Vec2*);
 #define SBC_16D98 RouteMarkerLine__FP11CameraFieldUsP4Vec2P4Vec2
 u8 RouteSpot__FP11CameraFieldUsP4Vec2Pf(u16, f32*, int*);
 #define SBC_16E3C RouteSpot__FP11CameraFieldUsP4Vec2Pf
-u8 FieldMark__FP11CameraFieldiP4Vec2(int, u16, int*);
-#define SBC_17AD0 FieldMark__FP11CameraFieldiP4Vec2
+u8 FieldMark__FP11CameraFieldUsP4Vec2(int, u16, int*);
+#define SBC_17AD0 FieldMark__FP11CameraFieldUsP4Vec2
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
-u8 RouteRandomPoint__FP11CameraFieldiP4Vec2(int, u16, int*);
-#define SBC_18240 RouteRandomPoint__FP11CameraFieldiP4Vec2
+u8 RouteRandomPoint__FP11CameraFieldUsP4Vec2(int, u16, int*);
+#define SBC_18240 RouteRandomPoint__FP11CameraFieldUsP4Vec2
 int Writer__10mpsMessageFv(void*);
 #define SBC_1B184 Writer__10mpsMessageFv
 int Finish__10mpsMessageFv(void*);
@@ -458,8 +458,8 @@ int ClearFlags21x10__9SCreatureFi(int, u32);
 #define SBC_AD178 ClearFlags21x10__9SCreatureFi
 int SetFlags21x10__9SCreatureFi(int, u32);
 #define SBC_AD20C SetFlags21x10__9SCreatureFi
-int MarkField__9SCreatureFi(int, u16);
-#define SBC_ADBB8 MarkField__9SCreatureFi
+int MarkField__9SCreatureFUs(int, u16);
+#define SBC_ADBB8 MarkField__9SCreatureFUs
 int SendPlace__9SCreatureFPf(int, f32*);
 #define SBC_ADC00 SendPlace__9SCreatureFPf
 int SetFacing__9SCreatureFPf(int, f32*);
@@ -1742,8 +1742,8 @@ void World138AB8__Fff(f32, f32);
 #define SBC_138AB8 World138AB8__Fff
 void World138B34__Ffff(f32, f32, f32);
 #define SBC_138B34 World138B34__Ffff
-void World138B84__FUs(int);
-#define SBC_138B84 World138B84__FUs
+void World138B84__Fi(int);
+#define SBC_138B84 World138B84__Fi
 void World138C30__Fif(int, f32);
 #define SBC_138C30 World138C30__Fif
 void World138C78__FPv(void*);
@@ -1778,16 +1778,16 @@ void World1392B4__FPvf(void*, f32);
 #define SBC_1392B4 World1392B4__FPvf
 void World139340__Fff(f32, f32);
 #define SBC_139340 World139340__Fff
-void World1393BC__FUs(int);
-#define SBC_1393BC World1393BC__FUs
+void World1393BC__Fi(int);
+#define SBC_1393BC World1393BC__Fi
 void World139414__Fff(f32, f32);
 #define SBC_139414 World139414__Fff
-void World139490__FUs(int);
-#define SBC_139490 World139490__FUs
+void World139490__Fi(int);
+#define SBC_139490 World139490__Fi
 void World1394E8__Fff(f32, f32);
 #define SBC_1394E8 World1394E8__Fff
-void World139564__FUs(int);
-#define SBC_139564 World139564__FUs
+void World139564__Fi(int);
+#define SBC_139564 World139564__Fi
 void World1395E8__Fff(f32, f32);
 #define SBC_1395E8 World1395E8__Fff
 void World139684__Ff(f32);
@@ -3285,20 +3285,20 @@ u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
 #define SBC_14A84 GroundY__11CameraFieldFPC4Vec3f
-int RouteNodeKind__FP11CameraFieldiPUs(void*, int, void*);
-#define SBC_16C9C RouteNodeKind__FP11CameraFieldiPUs
+int RouteNodeKind__FP11CameraFieldUsPUs(void*, int, void*);
+#define SBC_16C9C RouteNodeKind__FP11CameraFieldUsPUs
 u8 RoutePoint__FP11CameraFieldUsP4Vec2(u16, f32*);
 #define SBC_16D20 RoutePoint__FP11CameraFieldUsP4Vec2
 void RouteMarkerLine__FP11CameraFieldUsP4Vec2P4Vec2(void*, int, Vec2*, Vec2*);
 #define SBC_16D98 RouteMarkerLine__FP11CameraFieldUsP4Vec2P4Vec2
 u8 RouteSpot__FP11CameraFieldUsP4Vec2Pf(u16, f32*, int*);
 #define SBC_16E3C RouteSpot__FP11CameraFieldUsP4Vec2Pf
-u8 FieldMark__FP11CameraFieldiP4Vec2(int, u16, int*);
-#define SBC_17AD0 FieldMark__FP11CameraFieldiP4Vec2
+u8 FieldMark__FP11CameraFieldUsP4Vec2(int, u16, int*);
+#define SBC_17AD0 FieldMark__FP11CameraFieldUsP4Vec2
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
-u8 RouteRandomPoint__FP11CameraFieldiP4Vec2(int, u16, int*);
-#define SBC_18240 RouteRandomPoint__FP11CameraFieldiP4Vec2
+u8 RouteRandomPoint__FP11CameraFieldUsP4Vec2(int, u16, int*);
+#define SBC_18240 RouteRandomPoint__FP11CameraFieldUsP4Vec2
 int fn_2_1B184(void*);
 #define SBC_1B184 fn_2_1B184
 int fn_2_1B198(void*);
@@ -3627,8 +3627,8 @@ int ClearFlags21x10__9SCreatureFi(int, u32);
 #define SBC_AD178 ClearFlags21x10__9SCreatureFi
 int SetFlags21x10__9SCreatureFi(int, u32);
 #define SBC_AD20C SetFlags21x10__9SCreatureFi
-int MarkField__9SCreatureFi(int, u16);
-#define SBC_ADBB8 MarkField__9SCreatureFi
+int MarkField__9SCreatureFUs(int, u16);
+#define SBC_ADBB8 MarkField__9SCreatureFUs
 int SendPlace__9SCreatureFPf(int, f32*);
 #define SBC_ADC00 SendPlace__9SCreatureFPf
 int SetFacing__9SCreatureFPf(int, f32*);
@@ -4911,8 +4911,8 @@ void World138AB8__Fff(f32, f32);
 #define SBC_138AB8 World138AB8__Fff
 void World138B34__Ffff(f32, f32, f32);
 #define SBC_138B34 World138B34__Ffff
-void World138B84__FUs(int);
-#define SBC_138B84 World138B84__FUs
+void World138B84__Fi(int);
+#define SBC_138B84 World138B84__Fi
 void World138C30__Fif(int, f32);
 #define SBC_138C30 World138C30__Fif
 void World138C78__FPv(void*);
@@ -4947,16 +4947,16 @@ void World1392B4__FPvf(void*, f32);
 #define SBC_1392B4 World1392B4__FPvf
 void World139340__Fff(f32, f32);
 #define SBC_139340 World139340__Fff
-void World1393BC__FUs(int);
-#define SBC_1393BC World1393BC__FUs
+void World1393BC__Fi(int);
+#define SBC_1393BC World1393BC__Fi
 void World139414__Fff(f32, f32);
 #define SBC_139414 World139414__Fff
-void World139490__FUs(int);
-#define SBC_139490 World139490__FUs
+void World139490__Fi(int);
+#define SBC_139490 World139490__Fi
 void World1394E8__Fff(f32, f32);
 #define SBC_1394E8 World1394E8__Fff
-void World139564__FUs(int);
-#define SBC_139564 World139564__FUs
+void World139564__Fi(int);
+#define SBC_139564 World139564__Fi
 void World1395E8__Fff(f32, f32);
 #define SBC_1395E8 World1395E8__Fff
 void World139684__Ff(f32);

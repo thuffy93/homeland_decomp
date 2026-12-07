@@ -1889,7 +1889,7 @@ struct PlayerSpot {
     Vec2 mPos;
     f32 mAngle;
 };
-int RouteNodeKind(CameraField* f, int id, u16* index); // SerLoader.cpp
+int RouteNodeKind(CameraField* f, u16 id, u16* index); // SerLoader.cpp
 u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how); // SerLoader.cpp
 #ifdef MODULE_SERVER
 #define PlayerPutAt fn_4_2DA74

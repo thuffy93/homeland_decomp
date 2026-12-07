@@ -62,7 +62,7 @@ extern "C" void fn_3_17424(CameraFollow* f);
 
 #ifdef MODULE_CLIENT
 #define FieldMark fn_3_16A18
-extern "C" u8 FieldMark(CameraField* f, int node, Vec2* pos);
+extern "C" u8 FieldMark(CameraField* f, u16 node, Vec2* pos);
 #define FieldBlocked fn_3_139D4
 extern "C" u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius);
 #endif
@@ -1463,25 +1463,25 @@ void CameraField::LoadFile5(SerLoader* loader, int heap) {
 
 // Where a node of the route data is: its kind (0 point, 1 marker, 2 area,
 // 3 spot; 5 none) and its index among those.
-int RouteNodeKind(CameraField* f, int id, u16* index) {
+int RouteNodeKind(CameraField* f, u16 id, u16* index) {
     u16 node = id;
     if (node < f->mPointCount) {
         *index = id;
         return 0;
     }
-    int end = f->mPointCount + f->mMarkerCount;
-    if (node < end) {
-        *index = node - f->mPointCount;
+    int base = f->mPointCount;
+    if (node < base + f->mMarkerCount) {
+        *index = node - base;
         return 1;
     }
-    int end2 = end + f->mAreaCount;
-    if (node < end2) {
-        *index = node - end;
+    base += f->mMarkerCount;
+    if (node < base + f->mAreaCount) {
+        *index = node - base;
         return 2;
     }
-    int end3 = end2 + f->mSpotCount;
-    if (node < end3) {
-        *index = node - end2;
+    base += f->mAreaCount;
+    if (node < base + f->mSpotCount) {
+        *index = node - base;
         return 3;
     }
     return 5;
@@ -1738,7 +1738,7 @@ u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how) {
 }
 
 // Whether pos is in a node (an area, or a spot's circle).
-u8 FieldMark(CameraField* f, int node, Vec2* pos) {
+u8 FieldMark(CameraField* f, u16 node, Vec2* pos) {
     u16 i;
     switch (RouteNodeKind(f, node, &i)) {
     case 2:
@@ -1907,7 +1907,7 @@ void RouteSpotRandomPoint(Vec3* spot, Vec2* out) {
 }
 
 // A random point of a node.
-u8 RouteRandomPoint(CameraField* f, int node, Vec2* out) {
+u8 RouteRandomPoint(CameraField* f, u16 node, Vec2* out) {
     u16 i;
     switch (RouteNodeKind(f, node, &i)) {
     case 0:
@@ -1934,7 +1934,8 @@ u8 RouteRandomAreaPoint(CameraField* f, Vec2* out) {
     if (n == 0) {
         return 0;
     }
-    int node = f->mPointCount + f->mMarkerCount + fn_8001A8E0(&lbl_801ACAA4, 0, n - 1);
+    u16 node = f->mPointCount + f->mMarkerCount;
+    node += fn_8001A8E0(&lbl_801ACAA4, 0, n - 1);
     u16 i;
     if (RouteNodeKind(f, node, &i) != 2) {
         HANG();

@@ -111,7 +111,7 @@ void EventTick(ZoneEvent* ev);               // Host10DBD4.cpp
 
 
 // SerLoader.cpp's route lookups, called with this unit's argument types.
-#define fn_2_18240 RouteRandomPoint__FP11CameraFieldiP4Vec2
+#define fn_2_18240 RouteRandomPoint__FP11CameraFieldUsP4Vec2
 #define fn_2_18370 RouteRandomAreaPoint__FP11CameraFieldP4Vec2
 #define fn_2_16D20 RoutePoint__FP11CameraFieldUsP4Vec2
 int TakeZoneSlot(Zone* zone, SCreature* c, int from, int to); // ZoneSlots.cpp

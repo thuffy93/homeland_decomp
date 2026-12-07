@@ -21,7 +21,7 @@ void MonsterStop(SMonster* monster, int how);
 void GiftPrepare(SCreature* c);
 void AngleBetween(f32* angle, CCreature* from, CCreature* to);
 u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int flag);
-u8 RouteRandomPoint(CameraField* field, int node, Vec2* out);
+u8 RouteRandomPoint(CameraField* field, u16 node, Vec2* out);
 extern "C" void fn_800088D0(Vec2* pos, f32* angle, f32 distance);
 void SendTechniqueAs(SCreature* owner, int id, TechniqueMsg* msg);
 
@@ -391,7 +391,7 @@ void World137F08(u16 point, f32 speed) {
         HANG();
     }
     Vec2 to;
-    if (!RouteRandomPoint(((Camera*)zone)->GetField(), point, &to)) {
+    if (!RouteRandomPoint(((Camera*)zone)->GetField(), point & 0xFFFF, &to)) {
         HANG();
     }
     Angle a;
@@ -572,7 +572,7 @@ void World138AB8(f32 x, f32 y) {
     c->StartMove(new (c) MoveAlgorithmTowardPoint(c, &to));
 }
 
-void World138B84(u16 point) {
+void World138B84(int point) {
     SCreature* c = CurrentWorld13C();
     SZone* zone = ScriptZone();
     if (!zone) {
@@ -678,7 +678,7 @@ void World139340(f32 x, f32 y) {
     c->SetMove(new (c) MoveAlgorithmMoveTo(c, &Vec2(x, y)));
 }
 
-void World1393BC(u16 point) {
+void World1393BC(int point) {
     Vec2 to;
     if (!RouteRandomPoint(((Camera*)CurrentWorld13C()->mZone)->GetField(), point, &to)) {
         HANG();
@@ -691,7 +691,7 @@ void World139414(f32 x, f32 y) {
     c->SetMove(new (c) MoveAlgorithmMoveVia(c, &Vec2(x, y)));
 }
 
-void World139490(u16 point) {
+void World139490(int point) {
     Vec2 to;
     if (!RouteRandomPoint(((Camera*)CurrentWorld13C()->mZone)->GetField(), point, &to)) {
         HANG();
@@ -704,7 +704,7 @@ void World1394E8(f32 x, f32 y) {
     c->SetMove(new (c) MoveAlgorithmSlide(c, &Vec2(x, y)));
 }
 
-void World139564(u16 point) {
+void World139564(int point) {
     SCreature* c = CurrentWorld13C();
     Vec2 to;
     if (!RouteRandomPoint(((Camera*)c->mZone)->GetField(), point, &to)) {

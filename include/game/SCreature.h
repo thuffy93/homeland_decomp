@@ -939,7 +939,7 @@ public:
     void EndActing(bool notify);
     void BlockWarp(int frames);
     void ShiftTrail();
-    void MarkField(int a);
+    void MarkField(u16 a);
     void LockFacingNotify(f32* angle);
     void UnlockFacing();
     void SetHeadingTo(int a);

@@ -168,7 +168,7 @@ void* TripleAt(struct Triple* t, int i);
 
 extern "C" char* strcpy(char* dst, const char* src);
 
-void FieldMark(struct CameraField* field, int a, Vec2* pos); // alone 0x17AD0 (placeholder)
+void FieldMark(struct CameraField* field, u16 a, Vec2* pos); // alone 0x17AD0 (placeholder)
 
 void PhenomenonEnded(SCreature* c, SCreature* by, int arg, Phenomenon* p); // alone 0xEFB90 (placeholder)
 
@@ -2714,7 +2714,7 @@ void SCreature::HurtByGround() {
     }
 }
 
-void SCreature::MarkField(int a) {
+void SCreature::MarkField(u16 a) {
     FieldMark(((Camera*)mZone)->GetField(), a, &mPos);
 }
 
