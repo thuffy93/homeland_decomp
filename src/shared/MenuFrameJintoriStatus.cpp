@@ -25,7 +25,7 @@ void fn_8002FBA4(int a, Color color);
 void fn_8002FC08(int a);
 void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void fn_8002FC38();
-void fn_8002F5A4(s16 x, s16 y, int z, u16 w, int h, const Color* color); // a filled box (main.dol)
+void fn_8002F5A4(s16 x, s16 y, int z, u16 w, u16 h, const Color* color); // a filled box (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 #define fn_3_C3DC AreaName__Fi // AreaName (src/shared/TeamNames.cpp), by its symbol name
 const char* fn_3_C3DC(int group); // a group's name
