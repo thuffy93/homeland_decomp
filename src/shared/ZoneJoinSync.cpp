@@ -9,6 +9,7 @@
 // NONMATCHING: ZoneSendLinks (93.8%) and ZoneSendHolders (96.6%) differ in
 // registers, ZoneSendState (99%+) in one load's place. Alone's .data also
 // holds weak SerLoader RTTI this source does not emit.
+#include "game/MaxPlayers.h"
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/SerLoader_3.h"
@@ -142,9 +143,11 @@ void ZoneSendJoinEvent(SZone* zone, void* event) {
 void ZoneSendHolders(SZone* zone, List10C* list) {
     if (list != NULL) {
         mpsStream* s = (mpsStream*)gSManualMsgSender.Begin(0x183);
+        SCreature* c;
+        ListIter10C it = ListIter10C(list);
         int n = 0;
-        for (ListIter10C it = ListIter10C(list); !it.IsDone(); it.Next()) {
-            SCreature* c = *it.mCur;
+        for (; !it.IsDone(); it.Next()) {
+            c = *it.mCur;
             u16 id = c->LinkId(1);
             if (id != 0xFFFF) {
                 s->WriteS16(c->mId);
@@ -154,7 +157,7 @@ void ZoneSendHolders(SZone* zone, List10C* list) {
         }
         if (n > 0) {
             s->WriteS16(-1);
-            WorldObject* players[0x18];
+            WorldObject* players[MAX_PLAYERS];
             int count;
             CollectPlayers(list, zone, players, &count);
             HostAddressPlayers((SPlayer**)players, count);
