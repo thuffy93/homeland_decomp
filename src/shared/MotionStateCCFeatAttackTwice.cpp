@@ -2,7 +2,7 @@
 // (later for creature kinds 0x73/0x74), with a glow on the attacker.
 #include "game/StateCC.h"
 
-void CreatureEffect(CCreature* creature, int a, int b, int c, int d, int e, int f); // CCreature.cpp
+void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed); // CCreature.cpp
 
 class MotionStateCCFeatAttackTwice : public MotionStateCCTechnique {
 public:

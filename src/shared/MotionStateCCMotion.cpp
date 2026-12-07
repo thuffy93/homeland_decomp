@@ -2,7 +2,7 @@
 // (0 = once/loop flag), through the creature's effect starter.
 #include "game/StateCC.h"
 
-void CreatureEffect(CCreature* creature, int a, int b, int c, int d, int e, int f); // CCreature.cpp
+void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed); // CCreature.cpp
 
 struct MotionRequest {
     int mMotion;
@@ -24,7 +24,7 @@ MotionStateCCMotion::MotionStateCCMotion(const MotionRequest& request) : mReques
 
 void MotionStateCCMotion::Enter(CCreature* owner) {
     s16 count = mRequest.mCount;
-    CreatureEffect(owner, mRequest.mMotion, 2, 0, count == 0 ? 1 : 0, count > 0 ? count : 0, 1);
+    CreatureEffect(owner, mRequest.mMotion, 2, 0, count == 0 ? true : false, count > 0 ? count : 0, 1);
 }
 
 void MotionStateCCMotion::Update(CCreature* owner) {

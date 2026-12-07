@@ -17,7 +17,7 @@ f32 fn_800080C4(const void* keys);                        // a colour fade's sta
 void fn_80007F40(Color* out, const void* keys, f32 t);    // the colour along it
 extern const MotionDef lbl_3_rodata_27790[];              // gMotionDefs
 }
-void CreatureEffect(CCreature* c, int a, int b, int d, int e, int f, int g);
+void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed);
 void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay);
 
 // A motion's definitions: the first and how many (one per creature kind).

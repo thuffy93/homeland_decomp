@@ -161,7 +161,7 @@ public:
     void SetGlow(f32 strength); // fn_3_8E454 (placeholder)
     void SetVisible(u8 on); // fn_3_913E8 (placeholder)
     void SetPose(int pose);  // fn_3_8E42C (placeholder)
-    void PlayAnim(int mode, int anim, u8 priority, u8 hold, int arg, int speed); // fn_3_8E264 (placeholder)
+    void PlayAnim(int mode, int anim, u8 priority, bool hold, int arg, int speed); // fn_3_8E264 (placeholder)
     void Shake(f32 strength); // fn_3_8E39C (placeholder)
     f32 Scale();              // fn_3_8E0B8 (placeholder)
     u8 GetJoint(Vec3* out, int joint); // fn_3_90CF8 (placeholder)

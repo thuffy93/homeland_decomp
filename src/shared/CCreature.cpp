@@ -1144,7 +1144,7 @@ f32 GroundYAt(const Vec2* pos) {
     return y;
 }
 
-void CreatureEffect(CCreature* c, int a, int b, int d, int e, int f, int g);
+void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed);
 
 // Sinks into the ground (or rises): the shadow and a player's shield follow.
 extern "C" void fn_3_213D4(CCreature* c, u8 on, u8 sound) {
@@ -1300,8 +1300,8 @@ void CCreature::UpdateModel() {
 }
 
 // Plays an animation on the creature's model.
-void CreatureEffect(CCreature* c, int a, int b, int d, int e, int f, int g) {
-    c->mModel->PlayAnim(b, a, d, e, f, g);
+void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed) {
+    c->mModel->PlayAnim(mode, anim, priority, hold, arg, speed);
 }
 
 void CCreature::StopMotionEffect() {

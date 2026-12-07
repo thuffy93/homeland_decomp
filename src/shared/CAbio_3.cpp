@@ -33,7 +33,7 @@ void fn_3_20AD4(CCreature* c, const f32* angle);
 CCreature* fn_3_22EC0(CCreature* c, int which);
 extern const u32 gFloatTextColor;
 }
-void CreatureEffect(CCreature* c, int a, int b, int d, int e, int f, int g);
+void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed);
 u32 ReadActionTargets(ActionTargetList* list, void* buf, u32 size);
 extern const char* gItemNames[];
 extern const char* gCitizenNames[];

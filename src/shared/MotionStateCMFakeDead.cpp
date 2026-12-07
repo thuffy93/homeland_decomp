@@ -2,7 +2,7 @@
 // its line.
 #include "game/StateCC.h"
 
-void CreatureEffect(CCreature* creature, int a, int b, int c, int d, int e, int f); // CCreature.cpp
+void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed); // CCreature.cpp
 extern "C" const void* const gMsgFakeDeadEnd; // placeholder name
 
 class MotionStateCMFakeDead : public MotionStateCCreature {

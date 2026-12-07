@@ -5,7 +5,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-void CreatureEffect(CCreature* creature, int a, int b, int c, int d, int e, int f); // CCreature.cpp
+void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed); // CCreature.cpp
 extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
 
 // Per field technique: waves and motion (CAbio.cpp, fn_3_C710). Placeholder.

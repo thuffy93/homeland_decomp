@@ -3,7 +3,7 @@
 #include "game/StateCC.h"
 
 extern "C" const char* const gMsgGuardStart;
-void CreatureEffect(CCreature* creature, int a, int b, int c, int d, int e, int f); // CCreature.cpp
+void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed); // CCreature.cpp
 
 class MotionStateCCGuardStart : public MotionStateCCMES {
 public:

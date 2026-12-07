@@ -3,7 +3,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-void CreatureEffect(CCreature* creature, int a, int b, int c, int d, int e, int f); // CCreature.cpp
+void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed); // CCreature.cpp
 void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay); // placeholder name
 
 static const EffectSpec sHoleSpec = {0x2274, 0, 0, 1.0f, 0, 1, 0, 0, 0, 0};

@@ -713,7 +713,7 @@ void AppearanceCCreature::SetScale3(f32 x, f32 y, f32 z) {
     root->mScale.z = scale * z;
 }
 
-void AppearanceCCreature::PlayAnim(int mode, int anim, u8 priority, u8 hold, int arg, int speed) {
+void AppearanceCCreature::PlayAnim(int mode, int anim, u8 priority, bool hold, int arg, int speed) {
     if (priority < mBC69) {
         return;
     }
