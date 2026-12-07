@@ -1883,9 +1883,14 @@ extern const char* const lbl_3_rodata_26C60; // (placeholder)
 extern const char* const lbl_3_rodata_26C68; // (placeholder)
 extern "C" CCreature* fn_3_24074(CCreature* c, int condition); // (placeholder)
 
-static inline void ShowText(CMyPlayer* p, const char* text) {
+// Where a text window centred on the screen goes.
+static inline MenuPoint PlaceCentred(const char* text) {
     MenuPoint center(320, 240);
-    MenuPoint pos = MenuText::Place(center, text, 20);
+    return MenuText::Place(center, text, 20);
+}
+
+static inline void ShowText(CMyPlayer* p, const char* text) {
+    MenuPoint pos = PlaceCentred(text);
     MenuText* m = new MenuText(pos, p, PlayerMenu(p), 0, 0);
     strcpy(m->mText, text);
     int h = MenuText::TextHeight(m->mText, m->mFrame->mFontSize);
@@ -2991,7 +2996,7 @@ struct TextMsg {
 extern "C" int fn_3_2FC40(CMyPlayer* p, int choice);
 
 extern "C" void fn_3_313BC(CMyPlayer* p, const TextMsg* msg) {
-    MenuPoint pos = MenuText::Place(MenuPoint(320, 240), msg->mText, 20);
+    MenuPoint pos = PlaceCentred(msg->mText);
     if (msg->mX >= 0) {
         pos.x = msg->mX;
     }
