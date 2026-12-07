@@ -2919,7 +2919,8 @@ static inline int Digits(int n) {
     if (n == 0) {
         return 1;
     }
-    return (int)log10((f64)(n < 0 ? -n : n)) + 1;
+    f32 l = log10((f32)(n < 0 ? -n : n));
+    return (int)l + 1;
 }
 
 extern "C" void fn_3_31114(CMyPlayer* p, const NumberMsg* msg) {
@@ -2931,7 +2932,7 @@ extern "C" void fn_3_31114(CMyPlayer* p, const NumberMsg* msg) {
     sNumber.mDigits = digits;
     sNumber.mMin = msg->mMin;
     sNumber.mMax = msg->mMax;
-    sNumber.mWidth = (digits + 1) / 2;
+    sNumber.mWidth = (u32)(digits + 1) / 2;
     sNumber.mValue = msg->mValue;
     Menu* m = new MenuNumber(MenuPoint(msg->mX, msg->mY), p, PlayerRemoteMenu(p), &sNumber);
     if (lbl_804D6DA4) {
