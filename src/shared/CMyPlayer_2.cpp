@@ -1088,10 +1088,10 @@ extern CCreature* gLocalPlayer;
 #pragma opt_propagation off
 extern "C" void fn_3_2D7D0(const u16* text) {
     CCreature* me = gLocalPlayer;
-    u16 buf[30];
+    u16 buf[0x15];
     int n = 0;
     int i;
-    for (i = 0; text[i]; i++, n++) {
+    for (i = 0; text[i]; n++, i++) {
         u16 c = text[i];
         if (c == 0x8140) {
             c = 0x20;
