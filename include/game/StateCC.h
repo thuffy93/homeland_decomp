@@ -97,7 +97,7 @@ public:
 // default). Placeholder names.
 struct ActionParam {
     int a;
-    int b;
+    u32 b;
 };
 
 // Kind 0x2B target data: move to a point.

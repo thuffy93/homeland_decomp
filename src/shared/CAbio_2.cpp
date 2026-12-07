@@ -608,7 +608,7 @@ extern "C" void fn_3_E438(ActionTarget* t, CCreature* actor, int frame, const Ac
     switch (param->a) {
     case 1:
     case 3:
-        if (param->b < 0xBA && param->b >= 0xB5) {
+        if ((int)param->b < 0xBA && (int)param->b >= 0xB5) {
             e.unk8 = 0xA8;
         }
         break;
@@ -789,8 +789,14 @@ CreatureWeapon* CNetPlayer::GetWeapon() {
 extern "C" void fn_3_EBF4(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     int value = TD(t, int, 0x8);
+    EffectParam e;
     if (value >= 0) {
-        EffectParam e(0x63, 0x21);
+        e.mId = 0x63;
+        e.unk8 = 0xAE;
+        e.unkC = 0;
+        e.unk10 = 0;
+        e.unk14 = 0x21;
+        e.unk18 = 0;
         e.unk4 = frame;
         e.unk8 = 0xC1;
         if (param->a == 1 && param->b == 0x33) {
@@ -801,7 +807,6 @@ extern "C" void fn_3_EBF4(ActionTarget* t, CCreature* actor, int frame, const Ac
         target->StartEffect(&e);
         fn_3_1F928(target, (s16)TD(t, int, 0xC), frame);
     } else {
-        EffectParam e;
         InitDamage(e);
         e.unk8 = 0xAA;
         e.unkC = -value;
