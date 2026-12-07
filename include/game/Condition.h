@@ -18,10 +18,8 @@
 class Condition {
 public:
     /* 0x00 */ u8 mSlots[0x11];  // the condition in each slot (0x21: none)
-    /* 0x11 */ u8 unk11;
     /* 0x12 */ u16 mLetters[8];  // the sealed letters (Shift-JIS; 0: free)
     /* 0x22 */ s8 mParams[3];    // the STR, AGI and INT changes (slots 8-10)
-    /* 0x25 */ u8 unk25[3];
     /* 0x28 */ // vtable
 
     Condition() { Reset(); }

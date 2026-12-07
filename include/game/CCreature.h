@@ -137,6 +137,14 @@ public:
     u8 IsCreatureKind();
     void SetEffect(u32 effect, int frames);
     void ClearEffect();
+    // Hides the effect model for some frames (inline).
+    void HideEffectFor(s16 frames) {
+        if (frames <= 0) {
+            while (true) {
+            }
+        }
+        mBC5A = frames;
+    }
     const struct CreatureKindInfo* KindInfo();
     f32 ScaledSize();
     f32 MassRatio();
@@ -190,7 +198,7 @@ public:
     /* 0xBC54 */ s16 mBC54;
     /* 0xBC56 */ s16 mBC56;
     /* 0xBC58 */ s16 mBC58;
-    /* 0xBC5A */ s16 mBC5A;
+    /* 0xBC5A */ s16 mBC5A; // frames the effect model stays hidden
     /* 0xBC5C */ s16 mBC5C;
     /* 0xBC5E */ s16 mBC5E;
     /* 0xBC60 */ s8 mBC60;

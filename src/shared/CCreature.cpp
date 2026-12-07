@@ -455,11 +455,7 @@ extern "C" void fn_3_1FCA8(CCreature* c, u8 effects) {
                 effect.mEffect = 0;
             }
             if (look->mModelFlag > 0) {
-                if (look->mModelFlag <= 0) {
-                    while (true) {
-                    }
-                }
-                *(s16*)((u8*)c->mModel + 0xBC5A) = look->mModelFlag;
+                c->mModel->HideEffectFor(look->mModelFlag);
             }
             if (look->mSound != -1) {
                 fn_8002A3F8(look->mSound, c->GetPosition(), 100, 0, 1);
@@ -484,7 +480,7 @@ extern "C" void fn_3_1FCA8(CCreature* c, u8 effects) {
             }
         }
     }
-    memcpy(&c->mShownCondition, real, 0x30);
+    c->mShownCondition = *real;
 }
 
 extern const char* const lbl_3_rodata_26CA0; // "level %d" (placeholder)
