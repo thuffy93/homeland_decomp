@@ -5,7 +5,7 @@
 
 class MotionStateCCChangeSize : public MotionStateCCreature {
 public:
-    MotionStateCCChangeSize(s16 frames, f32 from, f32 to);
+    MotionStateCCChangeSize(int frames, f32 from, f32 to);
     virtual void Update(CCreature* owner);
     virtual void Enter(CCreature* owner);
     virtual void Exit(CCreature* owner);
@@ -17,7 +17,7 @@ public:
     /* 0xE */ s16 mFrame;
 };
 
-MotionStateCCChangeSize::MotionStateCCChangeSize(s16 frames, f32 from, f32 to) {
+MotionStateCCChangeSize::MotionStateCCChangeSize(int frames, f32 from, f32 to) {
     mFrames = frames;
     mTo = to;
     mFrame = 0;

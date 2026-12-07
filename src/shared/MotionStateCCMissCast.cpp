@@ -8,7 +8,7 @@ extern "C" const char* const gMsgMissCast5;
 
 class MotionStateCCMissCast : public MotionStateCCMES {
 public:
-    MotionStateCCMissCast(int motion, int technique, u8 reason);
+    MotionStateCCMissCast(int motion, int technique, int reason);
     virtual void Update(CCreature* owner);
     virtual void Enter(CCreature* owner);
     virtual int GetId();
@@ -18,7 +18,7 @@ public:
     /* 0x9C */ u8 mReason;
 };
 
-MotionStateCCMissCast::MotionStateCCMissCast(int motion, int technique, u8 reason) : MotionStateCCMES(motion) {
+MotionStateCCMissCast::MotionStateCCMissCast(int motion, int technique, int reason) : MotionStateCCMES(motion) {
     mTechnique = technique;
     mReason = reason;
 }

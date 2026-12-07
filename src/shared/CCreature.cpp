@@ -2846,7 +2846,7 @@ extern "C" void fn_3_251B8(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_2520C(CCreature* c, const u8* msg) {
-    int other = *(const u16*)(msg + 0x9E) != gLocalPlayer->mId;
+    int other = *(const u16*)(msg + 0x9E) != gLocalPlayer->mId ? 1 : 0;
     fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, other, ((const s8*)msg)[0xA0] != 0, ((const s8*)msg)[0xA1] != 0);
 }
 
@@ -3128,7 +3128,7 @@ extern "C" void fn_3_25BCC(CCreature* c, mpsStream* s) {
 
 class MotionStateCCMissCast : public MotionStateCCMES {
 public:
-    MotionStateCCMissCast(int motion, int technique, u8 reason);
+    MotionStateCCMissCast(int motion, int technique, int reason);
     u8 unk98[8];
 };
 
@@ -3960,7 +3960,7 @@ public:
 };
 class MotionStateCCChangeSize : public MotionStateCCreature {
 public:
-    MotionStateCCChangeSize(s16 frames, f32 from, f32 to);
+    MotionStateCCChangeSize(int frames, f32 from, f32 to);
     u8 unk4[0xC];
 };
 class MotionStateCCJump : public MotionStateCCreature {
