@@ -27,8 +27,8 @@
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
 void Player490Init(void* obj, SCreature* owner, int a); // the object at SPlayer+0x490 (placeholders)
-void Player490SetA(void* obj, int a, int* value);
-void Player490SetB(void* obj, int a, int* value);
+void Player490SetA(void* obj, int count, const u8* ids);
+void Player490SetB(void* obj, int count, const u8* ids);
 void Player490Save(void* obj, void* out);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves a point along an angle
@@ -75,10 +75,11 @@ SSubPlayer::SSubPlayer(int name, SAccountPlayer* partner)
     mApartTime = 0;
     ScriptInit((u8*)this + 0x60, FindScriptClass(gScriptClasses, "SubPlayer"), this);
     Player490Init(m490, this, 0);
-    int value = 2;
-    Player490SetA(m490, 1, &value);
-    value = 3;
-    Player490SetB(m490, 1, &value);
+    u8 ids[0x2E];
+    ids[0] = 2;
+    Player490SetA(m490, 1, ids);
+    ids[0] = 3;
+    Player490SetB(m490, 1, ids);
 }
 
 SSubPlayer::~SSubPlayer() {
