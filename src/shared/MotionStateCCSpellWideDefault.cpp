@@ -2,7 +2,7 @@
 // is from the caster.
 #include "game/StateCC.h"
 
-s16 MotionLength(int motion, u16 kind);                  // fn_3_5B094 (placeholder)
+s16 MotionLength(int motion, int kind);                  // fn_3_5B094 (placeholder)
 f32 CreatureDistance(CCreature* from, CCreature* to);    // fn_3_86054 (placeholder)
 
 class MotionStateCCSpellWideDefault : public MotionStateCCTechnique {

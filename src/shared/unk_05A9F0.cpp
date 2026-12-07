@@ -39,7 +39,7 @@ extern "C" const MotionDef* fn_3_5A9F0(int index) {
 }
 
 // The definition of a motion for a creature kind.
-extern "C" int fn_3_5AA10(int motion, u16 kind) {
+extern "C" int fn_3_5AA10(int motion, int kind) {
     if (motion >= 0xE0) {
         while (true) {
         }
@@ -201,22 +201,22 @@ int MotionPlayer::GetEndFrame() {
     return lbl_3_rodata_27790[mIndex].mEnd;
 }
 
-int MotionLength(int motion, u16 kind) {
+int MotionLength(int motion, int kind) {
     return fn_3_5A9F0(fn_3_5AA10(motion, kind))->mFrame;
 }
 
-s16 MotionParam6(int motion, u16 kind) {
+s16 MotionParam6(int motion, int kind) {
     return fn_3_5A9F0(fn_3_5AA10(motion, kind))->m6;
 }
 
-int MotionParam8(int motion, u16 kind) {
+int MotionParam8(int motion, int kind) {
     return fn_3_5A9F0(fn_3_5AA10(motion, kind))->m8;
 }
 
-int MotionParamC(int motion, u16 kind) {
+int MotionParamC(int motion, int kind) {
     return fn_3_5A9F0(fn_3_5AA10(motion, kind))->mC;
 }
 
-int MotionParam10(int motion, u16 kind) {
+int MotionParam10(int motion, int kind) {
     return fn_3_5A9F0(fn_3_5AA10(motion, kind))->m10;
 }

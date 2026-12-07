@@ -4,7 +4,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-int MotionLength(int motion, u16 kind); // fn_3_5B094 (placeholder)
+int MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
 extern "C" int ItemFormat(char* buf, int size, const char* fmt, ...); // Item.cpp
 extern "C" const char* const gMsgAbsorbLife;
 extern "C" const char* const gMsgBoomerangMissed; // placeholder name

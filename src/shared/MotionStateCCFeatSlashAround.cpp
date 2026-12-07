@@ -5,7 +5,7 @@
 // add + lhz 0xA0 (ours: addi + lhzx).
 #include "game/StateCC.h"
 
-int MotionLength(int motion, u16 kind); // fn_3_5B094 (placeholder)
+int MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
 extern "C" const char* const gMsgSlashAround; // placeholder name
 
 class MotionStateCCFeatSlashAround : public MotionStateCCTechnique {

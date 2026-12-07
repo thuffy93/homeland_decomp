@@ -2261,15 +2261,15 @@ static inline u8 IsGolemAce(u16 kind) {
 
 extern CCreature* gSubPlayer;
 extern "C" {
-s16 MotionParam6(int motion, u16 kind); // the attack camera's frames (placeholder)
-int MotionParam8(int motion, u16 kind);
-int MotionParamC(int motion, u16 kind);
-int MotionParam10(int motion, u16 kind);
+s16 MotionParam6(int motion, int kind); // the attack camera's frames (placeholder)
+int MotionParam8(int motion, int kind);
+int MotionParamC(int motion, int kind);
+int MotionParam10(int motion, int kind);
 void fn_80008F8C(Vec3* pos, const f32* angle, f32 distance); // move along an angle
 void fn_3_9DBD4(void* view, CCreature* c, const Vec3* eye, const Vec3* at, int frames, int length, int a, int b,
                 f32 yaw, int d); // starts an attack camera (placeholder)
 }
-int MotionLength(int motion, u16 kind);
+int MotionLength(int motion, int kind);
 
 // An attack's camera, for the local player's (or its ally's) attacks.
 void CCreature::StartAttack(int motion, CCreature* target) {

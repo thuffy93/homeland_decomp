@@ -4,7 +4,7 @@
 #include "game/StateCC.h"
 #include "game/Camera.h"
 
-int MotionLength(int motion, u16 kind);               // fn_3_5B094 (placeholder)
+int MotionLength(int motion, int kind);               // fn_3_5B094 (placeholder)
 f32 CreatureDistance(CCreature* from, CCreature* to); // fn_3_86054 (placeholder)
 extern "C" const char* const gMsgEarthquake;          // placeholder names
 

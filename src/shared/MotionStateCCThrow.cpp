@@ -5,7 +5,7 @@
 #include "game/Camera.h"
 #include "game/Effect.h"
 
-int MotionLength(int motion, u16 kind);                 // fn_3_5B094 (placeholder)
+int MotionLength(int motion, int kind);                 // fn_3_5B094 (placeholder)
 extern "C" void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y) from a Vec2
 
 static const EffectSpec sThrowSpec = {0, 0, -1, 1.0f, 5, 1, 1, 0, 1, 0};

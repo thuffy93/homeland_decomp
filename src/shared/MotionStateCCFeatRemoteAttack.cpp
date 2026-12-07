@@ -5,7 +5,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-int MotionLength(int motion, u16 kind); // fn_3_5B094 (placeholder)
+int MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
 
 static const EffectSpec sRemoteAttackSpec = {0x663, 0, -1, 1.0f, 0, 2, 1, 0, 1, 0};
 
@@ -37,7 +37,7 @@ void MotionStateCCFeatRemoteAttack::Enter(CCreature* owner) {
     spec.mVariant = 0;
     EffectPtr<EffectCCrShotRemoteAttack> shot;
     shot.Set(new (4) EffectCCrShotRemoteAttack(&spec, owner, target, 0));
-    u16 kind = owner->unk2;
+    int kind = owner->unk2;
     int travel = EffectCCrShotRemoteAttack::TravelFrames(owner, target);
     s16 frame = (s16)MotionLength(1, kind) + travel;
     mTargets[0].Apply(owner, frame, &mParam);

@@ -8,7 +8,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-int MotionLength(int motion, u16 kind); // fn_3_5B094 (placeholder)
+int MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
 
 static const ActionParam sThrowItemParam = {6, 0};
 static const EffectSpec sThrowItemSpec = {0xF6, 0, -1, 1.0f, 5, 1, 1, 0, 1, 0};
