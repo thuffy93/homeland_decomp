@@ -1584,9 +1584,7 @@ struct TechShotSpec {
 class MotionStateCCTechShot : public MotionStateCCTechnique {
 public:
     MotionStateCCTechShot(int technique, const ActionTargetList* targets, const TechShotSpec& spec)
-        : MotionStateCCTechnique(technique, targets) {
-        mShot = spec;
-    }
+        : MotionStateCCTechnique(technique, targets), mShot(spec) {}
     virtual int GetId();
     TechShotSpec mShot;
 };
@@ -1598,9 +1596,7 @@ struct TechBeamSpec {
 class MotionStateCCTechBeam : public MotionStateCCTechniqueOpMsg {
 public:
     MotionStateCCTechBeam(int technique, const ActionTargetList* targets, const TechBeamSpec& spec)
-        : MotionStateCCTechniqueOpMsg(technique, targets) {
-        mBeam = spec;
-    }
+        : MotionStateCCTechniqueOpMsg(technique, targets), mBeam(spec) {}
     virtual int GetId();
     TechBeamSpec mBeam;
 };
@@ -1664,7 +1660,7 @@ extern "C" void fn_3_220CC(CCreature* c, int technique, const ActionTargetList* 
         CHANGE(new (c) MotionStateCCSpellFrost(technique, targets));
         break;
     case 0xE2:
-        CHANGE(new (c) MotionStateCCSpellPlasmaDash(technique, targets));
+        CHANGE(new (c) MotionStateCCSpellPlasmaDash(0xE2, targets));
         break;
     case 0xF0:
         CHANGE(new (c) MotionStateCCSpellDevilCurse(technique, targets));
