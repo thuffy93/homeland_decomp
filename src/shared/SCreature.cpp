@@ -1216,7 +1216,11 @@ int DrainPlayers(SCreature* creature, u8 drain, u8 quiet) {
     for (SCreature* c = ResolveFirst(creature); c; c = c->GetLinked(1)) {
         if ((c->mType == 0x8011 || c->mType == 0x8014) && c->mHp > 0) {
             if (drain) {
-                c->AddExpInfo(-(c->mExp < 16000 ? c->mExp : 16000), &info);
+                int max = 16000;
+                if (quiet) {
+                    max = 16000; // (the original tests quiet again here)
+                }
+                c->AddExpInfo(-(c->mExp < max ? c->mExp : max), &info);
             }
             n++;
         }
