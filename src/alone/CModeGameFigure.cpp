@@ -75,7 +75,7 @@ void SetNextMode(Mode* mode);
 extern Mode* gCurrentMode;
 f32 GetDirAngle(s8 dir);
 f32 NormalizeAngle(f32 angle);
-f32 fn_80008F34(const Vec3* from, const Vec3* to); // angle from one point to another
+extern "C" f32 fn_80008F34(const Vec3* from, const Vec3* to); // angle from one point to another
 f32 GroundDistance(const Vec3* a, const Vec3* b);
 
 // A creature model's kind info (AppearanceCCreature.cpp); 0x78 is the

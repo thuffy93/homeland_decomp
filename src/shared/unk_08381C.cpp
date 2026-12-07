@@ -31,7 +31,7 @@ void fn_800292FC(int count, const int* ids);  // loads sounds
 void fn_80029400();
 extern u8 lbl_804D78C2;
 }
-CCreature* fn_3_22EC0(CCreature* c, int which); // the next creature bound to it
+extern "C" CCreature* fn_3_22EC0(CCreature* c, int which); // the next creature bound to it
 extern CCreature* gLocalPlayer;
 #ifdef MODULE_ALONE
 extern "C" int lbl_804D6DA4; // online (main.dol)

@@ -30,7 +30,7 @@ void fn_3_2CDD8(CMyPlayer* p);
 void fn_3_21A24(CCreature* c, int kind);
 void fn_3_21B78(CCreature* c, int kind);
 }
-void fn_3_1F6C8(CCreature* creature); // deletes a creature (CCreature.cpp)
+extern "C" void fn_3_1F6C8(CCreature* creature); // deletes a creature (CCreature.cpp)
 CCreature* FindCreature(u16 id);
 extern Mode* gCurrentMode;
 extern CCreature* gLocalPlayer;

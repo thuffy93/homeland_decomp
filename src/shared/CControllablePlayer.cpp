@@ -314,7 +314,7 @@ void fn_8000C728(void* log, const char* text, int a);
 extern const char* const lbl_3_rodata_26B5C;
 extern const char* const lbl_3_rodata_26B60;
 }
-MenuStack* fn_80015538(int player);
+extern "C" MenuStack* fn_80015538(int player);
 
 class StateCCPMeditate : public ActionStateCCP {
 public:

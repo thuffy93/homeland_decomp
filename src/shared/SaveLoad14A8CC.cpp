@@ -66,7 +66,7 @@ void fn_8001751C(void* p, mpsStream* s);
 }
 #ifdef MODULE_SERVER
 // Server-only readers (address names).
-void fn_4_964F0(void* list, mpsStream* s);
+extern "C" void fn_4_964F0(void* list, mpsStream* s);
 extern u8 gGodChargeSheet[]; // the god charge sheet (server GodChargeSheet.cpp)
 extern u8 gActingList[];
 #else

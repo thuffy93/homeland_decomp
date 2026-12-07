@@ -82,7 +82,6 @@ extern "C" void* memcpy(void* dst, const void* src, u32 n);
 void GodShowMap(int map);
 void GodHide();
 void EffectTick();
-void fn_4_A5CDC(const Vec2* pos, ScreenPos* out);
 extern "C" void fn_4_A5CDC(const Vec2* pos, ScreenPos* out);
 
 void GodStateDetailView::Enter(GodSystem* owner) {

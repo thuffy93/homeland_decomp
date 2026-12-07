@@ -154,7 +154,7 @@ void* __nw__FUli(unsigned long size, int heap); // operator new(size, heap) (mai
 void* fn_800182A8(int heap, u32 size);          // allocates from a heap (main.dol)
 void fn_80036DA8(u32 key);                      // (main.dol)
 }
-u8 fn_3_2114C(CCreature* creature); // (CCreature.cpp)
+extern "C" bool fn_3_2114C(CCreature* creature); // (CCreature.cpp)
 
 // A linear heap of N bytes (mBase is the next free byte) holding the keys
 // of up to K models loaded into it.

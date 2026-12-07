@@ -46,7 +46,7 @@ extern const char* lbl_804D96E4;
 extern const char* lbl_804D96EC;
 extern const char* const lbl_2_rodata_3A958; // "retreat"
 }
-void fn_2_91100();
+extern "C" void fn_2_91100();
 extern CCreature* gLocalPlayer;
 extern CCreature* gSubPlayer;
 extern Camera gCamera;

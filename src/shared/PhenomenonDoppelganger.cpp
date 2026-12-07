@@ -7,7 +7,7 @@
 #include "game/Random.h"
 #include "game/HostMsg.h"
 
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves pos along angle (main.dol)
+extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves pos along angle (main.dol)
 int BrainKind(void* brain);                                  // alone 0xC7B7C (placeholder)
 struct ScriptClass;
 ScriptClass* ScriptClassAt(void* image, int index);

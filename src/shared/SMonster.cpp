@@ -88,8 +88,8 @@ void fn_2_C75D4(SMonster* m, SCreature* target);
 s16 fn_2_C7B00(SMonster* m);
 }
 extern u8 gNetObjects[];
-double floor(double x);
-double ceil(double x);
+extern "C" double floor(double x);
+extern "C" double ceil(double x);
 
 // The host's message sender (as STechnique.cpp declares it).
 class SManualMsgSender : public ManualMsgSender {

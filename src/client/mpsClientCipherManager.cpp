@@ -547,12 +547,12 @@ void mpsNetTerm();
 u8 mpsNetInit();
 struct mpsNetDefaults;
 void mpsNetGetDefaults(mpsNetDefaults* out);
-u8 mpsNetConfigure(const mpsNetDefaults* d);
+u8 mpsNetConfigure(mpsNetDefaults* d);
 u8 mpsNetStop();
 int mpsIsLinkUp();
 struct mpsNetSettings;
-int mpsNetStart(const mpsNetSettings* s);
-int mpsNetStartBlocking(const mpsNetSettings* s);
+int mpsNetStart(mpsNetSettings* s);
+int mpsNetStartBlocking(mpsNetSettings* s);
 
 extern "C" {
 void fn_3_A1C30();
@@ -597,7 +597,7 @@ extern "C" int fn_3_9FBE4(const NetConfig* config) {
     }
     MpsNetSettings s;
     CONVERT((&s), config);
-    return mpsNetStart((const mpsNetSettings*)&s);
+    return mpsNetStart((mpsNetSettings*)&s);
 }
 
 extern "C" int fn_3_9FD14() {
@@ -622,7 +622,7 @@ extern "C" int fn_3_9FD60(const NetConfig* config) {
     }
     MpsNetSettings s;
     CONVERT((&s), config);
-    int error = mpsNetStartBlocking((const mpsNetSettings*)&s);
+    int error = mpsNetStartBlocking((mpsNetSettings*)&s);
     if (error != 0) {
         return error;
     }
@@ -808,7 +808,7 @@ extern "C" u8 fn_3_A036C(const MpsConfig* config) {
     d.mHeapSize = c->mHeapSize;
     d.m14 = c->m8;
     d.m18 = 1;
-    if (!mpsNetConfigure((const mpsNetDefaults*)&d)) {
+    if (!mpsNetConfigure((mpsNetDefaults*)&d)) {
         return 0;
     }
     fn_3_A1CE0(sCount * 4);

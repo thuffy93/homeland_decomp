@@ -7,8 +7,8 @@
 #include "game/main/mpsStream.h"
 #include "game/common.h"
 
-extern "C" {
 u32 MsgWriterRemaining(MsgWriter* writer);
+extern "C" {
 extern int lbl_2_bss_2C88;    // connected (unk_01B72C.cpp)
 }
 int GetModeFrameCount();
