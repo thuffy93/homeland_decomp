@@ -2346,10 +2346,11 @@ static MenuItemRing* const sHPZeroShortcuts[7] = {
 
 // Runs a shortcut whose button is pressed, with the HP at zero.
 u8 CMyPlayer::OnHPZero() {
+    PlayerPad* pad = &mPad;
     for (u32 i = 0; i < 7; i++) {
         MenuItemRing* item = sHPZeroShortcuts[i];
         u32 mask = item->m0;
-        if (PadButtonsHeld(&mPad, mask) && strlen(item->GetLabel(this)) && item->IsEnabled(this)) {
+        if (PadButtonsHeld(pad, mask) && strlen(item->GetLabel(this)) && (u8)item->IsEnabled(this)) {
             CancelInput();
             SetControl(0, 0, 0, 0);
             fn_80029D18(20);
@@ -2357,7 +2358,7 @@ u8 CMyPlayer::OnHPZero() {
             return 1;
         }
     }
-    if (SHORTCUT_LAST_OK((PadGetStatus(&mPad)->mButtons >> 12) & 1) && fn_3_69F90()) {
+    if (SHORTCUT_LAST_OK((PadGetStatus(pad)->mButtons >> 12) & 1) && fn_3_69F90()) {
         CancelInput();
         SetControl(0, 0, 0, 0);
         fn_80029D18(20);
