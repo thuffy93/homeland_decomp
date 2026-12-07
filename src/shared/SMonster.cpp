@@ -7,6 +7,7 @@
 // among the players near it (message 0x26E) and may drop a box holding
 // what it stole. Placeholder names.
 // NONMATCHING: draft.
+#include "game/MaxPlayers.h"
 #include "types.h"
 #include "game/HostRodata.h"
 
@@ -893,7 +894,7 @@ void SMonster::Act(u16 target, int* kind) {
         mLastId = 0xFFFF;
     }
     s8 count;
-    SCreature* allies[SCreatureList::MAX];
+    SCreature* allies[CAMERA_SLOTS];
     CollectTargetedAllies(&count, allies);
     NotifyAllies(count, allies, (ActionKind*)kind);
     NopC7B58();
