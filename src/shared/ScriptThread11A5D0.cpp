@@ -99,16 +99,18 @@ struct ObjectRange {
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern int lbl_804D6DA4;                                     // main.dol: a mode flag
-struct NamedObject {
+// Something with a name (its vtable pointer is at 0x54).
+class NamedObject {
+public:
     u8 unk0[0x54];
-    struct VTable {
-        u8 unk0[0x10];
-        const char* (*GetName)(NamedObject* self);
-    }* mVtable;
+    virtual void V8();
+    virtual void VC();
+    virtual const char* GetName();
 };
 NamedObject* PlayerC9C70();                                  // alone 0xC9C70
 NamedObject* PlayerC9CAC();                                  // alone 0xC9CAC
-void CreatureNameB1064(void* creature, char* out);           // alone 0xB1064
+// SCreature::PlayerName (the creature's name for scripts), by its symbol.
+extern "C" void PlayerName__9SCreatureFPc(void* creature, char* out);
 void ScriptValueFormat(ScriptValue* v, char* out, void* context);
 int ScriptFormatAll(void* context, int count, ScriptValue* values, char* out, int size);
 class ScriptClass;
@@ -1118,22 +1120,34 @@ int ScriptObj::OpAppendValue(int* args) {
     return 0;
 }
 
+// The creature a script self names (a kind-4 self).
+static inline void* SelfCreature(int* self) {
+    if (*self != 4) {
+        while (true) {
+        }
+    }
+    return WorldLookup(self);
+}
+
 static inline void SpeakerName(ScriptObj* t, char* out) {
+#ifndef MODULE_SERVER
     if (lbl_804D6DA4 == 0) {
         NamedObject* p = PlayerC9C70();
-        strcpy(out, p->mVtable->GetName(p));
-    } else {
+        strcpy(out, p->GetName());
+    } else
+#endif
+    {
         int* self = (int*)t->mSelf;
         if (*self != 4) {
             while (true) {
             }
         }
-        CreatureNameB1064(WorldLookup(self), out);
+        PlayerName__9SCreatureFPc(SelfCreature(self), out);
     }
 }
 
 int ScriptObj::OpAppendName(int* args) {
-    char name[0x14];
+    char name[0x10];
     SpeakerName(this, name);
     strcpy(&mText[mTextLength], name);
     while (mText[mTextLength] != 0) {
@@ -1147,11 +1161,11 @@ static inline bool IsLeadByte(u16 c) {
 }
 
 int ScriptObj::OpAppendInitial(int* args) {
-    char name[0x14];
+    char name[0x10];
     SpeakerName(this, name);
     if (name[0] != 0) {
         mText[mTextLength++] = name[0];
-        if (IsLeadByte((s8)name[0])) {
+        if (IsLeadByte(name[0])) {
             mText[mTextLength++] = name[1];
         }
     }
@@ -1165,7 +1179,7 @@ int ScriptObj::OpAppendPlayerName(int* args) {
     }
 #ifndef MODULE_SERVER
     NamedObject* p = PlayerC9CAC();
-    strcpy(&mText[mTextLength], p->mVtable->GetName(p));
+    strcpy(&mText[mTextLength], p->GetName());
     while (mText[mTextLength] != 0) {
         mTextLength++;
     }
