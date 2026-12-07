@@ -740,6 +740,20 @@ static inline int ZoneId(SZone* zone) {
     return zone->MapId();
 }
 
+// A team-member position, unaligned (the u64 view is only for the return).
+struct MemberPos {
+    TeamInfo* mTeam;
+    int mIndex;
+};
+
+static inline u8 AtEnd(MemberPos* c) {
+    u8 end = 0;
+    if (c->mTeam->mFirst + c->mTeam->mCount <= c->mIndex) {
+        end = 1;
+    }
+    return end;
+}
+
 // A team occupies a zone (-1: a random team present there other than the
 // owner; none: the zone has no owner): runs the zone's
 // onJintoriOccupiedBossZone and its team's running zones'
@@ -778,9 +792,9 @@ void ZoneOccupied(void* who, int team) {
     v.Make(value);
     args[0] = v;
     zone->CallScript("onJintoriOccupiedBossZone", 1, args, 2);
-    MemberCursor c;
-    c.v = TeamMembersOf(TeamCall1174EC(ZoneId(zone)));
-    for (; !(c.s.mTeam->mFirst + c.s.mTeam->mCount <= c.s.mIndex); c.s.mIndex++) {
+    MemberPos c;
+    *(u64*)&c = TeamMembersOf(TeamCall1174EC(ZoneId(zone)));
+    for (; !AtEnd(&c); c.mIndex++) {
         SZone* z = (SZone*)SBC_1017EC((void*)MemberIdOf(&c));
         if (z != 0 && z != zone && z->mState == SZone::kStateRunning) {
             ScriptValue args2[1];
@@ -834,9 +848,9 @@ u16 TeamZone(s8 team);
 // players there to its leader's start, then the zones restart.
 int TeamCall117D8C(s8 team) {
     ZoneList zones;
-    MemberCursor c;
-    c.v = TeamMembersOf(team);
-    for (; !(c.s.mTeam->mFirst + c.s.mTeam->mCount <= c.s.mIndex); c.s.mIndex++) {
+    MemberPos c;
+    *(u64*)&c = TeamMembersOf(team);
+    for (; !AtEnd(&c); c.mIndex++) {
         if (!zones.Add(MemberIdOf(&c))) {
             HANG();
         }
