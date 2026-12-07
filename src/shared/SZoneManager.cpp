@@ -134,7 +134,7 @@ static s8 s1C8;          // the teams are assigned
 s8 gWorldFlagB;          // message 0x2C1
 s8 gWorldFlagC;
 static s8 s1CB;
-static u8 s1CC;
+u8 s1CC;                 // the highest Luki cause (SPlayer.cpp)
 static s8 s1CD;
 
 void ZoneManagerInit() {

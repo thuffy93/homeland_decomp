@@ -3648,14 +3648,17 @@ u8 SPlayer::IsLukiKind() {
 // Luki transforms (0x218) while main.dol is in its first mode; the
 // highest cause is remembered.
 extern "C" void fn_2_102250(int on); // sets the world mode (placeholder)
-#ifdef MODULE_SERVER
-#define gLukiCause lbl_4_bss_534BC
-#else
-#define gLukiCause lbl_2_bss_57C6C
-#endif
+#define gLukiCause s1CC // (SZoneManager.cpp, saved with the zones)
 extern u8 gLukiCause;
 
 void PlayerCallBBE94(SAccountPlayer* player, int cause) {
+#ifdef MODULE_SERVER
+    s16 hp;
+    u16 id;
+#else
+    u16 id;
+    s16 hp;
+#endif
     if (!((SPlayer*)player)->IsLukiKind()) {
         HANG();
     }
@@ -3670,8 +3673,8 @@ void PlayerCallBBE94(SAccountPlayer* player, int cause) {
         player->Base()->ApplyStats();
         player->SetHp(player->Base()->GetMaxHp());
         player->mZone->Touch();
-        s16 hp = player->mHp;
-        u16 id = player->mId;
+        hp = player->mHp;
+        id = player->mId;
         if (BeginHostMsg(0x218)) {
             HostWriteU16(id);
             HostWriteS8(1);
@@ -3681,7 +3684,19 @@ void PlayerCallBBE94(SAccountPlayer* player, int cause) {
     }
 }
 
+// The smaller of two HP values.
+static inline s16 Min16(s16 a, s16 b) {
+    return a < b ? a : b;
+}
+
 void PlayerCallBBFA0(SAccountPlayer* player, int cause) {
+#ifdef MODULE_SERVER
+    s16 now;
+    u16 id;
+#else
+    u16 id;
+    s16 now;
+#endif
     if (!((SPlayer*)player)->IsLukiKind()) {
         HANG();
     }
@@ -3689,14 +3704,10 @@ void PlayerCallBBFA0(SAccountPlayer* player, int cause) {
         fn_2_102250(0);
         player->unk2 = 0x11;
         player->Base()->ApplyStats();
-        s16 hp = player->Base()->GetMaxHp();
-        if (player->mHp < hp) {
-            hp = player->mHp;
-        }
-        player->SetHp(hp);
+        player->SetHp(Min16(player->mHp, player->Base()->GetMaxHp()));
         player->mZone->Touch();
-        s16 now = player->mHp;
-        u16 id = player->mId;
+        now = player->mHp;
+        id = player->mId;
         if (BeginHostMsg(0x218)) {
             HostWriteU16(id);
             HostWriteS8(0);
