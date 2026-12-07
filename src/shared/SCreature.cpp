@@ -2561,7 +2561,7 @@ void SlideMoved(SCreature* creature) {
     creature->mActionPending = 1;
 }
 
-void SCreature::RedirectMove(u16 target, int a) {
+void SCreature::RedirectMove(int target, int a) {
     if (mMove->V14() == 9) {
         u8* move = (u8*)mMove;
         *(u16*)(move + 0x1E) = target;

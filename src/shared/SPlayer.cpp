@@ -1200,26 +1200,25 @@ int SPlayer::Bind(SCreature* monster) {
         HANG();
     }
     if (!V110(monster)) {
-        HANG();
-    }
-    if (fn_2_B5118(this, monster)) {
         return 0;
     }
-    if (V130(monster)) {
-        Unprebind(monster, 4);
-    }
-    if (mBinders.mCount == 8) {
-        if (V114() >= 8) {
-            HANG();
+    if (!fn_2_B5118(this, monster)) {
+        if (V130(monster)) {
+            Unprebind(monster, 4);
         }
-        DropFarthestPreBinder();
-    }
-    BindEntry key = {0, 1};
-    key.mId = monster->mId;
-    if (AddBinder(mBinders, key)) {
-        ((SMonster*)monster)->TakeTurn(this);
-        OnBound(monster);
-        return 1;
+        if (mBinders.mCount == 8) {
+            if (V114() >= 8) {
+                HANG();
+            }
+            DropFarthestPreBinder();
+        }
+        BindEntry key = {0, 1};
+        key.mId = monster->mId;
+        if (AddBinder(mBinders, key)) {
+            ((SMonster*)monster)->TakeTurn(this);
+            OnBound(monster);
+            return 1;
+        }
     }
     return 0;
 }
@@ -2188,11 +2187,12 @@ void SPlayer::OnIdle() {
 void SPlayer::TickPreBinders() {
     if (!V70()) {
         m59C = 0;
-    }
-    m59C += mZone->mFrames;
-    if (m59C >= 0x1E) {
-        m59C = 0;
-        OnIdle();
+    } else {
+        m59C += mZone->mFrames;
+        if (m59C >= 0x1E) {
+            m59C = 0;
+            OnIdle();
+        }
     }
 }
 
@@ -3313,7 +3313,7 @@ void SPlayer::SortByKind(int n, NearEntry* e) {
     for (int i = 0; i < n - 1; i++) {
         int min = i;
         for (int j = i + 1; j < n; j++) {
-            if (e[min].mCreature->unk2 > e[j].mCreature->unk2) {
+            if ((int)e[min].mCreature->unk2 > (int)e[j].mCreature->unk2) {
                 min = j;
             }
         }
@@ -3800,20 +3800,22 @@ extern "C" void fn_2_BC464(SPlayer* p, mpsStream* in) {
             HANG();
         }
         p->TouchFollowers();
+        Vec2 pos;
+        u32 count;
+        CreatureRef it;
+        it.mCreature = 0;
+        f32 facing;
+        SlotA first;
         u16 id;
         u8 mode;
-        u32 count;
         in->ReadU16(&id);
         in->ReadU8(&mode);
         in->ReadU32(&count);
-        SlotA first;
         first.Set(p);
         u32 n = 0;
-        CreatureRef it = *(CreatureRef*)&first;
+        it = *(CreatureRef*)&first;
         while (it.mCreature && n < count) {
             SCreature* c = ((SlotA*)&it)->Get();
-            Vec2 pos;
-            f32 facing;
             in->ReadVec2(&pos.x);
             in->ReadAngle(&facing);
             c->mPos = pos;
@@ -3871,20 +3873,22 @@ extern "C" void fn_2_BC73C(SPlayer* p, mpsStream* in) {
         if (p->mNoWarp > 0) {
             HANG();
         }
+        Vec2 pos;
+        u32 count;
+        f32 facing;
+        CreatureRef it;
+        it.mCreature = 0;
+        SlotA first;
         u16 id;
         u8 mode;
-        u32 count;
         in->ReadU16(&id);
         in->ReadU8(&mode);
         in->ReadU32(&count);
-        SlotA first;
         first.Set(p);
         u32 n = 0;
-        CreatureRef it = *(CreatureRef*)&first;
+        it = *(CreatureRef*)&first;
         while (it.mCreature && n < count) {
             SCreature* c = ((SlotA*)&it)->Get();
-            Vec2 pos;
-            f32 facing;
             in->ReadVec2(&pos.x);
             in->ReadAngle(&facing);
             c->mPos = pos;

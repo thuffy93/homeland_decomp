@@ -1007,7 +1007,7 @@ public:
     void TickPower();
     void ClearFlags21x10(int a);
     void SetFlags21x10(int a);
-    void RedirectMove(u16 target, int a);
+    void RedirectMove(int target, int a);
     void SendPlace(f32* angle);           // fn_2_ADC00 (placeholder)
     void TickGround();                    // fn_2_AD720 (placeholder)
     void TurnToRegion(u16 region);        // fn_2_AE9A4 (placeholder)
