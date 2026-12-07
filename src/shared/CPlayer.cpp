@@ -836,6 +836,7 @@ struct MsgTechnique {
     s8 mForget;
     u8 mId;
 };
+
 // Whether it is the local player's type (0x4011 or 0x4012).
 static inline bool IsMyPlayerType(CCreature* c) {
     bool is = false;
@@ -844,7 +845,6 @@ static inline bool IsMyPlayerType(CCreature* c) {
     }
     return is;
 }
-
 
 extern "C" void fn_3_35C84(CControllablePlayer* player, const MsgTechnique* msg) {
     if (!msg->mForget) {

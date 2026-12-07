@@ -882,11 +882,7 @@ void CControllablePlayer::VF0(CCreature* monster) {
                 zoom = 0;
             }
         }
-        bool giant = false;
-        if (monster->unk2 == 0x10E || monster->unk2 == 0x10F) {
-            giant = true;
-        }
-        if (giant) {
+        if (IsGolemAce(monster->unk2)) {
             zoom = 0;
         }
         if (zoom && CanControlCamera(this)) {

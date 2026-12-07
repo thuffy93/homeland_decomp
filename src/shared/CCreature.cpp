@@ -2248,13 +2248,6 @@ u8 CanControlCamera(CCreature* c) {
     return 1;
 }
 
-static inline u8 IsGolemAce(u16 kind) {
-    u8 is = 0;
-    if (kind == 0x10E || kind == 0x10F) {
-        is = 1;
-    }
-    return is;
-}
 
 extern CCreature* gSubPlayer;
 int MotionParam6(int motion, int kind); // the attack camera's frames (placeholder)

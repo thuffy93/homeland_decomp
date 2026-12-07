@@ -484,6 +484,15 @@ public:
     /* 0x1E */ u8 unk1E[2];
 };
 
+// Whether a kind is the golem ace (0x10E or 0x10F).
+inline u8 IsGolemAce(u16 kind) {
+    u8 is = 0;
+    if (kind == 0x10E || kind == 0x10F) {
+        is = 1;
+    }
+    return is;
+}
+
 inline bool operator!=(const Vec2& a, const Vec2& b) {
     return a.x != b.x || a.y != b.y;
 }
