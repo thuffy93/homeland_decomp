@@ -390,7 +390,7 @@ BinderList CPlayer::VA4(int flags) {
     for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
         BindEntry entry = *it;
         if (flags & entry.mKind) {
-            BindEntry binder = mBinders[it.mIndex];
+            BindEntry binder = (*it.mList)[it.mIndex];
             list.Add(fn_8001983C(&gObjectTable, binder.mId));
         }
     }
