@@ -684,14 +684,17 @@ static inline f32 SqrtF(f32 x) {
 
 // Steps the target the way the pad is pushed: the nearest along that way
 // (sideways counts three times), by ID when two stand together.
+// An angle turned by an offset (the original adds even a zero one).
+static inline f32 Turn(f32 a, f32 by) {
+    return NormalizeAngle(a + by);
+}
 extern "C" void fn_3_56CD8(TechniqueTargeting* t, TargetList* list, PlayerPad* pad) {
     if (CountTargets(*list) == 0) {
         t->mTarget = 0;
         return;
     }
-    if (CountTargets(*list) == 1) {
-        TargetIter it(*list);
-        t->mTarget = it.Get();
+    if ((int)CountTargets(*list) == 1) {
+        t->mTarget = TargetIter(*list).Get();
         return;
     }
     TargetList ahead;
@@ -710,7 +713,7 @@ extern "C" void fn_3_56CD8(TechniqueTargeting* t, TargetList* list, PlayerPad* p
         if (dir == -1) {
             return;
         }
-        way.value = NormalizeAngle(GetDirAngle(dir) + 0.0f);
+        way.value = Turn(GetDirAngle(dir), 0.0f);
         Angle down;
         down.value = GetDirAngle(6);
         forward = AngleDistance(way, down) <= 1.5707964f;
@@ -778,9 +781,8 @@ extern "C" void fn_3_572E8(TechniqueTargeting* t, TargetList* list) {
         t->mTarget = 0;
         return;
     }
-    if (CountTargets(*list) == 1) {
-        TargetIter it(*list);
-        t->mTarget = it.Get();
+    if ((int)CountTargets(*list) == 1) {
+        t->mTarget = TargetIter(*list).Get();
         return;
     }
     if (t->mTarget && fn_3_55DAC(t, t->mTarget, &t->mAim)) {
