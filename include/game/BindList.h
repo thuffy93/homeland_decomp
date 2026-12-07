@@ -33,8 +33,10 @@ struct BindList {
     void Erase(int i) {
         mCount--;
         for (; i < mCount; i++) {
-            mItems[i].mId = mItems[i + 1].mId;
-            mItems[i].mKind = mItems[i + 1].mKind;
+            BindEntry* d = &mItems[i];
+            int n = i + 1;
+            d->mId = mItems[n].mId;
+            d->mKind = mItems[n].mKind;
         }
     }
 
