@@ -1,0 +1,5 @@
+// The REL prefix without prefix_rel.pch++'s 0x25-byte header static: the few
+// REL TUs whose .bss holds only the common statics before their own (e.g.
+// Balloon.cpp) were built without it. Precompiled with the REL flags.
+#include "types.h"
+#include "prefix.pch++"

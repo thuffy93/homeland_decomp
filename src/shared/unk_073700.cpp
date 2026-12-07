@@ -9,14 +9,12 @@ static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 static const u32 sRodataHead[2] = {0, 0};
 static const u32 sRodataHead6[2] = {6, 0};
 
-// The view the text is drawn with (after common.h's statics in .bss).
-static struct FloatTextView {
-    /* 0x00 */ u8 unk0[0x28];
-    /* 0x28 */ f32 mProjection[7];
-    /* 0x44 */ f32 mViewport[6];
-    /* 0x5C */ u8 unk5C[4];
-    /* 0x60 */ f32 mUp[3];
-} sView;
+// The view the text is drawn with.
+static u8 sViewUnk0[0x28];
+static f32 sProjection[7];
+static f32 sViewport[6];
+static u8 sViewUnk5C[4];
+static f32 sUp[3];
 
 #include "game/CCreature.h"
 #include "game/Camera.h"
@@ -213,12 +211,12 @@ void FloatText::ShowNumber(int value, int kind) {
 // Draws a creature's lines over it.
 extern "C" void fn_3_73B30(FloatText* t) {
     Vec3 up;
-    PSVECScale(sView.mUp, &up, 0.0f);
+    PSVECScale(sUp, &up, 0.0f);
     f32 sx;
     f32 sy;
     f32 sz;
-    GXProject(t->mPos[0] + up.x, t->mPos[1] + up.y, t->mPos[2] + up.z, gTFHViewMtx, sView.mProjection,
-              sView.mViewport, &sx, &sy, &sz);
+    GXProject(t->mPos[0] + up.x, t->mPos[1] + up.y, t->mPos[2] + up.z, gTFHViewMtx, sProjection,
+              sViewport, &sx, &sy, &sz);
     sx += -72.0f;
     sy += -12.0f;
     int offset = 0x24;
@@ -316,7 +314,7 @@ extern "C" void fn_3_73F64() {
         z = gLocalPlayer->mPos.y;
     }
     u32 count = 0;
-    FloatTextEntry entries[68];
+    FloatTextEntry entries[64];
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
         r.Next();
@@ -327,14 +325,12 @@ extern "C" void fn_3_73F64() {
         if (!c->FieldCheckA()) {
             continue;
         }
-        f32 dx = __fabs(x - c->mPos.x);
-        f32 dz = __fabs(z - c->mPos.y);
+        f32 dx = x - c->mPos.x;
+        f32 dz = z - c->mPos.y;
+        dx = __fabs(dx);
+        dz = __fabs(dz);
         e->mText = &c->mFloatText;
-        f32 d = dx * dx + dz * dz;
-        if (d > 0.0f) {
-            d = SqrtF(d);
-        }
-        e->mDistance = d;
+        e->mDistance = SqrtF(dx * dx + dz * dz);
         if (!(e->mDistance > 50.0f)) {
             count++;
         }
@@ -345,10 +341,10 @@ extern "C" void fn_3_73F64() {
         struct {
             f32 x, y, z;
         } up = {0.0f, 1.0f, 0.0f};
-        PSMTXMultVecSR(inverse, &up, sView.mUp);
+        PSMTXMultVecSR(inverse, &up, sUp);
         GXSetProjection(gTFHProjMtx, gTFHProjection);
-        GXGetProjectionv(sView.mProjection);
-        GXGetViewportv(sView.mViewport);
+        GXGetProjectionv(sProjection);
+        GXGetViewportv(sViewport);
         fn_8002FF78();
         fn_8002FFD4();
         GXSetTevOp(0, 0);

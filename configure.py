@@ -289,9 +289,17 @@ config.precompiled_headers = [
         "mw_version": GAME_MW_VERSION,
         "cflags": [*_cflags_rel_nopch],
     },
+    {
+        "source": "include/prefix_rel_bare.pch++",
+        "output": "prefix_rel_bare.mch",
+        "mw_version": GAME_MW_VERSION,
+        "cflags": [*_cflags_rel_nopch],
+    },
 ]
 cflags_game = [*_cflags_game_nopch, f"-prefix build/{config.version}/include/prefix.mch"]
 cflags_rel = [*_cflags_rel_nopch, f"-prefix build/{config.version}/include/prefix_rel.mch"]
+# REL TUs without the extra header static (see prefix_rel_bare.pch++).
+cflags_rel_bare = [*_cflags_rel_nopch, f"-prefix build/{config.version}/include/prefix_rel_bare.mch"]
 
 config.linker_version = GAME_MW_VERSION
 
@@ -1266,7 +1274,7 @@ config.libs += [
             Object(Matching, "alone/MenuFrameChargeSheet.cpp", source="shared/MenuFrameChargeSheet.cpp"),
             Object(NonMatching, "alone/MenuFrameSpiral.cpp", source="shared/MenuFrameSpiral.cpp"),
             Object(Matching, "alone/MenuFrameChargeSheet_2.cpp", source="shared/MenuFrameChargeSheet_2.cpp"),
-            Object(NonMatching, "alone/Balloon.cpp", source="shared/Balloon.cpp"),
+            Object(NonMatching, "alone/Balloon.cpp", source="shared/Balloon.cpp", cflags=[*cflags_rel_bare, "-DMODULE_ALONE"]),
             Object(Matching, "alone/unk_00AE94.cpp"),
             Object(Matching, "alone/unk_00B044.cpp"),
             Object(NonMatching, "alone/unk_00B1AC.cpp"),
@@ -1567,7 +1575,7 @@ config.libs += [
             Object(Matching, "alone/MenuJintoriStatus.cpp", source="shared/MenuJintoriStatus.cpp"),
             Object(Matching, "alone/MenuMasterTechListStrategy.cpp", source="shared/MenuMasterTechListStrategy.cpp"),
             Object(Matching, "alone/MenuStrategyVariable.cpp", source="shared/MenuStrategyVariable.cpp"),
-            Object(NonMatching, "alone/unk_08A318.cpp"),
+            Object(NonMatching, "alone/unk_08A318.cpp", cflags=[*cflags_rel_bare, "-DMODULE_ALONE"]),
             Object(Matching, "alone/unk_08AF28.cpp"),
             Object(Matching, "alone/CModeGameInit.cpp"),
             Object(Matching, "alone/CModeGameMoveZone.cpp", source="shared/CModeGameMoveZone.cpp"),
@@ -1952,7 +1960,7 @@ config.libs += [
             Object(Matching, "client/MenuFrameChargeSheet.cpp", source="shared/MenuFrameChargeSheet.cpp"),
             Object(NonMatching, "client/MenuFrameSpiral.cpp", source="shared/MenuFrameSpiral.cpp"),
             Object(Matching, "client/MenuFrameChargeSheet_2.cpp", source="shared/MenuFrameChargeSheet_2.cpp"),
-            Object(NonMatching, "client/Balloon.cpp", source="shared/Balloon.cpp"),
+            Object(NonMatching, "client/Balloon.cpp", source="shared/Balloon.cpp", cflags=[*cflags_rel_bare, "-DMODULE_CLIENT"]),
             Object(NonMatching, "client/unk_00BBC0.cpp", source="shared/unk_00BBC0.cpp"),
             Object(Matching, "client/unk_00BF88.cpp"),
             Object(Matching, "client/unk_00C2A0.cpp"),
@@ -2203,7 +2211,7 @@ config.libs += [
             Object(NonMatching, "client/unk_072D60.cpp"),
             Object(NonMatching, "client/unk_0730C4.cpp"),
             Object(Matching, "client/MenuStrategyVariable.cpp", source="shared/MenuStrategyVariable.cpp"),
-            Object(NonMatching, "client/unk_073700.cpp", source="shared/unk_073700.cpp"),
+            Object(NonMatching, "client/unk_073700.cpp", source="shared/unk_073700.cpp", cflags=[*cflags_rel_bare, "-DMODULE_CLIENT"]),
             Object(NonMatching, "client/CNetStartupTask.cpp"),
             Object(NonMatching, "client/CSocket.cpp", source="shared/CSocket.cpp"),
             Object(NonMatching, "client/CSocketPS.cpp"),
@@ -2331,7 +2339,7 @@ config.libs += [
             Object(Matching, "server/MenuFrameChargeSheet.cpp", source="shared/MenuFrameChargeSheet.cpp"),
             Object(NonMatching, "server/MenuFrameSpiral.cpp"),
             Object(Matching, "server/MenuFrameChargeSheet_2.cpp", source="shared/MenuFrameChargeSheet_2.cpp"),
-            Object(NonMatching, "server/Balloon.cpp"),
+            Object(NonMatching, "server/Balloon.cpp", cflags=[*cflags_rel_bare, "-DMODULE_SERVER"]),
             Object(Matching, "server/unk_009B48.cpp"),
             Object(Matching, "server/unk_009CF8.cpp"),
             Object(NonMatching, "server/unk_009E60.cpp"),
