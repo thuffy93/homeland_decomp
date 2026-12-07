@@ -69,25 +69,30 @@ SBackpack::~SBackpack() {
 }
 
 // Adds an item (telling the clients when notify is set); 0 when full.
+static inline void SendBagAdded(SPlayer* owner, SItem* item) {
+    u8 state = item->mState;
+    u16 id = item->mId;
+    u16 netId = item->mNetId;
+    u16 ownerId = owner->mId;
+    if (BeginHostMsg(0x237)) {
+        HostWriteU16(ownerId);
+        HostWriteU16(netId);
+        HostWriteU16(id);
+        HostWriteU8(state);
+        EndHostMsg();
+    }
+}
 u8 BagAdd(SBag* bag, SItem* item, int notify) {
     u8 added = ItemListAdd(ListOf(bag), item);
-    if (added && (u8)notify) {
+    if (added) {
+    if ((u8)notify) {
         HostSendEscaped(OwnerOf(bag));
-        SPlayer* owner = OwnerOf(bag);
-        u8 state = item->mState;
-        u16 id = item->mId;
-        u16 netId = item->mNetId;
-        u16 ownerId = owner->mId;
-        if (BeginHostMsg(0x237)) {
-            HostWriteU16(ownerId);
-            HostWriteU16(netId);
-            HostWriteU16(id);
-            HostWriteU8(state);
-            EndHostMsg();
-        }
+        SendBagAdded(OwnerOf(bag), item);
         item->V2C((SBackpack*)bag);
     }
-    return added;
+    return 1;
+    }
+    return 0;
 }
 
 // Adds a new item of an ID.
@@ -95,7 +100,7 @@ u8 BagDuplicate(SBag* bag, int id) {
     SItem* item = MakeItem(id);
     if (item) {
         u8 added = BagAdd(bag, item, 1);
-        if (!added && item) {
+        if (!added) {
             delete item;
         }
         return added;
@@ -111,9 +116,7 @@ u8 BagRemove(SBag* bag, SItem* item) {
         u16 netId = item->mNetId;
         item->V30((SBackpack*)bag);
         ItemListRemove(ListOf(bag), item);
-        if (item) {
-            delete item;
-        }
+        delete item;
         HostSendEscaped(OwnerOf(bag));
         SPlayer* owner = OwnerOf(bag);
         u16 ownerId = owner->mId;
