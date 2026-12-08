@@ -281,13 +281,11 @@ void fn_3_9DED4(BindView* v) {
     }
     v->mModel = (BindModel*)fn_80036FB8(ids[0], 0, 0, 4);
     fn_80037130((SceneModel*)v->mModel);
-    f32 z = v->mAt[2];
-    f32 x = v->mAt[0];
-    f32 y = v->mAt[1];
+    Vec3 at(v->mAt[0], v->mAt[1], v->mAt[2]);
     BindNode* n = NodeOf(v->mModel);
-    n->mPos[0] = x;
-    n->mPos[1] = y;
-    n->mPos[2] = z;
+    n->mPos[0] = at.x;
+    n->mPos[1] = at.y;
+    n->mPos[2] = at.z;
     n = NodeOf(v->mModel);
     n->mRot[0] = 0.0f;
     n->mRot[1] = 0.0f;

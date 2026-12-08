@@ -2508,7 +2508,7 @@ u32 fn_3_B9C0(Balloon* b); // its line count (Balloon.cpp)
 }
 
 // The chat line typed so far (n characters with the terminator).
-static inline void SendChatLine(CMyPlayer* p, int n, u16* buf) {
+static inline void SendChatLine(CMyPlayer* p, s16 n, u16* buf) {
     u16 id = p->mId;
     if (NetMsgBegin(0x141)) {
         NetMsgWriteU16(id);
