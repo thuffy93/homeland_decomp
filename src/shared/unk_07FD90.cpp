@@ -473,6 +473,7 @@ extern "C" void fn_3_80928(const void* msg) {
 
 // The camera follows a creature.
 extern "C" void fn_3_809B0(const void* msg) {
+    CameraFollow* f;
     CCreature* c = FindCreature(M(u16, 0));
     if (!c) {
         while (true) {
@@ -480,9 +481,10 @@ extern "C" void fn_3_809B0(const void* msg) {
     }
     if (gCamera.GetField()) {
         f32 z = c->mPos.y;
-        CameraFollow* f = FOLLOW;
+        f = FOLLOW;
         f32 h = f->mHeight;
-        Vec3 at(c->mPos.x, c->mModel->Position().y + h, z);
+        const Vec3& pos = c->mModel->Position();
+        Vec3 at(c->mPos.x, pos.y + h, z);
         f->Follow(c, &at, M(int, 4), M(int, 8));
     }
 }
@@ -493,7 +495,8 @@ extern "C" void fn_3_80A78(const void* msg) {
         f32 z = me->mPos.y;
         CameraFollow* f = FOLLOW;
         f32 h = f->mHeight;
-        Vec3 at(me->mPos.x, me->mModel->Position().y + h, z);
+        const Vec3& pos = me->mModel->Position();
+        Vec3 at(me->mPos.x, pos.y + h, z);
         f->Follow(me, &at, M(int, 0), M(int, 4));
     }
 }
@@ -538,7 +541,8 @@ extern "C" void fn_3_80CF4(const void* msg) {
         CameraFollow* f = FOLLOW;
         f32 h = f->mHeight;
         f32 z = me->mPos.y;
-        Vec3 at(me->mPos.x, me->mModel->Position().y + h, z);
+        const Vec3& pos = me->mModel->Position();
+        Vec3 at(me->mPos.x, pos.y + h, z);
         f->SetPitch(f->mSaved.mPitch, M(int, 0), M(int, 4));
         f->SetDistance(f->mSaved.mDistance, M(int, 0), M(int, 4));
         f->SetRoll(0.0f, M(int, 0), M(int, 4));
