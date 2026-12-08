@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
-# autojoin.py <candidates.txt> [minpct] [apply]: merge pairs of consecutive "if (a) { return x; }" guards into "if (a || b)" where it raises the fs.py score (the original often joined its guards). Check the whole report afterwards.
-# "<unit> <symbol> <pct>" (unit as in report.json), swap independent local
-# declarations (consecutive declaration lines only) and keep the variant that
-# scores highest via fs.py, greedily. Prints WIN lines; with "apply" writes the
-# winners into the source. Check the whole report afterwards: shared sources
-# can lose an exact match in another module.
-# Candidates, e.g.: units/functions at 97-100% from build/GHEE91/report.json.
-# autojoin.py (from autoswap.py) <regscan.txt> [minpct]: for each register-only near-miss, try swapping
-# adjacent local declarations; report variants that raise the score.
+# autojoin.py <candidates.txt> [minpct] [apply]: for each candidate line
+# "<unit> <symbol> <pct>" (unit as in report.json), merge pairs of consecutive
+# "if (a) { return x; }" guards into one "if (a || b)" (the original often
+# joined its guards), keeping merges that raise the fs.py score, greedily.
+# Prints WIN lines; with "apply" writes the winners into the source. Check the
+# whole report afterwards: shared sources can lose a match in another module.
 import re,sys,subprocess,os
 MIN=float(sys.argv[2]) if len(sys.argv)>2 else 99.0
 APPLY=len(sys.argv)>3 and sys.argv[3]=='apply'
