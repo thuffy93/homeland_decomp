@@ -1384,7 +1384,7 @@ void SAccountPlayer::PlaceNear(SCreature* other) {
             return;
         }
         Vec2 pos;
-        mZone->PickPos(mId, 0, 1, &pos);
+        mZone->PickPos(unk2, 0, 1, &pos);
         SetHeading(&pos, (int)&mFacing);
     }
 }
