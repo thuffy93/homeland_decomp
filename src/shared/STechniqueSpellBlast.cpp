@@ -1,8 +1,9 @@
 // A technique (feat or spell) on the host. Placeholder names.
 // Hit is a const method (the technique ID load is scheduled early).
-// NONMATCHING: MakeWind (97.3%):
+// NONMATCHING: MakeWind (98.7%):
 // the range and the condition-weights pointer swap registers, and the
-// creature kind for VariantB is loaded before GetAgility.
+// original reads the creature kind for VariantB inside the new expression
+// (after the null check, before GetAgility); a local comes closest.
 #include "game/HostRodata.h"
 #include "game/STechnique.h"
 #include "game/StateCC.h"
@@ -205,7 +206,8 @@ PhenomenonDamage* STechniqueSpellBlast::MakeWind(SCreature* owner, int id, u32 i
     damage *= falloff;
     int amount = RoundF(damage);
     amount = amount & ~(amount >> 31);
-    return new PhenomenonWind(2, amount, VariantB(0x79, owner->unk2), 1, agility * (u8)owner->Base()->GetAgility(), info);
+    u16 who = owner->unk2;
+    return new PhenomenonWind(2, amount, VariantB(0x79, who), 1, agility * (u8)owner->Base()->GetAgility(), info);
 }
 
 int STechniqueSpellBlast::Rate(SCreature* owner, bool flag) {
