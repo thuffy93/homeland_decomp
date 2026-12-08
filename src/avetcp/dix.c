@@ -252,8 +252,7 @@ u8 *fn_8008398C(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
         e->mSlot = s;
         return s->mData;
     } else if (arg1 == 1) {
-        e = DixFindProto(st, arg0, h.mType);
-        if (e == 0) {
+        if ((e = DixFindProto(st, arg0, h.mType)) == 0) {
             return 0;
         }
         s = e->mSlot;
@@ -721,8 +720,7 @@ loop_5:
     if (var_r6 == NULL) {
         return -0x111;
     }
-    temp_r12 = FIELD((FIELD(lbl_804A2220, s32 *, 8) + (FIELD(var_r6, s16 *, 4) * 0x1C)), s16 (**)(u8 *), 0x14);
-    if (temp_r12 != NULL) {
+    if ((temp_r12 = FIELD((FIELD(lbl_804A2220, s32 *, 8) + (FIELD(var_r6, s16 *, 4) * 0x1C)), s16 (**)(u8 *), 0x14)) != NULL) {
         if (temp_r12(sp10) != 6) {
             return -0x111;
         }

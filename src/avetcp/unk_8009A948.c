@@ -104,8 +104,7 @@ loop_29:
                     fn_800817EC((BufCursor*)((u8*)&sp14), (u32) var_r27);
                 }
                 temp_r24 = FIELD_B(var_r31, s16 *, 0xC) - var_r27;
-                temp_r30 = FIELD_B(arg2, u32 *, 0xEC) - FIELD_B(arg2, u32 *, 0xF0);
-                if (temp_r30 >= temp_r24) {
+                if ((temp_r30 = FIELD_B(arg2, u32 *, 0xEC) - FIELD_B(arg2, u32 *, 0xF0)) >= temp_r24) {
                     fn_8008190C((BufCursor*)((u8*)&sp1C), (BufCursor*)((u8*)&sp14), (u32)(temp_r24));
                     FIELD_B(arg2, u32 *, 0xF0) = (u32) (FIELD_B(arg2, u32 *, 0xF0) + temp_r24);
                     FIELD_B(arg2, u32 *, 0xDC) = (u32) (FIELD_B(arg2, u32 *, 0xDC) + temp_r24);

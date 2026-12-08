@@ -388,8 +388,7 @@ block_27:
         goto block_44;
     }
     temp_r3_2 = FIELD(arg0, u8 **, 0x30);
-    temp_r5 = FIELD(var_r27, u16 *, 0x10);
-    if (temp_r5 > (u16) FIELD(temp_r3_2, u16 *, 0x10)) {
+    if ((temp_r5 = FIELD(var_r27, u16 *, 0x10)) > (u16) FIELD(temp_r3_2, u16 *, 0x10)) {
         FIELD(temp_r3_2, u8 **, 0x14) = var_r27;
         FIELD(arg0, u8 **, 0x30) = var_r27;
         goto block_44;
@@ -517,8 +516,7 @@ void fn_80094154(void) {
     var_r31 = FIELD(lbl_804A2360, u8 **, 0x10);
 loop_16:
     if ((var_r31 != NULL) && (var_r25 < (s16) FIELD(lbl_804A2360, s16 *, 0))) {
-        temp_r3 = FIELD(var_r31, u8 *, 0x22);
-        if (temp_r3 != 0) {
+        if ((temp_r3 = FIELD(var_r31, u8 *, 0x22)) != 0) {
             FIELD(var_r31, u8 *, 0x22) = (u8) (temp_r3 - 1);
         }
         if ((u8) FIELD(var_r31, u8 *, 0x22) != 0) {
@@ -3099,8 +3097,7 @@ loop_78:
         temp_r5 = FIELD(var_r31, s32 *, 4);
         temp_r6 = FIELD(var_r31, s32 *, 0);
         if ((temp_r6 - temp_r5) < 0) {
-            temp_r7_2 = FIELD(arg0, s16 *, 0x320);
-            if (temp_r7_2 == -1) {
+            if ((temp_r7_2 = FIELD(arg0, s16 *, 0x320)) == -1) {
                 FIELD(arg0, s32 *, 0x328) = (s32) FIELD(arg1, s32 *, 8);
                 FIELD(arg0, s32 *, 0x32C) = (s32) FIELD(arg0, s32 *, 0x238);
                 fn_80098254(arg0, 0, FIELD(var_r31, s32 *, 0), FIELD(var_r31, s32 *, 4));

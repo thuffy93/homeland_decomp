@@ -139,8 +139,7 @@ u8 *fn_800736C0(u8 *arg0, u8 *arg1, u8 *arg2) {
         lbl_804D8B40 += 2;
     }
     lbl_804D8B3C = arg1;
-    var_r7_2 = arg1 + (lbl_804D8B38 * 0xC);
-    if (var_r7_2 > arg2) {
+    if ((var_r7_2 = arg1 + (lbl_804D8B38 * 0xC)) > arg2) {
         return NULL;
     }
     var_ctr = lbl_804D8B38;
@@ -163,8 +162,7 @@ loop_7:
     }
 block_10:
     lbl_804D8B44 = var_r7_2;
-    var_r7 = var_r7_2 + (lbl_804D8B40 * 0x330);
-    if (var_r7 > arg2) {
+    if ((var_r7 = var_r7_2 + (lbl_804D8B40 * 0x330)) > arg2) {
         return NULL;
     }
     var_ctr_2 = lbl_804D8B40;
@@ -187,8 +185,7 @@ loop_13:
 block_16:
     if ((u32) FIELD(arg0, u32 *, 0x14) != 0U) {
         lbl_804D8CF8 = var_r7;
-        temp_r7 = var_r7 + FIELD(arg0, u32 *, 0x14);
-        if (temp_r7 > arg2) {
+        if ((temp_r7 = var_r7 + FIELD(arg0, u32 *, 0x14)) > arg2) {
             return NULL;
         }
         lbl_804D8CFC = temp_r7;

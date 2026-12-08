@@ -775,8 +775,7 @@ s16 fn_800A30B4(PppoeSession* s) {
         if (s->mId == 0) {
             return -1;
         }
-        len = PutEndTag(s->mFrame + 0x14);
-        if (len < 0) {
+        if ((len = PutEndTag(s->mFrame + 0x14)) < 0) {
             return len;
         }
         peer = s->mPeerMac;

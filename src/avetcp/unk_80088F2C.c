@@ -325,8 +325,7 @@ s16 fn_80089518(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4) {
     u8 *temp_r3_3;
     u8 *var_r17_2;
 
-    var_r28 = (FIELD(arg2, u8 *, 0) * 4) & 0x3C;
-    if (var_r28 == 0x14) {
+    if ((var_r28 = (FIELD(arg2, u8 *, 0) * 4) & 0x3C) == 0x14) {
         var_r17 = arg3 - 0x14;
     } else {
         var_r17 = arg3 - var_r28;
@@ -339,8 +338,7 @@ s16 fn_80089518(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4) {
     temp_r22 = temp_r0 & 0xFFFFE000;
     sp2E = temp_r22;
     var_r27 = (u8) temp_r0;
-    temp_r3 = FIELD(arg2, u8 *, 8) - 1;
-    if (temp_r3 < 1U) {
+    if ((temp_r3 = FIELD(arg2, u8 *, 8) - 1) < 1U) {
         return -1;
     }
     FIELD(arg2, u8 *, 8) = temp_r3;

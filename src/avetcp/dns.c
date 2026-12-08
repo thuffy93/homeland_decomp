@@ -821,8 +821,7 @@ s16 fn_80086518(s16 query, UdpRecvInfo* info) {
 void fn_800866B0(s16 sock) {
     DnsQuery* q;
 
-    q = FindQuery(sock);
-    if (q != 0) {
+    if ((q = FindQuery(sock)) != 0) {
         q->mTimer = 1;
         if (q->mTried < 0) {
             fn_800876D4(q, 0);
@@ -977,16 +976,14 @@ s16 fn_8008695C(DnsQuery* q) {
     }
     p = m + 0xC;
     left -= 0xC;
-    qd = *(u16*)(m + 4);
-    if (qd != 0) {
+    if ((qd = *(u16*)(m + 4)) != 0) {
         for (; (s16)qd > 0; qd--) {
             k = fn_80086DE0(q, p, left, 0) + 4;
             left -= k;
             p += k;
         }
     }
-    an = *(u16*)(m + 6);
-    if (an != 0) {
+    if ((an = *(u16*)(m + 6)) != 0) {
         for (; (s16)an > 0; an--) {
             j = fn_80086AD8(q, p, left);
             left -= j;
@@ -1046,8 +1043,7 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
                 key.mType = 1;
                 key.mAddr.mFamily = 4;
                 fn_80074960(key.mAddr.mAddr, p + 0xA, 4);
-                rec = FindRecord(e, &key);
-                if (rec == 0) {
+                if ((rec = FindRecord(e, &key)) == 0) {
                     rec = fn_800873DC(e);
                     if (rec == 0) {
                         break;
@@ -1147,8 +1143,7 @@ void fn_80086EBC(DnsQuery* q, s16 n, u8* p, s8* out) {
     c = *p;
     while (c != 0) {
         if (c & 0xC0) {
-            np = q->mRecvBuf->mData + (u16)(((c & ~0xC0) << 8) | (p[1] & 0xFF));
-            if (np == p) {
+            if ((np = q->mRecvBuf->mData + (u16)(((c & ~0xC0) << 8) | (p[1] & 0xFF))) == p) {
                 break;
             }
             p = np;

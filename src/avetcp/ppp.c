@@ -966,8 +966,7 @@ void fn_80076EBC(u8 *arg0, s32 arg1) {
             }
             break;
         case 3:
-            var_r5 = FIELD(lbl_804A0968, s16 *, 0x18A);
-            if (var_r5 < sp12) {
+            if ((var_r5 = FIELD(lbl_804A0968, s16 *, 0x18A)) < sp12) {
 
             } else {
                 var_r5 = sp12;

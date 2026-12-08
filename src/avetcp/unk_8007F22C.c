@@ -138,8 +138,7 @@ loop_12:
         }
         if ((*(u16 *)((sp28 + 0x40) + 0x10)) == (u16) FIELD(temp_r26_2, u16 *, 0x10)) {
 block_40:
-            temp_r4 = (*(u16 *)((sp28 + 0x40) + 0xC)) - FIELD(temp_r26_2, u16 *, 0xC);
-            if (temp_r4 != 0) {
+            if ((temp_r4 = (*(u16 *)((sp28 + 0x40) + 0xC)) - FIELD(temp_r26_2, u16 *, 0xC)) != 0) {
                 if ((temp_r4 >= 0x100U) || (temp_r4 == 0)) {
                     *var_r25 = 0;
                     var_r3_2 = fn_8007D5DC(var_r25 + 1, temp_r4);
@@ -214,8 +213,7 @@ block_60:
                 }
             } else {
 block_70:
-                temp_r4_2 = (*(u16 *)(sp28 + 0xA)) - FIELD(var_r31, u16 *, 0x12);
-                if (temp_r4_2 != 1) {
+                if ((temp_r4_2 = (*(u16 *)(sp28 + 0xA)) - FIELD(var_r31, u16 *, 0x12)) != 1) {
                     if ((temp_r4_2 >= 0x100U) || (temp_r4_2 == 0)) {
                         *var_r25 = 0;
                         var_r3_5 = fn_8007D5DC(var_r25 + 1, temp_r4_2);

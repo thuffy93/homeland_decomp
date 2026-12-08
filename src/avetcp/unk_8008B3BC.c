@@ -360,8 +360,7 @@ s32 fn_8008B4A8(u8 *ip, s16 len, s16 ifp){
 
 deliver:
     if (frag == 0) {
-        m = Ip6InWrap(ip, ext, left, plen);
-        if (m == NULL) {
+        if ((m = Ip6InWrap(ip, ext, left, plen)) == NULL) {
             return -0x101;
         }
     }
@@ -1887,8 +1886,7 @@ s16 arg1;
     if (temp_r21 > 0) {
         temp_r0 = temp_r21 / 8;
         fn_80074960(&sp54, temp_r20, (s16) temp_r0);
-        temp_r0_2 = FIELD(arg0, s16 *, 4) % 8;
-        if (temp_r0_2 != 0) {
+        if ((temp_r0_2 = FIELD(arg0, s16 *, 4) % 8) != 0) {
             temp_r6 = (u8*)&sp54 + (s16) temp_r0;
             temp_r4 = 0xFF >> temp_r0_2;
             *temp_r6 = ((u8) temp_r4 & *temp_r6) | (*(temp_r20 + (s16) temp_r0) & ~(u8) temp_r4);
@@ -2905,8 +2903,7 @@ s16 fn_8008F86C(u8 *arg0) {
     u8 temp_r4_2;
     u8 temp_r5;
 
-    temp_r5 = FIELD(arg0, u8 *, 0);
-    if (temp_r5 != 0xFE) {
+    if ((temp_r5 = FIELD(arg0, u8 *, 0)) != 0xFE) {
         var_r0 = 0;
     } else {
         temp_r4 = FIELD(arg0, u8 *, 1);

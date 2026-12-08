@@ -29,7 +29,7 @@ def exact(fn):
     else:
         pre = fn + '__F'
     ps = [v for k, vs in pct.items() if k.startswith(pre) or k == fn for v in vs]
-    return bool(ps) and min(ps) >= 100 and not fn.startswith('fn_')
+    return bool(ps) and min(ps) >= 100
 
 
 files = spec.get('FILES') or [os.path.join(d, f) for d, _, fs in os.walk('src') for f in fs if f.endswith(('.c', '.cpp'))]
