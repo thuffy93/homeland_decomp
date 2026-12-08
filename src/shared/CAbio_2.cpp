@@ -1629,8 +1629,8 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
         return;
     }
     EffectParam e;
-    e.mId = 0x63;
     e.unk4 = frame;
+    e.mId = 0x63;
     e.unk8 = 0xAE;
     e.unkC = 0;
     e.unk10 = 0;
@@ -1660,7 +1660,7 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
             break;
         }
     } else if (mode == 2 || mode == 3) {
-        if (TD(t, u8, 0xA) == 1) {
+        if (TD(t, s8, 0xA) == 1) {
             if (mode == 3 && TD(t, u8, 0x8) == 5) {
                 return;
             }
