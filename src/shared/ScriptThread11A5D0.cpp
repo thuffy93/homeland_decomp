@@ -911,7 +911,7 @@ int ScriptObj::OpJump(int* args) {
 int ScriptObj::OpJumpIfTrue(int* args) {
     ScriptValue v;
     v = mStack.Pop();
-    if (ScriptValueIsTrue(&v)) {
+    if ((u8)ScriptValueIsTrue(&v)) {
         mPc += args[0];
     }
     return 0;
@@ -920,7 +920,7 @@ int ScriptObj::OpJumpIfTrue(int* args) {
 int ScriptObj::OpJumpIfFalse(int* args) {
     ScriptValue v;
     v = mStack.Pop();
-    if (!ScriptValueIsTrue(&v)) {
+    if (!(u8)ScriptValueIsTrue(&v)) {
         mPc += args[0];
     }
     return 0;

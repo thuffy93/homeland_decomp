@@ -34,7 +34,7 @@ void AmeArray::Init() {
     if (cls == NULL) {
         HANG();
     }
-    if (cls->mFieldCount != 0x29) {
+    if ((int)cls->mFieldCount != 0x29) {
         HANG();
     }
     SetScriptClass((ScriptObject*)this, cls);
