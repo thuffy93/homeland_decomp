@@ -989,27 +989,33 @@ int ScriptObj::OpPrint(int* args) {
     return 0;
 }
 
+static inline void RestoreFrame(ScriptObj* t) {
+    if (t->mDepth <= 0) {
+        while (true) {
+        }
+    }
+    ScriptFrame* fr = t->mFrames;
+    ScriptFrame f = fr[--t->mDepth];
+    *(ScriptFrame*)&t->mSelf = f;
+}
 int ScriptObj::OpReturn(int* args) {
     ScriptValue result = mStack.Pop();
     mStack.mTop -= mStack.mTop - mFrame;
     mStack.Push(result);
     if (mDepth > 0) {
-        ScriptFrame* f = &mFrames[--mDepth];
-        mSelf = f->mSelf;
-        mFrame = f->mFrame;
-        mArgCount = f->mArgCount;
-        mPc = f->mPc;
-        return 0;
-    }
-    if (mStack.mTop != 1) {
-        while (true) {
+        RestoreFrame(this);
+    } else {
+        if (mStack.mTop != 1) {
+            while (true) {
+            }
         }
-    }
-    if (mFrame != 0) {
-        while (true) {
+        if (mFrame != 0) {
+            while (true) {
+            }
         }
+        return 3;
     }
-    return 3;
+    return 0;
 }
 
 int ScriptObj::OpReturnEmpty(int* args) {
@@ -1206,7 +1212,8 @@ static inline void SaveFrame(ScriptObj* t) {
         while (true) {
         }
     }
-    t->mFrames[t->mDepth++] = f;
+    ScriptFrame* fr = t->mFrames;
+    fr[t->mDepth++] = f;
 }
 
 // Callers pass the running thread as an AmeThreadArray*.
