@@ -126,8 +126,8 @@ CameraField::CameraField() {
     CF_MODELS[1] = 0;
     CF_MODELS[2] = 0;
     CF_MODELS[3] = 0;
-    mWallCount = 0;
-    mWallSize = 0;
+    mWallInfo.mWallCount = 0;
+    mWallInfo.mWallSize = 0;
     mWalls = 0;
     mRoute.mPointCount = 0;
     mRoute.mMarkerCount = 0;
@@ -303,13 +303,13 @@ void CameraField::Release() {
     FollowFree(&mHead.mFollow);
 #endif
     if (mWalls != 0) {
-        for (u32 i = 0; i < mWallCount; i++) {
+        for (u32 i = 0; i < mWallInfo.mWallCount; i++) {
             fn_80018378(mWalls[i].mVerts);
             mWalls[i].mVerts = 0;
             fn_80018378(mWalls[i].mTris);
             mWalls[i].mTris = 0;
         }
-        mWallCount = 0;
+        mWallInfo.mWallCount = 0;
         fn_80018378(mWalls);
         mWalls = 0;
     }
@@ -465,7 +465,7 @@ u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius
     f32 minX = pos->x - radius;
     u32 objCount = field->mHead.mObjectCount;
     f32 maxZ = pos->z + radius;
-    u32 wallCount = field->mWallCount;
+    u32 wallCount = field->mWallInfo.mWallCount;
     f32 maxX = pos->x + radius;
     for (u32 i = 0; i < wallCount; i++) {
         FieldWall* w = &walls[i];
@@ -1423,13 +1423,13 @@ void CameraField::LoadFile5(SerLoader* loader, int heap) {
         return;
     }
     u32 total = 0;
-    loader->Read(&mWallCount, 4);
-    if (mWallCount != 0) {
-        u32 size = mWallCount * sizeof(FieldWall);
+    loader->Read(&mWallInfo.mWallCount, 4);
+    if (mWallInfo.mWallCount != 0) {
+        u32 size = mWallInfo.mWallCount * sizeof(FieldWall);
         mWalls = (FieldWall*)fn_800182A8(heap, size);
         total = size;
     }
-    for (u32 i = 0; i < mWallCount; i++) {
+    for (u32 i = 0; i < mWallInfo.mWallCount; i++) {
         FieldWall* w = &mWalls[i];
         loader->Read(&w->mObject, 2);
         loader->Read(&w->mTriCount, 2);
@@ -1465,7 +1465,7 @@ void CameraField::LoadFile5(SerLoader* loader, int heap) {
             w->mMaxZ = MaxOf(w->mMaxZ, maxZ);
         }
     }
-    mWallSize = total;
+    mWallInfo.mWallSize = total;
 }
 
 // Where a node of the route data is: its kind (0 point, 1 marker, 2 area,
@@ -1827,7 +1827,7 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
     }
     FieldObject* objs = mObjects;
     u32 objCount = mHead.mObjectCount;
-    u32 wallCount = mWallCount;
+    u32 wallCount = mWallInfo.mWallCount;
     for (u32 i = 0; i < wallCount; i++) {
         FieldWall* w = &walls[i];
         u16 o = w->mObject;

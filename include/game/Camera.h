@@ -152,6 +152,12 @@ struct RouteNode {
 // Returned by Camera::GetField (fn_3_BBC0); the host's SZone has one at
 // +0xC4. The server has no mF8, so its fields from mModels on are 4 bytes
 // lower. Placeholder names.
+// The wall count and the bytes allocated for them, copied as a pair.
+struct CameraWallInfo {
+    /* 0x0 */ u32 mWallCount;
+    /* 0x4 */ u32 mWallSize;
+};
+
 // The route data (file 6). Copied as one block, so its own struct.
 struct CameraRoute {
     /* 0x00 */ u16 mPointCount;
@@ -231,8 +237,7 @@ struct CameraField {
     /* 0x134 */ f32 mMaxX;
     /* 0x138 */ f32 mMaxZ;
     /* 0x13C */ u32 mMeshSize; // the bytes allocated
-    /* 0x140 */ u32 mWallCount;
-    /* 0x144 */ u32 mWallSize; // the bytes allocated
+    /* 0x140 */ CameraWallInfo mWallInfo;
     /* 0x148 */ FieldWall* mWalls;
     // The route data (file 6).
     /* 0x14C */ CameraRoute mRoute;
