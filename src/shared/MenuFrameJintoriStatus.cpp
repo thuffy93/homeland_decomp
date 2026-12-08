@@ -237,14 +237,11 @@ void MenuFrameJintoriStatus::Draw() {
 // an empty row).
 extern "C" void fn_3_62424(MenuFrameJintoriStatus* f, int row, const MenuPoint* at) {
     // The original copies each colour into the array as a word.
-#define WORD_COLOR(dst, r, g, b, a) (*(u32*)&(dst) = *(const u32*)&Color(r, g, b, a))
-    Color groups[5];
-    WORD_COLOR(groups[0], 0xE8, 0xAC, 0x93, 0xFF);
-    WORD_COLOR(groups[1], 0xE8, 0xE8, 0x66, 0xFF);
-    WORD_COLOR(groups[2], 0x9F, 0xE8, 0x9F, 0xFF);
-    WORD_COLOR(groups[3], 0xAC, 0xBC, 0xAC, 0xFF);
-    WORD_COLOR(groups[4], 0xFF, 0xFF, 0xFF, 0xFF);
-#undef WORD_COLOR
+    struct ColorWord : Color {
+        ColorWord(const Color& c) { *(u32*)this = *(const u32*)&c; }
+    };
+    ColorWord groups[5] = {Color(0xE8, 0xAC, 0x93, 0xFF), Color(0xE8, 0xE8, 0x66, 0xFF), Color(0x9F, 0xE8, 0x9F, 0xFF),
+                           Color(0xAC, 0xBC, 0xAC, 0xFF), Color(0xFF, 0xFF, 0xFF, 0xFF)};
     TexRect icons[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
     TexRect none = lbl_800F4778;
     MenuPoint p = *at;
@@ -255,8 +252,8 @@ extern "C" void fn_3_62424(MenuFrameJintoriStatus* f, int row, const MenuPoint* 
         fn_8002F5A4(at->x + 0x14, at->y + 0x17, 0, 0x14F, 1, &sColorLine);
         return;
     }
-    s8 index = f->mOrder[row];
-    s8 group = f->mEntries[index].mGroup;
+    int index = f->mOrder[row];
+    int group = f->mEntries[index].mGroup;
     Color band;
     band.r = 0;
     band.g = 0;
@@ -278,7 +275,7 @@ extern "C" void fn_3_62424(MenuFrameJintoriStatus* f, int row, const MenuPoint* 
     fn_8002DF28(p.x + 0x28, p.y + 2, 0, fn_3_C3DC(index));
     char text[0x100];
     fn_8001B56C(f->mEntries[index].mRank, text);
-    s16 y = p.y;
+    int y = p.y;
     p.x = at->x + 0xFA;
     int w = fn_8002DF28(p.x, y, 0, text);
     lbl_804D7CDC = 0xC0;
