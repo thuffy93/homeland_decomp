@@ -199,9 +199,7 @@ void mpsPlayerServerSystem::Term() {
         mMessage = 0;
     }
     if (!mA0) {
-        if (mMessages) {
-            delete mMessages;
-        }
+        delete mMessages;
         mMessages = 0;
     }
     if (mClientStates) {
