@@ -505,8 +505,8 @@ void GodDrawMap() {
     fn_4_95F24(&gActingList, &cur);
     TexRect uv;
     uv.u0 = (f32)(lbl_4_bss_695A4.x - lbl_4_bss_69588.mMinX) / lbl_4_bss_69588.mWidth;
-    uv.v0 = (f32)(lbl_4_bss_695A4.y - lbl_4_bss_69588.mMinY) / lbl_4_bss_69588.mHeight;
     uv.u1 = uv.u0 + 320.0f / lbl_4_bss_69588.mScaleX;
+    uv.v0 = (f32)(lbl_4_bss_695A4.y - lbl_4_bss_69588.mMinY) / lbl_4_bss_69588.mHeight;
     uv.v1 = uv.v0 + 240.0f / lbl_4_bss_69588.mScaleY;
     fn_8002FF78();
     fn_8002F108();
@@ -525,7 +525,8 @@ void GodDrawMap() {
     fn_8002FC38();
     u8 overlay = 0;
     f32 ox, oy;
-    int tex, w, h;
+    int tex;
+    s16 w, h;
     if (lbl_4_bss_69588.mMap == 0x97 && (lbl_804D6DFA & 1)) {
         ox = 374.0f;
         tex = 0x13;
