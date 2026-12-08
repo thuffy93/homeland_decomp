@@ -528,11 +528,10 @@ void CModeGameFigure::Setup() {
         }
         fn_80037130(mGone[0]);
         inst = mGone[0]->Instance();
-        FigureSpot* f = &sFigures[shown];
-        f32 x = f->mPos.x;
-        f32 y = f->mPos.y;
+        f32 x = sFigures[shown].mPos.x;
+        f32 y = sFigures[shown].mPos.y;
         inst->mPos.x = x;
-        f32 z = f->mPos.z;
+        f32 z = sFigures[shown].mPos.z;
         inst->mPos.y = y;
         inst->mPos.z = z;
     } else {
@@ -547,11 +546,10 @@ void CModeGameFigure::Setup() {
         }
         fn_80037130(mGone[1]);
         inst = mGone[1]->Instance();
-        FigureSpot* f = &sFigures[out];
-        f32 x = f->mPos.x;
-        f32 y = f->mPos.y;
+        f32 x = sFigures[out].mPos.x;
+        f32 y = sFigures[out].mPos.y;
         inst->mPos.x = x;
-        f32 z = f->mPos.z;
+        f32 z = sFigures[out].mPos.z;
         inst->mPos.y = y;
         inst->mPos.z = z;
     } else {

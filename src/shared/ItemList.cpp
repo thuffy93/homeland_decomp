@@ -186,9 +186,8 @@ void SortItems(const ItemList* list) {
     SortEntry entries[14];
     int i;
     for (i = 0; i < list->mCount; i++) {
-        SortEntry* e = &entries[i];
-        Item* item = e->mItem = list->mItems[i];
-        e->mIndex = i;
+        Item* item = entries[i].mItem = list->mItems[i];
+        entries[i].mIndex = i;
         int kind = item->mKind;
         int key;
         if (kind == 1) {
@@ -210,7 +209,7 @@ void SortItems(const ItemList* list) {
                 }
             }
         }
-        e->mKey = key;
+        entries[i].mKey = key;
     }
     qsort(entries, list->mCount, sizeof(SortEntry), CompareSortEntries);
     for (i = 0; i < list->mCount; i++) {

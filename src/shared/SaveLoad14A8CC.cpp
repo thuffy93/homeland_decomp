@@ -244,10 +244,9 @@ void PlaceParty() {
     SBC_109084(sEntries[0].mCreature, pos, &angle);
     if (lbl_804D6DA4 == 0) {
         for (i = 1; i < sCount; i++) {
-            SaveEntry* e = &sEntries[i];
-            if (e->mFollows) {
+            if (sEntries[i].mFollows) {
                 f32 a = GetDirAngle(0);
-                SBC_109084(e->mCreature, pos, &a);
+                SBC_109084(sEntries[i].mCreature, pos, &a);
             }
         }
     } else {
