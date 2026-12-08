@@ -603,51 +603,42 @@ u8 *fn_8007C79C(u16 arg0) {
     return temp_r5;
 }
 
-void fn_8007C7E0(u8 *arg0, u8 *arg1) {
-    s8 sp17;
-    u8 sp16;
-    u8 sp15;
-    s8 sp14;
-    s8 sp13;
-    u8 sp12;
-    u8 sp11;
-    s8 sp10;
-    s32 var_r0;
-    u32 temp_r0;
+/* MD5: pads to 56 bytes mod 64, adds the bit count, and writes the
+ * 16-byte digest (little-endian words), then clears the context. */
+void fn_8007C7E0(u8 *digest, u8 *ctx) {
+    u8 bits[8];
+    u32 index;
+    u32 pad;
 
-    sp10 = (s8) FIELD(arg1, u32 *, 0x10);
-    sp11 = (u8) ((u32) FIELD(arg1, u32 *, 0x10) >> 8U);
-    sp12 = (u8) ((u32) FIELD(arg1, u32 *, 0x10) >> 0x10U);
-    sp13 = (s8) ((u32) FIELD(arg1, u32 *, 0x10) >> 0x18U);
-    sp14 = (s8) FIELD(arg1, u32 *, 0x14);
-    sp15 = (u8) ((u32) FIELD(arg1, u32 *, 0x14) >> 8U);
-    sp16 = (u8) ((u32) FIELD(arg1, u32 *, 0x14) >> 0x10U);
-    sp17 = (s8) ((u32) FIELD(arg1, u32 *, 0x14) >> 0x18U);
-    temp_r0 = ((u32) FIELD(arg1, u32 *, 0x10) >> 3U) & 0x3F;
-    if (temp_r0 < 0x38U) {
-        var_r0 = 0x38 - temp_r0;
-    } else {
-        var_r0 = 0x78 - temp_r0;
-    }
-    fn_8007C96C((u8 *)(arg1), (u8 *)(lbl_800F5478), (u32)(var_r0));
-    fn_8007C96C((u8 *)(arg1), (u8 *)&sp10, (u32)(8));
-    FIELD(arg0, s8 *, 0) = (s8) FIELD(arg1, u32 *, 0);
-    FIELD(arg0, u8 *, 1) = (u8) ((u32) FIELD(arg1, u32 *, 0) >> 8U);
-    FIELD(arg0, u8 *, 2) = (u8) ((u32) FIELD(arg1, u32 *, 0) >> 0x10U);
-    FIELD(arg0, s8 *, 3) = (s8) ((u32) FIELD(arg1, u32 *, 0) >> 0x18U);
-    FIELD(arg0, s8 *, 4) = (s8) FIELD(arg1, u32 *, 4);
-    FIELD(arg0, u8 *, 5) = (u8) ((u32) FIELD(arg1, u32 *, 4) >> 8U);
-    FIELD(arg0, u8 *, 6) = (u8) ((u32) FIELD(arg1, u32 *, 4) >> 0x10U);
-    FIELD(arg0, s8 *, 7) = (s8) ((u32) FIELD(arg1, u32 *, 4) >> 0x18U);
-    FIELD(arg0, s8 *, 8) = (s8) FIELD(arg1, u32 *, 8);
-    FIELD(arg0, u8 *, 9) = (u8) ((u32) FIELD(arg1, u32 *, 8) >> 8U);
-    FIELD(arg0, u8 *, 0xA) = (u8) ((u32) FIELD(arg1, u32 *, 8) >> 0x10U);
-    FIELD(arg0, s8 *, 0xB) = (s8) ((u32) FIELD(arg1, u32 *, 8) >> 0x18U);
-    FIELD(arg0, s8 *, 0xC) = (s8) FIELD(arg1, u32 *, 0xC);
-    FIELD(arg0, u8 *, 0xD) = (u8) ((u32) FIELD(arg1, u32 *, 0xC) >> 8U);
-    FIELD(arg0, u8 *, 0xE) = (u8) ((u32) FIELD(arg1, u32 *, 0xC) >> 0x10U);
-    FIELD(arg0, s8 *, 0xF) = (s8) ((u32) FIELD(arg1, u32 *, 0xC) >> 0x18U);
-    fn_80074940(arg1, 0, 0x58);
+    bits[0] = FIELD(ctx, u32 *, 0x10);
+    bits[1] = FIELD(ctx, u32 *, 0x10) >> 8;
+    bits[2] = FIELD(ctx, u32 *, 0x10) >> 16;
+    bits[3] = FIELD(ctx, u32 *, 0x10) >> 24;
+    bits[4] = FIELD(ctx, u32 *, 0x14);
+    bits[5] = FIELD(ctx, u32 *, 0x14) >> 8;
+    bits[6] = FIELD(ctx, u32 *, 0x14) >> 16;
+    bits[7] = FIELD(ctx, u32 *, 0x14) >> 24;
+    index = (FIELD(ctx, u32 *, 0x10) >> 3) & 0x3F;
+    pad = index < 0x38 ? 0x38 - index : 0x78 - index;
+    fn_8007C96C(ctx, (u8 *)lbl_800F5478, pad);
+    fn_8007C96C(ctx, bits, 8);
+    digest[0] = FIELD(ctx, u32 *, 0);
+    digest[1] = FIELD(ctx, u32 *, 0) >> 8;
+    digest[2] = FIELD(ctx, u32 *, 0) >> 16;
+    digest[3] = FIELD(ctx, u32 *, 0) >> 24;
+    digest[4] = FIELD(ctx, u32 *, 4);
+    digest[5] = FIELD(ctx, u32 *, 4) >> 8;
+    digest[6] = FIELD(ctx, u32 *, 4) >> 16;
+    digest[7] = FIELD(ctx, u32 *, 4) >> 24;
+    digest[8] = FIELD(ctx, u32 *, 8);
+    digest[9] = FIELD(ctx, u32 *, 8) >> 8;
+    digest[10] = FIELD(ctx, u32 *, 8) >> 16;
+    digest[11] = FIELD(ctx, u32 *, 8) >> 24;
+    digest[12] = FIELD(ctx, u32 *, 0xC);
+    digest[13] = FIELD(ctx, u32 *, 0xC) >> 8;
+    digest[14] = FIELD(ctx, u32 *, 0xC) >> 16;
+    digest[15] = FIELD(ctx, u32 *, 0xC) >> 24;
+    fn_80074940(ctx, 0, 0x58);
 }
 
 /* MD5: adds len bytes of input (the count at 0x10 in bits, the block
