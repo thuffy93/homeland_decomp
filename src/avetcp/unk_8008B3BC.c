@@ -33,12 +33,12 @@ s32 fn_80085010();
 s16 fn_80085090();
 s16 fn_8008510C();
 s32 fn_80085188(s16 n);
-s32 fn_800851E8();
+s16 fn_800851E8();
 s16 fn_80085248();
 s32 fn_800852A8();
 s16 fn_800882E4();
 s32 fn_800886D4();
-s32 fn_80090C08();
+s16 fn_80090C08();
 s16 fn_80090F04();
 s32 fn_80090FB8();
 s32 fn_80093AD4();
@@ -58,7 +58,7 @@ s32 fn_8008B408(void);
 s32 fn_8008B4A8(u8 *arg0, s16 arg1, s16 arg2);
 s16 fn_8008BA90();
 s16 fn_8008BE08();
-s32 fn_8008BF48(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s8 arg4);
+s16 fn_8008BF48(s32 arg0, u8 *dst, u8 *src, u8 *opts, s8 next);
 s16 fn_8008C058(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3);
 // IPv6 fragmentation: the fragment header and one fragment's piece list.
 typedef struct Frag6Hdr {
@@ -95,7 +95,7 @@ s16 fn_8008E154(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
 s32 fn_8008E6E0(u8 *arg0, s32 arg1);
 u8 *fn_8008E714(u8 *arg0, s32 arg1);
 s16 fn_8008E92C(s32 arg0, s16 arg1, u8 *arg2, s16 arg3, s16 arg4, s16 arg5);
-s32 fn_8008EB5C(s32 n);
+s16 fn_8008EB5C(s32 n);
 s32 fn_8008EB7C(s32 n);
 s16 fn_8008EB9C(s32 arg0);
 s16 fn_8008ECAC(s32 arg0, s16 arg1);
@@ -561,7 +561,7 @@ s32 arg;
     io->mCount++;
     fn_80074960(addrs, h + 8, 0x10);
     fn_80074960(addrs + 0x10, h + 0x18, 0x10);
-    if ((s16)fn_8008FEA0(hop) == 0 && (s16)fn_8008EB5C(*(s16 *)(rt + 6)) != 0) {
+    if ((s16)fn_8008FEA0(hop) == 0 && fn_8008EB5C(*(s16 *)(rt + 6)) != 0) {
         res = fn_80090C08(io, hop, addrs, *(s16 *)(rt + 6));
     } else {
         res = fn_8008C058((u8 *)io, addrs, *(s16 *)(rt + 6), 0);
@@ -632,42 +632,45 @@ loop_20:
     }
 }
 
-s32 fn_8008BF48(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s8 arg4) {
-    s32 sp44;
-    s8 sp43;
-    u8 sp42;
-    s16 sp40;
-    s32 sp3C;
-    s32 sp2C;
-    s32 sp1C;
-    u8 * var_r28;
-    u8 * temp_r3;
-    u8 * var_r30;
+/* The addresses and options of one IPv6 send (passed on by address). */
+typedef struct SendInfo {
+    /* 0x00 */ u8 mSrc[16];
+    /* 0x10 */ u8 mDst[16];
+    /* 0x20 */ s32 mFlow;
+    /* 0x24 */ s16 mClass;
+    /* 0x26 */ u8 mHops;
+    /* 0x27 */ s8 mNext;
+} SendInfo;
 
-    var_r28 = arg3;
-    temp_r3 = fn_8008E714((u8 *)(arg1), (s32)(arg2));
-    if (temp_r3 == NULL) {
+s16 fn_8008BF48(s32 arg0, u8 *dst, u8 *src, u8 *opts, s8 next) {
+    u8 local[0xC];
+    SendInfo info;
+    u8 *route;
+    u8 *hop;
+
+    route = fn_8008E714(dst, (s32)src);
+    if (route == NULL) {
         return -6;
     }
-    if ((s16) FIELD(temp_r3, s16 *, 2) == 1) {
-        var_r30 = arg1;
+    if (FIELD(route, s16 *, 2) == 1) {
+        hop = dst;
     } else {
-        var_r30 = temp_r3 + 0x18;
+        hop = route + 0x18;
     }
-    if (var_r28 == NULL) {
-        fn_80074940(&sp44, 0, 0xC);
-        var_r28 = (u8*)&sp44;
+    if (opts == NULL) {
+        fn_80074940(local, 0, 0xC);
+        opts = local;
     }
-    sp3C = FIELD(var_r28, s32 *, 4);
-    sp40 = (s16) FIELD(var_r28, u8 *, 0);
-    sp42 = FIELD(var_r28, u8 *, 8);
-    sp43 = arg4;
-    fn_80074960(&sp1C, arg2, 0x10);
-    fn_80074960(&sp2C, arg1, 0x10);
-    if ((fn_8008FEA0((u8 *)(var_r30)) == 0) && (fn_8008EB5C((s32)(FIELD(temp_r3, s16 *, 6))) != 0)) {
-        return fn_80090C08(arg0, var_r30, &sp1C, FIELD(temp_r3, s16 *, 6));
+    info.mFlow = FIELD(opts, s32 *, 4);
+    info.mClass = FIELD(opts, u8 *, 0);
+    info.mHops = FIELD(opts, u8 *, 8);
+    info.mNext = next;
+    fn_80074960(info.mSrc, src, 0x10);
+    fn_80074960(info.mDst, dst, 0x10);
+    if (fn_8008FEA0(hop) == 0 && fn_8008EB5C(FIELD(route, s16 *, 6)) != 0) {
+        return fn_80090C08(arg0, hop, &info, FIELD(route, s16 *, 6));
     }
-    return fn_8008C058((u8 *)(arg0), (u8 *)((u8*)&sp1C), (s32)(FIELD(temp_r3, s16 *, 6)), (s32)(0));
+    return fn_8008C058((u8 *)arg0, (u8 *)&info, FIELD(route, s16 *, 6), 0);
 }
 
 s16 fn_8008C058(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3) {
@@ -2539,7 +2542,7 @@ block_42:
     return 0;
 }
 
-s32 fn_8008EB5C(s32 n) {
+s16 fn_8008EB5C(s32 n) {
     return fn_800851E8(n);
 }
 
