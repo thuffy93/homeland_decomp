@@ -196,19 +196,17 @@ void mpsMessage::Finish() {
 
 #if defined(MODULE_SERVER)
 void mpsMessage::Reset() {
-    if (!mReading) {
-        if (mWriting) {
-            return;
-        }
-        mData = 0;
-        mSize = 0;
-        mReadPos = 0;
-        mOutData = 0;
-        mOutSize = 0;
-        mLength = 0;
-        mReader.Detach();
-        mWriter.Detach();
+    if (mReading || mWriting) {
+        return;
     }
+    mData = 0;
+    mSize = 0;
+    mReadPos = 0;
+    mOutData = 0;
+    mOutSize = 0;
+    mLength = 0;
+    mReader.Detach();
+    mWriter.Detach();
 }
 #endif
 

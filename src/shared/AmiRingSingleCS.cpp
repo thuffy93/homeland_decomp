@@ -383,7 +383,8 @@ extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat) {
 }
 
 static int OnGoHome(void* user, int choice, MenuRingYesNo* menu) {
-    if (choice == 1) {
+    switch (choice) {
+    case 1:
 #ifdef MODULE_ALONE
         if (fn_2_74B84(*(int*)((u8*)&gCamera + 0xC0))) {
             fn_3_5E62C(fn_3_5EB6C(), 2, 1);

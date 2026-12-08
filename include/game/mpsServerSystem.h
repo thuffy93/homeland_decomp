@@ -205,12 +205,10 @@ mtQueue<T>::~mtQueue() {
 
 template <class T>
 void mtQueue<T>::Reserve(u32 capacity) {
-    if (capacity) {
-        if (capacity == (u32)-1) {
-            return;
-        }
-        mtHeapReserve((capacity + 1) * sizeof(T));
+    if (!capacity || capacity == (u32)-1) {
+        return;
     }
+    mtHeapReserve((capacity + 1) * sizeof(T));
 }
 
 template <class T>
