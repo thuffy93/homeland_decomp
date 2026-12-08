@@ -28,7 +28,7 @@ static inline u32 max_size() { return (u32)-2; }
 
 // The ping manager and the library-level messages (mtStreamOutputBuffer.cpp).
 
-extern "C" void fn_8009D350();
+extern "C" s32 fn_8009D350(s32 h); // closes a socket (avetcp api.c)
 
 static mpsPingManager* sPingManager;
 
@@ -86,7 +86,10 @@ static bool WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth) {
     if (auth->len2 && auth->len2 != out->Write(auth->data2, auth->len2, 0, 2)) {
         return 0;
     }
-    return mtStreamOutputBuffer::sError == -1;
+    if (mtStreamOutputBuffer::sError != -1) {
+        return 0;
+    }
+    return 1;
 }
 
 static bool WritePing(mtStreamOutputBuffer* out, MpsPing* ping) {
@@ -150,7 +153,7 @@ mpsPingManager::mpsPingManager() {
 
 mpsPingManager::~mpsPingManager() {
     if (mSocket != -1) {
-        fn_8009D350();
+        fn_8009D350(mSocket);
         mSocket = -1;
     }
     sPingManager = 0;
