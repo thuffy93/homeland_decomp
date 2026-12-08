@@ -951,8 +951,8 @@ void fn_8008C7E4(void) {
     s32 fn_80090FB8(s16 ifn);
     Nd6TickGlob *g;
     s16 i;
-    Nd6IfEnt *e;
     s16 k;
+    Nd6IfEnt *e;
     Nd6AddrEnt *a;
 
     g = (Nd6TickGlob *)lbl_804A22F8;

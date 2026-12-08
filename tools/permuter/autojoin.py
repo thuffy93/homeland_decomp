@@ -22,9 +22,9 @@ def fname(m):
 def srcfile(u):
     _,mod,unit=u.split('/')  # main/game/X lives in src/game/X
     cfg=open('configure.py').read()
-    m=re.search(r'Object\(\w+, "%s/%s\.cpp"(?:, source="([^"]+)")?'%(mod,unit),cfg)
+    m=re.search(r'Object\(\w+, "%s/%s\.(cpp|c)"(?:, source="([^"]+)")?'%(mod,unit),cfg)
     if not m: return None
-    p='src/'+(m.group(1) or '%s/%s.cpp'%(mod,unit))
+    p='src/'+(m.group(2) or '%s/%s.%s'%(mod,unit,m.group(1)))
     s=open(p,encoding='latin-1').read()
     inc=re.findall(r'#include "((?:shared|alone|client|server)/[^"]+\.cpp)"',s)
     if len(s)<600 and inc: p='src/'+inc[0]

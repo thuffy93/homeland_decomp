@@ -194,11 +194,11 @@ s16 fn_80090C08(u8 *arg0, s32 arg1, s32 arg2, s16 arg3) {
     s32 unused0; /* frame filler */
     u8 *g;
     u8 *e;
-    s32 v;
-    u8 *p;
-    s16 len;
     u32 n;
     u8 *q;
+    u8 *p;
+    s32 v;
+    s16 len;
     u8 cur[8];
 
     g = lbl_804A2330;

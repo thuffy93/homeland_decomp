@@ -284,10 +284,10 @@ s32 fn_8008A6CC(s16 idx) {
     In4If *ifp;
     In4Addr *a;
     In4Addr *next;
-    In4Route *r;
+    s16 i;
     u32 gate;
     u32 dst;
-    s16 i;
+    In4Route *r;
     s16 n;
     s16 k;
     s16 ok;

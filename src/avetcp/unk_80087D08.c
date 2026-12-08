@@ -247,11 +247,11 @@ s16 fn_800881AC(u8 arg0, s8 arg1, s32 arg2, s32 arg3, u8 *arg4) {
 }
 
 s16 fn_800882E4(u8 *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+    u8 *d;
+    s16 r;
+    u32 i;
     IoVec *v;
     IoList *out;
-    u8 *d;
-    u32 i;
-    s16 r;
     BufCursor cur;
     u8 inner[0x28];
     struct {
