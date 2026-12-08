@@ -30,7 +30,7 @@ extern "C" {
 double __frsqrte(double);
 double sin(double);
 double cos(double);
-void fn_80038CFC(int file, int b);
+void fn_80038CFC(int file, int b, void* data, int heap, u8 must);
 u8 fn_80006D30(int figure); // the figure is owned
 void fn_80021EEC(int a, PlayerPad* pad);
 void fn_80029A78(int sound, int volume, int pan, int a, int b, int c);
@@ -257,8 +257,13 @@ static inline int FigureModel(u8 i) {
 }
 
 // Also the accessory screen's first pack step (CModeGameAccessory.cpp).
+// The pack's load callback: it hands on file, b and data as its caller
+// passed them (it is called with them though it declares none).
 void LoadDone() {
-    fn_80038CFC(5, 1);
+    int file;
+    int b;
+    void* data;
+    fn_80038CFC(file, b, data, 5, 1);
 }
 
 struct PackLoad {
