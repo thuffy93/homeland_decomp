@@ -112,7 +112,8 @@ extern "C" void fn_3_8C00(Balloon* b) {
     b->mName[0] = 0;
     fn_3_8D24(b);
     fn_3_ABF4(b);
-    b->Buffer()[0] = 0;
+    char* buf = b->Buffer();
+    buf[0] = 0;
     b->mPending = 0;
     b->mMode = 2;
     b->mFlags = 0;
@@ -136,7 +137,8 @@ void Balloon::Clear() {
     unk104 = 0;
     fn_3_8D24(this);
     fn_3_ABF4(this);
-    Buffer()[0] = 0;
+    char* buf = Buffer();
+    buf[0] = 0;
     mPending = 0;
     mMode = 2;
     mFlags = 0;
