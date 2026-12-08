@@ -360,7 +360,10 @@ void CSocket::OnError(int code) {
     } else if (state < 8) {
         return;
     }
-    if (!mSession || mErrorPending) {
+    if (!mSession) {
+        return;
+    }
+    if (mErrorPending) {
         return;
     }
     CloseWaitFrame();

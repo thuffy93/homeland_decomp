@@ -462,7 +462,10 @@ void CPlayer::VF0(CCreature* other) {
         while (true) {
         }
     }
-    if (BindsMonster(player, monster) || PreBindsMonster(player, monster)) {
+    if (BindsMonster(player, monster)) {
+        return;
+    }
+    if (PreBindsMonster(player, monster)) {
         return;
     }
     BindEntry key = {0, 1};

@@ -269,7 +269,10 @@ u8 WorldNamesQuery(WorldNames13F* w) {
 
 // While captured: keeps checking its target and turns every so often.
 void SCitizen::UpdateCapture() {
-    if (mCapture == -1 || gCaptureWaiting) {
+    if (mCapture == -1) {
+        return;
+    }
+    if (gCaptureWaiting) {
         return;
     }
     if ((mActionStates.Cur() ? mActionStates.Cur()->GetId() : 0) == 2) {

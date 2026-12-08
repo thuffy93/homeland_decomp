@@ -232,7 +232,10 @@ u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     u16 length2 = *(u16*)q;
     rest -= 2;
     q += 2;
-    if (rest < length2 || checksum != PacketChecksum(mBuffer + 2, length + 8 + length2)) {
+    if (rest < length2) {
+        return 0;
+    }
+    if (checksum != PacketChecksum(mBuffer + 2, length + 8 + length2)) {
         return 0;
     }
     if (mKeyBufferSize < length2) {
