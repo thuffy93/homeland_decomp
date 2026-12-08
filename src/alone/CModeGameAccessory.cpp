@@ -410,9 +410,7 @@ extern "C" void fn_2_8E6BC() {
 // The screen (a draw task).
 extern "C" void fn_2_8E794() {
     Mode* m = gCurrentMode;
-    if (m->mId != 14) {
-        m = NULL;
-    }
+    m = m->mId == 14 ? m : NULL;
     if (!m) {
         while (true) {
         }

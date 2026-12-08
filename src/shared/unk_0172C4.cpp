@@ -179,16 +179,10 @@ extern "C" void fn_3_1761C(CameraFollow* f, ModelSkeleton* model) {
 }
 
 extern "C" void fn_3_17664(CameraFollow* f, ModelSkeleton* model) {
-    if (!f->mOverride) {
+    if (!f->mOverride || !f->mModel) {
         return;
     }
-    if (!f->mModel) {
-        return;
-    }
-    if (!f->mOverride) {
-        return;
-    }
-    if (model != f->mOverride) {
+    if (!f->mOverride || model != f->mOverride) {
         return;
     }
     gTFHCamera = Bone(f->mModel, 4);

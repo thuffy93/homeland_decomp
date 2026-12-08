@@ -70,13 +70,11 @@ mpsSendBuffer::~mpsSendBuffer() {
 }
 
 void mpsSendBuffer::Reserve(u32 size, u16 maxMessage) {
-    if (size) {
-        if (maxMessage > 0xFFFD) {
-        } else {
-            mtHeapReserve(size);
-            mtHeapReserve(maxMessage + 2);
-        }
+    if (!size || maxMessage > 0xFFFD) {
+        return;
     }
+    mtHeapReserve(size);
+    mtHeapReserve(maxMessage + 2);
 }
 
 u8 mpsSendBuffer::Create(u32 size, u16 maxMessage) {

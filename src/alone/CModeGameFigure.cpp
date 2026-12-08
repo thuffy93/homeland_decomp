@@ -384,9 +384,7 @@ extern "C" void fn_2_8C35C() {
 // The labels (a draw task).
 extern "C" void fn_2_8C534() {
     Mode* m = gCurrentMode;
-    if (m->mId != 13) {
-        m = NULL;
-    }
+    m = m->mId == 13 ? m : NULL;
     if (!m) {
         while (true) {
         }
