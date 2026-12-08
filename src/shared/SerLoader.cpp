@@ -1601,10 +1601,10 @@ u16 RouteNextGate(CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8
     f32 dirAngle;
     u16 index;
     f32 tol;
-    int n = RouteNodeCount(f);
+    RouteNode* nodes = f->mRoute.mNodes;
+    u16 n = RouteNodeCount(f);
     f32 reach = radius + speed;
     *t = 0.5f;
-    RouteNode* nodes = f->mRoute.mNodes;
     for (u16 i = node + 1; i < n; i++) {
         if (!nodes[i].mUsed) {
             continue;
