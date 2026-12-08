@@ -168,16 +168,17 @@ extern "C" void fn_3_39B58(PlayerHud* hud, HudCandidate* best) {
         if (c->mCondition.mSlots[0xB] == 0x10) {
             continue;
         }
+        f32 angle;
         f32 a;
         AngleBetween(&a, hud->mOwner, c);
-        f32 angle = a;
+        angle = a;
         f32 limit = hud->mTarget.mMode == 1 && hud->mTarget.mId != c->mBeamNode ? 0.7853982f : 1.5707964f;
         f32 off = Distance__5AngleCFRC5Angle(&hud->mOwner->m434, &angle);
-        if (off >= limit) {
+        if (!(off < limit)) {
             continue;
         }
         f32 d = ReachDistance__FP9CCreatureP9CCreature(hud->mOwner, c);
-        if (d >= 12.0f) {
+        if (!(d < 12.0f)) {
             continue;
         }
         if (d > 1.0f && d >= 2.0f) {
