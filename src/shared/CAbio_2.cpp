@@ -639,8 +639,14 @@ extern "C" void fn_3_E438(ActionTarget* t, CCreature* actor, int frame, const Ac
     switch (param->a) {
     case 1:
     case 3:
-        if ((int)param->b < 0xBA && (int)param->b >= 0xB5) {
+        switch (param->b) {
+        case 0xB5:
+        case 0xB6:
+        case 0xB7:
+        case 0xB8:
+        case 0xB9:
             e.unk8 = 0xA8;
+            break;
         }
         break;
     }
@@ -1517,12 +1523,22 @@ void fn_3_108B0(ActionTarget* t, CCreature* actor, int frame, int b);
 // Kind 0x3F: a message over the actor (items 0xE5-0xED).
 extern "C" void fn_3_10228(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     int item = TD(t, u8, 0x8);
-    if (item < 0xEE && item >= 0xE5) {
+    switch (item) {
+    case 0xE5:
+    case 0xE6:
+    case 0xE7:
+    case 0xE8:
+    case 0xE9:
+    case 0xEA:
+    case 0xEB:
+    case 0xEC:
+    case 0xED:
         if (TD(t, int, 0xC) == 0) {
             FloatText* ft = &actor->mFloatText;
             ft->ShowDefault(lbl_3_rodata_26AF4);
         }
-    } else {
+        break;
+    default:
         while (true) {
         }
     }

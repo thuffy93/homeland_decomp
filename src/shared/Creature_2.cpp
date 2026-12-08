@@ -305,10 +305,15 @@ static inline s16 ChargeCost(u8 level, int charge) {
         return 0;
     }
     int base;
-    if (level < 4 && level >= 1) {
+    switch (level) {
+    case 1:
+    case 2:
+    case 3:
         base = 14;
-    } else {
+        break;
+    default:
         base = (int)(13.5 * (level - 1) - 23.5);
+        break;
     }
     f32 r = pow((f32)((charge - 1) / 33.0), 0.26f);
     int cost = (int)(base * (1.0 + charge / 12.0f) / (3.0 + 37.0 * (1.0 - r)));

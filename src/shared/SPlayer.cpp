@@ -4462,7 +4462,9 @@ struct CreatureIter {
 // The debug: everyone with full power uses technique 200 (players) or 8.
 extern "C" void fn_2_BD810(SPlayer* p, const PsCheat* msg) {
     int kind = msg->mKind;
-    if (kind < 2 && kind >= 0) {
+    switch (kind) {
+    case 0:
+    case 1: {
         CreatureIter it = CreatureIter((Camera*)p->mZone);
         while (it.mCur < it.mEnd) {
             SCreature* c = *it.mCur;
@@ -4481,7 +4483,9 @@ extern "C" void fn_2_BD810(SPlayer* p, const PsCheat* msg) {
             }
             it.Next();
         }
-    } else {
+        break;
+    }
+    default:
         HANG(); // (only kinds 0 and 1)
     }
 }
