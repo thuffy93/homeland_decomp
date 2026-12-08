@@ -112,7 +112,7 @@ extern "C" void fn_3_83248() {
 
 extern "C" void fn_3_83274() {
     Mode* mode = gCurrentMode;
-    if (mode ? mode->mId == 11 : 0) {
+    if ((u8)(mode ? mode->mId == 11 : false)) {
         LinkState* s = &lbl_8017C660;
         if (s->mActive) {
             s->m2F = 0;

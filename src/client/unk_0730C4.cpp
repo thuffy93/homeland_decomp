@@ -60,7 +60,7 @@ extern "C" void fn_3_731F4(void* menu, void* user, int index, int dir) {
     case 3:
     case 4:
         if (sValue > 0) {
-            sValue = sValue == 2;
+            sValue = (sValue == 2) ? 1 : 0;
             fn_80029D18(4);
         }
         break;

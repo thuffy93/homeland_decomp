@@ -154,7 +154,7 @@ extern "C" void fn_3_894B4(int result) {
     if (result == 2) {
         fn_800200D4(text, 0x101, fn_8001C28C());
     }
-    sCurrent->mCallback(sCurrent->mUser, result == 2, text);
+    sCurrent->mCallback(sCurrent->mUser, result == 2 ? 1 : 0, text);
     sCurrent->mState = 0;
     fn_3_8957C(sCurrent);
     fn_8001BF98(0);

@@ -1161,9 +1161,9 @@ int mpsIsLinkUp() {
         if (GetEtherLinkState() != 1) {
             return 0;
         }
-        return fn_800A0990() == 3;
+        return fn_800A0990() == 3 ? 1 : 0;
     case 3:
-        return GetEtherLinkState() == 1;
+        return GetEtherLinkState() == 1 ? 1 : 0;
     }
     return 0;
 }
