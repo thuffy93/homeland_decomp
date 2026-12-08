@@ -214,11 +214,11 @@ void GodStateDetailView::Frame1(GodSystem* owner) {
 }
 
 static inline s8 PadX(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? lbl_8030A138[pad->mPort].mStickX : 0;
+    return fn_80022DE0(pad) ? (u8)lbl_8030A138[pad->mPort].mStickX : 0;
 }
 
 static inline s8 PadY(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? (s8)lbl_8030A138[pad->mPort].mStickY : 0;
+    return fn_80022DE0(pad) ? (u8)lbl_8030A138[pad->mPort].mStickY : 0;
 }
 
 static inline u8 PadButton(PlayerPad* pad, int bit) {
@@ -230,9 +230,11 @@ static inline u8 PadButton(PlayerPad* pad, int bit) {
 u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
     u8 keep = 0;
     int owner1BC = *(int*)((u8*)owner + 0x1BC);
+    int ox;
+    int oy;
     if (fn_80015A68(owner1BC) == 0 || mFollowing) {
-        int ox = sCursor.x;
-        int oy = sCursor.y;
+        ox = sCursor.x;
+        oy = sCursor.y;
         if (fn_80015A68(*(int*)((u8*)owner + 0x1BC)) == 0) {
             fn_80021EEC(1, pad);
         }
@@ -247,50 +249,50 @@ u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
             sCursor.y -= dy;
             sCursor.x += dx;
         }
-        f32 kx = 2.0f * lbl_4_bss_69588.mScaleX;
-        f32 ky = 2.0f * lbl_4_bss_69588.mScaleY;
-        s16 sx = kx * (sCursor.x - (f32)lbl_4_bss_695A4.x) / lbl_4_bss_69588.mWidth;
-        s16 sy = ky * (sCursor.y - (f32)lbl_4_bss_695A4.y) / lbl_4_bss_69588.mHeight;
-        if ((f32)sx <= 64.0f) {
-            lbl_4_bss_695A4.x = (f32)lbl_4_bss_695A4.x - lbl_4_bss_69588.mWidth * (64.0f - (f32)sx) / kx;
-            if (lbl_4_bss_695A4.x < lbl_4_bss_69588.mMinX) {
-                lbl_4_bss_695A4.x = lbl_4_bss_69588.mMinX;
-                if (sx < 0) {
-                    sCursor.x = ox;
-                }
-            }
-        }
-        if ((f32)sy <= 64.0f) {
-            lbl_4_bss_695A4.y = (f32)lbl_4_bss_695A4.y - lbl_4_bss_69588.mHeight * (64.0f - (f32)sy) / ky;
-            if (lbl_4_bss_695A4.y < lbl_4_bss_69588.mMinY) {
-                lbl_4_bss_695A4.y = lbl_4_bss_69588.mMinY;
-                if (sy < 0) {
-                    sCursor.y = oy;
-                }
-            }
-        }
-        if ((f32)sx >= 576.0f) {
-            f32 w = 640.0f * lbl_4_bss_69588.mWidth / kx;
-            lbl_4_bss_695A4.x = (f32)lbl_4_bss_695A4.x + lbl_4_bss_69588.mWidth * ((f32)sx - 576.0f) / kx;
-            if ((f32)lbl_4_bss_695A4.x + w > (f32)lbl_4_bss_69588.mMaxX) {
-                lbl_4_bss_695A4.x = (f32)lbl_4_bss_69588.mMaxX - w;
-                if ((f32)sx > 640.0f) {
-                    sCursor.x = ox;
-                }
-            }
-        }
-        if ((f32)sy >= 416.0f) {
-            f32 h = 480.0f * lbl_4_bss_69588.mHeight / ky;
-            lbl_4_bss_695A4.y = (f32)lbl_4_bss_695A4.y + lbl_4_bss_69588.mHeight * ((f32)sy - 416.0f) / ky;
-            if ((f32)lbl_4_bss_695A4.y + h > (f32)lbl_4_bss_69588.mMaxY) {
-                lbl_4_bss_695A4.y = (f32)lbl_4_bss_69588.mMaxY - h;
-                if ((f32)sy > 480.0f) {
-                    sCursor.y = oy;
-                }
-            }
-        }
     } else if (mPicked != 0) {
         keep = 1;
+    }
+    f32 kx = 2.0f * lbl_4_bss_69588.mScaleX;
+    f32 ky = 2.0f * lbl_4_bss_69588.mScaleY;
+    s16 sx = kx * (sCursor.x - (f32)lbl_4_bss_695A4.x) / lbl_4_bss_69588.mWidth;
+    s16 sy = ky * (sCursor.y - (f32)lbl_4_bss_695A4.y) / lbl_4_bss_69588.mHeight;
+    if ((f32)sx <= 64.0f) {
+        lbl_4_bss_695A4.x = (f32)lbl_4_bss_695A4.x - lbl_4_bss_69588.mWidth * (64.0f - (f32)sx) / kx;
+        if (lbl_4_bss_695A4.x < lbl_4_bss_69588.mMinX) {
+            lbl_4_bss_695A4.x = lbl_4_bss_69588.mMinX;
+            if (sx < 0) {
+                sCursor.x = ox;
+            }
+        }
+    }
+    if ((f32)sy <= 64.0f) {
+        lbl_4_bss_695A4.y = (f32)lbl_4_bss_695A4.y - lbl_4_bss_69588.mHeight * (64.0f - (f32)sy) / ky;
+        if (lbl_4_bss_695A4.y < lbl_4_bss_69588.mMinY) {
+            lbl_4_bss_695A4.y = lbl_4_bss_69588.mMinY;
+            if (sy < 0) {
+                sCursor.y = oy;
+            }
+        }
+    }
+    if ((f32)sx >= 576.0f) {
+        f32 w = 640.0f * lbl_4_bss_69588.mWidth / kx;
+        lbl_4_bss_695A4.x = (f32)lbl_4_bss_695A4.x + lbl_4_bss_69588.mWidth * ((f32)sx - 576.0f) / kx;
+        if ((f32)lbl_4_bss_695A4.x + w > (f32)lbl_4_bss_69588.mMaxX) {
+            lbl_4_bss_695A4.x = (f32)lbl_4_bss_69588.mMaxX - w;
+            if ((f32)sx > 640.0f) {
+                sCursor.x = ox;
+            }
+        }
+    }
+    if ((f32)sy >= 416.0f) {
+        f32 h = 480.0f * lbl_4_bss_69588.mHeight / ky;
+        lbl_4_bss_695A4.y = (f32)lbl_4_bss_695A4.y + lbl_4_bss_69588.mHeight * ((f32)sy - 416.0f) / ky;
+        if ((f32)lbl_4_bss_695A4.y + h > (f32)lbl_4_bss_69588.mMaxY) {
+            lbl_4_bss_695A4.y = (f32)lbl_4_bss_69588.mMaxY - h;
+            if ((f32)sy > 480.0f) {
+                sCursor.y = oy;
+            }
+        }
     }
     if (fn_80015A68(*(int*)((u8*)owner + 0x1BC)) == 0) {
         fn_80021EEC(1, pad);
