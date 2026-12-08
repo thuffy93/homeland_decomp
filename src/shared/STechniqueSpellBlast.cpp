@@ -200,7 +200,7 @@ PhenomenonDamage* STechniqueSpellBlast::MakeWind(SCreature* owner, int id, u32 i
         info = AttackInfo(0xF0, 5, 0x14A, 1, 0, 0);
         break;
     }
-    falloff = pow(1.825, (f32)index);
+    falloff = pow(0.8f, (f32)index);
     f32 damage = SpellDamage(base, (u8)owner->Base()->GetMind(), scale, range, middle);
     damage *= falloff;
     int amount = RoundF(damage);
