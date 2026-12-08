@@ -337,6 +337,29 @@ static inline void DrawArrow(const MenuStrategyStatusMy* s, s16 alpha, const Tex
     fn_8002FC38();
 }
 
+// The labels. The target is the English r3 translation, which rewrote the
+// alone module's copies in place (a leading NUL blanks a label); the
+// client's stay Japanese, one of them blanked.
+#ifdef MODULE_ALONE
+#define STR_CLEAR_POINTS "Clear Points"
+#define STR_POINTS " points"
+#define STR_POWER1 "  Life:"
+#define STR_POWER2 " Power:"
+#define STR_OF "\0 "
+#define STR_NEXT_LEVEL "Until Next Level:"
+#define STR_COMPLETION "Current Completion:"
+#define STR_EXP "     Exp:"
+#else
+#define STR_CLEAR_POINTS "\x83\x4E\x83\x8A\x83\x41\x83\x7C\x83\x43\x83\x93\x83\x67"
+#define STR_POINTS "\x82\xC4\x82\xF1"
+#define STR_POWER1 " Power:"
+#define STR_POWER2 "\0@\x83\x70\x83\x45:" // a leading NUL: the line draws empty
+#define STR_OF "/ "
+#define STR_NEXT_LEVEL "\x82\xC2\x82\xAC\x82\xCC\x83\x8C\x83\x78\x83\x8B\x82\xDC\x82\xC5:"
+#define STR_COMPLETION "\x82\xB1\x82\xF1\x82\xA9\x82\xA2\x82\xCC\x82\xB0\x82\xF1\x82\xC4\x82\xF1:"
+#define STR_EXP "\x82\xAF\x82\xA2\x82\xAF\x82\xF1:"
+#endif
+
 void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     sCurves[2][1] = 0x64;
     sCurves[2][2] = 0xB4;
@@ -355,7 +378,7 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         lbl_804D7CE6 = 2;
         ((MenuStrategyStatus*)this)->SetColor(lbl_804D5C8C);
         char text[0x20];
-        strcpy(text, "\x83\x4E\x83\x8A\x83\x41\x83\x7C\x83\x43\x83\x93\x83\x67");
+        strcpy(text, STR_CLEAR_POINTS);
         int x = fn_8002DF28(pos.x + 0x12, pos.y + 0x46, 0, text);
         fn_8001B600(lbl_804D6DB0, text, 12);
         x += fn_8002DF28(pos.x + x + 0x12, pos.y + 0x46, 0, text);
@@ -363,7 +386,7 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
             while (true) {
             }
         }
-        fn_8002DF28(pos.x + x + 0x12, pos.y + 0x46, 0, "\x82\xC4\x82\xF1");
+        fn_8002DF28(pos.x + x + 0x12, pos.y + 0x46, 0, STR_POINTS);
         return;
     }
     fn_3_6DB3C(this, pos);
@@ -717,23 +740,23 @@ extern "C" void fn_3_6CFD4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     fn_8001B68C((s16)s->mPlayer->GetDefense(), text + 9, 3);
     fn_8002DF28(pos.x + 0xA0, pos.y + 0x64, 0, text);
     CheckText(text);
-    strcpy(text, " Power:");
+    strcpy(text, STR_POWER1);
     char* number = text + 7;
     fn_8001B68C(PF(s->mPlayer, s16, 0x334), number, 3);
     fn_8002DF28(pos.x + 0x1B, pos.y + 0x1E, 0, text);
     CheckText(text);
-    strcpy(text, "@\x83\x70\x83\x45:");
+    strcpy(text, STR_POWER2);
     fn_8001B68C(PF(s->mPlayer, s16, 0x338), number, 3);
     fn_8002DF28(pos.x + 0x1B, pos.y + 0x32, 0, text);
     CheckText(text);
-    strcpy(text, "/ ");
+    strcpy(text, STR_OF);
     int w = fn_8002DF28(pos.x + 0x8E, pos.y + 0x1E, 0, text);
     base->SetCompareColor(PF(s->mPlayer, s16, 0x336), PF(s->mPlayer, s16, 0xC));
     fn_8001B68C(PF(s->mPlayer, s16, 0x336), text, 3);
     fn_8002DF28(pos.x + w + 0x8E, pos.y + 0x1E, 0, text);
     CheckText(text);
     base->SetColor(lbl_804D5C8C);
-    strcpy(text, "/ ");
+    strcpy(text, STR_OF);
     w = fn_8002DF28(pos.x + 0x8E, pos.y + 0x32, 0, text);
     base->SetCompareColor(PF(s->mPlayer, s16, 0x33A), PF(s->mPlayer, s16, 0x18));
     fn_8001B68C(PF(s->mPlayer, s16, 0x33A), text, 3);
@@ -775,7 +798,7 @@ extern "C" void fn_3_6D5B4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     char text[0x20];
-    strcpy(text, "\x82\xC2\x82\xAC\x82\xCC\x83\x8C\x83\x78\x83\x8B\x82\xDC\x82\xC5:");
+    strcpy(text, STR_NEXT_LEVEL);
     fn_8002DF28(pos.x + 0x24, pos.y + 0x1E, 0, text);
     CCreature* p = s->mPlayer;
     int left = 0;
@@ -785,7 +808,7 @@ extern "C" void fn_3_6D5B4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     fn_8001B68C(left, text, 8);
     fn_8002DF28(pos.x + 0x118 - fn_8002D72C(text), pos.y + 0x1E, 0, text);
     CheckText(text);
-    strcpy(text, "\x82\xB1\x82\xF1\x82\xA9\x82\xA2\x82\xCC\x82\xB0\x82\xF1\x82\xC4\x82\xF1:");
+    strcpy(text, STR_COMPLETION);
     fn_8002DF28(pos.x + 0x12, pos.y + 0x32, 0, text);
     fn_8001B600(PF(s->mPlayer, s16, 0x780), text, 6);
     strcpy(text + 6, "\x81\x93");
@@ -882,7 +905,7 @@ extern "C" void fn_3_6DB3C(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     if (length < 3) {
         length = 3;
     }
-    fn_8002DF28(pos.x + 0x118 - fn_8002D8B0(length + 9) / 2, pos.y, 0, "\x82\xAF\x82\xA2\x82\xAF\x82\xF1:");
+    fn_8002DF28(pos.x + 0x118 - fn_8002D8B0(length + 9) / 2, pos.y, 0, STR_EXP);
 }
 
 // A party member's row: the name (dark red when badly hurt), the level
