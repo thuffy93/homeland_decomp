@@ -1029,14 +1029,13 @@ int mpsNetStartBlocking(mpsNetSettings* settings) {
     if (sIfHandle != -1) {
         return 2;
     }
-    mpsNetSettings* s = &sSettings;
-    *s = *settings;
+    sSettings = *settings;
     int error;
     if (sDevice == 0x02020000) {
-        if (settings->mMode != 0) {
+        if ((int)settings->mMode != 0) {
             return 3;
         }
-        error = mpsConnectPpp(s);
+        error = mpsConnectPpp(settings);
         if (error != 0) {
             return error;
         }
@@ -1044,7 +1043,7 @@ int mpsNetStartBlocking(mpsNetSettings* settings) {
     } else if (sDevice == 0x04020200) {
         switch (settings->mMode) {
         case 1:
-            error = mpsConnectPpp(s);
+            error = mpsConnectPpp(settings);
             if (error != 0) {
                 if (GetEtherLinkState() != 1) {
                     return 0xC;
@@ -1058,7 +1057,7 @@ int mpsNetStartBlocking(mpsNetSettings* settings) {
             if (error != 0) {
                 return error;
             }
-            error = mpsConnectDhcp(s);
+            error = mpsConnectDhcp(settings);
             if (error != 0) {
                 if (GetEtherLinkState() != 1) {
                     return 0xC;
@@ -1083,7 +1082,7 @@ int mpsNetStartBlocking(mpsNetSettings* settings) {
             s64 deadline = (OSGetTime() / OS_TICKS_PER_MS + 5000) * OS_TICKS_PER_MS;
             do {
                 OSYieldThread();
-                if (s->mCallback && !s->mCallback(5, s->mContext)) {
+                if (settings->mCallback && !settings->mCallback(5, settings->mContext)) {
                     return 4;
                 }
                 if (OSGetTime() >= deadline) {
@@ -1093,7 +1092,7 @@ int mpsNetStartBlocking(mpsNetSettings* settings) {
             if (LinkUpInline() != 1) {
                 return 0x14;
             }
-            if (s->mCallback && !s->mCallback(6, s->mContext)) {
+            if (settings->mCallback && !settings->mCallback(6, settings->mContext)) {
                 return 4;
             }
             break;
@@ -1104,14 +1103,18 @@ int mpsNetStartBlocking(mpsNetSettings* settings) {
     } else {
         return 0x14;
     }
-    if (s->mC && some_if_init(sIfHandle, 1, s->mC)) {
+    if (settings->mC && some_if_init(sIfHandle, 1, settings->mC)) {
         return 5;
     }
     error = ConfigureInterface();
     if (error != 0) {
         return error;
     }
-    return ConfigureDns();
+    error = ConfigureDns();
+    if (error) {
+        return error;
+    }
+    return error;
 }
 
 // Takes the link down.
