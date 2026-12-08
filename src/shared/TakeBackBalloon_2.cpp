@@ -49,7 +49,11 @@ void NetStartupTask::Reset() {
     mResult = 0;
     mRunning = 0;
     mQuiet = 0;
+#ifdef MODULE_ALONE
+    mShowWait = 0; // (alone shows no wait mark)
+#else
     mShowWait = 1;
+#endif
     mWaitFrames = 0;
     mWaitFrame = 0;
     mDelay = 0;

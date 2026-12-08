@@ -148,7 +148,7 @@ static inline const NpcStats& Bonus(int kind) {
     if (kind < 0x21 || kind > 0x26) {
         HANG();
     }
-    return gNpcStats[kind - 0x21];
+    return (gNpcStats - 0x21)[kind];
 }
 
 #pragma push
