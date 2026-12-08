@@ -36,7 +36,7 @@ void GXSetTevOp(int stage, int mode);
 void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
 void GXSetChanMatColor(int chan, TextColor color);
 int fn_3_B9C0(Balloon* b);
-void fn_3_99D4(int x, int y, int w, int h, u8 tail, const TextColor* color, int tabW, int tabH, u32 tailX);
+void fn_3_99D4(int x, int y, u32 w, u32 h, u8 tail, const TextColor* color, int tabW, int tabH, u32 tailX);
 extern s16 lbl_804D7CDC; // text size (main.dol)
 extern s16 lbl_804D7CE6;
 extern TextColor lbl_804D5C8C; // the text colours (main.dol)
@@ -106,6 +106,11 @@ extern "C" void fn_3_87F0C(TakeBackBalloon* b) {
         }
     }
     f32 boxW = 500.0f;
+    f32 left = 62.0f;
+    f32 top = 324.0f;
+    f32 height = 92.0f;
+    f32 textX = 70.0f;
+    f32 nameY = 314.0f;
     int nameW = 0;
     int nameH = 0;
     if (b->mName[0]) {
@@ -118,22 +123,21 @@ extern "C" void fn_3_87F0C(TakeBackBalloon* b) {
         }
     }
     if (b->unk104 || logs) {
-        fn_3_99D4(62.0f, 324.0f, boxW, 92.0f, 0, &sBoxColor, nameW, nameH, 0x10);
+        fn_3_99D4(left, top, boxW, height, 0, &sBoxColor, nameW, nameH, 0x10);
     }
     fn_8002FFD4();
     GXSetChanMatColor(4, lbl_804D5C8C);
-    int x = 70.0f;
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     for (int i = 0; i < lines; i++) {
-        fn_8002DF28(x, 332.0f + i * 0x16, 0, b->Line(i));
+        fn_8002DF28(textX, 332.0f + i * 0x16, 0, b->Line(i));
     }
     GXSetChanMatColor(4, lbl_804D5C9C);
     int k = b->mLogPos;
     for (int i = 0; i < logs;) {
         char* l = b->LogLine(k);
         if (l[0]) {
-            fn_8002DF28(70.0f, 332.0f + i * 0x16, 0, l);
+            fn_8002DF28(textX, 332.0f + i * 0x16, 0, l);
             i++;
         }
         k = (k + 1) % 3;
@@ -143,11 +147,11 @@ extern "C" void fn_3_87F0C(TakeBackBalloon* b) {
         GXSetChanMatColor(4, lbl_804D5C98);
         lbl_804D7CDC = 0x100;
         lbl_804D7CE6 = 2;
-        fn_8002DF28(70.0f, 314.0f, 0, b->mName);
+        fn_8002DF28(textX, nameY, 0, b->mName);
     }
     if (b->unk104 && (b->mFlags & 1) && b->mMode == 0) {
-        f32 bx = 62.0f + boxW * 0.5f;
-        f32 by = 324.0f + ((lines + logs) * 0x16 + 0x10);
+        f32 bx = left + boxW * 0.5f;
+        f32 by = top + ((lines + logs) * 0x16 + 0x10);
         fn_8002FF78();
         fn_8002F108();
         fn_8002FAA4(1, 3, sMarkColor);
