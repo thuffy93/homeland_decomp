@@ -451,10 +451,10 @@ public:
     /* 0x90 */ u16 mPort;
     /* 0x94 */ int mStatus; // 0 none, 1 connecting, 2 connected
     /* 0x98 */ s16 mError;
-    /* 0x9C */ u32 mRemoteAddress;
-    /* 0xA0 */ u16 mRemotePort;
-    /* 0xA4 */ u32 mLocalAddress;
-    /* 0xA8 */ u16 mLocalPort;
+    /* 0x9C */ u32 mLocalAddress;
+    /* 0xA0 */ u16 mLocalPort;
+    /* 0xA4 */ u32 mRemoteAddress;
+    /* 0xA8 */ u16 mRemotePort;
     /* 0xAA */ u8 mSendIdle;
     /* 0xAC */ s16 mSendResult;
     /* 0xB0 */ u32 mSending;

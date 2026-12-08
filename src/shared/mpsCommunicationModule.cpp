@@ -88,10 +88,10 @@ mpsCommunicationModule::mpsCommunicationModule() : mSocket(-1) {
     mPort = 0;
     mStatus = 0;
     mError = 0;
-    mRemoteAddress = 0;
-    mRemotePort = 0;
     mLocalAddress = 0;
     mLocalPort = 0;
+    mRemoteAddress = 0;
+    mRemotePort = 0;
     mSendIdle = 1;
     mSendResult = 0;
     mSending = 0;
@@ -183,8 +183,8 @@ u8 mpsCommunicationModule::Connect(const char* host, u16 port, u8 noDelay, u8 ke
             return 0;
         }
     }
-    mLocalAddress = address.mAddress;
-    mLocalPort = port;
+    mRemoteAddress = address.mAddress;
+    mRemotePort = port;
     mError = tcp_connect(mSocket, &address, port, 0);
     if (mError != 0) {
         return 0;
@@ -229,10 +229,10 @@ void mpsCommunicationModule::Close() {
     }
     mStatus = 0;
     mError = 0;
-    mRemoteAddress = 0;
-    mRemotePort = 0;
     mLocalAddress = 0;
     mLocalPort = 0;
+    mRemoteAddress = 0;
+    mRemotePort = 0;
     mSendIdle = 1;
     mSendResult = 0;
     mSending = 0;
@@ -270,10 +270,10 @@ void mpsCommunicationModule::Connecting() {
         u16 localPort;
         u16 remotePort;
         fn_8009E6CC(mSocket, &local, &localPort, &remote, &remotePort);
-        mRemoteAddress = local.mAddress;
-        mRemotePort = localPort;
-        mLocalAddress = remote.mAddress;
-        mLocalPort = remotePort;
+        mLocalAddress = local.mAddress;
+        mLocalPort = localPort;
+        mRemoteAddress = remote.mAddress;
+        mRemotePort = remotePort;
         mState = &mpsCommunicationModule::Run;
         mStatus = 2;
         break;
