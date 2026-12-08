@@ -555,42 +555,55 @@ loop_7:
     }
 }
 
-s32 fn_80094270(u8 *arg0) {
-    s32 sp18;
-    s8 sp15;
-    s8 sp14;
-    s32 sp10;
-    s8 spD;
-    s8 spC;
-    s32 temp_r0;
-    u32 temp_r3;
-    u8 *temp_r3_2;
+/* An ICMP error's type, code and unused word. */
+typedef struct IcmpHead {
+    u8 mType;
+    u8 mCode;
+    s32 mRest;
+} IcmpHead;
 
-    temp_r3_2 = FIELD(arg0, u8 **, 0x2C);
-    if (temp_r3_2 == NULL) {
+/* The fields of a failed send that the ICMP error is built from. */
+typedef struct ErrSend {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ s32 mKind;
+    /* 0x0C */ u8 unkC[0x14];
+    /* 0x20 */ u16 mHeadLen;
+    /* 0x22 */ u8 unk22[2];
+    /* 0x24 */ s16 mIf;
+    /* 0x26 */ u8 unk26[6];
+    /* 0x2C */ u8 *mPkt;
+} ErrSend;
+
+s32 fn_80094270(u8 *arg0) {
+    ErrSend *e = (ErrSend *)arg0;
+    IcmpHead head;
+    IcmpHead unreach;
+    u8 *buf;
+    s32 len;
+
+    if (e->mPkt == NULL) {
         return 0;
     }
-    if ((u16) FIELD(temp_r3_2, u16 *, 0x10) != 0) {
+    if (FIELD(e->mPkt, u16 *, 0x10) != 0) {
         return 0;
     }
-    temp_r3 = fn_80081840(temp_r3_2 + 8);
-    if (temp_r3 == 0U) {
+    buf = (u8 *)fn_80081840(e->mPkt + 8);
+    if (buf == NULL) {
         return -1;
     }
-    temp_r0 = FIELD(arg0, s32 *, 8);
-    switch (temp_r0) {                              /* irregular */
+    len = e->mHeadLen + FIELD(e->mPkt, u16 *, 0x12);
+    switch (e->mKind) {
     case 4:
-        sp14 = 0xB;
-        sp15 = 1;
-        sp18 = 0;
-        return fn_8008801C(&sp14, temp_r3, FIELD(arg0, s16 *, 0x24));
+        head.mType = 0xB;
+        head.mCode = 1;
+        head.mRest = 0;
+        return fn_8008801C(&head, buf, len, e->mIf);
     case 6:
-        spC = 3;
-        spD = 1;
-        sp10 = 0;
-        return fn_800886D4(&spC, temp_r3, FIELD(arg0, s16 *, 0x24));
+        unreach.mType = 3;
+        unreach.mCode = 1;
+        unreach.mRest = 0;
+        return fn_800886D4(&unreach, buf, len, e->mIf);
     case 5:
-        /* fallthrough */
     default:
         return -1;
     }
