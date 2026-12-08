@@ -163,13 +163,8 @@ extern "C" void fn_3_19160(HudMarker* m, CCreature* c) {
 }
 
 extern "C" void fn_3_191C8(HudMarker* m, const Vec3* pos) {
-    f32 y = 4.0f + pos->y;
-    f32 z = pos->z;
-    f32 x = pos->x;
-    MarkerNode* n = Root(m->mModel);
-    n->mPos.x = x;
-    n->mPos.y = y;
-    n->mPos.z = z;
+    Vec3 p(pos->x, 4.0f + pos->y, pos->z);
+    Root(m->mModel)->mPos = p;
     if (!m->mShown) {
         fn_80037130(m->mModel);
         fn_800373BC(m->mAnim);

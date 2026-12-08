@@ -60,8 +60,8 @@ SFellow::~SFellow() {
 // Tells the clients about it and whether it is following.
 void SFellow::V90(int noWarp) {
     SPlayer::V90(noWarp);
-    s8 following = mLeader != 0;
     u16 id = mId;
+    s8 following = mLeader != 0;
     if (BeginHostMsg(0x1FD)) {
         HostWriteS16(id);
         HostWriteS8(following);
