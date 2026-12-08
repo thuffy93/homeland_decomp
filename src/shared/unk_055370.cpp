@@ -412,7 +412,7 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
         TargetFilter::Clear(found.mItems);
         t->mFilter->Collect(all.mItems, 0);
         t->mFilter->FromList(found.mItems, all.mItems);
-        u16 ids[36];
+        u16 ids[MAX_PLAYERS + 2]; // the players listed (size from the stack frame)
         int n = 0;
         for (TargetIter it(*list); !it.IsDone(); it.Next()) {
             CCreature* c = it.Get();
