@@ -2038,8 +2038,8 @@ void fn_8001F6AC(void* ctx) {
         i++;
         k++;
     } while (i < 4);
-    int right2 = x + 0x90;
     int left2 = x + 0x70;
+    int right2 = x + 0x90;
     i = 0;
     k = 0;
     uv.u0 = 0.75f;
@@ -2115,8 +2115,8 @@ void fn_8001FB54(void* ctx) {
     fn_8002E0D4(1);
     KGXColor black = (const KGXColor&)Color(0, 0, 0, 0xFF);
     GXSetChanMatColor(4, black);
-    s16 x = lbl_804D58A8 + 0x92;
     s16 y = lbl_804D58AA + 0xB;
+    s16 x = lbl_804D58A8 + 0x92;
     if (gKtieCol == 4) {
         y += gKtieRow * 0x18;
     }

@@ -196,9 +196,9 @@ extern "C" void fn_8002D390(void* image, int mapID, int format) {
 
 // DrawFontChar
 extern "C" void fn_8002D4A0(int x, int y, int z, int xChar, int yChar) {
-    s16 size = lbl_804D7CDC + 32;
-    int cellWidth = lbl_804D7CD8->cellWidth;
     s16 posLeft = x;
+    int cellWidth = lbl_804D7CD8->cellWidth;
+    s16 size = lbl_804D7CDC + 32;
     s16 posRight = posLeft + lbl_804D7CDC;
     int posTop = (s16)(y - lbl_804D7CD8->ascent * size / cellWidth) + size;
     int posBottom = (s16)(y + lbl_804D7CD8->descent * size / cellWidth) + size;
@@ -594,8 +594,8 @@ extern "C" void fn_8002E4CC(int x, int y, int z, int xChar, int yChar) {
     s16 size = lbl_804D7CDC;
     s16 posLeft = x;
     s16 posRight = posLeft + size;
-    int posTop = (s16)(y - 20 * size / 20) + size;
     int posBottom = (s16)(y + 0 * size / 20) + size;
+    int posTop = (s16)(y - 20 * size / 20) + size;
 
     GXBegin(0x80, 0, 4);
     FontVertex(posLeft, posTop, z, xChar, yChar);

@@ -22,7 +22,7 @@ def fname(m):
     if '__' not in m: return m
     return None
 def srcfile(u):
-    mod,_,unit=u.split('/')
+    _,mod,unit=u.split('/')  # main/game/X lives in src/game/X
     cfg=open('configure.py').read()
     m=re.search(r'Object\(\w+, "%s/%s\.cpp"(?:, source="([^"]+)")?'%(mod,unit),cfg)
     if not m: return None
@@ -31,8 +31,9 @@ def srcfile(u):
     inc=re.findall(r'#include "((?:shared|alone|client|server)/[^"]+\.cpp)"',s)
     if len(s)<600 and inc: p='src/'+inc[0]
     return p
-def score(mod,unit,fn):
-    o=subprocess.run(['python3','tools/permuter/fs.py',mod,unit,fn],capture_output=True,text=True).stdout.split()
+def score(mod,unit,fn,umod=None):
+    env=dict(os.environ,UMOD=umod) if umod else None
+    o=subprocess.run(['python3','tools/permuter/fs.py',mod,unit,fn],capture_output=True,text=True,env=env).stdout.split()
     try: return float(o[1])
     except: return None
 done=set()
@@ -66,7 +67,7 @@ for parts in lines:
     if len(ms)!=1: print('NOSRC',u,fn,len(ms),flush=True); continue
     i=ms[0].start(); j=base.find(nl+'}'+nl,i)
     body=base[i:j].split(nl)
-    mod,_,unit=u.split('/')
+    umod,mod,unit=u.split('/')
     key=(P,i)
     if key in done: continue
     done.add(key)
@@ -86,7 +87,7 @@ for parts in lines:
                 nb=cur[:]; nb[k1],nb[k2]=cur[k2],cur[k1]
                 try:
                     open(P,'w',newline='',encoding='latin-1').write(base[:i]+nl.join(nb)+base[j:])
-                    sc=score(mod,unit,fn)
+                    sc=score(mod,unit,fn,umod)
                 finally:
                     open(P,'w',newline='',encoding='latin-1').write(base)
                 if sc is not None and sc>rbest+0.05: rbest=sc; rbody=nb; rdesc=(cur[k1].strip(),cur[k2].strip())
