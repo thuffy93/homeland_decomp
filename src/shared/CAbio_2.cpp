@@ -1425,15 +1425,13 @@ extern "C" void fn_3_FF18(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x36: one of three results.
-#pragma push
-#pragma optimization_level 1
 extern "C" void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     if (!target) {
         while (true) {
         }
     }
-    u8 result = TD(t, u8, 0x8);
+    u32 result = TD(t, u8, 0x8);
     if (result != 0) {
         EffectParam e;
         e.mId = 0x63;
@@ -1457,7 +1455,6 @@ extern "C" void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const Ac
         target->StartEffect(&e);
     }
 }
-#pragma pop
 
 // Kind 0x37: 0xD0, and the creature's charge is set.
 #pragma push
