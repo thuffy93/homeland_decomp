@@ -45,8 +45,8 @@ extern const char* const lbl_3_rodata_34F0[]; // the error places (16 bytes each
 typedef void (*DialogCallback)(void* ctx);
 
 // The frames' flags.
-static const int sDelay = 0x2D;
-static const u8 sShownFlag = 0x01;
+static const int sDelay[1] = {0x2D};
+static const u8 sShownFlag[1] = {0x01};
 static const TextColor sMarkColor = {0x80, 0x80, 0x80, 0x80};
 static const u8 sClosed = 0x40;
 
@@ -74,7 +74,13 @@ public:
 static char sLabel0[20] = "\x83\x6c\x83\x62\x83\x67\x82\xc5\x82\xda\x82\xa4\x82\xaf\x82\xf1\x81\x46";
 static char sLabel1[20] = "\x82\xa9\x82\xdd\x82\xb3\x82\xdc\x83\x76\x83\x8c\x83\x43\x81\x46";
 static const char* sLabels[2] = {sLabel0, sLabel1};
-static char sNewline[4] = "\n";
+#ifdef MODULE_SERVER
+// The form's values: "can", "cannot".
+static char sCan[12] = "\x82\xc5\x82\xab\x82\xdc\x82\xb7";
+static char sCannot[12] = "\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1";
+static const char* sAbility[2] = {sCan, sCannot};
+#endif
+static char sNewline[] = "\n";
 static PlayerPad sPad = {0};
 static char sIpLabel[16] = "\x82\x68\x82\x6f\x83\x41\x83\x68\x83\x8c\x83\x58\x81\x46";
 
@@ -94,7 +100,7 @@ FrameDialog::~FrameDialog() {
     sOpen = 0;
 }
 
-extern "C" FrameDialog* fn_3_42EC(const char* text, int a, s16 delay, void* ctx, DialogCallback callback) {
+extern "C" FrameDialog* fn_3_42EC(const char* text, int a, int delay, void* ctx, DialogCallback callback) {
     FrameDialog* d = new FrameDialog();
     d->SetText(text, a);
     d->mDelay = delay;
@@ -104,7 +110,7 @@ extern "C" FrameDialog* fn_3_42EC(const char* text, int a, s16 delay, void* ctx,
     d->mCallback = callback;
     u16 height = fn_8000AED0(sText, 0x14);
     fn_8000A9C4(d, 0, fn_8000AE2C(sText), height);
-    ((u8*)d)[2] |= sShownFlag;
+    ((u8*)d)[2] |= sShownFlag[0];
     return d;
 }
 
@@ -113,26 +119,26 @@ extern "C" FrameDialog* fn_3_42EC(const char* text, int a, s16 delay, void* ctx,
 extern "C" FrameDialog* OpenFormDialog(u8 a, u8 b, const char* c, void* ctx, DialogCallback callback) {
     FrameDialog* d = new FrameDialog();
     d->SetForm(a, b, c);
-    d->mDelay = sDelay;
+    d->mDelay = 0x2D;
     d->mTimer = 0;
     d->mMode = 0;
     d->mContext = ctx;
     d->mCallback = callback;
     fn_8000A9C4(d, 0, 0x15A, 0x52);
-    ((u8*)d)[2] |= sShownFlag;
+    ((u8*)d)[2] |= sShownFlag[0];
     return d;
 }
 
 void FrameDialog::SetForm(u8 a, u8 b, const char* c) {
-    mValues[0] = sLabels[a == 0];
-    mValues[1] = sLabels[b == 0];
+    mValues[0] = sAbility[a ? 0 : 1];
+    mValues[1] = sAbility[b ? 0 : 1];
     mValues[2] = c;
     mForm = 1;
 }
 #endif
 
 // The guidance for an error: its code, kind and place.
-extern "C" void fn_3_43BC(int unused, int code, int kind, u32 place, void* ctx, DialogCallback callback) {
+extern "C" void fn_3_43BC(int unused, int code, int kind, int place, void* ctx, DialogCallback callback) {
     sprintf(sText, lbl_804D9694);
     sprintf(sText + strlen(sText), lbl_804D9698, code);
     if (kind != 0xFF) {
@@ -146,14 +152,14 @@ extern "C" void fn_3_43BC(int unused, int code, int kind, u32 place, void* ctx, 
     }
     if (place != 0xFF) {
         strcat(sText, sNewline);
-        if (place >= 0x3C) {
+        if ((u32)place >= 0x3C) {
             while (true) {
             }
         }
         const char* s = lbl_3_rodata_34F0[place * 4];
         sprintf(sText + strlen(sText), lbl_804D96A0, s);
     }
-    fn_3_42EC(sText, 0, sDelay, ctx, callback);
+    fn_3_42EC(sText, 0, sDelay[0], ctx, callback);
 }
 
 void FrameDialog::SetText(const char* text, int a) {
