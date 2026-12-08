@@ -444,8 +444,7 @@ void CControllablePlayer::UpdateShownHp() {
                 mHpStep = 1;
             }
         }
-        mShownHp += mHpStep;
-        if (mShownHp > mConditionNow) {
+        if ((mShownHp += mHpStep) > mConditionNow) {
             mShownHp = mConditionNow;
             mHpStep = 0;
         }
@@ -456,8 +455,7 @@ void CControllablePlayer::UpdateShownHp() {
                 mHpStep = 1;
             }
         }
-        mShownHp -= mHpStep;
-        if (mShownHp < mConditionNow) {
+        if ((mShownHp -= mHpStep) < mConditionNow) {
             mShownHp = mConditionNow;
             mHpStep = 0;
         }
@@ -478,8 +476,7 @@ void CControllablePlayer::UpdateShownPower() {
                 mPowerStep = 1;
             }
         }
-        mShownPower += mPowerStep;
-        if (mShownPower > mPower338) {
+        if ((mShownPower += mPowerStep) > mPower338) {
             mShownPower = mPower338;
             mPowerStep = 0;
         }
@@ -490,8 +487,7 @@ void CControllablePlayer::UpdateShownPower() {
                 mPowerStep = 1;
             }
         }
-        mShownPower -= mPowerStep;
-        if (mShownPower < mPower338) {
+        if ((mShownPower -= mPowerStep) < mPower338) {
             mShownPower = mPower338;
             mPowerStep = 0;
         }
