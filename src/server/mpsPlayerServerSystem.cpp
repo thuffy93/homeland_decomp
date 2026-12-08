@@ -54,7 +54,7 @@ void mpsPlayerServerSystem::Update() {
         mTimer.mNow = OSGetTime();
     }
     mpsCommunicationModule* session;
-    if (mPort == 1) {
+    if (mListener.mListening == 1) {
         if (!mListener.mIdle) {
             session = 0;
         } else {
