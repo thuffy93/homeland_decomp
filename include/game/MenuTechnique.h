@@ -43,7 +43,7 @@ public:
         virtual bool IsSelectable(int index) const;
         virtual void DrawEntry(int index, const MenuPoint& pos, MenuFrame* frame) const;
         virtual ~Strategy();
-        virtual void OnChanged();
+        virtual void OnChanged(TechniqueArray* techs);
 
         void Init();
         void Refresh(CControllablePlayer* player);

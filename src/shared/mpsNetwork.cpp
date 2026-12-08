@@ -1178,7 +1178,7 @@ void mpsGetAddress(u32* out) {
 // Our address, dotted.
 void mpsGetAddressString(char* out) {
     u32 a = sAddress;
-    sprintf(out, "%d.%d.%d.%d", a >> 24, (u8)(a >> 16), (u8)(a >> 8), (u8)a);
+    sprintf(out, "%d.%d.%d.%d", (u8)(a >> 24), (u8)(a >> 16), (u8)(a >> 8), (u8)a);
 }
 #endif
 

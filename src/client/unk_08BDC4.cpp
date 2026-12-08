@@ -161,6 +161,6 @@ void TechniqueArray::RemoveObserver(TechniqueArrayObserver* observer) {
 
 void TechniqueArray::Notify() {
     if (mObserver) {
-        mObserver->OnChanged();
+        mObserver->OnChanged(this);
     }
 }

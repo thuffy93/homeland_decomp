@@ -347,16 +347,8 @@ void TechniqueArray::RemoveObserver(TechniqueArrayObserver* observer) {
     mObserver = 0;
 }
 
-// The observer's change call takes the list (StateCCP.h's OnChanged()
-// leaves it out).
-class TechniqueArrayObserverView {
-public:
-    virtual ~TechniqueArrayObserverView();
-    virtual void OnChanged(TechniqueArray* a);
-};
-
 extern "C" void fn_2_22B90(TechniqueArray* a) {
     if (a->mObserver) {
-        ((TechniqueArrayObserverView*)a->mObserver)->OnChanged(a);
+        a->mObserver->OnChanged(a);
     }
 }

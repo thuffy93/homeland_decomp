@@ -159,10 +159,12 @@ public:
     /* 0x402 */ s16 m402;       // placeholder
 };
 
+class TechniqueArray;
+
 class TechniqueArrayObserver {
 public:
     virtual ~TechniqueArrayObserver() = 0;
-    virtual void OnChanged() = 0;
+    virtual void OnChanged(TechniqueArray* techs) = 0;
 };
 
 inline TechniqueArrayObserver::~TechniqueArrayObserver() {}

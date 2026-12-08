@@ -51,7 +51,7 @@ void MenuTechnique::Strategy::Init() {
     mTechs->AddObserver(this);
 }
 
-void MenuTechnique::Strategy::OnChanged() {
+void MenuTechnique::Strategy::OnChanged(TechniqueArray* techs) {
     Refresh(mMenu->mPlayer);
     int found = mTechs->IndexOf(mSelected);
     if (found != -1) {

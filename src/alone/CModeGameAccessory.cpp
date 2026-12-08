@@ -309,7 +309,7 @@ static const Sprite sCursorSpots[22] = {
     {505, 145, 0, 136, 96, 40},
 };
 
-static void LoadTexture(u32 i, void* data);
+static void LoadTexture(int file, u32 i, void* data);
 
 struct PackLoad {
     void* mFn;
@@ -525,7 +525,7 @@ void CModeGameAccessory::DrawScreen() {
     }
 }
 
-static void LoadTexture(u32 i, void* data) {
+static void LoadTexture(int file, u32 i, void* data) {
     if (i >= 3) {
         while (true) {
         }
