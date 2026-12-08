@@ -522,8 +522,9 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
             } else {
                 f32 one = fade;
                 f32 t = f->mFadeOut[slot];
-                scale = pow(0.5, t);
+                f32 p = pow(0.5, t);
                 fade = one - f->mFadeOut[slot] / 4.0f;
+                scale = p;
             }
         }
     } else if (d < 0.0f) {
@@ -534,7 +535,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
                 }
             } else {
                 f32 one = scale;
-                scale = scale + 0.2f * (f->mFadeIn[slot] / 3.0f);
+                scale = one + 0.2f * (f->mFadeIn[slot] / 3.0f);
                 fade = one - f->mFadeIn[slot] / 4.0f;
             }
         }
