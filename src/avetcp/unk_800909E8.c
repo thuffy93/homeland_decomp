@@ -81,81 +81,61 @@ void fn_800909E8(void) {
     FIELD(st, s16 *, 4) = 0;
 }
 
+/* Sets up the three tables (tagged "PEN", "DLE", "NCE") and starts the
+ * one-second ager. */
 s32 fn_80090A34(void) {
-    u8 * sp14;
-    u8 *sp10;
-    u8 *sp8;
-    s16 var_r30;
-    s16 var_r7;
-    s16 var_r8;
-    s32 var_r9;
-    u8 * temp_r3_2;
-    u8 *temp_r3;
-    u8 *var_r10;
-    u8 *var_r31;
-    u8 *var_r8_2;
+    u8 *both[2];
+    u8 *one[2];
+    s16 i;
+    s32 buf;
+    u8 *e;
+    u8 *found;
+    u8 *tab = lbl_804A2330;
+    s16 step;
 
-    fn_80074940(lbl_804A2330, 0, 0x30);
-    fn_800733C4(lbl_804A2330);
-    fn_800938A8(lbl_804A2330);
-    var_r8 = FIELD(lbl_804A2330, s16 *, 0);
-    var_r10 = FIELD(lbl_804A2330, u8 **, 8);
-    var_r9 = FIELD(lbl_804A2330, s32 *, 0x18);
-loop_2:
-    if (var_r8 > 0) {
-        FIELD(var_r10, s8 *, 0) = 0x50;
-        var_r8 -= 1;
-        FIELD(var_r10, s8 *, 1) = 0x45;
-        FIELD(var_r10, s8 *, 2) = 0x4E;
-        FIELD(var_r10, s32 *, 0x34) = var_r9;
-        var_r9 += FIELD(lbl_804A2330, s16 *, 0x14);
-        FIELD(var_r10, s8 *, 3) = 0;
-        var_r10 += 0x38;
-        goto loop_2;
+    fn_80074940(tab, 0, 0x30);
+    fn_800733C4(tab);
+    fn_800938A8(tab);
+    step = FIELD(tab, s16 *, 0x14);
+    for (i = FIELD(tab, s16 *, 0), e = FIELD(tab, u8 **, 8), buf = FIELD(tab, s32 *, 0x18);
+         i > 0; i--, e += 0x38) {
+        e[0] = 'P';
+        e[1] = 'E';
+        e[2] = 'N';
+        FIELD(e, s32 *, 0x34) = buf;
+        buf += step;
+        e[3] = 0;
     }
-    var_r7 = FIELD(lbl_804A2330, s16 *, 4);
-    var_r8_2 = FIELD(lbl_804A2330, u8 **, 0x10);
-loop_5:
-    if (var_r7 > 0) {
-        FIELD(var_r8_2, s8 *, 0) = 0x44;
-        var_r7 -= 1;
-        FIELD(var_r8_2, s8 *, 1) = 0x4C;
-        FIELD(var_r8_2, s8 *, 2) = 0x45;
-        FIELD(var_r8_2, s8 *, 3) = 0;
-        FIELD(var_r8_2, s16 *, 6) = 0;
-        var_r8_2 += 0x24;
-        goto loop_5;
+    for (i = FIELD(tab, s16 *, 4), e = FIELD(tab, u8 **, 0x10); i > 0; i--, e += 0x24) {
+        e[0] = 'D';
+        e[1] = 'L';
+        e[2] = 'E';
+        e[3] = 0;
+        FIELD(e, s16 *, 6) = 0;
     }
-    var_r30 = FIELD(lbl_804A2330, s16 *, 2);
-    var_r31 = FIELD(lbl_804A2330, u8 **, 0xC);
-loop_14:
-    if (var_r30 > 0) {
-        FIELD(var_r31, s8 *, 0) = 0x4E;
-        FIELD(var_r31, s8 *, 1) = 0x43;
-        FIELD(var_r31, s8 *, 2) = 0x45;
-        FIELD(var_r31, u8 *, 0xC) = 0U;
-        FIELD(var_r31, u8 **, 0x10) = NULL;
-        temp_r3 = FIELD(var_r31, u8 **, 0x10);
-        if (temp_r3 != NULL) {
-            FIELD(temp_r3, s8 *, 3) = 0;
-            FIELD(var_r31, u8 **, 0x10) = NULL;
+    for (i = FIELD(tab, s16 *, 2), e = FIELD(tab, u8 **, 0xC); i > 0; i--, e += 0x48) {
+        e[0] = 'N';
+        e[1] = 'C';
+        e[2] = 'E';
+        e[0xC] = 0;
+        FIELD(e, u8 **, 0x10) = NULL;
+        if (FIELD(e, u8 **, 0x10) != NULL) {
+            FIELD(e, u8 **, 0x10)[3] = 0;
+            FIELD(e, u8 **, 0x10) = NULL;
         }
-        if (FIELD(var_r31, u8 *, 0xC) & 0x80) {
-            temp_r3_2 = fn_8009356C((s32)(var_r31 + 0x16));
-            if (temp_r3_2 == 0U) {
-                sp8 = var_r31 + 0x16;
-                fn_8008CAB4(FIELD(var_r31, s16 *, 8), 6, &sp8);
+        if (e[0xC] & 0x80) {
+            found = (u8 *)fn_8009356C((s32)(e + 0x16));
+            if (found == NULL) {
+                one[0] = e + 0x16;
+                fn_8008CAB4(FIELD(e, s16 *, 8), 6, one);
             } else {
-                sp14 = temp_r3_2 + 0x14;
-                sp10 = var_r31 + 0x16;
-                fn_8008CAB4(FIELD(var_r31, s16 *, 8), 7, &sp10);
+                both[1] = found + 0x14;
+                both[0] = e + 0x16;
+                fn_8008CAB4(FIELD(e, s16 *, 8), 7, both);
             }
         }
-        FIELD(var_r31, s8 *, 3) = 0;
-        var_r30 -= 1;
-        FIELD(var_r31, s16 *, 0x26) = 0;
-        var_r31 += 0x48;
-        goto loop_14;
+        e[3] = 0;
+        FIELD(e, s16 *, 0x26) = 0;
     }
     fn_80094D08(0x3E8, 1, fn_80090BE4);
     return 0;
