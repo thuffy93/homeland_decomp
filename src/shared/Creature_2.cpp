@@ -807,12 +807,12 @@ u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, 
         }
         dist = 0.0f;
     }
-    f32 bestLeft = dist;
-    f32 leftAngle = 0.0f;
     f32 left = lo;
-    f32 bestRight = bestLeft;
-    f32 rightAngle = leftAngle;
     f32 right = hi;
+    f32 leftAngle = 0.0f;
+    f32 rightAngle = leftAngle;
+    f32 bestLeft = dist;
+    f32 bestRight = bestLeft;
     f32 base = *facing;
     while (left > -limit) {
         Angle a;

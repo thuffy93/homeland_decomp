@@ -3367,11 +3367,11 @@ void SCreature::AddExpInfo(int amount, ExpInfo* info) {
         TechniqueMsg msg;
         msg.Add(&res);
         mZone->Touch();
-        u8 kind = info->mKind;
-        u16 id = mId;
-        u8* data = msg.mWriter.Begin();
         u32 size = msg.mWriter.Size();
+        u16 id = mId;
         int text = info->mText;
+        u8 kind = info->mKind;
+        u8* data = msg.mWriter.Begin();
         if (BeginHostMsg(0x1F5)) {
             HostWriteU16(id);
             HostWriteU8(kind);

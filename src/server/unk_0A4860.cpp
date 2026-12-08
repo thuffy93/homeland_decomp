@@ -472,9 +472,9 @@ void GodShowMap(int map) {
     GodView* v = &lbl_4_bss_69588;
     ScreenPos size;
     GodMapBounds(map, (ScreenPos*)&v->mMinX, (ScreenPos*)&v->mMaxX, &size);
-    GodView* w = &lbl_4_bss_69588;
-    f32 sx = size.x;
     f32 sy = size.y;
+    f32 sx = size.x;
+    GodView* w = &lbl_4_bss_69588;
     f32 width = v->mMaxX - v->mMinX;
     w->mMap = map;
     lbl_4_bss_69588.mScaleX = sx;

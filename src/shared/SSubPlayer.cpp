@@ -246,8 +246,8 @@ extern "C" u8 fn_4_366B4(Vec2* out, SZone* zone, const Vec2* center, const f32* 
         return 1;
     }
     f32 base = *angle;
-    f32 cx = center->x;
     f32 cy = center->y;
+    f32 cx = center->x;
     for (u32 i = 1; i <= tries; i++) {
         out->x = cx;
         out->y = cy;

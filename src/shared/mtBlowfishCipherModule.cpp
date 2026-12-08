@@ -187,8 +187,8 @@ u8 mtBlowfishCipherModule::Encrypt(const u8* in, u32 size, u8* out, u32* outSize
     if (!out) {
         return 0;
     }
-    u32 blocks;
     u32 total;
+    u32 blocks;
     if (size & 7) {
         u8* p = out + size;
         blocks = (size >> 3) + 1;

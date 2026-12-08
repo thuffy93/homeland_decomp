@@ -91,8 +91,8 @@ int MIRingCHConnect::IsEnabled(void* user) {
 
 // Asks the creature pointed at to hold hands, and waits for the host.
 int MIRingCHConnect::Run(void* user, Menu* menu) {
-    CControllablePlayer* p = (CControllablePlayer*)user;
     u16 target = 0xFFFF;
+    CControllablePlayer* p = (CControllablePlayer*)user;
     CCreature* t = p->GetData()->mHud.Target();
     if (t) {
         target = t->mId;

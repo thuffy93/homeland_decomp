@@ -409,8 +409,8 @@ void mpsPlayerServerSystem::StateClientRun(u16 id) {
                         }
                     } else {
                         mtStreamInputBuffer* r = msg->Reader();
-                        u8* key = r->mBuffer;
                         u16 len = r->mSize;
+                        u8* key = r->mBuffer;
                         mCiphers->SetRecvKey(id, key, len);
                         mMessage->EndRead();
                     }

@@ -107,9 +107,9 @@ const char* Condition::SealText(const char* text) {
         while (true) {
         }
     }
+    char* out = sSealed;
     const u8* p = (const u8*)text;
     u8 c = *p++;
-    char* out = sSealed;
     while (c) {
         if (IsLead(c)) {
             u16 ch = (c << 8) | *p++;

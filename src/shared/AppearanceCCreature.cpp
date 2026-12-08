@@ -976,8 +976,8 @@ void AppearanceCCreature::V14() {
     if (mBC69) {
         if (mBC68) {
             if (mAnim) {
-                TFHSubstNodeAnimation* node = mAnim->mNode;
                 bool done = false;
+                TFHSubstNodeAnimation* node = mAnim->mNode;
                 if (!node->mLoop && node->mTime >= node->mNode->mEndTime) {
                     done = true;
                 }

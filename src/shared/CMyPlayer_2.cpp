@@ -766,8 +766,8 @@ extern "C" void fn_3_2CAF8(CMyPlayer* p, const CameraMoveMsg* msg) {
 extern "C" void fn_3_2CB64(CMyPlayer* p, const CameraFollowMsg* msg) {
     CameraFollow* f = Follow();
     CCreature* c = FindCreature(msg->mTarget);
-    f32 height = f->mHeight;
     f32 z = c->mPos.y;
+    f32 height = f->mHeight;
     Vec3 root = c->mModel->Position();
     Vec3 focus;
     focus.x = c->mPos.x;

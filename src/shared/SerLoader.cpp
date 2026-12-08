@@ -527,8 +527,8 @@ u8 FieldInTriangles(const Vec2* p, u16 count, u16 vertCount, const Vec2* verts, 
     v[1].y = 0.0f;
     v[2].y = 0.0f;
     for (int i = 0; i < count; i++) {
-        const Vec2* a = &verts[tris[i * 3 + 0]];
         const Vec2* b = &verts[tris[i * 3 + 1]];
+        const Vec2* a = &verts[tris[i * 3 + 0]];
         const Vec2* c = &verts[tris[i * 3 + 2]];
         v[0].x = a->x;
         v[0].z = a->y;
