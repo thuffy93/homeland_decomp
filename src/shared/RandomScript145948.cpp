@@ -27,7 +27,7 @@ u8 RandomChance(int percent) {
 }
 
 // Index of a weighted random pick; weights are script integers (at most 16).
-int RandomWeighted(int count, ScriptValue* weights) {
+int RandomWeighted(int count, ScriptValue* weights) {
     int i;
     if (count >= 16) {
         while (true) {

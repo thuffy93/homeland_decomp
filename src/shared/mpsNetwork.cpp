@@ -825,7 +825,7 @@ u8 mpsNetConfigure(mpsNetDefaults* d) {
     return 1;
 }
 
-u8 mpsNetInit() {
+u8 mpsNetInit() {
     int i;
     if (!sReady) {
         return 0;

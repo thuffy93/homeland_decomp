@@ -167,7 +167,7 @@ void SAbioBox::OnAsk(SCreature* asker) {
 
 // Whether it may open for the asker (kind 2: a new opener while any are
 // left; kind 3: enough force; kind 4: it runs away instead).
-u8 SAbioBox::TryOpen(SCreature* asker) {
+u8 SAbioBox::TryOpen(SCreature* asker) {
     int i;
     mZone->Touch();
     switch (mKind) {

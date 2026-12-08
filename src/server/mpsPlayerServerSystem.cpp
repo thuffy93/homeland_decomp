@@ -131,7 +131,7 @@ void mpsPlayerServerSystem::Update() {
 
 void mpsPlayerServerSystem::StateClientNone(u16 id) {}
 
-void mpsPlayerServerSystem::Term() {
+void mpsPlayerServerSystem::Term() {
     int i;
     if (mRekeyWait) {
         mtHeapFree(mRekeyWait);

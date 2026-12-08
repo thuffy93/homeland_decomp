@@ -217,7 +217,7 @@ void PlacePartyIfLoaded() {
     }
 }
 
-void PlaceParty() {
+void PlaceParty() {
     int i;
     void* zone = (void*)SBC_1017EC((void*)0x12B);
     if (zone == 0) {

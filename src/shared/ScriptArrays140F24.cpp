@@ -114,7 +114,7 @@ void ScriptArrayAppend(int n, ScriptValue* values) {
 // passed as the first argument, then argv[2..].
 #pragma push
 #pragma opt_propagation off
-void ScriptArrayFilter(int argc, ScriptValue* argv) {
+void ScriptArrayFilter(int argc, ScriptValue* argv) {
     int i;
     if (argc < 2) {
         while (true) {

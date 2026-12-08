@@ -606,7 +606,7 @@ bool CameraField::HasGround(const Vec3* pos) {
 }
 
 // The height of the triangle under a point: the cached ones first.
-f32 FindGround(const Vec3* pos, u16 count, const Vec3* verts, const u16* tris, s16* cache) {
+f32 FindGround(const Vec3* pos, u16 count, const Vec3* verts, const u16* tris, s16* cache) {
     int i;
     for (i = 0; i < 4; i++) {
         s16 t = cache[i];

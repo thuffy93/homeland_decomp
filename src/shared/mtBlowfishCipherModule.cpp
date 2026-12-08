@@ -56,7 +56,7 @@ static void Encipher(const u32* P, u32* const* S, u32* xl, u32* xr);
 
 static u8 KeySchedule(u32** P, u32*** S, const u8* key, u16 length);
 
-static u8 KeySchedule(u32** P, u32*** S, const u8* key, u16 length) {
+static u8 KeySchedule(u32** P, u32*** S, const u8* key, u16 length) {
     int i;
     static u8 sDecoded = 0;
     if (!sDecoded) {

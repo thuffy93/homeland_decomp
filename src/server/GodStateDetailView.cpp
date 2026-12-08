@@ -450,7 +450,7 @@ static inline void** NextSlot(ZoneTable& t, void** p) {
 
 // The marks of the zone's creatures that show (their ids): the ones gone
 // lose their mark, the new ones get one.
-void GodStateDetailView::UpdateMarks(u16* marks) {
+void GodStateDetailView::UpdateMarks(u16* marks) {
     int i;
     u16 now[0x41];
     for (i = 0; i < 0x41; i++) {

@@ -674,7 +674,7 @@ extern "C" void fn_3_9FEA8() {
 }
 
 // Makes the sessions (and their cipher wrappers).
-extern "C" u8 fn_3_A0030() {
+extern "C" u8 fn_3_A0030() {
     int i;
     if (!mpsNetInit()) {
         return 0;
@@ -1073,7 +1073,7 @@ static inline u16 BufferSize(const MpsCipherConfig* config) {
     return size;
 }
 
-u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
+u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
     int i;
     if (!config->mKey || !config->mKeyLength || !config->mClientKeyLength || !config->mSessionKeyLength || !config->mBlockLength) {
         return 0;

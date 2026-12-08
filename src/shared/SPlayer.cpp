@@ -836,7 +836,7 @@ SCreature* SPlayer::MoveFollowers(SCreature* ahead) {
 }
 
 // The followers that can walk after it, nearest first (m534).
-int SPlayer::CollectFollowers() {
+int SPlayer::CollectFollowers() {
     int i;
     RingPairIter it = RingPairIter(&mFollowers, &mFollowers2);
     int n = 0;
