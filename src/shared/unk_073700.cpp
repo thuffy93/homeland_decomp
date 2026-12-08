@@ -226,7 +226,7 @@ extern "C" void fn_3_73B30(FloatText* t) {
             continue;
         }
         if (l->mDelay) {
-            static const u32 sBox[2] = {0, 0xFF};
+            static const u32 sBox[2] = {0, 0xC0C08000}; // the box: light khaki (its alpha the line's)
             u32 box = sBox[1];
             ((u8*)&box)[3] = l->mColor[3];
             s16 k = 7;
