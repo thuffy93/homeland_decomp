@@ -526,15 +526,14 @@ extern "C" void fn_3_182C0(CameraFollow* f, f32 speed) {
 
 // Zooms out for something of a size (when zooming is allowed).
 #ifndef MODULE_SERVER
+#ifndef MAX
+#define MAX(a, b) ((a) < (b) ? (b) : (a))
+#endif
+
 extern "C" void fn_3_182DC(CameraFollow* f, f32 size) {
     if (lbl_804D6DFE) {
         f->mZoomed = 1;
-        f32 d = 20.0f * (size - 0.5f);
-        f32 distance = 100.0f;
-        if (d >= 100.0f) {
-            distance = d;
-        }
-        f->mZoomDistance = distance;
+        f->mZoomDistance = MAX(20.0f * (size - 0.5f), 100.0f);
         if (f->mSaved.mDistance < f->mZoomDistance) {
             f->mZoomDistance = f->mSaved.mDistance;
         }
