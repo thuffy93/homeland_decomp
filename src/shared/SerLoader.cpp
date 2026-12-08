@@ -1806,54 +1806,61 @@ u8 RouteInArea(CameraField* f, u16 area, const Vec2* pos) {
 
 // Whether the line from -> to crosses the ground mesh's edge or a wall.
 u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
-    Vec2 hit;
     Vec2 a = *from;
     Vec3* verts = mVerts;
     Vec2 b = *to;
+    Vec2 hit;
     u16* edges = mEdges;
     u16 n = mEdgeCount;
     for (int i = 0; i < n; i++) {
-        Vec3* v0 = &verts[edges[i * 2]];
-        Vec2 p(v0->x, v0->z);
-        Vec3* v1 = &verts[edges[i * 2 + 1]];
-        Vec2 q(v1->x, v1->z);
+        Vec2 p;
+        p.x = verts[edges[i * 2]].x;
+        p.y = verts[edges[i * 2]].z;
+        Vec2 q;
+        q.x = verts[edges[i * 2 + 1]].x;
+        q.y = verts[edges[i * 2 + 1]].z;
         if (fn_80008A24(&a, &b, &p, &q, &hit)) {
             return 1;
         }
     }
     FieldWall* walls = mWalls;
-    if (walls == 0) {
-        return 0;
-    }
-    FieldObject* objs = mObjects;
-    u32 objCount = mHead.mObjectCount;
-    u32 wallCount = mWallInfo.mWallCount;
-    for (u32 i = 0; i < wallCount; i++) {
-        FieldWall* w = &walls[i];
-        u16 o = w->mObject;
-        if (objs == 0) {
-            HANG();
-        }
-        if (o >= objCount) {
-            HANG();
-        }
-        if (!objs[o].HasWalls()) {
-            continue;
-        }
-        for (int t = 0; t < w->mTriCount; t++) {
-            Vec2* wv = w->mVerts;
-            u16* tri = &w->mTris[t * 3];
-            Vec2 c0 = wv[tri[0]];
-            Vec2 c1 = wv[tri[1]];
-            Vec2 c2 = wv[tri[2]];
-            if (fn_80008A24(&a, &b, &c0, &c1, &hit)) {
-                return 1;
+    if (walls != 0) {
+        FieldObject* objs = mObjects;
+        u32 objCount = mHead.mObjectCount;
+        u32 wallCount = mWallInfo.mWallCount;
+        for (u32 i = 0; i < wallCount; i++) {
+            FieldWall* w = &walls[i];
+            u16 o = w->mObject;
+            if (objs == 0) {
+                HANG();
             }
-            if (fn_80008A24(&a, &b, &c1, &c2, &hit)) {
-                return 1;
+            if (o >= objCount) {
+                HANG();
             }
-            if (fn_80008A24(&a, &b, &c2, &c0, &hit)) {
-                return 1;
+            if (!objs[o].HasWalls()) {
+                continue;
+            }
+            for (int t = 0; t < w->mTriCount; t++) {
+                Vec2* wv = w->mVerts;
+                u16* tri = &w->mTris[t * 3];
+                Vec2 c0;
+                c0.x = wv[tri[0]].x;
+                c0.y = wv[tri[0]].y;
+                Vec2 c1;
+                c1.x = wv[tri[1]].x;
+                c1.y = wv[tri[1]].y;
+                Vec2 c2;
+                c2.x = wv[tri[2]].x;
+                c2.y = wv[tri[2]].y;
+                if (fn_80008A24(&a, &b, &c0, &c1, &hit)) {
+                    return 1;
+                }
+                if (fn_80008A24(&a, &b, &c1, &c2, &hit)) {
+                    return 1;
+                }
+                if (fn_80008A24(&a, &b, &c2, &c0, &hit)) {
+                    return 1;
+                }
             }
         }
     }
