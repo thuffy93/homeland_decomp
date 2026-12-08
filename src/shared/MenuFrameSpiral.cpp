@@ -483,6 +483,18 @@ void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
 // An item on the spiral: placed by its slot's angle, bigger near the
 // selection, faded toward the ends; its plate (three pieces, then again
 // highlighted for the selection) and its label.
+static inline bool Between(u32 v, u32 lo, u32 hi) {
+    return v >= lo && v <= hi;
+}
+
+static inline f32 MinOf(f32 a, f32 b) {
+    return a < b ? a : b;
+}
+
+static inline f32 MaxOf(f32 a, f32 b) {
+    return a > b ? a : b;
+}
+
 extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     static SpiralRect sPlateL(0xB0, 0x90, 0xC0, 0xB8);
     static SpiralRect sPlateM(0xC0, 0x90, 0xC8, 0xB8);
@@ -494,11 +506,11 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
         while (true) {
         }
     }
-    f32 scale = 1.0f;
-    f32 fade = scale;
     u32 slot = (12 - (i & 7)) & 7;
     f32 d = (f32)i - f->mPos;
     f32 ad = __fabs(d);
+    f32 scale = 1.0f;
+    f32 fade = scale;
     if (d >= 8.0f || d <= -8.0f) {
         return;
     }
@@ -509,12 +521,14 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
                     return;
                 }
             } else {
-                scale = pow(f->mFadeOut[slot], 0.5);
-                fade = fade - f->mFadeOut[slot] * 0.25f;
+                f32 one = fade;
+                f32 t = f->mFadeOut[slot];
+                scale = pow(0.5, t);
+                fade = one - f->mFadeOut[slot] * 0.25f;
             }
         }
     } else if (d < 0.0f) {
-        if (i < f->mCount - 7) {
+        if ((int)i < (int)(f->mCount - 7)) {
             if (f->mInState[slot] == 0) {
                 if (d < -3.0f) {
                     return;
@@ -527,8 +541,8 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
         }
     }
     SpiralItem* item = f->mItems[i];
-    Color text = item->IsEnabled(f->mUser) ? COLOR_BLACK : Color(0x87, 0x87, 0x87, 0xFF);
-    Color plate = f->mItems[i]->GetColor(f->mUser);
+    SpiralColor text = item->IsEnabled(f->mUser) ? COLOR_BLACK : Color(0x87, 0x87, 0x87, 0xFF);
+    SpiralColor plate = f->mItems[i]->GetColor(f->mUser);
     f32 reach = 1.0f;
     f32 alpha = fade;
     switch (f->mState) {
@@ -537,42 +551,33 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
             return;
         }
         f32 t = 4.0f - f->mTimer;
-        if (!(t > 0.0f)) {
-            t = 0.0f;
-        }
-        d += t;
+        d += MaxOf(t, 0.0f);
         ad = __fabs(d);
         break;
     }
     case 1:
-        reach = reach - (f32)pow(f->mTimer, 0.5);
+        f32 t = f->mTimer;
+        reach = reach - (f32)pow(0.5, t);
         alpha = fade * (f->mTimer * 0.25f);
         break;
     case 3:
         if (lbl_3_data_4E68 > 0) {
             f32 one = reach;
-            reach = reach - (f32)pow(lbl_3_data_4E68 - f->mTimer, 0.5);
+            reach = reach - (f32)pow(0.5, (f32)(lbl_3_data_4E68 - f->mTimer));
             alpha = fade * (one - (f32)f->mTimer / (f32)lbl_3_data_4E68);
         }
         break;
     }
     if (ad > 3.0f) {
         f32 e = (ad - 3.0f) * 0.5f;
-        if (e >= 0.5f) {
-            e = 0.5f;
-        }
-        if (e <= 0.0f) {
-            e = 0.0f;
-        }
+        e = e < 0.5f ? e : 0.5f;
+        e = e > 0.0f ? e : 0.0f;
         alpha = alpha * (1.0f - e);
     }
     u8 a = 255.0f * alpha;
     text.a = a;
     plate.a = a;
-    f32 dd = d < 4.0f ? d : 4.0f;
-    if (dd <= -3.0f) {
-        dd = -3.0f;
-    }
+    f32 dd = MaxOf(MinOf(d, 4.0f), -3.0f);
     f32 size;
     if (dd >= 0.0f) {
         size = 1.0f + -0.4f * (dd * 0.25f);
@@ -591,15 +596,16 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
             base = 0.0f;
         }
         f32 bend = acos(0.53333336);
-        angle = ((slot & 3) == 3 ? -1.0f : 1.0f) * bend + base;
+        f32 sign = (slot & 3) == 3 ? -1.0f : 1.0f;
+        angle = sign * bend + base;
     }
     f32 x = f->mX + reach * (160.0f * (f32)sin(angle));
     f32 y = f->mY + reach * (60.0f * (f32)cos(angle));
     f32 sx = 116.0f * (size - 1.0f);
     f32 wx;
-    if (slot >= 1 && slot <= 3) {
+    if (Between(slot, 1, 3)) {
         wx = 1.0f;
-    } else if (slot >= 5 && slot <= 7) {
+    } else if (Between(slot, 5, 7)) {
         wx = -1.0f;
     } else {
         wx = 0.0f;
@@ -607,9 +613,10 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     x += sx * wx;
     f32 sy = 20.0f * (size - 1.0f);
     f32 wy;
-    if (slot <= 1 || slot >= 7) {
+    bool u = slot <= 1 || slot >= 7;
+    if (u) {
         wy = 1.0f;
-    } else if (slot >= 3 && slot <= 5) {
+    } else if (Between(slot, 3, 5)) {
         wy = -1.0f;
     } else {
         wy = 0.0f;
@@ -627,7 +634,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     lbl_804D7CDC = (s16)font << 4;
     fn_8002F108();
     GXSetBlendMode(1, 4, 5, 0);
-    GXSetChanMatColor(4, plate);
+    GXSetChanMatColor(4, *(Color*)&plate);
     GXSetTevOp(0, 0);
     fn_8003040C(left, top, 900.0f, size, size, 3, &sPlateL);
     fn_80030388(box, 3, &sPlateM, 900.0f);
@@ -658,7 +665,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     fn_8003040C(right, top, 900.0f, size, size, 3, &sLightR);
     const char* label = f->mItems[i]->GetLabel(f->mUser);
     fn_8002FFD4();
-    GXSetChanMatColor(4, text);
+    GXSetChanMatColor(4, *(Color*)&text);
     int w = fn_8002D72C(label);
     fn_8002DF28((int)(x - 0.5f * w), (int)(y - 0.5f * (s16)font), 0, label);
 }
