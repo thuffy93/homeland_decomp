@@ -1209,8 +1209,6 @@ s8 SCreature::CountActiveChain() {
     return 1;
 }
 
-#pragma push
-#pragma optimization_level 1
 int DrainPlayers(SCreature* creature, u8 drain, u8 quiet) {
     ExpInfo info = {2, 0x33};
     if (!quiet) {
@@ -1231,7 +1229,6 @@ int DrainPlayers(SCreature* creature, u8 drain, u8 quiet) {
     }
     return n;
 }
-#pragma pop
 
 f32 GetDirAngle(s8 dir); // (main.dol)
 extern "C" f32 fn_8000874C(void* a, f32* b);

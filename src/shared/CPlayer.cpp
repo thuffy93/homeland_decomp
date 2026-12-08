@@ -365,10 +365,6 @@ void CPlayer::VE8(CCreature* monster) {
 }
 
 // Removes a creature binding the player from afar.
-#pragma push
-#pragma optimization_level 2
-#pragma push
-#pragma opt_propagation off
 void CPlayer::VEC(CCreature* monster) {
     BindEntry key = {0, 2};
     key.mId = monster->mBeamNode;
@@ -379,8 +375,6 @@ void CPlayer::VEC(CCreature* monster) {
     }
     mBinders.Erase(it.mIndex);
 }
-#pragma pop
-#pragma pop
 
 // The creatures binding the player by any of the kinds in flags.
 #pragma push
@@ -437,8 +431,6 @@ void AddPreBinder(CCreature* obj, CMonster* monster, const Vec2* to, const f32* 
 
 #pragma push
 #pragma peephole off
-#pragma push
-#pragma optimization_level 2
 BindIter RemovePreBinder(CCreature* obj, BindIter it) {
     CPlayer* player = (CPlayer*)obj;
     BindEntry entry = (*it.mList)[it.mIndex];
@@ -460,7 +452,6 @@ BindIter RemovePreBinder(CCreature* obj, BindIter it) {
     next.mIndex = index;
     return next;
 }
-#pragma pop
 #pragma pop
 
 // A monster binds the player.

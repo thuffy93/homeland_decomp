@@ -1348,8 +1348,6 @@ void SPlayer::OnEscaped() {
 SMonster* CreatureCallC7BAC(CCreature* c);
 
 // Every monster binding it lets go (0x209).
-#pragma push
-#pragma optimization_level 2
 void SPlayer::V11C(int cause) {
     BindList* list = &mBinders;
     u8 bound = V114() != 0;
@@ -1381,7 +1379,6 @@ void SPlayer::V11C(int cause) {
         }
     }
 }
-#pragma pop
 
 // Its battle is over.
 void SPlayer::EndBattle(int cause) {
@@ -2664,8 +2661,6 @@ extern "C" void fn_2_B993C(SPlayer* p) {
     }
 }
 
-#pragma push
-#pragma opt_loop_invariants off
 int SPlayer::FindFollower(SCreature* c) {
     if (mFollowers.mCount > 0) {
         int i = 0;
@@ -2679,7 +2674,6 @@ int SPlayer::FindFollower(SCreature* c) {
     }
     return -1;
 }
-#pragma pop
 
 void SPlayer::EraseFollower(SCreature* c) {
     if (!RingRemove(&mFollowers, c)) {
@@ -2764,8 +2758,6 @@ void PushFollower(SCreature* leader, SCreature* c) {
 
 #pragma push
 #pragma opt_propagation off
-#pragma push
-#pragma opt_loop_invariants off
 static inline int FollowerIndex(SCreatureRing4* ring, SCreature* c) {
     int i = 0;
     for (FollowerRingIter it(ring); it.mIndex < it.mRing->mCount; it.Next()) {
@@ -2784,7 +2776,6 @@ void EraseFollower(SCreature* leader, SCreature* c) {
     }
     RingRemove(&p->mFollowers2, c);
 }
-#pragma pop
 #pragma pop
 
 // Its second-ring followers stop.

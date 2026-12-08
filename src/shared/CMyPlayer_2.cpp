@@ -545,8 +545,6 @@ template <class T> static inline MenuStack* PlayerRemoteMenu(T* p) { return (Men
 
 // Shows the time-out message after 15 minutes without input; after 90
 // seconds, tells the host the player is idle every 300 frames.
-#pragma push
-#pragma optimization_level 2
 extern "C" void fn_3_2C3BC(CMyPlayer* p) {
 #ifndef MODULE_ALONE
     if (lbl_804D784C > 54000) {
@@ -578,7 +576,6 @@ extern "C" void fn_3_2C3BC(CMyPlayer* p) {
     }
 #endif
 }
-#pragma pop
 
 #ifndef MODULE_ALONE
 extern "C" int fn_3_2C534(CMyPlayer* p, int result) {
@@ -1348,8 +1345,6 @@ Menu* CMyPlayer::OpenMainMenu() {
 extern "C" int lbl_804D7628; // (main.dol)
 
 // The bind ring; once closed, it waits for the button.
-#pragma push
-#pragma optimization_level 1
 Menu* CMyPlayer::V128() {
     if (lbl_804D7628 == 1) {
         return 0;
@@ -1367,7 +1362,6 @@ Menu* CMyPlayer::V128() {
     mBindersDown = 0;
     return menu;
 }
-#pragma pop
 
 extern "C" int fn_3_2DEB0(CMyPlayer* p) {
     p->mBindersDown = 1;
@@ -1909,8 +1903,6 @@ static inline void ShowText(CMyPlayer* p, const char* text) {
 }
 
 // The answer to "use it?".
-#pragma push
-#pragma opt_dead_assignments off
 extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1: {
@@ -1954,7 +1946,6 @@ extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
     }
     return 1;
 }
-#pragma pop
 
 // The target chosen for an item.
 extern "C" int fn_3_2F24C(CMyPlayer* p, Menu* menu, CCreature* target) {
@@ -2822,8 +2813,6 @@ int fn_3_2FBE4(Menu* menu, CMyPlayer* p);
 static MoneySpec sShopMoney = {0x10, 8, (int (*)(MenuMoney*, CMyPlayer*))fn_3_2FB88, (int (*)())fn_3_2FBE4};
 
 // Asks the player for an amount of money.
-#pragma push
-#pragma optimization_level 0
 extern "C" void fn_3_30E58(CMyPlayer* p, const PosMsg* msg) {
     MenuPoint pos;
     pos.y = msg->mY;
@@ -2833,7 +2822,6 @@ extern "C" void fn_3_30E58(CMyPlayer* p, const PosMsg* msg) {
         m->SetTimeout(300, 0);
     }
 }
-#pragma pop
 
 class MenuShopBuy : public Menu {
 public:
@@ -3402,8 +3390,6 @@ public:
 };
 
 // The god technique chase: the players to chase.
-#pragma push
-#pragma opt_dead_assignments off
 extern "C" void fn_3_31DBC(CMyPlayer* p, mpsStream* s) {
 #ifndef MODULE_ALONE
     u16 id;
@@ -3426,7 +3412,6 @@ extern "C" void fn_3_31DBC(CMyPlayer* p, mpsStream* s) {
                          (MenuGodTechChase::Handler)fn_3_2DFE8);
 #endif
 }
-#pragma pop
 
 class MenuJintoriMember {
 public:
@@ -3479,8 +3464,6 @@ public:
 static const MenuGrid sSheetGrid = {0, 0x14, 0x22C, 0, 0, 1};
 
 // Opens the charge sheet at its last line.
-#pragma push
-#pragma optimization_level 2
 extern "C" void fn_3_31F90(CMyPlayer* p, const s16* msg) {
 #ifndef MODULE_ALONE
     int count = msg[1];
@@ -3498,7 +3481,6 @@ extern "C" void fn_3_31F90(CMyPlayer* p, const s16* msg) {
     m->mFrame->SetCursor(grid.mCount - 1);
 #endif
 }
-#pragma pop
 
 extern "C" void fn_3_32090(CMyPlayer* p, const s16* msg) {
 #ifndef MODULE_ALONE

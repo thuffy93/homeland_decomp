@@ -474,8 +474,6 @@ static TextColor sNameBack = {0, 0, 0x40, 0xFF};
 // Draws the names over the creatures.
 #pragma push
 #pragma opt_propagation off
-#pragma push
-#pragma opt_common_subs off
 void DrawNames() {
     static TextColor sHighlight = lbl_804D5CA0;
     fn_8002FF78();
@@ -560,7 +558,6 @@ void DrawNames() {
         range.Next();
     }
 }
-#pragma pop
 #pragma pop
 
 extern "C" {
