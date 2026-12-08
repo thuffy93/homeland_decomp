@@ -3,9 +3,9 @@
 // triangle (two clones) or a square around a point ahead, then everyone
 // reappears there facing the target. The images are main.dol models in
 // file-static heap blocks.
-// NONMATCHING: Spin (86%): the original multiplies sqrt(3) and sqrt(2) by the
-// ring radius at run time (fmul, hoisted); every form tried here is folded
-// at compile time. Tint (85%): the original spills the white colour to a
+// NONMATCHING: Spin (98%): the original loads 1.732 before the radius (the
+// copy taken with propagation off keeps the multiply at run time), and the
+// angle adds come out with their operands swapped. Tint (85%): the original spills the white colour to a
 // stack temporary while filling the key table.
 #include "game/StateCC.h"
 #include "game/Camera.h"
@@ -262,8 +262,9 @@ void MotionStateCCSpellDoppelganger::Spin(const Vec2& center) {
     f32 facing = sFacing;
     HideModels();
     Rgba tint = Tint();
-    double triangle = 1.7320508075688772 * kRadius;
-    double square = 1.4142135623730951 * kRadius;
+    f32 R = kRadius;
+    double triangle = 1.732 * R;
+    double square = 1.4142 * R;
     for (u32 i = 0; i < 12; i++) {
         Model* model = sModels[i];
         ModelInstance* inst = model->Instance();
@@ -274,7 +275,7 @@ void MotionStateCCSpellDoppelganger::Spin(const Vec2& center) {
             int edge = along / side;
             Angle dir = NormalizeAngle(6.2831855f * (edge * 120) / 360.0f + facing);
             fn_800088D0(&pos, &dir.value, kRadius);
-            dir += 2.6179938f;
+            dir += 2.617994f;
             fn_800088D0(&pos, &dir.value, along - edge * side);
         } else {
             f32 side = square;
