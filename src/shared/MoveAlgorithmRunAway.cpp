@@ -187,7 +187,7 @@ f32 RunAwayUnused(f32 x) {
 // Away from two directions: opposite their middle (or opposite a when they
 // are nearly the same).
 static void AwayFromBoth(Angle* out, Angle a, Angle b) {
-    if (IsAngleNear(a.value, b.value, 0.34906584f)) {
+    if (IsAngleNear(a.value, b.value, 0.34906587f)) {
         out->value = NormalizeAngle(a.value + NormalizeAngle(3.1415927f));
         return;
     }
