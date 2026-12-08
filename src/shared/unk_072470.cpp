@@ -105,8 +105,8 @@ static const MenuSwitch::Desc sDesc = {{5, 0x14, 0x164, 0x83, 5, 1}, fn_3_728C0,
 
 extern "C" void fn_3_72470(MenuStack* stack, void* user) {
 #endif
-    sOldMusic = sMusic = lbl_804D6E00;
-    sOldSound = sSound = lbl_804D6E01;
+    sMusic = sOldMusic = lbl_804D6E00;
+    sSound = sOldSound = lbl_804D6E01;
     sOption0 = lbl_804D6DFE != 0;
     sOption1 = lbl_804D6DFF != 0;
 #ifdef MODULE_ALONE
