@@ -1,6 +1,7 @@
 // The network library's ping manager and library-level messages (client).
 // NONMATCHING: draft.
 #define MPSCOMM_STATES_DECL_ONLY
+#define MTNET_INLINE_DTORS // (the stream destructors inline here)
 #include "types.h"
 #include "game/mtStream.h"
 #include "game/NetMessage.h"
@@ -38,13 +39,13 @@ struct mpsSessionRef {
     /* 0x4 */ u32 mSession;
 };
 
-static u8 ReadPing(mtStreamInputBuffer* in, MpsPing* ping);
-static u8 WritePing(mtStreamOutputBuffer* out, MpsPing* ping);
-static u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth);
+static bool ReadPing(mtStreamInputBuffer* in, MpsPing* ping);
+static bool WritePing(mtStreamOutputBuffer* out, MpsPing* ping);
+static bool WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth);
 
-static u8 ReadPing(mtStreamInputBuffer* in, MpsPing* ping);
+static bool ReadPing(mtStreamInputBuffer* in, MpsPing* ping);
 
-static u8 WritePing(mtStreamOutputBuffer* out, MpsPing* ping);
+static bool WritePing(mtStreamOutputBuffer* out, MpsPing* ping);
 
 u8 mpsSendAuth(u32 session, MpsAuth* auth) {
     NetMessage* msg = mpsBeginSend(session);
@@ -76,7 +77,7 @@ u8 mpsSendPing(u32 session, MpsPing ping) {
     return mpsEndSend(session);
 }
 
-static u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth) {
+static bool WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth) {
     out->Write(auth->len1);
     if (auth->len1 && auth->len1 != out->Write(auth->data1, auth->len1, 0, 2)) {
         return 0;
@@ -88,12 +89,12 @@ static u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth) {
     return mtStreamOutputBuffer::sError == -1;
 }
 
-static u8 WritePing(mtStreamOutputBuffer* out, MpsPing* ping) {
+static bool WritePing(mtStreamOutputBuffer* out, MpsPing* ping) {
     out->Write(ping->value);
     return mtStreamOutputBuffer::sError == -1;
 }
 
-static u8 ReadPing(mtStreamInputBuffer* in, MpsPing* ping) {
+static bool ReadPing(mtStreamInputBuffer* in, MpsPing* ping) {
     in->Read(ping->value);
     return mtStreamInputBuffer::sError == -1;
 }

@@ -39,7 +39,7 @@ public:
     virtual bool ShouldLoad(int group, int index);
 };
 
-static u8 sLoaded;
+static s8 sLoaded;
 
 extern "C" {
 void fn_3_61748(int file, int b, void* data);

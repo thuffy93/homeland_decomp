@@ -143,8 +143,9 @@ public:
 // The same for a message (word-wise, unaligned-safe).
 class mtNetStreamInputBuffer : public mtStreamInputBuffer {
 public:
-#ifdef MODULE_SERVER
-    // Inline in the server (its weak copy is in mpsGameObject.cpp).
+#if defined(MODULE_SERVER) || defined(MTNET_INLINE_DTORS)
+    // Inline in the server (its weak copy is in mpsGameObject.cpp) and
+    // in the units that define MTNET_INLINE_DTORS.
     virtual ~mtNetStreamInputBuffer() {}
 #else
     virtual ~mtNetStreamInputBuffer();
@@ -196,8 +197,9 @@ public:
 
 class mtNetStreamOutputBuffer : public mtStreamOutputBuffer {
 public:
-#ifdef MODULE_SERVER
-    // Inline in the server (its weak copy is in mpsGameObject.cpp).
+#if defined(MODULE_SERVER) || defined(MTNET_INLINE_DTORS)
+    // Inline in the server (its weak copy is in mpsGameObject.cpp) and
+    // in the units that define MTNET_INLINE_DTORS.
     virtual ~mtNetStreamOutputBuffer() {}
 #else
     virtual ~mtNetStreamOutputBuffer();
