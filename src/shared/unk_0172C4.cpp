@@ -128,20 +128,20 @@ extern "C" void fn_3_17478(CameraFollow* f) {
     fn_3_1758C(f);
     if (f->mOverride) {
         ModelSkeleton* m = f->mOverride;
-        void* camera = Bone(m, 3);
-        TFHSubstNodeTransform* eye = (TFHSubstNodeTransform*)Bone(m, 1);
         TFHSubstNodeTransform* target = (TFHSubstNodeTransform*)Bone(m, 2);
+        TFHSubstNodeTransform* eye = (TFHSubstNodeTransform*)Bone(m, 1);
+        void* camera = Bone(m, 3);
+        f32 b[3][4];
         f32 a[3][4];
         eye->CalcWorldMatrix(a);
         f32 x = a[0][3];
         f32 y = a[1][3];
         f32 z = a[2][3];
-        f32 b[3][4];
         target->CalcWorldMatrix(b);
         Vec3 d;
         d.y = y - b[1][3];
-        d.x = x - b[0][3];
         d.z = z - b[2][3];
+        d.x = x - b[0][3];
         f32 length = PSVECMag((const Vec*)&d);
         lbl_801703DC.x = x;
         lbl_801703DC.y = y;
