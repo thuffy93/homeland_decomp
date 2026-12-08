@@ -70,7 +70,7 @@ static s8 sMuted;
 static s8 sQuiet;
 static s8 sPaused;
 static u8 sSoundVolume;
-static int sPlaying;
+static volatile int sPlaying;
 static u8 sPlayingVolume;
 
 extern "C" void fn_3_83E94();
@@ -212,7 +212,9 @@ struct VolumeMsg {
 
 extern "C" void fn_3_83BA4(const VolumeMsg* msg) {
     if (sPlaying == sEvent.mId) {
-        fn_800297D8(sPlaying, msg->mVolume, msg->mFade / 50);
+        u8 volume = msg->mVolume;
+        int fade = msg->mFade / 50;
+        fn_800297D8(sPlaying, volume, fade);
         sPlayingVolume = msg->mVolume;
     }
 }

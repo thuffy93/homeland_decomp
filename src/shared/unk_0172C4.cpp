@@ -171,10 +171,7 @@ extern "C" void fn_3_1761C(CameraFollow* f, ModelSkeleton* model) {
         return;
     }
     void* camera = Bone(model, 3);
-    if (!camera) {
-        return;
-    }
-    if (NODE(camera, u8, 5) != 2) {
+    if (!camera || NODE(camera, u8, 5) != 2) {
         return;
     }
     f->mOverride = model;
