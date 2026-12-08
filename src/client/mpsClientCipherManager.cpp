@@ -276,7 +276,7 @@ static MpsSession** sSessions;
 static MpsCipherSession** sCiphers; // (null: no ciphers)
 static u8* sUsed;
 static u8 sPortSet;
-static s16 sPortValue;
+static u16 sPortValue;
 static MpsListener* sListener;
 extern "C" {
 }
