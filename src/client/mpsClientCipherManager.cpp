@@ -19,7 +19,7 @@ u8 NetMessage::ReadString(char* out) {
     for (int n = mSize - (mCur - mBegin); n > 0; n--) {
         char c = *mCur++;
         *out++ = c;
-        if (c == 0) {
+        if ((s8)c == 0) {
             return 1;
         }
     }

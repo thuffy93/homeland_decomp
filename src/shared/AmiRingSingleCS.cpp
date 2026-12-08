@@ -135,7 +135,10 @@ int AmiRingTechnique::IsEnabled(void* user) {
     if (F8(user, 0x63) == 0x10) {
         return 1;
     }
-    return !((Condition*)P(user)->V4C())->IsActionLocked();
+    if (((Condition*)P(user)->V4C())->IsActionLocked()) {
+        return 0;
+    }
+    return 1;
 }
 
 int AmiRingTechnique::Run(void* user, Menu* menu) {
