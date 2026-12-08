@@ -594,11 +594,11 @@ extern "C" void fn_3_568D0(TechniqueTargeting* t) {
     f32 radius;
     f32 speed;
     u32 count;
-    if ((gTechniqueClass[t->mTechnique].mFlags & 0x3000) == 0x1000 && fn_3_574C4(t) != 2) {
+    if ((gTechniqueClass[t->mTechnique].mFlags & 0x3000u) == 0x1000 && fn_3_574C4(t) != 2) {
         radius = 6.0f;
         count = 7;
         speed = -4.0f;
-    } else if ((gTechniqueClass[t->mTechnique].mFlags & 0x3000) == 0x2000) {
+    } else if ((gTechniqueClass[t->mTechnique].mFlags & 0x3000u) == 0x2000) {
         radius = 2.0f + (t->mTechnique == 7 ? 20.0f : 18.0f);
         speed = -2.0f;
         count = 20;
