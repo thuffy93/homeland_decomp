@@ -1448,10 +1448,10 @@ void CameraField::LoadFile5(SerLoader* loader, int heap) {
         w->mMaxX = -99999.0f;
         for (int t = 0; t < w->mTriCount; t++) {
             u16* tri = &w->mTris[t * 3];
-            Vec2* a = &w->mVerts[tri[0]];
             Vec2* b = &w->mVerts[tri[1]];
-            Vec2* c = &w->mVerts[tri[2]];
+            Vec2* a = &w->mVerts[tri[0]];
             f32 minX = MinOf(a->x, b->x);
+            Vec2* c = &w->mVerts[tri[2]];
             minX = MinOf(c->x, minX);
             f32 maxX = MaxOf(a->x, b->x);
             maxX = MaxOf(c->x, maxX);
@@ -1807,11 +1807,11 @@ u8 RouteInArea(CameraField* f, u16 area, const Vec2* pos) {
 // Whether the line from -> to crosses the ground mesh's edge or a wall.
 u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
     Vec2 a = *from;
-    Vec3* verts = mVerts;
-    Vec2 b = *to;
-    Vec2 hit;
     u16* edges = mEdges;
     u16 n = mEdgeCount;
+    Vec2 hit;
+    Vec3* verts = mVerts;
+    Vec2 b = *to;
     for (int i = 0; i < n; i++) {
         Vec2 p;
         p.x = verts[edges[i * 2]].x;
@@ -1825,8 +1825,8 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
     }
     FieldWall* walls = mWalls;
     if (walls != 0) {
-        FieldObject* objs = mObjects;
         u32 objCount = mHead.mObjectCount;
+        FieldObject* objs = mObjects;
         u32 wallCount = mWallInfo.mWallCount;
         for (u32 i = 0; i < wallCount; i++) {
             FieldWall* w = &walls[i];
@@ -1841,8 +1841,8 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
                 continue;
             }
             for (int t = 0; t < w->mTriCount; t++) {
-                Vec2* wv = w->mVerts;
                 u16* tri = &w->mTris[t * 3];
+                Vec2* wv = w->mVerts;
                 Vec2 c0;
                 c0.x = wv[tri[0]].x;
                 c0.y = wv[tri[0]].y;

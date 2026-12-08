@@ -172,9 +172,9 @@ void MenuFrameStatusMy::Draw() {
     }
     TextColor color = (mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4;
     s16 y1 = mBottom;
-    s16 y0 = mY;
-    s16 x0 = mX;
     s16 x1 = mRight;
+    s16 x0 = mX;
+    s16 y0 = mY;
     int style = mStyle;
     fn_8002F108();
     fn_8002FAA4(1, style, color);
