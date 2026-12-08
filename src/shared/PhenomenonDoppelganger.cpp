@@ -103,9 +103,9 @@ void PhenomenonDoppelganger::Apply(PhenomenonResult* out) {
                     copy->Face(mTarget);
                     copy->SetHp(mSource->mHp);
                     copy->mZone->Touch();
-                    s16 power = copy->mPower;
-                    s16 hp = copy->mHp;
                     s8 skill = copy->mSkill20;
+                    s16 hp = copy->mHp;
+                    s16 power = copy->mPower;
                     u16 id = copy->mId;
                     if (BeginHostMsg(0x1DC)) {
                         HostWriteU16(id);

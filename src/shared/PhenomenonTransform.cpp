@@ -103,8 +103,8 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
         case 0x3C: {
             int count = fn_2_C9954();
             if (count) {
-                s16 pick = fn_8001A888(&lbl_801ACAA4, 0, count - 1);
                 int i = 0;
+                s16 pick = fn_8001A888(&lbl_801ACAA4, 0, count - 1);
                 for (PoolIter it = PoolIter(&gNetObjects, 0, TRANSFORM_PLAYERS, 0x8011); it.mIndex < it.mEnd; it.Next()) {
                     SCreature* c = (SCreature*)it.Get();
                     if (i == pick) {

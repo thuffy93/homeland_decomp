@@ -102,9 +102,9 @@ void SCitizen::V90(int noWarp) {
     u16 m3E;
     u32 mask;
     f32 b;
-    s8 active;
-    u8 m160;
     u32 lookWord;
+    u8 m160;
+    s8 active;
     s16 hp;
     u8 dying;
     u32 look = 0;
@@ -129,8 +129,8 @@ void SCitizen::V90(int noWarp) {
     speed = fn_4_E486C(this);
     Facing facing = *(const Facing*)&mFacing;
     f32 x = mPos.x;
-    f32 y = mPos.y;
     u16 id = mId;
+    f32 y = mPos.y;
     if (BeginHostMsg(0x180)) {
         HostWriteU16(id);
         HostWriteFloat(x);

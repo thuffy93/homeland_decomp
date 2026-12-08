@@ -729,9 +729,9 @@ f32 SMonster::EscapeChance(SCreature* player) {
 SCreatureList SMonster::GetWatchers(int flags) {
     SCreatureList list;
     list.mCount = 0;
-    u8 fighting = flags & 1;
     u8 near = flags & 2;
     ObjectRange range = ObjectRange(mZone, 0, MARK_PLAYERS);
+    u8 fighting = flags & 1;
     while (range.mCur < range.mEnd) {
         if (fighting && fn_2_B5118(*range.mCur, this)) {
             list.mItems[list.mCount++] = *range.mCur;
@@ -971,8 +971,8 @@ SPlayer* SMonster::LastAttacker() {
 // Shares its exp (and money, with the players of type 0x8011) among the
 // players near it, by the square root of their number (0x26E).
 void SMonster::ShareExp() {
-    NearIter it = NearIter(&mPos, 25.0f, mZone);
     u32 count = 0;
+    NearIter it = NearIter(&mPos, 25.0f, mZone);
     u16 ids[SCreatureList::MAX];
     while (it.mCur < it.mEnd) {
         SCreature* c = *it.mCur;

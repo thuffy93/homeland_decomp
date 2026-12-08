@@ -2357,8 +2357,8 @@ void SPlayer::SetPowerTo(int power) {
 
 // Its stats changed: keeps its HP and power in step with the maxima.
 void SPlayer::VA0() {
-    s16 maxHp = Base()->GetMaxHp();
     int maxPower = Base()->GetMaxPower();
+    s16 maxHp = Base()->GetMaxHp();
     Base()->ApplyStats();
     s16 hp = mHp;
     if (Base()->GetMaxHp() > maxHp) {

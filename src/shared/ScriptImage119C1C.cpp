@@ -205,10 +205,10 @@ int ScriptNameId(void* image, const char* name) {
 int ScriptImage::NameId(const char* name) {
     u8 hash;
     int mid;
-    u32 h = 0;
+    u8* hashes;
     int lo;
     int hi;
-    u8* hashes;
+    u32 h = 0;
     for (const u8* p = (const u8*)name; *p != 0; p++) {
         h = h * 0x53 + *p;
         h = (h ^ (h >> 8)) & 0xFF;

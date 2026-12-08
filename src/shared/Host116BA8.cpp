@@ -310,8 +310,8 @@ void AssignTeams() {
     for (int k = 0; k < 5; k++) {
         sizes[k] = 0;
     }
-    s8 team = 0;
     int step = 1;
+    s8 team = 0;
     for (int i = 0; i < n; i++) {
         TeamPlayer* p = players[i];
         p->mTeam = team;

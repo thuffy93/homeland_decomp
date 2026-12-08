@@ -327,8 +327,8 @@ int Notice147E20(Request* r, int a, int b, const char* text) {
         return err;
     }
     HostSendEscaped(r->mPlayer);
-    SPlayer* p = r->mPlayer;
     u32 len = strlen(text) + 1;
+    SPlayer* p = r->mPlayer;
     u16 id = p->mId;
     if ((u8)SBC_A35EC(0x225)) {
         SEND_ID(id);
@@ -571,8 +571,8 @@ int Notice148E9C(Request* r, int a, int b, const char* text) {
         return err;
     }
     HostSendEscaped(r->mPlayer);
-    SPlayer* p = r->mPlayer;
     u32 len = strlen(text) + 1;
+    SPlayer* p = r->mPlayer;
     u16 id = p->mId;
     if ((u8)SBC_A35EC(0x22F)) {
         SEND_ID(id);
@@ -698,8 +698,8 @@ void ShowText(Request* r, int a, int b, const char* text) {
     if (gScriptManager != 0) {
         gScriptManager->AddWait((void*)CancelRequest148DEC, r);
         HostSendEscaped(r->mPlayer);
-        SPlayer* p = r->mPlayer;
         u32 len = strlen(text) + 1;
+        SPlayer* p = r->mPlayer;
         u16 id = p->mId;
         if ((u8)SBC_A35EC(0x22D)) {
             SEND_ID(id);
@@ -788,9 +788,9 @@ char* AskText(Request* r, int a, int b, u32 c, const char* text1, const char* te
     }
     r->mWaiter = running;
     HostSendEscaped(r->mPlayer);
+    u32 len1 = strlen(text1) + 1;
     u32 len2 = strlen(text2) + 1;
     SPlayer* p = r->mPlayer;
-    u32 len1 = strlen(text1) + 1;
     u16 id = p->mId;
     if ((u8)SBC_A35EC(0x22B)) {
         SEND_ID(id);

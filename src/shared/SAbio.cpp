@@ -266,9 +266,9 @@ extern "C" void fn_4_159E0(SAbio* a, SCreature* who) {
                 a->SetNoWarp(0x10, 0);
                 zone->Touch();
                 u16 aid = a->mId;
-                u16 wid = who->mId;
-                Facing f = *(const Facing*)&who->mFacing;
                 f32 ax = a->mPos.x;
+                Facing f = *(const Facing*)&who->mFacing;
+                u16 wid = who->mId;
                 f32 ay = a->mPos.y;
                 f32 wx = who->mPos.x;
                 f32 wy = who->mPos.y;

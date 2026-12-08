@@ -145,8 +145,8 @@ void ScriptArrayFilter(int argc, ScriptValue* argv) {
             }
         }
     }
-    ScriptValue kept[40];
     int nKept = 0;
+    ScriptValue kept[40];
     int count = ScriptCount(obj);
     for (int i = 0; i < count; i++) {
         args[0] = GetScriptElement(obj, i);

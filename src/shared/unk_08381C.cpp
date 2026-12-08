@@ -338,8 +338,8 @@ extern "C" void fn_3_83E94() {
         }
     }
 #endif
-    MusicSlot* s;
     u8 fighting = 0;
+    MusicSlot* s;
     if (p) {
         if (p->V74() || p->V78()) {
             fighting = 1;

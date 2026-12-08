@@ -111,8 +111,8 @@ int BrainRelation(void* id) {
 void BrainRelatedCreatures(ScriptValue* list) {
     ScriptObject* obj = CheckScriptZero(list);
     Brain* b = CurrentBrain();
-    int n = 0;
     CreatureIter it = CreatureIter(b->mArea, 0, 0x12);
+    int n = 0;
     for (; it.mCur < it.mEnd; it.Next()) {
         u8* c = (u8*)*it.mCur;
         if (RelationC6550(b, (int)c)) {

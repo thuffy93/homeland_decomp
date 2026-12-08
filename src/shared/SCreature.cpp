@@ -1382,8 +1382,8 @@ void SCreature::SpreadRank(int cause) {
     s8 arg = cause;
     for (; c; c = c->GetLinked(1)) {
         if (c->mType & 0x10) {
-            s8 rank = last;
             int old = c->mSkill20;
+            s8 rank = last;
             if (c->mActive49) {
                 rank = 0;
             }

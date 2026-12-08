@@ -2092,10 +2092,10 @@ void SAccountPlayer::Recv10F(const MsgGift* msg) {
         }
         SAccountPlayer* other = ToAccountPlayer(c);
         StateSCreatureShowGift* st = (StateSCreatureShowGift*)other->mActionStates.Cur();
-        u16 myKind = mine->mId;
-        SItem* theirs = 0;
-        u16 obj = st->mObj;
         u16 kind = st->mKind;
+        u16 obj = st->mObj;
+        SItem* theirs = 0;
+        u16 myKind = mine->mId;
         u16 target = st->mTarget;
         int amount = st->mAmount;
         if (obj != 0xFFFF) {
