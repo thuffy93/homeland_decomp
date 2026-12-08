@@ -2109,10 +2109,7 @@ void SAccountPlayer::Recv10F(const MsgGift* msg) {
             other->Run2(gTextGiftTimeout);
             return;
         }
-        if (other->mHp <= 0) {
-            return;
-        }
-        if (other->mParams.IsActionBlocked()) {
+        if (other->mHp <= 0 || other->mParams.IsActionBlocked()) {
             return;
         }
         u8 gave = 0;

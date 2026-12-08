@@ -166,10 +166,7 @@ u8 mpsCipherManager::Accept(const u8* in, u32 size, u8* out, u32* outSize) {
         return 0;
     }
     memcpy(mKeyBuffer, q, length);
-    if (!mRecvKey->SetKey(mKeyBuffer, length)) {
-        return 0;
-    }
-    if (rest - length < 4) {
+    if (!mRecvKey->SetKey(mKeyBuffer, length) || rest - length < 4) {
         return 0;
     }
     mRecvSeq = *(u32*)(q + length);
@@ -235,20 +232,14 @@ u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     u16 length2 = *(u16*)q;
     rest -= 2;
     q += 2;
-    if (rest < length2) {
-        return 0;
-    }
-    if (checksum != PacketChecksum(mBuffer + 2, length + length2 + 8)) {
+    if (rest < length2 || checksum != PacketChecksum(mBuffer + 2, length + length2 + 8)) {
         return 0;
     }
     if (mKeyBufferSize < length2) {
         return 0;
     }
     memcpy(mKeyBuffer, q, length2);
-    if (!mRecvKey->SetKey(mKeyBuffer, length2)) {
-        return 0;
-    }
-    if (rest - length2 < 2) {
+    if (!mRecvKey->SetKey(mKeyBuffer, length2) || rest - length2 < 2) {
         return 0;
     }
     u32 total = length2 + 4;

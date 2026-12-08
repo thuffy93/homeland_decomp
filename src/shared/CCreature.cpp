@@ -2197,10 +2197,7 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     if (!CanControlCamera(this)) {
         return;
     }
-    if (IsGolemAce(unk2)) {
-        return;
-    }
-    if (target && IsGolemAce(target->unk2)) {
+    if (IsGolemAce(unk2) || (target && IsGolemAce(target->unk2))) {
         return;
     }
     if (frames < 1) {

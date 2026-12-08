@@ -248,10 +248,7 @@ void EventTrySpawn(ZoneEvent* ev) {
     for (; r.mCur < r.mEnd; r.Next()) {
         u8* c = (u8*)*r.mCur;
         if (*(void**)(c + 0x4EC) != 0 && fn_8000874C(&pos, (Vec2*)(c + 0x28)) <= 50.0f) {
-            if ((u32)(team + 2) <= 1) {
-                return;
-            }
-            if (team != (s8)c[0x4C]) {
+            if ((u32)(team + 2) <= 1 || team != (s8)c[0x4C]) {
                 return;
             }
         }

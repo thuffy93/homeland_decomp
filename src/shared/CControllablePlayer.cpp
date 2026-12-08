@@ -709,13 +709,7 @@ s16 CControllablePlayer::BumpDelay(CCreature* other) {
         return 60;
     }
     CCreature* remote = other->mType == 0x4013 ? other : 0;
-    if (other->mType == 0x4012) {
-        return 6;
-    }
-    if (fn_3_22EC0(this, 1) == other && !other->V78()) {
-        return 6;
-    }
-    if (remote && *((s8*)remote + 0x413)) {
+    if (other->mType == 0x4012 || (fn_3_22EC0(this, 1) == other && !other->V78()) || (remote && *((s8*)remote + 0x413))) {
         return 6;
     }
     return 15;
@@ -1482,10 +1476,7 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
         if (V74() || V78()) {
             held = 1;
         }
-        if (held) {
-            return 0;
-        }
-        if (CanGuard()) {
+        if (held || CanGuard()) {
             return 0;
         }
         break;

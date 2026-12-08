@@ -2733,10 +2733,7 @@ u8 CanFollowCheck(SCreature* a, SCreature* b) {
 #ifdef MODULE_SERVER
     SAccountPlayer* pa = a->mType == 0x8011 ? (SAccountPlayer*)a : 0;
     SAccountPlayer* pb = b->mType == 0x8011 ? (SAccountPlayer*)b : 0;
-    if (!pa || !pb) {
-        return 1;
-    }
-    if (pa->CanJumpTo(pb)) {
+    if (!pa || !pb || pa->CanJumpTo(pb)) {
         return 1;
     }
     return pb->CanJumpTo(pa) != 0;
