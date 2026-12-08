@@ -464,14 +464,13 @@ extern "C" void fn_3_85F64(CCreature* c, s16 power) {
     c->mPower = c->mPower < (s16)max ? c->mPower : max;
 }
 
-#pragma push
-#pragma optimization_level 1
 int CCreature::GetMaxPower() {
-    s16 power = PF(this, s16, 0x18);
-    fn_3_877D4(&power, (int)(power * (m20 / 12.0f)));
+    s16 base = PF(this, s16, 0x18);
+    int v = base * (m20 / 12.0f);
+    s16 power = base;
+    fn_3_877D4(&power, v);
     return power;
 }
-#pragma pop
 
 #ifdef CREATURE_HOST
 s16 CCreature::AddPower(int amount) {
