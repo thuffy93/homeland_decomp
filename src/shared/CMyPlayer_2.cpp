@@ -3682,7 +3682,11 @@ const char* TmiSpiral::GetHelp(void* user) {
         sprintf(sHelp, "%s \x81\x46%s\x81\x7B%s\x83\x70\x83\x45", lbl_3_rodata_A284[id], sCost, sExtra);
     } else {
         fn_8001B56C(cost, sCost);
+#ifdef MODULE_ALONE
+        sprintf(sHelp, "%s \x81\x46%s Pow", lbl_3_rodata_A284[id], sCost); // the r3 translation's
+#else
         sprintf(sHelp, "%s \x81\x46%s\x83\x70\x83\x45", lbl_3_rodata_A284[id], sCost);
+#endif
     }
     return sHelp;
 }
