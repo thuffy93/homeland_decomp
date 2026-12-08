@@ -60,7 +60,12 @@ u8 EffectCCrShotThrow::IsDone() {
     if (target != owner) {
         Vec3 joint;
         target->mModel->GetJoint(&joint, (u8)mJoint);
-        *(Vec3*)&mDest = joint;
+        f32 y = joint.y;
+        f32 x = joint.x;
+        f32 z = joint.z;
+        mDest.x = x;
+        mDest.y = y;
+        mDest.z = z;
     }
     if (t == 0) {
         f32 m[3][4];

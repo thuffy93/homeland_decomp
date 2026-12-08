@@ -52,8 +52,7 @@ u8 EffectCCrShotHeal::IsDone() {
     EffectScale pos = model->Instance()->mPos;
     s16 t = mTime - mStart;
     if (t <= 8) {
-        f32 s = t;
-        s *= 0.125f;
+        f32 s = t / 8.0f;
         EffectModelInstance* inst = model->Instance();
         inst->mScale.x = s;
         inst->mScale.y = s;
@@ -71,7 +70,7 @@ u8 EffectCCrShotHeal::IsDone() {
     } else if (t < mFrames + 8) {
         Rgba8 color = {255, 255, 255, 255};
         f32 fade = (mFrames + 8 - t) / 5.0f;
-        fade = fade >= 1.0f ? 1.0f : fade;
+        fade = fade < 1.0f ? fade : 1.0f;
         color.a = fade * 255.0f;
         for (it = EffectModelRef(this); !it.Done(); it.Next()) {
             EffectModelInstance* inst = it.Get()->Instance();
