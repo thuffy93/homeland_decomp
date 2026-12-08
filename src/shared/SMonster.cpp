@@ -82,9 +82,9 @@ IdPair* fn_2_CA55C(SActionQueue* queue, u16 id); // the pair queued for a creatu
 u8 fn_2_B5118(SCreature* player, SCreature* monster);  // the player fights it (SPlayer.cpp)
 void fn_2_B53A8(SCreature* player, SCreature* monster, int cause, int b); // the player stops fighting it
 u8 fn_2_B7DA8(SCreature* player, SCreature* monster);  // the player may fight it
-void fn_2_B7EDC(SCreature* player, SCreature* monster, u8 cause); // the player leaves it
+void fn_2_B7EDC(SCreature* player, SCreature* monster, int cause); // the player leaves it
 u8 fn_2_C6D84(SMonster* m, SCreature* player, u8 force);
-void fn_2_C6FF4(SMonster* m, SCreature* player, u8 cause);
+void fn_2_C6FF4(SMonster* m, SCreature* player, int cause);
 void fn_2_C75D4(SMonster* m, SCreature* target);
 s16 fn_2_C7B00(SMonster* m);
 }
@@ -834,7 +834,7 @@ void SMonsterLeft(SMonster* m, SCreature* player, int cause) {
     }
 }
 
-extern "C" void fn_2_C6FF4(SMonster* m, SCreature* player, u8 cause) {
+extern "C" void fn_2_C6FF4(SMonster* m, SCreature* player, int cause) {
     if (!player) {
         HANG();
     }
