@@ -447,10 +447,7 @@ extern "C" void fn_3_807DC(const void* msg) {
 extern "C" void fn_3_80808(const void* msg) {
     CameraFollow* f = FOLLOW;
     f->Hold();
-    Vec3 at;
-    at.z = M(f32, 8);
-    at.y = M(f32, 4) + f->mHeight;
-    at.x = M(f32, 0);
+    Vec3 at(M(f32, 0), M(f32, 4) + f->mHeight, M(f32, 8));
     fn_3_17B30(f, &at);
 }
 
@@ -469,10 +466,7 @@ extern "C" void fn_3_808D0(const void* msg) {
 extern "C" void fn_3_80928(const void* msg) {
     if (gCamera.GetField()) {
         CameraFollow* f = FOLLOW;
-        Vec3 to;
-        to.z = f->mCur.mTarget.z + M(f32, 8);
-        to.y = f->mCur.mTarget.y + M(f32, 4);
-        to.x = f->mCur.mTarget.x + M(f32, 0);
+        Vec3 to(f->mCur.mTarget.x + M(f32, 0), f->mCur.mTarget.y + M(f32, 4), f->mCur.mTarget.z + M(f32, 8));
         f->MoveTo(&to, M(int, 0xC), M(int, 0x10));
     }
 }
