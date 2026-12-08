@@ -161,13 +161,13 @@ int MenuFrameJintoriStatus::Input(PlayerPad* pad) {
         menu->mOnCancel(menu->mUser);
         return 1;
     }
-    if (fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> 27) & 1 : 0) {
+    if ((u8)(fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> 27) & 1 : 0)) {
         if (mTop > 0) {
             mTop--;
             mScrollDir = 1;
             mScroll = 0x10;
         }
-    } else if (fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> 26) & 1 : 0) {
+    } else if ((u8)(fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> 26) & 1 : 0)) {
         if (mTop + 7 < mCount) {
             mTop++;
             mScrollDir = -1;

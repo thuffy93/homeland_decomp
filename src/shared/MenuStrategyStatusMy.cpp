@@ -934,7 +934,7 @@ extern "C" void fn_3_6DCA8(const MenuStrategyStatusMy* s, const MenuPoint& pos, 
 // Whether a pad button went down (after the input delay) or is held.
 extern "C" u8 fn_3_6DE50(const MenuStrategyStatusMy* s, u32 mask, PlayerPad* pad) {
     if (!(s->mInputDelay > 0) &&
-        (fn_80022DE0(pad) ? (mask & lbl_8030A138[pad->mPort].mPressed) != 0 : 0)) {
+        (u8)(fn_80022DE0(pad) ? (mask & lbl_8030A138[pad->mPort].mPressed) != 0 : 0)) {
         return 1;
     }
     return fn_80022DE0(pad) ? (mask & lbl_8030A138[pad->mPort].mButtons) != 0 : 0;

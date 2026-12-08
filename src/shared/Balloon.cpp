@@ -1178,10 +1178,7 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
 // Talking: waits for the player to page on (or skip) and tells the host.
 #ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" void fn_3_B3A4(Balloon* b, CCreature* owner) {
-    if (!(b->mFlags & 1)) {
-        return;
-    }
-    if (b->mMode != 0) {
+    if (!(b->mFlags & 1) || b->mMode != 0) {
         return;
     }
     if (b->m198 > 0) {
@@ -1213,7 +1210,7 @@ extern "C" void fn_3_B3A4(Balloon* b, CCreature* owner) {
     if (b->m19A <= 0) {
         timeout = 1;
     }
-    if (timeout || PadConfirmHeld(&pad) || (fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mPressed >> 9) & 1 : 0)) {
+    if (timeout || PadConfirmHeld(&pad) || (u8)(fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mPressed >> 9) & 1 : 0)) {
         u16 myId = me->mId;
         u16 id = owner->mId;
         if (NetMsgBegin(0x158)) {

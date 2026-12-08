@@ -28,8 +28,6 @@ struct SZone {
     int mKind;
 };
 
-// NONMATCHING (alone only): ScriptVarSet (99.1%): the original tests
-// gZonesActive with "bne; b" around the refresh; the server copy matches.
 // The script's saved variables: bytes, flags and words.
 struct ScriptFlags : public BitArray<0x1B8> {
     ScriptFlags() { Clear(); }
@@ -103,7 +101,10 @@ void ScriptVarSet(u32 kind, u32 index, ScriptValue* value) {
         break;
     }
 #ifndef MODULE_SERVER
-    if (lbl_804D6DA4 == 0 && *(s8*)&SBD_49A3A && changed) {
+    if (lbl_804D6DA4 != 0 || !*(s8*)&SBD_49A3A) {
+        return;
+    }
+    if (changed) {
         FirstAccountPlayer();
         CellArrayIterator3 it = CellArrayIterator3((CellArray*)&SBD_57B00);
         for (; !it.IsEnd(); it.Next()) {

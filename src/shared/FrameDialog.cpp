@@ -172,7 +172,7 @@ void FrameDialog::Update() {
     case 0:
         if (mDelay > 0) {
             mDelay--;
-        } else if (fn_80022DE0(&sPad) ? lbl_8030A138[sPad.mPort].mButtons != 0 : 0) {
+        } else if ((u8)(fn_80022DE0(&sPad) ? lbl_8030A138[sPad.mPort].mButtons != 0 : 0)) {
             Close();
             fn_80021EEC(1, &sPad);
         }
