@@ -259,7 +259,7 @@ const char* AmiRingAsk::GetLabel(void* user) {
 
 int AmiRingAsk::IsEnabled(void* user) {
     Condition* c = (Condition*)P(user)->GetStatus();
-    if ((s8)F8(user, 0x49) || c->IsActionLocked() || c->mSlots[2] == 3 || P(user)->V74()) {
+    if (((s8*)user)[0x49] || c->IsActionLocked() || c->mSlots[2] == 3 || P(user)->V74()) {
         return 0;
     }
     CCreature* t = HudOf(user)->Target();
