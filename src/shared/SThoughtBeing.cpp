@@ -50,11 +50,11 @@ void SThoughtBeing::V90(int noWarp) {
     f32 y = mPos.y;
     u16 id = mId;
     if (BeginHostMsg(0x181)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         HostWriteFloat(x);
         HostWriteFloat(y);
         HostWriteFloat(facing.v);
-        HostWriteS16(kind);
+        HostWriteU16(kind);
         HostWriteU32(look);
         HostWriteU8(m44);
         HostWriteS8(d);

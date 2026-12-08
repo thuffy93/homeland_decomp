@@ -685,7 +685,7 @@ void MoveZone(int map, int a, int b, int kind) {
                 zone->Touch();
                 u16 id = IdOf(o);
                 if (BeginHostMsg(0x1D2)) {
-                    HostWriteS16(id);
+                    HostWriteU16(id);
                     HostWriteS8(0);
                     EndHostMsg();
                 }
@@ -1385,7 +1385,7 @@ void ListNodeEnter(List10C* list, ListNode10C* node) {
     f32 y = *(f32*)((u8*)c + 0x2C);
     u16 id = IdOf(c);
     if (BeginHostMsg(0x203)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         HostWriteFloat(x);
         HostWriteFloat(y);
         HostWriteFloat(angle.mValue);

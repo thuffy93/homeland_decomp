@@ -360,7 +360,7 @@ static inline void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 ki
         HostWriteFloat(m5C);
         HostWriteU8(noWarp);
         HostWriteS16(hp);
-        HostWriteS16(power);
+        HostWriteU16(power);
         HostWriteU8(m14);
         HostWriteSize(exp);
         HostWriteData((void*)name, 0xD);

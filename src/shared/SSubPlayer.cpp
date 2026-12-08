@@ -223,7 +223,7 @@ void SSubPlayer::KeepUp() {
             f32 y = pos.y;
             u16 id = mover->mId;
             if (BeginHostMsg(0x214)) {
-                HostWriteS16(id);
+                HostWriteU16(id);
                 HostWriteFloat(x);
                 HostWriteFloat(y);
                 HostWriteFloat(facing.v);
