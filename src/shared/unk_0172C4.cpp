@@ -47,7 +47,10 @@ u8 fn_3_188F4(CameraFollow* f);
 }
 extern CCreature* gLocalPlayer;
 
-static const Vec3 sZero(0.0f, 0.0f, 0.0f);
+// A point (plain data: its zero initializer is a constant block).
+struct CamPoint {
+    f32 x, y, z;
+};
 
 // A model's node by index (checked).
 static inline void* Bone(ModelSkeleton* m, u32 i) {
@@ -222,7 +225,7 @@ extern "C" void fn_3_176C0(CameraFollow* f) {
         sx = sz;
     }
     NODE(Bone(f->mModel, 4), f32, 0x18) = f->mCur.mDistance;
-    Vec3 target = sZero;
+    CamPoint target = {0.0f, 0.0f, 0.0f};
     target.x = f->mCur.mTarget.x + sx;
     target.y = f->mCur.mTarget.y + sy;
     target.z = f->mCur.mTarget.z + sz;
@@ -235,7 +238,7 @@ extern "C" void fn_3_176C0(CameraFollow* f) {
     NODE(root, f32, 0x20) = f->mCur.mFocus.x;
     NODE(root, f32, 0x24) = f->mCur.mFocus.y;
     NODE(root, f32, 0x28) = f->mCur.mFocus.z;
-    lbl_801703DC = target;
+    lbl_801703DC = *(Vec3*)&target;
 }
 #endif
 
@@ -265,7 +268,10 @@ static inline void Save(CameraFollow* f) {
 // A pitch straight up or down is kept just short of it.
 static inline f32 SafePitch(f32 pitch) {
     if (90.0f == (f32)__fabs(pitch)) {
-        return pitch < 0.0f ? -89.9f : 89.9f;
+        if (pitch < 0.0f) {
+            return -89.9f;
+        }
+        return 89.9f;
     }
     return pitch;
 }
