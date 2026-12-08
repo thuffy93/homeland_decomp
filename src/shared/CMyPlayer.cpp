@@ -197,6 +197,15 @@ struct KeepList {
     /* 0x00 */ u16 mIds[(CAM_PLAYER_SLOTS + 1) & ~1]; // a player slot each: 0x12 in alone, 0x24 in the client
     /* 0x24/0x48 */ int mCount;
     /* 0x4C */ u8 unk4C[4];
+
+    int IndexOf(u16 id) {
+        for (int i = 0; i < mCount; i++) {
+            if (id == mIds[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
 };
 extern KeepList lbl_3_bss_5BB68;
 
@@ -355,15 +364,7 @@ void ClearCreatures(int mode) {
         if (mode == 1 || mode == 3) {
             fn_3_1F6C8(c);
         } else {
-            int found;
-            int i;
-            for (i = 0; i < keep->mCount; i++) {
-                if (c->mId == keep->mIds[i]) {
-                    break;
-                }
-            }
-            found = i < keep->mCount ? i : -1;
-            if (found >= 0) {
+            if (keep->IndexOf(c->mId) >= 0) {
                 if (!(c->mType & 0x10)) {
                     while (true) {
                     }

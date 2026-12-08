@@ -2772,19 +2772,20 @@ void PushFollower(SCreature* leader, SCreature* c) {
 #pragma opt_propagation off
 #pragma push
 #pragma opt_loop_invariants off
-void EraseFollower(SCreature* leader, SCreature* c) {
-    SPlayer* p = (SPlayer*)leader;
+static inline int FollowerIndex(SCreatureRing4* ring, SCreature* c) {
     int i = 0;
-    FollowerRingIter it(&p->mFollowers2);
-    for (; it.mIndex < it.mRing->mCount; it.Next()) {
+    for (FollowerRingIter it(ring); it.mIndex < it.mRing->mCount; it.Next()) {
         if (it.Get() == c) {
-            goto found;
+            return i;
         }
         i++;
     }
-    i = -1;
-found:
-    if (i == -1) {
+    return -1;
+}
+
+void EraseFollower(SCreature* leader, SCreature* c) {
+    SPlayer* p = (SPlayer*)leader;
+    if (FollowerIndex(&p->mFollowers2, c) == -1) {
         HANG();
     }
     RingRemove(&p->mFollowers2, c);
