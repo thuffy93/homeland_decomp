@@ -132,9 +132,8 @@ void MotionEffectStart(int motion, CCreature* creature) {
 void MotionEffectSound(int motion, CCreature* creature) {
     const MotionDef* def = fn_3_5A9F0(fn_3_5AA10(motion, KindOf(creature)));
     for (u32 i = 0; i < 2; i++) {
-        const MotionSound* s = &def->mSounds[i];
-        if (s->mId != -1) {
-            PlaySoundAt(s->mId, creature->GetPosition(), s->mVolume, s->mDelay);
+        if (def->mSounds[i].mId != -1) {
+            PlaySoundAt(def->mSounds[i].mId, creature->GetPosition(), def->mSounds[i].mVolume, def->mSounds[i].mDelay);
         }
     }
 }

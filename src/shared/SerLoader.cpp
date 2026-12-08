@@ -1830,8 +1830,7 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
         FieldObject* objs = mObjects;
         u32 wallCount = mWallInfo.mWallCount;
         for (u32 i = 0; i < wallCount; i++) {
-            FieldWall* w = &walls[i];
-            u16 o = w->mObject;
+            u16 o = walls[i].mObject;
             if (objs == 0) {
                 HANG();
             }
@@ -1841,9 +1840,9 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
             if (!objs[o].HasWalls()) {
                 continue;
             }
-            for (int t = 0; t < w->mTriCount; t++) {
-                u16* tri = &w->mTris[t * 3];
-                Vec2* wv = w->mVerts;
+            for (int t = 0; t < walls[i].mTriCount; t++) {
+                u16* tri = &walls[i].mTris[t * 3];
+                Vec2* wv = walls[i].mVerts;
                 Vec2 c0;
                 c0.x = wv[tri[0]].x;
                 c0.y = wv[tri[0]].y;

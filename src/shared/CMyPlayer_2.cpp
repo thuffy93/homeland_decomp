@@ -3402,11 +3402,10 @@ extern "C" void fn_3_31DBC(CMyPlayer* p, mpsStream* s) {
         }
     }
     for (int i = 0; i < count; i++) {
-        ChaseEntry* e = &entries[i];
-        s->ReadU16(&e->mId);
-        fn_8001878C(s, e->mName, 0xD);
-        s->ReadS8(&e->mKind);
-        s->ReadU8(&e->mFlags);
+        s->ReadU16(&entries[i].mId);
+        fn_8001878C(s, entries[i].mName, 0xD);
+        s->ReadS8(&entries[i].mKind);
+        s->ReadU8(&entries[i].mFlags);
     }
     new MenuGodTechChase(MenuPoint(0x50, 0x50), p, PlayerRemoteMenu(p), entries, count,
                          (MenuGodTechChase::Handler)fn_3_2DFE8);

@@ -50,10 +50,9 @@ extern "C" const char* fn_3_3308(int code) {
         }
     } else {
         for (int i = 0; i < 32; i++) {
-            const ErrorText* e = &lbl_3_rodata_3CF8[i];
-            if (code == e->mCode) {
+            if (code == lbl_3_rodata_3CF8[i].mCode) {
                 shown = code + 10000;
-                text = e->mText;
+                text = lbl_3_rodata_3CF8[i].mText;
                 break;
             }
         }
@@ -95,9 +94,8 @@ extern "C" int fn_3_33E0() {
 extern "C" const char* fn_3_3480(int code) {
     const char* text = 0;
     for (int i = 0; i < 25; i++) {
-        const ErrorText* e = &lbl_3_rodata_7978[i];
-        if (code == e->mCode) {
-            text = e->mText;
+        if (code == lbl_3_rodata_7978[i].mCode) {
+            text = lbl_3_rodata_7978[i].mText;
             break;
         }
     }
