@@ -17,6 +17,7 @@
 #include "game/NetMsg.h"
 #include "game/StateCC.h"
 #include "game/RelMenu.h"
+#include "game/CreatureHeadTable.h"
 
 // The menu stack read through a call (loaded before the points are built).
 class MenuStack;
