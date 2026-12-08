@@ -431,10 +431,7 @@ void SMonster::OnActionTurn(SCreature* player) {
     if (!player) {
         HANG();
     }
-    if (ActionId(this) == 2) {
-        return;
-    }
-    if (mHp <= 0) {
+    if (ActionId(this) == 2 || mHp <= 0) {
         return;
     }
     if (!V64(player) && !V130(player)) {

@@ -950,10 +950,7 @@ void AppearanceCCreature::UpdateIdle() {
             if (rate < speed) {
                 speed = rate;
             }
-            if (speed > 0.5f) {
-            } else {
-                speed = 0.5f;
-            }
+            speed = speed > 0.5f ? speed : 0.5f;
             break;
         }
         }
