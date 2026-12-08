@@ -398,10 +398,7 @@ void SMonster::V134(SCreature* helper) {
     if (SameTeam(this, helper)) {
         return;
     }
-    if (ActionId(this) == 2) {
-        return;
-    }
-    if (mHp <= 0) {
+    if (ActionId(this) == 2 || mHp <= 0) {
         return;
     }
     SPlayer* player = WorldKeyB(helper);

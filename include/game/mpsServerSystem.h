@@ -475,13 +475,8 @@ public:
 // A connection's next message (mpsCommunicationModule::Receive as this
 // library's units inline it).
 static inline NetMessage* Take(mpsReceiveBuffer* in) {
-    NetMessage* msg = 0;
     in->mClosed = 0;
-    if (in->mHead == in->mTail) {
-    } else {
-        msg = in->Receive();
-    }
-    return msg;
+    return in->mHead == in->mTail ? 0 : in->Receive();
 }
 static inline NetMessage* Recv(mpsCommunicationModule* c) {
     NetMessage* msg = Take(&c->mIn);
