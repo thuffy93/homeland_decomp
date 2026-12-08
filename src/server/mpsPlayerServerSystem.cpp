@@ -248,9 +248,8 @@ void mpsPlayerServerSystem::Term() {
     gServerConfigSet = 0;
 }
 
-#pragma push
-#pragma opt_propagation off
 u8 mpsPlayerServerSystem::Init() {
+    int i;
     if (!gServerConfigured) {
         return 0;
     }
@@ -299,16 +298,28 @@ u8 mpsPlayerServerSystem::Init() {
     }
     u32 maxMessage = gServerConfig.mMaxMessage;
     if (gServerConfig.mCipher) {
-        maxMessage = Align8(maxMessage + 8) + 4;
-        u32 n = Align8(gServerConfig.mSendKeyLength + gServerConfig.mRecvKeyLength + 10) + 2;
+        maxMessage += 8;
+        if (maxMessage & 7) {
+            maxMessage = ((maxMessage >> 3) + 1) << 3;
+        }
+        maxMessage += 4;
+        u32 n = gServerConfig.mSendKeyLength + 10 + gServerConfig.mRecvKeyLength;
+        if (n & 7) {
+            n = (u16)(((n >> 3) + 1) << 3);
+        }
+        n += 2;
         if (maxMessage < n) {
             maxMessage = n;
         }
     }
     u32 linkMaxMessage = gServerConfig.mLinkMaxMessage;
     if (gServerConfig.mLinkCipher) {
-        linkMaxMessage = Align8(linkMaxMessage + 8) + 2;
-        u32 n = Align8(gServerConfig.mLinkSendKeyLength + gServerConfig.mLinkRecvKeyLength + 10) + 2;
+        linkMaxMessage += 8;
+        if (linkMaxMessage & 7) {
+            linkMaxMessage = ((linkMaxMessage >> 3) + 1) << 3;
+        }
+        linkMaxMessage += 2;
+        u32 n = Align8(gServerConfig.mLinkSendKeyLength + 10 + gServerConfig.mLinkRecvKeyLength) + 2;
         if (linkMaxMessage < n) {
             linkMaxMessage = n;
         }
@@ -320,14 +331,14 @@ u8 mpsPlayerServerSystem::Init() {
     if (!mFree.Create(mMaxClients)) {
         return 0;
     }
-    for (int i = 0; i < mMaxClients; i++) {
+    for (i = 0; i < mMaxClients; i++) {
         mFree.Push(i);
     }
     mPending = (u8**)mtHeapAlloc(mMaxClients * 4);
     if (!mPending) {
         return 0;
     }
-    for (int i = 0; i < mMaxClients; i++) {
+    for (i = 0; i < mMaxClients; i++) {
         u8* row = (u8*)mtHeapAlloc(mMaxClients);
         if (!row) {
             return 0;
@@ -344,14 +355,14 @@ u8 mpsPlayerServerSystem::Init() {
     if (!mClients) {
         return 0;
     }
-    for (int i = 0; i < mMaxClients; i++) {
+    for (i = 0; i < mMaxClients; i++) {
         mClients[i] = 0;
     }
     mClientStates = (ClientState*)mtHeapAlloc(mMaxClients * sizeof(ClientState));
     if (!mClientStates) {
         return 0;
     }
-    for (int i = 0; i < mMaxClients; i++) {
+    for (i = 0; i < mMaxClients; i++) {
         ResetClientState(&mClientStates[i]);
     }
     mMessages = new mpsUniMessageFactory<mpsGameMessage>;
@@ -391,8 +402,12 @@ u8 mpsPlayerServerSystem::Init() {
         if (!mHellos) {
             return 0;
         }
-        u16 helloSize = Align8(gServerConfig.mSendKeyLength + gServerConfig.mRecvKeyLength + 10) + 2;
-        for (int i = 0; i < gServerConfig.mMaxClients; i++) {
+        u16 helloSize = gServerConfig.mSendKeyLength + 10 + gServerConfig.mRecvKeyLength;
+        if (helloSize % 8) {
+            helloSize = ((helloSize >> 3) + 1) << 3;
+        }
+        helloSize += 2;
+        for (i = 0; i < gServerConfig.mMaxClients; i++) {
             mHellos[i] = (u8*)mtHeapAlloc(helloSize);
             if (!mHellos[i]) {
                 return 0;
@@ -406,7 +421,7 @@ u8 mpsPlayerServerSystem::Init() {
         if (!mRekeyWait) {
             return 0;
         }
-        for (int i = 0; i < gServerConfig.mMaxClients; i++) {
+        for (i = 0; i < gServerConfig.mMaxClients; i++) {
             mRekeyWait[i] = 0;
         }
     }
@@ -453,7 +468,7 @@ u8 mpsPlayerServerSystem::Init() {
         }
         mLinkKeyLength = gServerConfig.mLinkSendKeyLength;
         mLinkKeyData = (u8*)mtHeapAlloc(mLinkKeyLength);
-        for (int i = 0; i < mLinkKeyLength; i++) {
+        for (i = 0; i < mLinkKeyLength; i++) {
             mLinkKeyData[i] = rand() % 256;
         }
         if (!mLinkCipher->SetSendKey(mLinkKeyData, mLinkKeyLength)) {
@@ -462,7 +477,7 @@ u8 mpsPlayerServerSystem::Init() {
         if (gServerConfig.mLinkPlainIds && gServerConfig.mLinkPlainCount) {
             mLinkPlainMin = 0xFFFF;
             mLinkPlainMax = 0;
-            for (int i = 0; i < gServerConfig.mLinkPlainCount; i++) {
+            for (i = 0; i < gServerConfig.mLinkPlainCount; i++) {
                 u16 id = gServerConfig.mLinkPlainIds[i];
                 if (id < mLinkPlainMin) {
                     mLinkPlainMin = id;
@@ -478,7 +493,7 @@ u8 mpsPlayerServerSystem::Init() {
             for (int i = mLinkPlainMin; i <= mLinkPlainMax; i++) {
                 mLinkPlain[i - mLinkPlainMin] = 0;
             }
-            for (int i = 0; i < gServerConfig.mLinkPlainCount; i++) {
+            for (i = 0; i < gServerConfig.mLinkPlainCount; i++) {
                 mLinkPlain[gServerConfig.mLinkPlainIds[i] - mLinkPlainMin] = 1;
             }
         } else {
@@ -494,7 +509,6 @@ u8 mpsPlayerServerSystem::Init() {
     }
     return 1;
 }
-#pragma pop
 
 void mpsPlayerServerSystem::StateNone() {}
 
