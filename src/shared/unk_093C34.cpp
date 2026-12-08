@@ -155,9 +155,7 @@ extern "C" void fn_3_93E70() {
     for (ObjectList::Iterator it = sObjects.Begin(); it.mNode;) {
         PooledObject* o = *it;
         ++it;
-        if (o) {
-            delete o;
-        }
+        delete o;
     }
 }
 

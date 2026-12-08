@@ -135,9 +135,7 @@ mpsListenModule::~mpsListenModule() {
     StopListening(this);
     while (mPool.mTop != -1) {
         mpsCommunicationModule* s = mPool.Pop();
-        if (s) {
-            delete s;
-        }
+        delete s;
     }
 }
 

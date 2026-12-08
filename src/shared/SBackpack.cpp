@@ -163,9 +163,7 @@ extern "C" void fn_4_74B9C(SBag* bag) {
         SItem* item = (SItem*)ItemIterGet(&it);
         if (item->mFlags & 0x80) {
             BagTake(bag, item);
-            if (item) {
-                delete item;
-            }
+            delete item;
         }
         it.Next();
     }
@@ -201,9 +199,7 @@ void BagCall110B48(SBag* bag, int notify) {
         if (item->mKind != 1) {
             ItemListRemove(ListOf(bag), item);
             item->V30((SBackpack*)bag);
-            if (item) {
-                delete item;
-            }
+            delete item;
         }
         it.Next();
     }

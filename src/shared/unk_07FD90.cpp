@@ -964,9 +964,7 @@ struct Spec94480 {
 
 static inline void DropDead(Effect* e) {
     if (e && !e->mAlive) {
-        if (e) {
-            delete e;
-        }
+        delete e;
     }
 }
 

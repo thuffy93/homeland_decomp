@@ -44,9 +44,7 @@ extern "C" void fn_3_5B5C0() {
     while (i-- != 0) {
         if (pool->mUsed[i]) {
             CItem* item = (CItem*)fn_80019178(pool, i);
-            if (item) {
-                delete item;
-            }
+            delete item;
         }
     }
 }
