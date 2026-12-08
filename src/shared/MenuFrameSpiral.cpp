@@ -396,7 +396,7 @@ void MenuFrameSpiral::Draw() {
         color.a = 255.0f * (mTimer / 6.0f);
         break;
     case 1:
-        color.a = 255.0f * (mTimer * 0.25f);
+        color.a = 255.0f * (mTimer / 4.0f);
         break;
     case 3:
         color.a = 255.0f * (1.0f - mTimer / (f32)lbl_3_data_4E68);
@@ -433,35 +433,34 @@ void MenuFrameSpiral::Draw() {
     WGPIPE = uvs.v[3];
     fn_8002FC38();
     const char* help = mItems[mSel]->GetHelp(mUser);
-    if (mHelpX < 0 || mHelpY < 0 || !help) {
-        return;
-    }
-    f32 shown = 1.0f;
-    switch (mState) {
-    case 0:
-        shown = (mTimer + 1) / 6.0f;
-        break;
-    case 1:
-        shown = (mTimer + 1) * 0.25f;
-        break;
-    case 3:
-        if (lbl_3_data_4E68 > 0) {
-            shown = (f32)(lbl_3_data_4E68 - mTimer) / (f32)lbl_3_data_4E68;
+    if (mHelpX >= 0 && mHelpY >= 0 && help) {
+        f32 shown = 1.0f;
+        switch (mState) {
+        case 0:
+            shown = (mTimer + 1) / 6.0f;
+            break;
+        case 1:
+            shown = (mTimer + 1) / 4.0f;
+            break;
+        case 3:
+            if (lbl_3_data_4E68 > 0) {
+                shown = (f32)(lbl_3_data_4E68 - mTimer) / (f32)lbl_3_data_4E68;
+            }
+            break;
         }
-        break;
-    }
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
-    f32 w = fn_8002D72C(help) + 0x10;
-    HelpBox box(mHelpX, mHelpY, w, 36.0f);
-    fn_8002F108();
-    fn_8000B180(0, sHelpStyle, 0, &box, shown);
-    if (1.0f == shown) {
-        fn_8002FFD4();
-        GXSetChanMatColor(4, lbl_804D5C8C);
         lbl_804D7CDC = 0x140;
         lbl_804D7CE6 = 2;
-        fn_8002DF28(box.mX0 + 8, box.mY0 + 8, 0, help);
+        f32 w = fn_8002D72C(help) + 0x10;
+        HelpBox box(mHelpX, mHelpY, w, 36.0f);
+        fn_8002F108();
+        fn_8000B180(0, sHelpStyle, 0, &box, shown);
+        if (1.0f == shown) {
+            fn_8002FFD4();
+            GXSetChanMatColor(4, lbl_804D5C8C);
+            lbl_804D7CDC = 0x140;
+            lbl_804D7CE6 = 2;
+            fn_8002DF28(box.mX0 + 8, box.mY0 + 8, 0, help);
+        }
     }
 }
 
@@ -524,7 +523,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
                 f32 one = fade;
                 f32 t = f->mFadeOut[slot];
                 scale = pow(0.5, t);
-                fade = one - f->mFadeOut[slot] * 0.25f;
+                fade = one - f->mFadeOut[slot] / 4.0f;
             }
         }
     } else if (d < 0.0f) {
@@ -536,7 +535,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
             } else {
                 f32 one = scale;
                 scale = scale + 0.2f * (f->mFadeIn[slot] / 3.0f);
-                fade = one - f->mFadeIn[slot] * 0.25f;
+                fade = one - f->mFadeIn[slot] / 4.0f;
             }
         }
     }
@@ -558,7 +557,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     case 1:
         f32 t = f->mTimer;
         reach = reach - (f32)pow(0.5, t);
-        alpha = fade * (f->mTimer * 0.25f);
+        alpha = fade * (f->mTimer / 4.0f);
         break;
     case 3:
         if (lbl_3_data_4E68 > 0) {
