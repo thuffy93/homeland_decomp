@@ -4,6 +4,13 @@
 // NONMATCHING: draft.
 #include "types.h"
 
+#ifdef MODULE_ALONE
+// Alone's copy defines the citizens' names first (the client's has them
+// in a unit of their own, unk_087960).
+#include "alone/CitizenNames.h"
+#include "shared/CitizenNames.inc"
+#endif
+
 // Unreferenced in this unit; kept as in the original (see HostRodata.h).
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 static const u32 sRodataHead[2] = {0, 0};

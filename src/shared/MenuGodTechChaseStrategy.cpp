@@ -4,8 +4,14 @@
 // report to the caller's handler.
 // NONMATCHING: DrawItem (96.4%: the right edge is a CSE'd value in the
 // original, coloured after frame and pos; as a named local it takes r31,
-// and without one it is reloaded after the calls). The server split's
-// .data also starts too early (0x17210; this unit's data begins at 0x199D0).
+// and without one it is reloaded after the calls).
+#ifdef MODULE_SERVER
+// The server's copy defines the citizens' names first (the client's has
+// them in a unit of their own, unk_087960).
+#include "types.h"
+#include "server/CitizenNames.h"
+#include "shared/CitizenNames.inc"
+#endif
 #include "game/RelMenu.h"
 #include "game/main/Pad.h"
 
