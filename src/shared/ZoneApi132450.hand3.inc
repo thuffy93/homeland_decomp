@@ -554,16 +554,17 @@ struct MapSet {
     int mMaps[0x28];
     int mCount;
 
-    u8 Add(int map) {
-        int i;
-        for (i = 0; i < mCount; i++) {
+    int IndexOf(int map) {
+        for (int i = 0; i < mCount; i++) {
             if (map == mMaps[i]) {
-                goto found;
+                return i;
             }
         }
-        i = -1;
-    found:
-        if (i >= 0) {
+        return -1;
+    }
+
+    u8 Add(int map) {
+        if (IndexOf(map) >= 0) {
             return 0;
         }
         if (mCount < 0x28) {
