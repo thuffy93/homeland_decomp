@@ -195,20 +195,17 @@ void CModeStateLoginServer::Connect() {
 
 static void OnLoginConnected(void* ctx, int error) {
     if (error == 0) {
-        CSocketPS* s = Socket();
-        s->SetDisconnectCallback(sCurrent, (void*)OnLoginDisconnect);
-        u8 bind = lbl_804D6E02;
+        Socket()->SetDisconnectCallback(sCurrent, (void*)OnLoginDisconnect);
         lbl_3_bss_54BE0[0] = 0;
+        u8 bind = lbl_804D6E02;
 #ifdef MODULE_ALONE
-        s->Send105(sCurrent, OnLoggedIn, fn_80005F9C(), lbl_8017CCD0, fn_80005F9C(), bind);
+        Socket()->Send105(sCurrent, OnLoggedIn, fn_80005F9C(), lbl_8017CCD0, fn_80005F9C(), bind);
 #else
-        int name = fn_80005F9C();
-        LinkState* l = &lbl_8017C660;
-        s->Send105(sCurrent, OnLoggedIn, name, l, l->m10, bind);
+        Socket()->Send105(sCurrent, OnLoggedIn, fn_80005F9C(), &lbl_8017C660, lbl_8017C660.m10, bind);
 #endif
         fn_8002D1BC(10);
         sCurrent->mState = 4;
-    } else if (error >= -0x113 && error <= 0x3ED && sCurrent->mTryAlt) {
+    } else if (error != 0 && error >= -0x113 && error <= 0x3ED && sCurrent->mTryAlt) {
         sCurrent->mServer = lbl_8017C660.mServerAlt;
         sCurrent->mTryAlt = 0;
         sCurrent->mState = 2;
