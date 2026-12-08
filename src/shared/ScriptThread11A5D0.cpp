@@ -770,7 +770,7 @@ int ScriptObj::OpStoreArg(int* args) {
 }
 
 int ScriptObj::OpLoadArg(int* args) {
-    ScriptValue v = *mStack.At(mFrame + (mArgCount + args[0]));
+    ScriptValue v = *mStack.At(mFrame + mArgCount + args[0]);
     mStack.Push(v);
     return 0;
 }
@@ -869,7 +869,7 @@ int ScriptObj::OpFillLocal(int* args) {
 }
 
 int ScriptObj::OpFillArg(int* args) {
-    FillArray(*mStack.At(mFrame + (mArgCount + args[0])));
+    FillArray(*mStack.At(mFrame + mArgCount + args[0]));
     return 0;
 }
 
