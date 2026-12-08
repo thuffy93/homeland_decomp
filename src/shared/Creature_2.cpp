@@ -151,7 +151,8 @@ extern "C" u8 fn_3_8550C(CCreature* a, CCreature* b) {
 s16 CCreature::GetMaxHp() {
     s16 hp = PF(this, s16, 0xC);
     if (!(mType & 0x20)) {
-        f32 scale = pow(m20, 0.6f);
+        f32 level = m20;
+        f32 scale = pow(level, 0.6f);
         fn_3_87844(&hp, (int)(hp * (0.3f * scale)));
     }
     return hp;
@@ -227,7 +228,7 @@ int CCreature::GetAgility() {
     fn_3_8780C(&agility, V28());
     u8* condition = (u8*)V4C();
     if (condition[9] == 0xE) {
-        fn_3_8780C(&agility, ((s8*)condition)[0x23]);
+        fn_3_8780C(&agility, (s8)condition[0x23]);
     }
     return agility;
 }
@@ -248,7 +249,7 @@ int CCreature::GetMind() {
     fn_3_8780C(&mind, V2C());
     u8* condition = (u8*)V4C();
     if (condition[0xA] == 0xF) {
-        fn_3_8780C(&mind, ((s8*)condition)[0x24]);
+        fn_3_8780C(&mind, (s8)condition[0x24]);
     }
     return mind;
 }
