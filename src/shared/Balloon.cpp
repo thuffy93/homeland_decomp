@@ -466,25 +466,27 @@ extern "C" void fn_3_99D4(int x, int y, int w, int h, u8 tail, const TextColor* 
         fn_8002FC3C(&lbl_800F49E8, x, y, x + 8, y + 8, 0);
     }
     int right = x + w;
-    int innerRight = right - 8;
-    fn_8002FC3C(&lbl_800F4A28, x + 8, y, innerRight, y + 8, 0);
+    int innerRight;
+    fn_8002FC3C(&lbl_800F4A28, x + 8, y, innerRight = right - 8, y + 8, 0);
     fn_8002FC3C(&lbl_800F49F8, innerRight, y, right, y + 8, 0);
     int bottom = y + h;
-    int innerBottom = bottom - 8;
-    fn_8002FC3C(&lbl_800F4A48, x, y + 8, x + 8, innerBottom, 0);
+    int innerBottom;
+    fn_8002FC3C(&lbl_800F4A48, x, y + 8, x + 8, innerBottom = bottom - 8, 0);
     fn_8002FC3C(&lbl_800F4A78, x + 8, y + 8, innerRight, innerBottom, 0);
     fn_8002FC3C(&lbl_800F4A58, innerRight, y + 8, right, innerBottom, 0);
     fn_8002FC3C(&lbl_800F4A08, x, innerBottom, x + 8, bottom, 0);
     fn_8002FC3C(&lbl_800F4A38, x + 8, innerBottom, innerRight, bottom, 0);
     fn_8002FC3C(&lbl_800F4A18, innerRight, innerBottom, right, bottom, 0);
     if (tabW > 0 && tabH > 0) {
+        int top;
+        int edge;
         int tabBottom = y + 3;
-        int top = tabBottom - tabH;
-        int edge = top + 8;
+        top = tabBottom - tabH;
+        edge = top + 8;
         fn_8002FC3C(&lbl_800F49E8, x, top, x + 8, edge, 0);
         int tabRight = x + tabW;
-        int tabInner = tabRight - 8;
-        fn_8002FC3C(&lbl_800F4A28, x + 8, top, tabInner, edge, 0);
+        int tabInner;
+        fn_8002FC3C(&lbl_800F4A28, x + 8, top, tabInner = tabRight - 8, edge, 0);
         fn_8002FC3C(&lbl_800F49F8, tabInner, top, tabRight, edge, 0);
         fn_8002FC3C(&lbl_800F4A48, x, edge, x + 8, y + 8, 0);
         fn_8002FC3C(&lbl_800F4A78, x + 8, edge, tabInner, tabBottom, 0);
