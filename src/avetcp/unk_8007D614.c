@@ -258,27 +258,29 @@ void fn_8007D908(u8 *arg0, s32 arg1) {
 }
 
 s32 fn_8007DA88(u8 *arg0, u8 *arg1, u8 *arg2) {
-    u32 var_r29;
-    u32 var_r29_2;
-    u8 *temp_r30;
+    u8 *buf;
+    u32 n;
+    u8 **out;
 
-    temp_r30 = FIELD(arg2, u8 **, 0x30);
-    var_r29 = fn_800748E0(lbl_804A0CC0);
-    if (var_r29 >= 0x80U) {
-        var_r29 = 0x7FU;
+    buf = lbl_804A0CC0;
+    out = FIELD(arg2, u8 ***, 0x30);
+    n = fn_800748E0(arg0);
+    if (n >= 0x80U) {
+        n = 0x7FU;
     }
-    fn_80074960(lbl_804A0CC0 + 0x48, arg0, var_r29);
-    FIELD((lbl_804A0CC0 + var_r29), s8 *, 0x48) = 0;
-    var_r29_2 = fn_800748E0(arg1);
-    if (var_r29_2 >= 0x80U) {
-        var_r29_2 = 0x7FU;
+    fn_80074960(buf + 0x48, arg0, n);
+    buf[0x48 + n] = 0;
+    n = fn_800748E0(arg1);
+    if (n >= 0x80U) {
+        n = 0x7FU;
     }
-    fn_80074960(lbl_804A0CC0 + 0xC8, arg1, var_r29_2);
-    FIELD((lbl_804A0CC0 + var_r29_2), s8 *, 0xC8) = 0;
-    FIELD(temp_r30, u8 **, 0) = (void *) (lbl_804A0CC0 + 0x48);
-    FIELD(temp_r30, u8 **, 4) = (void *) (lbl_804A0CC0 + 0xC8);
+    fn_80074960(buf + 0xC8, arg1, n);
+    buf[0xC8 + n] = 0;
+    out[0] = buf + 0x48;
+    out[1] = buf + 0xC8;
     return 0;
 }
+
 
 void fn_8007DB38(u8 *arg0) {
     u8 temp_r0;
