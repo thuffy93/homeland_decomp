@@ -506,33 +506,27 @@ void AppearanceCPlayer::UpdateTrail() {
     Mtx baseMtx;
     fn_8003A9B4(weapon, 2, tipMtx);
     fn_8003A9B4(weapon, 1, baseMtx);
-    f32 tipZ = tipMtx[2][3] - root->mPos.z;
-    f32 tipY = tipMtx[1][3] - root->mPos.y;
-    f32 tipX = tipMtx[0][3] - root->mPos.x;
-    f32 baseX = baseMtx[0][3] - root->mPos.x;
-    f32 baseY = baseMtx[1][3] - root->mPos.y;
-    f32 baseZ = baseMtx[2][3] - root->mPos.z;
+    TrailPoint tip;
+    TrailPoint base;
+    tip.z = tipMtx[2][3] - root->mPos.z;
+    tip.y = tipMtx[1][3] - root->mPos.y;
+    tip.x = tipMtx[0][3] - root->mPos.x;
+    base.x = baseMtx[0][3] - root->mPos.x;
+    base.y = baseMtx[1][3] - root->mPos.y;
+    base.z = baseMtx[2][3] - root->mPos.z;
     if (mTrailReset) {
         mTrailReset = 0;
         for (int i = 0; i < 8; i++) {
-            mTrailTip[i].x = tipX;
-            mTrailTip[i].y = tipY;
-            mTrailTip[i].z = tipZ;
-            mTrailBase[i].x = baseX;
-            mTrailBase[i].y = baseY;
-            mTrailBase[i].z = baseZ;
+            mTrailTip[i] = tip;
+            mTrailBase[i] = base;
         }
     } else {
         for (int i = 6; i >= 0; i--) {
             mTrailBase[i + 1] = mTrailBase[i];
             mTrailTip[i + 1] = mTrailTip[i];
         }
-        mTrailTip[0].x = tipX;
-        mTrailTip[0].y = tipY;
-        mTrailTip[0].z = tipZ;
-        mTrailBase[0].x = baseX;
-        mTrailBase[0].y = baseY;
-        mTrailBase[0].z = baseZ;
+        mTrailTip[0] = tip;
+        mTrailBase[0] = base;
     }
     TrailPoint* vertices = ((TrailGeometry*)mEffect->GetNode(1))->mVertices;
     for (u32 seg = 0; seg < 8; seg++) {
