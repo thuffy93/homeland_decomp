@@ -1018,7 +1018,8 @@ static inline void SetConditionValue(CCondition* r, int condition, u8 value) {
         while (true) {
         }
     }
-    ((u8*)r)[0x15 + condition] = value;
+    u8* p = (u8*)r + 0x15;
+    p[condition] = value;
 }
 
 // Kinds 0x1B-0x1D and 0x1F-0x21: a condition added.
