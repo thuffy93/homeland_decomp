@@ -459,8 +459,7 @@ s32 fn_800A4F88(u8 *arg0) {
     if (len > 0) {
         c = ent[0x38];
         if (c != (u8)g->mOut[len - 1]) {
-            g->mOut[len] = c;
-            len++;
+            g->mOut[len++] = c;
         }
     }
     g->mOut[len] = 0;
