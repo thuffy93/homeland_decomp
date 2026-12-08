@@ -87,7 +87,7 @@ extern u8 lbl_804D6DCC;           // direct-IP mode
 extern SavedWorld lbl_8017C660;
 extern u8 lbl_8017CCE0[16];       // account key
 extern const int lbl_804D9660;    // wait frame message
-extern u16 lbl_804D9530;    // master-server port (12417)
+extern const u16 lbl_804D9530;    // master-server port (12417)
 extern const char lbl_800E2D10[]; // master-server host name
 extern const int lbl_804D9690;
 extern Pending2007 lbl_804D6DC4;
@@ -335,7 +335,8 @@ void MsConnect::StateWait() {
 }
 
 void MsConnect::StateConnect() {
-    mSocket->Connect((int)this, (int)OnConnected, lbl_800E2D10, lbl_804D9530);
+    u16 port = lbl_804D9530;
+    mSocket->Connect((int)this, (int)OnConnected, lbl_800E2D10, port);
     mState = 4;
 }
 
