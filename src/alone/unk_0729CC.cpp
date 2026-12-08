@@ -118,7 +118,10 @@ extern "C" void fn_2_729CC() {
 
 // Starts showing the queue when the game is idle.
 extern "C" void fn_2_72A2C() {
-    if (sList.mCount == 0 || gModeUpdateType != 0) {
+    if (sList.mCount == 0) {
+        return;
+    }
+    if (gModeUpdateType != 0) {
         return;
     }
     char text[0x100];
