@@ -990,9 +990,14 @@ s16 NextSerial() {
 // the running one).
 void FlagZone(SZone* zone) {
     if (zone != 0) {
-        void* script = *(void**)((u8*)zone + 0x4EC);
+#ifdef MODULE_SERVER
+        const int clock = 0x40; // the server's zone fields sit 0x40 later
+#else
+        const int clock = 0;
+#endif
+        void* script = *(void**)((u8*)zone + 0x4EC + clock);
         if (script != 0 && gScriptManager != script) {
-            Host106D88((u8*)zone + 0x4E0);
+            Host106D88((u8*)zone + 0x4E0 + clock);
         }
         zone->SetFlag538();
     }
