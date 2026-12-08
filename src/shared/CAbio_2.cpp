@@ -1547,14 +1547,21 @@ extern "C" void fn_3_10228(ActionTarget* t, CCreature* actor, int frame, const A
 extern "C" void fn_3_1029C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
 
 // Kind 0x3D: one of six results over the actor.
-#pragma push
-#pragma optimization_level 2
 extern "C" void fn_3_102A0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     u8 show = 0;
-    EffectParam e(0x63, 0x21);
+    EffectParam e;
+    e.mId = 0x63;
     e.unk4 = frame;
+    e.unk8 = 0xAE;
+    e.unkC = 0;
+    e.unk10 = 0;
+    e.unk14 = 0x21;
+    e.unk18 = 0;
     e.unk8 = 0xDF;
     switch (TD(t, u8, 0x8)) {
+    case 0:
+    case 4:
+        break;
     case 1:
         e.unkC = lbl_3_rodata_26C50;
         show = 1;
@@ -1584,7 +1591,6 @@ extern "C" void fn_3_102A0(ActionTarget* t, CCreature* actor, int frame, const A
         actor->StartEffect(&e);
     }
 }
-#pragma pop
 
 // Kind 0x3E: a flag on the creature set or cleared.
 extern "C" void fn_3_103CC(ActionTarget* t, CCreature* target, int frame, const ActionParam* param) {
