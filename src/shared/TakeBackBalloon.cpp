@@ -84,8 +84,10 @@ extern "C" void fn_3_87F0C(TakeBackBalloon* b) {
     GXSetAlphaCompare(7, 0, 0, 7, 0);
     fn_8002F36C();
     fn_3_B9C0(b);
+    int logs = 0;
     for (int i = 0; i < 3; i++) {
         if (b->LogLine(i)[0]) {
+            logs++;
         }
     }
     lbl_804D7CDC = 0x140;
@@ -101,7 +103,7 @@ extern "C" void fn_3_87F0C(TakeBackBalloon* b) {
             width = w;
         }
     }
-    int logs = 0;
+    logs = 0;
     for (int i = 0; i < 3; i++) {
         char* l = b->LogLine(i);
         if (l[0]) {
@@ -140,8 +142,9 @@ extern "C" void fn_3_87F0C(TakeBackBalloon* b) {
         fn_8002DF28(textX, 332.0f + i * 0x16, 0, b->Line(i));
     }
     GXSetChanMatColor(4, lbl_804D5C9C);
+    int i;
     int k = b->mLogPos;
-    for (int i = 0; i < logs;) {
+    for (i = 0; i < logs;) {
         char* l = b->LogLine(k);
         if (l[0]) {
             fn_8002DF28(textX, 332.0f + i * 0x16, 0, l);
