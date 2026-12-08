@@ -539,10 +539,7 @@ extern "C" void fn_2_B3938(SCreature* c) {
     if (c->V74()) {
         HANG();
     }
-    if (!c->V78()) {
-        return;
-    }
-    if (c->CanGuard()) {
+    if (!c->V78() || c->CanGuard()) {
         return;
     }
     SCreature* chain[CAMERA_SLOTS];
