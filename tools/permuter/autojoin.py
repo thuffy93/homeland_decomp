@@ -13,7 +13,7 @@ IFRET=re.compile(r'^(\s+)if \((.*)\) \{\s*$')
 DECL=re.compile(r'^(\s+)(?:const |static )?(?:unsigned |signed )?[A-Za-z_][\w:<>]*(?:\s*\*+\s*|\s+)\**\s*(\w+)(?:\[[^\]]*\])?(?:\s*=\s*[^;]+)?;\s*$')
 def fname(m):
     # mangled -> (class, name) best effort
-    mm=re.match(r'^(\w+?)__(\d+)(\w+?)F',m)
+    mm=re.match(r'^(\w+?)__(\d+)(\w+)',m)
     if mm: return mm.group(3)[:int(mm.group(2))]+'::'+mm.group(1)
     mm=re.match(r'^(\w+?)__F',m)
     if mm: return mm.group(1)
