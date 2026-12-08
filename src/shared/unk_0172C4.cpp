@@ -272,20 +272,27 @@ extern "C" void fn_3_17900(CameraFollow* f, u8 mode, const Vec3* view) {
     f32 fov;
     f32 distance;
     f32 pitch;
-    if (mode == 1) {
+    switch (mode) {
+    case 1:
         fov = view->x;
         distance = view->y;
         pitch = view->z;
-    } else {
+        break;
+    default:
         fov = 10.0f;
         distance = 160.0f;
         pitch = -40.0f;
+        break;
     }
     f->mCur.mMode = 1;
     f->mCur.mHeld = 0;
     fn_3_178B4(f, fov);
     f->mCur.mDistance = distance;
-    f->mCur.mPitch = SafePitch(pitch);
+    if (90.0f != (f32)__fabs(pitch)) {
+        f->mCur.mPitch = pitch;
+    } else {
+        f->mCur.mPitch = pitch < 0.0f ? -89.9f : 89.9f;
+    }
     Save(f);
 }
 

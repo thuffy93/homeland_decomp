@@ -1675,9 +1675,10 @@ void SAccountPlayer::UpdateBusy() {
         return;
     }
     if (mBusy == -2) {
-        if (mFlags48 == 0 && mZone) {
-            EndBusy();
+        if (mFlags48 != 0 || !mZone) {
+            return;
         }
+        EndBusy();
         return;
     }
     u8 nobody = 0;
@@ -1688,22 +1689,23 @@ void SAccountPlayer::UpdateBusy() {
         ClearBusy();
         return;
     }
-    if (mFlags48 == 0 && mZone) {
-        if (!nobody && ActionId(this) == 2) {
-            return;
-        }
-        mBusy -= mZone->mFrames;
-        if (mBusy <= 0) {
-            SAccountPlayer* by = 0;
-            if (m660 != 0xFFFF) {
-                SCreature* c = (SCreature*)fn_8001983C(&gNetObjects, m660);
-                if (c) {
-                    by = AsAccountPlayer(c);
-                }
+    if (mFlags48 != 0 || !mZone) {
+        return;
+    }
+    if (!nobody && ActionId(this) == 2) {
+        return;
+    }
+    mBusy -= mZone->mFrames;
+    if (mBusy <= 0) {
+        SAccountPlayer* by = 0;
+        if (m660 != 0xFFFF) {
+            SCreature* c = (SCreature*)fn_8001983C(&gNetObjects, m660);
+            if (c) {
+                by = AsAccountPlayer(c);
             }
-            FinishBusy(by, nobody);
-            ClearBusy();
         }
+        FinishBusy(by, nobody);
+        ClearBusy();
     }
 }
 
