@@ -60,8 +60,13 @@ void* HostWorld149FEC(void* self); // alone 0x149FEC
 int ScriptGlobalSet(int a, int b, ScriptValue* v);        // alone 0x1472D8
 ScriptValue ScriptGlobalGet(int a, int b);                // alone 0x1474AC
 
+// The zone, as the clock (the server's fields sit 0x40 later).
 struct ThreadClock {
+#ifdef MODULE_SERVER
+    /* 0x000 */ u8 unk0[0x518];
+#else
     /* 0x000 */ u8 unk0[0x4D8];
+#endif
     /* 0x4D8 */ int mFrameTicks;
     /* 0x4DC */ u8 unk4DC[4];
     /* 0x4E0 */ u8 m4E0[0xC];
