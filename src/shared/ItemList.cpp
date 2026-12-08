@@ -189,21 +189,25 @@ void SortItems(const ItemList* list) {
         SortEntry* e = &entries[i];
         Item* item = e->mItem = list->mItems[i];
         e->mIndex = i;
-        u32 key;
-        if (item->mKind == 1) {
+        int kind = item->mKind;
+        int key;
+        if (kind == 1) {
             key = 0;
-        } else if (item->mId == 0x92) {
-            key = 1;
-        } else if (item->mId == 0xB7) {
-            key = 2;
-        } else if (item->mId == 0x91) {
-            key = 3;
-        } else if (item->mId == 0xA3) {
-            key = 4;
         } else {
-            key = (item->mId + 4) << 16;
-            if (item->mKind == 4 && !(item->mState & 1)) {
-                key++;
+            key = item->mId;
+            if (key == 0x92) {
+                key = 1;
+            } else if (key == 0xB7) {
+                key = 2;
+            } else if (key == 0x91) {
+                key = 3;
+            } else if (key == 0xA3) {
+                key = 4;
+            } else {
+                key = (key + 4) << 16;
+                if (kind == 4 && !(item->mState & 1)) {
+                    key++;
+                }
             }
         }
         e->mKey = key;
