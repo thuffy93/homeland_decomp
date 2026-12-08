@@ -673,7 +673,7 @@ struct CellIter {
 struct PlayerList {
     PlayerList() { Clear(); }
     void Clear() {
-        for (int i = PLAYER_MAX - 1; i >= 0; i--) {
+        for (int i = PLAYER_MAX; i-- > 0;) {
             mItems[i] = 0;
         }
     }
@@ -741,11 +741,7 @@ struct MemberPos {
 };
 
 static inline u8 AtEnd(MemberPos* c) {
-    u8 end = 0;
-    if (c->mTeam->mFirst + c->mTeam->mCount <= c->mIndex) {
-        end = 1;
-    }
-    return end;
+    return c->mIndex >= c->mTeam->mFirst + c->mTeam->mCount ? 1 : 0;
 }
 
 // A team occupies a zone (-1: a random team present there other than the
@@ -866,7 +862,7 @@ int TeamCall117D8C(s8 team) {
     if (!zones.Contains(base[0])) {
         inside = 0;
     }
-    SBC_109954((int*)list.mItems, base[0], 0, 1, inside, base[1]);
+    SBC_109954((int*)list.mItems, base[0], 0, 1, inside, ((u16*)base)[1]);
     list.Clear();
     CellIter it2 = CellIter(&gNetObjects, 0, PLAYER_MAX);
     for (; it2.mIndex < it2.mEnd; it2.Next()) {
