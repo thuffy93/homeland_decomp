@@ -54,8 +54,13 @@ struct Facing {
     f32 v;
 };
 
+// The zone's map id.
 static inline int ZoneId(SZone* zone) {
+#ifdef MODULE_SERVER
     return *(int*)((u8*)zone + 0x104);
+#else
+    return *(int*)((u8*)zone + 0xC0); // alone's zone keeps the map id 0x44 earlier
+#endif
 }
 
 SAbio::SAbio(int a, int type) : SCreature(type, a) {
