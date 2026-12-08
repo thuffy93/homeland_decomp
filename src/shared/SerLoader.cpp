@@ -129,19 +129,19 @@ CameraField::CameraField() {
     mWallCount = 0;
     mWallSize = 0;
     mWalls = 0;
-    mPointCount = 0;
-    mMarkerCount = 0;
-    mAreaCount = 0;
-    mSpotCount = 0;
-    mLinkCount = 0;
-    mPoints = 0;
-    mMarkers = 0;
-    mAreas = 0;
-    mSpots = 0;
-    mLinks = 0;
-    mLinkOf = 0;
-    mNodes = 0;
-    mRouteSize = 0;
+    mRoute.mPointCount = 0;
+    mRoute.mMarkerCount = 0;
+    mRoute.mAreaCount = 0;
+    mRoute.mSpotCount = 0;
+    mRoute.mLinkCount = 0;
+    mRoute.mPoints = 0;
+    mRoute.mMarkers = 0;
+    mRoute.mAreas = 0;
+    mRoute.mSpots = 0;
+    mRoute.mLinks = 0;
+    mRoute.mLinkOf = 0;
+    mRoute.mNodes = 0;
+    mRoute.mRouteSize = 0;
 }
 
 CameraField::~CameraField() {
@@ -313,42 +313,42 @@ void CameraField::Release() {
         fn_80018378(mWalls);
         mWalls = 0;
     }
-    if (mPointCount != 0) {
-        fn_80018378(mPoints);
-        mPoints = 0;
-        mPointCount = 0;
+    if (mRoute.mPointCount != 0) {
+        fn_80018378(mRoute.mPoints);
+        mRoute.mPoints = 0;
+        mRoute.mPointCount = 0;
     }
-    if (mMarkerCount != 0) {
-        fn_80018378(mMarkers);
-        mMarkers = 0;
-        mMarkerCount = 0;
+    if (mRoute.mMarkerCount != 0) {
+        fn_80018378(mRoute.mMarkers);
+        mRoute.mMarkers = 0;
+        mRoute.mMarkerCount = 0;
     }
-    if (mAreaCount != 0) {
-        for (int i = 0; i < mAreaCount; i++) {
-            fn_80018378(mAreas[i].mVerts);
-            mAreas[i].mVerts = 0;
-            fn_80018378(mAreas[i].mTris);
-            mAreas[i].mTris = 0;
+    if (mRoute.mAreaCount != 0) {
+        for (int i = 0; i < mRoute.mAreaCount; i++) {
+            fn_80018378(mRoute.mAreas[i].mVerts);
+            mRoute.mAreas[i].mVerts = 0;
+            fn_80018378(mRoute.mAreas[i].mTris);
+            mRoute.mAreas[i].mTris = 0;
         }
-        fn_80018378(mAreas);
-        mAreas = 0;
-        mAreaCount = 0;
+        fn_80018378(mRoute.mAreas);
+        mRoute.mAreas = 0;
+        mRoute.mAreaCount = 0;
     }
-    if (mSpotCount != 0) {
-        fn_80018378(mSpots);
-        mSpots = 0;
-        mSpotCount = 0;
+    if (mRoute.mSpotCount != 0) {
+        fn_80018378(mRoute.mSpots);
+        mRoute.mSpots = 0;
+        mRoute.mSpotCount = 0;
     }
-    if (mLinkCount != 0) {
-        fn_80018378(mLinks);
-        fn_80018378(mLinkOf);
-        mLinks = 0;
-        mLinkOf = 0;
-        mLinkCount = 0;
+    if (mRoute.mLinkCount != 0) {
+        fn_80018378(mRoute.mLinks);
+        fn_80018378(mRoute.mLinkOf);
+        mRoute.mLinks = 0;
+        mRoute.mLinkOf = 0;
+        mRoute.mLinkCount = 0;
     }
-    if (mNodes != 0) {
-        fn_80018378(mNodes);
-        mNodes = 0;
+    if (mRoute.mNodes != 0) {
+        fn_80018378(mRoute.mNodes);
+        mRoute.mNodes = 0;
     }
 }
 
@@ -990,12 +990,12 @@ void FollowRemove(CameraFollow* f, TFHModelSubstance* model);
 extern s32 lbl_804D6DA4; // nonzero: two players
 
 static inline u32 RouteNodeCount(CameraField* f) {
-    return f->mPointCount + f->mMarkerCount + f->mAreaCount + f->mSpotCount;
+    return f->mRoute.mPointCount + f->mRoute.mMarkerCount + f->mRoute.mAreaCount + f->mRoute.mSpotCount;
 }
 
 // The same total narrowed to u16 (the route walkers).
 static inline u16 RouteNodeCount16(CameraField* f) {
-    return f->mPointCount + f->mMarkerCount + f->mAreaCount + f->mSpotCount;
+    return f->mRoute.mPointCount + f->mRoute.mMarkerCount + f->mRoute.mAreaCount + f->mRoute.mSpotCount;
 }
 
 // The route data (file 6). The file has three variants of each part (both
@@ -1023,7 +1023,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
             loader->Read(&counts[i][j], 2);
         }
     }
-    u16* totals[4] = {&mPointCount, &mMarkerCount, &mAreaCount, &mSpotCount};
+    u16* totals[4] = {&mRoute.mPointCount, &mRoute.mMarkerCount, &mRoute.mAreaCount, &mRoute.mSpotCount};
     for (int i = 0; i < 4; i++) {
         *totals[i] = 0;
         for (int j = 0; j < 3; j++) {
@@ -1032,23 +1032,23 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
             }
         }
     }
-    mNodes = 0;
+    mRoute.mNodes = 0;
     u32 size;
     u16 n = RouteNodeCount(this);
     if (n != 0) {
         size = n * sizeof(RouteNode);
-        mNodes = (RouteNode*)fn_800182A8(heap, size);
+        mRoute.mNodes = (RouteNode*)fn_800182A8(heap, size);
         total += size;
         for (int i = 0; i < n; i++) {
-            mNodes[i].mUsed = 0;
+            mRoute.mNodes[i].mUsed = 0;
         }
     }
-    mPoints = 0;
-    if (mPointCount != 0) {
-        u32 size = (u16)(mPointCount * sizeof(Vec2));
-        mPoints = (Vec2*)fn_800182A8(heap, size);
+    mRoute.mPoints = 0;
+    if (mRoute.mPointCount != 0) {
+        u32 size = (u16)(mRoute.mPointCount * sizeof(Vec2));
+        mRoute.mPoints = (Vec2*)fn_800182A8(heap, size);
         total += size;
-        if (mPoints == 0) {
+        if (mRoute.mPoints == 0) {
             HANG();
         }
     }
@@ -1056,8 +1056,8 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     for (int j = 0; j < 3; j++) {
         for (int i = 0; i < counts[0][j]; i++) {
             if (mask[j]) {
-                loader->Read(&mPoints[k].x, 4);
-                loader->Read(&mPoints[k].y, 4);
+                loader->Read(&mRoute.mPoints[k].x, 4);
+                loader->Read(&mRoute.mPoints[k].y, 4);
                 k++;
             } else {
                 loader->Read(&skipF, 4);
@@ -1065,15 +1065,15 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
             }
         }
     }
-    if (k != mPointCount) {
+    if (k != mRoute.mPointCount) {
         HANG();
     }
-    mMarkers = 0;
-    if (mMarkerCount != 0) {
-        u32 size = (u16)(mMarkerCount * sizeof(RouteMarker));
-        mMarkers = (RouteMarker*)fn_800182A8(heap, size);
+    mRoute.mMarkers = 0;
+    if (mRoute.mMarkerCount != 0) {
+        u32 size = (u16)(mRoute.mMarkerCount * sizeof(RouteMarker));
+        mRoute.mMarkers = (RouteMarker*)fn_800182A8(heap, size);
         total += size;
-        if (mMarkers == 0) {
+        if (mRoute.mMarkers == 0) {
             HANG();
         }
     }
@@ -1081,11 +1081,11 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     for (int j = 0; j < 3; j++) {
         for (int i = 0; i < counts[1][j]; i++) {
             if (mask[j]) {
-                loader->Read(&mMarkers[k].m00, 4);
-                loader->Read(&mMarkers[k].m04, 4);
-                loader->Read(&mMarkers[k].m08, 4);
-                loader->Read(&mMarkers[k].m0C, 4);
-                loader->Read(&mMarkers[k].m10, 1);
+                loader->Read(&mRoute.mMarkers[k].m00, 4);
+                loader->Read(&mRoute.mMarkers[k].m04, 4);
+                loader->Read(&mRoute.mMarkers[k].m08, 4);
+                loader->Read(&mRoute.mMarkers[k].m0C, 4);
+                loader->Read(&mRoute.mMarkers[k].m10, 1);
                 k++;
             } else {
                 loader->Read(&skip.m00, 4);
@@ -1096,15 +1096,15 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
             }
         }
     }
-    if (k != mMarkerCount) {
+    if (k != mRoute.mMarkerCount) {
         HANG();
     }
-    mAreas = 0;
-    if (mAreaCount != 0) {
-        u32 size = (u16)(mAreaCount * sizeof(RouteArea));
-        mAreas = (RouteArea*)fn_800182A8(heap, size);
+    mRoute.mAreas = 0;
+    if (mRoute.mAreaCount != 0) {
+        u32 size = (u16)(mRoute.mAreaCount * sizeof(RouteArea));
+        mRoute.mAreas = (RouteArea*)fn_800182A8(heap, size);
         total += size;
-        if (mAreas == 0) {
+        if (mRoute.mAreas == 0) {
             HANG();
         }
     }
@@ -1114,22 +1114,22 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
             loader->Read(&vertCount, 2);
             loader->Read(&triCount, 2);
             if (mask[j]) {
-                mAreas[k].mVertCount = vertCount;
-                mAreas[k].mTriCount = triCount;
+                mRoute.mAreas[k].mVertCount = vertCount;
+                mRoute.mAreas[k].mTriCount = triCount;
                 u16 vertSize = vertCount * sizeof(Vec2);
-                mAreas[k].mVerts = (Vec2*)fn_800182A8(heap, vertSize);
+                mRoute.mAreas[k].mVerts = (Vec2*)fn_800182A8(heap, vertSize);
                 total += vertSize;
-                if (mAreas[k].mVerts == 0) {
+                if (mRoute.mAreas[k].mVerts == 0) {
                     HANG();
                 }
-                loader->Read(mAreas[k].mVerts, vertSize);
+                loader->Read(mRoute.mAreas[k].mVerts, vertSize);
                 u16 triSize = triCount * 6;
-                mAreas[k].mTris = (u16*)fn_800182A8(heap, triSize);
+                mRoute.mAreas[k].mTris = (u16*)fn_800182A8(heap, triSize);
                 total += triSize;
-                if (mAreas[k].mTris == 0) {
+                if (mRoute.mAreas[k].mTris == 0) {
                     HANG();
                 }
-                loader->Read(mAreas[k].mTris, triSize);
+                loader->Read(mRoute.mAreas[k].mTris, triSize);
                 k++;
             } else {
                 u16 len = vertCount * sizeof(Vec2);
@@ -1145,15 +1145,15 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
             }
         }
     }
-    if (k != mAreaCount) {
+    if (k != mRoute.mAreaCount) {
         HANG();
     }
-    mSpots = 0;
-    if (mSpotCount != 0) {
-        u32 size = (u16)(mSpotCount * sizeof(Vec3));
-        mSpots = (Vec3*)fn_800182A8(heap, size);
+    mRoute.mSpots = 0;
+    if (mRoute.mSpotCount != 0) {
+        u32 size = (u16)(mRoute.mSpotCount * sizeof(Vec3));
+        mRoute.mSpots = (Vec3*)fn_800182A8(heap, size);
         total += size;
-        if (mSpots == 0) {
+        if (mRoute.mSpots == 0) {
             HANG();
         }
     }
@@ -1161,28 +1161,28 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     for (int j = 0; j < 3; j++) {
         for (int i = 0; i < counts[3][j]; i++) {
             if (mask[j]) {
-                loader->Read(&mSpots[k], 0xC);
+                loader->Read(&mRoute.mSpots[k], 0xC);
                 k++;
             } else {
                 loader->Read(buf, 0xC);
             }
         }
     }
-    if (k != mSpotCount) {
+    if (k != mRoute.mSpotCount) {
         HANG();
     }
-    mLinkCount = 0;
+    mRoute.mLinkCount = 0;
     for (int j = 0; j < 3; j++) {
         loader->Read(&linkCounts[j], 2);
         if (mask[j]) {
-            mLinkCount += linkCounts[j];
+            mRoute.mLinkCount += linkCounts[j];
         }
     }
-    if (mLinkCount != 0) {
-        u32 size = (u16)(mLinkCount * 6);
-        mLinks = (u16*)fn_800182A8(heap, size);
+    if (mRoute.mLinkCount != 0) {
+        u32 size = (u16)(mRoute.mLinkCount * 6);
+        mRoute.mLinks = (u16*)fn_800182A8(heap, size);
         total += size;
-        if (mLinks == 0) {
+        if (mRoute.mLinks == 0) {
             HANG();
         }
     }
@@ -1197,17 +1197,17 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
                     loader->Read(&skip1, 2);
                     loader->Read(&skip2, 2);
                 } else {
-                    loader->Read(&mLinks[at], 2);
-                    loader->Read(&mLinks[at] + 1, 2);
-                    loader->Read(&mLinks[at] + 2, 2);
+                    loader->Read(&mRoute.mLinks[at], 2);
+                    loader->Read(&mRoute.mLinks[at] + 1, 2);
+                    loader->Read(&mRoute.mLinks[at] + 2, 2);
                     read = 1;
                 }
             }
             if (j == 0 || j == 1) {
                 if (lbl_804D6DA4 == 0) {
-                    loader->Read(&mLinks[at], 2);
-                    loader->Read(&mLinks[at] + 1, 2);
-                    loader->Read(&mLinks[at] + 2, 2);
+                    loader->Read(&mRoute.mLinks[at], 2);
+                    loader->Read(&mRoute.mLinks[at] + 1, 2);
+                    loader->Read(&mRoute.mLinks[at] + 2, 2);
                     read = 1;
                 } else {
                     loader->Read(&skip0, 2);
@@ -1216,39 +1216,39 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
                 }
             }
             if (read) {
-                u16 node = mLinks[at];
+                u16 node = mRoute.mLinks[at];
                 if (node >= RouteNodeCount(this)) {
                     HANG();
                 }
-                mNodes[node].mUsed = 1;
+                mRoute.mNodes[node].mUsed = 1;
                 k++;
-                mNodes[mLinks[at]].mKind = 2;
+                mRoute.mNodes[mRoute.mLinks[at]].mKind = 2;
                 at += 3;
             }
         }
     }
-    if (k != mLinkCount) {
+    if (k != mRoute.mLinkCount) {
         HANG();
     }
-    if (mLinkCount != 0) {
+    if (mRoute.mLinkCount != 0) {
         u32 size = (u16)(RouteNodeCount(this) * 2);
-        mLinkOf = (u16*)fn_800182A8(heap, size);
+        mRoute.mLinkOf = (u16*)fn_800182A8(heap, size);
         total += size;
-        if (mLinkOf == 0) {
+        if (mRoute.mLinkOf == 0) {
             HANG();
         }
         for (u32 i = 0; i < RouteNodeCount(this); i++) {
-            mLinkOf[i] = 0xFFFF;
+            mRoute.mLinkOf[i] = 0xFFFF;
         }
-        for (int i = 0; i < mLinkCount; i++) {
-            u16 node = mLinks[i * 3];
+        for (int i = 0; i < mRoute.mLinkCount; i++) {
+            u16 node = mRoute.mLinks[i * 3];
             if (node >= RouteNodeCount(this)) {
                 HANG();
             }
-            mLinkOf[node] = i;
+            mRoute.mLinkOf[node] = i;
         }
     }
-    mRouteSize = total;
+    mRoute.mRouteSize = total;
 }
 
 // Hides an object: off the draw list and out of the camera's models.
@@ -1472,22 +1472,22 @@ void CameraField::LoadFile5(SerLoader* loader, int heap) {
 // 3 spot; 5 none) and its index among those.
 int RouteNodeKind(CameraField* f, u16 id, u16* index) {
     u16 node = id;
-    if (node < f->mPointCount) {
+    if (node < f->mRoute.mPointCount) {
         *index = id;
         return 0;
     }
-    int base = f->mPointCount;
-    if (node < base + f->mMarkerCount) {
+    int base = f->mRoute.mPointCount;
+    if (node < base + f->mRoute.mMarkerCount) {
         *index = node - base;
         return 1;
     }
-    base += f->mMarkerCount;
-    if (node < base + f->mAreaCount) {
+    base += f->mRoute.mMarkerCount;
+    if (node < base + f->mRoute.mAreaCount) {
         *index = node - base;
         return 2;
     }
-    base += f->mAreaCount;
-    if (node < base + f->mSpotCount) {
+    base += f->mRoute.mAreaCount;
+    if (node < base + f->mRoute.mSpotCount) {
         *index = node - base;
         return 3;
     }
@@ -1499,7 +1499,7 @@ u8 RoutePoint(CameraField* f, u16 node, Vec2* out) {
     if (RouteNodeKind(f, node, &i) != 0) {
         return 0;
     }
-    Vec2* pts = f->mPoints;
+    Vec2* pts = f->mRoute.mPoints;
     out->x = pts[i].x;
     out->y = pts[i].y;
     return 1;
@@ -1510,7 +1510,7 @@ u8 RouteMarkerLine(CameraField* f, u16 node, Vec2* from, Vec2* to) {
     if (RouteNodeKind(f, node, &i) != 1) {
         return 0;
     }
-    RouteMarker* m = f->mMarkers;
+    RouteMarker* m = f->mRoute.mMarkers;
     from->x = m[i].m00;
     from->y = m[i].m04;
     to->x = m[i].m08;
@@ -1523,7 +1523,7 @@ u8 RouteSpot(CameraField* f, u16 node, Vec2* pos, f32* y) {
     if (RouteNodeKind(f, node, &i) != 3) {
         return 0;
     }
-    Vec3* spots = f->mSpots;
+    Vec3* spots = f->mRoute.mSpots;
     pos->x = spots[i].x;
     pos->y = spots[i].y;
     *y = spots[i].z;
@@ -1603,7 +1603,7 @@ u16 RouteNextGate(CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8
     int n = RouteNodeCount(f);
     f32 reach = radius + speed;
     *t = 0.5f;
-    RouteNode* nodes = f->mNodes;
+    RouteNode* nodes = f->mRoute.mNodes;
     for (u16 i = node + 1; i < n; i++) {
         if (!nodes[i].mUsed) {
             continue;
@@ -1622,10 +1622,10 @@ u16 RouteNextGate(CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8
                     fn_800087E0(&dirAngle, &a, &b);
                     facing.value = dirAngle;
                     facing += 1.5707964f;
-                    if (index >= f->mMarkerCount) {
+                    if (index >= f->mRoute.mMarkerCount) {
                         HANG();
                     }
-                    if (f->mMarkers[index].m10) {
+                    if (f->mRoute.mMarkers[index].m10) {
                         tol = 3.1415927f;
                     } else {
                         tol = 0.5235988f;
@@ -1678,7 +1678,7 @@ u16 RouteFirstStep(CameraField* f, const Vec2* from, const Vec2* to, RouteGates*
 u16 RouteNextStep(CameraField* f, u16 node, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit) {
     u16 index;
     int n = RouteNodeCount16(f);
-    RouteNode* nodes = f->mNodes;
+    RouteNode* nodes = f->mRoute.mNodes;
     for (u16 i = node + 1; i < n; i++) {
         if (!nodes[i].mUsed) {
             continue;
@@ -1725,17 +1725,17 @@ u16 RouteNextStep(CameraField* f, u16 node, const Vec2* from, const Vec2* to, Ro
 
 // The link from a node: the node it leads to and how (false: none).
 u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how) {
-    if (f->mLinkCount == 0) {
+    if (f->mRoute.mLinkCount == 0) {
         return 0;
     }
-    int l = f->mLinkOf[node];
+    int l = f->mRoute.mLinkOf[node];
     if (l == 0xFFFF) {
         return 0;
     }
-    if (!f->mNodes[node].mUsed) {
+    if (!f->mRoute.mNodes[node].mUsed) {
         return 0;
     }
-    u16* link = &f->mLinks[l * 3];
+    u16* link = &f->mRoute.mLinks[l * 3];
     if (link[1] == 0xFFFF) {
         return 0;
     }
@@ -1764,14 +1764,14 @@ u8 FieldMark(CameraField* f, u16 node, Vec2* pos) {
 
 // The area or spot node at pos (0xFFFF: none).
 u16 RouteNodeAt(CameraField* f, const Vec2* pos) {
-    u16 node = f->mPointCount + f->mMarkerCount;
-    u16 n = f->mAreaCount;
+    u16 node = f->mRoute.mPointCount + f->mRoute.mMarkerCount;
+    u16 n = f->mRoute.mAreaCount;
     for (int i = 0; i < n; i++, node++) {
         if (RouteInArea(f, i, pos)) {
             return node;
         }
     }
-    n = f->mSpotCount;
+    n = f->mRoute.mSpotCount;
     for (int i = 0; i < n; i++, node++) {
         if (RouteAtSpot(f, i, pos)) {
             return node;
@@ -1781,7 +1781,7 @@ u16 RouteNodeAt(CameraField* f, const Vec2* pos) {
 }
 
 u8 RouteAtSpot(CameraField* f, u16 spot, const Vec2* pos) {
-    Vec3* s = &f->mSpots[spot];
+    Vec3* s = &f->mRoute.mSpots[spot];
     Vec2 c;
     c.x = s->x;
     c.y = s->y;
@@ -1789,7 +1789,7 @@ u8 RouteAtSpot(CameraField* f, u16 spot, const Vec2* pos) {
 }
 
 u8 RouteCrossesMarker(CameraField* f, u16 marker, const Vec2* from, const Vec2* to, Vec2* hit) {
-    RouteMarker* m = &f->mMarkers[marker];
+    RouteMarker* m = &f->mRoute.mMarkers[marker];
     Vec2 a, b;
     a.x = m->m00;
     a.y = m->m04;
@@ -1799,7 +1799,7 @@ u8 RouteCrossesMarker(CameraField* f, u16 marker, const Vec2* from, const Vec2* 
 }
 
 u8 RouteInArea(CameraField* f, u16 area, const Vec2* pos) {
-    RouteArea* a = &f->mAreas[area];
+    RouteArea* a = &f->mRoute.mAreas[area];
     return FieldInTriangles(pos, a->mTriCount, a->mVertCount, a->mVerts, a->mTris) != 0;
 }
 
@@ -1918,18 +1918,18 @@ u8 RouteRandomPoint(CameraField* f, u16 node, Vec2* out) {
     u16 i;
     switch (RouteNodeKind(f, node, &i)) {
     case 0:
-        out->x = f->mPoints[i].x;
-        out->y = f->mPoints[i].y;
+        out->x = f->mRoute.mPoints[i].x;
+        out->y = f->mRoute.mPoints[i].y;
         return 1;
     case 1:
-        out->x = fn_8001AA98(&lbl_801ACAA4, f->mMarkers[i].m00, f->mMarkers[i].m08);
-        out->y = fn_8001AA98(&lbl_801ACAA4, f->mMarkers[i].m04, f->mMarkers[i].m0C);
+        out->x = fn_8001AA98(&lbl_801ACAA4, f->mRoute.mMarkers[i].m00, f->mRoute.mMarkers[i].m08);
+        out->y = fn_8001AA98(&lbl_801ACAA4, f->mRoute.mMarkers[i].m04, f->mRoute.mMarkers[i].m0C);
         return 1;
     case 2:
-        RouteAreaRandomPoint(&f->mAreas[i], out);
+        RouteAreaRandomPoint(&f->mRoute.mAreas[i], out);
         return 1;
     case 3:
-        RouteSpotRandomPoint(&f->mSpots[i], out);
+        RouteSpotRandomPoint(&f->mRoute.mSpots[i], out);
         return 1;
     }
     return 0;
@@ -1937,11 +1937,11 @@ u8 RouteRandomPoint(CameraField* f, u16 node, Vec2* out) {
 
 // A random point of a random area.
 u8 RouteRandomAreaPoint(CameraField* f, Vec2* out) {
-    u16 n = f->mAreaCount;
+    u16 n = f->mRoute.mAreaCount;
     if (n == 0) {
         return 0;
     }
-    u16 node = f->mPointCount + f->mMarkerCount;
+    u16 node = f->mRoute.mPointCount + f->mRoute.mMarkerCount;
     node += fn_8001A8E0(&lbl_801ACAA4, 0, n - 1);
     u16 i;
     if (RouteNodeKind(f, node, &i) != 2) {

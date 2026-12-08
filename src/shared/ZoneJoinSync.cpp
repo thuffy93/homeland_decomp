@@ -244,8 +244,8 @@ void ZoneSendState(SZone* zone) {
         }
     }
     CameraField* field = ((Camera*)zone)->GetField();
-    for (u32 i = 0; i < (u32)(field->mPointCount + (field->mMarkerCount + field->mAreaCount + field->mSpotCount)); i++) {
-        RouteNode* node = &field->mNodes[(u16)i];
+    for (u32 i = 0; i < (u32)(field->mRoute.mPointCount + (field->mRoute.mMarkerCount + field->mRoute.mAreaCount + field->mRoute.mSpotCount)); i++) {
+        RouteNode* node = &field->mRoute.mNodes[(u16)i];
         u8 a = node->mUsed;
         u8 b = node->mKind;
         if (BeginHostMsg(0x282)) {

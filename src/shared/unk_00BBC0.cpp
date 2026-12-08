@@ -41,7 +41,7 @@ static inline ZonePointCell* CellsOf(Zone* zone) {
 }
 
 static inline u32 NodeCount(CameraField* f) {
-    return f->mPointCount + f->mMarkerCount + f->mAreaCount + f->mSpotCount;
+    return f->mRoute.mPointCount + f->mRoute.mMarkerCount + f->mRoute.mAreaCount + f->mRoute.mSpotCount;
 }
 
 CameraField* Camera::GetField() {
@@ -89,8 +89,8 @@ extern "C" void fn_3_BCE4(Camera* camera, u16 node, u8 used, u32 kind) {
         while (true) {
         }
     }
-    f->mNodes[node].mUsed = used;
-    f->mNodes[node].mKind = kind;
+    f->mRoute.mNodes[node].mUsed = used;
+    f->mRoute.mNodes[node].mKind = kind;
 }
 
 // Clears the nodes without a link.
@@ -101,7 +101,7 @@ extern "C" void fn_3_BD2C(Camera* camera) {
         u16 to;
         u16 how;
         if (!RouteLink(&zone->mLoader, i, &to, &how)) {
-            zone->mLoader.mNodes[(u16)i].mUsed = 0;
+            zone->mLoader.mRoute.mNodes[(u16)i].mUsed = 0;
         }
     }
 }

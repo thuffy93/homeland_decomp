@@ -1900,7 +1900,7 @@ u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how); // SerLoader.cpp
 #endif
 extern "C" void PlayerPutAt(SPlayer* p, PlayerSpot* spot); // (SPlayer.cpp; placeholder)
 
-static inline bool NodeUsed(CameraField* f, u16 node) { return f->mNodes[node].mKind != 0; }
+static inline bool NodeUsed(CameraField* f, u16 node) { return f->mRoute.mNodes[node].mKind != 0; }
 
 void SAccountPlayer::Recv116(const MsgRoute* msg) {
 #ifdef MODULE_SERVER

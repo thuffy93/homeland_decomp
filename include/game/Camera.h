@@ -152,6 +152,23 @@ struct RouteNode {
 // Returned by Camera::GetField (fn_3_BBC0); the host's SZone has one at
 // +0xC4. The server has no mF8, so its fields from mModels on are 4 bytes
 // lower. Placeholder names.
+// The route data (file 6). Copied as one block, so its own struct.
+struct CameraRoute {
+    /* 0x00 */ u16 mPointCount;
+    /* 0x02 */ u16 mMarkerCount;
+    /* 0x04 */ u16 mAreaCount;
+    /* 0x06 */ u16 mSpotCount;
+    /* 0x08 */ u16 mLinkCount;
+    /* 0x0C */ Vec2* mPoints;
+    /* 0x10 */ RouteMarker* mMarkers;
+    /* 0x14 */ RouteArea* mAreas;
+    /* 0x18 */ Vec3* mSpots;
+    /* 0x1C */ u16* mLinks;     // three each
+    /* 0x20 */ u16* mLinkOf;    // per node: its link (0xFFFF: none)
+    /* 0x24 */ RouteNode* mNodes; // the points, markers, areas and spots
+    /* 0x28 */ u32 mRouteSize;  // the bytes allocated
+};
+
 #define HANG_CF() while (true) {}
 struct CameraField {
     CameraField();
@@ -218,19 +235,7 @@ struct CameraField {
     /* 0x144 */ u32 mWallSize; // the bytes allocated
     /* 0x148 */ FieldWall* mWalls;
     // The route data (file 6).
-    /* 0x14C */ u16 mPointCount;
-    /* 0x14E */ u16 mMarkerCount;
-    /* 0x150 */ u16 mAreaCount;
-    /* 0x152 */ u16 mSpotCount;
-    /* 0x154 */ u16 mLinkCount;
-    /* 0x158 */ Vec2* mPoints;
-    /* 0x15C */ RouteMarker* mMarkers;
-    /* 0x160 */ RouteArea* mAreas;
-    /* 0x164 */ Vec3* mSpots;
-    /* 0x168 */ u16* mLinks;     // three each
-    /* 0x16C */ u16* mLinkOf;    // per node: its link (0xFFFF: none)
-    /* 0x170 */ RouteNode* mNodes; // the points, markers, areas and spots
-    /* 0x174 */ u32 mRouteSize;  // the bytes allocated
+    /* 0x14C */ CameraRoute mRoute;
 };
 
 // The game camera (gCamera). Placeholder names.
