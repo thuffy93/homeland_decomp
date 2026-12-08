@@ -309,3 +309,18 @@ s8 lbl_3_bss_5F5B0;  // spawning
 s8 lbl_3_bss_5F5B1;  // shown
 u32 lbl_3_bss_5F5B4; // the mesh's size
 u8 lbl_3_bss_5F5B8;  // its checksum
+
+// A helper of the original's that nothing calls: compiled and dropped, it
+// leaves its constants at the end of the file's .rodata (placeholder; its
+// shape is a guess that reproduces them).
+static f32 UnusedHalfLength(f32 x) {
+    x *= 2.0;
+    if (x > 0.0f) {
+        double guess = __frsqrte(x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        x = x * guess;
+    }
+    return x * 0.5f;
+}
