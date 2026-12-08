@@ -75,7 +75,7 @@ void fn_3_B3A4(Balloon* b, CCreature* owner);
 void fn_3_B598(Balloon* b, u8 on);
 void fn_3_B5C8(Balloon* b, u8 on);
 u8 fn_3_B5F8(Balloon* b, u16 c);
-int fn_3_B9C0(Balloon* b);
+u32 fn_3_B9C0(Balloon* b);
 int fn_3_BA28(Balloon* b, int line);
 void fn_3_BA9C(Balloon* b);
 u16 fn_8001C37C(u16 c, u16 mark); // a character with a voicing mark (main.dol)
@@ -1380,7 +1380,7 @@ extern "C" u16 fn_3_B714(f32* x, f32* y, u8* visible) {
 }
 
 // The lines in use.
-extern "C" int fn_3_B9C0(Balloon* b) {
+extern "C" u32 fn_3_B9C0(Balloon* b) {
     int i;
     for (i = 0; i < 3; i++) {
         if (!b->Line(i)[0]) {

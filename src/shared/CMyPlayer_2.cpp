@@ -2499,7 +2499,7 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
 
 extern "C" {
 const u16* fn_8001C28C(); // the text typed so far (main.dol)
-int fn_3_B9C0(Balloon* b); // (placeholder)
+u32 fn_3_B9C0(Balloon* b); // its line count (Balloon.cpp)
 }
 
 // The chat line typed so far (n characters with the terminator).
@@ -2553,7 +2553,7 @@ extern "C" void fn_3_30580(CMyPlayer* p) {
     } else if (p->GetBalloon()->unk104) {
         u8 open = 0;
         Balloon* b = p->GetBalloon();
-        if (b->unk104 && (u32)fn_3_B9C0(b) == 0) {
+        if (b->unk104 && fn_3_B9C0(b) == 0) {
             open = 1;
         }
         if (open) {
