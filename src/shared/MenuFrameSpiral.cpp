@@ -52,7 +52,7 @@ public:
 
     virtual const char* GetLabel(void* user) = 0;
     virtual Color GetColor(void* user) = 0;
-    virtual int IsEnabled(void* user) const = 0;
+    virtual u8 IsEnabled(void* user) const = 0;
     virtual int Run(void* user, Menu* menu) = 0;
     virtual const char* GetHelp(void* user) = 0;
 };
@@ -187,7 +187,7 @@ int MenuFrameSpiral::Input(PlayerPad* pad) {
                 }
             }
             if (dir != -1) {
-                int step = fn_3_8530(mSel, (12 - dir / 2) & 7);
+                u32 step = fn_3_8530(mSel, (12 - dir / 2) & 7);
                 u32 sel = mSel;
                 int to = sel + step;
                 if (step != 4 && to >= -1 && to <= (int)mCount) {
@@ -228,9 +228,9 @@ int MenuFrameSpiral::Input(PlayerPad* pad) {
         break;
     }
     f32 old = mPos;
-    f32 d = (f32)mSel - old;
+    f32 d = (f32)mSel - mPos;
     if ((f32)__fabs(d) > 0.22222222f) {
-        mPos = old + 0.5f * d;
+        mPos = mPos + 0.5f * d;
     } else {
         mPos = (f32)mSel;
     }
@@ -261,16 +261,20 @@ int MenuFrameSpiral::Input(PlayerPad* pad) {
         }
     }
     if (d > 0.0f) {
-        int from = (f32)ceil(5.0f + old);
-        int to = (f32)ceil(5.0f + mPos);
-        for (int k = from; k < to; k++) {
+        f32 from = ceil(5.0f + old);
+        f32 to = ceil(5.0f + mPos);
+        int kfrom = from;
+        int kto = to;
+        for (int k = kfrom; k < kto; k++) {
             u32 s = Slot(k);
             mOutState[s] = 1;
             mFadeOut[s] = 3;
         }
-        from = (f32)ceil(old - 3.0f);
-        to = (f32)ceil(mPos - 3.0f);
-        for (int k = from; k < to; k++) {
+        from = ceil(old - 3.0f);
+        to = ceil(mPos - 3.0f);
+        kfrom = from;
+        kto = to;
+        for (int k = kfrom; k < kto; k++) {
             u32 s = Slot(k);
             mInState[s] = 2;
             mFadeIn[s] = 1;
@@ -283,23 +287,29 @@ int MenuFrameSpiral::Input(PlayerPad* pad) {
             mOutState[s] = 0;
         }
     } else if (d < 0.0f) {
-        int from = (f32)floor(mPos - 3.0f);
-        int to = (f32)floor(old - 3.0f);
-        for (int k = from; k < to; k++) {
+        f32 from = floor(mPos - 3.0f);
+        f32 to = floor(old - 3.0f);
+        int kfrom = from;
+        int kto = to;
+        for (int k = kfrom; k < kto; k++) {
             u32 s = Slot(k);
             mInState[s] = 1;
             mFadeIn[s] = 3;
         }
-        from = (f32)floor(5.0f + mPos);
-        to = (f32)floor(5.0f + old);
-        for (int k = from; k < to; k++) {
+        from = floor(5.0f + mPos);
+        to = floor(5.0f + old);
+        kfrom = from;
+        kto = to;
+        for (int k = kfrom; k < kto; k++) {
             u32 s = Slot(k);
             mOutState[s] = 2;
             mFadeOut[s] = 1;
         }
         f32 lo = ceil(mPos);
         f32 hi = ceil(old);
-        for (int k = lo; k <= (int)(hi - 1.0f); k++) {
+        int klo = lo;
+        int khi = hi - 1.0f;
+        for (int k = klo; k <= khi; k++) {
             u32 s = Slot(k);
             mInState[s] = 0;
             mOutState[s] = 0;
