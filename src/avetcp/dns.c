@@ -794,8 +794,7 @@ s16 fn_80086518(s16 query, UdpRecvInfo* info) {
     }
     switch (query) {
     case 0:
-        q->mRecvBuf = AllocBuf();
-        if (q->mRecvBuf == 0) {
+        if ((q->mRecvBuf = AllocBuf()) == 0) {
             return 1;
         }
         info->m4 = (s32)q->mRecvBuf->mData;

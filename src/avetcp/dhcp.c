@@ -668,8 +668,7 @@ s32 fn_800A057C(void) {
         any.mFamily = 4;
         lbl_804D8C08 = 1;
         *(s32*)any.mAddr = 0;
-        lbl_804D8C0C = udp_open(0, 0x44, &any, 0x43, 0, (RecvCallback)fn_800A0CC8);
-        if (lbl_804D8C0C < 0) {
+        if ((lbl_804D8C0C = udp_open(0, 0x44, &any, 0x43, 0, (RecvCallback)fn_800A0CC8)) < 0) {
             if_down(lbl_804D6AE8, 4);
             lbl_804D8C08 = 0;
             lbl_804D8C00 = -1;
@@ -1045,8 +1044,7 @@ s32 fn_800A1318(void) {
         }
         any.mFamily = 4;
         *(s32*)any.mAddr = 0;
-        lbl_804D8C0C = udp_open(0, 0x44, &any, 0x43, 0, (RecvCallback)fn_800A0CC8);
-        if (lbl_804D8C0C < 0) {
+        if ((lbl_804D8C0C = udp_open(0, 0x44, &any, 0x43, 0, (RecvCallback)fn_800A0CC8)) < 0) {
             if (lbl_804D6AEC == 6) {
                 lbl_804D8C08 = fn_800A13E0(0);
             }
