@@ -983,13 +983,20 @@ struct SpotState {
 extern const u32 sCellSearched;
 
 // The zone's map cell (checked).
+#ifdef MODULE_SERVER
+#define ZONE_CELLS 0x214 // the server's zone fields sit 0x40 later
+#define ZONE_CELL_COUNT 0x10C
+#else
+#define ZONE_CELLS 0x1D4
+#define ZONE_CELL_COUNT 0xC8
+#endif
 static inline u32& CellFlags(SZone* zone, u16 cell) {
-    u8* cells = *(u8**)((u8*)zone + 0x1D4);
+    u8* cells = *(u8**)((u8*)zone + ZONE_CELLS);
     if (!cells) {
         while (true) {
         }
     }
-    if (cell >= *(u32*)((u8*)zone + 0xC8)) {
+    if (cell >= *(u32*)((u8*)zone + ZONE_CELL_COUNT)) {
         while (true) {
         }
     }
