@@ -1579,7 +1579,7 @@ static MenuItemRing* sShortcuts[SHORTCUT_COUNT] = {
 
 extern "C" {
 CCreature* fn_3_84CF4(const int* cls, CControllablePlayer* player); // the default target
-u8 fn_3_69F90();                                                    // (placeholder)
+struct MenuGame* fn_3_69F90();                                      // (MenuGame.cpp)
 }
 
 static inline int TechniqueClassOf(int id) {
@@ -1597,7 +1597,7 @@ u8 CMyPlayer::IsActing() {
     for (u32 i = 0; i < SHORTCUT_COUNT; i++) {
         MenuItemRing* item = sShortcuts[i];
         u32 mask = item->m0;
-        if (PadButtonsHeld(pad, mask) && strlen(item->GetLabel(this)) && item->IsEnabled(this)) {
+        if (PadButtonsHeld(pad, mask) && strlen(item->GetLabel(this)) && (u8)item->IsEnabled(this)) {
             CancelInput();
             SetControl(0, 0, 0, 0);
             fn_80029D18(20);
@@ -1605,7 +1605,7 @@ u8 CMyPlayer::IsActing() {
             return 1;
         }
     }
-    if (((PadGetStatus(pad)->mButtons >> 10) & 1) && mTechs.IndexOf(0xE2) >= 0 &&
+    if (((u8)(fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 10) & 1 : 0)) && ((TechniqueArray*)&mTechsShown)->IndexOf(0xE2) >= 0 &&
         ((CTechniqueUser*)this)->CanUseTechnique(0xE2)) {
         CancelInput();
         SetControl(0, 0, 0, 0);
@@ -1615,7 +1615,7 @@ u8 CMyPlayer::IsActing() {
         UseTechnique(0xE2, &cls, target, *(int*)&facing);
         return 1;
     }
-    if (SHORTCUT_LAST_OK((PadGetStatus(pad)->mButtons >> 12) & 1) && fn_3_69F90()) {
+    if (SHORTCUT_LAST_OK((u8)(fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 12) & 1 : 0)) && fn_3_69F90()) {
         CancelInput();
         SetControl(0, 0, 0, 0);
         fn_80029D18(20);
@@ -2373,7 +2373,7 @@ u8 CMyPlayer::OnHPZero() {
             return 1;
         }
     }
-    if (SHORTCUT_LAST_OK((PadGetStatus(pad)->mButtons >> 12) & 1) && fn_3_69F90()) {
+    if (SHORTCUT_LAST_OK((u8)(fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 12) & 1 : 0)) && fn_3_69F90()) {
         CancelInput();
         SetControl(0, 0, 0, 0);
         fn_80029D18(20);
