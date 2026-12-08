@@ -137,8 +137,14 @@ void ActionTarget::Apply(CCreature* actor, int frame, const ActionParam* param) 
         return;
     }
     if (mFlags & 2) {
-        EffectParam e(0x63, 0x21);
+        EffectParam e;
+        e.mId = 0x63;
         e.unk4 = frame;
+        e.unk8 = 0xAE;
+        e.unkC = 0;
+        e.unk10 = 0;
+        e.unk14 = 0x21;
+        e.unk18 = 0;
         e.unk8 = 0xAF;
         e.unkC = (int)"";
         target->StartEffect(&e);
@@ -1429,8 +1435,14 @@ extern "C" void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const Ac
     }
     u8 result = TD(t, u8, 0x8);
     if (result != 0) {
-        EffectParam e(0x63, 0x21);
+        EffectParam e;
+        e.mId = 0x63;
         e.unk4 = frame;
+        e.unk8 = 0xAE;
+        e.unkC = 0;
+        e.unk10 = 0;
+        e.unk14 = 0x21;
+        e.unk18 = 0;
         switch (result) {
         case 1:
             e.unkC = lbl_3_rodata_26C70;
@@ -1619,8 +1631,14 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
         fn_3_108B0(t, actor, frame, param->b);
         return;
     }
-    EffectParam e(0x63, 0x21);
+    EffectParam e;
+    e.mId = 0x63;
     e.unk4 = frame;
+    e.unk8 = 0xAE;
+    e.unkC = 0;
+    e.unk10 = 0;
+    e.unk14 = 0x21;
+    e.unk18 = 0;
     e.unk8 = 0xAE;
     u8 mode = TD(t, u8, 0x9);
     if (mode == 0 || mode == 1) {
