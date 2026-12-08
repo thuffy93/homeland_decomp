@@ -87,8 +87,7 @@ struct WorldObjectView {
         virtual void V0();
         virtual void V4();
         virtual void V8();
-        virtual void VC();
-        virtual int GetKind();
+        virtual int GetKind(); // slot 0x14 (the action state's id)
     }* mSub;
 };
 int SubWaitId(void* sub);                                    // alone 0xDDE58
@@ -1377,13 +1376,14 @@ void ScriptObj::Unwind(int a) {
     if ((u32)mId == 0xFFFF) {
         return;
     }
-    ObjectRange range((struct Camera*)mArray->mA);
+    ObjectRange range = ObjectRange((struct Camera*)mArray->mA);
     for (; range.mCur < range.mEnd; range.Next()) {
         WorldObjectView* obj = *range.mCur;
         int kind = obj->mSub ? obj->mSub->GetKind() : 0;
         if (kind == 2) {
+            u32 id = mId;
             WorldObjectView::Sub* sub = obj->mSub;
-            if ((u32)SubWaitId(sub) == (u32)mId) {
+            if ((u32)SubWaitId(sub) == id) {
                 SubThreadEnded(sub, this, a);
             }
         }
