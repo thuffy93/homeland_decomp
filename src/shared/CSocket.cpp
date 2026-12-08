@@ -26,8 +26,8 @@ const char* fn_3_3308(int code); // the error's text
 extern s16 gSocketRetryWait;
 extern int lbl_804D7984;
 extern int lbl_804D9570;
-extern u8 lbl_804D9584;
-extern u8 lbl_804D9585;
+extern const u8 lbl_804D9584[1];
+extern const u8 lbl_804D9585;
 }
 
 #ifdef MODULE_ALONE
@@ -190,7 +190,7 @@ extern "C" void fn_3_75030(CSocket* s) {
             HANG();
         }
     }
-    if (!MPS_CONNECT(s->mSession, s->mHost, s->mPort, lbl_804D9584, lbl_804D9585)) {
+    if (!MPS_CONNECT(s->mSession, s->mHost, s->mPort, lbl_804D9584[0], lbl_804D9585)) {
         if (MPS_ERROR(s->mSession) != -0x103) {
             fn_3_75448(s, fn_3_74F00(s, 0x3E8));
         }
