@@ -250,7 +250,7 @@ static inline int FigureKind(int i) {
     return i == 14 ? 499 : i + 1;
 }
 
-static inline int& WornPart(u32 i) {
+static inline int& WornPart(int i) {
     if (i >= 4) {
         while (true) {
         }

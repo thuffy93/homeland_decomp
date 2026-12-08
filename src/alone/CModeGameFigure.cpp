@@ -310,10 +310,10 @@ void CModeGameFigure::Enter() {
     if (lbl_804D6DAC != 0xFF) {
         mOwned.Set(lbl_804D6DAC, 0);
     }
-    if (lbl_8017C660[0x2E] != 0xFF) {
+    if ((int)lbl_8017C660[0x2E] != 0xFF) {
         mOwned.Set(lbl_8017C660[0x2E], 0);
     }
-    if ((s8)lbl_8017C690[0x81]) {
+    if (((s8*)lbl_8017C690)[0x81]) {
         mOwned.Set(14, 0);
     }
     mLoader.mPack = &sPack;
