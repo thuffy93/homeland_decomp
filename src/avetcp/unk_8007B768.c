@@ -38,7 +38,7 @@ void fn_8007C760(u8 **arg0, u16 arg1);
 u16 fn_8007C794(u8 *arg0);
 u8 *fn_8007C79C(u16 arg0);
 void fn_8007C7E0(u8 *arg0, u8 *arg1);
-void fn_8007C96C(u8 *arg0, s32 arg1, u32 arg2);
+void fn_8007C96C(u8 *ctx, u8 *input, u32 len);
 void fn_8007CA5C(u8 *arg0);
 void fn_8007CA9C(u8 *arg0, s32 arg1);
 s32 fn_8007D590(u8 *p);
@@ -629,8 +629,8 @@ void fn_8007C7E0(u8 *arg0, u8 *arg1) {
     } else {
         var_r0 = 0x78 - temp_r0;
     }
-    fn_8007C96C((u8 *)(arg1), (s32)(lbl_800F5478), (u32)(var_r0));
-    fn_8007C96C((u8 *)(arg1), (s32)((u8*)&sp10), (u32)(8));
+    fn_8007C96C((u8 *)(arg1), (u8 *)(lbl_800F5478), (u32)(var_r0));
+    fn_8007C96C((u8 *)(arg1), (u8 *)&sp10, (u32)(8));
     FIELD(arg0, s8 *, 0) = (s8) FIELD(arg1, u32 *, 0);
     FIELD(arg0, u8 *, 1) = (u8) ((u32) FIELD(arg1, u32 *, 0) >> 8U);
     FIELD(arg0, u8 *, 2) = (u8) ((u32) FIELD(arg1, u32 *, 0) >> 0x10U);
@@ -650,39 +650,30 @@ void fn_8007C7E0(u8 *arg0, u8 *arg1) {
     fn_80074940(arg1, 0, 0x58);
 }
 
-void fn_8007C96C(u8 *arg0, s32 arg1, u32 arg2) {
-    s32 var_r5;
-    u32 temp_r0;
-    u32 temp_r3;
-    u32 temp_r4;
-    u32 temp_r5;
-    u32 var_r31;
+/* MD5: adds len bytes of input (the count at 0x10 in bits, the block
+ * buffer at 0x18). */
+void fn_8007C96C(u8 *ctx, u8 *input, u32 len) {
+    u32 i;
+    u32 index;
+    u32 part;
 
-    temp_r5 = arg2 * 8;
-    temp_r3 = FIELD(arg0, u32 *, 0x10);
-    temp_r0 = temp_r3 + temp_r5;
-    FIELD(arg0, u32 *, 0x10) = temp_r0;
-    var_r5 = (temp_r3 >> 3U) & 0x3F;
-    if (temp_r0 < temp_r5) {
-        FIELD(arg0, s32 *, 0x14) += 1;
+    index = (FIELD(ctx, u32 *, 0x10) >> 3) & 0x3F;
+    if ((FIELD(ctx, u32 *, 0x10) += len << 3) < len << 3) {
+        FIELD(ctx, u32 *, 0x14)++;
     }
-    temp_r4 = 0x40 - var_r5;
-    FIELD(arg0, s32 *, 0x14) = (s32) (FIELD(arg0, s32 *, 0x14) + (arg2 >> 0x1DU));
-    var_r31 = temp_r4;
-    if (arg2 >= temp_r4) {
-        fn_80074960((void*)(arg0 + (var_r5 + 0x18)), (const void*)(arg1), (u32)(var_r31));
-        fn_8007CA9C((u8 *)(arg0), (s32)(arg0 + 0x18));
-loop_5:
-        if ((u32) (var_r31 + 0x3F) < arg2) {
-            fn_8007CA9C(arg0, arg1 + var_r31);
-            var_r31 += 0x40;
-            goto loop_5;
+    FIELD(ctx, u32 *, 0x14) += len >> 29;
+    part = 0x40 - index;
+    if (len >= part) {
+        fn_80074960(ctx + 0x18 + index, input, part);
+        fn_8007CA9C(ctx, (s32)(ctx + 0x18));
+        for (i = part; i + 0x3F < len; i += 0x40) {
+            fn_8007CA9C(ctx, (s32)(input + i));
         }
-        var_r5 = 0;
+        index = 0;
     } else {
-        var_r31 = 0U;
+        i = 0;
     }
-    fn_80074960((void*)(arg0 + (var_r5 + 0x18)), (const void*)(arg1 + var_r31), (u32)(arg2 - var_r31));
+    fn_80074960(ctx + 0x18 + index, input + i, len - i);
 }
 
 void fn_8007CA5C(u8 *arg0) {
