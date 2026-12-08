@@ -41,7 +41,7 @@ static inline ZonePointCell* CellsOf(Zone* zone) {
 }
 
 static inline u32 NodeCount(CameraField* f) {
-    return f->mPointCount + (f->mMarkerCount + f->mAreaCount + f->mSpotCount);
+    return f->mPointCount + f->mMarkerCount + f->mAreaCount + f->mSpotCount;
 }
 
 CameraField* Camera::GetField() {
