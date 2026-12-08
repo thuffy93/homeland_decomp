@@ -1875,9 +1875,11 @@ void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
         HANG();
     }
     f32 total = 0.0f;
+    Vec2* verts = a->mVerts;
+    u16* tris = a->mTris;
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < 3; j++) {
-            v[j] = &a->mVerts[a->mTris[i * 3 + j]];
+            v[j] = &verts[tris[i * 3 + j]];
         }
         f32 cross = (v[2]->x - v[0]->x) * (v[1]->y - v[0]->y) - (v[1]->x - v[0]->x) * (v[2]->y - v[0]->y);
         if (cross >= 0.0f) {
