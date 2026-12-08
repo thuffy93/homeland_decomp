@@ -317,7 +317,14 @@ struct PackLoad {
 };
 static PackLoad sPackLoads[2] = {{(void*)LoadDone, 4}, {(void*)LoadTexture, 5}};
 static PackInfo sPack = {0x8EC, 2, (PackInfo::Param*)sPackLoads};
-static const char* sClearQuestion[1] = {"\x83\x41\x83\x4e\x83\x5a\x83\x54\x83\x8a\x81\x5b\x82\xf0\x82\xba\x82\xf1\x82\xd4\x82\xcd\x82\xb8\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x81\x48"};
+// A menu point built in place.
+struct AtPoint : MenuPoint {
+    AtPoint(u16 px, u16 py) {
+        x = px;
+        y = py;
+    }
+};
+
 
 CModeGameAccessory::CModeGameAccessory() : Mode(14), mLoader(NULL) {}
 
@@ -690,6 +697,10 @@ static inline Vec2 SpotCenter(const Sprite* s) {
     return c;
 }
 
+// The question before taking off every accessory.
+static const char sClearText[] = "\x83\x41\x83\x4e\x83\x5a\x83\x54\x83\x8a\x81\x5b\x82\xf0\x82\xba\x82\xf1\x82\xd4\x82\xcd\x82\xb8\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x81\x48";
+static const char* sClearQuestion[1] = {sClearText};
+
 void CModeGameAccessory::Input() {
     if (fn_80015A68(mMenus)) {
         return;
@@ -715,8 +726,7 @@ void CModeGameAccessory::Input() {
             }
         } else if (cursor == 20) {
             fn_80029D18(0x10);
-            MenuPoint pos = {200, 100};
-            new MenuYesNo(pos, this, mMenus, OnClear, 1, sClearQuestion, 1, 0);
+            new MenuYesNo(AtPoint(200, 100), this, mMenus, OnClear, 1, sClearQuestion, 1, 0);
         } else if (cursor == 21) {
             Leave();
         }
