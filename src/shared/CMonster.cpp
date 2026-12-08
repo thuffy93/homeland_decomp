@@ -367,10 +367,6 @@ void OnMonsterAttack(CMonster* monster, const MonsterMsg* msg) {
     }
     FaceToward(monster, target);
     MotionStateCCMES* motion = new (monster) MotionStateCCMES(0);
-    if (motion && monster->mMotions.mCurrent == motion) {
-        while (true) {
-        }
-    }
     monster->mMotions.Change(motion);
 }
 
