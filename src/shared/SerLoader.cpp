@@ -412,8 +412,8 @@ static inline f32 Max3(f32 a, f32 b, f32 c) {
 // Whether a circle (pos, radius; tested at count points around it: 1-4, or
 // 32) stands on walkable ground clear of the walls.
 u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius) {
+    f32 dx, dz;
     int cell;
-    f32 dz, dx;
     Vec3 v[3];
     Vec3 pts[32];
     if ((s8)count > 0x20) {
@@ -421,12 +421,12 @@ u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius
     }
     Vec3 c = *pos;
     pts[0] = c;
-    pts[0].x = c.x + radius;
     pts[1] = c;
-    pts[1].z = c.z + radius;
     pts[2] = c;
-    pts[2].x = c.x - radius;
     pts[3] = c;
+    pts[0].x = c.x + radius;
+    pts[1].z = c.z + radius;
+    pts[2].x = c.x - radius;
     pts[3].z = c.z - radius;
     if ((s8)count == 0x20) {
         for (int i = 0; i < (s8)count; i++) {

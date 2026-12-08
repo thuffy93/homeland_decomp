@@ -712,17 +712,17 @@ extern "C" void fn_3_6CFD4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     int v = s->mPlayer->GetForce();
     fn_8001B68C((u8)v, text, 3);
     base->SetCompareColor((u8)v, (u8)s->mPlayer->GetBaseForce());
-    fn_8002DF28(pos.x + fn_8002D72C("   Force:") + 10, pos.y + 0x50, 0, text);
+    fn_8002DF28(pos.x + 10 + fn_8002D72C("   Force:"), pos.y + 0x50, 0, text);
     CheckText(text);
     v = s->mPlayer->GetAgility();
     fn_8001B68C((u8)v, text, 3);
     base->SetCompareColor((u8)v, (u8)s->mPlayer->GetBaseAgility());
-    fn_8002DF28(pos.x + fn_8002D72C(" Agility:") + 10, pos.y + 0x64, 0, text);
+    fn_8002DF28(pos.x + 10 + fn_8002D72C(" Agility:"), pos.y + 0x64, 0, text);
     CheckText(text);
     v = s->mPlayer->GetMind();
     fn_8001B68C((u8)v, text, 3);
     base->SetCompareColor((u8)v, (u8)s->mPlayer->GetBaseMind());
-    fn_8002DF28(pos.x + fn_8002D72C("    Mind:") + 10, pos.y + 0x78, 0, text);
+    fn_8002DF28(pos.x + 10 + fn_8002D72C("    Mind:"), pos.y + 0x78, 0, text);
     CheckText(text);
     base->SetColor(lbl_804D5C8C);
     fn_8002DF28(pos.x + 10, pos.y + 0x50, 0, "   Force:");
@@ -733,7 +733,7 @@ extern "C" void fn_3_6CFD4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     s16 before = s->mPlayer->GetAttack(1);
     base->SetCompareColor((s16)s->mPlayer->GetAttack(0), before);
     fn_8001B68C((s16)s->mPlayer->GetAttack(0), text, 3);
-    fn_8002DF28(pos.x + fn_8002D72C("  Attack:") + 0xA0, pos.y + 0x50, 0, text);
+    fn_8002DF28(pos.x + 0xA0 + fn_8002D72C("  Attack:"), pos.y + 0x50, 0, text);
     base->SetColor(lbl_804D5C8C);
     CheckText(text);
     strcpy(text, " Defense:");
@@ -753,14 +753,14 @@ extern "C" void fn_3_6CFD4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     int w = fn_8002DF28(pos.x + 0x8E, pos.y + 0x1E, 0, text);
     base->SetCompareColor(PF(s->mPlayer, s16, 0x336), PF(s->mPlayer, s16, 0xC));
     fn_8001B68C(PF(s->mPlayer, s16, 0x336), text, 3);
-    fn_8002DF28(pos.x + w + 0x8E, pos.y + 0x1E, 0, text);
+    fn_8002DF28(pos.x + 0x8E + w, pos.y + 0x1E, 0, text);
     CheckText(text);
     base->SetColor(lbl_804D5C8C);
     strcpy(text, STR_OF);
     w = fn_8002DF28(pos.x + 0x8E, pos.y + 0x32, 0, text);
     base->SetCompareColor(PF(s->mPlayer, s16, 0x33A), PF(s->mPlayer, s16, 0x18));
     fn_8001B68C(PF(s->mPlayer, s16, 0x33A), text, 3);
-    fn_8002DF28(pos.x + w + 0x8E, pos.y + 0x32, 0, text);
+    fn_8002DF28(pos.x + 0x8E + w, pos.y + 0x32, 0, text);
     CheckText(text);
 }
 
