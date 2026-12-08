@@ -78,7 +78,7 @@ u32 ZoneMusic(u32 kind) {
 
 #ifndef MODULE_SERVER
 void PlayZoneMusic(u32 kind) {
-    u32 track = ZoneMusic(kind);
+    int track = ZoneMusic(kind);
     switch (kind) {
     case 18:
         fn_80006DD0(4);
