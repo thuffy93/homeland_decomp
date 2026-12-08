@@ -724,8 +724,8 @@ static s32 GetAotBasis(VideoState* ws, u8 basisOut[16], s32* pscl, int p)
   int dx, dy;
   int step_x, step_y;
   int min, max;
-  u8* mP;
   int v;
+  u8* mP;
   u8* nP;
   u8* nestTop;
   s32 scl;
@@ -957,11 +957,11 @@ static void IpicLineDec(VideoState* ws, u8* block, int blockWidth, StackState* i
 static void IpicPlaneDec(VideoState* ws, int p, u8* outbuf)
 {
   StackState inter;
-  int imgWidth;
-  int downblock;
-  int h_block;
   int nblocks_hb;
+  int downblock;
   int j;
+  int imgWidth;
+  int h_block;
 
   imgWidth = ws->pln[p].plane_width;
   downblock = imgWidth * 4;

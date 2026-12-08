@@ -359,10 +359,10 @@ extern "C" int fn_8002D9D8(s16 x, int y, s16 z, const char* text) {
         return 0;
     }
     SetFontVtxFmt();
-    s16 px = x << 4;
+    int advance = 0;
     s16 py = y << 4;
     s16 pz = z << 4;
-    int advance = 0;
+    s16 px = x << 4;
     while ((c = *text) != 0) {
         if ((u8)c >= 0xB0 && (u8)c <= 0xBF) {
             fn_8002E798((u8)c - 0xB0);

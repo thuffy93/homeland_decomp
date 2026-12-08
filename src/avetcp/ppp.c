@@ -1493,9 +1493,9 @@ s32 fn_80077DF0(s16 arg0, s32 arg1, s32 arg2) {
 }
 
 s32 fn_80077EE4(s16 kind, u32 addr) {
-    PppBufPool *pool = (PppBufPool *)lbl_804A0AF8;
-    s16 *used;
     s16 i;
+    s16 *used;
+    PppBufPool *pool = (PppBufPool *)lbl_804A0AF8;
     u32 a;
 
     if (kind != 0 && kind != 1) {

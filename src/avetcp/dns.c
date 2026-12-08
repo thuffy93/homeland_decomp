@@ -1541,10 +1541,10 @@ void fn_80087904(DnsResult* r) {
     s16 i;
     s16 n;
     u8* out;
-    s8* p;
+    s16 len;
     DnsName* e;
     DnsRecord* rec;
-    s16 len;
+    s8* p;
     s8 c;
 
     e = r->mEntry;

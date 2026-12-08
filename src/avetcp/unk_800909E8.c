@@ -1553,9 +1553,9 @@ s16 fn_80092EA4(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4) {
 }
 
 s32 fn_80093054(u8 *arg0, u8 *arg1, s32 arg2) {
-    s32 ifx;
     u8 *src;
     IoList *q;
+    s32 ifx;
     struct {
         u8 mType;
         u8 mCode;

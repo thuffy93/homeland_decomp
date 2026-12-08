@@ -354,10 +354,10 @@ s32 n;
 /* Asks the callback for a buffer (query 0), copies the data in and hands
  * it over (query 1). */
 void fn_8009DB58(RecvCallback cb, RecvInfo* info, IoList* list) {
-    s16 n;
     IoVec* v;
-    BufCursor c;
     s16 len;
+    BufCursor c;
+    s16 n;
 
     len = info->mLen;
     if (cb(0, info) != 0) {
@@ -936,10 +936,7 @@ s32 tcp_connect(s32 h, AveAddr* addr, s32 a, AveAddr* opts) {
         return -4;
     }
     h &= ~0xC00;
-    if (addr == 0) {
-        return -2;
-    }
-    if (addr->mFamily == 0) {
+    if (addr == 0 || addr->mFamily == 0) {
         return -2;
     }
     fn_80074940(none, 0, 0x10);

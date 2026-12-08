@@ -274,10 +274,10 @@ s32 fn_8008B4A8(u8 *ip, s16 len, s16 ifp){
     AveAddr src;
     AveAddr dst;
     Ip6InErr err;
-    s16 plen;
+    u8 *ext;
     u8 nxt;
     s16 left;
-    u8 *ext;
+    s16 plen;
     u8 *nxtp;
     s16 frag;
     s16 delivered;
@@ -2966,8 +2966,8 @@ s16 fn_8008F86C(u8 *arg0) {
 }
 
 s16 fn_8008F9B4(s32 arg0, s16 arg1, s16 arg2) {
-    u8 *ifp;
     s16 n;
+    u8 *ifp;
 
     if (arg2 < 0 || arg2 >= *(s16 *)(lbl_804A22F8 + 2)) {
         ifp = NULL;
@@ -3490,9 +3490,9 @@ s32 fn_8009054C(void) {
 
 s32 fn_8009058C(void) {
     s32 unused0; /* frame filler */
-    s16 i;
-    u32 addr;
     u8* b;
+    u32 addr;
+    s16 i;
 
     fn_800734BC(&gPktTable);
     addr = gPktTable.mPool;

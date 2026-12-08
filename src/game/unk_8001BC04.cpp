@@ -1547,8 +1547,8 @@ u16* fn_8001E178(void* ctx) {
     if (lbl_804D7636 == 0) {
         return 0;
     }
-    int i = lbl_804D7636;
     u8 any = 0;
+    int i = lbl_804D7636;
     for (int k = 0; k < 5; k++) {
         i--;
         u16 c = lbl_80304B4C[i];
@@ -2206,8 +2206,8 @@ void fn_8001FF90(void* ctx) {
 #pragma push
 #pragma opt_propagation off
 void fn_8001FFB8(void* ctx, s16 x, s16 y) {
-    s16 cy;
     s16 cx;
+    s16 cy;
     lbl_804D763E = 3;
     fn_8001F010(ctx, &cx, &cy);
     s16 dy = y - cy;
