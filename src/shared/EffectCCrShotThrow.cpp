@@ -73,13 +73,13 @@ u8 EffectCCrShotThrow::IsDone() {
         mHeight = 0.5f * fn_8000874C(&owner->mPos, &dest);
     } else {
         f32 k = 1.0f / (left + 1);
-        f32 p = t / (mFrames * 0.5f);
+        f32 p = t / (mFrames / 2.0f);
         EffectScale cur = inst->mPos;
         EffectScale dest = mDest;
         cur.x += k * (dest.x - cur.x);
         cur.z += k * (dest.z - cur.z);
         cur.y = mHeight * (1.0f - (f32)pow(1.0f - p, 2.0));
-        cur.y += mStartY + p * ((mDest.y - mStartY) * 0.5f);
+        cur.y += mStartY + p * ((mDest.y - mStartY) / 2.0f);
         inst->mPos.x = cur.x;
         inst->mPos.y = cur.y;
         inst->mPos.z = cur.z;

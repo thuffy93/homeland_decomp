@@ -415,7 +415,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         fn_8002DF28((int)left, (int)(top - nameSize - 2.0f), 0, mName);
     }
     if (unk104 && (mFlags & 1) && mMode == 0) {
-        bx = (left - 8.0f) + boxWidth * 0.5f;
+        bx = (left - 8.0f) + boxWidth / 2.0f;
         by = (top - 8.0f) + textH;
         fn_8002FF78();
         fn_8002F108();

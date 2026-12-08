@@ -580,7 +580,7 @@ static inline f32 Ease(s16 left, s16 total, int ease) {
     f32 k = 1.0f;
     if (total > 1 && ease != 0) {
         f32 span = ease > 0 ? 2.0f : 2.0f;
-        f32 half = span * 0.5f;
+        f32 half = span / 2.0f;
         f32 step = span / (total - 1);
         if (ease > 0) {
             k = step * (total - left);

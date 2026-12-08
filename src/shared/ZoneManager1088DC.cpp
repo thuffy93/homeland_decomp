@@ -1508,7 +1508,7 @@ void PlaceNode(ListNode10C* node) {
         f32 len = fn_8000874C(&from, &to);
         f32 size = C_SIZE(c);
         if (len < 2.0f * size) {
-            fn_800088D0(&from, &dir, len * 0.5f);
+            fn_800088D0(&from, &dir, len / 2.0f);
         } else if (rest < 0.5f) {
             f32 d = len * rest;
             if (d < size) {

@@ -1326,7 +1326,7 @@ void fn_80037E6C() {
     cam = (TFHSubstNodeObjectCamera*)gTFHCamera;
     f32 aspect = (f32)lbl_801ACACC.mFbWidth / (f32)lbl_801ACACC.mEfbHeight;
     f32 nearZ = -cam->mNode->mNear;
-    f32 halfH = ((TFHSubstNodeObjectCamera*)gTFHCamera)->mNode->mNear * (f32)tan(cam->mFov * 0.5f);
+    f32 halfH = ((TFHSubstNodeObjectCamera*)gTFHCamera)->mNode->mNear * (f32)tan(cam->mFov / 2.0f);
     f32 halfW = halfH * aspect;
     Vec a;
     Vec b;

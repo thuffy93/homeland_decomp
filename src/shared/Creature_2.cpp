@@ -699,7 +699,7 @@ extern "C" u8 fn_3_86658(CCreature* c, Camera* area, const f32* angle, int mode,
     fn_80008E84(&to3, &to);
     f32 half;
     if (c->mRadius < range) {
-        half = asin(c->mRadius * 0.5f / range);
+        half = asin(c->mRadius / 2.0f / range);
     } else {
         half = 0.17453294f;
     }

@@ -1890,7 +1890,7 @@ void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
         }
         f32 cross = (v[2]->x - v[0]->x) * (v[1]->y - v[0]->y) - (v[1]->x - v[0]->x) * (v[2]->y - v[0]->y);
         if (cross >= 0.0f) {
-            weights[i] = cross * 0.5f;
+            weights[i] = cross / 2.0f;
         } else {
             weights[i] = cross / -2.0f;
         }

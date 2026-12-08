@@ -579,7 +579,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     f32 dd = MaxOf(MinOf(d, 4.0f), -3.0f);
     f32 size;
     if (dd >= 0.0f) {
-        size = 1.0f + -0.4f * (dd * 0.25f);
+        size = 1.0f + -0.4f * (dd / 4.0f);
     } else {
         size = 1.0f + 0.12f * (dd / -3.0f);
     }

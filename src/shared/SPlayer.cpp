@@ -1653,7 +1653,7 @@ static int MeetBoth(SCreature* a, SCreature* b) {
     Vec2 pb = b->mPos;
     Vec2 oldA = pa;
     Vec2 oldB = pb;
-    f32 half = fn_8000874C(&pa, &pb) * 0.5f;
+    f32 half = fn_8000874C(&pa, &pb) / 2.0f;
     f32 angle;
     fn_800087E0(&angle, &pa, &oldB);
     fn_800088D0(&pa, &angle, (half - a->Base()->mRadius) - 1.0f);

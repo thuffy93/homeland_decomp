@@ -157,7 +157,7 @@ extern "C" void fn_3_87F0C(TakeBackBalloon* b) {
         fn_8002DF28(textX, nameY, 0, b->mName);
     }
     if (b->unk104 && (b->mFlags & 1) && b->mMode == 0) {
-        f32 bx = left + boxW * 0.5f;
+        f32 bx = left + boxW / 2.0f;
         f32 by = top + ((lines + logs) * 0x16 + 0x10);
         fn_8002FF78();
         fn_8002F108();

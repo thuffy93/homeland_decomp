@@ -724,8 +724,8 @@ void ModeStartCreatePlayData::UpdateScene() {
                 dim = next;
             }
             mDim = dim > 0 ? dim : 0;
-            mLights[2]->Part(2)->mColor = fn_80007D08(sLightDark, COLOR_BLACK, mDim * 0.125f);
-            mLights[3]->Part(1)->mColor = fn_80007D08(sLightGrey, COLOR_BLACK, mDim * 0.125f);
+            mLights[2]->Part(2)->mColor = fn_80007D08(sLightDark, COLOR_BLACK, mDim / 8.0f);
+            mLights[3]->Part(1)->mColor = fn_80007D08(sLightGrey, COLOR_BLACK, mDim / 8.0f);
             break;
         }
         switch (mGender) {
