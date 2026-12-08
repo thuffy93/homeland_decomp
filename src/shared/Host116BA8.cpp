@@ -250,17 +250,11 @@ TeamInfo* GetTeam(s8 team) {
 int TeamCall1174EC(s16 id) {
     int index = sTeamMembers.IndexOf(id);
     if (index != -1) {
-        TeamPool* pool = &sTeams;
         int team = 0;
-        for (TeamNode* t = pool->mHead; t != 0; team++) {
-            if (t == 0) {
-                HANG();
-            }
-            if (t->mInfo.mFirst <= index && index < t->mInfo.mFirst + t->mInfo.mCount) {
+        for (TeamIter it = sTeams.Begin(); it.mNode != 0; ++it, team++) {
+            TeamInfo& info = *it;
+            if (info.mFirst <= index && index < info.mFirst + info.mCount) {
                 return team;
-            }
-            if (t != 0) {
-                t = t->mNext;
             }
         }
     }
