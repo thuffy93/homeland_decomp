@@ -97,7 +97,8 @@ extern ClientsActive* gClientsActive;
 #define MSG_ID 0x4
 #define MSG_REPLY 0x54
 #else
-extern int gClientsActive;
+class LocalLink;
+extern LocalLink* gClientsActive; // SNetStartupTask.cpp
 extern u8 lbl_2_bss_2954[]; // alone's message (unk_01B184.cpp)
 #define MSG_ID 0x0
 #define MSG_REPLY 0x2

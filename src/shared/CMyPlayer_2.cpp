@@ -3569,7 +3569,7 @@ extern "C" void fn_3_32234(CMyPlayer* p) {
 void OpenZoneMenu(int zone, const MenuPoint& pos, void* user, MenuStack* stack); // (unk_06F7C0.cpp)
 
 extern "C" void fn_3_32278(CMyPlayer* p) {
-    OpenZoneMenu(*(int*)p->m78C, MenuPoint(100, 100), p, (MenuStack*)p->mMenu);
+    OpenZoneMenu((int)p->m78C, MenuPoint(100, 100), p, (MenuStack*)p->mMenu);
 }
 
 CMyPlayer* ToMyPlayer(CControllablePlayer* player) {

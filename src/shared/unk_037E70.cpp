@@ -188,5 +188,8 @@ void CreatureMover::Stop(CCreature* creature) {
 }
 
 f32 CreatureMover::Speed(CCreature* creature) {
-    return 0.0f == mSpeed ? fn_3_20644(creature) : mSpeed;
+    if (mSpeed != 0.0f) {
+        return mSpeed;
+    }
+    return fn_3_20644(creature);
 }
