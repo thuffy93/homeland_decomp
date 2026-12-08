@@ -456,10 +456,10 @@ static inline void HostSendBag(u16 id, u16 bag, int money, u8 n, u16* ids, u16* 
 // Tells the clients about this player: its appearance (0x17C), its bag
 // (0x21F) and its state.
 void SAccountPlayer::SendAppear() {
-    u8 busy;
-    u8 level;
-    s16 power;
     s16 hp;
+    s16 power;
+    u8 level;
+    u8 busy;
     int* charge;
     u32 resist;
     u32 exp;

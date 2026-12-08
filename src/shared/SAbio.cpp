@@ -98,11 +98,11 @@ void TState<SCreature>::Update(SCreature*) {}
 void SAbio::V90(int noWarp) {
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    Facing facing = *(const Facing*)&mFacing;
     u8 m44 = this->m44;
+    Facing facing = *(const Facing*)&mFacing;
     u16 m3E = this->m3EU;
-    f32 b = m5C;
     f32 a = m58;
+    f32 b = m5C;
     u8 c = m162;
     s8 d = m161;
     u32 lookWord = look;

@@ -1644,10 +1644,10 @@ extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
     if (count < 2) {
         return;
     }
+    u32 i;
     u16 blocker = 0xFFFF;
     u16 escape = 0xFFFF;
     int result;
-    u32 i;
     for (i = 0; i < count - 1; i++) {
         result = fn_3_23390(chain[i], chain[i + 1], 0);
         switch (result) {

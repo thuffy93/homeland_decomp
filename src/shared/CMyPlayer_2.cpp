@@ -455,8 +455,13 @@ extern "C" void fn_3_2C22C(CMyPlayer* p) {
     if (p->mLevelUpTimer >= 1 && !p->unk48) {
         p->mLevelUpTimer--;
         if (p->mLevelUpTimer == 0) {
+#ifdef MODULE_ALONE // (declared the other way round in alone)
+            u8 to = p->mLevelTo;
+            u8 from = p->mLevelFrom;
+#else
             u8 from = p->mLevelFrom;
             u8 to = p->mLevelTo;
+#endif
 #ifdef MODULE_ALONE
             if (!lbl_804D6DA4) {
                 if (p->mHp > 0 && to > from) {
@@ -2551,8 +2556,8 @@ extern "C" void fn_3_30580(CMyPlayer* p) {
         n++;
         SendChatLine(p, n, buf);
     } else if (p->GetBalloon()->unk104) {
-        u8 open = 0;
         Balloon* b = p->GetBalloon();
+        u8 open = 0;
         if (b->unk104 && fn_3_B9C0(b) == 0) {
             open = 1;
         }

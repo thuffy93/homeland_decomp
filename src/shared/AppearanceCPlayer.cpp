@@ -506,9 +506,9 @@ void AppearanceCPlayer::UpdateTrail() {
     Mtx baseMtx;
     fn_8003A9B4(weapon, 2, tipMtx);
     fn_8003A9B4(weapon, 1, baseMtx);
-    f32 tipX = tipMtx[0][3] - root->mPos.x;
-    f32 tipY = tipMtx[1][3] - root->mPos.y;
     f32 tipZ = tipMtx[2][3] - root->mPos.z;
+    f32 tipY = tipMtx[1][3] - root->mPos.y;
+    f32 tipX = tipMtx[0][3] - root->mPos.x;
     f32 baseX = baseMtx[0][3] - root->mPos.x;
     f32 baseY = baseMtx[1][3] - root->mPos.y;
     f32 baseZ = baseMtx[2][3] - root->mPos.z;

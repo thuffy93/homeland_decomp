@@ -39,10 +39,10 @@ SThoughtBeing::~SThoughtBeing() {
 void SThoughtBeing::V90(int noWarp) {
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    Facing facing = *(const Facing*)&mFacing;
+    f32 a = m58;
     u8 m44 = this->m44;
     f32 b = m5C;
-    f32 a = m58;
+    Facing facing = *(const Facing*)&mFacing;
     u8 c = m162;
     s8 d = m161;
     u16 kind = unk2;

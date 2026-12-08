@@ -1408,8 +1408,8 @@ u8 mpsRemoveSendCallback(s16 socket) {
         sSendContexts[socket] = 0;
         break;
     case 1: {
-        s16* sockets = sSockets;
         u16 i;
+        s16* sockets = sSockets;
         for (i = 0; i < sSocketCount; i++) {
             if (socket == sockets[i]) {
                 break;
@@ -1476,8 +1476,8 @@ u8 mpsRemoveReceiveCallback(s16 socket) {
         sReceiveContexts[socket] = 0;
         break;
     case 1: {
-        s16* sockets = sSockets;
         u16 i;
+        s16* sockets = sSockets;
         for (i = 0; i < sSocketCount; i++) {
             if (socket == sockets[i]) {
                 break;

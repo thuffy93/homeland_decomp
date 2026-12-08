@@ -241,8 +241,8 @@ u8 FreeOldestZone(int* map) {
     SZone* shown = (SZone*)gActingList.CurrentZone();
 #endif
     int now = GetModeFrameCount();
-    SZone* oldest = NULL;
     int most = 0;
+    SZone* oldest = NULL;
     for (CellArrayIterator3 it = CellArrayIterator3(&sZones); !it.IsEnd(); it.Next()) {
         SZone* zone = (SZone*)it.Get();
 #ifdef MODULE_SERVER
