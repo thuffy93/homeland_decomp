@@ -2321,7 +2321,7 @@ void LeaveShop(BackpackOwner* owner) {
 
 #ifdef MODULE_ALONE
 // Offline shop messages (placeholder names).
-extern "C" void fn_2_4B4FC(BackpackOwner* owner, u8 a) {
+extern "C" void fn_2_4B4FC(BackpackOwner* owner, int a) {
     u16 id = owner->mId;
     if (NetMsgBegin(0x126)) {
         NetMsgWriteU16(id);
@@ -2330,7 +2330,7 @@ extern "C" void fn_2_4B4FC(BackpackOwner* owner, u8 a) {
     }
 }
 
-extern "C" void fn_2_4B554(BackpackOwner* owner, u8 a) {
+extern "C" void fn_2_4B554(BackpackOwner* owner, int a) {
     u16 id = owner->mId;
     if (NetMsgBegin(0x127)) {
         NetMsgWriteU16(id);
