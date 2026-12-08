@@ -120,7 +120,7 @@ NetMessage* mpsReceiveBuffer::Receive() {
     if (!mHaveLength) {
         u32 tail = mTail;
         u32 head = mHead;
-        if ((head < tail && tail < head + 2) || (tail < head && tail + mSize < head + 2)) {
+        if ((tail > head && tail < head + 2) || (tail < head && tail + mSize < head + 2)) {
             return 0;
         }
         if (head + 2 <= mSize) {

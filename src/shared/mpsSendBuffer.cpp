@@ -155,7 +155,7 @@ u8 mpsSendBuffer::Send() {
             mEnd = 0;
         }
     } else {
-        u32 total = length + 2;
+        u16 total = length + 2;
         *(u16*)mScratch = length;
         if (mCallback) {
             int tries = 1;
@@ -178,7 +178,7 @@ u8 mpsSendBuffer::Send() {
             } else {
                 memcpy(mData + end, mScratch, first);
                 mEnd = total - first;
-                memcpy(mData, mScratch + first, (u16)mEnd);
+                memcpy(mData, mScratch + first, mEnd);
             }
         } else {
             ok = 0;
