@@ -470,9 +470,9 @@ void CModeGameAccessory::DrawScreen() {
         DrawSprite(&uv, &sTabs[i]);
         GXSetChanMatColor(4, *(const TextColor*)&COLOR_WHITE);
     }
-    f32 blink = __fabs(mBlink);
-    RGBA c = {0xFF, 0xFF, 0xFF, 0x00};
     const Sprite* spot = &sCursorSpots[mCursor];
+    RGBA c = {0xFF, 0xFF, 0xFF, 0x00};
+    f32 blink = __fabs(mBlink);
     SetUV(&uv, spot);
     c.a = 255.0f * blink;
     GXSetChanMatColor(4, *(TextColor*)&c);

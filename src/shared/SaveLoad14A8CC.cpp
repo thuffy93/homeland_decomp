@@ -218,8 +218,8 @@ void PlacePartyIfLoaded() {
 }
 
 void PlaceParty() {
-    int i;
     void* zone = (void*)SBC_1017EC((void*)0x12B);
+    int i;
     if (zone == 0) {
         HANG();
     }
