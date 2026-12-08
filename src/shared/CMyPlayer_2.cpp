@@ -2016,12 +2016,12 @@ extern "C" int fn_3_2F3F8(MenuMoney* menu, CMyPlayer* p) {
     if (!item) {
         return 1;
     }
-    if (item->mId == 0x77 && amount == 0) {
+    if ((int)item->mId == 0x77 && amount == 0) {
         return 1;
     }
     CCreature* t = p->GetData()->mHud.Target();
-    u16 targetId = t ? t->mId : 0xFFFF;
-    u16 node = t ? t->mBeamNode : 0xFFFF;
+    u16 node = t ? t->mBeamNode : (u16)0xFFFF;
+    u16 targetId = t ? t->mId : (u16)0xFFFF;
     if (node == 0xFFFF || targetId == 0xFFFF) {
         return 1;
     }
