@@ -2099,8 +2099,9 @@ void SAccountPlayer::Recv10F(const MsgGift* msg) {
         u16 target = st->mTarget;
         int amount = st->mAmount;
         if (obj != 0xFFFF) {
-            theirs = (SItem*)fn_8001983C(gIdObjects, obj);
-            if (!theirs) {
+            SItem* t = (SItem*)fn_8001983C(gIdObjects, obj);
+            theirs = t;
+            if (!t) {
                 return;
             }
         }
