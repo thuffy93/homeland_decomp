@@ -211,22 +211,27 @@ s32 fn_800A1C1C(void) {
     u32 i;
     u32 off;
     Block* b;
+    FreeList* list = sFree;
+    u32 step;
+    u32 bytes;
 
     if (lbl_804D8CB4 == 0 || lbl_804D8CB0 == 0) {
         return -1;
     }
     for (i = 0; i < 6; i++) {
-        sFree[i].mHead = 0;
-        sFree[i].mTail = 0;
+        list[i].mHead = 0;
+        list[i].mTail = 0;
     }
     off = 0;
-    for (i = 0; i < lbl_804D8CB0; i += sBlockUnits[5]) {
+    step = sBlockUnits[5];
+    bytes = step << 5;
+    for (i = 0; i < lbl_804D8CB0; i += step) {
         b = (Block*)(lbl_804D8CB4 + off);
         b->mLevel = 5;
         b->mSplits = 0;
         b->mData = lbl_804D8CB4 + ((i + 1) << 5);
         LIST_APPEND(b, b->mLevel);
-        off += sBlockUnits[5] << 5;
+        off += bytes;
         b->mUsed = 0;
         b->mSize = 0;
     }
