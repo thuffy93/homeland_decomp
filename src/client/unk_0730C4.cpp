@@ -40,7 +40,7 @@ extern "C" void fn_3_730E4(void* menu, void* user, int index, const MenuPoint* p
     strcpy(text, sValue ? lbl_804D95BC : lbl_804D95B8);
     strcat(text, lbl_804D95D8);
     strcat(text, sNames[sValue]);
-    strcat(text, sValue == 2 ? lbl_804D95B8 : lbl_804D95C0);
+    strcat(text, sValue != 2 ? lbl_804D95C0 : lbl_804D95B8);
     fn_8002DF28(pos->x + 0xAA, pos->y, 0, text);
 }
 
