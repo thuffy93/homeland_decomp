@@ -318,63 +318,50 @@ s32 fn_80090FB8(s32 arg0) {
     return temp_r31;
 }
 
+/* Ages the timed entries: the last one still counting and the last one
+ * that ran out (whose matching entry loses bit 7) are reported. */
 void fn_80091058(void) {
-    u8 *sp10;
-    u8 *spC;
-    u8 *sp8;
-    s16 temp_r4;
-    s16 var_r28;
-    s16 var_r6;
-    u8 *var_r29;
-    u8 *var_r30;
-    u8 *var_r31;
-    u8 *var_r7;
+    u8 *one[1];
+    u8 *both[2];
+    s16 i;
+    u8 *e;
+    u8 *live = NULL;
+    u8 *expired = NULL;
+    u8 *m;
+    u8 *tab = lbl_804A2330;
 
-    var_r31 = NULL;
-    var_r30 = NULL;
-    var_r6 = FIELD(lbl_804A2330, s16 *, 4);
-    var_r7 = FIELD(lbl_804A2330, u8 **, 0x10);
-loop_6:
-    if (var_r6 > 0) {
-        if ((u8) FIELD(var_r7, u8 *, 3) == 1) {
-            temp_r4 = FIELD(var_r7, s16 *, 8);
-            if (temp_r4 > 1) {
-                FIELD(var_r7, s16 *, 8) = (s16) (temp_r4 - 1);
-                var_r31 = var_r7;
+    for (i = FIELD(tab, s16 *, 4), e = FIELD(tab, u8 **, 0x10); i > 0; i--, e += 0x24) {
+        if (e[3] == 1) {
+            s16 left = FIELD(e, s16 *, 8);
+            if (left > 1) {
+                FIELD(e, s16 *, 8) = left - 1;
+                live = e;
             } else {
-                FIELD(var_r7, u8 *, 3) = 0U;
-                var_r30 = var_r7;
-                FIELD(var_r7, s16 *, 6) = 0;
+                e[3] = 0;
+                expired = e;
+                FIELD(e, s16 *, 6) = 0;
             }
         }
-        var_r6 -= 1;
-        var_r7 += 0x24;
-        goto loop_6;
     }
-    if (var_r30 != NULL) {
-        var_r28 = FIELD(lbl_804A2330, s16 *, 2);
-        var_r29 = FIELD(lbl_804A2330, u8 **, 0xC);
-loop_13:
-        if (var_r28 <= 0) {
-            var_r29 = NULL;
-        } else if (((u8) FIELD(var_r29, u8 *, 3) == 1) && (fn_80074920(var_r29 + 0x16, var_r30 + 0x14, 0x10) == 0)) {
-
-        } else {
-            var_r28 -= 1;
-            var_r29 += 0x48;
-            goto loop_13;
+    if (expired != NULL) {
+        for (i = FIELD(tab, s16 *, 2), m = FIELD(tab, u8 **, 0xC); i > 0; i--, m += 0x48) {
+            if (m[3] == 1 && fn_80074920(m + 0x16, expired + 0x14, 0x10) == 0) {
+                goto found;
+            }
         }
-        if (var_r29 != NULL) {
-            FIELD(var_r29, u8 *, 0xC) &= 0xFFFFFF7F;
+        m = NULL;
+found:
+        if (m != NULL) {
+            m[0xC] &= ~0x80;
         }
-        if (var_r31 != NULL) {
-            sp8 = var_r30 + 0x14;
-            spC = var_r31 + 0x14;
-            fn_8008CAB4(FIELD(var_r31, s16 *, 4), 7, &sp8);
+        if (live != NULL) {
+            both[0] = expired + 0x14;
+            both[1] = live + 0x14;
+            fn_8008CAB4(FIELD(live, s16 *, 4), 7, both);
             return;
         }
-        sp10 = var_r30 + 0x14;
-        fn_8008CAB4(FIELD(var_r30, s16 *, 4), 6, &sp10);
+        one[0] = expired + 0x14;
+        fn_8008CAB4(FIELD(expired, s16 *, 4), 6, one);
     }
 }
 
