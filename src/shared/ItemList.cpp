@@ -238,7 +238,7 @@ static int CompareSortEntries(const void* pa, const void* pb) {
 void ItemListMoveToSecond(ItemList* list, Item* item) {
     int i = ItemListIndexOf(list, item);
     if (i != -1) {
-        for (; i > 1; i--) {
+        for (; i >= 2; i--) {
             list->mItems[i] = list->mItems[i - 1];
         }
         list->mItems[1] = item;
