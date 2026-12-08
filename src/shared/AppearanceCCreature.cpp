@@ -1052,7 +1052,7 @@ void AppearanceCCreature::V14() {
             step = mShieldGlow;
             target = mShieldFade;
         } else {
-            step = 0.0017453292f;
+            step = 0.0017453294f;
             switch (*(u8*)&mPose48) {
             case 0:
             case 1:
