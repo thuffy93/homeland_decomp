@@ -677,8 +677,7 @@ SpiralColor MenuItemSpiral::GetColor(void* user) {
 // The shortest way round from one slot to another (-3..4).
 extern "C" int fn_3_8530(u32 from, u32 to) {
     int d = (to & 7) - (from & 7);
-    if (d <= -4) {
-        return d + 8;
-    }
-    return d + (d >= 4 ? -8 : 0);
+    int adj = d <= -4 ? 8 : (d > 4 ? -8 : 0);
+    d += adj;
+    return d;
 }
