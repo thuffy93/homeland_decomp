@@ -1418,7 +1418,8 @@ extern "C" void fn_3_1D67C(CControllablePlayer* player) {
 
 // Whether the player can use a technique now.
 u8 CTechniqueUser::CanUseTechnique(int id) {
-    if (mPower < TechniqueCost(this, id)) {
+    s16 cost = TechniqueCost(this, id);
+    if (mPower < cost) {
         return 0;
     }
     if (mCondition.mSlots[2] == 3 && !IsSpell(id) && id != 4) {
@@ -1443,6 +1444,38 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
         return 0;
     }
     switch (id) {
+    case 0xE0:
+    case 0xE1:
+        if (CanGuard()) {
+            return 0;
+        }
+        break;
+    case 0x41:
+    case 0xA5:
+        if (mCondition.mSlots[3] == 5) {
+            return 0;
+        }
+        break;
+    case 0x43:
+    case 0xA6:
+        if (mCondition.mSlots[3] != 5) {
+            return 0;
+        }
+        break;
+
+    case 0x39: {
+        u8 held = 0;
+        if (V74() || V78()) {
+            held = 1;
+        }
+        if (held) {
+            return 0;
+        }
+        if (CanGuard()) {
+            return 0;
+        }
+        break;
+    }
     case 2:
     case 0x37:
     case 0x38:
@@ -1455,16 +1488,6 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
             held = 1;
         }
         if (held) {
-            return 0;
-        }
-        break;
-    }
-    case 0x39: {
-        u8 held = 0;
-        if (V74() || V78()) {
-            held = 1;
-        }
-        if (held || CanGuard()) {
             return 0;
         }
         break;
@@ -1530,26 +1553,7 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
         if (-1.0f == gGroundShotRate[fn_3_8614C(this)]) {
             return 0;
         }
-        break;
-    case 0xE0:
-    case 0xE1:
-        if (CanGuard()) {
-            return 0;
-        }
-        break;
-    case 0x41:
-    case 0xA5:
-        if (mCondition.mSlots[3] == 5) {
-            return 0;
-        }
-        break;
-    case 0x43:
-    case 0xA6:
-        if (mCondition.mSlots[3] != 5) {
-            return 0;
-        }
-        break;
-    }
+        break;    }
     return 1;
 }
 
