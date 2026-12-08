@@ -48,8 +48,8 @@ extern "C" int fn_3_5AA10(int motion, int kind) {
         while (true) {
         }
     }
-    const MotionDefRange* r = &lbl_3_rodata_27090[motion];
     u8 code = gCreatureKindTable[kind];
+    const MotionDefRange* r = &lbl_3_rodata_27090[motion];
     if (r->mCount == 1) {
         return r->mFirst;
     }

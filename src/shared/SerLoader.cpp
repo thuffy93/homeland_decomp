@@ -486,8 +486,8 @@ u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius
         v[1].y = 0.0f;
         v[2].y = 0.0f;
         for (int t = 0; t < w->mTriCount; t++) {
-            Vec2* verts = w->mVerts;
             u16* tri = &w->mTris[t * 3];
+            Vec2* verts = w->mVerts;
             v[0].x = verts[tri[0]].x;
             v[0].z = verts[tri[0]].y;
             v[1].x = verts[tri[1]].x;

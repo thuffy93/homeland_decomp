@@ -2029,8 +2029,8 @@ extern "C" int fn_3_2F3F8(MenuMoney* menu, CMyPlayer* p) {
         return 1;
     }
     CCreature* t = p->GetData()->mHud.Target();
-    u16 node = t ? t->mBeamNode : 0xFFFF;
     u16 targetId = t ? t->mId : 0xFFFF;
+    u16 node = t ? t->mBeamNode : 0xFFFF;
     if (node == 0xFFFF || targetId == 0xFFFF) {
         return 1;
     }

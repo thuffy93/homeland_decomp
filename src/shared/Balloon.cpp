@@ -785,8 +785,8 @@ extern "C" void fn_3_A580(Balloon* b, const char* message) {
 
 // Adds a character, wrapping and scrolling the lines.
 void Balloon::AddIcon(u16 c) {
-    int col;
     int line;
+    int col;
     unk100 = 0;
     if (mRestart) {
         fn_3_8D24(this);
@@ -801,8 +801,8 @@ void Balloon::AddIcon(u16 c) {
             }
         }
         char* s = Line(line);
-        int width = mWidth;
         char* p = s;
+        int width = mWidth;
         col = 0;
         for (int k = width; k > 0; k--) {
             if (!*p) {
@@ -895,8 +895,8 @@ void Balloon::ClearIcon() {
         }
     }
     char* s = Line(line);
-    int width = mWidth;
     char* p = s;
+    int width = mWidth;
     u8 lead = 0;
     int n = 0;
     while (n < width) {

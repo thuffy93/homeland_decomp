@@ -1117,8 +1117,8 @@ extern "C" u8 fn_2_1F9DC(SpotSearch* search, SpotState* st, f32 size) {
     f32 step = search->mStep;
     Vec2 origin = search->mPos;
     u32 steps = search->m20;
-    f32 distance = search->mDistance;
     f32 spread = search->mSpread;
+    f32 distance = search->mDistance;
     u32 rings = search->mTries;
     for (; st->mRing <= rings; st->mRing++) {
         f32 range = distance + spread * st->mRing;

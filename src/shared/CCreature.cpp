@@ -3334,8 +3334,8 @@ extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
     EffectParam param;
     param.unk4 = *(const s16*)(msg + 4);
     int motions[5] = {0xB0, 0xB1, 0xB2, 0xB3, 0xB4};
-    ActionTarget target;
     int motion = motions[kind - 2];
+    ActionTarget target;
     ActionTargetReader reader((void*)(msg + 0xC), *(const u32*)(msg + 8));
     reader.Next(&target);
     param.mId = 0x63;

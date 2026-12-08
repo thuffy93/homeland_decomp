@@ -85,8 +85,8 @@ void MotionStateCCYMove::Update(CCreature* owner) {
         return;
     }
     if (--mFrames > 0) {
-        f32 gravity = mGravity;
         f32 speed = mSpeed;
+        f32 gravity = mGravity;
         mSpeed = speed + gravity;
         owner->mHeight += speed + 0.5f * gravity;
     } else {

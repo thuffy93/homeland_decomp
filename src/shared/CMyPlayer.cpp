@@ -492,8 +492,8 @@ void DrawNames() {
         if (IsDrawn(c)) {
             u8 alpha = c->m36C;
             if (alpha) {
-                ScreenPos pos = {0.0f, 0.0f, 0.0f};
                 Vec3 p = c->mModel->Position();
+                ScreenPos pos = {0.0f, 0.0f, 0.0f};
                 pos.x = p.x;
                 pos.y = p.y;
                 pos.z = p.z;

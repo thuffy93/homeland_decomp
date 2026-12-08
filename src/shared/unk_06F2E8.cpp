@@ -70,10 +70,10 @@ void fn_3_6F6AC(TalkWindow* w);
 extern "C" void fn_3_6F2E8(TalkWindow* w, const MenuPoint* pos, void* user, MenuStack* stack, int lines, int length,
                            const char* text, int cursor) {
     memcpy(w, text, length);
-    char* p = w->mText;
     int width = 0x28;
     int n = 0;
     int skipped = 0;
+    char* p = w->mText;
     for (int i = 0; i < lines; i++) {
         if (*p == 0) {
             p++;

@@ -252,8 +252,8 @@ extern "C" void fn_3_5919C(CControllablePlayer* p) {
 // A bar's frame: its left end, middle (w wide) and right end.
 extern "C" void fn_3_59C44(s16 x, s16 y, u16 h, const TextColor* color, int w) {
     fn_8002FAA4(3, 3, *color);
-    int x0 = x;
     int bottom = y + h;
+    int x0 = x;
     int left = x0 + 6;
     fn_8002FC3C(&lbl_800F4968, x, y, left, bottom, 0);
     int right = left + w;
