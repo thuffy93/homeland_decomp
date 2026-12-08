@@ -1970,7 +1970,7 @@ void fn_8001F310(void* ctx) {
     fn_8001FD24(ctx, &x, &y);
     for (int i = 0; i < n; i++) {
         fn_8002FC3C(&left, x, y, x + 0xF, y + 0x20, 0);
-        fn_8002FC3C(&mid, x + 0xF, y, width + x - 7, y + 0x20, 0);
+        fn_8002FC3C(&mid, x + 0xF, y, width - 7 + x, y + 0x20, 0);
         fn_8002FC3C(&right, width + x - 7, y, width + x + 8, y + 0x20, 0);
         if (i == 0) {
             left.v0 = mid.v0 = right.v0 = 0.375f;
@@ -1999,7 +1999,7 @@ void fn_8001F4D4(void* ctx) {
     fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
     fn_8002FC08(3);
     fn_8002FC3C(&left, x, y, x + 0xF, y + 0x20, 0);
-    fn_8002FC3C(&mid, x + 0xF, y, width + x - 7, y + 0x20, 0);
+    fn_8002FC3C(&mid, x + 0xF, y, width - 7 + x, y + 0x20, 0);
     fn_8002FC3C(&right, width + x - 7, y, width + x + 8, y + 0x20, 0);
     fn_8002FC38();
 }

@@ -579,7 +579,7 @@ extern "C" void fn_3_6CC50(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     switch (s->mInDir) {
     case 0:
         GXSetScissor(pos.x, 0, 0x122, 0x1E0);
-        p.x = p.x + off - 0x122;
+        p.x = p.x - 0x122 + off;
         fn_3_6CE34(s, s->mInPage, p);
         break;
     case 1:
