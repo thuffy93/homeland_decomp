@@ -114,7 +114,8 @@ void ScriptArrayAppend(int n, ScriptValue* values) {
 // passed as the first argument, then argv[2..].
 #pragma push
 #pragma opt_propagation off
-void ScriptArrayFilter(int argc, ScriptValue* argv) {
+void ScriptArrayFilter(int argc, ScriptValue* argv) {
+    int i;
     if (argc < 2) {
         while (true) {
         }
@@ -134,7 +135,7 @@ void ScriptArrayFilter(int argc, ScriptValue* argv) {
     }
     argc--;
     ScriptValue args[0x40];
-    for (int i = 1; i < argc; i++) {
+    for (i = 1; i < argc; i++) {
         args[i] = argv[i + 1];
     }
     ScriptMemberRef ref;
@@ -148,7 +149,7 @@ void ScriptArrayFilter(int argc, ScriptValue* argv) {
     int nKept = 0;
     ScriptValue kept[40];
     int count = ScriptCount(obj);
-    for (int i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         args[0] = GetScriptElement(obj, i);
         ScriptValue result;
         if (isMethod) {
@@ -161,7 +162,7 @@ void ScriptArrayFilter(int argc, ScriptValue* argv) {
         }
     }
     SetSlotRaw(obj, 0, (nKept << 2) | 1);
-    for (int i = 0; i < nKept; i++) {
+    for (i = 0; i < nKept; i++) {
         SetScriptElement(obj, i, kept[i]);
     }
 }

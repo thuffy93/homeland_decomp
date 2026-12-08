@@ -674,7 +674,8 @@ extern "C" void fn_3_9FEA8() {
 }
 
 // Makes the sessions (and their cipher wrappers).
-extern "C" u8 fn_3_A0030() {
+extern "C" u8 fn_3_A0030() {
+    int i;
     if (!mpsNetInit()) {
         return 0;
     }
@@ -683,7 +684,7 @@ extern "C" u8 fn_3_A0030() {
     if (!sessions) {
         return 0;
     }
-    for (int i = 0; i < sCount; i++) {
+    for (i = 0; i < sCount; i++) {
         sSessions[i] = 0;
     }
     u8* used = (u8*)fn_3_A1C04(sCount);
@@ -691,7 +692,7 @@ extern "C" u8 fn_3_A0030() {
     if (!used) {
         return 0;
     }
-    for (int i = 0; i < sCount; i++) {
+    for (i = 0; i < sCount; i++) {
         sUsed[i] = 0;
     }
     if (sMgr.mCipherConfigs) {
@@ -700,24 +701,24 @@ extern "C" u8 fn_3_A0030() {
         if (!ciphers) {
             return 0;
         }
-        for (int i = 0; i < sCount; i++) {
+        for (i = 0; i < sCount; i++) {
             sCiphers[i] = 0;
         }
     }
-    for (int i = 0; i < sCount; i++) {
+    for (i = 0; i < sCount; i++) {
         sSessions[i] = new MpsSession;
         if (!sSessions[i]) {
             return 0;
         }
     }
-    for (int i = 0; i < sMgr.mConfigCount; i++) {
+    for (i = 0; i < sMgr.mConfigCount; i++) {
         MpsSessionConfig* c = &sMgr.mConfigs[i];
         if (!sSessions[i]->Create(c->mBuffer, c->mCipher, c->mPort)) {
             return 0;
         }
     }
     if (sMgr.mCipherConfigs) {
-        for (int i = 0; i < sCount; i++) {
+        for (i = 0; i < sCount; i++) {
             if (sMgr.mCipherConfigs[i].mOn) {
                 sCiphers[i] = new MpsCipherSession;
                 if (!sCiphers[i]) {
@@ -1072,7 +1073,8 @@ static inline u16 BufferSize(const MpsCipherConfig* config) {
     return size;
 }
 
-u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
+u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
+    int i;
     if (!config->mKey || !config->mKeyLength || !config->mClientKeyLength || !config->mSessionKeyLength || !config->mBlockLength) {
         return 0;
     }
@@ -1095,7 +1097,7 @@ u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
                             if (config->mPlainIds && config->mPlainIdCount) {
                                 mMinId = 0xFFFF;
                                 mMaxId = 0;
-                                for (int i = 0; i < config->mPlainIdCount; i++) {
+                                for (i = 0; i < config->mPlainIdCount; i++) {
                                     u16 id = config->mPlainIds[i];
                                     if (id < mMinId) {
                                         mMinId = id;
@@ -1111,7 +1113,7 @@ u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
                                 for (int id = mMinId; id <= mMaxId; id++) {
                                     mPlain[id - mMinId] = 0;
                                 }
-                                for (int i = 0; i < config->mPlainIdCount; i++) {
+                                for (i = 0; i < config->mPlainIdCount; i++) {
                                     mPlain[config->mPlainIds[i] - mMinId] = 1;
                                 }
                             } else {

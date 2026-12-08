@@ -825,7 +825,8 @@ u8 mpsNetConfigure(mpsNetDefaults* d) {
     return 1;
 }
 
-u8 mpsNetInit() {
+u8 mpsNetInit() {
+    int i;
     if (!sReady) {
         return 0;
     }
@@ -843,7 +844,7 @@ u8 mpsNetInit() {
             if (!(sSockets = (s16*)mtHeapAlloc(count * 2))) {
                 return 0;
             }
-            for (int i = 0; i < (int)count; i++) {
+            for (i = 0; i < (int)count; i++) {
                 sSockets[i] = -1;
             }
             sSocketCount = count;
@@ -868,7 +869,7 @@ u8 mpsNetInit() {
         if (!(sTable2 = (s16*)mtHeapAlloc(count2 * 2))) {
             return 0;
         }
-        for (int i = 0; i < count2; i++) {
+        for (i = 0; i < count2; i++) {
             sTable2[i] = -1;
         }
         sTable2Count = count2;

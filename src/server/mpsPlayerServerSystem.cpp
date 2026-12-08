@@ -131,7 +131,8 @@ void mpsPlayerServerSystem::Update() {
 
 void mpsPlayerServerSystem::StateClientNone(u16 id) {}
 
-void mpsPlayerServerSystem::Term() {
+void mpsPlayerServerSystem::Term() {
+    int i;
     if (mRekeyWait) {
         mtHeapFree(mRekeyWait);
         mRekeyWait = 0;
@@ -174,7 +175,7 @@ void mpsPlayerServerSystem::Term() {
         mHelloSizes = 0;
     }
     if (mHellos) {
-        for (int i = 0; i < mMaxClients; i++) {
+        for (i = 0; i < mMaxClients; i++) {
             mtHeapFree(mHellos[i]);
         }
         mtHeapFree(mHellos);
@@ -208,7 +209,7 @@ void mpsPlayerServerSystem::Term() {
         mClientStates = 0;
     }
     if (mClients) {
-        for (int i = 0; i < mMaxClients; i++) {
+        for (i = 0; i < mMaxClients; i++) {
             if (mClients[i]) {
                 mClients[i]->Close();
                 mListener.Release(mClients[i]);
@@ -220,7 +221,7 @@ void mpsPlayerServerSystem::Term() {
     }
     mListener.Stop();
     if (mPending) {
-        for (int i = 0; i < mMaxClients; i++) {
+        for (i = 0; i < mMaxClients; i++) {
             mtHeapFree(mPending[i]);
         }
         mtHeapFree(mPending);
@@ -239,7 +240,7 @@ void mpsPlayerServerSystem::Term() {
     if (mRekeyTimer != 0xFFFF) {
         timers++;
     }
-    for (int i = 0; i < timers; i++) {
+    for (i = 0; i < timers; i++) {
         mTimer.Clear(i);
     }
     mpsNetTerm();

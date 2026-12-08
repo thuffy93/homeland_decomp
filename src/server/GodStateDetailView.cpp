@@ -450,9 +450,10 @@ static inline void** NextSlot(ZoneTable& t, void** p) {
 
 // The marks of the zone's creatures that show (their ids): the ones gone
 // lose their mark, the new ones get one.
-void GodStateDetailView::UpdateMarks(u16* marks) {
+void GodStateDetailView::UpdateMarks(u16* marks) {
+    int i;
     u16 now[0x41];
-    for (int i = 0; i < 0x41; i++) {
+    for (i = 0; i < 0x41; i++) {
         now[i] = 0xFFFF;
     }
     int n = 0;
@@ -476,7 +477,7 @@ void GodStateDetailView::UpdateMarks(u16* marks) {
     if (memcmp(marks, now, sizeof(now)) == 0) {
         return;
     }
-    for (int i = 0; i < n; i++) {
+    for (i = 0; i < n; i++) {
         int j;
         for (j = 0; j < 0x41; j++) {
             if (now[i] == marks[j]) {
@@ -488,7 +489,7 @@ void GodStateDetailView::UpdateMarks(u16* marks) {
             ShowCreature(((SZone*)zone)->Find(now[i]));
         }
     }
-    for (int i = 0; i < 0x41; i++) {
+    for (i = 0; i < 0x41; i++) {
         if (marks[i] != 0xFFFF) {
             if (mPickedId == marks[i]) {
                 mPicked = 0;

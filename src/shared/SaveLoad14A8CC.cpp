@@ -217,22 +217,23 @@ void PlacePartyIfLoaded() {
     }
 }
 
-void PlaceParty() {
+void PlaceParty() {
+    int i;
     void* zone = (void*)SBC_1017EC((void*)0x12B);
     if (zone == 0) {
         HANG();
     }
-    for (int i = 0; i < sCount; i++) {
+    for (i = 0; i < sCount; i++) {
         SBC_10315C(zone, sEntries[i].mCreature, (void*)&VEC2_ZERO);
     }
-    for (int i = 0; i < sCount; i++) {
+    for (i = 0; i < sCount; i++) {
         SaveEntry* e = &sEntries[i];
         if (e->mFollows) {
             SBC_B96B0((int)sEntries[0].mCreature, (int)e->mCreature);
         }
     }
     SCreature* prev = fn_8001983C(gNetObjects, sParty.mIds[0]);
-    for (int i = 0; i < sParty.mCount - 1; i++) {
+    for (i = 0; i < sParty.mCount - 1; i++) {
         SCreature* c = fn_8001983C(gNetObjects, sParty.mIds[i + 1]);
         prev->ConnectHands(c, 1.0f, 0, 1);
         prev = c;
@@ -242,7 +243,7 @@ void PlaceParty() {
     Vec2* pos = &sEntries[0].mPos;
     SBC_109084(sEntries[0].mCreature, pos, &angle);
     if (lbl_804D6DA4 == 0) {
-        for (int i = 1; i < sCount; i++) {
+        for (i = 1; i < sCount; i++) {
             SaveEntry* e = &sEntries[i];
             if (e->mFollows) {
                 f32 a = GetDirAngle(0);
@@ -250,7 +251,7 @@ void PlaceParty() {
             }
         }
     } else {
-        for (int i = 1; i < sCount; i++) {
+        for (i = 1; i < sCount; i++) {
             SaveEntry* e = &sEntries[i];
             f32 a = GetDirAngle(0);
             SBC_109084(e->mCreature, &e->mPos, &a);

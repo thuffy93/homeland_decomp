@@ -27,14 +27,15 @@ u8 RandomChance(int percent) {
 }
 
 // Index of a weighted random pick; weights are script integers (at most 16).
-int RandomWeighted(int count, ScriptValue* weights) {
+int RandomWeighted(int count, ScriptValue* weights) {
+    int i;
     if (count >= 16) {
         while (true) {
         }
     }
     int w[16];
     int total = 0;
-    for (int i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         if (!weights[i].IsInt()) {
             while (true) {
             }
@@ -43,7 +44,7 @@ int RandomWeighted(int count, ScriptValue* weights) {
         total += w[i];
     }
     int r = fn_8001A938(&lbl_801ACAA4, 0, total - 1);
-    for (int i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         if (r < w[i]) {
             return i;
         }

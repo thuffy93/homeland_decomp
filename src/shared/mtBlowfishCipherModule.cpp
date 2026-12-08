@@ -56,13 +56,14 @@ static void Encipher(const u32* P, u32* const* S, u32* xl, u32* xr);
 
 static u8 KeySchedule(u32** P, u32*** S, const u8* key, u16 length);
 
-static u8 KeySchedule(u32** P, u32*** S, const u8* key, u16 length) {
+static u8 KeySchedule(u32** P, u32*** S, const u8* key, u16 length) {
+    int i;
     static u8 sDecoded = 0;
     if (!sDecoded) {
-        for (int i = 0; i < 0x48; i++) {
+        for (i = 0; i < 0x48; i++) {
             sBlowfishP[i] ^= 0xB2;
         }
-        for (int i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             for (int j = 0; j < 0x400; j++) {
                 sBlowfishS[i * 0x400 + j] ^= 0xB2;
             }
@@ -70,13 +71,13 @@ static u8 KeySchedule(u32** P, u32*** S, const u8* key, u16 length) {
         sDecoded = 1;
     }
     memcpy(*P, sBlowfishP, 0x48);
-    for (int i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         memcpy((*S)[i], sBlowfishS + i * 0x400, 0x400);
     }
     int j = 0;
     BlowfishWord data;
     data.w = 0;
-    for (int i = 0; i < 18; i++) {
+    for (i = 0; i < 18; i++) {
         data.b[0] = key[j];
         data.b[1] = key[(j + 1) % length];
         data.b[2] = key[(j + 2) % length];
@@ -87,12 +88,12 @@ static u8 KeySchedule(u32** P, u32*** S, const u8* key, u16 length) {
     }
     u32 l = 0;
     u32 r = 0;
-    for (int i = 0; i < 18; i += 2) {
+    for (i = 0; i < 18; i += 2) {
         Encipher(*P, *S, &l, &r);
         (*P)[i] = l;
         (*P)[i + 1] = r;
     }
-    for (int i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         for (int k = 0; k < 0x100; k += 2) {
             Encipher(*P, *S, &l, &r);
             (*S)[i][k] = l;

@@ -167,13 +167,14 @@ void SAbioBox::OnAsk(SCreature* asker) {
 
 // Whether it may open for the asker (kind 2: a new opener while any are
 // left; kind 3: enough force; kind 4: it runs away instead).
-u8 SAbioBox::TryOpen(SCreature* asker) {
+u8 SAbioBox::TryOpen(SCreature* asker) {
+    int i;
     mZone->Touch();
     switch (mKind) {
     case 2: {
         if (!HasOpened(asker) && mLeft) {
             mLeft--;
-            for (int i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (mOpeners[i] == 0xFFFF) {
                     mOpeners[i] = asker->mId;
                     break;
@@ -214,7 +215,7 @@ u8 SAbioBox::TryOpen(SCreature* asker) {
         AngleBetween(&away, asker->Base(), Base());
         int frames = mZone->mFrames;
         f32 step = Base()->WalkSpeed(0) * (f32)frames;
-        for (int i = 0; i < 5; i++) {
+        for (i = 0; i < 5; i++) {
             Angle dir;
             dir.value = NormalizeAngle(away + NormalizeAngle(sRunAngles[i]));
             Vec2 to;

@@ -836,7 +836,8 @@ SCreature* SPlayer::MoveFollowers(SCreature* ahead) {
 }
 
 // The followers that can walk after it, nearest first (m534).
-int SPlayer::CollectFollowers() {
+int SPlayer::CollectFollowers() {
+    int i;
     RingPairIter it = RingPairIter(&mFollowers, &mFollowers2);
     int n = 0;
     SCreature* found[8];
@@ -891,19 +892,19 @@ int SPlayer::CollectFollowers() {
         it.Next();
     }
     if (n == 0) {
-        for (int i = 0; i < 8; i++) {
+        for (i = 0; i < 8; i++) {
             m534[i] = 0;
         }
         return 0;
     }
     if (m554 == 1) {
-        for (int i = 0; i < 8; i++) {
+        for (i = 0; i < 8; i++) {
             m534[i] = 0;
         }
         m554 = 2;
     }
     int changed = n;
-    for (int i = 0; i < n; i++) {
+    for (i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
             if (found[i] == m534[j]) {
                 changed--;
@@ -912,10 +913,10 @@ int SPlayer::CollectFollowers() {
         }
     }
     if (changed) {
-        for (int i = 0; i < n; i++) {
+        for (i = 0; i < n; i++) {
             m534[i] = found[i];
         }
-        for (int i = 0; i < n; i++) {
+        for (i = 0; i < n; i++) {
             for (int j = i; j < n; j++) {
                 f32 d = CreatureDistance(m534[j]->Base(), Base());
                 if (CreatureDistance(m534[i]->Base(), Base()) > d) {
