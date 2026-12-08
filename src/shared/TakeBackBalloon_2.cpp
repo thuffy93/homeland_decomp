@@ -20,8 +20,8 @@ int fn_80021388(void* settings);       // 1: the connection retries (main.dol)
 void fn_8000D6F4(int message, int buttons, void* arg, void (*onClose)(void*)); // a message box (main.dol)
 int fn_3_3480(int code);                // an error's message
 extern u8 lbl_8017C848[];               // the network settings (main.dol)
-extern const int lbl_804D9650;          // the wait messages (main.dol)
-extern const int lbl_804D9654;
+extern const int lbl_804D9650[1];          // the wait messages (main.dol)
+extern const int lbl_804D9654[1];
 extern const int lbl_804D9664;
 }
 
@@ -196,7 +196,7 @@ void NetStartupTask::Finish() {
 
 void NetStartupTask::OpenWait() {
     if (mShowWait && !mWaitFrame) {
-        mWaitFrame = new FrameNetWait(this, OnWaitClosed, mQuiet ? lbl_804D9654 : lbl_804D9650);
+        mWaitFrame = new FrameNetWait(this, OnWaitClosed, mQuiet ? lbl_804D9654[0] : lbl_804D9650[0]);
     }
 }
 
