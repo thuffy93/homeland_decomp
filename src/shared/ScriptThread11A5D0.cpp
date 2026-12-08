@@ -1251,13 +1251,16 @@ void ScriptCallAll(AmeThreadArray* threads, void* selfp, int argc, ScriptValue* 
 int ScriptObj::PopArgCount() {
     int n = mArgCount;
     int top = mStack.mTop;
+    int depth = top - mFrame - n + 1;
     if ((u32)(top + n) >= ScriptStack::SIZE) {
         while (true) {
         }
     }
-    int from = mFrame;
+    // from is mFrame, reached through the depth below the top as the original computes it.
+    int from = top - depth - n + 1;
     for (int i = 0; i < n; i++) {
-        mStack.Push(mStack.mStack[from + i]);
+        ScriptValue v = mStack.mStack[from++];
+        mStack.mStack[mStack.mTop++] = v;
     }
     return n;
 }
