@@ -1318,7 +1318,6 @@ static MIRingCHConnect sConnect;
 static MIRingCHDisconnect sDisconnect;
 static MIRingCHTurn sTurn;
 
-static char sNoTitle[4] = ""; // the main ring's title
 static MenuLayout sMainLayout = {
     {0, RING_TOP_ITEM, &gMenuPartB, &gMenuPartD, &gMenuPartF, &gMenuPartA, &gMenuPartC, &gMenuPartE},
     0,
@@ -1331,7 +1330,7 @@ static MenuLayout sBindLayout = {
 };
 
 Menu* CMyPlayer::OpenMainMenu() {
-    return new MenuRing(MenuPoint(320, 240), this, PlayerMenu(this), &sMainLayout, 4, 1, MenuPoint(0, 0), sNoTitle);
+    return new MenuRing(MenuPoint(320, 240), this, PlayerMenu(this), &sMainLayout, 4, 1, MenuPoint(0, 0), "");
 }
 
 extern "C" int lbl_804D7628; // (main.dol)
@@ -1564,7 +1563,7 @@ extern "C" u8 gModeUpdateType; // (main.dol)
 #define SHORTCUT_COUNT 7
 #define SHORTCUT_LAST_OK
 #endif
-static MenuItemRing* const sShortcuts[SHORTCUT_COUNT] = {
+static MenuItemRing* sShortcuts[SHORTCUT_COUNT] = {
     (MenuItemRing*)&gMenuPartB, (MenuItemRing*)&gMenuPartD, (MenuItemRing*)&gMenuPartF,
     (MenuItemRing*)&gMenuPartA, (MenuItemRing*)&gMenuPartC, (MenuItemRing*)&gMenuPartE,
 #ifndef MODULE_ALONE
@@ -1732,7 +1731,6 @@ static inline void AskYesNo(CMyPlayer* p, Menu* menu, const char* question) {
     fn_80012418(m->mFrame);
 }
 
-static const MenuCallbacks sItemTarget = {fn_3_2F24C, fn_3_2F2B8};
 
 // An item menu's choice: use, equip, take off, throw away, give or drop.
 extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choice) {
@@ -1785,7 +1783,7 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
             }
         }
         if (fn_3_84C70(&cls)) {
-            MenuCallbacks callbacks = sItemTarget;
+            MenuCallbacks callbacks = {fn_3_2F24C, fn_3_2F2B8};
             void* m = fn_80013694(0x2C);
             if (m) {
                 fn_3_6B458(m, p, menu->mStack, &callbacks, &cls, p);
@@ -1930,7 +1928,7 @@ extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
             }
         }
         if (fn_3_84C70(&cls)) {
-            MenuCallbacks callbacks = sItemTarget;
+            MenuCallbacks callbacks = {fn_3_2F24C, fn_3_2F2B8};
             void* m = fn_80013694(0x2C);
             if (m) {
                 fn_3_6B458(m, p, menu->mStack, &callbacks, &cls, p);
@@ -2352,7 +2350,7 @@ extern "C" void fn_3_2FF9C(BackpackOwner* owner) {
 }
 
 // The shortcuts while the HP is zero.
-static MenuItemRing* const sHPZeroShortcuts[7] = {
+static MenuItemRing* sHPZeroShortcuts[7] = {
     (MenuItemRing*)&gMenuPartB, (MenuItemRing*)&gMenuPartD, (MenuItemRing*)&gMenuPartF,
     (MenuItemRing*)&gMenuPartA, (MenuItemRing*)&gMenuPartC, (MenuItemRing*)&gMenuPartE,
     (MenuItemRing*)&gMenuPartG,
@@ -3297,7 +3295,7 @@ extern "C" void fn_3_31A34(CMyPlayer* p) {
     }
 }
 
-static const MenuGrid sKeeperGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
+static const MenuGrid sKeeperGrid = {0, 0x14, 0xEC, 0xF6, 0xA, 1};
 
 extern "C" void fn_3_31AE0(CMyPlayer* p, const u8* msg) {
     MenuGrid grid = sKeeperGrid;
