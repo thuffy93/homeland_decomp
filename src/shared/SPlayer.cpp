@@ -628,9 +628,9 @@ void TellPlayer(SCreature* c, int cause) {
     static const u32 kFlagB = 0x10000;
     static const u32 kFlagC = 0x1000;
     static const u32 kFlagD = 0x20000;
-    u32 lead = 0;
-    u32 all = 0;
     u32 kept = 0;
+    u32 all = 0;
+    u32 lead = 0;
     for (SCreature* m = c; m; m = m->GetLinked(1)) {
         if (m->mActive49) {
             continue;
@@ -3813,10 +3813,10 @@ extern "C" void fn_2_BC31C(SPlayer* p, const PsPutAt* msg) {
         HostAddressParty(p);
 #ifdef MODULE_SERVER
         u8 mode = msg->mMode;
-        Facing facing = *(const Facing*)&msg->mFacing;
+        u16 id = p->mId;
         f32 x = p->mPos.x;
         f32 y = p->mPos.y;
-        u16 id = p->mId;
+        Facing facing = *(const Facing*)&msg->mFacing;
         if (BeginHostMsg(0x18A)) {
             HostWriteU16(id);
             HostWriteU8(mode);
@@ -3895,10 +3895,10 @@ extern "C" void fn_2_BC5F4(SPlayer* p, const PsPutAt* msg) {
         HostAddressParty(p);
 #ifdef MODULE_SERVER
         u8 mode = msg->mMode;
-        Facing facing = *(const Facing*)&p->mFacing;
+        u16 id = p->mId;
         f32 x = p->mPos.x;
         f32 y = p->mPos.y;
-        u16 id = p->mId;
+        Facing facing = *(const Facing*)&p->mFacing;
         if (BeginHostMsg(0x188)) {
             HostWriteU16(id);
             HostWriteU8(mode);

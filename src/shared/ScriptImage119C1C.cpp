@@ -203,8 +203,8 @@ int ScriptNameId(void* image, const char* name) {
 #pragma push
 #pragma opt_common_subs off
 int ScriptImage::NameId(const char* name) {
-    u8 hash;
     int mid;
+    u8 hash;
     u8* hashes;
     int lo;
     int hi;

@@ -75,8 +75,8 @@ void SAbioBox::V90(int noWarp) {
     }
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    u8 m44 = this->m44;
     u16 kind = unk2;
+    u8 m44 = this->m44;
     u16 id = mId;
     Facing facing = *(const Facing*)&mFacing;
     u16 m3E = this->m3EU;

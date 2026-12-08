@@ -31,8 +31,8 @@ PhenomenonDoppelganger::PhenomenonDoppelganger(s16 kind, s16 power) : Phenomenon
 void PhenomenonDoppelganger::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
     f32 x = mTarget->mPos.x;
-    f32 y = mTarget->mPos.y;
     Angle dir;
+    f32 y = mTarget->mPos.y;
     dir.value = NormalizeAngle(6.2831855f * fn_8001A8E0(&lbl_801ACAA4, 0, 360) / 360.0f);
     f32 toX;
     f32 toY;

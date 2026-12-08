@@ -514,8 +514,8 @@ void SAccountPlayer::SendAppear() {
     }
     if (ActionId(this) == 2) {
 #ifdef MODULE_SERVER
-        u16 me = mId;
         int event = CreatureEventId(this);
+        u16 me = mId;
 #else
         int event = CreatureEventId(this);
         u16 me = mId;
@@ -2074,8 +2074,8 @@ void SAccountPlayer::Recv10F(const MsgGift* msg) {
         HANG();
     }
     if (mHp > 0 && !CanGuard() && ActionId(this) != 2) {
-        u16 itemId = msg->mItem;
         u16 to = msg->mTo;
+        u16 itemId = msg->mItem;
         SItem* mine = (SItem*)fn_8001983C(gIdObjects, itemId);
         SCreature* c = mZone->Find(to);
         if (!mine) {

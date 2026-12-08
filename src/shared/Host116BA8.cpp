@@ -292,8 +292,8 @@ void TeamStartPoint(int team, int* zone, u16* point);
 // Deals the players into the five teams in rank order, back and forth
 // (0 1 2 3 4 4 3 2 1 0 0 1 ...), and sends each to its team's start.
 void AssignTeams() {
-    TeamPlayer* players[PLAYER_MAX];
     int n = 0;
+    TeamPlayer* players[PLAYER_MAX];
     for (u8 rank = 50; rank >= 1; rank--) {
         PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
         for (; it.mIndex < it.mEnd; it.Next()) {

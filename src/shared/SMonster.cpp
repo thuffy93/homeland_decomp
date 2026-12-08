@@ -972,8 +972,8 @@ SPlayer* SMonster::LastAttacker() {
 // players near it, by the square root of their number (0x26E).
 void SMonster::ShareExp() {
     u32 count = 0;
-    NearIter it = NearIter(&mPos, 25.0f, mZone);
     u16 ids[SCreatureList::MAX];
+    NearIter it = NearIter(&mPos, 25.0f, mZone);
     while (it.mCur < it.mEnd) {
         SCreature* c = *it.mCur;
         if (c->mHp > 0 && !SameTeam(this, c) && (c->mType == 0x8011 || c->mType == 0x8014)) {

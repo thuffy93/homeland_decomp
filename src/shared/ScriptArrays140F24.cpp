@@ -137,8 +137,8 @@ void ScriptArrayFilter(int argc, ScriptValue* argv) {
     for (int i = 1; i < argc; i++) {
         args[i] = argv[i + 1];
     }
-    ScriptManager* mgr = gScriptManager;
     ScriptMemberRef ref;
+    ScriptManager* mgr = gScriptManager;
     if (!isMethod) {
         if (!cls->FindVariableByName(name, &ref)) {
             while (true) {
