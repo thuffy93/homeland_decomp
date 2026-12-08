@@ -599,9 +599,10 @@ extern "C" void fn_3_34F54(CPlayer* player) {
 
 void CPlayer::VA8() {
     if (!(unk48 & 2)) {
-        mFloatText.unk90 = 7;
+        FloatText* t = &mFloatText;
+        t->unk90 = 7;
         u32 color = lbl_3_rodata_367D0;
-        mFloatText.Show(lbl_3_rodata_26910, &color);
+        t->Show(lbl_3_rodata_26910, &color);
         fn_8002A3F8(0x9D, GetPosition(), 100, 0, 1);
     }
     CCreature::VA8();
@@ -851,9 +852,10 @@ extern "C" void fn_3_35C84(CControllablePlayer* player, const MsgTechnique* msg)
     if (!msg->mForget) {
         char buf[0x100];
         sprintf(buf, lbl_3_rodata_26C90, AbioName(msg->mId));
-        player->mFloatText.unk90 = 0;
+        FloatText* t = &player->mFloatText;
+        t->unk90 = 0;
         u32 color = gFloatTextColor;
-        player->mFloatText.Show(buf, &color);
+        t->Show(buf, &color);
     }
     bool local = IsMyPlayerType(player);
     if (local) {
