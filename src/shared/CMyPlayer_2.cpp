@@ -909,7 +909,7 @@ extern "C" u8 fn_3_2D0CC() {
 
 extern "C" {
 extern const u32 lbl_3_rodata_367D8;          // a float text color (placeholder)
-int fn_80022E50(u8 chan);                     // (main.dol)
+u8 fn_80022E50(u8 chan);                      // (main.dol)
 void fn_8000C728(void* frame, const char* text, int a); // shows a message (main.dol)
 extern void* lbl_804D6FB8;                    // the message window (main.dol)
 }
@@ -922,11 +922,18 @@ extern "C" u8 fn_3_2D0E8(CMyPlayer* p, CItem* item) {
         { FloatText* ft = &p->mFloatText; ft->ShowColored(lbl_3_rodata_26BE4, lbl_3_rodata_367D8); }
         return 0;
     }
-    if (item->mId >= 0x84 && item->mId < 0x8A) {
+    switch (item->mId) {
+    case 0x84:
+    case 0x85:
+    case 0x86:
+    case 0x87:
+    case 0x88:
+    case 0x89:
         if (!fn_80022E50(sUnkC)) {
             fn_8000C728(lbl_804D6FB8, lbl_3_rodata_26B10, 1);
             return 0;
         }
+        break;
     }
     return 1;
 }
