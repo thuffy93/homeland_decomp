@@ -622,15 +622,15 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
         wy = 0.0f;
     }
     y += sy * wy;
-    f32 left = x - 116.0f * size;
     f32 top = y - 20.0f * size;
+    f32 left = x - 116.0f * size;
     f32 box[4];
     box[1] = top;
     box[0] = left + 16.0f * size;
     box[3] = top + 40.0f * size;
     box[2] = box[0] + 200.0f * size;
-    lbl_804D7CE6 = 2;
     int font = size * f->mFontSize;
+    lbl_804D7CE6 = 2;
     lbl_804D7CDC = (s16)font << 4;
     fn_8002F108();
     GXSetBlendMode(1, 4, 5, 0);
@@ -645,10 +645,10 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     case 0:
     case 1:
     case 2:
-        lit = f->mSel == i;
+        lit = i == f->mSel ? 1 : 0;
         break;
     case 3:
-        lit = f->mChosen == i;
+        lit = i == f->mChosen ? 1 : 0;
         break;
     }
     Color light;
