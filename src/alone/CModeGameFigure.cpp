@@ -528,10 +528,13 @@ void CModeGameFigure::Setup() {
         }
         fn_80037130(mGone[0]);
         inst = mGone[0]->Instance();
-        Pos3* p = &sFigures[shown].mPos;
-        inst->mPos.x = p->x;
-        inst->mPos.y = p->y;
-        inst->mPos.z = p->z;
+        FigureSpot* f = &sFigures[shown];
+        f32 x = f->mPos.x;
+        f32 y = f->mPos.y;
+        inst->mPos.x = x;
+        f32 z = f->mPos.z;
+        inst->mPos.y = y;
+        inst->mPos.z = z;
     } else {
         mGone[0] = NULL;
     }
@@ -544,14 +547,17 @@ void CModeGameFigure::Setup() {
         }
         fn_80037130(mGone[1]);
         inst = mGone[1]->Instance();
-        Pos3* p = &sFigures[out].mPos;
-        inst->mPos.x = p->x;
-        inst->mPos.y = p->y;
-        inst->mPos.z = p->z;
+        FigureSpot* f = &sFigures[out];
+        f32 x = f->mPos.x;
+        f32 y = f->mPos.y;
+        inst->mPos.x = x;
+        f32 z = f->mPos.z;
+        inst->mPos.y = y;
+        inst->mPos.z = z;
     } else {
         mGone[1] = NULL;
     }
-    if ((s8)lbl_8017C690[0x81] && fn_80006D30(14)) {
+    if (((s8*)lbl_8017C690)[0x81] && fn_80006D30(14)) {
         mGone[2] = fn_80036FB8(0x975, 0, 0, 5);
         if (!mGone[2]) {
             while (true) {
@@ -559,9 +565,12 @@ void CModeGameFigure::Setup() {
         }
         fn_80037130(mGone[2]);
         inst = mGone[2]->Instance();
-        inst->mPos.x = sFigures[14].mPos.x;
-        inst->mPos.y = sFigures[14].mPos.y;
-        inst->mPos.z = sFigures[14].mPos.z;
+        f32 x = sFigures[14].mPos.x;
+        f32 y = sFigures[14].mPos.y;
+        inst->mPos.x = x;
+        f32 z = sFigures[14].mPos.z;
+        inst->mPos.y = y;
+        inst->mPos.z = z;
     } else {
         mGone[2] = NULL;
     }
@@ -602,8 +611,8 @@ void CModeGameFigure::Setup() {
     Pos3 eye = {0.0f, 0.0f, 0.0f};
     eye.z = mCamDistance;
     f32 m[3][4];
-    f32 r[3][4];
     f32 t[3][4];
+    f32 r[3][4];
     PSMTXRotRad(m, 'x', 0.017453292f * mCamPitch);
     PSMTXRotRad(r, 'y', 0.017453292f * mCamYaw);
     PSMTXConcat(r, m, r);
