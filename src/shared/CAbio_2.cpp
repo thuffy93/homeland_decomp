@@ -14,6 +14,17 @@
 #include "game/StateCCP.h"
 #include "game/common.h"
 
+// The conditions each kind adds, with their effects.
+struct ConditionKind {
+    int mKind;
+    int mCondition;
+    int mEffect;
+};
+static const ConditionKind sConditionKinds[6] = {
+    {0x1B, 0xD, 0xC5}, {0x1F, 0xD, 0xC6}, {0x1C, 0xE, 0xC9},
+    {0x20, 0xE, 0xCA}, {0x1D, 0xF, 0xC7}, {0x21, 0xF, 0xC8},
+};
+
 #ifdef MODULE_ALONE
 // What a phenomenon reports (Phenomenon.h; declared here to keep the host's
 // headers out of this file). Alone only: the host writes it into its reply.
@@ -1021,14 +1032,11 @@ extern "C" void fn_3_F3D8(ActionTarget* t, CCreature* actor, int frame, const Ac
     SetConditionValue(r, condition, info[0]);
 }
 
-static const int sConditionsA[3] = {0x1B, 0x1C, 0x1D};
-static const int sConditionsB[3] = {0x1F, 0x20, 0x21};
-
 // Kinds 0x1E and 0x22: three conditions added, a frame apart.
 extern "C" void fn_3_F50C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
-    int kindsA[3] = {sConditionsA[0], sConditionsA[1], sConditionsA[2]};
-    int kindsB[3] = {sConditionsB[0], sConditionsB[1], sConditionsB[2]};
+    int kindsA[3] = {0x1B, 0x1C, 0x1D};
+    int kindsB[3] = {0x1F, 0x20, 0x21};
     s16 first = frame;
     CCondition* r = &target->mCondition;
     int kind;
@@ -1781,16 +1789,6 @@ extern "C" void fn_3_10944(u8 effect, CCreature* c, int frame) {
     }
 }
 
-// The conditions each kind adds, with their effects.
-struct ConditionKind {
-    int mKind;
-    int mCondition;
-    int mEffect;
-};
-static const ConditionKind sConditionKinds[6] = {
-    {0x1B, 0xD, 0xC5}, {0x1F, 0xD, 0xC6}, {0x1C, 0xE, 0xC9},
-    {0x20, 0xE, 0xCA}, {0x1D, 0xF, 0xC7}, {0x21, 0xF, 0xC8},
-};
 
 extern "C" void fn_3_10AB8(ActionTarget* t, int kind, int* condition, int* effect, const u8** info) {
     if (info) {
