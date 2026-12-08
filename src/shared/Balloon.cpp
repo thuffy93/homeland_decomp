@@ -895,8 +895,8 @@ void Balloon::ClearIcon() {
         }
     }
     char* s = Line(line);
-    char* p = s;
     u8 lead = 0;
+    char* p = s;
     int width = mWidth;
     int n = 0;
     while (n < width) {

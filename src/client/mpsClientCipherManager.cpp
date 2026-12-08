@@ -1157,8 +1157,8 @@ void mpsClientCipherManager::CountHeap(const MpsCipherConfig* config) {
     if (ids) {
         u16 count = config->mPlainIdCount;
         if (count) {
-            u16 max = 0;
             u16 min = 0xFFFF;
+            u16 max = 0;
             for (int i = 0; i < count; i++) {
                 u16 id = ids[i];
                 if (id < min) {

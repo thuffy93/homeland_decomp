@@ -3330,8 +3330,8 @@ extern "C" void fn_3_268F4(CCreature* c, const u8* msg) {
 #pragma push
 #pragma optimization_level 2
 extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
-    int kind = msg[2];
     EffectParam param;
+    int kind = msg[2];
     param.unk4 = *(const s16*)(msg + 4);
     int motions[5] = {0xB0, 0xB1, 0xB2, 0xB3, 0xB4};
     int motion = motions[kind - 2];

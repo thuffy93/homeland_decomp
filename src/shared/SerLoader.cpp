@@ -413,8 +413,8 @@ static inline f32 Max3(f32 a, f32 b, f32 c) {
 // 32) stands on walkable ground clear of the walls.
 u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius) {
     f32 dx, dz;
-    Vec3 v[3];
     int cell;
+    Vec3 v[3];
     Vec3 pts[32];
     if ((s8)count > 0x20) {
         HANG();

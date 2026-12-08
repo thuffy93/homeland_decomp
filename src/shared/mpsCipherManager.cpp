@@ -154,8 +154,8 @@ u8 mpsCipherManager::Accept(const u8* in, u32 size, u8* out, u32* outSize) {
         return 0;
     }
     u16 length = *(u16*)(p + 2);
-    u32 rest = n - 4;
     u8* q = p + 4;
+    u32 rest = n - 4;
     if (rest < length) {
         return 0;
     }
