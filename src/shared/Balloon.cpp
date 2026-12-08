@@ -33,6 +33,8 @@ static struct BalloonView {
 
 // The head of the file's constants (see CCreature.cpp): a header colour
 // pair, an action parameter and a table this file never reads.
+// (Not in the server's copy.)
+#ifndef MODULE_SERVER
 static const u32 sHeaderColors[4] = {0xEBEBEBE6, 0x10101010, 0, 0};
 static const u32 sReflectParam[2] = {6, 0};
 static const u32 sUnkTable[116] = {
@@ -52,6 +54,7 @@ static const u32 sUnkTable[116] = {
     0x1, 0x1, 0x1EC, 0x1070108, 0x109010A, 0x112012F, 0x1300140, 0xFFFF0000,
     0x1070108, 0x109010A, 0x12F0130, 0x140FFFF,
 };
+#endif
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
@@ -158,18 +161,22 @@ void Balloon::SetLineChar(int line, int i, char c) {
 
 // The characters typing makes no sound for.
 static const u16 sSilent[7] = {0x8164, 0x8142, 0x8145, 0x8149, 0x8148, '\r', '\n'};
+#ifndef MODULE_SERVER // (not in the server's copy)
 // The balloon colours: by side, and for the wait mark.
 static const TextColor sColorNeutral = {0xB4, 0xB4, 0xB4, 0x5A};
 static const TextColor sColorEnemy = {0xB4, 0xB4, 0x6E, 0x5A};
 static const TextColor sColorOther = {0xB4, 0x5A, 0x5A, 0x5A};
 static const TextColor sColorAlly = {0x64, 0xB4, 0x64, 0x5A};
 static const TextColor sColorMark = {0x80, 0x80, 0x80, 0x80};
+#endif
 // The screen edges a point was outside (loaded from memory). Weak, so that
 // the code addresses them by symbol (as the original does) though they are
 // defined above it.
+#ifndef MODULE_SERVER // (the server defines them with the left edge)
 __declspec(weak) extern const u16 sEdgeTop = 1;
 __declspec(weak) extern const u16 sEdgeBottom = 2;
 __declspec(weak) extern const u16 sEdgeRight = 8;
+#endif
 
 struct TexRect;
 extern "C" {
@@ -1223,6 +1230,11 @@ extern "C" void fn_3_B3A4(Balloon* b, CCreature* owner) {
 __declspec(weak) extern const u16 sTyping = 1;
 __declspec(weak) extern const u16 sFlag2 = 2;
 __declspec(weak) extern const u16 sEdgeLeft = 4;
+#ifdef MODULE_SERVER
+__declspec(weak) extern const u16 sEdgeRight = 8;
+__declspec(weak) extern const u16 sEdgeTop = 1;
+__declspec(weak) extern const u16 sEdgeBottom = 2;
+#endif
 
 extern "C" void fn_3_B598(Balloon* b, u8 on) {
     if (on) {
