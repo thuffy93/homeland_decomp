@@ -91,7 +91,11 @@ void fn_3_9EE0C(Spot* s);  // a frame
 void fn_3_9EEF8(Spot* s);  // stops it
 
 void fn_3_9E530() {
+#ifdef MODULE_ALONE
+    sSpots.Create(2, 0x1C, 0x30, (int)"SpotSystem"); // alone: room for 48
+#else
     sSpots.Create(2, 0x1C, 0x41, (int)"SpotSystem");
+#endif
 }
 
 void fn_3_9E56C() {
@@ -138,7 +142,8 @@ void fn_3_9E6C4() {
     if (gLocalPlayer[0x72D] && *(u32*)(gLocalPlayer + 0x730) >= 4) {
         menu = 1;
     }
-    if (!menu) {
+    switch (menu) {
+    case 0:
     fn_8002FF78();
     fn_800300A0();
     fn_8002FF78();
@@ -162,8 +167,9 @@ void fn_3_9E6C4() {
     GXSetTevOp(0, 3);
     fn_8002EC24(6);
     SpotVec origin = {0.0f, 0.0f, 0.0f};
-    origin.x = (f32)(lbl_801ACACC.mX - 0x28);
-    origin.y = (f32)(int)lbl_801ACACC.mY;
+    Viewport* vp = &lbl_801ACACC;
+    origin.x = (f32)(vp->mX - 0x28);
+    origin.y = (f32)(int)vp->mY;
     CellArrayIterator3 it(&sSpots);
     while (!it.IsEnd()) {
         Spot* s = (Spot*)it.Get();
@@ -180,10 +186,10 @@ void fn_3_9E6C4() {
                     !(pos.y - size.y >= 1.0f)) {
                     f32 u = 0.5f + 0.5f * pos.x;
                     f32 v = 0.5f + -0.5f * pos.y;
-                    size.y = 0.5f * size.y * (f32)lbl_801ACACC.mHeight;
+                    size.y = 0.5f * size.y * (f32)vp->mHeight;
                     size.x = size.y / 0.8958333f;
-                    pos.x = origin.x + u * (f32)lbl_801ACACC.mWidth;
-                    pos.y = origin.y + v * (f32)lbl_801ACACC.mHeight;
+                    pos.x = origin.x + u * (f32)vp->mWidth;
+                    pos.y = origin.y + v * (f32)vp->mHeight;
                     GXBegin(0x80, 0, 4);
                     GXWGFifo.f32 = pos.x - size.x;
                     GXWGFifo.f32 = pos.y - size.y;
@@ -219,6 +225,7 @@ void fn_3_9E6C4() {
     SpotColor shade = {0, 0, 0, 0};
     shade.a = lbl_3_bss_5B789;
     fn_8002F5A4(0, 0, -0x46, 0x280, 0x1E0, (const Color*)&shade);
+    break;
     }
     }
 }
