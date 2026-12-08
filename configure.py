@@ -1314,7 +1314,7 @@ config.libs += [
             Object(NonMatching, "alone/unk_01A960.cpp"),
             Object(Matching, "alone/mtNetStreamInputBuffer.cpp"),
             Object(NonMatching, "alone/unk_01B2A4.cpp"),
-            Object(NonMatching, "alone/unk_01B72C.cpp"),
+            Object(Matching, "alone/unk_01B72C.cpp"),
             Object(Matching, "alone/unk_01B8AC.cpp"),
             Object(Matching, "alone/unk_01BC4C.cpp"),
             Object(Matching, "alone/unk_01BD74.cpp"),

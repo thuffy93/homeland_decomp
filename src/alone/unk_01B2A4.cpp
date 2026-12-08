@@ -9,7 +9,7 @@
 
 u32 MsgWriterRemaining(MsgWriter* writer);
 extern "C" {
-extern int lbl_2_bss_2C88;    // connected (unk_01B72C.cpp)
+extern int lbl_2_bss_2C88;    // connected (below)
 }
 int GetModeFrameCount();
 
@@ -39,6 +39,9 @@ LocalLink sLink;
 static GameObject sHost;
 LocalMessage sMessage;
 static int sLastState;
+extern "C" {
+int lbl_2_bss_2C88 __attribute__((aligned(8))); // the host is connected (8-aligned in the original's .bss)
+}
 
 extern "C" int fn_2_1B2A8(LocalLink* link) {
     lbl_2_bss_2C88 = 1;

@@ -43,6 +43,9 @@ public:
 
 // Two countdowns, each with its start value (unk_01BD74.cpp).
 struct Countdowns {
+    Countdowns() {
+        Clear();
+    }
     void Clear();
     void Set(s16 a, s16 b);
     void Tick();

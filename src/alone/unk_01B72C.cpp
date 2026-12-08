@@ -4,7 +4,6 @@
 #include "game/common.h"
 
 extern "C" {
-int lbl_2_bss_2C88; // the host is connected
 int lbl_2_bss_2CE4;
 int lbl_2_bss_2CE8;
 int lbl_2_bss_2CEC;
