@@ -68,7 +68,7 @@ void fn_3_6F6AC(TalkWindow* w);
 }
 
 extern "C" void fn_3_6F2E8(TalkWindow* w, const MenuPoint* pos, void* user, MenuStack* stack, int lines, int length,
-                           const char* text, u8 cursor) {
+                           const char* text, int cursor) {
     memcpy(w, text, length);
     char* p = w->mText;
     int width = 0x28;
@@ -127,8 +127,10 @@ extern "C" void fn_3_6F4B8(TalkWindow* w) {
 }
 
 extern "C" int fn_3_6F500(void* user, MenuGray* menu, int sel) {
-    u16 id = *(u16*)user;
-    u8 line = WindowOf(user)->mLines[sel];
+    u8 line;
+    u16 id;
+    id = *(u16*)user;
+    line = WindowOf(user)->mLines[sel];
     if (NetMsgBegin(0x11F)) {
         NetMsgWriteU16(id);
         NetMsgWriteS32(line);
