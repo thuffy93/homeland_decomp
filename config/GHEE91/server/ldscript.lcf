@@ -1,0 +1,24 @@
+SECTIONS
+{
+    GROUP:
+    {
+        $SECTIONS
+    }
+}
+
+FORCEACTIVE
+{
+    $FORCEACTIVE
+}
+
+// TUs that contain only their header statics' __sinit (local, so
+// FORCEACTIVE can't name it): mwld drops an object none of whose symbols
+// is referenced, so the original build must have forced these in.
+FORCEFILES
+{
+    unk_02F50C.o
+    unk_094BFC.o
+    unk_0AD988.o
+    unk_0E045C.o
+    unk_0E6B44.o
+}

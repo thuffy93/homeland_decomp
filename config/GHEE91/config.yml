@@ -73,6 +73,7 @@ modules:
   hash: f1515edd344f14d37d23e8dfbce4cd447db22de2
   symbols: config/GHEE91/alone/symbols.txt
   splits: config/GHEE91/alone/splits.txt
+  ldscript_template: config/GHEE91/alone/ldscript.lcf
   links: []
   # Loops that branch back to their own function entry; the original
   # linker resolved these in place, so suppress the generated REL14 relocs.
@@ -89,6 +90,7 @@ modules:
   hash: facfb1527bb84c9eb4e8fa342387f24312b14355
   symbols: config/GHEE91/client/symbols.txt
   splits: config/GHEE91/client/splits.txt
+  ldscript_template: config/GHEE91/client/ldscript.lcf
   links: []
   # Loops that branch back to their own function entry; the original
   # linker resolved these in place, so suppress the generated REL14 relocs.
@@ -102,6 +104,7 @@ modules:
   hash: 7858f9b3ec59e6511ab37ed5eb2acb36fffd19dd
   symbols: config/GHEE91/server/symbols.txt
   splits: config/GHEE91/server/splits.txt
+  ldscript_template: config/GHEE91/server/ldscript.lcf
   links: []
   # Loops that branch back to their own function entry; the original
   # linker resolved these in place, so suppress the generated REL14 relocs.
