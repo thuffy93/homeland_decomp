@@ -42,8 +42,6 @@ int fn_3_89B94(MenuNumber* menu, IpInput* in);
 int fn_3_89BB4(MenuNumber* menu, IpInput* in);
 }
 
-// The cursor's brackets, by field.
-static const u8 sBrackets[5][2] = {{0, 4}, {6, 10}, {12, 16}, {18, 22}, {23, 28}};
 // The frames' closed flag.
 static const u8 sClosed = 0x40;
 
@@ -144,6 +142,8 @@ extern "C" void fn_3_898D8(IpInput* in) {
         }
     }
     char text[0x80];
+    // The cursor's brackets, by field.
+    static const u8 sBrackets[5][2] = {{0, 4}, {6, 10}, {12, 16}, {18, 22}, {23, 28}};
     sprintf(text, sFormat, in->mAddress[0], in->mAddress[1], in->mAddress[2], in->mAddress[3]);
     text[sBrackets[in->mCursor][0]] = '[';
     text[sBrackets[in->mCursor][1]] = ']';
