@@ -11,7 +11,8 @@ static const u32 sWindowStyle[2] = {0xEBEBEBE6, 0x10101010};
 // The name and comment windows' centres.
 static const f32 sBoxCenters[2][2] = {{320.0f, 80.0f}, {320.0f, 400.0f}};
 static const char sHelpText[] = "\xBB\x42 Button\xB0: Quit & Return";
-static const f32 sCamTarget[3] = {0.0f, 3.5f, -10.0f};
+// The camera's target (8-aligned in the original's .rodata).
+static const f32 sCamTarget[3] __attribute__((aligned(8))) = {0.0f, 3.5f, -10.0f};
 
 #include "game/common.h"
 #include "game/Mode.h"
