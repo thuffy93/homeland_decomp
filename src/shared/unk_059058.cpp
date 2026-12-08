@@ -195,7 +195,7 @@ extern "C" void fn_3_5919C(CControllablePlayer* p) {
     fn_8002FAA4(1, 3, fill);
     switch (side) {
     case 1:
-        fn_8002FC3C(&lbl_800F49C8, hpBar->x + 6, hpBar->y, hpBar->x + hpFill + 7, hpBar->y + 0x17, 0);
+        fn_8002FC3C(&lbl_800F49C8, hpBar->x + 6, hpBar->y, hpBar->x + 7 + hpFill, hpBar->y + 0x17, 0);
         break;
     case 2:
         fn_8002FC3C(&lbl_800F49B8, hpBar->x + 6, hpBar->y, hpBar->x + hpFill + 7, hpBar->y + 0x17, 0);
@@ -215,7 +215,7 @@ extern "C" void fn_3_5919C(CControllablePlayer* p) {
         fn_8002FAA4(powerCount + 2, 3, white);
         fn_8002FC3C(&lbl_800F4958, frame->x, frame->y + 0x18, frame->x + 0x53, frame->y + 0x2F, 0);
         DRAW_DIGITS(powerDigits, powerCount, powerDigitPos, 0, 0, 0xF, 0x17);
-        fn_8002FC3C(&lbl_800F49A8, sPowerBarPos[sub].x + 6, sPowerBarPos[sub].y, sPowerBarPos[sub].x + powerFill + 7,
+        fn_8002FC3C(&lbl_800F49A8, sPowerBarPos[sub].x + 6, sPowerBarPos[sub].y, sPowerBarPos[sub].x + 7 + powerFill,
                     sPowerBarPos[sub].y + 0x17, 0);
         fn_8002FC38();
     }

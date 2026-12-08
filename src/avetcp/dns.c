@@ -1567,7 +1567,7 @@ void fn_80087904(DnsResult* r) {
                     break;
                 }
                 p = p + 1 + c;
-                len = c + len + 1;
+                len = c + 1 + len;
             }
             r->mNameLen = len;
         } else {

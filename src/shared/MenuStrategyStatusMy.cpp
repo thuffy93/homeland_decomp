@@ -381,7 +381,7 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         strcpy(text, STR_CLEAR_POINTS);
         int x = fn_8002DF28(pos.x + 0x12, pos.y + 0x46, 0, text);
         fn_8001B600(lbl_804D6DB0, text, 12);
-        x += fn_8002DF28(pos.x + x + 0x12, pos.y + 0x46, 0, text);
+        x += fn_8002DF28(pos.x + 0x12 + x, pos.y + 0x46, 0, text);
         if (strlen(text) >= 0x20) {
             while (true) {
             }
@@ -927,7 +927,7 @@ extern "C" void fn_3_6DCA8(const MenuStrategyStatusMy* s, const MenuPoint& pos, 
     lbl_804D7CE6 = 2;
     char text[0x10];
     sprintf(text, "%d", c->mLevel);
-    fn_8002DF28(pos.x + w + 0x78, pos.y + 3, 0, text);
+    fn_8002DF28(pos.x + 0x78 + w, pos.y + 3, 0, text);
     fn_3_59D98(pos.x + 0xA0, pos.y, c, 0xFF, s->mFrame);
 }
 

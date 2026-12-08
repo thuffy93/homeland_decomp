@@ -318,7 +318,7 @@ extern "C" void fn_3_62914(MenuFrameJintoriStatus* f, const MenuPoint* at, int w
     int y1 = y + 0x18;
     Piece(&lbl_800F4698, x1, y, w + x1, y1);
     int x2 = w + x1;
-    Piece(&lbl_800F46A8, x2, y, x + w + 0x30, y1);
+    Piece(&lbl_800F46A8, x2, y, x + 0x30 + w, y1);
     int x3 = x + w + 0x30;
     int y2 = h + y1;
     Piece(&lbl_800F46B8, x, y1, x1, y2);
