@@ -1683,6 +1683,7 @@ static int PollPpp() {
         sStatus = 0;
         switch (p.mError) {
         case 0:
+            return 0x14;
         case 1:
             return 0x14;
         case 2:
@@ -1712,10 +1713,16 @@ static int PollPpp() {
         case 14:
             return 0x11;
         case 15:
+        case 16:
+        case 17:
+        case 18:
             return 0x12;
         default:
             return 0x14;
         }
+    case 9:
+    case 10:
+        break;
     }
     mpsNetSettings* s = &sSettings;
     if (s->mCallback && !s->mCallback(sStatus, s->mContext)) {
