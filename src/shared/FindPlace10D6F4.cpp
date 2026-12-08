@@ -1,6 +1,6 @@
 // Finding a free spot near a point in an area (alone unk_10D6F4, server
-// unk_0647C8): try 19 small offsets (first also rejecting spots another
-// object stands on), then the point itself, then the area's own placement.
+// unk_0647C8): try small offsets (19 alone, 44 server; first also
+// rejecting spots another object stands on), then the point itself, then the area's own placement.
 // Names are placeholders.
 // NONMATCHING: CanPlace (99.8%): the original puts `start` below the
 // object range on the stack.
@@ -31,10 +31,23 @@ struct ObjectRange {
     PlaceObject** mCur;
 };
 
-static const s8 sPlaceOffsets[19][2] = {
+#ifdef MODULE_SERVER
+// The server tries three rings (5, 10 and 15 away), then the close ones.
+#define PLACE_COUNT 44
+static const s8 sPlaceOffsets[PLACE_COUNT][2] = {
+    {0, 0},     {5, 0},     {0, 5},    {-5, 0},   {0, -5},    {10, 0},    {8, 4},     {5, 8},     {0, 10},
+    {-4, 8},    {-8, 4},    {-10, 0},  {-8, -4},  {-5, -8},   {0, -10},   {5, -8},    {8, -5},    {15, 0},
+    {14, 4},    {11, 9},    {8, 12},   {3, 14},   {-1, 14},   {-6, 13},   {-10, 11},  {-13, 7},   {-14, 2},
+    {-14, -2},  {-13, -7},  {-10, -11}, {-6, -13}, {-1, -14}, {3, -14},   {8, -12},   {11, -9},   {14, -4},
+    {2, 0},     {1, 1},     {0, 2},    {-1, 1},   {-2, 0},    {-1, -1},   {0, -2},    {1, -1},
+};
+#else
+#define PLACE_COUNT 19
+static const s8 sPlaceOffsets[PLACE_COUNT][2] = {
     {0, 0}, {5, 0}, {0, 5}, {-5, 0}, {0, -5}, {10, 0}, {6, 7}, {-2, 9}, {-9, 4}, {-9, -4},
     {-2, -9}, {6, -7}, {2, 0}, {1, 1}, {0, 2}, {-2, 1}, {-2, -1}, {0, -2}, {1, -1},
 };
+#endif
 
 static inline bool Differs(const Vec3& a, const Vec3& b) {
     return a.x != b.x || a.y != b.y || a.z != b.z;
@@ -46,26 +59,26 @@ void FindPlace(Vec2* out, Camera* area, const Vec2* pos, PlaceObject* obj, u8 st
     Vec2 spot;
     int i;
     if (strict) {
-        for (i = 0; i < 19; i++) {
+        for (i = 0; i < PLACE_COUNT; i++) {
             spot.x = pos->x + sPlaceOffsets[i][0];
             spot.y = pos->y + sPlaceOffsets[i][1];
             if (CanPlace(area, &spot, pos, obj, 1)) {
                 break;
             }
         }
-        if (i < 19) {
+        if (i < PLACE_COUNT) {
             *out = spot;
             return;
         }
     }
-    for (i = 0; i < 19; i++) {
+    for (i = 0; i < PLACE_COUNT; i++) {
         spot.x = pos->x + sPlaceOffsets[i][0];
         spot.y = pos->y + sPlaceOffsets[i][1];
         if (CanPlace(area, &spot, pos, obj, 0)) {
             break;
         }
     }
-    if (i < 19) {
+    if (i < PLACE_COUNT) {
         *out = spot;
         return;
     }
