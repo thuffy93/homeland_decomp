@@ -666,7 +666,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     fn_8002FFD4();
     GXSetChanMatColor(4, *(Color*)&text);
     int w = fn_8002D72C(label);
-    fn_8002DF28((int)(x - 0.5f * w), (int)(y - 0.5f * (s16)font), 0, label);
+    fn_8002DF28((int)(x - w / 2.0f), (int)(y - 0.5f * (s16)font), 0, label);
 }
 
 SpiralColor MenuItemSpiral::GetColor(void* user) {

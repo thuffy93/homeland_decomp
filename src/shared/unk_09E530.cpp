@@ -184,7 +184,7 @@ void fn_3_9E6C4() {
                 PSMTX44MultVec(gTFHProjMtx, &size, &size);
                 if (!(pos.x + size.y <= -1.0f) && !(pos.x - size.y >= 1.0f) && !(pos.y + size.y <= -1.0f) &&
                     !(pos.y - size.y >= 1.0f)) {
-                    f32 u = 0.5f + 0.5f * pos.x;
+                    f32 u = 0.5f + pos.x / 2.0f;
                     f32 v = 0.5f + -0.5f * pos.y;
                     size.y = 0.5f * size.y * (f32)vp->mHeight;
                     size.x = size.y / 0.8958333f;

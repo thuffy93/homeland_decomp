@@ -564,7 +564,7 @@ extern "C" void fn_800124D8(MenuFrameRing* frame, u32 index) {
     lbl_804D7CE6 = 2;
     GXSetChanMatColor(4, text);
     int w = fn_8002D72C(label);
-    fn_8002DF28((int)(x - 0.5f * w), (int)(y - 0.5f * size), 0, label);
+    fn_8002DF28((int)(x - w / 2.0f), (int)(y - 0.5f * size), 0, label);
 }
 
 // How many slots apart two items are around the ring.

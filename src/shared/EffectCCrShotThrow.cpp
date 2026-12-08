@@ -70,7 +70,7 @@ u8 EffectCCrShotThrow::IsDone() {
         mStartY = hand.y;
         Vec2 dest;
         fn_80008738(&dest, &mDest);
-        mHeight = 0.5f * fn_8000874C(&owner->mPos, &dest);
+        mHeight = fn_8000874C(&owner->mPos, &dest) / 2.0f;
     } else {
         f32 k = 1.0f / (left + 1);
         f32 p = t / (mFrames / 2.0f);
