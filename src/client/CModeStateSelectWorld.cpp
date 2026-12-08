@@ -342,14 +342,13 @@ extern "C" void fn_3_5F588(CModeStateSelectWorld* state) {
 
 static int ChooseWorld(MenuSwitch* menu, void* user, int sel) {
     CModeStateSelectWorld* state = (CModeStateSelectWorld*)user;
-    WorldListItem* w = &sList.mWorlds[sel];
-    if ((u32)w->mMax >= 0x23) {
+    if ((u32)sList.mWorlds[sel].mMax >= 0x23) {
         fn_8000D6F4(lbl_3_rodata_26F4C, 3, sCurrent, fn_3_5F810);
         state->mState = 4;
         return 0;
     }
     sSelected = sel;
-    if (w->mPassword[0]) {
+    if (sList.mWorlds[sel].mPassword[0]) {
         fn_8001BCF4(8, 0, 0, fn_3_5F418, 0, 0, -1, 3);
         lbl_804D58A8 = 0x108;
         lbl_804D58AA = 0xF2;
