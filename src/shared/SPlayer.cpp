@@ -4028,7 +4028,9 @@ extern "C" void fn_2_BC9A4(SPlayer* p, const PsU16* msg) {
         EndHostMsg();
     }
 #ifdef MODULE_SERVER
-    u16 ids[2] = {msg->mValue, 0};
+    u16 ids[2];
+    ids[0] = msg->mValue;
+    ids[1] = 0;
     gActingList.CreatureCall1((int)ids, p->mId);
 #endif
 }
