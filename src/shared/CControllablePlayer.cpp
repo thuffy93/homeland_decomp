@@ -1076,11 +1076,7 @@ bool CControllablePlayer::BindMenuItemDefense::IsUsable(void* user) {
     if (((Condition*)((int)status))->IsActionLocked() || ((u8*)status)[2] == 3) {
         return 0;
     }
-    u8 usable = 0;
-    if (!player->V74() && !player->V78()) {
-        usable = 1;
-    }
-    return usable;
+    return !player->V74() && !player->V78() ? 1 : 0;
 }
 
 int CControllablePlayer::BindMenuItemEscape::Run(void* user) {
@@ -1196,11 +1192,7 @@ int CControllablePlayer::BmiRingDefense::IsEnabled(void* user) {
     if (((Condition*)((int)status))->IsActionLocked() || ((u8*)status)[2] == 3) {
         return 0;
     }
-    u8 usable = 0;
-    if (!player->V74() && !player->V78()) {
-        usable = 1;
-    }
-    return usable;
+    return !player->V74() && !player->V78() ? 1 : 0;
 }
 
 int CControllablePlayer::BmiRingDefense::Run(void* user, Menu* menu) {
