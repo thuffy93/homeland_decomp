@@ -481,16 +481,6 @@ void CameraFollow::SetPitch(f32 pitch, int frames, int ease) {
 }
 #endif
 
-static inline f32 WrapDegrees(f32 a) {
-    while (a < 0.0f) {
-        a += 360.0f;
-    }
-    while (a > 360.0f) {
-        a -= 360.0f;
-    }
-    return a;
-}
-
 #ifndef MODULE_SERVER
 void CameraFollow::SetRoll(f32 roll, int frames, int ease) {
     if (frames < 0) {
@@ -514,7 +504,12 @@ void CameraFollow::SetRoll(f32 roll, int frames, int ease) {
     } else {
         f32 from = mRoll;
         if (0.0f == roll) {
-            from = WrapDegrees(from);
+            while (from < 0.0f) {
+                from += 360.0f;
+            }
+            while (from > 360.0f) {
+                from -= 360.0f;
+            }
             if (from > 180.0f) {
                 roll = 360.0f;
             }
