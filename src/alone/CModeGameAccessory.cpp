@@ -437,10 +437,12 @@ struct UV {
 };
 
 static inline void SetUV(UV* uv, const Sprite* s) {
-    uv->u0 = s->u;
-    uv->u1 = s->u + s->w;
-    uv->v0 = s->v;
-    uv->v1 = s->v + s->h;
+    int v = s->v;
+    int u = s->u;
+    uv->u0 = u;
+    uv->v0 = v;
+    uv->u1 = u + s->w;
+    uv->v1 = v + s->h;
 }
 
 static inline void DrawSprite(UV* uv, const Sprite* s) {
