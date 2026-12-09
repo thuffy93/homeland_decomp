@@ -592,6 +592,23 @@ static inline f32 Ease(s16 left, s16 total, int ease) {
     return k;
 }
 
+// The same, read from a tween.
+static inline f32 Ease(const CameraTween& t) {
+    f32 k = 1.0f;
+    if (t.mTotal > 1 && t.mEase != 0) {
+        f32 span = t.mEase > 0 ? 2.0f : 2.0f;
+        f32 half = span * 0.5f;
+        f32 step = span / (t.mTotal - 1);
+        if (t.mEase > 0) {
+            k = step * (t.mTotal - t.mFrames);
+        } else {
+            k = t.mFrames * step;
+        }
+        k = k - half + 1.0f;
+    }
+    return k;
+}
+
 // The target's tween (dropped when the followed creature moves away).
 #ifndef MODULE_SERVER
 extern "C" u8 fn_3_18478(CameraFollow* f) {
@@ -645,7 +662,7 @@ extern "C" u8 fn_3_186E4(CameraFollow* f) {
         if (--f->mPitchTween.mFrames == 0) {
             f->mCur.mPitch = f->mPitchTween.mTarget;
         } else {
-            f->mCur.mPitch = f->mCur.mPitch + f->mPitchTween.mStep * Ease(f->mPitchTween.mFrames, f->mPitchTween.mTotal, f->mPitchTween.mEase);
+            f->mCur.mPitch = f->mCur.mPitch + f->mPitchTween.mStep * Ease(f->mPitchTween);
         }
     }
     return changed;
@@ -660,7 +677,7 @@ extern "C" u8 fn_3_187EC(CameraFollow* f) {
         if (--f->mDistTween.mFrames == 0) {
             f->mCur.mDistance = f->mDistTween.mTarget;
         } else {
-            f->mCur.mDistance = f->mCur.mDistance + f->mDistTween.mStep * Ease(f->mDistTween.mFrames, f->mDistTween.mTotal, f->mDistTween.mEase);
+            f->mCur.mDistance = f->mCur.mDistance + f->mDistTween.mStep * Ease(f->mDistTween);
         }
     }
     return changed;
@@ -684,7 +701,7 @@ extern "C" u8 fn_3_188F4(CameraFollow* f) {
         if (--f->mRollTween.mTween.mFrames == 0) {
             f->mRoll = f->mRollTween.mTween.mTarget;
         } else {
-            f->mRoll = f->mRoll + f->mRollTween.mTween.mStep * Ease(f->mRollTween.mTween.mFrames, f->mRollTween.mTween.mTotal, f->mRollTween.mTween.mEase);
+            f->mRoll = f->mRoll + f->mRollTween.mTween.mStep * Ease(f->mRollTween.mTween);
         }
     }
     return changed;
