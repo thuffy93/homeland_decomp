@@ -55,7 +55,7 @@ public:
 
     virtual const char* GetLabel(void* user) {
         RingUse use = GetUse(user);
-        int kind = use.mKind;
+        const int& kind = use.mKind;
         return kind < 7 ? lbl_3_data_14804[kind] : sNone;
     }
     virtual int IsEnabled(void* user) {
@@ -69,13 +69,14 @@ public:
         return ok;
     }
     virtual int Run(void* user, Menu* menu) {
-        CItem* item = fn_3_2E6F4((CMyPlayer*)user);
-        RingUse use = GetUse(user);
-        return fn_3_2E758((CMyPlayer*)user, menu, item, &use.mKind);
+        CMyPlayer* p = (CMyPlayer*)user;
+        CItem* item = fn_3_2E6F4(p);
+        RingUse use = GetUse(p);
+        return fn_3_2E758(p, menu, item, &use.mKind);
     }
     // What the command does to the item (5 becomes 6 when the HUD points
     // at a creature that is sunk).
-    virtual RingUse GetUse(void* user) {
+    virtual RingUse GetUse(void* user) const {
         int command = mCommand;
         if (command == 5) {
             CCreature* target = ((CControllablePlayer*)user)->GetData()->mHud.Target();
@@ -94,7 +95,7 @@ class MIRingPCPeculiarCommand : public MIRingPC {
 public:
     MIRingPCPeculiarCommand() : MIRingPC(0xFF) {}
 
-    virtual RingUse GetUse(void* user) {
+    virtual RingUse GetUse(void* user) const {
         CItem* item = fn_3_2E6F4((CMyPlayer*)user);
         for (u32 i = 0; i < 3; i++) {
             RingUse use(sPeculiarKinds[i]);
