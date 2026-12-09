@@ -15,6 +15,7 @@ extern u8 * lbl_804D8BE4;
 extern u8 * lbl_804D8BE8;
 extern u8 lbl_804A21F8[];
 extern u8 lbl_804D8BD4[4];
+extern void (*lbl_804D8BD8)(s32 status, u8 *info); /* the link-up callback */
 
 s16 GetEtherLinkState();
 s32 dix_init();
@@ -103,143 +104,183 @@ s32 fn_80081C8C(s16 arg0) {
     return 0;
 }
 
-void fn_80081DA0(void) {
-    s32 sp30;
-    u8 *sp14;
-    u8 *sp18;
-    u8 *sp1C;
-    u8 *sp24;
-    s16 sp10;
-    s16 temp_r29;
-    s16 temp_r29_2;
-    s16 temp_r30;
-    s16 temp_r3;
-    s16 var_r0;
-    s16 var_r0_3;
-    s16 var_r0_4;
-    s16 var_r0_5;
-    u8 * temp_r3_2;
-    u8 *temp_r30_2;
-    u32 var_r0_2;
-    u8 *var_r4;
-    u8 *var_r4_2;
-    u8 *var_r4_3;
+/* An ARP cache entry (0x20 bytes) in lbl_804A21F8's table. */
+typedef struct {
+    s16 mUsed;    /* 0x00 */
+    s16 mIf;      /* 0x02 */
+    s16 m4;       /* 0x04 */
+    s16 mH;       /* 0x06 */
+    s16 mIdx;     /* 0x08 */
+    s16 mA;       /* 0x0A */
+    s16 mC;       /* 0x0C */
+    u8 mHwLen;    /* 0x0E */
+    u8 mPLen;     /* 0x0F */
+    s16 m10;      /* 0x10 */
+    u8 mHw[6];    /* 0x12 */
+    u8 mProto[4]; /* 0x18 */
+    s32 m1C;      /* 0x1C */
+} ArpEnt;
+/* An address entry (0x18 bytes) in lbl_804A21F8's second table. */
+typedef struct {
+    s16 mUsed;    /* 0x00 */
+    u8 pad2[3];
+    u8 mLen;      /* 0x05 */
+    u8 pad6[0x12 - 6];
+    u8 mAddr[6];  /* 0x12 */
+} ArpAddr;
+typedef struct {
+    s16 mAddrCount; /* 0x00 */
+    s16 mCount;   /* 0x02 */
+    u8 pad4[0x10 - 4];
+    ArpAddr *mAddrs; /* 0x10 */
+    ArpEnt *mTable; /* 0x14 */
+} ArpGlob;
+/* An ARP packet's fields, located (fn_800824DC) or allocated (fn_800830D0). */
+typedef struct {
+    u8 *mHdr;
+    u8 *mSha;
+    u8 *mSpa;
+    u8 *mTha;
+    u8 *mTpa;
+} ArpParts;
 
-    switch ((s16) lbl_804D8BE0) {                   /* irregular */
+
+/* An ARP cache entry (0x18 bytes) of lbl_804A21F8's address table. */
+typedef struct ArpCache {
+    s16 mUsed;     /* 0x00: 1 while resolving */
+    s16 mTimer;    /* 0x02 */
+    u8 pad4;
+    u8 mLen;       /* 0x05 */
+    u8 pad6[2];
+    u8 *mPending;  /* 0x08 */
+    u8 mHw[6];     /* 0x0C */
+    u8 mAddr[6];   /* 0x12 */
+} ArpCache;
+typedef struct {
+    s16 mAddrCount;  /* 0x00 */
+    s16 mCount;      /* 0x02 */
+    u8 pad4[6];
+    s16 mTimeoutA;   /* 0x0A */
+    s16 mTimeoutB;   /* 0x0C */
+    u8 padE[2];
+    ArpCache *mAddrs; /* 0x10 */
+    ArpEnt *mTable;   /* 0x14 */
+} ArpCacheGlob;
+
+static inline ArpEnt *ArpCacheIf(ArpCacheGlob *g, s16 n) {
+    s16 ok;
+
+    if (n >= 0 && n < g->mCount) {
+        ok = 1;
+    } else {
+        ok = -1;
+    }
+    if (ok >= 0) {
+        return &g->mTable[n];
+    }
+    return NULL;
+}
+
+
+/* Closes ARP socket n, if it is open. */
+static inline void ArpClose(ArpCacheGlob *g, s16 n) {
+    s16 ok;
+    ArpEnt *e;
+    ArpEnt *tab = g->mTable;
+
+    if (n >= 0 && n < g->mCount) {
+        ok = 1;
+    } else {
+        ok = -1;
+    }
+    if (ok >= 0) {
+        e = &tab[n];
+    } else {
+        e = NULL;
+    }
+    if (e != NULL && e->mUsed != 0) {
+        fn_80085010(e->mIf, e->mH);
+        fn_80083298(n);
+    }
+}
+
+/* Polled every 200 ms while bringing the link up: waits for the Ethernet
+ * link, opens the ARP socket and announces our address (gratuitous ARP),
+ * then waits for the answer; reports to lbl_804D8BD8. */
+void fn_80081DA0(void) {
+    ArpCacheGlob *g = (ArpCacheGlob *)lbl_804A21F8;
+    u8 zero[6];
+    ArpParts pk;
+    s16 id;
+    s16 n;
+    ArpEnt *e;
+    u8 *b;
+
+    switch ((s16)lbl_804D8BE0) {
     case 0:
         lbl_804D8BEC = 0xFA0;
         lbl_804D8BE0 = 1;
-        /* fallthrough */
     case 1:
         if (GetEtherLinkState() == 1) {
-            temp_r3 = fn_80082DBC((s16)(lbl_804D8BD0), (s16)(-1), (s16)(1), (s16)(0x800), (s16)(-1), (u32)(0), (s8)(4), (u32)(lbl_804D8BD4));
-            if (temp_r3 < 0) {
+            n = fn_80082DBC(lbl_804D8BD0, -1, 1, 0x800, -1, 0, 4, lbl_804D8BD4);
+            if (n < 0) {
                 lbl_804D8BD8(-2, NULL);
                 lbl_804D8BE0 = 3;
                 return;
             }
-            lbl_804D8BDE = temp_r3;
-            if ((temp_r3 >= 0) && (temp_r3 < (s16) FIELD(lbl_804A21F8, s16 *, 2))) {
-                var_r0 = 1;
-            } else {
-                var_r0 = -1;
-            }
-            if (var_r0 >= 0) {
-                var_r0_2 = (u32) (FIELD(lbl_804A21F8, s32 *, 0x14) + (temp_r3 << 5));
-            } else {
-                var_r0_2 = NULL;
-            }
-            lbl_804D8BE4 = (u8 *) (var_r0_2);
-            if (var_r0_2 == NULL) {
+            lbl_804D8BDE = n;
+            e = ArpCacheIf(g, n);
+            lbl_804D8BE4 = (u8 *)e;
+            if (e == NULL) {
                 lbl_804D8BD8(-0x113, NULL);
-                temp_r30 = lbl_804D8BDE;
-                if ((temp_r30 >= 0) && (temp_r30 < (s16) FIELD(lbl_804A21F8, s16 *, 2))) {
-                    var_r0_3 = 1;
-                } else {
-                    var_r0_3 = -1;
-                }
-                if (var_r0_3 >= 0) {
-                    var_r4 = (u8 *) (FIELD(lbl_804A21F8, s32 *, 0x14) + (temp_r30 << 5));
-                } else {
-                    var_r4 = NULL;
-                }
-                if ((var_r4 != NULL) && ((s16) FIELD(var_r4, s16 *, 0) != 0)) {
-                    fn_80085010(FIELD(var_r4, s16 *, 2), FIELD(var_r4, s16 *, 6));
-                    fn_80083298(temp_r30);
-                }
+                ArpClose(g, lbl_804D8BDE);
                 lbl_804D8BE0 = 3;
                 return;
             }
-            fn_80074940(&sp30, 0, 6);
-            lbl_804D8BE8 = fn_800833C0((s32)(lbl_804D8BD0), (s32)(FIELD(lbl_804D8BE4, s16 *, 4)), (u8)(FIELD(lbl_804D8BE4, u8 *, 0xF)), (u32)(lbl_804D8BD4), (u8)(FIELD(lbl_804D8BE4, u8 *, 0xE)), (u32)((u8*)&sp30), (s16)(1));
+            fn_80074940(zero, 0, 6);
+            lbl_804D8BE8 = fn_800833C0(lbl_804D8BD0, ((ArpEnt *)lbl_804D8BE4)->m4, ((ArpEnt *)lbl_804D8BE4)->mPLen, (u32)lbl_804D8BD4,
+                                       ((ArpEnt *)lbl_804D8BE4)->mHwLen, (u32)zero, 1);
             FIELD(lbl_804D8BE8, s32 *, 8) = 0;
-            temp_r30_2 = fn_80083338((u8 *)((u8*)&sp10), (s16)(lbl_804D8BD0));
-            if (((u32) sp10 != -1U) && (temp_r30_2 != NULL)) {
-                temp_r3_2 = fn_800830D0((u8 *)((u8*)&sp14), (u8 *)(temp_r30_2));
-                if (temp_r3_2 != 0U) {
-                    FIELD(sp14, s16 *, 6) = 1;
-                    fn_80074960(sp1C, temp_r30_2 + 0x18, FIELD(temp_r30_2, u8 *, 0xF));
-                    fn_80074960(sp24, temp_r30_2 + 0x18, FIELD(temp_r30_2, u8 *, 0xF));
-                    fn_80074960(sp18, temp_r30_2 + 0x12, FIELD(temp_r30_2, u8 *, 0xE));
-                    fn_80084B30(FIELD(temp_r30_2, s16 *, 2), FIELD(temp_r30_2, s16 *, 6), 1, 0, temp_r3_2);
-                    if (temp_r3_2 != 0U) {
-                        fn_80081BF8(temp_r3_2);
+            e = (ArpEnt *)fn_80083338((u8 *)&id, lbl_804D8BD0);
+            if (id != 0xFFFF && e != NULL) {
+                b = fn_800830D0((u8 *)&pk, (u8 *)e);
+                if (b != NULL) {
+                    *(s16 *)(pk.mHdr + 6) = 1;
+                    fn_80074960(pk.mSpa, e->mProto, e->mPLen);
+                    fn_80074960(pk.mTpa, e->mProto, e->mPLen);
+                    fn_80074960(pk.mSha, e->mHw, e->mHwLen);
+                    fn_80084B30(e->mIf, e->mH, 1, NULL, b);
+                    if (b != NULL) {
+                        fn_80081BF8(b);
                     }
                 }
             }
-            FIELD(lbl_804D8BE8, s16 *, 2) = (s16) FIELD(lbl_804A21F8, s16 *, 0xC);
+            FIELD(lbl_804D8BE8, s16 *, 2) = g->mTimeoutB;
             lbl_804D8BE0 = 2;
             lbl_804D8BEC = lbl_804D8BDC;
             return;
         }
         lbl_804D8BEC -= 0xC8;
-        if ((s16) lbl_804D8BEC <= 0) {
+        if ((s16)lbl_804D8BEC <= 0) {
             lbl_804D8BD8(-0x113, NULL);
             lbl_804D8BE0 = 3;
-            return;
         }
         return;
     case 2:
-        if ((s16) FIELD(lbl_804D8BE8, s16 *, 0) == 2) {
+        if (FIELD(lbl_804D8BE8, s16 *, 0) == 2) {
             lbl_804D8BD8(1, lbl_804D8BE8 + 0xC);
-            temp_r29 = lbl_804D8BDE;
-            if ((temp_r29 >= 0) && (temp_r29 < (s16) FIELD(lbl_804A21F8, s16 *, 2))) {
-                var_r0_4 = 1;
-            } else {
-                var_r0_4 = -1;
-            }
-            if (var_r0_4 >= 0) {
-                var_r4_2 = (u8 *) (FIELD(lbl_804A21F8, s32 *, 0x14) + (temp_r29 << 5));
-            } else {
-                var_r4_2 = NULL;
-            }
-            if ((var_r4_2 != NULL) && ((s16) FIELD(var_r4_2, s16 *, 0) != 0)) {
-                fn_80085010(FIELD(var_r4_2, s16 *, 2), FIELD(var_r4_2, s16 *, 6));
-                fn_80083298(temp_r29);
-            }
+            ArpClose(g, lbl_804D8BDE);
             lbl_804D8BE0 = 3;
             return;
         }
         lbl_804D8BEC -= 0xC8;
-        if ((s16) lbl_804D8BEC <= 0) {
+        if ((s16)lbl_804D8BEC <= 0) {
             lbl_804D8BD8(0, NULL);
-            temp_r29_2 = lbl_804D8BDE;
-            if ((temp_r29_2 >= 0) && (temp_r29_2 < (s16) FIELD(lbl_804A21F8, s16 *, 2))) {
-                var_r0_5 = 1;
-            } else {
-                var_r0_5 = -1;
-            }
-            if (var_r0_5 >= 0) {
-                var_r4_3 = (u8 *) (FIELD(lbl_804A21F8, s32 *, 0x14) + (temp_r29_2 << 5));
-            } else {
-                var_r4_3 = NULL;
-            }
-            if ((var_r4_3 != NULL) && ((s16) FIELD(var_r4_3, s16 *, 0) != 0)) {
-                fn_80085010(FIELD(var_r4_3, s16 *, 2), FIELD(var_r4_3, s16 *, 6));
-                fn_80083298(temp_r29_2);
-            }
+            ArpClose(g, lbl_804D8BDE);
             lbl_804D8BE0 = 3;
         }
+        break;
+    case 3:
         break;
     }
 }
@@ -371,47 +412,6 @@ s32 fn_80082384(void) {
     lbl_804D8BE0 = 3;
     return 0;
 }
-
-/* An ARP cache entry (0x20 bytes) in lbl_804A21F8's table. */
-typedef struct {
-    s16 mUsed;    /* 0x00 */
-    s16 mIf;      /* 0x02 */
-    s16 m4;       /* 0x04 */
-    s16 mH;       /* 0x06 */
-    s16 mIdx;     /* 0x08 */
-    s16 mA;       /* 0x0A */
-    s16 mC;       /* 0x0C */
-    u8 mHwLen;    /* 0x0E */
-    u8 mPLen;     /* 0x0F */
-    s16 m10;      /* 0x10 */
-    u8 mHw[6];    /* 0x12 */
-    u8 mProto[4]; /* 0x18 */
-    s32 m1C;      /* 0x1C */
-} ArpEnt;
-/* An address entry (0x18 bytes) in lbl_804A21F8's second table. */
-typedef struct {
-    s16 mUsed;    /* 0x00 */
-    u8 pad2[3];
-    u8 mLen;      /* 0x05 */
-    u8 pad6[0x12 - 6];
-    u8 mAddr[6];  /* 0x12 */
-} ArpAddr;
-typedef struct {
-    s16 mAddrCount; /* 0x00 */
-    s16 mCount;   /* 0x02 */
-    u8 pad4[0x10 - 4];
-    ArpAddr *mAddrs; /* 0x10 */
-    ArpEnt *mTable; /* 0x14 */
-} ArpGlob;
-/* An ARP packet's fields, located (fn_800824DC) or allocated (fn_800830D0). */
-typedef struct {
-    u8 *mHdr;
-    u8 *mSha;
-    u8 *mSpa;
-    u8 *mTha;
-    u8 *mTpa;
-} ArpParts;
-
 
 static inline ArpEnt *ArpFind(ArpGlob *g, s16 ifn, s16 h) {
     ArpEnt *e;
@@ -551,42 +551,6 @@ loop_13:
         var_r31 += 0x18;
         goto loop_13;
     }
-}
-
-/* An ARP cache entry (0x18 bytes) of lbl_804A21F8's address table. */
-typedef struct ArpCache {
-    s16 mUsed;     /* 0x00: 1 while resolving */
-    s16 mTimer;    /* 0x02 */
-    u8 pad4;
-    u8 mLen;       /* 0x05 */
-    u8 pad6[2];
-    u8 *mPending;  /* 0x08 */
-    u8 mHw[6];     /* 0x0C */
-    u8 mAddr[6];   /* 0x12 */
-} ArpCache;
-typedef struct {
-    s16 mAddrCount;  /* 0x00 */
-    s16 mCount;      /* 0x02 */
-    u8 pad4[6];
-    s16 mTimeoutA;   /* 0x0A */
-    s16 mTimeoutB;   /* 0x0C */
-    u8 padE[2];
-    ArpCache *mAddrs; /* 0x10 */
-    ArpEnt *mTable;   /* 0x14 */
-} ArpCacheGlob;
-
-static inline ArpEnt *ArpCacheIf(ArpCacheGlob *g, s16 n) {
-    s16 ok;
-
-    if (n >= 0 && n < g->mCount) {
-        ok = 1;
-    } else {
-        ok = -1;
-    }
-    if (ok >= 0) {
-        return &g->mTable[n];
-    }
-    return NULL;
 }
 
 static inline ArpCache *ArpCacheFind(ArpCacheGlob *g, u8 len, u8 *addr) {
