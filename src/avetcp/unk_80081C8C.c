@@ -311,28 +311,32 @@ s32 fn_80082274(s16 arg0, s32 arg1) {
     return fn_80082C34(arg0, arg1);
 }
 
-s32 fn_80082294(s16 arg0) {
-    s16 var_r0;
-    u8 *var_r4;
+/* Close ARP socket n. */
+s32 fn_80082294(s16 n) {
+    ArpCacheGlob *g = (ArpCacheGlob *)lbl_804A21F8;
+    s16 ok;
+    ArpEnt *e;
+    ArpEnt *tab = g->mTable;
+    s32 unused[2]; /* the original left these: they size the frame */
 
-    if ((arg0 >= 0) && (arg0 < (s16) FIELD(lbl_804A21F8, s16 *, 2))) {
-        var_r0 = 1;
+    if (n >= 0 && n < g->mCount) {
+        ok = 1;
     } else {
-        var_r0 = -1;
+        ok = -1;
     }
-    if (var_r0 >= 0) {
-        var_r4 = (u8 *) (FIELD(lbl_804A21F8, s32 *, 0x14) + (arg0 << 5));
+    if (ok >= 0) {
+        e = &tab[n];
     } else {
-        var_r4 = NULL;
+        e = NULL;
     }
-    if (var_r4 == NULL) {
+    if (e == NULL) {
         return -2;
     }
-    if ((s16) FIELD(var_r4, s16 *, 0) == 0) {
+    if (e->mUsed == 0) {
         return -2;
     }
-    fn_80085010(FIELD(var_r4, s16 *, 2), FIELD(var_r4, s16 *, 6));
-    fn_80083298(arg0);
+    fn_80085010(e->mIf, e->mH);
+    fn_80083298(n);
     return 0;
 }
 
