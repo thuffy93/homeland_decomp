@@ -508,33 +508,29 @@ s32 fn_8007614C(void) {
     return 0;
 }
 
-typedef struct Ov_fn_800761B8_0 {
-    u8 unk0[0x22];
-    s16 m22;
-    u8 unk24[0x3C];
-    u32 m60;
-    u8 unk64[0x74];
-    u8 mD8;
-    u8 unkD9[0x3];
-    u8 mDC;
-} Ov_fn_800761B8_0;
+/* Close the link: wait out a running negotiation, then drop the
+   connection state. */
 s32 fn_800761B8(void) {
-    fn_800782AC((u8 *)(lbl_804A0748 + 0xDC), (s32)(lbl_804A0748));
-    if ((u8) ((Ov_fn_800761B8_0 *)(lbl_804A0748))->mDC == 6) {
-loop_3:
-        if ((u8) ((Ov_fn_800761B8_0 *)(lbl_804A0748))->mD8 != 0) {
-            fn_80074188(FIELD_B(lbl_804A1FE8, s32 *, 0));
+    u8 *g = lbl_804A0748;
+    u8 *state = g + 0xDC;
+    u8 *busy = g + 0xD8;
+    void **lock;
+
+    fn_800782AC(state, (s32)g);
+    if (*state == 6) {
+        lock = lbl_804A1FE8;
+        while (*busy != 0) {
+            fn_80074188(lock[0]);
             fn_8007FB00();
-            fn_800743CC(FIELD_B(lbl_804A1FE8, s16 *, 8));
-            fn_800741A8(FIELD_B(lbl_804A1FE8, s32 *, 0));
-            goto loop_3;
+            fn_800743CC(FIELD(lock, s16 *, 8));
+            fn_800741A8(lock[0]);
         }
     }
     lbl_804D8B5C = 0;
     lbl_804D8B60 = 7;
     fn_8007E214(0);
-    if (((s16) ((Ov_fn_800761B8_0 *)(lbl_804A0748))->m22 != 0) && ((u32) ((Ov_fn_800761B8_0 *)(lbl_804A0748))->m60 != 0U) && (fn_800748E0() != 0U)) {
-        fn_800A47A0(((Ov_fn_800761B8_0 *)(lbl_804A0748))->m60, lbl_804A0748);
+    if (FIELD(g, s16 *, 0x22) != 0 && FIELD(g, u8 **, 0x60) != 0 && fn_800748E0(FIELD(g, u8 **, 0x60)) != 0) {
+        fn_800A47A0(FIELD(g, u8 **, 0x60), g);
     }
     if ((s16) lbl_804D8B54 != 0) {
         fn_80072C28();
@@ -1085,19 +1081,20 @@ void fn_80076EBC(u8 *arg0, s32 arg1) {
 }
 
 s32 fn_800770E4(u8 *arg0, u8 *arg1, u8 *arg2) {
+    u8 *buf = lbl_804A0968;
     u8 *temp_r30;
 
     temp_r30 = FIELD(arg2, u8 **, 0x30);
-    if (fn_800748E0(lbl_804A0968) >= 0x80U) {
+    if (fn_800748E0(arg0) >= 0x80U) {
         FIELD(arg0, s8 *, 0x7F) = 0;
     }
     if (fn_800748E0(arg1) >= 0x80U) {
         FIELD(arg1, s8 *, 0x7F) = 0;
     }
-    fn_800748C0(lbl_804A0968, arg0);
-    fn_800748C0(lbl_804A0968 + 0x80, arg1);
-    FIELD(temp_r30, void **, 0) = (void *)lbl_804A0968;
-    FIELD(temp_r30, u8 **, 4) = (void *) (lbl_804A0968 + 0x80);
+    fn_800748C0(buf, arg0);
+    fn_800748C0(buf + 0x80, arg1);
+    FIELD(temp_r30, u8 **, 0) = buf;
+    FIELD(temp_r30, u8 **, 4) = buf + 0x80;
     return 0;
 }
 
@@ -1625,37 +1622,20 @@ s32 fn_80078008(s16 arg0) {
     return 0;
 }
 
+#define PPP_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define PPP_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+/* The MRU to offer: the interface's, capped at 1454 (PPPoE) or 1500,
+   and never under 576. */
 s16 fn_80078040(s16 arg0) {
-    s16 var_r0;
-    s16 var_r0_2;
-    s16 var_r0_3;
+    s16 mru;
 
     if ((arg0 != 0) && (arg0 != 1)) {
         return -0x112;
     }
-    var_r0_2 = FIELD(FIELD(lbl_804A0820, u8 **, 0x34), s16 *, 0x52);
-    if ((s16) lbl_804D8B50 != 0) {
-        if (var_r0_2 < 0x5AE) {
-
-        } else {
-            var_r0_2 = 0x5AE;
-        }
-        var_r0_3 = var_r0_2;
-    } else {
-        if (var_r0_2 < 0x5DC) {
-
-        } else {
-            var_r0_2 = 0x5DC;
-        }
-        var_r0_3 = var_r0_2;
-    }
-    var_r0 = var_r0_3;
-    if (var_r0 > 0x240) {
-
-    } else {
-        var_r0 = 0x240;
-    }
-    return var_r0;
+    mru = FIELD(FIELD(lbl_804A0820, u8 **, 0x34), s16 *, 0x52);
+    mru = (s16)lbl_804D8B50 != 0 ? (s16)PPP_MIN(mru, 0x5AE) : (s16)PPP_MIN(mru, 0x5DC);
+    return PPP_MAX(mru, 0x240);
 }
 
 s32 fn_800780C0(s16 arg0) {
