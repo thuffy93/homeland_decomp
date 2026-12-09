@@ -4,6 +4,9 @@
 // MenuTechnique's type info before MenuTechniqueSub's and has no copy of
 // MenuTechnique's vtable, while this source emits MenuTechniqueSub's name
 // first and a weak MenuTechnique vtable (the inlined base destructor needs it).
+// (The weak vtable itself is dropped at link. Defining the destructor before
+// the constructor gives the original .data order but swaps their .text; the
+// original also has GetStrategy2/GetStrategy out of line, after the destructor.)
 #include "game/MenuTechnique.h"
 
 class MenuTechniqueSub : public MenuTechnique {
