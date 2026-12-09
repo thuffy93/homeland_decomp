@@ -3646,12 +3646,12 @@ extern const char* const lbl_3_rodata_A284[]; // the technique names (placeholde
 // The extra power a flagged technique costs at the player's level and m20.
 static inline int ExtraCost(CMyPlayer* p) {
     int n = (s8)p->m20;
+    int level = p->mLevel;
     if (!n) {
         return 0;
     }
-    int level = p->mLevel;
     int base;
-    if (level >= 1 && level < 4) {
+    if (level < 4 && level >= 1) {
         base = 14;
     } else {
         base = (int)(13.5 * (level - 1) - 23.5);
@@ -3665,9 +3665,9 @@ static inline int ExtraCost(CMyPlayer* p) {
     return extra;
 }
 
-static char sHelp[0x80];
-static char sCost[0x20];
-static char sExtra[0x24];
+extern char sHelp[0x80];
+extern char sCost[0x20];
+extern char sExtra[0x24];
 
 // The technique's name and cost (plus the extra cost, when flagged).
 #pragma push
@@ -3691,6 +3691,10 @@ const char* TmiSpiral::GetHelp(void* user) {
     return sHelp;
 }
 #pragma pop
+
+char sHelp[0x80];
+char sCost[0x20];
+char sExtra[0x24];
 
 CMyPlayer::~CMyPlayer() {}
 
