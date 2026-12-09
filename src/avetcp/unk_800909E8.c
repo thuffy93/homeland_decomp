@@ -345,113 +345,108 @@ found:
     }
 }
 
-void fn_800911A0(void) {
-    u8 * sp24;
-    u8 *sp20;
-    u8 *sp18;
-    u8 * sp14;
-    u8 *sp10;
-    u8 *sp8;
-    s16 temp_r0;
-    s16 temp_r0_2;
-    s16 temp_r0_3;
-    s16 temp_r3;
-    s16 var_r30;
-    u8 * temp_r3_3;
-    u8 * temp_r3_5;
-    u8 *temp_r3_2;
-    u8 *temp_r3_4;
-    u8 *temp_r4;
-    u8 *var_r29;
+/* A neighbour cache entry (0x48 bytes, tagged "NCE"). */
+typedef struct Nce {
+    /* 0x00 */ u8 mTag[3];
+    /* 0x03 */ u8 mUsed;
+    /* 0x04 */ s16 mProbe; /* 0..4: the probe state */
+    /* 0x06 */ s16 m06;
+    /* 0x08 */ s16 mIf;
+    /* 0x0A */ s16 mTimer;
+    /* 0x0C */ u8 mFlags; /* 0x80: report when dropped */
+    /* 0x0D */ u8 unk0D[3];
+    /* 0x10 */ u8 *mPending;
+    /* 0x14 */ s16 mTries;
+    /* 0x16 */ u8 mAddr[16];
+    /* 0x26 */ s16 m26;
+    /* 0x28 */ u8 unk28[0x20];
+} Nce;
 
-    var_r30 = FIELD(lbl_804A2330, s16 *, 2);
-    var_r29 = FIELD(lbl_804A2330, u8 **, 0xC);
-loop_35:
-    if (var_r30 > 0) {
-        if ((u8) FIELD(var_r29, u8 *, 3) == 1) {
-            temp_r3 = FIELD(var_r29, s16 *, 0xA);
-            if (temp_r3 > 1) {
-                FIELD(var_r29, s16 *, 0xA) = (s16) (temp_r3 - 1);
-                temp_r4 = FIELD(var_r29, u8 **, 0x10);
-                if (temp_r4 != NULL) {
-                    FIELD(temp_r4, s16 *, 4) -= 1;
+/* Runs the neighbour entries' timers: a probe is resent until its tries
+ * run out, then the entry is dropped (and its address reported). */
+void fn_800911A0(void) {
+    u8 *both[2];
+    u8 *one[2];
+    u8 *both2[2];
+    u8 *one2[2];
+    s16 i;
+    Nce *e;
+    u8 *found;
+    u8 *tab = lbl_804A2330;
+
+    for (i = FIELD(tab, s16 *, 2), e = FIELD(tab, Nce **, 0xC); i > 0; i--, e++) {
+        if (e->mUsed == 1) {
+            if (e->mTimer > 1) {
+                e->mTimer--;
+                if (e->mPending != NULL) {
+                    FIELD(e->mPending, s16 *, 4)--;
                 }
             } else {
-                temp_r0 = FIELD(var_r29, s16 *, 4);
-                switch (temp_r0) {                  /* irregular */
+                switch (e->mProbe) {
                 case 0:
-                    temp_r0_2 = FIELD(var_r29, s16 *, 0x14) + 1;
-                    FIELD(var_r29, s16 *, 0x14) = temp_r0_2;
-                    if (temp_r0_2 < (s16) FIELD(lbl_804A2330, s16 *, 0x1C)) {
-                        fn_80092C18(var_r29);
-                        FIELD(var_r29, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x28);
+                    if (++e->mTries < FIELD(tab, s16 *, 0x1C)) {
+                        fn_80092C18((u8 *)e);
+                        e->mTimer = FIELD(tab, s16 *, 0x28);
                     } else {
-                        temp_r3_2 = FIELD(var_r29, u8 **, 0x10);
-                        if (temp_r3_2 != NULL) {
-                            FIELD(temp_r3_2, s8 *, 3) = 0;
-                            FIELD(var_r29, u8 **, 0x10) = NULL;
+                        if (e->mPending != NULL) {
+                            e->mPending[3] = 0;
+                            e->mPending = NULL;
                         }
-                        if (FIELD(var_r29, u8 *, 0xC) & 0x80) {
-                            temp_r3_3 = fn_8009356C((s32)(var_r29 + 0x16));
-                            if (temp_r3_3 == 0U) {
-                                sp18 = var_r29 + 0x16;
-                                fn_8008CAB4(FIELD(var_r29, s16 *, 8), 6, &sp18);
+                        if (e->mFlags & 0x80) {
+                            found = (u8 *)fn_8009356C((s32)e->mAddr);
+                            if (found == NULL) {
+                                one[0] = e->mAddr;
+                                fn_8008CAB4(e->mIf, 6, one);
                             } else {
-                                sp24 = temp_r3_3 + 0x14;
-                                sp20 = var_r29 + 0x16;
-                                fn_8008CAB4(FIELD(var_r29, s16 *, 8), 7, &sp20);
+                                both[1] = found + 0x14;
+                                both[0] = e->mAddr;
+                                fn_8008CAB4(e->mIf, 7, both);
                             }
                         }
-                        FIELD(var_r29, u8 *, 3) = 0U;
-                        FIELD(var_r29, s16 *, 0x26) = 0;
+                        e->mUsed = 0;
+                        e->m26 = 0;
                     }
                     break;
                 case 1:
-                    FIELD(var_r29, s16 *, 4) = 2;
-                    FIELD(var_r29, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x24);
+                    e->mProbe = 2;
+                    e->mTimer = FIELD(tab, s16 *, 0x24);
                     break;
                 case 2:
-                    FIELD(var_r29, s16 *, 0xA) = 0;
+                    e->mTimer = 0;
                     break;
                 case 3:
-                    fn_80092D5C(var_r29);
-                    FIELD(var_r29, s16 *, 4) = 4;
-                    FIELD(var_r29, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x28);
-                    FIELD(var_r29, s16 *, 0x14) = 0;
+                    fn_80092D5C((u8 *)e);
+                    e->mProbe = 4;
+                    e->mTimer = FIELD(tab, s16 *, 0x28);
+                    e->mTries = 0;
                     break;
                 case 4:
-                    temp_r0_3 = FIELD(var_r29, s16 *, 0x14) + 1;
-                    FIELD(var_r29, s16 *, 0x14) = temp_r0_3;
-                    if (temp_r0_3 < (s16) FIELD(lbl_804A2330, s16 *, 0x1E)) {
-                        fn_80092D5C(var_r29);
-                        FIELD(var_r29, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x28);
+                    if (++e->mTries < FIELD(tab, s16 *, 0x1E)) {
+                        fn_80092D5C((u8 *)e);
+                        e->mTimer = FIELD(tab, s16 *, 0x28);
                     } else {
-                        temp_r3_4 = FIELD(var_r29, u8 **, 0x10);
-                        if (temp_r3_4 != NULL) {
-                            FIELD(temp_r3_4, s8 *, 3) = 0;
-                            FIELD(var_r29, u8 **, 0x10) = NULL;
+                        if (e->mPending != NULL) {
+                            e->mPending[3] = 0;
+                            e->mPending = NULL;
                         }
-                        if (FIELD(var_r29, u8 *, 0xC) & 0x80) {
-                            temp_r3_5 = fn_8009356C((s32)(var_r29 + 0x16));
-                            if (temp_r3_5 == 0U) {
-                                sp8 = var_r29 + 0x16;
-                                fn_8008CAB4(FIELD(var_r29, s16 *, 8), 6, &sp8);
+                        if (e->mFlags & 0x80) {
+                            found = (u8 *)fn_8009356C((s32)e->mAddr);
+                            if (found == NULL) {
+                                one2[0] = e->mAddr;
+                                fn_8008CAB4(e->mIf, 6, one2);
                             } else {
-                                sp14 = temp_r3_5 + 0x14;
-                                sp10 = var_r29 + 0x16;
-                                fn_8008CAB4(FIELD(var_r29, s16 *, 8), 7, &sp10);
+                                both2[1] = found + 0x14;
+                                both2[0] = e->mAddr;
+                                fn_8008CAB4(e->mIf, 7, both2);
                             }
                         }
-                        FIELD(var_r29, u8 *, 3) = 0U;
-                        FIELD(var_r29, s16 *, 0x26) = 0;
+                        e->mUsed = 0;
+                        e->m26 = 0;
                     }
                     break;
                 }
             }
         }
-        var_r30 -= 1;
-        var_r29 += 0x48;
-        goto loop_35;
     }
 }
 
