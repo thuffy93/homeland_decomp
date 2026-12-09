@@ -314,7 +314,7 @@ extern "C" void fn_3_6009C(void* ctx, int error) {
         Socket()->SetDisconnectCallback(sCurrent, (void*)fn_3_603AC);
         lbl_3_bss_54BE0[0] = 0;
         sCurrent->mState = 4;
-    } else if (error >= -0x113 && error <= 0x3ED && sCurrent->mTryAlt > 0) {
+    } else if (error != 0 && error >= -0x113 && error <= 0x3ED && sCurrent->mTryAlt > 0) {
         sCurrent->mServer = lbl_8017C660.m28;
         sCurrent->mTryAlt = 0;
         sCurrent->mState = 2;
