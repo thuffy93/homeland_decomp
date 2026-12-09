@@ -148,33 +148,29 @@ static inline const NpcStats& Bonus(int kind) {
     if (kind < 0x21 || kind > 0x26) {
         HANG();
     }
-    return (gNpcStats - 0x21)[kind];
+    const NpcStats* base = gNpcStats - 0x21;
+    return base[kind];
 }
 
-#pragma push
-#pragma scheduling off
 int SSubPlayer::GetHitBonus() {
-    return (s8)Bonus(unk2).unk7[0xC - 7];
+    return *(const s8*)&Bonus(unk2).unk7[0xC - 7];
 }
-#pragma pop
 
-#pragma push
-#pragma scheduling off
 int SSubPlayer::GetEvadeBonus() {
-    return (s8)Bonus(unk2).unk7[0xD - 7];
+    return *(const s8*)&Bonus(unk2).unk7[0xD - 7];
 }
-#pragma pop
 
 u8 SSubPlayer::VAC(int* reason) {
-    u8 busy = 0;
-    *reason = 0;
-    if (mHp <= 0) {
+    int hp = mHp;
+    int busy = 0;
+    *reason = busy;
+    if (hp <= 0) {
         return 0;
     }
     if (V74() && V78()) {
         busy = 1;
     }
-    if (busy) {
+    if ((u8)busy) {
         *reason = 2;
         return 0;
     }
