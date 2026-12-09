@@ -45,12 +45,18 @@ extern const char* const lbl_3_rodata_34F0[]; // the error places (16 bytes each
 typedef void (*DialogCallback)(void* ctx);
 
 // The frames' flags.
-static const int sDelay[1] = {0x2D};
+// The default delay; MsConnect passes it by its label (MS_ANNOUNCE_TITLE).
+#ifdef MODULE_SERVER
+#define sDelay lbl_4_rodata_98E8
+#else
+#define sDelay lbl_3_rodata_92F8
+#endif
+extern "C" const int sDelay[1] = {0x2D};
 static const u8 sShownFlag[1] = {0x01};
 static const TextColor sMarkColor = {0x80, 0x80, 0x80, 0x80};
 static const u8 sClosed = 0x40;
 
-class FrameDialog : public Frame {
+class FrameDialog : Frame { // private: its RTTI lists no base
 public:
     FrameDialog();
     virtual ~FrameDialog();
@@ -108,8 +114,7 @@ extern "C" FrameDialog* fn_3_42EC(const char* text, int a, int delay, void* ctx,
     d->mMode = 0;
     d->mContext = ctx;
     d->mCallback = callback;
-    u16 height = fn_8000AED0(sText, 0x14);
-    fn_8000A9C4(d, 0, fn_8000AE2C(sText), height);
+    fn_8000A9C4((Frame*)d, 0, fn_8000AE2C(sText), fn_8000AED0(sText, 0x14));
     ((u8*)d)[2] |= sShownFlag[0];
     return d;
 }
@@ -124,7 +129,7 @@ extern "C" FrameDialog* OpenFormDialog(u8 a, u8 b, const char* c, void* ctx, Dia
     d->mMode = 0;
     d->mContext = ctx;
     d->mCallback = callback;
-    fn_8000A9C4(d, 0, 0x15A, 0x52);
+    fn_8000A9C4((Frame*)d, 0, 0x15A, 0x52);
     ((u8*)d)[2] |= sShownFlag[0];
     return d;
 }
@@ -172,7 +177,7 @@ void FrameDialog::Update() {
     case 0:
         if (mDelay > 0) {
             mDelay--;
-        } else if ((u8)(fn_80022DE0(&sPad) ? lbl_8030A138[sPad.mPort].mButtons != 0 : 0)) {
+        } else if (PadButtonsHeld(&sPad, 0xFFFFFFFF)) {
             Close();
             fn_80021EEC(1, &sPad);
         }
