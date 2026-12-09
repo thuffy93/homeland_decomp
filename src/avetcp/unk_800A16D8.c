@@ -102,39 +102,73 @@ u8* fn_800A1724(PoolConfig* cfg, u32 base, u32 end) {
     return p;
 }
 
+/* The list macros on a free-list base held in a local. */
+#define FL_REMOVE(fl, b, list)                    \
+    {                                             \
+        s32 li = (list);                          \
+        if ((b)->mPrev) {                         \
+            (b)->mPrev->mNext = (b)->mNext;       \
+        } else {                                  \
+            (fl)[li].mHead = (b)->mNext;          \
+        }                                         \
+        if ((b)->mNext) {                         \
+            (b)->mNext->mPrev = (b)->mPrev;       \
+        } else {                                  \
+            (fl)[li].mTail = (b)->mPrev;          \
+        }                                         \
+    }
+
+#define FL_APPEND(fl, b, list)                    \
+    {                                             \
+        s32 li = (list);                          \
+        (b)->mNext = 0;                           \
+        if ((fl)[li].mTail) {                     \
+            (fl)[li].mTail->mNext = (b);          \
+            (b)->mPrev = (fl)[li].mTail;          \
+        } else {                                  \
+            (fl)[li].mHead = (b);                 \
+            (b)->mPrev = 0;                       \
+        }                                         \
+        (fl)[li].mTail = (b);                     \
+    }
+
 void fn_800A1790(void* data) {
+    FreeList* fl = sFree;
     int level = OSDisableInterrupts();
     Block* b = (Block*)((u8*)data - 0x20);
     Block* buddy;
-    s32 l;
+    s32 unused[4]; /* the original left these: they size the frame */
 
     for (;;) {
-        l = b->mLevel;
-        if (l == 5) {
-            break;
+        if (b->mLevel == 5) {
+            FL_APPEND(fl, b, b->mLevel);
+            b->mUsed = 0;
+            b->mSize = 0;
+            OSRestoreInterrupts(level);
+            return;
         }
         if (b->mSplits != 0) {
-            buddy = (Block*)((u8*)b + (sBlockUnits[l] << 5));
-            if (buddy->mUsed != 0 || buddy->mLevel != l - 1) {
+            buddy = (Block*)((u8*)b + (sBlockUnits[b->mLevel] << 5));
+            if (buddy->mUsed != 0 || buddy->mLevel != b->mLevel - 1) {
                 break;
             }
-            LIST_REMOVE(buddy, buddy->mLevel);
+            FL_REMOVE(fl, buddy, buddy->mLevel);
             buddy->mUsed = 1;
             b->mLevel++;
             b->mSplits--;
         } else {
-            buddy = (Block*)((u8*)b - (sBlockUnits[l + 1] << 5));
-            if (buddy->mUsed != 0 || buddy->mLevel != l + 1) {
+            buddy = (Block*)((u8*)b - (sBlockUnits[b->mLevel + 1] << 5));
+            if (buddy->mUsed != 0 || buddy->mLevel != b->mLevel + 1) {
                 break;
             }
-            LIST_REMOVE(buddy, buddy->mLevel);
+            FL_REMOVE(fl, buddy, buddy->mLevel);
             buddy->mUsed = 1;
             b = buddy;
             b->mLevel++;
             b->mSplits--;
         }
     }
-    LIST_APPEND(b, b->mLevel);
+    FL_APPEND(fl, b, b->mLevel);
     b->mUsed = 0;
     b->mSize = 0;
     OSRestoreInterrupts(level);
