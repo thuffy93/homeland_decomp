@@ -81,6 +81,15 @@ void fn_800909E8(void) {
     FIELD(st, s16 *, 4) = 0;
 }
 
+/* A packet waiting for its neighbour's link address. */
+typedef struct Pending {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u8 mHdr[0x28];
+    /* 0x30 */ s16 mTotal;
+    /* 0x32 */ u8 unk32[2];
+    /* 0x34 */ u8 *mData;
+} Pending;
+
 /* A neighbour cache entry (0x48 bytes, tagged "NCE"). */
 typedef struct Nce {
     /* 0x00 */ u8 mTag[3];
@@ -95,7 +104,7 @@ typedef struct Nce {
     /* 0x14 */ s16 mTries;
     /* 0x16 */ u8 mAddr[16];
     /* 0x26 */ s16 m26;
-    /* 0x28 */ u8 unk28[0x20];
+    /* 0x28 */ u8 mLink[0x20]; /* the link-layer address */
 } Nce;
 
 /* A destination entry (0x24 bytes, tagged "DLE"). */
@@ -622,8 +631,7 @@ s16 fn_800917D0(u8 *p, s32 len, u8 **opt, s16 *optlen) {
 
 s32 fn_80091890(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u8 *arg4, s32 arg5) {
     u8 *sp34;
-    u8 *sp30;
-    u8 *sp2C;
+    u8 *both[2];
     s16 temp_r0;
     s16 var_r0;
     s16 var_r0_2;
@@ -635,7 +643,7 @@ s32 fn_80091890(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u8 *arg4, s32 arg5) {
     u8 *temp_r3;
     u8 *var_r22_2;
     u8 *var_r23;
-    u8 *var_r30;
+    Nce *var_r30;
 
     if (fn_8008F0BC(arg0 + 8, arg5) != 0) {
         sp34 = arg0 + 8;
@@ -646,28 +654,28 @@ s32 fn_80091890(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u8 *arg4, s32 arg5) {
         return 0;
     }
     var_r24 = FIELD(lbl_804A2330, s16 *, 2);
-    var_r30 = FIELD(lbl_804A2330, u8 **, 0xC);
+    var_r30 = FIELD(lbl_804A2330, Nce **, 0xC);
 loop_9:
     if (var_r24 <= 0) {
         var_r30 = NULL;
-    } else if (((u8) FIELD(var_r30, u8 *, 3) == 1) && (fn_80074920(var_r30 + 0x16, arg0 + 8, 0x10) == 0)) {
+    } else if ((var_r30->mUsed == 1) && (fn_80074920(var_r30->mAddr, arg0 + 8, 0x10) == 0)) {
 
     } else {
         var_r24 -= 1;
-        var_r30 += 0x48;
+        var_r30++;
         goto loop_9;
     }
     if (var_r30 == NULL) {
         return 0;
     }
-    if (((FIELD(var_r30, u8 *, 0xC) ^ FIELD(arg0, u8 *, 4)) & 0x80) && ((arg2 == 0) || (arg1 == NULL) || (((s16) FIELD(var_r30, s16 *, 0x26) == arg2) && (fn_80074920(var_r30 + 0x28, arg1) == 0)) || (FIELD(arg0, u8 *, 4) & 0x20))) {
+    if (((var_r30->mFlags ^ FIELD(arg0, u8 *, 4)) & 0x80) && ((arg2 == 0) || (arg1 == NULL) || ((var_r30->m26 == arg2) && (fn_80074920(var_r30->mLink, arg1) == 0)) || (FIELD(arg0, u8 *, 4) & 0x20))) {
         if (FIELD(arg0, u8 *, 4) & 0x80) {
-            FIELD(var_r30, u8 *, 0xC) |= 0x80;
+            var_r30->mFlags |= 0x80;
             sp34 = arg0 + 8;
             fn_8008CAB4(arg5, 8, &sp34);
         } else {
             var_r23 = NULL;
-            FIELD(var_r30, u8 *, 0xC) |= 0xFF7F;
+            var_r30->mFlags |= 0xFF7F;
             var_r21 = FIELD(lbl_804A2330, s16 *, 4);
             var_r22_2 = FIELD(lbl_804A2330, u8 **, 0x10);
 loop_27:
@@ -688,13 +696,13 @@ loop_27:
                 sp34 = arg0 + 8;
                 fn_8008CAB4(arg5, 9, &sp34);
             } else {
-                sp30 = var_r23 + 0x14;
-                sp2C = arg0 + 8;
-                fn_8008CAB4(arg5, 7, &sp2C);
+                both[1] = var_r23 + 0x14;
+                both[0] = arg0 + 8;
+                fn_8008CAB4(arg5, 7, both);
             }
         }
     }
-    temp_r0 = FIELD(var_r30, s16 *, 4);
+    temp_r0 = var_r30->mProbe;
     if (temp_r0 != 1) {
         if (temp_r0 < 1) {
             if (temp_r0 < 0) {
@@ -705,32 +713,32 @@ loop_27:
                 if ((u32) var_r0 > 0x20U) {
                     var_r0 = 0x20;
                 }
-                FIELD(var_r30, s16 *, 0x26) = var_r0;
-                fn_80074960(var_r30 + 0x28, arg1, FIELD(var_r30, s16 *, 0x26));
+                var_r30->m26 = var_r0;
+                fn_80074960(var_r30->mLink, arg1, var_r30->m26);
                 if (FIELD(arg0, u8 *, 4) & 0x40) {
-                    FIELD(var_r30, s16 *, 4) = 1;
-                    FIELD(var_r30, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x26);
+                    var_r30->mProbe = 1;
+                    var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x26);
                 } else {
-                    FIELD(var_r30, s16 *, 4) = 2;
-                    FIELD(var_r30, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x24);
+                    var_r30->mProbe = 2;
+                    var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x24);
                 }
-                FIELD(var_r30, u8 *, 0xC) = (u8) FIELD(arg0, u8 *, 4);
-                if ((void *) FIELD(var_r30, u8 **, 0x10) != NULL) {
+                var_r30->mFlags = (u8) FIELD(arg0, u8 *, 4);
+                if (var_r30->mPending != NULL) {
                     temp_r3 = fn_80081C44();
                     if (temp_r3 == NULL) {
                         var_r22 = -0x10E;
                     } else {
                         FIELD(temp_r3, s32 *, 4) = 0;
-                        FIELD(temp_r3, s32 *, 8) = (s32) FIELD(FIELD(var_r30, u8 **, 0x10), s16 *, 0x30);
-                        FIELD((temp_r3 + (FIELD(temp_r3, s32 *, 4) * 0xC)), s16 *, 0xC) = (s16) FIELD(FIELD(var_r30, u8 **, 0x10), s16 *, 0x30);
+                        FIELD(temp_r3, s32 *, 8) = (s32) ((Pending *)var_r30->mPending)->mTotal;
+                        FIELD((temp_r3 + (FIELD(temp_r3, s32 *, 4) * 0xC)), s16 *, 0xC) = (s16) ((Pending *)var_r30->mPending)->mTotal;
                         temp_r5 = FIELD(temp_r3, s32 *, 4) * 0xC;
-                        fn_800818FC(temp_r3 + (temp_r5 + 0x10), FIELD(FIELD(var_r30, u8 **, 0x10), s32 *, 0x34), temp_r5);
+                        fn_800818FC(temp_r3 + (temp_r5 + 0x10), ((Pending *)var_r30->mPending)->mData, temp_r5);
                         FIELD(temp_r3, s32 *, 4) += 1;
-                        var_r22 = fn_8008C058(temp_r3, FIELD(var_r30, u8 **, 0x10) + 8, FIELD(var_r30, s16 *, 8), var_r30 + 0x28);
+                        var_r22 = fn_8008C058(temp_r3, var_r30->mPending + 8, var_r30->mIf, var_r30->mLink);
                         fn_80081BF8(temp_r3);
                     }
-                    FIELD(FIELD(var_r30, u8 **, 0x10), s8 *, 3) = 0;
-                    FIELD(var_r30, u8 **, 0x10) = NULL;
+                    var_r30->mPending[3] = 0;
+                    var_r30->mPending = NULL;
                     return var_r22;
                 }
                 goto block_72;
@@ -738,50 +746,50 @@ loop_27:
             goto block_72;
         }
         if (temp_r0 < 5) {
-            if ((arg2 != 0) && (arg1 != NULL) && (((s16) FIELD(var_r30, s16 *, 0x26) != arg2) || (fn_80074920(var_r30 + 0x28, arg1) != 0))) {
+            if ((arg2 != 0) && (arg1 != NULL) && ((var_r30->m26 != arg2) || (fn_80074920(var_r30->mLink, arg1) != 0))) {
                 if (FIELD(arg0, u8 *, 4) & 0x20) {
                     var_r0_2 = arg2;
                     if ((u32) var_r0_2 > 0x20U) {
                         var_r0_2 = 0x20;
                     }
-                    FIELD(var_r30, s16 *, 0x26) = var_r0_2;
-                    fn_80074960(var_r30 + 0x28, arg1, FIELD(var_r30, s16 *, 0x26));
+                    var_r30->m26 = var_r0_2;
+                    fn_80074960(var_r30->mLink, arg1, var_r30->m26);
                     if (FIELD(arg0, u8 *, 4) & 0x40) {
-                        FIELD(var_r30, s16 *, 4) = 1;
-                        FIELD(var_r30, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x26);
+                        var_r30->mProbe = 1;
+                        var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x26);
                     } else {
-                        FIELD(var_r30, s16 *, 4) = 2;
-                        FIELD(var_r30, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x24);
+                        var_r30->mProbe = 2;
+                        var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x24);
                     }
-                    FIELD(var_r30, u8 *, 0xC) = (u8) FIELD(arg0, u8 *, 4);
+                    var_r30->mFlags = (u8) FIELD(arg0, u8 *, 4);
                 }
             } else if (FIELD(arg0, u8 *, 4) & 0x40) {
-                FIELD(var_r30, s16 *, 4) = 1;
-                FIELD(var_r30, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x26);
-                FIELD(var_r30, u8 *, 0xC) = (u8) FIELD(arg0, u8 *, 4);
+                var_r30->mProbe = 1;
+                var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x26);
+                var_r30->mFlags = (u8) FIELD(arg0, u8 *, 4);
             }
         }
         goto block_72;
     }
-    if ((arg2 != 0) && (arg1 != NULL) && (((s16) FIELD(var_r30, s16 *, 0x26) != arg2) || (fn_80074920(var_r30 + 0x28, arg1) != 0))) {
+    if ((arg2 != 0) && (arg1 != NULL) && ((var_r30->m26 != arg2) || (fn_80074920(var_r30->mLink, arg1) != 0))) {
         if (FIELD(arg0, u8 *, 4) & 0x20) {
             var_r0_3 = arg2;
             if ((u32) var_r0_3 > 0x20U) {
                 var_r0_3 = 0x20;
             }
-            FIELD(var_r30, s16 *, 0x26) = var_r0_3;
-            fn_80074960(var_r30 + 0x28, arg1, FIELD(var_r30, s16 *, 0x26));
-            FIELD(var_r30, u8 *, 0xC) = (u8) FIELD(arg0, u8 *, 4);
+            var_r30->m26 = var_r0_3;
+            fn_80074960(var_r30->mLink, arg1, var_r30->m26);
+            var_r30->mFlags = (u8) FIELD(arg0, u8 *, 4);
             if (FIELD(arg0, u8 *, 4) & 0x40) {
-                FIELD(var_r30, s16 *, 4) = 1;
-                FIELD(var_r30, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x26);
+                var_r30->mProbe = 1;
+                var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x26);
             } else {
                 goto block_58;
             }
         } else {
 block_58:
-            FIELD(var_r30, s16 *, 4) = 2;
-            FIELD(var_r30, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x24);
+            var_r30->mProbe = 2;
+            var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x24);
         }
     }
 block_72:
@@ -1223,15 +1231,6 @@ s16 fn_80092764(u8 *p, s32 len, u8 *addr, s32 arg3) {
     }
     return 0;
 }
-
-/* A packet waiting for its neighbour's link address. */
-typedef struct Pending {
-    /* 0x00 */ u8 unk0[8];
-    /* 0x08 */ u8 mHdr[0x28];
-    /* 0x30 */ s16 mTotal;
-    /* 0x32 */ u8 unk32[2];
-    /* 0x34 */ u8 *mData;
-} Pending;
 
 /* A neighbour advertisement (ICMPv6 type 0x88): its fixed part. */
 typedef struct NaMsg {
