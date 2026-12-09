@@ -235,7 +235,8 @@ struct DialState {
     u8 **mValues;
     u8 pad4[0xC];
     u8 **mCmd;
-    u8 pad14[0x1C];
+    u8 pad14[0x18];
+    u8 *mDial;     /* the expanded dial command */
     u8 *mOut;
     u8 *mRx;
     u8 pad38[0xE];
@@ -310,54 +311,41 @@ done:
     return 0;
 }
 
+/* Send the dial command with its macros expanded, after draining
+   whatever the modem still has to say. */
 s16 fn_800A4E10(void) {
-    s32 spC;
-    u16 sp8;
-    s32 temp_r24;
-    s32 var_r24;
-    s32 var_r26;
-    s32 var_r27;
-    u8 * temp_r25;
-    u8 * var_r25;
-    u8 temp_r0;
+    s32 drop;
+    u16 n;
+    s32 o;
+    s32 m;
+    s32 i;
+    u8 c;
 
-    var_r27 = 0;
-    var_r26 = 0;
-    *FIELD(lbl_804A9118, s8 **, 0x2C) = 0;
-loop_8:
-    if ((u8) *(u8 *)((u8 *)*FIELD(lbl_804A9118, s32 **, 0x10) + var_r26) != 0) {
-        var_r24 = 0;
-        var_r25 = lbl_800F57D8;
-loop_4:
-        if ((s8 *) *var_r25 != NULL) {
-            if (fn_80074880(*var_r25, *FIELD(lbl_804A9118, s32 **, 0x10) + var_r26, fn_800748E0()) != 0) {
-                var_r25 += 4;
-                var_r24 += 1;
-                goto loop_4;
+    o = 0;
+    m = 0;
+    *DIAL->mDial = 0;
+    while ((*DIAL->mCmd)[m] != 0) {
+        i = 0;
+        for (; DIAL_MACROS[i] != NULL; i++) {
+            if (fn_80074880(DIAL_MACROS[i], *DIAL->mCmd + m, fn_800748E0(DIAL_MACROS[i])) == 0) {
+                break;
             }
         }
-        temp_r24 = var_r24 * 4;
-        temp_r25 = &(lbl_800F57D8)[var_r24];
-        if ((s8 *) *temp_r25 == NULL) {
-            temp_r0 = *(s32 *)((u8 *)*FIELD(lbl_804A9118, s32 **, 0x10) + var_r26);
-            var_r26 += 1;
-            *(FIELD(lbl_804A9118, s8 **, 0x2C) + var_r27) = temp_r0;
-            var_r27 += 1;
+        if (DIAL_MACROS[i] == NULL) {
+            c = (*DIAL->mCmd)[m];
+            m++;
+            DIAL->mDial[o] = c;
+            o++;
         } else {
-            fn_80074774(FIELD(lbl_804A9118, s8 **, 0x2C) + var_r27, *(s32 *)((u8 *)FIELD(lbl_804A9118, s32 *, 0) + temp_r24));
-            var_r27 += fn_800748E0(*(s32 *)((u8 *)FIELD(lbl_804A9118, s32 *, 0) + temp_r24));
-            var_r26 += fn_800748E0(*temp_r25);
-        }
-        goto loop_8;
-    }
-    *(FIELD(lbl_804A9118, s8 **, 0x2C) + var_r27) = 0;
-loop_10:
-    if ((fn_8007E120(&sp8) == 0) && (sp8 != 0)) {
-        if (fn_8007E154(&spC, 1) == 0) {
-            goto loop_10;
+            fn_80074774(DIAL->mDial + o, DIAL->mValues[i]);
+            o += fn_800748E0(DIAL->mValues[i]);
+            m += fn_800748E0(DIAL_MACROS[i]);
         }
     }
-    if (fn_8007E1D4(FIELD(lbl_804A9118, s8 **, 0x2C), fn_800748E0(FIELD(lbl_804A9118, s8 **, 0x2C))) != 0) {
+    DIAL->mDial[o] = 0;
+    while (fn_8007E120(&n) == 0 && n != 0 && fn_8007E154(&drop, 1) == 0) {
+    }
+    if (fn_8007E1D4(DIAL->mDial, (u16)fn_800748E0(DIAL->mDial)) != 0) {
         return 4;
     }
     return 0;
