@@ -275,7 +275,7 @@ static inline void WaitMessage(CControllablePlayer* p) {
 
 int AmiRingAsk::Run(void* user, Menu* menu) {
     CControllablePlayer* p = P(user);
-    CCreature* t = HudOf(user)->Target();
+    CCreature* t = HudOf(p)->Target();
     if (t) {
         if (t->mSunk) {
             u16 to = t->mId;
@@ -288,7 +288,7 @@ int AmiRingAsk::Run(void* user, Menu* menu) {
             WaitMessage(p);
             return 1;
         }
-        if (t->VD0()) {
+        if ((u8)t->VD0()) {
             u16 to = t->mId;
             u16 id = p->mId;
             if (NetMsgBegin(0x119)) {
@@ -301,7 +301,7 @@ int AmiRingAsk::Run(void* user, Menu* menu) {
         }
         return 1;
     }
-    u8* hud = (u8*)HudOf(user);
+    u8* hud = (u8*)HudOf(p);
     u16 place;
     if (*(int*)(hud + 0x10) == 2) {
         place = *(u16*)(hud + 0x18);
