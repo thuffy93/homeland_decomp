@@ -18,7 +18,7 @@ s32 fn_8009B058(IoList *list, u16 off, Tcb *t, struct TcpSeqHdr *seg);
 void fn_8009B4E4(u8 *arg0, s16 arg1, s32 arg2, s32 arg3);
 void fn_8009B588(u8 *arg0);
 void fn_8009B618(u8 *arg0);
-s32 fn_8009B73C(u32 arg0, u8 *arg1);
+s32 fn_8009B73C(u32 n, Tcb *t);
 s32 fn_8009BB54(u32 off, u32 len, IoList* out, Tcb* t);
 s32 fn_8009C314(s32 arg0, u8 *arg1, s32 arg2);
 
@@ -444,160 +444,141 @@ void fn_8009B618(u8 *arg0) {
     }
 }
 
-s32 fn_8009B73C(u32 arg0, u8 *arg1) {
-    u8 sp3E[0x4];
-    s16 sp3C;
-    s32 sp34;
-    s8 sp30;
-    s32 sp2C;
-    s8 sp20;
-    s32 sp1C;
-    s32 sp14;
-    u8 * var_r27;
-    u8 * var_r29;
-    s16 temp_r0_4;
-    s16 temp_r27_2;
-    u32 temp_r31;
-    s16 temp_r3_3;
-    s16 var_r30_2;
-    s16 var_r30_3;
-    s32 temp_r0;
-    s32 temp_r0_3;
-    s32 temp_r29;
-    s32 temp_r3;
-    u32 temp_r0_2;
-    u32 temp_r27;
-    u32 temp_r3_2;
-    u32 temp_r4;
-    u32 temp_r6;
-    u32 var_r30;
-    u32 var_r3;
+/* mFlags2 as bits: record mode is the top one. */
+typedef struct TcbFlags2 {
+    u8 mRecord : 1;
+    u8 mRest : 7;
+} TcbFlags2;
 
-    temp_r31 = TCB_INDEX((Tcb *) arg1);
-    if ((u32) (((u8) FIELD(arg1, u8 *, 0x204) >> 7U) & 1) == 1) {
-        sp30 = 1;
-        var_r30 = arg0;
-        sp20 = 1;
-        if ((arg0 != 0U) && ((u32) FIELD(arg1, u32 *, 0x20) != 0U)) {
-            fn_800818FC(&sp1C, &sp34);
-            fn_80074960(&sp2C, arg1 + 0x10, 8);
-            temp_r0 = FIELD(arg1, s32 *, 0x24);
-            if (temp_r0 != 0) {
-                fn_800817EC((BufCursor*)((u8*)&sp2C), (u32)(temp_r0 * 0x10));
+/* A record in the send ring of a record-mode connection (0x10 bytes): a
+ * user's buffer, the bytes left in it and its callback. */
+typedef struct TcpSendRec {
+    /* 0x0 */ BufCursor mCur;
+    /* 0x8 */ s16 mLen;
+    /* 0xA */ s16 mOff;
+    /* 0xC */ u32 mCb; /* the callback */
+} TcpSendRec;
+
+/* Drops n acknowledged bytes from the send side: whole records (each one
+ * called back) in record mode, else the ring and then the queued user
+ * segments; then moves what fits of the segments into the ring. */
+s32 fn_8009B73C(u32 n, Tcb *t) {
+    TcpSendRec rec;
+    BufCursor ring;
+    BufCursor src;
+    BufCursor dst;
+    s16 id;
+    u32 left;
+    s16 i;
+    s32 k;
+    u32 room;
+    s16 len;
+    u32 cnt;
+    IoVec *v;
+
+    id = TCB_INDEX(t);
+    if ((u32)((t->mFlags2 >> 7) & 1) == 1) {
+        ring.mKind = 1;
+        left = n;
+        src.mKind = 1;
+        if (n != 0 && t->mSendCount != 0) {
+            fn_800818FC(&src, (u32)&rec);
+            fn_80074960(&ring, &t->mSendBuf, 8);
+            if ((s32)t->mSendRead != 0) {
+                fn_800817EC(&ring, t->mSendRead * 0x10);
             }
-            fn_8008190C((BufCursor*)((u8*)&sp1C), (BufCursor*)((u8*)&sp2C), (u32)(0x10U));
-loop_14:
-            if (((u32) sp3C <= var_r30) && ((u32) FIELD(arg1, u32 *, 0x20) != 0U)) {
-                FIELD(arg1, u32 *, 0x20) = (u32) (FIELD(arg1, u32 *, 0x20) - 1);
-                var_r30 -= sp3C;
-                FIELD(arg1, u32 *, 0x34) -= sp3C;
-                temp_r3 = FIELD(arg1, s32 *, 0x24);
-                if ((u32) temp_r3 < 0x40U) {
-                    FIELD(arg1, s32 *, 0x24) = (s32) (temp_r3 + 1);
+            fn_8008190C(&src, &ring, 0x10);
+            while ((u32)rec.mLen <= left && t->mSendCount != 0) {
+                t->mSendCount--;
+                left -= rec.mLen;
+                t->mSegBytes -= rec.mLen;
+                if (t->mSendRead < 0x40) {
+                    t->mSendRead++;
                 } else {
-                    FIELD(arg1, s32 *, 0x24) = 0;
+                    t->mSendRead = 0;
                 }
-                if ((u32) FIELD(arg1, u32 *, 0x20) == 0U) {
-                    FIELD(arg1, s32 *, 0x28) = 0;
-                    FIELD(arg1, s32 *, 0x24) = 0;
-                    FIELD(arg1, u8 *, 0x204) &= ~0x80;
+                if (t->mSendCount == 0) {
+                    t->mSendWrite = 0;
+                    t->mSendRead = 0;
+                    ((TcbFlags2 *)&t->mFlags2)->mRecord = 0;
                 }
-                fn_8009DCDC(temp_r31, (*(u16 *)(sp3E + 0x2)), 0, &sp34);
-                temp_r29 = FIELD(arg1, s32 *, 0x24);
-                fn_80074960(&sp2C, arg1 + 0x10, 8);
-                if (temp_r29 != 0) {
-                    fn_800817EC((BufCursor*)((u8*)&sp2C), (u32)(temp_r29 * 0x10));
+                fn_8009DCDC(id, rec.mCb, 0, &rec);
+                k = t->mSendRead;
+                fn_80074960(&ring, &t->mSendBuf, 8);
+                if (k != 0) {
+                    fn_800817EC(&ring, k * 0x10);
                 }
-                fn_8008190C((BufCursor*)((u8*)&sp1C), (BufCursor*)((u8*)&sp2C), (u32)(0x10U));
-                goto loop_14;
+                fn_8008190C(&src, &ring, 0x10);
             }
-            if ((var_r30 != 0U) && ((u32) FIELD(arg1, u32 *, 0x20) != 0U)) {
-                FIELD(arg1, u32 *, 0x34) -= var_r30;
-                sp3C -= (s16) var_r30;
-                (*(s16 *)sp3E) += (s16) var_r30;
-                fn_8008190C((BufCursor*)&sp2C, (BufCursor*)&sp1C, 0x10U);
+            if (left != 0 && t->mSendCount != 0) {
+                t->mSegBytes -= left;
+                rec.mLen -= (s16)left;
+                rec.mOff += (s16)left;
+                fn_8008190C(&ring, &src, 0x10);
             }
         }
         return 0;
     }
-    if (arg0 != 0U) {
-        temp_r0_2 = FIELD(arg1, u32 *, 0x20);
-        if (arg0 <= temp_r0_2) {
-            FIELD(arg1, u32 *, 0x20) = (u32) (temp_r0_2 - arg0);
-            FIELD(arg1, s32 *, 0x24) += arg0;
-            temp_r0_3 = FIELD(arg1, s32 *, 0x24);
-            temp_r3_2 = FIELD(arg1, u32 *, 0x530);
-            if ((u32) temp_r0_3 >= temp_r3_2) {
-                FIELD(arg1, s32 *, 0x24) = (s32) (temp_r0_3 - temp_r3_2);
+    if (n != 0) {
+        cnt = t->mSendCount;
+        if (n <= cnt) {
+            t->mSendCount = cnt - n;
+            t->mSendRead += n;
+            if (t->mSendRead >= t->mSendSize) {
+                t->mSendRead -= t->mSendSize;
             }
         } else {
-            FIELD(arg1, u32 *, 0x20) = 0U;
-            var_r3 = arg0 - temp_r0_2;
-            var_r27 = arg1 + 0x38;
-            var_r30_2 = 0;
-            FIELD(arg1, s32 *, 0x24) = (s32) FIELD(arg1, s32 *, 0x28);
-            FIELD(arg1, u32 *, 0x34) -= var_r3;
-loop_29:
-            if (((u32) var_r30_2 < (u32) FIELD(arg1, u32 *, 0x30)) && (var_r3 != 0)) {
-                temp_r0_4 = *var_r27;
-                if (var_r3 >= (u32) temp_r0_4) {
-                    *var_r27 = 0;
-                    var_r3 -= temp_r0_4;
+            t->mSendCount = 0;
+            n -= cnt;
+            v = t->mSegs;
+            t->mSendRead = t->mSendWrite;
+            t->mSegBytes -= n;
+            for (i = 0; (u32)i < t->mSegCount && n != 0; v++, i++) {
+                len = v->mLen;
+                if (n >= (u32)len) {
+                    v->mLen = 0;
+                    n -= len;
                 } else {
-                    *var_r27 = temp_r0_4 - var_r3;
-                    fn_800817EC((BufCursor*)(var_r27 + 4), (u32)(var_r3));
-                    var_r3 = 0;
+                    v->mLen = len - n;
+                    fn_800817EC(&v->mCur, n);
+                    n = 0;
                 }
-                var_r27 += 0xC;
-                var_r30_2 += 1;
-                goto loop_29;
             }
         }
     }
-    temp_r4 = FIELD(arg1, u32 *, 0x34);
-    if ((temp_r4 != 0U) && (temp_r4 <= (u32) (FIELD(arg1, u32 *, 0x530) - FIELD(arg1, u32 *, 0x20)))) {
-        fn_80074960(&sp14, arg1 + 0x10, 8);
-        fn_800817EC((BufCursor*)((u8*)&sp14), (u32) FIELD(arg1, s32 *, 0x28));
-        var_r29 = arg1 + 0x38;
-        var_r30_3 = 0;
-loop_39:
-        if ((u32) var_r30_3 < (u32) FIELD(arg1, u32 *, 0x30)) {
-            temp_r3_3 = *var_r29;
-            if (temp_r3_3 > 0) {
-                FIELD(arg1, u32 *, 0x20) += temp_r3_3;
-                temp_r27 = FIELD(arg1, u32 *, 0x530) - FIELD(arg1, s32 *, 0x28);
-                if ((u32) *var_r29 > temp_r27) {
-                    fn_8008190C((BufCursor*)((u8*)&sp14), (BufCursor*)(var_r29 + 4), (u32)(temp_r27));
-                    fn_800817EC((BufCursor*)(var_r29 + 4), (u32)(temp_r27));
-                    *var_r29 -= temp_r27;
-                    temp_r6 = FIELD(arg1, u32 *, 0x34) - temp_r27;
-                    FIELD(arg1, u32 *, 0x34) = temp_r6;
-                    FIELD(arg1, s32 *, 0x28) = 0;
-                    fn_80074960(&sp14, arg1 + 0x10, 8);
+    if (t->mSegBytes != 0 && t->mSegBytes <= t->mSendSize - t->mSendCount) {
+        fn_80074960(&dst, &t->mSendBuf, 8);
+        fn_800817EC(&dst, t->mSendWrite);
+        v = t->mSegs;
+        for (i = 0; (u32)i < t->mSegCount; v++, i++) {
+            if (v->mLen > 0) {
+                t->mSendCount += v->mLen;
+                room = t->mSendSize - t->mSendWrite;
+                if ((u32)v->mLen > room) {
+                    fn_8008190C(&dst, &v->mCur, room);
+                    fn_800817EC(&v->mCur, room);
+                    v->mLen -= room;
+                    t->mSegBytes -= room;
+                    t->mSendWrite = 0;
+                    fn_80074960(&dst, &t->mSendBuf, 8);
                 }
-                temp_r27_2 = *var_r29;
-                fn_8008190C((BufCursor*)((u8*)&sp14), (BufCursor*)(var_r29 + 4), (u32) temp_r27_2);
-                FIELD(arg1, s32 *, 0x28) += temp_r27_2;
-                fn_800817EC((BufCursor*)((u8*)&sp14), (u32) temp_r27_2);
-                FIELD(arg1, u32 *, 0x34) -= temp_r27_2;
-                *var_r29 = 0;
+                len = v->mLen;
+                fn_8008190C(&dst, &v->mCur, len);
+                t->mSendWrite += len;
+                fn_800817EC(&dst, len);
+                t->mSegBytes -= len;
+                v->mLen = 0;
             }
-            var_r29 += 0xC;
-            var_r30_3 += 1;
-            goto loop_39;
         }
-        if ((u32) FIELD(arg1, u32 *, 0x34) != 0U) {
+        if (t->mSegBytes != 0) {
             return 0;
         }
-        FIELD(arg1, u32 *, 0x34) = 0U;
-        FIELD(arg1, u32 *, 0x30) = 0U;
-        fn_8009E410(temp_r31, FIELD(arg1, s32 *, 0x1FC), 0);
-        goto block_45;
+        t->mSegBytes = 0;
+        t->mSegCount = 0;
+        fn_8009E410(id, t->m1FC, 0);
+    } else if (t->mSegBytes == 0) {
+        fn_8009E410(id, t->m1FC, 0);
     }
-    if (temp_r4 == 0U) {
-        fn_8009E410(temp_r31, FIELD(arg1, s32 *, 0x1FC), 0);
-    }
-block_45:
     return 0;
 }
 

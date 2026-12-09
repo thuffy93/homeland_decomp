@@ -85,7 +85,7 @@ typedef struct Tcb {
     /* 0x018 */ u8 unk18[8];
     /* 0x020 */ u32 mSendCount;      /* bytes waiting in the send ring */
     /* 0x024 */ u32 mSendRead;       /* the read offset in the send ring */
-    /* 0x028 */ u8 unk28[4];
+    /* 0x028 */ u32 mSendWrite;      /* the write offset in the send ring */
     /* 0x02C */ s16 mSegFirstLen;    /* the first segment's length */
     /* 0x02E */ u8 unk2E[2];
     /* 0x030 */ u32 mSegCount;       /* user segments queued after the ring */
