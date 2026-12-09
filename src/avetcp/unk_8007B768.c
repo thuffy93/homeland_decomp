@@ -124,69 +124,49 @@ s32 fn_8007B8C4(u8 *arg0, u8 *arg1, s32 arg2) {
     return 0;
 }
 
+/* Does the peer's option list (arg2) match the one we would send? */
 s32 fn_8007BA38(u8 *arg0, u8 *arg1, u32 arg2) {
-    u8 * sp1C;
-    u8 * sp18;
-    u32 sp10;
-    s16 temp_r25;
-    s16 var_r0;
-    s16 var_r0_2;
-    s16 var_r27;
-    s16 var_r31;
-    u8 * var_r29;
-    u8 *var_r26;
-    u8 *temp_r28;
+    u8 *mine;
+    u8 *opts;
+    s16 diff;
+    s16 mask;
+    s16 i;
+    s16 a;
+    s16 b;
+    u8 *ids;
+    u8 *built;
+    u8 *st;
 
-    var_r31 = 0;
-    sp10 = arg2;
-    if ((u8) FIELD(arg1, u8 *, 1) != (u8) FIELD(arg0, u8 *, 1)) {
+    diff = 0;
+    if (arg1[1] != arg0[1]) {
         return -1;
     }
-    temp_r28 = FIELD(arg0, u8 **, 0x30);
-    var_r29 = 0U;
-    sp18 = 0U;
-    sp18 = fn_8007C79C((u16)(0));
-    if (sp18 == 0U) {
-
+    st = *(u8 **)(arg0 + 0x30);
+    opts = built = 0;
+    opts = fn_8007C79C(0);
+    if (opts == 0) {
     } else {
-        temp_r25 = FIELD(temp_r28, s16 *, 0x1C);
-        var_r27 = 1;
-        var_r26 = lbl_800F5468 + 1;
-loop_8:
-        if (var_r27 <= 8) {
-            if (temp_r25 & (1 << var_r27)) {
-                fn_8007C28C((u8 **)((u8*)&sp18), (u8 *)(temp_r28 + 0x1C), (u8) var_r27, (u8)(*var_r26), (s32)(0));
+        mask = *(s16 *)(st + 0x1C);
+        for (i = 1, ids = lbl_800F5468 + 1; i <= 8; ids++, i++) {
+            if (mask & (1 << i)) {
+                fn_8007C28C(&opts, st + 0x1C, i, *ids, 0);
             }
-            var_r26 += 1;
-            var_r27 += 1;
-            goto loop_8;
         }
-        var_r29 = sp18;
+        built = opts;
     }
-    sp1C = var_r29;
-    if ((s16) FIELD(arg1, s16 *, 2) != (s32) fn_8007C794((u8 *)(sp1C))) {
-        var_r31 = 1;
+    mine = built;
+    if (*(s16 *)(arg1 + 2) != fn_8007C794(mine)) {
+        diff = 1;
     } else {
-loop_18:
-        if (fn_8007C680((u8 **)((u8*)&sp1C), (u8 *)(&lbl_804D8B8C), (u16)(1)) != 1) {
-            var_r0 = -1;
-        } else {
-            var_r0 = (s16) lbl_804D8B8C;
-        }
-        if (var_r0 != -1) {
-            if (fn_8007C680((u8 **)((u8*)&sp10), (u8 *)(&lbl_804D8B8C), (u16)(1)) != 1) {
-                var_r0_2 = -1;
-            } else {
-                var_r0_2 = (s16) lbl_804D8B8C;
-            }
-            if ((var_r0_2 == -1) || (var_r0_2 != var_r0)) {
-                var_r31 = 1;
-            } else {
-                goto loop_18;
+        while ((a = (fn_8007C680(&mine, &lbl_804D8B8C, 1) != 1 ? -1 : (s16)lbl_804D8B8C)) != -1) {
+            b = (fn_8007C680((u8 **)&arg2, &lbl_804D8B8C, 1) != 1 ? -1 : (s16)lbl_804D8B8C);
+            if (b == -1 || b != a) {
+                diff = 1;
+                break;
             }
         }
     }
-    if (var_r31 != 0) {
+    if (diff != 0) {
         return -1;
     }
     return 0;
