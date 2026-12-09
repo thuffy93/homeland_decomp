@@ -938,7 +938,7 @@ extern "C" void fn_3_6DCA8(const MenuStrategyStatusMy* s, const MenuPoint& pos, 
     int w = fn_8002DF28(pos.x + 0x78, pos.y + 6, 0, "LV");
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
-    char text[0x10];
+    char text[0x20];
     sprintf(text, "%d", c->mLevel);
     fn_8002DF28(pos.x + 0x78 + w, pos.y + 3, 0, text);
     fn_3_59D98(pos.x + 0xA0, pos.y, c, 0xFF, s->mFrame);
