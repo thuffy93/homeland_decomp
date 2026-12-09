@@ -60,7 +60,7 @@ s16 fn_80092190(s32 arg0, s32 len, u8 *src, s32 ifn);
 s16 fn_80092390(); /* K&R */
 s16 fn_8009269C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s16 fn_80092764(u8 *p, s32 len, u8 *addr, s32 arg3);
-s16 fn_800928A0(u8 *arg0, u8 *arg1, u8 arg2, u8 *arg3, s16 arg4);
+s16 fn_800928A0(u8 *arg0, u8 *arg1, s32 arg2, u8 *arg3, s32 arg4);
 s16 fn_80092C18(u8 *arg0);
 s16 fn_80092D5C(u8 *arg0);
 s16 fn_80092EA4(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4);
@@ -850,56 +850,61 @@ s16 fn_80091E54(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return 0;
 }
 
-s16 fn_80091F24(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 sp4A;
-    s8 sp49;
-    s8 sp48;
-    s32 sp30;
-    s32 sp20;
-    s32 sp18;
-    s32 var_r30;
-    s16 temp_r3_2;
-    s16 temp_r5;
-    u8 * temp_r28;
-    u8 *temp_r3;
+/* A neighbour solicitation's addresses and its link-address option. */
+typedef struct NsInfo {
+    /* 0x00 */ u8 mDst[16];
+    /* 0x10 */ u8 mSrc[16];
+    /* 0x20 */ u8 unk20[8];
+    /* 0x28 */ u8 mOptType;
+    /* 0x29 */ u8 mOptLen; /* in 8-byte units */
+    /* 0x2A */ u8 mOptData[0x20];
+} NsInfo;
 
-    var_r30 = 0;
+s16 fn_80091F24(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    NsInfo info;
+    u8 *one[2];
+    IoList *buf;
+    s32 flags;
+    s16 len;
+    s16 ret;
+
+    flags = 0;
     if (fn_8008F0BC(arg0 + 8, arg3) != 0) {
-        sp18 = arg0 + 8;
-        fn_8008CAB4(arg3, 1, &sp18);
+        one[0] = (u8 *)(arg0 + 8);
+        fn_8008CAB4(arg3, 1, one);
         return 0;
     }
     if (fn_8008EF50(arg0 + 8, arg3) == 0) {
         return 0;
     }
-    fn_80074960((void*)((u8*)&sp20), (const void*)(arg0 + 8), (u32)(0x10));
-    temp_r3 = fn_80081C44();
-    if (temp_r3 == NULL) {
+    fn_80074960(info.mDst, (const void *)(arg0 + 8), 0x10);
+    buf = (IoList *)fn_80081C44();
+    if (buf == NULL) {
         return -0x10E;
     }
-    FIELD(temp_r3, s32 *, 4) = 0;
-    FIELD(temp_r3, s32 *, 8) = 0;
+    buf->mCount = 0;
+    buf->unk8 = 0;
     if (fn_8008FEBC(arg1) != 0) {
-        fn_8008FCCC(&sp30, 2);
+        fn_8008FCCC(info.mSrc, 2);
     } else {
-        fn_80074960((void*)((u8*)&sp30), (const void*)(arg1), (u32)(0x10));
+        fn_80074960(info.mSrc, (const void *)arg1, 0x10);
     }
     if (fn_8008FEA0(arg2) != 0) {
-        temp_r3_2 = fn_8008F9B4(&sp4A, 0x20, arg3);
-        if (temp_r3_2 > 0) {
-            temp_r5 = temp_r3_2 + 2;
-            sp48 = 2;
-            sp49 = (s8) (temp_r5 >> 3);
-            FIELD(temp_r3, s32 *, 8) += temp_r5;
-            FIELD((temp_r3 + (FIELD(temp_r3, s32 *, 4) * 0xC)), s16 *, 0xC) = temp_r5;
-            fn_800818FC(temp_r3 + ((FIELD(temp_r3, s32 *, 4) * 0xC) + 0x10), &sp48, temp_r5);
-            var_r30 = 0x20;
-            FIELD(temp_r3, s32 *, 4) += 1;
+        len = fn_8008F9B4(info.mOptData, 0x20, arg3);
+        if (len > 0) {
+            s16 n = len + 2;
+            info.mOptType = 2;
+            info.mOptLen = n >> 3;
+            buf->unk8 += n;
+            buf->mVecs[buf->mCount].mLen = n;
+            fn_800818FC(&buf->mVecs[buf->mCount].mCur, &info.mOptType, n);
+            flags |= 0x20;
+            buf->mCount++;
         }
     }
-    temp_r28 = (u8 *) (fn_800928A0((u8 *)(temp_r3), (u8 *)(arg0 + 8), (u8)(var_r30), (u8 *)((u8*)&sp20), (s16)(arg3)));
-    fn_80081BF8(temp_r3);
-    return (s32) temp_r28;
+    ret = fn_800928A0((u8 *)buf, (u8 *)(arg0 + 8), flags, info.mDst, arg3);
+    fn_80081BF8((u8 *)buf);
+    return ret;
 }
 
 s16 fn_800920B8(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -1219,7 +1224,7 @@ s16 fn_80092764(u8 *p, s32 len, u8 *addr, s32 arg3) {
     return 0;
 }
 
-s16 fn_800928A0(u8 *arg0, u8 *arg1, u8 arg2, u8 *arg3, s16 arg4) {
+s16 fn_800928A0(u8 *arg0, u8 *arg1, s32 arg2, u8 *arg3, s32 arg4) {
     s32 sp3C;
     s32 sp39;
     u8 sp38;
