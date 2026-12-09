@@ -937,7 +937,12 @@ extern "C" u8 fn_3_2D0E8(CMyPlayer* p, CItem* item) {
 // The place the HUD points at, or the field area the player stands in.
 static inline u16 PointedPlace(CMyPlayer* p) {
     PlayerData* d = p->GetData();
-    u16 place = d->mHud.mTarget.mMode == 2 ? d->mHud.mTarget.mPlace : 0xFFFF;
+    u16 place;
+    if (d->mHud.mTarget.mMode == 2) {
+        place = d->mHud.mTarget.mPlace;
+    } else {
+        place = 0xFFFF;
+    }
     if (place == 0xFFFF) {
         place = fn_3_16AB0(p->GetCamera()->GetField(), &p->mPos);
     }
@@ -1097,6 +1102,7 @@ extern CCreature* gLocalPlayer;
 extern "C" void fn_3_2D7D0(const u16* text) {
     CCreature* me = gLocalPlayer;
     u16 buf[0x15];
+    u16 id;
     int n = 0;
     int i;
     for (i = 0; text[i]; n++, i++) {
@@ -1111,11 +1117,11 @@ extern "C" void fn_3_2D7D0(const u16* text) {
     buf[i] = 0;
     n++;
     fn_3_35B14(me, buf);
-    u16 id = me->mId;
+    id = me->mId;
     if (NetMsgBegin(0x13F)) {
         NetMsgWriteU16(id);
         NetMsgWriteS16(n);
-        NetMsgWriteU16Array(buf, n);
+        NetMsgWriteU16Array(buf, (s16)n);
         NetMsgEnd();
     }
 }
