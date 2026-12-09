@@ -12,7 +12,7 @@ s32 fn_8009DCDC();
 s32 fn_8009DFD8();
 s32 fn_8009E410();
 
-s32 fn_8009A948(u8 *arg0, u16 arg1, u8 *arg2);
+s32 fn_8009A948(IoList *list, u16 off, Tcb *t);
 void fn_8009ADB0(u8 *arg0);
 s32 fn_8009B058(u8 *arg0, u16 arg1, u8 *arg2, u8 *arg3);
 void fn_8009B4E4(u8 *arg0, s16 arg1, s32 arg2, s32 arg3);
@@ -22,192 +22,134 @@ s32 fn_8009B73C(u32 arg0, u8 *arg1);
 s32 fn_8009BB54(u32 off, u32 len, IoList* out, Tcb* t);
 s32 fn_8009C314(s32 arg0, u8 *arg1, s32 arg2);
 
-s32 fn_8009A948(u8 *arg0, u16 arg1, u8 *arg2) {
-    s32 sp1C;
-    s32 sp14;
-    s16 temp_r0;
-    s16 temp_r0_6;
-    u32 temp_r29;
-    s16 temp_r6;
-    s16 var_r28;
-    s32 temp_r3_5;
-    u16 var_r27;
-    u16 var_r4;
-    u32 temp_r0_2;
-    u32 temp_r0_3;
-    u32 temp_r0_4;
-    u32 temp_r0_5;
-    u32 temp_r0_7;
-    u32 temp_r24;
-    u32 temp_r30;
-    u32 temp_r3;
-    u32 temp_r3_2;
-    u32 temp_r3_3;
-    u32 temp_r3_4;
-    u32 temp_r5;
-    u32 temp_r6_2;
-    u32 temp_r7;
-    u32 var_r30;
-    u8 *var_r31;
-    u8 *var_r31_2;
-    u8 *var_r5;
+/* After the user's buffer was filled: a connection that is closing gets
+ * a second callback saying so (-7). */
+static inline void TcpUserClosing(Tcb *t, s16 id) {
+    switch (t->mState) {
+    case 0:
+    case 5:
+    case 7:
+    case 8:
+    case 10:
+        t->mBusy = 0;
+        fn_8009DFD8(id, t->mUserArg, -7);
+        break;
+    }
+}
 
-    var_r4 = arg1;
-    temp_r29 = TCB_INDEX((Tcb *) arg2);
-    if (!(((u8) FIELD_B(arg2, u8 *, 0x204) >> 6U) & 1)) {
-        temp_r7 = FIELD_B(arg0, u32 *, 4);
-        var_r5 = arg0 + 0xC;
-        var_r27 = 0;
-        var_r28 = 1;
-loop_5:
-        if ((u32) var_r28 < temp_r7) {
-            temp_r6 = FIELD_B(var_r5, s16 *, 0xC);
-            if ((u16) temp_r6 > var_r4) {
-                var_r27 = var_r4;
-            } else {
-                var_r4 -= temp_r6;
-                var_r5 += 0xC;
-                var_r28 += 1;
-                goto loop_5;
+/* Takes in a segment's data (list, from byte off of its second piece on):
+ * straight into the user's waiting buffer while there is one, the rest
+ * into the receive ring. */
+s32 fn_8009A948(IoList *list, u16 off, Tcb *t) {
+    BufCursor dst;
+    BufCursor src;
+    s16 id = TCB_INDEX(t);
+    u32 skip;
+    s16 i;
+    u32 n;
+    u32 len;
+    u32 room;
+
+    if (!((t->mFlags2 >> 6) & 1)) {
+        n = list->mCount;
+        skip = 0;
+        for (i = 1; i < n; i++) {
+            if ((u16)list->mVecs[i].mLen > off) {
+                skip = off;
+                break;
             }
+            off -= list->mVecs[i].mLen;
         }
-        if ((u32) var_r28 == temp_r7) {
+        if (i == n) {
             return 0;
         }
-        if ((u8) FIELD_B(arg2, u8 *, 0xE8) != 0) {
-            fn_80074960(&sp1C, arg2 + 0xE4, 8);
-            var_r31 = arg0 + (var_r28 * 0xC);
-loop_29:
-            if ((u32) var_r28 >= (u32) FIELD_B(arg0, u32 *, 4)) {
-                FIELD_B(arg2, u8 *, 0xE8) = 0U;
-                fn_8009DFD8(temp_r29, FIELD_B(arg2, s32 *, 0x200), (s16) FIELD_B(arg2, u32 *, 0xF0));
-                if ((u8) FIELD_B(arg2, u8 *, 0xE8) == 0) {
-
+        if (t->mBusy != 0) {
+            fn_80074960(&dst, &t->mUserPos, 8);
+            while (i < list->mCount) {
+                fn_80074960(&src, &list->mVecs[i].mCur, 8);
+                if (skip != 0) {
+                    fn_800817EC(&src, skip);
+                }
+                len = list->mVecs[i].mLen - skip;
+                if ((room = t->mUserLen - t->mUserGot) >= len) {
+                    room = len;
+                    fn_8008190C(&dst, &src, room);
+                    t->mUserGot += room;
+                    t->mRecvRead += room;
+                    if (t->mRecvRead >= t->mRecvSize) {
+                        t->mRecvRead -= t->mRecvSize;
+                    }
+                    t->mRecvWrite += room;
+                    if (t->mRecvWrite >= t->mRecvSize) {
+                        t->mRecvWrite -= t->mRecvSize;
+                    }
+                    fn_800817EC(&dst, room);
+                    skip = 0;
+                    i++;
                 } else {
-                    temp_r0 = FIELD_B(arg2, s16 *, 6);
-                    if ((u32) temp_r0 <= 0xAU) {
-                        switch (temp_r0) {          /* switch 2 */
-                        case 0:                     /* switch 2 */
-                        case 5:                     /* switch 2 */
-                        case 7:                     /* switch 2 */
-                        case 8:                     /* switch 2 */
-                        case 10:                    /* switch 2 */
-                            FIELD_B(arg2, u8 *, 0xE8) = 0U;
-                            fn_8009DFD8(temp_r29, FIELD_B(arg2, s32 *, 0x200), -7);
-                            break;
-                        }
+                    fn_8008190C(&dst, &src, room);
+                    t->mUserGot += room;
+                    t->mRecvRead += room;
+                    if (t->mRecvRead >= t->mRecvSize) {
+                        t->mRecvRead -= t->mRecvSize;
+                    }
+                    t->mRecvWrite += room;
+                    if (t->mRecvWrite >= t->mRecvSize) {
+                        t->mRecvWrite -= t->mRecvSize;
+                    }
+                    skip += room;
+                }
+                if (t->mUserLen == t->mUserGot) {
+                    t->mBusy = 0;
+                    fn_8009DFD8(id, t->mUserArg, (s16)t->mUserGot);
+                    if (t->mBusy == 0) {
+                        goto ring;
+                    }
+                    fn_80074960(&dst, &t->mUserPos, 8);
+                    if (i >= list->mCount) {
+                        TcpUserClosing(t, id);
+                        goto done;
                     }
                 }
-            } else {
-                fn_80074960(&sp14, var_r31 + 0x10, 8);
-                if (var_r27 != 0) {
-                    fn_800817EC((BufCursor*)((u8*)&sp14), (u32) var_r27);
-                }
-                temp_r24 = FIELD_B(var_r31, s16 *, 0xC) - var_r27;
-                if ((temp_r30 = FIELD_B(arg2, u32 *, 0xEC) - FIELD_B(arg2, u32 *, 0xF0)) >= temp_r24) {
-                    fn_8008190C((BufCursor*)((u8*)&sp1C), (BufCursor*)((u8*)&sp14), (u32)(temp_r24));
-                    FIELD_B(arg2, u32 *, 0xF0) = (u32) (FIELD_B(arg2, u32 *, 0xF0) + temp_r24);
-                    FIELD_B(arg2, u32 *, 0xDC) = (u32) (FIELD_B(arg2, u32 *, 0xDC) + temp_r24);
-                    temp_r0_2 = FIELD_B(arg2, u32 *, 0xDC);
-                    temp_r3 = FIELD_B(arg2, u32 *, 0x534);
-                    if (temp_r0_2 >= temp_r3) {
-                        FIELD_B(arg2, u32 *, 0xDC) = (u32) (temp_r0_2 - temp_r3);
-                    }
-                    FIELD_B(arg2, u32 *, 0xE0) = (u32) (FIELD_B(arg2, u32 *, 0xE0) + temp_r24);
-                    temp_r0_3 = FIELD_B(arg2, u32 *, 0xE0);
-                    temp_r3_2 = FIELD_B(arg2, u32 *, 0x534);
-                    if (temp_r0_3 >= temp_r3_2) {
-                        FIELD_B(arg2, u32 *, 0xE0) = (u32) (temp_r0_3 - temp_r3_2);
-                    }
-                    fn_800817EC((BufCursor*)((u8*)&sp1C), (u32)(temp_r24));
-                    var_r27 = 0;
-                    var_r31 += 0xC;
-                    var_r28 += 1;
-                } else {
-                    fn_8008190C((BufCursor*)((u8*)&sp1C), (BufCursor*)((u8*)&sp14), (u32)(temp_r30));
-                    FIELD_B(arg2, u32 *, 0xF0) = (u32) (FIELD_B(arg2, u32 *, 0xF0) + temp_r30);
-                    FIELD_B(arg2, u32 *, 0xDC) = (u32) (FIELD_B(arg2, u32 *, 0xDC) + temp_r30);
-                    temp_r0_4 = FIELD_B(arg2, u32 *, 0xDC);
-                    temp_r3_3 = FIELD_B(arg2, u32 *, 0x534);
-                    if (temp_r0_4 >= temp_r3_3) {
-                        FIELD_B(arg2, u32 *, 0xDC) = (u32) (temp_r0_4 - temp_r3_3);
-                    }
-                    FIELD_B(arg2, u32 *, 0xE0) = (u32) (FIELD_B(arg2, u32 *, 0xE0) + temp_r30);
-                    temp_r0_5 = FIELD_B(arg2, u32 *, 0xE0);
-                    temp_r3_4 = FIELD_B(arg2, u32 *, 0x534);
-                    if (temp_r0_5 >= temp_r3_4) {
-                        FIELD_B(arg2, u32 *, 0xE0) = (u32) (temp_r0_5 - temp_r3_4);
-                    }
-                    var_r27 += temp_r30;
-                }
-                if ((u32) FIELD_B(arg2, u32 *, 0xEC) == (u32) FIELD_B(arg2, u32 *, 0xF0)) {
-                    FIELD_B(arg2, u8 *, 0xE8) = 0U;
-                    fn_8009DFD8(temp_r29, FIELD_B(arg2, s32 *, 0x200), (s16) FIELD_B(arg2, u32 *, 0xF0));
-                    if ((u8) FIELD_B(arg2, u8 *, 0xE8) != 0) {
-                        fn_80074960(&sp1C, arg2 + 0xE4, 8);
-                        if ((u32) var_r28 >= (u32) FIELD_B(arg0, u32 *, 4)) {
-                            temp_r0_6 = FIELD_B(arg2, s16 *, 6);
-                            if ((u32) temp_r0_6 <= 0xAU) {
-                                switch (temp_r0_6) { /* switch 1 */
-                                case 0:             /* switch 1 */
-                                case 5:             /* switch 1 */
-                                case 7:             /* switch 1 */
-                                case 8:             /* switch 1 */
-                                case 10:            /* switch 1 */
-                                    FIELD_B(arg2, u8 *, 0xE8) = 0U;
-                                    fn_8009DFD8(temp_r29, FIELD_B(arg2, s32 *, 0x200), -7);
-                                    break;
-                                }
-                            }
-                        } else {
-                            goto loop_29;
-                        }
-                    } else {
-                        goto block_36;
-                    }
-                } else {
-                    goto loop_29;
-                }
+            }
+            t->mBusy = 0;
+            fn_8009DFD8(id, t->mUserArg, (s16)t->mUserGot);
+            if (t->mBusy != 0) {
+                TcpUserClosing(t, id);
             }
         } else {
-block_36:
-            fn_80074960(&sp1C, arg2 + 0xC8, 8);
-            fn_800817EC((BufCursor*)((u8*)&sp1C), (u32)(FIELD_B(arg2, u32 *, 0xE0)));
-            var_r31_2 = arg0 + (var_r28 * 0xC);
-loop_46:
-            if ((u32) var_r28 < (u32) FIELD_B(arg0, u32 *, 4)) {
-                fn_80074960(&sp14, var_r31_2 + 0x10, 8);
-                if (var_r27 != 0) {
-                    fn_800817EC((BufCursor*)((u8*)&sp14), (u32) var_r27);
+        ring:
+            fn_80074960(&dst, &t->mRecvBuf, 8);
+            fn_800817EC(&dst, t->mRecvWrite);
+            for (; i < list->mCount; i++) {
+                fn_80074960(&src, &list->mVecs[i].mCur, 8);
+                if (skip != 0) {
+                    fn_800817EC(&src, skip);
                 }
-                var_r30 = FIELD_B(var_r31_2, s16 *, 0xC) - var_r27;
-                temp_r0_7 = FIELD_B(arg2, u32 *, 0x534) - FIELD_B(arg2, s32 *, 0xD8);
-                if (var_r30 > temp_r0_7) {
-                    var_r30 = temp_r0_7;
+                len = list->mVecs[i].mLen - skip;
+                room = t->mRecvSize - t->mRecvCount;
+                if (len > room) {
+                    len = room;
                 }
-                FIELD_B(arg2, s32 *, 0xD8) = (s32) (FIELD_B(arg2, s32 *, 0xD8) + var_r30);
-                temp_r5 = FIELD_B(arg2, u32 *, 0xE0);
-                temp_r6_2 = FIELD_B(arg2, u32 *, 0x534);
-                if ((u32) (temp_r5 + var_r30) >= temp_r6_2) {
-                    fn_8008190C((BufCursor*)((u8*)&sp1C), (BufCursor*)((u8*)&sp14), (u32)(temp_r6_2 - temp_r5));
-                    fn_80074960(&sp1C, arg2 + 0xC8, 8);
-                    fn_800817EC((BufCursor*)((u8*)&sp14), (u32)(FIELD_B(arg2, u32 *, 0x534) - FIELD_B(arg2, u32 *, 0xE0)));
-                    temp_r3_5 = FIELD_B(arg2, u32 *, 0x534) - FIELD_B(arg2, u32 *, 0xE0);
-                    FIELD_B(arg2, u32 *, 0xE0) = 0U;
-                    var_r30 -= temp_r3_5;
+                t->mRecvCount += len;
+                if (t->mRecvWrite + len >= t->mRecvSize) {
+                    fn_8008190C(&dst, &src, t->mRecvSize - t->mRecvWrite);
+                    fn_80074960(&dst, &t->mRecvBuf, 8);
+                    fn_800817EC(&src, t->mRecvSize - t->mRecvWrite);
+                    room = t->mRecvSize - t->mRecvWrite;
+                    t->mRecvWrite = 0;
+                    len -= room;
                 }
-                if (var_r30 != 0U) {
-                    fn_8008190C((BufCursor*)((u8*)&sp1C), (BufCursor*)((u8*)&sp14), (u32)(var_r30));
-                    FIELD_B(arg2, u32 *, 0xE0) = (u32) (FIELD_B(arg2, u32 *, 0xE0) + var_r30);
-                    fn_800817EC((BufCursor*)((u8*)&sp1C), (u32)(var_r30));
+                if (len != 0) {
+                    fn_8008190C(&dst, &src, len);
+                    t->mRecvWrite += len;
+                    fn_800817EC(&dst, len);
                 }
-                var_r27 = 0;
-                var_r31_2 += 0xC;
-                var_r28 += 1;
-                goto loop_46;
+                skip = 0;
             }
         }
-        fn_8009ADB0(arg2);
+    done:
+        fn_8009ADB0((u8 *)t);
         return 0;
     }
     return -1;

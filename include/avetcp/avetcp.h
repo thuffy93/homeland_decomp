@@ -95,7 +95,7 @@ typedef struct Tcb {
     /* 0x0D0 */ u8 unkD0[8];
     /* 0x0D8 */ u32 mRecvCount;      /* bytes waiting in the ring */
     /* 0x0DC */ u32 mRecvRead;       /* the read offset in the ring */
-    /* 0x0E0 */ u8 unkE0[4];
+    /* 0x0E0 */ u32 mRecvWrite;      /* the write offset in the ring */
     /* 0x0E4 */ u32 mUserPos;        /* where the next bytes go (8 bytes */
     /* 0x0E8 */ u8 mBusy;            /*  copied as a BufCursor with it) */
     /* 0x0E9 */ u8 unkE9[3];
