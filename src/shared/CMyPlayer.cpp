@@ -420,6 +420,10 @@ extern "C" void fn_3_29108(CCreature* c) {
     c->m3AC = new (sReflectBuffers[i], 0x168) ReflectSet(c);
 }
 
+// NONMATCHING (94.4%): the original also null-checks m3AC + 4 (addic.)
+// before destroying the slots, as if through a base at 0x4. Splitting
+// ReflectSet into owner and slot bases gives both checks, but in another
+// form (addi + cmplwi), and costs the constructor.
 extern "C" void fn_3_29200(CCreature* c) {
     if (c->m3AC) {
         ((ReflectSet*)c->m3AC)->~ReflectSet();
