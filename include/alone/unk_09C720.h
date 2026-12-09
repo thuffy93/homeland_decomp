@@ -29,5 +29,3 @@
 #define lbl_3_bss_5F5B8 lbl_2_bss_9958
 #define lbl_3_data_1F660 lbl_2_data_D778
 #define lbl_3_rodata_4FAF0 lbl_2_rodata_36A60
-#define fn_3_2808 RandomPointInTriangle__FP4Vec2PC4Vec2PC4Vec2PC4Vec2 // (by hand: not paired by the generator)
-#define fn_3_2988 PlaneHeight__FPC4Vec3PC4Vec3PC4Vec3PC4Vec3 // (by hand: not paired by the generator)

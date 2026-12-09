@@ -19,13 +19,13 @@ extern "C" {
 f32 fn_8001AA98(void* rng, f32 min, f32 max); // a random value
 extern u8 lbl_801ACAA4[];                     // the random generator
 void fn_80018378(void* p);                    // frees a block
-int fn_80008738(f32* out, const f32* a, const f32* b);
-void fn_80008E84(f32* out, const f32* a);
-void fn_3_2808(f32* out, int a, int b, int c); // a random point in a triangle (placeholder)
-f32 fn_3_2988(const f32* a, const f32* b, const f32* c); // the height there (placeholder)
+Vec2* fn_80008738(Vec2* out, const Vec3* in); // (x, z) of a Vec3
+Vec3* fn_80008E84(Vec3* out, const Vec2* in); // a Vec3 from (x, z)
 // The camera (its target at +0x134/+0x13C).
 extern u8 gCamera[];
 }
+void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* c);
+f32 PlaneHeight(const Vec3* pos, const Vec3* a, const Vec3* b, const Vec3* c);
 
 // The particles' settings, as the field file has them (placeholder).
 struct ParticleSettings {
@@ -48,6 +48,11 @@ struct FieldTri {
 };
 
 struct FieldVert {
+    FieldVert(const FieldVert& o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+    }
     f32 x, y, z;
 };
 
@@ -243,6 +248,20 @@ void fn_3_9CB84(TriList* list, const FieldMesh* mesh, const f32* min, const f32*
     }
 }
 
+// A random point in a triangle, its corners taken by value.
+static inline void RandomIn(Vec2* out, FieldVert a, FieldVert b, FieldVert c) {
+    Vec2 xa;
+    Vec2 xb;
+    Vec2 xc;
+    RandomPointInTriangle(out, fn_80008738(&xa, (const Vec3*)&a), fn_80008738(&xb, (const Vec3*)&b),
+                          fn_80008738(&xc, (const Vec3*)&c));
+}
+
+// The height of a triangle's plane at a point, its corners taken by value.
+static inline f32 HeightIn(const Vec3* pos, FieldVert a, FieldVert b, FieldVert c) {
+    return PlaneHeight(pos, (const Vec3*)&a, (const Vec3*)&b, (const Vec3*)&c);
+}
+
 // A random point on the listed triangles, weighted by their area.
 void fn_3_9CCC0(f32* pos, const FieldMesh* mesh, const TriList* list) {
     f32 r = fn_8001AA98(lbl_801ACAA4, 0.0f, list->mArea);
@@ -258,24 +277,13 @@ void fn_3_9CCC0(f32* pos, const FieldMesh* mesh, const TriList* list) {
     if (i >= list->mCount) {
         tri = &mesh->mTris[list->mTris[list->mCount - 1]];
     }
-    FieldVert c = mesh->mVerts[tri->mVerts[2]];
-    FieldVert b = mesh->mVerts[tri->mVerts[1]];
-    FieldVert a = mesh->mVerts[tri->mVerts[0]];
-    f32 ac[2];
-    f32 bc[2];
-    f32 cc[2];
-    int ia = fn_80008738(ac, &c.x, 0);
-    int ib = fn_80008738(bc, &b.x, 0);
-    f32 p[2];
-    fn_3_2808(p, fn_80008738(cc, &a.x, 0), ib, ia);
-    pos[0] = p[0];
-    pos[2] = p[1];
-    FieldVert c2 = mesh->mVerts[tri->mVerts[2]];
-    FieldVert b2 = mesh->mVerts[tri->mVerts[1]];
-    FieldVert a2 = mesh->mVerts[tri->mVerts[0]];
-    f32 at[3];
-    fn_80008E84(at, p);
-    pos[1] = fn_3_2988(&a2.x, &b2.x, &c2.x);
+    Vec2 point;
+    RandomIn(&point, mesh->mVerts[tri->mVerts[0]], mesh->mVerts[tri->mVerts[1]], mesh->mVerts[tri->mVerts[2]]);
+    pos[0] = point.x;
+    pos[2] = point.y;
+    Vec3 at;
+    pos[1] = HeightIn(fn_80008E84(&at, &point), mesh->mVerts[tri->mVerts[0]], mesh->mVerts[tri->mVerts[1]],
+                      mesh->mVerts[tri->mVerts[2]]);
 }
 
 void fn_3_9CEE0(u32 size) {
