@@ -782,7 +782,11 @@ void CControllablePlayer::SeekBinder() {
 
 // Whether a monster is close enough to bind.
 static inline bool IsDead(CCreature* c) {
-    return c->mHp == 0;
+    bool dead = false;
+    if (c->mHp <= 0) {
+        dead = true;
+    }
+    return dead;
 }
 
 static inline bool CanBind(CCreature* c) {
@@ -825,21 +829,21 @@ u8 CControllablePlayer::CanReach(CCreature* monster) {
         while (true) {
         }
     }
-    if (CanBind(monster)) {
-        for (CCreature* c = this; c; c = fn_3_22EC0(c, 1)) {
-            if (ReachDistance(c, monster) <= 3.0f) {
+    if (!CanBind(monster)) {
+        f32 distance = ReachDistance(this, monster);
+        if (!CanBind(this)) {
+            if (distance <= 2.0f) {
                 return 1;
             }
+        } else if (distance <= 3.0f) {
+            return 1;
         }
         return 0;
     }
-    f32 distance = ReachDistance(this, monster);
-    if (CanBind(this)) {
-        if (distance <= 3.0f) {
+    for (CCreature* c = this; c; c = fn_3_22EC0(c, 1)) {
+        if (ReachDistance(c, monster) <= 3.0f) {
             return 1;
         }
-    } else if (distance <= 2.0f) {
-        return 1;
     }
     return 0;
 }
