@@ -205,23 +205,22 @@ extern "C" void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
         ZonePlace* p = GetPlace(i);
         Vec2 at;
         fn_80008738(&at, p);
-        f32 d = fn_8000874C(&pos, &at) - hud->mOwner->mRadius;
-        if (d >= p->mRadius) {
-            continue;
+        f32 radius = hud->mOwner->mRadius;
+        f32 d = fn_8000874C(&pos, &at) - radius;
+        if (d < p->mRadius) {
+            f32 limit = hud->mTarget.mMode == 2 && p->mId != hud->mTarget.mPlace ? 0.7853982f : 1.5707964f;
+            f32 a;
+            fn_800087E0(&a, &pos, &at);
+            f32 angle = a;
+            f32 off = Distance__5AngleCFRC5Angle(&hud->mOwner->m434, &angle);
+            if (off < limit) {
+                HudTarget t;
+                t.mMode = 2;
+                t.mPlace = p->mId;
+                t.mIndex = i;
+                fn_3_39EE8(hud, &t, best, d, off);
+            }
         }
-        f32 limit = hud->mTarget.mMode == 2 && p->mId != hud->mTarget.mPlace ? 0.7853982f : 1.5707964f;
-        f32 a;
-        fn_800087E0(&a, &pos, &at);
-        f32 angle = a;
-        f32 off = Distance__5AngleCFRC5Angle(&hud->mOwner->m434, &angle);
-        if (off >= limit) {
-            continue;
-        }
-        HudTarget t;
-        t.mMode = 2;
-        t.mPlace = p->mId;
-        t.mIndex = i;
-        fn_3_39EE8(hud, &t, best, d, off);
     }
 }
 #pragma pop
