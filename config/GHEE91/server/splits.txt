@@ -2933,8 +2933,11 @@ server/unk_0DFBB8.cpp:
 server/unk_0E0210.cpp:
 	.text       start:0x000E0210 end:0x000E045C
 	.ctors      start:0x000006C4 end:0x000006C8
-	.rodata     start:0x0002EA90 end:0x0003C780
+	.rodata     start:0x0002EA90 end:0x0002EAA0
 	.bss        start:0x000BCA48 end:0x000BCAF0
+
+server/unk_0E0210_worlds.cpp:
+	.rodata     start:0x0002EAA0 end:0x0003C780
 
 server/unk_0E045C.cpp:
 	.text       start:0x000E045C end:0x000E0540
