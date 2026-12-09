@@ -187,7 +187,7 @@ s32 fn_800793A4(void);
 void fn_800793AC(void);
 s32 fn_800793B0(u8 *arg0, s32 arg1);
 s16 fn_8007941C(u8 *arg0, s32 arg1);
-u16 fn_80079494(u8 *arg0);
+u16 fn_80079494(u8 *p, u8 *pkt, u16 len);
 s32 fn_80079558(s32 arg0, u8 *arg1, u16 arg2);
 u32 fn_800795E8(u8 *arg0, u8 **arg1);
 u8 **fn_8007975C(u8 *arg0, s32 arg1, u16 arg2);
@@ -495,11 +495,14 @@ s16 fn_80075FA0(u8 *arg0) {
     return var_r30;
 }
 
+/* Whether the link is down: dropped, closing, or silent for over a
+ * minute. */
 s32 fn_8007614C(void) {
-    s32 sp8;
+    u8 *g = lbl_804A0748;
+    s32 now;
 
-    fn_80073DF8(&sp8);
-    if (((s16) lbl_804D8B60 == 5) || ((s16) lbl_804D8B5C != 0) || ((u32) (sp8 - FIELD(lbl_804A0748, s32 *, 8)) > -0x15A0U)) {
+    fn_80073DF8(&now);
+    if (lbl_804D8B60 == 5 || lbl_804D8B5C != 0 || (u32)(now - FIELD(g, s32 *, 8)) > 60000) {
         return 1;
     }
     return 0;
@@ -2484,64 +2487,55 @@ s16 fn_8007941C(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-u16 fn_80079494(u8 *p) {
+u16 fn_80079494(u8 *p, u8 *pkt, u16 len) {
     u32 sum = 0;
     s32 i;
     u32 x;
 
     if (p != NULL) {
         for (i = 0; i < 12; i += 2) {
-            sum += (p[i] << 8) + p[i + 1];
+            sum += p[i] << 8;
+            sum += p[i + 1];
         }
     }
-    x = ((u32 (*)())fn_80079558)(sum);
+    x = fn_80079558(sum, pkt, len);
     x = (x >> 16) + (x & 0xFFFF);
     x += x >> 16;
     return ~x;
 }
 
-s32 fn_80079558(s32 arg0, u8 *arg1, u16 arg2) {
-    s16 var_r5_2;
-    s32 var_r3;
-    s32 var_r7;
-    u16 var_r5;
-    u16 var_r6_2;
-    u8 temp_r0;
-    u8 temp_r4;
-    u8 var_r6;
-    u8 *var_r8;
+/* Adds a buffer's first len bytes (at most its length) to a ones'
+ * complement sum, as 16-bit big-endian words; an odd last byte is
+ * padded with a zero. */
+s32 fn_80079558(s32 sum, u8 *buf, u16 len) {
+    u16 n = FIELD(buf, u16 *, 4);
+    u8 *d = FIELD(buf, u8 **, 0);
+    s32 odd;
+    u16 last;
+    s16 m;
 
-    var_r3 = arg0;
-    var_r6_2 = FIELD(arg1, u16 *, 4);
-    var_r8 = FIELD(arg1, u8 **, 0);
-    if (var_r6_2 < arg2) {
-
+    if (n < len) {
     } else {
-        var_r6_2 = arg2;
+        n = len;
     }
-    var_r5 = var_r6_2;
-    if ((s16) var_r6_2 & 1) {
-        var_r6 = FIELD((var_r8 + (s16) var_r6_2), u8 *, -1);
-        var_r7 = 1;
-        var_r5 -= 1;
+    m = n;
+    if ((s16)n & 1) {
+        last = d[(s16)n - 1];
+        odd = 1;
+        m--;
     } else {
-        var_r7 = 0;
-        var_r6 = 0;
+        odd = 0;
+        last = 0;
     }
-    var_r5_2 = (s16) ((s16) var_r5 >> 1);
-loop_8:
-    if (var_r5_2 > 0) {
-        temp_r4 = FIELD(var_r8, u8 *, 0);
-        var_r5_2 -= 1;
-        temp_r0 = FIELD(var_r8, u8 *, 1);
-        var_r8 += 2;
-        var_r3 = var_r3 + (temp_r4 << 8) + temp_r0;
-        goto loop_8;
+    for (m = (s16)m >> 1; (s16)m > 0; m--) {
+        sum += d[0] << 8;
+        sum += d[1];
+        d += 2;
     }
-    if (var_r7 != 0) {
-        return var_r3 + ((var_r6 << 8) & 0xFFFF00);
+    if (odd) {
+        sum += last << 8;
     }
-    return var_r3;
+    return sum;
 }
 
 u32 fn_800795E8(u8 *arg0, u8 **arg1) {
