@@ -192,7 +192,7 @@ void SModeGame::UpdatePlay() {
 void SModeGame::OnPlayerList(void* ctx, void* reply) {
     PlayerListReply* r = (PlayerListReply*)reply;
     if (r->mResult == 0) {
-        int n = r->mCount;
+        int n = (s8)r->mCount;
         for (int i = 0; i < n; i++) {
             SAccountPlayer* p = fn_4_1485C(r->mAccounts[i]);
             if (p) {
