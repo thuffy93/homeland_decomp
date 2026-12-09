@@ -2,10 +2,9 @@
 // be bonded with, as the host sends them (sorted by name). Choosing one
 // opens the bond sub-menu, whose choice talks to the target, uses the item
 // on it, or asks to bond it (a yes/no ring, then message 0x122).
-// NONMATCHING: OnBondConfirm (94.0%: the message ID is loaded before the
-// item, so the item's address does not reuse r3). .data also has weak
-// TState/ActionStateCCP vtables first (from the inline StateCCPWaitTalk
-// constructor) which the original does not.
+// NONMATCHING: .data has weak TState/ActionStateCCP vtables first (from the
+// inline StateCCPWaitTalk constructor) which the original unit does not.
+// Linked as Matching, our copies win and the REL checksums fail. Code exact.
 #include "game/RelMenu.h"
 #include "game/CCreature.h"
 #include "game/StateCCP.h"
@@ -260,9 +259,11 @@ int OnBondSubChoice(void* bond, int choice) {
 static int OnBondConfirm(void* user, int choice, MenuRingYesNo* ring) {
     MenuBondItem* menu = (MenuBondItem*)user;
     if (choice == 1) {
-        u16 item = menu->mStrategy.mEntries[menu->mStrategy.mResult].mId;
-        u16 target = menu->mStrategy.mTarget->mId;
+        // The item is read last; the target id goes through a 16-bit mask.
+        u16 item;
+        u16 target = menu->mStrategy.mTarget->mId & 0xFFFF;
         u16 player = menu->mStrategy.mPlayer->mId;
+        item = menu->mStrategy.mEntries[menu->mStrategy.mResult].mId;
         if (NetMsgBegin(0x122)) {
             NetMsgWriteU16(player);
             NetMsgWriteU16(target);
