@@ -733,22 +733,28 @@ extern "C" void fn_3_A328() {
 
 // The next character of a message (two bytes for a lead byte or '#').
 extern "C" u16 fn_3_A4B8(const char* s, const char** next) {
-    u16 c = *(const u8*)s;
-    const char* p = s + 1;
-    if (IsLead(c) || c == '#') {
-        c = (c << 8) | *(const u8*)p;
-        p++;
+    u8 b = *(const u8*)s++;
+    u16 c = b;
+    if (IsLead(b) || c == '#') { // a two-byte character or a #-code
+        c <<= 8;
+        c |= *(const u8*)s++;
     }
-    *next = p;
+    *next = s;
     return c;
 }
 
 #if defined(MODULE_ALONE) || defined(MODULE_SERVER)
 // Skips past the next page mark.
 extern "C" const char* fn_2_97B8(const char* s) {
+    const char* next;
     while (*s) {
-        u16 c = fn_3_A4B8(s, &s);
-        if (c == 0x81A4 || c == 0x81A5) {
+        u16 c = fn_3_A4B8(s, &next);
+        s = next;
+        // (two tests: the original does not fold them into a range)
+        if (c == 0x81A4) {
+            break;
+        }
+        if (c == 0x81A5) {
             break;
         }
     }
@@ -769,12 +775,13 @@ extern "C" void fn_3_A580(Balloon* b, const char* message) {
     while (c) {
         if (c == 0x81A1 || c == 0x819A) {
             mark = c;
-        } else if (c == 0x81A5 || c == 0x81A4) {
-            if (c == 0x81A5) {
-                b->mRestart = 1;
+        } else if (c != 0x81A5 && c != 0x81A4) {
+            u8 hi = c >> 8; // 0xFE, 0xFD: control codes, not shown
+            if (hi != 0xFE && hi != 0xFD) {
+                b->AddIcon(c);
             }
-        } else if (((c >> 8) & 0xFF) != 0xFE && ((c >> 8) & 0xFF) != 0xFD) {
-            b->AddIcon(c);
+        } else if (c == 0x81A5) {
+            b->mRestart = 1;
         }
         c = fn_3_A4B8(next, &next);
     }
@@ -941,37 +948,40 @@ void Balloon::SetLogChar(int line, int i, char c) {
 }
 
 // Adds text to the log, as many lines as it takes.
+// Copies as much of src as fits in width columns, not splitting a two-byte
+// character; returns the bytes taken.
+static inline int CopyFitting(char* dst, const char* src, int width) {
+    int n = (u16)strlen(src);
+    if (n <= width) {
+        strcpy(dst, src);
+        return n;
+    }
+    u8 lead = 0;
+    n = 0;
+    for (int k = 0; k < width; k++) {
+        *dst = *src++;
+        if (!lead) {
+            if (*(u8*)dst >= 0x80) {
+                lead = 1;
+                if (n >= width - 1) {
+                    break;
+                }
+            }
+        } else {
+            lead = 0;
+        }
+        n++;
+        dst++;
+    }
+    *dst = 0;
+    return n;
+}
+
 extern "C" void fn_3_AC68(Balloon* b, const char* text) {
     int length = strlen(text);
     int pos = 0;
     while (pos < length) {
-        int width = b->LogWidth();
-        const char* src = text + pos;
-        char* dst = b->LogLine(b->mLogPos);
-        u16 n = strlen(src);
-        if (n <= width) {
-            strcpy(dst, src);
-        } else {
-            u8 lead = 0;
-            n = 0;
-            for (int k = width; k > 0; k--) {
-                *dst = *src++;
-                if (!lead) {
-                    if (*(u8*)dst >= 0x80) {
-                        lead = 1;
-                        if (n >= width - 1) {
-                            break;
-                        }
-                    }
-                } else {
-                    lead = 0;
-                }
-                n++;
-                dst++;
-            }
-            *dst = 0;
-        }
-        pos += n;
+        pos += CopyFitting(b->LogLine(b->mLogPos), text + pos, b->LogWidth());
         b->mLogPos = (b->mLogPos + 1) % 3;
     }
     b->mLogTimer = 300;
