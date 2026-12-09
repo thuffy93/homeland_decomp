@@ -267,7 +267,8 @@ static inline const MonsterStats& MonsterStatsOf(int kind) {
         while (true) {
         }
     }
-    return (gMonsterStats - 0x27)[kind];
+    const MonsterStats* base = gMonsterStats - 0x27;
+    return base[kind];
 }
 
 // A creature changed into a monster takes the monster's stats.
