@@ -45,7 +45,7 @@ s32 OSReceiveMessage();
 s32 OSRestoreInterrupts();
 s32 OSResumeThread();
 s32 OSSendMessage();
-s32 OSSetAlarm();
+void OSSetAlarm(u8 *alarm, s64 tick, void (*handler)(u8 *));
 s32 OSSuspendThread();
 s32 OSUnlockMutex();
 s32 OSYieldThread();
@@ -581,39 +581,36 @@ void fn_8007439C(u8 *arg0) {
     *(s32 *)arg0 = OSGetCurrentThread();
 }
 
-void fn_800743CC(s32 arg0) {
-    u8 * var_r4;
-    s32 temp_r30;
-    s32 var_ctr;
-    s32 var_r5;
-    u8 *var_r31;
+/* A sleeping thread's slot (0x30 bytes): its alarm, the thread, in use. */
+typedef struct SleepSlot {
+    u8 mAlarm[0x28];   /* an OSAlarm */
+    s32 mThread;       /* 0x28 */
+    s32 mUsed;         /* 0x2C */
+} SleepSlot;
 
-    var_r31 = 0 /* saved_reg_r31: uninitialized in the original too (checked, tools/linkall/check.py) */;
-    var_ctr = 0x40;
-    var_r4 = lbl_8049F250;
-    temp_r30 = OSDisableInterrupts();
-    var_r5 = 0;
-loop_1:
-    if ((s32) FIELD(var_r4, s32 *, 0x2C) == 0) {
-        var_r31 = lbl_8049F250 + (var_r5 * 0x30);
-    } else {
-        var_r4 += 0x30;
-        var_r5 += 1;
-        var_ctr -= 1;
-        if (var_ctr != 0) {
-            goto loop_1;
+/* Sleeps the calling thread for ms milliseconds, on an OS alarm. */
+void fn_800743CC(s32 ms) {
+    SleepSlot *slot;
+    s32 level;
+    s32 i;
+
+    level = OSDisableInterrupts();
+    for (i = 0; i < 0x40; i++) {
+        if (((SleepSlot *)lbl_8049F250)[i].mUsed == 0) {
+            slot = &((SleepSlot *)lbl_8049F250)[i];
+            break;
         }
     }
-    if (var_r5 >= 0x40) {
-        OSRestoreInterrupts(temp_r30);
+    if (i >= 0x40) {
+        OSRestoreInterrupts(level);
         return;
     }
-    FIELD(var_r31, s32 *, 0x2C) = 1;
-    FIELD(var_r31, s32 *, 0x28) = OSGetCurrentThread();
-    OSCreateAlarm(var_r31);
-    OSSetAlarm(var_r31, 0x10624DD3, 0, arg0 * (*(u32 *)0x800000F8 / 4000), fn_800744C0);
-    OSSuspendThread(FIELD(var_r31, s32 *, 0x28));
-    OSRestoreInterrupts(temp_r30);
+    slot->mUsed = 1;
+    slot->mThread = OSGetCurrentThread();
+    OSCreateAlarm(slot->mAlarm);
+    OSSetAlarm(slot->mAlarm, ms * (*(u32 *)0x800000F8 / 4 / 1000), fn_800744C0);
+    OSSuspendThread(slot->mThread);
+    OSRestoreInterrupts(level);
 }
 
 typedef struct AveThreadHolder {

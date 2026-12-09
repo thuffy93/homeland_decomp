@@ -120,7 +120,7 @@ s32 fn_8007A690(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4);
 u32 fn_8007AC80(u8 *arg0);
 void fn_8007AD7C(u8 *arg0, s32 arg1, s16 arg2);
 void fn_8007AE44(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4);
-s32 fn_8007AFE8(u8 *arg0);
+s32 fn_8007AFE8(struct PppFsmHead *fsm);
 void fn_8007B0A8(u8 *arg0);
 s32 fn_8007B250(u8 *arg0, u8 *arg1);
 void fn_8007B494(void);
@@ -595,26 +595,34 @@ void fn_8007AE44(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     *(u16 *)(blk + 4) += arg3;
 }
 
-s32 fn_8007AFE8(u8 *arg0) {
-    u8 *temp_r30;
+/* The start of a PPP FSM (an LCP, PAP or IPCP state). */
+typedef struct PppFsmHead {
+    u8 mState;
+    u8 unk1[7];
+    s16 mFailed;   /* 0x8 */
+    u8 unkA[2];
+    u8 *mPeer;     /* 0xC */
+} PppFsmHead;
 
-    temp_r30 = FIELD(arg0, u8 **, 0xC);
-    FIELD(arg0, s16 *, 8) = 0;
-loop_6:
-    if ((u8) FIELD(arg0, u8 *, 0) == 5) {
-        FIELD(arg0, s16 *, 8) = 0;
-        return 0;
+/* Waits for an FSM to open, polling the link with the lock let go; gives
+ * up when the line drops, the FSM fails or its peer closes. */
+s32 fn_8007AFE8(PppFsmHead *fsm) {
+    u8 *peer = fsm->mPeer;
+
+    fsm->mFailed = 0;
+    while (fsm->mState != 5) {
+        if (fn_8007614C() != 0 || fsm->mFailed != 0 || *peer == 4) {
+            fn_800782AC((u8 *)fsm);
+            fsm->mFailed = 0;
+            return -1;
+        }
+        fn_80074188(*(u32 *)lbl_804A1FE8);
+        fn_800743CC(0x64);
+        fn_8007FB00();
+        fn_800741A8(*(u32 *)lbl_804A1FE8);
     }
-    if ((fn_8007614C() != 0) || ((s16) FIELD(arg0, s16 *, 8) != 0) || ((u8) *temp_r30 == 4)) {
-        fn_800782AC(arg0);
-        FIELD(arg0, s16 *, 8) = 0;
-        return -1;
-    }
-    fn_80074188(lbl_804A1FE8);
-    fn_800743CC(0x64);
-    fn_8007FB00();
-    fn_800741A8(lbl_804A1FE8);
-    goto loop_6;
+    fsm->mFailed = 0;
+    return 0;
 }
 
 // LCP's FSM definition (lbl_804A0BE8): name, protocol, timers, callbacks, option sets.
