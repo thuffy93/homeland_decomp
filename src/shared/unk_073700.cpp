@@ -23,6 +23,11 @@ static f32 sUp[3];
 #include "alone/unk_073700.h"
 #endif
 
+// A GX colour, passed by value.
+struct RGBA {
+    u8 r, g, b, a;
+};
+
 extern "C" {
 char* strcpy(char* dst, const char* src);
 char* strncpy(char* dst, const char* src, unsigned long n);
@@ -33,14 +38,14 @@ void fn_8002FF78();
 void fn_8002F36C();
 void fn_8002F108();
 void fn_8002FFD4();
-void fn_8002F934(s16 x, s16 y, int z, u16 w, u16 h, const u32* color, int r); // a rounded box (main.dol)
-int fn_8002E214(s16 x, s16 y, int color, const char* text);                    // outlined text (main.dol)
+void fn_8002F934(s16 x, s16 y, int z, u16 w, u16 h, struct RGBA color, int r); // a rounded box (main.dol)
+int fn_8002E214(int x, int y, int color, const char* format, ...);              // outlined text (main.dol)
 void GXSetTevOp(int stage, int mode);
 void GXSetTevColorIn(int stage, int a, int b, int c, int d);
 void GXSetTevColorOp(int stage, int op, int bias, int scale, int clamp, int reg);
 void GXSetBlendMode(int type, int src, int dst, int op);
 void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
-void GXSetChanMatColor(int chan, u32 color);
+void GXSetChanMatColor(int chan, struct RGBA color);
 void GXProject(f32 x, f32 y, f32 z, const f32 mtx[3][4], const f32* pm, const f32* vp, f32* sx, f32* sy, f32* sz);
 void PSVECScale(const void* src, void* dst, f32 scale);
 void PSMTXInverse(const f32 src[3][4], f32 inv[3][4]);
@@ -108,20 +113,20 @@ extern "C" void fn_3_73768(FloatText* t) {
         }
     }
     for (int i = 0; i < 3; i++) {
-        FloatText::Line* l = &t->mLines[i];
-        if (l->mTime) {
-            if (l->mDelay) {
-                l->mDelay--;
+        if (t->mLines[i].mTime) {
+            if (t->mLines[i].mDelay) {
+                t->mLines[i].mDelay--;
             }
-            if (--l->mTime) {
+            if (--t->mLines[i].mTime) {
+                f32 time = t->mLines[i].mTime; // the fade, converted up front
                 u8 a = 0xCC;
-                if (l->mTime < 100) {
-                    a = 204.0f * (f32)l->mTime / 100.0f;
+                if (t->mLines[i].mTime < 100) {
+                    a = 204.0f * time / 100.0f;
                 }
-                l->mColor[3] = a;
+                t->mLines[i].mColor[3] = a;
             } else {
-                l->mText[0] = 0;
-                l->mColor[3] = 0;
+                t->mLines[i].mText[0] = 0;
+                t->mLines[i].mColor[3] = 0;
             }
         }
     }
@@ -186,26 +191,28 @@ void FloatText::Show(const char* text, const u32* color) {
 }
 
 // A number (-1: a miss, -2: guarded).
+// Shows a line in a colour read through a reference (so loaded, not folded).
+static inline void ShowIn(FloatText* t, const char* text, const u32& color) {
+    u32 c = color;
+    t->Show(text, &c);
+}
+
 void FloatText::ShowNumber(int value, int kind) {
     if (value == -1) {
         unk90 = 8;
-        u32 c = lbl_3_rodata_367D0;
-        Show(lbl_3_rodata_268D0, &c);
+        ShowIn(this, lbl_3_rodata_268D0, lbl_3_rodata_367D0);
         return;
     }
     if (value == -2) {
-        unk90 = 0;
-        u32 c = gFloatTextColor;
-        Show(lbl_3_rodata_268D4, &c);
+        ShowDefault(lbl_3_rodata_268D4);
         return;
     }
     unk90 = 8;
     char number[0xC];
     fn_8001B56C(value, number);
-    char text[0x4C];
+    char text[0x40];
     sprintf(text, lbl_3_rodata_268C8, number);
-    u32 c = lbl_3_rodata_367D0;
-    Show(text, &c);
+    ShowIn(this, text, lbl_3_rodata_367D0);
 }
 
 // Draws a creature's lines over it.
@@ -226,38 +233,30 @@ extern "C" void fn_3_73B30(FloatText* t) {
             continue;
         }
         if (l->mDelay) {
-            static const u32 sBox[2] = {0, 0xC0C08000}; // the box: light khaki (its alpha the line's)
-            u32 box = sBox[1];
-            ((u8*)&box)[3] = l->mColor[3];
-            s16 k = 7;
-            if (l->mDelay < 5) {
-                k = l->mDelay;
-            }
-            s16 grow = k - 2;
+            RGBA box = {0xC0, 0xC0, 0x80, l->mColor[3]}; // the box: light khaki (its alpha the line's)
+            s16 grow = (s16)(l->mDelay < 5 ? l->mDelay : 7) - 2;
             u16 size = grow * 2 + 0x12;
-            int length = strlen(l->mText);
+            u32 half = (size * strlen(l->mText)) >> 1;
             int x = sx - (f32)(grow * 4);
             int y = (sy - (f32)offset) - (f32)(grow * 2);
             lbl_804D7CDC = (s16)size << 4;
             lbl_804D7CE6 = 2;
-            u32 half = (u32)(size * length) >> 1;
             fn_8002FF78();
             fn_8002F36C();
             fn_8002F108();
             GXSetTevOp(0, 0);
             GXSetAlphaCompare(6, 0x80, 0, 7, 0);
-            u32 c = box;
-            fn_8002F934(x - size, y - size, 0, half + size * 2, size + size * 2, &c, 10);
+            fn_8002F934(x - size, y - size, 0, half + size * 2, size + size * 2, box, 10);
             fn_8002FFD4();
             GXSetTevOp(0, 0);
             GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
             GXSetTevColorOp(0, 0, 0, 1, 1, 0);
             GXSetBlendMode(1, 4, 5, 0);
-            GXSetChanMatColor(4, *(u32*)l->mColor);
+            GXSetChanMatColor(4, *(RGBA*)l->mColor);
             fn_8002E214(x, y, 0, l->mText);
             GXSetAlphaCompare(7, 0, 0, 7, 0);
         } else {
-            u32 c = *(u32*)l->mColor;
+            RGBA c = *(RGBA*)l->mColor;
             s16 rise = 0;
             if (i != 0) {
                 rise = t->mRise;

@@ -422,7 +422,7 @@ public:
         /* 0x28 */ u32 mDelay;
     };
     /* 0x0C */ Line mLines[3];
-    /* 0x90 */ int unk90;  // the delay the next line gets
+    /* 0x90 */ u32 unk90;  // the delay the next line gets
     /* 0x94 */ int mRise;  // the older lines' rise when one is added
 };
 
