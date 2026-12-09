@@ -1456,7 +1456,7 @@ public:
 
     virtual const char* GetLabel(void* user) = 0;
     virtual Color GetColor(void* user) { return COLOR_WHITE; }
-    virtual int IsEnabled(void* user) const { return 1; }
+    virtual u8 IsEnabled(void* user) const { return 1; }
     virtual int Run(void* user, Menu* menu) = 0;
     virtual const char* GetHelp(void* user) { return 0; }
 };
@@ -1467,7 +1467,7 @@ public:
     TmiSpiral() {}
     virtual const char* GetLabel(void* user);
     virtual Color GetColor(void* user);
-    virtual int IsEnabled(void* user) const;
+    virtual u8 IsEnabled(void* user) const;
     virtual int Run(void* user, Menu* menu);
     virtual const char* GetHelp(void* user);
 };
@@ -3621,7 +3621,7 @@ Color TmiSpiral::GetColor(void* user) {
     return own;
 }
 
-int TmiSpiral::IsEnabled(void* user) const {
+u8 TmiSpiral::IsEnabled(void* user) const {
     return ((CTechniqueUser*)user)->CanUseTechnique(m0);
 }
 
