@@ -2903,8 +2903,9 @@ extern "C" void fn_3_25744(CCreature* c, const u8* msg) {
         c->mFacing = *(const f32*)(msg + 4);
     }
     int turns = *(const s16*)(msg + 2);
-    f32 speed = *(const f32*)(msg + 8);
+    f32 speed;
     f32 total = 6.2831855f * turns;
+    speed = *(const f32*)(msg + 8);
     if (speed > 0.0f) {
         f32 d = c->mFacing - c->mFacing2E8;
         if (0.0f != d) {
