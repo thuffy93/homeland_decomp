@@ -1,8 +1,6 @@
 // The "divide" feat (alone and client): the caster's partner creature (the
 // target's ID, 0xFFFF for none) becomes a clone that appears at the caster
 // and walks to its spot.
-// NONMATCHING: Enter (91%): the leader ID is loaded after the GetFrame call here,
-// before it in the original.
 #include "game/StateCC.h"
 
 class MotionStateCCFeatDivide : public MotionStateCCTechniqueOpMsg {
@@ -19,7 +17,7 @@ void MotionStateCCFeatDivide::Enter(CCreature* owner) {
     CCreature* partner = Partner();
     if (partner) {
         MotionStateCCDivideMove* move =
-            new (partner) MotionStateCCDivideMove(owner->mId, partner->mPos, mPlayer.GetFrame());
+            new (partner) MotionStateCCDivideMove(mPlayer.GetFrame(), owner->mId, partner->mPos);
         partner->ChangeMotion(move);
     }
 }

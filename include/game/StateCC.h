@@ -400,7 +400,7 @@ void* operator new(u32 size, CCreature* owner);
 // spot in 15 steps.
 class MotionStateCCDivideMove : public MotionStateCCMES {
 public:
-    MotionStateCCDivideMove(u16 leader, const Vec2& to, int appear) : MotionStateCCMES(0xE1) {
+    MotionStateCCDivideMove(int appear, u16 leader, const Vec2& to) : MotionStateCCMES(0xE1) {
         mLeader = leader;
         mTo = to;
         mAppear = appear;
