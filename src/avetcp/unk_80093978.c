@@ -85,7 +85,7 @@ s32 fn_80094270(u8 *arg0);
 /* IP reassembly: the list of datagrams being put together, and the
  * fragments each one holds (0x18 bytes). */
 typedef struct ReasmFrag {
-    u8 unk0[4];
+    u8 mTag[4];                /* 0x00: 'F' 'R' 'G' and its index */
     s16 mUsed;                 /* 0x04 */
     u8 unk6[2];
     u8 mBuf[0xC];              /* 0x08: the fragment's buffer */
@@ -93,19 +93,19 @@ typedef struct ReasmFrag {
 } ReasmFrag;
 
 typedef struct ReasmEntry {
-    u8 unk0[4];
+    u8 mTag[4];                /* 0x00: 'F' 'P' 'K' and its index */
     s16 mUsed;                 /* 0x04 */
     u8 unk6[2];
     u8 mAddr[0x14];            /* 0x08: the sender (an AveAddr) */
     u32 mId;                   /* 0x1C */
-    u8 unk20[2];
+    s16 m20;                   /* 0x20 */
     u8 mTtl;                   /* 0x22: the timer ticks left */
-    u8 unk23;
+    u8 m23;                    /* 0x23 */
     s16 m24;                   /* 0x24 */
     u8 unk26[2];
     struct ReasmEntry *mNext;  /* 0x28 */
     ReasmFrag *mFrags;         /* 0x2C */
-    u8 unk30[4];
+    s32 m30;                   /* 0x30 */
 } ReasmEntry;
 
 typedef struct ReasmState {
@@ -119,7 +119,7 @@ typedef struct ReasmState {
 } ReasmState;
 
 s32 fn_8009436C(s32 arg0, u32 arg1);
-u8 *fn_80094458(s32 arg0, s32 arg1, s8 arg2);
+u8 *fn_80094458(u8 *addr, u32 id, s8 ttl);
 s32 fn_800945E8(u8 *arg0);
 s32 fn_80094698(void);
 u16 fn_80094760();
@@ -210,46 +210,32 @@ s32 fn_80093978(void) {
     return 0;
 }
 
+/* Sets up IP reassembly: clears and tags the datagram and fragment
+ * pools and starts the reassembly timer. */
 s32 fn_800939C8(void) {
-    s16 var_r26;
-    s16 var_r26_2;
-    s8 temp_r0;
-    s8 temp_r0_2;
-    u8 *var_r25;
-    u8 *var_r25_2;
+    ReasmState *st = (ReasmState *)lbl_804A2360;
+    s16 i;
+    ReasmEntry *e;
+    ReasmFrag *f;
 
     fn_80073484(lbl_804A2360);
-    FIELD(lbl_804A2360, s32 *, 0x14) = 0;
-    var_r26 = 0;
-    FIELD(lbl_804A2360, s32 *, 0x10) = 0;
-    var_r25 = FIELD(lbl_804A2360, u8 **, 8);
-loop_2:
-    if (var_r26 < (s16) FIELD(lbl_804A2360, s16 *, 0)) {
-        fn_80074940(var_r25, 0, 0x34);
-        FIELD(var_r25, s8 *, 0) = 0x46;
-        temp_r0 = (s8) var_r26;
-        var_r26 += 1;
-        FIELD(var_r25, s8 *, 1) = 0x50;
-        FIELD(var_r25, s8 *, 2) = 0x4B;
-        FIELD(var_r25, s8 *, 3) = temp_r0;
-        FIELD(var_r25, s16 *, 4) = 0;
-        var_r25 += 0x34;
-        goto loop_2;
+    st->mTail = NULL;
+    st->mHead = NULL;
+    for (i = 0, e = st->mEntries; i < st->mCount; i++, e++) {
+        fn_80074940(e, 0, 0x34);
+        e->mTag[0] = 'F';
+        e->mTag[1] = 'P';
+        e->mTag[2] = 'K';
+        e->mTag[3] = (s8)i;
+        e->mUsed = 0;
     }
-    var_r26_2 = 0;
-    var_r25_2 = FIELD(lbl_804A2360, u8 **, 0xC);
-loop_5:
-    if (var_r26_2 < (s16) FIELD(lbl_804A2360, s16 *, 2)) {
-        fn_80074940(var_r25_2, 0, 0x18);
-        FIELD(var_r25_2, s8 *, 0) = 0x46;
-        temp_r0_2 = (s8) var_r26_2;
-        var_r26_2 += 1;
-        FIELD(var_r25_2, s8 *, 1) = 0x52;
-        FIELD(var_r25_2, s8 *, 2) = 0x47;
-        FIELD(var_r25_2, s8 *, 3) = temp_r0_2;
-        FIELD(var_r25_2, s16 *, 4) = 0;
-        var_r25_2 += 0x18;
-        goto loop_5;
+    for (i = 0, f = st->mFragPool; i < st->mFragCount; i++, f++) {
+        fn_80074940(f, 0, 0x18);
+        f->mTag[0] = 'F';
+        f->mTag[1] = 'R';
+        f->mTag[2] = 'G';
+        f->mTag[3] = (s8)i;
+        f->mUsed = 0;
     }
     fn_80094D08(0x3E8, 1, fn_80094154);
     return 0;
@@ -281,7 +267,7 @@ u8 *fn_80093B3C(u8 *arg0, u16 arg1, u16 arg2, s8 arg3, u32 arg4, s32 arg5, u16 a
             return r;
         }
     }
-    e = (u8 *)fn_80094458(arg5, arg4, arg3);
+    e = (u8 *)fn_80094458((u8 *)arg5, arg4, arg3);
     if (e == NULL) {
         return NULL;
     }
@@ -655,74 +641,57 @@ s32 fn_8009436C(s32 arg0, u32 arg1) {
     return -1;
 }
 
-u8 *fn_80094458(s32 arg0, s32 arg1, s8 arg2) {
-    s16 var_r3;
-    s16 var_r3_2;
-    u8 *var_r26;
+/* Takes a free datagram entry (cleared), or NULL. */
+static inline ReasmEntry *ReasmAlloc(ReasmState *st) {
+    ReasmEntry *e = st->mEntries;
+    s16 i;
 
-    var_r3 = 0;
-    var_r26 = FIELD(lbl_804A2360, u8 **, 8);
-loop_4:
-    if (var_r3 >= (s16) FIELD(lbl_804A2360, s16 *, 0)) {
-        var_r26 = NULL;
-    } else if ((s16) FIELD(var_r26, s16 *, 4) == 0) {
-        FIELD(var_r26, s16 *, 4) = 1;
-        FIELD(var_r26, s16 *, 0x20) = 0;
-        FIELD(var_r26, s32 *, 0x1C) = 0;
-        fn_80074940(var_r26 + 8, 0, 0x14);
-        FIELD(var_r26, s8 *, 0x22) = 0;
-        FIELD(var_r26, s8 *, 0x23) = 0;
-        FIELD(var_r26, s32 *, 0x28) = 0;
-        FIELD(var_r26, s32 *, 0x30) = 0;
-        FIELD(var_r26, s32 *, 0x2C) = 0;
-    } else {
-        var_r3 += 1;
-        var_r26 += 0x34;
-        goto loop_4;
-    }
-    if (var_r26 == NULL) {
-        fn_80094698();
-        var_r26 = FIELD(lbl_804A2360, u8 **, 8);
-        var_r3_2 = 0;
-loop_11:
-        if (var_r3_2 >= (s16) FIELD(lbl_804A2360, s16 *, 0)) {
-            var_r26 = NULL;
-        } else if ((s16) FIELD(var_r26, s16 *, 4) == 0) {
-            FIELD(var_r26, s16 *, 4) = 1;
-            FIELD(var_r26, s16 *, 0x20) = 0;
-            FIELD(var_r26, s32 *, 0x1C) = 0;
-            fn_80074940(var_r26 + 8, 0, 0x14);
-            FIELD(var_r26, s8 *, 0x22) = 0;
-            FIELD(var_r26, s8 *, 0x23) = 0;
-            FIELD(var_r26, s32 *, 0x28) = 0;
-            FIELD(var_r26, s32 *, 0x30) = 0;
-            FIELD(var_r26, s32 *, 0x2C) = 0;
-        } else {
-            var_r3_2 += 1;
-            var_r26 += 0x34;
-            goto loop_11;
+    for (i = 0; i < st->mCount; i++, e++) {
+        if (e->mUsed == 0) {
+            e->mUsed = 1;
+            e->m20 = 0;
+            e->mId = 0;
+            fn_80074940(e->mAddr, 0, 0x14);
+            e->mTtl = 0;
+            e->m23 = 0;
+            e->mNext = NULL;
+            e->m30 = 0;
+            e->mFrags = NULL;
+            return e;
         }
-        if (var_r26 == NULL) {
+    }
+    return NULL;
+}
+
+/* Starts reassembling a datagram from addr with id: a new entry (freeing
+ * everything to make room if need be) at the end of the list. */
+u8 *fn_80094458(u8 *addr, u32 id, s8 ttl) {
+    ReasmState *st = (ReasmState *)lbl_804A2360;
+    ReasmEntry *e;
+
+    e = ReasmAlloc(st);
+    if (e == NULL) {
+        fn_80094698();
+        e = ReasmAlloc(st);
+        if (e == NULL) {
             return NULL;
         }
-        goto block_15;
     }
-block_15:
-    if ((u8 *) FIELD(lbl_804A2360, u8 **, 0x10) == NULL) {
-        FIELD(lbl_804A2360, u8 **, 0x14) = var_r26;
-        FIELD(lbl_804A2360, u8 **, 0x10) = var_r26;
+    if (st->mHead == NULL) {
+        st->mTail = e;
+        st->mHead = e;
     } else {
-        FIELD(FIELD(lbl_804A2360, u8 **, 0x14), u8 **, 0x28) = var_r26;
-        FIELD(lbl_804A2360, u8 **, 0x14) = var_r26;
+        st->mTail->mNext = e;
+        st->mTail = e;
     }
-    fn_80074960(var_r26 + 8, arg0, 0x14);
-    FIELD(var_r26, s32 *, 0x1C) = arg1;
-    FIELD(var_r26, s8 *, 0x23) = 0;
-    FIELD(var_r26, s8 *, 0x22) = arg2;
-    FIELD(var_r26, s32 *, 0x28) = 0;
-    FIELD(var_r26, s32 *, 0x30) = 0;
-    FIELD(var_r26, s32 *, 0x2C) = 0;
-    return var_r26;
+    fn_80074960(e->mAddr, addr, 0x14);
+    e->mId = id;
+    e->m23 = 0;
+    e->mTtl = ttl;
+    e->mNext = NULL;
+    e->m30 = 0;
+    e->mFrags = NULL;
+    return (u8 *)e;
 }
 
 s32 fn_800945E8(u8 *self) {
