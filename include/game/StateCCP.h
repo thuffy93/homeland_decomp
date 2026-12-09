@@ -24,7 +24,10 @@ struct HudTarget {
         u16 mId;    // mode 1: the creature's object ID
         u32 mIndex; // mode 2: the place's index
     };
-    /* 0x8 */ u16 mPlace; // mode 2: the place's ID
+    /* 0x8 */ union {
+        u16 mPlace; // mode 2: the place's ID
+        u32 m8;     // (a copy moves the whole word)
+    };
 };
 
 // The marker over what the HUD points at (unk_018F54.cpp): a model and its
