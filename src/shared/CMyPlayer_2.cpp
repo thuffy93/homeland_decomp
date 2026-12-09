@@ -549,8 +549,7 @@ extern "C" void fn_3_2C3BC(CMyPlayer* p) {
 #ifndef MODULE_ALONE
     if (lbl_804D784C > 54000) {
         ((SocketBase*)lbl_3_bss_54BE0)->OnError(0);
-        MenuPoint center(320, 240);
-        MenuPoint pos = MenuText::Place(center, lbl_3_rodata_26E30, 20);
+        MenuPoint pos = MenuText::Place(MenuPoint(MenuPoint(320, 240)), lbl_3_rodata_26E30, 20);
         MenuText* text = new MenuText(pos, p, PlayerRemoteMenu(p), (MenuText::Callback)fn_3_2C534, 0);
         if (!text) {
             while (true) {
