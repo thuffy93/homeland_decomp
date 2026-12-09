@@ -1172,20 +1172,22 @@ extern "C" void fn_3_36D18(CCreature* player, const u8* msg) {
         EffectSpec spec = {0x628, 0, 0, 1.0f, 0, 0, 1, 0, 0x101, 0};
         EffectPtr<EffectCCr> effect;
         effect.Set(new (4) EffectCCr(&spec, player));
-        effect.mEffect->mColor.r = 0x96;
-        effect.mEffect->mColor.g = 0x50;
-        effect.mEffect->mColor.b = 0xFF;
-        effect.mEffect->mColor.a = 0xFF;
+        EffectCCr* e = effect.mEffect;
+        e->mColor.r = 0x96;
+        e->mColor.g = 0x50;
+        e->mColor.b = 0xFF;
+        e->mColor.a = 0xFF;
     } else {
         player->unk2 = 0x11;
         ((AppearanceCPlayer*)player->mModel)->StartFlash(0);
         EffectSpec spec = {0x628, 0, 0, 1.0f, 0, 0, 1, 0, 0x101, 0};
         EffectPtr<EffectCCr> effect;
         effect.Set(new (4) EffectCCr(&spec, player));
-        effect.mEffect->mColor.r = 0x96;
-        effect.mEffect->mColor.g = 0x50;
-        effect.mEffect->mColor.b = 0xFF;
-        effect.mEffect->mColor.a = 0xFF;
+        EffectCCr* e = effect.mEffect;
+        e->mColor.r = 0x96;
+        e->mColor.g = 0x50;
+        e->mColor.b = 0xFF;
+        e->mColor.a = 0xFF;
     }
     player->ApplyStats();
     player->SetHp(*(const s16*)(msg + 4));
