@@ -23,7 +23,7 @@ u16 fn_8008150C();
 s32 fn_800818FC();
 s32 fn_80081BF8();
 void * fn_80081C44();
-s32 fn_80084B30(s16 n, s32 a, s32 b, s32 c, s32 d);
+s16 fn_80084B30(s16 n, s32 a, s32 b, s32 c, s32 d);
 s32 fn_80084CC8();
 s32 fn_80084D64();
 s32 fn_80084E00();
@@ -59,7 +59,7 @@ s32 fn_8008B4A8(u8 *arg0, s16 arg1, s16 arg2);
 s16 fn_8008BA90();
 s16 fn_8008BE08();
 s16 fn_8008BF48(s32 arg0, u8 *dst, u8 *src, u8 *opts, s8 next);
-s16 fn_8008C058(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3);
+s16 fn_8008C058(IoList *list, struct Ip6SendOpt *o, s16 ifn, s32 arg3);
 // IPv6 fragmentation: the fragment header and one fragment's piece list.
 typedef struct Frag6Hdr {
     u8 mNext;
@@ -75,12 +75,12 @@ typedef struct Frag6List {
     IoVec mVecs[12];
 } Frag6List;
 
-s16 fn_8008C21C(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, u32 arg4);
+s16 fn_8008C21C(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u32 arg4);
 u16 fn_8008C4F0(u8 *src, u8 *dst, s8 nh, u8 *l, s16 flag);
 s32 fn_8008C5DC(void);
 s32 fn_8008C63C(void);
-s32 fn_8008C6EC(s32 arg0, s32 arg1, s16 arg2);
-s32 fn_8008C768(s32 arg0, s32 arg1, s16 arg2);
+s16 fn_8008C6EC(s32 arg0, s32 arg1, s16 arg2);
+s16 fn_8008C768(s32 arg0, s32 arg1, s16 arg2);
 void fn_8008C7E4(void);
 s32 fn_8008CAB4(s16 arg0, u32 arg1, u8 *arg2);
 void fn_8008D098(void);
@@ -564,7 +564,7 @@ s32 arg;
     if ((s16)fn_8008FEA0(hop) == 0 && fn_8008EB5C(*(s16 *)(rt + 6)) != 0) {
         res = fn_80090C08(io, hop, addrs, *(s16 *)(rt + 6));
     } else {
-        res = fn_8008C058((u8 *)io, addrs, *(s16 *)(rt + 6), 0);
+        res = fn_8008C058(io, (struct Ip6SendOpt *)addrs, *(s16 *)(rt + 6), 0);
     }
     fn_80081BF8(io);
     return res;
@@ -666,67 +666,84 @@ s16 fn_8008BF48(s32 arg0, u8 *dst, u8 *src, u8 *opts, s8 next) {
     if (fn_8008FEA0(hop) == 0 && fn_8008EB5C(FIELD(route, s16 *, 6)) != 0) {
         return fn_80090C08(arg0, hop, &info, FIELD(route, s16 *, 6));
     }
-    return fn_8008C058((u8 *)arg0, (u8 *)&info, FIELD(route, s16 *, 6), 0);
+    return fn_8008C058((IoList *)arg0, (struct Ip6SendOpt *)&info, FIELD(route, s16 *, 6), 0);
 }
 
-s16 fn_8008C058(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3) {
-    s16 temp_r3;
-    s32 temp_r4;
-    u16 temp_r0_2;
-    u32 temp_r0;
-    u32 temp_r30;
-    u8 temp_r0_3;
-    u8 *temp_r29;
+/* An IPv6 header (0x28 bytes). */
+typedef struct Ip6Hdr {
+    u32 mVtcFlow;      /* version, traffic class, flow label */
+    u16 mPlen;         /* 0x04 */
+    u8 mNxt;           /* 0x06 */
+    u8 mHlim;          /* 0x07 */
+    u8 mSrc[0x10];     /* 0x08 */
+    u8 mDst[0x10];     /* 0x18 */
+} Ip6Hdr;
 
-    temp_r30 = FIELD(arg0, u32 *, 8);
-    temp_r29 = lbl_804A22B8 + 0x18;
-    if (temp_r30 == 0U) {
+/* A send's IPv6 options: the addresses, flow label, traffic class, hop
+ * limit and next header (0 picks the defaults). */
+typedef struct Ip6SendOpt {
+    u8 mSrc[0x10];
+    u8 mDst[0x10];     /* 0x10 */
+    u32 mFlow;         /* 0x20 */
+    u16 mTc;           /* 0x24 */
+    u8 mHlim;          /* 0x26 */
+    u8 mNxt;           /* 0x27 */
+} Ip6SendOpt;
+
+/* IPv6 output: puts the header before the payload in list and sends it
+ * (fragmenting when it is over the path MTU), to a multicast group or a
+ * neighbour. */
+s16 fn_8008C058(IoList *list, Ip6SendOpt *o, s16 ifn, s32 arg3) {
+    u8 *g = lbl_804A22B8;
+    u32 plen = list->unk8;
+    Ip6Hdr *h = (Ip6Hdr *)(g + 0x18);
+    s16 mtu;
+    u32 room;
+
+    if (plen == 0) {
         return 0;
     }
-    FIELD(lbl_804A22B8, s32 *, 0x18) = 0;
-    temp_r0 = FIELD(arg1, u32 *, 0x20);
-    if (temp_r0 != 0) {
-        FIELD(lbl_804A22B8, s32 *, 0x18) = (s32) (temp_r0 & 0xFFFFF);
+    h->mVtcFlow = 0;
+    if (o->mFlow != 0) {
+        h->mVtcFlow = o->mFlow & 0xFFFFF;
     } else {
-        FIELD(lbl_804A22B8, s32 *, 0x18) = (s32) FIELD(lbl_804A22B8, s32 *, 0x10);
+        h->mVtcFlow = FIELD(g, u32 *, 0x10);
     }
-    temp_r0_2 = FIELD(arg1, u16 *, 0x24);
-    if (temp_r0_2 != 0) {
-        FIELD(lbl_804A22B8, s32 *, 0x18) = (s16) ((u16) FIELD(lbl_804A22B8, s32 *, 0x18) | (temp_r0_2 & 0xFF0));
+    if (o->mTc != 0) {
+        *(u16 *)h |= o->mTc & 0xFF0;
     } else {
-        FIELD(lbl_804A22B8, s32 *, 0x18) = (s16) ((u16) FIELD(lbl_804A22B8, s32 *, 0x18) | FIELD(lbl_804A22B8, u16 *, 0xC));
+        *(u16 *)h |= FIELD(g, u16 *, 0xC);
     }
-    FIELD(lbl_804A22B8, s32 *, 0x18) = 0x60;
-    FIELD(temp_r29, s16 *, 4) = (s16) temp_r30;
-    FIELD(temp_r29, u8 *, 6) = (u8) FIELD(arg1, u8 *, 0x27);
-    temp_r0_3 = FIELD(arg1, u8 *, 0x26);
-    if (temp_r0_3 != 0) {
-        FIELD(temp_r29, u8 *, 7) = temp_r0_3;
+    *(u8 *)h = 0x60;
+    h->mPlen = plen;
+    h->mNxt = o->mNxt;
+    if (o->mHlim != 0) {
+        h->mHlim = o->mHlim;
     } else {
-        FIELD(temp_r29, u8 *, 7) = (u8) FIELD(lbl_804A22B8, u8 *, 0x14);
+        h->mHlim = g[0x14];
     }
-    fn_80074960(temp_r29 + 8, arg1, 0x10);
-    fn_80074960(temp_r29 + 0x18, arg1 + 0x10, 0x10);
-    temp_r3 = fn_8008D0F4(arg1 + 0x10, arg2);
-    if (temp_r3 < 0) {
-        return temp_r3;
+    fn_80074960(h->mSrc, o->mSrc, 0x10);
+    fn_80074960(h->mDst, o->mDst, 0x10);
+    mtu = fn_8008D0F4(o->mDst, ifn);
+    if (mtu < 0) {
+        return mtu;
     }
-    FIELD(lbl_804A22B8, s32 *, 8) += 1;
-    if (temp_r30 > (u32) (temp_r3 - 0x28)) {
-        return fn_8008C21C(arg0, temp_r29, arg2, arg3, temp_r3 - 0x28);
+    room = mtu - 0x28;
+    FIELD(g, s32 *, 8)++;
+    if (plen > room) {
+        return fn_8008C21C((u8 *)list, (u8 *)h, ifn, arg3, room);
     }
-    FIELD(arg0, u32 *, 8) += 0x28;
-    FIELD((arg0 + (FIELD(arg0, s32 *, 4) * 0xC)), s16 *, 0xC) = 0x28;
-    fn_800818FC(arg0 + ((FIELD(arg0, s32 *, 4) * 0xC) + 0x10), temp_r29, 0x28);
-    temp_r4 = FIELD(arg0, s32 *, 4);
-    FIELD(arg0, s32 *, 4) = (s32) (temp_r4 + 1);
-    if (fn_8008FEA0(arg1 + 0x10) != 0) {
-        return fn_8008C768((s32)(arg0), (s32)(arg1 + 0x10), (s16)(arg2));
+    list->unk8 += 0x28;
+    list->mVecs[list->mCount].mLen = 0x28;
+    fn_800818FC(&list->mVecs[list->mCount].mCur, h, 0x28);
+    list->mCount++;
+    if (fn_8008FEA0(o->mDst) != 0) {
+        return fn_8008C768((s32)list, (s32)o->mDst, ifn);
     }
-    return fn_8008C6EC((s32)(arg0), (s32)(arg3), (s16)(arg2));
+    return fn_8008C6EC((s32)list, arg3, ifn);
 }
 
-s16 fn_8008C21C(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, u32 arg4) {
+s16 fn_8008C21C(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u32 arg4) {
     s16 j;
     IoVec *src;
     s16 k;
@@ -870,7 +887,7 @@ s32 fn_8008C63C(void) {
     return 0;
 }
 
-s32 fn_8008C6EC(s32 arg0, s32 arg1, s16 arg2) {
+s16 fn_8008C6EC(s32 arg0, s32 arg1, s16 arg2) {
     u8 *temp_r3;
 
     if ((arg2 < 0) || (arg2 >= (s16) FIELD(lbl_804A22F8, s16 *, 2))) {
@@ -883,7 +900,7 @@ s32 fn_8008C6EC(s32 arg0, s32 arg1, s16 arg2) {
     return fn_80084B30(arg2, FIELD(temp_r3, s16 *, 2), 0, arg1, arg0);
 }
 
-s32 fn_8008C768(s32 arg0, s32 arg1, s16 arg2) {
+s16 fn_8008C768(s32 arg0, s32 arg1, s16 arg2) {
     u8 *temp_r3;
 
     if ((arg2 < 0) || (arg2 >= (s16) FIELD(lbl_804A22F8, s16 *, 2))) {
