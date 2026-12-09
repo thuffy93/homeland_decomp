@@ -60,7 +60,7 @@ s16 fn_80092190(s32 arg0, s32 len, u8 *src, s32 ifn);
 s16 fn_80092390(); /* K&R */
 s16 fn_8009269C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s16 fn_80092764(u8 *p, s32 len, u8 *addr, s32 arg3);
-s16 fn_800928A0(u8 *arg0, u8 *arg1, s32 arg2, u8 *arg3, s32 arg4);
+s16 fn_800928A0(u8 *arg0, u8 *target, s32 flags, u8 *hdr, s32 ifno);
 s16 fn_80092C18(u8 *arg0);
 s16 fn_80092D5C(u8 *arg0);
 s16 fn_80092EA4(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4);
@@ -1224,133 +1224,140 @@ s16 fn_80092764(u8 *p, s32 len, u8 *addr, s32 arg3) {
     return 0;
 }
 
-s16 fn_800928A0(u8 *arg0, u8 *arg1, s32 arg2, u8 *arg3, s32 arg4) {
-    s32 sp3C;
-    s32 sp39;
-    u8 sp38;
-    s16 sp36;
-    s8 sp35;
-    s8 sp34;
-    s32 sp2C;
-    u8 * sp28;
-    u8 *sp24;
-    u8 *sp1C;
-    u8 * var_r24;
-    s16 temp_r0;
-    s16 temp_r23;
-    s16 temp_r3_2;
-    s16 var_r26;
-    s8 *var_r29;
-    u8 * temp_r3_4;
-    u32 var_r31;
-    u8 *temp_r25;
-    u8 * temp_r3;
-    u8 *temp_r3_3;
-    u8 *var_r6;
+/* A packet waiting for its neighbour's link address. */
+typedef struct Pending {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u8 mHdr[0x28];
+    /* 0x30 */ s16 mTotal;
+    /* 0x32 */ u8 unk32[2];
+    /* 0x34 */ u8 *mData;
+} Pending;
 
-    if (fn_8008FEA0(arg1) != 0) {
-        return -0x10E;
-    }
-    if (fn_8008FEBC(arg3) != 0) {
-        temp_r3_2 = fn_8008FA84(arg3, arg4);
-        if (temp_r3_2 < 0) {
-            return temp_r3_2;
-        }
-        goto block_7;
-    }
-    if (fn_8008EDE4(arg3, arg4) == 0) {
-        return -0x10E;
-    }
-block_7:
-    FIELD(arg3, s16 *, 0x24) = 0;
-    FIELD(arg3, s32 *, 0x20) = 0;
-    FIELD(arg3, u8 *, 0x27) = 0x3AU;
-    FIELD(arg3, u8 *, 0x26) = 0xFF;
-    FIELD(arg0, s32 *, 8) = (s32) (FIELD(arg0, s32 *, 8) + 0x18);
-    FIELD((arg0 + (FIELD(arg0, u32 *, 4) * 0xC)), s16 *, 0xC) = 0x18;
-    fn_800818FC(arg0 + ((FIELD(arg0, u32 *, 4) * 0xC) + 0x10), &sp34, 0x18);
-    FIELD(arg0, u32 *, 4) += 1;
-    sp34 = 0x88;
-    sp35 = 0;
-    sp38 = arg2;
-    fn_80074940(&sp39, 0, 3);
-    fn_80074960(&sp3C, arg1, 0x10);
-    if ((fn_8008FEA0(arg3 + 0x10) != 0) || (fn_8008EB5C(arg4) == 0)) {
-        sp38 |= 0xFFBF;
-        sp36 = 0;
-        sp36 = fn_8008C4F0(arg3, arg3 + 0x10, FIELD(arg3, u8 *, 0x27), arg0, 1);
-        var_r6 = NULL;
-        goto block_34;
-    }
-    temp_r3 = fn_800933D8((s32)(arg3 + 0x10), (s32)(0), (s16)(0));
-    if (temp_r3 == NULL) {
-        return -0x10E;
-    }
-    sp38 |= 0x40;
-    sp36 = 0;
-    sp36 = fn_8008C4F0(arg3, arg3 + 0x10, FIELD(arg3, u8 *, 0x27), arg0, 1);
-    temp_r0 = FIELD(temp_r3, s16 *, 6);
-    if (temp_r0 != 2) {
-        if (temp_r0 < 2) {
+/* A neighbour advertisement (ICMPv6 type 0x88): its fixed part. */
+typedef struct NaMsg {
+    /* 0x00 */ u8 mType;
+    /* 0x01 */ u8 mCode;
+    /* 0x02 */ s16 mSum;
+    /* 0x04 */ u8 mFlags; /* 0x40: solicited */
+    /* 0x05 */ u8 mRsv[3];
+    /* 0x08 */ u8 mTarget[16];
+} NaMsg;
 
+/* Sends a neighbour advertisement for target to the destination in hdr
+ * (an IPv6 header); a unicast one waits in the destination's neighbour
+ * entry until its link address is known. */
+s16 fn_800928A0(u8 *arg0, u8 *target, s32 flags, u8 *hdr, s32 ifno) {
+    IoList *list = (IoList *)arg0;
+    NaMsg na;
+    BufCursor cur;
+    u8 *both[2];
+    u8 *one[2];
+    u8 *tab;
+    u8 *hop;
+    Nce *e;
+    Pending *pend;
+    u8 *data;
+    u32 i;
+    IoVec *v;
+    s16 n;
+    s16 ret;
+    u8 *found;
+
+    if (fn_8008FEA0(target) != 0) {
+        return -0x10E;
+    }
+    if (fn_8008FEBC(hdr) != 0) {
+        ret = fn_8008FA84(hdr, ifno);
+        if (ret < 0) {
+            return ret;
         }
-        FIELD(temp_r3, s16 *, 8) = arg4;
-        FIELD(temp_r3, s16 *, 4) = 0;
-        FIELD(temp_r3, s16 *, 0xA) = (s16) FIELD(lbl_804A2330, s16 *, 0x2A);
-        FIELD(temp_r3, s16 *, 0x14) = 0;
-        fn_80074960(temp_r3 + 0x16, arg3 + 0x10, 0x10);
-        if ((void *) FIELD(temp_r3, u8 **, 0x10) == NULL) {
-            FIELD(temp_r3, u8 **, 0x10) = fn_800937E0();
+    } else if (fn_8008EDE4(hdr, ifno) == 0) {
+        return -0x10E;
+    }
+    FIELD(hdr, s16 *, 0x24) = 0;
+    FIELD(hdr, s32 *, 0x20) = 0;
+    hdr[0x27] = 0x3A;
+    hdr[0x26] = 0xFF;
+    list->unk8 += 0x18;
+    list->mVecs[list->mCount].mLen = 0x18;
+    fn_800818FC(&list->mVecs[list->mCount].mCur, &na, 0x18);
+    list->mCount++;
+    na.mType = 0x88;
+    na.mCode = 0;
+    na.mFlags = flags;
+    fn_80074940(na.mRsv, 0, 3);
+    fn_80074960(na.mTarget, target, 0x10);
+    if (fn_8008FEA0(hdr + 0x10) != 0 || fn_8008EB5C(ifno) == 0) {
+        na.mFlags |= 0xFFBF; /* (sic: clearing the solicited bit was meant) */
+        na.mSum = 0;
+        na.mSum = fn_8008C4F0(hdr, hdr + 0x10, hdr[0x27], arg0, 1);
+        hop = NULL;
+    } else {
+        e = (Nce *)fn_800933D8((s32)(hdr + 0x10), 0, 0);
+        if (e == NULL) {
+            return -0x10E;
         }
-        temp_r25 = FIELD(temp_r3, u8 **, 0x10);
-        var_r31 = FIELD(arg0, u32 *, 4);
-        var_r29 = FIELD(temp_r25, s8 **, 0x34);
-        FIELD(temp_r25, s16 *, 0x30) = 0;
-        var_r24 = arg0 + (var_r31 * 0xC);
-loop_23:
-        if (var_r31 == 0) {
-            var_r26 = 0;
-        } else {
-            temp_r23 = *var_r24;
-            FIELD(temp_r25, s16 *, 0x30) += temp_r23;
-            if ((s16) FIELD(temp_r25, s16 *, 0x30) > (s16) FIELD(lbl_804A2330, s16 *, 0x14)) {
-                var_r26 = -0x10E;
-            } else {
-                fn_800818FC(&sp2C, var_r29);
-                fn_8008190C((BufCursor*)((u8*)&sp2C), (BufCursor*)(arg0 + (((var_r31 - 1) * 0xC) + 0x10)), (u32)(temp_r23));
-                var_r29 = &var_r29[temp_r23];
-                var_r24 -= 0xC;
-                var_r31 -= 1;
-                goto loop_23;
+        na.mFlags |= 0x40;
+        na.mSum = 0;
+        na.mSum = fn_8008C4F0(hdr, hdr + 0x10, hdr[0x27], arg0, 1);
+        switch (e->m06) {
+        case 2:
+            hop = (u8 *)e + 0x28;
+            break;
+        case 0:
+        case 1:
+        default:
+            e->mIf = ifno;
+            e->mProbe = 0;
+            e->mTimer = FIELD(lbl_804A2330, s16 *, 0x2A);
+            e->mTries = 0;
+            fn_80074960(e->mAddr, hdr + 0x10, 0x10);
+            if (e->mPending == NULL) {
+                e->mPending = fn_800937E0();
             }
-        }
-        if (var_r26 < 0) {
-            temp_r3_3 = FIELD(temp_r3, u8 **, 0x10);
-            if (temp_r3_3 != NULL) {
-                FIELD(temp_r3_3, s8 *, 3) = 0;
-                FIELD(temp_r3, u8 **, 0x10) = NULL;
-            }
-            if (FIELD(temp_r3, u8 *, 0xC) & 0x80) {
-                temp_r3_4 = fn_8009356C((s32)(temp_r3 + 0x16));
-                if (temp_r3_4 == 0U) {
-                    sp1C = temp_r3 + 0x16;
-                    fn_8008CAB4(FIELD(temp_r3, s16 *, 8), 6, &sp1C);
-                } else {
-                    sp28 = temp_r3_4 + 0x14;
-                    sp24 = temp_r3 + 0x16;
-                    fn_8008CAB4(FIELD(temp_r3, s16 *, 8), 7, &sp24);
+            pend = (Pending *)e->mPending;
+            tab = lbl_804A2330;
+            i = list->mCount;
+            data = pend->mData;
+            pend->mTotal = 0;
+            for (v = (IoVec *)(arg0 + i * 0xC); i != 0; i--, v--) {
+                n = v->mLen;
+                pend->mTotal += n;
+                if (pend->mTotal > FIELD(tab, s16 *, 0x14)) {
+                    ret = -0x10E;
+                    goto copied;
                 }
+                fn_800818FC(&cur, data);
+                fn_8008190C(&cur, &list->mVecs[i - 1].mCur, n);
+                data += n;
             }
-            FIELD(temp_r3, s8 *, 3) = 0;
-            FIELD(temp_r3, s16 *, 0x26) = 0;
-            return var_r26;
+            ret = 0;
+        copied:
+            if (ret < 0) {
+                if (e->mPending != NULL) {
+                    e->mPending[3] = 0;
+                    e->mPending = NULL;
+                }
+                if (e->mFlags & 0x80) {
+                    found = (u8 *)fn_8009356C((s32)e->mAddr);
+                    if (found == NULL) {
+                        one[0] = e->mAddr;
+                        fn_8008CAB4(e->mIf, 6, one);
+                    } else {
+                        both[1] = found + 0x14;
+                        both[0] = e->mAddr;
+                        fn_8008CAB4(e->mIf, 7, both);
+                    }
+                }
+                e->mUsed = 0;
+                e->m26 = 0;
+                return ret;
+            }
+            fn_80074960(e->mPending + 8, hdr, 0x28);
+            return fn_80092C18((u8 *)e);
         }
-        fn_80074960(FIELD(temp_r3, u8 **, 0x10) + 8, arg3, 0x28);
-        return fn_80092C18(temp_r3);
     }
-    var_r6 = temp_r3 + 0x28;
-block_34:
-    return fn_8008C058(arg0, arg3, arg4, var_r6);
+    return fn_8008C058(arg0, hdr, ifno, hop);
 }
 
 /* A neighbour cache entry (0x48 bytes; only the fields used here). */
