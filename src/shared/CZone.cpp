@@ -72,6 +72,7 @@ ZoneCell::ZoneCell() {}
 template <class T, int N>
 class TUniqueSet {
 public:
+    TUniqueSet() { mCount = 0; }
     const T& operator[](int i) const {
         if (i < 0 || i >= mCount) {
             while (true) {
@@ -88,7 +89,6 @@ extern "C" void IdSetAssign(IdSet* set, const u16* ids, int count);
 
 class PlayerNetIDArray : public TUniqueSet<u16, PLAYER_ID_MAX> {
 public:
-    PlayerNetIDArray() { mCount = 0; }
     virtual CCreature* Find(u16 id) = 0;
 };
 
