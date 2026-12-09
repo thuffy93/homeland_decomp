@@ -48,6 +48,13 @@ MotionStateCCFeatTransform::MotionStateCCFeatTransform(int technique, const Acti
     }
 }
 
+// Places an effect at a point (taken by value).
+static inline void SetPos(EffectStdSpec& spec, Vec3 pos) {
+    spec.mPos.x = pos.x;
+    spec.mPos.y = pos.y;
+    spec.mPos.z = pos.z;
+}
+
 void MotionStateCCFeatTransform::Enter(CCreature* owner) {
     ActionTarget& t = mTargets[0];
     MotionStateCCTechnique::Enter(owner);
@@ -61,10 +68,7 @@ void MotionStateCCFeatTransform::Enter(CCreature* owner) {
         return;
     }
     EffectStdSpec spec = sCloudSpec;
-    Vec3 pos = owner->GetPosition();
-    spec.mPos.x = pos.x;
-    spec.mPos.y = pos.y;
-    spec.mPos.z = pos.z;
+    SetPos(spec, owner->GetPosition());
     DropIfDead(new (4) EffectStd(&spec));
 }
 
