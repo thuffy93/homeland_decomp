@@ -1,7 +1,6 @@
 // The ring menu for the picked item (client and alone): use it, equip it,
 // throw it and so on, the commands chosen for the item; an item-info frame
 // beside it for some kinds. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/MenuRingPC.h"
@@ -38,7 +37,7 @@ public:
     virtual ~MenuRing() {}
 };
 
-static char sNone[4] = "";
+extern char sRingPCNone[4]; // "" (defined after the layout, as in the original)
 
 // What a ring command does to the item (an ItemUse, returned in memory).
 struct RingUse {
@@ -56,7 +55,7 @@ public:
     virtual const char* GetLabel(void* user) {
         RingUse use = GetUse(user);
         const int& kind = use.mKind;
-        return kind < 7 ? lbl_3_data_14804[kind] : sNone;
+        return kind < 7 ? lbl_3_data_14804[kind] : sRingPCNone;
     }
     virtual int IsEnabled(void* user) {
         CMyPlayer* p = (CMyPlayer*)user;
@@ -121,9 +120,10 @@ static MIRingPC sThrow(5);
 static MIRingPCPeculiarCommand sPeculiar;
 
 static MenuLayout sLayout = {{&sEquip, 0, &sPeculiar, 0, &sUse, 0, &sThrow, 0}, 0, 96.0f};
+char sRingPCNone[4] = "";
 
 MenuRingPC::MenuRingPC(const MenuPoint& center, CMyPlayer* p, MenuStack* stack, int dir)
-    : MenuRing(center, p, stack, &sLayout, dir, 1, MenuPoint(0, 0), sNone) {
+    : MenuRing(center, p, stack, &sLayout, dir, 1, MenuPoint(0, 0), sRingPCNone) {
     CItem* item = fn_3_2E6F4(p);
     mInfo = 0;
     if ((int)item->mKind == 4) {
