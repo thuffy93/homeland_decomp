@@ -51,6 +51,7 @@ void* fn_80013694(unsigned long size); // the menu heap
 class MenuStack;
 struct MenuPoint {
     MenuPoint(u16 px, u16 py) : x(px), y(py) {}
+    MenuPoint(const MenuPoint& other) { *(u32*)this = *(const u32*)&other; }
     u16 x;
     u16 y;
 };
@@ -355,10 +356,11 @@ void CModeStateWorldIn::EnterWorld() {
 extern "C" void fn_3_6024C(void* ctx, void* reply) {
     Socket()->CloseWaitFrame();
     EnterReply* r = (EnterReply*)reply;
-    if (r->mError == 0) {
+    switch (r->mError) {
+    case 0: {
         int kind = WorldKind();
-        CModeStateWorldIn* st = sCurrent;
         WorldEntry* e = &lbl_8017C660;
+        CModeStateWorldIn* st = sCurrent;
         u16 token = st->mToken;
         u32 alt;
         if (st->mTryAlt >= 0) {
@@ -384,8 +386,11 @@ extern "C" void fn_3_6024C(void* ctx, void* reply) {
             fn_80006350(fn_3_60408);
             sCurrent->mState = 0xA;
         }
-    } else {
+        break;
+    }
+    default:
         Socket()->OnError(r->mError);
+        break;
     }
 }
 
