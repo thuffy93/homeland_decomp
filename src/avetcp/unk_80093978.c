@@ -870,58 +870,66 @@ void fn_80094B04(void) {
     }
 }
 
-void fn_80094B68(void) {
-    u32 sp8;
-    u8 * var_r29;
-    s16 var_r31;
-    s16 var_r5;
-    s32 temp_r4;
-    u32 temp_r0;
-    u32 temp_r3;
-    u32 temp_r3_2;
-    u32 var_r0;
+/* A periodic timer of the stack's timer thread (0x14 bytes, from
+   lbl_804A2378 + 0x2C). */
+typedef struct NetTimer {
+    /* 0x00 */ s16 mUsed;
+    /* 0x02 */ s16 mUnlock;    /* run the handler outside the stack lock */
+    /* 0x04 */ s32 mPeriod;
+    /* 0x08 */ u32 mLast;
+    /* 0x0C */ u32 mNext;
+    /* 0x10 */ void (*mFunc)(void);
+} NetTimer;
 
-loop_1:
-    fn_800743CC(FIELD_B(lbl_804A2378, s32 *, 0x10));
-    var_r29 = lbl_804A2378;
-    var_r31 = 0;
-loop_20:
-    if (var_r31 < 0xB) {
-        if (((s16) FIELD_B(var_r29, s16 *, 0x2C) != 0) && (((s32 (*)()) FIELD_B(var_r29, s32 (**)(), 0x3C)) != NULL)) {
-            fn_80073DF8(&sp8);
-            temp_r3 = FIELD_B(var_r29, u32 *, 0x34);
-            var_r5 = 0;
-            temp_r0 = FIELD_B(var_r29, u32 *, 0x38);
-            if (temp_r3 < temp_r0) {
-                if ((temp_r0 <= sp8) || (sp8 < temp_r3)) {
-                    var_r5 = 1;
-                }
-            } else if ((temp_r0 <= sp8) && (sp8 < temp_r3)) {
-                var_r5 = 1;
+typedef struct NetTimers {
+    /* 0x00 */ s32 mLock;
+    /* 0x04 */ u8 unk4[0xC];
+    /* 0x10 */ s32 mTick;      /* ms between runs of the timer thread */
+    /* 0x14 */ u8 unk14[0x18];
+    /* 0x2C */ NetTimer mTimers[11];
+} NetTimers;
+
+/* The timer thread: every tick, run each timer that is due. */
+void fn_80094B68(void) {
+    u32 now;
+    s16 i;
+    s16 due;
+    u32 next;
+    NetTimers *g = (NetTimers *)lbl_804A2378;
+
+    for (;;) {
+        fn_800743CC(g->mTick);
+        for (i = 0; i < 0xB; i++) {
+            if (g->mTimers[i].mUsed == 0 || g->mTimers[i].mFunc == 0) {
+                continue;
             }
-            if (var_r5 != 0) {
-                if ((s16) FIELD_B(var_r29, s16 *, 0x2E) != 0) {
-                    fn_800741A8(FIELD_B(lbl_804A2378, s32 *, 0));
+            fn_80073DF8(&now);
+            due = 0;
+            if (g->mTimers[i].mLast < g->mTimers[i].mNext) {
+                if (g->mTimers[i].mNext <= now || now < g->mTimers[i].mLast) {
+                    due = 1;
                 }
-                FIELD_B(var_r29, s32 (**)(), 0x3C)();
-                if ((s16) FIELD_B(var_r29, s16 *, 0x2E) != 0) {
-                    fn_80074188(FIELD_B(lbl_804A2378, s32 *, 0));
-                }
-                temp_r4 = FIELD_B(var_r29, s32 *, 0x30);
-                temp_r3_2 = FIELD_B(var_r29, u32 *, 0x38) + temp_r4;
-                var_r0 = temp_r3_2;
-                if ((temp_r3_2 - sp8) <= 0) {
-                    var_r0 = sp8 + temp_r4;
-                }
-                FIELD_B(var_r29, u32 *, 0x34) = sp8;
-                FIELD_B(var_r29, u32 *, 0x38) = var_r0;
+            } else if (g->mTimers[i].mNext <= now && now < g->mTimers[i].mLast) {
+                due = 1;
             }
+            if (due == 0) {
+                continue;
+            }
+            if (g->mTimers[i].mUnlock != 0) {
+                fn_800741A8(g->mLock);
+            }
+            g->mTimers[i].mFunc();
+            if (g->mTimers[i].mUnlock != 0) {
+                fn_80074188(g->mLock);
+            }
+            next = g->mTimers[i].mNext + g->mTimers[i].mPeriod;
+            if ((s32)(next - now) <= 0) {
+                next = now + g->mTimers[i].mPeriod;
+            }
+            g->mTimers[i].mLast = now;
+            g->mTimers[i].mNext = next;
         }
-        var_r29 += 0x14;
-        var_r31 += 1;
-        goto loop_20;
     }
-    goto loop_1;
 }
 
 s32 fn_80094C80(void (*fn)()) {
@@ -1113,61 +1121,54 @@ s32 fn_8009507C(void) {
 }
 
 s32 fn_800950D4(void) {
-    s16 var_r9;
-    u8 temp_r0;
-    u8 *var_r10;
+    TcpState *st = &lbl_804A2480;
+    s16 i;
+    Tcb *t;
 
-    fn_80073278(((u8*)&lbl_804A2480));
-    var_r10 = ((u8*)gTcbTable);
-    var_r9 = 0;
-loop_2:
-    if (var_r9 < (s16) FIELD_B(&lbl_804A2480, s16 *, 4)) {
-        FIELD_B(var_r10, s16 *, 8) = -1;
-        temp_r0 = (u8) var_r9;
-        var_r9 += 1;
-        FIELD_B(var_r10, s16 *, 4) = 0;
-        FIELD_B(var_r10, s8 *, 0) = 0x54;
-        FIELD_B(var_r10, s8 *, 1) = 0x43;
-        FIELD_B(var_r10, s8 *, 2) = 0x42;
-        FIELD_B(var_r10, u8 *, 3) = temp_r0;
-        var_r10 += 0x55C;
-        goto loop_2;
+    fn_80073278((u8 *)st);
+    for (i = 0, t = st->mTable; i < st->mCount; i++, t++) {
+        FIELD(t, s16 *, 8) = -1;
+        t->mUsed = 0;
+        t->unk0[0] = 'T';
+        t->unk0[1] = 'C';
+        t->unk0[2] = 'B';
+        t->unk0[3] = i;
     }
-    FIELD_B(&lbl_804A2480, s16 *, 6) = (s16) FIELD_B(&lbl_804A2480, s16 *, 4);
-    FIELD_B(&lbl_804A2480, s16 *, 0x10) = 0;
-    fn_80073E4C(((u8*)&lbl_804A2480) + 0x18);
-    FIELD_B(&lbl_804A2480, s16 *, 0x14) = 0x7FF;
-    FIELD_B(&lbl_804A2480, s16 *, 0x12) = 0x400;
-    FIELD_B(&lbl_804A2480, s16 *, 0x22) = 0x3840;
-    FIELD_B(&lbl_804A2480, s16 *, 0x20) = 0x96;
-    FIELD_B(&lbl_804A2480, s16 *, 0x1E) = 3;
-    FIELD_B(&lbl_804A2480, u8 *, 0x50) = 0U;
-    FIELD_B(&lbl_804A2480, u8 *, 0x50) = (u8) (FIELD_B(&lbl_804A2480, u8 *, 0x50) | 1);
-    FIELD_B(&lbl_804A2480, s8 *, 0xA2) = 2;
-    FIELD_B(&lbl_804A2480, s8 *, 0x51) = 0x14;
-    FIELD_B(&lbl_804A2480, s8 *, 0x52) = 0;
-    FIELD_B(&lbl_804A2480, s8 *, 0x53) = 2;
-    FIELD_B(&lbl_804A2480, s8 *, 0x54) = 0x12;
-    FIELD_B(&lbl_804A2480, s8 *, 0x55) = 0x10;
-    FIELD_B(&lbl_804A2480, s8 *, 0x56) = 0x10;
-    FIELD_B(&lbl_804A2480, s8 *, 0x57) = 0x11;
-    FIELD_B(&lbl_804A2480, s8 *, 0x58) = 0x11;
-    FIELD_B(&lbl_804A2480, s8 *, 0x59) = 0x11;
-    FIELD_B(&lbl_804A2480, s8 *, 0x5A) = 0x10;
-    FIELD_B(&lbl_804A2480, s8 *, 0x5B) = 0x10;
-    FIELD_B(&lbl_804A2480, s16 *, 0x5C) = 1;
-    FIELD_B(&lbl_804A2480, s16 *, 0x5E) = 2;
-    FIELD_B(&lbl_804A2480, s16 *, 0x60) = 4;
-    FIELD_B(&lbl_804A2480, s16 *, 0x62) = 8;
-    FIELD_B(&lbl_804A2480, s16 *, 0x64) = 0x10;
-    FIELD_B(&lbl_804A2480, s16 *, 0x66) = 0x20;
-    FIELD_B(&lbl_804A2480, s16 *, 0x68) = 0x40;
-    FIELD_B(&lbl_804A2480, s16 *, 0x6A) = 0x40;
-    FIELD_B(&lbl_804A2480, s16 *, 0x6C) = 0x40;
-    FIELD_B(&lbl_804A2480, s16 *, 0x6E) = 0x40;
-    FIELD_B(&lbl_804A2480, s16 *, 0x70) = 0x40;
-    FIELD_B(&lbl_804A2480, s16 *, 0x72) = 0x40;
-    FIELD_B(&lbl_804A2480, s16 *, 0x74) = 0x40;
+    st->mNext = st->mCount;
+    FIELD(st, s16 *, 0x10) = 0;
+    fn_80073E4C((u8 *)st + 0x18);
+    FIELD(st, s16 *, 0x14) = 0x7FF;
+    FIELD(st, s16 *, 0x12) = 0x400;
+    FIELD(st, s16 *, 0x22) = 0x3840;
+    FIELD(st, s16 *, 0x20) = 0x96;
+    FIELD(st, s16 *, 0x1E) = 3;
+    FIELD(st, u8 *, 0x50) = 0U;
+    FIELD(st, u8 *, 0x50) = (u8) (FIELD(st, u8 *, 0x50) | 1);
+    FIELD(st, s8 *, 0xA2) = 2;
+    FIELD(st, s8 *, 0x51) = 0x14;
+    FIELD(st, s8 *, 0x52) = 0;
+    FIELD(st, s8 *, 0x53) = 2;
+    FIELD(st, s8 *, 0x54) = 0x12;
+    FIELD(st, s8 *, 0x55) = 0x10;
+    FIELD(st, s8 *, 0x56) = 0x10;
+    FIELD(st, s8 *, 0x57) = 0x11;
+    FIELD(st, s8 *, 0x58) = 0x11;
+    FIELD(st, s8 *, 0x59) = 0x11;
+    FIELD(st, s8 *, 0x5A) = 0x10;
+    FIELD(st, s8 *, 0x5B) = 0x10;
+    FIELD(st, s16 *, 0x5C) = 1;
+    FIELD(st, s16 *, 0x5E) = 2;
+    FIELD(st, s16 *, 0x60) = 4;
+    FIELD(st, s16 *, 0x62) = 8;
+    FIELD(st, s16 *, 0x64) = 0x10;
+    FIELD(st, s16 *, 0x66) = 0x20;
+    FIELD(st, s16 *, 0x68) = 0x40;
+    FIELD(st, s16 *, 0x6A) = 0x40;
+    FIELD(st, s16 *, 0x6C) = 0x40;
+    FIELD(st, s16 *, 0x6E) = 0x40;
+    FIELD(st, s16 *, 0x70) = 0x40;
+    FIELD(st, s16 *, 0x72) = 0x40;
+    FIELD(st, s16 *, 0x74) = 0x40;
     fn_80094D08(0x1F4, 1, fn_80095538);
     fn_80094D08(0x64, 1, fn_80095270);
     return 0;
