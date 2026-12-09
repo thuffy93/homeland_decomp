@@ -62,6 +62,11 @@ struct ColorKey {
     f32 t; // -1: end
     KeyRgba color;
 };
+static inline KeyRgba ToKey(const Color& c) {
+    KeyRgba k;
+    k.value = *(const u32*)&c;
+    return k;
+}
 extern "C" Rgba fn_80007F40(const ColorKey* keys, f32 t); // colour along keys (main.dol)
 
 static const u32 sUnk[6] = {0, 0, 6, 0, 0xEBEBEBE6, 0x10101010};
@@ -248,10 +253,10 @@ void MotionStateCCSpellDoppelganger::CreateModels(CCreature* owner) {
 
 Rgba MotionStateCCSpellDoppelganger::Tint() {
     static ColorKey sKeys[] = {
-        {0.0f, (const KeyRgba&)COLOR_WHITE},
+        {0.0f, ToKey(COLOR_WHITE)},
         {30.0f, {0xFF40FFFF}},
-        {60.0f, (const KeyRgba&)COLOR_WHITE},
-        {-1.0f, (const KeyRgba&)COLOR_WHITE},
+        {60.0f, ToKey(COLOR_WHITE)},
+        {-1.0f, ToKey(COLOR_WHITE)},
     };
     return fn_80007F40(sKeys, sTick);
 }
