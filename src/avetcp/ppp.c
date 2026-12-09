@@ -106,7 +106,7 @@ s16 fn_8007E5A4();
 s16 fn_8007E634();
 s16 fn_8007E6FC();
 s32 fn_8007F944();
-s32 fn_8007F94C();
+s32 fn_8007F94C(s16 mine, s16 his);
 s32 fn_8007FA20();
 s32 fn_8007FA48();
 s16 fn_8007FA74();
@@ -228,6 +228,31 @@ s32 fn_80079E2C(u8 *arg0, s32 arg1);
 s32 fn_80079E64(u8 *arg0);
 void fn_80079EAC(u8 *arg0);
 void fn_80079ED4(u8 *arg0);
+/* LCP's options on a link (at the FSM's 0x30): what each side wants and
+ * what was agreed (0x24 bytes each), and then the link's ACCM state. */
+typedef struct PppLcpOpts {
+    s16 mFlags;
+    u8 unk2[2];
+    u32 m4;
+    u32 m8;
+    u8 unkC[2];
+    s16 mE;
+    u8 unk10[0x14];
+} PppLcpOpts;
+
+typedef struct PppLcpSide {
+    s16 mFlags;
+    u8 unk2[2];
+    PppLcpOpts mWant;
+    PppLcpOpts mGot;
+} PppLcpSide;
+
+typedef struct PppLcpLink {
+    PppLcpSide mLocal;
+    PppLcpSide mPeer;
+    s32 m98;
+} PppLcpLink;
+
 void fn_80079EE4(u8 *arg0);
 void fn_80079F90(u8 *arg0);
 void fn_80079FC8(s32 arg0);
@@ -2829,27 +2854,29 @@ void fn_80079ED4(u8 *arg0) {
     FIELD(arg0, s8 *, 0xB) = 0;
 }
 
-void fn_80079EE4(u8 *arg0) {
-    s16 var_r29;
-    s16 var_r30;
-    u8 *temp_r31;
+/* LCP up: sets the async control character maps both sides agreed on. */
+void fn_80079EE4(u8 *fsm) {
+    PppLcpLink *l;
+    s16 mine;
+    s16 his;
 
-    var_r30 = 0;
-    var_r29 = 0;
-    temp_r31 = FIELD(arg0, u8 **, 0x30);
-    fn_8007F944(FIELD(temp_r31, s32 *, 0x98));
-    FIELD(temp_r31, s32 *, 0x98) = 0;
-    if (FIELD(temp_r31, s16 *, 0x28) & 4) {
-        var_r30 = FIELD(temp_r31, s16 *, 0x36);
+    mine = 0;
+    his = 0;
+    l = FIELD(fsm, PppLcpLink **, 0x30);
+
+    fn_8007F944(l->m98);
+    l->m98 = 0;
+    if (l->mLocal.mGot.mFlags & 4) {
+        mine = l->mLocal.mGot.mE;
     }
-    if (FIELD(temp_r31, s16 *, 0x74) & 4) {
-        var_r29 = FIELD(temp_r31, s16 *, 0x82);
+    if (l->mPeer.mGot.mFlags & 4) {
+        his = l->mPeer.mGot.mE;
     }
-    if ((var_r30 != 0) || (var_r29 != 0)) {
-        FIELD(temp_r31, s32 *, 0x98) = fn_8007F94C(var_r30, var_r29);
+    if (mine != 0 || his != 0) {
+        l->m98 = fn_8007F94C(mine, his);
     }
-    fn_8007FC38(arg0 + 0x10);
-    FIELD(arg0, s8 *, 0) = 5;
+    fn_8007FC38(fsm + 0x10);
+    fsm[0] = 5;
 }
 
 typedef struct F90Link { u8 unk0[0x98]; s32 m98; } F90Link;
@@ -2866,21 +2893,13 @@ void fn_80079FC8(s32 arg0) {
     fn_8007FC38(arg0 + 0x10);
 }
 
-void fn_80079FEC(u8 *arg0) {
-    u8 *temp_r5;
+/* LCP reset: starts the options to ask for from the wanted ones. */
+void fn_80079FEC(u8 *fsm) {
+    PppLcpLink *l = FIELD(fsm, PppLcpLink **, 0x30);
 
-    temp_r5 = FIELD(arg0, u8 **, 0x30);
-    FIELD(temp_r5, s32 *, 0x28) = (s32) FIELD(temp_r5, s32 *, 4);
-    FIELD(temp_r5, s32 *, 0x2C) = (s32) FIELD(temp_r5, s32 *, 8);
-    FIELD(temp_r5, s32 *, 0x30) = (s32) FIELD(temp_r5, s32 *, 0xC);
-    FIELD(temp_r5, s32 *, 0x34) = (s32) FIELD(temp_r5, s32 *, 0x10);
-    FIELD(temp_r5, s32 *, 0x38) = (s32) FIELD(temp_r5, s32 *, 0x14);
-    FIELD(temp_r5, s32 *, 0x3C) = (s32) FIELD(temp_r5, s32 *, 0x18);
-    FIELD(temp_r5, s32 *, 0x40) = (s32) FIELD(temp_r5, s32 *, 0x1C);
-    FIELD(temp_r5, s32 *, 0x44) = (s32) FIELD(temp_r5, s32 *, 0x20);
-    FIELD(temp_r5, s32 *, 0x48) = (s32) FIELD(temp_r5, s32 *, 0x24);
-    FIELD(temp_r5, s32 *, 0x30) = (s32) FIELD(temp_r5, s32 *, 0x54);
-    FIELD(temp_r5, s16 *, 0) |= (s16) FIELD(temp_r5, s32 *, 4);
-    FIELD(temp_r5, s16 *, 0x74) = 0;
-    FIELD(temp_r5, s16 *, 0x4C) |= FIELD(temp_r5, s16 *, 0x50);
+    l->mLocal.mGot = l->mLocal.mWant;
+    l->mLocal.mGot.m8 = l->mPeer.mWant.m4;
+    l->mLocal.mFlags |= l->mLocal.mWant.mFlags;
+    l->mPeer.mGot.mFlags = 0;
+    l->mPeer.mFlags |= l->mPeer.mWant.mFlags;
 }
