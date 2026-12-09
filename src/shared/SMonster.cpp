@@ -143,6 +143,15 @@ static inline const MonsterStats& Stats(int kind) {
     if (kind < 0x27 || kind > 0x147) {
         HANG();
     }
+    const MonsterStats* base = gMonsterStats - 0x27;
+    return base[kind];
+}
+
+// The same, indexed straight off the table (ShareExp).
+static inline const MonsterStats& StatsDirect(int kind) {
+    if (kind < 0x27 || kind > 0x147) {
+        HANG();
+    }
     return (gMonsterStats - 0x27)[kind];
 }
 
@@ -301,11 +310,11 @@ void SMonster::V90(int noWarp) {
 #pragma pop
 
 int SMonster::GetHitBonus() {
-    return MonsterHitBonus(Stats(unk2));
+    return *(const s8*)&Stats(unk2).unk14[4];
 }
 
 int SMonster::GetEvadeBonus() {
-    return MonsterEvadeBonus(Stats(unk2));
+    return *(const s8*)&Stats(unk2).unk14[5];
 }
 
 int SMonster::V30() {
@@ -995,8 +1004,8 @@ void SMonster::ShareExp() {
                 exp = 1;
             }
         }
-        if ((f32)Stats(unk2).mMoney > 0.0f) {
-            money = Round((f32)Stats(unk2).mMoney);
+        if ((f32)StatsDirect(unk2).mMoney > 0.0f) {
+            money = Round((f32)StatsDirect(unk2).mMoney);
         }
     }
     if (mZone->PlayerAverage() >= 0x400) {
