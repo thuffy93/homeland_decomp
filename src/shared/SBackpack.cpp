@@ -294,27 +294,34 @@ extern "C" void fn_4_7511C(SBag* bag, mpsStream* in) {
         u32 amount;
         in->ReadU16(&id);
         in->ReadU32(&amount);
-        switch (id) {
-        case 0:
-            break;
-        case 0x77:
-            ((SMoneyItem*)fn_4_74FAC(bag))->SetAmount(amount);
-            break;
-        default: {
-            SItem* item = MakeItem(id);
-            if (!item) {
-                item = MakeItem(0x7A);
+        if (id != 0) {
+            switch (id) {
+            case 0x77:
+                ((SMoneyItem*)fn_4_74FAC(bag))->SetAmount(amount);
+                break;
+            default: {
+                SItem* item = MakeItem(id);
+                if (!item) {
+                    item = MakeItem(0x7A);
+                    while (true) {
+                    }
+                }
+                if (!item) {
+                    while (true) {
+                    }
+                }
+                BagAdd(bag, item, 0);
+                break;
             }
-            BagAdd(bag, item, 0);
-            break;
-        }
+            }
         }
     }
     for (int i = 0; i < 3; i++) {
         u32 index;
         in->ReadU32(&index);
         if ((int)index != -1) {
-            ((SAccountPlayer*)OwnerOf(bag))->Equip((SItem*)ItemAt(ListOf(bag), index), 0);
+            SItem* item = (SItem*)ItemAt(ListOf(bag), index);
+            ((SAccountPlayer*)OwnerOf(bag))->Equip(item, 0);
         }
     }
 }

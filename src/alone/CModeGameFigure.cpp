@@ -537,7 +537,7 @@ void CModeGameFigure::Setup() {
     } else {
         mGone[0] = NULL;
     }
-    u8 out = lbl_8017C660[0x2E];
+    int out = lbl_8017C660[0x2E];
     if (out != 0xFF && fn_80006D30(out)) {
         mGone[1] = fn_80036FB8(0x975, 0, 0, 5);
         if (!mGone[1]) {
