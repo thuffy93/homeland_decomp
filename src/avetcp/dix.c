@@ -95,7 +95,7 @@ typedef struct DixDriver {
     /* 0x08 */ s32 (*mClose)(s16 key, u16 type); /* a protocol is closed */
     /* 0x0C */ s32 (*mJoin)(s16 key, u8 *mac);  /* joins a multicast group */
     /* 0x10 */ s32 (*mLeave)(s16 key, u8 *mac); /* leaves it */
-    /* 0x14 */ void *mGetMac;                      /* set when the driver has a MAC address */
+    /* 0x14 */ s16 (*mGetMac)(s16 ifno, u8 *mac);  /* reads the MAC address */
     /* 0x18 */ u8 unk18[4];
 } DixDriver;
 
@@ -213,12 +213,40 @@ static inline DixProto *DixFindProto(DixRecvState *st, s16 key, u16 type) {
     return 0;
 }
 
+/* DixFindProto over an explicit table. */
+static inline DixProto *DixFindIn(DixProto *e, s16 key, u16 type, s16 n) {
+    for (; n > 0; n--, e++) {
+        if (e->mUsed != 0 && e->mKey == key && e->mType == type) {
+            return e;
+        }
+    }
+    return 0;
+}
+
+/* Take a free receive slot for a frame of len bytes. */
+static inline DixSlot *DixAllocSlot(DixRecvState *st, s16 key, s16 proto, s16 ifno, s16 len) {
+    DixSlot *s;
+    s16 n;
+    for (n = st->mSlotCount, s = st->mSlots; n > 0; n--, s++) {
+        if (s->mUsed == 0) {
+            s->mUsed = 1;
+            s->mKey = key;
+            s->mProto = proto;
+            s->mIf = ifno;
+            s->mLen = len;
+            return s;
+        }
+    }
+    return 0;
+}
+
 u8 *fn_8008398C(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
     DixHdr h;
     DixRecvState *st = (DixRecvState *)lbl_804A2220;
     DixProto *e;
     DixSlot *s;
-    s16 n;
+    DixProto *protos;
+    s16 idx;
 
     fn_80074960(h.mDst, (u8 *)arg3, 6);
     fn_80074960(h.mSrc, (u8 *)arg3 + 6, 6);
@@ -227,49 +255,40 @@ u8 *fn_8008398C(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
         if (arg2 > 0x5EA) {
             return 0;
         }
+        protos = st->mProtos;
         e = DixFindProto(st, arg0, h.mType);
         if (e == 0) {
             return 0;
         }
+        idx = e - protos;
         e->mSlot = 0;
-        s = st->mSlots;
-        for (n = st->mSlotCount; n > 0; n--, s++) {
-            if (s->mUsed == 0) {
-                s->mUsed = 1;
-                s->mKey = arg0;
-                s->mProto = e - st->mProtos;
-                s->mIf = e->mIf;
-                s->mLen = arg2;
-                break;
-            }
-        }
-        if (n <= 0) {
-            s = 0;
-        }
+        s = DixAllocSlot(st, arg0, idx, e->mIf, arg2);
         if (s == 0) {
             return 0;
         }
         e->mSlot = s;
         return s->mData;
     } else if (arg1 == 1) {
-        if ((e = DixFindProto(st, arg0, h.mType)) == 0) {
+        protos = st->mProtos;
+        if ((e = DixFindIn(protos, arg0, h.mType, st->mProtoCount)) == 0) {
             return 0;
         }
         s = e->mSlot;
+        idx = e - protos;
         if (s == 0) {
             return 0;
         }
-        if (s->mKey == arg0 && s->mProto == (s16)(e - st->mProtos) && s->mIf == e->mIf && s->mLen == arg2) {
-            fn_80084800(s->mData + 0xE, s->mLen - 0xE);
+        if (s->mKey != arg0 || s->mProto != idx || s->mIf != e->mIf || s->mLen != arg2) {
+            OSDisableInterrupts();
+            s->mUsed = 0;
+            s->mKey = 0;
+            s->mProto = 0;
+            s->mIf = 0;
+            s->mLen = 0;
+            OSRestoreInterrupts();
             return 0;
         }
-        OSDisableInterrupts();
-        s->mUsed = 0;
-        s->mKey = 0;
-        s->mProto = 0;
-        s->mIf = 0;
-        s->mLen = 0;
-        OSRestoreInterrupts();
+        fn_80084800(s->mData + 0xE, s->mLen - 0xE);
         return 0;
     }
     return 0;
@@ -699,39 +718,30 @@ fail:
     return r;
 }
 
-s32 fn_800846F4(s16 arg0, u8 *arg1) {
-    u8 sp10[0x6];
-    s16 (*temp_r12)(u8 *);
-    s16 var_r4;
-    u8 *var_r6;
+/* The interface identifier (modified EUI-64) for interface ifno, from
+   its driver's MAC address. */
+s32 fn_800846F4(s16 ifno, u8 *id) {
+    DixAll *st;
+    DixEntry *e;
+    u8 mac[6];
 
-    var_r6 = FIELD(lbl_804A2220, u8 **, 0xC);
-    var_r4 = FIELD(lbl_804A2220, s16 *, 2);
-loop_5:
-    if (var_r4 <= 0) {
-        var_r6 = NULL;
-    } else if (((s16) FIELD(var_r6, s16 *, 0) != 0) && ((s16) FIELD(var_r6, s16 *, 2) == arg0)) {
-
-    } else {
-        var_r4 -= 1;
-        var_r6 += 0x10;
-        goto loop_5;
-    }
-    if (var_r6 == NULL) {
+    st = (DixAll *)lbl_804A2220;
+    e = DixFindEntry(st, ifno);
+    if (e == 0) {
         return -0x111;
     }
-    if ((temp_r12 = FIELD((FIELD(lbl_804A2220, s32 *, 8) + (FIELD(var_r6, s16 *, 4) * 0x1C)), s16 (**)(u8 *), 0x14)) != NULL) {
-        if (temp_r12(sp10) != 6) {
+    if (st->mDrivers[e->m4].mGetMac != 0) {
+        if (st->mDrivers[e->m4].mGetMac(e->m4, mac) != 6) {
             return -0x111;
         }
-        FIELD(arg1, s8 *, 0) = (s8) ((*(u8 *)sp10) | 2);
-        FIELD(arg1, u8 *, 1) = (*(u8 *)(sp10 + 0x1));
-        FIELD(arg1, u8 *, 2) = (*(u8 *)(sp10 + 0x2));
-        FIELD(arg1, u8 *, 3) = 0xFF;
-        FIELD(arg1, s8 *, 4) = 0xFE;
-        FIELD(arg1, u8 *, 5) = (*(u8 *)(sp10 + 0x3));
-        FIELD(arg1, u8 *, 6) = (*(u8 *)(sp10 + 0x4));
-        FIELD(arg1, u8 *, 7) = (*(u8 *)(sp10 + 0x5));
+        id[0] = mac[0] | 2;
+        id[1] = mac[1];
+        id[2] = mac[2];
+        id[3] = 0xFF;
+        id[4] = 0xFE;
+        id[5] = mac[3];
+        id[6] = mac[4];
+        id[7] = mac[5];
         return 0;
     }
     return -0x111;
