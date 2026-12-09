@@ -1430,9 +1430,8 @@ public:
 
 #ifndef MODULE_ALONE
 extern "C" int fn_3_2DFE8(CMyPlayer* p, Menu* menu) {
-    u16 selected;
+    u16 selected = ((MenuGodTechChaseStrategy*)((u8*)menu + 0x14))->SelectedId();
     u16 id = p->mId;
-    selected = ((MenuGodTechChaseStrategy*)((u8*)menu + 0x14))->SelectedId();
     if (NetMsgBegin(0x12D)) {
         NetMsgWriteU16(id);
         NetMsgWriteU16(selected);
@@ -2816,10 +2815,7 @@ static MoneySpec sShopMoney = {0x10, 8, (int (*)(MenuMoney*, CMyPlayer*))fn_3_2F
 
 // Asks the player for an amount of money.
 extern "C" void fn_3_30E58(CMyPlayer* p, const PosMsg* msg) {
-    MenuPoint pos;
-    pos.y = msg->mY;
-    pos.x = msg->mX;
-    MenuMoney* m = new MenuMoney(pos, p, PlayerRemoteMenu(p), &sShopMoney, 0, p->GetMoney());
+    MenuMoney* m = new MenuMoney(MenuPoint(msg->mX, msg->mY), p, PlayerRemoteMenu(p), &sShopMoney, 0, p->GetMoney());
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
     }
@@ -2969,13 +2965,9 @@ struct EntryMsg {
 };
 
 extern "C" void fn_3_31290(CMyPlayer* p, const EntryMsg* msg) {
-    MenuPoint pos;
-    pos.x = msg->mX;
-    pos.y = msg->mY;
-    u32 port[2];
-    port[0] = *(u32*)((u8*)p->mRemoteMenu + 0x7C);
-    port[1] = *(u32*)((u8*)p->mRemoteMenu + 0x80);
-    TextEntryOpen(&pos, (const u8*)port, (TextEntryCallback)fn_3_31098, p, msg->mCaption, sEntered, msg->mMaxLength,
+    MenuPoint pos(msg->mX, msg->mY);
+    PlayerPad pad = *(PlayerPad*)((u8*)p->mRemoteMenu + 0x7C);
+    TextEntryOpen(&pos, (const u8*)&pad, (TextEntryCallback)fn_3_31098, p, msg->mCaption, sEntered, msg->mMaxLength,
                   msg->mText, msg->mA);
     if (msg->mTimeout > 0.0f) {
         TextEntrySetCancel((int)(30.0f * msg->mTimeout), 1);
