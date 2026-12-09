@@ -157,8 +157,8 @@ void SModeStateConnectTest::OnMatchingServer(void* ctx, void* reply) {
     int result = r->mResult;
     if (result == 0) {
         u32 ip = r->mIp;
-        u16 port = r->mPort;
         MatchingReply& s = sInstance->mServer;
+        u16 port = (int)r->mPort;
         s.mResult = result;
         s.mIp = ip;
         s.mPort = port;
