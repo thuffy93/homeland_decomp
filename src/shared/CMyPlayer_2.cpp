@@ -2764,17 +2764,8 @@ extern "C" void fn_3_30AF4(CMyPlayer* p, mpsStream* s) {
         line += n + 1;
     }
     f32 radius = 16.0f + (f32)(widest * 10);
-    if (!(radius > 96.0f)) {
-        radius = 96.0f;
-    }
-    sTextRingLayout.mRadius = radius;
-    MenuPoint center;
-    center.x = x;
-    center.y = y;
-    MenuPoint offset;
-    offset.x = ox;
-    offset.y = oy;
-    MenuRing* m = new MenuRing(center, p, PlayerRemoteMenu(p), &sTextRingLayout, dir, 1, offset, caption);
+    sTextRingLayout.mRadius = radius > 96.0f ? radius : 96.0f;
+    MenuRing* m = new MenuRing(MenuPoint(x, y), p, PlayerRemoteMenu(p), &sTextRingLayout, dir, 1, MenuPoint(ox, oy), caption);
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
     }
