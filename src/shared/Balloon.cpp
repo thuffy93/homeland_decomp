@@ -621,7 +621,7 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
             d = SqrtF(d);
         }
         e->mDistance = d;
-        e->mBalloon->mHideName = e->mDistance > range;
+        e->mBalloon->mHideName = e->mDistance > range ? 1 : 0;
         e->mOwner = c;
         if (e->mBalloon->mHideName) {
             s16 h = lbl_3_data_5000 ? 128.0f : nearHeight;
