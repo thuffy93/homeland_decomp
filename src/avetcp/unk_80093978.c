@@ -166,7 +166,7 @@ void fn_80098254(u8 *arg0, s16 arg1, s32 arg2, s32 arg3);
 s16 fn_80098304(u8 *arg0);
 void fn_80098320(u8 *arg0);
 void fn_80098334(u8 *arg0, s32 arg1, s32 arg2);
-s32 fn_800983FC(u8 *arg0, s32 *arg1, s32 *arg2);
+s32 fn_800983FC(Tcb *t, s32 *start, s32 *end);
 s16 fn_800984C0(u8 *arg0, s32 arg1);
 void fn_80098520(u8 *arg0, u8 *arg1, u8 *arg2, s16 arg3);
 s16 fn_80098AF4(s16 arg0);
@@ -1592,7 +1592,7 @@ again:
     sendalot = 0;
     len = 0;
     if (t->m2F4 != t->mSndUna) {
-        if ((len = fn_800983FC((u8 *)t, &sp24, &sp20)) != 0) {
+        if ((len = fn_800983FC((Tcb *)t, &sp24, &sp20)) != 0) {
             sendalot = 1;
             off = sp24 - t->mSndUna;
         } else {
@@ -2932,45 +2932,32 @@ void fn_80098334(u8 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-s32 fn_800983FC(u8 *arg0, s32 *arg1, s32 *arg2) {
-    s16 temp_r9;
-    s16 var_r10;
-    s32 temp_r6;
-    u8 *temp_r3;
-    u8 *var_r7;
-    u8 *var_r8;
+/* Finds the first timed segment not yet acknowledged in full: its range
+ * into *start and *end, and its length back (0 if there is none). */
+s32 fn_800983FC(Tcb *t, s32 *start, s32 *end) {
+    s16 last = t->mTimedCount;
+    s16 i;
 
-    temp_r9 = FIELD(arg0, s16 *, 0x320);
-    if (temp_r9 == -1) {
-        *arg2 = 0;
-        *arg1 = 0;
+    if (last == -1) {
+        *end = 0;
+        *start = 0;
         return 0;
     }
-    temp_r6 = FIELD(arg0, s32 *, 0x328);
-    if ((temp_r6 - FIELD(arg0, s32 *, 0x330)) < 0) {
-        *arg1 = temp_r6;
-        *arg2 = FIELD(arg0, s32 *, 0x330);
-        return *arg2 - *arg1;
+    if ((s32)(t->mTimed[0].mSeq - t->mTimed[0].mEnd) < 0) {
+        *start = t->mTimed[0].mSeq;
+        *end = t->mTimed[0].mEnd;
+        return *end - *start;
     }
-    var_r7 = arg0;
-    var_r8 = arg0;
-    var_r10 = 0;
-loop_8:
-    if (var_r10 >= temp_r9) {
-        *arg2 = 0;
-        *arg1 = 0;
-        return 0;
+    for (i = 0; i < last; i++) {
+        if ((s32)(t->mTimed[i + 1].mSeq - t->mTimed[i + 1].mEnd) < 0) {
+            *start = t->mTimed[i + 1].mSeq;
+            *end = t->mTimed[i + 1].mEnd;
+            return *end - *start;
+        }
     }
-    if ((FIELD(var_r8, s32 *, 0x338) - FIELD(var_r7, s32 *, 0x340)) < 0) {
-        temp_r3 = arg0 + (var_r10 * 0x10);
-        *arg1 = FIELD(temp_r3, s32 *, 0x338);
-        *arg2 = FIELD(temp_r3, s32 *, 0x340);
-        return *arg2 - *arg1;
-    }
-    var_r7 += 0x10;
-    var_r8 += 0x10;
-    var_r10 += 1;
-    goto loop_8;
+    *end = 0;
+    *start = 0;
+    return 0;
 }
 
 s16 fn_800984C0(u8 *arg0, s32 now) {
