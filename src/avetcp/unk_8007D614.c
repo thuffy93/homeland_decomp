@@ -81,7 +81,7 @@ s32 fn_80080BD4();
 
 void fn_8007D614(void);
 s32 fn_8007D63C(void);
-s16 fn_8007D668(u8 *arg0);
+s16 fn_8007D668(struct PppFsmHead *fsm);
 void fn_8007D780(u8 *arg0);
 s32 fn_8007D8B4(u8 *arg0);
 void fn_8007D8DC(u8 *arg0);
@@ -114,36 +114,45 @@ s32 fn_8007D63C(void) {
     return 0;
 }
 
-s16 fn_8007D668(u8 *arg0) {
-    u8 *temp_r28;
+/* The start of a PPP FSM (an LCP, PAP or IPCP state). */
+typedef struct PppFsmHead {
+    u8 mState;
+    u8 unk1[7];
+    s16 mFailed;   /* 0x8 */
+    u8 unkA[2];
+    u8 *mPeer;     /* 0xC */
+} PppFsmHead;
 
-    temp_r28 = FIELD_B(arg0, u8 **, 0xC);
-    FIELD_B(arg0, s16 *, 8) = 0;
-loop_11:
-    if ((u8) FIELD_B(arg0, u8 *, 0) == 5) {
-        FIELD_B(arg0, s16 *, 8) = 0;
-        return 0;
-    }
-    if ((fn_8007614C() != 0) || ((s16) FIELD_B(arg0, s16 *, 8) != 0) || ((u8) *temp_r28 == 4)) {
-        fn_800782AC(arg0);
-        fn_800782AC(FIELD_B(arg0, u8 **, 0xC) + 4);
-        FIELD_B(arg0, s16 *, 8) = 0;
-        if ((s16) lbl_804D8B56 != 0) {
-            lbl_804D8B58 = 6;
-        } else {
-            lbl_804D8B58 = 5;
+/* Waits for an FSM to open, polling the link with the lock let go; gives
+ * up when the line drops, the FSM fails or its peer closes. */
+s16 fn_8007D668(PppFsmHead *fsm) {
+    u8 *g = lbl_804A0820;
+    u8 *peer = fsm->mPeer;
+
+    fsm->mFailed = 0;
+    while (fsm->mState != 5) {
+        if (fn_8007614C() != 0 || fsm->mFailed != 0 || *peer == 4) {
+            fn_800782AC((u8 *)fsm);
+            fn_800782AC(fsm->mPeer + 4);
+            fsm->mFailed = 0;
+            if (lbl_804D8B56 != 0) {
+                lbl_804D8B58 = 6;
+            } else {
+                lbl_804D8B58 = 5;
+            }
+            lbl_804D8B60 = 8;
+            return -0x11;
         }
-        lbl_804D8B60 = 8;
-        return -0x11;
+        if (g[4] != 5) {
+            return -0x12;
+        }
+        fn_80074188(*(u32 *)lbl_804A1FE8);
+        fn_800743CC(0x64);
+        fn_8007FB00();
+        fn_800741A8(*(u32 *)lbl_804A1FE8);
     }
-    if ((u8) FIELD_B(lbl_804A0820, u8 *, 4) != 5) {
-        return -0x12;
-    }
-    fn_80074188(lbl_804A1FE8);
-    fn_800743CC(0x64);
-    fn_8007FB00();
-    fn_800741A8(lbl_804A1FE8);
-    goto loop_11;
+    fsm->mFailed = 0;
+    return 0;
 }
 
 void fn_8007D780(u8 *arg0) {
@@ -658,22 +667,27 @@ s16 fn_8007E528(void) {
     return 0;
 }
 
+/* Brings up authentication (PAP, when the flags ask for it) and then the
+ * network protocols. */
 s16 fn_8007E5A4(void) {
-    s16 temp_r3;
-    u8 *temp_r30;
+    u8 *g = lbl_804A0820;
+    u8 *fsm = g + 0x38;
+    u8 *user;
+    u8 *pass;
+    s16 r;
+    s32 unused; /* the original left one: it sizes the frame */
 
-    temp_r30 = lbl_804A0820 + 0x38;
     if (lbl_804D8B68 & 1) {
-        fn_8007DA88(temp_r30, 0, 0 /* arity */);
-        fn_800791B8(temp_r30);
+        fn_8007DA88(user, pass, fsm); /* (sic): never set */
+        fn_800791B8(fsm);
     }
-    temp_r3 = fn_8007D668(temp_r30);
-    if (temp_r3 != 0) {
-        return temp_r3;
+    r = fn_8007D668((PppFsmHead *)fsm);
+    if (r != 0) {
+        return r;
     }
-    fn_80077B3C(lbl_804A0820 + 0x6C);
-    if (((s16) lbl_804D8B52 == 6) || ((s16) lbl_804D8B52 == 0)) {
-        fn_80077B3C(lbl_804A0820 + 0xD4);
+    fn_80077B3C(g + 0x6C);
+    if (lbl_804D8B52 == 6 || lbl_804D8B52 == 0) {
+        fn_80077B3C(g + 0xD4);
     }
     return 0;
 }
