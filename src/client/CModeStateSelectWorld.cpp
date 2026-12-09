@@ -3,8 +3,8 @@
 // name, area, players, time, band and lock, with the cursor row outlined
 // and its comment below. A locked world asks for its password.
 // GetStatus: 1 chosen, 2 back. Placeholder names.
-// NONMATCHING: draft. The list and comment positions fold into .data here;
-// the original builds them in .bss from temporaries in __sinit.
+// NONMATCHING: draft. DrawWorld's local static puts its guard byte before
+// the object (the original has it after).
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/main/Menu.h"
@@ -170,11 +170,12 @@ static CModeStateSelectWorld* sCurrent;
 static s8 sSelected;
 struct Point {
     Point(u16 px, u16 py) : x(px), y(py) {}
+    Point(const Point& other) { *(u32*)this = *(const u32*)&other; }
     u16 x;
     u16 y;
 };
-static MenuPoint sListPos = (const MenuPoint&)Point(10, 0x19);
-static MenuPoint sCommentPos = (const MenuPoint&)Point(10, 0x186);
+static Point sListPos = Point(10, 0x19);
+static Point sCommentPos = Point(10, 0x186);
 
 extern "C" {
 void fn_3_5F114(void* user, const WorldFilter* filter);
@@ -335,7 +336,7 @@ extern "C" void fn_3_5F57C(CModeStateSelectWorld* state) {
 // Opens the world list.
 extern "C" void fn_3_5F588(CModeStateSelectWorld* state) {
     sDesc.mGrid.mCount = sList.mCount;
-    new MenuSwitchScroll(sListPos, state, fn_80015538(0), &sDesc, 0, 0, 40.0f);
+    new MenuSwitchScroll((const MenuPoint&)sListPos, state, fn_80015538(0), &sDesc, 0, 0, 40.0f);
     state->mComment = new FrameText(sCommentPos.x, sCommentPos.y, 0x26C, 0x3C, sEmpty);
     state->mComment->SetAutoSize(false);
 }
@@ -393,7 +394,7 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
         fn_8002FF78();
         fn_8002F488();
         GXBegin(0xB0, 0, 13);
-        u32 color = ((0xFF - t * 8) << 24) | ((u8)(0x80 - t * 4) << 16) | ((0x20 - t * 2) << 8) | 0xFF;
+        u32 color = ((0xFF - t * 8) << 24) | ((u8)(0x80 - t * 4) << 16) | ((u8)(0x20 - t * 2) << 8) | 0xFF;
         for (int i = 0; i < 13; i++) {
             GXPosition2s16(x + sOutline[i][0], y + sOutline[i][1]);
             GXColor1u32(color);
@@ -401,11 +402,11 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
         state->mComment->SetWrappedText(w->mComment, 0x33);
     }
     menu->BeginText();
-    s16 top = y - 10;
+    int top = y - 10;
     fn_8002DF28(x + 10, top, 0, w->mName);
-    s16 right = x + 0x8C;
+    int right = x + 0x8C;
     fn_8002DF28(right, top, 0, fn_3_847AC(w->mWorld));
-    s16 bottom = y + 0xE;
+    int bottom = y + 0xE;
     fn_8002DF28(x + 0x28, bottom, 0, lbl_3_rodata_26EE4, w->mPlayers, w->mMax);
     int time = w->mTime;
     if (time < 0) {
