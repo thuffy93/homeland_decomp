@@ -364,6 +364,25 @@ s32 dns_get_addr(s16 n, AveAddr* addrs, s16* count, u8* name, s16* namelen, DnsC
 
 /* Starts a forward lookup of name (family 0: any, 4 or 6): from the cache
  * if it has the answer, otherwise by asking the first server. */
+/* fn_80086398 as an inline: the next server to try, or 0. */
+static inline AveAddr* DnsNextServer(DnsQuery* q) {
+    DnsState* d = &gDns;
+    AveAddr* s;
+    s16 i;
+
+    for (i = 0; i < d->mServerCount; i++) {
+        s = &d->mServers[(q->mFirst + q->mTried) % d->mServerCount];
+        if (s->mFamily != 0) {
+            if (q->mTried < d->mTries) {
+                return s;
+            }
+            break;
+        }
+        q->mTried++;
+    }
+    return 0;
+}
+
 s32 dns_open_addr(const u8* name, s16 len, s32 family) {
     DnsQuery* q;
     DnsName* e;
@@ -374,7 +393,6 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
     DnsName* ne;
     s16 i;
     s16 err;
-    s16 t;
     UserPiece p0;
     UserPiece p1;
 
@@ -466,21 +484,7 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
     q->mTimer = *gDns.mTimes;
     q->mFirst = gDns.mServer;
     q->mTried = 0;
-    for (i = 0;; i++) {
-        if (i >= gDns.mServerCount) {
-            s = 0;
-            break;
-        }
-        t = q->mTried;
-        s = &gDns.mServers[(q->mFirst + t) % gDns.mServerCount];
-        if (s->mFamily != 0) {
-            if (t >= gDns.mTries) {
-                s = 0;
-            }
-            break;
-        }
-        q->mTried = t + 1;
-    }
+    s = DnsNextServer(q);
     if (s == 0) {
         fn_80087080(q);
         return -0x44;
@@ -664,40 +668,27 @@ void fn_8008603C(void) {
 
 /* Sends a query to the next server. */
 void fn_80086220(DnsQuery* q) {
+    DnsState* d = &gDns;
     AveAddr* s;
-    s16 i;
-    s16 t;
+    s16 err;
     UserPiece p;
 
-    for (i = 0;; i++) {
-        if (i >= gDns.mServerCount) {
-            s = 0;
-            break;
-        }
-        t = q->mTried;
-        s = &gDns.mServers[(q->mFirst + t) % gDns.mServerCount];
-        if (s->mFamily != 0) {
-            if (t >= gDns.mTries) {
-                s = 0;
-            }
-            break;
-        }
-        q->mTried = t + 1;
-    }
+    s = DnsNextServer(q);
     if (s == 0) {
         fn_80086F88(q, -0x44, 1);
         return;
     }
-    gDns.mServer = q->mTried % gDns.mServerCount;
-    q->mTimer = gDns.mTimes[q->mTried / gDns.mServerCount];
+    d->mServer = q->mTried % d->mServerCount;
+    q->mTimer = d->mTimes[q->mTried / d->mServerCount];
     p.mLen = q->mBuf->mLen;
     p.mAddr = (u32)q->mBuf->mData;
-    if (udp_send(q->mSock, 0, s, 0, 0, 1, &p) < 0) {
+    err = udp_send(q->mSock, 0, s, 0, 0, 1, &p);
+    if (err < 0) {
         q->mTimer = 1;
         q->mTried++;
         return;
     }
-    if (q->mKind == 1 && q->u.r.mFamily == 0) {
+    if (q->mKind == 1 && (u32)q->u.r.mFamily == 0) {
         q->mTimer = 2;
         q->mSent = 1;
         return;
