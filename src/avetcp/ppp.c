@@ -87,7 +87,7 @@ s32 fn_8007C5D4();
 u8 ** fn_8007C640();
 s16 fn_8007C680();
 s32 fn_8007C760();
-u16 fn_8007C794(u8 *arg0);
+s32 fn_8007C794(u8 *arg0);
 void * fn_8007C79C();
 s32 fn_8007C7E0();
 s32 fn_8007C96C();
@@ -140,7 +140,7 @@ s32 fn_800761B8(void);
 s32 fn_800762BC(void);
 void fn_80076B98(void);
 s32 fn_80076BC0(void);
-s32 fn_80076BEC(u8 *arg0);
+s32 fn_80076BEC(struct PppFsmHead *fsm);
 void fn_80076D20(u8 *arg0);
 s32 fn_80076E60(u8 *arg0);
 s32 fn_80076E88(u8 *arg0);
@@ -181,7 +181,7 @@ void fn_800785C8(u8 *arg0);
 void fn_80078758(u8 *arg0, u8 **arg1);
 void fn_80079160(u8 *arg0);
 s32 fn_800791B8(u8 *arg0);
-s32 fn_8007922C(u8 *arg0, u8 arg1, u8 arg2, u8 *arg3);
+s32 fn_8007922C(u8 *fsm, u8 code, u8 id, u8 *buf);
 void fn_80079380(s32 arg0);
 s32 fn_800793A4(void);
 void fn_800793AC(void);
@@ -892,38 +892,46 @@ s32 fn_80076BC0(void) {
     return 0;
 }
 
-s32 fn_80076BEC(u8 *arg0) {
-    u8 *temp_r29;
+/* The start of a PPP FSM (an LCP, PAP or IPCP state). */
+typedef struct PppFsmHead {
+    u8 mState;
+    u8 unk1[7];
+    s16 mFailed;   /* 0x8 */
+    u8 unkA[2];
+    u8 *mPeer;     /* 0xC */
+} PppFsmHead;
 
-    temp_r29 = FIELD(arg0, u8 **, 0xC);
+/* Brings up CHAP when the flags ask for it (sending the challenge) and
+ * waits for it to open, polling the link with the lock let go. */
+s32 fn_80076BEC(PppFsmHead *fsm) {
+    u8 *peer = fsm->mPeer;
+
     if (lbl_804D8B68 & 2) {
-        fn_80079380((s32)(arg0));
-        fn_8007922C(arg0, 1, 0, fn_800779F4(arg0));
+        fn_80079380((s32)fsm);
+        fn_8007922C((u8 *)fsm, 1, 0, fn_800779F4((u8 *)fsm));
     }
-    FIELD(arg0, s16 *, 8) = 0;
-loop_13:
-    if ((u8) FIELD(arg0, u8 *, 0) == 5) {
-        FIELD(arg0, s16 *, 8) = 0;
-        return 0;
-    }
-    if ((fn_8007614C() != 0) || ((s16) FIELD(arg0, s16 *, 8) != 0) || ((u8) *temp_r29 == 4)) {
-        FIELD(arg0, s16 *, 8) = 0;
-        if ((s16) lbl_804D8B56 != 0) {
-            lbl_804D8B58 = 6;
-        } else {
-            lbl_804D8B58 = 5;
+    fsm->mFailed = 0;
+    while (fsm->mState != 5) {
+        if (fn_8007614C() != 0 || fsm->mFailed != 0 || *peer == 4) {
+            fsm->mFailed = 0;
+            if (lbl_804D8B56 != 0) {
+                lbl_804D8B58 = 6;
+            } else {
+                lbl_804D8B58 = 5;
+            }
+            lbl_804D8B60 = 8;
+            return -0x11;
         }
-        lbl_804D8B60 = 8;
-        return -0x11;
+        if (lbl_804A0820[4] != 5) {
+            return -0x12;
+        }
+        fn_80074188(lbl_804A1FE8[0]);
+        fn_800743CC(0x64);
+        fn_8007FB00();
+        fn_800741A8(lbl_804A1FE8[0]);
     }
-    if ((u8) FIELD(lbl_804A0820, u8 *, 4) != 5) {
-        return -0x12;
-    }
-    fn_80074188(lbl_804A1FE8[0]);
-    fn_800743CC(0x64);
-    fn_8007FB00();
-    fn_800741A8(lbl_804A1FE8[0]);
-    goto loop_13;
+    fsm->mFailed = 0;
+    return 0;
 }
 
 void fn_80076D20(u8 *arg0) {
@@ -2387,63 +2395,73 @@ s32 fn_800791B8(u8 *arg0) {
     return fn_8007922C(arg0, 1, 0, ((u8 *(*)(u8 *, u8 *))*(void **)(ops + 0x28))(arg0, ops));
 }
 
-s32 fn_8007922C(u8 *arg0, u8 arg1, u8 arg2, u8 *arg3) {
-    u8 * var_r30;
-    s32 temp_r30;
-    u8 var_r27;
-    u8 **temp_r3;
-    u8 *temp_r31;
-    u8 *temp_r3_2;
-    u8 *temp_r7;
+typedef struct PppFsmStat {
+    u8 unk0[0x118];
+    s16 mSent; /* 0x118: packets sent with one code (indexed by code * 2) */
+} PppFsmStat;
 
-    var_r30 = arg3;
-    temp_r31 = FIELD(arg0, u8 **, 0xC);
-    if (var_r30 == NULL) {
-        FIELD(FIELD(lbl_804A0C90, u8 **, 0x1C), u8 **, 0) = FIELD(lbl_804A0C90, u8 **, 0x1C) + ((FIELD(lbl_804A0C90, s32 *, 0) + 0x83) & 0xFFFFFFFC);
-        var_r30 = FIELD(lbl_804A0C90, u8 **, 0x1C);
-        FIELD(FIELD(lbl_804A0C90, u8 **, 0x1C), s16 *, 4) = 0;
+typedef struct PppFsmStats {
+    u8 unk0[0x118];
+    s16 mSent[12]; /* 0x118: packets sent, by code */
+} PppFsmStats;
+
+/* Sends an FSM packet: code, id (the next one for requests, else the
+ * one answered) and length before the options in buf (a fresh frame from
+ * the pool when none is given); counts it per code. */
+s32 fn_8007922C(u8 *fsm, u8 code, u8 id, u8 *buf) {
+    u8 *st = FIELD(fsm, u8 **, 0xC);
+    u8 *pool;
+    u8 n;
+    s32 len;
+    u8 **h;
+    u8 *p;
+    u8 *c;
+
+    if (buf == NULL) {
+        pool = lbl_804A0C90;
+        buf = FIELD(pool, u8 **, 0x1C);
+        *(u8 **)buf = buf + ((FIELD(pool, s32 *, 0) + 0x83) & ~3);
+        FIELD(buf, s16 *, 4) = 0;
     }
-    switch (arg1) {
+    switch (code) {
     case 1:
     case 5:
     case 9:
-        FIELD(arg0, u8 *, 1) = (u8) FIELD(temp_r31, u8 *, 1);
+        fsm[1] = st[1];
         /* fallthrough */
     case 8:
     case 11:
-        var_r27 = FIELD(temp_r31, u8 *, 1);
-        FIELD(temp_r31, u8 *, 1) = (u8) (var_r27 + 1);
-block_8:
-        if ((s32) arg1 < 0xC) {
-            if ((s32) arg1 < 9) {
-
-            } else {
-                fn_8007D5F0(*var_r30, FIELD(FIELD(arg0, u8 **, 0x30), s32 *, 0x28));
-            }
-        }
-        temp_r30 = fn_8007C794(var_r30) + 4;
-        temp_r3 = fn_8007C640(var_r30, 4);
-        temp_r3_2 = *temp_r3;
-        FIELD(temp_r3_2, u8 *, 0) = arg1;
-        FIELD(temp_r3_2, u8 *, 1) = var_r27;
-        fn_8007D5DC(temp_r3_2 + 2, temp_r30);
-        if (temp_r3 == NULL) {
-            return -1;
-        }
-        temp_r7 = temp_r31 + (FIELD(FIELD(arg0, u8 **, 0x2C), u8 *, 8) * 2);
-        FIELD(temp_r7, s16 *, 0x118) += 1;
-        return fn_80080F58(0, 0, FIELD(FIELD(arg0, u8 **, 0x2C), u16 *, 4), temp_r3, temp_r7);
+        n = st[1]++;
+        break;
     case 2:
     case 3:
     case 4:
     case 6:
     case 7:
     case 10:
-        var_r27 = arg2;
-        goto block_8;
+        n = id;
+        break;
     default:
         return -1;
     }
+    if ((s32)code < 12) {
+        if ((s32)code >= 9) {
+            fn_8007D5F0(*(u8 **)buf, FIELD(FIELD(fsm, u8 **, 0x30), s32 *, 0x28));
+        }
+    }
+    len = fn_8007C794(buf) + 4;
+    h = fn_8007C640(buf, 4);
+    p = *h;
+    p[0] = code;
+    p[1] = n;
+    fn_8007D5DC(p + 2, len);
+    if (h == NULL) {
+        return -1;
+    }
+    c = st + FIELD(fsm, u8 **, 0x2C)[8] * 2;
+    ((PppFsmStat *)c)->mSent++;
+    /* c is still in r7 at the call, as a fifth argument would be */
+    return fn_80080F58(0, 0, FIELD(FIELD(fsm, u8 **, 0x2C), u16 *, 4), h, c);
 }
 
 void fn_80079380(s32 arg0) {
