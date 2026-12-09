@@ -3930,12 +3930,11 @@ struct JumpMsg {
 };
 
 // Jumps to a point (facing it, if told).
-#pragma push
-#pragma opt_common_subs off
 extern "C" void fn_3_28078(CCreature* c, const JumpMsg* msg) {
     c->mMover.Stop(c);
     if (msg->mFace && Differs(c->mPos, msg->mTo)) {
-        if (Differs(c->mPos, msg->mTo)) {
+        const Vec2* pos = &c->mPos;
+        if (Differs(*pos, msg->mTo)) {
             f32 angle;
             fn_800087E0(&angle, &c->mPos, &msg->mTo);
             if (!(c->mFlags23 & 0x10)) {
@@ -3945,7 +3944,6 @@ extern "C" void fn_3_28078(CCreature* c, const JumpMsg* msg) {
     }
     c->ChangeMotion(new (c) MotionStateCCJump(msg->mHeight, msg->mFrames, Vec2(msg->mTo)));
 }
-#pragma pop
 
 extern "C" void fn_3_28184(CCreature* c, const u8* msg) {
     c->mMover.Stop(c);
