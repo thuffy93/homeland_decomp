@@ -1277,48 +1277,33 @@ void fn_8009541C(u8 *arg0, s16 arg1) {
     }
 }
 
+/* The TCP slow timer (every 500 ms): counts each open connection's
+ * timers down, firing those that run out, and ages the rest. */
 void fn_80095538(void) {
-    s16 temp_r3;
-    s16 temp_r3_2;
-    s16 var_r27;
-    s16 var_r28;
-    u16 temp_r0;
-    u8 *var_r29;
-    u8 *var_r30;
+    TcpState *st = &lbl_804A2480;
+    Tcb *t;
+    s16 i;
+    s16 k;
 
-    var_r28 = 0;
-    FIELD(&lbl_804A2480, s16 *, 0x24) = (s16) (FIELD(&lbl_804A2480, s16 *, 0x20) * 8);
-    var_r29 = ((u8*)gTcbTable);
-loop_12:
-    if (var_r28 < (s16) FIELD(&lbl_804A2480, s16 *, 4)) {
-        temp_r0 = FIELD(var_r29, u16 *, 4);
-        if ((temp_r0 != 0) && (temp_r0 == 1)) {
-            var_r30 = var_r29;
-            var_r27 = 0;
-loop_8:
-            if (var_r27 < 4) {
-                temp_r3 = FIELD(var_r30, s16 *, 0x25C);
-                if (temp_r3 > 0) {
-                    FIELD(var_r30, s16 *, 0x25C) = (s16) (temp_r3 - 1);
-                    if ((s16) FIELD(var_r30, s16 *, 0x25C) == 0) {
-                        fn_80095628(var_r29, var_r27);
+    st->m24 = st->m20 * 8;
+    t = st->mTable;
+    for (i = 0; i < st->mCount; t++, i++) {
+        if (t->mUsed != 0 && t->mUsed == 1) {
+            for (k = 0; k < 4; k++) {
+                if (t->mTimers[k] > 0) {
+                    t->mTimers[k]--;
+                    if (t->mTimers[k] == 0) {
+                        fn_80095628((u8 *)t, k);
                     }
                 }
-                var_r30 += 2;
-                var_r27 += 1;
-                goto loop_8;
             }
-            FIELD(var_r29, s16 *, 0x244) += 1;
-            temp_r3_2 = FIELD(var_r29, s16 *, 0x246);
-            if (temp_r3_2 != 0) {
-                FIELD(var_r29, s16 *, 0x246) = (s16) (temp_r3_2 + 1);
+            t->mIdle++;
+            if (t->mRttTicks != 0) {
+                t->mRttTicks++;
             }
         }
-        var_r29 += 0x55C;
-        var_r28 += 1;
-        goto loop_12;
     }
-    FIELD(&lbl_804A2480, s32 *, 0x18) = (s32) (FIELD(&lbl_804A2480, s32 *, 0x18) + 0xFA00);
+    st->mIss += 0xFA00;
 }
 
 s32 fn_80095628(u8 *arg0, s16 arg1) {

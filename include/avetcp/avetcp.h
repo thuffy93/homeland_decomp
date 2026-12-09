@@ -112,7 +112,12 @@ typedef struct Tcb {
     /* 0x228 */ u32 mRcvNext;         /* the next sequence number expected */
     /* 0x22C */ u8 unk22C[0x238 - 0x22C];
     /* 0x238 */ s32 mNow;             /* the connection's clock */
-    /* 0x23C */ u8 unk23C[0x2A4 - 0x23C];
+    /* 0x23C */ u8 unk23C[8];
+    /* 0x244 */ s16 mIdle;            /* slow ticks since the last segment */
+    /* 0x246 */ s16 mRttTicks;        /* slow ticks the timed segment took */
+    /* 0x248 */ u8 unk248[0x25C - 0x248];
+    /* 0x25C */ s16 mTimers[4];       /* slow ticks left on each timer */
+    /* 0x264 */ u8 unk264[0x2A4 - 0x264];
     /* 0x2A4 */ TcbWait mRecvWait;
     /* 0x2AC */ TcbWait mCloseWait;
     /* 0x2B4 */ TcbWait mSendWait;
@@ -148,7 +153,13 @@ typedef struct TcpState {
     /* 0x00 */ Tcb* mTable;
     /* 0x04 */ s16 mCount;
     /* 0x06 */ s16 mNext;    /* where the next free-entry search starts */
-    /* 0x08 */ u8 unk8[0xB0 - 0x8];
+    /* 0x08 */ u8 unk8[0x10];
+    /* 0x18 */ s32 mIss;     /* the next initial sequence number */
+    /* 0x1C */ u8 unk1C[4];
+    /* 0x20 */ s16 m20;
+    /* 0x22 */ u8 unk22[2];
+    /* 0x24 */ s16 m24;
+    /* 0x26 */ u8 unk26[0xB0 - 0x26];
 } TcpState;
 
 extern TcpState lbl_804A2480;
