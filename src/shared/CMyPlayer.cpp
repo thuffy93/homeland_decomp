@@ -565,7 +565,7 @@ void DrawNames() {
 #pragma pop
 
 extern "C" {
-void fn_3_1F720(CCreature* c, u8 a, s8 b, s8 c2, f32 d, f32 e, u8 f); // the status (CCreature.cpp)
+void fn_3_1F720(CCreature* c, u8 a, s8 b, int c2, f32 d, f32 e, int f); // the status (CCreature.cpp)
 void fn_3_243A8(CCreature* c);           // (CCreature.cpp)
 void fn_3_24880(CCreature* c);           // (CCreature.cpp)
 void fn_3_245F0(CCreature* c, u8 a);     // (CCreature.cpp)
@@ -604,7 +604,7 @@ extern "C" void fn_3_29804(const u8* msg) {
         while (true) {
         }
     }
-    fn_3_1F720(p, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), 0);
+    fn_3_1F720(p, msg[0x18], msg[0x19], (s8)msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), 0);
     p->mBuffs = *(const u32*)(msg + 0x30);
     *(int*)((u8*)p + 0x77C) = *(const int*)(msg + 0x84);
     *(s16*)((u8*)p + 0x780) = *(const s16*)(msg + 0x88);
@@ -678,7 +678,7 @@ extern "C" void fn_3_29B20(const u8* msg) {
         while (true) {
         }
     }
-    fn_3_1F720(p, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), 12);
+    fn_3_1F720(p, msg[0x18], msg[0x19], (s8)msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), 12);
     p->mCondition.SetMask(*(const int*)(msg + 0x58));
     fn_3_1FCA8(p, 0);
     ChangeState(p, new (p) StateCCPNormal);
@@ -730,7 +730,7 @@ extern "C" void fn_3_29C0C(const u8* msg) {
         }
     }
     p->unk48 = msg[0x56];
-    fn_3_1F720(p, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
+    fn_3_1F720(p, msg[0x18], msg[0x19], (s8)msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
     if (hold) {
         p->VFC((const f32*)(msg + 0xC));
     }
@@ -775,7 +775,7 @@ extern "C" void fn_3_2A088(const u8* msg) {
         while (true) {
         }
     }
-    fn_3_1F720(m, msg[0x1C], msg[0x1D], msg[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
+    fn_3_1F720(m, msg[0x1C], msg[0x1D], (s8)msg[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
     if (((const s8*)msg)[0x30]) {
         fn_3_243A8(m);
     }
@@ -800,7 +800,7 @@ extern "C" void fn_3_2A16C(const u8* msg) {
         while (true) {
         }
     }
-    fn_3_1F720(c, msg[0x1C], msg[0x1D], msg[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
+    fn_3_1F720(c, msg[0x1C], msg[0x1D], (s8)msg[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
     c->m3E = *(const u16*)(msg + 0x2C);
     if (((const s8*)msg)[0x37]) {
         fn_3_213D4(c, 1, 0);
@@ -824,7 +824,7 @@ extern "C" void fn_3_2A234(const u8* msg) {
         while (true) {
         }
     }
-    fn_3_1F720(t, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
+    fn_3_1F720(t, msg[0x18], msg[0x19], (s8)msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
 }
 #pragma pop
 
@@ -838,7 +838,7 @@ extern "C" void fn_3_2A2A4(const u8* msg) {
         while (true) {
         }
     }
-    fn_3_1F720(a, msg[0x18], msg[0x19], msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
+    fn_3_1F720(a, msg[0x18], msg[0x19], (s8)msg[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
     a->m3E = *(const u16*)(msg + 0x26);
 }
 #pragma pop
