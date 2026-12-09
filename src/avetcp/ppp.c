@@ -2400,11 +2400,6 @@ typedef struct PppFsmStat {
     s16 mSent; /* 0x118: packets sent with one code (indexed by code * 2) */
 } PppFsmStat;
 
-typedef struct PppFsmStats {
-    u8 unk0[0x118];
-    s16 mSent[12]; /* 0x118: packets sent, by code */
-} PppFsmStats;
-
 /* Sends an FSM packet: code, id (the next one for requests, else the
  * one answered) and length before the options in buf (a fresh frame from
  * the pool when none is given); counts it per code. */
