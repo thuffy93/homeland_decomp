@@ -1,10 +1,9 @@
 // A monster on the client (alone and client): its action states (moving,
 // about to bind, binding, escaping), the players binding it, and the host
 // messages about it. Names are placeholders.
-// NONMATCHING (alone and client): 36/39 functions match.
-// - VB0: the message address loads early.
-// - OnMonsterAttack: &target->mPos is formed later.
-// - ToCreature: an extra blr after the hang loop.
+// NONMATCHING (alone and client): every function scores 100%, but the
+// object differs: .text is 0x160 bytes larger than the original (extra
+// emitted functions?), and .rodata/.data/.bss are 4/4/7 bytes short.
 #include "game/StateCMonster.h"
 #include "game/StateCC.h"
 #include "game/StateCCP.h"
@@ -340,32 +339,25 @@ static inline bool PosDiffers(const Vec2& a, const Vec2* pb) {
 }
 
 // Turns the monster toward the target, unless its facing is locked.
-static inline void FaceTo(CCreature* creature, const Vec2* to) {
-    bool differs = false;
-    if (creature->mPos.x != to->x || creature->mPos.y != to->y) {
-        differs = true;
-    }
-    if (differs) {
-        f32 angle;
-        fn_800087E0(&angle, &creature->mPos, to);
-        if (!(creature->mFlags23 & 0x10)) {
-            creature->mFacing = angle;
-        }
-    }
-}
-
-static inline void FaceToward(CCreature* creature, CCreature* target) {
-    if (target) {
-        FaceTo(creature, &target->mPos);
-    }
-}
-
 void OnMonsterAttack(CMonster* monster, const MonsterMsg* msg) {
     CCreature* target = FindCreature(msg->mId);
     if (!target) {
         return;
     }
-    FaceToward(monster, target);
+    if (target) { // (tested again, as in the original)
+        const Vec2* to = &target->mPos;
+        bool differs = false;
+        if (monster->mPos.x != to->x || monster->mPos.y != to->y) {
+            differs = true;
+        }
+        if (differs) {
+            f32 angle;
+            fn_800087E0(&angle, &monster->mPos, to);
+            if (!(monster->mFlags23 & 0x10)) {
+                monster->mFacing = angle;
+            }
+        }
+    }
     MotionStateCCMES* motion = new (monster) MotionStateCCMES(0);
     monster->mMotions.Change(motion);
 }
