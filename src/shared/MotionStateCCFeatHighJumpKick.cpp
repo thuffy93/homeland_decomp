@@ -164,9 +164,9 @@ void MotionStateCCFeatHighJumpKick::Update(CCreature* owner) {
             f32 k = 1.0f / (f32)(remain + 1);
             Vec3 pos = owner->GetPosition();
             Vec3 next = pos;
-            next.x = pos.x + k * (at.x - pos.x);
-            next.y = pos.y + k * (at.y - pos.y);
-            next.z = pos.z + k * (at.z - pos.z);
+            next.x += k * (at.x - next.x);
+            next.y += k * (at.y - next.y);
+            next.z += k * (at.z - next.z);
             Vec2 p;
             fn_80008738(&p, &next);
             owner->mPos.x = p.x;
