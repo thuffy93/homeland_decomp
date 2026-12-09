@@ -177,19 +177,10 @@ u8 GetKindRate(int kind, int idx);
 
 f32 ItemBonusRateProduct(const u16* items, int kind);
 
-static inline Angle AngleFromTo(SCreature* from, SCreature* to) {
-    Angle a;
-    AngleBetween(&a.value, from->Base(), to->Base());
-    return a;
-}
-
+// The angle from one creature to another, built in place (as an argument).
 struct AngleBetweenOf : public Angle {
     AngleBetweenOf(SCreature* from, SCreature* to) { AngleBetween(&value, from->Base(), to->Base()); }
 };
-
-static inline AngleBetweenOf AngleFromTo2(SCreature* from, SCreature* to) {
-    return AngleBetweenOf(from, to);
-}
 
 void NoWarpDone(SCreature* creature);
 
@@ -1543,7 +1534,7 @@ void SCreature::EndTarget(u16 target) {
 }
 
 void SCreature::EscapeFrom(SCreature* from) {
-    SetAction(new (this) StateSCreatureEscape(this, AngleFromTo(from, this)));
+    SetAction(new (this) StateSCreatureEscape(this, AngleBetweenOf(from, this)));
 }
 
 void SCreature::Attack(u16 target) {

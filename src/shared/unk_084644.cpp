@@ -29,17 +29,18 @@ extern const char lbl_3_rodata_3C800[];          // "" (any)
 static char sSeparator[8] = ":";
 static char sFullName[0x54];
 
-extern "C" int fn_3_84644(int group) {
+extern "C" s16 fn_3_84644(int group) {
     s16 g = group;
     if (g == 5000) {
         return 5000;
     }
-    if ((u32)g >= 0x31) {
+    u32 count = g;
+    if (count >= 0x31) {
         while (true) {
         }
     }
     s16 first = 0;
-    for (u32 i = 0; i < (u32)g; i++) {
+    for (u32 i = 0; i < count; i++) {
         first += lbl_3_rodata_4A368[i].mCount;
     }
     return first;
