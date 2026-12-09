@@ -147,6 +147,8 @@ void CModeStateLoginServer::Update() {
     case 5:
         LoadField();
         break;
+    case 6:
+        break;
     }
 #ifdef MODULE_ALONE
     fn_2_A0ED4();
