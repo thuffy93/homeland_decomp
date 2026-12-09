@@ -177,23 +177,14 @@ int MenuFrameJintoriStatus::Input(PlayerPad* pad) {
     return 0;
 }
 
-static inline void DrawArrow(s16 alpha, const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1) {
-    fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, alpha));
-    fn_8002FC08(1);
-    fn_8002FC3C(uv, x0, y0, x1, y1, 0);
-    fn_8002FC38();
-}
-
 void MenuFrameJintoriStatus::Draw() {
+    MenuPoint p;
     if (mOpenTimer) {
         int h = (3 - mOpenTimer) * 0xBE / 3;
-        MenuPoint p;
-        p.x = mX;
-        p.y = mY + (0xBE - h) / 2;
-        fn_3_62914(this, &p, 0x147, h, 1);
+        MenuPoint at(mX, mY + (0xBE - h) / 2);
+        fn_3_62914(this, &at, 0x147, h, 1);
         return;
     }
-    MenuPoint p;
     p.x = mX;
     p.y = mY + 0x23;
     p.y = p.y - mScroll;
@@ -205,9 +196,9 @@ void MenuFrameJintoriStatus::Draw() {
     if (mScrollDir == 1) {
         last++;
     }
-    for (int i = first; i <= last; i++) {
-        if (i < mCount) {
-            fn_3_62424(this, i, &p);
+    for (; first <= last; first++) {
+        if (first < mCount) {
+            fn_3_62424(this, first, &p);
         } else {
             fn_3_62424(this, -1, &p);
         }
@@ -219,17 +210,21 @@ void MenuFrameJintoriStatus::Draw() {
     fn_8002F5A4(mX + 0x14, mY + 0x22, 0, 0x14F, 1, &sColorLine);
     fn_8002F5A4(mX + 0x14, mY + 0xCB, 0, 0x14F, 0xF, &sColorRow);
     fn_8002F5A4(mX + 0x14, mY + 0xCA, 0, 0x14F, 1, &sColorLine);
-    MenuPoint q;
-    q.x = mX;
-    q.y = mY;
+    MenuPoint q(mX, mY);
     fn_3_62914(this, &q, 0x147, 0xBE, 0);
     int ax = mX + 0xAF;
     fn_8002F108();
     if (mUpAlpha > 0) {
-        DrawArrow(mUpAlpha, &lbl_800F4788, ax, mY + 0xA, ax + 0x18, mY + 0x22);
+        fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, mUpAlpha));
+        fn_8002FC08(1);
+        fn_8002FC3C(&lbl_800F4788, ax, mY + 0xA, ax + 0x18, mY + 0x22, 0);
+        fn_8002FC38();
     }
     if (mDownAlpha > 0) {
-        DrawArrow(mDownAlpha, &lbl_800F4798, ax, mY + 0xCB, ax + 0x18, mY + 0xE3);
+        fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, mDownAlpha));
+        fn_8002FC08(1);
+        fn_8002FC3C(&lbl_800F4798, ax, mY + 0xCB, ax + 0x18, mY + 0xE3, 0);
+        fn_8002FC38();
     }
 }
 
@@ -315,7 +310,7 @@ extern "C" void fn_3_62914(MenuFrameJintoriStatus* f, const MenuPoint* at, int w
     int y1 = y + 0x18;
     Piece(&lbl_800F4698, x1, y, w + x1, y1);
     int x2 = w + x1;
-    Piece(&lbl_800F46A8, x2, y, x + 0x30 + w, y1);
+    Piece(&lbl_800F46A8, x2, y, x + w + 0x30, y1);
     int x3 = x + w + 0x30;
     int y2 = h + y1;
     Piece(&lbl_800F46B8, x, y1, x1, y2);
@@ -323,13 +318,11 @@ extern "C" void fn_3_62914(MenuFrameJintoriStatus* f, const MenuPoint* at, int w
     Piece(&lbl_800F46D8, x, y2, x1, y2 + 0x40);
     Piece(&lbl_800F46E8, x1, y2, x2, y2 + 0x40);
     Piece(&lbl_800F46F8, x2, y2, x3, y2 + 0x40);
-    s16 ty;
-    s16 tx = x + 0x32;
-    ty = y + 0x17;
+    int tx = x + 0x32;
+    int ty = y2 + 0x17;
     Piece(&lbl_800F4718, tx, ty, tx + 0x78, ty + 0x18);
-    s16 by;
-    s16 bx = x + 0x113;
-    by = y + 0x1C;
+    int bx = x + 0x113;
+    int by = y2 + 0x1C;
     Piece(&lbl_800F4708, bx, by, bx + 0x38, by + 0x10);
 }
 
