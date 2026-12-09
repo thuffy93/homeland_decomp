@@ -570,66 +570,62 @@ s32 arg;
     return res;
 }
 
-s16 fn_8008BE08(arg0, arg1, arg2, arg3, arg4)
-u8 * arg0;
-s16 arg1;
-s32 arg2;
+/* Walks len bytes of IPv6 options at opt (pkt: the packet's IPv6 header):
+ * pads are skipped, and so is an unknown option whose top bits say skip;
+ * the others drop the packet, some with a parameter problem report
+ * (code 2, pointing at the option). */
+s16 fn_8008BE08(opt, len, pkt, arg3, arg4)
+u8 * opt;
+s16 len;
+s32 pkt;
 s32 arg3;
 s32 arg4;
 {
-    u8 * sp1C;
-    s8 sp19;
-    s8 sp18;
-    s16 var_r4;
-    s32 temp_r0_2;
-    s32 temp_r0_3;
-    s32 temp_r0_4;
-    u8 temp_r0;
-    u8 *var_r28;
+    struct {
+        u8 mType;
+        u8 mCode;
+        s32 mPtr;
+    } err;
+    s32 n;
 
-    var_r4 = arg1;
-    var_r28 = arg0;
-loop_20:
-    if (var_r4 <= 0) {
-        if (var_r4 != 0) {
-            return -1;
-        }
-        return 0;
-    }
-    temp_r0 = FIELD(var_r28, u8 *, 0);
-    switch ((s32) temp_r0) {                        /* switch 1; irregular */
-    case 0:                                         /* switch 1 */
-        var_r4 -= 1;
-        var_r28 += 1;
-        goto loop_20;
-    case 1:                                         /* switch 1 */
-        temp_r0_2 = FIELD(var_r28, u8 *, 1) + 2;
-        var_r4 -= temp_r0_2;
-        var_r28 += temp_r0_2;
-        goto loop_20;
-    default:                                        /* switch 1 */
-        temp_r0_3 = FIELD(var_r28, u8 *, 0) & 0xC0;
-        switch (temp_r0_3) {                        /* switch 2; irregular */
-        case 0x0:                                   /* switch 2 */
-            temp_r0_4 = FIELD(var_r28, u8 *, 1) + 2;
-            var_r4 -= temp_r0_4;
-            var_r28 += temp_r0_4;
-            goto loop_20;
-        case 0xC0:                                  /* switch 2 */
-            if (fn_8008FEA0((u8 *)(arg2 + 0x18)) != 0) {
+    while (len > 0) {
+        switch (opt[0]) {
+        case 0:
+            len--;
+            opt++;
+            break;
+        case 1:
+            n = opt[1] + 2;
+            len -= n;
+            opt += n;
+            break;
+        default:
+            switch (opt[0] & 0xC0) {
+            case 0x00:
+                n = opt[1] + 2;
+                len -= n;
+                opt += n;
+                break;
+            case 0xC0:
+                if (fn_8008FEA0((u8 *)(pkt + 0x18)) != 0) {
+                    return -1;
+                }
+            case 0x80:
+                err.mType = 4;
+                err.mCode = 2;
+                err.mPtr = opt - (u8 *)pkt;
+                fn_800886D4(&err, pkt, arg3, arg4);
+            case 0x40:
+            default:
                 return -1;
             }
-        case 0x80:                                  /* switch 2 */
-            sp18 = 4;
-            sp19 = 2;
-            sp1C = var_r28 - arg2;
-            fn_800886D4(&sp18, arg2, arg3, arg4);
-        case 0x40:                                  /* switch 2 */
-        default:                                    /* switch 2 */
-            return -1;
+            break;
         }
-        break;
     }
+    if (len != 0) {
+        return -1;
+    }
+    return 0;
 }
 
 /* The addresses and options of one IPv6 send (passed on by address). */
