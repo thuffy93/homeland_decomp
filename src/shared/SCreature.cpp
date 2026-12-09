@@ -4449,14 +4449,12 @@ int SCreature::AttackAmount(SCreature* target, u8 clamp) {
     return amount;
 }
 
-#pragma push
-#pragma optimize_for_size off
 int SCreature::AmountOf(Phenomenon* p, SCreature* by, int clamp) {
     p->mTarget = this;
     p->mSource = by;
-    return p->GetAmount(clamp != 0);
+    int c = clamp != 0;
+    return p->GetAmount(c);
 }
-#pragma pop
 
 int SCreature::WouldReceive(SCreature* by, int technique, Phenomenon* p, int flag) {
     p->mSource = by;
