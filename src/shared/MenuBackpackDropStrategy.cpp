@@ -1,8 +1,6 @@
 // The backpack menu for dropping an item (alone and client): only items
 // with kind flag 4 can be chosen; the choice (or -1 when cancelled, if the
 // menu allows cancelling) goes to the host as message 0x12B.
-// NONMATCHING: Choose (94.7%): the original sets the -1 item ID before the
-// test, with a single if/else.
 #include "game/MenuBackpack.h"
 #include "game/NetMsg.h"
 
@@ -23,7 +21,7 @@ class MenuBackpackDrop : public Menu {
 public:
     MenuBackpackDrop(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid,
                      s8 canCancel);
-    virtual ~MenuBackpackDrop();
+    virtual ~MenuBackpackDrop() {}
 
     /* 0x10 */ MenuBackpackDropStrategy mStrategy;
 };
@@ -61,11 +59,13 @@ static inline void SendDrop(u16 id, int index, u16 netId) {
 
 int MenuBackpackDropStrategy::Choose(int index) {
     int netId;
+    u16 id;
+    netId = -1;
     if (mResult == -1) {
         index = -1;
-        netId = -1;
     } else {
-        netId = ItemAt(&mOwner->mBackpack->mList, index)->mNetId;
+        id = ItemAt(&mOwner->mBackpack->mList, index)->mNetId;
+        netId = id;
     }
     SendDrop(mOwner->mId, index, netId);
     return 1;
@@ -83,4 +83,3 @@ int MenuBackpackDropStrategy::Close() {
     return Cancel();
 }
 
-MenuBackpackDrop::~MenuBackpackDrop() {}
