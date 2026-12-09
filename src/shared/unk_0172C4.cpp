@@ -361,12 +361,12 @@ extern "C" void fn_3_17C84(CameraFollow* f, f32 fov, const Vec3* eye, const Vec3
     Save(f);
 }
 
-// Whether a point is within a distance of the target.
+// Whether a point is farther than a distance from the target.
 #ifndef MODULE_SERVER
 u8 CameraFollow::ShakeAt(const Vec2* pos, f32 radius) {
     Vec2 at;
     fn_80008738(&at, &mCur.mTarget);
-    return fn_8000874C(&at, pos) < radius;
+    return fn_8000874C(&at, pos) > radius;
 }
 #endif
 
