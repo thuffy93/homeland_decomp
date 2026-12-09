@@ -1986,7 +1986,8 @@ extern "C" int fn_3_1EFA8(void* user, MenuScrollVariable* menu) {
 // The creature as a controllable player (hangs otherwise).
 extern "C" CControllablePlayer* fn_3_1EFB0(CCreature* creature) {
     bool controllable = false;
-    if (creature->mType == 0x4011 || creature->mType == 0x4012) {
+    u16 type = creature->mType;
+    if (type == 0x4011 || type == 0x4012) {
         controllable = true;
     }
     if (!controllable) {
