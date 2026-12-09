@@ -138,11 +138,11 @@ struct ConditionState {
 };
 
 // The tests are out-of-line functions (the condition table takes their
-// addresses) built without scheduling at optimization level 1: the
-// original converts the constant to u8 at run time after the load.
-// The loaded byte still gets r3 where the original has r4 (98.6%).
+// addresses) built without scheduling at optimization level 0: the
+// original converts the constant to u8 at run time after the load, and
+// the loaded byte goes to r4.
 #pragma push
-#pragma optimization_level 1
+#pragma optimization_level 0
 #pragma scheduling off
 bool ConditionState::IsConfused() const { return Has(1, 1); }
 bool ConditionState::IsSlow() const { return Has(2, 2); }
@@ -448,9 +448,12 @@ extern "C" u8 fn_3_6C778(const MenuStrategyStatusMy* s) {
     return fn_3_6C804(s);
 }
 
+#pragma push
+#pragma scheduling off
 extern "C" u8 fn_3_6C7B8(const MenuStrategyStatusMy* s) {
     return s->mPage + 1 < fn_3_6C6C0(s);
 }
+#pragma pop
 
 extern "C" u8 fn_3_6C804(const MenuStrategyStatusMy* s) {
     return s->mPage > 0;
@@ -472,8 +475,7 @@ extern "C" void fn_3_6C890(MenuStrategyStatusMy* s) {
     s->mOutDir = 1;
     s->mOutFrame = 0;
     int count = fn_3_6C6C0(s);
-    int back = fn_3_6C6C0(s) - 1;
-    s->mInPage = (back + s->mPage) % count;
+    s->mInPage = (s->mPage + fn_3_6C6C0(s) - 1) % count;
     s->mInDir = 0;
     s->mInFrame = 0;
     s->mCurve = 2;
@@ -502,9 +504,10 @@ extern "C" void fn_3_6C958(MenuStrategyStatusMy* s) {
     }
 }
 
+static inline s16 Min16(s16 a, s16 b) { return a < b ? a : b; }
+static inline s16 Max16(s16 a, s16 b) { return a > b ? a : b; }
 static inline s16 ClampAlpha(s16 a) {
-    a = a < 0xFF ? a : 0xFF;
-    return a > 0 ? a : 0;
+    return Max16(Min16(a, 0xFF), 0);
 }
 
 // The arrows fade in while there is a page that way.
@@ -778,9 +781,7 @@ static inline u32 LevelExp(int kind, u8 level) {
 
 #ifdef MODULE_ALONE
 extern "C" void fn_2_8488C(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
-    MenuPoint at;
-    at.x = pos.x;
-    at.y = pos.y + 0x1E;
+    MenuPoint at(pos.x, pos.y + 0x1E);
     fn_3_6D830(s, at);
 }
 #endif
@@ -933,11 +934,10 @@ extern "C" void fn_3_6DCA8(const MenuStrategyStatusMy* s, const MenuPoint& pos, 
 
 // Whether a pad button went down (after the input delay) or is held.
 extern "C" u8 fn_3_6DE50(const MenuStrategyStatusMy* s, u32 mask, PlayerPad* pad) {
-    if (!(s->mInputDelay > 0) &&
-        (u8)(fn_80022DE0(pad) ? (mask & lbl_8030A138[pad->mPort].mPressed) != 0 : 0)) {
+    if (!(s->mInputDelay > 0) && PadButtonsPressed(pad, mask)) {
         return 1;
     }
-    return fn_80022DE0(pad) ? (mask & lbl_8030A138[pad->mPort].mButtons) != 0 : 0;
+    return fn_80022DE0(pad) ? (u8)((mask & lbl_8030A138[pad->mPort].mButtons) != 0) : (u8)0;
 }
 
 // The status colours.

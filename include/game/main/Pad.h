@@ -48,4 +48,9 @@ inline u8 PadButtonsHeld(PlayerPad* pad, u32 mask) {
     return fn_80022DE0(pad) ? (mask & lbl_8030A138[pad->mPort].mButtons) != 0 : 0;
 }
 
+// Whether any of the buttons in mask was pressed this frame.
+inline u8 PadButtonsPressed(PlayerPad* pad, u32 mask) {
+    return fn_80022DE0(pad) ? (mask & lbl_8030A138[pad->mPort].mPressed) != 0 : 0;
+}
+
 #endif
