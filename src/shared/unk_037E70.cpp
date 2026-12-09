@@ -155,14 +155,17 @@ void CreatureMover::Finish(CCreature* creature) {
         creature->SetModelFlag(0);
         break;
     default: {
-        creature->SetFacing(mAngle);
-        u16 type = creature->mType;
+        if (!(creature->mFlags23 & 0x10)) {
+            creature->mFacing = mAngle;
+        }
         u8 controllable = 0;
+        u16 type = creature->mType;
         if (type == 0x4011 || type == 0x4012) {
             controllable = 1;
         }
         if (controllable) {
-            fn_3_1EFB0(creature)->m434 = mAngle;
+            CControllablePlayer* p = fn_3_1EFB0(creature);
+            p->m434 = mAngle;
         }
         if (!IsAngleNear(creature->mFacing, creature->mFacing2E8, 1.2217306f)) {
             creature->mTurning = 1;
