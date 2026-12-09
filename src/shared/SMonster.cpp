@@ -738,9 +738,9 @@ f32 SMonster::EscapeChance(SCreature* player) {
 SCreatureList SMonster::GetWatchers(int flags) {
     SCreatureList list;
     list.mCount = 0;
-    u8 near = flags & 2;
     ObjectRange range = ObjectRange(mZone, 0, MARK_PLAYERS);
-    u8 fighting = flags & 1;
+    int fighting = flags & 1;
+    int near = flags & 2;
     while (range.mCur < range.mEnd) {
         if (fighting && fn_2_B5118(*range.mCur, this)) {
             list.mItems[list.mCount++] = *range.mCur;

@@ -491,16 +491,18 @@ extern "C" void fn_3_DEDC(ActionTarget* t, CCreature* actor, int frame, const Ac
         return;
     }
     int shown = t->unkA.unk8;
-    if (t->unkA.unkD & 1) {
+    u32 hidden = t->unkA.unkD & 1;
+    if (hidden) {
         shown = -2;
     }
     u8 show = 1;
-    if ((t->unkA.unkD & 1) && param->a == 5) {
+    if (hidden && param->a == 5) {
         show = 0;
     }
     if (show) {
         EffectParam e;
         InitDamage(e);
+        e.unk8 = 0x9E; // set again (the original stores it twice)
         e.unkC = shown;
         e.unk10 = t->unkA.unkC;
         e.unk4 = frame;
