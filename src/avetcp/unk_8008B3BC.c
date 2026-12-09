@@ -87,7 +87,7 @@ void fn_8008D098(void);
 s16 fn_8008D0F4();
 s32 fn_8008D29C(u8 *addr, s16 mtu);
 s16 fn_8008D37C(s16 arg0);
-s32 fn_8008D3CC(s32 arg0, s32 arg1, s16 arg2);
+s32 fn_8008D3CC(u8 *out, u8 *dst, s16 n);
 s32 fn_8008D508();
 s32 fn_8008D6C0(s16 arg0);
 s16 fn_8008DAC8();
@@ -904,7 +904,8 @@ typedef struct Nd6AddrEnt {
     s16 mPLen;        /* 0x12 */
     s16 mState;       /* 0x14 */
     s16 mDup;         /* 0x16 */
-    u8 pad18[4];
+    u8 pad18[2];
+    s16 mScope;       /* 0x1A */
     s16 mProbes;      /* 0x1C */
     s16 mTimer;       /* 0x1E */
     u32 mValid;       /* 0x20 */
@@ -919,7 +920,8 @@ typedef struct Nd6IfEnt {
     s16 mPLen;        /* 0x14 */
     s16 mState;       /* 0x16 */
     s16 mDup;         /* 0x18 */
-    u8 pad1A[4];
+    u8 pad1A[2];
+    s16 mScope;       /* 0x1C */
     s16 mProbes;      /* 0x1E */
     s16 mTimer;       /* 0x20 */
     s16 mSolicits;    /* 0x22 */
@@ -1519,54 +1521,48 @@ s16 fn_8008D37C(s16 arg0) {
     return FIELD(temp_r3, s16 *, 0x26);
 }
 
-s32 fn_8008D3CC(s32 arg0, s32 arg1, s16 arg2) {
-    s16 temp_r26;
-    s32 temp_r3;
-    s32 temp_r3_2;
-    s16 var_r25;
-    s32 var_r29;
-    u8 *temp_r25;
-    u8 *var_r24;
-    u8 *var_r30;
+/* Picks the source address for dst on interface n: of the interface's
+ * addresses in dst's scope, the one sharing the longest prefix with it. */
+s32 fn_8008D3CC(u8 *out, u8 *dst, s16 n) {
+    Nd6TickGlob *g = (Nd6TickGlob *)lbl_804A22F8;
+    u8 *best = NULL;
+    s32 bestLen = 0;
+    Nd6IfEnt *ifp;
+    Nd6AddrEnt *a;
+    s16 scope;
+    s32 len;
+    s16 k;
 
-    var_r30 = NULL;
-    var_r29 = 0;
-    if ((arg2 < 0) || (arg2 >= (s16) FIELD(lbl_804A22F8, s16 *, 2))) {
+    if (n < 0 || n >= g->mIfCount) {
         return -6;
     }
-    temp_r25 = (u8 *) (FIELD(lbl_804A22F8, u8 **, 0x1C) + (arg2 * 0x30));
-    temp_r26 = fn_8008F86C((u8 *)arg1);
-    if ((s16) FIELD(temp_r25, s16 *, 0) == 1) {
-        if ((s16) FIELD(temp_r25, s16 *, 0x1C) == temp_r26) {
-            temp_r3 = fn_8008F6C8((u8 *)(temp_r25 + 4), (u8 *)(arg1));
-            if (temp_r3 > 0) {
-                var_r29 = temp_r3;
-                var_r30 = temp_r25 + 4;
+    ifp = &g->mIfs[n];
+    scope = fn_8008F86C(dst);
+    if (ifp->mUsed == 1) {
+        if (ifp->mScope == scope) {
+            len = fn_8008F6C8(ifp->mAddr, dst);
+            if ((s16)len > 0) {
+                bestLen = len;
+                best = ifp->mAddr;
             }
         } else {
-            var_r29 = 0;
-            var_r30 = temp_r25 + 4;
+            bestLen = 0;
+            best = ifp->mAddr;
         }
-        var_r24 = FIELD(temp_r25, u8 **, 0x2C);
-        var_r25 = 0;
-loop_13:
-        if ((var_r24 != NULL) && (var_r25 < (s16) FIELD(lbl_804A22F8, s16 *, 4))) {
-            if ((s16) FIELD(var_r24, s16 *, 0x1A) == temp_r26) {
-                temp_r3_2 = fn_8008F6C8((u8 *)(var_r24 + 2), (u8 *)(arg1));
-                if (temp_r3_2 > var_r29) {
-                    var_r29 = temp_r3_2;
-                    var_r30 = var_r24 + 2;
+        for (a = ifp->mAddrs, k = 0; a != NULL && k < g->mMaxAddrs; a = a->mNext, k++) {
+            if (a->mScope == scope) {
+                len = fn_8008F6C8(a->mAddr, dst);
+                if ((s16)len > (s16)bestLen) {
+                    bestLen = len;
+                    best = a->mAddr;
                 }
             }
-            var_r24 = FIELD(var_r24, u8 **, 0x28);
-            var_r25 += 1;
-            goto loop_13;
         }
     }
-    if (var_r30 == NULL) {
+    if (best == NULL) {
         return -6;
     }
-    fn_80074960((void*)(arg0), (const void*)(var_r30), (u32)(0x10));
+    fn_80074960(out, best, 0x10);
     return 0;
 }
 
