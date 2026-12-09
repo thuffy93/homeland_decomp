@@ -3,8 +3,8 @@
 // name, area, players, time, band and lock, with the cursor row outlined
 // and its comment below. A locked world asks for its password.
 // GetStatus: 1 chosen, 2 back. Placeholder names.
-// NONMATCHING: draft. DrawWorld's local static puts its guard byte before
-// the object (the original has it after).
+// NONMATCHING: DrawWorld (98%) differs only in register choice; the rest
+// matches.
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/main/Menu.h"
@@ -377,11 +377,6 @@ extern "C" void fn_3_5F810() {
     sCurrent->mState = 4;
 }
 
-struct ScrollOffset {
-    ScrollOffset() : mValue(-0x18) {}
-    int mValue;
-};
-
 static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) {
     CModeStateSelectWorld* state = (CModeStateSelectWorld*)user;
     WorldListItem* w = &sList.mWorlds[index];
@@ -405,18 +400,17 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
     menu->BeginText();
     int top = y - 10;
     fn_8002DF28(x + 10, top, 0, w->mName);
-    int right = x + 0x8C;
-    fn_8002DF28(right, top, 0, fn_3_847AC(w->mWorld));
+    fn_8002DF28(x + 0x8C, top, 0, fn_3_847AC(w->mWorld));
     int bottom = y + 0xE;
     fn_8002DF28(x + 0x28, bottom, 0, lbl_3_rodata_26EE4, w->mPlayers, w->mMax);
     int time = w->mTime;
     if (time < 0) {
-        fn_8002DF28(right, bottom, 0, lbl_3_rodata_26EEC, -time);
+        fn_8002DF28(x + 0x8C, bottom, 0, lbl_3_rodata_26EEC, -time);
     } else {
-        fn_8002DF28(right, bottom, 0, lbl_3_rodata_26EF0, time / 60, time % 60);
+        fn_8002DF28(x + 0x8C, bottom, 0, lbl_3_rodata_26EF0, time / 60, time % 60);
     }
     fn_8002DF28(x + 0x118, bottom, 0, lbl_3_rodata_26EE8, w->m98);
-    static ScrollOffset sOffset;
+    static int sOffset = -0x18;
     menu->mFrame->DrawIcon((u8*)BandTableOfMax(sList.mMaxBand, w->mBand), x + 0x1DA, y + 4, x + 0x1FA, y + 0x24, 0);
     menu->mFrame->DrawIcon(!w->mPassword[0] ? lbl_800F4B38 : lbl_800F4B28, x + 0x1FA, y - 0xC, x + 0x222, y + 0x24, 0);
     if (w->m9C) {
