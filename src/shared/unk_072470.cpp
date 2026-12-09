@@ -54,6 +54,7 @@ struct Point : public MenuPoint {
         x = px;
         y = py;
     }
+    Point(const Point& other) { *(u32*)this = *(const u32*)&other; }
 };
 
 #ifndef MODULE_ALONE
@@ -83,8 +84,8 @@ void fn_3_72C20(MenuSwitch* menu);
 // The frames' closed flag.
 static const u8 sClosed = 0x40;
 
-static Point sPos(0x8C, 0x64);
-static Point sSavedPos(0x140, 0xA0);
+static Point sPos = Point(0x8C, 0x64);
+static Point sSavedPos = Point(0x140, 0xA0);
 #ifndef MODULE_ALONE
 static FrameAccountID* sAccount;
 #endif
