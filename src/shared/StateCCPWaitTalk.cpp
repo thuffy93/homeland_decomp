@@ -90,11 +90,16 @@ static void OnDone(int result) {
             while (true) {
             }
         }
-        s32 size = strlen(line) + 1;
-        u16 id = sOwner->mId;
-        u16 b = StateCCPWaitTalk::sB;
-        s16 c = StateCCPWaitTalk::sC;
-        u16 a = StateCCPWaitTalk::sA;
+        s16 c;
+        u16 a;
+        u16 b;
+        s32 size;
+        u16 id;
+        size = strlen(line) + 1;
+        id = sOwner->mId;
+        b = StateCCPWaitTalk::sB;
+        c = StateCCPWaitTalk::sC;
+        a = StateCCPWaitTalk::sA;
         if (NetMsgBegin(0x123)) {
             NetMsgWriteU16(id);
             NetMsgWriteS16(c);
