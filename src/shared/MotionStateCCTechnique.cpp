@@ -57,7 +57,7 @@ MotionStateCCTechnique::MotionStateCCTechnique(int technique, const ActionTarget
     mTechnique = technique;
     mParam.a = 1;
     mParam.b = mTechnique;
-    switch (mTechnique) {
+    switch (mParam.b) {
     case 0x5:
     case 0x6:
     case 0x7:
