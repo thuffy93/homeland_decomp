@@ -173,6 +173,10 @@ extern "C" void fn_3_1996C(CAbio* c, const u8* msg) {
 }
 
 extern "C" void fn_3_19BC4(ActionTarget* dst, const ActionTarget* src);
+// Room for an ActionTarget that its copy fills in (as in CCreature.cpp).
+struct ActionTargetRaw {
+    u32 w[7];
+};
 
 // A technique done on it: a word by kind, then (with one target) its effect.
 extern "C" void fn_3_19A00(CAbio* c, mpsStream* s) {
@@ -214,9 +218,9 @@ extern "C" void fn_3_19A00(CAbio* c, mpsStream* s) {
         ActionParam param;
         param.a = 6;
         param.b = 0;
-        ActionTarget target;
-        fn_3_19BC4(&target, &targets[0]);
-        target.Apply(c, 0, &param);
+        ActionTargetRaw target; // built by the copy alone (no default constructor)
+        fn_3_19BC4((ActionTarget*)&target, &targets[0]);
+        ((ActionTarget*)&target)->Apply(c, 0, &param);
         fn_3_195E4(c);
     } else {
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C24); }
