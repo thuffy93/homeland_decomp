@@ -72,9 +72,13 @@ static inline CCreature* GetObject(u16 id) {
     return (CCreature*)fn_8001983C(gObjectTable, id);
 }
 
-static inline u8 IsLeaving(CCreature* c) {
-    CMyPlayer* p = c->mType == 0x4011 ? (CMyPlayer*)c : 0;
-    return p && (p->unk72D && p->unk730 >= 4);
+// Whether the player is on its way out (asked to leave, four frames on).
+static inline u8 Leaving(CMyPlayer* p) {
+    return p->unk72D && p->unk730 >= 4;
+}
+// The creature as the local player (0 if it isn't).
+static inline CMyPlayer* AsMyPlayer(CCreature* c) {
+    return c->mType == 0x4011 ? (CMyPlayer*)c : 0;
 }
 
 PlayerHud::PlayerHud() {
@@ -93,11 +97,12 @@ void PlayerHud::Init(CControllablePlayer* owner) {
 }
 
 void PlayerHud::Update() {
-    if (!mEnabled || (mOwner->mType == 0x4011 && ((CMyPlayer*)mOwner)->unk72D && ((CMyPlayer*)mOwner)->unk730 >= 4)) {
+    if (!mEnabled || (mOwner->mType == 0x4011 && Leaving((CMyPlayer*)mOwner))) {
         Close();
         return;
     }
-    if (IsLeaving(mOwner)) {
+    CMyPlayer* me = AsMyPlayer(mOwner);
+    if (me && Leaving(me)) {
         Close();
         return;
     }
