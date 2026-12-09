@@ -3568,7 +3568,8 @@ const char* MIRingAme::GetLabel(void* user) {
 }
 
 int MIRingAme::Run(void* user, Menu* menu) {
-    SendShopReply(((CCreature*)user)->mId, mIndex);
+    u16 id = ((CCreature*)user)->mId;
+    SendShopReply(id, mIndex);
     return 1;
 }
 
