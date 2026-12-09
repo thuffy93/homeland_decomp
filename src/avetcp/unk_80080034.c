@@ -68,12 +68,12 @@ s32 fn_8007D908();
 s16 fn_8007E890();
 s16 fn_8007EA24();
 s16 fn_8007F22C();
-s32 fn_80084800();
+void fn_80084800(void *pkt, s16 len, s16 id, s32 k, u16 proto);
 s16 fn_800A54AC();
 
 s32 fn_80080034(void);
 void fn_800803A8(u8 **arg0);
-s32 fn_800809EC(s32 arg0, s16 arg1, u16 arg2);
+s32 fn_800809EC(u8 *data, s16 len, u16 proto);
 s32 fn_80080B30(void);
 s32 fn_80080BD4(s16 arg0);
 s16 fn_80080C5C(s32 arg0, s16 arg1);
@@ -254,14 +254,14 @@ void fn_800803A8(u8 **arg0) {
                 FIELD(lbl_804A0820, s16 *, 0x140) = (s16) (FIELD(lbl_804A0820, s16 *, 0x140) + 1);
                 return;
             }
-            fn_800809EC((s32)(FIELD(sp8, u8 **, 0)), (s16)(FIELD(sp8, u16 *, 4)), (u16)(0x800));
+            fn_800809EC(FIELD(sp8, u8 **, 0), (s16)(FIELD(sp8, u16 *, 4)), (u16)(0x800));
             return;
         case 0x57:
             if ((u8) FIELD(lbl_804A0820, u8 *, 0xD4) != 5) {
                 FIELD(lbl_804A0820, s16 *, 0x140) = (s16) (FIELD(lbl_804A0820, s16 *, 0x140) + 1);
                 return;
             }
-            fn_800809EC((s32)(FIELD(sp8, u8 **, 0)), (s16)(FIELD(sp8, u16 *, 4)), (u16)(-0x7923));
+            fn_800809EC(FIELD(sp8, u8 **, 0), (s16)(FIELD(sp8, u16 *, 4)), (u16)(-0x7923));
             return;
         case 0x2D:
             if ((u8) FIELD(lbl_804A0820, u8 *, 0x6C) != 5) {
@@ -276,7 +276,7 @@ void fn_800803A8(u8 **arg0) {
                 FIELD(lbl_804A0820, s16 *, 0x140) += 1;
                 return;
             }
-            fn_800809EC((s32)(FIELD(sp8, u8 **, 0)), (s16)(FIELD(sp8, u16 *, 4)), (u16)(0x800));
+            fn_800809EC(FIELD(sp8, u8 **, 0), (s16)(FIELD(sp8, u16 *, 4)), (u16)(0x800));
             return;
         case 0x2F:
             if ((u8) FIELD(lbl_804A0820, u8 *, 0x6C) != 5) {
@@ -291,7 +291,7 @@ void fn_800803A8(u8 **arg0) {
                 FIELD(lbl_804A0820, s16 *, 0x140) += 1;
                 return;
             }
-            fn_800809EC((s32)(FIELD(sp8, u8 **, 0)), (s16)(FIELD(sp8, u16 *, 4)), (u16)(0x800));
+            fn_800809EC(FIELD(sp8, u8 **, 0), (s16)(FIELD(sp8, u16 *, 4)), (u16)(0x800));
             return;
         case 0xC021:
             FIELD(lbl_804A0820, s16 *, 0x130) = (s16) (FIELD(lbl_804A0820, s16 *, 0x130) + 1);
@@ -378,54 +378,61 @@ void fn_800803A8(u8 **arg0) {
     }
 }
 
-s32 fn_800809EC(s32 arg0, s16 arg1, u16 arg2) {
-    u8 * var_r6;
-    s16 *var_r8;
-    s16 var_r0;
-    s16 var_r31;
-    s16 var_r5;
-    s16 var_r7;
-    s32 var_r30;
+/* The PPP session's receive side (lbl_804A0AF8): the session id, the two
+ * protocols bound to it, and its receive buffers with their busy flags. */
+typedef struct PppRxBind {
+    s16 mUsed;
+    u16 mProto;
+} PppRxBind;
 
-    var_r31 = 0 /* saved_reg_r31: uninitialized in the original too (checked, tools/linkall/check.py) */;
-    var_r6 = lbl_804A0AF8;
-    var_r5 = 0;
-loop_5:
-    if (var_r5 < 2) {
-        if (((s16) FIELD_B(var_r6, s16 *, 2) != 0) && ((u16) FIELD_B(var_r6, u16 *, 4) == arg2)) {
-            var_r31 = var_r5;
-        } else {
-            var_r6 += 4;
-            var_r5 += 1;
-            goto loop_5;
+typedef struct PppRxSide {
+    s16 mId;
+    PppRxBind mBinds[2];   /* 0x02 */
+    u8 unkA[2];
+    s16 *mBusy;            /* 0x0C */
+    u8 *mBufs;             /* 0x10 */
+    s16 mBufSize;          /* 0x14 */
+    s16 mBufCount;         /* 0x16 */
+} PppRxSide;
+
+#define PPP_RX (*(PppRxSide *)lbl_804A0AF8)
+
+/* Passes a received frame up to the protocol bound for it: copies it
+ * into a free receive buffer (cut to the buffer's size). */
+s32 fn_800809EC(u8 *data, s16 len, u16 proto) {
+    s16 *busy;
+    u8 *buf;
+    s16 i;
+    s16 k;
+    s16 n;
+    s16 *size;
+
+    for (i = 0; i < 2; i++) {
+        if (PPP_RX.mBinds[i].mUsed != 0 && PPP_RX.mBinds[i].mProto == proto) {
+            k = i;
+            break;
         }
     }
-    if (var_r5 >= 2) {
+    if (i >= 2) {
         return 0;
     }
-    var_r8 = FIELD_B(lbl_804A0AF8, s16 **, 0xC);
-    var_r30 = FIELD_B(lbl_804A0AF8, s32 *, 0x10);
-    var_r7 = 0;
-loop_15:
-    if (var_r7 >= (s16) FIELD_B(lbl_804A0AF8, s16 *, 0x16)) {
-        return 0;
-    }
-    if ((s16) *var_r8 == 0) {
-        *var_r8 = 1;
-        var_r0 = arg1;
-        if (var_r0 < (s16) FIELD_B(lbl_804A0AF8, s16 *, 0x14)) {
-
-        } else {
-            var_r0 = FIELD_B(lbl_804A0AF8, s16 *, 0x14);
+    busy = PPP_RX.mBusy;
+    buf = PPP_RX.mBufs;
+    size = &PPP_RX.mBufSize;
+    for (i = 0; i < PPP_RX.mBufCount; buf += *size, i++, busy++) {
+        if (*busy == 0) {
+            *busy = 1;
+            if (len < *size) {
+                n = len;
+            } else {
+                n = *size;
+            }
+            fn_80074960(buf, data, n);
+            fn_80084800(buf, n, PPP_RX.mId, k, PPP_RX.mBinds[k].mProto);
+            return 0;
         }
-        fn_80074960((void*)(var_r30), (const void*)(arg0), (u32)(var_r0));
-        fn_80084800(var_r30, var_r0, FIELD_B(lbl_804A0AF8, s16 *, 0), var_r31, FIELD_B((lbl_804A0AF8 + (var_r31 * 4)), u16 *, 4));
-        return 0;
     }
-    var_r30 += FIELD_B(lbl_804A0AF8, s16 *, 0x14);
-    var_r7 += 1;
-    var_r8 += 2;
-    goto loop_15;
+    return 0;
 }
 
 s32 fn_80080B30(void) {
