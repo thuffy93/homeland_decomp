@@ -39,7 +39,8 @@ void MotionStateCCFeatRemoteAttack::Enter(CCreature* owner) {
     shot.Set(new (4) EffectCCrShotRemoteAttack(&spec, owner, target, 0));
     int kind = owner->unk2;
     int travel = EffectCCrShotRemoteAttack::TravelFrames(owner, target);
-    s16 frame = (s16)MotionLength(1, kind) + travel;
+    s16 len = MotionLength(1, kind);
+    s16 frame = len + travel;
     mTargets[0].Apply(owner, frame, &mParam);
 }
 #pragma pop
