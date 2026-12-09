@@ -976,29 +976,28 @@ block_10:
     return -1;
 }
 
-s32 fn_80083298(s16 arg0) {
-    s16 var_r0;
-    u8 *temp_r4;
-    u8 *temp_r5;
-    u8 *var_r3;
+/* Frees ARP cache entry n: lets go of the packets waiting on it and
+ * clears it. */
+s32 fn_80083298(s16 n) {
+    ArpCacheGlob *g = (ArpCacheGlob *)lbl_804A21F8;
+    ArpEnt *tab = g->mTable;
+    u8 *p;
+    u8 *next;
+    s16 ok;
 
-    if ((arg0 >= 0) && (arg0 < (s16) FIELD(lbl_804A21F8, s16 *, 2))) {
-        var_r0 = 1;
+    if (n >= 0 && n < g->mCount) {
+        ok = 1;
     } else {
-        var_r0 = -1;
+        ok = -1;
     }
-    if (var_r0 >= 0) {
-        temp_r5 = (u8 *) (FIELD(lbl_804A21F8, s32 *, 0x14) + (arg0 << 5));
-        var_r3 = FIELD(temp_r5, u8 **, 0x1C);
-loop_7:
-        if (var_r3 != NULL) {
-            temp_r4 = FIELD(var_r3, u8 **, 0);
-            FIELD(var_r3, u8 **, 0) = NULL;
-            FIELD(var_r3, s16 *, 4) = 0;
-            var_r3 = temp_r4;
-            goto loop_7;
+    if (ok >= 0) {
+        tab = &tab[n];
+        for (p = (u8 *)tab->m1C; p != NULL; p = next) {
+            next = *(u8 **)p;
+            *(u8 **)p = NULL;
+            *(s16 *)(p + 4) = 0;
         }
-        fn_80074940(temp_r5, 0, 0x20);
+        fn_80074940(tab, 0, 0x20);
         return 1;
     }
     return -1;

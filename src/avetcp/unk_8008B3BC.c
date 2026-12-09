@@ -85,7 +85,7 @@ void fn_8008C7E4(void);
 s32 fn_8008CAB4(s16 arg0, u32 arg1, u8 *arg2);
 void fn_8008D098(void);
 s16 fn_8008D0F4();
-s32 fn_8008D29C(s32 arg0, s16 arg1);
+s32 fn_8008D29C(u8 *addr, s16 mtu);
 s16 fn_8008D37C(s16 arg0);
 s32 fn_8008D3CC(s32 arg0, s32 arg1, s16 arg2);
 s32 fn_8008D508();
@@ -1463,43 +1463,47 @@ s16 arg1;
     return *(s16 *)(freeE + 0x12);
 }
 
-s32 fn_8008D29C(s32 arg0, s16 arg1) {
-    s16 var_r0;
-    s16 var_r30;
-    s32 temp_r3;
-    u8 *var_r29;
+/* An IPv6 path MTU cache entry (0x16 bytes). */
+typedef struct Pmtu6Ent {
+    s16 mUsed;        /* 0x00 */
+    u8 mAddr[0x10];   /* 0x02 */
+    s16 mMtu;         /* 0x12 */
+    s16 mTimer;       /* 0x14 */
+} Pmtu6Ent;
 
-    if (arg1 < 0x28) {
+/* Lowers the path MTU cached for addr to mtu (a Packet Too Big) and
+ * restarts its timer; -1 when the MTU is too small or addr is unknown. */
+s32 fn_8008D29C(u8 *addr, s16 mtu) {
+    u8 *g = lbl_804A22F8;
+    s16 i;
+    Pmtu6Ent *e;
+    s16 c;
+    s32 r;
+
+    if (mtu < 0x28) {
         return -1;
     }
-    var_r29 = FIELD(lbl_804A22F8, u8 **, 0x24);
-    var_r30 = 0;
-loop_15:
-    if (var_r30 >= (s16) FIELD(lbl_804A22F8, s16 *, 0x14)) {
-        return -1;
-    }
-    if ((s16) FIELD(var_r29, s16 *, 0) == 1) {
-        temp_r3 = fn_80074920(var_r29 + 2, arg0, 0x10);
-        if (temp_r3 < 0) {
-            var_r0 = -1;
-        } else if (temp_r3 > 0) {
-            var_r0 = 1;
-        } else {
-            var_r0 = 0;
-        }
-        if (var_r0 == 0) {
-            if ((arg1 >= 0x500) && (arg1 < (s16) FIELD(var_r29, s16 *, 0x12))) {
-                FIELD(var_r29, s16 *, 0x12) = arg1;
+    e = FIELD(g, Pmtu6Ent **, 0x24);
+    for (i = 0; i < FIELD(g, s16 *, 0x14); i++, e++) {
+        if (e->mUsed == 1) {
+            r = fn_80074920(e->mAddr, addr, 0x10);
+            if (r < 0) {
+                c = -1;
+            } else if (r > 0) {
+                c = 1;
+            } else {
+                c = 0;
             }
-            FIELD(var_r29, s16 *, 0x14) = (s16) FIELD(lbl_804A22F8, s16 *, 0x16);
-            return 0;
+            if (c == 0) {
+                if (mtu >= 0x500 && mtu < e->mMtu) {
+                    e->mMtu = mtu;
+                }
+                e->mTimer = FIELD(g, s16 *, 0x16);
+                return 0;
+            }
         }
-        goto block_14;
     }
-block_14:
-    var_r30 += 1;
-    var_r29 += 0x16;
-    goto loop_15;
+    return -1;
 }
 
 s16 fn_8008D37C(s16 arg0) {
