@@ -506,8 +506,11 @@ alone/unk_01BF14.cpp:
 alone/unk_01C748.cpp:
 	.text       start:0x0001C748 end:0x0001C92C
 	.ctors      start:0x00000130 end:0x00000134
-	.rodata     start:0x00023CE0 end:0x000319D0
+	.rodata     start:0x00023CE0 end:0x00023CF0
 	.bss        start:0x00006AF8 end:0x00006BA0
+
+alone/unk_01C748_worlds.cpp:
+	.rodata     start:0x00023CF0 end:0x000319D0
 
 alone/unk_01C92C.cpp:
 	.text       start:0x0001C92C end:0x0001CA10

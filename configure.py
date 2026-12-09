@@ -1319,7 +1319,8 @@ config.libs += [
             Object(Matching, "alone/unk_01BC4C.cpp"),
             Object(Matching, "alone/unk_01BD74.cpp"),
             Object(NonMatching, "alone/unk_01BF14.cpp"),
-            Object(NonMatching, "alone/unk_01C748.cpp"),
+            Object(Matching, "alone/unk_01C748.cpp"),
+            Object(Matching, "alone/unk_01C748_worlds.cpp", cflags=[*_cflags_rel_nopch, "-DMODULE_ALONE"]),  # data only, no prefix statics
             Object(Matching, "alone/unk_01C92C.cpp"),
             Object(Matching, "alone/unk_01CA10.cpp"),
             Object(NonMatching, "alone/unk_01CCC8.cpp"),
@@ -2227,7 +2228,8 @@ config.libs += [
             Object(NonMatching, "client/unk_0835A0.cpp"),
             Object(Matching, "client/unk_083738.cpp"),
             Object(NonMatching, "client/unk_08381C.cpp", source="shared/unk_08381C.cpp"),
-            Object(NonMatching, "client/unk_084644.cpp"),
+            Object(Matching, "client/unk_084644.cpp"),
+            Object(Matching, "client/unk_084644_worlds.cpp", cflags=[*_cflags_rel_nopch, "-DMODULE_CLIENT"]),  # data only, no prefix statics
             Object(Matching, "client/unk_084904.cpp"),
             Object(Matching, "client/unk_0849E8.cpp"),
             Object(NonMatching, "client/Creature.cpp"),

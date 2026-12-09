@@ -27,10 +27,9 @@ extern const WorldGroup lbl_3_rodata_4A368[0x31]; // the groups
 extern const char* const lbl_3_rodata_47570[0xB7E]; // the worlds' names
 extern const char lbl_3_rodata_3C800[];          // "" (any)
 }
-#ifdef MODULE_SERVER
-// The "any" world's name (Shift-JIS); the tables are in unk_0E0210_worlds.cpp.
+// The "any" world's name (Shift-JIS); the tables are a data-only unit
+// (<module>/<unit>_worlds.cpp).
 extern "C" const char lbl_3_rodata_3C800[12] = "\x82\xBA\x82\xF1\x82\xB1\x82\xAD";
-#endif
 
 #if !defined(MODULE_SERVER) && !defined(MODULE_ALONE)
 static char sSeparator[8] = ":";

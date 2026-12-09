@@ -14,8 +14,11 @@ FORCEACTIVE
 // TUs that contain only their header statics' __sinit (local, so
 // FORCEACTIVE can't name it): mwld drops an object none of whose symbols
 // is referenced, so the original build must have forced these in.
+// unk_01C748.o (the world lookups) is unreferenced in alone too, now that
+// its tables are their own unit (unk_01C748_worlds.cpp).
 FORCEFILES
 {
+    unk_01C748.o
     unk_01C92C.o
     unk_020BBC.o
     unk_0749BC.o
