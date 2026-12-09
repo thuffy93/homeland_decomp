@@ -34,7 +34,7 @@ extern u8 lbl_800F5730[];
 extern u8 lbl_800F57D8[];
 extern void *lbl_804A1FE8[]; /* the PPP lock */
 extern u8 lbl_804A9118[];
-extern u8 lbl_804D9FA4[];
+extern u8 lbl_804D9FA4[2]; /* "%" */
 
 s32 fn_80073DF8();
 s32 fn_80074188();
@@ -68,160 +68,136 @@ void fn_800A589C(void);
 s32 fn_800A58C0(void);
 void fn_800A591C(void);
 
+/* Throws away whatever the modem has sent. */
+static inline void ScriptDrain(void) {
+    u16 n;
+    s32 c;
+
+    while (fn_8007E120(&n) == 0 && n != 0 && fn_8007E154(&c, 1) == 0) {
+    }
+}
+
+/* The script command named word: its number, or -1. The names come in
+ * pairs (two spellings each). */
+static inline s16 ScriptFindCmd(u8 *tab, u8 *word) {
+    s16 i;
+
+    for (i = 0; ((u8 **)(tab + 0x7C))[i] != NULL; i++) {
+        if (fn_800748A0(word, ((u8 **)(tab + 0x7C))[i]) == 0) {
+            break;
+        }
+    }
+    if (((u8 **)(tab + 0x7C))[i] == NULL) {
+        return -1;
+    }
+    return i / 2;
+}
+
+/* Runs a modem script, one command per line: a command word, then its
+ * arguments. Returns 0 at the end of the script, else the failing code. */
 s16 fn_800A47A0(u8 *arg0, u8 *arg1) {
-    s16 sp30;
-    s16 sp2E;
-    u8 *sp28;
-    s32 sp24;
-    u16 sp22;
-    s32 sp20;
-    u16 sp1C;
-    s32 sp18;
-    u16 sp16;
-    s32 sp14;
-    u16 sp10;
-    s16 var_r21;
-    s16 var_r22;
-    s16 var_r23;
-    s16 var_r24;
-    s16 var_r24_2;
-    s16 var_r4;
-    s32 temp_r23;
-    u8 * var_r22_2;
-    u8 *var_r27;
-    u8 *var_r3;
-    u8 *var_r5;
-    u8 temp_r0;
+    s16 nstr;
+    s16 nnum;
+    u8 *p;
+    s16 i;
+    s16 cmd;
+    s16 ret;
+    s16 w;
+    s16 more;
+    u8 *line;
+    u8 *src;
+    u8 *dst;
+    u8 c;
+    u8 *tab = lbl_800F5730;
+    u8 *g = lbl_804A9118;
 
-    FIELD(FIELD(lbl_804A9118, u8 **, 0), s32 *, 0) = (s32) FIELD(arg1, s32 *, 0x14);
-    FIELD(FIELD(lbl_804A9118, u8 **, 0), s32 *, 4) = (s32) FIELD(arg1, s32 *, 0xC);
-    FIELD(FIELD(lbl_804A9118, u8 **, 0), s32 *, 8) = (s32) FIELD(arg1, s32 *, 0x10);
-    FIELD(FIELD(lbl_804A9118, u8 **, 0), s32 **, 0x10) = (void *)lbl_804D9FA4;
-loop_1:
-    if ((fn_8007E120(&sp22) == 0) && (sp22 != 0)) {
-        if (fn_8007E154(&sp24, 1) == 0) {
-            goto loop_1;
+    FIELD(FIELD(g, u8 **, 0), s32 *, 0) = FIELD(arg1, s32 *, 0x14);
+    FIELD(FIELD(g, u8 **, 0), s32 *, 4) = FIELD(arg1, s32 *, 0xC);
+    FIELD(FIELD(g, u8 **, 0), s32 *, 8) = FIELD(arg1, s32 *, 0x10);
+    FIELD(FIELD(g, u8 **, 0), s32 **, 0x10) = (void *)lbl_804D9FA4;
+    ScriptDrain();
+    line = arg0;
+    for (;;) {
+        more = 0;
+        src = line;
+        FIELD(FIELD(g, u8 **, 0x10), s32 *, 0xC) = 0;
+        FIELD(FIELD(g, u8 **, 0x10), s32 *, 8) = 0;
+        FIELD(FIELD(g, u8 **, 0x10), s32 *, 4) = 0;
+        FIELD(FIELD(g, u8 **, 0x10), s32 *, 0) = 0;
+        dst = FIELD(g, u8 **, 0x20);
+        if (*line != 0) {
+            while ((c = *src++) != 0) {
+                if (c == '\n') {
+                    src++;
+                    break;
+                }
+                *dst++ = c;
+            }
+            *dst = 0;
+            line = src - 1;
+            more = 1;
+        }
+        if (more == 0) {
+            break;
+        }
+        p = FIELD(g, u8 **, 0x20);
+        if (fn_800A5298(p, FIELD(g, u8 **, 0x24), &p) == 0) {
+            continue;
+        }
+        cmd = ScriptFindCmd(tab, FIELD(g, u8 **, 0x24));
+        if (cmd == -1) {
+            ScriptDrain();
+            return 4;
+        }
+        nstr = 0;
+        i = 0;
+        nnum = 0;
+        for (; i < *(s32 *)(tab + cmd * 0x14); i++) {
+            if (fn_800A5298(p, FIELD(g, u8 **, 0x24), &p) == 0) {
+                break;
+            }
+            fn_800A51A0(cmd, i, FIELD(g, u8 **, 0x24), &nstr, &nnum);
+        }
+        switch (cmd) {
+        case 0:
+            ret = fn_800A4F88(arg1 + 0x88);
+            break;
+        case 1:
+            ret = fn_800A4E10();
+            break;
+        case 2:
+            ret = fn_800A4C08(arg1 + 0x88);
+            break;
+        case 3:
+            ret = fn_800A4B40(arg1 + 0x88);
+            break;
+        case 4:
+            lbl_804D8B60 = 9;
+            w = 0;
+            for (;;) {
+                if ((s16)lbl_804D8B60 == 2) {
+                    break;
+                }
+                if ((s16)lbl_804D8B5C != 0 || (s16)lbl_804D8B60 != 9) {
+                    w = 4;
+                    break;
+                }
+                fn_80074188(lbl_804A1FE8[0]);
+                fn_800743CC(0x64);
+                fn_800741A8(lbl_804A1FE8[0]);
+            }
+            ret = w;
+            break;
+        default:
+            ret = 4;
+            break;
+        }
+        if (ret != 0) {
+            ScriptDrain();
+            return ret;
         }
     }
-    var_r27 = arg0;
-loop_5:
-    var_r4 = 0;
-    var_r5 = var_r27;
-    FIELD(FIELD(lbl_804A9118, u8 **, 0x10), s32 *, 0xC) = 0;
-    FIELD(FIELD(lbl_804A9118, u8 **, 0x10), s32 *, 8) = 0;
-    FIELD(FIELD(lbl_804A9118, u8 **, 0x10), s32 *, 4) = 0;
-    FIELD(FIELD(lbl_804A9118, u8 **, 0x10), s32 *, 0) = 0;
-    var_r3 = FIELD(lbl_804A9118, u8 **, 0x20);
-    if ((u8) *var_r27 == 0) {
-
-    } else {
-loop_11:
-        temp_r0 = *var_r5;
-        var_r5 += 1;
-        if (temp_r0 != 0) {
-            if (temp_r0 == 0xA) {
-                var_r5 += 1;
-            } else {
-                *var_r3 = temp_r0;
-                var_r3 += 1;
-                goto loop_11;
-            }
-        }
-        *var_r3 = 0;
-        var_r27 = var_r5 - 1;
-        var_r4 = 1;
-    }
-    if (var_r4 != 0) {
-        sp28 = FIELD(lbl_804A9118, u8 **, 0x20);
-        if (fn_800A5298((u8 *)(sp28), (u8 *)(FIELD(lbl_804A9118, s32 *, 0x24)), (u8 **)((u8*)&sp28)) != 0) {
-            var_r24 = 0;
-            temp_r23 = FIELD(lbl_804A9118, s32 *, 0x24);
-            var_r22_2 = lbl_800F5730 + 0x7C;
-loop_18:
-            if ((u32) *var_r22_2 != 0U) {
-                if (fn_800748A0(temp_r23) != 0) {
-                    var_r22_2 += 4;
-                    var_r24 += 1;
-                    goto loop_18;
-                }
-            }
-            if ((u32) FIELD((lbl_800F5730 + (var_r24 * 4)), u32 *, 0x7C) == 0U) {
-                var_r24_2 = -1;
-            } else {
-                var_r24_2 = (s16) (var_r24 / 2);
-            }
-            if (var_r24_2 == -1) {
-loop_23:
-                if ((fn_8007E120(&sp1C) == 0) && (sp1C != 0)) {
-                    if (fn_8007E154(&sp20, 1) == 0) {
-                        goto loop_23;
-                    }
-                }
-                return 4;
-            }
-            sp30 = 0;
-            var_r21 = 0;
-            sp2E = 0;
-loop_30:
-            if (var_r21 < (s32) *(lbl_800F5730 + (var_r24_2 * 0x14))) {
-                if (fn_800A5298((u8 *)(sp28), (u8 *)(FIELD(lbl_804A9118, s32 *, 0x24)), (u8 **)((u8*)&sp28)) != 0) {
-                    fn_800A51A0((s16)(var_r24_2), (s16)(var_r21), (u8 *)(FIELD(lbl_804A9118, s32 *, 0x24)), (s16 *)&sp30, (s16 *)&sp2E);
-                    var_r21 += 1;
-                    goto loop_30;
-                }
-            }
-            switch (var_r24_2) {                    /* irregular */
-            case 0:
-                var_r22 = fn_800A4F88(arg1 + 0x88);
-                break;
-            case 1:
-                var_r22 = fn_800A4E10();
-                break;
-            case 2:
-                var_r22 = fn_800A4C08(arg1 + 0x88);
-                break;
-            case 3:
-                var_r22 = fn_800A4B40(arg1 + 0x88);
-                break;
-            case 4:
-                lbl_804D8B60 = 9;
-                var_r23 = 0;
-loop_44:
-                if ((s16) lbl_804D8B60 != 2) {
-                    if (((s16) lbl_804D8B5C != 0) || ((s16) lbl_804D8B60 != 9)) {
-                        var_r23 = 4;
-                    } else {
-                        fn_80074188(lbl_804A1FE8[0]);
-                        fn_800743CC(0x64);
-                        fn_800741A8(lbl_804A1FE8[0]);
-                        goto loop_44;
-                    }
-                }
-                var_r22 = var_r23;
-                break;
-            default:
-                var_r22 = 4;
-                break;
-            }
-            if (var_r22 != 0) {
-loop_52:
-                if ((fn_8007E120(&sp16) == 0) && (sp16 != 0)) {
-                    if (fn_8007E154(&sp18, 1) == 0) {
-                        goto loop_52;
-                    }
-                }
-                return var_r22;
-            }
-            goto loop_5;
-        }
-        goto loop_5;
-    }
-loop_56:
-    if ((fn_8007E120(&sp10) == 0) && (sp10 != 0)) {
-        if (fn_8007E154(&sp14, 1) == 0) {
-            goto loop_56;
-        }
-    }
+    ScriptDrain();
     return 0;
 }
 
