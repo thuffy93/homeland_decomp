@@ -208,10 +208,7 @@ public:
 AmiRingChat::AmiRingChat() : MenuItemRing(0xF) {}
 
 const char* AmiRingChat::GetLabel(void* user) {
-    if (!lbl_804D6DA4) {
-        return sNone;
-    }
-    return lbl_3_rodata_26E18;
+    return !lbl_804D6DA4 ? sNone : lbl_3_rodata_26E18;
 }
 
 int AmiRingChat::IsEnabled(void* user) {
