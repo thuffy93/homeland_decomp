@@ -1,7 +1,6 @@
 // The online config menu (client): one switch row (who may bind with the
 // player, unk_0730C4.cpp) under a title; OK stores and sends it, cancel
 // leaves it; both call back. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/Frame.h"
@@ -23,12 +22,13 @@ struct Point : public MenuPoint {
         x = px;
         y = py;
     }
+    Point(const Point& other) { *(u32*)this = *(const u32*)&other; }
 };
 
 // The frames' closed flag.
 static const u8 sClosed = 0x40;
 
-static MenuPoint sPos = Point(0x8C, 0xDC);
+static Point sPos = Point(0x8C, 0xDC);
 static FrameText* sTitle;
 static void (*sCallback)(int result);
 static u8 sEnabled[8] = {0};

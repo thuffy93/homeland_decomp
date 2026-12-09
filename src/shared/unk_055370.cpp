@@ -835,19 +835,39 @@ extern "C" int fn_3_574C4(TechniqueTargeting* t) {
     return 1;
 }
 
-static TechniqueTargeting* sActive[2];
-
-extern "C" void fn_3_57558(TechniqueTargeting* t) {
-    int i;
-    for (i = 0; i < 2; i++) {
-        if (!sActive[i]) {
-            sActive[i] = t;
-            goto added;
+// The open target pickers (two at most).
+struct ActiveTargetings {
+    ActiveTargetings() {
+        int i = 2;
+        while (i-- != 0) {
+            mItems[i] = 0;
         }
     }
-    i = -1;
-added:
-    if (i < 0) {
+    int Add(TechniqueTargeting* t) {
+        for (int i = 0; i < 2; i++) {
+            if (!mItems[i]) {
+                mItems[i] = t;
+                return i;
+            }
+        }
+        return -1;
+    }
+    void Remove(TechniqueTargeting* t) {
+        int i = 2;
+        while (i-- != 0) {
+            if (mItems[i] == t) {
+                mItems[i] = 0;
+                return;
+            }
+        }
+    }
+    TechniqueTargeting* mItems[2];
+    int m8;
+};
+static ActiveTargetings sActive;
+
+extern "C" void fn_3_57558(TechniqueTargeting* t) {
+    if (sActive.Add(t) < 0) {
         while (true) {
         }
     }
@@ -855,11 +875,5 @@ added:
 
 
 extern "C" void fn_3_575A4(TechniqueTargeting* t) {
-    int i = 2;
-    while (i-- != 0) {
-        if (sActive[i] == t) {
-            sActive[i] = 0;
-            return;
-        }
-    }
+    sActive.Remove(t);
 }
