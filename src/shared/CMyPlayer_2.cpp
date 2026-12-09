@@ -1483,7 +1483,7 @@ public:
 
 // The technique spiral's description (placeholder names).
 struct SpiralDesc {
-    /* 0x0 */ int mCount;
+    /* 0x0 */ u32 mCount;
     /* 0x4 */ TmiSpiral** mItems;
     /* 0x8 */ int (*mCallback)(CMyPlayer* p, Menu* menu);
 };
@@ -1496,37 +1496,38 @@ public:
 
 extern "C" s8 lbl_804D6DFF; // (main.dol)
 extern "C" int fn_3_2E2C0(CMyPlayer* p, Menu* menu);
-static TmiSpiral* sTechPtrs[40];
-static SpiralDesc sSpiral = {0, sTechPtrs, fn_3_2E2C0};
 
 // Opens the technique spiral at the last technique used.
 Menu* CMyPlayer::V120() {
     static TmiSpiral sItems[40];
+    static TmiSpiral* sTechPtrs[40];
+    static SpiralDesc sSpiral = {0, sTechPtrs, fn_3_2E2C0};
     TechniqueArray* techs = (TechniqueArray*)((u8*)this + 0x480);
     techs->Sort();
     sSpiral.mCount = techs->mCount;
-    if ((u32)sSpiral.mCount >= 40) {
+    if (sSpiral.mCount >= 40) {
         while (true) {
         }
     }
+    int cur = m4BC;
     int sel = 0;
     for (int i = 0; i < sSpiral.mCount; i++) {
         if (i < 0 || i >= techs->mCount) {
             while (true) {
             }
         }
-        sItems[i].m0 = techs->mIds[i];
+        int id = techs->mIds[i];
+        sItems[i].m0 = id;
         sTechPtrs[i] = &sItems[i];
-        if (techs->mIds[i] == m4BC) {
+        if (id == cur) {
             sel = i;
         }
     }
     if (!lbl_804D6DFF) {
         sel = 0;
     }
-    MenuPoint center(320, 0x130);
-    MenuPoint offset(0x5E, 0x186);
-    Menu* menu = new MenuSpiral(&center, this, PlayerMenu(this), &sSpiral, sel, (int)&offset);
+    Menu* menu = new MenuSpiral(&(const MenuPoint&)MenuPoint(320, 0x130), this, PlayerMenu(this), &sSpiral, sel,
+                                (int)&(const MenuPoint&)MenuPoint(0x5E, 0x186));
     mBindersDown = 0;
     return menu;
 }
