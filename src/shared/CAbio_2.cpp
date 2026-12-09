@@ -1194,13 +1194,14 @@ extern const int lbl_3_rodata_26DDC; // (placeholder)
 
 // Turns the target to face the actor, unless it is locked.
 static inline void FaceActor(CCreature* target, CCreature* actor) {
+    const Vec2* to = &actor->mPos;
     u8 moved = 0;
-    if (target->mPos.x != actor->mPos.x || target->mPos.y != actor->mPos.y) {
+    if (target->mPos.x != to->x || target->mPos.y != to->y) {
         moved = 1;
     }
     if (moved) {
         f32 angle;
-        fn_800087E0(&angle, &target->mPos, &actor->mPos);
+        fn_800087E0(&angle, &target->mPos, to);
         if (!(((u8*)target)[0x23] & 0x10)) {
             target->mFacing = angle;
         }
@@ -1213,10 +1214,11 @@ static inline void FaceActor(CCreature* target, CCreature* actor) {
 extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     u8 flags = TD(t, u8, 0x16);
+    EffectParam e; // one block for every kind of effect
     if (flags & 1) {
-        EffectParam e;
         e.unk4 = frame;
         InitDamage(e);
+        e.unk8 = 0x9E;
         e.unkC = -2;
         e.unk4 = frame;
         target->StartEffect(&e);
@@ -1229,7 +1231,7 @@ extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const Ac
         if ((flags & 8) && actor) {
             FaceActor(target, actor);
         }
-        KnockEffect k;
+        KnockEffect& k = (KnockEffect&)e;
         k.unk4 = 0;
         k.mId = 0x1D;
         k.mFrame = frame;
@@ -1247,12 +1249,11 @@ extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const Ac
             k.mDamage = TD(t, s16, 0x10);
             k.mElement = TD(t, u8, 0x18);
         }
-        target->StartEffect((EffectParam*)&k);
+        target->StartEffect(&e);
     } else {
         if ((flags & 8) && actor) {
             FaceActor(target, actor);
         }
-        EffectParam e;
         e.mId = 0x62;
         f32 angle;
         AngleBetween(&angle, target, actor);
