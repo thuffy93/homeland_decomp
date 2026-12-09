@@ -182,6 +182,7 @@ void* fn_800A19BC(u32 size) {
     Block* found = 0;
     Block* b;
     s32 i;
+    FreeList* fl = sFree;
 
     if (size > 0x600) {
         return 0;
@@ -192,12 +193,12 @@ void* fn_800A19BC(u32 size) {
             break;
         }
     }
-    if (sFree[l].mHead) {
-        found = sFree[l].mHead;
+    if (fl[l].mHead) {
+        found = fl[l].mHead;
     } else {
         for (i = l + 1; i < 6; i++) {
-            if (sFree[i].mHead) {
-                b = sFree[i].mHead;
+            if (fl[i].mHead) {
+                b = fl[i].mHead;
                 break;
             }
         }
@@ -224,7 +225,7 @@ void* fn_800A19BC(u32 size) {
         }
     }
     if (found) {
-        LIST_REMOVE(found, found->mLevel);
+        FL_REMOVE(fl, found, found->mLevel);
         found->mUsed = 1;
         found->mSize = size;
         OSRestoreInterrupts(level);
@@ -264,7 +265,7 @@ s32 fn_800A1C1C(void) {
         b->mLevel = 5;
         b->mSplits = 0;
         b->mData = lbl_804D8CB4 + ((i + 1) << 5);
-        LIST_APPEND(b, b->mLevel);
+        FL_APPEND(list, b, b->mLevel);
         off += bytes;
         b->mUsed = 0;
         b->mSize = 0;
