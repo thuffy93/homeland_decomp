@@ -83,7 +83,7 @@ void fn_80073E4C(u8 *arg0);
 void fn_80073E7C(u32 arg0, s32 arg1, s32 arg2);
 void fn_80073F28(u32 arg0);
 void fn_80074084(u32 arg0);
-s32 fn_800740D4(u8 *arg0);
+s32 fn_800740D4(s32 *id);
 void fn_80074188(void);
 void fn_800741A8(void);
 void fn_800741C8(u32 arg0);
@@ -478,26 +478,48 @@ void fn_80074084(u32 arg0) {
     }
 }
 
-s32 fn_800740D4(u8 *arg0) {
-    s32 temp_r29;
-    s32 var_r3;
-    u8 *temp_r30;
+/* A message box (0x3A8 bytes, two of them at the pools' 0xD00): in use,
+ * its id, an OSMessageQueue and the queue's 32 slots. */
+typedef struct MsgBox {
+    s32 mUsed;
+    s32 mId;
+    u8 mQueue[0x20];
+    u8 unk28[0x300];
+    u32 mMsgs[0x20];   /* 0x328 */
+} MsgBox;
 
-    var_r3 = 0;
-    if ((s32) FIELD(lbl_8049F250, s32 *, 0xD00) != 0) {
-        var_r3 = 1;
-        if ((s32) FIELD((lbl_8049F250 + 0xD00), s32 *, 0x3A8) != 0) {
-            var_r3 = 2;
+typedef struct MsgPools {
+    u8 unk0[0xD00];
+    MsgBox mBoxes[2];  /* 0xD00 */
+} MsgPools;
+
+/* The first free box of two (2: none). */
+static inline s32 MsgFindFree(MsgBox *b) {
+    s32 n = 0;
+
+    if (b[0].mUsed != 0) {
+        n = 1;
+        if (b[1].mUsed != 0) {
+            n = 2;
         }
     }
-    if (var_r3 >= 2) {
+    return n;
+}
+
+/* Opens a free message box, giving its id; -1 when both are in use. */
+s32 fn_800740D4(s32 *id) {
+    MsgPools *p = (MsgPools *)lbl_8049F250;
+    s32 n;
+    MsgBox *m;
+
+    n = MsgFindFree(p->mBoxes);
+    if (n >= 2) {
         return -1;
     }
-    temp_r29 = var_r3 * 0x3A8;
-    temp_r30 = lbl_8049F250 + temp_r29;
-    OSInitMessageQueue(temp_r30 + 0xD08, temp_r30 + 0x1028, 0x20);
-    FIELD(temp_r30, s32 *, 0xD00) = 1;
-    *arg0 = FIELD((lbl_8049F250 + temp_r29), s32 *, 0xD04);
+    OSInitMessageQueue(p->mBoxes[n].mQueue, p->mBoxes[n].mMsgs, 0x20);
+    m = &p->mBoxes[n];
+    m->mUsed = 1;
+    *id = p->mBoxes[n].mId;
     return 0;
 }
 
