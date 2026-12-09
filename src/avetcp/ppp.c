@@ -323,15 +323,20 @@ u8 *fn_80075B6C(void) {
     return lbl_804A0748 + 0x1C;
 }
 
-u8 *fn_80075BB4(u32 arg0) {
+/* Sets the session's 0x60-byte settings block (from the defaults when
+ * none is given) and returns it. */
+u8 *fn_80075BB4(u32 src) {
+    u8 *g;
+
     fn_800741A8(lbl_804A1FE8[0]);
-    if (arg0 == 0U) {
-        fn_80074960((void*)(lbl_804A0748 + 0x1C), (const void*)(FIELD(lbl_804A9118, u32 *, 0x4C)), (u32)(0x60));
+    g = lbl_804A0748;
+    if (src == 0) {
+        fn_80074960((void *)(g + 0x1C), (const void *)FIELD(lbl_804A9118, u32 *, 0x4C), 0x60);
     } else {
-        fn_80074960((void*)(lbl_804A0748 + 0x1C), (const void*)(arg0), (u32)(0x60));
+        fn_80074960((void *)(g + 0x1C), (const void *)src, 0x60);
     }
     fn_80074188(lbl_804A1FE8[0]);
-    return lbl_804A0748 + 0x1C;
+    return g + 0x1C;
 }
 
 void fn_80075C40(u8 *stat) {
@@ -1674,30 +1679,32 @@ s16 fn_80078104(s16 id, s16 val) {
     return slot;
 }
 
-s32 fn_8007816C(s16 arg0, u8 *arg1) {
-    u32 temp_r5;
-    u32 temp_r6;
-    u8 *temp_r3;
-    u8 *temp_r7;
+/* Gives the addresses IPCP agreed on (ours, then the peer's), as bytes in
+ * network order; only while IPCP is open on the session. */
+s32 fn_8007816C(s16 id, u8 *out) {
+    u8 *fsm;
+    u8 *o;
+    u32 mine;
+    u32 his;
 
-    if (arg0 != (s16) lbl_804A0AF8) {
+    if (id != *(s16 *)lbl_804A0AF8) {
         return -0x112;
     }
-    temp_r3 = FIELD((lbl_804A0820 + 0xD4), u8 **, 0x30);
-    if ((u8) FIELD(lbl_804A0820, u8 *, 0xD4) != 5) {
+    fsm = lbl_804A0820 + 0xD4;
+    o = FIELD(fsm, u8 **, 0x30);
+    if (fsm[0] != 5) {
         return -0x112;
     }
-    temp_r5 = FIELD(temp_r3, u32 *, 8);
-    temp_r7 = arg1 + 1;
-    temp_r6 = FIELD(temp_r3, u32 *, 0xC);
-    FIELD(arg1, s8 *, 0) = (s8) (temp_r5 >> 0x18U);
-    FIELD(arg1, u8 *, 1) = (u8) (temp_r5 >> 0x10U);
-    FIELD(temp_r7, u8 *, 1) = (u8) (temp_r5 >> 8U);
-    FIELD(temp_r7, s8 *, 2) = (s8) temp_r5;
-    FIELD(temp_r7, s8 *, 3) = (s8) (temp_r6 >> 0x18U);
-    FIELD(temp_r7, u8 *, 4) = (u8) (temp_r6 >> 0x10U);
-    FIELD(temp_r7, u8 *, 5) = (u8) (temp_r6 >> 8U);
-    FIELD(temp_r7, s8 *, 6) = (s8) temp_r6;
+    mine = FIELD(o, u32 *, 8);
+    his = FIELD(o, u32 *, 0xC);
+    *out++ = mine >> 24;
+    out[0] = mine >> 16;
+    out[1] = mine >> 8;
+    out[2] = mine;
+    out[3] = his >> 24;
+    out[4] = his >> 16;
+    out[5] = his >> 8;
+    out[6] = his;
     return 0;
 }
 
