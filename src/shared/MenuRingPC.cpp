@@ -59,10 +59,11 @@ public:
         return kind < 7 ? lbl_3_data_14804[kind] : sNone;
     }
     virtual int IsEnabled(void* user) {
-        CItem* item = fn_3_2E6F4((CMyPlayer*)user);
-        RingUse use = GetUse(user);
+        CMyPlayer* p = (CMyPlayer*)user;
+        CItem* item = fn_3_2E6F4(p);
+        RingUse use = GetUse(p);
         int ok = 0;
-        if (fn_3_2C5B0((CMyPlayer*)user, (const ItemUse*)&use, item)) {
+        if (fn_3_2C5B0(p, (const ItemUse*)&use, item)) {
             ok = 1;
         }
         return ok;

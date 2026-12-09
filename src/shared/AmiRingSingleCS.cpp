@@ -162,7 +162,7 @@ const char* AmiRingItemInventory::GetLabel(void* user) {
 
 int AmiRingItemInventory::IsEnabled(void* user) {
     Condition* c = &P(user)->mCondition;
-    u8 ok = 0;
+    int ok = 0;
     if (c->mSlots[2] != 3 && c->mSlots[0xB] == 0x21 && !c->IsActionLocked()) {
         ok = 1;
     }

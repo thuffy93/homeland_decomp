@@ -1183,12 +1183,17 @@ const char* CControllablePlayer::BmiRingDefense::GetLabel(void* user) {
 }
 
 int CControllablePlayer::BmiRingDefense::IsEnabled(void* user) {
+    int enabled;
     CControllablePlayer* player = (CControllablePlayer*)user;
     CreatureStatus* status = (CreatureStatus*)&player->mCondition;
     if (((Condition*)((int)status))->IsActionLocked() || ((u8*)status)[2] == 3) {
         return 0;
     }
-    return !player->V74() && !player->V78() ? 1 : 0;
+    enabled = 0;
+    if (!player->V74() && !player->V78()) {
+        enabled = 1;
+    }
+    return enabled;
 }
 
 int CControllablePlayer::BmiRingDefense::Run(void* user, Menu* menu) {
@@ -1207,12 +1212,14 @@ const char* CControllablePlayer::BmiRingEscape::GetLabel(void* user) {
 }
 
 int CControllablePlayer::BmiRingEscape::IsEnabled(void* user) {
+    u8 held;
+    int usable;
     CControllablePlayer* player = (CControllablePlayer*)user;
     if (((u8*)&player->mCondition)[2] == 3) {
         return 1;
     }
-    u8 usable = 0;
-    u8 held = 0;
+    usable = 0;
+    held = 0;
     if (player->V74() || player->V78()) {
         held = 1;
     }
