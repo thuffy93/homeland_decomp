@@ -3,7 +3,7 @@
 // two-player files are skipped in one player's game and the reverse; when
 // all are in, main.dol's three built-in resource blocks are registered.
 // Release (unk_05CA5C, leaving the game) frees them for the next load.
-// NONMATCHING: draft.
+// Matching in alone and client.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/CStaticDiscLoader.h"
@@ -90,12 +90,15 @@ void CStaticDiscLoader::OnFinished() {
 }
 
 bool CStaticDiscLoader::ShouldLoad(int group, int index) {
-    if (!lbl_804D6DA4) {
-        if (group == 0x8F0 || group == 0x8F3) {
+    u32 g = group;
+    if (lbl_804D6DA4 == 0) {
+        if (g == 0x8F0 || g == 0x8F3) {
             return 0;
         }
-    } else if (group == 0x8EF || group == 0x8F2) {
-        return 0;
+    } else if (lbl_804D6DA4 != 0) {
+        if (g == 0x8EF || g == 0x8F2) {
+            return 0;
+        }
     }
     return 1;
 }
