@@ -6,10 +6,11 @@
 // - up to four models attached for motions, and one held model;
 // - a 60-frame flash between two model variants.
 // Names are placeholders.
-// NONMATCHING (alone and client): 23/28 functions match. Close:
-// - UpdateTint 99.6%, LoadSlot 98.9%, UpdateTrail 97.3% (register choice);
+// NONMATCHING (alone and client): 24/28 functions match. Close:
+// - LoadSlot 98.9%, UpdateTrail 97.6% (register choice);
 // - V18 90.8% (visibility flags);
-// - RefreshSlot 87.7% (a dead branch).
+// - RefreshSlot 96% (a dead `b; b` pair after the item load, not reproduced
+//   by loops, gotos or an inline getter).
 #include "game/CCreature.h"
 #include "game/main/CellArray.h"
 #include "game/main/TFHFCurve.h"
@@ -578,7 +579,9 @@ void AppearanceCPlayer::UpdateTint() {
     int charge = *mOwner->GetCharge();
     f32 glow = 0.0f;
     if (charge > 0) {
-        glow = 1.0f - (f32)labs(mBlink - 10) / 10.0f;
+        int a = labs(mBlink - 10);
+        f32 d = a;
+        glow = 1.0f - d / 10.0f;
         mBlink++;
         if (mBlink >= 20) {
             mBlink = 0;
