@@ -51,7 +51,7 @@ s32 fn_80082384(void);
 s32 fn_800824DC();
 void fn_80082750(void);
 s16 fn_80082838(s16 arg0, u8 *arg1, u8 *arg2);
-s32 fn_80082AFC(s16 arg0, s32 arg1);
+s32 fn_80082AFC(s16 n, u8 *addr);
 s32 fn_80082C34(s16 arg0, s32 arg1);
 s16 fn_80082DBC();
 void fn_80082F70(u8 *arg0, u8 *arg1);
@@ -304,7 +304,7 @@ void fn_80082234(void) {
 }
 
 s32 fn_80082254(s16 arg0, s32 arg1) {
-    return fn_80082AFC(arg0, arg1);
+    return fn_80082AFC(arg0, (u8 *)arg1);
 }
 
 s32 fn_80082274(s16 arg0, s32 arg1) {
@@ -627,58 +627,58 @@ s16 fn_80082838(s16 arg0, u8 *arg1, u8 *arg2) {
     return r;
 }
 
-s32 fn_80082AFC(s16 arg0, s32 arg1) {
-    s32 *temp_r0;
-    s32 *var_r28;
-    s32 *var_r31;
-    s16 var_r0;
-    s16 var_r27;
-    u8 *var_r29;
+/* Takes the packet for addr off ARP entry n's waiting list. The walk
+ * stops before the last packet (sic), so that one is never matched. */
+s32 fn_80082AFC(s16 n, u8 *addr) {
+    ArpCacheGlob *g = (ArpCacheGlob *)lbl_804A21F8;
+    ArpEnt *tab = g->mTable;
+    ArpEnt *e;
+    u8 *q;
+    u8 *prev;
+    s16 ok;
+    s16 k;
+    s32 unused; /* the original left one: it sizes the frame */
 
-    var_r31 = 0 /* saved_reg_r31: uninitialized in the original too (checked, tools/linkall/check.py) */;
-    if ((arg0 >= 0) && (arg0 < (s16) FIELD(lbl_804A21F8, s16 *, 2))) {
-        var_r0 = 1;
+    if (n >= 0 && n < g->mCount) {
+        ok = 1;
     } else {
-        var_r0 = -1;
+        ok = -1;
     }
-    if (var_r0 >= 0) {
-        var_r29 = (u8 *) (FIELD(lbl_804A21F8, s32 *, 0x14) + (arg0 << 5));
+    if (ok >= 0) {
+        e = &tab[n];
     } else {
-        var_r29 = NULL;
+        e = NULL;
     }
-    if (var_r29 == NULL) {
+    if (e == NULL) {
         return -1;
     }
-    if ((s16) FIELD(var_r29, s16 *, 0) == 0) {
+    if (e->mUsed == 0) {
         return -1;
     }
-    temp_r0 = FIELD(var_r29, s32 **, 0x1C);
-    if (temp_r0 == NULL) {
+    if ((u8 *)e->m1C == NULL) {
         return -1;
     }
-    var_r28 = temp_r0;
-    var_r27 = 0;
-loop_22:
-    if ((s32 *) FIELD(var_r28, s32 **, 0) == NULL) {
-        return -1;
-    }
-    var_r27 += 1;
-    if ((s16) FIELD(lbl_804A21F8, s16 *, 8) <= var_r27) {
-        return -1;
-    }
-    if (fn_80074920(var_r28 + 6, arg1, 4) == 0) {
-        if ((s32 *) FIELD(var_r29, s32 **, 0x1C) == var_r28) {
-            FIELD(var_r29, s32 **, 0x1C) = (s32 *) FIELD(var_r28, s32 **, 0);
-        } else {
-            *var_r31 = (s32) FIELD(var_r28, s32 **, 0);
+    q = (u8 *)e->m1C;
+    k = 0;
+    while (*(u8 **)q != NULL) {
+        k++;
+        if (FIELD(g, s16 *, 8) <= k) {
+            return -1;
         }
-        FIELD(var_r28, s32 **, 0) = NULL;
-        FIELD(var_r28, s16 *, 4) = 0;
-        return 0;
+        if (fn_80074920(q + 6, addr, 4) == 0) {
+            if ((u8 *)e->m1C == q) {
+                e->m1C = (s32)*(u8 **)q;
+            } else {
+                *(u8 **)prev = *(u8 **)q;
+            }
+            *(u8 **)q = NULL;
+            *(s16 *)(q + 4) = 0;
+            return 0;
+        }
+        prev = q;
+        q = *(u8 **)q;
     }
-    var_r31 = var_r28;
-    var_r28 = FIELD(var_r28, s32 **, 0);
-    goto loop_22;
+    return -1;
 }
 
 /* A queued address entry (0x0C bytes) in lbl_804A21F8's pending pool. */
