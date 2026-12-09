@@ -578,12 +578,14 @@ s32 fn_8007E214(void) {
 }
 
 s32 fn_8007E288(void) {
+    u8 *g = lbl_804A0820;
+    u8 *ip = g + 0xD4;
     u8 *temp_r31;
 
-    if ((((s16) lbl_804D8B52 == 6) || ((s16) lbl_804D8B52 == 0)) && (fn_80079E64(lbl_804A0820 + 0xD4) != 0)) {
+    if ((((s16) lbl_804D8B52 == 6) || ((s16) lbl_804D8B52 == 0)) && (fn_80079E64(ip) != 0)) {
         return -0x11;
     }
-    temp_r31 = lbl_804A0820 + 0x6C;
+    temp_r31 = g + 0x6C;
     if (fn_80079E64(temp_r31) != 0) {
         return -0x11;
     }

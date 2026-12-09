@@ -278,14 +278,14 @@ s32 ppp_term(void) {
 }
 
 s16 ppp_init(void) {
-    u8 * var_r28;
-    s16 temp_r3;
-    s16 var_r30;
+    s16 i;
+    s16 ret;
+    u8 *link;
 
     fn_8007C544();
     fn_8007FA48();
-    temp_r3 = fn_80077BBC();
-    if (temp_r3 < 0) {
+    ret = fn_80077BBC();
+    if (ret < 0) {
         return -1;
     }
     fn_800A4774();
@@ -294,14 +294,9 @@ s16 ppp_init(void) {
     fn_80076BC0();
     fn_80072098();
     fn_80074940(lbl_804A0748, 0, 0xD8);
-    var_r28 = lbl_804A0748;
-    var_r30 = 0;
-loop_4:
-    if (var_r30 < 1) {
-        fn_80074960((void*)(var_r28 + 0x1C), (const void*)(FIELD(lbl_804A9118, s32 *, 0x4C)), (u32)(0x60));
-        var_r30 += 1;
-        var_r28 += 0xD8;
-        goto loop_4;
+    link = lbl_804A0748;
+    for (i = 0; i < 1; i++, link += 0xD8) {
+        fn_80074960((void*)(link + 0x1C), (const void*)(FIELD(lbl_804A9118, s32 *, 0x4C)), (u32)(0x60));
     }
     lbl_804D8B60 = 0;
     lbl_804D8B5E = 0;
@@ -313,7 +308,7 @@ loop_4:
         fn_80080B30(0);
     }
     fn_800723A0();
-    return temp_r3;
+    return ret;
 }
 
 u8 *fn_80075B6C(void) {

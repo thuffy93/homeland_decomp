@@ -97,7 +97,7 @@ void fn_80074548(void);
 void fn_8007456C(s32 arg0);
 void fn_800745A8(void);
 void fn_800745C8(u32 arg0);
-s32 fn_80074614(s32 arg0, u8 *arg1);
+s32 fn_80074614(s32 arg0, s32 *id);
 s32 fn_800746F8(void);
 void fn_80074774(void);
 s32 fn_80074794(u8 *arg0, u8 *arg1, u32 arg2);
@@ -262,25 +262,29 @@ s32 fn_800738D8(s32 arg0) {
     return var_r5;
 }
 
-s32 fn_80073924(void) {
-    u8 * var_r31;
-    s32 temp_r29;
-    s32 var_r30;
+typedef struct SleepSlot {
+    u8 mAlarm[0x28];   /* an OSAlarm */
+    s32 mThread;       /* 0x28 */
+    s32 mUsed;         /* 0x2C */
+} SleepSlot;
 
-    var_r31 = lbl_8049F250;
-    temp_r29 = OSDisableInterrupts();
-    var_r30 = 0;
-    do {
-        if ((s32) FIELD(var_r31, s32 *, 0x2C) != 0) {
-            OSCancelAlarm(var_r31);
-            if (OSIsThreadTerminated(FIELD(var_r31, s32 *, 0x28)) == 0) {
-                OSResumeThread(FIELD(var_r31, s32 *, 0x28));
+/* Shut down: wake every sleeping thread, then close the pools. */
+s32 fn_80073924(void) {
+    SleepSlot *slot;
+    s32 level;
+    s32 i;
+
+    level = OSDisableInterrupts();
+    slot = (SleepSlot *)lbl_8049F250;
+    for (i = 0; i < 0x40; i++, slot++) {
+        if (slot->mUsed != 0) {
+            OSCancelAlarm(slot);
+            if (OSIsThreadTerminated(slot->mThread) == 0) {
+                OSResumeThread(slot->mThread);
             }
         }
-        var_r30 += 1;
-        var_r31 += 0x30;
-    } while (var_r30 < 0x40);
-    OSRestoreInterrupts(temp_r29);
+    }
+    OSRestoreInterrupts(level);
     fn_800A4730();
     fn_800A1C18();
     fn_800A589C();
@@ -604,12 +608,6 @@ void fn_8007439C(u8 *arg0) {
 }
 
 /* A sleeping thread's slot (0x30 bytes): its alarm, the thread, in use. */
-typedef struct SleepSlot {
-    u8 mAlarm[0x28];   /* an OSAlarm */
-    s32 mThread;       /* 0x28 */
-    s32 mUsed;         /* 0x2C */
-} SleepSlot;
-
 /* Sleeps the calling thread for ms milliseconds, on an OS alarm. */
 void fn_800743CC(s32 ms) {
     SleepSlot *slot;
@@ -699,38 +697,35 @@ void fn_800745C8(u32 arg0) {
     }
 }
 
-s32 fn_80074614(s32 arg0, u8 *arg1) {
-    u8 * var_r4;
-    s32 temp_r30;
-    s32 temp_r7;
-    s32 var_r7;
-    u16 var_ctr;
-    u8 *temp_r5;
+typedef struct AveTask {
+    /* 0x000 */ s32 mUsed;
+    /* 0x004 */ s32 mId;
+    /* 0x008 */ u8 mThread[0x318];   /* an OSThread */
+    /* 0x320 */ s32 mArg;
+    /* 0x324 */ s32 mStackSize;
+    /* 0x328 */ s32 mStack;
+    /* 0x32C */ u8 unk32C[4];
+} AveTask;
 
-    var_r7 = 0;
-    var_ctr = lbl_804D8B40;
-    var_r4 = lbl_804D8B44;
-    if ((s32) lbl_804D8B40 > 0) {
-loop_1:
-        if ((s32) *var_r4 != 0) {
-            var_r4 += 0x330;
-            var_r7 += 1;
-            var_ctr -= 1;
-            if (var_ctr != 0) {
-                goto loop_1;
-            }
+/* Start a task on a free thread slot; its id goes to *id. */
+s32 fn_80074614(s32 arg0, s32 *id) {
+    s32 i;
+    AveTask *tasks = (AveTask *)lbl_804D8B44;
+
+    for (i = 0; i < lbl_804D8B40; i++) {
+        if (tasks[i].mUsed == 0) {
+            break;
         }
     }
-    if (var_r7 >= (s32) lbl_804D8B40) {
+    if (i >= lbl_804D8B40) {
         return -1;
     }
-    temp_r30 = var_r7 * 0x330;
-    FIELD((lbl_804D8B44 + temp_r30), s32 *, 0x320) = arg0;
-    temp_r5 = lbl_804D8B44 + temp_r30;
-    temp_r7 = FIELD(temp_r5, s32 *, 0x324);
-    if (OSCreateThread(lbl_804D8B44 + (temp_r30 + 8), fn_800746F8, 0, FIELD(temp_r5, s32 *, 0x328) + temp_r7, temp_r7, lbl_804D6AD8, 1) == 1) {
-        *(lbl_804D8B44 + temp_r30) = 1;
-        *arg1 = FIELD((lbl_804D8B44 + temp_r30), s32 *, 4);
+    tasks[i].mArg = arg0;
+    if (OSCreateThread(((AveTask *)lbl_804D8B44)[i].mThread, fn_800746F8, 0,
+                       ((AveTask *)lbl_804D8B44)[i].mStack + ((AveTask *)lbl_804D8B44)[i].mStackSize,
+                       ((AveTask *)lbl_804D8B44)[i].mStackSize, lbl_804D6AD8, 1) == 1) {
+        ((AveTask *)lbl_804D8B44)[i].mUsed = 1;
+        *id = ((AveTask *)lbl_804D8B44)[i].mId;
         return 0;
     }
     return -1;
