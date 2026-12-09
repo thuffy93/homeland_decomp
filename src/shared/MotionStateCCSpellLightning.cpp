@@ -99,13 +99,18 @@ void MotionStateCCSpellLightning::Enter(CCreature* owner) {
     }
 }
 
+// A target with the bounds check against the count read before the loop.
+static inline ActionTarget& TargetAt(ActionTargetArray& a, int i, int count) {
+    if (i >= count) {
+        HANG();
+    }
+    return a.mItems[i];
+}
+
 int MotionStateCCSpellLightning::GetHitFrame(CCreature* owner, CCreature* target) {
     int count = mTargets.mCount;
     for (u32 i = 0; i < count; i++) {
-        if ((int)i >= count) {
-            HANG();
-        }
-        if (FindCreature(mTargets.mItems[i].mId) == target) {
+        if (FindCreature(TargetAt(mTargets, i, count).GetId()) == target) {
             return (s16)(i + (s16)mPlayer.GetFrame());
         }
     }

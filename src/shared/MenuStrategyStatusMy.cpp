@@ -527,8 +527,8 @@ extern "C" void fn_3_6C99C(MenuStrategyStatusMy* s) {
 }
 
 // How far a slide has gone.
-static inline s16 SlideOffset(const MenuStrategyStatusMy* s, s8 frame) {
-    s8 f = frame > 10 ? 10 : frame;
+static inline s16 SlideOffset(const MenuStrategyStatusMy* s, u8 frame) {
+    s8 f = (s8)frame > 10 ? 10 : (s8)frame;
     s16 off = sCurves[s->mCurve][f];
     if (s->mCurve == 3) {
         s8 g = 6 - frame;

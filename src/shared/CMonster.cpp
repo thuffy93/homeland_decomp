@@ -414,10 +414,10 @@ void OnMonsterVanish(CMonster* monster, const MonsterMsg* msg) {
 }
 
 CCreature* ToCreature(void* obj) {
-    if (((CCreature*)obj)->mType & 0x20) {
-        return (CCreature*)obj;
+    if (!(((CCreature*)obj)->mType & 0x20)) {
+        while (true) {
+        }
     }
-    while (true) {
-    }
+    return (CCreature*)obj;
 }
 
