@@ -319,6 +319,15 @@ struct EffectParam {
         unk14 = b;
         unk18 = 0;
     }
+    // The same setup on an existing parameter block.
+    void Set(int id, s8 b) {
+        mId = id;
+        unk8 = 0xAE;
+        unkC = 0;
+        unk10 = 0;
+        unk14 = b;
+        unk18 = 0;
+    }
 };
 
 // The name and speech balloon over a creature (Balloon.cpp; creature+0xA8,

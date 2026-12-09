@@ -951,18 +951,17 @@ extern "C" void fn_3_F038(ActionTarget* t, CCreature* actor, int frame, const Ac
 // Kinds 0x19 and 0x1A: 0x6B, or 0xDF when it failed.
 extern "C" void fn_3_F0EC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    EffectParam e;
     if (t->mKind == 0x1A || TD(t, s8, 0x8)) {
-        EffectParam e;
         e.unk4 = frame;
         e.mId = 0x6B;
-        target->StartEffect(&e);
     } else {
-        EffectParam e(0x63, 0x21);
+        e.Set(0x63, 0x21);
         e.unkC = lbl_3_rodata_26918;
         e.unk8 = 0xDF;
         e.unk4 = frame;
-        target->StartEffect(&e);
     }
+    target->StartEffect(&e);
 }
 
 // Kind 0x15: power gained (0xBE; 0xBF for the 0x33 technique).

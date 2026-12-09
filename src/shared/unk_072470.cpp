@@ -84,7 +84,11 @@ void fn_3_72C20(MenuSwitch* menu);
 // The frames' closed flag.
 static const u8 sClosed = 0x40;
 
+#ifdef MODULE_ALONE
+static Point sPos = Point(0xA0, 0x64); // (the narrower menu, centred)
+#else
 static Point sPos = Point(0x8C, 0x64);
+#endif
 static Point sSavedPos = Point(0x140, 0xA0);
 #ifndef MODULE_ALONE
 static FrameAccountID* sAccount;
@@ -120,14 +124,15 @@ extern "C" void fn_3_72470(MenuStack* stack, void* user) {
 }
 
 // The volume with its arrows.
-static inline void VolumeText(char* text, int volume) {
+static inline void VolumeText(char* text, const int& volume) {
     strcpy(text, volume >= 5 ? lbl_804D95BC : lbl_804D95B8);
     if (volume < 10) {
         strcat(text, lbl_804D95B8);
+        fn_8001B56C(volume, text + 4);
     } else {
         strcat(text, lbl_804D95D8);
+        fn_8001B56C(volume, text + 4);
     }
-    fn_8001B56C(volume, text + 4);
     strcat(text, volume <= 0x5F ? lbl_804D95C0 : lbl_804D95B8);
 }
 
@@ -274,9 +279,14 @@ extern "C" int fn_3_72BC8(MenuSwitch* menu, void* user) {
     return 1;
 }
 
+// Whether a frame is closed (its flag byte's 0x40 bit).
+static inline u8 IsClosed(const void* f) {
+    return (((const u8*)f)[2] >> 6) & 1;
+}
+
 extern "C" void fn_3_72C20(MenuSwitch* menu) {
 #ifndef MODULE_ALONE
-    if (!(((u8*)sAccount)[2] & sClosed)) {
+    if (!IsClosed(sAccount)) {
         ((u8*)sAccount)[2] |= sClosed;
     }
 #endif
