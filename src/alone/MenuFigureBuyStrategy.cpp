@@ -224,7 +224,11 @@ static int BuyFigure(void* user, MenuScrollVariable* menu) {
     MenuFigureBuyStrategy* s = (MenuFigureBuyStrategy*)user;
     int id = s->mFigures[s->mResult];
     fn_80006D68(id);
-    fn_80006A80(-Figure(id).mPrice);
+    if ((u8)id >= 15) { // Figure(id) written out, as in BuyAccessory
+        while (true) {
+        }
+    }
+    fn_80006A80(-lbl_2_rodata_420C[id].mPrice);
     fn_2_4B554(s->mOwner, id);
     return 3;
 }

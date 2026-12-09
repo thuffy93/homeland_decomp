@@ -206,7 +206,11 @@ static int BuyAccessory(void* user, MenuScrollVariable* menu) {
     MenuAccessoryBuyStrategy* s = (MenuAccessoryBuyStrategy*)user;
     u32 id = s->mAccessories[s->mResult];
     fn_80006C78(id);
-    fn_80006A80(-Accessory(id).mPrice);
+    if (id >= 60) { // Accessory(id) inline here: a reference keeps the table last in the add
+        while (true) {
+        }
+    }
+    fn_80006A80(-lbl_2_rodata_3AE8[id].mPrice);
     fn_2_4B4FC(s->mOwner, id);
     return 3;
 }
