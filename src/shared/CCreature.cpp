@@ -3455,7 +3455,7 @@ extern "C" void fn_3_26F58(CCreature* c, const u8* msg) {
         }
     }
     reaction->mParams[kind - 0xD] = level;
-    reaction->Play(kind, ((const s8*)msg)[4]);
+    reaction->Play(kind, (s8)msg[4]);
 }
 
 
