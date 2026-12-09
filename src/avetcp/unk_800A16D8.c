@@ -273,6 +273,7 @@ s32 fn_800A1C1C(void) {
 }
 
 void fn_800A1D1C(Block* b, Block** left, Block** right) {
+    FreeList* fl = sFree;
     s32 l = b->mLevel;
     Block* r;
 
@@ -281,11 +282,11 @@ void fn_800A1D1C(Block* b, Block** left, Block** right) {
         *right = 0;
         return;
     }
-    LIST_REMOVE(b, l);
+    FL_REMOVE(fl, b, l);
     b->mUsed = 1;
     b->mLevel = l - 1;
     b->mSplits++;
-    LIST_APPEND(b, b->mLevel);
+    FL_APPEND(fl, b, b->mLevel);
     b->mUsed = 0;
     b->mSize = 0;
     *left = b;
@@ -293,7 +294,7 @@ void fn_800A1D1C(Block* b, Block** left, Block** right) {
     r->mData = (u8*)r + 0x20;
     r->mLevel = l - 2;
     r->mSplits = 0;
-    LIST_APPEND(r, r->mLevel);
+    FL_APPEND(fl, r, r->mLevel);
     r->mUsed = 0;
     r->mSize = 0;
     *right = r;
