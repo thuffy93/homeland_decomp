@@ -244,7 +244,7 @@ void CMonster::UpdateBinders() {
     }
 }
 
-void CMonster::StartBind() {
+void CMonster::StartBind(CCreature* binder) {
     mStates.Change(new (this) StateCMonsterBind);
 }
 

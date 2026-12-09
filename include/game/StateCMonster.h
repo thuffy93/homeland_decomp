@@ -62,7 +62,7 @@ public:
     void EndPreBind();
     u8 HasPreBinder();
     void UpdateBinders();
-    void StartBind();
+    void StartBind(CCreature* binder); // (the binder is unused)
     void EndBind();
     virtual u8 CanGuard();
     u8 IsBoundBy(CCreature* other);

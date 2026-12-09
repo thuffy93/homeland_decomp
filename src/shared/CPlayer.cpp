@@ -471,7 +471,7 @@ void CPlayer::VF0(CCreature* other) {
     BindEntry key = {0, 1};
     key.mId = monster->mBeamNode;
     if (AddBinder(player->mBinders, key)) {
-        monster->StartBind();
+        monster->StartBind(player);
     }
     fn_3_83E94();
 }
