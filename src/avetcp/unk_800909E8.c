@@ -81,6 +81,34 @@ void fn_800909E8(void) {
     FIELD(st, s16 *, 4) = 0;
 }
 
+/* A neighbour cache entry (0x48 bytes, tagged "NCE"). */
+typedef struct Nce {
+    /* 0x00 */ u8 mTag[3];
+    /* 0x03 */ u8 mUsed;
+    /* 0x04 */ s16 mProbe; /* 0..4: the probe state */
+    /* 0x06 */ s16 m06;
+    /* 0x08 */ s16 mIf;
+    /* 0x0A */ s16 mTimer;
+    /* 0x0C */ u8 mFlags; /* 0x80: report when dropped */
+    /* 0x0D */ u8 unk0D[3];
+    /* 0x10 */ u8 *mPending;
+    /* 0x14 */ s16 mTries;
+    /* 0x16 */ u8 mAddr[16];
+    /* 0x26 */ s16 m26;
+    /* 0x28 */ u8 unk28[0x20];
+} Nce;
+
+/* A destination entry (0x24 bytes, tagged "DLE"). */
+typedef struct Dle {
+    /* 0x00 */ u8 mTag[3];
+    /* 0x03 */ u8 mUsed;
+    /* 0x04 */ s16 mIf;
+    /* 0x06 */ s16 m06;
+    /* 0x08 */ s16 mTimer;
+    /* 0x0A */ u8 unk0A[0xA];
+    /* 0x14 */ u8 mAddr[16];
+} Dle;
+
 /* Sets up the three tables (tagged "PEN", "DLE", "NCE") and starts the
  * one-second ager. */
 s32 fn_80090A34(void) {
@@ -89,6 +117,7 @@ s32 fn_80090A34(void) {
     s16 i;
     s32 buf;
     u8 *e;
+    Nce *n;
     u8 *found;
     u8 *tab = lbl_804A2330;
     s16 step;
@@ -113,29 +142,29 @@ s32 fn_80090A34(void) {
         e[3] = 0;
         FIELD(e, s16 *, 6) = 0;
     }
-    for (i = FIELD(tab, s16 *, 2), e = FIELD(tab, u8 **, 0xC); i > 0; i--, e += 0x48) {
-        e[0] = 'N';
-        e[1] = 'C';
-        e[2] = 'E';
-        e[0xC] = 0;
-        FIELD(e, u8 **, 0x10) = NULL;
-        if (FIELD(e, u8 **, 0x10) != NULL) {
-            FIELD(e, u8 **, 0x10)[3] = 0;
-            FIELD(e, u8 **, 0x10) = NULL;
+    for (i = FIELD(tab, s16 *, 2), n = FIELD(tab, Nce **, 0xC); i > 0; i--, n++) {
+        n->mTag[0] = 'N';
+        n->mTag[1] = 'C';
+        n->mTag[2] = 'E';
+        n->mFlags = 0;
+        n->mPending = NULL;
+        if (n->mPending != NULL) {
+            n->mPending[3] = 0;
+            n->mPending = NULL;
         }
-        if (e[0xC] & 0x80) {
-            found = (u8 *)fn_8009356C((s32)(e + 0x16));
+        if (n->mFlags & 0x80) {
+            found = (u8 *)fn_8009356C((s32)n->mAddr);
             if (found == NULL) {
-                one[0] = e + 0x16;
-                fn_8008CAB4(FIELD(e, s16 *, 8), 6, one);
+                one[0] = n->mAddr;
+                fn_8008CAB4(n->mIf, 6, one);
             } else {
                 both[1] = found + 0x14;
-                both[0] = e + 0x16;
-                fn_8008CAB4(FIELD(e, s16 *, 8), 7, both);
+                both[0] = n->mAddr;
+                fn_8008CAB4(n->mIf, 7, both);
             }
         }
-        e[3] = 0;
-        FIELD(e, s16 *, 0x26) = 0;
+        n->mUsed = 0;
+        n->m26 = 0;
     }
     fn_80094D08(0x3E8, 1, fn_80090BE4);
     return 0;
@@ -304,63 +333,45 @@ void fn_80091058(void) {
     u8 *one[1];
     u8 *both[2];
     s16 i;
-    u8 *e;
-    u8 *live = NULL;
-    u8 *expired = NULL;
-    u8 *m;
+    Dle *e;
+    Dle *live = NULL;
+    Dle *expired = NULL;
+    Nce *m;
     u8 *tab = lbl_804A2330;
 
-    for (i = FIELD(tab, s16 *, 4), e = FIELD(tab, u8 **, 0x10); i > 0; i--, e += 0x24) {
-        if (e[3] == 1) {
-            s16 left = FIELD(e, s16 *, 8);
-            if (left > 1) {
-                FIELD(e, s16 *, 8) = left - 1;
+    for (i = FIELD(tab, s16 *, 4), e = FIELD(tab, Dle **, 0x10); i > 0; i--, e++) {
+        if (e->mUsed == 1) {
+            if (e->mTimer > 1) {
+                e->mTimer--;
                 live = e;
             } else {
-                e[3] = 0;
+                e->mUsed = 0;
                 expired = e;
-                FIELD(e, s16 *, 6) = 0;
+                e->m06 = 0;
             }
         }
     }
     if (expired != NULL) {
-        for (i = FIELD(tab, s16 *, 2), m = FIELD(tab, u8 **, 0xC); i > 0; i--, m += 0x48) {
-            if (m[3] == 1 && fn_80074920(m + 0x16, expired + 0x14, 0x10) == 0) {
+        for (i = FIELD(tab, s16 *, 2), m = FIELD(tab, Nce **, 0xC); i > 0; i--, m++) {
+            if (m->mUsed == 1 && fn_80074920(m->mAddr, expired->mAddr, 0x10) == 0) {
                 goto found;
             }
         }
         m = NULL;
 found:
         if (m != NULL) {
-            m[0xC] &= ~0x80;
+            m->mFlags &= ~0x80;
         }
         if (live != NULL) {
-            both[0] = expired + 0x14;
-            both[1] = live + 0x14;
-            fn_8008CAB4(FIELD(live, s16 *, 4), 7, both);
+            both[0] = expired->mAddr;
+            both[1] = live->mAddr;
+            fn_8008CAB4(live->mIf, 7, both);
             return;
         }
-        one[0] = expired + 0x14;
-        fn_8008CAB4(FIELD(expired, s16 *, 4), 6, one);
+        one[0] = expired->mAddr;
+        fn_8008CAB4(expired->mIf, 6, one);
     }
 }
-
-/* A neighbour cache entry (0x48 bytes, tagged "NCE"). */
-typedef struct Nce {
-    /* 0x00 */ u8 mTag[3];
-    /* 0x03 */ u8 mUsed;
-    /* 0x04 */ s16 mProbe; /* 0..4: the probe state */
-    /* 0x06 */ s16 m06;
-    /* 0x08 */ s16 mIf;
-    /* 0x0A */ s16 mTimer;
-    /* 0x0C */ u8 mFlags; /* 0x80: report when dropped */
-    /* 0x0D */ u8 unk0D[3];
-    /* 0x10 */ u8 *mPending;
-    /* 0x14 */ s16 mTries;
-    /* 0x16 */ u8 mAddr[16];
-    /* 0x26 */ s16 m26;
-    /* 0x28 */ u8 unk28[0x20];
-} Nce;
 
 /* Runs the neighbour entries' timers: a probe is resent until its tries
  * run out, then the entry is dropped (and its address reported). */
