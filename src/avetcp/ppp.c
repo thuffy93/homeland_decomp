@@ -986,12 +986,12 @@ s32 fn_80076E60(u8 *arg0) {
 }
 
 s32 fn_80076E88(u8 *arg0) {
-    u8 *temp_r4 = arg0 + 0xA0;
+    u8 *p = arg0 + 0xA0;
 
-    FIELD(arg0, s8 *, 0xA0) = 1;
-    FIELD(arg0, u8 *, 0xA2) |= 0x10;
-    FIELD(arg0, u8 *, 2) |= 0x10;
-    FIELD(temp_r4, u8 *, 3) = (u8) FIELD(temp_r4, u8 *, 4);
+    p[0] = 1;
+    arg0[0xA2] |= 0x10;
+    arg0[2] |= 0x10;
+    p[3] = p[4];
     return 0;
 }
 

@@ -291,18 +291,21 @@ s32 fn_8007DA88(u8 *arg0, u8 *arg1, u8 *arg2) {
 }
 
 
-void fn_8007DB38(u8 *arg0) {
-    u8 temp_r0;
-
-    if ((u32) FIELD(arg0, u32 *, 0x30) != 0U) {
-        FIELD(arg0, s8 *, 2) = 0;
-        temp_r0 = FIELD(arg0, u8 *, 0);
-        switch ((s32) temp_r0) {                    /* irregular */
+/* Closes an FSM that is starting or open: stops its timer when it was
+ * waiting on one. */
+void fn_8007DB38(u8 *fsm) {
+    if (FIELD(fsm, u32 *, 0x30) != 0) {
+        fsm[2] = 0;
+        switch (fsm[0]) {
+        case 0:
+            break;
         case 2:
-            fn_8007FC38(arg0 + 0x10);
+            fn_8007FC38(fsm + 0x10);
             /* fallthrough */
-        default:
-            FIELD(arg0, u8 *, 0) = 0U;
+        case 1:
+        case 5:
+        case 6:
+            fsm[0] = 0;
             break;
         }
     }

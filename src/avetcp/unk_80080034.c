@@ -451,17 +451,20 @@ s32 fn_80080B30(void) {
     return 0;
 }
 
-s32 fn_80080BD4(s16 arg0) {
-    switch (arg0) {                                 /* irregular */
+/* The PPP line's up (0x82) and down (0x81) events. */
+s32 fn_80080BD4(s16 ev) {
+    u8 *g = lbl_804A0820;
+
+    switch (ev) {
     case 0x82:
-        if ((u8) lbl_804A0820 == 0) {
-            FIELD(lbl_804A0820, u8 *, 0) = 1;
+        if (g[0] == 0) {
+            g[0] = 1;
         }
-        fn_800784B8(lbl_804A0820 + 4);
+        fn_800784B8(g + 4);
         return 0;
     case 0x81:
-        fn_800783BC(lbl_804A0820 + 4);
-        FIELD(lbl_804A0820, u8 *, 0) = 0;
+        fn_800783BC(g + 4);
+        g[0] = 0;
         return 0;
     default:
         return -1;
