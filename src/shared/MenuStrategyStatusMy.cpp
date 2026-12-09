@@ -252,7 +252,7 @@ MenuStrategyStatusMy::MenuStrategyStatusMy(CCreature* player) {
 }
 
 extern "C" {
-u8 fn_3_6C68C();
+u8 fn_3_6C68C(const MenuStrategyStatusMy* s);
 int fn_3_6C6C0(const MenuStrategyStatusMy* s);
 u8 fn_3_6C714(const MenuStrategyStatusMy* s);
 u8 fn_3_6C778(const MenuStrategyStatusMy* s);
@@ -320,22 +320,6 @@ static s16 sCurves[5][11] = {
     {0x0000, 0x001D, 0x003A, 0x0057, 0x0074, 0x0091, 0x00AE, 0x00CB, 0x00E8, 0x0105, 0x0122},
 };
 
-// A page arrow's colour: white faded in, darkened when not focused.
-static inline void DrawArrow(const MenuStrategyStatusMy* s, s16 alpha, const TexRect* uv, s16 x0, s16 y0, s16 x1,
-                             s16 y1) {
-    Color c(0xFF, 0xFF, 0xFF, alpha);
-    if (!(s->mFrame->mFrameFlags & 1)) {
-        TextColor t = (s->mFrame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4;
-        c.r = c.r * t.r / 0xFF;
-        c.g = c.g * t.g / 0xFF;
-        c.b = c.b * t.b / 0xFF;
-        c.a = c.a * t.a / 0xFF;
-    }
-    fn_8002F108();
-    fn_8002FAA4(1, 3, *(TextColor*)&c);
-    fn_8002FC3C(uv, x0, y0, x1, y1, 0);
-    fn_8002FC38();
-}
 
 // The labels. The target is the English r3 translation, which rewrote the
 // alone module's copies in place (a leading NUL blanks a label); the
@@ -372,7 +356,7 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     sCurves[2][9] = 0x122;
     sCurves[2][10] = 0x122;
     fn_3_6DAA4(this, pos);
-    if (fn_3_6C68C()) {
+    if (fn_3_6C68C(this)) {
         fn_8002FFD4();
         lbl_804D7CDC = 0x140;
         lbl_804D7CE6 = 2;
@@ -386,14 +370,11 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
             while (true) {
             }
         }
-        fn_8002DF28(pos.x + x + 0x12, pos.y + 0x46, 0, STR_POINTS);
+        fn_8002DF28(pos.x + 0x12 + x, pos.y + 0x46, 0, STR_POINTS);
         return;
     }
     fn_3_6DB3C(this, pos);
-    MenuPoint line;
-    line.x = pos.x;
-    line.y = pos.y + 0x17;
-    ((MenuStrategyStatus*)this)->DrawLine(line, 0x122);
+    ((MenuStrategyStatus*)this)->DrawLine(MenuPoint(pos.x, pos.y + 0x17), 0x122);
     GXSetScissor(pos.x, 0, 0x122, 0x1E0);
     if (mOutPage != -1 || mInPage != -1) {
         if (mOutPage != -1) {
@@ -410,16 +391,40 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         fn_3_6CE34(this, mPage, pos);
     }
     GXSetScissor(0, 0, lbl_801ACACC[2], lbl_801ACACC[3]);
+    // The page arrows: white faded in, darkened when not focused. Written out
+    // twice: the original computes the corners after the colour calls.
     if (mLeftAlpha > 0) {
-        DrawArrow(this, mLeftAlpha, &lbl_800F47A8, pos.x - 0x18, pos.y + 0x3C, pos.x, pos.y + 0x54);
+        Color c(0xFF, 0xFF, 0xFF, mLeftAlpha);
+        if (!(mFrame->mFrameFlags & 1)) {
+            TextColor t = (mFrame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4;
+            c.r = c.r * t.r / 0xFF;
+            c.g = c.g * t.g / 0xFF;
+            c.b = c.b * t.b / 0xFF;
+            c.a = c.a * t.a / 0xFF;
+        }
+        fn_8002F108();
+        fn_8002FAA4(1, 3, *(TextColor*)&c);
+        fn_8002FC3C(&lbl_800F47A8, pos.x - 0x18, pos.y + 0x3C, pos.x, pos.y + 0x54, 0);
+        fn_8002FC38();
     }
     if (mRightAlpha > 0) {
-        DrawArrow(this, mRightAlpha, &lbl_800F47B8, pos.x + 0x122, pos.y + 0x3C, pos.x + 0x13A, pos.y + 0x54);
+        Color c(0xFF, 0xFF, 0xFF, mRightAlpha);
+        if (!(mFrame->mFrameFlags & 1)) {
+            TextColor t = (mFrame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4;
+            c.r = c.r * t.r / 0xFF;
+            c.g = c.g * t.g / 0xFF;
+            c.b = c.b * t.b / 0xFF;
+            c.a = c.a * t.a / 0xFF;
+        }
+        fn_8002F108();
+        fn_8002FAA4(1, 3, *(TextColor*)&c);
+        fn_8002FC3C(&lbl_800F47B8, pos.x + 0x122, pos.y + 0x3C, pos.x + 0x13A, pos.y + 0x54, 0);
+        fn_8002FC38();
     }
 }
 
 // The territory battle's screen.
-extern "C" u8 fn_3_6C68C() {
+extern "C" u8 fn_3_6C68C(const MenuStrategyStatusMy* s) {
     if (lbl_804D6DA4 == 1 && CAM(int, 0x104) == 2) {
         return 1;
     }
@@ -428,7 +433,7 @@ extern "C" u8 fn_3_6C68C() {
 
 // The pages: the party's (with a party), the stats and the conditions.
 extern "C" int fn_3_6C6C0(const MenuStrategyStatusMy* s) {
-    if (fn_3_6C68C()) {
+    if (fn_3_6C68C(s)) {
         return 1;
     }
     return (s->mPartyCount > 0) + 2;
