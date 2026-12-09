@@ -1607,7 +1607,7 @@ s16 fn_80087A60(u8* dst, s8* src, s16 len) {
             fn_80074960(dst, src, len - n);
             return len;
         }
-        n = c + n + 1;
+        n += c + 1;
     }
     return n;
 }

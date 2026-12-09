@@ -99,7 +99,7 @@ s32 fn_8008398C(s32 a, s32 b, s32 len, u8* frame);      /* hands a frame to IP *
 void fn_80094C80(void (*task)(void));                   /* stops a timer task */
 void fn_80094D08(s32 ms, s32 a, void (*task)(void), s32 b); /* starts one */
 void fn_800A1790(u8* frame);                            /* frees a frame */
-u8* fn_800A19BC(u16 len);                               /* allocates one */
+u8* fn_800A19BC(u32 len);                               /* allocates one */
 EtherDesc* fn_800A1C10(u8* frame);                      /* its descriptor */
 s16 fn_800A1C1C(void);
 void fn_800A1C18(void);
@@ -386,8 +386,7 @@ s32 fn_800A2784(void* data, int len) {
     u8* frame;
     EtherDesc* d;
 
-    n = len;
-    frame = fn_800A19BC(n);
+    frame = fn_800A19BC(n = len);
     if (frame == 0) {
         return -1;
     }
@@ -620,38 +619,36 @@ void fn_800A2DD8(u8* frame, s32 len) {
 
 /* The driver's receive-buffer callback: a buffer for a frame of len bytes
  * of the given ethertype. */
+/* A frame buffer of len bytes for protocol type: from IP's receive
+   slots or the buddy pool, by how the protocol was registered. */
 s32 fn_800A2E14(u16 type, s32 len) {
-    u8 desc[0xC];
-    u16 t;
-    s32 buf;
-    s16 n;
-    s32 i;
+    struct {
+        u8 mAddrs[0xC];
+        u16 mType;
+    } hdr;
     EtherIf* e;
+    s32 i;
+    s32 buf;
+    s32 unused; /* the original left one: it sizes the frame */
 
     e = &gEth;
     buf = 0;
     if (len <= 0 || len > 0x5EE) {
         return 0;
     }
-    n = e->mProtoCount;
-    i = 0;
-    if (gEth.mProtoCount > 0) {
-        do {
-            if (e->mProtos[0].mKind != 0 && e->mProtos[0].mType == type) {
-                switch (gEth.mProtos[i].mKind) {
-                case 1:
-                    t = type;
-                    buf = fn_8008398C(0, 0, len - 4, desc);
-                    break;
-                case 2:
-                    buf = (s32)fn_800A19BC(len);
-                    break;
-                }
+    for (i = 0; i < e->mProtoCount; i++) {
+        if (e->mProtos[i].mKind != 0 && e->mProtos[i].mType == type) {
+            switch (e->mProtos[i].mKind) {
+            case 1:
+                hdr.mType = type;
+                buf = fn_8008398C(0, 0, len - 4, (u8 *)&hdr);
+                break;
+            case 2:
+                buf = (s32)fn_800A19BC(len);
                 break;
             }
-            e = (EtherIf*)((u8*)e + 4);
-            i++;
-        } while (--n != 0);
+            break;
+        }
     }
     return buf;
 }
