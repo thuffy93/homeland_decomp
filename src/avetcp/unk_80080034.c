@@ -66,105 +66,117 @@ s16 fn_80080C5C(s32 arg0, s16 arg1);
 s16 fn_80080F58(s32 arg2, s32 arg3);
 s16 fn_8008100C(u8 *arg0);
 
-s32 fn_80080034(void) {
-    u16 sp8;
-    u16 temp_r5_2;
-    u8 *temp_r3;
-    u8 *temp_r5;
-    u8 temp_r4;
-    u8 var_r29;
-    u8 var_r7;
+/* A received PPP frame (lbl_804D8BB0) and the buffer pool it comes from. */
+typedef struct PppRxFrame {
+    u8 *mData;
+    u16 mLen;
+} PppRxFrame;
+typedef struct PppRxPool {
+    s32 mHdrSize;
+    u8 pad4[0x14];
+    u32 mMem; /* 0x18 */
+} PppRxPool;
 
-    if ((s16) lbl_804D8B60 == 0xA) {
+/* Polls for received PPP data: over PPPoE whole frames, else HDLC-framed
+ * bytes (0x7E flags, 0x7D escapes, CRC-16 FCS) from the serial port.
+ * Returns 1 when it has passed a frame up. */
+s32 fn_80080034(void) {
+    u8 *rx = lbl_804A1FF8;
+    u16 n;
+    PppRxPool *pool;
+    u16 proto;
+    u8 *d;
+    u8 c;
+    u32 m;
+    u16 *lp;
+
+    if ((s16)lbl_804D8B60 == 0xA) {
         if (fn_800A54AC(0x7FFF) == 0) {
             lbl_804D8B60 = 1;
         }
         return 0;
     }
-    if ((s16) lbl_804D8B50 != 0) {
-loop_6:
-        lbl_804D8BB0 = FIELD(lbl_804A0C90, u8 **, 0x18);
-        FIELD(lbl_804D8BB0, u8 **, 0) = (u8 *) (FIELD(lbl_804A0C90, u8 **, 0x18) + ((FIELD(lbl_804A0C90, s32 *, 0) + 0x83) & 0xFFFFFFFC));
-        FIELD(lbl_804D8BB0, u16 *, 4) = 0U;
-        if ((fn_80072B1C(0x5D6, FIELD(lbl_804D8BB0, u8 **, 0), lbl_804D8BB0 + 4, FIELD(lbl_804A0C90, u8 **, 0x18)) == 0) && ((u16) FIELD(lbl_804D8BB0, u16 *, 4) >= 1U)) {
+    if ((s16)lbl_804D8B50 != 0) {
+        pool = (PppRxPool *)lbl_804A0C90;
+        do {
+            m = pool->mMem;
+            lbl_804D8BB0 = (u8 *)m;
+            ((PppRxFrame *)lbl_804D8BB0)->mData = (u8 *)(m + ((pool->mHdrSize + 0x83) & ~3));
+            ((PppRxFrame *)lbl_804D8BB0)->mLen = 0;
+            if (fn_80072B1C(0x5D6, ((PppRxFrame *)lbl_804D8BB0)->mData, &((PppRxFrame *)lbl_804D8BB0)->mLen, m) != 0 ||
+                ((PppRxFrame *)lbl_804D8BB0)->mLen < 1) {
+                break;
+            }
             fn_80073DF8(lbl_804D8B6C);
-            temp_r5 = FIELD(lbl_804D8BB0, u8 **, 0);
-            temp_r4 = FIELD(temp_r5, u8 *, 0);
-            var_r29 = temp_r4;
-            if (!(temp_r4 & 1)) {
-                var_r29 = (FIELD(temp_r5, u8 *, 1) & ~0xFFFFFF00) | (temp_r4 << 8);
+            d = ((PppRxFrame *)lbl_804D8BB0)->mData;
+            proto = d[0];
+            if (!(proto & 1)) {
+                proto = proto << 8 | d[1];
             }
-            fn_800803A8(0 /* arity */);
-            if (((u16) var_r29 == 0x21) || ((u16) var_r29 == 0x2D) || ((u16) var_r29 == 0x2F)) {
-                goto loop_6;
-            }
-        }
-        if (((s16) lbl_804D8B60 == 4) && (fn_80072A80() == 0)) {
+            fn_800803A8((u8 **)lbl_804D8BB0);
+        } while (proto == 0x21 || proto == 0x2D || proto == 0x2F);
+        if ((s16)lbl_804D8B60 == 4 && fn_80072A80() == 0) {
             lbl_804D8B60 = 5;
         }
         return 0;
     }
-    if ((u8 *) lbl_804D8BB4 == NULL) {
-        lbl_804D8BB4 = lbl_804A1FF8;
+    if (lbl_804D8BB4 == NULL) {
+        lbl_804D8BB4 = rx;
         lbl_804D8BB0 = NULL;
         lbl_804D8BC0 = 0xFFFF;
         lbl_804D8BBC = 0;
-        lbl_804D8BB8 = lbl_804A1FF8;
+        lbl_804D8BB8 = rx;
     }
-loop_20:
-    if ((u8 *) lbl_804D8BB4 == (u8 *) lbl_804D8BB8) {
-        if ((fn_80072B1C(0x200, lbl_804A1FF8, &sp8) == 0) && (sp8 >= 1U)) {
-            lbl_804D8BB4 = lbl_804A1FF8;
-            lbl_804D8BB8 = &(lbl_804A1FF8)[sp8];
-            goto block_24;
-        }
-        if (((u16) (lbl_804D8B60 - 3) <= 1U) && (fn_80072A80() == 0)) {
-            if ((lbl_804D8B64 != NULL) && ((s16) lbl_804D8B60 == 4)) {
-                fn_80074188(lbl_804A1FE8);
-                lbl_804D8B64(-1, 0);
-                fn_800741A8(lbl_804A1FE8);
+    pool = (PppRxPool *)lbl_804A0C90;
+    for (;;) {
+        if (lbl_804D8BB4 == lbl_804D8BB8) {
+            if (fn_80072B1C(0x200, rx, &n) != 0 || n < 1) {
+                break;
             }
-            lbl_804D8B60 = 5;
+            lbl_804D8BB4 = rx;
+            lbl_804D8BB8 = rx + n;
         }
-        return 0;
-    }
-block_24:
-    temp_r3 = lbl_804D8BB4;
-    lbl_804D8BB4 = temp_r3 + 1;
-    var_r7 = *temp_r3;
-    if (var_r7 == 0x7E) {
-        if (((void *) lbl_804D8BB0 != NULL) && ((u16) FIELD(lbl_804D8BB0, u16 *, 4) < 0x800U) && ((u16) lbl_804D8BC0 == -0xF48U)) {
-            fn_8007C760(&lbl_804D8BB0, fn_8007C794() - 2);
-            fn_80073DF8(lbl_804D8B6C);
-            fn_800803A8((u8 **)(lbl_804D8BB0));
+        c = *lbl_804D8BB4++;
+        if (c == 0x7E) {
+            if (lbl_804D8BB0 != NULL && ((PppRxFrame *)lbl_804D8BB0)->mLen < 0x800 && lbl_804D8BC0 == 0xF0B8) {
+                fn_8007C760(&lbl_804D8BB0, fn_8007C794() - 2);
+                fn_80073DF8(lbl_804D8B6C);
+                fn_800803A8((u8 **)lbl_804D8BB0);
+                lbl_804D8BB0 = NULL;
+                return 1;
+            }
             lbl_804D8BB0 = NULL;
-            return 1;
-        }
-        lbl_804D8BB0 = NULL;
-        goto loop_20;
-    }
-    if (var_r7 == 0x7D) {
-        lbl_804D8BBC |= 1;
-    } else {
-        if ((void *) lbl_804D8BB0 == NULL) {
-            lbl_804D8BB0 = FIELD(lbl_804A0C90, u8 **, 0x18);
-            FIELD(lbl_804D8BB0, u8 **, 0) = (u8 *) (FIELD(lbl_804A0C90, u8 **, 0x18) + ((FIELD(lbl_804A0C90, s32 *, 0) + 0x83) & 0xFFFFFFFC));
-            FIELD(lbl_804D8BB0, u16 *, 4) = 0U;
-            lbl_804D8BBC = 0;
-            lbl_804D8BC0 = 0xFFFF;
-        }
-        if (lbl_804D8BBC & 1) {
-            lbl_804D8BBC &= 0xFFFFFFFE;
-            var_r7 ^= 0x20;
-        }
-        temp_r5_2 = FIELD(lbl_804D8BB0, u16 *, 4);
-        if (temp_r5_2 < 0x800U) {
-            FIELD(lbl_804D8BB0, u16 *, 4) = (u16) (temp_r5_2 + 1);
-            FIELD(lbl_804D8BB0, u8 **, 0)[temp_r5_2] = var_r7;
-            lbl_804D8BC0 = ((s32) lbl_804D8BC0 >> 8) ^ *(lbl_80175F90 + (((lbl_804D8BC0 ^ var_r7) * 2) & 0x1FE));
+        } else if (c == 0x7D) {
+            lbl_804D8BBC |= 1;
+        } else {
+            if (lbl_804D8BB0 == NULL) {
+                m = pool->mMem;
+                lbl_804D8BB0 = (u8 *)m;
+                ((PppRxFrame *)lbl_804D8BB0)->mData = (u8 *)(m + ((pool->mHdrSize + 0x83) & ~3));
+                ((PppRxFrame *)lbl_804D8BB0)->mLen = 0;
+                lbl_804D8BBC = 0;
+                lbl_804D8BC0 = 0xFFFF;
+            }
+            if (lbl_804D8BBC & 1) {
+                lbl_804D8BBC &= ~1;
+                c ^= 0x20;
+            }
+            lp = &((PppRxFrame *)lbl_804D8BB0)->mLen;
+            if (*lp < 0x800) {
+                ((PppRxFrame *)lbl_804D8BB0)->mData[(*lp)++] = c;
+                lbl_804D8BC0 = (lbl_804D8BC0 >> 8) ^ ((u16 *)lbl_80175F90)[(lbl_804D8BC0 ^ c) & 0xFF];
+            }
         }
     }
-    goto loop_20;
+    if ((u16)(lbl_804D8B60 - 3) <= 1 && fn_80072A80() == 0) {
+        if (lbl_804D8B64 != NULL && (s16)lbl_804D8B60 == 4) {
+            fn_80074188(*(u32 *)lbl_804A1FE8);
+            lbl_804D8B64(-1, 0);
+            fn_800741A8(*(u32 *)lbl_804A1FE8);
+        }
+        lbl_804D8B60 = 5;
+    }
+    return 0;
 }
 
 void fn_800803A8(u8 **arg0) {
