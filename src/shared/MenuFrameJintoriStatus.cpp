@@ -323,11 +323,13 @@ extern "C" void fn_3_62914(MenuFrameJintoriStatus* f, const MenuPoint* at, int w
     Piece(&lbl_800F46D8, x, y2, x1, y2 + 0x40);
     Piece(&lbl_800F46E8, x1, y2, x2, y2 + 0x40);
     Piece(&lbl_800F46F8, x2, y2, x3, y2 + 0x40);
+    s16 ty;
     s16 tx = x + 0x32;
-    s16 ty = y + 0x17;
+    ty = y + 0x17;
     Piece(&lbl_800F4718, tx, ty, tx + 0x78, ty + 0x18);
+    s16 by;
     s16 bx = x + 0x113;
-    s16 by = y + 0x1C;
+    by = y + 0x1C;
     Piece(&lbl_800F4708, bx, by, bx + 0x38, by + 0x10);
 }
 

@@ -714,8 +714,9 @@ extern "C" void fn_3_29C0C(const u8* msg) {
     flags.mBits[0] = 0;
     flags.mPos = 0;
     flags.mBits[0] = msg[0x57];
+    u8 f1;
     u8 f0 = flags.Next();
-    u8 f1 = flags.Next();
+    f1 = flags.Next();
     u8 hold = flags.Next();
     u8 f3 = flags.Next();
     u8 f4 = flags.Next();

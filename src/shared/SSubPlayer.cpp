@@ -104,8 +104,9 @@ extern "C" void fn_4_35F14(SSubPlayer* p) {
     s16 m1A = *(s16*)((u8*)p + 0x1A);
     s16 hp = p->mHp;
     Facing facing = *(const Facing*)&p->mFacing;
+    f32 a;
     f32 b = p->m5C;
-    f32 a = p->m58;
+    a = p->m58;
     u8 c = p->m162;
     s8 d = p->m161;
     u32 lookWord = look;

@@ -80,8 +80,9 @@ void SAbioBox::V90(int noWarp) {
     u16 id = mId;
     Facing facing = *(const Facing*)&mFacing;
     u16 m3E = this->m3EU;
+    f32 a;
     f32 b = m5C;
-    f32 a = m58;
+    a = m58;
     u8 c = m162;
     s8 d = m161;
     f32 x = mPos.x;

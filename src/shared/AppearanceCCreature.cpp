@@ -1256,8 +1256,9 @@ void AppearanceCCreature::V18() {
             }
         }
 
+        CCondition* conditions;
         u8 shown = 0;
-        CCondition* conditions = &mOwner->mShownCondition;
+        conditions = &mOwner->mShownCondition;
         if (mShadowOn2 && IsDrawn(mOwner)) {
             shown = 1;
         }

@@ -137,8 +137,9 @@ void MenuDirSelect::Strategy::Place() {
     pos.x = mPlayer->mPos.x;
     f32 z = mPlayer->mPos.y;
     pos.y = z;
+    f32 x;
     f32 y = 8.0f + GroundYAt(&pos);
-    f32 x = pos.x;
+    x = pos.x;
     DirNode* n = Root(mModel);
     n->mPos.x = x;
     n->mPos.y = y;

@@ -537,8 +537,9 @@ u8 CControllablePlayer::CanWalk() {
     u8 walked = 0;
     mWalkMode = 0;
     PlayerPad* pad = &mPad;
+    s8 last;
     u8 hit = 0;
-    s8 last = mWalkFlag;
+    last = mWalkFlag;
     mWalkFlag = fn_80022DE0(pad) ? fn_80022728(lbl_8030A138[pad->mPort].mStickX,
                                                 ((s8*)&lbl_8030A138[pad->mPort])[3])
                                  : -1;
@@ -786,8 +787,9 @@ static inline bool IsDead(CCreature* c) {
 
 static inline bool CanBind(CCreature* c) {
     bool big = false;
+    bool free;
     bool loose = false;
-    bool free = false;
+    free = false;
     bool can = false;
     if (!((Condition*)(c->V4C()))->IsActionBlocked() && !IsDead(c)) {
         can = true;

@@ -1951,8 +1951,9 @@ void CCreature::SetFlagPair(int index, int on) {
 // Whether the creature can be led (a free-standing monster).
 extern "C" u8 fn_3_2324C(CCreature* c) {
     u8 led = 0;
+    u8 boss;
     u8 notMonster = 1;
-    u8 boss = 0;
+    boss = 0;
     u8 still = 0;
     u8 ok = 1;
     if (((u8*)c->V4C())[2] != 3 && ((u8*)c->V4C())[0xB] != 0x10) {
@@ -2253,8 +2254,9 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     fn_80008F8C(&at, &back, 1.5f * dist);
     at.y = GroundY();
     int d = MotionParam10(motion, unk2);
+    int a;
     int b = MotionParamC(motion, unk2);
-    int a = MotionParam8(motion, unk2);
+    a = MotionParam8(motion, unk2);
     int length = MotionLength(motion, unk2);
     fn_3_9DBD4((u8*)gLocalPlayer + 0x72C, this, &eye, &at, frames, length, a, b, yaw, d);
 }

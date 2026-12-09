@@ -265,8 +265,9 @@ void SMonster::V90(int noWarp) {
     f32 b = m5C;
     f32 a = m58;
     s8 c = m162;
+    u32 lookWord;
     s8 d = m161;
-    u32 lookWord = look;
+    lookWord = look;
     u16 kind = unk2;
     f32 speed = CreatureSpeed(this);
     Facing facing = *(const Facing*)&mFacing;

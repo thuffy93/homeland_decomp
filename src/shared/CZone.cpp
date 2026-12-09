@@ -292,8 +292,9 @@ extern "C" void fn_3_82BBC() {
             while (true) {
             }
         }
+        u8 controllable;
         u16 type = c->mType;
-        u8 controllable = 0;
+        controllable = 0;
         if (type == 0x4011 || type == 0x4012) {
             controllable = 1;
         }

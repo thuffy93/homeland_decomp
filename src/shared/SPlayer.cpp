@@ -2259,8 +2259,9 @@ extern "C" void PlayerInit490(void* p, SCreature* owner, int a);
 // against the fastest of them, better when none faces it, and with the
 // escape charm (item 0x46).
 u8 SPlayer::CanEscape(Angle* dir) {
+    u8 unseen;
     s16 fastest = -1;
-    u8 unseen = 0;
+    unseen = 0;
     SCreatureList list = GetWatchers(1);
     for (int i = 0; i < list.mCount; i++) {
         SCreature* m = list[i];

@@ -622,8 +622,9 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
         wy = 0.0f;
     }
     y += sy * wy;
+    f32 left;
     f32 top = y - 20.0f * size;
-    f32 left = x - 116.0f * size;
+    left = x - 116.0f * size;
     f32 box[4];
     box[1] = top;
     box[0] = left + 16.0f * size;
