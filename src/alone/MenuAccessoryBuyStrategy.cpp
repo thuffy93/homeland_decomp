@@ -173,7 +173,7 @@ int MenuAccessoryBuyStrategy::Input(int sel, PlayerPad* pad) {
         MoneyText(text, 0);
         mMoney->SetCode((int)text);
     }
-    u32 id = mAccessories[sel];
+    int id = mAccessories[sel];
     if (id != 0xFF) {
         if (mDesc) {
             mDesc->mFlags &= ~0x20;
