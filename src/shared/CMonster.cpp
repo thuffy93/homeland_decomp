@@ -1,9 +1,14 @@
 // A monster on the client (alone and client): its action states (moving,
 // about to bind, binding, escaping), the players binding it, and the host
 // messages about it. Names are placeholders.
-// NONMATCHING (alone and client): every function scores 100%, but the
-// object differs: .text is 0x160 bytes larger than the original (extra
-// emitted functions?), and .rodata/.data/.bss are 4/4/7 bytes short.
+// NONMATCHING (alone and client): every function scores 100%, but .data
+// differs. The vtables (with their RTTI strings) come out in the reverse
+// order of their key functions: ours are handler, ActionStateCMonster,
+// CMonster; the original has CMonster, ActionStateCMonster, then the handler.
+// Declaring VBC (defined last) first in CMonster puts its vtable where the
+// original has it. Making the handler's Get inline gives every vtable the
+// original offset, but moves Get out of its place in .text. (The extra
+// 0x160 bytes of .text are weak copies dropped at link.)
 #include "game/StateCMonster.h"
 #include "game/StateCC.h"
 #include "game/StateCCP.h"
