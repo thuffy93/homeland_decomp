@@ -87,7 +87,7 @@ s32 fn_800740D4(s32 *id);
 void fn_80074188(void);
 void fn_800741A8(void);
 void fn_800741C8(u32 arg0);
-s32 fn_80074290(u8 *arg0);
+s32 fn_80074290(s32 *id);
 void fn_8007439C(u8 *arg0);
 void fn_800743CC(s32 arg0);
 void fn_800744C0(u8 *arg0);
@@ -550,56 +550,37 @@ void fn_800741C8(u32 arg0) {
     }
 }
 
-s32 fn_80074290(u8 *arg0) {
-    s32 temp_r29;
-    s32 var_r3;
-    u8 *temp_r30;
-    u8 *temp_r4;
-    u8 *temp_r4_2;
-    u8 *temp_r4_3;
-    u8 *temp_r4_4;
-    u8 *temp_r4_5;
-    u8 *temp_r4_6;
+/* A stack lock (0x20 bytes, over the pool queues at 0xC00). */
+typedef struct AveLock {
+    /* 0x00 */ s32 mUsed;
+    /* 0x04 */ s32 mId;
+    /* 0x08 */ u8 mMutex[0x18];  /* an OSMutex */
+} AveLock;
 
-    temp_r4 = lbl_8049F250 + 0xC00;
-    var_r3 = 0;
-    if ((s32) FIELD(lbl_8049F250, s32 *, 0xC00) != 0) {
-        temp_r4_2 = temp_r4 + 0x20;
-        var_r3 = 1;
-        if ((s32) FIELD(temp_r4, s32 *, 0x20) != 0) {
-            temp_r4_3 = temp_r4_2 + 0x20;
-            var_r3 = 2;
-            if ((s32) FIELD(temp_r4_2, s32 *, 0x20) != 0) {
-                temp_r4_4 = temp_r4_3 + 0x20;
-                var_r3 = 3;
-                if ((s32) FIELD(temp_r4_3, s32 *, 0x20) != 0) {
-                    temp_r4_5 = temp_r4_4 + 0x20;
-                    var_r3 = 4;
-                    if ((s32) FIELD(temp_r4_4, s32 *, 0x20) != 0) {
-                        temp_r4_6 = temp_r4_5 + 0x20;
-                        var_r3 = 5;
-                        if ((s32) FIELD(temp_r4_5, s32 *, 0x20) != 0) {
-                            var_r3 = 6;
-                            if ((s32) FIELD(temp_r4_6, s32 *, 0x20) != 0) {
-                                var_r3 = 7;
-                                if ((s32) FIELD((temp_r4_6 + 0x20), s32 *, 0x20) != 0) {
-                                    var_r3 = 8;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+typedef struct AveLocks {
+    /* 0x000 */ u8 unk0[0xC00];
+    /* 0xC00 */ AveLock mLocks[8];
+} AveLocks;
+
+/* Make a lock; its id goes to *id. */
+s32 fn_80074290(s32 *id) {
+    AveLocks *g = (AveLocks *)lbl_8049F250;
+    AveLock *locks = g->mLocks;
+    AveLock *l;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (locks[i].mUsed == 0) {
+            break;
         }
     }
-    if (var_r3 >= 8) {
+    if (i >= 8) {
         return -1;
     }
-    temp_r29 = var_r3 << 5;
-    temp_r30 = lbl_8049F250 + temp_r29;
-    OSInitMutex(temp_r30 + 0xC08);
-    FIELD(temp_r30, s32 *, 0xC00) = 1;
-    *arg0 = FIELD((lbl_8049F250 + temp_r29), s32 *, 0xC04);
+    l = &g->mLocks[i];
+    OSInitMutex(l->mMutex);
+    l->mUsed = 1;
+    *id = g->mLocks[i].mId;
     return 0;
 }
 
