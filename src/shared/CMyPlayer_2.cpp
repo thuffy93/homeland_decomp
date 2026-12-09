@@ -1659,7 +1659,7 @@ extern "C" Item* fn_8001983C(ItemPool* pool, u16 index); // the pool's item at i
 extern ItemPool gItemPool;
 
 // The picked item, which must exist.
-extern "C" CItem* fn_3_2E6F4(CMyPlayer* p) {
+extern "C" CItem* fn_3_2E6F4(const CMyPlayer* p) {
     CItem* item = (CItem*)fn_8001983C(&gItemPool, (u16)(int)p->m714);
     if (!item) {
         while (true) {
@@ -1669,7 +1669,7 @@ extern "C" CItem* fn_3_2E6F4(CMyPlayer* p) {
 }
 
 // The picked item, if it still exists.
-extern "C" CItem* fn_3_2E72C(CMyPlayer* p) {
+extern "C" CItem* fn_3_2E72C(const CMyPlayer* p) {
     return (CItem*)fn_8001983C(&gItemPool, (u16)(int)p->m714);
 }
 
