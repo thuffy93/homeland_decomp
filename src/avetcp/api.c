@@ -847,8 +847,11 @@ s16 tcp_accept(s32 h, u32 cb, s32 a) {
 }
 
 s32 fn_8009EB78(s16 n, TcbCallback cb, s16 result, s32 a, s32 unused, s32 b) {
-    Tcb* t = TCB(n);
-    s16 r;
+    Tcb* t = gTcbTable;
+    s32 m = n;
+    s32 r;
+
+    t += m;
 
     if (cb != 0 && !(t->mAcceptWait.mFlags & 8)) {
         if (result >= 0) {
@@ -857,7 +860,7 @@ s32 fn_8009EB78(s16 n, TcbCallback cb, s16 result, s32 a, s32 unused, s32 b) {
         } else {
             r = result;
         }
-        cb(r, n, a, b);
+        cb(r, m, a, b);
         t->m2C8 = 0;
     } else {
         t->mAcceptWait.mResult = result;
