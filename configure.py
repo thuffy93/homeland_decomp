@@ -1581,7 +1581,7 @@ config.libs += [
             Object(Matching, "alone/CModeGameMoveZone.cpp", source="shared/CModeGameMoveZone.cpp"),
             Object(NonMatching, "alone/CModeGameFigure.cpp"),
             Object(NonMatching, "alone/CModeGameAccessory.cpp"),
-            Object(NonMatching, "alone/CModeGame.cpp", source="shared/CModeGame.cpp"),
+            Object(Matching, "alone/CModeGame.cpp", source="shared/CModeGame.cpp"),
             Object(Matching, "alone/CModeStateInit.cpp"),
             Object(NonMatching, "alone/CModeStateLoginServer.cpp", source="shared/CModeStateLoginServer.cpp"),
             Object(NonMatching, "alone/CStaticDiscLoader.cpp", source="shared/CStaticDiscLoader.cpp"),

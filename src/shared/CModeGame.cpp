@@ -30,7 +30,7 @@ void fn_80031240(int a);
 void fn_80031268();
 void fn_8000C980(void* log);
 void fn_8000586C(int mode, int a); // the next mode (main.dol)
-void fn_800060D8(int index, int a, int b, u8 c, u8 d);
+void fn_800060D8(int index, int a, int b, int c, int d); // c, d stored as bytes
 void fn_80006350(void (*cb)(int result)); // saves the settings (main.dol)
 void fn_8001BFB8();
 void fn_8001A830(void* a, int b, int c);
@@ -111,11 +111,16 @@ struct LinkState {
         mSaved = 0;
     }
     void Copy(const LinkState* src) {
-        u8 b = src->m2E;
-        u16 port = src->mPort;
-        u32 alt = src->mServerAlt;
-        u32 server = src->mServer;
-        int m = src->m10;
+        u8 b;
+        u16 port;
+        int m;
+        u32 server;
+        u32 alt;
+        b = src->m2E;
+        port = src->mPort;
+        alt = src->mServerAlt;
+        server = src->mServer;
+        m = src->m10;
         strcpy(mName, src->mName);
         m10 = m;
         strcpy(mPassword, src->mPassword);
@@ -180,9 +185,7 @@ public:
 #endif
 
 static CModeGame* sCurrent;
-#ifndef MODULE_ALONE
-static LinkState sSaved;
-#endif
+static LinkState sSaved; // alone defines it too, unused there
 
 static inline CSocketPS* Socket() {
     return (CSocketPS*)lbl_3_bss_54BE0;
