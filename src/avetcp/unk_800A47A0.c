@@ -60,7 +60,7 @@ s32 fn_800A4B40(u8 *arg0);
 s16 fn_800A4C08(u8 *arg0);
 s16 fn_800A4E10(void);
 s32 fn_800A4F88(u8 *arg0);
-void fn_800A51A0(s16 arg0, s16 arg1, u8 *arg2, s16 *arg3, s16 *arg4);
+void fn_800A51A0(s16 cmd, s16 k, u8 *word, s16 *nstr, s16 *nnum);
 s16 fn_800A5298(u8 *arg0, u8 *arg1, u8 **arg2);
 s32 fn_800A54AC(s16 arg0);
 s16 fn_800A5788();
@@ -450,41 +450,33 @@ s32 fn_800A4F88(u8 *arg0) {
     return fn_800A54AC(a->m4);
 }
 
-void fn_800A51A0(s16 arg0, s16 arg1, u8 *arg2, s16 *arg3, s16 *arg4) {
-    s16 temp_r26;
-    s16 temp_r6;
-    s16 var_r3;
-    s16 var_r7;
-    s32 temp_r25;
-    s32 temp_r31;
-    s32 temp_r5;
-    u8 temp_r0;
-    u8 *temp_r27;
+/* Stores a script command's argument k: a string (kind 0) into the next
+ * string slot, a decimal number (kind 1) into the next number slot; the
+ * argument list points at it. */
+void fn_800A51A0(s16 cmd, s16 k, u8 *word, s16 *nstr, s16 *nnum) {
+    s32 *kind = (s32 *)(lbl_800F5730 + cmd * 0x14) + k;
+    u8 *g = lbl_804A9118;
+    s16 n;
+    u8 *dst;
+    s16 i;
+    s16 v;
 
-    temp_r31 = arg1 * 4;
-    temp_r27 = lbl_800F5730 + (arg0 * 0x14) + temp_r31;
-    if ((s32) FIELD(temp_r27, s32 *, 4) == 0) {
-        temp_r26 = *arg3;
-        temp_r25 = FIELD(lbl_804A9118, s32 *, 8) + (temp_r26 * FIELD(lbl_804A9118, s16 *, 0xE));
-        fn_800748C0(temp_r25, arg2);
-        *(s32 *)((u8 *)FIELD(lbl_804A9118, s32 *, 0x10) + temp_r31) = temp_r25;
-        *arg3 = temp_r26 + 1;
+    if (kind[1] == 0) {
+        n = *nstr;
+        dst = FIELD(g, u8 **, 8) + n * FIELD(g, s16 *, 0xE);
+        fn_800748C0(dst, word);
+        FIELD(g, u8 ***, 0x10)[k] = dst;
+        *nstr = n + 1;
     }
-    if ((s32) FIELD(temp_r27, s32 *, 4) == 1) {
-        temp_r6 = *arg4;
-        var_r3 = 0;
-        var_r7 = 0;
-loop_5:
-        temp_r0 = *(arg2 + var_r3);
-        if (temp_r0 != 0) {
-            var_r7 = (temp_r0 + (var_r7 * 0xA)) - 0x30;
-            var_r3 += 1;
-            goto loop_5;
+    if (kind[1] == 1) {
+        n = *nnum;
+        v = 0;
+        for (i = 0; word[i] != 0; i++) {
+            v = word[i] + v * 10 - '0';
         }
-        temp_r5 = temp_r6 * 2;
-        *(s16 *)((u8 *)FIELD(lbl_804A9118, s32 *, 0x18) + temp_r5) = var_r7;
-        *(s32 *)((u8 *)FIELD(lbl_804A9118, s32 *, 0x10) + temp_r31) = FIELD(lbl_804A9118, s32 *, 0x18) + temp_r5;
-        *arg4 = temp_r6 + 1;
+        FIELD(g, s16 **, 0x18)[n] = v;
+        FIELD(g, s16 ***, 0x10)[k] = &FIELD(g, s16 **, 0x18)[n];
+        *nnum = n + 1;
     }
 }
 
