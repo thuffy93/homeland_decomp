@@ -82,22 +82,38 @@ u8 *fn_80093B3C(u8 *arg0, u16 arg1, u16 arg2, s8 arg3, u32 arg4, s32 arg5, u16 a
 u8 *fn_80093C78(u8 *arg0, u8 *arg1, u16 arg2, u16 arg3, u16 arg4, u8 arg5, s16 arg6);
 void fn_80094154(void);
 s32 fn_80094270(u8 *arg0);
-/* IP reassembly: the list of datagrams being put together. */
+/* IP reassembly: the list of datagrams being put together, and the
+ * fragments each one holds (0x18 bytes). */
+typedef struct ReasmFrag {
+    u8 unk0[4];
+    s16 mUsed;                 /* 0x04 */
+    u8 unk6[2];
+    u8 mBuf[0xC];              /* 0x08: the fragment's buffer */
+    struct ReasmFrag *mNext;   /* 0x14 */
+} ReasmFrag;
+
 typedef struct ReasmEntry {
     u8 unk0[4];
     s16 mUsed;                 /* 0x04 */
     u8 unk6[2];
     u8 mAddr[0x14];            /* 0x08: the sender (an AveAddr) */
     u32 mId;                   /* 0x1C */
-    u8 unk20[4];
+    u8 unk20[2];
+    u8 mTtl;                   /* 0x22: the timer ticks left */
+    u8 unk23;
     s16 m24;                   /* 0x24 */
     u8 unk26[2];
     struct ReasmEntry *mNext;  /* 0x28 */
+    ReasmFrag *mFrags;         /* 0x2C */
+    u8 unk30[4];
 } ReasmEntry;
 
 typedef struct ReasmState {
     s16 mCount;                /* 0x00 */
-    u8 unk2[0xE];
+    s16 mFragCount;            /* 0x02 */
+    u8 unk4[4];
+    ReasmEntry *mEntries;      /* 0x08 */
+    ReasmFrag *mFragPool;      /* 0x0C */
     ReasmEntry *mHead;         /* 0x10 */
     ReasmEntry *mTail;         /* 0x14 */
 } ReasmState;
@@ -501,57 +517,50 @@ loop_66:
     return temp_r3;
 }
 
+/* The reassembly timer: drops the datagrams whose time has run out. */
 void fn_80094154(void) {
-    s16 var_r24;
-    s16 var_r25;
-    u8 temp_r3;
-    u8 *temp_r22;
-    u8 *temp_r3_2;
-    u8 *var_r23;
-    u8 *var_r30;
-    u8 *var_r31;
+    ReasmState *st = (ReasmState *)lbl_804A2360;
+    ReasmEntry *e;
+    ReasmEntry *prev;
+    ReasmEntry *dead;
+    s16 i;
+    s16 k;
+    ReasmFrag *f;
+    ReasmFrag *fd;
+    ReasmEntry **head = &st->mHead;
+    ReasmEntry **tail = &st->mTail;
 
-    var_r30 = NULL;
-    var_r25 = 0;
-    var_r31 = FIELD(lbl_804A2360, u8 **, 0x10);
-loop_16:
-    if ((var_r31 != NULL) && (var_r25 < (s16) FIELD(lbl_804A2360, s16 *, 0))) {
-        if ((temp_r3 = FIELD(var_r31, u8 *, 0x22)) != 0) {
-            FIELD(var_r31, u8 *, 0x22) = (u8) (temp_r3 - 1);
+    prev = NULL;
+    for (i = 0, e = *head; e != NULL && i < st->mCount; i++) {
+        if (e->mTtl != 0) {
+            e->mTtl--;
         }
-        if ((u8) FIELD(var_r31, u8 *, 0x22) != 0) {
-            var_r30 = var_r31;
-            var_r31 = FIELD(var_r31, u8 **, 0x28);
+        if (e->mTtl != 0) {
+            prev = e;
+            e = e->mNext;
         } else {
-            fn_80094270(var_r31);
-            var_r23 = FIELD(var_r31, u8 **, 0x2C);
-            var_r24 = 0;
-loop_7:
-            if ((var_r23 != NULL) && (var_r24 < (s16) FIELD(lbl_804A2360, s16 *, 2))) {
-                temp_r22 = var_r23;
-                var_r23 = FIELD(var_r23, u8 **, 0x14);
-                fn_800814A0(temp_r22 + 8);
-                FIELD(temp_r22, s16 *, 4) = 0;
-                var_r24 += 1;
-                FIELD(temp_r22, s32 *, 0x14) = 0;
-                goto loop_7;
+            fn_80094270((u8 *)e);
+            for (k = 0, f = e->mFrags; f != NULL && k < st->mFragCount; k++) {
+                fd = f;
+                f = f->mNext;
+                fn_800814A0(fd->mBuf);
+                fd->mUsed = 0;
+                fd->mNext = NULL;
             }
-            if (var_r30 != NULL) {
-                FIELD(var_r30, u8 **, 0x28) = (u8 *) FIELD(var_r31, u8 **, 0x28);
+            if (prev != NULL) {
+                prev->mNext = e->mNext;
             } else {
-                FIELD(lbl_804A2360, u8 **, 0x10) = (u8 *) FIELD(var_r31, u8 **, 0x28);
+                *head = e->mNext;
             }
-            if ((u8 *) FIELD(lbl_804A2360, u8 **, 0x14) == var_r31) {
-                FIELD(lbl_804A2360, u8 **, 0x14) = var_r30;
+            if (*tail == e) {
+                *tail = prev;
             }
-            temp_r3_2 = var_r31;
-            var_r31 = FIELD(var_r31, u8 **, 0x28);
-            FIELD(temp_r3_2, s16 *, 4) = 0;
-            FIELD(temp_r3_2, s32 *, 0x28) = 0;
-            FIELD(temp_r3_2, s16 *, 0x24) = 0;
+            dead = e;
+            e = e->mNext;
+            dead->mUsed = 0;
+            dead->mNext = NULL;
+            dead->m24 = 0;
         }
-        var_r25 += 1;
-        goto loop_16;
     }
 }
 
@@ -746,40 +755,29 @@ s32 fn_800945E8(u8 *self) {
     return 0;
 }
 
+/* Frees every datagram and fragment being reassembled. */
 s32 fn_80094698(void) {
-    s16 var_r29;
-    s16 var_r5;
-    u8 *var_r28;
-    u8 *var_r4;
+    ReasmState *st = (ReasmState *)lbl_804A2360;
+    ReasmEntry *e;
+    ReasmFrag *f;
+    s16 i;
 
-    var_r5 = FIELD(lbl_804A2360, s16 *, 0);
-    var_r4 = FIELD(lbl_804A2360, u8 **, 8);
-loop_4:
-    if (var_r5 > 0) {
-        if ((s16) FIELD(var_r4, s16 *, 4) == 1) {
-            FIELD(var_r4, s16 *, 4) = 0;
-            FIELD(var_r4, s32 *, 0x28) = 0;
-            FIELD(var_r4, s16 *, 0x24) = 0;
+    for (i = st->mCount, e = st->mEntries; i > 0; i--, e++) {
+        if (e->mUsed == 1) {
+            e->mUsed = 0;
+            e->mNext = NULL;
+            e->m24 = 0;
         }
-        var_r5 -= 1;
-        var_r4 += 0x34;
-        goto loop_4;
     }
-    var_r29 = FIELD(lbl_804A2360, s16 *, 2);
-    var_r28 = FIELD(lbl_804A2360, u8 **, 0xC);
-loop_9:
-    if (var_r29 > 0) {
-        if ((s16) FIELD(var_r28, s16 *, 4) == 1) {
-            fn_800814A0(var_r28 + 8);
-            FIELD(var_r28, s16 *, 4) = 0;
-            FIELD(var_r28, s32 *, 0x14) = 0;
+    for (i = st->mFragCount, f = st->mFragPool; i > 0; i--, f++) {
+        if (f->mUsed == 1) {
+            fn_800814A0(f->mBuf);
+            f->mUsed = 0;
+            f->mNext = NULL;
         }
-        var_r29 -= 1;
-        var_r28 += 0x18;
-        goto loop_9;
     }
-    FIELD(lbl_804A2360, s32 *, 0x10) = 0;
-    FIELD(lbl_804A2360, s32 *, 0x14) = 0;
+    st->mHead = NULL;
+    st->mTail = NULL;
     return 0;
 }
 
