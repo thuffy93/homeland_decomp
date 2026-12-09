@@ -1,7 +1,9 @@
 // The worlds (client): 49 groups of worlds, by name; a world's group,
 // a group's first world and size, and "group:world". World 5000 is
 // "any". Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: every function matches (alone, client, server), but the unit
+// owns the world table (server .rodata 0x2EA90-0x3C780, lbl_4_rodata_3C5F8
+// inside it), which is still extern here; switching to Matching fails to link.
 #ifdef MODULE_SERVER
 #include "server/unk_084644.h"
 #endif
@@ -61,22 +63,22 @@ extern "C" int fn_3_8469C(int group) {
 #ifndef MODULE_ALONE // (not in alone's copy)
 extern "C" int fn_3_846D4(int world) {
     s16 w = world;
-    if (w == 5000) {
-        return 5000;
-    }
-    if ((u32)w >= 0xB7E) {
+    if (w != 5000) {
+        if ((u32)w >= 0xB7E) {
+            while (true) {
+            }
+        }
+        s16 end = 0;
+        for (int i = 0; (u32)(s16)i < 0x31; i++) {
+            end += lbl_3_rodata_4A368[(s16)i].mCount;
+            if (w < end) {
+                return i;
+            }
+        }
         while (true) {
         }
     }
-    s16 end = 0;
-    for (s16 i = 0; (u32)i < 0x31; i++) {
-        end += lbl_3_rodata_4A368[i].mCount;
-        if (w < end) {
-            return i;
-        }
-    }
-    while (true) {
-    }
+    return 5000;
 }
 #endif
 
