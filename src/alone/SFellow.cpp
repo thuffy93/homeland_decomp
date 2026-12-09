@@ -5,7 +5,7 @@
 // when it falls. Also the host's named helpers on the player (PlayerSetName,
 // PlayerCallC4ADC) and the fellow casts (WorldAccountPlayer, FellowOf).
 // Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: VAC (99.3%): the original moves reason before this (mr r30 first).
 #include "types.h"
 #ifdef MODULE_SERVER
 #include "server/unk_0369DC.h"
@@ -130,12 +130,12 @@ void SFellow::OnDying() {
 #pragma push
 #pragma optimization_level 1
 u8 SFellow::VAC(int* reason) {
-    u8 busy = 0;
-    *reason = 0;
+    int busy = 0;
+    *reason = busy;
     if (V74() && V78()) {
         busy = 1;
     }
-    if (busy) {
+    if ((u8)busy) {
         *reason = 2;
         return 0;
     }
@@ -149,7 +149,8 @@ u8 SFellow::VAC(int* reason) {
 // revival (kind 2), and healed in the home zone.
 void SFellow::V164(List10C* list) {
     SPlayer::V164(list);
-    if (mHp <= 0 && *(int*)((u8*)list + 0x18) == 2) {
+    int kind = *(int*)((u8*)list + 0x18);
+    if (mHp <= 0 && kind == 2) {
         OnRevive(1);
     }
     if (ZoneMap(mZone) == 0x12B) {
