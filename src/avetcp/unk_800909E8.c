@@ -114,7 +114,9 @@ typedef struct Dle {
     /* 0x04 */ s16 mIf;
     /* 0x06 */ s16 m06;
     /* 0x08 */ s16 mTimer;
-    /* 0x0A */ u8 unk0A[0xA];
+    /* 0x0A */ u8 unk0A[2];
+    /* 0x0C */ u32 mReachable;
+    /* 0x10 */ u32 mRetrans;
     /* 0x14 */ u8 mAddr[16];
 } Dle;
 
@@ -1030,126 +1032,100 @@ s16 fn_80092190(s32 arg0, s32 len, u8 *src, s32 ifn) {
     return 0;
 }
 
+/* A router advertisement from src (K&R: the caller passes the address as
+ * an int): updates or drops the default router entry and reports it. */
 s16 fn_80092390(arg0, arg1, arg2)
     u8 *arg0;
     s32 arg1;
-    s16 arg2;
+    s32 arg2;
 {
-    s32 sp2C;
-    u8 *sp28;
-    s32 sp24;
-    u8 sp20;
-    s32 sp1C;
-    s16 var_r24;
-    s16 var_r28;
-    s16 var_r30_2;
-    s16 var_r31;
-    u32 temp_r0;
-    u32 temp_r0_2;
-    u8 *var_r24_2;
-    u8 *var_r24_3;
-    u8 *var_r24_4;
-    u8 *var_r30;
-    u8 *var_r30_3;
+    u8 *one[1];
+    u8 *both[2];
+    struct {
+        u8 *mAddr;
+        u8 mValue;
+    } note;
+    s16 i;
+    Dle *d;
+    Dle *other;
+    Nce *n;
+    u8 *tab = lbl_804A2330;
 
-    var_r24 = FIELD(lbl_804A2330, s16 *, 4);
-    var_r30 = FIELD(lbl_804A2330, u8 **, 0x10);
-loop_5:
-    if (var_r24 <= 0) {
-        var_r30 = NULL;
-    } else if (((u8) FIELD(var_r30, u8 *, 3) == 1) && (fn_80074920(var_r30 + 0x14, arg1, 0x10) == 0)) {
-
-    } else {
-        var_r24 -= 1;
-        var_r30 += 0x24;
-        goto loop_5;
+    for (i = FIELD(tab, s16 *, 4), d = FIELD(tab, Dle **, 0x10); i > 0; i--, d++) {
+        if (d->mUsed == 1 && fn_80074920(d->mAddr, arg1, 0x10) == 0) {
+            goto have;
+        }
     }
-    if (var_r30 == NULL) {
-        if ((u16) FIELD(arg0, u16 *, 6) != 0) {
+    d = NULL;
+have:
+    if (d == NULL) {
+        if (FIELD(arg0, u16 *, 6) != 0) {
             fn_80093630(arg1, arg0, arg2);
-            sp2C = arg1;
-            fn_8008CAB4(arg2, 5, &sp2C);
+            one[0] = (u8 *)arg1;
+            fn_8008CAB4(arg2, 5, one);
         } else {
-            var_r28 = FIELD(lbl_804A2330, s16 *, 2);
-            var_r24_2 = FIELD(lbl_804A2330, u8 **, 0xC);
-loop_15:
-            if (var_r28 <= 0) {
-                var_r24_2 = NULL;
-            } else if (((u8) FIELD(var_r24_2, u8 *, 3) == 1) && (fn_80074920(var_r24_2 + 0x16, arg1, 0x10) == 0)) {
-
-            } else {
-                var_r28 -= 1;
-                var_r24_2 += 0x48;
-                goto loop_15;
-            }
-            if (var_r24_2 != NULL) {
-                FIELD(var_r24_2, u8 *, 0xC) &= 0xFFFFFF7F;
-            }
-            sp2C = arg1;
-            fn_8008CAB4(arg2, 6, &sp2C);
-        }
-    } else if ((u16) FIELD(arg0, u16 *, 6) != 0) {
-        sp2C = arg1;
-        fn_8008CAB4(arg2, 5, &sp2C);
-        FIELD(var_r30, s16 *, 4) = arg2;
-        FIELD(var_r30, s16 *, 8) = (s16) FIELD(arg0, u16 *, 6);
-        temp_r0 = FIELD(arg0, u32 *, 8);
-        if (temp_r0 != 0) {
-            FIELD(var_r30, u32 *, 0xC) = temp_r0;
-            FIELD(lbl_804A2330, s16 *, 0x26) = (s16) (FIELD(var_r30, u32 *, 0xC) / 1000);
-        }
-        temp_r0_2 = FIELD(arg0, u32 *, 0xC);
-        if (temp_r0_2 != 0) {
-            FIELD(var_r30, u32 *, 0x10) = temp_r0_2;
-            FIELD(lbl_804A2330, s16 *, 0x28) = (s16) (FIELD(var_r30, u32 *, 0x10) / 1000);
-            FIELD(lbl_804A2330, s16 *, 0x2A) = (s16) ((FIELD(var_r30, u32 *, 0x10) / 1000) + 1);
-        }
-    } else {
-        var_r30_2 = FIELD(lbl_804A2330, s16 *, 2);
-        var_r24_3 = FIELD(lbl_804A2330, u8 **, 0xC);
-loop_30:
-        if (var_r30_2 <= 0) {
-            var_r24_3 = NULL;
-        } else if (((u8) FIELD(var_r24_3, u8 *, 3) == 1) && (fn_80074920(var_r24_3 + 0x16, arg1, 0x10) == 0)) {
-
-        } else {
-            var_r30_2 -= 1;
-            var_r24_3 += 0x48;
-            goto loop_30;
-        }
-        if (var_r24_3 != NULL) {
-            FIELD(var_r24_3, u8 *, 0xC) &= 0xFFFFFF7F;
-        }
-        var_r24_4 = NULL;
-        var_r31 = FIELD(lbl_804A2330, s16 *, 4);
-        var_r30_3 = FIELD(lbl_804A2330, u8 **, 0x10);
-loop_40:
-        if (var_r31 > 0) {
-            if ((u8) FIELD(var_r30_3, u8 *, 3) == 1) {
-                if (fn_80074920(var_r30_3 + 0x14, arg1, 0x10) == 0) {
-                    FIELD(var_r30_3, u8 *, 3) = 0U;
-                    FIELD(var_r30_3, s16 *, 6) = 0;
-                } else {
-                    var_r24_4 = var_r30_3;
+            for (i = FIELD(tab, s16 *, 2), n = FIELD(tab, Nce **, 0xC); i > 0; i--, n++) {
+                if (n->mUsed == 1 && fn_80074920(n->mAddr, arg1, 0x10) == 0) {
+                    goto have_n;
                 }
             }
-            var_r31 -= 1;
-            var_r30_3 += 0x24;
-            goto loop_40;
+            n = NULL;
+        have_n:
+            if (n != NULL) {
+                n->mFlags &= ~0x80;
+            }
+            one[0] = (u8 *)arg1;
+            fn_8008CAB4(arg2, 6, one);
         }
-        if (var_r24_4 == NULL) {
-            sp2C = arg1;
-            fn_8008CAB4(arg2, 6, &sp2C);
+    } else if (FIELD(arg0, u16 *, 6) != 0) {
+        one[0] = (u8 *)arg1;
+        fn_8008CAB4(arg2, 5, one);
+        d->mIf = arg2;
+        d->mTimer = FIELD(arg0, u16 *, 6);
+        if (FIELD(arg0, u32 *, 8) != 0) {
+            d->mReachable = FIELD(arg0, u32 *, 8);
+            FIELD(tab, s16 *, 0x26) = d->mReachable / 1000;
+        }
+        if (FIELD(arg0, u32 *, 0xC) != 0) {
+            d->mRetrans = FIELD(arg0, u32 *, 0xC);
+            FIELD(tab, s16 *, 0x28) = d->mRetrans / 1000;
+            FIELD(tab, s16 *, 0x2A) = d->mRetrans / 1000 + 1;
+        }
+    } else {
+        for (i = FIELD(tab, s16 *, 2), n = FIELD(tab, Nce **, 0xC); i > 0; i--, n++) {
+            if (n->mUsed == 1 && fn_80074920(n->mAddr, arg1, 0x10) == 0) {
+                goto have_n2;
+            }
+        }
+        n = NULL;
+    have_n2:
+        if (n != NULL) {
+            n->mFlags &= ~0x80;
+        }
+        other = NULL;
+        for (i = FIELD(tab, s16 *, 4), d = FIELD(tab, Dle **, 0x10); i > 0; i--, d++) {
+            if (d->mUsed == 1) {
+                if (fn_80074920(d->mAddr, arg1, 0x10) == 0) {
+                    d->mUsed = 0;
+                    d->m06 = 0;
+                } else {
+                    other = d;
+                }
+            }
+        }
+        if (other == NULL) {
+            one[0] = (u8 *)arg1;
+            fn_8008CAB4(arg2, 6, one);
         } else {
-            sp28 = var_r24_4 + 0x14;
-            sp24 = arg1;
-            fn_8008CAB4(arg2, 7, &sp24);
+            both[1] = other->mAddr;
+            both[0] = (u8 *)arg1;
+            fn_8008CAB4(arg2, 7, both);
         }
     }
-    if ((u8) FIELD(arg0, u8 *, 4) != 0) {
-        sp1C = arg1;
-        sp20 = FIELD(arg0, u8 *, 4);
-        fn_8008CAB4(arg2, 3, &sp1C);
+    if (arg0[4] != 0) {
+        note.mAddr = (u8 *)arg1;
+        note.mValue = arg0[4];
+        fn_8008CAB4(arg2, 3, &note);
     }
     return 0;
 }
