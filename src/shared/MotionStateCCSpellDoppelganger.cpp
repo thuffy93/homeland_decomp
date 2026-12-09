@@ -271,7 +271,8 @@ void MotionStateCCSpellDoppelganger::Spin(const Vec2& center) {
             f32 side = triangle;
             f32 along = fmod(sSpin + 3.0f * side / 12.0f * i, 3.0f * side);
             int edge = along / side;
-            Angle dir = NormalizeAngle(6.2831855f * (edge * 120) / 360.0f + facing);
+            f32 turn = 6.2831855f * (edge * 120) / 360.0f;
+            Angle dir = NormalizeAngle(turn + facing);
             fn_800088D0(&pos, &dir.value, kRadius);
             dir += 2.617994f;
             fn_800088D0(&pos, &dir.value, along - edge * side);
@@ -279,7 +280,8 @@ void MotionStateCCSpellDoppelganger::Spin(const Vec2& center) {
             f32 side = square;
             f32 along = fmod(sSpin + 4.0f * side / 12.0f * i, 4.0f * side);
             int edge = along / side;
-            Angle dir = NormalizeAngle(6.2831855f * (edge * 90) / 360.0f + facing);
+            f32 turn = 6.2831855f * (edge * 90) / 360.0f;
+            Angle dir = NormalizeAngle(turn + facing);
             fn_800088D0(&pos, &dir.value, kRadius);
             dir += 2.3561945f;
             fn_800088D0(&pos, &dir.value, along - edge * side);
