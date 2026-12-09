@@ -1,5 +1,3 @@
-// NONMATCHING: the constructor (one lis scheduled differently) and Update
-// (float register order around the height update).
 // A creature moves vertically to a height (alone and client) on a
 // ballistic arc: given a launch speed and gravity, Enter solves for the
 // number of frames (if not given) and the speed that lands on time.
@@ -85,11 +83,13 @@ void MotionStateCCYMove::Update(CCreature* owner) {
         return;
     }
     if (--mFrames > 0) {
-        f32 gravity;
         f32 speed;
+        f32 gravity;
+        f32 h;
         gravity = mGravity;
         speed = mSpeed;
-        f32 h = owner->mHeight + (speed + 0.5f * gravity);
+        h = owner->mHeight;
+        h += speed + 0.5f * gravity;
         mSpeed = speed + gravity;
         owner->mHeight = h;
     } else {
