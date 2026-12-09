@@ -15,10 +15,10 @@ void fn_800732A4(void* state);
 void fn_800732A8(void* state);
 void fn_800818FC(BufCursor* c, u32 addr);
 void fn_8009F018(s16 n, s32 cb, s16 kind, s16 event); /* reports a socket event */
-s32 fn_80088AB4(AveAddr* a, AveAddr* b, s32 proto, IoList* list, s32 mode); /* the checksum */
-s32 fn_80088CF8(AveAddr* to, s32 a);
-s32 fn_80088D58(AveAddr* a);              /* the address is unset */
-s32 fn_80088DC0(AveAddr* a, AveAddr* b);  /* compares addresses */
+u16 fn_80088AB4(AveAddr* a, AveAddr* b, s32 proto, IoList* list, s32 mode); /* the checksum */
+s16 fn_80088CF8(AveAddr* to, s32 a);
+s16 fn_80088D58(AveAddr* a);              /* the address is unset */
+s16 fn_80088DC0(AveAddr* a, AveAddr* b);  /* compares addresses */
 s32 fn_80088C18(AveAddr* a, AveAddr* b);
 s16 fn_80088B20(AveAddr* a, AveAddr* b);
 s16 fn_80088A30(IoList* list, AveAddr* to, AveAddr* from, s32 a, s32 b, s32 proto);
@@ -125,7 +125,6 @@ s32 fn_8009C528(IoList* list, AveAddr* from, AveAddr* to, s32 a) {
     IoVec* v;
     Ucb* u;
     s16 i;
-    s16 n;
 
     v = &list->mVecs[1];
     fn_800818FC(&c, (u32)&hdr);
@@ -134,13 +133,7 @@ s32 fn_8009C528(IoList* list, AveAddr* from, AveAddr* to, s32 a) {
         return -1;
     }
     u = gUdp.mUcbs;
-    for (i = 0;; i++, u++) {
-        if (i >= gUdp.mCount) {
-            if (fn_80088CF8(to, a) == 1) {
-                return 0;
-            }
-            return -2;
-        }
+    for (i = 0; i < gUdp.mCount; i++, u++) {
         if (u->mUsed == 0) {
             continue;
         }
@@ -160,8 +153,7 @@ s32 fn_8009C528(IoList* list, AveAddr* from, AveAddr* to, s32 a) {
         }
         if ((u->mRemotePort == 0 || u->mRemotePort == hdr.mSrc) && u->mLocalPort == hdr.mDst) {
             list->unk8 -= 8;
-            n = v->mLen;
-            v->mLen = n - 8;
+            v->mLen -= 8;
             fn_800817EC(&v->mCur, 8);
             if (fn_8009DAB0(list, from, to, hdr.mSrc, u->mRecv, i) != 0) {
                 return -1;
@@ -169,6 +161,10 @@ s32 fn_8009C528(IoList* list, AveAddr* from, AveAddr* to, s32 a) {
             return 0;
         }
     }
+    if (fn_80088CF8(to, a) == 1) {
+        return 0;
+    }
+    return -2;
 }
 
 /* Sends a datagram on block n: fills in the header and its sum. */
