@@ -295,9 +295,11 @@ extern "C" void fn_3_19BC4(ActionTarget* dst, const ActionTarget* src) {
 
 // Talked to: a balloon or a word.
 extern "C" void fn_3_19DD4(CAbio* c, const u8* msg) {
-    CCreature* other = FindCreature(*(const u16*)(msg + 2));
     char text[0x40];
     const char* words = text;
+    CCreature* other = FindCreature(*(const u16*)(msg + 2));
+    CCreature* who;
+    const char* shown;
     switch (msg[4]) {
     case 0:
         switch (msg[5]) {
@@ -308,25 +310,25 @@ extern "C" void fn_3_19DD4(CAbio* c, const u8* msg) {
             words = lbl_3_rodata_26C3C;
             break;
         default:
-            sprintf(text, lbl_3_rodata_26C34);
+            sprintf((char*)words, lbl_3_rodata_26C34);
             break;
         }
         c->GetBalloon()->Set(words);
+        return;
+    case 1:
+        who = c;
+        shown = lbl_3_rodata_26C40;
         break;
-    case 1: {
-        FloatText* t = &c->mFloatText;
-        t->ShowDefault(lbl_3_rodata_26C40);
+    case 2:
+        who = other;
+        shown = lbl_3_rodata_26C44;
         break;
-    }
-    case 2: {
-        FloatText* t = &other->mFloatText;
-        t->ShowDefault(lbl_3_rodata_26C44);
-        break;
-    }
     default:
         while (true) {
         }
     }
+    FloatText* t = &who->mFloatText;
+    t->ShowDefault(shown);
 }
 
 // Put at a point, facing a way, and held there.
