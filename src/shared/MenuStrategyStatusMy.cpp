@@ -655,10 +655,17 @@ extern "C" void fn_3_6CEE0(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
 #endif
 }
 
+// A party member's row (the member is read after the point is built).
+static inline void DrawMember(const MenuStrategyStatusMy* s, const MenuPoint& pos, int i, PartyList& list) {
+    MenuPoint p = pos;
+    p.y = pos.y + 0x1E + i * 0x1C;
+    fn_3_6DCA8(s, p, list.Get());
+}
+
 // The party page: the player (when the party has room) and each member.
 static inline void DrawRowB(const MenuStrategyStatusMy* s, const MenuPoint& pos, int i, CCreature* c) {
     MenuPoint p = pos;
-    p.y = pos.y + i * 0x1C + 0x1E;
+    p.y = pos.y + 0x1E + i * 0x1C;
     fn_3_6DCA8(s, p, c);
 }
 
@@ -668,8 +675,8 @@ extern "C" void fn_3_6CF00(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     if (s->mPartyCount < 4) {
         DrawRowB(s, pos, i++, s->mPlayer);
     }
-    for (; !list.IsDone(); list.Next()) {
-        DrawRowB(s, pos, i++, list.Get());
+    for (; !list.IsDone(); list.Next(), i++) {
+        DrawMember(s, pos, i, list);
     }
 }
 
