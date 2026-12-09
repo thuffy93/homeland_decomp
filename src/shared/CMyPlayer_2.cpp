@@ -598,8 +598,9 @@ int CMyPlayer::GetMoney() {
 extern CCreature* gSubPlayer;
 extern "C" {
 extern int lbl_804D6DA4;          // (main.dol)
-s16 fn_3_1708();                  // the power a tool costs (placeholder)
 }
+
+int ItemPowerCost(int id); // Item.cpp
 
 // Whether the player can use an item now.
 extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
@@ -623,15 +624,6 @@ extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
             return 0;
         }
         switch (item->mId) {
-        case 0x30:
-        case 0x31:
-            if (*p->GetCharge() == 0) {
-                return 0;
-            }
-            break;
-        case 0x78:
-        case 0x79:
-            return 1;
         case 0x84:
         case 0x85:
         case 0x86:
@@ -647,6 +639,9 @@ extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
                 return 0;
             }
             break;
+        case 0x78:
+        case 0x79:
+            return 1;
         case 0x91:
         case 0xA3:
             return p->mHp > 0;
@@ -655,8 +650,15 @@ extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
                 return 0;
             }
             break;
+        case 0x30:
+        case 0x31:
+            if (*p->GetCharge() == 0) {
+                return 0;
+            }
+            break;
         default:
-            if (p->mPower < fn_3_1708()) {
+            s16 power = p->mPower;
+            if (power < (s16)ItemPowerCost(item->mId)) {
                 return 0;
             }
             break;
@@ -669,10 +671,11 @@ extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
         }
         break;
     }
+    u8 ok = 0;
     if (p->mHp > 0 && !held) {
-        return 1;
+        ok = 1;
     }
-    return 0;
+    return ok;
 }
 
 // Warps the player (sending the warp to the host); with wait set, it
