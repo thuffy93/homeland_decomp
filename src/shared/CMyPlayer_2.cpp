@@ -1910,7 +1910,7 @@ extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
         if (!item) {
             return 3;
         }
-        if (item->mId == 0x33) {
+        if ((int)item->mId == 0x33) {
             if (p->mExp < 16000) {
                 ShowText(p, lbl_3_rodata_26C60);
                 return 1;
@@ -1922,7 +1922,7 @@ extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
             }
             return 3;
         }
-        if (item->mId == 0x55 && p->mExp < 16000) {
+        if ((int)item->mId == 0x55 && p->mExp < 16000) {
             ShowText(p, lbl_3_rodata_26C68);
             return 1;
         }
@@ -1986,7 +1986,7 @@ extern "C" int fn_3_2F2C0(MenuMoney* menu, CMyPlayer* p) {
     if (!item) {
         return 1;
     }
-    if (item->mId == 0x77 && amount == 0) {
+    if ((int)item->mId == 0x77 && amount == 0) {
         return 1;
     }
     CCreature* t = p->GetData()->mHud.Target();
@@ -2602,7 +2602,7 @@ extern "C" void fn_3_30720(CMyPlayer* p, const BackpackMsg* msg) {
             while (true) {
             }
         }
-        if (*id == 0x77) {
+        if ((int)*id == 0x77) {
             p->mMoney = (CMoneyItem*)item;
             fn_3_2C544(p, msg->mMoney);
         }
@@ -2673,19 +2673,20 @@ extern "C" void fn_3_30960(CMyPlayer* p, mpsStream* s) {
     s->ReadU32(&a);
     s->ReadU32(&length);
     fn_8001878C(s, sTalkText, length);
+    int captionLength;
     u32 c;
     u32 d;
-    u32 captionLength;
     s->ReadU32(&c);
     s->ReadU32(&d);
-    s->ReadU32(&captionLength);
+    s->ReadU32((u32*)&captionLength);
     if (captionLength) {
         fn_8001878C(s, sTalkCaption, captionLength);
     }
+    void* stack = p->mRemoteMenu;
     MenuPoint pos;
     pos.x = x;
     pos.y = y;
-    fn_3_6F2E8(p->m788, &pos, p, p->mRemoteMenu, a, length, sTalkText, b);
+    fn_3_6F2E8(p->m788, &pos, p, stack, a, length, sTalkText, b);
     if (captionLength) {
         fn_3_6F5D8(p->m788, c, d, sTalkCaption);
     }
