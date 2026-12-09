@@ -581,8 +581,8 @@ void CModeGameAccessory::Setup() {
     Pos3 eye = {0.0f, 0.0f, 0.0f};
     eye.z = mCamDistance;
     f32 m[3][4];
-    f32 r[3][4];
     f32 t[3][4];
+    f32 r[3][4];
     PSMTXRotRad(m, 'x', 0.017453292f * mCamPitch);
     PSMTXRotRad(r, 'y', 0.017453292f * mCamYaw);
     PSMTXConcat(r, m, r);

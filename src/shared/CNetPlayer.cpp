@@ -45,7 +45,7 @@ CNetPlayer::CNetPlayer(int id, int kind, int b, int c, int d, int e, int f, int 
     mLabel.SetText((const char*)name);
     for (int i = 0; i < 3; i++) {
         mEquips[i] = 0;
-        u16 item = ((const u16*)equips)[i];
+        int item = ((const u16*)equips)[i];
         if (item) {
             ((void (*)(CNetPlayer*, u16, s16))fn_3_332B4)(this, item, 0); // (passed as a u16)
         }
