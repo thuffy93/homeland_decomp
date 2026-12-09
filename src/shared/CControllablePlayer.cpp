@@ -1570,12 +1570,14 @@ void CControllablePlayer::UseTechnique(int technique, const int* cls, CCreature*
         while (true) {
         }
     }
+    u16 kind;
+    u16 id;
     u16 targetId = 0xFFFF;
     if (target) {
         targetId = target->mId;
     }
-    u16 id = mId;
-    u16 kind = *cls;
+    id = mId;
+    kind = *cls;
     if (NetMsgBegin(0x14B)) {
         NetMsgWriteU16(id);
         NetMsgWriteU8(technique);
