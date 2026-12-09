@@ -180,7 +180,7 @@ static Point sCommentPos = Point(10, 0x186);
 extern "C" {
 void fn_3_5F114(void* user, const WorldFilter* filter);
 void fn_3_5F1F4(void* user);
-void fn_3_5F20C(void* ctx, WorldList* list);
+void fn_3_5F20C(void* ctx, const WorldList* list);
 void fn_3_5F388();
 void fn_3_5F3B4();
 void fn_3_5F418(int result);
@@ -245,7 +245,7 @@ void CModeStateSelectWorld::OpenFilter() {
 extern "C" void fn_3_5F114(void* user, const WorldFilter* filter) {
     WorldFilter f = *filter;
     lbl_8017CC88 = *filter;
-    sCurrent->mQuery.Request(user, fn_3_5F20C, &f);
+    sCurrent->mQuery.Request(user, (void (*)(void*, WorldList*))fn_3_5F20C, &f);
     sCurrent->mState = 4;
 }
 
@@ -255,28 +255,28 @@ extern "C" void fn_3_5F1F4(void* user) {
 }
 
 // The world list arrived.
-extern "C" void fn_3_5F20C(void* ctx, WorldList* list) {
-    if (list->mResult != 0) {
-        sCurrent->mState = 0;
-        return;
-    }
-    if (list->mCount <= 0) {
-        fn_8000D6F4(lbl_3_rodata_26ED4, 3, sCurrent, fn_3_5F3B4);
-        sCurrent->mState = 2;
-        return;
-    }
-    char num[100];
-    char text[100];
-    if (list->mTotal > 50) {
-        fn_8001B56C(list->mTotal, num);
-        sprintf(text, lbl_3_rodata_26EDC, num);
+extern "C" void fn_3_5F20C(void* ctx, const WorldList* list) {
+    if (list->mResult == 0) {
+        if (list->mCount <= 0) {
+            fn_8000D6F4(lbl_3_rodata_26ED4, 3, sCurrent, fn_3_5F3B4);
+            sCurrent->mState = 2;
+            return;
+        }
+        char text[100];
+        char num[100];
+        if (list->mTotal > 50) {
+            fn_8001B56C(list->mTotal, num);
+            sprintf(text, lbl_3_rodata_26EDC, num);
+        } else {
+            fn_8001B56C(list->mCount, num);
+            sprintf(text, lbl_3_rodata_26ED8, num);
+        }
+        fn_8000D6F4(text, 3, sCurrent, fn_3_5F388);
+        sList = *list;
+        sCurrent->mState = 4;
     } else {
-        fn_8001B56C(list->mCount, num);
-        sprintf(text, lbl_3_rodata_26ED8, num);
+        sCurrent->mState = 0;
     }
-    fn_8000D6F4(text, 3, sCurrent, fn_3_5F388);
-    sList = *list;
-    sCurrent->mState = 4;
 }
 
 extern "C" void fn_3_5F388() {
@@ -300,7 +300,8 @@ extern "C" void fn_3_5F418(int result) {
         sCurrent->mState = 4;
         fn_8001BF98(0);
     } else {
-        strcpy(sList.mWorlds[sSelected].mPassword, fn_8001C28C());
+        const char* entered = fn_8001C28C();
+        strcpy(sList.mWorlds[sSelected].mPassword, entered);
         fn_80015854(fn_80015538(0));
         fn_3_5F514(sCurrent, sSelected);
         fn_8001BF98(0);
@@ -389,7 +390,7 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
     if (index == menu->mFrame->mCursor) {
         u32 t = gClientFrame & 0x1F;
         if (gClientFrame & 0x10) {
-            t = 0x1F - t;
+            t = 0x1F - (gClientFrame & 0x1F);
         }
         fn_8002FF78();
         fn_8002F488();
@@ -416,14 +417,9 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
     }
     fn_8002DF28(x + 0x118, bottom, 0, lbl_3_rodata_26EE8, w->m98);
     static ScrollOffset sOffset;
-    MenuFrame* frame = menu->mFrame;
-    s16 x1 = x + 0x1FA;
-    s16 y1 = y + 0x24;
-    frame->DrawIcon((u8*)BandTableOfMax(w->mBand, sList.mMaxBand), x + 0x1DA, y + 4, x1, y1, 0);
-    u8* lock = w->mPassword[0] ? lbl_800F4B28 : lbl_800F4B38;
-    s16 x2 = x + 0x222;
-    menu->mFrame->DrawIcon(lock, x1, y - 0xC, x2, y1, 0);
+    menu->mFrame->DrawIcon((u8*)BandTableOfMax(sList.mMaxBand, w->mBand), x + 0x1DA, y + 4, x + 0x1FA, y + 0x24, 0);
+    menu->mFrame->DrawIcon(!w->mPassword[0] ? lbl_800F4B38 : lbl_800F4B28, x + 0x1FA, y - 0xC, x + 0x222, y + 0x24, 0);
     if (w->m9C) {
-        menu->mFrame->DrawIcon(lbl_800F4B88, x2, y + 0xC, x + 0x23A, y1, 0);
+        menu->mFrame->DrawIcon(lbl_800F4B88, x + 0x222, y + 0xC, x + 0x23A, y + 0x24, 0);
     }
 }
