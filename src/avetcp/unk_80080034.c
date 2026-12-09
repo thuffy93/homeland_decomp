@@ -6,6 +6,20 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
+/* A PPP frame (lbl_804D8BB0 while receiving) and the buffer pool. */
+typedef struct PppRxFrame {
+    u8 *mData;
+    u16 mLen;
+} PppRxFrame;
+typedef struct PppRxPool {
+    s32 mHdrSize;
+    u8 pad4[0xC];
+    PppRxFrame *mTx; /* 0x10: the frame being sent */
+    u8 pad14[4];
+    u32 mMem; /* 0x18 */
+} PppRxPool;
+
+
 extern s16 lbl_804D8B50;
 extern s16 lbl_804D8B52;
 extern s16 lbl_804D8B60;
@@ -64,18 +78,7 @@ s32 fn_80080B30(void);
 s32 fn_80080BD4(s16 arg0);
 s16 fn_80080C5C(s32 arg0, s16 arg1);
 s16 fn_80080F58(s32 arg2, s32 arg3);
-s16 fn_8008100C(u8 *arg0);
-
-/* A received PPP frame (lbl_804D8BB0) and the buffer pool it comes from. */
-typedef struct PppRxFrame {
-    u8 *mData;
-    u16 mLen;
-} PppRxFrame;
-typedef struct PppRxPool {
-    s32 mHdrSize;
-    u8 pad4[0x14];
-    u32 mMem; /* 0x18 */
-} PppRxPool;
+s16 fn_8008100C(PppRxFrame *frame);
 
 /* Polls for received PPP data: over PPPoE whole frames, else HDLC-framed
  * bytes (0x7E flags, 0x7D escapes, CRC-16 FCS) from the serial port.
@@ -490,7 +493,7 @@ s16 fn_80080C5C(s32 arg0, s16 arg1) {
             FIELD(lbl_804A0820, s16 *, 0x124) += 1;
             return -1;
         }
-        return fn_8008100C((u8 *)(temp_r3_3));
+        return fn_8008100C((PppRxFrame *)(temp_r3_3));
     }
     if ((u8) FIELD(lbl_804A0820, u8 *, 0x6C) != 5) {
         FIELD(lbl_804A0820, s16 *, 0x122) += 1;
@@ -510,7 +513,7 @@ s16 fn_80080C5C(s32 arg0, s16 arg1) {
             FIELD(lbl_804A0820, s16 *, 0x124) += 1;
             return -1;
         }
-        return fn_8008100C((u8 *)(temp_r3_2));
+        return fn_8008100C((PppRxFrame *)(temp_r3_2));
     }
     if (lbl_804D8B68 & 2) {
         if (FIELD(FIELD(lbl_804A0820, u8 **, 0x9C), s16 *, 0x28) & 4) {
@@ -563,7 +566,7 @@ block_39:
             FIELD(lbl_804A0820, s16 *, 0x124) += 1;
             return -1;
         }
-        return fn_8008100C((u8 *)(temp_r3));
+        return fn_8008100C((PppRxFrame *)(temp_r3));
     }
 }
 
@@ -584,158 +587,142 @@ s16 fn_80080F58(s32 arg2, s32 arg3) {
         FIELD(lbl_804A0820, s16 *, 0x124) += 1;
         return -1;
     }
-    return fn_8008100C((u8 *)(temp_r3));
+    return fn_8008100C((PppRxFrame *)(temp_r3));
 }
 
-s16 fn_8008100C(u8 *arg0) {
-    u8 *sp8;
-    s32 temp_r3_3;
-    s32 temp_r6;
-    s32 temp_r6_2;
-    s32 var_r0;
-    s32 var_r25;
-    s32 var_r26;
-    s32 var_r3;
-    s32 var_r4;
-    s32 var_r4_2;
-    s32 var_r4_4;
-    s32 var_r5;
-    s8 **temp_r29;
-    s8 *temp_r28_2;
-    u8 * var_r28_3;
-    u16 temp_r27;
-    u16 temp_r3;
-    u16 var_r27;
-    u8 *temp_r3_2;
-    u8 *var_r4_3;
-    u8 temp_r29_2;
-    u8 temp_r31;
-    u8 var_r4_5;
-    u8 *temp_r28;
-    u8 *temp_r4;
-    u8 *var_r28;
-    u8 *var_r28_2;
+/* The next byte of a frame chain, or -1 at its end. */
+static inline s16 PppNextByte(PppRxFrame **pf) {
+    s32 more = 0;
+    s32 ok = 0;
 
-    var_r27 = 0xFFFF;
-    var_r26 = -1;
-    var_r25 = 4;
-    sp8 = arg0;
-    temp_r28 = FIELD(lbl_804A0820, u8 **, 0x34);
-    FIELD(lbl_804A0820, s32 *, 0x110) = (s32) (fn_8007C794(arg0) + FIELD(lbl_804A0820, s32 *, 0x110) + 2);
-    if ((arg0 == NULL) || ((u16) FIELD(arg0, u16 *, 4) < 4U)) {
-        FIELD(lbl_804A0820, s16 *, 0x122) += 1;
+    if (pf != NULL && *pf != NULL) {
+        ok = 1;
+    }
+    if (ok && (*pf)->mLen > 1) {
+        more = 1;
+    }
+    if (more) {
+        (*pf)->mLen--;
+        return *(*pf)->mData++;
+    }
+    if (fn_8007C680(pf, &lbl_804D8BAC, 1) != 1) {
         return -1;
     }
-    temp_r4 = FIELD(arg0, u8 **, 0);
-    temp_r31 = FIELD(temp_r4, u8 *, 0);
-    temp_r29_2 = FIELD(temp_r4, u8 *, 1);
-    temp_r3 = fn_8007D590(temp_r4 + 2, temp_r4);
-    temp_r6 = temp_r3 == 0xC021;
-    if ((temp_r3 != -0x3FDFU) && (FIELD(temp_r28, s16 *, 0x50) & 4)) {
-        var_r26 = FIELD(temp_r28, s32 *, 0x54);
+    return lbl_804D8BAC;
+}
+
+/* Puts byte b at p, escaped if the async map (or HDLC) asks for it. */
+#define PPP_PUT(p, b, accm)                                                \
+    if (((b) < 0x20 && ((accm) & (1 << (b)))) || (b) == 0x7D || (b) == 0x7E) { \
+        (p)[0] = 0x7D;                                                     \
+        (p)[1] = (b) ^ 0x20;                                               \
+        (p) += 2;                                                          \
+    } else {                                                               \
+        *(p)++ = (b);                                                      \
     }
-    var_r5 = 1;
-    var_r4 = 1;
-    if ((temp_r6 == 0) && (FIELD(temp_r28, s16 *, 0x50) & 0x80)) {
-        var_r4 = 0;
+
+/* Sends a PPP frame: over PPPoE as it is, else HDLC-framed (with the
+ * negotiated address/control and protocol field compression, the async
+ * control character map and the FCS) to the serial port. */
+s16 fn_8008100C(PppRxFrame *frame) {
+    u8 a0;
+    u8 *cfg;
+    u8 a1;
+    u8 *lcp;
+    u16 fcs;
+    s32 accm;
+    s32 hdr;
+    u32 proto;
+    s32 isLcp;
+    s32 pfc;
+    s32 full;
+    s32 acfc;
+    s32 n;
+    u8 *d;
+    PppRxPool *pool;
+    PppRxFrame *out;
+    u8 *p;
+    s32 c;
+
+    fcs = 0xFFFF;
+    accm = -1;
+    hdr = 4;
+    cfg = lbl_804A0820;
+    lcp = FIELD(cfg, u8 **, 0x34);
+    FIELD(cfg, s32 *, 0x110) += (u16)fn_8007C794(frame) + 2;
+    if (frame == NULL || frame->mLen < 4) {
+        FIELD(cfg, s16 *, 0x122) += 1;
+        return -1;
     }
-    if ((var_r4 == 0) && (temp_r3 < 0xFFU)) {
-        var_r5 = 0;
+    d = frame->mData;
+    a0 = d[0];
+    a1 = d[1];
+    proto = fn_8007D590(d + 2);
+    isLcp = (u16)proto == 0xC021;
+    if ((u16)proto != 0xC021 && (FIELD(lcp, s16 *, 0x50) & 4)) {
+        accm = FIELD(lcp, s32 *, 0x54);
     }
-    if (var_r5 == 0) {
-        var_r25 = 3;
+    full = 1;
+    pfc = 1;
+    if (!isLcp && (FIELD(lcp, s16 *, 0x50) & 0x80)) {
+        pfc = 0;
     }
-    if ((s16) lbl_804D8B50 != 0) {
-        var_r0 = 0;
+    if (!pfc && (u16)proto < 0xFF) {
+        full = 0;
+    }
+    if (!full) {
+        hdr = 3;
+    }
+    if ((s16)lbl_804D8B50 != 0) {
+        acfc = 0;
     } else {
-        var_r4_2 = 1;
-        if ((temp_r6 == 0) && (FIELD(temp_r28, s16 *, 0x50) & 0x100)) {
-            var_r4_2 = 0;
+        n = 1;
+        if (!isLcp && (FIELD(lcp, s16 *, 0x50) & 0x100)) {
+            n = 0;
         }
-        var_r0 = var_r4_2;
+        acfc = n;
     }
-    if (var_r0 == 0) {
-        var_r25 -= 2;
+    if (!acfc) {
+        hdr -= 2;
     }
-    temp_r6_2 = 4 - var_r25;
-    FIELD(sp8, u16 *, 4) -= temp_r6_2;
-    FIELD(sp8, u8 **, 0) = (u8 *) (FIELD(sp8, u8 **, 0) + temp_r6_2);
-    var_r4_3 = FIELD(sp8, u8 **, 0);
-    if (var_r0 != 0) {
-        FIELD(var_r4_3, u8 *, 0) = temp_r31;
-        FIELD(var_r4_3, u8 *, 1) = temp_r29_2;
-        var_r4_3 += 2;
+    n = 4 - hdr;
+    frame->mLen -= n;
+    frame->mData += n;
+    d = frame->mData;
+    if (acfc) {
+        d[0] = a0;
+        d[1] = a1;
+        d += 2;
     }
-    if (var_r5 != 0) {
-        *var_r4_3 = (u8) (temp_r3 >> 8U);
-        var_r4_3 += 1;
+    if (full) {
+        *d++ = (u16)proto >> 8;
     }
-    *var_r4_3 = (u8) temp_r3;
-    temp_r29 = FIELD(lbl_804A0C90, s8 ***, 0x10);
-    FIELD(temp_r29, s8 **, 0) = (s8 *) ((u8 *) temp_r29 + ((FIELD(lbl_804A0C90, s32 *, 0) + 3) & 0xFFFFFFFC));
-    temp_r28_2 = FIELD(temp_r29, s8 **, 0);
-    if ((s16) lbl_804D8B50 != 0) {
-        fn_80074960(temp_r28_2 + 0x14, FIELD(sp8, u8 **, 0), FIELD(sp8, u16 *, 4));
-        FIELD(temp_r29, u16 *, 4) = (u16) FIELD(sp8, u16 *, 4);
+    *d = proto;
+    pool = (PppRxPool *)lbl_804A0C90;
+    out = pool->mTx;
+    out->mData = (u8 *)out + ((pool->mHdrSize + 3) & ~3);
+    p = out->mData;
+    if ((s16)lbl_804D8B50 != 0) {
+        fn_80074960(p + 0x14, frame->mData, frame->mLen);
+        out->mLen = frame->mLen;
     } else {
-        *temp_r28_2 = 0x7E;
-        var_r28 = (u8 *) temp_r28_2 + 1;
-        FIELD(lbl_804A0820, s32 *, 0x114) += 1;
-loop_34:
-        var_r4_4 = 0;
-        var_r3 = 0;
-        if ((&sp8 != NULL) && (sp8 != NULL)) {
-            var_r3 = 1;
+        *p++ = 0x7E;
+        FIELD(cfg, s32 *, 0x114) += 1;
+        while ((c = PppNextByte(&frame)) != -1) {
+            fcs = (fcs >> 8) ^ ((u16 *)lbl_80175F90)[(fcs ^ c) & 0xFF];
+            PPP_PUT(p, c, accm)
         }
-        if ((var_r3 != 0) && ((u16) FIELD(sp8, u16 *, 4) > 1U)) {
-            var_r4_4 = 1;
-        }
-        if (var_r4_4 != 0) {
-            FIELD(sp8, u16 *, 4) -= 1;
-            temp_r3_2 = FIELD(sp8, u8 **, 0);
-            FIELD(sp8, u8 **, 0) = (u8 *) (temp_r3_2 + 1);
-            var_r4_5 = *temp_r3_2;
-        } else if (fn_8007C680(&sp8, &lbl_804D8BAC, 1) != 1) {
-            var_r4_5 = -1U;
-        } else {
-            var_r4_5 = (u8) (s16) lbl_804D8BAC;
-        }
-        if ((s32) var_r4_5 != -1) {
-            var_r27 = (u8) (var_r27 >> 8U) ^ *(lbl_80175F90 + (((var_r27 ^ var_r4_5) * 2) & 0x1FE));
-            if ((((s32) var_r4_5 < 0x20) && (var_r26 & (1 << var_r4_5))) || ((u32) (var_r4_5 - 0x7D) <= 1U)) {
-                FIELD(var_r28, u8 *, 0) = 0x7DU;
-                FIELD(var_r28, s8 *, 1) = (s8) (var_r4_5 ^ 0x20);
-                var_r28 += 2;
-            } else {
-                FIELD(var_r28, u8 *, 0) = var_r4_5;
-                var_r28 += 1;
-            }
-            goto loop_34;
-        }
-        temp_r27 = var_r27 ^ 0xFFFF;
-        if ((((s32) (u8) temp_r27 < 0x20) && (var_r26 & (1 << (u8) temp_r27))) || ((u32) ((u8) temp_r27 - 0x7D) <= 1U)) {
-            FIELD(var_r28, u8 *, 0) = 0x7DU;
-            FIELD(var_r28, s8 *, 1) = (s8) ((u8) temp_r27 ^ 0x20);
-            var_r28_2 = var_r28 + 2;
-        } else {
-            FIELD(var_r28, u8 *, 0) = (u8) temp_r27;
-            var_r28_2 = var_r28 + 1;
-        }
-        temp_r3_3 = (s32) temp_r27 >> 8;
-        if (((temp_r3_3 < 0x20) && (var_r26 & (1 << temp_r3_3))) || ((u32) (temp_r3_3 - 0x7D) <= 1U)) {
-            FIELD(var_r28_2, s8 *, 0) = 0x7D;
-            FIELD(var_r28_2, s8 *, 1) = (s8) (temp_r3_3 ^ 0x20);
-            var_r28_3 = var_r28_2 + 2;
-        } else {
-            FIELD(var_r28_2, s8 *, 0) = (s8) temp_r3_3;
-            var_r28_3 = var_r28_2 + 1;
-        }
-        *var_r28_3 = 0x7E;
-        FIELD(temp_r29, u16 *, 4) = (u16) (((u8 *) var_r28_3 + 1) - (u8 *) FIELD(temp_r29, s8 **, 0));
+        fcs ^= 0xFFFF;
+        c = fcs & 0xFF;
+        PPP_PUT(p, c, accm)
+        c = fcs >> 8;
+        PPP_PUT(p, c, accm)
+        *p = 0x7E;
+        out->mLen = p + 1 - out->mData;
     }
-    if (((s16) lbl_804D8B60 == 7) || ((s16) lbl_804D8B60 == 0)) {
+    if ((s16)lbl_804D8B60 == 7 || (s16)lbl_804D8B60 == 0) {
         return 0;
     }
     fn_80073DF8(lbl_804D8B6C);
-    return fn_80072BB4(FIELD(temp_r29, u16 *, 4), FIELD(temp_r29, s8 **, 0));
+    return fn_80072BB4(out->mLen, out->mData);
 }
