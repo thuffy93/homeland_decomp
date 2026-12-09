@@ -2794,11 +2794,8 @@ struct QuestionMsg {
 
 extern "C" void fn_3_30D84(CMyPlayer* p, const QuestionMsg* msg) {
     strncpy(sQuestion, msg->mText, msg->mLength);
-    s16 y = msg->mY;
-    MenuPoint pos;
-    pos.x = msg->mX;
     sQuestion[msg->mLength] = 0;
-    pos.y = y;
+    MenuPoint pos(msg->mX, msg->mY);
     MenuYesNo* m = new MenuYesNo(pos, p, PlayerRemoteMenu(p), (MenuYesNoCallback)fn_3_2FAFC, 1, sQuestions, 1, 1);
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
