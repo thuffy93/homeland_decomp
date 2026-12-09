@@ -123,12 +123,8 @@ static inline bool IsArea(const int* cls) {
 // Whether a technique class needs a target picked.
 #pragma push
 #pragma opt_common_subs off
-extern "C" u8 fn_3_84C70(const int* cls) {
-    u8 none = 1;
-    if (!IsUntargeted(cls) && !IsArea(cls)) {
-        none = 0;
-    }
-    return !none;
+extern "C" bool fn_3_84C70(const int* cls) {
+    return !(IsUntargeted(cls) || IsArea(cls));
 }
 #pragma pop
 
