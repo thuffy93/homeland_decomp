@@ -45,11 +45,6 @@ namespace GameId {
 void Generate();
 }
 
-// A menu point built in place.
-struct Point : public MenuPoint {
-    Point(u16 px, u16 py) : MenuPoint(px, py) {}
-};
-
 class CModeStateInputServerIP : public ModeState {
 public:
     CModeStateInputServerIP(Mode* owner);
@@ -66,8 +61,8 @@ public:
 };
 
 static CModeStateInputServerIP* sCurrent;
-static MenuPoint sPos = Point(0xC8, 0xC8);
 static const char* sQuestion[1] = {lbl_804D9674};
+static MenuPoint sPos(0xC8, 0xC8);
 
 CModeStateInputServerIP::CModeStateInputServerIP(Mode* owner) : ModeState(3, owner) {
     fn_3_896BC(&mInput);
