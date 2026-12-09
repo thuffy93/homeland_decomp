@@ -1374,8 +1374,9 @@ extern "C" int fn_3_1D470(CControllablePlayer* player, Menu* menu, CCreature* ta
             }
         }
         u16 kind = cls;
+        u16 me;
         u16 targetId = target->mId;
-        u16 me = player->mId;
+        me = player->mId;
         s32 value = *(s16*)((u8*)((void**)list)[2] + 0x34);
         if (NetMsgBegin(0x14B)) {
             NetMsgWriteU16(me);

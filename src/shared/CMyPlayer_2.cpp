@@ -1068,8 +1068,9 @@ extern "C" void fn_3_2D5DC(CMyPlayer* p) {
     if (line.mText[0]) {
         CCreature* t = p->GetData()->mHud.Target();
         if (t && ((t->mType & 0x40) || (t->mType & 0x20) || (t->mType & 0x80))) {
+            u16 targetId;
             int len = strlen(line.mText) + 1;
-            u16 targetId = t->mId;
+            targetId = t->mId;
             u16 me = p->mId;
             if (NetMsgBegin(0x117)) {
                 NetMsgWriteU16(me);
@@ -1080,8 +1081,9 @@ extern "C" void fn_3_2D5DC(CMyPlayer* p) {
             }
         } else {
             u16 place = PointedPlace(p);
+            u16 me;
             int len = strlen(line.mText) + 1;
-            u16 me = p->mId;
+            me = p->mId;
             if (NetMsgBegin(0x118)) {
                 NetMsgWriteU16(me);
                 NetMsgWriteS32(place);
@@ -1425,8 +1427,9 @@ public:
 
 #ifndef MODULE_ALONE
 extern "C" int fn_3_2DFE8(CMyPlayer* p, Menu* menu) {
+    u16 selected;
     u16 id = p->mId;
-    u16 selected = ((MenuGodTechChaseStrategy*)((u8*)menu + 0x14))->SelectedId();
+    selected = ((MenuGodTechChaseStrategy*)((u8*)menu + 0x14))->SelectedId();
     if (NetMsgBegin(0x12D)) {
         NetMsgWriteU16(id);
         NetMsgWriteU16(selected);
@@ -1995,8 +1998,9 @@ extern "C" int fn_3_2F2C0(MenuMoney* menu, CMyPlayer* p) {
         return 1;
     }
     CCreature* t = p->GetData()->mHud.Target();
+    u16 itemId;
     u16 targetId = t ? t->mId : 0xFFFF;
-    u16 itemId = item->mNetId;
+    itemId = item->mNetId;
     u16 id = p->mId;
     if (NetMsgBegin(0x10E)) {
         NetMsgWriteU16(id);
