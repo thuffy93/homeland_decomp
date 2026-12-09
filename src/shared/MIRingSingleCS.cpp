@@ -20,8 +20,8 @@ const char* MIRingSingleCS::GetLabel(void* user) {
 }
 
 int MIRingSingleCS::Run(void* user, Menu* menu) {
-    u16 id = ((CCreature*)user)->mId;
     s8 command = mCommand;
+    u16 id = ((CCreature*)user)->mId;
     if (NetMsgBegin(0x15C)) {
         NetMsgWriteU16(id);
         NetMsgWriteS8(command);
@@ -37,7 +37,7 @@ const char* MIRingCHTurn::GetLabel(void* user) {
 
 // While holding hands (and not leading).
 int MIRingCHTurn::IsEnabled(void* user) {
-    u8 enabled = 0;
+    int enabled = 0;
     CControllablePlayer* p = (CControllablePlayer*)user;
     if (!p->CanGuard() && !p->V74() && p->V78()) {
         enabled = 1;
@@ -59,7 +59,7 @@ const char* MIRingCHDisconnect::GetLabel(void* user) {
 }
 
 int MIRingCHDisconnect::IsEnabled(void* user) {
-    u8 enabled = 0;
+    int enabled = 0;
     CControllablePlayer* p = (CControllablePlayer*)user;
     if (p->V74() || p->V78()) {
         enabled = 1;
@@ -81,7 +81,7 @@ const char* MIRingCHConnect::GetLabel(void* user) {
 }
 
 int MIRingCHConnect::IsEnabled(void* user) {
-    u8 enabled = 0;
+    int enabled = 0;
     CControllablePlayer* p = (CControllablePlayer*)user;
     if (!p->CanGuard() && !p->V74()) {
         enabled = 1;
