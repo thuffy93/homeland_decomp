@@ -793,6 +793,8 @@ extern "C" void fn_3_A580(Balloon* b, const char* message) {
 }
 
 // Adds a character, wrapping and scrolling the lines.
+#pragma push
+#pragma opt_common_subs off
 void Balloon::AddIcon(u16 c) {
     int line;
     int col;
@@ -889,6 +891,7 @@ void Balloon::AddIcon(u16 c) {
         unk104 = 1;
     }
 }
+#pragma pop
 
 void Balloon::SetLine(int line, const char* text) {
     strcpy(mLines[line], text);
