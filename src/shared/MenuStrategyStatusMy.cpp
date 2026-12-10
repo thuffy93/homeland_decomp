@@ -859,11 +859,13 @@ extern "C" void fn_3_6D830(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
         while (true) {
         }
     }
+    u16 x = base.x;
+    u16 y = base.y;
     for (u32 i = 0; i < 20; i++) {
         ConditionTest test = sConditions[i].mTest;
         if (test) {
             if ((state->*test)()) {
-                fn_8002DF28(base.x + at->x, base.y + at->y, 0, sConditions[i].mName);
+                fn_8002DF28(x + at->x, y + at->y, 0, sConditions[i].mName);
                 shown++;
             }
         } else {
@@ -871,19 +873,23 @@ extern "C" void fn_3_6D830(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
         }
     }
     if (shown == 0) {
-        const char* text = lbl_3_rodata_26EB4;
+        const char* text;
         CCreature* p = s->mPlayer;
-        if (p->mActive49) {
-            text = lbl_3_rodata_26EB8;
-        } else if (p->unk2 == 1 && (p->mBuffs & 0x3F)) {
-            static const char* sBuffs[6] = {lbl_3_rodata_26EBC, lbl_3_rodata_26EC0, lbl_3_rodata_26EC4,
-                                            lbl_3_rodata_26EC8, lbl_3_rodata_26ECC, lbl_3_rodata_26ED0};
-            for (int i = 0; i < 6; i++) {
-                if (s->mPlayer->mBuffs & (1 << i)) {
-                    text = sBuffs[i];
-                    break;
+        if (!p->mActive49) {
+            text = lbl_3_rodata_26EB4;
+            int kind = p->unk2;
+            if (kind == 1 && (p->mBuffs & 0x3F)) {
+                static const char* sBuffs[6] = {lbl_3_rodata_26EBC, lbl_3_rodata_26EC0, lbl_3_rodata_26EC4,
+                                                lbl_3_rodata_26EC8, lbl_3_rodata_26ECC, lbl_3_rodata_26ED0};
+                for (int i = 0; i < 6; i++) {
+                    if (s->mPlayer->mBuffs & (1 << i)) {
+                        text = sBuffs[i];
+                        break;
+                    }
                 }
             }
+        } else {
+            text = lbl_3_rodata_26EB8;
         }
         fn_8002DF28(pos.x + sConditionGrid[0].x, pos.y + sConditionGrid[0].y, 0, text);
     }
