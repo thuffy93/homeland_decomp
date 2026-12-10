@@ -970,8 +970,7 @@ static inline void DropDead(Effect* e) {
 }
 
 extern "C" void fn_3_81E2C(const void* msg) {
-    static const Spec9B8C4 sSpec = {0};
-    Spec9B8C4 spec = sSpec;
+    Spec9B8C4 spec = {0};
     spec.mId = M(int, 0);
     spec.m4 = M(s16, 4);
     spec.m6 = M(s16, 6);
@@ -980,8 +979,7 @@ extern "C" void fn_3_81E2C(const void* msg) {
 }
 
 extern "C" void fn_3_81EDC(const void* msg) {
-    static const Spec94480 sSpec = {0};
-    Spec94480 spec = sSpec;
+    Spec94480 spec = {0};
     spec.mId = M(int, 0);
     spec.m4 = M(s16, 4);
     DropDead(new (4) EffectCamera((const EffectSpec*)&spec));
