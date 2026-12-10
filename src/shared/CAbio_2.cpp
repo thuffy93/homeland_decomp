@@ -1140,6 +1140,7 @@ extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const Ac
     if (flags & 4) {
         e.unk4 = frame;
         InitDamage(e);
+        e.unk8 = 0x9E;
         e.unkC = -2;
         e.unk4 = frame;
         target->StartEffect(&e);
