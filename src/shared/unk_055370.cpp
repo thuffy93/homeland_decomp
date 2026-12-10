@@ -659,10 +659,7 @@ extern "C" Color fn_3_56BF0(TechniqueTargeting* t) {
         {0.0f, WHITE}, {30.0f, 0xFFFF40FF}, {60.0f, WHITE}, {-1.0f, WHITE}};
     static ColorKey sOther[4] = {
         {0.0f, WHITE}, {30.0f, 0x40FFFFFF}, {60.0f, WHITE}, {-1.0f, WHITE}};
-    const ColorKey* keys = sOther;
-    if (t->mActor->mType == 0x4011) {
-        keys = sMine;
-    }
+    const ColorKey* keys = t->mActor->mType == 0x4011 ? sMine : sOther;
     extern Color fn_80007F40(const ColorKey* keys, f32 time);
     return fn_80007F40(keys, t->mBlink);
 }
