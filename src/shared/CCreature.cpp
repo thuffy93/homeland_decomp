@@ -2334,7 +2334,7 @@ template <>
 void TState<CCreature>::Update(CCreature* owner) {
 }
 
-static inline CCreature* BinderAt(const BinderList& list, int i) {
+static inline CCreature* const& BinderAt(const BinderList& list, int i) {
     if (i >= list.mCount) {
         while (true) {
         }
