@@ -140,6 +140,8 @@ void MotionEffectSound(int motion, CCreature* creature) {
 
 extern "C" void fn_3_5AEEC(MotionPlayer* p, MotionDef* def);
 
+#pragma push
+#pragma opt_common_subs off
 u8 MotionPlayer::IsDone() {
     if (!mCreature) {
         return 0;
@@ -147,8 +149,9 @@ u8 MotionPlayer::IsDone() {
     fn_3_5AEEC(this, Def());
     if (fn_800080C4(Def()->mColorKeys) >= 0.0f) {
         Color color;
+        Appearance* model = mCreature->mModel;
         fn_80007F40(&color, Def()->mColorKeys, mCurFrame);
-        mCreature->mModel->SetColor(Def()->mColorSlot, &color);
+        model->SetColor(Def()->mColorSlot, &color);
     }
     mCurFrame++;
     Def()->mEnd--;
@@ -159,6 +162,7 @@ u8 MotionPlayer::IsDone() {
     }
     return 0;
 }
+#pragma pop
 
 // The definition's creature effect, when its end frame comes.
 extern "C" void fn_3_5AEEC(MotionPlayer* p, MotionDef* def) {
