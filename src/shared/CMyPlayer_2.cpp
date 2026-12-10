@@ -1916,42 +1916,46 @@ static inline void ShowText(CMyPlayer* p, const char* text) {
 // The answer to "use it?".
 extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
     switch (choice) {
+    case 0:
+    case 2:
+        break;
     case 1: {
         CItem* item = fn_3_2E6F4(p);
-        if (!item) {
-            return 3;
-        }
-        if ((int)item->mId == 0x33) {
-            if (p->mExp < 16000) {
-                ShowText(p, lbl_3_rodata_26C60);
-                return 1;
-            }
-            if (p->V68(0x68)) {
-                p->UseItemTechnique((CControllablePlayer*)fn_3_24074(p, 0x68), item, 4, 0);
+        if (item) {
+            if ((int)item->mId == 0x33) {
+                if (p->mExp < 16000) {
+                    ShowText(p, lbl_3_rodata_26C60);
+                    return 1;
+                }
+                if (p->V68(0x68)) {
+                    p->UseItemTechnique((CControllablePlayer*)fn_3_24074(p, 0x68), item, 4, 0);
+                } else {
+                    p->UseItemTechnique(0, item, 0x16, 0);
+                }
             } else {
-                p->UseItemTechnique(0, item, 0x16, 0);
+                if ((int)item->mId == 0x55 && p->mExp < 16000) {
+                    ShowText(p, lbl_3_rodata_26C68);
+                    return 1;
+                }
+                int cls = gItemKind[item->mId].mTechniqueClass;
+                if (cls >= 0x1F) {
+                    while (true) {
+                    }
+                }
+                int arg = cls;
+                if (fn_3_84C70(&arg)) {
+                    MenuCallbacks callbacks = {fn_3_2F24C, fn_3_2F2B8};
+                    void* m = fn_80013694(0x2C);
+                    if (m) {
+                        fn_3_6B458(m, p, menu->mStack, &callbacks, &arg, p);
+                    }
+                    return 1;
+                }
+                CCreature* target = fn_3_84CF4(&arg, p);
+                p->UseItemTechnique((CControllablePlayer*)target, item, cls, 0);
+                return 3;
             }
-            return 3;
         }
-        if ((int)item->mId == 0x55 && p->mExp < 16000) {
-            ShowText(p, lbl_3_rodata_26C68);
-            return 1;
-        }
-        int cls = gItemKind[item->mId].mTechniqueClass;
-        if (cls >= 0x1F) {
-            while (true) {
-            }
-        }
-        if (fn_3_84C70(&cls)) {
-            MenuCallbacks callbacks = {fn_3_2F24C, fn_3_2F2B8};
-            void* m = fn_80013694(0x2C);
-            if (m) {
-                fn_3_6B458(m, p, menu->mStack, &callbacks, &cls, p);
-            }
-            return 1;
-        }
-        CCreature* target = fn_3_84CF4(&cls, p);
-        p->UseItemTechnique((CControllablePlayer*)target, item, cls, 0);
         return 3;
     }
     }
