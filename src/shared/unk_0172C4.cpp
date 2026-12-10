@@ -429,11 +429,8 @@ void CameraFollow::Follow(CCreature* creature, const Vec3* focus, int frames, in
 void CameraFollow::Track(CCreature* creature, int frames, int ease) {
     f32 z = creature->mPos.y;
     f32 h = mHeight;
-    Vec3 at;
-    at.x = creature->mPos.x;
     const Vec3& pos = creature->mModel->Position();
-    at.y = pos.y + h;
-    at.z = z;
+    Vec3 at(creature->mPos.x, pos.y + h, z);
     Follow(creature, &at, frames, ease);
 }
 #endif
