@@ -278,7 +278,8 @@ void AppearanceCPlayer::V18() {
         }
         for (int i = 0; i < 4; i++) {
             if (mMotionModels[i]) {
-                Root(mMotionModels[i])->mVisible = shown && !hidden;
+                TFHSubstNodeTransform* root = Root(mMotionModels[i]);
+                root->mVisible = shown && !hidden;
             }
         }
     }
