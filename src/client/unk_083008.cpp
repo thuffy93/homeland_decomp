@@ -1,7 +1,6 @@
 // The lobby timer (client): the countdown to a game (with the player
 // count) shown in a corner and refreshed every frame, the request to leave
 // the lobby, and a second countdown the host can show. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/RelFrame.h"
 #include "game/NetMsg.h"
@@ -31,7 +30,7 @@ extern LinkState lbl_8017C660;
 // The frames' closed flag.
 static const u8 sClosed = 0x40;
 
-static int sState; // 0 off, 1 counting, 2 leaving, 3 left, 4 waiting, 5 the host's countdown
+int lbl_3_bss_5BC14; // (sState) 0 off, 1 counting, 2 leaving, 3 left, 4 waiting, 5 the host's countdown
 static int sTimer;
 static FrameText* sFrame;
 static s8 sShown;
@@ -45,7 +44,7 @@ extern "C" void fn_3_833E4();
 extern "C" void fn_3_832F4();
 
 extern "C" void fn_3_83008() {
-    sState = 0;
+    lbl_3_bss_5BC14 = 0;
     sTimer = 0;
     sFrame = 0;
     sShown = 0;
@@ -56,18 +55,18 @@ extern "C" void fn_3_83028() {
     if (NetMsgBegin(0x168)) {
         NetMsgEnd();
     }
-    sState = 1;
+    lbl_3_bss_5BC14 = 1;
 }
 
 extern "C" void fn_3_83068() {
-    if (sState >= 4 || sState < 2) {
+    if (lbl_3_bss_5BC14 >= 4 || lbl_3_bss_5BC14 < 2) {
         fn_3_83484();
-        sState = 0;
+        lbl_3_bss_5BC14 = 0;
     }
 }
 
 extern "C" void fn_3_830AC() {
-    switch (sState) {
+    switch (lbl_3_bss_5BC14) {
     case 1:
         fn_3_8310C();
         break;
@@ -98,7 +97,7 @@ extern "C" void fn_3_8310C() {
 }
 
 extern "C" void fn_3_831BC(const int* msg) {
-    if (sState == 1) {
+    if (lbl_3_bss_5BC14 == 1) {
         sTimer = msg[0];
         if (!sFrame) {
             sFrame = new FrameText(lbl_804D959C, lbl_804D95A0, sNone);
@@ -108,7 +107,7 @@ extern "C" void fn_3_831BC(const int* msg) {
 
 extern "C" void fn_3_83248() {
     fn_3_83484();
-    sState = 2;
+    lbl_3_bss_5BC14 = 2;
 }
 
 extern "C" void fn_3_83274() {
@@ -119,7 +118,7 @@ extern "C" void fn_3_83274() {
             s->m2F = 0;
         }
         fn_80006350(fn_3_832F4);
-        sState = 3;
+        lbl_3_bss_5BC14 = 3;
     }
 }
 
@@ -127,15 +126,15 @@ extern "C" void fn_3_832F4() {
     if (NetMsgBegin(0x169)) {
         NetMsgEnd();
     }
-    sState = 0;
+    lbl_3_bss_5BC14 = 0;
 }
 
 extern "C" void fn_3_83330() {
-    if (sState != 0) {
+    if (lbl_3_bss_5BC14 != 0) {
         while (true) {
         }
     }
-    sState = 4;
+    lbl_3_bss_5BC14 = 4;
 }
 
 // The host's countdown: whether to show it, and from how far.
@@ -151,7 +150,7 @@ extern "C" void fn_3_83350(const CountMsg* msg) {
     if (sShown) {
         sFrame = new FrameText(lbl_804D959C, lbl_804D95A0, sNone);
     }
-    sState = 5;
+    lbl_3_bss_5BC14 = 5;
 }
 
 extern "C" void fn_3_833E4() {
@@ -166,7 +165,7 @@ extern "C" void fn_3_833E4() {
 
 extern "C" void fn_3_8344C() {
     fn_3_5E62C(fn_3_5EB6C(), 11, 1);
-    sState = 0;
+    lbl_3_bss_5BC14 = 0;
 }
 
 extern "C" void fn_3_83484() {
