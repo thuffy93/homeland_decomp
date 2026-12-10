@@ -186,10 +186,8 @@ void EffectCCrShotRemoteAttack::Steer(const Vec3* aim, f32 t) {
     mAngle = a;
 }
 
-static const EffectScale sZero = {0.0f, 0.0f, 0.0f};
-
 EffectScale EffectCCrShotRemoteAttack::TargetPosition() {
-    EffectScale p = sZero;
+    EffectScale p = {0.0f, 0.0f, 0.0f};
     CCreature* target = fn_8001983C(gObjectTable, mTarget);
     if (!target) {
         return p;
