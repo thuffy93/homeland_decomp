@@ -594,19 +594,7 @@ static inline f32 Ease(const s16& left, const s16& total, const int& ease) {
 
 // The same, read from a tween.
 static inline f32 Ease(const CameraTween& t) {
-    f32 k = 1.0f;
-    if (t.mTotal > 1 && t.mEase != 0) {
-        f32 span = t.mEase > 0 ? 2.0f : 2.0f;
-        f32 half = span * 0.5f;
-        f32 step = span / (t.mTotal - 1);
-        if (t.mEase > 0) {
-            k = step * (t.mTotal - t.mFrames);
-        } else {
-            k = t.mFrames * step;
-        }
-        k = k - half + 1.0f;
-    }
-    return k;
+    return Ease(t.mFrames, t.mTotal, t.mEase);
 }
 
 // The target's tween (dropped when the followed creature moves away).
