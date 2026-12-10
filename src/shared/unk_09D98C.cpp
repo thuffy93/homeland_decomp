@@ -206,12 +206,12 @@ void fn_3_9DBD4(BindView* v, CCreature* source, const f32* eye, const f32* at, s
         if (frames >= 0x5A || frames <= 4) {
             clamp = 1;
         }
-        s16 n = 0x5A;
+        int n = 0x5A;
         if (!clamp) {
             n = frames;
         }
         v->mDuration = n;
-        v->mLength = length > 0 ? length : 0;
+        v->mLength = length <= 0 ? 0 : length;
         v->mTop = top;
         v->mMiddle = middle;
         v->mBottom = bottom;
