@@ -788,7 +788,7 @@ static inline u32 LevelExp(int kind, u8 level) {
         while (true) {
         }
     }
-    return gLevelExp[kind - 1][level - 1];
+    return gLevelExp[kind - 1][(u32)(level - 1)];
 }
 
 #ifdef MODULE_ALONE
@@ -816,7 +816,8 @@ extern "C" void fn_3_6D5B4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     CCreature* p = s->mPlayer;
     int left = 0;
     if (p->mLevel < 50) {
-        left = LevelExp(p->unk2, p->mLevel + 1) - p->mExp;
+        u32 exp = p->mExp;
+        left = LevelExp(p->unk2, p->mLevel + 1) - exp;
     }
     fn_8001B68C(left, text, 8);
     fn_8002DF28(pos.x + 0x118 - fn_8002D72C(text), pos.y + 0x1E, 0, text);
