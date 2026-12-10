@@ -576,7 +576,7 @@ void CameraFollow::Reset() {
 #endif
 
 // How much of a tween's step this frame takes (eased in, out or even).
-static inline f32 Ease(s16 left, s16 total, int ease) {
+static inline f32 Ease(const s16& left, const s16& total, const int& ease) {
     f32 k = 1.0f;
     if (total > 1 && ease != 0) {
         f32 span = ease > 0 ? 2.0f : 2.0f;
@@ -617,9 +617,11 @@ extern "C" u8 fn_3_18478(CameraFollow* f) {
         CCreature* c = f->mFollowed;
         moved = 1;
         if (c) {
-            f32 z = c->mModel->Position().z;
-            f32 y = c->mModel->Position().y + f->mHeight;
-            f32 x = c->mModel->Position().x;
+            f32 x, y, z;
+            z = c->mModel->Position().z;
+            f32 h = f->mHeight;
+            y = c->mModel->Position().y + h;
+            x = c->mModel->Position().x;
             bool away = 0;
             if (x != f->mMoveTo.x || y != f->mMoveTo.y || z != f->mMoveTo.z) {
                 away = 1;
@@ -627,7 +629,7 @@ extern "C" u8 fn_3_18478(CameraFollow* f) {
             if (away) {
                 f->mMoveFrames = 0;
                 f->mCur.mHeld = 0;
-                if (c == gLocalPlayer && GetInputMode__19CControllablePlayerFv(c) != 7) {
+                if (c == gLocalPlayer && GetInputMode__19CControllablePlayerFv(gLocalPlayer) != 7) {
                     f->mFollowed = 0;
                 }
                 return 0;
@@ -645,9 +647,12 @@ extern "C" u8 fn_3_18478(CameraFollow* f) {
             }
         } else {
             f32 k = Ease(f->mMoveFrames, f->mMoveTotal, f->mMoveEase);
-            f->mCur.mTarget.x = f->mCur.mTarget.x + f->mMoveStep.x * k;
-            f->mCur.mTarget.y = f->mCur.mTarget.y + f->mMoveStep.y * k;
-            f->mCur.mTarget.z = f->mCur.mTarget.z + f->mMoveStep.z * k;
+            f32 dx = f->mMoveStep.x * k;
+            f32 dy = f->mMoveStep.y * k;
+            f32 dz = f->mMoveStep.z * k;
+            f->mCur.mTarget.x = f->mCur.mTarget.x + dx;
+            f->mCur.mTarget.y = f->mCur.mTarget.y + dy;
+            f->mCur.mTarget.z = f->mCur.mTarget.z + dz;
         }
     }
     return moved;
