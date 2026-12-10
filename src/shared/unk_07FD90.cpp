@@ -743,12 +743,14 @@ extern "C" void fn_3_81314(const void* msg) {
     ((void (*)(int, const Color&, s16))fn_80031090)(1, Color(M(u8, 2), M(u8, 3), M(u8, 4), M(u8, 5)), M(s16, 0));
 }
 
+static inline void ShowAtPoint(const void* msg, int on, TexPoint at) {
+    fn_800313DC(0, on, M(int, 0), M(u8, 8), at, M(f32, 4));
+}
 static inline void ShowAt(const void* msg, int on, s16 x, s16 y) {
     TexPoint p;
     p.x = x;
     p.y = y;
-    TexPoint at = p;
-    fn_800313DC(0, on, M(int, 0), M(u8, 8), at, M(f32, 4));
+    ShowAtPoint(msg, on, p);
 }
 
 extern "C" void fn_3_81380(const void* msg) {
