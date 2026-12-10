@@ -372,13 +372,14 @@ u8 CameraFollow::ShakeAt(const Vec2* pos, f32 radius) {
 
 // Starts a tween of the target (frames 0: at once).
 static inline void StartMove(CameraFollow* f, const Vec3* pos, int frames, int ease) {
-    f32 step = 1.0f / frames;
     f->mMoveFrom = f->mCur.mTarget;
+    f32 step = 1.0f / frames;
     f->mMoveTo = *pos;
     Vec3 d;
-    d.x = f->mMoveTo.x - f->mMoveFrom.x;
-    d.y = f->mMoveTo.y - f->mMoveFrom.y;
-    d.z = f->mMoveTo.z - f->mMoveFrom.z;
+    Vec3* pd = &d;
+    pd->x = f->mMoveTo.x - f->mMoveFrom.x;
+    pd->y = f->mMoveTo.y - f->mMoveFrom.y;
+    pd->z = f->mMoveTo.z - f->mMoveFrom.z;
     f->mMoveStep.x = d.x * step;
     f->mMoveStep.y = d.y * step;
     f->mMoveStep.z = d.z * step;
