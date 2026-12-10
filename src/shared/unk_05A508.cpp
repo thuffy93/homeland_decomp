@@ -1,7 +1,6 @@
 // The zone name banner (client): on entering a new map, its name picture
 // (texture 15) fades in over 15 frames, stays 60 and fades out over 30.
 // Placeholder names.
-// NONMATCHING: draft.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define lbl_3_bss_5B790 lbl_2_bss_4937C // link-all: the alone name (tools/linkall/map_nowhere.py)
@@ -44,8 +43,11 @@ extern "C" void fn_3_5A508() {
 
 extern "C" void fn_3_5A52C() {
     switch (sState) {
+    case 0:
+        break;
     case 1:
-        sAlpha = (f32)++sTimer / 15.0f;
+        sTimer++;
+        sAlpha = (f32)sTimer / 15.0f;
         if (sTimer >= 15) {
             sState = 2;
             sTimer = 0;

@@ -92,7 +92,8 @@ extern "C" void fn_3_8310C() {
                 NetMsgEnd();
             }
         }
-        sFrame->SetCode((int)FormatTime(sTimer, CountPlayers()));
+        int code = (int)FormatTime(sTimer, CountPlayers());
+        sFrame->SetCode(code);
     }
 }
 
@@ -158,7 +159,8 @@ extern "C" void fn_3_833E4() {
         if (--sTimer < 0) {
             sTimer = 0;
         }
-        sFrame->SetCode((int)FormatTime2(sTimer));
+        int code = (int)FormatTime2(sTimer);
+        sFrame->SetCode(code);
     }
 }
 
