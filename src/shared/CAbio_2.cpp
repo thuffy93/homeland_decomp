@@ -603,8 +603,8 @@ static inline void ShowHit(ActionTarget* t, CCreature* target, CCreature* actor,
     }
     EffectParam e;
     InitDamage(e);
-    e.unk8 = kind;
     e.unk4 = frame;
+    e.unk8 = kind;
     e.unkC = shown;
     e.unk10 = t->unkA.unkC;
     target->StartEffect(&e);
