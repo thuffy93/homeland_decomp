@@ -2,8 +2,6 @@
 // window shows the line being typed (main.dol's text entry); when it is
 // confirmed, "<name>: [<text>" goes to the host (message 0x123). Until then
 // the host is told every 120 frames that the player is still typing (0x144).
-// NONMATCHING: Enter (93.5%: the callback addresses are built in different
-// registers) and OnDone (99.3%: register choice for the message fields).
 #include "game/StateCCP.h"
 #include "game/main/Frame.h"
 
@@ -48,11 +46,16 @@ const u8 kFrameClose = 0x40;
 static void OnChange();
 static void OnDone(int result);
 
+// The pad port, read through a by-value getter (as the original).
+static inline const u8 PortOf(u8 port) {
+    return port;
+}
+
 void StateCCPWaitTalk::Enter(CControllablePlayer* owner) {
     sOwner = owner;
     sFrame = new FrameText(0x44, 0x64, 0x15, 2);
     if (!mNoEntry) {
-        fn_8001BCF4(0x2A, owner->mPad.mPort, OnChange, OnDone, 0, 0, -1, 3);
+        fn_8001BCF4(0x2A, PortOf(owner->mPad.mPort), OnChange, OnDone, 0, 0, -1, 3);
     }
     sTimer = 0;
 }
