@@ -69,9 +69,10 @@ static inline f32 WrapAngle(f32 a) {
 void EffectCCrShot::Move(EffectModel* model, const Vec3* to, f32 t) {
     EffectModelInstance* inst = model->Instance();
     EffectScale p = inst->mPos;
-    f32 dx = to->x - p.x;
-    f32 dy = to->y - p.y;
-    f32 dz = to->z - p.z;
+    const EffectScale* q = &p;
+    f32 dx = to->x - q->x;
+    f32 dy = to->y - q->y;
+    f32 dz = to->z - q->z;
     inst->mPos.x = p.x = p.x + dx * t;
     inst->mPos.y = p.y = p.y + dy * t;
     inst->mPos.z = p.z = p.z + dz * t;
