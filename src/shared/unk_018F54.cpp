@@ -1,7 +1,6 @@
 // The HUD marker (client unk_018F54, alone unk_01A480): a model and its
 // animation shown over the creature or place the HUD points at.
 // Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_018F54.h"
@@ -77,7 +76,7 @@ struct TFHModelList {
     };
 
     Iterator Begin() { return Iterator(this, mHead); }
-    Iterator Find(const T& value) {
+    Iterator Find(T value) {
         for (Iterator it = Begin(); !it.IsEnd(); ++it) {
             if (*it == value) {
                 return it;
@@ -103,7 +102,7 @@ struct TFHModelList {
         }
         return false;
     }
-    bool Remove(const T& value) { return Erase(Find(value)); }
+    bool Remove(T value) { return Erase(Find(value)); }
 
     Node* mHead;
     Node mNodes[N];
@@ -151,14 +150,13 @@ extern "C" HudMarker* fn_3_19100(HudMarker* m, s16 flags) {
     return m;
 }
 
-extern "C" void fn_3_19160(HudMarker* m, CCreature* c) {
-    if (c) {
-        Vec3 head;
-        c->mModel->HeadPosition(&head);
-        Vec3 at = head;
-        fn_3_191C8(m, &at);
-    } else {
-        fn_3_19254(m);
+// (The next three are written last first: deferred inlining emits them in
+// reverse, and the original has fn_3_19160, fn_3_191C8, fn_3_19254.)
+extern "C" void fn_3_19254(HudMarker* m) {
+    if (m->mShown) {
+        fn_80037494(m->mAnim);
+        lbl_80461DEC.Remove(m->mModel);
+        m->mShown = 0;
     }
 }
 
@@ -172,10 +170,13 @@ extern "C" void fn_3_191C8(HudMarker* m, const Vec3* pos) {
     }
 }
 
-extern "C" void fn_3_19254(HudMarker* m) {
-    if (m->mShown) {
-        fn_80037494(m->mAnim);
-        lbl_80461DEC.Remove(m->mModel);
-        m->mShown = 0;
+extern "C" void fn_3_19160(HudMarker* m, CCreature* c) {
+    if (c) {
+        Vec3 head;
+        c->mModel->HeadPosition(&head);
+        Vec3 at = head;
+        fn_3_191C8(m, &at);
+    } else {
+        fn_3_19254(m);
     }
 }
