@@ -613,9 +613,7 @@ extern "C" u8 fn_3_8621C(CCreature* self, Camera* area, const Vec2* from, const 
             break;
         }
         f32 reach = 0.1f + (self->mRadius + c->mRadius);
-        Vec2 d;
-        d.y = c->mPos.y - from->y;
-        d.x = c->mPos.x - from->x;
+        Vec2 d(c->mPos.x - from->x, c->mPos.y - from->y);
         if (fn_80008950(&d) > range + reach) {
             continue;
         }
