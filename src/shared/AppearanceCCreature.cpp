@@ -2034,7 +2034,8 @@ void BlockPool::Free(void* p) {
         }
     }
     u32 i = (int)offset / 0x7000;
-    if (!mUsed.Get(i)) {
+    bool used = mUsed.Get(i);
+    if (used == 0) {
         while (true) {
         }
     }
@@ -2047,7 +2048,8 @@ void* BlockPool::Alloc() {
             while (true) {
             }
         }
-        if (!mUsed.Get(i)) {
+        bool used = mUsed.Get(i);
+        if (used == 0) {
             mUsed.Set(i, 1);
             return mBlocks[i];
         }
