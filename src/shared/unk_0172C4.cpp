@@ -263,14 +263,12 @@ static inline void Save(CameraFollow* f) {
 }
 
 // A pitch straight up or down is kept just short of it.
-static inline f32 SafePitch(f32 pitch) {
-    if (90.0f == (f32)__fabs(pitch)) {
-        if (pitch < 0.0f) {
-            return -89.9f;
-        }
-        return 89.9f;
+static inline void SetSafePitch(f32& out, f32 pitch) {
+    if (90.0f != (f32)__fabs(pitch)) {
+        out = pitch;
+    } else {
+        out = pitch < 0.0f ? -89.9f : 89.9f;
     }
-    return pitch;
 }
 
 // A scripted view (or the default one) that the camera keeps.
@@ -317,7 +315,7 @@ void CameraFollow::Release() {
     mCur.mTarget.z = mSaved.mTarget.z;
     mCur.mHeld = mSaved.mHeld;
     fn_3_178B4(this, mCur.mFov);
-    mCur.mPitch = SafePitch(mCur.mPitch);
+    SetSafePitch(mCur.mPitch, mCur.mPitch);
     mShaking = 0;
     mRoll = 0.0f;
     mFollowed = 0;
@@ -591,7 +589,8 @@ static inline f32 Ease(const s16& left, const s16& total, const int& ease) {
         } else {
             k = left * step;
         }
-        k = k - half + 1.0f;
+        k -= half;
+        k += 1.0f;
     }
     return k;
 }
