@@ -42,7 +42,7 @@ void fn_800373BC(void* anim);
 void fn_80037360(void* anim);                                   // frees an animation
 void fn_800322AC(void* anim, ModelSkeleton* model);
 void fn_8003A888(ModelSkeleton* model, int mode);
-void fn_8003A8D0(ModelSkeleton* model, Color color);
+void fn_8003A8D0(ModelSkeleton* model, const Color& color);
 void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
 f32 fn_800227C8(s8 x, s8 y);            // the stick's angle (main.dol)
 f32 fn_80022840(s8 x, s8 y);            // how far the stick is pushed (main.dol)
@@ -486,7 +486,11 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
                 break;
             }
             }
-            fn_8003A8D0(t->mAimModel, *(const Color*)&sOnTarget);
+            {
+                Color c;
+                *(u32*)&c = *(const u32*)&sOnTarget;
+                fn_8003A8D0(t->mAimModel, c);
+            }
             t->mFrom = t->mTarget->mPos;
         } else {
             switch (mode) {
@@ -504,7 +508,11 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
                 height = 4.0f + t->mActor->GroundY();
                 break;
             }
-            fn_8003A8D0(t->mAimModel, *(const Color*)&sOffTarget);
+            {
+                Color c;
+                *(u32*)&c = *(const u32*)&sOffTarget;
+                fn_8003A8D0(t->mAimModel, c);
+            }
         }
         NodeVec cur = Root(t->mAimModel)->mPos;
         switch (mode) {
