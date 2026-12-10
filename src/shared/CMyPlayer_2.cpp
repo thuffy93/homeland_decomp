@@ -2474,7 +2474,7 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
             at[1] = y;
             at[2] = z;
         }
-    } else if (f->mCur.mMode != 3 && f->mCur.mMode != 2) {
+    } else if ((u8)f->mCur.mMode != 3 && (u8)f->mCur.mMode != 2) {
         Vec3 pos = p->GetPosition();
         f32 x = pos.x;
         f32 y = pos.y;
