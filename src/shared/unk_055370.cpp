@@ -349,14 +349,12 @@ extern "C" int fn_3_5599C(TechniqueTargeting* t, PlayerPad* pad) {
     fn_3_55E64(t, &found, 1);
     fn_3_568D0(t);
     if (PadConfirmHeld(pad)) {
-        if (!t->mTarget && (gTechniqueClass[t->mTechnique].mFlags & 3) == 1) {
-            FloatText* ft = &t->mActor->mFloatText;
-            ft->ShowColored(lbl_3_rodata_26EF4, lbl_3_rodata_367D4);
-            return 2;
+        if (t->mTarget || (gTechniqueClass[t->mTechnique].mFlags & 3u) != 1) {
+            return 0;
         }
-        return 0;
-    }
-    if (PadCancelHeld(pad)) {
+        FloatText* ft = &t->mActor->mFloatText;
+        ft->ShowColored(lbl_3_rodata_26EF4, lbl_3_rodata_367D4);
+    } else if (PadCancelHeld(pad)) {
         return 1;
     }
     return 2;
