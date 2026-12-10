@@ -324,7 +324,12 @@ extern "C" void fn_3_83E94() {
         fn_3_8387C(2000);
         return;
     }
-    u8 danger = p ? p->CanGuard() : 0;
+    u8 danger;
+    if (p) {
+        danger = p->CanGuard();
+    } else {
+        danger = 0;
+    }
 #ifdef MODULE_ALONE
     // Offline, any creature in danger counts.
     if (!danger && !lbl_804D6DA4) {
@@ -358,9 +363,8 @@ extern "C" void fn_3_83E94() {
                 }
             }
             if (!bound) {
-                c = p;
-                while ((c = fn_3_22EC0(c, 1)) != 0) {
-                    if (c->mActive49) {
+                while ((p = fn_3_22EC0(p, 1)) != 0) {
+                    if (p->mActive49) {
                         bound = 1;
                         break;
                     }
@@ -467,7 +471,8 @@ extern "C" void fn_3_843C8(const SoundMsg* msg) {
 }
 
 extern "C" void fn_3_843F4(const SoundMsg* msg) {
-    fn_8002A048(msg->mId, msg->mA, msg->mB);
+    u8 a = msg->mA;
+    fn_8002A048(msg->mId, a, msg->mB);
 }
 
 extern "C" void fn_3_84424(const u8* msg) {
