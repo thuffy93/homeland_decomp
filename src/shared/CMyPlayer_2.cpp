@@ -3647,10 +3647,7 @@ static inline int ExtraCost(CMyPlayer* p) {
     f32 t = (n - 1) / 33.0;
     f32 curve = pow(t, 0.26f);
     int extra = (int)(base * (1.0 + n / 12.0f) / (37.0 + 3.0 * (1.0 - curve)));
-    if (extra < 1) {
-        extra = 1;
-    }
-    return extra;
+    return extra < 1 ? 1 : extra;
 }
 
 extern char sHelp[0x80];
