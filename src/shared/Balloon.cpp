@@ -585,17 +585,14 @@ struct BalloonEntry {
 };
 
 #ifndef MODULE_SERVER // (not in the server's copy)
+// The square root of a positive value (the caller checks).
 static inline f32 SqrtF(f32 x) {
-    volatile f32 y;
-    if (x > 0.0f) {
-        double guess = __frsqrte((double)x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        y = (f32)(x * guess);
-        return y;
-    }
-    return x;
+    double guess = __frsqrte((double)x);
+    guess = 0.5 * guess * (3.0 - guess * guess * x);
+    guess = 0.5 * guess * (3.0 - guess * guess * x);
+    guess = 0.5 * guess * (3.0 - guess * guess * x);
+    volatile f32 y = (f32)(x * guess);
+    return y;
 }
 #endif
 
