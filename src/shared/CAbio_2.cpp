@@ -697,27 +697,27 @@ extern "C" void fn_3_E640(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Up, down or level.
-static inline int CompareKind(s16 a, s16 b) {
+static inline void SetCompareKind(EffectParam& e, s16 a, s16 b) {
     if (a > b) {
-        return 0xD5;
+        e.unk8 = 0xD5;
+    } else if (a < b) {
+        e.unk8 = 0xD6;
+    } else {
+        e.unk8 = 0xD7;
     }
-    if (a < b) {
-        return 0xD6;
-    }
-    return 0xD7;
 }
 
 // Kind 0xB: two creatures' values swapped.
 extern "C" void fn_3_E724(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     EffectParam e(0x63, 0x21);
-    e.unk8 = CompareKind(TD(t, s16, 0xC), TD(t, s16, 0x10));
+    SetCompareKind(e, TD(t, s16, 0xC), TD(t, s16, 0x10));
     e.unk4 = frame;
     e.unkC = (int)"\x83\x89\x83\x43\x83\x74\x82\xaa \x82\xa2\x82\xea\x82\xa9\x82\xed\x82\xc1\x82\xbd\x81\x49";
     target->StartEffect(&e);
     fn_3_1F928(target, TD(t, s16, 0xC), frame);
     target = FindCreature(TD(t, u16, 0x8));
-    e.unk8 = CompareKind(TD(t, s16, 0xA), TD(t, s16, 0xE));
+    SetCompareKind(e, TD(t, s16, 0xA), TD(t, s16, 0xE));
     target->StartEffect(&e);
     fn_3_1F928(target, TD(t, s16, 0xA), frame);
 }
