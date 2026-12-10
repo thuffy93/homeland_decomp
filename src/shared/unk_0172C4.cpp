@@ -191,16 +191,18 @@ extern "C" void fn_3_17664(CameraFollow* f, ModelSkeleton* model) {
 
 // Places the camera model: the eye (following or shaken) and the target.
 #ifndef MODULE_SERVER
+// Aims at the followed point, raised by the height.
+static inline void FollowAim(CameraFollow* f) {
+    Vec3 at(f->mFollowPos.x, f->mFollowPos.y + f->mHeight, f->mFollowPos.z);
+    fn_3_17B30(f, &at);
+}
+
 extern "C" void fn_3_176C0(CameraFollow* f) {
     if (!f->mModel) {
         return;
     }
     if (f->mCur.mMode != 2 && !f->mCur.mHeld) {
-        Vec3 at;
-        at.x = f->mFollowPos.x;
-        at.y = f->mFollowPos.y + f->mHeight;
-        at.z = f->mFollowPos.z;
-        fn_3_17B30(f, &at);
+        FollowAim(f);
     }
     f32 sx;
     f32 sy;
@@ -215,7 +217,8 @@ extern "C" void fn_3_176C0(CameraFollow* f) {
         sy = sz;
         sx = sz;
     }
-    NODE(Bone(f->mModel, 4), f32, 0x18) = f->mCur.mDistance;
+    f32 dist = f->mCur.mDistance;
+    NODE(Bone(f->mModel, 4), f32, 0x18) = dist;
     CamPoint target = {0.0f, 0.0f, 0.0f};
     target.x = f->mCur.mTarget.x + sx;
     target.y = f->mCur.mTarget.y + sy;
@@ -225,11 +228,14 @@ extern "C" void fn_3_176C0(CameraFollow* f) {
     NODE(camera, f32, 0x24) = target.y;
     NODE(camera, f32, 0x28) = target.z;
     NODE(camera, u8, 0x2C) = 1;
+    Vec3 focus(f->mCur.mFocus.x, f->mCur.mFocus.y, f->mCur.mFocus.z);
     void* root = RootOf(f->mModel);
-    NODE(root, f32, 0x20) = f->mCur.mFocus.x;
-    NODE(root, f32, 0x24) = f->mCur.mFocus.y;
-    NODE(root, f32, 0x28) = f->mCur.mFocus.z;
-    lbl_801703DC = *(Vec3*)&target;
+    NODE(root, f32, 0x20) = focus.x;
+    NODE(root, f32, 0x24) = focus.y;
+    NODE(root, f32, 0x28) = focus.z;
+    lbl_801703DC.x = target.x;
+    lbl_801703DC.y = target.y;
+    lbl_801703DC.z = target.z;
 }
 #endif
 
