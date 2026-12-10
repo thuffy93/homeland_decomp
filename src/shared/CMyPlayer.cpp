@@ -484,8 +484,8 @@ void DrawNames() {
     lbl_804D7CDC = 20 << 4;
     lbl_804D7CE6 = 2;
     u8 icons = 0;
-    u8* data = (u8*)((CControllablePlayer*)gLocalPlayer)->GetData();
-    if (data + 0x820 && fn_3_55D5C(data + 0x820)) {
+    u8* list = (u8*)((CControllablePlayer*)gLocalPlayer)->GetData() + 0x820;
+    if (list && fn_3_55D5C(list)) {
         icons = 1;
     }
     ObjectRange range = ObjectRange(&gCamera);
@@ -521,10 +521,11 @@ void DrawNames() {
                 }
                 f32 y = pos.y;
                 if (y != 0.0f) {
-                    if (y < -182.0f) {
-                        pos.y = -182.0f;
-                    } else if (y > 182.0f) {
-                        pos.y = 182.0f;
+                    f32 limit = 182.0f;
+                    if (y < -limit) {
+                        pos.y = -limit;
+                    } else if (y > limit) {
+                        pos.y = limit;
                     }
                     pos.x = pos.x * (pos.y / y);
                 }
@@ -547,13 +548,9 @@ void DrawNames() {
                 GXSetChanMatColor(4, color);
                 fn_8002DF28(pos.x - halfWidth, pos.y - 10.0f, 0, name);
                 if (remote && icons) {
-                    bool show;
-                    if (((s8*)remote)[0x413]) {
-                        show = lbl_804D6DA4 != 0;
-                    } else {
-                        show = lbl_804D6DA4 != 0;
-                    }
-                    if (show) {
+                    // Two tests of the same flag, as the original has them (the
+                    // first branch is always taken when 0x413 is set).
+                    if ((((s8*)remote)[0x413] && lbl_804D6DA4 == 0) || lbl_804D6DA4 != 0) {
                         fn_3_59D98(pos.x - halfWidth - 10.0f, pos.y - 32.0, remote, (f32)(alpha * 0.7), 0);
                     }
                 }
