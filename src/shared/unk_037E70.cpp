@@ -58,7 +58,11 @@ void CreatureMover::Start(CCreature* creature, const Vec2* to, const f32* angle,
     if (mTimeout <= 0) {
         mTimeout = 60;
     }
-    if ((creature->mPos.x == to->x && creature->mPos.y == to->y) || (s16)frames > 60) {
+    u8 there = 0;
+    if (creature->mPos.x == to->x && creature->mPos.y == to->y) {
+        there = 1;
+    }
+    if (there || (s16)frames > 60) {
         Finish(creature);
     }
 }
