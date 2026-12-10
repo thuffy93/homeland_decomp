@@ -159,7 +159,7 @@ void MenuDirSelect::Strategy::Place() {
 
 MenuDirSelect::MenuDirSelect(void* user, MenuStack* stack, const DirSelectDesc* desc, CControllablePlayer* player)
     : Menu(stack), mStrategy(user, desc, player, this) {
-    mFrame = new MenuFrame(MenuPoint(0, 0), MenuPoint(0, 0), this, &mStrategy, 0x14, 0);
+    mFrame = new MenuFrame(MenuPoint(0, 0), this, &mStrategy, 0x14, 0);
     Show();
     fn_80015CE0(mStack);
 }

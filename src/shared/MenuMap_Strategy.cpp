@@ -56,7 +56,7 @@ public:
 
 MenuMap::MenuMap(void* user, MenuStack* stack, s16 x, s16 y, MapCallback callback)
     : Menu(stack), mStrategy(this, user, callback) {
-    MenuFrame* frame = new MenuFrame(MenuPoint(0x98, 0x88), MenuPoint(0, 0), this, &mStrategy, 0x14, 0);
+    MenuFrame* frame = new MenuFrame(MenuPoint(0x98, 0x88), this, &mStrategy, 0x14, 0);
     frame->mAnimate = 0;
     mFrame = frame;
     Show();
