@@ -1,8 +1,11 @@
 // A shot flying from one creature to a joint of another (alone and client):
 // each frame the models cover 1/(frames left) of the remaining distance and,
 // in mode 2, turn to face their flight direction.
-// NONMATCHING: Move (91%): the original reloads the copied position after
-// computing the differences; every variant tried keeps it in registers.
+// NONMATCHING (link only): every function matches, but the original emits
+// ~EffectCCrShot before V20 and no weak ~EffectCCr copy. Defining
+// ~EffectCCrShot here links (5/5) but stops the subclasses inlining it;
+// an inline V20 fixes the order but the client link keeps the wrong weak
+// ~EffectCCr.
 #include "game/Effect.h"
 #include "game/StateCC.h"
 
