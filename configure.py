@@ -2210,7 +2210,7 @@ config.libs += [
             Object(Matching, "client/MenuWorldChargeSheetStrategy.cpp"),
             Object(NonMatching, "client/unk_072470.cpp", source="shared/unk_072470.cpp"),
             Object(Matching, "client/unk_072D60.cpp"),
-            Object(NonMatching, "client/unk_0730C4.cpp"),
+            Object(Matching, "client/unk_0730C4.cpp"),
             Object(Matching, "client/MenuStrategyVariable.cpp", source="shared/MenuStrategyVariable.cpp"),
             Object(NonMatching, "client/unk_073700.cpp", source="shared/unk_073700.cpp", cflags=[*cflags_rel_bare, "-DMODULE_CLIENT"]),
             Object(NonMatching, "client/CNetStartupTask.cpp"),

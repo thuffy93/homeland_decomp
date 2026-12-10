@@ -1,7 +1,6 @@
 // The config menu's bind permission switch (client): who may bind with
 // the player (anyone, bond partners, no one), drawn with arrows, moved
 // left and right, and sent to the host (0x153). Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/RelMenu.h"
 #include "game/NetMsg.h"
@@ -29,9 +28,8 @@ static int sValue;
 static void* sUser;
 
 extern "C" void fn_3_730C4(void* user) {
-    int value = lbl_804D6E02;
+    sValue = lbl_804D6E02;
     sUser = user;
-    sValue = value;
 }
 
 extern "C" void fn_3_730E4(void* menu, void* user, int index, const MenuPoint* pos) {
