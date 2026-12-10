@@ -857,6 +857,7 @@ struct FadeWord {
 
 // Fades a pair of the screen colours (at once when frames is 0).
 #define FADE_PAIR(first, CUR_A, CUR_B, SET_A, SET_B)                                                          \
+    s16 frames = M(s16, 6);                                                                                   \
     static const FadeWord sA = {0xFF};                                                                        \
     static const FadeWord sB = {0xFF};                                                                        \
     Color a;                                                                                                  \
@@ -869,7 +870,7 @@ struct FadeWord {
     b.r = M(u8, 3);                                                                                           \
     b.g = M(u8, 4);                                                                                           \
     b.b = M(u8, 5);                                                                                           \
-    if (M(s16, 6) > 0) {                                                                                      \
+    if (frames > 0) {                                                                                         \
         void* map = MAP;                                                                                      \
         *(Color*)&lbl_3_bss_5B754[first].mFrom = *CUR_A(map);                                                \
         *(Color*)&lbl_3_bss_5B754[first].mTo = a;                                                            \
