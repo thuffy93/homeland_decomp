@@ -84,7 +84,11 @@ extern "C" void fn_3_5A678() {
         TextColor color = sWhite;
         color.a = 255.0f * sAlpha;
         GXSetChanMatColor(4, color);
-        TexPieceRect rect = {0, 0, (int)w, (int)h};
+        TexPieceRect rect;
+        rect.x0 = 0;
+        rect.y0 = 0;
+        rect.x1 = w;
+        rect.y1 = h;
         fn_8003040C(320.0f - w, 120.0f - h, 900.0f, 2.0f, 2.0f, 15, &rect);
     }
 }
