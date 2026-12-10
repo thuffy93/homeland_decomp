@@ -1326,65 +1326,63 @@ extern "C" u16 fn_3_B714(f32* x, f32* y, u8* visible) {
         f32 ay = dy;
         if (0.0f == dx) {
             *y = (edges & 1) ? 38.0f : 440.0f;
-            return edges;
-        }
-        if (0.0f == dy) {
+        } else if (0.0f == dy) {
             *x = (edges & 4) ? 16.0f : 624.0f;
-            return edges;
-        }
-        if (edges & 1) {
-            ax = dx / dy * -201.0f;
-        }
-        if (edges & 2) {
-            ax = dx / dy * 201.0f;
-        }
-        if (ax < -304.0f) {
-            edges |= sEdgeLeft;
-        } else if (ax + 0.0f > 304.0f) {
-            edges |= sEdgeRight;
         } else {
-            *x = ax + 320.0f;
             if (edges & 1) {
-                *y = 38.0f;
+                ax = dx / dy * -201.0f;
             }
             if (edges & 2) {
-                *y = 440.0f;
+                ax = dx / dy * 201.0f;
             }
-            edges ^= 0xC;
-        }
-        if (edges & 4) {
-            ay = dy / dx * -304.0f;
-        }
-        if (edges & 8) {
-            ay = dy / dx * 304.0f;
-        }
-        if (ay < -201.0f) {
-            edges |= sEdgeTop;
-        } else if (ay > 201.0f) {
-            edges |= sEdgeBottom;
-        } else {
-            *y = ay + 239.0f;
+            if (ax < -304.0f) {
+                edges |= sEdgeLeft;
+            } else if (ax + 0.0f > 304.0f) {
+                edges |= sEdgeRight;
+            } else {
+                *x = ax + 320.0f;
+                if (edges & 1) {
+                    *y = 38.0f;
+                }
+                if (edges & 2) {
+                    *y = 440.0f;
+                }
+                edges ^= 0xC;
+            }
             if (edges & 4) {
-                *x = 16.0f;
+                ay = dy / dx * -304.0f;
             }
             if (edges & 8) {
-                *x = 624.0f;
+                ay = dy / dx * 304.0f;
             }
-            edges ^= 3;
-        }
-        if (*y < 38.0f) {
-            *y = 38.0f;
-            *visible = 0;
-        } else if (*y + 0.0f > 440.0f) {
-            *y = 440.0f;
-            *visible = 0;
-        }
-        if (*x < 16.0f) {
-            *x = 16.0f;
-            *visible = 0;
-        } else if (*x + 0.0f > 624.0f) {
-            *x = 624.0f;
-            *visible = 0;
+            if (ay < -201.0f) {
+                edges |= sEdgeTop;
+            } else if (ay > 201.0f) {
+                edges |= sEdgeBottom;
+            } else {
+                *y = ay + 239.0f;
+                if (edges & 4) {
+                    *x = 16.0f;
+                }
+                if (edges & 8) {
+                    *x = 624.0f;
+                }
+                edges ^= 3;
+            }
+            if (*y < 38.0f) {
+                *y = 38.0f;
+                *visible = 0;
+            } else if (*y + 0.0f > 440.0f) {
+                *y = 440.0f;
+                *visible = 0;
+            }
+            if (*x < 16.0f) {
+                *x = 16.0f;
+                *visible = 0;
+            } else if (*x + 0.0f > 624.0f) {
+                *x = 624.0f;
+                *visible = 0;
+            }
         }
     }
     return edges;
