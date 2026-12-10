@@ -81,8 +81,10 @@ u8 EffectCCrShotThrow::IsDone() {
         f32 p = t / (mFrames / 2.0f);
         EffectScale cur = inst->mPos;
         EffectScale dest = mDest;
-        cur.x += k * (dest.x - cur.x);
-        cur.z += k * (dest.z - cur.z);
+        Vec3 d;
+        SubScale(&d, (Vec3*)&dest, &cur, k);
+        cur.x += d.x;
+        cur.z += d.z;
         cur.y = mHeight * (1.0f - (f32)pow(1.0f - p, 2.0));
         cur.y += mStartY + p * ((mDest.y - mStartY) / 2.0f);
         inst->mPos.x = cur.x;
