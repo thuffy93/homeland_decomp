@@ -319,10 +319,11 @@ static inline s16 ChargeCost(u8 level, int charge) {
     }
     f32 r = pow((f32)((charge - 1) / 33.0), 0.26f);
     int cost = (int)(base * (1.0 + charge / 12.0f) / (3.0 + 37.0 * (1.0 - r)));
-    if (cost < 1) {
-        return 1;
+    s16 out = 1;
+    if (cost >= 1) {
+        out = cost;
     }
-    return cost;
+    return out;
 }
 
 #ifdef CREATURE_HOST
@@ -341,7 +342,7 @@ int CCreature::GetAttack(int hand) {
                 while (true) {
                 }
             }
-            attack = attack * (f32)(2.0 * (f32)pow((f32)m20, 0.5));
+            attack = attack * (f32)(2.0 * (f32)pow((f32)charge, 0.5));
         }
     }
     fn_3_877D4(&attack, V30());
