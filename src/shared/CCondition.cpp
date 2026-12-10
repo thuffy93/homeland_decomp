@@ -140,7 +140,8 @@ void CCondition::Play(int id, int amount) {
             mOwner->mFloatText.ShowColored(text, lbl_3_rodata_367CC);
         }
     } else if (names[id].mBad) {
-        mOwner->mFloatText.ShowColored(names[id].mText, lbl_3_rodata_367CC);
+        const char* text = names[id].mText;
+        mOwner->mFloatText.ShowColored(text, lbl_3_rodata_367CC);
     } else {
         mOwner->mFloatText.ShowDefault(names[id].mText);
     }
@@ -156,7 +157,8 @@ void CCondition::PlayEnd(int id) {
         "",                 "",                 "",                 lbl_3_rodata_26D3C, "",
         "",                 "",
     };
-    mOwner->mFloatText.ShowColored(sEnded[id], lbl_3_rodata_367C8);
+    const char* text = sEnded[id];
+    mOwner->mFloatText.ShowColored(text, lbl_3_rodata_367C8);
 }
 
 // A condition's name (in the action list; a kind-4 action of kind 2 has
