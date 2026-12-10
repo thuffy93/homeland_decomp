@@ -939,11 +939,12 @@ extern "C" u8 fn_2_1FE1C(CCreature* c, const Vec2* at, f32 distance) {
 #pragma opt_lifetimes off
 extern "C" int fn_3_86D94(CCreature* c, Vec2* out, int want, Camera* area, const Vec2* from, const f32* angle,
                           u32 count, int mode, f32 range, f32 step, u16 cell) {
+    int found = 0;
+    bool outside = 0;
     *out = *from;
     fn_800088D0(out, angle, range);
-    int found = 0;
     int r = fn_3_87014(c, area, out, mode, cell);
-    u8 outside = r == 2;
+    outside = outside || r == 2;
     if (r == 0 && ++found == want) {
         return 1;
     }
