@@ -409,7 +409,7 @@ Vec2* fn_80008738(Vec2* out, const Vec3* in);  // (x, z) (main.dol)
 f32 fn_8000874C(const Vec2* a, const Vec2* b); // the distance (main.dol)
 void fn_8003A9B4(ModelSkeleton* model, int index, MtxPtr out); // a node's world matrix (main.dol)
 void fn_8003A888(ModelSkeleton* model, int mode);
-void fn_8003A8D0(ModelSkeleton* model, TFHColor color);
+void fn_8003A8D0(ModelSkeleton* model, const TFHColor& color);
 u8 fn_80005C64();
 double acos(double);
 double sin(double);
