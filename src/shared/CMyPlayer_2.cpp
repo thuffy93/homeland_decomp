@@ -1873,10 +1873,11 @@ struct ItemState {
 // The answer to "throw it away?".
 extern "C" int fn_3_2EE3C(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
     CItem* item = fn_3_2E6F4(p);
+    int kind = item->mId;
     switch (choice) {
     case 1: {
         char text[0x20];
-        sprintf(text, lbl_3_rodata_26BF8, gItemNames[item->mId]);
+        sprintf(text, lbl_3_rodata_26BF8, gItemNames[kind]);
         { FloatText* ft = &p->mFloatText; ft->ShowColored(text, gFloatTextColor); }
         u16 itemId = item->mNetId;
         u16 id = p->mId;
