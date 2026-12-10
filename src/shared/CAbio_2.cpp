@@ -427,12 +427,13 @@ extern "C" void fn_3_DC14(ActionTarget* t, CCreature* actor, int frame, const Ac
         if (t->unkA.unkD & 8) {
             if (actor) {
                 u8 moved = 0;
-                if (target->mPos.x != actor->mPos.x || target->mPos.y != actor->mPos.y) {
+                const Vec2* to = &actor->mPos;
+                if (target->mPos.x != to->x || target->mPos.y != to->y) {
                     moved = 1;
                 }
                 if (moved) {
                     f32 angle;
-                    fn_800087E0(&angle, &target->mPos, &actor->mPos);
+                    fn_800087E0(&angle, &target->mPos, to);
                     if (!(((u8*)target)[0x23] & 0x10)) {
                         target->mFacing = angle;
                     }
@@ -461,12 +462,13 @@ extern "C" void fn_3_DC14(ActionTarget* t, CCreature* actor, int frame, const Ac
     } else {
         if ((flags & 8) && actor) {
             u8 moved = 0;
-            if (target->mPos.x != actor->mPos.x || target->mPos.y != actor->mPos.y) {
+            const Vec2* to = &actor->mPos;
+            if (target->mPos.x != to->x || target->mPos.y != to->y) {
                 moved = 1;
             }
             if (moved) {
                 f32 angle;
-                fn_800087E0(&angle, &target->mPos, &actor->mPos);
+                fn_800087E0(&angle, &target->mPos, to);
                 if (!(((u8*)target)[0x23] & 0x10)) {
                     target->mFacing = angle;
                 }
