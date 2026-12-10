@@ -64,9 +64,11 @@ u8 EffectCCrShotHeal::IsDone() {
         f32 k = 1.0f / (mFrames - t + 1);
         Vec3 to;
         target->mModel->GetJoint(&to, (u8)mJoint);
-        pos.x += k * (to.x - pos.x);
-        pos.y += k * (to.y - pos.y);
-        pos.z += k * (to.z - pos.z);
+        Vec3 d;
+        SubScale(&d, &to, &pos, k);
+        pos.x += d.x;
+        pos.y += d.y;
+        pos.z += d.z;
     } else if (t < mFrames + 8) {
         Rgba8 color = {255, 255, 255, 255};
         f32 fade = (mFrames + 8 - t) / 5.0f;

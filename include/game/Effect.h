@@ -30,6 +30,13 @@ struct EffectScale {
     f32 x, y, z;
 };
 
+// A shot's step toward its target: the difference, scaled.
+static inline void SubScale(Vec3* out, const Vec3* a, const EffectScale* b, f32 k) {
+    out->x = (a->x - b->x) * k;
+    out->y = (a->y - b->y) * k;
+    out->z = (a->z - b->z) * k;
+}
+
 // A visual effect object (Effect.cpp). Data is declared before the virtuals
 // so the vtable pointer lands at +0xC. mAlive is cleared when the effect
 // could not start, and the creator then deletes it (EffectPtr::Set).
