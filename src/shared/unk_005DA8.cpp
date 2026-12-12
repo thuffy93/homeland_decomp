@@ -89,7 +89,7 @@ extern "C" int fn_3_5E64(void* user, MenuScroll* menu, int sel) {
 }
 
 extern "C" int fn_3_5F80(void* user, MenuScroll* menu) {
-    return sCancellable[0] != 0;
+    return sCancellable[0] ? 1 : 0;
 }
 
 extern "C" int fn_3_5F98(void* user, MenuScroll* menu, int sel) {
