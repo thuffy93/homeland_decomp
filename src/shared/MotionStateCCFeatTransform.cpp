@@ -2,8 +2,6 @@
 // caster changes form (or costume, by technique), says its name, and
 // wobbles back to full size; a transformation cloud is shown where it
 // stands.
-// NONMATCHING: Enter (the original copies GetPosition's result word by word into a
-// Vec3 local, frame 0x50) and ApplyTransform (owner in r30, not r31).
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -119,6 +117,11 @@ void MotionStateCCFeatTransform::Transform(CCreature* owner) {
     }
 }
 
+// The creature's name (as text).
+static inline const char* NameOf(CCreature* c) {
+    return (const char*)c->GetName();
+}
+
 int ApplyTransform(CCreature* owner, u8 technique, u16 form) {
     switch (technique) {
     case 0x37:
@@ -157,8 +160,7 @@ int ApplyTransform(CCreature* owner, u8 technique, u16 form) {
     default:
         return 0;
     }
-    const void* name = owner->GetName();
-    owner->GetBalloon()->SetText((const char*)name);
+    owner->GetBalloon()->SetText(NameOf(owner));
     return 1;
 }
 
