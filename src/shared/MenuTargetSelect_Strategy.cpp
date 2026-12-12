@@ -1,7 +1,6 @@
 // The target picker menu (client and alone): runs the technique targeting
 // (unk_055370.cpp) in the player's data and calls back with the creature
 // chosen. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/MenuTargetSelect_Strategy.h"
@@ -68,7 +67,8 @@ MenuTargetSelect::Strategy::Strategy(void* user, const TargetSelectDesc* desc, c
     mOnOk = desc->mOnOk;
     mOnCancel = desc->mOnCancel;
     mMenu = menu;
-    fn_3_553C4(Targeting(), mPlayer, technique);
+    u8* data = (u8*)mPlayer->GetData();
+    fn_3_553C4((TechniqueTargeting*)(data + 0x820), mPlayer, technique);
 }
 
 MenuTargetSelect::Strategy::~Strategy() {
