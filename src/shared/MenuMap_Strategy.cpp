@@ -1,7 +1,6 @@
 // The map menu (client and alone): the map texture with a mark at a point,
 // the music lowered while it is open; confirm or cancel calls back.
 // Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/MenuMap_Strategy.h"
@@ -49,7 +48,7 @@ public:
     };
 
     MenuMap(void* user, MenuStack* stack, s16 x, s16 y, MapCallback callback);
-    virtual ~MenuMap();
+    virtual ~MenuMap() {} // inline: no key function, so the vtable follows Strategy's
 
     /* 0x10 */ Strategy mStrategy;
 };
@@ -130,4 +129,3 @@ int MenuMap::Strategy::Close() {
     return result;
 }
 
-MenuMap::~MenuMap() {}
