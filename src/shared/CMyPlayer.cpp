@@ -364,7 +364,7 @@ void ClearCreatures(int mode) {
         if (mode == 1 || mode == 3) {
             fn_3_1F6C8(c);
         } else {
-            if (keep->IndexOf(c->mId) >= 0) {
+            if (keep->IndexOf(c->GetId()) >= 0) {
                 if (!(c->mType & 0x10)) {
                     while (true) {
                     }

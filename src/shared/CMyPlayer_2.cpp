@@ -3533,7 +3533,7 @@ extern "C" void fn_3_32150(CMyPlayer* p) {
         send = 1;
     }
     if (send) {
-        u16 id = p->mId;
+        u16 id = p->GetId();
         if (NetMsgBegin(0x130)) {
             NetMsgWriteU16(id);
             NetMsgEnd();

@@ -782,6 +782,11 @@ extern "C" void fn_3_56CD8(TechniqueTargeting* t, TargetList* list, PlayerPad* p
 }
 
 // The target nearest the aim (or the only one).
+// The iterator's creature, as a const value.
+static inline CCreature* const TargetAt(const TargetIter& it) {
+    return it.Get();
+}
+
 extern "C" void fn_3_572E8(TechniqueTargeting* t, TargetList* list) {
     if (CountTargets(*list) == 0) {
         t->mTarget = 0;
@@ -796,7 +801,7 @@ extern "C" void fn_3_572E8(TechniqueTargeting* t, TargetList* list) {
     }
     f32 best = 6.2831855f;
     for (TargetIter it(*list); !it.IsDone(); it.Next()) {
-        CCreature* c = it.Get();
+        CCreature* c = TargetAt(it);
         if (c == t->mActor) {
             t->mTarget = c;
             return;
