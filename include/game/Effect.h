@@ -177,7 +177,11 @@ public:
 class EffectCCrShot : public EffectCCr {
 public:
     EffectCCrShot(const EffectSpec* spec, CCreature* from, CCreature* to, int joint, int frames);
+#ifdef EFFECTCCRSHOT_OWN_DTOR
+    virtual ~EffectCCrShot(); // EffectCCrShot.cpp has the strong copy (the original kept it)
+#else
     virtual ~EffectCCrShot() {}
+#endif
     virtual u8 IsDone();
     virtual u8 V20(const Vec3* pos) { return 0; }
     void Move(EffectModel* model, const Vec3* to, f32 t);
