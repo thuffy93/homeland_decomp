@@ -2077,6 +2077,9 @@ public:
     typedef void (*CloseHandler)(CControllablePlayer* player, MenuBondItem* menu);
     MenuBondItem(const MenuPoint& pos, CControllablePlayer* player, MenuStack* stack, CCreature* target,
                  ConfirmHandler onConfirm, CloseHandler onClose);
+    // Really its inline virtual (the weak copy the link keeps is this one);
+    // declared plainly here so this view has no vtable.
+    int GetResult();
 #ifdef MODULE_ALONE
     /* 0x10 */ u8 unk10[0x168]; // fewer bond entries (MenuBondItem_Strategy.cpp)
 #else
@@ -2098,7 +2101,7 @@ public:
 
 // A bond item chosen: none (-1) starts a talk; otherwise its sub menu opens.
 extern "C" int fn_3_2F5A4(CControllablePlayer* player, MenuBondItem* menu) {
-    if (menu->GetResult() == -1) {
+    if (((Menu*)menu)->GetResult() == -1) {
         ChangeState(player, new (player) StateCCPWaitTalk(0, 1));
         StateCCPWaitTalk::sB = 0xFFFF;
         return 3;
@@ -2107,8 +2110,8 @@ extern "C" int fn_3_2F5A4(CControllablePlayer* player, MenuBondItem* menu) {
     return 0;
 }
 
-extern "C" int fn_3_2F694(Menu* menu) {
-    return *(int*)((u8*)menu + 0x10);
+int MenuBondItem::GetResult() {
+    return *(int*)((u8*)this + 0x10); // mStrategy.mResult
 }
 
 extern "C" void fn_3_2F69C(CControllablePlayer* player, MenuBondItem* menu) {

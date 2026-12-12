@@ -2,12 +2,61 @@
 // be bonded with, as the host sends them (sorted by name). Choosing one
 // opens the bond sub-menu, whose choice talks to the target, uses the item
 // on it, or asks to bond it (a yes/no ring, then message 0x122).
-// NONMATCHING: .data has weak TState/ActionStateCCP vtables first (from the
-// inline StateCCPWaitTalk constructor) which the original unit does not.
-// Linked as Matching, our copies win and the REL checksums fail. Code exact.
+//
+// This unit sees the player-state classes through its own view (not
+// StateCCP.h): TState<CControllablePlayer> and ActionStateCCP each have a
+// key function declared out of line, so the inlined StateCCPWaitTalk
+// constructor references their vtables without emitting weak copies and
+// type info here, as in the original .data.
+#include "game/TState.h"
+
+class CControllablePlayer;
+
+template <>
+class TState<CControllablePlayer> {
+public:
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+};
+
 #include "game/RelMenu.h"
 #include "game/CCreature.h"
-#include "game/StateCCP.h"
+
+// The local player (StateCCP.h has the full class); only its ID is read.
+class CControllablePlayer : public CCreature {}; // really a CPlayer
+
+class ActionStateCCP : public TState<CControllablePlayer> {
+public:
+    virtual int GetId(); // CControllablePlayer.cpp
+};
+
+void* operator new(u32 size, CControllablePlayer* owner);
+void ChangeState(CControllablePlayer* owner, ActionStateCCP* state);
+
+class FrameText;
+
+// The talk state (StateCCPWaitTalk.cpp; StateCCP.h has the full class).
+class StateCCPWaitTalk : public ActionStateCCP {
+public:
+    StateCCPWaitTalk(u16 target) {
+        sA = target;
+        sFrame = 0;
+        sC = 0;
+        mNoEntry = 0;
+    }
+    virtual void Update(CControllablePlayer* owner);
+    virtual void Enter(CControllablePlayer* owner);
+    virtual void Exit(CControllablePlayer* owner);
+    virtual int GetId();
+
+    static u16 sA;
+    static u16 sB;
+    static FrameText* sFrame;
+    static int sC;
+
+    /* 0x4 */ s8 mNoEntry;
+};
 #include "game/NetMsg.h"
 #include "game/main/Pad.h"
 #include "game/main/mpsStream.h"
@@ -49,7 +98,8 @@ public:
     /* 0x10 */ MenuRingYesNoCallback mCallback;
 };
 
-class CBondPlayer : public CMyPlayer {
+// CMyPlayer_2 defines it (a CMyPlayer); only the member matters here.
+class CBondPlayer {
 public:
     void UseBondItem(CControllablePlayer* player, CCreature* target, u16 item); // CMyPlayer_2 (placeholder)
 };
