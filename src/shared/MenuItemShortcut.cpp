@@ -1,7 +1,6 @@
 // The players' data (client and alone; the split is misnamed
 // MenuItemShortcut): two PlayerData blocks, made on first use, and the
 // HUD aim model shown in them. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/MenuItemShortcut.h"

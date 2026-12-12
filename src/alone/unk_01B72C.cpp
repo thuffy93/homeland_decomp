@@ -1,5 +1,4 @@
 // The local link's state (alone; game/LocalLink.h). Placeholder names.
-// NONMATCHING: draft.
 #include "game/LocalLink.h"
 #include "game/common.h"
 

@@ -2,7 +2,6 @@
 // a list over its slot block; deleting it deletes its contents. And the
 // iterator over an item array (ItemArrayIter, which the host code also
 // uses). Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/CBackpack.h"

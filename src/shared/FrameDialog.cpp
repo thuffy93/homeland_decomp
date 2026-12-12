@@ -2,7 +2,6 @@
 // three network settings) waits out a delay, then shows a blinking mark
 // and closes on any button, or closes by itself after a time; closing
 // calls back. Placeholder names.
-// NONMATCHING: draft.
 #ifdef MODULE_SERVER
 #define lbl_3_rodata_34F0 lbl_4_rodata_3AE0 // link-all: the server name (tools/linkall/map_nowhere.py)
 #endif

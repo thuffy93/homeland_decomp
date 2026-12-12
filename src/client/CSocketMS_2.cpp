@@ -2,7 +2,6 @@
 // master server and asks for the worlds matching a filter (0x2002). The
 // reply goes to the caller; a failed connection hands it the empty list.
 // Placeholder names.
-// NONMATCHING: draft.
 #include "game/MsConnect.h"
 #include "game/CSocket.h"
 #include "game/common.h"

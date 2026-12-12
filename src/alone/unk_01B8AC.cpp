@@ -1,5 +1,4 @@
 // The local message queue (alone; see game/MsgQueue.h).
-// NONMATCHING: draft.
 #include "game/MsgQueue.h"
 #include "game/main/mpsStream.h"
 #include "game/common.h"

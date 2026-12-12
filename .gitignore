@@ -33,3 +33,5 @@ compile_commands.json
 # full-source build: generated copies of the original code/data (tools/linkall/regen.sh)
 src/linkall/*_auto.s
 src/linkall/*_alias.s
+# mwcc dependency output left behind by manual compiles
+/*.d

@@ -1,7 +1,6 @@
 // The local link's message (alone; game/LocalLink.h): an id and up to
 // 0x300 bytes, with a write stream and a read stream over them.
 // Placeholder names.
-// NONMATCHING: draft.
 #include "game/LocalLink.h"
 #include "game/main/mpsStream.h"
 #include "game/common.h"

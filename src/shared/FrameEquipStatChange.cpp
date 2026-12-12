@@ -1,7 +1,6 @@
 // The equipment stat change frame (client and alone): beside the item
 // ring, the stats that equipping the picked item would change, old and
 // new (the new one coloured by gain or loss). Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/FrameEquipStatChange.h"

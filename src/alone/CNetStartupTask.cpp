@@ -1,7 +1,6 @@
 // The network start-up (alone): no network stack; "starting" opens the
 // local link (game/LocalLink.h) and the task's steps are the link client's
 // calls. Placeholder names (client CNetStartupTask.cpp has the full one).
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/NetStartupTask.h"
 #include "game/CSocket.h"

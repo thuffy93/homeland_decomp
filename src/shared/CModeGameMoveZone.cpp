@@ -3,7 +3,6 @@
 // then moves on to CModeGame; a lost connection or an error ends the game
 // (client). Alone first waits for the players to settle.
 // Placeholder names.
-// NONMATCHING: draft.
 #ifdef MODULE_ALONE
 #define lbl_3_bss_497F4 lbl_2_bss_44F24 // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif

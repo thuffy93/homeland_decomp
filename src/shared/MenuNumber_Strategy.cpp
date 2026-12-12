@@ -1,7 +1,6 @@
 // The number menu (client and alone): a signed number typed a digit at a
 // time, the edited digit marked by a box; NumberInput, the digit entry it
 // and the money menu edit. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 
 // Unreferenced in this unit; kept as in the original (see HostRodata.h).

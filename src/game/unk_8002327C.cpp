@@ -6,7 +6,6 @@
 // The unit's data (the file tables, the zone file ranges lbl_800E2EF8 and
 // texts and images other units use by their lbl_ names) is generated into
 // unk_8002327C_data.inc. Names are placeholders.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/DiscLoad.h"

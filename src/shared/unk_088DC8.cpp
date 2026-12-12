@@ -2,7 +2,6 @@
 // network error, tells its owner (1), then shows the error's message once
 // the pad is free and tells the owner again (0) when it is closed.
 // Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_SERVER
 #include "server/unk_088DC8.h"

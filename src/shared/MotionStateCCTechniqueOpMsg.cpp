@@ -1,6 +1,5 @@
 // A technique that shows messages: one when it hits and one when it starts
 // (the "operation" message), chosen by technique. Placeholder names.
-// NONMATCHING: draft.
 #ifdef MODULE_ALONE
 #include "alone/MotionStateCCTechniqueOpMsg.h"
 #endif

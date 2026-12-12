@@ -2,7 +2,6 @@
 // 1: opened, 2: broken) is kept in a table that is saved with the game.
 // Asking it starts its onAsk; taking an item, a spawn, score or a
 // phenomenon from it opens it for good. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/SCreature.h"
 #include "game/StateS.h"

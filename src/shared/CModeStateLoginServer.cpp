@@ -2,7 +2,6 @@
 // the server (trying the other address once if the first fails), logs in,
 // loads the first field and tells the host; then waits for its zone data.
 // GetStatus: 1 done, 2 failed. Placeholder names.
-// NONMATCHING: draft.
 #ifdef MODULE_ALONE
 #define lbl_3_bss_497F4 lbl_2_bss_44F24 // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif

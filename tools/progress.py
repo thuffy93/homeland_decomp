@@ -177,6 +177,18 @@ def export(out: Path) -> None:
     print(f"Wrote history.csv, modules.csv, units.csv to {out}")
 
 
+def warn_if_stale(report: Path) -> None:
+    """Warn when the report is older than the last commit (the numbers would be out of date)."""
+    try:
+        t = int(subprocess.run(["git", "log", "-1", "--format=%ct"], cwd=ROOT,
+                               capture_output=True, text=True).stdout.strip())
+    except ValueError:
+        return
+    if report.stat().st_mtime < t:
+        print(f"WARNING: {report} is older than the last commit; run `ninja` for current numbers.\n",
+              file=sys.stderr)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--record", action="store_true", help="append to progress/history.json")
@@ -192,6 +204,7 @@ def main() -> None:
         return
     if not args.report.exists():
         sys.exit(f"{args.report} not found; run `ninja` first")
+    warn_if_stale(args.report)
     s = summarize(json.loads(args.report.read_text()))
     print_summary(s, args.units)
     if args.record:
