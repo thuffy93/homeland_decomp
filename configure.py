@@ -2248,7 +2248,7 @@ config.libs += [
             Object(Matching, "client/unk_08B9D8.cpp"),
             Object(Matching, "client/unk_08BB6C.cpp", source="shared/unk_08BB6C.cpp"),
             Object(Matching, "client/unk_08BC50.cpp"),
-            Object(NonMatching, "client/unk_08BDC4.cpp"),
+            Object(Matching, "client/unk_08BDC4.cpp"),
             Object(Matching, "client/MenuFrameScrollView.cpp", source="shared/MenuFrameScrollView.cpp"),
             Object(NonMatching, "client/MenuGodTechChaseStrategy.cpp", source="shared/MenuGodTechChaseStrategy.cpp"),
             Object(Matching, "client/MenuJintoriMemberStrategy.cpp", source="shared/MenuJintoriMemberStrategy.cpp"),

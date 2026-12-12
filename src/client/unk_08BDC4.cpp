@@ -1,7 +1,6 @@
 // TechniqueArray (client): the player's technique IDs, kept without
 // repeats (at most 0x2E) and sorted, with an observer told of changes;
 // and the techniques a kind learns between two levels. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/StateCCP.h"
 #include "game/common.h"
@@ -118,21 +117,31 @@ u8 TechniqueArray::AddOne(u8 id) {
     return added;
 }
 
-u8 TechniqueArray::RemoveOne(u8 id) {
+// The index of id in ids (count if absent).
+static inline int FindId(const u8* ids, int count, u8 id) {
     int i;
-    for (i = 0; i < mCount; i++) {
-        if (id == mIds[i]) {
+    for (i = 0; i < count; i++) {
+        if (id == ids[i]) {
             break;
         }
     }
-    if (i < mCount) {
-        mCount--;
-        for (; i < mCount; i++) {
-            mIds[i] = mIds[i + 1];
+    return i;
+}
+
+// Removes the entry at i (if i < count), closing the gap.
+static inline u8 RemoveAt(u8* ids, int& count, int i) {
+    if (i < count) {
+        count--;
+        for (; i < count; i++) {
+            ids[i] = ids[i + 1];
         }
         return 1;
     }
     return 0;
+}
+
+u8 TechniqueArray::RemoveOne(u8 id) {
+    return RemoveAt(mIds, mCount, FindId(mIds, mCount, id));
 }
 
 void TechniqueArray::AddObserver(TechniqueArrayObserver* observer) {
