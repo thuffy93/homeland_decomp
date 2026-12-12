@@ -90,6 +90,41 @@ their bindings, and `dord.sh` prints the .data order.
   referenced global (SZone's qsort order) after the common statics. Once that global
   is defined, the object is no longer dead-stripped.
 
+## Base type info first, and weak copies the original lacks (2026-12-11)
+
+dtk names every symbol of the linked original as global, so a vtable that looks
+strong in `symbols.txt` may have been a weak copy (the one the link kept). Three
+blocked units (MenuTechniqueSub, MenuMap_Strategy, MenuBondItem_Strategy) fell to
+the rules below.
+
+- **The original has the base's type info before the derived class's** (the base
+  name string first, then its bases, then the derived name): the derived class had
+  **no key function**. With one (here an out-of-line destructor), MWCC emits the
+  derived class's RTTI first. With all virtuals inline (`virtual ~X() {}`), its
+  vtable and RTTI follow the weak base copies. The weak base vtable in between is
+  dropped at link when the original copy is named. This fixed MenuTechniqueSub, and
+  in MenuMap_Strategy it put `MenuMap`'s group after `Strategy`'s. **Try it on
+  PhenomenonGeneric** (below).
+- **The original has no weak base copies at all**, although its code stores the base
+  vtables (an inlined constructor chain): in that TU the bases had key functions.
+  This doesn't contradict the units that do have the copies, because the original
+  headers differed between TUs. Give the unit its own view: an explicit specialization
+  for a template base (`template <> class TState<CControllablePlayer> { virtual void
+  Update(...); ... };` declared before any header instantiates it), and local
+  declarations with a plainly declared virtual for the other bases, instead of the
+  shared header (MenuBondItem_Strategy). Making the shared header's virtual
+  out of line instead broke StateCCPWaitTeleTransport, whose original relies on the
+  weak copy.
+- **An unnamed survivor of a weak inline function.** Our object's weak copy is kept
+  (and the checksum fails) when the original's surviving copy is still an `fn_` label.
+  Read the original vtable's relocations (`objdump -r -j .data`) to find which `fn_` it
+  points to, rename that label in `symbols.txt` (each module), and define it under
+  its real name in the owning source (`fn_3_2F694` was `MenuBondItem::GetResult`, in
+  CMyPlayer_2).
+- objdiff pairs functions by name, so a unit's `.text` at 100% says nothing about
+  function order or extra weak copies. Compare `objdump -t ... | grep " F " | sort`
+  of both objects.
+
 ## Not weak-vtable problems
 
 These units have every function at 100% but are still NonMatching, for other reasons:
@@ -101,7 +136,7 @@ These units have every function at 100% but are still NonMatching, for other rea
   name and RTTI before the `PhenomenonGeneric` name. Ours puts the derived name first.
   None of r1–r11 reproduces the base-first order: a weak base vtable, `dynamic_cast`,
   and earlier virtual calls all failed. Still open.
-- **CellArray, ManualMsgSender, SNetStartupTask, MenuTechniqueSub, unk_09EEF8 and the
+- **CellArray, ManualMsgSender, SNetStartupTask, unk_09EEF8 and the
   other table units, FramePlayDataInfo_2:** the .data or .rodata content or order
   differs (`build/scratch/secdiff.py <mod/Unit>` shows the first difference).
 - **Client ManualMsgSender:** the original holds the weak `__vt__15ManualMsgRecver`
