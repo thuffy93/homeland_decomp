@@ -188,9 +188,47 @@ def t_name_arg(b):
     return out
 
 
+WRAPS = {
+    'wrap_call': 'template <class T> static inline T TrkId_(T v) { return v; }\n',
+    'wrap_ccall': 'template <class T> static inline const T TrkC_(const T v) { return v; }\n',
+}
+
+
+def _wrap_calls(b, prelude, name):
+    # wrap one call expression (an argument, an initializer or a return value) in an identity inline
+    out = []
+    for m in re.finditer(r'(?:(?<=\()|(?<=, )|(?<== )|(?<=return ))((?:%s(?:->|\.))*%s)\(' % (ID, ID), b):
+        if m.group(1) in ('if', 'while', 'for', 'switch', 'return', 'sizeof', '__typeof__'):
+            continue
+        q = matching_paren(b, m.end() - 1)
+        if q < 0 or '\n' in b[m.start():q]:
+            continue
+        out.append(prelude + b[:m.start()] + name + '(' + b[m.start():q + 1] + ')' + b[q + 1:])
+    return out
+
+
+def t_wrap_call(b):
+    return _wrap_calls(b, WRAPS['wrap_call'], 'TrkId_')
+
+
+def t_wrap_ccall(b):
+    return _wrap_calls(b, WRAPS['wrap_ccall'], 'TrkC_')
+
+
+def t_ternary_if(b):
+    # return c ? a : b;  ->  if (c) { return a; } return b;
+    def r(m):
+        ind = m.group(1).split('\n')[-1]
+        lead = m.group(1)[:len(m.group(1)) - len(ind)]
+        return '%s%sif (%s) {\n%s    return %s;\n%s}\n%sreturn %s;' % (
+            lead, ind, m.group(2), ind, m.group(3), ind, ind, m.group(4))
+    return sub_each(b, r'^([ \t]*)return ([^;?\n]+?) \? ([^;:\n]+?) : ([^;\n]+);', r, re.M)
+
+
 TRICKS = [('ret_ternary', t_ret_ternary), ('not_eq0', t_not_eq0), ('half', t_half), ('swap_cmp', t_swap_cmp),
           ('compound', t_compound), ('widen_local', t_widen_local), ('const_local', t_const_local),
-          ('for_decl', t_for_decl), ('swap_decl', t_swap_decl), ('split_and', t_split_and), ('name_arg', t_name_arg)]
+          ('for_decl', t_for_decl), ('swap_decl', t_swap_decl), ('split_and', t_split_and), ('name_arg', t_name_arg),
+          ('wrap_call', t_wrap_call), ('wrap_ccall', t_wrap_ccall), ('ternary_if', t_ternary_if)]
 
 
 def variants(src, base, only):
@@ -219,6 +257,9 @@ def variants(src, base, only):
                 print('  trick %s failed on %s: %s' % (tn, nm, ex))
                 continue
             for v in vs:
+                for pre in WRAPS.values():  # the wrapper template is already in the file
+                    if v.startswith(pre) and pre in src.text:
+                        v = v[len(pre):]
                 t = src.text[:a] + v + src.text[e:]
                 if t not in seen:
                     seen.add(t)

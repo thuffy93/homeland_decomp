@@ -476,7 +476,7 @@ s32 fn_800A29C0(u8* out) {
 s32 fn_800A2A6C(s16 unit, u8* frame, s16 len) {
     s32 unused0; /* frame filler */
     s32 unused1; /* frame filler */
-    s16 n;
+    int n;
     EtherDesc* d;
 
     if (len <= 0 || len > 0x5EA) {
@@ -929,7 +929,7 @@ s16 fn_800A3574(u8** p) {
 s16 fn_800A35EC(u8** p, PppoeSession* s) {
     u16 t;
     u16 n;
-    s16 len;
+    int len;
 
     if (PPPOE_AC_NAME(s)[0] == 0) {
         return 0;

@@ -167,8 +167,8 @@ WRITE(float, 8)
 WRITE(double, 9)
 
 mtStreamOutputBuffer& mtStreamOutputBuffer::Write(const char* str) {
-    u32 pos = mPos;
     u32 n = strlen(str) + 1;
+    u32 pos = mPos;
     if (pos + n > mSize) {
         sError = 10;
         return *this;

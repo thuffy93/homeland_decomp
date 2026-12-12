@@ -104,7 +104,7 @@ int BrainC705C() {
 #pragma optimization_level 1
 int BrainRelation(void* id) {
     Brain* b = CurrentBrain();
-    return RelationC6550(b, WorldKeyB(WorldLookup(id))) != 0;
+    return RelationC6550(b, WorldKeyB(WorldLookup(id))) ? 1 : 0;
 }
 #pragma pop
 

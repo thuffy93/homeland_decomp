@@ -608,7 +608,7 @@ void SendTeamList(SPlayer* player) {
         levels[i] = t.mLevel;
     }
     SBC_A31D0((int)player);
-    u16 id = *(u16*)player;
+    const u16 id = *(u16*)player;
     if ((u8)SBC_A35EC(0x263)) {
         SEND_S16((s16)id);
         SEND_S8(n);

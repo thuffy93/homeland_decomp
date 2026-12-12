@@ -696,7 +696,7 @@ static OpHandler sOpHandlers[OP_COUNT] = {
 };
 
 int ScriptObj::Step() {
-    u8 op = *mPc++;
+    const u8 op = *mPc++;
     if (op >= 0x3F) {
         while (true) {
         }

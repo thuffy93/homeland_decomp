@@ -404,7 +404,7 @@ void SNetStartupTask::Unk10() {
 }
 
 void SNetStartupTask::Unk14() {
-    mpsPlayerServerSystem* sys = gClientsActive;
+    mpsPlayerServerSystem* const sys = gClientsActive;
     if (*(int*)((u8*)sys + 0x8C) == 1) {
         fn_4_EB2E8(sys);
         StopListening__21mpsPlayerServerSystemFv(sys);
