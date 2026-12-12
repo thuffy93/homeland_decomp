@@ -1036,7 +1036,8 @@ extern "C" void fn_3_3654C(CPlayer* player) {
 
 // message 0x20A
 extern "C" void fn_3_36578(CPlayer* player, const u16* msg) {
-    if (!fn_3_875F4(player, FindCreature(msg[1]))) {
+    CCreature* target = FindCreature(msg[1]);
+    if (!fn_3_875F4(player, target)) {
         { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26B08, gFloatTextColor); }
     }
 }

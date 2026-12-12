@@ -93,7 +93,8 @@ extern "C" int fn_3_5F80(void* user, MenuScroll* menu) {
 }
 
 extern "C" int fn_3_5F98(void* user, MenuScroll* menu, int sel) {
-    sCallback(user, fn_3_5FE8(menu));
+    int choice = fn_3_5FE8(menu);
+    sCallback(user, choice);
     return 2;
 }
 
