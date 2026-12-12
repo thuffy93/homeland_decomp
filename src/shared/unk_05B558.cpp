@@ -1,7 +1,6 @@
 // CItemManager (client and alone): the item pool (gItemPool, 16 cells of
 // 0x20 bytes), making an item of the right class for an item ID, and
 // finding an item by network ID. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_05B558.h"
@@ -39,11 +38,10 @@ extern "C" void fn_3_5B594() {
 
 // Deletes every item.
 extern "C" void fn_3_5B5C0() {
-    TObjArray<CItem>* pool = &gItemPool;
-    int i = pool->mCount;
+    int i = gItemPool.mCount;
     while (i-- != 0) {
-        if (pool->mUsed[i]) {
-            CItem* item = (CItem*)fn_80019178(pool, i);
+        if (gItemPool.mUsed[i]) {
+            CItem* item = (CItem*)fn_80019178(&gItemPool, i);
             delete item;
         }
     }
@@ -64,10 +62,15 @@ extern "C" CItem* fn_3_5B640(u16 netId, int id) {
     return item;
 }
 
+// The item at an item-pool iterator.
+static inline CItem* ItemAt(CellArray::Iterator& it) {
+    return (CItem*)it.Get();
+}
+
 CItem* FindItem(u16 id) {
     CellArray::Iterator it(&gItemPool);
     while (!it.IsEnd()) {
-        CItem* item = (CItem*)it.Get();
+        CItem* item = ItemAt(it);
         it.Next();
         if (id == item->mNetId) {
             return item;
