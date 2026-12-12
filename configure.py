@@ -1915,7 +1915,7 @@ config.libs += [
             Object(Matching, "alone/unk_146C7C.cpp"),
             Object(Matching, "alone/unk_146FFC.cpp"),
             Object(Matching, "alone/unk_1470F0.cpp"),
-            Object(NonMatching, "alone/unk_147250.cpp"),
+            Object(Matching, "alone/unk_147250.cpp"),
             Object(NonMatching, "alone/unk_147768.cpp"),
             Object(NonMatching, "alone/AmeInstance_4.cpp"),
             Object(Matching, "alone/AmeWord.cpp"),
