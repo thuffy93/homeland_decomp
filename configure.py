@@ -1261,7 +1261,7 @@ config.libs += [
             Object(Matching, "alone/unk_002BC8.cpp"),
             Object(NonMatching, "alone/unk_002CAC.cpp"),
             Object(Matching, "alone/SocketBase.cpp"),
-            Object(NonMatching, "alone/unk_003930.cpp"),
+            Object(Matching, "alone/unk_003930.cpp"),
             Object(NonMatching, "alone/ManualMsgSender.cpp"),
             Object(Matching, "alone/unk_003EF4.cpp"),
             Object(NonMatching, "alone/NetConnectTask.cpp"),

@@ -2,7 +2,6 @@
 // (network errors from 1000 by number, the others by search; a text
 // starting with '*' is shown with its number), the second table's, and
 // the disc, memory card and network cable check. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_003308.h"
