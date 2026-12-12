@@ -12,7 +12,7 @@ class CMonster;
 // state is not using.
 class ActionStateCMonster : public TState<CMonster> {
 public:
-    virtual int GetId(); // slot 0x14
+    virtual int GetId() { return 0; } // slot 0x14
     static void* operator new(unsigned long size, CMonster* owner);
 };
 
@@ -50,13 +50,15 @@ class CMonster : public CCreature {
 public:
     class ActionStateCMonsterHandler : public TStateHandler<CMonster, 4> {
     public:
-        virtual ActionStateCMonster* Get();
+        virtual ActionStateCMonster* Get() { return (ActionStateCMonster*)mState; }
     };
 
     CMonster(int id, int a, int b, int c, int d, int e, f32 f);
+    virtual void VBC();
     virtual const char* GetName();
     virtual void V90();
     virtual u8 VA0();
+    int GetStateId();
     u8 CountPreBinders();
     void StartPreBind(void* by, const Vec2* to, const f32* angle, u8 slow);
     void EndPreBind();
@@ -72,7 +74,6 @@ public:
     virtual void VA8();
     virtual void VB0(const Vec2* to);
     virtual u8 V70();
-    virtual void VBC();
     virtual u8 V64(Creature* other) { return IsBoundBy((CCreature*)other); } // IsAlly
 
     /* 0x3B8 */ ActionStateCMonsterHandler mStates;

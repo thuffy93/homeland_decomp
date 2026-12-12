@@ -1,14 +1,14 @@
 // A monster on the client (alone and client): its action states (moving,
 // about to bind, binding, escaping), the players binding it, and the host
 // messages about it. Names are placeholders.
-// NONMATCHING (alone and client): every function scores 100%, but .data
-// differs. The vtables (with their RTTI strings) come out in the reverse
-// order of their key functions: ours are handler, ActionStateCMonster,
-// CMonster; the original has CMonster, ActionStateCMonster, then the handler.
-// Declaring VBC (defined last) first in CMonster puts its vtable where the
-// original has it. Making the handler's Get inline gives every vtable the
-// original offset, but moves Get out of its place in .text. (The extra
-// 0x160 bytes of .text are weak copies dropped at link.)
+// .data/.text layout notes: CMonster's key function is VBC (declared first,
+// defined last), and ActionStateCMonster::GetId and the handler's Get are
+// inline (weak copies), as ActionStateCCP's are in CControllablePlayer. The
+// original emitted those two weak copies right after an accessor like
+// CControllablePlayer::GetInputMode, which nothing calls, so the REL link
+// strips it in both modules; GetStateId below reconstructs it. (Other weak
+// copies here, e.g. the handlers' destructors, are unreferenced and
+// stripped too.)
 #include "game/StateCMonster.h"
 #include "game/StateCC.h"
 #include "game/StateCCP.h"
@@ -156,12 +156,13 @@ void CMonster::V90() {
     CCreature::V90();
 }
 
-int ActionStateCMonster::GetId() {
+// The current action state's ID (0 if none). Unreferenced: stripped at link.
+int CMonster::GetStateId() {
+    ActionStateCMonster* state = mStates.Get();
+    if (state) {
+        return state->GetId();
+    }
     return 0;
-}
-
-ActionStateCMonster* CMonster::ActionStateCMonsterHandler::Get() {
-    return (ActionStateCMonster*)mState;
 }
 
 void CCreature::OnLanded() {
