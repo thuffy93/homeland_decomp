@@ -1,11 +1,14 @@
 // A shot flying from one creature to a joint of another (alone and client):
 // each frame the models cover 1/(frames left) of the remaining distance and,
 // in mode 2, turn to face their flight direction.
-// NONMATCHING (link only): every function matches, but the original emits
-// ~EffectCCrShot before V20 and no weak ~EffectCCr copy. Defining
-// ~EffectCCrShot here links (5/5) but stops the subclasses inlining it;
-// an inline V20 fixes the order but the client link keeps the wrong weak
-// ~EffectCCr.
+// Matching in alone. V20 is inline (in Effect.h), so like the destructor it
+// is a weak copy emitted at the end in vtable order, as in the original.
+// NONMATCHING in client (link only): the client links MotionStateCCTechShot,
+// MotionStateCCSpellAbsorb and MotionStateCCFeatExchangeLife before this
+// unit, and their unreferenced weak ~EffectCCrShot copies win, so this
+// unit loses its own. The original kept this unit's copy, so it was
+// probably out of line (strong) here while other units saw it inline;
+// that needs a per-file view of the class in Effect.h.
 #include "game/Effect.h"
 #include "game/StateCC.h"
 
@@ -95,6 +98,3 @@ void EffectCCrShot::Move(EffectModel* model, const Vec3* to, f32 t) {
 #pragma pop
 
 
-u8 EffectCCrShot::V20(const Vec3* pos) {
-    return 0;
-}

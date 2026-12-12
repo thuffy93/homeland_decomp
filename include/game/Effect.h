@@ -179,7 +179,7 @@ public:
     EffectCCrShot(const EffectSpec* spec, CCreature* from, CCreature* to, int joint, int frames);
     virtual ~EffectCCrShot() {}
     virtual u8 IsDone();
-    virtual u8 V20(const Vec3* pos);
+    virtual u8 V20(const Vec3* pos) { return 0; }
     void Move(EffectModel* model, const Vec3* to, f32 t);
 
     /* 0x30 */ u16 mTarget; // object ID of the creature hit

@@ -2,6 +2,10 @@
 // pose values for each creature kind.
 // NONMATCHING: the code matches, but in the original the static
 // initializer's zero constant comes between the two tables.
+// (.rodata follows definition order and a function's constants are emitted
+// when it is compiled; moving the include, the linkage, or defining sPoses
+// last doesn't move it. The original probably had a function between the
+// tables that used 0.0f and was dead-stripped; its content is unknown.)
 #include "game/CCreature.h"
 #ifdef MODULE_ALONE
 #define fn_3_85440 fn_2_1D610
