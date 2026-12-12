@@ -823,8 +823,13 @@ extern "C" void fn_3_2CDB4(CMyPlayer* p, const s16* msg) {
 extern "C" void fn_3_162E8(CameraField* field, const Vec2* pos, s8 dir, f32 radius, f32 speed, void* out); // (placeholder)
 
 // Updates the walk for the player's facing (16 directions).
+// The camera's current field.
+static inline CameraField* CurField() {
+    return gCamera.GetField();
+}
+
 extern "C" void fn_3_2CDD8(CMyPlayer* p) {
-    CameraField* field = gCamera.GetField();
+    CameraField* field = CurField();
     f32 speed = p->WalkSpeed(0);
     s8 dir = (int)(0.19634955f + 16.0f * p->mFacing / 6.2831855f) % 16;
     fn_3_162E8(field, &p->mPos, dir, p->mRadius, speed, (u8*)p + 0x700);
