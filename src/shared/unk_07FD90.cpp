@@ -689,7 +689,7 @@ extern "C" void fn_3_811B0(const void* msg) {
         return;
     }
     u8 a = 0;
-    if (mode == 4 && !g->mBusy) {
+    if (mode == 4 && g->mBusy == 0) {
         a = 1;
     }
     if (a) {
@@ -716,7 +716,7 @@ extern "C" void fn_3_8127C(const void* msg) {
         return;
     }
     u8 a = 0;
-    if (mode == 4 && !g->mBusy) {
+    if (mode == 4 && g->mBusy == 0) {
         a = 1;
     }
     if (a) {
