@@ -704,7 +704,7 @@ config.libs += [
         "cflags": [*cflags_dolphin, "-inline noauto", "-char signed"],
         "progress_category": "sdk",
         "objects": [
-            Object(NonMatching, "mdm/mdm.c"),
+            Object(NonMatching, "dolphin/mdm/mdm.c"),
         ],
     },
     {
@@ -713,9 +713,9 @@ config.libs += [
         "cflags": cflags_dolphin,
         "progress_category": "sdk",
         "objects": [
-            Object(Matching, "netcfg/NETCFG.c"),
-            Object(Matching, "netcfg/NETCFGBba.c"),
-            Object(NonMatching, "netcfg/NETCFGEtc.c"),
+            Object(Matching, "dolphin/netcfg/NETCFG.c"),
+            Object(Matching, "dolphin/netcfg/NETCFGBba.c"),
+            Object(NonMatching, "dolphin/netcfg/NETCFGEtc.c"),
         ],
     },
     {
@@ -724,7 +724,7 @@ config.libs += [
         "cflags": cflags_dolphin,
         "progress_category": "sdk",
         "objects": [
-            Object(Matching, "eth/eth.c"),
+            Object(Matching, "dolphin/eth/eth.c"),
         ],
     },
 ]
@@ -1051,8 +1051,8 @@ config.libs += [
             Object(Matching, "hvqm4/HVQM4PlayerEx.c", extra_cflags=cflags_hvqm4player),
             Object(Matching, "hvqm4/HVQM4Bufa.c", extra_cflags=cflags_hvqm4player),
             Object(Matching, "hvqm4/HVQM4Bufv.c", extra_cflags=cflags_hvqm4player),
-            Object(Matching, "hvqm4/HVQM4Dvd.c", extra_cflags=cflags_hvqm4player),
-            Object(Matching, "hvqm4/HVQM4Mem.c"),
+            Object(Matching, "hvqm4/seqfile.c", extra_cflags=cflags_hvqm4player),
+            Object(Matching, "hvqm4/HVQM4Alloc.c"),
         ],
     },
 ]

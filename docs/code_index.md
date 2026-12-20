@@ -5,7 +5,7 @@ sentence of its header comment. The overview by game system is
 [code_map.md](code_map.md). Thin wrapper files (a single `#include` of a shared
 source) are not listed; the shared source names the units that build it.
 
-Imported libraries, not listed: `MSL_C` (59), `Runtime.PPCEABI.H` (8), `TRK_MINNOW_DOLPHIN` (28), `dolphin` (85), `linkall` (3), `musyx` (25).
+Imported libraries, not listed: `MSL_C` (59), `Runtime.PPCEABI.H` (8), `TRK_MINNOW_DOLPHIN` (28), `dolphin` (90), `linkall` (3), `musyx` (25).
 
 ## src/shared (681 files)
 
@@ -1195,45 +1195,19 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `udp.c` | 375 |  |
 | `vptr.c` | 365 |  |
 
-## src/eth (1 files)
-
-The broadband adapter driver (main.dol).
-
-| File | Lines | What it is |
-|---|---|---|
-| `eth.c` | 1063 |  |
-
-## src/mdm (1 files)
-
-The modem driver (main.dol).
-
-| File | Lines | What it is |
-|---|---|---|
-| `mdm.c` | 978 |  |
-
-## src/netcfg (3 files)
-
-Reading the system's network configuration (main.dol).
-
-| File | Lines | What it is |
-|---|---|---|
-| `NETCFG.c` | 122 |  |
-| `NETCFGBba.c` | 173 |  |
-| `NETCFGEtc.c` | 151 |  |
-
 ## src/hvqm4 (10 files)
 
-The HVQM4 movie player (main.dol).
+The HVQM4 movie player (start.rel).
 
 | File | Lines | What it is |
 |---|---|---|
 | `HVQM4Adp8x.c` | 176 |  |
 | `HVQM4Adpcm.c` | 375 |  |
+| `HVQM4Alloc.c` | 28 |  |
 | `HVQM4Bufa.c` | 132 |  |
 | `HVQM4Bufv.c` | 159 |  |
-| `HVQM4DecSnd.c` | 81 |  |
-| `HVQM4Dvd.c` | 330 |  |
-| `HVQM4Mem.c` | 29 |  |
+| `HVQM4DecSnd.c` | 127 |  |
 | `HVQM4Pcm16.c` | 35 |  |
-| `HVQM4PlayerEx.c` | 961 |  |
+| `HVQM4PlayerEx.c` | 914 |  |
 | `hvqm4dec.c` | 2426 |  |
+| `seqfile.c` | 330 |  |
