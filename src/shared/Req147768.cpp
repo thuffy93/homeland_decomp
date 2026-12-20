@@ -4,13 +4,19 @@
 // without stable names go through game/ScriptBuiltinCallees.h. Names are
 // placeholders.
 // NONMATCHING: SendMessageBox (97.8%), SendChoice (97%) and Notice147E20
-// (90%: the original passes the player to fn_2_A35EC, declared with one
-// parameter), Reply (89%: the answer copy's stack slot), AskItems (74%)
-// ReplyObject (99.9%: stack slots), Notice148E9C (90%, as Notice147E20),
-// ReplyList (97.5%), ReplyObjects (93%: frame size), AskRecord (99%) and ShowText (90%, as
-// Notice147E20), AskPairs (99.8%: temporaries' slots) and
-// AskTeamMembers (92%): register order. All functions are written; the
-// 8-byte .data and .rodata are not matched yet.
+// (99.6%: the original passes the player to fn_2_A35EC, declared with one
+// parameter), Reply (90.6%: the first thread pointer is in r6 and the answer
+// is read before the pop's store; Push/Pop are ScriptStack's inlines as in
+// ScriptThread11A5D0.cpp), AskItems (96%: the original computes the
+// gItemFlags address straight into r30, ours copies it with an mr),
+// ReplyObject (99.9%: stack slots of the Make temporary and the nil copy;
+// if/else, a named nil and an inverted test don't move them),
+// Notice148E9C (as Notice147E20), AskRecord (99%), ShowText (as
+// Notice147E20), AskPairs (99.8%: temporaries' slots) and AskTeamMembers
+// (98.3%: the original keeps (int)n from the HANG check in r25 for the send
+// loop; an int count = n copy gets 99.7% but has no other evidence, so it
+// is left out). All functions are written; the 8-byte .data and .rodata are
+// not matched yet.
 #include "types.h"
 #include "game/common.h"
 #include "game/ManualMsgSender.h"
@@ -108,7 +114,7 @@ static inline void SendU8(int v) { SBC_80018A7C(SBD_4ACB8, v); }
 struct ScriptValue {
     ScriptValue() {}
     int mRaw;
-    void Make(int raw);
+    static ScriptValue Make(int raw);
     int ToInt() const;
     f32 ToFloat() const;
 };
@@ -120,6 +126,24 @@ struct SPlayer {
 };
 void HostSendEscaped(SPlayer* player);
 
+// The thread's value stack (ScriptStack, ScriptThread11A5D0.cpp).
+struct ScriptStack {
+    void Push(ScriptValue v) {
+        if ((u32)mTop >= 0x60) {
+            HANG();
+        }
+        mStack[mTop++] = v;
+    }
+    ScriptValue Pop() {
+        if (mTop <= 0) {
+            HANG();
+        }
+        return mStack[--mTop];
+    }
+    ScriptValue mStack[0x60];
+    int mTop;
+};
+
 // A script thread (ScriptObj): its strings, value stack and state.
 struct ScriptObj {
     void AddWait(void* fn, void* arg);
@@ -127,17 +151,9 @@ struct ScriptObj {
 
     u8 unk0[8];
     void* mStrings;
-    ScriptValue mStack[0x60];
-    u32 mTop;
+    ScriptStack mStack;
     u8 unk190[0x244 - 0x190];
     int mState; // 2: waiting
-
-    void Push(const ScriptValue& v) {
-        if (mTop >= 0x60) {
-            HANG();
-        }
-        mStack[mTop++] = v;
-    }
 };
 
 // A request on behalf of a player; mWaiter is the script thread waiting for
@@ -363,11 +379,6 @@ int Notice147F1C(Request* r, int a, int b) {
     return -3;
 }
 
-static inline ScriptValue Value(int raw) {
-    ScriptValue v;
-    v.Make(raw);
-    return v;
-}
 
 static inline void SendPlayerNotice(Request* r, int msg) {
     HostSendEscaped(r->mPlayer);
@@ -439,60 +450,57 @@ u8 Reply(Request* r, ScriptValue* answer) {
         r->mWaiter = 0;
         return 0;
     }
-    if ((int)t->mTop <= 0) {
-        HANG();
-    }
-    t->mTop--;
-    ScriptValue v = *answer;
-    r->mWaiter->Push(v);
+    t->mStack.Pop();
+    ScriptObj* w = r->mWaiter;
+    w->mStack.Push(*answer);
     SBC_C0B08((int)r->mPlayer, (int)r->mWaiter);
     r->mWaiter = 0;
     return 1;
 }
 
 void ReplyInt149110(Request* r, int v) {
-    ScriptValue a = Value((v << 2) | 1);
+    ScriptValue a = ScriptValue::Make((v << 2) | 1);
     Reply(r, &a);
 }
 
 void ReplyInt149414(Request* r, int v) {
-    ScriptValue a = Value((v << 2) | 1);
+    ScriptValue a = ScriptValue::Make((v << 2) | 1);
     Reply(r, &a);
 }
 
 void ReplyInt1495C4(Request* r, int v) {
-    ScriptValue a = Value((v << 2) | 1);
+    ScriptValue a = ScriptValue::Make((v << 2) | 1);
     Reply(r, &a);
 }
 
 void ReplyInt149610(Request* r, int v) {
-    ScriptValue a = Value((v << 2) | 1);
+    ScriptValue a = ScriptValue::Make((v << 2) | 1);
     Reply(r, &a);
 }
 
 void ReplyU814937C(Request* r, int v) {
-    ScriptValue a = Value(((v << 2) & 0x3FC) | 1);
+    ScriptValue a = ScriptValue::Make(((v << 2) & 0x3FC) | 1);
     Reply(r, &a);
 }
 
 void ReplyU81493C8(Request* r, int v) {
-    ScriptValue a = Value(((v << 2) & 0x3FC) | 1);
+    ScriptValue a = ScriptValue::Make(((v << 2) & 0x3FC) | 1);
     Reply(r, &a);
 }
 
 void ReplyU16149460(Request* r, int v) {
-    ScriptValue a = Value(((v << 2) & 0x3FFFC) | 1);
+    ScriptValue a = ScriptValue::Make(((v << 2) & 0x3FFFC) | 1);
     Reply(r, &a);
 }
 
 void ReplyU161494AC(Request* r, int v) {
-    ScriptValue a = Value(((v << 2) & 0x3FFFC) | 1);
+    ScriptValue a = ScriptValue::Make(((v << 2) & 0x3FFFC) | 1);
     Reply(r, &a);
 }
 
 void RequestDone(Request* r) {
     SendPlayerNotice(r, 0x227);
-    ScriptValue a = Value(-0xB);
+    ScriptValue a = ScriptValue::Make(-0xB);
     Reply(r, &a);
 }
 
@@ -508,8 +516,6 @@ int AskChoice(Request* r, int choice) {
 }
 
 // Sends the player the item flags and waits.
-#pragma push
-#pragma optimization_level 0
 int AskItems(Request* r) {
     int err = BeginRequest(r);
     if (err != 0) {
@@ -518,15 +524,15 @@ int AskItems(Request* r) {
     HostSendEscaped(r->mPlayer);
     SPlayer* p = r->mPlayer;
     u16 id = p->mId;
+    u8* flags = gItemFlags; // the original keeps the address in a saved register across the call
     if ((u8)SBC_A35EC(0x246)) {
         SEND_ID(id);
-        SEND_DATA(gItemFlags, 0xFB);
+        SEND_DATA(flags, 0xFB);
         SBC_A3668();
     }
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
     return 0;
 }
-#pragma pop
 
 // Answers with a text (at most 0x40 characters).
 void ReplyText(Request* r, int len, const char* text) {
@@ -545,7 +551,7 @@ void ReplyText(Request* r, int len, const char* text) {
 void ReplyObject(Request* r, int id) {
     void* o = SBC_8001983C(gNetObjects, id);
     if (o != 0) {
-        ScriptValue a = Value(ScriptRawOf((u8*)o + 0x60));
+        ScriptValue a = ScriptValue::Make(ScriptRawOf((u8*)o + 0x60));
         Reply(r, &a);
         return;
     }
@@ -554,7 +560,7 @@ void ReplyObject(Request* r, int id) {
 }
 
 void ReplyOne(Request* r) {
-    ScriptValue a = Value(1);
+    ScriptValue a = ScriptValue::Make(1);
     Reply(r, &a);
 }
 
@@ -626,19 +632,17 @@ int Notice148A34(Request* r, int v) {
 
 // Answers with a result and a list of ids.
 void ReplyList(Request* r, u8 count, u16* ids, int result) {
-    ScriptValue a = Value((result << 2) | 1);
+    ScriptValue a = ScriptValue::Make((result << 2) | 1);
     if (Reply(r, &a)) {
         for (int i = 0; i < count; i++) {
-            ScriptValue e;
-            e.Make((ids[i] << 2) | 1);
-            SetScriptElement(r->mList, i, e);
+            SetScriptElement(r->mList, i, ScriptValue::Make((ids[i] << 2) | 1));
         }
     }
 }
 
 // Answers with a result and objects (kept in the request).
 void ReplyObjects(Request* r, u8 count, u16* ids, int result) {
-    ScriptValue a = Value((result << 2) | 1);
+    ScriptValue a = ScriptValue::Make((result << 2) | 1);
     if (Reply(r, &a)) {
         r->mCount = count;
         r->mResult = result;
@@ -646,9 +650,8 @@ void ReplyObjects(Request* r, u8 count, u16* ids, int result) {
             r->mIds[i] = ids[i];
         }
         for (int j = 0; j < count; j++) {
-            ScriptValue e;
-            e.Make((*(u16*)((u8*)SBC_8001983C(gIdObjects, ids[j]) + 2) << 2) | 1);
-            SetScriptElement((ScriptObject*)r->mChoice, j, e);
+            u8* o = (u8*)SBC_8001983C(gIdObjects, ids[j]);
+            SetScriptElement((ScriptObject*)r->mChoice, j, ScriptValue::Make((*(u16*)(o + 2) << 2) | 1));
         }
     }
 }
@@ -861,15 +864,14 @@ int AskTeamMembers(Request* r, int team, int b, int c) {
     }
     u8 answers[7];
     char names[7][0xD];
-    int n = 0;
     PoolIter it = PoolIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
+    s16 n = 0;
     for (; it.mIndex < it.mEnd; it.Next()) {
         TeamPlayer* p = (TeamPlayer*)it.Get();
-        if ((s8)team == p->mTeam) {
-            int i = n;
-            strcpy(names[i], p->Name());
+        if (team == p->mTeam) {
+            strcpy(names[n], p->Name());
+            answers[n] = p->mCanAnswer != 0;
             n++;
-            answers[i] = p->mCanAnswer != 0;
         }
     }
     if (n > 7) {
@@ -882,10 +884,9 @@ int AskTeamMembers(Request* r, int team, int b, int c) {
     s->WriteS16(c);
     s->WriteS8(b);
     s->WriteS8(team);
-    u8* a = answers;
-    for (int j = 0; j < n; j++, a++) {
+    for (int j = 0; j < n; j++) {
         s->WriteData(names[j], 0xD);
-        s->WriteS8(*a);
+        s->WriteS8(answers[j]);
     }
     SENDER->Send();
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
