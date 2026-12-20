@@ -53,7 +53,8 @@ s16 ppp_init();
 s16 ppp_start(void* config);
 s16 ppp_stop(void* how);
 void ppp_term();
-void AT_ReadDebugBuffer(void* options, int);               // PPP options
+// Copies the 0x60-byte PPP settings block (avetcp/ppp_api_2.c): one argument.
+u8* AT_ReadDebugBuffer(void* options);
 void ppp_stat(void* state);                      // the PPP state
 int DHCP_get_state();                                   // the DHCP lease state
 s16 if_set_opt(s16 handle, int, u16 mtu);
@@ -231,18 +232,21 @@ static inline u8 ReleaseDhcpInline() {
 }
 #define ReleaseDhcp ReleaseDhcpInline
 
-// Stops PPP and waits for it.
-// The original has a dead `b .+8` before `waiting = 0` (PollPpp, mpsConnectPpp and
-// mpsNetStop, 98.6-99.1%). Tried without effect: default first or last, split cases,
-// `break; default: continue;` then `waiting = 0;`, a while loop, bool/int flag.
+// Stops PPP and waits for it. ppp_stop reads only the first short of its
+// argument, but the stack slots in mpsNetStop show a 4-byte object.
 // NONMATCHING (PollPpp, mpsConnectPpp, mpsNetStop): the original's wait
 // loop has an unreachable "b" just before the "waiting = 0" case body.
 // Tried without effect: default first or last, default: continue, cases
-// split or reordered, int waiting, a while loop.
+// split or reordered, int or bool waiting, a while loop, braces around the
+// case body, no break, continue in place of break, switching on an int
+// cast or on a named s16 local, `if (waiting)` around the store (worse).
 static inline void StopPpp() {
-    s16 how;
+    struct {
+        s16 mHow;
+        s16 unk2;
+    } how;
     memset(&how, 0, 2);
-    how = 0;
+    how.mHow = 0;
     ppp_stop(&how);
     mpsPppState q;
     memset(&q, 0, 0x38);
@@ -380,34 +384,31 @@ static inline int StartPppWith(mpsNetSettings* settings) {
     options.m4C = 0;
     options.m50 = 0;
     options.m54 = 0;
-    AT_ReadDebugBuffer(&options, 1);
+    AT_ReadDebugBuffer(&options);
     memset(&config, 0, 0x6C);
     u32 device = sDevice;
     config.mFlags = 1;
     if (device - 0x04020000 == 0x200) {
         config.mFlags |= 4;
     }
-    mpsNetSettings* s = settings;
     config.m2 = 4;
     config.m4 = 0;
     config.m14 = 0;
-    config.mUser = s->mUser;
-    config.mPassword = s->mPassword;
+    config.mUser = settings->mUser;
+    config.mPassword = settings->mPassword;
     if (device - 0x02020000 == 0) {
-        config.mServiceName = s->mServiceName;
+        config.mServiceName = settings->mServiceName;
     }
-    s = settings;
+    config.mNoAuth = settings->mUseAuth ? 0 : 1;
+    config.mChap = settings->mUseChap != 0;
+    config.mMtu = settings->mMtu;
     config.m34 = 4;
-    config.mMtu = s->mMtu;
-    config.mNoAuth = s->mUseAuth ? 0 : 1;
-    config.mChap = s->mUseChap != 0;
     if (device - 0x02020000 == 0) {
         config.m36 = 0x5DC;
     }
-    s = settings;
-    config.mAccomp = s->mNoAccomp ? 0 : 1;
-    config.mPcomp = s->mNoPcomp ? 0 : 1;
-    config.mMagic = s->mNoMagic ? 0 : 1;
+    config.mAccomp = settings->mNoAccomp ? 0 : 1;
+    config.mPcomp = settings->mNoPcomp ? 0 : 1;
+    config.mMagic = settings->mNoMagic ? 0 : 1;
     if (ppp_start(&config) < 0) {
         return 0x14;
     }
@@ -1198,8 +1199,8 @@ void mpsGetAddressString(char* out) {
 #endif
 
 // Connects with PPPoE, waiting until it is done. It starts PPP itself (as
-// StartPppWith does, but storing the options in another order) rather
-// than through the inline: a failure returns straight away.
+// StartPppWith does) rather than through the inline: a failure returns
+// straight away.
 int mpsConnectPpp(mpsNetSettings* s) {
     s16 handle = ppp_init();
     if (handle < 0) {
@@ -1248,7 +1249,7 @@ int mpsConnectPpp(mpsNetSettings* s) {
     options.m4C = 0;
     options.m50 = 0;
     options.m54 = 0;
-    AT_ReadDebugBuffer(&options, 1);
+    AT_ReadDebugBuffer(&options);
     memset(&config, 0, 0x6C);
     u32 device = sDevice;
     config.mFlags = 1;
@@ -1737,6 +1738,9 @@ int mpsNetPoll() {
             return error;
         }
         error = ConfigureDns();
+        if (error != 0) {
+            return error;
+        }
     }
     return error;
 }
