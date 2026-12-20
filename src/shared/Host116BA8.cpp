@@ -2,27 +2,27 @@
 // with an intrusive list, the team members (player ids) in one list, and
 // the five-team assignment of the players. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: AssignTeams (93%), SendTeamList (92%), CollectTeams (99.8%),
-// TeamCall117950 (96.7%), ZoneOccupied (99.9%: the script argument and value swap stack slots; declaration orders tried), TeamCall117D8C (96.6%: frame),
-// TeamCall117194, TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers
-// and PickSmallestTeam (90-99%: register choice and ordering);
-// all functions are written, and the data sections match.
+// NONMATCHING: AssignTeams (98.4%), ResetTeams (99.5%), TeamCall117194 (99%),
+// TeamCall117950 (99.2%), ZoneOccupied (99.9%: the script argument and value swap
+// stack slots; declaration orders tried), TeamCall117D8C (99.9%: frame) and
+// CollectTeams (99.8%): register choice only. SendTeam reads the team as an int
+// (the original sign-extends it at the load); declaring the team s8 or the id
+// first, or passing both to a helper, scores lower.
+// All functions are written, and the data sections match.
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/common.h"
 #include "game/TeamPool.h"
 #include "game/SCreature.h"
 #include "game/ScriptBuiltinCallees.h"
+#include "game/HostMsg.h"
+#include "game/main/mpsStream.h"
 
 // main.dol callees and data, declared through their alone addresses so
 // renames follow.
 extern "C" {
-int SBC_80018A94(int stream, s16 v);
-int SBC_80018A64(void* stream, s8 v);
-int SBC_80018B8C(void* stream, void* data, u32 size);
 int SBC_8001A938(int* random, int lo, int hi);
 }
-extern int SBD_4ACB8;
 extern int gNetObjects;
 
 
@@ -39,24 +39,6 @@ struct MemberList {
     TeamPool* mPool;
     TeamNode* mHead;
 };
-
-// The message stream: direct calls in alone, virtual in the server.
-#ifdef MODULE_SERVER
-struct HostStream {
-    virtual void V8();
-    virtual void VC();
-    virtual void WriteS16(s16 v);
-    virtual void V14();
-    virtual void V18();
-    virtual void V1C();
-    virtual void WriteS8(s8 v);
-};
-#define SEND_S16(x) ((HostStream*)SBD_4ACB8)->WriteS16(x)
-#define SEND_S8(x) ((HostStream*)SBD_4ACB8)->WriteS8(x)
-#else
-#define SEND_S16(x) SBC_80018A94(SBD_4ACB8, x)
-#define SEND_S8(x) SBC_80018A64((void*)SBD_4ACB8, x)
-#endif
 
 struct PoolView {
     u8 unk0[4];
@@ -87,7 +69,7 @@ struct TeamPlayer {
     u8 unk4D[0x110 - 0x4D];
     void* mZone;
     u8 unk114[0x4EC - 0x114];
-    int m4EC;
+    void* m4EC;
 };
 
 
@@ -202,8 +184,8 @@ u8 TeamCall11739C(s8 team) {
 }
 
 int TeamCall1173DC(s16 id) {
-    int team = TeamCall1174EC(id);
-    if ((s8)team != -1) {
+    s8 team = TeamCall1174EC(id);
+    if (team != -1) {
         return TeamCall11745C(team);
     }
     return -1;
@@ -274,12 +256,12 @@ s8 TeamCall1175A0(int leader) {
 // Tells the clients a player's team.
 static inline void SendTeam(TeamPlayer* p) {
     SBC_A341C((int)p->mZone);
+    int team = p->mTeam;
     u16 id = p->mId;
-    s8 team = p->mTeam;
-    if ((u8)SBC_A35EC(0x1F4)) {
-        SEND_S16((s16)id);
-        SEND_S8(team);
-        SBC_A3668();
+    if (BeginHostMsg(0x1F4)) {
+        HostWriteU16(id);
+        HostWriteS8(team);
+        EndHostMsg();
     }
 }
 
@@ -321,7 +303,7 @@ void AssignTeams() {
         SBC_C0148((int)p, zone, point, (int)"\x83\x58\x83\x5E\x81\x5B\x83\x67\x82\xBF\x82\xC4\x82\xF1", 1);
         SendTeam(p);
         sizes[team]++;
-        team += step;
+        team = team + step;
         if (team == 5) {
             step = -1;
             team = 4;
@@ -379,6 +361,13 @@ struct TeamChoice {
         }
     }
 
+    s8& At(int i) {
+        if (i >= mCount) {
+            HANG();
+        }
+        return mItems[i];
+    }
+
     int mCount;
     s8 mItems[5];
 };
@@ -392,16 +381,12 @@ int PickSmallestTeam() {
     }
     TeamChoice choice;
     choice.mCount = 0;
-    for (s8 t = 0; t < 5; t++) {
+    for (int t = 0; t < 5; t++) {
         if (least == counts[t]) {
             choice.Add(t);
         }
     }
-    int r = SBC_8001A938((int*)&lbl_801ACAA4, 0, choice.mCount - 1);
-    if (r >= choice.mCount) {
-        HANG();
-    }
-    return choice.mItems[r];
+    return choice.At(SBC_8001A938((int*)&lbl_801ACAA4, 0, choice.mCount - 1));
 }
 
 void TeamScores(s8* out) {
@@ -493,14 +478,6 @@ int TeamCall116EE4() {
     TeamCall117194(sDefaultLevels[12], 3, (s8*)sDefaultTeam12);
 }
 
-class mpsStream {
-public:
-    void ReadS8(s8* out);
-    void ReadU16(u16* out);
-    void WriteS8(s8 v);
-    void WriteS16(s16 v);
-};
-
 void ReadTeams(mpsStream* s) {
     for (int i = 0; i < 13; i++) {
         TeamInfo info;
@@ -584,20 +561,11 @@ void CollectTeams(void* area, TeamSet* out) {
     }
 }
 
-#ifdef MODULE_SERVER
-#ifndef fn_4_EFD3C
-#define fn_4_EFD3C Write__20mtStreamOutputBufferFPCviii // mtStreamOutputBuffer::Write(data, size, offset, whence), by its symbol name
-#endif
-extern "C" void fn_4_EFD3C(void* stream, void* data, u32 size, int, int); // the server stream write (as in SManualMsgSender.cpp)
-#define SEND_DATA(p, n) fn_4_EFD3C((void*)SBD_4ACB8, p, n, 0, 2)
-#else
-#define SEND_DATA(p, n) SBC_80018B8C((void*)SBD_4ACB8, p, n)
-#endif
-
 struct SPlayer;
 
 // Sends a player every team's leader and level.
 void SendTeamList(SPlayer* player) {
+    u16 id;
     s8 leaders[16];
     s8 levels[16];
     s8 n = 0;
@@ -608,13 +576,13 @@ void SendTeamList(SPlayer* player) {
         levels[i] = t.mLevel;
     }
     SBC_A31D0((int)player);
-    const u16 id = *(u16*)player;
-    if ((u8)SBC_A35EC(0x263)) {
-        SEND_S16((s16)id);
-        SEND_S8(n);
-        SEND_DATA(leaders, n);
-        SEND_DATA(levels, n);
-        SBC_A3668();
+    id = *(u16*)player;
+    if (BeginHostMsg(0x263)) {
+        HostWriteU16(id);
+        HostWriteS8(n);
+        HostWriteData(leaders, n);
+        HostWriteData(levels, n);
+        EndHostMsg();
     }
 }
 
