@@ -3,20 +3,20 @@
 // script thread waiting for the reply (resumed by RequestDone). Callees
 // without stable names go through game/ScriptBuiltinCallees.h. Names are
 // placeholders.
-// NONMATCHING: SendMessageBox (97.8%), SendChoice (97%) and Notice147E20
-// (99.6%: the original passes the player to fn_2_A35EC, declared with one
-// parameter), Reply (90.6%: the first thread pointer is in r6 and the answer
-// is read before the pop's store; Push/Pop are ScriptStack's inlines as in
+// NONMATCHING: SendChoice (99.4%: the original narrows the u8 a6 with a
+// clrlwi before WriteU8, where SendMessageBox passes its u8 as is; a (u8)
+// cast on it gives 100% but is a no-op cast, so it is left out), Reply
+// (90.6%: the first thread pointer is in r6 and the answer is read before
+// the pop's store; Push/Pop are ScriptStack's inlines as in
 // ScriptThread11A5D0.cpp), AskItems (96%: the original computes the
 // gItemFlags address straight into r30, ours copies it with an mr),
-// ReplyObject (99.9%: stack slots of the Make temporary and the nil copy;
-// if/else, a named nil and an inverted test don't move them),
-// Notice148E9C (as Notice147E20), AskRecord (99%), ShowText (as
-// Notice147E20), AskPairs (99.8%: temporaries' slots) and AskTeamMembers
-// (98.3%: the original keeps (int)n from the HANG check in r25 for the send
-// loop; an int count = n copy gets 99.7% but has no other evidence, so it
-// is left out). All functions are written; the 8-byte .data and .rodata are
-// not matched yet.
+// Notice147E20, Notice148E9C and ShowText (99.6%, alone only: len and id
+// swap registers; declaring id or p first fixes alone but breaks the exact
+// server copy), AskRecord (99%, the same kind of swap), AskPairs (99.9%,
+// server 98.7%: id's register) and AskTeamMembers (98.3%: the original
+// keeps (int)n from the HANG check in r25 for the send loop; an int count =
+// n copy gets 99.7% but has no other evidence, so it is left out). All
+// functions are written; the 8-byte .data and .rodata are not matched yet.
 #include "types.h"
 #include "game/common.h"
 #include "game/ManualMsgSender.h"
@@ -259,6 +259,7 @@ int SendMessageBox(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32 a5,
                    ScriptValue* args) {
     void* strings = r->mWaiter->mStrings;
     u32 n = 0;
+    mpsStream* s;
     for (int i = 0; i < count; i++) {
         ScriptValue* v = &args[i];
         if ((u32)v->mRaw == 0xFFFFFFFF) { // nil: an empty text
@@ -270,7 +271,7 @@ int SendMessageBox(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32 a5,
             char buf[0x80];
             ScriptValueFormat(v, buf, strings);
             int len = strlen(buf);
-            if ((int)(n + (len + 1)) >= 0x7D0) {
+            if ((int)(n + len + 1) >= 0x7D0) {
                 HANG();
             }
             strcpy(&sArgTexts[n], buf);
@@ -285,7 +286,7 @@ int SendMessageBox(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32 a5,
         HANG();
     }
     HostSendEscaped(r->mPlayer);
-    mpsStream* s = (mpsStream*)SENDER->Begin(0x222);
+    s = (mpsStream*)SENDER->Begin(0x222);
     s->WriteS16(r->mPlayer->mId);
     s->WriteFloat(wait);
     s->WriteU32(a4);
@@ -307,6 +308,7 @@ int SendMessageBox(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32 a5,
 
 int SendChoice(Request* r, u32 a1, u32 a2, const char* title, u32 a4, u32 a5, u8 a6, const char** items) {
     int err = BeginRequest(r);
+    mpsStream* s;
     if (err != 0) {
         return err;
     }
@@ -324,7 +326,7 @@ int SendChoice(Request* r, u32 a1, u32 a2, const char* title, u32 a4, u32 a5, u8
         n += len;
     }
     HostSendEscaped(r->mPlayer);
-    mpsStream* s = (mpsStream*)SENDER->Begin(0x223);
+    s = (mpsStream*)SENDER->Begin(0x223);
     s->WriteS16(r->mPlayer->mId);
     s->WriteU32(a1);
     s->WriteU32(a2);
@@ -458,50 +460,46 @@ u8 Reply(Request* r, ScriptValue* answer) {
     return 1;
 }
 
+// Answers with a value (by value: the copy is the helper's own).
+static inline u8 ReplyWith(Request* r, ScriptValue v) {
+    return Reply(r, &v);
+}
+
 void ReplyInt149110(Request* r, int v) {
-    ScriptValue a = ScriptValue::Make((v << 2) | 1);
-    Reply(r, &a);
+    ReplyWith(r, ScriptValue::Make((v << 2) | 1));
 }
 
 void ReplyInt149414(Request* r, int v) {
-    ScriptValue a = ScriptValue::Make((v << 2) | 1);
-    Reply(r, &a);
+    ReplyWith(r, ScriptValue::Make((v << 2) | 1));
 }
 
 void ReplyInt1495C4(Request* r, int v) {
-    ScriptValue a = ScriptValue::Make((v << 2) | 1);
-    Reply(r, &a);
+    ReplyWith(r, ScriptValue::Make((v << 2) | 1));
 }
 
 void ReplyInt149610(Request* r, int v) {
-    ScriptValue a = ScriptValue::Make((v << 2) | 1);
-    Reply(r, &a);
+    ReplyWith(r, ScriptValue::Make((v << 2) | 1));
 }
 
 void ReplyU814937C(Request* r, int v) {
-    ScriptValue a = ScriptValue::Make(((v << 2) & 0x3FC) | 1);
-    Reply(r, &a);
+    ReplyWith(r, ScriptValue::Make(((v << 2) & 0x3FC) | 1));
 }
 
 void ReplyU81493C8(Request* r, int v) {
-    ScriptValue a = ScriptValue::Make(((v << 2) & 0x3FC) | 1);
-    Reply(r, &a);
+    ReplyWith(r, ScriptValue::Make(((v << 2) & 0x3FC) | 1));
 }
 
 void ReplyU16149460(Request* r, int v) {
-    ScriptValue a = ScriptValue::Make(((v << 2) & 0x3FFFC) | 1);
-    Reply(r, &a);
+    ReplyWith(r, ScriptValue::Make(((v << 2) & 0x3FFFC) | 1));
 }
 
 void ReplyU161494AC(Request* r, int v) {
-    ScriptValue a = ScriptValue::Make(((v << 2) & 0x3FFFC) | 1);
-    Reply(r, &a);
+    ReplyWith(r, ScriptValue::Make(((v << 2) & 0x3FFFC) | 1));
 }
 
 void RequestDone(Request* r) {
     SendPlayerNotice(r, 0x227);
-    ScriptValue a = ScriptValue::Make(-0xB);
-    Reply(r, &a);
+    ReplyWith(r, ScriptValue::Make(-0xB));
 }
 
 int AskChoice(Request* r, int choice) {
@@ -551,17 +549,14 @@ void ReplyText(Request* r, int len, const char* text) {
 void ReplyObject(Request* r, int id) {
     void* o = SBC_8001983C(gNetObjects, id);
     if (o != 0) {
-        ScriptValue a = ScriptValue::Make(ScriptRawOf((u8*)o + 0x60));
-        Reply(r, &a);
+        ReplyWith(r, ScriptValue::Make(ScriptRawOf((u8*)o + 0x60)));
         return;
     }
-    ScriptValue a = gScriptNil;
-    Reply(r, &a);
+    ReplyWith(r, gScriptNil);
 }
 
 void ReplyOne(Request* r) {
-    ScriptValue a = ScriptValue::Make(1);
-    Reply(r, &a);
+    ReplyWith(r, ScriptValue::Make(1));
 }
 
 void TextDone(Request* r) {
@@ -632,8 +627,7 @@ int Notice148A34(Request* r, int v) {
 
 // Answers with a result and a list of ids.
 void ReplyList(Request* r, u8 count, u16* ids, int result) {
-    ScriptValue a = ScriptValue::Make((result << 2) | 1);
-    if (Reply(r, &a)) {
+    if (ReplyWith(r, ScriptValue::Make((result << 2) | 1))) {
         for (int i = 0; i < count; i++) {
             SetScriptElement(r->mList, i, ScriptValue::Make((ids[i] << 2) | 1));
         }
@@ -642,8 +636,7 @@ void ReplyList(Request* r, u8 count, u16* ids, int result) {
 
 // Answers with a result and objects (kept in the request).
 void ReplyObjects(Request* r, u8 count, u16* ids, int result) {
-    ScriptValue a = ScriptValue::Make((result << 2) | 1);
-    if (Reply(r, &a)) {
+    if (ReplyWith(r, ScriptValue::Make((result << 2) | 1))) {
         r->mCount = count;
         r->mResult = result;
         for (int i = 0; i < count; i++) {
@@ -656,6 +649,11 @@ void ReplyObjects(Request* r, u8 count, u16* ids, int result) {
     }
 }
 
+// The length of a script list (slot 0), as in TechniqueQueries14558C.cpp.
+static inline int ScriptCount(ScriptObject* obj) {
+    return GetScriptSlot(obj, 0).ToInt();
+}
+
 // A message box whose arguments are a script list (count in slot 0, the
 // values from +0x1C).
 int MessageBoxList(Request* r, u32 a4, u32 a5, int a6, ScriptObject* list) {
@@ -663,17 +661,15 @@ int MessageBoxList(Request* r, u32 a4, u32 a5, int a6, ScriptObject* list) {
     if (err != 0) {
         return err;
     }
-    return SendMessageBox(r, 0, 0, 0, a4, a5, a6, GetScriptSlot(list, 0).ToInt(), 0.0f, (ScriptValue*)((u8*)list + 0x1C));
+    return SendMessageBox(r, 0, 0, 0, a4, a5, a6, ScriptCount(list), 0.0f, (ScriptValue*)((u8*)list + 0x1C));
 }
 
-// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
-template <class T> static inline T PassValue(T v) { return v; }
 int MessageBoxListText(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32 a5, int a6, ScriptObject* list) {
     int err = BeginRequest(r);
     if (err != 0) {
         return err;
     }
-    return SendMessageBox(r, a1, a2, text, a4, a5, a6, PassValue(GetScriptSlot(list, 0).ToInt()), 0.0f, (ScriptValue*)((u8*)list + 0x1C));
+    return SendMessageBox(r, a1, a2, text, a4, a5, a6, ScriptCount(list), 0.0f, (ScriptValue*)((u8*)list + 0x1C));
 }
 
 // Sends an object's 0x30-byte record and waits.
@@ -725,7 +721,7 @@ int AskPairs(Request* r, ScriptObject* list, ScriptObject* out) {
         return err;
     }
     r->mList = out;
-    s8 n = GetScriptSlot(list, 0).ToInt() / 2;
+    s8 n = ScriptCount(list) / 2;
     s16 ids[15];
     int values[15];
     for (int i = 0; i < n; i++) {
@@ -932,7 +928,6 @@ int ServerAskDD7EC(Request* r) {
 
 void NilDone(Request* r) {
     SendPlayerNotice(r, 0x227);
-    ScriptValue a = gScriptNil;
-    Reply(r, &a);
+    ReplyWith(r, gScriptNil);
 }
 #endif
