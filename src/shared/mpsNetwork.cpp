@@ -335,6 +335,10 @@ static inline void TakePppAddress(mpsPppState* p) {
 static int PollPpp();
 
 // Starts PPPoE with the settings.
+// NONMATCHING (StartPpp, 98.97%): the original loads 0 twice at the end, once
+// for sStatus and once for the result; ours shares one register. Tried
+// without effect: a u8 or s16 result (worse), sStatus = 0 before the memset
+// (worse), the clear in its own inline, a result variable, typed zeros.
 static inline int StartPppWith(mpsNetSettings* settings) {
     s16 handle = ppp_init();
     if (handle < 0) {
@@ -1034,6 +1038,11 @@ void* mpsGetListenDispatcher() {
 #endif
 
 // Brings the link up with the settings, waiting until it is done.
+// NONMATCHING (99.28%): the original keeps ConfigureDns's result apart and
+// ends with "li r3,0; beq; mr r3,r0". `if (error) return error; return 0;`
+// (and its else, !error, ternary forms) compiles branch-free; plain
+// `return ConfigureDns();`, `if (error == 0)` chains and a shared
+// configure inline with mpsNetPoll were no better.
 int mpsNetStartBlocking(mpsNetSettings* settings) {
     if (!sInitialized) {
         return 1;
@@ -1711,6 +1720,8 @@ int mpsNetStart(mpsNetSettings* settings) {
 }
 
 // Polls the link coming up (0 fine so far, else the error).
+// NONMATCHING (99.37%): only the string base and jump-table base registers
+// are swapped (r30/r29). tricks.py and rsearch.py found nothing.
 int mpsNetPoll() {
     int error = 0;
     switch (sSettings.mMode) {
