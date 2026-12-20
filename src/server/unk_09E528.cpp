@@ -8,6 +8,16 @@
 // (the server's CameraFollow copies its tweens as sub-structs, Camera.h has
 // them flat); register allocation elsewhere; .data: this unit also emits
 // TState<GodSystem>'s weak RTTI and vtable.
+// Leads (2026-12-20): CastRevive keeps 16988.0f in f31 across the pow call
+// and pools it first (16988, 49, 2.3, 12); an `f32 k = 16988.0f` local under
+// `#pragma opt_propagation off` gives 95.5% (k *= pow, 95.6%), not kept
+// without more evidence; locals, operand orders and a powf inline change
+// nothing. ShowChase builds its MenuPoint after operator new, as RelMenu.h's
+// MenuPoint(u16, u16) constructor would; Menu.h's aggregate can't (a static
+// inline maker: +0.2 only). CastHeal: the original compares (s16)GetMaxHp()
+// with an lha'd hp kept in p's register; s16/int hp locals score a little
+// lower than the u16 one. OnChase: only c and s swap registers (declaration
+// orders, sys/h, named id or position refs tried).
 #include "types.h"
 #define HOSTRODATA_TABLE_ONLY
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
