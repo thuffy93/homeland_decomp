@@ -704,6 +704,11 @@ public:
     Balloon* GetBalloon();       // fn_3_1F8FC
     u16 GetId() const { return mId; }
     int Kind() const { return gCreatureKindTable[unk2]; }
+    // The shown HP, power and maximum power (placeholder names; the gauge
+    // function fn_3_5919C only matches reading them through const calls).
+    s16 GetDelayedHp() const { return mDelayedHp; }
+    s16 GetDelayedPower() const { return mDelayedPower; }
+    s16 GetDelayedMaxPower() const { return mDelayedMaxPower; }
     void StartEffect(const EffectParam* param); // fn_3_24678
     // Plays the weapon swing sound, `frame` frames from now plus the
     // weapon's own delay (MotionStateCCAttack.cpp).

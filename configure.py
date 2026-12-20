@@ -2184,7 +2184,7 @@ config.libs += [
             Object(Matching, "client/FrameMenuShopMoney.cpp", source="shared/FrameMenuShopMoney.cpp"),
             Object(Matching, "client/FrameLevelUpTechnique.cpp", source="shared/FrameLevelUpTechnique.cpp"),
             Object(Matching, "client/FrameXButtonCaption.cpp", source="shared/FrameXButtonCaption.cpp"),
-            Object(NonMatching, "client/unk_059058.cpp", source="shared/unk_059058.cpp"),
+            Object(Matching, "client/unk_059058.cpp", source="shared/unk_059058.cpp"),
             Object(Matching, "client/unk_05A508.cpp"),
             Object(Matching, "client/unk_05A90C.cpp", source="shared/unk_05A90C.cpp"),
             Object(Matching, "client/unk_05A9F0.cpp", source="shared/unk_05A9F0.cpp"),

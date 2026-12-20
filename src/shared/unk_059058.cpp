@@ -3,11 +3,6 @@
 // the numbers in digit sprites, the bars (coloured by side, grey when
 // undead), and the charge meter. Also the small HP/power bar other menus
 // draw. Placeholder names.
-// NONMATCHING: fn_3_5919C (99.4%), only the loads at its top: the original
-// loads mDelayedMaxPower after the rodata base, and copies mDelayedPower
-// through r0 into r3. Lead: const members of CCreature returning the shown HP,
-// power and maximum power as s16 make it exact (non-const ones change
-// nothing); that is a shared header change.
 #ifdef MODULE_ALONE
 #define gClientFrame gAloneFrame // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
@@ -136,11 +131,11 @@ extern "C" void fn_3_59100() {
 
 // One player's gauges.
 extern "C" void fn_3_5919C(CControllablePlayer* p) {
-    int maxPower = p->mDelayedMaxPower;
+    int maxPower = p->GetDelayedMaxPower();
     s8 hpDigits[4];
-    int hpCount = fn_8001B4AC(p->mDelayedHp, hpDigits);
+    int hpCount = fn_8001B4AC(p->GetDelayedHp(), hpDigits);
     s8 powerDigits[4];
-    int powerCount = fn_8001B4AC(p->mDelayedPower, powerDigits);
+    int powerCount = fn_8001B4AC(p->GetDelayedPower(), powerDigits);
     int i;
     int side = fn_3_1F9BC(p);
     u8 undead = fn_3_87740(p);
