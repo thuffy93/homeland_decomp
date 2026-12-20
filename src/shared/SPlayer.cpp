@@ -431,10 +431,10 @@ void SPlayer::V90(int noWarp) {
                p->mHp, p->mPower, p->unk14, p->mExp, p->GetName(), items, *p->GetCharge(), look4,
                p->mParams.GetMask(), p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48, flags.mBits[0]);
 #else
-    u16 id = p->mId;
+    s16 id = p->mId;
     Vec2 pos = p->mPos;
     f32 facing = p->mFacing;
-    u16 kind = p->unk2;
+    s16 kind = p->unk2;
     s16 hp = p->mHp;
     s16 power = p->mPower;
     u8 m14 = p->unk14;
@@ -2323,9 +2323,11 @@ u8 SPlayer::CanEscape(Angle* dir) {
     bool stunned = mParams.mSlots[3] == 5;
     if (fastest != -1) {
         if (unseen) {
-            chance = (stunned ? 0.8 : 0.0) + (f32)((u8)Base()->GetAgility() - (u8)fastest) / 100.0f;
+            int agility = Base()->GetAgility();
+            chance = (stunned ? 0.8 : 0.0) + (f32)((u8)agility - (u8)fastest) / 100.0f;
         } else {
-            chance = (stunned ? 1.0 : 0.5) + (f32)((u8)Base()->GetAgility() - (u8)fastest) / 100.0f;
+            int agility = Base()->GetAgility();
+            chance = (stunned ? 1.0 : 0.5) + (f32)((u8)agility - (u8)fastest) / 100.0f;
         }
     }
     if (V48() && V48()[1] == 0x46) {
