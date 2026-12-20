@@ -108,11 +108,18 @@ public:
     MenuGodTechChaseStrategy mStrategy;
 };
 
+struct PoolView {
+    u8 unk0[4];
+    u8* mCells;
+    u8 unk8[4];
+    int mCellSize;
+};
 struct PoolIter {
     PoolIter(void* array, int start, int count, int kind);
     void Next();
+    void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
-    void* mArray;
+    PoolView* mArray;
     int mKind;
     int mStart;
     int mEnd;
@@ -622,21 +629,22 @@ int CastSummon(int kind) {
         return 2;
     }
     ScriptClass* cls = (ScriptClass*)FindScriptClass(zone->ScriptImage(), "MonsterSummonedGolem");
-    if (cls == 0) {
+    if (cls != 0) {
+        SCreature* c = zone->Spawn(cls, kind, 0, 9, cur.x, cur.y);
+        if (c != 0) {
+            Vec2 at = c->mPos;
+            StartEffect(8, &at);
+            fn_80029A78(0x21B, 0x64, 0x40, 0, 0, 0);
+            return 1;
+        }
         return 0xD;
     }
-    SCreature* c = zone->Spawn(cls, kind, 0, 9, cur.x, cur.y);
-    if (c == 0) {
-        return 0xD;
-    }
-    Vec2 at = c->mPos;
-    StartEffect(8, &at);
-    fn_80029A78(0x21B, 0x64, 0x40, 0, 0, 0);
-    return 1;
+    return 2;
 }
 
 // A monster of the zone's event near the cursor.
 int CastMonster() {
+    int points;
     GodState* s = (GodState*)gActingList.mState;
     SZone* zone = (SZone*)((GodStateDetailView*)s)->Zone();
     if (zone == 0) {
@@ -654,7 +662,7 @@ int CastMonster() {
     if (zone->IsFull()) {
         return 0xD;
     }
-    int points = gActingList.mPoints;
+    points = gActingList.mPoints;
     if (zone->EventAverage() > points) {
         return 0xE;
     }
@@ -667,19 +675,17 @@ int CastMonster() {
     pos.x = cur.x;
     pos.y = cur.y;
     SCreature* c = zone->SpawnRandom(&pos, 9);
-    if (c == 0) {
-        return 0xD;
+    if (c != 0) {
+        Vec2 at = c->mPos;
+        StartEffect(8, &at);
+        fn_80029A78(0x21B, 0x64, 0x40, 0, 0, 0);
+        gActingList.AddPoints(zone->EventAverage() * -1);
+        return 1;
     }
-    Vec2 at = c->mPos;
-    StartEffect(8, &at);
-    fn_80029A78(0x21B, 0x64, 0x40, 0, 0, 0);
-    gActingList.AddPoints(zone->EventAverage() * -1);
-    return 1;
+    return 9;
 }
 
 // A box at the cursor.
-#pragma push
-#pragma opt_propagation off
 int CastBox(s16 kind) {
     GodState* s = (GodState*)gActingList.mState;
     ScreenPos cur;
@@ -705,7 +711,7 @@ int CastBox(s16 kind) {
     if (!free) {
         int r = 0xB;
         if (kind == 0x6B) {
-            return 0xC;
+            r = 0xC;
         }
         return r;
     }
@@ -715,15 +721,14 @@ int CastBox(s16 kind) {
     if (!CanTarget(sMiracle)) {
         return 2;
     }
-    if (zone->CreateBox(0, &pos, kind) == 0) {
-        return 2;
+    if (zone->CreateBox(0, &pos, kind) != 0) {
+        Vec2 at = pos;
+        StartEffect(6, &at);
+        fn_80029A78(0x210, 0x64, 0x40, 0, 0, 0);
+        return 1;
     }
-    Vec2 at = pos;
-    StartEffect(6, &at);
-    fn_80029A78(0x210, 0x64, 0x40, 0, 0, 0);
-    return 1;
+    return 2;
 }
-#pragma pop
 
 // What the creature is doing (StateS.h's ActionStateSCreature; GetId is
 // its slot 0x14).
@@ -1005,9 +1010,10 @@ static const u8 sChaseUndead[1] = {2};
 // The players to chase, by name: a menu, or sent to a player.
 void ShowChase(u8 send, SPlayer* to) {
     ChaseEntry entries[0x23];
+    PoolIter it = PoolIter(gNetObjects, 0, 0x23, 0x8011);
     s16 n = 0;
-    for (PoolIter it = PoolIter(gNetObjects, 0, 0x23, 0x8011); it.mIndex < it.mEnd; it.Next()) {
-        SCreature* c = (SCreature*)((u8*)*(void**)((u8*)it.mArray + 4) + it.mIndex * *(int*)((u8*)it.mArray + 0xC));
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        SCreature* c = (SCreature*)it.Get();
         const char* name = c->GetName();
         ChaseEntry* e = &entries[n];
         strcpy(e->mName, name);
@@ -1094,12 +1100,14 @@ int OnChase(void* user, MenuGodTechChase* menu) {
     }
     GodStateHandler* sys = &gActingList;
     sys->Change(s);
+    s16 x = c->mPos.x;
+    s16 y = c->mPos.y - 0.3;
     ScreenPos at;
-    at.x = c->mPos.x;
-    at.y = c->mPos.y - 0.3;
+    at.x = x;
+    at.y = y;
     s->SetTarget(&at, (int)c);
     fn_80029A78(0x21A, 0x64, 0x40, 0, 0, 0);
-    return 1;
+    return 3;
 }
 
 // Unlocks a god option (announced to everyone).
