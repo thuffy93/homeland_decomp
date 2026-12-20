@@ -699,7 +699,7 @@ extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
 
 // Warps the player (sending the warp to the host); with wait set, it
 // first waits for the host's reply.
-extern "C" void fn_3_2C880(CMyPlayer* p, u16 target, int unused, u8 wait, f32 angle) {
+extern "C" void fn_3_2C880(CMyPlayer* p, u16 target, int unused, bool wait, f32 angle) {
     gCamera.GetField();
     if (wait) {
         ChangeState(p, new (p) StateCCPWaitMessage);
@@ -1267,11 +1267,7 @@ void CMyPlayer::Walk(const Vec2* from, const Vec2* to, u8 a) {
     u16 gate = fn_3_16394(field, from, to, a, mRadius, WalkSpeed(0), &angle, (u8*)this + 0x700);
     while (gate != 0xFFFF) {
         int kind = GatesOf(field)[gate].mKind;
-        u8 wait = 1;
-        if (!((u32)(kind - 1) <= 1)) {
-            wait = 0;
-        }
-        fn_3_2C880(this, gate, kind, wait, angle);
+        fn_3_2C880(this, gate, kind, kind == 1 || kind == 2, angle);
         gate = fn_3_163D0(field, gate, from, to, a, mRadius, WalkSpeed(0), &angle, (u8*)this + 0x700);
     }
 }
@@ -1824,7 +1820,9 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
                 fn_80012418(m->mFrame);
                 return 0;
             }
-            p->mFloatText.ShowColored(fn_3_205EC(), gFloatTextColor);
+            const char* text = fn_3_205EC();
+            FloatText* ft = &p->mFloatText;
+            ft->ShowColored(text, gFloatTextColor);
             return 0;
         }
         if (id == 0x8F) {
@@ -1834,7 +1832,9 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
                 fn_80012418(m->mFrame);
                 return 0;
             }
-            p->mFloatText.ShowColored(fn_3_205EC(), gFloatTextColor);
+            const char* text = fn_3_205EC();
+            FloatText* ft = &p->mFloatText;
+            ft->ShowColored(text, gFloatTextColor);
             return 0;
         }
         if (id == 0x90) {
@@ -2653,16 +2653,25 @@ Item* fn_3_5B640(u16 netId, u16 id); // creates an item (placeholder)
 void SortItems(const ItemList* list); // (Item.cpp)
 CItem* FindItem(u16 id);              // (placeholder)
 
-// The backpack, as the host sends it.
-extern "C" void fn_3_30720(CMyPlayer* p, const BackpackMsg* msg) {
+// Deletes the bag and clears the pointer. fn_3_30720 tests the pointer
+// three times (its own check, this one and delete's), so it calls an inline.
+static inline void DeleteBag(CMyPlayer* p) {
     if (p->mBag) {
         delete (CItem*)p->mBag;
         p->mBag = 0;
     }
+}
+
+// The backpack, as the host sends it.
+extern "C" void fn_3_30720(CMyPlayer* p, const BackpackMsg* msg) {
+    if (p->mBag) {
+        DeleteBag(p);
+    }
     p->mBag = (PlayerBag*)new CBackpack(msg->mBagId, 0);
     int count = msg->mCount;
+    const u16* id;
     for (int i = 0; i < count; i++) {
-        const u16* id = &msg->mIds[i];
+        id = &msg->mIds[i];
         Item* item = fn_3_5B640(msg->mNetIds[i], *id);
         if (!item) {
             while (true) {
