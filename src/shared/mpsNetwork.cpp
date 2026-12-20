@@ -234,12 +234,9 @@ static inline u8 ReleaseDhcpInline() {
 
 // Stops PPP and waits for it. ppp_stop reads only the first short of its
 // argument, but the stack slots in mpsNetStop show a 4-byte object.
-// NONMATCHING (PollPpp, mpsConnectPpp, mpsNetStop): the original's wait
-// loop has an unreachable "b" just before the "waiting = 0" case body.
-// Tried without effect: default first or last, default: continue, cases
-// split or reordered, int or bool waiting, a while loop, braces around the
-// case body, no break, continue in place of break, switching on an int
-// cast or on a named s16 local, `if (waiting)` around the store (worse).
+// The wait loop lists state 6 (closing: ppp_stop sets it while PPP runs)
+// with an empty body. The compiler drops its compare but leaves a dead "b"
+// in the compare tree, as for arp.c's empty cases in AT_ARP_ProbeCancel.
 static inline void StopPpp() {
     struct {
         s16 mHow;
@@ -258,6 +255,8 @@ static inline void StopPpp() {
         case 0:
         case 5:
             waiting = 0;
+            break;
+        case 6: // still closing
             break;
         }
     } while (waiting);
@@ -318,8 +317,8 @@ static int PollDhcp();
 
 static inline void TakePppAddress(mpsPppState* p) {
     mpsNetSettings* s = &sSettings;
-    sNetmask = 0;
     sAddress = p->mAddress;
+    sNetmask = 0;
     sBroadcast = 0;
     u32 dns1 = s->mDns1;
     if (!dns1) {
