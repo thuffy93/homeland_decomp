@@ -2,7 +2,7 @@
 // with an intrusive list, the team members (player ids) in one list, and
 // the five-team assignment of the players. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: AssignTeams (98.4%), ResetTeams (99.5%), TeamCall117194 (99%),
+// NONMATCHING: AssignTeams (98.7%), ResetTeams (99.5%), TeamCall117194 (99%),
 // TeamCall117950 (99.2%), ZoneOccupied (99.9%: the script argument and value swap
 // stack slots; declaration orders tried), TeamCall117D8C (99.9%: frame) and
 // CollectTeams (99.8%): register choice only. SendTeam reads the team as an int
@@ -274,9 +274,10 @@ void TeamStartPoint(int team, int* zone, u16* point);
 // Deals the players into the five teams in rank order, back and forth
 // (0 1 2 3 4 4 3 2 1 0 0 1 ...), and sends each to its team's start.
 void AssignTeams() {
+    u8 rank;
     int n = 0;
     TeamPlayer* players[PLAYER_MAX];
-    for (u8 rank = 50; rank >= 1; rank--) {
+    for (rank = 50; rank >= 1; rank--) {
         PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
         for (; it.mIndex < it.mEnd; it.Next()) {
             TeamPlayer* p = (TeamPlayer*)it.Get();
