@@ -1181,6 +1181,7 @@ void fn_8001CCF4(void* ctx) {
         fn_8001C1D4();
         if (lbl_804D7644 == 0) {
             if (lbl_804D7636 < lbl_804D7630) {
+                fn_8001DCA4(ctx);
                 lbl_804D7644 = 3;
                 return;
             }

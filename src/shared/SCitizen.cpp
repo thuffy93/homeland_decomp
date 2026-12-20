@@ -329,10 +329,15 @@ void CitizenReset(void* citizen) {
     c->m4A0 = 0;
 }
 
-// A player (flag 0x40 at 0x22) within 17 of it, if any.
+// A player (flag 0x40 at 0x22) within 17 of it, if any. The server has 0x23
+// player slots, the others 0x12 (as PLAYER_MAX in Host116BA8.cpp).
 SCreature* CitizenNearPlayer(void* citizen) {
     SCitizen* c = (SCitizen*)citizen;
+#ifdef MODULE_SERVER
+    KindIter it = KindIter(c->mZone, 0, 0x23, 0x8011);
+#else
     KindIter it = KindIter(c->mZone, 0, 0x12, 0x8011);
+#endif
     while (it.mCur < it.mEnd) {
         SCreature* p = *it.mCur;
         if ((p->mFlags22 & 0x40) && CreatureDistance(p, c) < 17.0f) {
