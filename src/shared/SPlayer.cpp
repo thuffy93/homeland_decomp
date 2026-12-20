@@ -19,6 +19,18 @@
 // flags to SWeapon::MakeDamage (s16, u8) without narrowing. VA0 calls
 // GetMaxHp before GetMaxPower and extends its result at each use (an int
 // return), but making GetMaxHp int lowers VA0 and three exact functions.
+// Open (2026-12-20): WarnLowHp's MemoValue holds a FrameTimer (the original
+// stores -1 into it before Start) and copies the timer as two words, and
+// MemoNewNode tests an s8 flag (extsb.): a FrameTimer member plus a block
+// copy and an s8 read get those instructions but score lower (90.30 ->
+// 90.21) for the register shuffle that remains; SCreatureMemo's value as a
+// struct and m4 as s8 (as PoolList.inc's Node) is the header-side lead.
+// V110/V12C end in srwi (bool returns) and V128's result is tested with
+// clrlwi. (not int): bool in SCreature.h raises V110 81.30 -> 82.61 and
+// V12C 81.85 -> 85.19. TellPlayer: a send helper for 0x211 compiles the
+// same; its unk2 == 0x11 test is a signed compare (cmpwi) in the original.
+// fn_2_B5118 ends without clrlwi (bool-like), but declaring it bool
+// lowers the exact V64.
 #include "game/MaxPlayers.h"
 #include "types.h"
 // The unit's .rodata (both modules): the host blocks, then more
@@ -1210,9 +1222,10 @@ SCreatureList SPlayer::GetWatchers(int flags) const {
 #pragma pop
 
 extern "C" u8 fn_2_B5118(const SCreature* player, const SCreature* monster) {
+    const SPlayer* p = (const SPlayer*)player;
     BindEntry key = {0, 1};
     key.mId = monster->mId;
-    return FindBinder(((SPlayer*)player)->mBinders, key) >= 0;
+    return FindBinder(p->mBinders, key) >= 0;
 }
 
 u8 SameSide(CCreature* a, CCreature* b);
