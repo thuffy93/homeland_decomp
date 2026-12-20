@@ -855,6 +855,56 @@ SCreature* SPlayer::MoveFollowers(SCreature* ahead) {
     return ahead;
 }
 
+// Whether a creature is free to walk after another: able to act, alive,
+// not bound or holding hands, not busy and not a statue. CollectFollowers
+// and the server's fn_4_2BFD8 both inline it (placeholder name).
+static inline bool CanWalkAfter(SCreature* c) {
+    bool ok = !c->V4C()->IsActionBlocked();
+    if (ok) {
+        ok = c->mHp > 0;
+    }
+    if (ok) {
+        ok = !c->CanGuard();
+    }
+    if (ok) {
+        u8 near = (c->mType >> 5) & 1;
+        if (near) {
+            near = c->V70();
+        }
+        ok = !near;
+    }
+    if (ok) {
+        bool linked = c->V74();
+        if (!linked) {
+            linked = c->V78();
+        }
+        ok = !linked;
+    }
+    if (ok) {
+        ok = !(c->mFlags23 & 8);
+    }
+    if (ok) {
+        ok = c->mNoWarp <= 0;
+    }
+    if (ok) {
+        ActionStateSCreature* state = c->mActionStates.Cur();
+        bool busy = state != 0;
+        if (busy) {
+            busy = state->V18();
+        }
+        ok = !busy;
+    }
+    if (ok) {
+        u16 kind = c->unk2;
+        bool statue = kind == 0x10E;
+        if (!statue) {
+            statue = kind == 0x10F;
+        }
+        ok = !statue;
+    }
+    return ok;
+}
+
 // The followers that can walk after it, nearest first (m534).
 int SPlayer::CollectFollowers() {
     int i;
@@ -863,50 +913,7 @@ int SPlayer::CollectFollowers() {
     SCreature* found[8];
     while (it.mIndex < 8) {
         SCreature* c = it.Get();
-        bool ok = !c->V4C()->IsActionBlocked();
-        if (ok) {
-            ok = c->mHp > 0;
-        }
-        if (ok) {
-            ok = !c->CanGuard();
-        }
-        if (ok) {
-            u8 near = (c->mType >> 5) & 1;
-            if (near) {
-                near = c->V70();
-            }
-            ok = !near;
-        }
-        if (ok) {
-            bool linked = c->V74();
-            if (!linked) {
-                linked = c->V78();
-            }
-            ok = !linked;
-        }
-        if (ok) {
-            ok = !(c->mFlags23 & 8);
-        }
-        if (ok) {
-            ok = c->mNoWarp <= 0;
-        }
-        if (ok) {
-            ActionStateSCreature* state = c->mActionStates.Cur();
-            u8 busy = state != 0;
-            if (busy) {
-                busy = state->V18();
-            }
-            ok = !busy;
-        }
-        if (ok) {
-            u16 kind = c->unk2;
-            u8 statue = kind == 0x10E;
-            if (!statue) {
-                statue = kind == 0x10F;
-            }
-            ok = !statue;
-        }
-        if (ok) {
+        if (CanWalkAfter(c)) {
             found[n++] = c;
         }
         it.Next();
@@ -3103,50 +3110,7 @@ extern "C" void fn_4_2BFD8(SPlayer* p) {
     KindIter it = KindIter(p->mZone, MONSTER_FROM, MONSTER_COUNT, 0x8020);
     while (it.mCur < it.mEnd) {
         SCreature* m = *it.mCur;
-        bool ok = !m->V4C()->IsActionBlocked();
-        if (ok) {
-            ok = m->mHp > 0;
-        }
-        if (ok) {
-            ok = !m->CanGuard();
-        }
-        if (ok) {
-            u8 near = (m->mType >> 5) & 1;
-            if (near) {
-                near = m->V70();
-            }
-            ok = !near;
-        }
-        if (ok) {
-            bool linked = m->V74();
-            if (!linked) {
-                linked = m->V78();
-            }
-            ok = !linked;
-        }
-        if (ok) {
-            ok = !(m->mFlags23 & 8);
-        }
-        if (ok) {
-            ok = m->mNoWarp <= 0;
-        }
-        if (ok) {
-            ActionStateSCreature* state = m->mActionStates.Cur();
-            u8 busy = state != 0;
-            if (busy) {
-                busy = state->V18();
-            }
-            ok = !busy;
-        }
-        if (ok) {
-            u16 kind = m->unk2;
-            u8 statue = kind == 0x10E;
-            if (!statue) {
-                statue = kind == 0x10F;
-            }
-            ok = !statue;
-        }
-        if (ok) {
+        if (CanWalkAfter(m)) {
             int kind = m->mMove->V14();
             if ((kind == 5 || kind == 4) && ReachDistance(p->Base(), m->Base()) < 50.0f) {
                 m->SetMove(new (m) MoveAlgorithmTowardCreature(m, p, 50.0f, 0.5f));
