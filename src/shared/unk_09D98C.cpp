@@ -4,11 +4,6 @@
 // distance and pitch, shows a marker model at the target, darkens the
 // screen in two gradient bands, and lets the camera go again when its
 // frames are up. Placeholder names.
-// NONMATCHING: every function is exact (client and alone), but .rodata
-// lacks the original's last object: 8 bytes {0x000000FF, 0} after
-// PlaceBindViewMarker's constants (client lbl_3_rodata_4FBB8, alone
-// lbl_2_rodata_36B28), referenced by nothing here; perhaps a 4-byte colour
-// {0, 0, 0, 255} plus padding. Without it the next unit's .rodata moves.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_09D98C.h"
@@ -352,6 +347,9 @@ extern s8 lbl_3_bss_5F6C4;
 
 // Darkens the screen in two gradient bands.
 void DrawBindViewShade(BindView* v) {
+    // Unused, as in the original: its {0, 0, 0, 255} template is the
+    // unreferenced 000000FF word at the end of the unit's .rodata.
+    u8 unused0[4] = {0, 0, 0, 255};
     if (v->Running()) {
         SetScreenProjection();
         Setup2DColoredDepth();
