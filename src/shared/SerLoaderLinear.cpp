@@ -6,9 +6,20 @@
 // (a loader over a block in memory) is defined inline; the server keeps its
 // weak destructor and Tell here, alone's copies went to
 // AppearanceCCreature. Names are placeholders.
-// NONMATCHING: ZoneLoad (90%): the original's queue iterator lives in
-// memory without the copy ours makes; OnZoneHeader (92%): register
-// allocation in the copies.
+// NONMATCHING: ZoneLoad (90%): the iterator is now one object in memory,
+// as in the original (an iterator returned by value from a Begin() made a
+// second copy; one built by a constructor or by plain field stores went to
+// registers; the postfix ++ copy is what keeps it in memory). Still open:
+// the original reloads mIndex in operator*'s range check (ours reuses the
+// loop test's load) and the registers differ. Tried: prefix ++ returning a
+// copy or a reference, the find as an iterator method on a temporary, the
+// iterator passed by value, operator* through ZoneQueue::At(int / const
+// int&), while/for forms, swapped compares. OnZoneHeader (95.5%): the
+// colours match apart from bytes 1 and 3 swapping registers; the name loop
+// adds 0x23D to i where ours adds it to sZone. Writing the destination as
+// unk0[i + 0x23DU] (an unsigned offset) gives that shape and 99.3%, but
+// nothing natural was found that does it (u32 i, sizeof bounds, casts to
+// u8* and char/s8 arrays don't).
 #include "types.h"
 #include "game/common.h"
 #include "game/main/CellArray.h"
@@ -93,8 +104,6 @@ struct ZoneQueue {
         mCount = 0;
     }
 
-    struct ZoneQueueIter Begin();
-
     u8 mItems[ZONE_QUEUE_MAX];
     u32 mHead;
     int mCount;
@@ -111,22 +120,17 @@ struct ZoneQueueIter {
         }
         return mQueue->mItems[i];
     }
-    void operator++() {
+    ZoneQueueIter operator++(int) {
+        ZoneQueueIter old = *this;
         if (mIndex < mQueue->mCount) {
             mIndex++;
         }
+        return old;
     }
 
     ZoneQueue* mQueue;
     int mIndex;
 };
-
-inline ZoneQueueIter ZoneQueue::Begin() {
-    ZoneQueueIter it;
-    it.mQueue = this;
-    it.mIndex = 0;
-    return it;
-}
 
 static ZoneQueue sQueue;
 static int sState; // 1: a zone waits, 2: loading
@@ -155,7 +159,10 @@ void ResetZoneLoader() {
 
 static inline int QueueFind(ZoneQueue* q, u8 id) {
     int pos = 0;
-    for (ZoneQueueIter it = q->Begin(); it.mIndex < it.mQueue->mCount; ++it, pos++) {
+    ZoneQueueIter it;
+    it.mQueue = q;
+    it.mIndex = 0;
+    for (; it.mIndex < it.mQueue->mCount; it++, pos++) {
         if (*it == id) {
             return pos;
         }
@@ -303,23 +310,18 @@ struct ZoneHeaderView {
 // The zone header: its name, its four palettes and a flag.
 void OnZoneHeader(int a, int b, void* data) {
     ZoneHeader* hdr = (ZoneHeader*)data;
-    u8* src = hdr->mName;
     for (int i = 0; i < 0xC; i++) {
-        ZONE_VIEW->mName[i] = *src++;
+        ZONE_VIEW->mName[i] = hdr->mName[i];
     }
     ZoneReadName((u8*)sZone + 0xCC + ZONE_MAP_DELTA, hdr->mNameKind, hdr->mNameData);
     Color c0 = hdr->mColors[0];
-    ZONE_VIEW->mBaseColors[0] = c0;
-    ZONE_VIEW->mColors[0] = ZONE_VIEW->mBaseColors[0];
+    ZONE_VIEW->mColors[0] = ZONE_VIEW->mBaseColors[0] = c0;
     Color c1 = hdr->mColors[1];
-    ZONE_VIEW->mBaseColors[1] = c1;
-    ZONE_VIEW->mColors[1] = ZONE_VIEW->mBaseColors[1];
+    ZONE_VIEW->mColors[1] = ZONE_VIEW->mBaseColors[1] = c1;
     Color c2 = hdr->mColors[2];
-    ZONE_VIEW->mBaseColors[2] = c2;
-    ZONE_VIEW->mColors[2] = ZONE_VIEW->mBaseColors[2];
+    ZONE_VIEW->mColors[2] = ZONE_VIEW->mBaseColors[2] = c2;
     Color c3 = hdr->mColors[3];
-    ZONE_VIEW->mBaseColors[3] = c3;
-    ZONE_VIEW->mColors[3] = ZONE_VIEW->mBaseColors[3];
+    ZONE_VIEW->mColors[3] = ZONE_VIEW->mBaseColors[3] = c3;
     if (hdr->m64 != 0xFFFFFFFF) { // -1: none
         ZONE_VIEW->mFlag539 = 1;
     }
