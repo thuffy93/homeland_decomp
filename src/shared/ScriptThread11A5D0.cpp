@@ -6,17 +6,15 @@
 // script errors longjmp to. Those two are statics: Run and ScriptObjValue
 // address all three from the .bss base, which MWCC does only when the
 // function touches file statics. Names are placeholders.
-// NONMATCHING: all functions are written. Left:
-// - PopArgCount: one cmplwi scheduled a line late (CopyUp helper).
-// - Unwind: cmplw operands swapped. Unwind's helpers are really
-//   StateSCreatureEvent::GetScriptId and Next(ScriptObj*, u8); calling
-//   them adds a clrlwi on the flag, so Unwind's own flag is probably a
-//   u8 too (its symbol name Unwind__9ScriptObjFi is ours).
-// - FillArray: the two Make temporaries' stack slots are swapped.
+// Unwind's flag is a u8: it goes to StateSCreatureEvent::Next(ScriptObj*,
+// u8) with no clrlwi (Unwind's symbol name is ours).
 // The handler table is a member-pointer
 // array with an initializer, which MWCC fills in __sinit; that also makes
 // it address this file's statics from one base, as the original does.
 #include "types.h"
+#ifdef MODULE_ALONE
+#include "alone/Ame.h"
+#endif
 
 extern "C" {
 void* memcpy(void* dst, const void* src, unsigned long n);
@@ -63,7 +61,9 @@ extern ScriptBuiltinEntry gScriptBuiltins[];
 ScriptObject* GetScriptObject(void* id);
 ScriptObject* CheckScriptZero(ScriptValue* v);
 void* WorldLookup(void* id);
-void* HostWorld149FEC(void* self); // alone 0x149FEC
+struct AmeInstance;
+struct AmeWord;
+AmeWord* AsWord(AmeInstance* obj); // AmeWord.cpp
 void ScriptVarSet(u32 kind, u32 index, ScriptValue value); // alone 0x1472D8 (Host147250)
 ScriptValue ScriptVarGet(u32 kind, u32 index);             // alone 0x1474AC (Host147250)
 
@@ -86,7 +86,9 @@ void ClockCall106E58(void* p);                               // alone 0x106E58
 // SZone::ReleasePlayers (alone 0x104768): the clock is the zone; called by
 // its symbol name since SZone's class isn't visible here.
 extern "C" void ReleasePlayers__5SZoneFii(ThreadClock* zone, void* thread, int how);
-void ThreadsCall11F01C(void* b, void* thread);               // alone 0x11F01C
+// Frees a thread's script objects (AmeInstanceArray.cpp, by its address name).
+#define AmeFreeOwned fn_4_B319C
+extern "C" void AmeFreeOwned(void* array, void* owner);
 
 struct WorldObjectView {
     u8 unk0[0x244];
@@ -97,8 +99,13 @@ struct WorldObjectView {
         virtual int GetKind(); // slot 0x14 (the action state's id)
     }* mSub;
 };
-int SubWaitId(void* sub);                                    // alone 0xDDE58
-void SubThreadEnded(void* sub, void* thread, int a);         // alone 0xDDFC8
+class ScriptObj;
+// The event action state (kind 2), StateSCreatureEvent.cpp.
+class StateSCreatureEvent : public WorldObjectView::Sub {
+public:
+    int GetScriptId();
+    void Next(ScriptObj* obj, u8 flag);
+};
 struct ObjectRange {
     ObjectRange(struct Camera* area);
     void Next();
@@ -118,8 +125,11 @@ public:
     virtual void VC();
     virtual const char* GetName();
 };
-NamedObject* PlayerC9C70();                                  // alone 0xC9C70
-NamedObject* PlayerC9CAC();                                  // alone 0xC9CAC
+#ifndef MODULE_SERVER
+NamedObject* FirstAccountPlayer();
+#define LocalFellow fn_2_C9CAC // by its address name (CreatureFactory.inc)
+extern "C" NamedObject* LocalFellow();
+#endif
 // SCreature::PlayerName (the creature's name for scripts), by its symbol.
 extern "C" void PlayerName__9SCreatureFPc(void* creature, char* out);
 void ScriptValueFormat(ScriptValue* v, char* out, void* context);
@@ -295,7 +305,7 @@ public:
     void CallClass(int cls, int name, int argc);              // alone 0x11CA34
     int PopArgCount();                                         // alone 0x11C9C0
     void Print(int n);                                         // alone 0x11D028
-    void Unwind(int a);
+    void Unwind(u8 a);
 
     /* 0x000 */ AmeThreadArray* mArray;
     /* 0x004 */ int mId;
@@ -460,7 +470,7 @@ ScriptObject* CurrentObjArray() {
 }
 
 void* HostWorld1426Get() {
-    return HostWorld149FEC(ScriptCurrentSelf());
+    return AsWord((AmeInstance*)ScriptCurrentSelf());
 }
 
 struct SelfKind {
@@ -1141,7 +1151,7 @@ static inline void* SelfCreature(int* self) {
 static inline void SpeakerName(ScriptObj* t, char* out) {
 #ifndef MODULE_SERVER
     if (lbl_804D6DA4 == 0) {
-        NamedObject* p = PlayerC9C70();
+        NamedObject* p = FirstAccountPlayer();
         strcpy(out, p->GetName());
     } else
 #endif
@@ -1187,7 +1197,7 @@ int ScriptObj::OpAppendPlayerName(int* args) {
         }
     }
 #ifndef MODULE_SERVER
-    NamedObject* p = PlayerC9CAC();
+    NamedObject* p = LocalFellow();
     strcpy(&mText[mTextLength], p->GetName());
     while (mText[mTextLength] != 0) {
         mTextLength++;
@@ -1245,8 +1255,9 @@ void ScriptCallAll(AmeThreadArray* threads, void* selfp, int argc, ScriptValue* 
     t->mPc = ref.mCode;
 }
 
-// Pushes copies of the n values that start depth + n - 1 below the top.
-static inline void CopyUp(ScriptStack* s, int depth, int n) {
+// Pushes copies of the n values that start depth + n - 1 below the top;
+// returns n.
+static inline int CopyUp(ScriptStack* s, int depth, int n) {
     if ((u32)(s->mTop + n) >= ScriptStack::SIZE) {
         while (true) {
         }
@@ -1255,11 +1266,11 @@ static inline void CopyUp(ScriptStack* s, int depth, int n) {
     for (int i = 0; i < n; i++) {
         s->mStack[s->mTop++] = s->mStack[from++];
     }
-}
-int ScriptObj::PopArgCount() {
-    int n = mArgCount;
-    CopyUp(&mStack, mStack.mTop - mFrame - n + 1, n);
     return n;
+}
+
+int ScriptObj::PopArgCount() {
+    return CopyUp(&mStack, mStack.mTop - mFrame - mArgCount + 1, mArgCount);
 }
 
 static inline void EnterFrame(ScriptObj* t, ScriptInstance* self, int n, ScriptMemberRef& ref) {
@@ -1322,6 +1333,10 @@ void ScriptObj::CallLocal(ScriptInstance* self, int index, int argc) {
     EnterFrame(this, self, argc, ref);
 }
 
+static inline void SetSlotRaw(ScriptObject* obj, int index, int raw) {
+    SetScriptSlot(obj, index, ScriptValue::Make(raw));
+}
+
 void ScriptObj::FillArray(ScriptValue v) {
     if (v.Tag() != 0) {
         while (true) {
@@ -1329,7 +1344,7 @@ void ScriptObj::FillArray(ScriptValue v) {
     }
     ScriptObject* obj = (ScriptObject*)ScriptValueText(&v);
     const u8 n = *mPc++;
-    SetScriptSlot(obj, 0, ScriptValue::Make((n << 2) | 1));
+    SetSlotRaw(obj, 0, (n << 2) | 1);
     for (u32 i = 0; i < n; i++) {
         int value = Read32();
         SetScriptElement(obj, i, ScriptValue::Make(value));
@@ -1364,11 +1379,11 @@ void ScriptObjStop(ScriptObj* t) {
             ((void (*)(ScriptObj*, void*))saved.mA)(t, saved.mB); // with its context, as the original
         }
     }
-    ThreadsCall11F01C(t->mArray->mB, t);
+    AmeFreeOwned(t->mArray->mB, t);
     t->mArray->Remove(t);
 }
 
-void ScriptObj::Unwind(int a) {
+void ScriptObj::Unwind(u8 a) {
     if ((u32)mId == 0xFFFF) {
         return;
     }
@@ -1378,9 +1393,10 @@ void ScriptObj::Unwind(int a) {
         int kind = obj->mSub ? obj->mSub->GetKind() : 0;
         if (kind == 2) {
             u32 id = mId;
-            WorldObjectView::Sub* sub = obj->mSub;
-            if ((u32)SubWaitId(sub) == id) {
-                SubThreadEnded(sub, this, a);
+            StateSCreatureEvent* event = (StateSCreatureEvent*)obj->mSub;
+            u32 waitId = event->GetScriptId();
+            if (waitId == id) {
+                event->Next(this, a);
             }
         }
     }
