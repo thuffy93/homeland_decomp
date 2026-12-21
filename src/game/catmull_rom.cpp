@@ -1,6 +1,19 @@
 // main.dol 0x800091C0-0x80009558: a point on a Catmull-Rom spline through
-// four control points. Names are guesses. Draft: the temporaries land in
-// the right stack slots but the FPU scheduling differs.
+// four control points. Names are guesses.
+//
+// NONMATCHING (86%): same instructions, stack slots and dataflow as the
+// original; only the FPU scheduling and register numbers differ. The slots
+// fix the statement order: m1's temporaries sit above m2's (the first
+// statement gets the highest block), and the sum's at the bottom. Inlining
+// h00 and h10 into the sum while naming h11 and h01 took it from 69% to 86%;
+// every order of these declarations was scored (none better). In ours the x
+// component of m1/m2 is scheduled last, in the original z: the constructor's
+// parameter and assignment order shift which component goes late but none of
+// the 36 orders reproduces the original (and none scores higher). Tried
+// without gain: r.x = ... member assignment in the operators (copies),
+// compound-assignment operators, free operator functions (temporaries stop
+// being stored), operands by value, scheduling/optimisation pragmas, and
+// GC/1.3.2-2.7 (identical code).
 
 struct SplineVec {
     f32 x, y, z;
@@ -23,11 +36,9 @@ extern "C" void fn_800091C0(const SplineVec& p0, const SplineVec& p1, const Spli
                             SplineVec* out, f32 t) {
     f32 t2 = t * t;
     f32 t3 = t2 * t;
-    SplineVec m2 = (p2 - p1 + p3 - p2) * 0.5f;
     SplineVec m1 = (p1 - p0 + p2 - p1) * 0.5f;
-    f32 h01 = -2.0f * t3 + 3.0f * t2;
+    SplineVec m2 = (p2 - p1 + p3 - p2) * 0.5f;
     f32 h11 = t3 - t2;
-    f32 h10 = t + (t3 - 2.0f * t2);
-    f32 h00 = 1.0f + (2.0f * t3 - 3.0f * t2);
-    *out = p1 * h00 + m1 * h10 + m2 * h11 + p2 * h01;
+    f32 h01 = -2.0f * t3 + 3.0f * t2;
+    *out = p1 * (1.0f + (2.0f * t3 - 3.0f * t2)) + m1 * (t + (t3 - 2.0f * t2)) + m2 * h11 + p2 * h01;
 }
