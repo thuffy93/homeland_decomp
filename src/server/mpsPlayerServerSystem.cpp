@@ -4,20 +4,20 @@
 // their messages to the game (an mpsGameObject), while keeping its own link
 // to the master server. This unit: setup, teardown and the update loop.
 // Placeholder names.
-// NONMATCHING: Update (a saved-register permutation) and Init (one zero-extension in
-// the plain-id range loop) are near. Update comes out exact (2026-12-20) when the
-// listener test (listening == 1, then mIdle, then Poll) is a static inline returning
-// the session, but nothing in the original's instructions shows an inline there, so
-// it is left out; plain forms of the test (&&, a ternary, session = 0 first) score
-// lower. fn_4_E9654 lacks the original's copy of &gServerConfig (addi r30,r31,0) that
-// every later non-zero-offset field access goes through, so all its saved registers
-// are off by one. GC/1.3 never keeps such a copy (mpsClientCipherManager.cpp's
-// fn_3_A0030 note); GC/1.3.2 keeps it, and with it fn_4_E9654 comes out exact from
-// this source with every other function here unchanged (2026-12-20). Under 1.3.2 the
-// parameter must not be const: with a const pointer it hoists all the copy's loads
-// above its stores. Not switched (configure.py change left for review):
-// mpsPlayerServerSystem_2's NetStart/NetStartBlocking fall to 41/49% under 1.3.2
-// (their settings loads get hoisted the same way).
+// NONMATCHING: Update is a saved-register permutation (the accept block's session and
+// zero-extended id swapped). It comes out exact (2026-12-20) when the listener test
+// (listening == 1, then mIdle, then Poll) is a static inline returning the session,
+// but nothing in the original's instructions shows an inline there, so it is left
+// out; plain forms of the test (&&, a ternary, session = 0 first) score lower.
+// fn_4_E9654 lacks the original's copy of &gServerConfig (addi r30,r31,0) that every
+// later non-zero-offset field access goes through, so all its saved registers are off
+// by one. GC/1.3 never keeps such a copy (mpsClientCipherManager.cpp's fn_3_A0030
+// note); GC/1.3.2 keeps it, and with it fn_4_E9654 comes out exact from this source
+// with every other function here unchanged (2026-12-20). Under 1.3.2 the parameter
+// must not be const: with a const pointer it hoists all the copy's loads above its
+// stores. Not switched (configure.py change left for review): mpsPlayerServerSystem_2's
+// NetStart/NetStartBlocking fall to 41/49% under 1.3.2 (their settings loads get
+// hoisted the same way).
 #include "types.h"
 #define MPSCOMM_STATES_OUT_OF_CLASS
 #include "game/mpsServerSystem.h"
@@ -491,7 +491,7 @@ u8 mpsPlayerServerSystem::Init() {
             mLinkPlainMin = 0xFFFF;
             mLinkPlainMax = 0;
             for (int i = 0; i < gServerConfig.mLinkPlainCount; i++) {
-                u16 id = gServerConfig.mLinkPlainIds[i];
+                const u16 id = gServerConfig.mLinkPlainIds[i];
                 if (id < mLinkPlainMin) {
                     mLinkPlainMin = id;
                 }
