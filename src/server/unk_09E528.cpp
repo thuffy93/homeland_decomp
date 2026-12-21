@@ -16,11 +16,9 @@
 // MenuPoint(u16, u16) constructor would; Menu.h's aggregate can't (a static
 // inline maker: +0.2 only). CastHeal: the original compares (s16)GetMaxHp()
 // with an lha'd hp kept in p's register; s16/int hp locals score a little
-// lower than the u16 one. OnChase (91.2%): converting the position into s16
-// x, y locals before filling `at` gives 99.46%, as an inline
-// ScreenPos(s16, s16) constructor in GodState.h would; not kept as plain
-// locals (a brace initializer: 92.2%). With them only c and s swap registers
-// (declaration orders, sys/h, named id or position refs tried).
+// lower than the u16 one. OnChase (99.46%): only c and s swap registers
+// (declaration orders, sys/h, named id or position refs tried); an inline
+// ScreenPos(s16, s16) constructor would give the same order as its x, y locals.
 #include "types.h"
 #define HOSTRODATA_TABLE_ONLY
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
@@ -1113,9 +1111,11 @@ int OnChase(void* user, MenuGodTechChase* menu) {
     }
     GodStateHandler* sys = &gActingList;
     sys->Change(s);
+    s16 x = c->mPos.x;
+    s16 y = c->mPos.y - 0.3;
     ScreenPos at;
-    at.x = c->mPos.x;
-    at.y = c->mPos.y - 0.3;
+    at.x = x;
+    at.y = y;
     s->SetTarget(&at, (int)c);
     fn_80029A78(0x21A, 0x64, 0x40, 0, 0, 0);
     return 3;
