@@ -78,7 +78,7 @@ f32 fn_800227C8(s8 x, s8 y);            // the stick's angle (main.dol)
 f32 fn_80022840(s8 x, s8 y);            // how far the stick is pushed (main.dol)
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
 Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos);
-int fn_3_84D7C(int technique);                     // its target filter
+int TechniqueFilterKind__Fi(int technique);                     // its target filter
 ModelSkeleton* PlayerDataShowAimModel(PlayerData* data);       // the HUD's aim model
 void PlayerDataHideAimModel(PlayerData* data);
 extern u8 gObjectTable[];
@@ -241,7 +241,7 @@ static inline PlayerData* DataOf(CCreature* c) {
 extern "C" void StartTechniqueTargeting(TechniqueTargeting* t, CCreature* actor, const int* technique) {
     t->mTechnique = *technique;
     t->mActor = actor;
-    t->mFilter = TargetFilter::Create(fn_3_84D7C(t->mTechnique), t->mActor, 4);
+    t->mFilter = TargetFilter::Create(TechniqueFilterKind__Fi(t->mTechnique), t->mActor, 4);
     if (!t->mFilter) {
         while (true) {
         }

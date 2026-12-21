@@ -11,6 +11,8 @@ Renames C-linkage placeholder functions (fn_...) everywhere at once:
 It refuses NEW names already used in any symbols.txt or source, and refuses
 to edit any file listed (whitespace-separated) in --block-file (files another
 session is working in). Pairs can also be read from a file (@file).
+A function whose alias already names it in another module can take that
+name (OLD=<that name>): the alias lines go and the name is used throughout.
 --reuse-from MODULE lets a function take the name its twin already has in
 another module (only that module's symbols.txt may have it; sources are left
 to the build and gate).
@@ -66,11 +68,15 @@ def main():
     defines = [(m.group(1), m.group(2)) for t in srcs.values() for m in DEFINE.finditer(t)]
     grew = True
     real = []
+    adopted = set()
     while grew:
         grew = False
         for lhs, rhs in defines:
             if lhs in names and rhs not in names:
                 if not rhs.startswith(b'fn_'):
+                    if rhs == names[lhs]:  # taking the twin's existing name
+                        adopted.add(rhs)
+                        continue
                     real.append(f'{lhs.decode()} is {rhs.decode()} in another module')
                     continue
                 names[rhs] = names[lhs]
@@ -83,7 +89,7 @@ def main():
     # lines, which this rename drops); the build and gate catch real clashes.
     other = lambda p: a.reuse_from and (p == ROOT / f'config/GHEE91/{a.reuse_from}/symbols.txt'
                                          or p.suffix != '.txt')
-    allowed = {n.encode() for n in a.allow.split(',') if n}
+    allowed = {n.encode() for n in a.allow.split(',') if n} | adopted
     for p, t in list(srcs.items()) + list(syms.items()):
         if other(p):
             continue

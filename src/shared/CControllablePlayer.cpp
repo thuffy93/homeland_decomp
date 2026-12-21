@@ -377,7 +377,7 @@ extern const f32 gGroundRecoverAllRate[17];
 extern const int gGroundBlindness[17];
 extern const f32 gGroundShotRate[17];
 extern "C" {
-u8 fn_3_8614C(CCreature* creature); // the weapon's kind (placeholder)
+u8 GroundType__FP9CCreature(CCreature* creature); // the weapon's kind (placeholder)
 u8 fn_3_876C0(CCreature* creature); // (placeholder)
 }
 static inline bool IsSpell(int technique) {
@@ -1615,27 +1615,27 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
         break;
     case 0x34:
     case 0xA0:
-        if (!mActive49 && gGroundRevival[fn_3_8614C(this)] == -1) {
+        if (!mActive49 && gGroundRevival[GroundType__FP9CCreature(this)] == -1) {
             return 0;
         }
         break;
     case 0x33:
-        if (-1.0f == gGroundRecoverAllRate[fn_3_8614C(this)]) {
+        if (-1.0f == gGroundRecoverAllRate[GroundType__FP9CCreature(this)]) {
             return 0;
         }
         break;
     case 0x32:
-        if (-1.0f == gGroundRecoverRate[fn_3_8614C(this)]) {
+        if (-1.0f == gGroundRecoverRate[GroundType__FP9CCreature(this)]) {
             return 0;
         }
         break;
     case 0x36:
-        if (gGroundBlindness[fn_3_8614C(this)] == -1) {
+        if (gGroundBlindness[GroundType__FP9CCreature(this)] == -1) {
             return 0;
         }
         break;
     case 0x35:
-        if (-1.0f == gGroundShotRate[fn_3_8614C(this)]) {
+        if (-1.0f == gGroundShotRate[GroundType__FP9CCreature(this)]) {
             return 0;
         }
         break;    }

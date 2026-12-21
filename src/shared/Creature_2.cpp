@@ -12,7 +12,7 @@
 //   ours keeps it after. A wrapper for the first read, a local copy of this,
 //   restructured ifs, and optimize_for_size off / scheduling 603 / 750 did
 //   not move it.
-// - Client text and .rodata order: ours emits fn_3_8614C, IsStepFreeOfCreatures and
+// - Client text and .rodata order: ours emits GroundType__FP9CCreature, IsStepFreeOfCreatures and
 //   fn_3_86564 late (after the next functions, last first), which puts 0.1f
 //   after FindFreeStepAngles's constants and shifts FindFreeStepAngles's pool offsets by 4.
 //   They are extern "C" here; with C++ linkage (as alone's names
@@ -23,7 +23,7 @@
 //   bool found, fn_2_1F9DC keeps found in r3 as the original does but drops
 //   to 94.7 (colouring). Declaration orders (declorder: FindSpot 95.85 at
 //   best), distance/spread swapped and an inline for the step-and-test of
-//   fn_3_86D94 (93.9) did not help. GetMaxPower: no single pragma, local
+//   FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs (93.9) did not help. GetMaxPower: no single pragma, local
 //   or operand order moves the int-to-float constant's load. AddPower:
 //   (s16)GetMaxPower() in the assignment adds a copy (96.4).
 //   GetMaxPower returning s16 (2026-12-20) makes AddPower and CSubPlayer's
@@ -490,7 +490,7 @@ void CCreature::ApplyStats() {
     }
 }
 
-extern "C" void fn_3_85F64(CCreature* c, s16 power) {
+extern "C" void SetPower__9CCreatureFi(CCreature* c, s16 power) {
     c->mPower = power;
     c->mPower = c->mPower > 0 ? c->mPower : 0;
     int max = c->GetMaxPower();
@@ -558,7 +558,7 @@ void AngleBetween(f32* angle, CCreature* from, CCreature* to) {
 }
 
 // The field cells the creature stands in.
-extern "C" void fn_3_8614C(CCreature* c) {
+extern "C" void GroundType__FP9CCreature(CCreature* c) {
     Vec2 pos = c->mPos;
     fn_3_13FC4(c->GetCamera()->GetField(), &pos, c->mCells);
 }
@@ -976,7 +976,7 @@ extern "C" u8 IsFoeNear(CCreature* c, const Vec2* at, f32 distance) {
 // Free spots at a distance around a direction, trying angles either side:
 // how many it found (up to want), or -1 if none and some were outside the
 // cell.
-extern "C" int fn_3_86D94(CCreature* c, Vec2* out, int want, Camera* area, const Vec2* from, const f32* angle,
+extern "C" int FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs(CCreature* c, Vec2* out, int want, Camera* area, const Vec2* from, const f32* angle,
                           u32 count, int mode, f32 range, f32 step, u16 cell) {
     int found = 0;
     bool outside = 0;

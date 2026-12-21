@@ -111,7 +111,7 @@ extern "C" CCreature* UnpickedClassTarget(const int* cls, CCreature* user) {
 #endif
 
 // A technique's target filter kind (TargetFilter::Create).
-extern "C" int fn_3_84D7C(int technique) {
+extern "C" int TechniqueFilterKind__Fi(int technique) {
     int kind = 0xFF;
     if (technique == 1) {
         return 0;

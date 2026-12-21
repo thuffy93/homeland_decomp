@@ -773,7 +773,7 @@ extern const int lbl_3_rodata_26950;
 extern const int lbl_3_rodata_26C7C;
 extern const int lbl_3_rodata_26C80;
 extern "C" {
-void fn_3_85F64(CCreature* c, s16 value); // (placeholder)
+void SetPower__9CCreatureFi(CCreature* c, s16 value); // (placeholder)
 }
 
 // Kind 0xC: two creatures' stats exchanged.
@@ -785,8 +785,8 @@ extern "C" void ApplyKind0C(ActionTarget* t, CCreature* actor, int frame, const 
     if (r.mSuccess) {
         e.unkC = lbl_3_rodata_26920;
         e.unk10 = r.mAmount;
-        fn_3_85F64(target, r.mTargetValue);
-        fn_3_85F64(other, r.mSourceValue);
+        SetPower__9CCreatureFi(target, r.mTargetValue);
+        SetPower__9CCreatureFi(other, r.mSourceValue);
         e.unk8 = 0xC0;
     } else {
         e.unkC = lbl_3_rodata_268DC;

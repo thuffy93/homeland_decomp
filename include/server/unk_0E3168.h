@@ -1,6 +1,5 @@
 // The server names of the names src/shared/Creature.cpp uses (server
 // unk_0E3168). Include under MODULE_SERVER.
-#define fn_3_84D7C TechniqueFilterKind__Fi
 
 #define lbl_3_rodata_4AB78 lbl_4_rodata_3CC88
 #define lbl_3_rodata_4AB7C lbl_4_rodata_3CC8C

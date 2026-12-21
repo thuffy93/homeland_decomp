@@ -14,7 +14,6 @@
 #define fn_3_24880 fn_2_40324
 #define fn_3_248D0 fn_2_40374
 #define fn_3_2492C fn_2_403D0
-#define fn_3_285B8 SetBaseValue__FPvii
 #define fn_3_285F4 fn_2_43DEC
 #define fn_3_290B8 fn_2_448B0
 #define fn_3_48028 fn_2_69CF0
@@ -65,8 +64,8 @@
 #define lbl_3_rodata_26CC4 lbl_2_rodata_3A7E0
 #define lbl_3_rodata_367D0 lbl_2_rodata_4A138
 #define lbl_3_rodata_367D8 lbl_2_rodata_4A140
-#define fn_3_85F64 SetPower__9CCreatureFi // (by hand: not paired by the generator)
-#define fn_3_86D94 FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs // (by hand: not paired by the generator)
+#define SetPower__9CCreatureFi SetPower__9CCreatureFi // (by hand: not paired by the generator)
+#define FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs // (by hand: not paired by the generator)
 #define fn_3_87148 CanWalkTo__FP9SCreatureP5SZoneP4Vec2i // (by hand: not paired by the generator)
 #define fn_3_8754C ResolveRoot__FP9SCreature // (by hand: not paired by the generator)
 #define fn_3_875F4 IsNearCreature__FP9SCreatureP9SCreature // (by hand: not paired by the generator)

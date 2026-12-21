@@ -256,13 +256,13 @@ extern "C" void SetExpNow(CCreature* c, int exp) {
     c->mDelayedLevel = c->mLevel;
 }
 
-extern "C" u8 fn_3_285B8(u8* level, u8 max, int delta); // raises or lowers a level within 1..max
+extern "C" u8 SetBaseValue__FPvii(u8* level, u8 max, int delta); // raises or lowers a level within 1..max
 
 // Levels gained: players get their stats.
 extern "C" void GainLevels(CCreature* c, int levels, s16 frame) {
     if (c->mType & 0x10) {
         u8 old = c->mLevel;
-        fn_3_285B8(&c->mLevel, 50, levels);
+        SetBaseValue__FPvii(&c->mLevel, 50, levels);
         c->SetStats(old, c->mLevel, frame);
     }
 }
@@ -1993,7 +1993,7 @@ extern "C" u8 fn_3_2324C(CCreature* c) {
 }
 
 f32 CreatureDistance(CCreature* a, CCreature* b);
-extern "C" int fn_3_86D94(CCreature* c, Vec2* out, int a, Camera* camera, const Vec2* from, const f32* angle,
+extern "C" int FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs(CCreature* c, Vec2* out, int a, Camera* camera, const Vec2* from, const f32* angle,
                           int b, int view, f32 range, f32 step, int d); // a free spot beside (placeholder)
 
 // Leads a monster beside the creature: 0 moved, 1 not yet, 2 timed out,
@@ -2046,7 +2046,7 @@ extern "C" int fn_3_23390(CCreature* c, CCreature* target, u8 quiet) {
         f32 angle;
         AngleBetween(&angle, c, target);
         Vec2 spot;
-        int found = fn_3_86D94(target, &spot, 1, c->GetCamera(), &c->mPos, &angle, 0x2D, view, range, 0.017453292f,
+        int found = FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs(target, &spot, 1, c->GetCamera(), &c->mPos, &angle, 0x2D, view, range, 0.017453292f,
                                target->m3EU);
         if (found > 0) {
             target->mPos = spot;
@@ -2860,10 +2860,10 @@ extern "C" void PsOn_019A(CCreature* c, const u8* msg) {
     c->SetHp(*(const s16*)(msg + 2));
 }
 
-extern "C" void fn_3_85F64(CCreature* c, s16 power);
+extern "C" void SetPower__9CCreatureFi(CCreature* c, s16 power);
 
 extern "C" void PsOn_019B(CCreature* c, const u8* msg) {
-    fn_3_85F64(c, *(const s16*)(msg + 2));
+    SetPower__9CCreatureFi(c, *(const s16*)(msg + 2));
 }
 
 extern "C" void SetExpNow(CCreature* c, int exp);
@@ -2871,7 +2871,7 @@ extern "C" void SetExpNow(CCreature* c, int exp);
 extern "C" void PsOn_019C(CCreature* c, const u8* msg) {
     SetExpNow(c, *(const int*)(msg + 4));
     c->SetHp(*(const s16*)(msg + 8));
-    fn_3_85F64(c, *(const s16*)(msg + 0xA));
+    SetPower__9CCreatureFi(c, *(const s16*)(msg + 0xA));
 }
 
 extern "C" void PsOn_0199(CCreature* c, const u8* msg) {
@@ -3024,7 +3024,7 @@ extern "C" void PsOn_01BE(CCreature* c, mpsStream* s) {
         ReadActionTargets(&targets, s->mCur, size);
         CToolItem::ShowGot(item, c, FindCreature(from));
         StartItemMotion(c, item, &targets);
-        fn_3_85F64(c, power);
+        SetPower__9CCreatureFi(c, power);
     } else {
         ActionTargetList none;
         MotionStateCCTechniqueOpMsg* state = new (c) MotionStateCCTechniqueOpMsg(0x71, &none);
@@ -3053,7 +3053,7 @@ extern "C" void PsOn_01BF(CCreature* c, mpsStream* s) {
     u32 size;
     s->ReadU32(&size);
     ReadActionTargets(&targets, s->mCur, size);
-    fn_3_85F64(c, power);
+    SetPower__9CCreatureFi(c, power);
     StartTechniqueMotion(c, technique, &targets);
     if (c->mType == 0x4011) {
         return;
@@ -3082,7 +3082,7 @@ public:
 
 // A technique failed.
 extern "C" void PsOn_01C0(CCreature* c, const u8* msg) {
-    fn_3_85F64(c, *(const s16*)(msg + 2));
+    SetPower__9CCreatureFi(c, *(const s16*)(msg + 2));
     c->ChangeMotion(new (c) MotionStateCCMissCast(0x89, msg[4], msg[5]));
 }
 
@@ -3271,7 +3271,7 @@ public:
 
 // Attacks the one target in the message.
 extern "C" void PsOn_01B4(CCreature* c, const u8* msg) {
-    fn_3_85F64(c, *(const s16*)(msg + 4));
+    SetPower__9CCreatureFi(c, *(const s16*)(msg + 4));
     if (!FindCreature(*(const u16*)(msg + 2))) {
         while (true) {
         }
@@ -4048,7 +4048,7 @@ extern "C" void PsOn_01F9(CCreature* c, const u8* msg) {
 }
 
 // A level raised or lowered within 1..max.
-extern "C" u8 fn_3_285B8(u8* level, u8 max, int delta) {
+extern "C" u8 SetBaseValue__FPvii(u8* level, u8 max, int delta) {
     int value = *level + delta;
     if (delta < 0) {
         if (value < 1) {
