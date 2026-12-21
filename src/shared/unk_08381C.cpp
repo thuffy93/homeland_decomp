@@ -2,9 +2,16 @@
 // field, battle and danger tunes, a jingle and the event tune) of which
 // the right one plays for the player's situation, the host's messages
 // that set them, and the sound effect helpers. Placeholder names.
-// NONMATCHING: alone is exact; client PlaySituationTune is 98.7%, a register
-// permutation (the original gives danger r31, the statics' base r30 and p r29;
-// we give r31/r30/r29 to base, p and danger, as the alone original does).
+// NONMATCHING: alone scores 100% but can't be flipped yet: our alone object
+// emits PlaySituationTune after PlaySoundAt (MWCC holds back this extern "C"
+// function with its by-value ObjectRange copy; it comes out after the next C++
+// function, and in place with direct init), so alone.rel's checksum fails. Declared with C++ linkage
+// (PlaySituationTune__Fv in both symbols.txt, its callers in CPlayer.cpp,
+// CCreature.cpp, CMyPlayer_2.cpp and ModeManager.inc) it stays in place and the
+// flipped unit links 5/5 (measured 2026-12-21, left as a proposal).
+// Client PlaySituationTune is 98.7%, a register permutation (the original
+// gives danger r31, the statics' base r30 and p r29; we give r31/r30/r29 to
+// base, p and danger, as the alone original does).
 // Lead: wrapping the first loop's fn_3_22EC0(c, 0) result in an identity
 // inline makes it exact in both modules (tricks.py wrap_call); left out, no
 // evidence of a real inline there. No change or worse: danger declared at the
