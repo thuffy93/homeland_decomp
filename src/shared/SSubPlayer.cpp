@@ -110,7 +110,7 @@ SSubPlayer::SSubPlayer(int name, SAccountPlayer* partner)
 
 SSubPlayer::~SSubPlayer() {
     mActionStates.Change(0);
-    mPartner->ClearPartner();
+    mPartner->ClearPartner(this);
 }
 
 // Message 0x17D: a sub player appears. The GetMask and GetBaseMind results

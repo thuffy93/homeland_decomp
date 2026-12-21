@@ -1670,7 +1670,7 @@ void SAccountPlayer::SetHandsLeader(SCreature* leader) {
     }
 }
 
-void SAccountPlayer::ClearPartner() {
+void SAccountPlayer::ClearPartner(SCreature* leader) {
     if (!m62C) {
         HANG();
     }

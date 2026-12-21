@@ -1865,7 +1865,7 @@ public:
     void Target(u16 id, const u8* data); // fn_2_C08B4 (placeholder)
     void Ask(void* record);             // fn_2_C0D48
     SCreature* Partner();               // fn_2_C10B0
-    void ClearPartner();                // fn_2_C1138
+    void ClearPartner(SCreature* leader); // fn_2_C1138
     void SetBusy(SCreature* by, s16 busy); // fn_2_C11B0
     void ClearBusy();                   // fn_2_C11D8
     void SetBusyDone();                 // fn_2_C15D8
