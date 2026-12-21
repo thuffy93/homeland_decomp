@@ -537,8 +537,8 @@ void MsConnect::StateJoin() {
 }
 
 void MsConnect::OnJoin(MsConnect* self, const MsJoinReplyData* reply) {
-    SavedWorld* saved = &lbl_8017C660;
     self->mJoinReply = *reply;
+    SavedWorld* saved = &lbl_8017C660;
     switch (reply->result) {
     case 0:
         self->mJoinResult = 0;
