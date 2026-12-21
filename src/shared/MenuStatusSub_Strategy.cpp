@@ -3,7 +3,17 @@
 // below their base values), and its attack and defence.
 // NONMATCHING: DrawItem (96.6%: the original sign-extends life and power
 // again when passing them, and narrows the stat compare's arguments in a
-// different order) and the static initializer (94.0%, scheduling).
+// different order).
+// Tried 2026-12-21 on DrawItem:
+// - Life/power: our extsh of the lha'd value is removed in the backend's
+//   constant-propagation pass (mwcc_debug); the original keeps it. s16, u16,
+//   u32 and reused-int locals, a separate max local, s16 and int inline
+//   helpers (FormatPair(buf, fmt, s16, s16) evaluates the max first), a
+//   const s16& accessor, u16 reads cast to s16, and opt_* pragmas don't.
+// - Stat compare: calling SetCompareColor((u8)v, GetBaseX()) directly gives
+//   the original's instructions (clrlwi on r3, no copy) but schedules the
+//   now clrlwi before mr r3,this (95.5%). Every u8/int/const&/static/const
+//   member form of CompareStat lands on one of the two shapes.
 #include "game/RelMenu.h"
 #include "game/CCreature.h"
 #include "game/main/Pad.h"
@@ -60,7 +70,7 @@ struct PlainPoint {
     u16 x, y;
 };
 static const PlainPoint kPos = {0x1D4, 0xFA};
-static PlainPoint sSize = {lbl_804D91A8.x * 2 + 0x8C, lbl_804D91A8.y * 2 + 0x96};
+static const PlainPoint sSize = {lbl_804D91A8.x * 2 + 0x8C, lbl_804D91A8.y * 2 + 0x96};
 
 MenuStatusSub::MenuStatusSub(CCreature* creature, MenuStack* stack) : Menu(stack) {
     mStrategy.mCreature = creature;
