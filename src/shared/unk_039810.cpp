@@ -2,7 +2,13 @@
 // the creature or place in front of the player (the nearest within a
 // cone, keeping the current one in a wider cone) and puts the marker on it.
 // Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: Update (97.3): the two `mTarget = best.mTarget` copies.
+// The original moves word 0 alone and words 1-2 as a pair (r3/r0); ours moves
+// the three words one by one through r0. Tried: copying through a pointer
+// (*&best.mTarget, a HudTarget* local), a local copy before the switch
+// (worse), best/c declared at the top, mMode as u32 and mPlace without the
+// m8 union in StateCCP.h (both worse). .rodata is 0x34 here, 0x38 in the
+// original (8 zero bytes after the floats, not 4).
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_039810.h"
@@ -53,12 +59,19 @@ struct ZonePlace {
 
 #define CAM(T, off) (*(T*)((u8*)&gCamera + CAM_OFS(off)))
 
+struct ZonePlaces {
+    u8 unk0[CAM_OFS(0x290)];
+    ZonePlace mPlaces[32];
+    u32 mCount;
+};
+
 static inline ZonePlace* GetPlace(u32 i) {
-    if (i >= CAM(u32, 0x510)) {
+    ZonePlaces* z = (ZonePlaces*)&gCamera;
+    if (i >= z->mCount) {
         while (true) {
         }
     }
-    return &((ZonePlace*)((u8*)&gCamera + CAM_OFS(0x290)))[i];
+    return &z->mPlaces[i];
 }
 
 // A target with how far it is and how far off the facing.
@@ -148,8 +161,10 @@ void PlayerHud::Close() {
     mTarget.mMode = 0;
 }
 
+extern "C" {
+
 // The creatures in front of the player.
-extern "C" void HudScanFrontCreatures(PlayerHud* hud, HudCandidate* best) {
+void HudScanFrontCreatures(PlayerHud* hud, HudCandidate* best) {
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd; r.Next()) {
         CCreature* c = *r.mCur;
         if (c == hud->mOwner) {
@@ -203,7 +218,7 @@ extern "C" void HudScanFrontCreatures(PlayerHud* hud, HudCandidate* best) {
 // The zone's places in front of the player.
 #pragma push
 #pragma opt_loop_invariants off
-extern "C" void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
+void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
     u32 count = CAM(u32, 0x510);
     Vec2 pos = hud->mOwner->mPos;
     for (u32 i = 0; i < count; i++) {
@@ -214,9 +229,10 @@ extern "C" void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
         f32 d = Vec2Distance(&pos, &at) - radius;
         if (d < p->mRadius) {
             f32 limit = hud->mTarget.mMode == 2 && p->mId != hud->mTarget.mPlace ? 0.7853982f : 1.5707964f;
+            f32 angle;
             f32 a;
             fn_800087E0(&a, &pos, &at);
-            f32 angle = a;
+            angle = a;
             f32 off = Distance__5AngleCFRC5Angle(&hud->mOwner->m434, &angle);
             if (off < limit) {
                 HudTarget t;
@@ -232,7 +248,7 @@ extern "C" void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
 
 // Keeps the better of a target and the best so far: the nearer when
 // they're within 10 degrees of each other, else the one more ahead.
-extern "C" void HudKeepBetterTarget(PlayerHud* hud, const HudTarget* target, HudCandidate* best, f32 distance, f32 angle) {
+void HudKeepBetterTarget(PlayerHud* hud, const HudTarget* target, HudCandidate* best, f32 distance, f32 angle) {
     if (best->mTarget.mMode != 0) {
         u8 better;
         if (NormalizeAngle__Ff(best->mAngle - angle) < 0.17453294f) {
@@ -250,7 +266,7 @@ extern "C" void HudKeepBetterTarget(PlayerHud* hud, const HudTarget* target, Hud
 }
 
 // Stops showing the pointed-at creature's name.
-extern "C" void HudClearNamedCreature(PlayerHud* hud) {
+void HudClearNamedCreature(PlayerHud* hud) {
     if (hud->mTarget.mMode == 1) {
         CCreature* c = GetObject(hud->mNamed);
         if (c && c->m36B) {
@@ -262,7 +278,7 @@ extern "C" void HudClearNamedCreature(PlayerHud* hud) {
 }
 
 // Whether a creature's name shows when pointed at.
-extern "C" u8 HudCreatureShowsName(PlayerHud* hud, CCreature* c) {
+u8 HudCreatureShowsName(PlayerHud* hud, CCreature* c) {
     u8 shows = 0;
     if (c->mType & 0x10) {
         shows = 1;
@@ -273,6 +289,8 @@ extern "C" u8 HudCreatureShowsName(PlayerHud* hud, CCreature* c) {
     }
     return shows;
 }
+
+} // extern "C"
 
 #pragma push
 #pragma opt_dead_assignments off
