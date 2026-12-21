@@ -1156,7 +1156,7 @@ bool SPlayer::V10C() const {
 extern "C" u8 fn_2_B5118(const SCreature* player, const SCreature* monster);
 
 // Whether it can bind the monster.
-u8 SPlayer::V110(SCreature* other) {
+bool SPlayer::V110(SCreature* other) {
     if (!(other->mType & 0x20)) {
         return 0;
     }
@@ -1845,7 +1845,7 @@ static int MeetAlly(SCreature* c, SCreature* other, u8 free) {
 }
 #pragma pop
 
-int SPlayer::V128() const {
+bool SPlayer::V128() const {
     if (mFlags48 != 0 || mHp <= 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
         return 0;
     }
@@ -1853,7 +1853,7 @@ int SPlayer::V128() const {
 }
 
 // Whether it can pre-bind the monster.
-u8 SPlayer::V12C(SCreature* other) {
+bool SPlayer::V12C(SCreature* other) {
     if (!(other->mType & 0x20)) {
         return 0;
     }

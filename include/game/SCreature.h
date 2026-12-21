@@ -1127,15 +1127,15 @@ public:
     virtual struct SEquipSlots* GetEquipSlots() { return 0; } // slot 0x104 (inline; placeholder)
     virtual void* V108() { return 0; } // slot 0x108 (inline): the equipped items (placeholder)
     virtual bool V10C() const { return 0; } // slot 0x10C (inline)
-    virtual u8 V110(SCreature* other) { return 0; } // slot 0x110 (inline)
+    virtual bool V110(SCreature* other) { return 0; } // slot 0x110 (inline)
     virtual u8 V114() const { return 0; } // slot 0x114 (inline; placeholder; a size class?)
     virtual void OnEscaped() {} // slot 0x118 (inline; placeholder)
     virtual void V11C(int a) {} // slot 0x11C (inline)
     virtual SCreature* V120() const { return 0; } // slot 0x120 (inline)
     // The creatures watching this one (placeholder).
     virtual SCreatureList GetWatchers(int a) const { return SCreatureList(0); } // slot 0x124 (inline: none)
-    virtual int V128() const { return 0; } // slot 0x128 (inline)
-    virtual u8 V12C(SCreature* other) { return 0; } // slot 0x12C (inline)
+    virtual bool V128() const { return 0; } // slot 0x128 (inline)
+    virtual bool V12C(SCreature* other) { return 0; } // slot 0x12C (inline)
     virtual bool V130(const SCreature* other) const { return 0; } // slot 0x130 (inline; placeholder)
     virtual void V134(SCreature* helper) {} // slot 0x134 (inline): an ally helps (placeholder)
     // Before a technique of this creature is applied to target (placeholder).
@@ -1443,14 +1443,14 @@ public:
     virtual void VF8();
     virtual void Escape();
     virtual bool V10C() const;
-    virtual u8 V110(SCreature* other);
+    virtual bool V110(SCreature* other);
     virtual u8 V114() const;
     virtual void OnEscaped();
     virtual void V11C(int cause);
     virtual SCreature* V120() const;
     virtual SCreatureList GetWatchers(int a) const;
-    virtual int V128() const;
-    virtual u8 V12C(SCreature* other);
+    virtual bool V128() const;
+    virtual bool V12C(SCreature* other);
     virtual bool V130(const SCreature* other) const;
     virtual void V134(SCreature* helper);
     virtual void OnTechniqueTarget(SCreature* target);
@@ -1555,15 +1555,15 @@ public:
     virtual void VF8();
     virtual void Escape();
     virtual bool V10C() const;
-    virtual u8 V110(SCreature* other);
+    virtual bool V110(SCreature* other);
     virtual u8 V114() const;
     virtual u8 CanGuard() const;
     virtual void OnEscaped();
     virtual void V11C(int cause);
     virtual SCreature* V120() const;
     virtual SCreatureList GetWatchers(int flags) const;
-    virtual int V128() const;
-    virtual u8 V12C(SCreature* other);
+    virtual bool V128() const;
+    virtual bool V12C(SCreature* other);
     virtual u8 V70() const;
     virtual bool V130(const SCreature* other) const;
     virtual void V134(SCreature* helper);

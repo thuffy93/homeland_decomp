@@ -570,7 +570,7 @@ bool SMonster::V10C() const {
     return 1;
 }
 
-u8 SMonster::V110(SCreature* other) {
+bool SMonster::V110(SCreature* other) {
     if (other->mType & 0x10) {
         return other->V110(this);
     }
@@ -803,14 +803,14 @@ SCreatureList SMonster::GetWatchers(int flags) const {
     return list;
 }
 
-int SMonster::V128() const {
+bool SMonster::V128() const {
     if (mFlags48 != 0 || mHp <= 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
         return 0;
     }
     return 1;
 }
 
-u8 SMonster::V12C(SCreature* other) {
+bool SMonster::V12C(SCreature* other) {
     if (other->mType & 0x10) {
         return other->V110(this);
     }
