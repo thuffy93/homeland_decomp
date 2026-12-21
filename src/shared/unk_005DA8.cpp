@@ -1,7 +1,6 @@
 // The world picker (client): the 49 world groups in a scroll menu, then
 // the chosen group's worlds (unless it has just one), calling back with
 // the world. Placeholder names.
-// NONMATCHING: draft.
 #ifdef MODULE_SERVER
 #include "server/unk_005DA8.h"
 #endif
@@ -11,8 +10,8 @@
 #include "game/common.h"
 
 extern "C" {
-int fn_3_84644(int group);             // the group's first world (unk_084644.cpp)
-u32 fn_3_8469C(int group);             // its world count
+s16 fn_3_84644(s16 group);             // the group's first world (unk_084644.cpp)
+u32 fn_3_8469C(s16 group);             // its world count
 const char* fn_3_8473C(int world);     // a world's name
 const char* fn_3_84774(int group);     // a group's name
 Menu* MenuAtOffset(MenuStack* stack, Menu* menu, int offset); // a menu beside it on the stack (main.dol)
@@ -42,13 +41,13 @@ public:
     /* 0x14 */ u8 unk14[0x28 - 0x14];
 };
 
-typedef void (*WorldCallback)(void* user, int world);
+typedef void (*WorldCallback)(void* user, s16 world);
 
 extern "C" {
 int fn_3_5E64(void* user, MenuScroll* menu, int sel);
 int fn_3_5F80(void* user, MenuScroll* menu);
 int fn_3_5F98(void* user, MenuScroll* menu, int sel);
-int SelectedWorld(MenuScroll* menu);
+s16 SelectedWorld(MenuScroll* menu);
 }
 
 static MenuScroll::Item sGroups[0x31];
@@ -72,7 +71,7 @@ extern "C" MenuScroll* fn_3_5DA8(const MenuPoint& pos, void* user, MenuStack* st
 
 extern "C" int fn_3_5E64(void* user, MenuScroll* menu, int sel) {
     s16 group = sel;
-    int first = fn_3_84644(group);
+    s16 first = fn_3_84644(group);
     u32 n = fn_3_8469C(group);
     if (n > 1) {
         sWorldDesc.mGrid.mCount = n;
@@ -93,13 +92,13 @@ extern "C" int fn_3_5F80(void* user, MenuScroll* menu) {
 }
 
 extern "C" int fn_3_5F98(void* user, MenuScroll* menu, int sel) {
-    int choice = SelectedWorld(menu);
+    s16 choice = SelectedWorld(menu);
     sCallback(user, choice);
     return 2;
 }
 
 // The world chosen in the world menu (its group from the menu below).
-extern "C" int SelectedWorld(MenuScroll* menu) {
+extern "C" s16 SelectedWorld(MenuScroll* menu) {
     MenuScroll* groups = (MenuScroll*)MenuAtOffset(menu->mStack, menu, -1);
     if (!groups) {
         while (true) {
@@ -111,5 +110,5 @@ extern "C" int SelectedWorld(MenuScroll* menu) {
         while (true) {
         }
     }
-    return (s16)(fn_3_84644((s16)group) + sel);
+    return fn_3_84644(group) + sel;
 }
