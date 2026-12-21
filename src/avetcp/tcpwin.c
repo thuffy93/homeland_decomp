@@ -4,7 +4,7 @@
  * TCP connection machinery: input (AT_TCP_Recv), output and
  * retransmission (AT_TCP_Rawsend), the connection table and the per-call
  * entry points.
- * NONMATCHING: m2c draft, partly cleaned up. */
+ */
 #include "avetcp/avetcp.h"
 
 /* This file is still largely m2c output: fields are reached by offset. */

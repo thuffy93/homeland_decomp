@@ -1,5 +1,5 @@
 /* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+ */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
