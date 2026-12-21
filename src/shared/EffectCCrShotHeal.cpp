@@ -1,9 +1,15 @@
 // A healing orb (alone and client): it grows on the caster's joint for eight
 // frames, waits there, flies to the target's joint, then swells and fades
 // out over it.
-// NONMATCHING: IsDone (~94%: register choice, the flight step reloads the
-// position, the fade clamp branch shape) and the constructor (the original
-// stores the u8 joint argument without masking it).
+// NONMATCHING: IsDone (~97%): only the flight step's k = 1/(frames left)
+// differs: the original loads mJoint before the int->float temp is stored
+// and puts the xoris in r5 (ours reuses r4). Tried without effect: k before
+// or after `Vec3 to`, an int `left` local, (f32)/(u32) casts, 1 + mFrames - t,
+// a u8 joint local, a model pointer local, an inline taking k (and the joint)
+// as arguments, declorder.py, tricks.py.
+// The constructor stores the joint argument without masking it: it matches
+// exactly once the parameter is an int (header, symbols.txt and
+// MotionStateCCFeatHeal's `kind` local all change with it), not done here.
 #include "game/Effect.h"
 #include "game/StateCC.h"
 
@@ -11,6 +17,10 @@ extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.
 extern u8 gObjectTable[];
 extern "C" void TintSubstanceMaterials(EffectModel* model, const void* color); // tint (main.dol)
 f32 CreatureDistance(CCreature* from, CCreature* to);
+
+static inline f32 FMin(f32 a, f32 b) {
+    return a < b ? a : b;
+}
 
 struct Rgba8 {
     u8 r, g, b, a;
@@ -64,19 +74,21 @@ u8 EffectCCrShotHeal::IsDone() {
         f32 k = 1.0f / (mFrames - t + 1);
         Vec3 to;
         target->mModel->GetJoint(&to, (u8)mJoint);
-        Vec3 d;
-        SubScale(&d, &to, &pos, k);
-        pos.x += d.x;
-        pos.y += d.y;
-        pos.z += d.z;
+        const EffectScale* q = &pos;
+        f32 dx = to.x - q->x;
+        f32 dy = to.y - q->y;
+        f32 dz = to.z - q->z;
+        pos.x += dx * k;
+        pos.y += dy * k;
+        pos.z += dz * k;
     } else if (t < mFrames + 8) {
         Rgba8 color = {255, 255, 255, 255};
-        f32 fade = (mFrames + 8 - t) / 5.0f;
-        fade = fade < 1.0f ? fade : 1.0f;
+        f32 fade = FMin((mFrames + 8 - t) / 5.0f, 1.0f);
         color.a = fade * 255.0f;
         for (it = EffectModelRef(this); !it.Done(); it.Next()) {
             EffectModelInstance* inst = it.Get()->Instance();
-            f32 s = inst->mScale.z + 1.0f;
+            f32 s = inst->mScale.z;
+            s += 1.0f;
             inst->mScale.x = s;
             inst->mScale.y = s;
             inst->mScale.z = s;
