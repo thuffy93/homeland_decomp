@@ -19,6 +19,12 @@
 // angle store and the vector loads are scheduled apart).
 // Lead outside this file: MoveMaps's cue is a pointer (cmplwi; the text
 // SBC_A0888 shows).
+// Tried without gain (2026-12-20): ZoneOf with the id read through a
+// GetId-style accessor or without the local (only a `& 0xFFFF` mask,
+// not kept, reaches 98%); CommitMove with zone, c or follow declared
+// elsewhere; PlaceNode with its four node fields declared in any other
+// order; CommitList with int kind/serial parameters in its message inlines;
+// LeaveGodZone with the exit's fields copied to locals first.
 // StartList's fresh flag matches (99.2%) only through an int-returning
 // predicate helper, which was not kept.
 // MoveMaps, MovePlayers and MoveAll pass the zone a player is leaving to
