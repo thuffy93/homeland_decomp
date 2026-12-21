@@ -1363,7 +1363,10 @@ void SCreature::TellLeader(int a) {
 // player that is out ranks 0) and tells the clients (placeholder).
 // NONMATCHING: the alone and server copies answer local changes in opposite
 // directions (dropping the `first` local: server 94->97%, alone 96->95%), so
-// the two were probably built from slightly different source.
+// the two were probably built from slightly different source. Lead: an
+// identity wrapper around `ResolveFirst(this)` (tricks.py wrap_call) gives
+// alone 96.2->97.2%, server 94.2->96.4%, so the result may pass through an
+// inline the file does not have yet.
 void SCreature::SpreadRank(int cause) {
     SCreature* first = ResolveFirst(this);
     int last = CountActiveChain() - 1;
