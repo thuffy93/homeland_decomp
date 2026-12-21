@@ -3,9 +3,17 @@
 // a team badge, and a glow while picked), the cursor, the acting list and
 // the screen effects (unk_0A6020) drawn over it, and the textures it loads.
 // Names other than the fn_ ones called by address are placeholders.
-// NONMATCHING: GodDrawMarker (92%): the original's frame is 0x20 smaller
-// and uses seven saved registers; GodDrawMap/GodDrawCreature/GodShowMap/
-// GodDrawCursor (96-98%): register allocation and scheduling.
+// NONMATCHING: GodDrawMarker (99.7%): the original's frame is 0x10 smaller:
+// it reuses the first u32->float temp for color.r's fctiwz (ours takes a new
+// slot), puts the digits below the three GXColor argument copies, and holds
+// the exp result in f0 and 198.0f in f1. Tried: t inlined into both exp
+// calls, `198.0f < x`, if/else and a named result for color.r, the digits
+// declared at the top or at each declaration, the digit loop as a static
+// inline, an early return for level 0. GodDrawCreature (99.2%): in the hit
+// branch the original computes mHitTimer - 1 before the colour constants
+// (every order of the five statements tried, a copied timer, a GXColor
+// literal), and `top` and `x0` swap registers (declaration orders and the
+// size/texture assignment orders tried).
 #include "types.h"
 #include "game/common.h"
 
@@ -299,6 +307,7 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
         glow = lbl_800F4B08;
         back = lbl_800F4B18;
         break;
+    case 2:
     default:
         h2 = 0x10;
         h = 0x10;
@@ -324,7 +333,7 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
         GXSetAlphaCompare(6, 0x80, 0, 7, 0);
         fn_8002FAA4(1, 0xF, glows[lbl_4_bss_69580]);
         int y = pos->y - h;
-        EmitTexQuadS16(&glow, pos->x - w - 1, y - 2, pos->x + (w - 1), y + (h2 * 2 - 2), 900);
+        EmitTexQuadS16(&glow, pos->x - w - 1, y - 2, pos->x + w - 1, y + h2 * 2 - 2, 900);
         EndPrims2D();
         fn_8002FAA4(1, 0xF, color);
         lbl_4_bss_69580 = (lbl_4_bss_69580 + 1) % 6;
@@ -338,10 +347,10 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
         Setup2DTexturedTinted();
         GXSetTevOp(0, 3);
         fn_8002F9C4(n, 3);
-        s8* d = digits;
-        for (int i = 0; i < n; i++, d++) {
-            int x = pos->x + ((2 - n + i) * 12 - 14) - (level < 10 ? 6 : 0);
-            EmitTexQuadS16(&lbl_800F4848[*d], x, pos->y - 12, x + 15, pos->y + 8, 0);
+        for (int i = 0; i < n; i++) {
+            int off = (2 - n + i) * 12 - 14 - (level < 10 ? 6 : 0);
+            int x = pos->x + off;
+            EmitTexQuadS16(&lbl_800F4848[digits[i]], x, pos->y - 12, x + 15, pos->y + 8, 0);
         }
         EndPrims2D();
     }
@@ -418,11 +427,11 @@ void GodDrawCreature(SCreature* c, ScreenPos* at) {
     GXSetTevOp(0, 0);
     BindTexture2DPalette(tex, frame);
     GXBegin(0x80, 0, 4);
+    int x0 = x - w / 2;
     int top = y - h;
     int bottom = top + 0x10;
-    int x0 = x - w / 2;
     int x1 = x + w / 2;
-    EmitTexQuadS16(&lbl_800F4508, x0, dy + bottom, x1, y + dy + 0x10, 900);
+    EmitTexQuadS16(&lbl_800F4508, x0, dy + bottom, x1, y + 0x10 + dy, 900);
     EndPrims2D();
     TexRect badge;
     u8 shown = 1;
@@ -472,19 +481,14 @@ void GodShowMap(int map) {
     GodView* v = &lbl_4_bss_69588;
     ScreenPos size;
     GodMapBounds(map, (ScreenPos*)&v->mMinX, (ScreenPos*)&v->mMaxX, &size);
-    f32 sy = size.y;
-    f32 sx = size.x;
-    GodView* w = &lbl_4_bss_69588;
-    f32 width = v->mMaxX - v->mMinX;
-    w->mMap = map;
-    lbl_4_bss_69588.mScaleX = sx;
-    w->mScaleY = sy;
-    w->mWidth = width;
+    v->mMap = map;
+    v->mScaleX = size.x;
+    v->mScaleY = size.y;
+    v->mWidth = v->mMaxX - v->mMinX;
+    v->mHeight = v->mMaxY - v->mMinY;
     lbl_4_bss_6957C = 2;
-    f32 height = w->mMaxY - w->mMinY;
-    w->mHeight = height;
-    lbl_4_bss_695A4.x = -160.0f * (width / sx);
-    lbl_4_bss_695A4.y = -120.0f * (height / sy);
+    lbl_4_bss_695A4.x = -160.0f * (v->mWidth / v->mScaleX);
+    lbl_4_bss_695A4.y = -120.0f * (v->mHeight / v->mScaleY);
 }
 
 void GodHide() {
@@ -591,9 +595,9 @@ void GodDrawMode1() {
 
 // The cursor: an animated hand and a pulsing ring.
 void GodDrawCursor(ScreenPos pos) {
-    u32 frame = (lbl_4_bss_69584 >> 1) & 3;
-    f32 v = 0.25f * (f32)((lbl_4_bss_69584 >> 3) & 1);
-    lbl_4_bss_69584++;
+    u32 tick = lbl_4_bss_69584++;
+    u32 frame = (tick >> 1) & 3;
+    f32 v = 0.25f * (f32)((tick >> 3) & 1);
     GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
     TexRect uv;
     uv.u0 = 0.25f * (f32)frame;
