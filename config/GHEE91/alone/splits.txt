@@ -528,20 +528,22 @@ alone/unk_01CA10.cpp:
 alone/unk_01CCC8.cpp:
 	.text       start:0x0001CCC8 end:0x0001CDAC
 	.ctors      start:0x0000013C end:0x00000140
+	.rodata     start:0x000319E0 end:0x00031A40
+	.data       start:0x00009550 end:0x000096C8
 	.bss        start:0x00006C50 end:0x00006CA8
 
 alone/unk_01CDAC.cpp:
 	.text       start:0x0001CDAC end:0x0001D444
 	.ctors      start:0x00000140 end:0x00000144
-	.rodata     start:0x000319E0 end:0x00031A48
-	.data       start:0x00009550 end:0x000096C8
+	.rodata     start:0x00031A40 end:0x00031A48
+	.data       start:0x000096C8 end:0x000097C0
 	.bss        start:0x00006CA8 end:0x00006D00
 
 alone/Creature_2.cpp:
 	.text       start:0x0001D444 end:0x00020BBC
 	.ctors      start:0x00000144 end:0x00000148
 	.rodata     start:0x00031A48 end:0x00031B30
-	.data       start:0x000096C8 end:0x00009868
+	.data       start:0x000097C0 end:0x00009868
 	.bss        start:0x00006D00 end:0x00006D58
 
 alone/unk_020BBC.cpp:

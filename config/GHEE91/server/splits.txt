@@ -2989,14 +2989,15 @@ server/unk_0E3084.cpp:
 server/unk_0E3168.cpp:
 	.text       start:0x000E3168 end:0x000E36F4
 	.ctors      start:0x000006E4 end:0x000006E8
-	.rodata     start:0x0003CC80 end:0x0003CCE4
-	.data       start:0x00016EF8 end:0x00017168
+	.rodata     start:0x0003CC80 end:0x0003CC88
+	.data       start:0x00016EF8 end:0x00016FF0
 	.bss        start:0x000BD270 end:0x000BD2C8
 
 server/unk_0E36F4.cpp:
 	.text       start:0x000E36F4 end:0x000E37D8
 	.ctors      start:0x000006E8 end:0x000006EC
-	.rodata     start:0x0003CCE4 end:0x0003CCE8
+	.rodata     start:0x0003CC88 end:0x0003CCE8
+	.data       start:0x00016FF0 end:0x00017168
 	.bss        start:0x000BD2C8 end:0x000BD320
 
 server/Creature.cpp:
