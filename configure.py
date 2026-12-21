@@ -1072,7 +1072,7 @@ config.libs += [
             Object(Matching, "game/settings_block.cpp"),
             Object(Matching, "game/stat_log.cpp"),
             Object(Matching, "game/random_id.cpp"),
-            Object(NonMatching, "game/color.cpp"),
+            Object(Matching, "game/color.cpp"),
             Object(Matching, "game/unk_800081BC.cpp"),
             Object(Matching, "game/angle.cpp"),
             Object(Matching, "game/vec2.cpp"),
