@@ -334,7 +334,11 @@ static inline s16 ReasmIsComplete(ReasmState *st, ReasmEntry *e) {
  * NONMATCHING (94%): register allocation. The original keeps
  * AT_ReasmParam's address and the pool and count fields' addresses in
  * r28-r30 for the whole function; a local state pointer, the global in
- * the helpers, or a mix of the two each give a different allocation. */
+ * the helpers, or a mix of the two each give a different allocation.
+ * Ours also loads AT_ReasmParam's address twice (once for st, once for the
+ * helpers); the original once. Tried 2026-12-21: st in both ReasmAllocFrag
+ * calls 92.5; a helper taking &mFragPool and &mFragCount (through st or
+ * the global) 92.5 / 94.1, no change. */
 u8 *AT_REASM_InsFragment(u8 *arg0, u8 *data, u16 hlen, u16 off, u16 len, u8 more, s16 arg6) {
     ReasmEntry *e = (ReasmEntry *)arg0;
     ReasmState *st = (ReasmState *)AT_ReasmParam;

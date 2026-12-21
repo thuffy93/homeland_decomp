@@ -354,7 +354,14 @@ typedef struct AveRtosBss {
 #define gRtos ((AveRtosBss *)AlarmInfo)
 
 /* NONMATCHING (90%): the original keeps the 0 it stores in r30 (saving
- * r30/r31 in a 40-byte frame); the stores and loops are otherwise the same. */
+ * r30/r31 in a 40-byte frame); the stores and loops are otherwise the same.
+ * The original also takes AlarmInfo's address once at entry (r7) and reaches
+ * the semaphores and mailboxes from it (0xC04(r7), 0xD08(r7)): the pools were
+ * defined above this function. Tried 2026-12-21 (ptry): AlarmInfo and MboxInfo
+ * defined here gives 94.5 but AT_DeleteMessageBox 100 -> 89 and
+ * AT_ReceiveMessage 92 -> 87 (they name MboxInfo directly); AlarmInfo alone
+ * here, with or without gRtos-> for all three loops, 90.0-90.7; int, u32,
+ * s16 or u16 counters no better (the alarm loop keeps a zero-trip guard). */
 s32 AT_InitializeRTOS(void) {
     s32 i;
 
