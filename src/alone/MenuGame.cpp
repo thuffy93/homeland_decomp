@@ -2,7 +2,17 @@
 // going home (or retreating), saving and saving before quitting. Saving
 // asks first, and is refused while a fellow is in danger or a creature is
 // near. Placeholder names. (The client's is src/client/MenuGame.cpp.)
-// NONMATCHING: draft.
+// NONMATCHING: three Run methods and AskQuitGame are register misses.
+// - MIRingGameSave/SaveAndExit/ReturnHome::Run: the original keeps the
+//   operator new result in m's register (mr. r28,r3; the caption ternary then
+//   uses r3; mr r3,r28 before the ctor). Ours coalesces it with r3 (cmplwi,
+//   then the caption's lis takes r4). Tried: m declared first or assigned
+//   apart, m as Menu*/MenuRing*, caption in a local or an inline, !two, two as
+//   int/bool, menu->mStack or a named stack, named Points, a cast callback;
+//   rsearch and tricks.py (with Run moved out of the class) found nothing.
+// - AskQuitGame: menu and the ok/caption value swap r30/r31 (the original
+//   colours ok first). Tried: if/else, a named ok, open-coded SaveOk, a
+//   named stack, menu->mStack; rsearch 400 tries.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/Frame.h"
