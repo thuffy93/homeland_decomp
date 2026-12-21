@@ -10,12 +10,6 @@
 // - V10C, V114, V120, V128, CanGuard, V70 and GetWatchers are const methods
 //   (the original hoists the first load from this above the prologue stores,
 //   which MWCC only does for a const this).
-// - RelationC6550: the same hoist (the mPlayerIndex load above the LR store)
-//   needs the player parameter to be a const pointer: with
-//   "int RelationC6550(void* monster, const void* player)" both copies are
-//   exact (a const cast inside the body does nothing). That renames the
-//   symbol (__FPvPCv) and changes the declarations in BrainScript1402A8.cpp
-//   and ScriptCreatures141660.cpp (their code is unchanged), so it waits.
 // - V90: the original passes m162 to HostWriteS8 with no extsb, so the field
 //   is s8 (SCreature.h; SAbio's note says the same). With an s8 field and
 //   "s8 c" the instructions match in alone (98.26 -> 98.54) but the server
@@ -712,8 +706,8 @@ void SMonster::V11C(int cause) {
 }
 
 // Whether it has met the player (mark 1 or 2).
-int RelationC6550(void* monster, int player) {
-    int index = ((SPlayer*)player)->mPlayerIndex;
+int RelationC6550(void* monster, const void* player) {
+    int index = ((const SPlayer*)player)->mPlayerIndex;
     switch (((SMonster*)monster)->mMarks.Get(index)) {
     case 1:
     case 2:

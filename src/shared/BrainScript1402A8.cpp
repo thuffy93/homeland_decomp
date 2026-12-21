@@ -53,7 +53,7 @@ struct Brain {
     /* 0x4B4 */ f32 m4B4;
 };
 Brain* CreatureCallC7BAC(CCreature* c);
-u8 RelationC6550(void* p, int key);
+u8 RelationC6550(void* p, const void* player);
 
 struct CreatureIter {
     CreatureIter(void* area, int from, int count);
@@ -104,7 +104,7 @@ int BrainC705C() {
 #pragma optimization_level 1
 int BrainRelation(void* id) {
     Brain* b = CurrentBrain();
-    return RelationC6550(b, WorldKeyB(WorldLookup(id))) ? 1 : 0;
+    return RelationC6550(b, (const void*)WorldKeyB(WorldLookup(id))) ? 1 : 0;
 }
 #pragma pop
 
@@ -115,7 +115,7 @@ void BrainRelatedCreatures(ScriptValue* list) {
     int n = 0;
     for (; it.mCur < it.mEnd; it.Next()) {
         u8* c = (u8*)*it.mCur;
-        if (RelationC6550(b, (int)c)) {
+        if (RelationC6550(b, c)) {
             SetScriptElement(obj, n++, ScriptValue::Make(ScriptRawOf(c + 0x60)));
         }
     }

@@ -75,7 +75,7 @@ public:
 
 u8 CreatureCallB0504(CCreature* c, int a, void* b);      // alone 0xB0504
 void* CreatureCallC7BAC(CCreature* c);                    // alone 0xC7BAC
-u8 RelationC6550(void* p, int key);                       // alone 0xC6550
+u8 RelationC6550(void* p, const void* player);                       // alone 0xC6550
 
 typedef u8 (*CreaturePred)(CCreature* c, void* arg);
 
@@ -308,7 +308,7 @@ struct RelationArg {
 u8 RelationIs(CCreature* c, RelationArg* arg) {
     int id = ScriptNameId(arg->mName);
     void* p = CreatureCallC7BAC(c);
-    return RelationC6550(p, WorldKeyB(WorldLookup((void*)id))) == arg->mRelation;
+    return RelationC6550(p, (const void*)WorldKeyB(WorldLookup((void*)id))) == arg->mRelation;
 }
 
 void FilterByRelation(const char* name, int relation) {
