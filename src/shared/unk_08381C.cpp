@@ -2,7 +2,14 @@
 // field, battle and danger tunes, a jingle and the event tune) of which
 // the right one plays for the player's situation, the host's messages
 // that set them, and the sound effect helpers. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: alone is exact; client PlaySituationTune is 98.7%, a register
+// permutation (the original gives danger r31, the statics' base r30 and p r29;
+// we give r31/r30/r29 to base, p and danger, as the alone original does).
+// Lead: wrapping the first loop's fn_3_22EC0(c, 0) result in an identity
+// inline makes it exact in both modules (tricks.py wrap_call); left out, no
+// evidence of a real inline there. No change or worse: danger declared at the
+// top, as int or bool, or set by a ternary; c declared at the top; a for loop;
+// c as a Creature*; fn_3_22EC0's which as u8 (its definition's type).
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_08381C.h"
@@ -487,12 +494,11 @@ struct SoundListMsg {
 
 extern "C" void PsOn_02E4(const SoundListMsg* msg) {
     int ids[6];
-    int n = msg->mCount;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < msg->mCount; i++) {
         ids[i] = msg->mIds[i];
     }
     lbl_804D78C2 = 1;
-    fn_800292FC(n, ids);
+    fn_800292FC(msg->mCount, ids);
     lbl_804D78C2 = 0;
 }
 
