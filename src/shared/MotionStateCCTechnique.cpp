@@ -6,8 +6,17 @@
 // or the member all give r4); Prepare (80%): the
 // original spills the technique class index to the stack after the bounds
 // check and reloads it for the 0x40 test, indexing the table from
-// &table[0].mFlags (tried by-value, reference and pointer helpers).
+// &table[0].mFlags (tried by-value, reference and pointer helpers; a
+// local or a by-value temporary bound to a const int& CanHit; const int*
+// helpers with &cls; TechniqueClassFlags/GetTechniqueClass for either test;
+// optimizer pragmas round Prepare: all keep the index in a register and read
+// the flags once). Same (gTechniqueClass + 4) + idx*8 family as Creature.cpp
+// fn_3_84C70 and unk_055370.
+#ifdef MODULE_ALONE
+#include "alone/Item.h"
+#endif
 #include "game/StateCC.h"
+#include "game/Item.h"
 
 static inline int TechniqueClassIndex(int id) {
     if (id < 1 || id >= 0xFB) {
@@ -16,13 +25,8 @@ static inline int TechniqueClassIndex(int id) {
     return gTechniqueInfo[id].mClass;
 }
 
-void TechniqueSpecialBegin(int value, CCreature* creature, int a); // fn_3_5C25C (placeholder)
-int TechniqueSpecialGet();                                         // fn_3_1608
-int TechniqueSpecialKind(int value);                               // fn_3_15B8
-void TechniqueSpecial0(CCreature* creature);                       // fn_3_52474
-void TechniqueSpecial1(CCreature* creature, int a);                // fn_3_52528
-u8 CanHitTarget(CCreature* creature, CCreature* target);           // fn_3_854D8
-void StartHit(CCreature* creature, int motion, CCreature* target); // fn_3_23A9C
+extern "C" int fn_3_1608(int technique); // Item.cpp: the item that teaches a technique
+u8 SameSide(CCreature* a, CCreature* b);  // Creature_2.cpp (placeholder)
 
 static const ActionParam sTechniqueParam = {6, 0};
 
@@ -493,23 +497,24 @@ void MotionStateCCTechnique::Prepare(CCreature* owner) {
     }
     u8 hit = 0;
     if (CanHit(GetTechnique(mTechnique).mClass) && mTargets.mCount > 0) {
-        if (CanHitTarget(owner, FindCreature(mTargets[0].mId))) {
+        CCreature* target = FindCreature(mTargets[0].mId);
+        if (SameSide(owner, target)) {
             hit = 1;
         }
     }
     if (hit) {
-        StartHit(owner, mMotion, FindCreature(mTargets[0].mId));
+        owner->StartAttack(mMotion, FindCreature(mTargets[0].mId));
     }
     FaceTarget(owner);
     if (InRange(mTechnique, 0xF1, 0xF4)) {
-        int value = TechniqueSpecialGet();
-        TechniqueSpecialBegin(value, owner, 0);
-        switch (TechniqueSpecialKind(value)) {
+        int item = fn_3_1608(mTechnique);
+        CToolItem::ShowGot(item, owner, 0);
+        switch (ItemSubtype(item)) {
         case 0:
-            TechniqueSpecial0(owner);
+            MotionStateCCUseItem::ShowWeapon(owner);
             break;
         case 1:
-            TechniqueSpecial1(owner, 0);
+            MotionStateCCUseItem::ShowShield(owner, 0);
             break;
         }
     }
