@@ -3,17 +3,19 @@
 // keeps the splitter's name. Placeholder names.
 // NONMATCHING: all functions written; all but the remote player spawn
 // (PsOn_017E) match. PsOn_017E: the original tests FindCreature's result
-// with an unreachable hang (beq and bne to the same place), left out here;
-// and each FlagReader::Next branches with beq/b where ours has bne.
-// Tried for the branch: == 0, an empty then (alone or with else r =
-// false), a mask or bit variable, r = false first, an int result, a
-// ternary (also ? r : false and ? true : false), if/else assigning both
-// values, an early return true / return r, != 0, the bit test on either
-// side of the &, and the test in a nested inline Test(pos); the ternary
-// forms under opt_propagation, opt_common_subs or opt_dead_assignments off
-// (constant-propagates mPos instead); 14 single optimizer pragmas around
-// the handler (none helps; optimization_level 2, peephole and scheduling
-// off are worse).
+// with an unreachable hang (if (old) { if (!old) hang }: beq and bne to the
+// same place), left out here as do-nothing code (it gives 95.19 -> 96.60);
+// and each FlagReader::Next branches with beq/b
+// where ours has bne (and the first one schedules its lbzx one earlier). Tried
+// for the branch: == 0, an empty then (alone or with else r = false), a mask
+// or bit variable, r = false first, an int result, a ternary (also ? r : false
+// and ? true : false), if/else assigning both values, an early return true /
+// return r, != 0, the bit test on either side of the &, the test in a nested
+// inline Test(pos), a bool& out parameter (93.4%), an int or u8 local, == 0
+// with if/else returns; the ternary forms under opt_propagation,
+// opt_common_subs or opt_dead_assignments off (constant-propagates mPos
+// instead); 14 single optimizer pragmas around the handler (none helps;
+// optimization_level 2, peephole and scheduling off are worse).
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer.h"
