@@ -1044,7 +1044,7 @@ config.libs += [
         "progress_category": "sdk",
         "objects": [
             Object(NonMatching, "hvqm4/hvqm4dec.c"),
-            Object(NonMatching, "hvqm4/HVQM4Adpcm.c"),
+            Object(Matching, "hvqm4/HVQM4Adpcm.c"),
             Object(Matching, "hvqm4/HVQM4Pcm16.c"),
             Object(NonMatching, "hvqm4/HVQM4Adp8x.c"),
             Object(Matching, "hvqm4/HVQM4DecSnd.c"),

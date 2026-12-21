@@ -197,10 +197,11 @@ void HVQM4DecodeAdpcmCh1(HVQM4AdpcmState* state, const u8* code, s16* out,
   const u8* cursor;
   int packed;
   int delta;
+  s16* dst;
   if (code == NULL) {
     return;
   }
-  if (!(samples & 1)) {
+  if ((samples & 1) == 0) {
     bytes = samples >> 1;
   } else {
     bytes = (samples >> 1) + 1;
@@ -217,23 +218,24 @@ void HVQM4DecodeAdpcmCh1(HVQM4AdpcmState* state, const u8* code, s16* out,
   }
   bytes *= play_track;
   cursor = code + bytes;
+  dst = out;
   if (flags == 1) {
     int sample, index;
-    samples--;
     sample = cursor[0] << 8;
     index = cursor[1];
     cursor += 2;
+    samples--;
     state->sample = (s16)(sample | (index & 0x80));
     state->index = index & 0x7f;
-    out[0] = out[1] = state->sample;
-    out += 2;
+    dst[0] = dst[1] = state->sample;
+    dst += 2;
   } else if (flags == 3) {
     samples--;
     state->sample = (s16)((cursor[0] << 8) | cursor[1]);
     state->index = cursor[2];
     cursor += 3;
-    out[0] = out[1] = state->sample;
-    out += 2;
+    dst[0] = dst[1] = state->sample;
+    dst += 2;
   }
   {
     int sample = state->sample;
@@ -253,7 +255,7 @@ void HVQM4DecodeAdpcmCh1(HVQM4AdpcmState* state, const u8* code, s16* out,
         }
       }
       index = nextIndxTable[index][delta];
-      out[1] = out[0] = sample;
+      dst[1] = dst[0] = sample;
       if (samples == 1) {
         break;
       }
@@ -270,10 +272,10 @@ void HVQM4DecodeAdpcmCh1(HVQM4AdpcmState* state, const u8* code, s16* out,
         }
       }
       index = nextIndxTable[index][delta];
+      dst[3] = dst[2] = sample;
+      dst += 4;
       cursor++;
-      out[3] = out[2] = sample;
       samples -= 2;
-      out += 4;
     }
     state->sample = sample;
     state->index = index;
@@ -287,6 +289,7 @@ void HVQM4DecodeAdpcmCh2(HVQM4AdpcmState* state, const u8* code, s16* out,
   const u8* cursor;
   u8 packed;
   int delta;
+  s16* dst;
   if (code == NULL) {
     return;
   }
@@ -303,6 +306,7 @@ void HVQM4DecodeAdpcmCh2(HVQM4AdpcmState* state, const u8* code, s16* out,
   }
   bytes *= play_track;
   cursor = code + bytes;
+  dst = out;
   if (flags == 1) {
     u8 header[4];
     samples--;
@@ -315,9 +319,9 @@ void HVQM4DecodeAdpcmCh2(HVQM4AdpcmState* state, const u8* code, s16* out,
     cursor += 4;
     state[1].sample = (s16)((header[2] << 8) | (header[3] & 0x80));
     state[1].index = header[3] & 0x7f;
-    out[1] = state[0].sample;
-    out[0] = state[1].sample;
-    out += 2;
+    dst[1] = state[0].sample;
+    dst[0] = state[1].sample;
+    dst += 2;
   } else if (flags == 3) {
     samples--;
     state[0].sample = (s16)((cursor[0] << 8) | cursor[1]);
@@ -325,9 +329,9 @@ void HVQM4DecodeAdpcmCh2(HVQM4AdpcmState* state, const u8* code, s16* out,
     state[1].sample = (s16)((cursor[3] << 8) | cursor[4]);
     state[1].index = cursor[5];
     cursor += 6;
-    out[1] = state[0].sample;
-    out[0] = state[1].sample;
-    out += 2;
+    dst[1] = state[0].sample;
+    dst[0] = state[1].sample;
+    dst += 2;
   }
   {
     int sample1 = state[0].sample;
@@ -349,7 +353,7 @@ void HVQM4DecodeAdpcmCh2(HVQM4AdpcmState* state, const u8* code, s16* out,
         }
       }
       index1 = nextIndxTable[index1][delta];
-      out[1] = sample1;
+      dst[1] = sample1;
       delta = packed & 7;
       if (!(packed & 8)) {
         sample2 += stepDiffTable[index2][delta];
@@ -364,8 +368,8 @@ void HVQM4DecodeAdpcmCh2(HVQM4AdpcmState* state, const u8* code, s16* out,
       }
       index2 = nextIndxTable[index2][delta];
       cursor++;
-      out[0] = sample2;
-      out += 2;
+      dst[0] = sample2;
+      dst += 2;
     }
     state[0].sample = sample1;
     state[0].index = index1;

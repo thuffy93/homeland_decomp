@@ -62,7 +62,8 @@ A scan on 2026-11-17 compared these ranges against 18 reference symbol maps. It 
   - **Sound decoders** (0xD584–0xDF3C), four TUs as in mk-da:
     - `HVQM4Pcm16.c` and `HVQM4DecSnd.c` are **Matching** (2/2 and 4/4).
     - `HVQM4DecSnd` allocates a 0x24-byte context through `HVQM4Alloc`/`HVQM4Free` (0x10BFC/0x10C28, hooks at the end of the player code; names from PR #2, NewGBAXL, 2026-12-20, source asked on the PR) and keeps a copy of the format byte at +0x20.
-    - `HVQM4Adpcm.c` (0/2) and `HVQM4Adp8x.c` (0/1) are mk-da's source, NonMatching on register allocation.
+    - `HVQM4Adpcm.c` is **Matching** (2/2, 2026-12-21): both decoders write through a second pointer `dst = out` taken after the stream offset is computed, and Ch1 tests `(samples & 1) == 0` for the byte count.
+    - `HVQM4Adp8x.c` (0/1) is mk-da's source, NonMatching on register allocation.
   - **Player** (0xDF3C–0x10C54, ~11 KB), five TUs built with `-inline auto,deferred` (their functions come out in reverse source order; mk-da's player is an older version):
     - `HVQM4PlayerEx.c` (0xDF3C–0xF73C), the player thread and its API. `seqfile.c` (0xFE54–0x10BAC), the streaming DVD reader (in place of mk-da's SeqFile).
     - `HVQM4Bufa.c` and `HVQM4Bufv.c` (mk-da's, plus a queued-node count) and `HVQM4Alloc.c` (the `HVQM4Alloc`/`HVQM4Free` hooks, default OS heap 3, not deferred) are **Matching**.
