@@ -2,13 +2,11 @@
 // field, battle and danger tunes, a jingle and the event tune) of which
 // the right one plays for the player's situation, the host's messages
 // that set them, and the sound effect helpers. Placeholder names.
-// NONMATCHING: alone scores 100% but can't be flipped yet: our alone object
-// emits PlaySituationTune after PlaySoundAt (MWCC holds back this extern "C"
-// function with its by-value ObjectRange copy; it comes out after the next C++
-// function, and in place with direct init), so alone.rel's checksum fails. Declared with C++ linkage
-// (PlaySituationTune__Fv in both symbols.txt, its callers in CPlayer.cpp,
-// CCreature.cpp, CMyPlayer_2.cpp and ModeManager.inc) it stays in place and the
-// flipped unit links 5/5 (measured 2026-12-21, left as a proposal).
+// PlaySituationTune has C++ linkage (PlaySituationTune__Fv): as an extern "C"
+// function with its by-value ObjectRange copy MWCC held it back and emitted it
+// after PlaySoundAt, while the original has it right after PsOn_02DC. The
+// alone unit (unk_09F174) is Matching.
+// NONMATCHING (client):
 // Client PlaySituationTune is 98.7%, a register permutation (the original
 // gives danger r31, the statics' base r30 and p r29; we give r31/r30/r29 to
 // base, p and danger, as the alone original does).
@@ -87,7 +85,7 @@ static u8 sSoundVolume;
 static volatile int sPlaying;
 static u8 sPlayingVolume;
 
-extern "C" void PlaySituationTune();
+void PlaySituationTune();
 
 extern "C" void fn_3_8381C() {
     sField.mId = 0xFF;
@@ -303,7 +301,7 @@ extern "C" void PsOn_02DC(const int* msg) {
 }
 
 // Plays the tune for the player's situation.
-extern "C" void PlaySituationTune() {
+void PlaySituationTune() {
     CCreature* p = gLocalPlayer;
     if (sPaused) {
         fn_80029764();

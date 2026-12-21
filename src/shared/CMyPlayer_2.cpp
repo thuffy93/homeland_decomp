@@ -1057,7 +1057,7 @@ extern "C" void UseItemOnPointed(CMyPlayer* p, CItem* item) {
     }
 }
 
-extern "C" void PlaySituationTune(); // (placeholder)
+void PlaySituationTune(); // (placeholder)
 
 void CMyPlayer::VC8(CCreature* other, int a) {
     CCreature::VC8(other, a);

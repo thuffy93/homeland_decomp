@@ -2155,7 +2155,7 @@ extern "C" void IntersectArcs(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f3
     *hi = WrapAngle(*hi);
 }
 
-extern "C" void PlaySituationTune();
+void PlaySituationTune();
 
 // After letting go: the chain it leads drops its model flag.
 extern "C" void OnCreatureLetGo(CCreature* c, bool held, bool holding) {

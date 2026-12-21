@@ -1635,7 +1635,7 @@ config.libs += [
             Object(NonMatching, "alone/CZone.cpp", source="shared/CZone.cpp"),
             Object(NonMatching, "alone/unk_09EEF8.cpp"),
             Object(Matching, "alone/unk_09F090.cpp"),
-            Object(NonMatching, "alone/unk_09F174.cpp"),
+            Object(Matching, "alone/unk_09F174.cpp"),
             Object(Matching, "alone/unk_0A00F8.cpp"),
             Object(Matching, "alone/unk_0A07F0.cpp"),
             Object(Matching, "alone/SNetStartupTask.cpp"),

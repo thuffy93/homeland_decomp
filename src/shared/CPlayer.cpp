@@ -215,7 +215,7 @@ extern u8 lbl_801ACAA4[];                         // the game's random generator
 
 BindIter RemovePreBinder(CCreature* player, const BindIter& it); // fn_3_34894 (placeholder)
 BindIter RemoveNearBinder(CCreature* player, const BindIter& it); // fn_3_34C40 (placeholder)
-extern "C" void PlaySituationTune(); // (unk_083xxx)
+void PlaySituationTune(); // (unk_083xxx)
 extern "C" void DropIdlePreBinders(CPlayer* player);         // (placeholder)
 u8 HasBinderKind(const CPlayer* player, int mask);          // fn_3_3464C (placeholder)
 void ReleasePreBinders(CPlayer* player);              // fn_3_34E90 (placeholder)

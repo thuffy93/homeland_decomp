@@ -84,7 +84,7 @@ int OSGetResetButtonState(void);
 #if defined(MODULE_ALONE)
 void UpdateLevelUpLog(void);
 void FadeOutMusic(int);
-void PlaySituationTune(void);
+void PlaySituationTune__Fv(void); // unk_08381C.cpp
 void UpdateMusicPause(void);
 void UpdateZoneLoader__Fv(void); // SerLoaderLinear.cpp
 void UpdateSaveWrite__Fv(void); // SaveWrite14B41C.cpp
@@ -216,7 +216,7 @@ void UpdateModeManager() {
             FadeOutMusic(0);
         } else if (r && gModeUpdateType == 2) {
             SetModeUpdateType(0);
-            PlaySituationTune();
+            PlaySituationTune__Fv();
         }
         UpdateMemoryCardOp();
         UpdateZoneLoader__Fv();
