@@ -61,11 +61,11 @@ public:
     int GetStateId();
     u8 CountPreBinders();
     void StartPreBind(void* by, const Vec2* to, const f32* angle, u8 slow);
-    void EndPreBind();
+    void EndPreBind(CCreature* binder); // (the binder is unused)
     u8 HasPreBinder();
     void UpdateBinders();
     void StartBind(CCreature* binder); // (the binder is unused)
-    void EndBind();
+    void EndBind(CCreature* binder); // (the binder is unused)
     virtual u8 CanGuard() const;
     u8 IsBoundBy(CCreature* other);
     virtual int VD0();

@@ -465,7 +465,7 @@ BindIter RemovePreBinder(CCreature* obj, const BindIter& it) {
     }
     player->mBinders.Erase(it.mIndex);
     int index = it.mIndex;
-    monster->EndPreBind();
+    monster->EndPreBind(player);
     player->VE4(monster);
     BindIter next(&player->mBinders);
     next.mIndex = index;
@@ -539,7 +539,7 @@ BindIter RemoveNearBinder(CCreature* obj, const BindIter& it) {
         ((CPlayer*)obj)->VF8();
         fn_3_83E94();
     }
-    monster->EndBind();
+    monster->EndBind((CPlayer*)obj);
     return next;
 }
 #pragma pop

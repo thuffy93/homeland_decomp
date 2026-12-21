@@ -214,7 +214,7 @@ void CMonster::StartPreBind(void* by, const Vec2* to, const f32* angle, u8 slow)
     }
 }
 
-void CMonster::EndPreBind() {
+void CMonster::EndPreBind(CCreature* binder) {
     if (mStates.Get()->GetId() == 2 && !HasPreBinder()) {
         mStates.Change(new (this) StateCMonsterMove);
     }
@@ -249,7 +249,7 @@ void CMonster::StartBind(CCreature* binder) {
     mStates.Change(new (this) StateCMonsterBind);
 }
 
-void CMonster::EndBind() {
+void CMonster::EndBind(CCreature* binder) {
     if (!CanGuard()) {
         mStates.Change(new (this) StateCMonsterMove);
     }
