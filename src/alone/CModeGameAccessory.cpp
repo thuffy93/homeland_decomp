@@ -221,25 +221,36 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
+// The system state is a fade or reset (main.dol's checks, inlined, as in
+// CModeGameFigure.cpp).
+static inline bool Fading45(int s) {
+    bool r = true;
+    if (!((u32)(s - 4) <= 1)) {
+        r = false;
+    }
+    return r;
+}
+static inline bool Fading6(int s) {
+    bool r = true;
+    if (!Fading45(s) && s != 6) {
+        r = false;
+    }
+    return r;
+}
+static inline bool Fading7(int s) {
+    bool r = true;
+    if (!Fading6(s) && s != 7) {
+        r = false;
+    }
+    return r;
+}
 static inline bool Fading() {
     int s = lbl_804605AC;
-    bool r8 = true;
-    bool r7 = true;
-    bool r6 = true;
-    bool r4 = true;
-    if (!(u8)((u32)(s - 4) <= 1)) {
-        r4 = false;
+    bool r = true;
+    if (!Fading7(s) && s != 8) {
+        r = false;
     }
-    if (!r4 && s != 6) {
-        r6 = false;
-    }
-    if (!r6 && s != 7) {
-        r7 = false;
-    }
-    if (!r7 && s != 8) {
-        r8 = false;
-    }
-    return r8;
+    return r;
 }
 
 static inline int FigureKind(int i) {
@@ -691,15 +702,37 @@ void CModeGameAccessory::Teardown() {
 }
 
 static inline Vec2 SpotCenter(const Sprite* s) {
-    Vec2 c;
-    c.x = s->x + s->w / 2;
-    c.y = s->y + s->h / 2;
-    return c;
+    return Vec2(s->x + s->w / 2, s->y + s->h / 2);
 }
 
 // The question before taking off every accessory.
 static const char sClearText[] = "\x83\x41\x83\x4e\x83\x5a\x83\x54\x83\x8a\x81\x5b\x82\xf0\x82\xba\x82\xf1\x82\xd4\x82\xcd\x82\xb8\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x81\x48";
 static const char* sClearQuestion[1] = {sClearText};
+
+// How far the direction from `from` to `to` is from the stick direction
+// dir. An inline in the original: its want, angle and a sit below the yes/no
+// menu's point on the stack, the first created lowest.
+static inline f32 DirDistance(int dir, const Vec2* from, const Vec2* to) {
+    Angle want;
+    want.value = GetDirAngle(dir);
+    f32 angle;
+    fn_800087E0(&angle, from, to);
+    Angle a;
+    a.value = angle;
+    return a.Distance(want);
+}
+
+static inline u8 PadHeld(PlayerPad* pad, int bit) {
+    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
+}
+
+static inline u8 PadRepeat(PlayerPad* pad, int bit) {
+    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+}
+
+static inline u8 PadPressed(PlayerPad* pad, int bit) {
+    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mPressed >> bit) & 1 : 0;
+}
 
 void CModeGameAccessory::Input() {
     if (OpenMenuCount(mMenus)) {
@@ -709,7 +742,7 @@ void CModeGameAccessory::Input() {
     if (PadConfirmHeld(&mPad)) {
         int cursor = mCursor;
         if (cursor >= 4 && cursor <= 18) {
-            int item = cursor + mPage * 15 - 4;
+            int item = cursor - 4 + mPage * 15;
             if (fn_80006C40(item)) {
                 if (mWorn[mPage] != item) {
                     fn_80029D18(0x10);
@@ -732,18 +765,18 @@ void CModeGameAccessory::Input() {
         }
         return;
     }
-    if (fn_80022DE0(&mPad) ? (lbl_8030A138[mPad.mPort].mButtons >> 12) & 1 : 0) {
+    if (PadHeld(&mPad, 12)) {
         mCursor = 21;
         Leave();
     }
     int dir = -1;
-    if (fn_80022DE0(&mPad) ? (lbl_8030A138[mPad.mPort].mRepeat >> 27) & 1 : 0) {
+    if (PadRepeat(&mPad, 27)) {
         dir = 8;
-    } else if (fn_80022DE0(&mPad) ? (lbl_8030A138[mPad.mPort].mRepeat >> 26) & 1 : 0) {
+    } else if (PadRepeat(&mPad, 26)) {
         dir = 0;
-    } else if (fn_80022DE0(&mPad) ? (lbl_8030A138[mPad.mPort].mRepeat >> 24) & 1 : 0) {
+    } else if (PadRepeat(&mPad, 24)) {
         dir = 12;
-    } else if (fn_80022DE0(&mPad) ? (lbl_8030A138[mPad.mPort].mRepeat >> 25) & 1 : 0) {
+    } else if (PadRepeat(&mPad, 25)) {
         dir = 4;
     }
     if (dir != -1) {
@@ -752,14 +785,10 @@ void CModeGameAccessory::Input() {
         Vec2 from = SpotCenter(&sCursorSpots[best]);
         for (u32 i = 0; i < 22; i++) {
             if (i != mCursor) {
-                Vec2 to = SpotCenter(&sCursorSpots[i]);
-                Angle want;
-                want.value = GetDirAngle(dir);
-                f32 angle;
-                fn_800087E0(&angle, &from, &to);
-                Angle a;
-                a.value = angle;
-                if (!(a.Distance(want) > 0.5235988f)) {
+                Vec2 to; // written out: the original builds it x first, unlike from
+                to.x = sCursorSpots[i].x + sCursorSpots[i].w / 2;
+                to.y = sCursorSpots[i].y + sCursorSpots[i].h / 2;
+                if (!(DirDistance(dir, &from, &to) > 0.5235988f)) {
                     f32 d = Vec2Distance(&from, &to);
                     if (bestDist < 0.0f || bestDist > d) {
                         best = i;
@@ -782,10 +811,10 @@ void CModeGameAccessory::Input() {
         }
     }
     if (mFigure) {
-        if (fn_80022DE0(&mPad) ? (lbl_8030A138[mPad.mPort].mPressed >> 20) & 1 : 0) {
+        if (PadPressed(&mPad, 20)) {
             mTurn = -0.20943952f;
         }
-        if (fn_80022DE0(&mPad) ? (lbl_8030A138[mPad.mPort].mPressed >> 21) & 1 : 0) {
+        if (PadPressed(&mPad, 21)) {
             mTurn = 0.20943952f;
         }
     }
@@ -948,15 +977,15 @@ void CModeGameAccessory::LoadFigure() {
         DestroyAnimGroup(mFigureAnim);
         mFigureAnim = NULL;
     }
-    if (HasParts(lbl_804D6DD8)) {
-        const FigureModel* spec = &sFigureModels[lbl_804D6DD8];
-        mFigure = CreateModuleInstance(spec->mModel, 0, 0, 5);
+    int kind = lbl_804D6DD8;
+    if (HasParts(kind)) {
+        mFigure = CreateModuleInstance(sFigureModels[kind].mModel, 0, 0, 5);
         if (!mFigure) {
             while (true) {
             }
         }
         AddToDrawList(mFigure);
-        mFigureAnim = CreateAnimGroup(spec->mAnim, 0, 0, 5);
+        mFigureAnim = CreateAnimGroup(sFigureModels[kind].mAnim, 0, 0, 5);
         if (!mFigureAnim) {
             while (true) {
             }
@@ -972,7 +1001,7 @@ void CModeGameAccessory::LoadFigure() {
         inst->mRot.x = WrapAngle(inst->mRot.x);
         inst->mRot.y = WrapAngle(inst->mRot.y);
         inst->mRot.z = WrapAngle(inst->mRot.z);
-        f32 s = spec->mScale;
+        f32 s = sFigureModels[kind].mScale;
         inst->mScale.x = s;
         inst->mScale.y = s;
         inst->mScale.z = s;
