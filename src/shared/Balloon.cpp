@@ -8,11 +8,17 @@
 // - fn_3_B714: the original adds the pool's 0.0f at three compares (ax vs
 //   304, *y vs 440, *x vs 624); mwcc folds a literal `+ 0.0f` in every
 //   spelling. A zero passed through an inline parameter survives (95.6 ->
-//   97.1) but nothing shows what the zero was, so it is not used.
+//   97.1) but nothing shows what the zero was, so it is not used. A local
+//   `f32 w = 0.0f` added at the three compares also survives (99.6, the rest
+//   an f0/f1 swap at the divides); not used for the same reason. The three
+//   are the far-edge tests (x + w > right), as in Draw's box clamp.
 // - ClearIcon: only register choices differ (p, lead); declaration orders
 //   and loop forms don't fix them.
 // Notes (2026-12-16):
-// - Draw (97.4): 304.0f and 5.0f sit in the other order in the constant
+// - Draw (97.5): left and top are declared before the box size, which
+//   gives the original's float registers; the integer save registers are
+//   still permuted (this r30/owner r26 where the original has r31/r27).
+//   304.0f and 5.0f sit in the other order in the constant
 //   pool (5.0f lands first in every spelling of the shift expression tried,
 //   with the compare's 304.0f as written); this also moves fn_3_B714's
 //   304.0f loads. The wait mark's colour copy sits above the other colour
@@ -337,6 +343,8 @@ void Balloon::Draw(CCreature* owner, int height) {
     int tabH = 0;
     bx -= rows * 2;
     by -= lineH * 3;
+    f32 left;
+    f32 top;
     f32 boxWidth = boxW + 16;
     f32 boxHeight = textH;
     sx = bx;
@@ -370,7 +378,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         bx = 640.0f;
         edges |= sEdgeRight;
     }
-    f32 left = bx;
+    left = bx;
     u8 right = 0;
     if (left > 304.0f) {
         right = 1;
@@ -382,7 +390,7 @@ void Balloon::Draw(CCreature* owner, int height) {
     if (left + boxWidth - 16.0f > 624.0f) {
         left = 16.0f + (624.0f - boxWidth);
     }
-    f32 top = by;
+    top = by;
     if (unk104 || logCount != 0) {
         TextColor other = sColorEnemy;
         TextColor color;
@@ -1216,7 +1224,7 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
         b->AddIcon(ch);
         b->mWait = b->mSpeed;
 #ifndef MODULE_SERVER
-        if (fn_3_B5F8(b, c)) {
+        if (fn_3_B5F8(b, ch)) {
             if (lbl_3_data_1B298 == owner->mId) {
                 fn_3_84288();
             } else {
