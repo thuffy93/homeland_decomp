@@ -9,21 +9,27 @@
 // NONMATCHING: draft. Notes for the rest:
 // - V10C, V114, V120, V128, CanGuard, V70 and GetWatchers are const methods
 //   (the original hoists the first load from this above the prologue stores,
-//   which MWCC only does for a const this). RelationC6550 may match with const
-//   pointer parameters, but its script callers would need retyping too.
-// - FaceTarget: the original keeps the watcher list in memory (store of 0,
-//   copy, reload); SCreatureList::operator[] returning a reference plus
-//   "SCreatureList list(0); list = GetWatchers(3);" gives ~98.5%. The
-//   "if (V4C()->IsActionBlocked()) return;" branch is still laid out
-//   differently (beq over a b); nested ifs, a combined condition, early
-//   returns and an inline helper did not change it.
-// - V90: the registers are the original's cycle shifted by 7 (alone); the
-//   declaration order here gives the right order, the starting register is
-//   still off. The 0x1F4 locals want team first in alone, id first on the
-//   server (as SAccountPlayer::SendAppear has it per module).
-// - ShareExp: the original reads the first mMoney through a base pointer
-//   (lwzx), ours folds the offset; Stats/StatsDirect swaps and a local for
-//   the value made it worse.
+//   which MWCC only does for a const this).
+// - RelationC6550: the same hoist (the mPlayerIndex load above the LR store)
+//   needs the player parameter to be a const pointer: with
+//   "int RelationC6550(void* monster, const void* player)" both copies are
+//   exact (a const cast inside the body does nothing). That renames the
+//   symbol (__FPvPCv) and changes the declarations in BrainScript1402A8.cpp
+//   and ScriptCreatures141660.cpp (their code is unchanged), so it waits.
+// - V90: the original passes m162 to HostWriteS8 with no extsb, so the field
+//   is s8 (SCreature.h; SAbio's note says the same). With an s8 field and
+//   "s8 c" the instructions match in alone (98.26 -> 98.54) but the server
+//   drops (96.67 -> 96.34). What is left in alone is the register cycle: the
+//   colouring order is the original's rotated (ours colours m4A..hp first,
+//   the original noWarp, this, id..mask first). The server copy loads kind
+//   right after hp and id before x/y, so its source order differs. Moving
+//   team/id2, facing or look to other declarations did not fix the cycle.
+// - ShareExp: the original reads the first mMoney as lwzx off
+//   gMonsterStats - 1708 (the field offset folded into the base), ours as
+//   add + lwz -1708; Stats/StatsDirect swaps, indexing by kind - 0x27, a
+//   Money() helper, a reference or pointer local all fail. The two Round
+//   results also use the 648 conversion slot where ours use 640 (ternary,
+//   if/else, int-returning Round, no share local: no change).
 // - SMonsterLeft, fn_2_C6D84: alone only, register swaps; the server copies
 //   are exact with this source.
 #include "game/MaxPlayers.h"
@@ -710,6 +716,7 @@ int RelationC6550(void* monster, int player) {
 }
 
 // Picks the player to fight from two candidates.
+// (ChooseTarget, V120 and FaceTarget are built at optimization level 2.)
 #pragma push
 #pragma optimization_level 2
 void SMonster::ChooseTarget(u16 a, u16 b) {
@@ -734,7 +741,6 @@ void SMonster::ChooseTarget(u16 a, u16 b) {
         mTarget = 0xFFFF;
     }
 }
-#pragma pop
 
 SCreature* SMonster::V120() const {
     SCreature* c = mZone->Find(mTarget);
@@ -746,29 +752,30 @@ SCreature* SMonster::V120() const {
 
 // Faces the player it fights, choosing another when that one is gone.
 void SMonster::FaceTarget() {
-    if ((CanGuard() || V70()) && mHp > 0) {
-        if (V4C()->IsActionBlocked()) {
-            return;
-        }
-        SCreature* c = mZone->Find(mTarget);
-        if (!c || c->mHp <= 0) {
-            mTarget = 0xFFFF;
-            // Only the first watcher is ever looked at (the original is laid
-            // out as a loop that always stops after it).
-            SCreatureList list = GetWatchers(3);
-            for (int i = 0; i < list.mCount; i++) {
-                if (list[i]->mHp > 0) {
-                    mTarget = WorldKeyB(list[i])->mId;
-                }
-                break;
+    if (!(CanGuard() || V70()) || mHp <= 0 || V4C()->IsActionBlocked()) {
+        return;
+    }
+    SCreature* c = mZone->Find(mTarget);
+    if (!c || c->mHp <= 0) {
+        mTarget = 0xFFFF;
+        // Only the first watcher is ever looked at (the original is laid
+        // out as a loop that always stops after it). The empty count is
+        // stored before the copy, as in the original.
+        SCreatureList list(0);
+        list = GetWatchers(3);
+        for (int i = 0; i < list.mCount; i++) {
+            if (list[i]->mHp > 0) {
+                mTarget = WorldKeyB(list[i])->mId;
             }
-        }
-        SCreature* target = mZone->Find(mTarget);
-        if (target) {
-            Face(target);
+            break;
         }
     }
+    SCreature* target = mZone->Find(mTarget);
+    if (target) {
+        Face(target);
+    }
 }
+#pragma pop
 
 // The chance a player who starts fighting it gets the first turn.
 f32 SMonster::EscapeChance(SCreature* player) {
@@ -1056,6 +1063,7 @@ void SMonster::ShareExp() {
     }
     if (mZone->PlayerAverage() >= 0x400) {
         // A 0x19-byte result for each player.
+        mpsStream* out;
         u8 buffer[SCreatureList::MAX * 0x19];
         MsgWriter writer(buffer, SCreatureList::MAX * 0x19);
         for (u32 i = 0; i < count; i++) {
@@ -1074,7 +1082,7 @@ void SMonster::ShareExp() {
             }
         }
         mZone->Touch();
-        mpsStream* out = (mpsStream*)gSManualMsgSender.Begin(0x26E);
+        out = (mpsStream*)gSManualMsgSender.Begin(0x26E);
         out->WriteS16(mId);
         out->WriteU32(writer.Size());
         out->WriteData(writer.Begin(), writer.Size());
