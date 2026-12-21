@@ -64,7 +64,8 @@ f32 NormalizeAngle(f32 angle);
 
 // The host's creature base: cleared flags, then set up facing nowhere.
 Creature::Creature(int type, int kind) {
-    for (int i = 2; i >= 0; i--) {
+    int i = 3;
+    while (i--) {
         ((u8*)this)[0x21 + i] = 0;
     }
     f32 facing = NormalizeAngle(0.0f);
@@ -316,12 +317,13 @@ u8 CCreature::GetBaseMind() {
 
 extern "C" u8 fn_3_87650(CCreature* c);
 
-// The power a charged attack takes at a charge level.
-static inline s16 ChargeCost(u8 level, int charge) {
-    if (charge == 0) {
+// The power a charged attack takes at a charge level (the shape of
+// STechniqueDirectAttack.inc's AttackCost).
+static inline int ChargeCost(int skill, u8 level) {
+    int base;
+    if (skill == 0) {
         return 0;
     }
-    int base;
     switch (level) {
     case 1:
     case 2:
@@ -329,16 +331,12 @@ static inline s16 ChargeCost(u8 level, int charge) {
         base = 14;
         break;
     default:
-        base = (int)(13.5 * (level - 1) - 23.5);
+        base = 13.5 * (level - 1) - 23.5;
         break;
     }
-    f32 r = pow((f32)((charge - 1) / 33.0), 0.26f);
-    int cost = (int)(base * (1.0 + charge / 12.0f) / (3.0 + 37.0 * (1.0 - r)));
-    s16 out = 1;
-    if (cost >= 1) {
-        out = cost;
-    }
-    return out;
+    f32 p = pow((f32)((skill - 1) / 33.0), 0.26f);
+    int cost = base * (1.0 + skill / 12.0f) / (3.0 + 37.0 * (1.0 - p));
+    return cost < 1 ? 1 : cost;
 }
 
 #ifdef CREATURE_HOST
@@ -347,11 +345,19 @@ extern "C" bool fn_2_207E0(CCreature* c) {
 }
 #endif
 
+// The level read as an int (the original narrows it back to a u8).
+static inline int LevelOf(CCreature* c) {
+    return c->mLevel;
+}
+
 // The attack: the force, raised by a charge the creature has the power for.
 int CCreature::GetAttack(int hand) {
     s16 attack = (u8)GetForce();
     if (hand == 0 && fn_3_87650(this) && m20 > 0) {
-        if (mPower >= ChargeCost(mLevel, m20)) {
+        int skill = m20;
+        u8 level = LevelOf(this);
+        s16 cost = ChargeCost(skill, level);
+        if (mPower >= cost) {
             int charge = m20;
             if (charge <= 0) {
                 while (true) {
@@ -604,9 +610,9 @@ extern "C" u8 fn_3_8621C(CCreature* self, Camera* area, const Vec2* from, const 
     }
     Vec2 to = *from;
     fn_800088D0(&to, angle, range);
-    f32 best = range;
     f32 dx = to.x - from->x;
     f32 dy = to.y - from->y;
+    f32 best = range;
     u8 clear = 1;
     CreatureIter it = AreaCreatures(area);
     for (; it.mCur < it.mEnd; it.Next()) {
