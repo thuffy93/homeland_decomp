@@ -625,23 +625,55 @@ struct FollowerRing {
     }
 };
 
+// Walks a follower ring by index (as PartyIter in
+// STechniqueSpellPlasmaDash.cpp).
+struct FollowerIter {
+    FollowerIter(FollowerRing* ring) {
+        mRing = ring;
+        mIndex = 0;
+    }
+    bool More() { return mIndex < mRing->mCount; }
+    // (read as a u32, as in PartyIter and SAccountPlayer.cpp's FollowerIter:
+    // the original reloads the index here but reuses the loop's count)
+    SCreature* Get() { return mRing->At(*(u32*)&mIndex); }
+    void Next() {
+        if (mIndex < mRing->mCount) {
+            mIndex++;
+        }
+    }
+
+    // A destructor keeps the iterator in memory, as in the original.
+    ~FollowerIter() {}
+
+    FollowerRing* mRing;
+    int mIndex;
+};
+
+// NONMATCHING (98.7%): the players array and the base register swap (r30/r31),
+// the name temp sits above the Make copy (0x14 against 0x10), and `point`
+// is narrowed at the call (an int parameter, as Zone13553C; scored 97.4%
+// with the symbol renamed, so not kept). Tried without gain: the follower
+// walk as an inline function, a named or reference-bound name value, the
+// locals declared in other orders.
 void Zone1357D0(ScriptValue* names, int map, u16 point, int a, int b) {
+    SPlayer* p;
     ScriptObject* obj = CheckScriptZero(names);
-    SCreature* players[0x12];
-    for (int k = 0x12; k-- > 0;) {
+    SCreature* players[MAX_PLAYERS];
+    for (int k = MAX_PLAYERS; k-- > 0;) {
         players[k] = 0;
     }
     u32 zone = 0;
     for (int i = 0; i < GetScriptSlot(obj, 0).ToInt(); i++) {
-        SPlayer* p = WorldKeyB(WorldLookup(ScriptNameId(ScriptValueText(&GetScriptElement(obj, i)))));
-        FollowerRing* ring = (FollowerRing*)((u8*)p + 0x504);
-        for (int j = 0; j < ring->mCount; j++) {
-            SCreature* f = ring->At(j);
-            if (!ScriptArrayContains(obj, &ScriptValue::Make(ScriptRawOf((u8*)f + 0x60)))) {
+        p = WorldKeyB(WorldLookup(ScriptNameId(ScriptValueText(&GetScriptElement(obj, i)))));
+        FollowerIter it((FollowerRing*)((u8*)p + 0x504));
+        for (; it.More(); it.Next()) {
+            SCreature* f = it.Get();
+            ScriptValue v = ScriptValue::Make(ScriptRawOf((u8*)f + 0x60));
+            if (!ScriptArrayContains(obj, &v)) {
                 p->RemoveFollower(f);
             }
         }
-        for (int k = 0; k < 0x12; k++) {
+        for (int k = 0; k < MAX_PLAYERS; k++) {
             if (!players[k]) {
                 players[k] = (SCreature*)p;
                 break;

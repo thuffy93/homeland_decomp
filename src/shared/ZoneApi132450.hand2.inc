@@ -71,16 +71,16 @@ void Zone132FD4(int name) {
 #endif
 }
 
+static inline MarkEntry* MarkAt(int i) {
+    return &((MarkEntry*)&SBD_A9624)[(u16)i];
+}
+
 void Zone1338C8(int id) {
     if (sMarkCount < 0x20) {
         u16 i = sMarkCount++;
         sMarks[i].mId = id;
-        sMarks[i].mHit = 0;
+        MarkAt(i)->mHit = 0;
     }
-}
-
-static inline MarkEntry* MarkAt(int i) {
-    return &((MarkEntry*)&SBD_A9624)[(u16)i];
 }
 
 void Zone133904(int id) {
