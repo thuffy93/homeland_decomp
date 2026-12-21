@@ -19,17 +19,20 @@
 //   temporaries in the original (36(r1)); a named local or a DrawQuad inline
 //   for the mark doesn't put it there. `(int)owner->unk2 == 0x249` gives the
 //   original's cmpwi (+0.1) but is a cast only for the compiler; not used.
-// - fn_3_9EA0 (96.4): the stack order differs (original: up 24, the range
-//   36, eye 48, side 60, above 72; ours puts the range and up above eye).
-//   Building side and above with Vec3's constructor or as call temporaries
-//   doesn't move them. Copying the eye as a Vec3 makes mwcc defer the
-//   function past fn_3_A328 in .text.
-// - AddIcon (95.2): the original compares c unsigned (cmplwi 10, and three
+// - fn_3_9EA0 (99.1): the stack order (up 24, the range 36, eye 48, side 60,
+//   above 72) comes from declaring above, side and eye first; mwcc gives the
+//   first-declared local the highest slot. Left: the save registers of the
+//   entry pointer and its offset are swapped, and the scheduling around the
+//   MakePlane call. Copying the eye as a Vec3 makes mwcc defer the function
+//   past fn_3_A328 in .text.
+// - AddIcon (97.8): the original compares c unsigned (cmplwi 10, and three
 //   separate cmplwi for the voicing marks where ours folds two into a range).
 //   `(u16)c == ...` reproduces the voicing chain but costs a saved register;
-//   a switch gives a signed binary search. The original adds before taking
-//   2 off the voicing pointer; `at -= 2` as its own statement does that but
-//   scores lower overall.
+//   a switch gives a signed binary search; unsigned constants (10u, 0x814Au)
+//   give the cmplwi but still fold the pair (+0.2) and are not used. The
+//   original adds before taking 2 off the voicing pointer (`at -= 2` as its
+//   own statement), but puts the length before the pointer in the add;
+//   `&at[n]`, `n + at` and `at + n` all give the pointer first.
 // - fn_3_A4B8: the original's IsLead tests read the byte and the u16 copy
 //   from different registers; `IsLead(c)` and naming orders score lower.
 #include "types.h"
@@ -635,12 +638,18 @@ static inline f32 Max(f32 limit, f32 v) {
 // names only within range, balloons higher the farther they are.
 #ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight) {
+    Vec3 above;
+    Vec3 side;
+    Vec3 eye;
+    f32 sn;
+    f32 cs;
+    BalloonEntry* e;
     BalloonEntry entries[65];
     int count = 0;
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
         r.Next();
-        BalloonEntry* e = &entries[count];
+        e = &entries[count];
         if (!c->FieldCheckA()) {
             continue;
         }
@@ -682,7 +691,9 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
     GXGetViewportv(sViewport);
     fn_8002FF78();
     Camera* cam = &gCamera;
-    Vec3 eye(cam->mFollow.mCur.mFocus.x, cam->mFollow.mCur.mFocus.y, cam->mFollow.mCur.mFocus.z);
+    eye.x = cam->mFollow.mCur.mFocus.x;
+    eye.y = cam->mFollow.mCur.mFocus.y;
+    eye.z = cam->mFollow.mCur.mFocus.z;
     f32 yaw = cam->mFollow.mRoll;
     if (yaw > 0.0f) {
         yaw = 90.0f + yaw;
@@ -696,16 +707,14 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
         yaw -= 360.0f;
     }
     f32 angle = 6.2831855f * -yaw / 360.0f;
-    f32 sn = sin(angle);
-    f32 cs = cos(angle);
-    Vec3 side;
-    side.y = eye.y;
+    sn = sin(angle);
+    cs = cos(angle);
     side.x = eye.x + 10.0f * sn;
     side.z = eye.z + 10.0f * cs;
-    Vec3 above;
-    above.x = eye.x;
+    side.y = eye.y;
     above.y = 100.0f + eye.y;
     above.z = eye.z;
+    above.x = eye.x;
     MakePlane((Plane*)sPlane, &eye, &side, &above);
     sPlaneD = sPlane[0] * cam->mFollow.mCur.mTarget.x + sPlane[1] * cam->mFollow.mCur.mTarget.y +
               sPlane[2] * cam->mFollow.mCur.mTarget.z + sPlane[3];
@@ -874,15 +883,18 @@ void Balloon::AddIcon(u16 c) {
         if (col == 0) {
             at = Line(line - 1);
             if (line > 0) {
-                at = fn_3_BA28(this, line - 1) + at - 2;
+                at += fn_3_BA28(this, line - 1);
+                at -= 2;
             } else {
                 at = 0;
             }
         } else if (line >= 3) {
             at = Line(2);
-            at = fn_3_BA28(this, 2) + at - 2;
+            at += fn_3_BA28(this, 2);
+            at -= 2;
         } else {
-            at = col + Line(line) - 2;
+            at = Line(line) + col;
+            at -= 2;
         }
         if (at) {
             u16 prev = *(u16*)at;
