@@ -1608,7 +1608,7 @@ config.libs += [
             Object(Matching, "alone/MenuTeletalkStrategy.cpp", source="shared/MenuTeletalkStrategy.cpp"),
             Object(NonMatching, "alone/unk_0877CC.cpp"),
             Object(NonMatching, "alone/MenuAccessoryBuyStrategy.cpp"),
-            Object(NonMatching, "alone/MenuFigureBuyStrategy.cpp"),
+            Object(Matching, "alone/MenuFigureBuyStrategy.cpp"),
             Object(NonMatching, "alone/MenuGodTechniqueBuyStrategy.cpp"),
             Object(Matching, "alone/MenuJintoriStatus.cpp", source="shared/MenuJintoriStatus.cpp"),
             Object(Matching, "alone/MenuMasterTechListStrategy.cpp", source="shared/MenuMasterTechListStrategy.cpp"),
