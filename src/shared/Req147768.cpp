@@ -5,10 +5,8 @@
 // placeholders.
 // NONMATCHING: SendChoice (99.4%: the original narrows the u8 a6 with a
 // clrlwi before WriteU8, where SendMessageBox passes its u8 as is; a (u8)
-// cast on it gives 100% but is a no-op cast, so it is left out), Reply
-// (90.6%: the first thread pointer is in r6 and the answer is read before
-// the pop's store; Push/Pop are ScriptStack's inlines as in
-// ScriptThread11A5D0.cpp), AskItems (96%: the original computes the
+// cast on it gives 100% but is a no-op cast, so it is left out; a u32 a6
+// matches too, but Host13E04C's call then gains a clrlwi), AskItems (96%: the original computes the
 // gItemFlags address straight into r30, ours copies it with an mr),
 // Notice147E20, Notice148E9C and ShowText (99.6%, alone only: len and id
 // swap registers; declaring id or p first fixes alone but breaks the exact
@@ -442,8 +440,10 @@ void CancelRequest(Request* r) {
     }
 }
 
-// Resumes the waiting thread with the answer (replaces its top value).
-u8 Reply(Request* r, ScriptValue* answer) {
+// Resumes the waiting thread with the answer (replaces its top value). The
+// answer is taken by value: the original reads it before the pop's store,
+// which mwcc only does for an object it knows nothing else points to.
+u8 Reply(Request* r, ScriptValue answer) {
     ScriptObj* t = r->mWaiter;
     if (t == 0) {
         return 0;
@@ -454,52 +454,47 @@ u8 Reply(Request* r, ScriptValue* answer) {
     }
     t->mStack.Pop();
     ScriptObj* w = r->mWaiter;
-    w->mStack.Push(*answer);
+    w->mStack.Push(answer);
     SBC_C0B08((int)r->mPlayer, (int)r->mWaiter);
     r->mWaiter = 0;
     return 1;
 }
 
-// Answers with a value (by value: the copy is the helper's own).
-static inline u8 ReplyWith(Request* r, ScriptValue v) {
-    return Reply(r, &v);
-}
-
 void ReplyInt149110(Request* r, int v) {
-    ReplyWith(r, ScriptValue::Make((v << 2) | 1));
+    Reply(r, ScriptValue::Make((v << 2) | 1));
 }
 
 void ReplyInt149414(Request* r, int v) {
-    ReplyWith(r, ScriptValue::Make((v << 2) | 1));
+    Reply(r, ScriptValue::Make((v << 2) | 1));
 }
 
 void ReplyInt1495C4(Request* r, int v) {
-    ReplyWith(r, ScriptValue::Make((v << 2) | 1));
+    Reply(r, ScriptValue::Make((v << 2) | 1));
 }
 
 void ReplyInt149610(Request* r, int v) {
-    ReplyWith(r, ScriptValue::Make((v << 2) | 1));
+    Reply(r, ScriptValue::Make((v << 2) | 1));
 }
 
 void ReplyU814937C(Request* r, int v) {
-    ReplyWith(r, ScriptValue::Make(((v << 2) & 0x3FC) | 1));
+    Reply(r, ScriptValue::Make(((v << 2) & 0x3FC) | 1));
 }
 
 void ReplyU81493C8(Request* r, int v) {
-    ReplyWith(r, ScriptValue::Make(((v << 2) & 0x3FC) | 1));
+    Reply(r, ScriptValue::Make(((v << 2) & 0x3FC) | 1));
 }
 
 void ReplyU16149460(Request* r, int v) {
-    ReplyWith(r, ScriptValue::Make(((v << 2) & 0x3FFFC) | 1));
+    Reply(r, ScriptValue::Make(((v << 2) & 0x3FFFC) | 1));
 }
 
 void ReplyU161494AC(Request* r, int v) {
-    ReplyWith(r, ScriptValue::Make(((v << 2) & 0x3FFFC) | 1));
+    Reply(r, ScriptValue::Make(((v << 2) & 0x3FFFC) | 1));
 }
 
 void RequestDone(Request* r) {
     SendPlayerNotice(r, 0x227);
-    ReplyWith(r, ScriptValue::Make(-0xB));
+    Reply(r, ScriptValue::Make(-0xB));
 }
 
 int AskChoice(Request* r, int choice) {
@@ -549,14 +544,14 @@ void ReplyText(Request* r, int len, const char* text) {
 void ReplyObject(Request* r, int id) {
     void* o = SBC_8001983C(gNetObjects, id);
     if (o != 0) {
-        ReplyWith(r, ScriptValue::Make(ScriptRawOf((u8*)o + 0x60)));
+        Reply(r, ScriptValue::Make(ScriptRawOf((u8*)o + 0x60)));
         return;
     }
-    ReplyWith(r, gScriptNil);
+    Reply(r, gScriptNil);
 }
 
 void ReplyOne(Request* r) {
-    ReplyWith(r, ScriptValue::Make(1));
+    Reply(r, ScriptValue::Make(1));
 }
 
 void TextDone(Request* r) {
@@ -627,7 +622,7 @@ int Notice148A34(Request* r, int v) {
 
 // Answers with a result and a list of ids.
 void ReplyList(Request* r, u8 count, u16* ids, int result) {
-    if (ReplyWith(r, ScriptValue::Make((result << 2) | 1))) {
+    if (Reply(r, ScriptValue::Make((result << 2) | 1))) {
         for (int i = 0; i < count; i++) {
             SetScriptElement(r->mList, i, ScriptValue::Make((ids[i] << 2) | 1));
         }
@@ -636,7 +631,7 @@ void ReplyList(Request* r, u8 count, u16* ids, int result) {
 
 // Answers with a result and objects (kept in the request).
 void ReplyObjects(Request* r, u8 count, u16* ids, int result) {
-    if (ReplyWith(r, ScriptValue::Make((result << 2) | 1))) {
+    if (Reply(r, ScriptValue::Make((result << 2) | 1))) {
         r->mCount = count;
         r->mResult = result;
         for (int i = 0; i < count; i++) {
@@ -928,6 +923,6 @@ int ServerAskDD7EC(Request* r) {
 
 void NilDone(Request* r) {
     SendPlayerNotice(r, 0x227);
-    ReplyWith(r, gScriptNil);
+    Reply(r, gScriptNil);
 }
 #endif
