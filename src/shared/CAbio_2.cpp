@@ -14,6 +14,26 @@
 // - fn_3_F50C: a result view with mValues[3] and mArgs[3] gives the original's
 //   instructions with other registers (93.7); no declaration order fixes them.
 // - fn_3_108B0, PhenomenonResult::Write: no other optimizer pragma does better.
+// Tried without success (2026-12-20):
+// - Trigger: exact (both copies) when declared const, which lets the flag load
+//   go above the r31 save. It needs StateCC.h and the symbol name changed
+//   (Trigger__12ActionTargetCFP9CCreature), so it is a proposal, not done here.
+//   A const local, cast or inline reading the flag changes nothing.
+// - fn_3_10078: the original stores 0xD0 before the text and loads the text
+//   through addi + lwz 0 (its address made early). That store order alone
+//   scores 82; the text as a void*/const char* table entry, through an inline
+//   (by value or reference) or with any optimizer pragma never gives the addi.
+// - fn_3_10944: `int end` gives the original's cmpwi and leaves one lwz out of
+//   place, but scores lower (95.7); no order of StartReflect's stores helps.
+// - fn_3_FCBC: `else { return; }` gives the original's b/b shape but hoists
+//   &e above the branch (93.6); a switch or a u8 local is worse.
+// - Apply: the original stores 0xAF before the text; with that order only the
+//   0xAE register differs (99.62), in all 720 orders of the record's first stores.
+// - fn_3_F50C: the result view (93.7) under 34 declaration orders: 94.1 at best.
+// - fn_3_E724, fn_3_F038, fn_3_DEDC: two instructions scheduled apart; no
+//   statement order, temporary or InitDamage store order moves them.
+// - fn_3_DC14: regdiag says FaceActor's flag takes r3 in the original; writing
+//   FaceActor out at the first site scores 98.0; the flag and missed types don't help.
 // Alone builds it as alone/CAbio (src/alone/CAbio.cpp includes this file):
 // the same 57 functions after one host one, PhenomenonResult::Write.
 #ifdef MODULE_ALONE
