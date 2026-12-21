@@ -633,13 +633,14 @@ static inline int PowerOf(CCreature* c) {
 }
 
 // Whether the player can use an item now.
-// NONMATCHING (98.2%): the original shares one zero between the two flags
-// (li r31,0; mr r29,r31); `bound = held = 0;` under `#pragma
-// optimization_level 2` reproduces it (100%), not kept: a pragma used only to
-// steer the compiler. Neither change alone works.
+// The original shares one zero between the two flags (li; mr), which only
+// the chained assignment at optimization level 2 reproduces.
+#pragma push
+#pragma optimization_level 2
 extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
-    u8 held = 0;
-    u8 bound = 0;
+    u8 held;
+    u8 bound;
+    bound = held = 0;
     if (p->V74() || p->V78()) {
         bound = 1;
     }
@@ -711,6 +712,7 @@ extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
     }
     return ok;
 }
+#pragma pop
 
 // Warps the player (sending the warp to the host); with wait set, it
 // first waits for the host's reply.
