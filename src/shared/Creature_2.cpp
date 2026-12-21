@@ -18,6 +18,14 @@
 //   They are extern "C" here; with C++ linkage (as alone's names
 //   GroundType__FP9CCreature and IsBlockedAt__FP9SCreatureP4Vec2 show) the
 //   order and the pool match. Needs the client symbols renamed.
+// - 2026-12-20: fn_2_1F9DC and FindSpot colour the parameters (search, st)
+//   above the hoisted locals in the original; ours colours them last. With
+//   bool found, fn_2_1F9DC keeps found in r3 as the original does but drops
+//   to 94.7 (colouring). Declaration orders (declorder: FindSpot 95.85 at
+//   best), distance/spread swapped and an inline for the step-and-test of
+//   fn_3_86D94 (93.9) did not help. GetMaxPower: no single pragma, local
+//   or operand order moves the int-to-float constant's load. AddPower:
+//   (s16)GetMaxPower() in the assignment adds a copy (96.4).
 #include "game/CCreature.h"
 #include "game/StateCC.h"
 #include "game/Camera.h"
