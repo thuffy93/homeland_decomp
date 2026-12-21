@@ -5,14 +5,16 @@
  * receive FIFO is read with 0x28000000 | (n << 8), the transmit FIFO written
  * with 0x68000000 (data) or 0x63000000 (AT commands), and responses come
  * through 0x23000000. AVE-TCP calls them by address (src/avetcp/ppp_sci.c).
- * NONMATCHING: 7 functions; 5 differ only in stack slots or frame size
- * (recvsub1, recvsub2, MDMInit, MDMRecvSync, sendsub3).
- * Batch 59: with this compiler an unused but assigned local (ReadReg/
- * WriteReg's `ret`) still takes a stack slot; dropping WriteReg's `ret`
- * fixes recvsub2's frame (0x38 -> 0x30) but breaks MDMRecvSync's, so the
- * original probably used different helpers per function. All 24 orders/forms
- * of ReadReg's and WriteReg's locals: the current one scores best overall.
- * recvsub1: moving cmd's declaration doesn't move its slot. */
+ * NONMATCHING: exiinthandler (registers: the case 30 loop swaps n and
+ * &Line.count, r28/r29) and MDMInit (frame 0x110, the original's 0x120: every
+ * slot sits 16 bytes higher, so the original has 16 more bytes below its last
+ * inlined WriteReg; unused locals in MDMInit's own scope land above the
+ * inlines and don't reproduce it; neither do GetID's/Reset's `ret`).
+ * With this compiler a local the optimizer drops (an unused or dead-assigned
+ * one such as ReadReg/WriteReg's `ret`) still takes a stack slot, and so did
+ * Min4's parameter while Min4 was a `?:`; the if/return form matches
+ * recvsub2 and sendsub3. Batch 59 tried all 24 orders/forms of ReadReg's and
+ * WriteReg's locals: the current one scores best overall. */
 #include <string.h>
 
 #include <dolphin/exi.h>
@@ -126,7 +128,10 @@ static inline void WriteReg(u8 reg, u8 val) {
 }
 
 static inline s32 Min4(s32 x) {
-    return x < 4 ? x : 4;
+    if (x < 4) {
+        return x;
+    }
+    return 4;
 }
 
 static void unlockcallback(s32 chan, OSContext* context) {
@@ -150,6 +155,7 @@ static inline void WaitLock(void) {
 
 /* Starts reading len bytes from the receive FIFO into Recv.buf. */
 static void recvsub1(s32 len) {
+    s32 unused0; /* sizes the original frame (0x30) */
     s32 n;
     u32 start;
     u32 end;
@@ -243,7 +249,8 @@ static void exiinthandler(s32 chan, OSContext* context) {
     s32 left;
 
     if (EXILock(0, 2, exiinthandler)) {
-        isr = ReadReg(0x02) & Regs.imr;
+        isr = ReadReg(0x02);
+        isr &= Regs.imr;
         if (isr == 0) {
             EXIUnlock(0);
             return;
@@ -617,7 +624,9 @@ static void atcommand(const char* s) {
 
 /* Reads what the modem has received into buf; returns the length. */
 s32 MDMRecvSync(u8* buf) {
+    s32 unused0; /* with unused1, sizes the original frame (0x78) */
     u32 cmd;
+    s32 unused1;
     u32 start;
     u32 end;
     u8* head;
@@ -737,7 +746,6 @@ static void sendsub2(void) {
     s32 len;
     s32 room;
     u8* p;
-    u32 last;
     u32 start;
     u32 end;
     u32 cmd;
@@ -748,16 +756,15 @@ static void sendsub2(void) {
     if (len >= room) {
         len = room;
     }
-    last = (u32)(p + len);
     Send.remain -= len;
-    start = OSRoundUp32B(p);
-    end = OSRoundDown32B(last);
     Send.tail = NULL;
-    Send.head = NULL;
     Send.dma = NULL;
+    Send.head = NULL;
     Send.tailLen = 0;
     Send.dmaLen = 0;
     Send.headLen = 0;
+    start = OSRoundUp32B(p);
+    end = OSRoundDown32B(p + len);
     if (start >= end) {
         Send.head = p;
         Send.headLen = len;
@@ -769,9 +776,9 @@ static void sendsub2(void) {
         Send.dma = (u8*)start;
         Send.dmaLen = end - start;
         DCStoreRange(Send.dma, Send.dmaLen);
-        if (end < last) {
+        if (end < (u32)(p + len)) {
             Send.tail = (u8*)end;
-            Send.tailLen = last - end;
+            Send.tailLen = (u32)(p + len) - end;
         }
     }
     EXISelect(0, 2, 4);
