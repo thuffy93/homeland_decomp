@@ -2,7 +2,6 @@
 // player does not have yet, greyed out when unaffordable. The focused
 // one's description and the money (minus its price once chosen) are
 // shown; buying asks for confirmation. Placeholder names.
-// NONMATCHING: draft.
 #include "game/RelMenu.h"
 #include "game/RelFrame.h"
 #include "game/main/Pad.h"
@@ -39,11 +38,13 @@ extern "C" const char* const lbl_2_rodata_5F140[];        // the names
 extern "C" const char* const lbl_2_rodata_5F1A0[];        // the descriptions
 extern "C" const GodTechniqueCost lbl_2_rodata_5F200[];   // the prices
 
+static inline MenuStack* StackOf(Menu* menu) {
+    return menu->mStack;
+}
+
 static inline void SetColor(const TextColor& color) {
     GXSetChanMatColor(4, color);
 }
-
-
 
 static char sEmpty[4] = "";
 static char sMoneyLabel[] = "\x83\x4E\x83\x8A\x83\x41\x83\x7C\x83\x43\x83\x93\x83\x67\x81\x46";
@@ -54,7 +55,7 @@ static const u8 sHidden = 0x20;
 class MenuGodTechniqueBuyStrategy : public MenuStrategy {
 public:
     MenuGodTechniqueBuyStrategy(Menu* menu, BackpackOwner* owner);
-    virtual ~MenuGodTechniqueBuyStrategy();
+    ~MenuGodTechniqueBuyStrategy(); // not virtual: the original vtable has no slot for it
     virtual int Input(int sel, PlayerPad* pad);
     virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
 
@@ -78,8 +79,9 @@ public:
 
 MenuGodTechniqueBuy::MenuGodTechniqueBuy(MenuStack* stack, BackpackOwner* owner) : Menu(stack), mStrategy(this, owner) {
     MenuPoint pos(0x14, 0x8C);
-    u16 count = 0;
-    for (int i = 1; i < 0x16; i++) {
+    int count;
+    int i;
+    for (i = 1, count = 0; i < 0x16; i++) {
         if (!fn_80006E08(i)) {
             count++;
         }
@@ -102,8 +104,9 @@ MenuGodTechniqueBuyStrategy::MenuGodTechniqueBuyStrategy(Menu* menu, BackpackOwn
     for (int i = 0; i < 23; i++) {
         mTechs[i] = 0;
     }
-    int count = 0;
-    for (int i = 1; i < 0x16; i++) {
+    int i;
+    int count;
+    for (i = 1, count = 0; i < 0x16; i++) {
         if (!fn_80006E08(i)) {
             mTechs[count++] = i;
         }
@@ -141,9 +144,9 @@ void MenuGodTechniqueBuyStrategy::DrawItem(int index, const MenuPoint& pos, Menu
         return;
     }
     int id = mTechs[index];
+    int price = lbl_2_rodata_5F200[id].mPrice; // read before the layout stores
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
-    int price = lbl_2_rodata_5F200[id].mPrice;
     if (id == 0) {
         SetColor(lbl_804D91A0);
     } else if (fn_80006E08(id)) {
@@ -190,6 +193,9 @@ int MenuGodTechniqueBuyStrategy::Input(int sel, PlayerPad* pad) {
     return 0;
 }
 
+// Defined after Confirm, where the original has it.
+static int CancelGodTechniqueBuy(void* user, MenuScrollVariable* menu);
+
 // Learns the chosen god technique.
 static int BuyGodTechnique(void* user, MenuScrollVariable* menu) {
     MenuGodTechniqueBuyStrategy* s = (MenuGodTechniqueBuyStrategy*)user;
@@ -200,12 +206,12 @@ static int BuyGodTechnique(void* user, MenuScrollVariable* menu) {
     return 3;
 }
 
-static int CancelGodTechniqueBuy(void* user, MenuScrollVariable* menu) {
-    return 1;
-}
-
 void MenuGodTechniqueBuyStrategy::Confirm() {
     static MenuScrollVariableStrategy::Item sItems[1] = {{lbl_2_rodata_3A9E8, 0, BuyGodTechnique}};
     static const MenuScrollVariable::Desc sDesc = {{1, 0x14, 0x9C, 0x27, 1, 1}, sItems, CancelGodTechniqueBuy};
-    new MenuScrollVariable(MenuPoint(0x140, 0x8C), this, mMenu->mStack, &sDesc);
+    new MenuScrollVariable(MenuPoint(0x140, 0x8C), this, StackOf(mMenu), &sDesc);
+}
+
+static int CancelGodTechniqueBuy(void* user, MenuScrollVariable* menu) {
+    return 1;
 }
