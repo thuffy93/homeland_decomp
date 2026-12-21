@@ -1,26 +1,19 @@
 // The creature manager (client): the object table, creating and finding
 // creatures. RTTI and the table's name call it CCreatureManager; the unit
 // keeps the splitter's name. Placeholder names.
-// NONMATCHING: all 41 functions written; 33 match. CreateMyPlayer and the
-// spawn handlers (PsOn_017C to PsOn_0182) differ mostly in the order the
-// Create* arguments are loaded: the original loads the narrow ones (the
-// id, hp, power, level, CAbio's flags) first, which it does when the
-// Create* parameters are u16/s16/u8. Typing them so means typing the
-// constructors the same way down to CCreature (else Create* gains a
-// clrlwi/extsh), a change across ten units and their symbols; measured,
-// not landed (makes CreateMyPlayer, PsOn_017C, PsOn_017D, PsOn_0182
-// and the CNetPlayer constructor exact). The remote player spawn
-// (PsOn_017E) also differs: the original tests FindCreature's result
-// with an unreachable hang (beq and bne to the same place), left out
-// here; and each FlagReader::Next branches with beq/b where ours has bne.
+// NONMATCHING: all functions written; all but the remote player spawn
+// (PsOn_017E) match. PsOn_017E: the original tests FindCreature's result
+// with an unreachable hang (beq and bne to the same place), left out here;
+// and each FlagReader::Next branches with beq/b where ours has bne.
 // Tried for the branch: == 0, an empty then (alone or with else r =
 // false), a mask or bit variable, r = false first, an int result, a
 // ternary (also ? r : false and ? true : false), if/else assigning both
 // values, an early return true / return r, != 0, the bit test on either
-// side of the &, and the test in a nested inline Test(pos).
-// DrawNames (98.8%): for the icon's alpha the original converts alpha to
-// f32 (fsubs) before the double product with 0.7; (f32)alpha * 0.7 folds
-// to one double conversion here, and the pool's 0.7 and 32.0 swap places.
+// side of the &, and the test in a nested inline Test(pos); the ternary
+// forms under opt_propagation, opt_common_subs or opt_dead_assignments off
+// (constant-propagates mPos instead); 14 single optimizer pragmas around
+// the handler (none helps; optimization_level 2, peephole and scheduling
+// off are worse).
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer.h"
@@ -492,28 +485,33 @@ struct ScreenPos {
     f32 x, y, z;
 };
 
-static TextColor sNameBack = {0, 0, 0x40, 0xFF};
-
 // Draws the names over the creatures.
 #pragma push
 #pragma opt_propagation off
 void DrawNames() {
     static TextColor sHighlight = lbl_804D5CA0;
+    // A local static, after sHighlight in .data (start's DrawPickedCharLabel
+    // has its own).
+    static TextColor sNameBack = {0, 0, 0x40, 0xFF};
+    // Declared up front: the original's saved-register order.
+    CCreature* c;
+    int halfWidth;
+    u8 icons;
     SetScreenProjection();
     lbl_804D7CDC = 20 << 4;
     lbl_804D7CE6 = 2;
-    u8 icons = 0;
+    icons = 0;
     u8* list = (u8*)((CControllablePlayer*)gLocalPlayer)->GetData() + 0x820;
     if (list && TargetingHasMarked(list)) {
         icons = 1;
     }
     ObjectRange range = ObjectRange(&gCamera);
     while (range.mCur < range.mEnd) {
-        CCreature* c = *range.mCur;
+        c = *range.mCur;
         if (IsDrawn(c)) {
             const u8 alpha = c->m36C;
             if (alpha) {
-                Vec3 p = c->mModel->Position();
+                const Vec3& p = c->mModel->Position();
                 ScreenPos pos = {0.0f, 0.0f, 0.0f};
                 pos.x = p.x;
                 pos.y = p.y;
@@ -529,7 +527,7 @@ void DrawNames() {
                 pos.x -= 320.0f;
                 pos.y -= 240.0f;
                 f32 x = pos.x;
-                if (x != 0.0f) {
+                if (x) {
                     f32 limit = 304.0f - half;
                     if (x < -limit) {
                         pos.x = -limit;
@@ -539,10 +537,11 @@ void DrawNames() {
                     pos.y = pos.y * (pos.x / x);
                 }
                 f32 y = pos.y;
-                if (y != 0.0f) {
+                if (y) {
                     f32 limit = 182.0f;
-                    if (y < -limit) {
-                        pos.y = -limit;
+                    f32 low = -limit;
+                    if (y < low) {
+                        pos.y = low;
                     } else if (y > limit) {
                         pos.y = limit;
                     }
@@ -552,7 +551,7 @@ void DrawNames() {
                 pos.y += 240.0f;
                 sNameBack.a = 0.5019608f * alpha;
                 Setup2DColoredDepth();
-                int halfWidth = width / 2;
+                halfWidth = width / 2;
                 DrawFilledRectFadeBorder(pos.x - halfWidth, pos.y - 10.0f, 0, width, 20, 8, &sNameBack);
                 fn_8002FFD4();
                 TextColor color = lbl_804D5C88;
@@ -570,7 +569,11 @@ void DrawNames() {
                     // Two tests of the same flag, as the original has them (the
                     // first branch is always taken when 0x413 is set).
                     if ((((s8*)remote)[0x413] && lbl_804D6DA4 == 0) || lbl_804D6DA4 != 0) {
-                        DrawSmallHpPowerBars(pos.x - halfWidth - 10.0f, pos.y - 32.0, remote, (f32)(alpha * 0.7), 0);
+                        // The original converts alpha to f32, then rounds the
+                        // double product back to f32.
+                        f32 fade = alpha;
+                        fade *= 0.7;
+                        DrawSmallHpPowerBars(pos.x - halfWidth - 10.0f, pos.y - 32.0, remote, fade, 0);
                     }
                 }
             }
