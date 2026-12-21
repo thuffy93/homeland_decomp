@@ -1354,13 +1354,14 @@ void SPlayer::OnBound(SCreature* monster) {
             if (!(state ? state->V18() : false)) {
                 m59E = monster->mId;
                 if (monster) {
+                    const Vec2* to = &monster->mPos;
                     bool moved = 0;
-                    if (mPos.x != monster->mPos.x || mPos.y != monster->mPos.y) {
+                    if (mPos.x != to->x || mPos.y != to->y) {
                         moved = 1;
                     }
                     if (moved) {
                         f32 angle;
-                        fn_800087E0(&angle, &mPos, &monster->mPos);
+                        fn_800087E0(&angle, &mPos, to);
                         if (!(mFlags23 & 0x10)) {
                             mFacing = angle;
                         }
@@ -1765,29 +1766,40 @@ static int MeetBeside(SCreature* a, SCreature* b) {
 }
 
 // The enemies near c that can join its encounter.
+// The zone table's set slots in order (as GodStateDetailView's SlotIter:
+// the end is re-added from the table each time).
+struct TableSlotIter {
+    TableSlotIter(ZoneTable* table) {
+        mTable = table;
+        mCur = (SCreature**)table->mSlots;
+        if (!*mCur) {
+            Next();
+        }
+    }
+    bool More() { return mCur < (SCreature**)mTable->mSlots + ZONE_SLOTS; }
+    void Next() {
+        while (!*++mCur && More()) {
+        }
+    }
+    SCreature** mCur;
+    ZoneTable* mTable;
+};
+
 static u8 GatherAllies(SCreature* c, SCreatureList* list, u8 free, u8 first) {
     ((Camera*)c->mZone)->GetField();
     NearerSortObj order(c);
     EnemyBindableInPreBindDistanceFilterObj filter(c);
     ZoneTable table = c->mZone->Collect((CreaturePredicate*)&filter, (CreatureOrder*)&order);
     u8 found = 0;
-    SCreature** p = (SCreature**)table.mSlots;
-    SCreature** end = p + ZONE_SLOTS;
-    if (!*p) {
-        while (!*++p && p < end) {
-        }
-    }
-    while (p < end) {
-        if (!CanEncounter(*p)) {
-            if (MeetAlly(c, *p, free) == 1) {
-                AddTo(list, *p);
+    for (TableSlotIter it(&table); it.More(); it.Next()) {
+        if (!CanEncounter(*it.mCur)) {
+            if (MeetAlly(c, *it.mCur, free) == 1) {
+                AddTo(list, *it.mCur);
                 found |= 1;
             }
-        } else if (first && MeetBeside(*p, c) == 1) {
-            AddTo(list, *p);
+        } else if (first && MeetBeside(*it.mCur, c) == 1) {
+            AddTo(list, *it.mCur);
             found |= 1;
-        }
-        while (!*++p && p < end) {
         }
     }
     return found;
@@ -3338,7 +3350,8 @@ int SPlayer::CollectChain(u8 withSelf, int max, NearEntry* out, f32 range) {
             f32 d = (fn_8000874C(&pos, &c->mPos) - r) - rc;
             if (!(range > 0.0f) || !(d > range)) {
                 out[n].mCreature = c;
-                out[n++].mDistance = d;
+                out[n].mDistance = d;
+                n++;
                 if (n >= max) {
                     break;
                 }
@@ -3356,7 +3369,8 @@ int SPlayer::CollectChain(u8 withSelf, int max, NearEntry* out, f32 range) {
         SCreature* partner = account->Partner();
         if (partner && partner->AliveStateId() != 2) {
             out[n].mCreature = partner;
-            out[n++].mDistance = fn_8000874C(&pos, &partner->mPos);
+            out[n].mDistance = fn_8000874C(&pos, &partner->mPos);
+            n++;
         }
     }
     return n;
@@ -3384,7 +3398,8 @@ int SPlayer::MergeNear(int max, NearEntry* out, int n, const NearEntry* in, int 
 int SPlayer::RemoveNear(NearEntry* e, int n, SCreature* c) {
     for (int i = 0; i < n;) {
         if (e[i].mCreature == c) {
-            e[i] = e[--n];
+            e[i] = e[n - 1];
+            n--;
         } else {
             i++;
         }
