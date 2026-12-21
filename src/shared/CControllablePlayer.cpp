@@ -2041,7 +2041,8 @@ extern "C" void OpenFieldTechniqueMenu(CControllablePlayer* player) {
     ((u8*)player->mMenu)[0x84] = 1;
 }
 
-// Whether the player's level allows the entry.
+// Whether the player's experience reaches the entry's requirement
+// (lbl_3_data_5090, by index).
 extern "C" bool IsFieldTechEntryUnlocked(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label) {
     return user->mExp >= lbl_3_data_5090[index];
 }

@@ -447,7 +447,8 @@ extern "C" u8 IsDiscDriveError(void) {
     }
 }
 
-// The time since the reads began, in timer ticks.
+// The time since the reads began, in seconds (OS timer ticks over the
+// timer clock, bus clock / 4); 0 once they are done.
 extern "C" u32 DiscReadElapsedTime(void) {
     if (AreDiscReadsDone()) {
         return 0;
