@@ -1,10 +1,14 @@
 // A creature's speech balloon on the god's map (server): the client's
 // Balloon::Draw in 2D. The text shrinks with the distance from the cursor
-// (full size within 100 pixels, 128 at 350 and beyond; full size while the
-// creature's zone has an event), the box is tinted by the creature's
-// condition, then the lines and the log are drawn. Names are placeholders.
-// NONMATCHING (92%): register allocation; .rodata: the original pools 1.0
-// before 100 and 250.
+// (320 within 100 pixels, down to 192 at 350 and beyond, never under 128;
+// 320 while the creature's zone has an event), the box is tinted by the
+// creature's condition, then the lines and the log are drawn. Names are
+// placeholders.
+// Shapes the original's code shows: lineH, line and logCount are declared
+// first (their save registers follow that order); the size is the client's
+// near/far lerp (Balloon.cpp fn_3_9EA0) with the heights as locals, which
+// keeps the -128 load after the clamp; the kind is compared signed (cmpwi on
+// the halfword), as elsewhere in the project.
 #include "types.h"
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 static const u32 sRodataHead[2] = {0, 0};
@@ -57,23 +61,27 @@ static inline f32 Max(f32 limit, f32 v) {
     return v > limit ? v : limit;
 }
 
-#pragma push
-#pragma opt_loop_invariants off
 void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
+    int lineH;
+    int line;
+    int logCount;
     ScreenPos cursor;
     ((GodState*)gActingList.mState)->GetCursor(&cursor);
-    Vec2 cursorF(cursor.x, cursor.y);
+    Vec2 cursorF = Vec2(cursor.x, cursor.y);
     GodMapToScreen(&cursorF, &cursor);
     Vec2 p = *pos;
     ScreenPos at;
     GodMapToScreen(&p, &at);
     f32 dx = __fabs(cursor.x - at.x);
     f32 dy = __fabs(cursor.y - at.y);
-    f32 t = Max(0.0f, Min(1.0f, (SqrtF(dx * dx + dy * dy) - 100.0f) / 250.0f));
-    f32 size = 320.0f + t * -128.0f;
+    f32 dist = SqrtF(dx * dx + dy * dy);
+    f32 nearH = 320.0f;
+    f32 farH = 192.0f;
+    f32 t = Max(0.0f, Min(1.0f, (dist - 100.0f) / 250.0f));
+    f32 size = nearH + t * (farH - nearH);
     SZone* zone = owner->mZone;
     if (zone != 0 && ((GodZone*)zone)->m524 != 0) {
-        size = 320.0f;
+        size = nearH;
     }
     if (size < 128.0f) {
         size = 128.0f;
@@ -99,10 +107,8 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
         if (b->mF8 != 0) {
             if (b->mF8 / 4 == height / 4) {
                 b->mF8 = height;
-            } else if (height > b->mF8) {
-                b->mF8 = b->mF8 + 2;
             } else {
-                b->mF8 = b->mF8 - 2;
+                b->mF8 = height > b->mF8 ? b->mF8 + 2 : b->mF8 - 2;
             }
         } else {
             b->mF8 = height;
@@ -115,7 +121,6 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     lbl_804D7CDC = h - 32;
     int rows = (h - 32) / 16;
     int width = 0;
-    int line;
     for (line = 0; line < 3; line++) {
         if (!b->mLines[line][0]) {
             break;
@@ -125,11 +130,10 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
             width = w;
         }
     }
-    int logCount = 0;
+    logCount = 0;
     for (int i = 0; i < 3; i++) {
-        char* l = b->mLog[i];
-        if (l[0]) {
-            int w = TextPixelWidth(l);
+        if (b->mLog[i][0]) {
+            int w = TextPixelWidth(b->mLog[i]);
             if (width < w) {
                 width = w;
             }
@@ -140,17 +144,17 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     f32 sx = at.x;
     f32 sy = at.y;
     ClampBalloonToScreen(&sx, &sy, &visible);
-    int lineH = rows + 2;
-    f32 bx = (f32)at.x - (f32)(rows * 2);
-    f32 by = (f32)at.y - (f32)(lineH * 3);
+    lineH = rows + 2;
+    f32 bx = at.x;
+    f32 by = at.y;
+    bx -= rows * 2;
+    by -= lineH * 3;
     sx = bx;
     sy = by;
-    int boxW = width;
-    if (width < rows * 5) {
-        boxW = rows * 5;
-    }
+    int boxW = width < rows * 5 ? rows * 5 : width;
     f32 boxWidth = boxW + 16;
-    f32 boxHeight = (line + logCount) * lineH + 16;
+    int shown = line + logCount;
+    f32 boxHeight = shown * lineH + 16;
     u16 edges = ClampBalloonToScreen(&bx, &by, &visible);
     f32 left = bx;
     f32 top = by;
@@ -160,7 +164,7 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
         static const TextColor red = {0xB4, 0x5A, 0x5A, 0x5A};
         static const TextColor green = {0x64, 0xB4, 0x64, 0x5A};
         TextColor color;
-        if (owner->unk2 == 0x249) {
+        if ((int)owner->unk2 == 0x249) {
             color = green;
         } else {
             switch (HurtLevel(owner)) {
@@ -191,14 +195,12 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     GXSetChanMatColor(4, lbl_804D5C8C);
     lbl_804D7CDC = h - 32;
     for (int i = 0; i < line; i++) {
-        PrintfFontText((int)left, (int)(top + i * lineH), 0, b->mLines[i]);
+        PrintfFontText(left, top + i * lineH, 0, b->mLines[i]);
     }
     GXSetChanMatColor(4, lbl_804D5C9C);
-    int k = b->mLogPos;
-    for (int i = 0; i < logCount;) {
-        char* l = b->mLog[k];
-        if (l[0]) {
-            PrintfFontText((int)left, (int)(top + i * lineH), 0, l);
+    for (int i = 0, k = b->mLogPos; i < logCount;) {
+        if (b->mLog[k][0]) {
+            PrintfFontText(left, top + i * lineH, 0, b->mLog[k]);
             i++;
         }
         k = (k + 1) % 3;
@@ -208,4 +210,3 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     Setup2DTexturedTinted();
     GXSetTevOp(0, 0);
 }
-#pragma pop
