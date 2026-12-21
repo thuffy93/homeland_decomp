@@ -824,8 +824,10 @@ extern Vec lbl_801703DC; // the shadow light's position (defined below)
 extern u8 lbl_80170400[0x20]; // a 0x20-byte display list (defined below)
 extern s32 lbl_80171470;
 extern s32 lbl_801714F0;
-static Vec sZeroVecs[3]; // after VEC3_ZERO (section offsets 0xC, 0x18, 0x24)
-#define TFH_ZERO_VEC(off) (sZeroVecs[(off) / 0xC - 1])
+// The axes' starting values (zero; after VEC3_ZERO in .bss, in reverse).
+static Vec sZeroAz;
+static Vec sZeroAy;
+static Vec sZeroAx;
 extern u32 lbl_8048668C[3]; // the work buffers' counts
 extern GXLightObj lbl_804866D8[8]; // the lights' GX objects
 extern f32 gTFHProjMtx[0x10];
@@ -1684,6 +1686,25 @@ SerLoader* fn_80038F68(TFHSource* src, u32 id) {
 // model's blob shadow (a textured quad at its shadow joint, scaled by the
 // joint's axes and the model's shadow size, faded by its alpha) seen from
 // the light (lbl_801703DC) and copies it into the environment texture.
+// The lengths of a matrix's three axes (its scale). An inline: the axes sit
+// below the caller's locals, the first lowest.
+static inline void TFHMtxScale(const Mtx m, f32& sx, f32& sy, f32& sz) {
+    Vec ax = sZeroAx;
+    ax.x = m[0][0];
+    ax.y = m[1][0];
+    ax.z = m[2][0];
+    Vec ay = sZeroAy;
+    ay.x = m[0][1];
+    ay.y = m[1][1];
+    ay.z = m[2][1];
+    Vec az = sZeroAz;
+    az.x = m[0][2];
+    az.y = m[1][2];
+    az.z = m[2][2];
+    sx = PSVECMag(&ax);
+    sy = PSVECMag(&ay);
+    sz = PSVECMag(&az);
+}
 #pragma push
 #pragma peephole off
 void fn_800390B0() {
@@ -1779,21 +1800,10 @@ void fn_800390B0() {
                 f32 x = j->mMtx[0][3];
                 f32 y = j->mMtx[1][3];
                 f32 z = j->mMtx[2][3];
-                Vec ax = TFH_ZERO_VEC(0x24);
-                ax.x = j->mMtx[0][0];
-                ax.y = j->mMtx[1][0];
-                ax.z = j->mMtx[2][0];
-                Vec ay = TFH_ZERO_VEC(0x18);
-                ay.x = j->mMtx[0][1];
-                ay.y = j->mMtx[1][1];
-                ay.z = j->mMtx[2][1];
-                Vec az = TFH_ZERO_VEC(0xC);
-                az.x = j->mMtx[0][2];
-                az.y = j->mMtx[1][2];
-                az.z = j->mMtx[2][2];
-                f32 sx = PSVECMag(&ax);
-                f32 sy = PSVECMag(&ay);
-                f32 sz = PSVECMag(&az);
+                f32 sx;
+                f32 sy;
+                f32 sz;
+                TFHMtxScale(j->mMtx, sx, sy, sz);
                 Mtx tr;
                 Mtx sc;
                 Mtx m;
