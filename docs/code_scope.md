@@ -52,13 +52,13 @@ A scan on 2026-11-17 compared these ranges against 18 reference symbol maps. It 
   - 8 functions are dolsdk2004 `os/OSAlloc.c` (doldecomp, MIT) release bodies, built with the **game's** flags (GC/2.6, `-O4,s`) as C++ with C linkage. A ninth, `OSDestroyHeap` (0x80017CA4), is the older SDK body that only sets `size = -1`.
   - 2 are game additions, used only by `heaps.cpp`: `OSReferentCellSize` (whole cell size) and `OSAllocFromHeapTail` (searches the free list from its end and carves from the top of the cell). The names are guesses.
 - **HVQM4 1.5 in `start.rel` (was `unk_007DC4`).** Sources are based on ShulkMaster/mk-da `src/hvqm4` (CC0-1.0, commit 3d6f177), the same code that SomeJakeGuy/lm-decomp `libs/hvqm4` (from projectPiki/pikmin, CC0) and ellierocks767/lsw1-decomp carry. They build with GC/1.3.2 and mk-da's SDK-style flags (`-O4,p`, `-fp_contract off`) plus the REL's `-sdata 0 -sdata2 0` (`cflags_hvqm4`). `HVQM4Pcm16` matches with GC/1.3.2 but not with GC/1.2.5 or GC/2.6. GC/1.3.2–2.7 score the same on the decoder.
-  - **`hvqm4/hvqm4dec.c`** (0x7DC4–0xD584, 22 KB): NonMatching, **29/36 functions, 0x445C/0x57C0 bytes** (2026-12-20). Homeland's build is a variant of 1.5:
+  - **`hvqm4/hvqm4dec.c`** (0x7DC4–0xD584, 22 KB): NonMatching, **31/36 functions, 0x4A04/0x57C0 bytes** (2026-12-20). Homeland's build is a variant of 1.5:
     - `VideoState` is 0x81A0 bytes, with two more 70×38 tables `nestMin`/`nestMax` built by the new `MakeNestMinMax`. `GetAotBasis`/`GetAot1` read the basis range from them instead of scanning the 16 samples.
     - `IntraAotBlock`, `GetAotSum`, `GetMCAotSum` and `GetMCAot1` are out-of-line functions again. `GetAotSum` needs an old-style definition to reproduce how `IntraAotBlock` passes `nbasis`.
     - The four `_MotionComp_xx` copies are hand-written word-wise assembly (written as `asm` functions).
     - `MCBlockDecMCNest` picks the nest window by orientation.
     - `spread_PB_descMap` needs a volatile read in `initMCBproc`/`initMCBtype` to reload the stream pointer.
-    - Not matching yet (all equivalent apart from register allocation or scheduling): `IpicDcvDec` (0.20), `GetAotBasis` (0.83), `GetAot1` (0.64), `IpicPlaneDec` (0.52, two extra register copies), `MCBlockDecMCNest` (0.58), `HVQM4InitDecoder` (0.88), `HVQM4SetBuffer` (0.96, a u8 mask on the `h_shift` compare).
+    - Not matching yet (all equivalent apart from register allocation or scheduling): `IpicDcvDec` (94.1%), `IpicPlaneDec` (96.4%, `downblock` masked from the u16 width), `MCBlockDecMCNest` (97.3%), `HVQM4InitDecoder` (99.2%), `HVQM4SetBuffer` (98.4%, a u8 mask on the `h_samp == 2` compare); objdiff fuzzy scores. Their dead ends are in the source.
   - **Sound decoders** (0xD584–0xDF3C), four TUs as in mk-da:
     - `HVQM4Pcm16.c` and `HVQM4DecSnd.c` are **Matching** (2/2 and 4/4).
     - `HVQM4DecSnd` allocates a 0x24-byte context through `HVQM4Alloc`/`HVQM4Free` (0x10BFC/0x10C28, hooks at the end of the player code; names from PR #2, NewGBAXL, 2026-12-20, source asked on the PR) and keeps a copy of the format byte at +0x20.
