@@ -1067,10 +1067,6 @@ void SCreature::Halt(u8 a, u8 b) {
 
 // A facing in a stack array (its empty constructor is CCreature.cpp's in
 // alone).
-static inline u16 IdOf(SCreature* c) {
-    return c->mId;
-}
-
 struct AngleSlot {
     AngleSlot() {}
     f32 value;
@@ -1101,7 +1097,7 @@ u8 SCreature::Leave(u8 both, u8 send, u8 cause) {
     SCreature* other = GetLinked(0);
     if (other) {
         sides |= kFront;
-        if (other->LinkId(1) != IdOf(this)) {
+        if (other->LinkId(1) != Base()->GetId()) {
             HANG();
         }
         SetLink(0, 0xFFFF);
@@ -1110,7 +1106,7 @@ u8 SCreature::Leave(u8 both, u8 send, u8 cause) {
     other = GetLinked(1);
     if ((both || !sides) && other) {
         sides |= kBack;
-        if (other->LinkId(0) != IdOf(this)) {
+        if (other->LinkId(0) != Base()->GetId()) {
             HANG();
         }
         SetLink(1, 0xFFFF);
@@ -1139,7 +1135,7 @@ void SCreature::StopSpell(u8 cause) {
         while (c) {
             SCreature* next = c->GetLinked(1);
             if (next) {
-                if (next->LinkId(0) != IdOf(c)) {
+                if (next->LinkId(0) != c->Base()->GetId()) {
                     HANG();
                 }
                 c->SetLink(1, 0xFFFF);
