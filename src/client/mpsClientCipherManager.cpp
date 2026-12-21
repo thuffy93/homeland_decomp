@@ -680,7 +680,12 @@ extern "C" void fn_3_9FEA8() {
 // register of its own (addi rX,r31,0) for each block that uses it, and
 // keeps that copy alive. Ours always folds it into the base. A local
 // pointer (at the top or per block), a reference, and an inline accessor
-// all fold the same way.
+// all fold the same way. 2026-12-20: GC/1.3.2 (the library TUs' compiler)
+// keeps that copy from this same source: fn_3_A0030 and fn_3_9FEA8 come out
+// exact and fn_3_A036C rises, but fn_3_9FBE4/fn_3_9FD60 (1.3.2 hoists all
+// the settings loads above the stores) and ReadString drop, so the unit
+// stays on GC/1.3. Wrapping the sMgr struct (array, wrapper struct, cast of
+// a byte buffer) and optimizer pragmas don't give the copy under 1.3.
 extern "C" u8 fn_3_A0030() {
     int i;
     if (!mpsNetInit()) {
@@ -784,14 +789,15 @@ extern "C" u8 fn_3_A036C(const MpsConfig* config) {
     if (sInitialized) {
         return 0;
     }
-    if (!config->mConfigs || !config->mConfigCount) {
+    MpsSessionConfig* configs = config->mConfigs;
+    if (!configs || !config->mConfigCount) {
         return 0;
     }
     MpsConfig* c = &sMgr;
     c->mMode = config->mMode;
     c->mHeapSize = config->mHeapSize;
     c->m8 = config->m8;
-    c->mConfigs = config->mConfigs;
+    c->mConfigs = configs;
     c->mCipherConfigs = config->mCipherConfigs;
     sCount = c->mConfigCount = config->mConfigCount;
     for (int i = 0; i < c->mConfigCount; i++) {
