@@ -5,16 +5,18 @@
 // zone and position). Callees without stable names go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
 // NONMATCHING: the zone-move creators (MoveZone, MoveMaps, MovePlayers,
-// MoveAll: 89-95%) and CommitMove (97%): the original stores the move's
-// angle through a stack temp and a word copy (an Angle passed by value)
-// and calls the serial before GetDirAngle; ZoneOf (96%), StartList/
-// AddToList (97%), PlaceNode (98%), UpdateLists, CommitList and state 3
-// (99%+): register and stack-slot order. Alone's .data counts the weak
-// PlayerNetIDArray vtable copy as extra (the linker kept SNetStartupTask's).
-// Tried (2026-12-16): an `Angle angle` constructor parameter puts its
-// copy before every other argument; with the serial as `const int&`
-// ahead of it the order comes right (MoveAll 89 -> 93) but MoveZone drops,
-// as the original also loads VEC2_ZERO.x and .y before the other calls.
+// MoveAll: 91-95%) and CommitMove (99.5%); ZoneOf (96%), StartList (97%),
+// PlaceNode (98%), UpdateLists, CommitList and state 3 (99%+): register
+// and stack-slot order. Alone's .data counts the weak PlayerNetIDArray
+// vtable copy as extra (the linker kept SNetStartupTask's).
+// The move creators: the original evaluates the serial and the Angle copy
+// before the other constructor arguments (a `const int&` serial ahead of
+// an `Angle` by value gives that order) and loads VEC2_ZERO.x and .y as
+// arguments, which MWCC only does when VEC2_ZERO is not const: with
+// game/common.h's `static const Vec2 VEC2_ZERO` made non-const (tried
+// 2026-12-20; no other function in the build changes) MoveZone reaches
+// 99.9%, MoveMaps 99.5%, MovePlayers 99.0%; MoveAll stays at 91% (the
+// angle store and the vector loads are scheduled apart).
 // Lead outside this file: MoveMaps's cue is a pointer (cmplwi; the text
 // SBC_A0888 shows).
 // StartList's fresh flag matches (99.2%) only through an int-returning
@@ -394,8 +396,11 @@ struct Angle {
 class SZoneCollectInfo : public PlayerNetIDArray {
 public:
     static void* operator new(unsigned long size, void* p) { return p; }
+    static void* operator new(unsigned long size) { return GameCallA((void*)size); }
+    // The serial and the angle are built before the other arguments, the
+    // angle through a stack temp and its copy.
     SZoneCollectInfo(int map, int a, u8 busy, int b, s16 target, int kind, u16 g, f32 f48, f32 x,
-                     f32 y, f32 angle, int m58_) {
+                     f32 y, const int& serial, Angle angle) {
         mMap = map;
         m30 = a;
         mBusy = busy;
@@ -406,8 +411,8 @@ public:
         m48 = f48;
         mX = x;
         mY = y;
-        mAngle = angle;
-        m58 = m58_;
+        mAngle = angle.mValue;
+        m58 = serial;
     }
     virtual ~SZoneCollectInfo();
 
@@ -709,10 +714,9 @@ void MoveZone(int map, int a, int b, int kind) {
             kind = 2;
             g = next;
         }
-        SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)sizeof(SZoneCollectInfo));
-        // (no null check: the original constructs it unconditionally)
-        new (move) SZoneCollectInfo(map, a, 0, b, zone->Update1017BC(), kind, g, 0.0f, VEC2_ZERO.x,
-                                    VEC2_ZERO.y, GetDirAngle(0), SBC_10A43C());
+        SZoneCollectInfo* move =
+            new SZoneCollectInfo(map, a, 0, b, zone->Update1017BC(), kind, g, 0.0f, VEC2_ZERO.x,
+                                 VEC2_ZERO.y, SBC_10A43C(), GetDirAngle(0));
         CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
         for (; it.mIndex < it.mEnd; it.Next()) {
             SCreature* o = (SCreature*)it.Get();
@@ -758,9 +762,8 @@ void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, int cue) {
             }
             maps->Check(i);
         }
-        SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)sizeof(SZoneCollectInfo));
-        new (move) SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
-                                    GetDirAngle(0), SBC_10A43C());
+        SZoneCollectInfo* move = new SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f, VEC2_ZERO.x,
+                                                      VEC2_ZERO.y, SBC_10A43C(), GetDirAngle(0));
         CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
         for (; it.mIndex < it.mEnd; it.Next()) {
             SCreature* o = (SCreature*)it.Get();
@@ -827,10 +830,8 @@ void MovePlayers(SCreature** players, int map, int a, int b, u8 here, u16 g) {
             target = zone->Update1017BC();
         }
         SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)sizeof(SZoneCollectInfo));
-        if (move != 0) {
-            new (move) SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
-                                        GetDirAngle(0), SBC_10A43C());
-        }
+        new (move) SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
+                                    SBC_10A43C(), GetDirAngle(0));
         for (PlayerSlotIter it = PlayerSlotIter(players); it.More(); it.Next()) {
             SCreature* c = *it.mCur;
             SZone* from = *(SZone**)((u8*)c + 0x110); // the zone it is leaving
@@ -870,12 +871,12 @@ void MoveAll(int map, int a, int b, u16 g) {
     for (ZoneIter12 z = ZoneIter12(&sZones); !z.IsEnd(); z.Next()) {
         SBC_10A474(z.Get());
     }
-    SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)sizeof(SZoneCollectInfo));
-    new (move) SZoneCollectInfo(map, a, 1, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
-                                GetDirAngle(0), SBC_10A43C());
+    SZoneCollectInfo* move = new SZoneCollectInfo(map, a, 1, b, target, 2, g, 0.5f, VEC2_ZERO.x,
+                                                  VEC2_ZERO.y, SBC_10A43C(), GetDirAngle(0));
     CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
     for (; it.mIndex < it.mEnd; it.Next()) {
-        move->Add(IdOf((SCreature*)it.Get()));
+        SCreature* o = (SCreature*)it.Get();
+        move->Add(IdOf(o));
     }
     if (move->mCount > 0) {
         SBC_10A154(move);
