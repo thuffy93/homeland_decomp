@@ -529,7 +529,8 @@ extern "C" void PsOn_0293(const void* msg) {
 
 // The camera back on the local player, as it was.
 // NONMATCHING (96.9%): one addi (Position's return slot) is scheduled three instructions early.
-// Not it: the target in one expression or by members, a shared inline, f first.
+// Not it: the target in one expression or by members, a shared inline, f first, the model
+// in a local, a named Vec3 copy of the position, other orders of h/z/me, tricks.py, declorder.py.
 extern "C" void PsOn_0294(const void* msg) {
     if (gCamera.GetField()) {
         CCreature* const me = gLocalPlayer;
@@ -716,9 +717,8 @@ extern "C" void PsOn_02AC(const void* msg) {
     StartIrisWipe(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
-// NONMATCHING (PsOn_02AD, PsOn_02AE 95.1%; PsOn_02AF, PsOn_02B0 96.0%): one swap, the
-// original loads the scale before it sign-extends the duration. Not it: locals for the
-// duration, texture or scale, the point from an inline, an inline taking them in message order.
+// The point is built straight from the floats (to s16): an (int) cast first moves the
+// scale's load after the duration's sign-extension.
 extern "C" void PsOn_02AD(const void* msg) {
     CCreature* c = FindCreature(M(u16, 0xA));
     AppearanceCCreature* model = c->mModel;
@@ -729,7 +729,7 @@ extern "C" void PsOn_02AD(const void* msg) {
     Vec3 joint;
     model->GetJoint(&joint, M(u8, 0xC));
     ProjectToScreen(&joint);
-    TexPoint at((int)joint.x, (int)joint.y);
+    TexPoint at(joint.x, joint.y);
     StartIrisWipe(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
@@ -743,7 +743,7 @@ extern "C" void PsOn_02AE(const void* msg) {
     Vec3 joint;
     model->GetJoint(&joint, M(u8, 0xC));
     ProjectToScreen(&joint);
-    TexPoint at((int)joint.x, (int)joint.y);
+    TexPoint at(joint.x, joint.y);
     StartIrisWipe(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
@@ -752,7 +752,7 @@ extern "C" void PsOn_02AF(const void* msg) {
     RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 0xA), &p);
     EffectScale w = {p.x, 0.0f, p.y}; // (plain data: its template is in .rodata)
     ProjectToScreen((Vec3*)&w);
-    TexPoint at((int)w.x, (int)w.y);
+    TexPoint at(w.x, w.y);
     StartIrisWipe(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
@@ -761,7 +761,7 @@ extern "C" void PsOn_02B0(const void* msg) {
     RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 0xA), &p);
     EffectScale w = {p.x, 0.0f, p.y}; // (plain data: its template is in .rodata)
     ProjectToScreen((Vec3*)&w);
-    TexPoint at((int)w.x, (int)w.y);
+    TexPoint at(w.x, w.y);
     StartIrisWipe(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
@@ -841,6 +841,9 @@ static inline void StartEffect(const EffectStdSpec* spec) {
 // An effect at a point.
 // NONMATCHING (99.1%; PsOn_02BB below 99.5%): only registers differ, the original has
 // the flag in r0. Not it: brace-initialised specs, a setter or spawn inline, s8/bool/int/const.
+// Both match with EffectStdSpec::unk21 as s8 (include/game/Effect.h; it feeds the s8
+// EffectStd::mFlag31 and is set from the s8 mAdditive) and the flag stored last, without a
+// local: `spec.unk21 = M(u8, 0x19);` (0x15 in PsOn_02BB). Left for a header change.
 extern "C" void PsOn_02BA(const void* msg) {
     EffectStdSpec spec = {0};
     u8 flag = M(u8, 0x19); // (read first in the original)
