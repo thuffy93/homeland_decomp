@@ -5,7 +5,13 @@
 // - DrawJintoriStatusWindow: the original zero-extends x and y again only for the fill
 //   call (later Piece calls just sign-extend). int locals with (u16) casts,
 //   and an inline fill helper (u16 or int params), don't reproduce it.
-// - Open: register-only (the (s8)count copy); src-pointer forms don't help.
+// - Open: register-only now: the first loop's (s8)count lands in r6, the original's
+//   in r0 (its loop temps take r6). Reading src as JintoriEntry* raised it; tried a
+//   named s8 bound (before or after mCount), a while loop, rank-first stores, a
+//   struct copy, an entry pointer, i declared once for both loops, k declared first.
+// - DrawJintoriStatusWindow (2026-12-21): also tried s16 x/y (converted eagerly in
+//   the prologue), loading through an s16 view, MenuPoint by value, a copy of *at,
+//   inline getters, and the whole body as an inline with u16/s16/int x, y.
 #include "game/RelMenu.h"
 #include "game/main/Pad.h"
 #include "game/common.h"
@@ -32,7 +38,7 @@ void EndPrims2D();
 void DrawFilledRect(s16 x, s16 y, int z, u16 w, u16 h, const Color* color); // a filled box (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 #define fn_3_C3DC AreaName__Fi // AreaName (src/shared/TeamNames.cpp), by its symbol name
-const char* fn_3_C3DC(int group); // a group's name
+const char* fn_3_C3DC(s8 group); // a group's name; AreaName sign-extends it itself, and the caller passes the raw byte
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 extern TextColor lbl_804D5C8C;
@@ -118,11 +124,11 @@ MenuFrameJintoriStatus::MenuFrameJintoriStatus(const MenuPoint& pos, Menu* menu)
 // The standings: each group's {group, rank}; the order is by rank, best
 // (10) first.
 void MenuFrameJintoriStatus::Open(int count, int entries) {
-    const u8* src = (const u8*)entries;
+    const JintoriEntry* src = (const JintoriEntry*)entries;
     mCount = count;
     for (s8 i = 0; i < (s8)count; i++) {
-        mEntries[i].mGroup = src[i * 2];
-        mEntries[i].mRank = src[i * 2 + 1];
+        mEntries[i].mGroup = src[i].mGroup;
+        mEntries[i].mRank = src[i].mRank;
     }
     s8 k = 0;
     for (s8 rank = 10; rank >= 1; rank--) {
@@ -232,6 +238,10 @@ void MenuFrameJintoriStatus::Draw() {
     }
 }
 
+static inline void SetColor(const TextColor& color) {
+    GXSetChanMatColor(4, color);
+}
+
 // A row: the group's colour band, its name, its points and its icon (or
 // an empty row).
 extern "C" void DrawJintoriStatusRow(MenuFrameJintoriStatus* f, int row, const MenuPoint* at) {
@@ -251,7 +261,7 @@ extern "C" void DrawJintoriStatusRow(MenuFrameJintoriStatus* f, int row, const M
         DrawFilledRect(at->x + 0x14, at->y + 0x17, 0, 0x14F, 1, &sColorLine);
         return;
     }
-    int index = f->mOrder[row];
+    s8 index = f->mOrder[row];
     int group = f->mEntries[index].mGroup;
     Color band;
     band.r = 0;
@@ -270,7 +280,7 @@ extern "C" void DrawJintoriStatusRow(MenuFrameJintoriStatus* f, int row, const M
     fn_8002FFD4();
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
-    GXSetChanMatColor(4, lbl_804D5C8C);
+    SetColor(lbl_804D5C8C);
     PrintfFontText(p.x + 0x28, p.y + 2, 0, fn_3_C3DC(index));
     char text[0x100];
     FormatFullWidthNumber(f->mEntries[index].mRank, text);
@@ -281,10 +291,7 @@ extern "C" void DrawJintoriStatusRow(MenuFrameJintoriStatus* f, int row, const M
     lbl_804D7CE6 = 2;
     sprintf(text, "\x82\xC4\x82\xF1");
     PrintfFontText(p.x + w, y + 6, 0, text);
-    const TexRect* icon = &none;
-    if (group != -2) {
-        icon = &icons[group];
-    }
+    const TexRect* icon = group != -2 ? &icons[group] : &none;
     SetScreenProjection();
     Setup2DTexturedTinted();
     fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, 0xFF));
