@@ -2,6 +2,12 @@
 // NONMATCHING: all 28 functions written (.text 95%). Its GetCharge and
 // GetWeapon overrides are defined in CMyPlayer.cpp and CAbio_2.cpp, where
 // the original has them; ToNetPlayer (ToNetPlayer) ends without a blr.
+// Open (2026-12-21): VD0 (83%): the instructions match, but the original
+// schedules the mShowName load into the prologue, before `stw r31; li r31, 0`
+// (the same miss as CControllablePlayer's CanAct). Tried: u8/int/bool/s8
+// locals, an else branch, nested ifs, early returns, a return expression,
+// a local copy of mShowName, a const self pointer, and (in headers, not
+// kept) u8 and bool return types; const VD0 changes the symbol name.
 #ifdef MODULE_ALONE
 #include "alone/CNetPlayer.h"
 #endif
@@ -40,7 +46,7 @@ CNetPlayer::CNetPlayer(u16 id, int kind, int b, int c, int d, s16 e, s16 f, u8 l
     mNamed = named;
     mShowName = showName;
     if (!mNamed && !mShowName) {
-        *(int*)&mLabel = 20;
+        mLabel.mWidth = 20;
     }
     mLabel.SetText((const char*)name);
     for (int i = 0; i < 3; i++) {
@@ -113,7 +119,8 @@ extern "C" void UpdateNetPlayerLevelUp(CNetPlayer* p) {
     if (!p->mShowLevelUp && p->mLevelUpTimer >= 1) {
         ClearNetPlayerLevelUpTimer(p);
     }
-    if (p->mLevelUpTimer >= 1 && !gLocalPlayer->unk48) {
+    CCreature* me = gLocalPlayer;
+    if (p->mLevelUpTimer >= 1 && !me->unk48) {
         p->mLevelUpTimer--;
 #ifdef MODULE_ALONE
         if (p->mLevelUpTimer == 0) {
@@ -152,12 +159,11 @@ extern "C" void PsOn_01FC(CNetPlayer* p, const u8* msg) {
     if (((const s8*)msg)[2]) {
         style = 20;
     } else {
-        typedef s16 (*StyleFn)(void* label);
-        style = ((StyleFn)(*(void***)((u8*)p + 0x248))[4])(&p->mLabel);
+        style = p->mLabel.Width();
     }
-    *(int*)&p->mLabel = style;
+    p->mLabel.mWidth = style;
     if (!((const s8*)msg)[2]) {
-        ((Balloon*)&p->mLabel)->Clear();
+        p->mLabel.Clear();
     }
 }
 
@@ -167,7 +173,7 @@ extern "C" void PsOn_01FD(CNetPlayer* p, const u8* msg) {
 
 // The player opened the keyboard.
 extern "C" void PsOn_01FE(CNetPlayer* p) {
-    Balloon* b = (Balloon*)&p->mLabel;
+    Balloon* b = &p->mLabel;
     b->unk104 = 1;
     b->unk100 = 0;
     b->Set("");
@@ -190,7 +196,7 @@ extern "C" void PsOn_0200(CNetPlayer* p, const u8* msg) {
 
 // The text typed so far.
 extern "C" void PsOn_0201(CNetPlayer* p, const u8* msg) {
-    Balloon* b = (Balloon*)&p->mLabel;
+    Balloon* b = &p->mLabel;
     b->Clear();
     b->unk104 = 1;
     b->unk100 = 0;
@@ -198,7 +204,7 @@ extern "C" void PsOn_0201(CNetPlayer* p, const u8* msg) {
 }
 
 extern "C" void PsOn_0202(CNetPlayer* p) {
-    fn_3_AE54((Balloon*)&p->mLabel);
+    fn_3_AE54(&p->mLabel);
 }
 
 // The creature as a remote player (hangs on any other kind).
@@ -241,7 +247,7 @@ u16* CNetPlayer::V48() {
 
 // Shown on the map while its label is shown and it is alive.
 int CNetPlayer::VD0() {
-    u8 shown = 0;
+    int shown = 0;
     if (mShowName && mHp > 0 && !CanGuard()) {
         shown = 1;
     }
