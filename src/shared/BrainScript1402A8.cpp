@@ -2,9 +2,14 @@
 // server unk_0D4FD8): its home point, relations to other creatures, flags
 // and timers. Unnamed callees are reached by address through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: the four "brain + target key" queries keep the ID and the
-// brain in one saved register in the original (ours uses two); the
-// related-creatures walk differs in its iterator copy.
+// NONMATCHING: BrainRelatedCreatures (94.75%) only. The original moves the
+// brain through r0 into r29 and gives c r31 (ours: brain r31, c r29).
+// opt_propagation off reproduces the r0 move and the registers, but then
+// schedules each call's "addi r5" before the mr r3/r4 (93.75%); the
+// opt_common_subs off / optimization_level / opt_lifetimes pragmas, every
+// order of declaring obj/b/c/n, a non-trivial ScriptValue copy constructor,
+// and inlines for the area or iterator do not help. SetCount is an inline:
+// its Make temp sits above the argument copy, the reverse of the loop's.
 #include "types.h"
 #include "game/ScriptBuiltinCallees.h"
 
@@ -92,9 +97,13 @@ bool BrainC6D84(void* id) {
 }
 #pragma pop
 
+#pragma push
+#pragma opt_propagation off
 int BrainC6FF4(void* id) {
-    return SBC_C6FF4(CurrentBrain(), WorldKeyB(WorldLookup(id)), 0);
+    Brain* b = CurrentBrain();
+    return SBC_C6FF4(b, WorldKeyB(WorldLookup(id)), 0);
 }
+#pragma pop
 
 int BrainC705C() {
     return SBC_C705C(CurrentBrain(), 0);
@@ -108,23 +117,33 @@ int BrainRelation(void* id) {
 }
 #pragma pop
 
-void BrainRelatedCreatures(ScriptValue* list) {
-    ScriptObject* obj = CheckScriptZero(list);
-    Brain* b = CurrentBrain();
-    CreatureIter it = CreatureIter(b->mArea, 0, 0x12);
-    int n = 0;
-    for (; it.mCur < it.mEnd; it.Next()) {
-        u8* c = (u8*)*it.mCur;
-        if (RelationC6550(b, c)) {
-            SetScriptElement(obj, n++, ScriptValue::Make(ScriptRawOf(c + 0x60)));
-        }
-    }
+static inline void SetCount(ScriptObject* obj, int n) {
     SetScriptSlot(obj, 0, ScriptValue::Make((n << 2) | 1));
 }
 
-int BrainC75D4(void* id) {
-    return SBC_C75D4(CurrentBrain(), WorldKeyB(WorldLookup(id)));
+void BrainRelatedCreatures(ScriptValue* list) {
+    ScriptObject* obj = CheckScriptZero(list);
+    Brain* b = CurrentBrain();
+    u8* c;
+    CreatureIter it = CreatureIter(b->mArea, 0, 0x12);
+    int n = 0;
+    for (; it.mCur < it.mEnd; it.Next()) {
+        c = (u8*)*it.mCur;
+        if (RelationC6550(b, c)) {
+            SetScriptElement(obj, n, ScriptValue::Make(ScriptRawOf(c + 0x60)));
+            n++;
+        }
+    }
+    SetCount(obj, n);
 }
+
+#pragma push
+#pragma opt_propagation off
+int BrainC75D4(void* id) {
+    Brain* b = CurrentBrain();
+    return SBC_C75D4(b, WorldKeyB(WorldLookup(id)));
+}
+#pragma pop
 
 int BrainAFC04() {
     return SBC_AFC04(CheckedBrain());
