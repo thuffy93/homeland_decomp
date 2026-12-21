@@ -740,7 +740,7 @@ void MoveZone(int map, int a, int b, int kind) {
     }
 }
 
-void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, int cue);
+void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, const char* cue);
 
 void MoveMap(int map, int a, int b, int c, u8 here, u16 g) {
     MapSet maps;
@@ -752,7 +752,7 @@ void MoveMap(int map, int a, int b, int c, u8 here, u16 g) {
 
 // Moves the players in a set of maps to another map; with a cue, the
 // players not already there get it.
-void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, int cue) {
+void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, const char* cue) {
     if (lbl_804D6DA4 == 0) {
         HANG();
     }

@@ -75,7 +75,7 @@ int Script131EC0(int p0, int p1) {
 }
 
 void Script131EEC(void* name, const char* text) {
-    SBC_A0888((void*)LookupWorldKey(name), (int)text, 0, 0);
+    SBC_A0888((void*)LookupWorldKey(name), text, 0, 0);
 }
 
 int Script131F40(int p0, int p1) {

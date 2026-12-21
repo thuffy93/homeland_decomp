@@ -336,7 +336,7 @@ void HostA0678__FP9mpsStream(void*);
 #define SBC_A0678 HostA0678__FP9mpsStream
 int HostSay__FPCcbi(int, bool, int);
 #define SBC_A07F0 HostSay__FPCcbi
-int fn_4_138F8(void*, int, int, int);
+int fn_4_138F8(void*, const char*, int, int);
 #define SBC_A0888 fn_4_138F8
 int fn_4_139B0(int, bool, int, int);
 #define SBC_A0920 fn_4_139B0
@@ -948,8 +948,8 @@ int MoveZone__Fiiii(int, int, int, int);
 #define SBC_1091D4 MoveZone__Fiiii
 int MoveMap__FiiiiUcUs(int, int, int, int, u8, u16);
 #define SBC_1094D4 MoveMap__FiiiiUcUs
-int MoveMaps__FP6MapSetiiiUcUsi(int*, int, int, int, u8, u16, int);
-#define SBC_109580 MoveMaps__FP6MapSetiiiUcUsi
+int MoveMaps__FP6MapSetiiiUcUsPCc(int*, int, int, int, u8, u16, int);
+#define SBC_109580 MoveMaps__FP6MapSetiiiUcUsPCc
 int MovePlayers__FPP9SCreatureiiiUcUs(int*, int, int, int, u8, u16);
 #define SBC_109954 MovePlayers__FPP9SCreatureiiiUcUs
 int MoveAll__FiiiUs(int, int, int, u16);
@@ -1444,8 +1444,8 @@ void Zone135504__Fiiiii(int, int, int, int, int);
 #define SBC_135504 Zone135504__Fiiiii
 void Zone13553C__FPviUsii(void*, int, int, int, int);
 #define SBC_13553C Zone13553C__FPviUsii
-void Zone135684__FPviUsiii(void*, int, int, int, int, const char*);
-#define SBC_135684 Zone135684__FPviUsiii
+void Zone135684__FPviUsiiPCc(void*, int, int, int, int, const char*);
+#define SBC_135684 Zone135684__FPviUsiiPCc
 void Zone1357D0__FP11ScriptValueiUsii(void*, int, int, int, int);
 #define SBC_1357D0 Zone1357D0__FP11ScriptValueiUsii
 void Zone1359B0__Fii(int, int);
@@ -3505,7 +3505,7 @@ void HostA0678__FP9mpsStream(void*);
 #define SBC_A0678 HostA0678__FP9mpsStream
 int HostSay__FPCcbi(int, bool, int);
 #define SBC_A07F0 HostSay__FPCcbi
-int fn_2_A0888(void*, int, int, int);
+int fn_2_A0888(void*, const char*, int, int);
 #define SBC_A0888 fn_2_A0888
 int fn_2_A0920(int, bool, int, int);
 #define SBC_A0920 fn_2_A0920
@@ -4117,8 +4117,8 @@ int MoveZone__Fiiii(int, int, int, int);
 #define SBC_1091D4 MoveZone__Fiiii
 int MoveMap__FiiiiUcUs(int, int, int, int, u8, u16);
 #define SBC_1094D4 MoveMap__FiiiiUcUs
-int MoveMaps__FP6MapSetiiiUcUsi(int*, int, int, int, u8, u16, int);
-#define SBC_109580 MoveMaps__FP6MapSetiiiUcUsi
+int MoveMaps__FP6MapSetiiiUcUsPCc(int*, int, int, int, u8, u16, int);
+#define SBC_109580 MoveMaps__FP6MapSetiiiUcUsPCc
 int MovePlayers__FPP9SCreatureiiiUcUs(int*, int, int, int, u8, u16);
 #define SBC_109954 MovePlayers__FPP9SCreatureiiiUcUs
 int MoveAll__FiiiUs(int, int, int, u16);
@@ -4613,8 +4613,8 @@ void Zone135504__Fiiiii(int, int, int, int, int);
 #define SBC_135504 Zone135504__Fiiiii
 void Zone13553C__FPviUsii(void*, int, int, int, int);
 #define SBC_13553C Zone13553C__FPviUsii
-void Zone135684__FPviUsiii(void*, int, int, int, int, const char*);
-#define SBC_135684 Zone135684__FPviUsiii
+void Zone135684__FPviUsiiPCc(void*, int, int, int, int, const char*);
+#define SBC_135684 Zone135684__FPviUsiiPCc
 void Zone1357D0__FP11ScriptValueiUsii(void*, int, int, int, int);
 #define SBC_1357D0 Zone1357D0__FP11ScriptValueiUsii
 void Zone1359B0__Fii(int, int);

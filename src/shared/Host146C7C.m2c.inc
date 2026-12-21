@@ -88,7 +88,7 @@ void Host146DE4(u16 arg0, s8* arg1, int arg2) {
 }
 
 void SBC_146E18(int arg0, void* name, const char* text) {
-    SBC_A0888((void*)LookupWorldKey(name), (int)text, 0, 0);
+    SBC_A0888((void*)LookupWorldKey(name), text, 0, 0);
 }
 
 void SBC_146E70(int arg0, const char* text, int a, int b) {

@@ -156,7 +156,7 @@ struct CellArray {
 };
 #define W_ZONES ((CellArray*)&SBD_57B00)
 void MoveZone(int zone, int a, int b, int c);
-void MoveMaps(MapSet* maps, int map, int a, int b, u8 c, u16 d, int e);
+void MoveMaps(MapSet* maps, int map, int a, int b, u8 c, u16 d, const char* e);
 void MovePlayers(SCreature** players, int map, int a, int b, u8 c, u16 d);
 
 class SCreature {
@@ -592,7 +592,7 @@ void Zone13553C(void* list, int map, u16 point, int a, int b) {
     MoveMaps(&maps, map, 0, a, b != 0, point, 0);
 }
 
-void Zone135684(void* list, int map, u16 point, int a, int b, int c) {
+void Zone135684(void* list, int map, u16 point, int a, int b, const char* c) {
     ScriptObject* obj = GetScriptObject(list);
     MapSet maps;
     maps.mCount = 0;
