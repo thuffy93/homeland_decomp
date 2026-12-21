@@ -49,9 +49,23 @@ def orders(k, limit, rng):
     return sorted(s)
 
 
+def find_defs(text, name):
+    """pscore.find_defs, plus definitions that start the line (constructors, Class::f with no return
+    type) and functions defined under their symbol name (extern "C" mangled names)."""
+    defs = pscore.find_defs(text, name)
+    if defs:
+        return defs
+    res = []
+    for m in re.finditer(r'^(?:[^\s#/][^\n;{}]*?[\s*&])?%s\([^{;]*\{[ \t]*(//[^\n]*)?\n' % re.escape(name), text, re.M):
+        end = text.find('\n}\n', m.end() - 1)
+        if end >= 0:
+            res.append((m.start(), end + 3))
+    return res
+
+
 def search(src, base, fn, limit, ex):
     """(before, after, lines, text, scores) of the best order for one function, or None."""
-    defs = pscore.find_defs(src.text, fn)
+    defs = find_defs(src.text, fn)
     if len(defs) != 1:
         print('skip %s: %d definitions found' % (fn, len(defs)), flush=True)
         return None
@@ -66,7 +80,7 @@ def search(src, base, fn, limit, ex):
         if r is None:
             continue
         gains, losses, _ = pscore.compare(base, r)
-        mine = [(p, q) for _, s, p, q in gains if pscore.demangle(s) == fn]
+        mine = [(p, q) for _, s, p, q in gains if s == fn or pscore.demangle(s) == fn]
         if mine and not losses:
             key = sum(q - p for p, q in mine)
             if best is None or key > best[0] + 1e-9:
