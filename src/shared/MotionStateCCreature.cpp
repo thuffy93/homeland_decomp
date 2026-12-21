@@ -156,12 +156,14 @@ struct JumpParams {
     s16 mFrames;
 };
 
-#define P(T, off) (*(const T*)((const u8*)params + (off)))
+#define P(T, off) (*(T*)((u8*)params + (off)))
 
 // A motion state the host started on the creature, from its message.
+// The message comes as a plain (non-const) pointer: read through a const one,
+// the argument loads are scheduled differently (90.3% -> 97.8%).
 #pragma push
 #pragma optimization_level 3
-extern "C" MotionStateCCreature* fn_3_3DAB8(CCreature* c, int kind, const void* params) {
+extern "C" MotionStateCCreature* fn_3_3DAB8(CCreature* c, int kind, void* params) {
     switch (kind) {
     case 1:
         return new (c) MotionStateCCNormal;
