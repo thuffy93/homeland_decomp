@@ -3,9 +3,29 @@
 // reached through game/ScriptBuiltinCallees.h by their alone address.
 // Function names are placeholders (their alone address).
 // NONMATCHING: the other functions of this unit are not written yet.
+// Open functions (2026-12-21):
+// - World13AE38: the original returns (linked != 0) with subfe straight into
+//   r3 and the r30/r31 restores interleaved. `return linked;` (bool) adds a
+//   clrlwi; `return linked != 0;` drops it but schedules the restores after.
+//   int/u32 returns, a bool local, CreatureLinked() (CCreature.h) with and
+//   without != 0 / ?: did not give both.
+// - World13B2E0: the original stores cls to 0x8(r1) (never reloaded) in the
+//   no-target branch and keeps id in r31 (ours r28). A const int& / int*
+//   class inline, a function-scope cls, a NeedsTarget-style inline and moving
+//   tid did not give the store.
+// - World138134: the count loop as an inline returning n (FillList) gets
+//   98-99%; the original sets i before loading mCount and n with its own li,
+//   and the Make temporary sits at 0x10 (ours 0x14). Declaration orders of
+//   i/n, n++ in the call, a named ScriptValue and a by-value list did not.
 #include "types.h"
 #define SBD_DECLARE
+// The technique tables are typed arrays (WorldApi13689C.hand2.inc); keep the
+// callee header's plain int declarations out of their way.
+#define gTechniqueInfo gTechniqueInfo_sbd
+#define gTechniqueClass gTechniqueClass_sbd
 #include "game/ScriptBuiltinCallees.h"
+#undef gTechniqueInfo
+#undef gTechniqueClass
 #ifdef MODULE_SERVER
 #define fn_800087E0 fn_800087E0_h
 #define gModelInfo gModelInfo_h

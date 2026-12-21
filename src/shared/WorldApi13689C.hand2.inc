@@ -443,6 +443,15 @@ public:
     SCreatureList World1382E0();
 };
 
+static inline int FillList(ScriptObject* obj, SCreatureList& list) {
+    int n = 0;
+    for (int i = 0; i < list.mCount; i++) {
+        SetScriptElement(obj, n, ScriptValue::Make(ScriptRawOf(&list[i]->mScriptObj)));
+        n++;
+    }
+    return n;
+}
+
 static inline void SetCount(ScriptObject* obj, int n) {
     SetScriptSlot(obj, 0, ScriptValue::Make((n << 2) | 1));
 }
@@ -457,11 +466,7 @@ void World138134(ScriptValue* out, SCreature* c, u8 kind) {
     }
     ScriptObject* obj = CheckScriptZero(out);
     SCreatureList list = (((WorldWatchers*)c)->*get)();
-    n = 0;
-    for (int i = 0; i < list.mCount; i++) {
-        SetScriptElement(obj, n, ScriptValue::Make(ScriptRawOf(&list[i]->mScriptObj)));
-        n++;
-    }
+    n = FillList(obj, list);
     SetCount(obj, n);
 }
 
@@ -475,7 +480,7 @@ SCreatureList WorldWatchers::World1382E0() {
 
 void World1384F0(ScriptValue* out, int self) {
     ScriptObject* obj = CheckScriptZero(out);
-    WorldKeyB(CurrentWorld13C())->NearChain((struct ScriptObject*)obj, self != 0, 100000.0f);
+    WorldKeyB(CurrentWorld13C())->NearChain((struct ScriptObject*)obj, (bool)self, 100000.0f);
 }
 
 AmeZone* World138828() {
@@ -884,22 +889,23 @@ struct WTechniqueClass {
     u16 unk6;
 };
 
-#define W_TECHNIQUE_INFO ((const WTechniqueInfo*)&SBD_B048)
-#define W_TECHNIQUE_CLASS ((WTechniqueClass*)&SBD_96C8)
+// The technique tables (main.dol data, as StateCC.h declares them).
+extern const WTechniqueInfo gTechniqueInfo[];
+extern WTechniqueClass gTechniqueClass[];
 #define W_TECHNIQUE_MASKS ((const char**)&SBD_A86C)
 
-static inline const WTechniqueInfo& WTechnique(int id) {
+static inline int WTechniqueClassId(int id) {
     if (id < 1 || id >= 0xFB) {
         HANG();
     }
-    return *(const WTechniqueInfo*)&((const u8*)W_TECHNIQUE_INFO)[id * 0x14];
+    return gTechniqueInfo[id].mClass;
 }
 
-static inline WTechniqueClass& WTechniqueClassOf(int cls) {
+static inline u16 WTechniqueFlags(int cls) {
     if (cls >= 0x1F) {
         HANG();
     }
-    return *(WTechniqueClass*)&((u8*)W_TECHNIQUE_CLASS)[cls * 8];
+    return gTechniqueClass[cls].mFlags;
 }
 
 void World13B2E0(int id, int arg, void* target) {
@@ -907,21 +913,23 @@ void World13B2E0(int id, int arg, void* target) {
     if (ActionId(c) == 2) {
         HANG();
     }
-    u16 tid;
+    int tid;
     if (target) {
-        int cls = WTechnique(id).mClass;
-        if ((u32)(WTechniqueClassOf(cls).mFlags & 3) != 1) {
+        int cls = WTechniqueClassId(id);
+        if ((u32)(WTechniqueFlags(cls) & 3) != 1) {
             tid = 0xFFFF;
         } else {
             tid = WorldLookup(target)->mId;
         }
     } else {
-        int cls = WTechnique(id).mClass;
-        if (id == 0xF8 || (u32)(WTechniqueClassOf(cls).mFlags & 3) != 1) {
-            tid = 0xFFFF;
-        } else {
+        int cls = WTechniqueClassId(id);
+        if (cls >= 0x1F) {
+            HANG();
+        }
+        if (id != 0xF8 && (u32)(gTechniqueClass[cls].mFlags & 3) == 1) {
             return;
         }
+        tid = 0xFFFF;
     }
     c->UseTechniqueById(id, tid, arg);
 }
@@ -952,8 +960,8 @@ bool World13B6F0(int id, void* target) {
             return 0;
         }
     }
-    int cls = WTechnique(id).mClass;
-    if ((u32)(WTechniqueClassOf(cls).mFlags & 3) != 1) {
+    int cls = WTechniqueClassId(id);
+    if ((u32)(WTechniqueFlags(cls) & 3) != 1) {
         return 1;
     }
     if (target) {
