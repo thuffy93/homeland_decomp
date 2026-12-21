@@ -852,7 +852,7 @@ main.dol's game code: the engine the RELs run on.
 | `ms_pending_request.cpp` | 40 | a pending master-server request (id plus a 16-bit value; src/shared/MsConnect.inc calls it Pending2007), with set, clear, write and read. |
 | `msg_writer.cpp` | 74 | MsgWriter, a write cursor over a caller-supplied buffer, and mpsStream's big-endian writers. |
 | `net_constants.cpp` | 59 | network constants and two small lookups. The RELs read the host name and the two cipher keys (see docs/NETWORK.md); src/client/CNetStartupTask.cpp refers to the keys... |
-| `net_settings.cpp` | 138 | the network settings read from the system's network configuration (NETCFG, src/netcfg): connection type, DHCP host name, PPPoE user and password, or a static address. |
+| `net_settings.cpp` | 138 | the network settings read from the system's network configuration (NETCFG, src/dolphin/netcfg): connection type, DHCP host name, PPPoE user and password, or a static address. |
 | `pad.cpp` | 585 | the controllers. Each frame the pads are read into a two-entry history (with the sticks scaled and the triggers given a dead zone), then turned into button words: the... |
 | `play_time.cpp` | 81 | the play time clock: accumulated OS ticks, saved as 8 bytes and shown as "hhh:mm". |
 | `ramp.cpp` | 30 | an integer value that moves linearly to a target over a number of steps. |

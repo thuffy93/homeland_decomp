@@ -165,19 +165,19 @@ Data layout notes for OS, GX and texPalette:
 
 ## NETCFG
 
-NETCFG ("<< Dolphin SDK - NETCFG release build: Aug  2 2004 09:58:44 (0x2301) >>") was written from the asm only (2026-11-27). Cuyler36/dolnetbp was not consulted. It reads the `__NETCONFIG.INF` memory card file, which the game loads itself (`src/game/MemoryCardStateNetConfigLoad.cpp`). The file holds a 0x2000-byte card header and two copies of the settings, each a 0x200-byte header plus 0x1E00 bytes of data. `NETCFGLoad` keeps the newer copy whose MD5 digest checks out; the digest uses AVE-TCP's MD5 (`fn_8007CA5C`/`C96C`/`C7E0`).
+NETCFG ("<< Dolphin SDK - NETCFG release build: Aug  2 2004 09:58:44 (0x2301) >>") was written from the asm only (2026-11-27). Cuyler36/dolnetbp was not consulted. It reads the `__NETCONFIG.INF` memory card file, which the game loads itself (`src/game/MemoryCardStateNetConfigLoad.cpp`). The file holds a 0x2000-byte card header and two copies of the settings, each a 0x200-byte header plus 0x1E00 bytes of data. `NETCFGSetConfigData` keeps the newer copy whose MD5 digest checks out; the digest uses AVE-TCP's MD5 (`MD5Init`/`MD5Update`/`MD5Final`, src/avetcp/ppp_md5.c).
 
-The library has no public header, so the names in `include/dolphin/netcfg/netcfg.h` describe what each function reads. The split into three units follows data ownership:
+The library has no public header. The function names were descriptive until PR #1 (NewGBAXL, merged 2026-12-14 as e701933d) gave the ones used now; the PR doesn't say where they come from (asked on PR #2, 2026-12-20). Record the source here once known. The split into three units follows data ownership:
 
 | Unit | Functions | Data | Status |
 |---|---|---|---|
-| `dolphin/netcfg/NETCFG.c` | `NETCFGInit`, `NETCFGLoad` | version string, state (`.bss`/`.sbss`), the join strings (`.sdata`) | Matching |
+| `dolphin/netcfg/NETCFG.c` | `NETCFGInit`, `NETCFGSetConfigData` | version string, state (`.bss`/`.sbss`), the join strings (`.sdata`) | Matching |
 | `dolphin/netcfg/NETCFGBba.c` | the 10 `NETCFGGet*` getters | none | Matching |
-| `dolphin/netcfg/NETCFGEtc.c` | `NETCFGDescramble`, `NETCFGCheckDigest`, `NETCFGIsConfigFile` | the four 0x100-byte password orders (`.rodata`), `"__NETCONFIG.INF"` | 2/3; `NETCFGDescramble` is at 98% (register swap in its second loop) |
+| `dolphin/netcfg/NETCFGEtc.c` | `NETCFGDecode`, `NETCFGCheckData`, `NETCFGIsConfigFile` | the four 0x100-byte password orders (`.rodata`), `"__NETCONFIG.INF"` | 2/3; `NETCFGDecode` is at 98% (register swap in its second loop) |
 
 Matching notes:
 - **Loop counters:** an `s32` (long) loop counter makes mwcc emit a zero-trip guard (`cmpwi` and `bge`) even when the bounds are constant. An `int` counter doesn't.
-- **Separate local buffers:** `NETCFGLoad` hashes one stack region made of separate arrays. One array plus offsets made mwcc hoist the offset addresses into saved registers. A `u64` array gives the first buffer its 8-byte alignment.
+- **Separate local buffers:** `NETCFGSetConfigData` hashes one stack region made of separate arrays. One array plus offsets made mwcc hoist the offset addresses into saved registers. A `u64` array gives the first buffer its 8-byte alignment.
 - **`.sbss` order:** mwcc emits static `.sbss` variables before global ones, and globals in reverse declaration order.
 
 ## Import plan
