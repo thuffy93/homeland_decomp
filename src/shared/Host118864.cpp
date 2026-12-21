@@ -4,11 +4,9 @@
 // this unit's .rodata (referenced by their labels for now). Callees without
 // stable names go through game/ScriptBuiltinCallees.h. Names are
 // placeholders.
-// NONMATCHING: WorldCallB (91%: register numbering), WorldCallD (89%) and
-// WorldCallE (91%): the original materializes the door/switch bit tests as
-// bools (subic/subfe) where these inline them; WorldCallG (98%) and
-// FindCaptureTarget (97.5%): register numbering. The .rodata is generated
-// (Host118864.rodata.inc) and matches.
+// NONMATCHING: WorldCallG (99.7%: the map set's Add swaps the added value and
+// its result between r9 and r10) and FindCaptureTarget (97.7%: register
+// numbering). The .rodata is generated (Host118864.rodata.inc) and matches.
 #include "types.h"
 #include "game/common.h"
 #include "game/TeamPool.h"
@@ -23,10 +21,8 @@ extern "C" void SBC_8001878C(class mpsStream* s, void* dst, int size);
 
 #ifdef MODULE_SERVER
 #define PLAYER_MAX 0x23
-#define ZONE_ID 0x104   // CCreature: the zone it is in
 #else
 #define PLAYER_MAX 0x12
-#define ZONE_ID 0xC0
 #endif
 
 struct Camera;
@@ -280,13 +276,13 @@ static inline u8 IsSwitchTaken(u32 i) {
     return gHostFlags.Test(i);
 }
 
-static inline void ApplySwitch(u32 i, void* p) {
+static inline void ApplySwitch(u32 i, SZone* zone) {
     const SwitchPoint* s = &SWITCH_POINTS[i];
-    if (s->mZone == *(int*)((u8*)p + ZONE_ID)) {
+    if (s->mZone == zone->mMap) {
         if (IsSwitchTaken(i)) {
-            SBC_105F00((int)p, s->mEvent, 0, 0, 0);
+            zone->SlotOn(s->mEvent, 0, 0, 0);
         } else {
-            SBC_10621C((int)p, s->mEvent);
+            zone->OnTimer(s->mEvent);
         }
     }
 }
@@ -295,9 +291,9 @@ void WorldCallG(void* a) {
     if ((u32)gHostValue < 3) {
         CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
         for (; it.mIndex < it.mEnd; it.Next()) {
-            u8* player = (u8*)it.Get();
-            SBC_CB3CC((int)(player + 0x16C));
-            SBC_CC1C0((int)(player + 0x16C));
+            SCreature* player = (SCreature*)it.Get();
+            player->mParams.ClearAll();
+            player->mParams.ShowCC1C0();
         }
         UniqueList<int, 40> zones;
         for (int i = 0; i < 10; i++) {
@@ -309,9 +305,9 @@ void WorldCallG(void* a) {
         ClearDoorFlags();
         ResetCapture();
         for (int j = 0; j < 10; j++) {
-            void* zone = (void*)SBC_1017EC((void*)CAPTURE_ZONES[j]);
+            SZone* zone = (SZone*)SBC_1017EC((void*)CAPTURE_ZONES[j]);
             if (zone != 0) {
-                SBC_104260(zone);
+                zone->SetFlag538();
             }
         }
     }
@@ -340,10 +336,11 @@ void WriteState(mpsStream* s) {
 void WorldCallB(void* p) {
     u32 i;
     for (i = 0; i < 4; i++) {
-        ApplySwitch(i, p);
+        ApplySwitch(i, (SZone*)p);
     }
     for (i = 0; i < 12; i++) {
-        if (DOORS[i].mZone == *(int*)((u8*)p + ZONE_ID)) {
+        const Door* d = &DOORS[i];
+        if (d->mZone == ((SZone*)p)->mMap) {
             ApplyDoor(i, p, 0);
         }
     }
@@ -434,19 +431,27 @@ void* FindCaptureTarget(void* self) {
     return 0;
 }
 
+// The creature as a citizen (type bit 0x40), else 0.
+static inline SCitizen* AsCitizen(Creature* c) {
+    return (c->mType & 0x40) ? (SCitizen*)c : 0;
+}
+
 void WorldCallD(void* a) {
-    u32 i = (u32)a;
-    if (!IsSwitchTaken(i)) {
-        void* zone = (void*)SBC_1017EC((void*)SWITCH_POINTS[i].mZone);
+    int i = (int)a;
+    u8 taken = IsSwitchTaken(i);
+    if (!taken) {
+        SZone* zone = (SZone*)SBC_1017EC((void*)SWITCH_POINTS[i].mZone);
         if (zone != 0) {
             gHostFlags.Set(i, 1);
-            SBC_105F00((int)zone, SWITCH_POINTS[i].mEvent, 0, 0, 0);
+            zone->SlotOn(SWITCH_POINTS[i].mEvent, 0, 0, 0);
             CreatureIter it = CreatureIter((Camera*)zone);
             for (; it.mCur < it.mEnd; it.Next()) {
-                u8* o = (u8*)*it.mCur;
-                u8* c = (*(u16*)(o + 4) & 0x40) ? o : 0;
-                if (c != 0 && *(int*)(c + 0x480) != -1 && GetCaptureTarget(*(int*)(c + 0x480))->mSwitch == i) {
-                    SBC_C8428(c);
+                SCitizen* c = AsCitizen((Creature*)*it.mCur);
+                if (c != 0 && c->mCapture != -1) {
+                    int sw = GetCaptureTarget(c->mCapture)->mSwitch;
+                    if (sw == i) {
+                        SBC_C8428(c);
+                    }
                 }
             }
         }
@@ -493,23 +498,26 @@ void CallCaptureSub(SZone* zone) {
 #pragma push
 #pragma opt_dead_assignments off
 void WorldCallE(void* a, void* p) {
+    SZone* zone = (SZone*)p;
     u32 door = (u32)a;
     if (door >= 12) {
         HANG();
     }
-    if (DOORS[door].mZone == *(int*)((u8*)p + ZONE_ID)) {
+    const Door* d = &DOORS[door];
+    if (d->mZone == zone->mMap) {
         sDoorBits.Toggle(door);
-        ApplyDoor(door, p, 1);
+        ApplyDoor(door, zone, 1);
     }
 }
 #pragma pop
 
-void ApplyDoor(u32 door, void* zone, int quiet) {
+void ApplyDoor(u32 door, void* p, int quiet) {
+    SZone* zone = (SZone*)p;
     if (door >= 12) {
         HANG();
     }
     const Door* d = &DOORS[door];
-    if (d->mZone == *(int*)((u8*)zone + ZONE_ID)) {
+    if (d->mZone == zone->mMap) {
         if (door >= 12) {
             HANG();
         }
@@ -523,10 +531,10 @@ void ApplyDoor(u32 door, void* zone, int quiet) {
             off = d->mOpen;
         }
         if (on != 0xFFFF) {
-            SBC_105F00((int)zone, on, quiet, 0, 0);
+            zone->SlotOn(on, quiet, 0, 0);
         }
         if (off != 0xFFFF) {
-            SBC_10621C((int)zone, off);
+            zone->OnTimer(off);
         }
     }
 }
