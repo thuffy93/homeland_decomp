@@ -7,13 +7,6 @@
 // address all three from the .bss base, which MWCC does only when the
 // function touches file statics. Names are placeholders.
 // NONMATCHING: all functions are written. Left:
-// - OpStoreLocal/OpStoreArg: the original keeps one default-constructed
-//   value (li -1 at entry), stores the pop into it before the void check
-//   and passes it straight to Set; ours copies it to a second slot. Tried:
-//   PopValue() as the argument (NRVO doesn't happen), copy-init, a
-//   pointer/reference check helper, an index local.
-// - OpStoreGlobal: the original stores the popped value to a slot before
-//   the check and again after; PopValue gets all but the first store.
 // - PopArgCount: one cmplwi scheduled a line late (CopyUp helper).
 // - Unwind: cmplw operands swapped. Unwind's helpers are really
 //   StateSCreatureEvent::GetScriptId and Next(ScriptObj*, u8); calling
@@ -71,7 +64,7 @@ ScriptObject* GetScriptObject(void* id);
 ScriptObject* CheckScriptZero(ScriptValue* v);
 void* WorldLookup(void* id);
 void* HostWorld149FEC(void* self); // alone 0x149FEC
-void ScriptVarSet(u32 kind, u32 index, ScriptValue* value); // alone 0x1472D8 (Host147250)
+void ScriptVarSet(u32 kind, u32 index, ScriptValue value); // alone 0x1472D8 (Host147250)
 ScriptValue ScriptVarGet(u32 kind, u32 index);             // alone 0x1474AC (Host147250)
 
 // The zone, as the clock (the server's fields sit 0x40 later).
@@ -173,7 +166,7 @@ public:
     void Swap();
     ScriptValue* At(int i);
     ScriptValue Peek(int depth);
-    void Set(int i, ScriptValue v);
+    void Set(int i, const ScriptValue& v);
 
     void Push(ScriptValue v) {
         if ((u32)mTop >= SIZE) {
@@ -303,15 +296,6 @@ public:
     int PopArgCount();                                         // alone 0x11C9C0
     void Print(int n);                                         // alone 0x11D028
     void Unwind(int a);
-
-    ScriptValue PopValue() {
-        ScriptValue v = mStack.Pop();
-        if ((u32)v.mRaw == 0xFFFFFFFB) {
-            while (true) {
-            }
-        }
-        return v;
-    }
 
     /* 0x000 */ AmeThreadArray* mArray;
     /* 0x004 */ int mId;
@@ -758,7 +742,7 @@ int ScriptObj::OpStoreArg(int* args) {
         while (true) {
         }
     }
-    mStack.Set(mFrame + (mArgCount + args[0]), v);
+    mStack.Set(mFrame + mArgCount + args[0], v);
     return 0;
 }
 
@@ -825,8 +809,13 @@ int ScriptObj::OpPushSelf(int* args) {
 }
 
 int ScriptObj::OpStoreGlobal(int* args) {
-    ScriptValue v = PopValue();
-    ScriptVarSet(args[0], args[1], &v);
+    ScriptValue v;
+    v = mStack.Pop();
+    if ((u32)v.mRaw == 0xFFFFFFFB) {
+        while (true) {
+        }
+    }
+    ScriptVarSet(args[0], args[1], v);
     return 0;
 }
 

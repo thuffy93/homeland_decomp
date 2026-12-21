@@ -54,11 +54,11 @@ void SBC_147270() {
 
 // Sets variable `index` of a kind (0 byte, 1 flag, 2 word); in alone a
 // change marks every zone but the hub (kind 0x12B) for a refresh.
-void ScriptVarSet(u32 kind, u32 index, ScriptValue* value) {
+void ScriptVarSet(u32 kind, u32 index, ScriptValue value) {
 #ifndef MODULE_SERVER
     u8 changed = 0;
 #endif
-    int v = value->ToInt();
+    int v = value.ToInt();
     if (kind >= 3) {
         HANG();
     }

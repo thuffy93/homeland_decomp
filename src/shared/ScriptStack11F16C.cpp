@@ -58,7 +58,7 @@ public:
     void Or();
     void Not();
     ScriptValue* At(int i);
-    void Set(int i, ScriptValue v);
+    void Set(int i, const ScriptValue& v);
     int CommonType(ScriptValue* a, ScriptValue* b);
     void Swap();
     void Rotate(int n);
@@ -311,7 +311,7 @@ ScriptValue* ScriptStack::At(int i) {
     return &mStack[i];
 }
 
-void ScriptStack::Set(int i, ScriptValue v) {
+void ScriptStack::Set(int i, const ScriptValue& v) {
     mStack[i] = v;
 }
 
