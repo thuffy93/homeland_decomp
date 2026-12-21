@@ -173,7 +173,7 @@ void KillByClient__9SCreatureFPC11CreatureMsg();
 void PsSetFlag22x4__9SCreatureFPC11CreatureMsg();
 void SetScriptClass__9SCreatureFPC11CreatureMsg();
 void PsNop__9SCreatureFPC11CreatureMsg();
-void fn_2_C8E10();
+void Recv162();
 void fn_2_C9F54();
 void fn_2_C9F58();
 void fn_2_C9F5C();
@@ -318,7 +318,7 @@ PsMessageEntry sHostPsMessages[107] = {
     {4, PsRead_015F, (PsHandler)PsSetFlag22x4__9SCreatureFPC11CreatureMsg}, // 0x15f
     {4, PsRead_0160, (PsHandler)SetScriptClass__9SCreatureFPC11CreatureMsg}, // 0x160
     {4, PsRead_0161, (PsHandler)PsNop__9SCreatureFPC11CreatureMsg}, // 0x161
-    {5, PsRead_0162, (PsHandler)fn_2_C8E10}, // 0x162
+    {5, PsRead_0162, (PsHandler)Recv162}, // 0x162
     {6, PsRead_0163, (PsHandler)fn_2_C9F54}, // 0x163
     {6, PsRead_0164, (PsHandler)fn_2_C9F58}, // 0x164
     {6, PsRead_0165, (PsHandler)fn_2_C9F5C}, // 0x165

@@ -210,11 +210,11 @@ public:
 #ifdef MODULE_SERVER
 #define ClientQueued fn_4_70CF0
 #define ClientMayReceive fn_4_70FDC
-#define ClientOnMsg108 fn_4_714B8
-#define ClientOnMsg109 fn_4_71508
-#define ClientOnMsg10A fn_4_71574
-#define ClientOnMsg10B fn_4_715A0
-#define ClientOnMsg10C fn_4_715E8
+#define ClientOnMsg108 Recv108
+#define ClientOnMsg109 Recv109
+#define ClientOnMsg10A Recv10A
+#define ClientOnMsg10B Recv10B
+#define ClientOnMsg10C Recv10C
 #else
 #define ClientQueued fn_2_A3E6C
 #define ClientMayReceive fn_2_A3FE8

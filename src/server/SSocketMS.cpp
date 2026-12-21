@@ -343,12 +343,12 @@ void fn_4_65344() {
 }
 
 // Message 0x169: the client has saved.
-void fn_4_65428() {
+void Recv169() {
     sConfirmed.Set(gCurClient->mId, 1);
 }
 
 // Message 0x168: a client asks for the time left.
-void fn_4_6546C() {
+void Recv168() {
     if (lbl_4_bss_53FAC == 3 && gCurClient->mPlayer != 0) {
         HostSendEscaped((SPlayer*)gCurClient->mPlayer);
         int time = sTime;

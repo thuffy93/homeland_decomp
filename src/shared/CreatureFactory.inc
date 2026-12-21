@@ -31,9 +31,9 @@
 #define LoadAccount fn_4_14A7C
 #define CreatureIndex fn_4_14C78
 #define AllPlayersDead fn_4_14E08
-#define Msg163 fn_4_14F00
-#define Msg164 fn_4_14F04
-#define Msg165 fn_4_14F08
+#define Msg163 Recv163
+#define Msg164 Recv164
+#define Msg165 Recv165
 #define FindSummonSpot fn_4_366B4
 #define SubPlayerJoined fn_4_35F14
 #else

@@ -10,7 +10,6 @@
 
 #ifdef MODULE_ALONE
 #define fn_4_3B1D0 fn_2_C8DB4
-#define fn_4_3B22C fn_2_C8E10
 #endif
 
 extern "C" void* memcpy(void* dst, const void* src, u32 n);
@@ -87,7 +86,7 @@ extern "C" void fn_4_3B1D0(SCreature* being, void* toucher) {
 }
 
 // Message 0x162: a player touched it.
-extern "C" void fn_4_3B22C(SCreature* player, const u16* msg) {
+extern "C" void Recv162(SCreature* player, const u16* msg) {
     SCreature* being = player->mZone->Find(msg[1]);
     if (being) {
         fn_4_3B1D0(player, WorldKeyB(being));
