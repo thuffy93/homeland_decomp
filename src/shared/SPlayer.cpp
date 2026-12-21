@@ -29,12 +29,35 @@
 // copy and an s8 read get those instructions but score lower (90.30 ->
 // 90.21) for the register shuffle that remains; SCreatureMemo's value as a
 // struct and m4 as s8 (as PoolList.inc's Node) is the header-side lead.
+// Measured (2026-12-20, round 8): SCreatureMemoValue {m8; FrameTimer} in
+// SCreatureMemo, m4 as s8, node->mValue = v: the memo insertion then matches
+// instruction for instruction, but WarnLowHp scores 89.71 (the earlier
+// register shuffle remains), so it was not proposed.
 // V110/V12C end in srwi (bool returns) and V128's result is tested with
 // clrlwi. (not int): bool in SCreature.h raises V110 81.30 -> 82.61 and
 // V12C 81.85 -> 85.19. TellPlayer: a send helper for 0x211 compiles the
 // same; its unk2 == 0x11 test is a signed compare (cmpwi) in the original.
 // fn_2_B5118 ends without clrlwi (bool-like), but declaring it bool
-// lowers the exact V64.
+// lowers the exact V64: fn_2_B5118 bool is exact, V64 (a u8 virtual) then
+// gains a clrlwi (100 -> 87.50); V64 would have to be bool down the
+// Creature hierarchy.
+// Header leads (measured with the full gate, 0 drops): CanMeetNow const
+// (the original loads m4EC above the prologue stores, as for a const this)
+// is exact; RemovePreBinder taking a const BindIter& (the callers pass the
+// iterator's address, no copy) raises ReleasePreBinders 88.53 -> 97.45 and
+// Unprebind 92.82 -> 95.65. IsTurnWaitDone const (with NoFollowerTurn const
+// and a const SCreatureRing4::At) raises it 93.39 -> 96.61 but lowers
+// NextFollowerTurn and TickTrouble.
+// Also tried (round 8): Unequip keeps item and this in four saved registers
+// (zone local, early return, assignment in the test: no gain); FaceTarget's
+// second list[i] reuses the first load (a named local lowers it);
+// SortedFollowers adds the head offset before mItems' (pointer alias, sum
+// order: no gain); V11C as a BindIter walk (the original does not
+// strength-reduce i*8; 94.56 -> 95.15, not kept), opt pragmas lower it;
+// DropFarthestPreBinder/AnyBinderV64 set i = 0 before loading the count
+// (declaration orders: < +0.3); OnBound's unk2 == 0x68 is a signed compare
+// (an (int) cast gives it, not kept); PlayerStop without peephole off only
+// differs in the order of its two prologue copies but scores lower.
 #include "game/MaxPlayers.h"
 #include "types.h"
 // The unit's .rodata (both modules): the host blocks, then more
