@@ -1621,10 +1621,10 @@ public:
     u8 GetLookKind();
     void SetTarget(u16 id);
     void FaceTarget();
-    u8 CanMeetNow();
+    u8 CanMeetNow() const;
     void FindEncounter();
     void Unprebind(SCreature* monster, int cause);
-    BindIter RemovePreBinder(BindIter it, int cause);
+    BindIter RemovePreBinder(const BindIter& it, int cause);
     void OnUnprebound(SCreature* monster, int cause);
     void DropFarthestPreBinder();
     void ReleasePreBinders(int cause);

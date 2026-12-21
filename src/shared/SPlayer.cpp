@@ -1943,7 +1943,7 @@ void SPlayer::FaceTarget() {
     }
 }
 
-u8 SPlayer::CanMeetNow() {
+u8 SPlayer::CanMeetNow() const {
     u8 ok = 0;
     if (!m4EC && !V74() && !V78() && V10C()) {
         ok = 1;
@@ -2022,7 +2022,7 @@ void SPlayer::Unprebind(SCreature* monster, int cause) {
 
 void SMonsterLeft(SMonster* m, SCreature* player, int cause);
 
-BindIter SPlayer::RemovePreBinder(BindIter it, int cause) {
+BindIter SPlayer::RemovePreBinder(const BindIter& it, int cause) {
     BindEntry entry = (*it.mList)[it.mIndex];
     if (entry.mKind != 2) {
         HANG();
