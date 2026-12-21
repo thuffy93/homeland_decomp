@@ -23,6 +23,10 @@ static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
 
 #pragma readonly_strings on
+// The original addresses every string with its own lis/addi pair, even in
+// replace, where three distinct strings would make GC/1.3.2 address them
+// from one pooled base register.
+#pragma pool_data off
 // (The terminators written. NONMATCHING: the original has them after the
 // vtables, as if created while instantiating a template; MWCC emits these
 // in definition order.)
@@ -82,7 +86,8 @@ static inline mtString::Rep* NewRep(const u32& n) {
         fprintf(stderr, "Memory allocation failure");
         abort();
     }
-    return new (r) mtString::Rep(n);
+    new (r) mtString::Rep(n);
+    return r;
 }
 
 static inline char* NewChars(u32 n) {
@@ -228,8 +233,10 @@ mtString& mtString::assign(const mtString& str, u32 pos, u32 n) {
     return *this;
 }
 
-#pragma push
-#pragma opt_common_subs off
+// The fill character reaches memset zero-extended (clrlwi, not extsb), and the
+// in-place move reads its source through a const char* of its own (the
+// original adds pos + n to the data pointer instead of sharing data + pos
+// with the destination).
 mtString& mtString::replace(u32 pos, u32 n1, u32 n2, char c) {
     if (pos > mRep->mLength) {
         fprintf(stderr, "basic_string::replace pos out of range\n");
@@ -246,7 +253,7 @@ mtString& mtString::replace(u32 pos, u32 n1, u32 n2, char c) {
         Rep* r = NewRep(newLength);
         memcpy(r->mData, mRep->mData, pos);
         if (n2) {
-            memset(r->mData + pos, c, n2);
+            memset(r->mData + pos, (unsigned char)c, n2);
         }
         memcpy(r->mData + pos + n2, mRep->mData + pos + n, mRep->mLength - (pos + n));
         r->mData[newLength] = sEos0;
@@ -254,16 +261,16 @@ mtString& mtString::replace(u32 pos, u32 n1, u32 n2, char c) {
         Release();
         mRep = r;
     } else {
-        memmove(mRep->mData + pos + n2, mRep->mData + pos + n, len - (pos + n));
+        const char* src = mRep->mData;
+        memmove(mRep->mData + pos + n2, src + pos + n, len - (pos + n));
         if (n2) {
-            memset(mRep->mData + pos, c, n2);
+            memset(mRep->mData + pos, (unsigned char)c, n2);
         }
         mRep->mData[newLength] = sEos1;
         mRep->mLength = newLength;
     }
     return *this;
 }
-#pragma pop
 
 mtStreamInputBuffer::mtStreamInputBuffer() {
     mBuffer = 0;
