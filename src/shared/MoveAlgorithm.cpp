@@ -3,9 +3,13 @@
 // clients' move messages, and the searches the algorithms share.
 // Placeholder names.
 //
-// NONMATCHING (alone and server alike): FindWatched and Steer allocate
-// their saved registers in another order (batch 58: autowrap.py over member
-// reads and call arguments found nothing).
+// NONMATCHING (alone and server alike): FindWatched allocates its saved
+// registers in another order (batch 58: autowrap.py over member reads and
+// call arguments found nothing). The original numbers `zone` among the
+// compiler temporaries (reading owner->mZone through an identity template
+// gives 98.2%, not landed) and also colours the inner loop's near[] base
+// early, which takes one more interference neighbour than ours has (29 of
+// the 30 needed). declorder.py and tricks.py found nothing else.
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/StateS.h"
@@ -376,8 +380,9 @@ SCreature* MoveAlgorithm::FindWatched(SCreature* owner, f32 range) {
         }
     }
     for (int k = 0; k < count; k++) {
+        SCreature* c = found[k];
         if (!hidden[k]) {
-            return found[k];
+            return c;
         }
     }
     if (count > 0) {
@@ -466,12 +471,15 @@ void MoveAlgorithm::MoveToward(const Vec2* to, f32 margin, int flag) {
     }
 }
 
+// The zone goes through a local before each V54 call: the original loads the
+// first one before the wall test, and the later ones fix the register order.
 u8 MoveAlgorithm::Steer(Angle dir, int flag, Vec2* to, f32 step, f32 distance) {
+    SZone* zone = mOwner->mZone;
     int mode = 2;
     if (!(mWallFrames > 0)) {
         mode = 0;
     }
-    if (mOwner->V54(mOwner->mZone, step, &dir.value, &dir.value, &distance, mode, flag)) {
+    if (mOwner->V54(zone, step, &dir.value, &dir.value, &distance, mode, flag)) {
         Vec2 p = mOwner->mPos;
         StepAlongAnglePtr(&p, &dir.value, distance);
         f32 now = Vec2Distance(&mOwner->mPos, to);
@@ -493,7 +501,8 @@ u8 MoveAlgorithm::Steer(Angle dir, int flag, Vec2* to, f32 step, f32 distance) {
     } else {
         dir -= 1.5707964f;
     }
-    if (mOwner->V54(mOwner->mZone, step, &dir.value, &dir.value, &distance, 2, 1)) {
+    zone = mOwner->mZone;
+    if (mOwner->V54(zone, step, &dir.value, &dir.value, &distance, 2, 1)) {
         MoveBy(&dir.value, distance);
         m8 = 0;
         mA = 0;
@@ -505,7 +514,8 @@ u8 MoveAlgorithm::Steer(Angle dir, int flag, Vec2* to, f32 step, f32 distance) {
     } else {
         dir += 1.5707964f;
     }
-    if (mOwner->V54(mOwner->mZone, step, &dir.value, &dir.value, &distance, 2, 1)) {
+    zone = mOwner->mZone;
+    if (mOwner->V54(zone, step, &dir.value, &dir.value, &distance, 2, 1)) {
         MoveBy(&dir.value, distance);
         m8 = 0;
         mA = 0;
