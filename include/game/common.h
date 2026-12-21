@@ -31,7 +31,7 @@ static const Color COLOR_RED(255, 0, 0, 255);
 static const Color COLOR_CLEAR(0, 0, 0, 0);
 static const Color COLOR_DARK_RED(200, 64, 64, 255);
 static const Color COLOR_SHADOW(0, 0, 0, 128);
-static const Vec2 VEC2_ZERO(0.0f, 0.0f);
+static Vec2 VEC2_ZERO(0.0f, 0.0f);
 static const Vec3 VEC3_ZERO(0.0f, 0.0f, 0.0f);
 
 #endif
