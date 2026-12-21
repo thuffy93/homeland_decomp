@@ -10,6 +10,14 @@
  * slot sits 16 bytes higher, so the original has 16 more bytes below its last
  * inlined WriteReg; unused locals in MDMInit's own scope land above the
  * inlines and don't reproduce it; neither do GetID's/Reset's `ret`).
+ * The slots below the inlined blocks hold what the inliner propagates away:
+ * an inline's return temporary (4 bytes) and constant parameters. Tried for
+ * MDMInit: atcommand + WaitResult as an inline returning the result (8 bytes
+ * a call, 40 for all five), an IsPulseFix(country) inline (nothing), GetID
+ * wrapped in a Probe() inline and a WriteReg16 for the 0x10/0x0E pairs (both
+ * move the nested inlines' blocks to the bottom: wrong layout).
+ * exiinthandler: reusing n for `left` (99.87) and declaration orders don't
+ * fix the swap.
  * With this compiler a local the optimizer drops (an unused or dead-assigned
  * one such as ReadReg/WriteReg's `ret`) still takes a stack slot, and so did
  * Min4's parameter while Min4 was a `?:`; the if/return form matches
