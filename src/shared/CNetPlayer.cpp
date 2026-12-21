@@ -7,7 +7,10 @@
 // (the same miss as CControllablePlayer's CanAct). Tried: u8/int/bool/s8
 // locals, an else branch, nested ifs, early returns, a return expression,
 // a local copy of mShowName, a const self pointer, and (in headers, not
-// kept) u8 and bool return types; const VD0 changes the symbol name.
+// kept) u8 and bool return types, and the body as a static inline taking a
+// const CNetPlayer*; const VD0 changes the symbol name. A lead: in the
+// exact SPlayer::CanMeetNow (same shape) the load is scheduled early only
+// because the method is const; made non-const it compiles like ours.
 #ifdef MODULE_ALONE
 #include "alone/CNetPlayer.h"
 #endif
