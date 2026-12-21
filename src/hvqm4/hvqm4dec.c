@@ -873,8 +873,7 @@ static s32 GetAot1(VideoState* ws, long sum[16], int p)
   total += sum[2] = scl * *nP;
   nP += step_x;
   total += sum[3] = scl * *nP;
-  nestTop += step_y;
-  nP = nestTop;
+  nP = nestTop += step_y;
   total += sum[4] = scl * *nP;
   nP += step_x;
   total += sum[5] = scl * *nP;
@@ -882,8 +881,7 @@ static s32 GetAot1(VideoState* ws, long sum[16], int p)
   total += sum[6] = scl * *nP;
   nP += step_x;
   total += sum[7] = scl * *nP;
-  nestTop += step_y;
-  nP = nestTop;
+  nP = nestTop += step_y;
   total += sum[8] = scl * *nP;
   nP += step_x;
   total += sum[9] = scl * *nP;
@@ -891,8 +889,7 @@ static s32 GetAot1(VideoState* ws, long sum[16], int p)
   total += sum[10] = scl * *nP;
   nP += step_x;
   total += sum[11] = scl * *nP;
-  nestTop += step_y;
-  nP = nestTop;
+  nP = nestTop += step_y;
   total += sum[12] = scl * *nP;
   nP += step_x;
   total += sum[13] = scl * *nP;
