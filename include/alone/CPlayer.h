@@ -7,7 +7,6 @@
 #define fn_3_1F9F8 fn_2_3B4AC
 #define fn_3_203F0 fn_2_3BEA4
 #define fn_3_27A50 fn_2_43248
-#define fn_3_2CEAC fn_2_4857C
 #define fn_3_2CF58 fn_2_48628
 #define fn_3_332B4 fn_2_4E560
 #define fn_3_33318 fn_2_4E5C4

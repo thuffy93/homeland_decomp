@@ -53,7 +53,7 @@ void fn_3_83028();
 void fn_3_83068();           // stops the lobby timer (unk_083008.cpp)
 void fn_3_83330();
 void fn_3_8387C(int time);
-void fn_3_32234(CCreature* player);
+void CloseHostWindows(CCreature* player);
 extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocketPS (NetMsg.cpp)
 extern int lbl_3_bss_5BC14;  // the lobby timer's state (unk_083008.cpp)
 extern int lbl_804605AC;     // the system state (main.dol)
@@ -457,7 +457,7 @@ extern "C" void fn_3_5E62C(CModeGame* mode, int next, int save) {
     fn_3_83068();
 #endif
     WaitForHost();
-    fn_3_32234(gLocalPlayer);
+    CloseHostWindows(gLocalPlayer);
     fn_8001BFB8();
     if (save && lbl_804605AC != 1) {
         fn_8001A830(lbl_801ACAA4, 0, 4);

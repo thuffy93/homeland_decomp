@@ -14,7 +14,7 @@
 class CEquipment;
 extern "C" {
 int sprintf(char* s, const char* format, ...);
-Item* fn_3_2CFE4(CMyPlayer* p, CEquipment* item); // equips it; returns what it replaced
+Item* ToggleEquip(CMyPlayer* p, CEquipment* item); // equips it; returns what it replaced
 extern TextColor lbl_804D5C8C; // the text colours (main.dol)
 extern TextColor lbl_804D5C90; // a loss
 extern TextColor lbl_804D5C98; // a gain
@@ -45,13 +45,13 @@ void FrameEquipStatChange::Update() {}
 void FrameEquipStatChange::Draw() {
     EquipStats before;
     GetStats(&before, mPlayer);
-    Item* old = fn_3_2CFE4(mPlayer, (CEquipment*)mItem);
+    Item* old = ToggleEquip(mPlayer, (CEquipment*)mItem);
     EquipStats after;
     GetStats(&after, mPlayer);
     if (old) {
-        fn_3_2CFE4(mPlayer, (CEquipment*)old);
+        ToggleEquip(mPlayer, (CEquipment*)old);
     } else {
-        fn_3_2CFE4(mPlayer, (CEquipment*)mItem);
+        ToggleEquip(mPlayer, (CEquipment*)mItem);
     }
     int n = CountChanges(&before, &after);
     if (!n) {

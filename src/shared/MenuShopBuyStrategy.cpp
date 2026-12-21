@@ -31,10 +31,9 @@ extern TextColor lbl_804D5CAC; // "end" colour with a basket
 int ItemSubtype(int item);                                  // fn_3_15B8
 #ifdef MODULE_ALONE
 #define fn_3_5B640 fn_2_77298
-#define fn_3_2CFE4 fn_2_486B4
 #endif
 extern "C" CItem* fn_3_5B640(u16 netId, int id);             // creates an item (unk_05B558.cpp)
-extern "C" CItem* fn_3_2CFE4(BackpackOwner* owner, CItem* item); // equips it (CMyPlayer_2.cpp)
+extern "C" CItem* ToggleEquip(BackpackOwner* owner, CItem* item); // equips it (CMyPlayer_2.cpp)
 void BuyItems(BackpackOwner* owner, u8 count, u16* ids, int total); // CMyPlayer (placeholder)
 
 class CMyPlayer {
@@ -205,7 +204,7 @@ bool MenuShopBuyStrategy::IsBetter(int index) const {
     } else {
         before = (s16)((CCreature*)mOwner)->GetDefense();
     }
-    CItem* old = fn_3_2CFE4(mOwner, item);
+    CItem* old = ToggleEquip(mOwner, item);
     int after;
     if (subtype == 0) {
         after = (s16)((CCreature*)mOwner)->GetAttack(1);
@@ -213,9 +212,9 @@ bool MenuShopBuyStrategy::IsBetter(int index) const {
         after = (s16)((CCreature*)mOwner)->GetDefense();
     }
     if (old) {
-        fn_3_2CFE4(mOwner, old);
+        ToggleEquip(mOwner, old);
     } else {
-        fn_3_2CFE4(mOwner, item);
+        ToggleEquip(mOwner, item);
     }
     if (item) {
         delete item;

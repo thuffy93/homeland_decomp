@@ -6,7 +6,6 @@
 #ifdef MODULE_ALONE
 #define fn_3_2C5B0 fn_2_47C80 // link-all: the alone names
 #define fn_3_2D0CC fn_2_4879C
-#define fn_3_2DF48 fn_2_49618
 #endif
 #include "game/MenuBackpack.h"
 #include "game/main/Pad.h"
@@ -16,7 +15,7 @@ extern "C" {
 
 u8 fn_3_2C5B0(BackpackOwner* owner, int* slot, Item* item); // equipped in slot
 u8 fn_3_2D0CC(BackpackOwner* owner);                 // money shown separately
-int fn_3_2DF48(BackpackOwner* owner, Menu* menu, Item* item);
+int UseBackpackItem(BackpackOwner* owner, Menu* menu, Item* item);
 Item* fn_8001983C(void* objects, u16 id);            // object by ID (main.dol)
 Menu* fn_80015AAC(MenuStack* stack, Menu* menu, int offset); // (main.dol)
 void fn_800159E8(MenuStack* stack, Menu* menu);              // (main.dol)
@@ -209,7 +208,7 @@ int MenuBackpackStrategy::Choose(int index) {
         while (true) {
         }
     }
-    return fn_3_2DF48(mOwner, mMenu, item);
+    return UseBackpackItem(mOwner, mMenu, item);
 }
 
 bool MenuBackpackStrategy::Reselect(u16 index) {

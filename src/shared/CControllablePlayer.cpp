@@ -244,8 +244,8 @@ public:
     /* 0x10 */ MenuRingYesNoCallback mCallback;
 };
 extern "C" {
-void fn_3_2F6D8(CControllablePlayer* player); // (CMyPlayer_2.cpp)
-void fn_3_2F828(CControllablePlayer* player); // (CMyPlayer_2.cpp)
+void OpenImbibeBackpack(CControllablePlayer* player); // (CMyPlayer_2.cpp)
+void OpenDuplicateBackpack(CControllablePlayer* player); // (CMyPlayer_2.cpp)
 void fn_3_1EDF4(CControllablePlayer* player); // (placeholder)
 const char* CantActText();                     // why it can't (CCreature.cpp)
 u8 fn_3_84C70(const int* cls);                // whether the class needs a target menu
@@ -1361,14 +1361,14 @@ extern "C" int fn_3_1CFB0(CControllablePlayer* player, MenuTechnique* menu, u8 t
             while (true) {
             }
         }
-        fn_3_2F6D8(player);
+        OpenImbibeBackpack(player);
         return 0;
     case 0x27:
         if (player->mType != 0x4011) {
             while (true) {
             }
         }
-        fn_3_2F828(player);
+        OpenDuplicateBackpack(player);
         return 0;
     case 0x96:
         if (player->mType != 0x4011) {

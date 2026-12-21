@@ -54,7 +54,7 @@ u8 fn_3_875F4(CCreature* creature, CCreature* other);   // (placeholder)
 void* fn_3_33654(CCreature* player);                    // the remote player (CNetPlayer.cpp)
 void fn_3_332B4(void* player, int item, int a);         // equips (CNetPlayer.cpp)
 void fn_3_33318(void* player, int item, int a);         // unequips (CNetPlayer.cpp)
-void fn_3_2CEAC(CMyPlayer* player, CItem* item, int a); // equips (CMyPlayer_2.cpp)
+void PutOnItem(CMyPlayer* player, CItem* item, int a); // equips (CMyPlayer_2.cpp)
 void fn_3_2CF58(CMyPlayer* player, CItem* item, int a); // unequips (CMyPlayer_2.cpp)
 unsigned long strlen(const char* s);
 extern const char* const lbl_3_rodata_26B08;
@@ -1057,7 +1057,7 @@ extern "C" void PsOn_020B(CControllablePlayer* player, const MsgEquip* msg) {
         CMyPlayer* me = ToMyPlayer(player);
         CItem* item = FindItem(msg->mItem);
         if (msg->mEquip) {
-            fn_3_2CEAC(me, item, 0);
+            PutOnItem(me, item, 0);
         } else {
             fn_3_2CF58(me, item, 0);
         }

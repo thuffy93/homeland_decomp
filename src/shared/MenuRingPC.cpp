@@ -13,9 +13,9 @@
 #include "game/common.h"
 
 extern "C" {
-CItem* fn_3_2E6F4(const CMyPlayer* p);                                  // the picked item
+CItem* PickedItem(const CMyPlayer* p);                                  // the picked item
 u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item);           // whether it can be done
-int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* use);  // does it
+int OnItemMenuChoice(CMyPlayer* p, Menu* menu, CItem* item, const int* use);  // does it
 extern const char* lbl_3_data_14804[]; // the command labels (unk_05C670.cpp)
 }
 
@@ -59,7 +59,7 @@ public:
     }
     virtual int IsEnabled(void* user) {
         CMyPlayer* p = (CMyPlayer*)user;
-        CItem* item = fn_3_2E6F4(p);
+        CItem* item = PickedItem(p);
         RingUse use = GetUse(p);
         int ok = 0;
         if (fn_3_2C5B0(p, (const ItemUse*)&use, item)) {
@@ -69,9 +69,9 @@ public:
     }
     virtual int Run(void* user, Menu* menu) {
         CMyPlayer* p = (CMyPlayer*)user;
-        CItem* item = fn_3_2E6F4(p);
+        CItem* item = PickedItem(p);
         RingUse use = GetUse(p);
-        return fn_3_2E758(p, menu, item, &use.mKind);
+        return OnItemMenuChoice(p, menu, item, &use.mKind);
     }
     // What the command does to the item (5 becomes 6 when the HUD points
     // at a creature that is sunk).
@@ -95,7 +95,7 @@ public:
     MIRingPCPeculiarCommand() : MIRingPC(0xFF) {}
 
     virtual RingUse GetUse(void* user) const {
-        CItem* item = fn_3_2E6F4((CMyPlayer*)user);
+        CItem* item = PickedItem((CMyPlayer*)user);
         for (u32 i = 0; i < 3; i++) {
             RingUse use(sPeculiarKinds[i]);
             if (item->CanUse((const ItemUse*)&use)) {
@@ -124,7 +124,7 @@ char sRingPCNone[4] = "";
 
 MenuRingPC::MenuRingPC(const MenuPoint& center, CMyPlayer* p, MenuStack* stack, int dir)
     : MenuRing(center, p, stack, &sLayout, dir, 1, MenuPoint(0, 0), sRingPCNone) {
-    CItem* item = fn_3_2E6F4(p);
+    CItem* item = PickedItem(p);
     mInfo = 0;
     if ((int)item->mKind == 4) {
         mInfo = new FrameEquipStatChange(0x190, 0xC8, p, item, this);

@@ -1,4 +1,6 @@
-// CMyPlayer: the local player (client). Placeholder names.
+// CMyPlayer: the local player (client). Placeholder names: the plain ones
+// (OpenBackpack, PutOnItem, ...) describe what the function does and are
+// not original.
 // NONMATCHING: all 197 functions written (.text 92%); about 173 match.
 // The .data and .bss layout is partly modeled: the item ring classes'
 // methods sit in the next split (CNetPlayer.cpp), and the shared menu
@@ -17,16 +19,16 @@
 //   sUnkRelPrefixData+0x24 address is not folded into the lbz.
 // - PsOn_0228: ItemListFree's result is narrowed to u8 before the call
 //   (clrlwi in the argument registers); an inline u8 helper does not help.
-// - fn_3_2C22C (alone): from/to registers swap; declaration orders tried.
+// - UpdateLevelUpWindow (alone): from/to registers swap; declaration orders tried.
 // Dead ends (2026-12-20):
-// - PointedPlace (fn_3_2D31C, fn_3_2D5DC): the original keeps the HUD place in
+// - PointedPlace (UseItemOnPointed, SendTypedLine): the original keeps the HUD place in
 //   a temporary and copies it (mr) before the 0xFFFF test; a ternary, an early
 //   return, a HudPlace inline, a second local and pragmas all fold the copy.
-// - ImbibeItem, fn_3_2F998: id/target/item registers rotate; declaration
+// - ImbibeItem, OnDuplicateAnswer: id/target/item registers rotate; declaration
 //   orders, const, chained assignment, a shared send inline and pragmas tried.
 // - MIRingAme::Run, TmiSpiral::GetLabel: the original schedules a load ahead
 //   of a prologue store; local, order and optimization-level forms don't.
-// - fn_3_2C880: the facing is copied as a word (lwz/stw), like GetColor.
+// - WarpPlayer: the facing is copied as a word (lwz/stw), like GetColor.
 // - StateCCPEvent (PsOn_0240): the flag's two registers swap; member reads,
 //   a bool parameter and call-site locals are worse.
 #ifdef MODULE_ALONE
@@ -208,7 +210,7 @@ int fn_3_2BFFC(int id);
 int fn_3_2C054(int id);
 int fn_3_2C0A8(int id);
 int fn_3_2C0FC(int id);
-int fn_3_2C12C(CMyPlayer* player, int (*stat)(int id));
+int SumEquippedStat(CMyPlayer* player, int (*stat)(int id));
 }
 
 // File statics common to many units; sUnkC is a pad channel here.
@@ -351,7 +353,7 @@ static inline void CheckItem(int id) {
 #define STAT(id, f) (CheckItem(id), ((const ItemStats*)(gItemTable - 1))[(id)].f)
 
 int CMyPlayer::GetHitBonus() {
-    return fn_3_2C12C(this, fn_3_2BE9C);
+    return SumEquippedStat(this, fn_3_2BE9C);
 }
 
 extern "C" int fn_3_2BE9C(int id) {
@@ -359,7 +361,7 @@ extern "C" int fn_3_2BE9C(int id) {
 }
 
 int CMyPlayer::GetEvadeBonus() {
-    return fn_3_2C12C(this, fn_3_2BEF4);
+    return SumEquippedStat(this, fn_3_2BEF4);
 }
 
 extern "C" int fn_3_2BEF4(int id) {
@@ -367,7 +369,7 @@ extern "C" int fn_3_2BEF4(int id) {
 }
 
 int CMyPlayer::V24() {
-    return fn_3_2C12C(this, fn_3_2BF4C);
+    return SumEquippedStat(this, fn_3_2BF4C);
 }
 
 extern "C" int fn_3_2BF4C(int id) {
@@ -375,7 +377,7 @@ extern "C" int fn_3_2BF4C(int id) {
 }
 
 int CMyPlayer::V28() {
-    return fn_3_2C12C(this, fn_3_2BFA4);
+    return SumEquippedStat(this, fn_3_2BFA4);
 }
 
 extern "C" int fn_3_2BFA4(int id) {
@@ -383,7 +385,7 @@ extern "C" int fn_3_2BFA4(int id) {
 }
 
 int CMyPlayer::V2C() {
-    return fn_3_2C12C(this, fn_3_2BFFC);
+    return SumEquippedStat(this, fn_3_2BFFC);
 }
 
 extern "C" int fn_3_2BFFC(int id) {
@@ -391,7 +393,7 @@ extern "C" int fn_3_2BFFC(int id) {
 }
 
 int CMyPlayer::V30() {
-    return fn_3_2C12C(this, fn_3_2C054);
+    return SumEquippedStat(this, fn_3_2C054);
 }
 
 extern "C" int fn_3_2C054(int id) {
@@ -399,7 +401,7 @@ extern "C" int fn_3_2C054(int id) {
 }
 
 int CMyPlayer::V34() {
-    return fn_3_2C12C(this, fn_3_2C0A8);
+    return SumEquippedStat(this, fn_3_2C0A8);
 }
 
 extern "C" int fn_3_2C0A8(int id) {
@@ -407,7 +409,7 @@ extern "C" int fn_3_2C0A8(int id) {
 }
 
 int CMyPlayer::V38() {
-    return fn_3_2C12C(this, fn_3_2C0FC);
+    return SumEquippedStat(this, fn_3_2C0FC);
 }
 
 extern "C" int fn_3_2C0FC(int id) {
@@ -415,7 +417,7 @@ extern "C" int fn_3_2C0FC(int id) {
 }
 
 // Sums one stat over the equipped items.
-extern "C" int fn_3_2C12C(CMyPlayer* player, int (*stat)(int id)) {
+extern "C" int SumEquippedStat(CMyPlayer* player, int (*stat)(int id)) {
     int sum = 0;
     for (int i = 0; i < 3; i++) {
         Item* item = player->GetEquipped(i);
@@ -476,7 +478,7 @@ void fn_2_730B4(CCreature* c, u8 from, u8 to);  // shows a level-up (offline)
 #endif
 
 // Opens the level-up window once the delay runs out.
-extern "C" void fn_3_2C22C(CMyPlayer* p) {
+extern "C" void UpdateLevelUpWindow(CMyPlayer* p) {
     if (p->mLevelUpTimer >= 1 && !p->unk48) {
         p->mLevelUpTimer--;
         if (p->mLevelUpTimer == 0) {
@@ -531,7 +533,7 @@ u8 fn_3_87740(CCreature* creature);  // (placeholder)
 }
 
 // Moves the shown charge toward the real one.
-extern "C" void fn_3_2C308(CMyPlayer* p) {
+extern "C" void UpdateShownCharge(CMyPlayer* p) {
     if (lbl_3_bss_5B78D) {
         u16 target = 0;
         if (fn_3_87740(p)) {
@@ -570,7 +572,7 @@ template <class T> static inline MenuStack* PlayerRemoteMenu(T* p) { return (Men
 
 // Shows the time-out message after 15 minutes without input; after 90
 // seconds, tells the host the player is idle every 300 frames.
-extern "C" void fn_3_2C3BC(CMyPlayer* p) {
+extern "C" void UpdateIdleTimeout(CMyPlayer* p) {
 #ifndef MODULE_ALONE
     if (lbl_804D784C > 54000) {
         ((SocketBase*)lbl_3_bss_54BE0)->OnError(0);
@@ -716,7 +718,7 @@ extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
 
 // Warps the player (sending the warp to the host); with wait set, it
 // first waits for the host's reply.
-extern "C" void fn_3_2C880(CMyPlayer* p, u16 target, int unused, bool wait, f32 angle) {
+extern "C" void WarpPlayer(CMyPlayer* p, u16 target, int unused, bool wait, f32 angle) {
     gCamera.GetField();
     if (wait) {
         ChangeState(p, new (p) StateCCPWaitMessage);
@@ -900,7 +902,7 @@ static inline int EquipSlot(CEquipment* e) {
 }
 
 // Puts on an item, taking off what was in its slot.
-extern "C" void fn_3_2CEAC(CMyPlayer* p, Item* item, s16 frames) {
+extern "C" void PutOnItem(CMyPlayer* p, Item* item, s16 frames) {
     CEquipment* const e = ToEquipment(item);
     int slot = EquipSlot(e);
     if (!(e->mState & 1)) {
@@ -924,7 +926,7 @@ extern "C" void fn_3_2CF58(CMyPlayer* p, Item* item, s16 frames) {
 }
 
 // Toggles an item; returns the item taken off, if any.
-extern "C" Item* fn_3_2CFE4(CMyPlayer* p, CEquipment* item) {
+extern "C" Item* ToggleEquip(CMyPlayer* p, CEquipment* item) {
     Item* off = 0;
     int slot = ItemSubtype(ItemIdOf(item));
     if (item->mState & 1) {
@@ -945,7 +947,7 @@ extern "C" Item* fn_3_2CFE4(CMyPlayer* p, CEquipment* item) {
 extern "C" void fn_3_5BA98(Backpack* bag, CItem* item); // CBackpack::Delete (client symbols.txt)
 
 // Removes an item from the bag (the item stays in r4 through to Delete).
-extern "C" void fn_3_2D080(CMyPlayer* p, CItem* item) {
+extern "C" void RemoveFromBag(CMyPlayer* p, CItem* item) {
     fn_3_5BA98((Backpack*)p->mBag, item);
     if (p->mBagObserver) {
         p->mBagObserver->OnChanged();
@@ -968,7 +970,7 @@ extern const char* const lbl_3_rodata_26BE4; // (placeholder)
 extern const char* const lbl_3_rodata_26B10; // (placeholder)
 
 // Whether a technique item can be used now.
-extern "C" u8 fn_3_2D0E8(CMyPlayer* p, CItem* item) {
+extern "C" u8 CanUseTechniqueItem(CMyPlayer* p, CItem* item) {
     if ((item->mFlags & 0x80) && (p->CanGuard() || p->V70())) {
         { FloatText* ft = &p->mFloatText; ft->ShowColored(lbl_3_rodata_26BE4, lbl_3_rodata_367D8); }
         return 0;
@@ -1005,7 +1007,7 @@ static inline u16 PointedPlace(CMyPlayer* p) {
 }
 
 void CMyPlayer::UseItemTechnique(CControllablePlayer* owner, CItem* item, int a, int choice) {
-    if (fn_3_2D0E8(this, item)) {
+    if (CanUseTechniqueItem(this, item)) {
         u16 ownerId = owner ? owner->mId : (u16)0xFFFF;
         CCreature* t = GetData()->mHud.Target();
         u16 targetId = t ? t->mId : (u16)0xFFFF;
@@ -1025,8 +1027,8 @@ void CMyPlayer::UseItemTechnique(CControllablePlayer* owner, CItem* item, int a,
 }
 
 // Uses an item on the creature or place pointed at.
-extern "C" void fn_3_2D31C(CMyPlayer* p, CItem* item) {
-    if (fn_3_2D0E8(p, item)) {
+extern "C" void UseItemOnPointed(CMyPlayer* p, CItem* item) {
+    if (CanUseTechniqueItem(p, item)) {
         CCreature* t = p->GetData()->mHud.Target();
         if (t) {
             u16 targetId = t->mId;
@@ -1117,7 +1119,7 @@ static inline void SendPlayerMsg(CMyPlayer* p, u16 type) {
 
 // Closes the keyboard and sends the line typed, to the creature pointed
 // at or to everyone around.
-extern "C" void fn_3_2D5DC(CMyPlayer* p) {
+extern "C" void SendTypedLine(CMyPlayer* p) {
     Balloon* b = p->GetBalloon();
     fn_3_AE54(b);
     fn_3_BA9C(b);
@@ -1191,7 +1193,7 @@ extern "C" void fn_3_2D7D0(const u16* text) {
 
 extern "C" void fn_3_2D8A8(int result) {
     CMyPlayer* me = (CMyPlayer*)gLocalPlayer;
-    fn_3_2D5DC(me);
+    SendTypedLine(me);
     if (result == 2) {
         fn_80015854(me->mMenu);
     }
@@ -1219,7 +1221,7 @@ extern ModeHeader* gCurrentMode;
 extern "C" void fn_3_5E74C(ModeHeader* mode); // (placeholder)
 
 // Leaves the mode after the time-out message.
-extern "C" void fn_3_2D98C() {
+extern "C" void LeaveAfterTimeout() {
     ModeHeader* mode = gCurrentMode->mId == 11 ? gCurrentMode : 0;
     if (!mode) {
         while (true) {
@@ -1236,12 +1238,12 @@ void fn_3_302BC(CMyPlayer* p);
 void CMyPlayer::VDC() {
     if (mTimeoutShown) {
         if (mTimeoutClosed) {
-            fn_3_2D98C();
+            LeaveAfterTimeout();
         }
     } else {
-        fn_3_2C3BC(this);
+        UpdateIdleTimeout(this);
         CControllablePlayer::VDC();
-        fn_3_2C22C(this);
+        UpdateLevelUpWindow(this);
         mMoney->Tick();
     }
     fn_3_30580(this);
@@ -1284,7 +1286,7 @@ void CMyPlayer::Walk(const Vec2* from, const Vec2* to, u8 a) {
     u16 gate = fn_3_16394(field, from, to, a, mRadius, WalkSpeed(0), &angle, (u8*)this + 0x700);
     while (gate != 0xFFFF) {
         int kind = GatesOf(field)[gate].mKind;
-        fn_3_2C880(this, gate, kind, kind == 1 || kind == 2, angle);
+        WarpPlayer(this, gate, kind, kind == 1 || kind == 2, angle);
         gate = fn_3_163D0(field, gate, from, to, a, mRadius, WalkSpeed(0), &angle, (u8*)this + 0x700);
     }
 }
@@ -1439,7 +1441,7 @@ extern "C" int fn_3_2DEB0(CMyPlayer* p) {
 }
 
 // Opens the backpack.
-extern "C" void fn_3_2DEC0(CMyPlayer* p) {
+extern "C" void OpenBackpack(CMyPlayer* p) {
     MenuGrid grid = {((Backpack*)p->mBag)->mList.mCount, 0x14, 0xEC, 0x124, 0xC, 1};
     new MenuBackpack(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerMenu(p), &grid);
 }
@@ -1460,22 +1462,22 @@ struct ItemChoice {
 };
 
 extern "C" {
-void fn_3_2F524(CMyPlayer* p, CItem* item);
-void fn_3_2E660(CMyPlayer* p, int choice, CItem* item);
+void OpenBondItemMenu(CMyPlayer* p, CItem* item);
+void OpenItemMenu(CMyPlayer* p, int choice, CItem* item);
 }
 
 // Uses an item picked from the backpack.
-extern "C" int fn_3_2DF48(CMyPlayer* p, const ItemChoice* choice, CItem* item) {
+extern "C" int UseBackpackItem(CMyPlayer* p, const ItemChoice* choice, CItem* item) {
     int id = item->mId;
     if (id == 0xA3) {
         ChangeState(p, new (p) StateCCPMenuJintoriStatus);
         return 0;
     }
     if (id == 0x91) {
-        fn_3_2F524(p, item);
+        OpenBondItemMenu(p, item);
         return 0;
     }
-    fn_3_2E660(p, choice->mChoice, item);
+    OpenItemMenu(p, choice->mChoice, item);
     return 0;
 }
 
@@ -1554,13 +1556,13 @@ public:
 };
 
 extern "C" s8 lbl_804D6DFF; // (main.dol)
-extern "C" int fn_3_2E2C0(CMyPlayer* p, Menu* menu);
+extern "C" int OnSpiralChoice(CMyPlayer* p, Menu* menu);
 
 // Opens the technique spiral at the last technique used.
 Menu* CMyPlayer::V120() {
     static TmiSpiral sItems[40];
     static TmiSpiral* sTechPtrs[40];
-    static SpiralDesc sSpiral = {0, sTechPtrs, fn_3_2E2C0};
+    static SpiralDesc sSpiral = {0, sTechPtrs, OnSpiralChoice};
     TechniqueArray* techs = (TechniqueArray*)((u8*)this + 0x480);
     techs->Sort();
     sSpiral.mCount = techs->mCount;
@@ -1592,7 +1594,7 @@ Menu* CMyPlayer::V120() {
 }
 
 // The spiral's choice: remembered for the next time.
-extern "C" int fn_3_2E2C0(CMyPlayer* p, Menu* menu) {
+extern "C" int OnSpiralChoice(CMyPlayer* p, Menu* menu) {
     MenuFrame* f = menu->mFrame;
     p->m4BC = ((TmiSpiral**)*(void**)((u8*)f + 0x48))[*(int*)((u8*)f + 0x58)]->m0;
     return 1;
@@ -1615,10 +1617,10 @@ static MIRingSingleCS sCommand4(0x10, lbl_3_rodata_26F30);
 static MIRingSingleCS sCommand5(0x11, lbl_3_rodata_26F34);
 static MIRingSingleCS sCommand6(0x12, lbl_3_rodata_26F38);
 static MIRingSingleCS sCommand7(0x13, lbl_3_rodata_26F3C);
-extern "C" int fn_3_2FA68(CMyPlayer* p, Menu* menu, int choice);
+extern "C" int OnShopRingMenu(CMyPlayer* p, Menu* menu, int choice);
 static MenuLayout sCommandLayout = {
     {&sCommand0, &sCommand4, &sCommand2, &sCommand3, &sCommand1, &sCommand5, &sCommand6, &sCommand7},
-    (void*)fn_3_2FA68,
+    (void*)OnShopRingMenu,
     96.0f,
 };
 
@@ -1713,7 +1715,7 @@ public:
 };
 
 // The item menu for a picked item (kind 2 for unusable equipment).
-extern "C" void fn_3_2E660(CMyPlayer* p, int choice, CItem* item) {
+extern "C" void OpenItemMenu(CMyPlayer* p, int choice, CItem* item) {
     p->m714 = item->mIndex;
     int kind = 4;
     if (item->mKind == 4 && !item->IsFlag0()) {
@@ -1727,7 +1729,7 @@ extern "C" Item* fn_8001983C(ItemPool* pool, u16 index); // the pool's item at i
 extern ItemPool gItemPool;
 
 // The picked item, which must exist.
-extern "C" CItem* fn_3_2E6F4(const CMyPlayer* p) {
+extern "C" CItem* PickedItem(const CMyPlayer* p) {
     CItem* item = (CItem*)fn_8001983C(&gItemPool, (u16)(int)p->m714);
     if (!item) {
         while (true) {
@@ -1737,7 +1739,7 @@ extern "C" CItem* fn_3_2E6F4(const CMyPlayer* p) {
 }
 
 // The picked item, if it still exists.
-extern "C" CItem* fn_3_2E72C(const CMyPlayer* p) {
+extern "C" CItem* PickedItemIfAny(const CMyPlayer* p) {
     return (CItem*)fn_8001983C(&gItemPool, (u16)(int)p->m714);
 }
 
@@ -1791,12 +1793,12 @@ extern s8 lbl_3_data_1B0F0;                    // (placeholder)
 u8 fn_3_84C70(const int* cls);                 // whether the class needs a target menu
 void fn_3_6B458(void* menu, CControllablePlayer* player, void* stack, const void* callback, const int* a,
                 CControllablePlayer* user);
-int fn_3_2EE3C(CMyPlayer* p, int choice, MenuRingYesNo* menu);
-int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu);
-int fn_3_2F24C(CMyPlayer* p, Menu* menu, CCreature* target);
+int OnThrowAwayAnswer(CMyPlayer* p, int choice, MenuRingYesNo* menu);
+int OnUseAnswer(CMyPlayer* p, int choice, MenuRingYesNo* menu);
+int OnItemTargetChosen(CMyPlayer* p, Menu* menu, CCreature* target);
 int fn_3_2F2B8();
-int fn_3_2F2C0(MenuMoney* menu, CMyPlayer* p);
-int fn_3_2F3F8(MenuMoney* menu, CMyPlayer* p);
+int GivePicked(MenuMoney* menu, CMyPlayer* p);
+int PutPickedInto(MenuMoney* menu, CMyPlayer* p);
 int fn_3_2F51C();
 }
 extern const char* const lbl_3_rodata_26BC4;
@@ -1808,8 +1810,8 @@ extern const char* const lbl_3_rodata_26C6C;
 // A menu's stack, read through a call (loaded before the points are built).
 static inline MenuStack* MenuStackOf(Menu* menu) { return menu->mStack; }
 
-static MoneySpec sGiveMoney = {0x10, 8, fn_3_2F2C0, fn_3_2F51C};
-static MoneySpec sDropMoney = {0x10, 8, fn_3_2F3F8, fn_3_2F51C};
+static MoneySpec sGiveMoney = {0x10, 8, GivePicked, fn_3_2F51C};
+static MoneySpec sDropMoney = {0x10, 8, PutPickedInto, fn_3_2F51C};
 
 // The technique class of an item kind.
 static inline int ItemTechniqueClass(int id) {
@@ -1822,7 +1824,7 @@ static inline int ItemTechniqueClass(int id) {
 }
 
 // An item menu's choice: use, equip, take off, throw away, give or drop.
-extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choice) {
+extern "C" int OnItemMenuChoice(CMyPlayer* p, Menu* menu, CItem* item, const int* choice) {
     switch (*choice) {
     case 0: {
         int id = item->mId;
@@ -1832,7 +1834,7 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
         }
         if (id == 0x8E) {
             if (!lbl_3_data_1B0F0) {
-                MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EF38, 1,
+                MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)OnUseAnswer, 1,
                                                      0, MenuPoint(0, 0), lbl_3_rodata_26BC8);
                 fn_80012418(m->mFrame);
                 return 0;
@@ -1844,7 +1846,7 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
         }
         if (id == 0x8F) {
             if (lbl_3_data_1B0F0 == 1) {
-                MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EF38, 1,
+                MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)OnUseAnswer, 1,
                                                      0, MenuPoint(0, 0), lbl_3_rodata_26BC4);
                 fn_80012418(m->mFrame);
                 return 0;
@@ -1855,25 +1857,25 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
             return 0;
         }
         if (id == 0x90) {
-            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EF38, 1,
+            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)OnUseAnswer, 1,
                                                  0, MenuPoint(0, 0), lbl_3_rodata_26BCC);
             fn_80012418(m->mFrame);
             return 0;
         }
         if (id == 0x33) {
-            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EF38, 1,
+            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)OnUseAnswer, 1,
                                                  0, MenuPoint(0, 0), lbl_3_rodata_26C64);
             fn_80012418(m->mFrame);
             return 0;
         }
         if (id == 0x55) {
-            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EF38, 1,
+            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)OnUseAnswer, 1,
                                                  0, MenuPoint(0, 0), lbl_3_rodata_26C6C);
             fn_80012418(m->mFrame);
             return 0;
         }
         if (item->mFlags & 0x80) {
-            fn_3_2D31C(p, item);
+            UseItemOnPointed(p, item);
             return 3;
         }
         if (p->mActive49) {
@@ -1882,7 +1884,7 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
         }
         int cls = ItemTechniqueClass(id);
         if (fn_3_84C70(&cls)) {
-            MenuCallbacks callbacks = {fn_3_2F24C, fn_3_2F2B8};
+            MenuCallbacks callbacks = {OnItemTargetChosen, fn_3_2F2B8};
             void* m = fn_80013694(0x2C);
             if (m) {
                 fn_3_6B458(m, p, menu->mStack, &callbacks, &cls, p);
@@ -1920,7 +1922,7 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
     case 4: {
         char text[0x100];
         sprintf(text, "%s\x82\xf0\x82\xb7\x82\xc4\x82\xdc\x82\xb7\x82\xa9\x81\x48", item->GetName());
-        MenuRingYesNo* m = new MenuRingYesNo(sCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EE3C, 1, 0,
+        MenuRingYesNo* m = new MenuRingYesNo(sCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)OnThrowAwayAnswer, 1, 0,
                                              MenuPoint(0, 0), text);
         fn_80012418(m->mFrame);
         return 0;
@@ -1929,14 +1931,14 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
         if (item->mKind == 1) {
             new MenuMoney(MenuPoint(0x168, 0x8C), p, MenuStackOf(menu), &sGiveMoney, 0, p->GetMoney());
         } else {
-            fn_3_2F2C0(0, p);
+            GivePicked(0, p);
         }
         return 0;
     case 6:
         if (item->mKind == 1) {
             new MenuMoney(MenuPoint(0x168, 0x8C), p, MenuStackOf(menu), &sDropMoney, 0, p->GetMoney());
         } else {
-            fn_3_2F3F8(0, p);
+            PutPickedInto(0, p);
         }
         return 0;
     case 1:
@@ -1953,8 +1955,8 @@ struct ItemState {
 };
 
 // The answer to "throw it away?".
-extern "C" int fn_3_2EE3C(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
-    CItem* item = fn_3_2E6F4(p);
+extern "C" int OnThrowAwayAnswer(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
+    CItem* item = PickedItem(p);
     int kind = item->mId;
     switch (choice) {
     case 1: {
@@ -1997,13 +1999,13 @@ static inline void ShowText(CMyPlayer* p, const char* text) {
 }
 
 // The answer to "use it?".
-extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
+extern "C" int OnUseAnswer(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 0:
     case 2:
         break;
     case 1: {
-        CItem* item = fn_3_2E6F4(p);
+        CItem* item = PickedItem(p);
         if (item) {
             if ((int)item->mId == 0x33) {
                 if (p->mExp < 16000) {
@@ -2023,7 +2025,7 @@ extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
                 int cls = ItemTechniqueClass(item->mId);
                 int arg = cls;
                 if (fn_3_84C70(&arg)) {
-                    MenuCallbacks callbacks = {fn_3_2F24C, fn_3_2F2B8};
+                    MenuCallbacks callbacks = {OnItemTargetChosen, fn_3_2F2B8};
                     void* m = fn_80013694(0x2C);
                     if (m) {
                         fn_3_6B458(m, p, menu->mStack, &callbacks, &arg, p);
@@ -2042,8 +2044,8 @@ extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
 }
 
 // The target chosen for an item.
-extern "C" int fn_3_2F24C(CMyPlayer* p, Menu* menu, CCreature* target) {
-    CItem* item = fn_3_2E72C(p);
+extern "C" int OnItemTargetChosen(CMyPlayer* p, Menu* menu, CCreature* target) {
+    CItem* item = PickedItemIfAny(p);
     if (item) {
         p->UseItemTechnique((CControllablePlayer*)target, item, gItemKind[item->mId].mTechniqueClass, 0);
     }
@@ -2071,12 +2073,12 @@ public:
 };
 
 // Gives the picked item (or an amount of money) to the creature pointed at.
-extern "C" int fn_3_2F2C0(MenuMoney* menu, CMyPlayer* p) {
+extern "C" int GivePicked(MenuMoney* menu, CMyPlayer* p) {
     int amount = 0;
     if (menu) {
         amount = menu->mStrategy.mInput.mValue;
     }
-    CItem* item = fn_3_2E72C(p);
+    CItem* item = PickedItemIfAny(p);
     if (!item) {
         return 1;
     }
@@ -2099,12 +2101,12 @@ extern "C" int fn_3_2F2C0(MenuMoney* menu, CMyPlayer* p) {
 }
 
 // Puts the picked item (or an amount of money) into the creature pointed at.
-extern "C" int fn_3_2F3F8(MenuMoney* menu, CMyPlayer* p) {
+extern "C" int PutPickedInto(MenuMoney* menu, CMyPlayer* p) {
     int amount = 0;
     if (menu) {
         amount = menu->mStrategy.mInput.mValue;
     }
-    CItem* item = fn_3_2E72C(p);
+    CItem* item = PickedItemIfAny(p);
     if (!item) {
         return 1;
     }
@@ -2135,7 +2137,7 @@ extern "C" int fn_3_2F51C() {
 
 class MenuBondItem;
 extern "C" {
-int fn_3_2F5A4(CControllablePlayer* player, MenuBondItem* menu);
+int OnBondItemChoice(CControllablePlayer* player, MenuBondItem* menu);
 void fn_3_2F69C(CControllablePlayer* player, MenuBondItem* menu);
 }
 
@@ -2161,9 +2163,9 @@ public:
 };
 
 // Opens the bond item menu for a bond item.
-extern "C" void fn_3_2F524(CMyPlayer* p, CItem* item) {
+extern "C" void OpenBondItemMenu(CMyPlayer* p, CItem* item) {
     p->mBondMenu = (Menu*)new MenuBondItem(MenuPoint(240, 120), p, PlayerMenu(p), (CCreature*)item,
-                                           fn_3_2F5A4, fn_3_2F69C);
+                                           OnBondItemChoice, fn_3_2F69C);
 }
 
 class MenuBondSub : public Menu {
@@ -2173,7 +2175,7 @@ public:
 };
 
 // A bond item chosen: none (-1) starts a talk; otherwise its sub menu opens.
-extern "C" int fn_3_2F5A4(CControllablePlayer* player, MenuBondItem* menu) {
+extern "C" int OnBondItemChoice(CControllablePlayer* player, MenuBondItem* menu) {
     if (((Menu*)menu)->GetResult() == -1) {
         ChangeState(player, new (player) StateCCPWaitTalk(0, 1));
         StateCCPWaitTalk::sB = 0xFFFF;
@@ -2217,7 +2219,7 @@ public:
 };
 
 // Opens the backpack to imbibe an item (the imbibe feat).
-extern "C" void fn_3_2F6D8(CMyPlayer* p) {
+extern "C" void OpenImbibeBackpack(CMyPlayer* p) {
     MenuGrid grid = {((Backpack*)p->mBag)->mList.mCount, 0x14, 0xEC, 0x124, 0xC, 1};
     new MenuBackpackFeatImbibeItem(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerMenu(p), &grid);
 }
@@ -2244,14 +2246,14 @@ int ImbibeItem(BackpackOwner* owner, Item* item) {
 }
 
 // Opens the backpack to duplicate an item (the duplicate feat).
-extern "C" void fn_3_2F828(CMyPlayer* p) {
+extern "C" void OpenDuplicateBackpack(CMyPlayer* p) {
     MenuGrid grid = {((Backpack*)p->mBag)->mList.mCount, 0x14, 0xEC, 0x124, 0xC, 1};
     new MenuBackpackFeatDuplicateItem(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerMenu(p), &grid);
 }
 
 extern "C" void fn_8001B56C(int value, char* out); // formats a number (main.dol)
 extern const char* const lbl_3_rodata_26B04;       // "duplicate for %s?" (placeholder)
-extern "C" int fn_3_2F998(void* user, int choice);
+extern "C" int OnDuplicateAnswer(void* user, int choice);
 
 // Asks before duplicating an item (for twice its price).
 int DuplicateItem(BackpackOwner* owner, Item* item, Menu* menu) {
@@ -2264,14 +2266,14 @@ int DuplicateItem(BackpackOwner* owner, Item* item, Menu* menu) {
         while (true) {
         }
     }
-    MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, owner, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2F998, 1, 0,
+    MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, owner, MenuStackOf(menu), (MenuRingYesNoCallback)OnDuplicateAnswer, 1, 0,
                                          MenuPoint(0, 0), text);
     fn_80012418(m->mFrame);
     return 0;
 }
 
 // The answer to "duplicate it?".
-extern "C" int fn_3_2F998(void* user, int choice) {
+extern "C" int OnDuplicateAnswer(void* user, int choice) {
     if (choice == 1) {
         CMyPlayer* p = (CMyPlayer*)gLocalPlayer;
         const u16 id = p->mId;
@@ -2300,7 +2302,7 @@ static inline void SendShopReply(u16 id, int value) {
 }
 
 // The shop's ring menu callback: cancelled (-1) or closed (-2).
-extern "C" int fn_3_2FA68(CMyPlayer* p, Menu* menu, int choice) {
+extern "C" int OnShopRingMenu(CMyPlayer* p, Menu* menu, int choice) {
     switch (choice) {
     case -1:
         SendShopReply(p->mId, -1);
@@ -2798,7 +2800,7 @@ public:
     /* 0x28 */ int mIndex;
 };
 
-static MenuLayout sTextRingLayout = {{0, 0, 0, 0, 0, 0, 0, 0}, (void*)fn_3_2FA68, 96.0f};
+static MenuLayout sTextRingLayout = {{0, 0, 0, 0, 0, 0, 0, 0}, (void*)OnShopRingMenu, 96.0f};
 
 // Opens a ring menu of the host's lines.
 // The ring's radius is a MAX of an expression: it is evaluated twice, which
@@ -2854,10 +2856,10 @@ extern "C" void PsOn_0223(CMyPlayer* p, mpsStream* s) {
     }
 }
 
-extern "C" void fn_3_32234(CMyPlayer* p);
+extern "C" void CloseHostWindows(CMyPlayer* p);
 
 extern "C" void PsOn_0227(CMyPlayer* a) {
-    fn_3_32234(a);
+    CloseHostWindows(a);
 }
 
 extern "C" int fn_3_2FAFC(CMyPlayer* p, int choice);
@@ -3231,7 +3233,7 @@ extern "C" void PsOn_0238(CMyPlayer* p, const EquipMsg* msg) {
     if (msg->mOk) {
         CItem* item = FindItem(msg->mNetId);
         if (item) {
-            fn_3_2D080(p, item);
+            RemoveFromBag(p, item);
         }
     } else {
         CItem* item = FindItem(msg->mNetId);
@@ -3390,7 +3392,7 @@ extern "C" void PsOn_0247(CMyPlayer* p, const u8* msg) {
 }
 
 extern "C" void PsOn_024A() {
-    fn_3_2D98C();
+    LeaveAfterTimeout();
 }
 
 extern "C" u8 lbl_804D6DF9; // (main.dol)
@@ -3619,7 +3621,7 @@ extern "C" void PsOn_025C() {}
 extern "C" void fn_3_6F4B8(void* window); // (placeholder)
 
 // Closes the host's windows.
-extern "C" void fn_3_32234(CMyPlayer* p) {
+extern "C" void CloseHostWindows(CMyPlayer* p) {
     fn_3_6F6AC(p->m788);
     fn_3_6F4B8(p->m788);
     fn_80015854(p->mRemoteMenu);

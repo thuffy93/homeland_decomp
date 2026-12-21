@@ -17,7 +17,7 @@
 
 extern "C" {
 void fn_80012418(void* frame);
-void fn_3_2DEC0(void* player);  // opens the backpack (CMyPlayer_2.cpp)
+void OpenBackpack(void* player);  // opens the backpack (CMyPlayer_2.cpp)
 void fn_3_2E050(void* player);  // joins hands
 void fn_3_2E2E4(void* player);  // the singles' command
 void fn_3_301B4(void* player);  // goes home
@@ -170,7 +170,7 @@ int AmiRingItemInventory::IsEnabled(void* user) {
 }
 
 int AmiRingItemInventory::Run(void* user, Menu* menu) {
-    fn_3_2DEC0(user);
+    OpenBackpack(user);
     return 0;
 }
 

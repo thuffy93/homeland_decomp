@@ -70,7 +70,7 @@ void GXSetLineWidth(u8 width, int fmt);
 int HurtLook(CCreature* c);  // its side: 0 neutral, 1 enemy, 2 other
 u8 fn_3_87740(CCreature* c);   // CCreature::IsUndead
 int fn_3_85644(CCreature* c);  // 2: weakened (placeholder)
-void fn_3_2C308(CCreature* p);
+void UpdateShownCharge(CCreature* p);
 void fn_3_5919C(CControllablePlayer* p);
 int fn_3_59D1C(int max);
 int fn_3_5A358(int max);
@@ -106,7 +106,7 @@ extern "C" void fn_3_59058() {
             p->UpdateShownPower();
         }
     }
-    fn_3_2C308(gLocalPlayer);
+    UpdateShownCharge(gLocalPlayer);
 }
 
 // Draws the players' gauges.
