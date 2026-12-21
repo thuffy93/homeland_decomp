@@ -27,7 +27,22 @@
 //   (case 0/2: break gives 95.4%); none are evidenced, so not used.
 // - SetStats: GetLevelUp's from/to are passed unmasked (its parameters
 //   are int-like in the original; placeholder signature shared by four
-//   files).
+//   files). GetLevelUp(int, int) makes SetStats exact but drops
+//   GetLevelUp itself in CCreature.cpp to 86% (2026-12-20), so the u8
+//   parameters stand.
+// - CanWalk (2026-12-20): mWalkFlag as s8 (with an s8 last) gives the
+//   original's unextended dir = last, but breaks a matching unit's
+//   alone/client SHA-1 (a matching user, probably StateCCPNormal's
+//   Walk call, not checked); mWarping as s8 is +0.13% (header proposal). A file-local PadPressed(pad, 9) inline (as
+//   menu_switch.cpp's) costs 0.1%. `char dir` scores higher but char is
+//   unsigned here, so dir == -1 would never hold.
+// - GetHelp: the original loads the level into r0 and widens it with
+//   clrlwi inside AttackCost; int/u32 parameters, an int local and no
+//   locals did not give it ((u8)mLevel, an identity cast, gets 96.95).
+// - BmiRingEscape::IsEnabled: the original copies usable's zero into
+//   held (mr); CanStruggle(player) and chained assignments do not.
+// - fn_3_1D470, fn_3_1EAD8: register order only; declaration orders,
+//   a pair pointer and an s8 count tried.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define lbl_3_data_5090 gProvideExpAmount // link-all: the alone name (tools/linkall/map_nowhere.py)
@@ -1686,16 +1701,14 @@ extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
     CCreature* c = player;
     do {
         chain[n] = c;
-        old[n].x = c->mPos.x;
-        old[n].y = c->mPos.y;
+        old[n] = c->mPos;
         if (c->mHolding == 0xFFFF) {
             break;
         }
         c = fn_8001983C(gObjectTable, c->mHolding);
         n++;
     } while (n < CAMERA_SLOTS);
-    player->mPos.x = to->x;
-    player->mPos.y = to->y;
+    player->mPos = *to;
     u32 count = n + 1;
     if (count < 2) {
         return;
@@ -1748,8 +1761,7 @@ extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
             }
             if (back == 1) {
                 for (u32 j = i - 1; j < last; j++) {
-                    chain[j]->mPos.x = old[j].x;
-                    chain[j]->mPos.y = old[j].y;
+                    chain[j]->mPos = old[j];
                 }
                 last = i - 1;
             }
