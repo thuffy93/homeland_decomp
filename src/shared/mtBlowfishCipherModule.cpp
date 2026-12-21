@@ -1,5 +1,11 @@
 // The network library's Blowfish cipher module.
-// NONMATCHING: draft.
+// NONMATCHING: KeySchedule only (99.5%). The S-box unmask loop gets the outer base pointer
+// and the inner walking pointer in swapped registers (r4/r3 instead of r3/r4); the rest is exact.
+// Tried without effect: j+i*0x400 / (i<<10)+j / pointer-plus-index forms, block-scoped vs
+// function-scoped j, swapped loop counters, u32 counters, a [4][0x400] table with
+// sBlowfishS[i][j], an inline unmask helper, u8 casts on the constant, declorder.py;
+// per-row pointer variables (s[j], *s++, s += 0x400) are worse. mwcc-debugger does not
+// support this compiler version, so no allocation dump.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -76,14 +82,13 @@ static u8 KeySchedule(u32** P, u32*** S, const u8* key, u16 length) {
     }
     int j = 0;
     BlowfishWord data;
-    data.w = 0;
     for (i = 0; i < 18; i++) {
+        data.w = 0;
         data.b[0] = key[j];
         data.b[1] = key[(j + 1) % length];
         data.b[2] = key[(j + 2) % length];
         data.b[3] = key[(j + 3) % length];
         (*P)[i] ^= data.w;
-        data.w = 0;
         j = (j + 4) % length;
     }
     u32 l = 0;
@@ -94,10 +99,10 @@ static u8 KeySchedule(u32** P, u32*** S, const u8* key, u16 length) {
         (*P)[i + 1] = r;
     }
     for (i = 0; i < 4; i++) {
-        for (int k = 0; k < 0x100; k += 2) {
+        for (j = 0; j < 0x100; j += 2) {
             Encipher(*P, *S, &l, &r);
-            (*S)[i][k] = l;
-            (*S)[i][k + 1] = r;
+            (*S)[i][j] = l;
+            (*S)[i][j + 1] = r;
         }
     }
     return 1;
@@ -180,8 +185,8 @@ static void Encipher(const u32* P, u32* const* S, u32* xl, u32* xr) {
     r.w ^= BF_F(l) ^ P[15];
     l.w ^= BF_F(r) ^ P[16];
     r.w ^= P[17];
-    *xl = r.w;
     *xr = l.w;
+    *xl = r.w;
 }
 
 u8 mtBlowfishCipherModule::Encrypt(const u8* in, u32 size, u8* out, u32* outSize) {
