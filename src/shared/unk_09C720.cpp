@@ -48,10 +48,17 @@ struct FieldTri {
 };
 
 struct FieldVert {
+    FieldVert() {}
     FieldVert(const FieldVert& o) {
         x = o.x;
         y = o.y;
         z = o.z;
+    }
+    FieldVert& operator=(const FieldVert& o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+        return *this;
     }
     f32 x, y, z;
 };
@@ -136,14 +143,13 @@ void fn_3_9C794() {
 void fn_3_9C834() {
     if ((sParticles.mFlags & CellArray::FLAG_INIT) && sSettings.mRate != 0.0f && sMesh && sShown) {
         if (sSpawning) {
-            f32 x = *(f32*)(gCamera + CAM_OFS(0x134));
-            f32 z = *(f32*)(gCamera + CAM_OFS(0x13C));
+            const Vec3* cam = (const Vec3*)(gCamera + CAM_OFS(0x134));
             f32 min[3] = {0.0f, 0.0f, 0.0f};
+            min[0] = cam->x - 60.0f;
+            min[2] = cam->z - 60.0f;
             f32 max[3] = {0.0f, 0.0f, 0.0f};
-            min[0] = x - 60.0f;
-            min[2] = z - 60.0f;
-            max[0] = x + 60.0f;
-            max[2] = z + 60.0f;
+            max[0] = cam->x + 60.0f;
+            max[2] = cam->z + 60.0f;
             TriList list;
             fn_3_9CB84(&list, sMesh, min, max);
             if (!sDueSet) {
@@ -210,24 +216,26 @@ void fn_3_9CAEC(u8 on) {
     }
 }
 
-// The triangles whose x/z bounds overlap the box.
+// The triangles whose x/z bounds overlap the box. Both bounds start as the
+// first corner (lo = hi = ...): the original keeps hi on the stack, its
+// address taken by the assignment's result, and lo in registers.
 void fn_3_9CB84(TriList* list, const FieldMesh* mesh, const f32* min, const f32* max) {
+    u32 i;
+    const FieldTri* tri;
     list->mCount = 0;
     list->mArea = 0.0f;
-    const FieldTri* tri = mesh->mTris;
-    const FieldVert* verts = mesh->mVerts;
-    for (u32 i = 0; i < mesh->mTriCount; i++, tri++) {
-        const FieldVert* v = &verts[tri->mVerts[0]];
-        f32 loX = v->x;
-        f32 loZ = v->z;
-        Vec3 hi(v->x, v->y, v->z);
+    tri = mesh->mTris;
+    for (i = 0; i < mesh->mTriCount; i++, tri++) {
+        FieldVert lo;
+        FieldVert hi;
+        lo = hi = mesh->mVerts[tri->mVerts[0]];
         for (int j = 1; j < 3; j++) {
-            v = &verts[tri->mVerts[j]];
-            if (loX > v->x) {
-                loX = v->x;
+            const FieldVert* v = &mesh->mVerts[tri->mVerts[j]];
+            if (lo.x > v->x) {
+                lo.x = v->x;
             }
-            if (loZ > v->z) {
-                loZ = v->z;
+            if (lo.z > v->z) {
+                lo.z = v->z;
             }
             if (hi.x < v->x) {
                 hi.x = v->x;
@@ -236,7 +244,7 @@ void fn_3_9CB84(TriList* list, const FieldMesh* mesh, const f32* min, const f32*
                 hi.z = v->z;
             }
         }
-        if (min[0] < hi.x && min[2] < hi.z && max[0] > loX && max[2] > loZ) {
+        if (min[0] < hi.x && min[2] < hi.z && max[0] > lo.x && max[2] > lo.z) {
             if (list->mCount >= 200) {
                 while (true) {
                 }
@@ -250,9 +258,10 @@ void fn_3_9CB84(TriList* list, const FieldMesh* mesh, const f32* min, const f32*
 
 // A random point in a triangle, its corners taken by value.
 static inline void RandomIn(Vec2* out, FieldVert a, FieldVert b, FieldVert c) {
-    Vec2 xa;
-    Vec2 xb;
+    // (declared in the order of the original's stack slots)
     Vec2 xc;
+    Vec2 xb;
+    Vec2 xa;
     RandomPointInTriangle(out, fn_80008738(&xa, (const Vec3*)&a), fn_80008738(&xb, (const Vec3*)&b),
                           fn_80008738(&xc, (const Vec3*)&c));
 }
@@ -275,14 +284,17 @@ void fn_3_9CCC0(f32* pos, const FieldMesh* mesh, const TriList* list) {
         }
     }
     if (i >= list->mCount) {
-        tri = &mesh->mTris[list->mTris[list->mCount - 1]];
+        i = list->mCount - 1;
+        tri = &mesh->mTris[list->mTris[i]];
     }
     Vec2 point;
     RandomIn(&point, mesh->mVerts[tri->mVerts[0]], mesh->mVerts[tri->mVerts[1]], mesh->mVerts[tri->mVerts[2]]);
     pos[0] = point.x;
     pos[2] = point.y;
-    Vec3 at;
-    pos[1] = HeightIn(fn_80008E84(&at, &point), mesh->mVerts[tri->mVerts[0]], mesh->mVerts[tri->mVerts[1]],
+    // The ground point as a Vec3 goes to an unnamed temporary: its slot sits
+    // between the two calls' corner copies, where a named local would sit
+    // above them all.
+    pos[1] = HeightIn(fn_80008E84(&Vec3(), &point), mesh->mVerts[tri->mVerts[0]], mesh->mVerts[tri->mVerts[1]],
                       mesh->mVerts[tri->mVerts[2]]);
 }
 
