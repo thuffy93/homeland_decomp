@@ -2,7 +2,7 @@
 // (static), the input of text a reel at a time, its drawing, and the
 // quick-chat words. See include/game/main/KtieEditor.h. The editor object
 // lives in a 4-byte static slot (operator new). Placeholder names.
-// NONMATCHING (.text 96%): mostly register allocation; the data sections
+// NONMATCHING (.text 99.9%): register allocation only; the data sections
 // are still extern by their lbl_ names. MWCC merges a chain like
 // c == 0x8149 || c == 0x8148 into a range check when c is a u16 read
 // straight from memory; the original doesn't: its checks take a u32 and are
@@ -14,8 +14,14 @@
 // range. fn_8001C8E0 (99.7%) only colours strlen / 2 + 2 the other way round
 // (r3 for the count, r0 for lbl_804D764C; the original has them reversed).
 // fn_800201F8 returns int (the final return c zero-extends, the table's char
-// only sign-extends). fn_8001E178 swaps i and c (r5/r7): declaration orders,
-// a bool helper and wider types for c didn't fix it.
+// only sign-extends). Loops that step a coordinate by 0x18 are written with
+// i * 0x18: MWCC makes the induction variable itself (a hand-written dy/dx
+// colours differently). Left: fn_8001E178 swaps i and c (r5/r7): declaration
+// orders, a bool helper and wider types for c didn't fix it. fn_8001E218
+// (99.7%) swaps len and wlen - 1 (r29/r20); without its opt_common_subs
+// pragma or with plain i/j loops it is much worse. DrawKtieColumnChars
+// (99.6%) swaps the second loop's i and x2 (r27/r29): separate counters and
+// declaration orders didn't help.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/KtieEditor.h"
@@ -1667,8 +1673,7 @@ int fn_8001E3A0(void* ctx, u16* out) {
         counts[i] = 0;
     }
     for (int i = 0; i < 0x96; i++) {
-        KScore* e = &((KScore*)lbl_80309B70)[i];
-        u16 n = e->score;
+        u16 n = ((KScore*)lbl_80309B70)[i].score;
         for (int j = 0; j < 4; j++) {
             if (n > counts[j]) {
                 for (int k = 3; k > j; k--) {
@@ -1676,7 +1681,7 @@ int fn_8001E3A0(void* ctx, u16* out) {
                     chars[k] = chars[k - 1];
                 }
                 counts[j] = n;
-                chars[j] = e->c;
+                chars[j] = ((KScore*)lbl_80309B70)[i].c;
                 break;
             }
         }
@@ -1960,8 +1965,8 @@ void DrawKtieReelCells(void* ctx) {
     s16 y;
     fn_8001FC88(ctx, &x, &y);
     BeginQuads2D(n);
-    for (int i = 0, dy = 0; i < n; i++, dy += 0x18) {
-        int top = y + dy;
+    for (int i = 0; i < n; i++) {
+        int top = y + i * 0x18;
         if (i == 0) {
             uv.v0 = 0.25f;
             uv.v1 = 0.375f;
@@ -1978,10 +1983,9 @@ void DrawKtieReelCells(void* ctx) {
         uv.v1 = 0.375f;
         BeginQuads2D(n - 1);
         int top = y + lbl_804D7634 * 0x18;
-        int bottom = top + 0x20;
-        for (int i = 1, dx = 0x18; i < n; i++, dx += 0x18) {
-            s16 left = x + dx;
-            EmitTexQuadS16(&uv, left, top, left + 0x20, bottom, 0);
+        for (int i = 1; i < n; i++) {
+            s16 left = x + i * 0x18;
+            EmitTexQuadS16(&uv, left, top, left + 0x20, top + 0x20, 0);
         }
         EndPrims2D();
     }
@@ -2047,9 +2051,6 @@ void DrawKtieColumnBacks(void* ctx) {
     if (gKtieCol == 4) {
         y += gKtieRow * 0x18;
     }
-    int right = x + 0xAF;
-    int left0 = x + 0x87;
-    int left1 = x + 0x8F;
     int i = 0;
     int k = 0;
     KTexRect uv = lbl_800E2948;
@@ -2059,25 +2060,23 @@ void DrawKtieColumnBacks(void* ctx) {
         }
         BeginQuads2D(1);
         if (i == 0) {
-            EmitTexQuadS16(&uv, left0, y + 3, right, y + 0x2B, 0);
+            EmitTexQuadS16(&uv, x + 0x87, y + 3, x + 0xAF, y + 0x2B, 0);
             y += 0x1B;
             uv.u1 = 0.875f;
             uv.v0 = 0.6875f;
             uv.v1 = 0.8125f;
         } else {
-            EmitTexQuadS16(&uv, left1, y + 3, right, y + 0x23, 0);
+            EmitTexQuadS16(&uv, x + 0x8F, y + 3, x + 0xAF, y + 0x23, 0);
             y += 0x18;
         }
         EndPrims2D();
         i++;
         k++;
     } while (i < 4);
-    int left2 = x + 0x70;
-    int right2 = x + 0x90;
     i = 0;
     k = 0;
     uv.u0 = 0.75f;
-    s16 y2 = lbl_804D58AA;
+    y = lbl_804D58AA;
     uv.v0 = 0.25f;
     uv.u1 = 0.875f;
     uv.v1 = 0.40625f;
@@ -2087,13 +2086,13 @@ void DrawKtieColumnBacks(void* ctx) {
         }
         BeginQuads2D(1);
         if (i == 0) {
-            EmitTexQuadS16(&uv, left2, y2 + 3, right2, y2 + 0x2B, 0);
-            y2 += 0x1B;
+            EmitTexQuadS16(&uv, x + 0x70, y + 3, x + 0x90, y + 0x2B, 0);
+            y += 0x1B;
             uv.v0 = 0.40625f;
             uv.v1 = 0.53125f;
         } else {
-            EmitTexQuadS16(&uv, left2, y2 + 3, right2, y2 + 0x23, 0);
-            y2 += 0x18;
+            EmitTexQuadS16(&uv, x + 0x70, y + 3, x + 0x90, y + 0x23, 0);
+            y += 0x18;
         }
         EndPrims2D();
         i++;
@@ -2114,14 +2113,14 @@ void DrawKtieReelChars(void* ctx) {
     fn_8001FC88(ctx, &x, &y);
     x += 4;
     y += 4;
-    for (int i = 0, dy = 0; i < n; i++, dy += 0x18) {
-        DrawCharCode(x, y + dy, 0, ((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, i));
+    for (int i = 0; i < n; i++) {
+        DrawCharCode(x, y + i * 0x18, 0, ((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, i));
     }
     n = KanaFormCount(c = ((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
     if (n > 1) {
-        for (int i = 1, dx = 0x18; i < n; i++, dx += 0x18) {
+        for (int i = 1; i < n; i++) {
             fn_8001C2A8(&c);
-            DrawCharCode(x + dx, y + lbl_804D7634 * 0x18, 0, c);
+            DrawCharCode(x + i * 0x18, y + lbl_804D7634 * 0x18, 0, c);
         }
     }
 }
@@ -2150,8 +2149,10 @@ void DrawKtieColumnChars(void* ctx) {
     SetFontBlendMode(1);
     KGXColor black = (const KGXColor&)Color(0, 0, 0, 0xFF);
     GXSetChanMatColor(4, black);
-    s16 y = lbl_804D58AA + 0xB;
-    s16 x = lbl_804D58A8 + 0x92;
+    s16 y;
+    s16 x;
+    x = lbl_804D58A8 + 0x92;
+    y = lbl_804D58AA + 0xB;
     if (gKtieCol == 4) {
         y += gKtieRow * 0x18;
     }
