@@ -2,15 +2,12 @@
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
 // NONMATCHING: all 71 functions written and in the original order; .data
-// and .rodata match. 58 functions match exactly. Close (98-99.9%):
-// UpdateBind, V14, Scale, IsState4C, UpdateIdle, StoreArenaA/B, StartAnim,
-// V18. Further: JointPosition, PoseOffset, HeadPosition, ScaledSize.
+// and .rodata match. 59 functions match exactly. Close (98-99.9%):
+// V14, Scale, IsState4C, UpdateIdle, StoreArenaA/B, StartAnim, V18,
+// PoseOffset.
 // - JointPosition, HeadPosition, ScaledSize and PoseOffset (with KindInfo,
-//   GetWeaponKind and GetJoint) are very likely const members: their
-//   loads through this are scheduled above stack stores, as only a const
-//   this allows. Declared const in CCreature.h (and renamed in symbols.txt)
-//   the first three match and PoseOffset reaches 99.8% (a cmpw operand
-//   order); that header change is not made here.
+//   GetWeaponKind and GetJoint) are const members: their loads through
+//   this are scheduled above stack stores, as only a const this allows.
 // - V18: the tint loop's "condition == 5" test is a copy of the condition
 //   (mr r0) in the original, with i * 8 kept live across Find. Not
 //   reproduced by a switch (either case order), a named copy, a const
@@ -18,8 +15,37 @@
 // - StartAnim: on the not-found path the original copies one zero
 //   register into size and found; ours materialises each zero. Not fixed by
 //   chained assignments, pointer or reference outputs, or a found out-param.
-// - UpdateIdle: "reverse = (bool)mBC6A[1]" gives 99.64% (the clrlwi + mr)
-//   but is only a same-value cast, so it is not used.
+// - UpdateIdle (99.64%): reverse is a bool assigned from mBC6A[1] (the
+//   clrlwi + mr). Left: "pos.x += 0.05f * cos" picks f0/f1 the other way
+//   (also as pos.x = pos.x + ..., cos * 0.05f, a named product), and the
+//   gModelInfo[mOwner->unk2] address takes r3/r4 the other way (the same
+//   lis/addis swap as Scale); 0.25f + v / w, a walk local and a
+//   ModelInfo(kind) inline helper did not fix it.
+// - Scale: the gModelInfo base and this + 0x10000 take r3/r4 the other
+//   way. Not fixed by else, nested ifs, a kind/status/info local, a
+//   pointer, gModelInfo + mKind, a ternary or a result variable.
+// - V14 (99.92%): the condition table taken as a CCondition& before the
+//   mode check fixed the head (as in HasCondition). Left: closed (r27) and
+//   eye1 (r29) swap; every order of the eye/closed declarations, closed as
+//   bool/u8/s8/!= 0, or declared with the eyes did not fix it.
+// - IsState4C: the original subtracts state from the member (subf r0,r0,
+//   r3); "state == m4C" gets that order but puts the member in r0. Named
+//   s8/int temporaries, an inline getter, int casts and if/else did not.
+// - PoseOffset: the pose compare is emitted as cmpw r30,r0 whatever the
+//   operand order (pose as u8/int, inline mPose48, reference/pointer to
+//   the entry, nested ifs); u32 pose turns it into cmplw.
+// - StoreArenaA/B: the original's search loop uses r6/r7 (ours r3/r4) and
+//   data/aligned/copy take r29/r28/r27 (ours r27/r29/r28). A src local,
+//   the copy declared first or set in an else, top-of-function
+//   declarations in every order (best 98.73% is only a renaming), int i,
+//   an entry pointer, a pointer to the arena, and Find/Has inlines did not
+//   fix it.
+// - StartAnim also tried: Find returning int/u32/u8, size = addr, return
+//   size/addr, return (addr = size = 0), a found local set in if/else,
+//   result locals copied at the end (these do give the mr copies, but
+//   with the wrong branch shape), zeroing before the test, a zero local.
+//   The original passes the same zero, so this is not a behaviour
+//   difference.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define gCreatureKindInfo lbl_2_rodata_18258 // link-all: the alone name (tools/linkall/map_nowhere.py)
@@ -904,7 +930,7 @@ void AppearanceCCreature::UpdateIdle() {
     int anim;
     int moveMode = 0;
     int random = 0;
-    u8 reverse = 0;
+    bool reverse = false;
     f32 speed = -1.0f;
     if (owner->mAnimOverride != 0xFF) {
         anim = owner->mAnimOverride;
@@ -931,7 +957,7 @@ void AppearanceCCreature::UpdateIdle() {
     } else if (mBC6A[0]) {
         anim = 1;
         moveMode = 2;
-        reverse = mBC6A[1] != 0;
+        reverse = mBC6A[1];
     } else if (mOwner->CanGuard() || ((mOwner->mType & 0x20) && mOwner->V70())) {
         anim = 2;
         moveMode = 1;
@@ -983,11 +1009,11 @@ void AppearanceCCreature::UpdateIdle() {
 }
 
 void AppearanceCCreature::V14() {
-    CCreature* owner = mOwner;
+    CCondition& conditions = mOwner->mShownCondition;
     if (mMode == 2) {
         return;
     }
-    if (owner->mShownCondition.mSlots[2] != 3) {
+    if (conditions.mSlots[2] != 3) {
         mBobPhase = 0.0f;
     }
     if (mBC69) {
@@ -1496,6 +1522,7 @@ void AppearanceCCreature::UpdateBind(u8 force) {
     }
     mBound = bound;
     if (mBound) {
+        TFHSubstNodeTransform* hand;
         if (mOwner->V74()) {
             AppearanceCCreature* holder = fn_3_22EC0(mOwner, 0)->mModel;
             if (!holder->mBC78) {
@@ -1503,7 +1530,7 @@ void AppearanceCCreature::UpdateBind(u8 force) {
                 }
             }
             fn_8003A4E8(mSkeleton, 0x80000000, 5, Root((ModelSkeleton*)holder->mBC78));
-            TFHSubstNodeTransform* hand = (TFHSubstNodeTransform*)mSkeleton->Bone(8);
+            hand = (TFHSubstNodeTransform*)mSkeleton->Bone(8);
             hand->SetAnimated(0);
             hand->ResetPose();
         }
@@ -1513,7 +1540,7 @@ void AppearanceCCreature::UpdateBind(u8 force) {
                 }
             }
             fn_8003A4E8(mSkeleton, 0x80000000, 4, Root((ModelSkeleton*)mBC78));
-            TFHSubstNodeTransform* hand = (TFHSubstNodeTransform*)mSkeleton->Bone(7);
+            hand = (TFHSubstNodeTransform*)mSkeleton->Bone(7);
             hand->SetAnimated(0);
             hand->ResetPose();
         }
