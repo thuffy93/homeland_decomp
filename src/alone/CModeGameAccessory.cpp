@@ -447,17 +447,16 @@ struct UV {
     int u0, v0, u1, v1;
 };
 
-static inline void SetUV(UV* uv, const Sprite* s) {
-    int v = s->v;
-    int u = s->u;
+// The sprite's texture rectangle from its corner and size.
+static inline void SetUV(UV* uv, int u, int v, int w, int h) {
     uv->u0 = u;
     uv->v0 = v;
-    uv->u1 = u + s->w;
-    uv->v1 = v + s->h;
+    uv->u1 = u + w;
+    uv->v1 = v + h;
 }
 
 static inline void DrawSprite(UV* uv, const Sprite* s) {
-    SetUV(uv, s);
+    SetUV(uv, s->u, s->v, s->w, s->h);
     DrawTexturePart(0x11, uv, s->x, s->y, 900.0f);
 }
 
@@ -473,7 +472,10 @@ void CModeGameAccessory::DrawScreen() {
     Setup2DTexturedWhite();
     DrawWholeTexture(0x10, 0.0f, 0.0f, 900.0f);
     UV uv;
-    DrawSprite(&uv, &sTabOn[mPage]);
+    // The open tab: the table indexed at each read (the original keeps
+    // mPage * 12 and re-adds the table base).
+    SetUV(&uv, sTabOn[mPage].u, sTabOn[mPage].v, sTabOn[mPage].w, sTabOn[mPage].h);
+    DrawTexturePart(0x11, &uv, sTabOn[mPage].x, sTabOn[mPage].y, 900.0f);
     for (int i = 3; i >= 0; i--) {
         RGBA c = {0xFF, 0xFF, 0xFF, 0x00};
         c.a = 255.0f * mTabFade[i];
@@ -483,9 +485,8 @@ void CModeGameAccessory::DrawScreen() {
     }
     const Sprite* spot = &sCursorSpots[mCursor];
     RGBA c = {0xFF, 0xFF, 0xFF, 0x00};
-    f32 blink = __fabs(mBlink);
-    SetUV(&uv, spot);
-    c.a = 255.0f * blink;
+    c.a = 255.0f * (f32)__fabs(mBlink);
+    SetUV(&uv, spot->u, spot->v, spot->w, spot->h);
     GXSetChanMatColor(4, *(TextColor*)&c);
     DrawTexturePart(0x11, &uv, spot->x, spot->y, 900.0f);
     GXSetChanMatColor(4, *(const TextColor*)&COLOR_WHITE);
@@ -512,13 +513,13 @@ void CModeGameAccessory::DrawScreen() {
         }
         u32 slot = mLabelSlot;
         Pos3 p = {0.0f, 0.0f, 0.0f};
-        f32 y = 61.0f + 51.0f * (slot / 5);
-        p.y = y;
-        p.x = 257.0f + 51.0f * (mLabelSlot % 5);
+        Pos3* at = &p; // the original stores through a pointer: it reads mLabelItem again below
+        at->x = 257.0f + 51.0f * (slot % 5);
+        at->y = 61.0f + 51.0f * (slot / 5);
         if (slot < 10) {
-            p.y = y + 50.0f;
+            at->y += 50.0f;
         } else {
-            p.y = y - 50.0f;
+            at->y -= 50.0f;
         }
         const char* name = Accessory(mLabelItem).mName;
         lbl_804D7CDC = 320;
