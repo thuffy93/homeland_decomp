@@ -254,13 +254,14 @@ void* Zone132D44(int kind) {
     return 0;
 }
 
-void* Zone132ECC(int cls, int a, f32 angle, f32 x, f32 y) {
+void* Zone132ECC(int index, int a, f32 angle, f32 x, f32 y) {
 #ifdef MODULE_SERVER
     ZHANG();
 #else
     if (lbl_804D6DA4 != 0) {
         int self = SBC_11AA58();
-        u8* o = (u8*)((SZone*)self)->SpawnObject((void*)SBC_119FB0(self + SELF_CLASSES, cls), a, ToDir16(angle), x, y);
+        int cls = SBC_119FB0(self + SELF_CLASSES, index);
+        u8* o = (u8*)((SZone*)self)->SpawnObject((void*)cls, a, ToDir16(angle), x, y);
         return !o ? 0 : o + 0x60;
     }
     ZHANG();
