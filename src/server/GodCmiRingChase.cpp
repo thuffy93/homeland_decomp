@@ -54,7 +54,7 @@ void fn_80029A78(int sound, u8 volume, u8 pan, int delay, int fade, s8 force); /
 void StartSpecialFade(int a);
 void fn_80031268(void);
 void fn_80030E50(int a, int b, int c);
-void fn_4_99890(TState<GodSystem>* state, const char* text); // a message on the screen (placeholder)
+void GodShowMessage(TState<GodSystem>* state, const char* text); // a message on the screen (placeholder)
 GodZone* fn_4_57FA4(int zone);
 #define fn_4_E6C7C ZonePlayerCount__FP4Zone
 int fn_4_E6C7C(GodZone* zone);
@@ -64,7 +64,7 @@ void fn_8001BF98(int port);
 void fn_8001B72C(char* dst, const char* src, int size);
 u8 fn_4_6D3A8(int a);
 void fn_4_6D424(void);
-void fn_4_9CE34(const char* text, char* out);
+void FormatHostSpeech(const char* text, char* out);
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
 u32 strlen(const char* s);
@@ -253,23 +253,23 @@ int GodCmiRingDown::Run(void* user, Menu* menu) {
         }
     }
     if (zone == 0 && other) {
-        fn_4_99890(gActingList.mState, Label26324());
+        GodShowMessage(gActingList.mState, Label26324());
         return 3;
     }
     if (zone == 0) {
-        fn_4_99890(gActingList.mState, Label26318());
+        GodShowMessage(gActingList.mState, Label26318());
         return 3;
     }
     if (fn_4_E6C7C(zone) == 0 && other) {
-        fn_4_99890(gActingList.mState, Label26324());
+        GodShowMessage(gActingList.mState, Label26324());
         return 3;
     }
     if (zone->mState != 3) {
-        fn_4_99890(gActingList.mState, Label26318());
+        GodShowMessage(gActingList.mState, Label26318());
         return 3;
     }
     if (fn_4_E6C7C(zone) == 0) {
-        fn_4_99890(gActingList.mState, Label26318());
+        GodShowMessage(gActingList.mState, Label26318());
         return 3;
     }
     ScreenPos cursor;
@@ -319,7 +319,7 @@ GodCmiRingChargeSheet::GodCmiRingChargeSheet() : MenuItemRing(0x40) {
 int GodCmiRingChargeSheet::Run(void* user, Menu* menu) {
     int n = gSysMsgSheet.mCount;
     if (n == 0) {
-        fn_4_99890(gActingList.mState, LabelD96A4());
+        GodShowMessage(gActingList.mState, LabelD96A4());
         return 1;
     }
     MenuStack* stack = (MenuStack*)gActingList.m1BC;
@@ -404,7 +404,7 @@ static const u8 sFrameHidden[1] = {0x40};
 static void OnTalkDone(int result) {
     if (result == 2) {
         char text[0x74];
-        fn_4_9CE34(fn_8001C28C(), text);
+        FormatHostSpeech(fn_8001C28C(), text);
         HostSay(text, 0, 0);
         HostAddressAll();
         if (fn_4_6D3A8(0x2DD)) {
@@ -423,7 +423,7 @@ static void OnTalkDone(int result) {
 }
 
 // "<host>: <text>" (unk_09E528 uses it too).
-extern "C" void fn_4_9CE34(const char* text, char* out) {
+extern "C" void FormatHostSpeech(const char* text, char* out) {
     char line[0x80];
     strcpy(line, lbl_8017CCD0);
     strcat(line, "\x81\x46\x81\x75");

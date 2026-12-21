@@ -64,7 +64,7 @@ void PhenomenonDemilitarize::Apply(PhenomenonResult* out) {
         }
         SItem* chosen = 0;
         if (items.Count() > 0) {
-            chosen = items[fn_8001A830(&lbl_801ACAA4, 0, items.Count() - 1)];
+            chosen = items[RandomRangeU8(&lbl_801ACAA4, 0, items.Count() - 1)];
         }
         if (chosen) {
             player->Unequip(chosen, 0);

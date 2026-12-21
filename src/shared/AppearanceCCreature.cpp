@@ -150,7 +150,7 @@ const AnimOverride* FindAnimOverride(int model, int anim);
 // --- A batch from the second half (the bigger functions come later). ---
 
 extern "C" {
-int fn_3_85440(int kind); // the kind's creature class (Creature_2.cpp)
+int CreatureKindClass(int kind); // the kind's creature class (Creature_2.cpp)
 class TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
 int AddToDrawList(class TFHModelSubstance* model);
 void DestroyInstance(class TFHModelSubstance* model); // frees a model
@@ -318,9 +318,9 @@ struct PoseOffset {
 
 extern "C" {
 void DestroyAnimGroup(void* anim);  // frees an animation (main.dol)
-void fn_3_9EE00(void* object); // (unk_09ECDC)
+void StopSpot(void* object); // (unk_09ECDC)
 void* memcpy(void* dst, const void* src, unsigned long n);
-u32 fn_80023394(int a, int b); // reads a file (main.dol)
+u32 DiscFileSizeAligned(int a, int b); // reads a file (main.dol)
 }
 class AMemManager {
 public:
@@ -351,7 +351,7 @@ void BindSubstanceNodes(ModelSkeleton* model, u32 flags, int anim, TFHSubstNodeT
 void fn_8003A418(ModelSkeleton* model, int variant);
 void* CreateAnimGroup(int id, void* buffer, int size, int align); // loads an animation (main.dol)
 void StartAnimGroup(void* anim);
-void fn_800322AC(void* anim, ModelSkeleton* model);
+void ModelGroupBind(void* anim, ModelSkeleton* model);
 extern u8 gObjectTable[];
 extern int gAppearanceModelId; // the model of a creature without a kind (placeholder)
 extern u32 gAppearanceAnimId;  // and its animation
@@ -359,7 +359,7 @@ extern u32 gAppearanceAnimId;  // and its animation
 extern const u8 gModelVariants[];
 int AnimationId(int model, int anim);
 
-extern "C" u32 fn_8001A988(void* rng, int lo, int hi); // a random number in [lo, hi] (main.dol)
+extern "C" u32 RandomRangeU32(void* rng, int lo, int hi); // a random number in [lo, hi] (main.dol)
 extern "C" u8 lbl_801ACAA4[];                        // the game's random generator
 extern s8 gAnimLoops[16]; // whether each standard animation loops
 const AnimOverride* FindAnimOverride(int model, int anim);
@@ -414,8 +414,8 @@ static inline void SetRootPosition(ModelSkeleton* model, Vec3 pos) {
 }
 
 extern "C" {
-u8 fn_8001A830(void* rng, u8 lo, u8 hi);   // a random number in [lo, hi] (main.dol)
-s16 fn_8001A888(void* rng, s16 lo, s16 hi); // a random number in [lo, hi] (main.dol)
+u8 RandomRangeU8(void* rng, u8 lo, u8 hi);   // a random number in [lo, hi] (main.dol)
+s16 RandomRangeS16(void* rng, s16 lo, s16 hi); // a random number in [lo, hi] (main.dol)
 }
 extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate); // plays a sound at a place (main.dol)
 
@@ -477,7 +477,7 @@ struct JointMarker {
 
 extern "C" {
 Vec2* fn_80008738(Vec2* out, const Vec3* in);  // (x, z) (main.dol)
-f32 fn_8000874C(const Vec2* a, const Vec2* b); // the distance (main.dol)
+f32 Vec2Distance(const Vec2* a, const Vec2* b); // the distance (main.dol)
 void SubstanceNodeWorldMatrix(ModelSkeleton* model, int index, MtxPtr out); // a node's world matrix (main.dol)
 void fn_8003A888(ModelSkeleton* model, int mode);
 void TintSubstanceMaterials(ModelSkeleton* model, const TFHColor& color);
@@ -583,7 +583,7 @@ AppearanceCCreature::~AppearanceCCreature() {
         mBC34 = 0;
     }
     if (mMarker) {
-        fn_3_9EE00(mMarker);
+        StopSpot(mMarker);
         mMarker = 0;
     }
     if (mBC38) {
@@ -658,7 +658,7 @@ u8 AppearanceCCreature::Setup(int kind, const Vec3* pos, int mode, f32 angle) {
                 }
             }
             StartAnimGroup(mAnim);
-            fn_800322AC(mAnim, mSkeleton);
+            ModelGroupBind(mAnim, mSkeleton);
             *(s8*)&mAnim->mNode->mLoop = 1;
         }
     }
@@ -902,11 +902,11 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
         return;
     }
     StartAnimGroup(mAnim);
-    fn_800322AC(mAnim, mSkeleton);
+    ModelGroupBind(mAnim, mSkeleton);
     if ((u8)randomize) {
         u32 frames = mAnim->mNode->mNode->mEndTime;
         if (frames) {
-            u32 frame = fn_8001A988(lbl_801ACAA4, 0, frames - 1);
+            u32 frame = RandomRangeU32(lbl_801ACAA4, 0, frames - 1);
             TFHSubstNodeAnimation* node = mAnim->mNode;
             node->mTime = frame;
             node->WrapTime();
@@ -1062,11 +1062,11 @@ void AppearanceCCreature::V14() {
         } else if (--mBC5E <= 0) {
             if (mBC6E) {
                 mBC6E = 0;
-                if (!mBC6F && !fn_8001A830(lbl_801ACAA4, 0, 9)) {
+                if (!mBC6F && !RandomRangeU8(lbl_801ACAA4, 0, 9)) {
                     mBC5E = 2;
                     mBC6F = 1;
                 } else {
-                    mBC5E = fn_8001A888(lbl_801ACAA4, 30, 150);
+                    mBC5E = RandomRangeS16(lbl_801ACAA4, 30, 150);
                     mBC6F = 0;
                 }
             } else {
@@ -1192,7 +1192,7 @@ void AppearanceCCreature::V14() {
         return;
     }
     StartAnimGroup(mEffectAnim);
-    fn_800322AC(mEffectAnim, (ModelSkeleton*)mEffectModel);
+    ModelGroupBind(mEffectAnim, (ModelSkeleton*)mEffectModel);
     *(s8*)&mEffectAnim->mNode->mLoop = effect->mLoop != 0;
 }
 
@@ -1229,7 +1229,7 @@ void AppearanceCCreature::V18() {
         // the name fades in near the camera
         Vec2 camera;
         fn_80008738(&camera, &gCamera.mFollow.mCur.mTarget);
-        f32 distance = fn_8000874C(&mOwner->mPos, &camera) - mOwner->mRadius;
+        f32 distance = Vec2Distance(&mOwner->mPos, &camera) - mOwner->mRadius;
         CCreature* owner = mOwner;
         if (owner->m36B && distance <= 30.0f) {
             int alpha = owner->m36C + 0x40;
@@ -1409,7 +1409,7 @@ void AppearanceCCreature::V18() {
                     mMarker = new JointMarker;
                 }
             } else if (mMarker) {
-                fn_3_9EE00(mMarker);
+                StopSpot(mMarker);
                 mMarker = 0;
             }
         }
@@ -1432,7 +1432,7 @@ bool CCreature::V78() const {
 #endif
 
 u8 AppearanceCCreature::IsCreatureKind() {
-    switch (fn_3_85440(mKind)) {
+    switch (CreatureKindClass(mKind)) {
     case 0x10:
     case 0x12:
     case 0x40:
@@ -1734,7 +1734,7 @@ const CreatureKindInfo* AppearanceCCreature::KindInfo() const {
 
 // Reads a model pack file into the buffer and loads it.
 void LoadModelPackFile(int a, int b, void* buffer) {
-    LoadModelPack(buffer, fn_80023394(a, b), 0);
+    LoadModelPack(buffer, DiscFileSizeAligned(a, b), 0);
     fn_80018378(buffer);
 }
 

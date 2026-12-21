@@ -30,7 +30,7 @@ void STechniqueFeatTransfer::ApplyTo(SCreature* owner, SCreature* target, Techni
     if (spots <= 0) {
         phenomenon = new PhenomenonTransfer();
     } else {
-        int spot = fn_8001A830(&lbl_801ACAA4, 1, spots);
+        int spot = RandomRangeU8(&lbl_801ACAA4, 1, spots);
         if (FindFreePos(owner->Base(), &pos, spot, owner->V84(), &owner->mPos, &owner->mFacing, 0x20, 0, radius, 0.09817477f, 0xFFFF) <= 0) {
             HANG();
         }

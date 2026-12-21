@@ -28,8 +28,8 @@ void AddToDrawList(SceneModel* model);
 SceneModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap);
 void DestroyAnimGroup(SceneModelGroup* group);
 void StartAnimGroup(SceneModelGroup* group);
-int fn_800322AC(SceneModelGroup* group, SceneModel* model);
-u32 fn_80032350(SceneModelGroup* group, u32* ids, u32 max);
+int ModelGroupBind(SceneModelGroup* group, SceneModel* model);
+u32 ModelGroupNeededIds(SceneModelGroup* group, u32* ids, u32 max);
 int SharedMaterialBlendMode(SceneModel* model);
 void TintSubstanceMaterials(SceneModel* model, const Color* color);
 }
@@ -84,7 +84,7 @@ static inline DriftNode* NodeOf(DriftModel* m) {
     return m->mNode ? *m->mNode : 0;
 }
 
-void fn_3_9D610(Particle* d);
+void ApplyParticleColor(Particle* d);
 
 // The pool's destructor (the template's, weak in the original).
 TCellArray<Particle>* fn_3_9D08C(TCellArray<Particle>* pool) {
@@ -96,7 +96,7 @@ void* fn_3_9D0D0(u32 size) {
     return sPool.Alloc(size);
 }
 
-void fn_3_9D0FC(void* p) {
+void ParticleFree(void* p) {
     sPool.Free(sPool.IndexOf(p));
 }
 
@@ -111,7 +111,7 @@ Particle* fn_3_9D144(Particle* d, const Vec3* pos, const DriftSpec* spec) {
             return d;
         }
         u32 id;
-        fn_80032350(d->mGroup, &id, 1);
+        ModelGroupNeededIds(d->mGroup, &id, 1);
         if (id == 0xFFFFFFFF) {
             while (true) {
             }
@@ -120,7 +120,7 @@ Particle* fn_3_9D144(Particle* d, const Vec3* pos, const DriftSpec* spec) {
         if (!d->mModel) {
             return d;
         }
-        fn_800322AC(d->mGroup, (SceneModel*)d->mModel);
+        ModelGroupBind(d->mGroup, (SceneModel*)d->mModel);
         d->mGroup->m4[0x18] = 1;
         StartAnimGroup(d->mGroup);
     }
@@ -131,7 +131,7 @@ Particle* fn_3_9D144(Particle* d, const Vec3* pos, const DriftSpec* spec) {
     node->mPos.x = pos->x;
     node->mPos.y = pos->y;
     node->mPos.z = pos->z;
-    fn_3_9D610(d);
+    ApplyParticleColor(d);
     d->mState = 0;
     f32 phase = fn_8001AA98(lbl_801ACAA4, 0.0f, 6.2831855f);
     while (phase < 0.0f) {
@@ -157,7 +157,7 @@ Particle* fn_3_9D33C(Particle* d, s16 del) {
             d->mGroup = 0;
         }
         if (del > 0) {
-            fn_3_9D0FC(d);
+            ParticleFree(d);
         }
     }
     return d;
@@ -185,7 +185,7 @@ void fn_3_9D3B8(Particle* d) {
         break;
     }
     }
-    fn_3_9D610(d);
+    ApplyParticleColor(d);
     DriftPos pos = NodeOf(d->mModel)->mPos;
     PSVECAdd((Vec3*)&pos, &d->mSpec->mVelocity, (Vec3*)&pos);
     f32 before = d->mSpec->mSway * (f32)sin(d->mPhase);
@@ -207,7 +207,7 @@ void fn_3_9D5EC(Particle* d, s8 on) {
 }
 
 // Its colour: white with its alpha (kinds 2 and 3 fade the colour too).
-void fn_3_9D610(Particle* d) {
+void ApplyParticleColor(Particle* d) {
     Color c;
     *(u32*)&c = *(const u32*)&COLOR_WHITE; // a word copy, as the original
     if (d->mKind == 2 || d->mKind == 3) {

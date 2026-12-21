@@ -15,12 +15,12 @@ char* strcpy(char* dst, const char* src);
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void fn_8001B56C(int n, char* out); // formats a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
-void fn_8002F108();
-void fn_8002FF78();
+void Setup2DTexturedTinted();
+void SetScreenProjection();
 void fn_8002FAA4(int a, int b, TextColor color);
 void fn_8002FBA4(int a, TextColor color);
-void fn_8002FC08(int a);
-void fn_8002FC38();
+void BeginQuads2D(int a);
+void EndPrims2D();
 extern TextColor lbl_804D91A4;      // mark colour, unfocused
 extern TextColor lbl_804D5400;      // mark colour, focused
 extern const char* lbl_804D9700;    // "no members" (main.dol), placeholder
@@ -33,7 +33,7 @@ struct TexDesc {
     u32 mWords[4];
 };
 extern "C" {
-void fn_8002FC3C(const TexDesc* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a textured box (main.dol)
+void EmitTexQuadS16(const TexDesc* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a textured box (main.dol)
 extern TexDesc lbl_800F47E8; // the "member" mark
 extern TexDesc lbl_800F47F8; // the "not member" mark
 extern TexDesc lbl_800F4728; // the team icons
@@ -149,23 +149,23 @@ void MenuJintoriMemberStrategy::DrawItem(int index, const MenuPoint& pos, MenuFr
     if (index == 0) {
         TexDesc icons[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
         const TexDesc* icon = &icons[mTeam];
-        fn_8002FF78();
-        fn_8002F108();
+        SetScreenProjection();
+        Setup2DTexturedTinted();
         fn_8002FBA4(3, *(const TextColor*)&Color(0xFF, 0xFF, 0xFF, 0xFF));
-        fn_8002FC08(1);
-        fn_8002FC3C(icon, pos.x + 2, pos.y, pos.x + 0x18, pos.y + 0x18, 0);
-        fn_8002FC38();
+        BeginQuads2D(1);
+        EmitTexQuadS16(icon, pos.x + 2, pos.y, pos.x + 0x18, pos.y + 0x18, 0);
+        EndPrims2D();
     }
     if (mCount != 0 && index > 0) {
-        fn_8002F108();
+        Setup2DTexturedTinted();
         fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         int right = frame->mRight;
-        fn_8002FC3C(mFlags[index - 1] ? &lbl_800F47E8 : &lbl_800F47F8, right - 0x20, pos.y - 1, right - 8,
+        EmitTexQuadS16(mFlags[index - 1] ? &lbl_800F47E8 : &lbl_800F47F8, right - 0x20, pos.y - 1, right - 8,
                     pos.y + 0x17, 0);
-        fn_8002FC38();
+        EndPrims2D();
     }
-    fn_8002FF78();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DTexturedTinted();
     fn_8002FBA4(3, *(const TextColor*)&Color(0, 0, 0, 0xFF));
 }
 

@@ -73,9 +73,9 @@ void fn_80006E40(int a);
 int fn_4_145F4(void);
 #else
 void* fn_2_91120(void* mode); // the mode's menu
-void fn_2_90D90(void* menu, int id, int a);
-void fn_2_91068(void* menu);
-void fn_2_910B4(void* menu);
+void GameModeEnd(void* menu, int id, int a);
+void GameModeOpenFigure(void* menu);
+void GameModeOpenAccessory(void* menu);
 int fn_2_C9954(void);
 #endif
 }
@@ -250,7 +250,7 @@ static inline void CheckRoomSlot() {
 }
 
 #ifndef MODULE_SERVER
-#define OPEN_MENU(id) fn_2_90D90(fn_2_91120(gCurrentMode), id, 0)
+#define OPEN_MENU(id) GameModeEnd(fn_2_91120(gCurrentMode), id, 0)
 #endif
 
 void OpenMenuC() {
@@ -311,11 +311,11 @@ void OpenMenuB() {
 }
 
 void Menu91068() {
-    ALONE_OR_HANG(fn_2_91068(fn_2_91120(gCurrentMode));)
+    ALONE_OR_HANG(GameModeOpenFigure(fn_2_91120(gCurrentMode));)
 }
 
 void Menu910B4() {
-    ALONE_OR_HANG(fn_2_910B4(fn_2_91120(gCurrentMode));)
+    ALONE_OR_HANG(GameModeOpenAccessory(fn_2_91120(gCurrentMode));)
 }
 
 u8 CanUseMenu() {

@@ -27,7 +27,7 @@ void STechniqueFeatSmallJump::ApplyTo(SCreature* owner, SCreature* target, Techn
     if (spots <= 0) {
         pos = target->mPos;
     } else {
-        int spot = fn_8001A830(&lbl_801ACAA4, 1, spots);
+        int spot = RandomRangeU8(&lbl_801ACAA4, 1, spots);
         if (FindFreePos(target->Base(), &pos, spot, target->V84(), &target->mPos, &target->mFacing, 0x20, 0, 20.0f, 0.09817477f, 0xFFFF) <= 0) {
             HANG();
         }

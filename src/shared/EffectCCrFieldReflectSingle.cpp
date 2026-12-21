@@ -3,7 +3,7 @@
 #include "game/Effect.h"
 #include "game/StateCC.h"
 
-extern "C" void fn_80032628(void* model, const EffectScale* rotation); // set a model's rotation (main.dol)
+extern "C" void ModelGroupSetRot(void* model, const EffectScale* rotation); // set a model's rotation (main.dol)
 
 static EffectSpec sSpec = {0x661, 0, 0, 1.0f, 3, 0, 1, 0, 0x101, 0};
 
@@ -34,7 +34,7 @@ u8 EffectCCrFieldReflectSingle::IsDone() {
         f32 a;
         AngleBetween(&a, owner, mSource);
         rotation.y = a;
-        fn_80032628(mModel, &rotation);
+        ModelGroupSetRot(mModel, &rotation);
     }
     return 0;
 }

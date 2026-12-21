@@ -101,7 +101,7 @@ Phenomenon* SShield::MakePhenomenon(SCreature* user, SCreature* target) {
     switch (mId) {
     case 0x4A: {
         int mind = (u8)user->Base()->GetMind();
-        int amount = mind * 180 / 255 + fn_8001AB7C(&lbl_801ACAA4, -30, 30, 0);
+        int amount = mind * 180 / 255 + RandomRangeOrMiddle(&lbl_801ACAA4, -30, 30, 0);
         amount += 75;
         amount = amount < 0 ? 0 : amount;
         p = new PhenomenonHealHp(amount, VariantB(0x9B, user->unk2));

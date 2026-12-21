@@ -842,7 +842,7 @@ main.dol's game code: the engine the RELs run on.
 | `ktie_editor_digits.cpp` | 60 | the digit and symbol mode of the keypad editor (a KtieEditorReelWord). |
 | `loading_screen.cpp` | 252 | the loading screen: a progress text and three lamps that light up as the load advances. |
 | `main.cpp` | 18 | the program entry. Sets up the heap (heaps.cpp) and the system (system_init.cpp), initializes the game (mode_loop.cpp) and runs frames until the frame function... |
-| `memory_card.cpp` | 194 | the memory card front end. Each request constructs its MemoryCardState in the one state buffer and records which operation is running (lbl_804D7984); fn_800252E0... |
+| `memory_card.cpp` | 194 | the memory card front end. Each request constructs its MemoryCardState in the one state buffer and records which operation is running (lbl_804D7984); UpdateMemoryCardOp... |
 | `memory_card_driver.cpp` | 685 | the memory card driver. One operation at a time (mount, create, write, read, format, error report) runs as a state machine in lbl_804D79BC; each step function runs it... |
 | `menu_stack.cpp` | 217 | the players' menu stacks (MenuStack, a MenuList of the open menus, bottom first): the top menu has the focus. |
 | `menu_switch.cpp` | 107 | MenuSwitch, a menu of items that switch between values with left/right. |

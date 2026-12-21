@@ -4,7 +4,7 @@
 #include "musyx/msl/float.h"
 
 extern "C" {
-f32 fn_8000874C(const Vec2* from, const Vec2* to); // distance
+f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
 void fn_80008E84(Vec3* out, const Vec2* in);       // (x, 0, y) from a Vec2
 Vec2* fn_80008738(Vec2* out, const Vec3* in);      // (x, z) of a Vec3
 void MovePointAlongAngle(Vec3* pos, const f32* angle, f32 distance); // move along an angle
@@ -63,7 +63,7 @@ u8 STechniqueFeatThroughWall::CanUse(SCreature* owner, int arg) {
 
 void STechniqueFeatThroughWall::Execute(SCreature* owner, s16* time) {
     f32 speed = owner->Base()->WalkSpeed(0);
-    *time = fn_8000874C(&owner->mPos, &mTo) / speed;
+    *time = Vec2Distance(&owner->mPos, &mTo) / speed;
     owner->SetNoWarp(*(u16*)time, 0);
     Broadcast(owner);
 }

@@ -27,33 +27,33 @@ void OSExecv(const char* dolfile, char** argv);
 extern f32 lbl_804D6F08;
 extern u8 lbl_801ACAA4[];
 extern u8 lbl_804D78C2;
-void fn_8001A678(void* p);
+void SeedRandomFromTime(void* p);
 void fn_80005D38(void);
 void fn_80021900(void);
-void fn_8002327C(void);
+void InitDiscSystem(void);
 void fn_8002CBA0(void);
 void fn_80024F80(void);
 void fn_8001C0D4(void);
 void fn_8002D31C(void);
-void fn_8002E8E8(void);
-void fn_8002EFF4(void);
+void InitTextures2D(void);
+void InitDraw2D(void);
 void fn_80009E6C(void);
-void fn_80009558(void);
+void InitMenuManager(void);
 void fn_800308CC(void);
-void fn_80015418(void);
+void InitMenuStacks(void);
 int fn_80005C5C(void);
 int fn_80005C64(void);
 void fn_80030964(int a);
 void fn_800288B4(void);
-void fn_8001818C(int heap, u8 flag);
+void DestroyArenaHeap(int heap, u8 flag);
 void fn_80005F84(void);
 void fn_80005F90(void);
 void fn_80016DDC(SysMsgSheet* sheet);
 void fn_80029E70(int a);
-void fn_80017F5C(int mode);
-void fn_800232C8(void);
-OSModuleHeader* fn_8002350C(int file, int a, int b, int c, int d);
-void fn_80023A14(void);
+void RelayoutHeaps(int mode);
+void BeginDiscReads(void);
+OSModuleHeader* QueueDiscReadPartHeap2(int file, int a, int b, int c, int d);
+void WaitDiscReads(void);
 void* fn_800182A8(int heap, u32 size);
 void fn_80018378(void* p);
 void fn_80028AA8(void);
@@ -82,21 +82,21 @@ static char* sArgv[1];
 
 extern "C" void fn_80005794(void) {
     lbl_804D6F08 = *(f32*)__float_max;
-    fn_8001A678(lbl_801ACAA4);
+    SeedRandomFromTime(lbl_801ACAA4);
     AMemManager::Init();
     fn_80005D38();
     fn_80021900();
-    fn_8002327C();
+    InitDiscSystem();
     fn_8002CBA0();
     fn_80024F80();
     fn_8001C0D4();
     fn_8002D31C();
-    fn_8002E8E8();
-    fn_8002EFF4();
+    InitTextures2D();
+    InitDraw2D();
     fn_80009E6C();
-    fn_80009558();
+    InitMenuManager();
     fn_800308CC();
-    fn_80015418();
+    InitMenuStacks();
     fn_80005C64();
     fn_80030964(0);
     fn_800288B4();
@@ -108,9 +108,9 @@ extern "C" void fn_80005794(void) {
     lbl_804D6D58 = 0;
     lbl_804D6D59 = 2;
     gSceneFlag = 0;
-    fn_8001818C(4, 0);
-    fn_8001818C(3, 0);
-    fn_8001818C(2, 0);
+    DestroyArenaHeap(4, 0);
+    DestroyArenaHeap(3, 0);
+    DestroyArenaHeap(2, 0);
 }
 
 extern "C" void fn_8000586C(int scene, s8 flag) {
@@ -161,10 +161,10 @@ extern "C" int fn_8000598C(void) {
     switch (lbl_804D5320) {
     case 0: {
         LoadScene();
-        fn_80017F5C(sMode);
-        fn_800232C8();
-        sModule = fn_8002350C(sMode, 0, 0, 0, 0);
-        fn_80023A14();
+        RelayoutHeaps(sMode);
+        BeginDiscReads();
+        sModule = QueueDiscReadPartHeap2(sMode, 0, 0, 0, 0);
+        WaitDiscReads();
         u32 bssSize = sModule->bssSize;
         if (bssSize == 0) {
             bssSize = 0x20;
@@ -181,9 +181,9 @@ extern "C" int fn_8000598C(void) {
         }
         fn_80018378(sModuleBss);
         fn_80018378(sModule);
-        fn_8001818C(4, gSceneFlag != 0);
-        fn_8001818C(3, gSceneFlag != 0);
-        fn_8001818C(2, gSceneFlag != 0);
+        DestroyArenaHeap(4, gSceneFlag != 0);
+        DestroyArenaHeap(3, gSceneFlag != 0);
+        DestroyArenaHeap(2, gSceneFlag != 0);
         sMode = gNextMode;
         gNextMode = -1;
         lbl_804D5320 = 0;

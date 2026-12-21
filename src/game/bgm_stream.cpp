@@ -114,15 +114,15 @@ u8 OnBgmStreamState(Bgm* bgm, BgmStream* stream, int state);
 
 u8 fn_8002B2D0(BgmStream* s, int state);
 void fn_8002B59C(BgmStream* s);
-u8 fn_8002B5FC(BgmStream* s);
-void fn_8002B690(BgmStream* s, s32 result);
+u8 BgmStreamOpen(BgmStream* s);
+void BgmStreamOnHeader(BgmStream* s, s32 result);
 void fn_8002B7F4(BgmStream* s);
-void fn_8002B85C(BgmStream* s);
-void fn_8002B9B4(BgmStream* s);
+void BgmStreamRefill(BgmStream* s);
+void BgmStreamRefillLooping(BgmStream* s);
 void fn_8002BAAC(BgmStream* s, s32 result);
-void fn_8002BB90(BgmStream* s, s32 result);
-void* fn_8002BC3C(BgmStream* s, u32 offset);
-u32 fn_8002BC64(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user);
+void BgmStreamOnLoopEndRead(BgmStream* s, s32 result);
+void* BgmStreamHalfBuffer(BgmStream* s, u32 offset);
+u32 BgmStreamUpdateCallback(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user);
 u32 fn_8002BC9C(BgmStream* s, u32 len);
 void fn_8002BD74(s32 result, StreamReader* r);
 void fn_8002BDD8(s32 result, StreamReader* r);
@@ -137,7 +137,7 @@ extern "C" void fn_8002B1C8(BgmStream* s) {
     if (!s->mBuffer) {
         while (true) {}
     }
-    s->mStream = sndStreamAllocEx(0xFF, s->mBuffer, 0x17760, 48000, 0, 0x40, 0, 0, 0, 0, 0x30001, fn_8002BC64,
+    s->mStream = sndStreamAllocEx(0xFF, s->mBuffer, 0x17760, 48000, 0, 0x40, 0, 0, 0, 0, 0x30001, BgmStreamUpdateCallback,
                                   (u32)s, 0);
     if (s->mStream == SND_ID_ERROR) {
         while (true) {}
@@ -170,7 +170,7 @@ extern "C" u8 fn_8002B330(BgmStream* s, Bgm* owner, const char* path, u8 volume,
     s->mOwner = owner;
     s->mEnded = 0;
     s->mStop = 0;
-    return fn_8002B5FC(s);
+    return BgmStreamOpen(s);
 }
 
 extern "C" void fn_8002B3AC(BgmStream* s) {
@@ -190,13 +190,13 @@ extern "C" void fn_8002B3AC(BgmStream* s) {
     }
 }
 
-extern "C" void fn_8002B41C(BgmStream* s, u8 volume) {
+extern "C" void BgmStreamSetVolume(BgmStream* s, u8 volume) {
     s->mVolume = volume;
     sndStreamMixParameterEx(s->mStream, volume, s->mPan, 0, 0, 0);
 }
 
 // Whether two streams' files have the same format (and so can play in sync).
-extern "C" u8 fn_8002B458(BgmStream* s, BgmStream* other) {
+extern "C" u8 BgmStreamSameFormat(BgmStream* s, BgmStream* other) {
     u8 same = 0;
     if (s->mHeader.mRate == other->mHeader.mRate && s->mHeader.mLoop == other->mHeader.mLoop &&
         s->mHeader.mLoopStart == other->mHeader.mLoopStart && s->mHeader.mLoopEnd == other->mHeader.mLoopEnd &&
@@ -214,9 +214,9 @@ extern "C" u8 fn_8002B4C8(BgmStream* s) {
     if (fn_8002B2D0(s, 4)) {
         if (sndStreamActivate(s->mStream)) {
             if (s->mHeader.mLoop) {
-                fn_8002B9B4(s);
+                BgmStreamRefillLooping(s);
             } else {
-                fn_8002B85C(s);
+                BgmStreamRefill(s);
             }
             return 1;
         }
@@ -236,7 +236,7 @@ extern "C" void fn_8002B59C(BgmStream* s) {
 }
 
 // Opens the file and reads its header.
-extern "C" u8 fn_8002B5FC(BgmStream* s) {
+extern "C" u8 BgmStreamOpen(BgmStream* s) {
     if (fn_8002C5FC(&s->mReader, s->mPath)) {
         if (!fn_8002B2D0(s, 1)) {
             return 0;
@@ -250,7 +250,7 @@ extern "C" u8 fn_8002B5FC(BgmStream* s) {
 }
 
 // The header has arrived: read the first half buffer.
-extern "C" void fn_8002B690(BgmStream* s, s32 result) {
+extern "C" void BgmStreamOnHeader(BgmStream* s, s32 result) {
     if (s->State() != 1 && s->State() != 5) {
         while (true) {}
     }
@@ -301,14 +301,14 @@ extern "C" void fn_8002B7F4(BgmStream* s) {
 }
 
 // Refills a half buffer (no loop: pads with silence at the end).
-extern "C" void fn_8002B85C(BgmStream* s) {
+extern "C" void BgmStreamRefill(BgmStream* s) {
     if (s->mBusy) {
         s->mHalf ^= 1;
         return;
     }
     u32 half;
     u32 size = half = s->mHalfBytes;
-    u8* dst = (u8*)fn_8002BC3C(s, 0);
+    u8* dst = (u8*)BgmStreamHalfBuffer(s, 0);
     if (s->mReadPos + size > s->mDataEnd) {
         if (s->mDataEnd > s->mReadPos) {
             size = s->mDataEnd - s->mReadPos;
@@ -337,14 +337,14 @@ extern "C" void fn_8002B85C(BgmStream* s) {
 }
 
 // Refills a half buffer of a looping file.
-extern "C" void fn_8002B9B4(BgmStream* s) {
+extern "C" void BgmStreamRefillLooping(BgmStream* s) {
     if (s->mBusy) {
         s->mHalf ^= 1;
         return;
     }
     u32 half;
     u32 size = half = s->mHalfBytes;
-    void* dst = fn_8002BC3C(s, 0);
+    void* dst = BgmStreamHalfBuffer(s, 0);
     s->mLoopRest = 0;
     if (s->mReadPos + size > s->mLoopEnd) {
         if (s->mLoopEnd > s->mReadPos) {
@@ -388,13 +388,13 @@ extern "C" void fn_8002BAAC(BgmStream* s, s32 result) {
 }
 
 // The part before the loop end has arrived: read the rest from the loop start.
-extern "C" void fn_8002BB90(BgmStream* s, s32 result) {
+extern "C" void BgmStreamOnLoopEndRead(BgmStream* s, s32 result) {
     if (s->State() == 5 || result < 0) {
         s->mBusy = 0;
         fn_8002B2D0(s, 0);
         return;
     }
-    void* dst = fn_8002BC3C(s, s->mHalfBytes - s->mLoopRest);
+    void* dst = BgmStreamHalfBuffer(s, s->mHalfBytes - s->mLoopRest);
     s->mReadPos = s->mLoopStart + s->mLoopRest;
     int size = s->mLoopRest;
     s->mLoopRest = 0;
@@ -403,13 +403,13 @@ extern "C" void fn_8002BB90(BgmStream* s, s32 result) {
     fn_8002C770(&s->mReader, dst, size, s->mLoopStart, fn_8002BDD8);
 }
 
-extern "C" void* fn_8002BC3C(BgmStream* s, u32 offset) {
+extern "C" void* BgmStreamHalfBuffer(BgmStream* s, u32 offset) {
     u32 base = s->mHalf ? (u32)s->mBuffer + s->mHalfBytes : (u32)s->mBuffer;
     return (void*)(offset + base);
 }
 
 // The stream's update callback.
-extern "C" u32 fn_8002BC64(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user) {
+extern "C" u32 BgmStreamUpdateCallback(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user) {
     BgmStream* s = (BgmStream*)user;
     if (len1 + len2 > s->mSamples) {
         while (true) {}
@@ -426,9 +426,9 @@ extern "C" u32 fn_8002BC9C(BgmStream* s, u32 len) {
         return 0;
     }
     if (s->mHeader.mLoop) {
-        fn_8002B9B4(s);
+        BgmStreamRefillLooping(s);
     } else {
-        fn_8002B85C(s);
+        BgmStreamRefill(s);
     }
     return s->mSamples / 2;
 }
@@ -453,7 +453,7 @@ extern "C" void fn_8002BD74(s32 result, StreamReader* r) {
     for (int i = 0; i < 4; i++) {
         BgmStream* s = sStreams[i];
         if (s && &s->mReader == r) {
-            fn_8002B690(s, result);
+            BgmStreamOnHeader(s, result);
             return;
         }
     }
@@ -475,7 +475,7 @@ extern "C" void fn_8002BE3C(s32 result, StreamReader* r) {
     for (int i = 0; i < 4; i++) {
         BgmStream* s = sStreams[i];
         if (s && &s->mReader == r) {
-            fn_8002BB90(s, result);
+            BgmStreamOnLoopEndRead(s, result);
             return;
         }
     }

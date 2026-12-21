@@ -19,9 +19,9 @@ extern "C" {
 void* memcpy(void* dst, const void* src, unsigned long n);
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
-void fn_8002F108();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FC38();
+void EndPrims2D();
 extern TextColor lbl_804D919C; // item colour
 extern TextColor lbl_804D91A0; // greyed-out item colour
 extern TextColor lbl_804D91A4; // mark colour, unfocused
@@ -33,7 +33,7 @@ struct TexDesc {
     u32 mWords[4];
 };
 extern "C" {
-void fn_8002FC3C(const TexDesc* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a textured box (main.dol)
+void EmitTexQuadS16(const TexDesc* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a textured box (main.dol)
 extern TexDesc lbl_800F47E8; // the "bonded" mark
 extern TexDesc lbl_800F47F8; // the "not bonded" mark
 extern TexDesc lbl_800F49D8; // the flag-2 mark
@@ -115,15 +115,15 @@ void MenuGodTechChaseStrategy::DrawItem(int index, const MenuPoint& pos, MenuFra
     u8 flags = mEntries[index].mFlags;
     u8 second = flags & 2;
     u8 bonded = flags & 1;
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
     int right = frame->mRight;
-    fn_8002FC3C(bonded ? &lbl_800F47E8 : &lbl_800F47F8, right - 0x48, pos.y - 2, right - 0x34, pos.y + 0x16, 0);
-    fn_8002FC38();
+    EmitTexQuadS16(bonded ? &lbl_800F47E8 : &lbl_800F47F8, right - 0x48, pos.y - 2, right - 0x34, pos.y + 0x16, 0);
+    EndPrims2D();
     if (second) {
         fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
-        fn_8002FC3C(&lbl_800F49D8, right - 0x30, pos.y - 2, right - 0x1C, pos.y + 0x16, 0);
-        fn_8002FC38();
+        EmitTexQuadS16(&lbl_800F49D8, right - 0x30, pos.y - 2, right - 0x1C, pos.y + 0x16, 0);
+        EndPrims2D();
         return;
     }
     const s8* kind = &mEntries[index].mKind;
@@ -133,8 +133,8 @@ void MenuGodTechChaseStrategy::DrawItem(int index, const MenuPoint& pos, MenuFra
     TexDesc icons[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
     if (*kind < 5 && *kind >= 0) {
         fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
-        fn_8002FC3C(&icons[*kind], right - 0x30, pos.y, right - 0x18, pos.y + 0x18, 0);
-        fn_8002FC38();
+        EmitTexQuadS16(&icons[*kind], right - 0x30, pos.y, right - 0x18, pos.y + 0x18, 0);
+        EndPrims2D();
     }
 }
 

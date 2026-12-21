@@ -7,7 +7,7 @@
 #include "game/Random.h"
 #include "game/HostMsg.h"
 
-extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves pos along angle (main.dol)
+extern "C" void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // moves pos along angle (main.dol)
 int BrainKind(void* brain);                                  // alone 0xC7B7C (placeholder)
 struct ScriptClass;
 ScriptClass* ScriptClassAt(void* image, int index);
@@ -24,12 +24,12 @@ void PhenomenonDoppelganger::Apply(PhenomenonResult* out) {
     f32 x = mTarget->mPos.x;
     Angle dir;
     f32 y = mTarget->mPos.y;
-    dir.value = NormalizeAngle(6.2831855f * fn_8001A8E0(&lbl_801ACAA4, 0, 360) / 360.0f);
+    dir.value = NormalizeAngle(6.2831855f * RandomRangeU16(&lbl_801ACAA4, 0, 360) / 360.0f);
     f32 toX;
     f32 toY;
     for (int i = 0; i < 0x48; i++) {
         Vec2 to(x, y);
-        fn_800088D0(&to, &dir.value, 15.0f);
+        StepAlongAnglePtr(&to, &dir.value, 15.0f);
         if (mSource->V58((void*)mSource->V84(), &to)) {
             toX = to.x;
             toY = to.y;
@@ -49,10 +49,10 @@ void PhenomenonDoppelganger::Apply(PhenomenonResult* out) {
         spots[1] = Vec2(x, y);
         Angle a;
         a.value = NormalizeAngle(dir.value + NormalizeAngle(2.0943952f));
-        fn_800088D0(&spots[0], &a.value, 15.0f);
+        StepAlongAnglePtr(&spots[0], &a.value, 15.0f);
         Angle b;
         b.value = NormalizeAngle(dir.value + NormalizeAngle(-2.0943952f));
-        fn_800088D0(&spots[1], &b.value, 15.0f);
+        StepAlongAnglePtr(&spots[1], &b.value, 15.0f);
         break;
     }
     case 3: {
@@ -61,13 +61,13 @@ void PhenomenonDoppelganger::Apply(PhenomenonResult* out) {
         spots[2] = Vec2(x, y);
         Angle a;
         a.value = NormalizeAngle(dir.value + NormalizeAngle(1.5707964f));
-        fn_800088D0(&spots[0], &a.value, 15.0f);
+        StepAlongAnglePtr(&spots[0], &a.value, 15.0f);
         Angle b;
         b.value = NormalizeAngle(dir.value + NormalizeAngle(-1.5707964f));
-        fn_800088D0(&spots[1], &b.value, 15.0f);
+        StepAlongAnglePtr(&spots[1], &b.value, 15.0f);
         Angle c;
         c.value = NormalizeAngle(dir.value + NormalizeAngle(3.1415927f));
-        fn_800088D0(&spots[2], &c.value, 15.0f);
+        StepAlongAnglePtr(&spots[2], &c.value, 15.0f);
         break;
     }
     }

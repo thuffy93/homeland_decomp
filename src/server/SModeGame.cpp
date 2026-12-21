@@ -30,7 +30,7 @@ void FadeLayerOut(int a, int b);
 s32 fn_800081DC(MsWorldRecord* world); // the world's time limit
 void fn_80029D50(int id);
 void fn_80029A78(int id, int a, int b, int c, int d, int e);
-void fn_8000A0E4();
+void DeleteUserFrames();
 int MasterResultToNetError(int result); // result code -> error code
 void fn_4_6A12C(); // the network layer's frame (SNetStartupTask.cpp)
 void fn_4_6A220(void* ctx, void (*callback)(void* ctx, bool ok)); // starts it
@@ -42,7 +42,7 @@ void fn_4_64E48(int time);
 int fn_4_145F4();
 int fn_4_14688();
 SAccountPlayer* fn_4_1485C(int account); // the player with an account id (placeholder)
-void fn_4_13B74(const char* text, int a); // shows a notice (placeholder)
+void HostSayToAll(const char* text, int a); // shows a notice (placeholder)
 extern MsWorldRecord lbl_8017C690; // the world's record
 }
 void HostA05B0();
@@ -109,7 +109,7 @@ void SModeGame::Exit() {
     mSocket->OnError(0);
     HostA05E8();
     gActingList.Shutdown();
-    fn_8000A0E4();
+    DeleteUserFrames();
     lbl_804D79DD = 0;
 }
 
@@ -216,8 +216,8 @@ void SModeGame::OnReported(void* ctx, int result) {
 }
 
 void SModeGame::OnText(void* ctx, const char* text) {
-    fn_4_13B74(lbl_4_rodata_263BC, 10);
-    fn_4_13B74(text, 10);
+    HostSayToAll(lbl_4_rodata_263BC, 10);
+    HostSayToAll(text, 10);
 }
 
 int SModeGame::OnNotice(void* ctx, void* reply) {

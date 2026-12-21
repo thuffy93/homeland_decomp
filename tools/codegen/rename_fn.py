@@ -65,12 +65,18 @@ def main():
     # take B (another module's name for the same function) along with A.
     defines = [(m.group(1), m.group(2)) for t in srcs.values() for m in DEFINE.finditer(t)]
     grew = True
+    real = []
     while grew:
         grew = False
         for lhs, rhs in defines:
             if lhs in names and rhs not in names:
+                if not rhs.startswith(b'fn_'):
+                    real.append(f'{lhs.decode()} is {rhs.decode()} in another module')
+                    continue
                 names[rhs] = names[lhs]
                 grew = True
+    if real:
+        sys.exit('already named elsewhere (use that name instead):\n' + '\n'.join(sorted(set(real))))
     news = set(names.values())
     used = {}
     # With --reuse-from, sources aren't checked (they hold the twin's alias

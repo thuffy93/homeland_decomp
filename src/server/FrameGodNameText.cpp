@@ -18,12 +18,12 @@ extern TextColor lbl_804D5C8C;       // normal text
 extern const TexRect lbl_800F47E8;   // the player icons
 extern const TexRect lbl_800F47F8;
 extern "C" {
-void fn_8002FF78(void);
+void SetScreenProjection(void);
 void DrawWindowBack(int a, const TextColor& color, int style, const int* rect);
-void fn_8002F108(void);
+void Setup2DTexturedTinted(void);
 void fn_8002FAA4(int n, int texture, TextColor color);
-void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
-void fn_8002FC38(void);
+void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
+void EndPrims2D(void);
 }
 int ConditionKind(SCreature* c);
 
@@ -48,7 +48,7 @@ void FrameGodNameText::Draw() {
         FrameText::Draw();
         return;
     }
-    fn_8002FF78();
+    SetScreenProjection();
     TextColor color;
     switch (ConditionKind(mCreature)) {
     case 0:
@@ -65,11 +65,11 @@ void FrameGodNameText::Draw() {
     DrawText(8, 8, mText, lbl_804D5C8C, 0x14);
     SCreature* c = (mCreature->mType & 0x10) ? mCreature : 0;
     if (c != 0) {
-        fn_8002F108();
+        Setup2DTexturedTinted();
         fn_8002FAA4(1, 3, *(const TextColor*)sRodataMask);
         const TexRect* uv = ((SAccountPlayer*)c)->m4EC != 0 ? &lbl_800F47E8 : &lbl_800F47F8;
-        fn_8002FC3C(uv, mRight - 0x20, mY + 4, mRight - 8, mY + 0x1C, 0);
-        fn_8002FC38();
+        EmitTexQuadS16(uv, mRight - 0x20, mY + 4, mRight - 8, mY + 0x1C, 0);
+        EndPrims2D();
     }
 }
 

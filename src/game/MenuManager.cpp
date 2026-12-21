@@ -17,16 +17,16 @@ static TCellArray<Menu> sMenuCells;
 static MenuList sMenus;
 static s8 sInitialized;
 
-extern "C" void fn_80009894();
+extern "C" void DeleteClosedMenus();
 
-extern "C" void fn_80009558() {
+extern "C" void InitMenuManager() {
     sMenuCells.Init(sMenuMemory, 0x2A8, 10, (int)"MenuManager");
     sMenus.Clear();
     sInitialized = 1;
 }
 
 // Updates the open menus, then deletes the closed ones.
-extern "C" void fn_800095C4() {
+extern "C" void UpdateMenus() {
     if (sInitialized) {
         for (MenuList::Iterator it = sMenus.Begin(); !it.IsEnd(); ++it) {
             Menu* menu = *it;
@@ -34,12 +34,12 @@ extern "C" void fn_800095C4() {
                 menu->Update();
             }
         }
-        fn_80009894();
+        DeleteClosedMenus();
     }
 }
 
 // Closes and deletes every menu.
-extern "C" void fn_80009644() {
+extern "C" void DeleteAllMenus() {
     MenuList::Iterator it = sMenus.Begin();
     while (!it.IsEnd()) {
         MenuList::Iterator next = sMenus.Advance(it, 1, true);
@@ -83,7 +83,7 @@ MenuList::Iterator MenuList::Advance(Iterator it, s16 n, bool wrap) {
 }
 
 // Deletes the closed menus.
-extern "C" void fn_80009894() {
+extern "C" void DeleteClosedMenus() {
     MenuList::Iterator it = sMenus.Begin();
     while (!it.IsEnd()) {
         MenuList::Iterator next = sMenus.Advance(it, 1, true);
@@ -97,20 +97,20 @@ extern "C" void fn_80009894() {
     }
 }
 
-extern "C" void* fn_8000996C(unsigned long size) {
+extern "C" void* MenuCellAlloc(unsigned long size) {
     return sMenuCells.Alloc(size);
 }
 
-extern "C" void fn_80009998(void* p) {
+extern "C" void MenuCellFree(void* p) {
     CellArray* cells = &sMenuCells; // Free is a virtual call, not devirtualized
     cells->Free(sMenuCells.IndexOf(p));
 }
 
-extern "C" bool fn_800099E0(Menu* menu) {
+extern "C" bool RegisterMenu(Menu* menu) {
     return sMenus.PushBack(menu);
 }
 
-extern "C" bool fn_80009A98(Menu* menu) {
+extern "C" bool UnregisterMenu(Menu* menu) {
     return sMenus.Remove(menu);
 }
 

@@ -15,7 +15,7 @@ static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 extern "C" {
 ModelSkeleton* CreateModuleInstance(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
 void* CreateAnimGroup(int id, void* buffer, int size, int align);          // loads an animation
-void fn_800322AC(void* anim, ModelSkeleton* model);
+void ModelGroupBind(void* anim, ModelSkeleton* model);
 void DestroyInstance(ModelSkeleton* model); // frees a model
 void DestroyAnimGroup(void* anim);           // frees an animation
 int AddToDrawList(ModelSkeleton* model);  // shows a model
@@ -132,7 +132,7 @@ extern "C" HudMarker* fn_3_18F54(HudMarker* m) {
     n->mRot.y = Wrap(n->mRot.y);
     n->mRot.z = Wrap(n->mRot.z);
     m->mModel->mShown15 = 1;
-    fn_800322AC(m->mAnim, m->mModel);
+    ModelGroupBind(m->mAnim, m->mModel);
     ((u8*)((void**)m->mAnim)[1])[0x18] = 1;
     m->mShown = 0;
     return m;

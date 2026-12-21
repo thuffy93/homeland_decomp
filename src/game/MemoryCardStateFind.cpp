@@ -53,7 +53,7 @@ void MemoryCardStateFind::Find() {
         if (CARDGetStatus(lbl_804D79B8, i, &stat) != 0) {
             continue;
         }
-        if (!fn_80023E78((const char*)stat.company, (const char*)stat.gameName)) {
+        if (!IsGameDisc((const char*)stat.company, (const char*)stat.gameName)) {
             continue;
         }
         bool match;

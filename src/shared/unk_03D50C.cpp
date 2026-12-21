@@ -137,7 +137,7 @@ public:
 };
 
 // Queues a motion (CCreature::StartEffect).
-extern "C" void fn_3_3D50C(CreatureMotionQueue* q, const EffectParam* param) {
+extern "C" void QueueCreatureMotion(CreatureMotionQueue* q, const EffectParam* param) {
     if (q->mList.Count() == 8) {
         q->State(*q->mList.Begin())->ShowMessage(q->mOwner);
         q->mList.Erase(q->mList.Begin());
@@ -147,7 +147,7 @@ extern "C" void fn_3_3D50C(CreatureMotionQueue* q, const EffectParam* param) {
 }
 
 // A frame: starts the motions whose delay ran out.
-extern "C" void fn_3_3D6B0(CreatureMotionQueue* q) {
+extern "C" void UpdateCreatureMotionQueue(CreatureMotionQueue* q) {
     CreatureMotionQueue::List::Iterator it = q->mList.Begin();
     while (it.mNode) {
         CreatureMotionQueue::List::Iterator cur = it;
@@ -170,7 +170,7 @@ extern "C" void fn_3_3D6B0(CreatureMotionQueue* q) {
 }
 
 // Drops the current motion and every queued one.
-extern "C" void fn_3_3D8C0(CreatureMotionQueue* q) {
+extern "C" void ClearCreatureMotionQueue(CreatureMotionQueue* q) {
     q->mOwner->mMotions.Change(0);
     for (CreatureMotionQueue::List::Iterator it = q->mList.Begin(); it.mNode; ++it) {
         q->State(*it)->ShowMessage(q->mOwner);

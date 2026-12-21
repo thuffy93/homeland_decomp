@@ -26,11 +26,11 @@ public:
 };
 
 extern "C" {
-void fn_800095C4();  // updates the menus (MenuManager.cpp)
-void fn_8002F108();  // draw_2d.cpp
+void UpdateMenus();  // updates the menus (MenuManager.cpp)
+void Setup2DTexturedTinted();  // draw_2d.cpp
 extern int lbl_804D7D30; // draw_2d.cpp
 
-void fn_8000A24C();
+void DeleteClosedFrames();
 void fn_8000A4A0(Frame* frame);
 }
 
@@ -46,7 +46,7 @@ FrameSystemMessage* lbl_804D6FB8; // the message window
 static FrameNotice* sNotice;
 static int sUnk;
 
-extern "C" void* fn_80009DEC(unsigned long size) {
+extern "C" void* FrameCellAlloc(unsigned long size) {
     void* p = sFrameCells.Alloc(size);
     if (!p) {
         while (true) {}
@@ -54,7 +54,7 @@ extern "C" void* fn_80009DEC(unsigned long size) {
     return p;
 }
 
-extern "C" void fn_80009E24(void* p) {
+extern "C" void FrameCellFree(void* p) {
     CellArray* cells = &sFrameCells; // Free is a virtual call, not devirtualized
     cells->Free(sFrameCells.IndexOf(p));
 }
@@ -109,7 +109,7 @@ FrameList::Iterator FrameList::Advance(Iterator it, s16 n, bool wrap) {
 }
 
 // The first frame after the message window and the notice.
-static FrameList::Iterator fn_8000A0B8() {
+static FrameList::Iterator FirstUserFrame() {
     FrameList::Iterator it = sFrames.Begin();
     ++it;
     ++it;
@@ -117,8 +117,8 @@ static FrameList::Iterator fn_8000A0B8() {
 }
 
 // Deletes every frame but the message window and the notice.
-extern "C" void fn_8000A0E4() {
-    FrameList::Iterator it = fn_8000A0B8();
+extern "C" void DeleteUserFrames() {
+    FrameList::Iterator it = FirstUserFrame();
     while (!it.IsEnd()) {
         FrameList::Iterator next = sFrames.Advance(it, 1, true);
         Frame* frame = *it;
@@ -129,7 +129,7 @@ extern "C" void fn_8000A0E4() {
 
 extern "C" void fn_8000A1A8() {
     lbl_804D6FB8->Update();
-    fn_800095C4();
+    UpdateMenus();
     if (sUpdateEnabled) {
         for (FrameList::Iterator it = sFrames.Begin(); !it.IsEnd(); ++it) {
             Frame* frame = *it;
@@ -137,13 +137,13 @@ extern "C" void fn_8000A1A8() {
                 frame->Update();
             }
         }
-        fn_8000A24C();
+        DeleteClosedFrames();
     }
 }
 
 // Deletes the closed frames.
-extern "C" void fn_8000A24C() {
-    FrameList::Iterator it = fn_8000A0B8();
+extern "C" void DeleteClosedFrames() {
+    FrameList::Iterator it = FirstUserFrame();
     while (!it.IsEnd()) {
         FrameList::Iterator next = sFrames.Advance(it, 1, true);
         Frame* frame = *it;
@@ -156,8 +156,8 @@ extern "C" void fn_8000A24C() {
     }
 }
 
-extern "C" Frame* fn_8000A330(int id) {
-    for (FrameList::Iterator it = fn_8000A0B8(); !it.IsEnd(); ++it) {
+extern "C" Frame* FindFrameById(int id) {
+    for (FrameList::Iterator it = FirstUserFrame(); !it.IsEnd(); ++it) {
         if (id == (*it)->_03) {
             return *it;
         }
@@ -166,10 +166,10 @@ extern "C" Frame* fn_8000A330(int id) {
 }
 
 // Draws the frames below the menus (and the notice).
-extern "C" void fn_8000A3AC() {
+extern "C" void DrawFramesBelowMenus() {
     if (sDrawEnabled) {
         lbl_804D7D30 = 0;
-        for (FrameList::Iterator it = fn_8000A0B8(); !it.IsEnd(); ++it) {
+        for (FrameList::Iterator it = FirstUserFrame(); !it.IsEnd(); ++it) {
             Frame* frame = *it;
             if (!(frame->mFlags & 1)) {
                 fn_8000A4A0(frame);
@@ -180,8 +180,8 @@ extern "C" void fn_8000A3AC() {
 }
 
 // Draws the frames above the menus (and the message window).
-extern "C" void fn_8000A430() {
-    for (FrameList::Iterator it = fn_8000A0B8(); !it.IsEnd(); ++it) {
+extern "C" void DrawFramesAboveMenus() {
+    for (FrameList::Iterator it = FirstUserFrame(); !it.IsEnd(); ++it) {
         Frame* frame = *it;
         if (frame->mFlags & 1) {
             fn_8000A4A0(frame);
@@ -192,7 +192,7 @@ extern "C" void fn_8000A430() {
 
 extern "C" void fn_8000A4A0(Frame* frame) {
     if (frame) {
-        fn_8002F108();
+        Setup2DTexturedTinted();
         if (frame->mFlags & 0x80) {
             frame->mFlags &= 0x7F;
             return;
@@ -207,10 +207,10 @@ bool Frame::IsVisible() const {
     return (mFlags >> 5) & 1 ? false : true;
 }
 
-extern "C" bool fn_8000A534(Frame* frame) {
+extern "C" bool RegisterFrame(Frame* frame) {
     return sFrames.PushBack(frame);
 }
 
-extern "C" bool fn_8000A5EC(Frame* frame) {
+extern "C" bool UnregisterFrame(Frame* frame) {
     return sFrames.Remove(frame);
 }

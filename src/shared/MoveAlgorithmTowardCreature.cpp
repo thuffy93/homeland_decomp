@@ -7,7 +7,7 @@
 
 extern "C" {
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-f32 fn_8000874C(const Vec2* from, const Vec2* to); // distance
+f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
 }
 
 // Unreferenced in this unit; kept as in the original.
@@ -105,14 +105,14 @@ void MoveAlgorithmTowardCreature::Update() {
         return;
     }
     if (monster && mRange >= 0.0f && monster->mStayHome
-        && fn_8000874C(&monster->mPos, &monster->mHome) > monster->mWatchRange) {
+        && Vec2Distance(&monster->mPos, &monster->mHome) > monster->mWatchRange) {
         monster->SetMove(new (monster) MoveAlgorithmTowardPoint(mOwner, &monster->mHome));
         monster->SetM30Scaled(1.1f);
         return;
     }
     Vec2 to = target->mPos;
     f32 reach = mOwner->Base()->mRadius + target->Base()->mRadius;
-    f32 gap = fn_8000874C(&mOwner->mPos, &to) - reach;
+    f32 gap = Vec2Distance(&mOwner->mPos, &to) - reach;
     if (mRange >= 0.0f && gap > mRange) {
         ToNull();
         mOwner->CallMethod("behave", 0, 0);

@@ -32,7 +32,7 @@
 #define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
 
 extern "C" {
-void fn_3_85308(CCreature* c, int type, int a, int b, const f32* facing); // Creature's init
+void SetupCreatureKind(CCreature* c, int type, int a, int b, const f32* facing); // Creature's init
 void* memcpy(void* dst, const void* src, u32 n);
 void AttachMotionBuffers(CCreature* c); // its motion buffer (CMyPlayer.cpp)
 void CreateReflectSet(CCreature* c); // its reflect buffer (CMyPlayer.cpp)
@@ -41,7 +41,7 @@ void fn_3_290B8(CCreature* c);
 u16 fn_800197F8(CellArray* table, void* object); // the object's index (main.dol)
 void ResetSentControl(CCreature* c);
 void ArriveByEntrance(CCreature* c, int frames);
-u8 fn_3_85DF4(CCreature* c, int level, int oldExp, int exp); // the level for the experience
+u8 LevelForExpChange(CCreature* c, int level, int oldExp, int exp); // the level for the experience
 void GainLevels(CCreature* c, int levels, s16 frame);
 }
 extern u8 lbl_3_bss_5C12C[]; // the shared balloon (placeholder)
@@ -61,7 +61,7 @@ inline void CreatureInit(Creature* cr, int type, int a, int b, const f32* facing
     for (int i = 2; i >= 0; i--) {
         (&cr->mFlags21)[i] = 0;
     }
-    fn_3_85308((CCreature*)cr, type, a, b, facing);
+    SetupCreatureKind((CCreature*)cr, type, a, b, facing);
 }
 
 CCreature::CCreature(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f)
@@ -141,7 +141,7 @@ extern "C" void DeleteCreature(CCreature* c) {
 }
 
 // The host's state for a new creature: expression, knockback and frames.
-extern "C" void fn_3_1F720(CCreature* c, int anim, int expression, int knockback, f32 distance, f32 power, int frames) {
+extern "C" void ApplyNewCreatureHostState(CCreature* c, int anim, int expression, int knockback, f32 distance, f32 power, int frames) {
     c->mAnimOverride = anim;
     if (expression != -1) {
         c->SetExpression(expression, -1);
@@ -235,7 +235,7 @@ extern "C" void SetExpShown(CCreature* c, int exp, s16 frames) {
     c->mExpDelay = frames;
     u8 level = c->mLevel;
     s16 later = frames + 3;
-    u8 now = fn_3_85DF4(c, level, old, c->mExp);
+    u8 now = LevelForExpChange(c, level, old, c->mExp);
     if (now != c->mLevel) {
         GainLevels(c, now - c->mLevel, later);
     }
@@ -249,7 +249,7 @@ extern "C" void SetExpNow(CCreature* c, int exp) {
     int old = c->mExp;
     c->mExp = exp;
     c->mDelayedExp = exp;
-    u8 now = fn_3_85DF4(c, c->mLevel, old, c->mExp);
+    u8 now = LevelForExpChange(c, c->mLevel, old, c->mExp);
     if (now != c->mLevel) {
         GainLevels(c, now - c->mLevel, -1);
     }
@@ -444,7 +444,7 @@ u8 CanSeeHidden(CCreature* c);
 extern "C" {
 u8 fn_3_875F4(CCreature* c, CCreature* viewer); // sees through its invisibility (placeholder)
 u8 IsShownInBindView(void* view, CCreature* c);         // in the local player's view (placeholder)
-u8 fn_3_20210(CCreature* c);
+u8 IsCreatureDrawnNow(CCreature* c);
 }
 
 static inline u8 IsLocalPlayer(CCreature* c) {
@@ -466,7 +466,7 @@ u8 IsDrawn(CCreature* c) {
     if (!c->FieldCheckA()) {
         return 0;
     }
-    if (!fn_3_20210(c)) {
+    if (!IsCreatureDrawnNow(c)) {
         return 0;
     }
     CCreature* me = gLocalPlayer;
@@ -504,7 +504,7 @@ u8 CCreature::FieldCheckA() {
 
 
 // In some states only the local players are drawn.
-extern "C" u8 fn_3_20210(CCreature* c) {
+extern "C" u8 IsCreatureDrawnNow(CCreature* c) {
     u8 others = 1;
     if (PF(gLocalPlayer, u8, 0x308) != 6) {
         bool m = ((CControllablePlayer*)gLocalPlayer)->GetInputMode() == 13;
@@ -555,13 +555,13 @@ void CCreature::ShowFieldReflect(int kind, int frame) {
 }
 
 // Warping in and out (condition 0x19).
-extern "C" void fn_3_203C0(CCreature* c, int condition) {
+extern "C" void CreatureWarpConditionOn(CCreature* c, int condition) {
     if (condition == 0x19) {
         c->mWarpCount++;
     }
 }
 
-extern "C" void fn_3_203D8(CCreature* c, int condition) {
+extern "C" void CreatureWarpConditionOff(CCreature* c, int condition) {
     if (condition == 0x19) {
         c->mWarpCount--;
     }
@@ -917,7 +917,7 @@ extern "C" {
 double cos(double x);
 double sin(double x);
 Vec3* fn_80008E84(Vec3* out, const Vec2* pos); // a field point (main.dol)
-f32 fn_3_21258(CCreature* c);
+f32 CreatureGroundYKeepCells(CCreature* c);
 }
 
 // The creature's position: its point, swaying when shaken, at its height.
@@ -929,7 +929,7 @@ Vec3 CCreature::GetPosition() {
         p.x += mShakeSize * c;
     }
     f32 ground = GroundHeight();
-    f32 h = fn_3_21258(this);
+    f32 h = CreatureGroundYKeepCells(this);
     p.y = h + ground;
     return p;
 }
@@ -1021,7 +1021,7 @@ f32 CCreature::GroundY() {
 }
 
 // The same, leaving the remembered cells alone.
-extern "C" f32 fn_3_21258(CCreature* c) {
+extern "C" f32 CreatureGroundYKeepCells(CCreature* c) {
     f32 y = 0.0f;
     CameraField* field = gCamera.GetField();
     if (field) {
@@ -1336,9 +1336,9 @@ extern "C" void ArriveByEntrance(CCreature* c, int kind) {
     }
 }
 
-extern "C" void fn_3_19BC4(ActionTarget* dst, const ActionTarget* src); // ActionTarget's copy
+extern "C" void CopyActionTarget(ActionTarget* dst, const ActionTarget* src); // ActionTarget's copy
 
-// Room for an ActionTarget that its copy (fn_3_19BC4) fills in: the
+// Room for an ActionTarget that its copy (CopyActionTarget) fills in: the
 // original builds the copy without running the default constructor first.
 struct ActionTargetRaw {
     u32 w[7];
@@ -1379,7 +1379,7 @@ extern "C" void StartItemMotion(CCreature* c, int item, const ActionTargetList* 
             param.a = 2;
             param.b = 0x79;
             ActionTargetRaw t;
-            fn_3_19BC4((ActionTarget*)&t, &(*targets)[0]);
+            CopyActionTarget((ActionTarget*)&t, &(*targets)[0]);
             ((ActionTarget*)&t)->Apply(c, 0, &param);
         } else {
             c->ChangeMotion(new (c) MotionStateCCUseItem(item, targets));
@@ -1898,7 +1898,7 @@ void CCreature::VC8(CCreature* other, int effect) {
     }
 }
 
-extern "C" void fn_3_239A4(CCreature* c, bool held, bool holding);
+extern "C" void OnCreatureLetGo(CCreature* c, bool held, bool holding);
 
 // Lets go: of the creature holding it, and of the one it holds.
 #pragma push
@@ -1918,7 +1918,7 @@ extern "C" void fn_3_23068(CCreature* c, bool held, bool holding) {
         holder->VC4(1, 0xFFFF);
         u16 node = c->mBeamNode;
         holder->mModel->Detach(node);
-        fn_3_239A4(holder, 0, 1);
+        OnCreatureLetGo(holder, 0, 1);
     }
     if (holding) {
         CCreature* other = fn_3_22EC0(c, 1);
@@ -1934,9 +1934,9 @@ extern "C" void fn_3_23068(CCreature* c, bool held, bool holding) {
         other->VC4(0, 0xFFFF);
         u16 node = other->mBeamNode;
         c->mModel->Detach(node);
-        fn_3_239A4(other, 1, 0);
+        OnCreatureLetGo(other, 1, 0);
     }
-    fn_3_239A4(c, held, holding);
+    OnCreatureLetGo(c, held, holding);
 }
 #pragma pop
 
@@ -2063,11 +2063,11 @@ extern "C" int fn_3_23390(CCreature* c, CCreature* target, u8 quiet) {
     return 4;
 }
 
-extern "C" u8 fn_3_871F0(CCreature* c, Camera* camera, const Vec2* pos, int a); // out of view (placeholder)
+extern "C" u8 IsCreatureInWayAt(CCreature* c, Camera* camera, const Vec2* pos, int a); // out of view (placeholder)
 
 int CCreature::VCC() {
     int far = 0;
-    if (fn_3_871F0(this, &gCamera, &mPos, 0)) {
+    if (IsCreatureInWayAt(this, &gCamera, &mPos, 0)) {
         far = 2;
     }
     return far;
@@ -2158,7 +2158,7 @@ extern "C" void IntersectArcs(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f3
 extern "C" void PlaySituationTune();
 
 // After letting go: the chain it leads drops its model flag.
-extern "C" void fn_3_239A4(CCreature* c, bool held, bool holding) {
+extern "C" void OnCreatureLetGo(CCreature* c, bool held, bool holding) {
     if (held) {
         if (c->V74()) {
             while (true) {
@@ -2277,7 +2277,7 @@ int CCreature::V84() {
 extern "C" {
 void UpdateShownStats(CCreature* c);
 void UpdateGuardLook(CCreature* c);
-void fn_3_3D6B0(void* p);
+void UpdateCreatureMotionQueue(void* p);
 void SetScreenFade(f32 sight); // (main.dol, placeholder)
 void ClampHeldFacing(CCreature* c);
 void TurnShownFacing(CCreature* c);
@@ -2295,7 +2295,7 @@ void CCreature::VDC() {
     if (!mMover.mActive) {
         unk368 = 0;
     }
-    fn_3_3D6B0(m3AC);
+    UpdateCreatureMotionQueue(m3AC);
     if (mMotions.mCurrent) {
         mMotions.mCurrent->Update(mMotions.mOwner);
     }
@@ -2377,7 +2377,7 @@ static inline CCreature* FindKind(const BinderList& list, int kind) {
 }
 
 // The binder of the kind.
-extern "C" CCreature* fn_3_24074(CCreature* c, int kind) {
+extern "C" CCreature* CreatureBinderOfKind(CCreature* c, int kind) {
     return FindKind(c->VA4(1), kind);
 }
 
@@ -2497,10 +2497,10 @@ extern "C" void SetShaking(CCreature* c, int on) {
     }
 }
 
-extern "C" void fn_3_3D50C(void* effects, const EffectParam* param);
+extern "C" void QueueCreatureMotion(void* effects, const EffectParam* param);
 
 void CCreature::StartEffect(const EffectParam* param) {
-    fn_3_3D50C(m3AC, param);
+    QueueCreatureMotion(m3AC, param);
 }
 
 // Whether the creature can warp out with its own motion (alive, and not
@@ -2607,7 +2607,7 @@ extern "C" void PsOn_018A(CCreature* c, const u8* msg) {
 
 extern "C" {
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to); // the angle from one point to another
-f32 fn_8000874C(const Vec2* a, const Vec2* b);                  // the distance
+f32 Vec2Distance(const Vec2* a, const Vec2* b);                  // the distance
 }
 
 // Walks to a point, facing it.
@@ -2621,7 +2621,7 @@ extern "C" void PsOn_018D(CCreature* c, const u8* msg) {
 
 // Slides to a point (at most a tenth of a frame's... the speed by distance).
 extern "C" void PsOn_018E(CCreature* c, const u8* msg) {
-    f32 speed = fn_8000874C(&c->mPos, (const Vec2*)(msg + 4)) / 9.0f;
+    f32 speed = Vec2Distance(&c->mPos, (const Vec2*)(msg + 4)) / 9.0f;
     if (speed > 1.0) {
         speed = 1.0f;
     }
@@ -2658,12 +2658,12 @@ extern "C" void PsOn_0189(CCreature* c, mpsStream* s) {
         f32 facing;
         s->ReadAngle(&facing);
         if (i == 0) {
-            frames = fn_8000874C(&m->mPos, &to) / speed;
+            frames = Vec2Distance(&m->mPos, &to) / speed;
             if (0.0f == frames) {
                 frames = 1.0f;
             }
         }
-        m->mMover.Start(m, &to, &facing, 1, 0, 0, fn_8000874C(&m->mPos, &to) / frames);
+        m->mMover.Start(m, &to, &facing, 1, 0, 0, Vec2Distance(&m->mPos, &to) / frames);
         ((CreatureRef*)&it)->Refresh();
     }
 }
@@ -2689,12 +2689,12 @@ extern "C" void PsOn_018B(CCreature* c, mpsStream* s) {
         f32 facing;
         s->ReadAngle(&facing);
         if (i == 0) {
-            frames = fn_8000874C(&m->mPos, &to) / speed;
+            frames = Vec2Distance(&m->mPos, &to) / speed;
             if (0.0f == frames) {
                 frames = 1.0f;
             }
         }
-        m->mMover.Start(m, &to, &facing, 1, 1, 0, fn_8000874C(&m->mPos, &to) / frames);
+        m->mMover.Start(m, &to, &facing, 1, 1, 0, Vec2Distance(&m->mPos, &to) / frames);
         ((CreatureRef*)&it)->Refresh();
     }
 }
@@ -2879,7 +2879,7 @@ extern "C" void PsOn_0199(CCreature* c, const u8* msg) {
 }
 
 class CControllablePlayer;
-extern "C" CControllablePlayer* fn_3_1EFB0(CCreature* c);
+extern "C" CControllablePlayer* ToControllablePlayer(CCreature* c);
 
 // Facing messages: at once, turning fully, or at a speed.
 extern "C" void PsOn_019D(CCreature* c, const u8* msg) {
@@ -2889,7 +2889,7 @@ extern "C" void PsOn_019D(CCreature* c, const u8* msg) {
     PF(c, f32, 0x90) = *(const f32*)(msg + 4);
     c->mTurnSpeed = 0.0f;
     if (IsLocalPlayer(c)) {
-        CControllablePlayer* player = fn_3_1EFB0(c);
+        CControllablePlayer* player = ToControllablePlayer(c);
         PF(player, f32, 0x434) = *(const f32*)(msg + 4);
     }
 }
@@ -2901,7 +2901,7 @@ extern "C" void PsOn_019E(CCreature* c, const u8* msg) {
     PF(c, f32, 0x90) = *(const f32*)(msg + 4);
     c->mTurnSpeed = 6.2831855f;
     if (IsLocalPlayer(c)) {
-        CControllablePlayer* player = fn_3_1EFB0(c);
+        CControllablePlayer* player = ToControllablePlayer(c);
         PF(player, f32, 0x434) = *(const f32*)(msg + 4);
     }
 }
@@ -2913,7 +2913,7 @@ extern "C" void PsOn_019F(CCreature* c, const u8* msg) {
     PF(c, f32, 0x90) = *(const f32*)(msg + 4);
     c->mTurnSpeed = *(const f32*)(msg + 8);
     if (IsLocalPlayer(c)) {
-        CControllablePlayer* player = fn_3_1EFB0(c);
+        CControllablePlayer* player = ToControllablePlayer(c);
         PF(player, f32, 0x434) = *(const f32*)(msg + 4);
     }
 }
@@ -3846,10 +3846,10 @@ extern "C" void PsOn_01E3(CCreature* c, const u8* msg) {
     c->StopMotionEffect();
 }
 
-extern "C" void fn_3_3D8C0(void* effects);
+extern "C" void ClearCreatureMotionQueue(void* effects);
 
 extern "C" void PsOn_01E4(CCreature* c) {
-    fn_3_3D8C0(c->m3AC);
+    ClearCreatureMotionQueue(c->m3AC);
 }
 
 extern "C" void PsOn_01E5(CCreature* c, const u8* msg) {

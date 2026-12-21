@@ -7,8 +7,6 @@
 #define fn_3_17074 fn_2_185A0
 #define fn_3_17478 fn_2_189A4
 #define fn_3_178B4 fn_2_18DE0
-#define fn_3_1CFB0 fn_2_38AB8
-#define fn_3_24074 fn_2_3FB28
 #define fn_3_2BE9C fn_2_476BC
 #define fn_3_2BEF4 fn_2_47714
 #define fn_3_2BF4C fn_2_4776C
@@ -44,14 +42,11 @@
 #define fn_3_30244 fn_2_4B954
 #define fn_3_302BC fn_2_4B9CC
 #define fn_3_30580 fn_2_4BC90
-#define fn_3_37ADC fn_2_52E2C
 #define fn_3_37C1C fn_2_52F6C
 #define fn_3_37C44 fn_2_52F94
-#define fn_3_5B640 fn_2_77298
 #define fn_3_5B94 fn_2_542C
 #define fn_3_5BA98 fn_2_776F0
 #define fn_3_5BAF8 fn_2_77750
-#define fn_3_5E74C fn_2_90EAC
 #define fn_3_69A20 fn_2_8037C
 #define fn_3_6A6C0 fn_2_81980
 #define fn_3_6B458 fn_2_82718
@@ -63,7 +58,6 @@
 #define fn_3_6F644 fn_2_86954
 #define fn_3_6F6AC fn_2_869BC
 #define fn_3_84C70 fn_2_1CDAC
-#define fn_3_84CF4 fn_2_1CE30
 #define fn_3_AE54 fn_2_A11C
 #define fn_3_AEDC fn_2_A1A4
 #define lbl_3_bss_5B78A lbl_2_bss_49376

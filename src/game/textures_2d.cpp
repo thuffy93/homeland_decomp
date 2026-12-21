@@ -2,7 +2,7 @@
 // from the palette built into main.dol; 13-82 are palette files loaded from
 // the disc (or handed over in memory) into slots. Also the demo library's
 // UnpackTexPalette and a TEXGetGXTexObjFromPaletteCI variant that picks one
-// of several 16-colour palettes. TaskDrawManager calls fn_8002EEE0 by
+// of several 16-colour palettes. TaskDrawManager calls DrawTextureOverlay by
 // address; other names are guesses.
 
 typedef void* Ptr;
@@ -69,30 +69,30 @@ void GXLoadTlut(GXTlutObj* tlut, u32 id);
 void* fn_800182A8(int heap, u32 size);
 void fn_80018378(void* p);
 // The disc (disc_system.cpp).
-void fn_800232C8(void);                                     // locks the disc
-u32 fn_80023394(int file);                                  // file size
-void fn_80023414(int file, void* dst, u32 offset, int arg); // reads a file
-void fn_80023A14(void);                                     // unlocks the disc
+void BeginDiscReads(void);                                     // locks the disc
+u32 DiscFileSizeAligned(int file);                                  // file size
+void QueueDiscRead(int file, void* dst, u32 offset, int arg); // reads a file
+void WaitDiscReads(void);                                     // unlocks the disc
 // 2D drawing (unk_8002EF60, fades.cpp).
-void fn_8002F230(void);
-void fn_8002FF78(void);
-void fn_8003061C(f32 x, f32 y, f32 z, int texture);
+void Setup2DTexturedWhite(void);
+void SetScreenProjection(void);
+void DrawWholeTexture(f32 x, f32 y, f32 z, int texture);
 extern u8 lbl_800FBD40[]; // the built-in palette
 
-void fn_8002E8E8(void);
-bool fn_8002E97C(int texture);
-void fn_8002E9A8(int texture, int file, int heap);
-void fn_8002EA54(int texture, TEXPalette* pal);
-void fn_8002EAC8(int texture);
-void fn_8002EB1C(TEXPalette* pal, GXTexObj* to, GXTlutObj* tlo, int tluts, u32 id, int palette);
-void fn_8002EC24(int texture);
-void fn_8002EC58(int texture, int palette);
-GXTexObj* fn_8002ED08(int texture);
+void InitTextures2D(void);
+bool IsTexture2DLoaded(int texture);
+void LoadTexture2D(int texture, int file, int heap);
+void SetTexture2DPalette(int texture, TEXPalette* pal);
+void FreeTexture2D(int texture);
+void TexObjFromPaletteCIBlock(TEXPalette* pal, GXTexObj* to, GXTlutObj* tlo, int tluts, u32 id, int palette);
+void BindTexture2D(int texture);
+void BindTexture2DPalette(int texture, int palette);
+GXTexObj* Texture2DObj(int texture);
 void fn_8002ED1C(TEXPalette** out, int file, int heap);
-void fn_8002ED3C(TEXPalette** out, int file, int heap);
-void fn_8002EDD4(TEXPalette* pal);
-void fn_8002EEC0(int texture);
-void fn_8002EEE0(void);
+void ReadPaletteFile(TEXPalette** out, int file, int heap);
+void UnpackTexPaletteOnce(TEXPalette* pal);
+void SetTextureOverlay(int texture);
+void DrawTextureOverlay(void);
 }
 
 #define FIRST_LOADED 13
@@ -105,19 +105,19 @@ static TEXPalette* sLoaded[57]; // from FIRST_LOADED
 static GXTexObj sTexObjs[TEXTURE_COUNT];
 static GXTlutObj sTluts[TEXTURE_COUNT];
 static TEXPalette* sBuiltIn;
-static int sOverlay; // the texture fn_8002EEE0 draws (0xFFFF: none)
+static int sOverlay; // the texture DrawTextureOverlay draws (0xFFFF: none)
 
-extern "C" void fn_8002E8E8(void) {
+extern "C" void InitTextures2D(void) {
     memset(sTexObjs, 0, sizeof(sTexObjs));
     memset(sLoaded, 0, sizeof(sLoaded));
     sBuiltIn = (TEXPalette*)lbl_800FBD40;
-    fn_8002EDD4(sBuiltIn);
+    UnpackTexPaletteOnce(sBuiltIn);
     for (int i = 0; i < FIRST_LOADED; i++) {
         TEXGetGXTexObjFromPalette(sBuiltIn, &sTexObjs[i], i);
     }
 }
 
-extern "C" bool fn_8002E97C(int texture) {
+extern "C" bool IsTexture2DLoaded(int texture) {
     u32 i = texture - FIRST_LOADED;
     if (i >= TEXTURE_COUNT) {
         while (true) {
@@ -126,7 +126,7 @@ extern "C" bool fn_8002E97C(int texture) {
     return sLoaded[i] != 0;
 }
 
-extern "C" void fn_8002E9A8(int texture, int file, int heap) {
+extern "C" void LoadTexture2D(int texture, int file, int heap) {
     TEXPalette** slot = &sLoaded[texture - FIRST_LOADED];
     if (*slot == 0) {
         fn_8002ED1C(slot, file, heap);
@@ -138,15 +138,15 @@ extern "C" void fn_8002E9A8(int texture, int file, int heap) {
     }
 }
 
-extern "C" void fn_8002EA54(int texture, TEXPalette* pal) {
+extern "C" void SetTexture2DPalette(int texture, TEXPalette* pal) {
     if (sLoaded[(int)(texture - FIRST_LOADED)] == 0) {
         sLoaded[(int)(texture - FIRST_LOADED)] = pal;
-        fn_8002EDD4(sLoaded[(int)(texture - FIRST_LOADED)]);
+        UnpackTexPaletteOnce(sLoaded[(int)(texture - FIRST_LOADED)]);
         TEXGetGXTexObjFromPalette(sLoaded[(int)(texture - FIRST_LOADED)], &sTexObjs[texture], 0);
     }
 }
 
-extern "C" void fn_8002EAC8(int texture) {
+extern "C" void FreeTexture2D(int texture) {
     if (sLoaded[(int)(texture - FIRST_LOADED)]) {
         fn_80018378(sLoaded[(int)(texture - FIRST_LOADED)]);
         sLoaded[(int)(texture - FIRST_LOADED)] = 0;
@@ -155,7 +155,7 @@ extern "C" void fn_8002EAC8(int texture) {
 
 // TEXGetGXTexObjFromPaletteCI for descriptor 0, with the palette'th 16-colour
 // block of its colour table.
-extern "C" void fn_8002EB1C(TEXPalette* pal, GXTexObj* to, GXTlutObj* tlo, int tluts, u32 id,
+extern "C" void TexObjFromPaletteCIBlock(TEXPalette* pal, GXTexObj* to, GXTlutObj* tlo, int tluts, u32 id,
                             int palette) {
     TEXDescriptor* tdp = TEXGet(pal, 0);
     u8 mipMap;
@@ -174,48 +174,48 @@ extern "C" void fn_8002EB1C(TEXPalette* pal, GXTexObj* to, GXTlutObj* tlo, int t
                     tdp->textureHeader->LODBias, 0, tdp->textureHeader->edgeLODEnable, 0);
 }
 
-extern "C" void fn_8002EC24(int texture) {
+extern "C" void BindTexture2D(int texture) {
     GXLoadTexObj(&sTexObjs[texture], 0);
 }
 
 // Loads the texture, with the given palette if it is a colour-indexed one.
-extern "C" void fn_8002EC58(int texture, int palette) {
+extern "C" void BindTexture2DPalette(int texture, int palette) {
     if (texture >= FIRST_LOADED) {
         TEXPalette* pal = sLoaded[texture - FIRST_LOADED];
         if (pal->descriptorArray->CLUTHeader) {
-            fn_8002EB1C(pal, &sTexObjs[texture], &sTluts[texture], 0, 0, palette);
+            TexObjFromPaletteCIBlock(pal, &sTexObjs[texture], &sTluts[texture], 0, 0, palette);
             GXLoadTlut(&sTluts[texture], 0);
             GXInitTexObjTlut(&sTexObjs[texture], 0);
         }
     }
-    fn_8002EC24(texture);
+    BindTexture2D(texture);
 }
 
-extern "C" GXTexObj* fn_8002ED08(int texture) {
+extern "C" GXTexObj* Texture2DObj(int texture) {
     return &sTexObjs[texture];
 }
 
 extern "C" void fn_8002ED1C(TEXPalette** out, int file, int heap) {
-    fn_8002ED3C(out, file, heap);
+    ReadPaletteFile(out, file, heap);
 }
 
 // Reads a palette file into a new heap block and unpacks it.
-extern "C" void fn_8002ED3C(TEXPalette** out, int file, int heap) {
-    fn_800232C8();
-    *out = (TEXPalette*)fn_800182A8(heap, fn_80023394(file));
-    fn_80023414(file, *out, 0, heap);
+extern "C" void ReadPaletteFile(TEXPalette** out, int file, int heap) {
+    BeginDiscReads();
+    *out = (TEXPalette*)fn_800182A8(heap, DiscFileSizeAligned(file));
+    QueueDiscRead(file, *out, 0, heap);
     if (*out == 0) {
         while (true) {
         }
     }
-    fn_80023A14();
-    DCStoreRange(*out, fn_80023394(file));
-    fn_8002EDD4(*out);
+    WaitDiscReads();
+    DCStoreRange(*out, DiscFileSizeAligned(file));
+    UnpackTexPaletteOnce(*out);
 }
 
 // UnpackTexPalette (demo library), which leaves a palette that is already
 // unpacked alone.
-extern "C" void fn_8002EDD4(TEXPalette* pal) {
+extern "C" void UnpackTexPaletteOnce(TEXPalette* pal) {
     u16 i;
     if (pal->versionNumber == 2142001) {
         return;
@@ -248,7 +248,7 @@ extern "C" void fn_8002EDD4(TEXPalette* pal) {
     pal->versionNumber = 2142001;
 }
 
-extern "C" void fn_8002EEC0(int texture) {
+extern "C" void SetTextureOverlay(int texture) {
     if (texture != 0xFFFF && texture >= TEXTURE_COUNT) {
         while (true) {
         }
@@ -256,10 +256,10 @@ extern "C" void fn_8002EEC0(int texture) {
     sOverlay = texture;
 }
 
-extern "C" void fn_8002EEE0(void) {
+extern "C" void DrawTextureOverlay(void) {
     if (sOverlay != 0xFFFF) {
-        fn_8002FF78();
-        fn_8002F230();
-        fn_8003061C(0.0f, 0.0f, 900.0f, sOverlay);
+        SetScreenProjection();
+        Setup2DTexturedWhite();
+        DrawWholeTexture(0.0f, 0.0f, 900.0f, sOverlay);
     }
 }

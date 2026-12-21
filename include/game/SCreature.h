@@ -1669,7 +1669,7 @@ public:
     /* 0x48D */ u8 m48D;
     /* 0x48E */ u8 unk48E[0x490 - 0x48E];
     // The techniques it knows (ids[0x30] and a count at +0x30; ForgetTechniques9DToAF
-    // clears it, fn_2_2255C sets it; STechniqueList in STechniqueFeatAbsorb).
+    // clears it, AddTechniques sets it; STechniqueList in STechniqueFeatAbsorb).
     /* 0x490 */ u8 m490[0x4C4 - 0x490];
     /* 0x4C4 */ int m4C4;
     /* 0x4C8 */ class SItem* m4C8;       // its bag (an SBackpack; placeholder)
@@ -1994,10 +1994,10 @@ void* SummonSubPlayer(int kind, SAccountPlayer* owner); // fn_2_C9728
 
 // A timed event of a creature (its memo pool; RTTI "EventSCreature"). Its
 // subclasses (EventSPlayerLukiTransform) are queued by SPlayer::WarnLowHp.
-extern "C" void* fn_80017DDC(u32 size, void* buf, u32 cap); // placement allocation with a size check (main.dol)
+extern "C" void* PlacementAlloc(u32 size, void* buf, u32 cap); // placement allocation with a size check (main.dol)
 class EventSCreature {
 public:
-    static void* operator new(u32 size, void* buf, u32 cap) { return fn_80017DDC(size, buf, cap); }
+    static void* operator new(u32 size, void* buf, u32 cap) { return PlacementAlloc(size, buf, cap); }
     // Declared without inline, defined inline below: no TU defines this "key"
     // function, so no TU gets the vtable strong. It is weak wherever it is used
     // and the link keeps the first copy (SPlayer_2's), and V0C can be out of

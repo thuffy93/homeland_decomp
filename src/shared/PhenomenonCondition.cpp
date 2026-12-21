@@ -25,7 +25,7 @@ s16 AttackInfo::Choose() {
     for (int i = 1; i < 3; i++) {
         sums[i] = sums[i - 1] + mWeights[i];
     }
-    s8 pick = fn_8001A7D8(&lbl_801ACAA4, 1, sums[2]);
+    s8 pick = RandomRangeS8(&lbl_801ACAA4, 1, sums[2]);
     if (pick < 1 || pick > sums[2]) {
         HANG();
     }

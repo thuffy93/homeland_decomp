@@ -31,12 +31,10 @@
 #define fn_3_82088 fn_2_9DF78
 #define fn_3_82328 fn_2_9E218
 #define fn_3_8251C fn_2_9E40C
-#define fn_3_93E70 fn_2_2A160
 #define fn_3_9C794 fn_2_32A94
 #define fn_3_BBDC fn_2_B1C8
 #define fn_3_BC48 fn_2_B234
 #define fn_3_BCE4 fn_2_B2D0
-#define fn_3_BD2C fn_2_B318
 #define lbl_3_bss_20F1 lbl_2_bss_19B9
 #define lbl_3_bss_5B748 lbl_2_bss_49334
 #define lbl_3_bss_5B754 lbl_2_bss_49340

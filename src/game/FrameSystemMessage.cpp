@@ -31,11 +31,11 @@ void fn_80021F5C(PlayerPad* pad);
 // Text (Font.cpp).
 TextColor fn_8002E7E0(u16 color);
 // 2D drawing (draw_2d.cpp).
-void fn_8002F108();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FC38();
-void fn_8002FC3C(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
-void fn_8002FF78();
+void EndPrims2D();
+void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
+void SetScreenProjection();
 
 struct RenderMode {
     u32 mTvMode;
@@ -413,7 +413,7 @@ void FrameSystemMessage::Draw() {
         }
         bottom = y + shown * 20 + (shown - 1) * 4 + 16;
         BeginDraw();
-        fn_8002FF78();
+        SetScreenProjection();
         GXSetScissor(mX, mY - 8, 500, bottom - y - 15 + (shown == mMaxLines ? 0 : mScroll));
         GXSetScissorBoxOffset(0, 0);
         if (mScroll != 0) {
@@ -452,7 +452,7 @@ void FrameSystemMessage::Draw() {
         } else {
             mArrowFrame = 0;
         }
-        fn_8002F108();
+        Setup2DTexturedTinted();
         static const TextColor arrowColor = {0x80, 0x80, 0x80, 0xB4};
         fn_8002FAA4(1, 3, arrowColor);
         u16 x;
@@ -462,11 +462,11 @@ void FrameSystemMessage::Draw() {
             x = 320;
         }
         if (lbl_804D6DA4) {
-            fn_8002FC3C(lbl_800F4808, x - 16, mArrowFrame + 0x1AB, x + 16, mArrowFrame + 0x1BF, 0);
+            EmitTexQuadS16(lbl_800F4808, x - 16, mArrowFrame + 0x1AB, x + 16, mArrowFrame + 0x1BF, 0);
         } else {
-            fn_8002FC3C(lbl_800F47C8, x - 18, mArrowFrame + 0x1AB, x + 18, mArrowFrame + 0x1C9, 0);
+            EmitTexQuadS16(lbl_800F47C8, x - 18, mArrowFrame + 0x1AB, x + 18, mArrowFrame + 0x1C9, 0);
         }
-        fn_8002FC38();
+        EndPrims2D();
     }
     if (mVisible && visible > 0 && total > 4) {
         DrawWindowScrollBar(visible, total, 0, 0, &mX, sWindowColor);

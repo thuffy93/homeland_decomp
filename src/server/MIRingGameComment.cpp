@@ -21,7 +21,7 @@
 extern "C" {
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
-void fn_80012418(void* frame);
+void PlaceRingCaption(void* frame);
 void fn_80028DB4(int volume);               // sets the music volume
 void fn_80029D50(int sound);                // stops a sound
 void fn_80029A78(int sound, int volume, int pan, int a, int b, int c);

@@ -12,7 +12,7 @@
 extern "C" {
 ModelSkeleton* CreateModuleInstance(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
 void* CreateAnimGroup(int id, void* buffer, int size, int align);          // loads an animation
-void fn_800322AC(void* anim, ModelSkeleton* model);
+void ModelGroupBind(void* anim, ModelSkeleton* model);
 void DestroyInstance(ModelSkeleton* model); // frees a model
 void DestroyAnimGroup(void* anim);           // frees an animation
 int AddToDrawList(ModelSkeleton* model);  // shows a model
@@ -22,7 +22,7 @@ void StartAnimGroup(void* anim);           // starts an animation
 PlayerData::PlayerData() : mAimModel(0), mAimAnim(0) {}
 
 // The player's (0) or the sub player's (1).
-extern "C" PlayerData* fn_3_37ADC(u32 index) {
+extern "C" PlayerData* PlayerDataOf(u32 index) {
     static PlayerData sData[2] __attribute__((aligned(32)));
     if (index >= 2) {
         while (true) {
@@ -41,14 +41,14 @@ extern "C" void fn_3_37C1C(PlayerData* data, CControllablePlayer* player) {
     data->mHud.Init(player);
 }
 
-extern "C" void fn_3_37D34(PlayerData* data);
+extern "C" void PlayerDataHideAimModel(PlayerData* data);
 
 extern "C" void fn_3_37C44(PlayerData* data, CControllablePlayer* player) {
-    fn_3_37D34(data);
+    PlayerDataHideAimModel(data);
 }
 
 // Shows the aim model (the HUD marker's model, in the data's buffers).
-extern "C" ModelSkeleton* fn_3_37C64(PlayerData* data) {
+extern "C" ModelSkeleton* PlayerDataShowAimModel(PlayerData* data) {
     if (data->mAimModel) {
         while (true) {
         }
@@ -68,7 +68,7 @@ extern "C" ModelSkeleton* fn_3_37C64(PlayerData* data) {
         }
     }
     data->mAimModel->mShown15 = 1;
-    fn_800322AC(data->mAimAnim, data->mAimModel);
+    ModelGroupBind(data->mAimAnim, data->mAimModel);
     ((u8*)((void**)data->mAimAnim)[1])[0x18] = 1;
     AddToDrawList(data->mAimModel);
     StartAnimGroup(data->mAimAnim);
@@ -76,7 +76,7 @@ extern "C" ModelSkeleton* fn_3_37C64(PlayerData* data) {
 }
 
 // Hides it.
-extern "C" void fn_3_37D34(PlayerData* data) {
+extern "C" void PlayerDataHideAimModel(PlayerData* data) {
     if (data->mAimModel) {
         DestroyInstance(data->mAimModel);
         data->mAimModel = 0;

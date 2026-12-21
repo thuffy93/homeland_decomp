@@ -7,7 +7,7 @@
 
 #if defined(MODULE_START)
 extern "C" {
-void fn_1_724C(void);
+void UpdateMovie(void);
 void fn_8000A1A8(void);
 void fn_8000D768(void);
 void fn_800154E4(void);
@@ -21,7 +21,7 @@ void PrepareFrameDraw(void);
 #define TASK_COUNT 10
 
 static TaskEntry sEntries[TASK_COUNT] = {
-    {(void*)fn_1_724C, NULL, 0x64, 2},
+    {(void*)UpdateMovie, NULL, 0x64, 2},
     {(void*)fn_8001C124, NULL, 0xD3, 2},
     {(void*)fn_800154E4, NULL, 0xC8, 2},
     {(void*)fn_8000A1A8, NULL, 0xD2, 2},
@@ -34,12 +34,12 @@ static TaskEntry sEntries[TASK_COUNT] = {
 };
 #elif defined(MODULE_ALONE)
 extern "C" {
-void fn_2_2A1CC(void);
+void UpdatePooledObjects(void);
 void fn_2_32B34(void);
-void fn_2_34950(void);
-void fn_2_74CB0(void);
+void UpdateSpots(void);
+void UpdateShownGauges(void);
 void fn_2_76184(void);
-void fn_2_8AB08(void);
+void UpdateAllFloatText(void);
 void fn_2_90A0(void);
 void UpdateScreenFades(void);
 void UpdateMusicPause(void);
@@ -49,22 +49,22 @@ void fn_800154E4(void);
 void fn_8001C124(void);
 void fn_8002CBE4(void);
 void fn_80030AB0(void);
-void fn_80031A0C(void);
+void UpdateMessageLog(void);
 void UpdateAnimGroups(void);
 void PrepareFrameDraw(void);
 }
 #define TASK_COUNT 19
 
 static TaskEntry sEntries[TASK_COUNT] = {
-    {(void*)fn_2_2A1CC, NULL, 0xAA, 2},
+    {(void*)UpdatePooledObjects, NULL, 0xAA, 2},
     {(void*)fn_2_32B34, NULL, 0xAF, 2},
     {(void*)UpdateScreenFades, NULL, 0xB1, 2},
     {(void*)fn_8001C124, NULL, 0xD3, 2},
-    {(void*)fn_2_34950, NULL, 0xB9, 2},
-    {(void*)fn_2_74CB0, NULL, 0xBA, 2},
+    {(void*)UpdateSpots, NULL, 0xB9, 2},
+    {(void*)UpdateShownGauges, NULL, 0xBA, 2},
     {(void*)fn_2_90A0, NULL, 0xBE, 2},
-    {(void*)fn_2_8AB08, NULL, 0xC0, 2},
-    {(void*)fn_80031A0C, NULL, 0xC2, 2},
+    {(void*)UpdateAllFloatText, NULL, 0xC0, 2},
+    {(void*)UpdateMessageLog, NULL, 0xC2, 2},
     {(void*)fn_2_76184, NULL, 0xC4, 2},
     {(void*)fn_800154E4, NULL, 0xC8, 2},
     {(void*)fn_8000A1A8, NULL, 0xD2, 2},
@@ -78,37 +78,37 @@ static TaskEntry sEntries[TASK_COUNT] = {
 };
 #elif defined(MODULE_CLIENT)
 extern "C" {
-void fn_3_59058(void);
+void UpdateShownGauges(void);
 void fn_3_5A52C(void);
-void fn_3_73EF0(void);
+void UpdateAllFloatText(void);
 void UpdateScreenFades(void);
 void UpdateMusicPause(void);
-void fn_3_93EDC(void);
+void UpdatePooledObjects(void);
 void fn_3_9C834(void);
 void fn_3_9E24(void);
-void fn_3_9E650(void);
+void UpdateSpots(void);
 void fn_8000A1A8(void);
 void fn_8000D768(void);
 void fn_800154E4(void);
 void fn_8001C124(void);
 void fn_8002CBE4(void);
 void fn_80030AB0(void);
-void fn_80031A0C(void);
+void UpdateMessageLog(void);
 void UpdateAnimGroups(void);
 void PrepareFrameDraw(void);
 }
 #define TASK_COUNT 19
 
 static TaskEntry sEntries[TASK_COUNT] = {
-    {(void*)fn_3_93EDC, NULL, 0xAA, 2},
+    {(void*)UpdatePooledObjects, NULL, 0xAA, 2},
     {(void*)fn_3_9C834, NULL, 0xAF, 2},
     {(void*)UpdateScreenFades, NULL, 0xB1, 2},
     {(void*)fn_8001C124, NULL, 0xD3, 2},
-    {(void*)fn_3_9E650, NULL, 0xB9, 2},
-    {(void*)fn_3_59058, NULL, 0xBA, 2},
+    {(void*)UpdateSpots, NULL, 0xB9, 2},
+    {(void*)UpdateShownGauges, NULL, 0xBA, 2},
     {(void*)fn_3_9E24, NULL, 0xBE, 2},
-    {(void*)fn_3_73EF0, NULL, 0xC0, 2},
-    {(void*)fn_80031A0C, NULL, 0xC2, 2},
+    {(void*)UpdateAllFloatText, NULL, 0xC0, 2},
+    {(void*)UpdateMessageLog, NULL, 0xC2, 2},
     {(void*)fn_3_5A52C, NULL, 0xC4, 2},
     {(void*)fn_800154E4, NULL, 0xC8, 2},
     {(void*)fn_8000A1A8, NULL, 0xD2, 2},

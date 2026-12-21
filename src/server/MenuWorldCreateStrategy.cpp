@@ -19,7 +19,7 @@ static inline MenuStack* MenuStackOf(Menu* menu) { return menu->mStack; }
 extern "C" {
 int sprintf(char* s, const char* format, ...);
 char* strcpy(char* dst, const char* src);
-MenuStack* fn_80015538(int port); // the player's menu stack (main.dol)
+MenuStack* MenuStackForPlayer(int port); // the player's menu stack (main.dol)
 void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
                  int d);       // start text entry (main.dol)
 void fn_8001BF98(int port);    // end text entry (main.dol)
@@ -318,7 +318,7 @@ int MenuWorldCreateStrategy::Choose(int sel) {
     yes.y = y;
     switch (sel) {
     case 0: {
-        MenuStack* stack = fn_80015538(0);
+        MenuStack* stack = MenuStackForPlayer(0);
         MenuPoint p;
         p.x = 0x9C;
         p.y = 0x64;
@@ -338,7 +338,7 @@ int MenuWorldCreateStrategy::Choose(int sel) {
         lbl_804D7639 = 1;
         break;
     case 4: {
-        MenuStack* stack = fn_80015538(0);
+        MenuStack* stack = MenuStackForPlayer(0);
         new MenuFix(Point(0x9A, 0xC0), this, stack, (const MenuFix::Desc*)&sDelayDesc);
         break;
     }

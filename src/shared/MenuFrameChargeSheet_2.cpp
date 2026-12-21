@@ -4,7 +4,7 @@
 #include "game/RelMenu.h"
 #include "game/main/Pad.h"
 
-extern "C" void fn_8002F108();
+extern "C" void Setup2DTexturedTinted();
 
 static inline u8 PadRepeat(PlayerPad* pad, int bit) {
     return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
@@ -18,7 +18,7 @@ void MenuFrameChargeSheet::Init(const MenuPoint& pos, const MenuGrid* grid, Menu
 }
 
 void MenuFrameChargeSheet::DrawCursor() {
-    fn_8002F108();
+    Setup2DTexturedTinted();
 }
 
 int MenuFrameChargeSheet::Input(PlayerPad* pad) {

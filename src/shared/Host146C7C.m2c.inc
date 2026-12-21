@@ -68,12 +68,12 @@ loop_2:
 }
 
 #ifdef MODULE_SERVER
-extern "C" void fn_4_13B0C(int owner);
+extern "C" void HostClearZoneText(int owner);
 void SBC_146DB8() {
     u32 mgr = ScriptMgr();
     u32 owner;
     if (mgr != 0 && (owner = RunningOwner(mgr)) != 0) {
-        fn_4_13B0C(owner);
+        HostClearZoneText(owner);
     }
 }
 #else

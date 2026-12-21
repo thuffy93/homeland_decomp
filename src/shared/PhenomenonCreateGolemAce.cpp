@@ -6,7 +6,7 @@
 struct ScriptClass;
 ScriptClass* FindScriptClass(void* image, const char* name);
 f32 GetModelSize(int kind);
-extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // move along an angle
+extern "C" void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // move along an angle
 
 // Unreferenced (a file static common to many units).
 static const u32 sUnused[4] = {0, 0, 6, 0};
@@ -39,14 +39,14 @@ void PhenomenonCreateGolemAce::Apply(PhenomenonResult* out) {
 static u8 FindGolemSpot(Vec2* out, SCreature* src) {
     Vec2 pos;
     pos = src->mPos;
-    fn_800088D0(&pos, &src->mFacing, 15.0f);
+    StepAlongAnglePtr(&pos, &src->mFacing, 15.0f);
     f32 size = GetModelSize(0x93);
     for (int i = 0; i < 4.0f; i++) {
         if (src->mZone->IsFreeSpot(&pos, 0, size) && !((Camera*)src->mZone)->GetField()->IsBlocked(&src->mPos, &pos)) {
             *out = pos;
             return 1;
         }
-        fn_800088D0(&pos, &src->mFacing, -2.0f);
+        StepAlongAnglePtr(&pos, &src->mFacing, -2.0f);
     }
     return 0;
 }

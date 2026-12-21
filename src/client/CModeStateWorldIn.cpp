@@ -18,11 +18,11 @@ class MenuStack;
 extern "C" {
 char* strcpy(char* dst, const char* src);
 void fn_3_74918();
-void fn_8002D144(int a);
+void StartLoadingScreen(int a);
 void fn_8002D19C();
 void fn_8002D210(int a);
 int fn_80005F9C(); // the player's account
-MenuStack* fn_80015538(int player);
+MenuStack* MenuStackForPlayer(int player);
 void fn_80006350(void (*cb)(int result)); // saves the settings
 void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
                  int d);   // start text entry
@@ -298,7 +298,7 @@ void CModeStateWorldIn::UpdateJoin() {
 
 void CModeStateWorldIn::Connect() {
     if (!lbl_804D7CA0) {
-        fn_8002D144(7);
+        StartLoadingScreen(7);
     }
     CSocketPS* s = Socket();
     if (mTryAlt > 0) {
@@ -443,7 +443,7 @@ void CModeStateWorldIn::TypeName() {
 }
 
 extern "C" void fn_3_605E4(int result) {
-    MenuStack* stack = fn_80015538(0);
+    MenuStack* stack = MenuStackForPlayer(0);
     if (result == 2) {
         WorldEntry::FormatName(sCurrent->mName, lbl_8017CCD0, fn_8001C28C());
         new MenuYesNo(sPos, sCurrent, stack, fn_3_60748, 1, sAskUse, 1, 0);

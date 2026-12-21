@@ -9,10 +9,10 @@ extern "C" {
 long labs(long x);
 
 // The frame manager (FrameManager.cpp).
-void* fn_80009DEC(unsigned long size);
-void fn_80009E24(void* p);
-bool fn_8000A534(Frame* frame);
-bool fn_8000A5EC(Frame* frame);
+void* FrameCellAlloc(unsigned long size);
+void FrameCellFree(void* p);
+bool RegisterFrame(Frame* frame);
+bool UnregisterFrame(Frame* frame);
 
 // Text (Font.cpp).
 int TextPixelWidth(const char* text); // width
@@ -42,12 +42,12 @@ extern u8 lbl_800F4928[];
 extern u8 lbl_800F4938[];
 
 // 2D drawing (draw_2d.cpp).
-void fn_8002F108();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FC38();
-void fn_8002FC3C(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
-void fn_8002FE90(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags, f32 scale);
-void fn_8002FF78();
+void EndPrims2D();
+void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
+void EmitScreenMappedQuad(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags, f32 scale);
+void SetScreenProjection();
 void fn_8002FFD4();
 void GXSetChanMatColor(u32 chan, TextColor color);
 
@@ -75,7 +75,7 @@ void Frame::Init(s16 x, s16 y, s16 id, u16 width, u16 height, int centered) {
     mRight = mX + width;
     mBottom = mY + height;
     mFlags = 0x80;
-    fn_8000A534(this);
+    RegisterFrame(this);
     m0 = id;
     _03 = 0;
 }
@@ -86,15 +86,15 @@ extern "C" void InitFrameCentered(Frame* frame, s16 id, u16 width, u16 height) {
 }
 
 Frame::~Frame() {
-    fn_8000A5EC(this);
+    UnregisterFrame(this);
 }
 
 void* Frame::operator new(unsigned long size) {
-    return fn_80009DEC(size);
+    return FrameCellAlloc(size);
 }
 
 void Frame::operator delete(void* p) {
-    fn_80009E24(p);
+    FrameCellFree(p);
 }
 
 void Frame::Move(s16 x, s16 y) {
@@ -126,7 +126,7 @@ void Frame::SetSize(u16 width, u16 height) {
 }
 
 void Frame::BeginDraw() {
-    fn_8002FF78();
+    SetScreenProjection();
     DrawWindowBack(0, sWindowColor, 0, &mX);
 }
 
@@ -160,8 +160,8 @@ extern "C" void DrawTextWindowAt(int x, int y, const char* text, TextColor color
     rect[1] = y;
     rect[2] = x + width;
     rect[3] = y + height;
-    fn_8002FF78();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DTexturedTinted();
     DrawWindowBack(0, sWindowColor, 0, rect);
     fn_8000ABFC(x + 8, y + 8, 0, text, color, size);
 }
@@ -205,18 +205,18 @@ extern "C" void DrawWindowBack(int a, const TextColor& color, int style, const i
     shade.b = color.b * k;
     shade.a = color.a * k;
     fn_8002FAA4(1, style, shade);
-    fn_8002FE90(lbl_800F4508, x0 + 8, y0 + 8, x1 - 8, y1 - 8, a, 2.0f);
-    fn_8002FC38();
+    EmitScreenMappedQuad(lbl_800F4508, x0 + 8, y0 + 8, x1 - 8, y1 - 8, a, 2.0f);
+    EndPrims2D();
     fn_8002FAA4(8, 2, shade);
-    fn_8002FC3C(lbl_800F4528, x0, y0, x0 + 8, y0 + 8, a);
-    fn_8002FC3C(lbl_800F4538, x1 - 8, y0, x1 + 8, y0 + 16, a);
-    fn_8002FC3C(lbl_800F4558, x0, y1 - 8, x0 + 16, y1 + 8, a);
-    fn_8002FC3C(lbl_800F4548, x1 - 8, y1 - 8, x1 + 8, y1 + 8, a);
-    fn_8002FC3C(lbl_800F4578, x0 + 8, y0, x1 - 8, y0 + 8, a);
-    fn_8002FC3C(lbl_800F4568, x0, y0 + 8, x0 + 8, y1 - 8, a);
-    fn_8002FC3C(lbl_800F4598, x0 + 16, y1 - 8, x1 - 8, y1 + 8, a);
-    fn_8002FC3C(lbl_800F4588, x1 - 8, y0 + 16, x1 + 8, y1 - 8, a);
-    fn_8002FC38();
+    EmitTexQuadS16(lbl_800F4528, x0, y0, x0 + 8, y0 + 8, a);
+    EmitTexQuadS16(lbl_800F4538, x1 - 8, y0, x1 + 8, y0 + 16, a);
+    EmitTexQuadS16(lbl_800F4558, x0, y1 - 8, x0 + 16, y1 + 8, a);
+    EmitTexQuadS16(lbl_800F4548, x1 - 8, y1 - 8, x1 + 8, y1 + 8, a);
+    EmitTexQuadS16(lbl_800F4578, x0 + 8, y0, x1 - 8, y0 + 8, a);
+    EmitTexQuadS16(lbl_800F4568, x0, y0 + 8, x0 + 8, y1 - 8, a);
+    EmitTexQuadS16(lbl_800F4598, x0 + 16, y1 - 8, x1 - 8, y1 + 8, a);
+    EmitTexQuadS16(lbl_800F4588, x1 - 8, y0 + 16, x1 + 8, y1 - 8, a);
+    EndPrims2D();
 }
 
 // Draws a window background over rect scaled by scale about its center
@@ -277,25 +277,25 @@ extern "C" void DrawWindowScrollBar(s16 visible, s16 total, s16 top, u8 arrows, 
             style++;
         }
     }
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FAA4(style, 3, color);
-    fn_8002FC3C(lbl_800F48E8, left, y0, right, y0 + 16, 0);
-    fn_8002FC3C(lbl_800F48F8, left, y0 + len - 16, right, y0 + len, 0);
-    fn_8002FC3C(lbl_800F4908, left, y0 + 16, right, rect[3] - 16, 0);
-    fn_8002FC3C(lbl_800F4918, left, barTop, right, barBottom, 0);
-    fn_8002FC3C(lbl_800F4928, left, barTop - 16, right, barTop, 0);
-    fn_8002FC3C(lbl_800F4938, left, barBottom, right, barBottom + 16, 0);
+    EmitTexQuadS16(lbl_800F48E8, left, y0, right, y0 + 16, 0);
+    EmitTexQuadS16(lbl_800F48F8, left, y0 + len - 16, right, y0 + len, 0);
+    EmitTexQuadS16(lbl_800F4908, left, y0 + 16, right, rect[3] - 16, 0);
+    EmitTexQuadS16(lbl_800F4918, left, barTop, right, barBottom, 0);
+    EmitTexQuadS16(lbl_800F4928, left, barTop - 16, right, barTop, 0);
+    EmitTexQuadS16(lbl_800F4938, left, barBottom, right, barBottom + 16, 0);
     if (arrows) {
         if (top != 0) {
             s16 x = rect[0] + (rect[2] - rect[0]) / 2 - 12;
             s16 y = rect[1] - 12;
-            fn_8002FC3C(lbl_800F4788, x, y, x + 24, y + 24, 0);
+            EmitTexQuadS16(lbl_800F4788, x, y, x + 24, y + 24, 0);
         }
         if (end < total) {
             s16 x = rect[0] + (rect[2] - rect[0]) / 2 - 12;
             s16 y = rect[3] - 12;
-            fn_8002FC3C(lbl_800F4798, x, y, x + 24, y + 24, 0);
+            EmitTexQuadS16(lbl_800F4798, x, y, x + 24, y + 24, 0);
         }
     }
-    fn_8002FC38();
+    EndPrims2D();
 }

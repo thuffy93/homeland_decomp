@@ -8,10 +8,9 @@
 // tables that used 0.0f and was dead-stripped; its content is unknown.)
 #include "game/CCreature.h"
 #ifdef MODULE_ALONE
-#define fn_3_85440 fn_2_1D610
 #endif
 
-extern "C" int fn_3_85440(int kind); // the kind's creature class (Creature_2.cpp)
+extern "C" int CreatureKindClass(int kind); // the kind's creature class (Creature_2.cpp)
 
 // One player motion. Names are placeholders.
 struct PlayerMotionInfo {
@@ -969,7 +968,7 @@ const PlayerMotionPose* GetPlayerMotionPose(int i, int kind) {
         while (true) {
         }
     }
-    if (fn_3_85440(kind) != 0x10) {
+    if (CreatureKindClass(kind) != 0x10) {
         while (true) {
         }
     }

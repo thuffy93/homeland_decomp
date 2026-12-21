@@ -5,7 +5,7 @@
 #include "game/ManualMsgRecver.h"
 #include "game/common.h"
 
-extern "C" void fn_800186B4(MemReader* reader); // hangs past the end
+extern "C" void CheckMemReaderBounds(MemReader* reader); // hangs past the end
 
 ManualMsgRecver::ManualMsgRecver() : mReader(mBuffer, 0x1000) {
     mLargeId = 0xFFFF;
@@ -16,7 +16,7 @@ void ManualMsgRecver::ReadSmall() {
     u32 size;
     ReadU32(&size);
     ReadData(mBuffer, size);
-    fn_800186B4(&mReader);
+    CheckMemReaderBounds(&mReader);
 }
 
 void ManualMsgRecver::BeginLarge() {
@@ -29,5 +29,5 @@ void ManualMsgRecver::ReadChunk() {
     ReadU32(&size);
     ReadData(mReader.mCursor, size);
     mReader.mCursor += size;
-    fn_800186B4(&mReader);
+    CheckMemReaderBounds(&mReader);
 }

@@ -8,7 +8,7 @@
 #include "game/main/mpsStream.h"
 
 extern "C" {
-void fn_80015854(void* menu);                            // close the open menus (main.dol)
+void CloseAllMenus(void* menu);                            // close the open menus (main.dol)
 void fn_8000C728(void* window, const char* text, int a); // show a message (main.dol)
 extern void* lbl_804D6FB8;                               // the message window (main.dol)
 void fn_8001878C(mpsStream* stream, char* out, u32 size); // read a fixed-size string (main.dol)
@@ -165,7 +165,7 @@ void StateCCPWaitTeleTransport::Update(CControllablePlayer* owner) {
 }
 
 void StateCCPWaitTeleTransport::Exit(CControllablePlayer* owner) {
-    fn_80015854(owner->mMenu);
+    CloseAllMenus(owner->mMenu);
 }
 
 void StateCCPWaitTeleTransport::Receive(void* unused, mpsStream* stream) {

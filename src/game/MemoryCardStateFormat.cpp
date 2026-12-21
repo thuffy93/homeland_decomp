@@ -14,7 +14,7 @@ void fn_8000D6C4(const char* text, int a, int b, int c);
 void fn_8000D6F4(const char* text, int buttons, void* ctx, void (*callback)(void*));
 void fn_8000D984(int a, int b);
 // menu_stack.cpp: a player's menu stack.
-MenuStack* fn_80015538(int player);
+MenuStack* MenuStackForPlayer(int player);
 // memory_card.cpp: the card driver.
 void fn_80025DF0(void); // starts formatting
 int FormatMemoryCard(void);  // -1 while busy, else the result
@@ -40,14 +40,14 @@ MemoryCardStateFormat::MemoryCardStateFormat(Callback callback) {
 void MemoryCardStateFormat::Update() {
     switch (mStep) {
     case 0:
-        new MenuYesNo(sMenuPos, this, fn_80015538(0), OnConfirm, 0, 0);
+        new MenuYesNo(sMenuPos, this, MenuStackForPlayer(0), OnConfirm, 0, 0);
         fn_8000D6C4(lbl_804D9600, 2, 0, 0);
         mStep = 1;
         break;
     case 1:
         break;
     case 2:
-        new MenuYesNo(sMenuPos, this, fn_80015538(0), OnReconfirm, 0, 0);
+        new MenuYesNo(sMenuPos, this, MenuStackForPlayer(0), OnReconfirm, 0, 0);
         fn_8000D6C4(lbl_804D9608, 2, 0, 0);
         mStep = 3;
         break;

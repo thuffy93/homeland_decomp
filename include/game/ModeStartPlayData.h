@@ -20,8 +20,8 @@ void fn_8000D6C4(const char* text, int priority, void* arg, void (*cb)(void* arg
 void fn_8000D984(int priority, u8 runCallback); // closes the message
 void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log
 extern void* lbl_804D6FB8;                  // the message log
-void fn_80009644();
-void fn_8000A0E4();
+void DeleteAllMenus();
+void DeleteUserFrames();
 }
 void SetNextMode(Mode* mode);
 

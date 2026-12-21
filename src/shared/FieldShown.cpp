@@ -23,7 +23,7 @@ struct GXColor {
 };
 
 extern "C" {
-void fn_800307AC(const GXColor* color); // the background colour
+void SetClearColor(const GXColor* color); // the background colour
 void fn_3_9CAEC(u8 on);
 }
 extern CCreature* gLocalPlayer;
@@ -69,11 +69,11 @@ void UpdateFieldShown() {
         if (shown) {
             FieldSetVisible(gCamera.GetField(), 1);
             GXColor c = *(GXColor*)(CAMERA + CAM_OFS(0x200));
-            fn_800307AC(&c);
+            SetClearColor(&c);
             fn_3_9CAEC(1);
         } else {
             GXColor black = {0, 0, 0, 0xFF};
-            fn_800307AC(&black);
+            SetClearColor(&black);
             FieldSetVisible(gCamera.GetField(), 0);
             fn_3_9CAEC(0);
         }

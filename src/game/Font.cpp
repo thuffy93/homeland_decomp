@@ -84,8 +84,8 @@ void GXSetTevOp(int stage, int mode);
 void GXSetBlendMode(int type, int src, int dst, int op);
 void GXBegin(int type, int vtxfmt, u16 nverts);
 
-GXTexObj* fn_8002ED08(int texture); // textures_2d.cpp
-void fn_8002FF78(void);             // draw_2d.cpp
+GXTexObj* Texture2DObj(int texture); // textures_2d.cpp
+void SetScreenProjection(void);             // draw_2d.cpp
 }
 
 typedef union {
@@ -452,7 +452,7 @@ extern "C" const char* NextRomFontGlyph(const char* text, void** image, s32* x, 
         for (int i = 0; ranges[i].first != 0; i++) {
             if (code >= ranges[i].first && code <= ranges[i].last) {
                 u16 cell = code + ranges[i].index - ranges[i].first;
-                *image = GXGetTexObjData(fn_8002ED08(11));
+                *image = GXGetTexObjData(Texture2DObj(11));
                 *x = (cell % 21) * 24 + 1;
                 *y = (cell / 21) * 24 + 1;
                 *width = 22;
@@ -520,7 +520,7 @@ extern "C" void SetFontBlendMode(int mode) {
 
 // DEMOInitCaption
 extern "C" void InitFontCaption(int mode, int width, int height) {
-    fn_8002FF78();
+    SetScreenProjection();
     GXSetNumChans(1);
     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
     GXSetNumTevStages(1);
@@ -624,7 +624,7 @@ extern "C" const char* NextGameFontGlyph(const char* text, void** image, s32* x,
         for (int i = 0; ranges[i].first != 0; i++) {
             if (code >= ranges[i].first && code <= ranges[i].last) {
                 u16 cell = code + ranges[i].index - ranges[i].first;
-                *image = GXGetTexObjData(fn_8002ED08(12));
+                *image = GXGetTexObjData(Texture2DObj(12));
                 *x = (cell % 25) * 20 + 1;
                 *y = (cell / 25) * 20 + 1;
                 *width = 18;
@@ -635,7 +635,7 @@ extern "C" const char* NextGameFontGlyph(const char* text, void** image, s32* x,
         }
     }
     if (!found) {
-        *image = GXGetTexObjData(fn_8002ED08(12));
+        *image = GXGetTexObjData(Texture2DObj(12));
         *x = 1;
         *y = 1;
         *width = 18;

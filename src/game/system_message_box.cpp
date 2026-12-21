@@ -21,11 +21,11 @@ int TextPixelWidth(const char* text); // width
 int TextLineCount(const char* text); // line count
 void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 // 2D drawing (unk_8002EF60).
-void fn_8002F108();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FC38();
-void fn_8002FC3C(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
-void fn_8002FF78();
+void EndPrims2D();
+void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
+void SetScreenProjection();
 void fn_8002FFD4();
 void GXSetChanMatColor(u32 chan, TextColor color);
 extern TextColor lbl_804D5C8C; // Font.cpp
@@ -149,8 +149,8 @@ extern "C" void fn_8000D818() {
     if (!lbl_804D70B0) {
         return;
     }
-    fn_8002FF78();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DTexturedTinted();
     DrawWindowBack(0, sWindowColor, 0, sRect);
     fn_8002FFD4();
     SetColor(lbl_804D5C8C);
@@ -159,12 +159,12 @@ extern "C" void fn_8000D818() {
     if (sType == TYPE_BUTTON) {
         int x = sRect[0] + (sRect[2] - sRect[0]) / 2 - 8;
         int y = sRect[3] - 2;
-        fn_8002FF78();
-        fn_8002F108();
+        SetScreenProjection();
+        Setup2DTexturedTinted();
         fn_8002FAA4(1, 3, sArrowColor);
         int ay = y + sTimer / 6;
-        fn_8002FC3C(lbl_800F47C8, x - 12, ay - 12, x + 12, ay + 12, 0);
-        fn_8002FC38();
+        EmitTexQuadS16(lbl_800F47C8, x - 12, ay - 12, x + 12, ay + 12, 0);
+        EndPrims2D();
         if (++sTimer > 18) {
             sTimer = 0;
         }

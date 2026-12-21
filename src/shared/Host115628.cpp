@@ -20,7 +20,7 @@ static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 
 #endif
 
 extern "C" {
-u32 fn_8001AC88(void* rng);   // a random number (main.dol)
+u32 RandomTimeSeed(void* rng);   // a random number (main.dol)
 void fn_80006CE0(u32 track);  // plays the field music
 void fn_80006DD0(u32 track);  // plays a track
 void fn_80006D68(u32 track);
@@ -34,7 +34,7 @@ extern u32 sPlayDay;
 static u32 sVariant; // drawn at start, saved with the game
 
 void MusicInit() {
-    sVariant = fn_8001AC88(lbl_801ACAA4);
+    sVariant = RandomTimeSeed(lbl_801ACAA4);
 }
 
 u32 ZoneMusic(u32 kind) {

@@ -30,12 +30,12 @@ void sndStreamMixParameterVolume(SND_STREAMID stid, u8 vol, u8 auxa, u8 auxb);
 
 void* fn_800182A8(int heap, u32 size); // allocates from a heap (main.dol)
 void fn_80018378(void* p);             // frees to the game heap
-void fn_80023C10(s32 status);          // reports the drive status
-void fn_800307AC(Color color);         // sets the clear colour
+void ShowDiscDriveError(s32 status);          // reports the drive status
+void SetClearColor(Color color);         // sets the clear colour
 void fn_800309F4(int a);
-void fn_8002FF78();
-void fn_8002FC3C(const u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a screen quad
-void fn_8002FC38();
+void SetScreenProjection();
+void EmitTexQuadS16(const u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a screen quad
+void EndPrims2D();
 extern int lbl_804D7B6C;     // the music volume
 extern u8 lbl_800F4508[];
 
@@ -65,23 +65,23 @@ s32 HVQM4PlayerExViRetrace(HVQM4PlayerEx* player);
 void HVQM4PlayerExSetShutdown();
 s32 HVQM4PlayerExCheckShutdown();
 
-void fn_1_62EC(u8* src, u8* dst, u32 width, u32 height);
-void fn_1_65A0();
-u8 fn_1_696C();
-void fn_1_6A48();
-void fn_1_6C70();
-u32 fn_1_6D90(void* buffer, u32 length, void* buffer2, u32 length2, u32 user);
-u32 fn_1_6EC0(void* buffer, u32 length, void* buffer2, u32 length2, u32 user);
-void fn_1_6FD0();
-void fn_1_7180();
-void fn_1_7238(s16 frames);
-void fn_1_724C();
-s8 fn_1_737C(const char* path, int loop);
-void fn_1_74A0(HVQM4PlayerEx* player, s32 user, s32 status);
-void fn_1_74C4();
-void fn_1_74F0();
-bool fn_1_7550();
-void fn_1_7594();
+void MovieFrameToTextures(u8* src, u8* dst, u32 width, u32 height);
+void SetupMovieYuvTev();
+u8 UpdateMovieFrame();
+void DrawMovieFrame();
+void FillMovieAudioRing();
+u32 MovieStreamCallbackL(void* buffer, u32 length, void* buffer2, u32 length2, u32 user);
+u32 MovieStreamCallbackR(void* buffer, u32 length, void* buffer2, u32 length2, u32 user);
+void InitMovieStreams();
+void FreeMovieStreams();
+void FadeMovieSound(s16 frames);
+void UpdateMovie();
+s8 OpenMovie(const char* path, int loop);
+void MovieErrorCallback(HVQM4PlayerEx* player, s32 user, s32 status);
+void StopMovie();
+void CloseMovie();
+bool IsMovieDone();
+void ShutdownMoviePlayer();
 bool fn_1_75B4();
 }
 
@@ -107,7 +107,7 @@ static SND_STREAMID sStreamR = -1;
 
 // Converts a decoded frame (Y, then U and V planes) into GX textures: Y as
 // I8 tiles (8x4) and UV interleaved as IA8 tiles (4x4).
-void fn_1_62EC(u8* src, u8* dst, u32 width, u32 height) {
+void MovieFrameToTextures(u8* src, u8* dst, u32 width, u32 height) {
     u32* d;
     int x;
     int y;
@@ -195,7 +195,7 @@ static const GXColor sKColor2 = {0xCB, 0x00, 0x05, 0xCF};
 static const GXColor sKColor3 = {0x00, 0xFF, 0x00, 0x00};
 
 // The YUV->RGB TEV setup: texture 1 is Y, texture 0 is UV.
-void fn_1_65A0() {
+void SetupMovieYuvTev() {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXInvalidateTexAll();
@@ -252,8 +252,8 @@ void fn_1_65A0() {
 
 // Takes the next decoded frame, if one is due; returns whether the movie is
 // still showing.
-u8 fn_1_696C() {
-    if (fn_1_7550()) {
+u8 UpdateMovieFrame() {
+    if (IsMovieDone()) {
         return 0;
     }
     if (HVQM4PlayerExViRetrace(sPlayer) == 0) {
@@ -266,24 +266,24 @@ u8 fn_1_696C() {
         buf = HVQM4PlayerExBufvGetBuff(node);
         width = HVQM4PlayerExGetWidth(sPlayer);
         u32 height = HVQM4PlayerExGetHeight(sPlayer);
-        fn_1_62EC((u8*)buf, sTexBuf, width, height);
+        MovieFrameToTextures((u8*)buf, sTexBuf, width, height);
         HVQM4PlayerExBufvSetBusyFlag(node, 0);
     }
     return 1;
 }
 
 // Draws the current frame full screen.
-void fn_1_6A48() {
-    if (!fn_1_7550()) {
+void DrawMovieFrame() {
+    if (!IsMovieDone()) {
         u32 width = HVQM4PlayerExGetWidth(sPlayer);
         u32 height = HVQM4PlayerExGetHeight(sPlayer);
-        fn_8002FF78();
+        SetScreenProjection();
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
         GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-        fn_1_65A0();
+        SetupMovieYuvTev();
         GXInitTexObj(&sTexY, sTexBuf, width, height, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
         GXInitTexObjLOD(&sTexY, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
         GXLoadTexObj(&sTexY, GX_TEXMAP1);
@@ -292,8 +292,8 @@ void fn_1_6A48() {
         GXInitTexObjLOD(&sTexUV, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
         GXLoadTexObj(&sTexUV, GX_TEXMAP0);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        fn_8002FC3C(lbl_800F4508, 0, 16, 640, 464, 900);
-        fn_8002FC38();
+        EmitTexQuadS16(lbl_800F4508, 0, 16, 640, 464, 900);
+        EndPrims2D();
         for (int i = 0; i < 16; i++) {
             GXSetTevSwapMode((GXTevStageID)i, GX_TEV_SWAP0, GX_TEV_SWAP0);
         }
@@ -305,7 +305,7 @@ void fn_1_6A48() {
 }
 
 // Moves decoded sound into the ring buffers while they have room.
-void fn_1_6C70() {
+void FillMovieAudioRing() {
     int more = 1;
     while (more) {
         if (sAudioWrite >= sAudioReadL + 0x1000) {
@@ -341,11 +341,11 @@ void fn_1_6C70() {
 }
 
 // The left stream's update: fill the half it just finished playing.
-u32 fn_1_6D90(void* buffer, u32 length, void* buffer2, u32 length2, u32 user) {
+u32 MovieStreamCallbackL(void* buffer, u32 length, void* buffer2, u32 length2, u32 user) {
     if (sStreamL == -1) {
         return 0;
     }
-    fn_1_6C70();
+    FillMovieAudioRing();
     u32 offset = ((length + 0x140) / 0x280) * 0x280;
     if (offset >= 0x1400) {
         offset -= 0x1400;
@@ -369,7 +369,7 @@ u32 fn_1_6D90(void* buffer, u32 length, void* buffer2, u32 length2, u32 user) {
     return 0;
 }
 
-u32 fn_1_6EC0(void* buffer, u32 length, void* buffer2, u32 length2, u32 user) {
+u32 MovieStreamCallbackR(void* buffer, u32 length, void* buffer2, u32 length2, u32 user) {
     if (sStreamR == -1) {
         return 0;
     }
@@ -394,16 +394,16 @@ u32 fn_1_6EC0(void* buffer, u32 length, void* buffer2, u32 length2, u32 user) {
     return 0;
 }
 
-void fn_1_6FD0() {
+void InitMovieStreams() {
     sStreamBufL = fn_800182A8(4, 0x2800);
     sStreamBufR = fn_800182A8(4, 0x2800);
     if (sStreamBufL && sStreamBufR) {
         memset(sStreamBufL, 0, 0x2800);
         memset(sStreamBufR, 0, 0x2800);
         sStreamL = sndStreamAllocEx(0xFF, sStreamBufL, 0x1400, 32000, 0, 0, 0, 0, 0, 0, SND_STREAM_MANUALARAMUPD,
-                                    fn_1_6D90, 0, 0);
+                                    MovieStreamCallbackL, 0, 0);
         sStreamR = sndStreamAllocEx(0xFF, sStreamBufR, 0x1400, 32000, 0, 0x7F, 0, 0, 0, 0,
-                                    SND_STREAM_MANUALARAMUPD, fn_1_6EC0, 1, 0);
+                                    SND_STREAM_MANUALARAMUPD, MovieStreamCallbackR, 1, 0);
         for (int i = 0; i < 8; i++) {
             VIWaitForRetrace();
         }
@@ -412,7 +412,7 @@ void fn_1_6FD0() {
     }
 }
 
-void fn_1_7180() {
+void FreeMovieStreams() {
     if (sStreamBufL) {
         sndStreamDeactivate(sStreamL);
         sndStreamDeactivate(sStreamR);
@@ -427,13 +427,13 @@ void fn_1_7180() {
 }
 
 // Fades the sound out over frames frames.
-void fn_1_7238(s16 frames) {
+void FadeMovieSound(s16 frames) {
     sFadeFrames = frames;
     sFadeLeft = frames;
 }
 
-void fn_1_724C() {
-    if (fn_1_696C() && !sStarted) {
+void UpdateMovie() {
+    if (UpdateMovieFrame() && !sStarted) {
         fn_800309F4(0);
         sStarted = 1;
     }
@@ -452,18 +452,18 @@ void fn_1_724C() {
 }
 
 // Opens the movie and starts playing it.
-s8 fn_1_737C(const char* path, int loop) {
+s8 OpenMovie(const char* path, int loop) {
     sFadeFrames = 0;
     sFadeLeft = 0;
-    fn_800307AC(COLOR_BLACK);
+    SetClearColor(COLOR_BLACK);
     AIInit(0);
-    fn_1_6FD0();
+    InitMovieStreams();
     sTexRaw = fn_800182A8(4, 0x118000 + 0x80);
     sTexBuf = (u8*)(((u32)sTexRaw + 0x3F) & ~0x3F);
     memset(sTexBuf, 0, 0x118000);
     DCFlushRangeNoSync(sTexBuf, 0x118000);
     u32 error;
-    sPlayer = HVQM4PlayerExCreate(path, 15, 0x18, 0x2000, -1, fn_1_74A0, 0, (s32*)&error);
+    sPlayer = HVQM4PlayerExCreate(path, 15, 0x18, 0x2000, -1, MovieErrorCallback, 0, (s32*)&error);
     if (!sPlayer) {
         if (error == 14) {
             return 1;
@@ -478,18 +478,18 @@ s8 fn_1_737C(const char* path, int loop) {
     return 1;
 }
 
-void fn_1_74A0(HVQM4PlayerEx* player, s32 user, s32 status) {
-    fn_80023C10(status);
+void MovieErrorCallback(HVQM4PlayerEx* player, s32 user, s32 status) {
+    ShowDiscDriveError(status);
 }
 
 // Stops the movie (the sound keeps fading).
-void fn_1_74C4() {
+void StopMovie() {
     HVQM4PlayerExControlExit(sPlayer);
 }
 
-void fn_1_74F0() {
+void CloseMovie() {
     if (sPlayer) {
-        fn_1_7180();
+        FreeMovieStreams();
         s32 error;
         HVQM4PlayerExClose(sPlayer, &error);
         sPlayer = 0;
@@ -498,7 +498,7 @@ void fn_1_74F0() {
 }
 
 // The movie has ended.
-bool fn_1_7550() {
+bool IsMovieDone() {
     if (sPlayer == 0) {
         return true;
     } else {
@@ -506,7 +506,7 @@ bool fn_1_7550() {
     }
 }
 
-void fn_1_7594() {
+void ShutdownMoviePlayer() {
     HVQM4PlayerExSetShutdown();
 }
 

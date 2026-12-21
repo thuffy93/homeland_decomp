@@ -2,7 +2,7 @@
 // sorted by rank, seven rows shown, scrolled with the d-pad. Placeholder
 // names.
 // NONMATCHING: draft. Notes (2026-12-14):
-// - fn_3_62914: the original zero-extends x and y again only for the fill
+// - DrawJintoriStatusWindow: the original zero-extends x and y again only for the fill
 //   call (later Piece calls just sign-extend). int locals with (u16) casts,
 //   and an inline fill helper (u16 or int params), don't reproduce it.
 // - Open: register-only (the (s8)count copy); src-pointer forms don't help.
@@ -21,15 +21,15 @@ extern "C" {
 int sprintf(char* out, const char* format, ...);
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void fn_8001B56C(int value, char* out);
-void fn_8002FF78();
-void fn_8002F36C();
-void fn_8002F108();
+void SetScreenProjection();
+void Setup2DColoredDepth();
+void Setup2DTexturedTinted();
 void fn_8002FFD4();
 void fn_8002FBA4(int a, Color color);
-void fn_8002FC08(int a);
-void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
-void fn_8002FC38();
-void fn_8002F5A4(s16 x, s16 y, int z, u16 w, u16 h, const Color* color); // a filled box (main.dol)
+void BeginQuads2D(int a);
+void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
+void EndPrims2D();
+void DrawFilledRect(s16 x, s16 y, int z, u16 w, u16 h, const Color* color); // a filled box (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 #define fn_3_C3DC AreaName__Fi // AreaName (src/shared/TeamNames.cpp), by its symbol name
 const char* fn_3_C3DC(int group); // a group's name
@@ -92,11 +92,11 @@ static Color sColorRow(0xEB, 0xFF, 0xDE, 0xFF);
 static Color sColorLine(0xCA, 0xCA, 0xCA, 0xFF);
 
 extern "C" {
-void fn_3_62424(MenuFrameJintoriStatus* f, int row, const MenuPoint* at);
-void fn_3_62914(MenuFrameJintoriStatus* f, const MenuPoint* at, int w, int h, u8 fill);
-u8 fn_3_62BD0(MenuFrameJintoriStatus* f);
-u8 fn_3_62BE4(MenuFrameJintoriStatus* f);
-void fn_3_62C0C(MenuFrameJintoriStatus* f);
+void DrawJintoriStatusRow(MenuFrameJintoriStatus* f, int row, const MenuPoint* at);
+void DrawJintoriStatusWindow(MenuFrameJintoriStatus* f, const MenuPoint* at, int w, int h, u8 fill);
+u8 JintoriStatusCanScrollUp(MenuFrameJintoriStatus* f);
+u8 JintoriStatusCanScrollDown(MenuFrameJintoriStatus* f);
+void UpdateJintoriStatusArrows(MenuFrameJintoriStatus* f);
 }
 
 MenuFrameJintoriStatus::MenuFrameJintoriStatus(const MenuPoint& pos, Menu* menu) {
@@ -107,10 +107,10 @@ MenuFrameJintoriStatus::MenuFrameJintoriStatus(const MenuPoint& pos, Menu* menu)
     mScrollDir = 0;
     mDownAlpha = 0;
     mUpAlpha = 0;
-    if (fn_3_62BD0(this)) {
+    if (JintoriStatusCanScrollUp(this)) {
         mUpAlpha = 0xFF;
     }
-    if (fn_3_62BE4(this)) {
+    if (JintoriStatusCanScrollDown(this)) {
         mDownAlpha = 0xFF;
     }
 }
@@ -153,7 +153,7 @@ int MenuFrameJintoriStatus::Input(PlayerPad* pad) {
             mScrollDir = 0;
         }
     }
-    fn_3_62C0C(this);
+    UpdateJintoriStatusArrows(this);
     MenuJintoriStatus* menu = (MenuJintoriStatus*)mMenu;
     if (PadConfirmHeld(pad)) {
         fn_80029D18(0x10);
@@ -186,7 +186,7 @@ void MenuFrameJintoriStatus::Draw() {
     if (mOpenTimer) {
         int h = (3 - mOpenTimer) * 0xBE / 3;
         MenuPoint at(mX, mY + (0xBE - h) / 2);
-        fn_3_62914(this, &at, 0x147, h, 1);
+        DrawJintoriStatusWindow(this, &at, 0x147, h, 1);
         return;
     }
     p.x = mX;
@@ -202,39 +202,39 @@ void MenuFrameJintoriStatus::Draw() {
     }
     for (; first <= last; first++) {
         if (first < mCount) {
-            fn_3_62424(this, first, &p);
+            DrawJintoriStatusRow(this, first, &p);
         } else {
-            fn_3_62424(this, -1, &p);
+            DrawJintoriStatusRow(this, -1, &p);
         }
         p.y += 0x18;
     }
-    fn_8002FF78();
-    fn_8002F36C();
-    fn_8002F5A4(mX + 0x14, mY + 0x14, 0, 0x14F, 0xF, &sColorRow);
-    fn_8002F5A4(mX + 0x14, mY + 0x22, 0, 0x14F, 1, &sColorLine);
-    fn_8002F5A4(mX + 0x14, mY + 0xCB, 0, 0x14F, 0xF, &sColorRow);
-    fn_8002F5A4(mX + 0x14, mY + 0xCA, 0, 0x14F, 1, &sColorLine);
+    SetScreenProjection();
+    Setup2DColoredDepth();
+    DrawFilledRect(mX + 0x14, mY + 0x14, 0, 0x14F, 0xF, &sColorRow);
+    DrawFilledRect(mX + 0x14, mY + 0x22, 0, 0x14F, 1, &sColorLine);
+    DrawFilledRect(mX + 0x14, mY + 0xCB, 0, 0x14F, 0xF, &sColorRow);
+    DrawFilledRect(mX + 0x14, mY + 0xCA, 0, 0x14F, 1, &sColorLine);
     MenuPoint q(mX, mY);
-    fn_3_62914(this, &q, 0x147, 0xBE, 0);
+    DrawJintoriStatusWindow(this, &q, 0x147, 0xBE, 0);
     int ax = mX + 0xAF;
-    fn_8002F108();
+    Setup2DTexturedTinted();
     if (mUpAlpha > 0) {
         fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, mUpAlpha));
-        fn_8002FC08(1);
-        fn_8002FC3C(&lbl_800F4788, ax, mY + 0xA, ax + 0x18, mY + 0x22, 0);
-        fn_8002FC38();
+        BeginQuads2D(1);
+        EmitTexQuadS16(&lbl_800F4788, ax, mY + 0xA, ax + 0x18, mY + 0x22, 0);
+        EndPrims2D();
     }
     if (mDownAlpha > 0) {
         fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, mDownAlpha));
-        fn_8002FC08(1);
-        fn_8002FC3C(&lbl_800F4798, ax, mY + 0xCB, ax + 0x18, mY + 0xE3, 0);
-        fn_8002FC38();
+        BeginQuads2D(1);
+        EmitTexQuadS16(&lbl_800F4798, ax, mY + 0xCB, ax + 0x18, mY + 0xE3, 0);
+        EndPrims2D();
     }
 }
 
 // A row: the group's colour band, its name, its points and its icon (or
 // an empty row).
-extern "C" void fn_3_62424(MenuFrameJintoriStatus* f, int row, const MenuPoint* at) {
+extern "C" void DrawJintoriStatusRow(MenuFrameJintoriStatus* f, int row, const MenuPoint* at) {
     // The original copies each colour into the array as a word.
     struct ColorWord : Color {
         ColorWord(const Color& c) { *(u32*)this = *(const u32*)&c; }
@@ -245,10 +245,10 @@ extern "C" void fn_3_62424(MenuFrameJintoriStatus* f, int row, const MenuPoint* 
     TexRect none = lbl_800F4778;
     MenuPoint p = *at;
     if (row == -1) {
-        fn_8002FF78();
-        fn_8002F36C();
-        fn_8002F5A4(at->x + 0x14, at->y, 0, 0x14F, 0x18, &sColorRow);
-        fn_8002F5A4(at->x + 0x14, at->y + 0x17, 0, 0x14F, 1, &sColorLine);
+        SetScreenProjection();
+        Setup2DColoredDepth();
+        DrawFilledRect(at->x + 0x14, at->y, 0, 0x14F, 0x18, &sColorRow);
+        DrawFilledRect(at->x + 0x14, at->y + 0x17, 0, 0x14F, 1, &sColorLine);
         return;
     }
     int index = f->mOrder[row];
@@ -263,10 +263,10 @@ extern "C" void fn_3_62424(MenuFrameJintoriStatus* f, int row, const MenuPoint* 
     } else {
         band = sColorRow;
     }
-    fn_8002FF78();
-    fn_8002F36C();
-    fn_8002F5A4(at->x + 0x14, at->y, 0, 0x14F, 0x18, &band);
-    fn_8002F5A4(at->x + 0x14, at->y + 0x17, 0, 0x14F, 1, &sColorLine);
+    SetScreenProjection();
+    Setup2DColoredDepth();
+    DrawFilledRect(at->x + 0x14, at->y, 0, 0x14F, 0x18, &band);
+    DrawFilledRect(at->x + 0x14, at->y + 0x17, 0, 0x14F, 1, &sColorLine);
     fn_8002FFD4();
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
@@ -285,29 +285,29 @@ extern "C" void fn_3_62424(MenuFrameJintoriStatus* f, int row, const MenuPoint* 
     if (group != -2) {
         icon = &icons[group];
     }
-    fn_8002FF78();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DTexturedTinted();
     fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, 0xFF));
-    fn_8002FC08(1);
-    fn_8002FC3C(icon, at->x + 0x135, at->y + 1, at->x + 0x14D, at->y + 0x19, 0);
-    fn_8002FC38();
+    BeginQuads2D(1);
+    EmitTexQuadS16(icon, at->x + 0x135, at->y + 1, at->x + 0x14D, at->y + 0x19, 0);
+    EndPrims2D();
 }
 
 static inline void Piece(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1) {
-    fn_8002FC08(1);
-    fn_8002FC3C(uv, x0, y0, x1, y1, 0);
-    fn_8002FC38();
+    BeginQuads2D(1);
+    EmitTexQuadS16(uv, x0, y0, x1, y1, 0);
+    EndPrims2D();
 }
 
 // The window: its nine pieces (and the inside when opening).
-extern "C" void fn_3_62914(MenuFrameJintoriStatus* f, const MenuPoint* at, int w, int h, u8 fill) {
+extern "C" void DrawJintoriStatusWindow(MenuFrameJintoriStatus* f, const MenuPoint* at, int w, int h, u8 fill) {
     u16 x = at->x;
     u16 y = at->y;
     if (fill) {
-        fn_8002F36C();
-        fn_8002F5A4(x + 0x14, y + 0x14, 0, w + 0xA, h + 0xA, &sColorRow);
+        Setup2DColoredDepth();
+        DrawFilledRect(x + 0x14, y + 0x14, 0, w + 0xA, h + 0xA, &sColorRow);
     }
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, 0xFF));
     Piece(&lbl_800F4688, x, y, x + 0x18, y + 0x18);
     int x1 = x + 0x18;
@@ -330,11 +330,11 @@ extern "C" void fn_3_62914(MenuFrameJintoriStatus* f, const MenuPoint* at, int w
     Piece(&lbl_800F4708, bx, by, bx + 0x38, by + 0x10);
 }
 
-extern "C" u8 fn_3_62BD0(MenuFrameJintoriStatus* f) {
+extern "C" u8 JintoriStatusCanScrollUp(MenuFrameJintoriStatus* f) {
     return f->mTop > 0;
 }
 
-extern "C" u8 fn_3_62BE4(MenuFrameJintoriStatus* f) {
+extern "C" u8 JintoriStatusCanScrollDown(MenuFrameJintoriStatus* f) {
     return f->mTop + 7 < f->mCount;
 }
 
@@ -345,13 +345,13 @@ static inline s16 ClampAlpha(s16 a) {
     return Max16(Min16(a, 0xFF), 0);
 }
 
-extern "C" void fn_3_62C0C(MenuFrameJintoriStatus* f) {
-    if (fn_3_62BD0(f)) {
+extern "C" void UpdateJintoriStatusArrows(MenuFrameJintoriStatus* f) {
+    if (JintoriStatusCanScrollUp(f)) {
         f->mUpAlpha += 0x40;
     } else {
         f->mUpAlpha -= 0x40;
     }
-    if (fn_3_62BE4(f)) {
+    if (JintoriStatusCanScrollDown(f)) {
         f->mDownAlpha += 0x40;
     } else {
         f->mDownAlpha -= 0x40;

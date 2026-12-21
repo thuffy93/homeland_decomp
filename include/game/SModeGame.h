@@ -6,14 +6,14 @@
 
 class SSocketMS;
 
-extern "C" void fn_4_3C700(void* p); // the clock's constructor (unk_03C700; placeholder)
+extern "C" void GameLeaverReset(void* p); // the clock's constructor (unk_03C700; placeholder)
 
 // The host's game mode (server; RTTI "SModeGame", mode 0x11): runs the
 // hosted world, reports it to the master server and clears it when the
 // game ends. SModeGameInit constructs it (the constructor is inline).
 class SModeGame : public Mode {
 public:
-    SModeGame() : Mode(0x11) { fn_4_3C700(mClock); }
+    SModeGame() : Mode(0x11) { GameLeaverReset(mClock); }
     virtual void Enter();
     virtual void Exit();
     virtual void Update();

@@ -38,7 +38,7 @@ extern "C" const MotionDef* fn_3_5A9F0(int index) {
 }
 
 // The definition of a motion for a creature kind.
-extern "C" int fn_3_5AA10(int motion, int kind) {
+extern "C" int MotionDefForKind(int motion, int kind) {
     if (motion >= 0xE0) {
         while (true) {
         }
@@ -84,7 +84,7 @@ MotionPlayer::MotionPlayer() {}
 
 void MotionPlayer::Start(int motion, CCreature* creature) {
     mMotion = motion;
-    mIndex = fn_3_5AA10(motion, KindOf(creature));
+    mIndex = MotionDefForKind(motion, KindOf(creature));
     mCurFrame = 0;
     const MotionDef* def = fn_3_5A9F0(mIndex);
     memcpy(Def(), def, 0x80);
@@ -117,7 +117,7 @@ void MotionPlayer::Start(int motion, CCreature* creature) {
 }
 
 void MotionEffectStart(int motion, CCreature* creature) {
-    const MotionDef* def = fn_3_5A9F0(fn_3_5AA10(motion, KindOf(creature)));
+    const MotionDef* def = fn_3_5A9F0(MotionDefForKind(motion, KindOf(creature)));
     for (u32 i = 0; i < 2; i++) {
         const EffectSpec* spec = (const EffectSpec*)def->mEffects[i];
         EffectPtr<EffectCCr> e;
@@ -130,7 +130,7 @@ void MotionEffectStart(int motion, CCreature* creature) {
 }
 
 void MotionEffectSound(int motion, CCreature* creature) {
-    const MotionDef* def = fn_3_5A9F0(fn_3_5AA10(motion, KindOf(creature)));
+    const MotionDef* def = fn_3_5A9F0(MotionDefForKind(motion, KindOf(creature)));
     for (u32 i = 0; i < 2; i++) {
         if (def->mSounds[i].mId != -1) {
             PlaySoundAt(def->mSounds[i].mId, creature->GetPosition(), def->mSounds[i].mVolume, def->mSounds[i].mDelay);
@@ -138,7 +138,7 @@ void MotionEffectSound(int motion, CCreature* creature) {
     }
 }
 
-extern "C" void fn_3_5AEEC(MotionPlayer* p, MotionDef* def);
+extern "C" void PlayMotionDefEffect(MotionPlayer* p, MotionDef* def);
 
 #pragma push
 #pragma opt_common_subs off
@@ -146,7 +146,7 @@ u8 MotionPlayer::IsDone() {
     if (!mCreature) {
         return 0;
     }
-    fn_3_5AEEC(this, Def());
+    PlayMotionDefEffect(this, Def());
     if (fn_800080C4(Def()->mColorKeys) >= 0.0f) {
         Color color;
         Appearance* model = mCreature->mModel;
@@ -165,7 +165,7 @@ u8 MotionPlayer::IsDone() {
 #pragma pop
 
 // The definition's creature effect, when its end frame comes.
-extern "C" void fn_3_5AEEC(MotionPlayer* p, MotionDef* def) {
+extern "C" void PlayMotionDefEffect(MotionPlayer* p, MotionDef* def) {
     if (def->mEnd == 0 && def->mEffect) {
         if (((CreatureStatus*)p->mCreature->GetStatus())->unk2[0] == 3 && p->mMotion >= 0x77 && p->mMotion <= 0x89) {
             return;
@@ -202,21 +202,21 @@ int MotionPlayer::GetEndFrame() {
 }
 
 int MotionLength(int motion, int kind) {
-    return fn_3_5A9F0(fn_3_5AA10(motion, kind))->mFrame;
+    return fn_3_5A9F0(MotionDefForKind(motion, kind))->mFrame;
 }
 
 int MotionParam6(int motion, int kind) {
-    return fn_3_5A9F0(fn_3_5AA10(motion, kind))->m6;
+    return fn_3_5A9F0(MotionDefForKind(motion, kind))->m6;
 }
 
 int MotionParam8(int motion, int kind) {
-    return fn_3_5A9F0(fn_3_5AA10(motion, kind))->m8;
+    return fn_3_5A9F0(MotionDefForKind(motion, kind))->m8;
 }
 
 int MotionParamC(int motion, int kind) {
-    return fn_3_5A9F0(fn_3_5AA10(motion, kind))->mC;
+    return fn_3_5A9F0(MotionDefForKind(motion, kind))->mC;
 }
 
 int MotionParam10(int motion, int kind) {
-    return fn_3_5A9F0(fn_3_5AA10(motion, kind))->m10;
+    return fn_3_5A9F0(MotionDefForKind(motion, kind))->m10;
 }

@@ -14,7 +14,7 @@ typedef void (*FindCallback)(NetConnectTask* task, int result);
 
 extern "C" {
 void fn_800309F4(int i);
-void fn_2_925AC(NetConnectTask* task, FindCallback callback, int arg); // (CNetStartupTask.cpp)
+void AloneNetStart(NetConnectTask* task, FindCallback callback, int arg); // (CNetStartupTask.cpp)
 void fn_2_A0E88(NetConnectTask* task, FindCallback callback, int arg);
 }
 
@@ -42,7 +42,7 @@ void NetConnectTask::Update() {
     switch (mState) {
     case 5:
         if (mC == 0) {
-            fn_2_925AC(this, OnFound, 0);
+            AloneNetStart(this, OnFound, 0);
         } else {
             fn_2_A0E88(this, OnFound, 0);
         }

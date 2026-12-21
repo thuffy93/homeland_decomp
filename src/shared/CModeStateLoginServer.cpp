@@ -20,7 +20,7 @@ extern "C" {
 void fn_3_74918();
 void fn_3_5CC1C(int mode);  // clears the zone (unk_05CA5C.cpp)
 void fn_8002D210(int a);
-void fn_8002D1BC(int n);    // the progress (main.dol)
+void AddLoadingProgress(int n);    // the progress (main.dol)
 void fn_80030964(int a);
 int fn_80005F9C();          // the player's name (main.dol)
 extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocketPS (NetMsg.cpp)
@@ -204,7 +204,7 @@ static void OnLoginConnected(void* ctx, int error) {
 #else
         Socket()->Send105(sCurrent, OnLoggedIn, fn_80005F9C(), &lbl_8017C660, lbl_8017C660.m10, bind);
 #endif
-        fn_8002D1BC(10);
+        AddLoadingProgress(10);
         sCurrent->mState = 4;
     } else if (error != 0 && error >= -0x113 && error <= 0x3ED && sCurrent->mTryAlt) {
         sCurrent->mServer = lbl_8017C660.mServerAlt;
@@ -229,7 +229,7 @@ static void OnLoggedIn(void* ctx, void* reply) {
     LoginReply* r = (LoginReply*)reply;
     if (r->mError == 0) {
         StartFieldLoad(r->mMap);
-        fn_8002D1BC(10);
+        AddLoadingProgress(10);
         sCurrent->mState = 5;
     } else {
         s->OnError(r->mError);
@@ -238,7 +238,7 @@ static void OnLoggedIn(void* ctx, void* reply) {
 
 void CModeStateLoginServer::LoadField() {
     if (lbl_3_bss_497F4) {
-        fn_8002D1BC(10);
+        AddLoadingProgress(10);
         if (NetMsgBegin(0x109)) {
             NetMsgEnd();
         }
@@ -250,10 +250,10 @@ void CModeStateLoginServer::LoadField() {
 }
 
 // The host's zone data end (CZone.cpp; the state's id is 4).
-extern "C" void fn_3_60F74(CModeStateLoginServer* state) {
+extern "C" void LoginOnZoneDataEnd(CModeStateLoginServer* state) {
     if (state->mState != 9) {
         *(int*)(lbl_3_bss_54BE0 + 0x128) = 2;
-        fn_8002D1BC(10);
+        AddLoadingProgress(10);
         state->mState = 7;
     }
 }

@@ -14,9 +14,9 @@
 
 extern "C" {
 void fn_8001B56C(int value, char* out);                           // formats a number (main.dol)
-void fn_8002F36C();
+void Setup2DColoredDepth();
 void fn_8002FFD4();
-void fn_8002F5A4(s16 x, s16 y, int z, u16 w, u16 h, const TextColor* color);
+void DrawFilledRect(s16 x, s16 y, int z, u16 w, u16 h, const TextColor* color);
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 double pow(double x, double y);
@@ -63,8 +63,8 @@ void MenuMoney::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
     fn_8001B56C(mInput.mValue, number);
     static const TextColor sCursor = {0xFF, 0x64, 0x64, 0xC8};
     TextColor cursor = sCursor;
-    fn_8002F36C();
-    fn_8002F5A4(pos.x + mDigitSize * (mInput.mCount - 1 - mInput.mCursor), pos.y + (mDigitSize >> 1), 0,
+    Setup2DColoredDepth();
+    DrawFilledRect(pos.x + mDigitSize * (mInput.mCount - 1 - mInput.mCursor), pos.y + (mDigitSize >> 1), 0,
                 mDigitSize, mDigitSize >> 1, &cursor);
     fn_8002FFD4();
     lbl_804D7CDC = (s16)mDigitSize << 4;

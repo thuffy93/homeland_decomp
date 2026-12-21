@@ -26,18 +26,18 @@ double __frsqrte(double);
 void fn_80030E50(int a, int b, int c); // start a fade
 void fn_80031268(void);
 void fn_80030964(int a);
-void fn_8002FF78();
-void fn_8002F36C();
-void fn_8002F230();
+void SetScreenProjection();
+void Setup2DColoredDepth();
+void Setup2DTexturedWhite();
 void fn_8002FFD4();
 void DrawWindowBackScaled(int a, const void* style, int b, const void* rect, f32 t); // a window
 int TextPixelWidth(const char* text); // text width
-void fn_8002F5A4(s16 x, s16 y, s16 z, u16 width, u16 height, const void* color); // a filled box
-void fn_8003061C(int texture, f32 x, f32 y, f32 z);                            // a whole texture
-void fn_8003052C(int texture, const void* uv, f32 x, f32 y, f32 z);             // a texture piece
-void fn_8003040C(int texture, const void* uv, f32 x, f32 y, f32 z, f32 sx, f32 sy); // a scaled texture piece
-void fn_8002EA54(int texture, void* data); // set up a loaded texture
-void fn_8002EAC8(int texture);             // free a texture
+void DrawFilledRect(s16 x, s16 y, s16 z, u16 width, u16 height, const void* color); // a filled box
+void DrawWholeTexture(int texture, f32 x, f32 y, f32 z);                            // a whole texture
+void DrawTexturePart(int texture, const void* uv, f32 x, f32 y, f32 z);             // a texture piece
+void DrawTexturePartScaled(int texture, const void* uv, f32 x, f32 y, f32 z, f32 sx, f32 sy); // a scaled texture piece
+void SetTexture2DPalette(int texture, void* data); // set up a loaded texture
+void FreeTexture2D(int texture);             // free a texture
 void GXBegin(int prim, int fmt, u16 count);
 void PSMTXRotRad(f32 m[3][4], char axis, f32 rad);
 void PSMTXConcat(const f32 a[3][4], const f32 b[3][4], f32 ab[3][4]);
@@ -51,14 +51,14 @@ void DestroyInstance(EffectModel* model); // free a model
 EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap); // create a model group
 void StartAnimGroup(EffectModelGroup* group);
 void DestroyAnimGroup(EffectModelGroup* group); // free a model group
-void fn_800322AC(EffectModelGroup* group, EffectModel* model); // animate the model
+void ModelGroupBind(EffectModelGroup* group, EffectModel* model); // animate the model
 void fn_80036EAC(int heap);
 void ResolveSubstanceRefs(EffectModel* model, EffectModel* parent, u32 flags); // attach to a skeleton
 void fn_8003A934(EffectModel* model, int anim);
-void* fn_80015A68(MenuStack* menus); // the menu open on top, if any
-MenuStack* fn_80015538(int player);
+void* OpenMenuCount(MenuStack* menus); // the menu open on top, if any
+MenuStack* MenuStackForPlayer(int player);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-f32 fn_8000874C(const Vec2* from, const Vec2* to); // distance
+f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 extern int lbl_804605AC; // the system state
@@ -329,7 +329,7 @@ struct AtPoint : MenuPoint {
 CModeGameAccessory::CModeGameAccessory() : Mode(14), mLoader(NULL) {}
 
 void CModeGameAccessory::Enter() {
-    mMenus = fn_80015538(0);
+    mMenus = MenuStackForPlayer(0);
     mState = 0;
     mPad.mPort = 0;
     *(int*)&mPad.unk1[3] = 0;
@@ -385,8 +385,8 @@ void CModeGameAccessory::Draw() {
 
 // The backdrop: a full-screen blue fade (a draw task).
 extern "C" void DrawAccessoryBackdrop() {
-    fn_8002FF78();
-    fn_8002F36C();
+    SetScreenProjection();
+    Setup2DColoredDepth();
     static ScreenRect sScreen(0, 0, 640, 480);
     GXBegin(0x80, 0, 4);
     GX_FIFO_S16 = 0;
@@ -447,20 +447,20 @@ static inline void SetUV(UV* uv, const Sprite* s) {
 
 static inline void DrawSprite(UV* uv, const Sprite* s) {
     SetUV(uv, s);
-    fn_8003052C(0x11, uv, s->x, s->y, 900.0f);
+    DrawTexturePart(0x11, uv, s->x, s->y, 900.0f);
 }
 
 void CModeGameAccessory::DrawScreen() {
-    fn_8002FF78();
-    fn_8002F36C();
-    fn_8002F5A4(231, 35, 900, 256, 154, &COLOR_WHITE);
+    SetScreenProjection();
+    Setup2DColoredDepth();
+    DrawFilledRect(231, 35, 900, 256, 154, &COLOR_WHITE);
     int worn = mWorn[mPage];
     if (worn != 0xFF) {
         u32 slot = worn - mPage * 15;
-        fn_8002F5A4(231.0f + 51.0f * (slot % 5), 35.0f + 51.0f * (slot / 5), 900, 52, 52, &sWornColor);
+        DrawFilledRect(231.0f + 51.0f * (slot % 5), 35.0f + 51.0f * (slot / 5), 900, 52, 52, &sWornColor);
     }
-    fn_8002F230();
-    fn_8003061C(0x10, 0.0f, 0.0f, 900.0f);
+    Setup2DTexturedWhite();
+    DrawWholeTexture(0x10, 0.0f, 0.0f, 900.0f);
     UV uv;
     DrawSprite(&uv, &sTabOn[mPage]);
     for (int i = 3; i >= 0; i--) {
@@ -476,7 +476,7 @@ void CModeGameAccessory::DrawScreen() {
     SetUV(&uv, spot);
     c.a = 255.0f * blink;
     GXSetChanMatColor(4, *(TextColor*)&c);
-    fn_8003052C(0x11, &uv, spot->x, spot->y, 900.0f);
+    DrawTexturePart(0x11, &uv, spot->x, spot->y, 900.0f);
     GXSetChanMatColor(4, *(const TextColor*)&COLOR_WHITE);
     mBlink -= 0.03;
     if (mBlink <= -1.0f) {
@@ -491,7 +491,7 @@ void CModeGameAccessory::DrawScreen() {
             uv.v0 = (item / 10) * 48;
             uv.u1 = (item % 10) * 48 + 48;
             uv.v1 = (item / 10) * 48 + 48;
-            fn_8003040C(0x12, (ScreenRect*)&uv, 233.0f + off + 51.0f * (i % 5), 37.0f + off + 51.0f * (i / 5), 900.0f, s, s);
+            DrawTexturePartScaled(0x12, (ScreenRect*)&uv, 233.0f + off + 51.0f * (i % 5), 37.0f + off + 51.0f * (i / 5), 900.0f, s, s);
         }
     }
     if (mLabelFade > 0.0f) {
@@ -530,7 +530,7 @@ static void LoadTexture(int file, u32 i, void* data) {
         while (true) {
         }
     }
-    fn_8002EA54(sTextures[i], data);
+    SetTexture2DPalette(sTextures[i], data);
 }
 
 void CModeGameAccessory::Step() {
@@ -686,7 +686,7 @@ void CModeGameAccessory::Teardown() {
     }
     fn_80036EAC(5);
     for (u32 i = 0; i < 3; i++) {
-        fn_8002EAC8(sTextures[i]);
+        FreeTexture2D(sTextures[i]);
     }
 }
 
@@ -702,7 +702,7 @@ static const char sClearText[] = "\x83\x41\x83\x4e\x83\x5a\x83\x54\x83\x8a\x81\x
 static const char* sClearQuestion[1] = {sClearText};
 
 void CModeGameAccessory::Input() {
-    if (fn_80015A68(mMenus)) {
+    if (OpenMenuCount(mMenus)) {
         return;
     }
     fn_80021EEC(0, &mPad);
@@ -760,7 +760,7 @@ void CModeGameAccessory::Input() {
                 Angle a;
                 a.value = angle;
                 if (!(a.Distance(want) > 0.5235988f)) {
-                    f32 d = fn_8000874C(&from, &to);
+                    f32 d = Vec2Distance(&from, &to);
                     if (bestDist < 0.0f || bestDist > d) {
                         best = i;
                         bestDist = d;
@@ -976,7 +976,7 @@ void CModeGameAccessory::LoadFigure() {
         inst->mScale.x = s;
         inst->mScale.y = s;
         inst->mScale.z = s;
-        fn_800322AC(mFigureAnim, mFigure);
+        ModelGroupBind(mFigureAnim, mFigure);
         mFigureAnim->mAnim->mLoop = true;
     }
 }

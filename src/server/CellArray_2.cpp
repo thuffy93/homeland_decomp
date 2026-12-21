@@ -6,8 +6,8 @@
 #include "game/GodState.h"
 
 extern "C" {
-void fn_8002FF78(void);
-void fn_8002F36C(void);
+void SetScreenProjection(void);
+void Setup2DColoredDepth(void);
 void GXSetLineWidth(u8 width, int texOffsets);
 }
 
@@ -26,8 +26,8 @@ void AddLine(GodAreaTile* from, GodAreaTile* to) {
 }
 
 void DrawLines() {
-    fn_8002FF78();
-    fn_8002F36C();
+    SetScreenProjection();
+    Setup2DColoredDepth();
     GXSetLineWidth(0x12, 0);
     for (CellArrayIterator3 it = CellArrayIterator3(&gGodLines); it.IsEnd() != true; it.Next()) {
         ((GodLine*)it.Get())->Draw();

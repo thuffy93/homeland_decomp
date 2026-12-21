@@ -36,7 +36,7 @@ extern int lbl_804D7984;  // nonzero: a save is running (main.dol)
 extern u8 lbl_801ACAA4[];
 void fn_80006350(void (*done)());
 void fn_80006060(void);
-u32 fn_8001AC88(u8* p);
+u32 RandomTimeSeed(u8* p);
 }
 extern Mode* gCurrentMode;
 extern CellArray sZones;
@@ -106,7 +106,7 @@ void HostA00F8() {
     sFlag302B = 0;
     sFlag302C = 0;
     sFlag302D = 0;
-    sSaveId = fn_8001AC88(lbl_801ACAA4);
+    sSaveId = RandomTimeSeed(lbl_801ACAA4);
     for (int i = 0; i < 30; i++) {
         sRecent[i] = -1;
     }

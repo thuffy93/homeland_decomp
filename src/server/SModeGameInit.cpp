@@ -49,7 +49,7 @@ extern "C" {
 extern int lbl_804D6D48; // boot mode
 extern u8 lbl_804D6DCC;  // direct-IP mode (no master server)
 void fn_8000586C(int, int);
-void fn_8002D144(int);
+void StartLoadingScreen(int);
 void fn_8002D19C(void);
 void fn_4_6A12C(); // the network layer's frame (SNetStartupTask.cpp)
 void fn_4_6A220(void* ctx, void (*callback)(void* ctx, bool ok)); // starts it
@@ -94,30 +94,30 @@ void SModeGameInit::Enter() {
     switch (lbl_804D6D48) {
     case 17:
         if (!IsOffline()) {
-            fn_8002D144(0xD);
+            StartLoadingScreen(0xD);
         } else {
-            fn_8002D144(0x10);
+            StartLoadingScreen(0x10);
         }
         ChangeState(new (this) SModeStateInit(this));
         break;
     case 18:
         if (!IsOffline()) {
-            fn_8002D144(0xE);
+            StartLoadingScreen(0xE);
         } else {
-            fn_8002D144(0x11);
+            StartLoadingScreen(0x11);
         }
         ChangeState(new (this) SModeStateInit(this));
         break;
     case 19:
         if (!IsOffline()) {
-            fn_8002D144(0xF);
+            StartLoadingScreen(0xF);
         } else {
-            fn_8002D144(0x12);
+            StartLoadingScreen(0x12);
         }
         ChangeState(new (this) SModeStateInit(this));
         break;
     case 20:
-        fn_8002D144(0xD);
+        StartLoadingScreen(0xD);
         ChangeState(new (this) SModeStateConnectTest(this));
         break;
     }

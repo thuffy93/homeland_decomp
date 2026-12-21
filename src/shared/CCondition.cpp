@@ -18,8 +18,8 @@
 
 extern "C" {
 int ItemFormat(char* buf, int size, const char* fmt, ...);
-void fn_3_203C0(CCreature* c, int id); // a condition started (CCreature.cpp)
-void fn_3_203D8(CCreature* c, int id); // a condition ended (CCreature.cpp)
+void CreatureWarpConditionOn(CCreature* c, int id); // a condition started (CCreature.cpp)
+void CreatureWarpConditionOff(CCreature* c, int id); // a condition ended (CCreature.cpp)
 extern const u32 lbl_3_rodata_367C8; // green (unk_073700.cpp)
 extern const u32 lbl_3_rodata_367CC; // magenta (unk_073700.cpp)
 
@@ -169,7 +169,7 @@ void CCondition::PlayEnd(int id) {
 
 // A condition's name (in the action list; a kind-4 action of kind 2 has
 // its own).
-extern "C" const char* fn_3_3A794(int id, const ActionParam* param) {
+extern "C" const char* ConditionName(int id, const ActionParam* param) {
     const char* names[CONDITION_COUNT] = {
         lbl_3_rodata_26D74, lbl_3_rodata_26D78, lbl_3_rodata_26D7C, lbl_3_rodata_26D80, lbl_3_rodata_26D84,
         lbl_3_rodata_26D88, lbl_3_rodata_26D90, lbl_3_rodata_26D94, lbl_3_rodata_26D98, lbl_3_rodata_26DA0,
@@ -206,7 +206,7 @@ void CCondition::OnAdd(int id) {
         while (true) {
         }
     }
-    fn_3_203C0(mOwner, id);
+    CreatureWarpConditionOn(mOwner, id);
 }
 
 void CCondition::OnRemove(int id) {
@@ -214,5 +214,5 @@ void CCondition::OnRemove(int id) {
         while (true) {
         }
     }
-    fn_3_203D8(mOwner, id);
+    CreatureWarpConditionOff(mOwner, id);
 }

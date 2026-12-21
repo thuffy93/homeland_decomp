@@ -7,9 +7,9 @@
 extern "C" {
 void fn_80029E70(int a); // (main.dol)
 void fn_80028B98();      // reads the pads (main.dol)
-void fn_80009644();      // (main.dol)
-void fn_8000A0E4();      // (main.dol)
-void fn_80023D1C();      // (main.dol)
+void DeleteAllMenus();      // (main.dol)
+void DeleteUserFrames();      // (main.dol)
+void CancelDiscReads();      // (main.dol)
 void fn_4_66240();       // (server)
 void fn_4_66314();       // (server)
 void fn_4_663D8();       // (server)
@@ -84,8 +84,8 @@ void ServerShutdown() {
     fn_80029E70(1);
     ShutdownModeManager();
     fn_4_66314();
-    fn_80009644();
-    fn_8000A0E4();
+    DeleteAllMenus();
+    DeleteUserFrames();
     EndFrame();
     OSYieldThread();
     EndFrame();
@@ -95,9 +95,9 @@ void ServerShutdown() {
 }
 
 void ServerShutdownToScene() {
-    fn_80023D1C();
+    CancelDiscReads();
     ShutdownModeManager();
     fn_4_663D8();
-    fn_80009644();
-    fn_8000A0E4();
+    DeleteAllMenus();
+    DeleteUserFrames();
 }

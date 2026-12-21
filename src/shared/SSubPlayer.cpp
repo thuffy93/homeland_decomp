@@ -11,17 +11,15 @@
 #include "game/Camera.h"
 
 #ifdef MODULE_SERVER
-#define Player490Init fn_4_E7110
-#define Player490SetA fn_4_E74A4
-#define Player490SetB fn_4_E72FC
-#define Player490Save fn_4_E7718
+#define Player490Init SyncTechniquesToLevel
+#define Player490SetA RemoveTechniques
+#define Player490SetB AddTechniques
+#define Player490Save SaveTechniqueList
 #else
-#define fn_4_35F14 fn_2_C3B68
-#define fn_4_366B4 fn_2_C41F8
-#define Player490Init fn_2_223B8
-#define Player490SetA fn_2_226CC
-#define Player490SetB fn_2_2255C
-#define Player490Save fn_2_22884
+#define Player490Init SyncTechniquesToLevel
+#define Player490SetA RemoveTechniques
+#define Player490SetB AddTechniques
+#define Player490Save SaveTechniqueList
 #endif
 
 extern "C" {
@@ -31,7 +29,7 @@ void Player490SetA(void* obj, int count, const u8* ids);
 void Player490SetB(void* obj, int count, const u8* ids);
 void Player490Save(void* obj, void* out);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves a point along an angle
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // moves a point along an angle
 extern int lbl_804D6DA4;
 }
 extern const char* gCitizenNames[0x26C];
@@ -88,7 +86,7 @@ SSubPlayer::~SSubPlayer() {
 }
 
 // Tells the clients about it (SPlayer.cpp calls this).
-extern "C" void fn_4_35F14(SSubPlayer* p) {
+extern "C" void SendSubPlayerInfo(SSubPlayer* p) {
     u32 look = 0;
     memcpy(&look, &p->unk21, 3);
     u8 state[0x2E];
@@ -236,9 +234,9 @@ void SSubPlayer::KeepUp() {
 
 // A free spot dist away from center along angle, or turned by step, 2*step,
 // ... either way (up to tries times); 1 when found.
-extern "C" u8 fn_4_366B4(Vec2* out, SZone* zone, const Vec2* center, const f32* angle, u32 tries, f32 size, f32 dist, f32 step) {
+extern "C" u8 FindFreeSpotAround(Vec2* out, SZone* zone, const Vec2* center, const f32* angle, u32 tries, f32 size, f32 dist, f32 step) {
     *out = *center;
-    fn_800088D0(out, angle, dist);
+    StepAlongAnglePtr(out, angle, dist);
     if (zone->IsFreeSpot(out, 0, size) && !((Camera*)zone)->GetField()->IsBlocked(center, out)) {
         return 1;
     }
@@ -250,14 +248,14 @@ extern "C" u8 fn_4_366B4(Vec2* out, SZone* zone, const Vec2* center, const f32* 
         out->y = cy;
         f32 turn = step * (f32)i;
         f32 a = NormalizeAngle(base + NormalizeAngle(turn));
-        fn_800088D0(out, &a, dist);
+        StepAlongAnglePtr(out, &a, dist);
         if (zone->IsFreeSpot(out, 0, size) && !((Camera*)zone)->GetField()->IsBlocked(center, out)) {
             return 1;
         }
         out->x = cx;
         out->y = cy;
         f32 b = NormalizeAngle(base - NormalizeAngle(turn));
-        fn_800088D0(out, &b, dist);
+        StepAlongAnglePtr(out, &b, dist);
         if (zone->IsFreeSpot(out, 0, size) && !((Camera*)zone)->GetField()->IsBlocked(center, out)) {
             return 1;
         }

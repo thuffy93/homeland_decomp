@@ -99,8 +99,8 @@ int fn_80022E50(int a);
 #ifndef MODULE_SERVER
 SCreature* fn_2_C9CAC(void);
 SCreature* Partner__14SAccountPlayerFv(SCreature* player); // the player's companion
-void fn_2_91100(void);
-void fn_2_90F84(void);
+void CurrentGameMode(void);
+void GameModeEndToTitle(void);
 void Send27F__5SZoneFf(Camera* zone, f32 value); // SZone::Send27F
 #define fn_2_10651C Send27F__5SZoneFf
 #endif
@@ -215,8 +215,8 @@ u8 FlagA() {
 
 void Refresh91100() {
 #ifndef MODULE_SERVER
-    fn_2_91100();
-    fn_2_90F84();
+    CurrentGameMode();
+    GameModeEndToTitle();
 #endif
 }
 

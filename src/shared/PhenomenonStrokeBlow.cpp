@@ -5,7 +5,7 @@
 #include "game/STechnique.h"
 
 extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to); // the angle from one point to another
-extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);    // moves along an angle
+extern "C" void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);    // moves along an angle
 u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int a);                  // alone 0x200B4 (Creature_2.cpp; placeholder)
 
 // Whether the creature can't be moved (placeholder).
@@ -77,7 +77,7 @@ void PhenomenonStrokeBlow::Apply(PhenomenonResult* out) {
             }
             int i;
             for (i = 0; i < steps; i++) {
-                fn_800088D0(&pos, &dir, 1.5f);
+                StepAlongAnglePtr(&pos, &dir, 1.5f);
                 if (!CanWalkTo(mTarget, mTarget->mZone, &pos, 0)) {
                     break;
                 }

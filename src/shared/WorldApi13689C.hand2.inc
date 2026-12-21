@@ -22,7 +22,7 @@ void GiftPrepare(SCreature* c);
 void AngleBetween(f32* angle, CCreature* from, CCreature* to);
 u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int flag);
 u8 RouteRandomPoint(CameraField* field, u16 node, Vec2* out);
-extern "C" void fn_800088D0(Vec2* pos, f32* angle, f32 distance);
+extern "C" void StepAlongAnglePtr(Vec2* pos, f32* angle, f32 distance);
 void SendTechniqueAs(SCreature* owner, int id, TechniqueMsg* msg);
 
 // A walk along a hand-holding chain (as SPlayer.cpp has it).
@@ -722,7 +722,7 @@ void World1395E8(f32 dx, f32 dy) {
 void World139684(f32 distance) {
     SCreature* c = CurrentWorld13C();
     Vec2 to = c->mPos;
-    fn_800088D0(&to, &c->mFacing, distance);
+    StepAlongAnglePtr(&to, &c->mFacing, distance);
     if (distance > 0.0f) {
         c->SetMove(new (c) MoveAlgorithmMoveTo(c, &to));
     } else {
@@ -733,7 +733,7 @@ void World139684(f32 distance) {
 void World139750(f32 distance) {
     SCreature* c = CurrentWorld13C();
     Vec2 to = c->mPos;
-    fn_800088D0(&to, &c->mFacing, distance);
+    StepAlongAnglePtr(&to, &c->mFacing, distance);
     c->SetMove(new (c) MoveAlgorithmSlide(c, &to));
 }
 
@@ -741,7 +741,7 @@ void World1397DC(f32 distance) {
     SCreature* c = CurrentWorld13C();
     Vec2 to = c->mPos;
     f32 back = NormalizeAngle(3.1415927f + c->mFacing);
-    fn_800088D0(&to, &back, distance);
+    StepAlongAnglePtr(&to, &back, distance);
     c->SetMove(new (c) MoveAlgorithmBackTo(c, &to));
 }
 

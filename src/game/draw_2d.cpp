@@ -87,8 +87,8 @@ extern GXRenderModeObj lbl_801ACACC; // the render mode (video.cpp)
 
 // Textures (textures_2d.cpp, Font.cpp).
 void InitFontCaption(int a, int width, int height);
-void fn_8002EC24(int texture);
-GXTexObj* fn_8002ED08(int texture);
+void BindTexture2D(int texture);
+GXTexObj* Texture2DObj(int texture);
 extern const TexRect lbl_800F4508; // the whole texture (Font.cpp)
 }
 
@@ -199,7 +199,7 @@ int lbl_804D7D30;     // the current vertex setup (0: none)
 GXColor lbl_804D7D34; // the EFB clear colour
 s8 lbl_804D7D38;      // the clear colour changed: fill the screen with it once
 
-extern "C" void fn_8002EFF4(void) {
+extern "C" void InitDraw2D(void) {
     C_MTXOrtho(lbl_8046052C, lbl_801ACACC.efbHeight / 2, -lbl_801ACACC.efbHeight / 2,
                -lbl_801ACACC.fbWidth / 2, lbl_801ACACC.fbWidth / 2, 10.0f, 1000.0f);
     C_MTXLookAt(lbl_8046056C, &sCamPos, &sCamUp, &sCamTarget);
@@ -212,7 +212,7 @@ extern "C" void fn_8002EFF4(void) {
 }
 
 // Textured quads tinted by the material colour.
-extern "C" void fn_8002F108(void) {
+extern "C" void Setup2DTexturedTinted(void) {
     lbl_804D7D30 = 1;
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
@@ -232,7 +232,7 @@ extern "C" void fn_8002F108(void) {
 }
 
 // Textured quads modulated by the white material colour.
-extern "C" void fn_8002F230(void) {
+extern "C" void Setup2DTexturedWhite(void) {
     lbl_804D7D30 = 2;
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
@@ -253,7 +253,7 @@ extern "C" void fn_8002F230(void) {
 }
 
 // Vertex-coloured quads (3D positions).
-extern "C" void fn_8002F36C(void) {
+extern "C" void Setup2DColoredDepth(void) {
     lbl_804D7D30 = 3;
     GXSetZMode(1, 7, 0);
     GXClearVtxDesc();
@@ -273,7 +273,7 @@ extern "C" void fn_8002F36C(void) {
 }
 
 // Vertex-coloured quads (2D positions), without the depth test.
-extern "C" void fn_8002F488(void) {
+extern "C" void Setup2DColoredNoDepth(void) {
     lbl_804D7D30 = 3;
     GXSetZMode(0, 7, 0);
     GXClearVtxDesc();
@@ -293,7 +293,7 @@ extern "C" void fn_8002F488(void) {
 }
 
 // A filled rectangle.
-extern "C" void fn_8002F5A4(s16 x, s16 y, s16 z, u16 w, u16 h, const GXColor* color) {
+extern "C" void DrawFilledRect(s16 x, s16 y, s16 z, u16 w, u16 h, const GXColor* color) {
     u32 c = (color->r << 24) | ((color->g << 16) & 0xFF0000) | ((color->b << 8) & 0xFF00) |
             (color->a & 0xFF);
     GXBegin(0x80, 0, 4);
@@ -304,7 +304,7 @@ extern "C" void fn_8002F5A4(s16 x, s16 y, s16 z, u16 w, u16 h, const GXColor* co
 }
 
 // A filled rectangle with a border of the given width fading out.
-extern "C" void fn_8002F674(s16 x, s16 y, s16 z, u16 w, u16 h, u16 border,
+extern "C" void DrawFilledRectFadeBorder(s16 x, s16 y, s16 z, u16 w, u16 h, u16 border,
                             const GXColor* color) {
     u32 c = (color->r << 24) | ((color->g << 16) & 0xFF0000) | ((color->b << 8) & 0xFF00) |
             (color->a & 0xFF);
@@ -355,31 +355,31 @@ extern "C" void fn_8002F674(s16 x, s16 y, s16 z, u16 w, u16 h, u16 border,
 }
 
 extern "C" void fn_8002F9C4(int n, int texture);
-extern "C" void fn_8002FC38(void);
-extern "C" void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
+extern "C" void EndPrims2D(void);
+extern "C" void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 
 // A textured rectangle in the given colour.
-extern "C" void fn_8002F934(s16 x, s16 y, s16 z, s16 w, s16 h, const GXColor* color,
+extern "C" void DrawTexturedRectColored(s16 x, s16 y, s16 z, s16 w, s16 h, const GXColor* color,
                             int texture) {
     GXSetChanMatColor(4, *color);
     fn_8002F9C4(1, texture);
-    fn_8002FC3C(&lbl_800F4508, x, y, x + w, y + h, z);
-    fn_8002FC38();
+    EmitTexQuadS16(&lbl_800F4508, x, y, x + w, y + h, z);
+    EndPrims2D();
 }
 
 extern "C" void fn_8002F9C4(int n, int texture) {
     GXSetBlendMode(1, 1, 5, 0);
-    fn_8002EC24(texture);
+    BindTexture2D(texture);
     GXBegin(0x80, 0, n * 4);
 }
 
-extern "C" void fn_8002FA24(int n, int texture) {
-    fn_8002EC24(texture);
+extern "C" void BeginTexQuads(int n, int texture) {
+    BindTexture2D(texture);
     GXBegin(0x80, 0, n * 4);
 }
 
 extern "C" void fn_8002FA64(int n, int texture) {
-    fn_8002EC24(texture);
+    BindTexture2D(texture);
     GXBegin(0x80, 1, n * 4);
 }
 
@@ -387,7 +387,7 @@ extern "C" void fn_8002FAA4(int n, int texture, const GXColor* color) {
     GXSetChanMatColor(4, *color);
     GXSetBlendMode(1, 1, 5, 0);
     GXSetTevOp(0, 0);
-    fn_8002EC24(texture);
+    BindTexture2D(texture);
     GXBegin(0x80, 0, n * 4);
 }
 
@@ -395,7 +395,7 @@ extern "C" void fn_8002FB24(int n, int texture, const GXColor* color) {
     GXSetChanMatColor(4, *color);
     GXSetBlendMode(1, 4, 5, 0);
     GXSetTevOp(0, 0);
-    fn_8002EC24(texture);
+    BindTexture2D(texture);
     GXBegin(0x80, 0, n * 4);
 }
 
@@ -403,18 +403,18 @@ extern "C" void fn_8002FBA4(int texture, const GXColor* color) {
     GXSetChanMatColor(4, *color);
     GXSetTevOp(0, 0);
     GXSetBlendMode(1, 4, 5, 0);
-    fn_8002EC24(texture);
+    BindTexture2D(texture);
 }
 
-extern "C" void fn_8002FC08(int n) {
+extern "C" void BeginQuads2D(int n) {
     GXBegin(0x80, 0, n * 4);
 }
 
-extern "C" void fn_8002FC38(void) {
+extern "C" void EndPrims2D(void) {
 }
 
 // One textured quad (integer positions).
-extern "C" void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z) {
+extern "C" void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z) {
     Pos3s16(x0, y0, z);
     TexCoord2f32(uv->u0, uv->v0);
     Pos3s16(x1, y0, z);
@@ -426,7 +426,7 @@ extern "C" void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s
 }
 
 // One textured quad (float positions).
-extern "C" void fn_8002FCA4(const TexRect& uv, f32 x0, f32 y0, f32 x1, f32 y1, f32 z) {
+extern "C" void EmitTexQuadF32(const TexRect& uv, f32 x0, f32 y0, f32 x1, f32 y1, f32 z) {
     Pos3f32(x0, y0, z);
     TexCoord2f32(uv.u0, uv.v0);
     Pos3f32(x1, y0, z);
@@ -439,7 +439,7 @@ extern "C" void fn_8002FCA4(const TexRect& uv, f32 x0, f32 y0, f32 x1, f32 y1, f
 
 // One textured quad showing the top-left w x h pixels of the rectangle (of
 // a 256x256 texture), cropped rather than scaled.
-extern "C" void fn_8002FD0C(const TexRect* uv, s16 x, s16 y, s16 w, s16 h, s16 z) {
+extern "C" void EmitTexQuadCropped(const TexRect* uv, s16 x, s16 y, s16 w, s16 h, s16 z) {
     s16 tw;
     s16 th;
     int x1;
@@ -459,7 +459,7 @@ extern "C" void fn_8002FD0C(const TexRect* uv, s16 x, s16 y, s16 w, s16 h, s16 z
 }
 
 // One quad with texture coordinates mapping the screen at the given scale.
-extern "C" void fn_8002FE90(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z,
+extern "C" void EmitScreenMappedQuad(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z,
                             f32 scale) {
     f32 sw = 640.0f / scale;
     f32 sh = 480.0f / scale;
@@ -470,7 +470,7 @@ extern "C" void fn_8002FE90(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s
 }
 
 // Switches to the screen projection.
-extern "C" void fn_8002FF78(void) {
+extern "C" void SetScreenProjection(void) {
     GXSetProjection(lbl_8046052C, 1);
     GXLoadPosMtxImm(lbl_8046056C, 0);
     GXSetCurrentMtx(0);
@@ -482,7 +482,7 @@ extern "C" void fn_8002FFD4(void) {
     InitFontCaption(1, 640, 480);
 }
 
-extern "C" void fn_80030000(int n) {
+extern "C" void BeginLines2D(int n) {
     GXBegin(0xA8, 0, n * 2);
 }
 
@@ -493,7 +493,7 @@ extern "C" void fn_80030030(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1, u32 
     Color1u32(color);
 }
 
-extern "C" void fn_80030058(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1,
+extern "C" void EmitLine2D(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1,
                             const GXColor* color) {
     u32 c = (color->r << 24) | ((color->g << 16) & 0xFF0000) | ((color->b << 8) & 0xFF00) |
             (color->a & 0xFF);
@@ -502,7 +502,7 @@ extern "C" void fn_80030058(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1,
 }
 
 // Fills the depth buffer with the far plane, leaving the colours alone.
-extern "C" void fn_800300A0(void) {
+extern "C" void ClearDepthToFar(void) {
     GXSetColorUpdate(0);
     GXSetAlphaUpdate(0);
     GXSetBlendMode(1, 4, 5, 0);
@@ -529,8 +529,8 @@ extern "C" void fn_800300A0(void) {
 }
 
 // The texture coordinates of a pixel rectangle.
-extern "C" TexRect fn_80030228(int texture, const PixRect* rect) {
-    GXTexObj* obj = fn_8002ED08(texture);
+extern "C" TexRect PixelRectToUV(int texture, const PixRect* rect) {
+    GXTexObj* obj = Texture2DObj(texture);
     f32 w = GXGetTexObjWidth(obj);
     f32 h = GXGetTexObjHeight(obj);
     TexRect uv = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -542,14 +542,14 @@ extern "C" TexRect fn_80030228(int texture, const PixRect* rect) {
 }
 
 // A pixel rectangle of a texture drawn into a screen rectangle.
-extern "C" void fn_80030388(const TexRect* pos, int texture, const PixRect* rect, f32 z) {
+extern "C" void DrawTexturePartInRect(const TexRect* pos, int texture, const PixRect* rect, f32 z) {
     fn_8002FA64(1, texture);
-    fn_8002FCA4(fn_80030228(texture, rect), pos->u0, pos->v0, pos->u1, pos->v1, z);
-    fn_8002FC38();
+    EmitTexQuadF32(PixelRectToUV(texture, rect), pos->u0, pos->v0, pos->u1, pos->v1, z);
+    EndPrims2D();
 }
 
 // A pixel rectangle of a texture drawn at (x, y), scaled.
-extern "C" void fn_8003040C(int texture, const PixRect* rect, f32 x, f32 y, f32 z, f32 sx,
+extern "C" void DrawTexturePartScaled(int texture, const PixRect* rect, f32 x, f32 y, f32 z, f32 sx,
                             f32 sy) {
     int h = labs(rect->y1 - rect->y0);
     int w = labs(rect->x1 - rect->x0);
@@ -558,11 +558,11 @@ extern "C" void fn_8003040C(int texture, const PixRect* rect, f32 x, f32 y, f32 
     pos.v0 = y;
     pos.u1 = x + sx * w;
     pos.v1 = y + sy * h;
-    fn_80030388(&pos, texture, rect, z);
+    DrawTexturePartInRect(&pos, texture, rect, z);
 }
 
 // A pixel rectangle of a texture drawn at (x, y).
-extern "C" void fn_8003052C(int texture, const PixRect* rect, f32 x, f32 y, f32 z) {
+extern "C" void DrawTexturePart(int texture, const PixRect* rect, f32 x, f32 y, f32 z) {
     int h = labs(rect->y1 - rect->y0);
     int w = labs(rect->x1 - rect->x0);
     TexRect pos;
@@ -570,40 +570,40 @@ extern "C" void fn_8003052C(int texture, const PixRect* rect, f32 x, f32 y, f32 
     pos.v0 = y;
     pos.u1 = x + w;
     pos.v1 = y + h;
-    fn_80030388(&pos, texture, rect, z);
+    DrawTexturePartInRect(&pos, texture, rect, z);
 }
 
 // A whole texture drawn at (x, y).
-extern "C" void fn_8003061C(f32 x, f32 y, f32 z, int texture) {
-    GXTexObj* obj = fn_8002ED08(texture);
+extern "C" void DrawWholeTexture(f32 x, f32 y, f32 z, int texture) {
+    GXTexObj* obj = Texture2DObj(texture);
     f32 w = GXGetTexObjWidth(obj);
     f32 h = GXGetTexObjHeight(obj);
     fn_8002FA64(1, texture);
-    fn_8002FCA4(lbl_800F4508, x, y, x + w, y + h, z);
-    fn_8002FC38();
+    EmitTexQuadF32(lbl_800F4508, x, y, x + w, y + h, z);
+    EndPrims2D();
 }
 
 // Sets the EFB clear colour; when it changed, fills the screen with it.
-extern "C" void fn_80030724(u8 skip) {
+extern "C" void ApplyClearColor(u8 skip) {
     if (!skip) {
         if (lbl_804D7D38) {
-            fn_8002FF78();
-            fn_8002F36C();
+            SetScreenProjection();
+            Setup2DColoredDepth();
             GXSetBlendMode(0, 4, 5, 0);
-            fn_8002F5A4(0, 0, 900, 640, 480, &lbl_804D7D34);
+            DrawFilledRect(0, 0, 900, 640, 480, &lbl_804D7D34);
             lbl_804D7D38 = 0;
         }
         GXSetCopyClear(lbl_804D7D34, 0xFFFFFF);
     }
 }
 
-extern "C" void fn_800307E0(u8 r, u8 g, u8 b, u8 a);
+extern "C" void SetClearColorRGBA(u8 r, u8 g, u8 b, u8 a);
 
-extern "C" void fn_800307AC(const GXColor* color) {
-    fn_800307E0(color->r, color->g, color->b, color->a);
+extern "C" void SetClearColor(const GXColor* color) {
+    SetClearColorRGBA(color->r, color->g, color->b, color->a);
 }
 
-extern "C" void fn_800307E0(u8 r, u8 g, u8 b, u8 a) {
+extern "C" void SetClearColorRGBA(u8 r, u8 g, u8 b, u8 a) {
     lbl_804D7D34.r = r;
     lbl_804D7D34.g = g;
     lbl_804D7D34.b = b;

@@ -8,7 +8,7 @@
 #include "types.h"
 #include "game/common.h"
 
-extern "C" f32 fn_8000874C(const Vec2* a, const Vec2* b); // distance (main.dol)
+extern "C" f32 Vec2Distance(const Vec2* a, const Vec2* b); // distance (main.dol)
 
 class CCreature;
 struct Camera;
@@ -226,7 +226,7 @@ void NearIter::Next() {
         if (o == 0 || o->mInactive != 0) {
             continue;
         }
-        if (fn_8000874C(&o->mPos, &mCenter) > mRadius) {
+        if (Vec2Distance(&o->mPos, &mCenter) > mRadius) {
             continue;
         }
         return;

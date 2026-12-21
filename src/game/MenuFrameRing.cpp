@@ -3,14 +3,14 @@
 // direction pair of the stick, with the selection grown and turned to the
 // top, a caption and the selected item's help box. Item buttons choose
 // their item directly. Names are placeholders.
-// NONMATCHING: Input (98.5%) and fn_800124D8 (99.4%).
+// NONMATCHING: Input (98.5%) and DrawRingItem (99.4%).
 // - Types in Menu.h: the original tests MenuItemRing::IsEnabled's result as a
 //   byte (clrlwi.), and passes fn_8002DF28 int coordinates (no extsh). With
-//   those Input is 98.7% and fn_800124D8 99.8%.
+//   those Input is 98.7% and DrawRingItem 99.8%.
 // - Input: the rest is which registers this and the result of the choice
 //   get. Making the mCallback call in an inline of its own gives 100% with
 //   IsEnabled as a byte too; kept out, as it only wraps the call.
-// - fn_800124D8: register choices in the two rectangles and the label's
+// - DrawRingItem: register choices in the two rectangles and the label's
 //   position. Naming both left edges before the rectangles (+0.13), the
 //   turn (+0.02) and an f32 label width (+0.02) helps but is not kept; the
 //   last five instructions (the inner rectangle's offset and width swap f1
@@ -34,9 +34,9 @@ void* memcpy(void* dst, const void* src, u32 size);
 long labs(long x);
 double cos(double x);
 double sin(double x);
-void fn_8002FF78(); // 2D drawing (draw_2d.cpp)
-void fn_8002F108();
-void fn_8002FC38();
+void SetScreenProjection(); // 2D drawing (draw_2d.cpp)
+void Setup2DTexturedTinted();
+void EndPrims2D();
 void fn_8002FFD4();
 void GXSetVtxAttrFmt(int vtxfmt, int attr, int cnt, int type, u8 frac);
 void GXSetBlendMode(int type, int src, int dst, int op);
@@ -47,9 +47,9 @@ s8 fn_80022A9C(s8 dir); // the stick's direction (with repeat), -1 if none
 int TextPixelWidth(const char* text); // a text's width
 extern s16 lbl_804D7CDC;  // the text size
 extern s16 lbl_804D7CE6;  // the text spacing
-void fn_800123F4(MenuFrameRing* frame, u8 paused);
-void fn_800124D8(MenuFrameRing* frame, u32 index);
-u32 fn_80012DEC(u32 a, u32 b);
+void SetRingPaused(MenuFrameRing* frame, u8 paused);
+void DrawRingItem(MenuFrameRing* frame, u32 index);
+u32 RingSlotDistance(u32 a, u32 b);
 }
 // A pixel rectangle in a texture (draw_2d.cpp).
 struct PixRect {
@@ -70,11 +70,11 @@ struct RingVec {
 typedef f32 RingMtx[3][4];
 
 extern "C" {
-TexRect fn_80030228(int texture, const PixRect* rect);
-void fn_8002FA24(int n, int texture);
+TexRect PixelRectToUV(int texture, const PixRect* rect);
+void BeginTexQuads(int n, int texture);
 void DrawWindowBackScaled(int a, const TextColor& color, int style, const int* rect, f32 scale); // a box
-void fn_80030388(const TexRect* pos, int texture, const PixRect* rect, f32 z); // a sprite
-void fn_8003040C(int texture, const PixRect* rect, f32 x, f32 y, f32 z, f32 sx, f32 sy);
+void DrawTexturePartInRect(const TexRect* pos, int texture, const PixRect* rect, f32 z); // a sprite
+void DrawTexturePartScaled(int texture, const PixRect* rect, f32 x, f32 y, f32 z, f32 sx, f32 sy);
 void GXSetTevColorIn(int stage, int a, int b, int c, int d);
 void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
 double pow(double x, double y);
@@ -160,7 +160,7 @@ static inline void CheckItemButton(MenuFrameRing* f, PlayerPad* pad, u32 i) {
                 f->mState = 2;
                 f->mState = 3;
                 f->mTimer = 0;
-                fn_800123F4(f, 0);
+                SetRingPaused(f, 0);
             } else {
                 fn_80029D18(0x12);
             }
@@ -194,7 +194,7 @@ int MenuFrameRing::Input(PlayerPad* pad) {
                 }
             } else if (PadCancelHeld(pad)) {
                 if (mLocked) {
-                    fn_800123F4(this, 1);
+                    SetRingPaused(this, 1);
                     mFlags |= sHidden;
                 } else if (mCancelable) {
                     fn_80029D18(3);
@@ -215,7 +215,7 @@ int MenuFrameRing::Input(PlayerPad* pad) {
                         for (u32 k = 0; k < 2; k++) {
                             u32 j = (sel + sNeighbours[k]) & 7;
                             if (ItemShown(j) &&
-                                (best == -1 || fn_80012DEC(j, mSel) < fn_80012DEC(best, mSel))) {
+                                (best == -1 || RingSlotDistance(j, mSel) < RingSlotDistance(best, mSel))) {
                                 best = j;
                             }
                         }
@@ -235,7 +235,7 @@ int MenuFrameRing::Input(PlayerPad* pad) {
                 }
             }
         } else if (PadConfirmHeld(pad) || PadCancelHeld(pad)) {
-            fn_800123F4(this, 0);
+            SetRingPaused(this, 0);
             mFlags &= ~2;
         }
         break;
@@ -315,14 +315,14 @@ void MenuFrameRing::Draw() {
         return;
     }
     static PixRect sPointer(0x38, 0x98, 0x60, 0xB8);
-    fn_8002FF78();
+    SetScreenProjection();
     static const u8 sOrder[8] = {1, 3, 5, 7, 0, 2, 4, 6};
     for (u32 i = 0; i < 8; i++) {
         if (sOrder[i] != mSel) {
-            fn_800124D8(this, sOrder[i]);
+            DrawRingItem(this, sOrder[i]);
         }
     }
-    fn_800124D8(this, mSel);
+    DrawRingItem(this, mSel);
     RingVec quad[4] = {
         {20.0f, 0.0f, 0.0f},
         {-20.0f, 0.0f, 0.0f},
@@ -349,13 +349,13 @@ void MenuFrameRing::Draw() {
     PSMTXRotRad(r, 'z', -mAngle);
     PSMTXConcat(m, r, m);
     PSMTXMultVecArray(m, quad, quad, 4);
-    fn_8002F108();
+    Setup2DTexturedTinted();
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
     GXSetBlendMode(1, 4, 5, 0);
     GXSetChanMatColor(4, color);
     GXSetTevOp(0, 0);
-    TexRect uv = fn_80030228(3, &sPointer);
-    fn_8002FA24(1, 3);
+    TexRect uv = PixelRectToUV(3, &sPointer);
+    BeginTexQuads(1, 3);
     GXWGFifo.f32 = quad[0].x;
     GXWGFifo.f32 = quad[0].y;
     GXWGFifo.f32 = uv.u0;
@@ -372,7 +372,7 @@ void MenuFrameRing::Draw() {
     GXWGFifo.f32 = quad[3].y;
     GXWGFifo.f32 = uv.u0;
     GXWGFifo.f32 = uv.v1;
-    fn_8002FC38();
+    EndPrims2D();
     TextColor box = sBoxColor;
     TextColor text = lbl_804D5C8C;
     box.r = box.r * mAlpha;
@@ -404,7 +404,7 @@ void MenuFrameRing::Draw() {
         rect[1] = y;
         rect[2] = x + (int)w;
         rect[3] = y + (int)h;
-        fn_8002F108();
+        Setup2DTexturedTinted();
         DrawWindowBackScaled(0, box, 0, rect, t);
         if (t == 1.0f) {
             fn_8002FFD4();
@@ -443,7 +443,7 @@ void MenuFrameRing::Draw() {
         rect[1] = y;
         rect[2] = x + (int)w;
         rect[3] = y + (int)h;
-        fn_8002F108();
+        Setup2DTexturedTinted();
         DrawWindowBackScaled(0, box, 0, rect, t);
         if (t == 1.0f) {
             fn_8002FFD4();
@@ -462,7 +462,7 @@ int MenuFrameRing::Close() {
     return 0;
 }
 
-extern "C" void fn_800123F4(MenuFrameRing* frame, u8 paused) {
+extern "C" void SetRingPaused(MenuFrameRing* frame, u8 paused) {
     frame->mPaused = paused;
 }
 
@@ -472,7 +472,7 @@ void MenuFrameRing::SetCenter(const MenuPoint& center) {
 }
 
 // Puts the caption centred above the ring.
-extern "C" void fn_80012418(MenuFrameRing* frame) {
+extern "C" void PlaceRingCaption(MenuFrameRing* frame) {
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     frame->mCaptionPos.x = frame->mX - TextPixelWidth(frame->mText) / 2 - 8;
@@ -480,7 +480,7 @@ extern "C" void fn_80012418(MenuFrameRing* frame) {
 }
 
 // Moves the caption.
-extern "C" void fn_800124BC(MenuFrameRing* frame, int dx, int dy) {
+extern "C" void MoveRingCaption(MenuFrameRing* frame, int dx, int dy) {
     frame->mCaptionPos.x += dx;
     frame->mCaptionPos.y += dy;
 }
@@ -492,7 +492,7 @@ struct RingColor : TextColor {
 
 // Draws item index: a pill in the item's color with a smaller white one
 // on it and the label, swinging out from the centre while the ring opens.
-extern "C" void fn_800124D8(MenuFrameRing* frame, u32 index) {
+extern "C" void DrawRingItem(MenuFrameRing* frame, u32 index) {
     static PixRect sLeft(0x60, 0x98, 0x70, 0xB8);
     static PixRect sMiddle(0x70, 0x98, 0x78, 0xB8);
     static PixRect sRight(0x78, 0x98, 0x88, 0xB8);
@@ -574,18 +574,18 @@ extern "C" void fn_800124D8(MenuFrameRing* frame, u32 index) {
     innerBody.v0 = innerTop;
     innerBody.u1 = innerBody.u0 + inner * (radius - 32.0f);
     innerBody.v1 = innerTop + 32.0f * inner;
-    fn_8002F108();
+    Setup2DTexturedTinted();
     GXSetBlendMode(1, 4, 5, 0);
     GXSetTevColorIn(0, 0xF, 0xF, 0xF, 0xA);
     GXSetTevAlphaIn(0, 7, 5, 4, 7);
     GXSetChanMatColor(4, color);
-    fn_8003040C(3, &sLeft, left, top, 900.0f, scale, scale);
-    fn_80030388(&body, 3, &sMiddle, 900.0f);
-    fn_8003040C(3, &sRight, body.u1, top, 900.0f, scale, scale);
+    DrawTexturePartScaled(3, &sLeft, left, top, 900.0f, scale, scale);
+    DrawTexturePartInRect(&body, 3, &sMiddle, 900.0f);
+    DrawTexturePartScaled(3, &sRight, body.u1, top, 900.0f, scale, scale);
     GXSetChanMatColor(4, white);
-    fn_8003040C(3, &sLeft, innerLeft, innerTop, 900.0f, inner, inner);
-    fn_80030388(&innerBody, 3, &sMiddle, 900.0f);
-    fn_8003040C(3, &sRight, innerBody.u1, innerTop, 900.0f, inner, inner);
+    DrawTexturePartScaled(3, &sLeft, innerLeft, innerTop, 900.0f, inner, inner);
+    DrawTexturePartInRect(&innerBody, 3, &sMiddle, 900.0f);
+    DrawTexturePartScaled(3, &sRight, innerBody.u1, innerTop, 900.0f, inner, inner);
     const char* label = frame->mItems[index]->GetLabel(frame->mUser);
     s16 size = scale * frame->mFontSize;
     fn_8002FFD4();
@@ -597,7 +597,7 @@ extern "C" void fn_800124D8(MenuFrameRing* frame, u32 index) {
 }
 
 // How many slots apart two items are around the ring.
-extern "C" u32 fn_80012DEC(u32 a, u32 b) {
+extern "C" u32 RingSlotDistance(u32 a, u32 b) {
     u32 d = labs(a - b);
     if (d > 4) {
         d = 8 - d;

@@ -16,13 +16,12 @@
 #define sBoxTable lbl_4_rodata_17A58
 #else
 #define sBoxTable lbl_2_rodata_50650
-#define fn_4_16E90 fn_2_A691C
 #endif
 
 extern const u8 sBoxTable[]; // the box/monster table (0x4A bytes each)
-extern "C" bool fn_4_16E90(SAbioBox* box, SCreature* by, int item); // gives an item (SAbioBox.cpp)
+extern "C" bool AbioBoxGiveItem(SAbioBox* box, SCreature* by, int item); // gives an item (SAbioBox.cpp)
 u8 WorldStateQuery13C(void* obj, void* by, int kind, u16 a, s16 b);
-extern "C" s16 fn_8001A888(Random* r, s16 lo, s16 hi); // lo..hi (main.dol)
+extern "C" s16 RandomRangeS16(Random* r, s16 lo, s16 hi); // lo..hi (main.dol)
 
 // A kind's entry.
 struct BoxKind {
@@ -49,7 +48,7 @@ SAbioBoxUnstable::SAbioBoxUnstable(int a, int kind) : SAbioBox(a) {
 void SAbioBoxUnstable::SetKind(int kind) {
     mBoxKind = kind;
     BoxKind k = *(const BoxKind*)KindEntry(kind);
-    mState = fn_8001A830(&lbl_801ACAA4, k.mUsesLo, k.mUsesHi);
+    mState = RandomRangeU8(&lbl_801ACAA4, k.mUsesLo, k.mUsesHi);
     if (mState) {
         m44 = 0xFF;
     }
@@ -90,7 +89,7 @@ void SAbioBoxUnstable::Vanish() {
 void SAbioBoxUnstable::OnOpen(SCreature* by) {
     if (mPending == 0) {
         const u8* k = KindEntry(mBoxKind);
-        s16 roll = fn_8001A888(&lbl_801ACAA4, 0, *(const s16*)(k + 8));
+        s16 roll = RandomRangeS16(&lbl_801ACAA4, 0, *(const s16*)(k + 8));
         for (int i = 0; i < k[3]; i++) {
             const u8* r = k + i * 8;
             if (roll < *(const s16*)(r + 0xA)) {
@@ -99,7 +98,7 @@ void SAbioBoxUnstable::OnOpen(SCreature* by) {
             }
         }
     } else {
-        fn_4_16E90(this, by, mPending);
+        AbioBoxGiveItem(this, by, mPending);
     }
 }
 

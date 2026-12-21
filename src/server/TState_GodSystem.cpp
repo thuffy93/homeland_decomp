@@ -42,13 +42,13 @@ public:
 GodStateHandler gActingList;
 
 extern "C" {
-int fn_80015538(int a);
+int MenuStackForPlayer(int a);
 void fn_8000C980(void* a);
 u8 fn_4_6D3A8(int a);
 void fn_4_6D424(void);
 void fn_8001B56C(int value, char* out);
 int sprintf(char* out, const char* fmt, ...);
-void fn_4_139B0(const char* text, int a, int b, int c);
+void HostLogLine(const char* text, int a, int b, int c);
 void fn_4_EB2E8(void* clients);
 u8 fn_4_132E8(void);
 void fn_80029D50(int screen);
@@ -57,7 +57,7 @@ void fn_4_6564C(void); // SSocketMS.cpp
 void fn_8001878C(mpsStream* s, void* data, u32 size);
 void* fn_8001983C(void* objects, u16 id);
 void fn_8000586C(int a, int b);
-void fn_4_99890(GodState* s, const char* text); // shows a message
+void GodShowMessage(GodState* s, const char* text); // shows a message
 void fn_4_956A4(GodStateHandler* h);
 void UpdateGodSystemTask(void);
 void fn_4_96490(GodStateHandler* h, mpsStream* s);
@@ -93,7 +93,7 @@ extern const char* const lbl_4_rodata_26370;
 extern CellArray sZones;
 
 void fn_4_956A4(GodStateHandler* h) {
-    gActingList.m1BC = fn_80015538(0);
+    gActingList.m1BC = MenuStackForPlayer(0);
     for (int i = 9; i >= 0; i--) {
         h->mGodFlags[i] = 0;
     }
@@ -174,7 +174,7 @@ u8 GodStateHandler::TickShutdown() {
             char text[0xC8];
             fn_8001B56C(seconds, num);
             sprintf(text, "\x82\xa0\x82\xc6 %s\x82\xd1\x82\xe5\x82\xa4\x82\xc5 \x82\xbf\x82\xe3\x82\xa4\x82\xbe\x82\xf1\x82\xb5\x82\xdc\x82\xb7\x81\x42", num, lbl_8017CCB0);
-            fn_4_139B0(text, 0, 0, 1);
+            HostLogLine(text, 0, 0, 1);
             break;
         }
         }
@@ -259,7 +259,7 @@ void GodStateHandler::AddZone(SZone* zone) {
             if (m != 0x13 && m != 0xBF && info->mName[0] != 0) {
                 char text[0x64];
                 sprintf(text, lbl_4_rodata_2632C[0], info->mName);
-                fn_4_139B0(text, 0, 0, 1);
+                HostLogLine(text, 0, 0, 1);
             }
         }
         GodFlagSet(this, world);
@@ -376,7 +376,7 @@ SCreature* GodStateHandler::CurrentPicked() {
 // The world shuts down (with a save at the end).
 void GodStateHandler::StartShutdown() {
     if (AnyEventZone()) {
-        fn_4_99890((GodState*)mState, lbl_4_rodata_26370);
+        GodShowMessage((GodState*)mState, lbl_4_rodata_26370);
         return;
     }
     mPhase = 1;
@@ -500,7 +500,7 @@ void GodStateHandler::SaveNow() {
         StartSave(OnAutoSaved);
         return;
     }
-    fn_4_99890((GodState*)mState, lbl_4_rodata_2636C);
+    GodShowMessage((GodState*)mState, lbl_4_rodata_2636C);
 }
 
 int GodStateHandler::AddPoints(int n) {

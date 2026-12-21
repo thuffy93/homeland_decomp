@@ -26,11 +26,11 @@ int TextWindowHeight(const char* text, int size); // a text's height (main.dol)
 int TextWindowWidth(const char* text);           // its width
 void InitFrameCentered(Frame* frame, int a, u16 width, u16 height);
 void fn_80021EEC(int a, PlayerPad* pad);
-void fn_8002FF78();
-void fn_8002F108();
+void SetScreenProjection();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int count, int a, TextColor color);
-void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
-void fn_8002FC38();
+void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
+void EndPrims2D();
 extern TextColor lbl_804D5C8C;
 extern const TexRect lbl_800F47C8; // the wait mark
 extern const char* lbl_804D9694;   // the guidance texts (main.dol)
@@ -142,7 +142,7 @@ void FrameDialog::SetForm(u8 a, u8 b, const char* c) {
 #endif
 
 // The guidance for an error: its code, kind and place.
-extern "C" void fn_3_43BC(int unused, int code, int kind, int place, void* ctx, DialogCallback callback) {
+extern "C" void ShowErrorGuidance(int unused, int code, int kind, int place, void* ctx, DialogCallback callback) {
     sprintf(sText, lbl_804D9694);
     sprintf(sText + strlen(sText), lbl_804D9698, code);
     if (kind != 0xFF) {
@@ -209,13 +209,13 @@ void FrameDialog::DrawMark() {
     if (mMode == 0 && mDelay <= 0) {
         int x = mX + (mRight - mX) / 2 - 8;
         int y = mBottom;
-        fn_8002FF78();
-        fn_8002F108();
+        SetScreenProjection();
+        Setup2DTexturedTinted();
         TextColor color = sMarkColor;
         fn_8002FAA4(1, 3, color);
         int at = y + mTimer / 6;
-        fn_8002FC3C(&lbl_800F47C8, x - 0xC, at - 0xC, x + 0xC, at + 0xC, 0);
-        fn_8002FC38();
+        EmitTexQuadS16(&lbl_800F47C8, x - 0xC, at - 0xC, x + 0xC, at + 0xC, 0);
+        EndPrims2D();
         if (++mTimer > 0x12) {
             mTimer = 0;
         }

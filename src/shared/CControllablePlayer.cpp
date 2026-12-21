@@ -20,10 +20,10 @@
 //   technique 4 is stored. The callee is MenuTargetSelect's constructor;
 //   a new-expression gets the load order but stores 4 before the
 //   allocation.
-// - fn_3_1CFB0: lbl_3_data_1B0F0 (CZone's .data) is read as lis; addi;
+// - TechniqueMenuChose: lbl_3_data_1B0F0 (CZone's .data) is read as lis; addi;
 //   lbz 0; extsb (also in CMyPlayer_2); volatile, array, struct and inline
 //   reads did not reproduce it.
-// - fn_3_1D5C8: the compare tree (beq; bge; b; b) wants extra case labels
+// - TechniqueYesNoChose: the compare tree (beq; bge; b; b) wants extra case labels
 //   (case 0/2: break gives 95.4%); none are evidenced, so not used.
 // - SetStats: GetLevelUp's from/to are passed unmasked (its parameters
 //   are int-like in the original; placeholder signature shared by four
@@ -41,7 +41,7 @@
 //   locals did not give it ((u8)mLevel, an identity cast, gets 96.95).
 // - BmiRingEscape::IsEnabled: the original copies usable's zero into
 //   held (mr); CanStruggle(player) and chained assignments do not.
-// - fn_3_1D470, PsOn_0263: register order only; declaration orders,
+// - TechniqueTargetChose, PsOn_0263: register order only; declaration orders,
 //   a pair pointer and an s8 count tried.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
@@ -70,13 +70,13 @@ void AttachStateBuffers(CControllablePlayer* player); // (CMyPlayer.cpp)
 void fn_3_292A8(CControllablePlayer* player); // (CMyPlayer.cpp)
 int fn_80022728(s8 x, s8 y);                  // the stick's direction (main.dol)
 s8 fn_80022944(f32* angle, PlayerPad* pad);  // the direction pressed (main.dol)
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves pos along angle (main.dol)
-f32 fn_8000874C(const Vec2* a, const Vec2* b); // the distance (main.dol)
-u8 fn_8001A830(void* rng, u8 lo, u8 hi);      // a random number (main.dol)
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // moves pos along angle (main.dol)
+f32 Vec2Distance(const Vec2* a, const Vec2* b); // the distance (main.dol)
+u8 RandomRangeU8(void* rng, u8 lo, u8 hi);      // a random number (main.dol)
 extern u8 lbl_801ACAA4[];                     // the game's random generator
 CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at, int level); // the creature in the way
 u8 fn_3_875F4(CCreature* creature, CCreature* other);
-void fn_3_1DE74(CControllablePlayer* player, const Vec2* to); // (placeholder)
+void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* to); // (placeholder)
 void ClampHeldFacing(CCreature* creature);         // (CCreature.cpp)
 CCreature* fn_3_22EC0(CCreature* creature, int a); // the creature holding it
 extern const char* const lbl_3_rodata_26B08;
@@ -150,12 +150,12 @@ public:
 
 extern const char* gMsgMonsterEscaped;
 extern "C" {
-void fn_3_1D67C(CControllablePlayer* player); // (placeholder)
+void UpdateShownTechniques(CControllablePlayer* player); // (placeholder)
 void* fn_80013694(unsigned long size);        // Menu's operator new (main.dol)
 void fn_3_6B458(void* menu, CControllablePlayer* player, void* stack, const void* callback, const int* a, CControllablePlayer* user);
 void fn_3_6B01C(void* menu, CControllablePlayer* player, void* stack, const void* callback, CControllablePlayer* user);
-int fn_3_1CEE4(CControllablePlayer* player, int unused, void* target);
-int fn_3_1CF0C(CControllablePlayer* player, int unused, const Angle* angle);
+int AttackMenuChoseBinder(CControllablePlayer* player, int unused, void* target);
+int EscapeMenuChoseDirection(CControllablePlayer* player, int unused, const Angle* angle);
 extern const char* const lbl_3_rodata_26E3C; // "escape" (placeholder)
 extern const char* const lbl_3_rodata_26E40; // "struggle" (placeholder)
 }
@@ -246,17 +246,17 @@ public:
 extern "C" {
 void OpenImbibeBackpack(CControllablePlayer* player); // (CMyPlayer_2.cpp)
 void OpenDuplicateBackpack(CControllablePlayer* player); // (CMyPlayer_2.cpp)
-void fn_3_1EDF4(CControllablePlayer* player); // (placeholder)
+void OpenFieldTechniqueMenu(CControllablePlayer* player); // (placeholder)
 const char* CantActText();                     // why it can't (CCreature.cpp)
 u8 fn_3_84C70(const int* cls);                // whether the class needs a target menu
-CCreature* fn_3_84CF4(const int* cls, CControllablePlayer* player); // the default target
-void fn_80012418(void* frame);                // (main.dol)
-Menu* fn_80015AAC(MenuStack* stack, void* menu, s16 offset); // (main.dol)
+CCreature* UnpickedClassTarget(const int* cls, CControllablePlayer* player); // the default target
+void PlaceRingCaption(void* frame);                // (main.dol)
+Menu* MenuAtOffset(MenuStack* stack, void* menu, s16 offset); // (main.dol)
 extern s8 lbl_3_data_1B0F0;                   // (placeholder)
 extern const char* const lbl_3_rodata_26BC4;
 extern const char* const lbl_3_rodata_26BC8;
-int fn_3_1D5C8(CControllablePlayer* player, int choice, MenuRingYesNo* menu);
-int fn_3_1D470(CControllablePlayer* player, Menu* menu, CCreature* target);
+int TechniqueYesNoChose(CControllablePlayer* player, int choice, MenuRingYesNo* menu);
+int TechniqueTargetChose(CControllablePlayer* player, Menu* menu, CCreature* target);
 }
 static MenuPoint sYesNoCenter(320, 160);
 f32 NormalizeAngle(f32 angle);
@@ -348,9 +348,9 @@ extern const char* const lbl_3_data_50C4[5]; // the field menu's labels (CAbio_2
 extern const int lbl_3_data_5090[5];         // their levels (CAbio_2.cpp)
 void ForgetTechniques9DToAF(TechniqueArray* techs);   // clears (placeholder)
 void fn_3_2C220(CMyPlayer* player);       // (CMyPlayer_2.cpp)
-void fn_3_333A0(PartyObject* member);     // (CNetPlayer.cpp)
+void ClearNetPlayerLevelUpTimer(PartyObject* member);     // (CNetPlayer.cpp)
 void CancelBindView(void* object);            // (placeholder)
-void fn_80015854(MenuStack* stack);       // closes the menus (main.dol)
+void CloseAllMenus(MenuStack* stack);       // closes the menus (main.dol)
 void SetPowerShown(CCreature* creature, s16 value, int frames);
 void* fn_3_875A0(CCreature* creature);    // the first creature of a chain
 extern void* lbl_804D6FB8;                // the message log
@@ -358,7 +358,7 @@ void fn_8000C728(void* log, const char* text, int a);
 extern const char* const lbl_3_rodata_26B5C;
 extern const char* const lbl_3_rodata_26B60;
 }
-extern "C" MenuStack* fn_80015538(int player);
+extern "C" MenuStack* MenuStackForPlayer(int player);
 
 class StateCCPMeditate : public ActionStateCCP {
 public:
@@ -615,7 +615,7 @@ u8 CControllablePlayer::CanWalk() {
             if (dir != -1) {
                 if (--mConfusedTimer <= 0) {
                     mConfusedTimer = 30;
-                    dir = fn_8001A830(lbl_801ACAA4, 0, 15);
+                    dir = RandomRangeU8(lbl_801ACAA4, 0, 15);
                 } else {
                     dir = last;
                 }
@@ -651,13 +651,13 @@ u8 CControllablePlayer::CanWalk() {
                     f32 turn;
                     if (V54(&gCamera, speed, &facing.value, &turn, &distance, 1, level)) {
                         mWalkFlag = (int)(0.19634955f + 16.0f * turn / 6.2831855f) % 16;
-                        fn_800088D0(&to, &turn, distance);
+                        StepAlongAnglePtr(&to, &turn, distance);
                         mBlocked = 0;
                         walked = 1;
                     } else if (V54(&gCamera, speed, &facing.value, &turn, &distance, 1, 3)) {
                         mBlocked = 0;
                         to = mPos;
-                        fn_800088D0(&to, &facing.value, speed);
+                        StepAlongAnglePtr(&to, &facing.value, speed);
                         Vec2 at = to;
                         CCreature* other = fn_3_BDB8(&gCamera, this, &at, level);
                         if (other && !other->mMover.mActive) {
@@ -673,7 +673,7 @@ u8 CControllablePlayer::CanWalk() {
                                     (mPushTimer >= 90 ||
                                      (mPushTimer >= 45 && ((other->mType & 0x10) || fn_3_875F4(this, other))))) {
                                     to = mPos;
-                                    fn_800088D0(&to, &turn, distance);
+                                    StepAlongAnglePtr(&to, &turn, distance);
                                     walked = 1;
                                 } else if (mBumpTimer >= (u32)BumpDelay(other)) {
                                     if (mBumps < 99) {
@@ -731,7 +731,7 @@ u8 CControllablePlayer::CanWalk() {
 #pragma pop
 
 void CControllablePlayer::WalkTo(const Vec2* to, int mode) {
-    fn_3_1DE74(this, to);
+    MovePlayerDraggingHeld(this, to);
     SetModelFlag(1);
     SetControlLater(1, mode);
 }
@@ -740,7 +740,7 @@ void CControllablePlayer::WalkTo(const Vec2* to, int mode) {
 f32 CControllablePlayer::AreaDistance(const Vec2* pos) {
     CCreature* other = mType == 0x4011 ? gSubPlayer : gLocalPlayer;
     if (other) {
-        return fn_8000874C(pos, &other->mPos);
+        return Vec2Distance(pos, &other->mPos);
     }
     return 0.0f;
 }
@@ -1038,7 +1038,7 @@ void CControllablePlayer::SetInputMode(u8 mode) {
 }
 
 void CControllablePlayer::VDC() {
-    fn_3_1D67C(this);
+    UpdateShownTechniques(this);
     if (CanAct()) {
         SeekBinder();
     }
@@ -1090,7 +1090,7 @@ void CControllablePlayer::ActionMenuItemTechnique::DrawButton(const MenuPoint& p
 
 int CControllablePlayer::BindMenuItemAttack::Run(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
-    MenuCallback callback = {(int (*)(void*))fn_3_1CEE4, 0};
+    MenuCallback callback = {(int (*)(void*))AttackMenuChoseBinder, 0};
     void* menu = fn_80013694(0x2C);
     if (menu) {
         int a = 4;
@@ -1140,7 +1140,7 @@ int CControllablePlayer::BindMenuItemEscape::Run(void* user) {
         }
         ChangeState(player, new (player) StateCCPWaitMessage);
     } else {
-        MenuCallback callback = {(int (*)(void*))fn_3_1CF0C, 0};
+        MenuCallback callback = {(int (*)(void*))EscapeMenuChoseDirection, 0};
         void* menu = fn_80013694(0x34);
         if (menu) {
             fn_3_6B01C(menu, player, player->mMenu, &callback, player);
@@ -1193,7 +1193,7 @@ int CControllablePlayer::BmiRingAttack::IsEnabled(void* user) {
 
 int CControllablePlayer::BmiRingAttack::Run(void* user, Menu* menu) {
     CControllablePlayer* player = (CControllablePlayer*)user;
-    MenuCallback callback = {(int (*)(void*))fn_3_1CEE4, 0};
+    MenuCallback callback = {(int (*)(void*))AttackMenuChoseBinder, 0};
     void* m = fn_80013694(0x2C);
     if (m) {
         int a = 4;
@@ -1307,7 +1307,7 @@ int CControllablePlayer::BmiRingEscape::Run(void* user, Menu* menu) {
         }
         ChangeState(player, new (player) StateCCPWaitMessage);
     } else {
-        MenuCallback callback = {(int (*)(void*))fn_3_1CF0C, 0};
+        MenuCallback callback = {(int (*)(void*))EscapeMenuChoseDirection, 0};
         void* m = fn_80013694(0x34);
         if (m) {
             fn_3_6B01C(m, player, ((void**)menu)[1], &callback, player);
@@ -1318,7 +1318,7 @@ int CControllablePlayer::BmiRingEscape::Run(void* user, Menu* menu) {
 }
 
 // The shortcut menus' cancel handlers.
-extern "C" int fn_3_1CED4(void* user) {
+extern "C" int ShortcutMenuCancel(void* user) {
     return 1;
 }
 
@@ -1327,13 +1327,13 @@ extern "C" int fn_3_1CEDC(void* user) {
 }
 
 // The attack menu chose a binder to strike.
-extern "C" int fn_3_1CEE4(CControllablePlayer* player, int unused, void* target) {
+extern "C" int AttackMenuChoseBinder(CControllablePlayer* player, int unused, void* target) {
     BreakBind(player, target);
     return 3;
 }
 
 // The escape menu chose a direction (message 0x148).
-extern "C" int fn_3_1CF0C(CControllablePlayer* player, int unused, const Angle* angle) {
+extern "C" int EscapeMenuChoseDirection(CControllablePlayer* player, int unused, const Angle* angle) {
     Angle a = *angle;
     u16 id = player->mId;
     if (NetMsgBegin(0x148)) {
@@ -1346,7 +1346,7 @@ extern "C" int fn_3_1CF0C(CControllablePlayer* player, int unused, const Angle* 
 }
 
 // A technique chosen in the technique menu.
-extern "C" int fn_3_1CFB0(CControllablePlayer* player, MenuTechnique* menu, u8 tech) {
+extern "C" int TechniqueMenuChose(CControllablePlayer* player, MenuTechnique* menu, u8 tech) {
     int id = tech;
     player->m4BC = id;
     int cls = TechniqueClassOf(id);
@@ -1393,18 +1393,18 @@ extern "C" int fn_3_1CFB0(CControllablePlayer* player, MenuTechnique* menu, u8 t
         break;
     case 0xE2: {
         facing = player->mFacing;
-        CCreature* target = fn_3_84CF4(&cls, player);
+        CCreature* target = UnpickedClassTarget(&cls, player);
         player->UseTechnique(0xE2, &cls, target, *(int*)&facing);
         return 3;
     }
     case 0x11:
-        fn_3_1EDF4(player);
+        OpenFieldTechniqueMenu(player);
         return 0;
     case 0xE0:
         if (lbl_3_data_1B0F0 == 1) {
-            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, player, ((MenuStack**)menu)[1], (MenuRingYesNoCallback)fn_3_1D5C8, 1, 0,
+            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, player, ((MenuStack**)menu)[1], (MenuRingYesNoCallback)TechniqueYesNoChose, 1, 0,
                                                  MenuPoint(0, 0), lbl_3_rodata_26BC4);
-            fn_80012418(m->mFrame);
+            PlaceRingCaption(m->mFrame);
             return 0;
         }
         {
@@ -1415,9 +1415,9 @@ extern "C" int fn_3_1CFB0(CControllablePlayer* player, MenuTechnique* menu, u8 t
         return 1;
     case 0xE1:
         if (lbl_3_data_1B0F0 == 0) {
-            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, player, ((MenuStack**)menu)[1], (MenuRingYesNoCallback)fn_3_1D5C8, 1, 0,
+            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, player, ((MenuStack**)menu)[1], (MenuRingYesNoCallback)TechniqueYesNoChose, 1, 0,
                                                  MenuPoint(0, 0), lbl_3_rodata_26BC8);
-            fn_80012418(m->mFrame);
+            PlaceRingCaption(m->mFrame);
             return 0;
         }
         {
@@ -1428,24 +1428,24 @@ extern "C" int fn_3_1CFB0(CControllablePlayer* player, MenuTechnique* menu, u8 t
         return 1;
     }
     if (fn_3_84C70(&cls)) {
-        MenuCallback callback = {(int (*)(void*))fn_3_1D470, 0};
+        MenuCallback callback = {(int (*)(void*))TechniqueTargetChose, 0};
         void* m = fn_80013694(0x2C);
         if (m) {
             fn_3_6B458(m, player, ((void**)menu)[1], &callback, &cls, player);
         }
         return 0;
     }
-    CCreature* target = fn_3_84CF4(&cls, player);
+    CCreature* target = UnpickedClassTarget(&cls, player);
     player->UseTechnique(player->m4BC, &cls, target, 0);
     return 3;
 }
 
 // A target chosen for the technique.
-extern "C" int fn_3_1D470(CControllablePlayer* player, Menu* menu, CCreature* target) {
+extern "C" int TechniqueTargetChose(CControllablePlayer* player, Menu* menu, CCreature* target) {
     int id = player->m4BC;
     int cls = TechniqueClassOf(id);
     if (id == 0x11) {
-        Menu* list = fn_80015AAC(((MenuStack**)menu)[1], menu, -1);
+        Menu* list = MenuAtOffset(((MenuStack**)menu)[1], menu, -1);
         if (!list) {
             while (true) {
             }
@@ -1476,12 +1476,12 @@ extern "C" int fn_3_1D5B4(void* user, Menu* menu) {
 }
 
 // The yes/no ring for the technique.
-extern "C" int fn_3_1D5C8(CControllablePlayer* player, int choice, MenuRingYesNo* menu) {
+extern "C" int TechniqueYesNoChose(CControllablePlayer* player, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1: {
         int id = player->m4BC;
         int cls = TechniqueClassOf(id);
-        CCreature* target = fn_3_84CF4(&cls, player);
+        CCreature* target = UnpickedClassTarget(&cls, player);
         player->UseTechnique(id, &cls, target, 0);
         return 3;
     }
@@ -1491,7 +1491,7 @@ extern "C" int fn_3_1D5C8(CControllablePlayer* player, int choice, MenuRingYesNo
 }
 
 // Copies the techniques to the menus once the countdown ends.
-extern "C" void fn_3_1D67C(CControllablePlayer* player) {
+extern "C" void UpdateShownTechniques(CControllablePlayer* player) {
     if (player->m4B8 == 0) {
         player->mTechsShown = player->mTechs;
         player->m4B8 = -1;
@@ -1689,7 +1689,7 @@ void CControllablePlayer::V100(int reason) {
 }
 
 // Moves the player to to, dragging the creatures it holds along.
-extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
+extern "C" void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* to) {
     if (player->V74()) {
         while (true) {
         }
@@ -1802,7 +1802,7 @@ extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
 }
 
 // Techniques learned (count up to 0x13); the new ones are announced.
-extern "C" void fn_3_1E288(CControllablePlayer* player, int count, const u8* ids, u8 announce) {
+extern "C" void LearnTechniques(CControllablePlayer* player, int count, const u8* ids, u8 announce) {
     if (count > 0x13) {
         return;
     }
@@ -1832,7 +1832,7 @@ extern "C" void fn_3_1E288(CControllablePlayer* player, int count, const u8* ids
 }
 
 // An event starts; a talk in progress is put aside.
-extern "C" void fn_3_1E460(CControllablePlayer* player, u32 message) {
+extern "C" void StartPlayerEvent(CControllablePlayer* player, u32 message) {
     for (CCreature* c = (CCreature*)fn_3_875A0(player); c; c = fn_3_22EC0(c, 1)) {
         c->SetModelFlag(0);
     }
@@ -1847,7 +1847,7 @@ extern "C" void fn_3_1E460(CControllablePlayer* player, u32 message) {
     if (player->mType == 0x4011) {
         fn_3_2C220(ToMyPlayer(player));
         for (PartyList list; !list.IsDone(); list.Next()) {
-            fn_3_333A0(list.Get());
+            ClearNetPlayerLevelUpTimer(list.Get());
         }
     }
     if (player->mType == 0x4011) {
@@ -1874,8 +1874,8 @@ void CControllablePlayer::V108() {
             ReturnToNormal();
         }
     }
-    fn_80015854((MenuStack*)mMenu);
-    fn_80015854(fn_80015538(4));
+    CloseAllMenus((MenuStack*)mMenu);
+    CloseAllMenus(MenuStackForPlayer(4));
 }
 
 void CControllablePlayer::V10C() {
@@ -1984,7 +1984,7 @@ extern "C" void PsOn_0261(CControllablePlayer* player) {
 }
 
 extern "C" void PsOn_0265(CControllablePlayer* player, const u8* msg) {
-    fn_3_1E460(player, *(const u32*)(msg + 4));
+    StartPlayerEvent(player, *(const u32*)(msg + 4));
 }
 
 // The event is over.
@@ -2015,21 +2015,21 @@ extern "C" void PsOn_0268(CControllablePlayer* player) {
 }
 
 extern "C" {
-bool fn_3_1EEE8(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label);
+bool IsFieldTechEntryUnlocked(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label);
 int fn_3_1EF14(CControllablePlayer* user, MenuScrollVariable* menu);
-int fn_3_1EFA8(void* user, MenuScrollVariable* menu);
+int FieldTechMenuCancel(void* user, MenuScrollVariable* menu);
 }
 
 // The field technique menu.
-extern "C" void fn_3_1EDF4(CControllablePlayer* player) {
+extern "C" void OpenFieldTechniqueMenu(CControllablePlayer* player) {
     static MenuScrollVariableStrategy::Item sItems[5];
     for (int i = 0; i < 5; i++) {
         sItems[i].mLabel = lbl_3_data_50C4[i];
-        sItems[i].mCheck = (MenuScrollVariableStrategy::Check)fn_3_1EEE8;
+        sItems[i].mCheck = (MenuScrollVariableStrategy::Check)IsFieldTechEntryUnlocked;
         sItems[i].mHandler = (MenuScrollVariableStrategy::Handler)fn_3_1EF14;
     }
     static MenuScrollVariableStrategy::Desc sDesc = {{0, 0x14, 0xD8, 0, 0, 1}, sItems,
-                                                     (MenuScrollVariableStrategy::CancelHandler)fn_3_1EFA8};
+                                                     (MenuScrollVariableStrategy::CancelHandler)FieldTechMenuCancel};
     static s8 sInit;
     if (!sInit) {
         sDesc.mGrid.mCount = 5;
@@ -2042,13 +2042,13 @@ extern "C" void fn_3_1EDF4(CControllablePlayer* player) {
 }
 
 // Whether the player's level allows the entry.
-extern "C" bool fn_3_1EEE8(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label) {
+extern "C" bool IsFieldTechEntryUnlocked(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label) {
     return user->mExp >= lbl_3_data_5090[index];
 }
 
 extern "C" int fn_3_1EF14(CControllablePlayer* user, MenuScrollVariable* menu) {
     int cls = TechniqueClassOf(0x11);
-    MenuCallback callback = {(int (*)(void*))fn_3_1D470, 0};
+    MenuCallback callback = {(int (*)(void*))TechniqueTargetChose, 0};
     void* m = fn_80013694(0x2C);
     if (m) {
         fn_3_6B458(m, user, ((void**)menu)[1], &callback, &cls, user);
@@ -2056,12 +2056,12 @@ extern "C" int fn_3_1EF14(CControllablePlayer* user, MenuScrollVariable* menu) {
     return 0;
 }
 
-extern "C" int fn_3_1EFA8(void* user, MenuScrollVariable* menu) {
+extern "C" int FieldTechMenuCancel(void* user, MenuScrollVariable* menu) {
     return 1;
 }
 
 // The creature as a controllable player (hangs otherwise).
-extern "C" CControllablePlayer* fn_3_1EFB0(CCreature* creature) {
+extern "C" CControllablePlayer* ToControllablePlayer(CCreature* creature) {
     bool controllable = false;
     u16 type = creature->mType;
     if (type == 0x4011 || type == 0x4012) {

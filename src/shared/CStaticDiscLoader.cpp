@@ -13,7 +13,7 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_8002D1BC(int n); // the progress (main.dol)
+void AddLoadingProgress(int n); // the progress (main.dol)
 void LoadModuleFile(int file, int b, void* data, int heap, int a);
 void LoadRequiredModuleFile(int file, int b, void* data);
 void* LoadModule(u32 key, SerLoader* loader, void* buffer, int size, int align, int flag);
@@ -105,12 +105,12 @@ bool CStaticDiscLoader::ShouldLoad(int group, int index) {
 
 extern "C" void fn_3_61748(int file, int b, void* data) {
     LoadModelPackFile(file, b, data);
-    fn_8002D1BC(0xF);
+    AddLoadingProgress(0xF);
 }
 
 extern "C" void fn_3_61770(int file, int b, void* data) {
     LoadModuleFile(file, b, data, 2, 1);
-    fn_8002D1BC(5);
+    AddLoadingProgress(5);
 }
 
 extern "C" void fn_3_617A0(int file, int b, void* data) {
@@ -119,5 +119,5 @@ extern "C" void fn_3_617A0(int file, int b, void* data) {
     } else {
         LoadModuleFile(file, b, data, 2, 1);
     }
-    fn_8002D1BC(5);
+    AddLoadingProgress(5);
 }

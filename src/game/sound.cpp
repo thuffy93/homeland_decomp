@@ -53,18 +53,18 @@ void fn_80018378(void* p);
 void fn_8001B364();
 void fn_8001B3A4();
 // The disc (unk_800231B0).
-void fn_800232C8(); // lock
-u32 fn_80023394(int file); // size
-void* fn_80023480(int file, int a);
-void fn_8002350C(int file, int a, void* dst, u32 size, u32 offset);
-void fn_800235D0(int file, int a, void* dst, u32 size, u32 offset);
-void fn_80023A14(); // unlock
-void fn_80023A8C();
-u8 fn_80023DD4();
+void BeginDiscReads(); // lock
+u32 DiscFileSizeAligned(int file); // size
+void* QueueDiscReadHeap1(int file, int a);
+void QueueDiscReadPartHeap2(int file, int a, void* dst, u32 size, u32 offset);
+void QueueDiscReadPartHeap4(int file, int a, void* dst, u32 size, u32 offset);
+void WaitDiscReads(); // unlock
+void WaitDiscReadsSystemDraw();
+u8 IsDiscDriveError();
 // The streamed file cache (stream_cache.cpp) and the DSP streams (bgm_stream.cpp).
 void fn_8002BF6C();
 void fn_8002C020();
-void fn_8002C168(const char* name, int index);
+void CacheStreamFile(const char* name, int index);
 void fn_8002BD14();
 }
 
@@ -168,8 +168,8 @@ void fn_8002ABD0(Bgm* bgm);
 void fn_8002CA60(IntTween* t, s32 target, u32 steps);
 s32 fn_8002CA8C(IntTween* t);
 
-void* fn_800287C0(u32 size);
-void fn_800287E8(void* p);
+void* SoundHeapAlloc(u32 size);
+void SoundHeapFree(void* p);
 void fn_80028808();
 void fn_80028840();
 u16 fn_80028868(int group);
@@ -219,8 +219,8 @@ int fn_80029F28();
 int fn_80029F90(SoundSlot* s);
 void fn_8002A048(int sound, u8 volume, int fade);
 void fn_8002A0E8(int sound, int fade);
-void* fn_8002A110(u32 offset, u32 bytes);
-SoundGroup fn_8002A228(SoundGroupStack* st, int i);
+void* StreamSoundSampleWindow(u32 offset, u32 bytes);
+SoundGroup SoundGroupBelowTop(SoundGroupStack* st, int i);
 SoundGroup fn_8002A274(SoundGroupStack* st, int i);
 }
 
@@ -402,18 +402,18 @@ void* lbl_804D7B9C; // the sample window
 static const int sGroup0[1] = {0};
 static const int sGroup1[2] = {0x1B, 0x1C};
 
-extern "C" void* fn_800287C0(u32 size) {
+extern "C" void* SoundHeapAlloc(u32 size) {
     return fn_800182A8(1, size);
 }
 
-extern "C" void fn_800287E8(void* p) {
+extern "C" void SoundHeapFree(void* p) {
     fn_80018378(p);
 }
 
 extern "C" void fn_80028808() {
-    fn_800232C8();
-    lbl_804D7B7C = fn_80023480(0x392C, 0);
-    fn_80023A14();
+    BeginDiscReads();
+    lbl_804D7B7C = QueueDiscReadHeap1(0x392C, 0);
+    WaitDiscReads();
     fn_80028840();
 }
 
@@ -443,10 +443,10 @@ extern "C" u16 fn_8002888C(int sound) {
 extern "C" void fn_800288B4() {
     AIInit(0);
     if (lbl_804D5C58) {
-        SND_HOOKS hooks = {fn_800287C0, fn_800287E8};
+        SND_HOOKS hooks = {SoundHeapAlloc, SoundHeapFree};
         sndSetHooks(&hooks);
         sndInit(0x40, 0x10, 0x30, 1, 0, 0x900000);
-        sndSetSampleDataUploadCallback(fn_8002A110, 0x40000);
+        sndSetSampleDataUploadCallback(StreamSoundSampleWindow, 0x40000);
         lbl_804D7B88 = 0;
         switch (OSGetSoundMode()) {
         case 0:
@@ -498,7 +498,7 @@ extern "C" void fn_80028AA8() {
             c = &sChannels[i];
             state = &c->mBgm.mState;
             while (*state != 0) {
-                if (fn_80023DD4()) {
+                if (IsDiscDriveError()) {
                     break;
                 }
                 OSYieldThread();
@@ -613,8 +613,8 @@ extern "C" void fn_80028E48(int id, int slot) {
     }
     char buf[2][0x40];
     BuildBgmStreamPaths(fn_80028E1C(id), buf[0], buf[1]);
-    fn_8002C168(buf[0], slot * 2);
-    fn_8002C168(buf[1], slot * 2 + 1);
+    CacheStreamFile(buf[0], slot * 2);
+    CacheStreamFile(buf[1], slot * 2 + 1);
 }
 
 extern "C" u8 fn_80028EC4(int group) {
@@ -653,26 +653,26 @@ extern "C" void fn_80028F58(int group, int mode) {
     u16 gid = fn_80028868(group);
     SoundGroup g;
     g.mId = group;
-    fn_800232C8();
-    g.mPool = fn_80023480(file, 0);
-    g.mProject = fn_80023480(file + 1, 0);
-    g.mSampleDir = fn_80023480(file + 2, 0);
-    u32 total = lbl_804D7B8C = fn_80023394(file + 3);
+    BeginDiscReads();
+    g.mPool = QueueDiscReadHeap1(file, 0);
+    g.mProject = QueueDiscReadHeap1(file + 1, 0);
+    g.mSampleDir = QueueDiscReadHeap1(file + 2, 0);
+    u32 total = lbl_804D7B8C = DiscFileSizeAligned(file + 3);
     u32 size = total < 0x40000 ? total : 0x40000;
     switch (mode) {
     case 1:
-        fn_8002350C(file + 3, 0, lbl_804D7B9C, size, 0);
+        QueueDiscReadPartHeap2(file + 3, 0, lbl_804D7B9C, size, 0);
         break;
     case 0:
     case 2:
-        fn_800235D0(file + 3, 0, lbl_804D7B9C, size, 0);
+        QueueDiscReadPartHeap4(file + 3, 0, lbl_804D7B9C, size, 0);
         break;
     default:
         while (true) {}
     }
     pool = g.mPool;
     if (!pool || !(project = g.mProject) || !(sdir = g.mSampleDir)) {
-        fn_80023A14();
+        WaitDiscReads();
         if (g.mSampleDir) {
             fn_80018378(g.mSampleDir);
         }
@@ -685,7 +685,7 @@ extern "C" void fn_80028F58(int group, int mode) {
         fn_80018378(lbl_804D7B9C);
         return;
     }
-    fn_80023A8C();
+    WaitDiscReadsSystemDraw();
     lbl_804D7B94 = mode;
     lbl_804D7B98 = file + 3;
     lbl_804D7B88 = 0;
@@ -719,7 +719,7 @@ extern "C" void fn_800291DC() {
 }
 
 extern "C" void fn_80029294(int group) {
-    SoundGroup g = fn_8002A228(&sGroups, 0);
+    SoundGroup g = SoundGroupBelowTop(&sGroups, 0);
     if (g.mId == group) {
         fn_800291DC();
     }
@@ -730,7 +730,7 @@ extern "C" void fn_800292FC(int count, const int* groups) {
     int i = 0;
     int k = depth - 1;
     while (depth > 0 && count > 0) {
-        if (groups[i] != fn_8002A228(&sGroups, k).mId) {
+        if (groups[i] != SoundGroupBelowTop(&sGroups, k).mId) {
             break;
         }
         depth--;
@@ -1095,7 +1095,7 @@ extern "C" void fn_8002A0E8(int sound, int fade) {
 }
 
 // Streams the sample data through the 256 KiB window as MusyX uploads it.
-extern "C" void* fn_8002A110(u32 offset, u32 bytes) {
+extern "C" void* StreamSoundSampleWindow(u32 offset, u32 bytes) {
     u32 end = lbl_804D7B88 + 0x40000;
     if (offset + bytes > end && end < lbl_804D7B8C) {
         u32 kept = end - offset;
@@ -1107,27 +1107,27 @@ extern "C" void* fn_8002A110(u32 offset, u32 bytes) {
         if (pos + size > lbl_804D7B8C) {
             size = lbl_804D7B8C - pos;
         }
-        fn_800232C8();
+        BeginDiscReads();
         u8* dst = (u8*)lbl_804D7B9C + kept;
         switch (lbl_804D7B94) {
         case 1:
-            fn_8002350C(lbl_804D7B98, 0, dst, size, pos);
+            QueueDiscReadPartHeap2(lbl_804D7B98, 0, dst, size, pos);
             break;
         case 0:
         case 2:
-            fn_800235D0(lbl_804D7B98, 0, dst, size, pos);
+            QueueDiscReadPartHeap4(lbl_804D7B98, 0, dst, size, pos);
             break;
         default:
             while (true) {}
         }
-        fn_80023A14();
+        WaitDiscReads();
         return lbl_804D7B9C;
     }
     return (u8*)lbl_804D7B9C + offset - lbl_804D7B88;
 }
 
 // The group i places below the top.
-extern "C" SoundGroup fn_8002A228(SoundGroupStack* st, int i) {
+extern "C" SoundGroup SoundGroupBelowTop(SoundGroupStack* st, int i) {
     if (i < 0) {
         while (true) {}
     }

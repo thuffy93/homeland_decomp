@@ -19,11 +19,11 @@ static const u8 sFrameHidden[1] = {0x40};
 
 extern "C" {
 int sprintf(char* buf, const char* format, ...);
-void fn_80012418(void* frame);
+void PlaceRingCaption(void* frame);
 void* __ct__16FrameWorldStatusFv(void* mem); // FrameWorldStatus::FrameWorldStatus(), the game menu's panel (a 0x18-byte frame)
-u8 fn_4_33750(SCreature* c);        // kicks a player (placeholder)
+u8 KickAccountPlayer(SCreature* c);        // kicks a player (placeholder)
 void fn_4_64E48(int a);
-void fn_4_99890(GodState* s, const char* text); // shows a message (MenuRing)
+void GodShowMessage(GodState* s, const char* text); // shows a message (MenuRing)
 }
 extern const char* const lbl_4_rodata_263B4[]; // "Kick %s?"
 extern const char* const lbl_4_rodata_263B0[]; // the kick failed
@@ -167,7 +167,7 @@ public:
     virtual int Run(void* user, Menu* menu) {
         GodChargeSheet* sheet = &gGodChargeSheet;
         if (sheet->mHead == 0) {
-            fn_4_99890(Screen(), lbl_4_rodata_26330[0]);
+            GodShowMessage(Screen(), lbl_4_rodata_26330[0]);
             return 3;
         }
         OpenChargeSheetLeft(sheet->mHead, (MenuStack*)gActingList.m1BC, sheet);
@@ -183,7 +183,7 @@ public:
     virtual int Run(void* user, Menu* menu) {
         MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnRestart, 1, 0, Pt(0, 0),
                                              *(const char* const*)lbl_4_rodata_262F0);
-        fn_80012418(m->mFrame);
+        PlaceRingCaption(m->mFrame);
         return 0;
     }
 };
@@ -196,7 +196,7 @@ public:
     virtual int Run(void* user, Menu* menu) {
         MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnStart, 1, 0, Pt(0, 0),
                                              *(const char* const*)lbl_4_rodata_262F4);
-        fn_80012418(m->mFrame);
+        PlaceRingCaption(m->mFrame);
         return 0;
     }
 };
@@ -209,7 +209,7 @@ public:
     virtual int Run(void* user, Menu* menu) {
         MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnExit, 1, 0, Pt(0, 0),
                                              *(const char* const*)lbl_4_rodata_262EC);
-        fn_80012418(m->mFrame);
+        PlaceRingCaption(m->mFrame);
         return 0;
     }
 };
@@ -225,7 +225,7 @@ public:
     virtual int Run(void* user, Menu* menu) {
         MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnSave, 1, 1, Pt(0, 0),
                                              *(const char* const*)lbl_804D96CC);
-        fn_80012418(m->mFrame);
+        PlaceRingCaption(m->mFrame);
         return 0;
     }
 };
@@ -360,7 +360,7 @@ void AskKick(void* user, SCreature* c) {
     gGodGameMenu->mKick = c;
     MenuRingYesNo* m =
         new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(gGodGameMenu), OnKick, 1, 0, Pt(0, 0), sKickQuestion);
-    fn_80012418(m->mFrame);
+    PlaceRingCaption(m->mFrame);
 }
 
 int OnKick(void* user, int choice, MenuRingYesNo* menu) {
@@ -370,17 +370,17 @@ int OnKick(void* user, int choice, MenuRingYesNo* menu) {
         if (c != 0) {
             if (c->mZone != 0 && !c->mFlags48 && ((SAccountPlayer*)c)->m4EC != 0) {
                 if (c->mType == 0x8011) {
-                    if (!fn_4_33750(c)) {
-                        fn_4_99890((GodState*)gActingList.mState, lbl_4_rodata_263B0[0]);
+                    if (!KickAccountPlayer(c)) {
+                        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_263B0[0]);
                     }
                 } else {
-                    fn_4_99890((GodState*)gActingList.mState, lbl_4_rodata_263B0[0]);
+                    GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_263B0[0]);
                 }
             } else {
-                fn_4_99890((GodState*)gActingList.mState, lbl_4_rodata_263B0[0]);
+                GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_263B0[0]);
             }
         } else {
-            fn_4_99890((GodState*)gActingList.mState, lbl_4_rodata_263B0[0]);
+            GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_263B0[0]);
         }
         gGodGameMenu->Close();
         return 1;

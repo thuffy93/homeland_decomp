@@ -8,8 +8,8 @@
 #include "game/StateCCP.h"
 #include "game/Camera.h"
 
-extern "C" f32 fn_8000874C(const Vec2* from, const Vec2* to);           // distance
-extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // move along an angle
+extern "C" f32 Vec2Distance(const Vec2* from, const Vec2* to);           // distance
+extern "C" void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // move along an angle
 extern "C" void fn_80008E84(Vec3* out, const Vec2* in);                 // (x, 0, y) from a Vec2
 extern "C" void MovePointAlongAngle(Vec3* pos, const f32* angle, f32 distance); // move along an angle
 
@@ -54,7 +54,7 @@ void MotionStateCCPlasmaDash::Enter(CCreature* owner) {
     if (!(owner->mFlags23 & 0x10)) {
         owner->mFacing2E8 = owner->mFacing;
     }
-    if (fn_8000874C(&owner->mPos, &mTo) > 0.0f) {
+    if (Vec2Distance(&owner->mPos, &mTo) > 0.0f) {
         f32 angle;
         fn_800087E0(&angle, &owner->mPos, &mTo);
         if (!(owner->mFlags23 & 0x10)) {
@@ -86,7 +86,7 @@ void MotionStateCCPlasmaDash::Update(CCreature* owner) {
         return;
     }
     mPlayer.GetLength();
-    f32 dist = fn_8000874C(&mFrom, &mTo);
+    f32 dist = Vec2Distance(&mFrom, &mTo);
     f32 frame = mPlayer.mCurFrame;
     f32 total = 25.0f * (dist / 150.0f);
     f32 accelEnd = 0.8f * total;
@@ -100,7 +100,7 @@ void MotionStateCCPlasmaDash::Update(CCreature* owner) {
     }
     f32 moved = dist * t;
     Vec2 pos = mFrom;
-    fn_800088D0(&pos, &owner->mFacing, moved);
+    StepAlongAnglePtr(&pos, &owner->mFacing, moved);
     owner->mPos.x = pos.x;
     owner->mPos.y = pos.y;
     f32 stretch = t <= 0.5f ? moved : dist * (1.0f - t);

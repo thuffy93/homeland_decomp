@@ -46,17 +46,17 @@ extern TextColor lbl_804D5C88;
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 // 2D drawing (unk_8002EF60).
-void fn_8002F108();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FC38();
-void fn_8002FC3C(const TexRect* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
-void fn_8002FF78();
+void EndPrims2D();
+void EmitTexQuadS16(const TexRect* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
+void SetScreenProjection();
 void fn_8002FFD4();
 
 void fn_8002CBA0();
 void fn_8002CC98(s16 x, s16 y);
-int fn_8002D0C0();
-void fn_8002D1E4(const char* text);
+int LoadingProgressPercent();
+void SetLoadingText(const char* text);
 }
 
 int GetModeIndex();
@@ -89,7 +89,7 @@ extern "C" void fn_8002CBA0() {
     lbl_804D7CA4 = 0;
     lbl_804D7CA8 = 0;
     lbl_804D7CAC = 0;
-    fn_8002D1E4(lbl_804D95EC);
+    SetLoadingText(lbl_804D95EC);
     lbl_804D7CB0 = 0;
     lbl_804D7CB4 = 0;
 }
@@ -102,7 +102,7 @@ extern "C" void fn_8002CBF4() {
     if (lbl_804D7CA0 == 0) {
         return;
     }
-    fn_8002FF78();
+    SetScreenProjection();
     fn_8002FFD4();
     TextColor color = lbl_804D5C88;
     lbl_804D7CDC = 0x140;
@@ -126,16 +126,16 @@ extern "C" void fn_8002CC98(s16 x, s16 y) {
     int level;
     s16 h;
     s16 w;
-    if (fn_8002D0C0() >= 100) {
+    if (LoadingProgressPercent() >= 100) {
         level = 3;
     } else {
-        level = fn_8002D0C0() / 33;
+        level = LoadingProgressPercent() / 33;
         if (level >= 3) {
             level = 2;
         }
     }
-    fn_8002FF78();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DTexturedTinted();
     GXSetTevOp(0, 3);
     TextColor white = {0xFF, 0xFF, 0xFF, 0xFF};
     TextColor grey = {0x40, 0x40, 0x40, 0xFF};
@@ -161,8 +161,8 @@ extern "C" void fn_8002CC98(s16 x, s16 y) {
     pos.x = 272 - w;
     pos.y = y + (32 - h) / 2;
     fn_8002FAA4(1, 3, white);
-    fn_8002FC3C(&rect, pos.x, pos.y, pos.x + w, pos.y + h, 0);
-    fn_8002FC38();
+    EmitTexQuadS16(&rect, pos.x, pos.y, pos.x + w, pos.y + h, 0);
+    EndPrims2D();
 
     TexRect rect2;
     switch (lbl_804D7CB0) {
@@ -181,8 +181,8 @@ extern "C" void fn_8002CC98(s16 x, s16 y) {
     IconPos pos2 = {368, 0};
     pos2.y = y + (32 - h2) / 2;
     fn_8002FAA4(1, 3, white);
-    fn_8002FC3C(&rect2, pos2.x, pos2.y, pos2.x + w2, pos2.y + h2, 0);
-    fn_8002FC38();
+    EmitTexQuadS16(&rect2, pos2.x, pos2.y, pos2.x + w2, pos2.y + h2, 0);
+    EndPrims2D();
 
     IconPos pos3 = {0, 0};
     pos3.x = 272 - lamp.w;
@@ -206,19 +206,19 @@ extern "C" void fn_8002CC98(s16 x, s16 y) {
             break;
         }
         int lx = 284 + i * 24;
-        fn_8002FC3C(&lbl_800F4B98, lx, pos3.y, lx + lamp.w, pos3.y + lamp.h, 0);
-        fn_8002FC38();
+        EmitTexQuadS16(&lbl_800F4B98, lx, pos3.y, lx + lamp.w, pos3.y + lamp.h, 0);
+        EndPrims2D();
     }
 }
 
 // The load's progress in percent.
-extern "C" int fn_8002D0C0() {
+extern "C" int LoadingProgressPercent() {
     f32 p = 1.0 + 100.0f * ((f32)lbl_804D7CA4 / (f32)lbl_804D7CA8);
     return (int)((int)p > 100 ? 100.0f : p);
 }
 
 // Starts a load of the given kind.
-extern "C" void fn_8002D144(int kind) {
+extern "C" void StartLoadingScreen(int kind) {
     fn_8002CBA0();
     lbl_804D7CA0 = kind;
     int total = lbl_8016D2D8[kind];
@@ -233,14 +233,14 @@ extern "C" void fn_8002D19C() {
     fn_8002CBA0();
 }
 
-extern "C" void fn_8002D1BC(int n) {
+extern "C" void AddLoadingProgress(int n) {
     lbl_804D7CA4 += n;
     if (lbl_804D7CAC > 0L && lbl_804D7CA4 > lbl_804D7CAC) {
         lbl_804D7CA4 = lbl_804D7CAC;
     }
 }
 
-extern "C" void fn_8002D1E4(const char* text) {
+extern "C" void SetLoadingText(const char* text) {
     strcpy(lbl_8033E854, text);
 }
 

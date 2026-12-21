@@ -22,11 +22,11 @@
 // Unreferenced in this unit; kept as in the original.
 static const u32 sSTechniqueUnk[2] = {0, 0};
 
-extern "C" void* fn_80017DDC(u32 size, void* buf, u32 cap); // placement allocation with a size check (main.dol)
+extern "C" void* PlacementAlloc(u32 size, void* buf, u32 cap); // placement allocation with a size check (main.dol)
 
 // Builds an object in a technique buffer.
 inline void* operator new(u32 size, void* buf, int cap) {
-    return fn_80017DDC(size, buf, cap);
+    return PlacementAlloc(size, buf, cap);
 }
 
 // The host's chunked sender (SManualMsgSender.cpp; the object is in

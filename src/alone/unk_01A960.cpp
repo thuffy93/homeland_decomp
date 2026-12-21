@@ -8,7 +8,7 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_2_1B79C();          // the host's frame (unk_01B72C.cpp)
+void TickLocalLinkReceive();          // the host's frame (unk_01B72C.cpp)
 }
 int GetModeFrameCount();
 
@@ -49,7 +49,7 @@ extern "C" void RunLocalHostFrame(LocalClient* c) {
     int frame = GetModeFrameCount();
     if (sFrame != frame) {
         sFrame = frame;
-        fn_2_1B79C();
+        TickLocalLinkReceive();
     }
 }
 

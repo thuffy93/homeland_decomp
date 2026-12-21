@@ -4,7 +4,7 @@
 
 extern "C" {
 u32 OSGetTick(void);
-void fn_8001A608(void* rng, u32 seed);     // seeds a random generator
+void SeedRandom(void* rng, u32 seed);     // seeds a random generator
 int fn_8001A938(void* rng, int lo, int hi); // random in [lo, hi]
 }
 
@@ -31,7 +31,7 @@ void GameId::Clear() {
 
 void GameId::Generate() {
     RandomState rng;
-    fn_8001A608(&rng, OSGetTick());
+    SeedRandom(&rng, OSGetTick());
     mId = fn_8001A938(&rng, 0, 0x7FFFFFFF);
 }
 

@@ -20,12 +20,12 @@ static const f32 sUnused[2] = {0.1f, 1.7453293f};
 #endif
 
 extern "C" {
-f32 fn_8000874C(const Vec2* a, const Vec2* b);                 // the distance between two points
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);  // move along an angle
-u8 fn_3_871F0(CCreature* creature, Camera* camera, const Vec2* pos, int level);
+f32 Vec2Distance(const Vec2* a, const Vec2* b);                 // the distance between two points
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);  // move along an angle
+u8 IsCreatureInWayAt(CCreature* creature, Camera* camera, const Vec2* pos, int level);
 u8 fn_3_206D8(CCreature* c, const Vec2* pos, int level); // whether it can stand there
 f32 EffectiveWalkSpeed(CCreature* c);                             // its walking speed
-CControllablePlayer* fn_3_1EFB0(CCreature* c);
+CControllablePlayer* ToControllablePlayer(CCreature* c);
 }
 f32 NormalizeAngle(f32 angle);
 u8 IsAngleNear(f32 a, f32 b, f32 range);
@@ -53,7 +53,7 @@ void CreatureMover::Start(CCreature* creature, const Vec2* to, const f32* angle,
     mAngle = *angle;
     creature->SetControl(moving, mMode, 1, 0);
     creature->mWalkMode = mMode;
-    f32 distance = fn_8000874C(&creature->mPos, to);
+    f32 distance = Vec2Distance(&creature->mPos, to);
     int frames = distance / Speed(creature);
     if (mTimeout <= 0) {
         mTimeout = 60;
@@ -73,10 +73,10 @@ void CreatureMover::Update(CCreature* creature) {
     }
     if (mActive) {
         int level = 0;
-        if (fn_3_871F0(creature, &gCamera, &creature->mPos, 0)) {
+        if (IsCreatureInWayAt(creature, &gCamera, &creature->mPos, 0)) {
             level = 3;
         }
-        f32 distance = fn_8000874C(&creature->mPos, &mTo);
+        f32 distance = Vec2Distance(&creature->mPos, &mTo);
         if (distance < 0.1f) {
             if (mForce || fn_3_206D8(creature, &mTo, level)) {
                 Finish(creature);
@@ -112,7 +112,7 @@ void CreatureMover::Update(CCreature* creature) {
                 step = distance;
             }
             dir = angle;
-            fn_800088D0(&creature->mPos, &dir, step);
+            StepAlongAnglePtr(&creature->mPos, &dir, step);
             f32 now;
             fn_800087E0(&now, (const Vec2*)&creature->mPos, &mTo);
             if (!IsAngleNear(angle, now, 1.7453293f)) {
@@ -121,7 +121,7 @@ void CreatureMover::Update(CCreature* creature) {
                     return;
                 }
             }
-            if (fn_8000874C(&creature->mPos, &mTo) < distance) {
+            if (Vec2Distance(&creature->mPos, &mTo) < distance) {
                 nearer = 1;
             }
         }
@@ -168,7 +168,7 @@ void CreatureMover::Finish(CCreature* creature) {
             controllable = 1;
         }
         if (controllable) {
-            CControllablePlayer* p = fn_3_1EFB0(creature);
+            CControllablePlayer* p = ToControllablePlayer(creature);
             p->m434 = mAngle;
         }
         if (!IsAngleNear(creature->mFacing, creature->mFacing2E8, 1.2217306f)) {

@@ -245,7 +245,7 @@ citizens, objects) and for players moved by the host.
 - **Keepalive and timeouts** (`fn_3_7D0D0`, every frame while connected):
   every `lbl_804D9574` seconds the client sends `0x108` (no fields); if no
   message has arrived for `lbl_804D9578` seconds it fails with error 0x3ED;
-  if either of two main.dol counters (`fn_80023E2C`, `fn_8002549C`) reaches
+  if either of two main.dol counters (`DiscReadElapsedTime`, `MemoryCardOpSeconds`) reaches
   `lbl_804D957C` it fails with 0x3EF.
 - **Entering a world** (`fn_3_7D648`): `0x103` = u8 direct-IP flag, s32
   account, data[13] (player name), u16, data[4] (bytes from main.dol
@@ -270,7 +270,7 @@ Session messages handled by the socket itself (`fn_3_7D904`-`fn_3_7DBA4`):
 | 0x175 | show the "please wait" frame |
 | 0x176 | show a formatted notice with the player name (`lbl_8017CCB0`) and keep the s32 at +0x119C (affects the 0x406 error code on disconnect) |
 | 0x177 | reset +0x119C to -1 |
-| 0x178 | if the current mode is 11, call `fn_3_5E81C` |
+| 0x178 | if the current mode is 11, call `GameModeOnSaveSettings` |
 
 ## Host -> client
 

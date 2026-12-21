@@ -38,7 +38,7 @@ The disc still contains the developers' CVS metadata (`CVS/`, `movie/CVS/`, …)
 
 - **Offset table:** `lbl_800E52D4` is `u32[0x3C10]` of file offsets. These are 4-byte aligned and increase monotonically. Entry `i` spans `off[i]..off[i+1]`, which gives **15,375 entries (0x3C0F)**. The final value, 0x1FDFDEBC, is the file size minus 4.
 - **Group table:** `lbl_800E2EF8` is 2,295 `{u16 first, u16 count}` groups, covering 15,053 files. `PackDiscLoader` (`src/shared/PackDiscLoader.inc`) loads one group per `Update`.
-- **Lookup:** `fn_800237F4` / `fn_80023908` open ids below 0x3C0F as `all.bin` at `off[id]`. Higher ids are opened by name through a pointer table that is filled at runtime. **Unconfirmed:** these are probably the loose BGM `.dsp` files.
+- **Lookup:** `StartDiscFileRead` / `StartDiscPartRead` open ids below 0x3C0F as `all.bin` at `off[id]`. Higher ids are opened by name through a pointer table that is filled at runtime. **Unconfirmed:** these are probably the loose BGM `.dsp` files.
 
 `tools/allbin.py` lists and extracts entries straight from the ISO (`info`, `list [--csv]`, `extract OUTDIR [--raw | --split] [--ids …]`). Concatenating the raw entries reproduces `all.bin` byte for byte, apart from 4 trailing zero bytes after the last entry.
 
@@ -75,7 +75,7 @@ tools/allbin.py --iso ISO build-iso repl/ out.iso
 
 ### COMP compression
 
-COMP is a custom LZSS format, decompressed in the game by `Decode` / `fn_800248C8` (src/game/comp_decompress.cpp). `tools/comp.py` decompresses it; it was checked against 300 entries.
+COMP is a custom LZSS format, decompressed in the game by `Decode` / `DecompressComp` (src/game/comp_decompress.cpp). `tools/comp.py` decompresses it; it was checked against 300 entries.
 
 ```
 0x0  "COMP"

@@ -16,7 +16,7 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_80012418(void* frame);
+void PlaceRingCaption(void* frame);
 void OpenBackpack(void* player);  // opens the backpack (CMyPlayer_2.cpp)
 void fn_3_2E050(void* player);  // joins hands
 void fn_3_2E2E4(void* player);  // the singles' command
@@ -44,8 +44,8 @@ extern const char* const lbl_2_rodata_3A95C;
 extern const char* const lbl_2_rodata_3A960;
 extern const char* const lbl_2_rodata_3A964;
 struct CModeGame;
-CModeGame* fn_3_5EB6C();
-void fn_3_5E62C(CModeGame* mode, int next, int save);
+CModeGame* CurrentGameMode();
+void GameModeEnd(CModeGame* mode, int next, int save);
 #endif
 }
 
@@ -321,7 +321,7 @@ int AmiRingAsk::Run(void* user, Menu* menu) {
     return 0;
 }
 
-extern "C" int fn_3_39510();
+extern "C" int CanGoHome();
 extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat);
 
 class AmiRingRetreat : public MenuItemRing {
@@ -342,7 +342,7 @@ const char* AmiRingRetreat::GetLabel(void* user) {
 }
 
 int AmiRingRetreat::IsEnabled(void* user) {
-    return fn_3_39510();
+    return CanGoHome();
 }
 
 int AmiRingRetreat::Run(void* user, Menu* menu) {
@@ -350,7 +350,7 @@ int AmiRingRetreat::Run(void* user, Menu* menu) {
 }
 
 // Whether the player may go home from here.
-extern "C" int fn_3_39510() {
+extern "C" int CanGoHome() {
     if (!lbl_3_data_1452C || *(int*)((u8*)&gCamera + CAM_OFS(0x104)) == 0x102) {
         return 0;
     }
@@ -378,7 +378,7 @@ extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat) {
 #endif
     MenuRingYesNo* m =
         new MenuRingYesNo(MenuPoint(0x140, 0xF0), user, MenuStackOf(menu), OnGoHome, 1, 0, MenuPoint(0, 0), text);
-    fn_80012418(m->mFrame);
+    PlaceRingCaption(m->mFrame);
     return 0;
 }
 
@@ -387,7 +387,7 @@ static int OnGoHome(void* user, int choice, MenuRingYesNo* menu) {
     case 1:
 #ifdef MODULE_ALONE
         if (fn_2_74B84(*(int*)((u8*)&gCamera + 0xC0))) {
-            fn_3_5E62C(fn_3_5EB6C(), 2, 1);
+            GameModeEnd(CurrentGameMode(), 2, 1);
             return 3;
         }
 #endif

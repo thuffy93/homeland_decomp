@@ -10,8 +10,8 @@
 #define HANG() while (true) {}
 
 extern "C" {
-MenuStack* fn_80015538(int player);
-void fn_8002538C(const char* name, CardCallback cb); // removes a save file (main.dol)
+MenuStack* MenuStackForPlayer(int player);
+void MemoryCardStartRemove(const char* name, CardCallback cb); // removes a save file (main.dol)
 extern const char* lbl_804D9638; // "the save data is damaged" (main.dol)
 extern const char* lbl_804D963C; // "the save data is from another game"
 }
@@ -39,8 +39,8 @@ void ModeStartLoadPlayData::Enter() {
 }
 
 void ModeStartLoadPlayData::Exit() {
-    fn_80009644();
-    fn_8000A0E4();
+    DeleteAllMenus();
+    DeleteUserFrames();
 }
 
 void ModeStartLoadPlayData::Update() {
@@ -113,7 +113,7 @@ void ModeStartLoadPlayData::Done() {
 }
 
 void ModeStartLoadPlayData::AskErase() {
-    new MenuYesNo(sPos, this, fn_80015538(0), OnAnswer, 2, sAskErase, 1, 0);
+    new MenuYesNo(sPos, this, MenuStackForPlayer(0), OnAnswer, 2, sAskErase, 1, 0);
     mStep = 5;
 }
 
@@ -127,7 +127,7 @@ int ModeStartLoadPlayData::OnAnswer(void* user, int choice) {
 }
 
 void ModeStartLoadPlayData::Erase() {
-    fn_8002538C(lbl_8017CCB0, OnErase);
+    MemoryCardStartRemove(lbl_8017CCB0, OnErase);
     mStep = 7;
 }
 

@@ -92,32 +92,32 @@ static inline void SetLocked(u8 locked) {
 }
 
 extern "C" {
-void fn_2_72A2C();
+void StartLevelUpLog();
 void fn_2_72B34();
-void fn_2_72B44();
-void fn_2_72C40();
-u8 fn_2_72D08(char* out, int index, int line);
-u8 fn_2_72DCC(char* out, CCreature* c, u8 from, u8 to, int line);
-u8 fn_2_72FAC(char* out, CCreature* c, u8 from, u8 to, int line);
+void ShowNextLevelUpLine();
+void CloseLevelUpLog();
+u8 LevelUpLineText(char* out, int index, int line);
+u8 PlayerLevelUpLine(char* out, CCreature* c, u8 from, u8 to, int line);
+u8 SecondPlayerLevelUpLine(char* out, CCreature* c, u8 from, u8 to, int line);
 }
 
 // A frame (alone CModeGame).
-extern "C" void fn_2_729CC() {
+extern "C" void UpdateLevelUpLog() {
     switch (sState) {
     case 0:
-        fn_2_72A2C();
+        StartLevelUpLog();
         break;
     case 1:
-        fn_2_72B44();
+        ShowNextLevelUpLine();
         break;
     case 3:
-        fn_2_72C40();
+        CloseLevelUpLog();
         break;
     }
 }
 
 // Starts showing the queue when the game is idle.
-extern "C" void fn_2_72A2C() {
+extern "C" void StartLevelUpLog() {
     if (sList.mCount == 0) {
         return;
     }
@@ -133,7 +133,7 @@ extern "C" void fn_2_72A2C() {
     SetModeUpdateType(4);
     sIndex = 0;
     sLine = 0;
-    fn_2_72D08(text, 0, 0);
+    LevelUpLineText(text, 0, 0);
     fn_8000C750(lbl_804D6FB8, text, 1);
     sLine++;
     fn_8000C9AC(lbl_804D6FB8, fn_2_72B34, 0, 2, 0);
@@ -145,15 +145,15 @@ extern "C" void fn_2_72B34() {
 }
 
 // The next line (or the next creature).
-extern "C" void fn_2_72B44() {
+extern "C" void ShowNextLevelUpLine() {
     char text[0x100];
-    if (fn_2_72D08(text, sIndex, sLine)) {
+    if (LevelUpLineText(text, sIndex, sLine)) {
         fn_8000C750(lbl_804D6FB8, text, 1);
         sLine++;
     } else {
         sLine = 0;
         sIndex++;
-        if (fn_2_72D08(text, sIndex, 0)) {
+        if (LevelUpLineText(text, sIndex, 0)) {
             fn_8000C750(lbl_804D6FB8, text, 1);
             sLine++;
         } else {
@@ -167,7 +167,7 @@ extern "C" void fn_2_72B44() {
 }
 
 // Closes the log and unlocks the players.
-extern "C" void fn_2_72C40() {
+extern "C" void CloseLevelUpLog() {
     if (sTimer-- > 0) {
         return;
     }
@@ -187,15 +187,15 @@ extern "C" void fn_2_72C40() {
 }
 
 // The text of a queued creature's line.
-extern "C" u8 fn_2_72D08(char* out, int index, int line) {
+extern "C" u8 LevelUpLineText(char* out, int index, int line) {
     for (int i = 0; i < sList.mCount; i++) {
         if (i == index) {
             LevelUp e = sList[i];
             if (e.mCreature->mType == 0x4011) {
-                return fn_2_72DCC(out, e.mCreature, e.mFrom, e.mTo, line);
+                return PlayerLevelUpLine(out, e.mCreature, e.mFrom, e.mTo, line);
             }
             if (e.mCreature->mType == 0x4013) {
-                return fn_2_72FAC(out, e.mCreature, e.mFrom, e.mTo, line);
+                return SecondPlayerLevelUpLine(out, e.mCreature, e.mFrom, e.mTo, line);
             }
             break;
         }
@@ -209,7 +209,7 @@ struct StatusLine {
 };
 
 // A player's lines: its new level, the raised statuses, the new techniques.
-extern "C" u8 fn_2_72DCC(char* out, CCreature* c, u8 from, u8 to, int line) {
+extern "C" u8 PlayerLevelUpLine(char* out, CCreature* c, u8 from, u8 to, int line) {
     LevelUpInfo info;
     ((CLevelUpCreature*)c)->GetLevelUp(&info, from, to);
     if (line-- == 0) {
@@ -237,7 +237,7 @@ extern "C" u8 fn_2_72DCC(char* out, CCreature* c, u8 from, u8 to, int line) {
 }
 
 // The second player's lines: its new level, then the new techniques.
-extern "C" u8 fn_2_72FAC(char* out, CCreature* c, u8 from, u8 to, int line) {
+extern "C" u8 SecondPlayerLevelUpLine(char* out, CCreature* c, u8 from, u8 to, int line) {
     LevelUpInfo info;
     ((CLevelUpCreature*)c)->GetLevelUp(&info, from, to);
     if (line-- == 0) {
@@ -255,7 +255,7 @@ extern "C" u8 fn_2_72FAC(char* out, CCreature* c, u8 from, u8 to, int line) {
 }
 
 // Queues a level-up (CMyPlayer_2, CNetPlayer); a repeat is ignored.
-extern "C" void fn_2_730B4(CCreature* c, u8 from, u8 to) {
+extern "C" void QueueLevelUp(CCreature* c, u8 from, u8 to) {
     LevelUp e;
     e.mCreature = c;
     e.mFrom = from;

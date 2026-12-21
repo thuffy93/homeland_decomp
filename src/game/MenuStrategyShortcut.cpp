@@ -4,9 +4,9 @@
 
 extern "C" {
 // 2D drawing of the button icons (unk_8002EF60).
-void fn_8002F108();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FC38();
+void EndPrims2D();
 }
 
 // Item and button colors (MenuFrame.cpp and Font.cpp).
@@ -65,10 +65,10 @@ void MenuStrategyShortcut::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         MenuSetItemColor((frame->mFrameFlags & 1) && usable);
         item->Draw(pos, frame);
         if (mShowButtons && mTable[index]->GetButton()) {
-            fn_8002F108();
+            Setup2DTexturedTinted();
             fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
             item->DrawButton(pos);
-            fn_8002FC38();
+            EndPrims2D();
         }
     }
 }

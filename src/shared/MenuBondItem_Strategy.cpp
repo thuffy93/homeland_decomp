@@ -69,12 +69,12 @@ void* memset(void* p, int c, unsigned long n);
 void* memcpy(void* dst, const void* src, unsigned long n);
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
-void fn_8002F108();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FC3C(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a textured box (main.dol)
-void fn_8002FC38();
+void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a textured box (main.dol)
+void EndPrims2D();
 void fn_8001878C(mpsStream* stream, char* out, int size); // reads a string (main.dol)
-void fn_80012418(MenuFrame* frame); // (main.dol)
+void PlaceRingCaption(MenuFrame* frame); // (main.dol)
 extern TextColor lbl_804D919C;      // item colour
 extern TextColor lbl_804D91A0;      // greyed-out item colour
 extern TextColor lbl_804D91A4;      // mark colour, unfocused
@@ -229,11 +229,11 @@ void MenuBondItem::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame
     SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
     int i = index - 1;
     fn_8002DF28(pos.x, pos.y, 0, mEntries[i].mName);
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
     int right = frame->mRight;
-    fn_8002FC3C(mEntries[i].mBonded ? lbl_800F47E8 : lbl_800F47F8, right - 0x38, pos.y - 2, right - 0x20, pos.y + 0x16, 0);
-    fn_8002FC38();
+    EmitTexQuadS16(mEntries[i].mBonded ? lbl_800F47E8 : lbl_800F47F8, right - 0x38, pos.y - 2, right - 0x20, pos.y + 0x16, 0);
+    EndPrims2D();
 }
 
 void MenuBondItem::Strategy::Receive(mpsStream* stream) {
@@ -299,7 +299,7 @@ int OnBondSubChoice(void* bond, int choice) {
         }
         MenuRingYesNo* ring =
             new MenuRingYesNo(sCenter, menu, menu->mStack, OnBondConfirm, 1, 0, sOffset, text);
-        fn_80012418(ring->mFrame);
+        PlaceRingCaption(ring->mFrame);
         return 0;
     }
     }

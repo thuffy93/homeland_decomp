@@ -57,8 +57,8 @@ extern "C" {
 void fn_80026390(mpsStream* s, const char* tag);  // a section starts
 u8 fn_800263B0(mpsStream* s);                     // still readable
 void fn_800187B8(mpsStream* s, void* dst, int n); // reads n bytes
-void fn_8002D1BC(int n);                          // progress
-void fn_80025260(void* card, int mode, void* done);
+void AddLoadingProgress(int n);                          // progress
+void MemoryCardStartLoad(void* card, int mode, void* done);
 SCreature* fn_8001983C(void* objects, int id);    // a net object by id
 #ifdef MODULE_SERVER
 void fn_8001751C(void* p, mpsStream* s);
@@ -169,7 +169,7 @@ void StartLoad(LoadCallback done) {
         mode = 2;
     }
 #endif
-    fn_80025260(lbl_8017CCB0, mode, (void*)LoadDone);
+    MemoryCardStartLoad(lbl_8017CCB0, mode, (void*)LoadDone);
     lbl_804D79DC = 1;
     sDone = done;
     sState = 1;
@@ -177,7 +177,7 @@ void StartLoad(LoadCallback done) {
 
 void LoadDone(int err, mpsStream* s) {
     if (err == 0) {
-        fn_8002D1BC(1);
+        AddLoadingProgress(1);
         if (ReadSave(s)) {
             OpenSaveZone();
             return;
@@ -212,7 +212,7 @@ void OpenSaveZone() {
 
 void PlacePartyIfLoaded() {
     if (SBC_10749C()) {
-        fn_8002D1BC(1);
+        AddLoadingProgress(1);
         PlaceParty();
     }
 }
@@ -265,12 +265,12 @@ void WaitArrival() {
         SaveEntry* e = &sEntries[i];
         if (e->mArrived == 0 && !(*((u8*)e->mCreature + 0x48) & 1)) {
             e->mArrived = 1;
-            fn_8002D1BC(1);
+            AddLoadingProgress(1);
         }
     }
     if (SBC_109F80()) {
         if ((u32)sCount < PLAYER_MAX) {
-            fn_8002D1BC(PLAYER_MAX - sCount);
+            AddLoadingProgress(PLAYER_MAX - sCount);
         }
         FinishLoad();
     }

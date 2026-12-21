@@ -156,7 +156,7 @@ long labs(long x);
 s64 OSGetTime();
 double sin(double);
 double cos(double);
-MenuStack* fn_80015538(int player);
+MenuStack* MenuStackForPlayer(int player);
 void LoadModulePack(int file, int b, void* pack, int heap, u8 must);
 void LoadModuleFile(int file, int b, void* data, int heap, u8 must);
 void* LoadModule(u32 id, DataStream* stream, void* buffer, u32 size, int heap, u8 must);
@@ -166,19 +166,19 @@ void DestroyInstance(SceneModel* model); // frees a model
 SceneModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap);
 void StartAnimGroup(SceneModelGroup* group);
 void DestroyAnimGroup(SceneModelGroup* group);
-void fn_800322AC(SceneModelGroup* group, SceneModel* model);
+void ModelGroupBind(SceneModelGroup* group, SceneModel* model);
 void fn_80036EAC(int heap);
 void fn_8003A888(SceneModel* model, int a);
 void fn_8003A9F4(SceneModel* model, int a);
 void TintSubstanceMaterials(SceneModel* model, RGBA* color);
 void ProjectToScreen(void* pos); // to the screen
 Color fn_80007D08(const Color& a, const Color& b, f32 t); // colour lerp
-void fn_8003052C(int texture, const void* uv, f32 x, f32 y, f32 z);
-void fn_8002FF78();
-void fn_8002F230();
+void DrawTexturePart(int texture, const void* uv, f32 x, f32 y, f32 z);
+void SetScreenProjection();
+void Setup2DTexturedWhite();
 void fn_8002FFD4();
-void fn_8002F36C();
-void fn_8002F674(int x, int y, int z, u16 width, int height, int r, RGBA* color);
+void Setup2DColoredDepth();
+void DrawFilledRectFadeBorder(int x, int y, int z, u16 width, int height, int r, RGBA* color);
 int fn_8002DF28(int x, int y, int color, const char* format, ...);
 int TextPixelWidth(const char* text); // text width
 void GXSetChanMatColor(int chan, RGBA color);
@@ -203,8 +203,8 @@ void fn_800061A4(const char* fileName, void (*cb)(int result)); // creates the s
 void fn_80006AFC(const char* name);  // picks the save file
 u8 fn_80006728(mpsStream* s);        // reads the save data's summary
 void fn_80005D5C();
-void fn_8002531C(const char* name, void (*cb)(int result, MemoryCardFile* files, int count));
-void fn_80025260(const char* name, int slot, void (*cb)(int result, mpsStream* s));
+void MemoryCardStartFind(const char* name, void (*cb)(int result, MemoryCardFile* files, int count));
+void MemoryCardStartLoad(const char* name, int slot, void (*cb)(int result, mpsStream* s));
 u8 fn_80025620(s32 chan);
 extern int lbl_804605AC;         // the fade state
 extern s8 lbl_804D798C;          // a card is in use
@@ -332,7 +332,7 @@ ModeStartCreatePlayData::ModeStartCreatePlayData(u8 save) : Mode(3), mLoader(NUL
 }
 
 void ModeStartCreatePlayData::Enter() {
-    mStack = fn_80015538(0);
+    mStack = MenuStackForPlayer(0);
     mStep = 0;
     mNext = 0;
     mGender = 0;
@@ -380,13 +380,13 @@ extern "C" void DrawPickedCharLabel() {
     if (m->mId != 3) {
         HANG();
     }
-    fn_8002FF78();
-    fn_8002F230();
+    SetScreenProjection();
+    Setup2DTexturedWhite();
     if (m->mStep == 2) {
         if (0.0f == m->mSlide) {
-            fn_8003052C(3, &sGirlUv, 300.0f, 250.0f, 900.0f);
+            DrawTexturePart(3, &sGirlUv, 300.0f, 250.0f, 900.0f);
         } else if (1.0f == m->mSlide) {
-            fn_8003052C(3, &sBoyUv, 316.0f, 250.0f, 900.0f);
+            DrawTexturePart(3, &sBoyUv, 316.0f, 250.0f, 900.0f);
         }
     }
     if (m->mCamera && m->mNameFade > 0.0f) {
@@ -394,14 +394,14 @@ extern "C" void DrawPickedCharLabel() {
         Pos3 pos = m->mChars[m->mGender]->Instance()->mPos;
         ProjectToScreen(&pos);
         pos.y += 40.0f;
-        fn_8002FF78();
+        SetScreenProjection();
         lbl_804D7CDC = 320;
         lbl_804D7CE6 = 2;
         int w = TextPixelWidth(lbl_8017CCD0);
         sNameBack.a = 0.5019608f * alpha;
-        fn_8002F36C();
+        Setup2DColoredDepth();
         int half = w / 2;
-        fn_8002F674(pos.x - half, pos.y - 10.0f, 0, w, 20, 8, &sNameBack);
+        DrawFilledRectFadeBorder(pos.x - half, pos.y - 10.0f, 0, w, 20, 8, &sNameBack);
         fn_8002FFD4();
         RGBA c = lbl_804D5C88;
         c.a = alpha;
@@ -456,7 +456,7 @@ void ModeStartCreatePlayData::Step() {
     case 5:
         ResetFiles();
         if (fn_80025620(lbl_804D7988)) {
-            fn_8002531C(lbl_800F4350, OnFind);
+            MemoryCardStartFind(lbl_800F4350, OnFind);
             mStep = 6;
         } else {
             Confirm();
@@ -467,7 +467,7 @@ void ModeStartCreatePlayData::Step() {
         mStep = 8;
         break;
     case 8:
-        fn_80025260(sFiles[mFileIndex].mName, 0, OnRead);
+        MemoryCardStartLoad(sFiles[mFileIndex].mName, 0, OnRead);
         mStep = 9;
         break;
     case 11:
@@ -709,7 +709,7 @@ void ModeStartCreatePlayData::SetAnims() {
             HANG();
         }
         StartAnimGroup(mAnims[i]);
-        fn_800322AC(mAnims[i], mChars[i]);
+        ModelGroupBind(mAnims[i], mChars[i]);
         mAnims[i]->mAnim->mLoop = 1;
     }
 }

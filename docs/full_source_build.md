@@ -74,7 +74,7 @@ The generated files shrink as units get their data defined in source. Delete the
 - **Global in the original, `static` in the source:** `ApplyTransform` (MotionStateCCFeatTransform), `CanFollowAlone`/`CanFollowCheck` (SPlayer).
 - **Alone names for client address names:**
   - `fn_3_69F90` → `fn_2_808EC` (include/alone/CMyPlayer_2.h);
-  - `fn_3_1CED4`/`fn_3_1CEDC` in CSubPlayer.
+  - `ShortcutMenuCancel`/`fn_3_1CEDC` in CSubPlayer.
   - Alone's ring table has a null where the client has its single-CS ring (CMyPlayer_2).
 
 ### Declaration fixes found by the full-source link

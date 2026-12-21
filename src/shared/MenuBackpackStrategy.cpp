@@ -17,13 +17,13 @@ u8 fn_3_2C5B0(BackpackOwner* owner, int* slot, Item* item); // equipped in slot
 u8 fn_3_2D0CC(BackpackOwner* owner);                 // money shown separately
 int UseBackpackItem(BackpackOwner* owner, Menu* menu, Item* item);
 Item* fn_8001983C(void* objects, u16 id);            // object by ID (main.dol)
-Menu* fn_80015AAC(MenuStack* stack, Menu* menu, int offset); // (main.dol)
-void fn_800159E8(MenuStack* stack, Menu* menu);              // (main.dol)
+Menu* MenuAtOffset(MenuStack* stack, Menu* menu, int offset); // (main.dol)
+void CloseMenusFrom(MenuStack* stack, Menu* menu);              // (main.dol)
 u8 fn_8000FA7C(MenuFrame* frame);                    // (main.dol)
-void fn_8002F108();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FD0C(u8* texture, s16 x, s16 y, int w, int h, int flags);
-void fn_8002FC38();
+void EmitTexQuadCropped(u8* texture, s16 x, s16 y, int w, int h, int flags);
+void EndPrims2D();
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 long labs(long n);
@@ -76,9 +76,9 @@ void MenuBackpackStrategy::OnChanged() {
     MenuFrameRowCol* frame = (MenuFrameRowCol*)mMenu->mFrame;
     frame->SetCount(Count());
     if (mSelected != 0xFFFF && !Reselect(mSelected)) {
-        Menu* next = fn_80015AAC(mMenu->mStack, mMenu, 1);
+        Menu* next = MenuAtOffset(mMenu->mStack, mMenu, 1);
         if (next) {
-            fn_800159E8(mMenu->mStack, next);
+            CloseMenusFrom(mMenu->mStack, next);
         }
     }
 }
@@ -178,10 +178,10 @@ void MenuBackpackStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
             room -= 0x10;
         }
         int w = room > 0x38 ? 0x38 : room;
-        fn_8002F108();
+        Setup2DTexturedTinted();
         fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
-        fn_8002FD0C(lbl_800F45A8, x, y, w, 0x18, 0);
-        fn_8002FC38();
+        EmitTexQuadCropped(lbl_800F45A8, x, y, w, 0x18, 0);
+        EndPrims2D();
         frame->BeginText();
     }
 }

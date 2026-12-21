@@ -23,9 +23,9 @@ extern "C" {
 void FadeLayerOut(int a, s16 b);
 void StartSpecialFade(int frames);
 void fn_3_5A7D4();
-void fn_3_60F74(ModeState* state);
-void fn_3_5E794(Mode* mode);
-void fn_3_5E7C4(Mode* mode);
+void LoginOnZoneDataEnd(ModeState* state);
+void GameModeEnteredZone(Mode* mode);
+void GameModeMoveZone(Mode* mode);
 void fn_3_2CDD8(CMyPlayer* p);
 void LeaveByExit(CCreature* c, int kind);
 void ArriveByEntrance(CCreature* c, int kind);
@@ -159,7 +159,7 @@ extern "C" void fn_3_825B0() {
 }
 
 extern "C" void PsOn_02C2() {
-    fn_3_60F74(ModeState::GetIfId(&gCurrentMode->mState, 4));
+    LoginOnZoneDataEnd(ModeState::GetIfId(&gCurrentMode->mState, 4));
 }
 
 extern "C" void PsOn_02C3(const u8* msg) {
@@ -178,7 +178,7 @@ extern "C" void PsOn_02C4() {
     if (p->GetInputMode() == 8) {
         p->ReturnToNormal();
     }
-    fn_3_5E794(mode);
+    GameModeEnteredZone(mode);
     gInputLocked = 0;
 }
 
@@ -236,7 +236,7 @@ extern "C" void fn_3_82900() {
             }
         }
     }
-    fn_3_5E7C4(mode);
+    GameModeMoveZone(mode);
     gInputLocked = 1;
 }
 
@@ -306,7 +306,7 @@ extern "C" void PsOn_02C9() {
             }
         }
     }
-    fn_3_5E794(mode);
+    GameModeEnteredZone(mode);
     gInputLocked = 6;
 }
 

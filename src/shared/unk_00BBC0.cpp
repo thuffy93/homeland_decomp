@@ -17,8 +17,8 @@
 #include "game/common.h"
 
 extern "C" {
-u8 fn_3_8729C(CCreature* self, const Vec2* to, CCreature* other, int mode); // whether other is in the way
-f32 fn_8000874C(const Vec2* a, const Vec2* b); // the distance between two points
+u8 IsCreatureBlockingAt(CCreature* self, const Vec2* to, CCreature* other, int mode); // whether other is in the way
+f32 Vec2Distance(const Vec2* a, const Vec2* b); // the distance between two points
 }
 u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how); // SerLoader.cpp
 
@@ -94,7 +94,7 @@ extern "C" void fn_3_BCE4(Camera* camera, u16 node, u8 used, u32 kind) {
 }
 
 // Clears the nodes without a link.
-extern "C" void fn_3_BD2C(Camera* camera) {
+extern "C" void ClearUnlinkedRouteNodes(Camera* camera) {
     Zone* zone = ZoneOf(camera);
     u32 n = NodeCount(&zone->mLoader);
     for (u32 i = 0; i < n; i++) {
@@ -114,8 +114,8 @@ extern "C" CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at,
     f32 bestDist = -1.0f;
     while (it.mCur < it.mEnd) {
         CCreature* c = *it.mCur;
-        if (c != self && fn_3_8729C(self, at, c, level)) {
-            f32 d = fn_8000874C(&c->mPos, at);
+        if (c != self && IsCreatureBlockingAt(self, at, c, level)) {
+            f32 d = Vec2Distance(&c->mPos, at);
             if (bestDist < 0.0f || bestDist > d) {
                 bestDist = d;
                 best = c;

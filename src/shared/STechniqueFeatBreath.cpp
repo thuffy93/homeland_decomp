@@ -36,16 +36,16 @@ Phenomenon* STechniqueFeatBreath::MakePhenomenon(SCreature* owner, u8 middle) {
     int amount;
     switch (mId) {
     case 0x56:
-        amount = fn_8001AB7C(&lbl_801ACAA4, 0, 0xF, middle) + 0x28;
+        amount = RandomRangeOrMiddle(&lbl_801ACAA4, 0, 0xF, middle) + 0x28;
         return new PhenomenonFire(0, amount, power);
     case 0x57:
-        amount = fn_8001AB7C(&lbl_801ACAA4, 0, 0x19, middle) + 0x50;
+        amount = RandomRangeOrMiddle(&lbl_801ACAA4, 0, 0x19, middle) + 0x50;
         return new PhenomenonFire(0, amount, power);
     case 0x58:
-        amount = fn_8001AB7C(&lbl_801ACAA4, 0, 0x14, middle) + 0x32;
+        amount = RandomRangeOrMiddle(&lbl_801ACAA4, 0, 0x14, middle) + 0x32;
         return new PhenomenonCold(0, amount, power, (u8)owner->Base()->GetMind(), AttackInfo(0x96, 2, 0xF0, 1, 0, 0));
     case 0x59:
-        amount = fn_8001AB7C(&lbl_801ACAA4, 0, 0x1E, middle) + 0x5A;
+        amount = RandomRangeOrMiddle(&lbl_801ACAA4, 0, 0x1E, middle) + 0x5A;
         return new PhenomenonCold(0, amount, power, (u8)owner->Base()->GetMind(), AttackInfo(0x96, 1, 0xF0, 1, 0x14A, 1));
     default:
         HANG();

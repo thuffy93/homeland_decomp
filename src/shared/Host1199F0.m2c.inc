@@ -46,10 +46,9 @@ int WorldCall6() {
 }
 
 #ifdef MODULE_SERVER
-#define fn_2_119AA4 fn_4_ADCFC
 #endif
 // Reads the random names.
-extern "C" void fn_2_119AA4(void* s) {
+extern "C" void ReadRandomNames(void* s) {
     fn_8001878C(s, sRandomNames, 0xC);
 }
 

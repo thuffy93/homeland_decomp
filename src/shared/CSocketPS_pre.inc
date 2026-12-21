@@ -35,8 +35,8 @@ extern const int PS_WAIT_FRAME_TIME;
 extern char lbl_8017CCB0[];      // player name
 extern ModeHeader* gCurrentMode;
 s64 OSGetTime();
-int fn_80023E2C();
-int fn_8002549C();
+int DiscReadElapsedTime();
+int MemoryCardOpSeconds();
 void* PS_FIND_OBJECT(u16 id);        // game object by network ID
 int PS_GET_NET_STATE(CSocket* socket);
 void fn_8000C7D8(void* window, u8* text, int len, int);

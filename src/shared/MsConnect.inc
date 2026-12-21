@@ -114,7 +114,7 @@ void fn_800073A4(Pending2007* p);
 void fn_8000777C(StatLog* log);
 void fn_80006350(void (*cb)(int));
 void fn_800060D8(int a, int b);
-int fn_80015538(int);
+int MenuStackForPlayer(int);
 void fn_80021BFC(int);
 void MS_SHOW_MESSAGE(const char* text, int a, const char* title, void* ctx, void (*cb)(MsConnect*));
 void MS_SHOW_GUIDANCE(int a, s32 b, int c, int d, void* ctx, void (*cb)(MsConnect*));
@@ -741,7 +741,7 @@ void MsConnect::StateMessage() {
 #endif
 
 void MsConnect::StateConfirm() {
-    int layer = fn_80015538(0);
+    int layer = MenuStackForPlayer(0);
     strcpy(sConfirmText, lbl_804D9688);
     sConfirmTextPtr = sConfirmText;
     new SelectDialog(&sDialogPos, this, layer, OnConfirm, 1, &sConfirmTextPtr, 1, 0);
@@ -771,7 +771,7 @@ int MsConnect::OnConfirm(MsConnect* self, int choice) {
 }
 
 void MsConnect::StateConfirm2() {
-    int layer = fn_80015538(0);
+    int layer = MenuStackForPlayer(0);
     strcpy(sConfirmText2, lbl_804D968C);
     sConfirmText2Ptr = sConfirmText2;
     new SelectDialog(&sDialogPos, this, layer, OnConfirm2, 1, &sConfirmText2Ptr, 1, 0);

@@ -25,8 +25,8 @@ static const u32 sRodataHead6[2] = {6, 0};
 
 extern "C" {
 unsigned long strlen(const char* s);
-void* fn_80015A68(MenuStack* stack);  // a menu is open
-void fn_80015854(MenuStack* stack); // closes the menus
+void* OpenMenuCount(MenuStack* stack);  // a menu is open
+void CloseAllMenus(MenuStack* stack); // closes the menus
 void fn_80021EEC(int a, const PlayerPad* pad);
 void StartSpecialFade(int frames);      // starts a fade
 void fn_80031268(void);
@@ -137,7 +137,7 @@ void GodState::Update(GodSystem* owner) {
     if (TickFade()) {
         return;
     }
-    if (fn_80015A68((MenuStack*)((GodStateHandler*)owner)->m1BC) != 0) {
+    if (OpenMenuCount((MenuStack*)((GodStateHandler*)owner)->m1BC) != 0) {
         return;
     }
     fn_80021EEC(1, &lbl_4_rodata_29E70);
@@ -308,7 +308,7 @@ int GodState::MenuKind() {
 }
 
 void GodState::OpenMenuIfIdle(GodSystem* owner) {
-    if (fn_80015A68((MenuStack*)((GodStateHandler*)owner)->m1BC) == 0 && lbl_804D7984 == 0) {
+    if (OpenMenuCount((MenuStack*)((GodStateHandler*)owner)->m1BC) == 0 && lbl_804D7984 == 0) {
         OpenMenu();
     }
 }
@@ -332,11 +332,11 @@ void GodState::CloseMenus() {
         sCountdownTitle->mFlags |= sFrameClose[0];
         sCountdownTitle = 0;
     }
-    fn_80015854((MenuStack*)gActingList.m1BC);
+    CloseAllMenus((MenuStack*)gActingList.m1BC);
 }
 
 // GodState::ShowMessage; the other units call it by this name.
-extern "C" void fn_4_99890(GodState* s, const char* text) {
+extern "C" void GodShowMessage(GodState* s, const char* text) {
     if (s->mMessage == 0) {
         s->mMessage = new FrameText(0x140, 0x12C, text, 1);
     }

@@ -12,10 +12,10 @@ char* strcpy(char* dst, const char* src);
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 int fn_8002DFF0(s16 x, s16 y, int value); // draw a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
-void fn_8002F108();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FD0C(u8* texture, s16 x, s16 y, int w, int h, int flags);
-void fn_8002FC38();
+void EmitTexQuadCropped(u8* texture, s16 x, s16 y, int w, int h, int flags);
+void EndPrims2D();
 extern s16 lbl_804D7CDC;       // text layout (main.dol), placeholder
 extern s16 lbl_804D7CE6;
 extern int lbl_804D6DA4;       // menus time out (main.dol), placeholder
@@ -30,9 +30,8 @@ extern TextColor lbl_804D5CAC; // "end" colour with a basket
 
 int ItemSubtype(int item);                                  // fn_3_15B8
 #ifdef MODULE_ALONE
-#define fn_3_5B640 fn_2_77298
 #endif
-extern "C" CItem* fn_3_5B640(u16 netId, int id);             // creates an item (unk_05B558.cpp)
+extern "C" CItem* MakeItemForId(u16 netId, int id);             // creates an item (unk_05B558.cpp)
 extern "C" CItem* ToggleEquip(BackpackOwner* owner, CItem* item); // equips it (CMyPlayer_2.cpp)
 void BuyItems(BackpackOwner* owner, u8 count, u16* ids, int total); // CMyPlayer (placeholder)
 
@@ -168,10 +167,10 @@ void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
     if (IsBetter(index)) {
         s16 x = pos.x + width;
         s16 y = pos.y - (0x18 - frame->mFontSize) / 2;
-        fn_8002F108();
+        Setup2DTexturedTinted();
         fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
-        fn_8002FD0C(lbl_800F4DB0, x, y, 0x20, 0x18, 0);
-        fn_8002FC38();
+        EmitTexQuadCropped(lbl_800F4DB0, x, y, 0x20, 0x18, 0);
+        EndPrims2D();
         frame->BeginText();
     }
     SetColor(color);
@@ -193,7 +192,7 @@ bool MenuShopBuyStrategy::IsBetter(int index) const {
     if (subtype == -1 || subtype == 2) {
         return 0;
     }
-    CItem* item = fn_3_5B640(0xFFFF, *id);
+    CItem* item = MakeItemForId(0xFFFF, *id);
     if (!item) {
         while (true) {
         }

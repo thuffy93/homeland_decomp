@@ -47,10 +47,10 @@ public:
 #define mtHeapReserve fn_4_EE2C4
 #define mtHeapUnreserve fn_4_EE298
 #else
-#define mtHeapFree fn_3_A1BD8
-#define mtHeapAlloc fn_3_A1C04
-#define mtHeapReserve fn_3_A1CE0
-#define mtHeapUnreserve fn_3_A1CB4
+#define mtHeapFree MpsHeapFree
+#define mtHeapAlloc MpsHeapAlloc
+#define mtHeapReserve MpsHeapReserve
+#define mtHeapUnreserve MpsHeapUnreserve
 #endif
 extern "C" {
 void mtHeapFree(void* p);

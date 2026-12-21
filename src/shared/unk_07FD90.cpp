@@ -101,7 +101,7 @@ extern struct ModeHeader* gCurrentMode;
 extern CCreature* gSubPlayer;
 
 u8 fn_3_13FC4(CameraField* field, const Vec2* pos, s16* cells);
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
 Vec3* fn_80008E84(Vec3* out, const Vec2* pos);
 void CancelBindView(void* p);
 void DrawBindViewShade(void* p);
@@ -114,10 +114,10 @@ void fn_80030E50(int a, int b, s16 c);
 void fn_80030F70(int a, int b, s16 c);
 void fn_80031090(int a, const Color* c, s16 b);
 void StartIrisWipe(int i, s8 reverse, s16 duration, int texture, TexPoint size, f32 scale); // (fades.cpp)
-void fn_800318A8();
-void fn_800318E0(void* p);
+void ResetMessageLog();
+void AddMessageLogText(void* p);
 void fn_8001878C(mpsStream* s, void* out, u32 size);
-void fn_800320F4(bool a, bool b, int c, int d); // u8 in main.dol; this caller passes the bools unmasked
+void SetMessageLogLayout(bool a, bool b, int c, int d); // u8 in main.dol; this caller passes the bools unmasked
 Color fn_8002E7E0(u16 a);
 void fn_800397FC(int a);
 void ProjectToScreen(Vec3* pos); // to the screen (main.dol)
@@ -129,11 +129,11 @@ u8 RoutePoint__FP11CameraFieldUsP4Vec2(CameraField* field, u16 id, Vec2* out);
 void fn_3_BBDC(Camera* camera, const Vec3* pos, u16 id, f32 a);
 void fn_3_BC48(Camera* camera, u16 id);
 void fn_3_BCE4(Camera* camera, u16 id, u8 a, u8 b);
-void fn_3_BD2C(Camera* camera);
+void ClearUnlinkedRouteNodes(Camera* camera);
 void Release__11CameraFieldFv(void* map);
 void FieldFreeTextures__Fv(void* map);
 void fn_3_9C794();
-void fn_3_93E70();
+void DeletePooledObjects();
 void fn_3_5A7D4();
 const Color* fn_3_16FE4(void* map);
 const Color* fn_3_17008(void* map);
@@ -206,7 +206,7 @@ extern "C" u8 IsLineClearGround(const Vec2* from, const f32* angle, f32 length) 
     int misses = 2;
     const f32 step = 1.0f;
     for (f32 d = 1.0f; d < length; d += step) {
-        fn_800088D0(&p, angle, step);
+        StepAlongAnglePtr(&p, angle, step);
         if (fn_3_13FC4(gCamera.GetField(), &p, cells) != 0x10 && --misses < 0) {
             return 0;
         }
@@ -417,7 +417,7 @@ extern "C" void PsOn_0282(const void* msg) {
 }
 
 extern "C" void PsOn_0283() {
-    fn_3_BD2C(&gCamera);
+    ClearUnlinkedRouteNodes(&gCamera);
 }
 
 extern "C" void PsOn_0284() {
@@ -597,7 +597,7 @@ extern "C" void PsOn_02A4(const void* msg) {
 }
 
 extern "C" void PsOn_029B() {
-    fn_800318A8();
+    ResetMessageLog();
 }
 
 static inline void SetTextWait(u16 a, u16 b) {
@@ -618,7 +618,7 @@ extern "C" void PsOn_029D(const void* msg) {
 }
 
 extern "C" void PsOn_029E(const void* msg) {
-    fn_800320F4(M(int, 0) != 0, M(int, 4) != 0, M(int, 8), M(int, 0xC));
+    SetMessageLogLayout(M(int, 0) != 0, M(int, 4) != 0, M(int, 8), M(int, 0xC));
 }
 
 extern "C" void PsOn_029F(const void* msg) {
@@ -648,7 +648,7 @@ extern "C" void PsOn_02A3(mpsStream* s) {
     u32 size;
     s->ReadU32(&size);
     fn_8001878C(s, lbl_3_bss_5B794, size);
-    fn_800318E0(lbl_3_bss_5B794);
+    AddMessageLogText(lbl_3_bss_5B794);
 }
 
 extern "C" void PsOn_02A5(const void* msg) {
@@ -919,7 +919,7 @@ extern "C" void PsOn_02BD(const void* msg) {
 }
 
 extern "C" void PsOn_02BE() {
-    fn_3_93E70();
+    DeletePooledObjects();
 }
 
 extern "C" void PsOn_02BF() {
@@ -945,7 +945,7 @@ extern "C" void fn_3_81FD0() {
     Release__11CameraFieldFv(map);
     FieldFreeTextures__Fv(map);
     fn_3_9C794();
-    fn_800318A8();
+    ResetMessageLog();
 }
 
 extern "C" void fn_3_82018() {

@@ -44,17 +44,17 @@ public:
 
 extern "C" {
 // MenuManager.cpp (MenuManager): the menu heap and the list of live menus.
-void* fn_8000996C(unsigned long size);
-void fn_80009998(void* p);
-bool fn_800099E0(Menu* menu);
-bool fn_80009A98(Menu* menu);
+void* MenuCellAlloc(unsigned long size);
+void MenuCellFree(void* p);
+bool RegisterMenu(Menu* menu);
+bool UnregisterMenu(Menu* menu);
 
 // menu_stack.cpp (MenuStack).
-bool fn_80015558(MenuStack* stack, Menu* menu); // push
-void fn_800156A4(MenuStack* stack, Menu* menu); // remove
-void fn_800158C4(MenuStack* stack, Menu* menu);
-void fn_800159E8(MenuStack* stack, Menu* menu);
-Menu* fn_80015AAC(MenuStack* stack, Menu* menu, s16 offset);
+bool PushMenu(MenuStack* stack, Menu* menu); // push
+void RemoveMenuFromStack(MenuStack* stack, Menu* menu); // remove
+void CloseMenusFromTop(MenuStack* stack, Menu* menu);
+void CloseMenusFrom(MenuStack* stack, Menu* menu);
+Menu* MenuAtOffset(MenuStack* stack, Menu* menu, s16 offset);
 
 // Menu's operator new (the REL code calls it by this name).
 void* fn_80013694(unsigned long size);
@@ -314,7 +314,7 @@ public:
     /* 0x094 */ f32 mScale[8]; // each item's size (the selection grows)
     /* 0x0B4 */ s8 mLocked;
     /* 0x0B5 */ s8 mCancelable;
-    /* 0x0B6 */ s8 mPaused; // input waits for a press (see fn_800123F4)
+    /* 0x0B6 */ s8 mPaused; // input waits for a press (see SetRingPaused)
     /* 0x0B7 */ char mText[0x81];
 };
 

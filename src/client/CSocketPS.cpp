@@ -7,8 +7,8 @@
 //   Tried: temps, struct/array access, inline/method wrappers, default arg.
 // client.rel helpers used by the shared code
 #define PS_FIND_OBJECT fn_3_28D40
-#define PS_GET_NET_STATE fn_3_74ECC
-#define PS_ON_MODE11 fn_3_5E81C
+#define PS_GET_NET_STATE SocketStatus
+#define PS_ON_MODE11 GameModeOnSaveSettings
 #define PS_SYSTEM_TEXTS lbl_3_data_14118
 #define PS_WAIT_FRAME_TIME lbl_3_rodata_26F50
 

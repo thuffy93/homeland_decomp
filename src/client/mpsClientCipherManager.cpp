@@ -143,9 +143,9 @@ u8 NetMessage::WriteS8(s8 value) {
 // ---- the sessions --------------------------------------------------------
 
 extern "C" {
-void fn_3_A1BD8(void* p);   // the library heap
-void* fn_3_A1C04(u32 size);
-void fn_3_A1CE0(u32 size);  // (counts an allocation, for the heap size)
+void MpsHeapFree(void* p);   // the library heap
+void* MpsHeapAlloc(u32 size);
+void MpsHeapReserve(u32 size);  // (counts an allocation, for the heap size)
 int rand();
 void srand(u32 seed);
 s64 OSGetTime();
@@ -295,7 +295,7 @@ extern "C" void fn_3_9F378(u32 session, int key) {
 }
 
 // Sets one of its callbacks.
-extern "C" void fn_3_9F3D4(u32 session, void* cb, void* ctx, int kind) {
+extern "C" void MpsSetSessionCallback(u32 session, void* cb, void* ctx, int kind) {
     int i = session - 1;
     if (BAD(i)) {
         return;
@@ -304,7 +304,7 @@ extern "C" void fn_3_9F3D4(u32 session, void* cb, void* ctx, int kind) {
 }
 
 // Releases the received message.
-extern "C" void fn_3_9F444(u32 session) {
+extern "C" void MpsReleaseSessionMessage(u32 session) {
     int i = session - 1;
     if (BAD(i)) {
         return;
@@ -317,7 +317,7 @@ extern "C" void fn_3_9F444(u32 session) {
 }
 
 // The next received message, or null.
-extern "C" NetMessage* fn_3_9F4C8(u32 session) {
+extern "C" NetMessage* MpsReceiveSessionMessage(u32 session) {
     int i = session - 1;
     if (BAD(i)) {
         return 0;
@@ -362,7 +362,7 @@ NetMessage* mpsBeginSend(u32 session) {
 }
 
 // Authenticates (cipher sessions only).
-extern "C" u8 fn_3_9F708(u32 session) {
+extern "C" u8 MpsAuthenticateSession(u32 session) {
     int i = session - 1;
     if (BAD(i)) {
         return 0;
@@ -385,7 +385,7 @@ extern "C" u8 fn_3_9F780(u32 session) {
 }
 
 // The session's error.
-extern "C" int fn_3_9F7F8(u32 session) {
+extern "C" int MpsSessionError(u32 session) {
     int i = session - 1;
     if (BAD(i)) {
         return 0;
@@ -394,7 +394,7 @@ extern "C" int fn_3_9F7F8(u32 session) {
 }
 
 // The session's status.
-extern "C" int fn_3_9F840(u32 session) {
+extern "C" int MpsSessionStatus(u32 session) {
     int i = session - 1;
     if (BAD(i)) {
         return 0;
@@ -403,7 +403,7 @@ extern "C" int fn_3_9F840(u32 session) {
 }
 
 // Disconnects.
-extern "C" void fn_3_9F888(u32 session) {
+extern "C" void MpsDisconnectSession(u32 session) {
     int i = session - 1;
     if (BAD(i)) {
         return;
@@ -412,7 +412,7 @@ extern "C" void fn_3_9F888(u32 session) {
 }
 
 // Connects.
-extern "C" u8 fn_3_9F8E4(u32 session, const char* host, u16 port, u8 a, u8 b) {
+extern "C" u8 MpsConnectSession(u32 session, const char* host, u16 port, u8 a, u8 b) {
     int i = session - 1;
     if (BAD(i)) {
         return 0;
@@ -421,7 +421,7 @@ extern "C" u8 fn_3_9F8E4(u32 session, const char* host, u16 port, u8 a, u8 b) {
 }
 
 // Closes the session (its slot is free again).
-extern "C" void fn_3_9F944(u32 session) {
+extern "C" void MpsCloseSession(u32 session) {
     int i = session - 1;
     if (BAD(i)) {
         return;
@@ -437,7 +437,7 @@ struct MpsBufferConfig {
 };
 
 // Opens a free session made for the buffer (and cipher) configuration.
-extern "C" u32 fn_3_9F9BC(const MpsBufferConfig* buf, const MpsCipherConfig* cipher) {
+extern "C" u32 MpsOpenSession(const MpsBufferConfig* buf, const MpsCipherConfig* cipher) {
     if (!buf) {
         return 0;
     }
@@ -471,7 +471,7 @@ extern "C" u32 fn_3_9F9BC(const MpsBufferConfig* buf, const MpsCipherConfig* cip
 }
 
 // Runs the session's state.
-extern "C" void fn_3_9FAE0(u32 session) {
+extern "C" void MpsUpdateSession(u32 session) {
     int i = session - 1;
     if (i >= 0 && i < sCount && sUsed[i]) {
         MpsSession* s = sSessions[i];
@@ -557,19 +557,19 @@ int mpsNetStart(mpsNetSettings* s);
 int mpsNetStartBlocking(mpsNetSettings* s);
 
 extern "C" {
-void fn_3_A1C30();
-u32 fn_3_A1C58(void* mem, u32 size);
-u32 fn_3_A1C8C();
+void MpsHeapRelease();
+u32 MpsHeapInit(void* mem, u32 size);
+u32 MpsHeapSize();
 }
 
 // Stops the network link.
-extern "C" void fn_3_9FB40() {
+extern "C" void MpsStopLink() {
     mpsNetStop();
     sStarted = 0;
 }
 
 // Polls the link starting (0 fine, 1 no library, 2 already up, else its error).
-extern "C" int fn_3_9FB6C() {
+extern "C" int MpsPollLinkStart() {
     if (!sInitialized) {
         return 1;
     }
@@ -587,7 +587,7 @@ extern "C" int fn_3_9FB6C() {
 }
 
 // Starts bringing the link up with the settings.
-extern "C" int fn_3_9FBE4(const NetConfig* config) {
+extern "C" int MpsStartLink(const NetConfig* config) {
     if (!sInitialized) {
         return 1;
     }
@@ -612,7 +612,7 @@ extern "C" void fn_3_9FD34() {
 }
 
 // Brings the link up with the settings at once.
-extern "C" int fn_3_9FD60(const NetConfig* config) {
+extern "C" int MpsStartLinkBlocking(const NetConfig* config) {
     if (!sInitialized) {
         return 1;
     }
@@ -633,7 +633,7 @@ extern "C" int fn_3_9FD60(const NetConfig* config) {
 }
 
 // Tears the library down.
-extern "C" void fn_3_9FEA8() {
+extern "C" void MpsTerminateLibrary() {
     if (sCount != 0) {
         int i;
         if (sCiphers) {
@@ -654,21 +654,21 @@ extern "C" void fn_3_9FEA8() {
         }
         sCount = 0;
         if (sCiphers) {
-            fn_3_A1BD8(sCiphers);
+            MpsHeapFree(sCiphers);
             sCiphers = 0;
         }
         if (sSessions) {
-            fn_3_A1BD8(sSessions);
+            MpsHeapFree(sSessions);
             sSessions = 0;
         }
         if (sUsed) {
-            fn_3_A1BD8(sUsed);
+            MpsHeapFree(sUsed);
             sUsed = 0;
         }
     }
     mpsNetTerm();
     if (sHeapMemory) {
-        fn_3_A1C30();
+        MpsHeapRelease();
         sHeapMemory = 0;
     }
     sConfigSet = 0;
@@ -676,22 +676,22 @@ extern "C" void fn_3_9FEA8() {
 }
 
 // Makes the sessions (and their cipher wrappers).
-// NONMATCHING (this and fn_3_A036C): the original copies &sMgr into a
+// NONMATCHING (this and MpsSetupLibrary): the original copies &sMgr into a
 // register of its own (addi rX,r31,0) for each block that uses it, and
 // keeps that copy alive. Ours always folds it into the base. A local
 // pointer (at the top or per block), a reference, and an inline accessor
 // all fold the same way. 2026-12-20: GC/1.3.2 (the library TUs' compiler)
-// keeps that copy from this same source: fn_3_A0030 and fn_3_9FEA8 come out
-// exact and fn_3_A036C rises, but fn_3_9FBE4/fn_3_9FD60 (1.3.2 hoists all
+// keeps that copy from this same source: MpsCreateSessions and MpsTerminateLibrary come out
+// exact and MpsSetupLibrary rises, but MpsStartLink/MpsStartLinkBlocking (1.3.2 hoists all
 // the settings loads above the stores) and ReadString drop, so the unit
 // stays on GC/1.3. Wrapping the sMgr struct (array, wrapper struct, cast of
 // a byte buffer) and optimizer pragmas don't give the copy under 1.3.
-extern "C" u8 fn_3_A0030() {
+extern "C" u8 MpsCreateSessions() {
     int i;
     if (!mpsNetInit()) {
         return 0;
     }
-    MpsSession** sessions = (MpsSession**)fn_3_A1C04(sCount * 4);
+    MpsSession** sessions = (MpsSession**)MpsHeapAlloc(sCount * 4);
     sSessions = sessions;
     if (!sessions) {
         return 0;
@@ -699,7 +699,7 @@ extern "C" u8 fn_3_A0030() {
     for (i = 0; i < sCount; i++) {
         sSessions[i] = 0;
     }
-    u8* used = (u8*)fn_3_A1C04(sCount);
+    u8* used = (u8*)MpsHeapAlloc(sCount);
     sUsed = used;
     if (!used) {
         return 0;
@@ -708,7 +708,7 @@ extern "C" u8 fn_3_A0030() {
         sUsed[i] = 0;
     }
     if (sMgr.mCipherConfigs) {
-        MpsCipherSession** ciphers = (MpsCipherSession**)fn_3_A1C04(sCount * 4);
+        MpsCipherSession** ciphers = (MpsCipherSession**)MpsHeapAlloc(sCount * 4);
         sCiphers = ciphers;
         if (!ciphers) {
             return 0;
@@ -747,22 +747,22 @@ extern "C" u8 fn_3_A0030() {
 }
 
 // Gives the library its heap.
-extern "C" u8 fn_3_A02B4(void* mem, u32 size) {
+extern "C" u8 MpsSetLibraryHeap(void* mem, u32 size) {
     if (!mem || !size) {
         return 0;
     }
     if (sHeapMemory) {
         return 0;
     }
-    if (size < fn_3_A1C8C()) {
+    if (size < MpsHeapSize()) {
         return 0;
     }
     sHeapMemory = mem;
-    return fn_3_A1C58(mem, size) != 0;
+    return MpsHeapInit(mem, size) != 0;
 }
 
-extern "C" u32 fn_3_A034C() {
-    return fn_3_A1C8C();
+extern "C" u32 MpsLibraryHeapSize() {
+    return MpsHeapSize();
 }
 
 // The network library's defaults.
@@ -782,7 +782,7 @@ extern "C" {
 }
 
 // Sets the library up with the configuration (counting the heap it needs).
-extern "C" u8 fn_3_A036C(const MpsConfig* config) {
+extern "C" u8 MpsSetupLibrary(const MpsConfig* config) {
     if (!config) {
         return 0;
     }
@@ -825,15 +825,15 @@ extern "C" u8 fn_3_A036C(const MpsConfig* config) {
     if (!mpsNetConfigure((mpsNetDefaults*)&d)) {
         return 0;
     }
-    fn_3_A1CE0(sCount * 4);
-    fn_3_A1CE0(sCount);
+    MpsHeapReserve(sCount * 4);
+    MpsHeapReserve(sCount);
     for (int i = 0; i < sCount; i++) {
-        fn_3_A1CE0(sizeof(MpsSession));
+        MpsHeapReserve(sizeof(MpsSession));
     }
     if (c->mCipherConfigs) {
-        fn_3_A1CE0(sCount * sizeof(mpsClientCipherManager));
+        MpsHeapReserve(sCount * sizeof(mpsClientCipherManager));
         for (int i = 0; i < sCount; i++) {
-            fn_3_A1CE0(sizeof(mpsClientCipherManager));
+            MpsHeapReserve(sizeof(mpsClientCipherManager));
         }
     }
     sInitialized = 1;
@@ -842,7 +842,7 @@ extern "C" u8 fn_3_A036C(const MpsConfig* config) {
 }
 
 // The configuration (the network library's defaults until one is set).
-extern "C" void fn_3_A05A0(MpsConfig* out) {
+extern "C" void MpsGetConfig(MpsConfig* out) {
     if (!out) {
         return;
     }
@@ -1089,13 +1089,13 @@ u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
     if (mKey.Create(config->mKeyLength)) {
         mKey.SetKey(config->mKey, config->mKeyLength);
         mKeyLength = config->mKeyLength;
-        mKeyData = (u8*)fn_3_A1C04(mKeyLength);
+        mKeyData = (u8*)MpsHeapAlloc(mKeyLength);
         if (mKeyData) {
             memcpy(mKeyData, config->mKey, mKeyLength);
             if (mClientKey.Create(config->mClientKeyLength)) {
                 mClientKeyLength = config->mClientKeyLength;
                 if (mSessionKey.Create(config->mSessionKeyLength)) {
-                    mRandom = (u8*)fn_3_A1C04(config->mSessionKeyLength);
+                    mRandom = (u8*)MpsHeapAlloc(config->mSessionKeyLength);
                     mRandomLength = config->mSessionKeyLength;
                     if (mRandom) {
                         if (mCipher.Setup(&mKey, &mSessionKey, &mClientKey, config->mSessionKeyLength, config->mClientKeyLength, config->mBlockLength)) {
@@ -1113,7 +1113,7 @@ u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
                                         mMaxId = id;
                                     }
                                 }
-                                mPlain = (u8*)fn_3_A1C04(mMaxId - mMinId + 1);
+                                mPlain = (u8*)MpsHeapAlloc(mMaxId - mMinId + 1);
                                 if (!mPlain) {
                                     return 0;
                                 }
@@ -1128,7 +1128,7 @@ u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
                                 mMaxId = 0;
                                 mPlain = 0;
                             }
-                            mBuf = (u8*)fn_3_A1C04(bufSize);
+                            mBuf = (u8*)MpsHeapAlloc(bufSize);
                             if (mBuf) {
                                 mBufSize = bufSize;
                                 mPending = 0;
@@ -1153,10 +1153,10 @@ u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
 void mpsClientCipherManager::CountHeap(const MpsCipherConfig* config) {
     u16 bufSize = BufferSize(config);
     mtBlowfishCipherModule::Reserve(config->mKeyLength);
-    fn_3_A1CE0(config->mKeyLength);
+    MpsHeapReserve(config->mKeyLength);
     mtBlowfishCipherModule::Reserve(config->mClientKeyLength);
     mtBlowfishCipherModule::Reserve(config->mSessionKeyLength);
-    fn_3_A1CE0(config->mSessionKeyLength);
+    MpsHeapReserve(config->mSessionKeyLength);
     mpsCipherManager::Reserve(config->mSessionKeyLength, config->mClientKeyLength, config->mBlockLength);
     const u16* ids = config->mPlainIds;
     if (ids) {
@@ -1172,16 +1172,16 @@ void mpsClientCipherManager::CountHeap(const MpsCipherConfig* config) {
                     max = id;
                 }
             }
-            fn_3_A1CE0(max - min + 1);
+            MpsHeapReserve(max - min + 1);
         }
     }
-    fn_3_A1CE0(bufSize);
+    MpsHeapReserve(bufSize);
 }
 
 mpsClientCipherManager::~mpsClientCipherManager() {
-    fn_3_A1BD8(mBuf);
-    fn_3_A1BD8(mPlain);
-    fn_3_A1BD8(mRandom);
+    MpsHeapFree(mBuf);
+    MpsHeapFree(mPlain);
+    MpsHeapFree(mRandom);
 }
 
 mpsClientCipherManager::mpsClientCipherManager() {
@@ -1224,7 +1224,7 @@ extern "C" u8 fn_3_A1B04() {
 }
 
 extern "C" void fn_3_A1B8C(int port) {
-    fn_3_A1CE0(0x30);
+    MpsHeapReserve(0x30);
     mpsPingManager::Reserve(port);
     sPortValue = port;
     sPortSet = 1;
@@ -1236,30 +1236,30 @@ static mtStaticMemoryManager sStaticHeap;
 static mtDynamicMemoryManager sDynamicHeap;
 
 
-extern "C" void fn_3_A1BD8(void* p) {
+extern "C" void MpsHeapFree(void* p) {
     sStaticHeap.Free(p);
 }
 
-extern "C" void* fn_3_A1C04(u32 size) {
+extern "C" void* MpsHeapAlloc(u32 size) {
     return sStaticHeap.Alloc(size);
 }
 
-extern "C" void fn_3_A1C30() {
+extern "C" void MpsHeapRelease() {
     sStaticHeap.Release();
 }
 
-extern "C" u32 fn_3_A1C58(void* mem, u32 size) {
+extern "C" u32 MpsHeapInit(void* mem, u32 size) {
     return (u32)sStaticHeap.Init(mem, size);
 }
 
-extern "C" u32 fn_3_A1C8C() {
+extern "C" u32 MpsHeapSize() {
     return sStaticHeap.GetSize();
 }
 
-extern "C" void fn_3_A1CB4(u32 size) {
+extern "C" void MpsHeapUnreserve(u32 size) {
     sStaticHeap.Unreserve(size);
 }
 
-extern "C" void fn_3_A1CE0(u32 size) {
+extern "C" void MpsHeapReserve(u32 size) {
     sStaticHeap.Reserve(size);
 }

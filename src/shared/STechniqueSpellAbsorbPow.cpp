@@ -34,7 +34,7 @@ void STechniqueSpellAbsorbPow::ApplyTo(SCreature* owner, SCreature* target, Tech
 }
 
 static inline int SpellAmount(int base, int mind, int scale, int range, u8 middle) {
-    int value = base + mind * scale / 0xFF + fn_8001AB7C(&lbl_801ACAA4, -range, range, middle);
+    int value = base + mind * scale / 0xFF + RandomRangeOrMiddle(&lbl_801ACAA4, -range, range, middle);
     return value & ~(value >> 31);
 }
 

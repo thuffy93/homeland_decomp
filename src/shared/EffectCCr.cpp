@@ -16,7 +16,7 @@ extern "C" {
 EffectModel* CreateModuleInstance(u32 id, int a, int b, int c);      // create a model (main.dol)
 void AddToDrawList(EffectModel* model);                       // (main.dol)
 EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int c); // create a model group (main.dol)
-void fn_8003238C(EffectModelGroup* group);
+void ModelGroupLoadModels(EffectModelGroup* group);
 void StartAnimGroup(EffectModelGroup* group);
 void fn_8003A418(EffectModel* model, int layer);
 void TintSubstanceMaterials(EffectModel* model, Color* color, int additive);
@@ -97,7 +97,7 @@ u8 EffectCCr::Draw(void* scene) {
     GetScale(&scale);
     mModel = CreateAnimGroup(mId, 0, 0, 4);
     if (mModel) {
-        fn_8003238C(mModel);
+        ModelGroupLoadModels(mModel);
         if (!mModel->mCount) {
             return 0;
         }

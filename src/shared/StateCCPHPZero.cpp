@@ -6,10 +6,10 @@
 #include "game/main/Menu.h"
 
 extern "C" {
-void* fn_80015A68(void* menu); // the menu open on top, if any (main.dol)
-void fn_80015854(void* menu);  // close the open menus (main.dol)
+void* OpenMenuCount(void* menu); // the menu open on top, if any (main.dol)
+void CloseAllMenus(void* menu);  // close the open menus (main.dol)
 void fn_80029D18(int sound);   // play a system sound (main.dol)
-void fn_800318A8();            // (main.dol)
+void ResetMessageLog();            // (main.dol)
 }
 
 void ResetPlayerView();                             // fn_3_28E9C
@@ -57,7 +57,7 @@ void StateCCPHPZero::Update(CControllablePlayer* owner) {
         return;
     }
     CMyPlayer* me = ToMyPlayer(owner);
-    if (me->unk48 || fn_80015A68(me->mMenu)) {
+    if (me->unk48 || OpenMenuCount(me->mMenu)) {
         return;
     }
     fn_80021EEC(1, &owner->mPad);
@@ -71,9 +71,9 @@ void StateCCPHPZero::Update(CControllablePlayer* owner) {
 
 void StateCCPHPZero::Exit(CControllablePlayer* owner) {
     if (owner->mType == 0x4011) {
-        fn_80015854(owner->mMenu);
+        CloseAllMenus(owner->mMenu);
         ResetPlayerView();
-        fn_800318A8();
+        ResetMessageLog();
     } else {
         owner->GetBalloon()->Clear();
         owner->mFloatText.Clear();

@@ -1,6 +1,6 @@
 // main.dol 0x80024F80-0x800255B4: the memory card front end. Each request
 // constructs its MemoryCardState in the one state buffer and records which
-// operation is running (lbl_804D7984); fn_800252E0 steps it. Also the save
+// operation is running (lbl_804D7984); UpdateMemoryCardOp steps it. Also the save
 // slot table and writers over a slot of the save data buffer. The RELs and
 // other units call these by address; names are guesses.
 #include "game/main/MemoryCard.h"
@@ -61,23 +61,23 @@ static OSTime sStartTime;
 
 extern "C" {
 void fn_80024F80(void);
-void* fn_80024FBC(void);
-void fn_80024FF0(void* p);
+void* MemoryCardStateNew(void);
+void MemoryCardStateDelete(void* p);
 void fn_8002501C(void);
 MsgWriter fn_80025028(int a, int b);
 void fn_80025064(const char* name, MemoryCardStateCreate::Callback cb);
-void fn_80025084(const char* name, MemoryCardStateCreate::Callback cb);
+void MemoryCardStartCreate(const char* name, MemoryCardStateCreate::Callback cb);
 MsgWriter fn_800250F0(int a, int b);
 MsgWriter fn_8002513C(int slot);
-MsgWriter fn_8002517C(int slot);
-void fn_800251F4(const char* name, MemoryCardStateSave::Callback cb);
-void fn_80025260(const char* name, int slot, MemoryCardStateLoad::Callback cb);
-void fn_800252E0(void);
-void fn_8002531C(const char* name, MemoryCardStateFind::Callback cb);
-void fn_8002538C(const char* name, MemoryCardStateRemove::Callback cb);
-void fn_800253F8(MemoryCardStateFormat::Callback cb);
-void fn_80025450(MemoryCardStateNetConfigLoad::Callback cb);
-u32 fn_8002549C(void);
+MsgWriter MemoryCardSlotWriter(int slot);
+void MemoryCardStartSave(const char* name, MemoryCardStateSave::Callback cb);
+void MemoryCardStartLoad(const char* name, int slot, MemoryCardStateLoad::Callback cb);
+void UpdateMemoryCardOp(void);
+void MemoryCardStartFind(const char* name, MemoryCardStateFind::Callback cb);
+void MemoryCardStartRemove(const char* name, MemoryCardStateRemove::Callback cb);
+void MemoryCardStartFormat(MemoryCardStateFormat::Callback cb);
+void MemoryCardStartNetConfigLoad(MemoryCardStateNetConfigLoad::Callback cb);
+u32 MemoryCardOpSeconds(void);
 }
 
 extern "C" void fn_80024F80(void) {
@@ -89,13 +89,13 @@ extern "C" void fn_80024F80(void) {
 }
 
 // MemoryCardState::operator new.
-extern "C" void* fn_80024FBC(void) {
+extern "C" void* MemoryCardStateNew(void) {
     sStartTime = OSGetTime();
     return sStateBuffer;
 }
 
 // MemoryCardState::operator delete.
-extern "C" void fn_80024FF0(void* p) {
+extern "C" void MemoryCardStateDelete(void* p) {
     if (p != sStateBuffer) {
         while (true) {
         }
@@ -115,10 +115,10 @@ extern "C" MsgWriter fn_80025028(int a, int b) {
 }
 
 extern "C" void fn_80025064(const char* name, MemoryCardStateCreate::Callback cb) {
-    fn_80025084(name, cb);
+    MemoryCardStartCreate(name, cb);
 }
 
-extern "C" void fn_80025084(const char* name, MemoryCardStateCreate::Callback cb) {
+extern "C" void MemoryCardStartCreate(const char* name, MemoryCardStateCreate::Callback cb) {
     REQUIRE_IDLE();
     new MemoryCardStateCreate(lbl_804D7988, name, cb);
     lbl_804D7984 = OP_CREATE;
@@ -132,23 +132,23 @@ extern "C" MsgWriter fn_800250F0(int a, int b) {
 extern "C" MsgWriter fn_8002513C(int slot) {
     REQUIRE_IDLE();
     sSlot = slot;
-    return fn_8002517C(slot);
+    return MemoryCardSlotWriter(slot);
 }
 
 // A writer over the cleared slot area.
-extern "C" MsgWriter fn_8002517C(int slot) {
+extern "C" MsgWriter MemoryCardSlotWriter(int slot) {
     fn_80028368(slot);
     memset(SaveGetSlot(slot), 0, lbl_800F4380[slot].mSize);
     return MsgWriter(SaveGetSlot(slot), lbl_800F4380[slot].mSize);
 }
 
-extern "C" void fn_800251F4(const char* name, MemoryCardStateSave::Callback cb) {
+extern "C" void MemoryCardStartSave(const char* name, MemoryCardStateSave::Callback cb) {
     REQUIRE_IDLE();
     new MemoryCardStateSave(lbl_804D7988, name, cb);
     lbl_804D7984 = OP_SAVE;
 }
 
-extern "C" void fn_80025260(const char* name, int slot, MemoryCardStateLoad::Callback cb) {
+extern "C" void MemoryCardStartLoad(const char* name, int slot, MemoryCardStateLoad::Callback cb) {
     REQUIRE_IDLE();
     fn_80028368(slot);
     sSlot = slot;
@@ -156,37 +156,37 @@ extern "C" void fn_80025260(const char* name, int slot, MemoryCardStateLoad::Cal
     lbl_804D7984 = OP_LOAD;
 }
 
-extern "C" void fn_800252E0(void) {
+extern "C" void UpdateMemoryCardOp(void) {
     if (lbl_804D7984 != OP_NONE) {
         ((MemoryCardState*)sStateBuffer)->Update();
     }
 }
 
-extern "C" void fn_8002531C(const char* name, MemoryCardStateFind::Callback cb) {
+extern "C" void MemoryCardStartFind(const char* name, MemoryCardStateFind::Callback cb) {
     REQUIRE_IDLE();
     new MemoryCardStateFind(lbl_804D7988, name, cb, 0);
     lbl_804D7984 = OP_FIND;
 }
 
-extern "C" void fn_8002538C(const char* name, MemoryCardStateRemove::Callback cb) {
+extern "C" void MemoryCardStartRemove(const char* name, MemoryCardStateRemove::Callback cb) {
     REQUIRE_IDLE();
     new MemoryCardStateRemove(lbl_804D7988, name, cb);
     lbl_804D7984 = OP_REMOVE;
 }
 
-extern "C" void fn_800253F8(MemoryCardStateFormat::Callback cb) {
+extern "C" void MemoryCardStartFormat(MemoryCardStateFormat::Callback cb) {
     REQUIRE_IDLE();
     new MemoryCardStateFormat(cb);
     lbl_804D7984 = OP_FORMAT;
 }
 
-extern "C" void fn_80025450(MemoryCardStateNetConfigLoad::Callback cb) {
+extern "C" void MemoryCardStartNetConfigLoad(MemoryCardStateNetConfigLoad::Callback cb) {
     new MemoryCardStateNetConfigLoad(lbl_804D7988, cb);
     lbl_804D7984 = OP_NET_CONFIG_LOAD;
 }
 
 // Seconds since the running operation started.
-extern "C" u32 fn_8002549C(void) {
+extern "C" u32 MemoryCardOpSeconds(void) {
     if (lbl_804D7984 == OP_NONE) {
         return 0;
     }

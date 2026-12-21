@@ -1,7 +1,7 @@
 // main.dol 0x80015418-0x80015FB8: the players' menu stacks (MenuStack, a
 // MenuList of the open menus, bottom first): the top menu has the focus.
 // The REL code calls these by their address names. Names are guesses.
-// NONMATCHING: fn_80015AAC (prologue scheduling only: the original loads the
+// NONMATCHING: MenuAtOffset (prologue scheduling only: the original loads the
 // list head before saving lr).
 #include "game/main/Menu.h"
 
@@ -10,7 +10,7 @@ void fn_80022D50(PlayerPad* pad);
 void fn_80022D90(PlayerPad* pad);
 
 void fn_80015D28(MenuStack* stack);
-void fn_80015D2C(MenuStack* stack, bool show);
+void SetStackMenusShown(MenuStack* stack, bool show);
 }
 
 // The mode word of a PlayerPad (its bytes 4-7).
@@ -24,7 +24,7 @@ static MenuStack sStackData[5];
 static u8 sPort0;
 static u8 sPort1 = 1;
 
-extern "C" void fn_80015418() {
+extern "C" void InitMenuStacks() {
     sStacks[0] = &sStackData[0];
     sStacks[1] = &sStackData[1];
     sStacks[2] = &sStackData[2];
@@ -53,7 +53,7 @@ extern "C" void fn_800154E4() {
     }
 }
 
-extern "C" MenuStack* fn_80015538(int player) {
+extern "C" MenuStack* MenuStackForPlayer(int player) {
     if (!(player < 5)) {
         while (true) {
         }
@@ -62,7 +62,7 @@ extern "C" MenuStack* fn_80015538(int player) {
 }
 
 // Opens menu on top of the stack and gives it the focus.
-extern "C" bool fn_80015558(MenuStack* stack, Menu* menu) {
+extern "C" bool PushMenu(MenuStack* stack, Menu* menu) {
     Menu* top = 0;
     MenuList::Iterator last = stack->Last();
     if (!last.IsEnd()) {
@@ -82,10 +82,10 @@ extern "C" bool fn_80015558(MenuStack* stack, Menu* menu) {
 }
 
 // Takes menu off the stack; if it was the top, the one below gets the focus.
-extern "C" void fn_800156A4(MenuStack* stack, Menu* menu) {
+extern "C" void RemoveMenuFromStack(MenuStack* stack, Menu* menu) {
     MenuList::Iterator last = stack->Last();
     if (!last.AtEnd() && menu == *last) {
-        // This one calls MenuManager.cpp's copy of Advance; fn_80015AAC calls
+        // This one calls MenuManager.cpp's copy of Advance; MenuAtOffset calls
         // the one below.
         MenuList::Iterator below = stack->MenuList::Advance(last, -1, false);
         if (below.mList && *below) {
@@ -98,15 +98,15 @@ extern "C" void fn_800156A4(MenuStack* stack, Menu* menu) {
 }
 
 // Closes the open menus.
-extern "C" void fn_80015854(MenuStack* stack) {
+extern "C" void CloseAllMenus(MenuStack* stack) {
     MenuList::Iterator last = stack->Last();
     if (!last.IsEnd()) {
-        fn_800158C4(stack, *last);
+        CloseMenusFromTop(stack, *last);
     }
 }
 
 // Closes all the menus; top must be the top one.
-extern "C" void fn_800158C4(MenuStack* stack, Menu* top) {
+extern "C" void CloseMenusFromTop(MenuStack* stack, Menu* top) {
     if (!top) {
         while (true) {
         }
@@ -126,7 +126,7 @@ extern "C" void fn_800158C4(MenuStack* stack, Menu* top) {
 }
 
 // Closes menu and the menus above it.
-extern "C" void fn_800159E8(MenuStack* stack, Menu* menu) {
+extern "C" void CloseMenusFrom(MenuStack* stack, Menu* menu) {
     if (!menu) {
         while (true) {
         }
@@ -144,7 +144,7 @@ extern "C" void fn_800159E8(MenuStack* stack, Menu* menu) {
 }
 
 // The number of menus not closed.
-extern "C" int fn_80015A68(MenuStack* stack) {
+extern "C" int OpenMenuCount(MenuStack* stack) {
     int count = 0;
     for (MenuList::Iterator it = stack->Begin(); !it.IsEnd(); ++it) {
         if (!((*it)->mFlags & 2)) {
@@ -155,7 +155,7 @@ extern "C" int fn_80015A68(MenuStack* stack) {
 }
 
 // The menu offset places from menu (0 if none).
-extern "C" Menu* fn_80015AAC(MenuStack* stack, Menu* menu, s16 offset) {
+extern "C" Menu* MenuAtOffset(MenuStack* stack, Menu* menu, s16 offset) {
     MenuList::Iterator it = stack->Find(menu);
     if (!it.mList) {
         while (true) {
@@ -194,18 +194,18 @@ MenuList::Iterator MenuStack::Advance(Iterator it, s16 n, bool wrap) {
     return At(index);
 }
 
-extern "C" void fn_80015CE0(MenuStack* stack) {
-    fn_80015D2C(stack, false);
+extern "C" void HideStackMenus(MenuStack* stack) {
+    SetStackMenusShown(stack, false);
 }
 
-extern "C" void fn_80015D04(MenuStack* stack) {
-    fn_80015D2C(stack, true);
+extern "C" void ShowStackMenus(MenuStack* stack) {
+    SetStackMenusShown(stack, true);
 }
 
 extern "C" void fn_80015D28(MenuStack* stack) {}
 
 // Shows or hides all the menus.
-extern "C" void fn_80015D2C(MenuStack* stack, bool show) {
+extern "C" void SetStackMenusShown(MenuStack* stack, bool show) {
     for (MenuList::Iterator it = stack->Begin(); !it.IsEnd(); ++it) {
         Menu* menu = *it;
         if (show) {

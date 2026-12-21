@@ -10,10 +10,10 @@ extern "C" {
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 int fn_8002DFF0(s16 x, s16 y, int value); // draw a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
-void fn_8002F108();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FD0C(u8* texture, s16 x, s16 y, int w, int h, int flags);
-void fn_8002FC38();
+void EmitTexQuadCropped(u8* texture, s16 x, s16 y, int w, int h, int flags);
+void EndPrims2D();
 Item* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gItemPool[];
 extern s16 lbl_804D7CDC; // text layout (main.dol), placeholder
@@ -199,11 +199,11 @@ void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     if (item->mState & 1) {
         s16 x = pos.x + width;
         s16 y = pos.y - (0x18 - fontSize) / 2;
-        fn_8002F108();
+        Setup2DTexturedTinted();
         fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         int room = pos.x + 0xFD - priceWidth - x;
-        fn_8002FD0C(lbl_800F45A8, x, y, (s16)(room > 0x38 ? 0x38 : room), 0x18, 0);
-        fn_8002FC38();
+        EmitTexQuadCropped(lbl_800F45A8, x, y, (s16)(room > 0x38 ? 0x38 : room), 0x18, 0);
+        EndPrims2D();
     }
 }
 

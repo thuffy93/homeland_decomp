@@ -272,8 +272,8 @@ int DropFramesAtLeast30(int a);
 struct PlaceObject;
 extern "C" {
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-f32 fn_8000874C(const Vec2* from, const Vec2* to);
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
+f32 Vec2Distance(const Vec2* from, const Vec2* to);
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
 }
 f32 NormalizeAngle(f32 angle);
 
@@ -1547,25 +1547,25 @@ void PlaceNode(ListNode10C* node) {
             C_ANGLE(c) = a;
         }
         f32 rest = 1.0f - node->mAlong;
-        f32 len = fn_8000874C(&from, &to);
+        f32 len = Vec2Distance(&from, &to);
         f32 size = C_SIZE(c);
         if (len < 2.0f * size) {
-            fn_800088D0(&from, &dir, len / 2.0f);
+            StepAlongAnglePtr(&from, &dir, len / 2.0f);
         } else if (rest < 0.5f) {
             f32 d = len * rest;
             if (d < size) {
-                fn_800088D0(&from, &dir, size);
+                StepAlongAnglePtr(&from, &dir, size);
             } else {
-                fn_800088D0(&from, &dir, d);
+                StepAlongAnglePtr(&from, &dir, d);
             }
         } else {
             if (len * (1.0f - rest) < size) {
-                fn_800088D0(&from, &dir, len - size);
+                StepAlongAnglePtr(&from, &dir, len - size);
             } else {
-                fn_800088D0(&from, &dir, len * rest);
+                StepAlongAnglePtr(&from, &dir, len * rest);
             }
         }
-        fn_800088D0(&from, &C_ANGLE(c), 4.0f);
+        StepAlongAnglePtr(&from, &C_ANGLE(c), 4.0f);
         C_X(c) = from.x;
         C_Y(c) = from.y;
         break;
@@ -1599,7 +1599,7 @@ void PlaceFollower(ListNode10C* node, SZone* zone) {
     Vec2 pos;
     pos.x = C_X(leader);
     pos.y = C_Y(leader);
-    fn_800088D0(&pos, (f32*)&((ObjView*)leader)->mAngle, -2.0f);
+    StepAlongAnglePtr(&pos, (f32*)&((ObjView*)leader)->mAngle, -2.0f);
     if (!zone->IsFreeSpot(&pos, 0, C_SIZE(c))) {
         pos.x = C_X(leader);
         pos.y = C_Y(leader);
@@ -1672,7 +1672,7 @@ void PlaceBeside(ListNode10C* node, ListNode10C* lead, SZone* zone) {
     f32 side = NormalizeAngle(sSlots[slot]);
     f32 back = NormalizeAngle(3.1415927f + C_ANGLE(leader));
     f32 angle = NormalizeAngle(back + side);
-    fn_800088D0(&pos, &angle, 2.0f);
+    StepAlongAnglePtr(&pos, &angle, 2.0f);
     if (!zone->IsFreeSpot(&pos, 0, C_SIZE(c))) {
         pos.x = C_X(leader);
         pos.y = C_Y(leader);

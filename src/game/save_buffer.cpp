@@ -7,19 +7,19 @@
 extern "C" {
 // The save data buffer (memory card image).
 u8 lbl_8031CF80[0x20000] __attribute__((aligned(32)));
-void* fn_80024FBC(void);
-void fn_80024FF0(void* p);
+void* MemoryCardStateNew(void);
+void MemoryCardStateDelete(void* p);
 void* memset(void* dst, int c, unsigned long n);
 unsigned long strlen(const char* s);
 int strcmp(const char* a, const char* b);
 }
 
 void* MemoryCardState::operator new(unsigned long size) {
-    return fn_80024FBC();
+    return MemoryCardStateNew();
 }
 
 void MemoryCardState::operator delete(void* p) {
-    fn_80024FF0(p);
+    MemoryCardStateDelete(p);
 }
 
 u8* SaveGetSlot(int slot) {

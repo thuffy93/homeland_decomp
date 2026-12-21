@@ -1,7 +1,7 @@
 // CNetPlayer: a remote player (client). Placeholder names.
 // NONMATCHING: all 28 functions written (.text 95%). Its GetCharge and
 // GetWeapon overrides are defined in CMyPlayer.cpp and CAbio_2.cpp, where
-// the original has them; ToNetPlayer (fn_3_33654) ends without a blr.
+// the original has them; ToNetPlayer (ToNetPlayer) ends without a blr.
 #ifdef MODULE_ALONE
 #include "alone/CNetPlayer.h"
 #endif
@@ -11,11 +11,11 @@
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
-int fn_3_85440(int kind); // (placeholder)
-void fn_3_332B4(CNetPlayer* p, int item, s16 frames);
-void fn_3_333A0(CNetPlayer* p);
-void fn_3_333AC(CNetPlayer* p);
-void fn_3_3325C(CNetPlayer* p, const char* name);
+int CreatureKindClass(int kind); // (placeholder)
+void NetPlayerEquip(CNetPlayer* p, int item, s16 frames);
+void ClearNetPlayerLevelUpTimer(CNetPlayer* p);
+void UpdateNetPlayerLevelUp(CNetPlayer* p);
+void RenameNetPlayer(CNetPlayer* p, const char* name);
 }
 extern CCreature* gLocalPlayer;
 
@@ -30,7 +30,7 @@ CNetPlayer::CNetPlayer(u16 id, int kind, int b, int c, int d, s16 e, s16 f, u8 l
     *((u8*)this + 0x346) = mLevel;
     mExp = exp;
     *(int*)((u8*)this + 0x340) = mExp;
-    if (fn_3_85440(kind) == 16) {
+    if (CreatureKindClass(kind) == 16) {
         ApplyStats();
     }
     mDelayedMaxHp = GetMaxHp();
@@ -47,14 +47,14 @@ CNetPlayer::CNetPlayer(u16 id, int kind, int b, int c, int d, s16 e, s16 f, u8 l
         mEquips[i] = 0;
         int item = ((const u16*)equips)[i];
         if (item) {
-            ((void (*)(CNetPlayer*, u16, s16))fn_3_332B4)(this, item, 0); // (passed as a u16)
+            ((void (*)(CNetPlayer*, u16, s16))NetPlayerEquip)(this, item, 0); // (passed as a u16)
         }
     }
     mLevelUpTimer = 0;
 }
 
 // Renames the player (only one with a name of its own).
-extern "C" void fn_3_3325C(CNetPlayer* p, const char* name) {
+extern "C" void RenameNetPlayer(CNetPlayer* p, const char* name) {
     if (!p->mNamed) {
         while (true) {
         }
@@ -64,7 +64,7 @@ extern "C" void fn_3_3325C(CNetPlayer* p, const char* name) {
 }
 
 // Puts on an item.
-extern "C" void fn_3_332B4(CNetPlayer* p, int item, s16 frames) {
+extern "C" void NetPlayerEquip(CNetPlayer* p, int item, s16 frames) {
     if (!item) {
         while (true) {
         }
@@ -75,7 +75,7 @@ extern "C" void fn_3_332B4(CNetPlayer* p, int item, s16 frames) {
 }
 
 // Takes off an item.
-extern "C" void fn_3_33318(CNetPlayer* p, int item, s16 frames) {
+extern "C" void NetPlayerUnequip(CNetPlayer* p, int item, s16 frames) {
     if (!item) {
         while (true) {
         }
@@ -87,7 +87,7 @@ extern "C" void fn_3_33318(CNetPlayer* p, int item, s16 frames) {
 
 extern "C" {
 extern int lbl_804D6DA4;                // online (main.dol)
-void fn_2_730B4(CNetPlayer* p, u8 from, u8 to); // shows its level-up (alone)
+void QueueLevelUp(CNetPlayer* p, u8 from, u8 to); // shows its level-up (alone)
 }
 
 void CNetPlayer::V98(int a, int b) {
@@ -103,15 +103,15 @@ void CNetPlayer::V98(int a, int b) {
 #endif
 }
 
-extern "C" void fn_3_333A0(CNetPlayer* p) {
+extern "C" void ClearNetPlayerLevelUpTimer(CNetPlayer* p) {
     p->mLevelUpTimer = 0;
 }
 
 // Counts the level-up delay down (not while the local player is busy);
 // offline, the level-up shows when it runs out.
-extern "C" void fn_3_333AC(CNetPlayer* p) {
+extern "C" void UpdateNetPlayerLevelUp(CNetPlayer* p) {
     if (!p->mShowLevelUp && p->mLevelUpTimer >= 1) {
-        fn_3_333A0(p);
+        ClearNetPlayerLevelUpTimer(p);
     }
     if (p->mLevelUpTimer >= 1 && !gLocalPlayer->unk48) {
         p->mLevelUpTimer--;
@@ -120,7 +120,7 @@ extern "C" void fn_3_333AC(CNetPlayer* p) {
             u8 from = p->mLevelFrom;
             u8 to = p->mLevelTo;
             if (!lbl_804D6DA4 && p->mHp > 0 && to > from) {
-                fn_2_730B4(p, from, to);
+                QueueLevelUp(p, from, to);
             }
         }
 #endif
@@ -129,12 +129,12 @@ extern "C" void fn_3_333AC(CNetPlayer* p) {
 
 void CNetPlayer::VDC() {
     CPlayer::VDC();
-    fn_3_333AC(this);
+    UpdateNetPlayerLevelUp(this);
     UpdateModel();
 }
 
 extern "C" void PsOn_01FA(CNetPlayer* p, const u8* msg) {
-    fn_3_3325C(p, (const char*)msg + 2);
+    RenameNetPlayer(p, (const char*)msg + 2);
 }
 
 extern "C" void PsOn_01FB(CNetPlayer* p, const u8* msg) {
@@ -202,7 +202,7 @@ extern "C" void PsOn_0202(CNetPlayer* p) {
 }
 
 // The creature as a remote player (hangs on any other kind).
-extern "C" CNetPlayer* fn_3_33654(CCreature* c) {
+extern "C" CNetPlayer* ToNetPlayer(CCreature* c) {
     if (c->mType != 0x4013) {
         while (true) {
         }

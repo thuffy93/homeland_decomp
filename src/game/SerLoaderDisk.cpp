@@ -4,22 +4,22 @@
 
 // The disc file system (disc_system.cpp).
 extern "C" {
-void fn_800232C8(void);                                     // locks the disc
-u32 fn_80023394(int file);                                  // file size
-void fn_80023414(int file, void* dst, u32 offset, int arg); // reads a file
-void fn_80023A14(void);                                     // unlocks the disc
+void BeginDiscReads(void);                                     // locks the disc
+u32 DiscFileSizeAligned(int file);                                  // file size
+void QueueDiscRead(int file, void* dst, u32 offset, int arg); // reads a file
+void WaitDiscReads(void);                                     // unlocks the disc
 void* fn_800182A8(int heap, u32 size);                      // heap alloc
 }
 
 SerLoaderDisk::SerLoaderDisk(int file, u32 arg, int heap) : SerLoaderBuffered(0, arg) {
-    fn_800232C8();
-    mSize = fn_80023394(file);
+    BeginDiscReads();
+    mSize = DiscFileSizeAligned(file);
     mData = fn_800182A8(heap, mSize);
     if (mData == 0) {
         while (true) {}
     }
-    fn_80023414(file, mData, 0, heap);
-    fn_80023A14();
+    QueueDiscRead(file, mData, 0, heap);
+    WaitDiscReads();
     mBuffer = (u8*)mData;
 }
 

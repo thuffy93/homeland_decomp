@@ -15,7 +15,7 @@ void fn_4_6A12C(); // the network layer's frame (placeholder)
 void FadeLayerOut(int a, int b);
 void fn_8000C980(void* a);
 void* fn_80013694(u32 size); // allocates (placeholder)
-int fn_80015538(int a);
+int MenuStackForPlayer(int a);
 void fn_8000586C(int a, int b);
 void fn_800081BC(MsWorldRecord* world); // sets the world up offline (placeholder)
 void fn_4_A1AEC(void* menu, void* ctx, int a, void (*done)(void*, const MsWorldRecord*), void (*cancel)(void*),
@@ -123,7 +123,7 @@ int SModeStateServerWorldCreate::GetStatus() {
 void SModeStateServerWorldCreate::ShowMenu() {
     void* menu = fn_80013694(0x30);
     if (menu) {
-        fn_4_A1AEC(menu, this, fn_80015538(0), OnCreated, OnCancelled, &lbl_8017C690);
+        fn_4_A1AEC(menu, this, MenuStackForPlayer(0), OnCreated, OnCancelled, &lbl_8017C690);
     }
     mStep = 7;
 }

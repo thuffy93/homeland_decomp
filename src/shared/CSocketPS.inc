@@ -29,8 +29,8 @@ u8 CSocketPS::CheckTimeout() {
     if (mState != 5) {
         return 1;
     }
-    int a = fn_80023E2C();
-    int b = fn_8002549C();
+    int a = DiscReadElapsedTime();
+    int b = MemoryCardOpSeconds();
     if (a >= lbl_804D957C || b >= lbl_804D957C) {
         OnError(0x3EF);
         return 0;

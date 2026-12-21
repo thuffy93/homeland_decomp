@@ -21,12 +21,12 @@ extern const TexRect lbl_800F4978;   // its right end
 extern const TexRect lbl_800F4988;   // its middle
 extern const TexRect lbl_800F49A8;   // its fill
 int DecimalDigits(u32 value, s8* digits); // a number's digits (their count)
-void fn_8002FF78(void);
-void fn_8002F108(void);
+void SetScreenProjection(void);
+void Setup2DTexturedTinted(void);
 void GXSetTevOp(int stage, int mode);
 void fn_8002FAA4(int n, int texture, TextColor color);
-void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
-void fn_8002FC38(void);
+void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
+void EndPrims2D(void);
 double __frsqrte(double);
 }
 
@@ -65,32 +65,32 @@ void DrawGodPoints() {
     s8 digits[0x10];
     int n = DecimalDigits(gActingList.mPoints, digits);
     int length = PointsBarLength(gActingList.mPoints);
-    fn_8002FF78();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DTexturedTinted();
     TextColor shadow = *(const TextColor*)sShadow;
     TextColor white = *(const TextColor*)sWhite;
     TextColor blue = *(const TextColor*)sBlue;
     GXSetTevOp(0, 0);
     fn_8002FAA4(n + 1, 3, shadow);
-    fn_8002FC3C(&lbl_800F4958, sLabel.x + 2, sLabel.y + 2, sLabel.x + 0x61, sLabel.y + 0x19, 0);
+    EmitTexQuadS16(&lbl_800F4958, sLabel.x + 2, sLabel.y + 2, sLabel.x + 0x61, sLabel.y + 0x19, 0);
     for (int i = 0; i < n; i++) {
         int x = (3 - n + i) * 0xE + sDigits.x;
-        fn_8002FC3C(&lbl_800F4848[digits[i]], x + 2, sDigits.y + 2, x + 0x11, sDigits.y + 0x19, 0);
+        EmitTexQuadS16(&lbl_800F4848[digits[i]], x + 2, sDigits.y + 2, x + 0x11, sDigits.y + 0x19, 0);
     }
-    fn_8002FC38();
+    EndPrims2D();
     fn_8002FAA4(3, 3, blue);
-    fn_8002FC3C(&lbl_800F4968, sBar.x, sBar.y, sBar.x + 6, sBar.y + 0x17, 0);
-    fn_8002FC3C(&lbl_800F4988, sBar.x + 6, sBar.y, sBar.x + 6 + length, sBar.y + 0x17, 0);
-    fn_8002FC3C(&lbl_800F4978, sBar.x + length + 6, sBar.y, sBar.x + length + 0xC, sBar.y + 0x17, 0);
-    fn_8002FC38();
+    EmitTexQuadS16(&lbl_800F4968, sBar.x, sBar.y, sBar.x + 6, sBar.y + 0x17, 0);
+    EmitTexQuadS16(&lbl_800F4988, sBar.x + 6, sBar.y, sBar.x + 6 + length, sBar.y + 0x17, 0);
+    EmitTexQuadS16(&lbl_800F4978, sBar.x + length + 6, sBar.y, sBar.x + length + 0xC, sBar.y + 0x17, 0);
+    EndPrims2D();
     fn_8002FAA4(n + 2, 3, white);
-    fn_8002FC3C(&lbl_800F4958, sLabel.x, sLabel.y, sLabel.x + 0x5F, sLabel.y + 0x17, 0);
+    EmitTexQuadS16(&lbl_800F4958, sLabel.x, sLabel.y, sLabel.x + 0x5F, sLabel.y + 0x17, 0);
     for (int i = 0; i < n; i++) {
         int x = sDigits.x + (3 - n + i) * 0xE;
-        fn_8002FC3C(&lbl_800F4848[digits[i]], x, sDigits.y, x + 0xF, sDigits.y + 0x17, 0);
+        EmitTexQuadS16(&lbl_800F4848[digits[i]], x, sDigits.y, x + 0xF, sDigits.y + 0x17, 0);
     }
-    fn_8002FC3C(&lbl_800F49A8, sBar.x + 6, sBar.y, sBar.x + 7 + length, sBar.y + 0x17, 0);
-    fn_8002FC38();
+    EmitTexQuadS16(&lbl_800F49A8, sBar.x + 6, sBar.y, sBar.x + 7 + length, sBar.y + 0x17, 0);
+    EndPrims2D();
 }
 
 int PointsBarLength(int points) {

@@ -6,8 +6,8 @@
 
 extern "C" {
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-f32 fn_8000874C(const Vec2* from, const Vec2* to); // distance
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
+f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
 }
 
 void SlideMoved(SCreature* creature); // alone 0xAD5D0 (placeholder)
@@ -47,12 +47,12 @@ void MoveAlgorithmBackTo::Update() {
     f32 dist;
     f32 x;
     f32 y;
-    dist = fn_8000874C(&mOwner->mPos, &mPoint);
+    dist = Vec2Distance(&mOwner->mPos, &mPoint);
     if (dist <= 0.5f) {
         mOwner->mPos = mPoint;
     } else {
         f32 back = NormalizeAngle(3.1415927f + mOwner->mFacing);
-        fn_800088D0(&mOwner->mPos, &back, dist);
+        StepAlongAnglePtr(&mOwner->mPos, &back, dist);
     }
     mOwner->mZone->Touch();
     SCreature* owner = mOwner;

@@ -7,7 +7,7 @@
 // just after), so the __sinit loads each name by its own symbol.
 // NONMATCHING: draft (client, alone).
 // - fn_3_84C70: the original addresses the flags as (gTechniqueClass + 4) +
-//   idx*8 (addi 4 + lhzx; unk_055370 fn_3_553C4 has the same form); ours is add
+//   idx*8 (addi 4 + lhzx; unk_055370 StartTechniqueTargeting has the same form); ours is add
 //   + lhz 4. Tried: u16/int/ref/pointer locals, index casts and locals, helpers
 //   returning a reference/pointer/value, the u8-flag shape of
 //   MotionStateCCTechnique, sub-struct views, other optimizer pragmas, reading
@@ -90,7 +90,7 @@ extern "C" bool fn_3_84C70(const int* cls) {
 #pragma pop
 
 // The target of a class that needs none picked.
-extern "C" CCreature* fn_3_84CF4(const int* cls, CCreature* user) {
+extern "C" CCreature* UnpickedClassTarget(const int* cls, CCreature* user) {
     if (fn_3_84C70(cls)) {
         while (true) {
         }

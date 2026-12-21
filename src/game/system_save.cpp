@@ -29,7 +29,7 @@ s32 EXIGetType(s32 chan, u32 dev, u32* type);
 void fn_8001C0D4();
 void fn_8001C70C(mpsStream* s); // KtieEditor data
 void fn_8001C750(mpsStream* s);
-u32 fn_8001AC88(void* rng);
+u32 RandomTimeSeed(void* rng);
 s8 LoginVersionByte();
 void fn_80028354();
 void fn_8002836C(char* name);
@@ -40,9 +40,9 @@ void fn_800187B8(mpsStream* s, void* out, u32 size);
 MsgWriter fn_80025028(const char* title, const char* name);
 void fn_80025064(const char* name, void (*cb)(int));
 MsgWriter fn_800250F0(const char* title, const char* name);
-void fn_800251F4(const char* name, void (*cb)(int));
-void fn_80025260(const char* name, int slot, void (*cb)(int, mpsStream*));
-void fn_80025450(void (*cb)(int, int));
+void MemoryCardStartSave(const char* name, void (*cb)(int));
+void MemoryCardStartLoad(const char* name, int slot, void (*cb)(int, mpsStream*));
+void MemoryCardStartNetConfigLoad(void (*cb)(int, int));
 // Save data chunks (memory_card_driver.cpp).
 void fn_80026330(mpsStream* s, const char* name);
 void fn_80026350(mpsStream* s);
@@ -419,7 +419,7 @@ extern "C" void fn_800061A4(const char* name, CardCallback cb) {
     fn_80025064(name, fn_8000626C);
     lbl_804D6E04 = cb;
     lbl_804D79DC = 1;
-    lbl_804D6DC0 = fn_8001AC88(lbl_801ACAA4);
+    lbl_804D6DC0 = RandomTimeSeed(lbl_801ACAA4);
     lbl_804D6DD0.Generate();
     lbl_8017CC70.Reset();
 }
@@ -432,7 +432,7 @@ extern "C" void fn_8000626C(int result) {
 }
 
 extern "C" void fn_800062A4(CardCallback cb) {
-    fn_80025260(lbl_8017CCB0, 0, fn_800062F0);
+    MemoryCardStartLoad(lbl_8017CCB0, 0, fn_800062F0);
     lbl_804D6E04 = cb;
     lbl_804D79DC = 1;
 }
@@ -456,7 +456,7 @@ extern "C" void fn_80006350(CardCallback cb) {
     if (cb) {
         lbl_804D79DC = 1;
     }
-    fn_800251F4(lbl_8017CCB0, fn_80006418);
+    MemoryCardStartSave(lbl_8017CCB0, fn_80006418);
     lbl_804D6E04 = cb;
 }
 
@@ -732,7 +732,7 @@ extern "C" int fn_80006E70() {
 }
 
 extern "C" void fn_80006EC4(CardCallback cb) {
-    fn_80025450(fn_80006EFC);
+    MemoryCardStartNetConfigLoad(fn_80006EFC);
     lbl_804D6E04 = cb;
 }
 

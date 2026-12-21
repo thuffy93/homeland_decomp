@@ -27,7 +27,7 @@ int AddToDrawList(ModelSkeleton* model);
 void DestroyInstance(ModelSkeleton* model); // frees a model
 f32 fn_8001AA98(void* random, f32 lo, f32 hi); // a random number (main.dol)
 Vec2* fn_80008738(Vec2* out, const Vec3* in); // (x, z) (main.dol)
-f32 fn_8000874C(const Vec2* a, const Vec2* b);
+f32 Vec2Distance(const Vec2* a, const Vec2* b);
 int GetInputMode__19CControllablePlayerFv(CCreature* player);
 extern void* gTFHCamera;   // the camera node in use (main.dol)
 extern Vec3 lbl_801703DC; // the eye (main.dol)
@@ -370,7 +370,7 @@ extern "C" void SetFixedView(CameraFollow* f, f32 fov, const Vec3* eye, const Ve
 u8 CameraFollow::ShakeAt(const Vec2* pos, f32 radius) {
     Vec2 at;
     fn_80008738(&at, &mCur.mTarget);
-    return fn_8000874C(&at, pos) > radius;
+    return Vec2Distance(&at, pos) > radius;
 }
 #endif
 

@@ -49,11 +49,11 @@ extern "C" const char* const lbl_3_rodata_26910; // the text shown when the play
 extern "C" const u32 lbl_3_rodata_367D0;         // its colour (placeholder)
 extern const char* gMsgMonsterEscaped;
 extern "C" {
-void fn_3_1E288(CControllablePlayer* player, int a, const void* b, u8 c); // (CControllablePlayer.cpp)
+void LearnTechniques(CControllablePlayer* player, int a, const void* b, u8 c); // (CControllablePlayer.cpp)
 u8 fn_3_875F4(CCreature* creature, CCreature* other);   // (placeholder)
-void* fn_3_33654(CCreature* player);                    // the remote player (CNetPlayer.cpp)
-void fn_3_332B4(void* player, int item, int a);         // equips (CNetPlayer.cpp)
-void fn_3_33318(void* player, int item, int a);         // unequips (CNetPlayer.cpp)
+void* ToNetPlayer(CCreature* player);                    // the remote player (CNetPlayer.cpp)
+void NetPlayerEquip(void* player, int item, int a);         // equips (CNetPlayer.cpp)
+void NetPlayerUnequip(void* player, int item, int a);         // unequips (CNetPlayer.cpp)
 void PutOnItem(CMyPlayer* player, CItem* item, int a); // equips (CMyPlayer_2.cpp)
 void TakeOffItem(CMyPlayer* player, CItem* item, int a); // unequips (CMyPlayer_2.cpp)
 unsigned long strlen(const char* s);
@@ -145,8 +145,8 @@ extern "C" void fn_3_203F0(CCreature* creature, int a); // (CCreature.cpp)
 extern "C" {
 void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log (main.dol)
 extern void* lbl_804D6FB8;                            // the message log
-u8 fn_3_871F0(CCreature* creature, Camera* camera, const Vec2* pos, int level);
-void fn_3_3D8C0(void* motion);    // (placeholder)
+u8 IsCreatureInWayAt(CCreature* creature, Camera* camera, const Vec2* pos, int level);
+void ClearCreatureMotionQueue(void* motion);    // (placeholder)
 void ResetSentControl(CCreature* creature); // (CCreature.cpp)
 void fn_3_176C0(CameraFollow* f); // the camera takes up its followed point (unk_0172C4.cpp)
 int sprintf(char* buf, const char* format, ...);
@@ -209,7 +209,7 @@ public:
 
 extern "C" {
 CCreature* fn_8001983C(CellArray* table, u16 id); // the object with an ID (main.dol)
-u8 fn_8001A830(void* rng, u8 lo, u8 hi);          // a random number in [lo, hi] (main.dol)
+u8 RandomRangeU8(void* rng, u8 lo, u8 hi);          // a random number in [lo, hi] (main.dol)
 extern u8 lbl_801ACAA4[];                         // the game's random generator
 }
 
@@ -358,7 +358,7 @@ u8 CPlayer::VA0() const {
 
 // A random creature binding the player from near.
 // A random index into the binders.
-static inline u8 PickBinder(u8 count) { return fn_8001A830(lbl_801ACAA4, 0, count - 1); }
+static inline u8 PickBinder(u8 count) { return RandomRangeU8(lbl_801ACAA4, 0, count - 1); }
 CCreature* FindBindEscape(CControllablePlayer* player) {
     u8 count = player->VA0();
     if (count) {
@@ -750,11 +750,11 @@ void CPlayer::V100(int reason) {
 
 int CPlayer::VCC() {
     int level = 0;
-    if (fn_3_871F0(this, &gCamera, &mPos, 2)) {
+    if (IsCreatureInWayAt(this, &gCamera, &mPos, 2)) {
         level = 3;
-    } else if (fn_3_871F0(this, &gCamera, &mPos, 1)) {
+    } else if (IsCreatureInWayAt(this, &gCamera, &mPos, 1)) {
         level = 2;
-    } else if (fn_3_871F0(this, &gCamera, &mPos, 0)) {
+    } else if (IsCreatureInWayAt(this, &gCamera, &mPos, 0)) {
         level = 1;
     }
     return level;
@@ -764,7 +764,7 @@ void CPlayer::V108() {
 }
 
 void CPlayer::V10C() {
-    fn_3_3D8C0(m3AC);
+    ClearCreatureMotionQueue(m3AC);
     mFlags21 &= ~0x10;
     mFlags22 &= ~0x4;
     mFlags21 &= ~0x20;
@@ -949,7 +949,7 @@ extern "C" void PsOn_0211(CControllablePlayer* player, const MsgBuffs* msg) {
     }
     bool local = IsMyPlayerType(player);
     if (local) {
-        fn_3_1E288(player, msg->mTechnique, msg->mData, msg->mAnnounce != 0);
+        LearnTechniques(player, msg->mTechnique, msg->mData, msg->mAnnounce != 0);
     }
 }
 
@@ -1062,11 +1062,11 @@ extern "C" void PsOn_020B(CControllablePlayer* player, const MsgEquip* msg) {
             TakeOffItem(me, item, 0);
         }
     } else if (player->mType == 0x4013) {
-        void* other = fn_3_33654(player);
+        void* other = ToNetPlayer(player);
         if (msg->mEquip) {
-            fn_3_332B4(other, kind, 0);
+            NetPlayerEquip(other, kind, 0);
         } else {
-            fn_3_33318(other, kind, 0);
+            NetPlayerUnequip(other, kind, 0);
         }
     } else {
         while (true) {

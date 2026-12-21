@@ -14,7 +14,7 @@
 #endif
 
 extern "C" {
-void fn_8002D1BC(int n);                // the progress (main.dol)
+void AddLoadingProgress(int n);                // the progress (main.dol)
 int fn_80021388(void* settings);       // 1: the connection retries (main.dol)
 void fn_8000D6F4(int message, int buttons, void* arg, void (*onClose)(void*)); // a message box (main.dol)
 int fn_3_3480(int code);                // an error's message
@@ -108,7 +108,7 @@ void NetStartupTask::Update() {
 
 void NetStartupTask::Poll() {
     if (mShowWait && mWaitFrames < 0xD2) {
-        fn_8002D1BC(1);
+        AddLoadingProgress(1);
         mWaitFrames++;
     }
     mResult = Unk18();
@@ -187,8 +187,8 @@ void NetStartupTask::Finish() {
     }
     if (mResult == 0) {
         if (mShowWait) {
-            fn_8002D1BC(0xD2 - mWaitFrames);
-            fn_8002D1BC(0x2A);
+            AddLoadingProgress(0xD2 - mWaitFrames);
+            AddLoadingProgress(0x2A);
         }
         mState = 2;
     } else {

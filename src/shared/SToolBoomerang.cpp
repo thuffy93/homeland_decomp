@@ -5,7 +5,7 @@
 #include "game/STechnique.h"
 
 static inline u16 RandRange(u16 lo, u16 hi) {
-    return fn_8001A8E0(&lbl_801ACAA4, lo, hi);
+    return RandomRangeU16(&lbl_801ACAA4, lo, hi);
 }
 
 SToolBoomerang::SToolBoomerang(int id) : SToolItem(id) {

@@ -15,7 +15,7 @@
 //   all worse.
 // - TryOpen's 0x188 block: id loaded before facing/x/y gains in server and
 //   loses in alone (the modules differ there, as in SCreature's senders).
-// - alone fn_2_A691C/A6B60 and fn_4_1702C: who/id (or the spawned creature)
+// - alone AbioBoxGiveItem/A6B60 and AbioBoxSpawn: who/id (or the spawned creature)
 //   in swapped saved registers; the alone order loses in server.
 #ifdef MODULE_ALONE
 #define lbl_4_rodata_17A58 lbl_2_rodata_50650 // link-all: the alone name (tools/linkall/map_nowhere.py)
@@ -31,23 +31,13 @@
 #include "game/main/mpsStream.h"
 
 #ifdef MODULE_ALONE
-#define fn_4_16720 fn_2_A6254
-#define fn_4_16E90 fn_2_A691C
-#define fn_4_1702C fn_2_A6A8C
-#define fn_4_17124 fn_2_A6B60
-#define fn_4_17214 fn_2_A6C2C
-#define fn_4_172A8 fn_2_A6CC0
-#define fn_4_17328 fn_2_A6D40
-#define fn_4_173B0 fn_2_A6DC8
-#define fn_4_174F0 fn_2_A6F08
-#define fn_4_17A7C fn_2_A7494
 #define fn_4_118C fn_2_173C
 #endif
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves a point along an angle
-void fn_4_17A7C();        // clears the stable boxes' opened table (SAbioBoxStable.cpp)
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // moves a point along an angle
+void ResetBoxStates();        // clears the stable boxes' opened table (SAbioBoxStable.cpp)
 u8 fn_4_118C(u16 item);   // the item can drop (placeholder)
 }
 f32 NormalizeAngle(f32 angle);
@@ -119,8 +109,8 @@ void SAbioBox::V90(int noWarp) {
 }
 
 // A new game: no stable box is open.
-extern "C" void fn_4_16720() {
-    fn_4_17A7C();
+extern "C" void AbioBoxNewGame() {
+    ResetBoxStates();
 }
 
 void SAbioBox::Init() {
@@ -147,7 +137,7 @@ void SAbioBox::Configure(s8 kind, u16 lo, u16 hi) {
         if (lo > hi) {
             HANG();
         }
-        mLeft = fn_8001A830(&lbl_801ACAA4, lo, hi);
+        mLeft = RandomRangeU8(&lbl_801ACAA4, lo, hi);
         for (int i = 0; i < 4; i++) {
             mOpeners[i] = 0xFFFF;
         }
@@ -156,7 +146,7 @@ void SAbioBox::Configure(s8 kind, u16 lo, u16 hi) {
         if (lo > hi) {
             HANG();
         }
-        *(u8*)mOpeners = fn_8001A8E0(&lbl_801ACAA4, lo, hi);
+        *(u8*)mOpeners = RandomRangeU16(&lbl_801ACAA4, lo, hi);
         break;
     case 4:
     case 0:
@@ -242,7 +232,7 @@ u8 SAbioBox::TryOpen(SCreature* asker) {
             Vec2 to;
             to.x = mPos.x;
             to.y = mPos.y;
-            fn_800088D0(&to, &dir.value, step);
+            StepAlongAnglePtr(&to, &dir.value, step);
             if (FindEscapePos(&dir, &to)) {
                 mPos.x = to.x;
                 mPos.y = to.y;
@@ -284,14 +274,14 @@ u8 SAbioBox::HasOpened(SCreature* asker) {
 // The script's answer to an opening (kinds 0-11).
 u8 WorldStateQuery13C(void* obj, void* by, int kind, u16 a, s16 b);
 extern "C" {
-bool fn_4_16E90(SAbioBox* box, SCreature* by, int item);
-u8 fn_4_1702C(SAbioBox* box, SCreature* by);
-void fn_4_17124(SAbioBox* box, SAccountPlayer* by, u16 score);
-u8 fn_4_17214(SAbioBox* box, SCreature* by, u16 amount);
-u8 fn_4_172A8(SAbioBox* box, SCreature* by, u16 amount);
-u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, int code);
-u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, int code);
-u8 fn_4_174F0(SAbioBox* box, SCreature* by, int kind, u16 amount, s16 power);
+bool AbioBoxGiveItem(SAbioBox* box, SCreature* by, int item);
+u8 AbioBoxSpawn(SAbioBox* box, SCreature* by);
+void AbioBoxAddScore(SAbioBox* box, SAccountPlayer* by, u16 score);
+u8 AbioBoxHealHp(SAbioBox* box, SCreature* by, u16 amount);
+u8 AbioBoxHealPower(SAbioBox* box, SCreature* by, u16 amount);
+u8 AbioBoxGiveCondition(SAbioBox* box, SCreature* by, int condition, int code);
+u8 AbioBoxApplyPhenomenon(SAbioBox* box, SCreature* by, Phenomenon* p, int code);
+u8 AbioBoxElementHit(SAbioBox* box, SCreature* by, int kind, u16 amount, s16 power);
 }
 
 #pragma push
@@ -300,31 +290,31 @@ u8 WorldStateQuery13C(void* obj, void* by, int kind, u16 a, s16 b) {
     SAbioBox* box = (SAbioBox*)obj;
     SCreature* c = (SCreature*)by;
     if (kind >= 7 && kind <= 11) {
-        return fn_4_174F0(box, c, kind, a, b);
+        return AbioBoxElementHit(box, c, kind, a, b);
     }
     switch (kind) {
     case 0:
-        return ((u8 (*)(SAbioBox*, SCreature*, int))fn_4_16E90)(box, c, a); // (read as a u8 here)
+        return ((u8 (*)(SAbioBox*, SCreature*, int))AbioBoxGiveItem)(box, c, a); // (read as a u8 here)
     case 2:
-        return fn_4_1702C(box, c);
+        return AbioBoxSpawn(box, c);
     case 1:
-        fn_4_17124(box, (SAccountPlayer*)c, a);
+        AbioBoxAddScore(box, (SAccountPlayer*)c, a);
         return 1;
     case 3:
-        return fn_4_17214(box, c, a);
+        return AbioBoxHealHp(box, c, a);
     case 4:
-        return fn_4_172A8(box, c, a);
+        return AbioBoxHealPower(box, c, a);
     case 5:
-        return fn_4_17328(box, c, 0xB, kind);
+        return AbioBoxGiveCondition(box, c, 0xB, kind);
     case 6:
-        return fn_4_17328(box, c, 0x1D, kind);
+        return AbioBoxGiveCondition(box, c, 0x1D, kind);
     }
     HANG(); // an unknown kind
 }
 #pragma pop
 
 // Gives the opener an item: 0 given, 1 bag full, 2 not allowed, 4 none (0x272).
-extern "C" bool fn_4_16E90(SAbioBox* box, SCreature* by, int item) {
+extern "C" bool AbioBoxGiveItem(SAbioBox* box, SCreature* by, int item) {
     int result = 4;
     if (item == 0) {
         result = 0;
@@ -364,7 +354,7 @@ SBag* SPlayer::GetBag() {
 }
 
 // Spawns a creature near it for the opener (0x273).
-extern "C" u8 fn_4_1702C(SAbioBox* box, SCreature* by) {
+extern "C" u8 AbioBoxSpawn(SAbioBox* box, SCreature* by) {
     SCreature* spawned = by->mZone->SpawnRandom(&box->mPos, 9);
     box->mZone->Touch();
     u16 who = by->mId;
@@ -380,7 +370,7 @@ extern "C" u8 fn_4_1702C(SAbioBox* box, SCreature* by) {
 }
 
 // Adds to the opener's score (0x274).
-extern "C" void fn_4_17124(SAbioBox* box, SAccountPlayer* by, u16 score) {
+extern "C" void AbioBoxAddScore(SAbioBox* box, SAccountPlayer* by, u16 score) {
     by->SetScore(by->m5C0 + score, by->m5C4);
     box->mZone->Touch();
     u16 who = by->mId;
@@ -394,27 +384,27 @@ extern "C" void fn_4_17124(SAbioBox* box, SAccountPlayer* by, u16 score) {
     box->OnScore(by, score);
 }
 
-extern "C" u8 fn_4_17214(SAbioBox* box, SCreature* by, u16 amount) {
+extern "C" u8 AbioBoxHealHp(SAbioBox* box, SCreature* by, u16 amount) {
     Phenomenon* p = new PhenomenonHealHp(amount, VariantB(0xC1, by->unk2));
-    u8 done = fn_4_173B0(box, by, p, 3);
+    u8 done = AbioBoxApplyPhenomenon(box, by, p, 3);
     if (p) {
         delete p;
     }
     return done;
 }
 
-extern "C" u8 fn_4_172A8(SAbioBox* box, SCreature* by, u16 amount) {
+extern "C" u8 AbioBoxHealPower(SAbioBox* box, SCreature* by, u16 amount) {
     Phenomenon* p = new PhenomenonHealPow(amount);
-    u8 done = fn_4_173B0(box, by, p, 4);
+    u8 done = AbioBoxApplyPhenomenon(box, by, p, 4);
     if (p) {
         delete p;
     }
     return done;
 }
 
-extern "C" u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, int code) {
+extern "C" u8 AbioBoxGiveCondition(SAbioBox* box, SCreature* by, int condition, int code) {
     Phenomenon* p = new PhenomenonCondition(condition, 3);
-    u8 done = fn_4_173B0(box, by, p, code);
+    u8 done = AbioBoxApplyPhenomenon(box, by, p, code);
     if (p) {
         delete p;
     }
@@ -422,7 +412,7 @@ extern "C" u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, int code) 
 }
 
 // Applies a phenomenon to the opener and sends the result (0x275).
-extern "C" u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, int code) {
+extern "C" u8 AbioBoxApplyPhenomenon(SAbioBox* box, SCreature* by, Phenomenon* p, int code) {
     u8 done = 0;
     TechniqueMsg msg;
     if (p) {
@@ -445,7 +435,7 @@ extern "C" u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, int code) 
 }
 
 // An elemental hit on the opener (kinds 7-11: normal, fire, wind, cold, lightning).
-extern "C" u8 fn_4_174F0(SAbioBox* box, SCreature* by, int kind, u16 amount, s16 power) {
+extern "C" u8 AbioBoxElementHit(SAbioBox* box, SCreature* by, int kind, u16 amount, s16 power) {
     Phenomenon* p;
     switch (kind) {
     case 7:
@@ -466,7 +456,7 @@ extern "C" u8 fn_4_174F0(SAbioBox* box, SCreature* by, int kind, u16 amount, s16
     default:
         HANG();
     }
-    u8 done = fn_4_173B0(box, by, p, kind);
+    u8 done = AbioBoxApplyPhenomenon(box, by, p, kind);
     if (p) {
         delete p;
     }
@@ -539,7 +529,7 @@ u16 MonsterItem(int monster) {
     if (list.mCount == 0) {
         return 0;
     }
-    u8 roll = fn_8001A830(&lbl_801ACAA4, 0, total - 1);
+    u8 roll = RandomRangeU8(&lbl_801ACAA4, 0, total - 1);
     for (u8 i = 0; i < list.mCount; i++) {
         if (roll < list.At(i).mUpTo) {
             return list.At(i).mItem;

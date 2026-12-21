@@ -11,14 +11,14 @@ double atan2(double y, double x);
 double sin(double x);
 double cos(double x);
 Vec2* fn_80008738(Vec2* out, const Vec3* in);
-f32 fn_8000874C(const Vec2* a, const Vec2* b);
+f32 Vec2Distance(const Vec2* a, const Vec2* b);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-void fn_8000884C(Vec2* pos, f32 angle, f32 distance);
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
-f32 fn_80008950(const Vec2* v);
-void fn_800089D4(Vec2* v);
-int fn_80008A24(const Vec2* a, const Vec2* b, const Vec2* c, const Vec2* d, Vec2* out);
-f32 fn_80008CAC(const Vec2* p, const Vec2* a, const Vec2* b);
+void StepAlongAngle(Vec2* pos, f32 angle, f32 distance);
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
+f32 Vec2Length(const Vec2* v);
+void Vec2Normalize(Vec2* v);
+int SegmentIntersection(const Vec2* a, const Vec2* b, const Vec2* c, const Vec2* d, Vec2* out);
+f32 DistanceToSegment(const Vec2* p, const Vec2* a, const Vec2* b);
 }
 
 static inline f32 SinF(double x) {
@@ -52,7 +52,7 @@ extern "C" Vec2* fn_80008738(Vec2* out, const Vec3* in) {
     return out;
 }
 
-extern "C" f32 fn_8000874C(const Vec2* a, const Vec2* b) {
+extern "C" f32 Vec2Distance(const Vec2* a, const Vec2* b) {
     f32 dx = a->x - b->x;
     f32 dy = a->y - b->y;
     return sqrtf(dx * dx + dy * dy);
@@ -67,26 +67,26 @@ extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to) {
     *angle = NormalizeAngle(a);
 }
 
-extern "C" void fn_8000884C(Vec2* pos, f32 angle, f32 distance) {
+extern "C" void StepAlongAngle(Vec2* pos, f32 angle, f32 distance) {
     f32 s = SinF(angle);
     pos->x = pos->x + distance * s;
     f32 c = CosF(angle);
     pos->y = pos->y + distance * c;
 }
 
-extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance) {
+extern "C" void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance) {
     f32 s = SinF(*angle);
     pos->x = pos->x + distance * s;
     f32 c = CosF(*angle);
     pos->y = pos->y + distance * c;
 }
 
-extern "C" f32 fn_80008950(const Vec2* v) {
+extern "C" f32 Vec2Length(const Vec2* v) {
     return sqrtf(v->x * v->x + v->y * v->y);
 }
 
-extern "C" void fn_800089D4(Vec2* v) {
-    f32 len = fn_80008950(v);
+extern "C" void Vec2Normalize(Vec2* v) {
+    f32 len = Vec2Length(v);
     if (len > 0.0001f) {
         v->x /= len;
         v->y /= len;
@@ -94,18 +94,18 @@ extern "C" void fn_800089D4(Vec2* v) {
 }
 
 // Where the segments a-b and c-d cross (1), or 0.
-extern "C" int fn_80008A24(const Vec2* a, const Vec2* b, const Vec2* c, const Vec2* d, Vec2* out) {
+extern "C" int SegmentIntersection(const Vec2* a, const Vec2* b, const Vec2* c, const Vec2* d, Vec2* out) {
     if (Max(a->x, b->x) < Min(c->x, d->x) || Min(a->x, b->x) > Max(c->x, d->x) ||
         Max(a->y, b->y) < Min(c->y, d->y) || Min(a->y, b->y) > Max(c->y, d->y)) {
         return 0;
     }
     Vec2 d1(b->x - a->x, b->y - a->y);
     Vec2 d2(d->x - c->x, d->y - c->y);
-    if (fn_80008950(&d1) < 0.001 || fn_80008950(&d2) < 0.001) {
+    if (Vec2Length(&d1) < 0.001 || Vec2Length(&d2) < 0.001) {
         return 0;
     }
-    fn_800089D4(&d1);
-    fn_800089D4(&d2);
+    Vec2Normalize(&d1);
+    Vec2Normalize(&d2);
     f32 cross = d1.y * d2.x - d1.x * d2.y;
     f32 abx = b->x - a->x;
     f32 aby = b->y - a->y;
@@ -129,7 +129,7 @@ extern "C" int fn_80008A24(const Vec2* a, const Vec2* b, const Vec2* c, const Ve
 }
 
 // The distance from p to the segment a-b, or -1 if p is beyond its ends.
-extern "C" f32 fn_80008CAC(const Vec2* p, const Vec2* a, const Vec2* b) {
+extern "C" f32 DistanceToSegment(const Vec2* p, const Vec2* a, const Vec2* b) {
     Vec2 ap = Sub(*p, *a);
     Vec2 ab = Sub(*b, *a);
     if (Dot(ap, ab) < 0.0f) {
@@ -138,7 +138,7 @@ extern "C" f32 fn_80008CAC(const Vec2* p, const Vec2* a, const Vec2* b) {
     if (Dot(Sub(*p, *b), Sub(*a, *b)) < 0.0f) {
         return -1.0f;
     }
-    f32 dist = Dot(ap, Vec2(-ab.y, ab.x)) / fn_80008950(&ab);
+    f32 dist = Dot(ap, Vec2(-ab.y, ab.x)) / Vec2Length(&ab);
     if (dist < 0.0f) {
         dist = -dist;
     }

@@ -25,7 +25,7 @@ extern "C" {
 void fn_80030964(int a);
 void fn_80030E50(int a, int b, int frames); // starts a fade (main.dol)
 void fn_8000586C(int a, int b);
-void fn_80023C10(s32 status); // reports the drive status (main.dol)
+void ShowDiscDriveError(s32 status); // reports the drive status (main.dol)
 void* fn_800182A8(int heap, u32 size); // allocates from a heap (main.dol)
 }
 static inline void* HeapAlloc(int heap, u32 size) { return fn_800182A8(heap, size); }
@@ -34,11 +34,11 @@ void fn_80018378(void* p);             // frees to the game heap (main.dol)
 extern int lbl_804D6D48;               // how the game was booted (main.dol)
 extern u8 lbl_804D78C5;
 // The movie player (unk_0062EC.cpp).
-s8 fn_1_737C(const char* path, u8 loop); // opens and starts a movie
-void fn_1_7238(int frames);                // fades the sound out
-void fn_1_74C4();                          // stops the sound
-void fn_1_74F0();                          // closes the movie
-u8 fn_1_7550();                            // the movie has ended
+s8 OpenMovie(const char* path, u8 loop); // opens and starts a movie
+void FadeMovieSound(int frames);                // fades the sound out
+void StopMovie();                          // stops the sound
+void CloseMovie();                          // closes the movie
+u8 IsMovieDone();                            // the movie has ended
 }
 
 class MModeMovie : public Mode {
@@ -64,7 +64,7 @@ public:
 // The string pool has "movie/op.h4m" first, so a function naming it came
 // before the table. Nothing references it, and the REL link strips it.
 void MModeMoviePlayOpening() {
-    fn_1_737C("movie/op.h4m", 0);
+    OpenMovie("movie/op.h4m", 0);
 }
 
 static const char* sPaths[5] = {
@@ -83,7 +83,7 @@ MModeMovie::MModeMovie(int movie) : Mode(8) {
 
 void MModeMovie::Enter() {
     fn_80030964(0);
-    fn_1_737C(sPaths[mMovie], (bool)sLoop[mMovie]);
+    OpenMovie(sPaths[mMovie], (bool)sLoop[mMovie]);
     SetManualSwap();
     mStep = 0;
     mSkip = 0;
@@ -100,7 +100,7 @@ void MModeMovie::Exit() {
     gTaskProcessManager.SetState(0, 2);
     gTaskDrawManager.SetState(1, 2);
     SetRetraceSwap();
-    fn_1_74F0();
+    CloseMovie();
     lbl_804D78C5 = 1;
 }
 
@@ -134,12 +134,12 @@ void MModeMovie::UpdatePlay() {
     if (PadButtonsHeld(&pad, 0x1F70)) {
         mSkip = 1;
     }
-    if (mSkip || fn_1_7550()) {
+    if (mSkip || IsMovieDone()) {
         if (!sEnding) {
             fn_80030E50(0, 0, 30);
             sEnding = 1;
             mFade = 30;
-            fn_1_7238(30);
+            FadeMovieSound(30);
         }
     }
     if (!sEnding) {
@@ -147,13 +147,13 @@ void MModeMovie::UpdatePlay() {
     }
     mFade--;
     if (mFade == 3) {
-        fn_1_74C4();
+        StopMovie();
     }
-    if (mFade < 0 && fn_1_7550()) {
+    if (mFade < 0 && IsMovieDone()) {
         sEnding = 0;
         if (!mSkip) {
             SetRetraceSwap();
-            fn_1_74F0();
+            CloseMovie();
             mStep = 1;
             mWait = 0;
             switch (mMovie) {
@@ -202,7 +202,7 @@ void MModeMovie::UpdateLoad() {
     } while (status == 1);
     fn_80018378(buf);
     DiscClose(&info);
-    fn_80023C10(status);
+    ShowDiscDriveError(status);
     switch (status) {
     case -1:
     case 4:
@@ -211,7 +211,7 @@ void MModeMovie::UpdateLoad() {
     case 11:
         return;
     }
-    if (fn_1_737C(sPaths[mMovie], (bool)sLoop[mMovie])) {
+    if (OpenMovie(sPaths[mMovie], (bool)sLoop[mMovie])) {
         sDelay = 90;
         SetManualSwap();
         mStep = 0;

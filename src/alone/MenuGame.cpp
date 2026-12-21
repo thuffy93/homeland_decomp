@@ -18,15 +18,15 @@ struct Camera;
 
 extern "C" {
 void fn_2_1BF14(MenuStack* stack);                   // the config menu (unk_072470's alone copy)
-u8 fn_2_54860();                                     // whether the player may go home (AmiRingSingleCS.cpp)
+u8 CanGoHome();                                     // whether the player may go home (AmiRingSingleCS.cpp)
 int fn_2_54894(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
 u8 fn_2_A0280();                                     // saving is possible
 u8 fn_2_74B84(int map);                              // the map forbids saving
-void fn_2_90EAC();
+void GameModeQuit();
 void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log (main.dol)
-void fn_80012418(void* frame);
-void fn_800124BC(void* frame, int x, int y);          // moves a frame
-void fn_80015854(MenuStack* stack);
+void PlaceRingCaption(void* frame);
+void MoveRingCaption(void* frame, int x, int y);          // moves a frame
+void CloseAllMenus(MenuStack* stack);
 void fn_80006350(void (*done)(int result));
 extern int lbl_804D6DA4;     // online
 extern int lbl_804D6D48;     // the mode
@@ -46,7 +46,7 @@ extern const char* lbl_804D96E4;
 extern const char* lbl_804D96EC;
 extern const char* const lbl_2_rodata_3A958; // "retreat"
 }
-extern "C" void fn_2_91100();
+extern "C" void CurrentGameMode();
 extern CCreature* gLocalPlayer;
 extern CCreature* gSubPlayer;
 extern Camera gCamera;
@@ -166,7 +166,7 @@ class MIRingGameRetreat : public MenuItemRing {
 public:
     MIRingGameRetreat() : mRetreat(0) {}
     virtual void Update(void* user, Menu* menu) {
-        if (!fn_2_54860()) {
+        if (!CanGoHome()) {
             mRetreat = 0;
             return;
         }
@@ -211,9 +211,9 @@ public:
         u8 two = TwoPlayers();
         MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), fn_2_81080, 1, 0, Point(0, 0),
                                              two ? lbl_804D96E4 : lbl_804D96E0);
-        fn_80012418(m->mFrame);
+        PlaceRingCaption(m->mFrame);
         if (two) {
-            fn_800124BC(m->mFrame, 0, -0x14);
+            MoveRingCaption(m->mFrame, 0, -0x14);
         }
         return 0;
     }
@@ -239,9 +239,9 @@ public:
         u8 two = TwoPlayers();
         MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), fn_2_80E64, 1, 1, Point(0, 0),
                                              two ? lbl_804D96D0 : lbl_804D96CC);
-        fn_80012418(m->mFrame);
+        PlaceRingCaption(m->mFrame);
         if (two) {
-            fn_800124BC(m->mFrame, 0, -0x14);
+            MoveRingCaption(m->mFrame, 0, -0x14);
         }
         return 0;
     }
@@ -258,9 +258,9 @@ public:
         u8 two = TwoPlayers();
         MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), fn_2_80D98, 1, 1, Point(0, 0),
                                              two ? lbl_804D96D0 : lbl_804D96CC);
-        fn_80012418(m->mFrame);
+        PlaceRingCaption(m->mFrame);
         if (two) {
-            fn_800124BC(m->mFrame, 0, -0x14);
+            MoveRingCaption(m->mFrame, 0, -0x14);
         }
         return 0;
     }
@@ -315,7 +315,7 @@ MenuGame::MenuGame(const MenuPoint& center, void* user, MenuStack* stack, MenuLa
     sQuit = 0;
     SetModeUpdateType(3);
     if (gSubPlayer) {
-        fn_80015854(StackOf(gSubPlayer));
+        CloseAllMenus(StackOf(gSubPlayer));
     }
 }
 
@@ -417,15 +417,15 @@ extern "C" void fn_2_80F24(int result) {
 extern "C" void AskQuitGame(Menu* menu) {
     const char* text = SaveOk(0) ? lbl_804D96D4 : lbl_804D96D8;
     MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), 0, MenuStackOf(menu), fn_2_81024, 1, 0, Point(0, 0), text);
-    fn_80012418(m->mFrame);
+    PlaceRingCaption(m->mFrame);
 }
 
 extern "C" int fn_2_81024(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
         sQuit = 1;
-        fn_2_91100();
-        fn_2_90EAC();
+        CurrentGameMode();
+        GameModeQuit();
         return 3;
     case 2:
         return 3;
@@ -451,8 +451,8 @@ extern "C" void fn_2_810D8(Menu* menu) {
 extern "C" void fn_2_81100(int result) {
     if (!result) {
         sQuit = 1;
-        fn_2_91100();
-        fn_2_90EAC();
+        CurrentGameMode();
+        GameModeQuit();
     }
     sMenu->Close();
 }

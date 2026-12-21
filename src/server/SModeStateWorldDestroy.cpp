@@ -9,7 +9,7 @@
 
 extern "C" {
 void fn_4_6A12C(); // the network layer's frame (placeholder)
-void fn_8002D1BC(int a);
+void AddLoadingProgress(int a);
 void fn_80006350(void (*done)(int result), MsWorldRecord* world); // deletes a saved world (placeholder)
 extern u8 lbl_804D6DCC;           // direct-IP mode (no master server)
 extern MsWorldRecord lbl_8017C690; // the world's record
@@ -85,7 +85,7 @@ int SModeStateWorldDestroy::GetStatus() {
 
 void SModeStateWorldDestroy::OnWithdrawn(void* ctx, int result) {
     if (result == 0) {
-        fn_8002D1BC(1);
+        AddLoadingProgress(1);
         sInstance->mStep = 2;
         return;
     }

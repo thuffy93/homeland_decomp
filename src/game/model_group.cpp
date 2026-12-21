@@ -142,7 +142,7 @@ void AddToDrawList(TFHModelSubstance* model);
 void StopAnimGroup(ModelGroup* group);
 void fn_8003A418(TFHModelSubstance* model, u8 variant);
 
-int fn_800327D0(ModelGroup* group, TFHAnimData* data, u32* heap);
+int ModelGroupCreateAnim(ModelGroup* group, TFHAnimData* data, u32* heap);
 void fn_8003287C(ModelGroup* group);
 }
 
@@ -153,7 +153,7 @@ extern "C" ModelGroup* fn_800321D4(ModelGroup* group, TFHAnimData* data, u32* he
     group->m60 = 0;
     group->m61 = 0;
     memset(group->mBound, 0, sizeof(group->mBound));
-    if (fn_800327D0(group, data, heap) < 0) {
+    if (ModelGroupCreateAnim(group, data, heap) < 0) {
         fn_8003287C(group);
     }
     return group;
@@ -172,7 +172,7 @@ extern "C" ModelGroup* fn_80032258(ModelGroup* group, s16 del) {
 }
 
 // Binds a model to the animation.
-extern "C" int fn_800322AC(ModelGroup* group, TFHModelSubstance* model) {
+extern "C" int ModelGroupBind(ModelGroup* group, TFHModelSubstance* model) {
     if (!model) {
         while (true) {
         }
@@ -189,14 +189,14 @@ extern "C" int fn_800322AC(ModelGroup* group, TFHModelSubstance* model) {
 }
 
 // Lists the ids of the models the animation needs.
-extern "C" u32 fn_80032350(ModelGroup* group, u32* ids, u32 max) {
+extern "C" u32 ModelGroupNeededIds(ModelGroup* group, u32* ids, u32 max) {
     u32 count = 0;
     group->mAnim->CollectUnbound(&count, ids, max);
     return count;
 }
 
 // Loads the models the animation needs.
-extern "C" void fn_8003238C(ModelGroup* group) {
+extern "C" void ModelGroupLoadModels(ModelGroup* group) {
     if (group->mCount != 0) {
         while (true) {
         }
@@ -208,13 +208,13 @@ extern "C" void fn_8003238C(ModelGroup* group) {
     for (u32 i = 0; i < count; i++) {
         group->mParts[group->mCount] = CreateModuleInstance(ids[i], 0, 0, 4);
         if (group->mParts[group->mCount]) {
-            fn_800322AC(group, group->mParts[group->mCount]);
+            ModelGroupBind(group, group->mParts[group->mCount]);
             group->mCount++;
         }
     }
 }
 
-extern "C" void fn_8003246C(ModelGroup* group) {
+extern "C" void ModelGroupAddToDraw(ModelGroup* group) {
     for (u32 i = 0; i < group->mCount; i++) {
         if (group->mParts[i]) {
             AddToDrawList(group->mParts[i]);
@@ -223,7 +223,7 @@ extern "C" void fn_8003246C(ModelGroup* group) {
 }
 
 // Takes the models off the live list.
-extern "C" void fn_800324D0(ModelGroup* group) {
+extern "C" void ModelGroupRemoveFromLive(ModelGroup* group) {
     for (u32 i = 0; i < group->mCount; i++) {
         TFHModelSubstance* part = group->mParts[i];
         if (part) {
@@ -233,7 +233,7 @@ extern "C" void fn_800324D0(ModelGroup* group) {
 }
 
 // Moves the models.
-extern "C" void fn_800325C4(ModelGroup* group, const Vec* pos) {
+extern "C" void ModelGroupSetPos(ModelGroup* group, const Vec* pos) {
     for (u32 i = 0; i < group->mCount; i++) {
         if (group->mParts[i]) {
             TFHRootPose* root = RootOf(group->mParts[i]);
@@ -245,7 +245,7 @@ extern "C" void fn_800325C4(ModelGroup* group, const Vec* pos) {
 }
 
 // Turns the models.
-extern "C" void fn_80032628(ModelGroup* group, const Vec* rot) {
+extern "C" void ModelGroupSetRot(ModelGroup* group, const Vec* rot) {
     for (u32 i = 0; i < group->mCount; i++) {
         if (group->mParts[i]) {
             TFHRootPose* root = RootOf(group->mParts[i]);
@@ -268,12 +268,12 @@ extern "C" void fn_80032728(ModelGroup* group, u8 variant) {
 }
 
 // Advances the animation.
-extern "C" void fn_80032794(ModelGroup* group) {
+extern "C" void ModelGroupUpdateAnim(ModelGroup* group) {
     group->Anim()->Update();
 }
 
 // Creates the animation from data.
-extern "C" int fn_800327D0(ModelGroup* group, TFHAnimData* data, u32* heap) {
+extern "C" int ModelGroupCreateAnim(ModelGroup* group, TFHAnimData* data, u32* heap) {
     if (!data) {
         while (true) {
         }
@@ -311,7 +311,7 @@ extern "C" void fn_8003287C(ModelGroup* group) {
 }
 
 // The heap size of the animation of data.
-extern "C" void fn_80032930(u32* heap, TFHAnimData* data) {
+extern "C" void ModelGroupAnimHeapSize(u32* heap, TFHAnimData* data) {
     if (!data) {
         while (true) {
         }

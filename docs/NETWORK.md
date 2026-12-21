@@ -597,7 +597,7 @@ Error codes seen while getting here: **21000** (internal 1000, host name
 could not be resolved) and **9989** (10000 + AVE-TCP error -11, the
 connection broke; here because the 0x2009 reply pointed at a dead address).
 The display code is `20000 + n` for n >= 1000 and `10000 + n` for the
-library's negative codes (`fn_3_3308`).
+library's negative codes (`ErrorCodeMessage`).
 
 ## Other games on the same library
 

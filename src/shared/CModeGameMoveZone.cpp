@@ -18,10 +18,10 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_8001818C(int a, int b);
-void fn_80018048(int a, int b);
-void fn_8002D1BC(int n);        // the progress (main.dol)
-void fn_800307AC(const Color* color); // fades to a colour
+void DestroyArenaHeap(int a, int b);
+void CreateArenaHeap(int a, int b);
+void AddLoadingProgress(int n);        // the progress (main.dol)
+void SetClearColor(const Color* color); // fades to a colour
 void fn_8000C980(void* log);
 void fn_8000586C(int mode, int a); // the next mode (main.dol)
 void fn_80031268();
@@ -84,8 +84,8 @@ static void OnNetError(void* ctx, u8 ok);
 
 void CModeGameMoveZone::Enter() {
     sCurrent = this;
-    fn_8001818C(4, 0);
-    fn_80018048(4, -1);
+    DestroyArenaHeap(4, 0);
+    CreateArenaHeap(4, -1);
     SetFieldLoaded();
 #ifdef MODULE_ALONE
     mState = 0;
@@ -154,7 +154,7 @@ void CModeGameMoveZone::Update() {
     if (mState == 7) {
         Color black;
         *(u32*)&black = *(const u32*)&COLOR_BLACK;
-        fn_800307AC(&black);
+        SetClearColor(&black);
         fn_8000C980(lbl_804D6FB8);
         fn_3_5CC1C(1);
         fn_8000586C(11, 0);
@@ -174,14 +174,14 @@ void CModeGameMoveZone::Load() {
     if (!lbl_3_bss_497F4) {
         UpdateFieldLoad();
     } else {
-        fn_8002D1BC(1);
+        AddLoadingProgress(1);
         mState = 3;
     }
 }
 
 void CModeGameMoveZone::Notify() {
     if (lbl_804605AC != 8) {
-        fn_8002D1BC(1);
+        AddLoadingProgress(1);
         if (NetMsgBegin(0x109)) {
             NetMsgEnd();
         }
@@ -190,7 +190,7 @@ void CModeGameMoveZone::Notify() {
 }
 
 void CModeGameMoveZone::OnZoneDataEnd() {
-    fn_8002D1BC(1);
+    AddLoadingProgress(1);
     fn_3_9CF10("CModeGameMoveZone::recvZoneDataEnd");
     *(int*)(lbl_3_bss_54BE0 + 0x128) = 2;
     if (NetMsgBegin(0x10A)) {

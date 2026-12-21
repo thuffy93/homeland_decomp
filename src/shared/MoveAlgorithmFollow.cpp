@@ -17,10 +17,10 @@
 #include "game/HostMsg.h"
 
 extern "C" {
-f32 fn_8000874C(const Vec2* from, const Vec2* to); // distance
+f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
-f32 fn_80008950(const Vec2* v); // length
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
+f32 Vec2Length(const Vec2* v); // length
 }
 f32 NormalizeAngle(f32 angle);
 u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int a); // alone 0x200B4 (Creature_2.cpp; placeholder)
@@ -29,11 +29,11 @@ void SlideMoved(SCreature* creature);                     // alone 0xAD5D0 (plac
 void PushFollower(SCreature* player, SCreature* follower);  // SPlayer.cpp: its 4-entry follower ring
 void EraseFollower(SCreature* player, SCreature* follower);
 #ifdef MODULE_SERVER
-#define CanStandAt fn_4_E6378
+#define CanStandAt IsCreatureInWayAt
 #else
-#define CanStandAt fn_2_20310
+#define CanStandAt IsCreatureInWayAt
 #endif
-// Whether the creature can stand where it is (Creature_2.cpp's fn_3_871F0).
+// Whether the creature can stand where it is (Creature_2.cpp's IsCreatureInWayAt).
 extern "C" u8 CanStandAt(SCreature* c, SZone* zone, const Vec2* to, int mode);
 
 class MoveAlgorithmFollow : public MoveAlgorithm {
@@ -264,8 +264,8 @@ void MoveAlgorithmFollow::Follow(SCreature* target) {
     f32 dir;
     fn_800087E0(&dir, &mOwner->mPos, &target->mPos);
     toward.value = dir;
-    distance = fn_8000874C(&mOwner->mPos, &target->mPos);
-    f32 leaderDistance = fn_8000874C(&mOwner->mPos, &mLeader->mPos);
+    distance = Vec2Distance(&mOwner->mPos, &target->mPos);
+    f32 leaderDistance = Vec2Distance(&mOwner->mPos, &mLeader->mPos);
     int frames = mOwner->mZone->mFrames;
     f32 step = target->Base()->WalkSpeed(0);
     step *= frames;
@@ -297,7 +297,7 @@ void MoveAlgorithmFollow::Follow(SCreature* target) {
     if (!target->mActionPending) {
         pos = target->mPos;
         reach = 0.1 + (RadiusOf(mOwner) + target->Base()->mRadius);
-        distance = fn_8000874C(&mOwner->mPos, &pos) - reach;
+        distance = Vec2Distance(&mOwner->mPos, &pos) - reach;
         if (distance < 5.0) {
             Arrive(target);
             return;
@@ -305,7 +305,7 @@ void MoveAlgorithmFollow::Follow(SCreature* target) {
         if (CanStandAt(mOwner, zone, &mOwner->mPos, 0)) {
             SpotOf(toward, &pos, target);
             FacePoint2(mOwner, &pos);
-            distance = fn_8000874C(&mOwner->mPos, &pos);
+            distance = Vec2Distance(&mOwner->mPos, &pos);
             facing = mOwner->mFacing;
             if (mOwner->V54(zone, step, &facing, &facing, &distance, 3, 1)) {
                 distance = Min(distance, step);
@@ -316,7 +316,7 @@ void MoveAlgorithmFollow::Follow(SCreature* target) {
         f32 to = AngleTo(&mOwner->mPos, &target->mPos);
         pos = target->mPos;
         reach = 0.1 + (RadiusOf(mOwner) + target->Base()->mRadius);
-        distance = fn_8000874C(&mOwner->mPos, &pos) - reach;
+        distance = Vec2Distance(&mOwner->mPos, &pos) - reach;
         if (distance < 8.0f) {
             Arrive(target);
             return;
@@ -342,7 +342,7 @@ void MoveAlgorithmFollow::Follow(SCreature* target) {
         pos = l->mTrail[2];
     }
     trail.value = AngleTo(&mOwner->mPos, &pos);
-    f32 d = fn_8000874C(&mOwner->mPos, &pos);
+    f32 d = Vec2Distance(&mOwner->mPos, &pos);
     distance = d;
     if (!mOnTrail) {
         if (d > 9.0f) {
@@ -362,10 +362,10 @@ void MoveAlgorithmFollow::Follow(SCreature* target) {
 void MoveAlgorithmFollow::SpotOf(Angle toward, Vec2* out, SCreature* target) {
     Vec2 pos = target->mPos;
     Vec2 origin(0.0f, 0.0f);
-    f32 length = fn_80008950(sSpots[mSpot]);
+    f32 length = Vec2Length(sSpots[mSpot]);
     Angle dir;
     dir.value = NormalizeAngle(target->mFacing - AngleTo(sSpots[mSpot], &origin));
-    fn_800088D0(&pos, &dir.value, length);
+    StepAlongAnglePtr(&pos, &dir.value, length);
     f32 y = pos.y;
     f32 x = pos.x;
     out->x = x;
@@ -378,7 +378,7 @@ void MoveAlgorithmFollow::Step(f32* angle, f32 distance, SCreature* target) {
     if (!(owner->mFlags23 & 0x10)) {
         owner->mFacing = *angle;
     }
-    fn_800088D0(&mOwner->mPos, angle, distance);
+    StepAlongAnglePtr(&mOwner->mPos, angle, distance);
     mOwner->mZone->Touch();
     SCreature* self = mOwner;
 #ifdef MODULE_SERVER
@@ -404,7 +404,7 @@ void MoveAlgorithmFollow::Step(f32* angle, f32 distance, SCreature* target) {
 
 // Stops next to the target, facing it.
 void MoveAlgorithmFollow::Arrive(SCreature* target) {
-    if (fn_8000874C(&mOwner->mPos, &target->mPos) < 0.1) {
+    if (Vec2Distance(&mOwner->mPos, &target->mPos) < 0.1) {
         TurnTo(mOwner, mOwner->mFacing);
     } else {
         f32 dir;

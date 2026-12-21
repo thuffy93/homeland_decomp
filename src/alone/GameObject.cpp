@@ -72,7 +72,7 @@ extern u8 gClientRecords[]; // client records
 extern u8 gNetObjects[];    // game objects
 ClientRecord* fn_80019178(void* records, u16 id);
 NetObject* fn_8001983C(void* objects, u16 id);
-PsStream* fn_2_1B170(LocalMessage* msg);       // the message's stream
+PsStream* LocalMessageReader(LocalMessage* msg);       // the message's stream
 u8 fn_2_A3FE8(ClientRecord* client, int id);   // may this client send id now?
 void* fn_2_1017EC(s16 id);
 void HostA01E8__Fv();
@@ -353,7 +353,7 @@ void GameObjectStop() {
 void GameObject::OnReceive(LocalMessage* msg) {
     gCurClient = fn_80019178(gClientRecords, msg->mClient);
     if (gCurClient) {
-        sCurMsg = fn_2_1B170(msg);
+        sCurMsg = LocalMessageReader(msg);
         Dispatch(msg);
         gCurClient = 0;
         sCurMsg = 0;

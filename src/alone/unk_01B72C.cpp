@@ -10,7 +10,7 @@ Countdowns lbl_2_bss_2CF0;
 }
 
 // Opens the link: empties the host's queue and resets the state.
-extern "C" void fn_2_1B72C() {
+extern "C" void OpenLocalLink() {
     lbl_2_bss_69B0.Reset();
     lbl_2_bss_2CE4 = 0;
     lbl_2_bss_2CE8 = 0;
@@ -24,6 +24,6 @@ extern "C" void fn_2_1B784() {
 }
 
 // A frame of the host's receive interval.
-extern "C" void fn_2_1B79C() {
+extern "C" void TickLocalLinkReceive() {
     lbl_2_bss_2CF0.Tick();
 }

@@ -8,8 +8,8 @@
 #include "game/common.h"
 
 extern "C" {
-void* fn_3_5EB6C();                       // the play mode (placeholder)
-void fn_3_5E62C(void* mode, int id, int a); // changes mode
+void* CurrentGameMode();                       // the play mode (placeholder)
+void GameModeEnd(void* mode, int id, int a); // changes mode
 void fn_80006350(void (*done)());         // waits for the network (main.dol)
 extern int lbl_804D959C; // the timer's place
 extern int lbl_804D95A0;
@@ -164,7 +164,7 @@ extern "C" void fn_3_833E4() {
 }
 
 extern "C" void PsOn_02E9() {
-    fn_3_5E62C(fn_3_5EB6C(), 11, 1);
+    GameModeEnd(CurrentGameMode(), 11, 1);
     lbl_3_bss_5BC14 = 0;
 }
 

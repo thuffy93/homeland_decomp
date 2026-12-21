@@ -23,12 +23,12 @@
 extern "C" {
 char* strcpy(char* dst, const char* src);
 void fn_3_9CF10(const char* name); // marks a profile point
-void fn_800307AC(const Color* color); // fades to a colour
+void SetClearColor(const Color* color); // fades to a colour
 void fn_80030934();
 void fn_80030964(int a);
 void fn_800309AC(int a);
-void fn_800317CC();
-void fn_800318A8();
+void InitMessageLog();
+void ResetMessageLog();
 void StartSpecialFade(int a);
 void fn_80031268();
 void fn_8000C980(void* log);
@@ -36,11 +36,11 @@ void fn_8000586C(int mode, int a); // the next mode (main.dol)
 void fn_800060D8(int index, int a, int b, int c, int d); // c, d stored as bytes
 void fn_80006350(void (*cb)(int result)); // saves the settings (main.dol)
 void fn_8001BFB8();
-void fn_8001A830(void* a, int b, int c);
-u8 fn_80023DA8();
-u8 fn_80023DD4();
+void RandomRangeU8(void* a, int b, int c);
+u8 IsDiscDriveFatal();
+u8 IsDiscDriveError();
 void fn_3_9E5D8();
-void fn_3_93C78();
+void ClearPooledObjects();
 void fn_3_5A508();
 void fn_3_5A818();
 void fn_3_74820(void* ctx, void (*onError)(void* ctx, u8 lost)); // the network watch
@@ -74,7 +74,7 @@ void StartUnkTimer();
 void SetModeUpdateType(u8 type);
 extern u8 gModeUpdateType;
 extern "C" {
-void fn_2_729CC();
+void UpdateLevelUpLog();
 void fn_2_A0ED4();
 extern int lbl_804D6DA4; // online
 }
@@ -195,10 +195,10 @@ static inline CSocketPS* Socket() {
 }
 
 extern "C" {
-void fn_3_5E5B0(CModeGame* mode, int next);
-void fn_3_5E62C(CModeGame* mode, int next, int a);
+void GameModeLeaveTo(CModeGame* mode, int next);
+void GameModeEnd(CModeGame* mode, int next, int a);
 void fn_3_5E6E4(CModeGame* mode);
-void fn_3_5E74C(CModeGame* mode);
+void GameModeQuit(CModeGame* mode);
 void fn_3_5E904(int result);
 void fn_3_5EA70(int result);
 void fn_3_5EAD8(void* ctx, int a, u8 lost);
@@ -222,12 +222,12 @@ void CModeGame::Enter() {
     mNext = 0;
     Color c;
     *(u32*)&c = *(const u32*)((u8*)&gCamera + CAMERA_FADE);
-    fn_800307AC(&c);
+    SetClearColor(&c);
     fn_80030934();
     fn_3_9E5D8();
-    fn_3_93C78();
+    ClearPooledObjects();
     fn_3_9CF10("CMG::enter aft EffectSystem::initialize");
-    fn_800317CC();
+    InitMessageLog();
     fn_3_5A508();
     lbl_3_data_1F6C9 = 1;
     fn_3_9CF10("CMG::enter aft Banner::initialize");
@@ -322,7 +322,7 @@ void CModeGame::Exit() {
     fn_3_5CC1C(mLeave);
     Color black;
     *(u32*)&black = *(const u32*)&COLOR_BLACK;
-    fn_800307AC(&black);
+    SetClearColor(&black);
     lbl_804D79DD = 0;
 }
 
@@ -364,7 +364,7 @@ void CModeGame::Update() {
         fn_3_825B0();
         UpdateCreatures();
         if (!lbl_804D6DA4) {
-            fn_2_729CC();
+            UpdateLevelUpLog();
         }
         break;
     case 1:
@@ -388,7 +388,7 @@ void CModeGame::Update() {
     }
     case 8:
         SetModeUpdateType(0);
-        fn_3_5E5B0(this, mNext);
+        GameModeLeaveTo(this, mNext);
         ((TaskManager*)&gTaskProcessManager)->Execute();
         return;
     }
@@ -426,7 +426,7 @@ void CModeGame::Update() {
         break;
     }
     case 8:
-        fn_3_5E5B0(this, mNext);
+        GameModeLeaveTo(this, mNext);
         ((TaskManager*)&gTaskProcessManager)->Execute();
         return;
     }
@@ -440,17 +440,17 @@ void CModeGame::Draw() {
 }
 
 // Leaves to the next mode.
-extern "C" void fn_3_5E5B0(CModeGame* mode, int next) {
+extern "C" void GameModeLeaveTo(CModeGame* mode, int next) {
     mode->mLeave = 1;
     fn_8000C980(lbl_804D6FB8);
     Color black;
     *(u32*)&black = *(const u32*)&COLOR_BLACK;
-    fn_800307AC(&black);
+    SetClearColor(&black);
     fn_8000586C(next, mode->mLost != 0);
 }
 
 // Ends the game: disconnects, waits for the host and saves.
-extern "C" void fn_3_5E62C(CModeGame* mode, int next, int save) {
+extern "C" void GameModeEnd(CModeGame* mode, int next, int save) {
     mode->mNext = next;
     Socket()->OnError(0);
 #ifndef MODULE_ALONE
@@ -460,8 +460,8 @@ extern "C" void fn_3_5E62C(CModeGame* mode, int next, int save) {
     CloseHostWindows(gLocalPlayer);
     fn_8001BFB8();
     if (save && lbl_804605AC != 1) {
-        fn_8001A830(lbl_801ACAA4, 0, 4);
-        if (!fn_80023DD4()) {
+        RandomRangeU8(lbl_801ACAA4, 0, 4);
+        if (!IsDiscDriveError()) {
             StartSpecialFade(0x1E);
         }
     }
@@ -469,17 +469,17 @@ extern "C" void fn_3_5E62C(CModeGame* mode, int next, int save) {
 }
 
 extern "C" void fn_3_5E6E4(CModeGame* mode) {
-    if (!fn_80023DA8()) {
+    if (!IsDiscDriveFatal()) {
         if (lbl_804D6D48 == 0xB) {
-            fn_3_5E62C(mode, 2, 1);
+            GameModeEnd(mode, 2, 1);
         } else {
-            fn_3_5E62C(mode, 0xB, 1);
+            GameModeEnd(mode, 0xB, 1);
         }
     }
 }
 
 // Leaves the game (the menu's "quit").
-extern "C" void fn_3_5E74C(CModeGame* mode) {
+extern "C" void GameModeQuit(CModeGame* mode) {
     if (lbl_804D6D48 != 0xB) {
         fn_3_5E6E4(mode);
     } else {
@@ -494,21 +494,21 @@ extern "C" void fn_3_5E74C(CModeGame* mode) {
 }
 
 // Entered a zone (CZone.cpp).
-extern "C" void fn_3_5E794(CModeGame* mode) {
+extern "C" void GameModeEnteredZone(CModeGame* mode) {
     mode->mState = 0;
     fn_3_9CF10("onEnterZone");
 }
 
 // Moves to another zone (CZone.cpp).
-extern "C" void fn_3_5E7C4(CModeGame* mode) {
+extern "C" void GameModeMoveZone(CModeGame* mode) {
     mode->mLeave = 2;
     SetNextMode(new CModeGameMoveZone);
 }
 
 #ifdef MODULE_ALONE
 // Ends the game to the title, unsaved.
-extern "C" void fn_2_90F84(CModeGame* mode) {
-    fn_3_5E62C(mode, 5, 0);
+extern "C" void GameModeEndToTitle(CModeGame* mode) {
+    GameModeEnd(mode, 5, 0);
 }
 #endif
 
@@ -520,9 +520,9 @@ struct Mode11Reply {
 };
 
 // The host's message 11 (CSocketPS.cpp): the settings to save.
-extern "C" void fn_3_5E81C(CModeGame* mode, const Mode11Reply* reply) {
+extern "C" void GameModeOnSaveSettings(CModeGame* mode, const Mode11Reply* reply) {
     fn_80030964(0);
-    fn_800318A8();
+    ResetMessageLog();
 #ifndef MODULE_ALONE
     sSaved.Copy(&lbl_8017C660);
 #endif
@@ -540,7 +540,7 @@ extern "C" void fn_3_5E904(int result) {
         return;
     }
 #ifdef MODULE_ALONE
-    fn_3_5E5B0(mode, 0xB);
+    GameModeLeaveTo(mode, 0xB);
 #else
     if (result == 0) {
         lbl_8017C660.Copy(&sSaved);
@@ -551,28 +551,28 @@ extern "C" void fn_3_5E904(int result) {
         fn_3_83330();
         sCurrent->mState = 4;
     } else {
-        fn_3_5E5B0(mode, 0xB);
+        GameModeLeaveTo(mode, 0xB);
     }
 #endif
 }
 
 #ifdef MODULE_ALONE
 // Opens the figure mode.
-extern "C" void fn_2_91068(CModeGame* mode) {
+extern "C" void GameModeOpenFigure(CModeGame* mode) {
     Socket()->OnError(0);
     mode->mState = 1;
 }
 
 // Opens the accessory mode.
-extern "C" void fn_2_910B4(CModeGame* mode) {
+extern "C" void GameModeOpenAccessory(CModeGame* mode) {
     Socket()->OnError(0);
     mode->mState = 2;
 }
 #else
 
 // Resets the link settings (the player left the game for good).
-extern "C" void fn_3_5E9FC(CModeGame* mode) {
-    fn_800318A8();
+extern "C" void GameModeResetLink(CModeGame* mode) {
+    ResetMessageLog();
     fn_8001BFB8();
     lbl_8017C660.Reset();
     fn_80006350(fn_3_5EA70);
@@ -585,7 +585,7 @@ extern "C" void fn_3_5EA70(int result) {
         NetMsgWriteU16(id);
         NetMsgEnd();
     }
-    fn_3_5E62C(sCurrent, 0xB, 1);
+    GameModeEnd(sCurrent, 0xB, 1);
 }
 
 extern "C" void fn_3_5EAD8(void* ctx, int a, u8 lost) {
@@ -602,14 +602,14 @@ extern "C" void fn_3_5EAFC(void* ctx, u8 lost) {
         fn_80031268();
         FadeOutMusic(2000);
     } else {
-        fn_3_5E74C(sCurrent);
+        GameModeQuit(sCurrent);
     }
 }
 
 #endif
 
 // The play mode (asserts the current mode is it).
-extern "C" CModeGame* fn_3_5EB6C() {
+extern "C" CModeGame* CurrentGameMode() {
     Mode* m = gCurrentMode;
     if (m->mId != 0xB) {
         while (true) {

@@ -13,17 +13,17 @@ This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19
 ### Drafted, being polished (2026-11-28)
 - `KtieEditor.cpp` (KtieEditor): 18 KB, the chat word list and the soft-keyboard tables. 67/96 exact (50 before batch 45); `__sinit` matches. The rest are m2c-derived drafts: look for implicit arguments (calls the original makes with r3 left over, e.g. fn_8001E0EC takes none and fn_8001E628 takes the editor), wrong pointer widths, and leaf-function declaration order.
 - `unk_80036870`: the 14 KB TFH renderer, 36/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. AddToDrawList/800373BC/80037A88 (99.9%) differ only in the stack slots of TCellArray::PushBack's temporaries.
-- `MenuFrameRing.cpp` (MenuFrameRing): 13/15. Input (96%) uses one more saved register (the ItemShown inline's `shown` locals don't share a register with a later call result as in the original); fn_800124D8 is at 92%.
+- `MenuFrameRing.cpp` (MenuFrameRing): 13/15. Input (96%) uses one more saved register (the ItemShown inline's `shown` locals don't share a register with a later call result as in the original); DrawRingItem is at 92%.
 
 ### Near-misses
 These differ only in register allocation or scheduling unless noted.
 
 | Unit | What it is | State |
 |---|---|---|
-| `draw_2d.cpp` | 2D drawing on the GX FIFO | 34/35; fn_8002F674 differs only in temporary registers |
+| `draw_2d.cpp` | 2D drawing on the GX FIFO | 34/35; DrawFilledRectFadeBorder differs only in temporary registers |
 | `FrameSystemMessage.cpp` | FrameSystemMessage | 12/14; AddLine epilogue scheduling (`addi r11,r1,32` placed earlier in ours) |
 | `memory_card_driver.cpp` | memory card driver | 32/33; r30/r31 swap from a hoisted `&sFileInfo.fileNo` |
-| `menu_stack.cpp` | MenuStack | 19/20; prologue order in fn_80015AAC |
+| `menu_stack.cpp` | MenuStack | 19/20; prologue order in MenuAtOffset |
 | `MenuFrameScroll.cpp` | MenuFrameScroll | Input: `row` is CSE'd, so `mLines - 1` gets r3 first |
 | `MenuFrame.cpp`, `MenuFrameWorldCreate.cpp` | MenuFrame, MenuFrameWorldCreate | DrawWindow (99.6%, both): the arrow's `y + mArrowFrame` gets r7 instead of r4 (mwcc_debug: it is coloured after the four argument temps; batch 60's tries are in MenuFrame.cpp's note). MenuFrameWorldCreate::Draw and MenuFrameRowCol (MenuFrameRowCol.cpp, Matching) were closed in batch 60 by reading the bar's x through an inline (`LeftOf(this)`). MenuFrame.cpp's `__sinit` (96%): its sdata2 colour is named `sFocusedColor` now; the rest is that load scheduled one slot earlier in ours |
 | `TFHFCurveMaterialTexture{Offset,Tiling}{U,V}` | TFH curves | 99.4%: the second virtual call loads `mIndex` after the vtable in ours (a local target pointer, a named Evaluate temporary, `(const u32)mIndex`, autowrap and a 15-minute permuter run didn't help). BlendWeight matched in batch 60 with `(const u8)mIndex` |

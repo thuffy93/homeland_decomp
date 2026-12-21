@@ -9,10 +9,10 @@ extern "C" {
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 int TextPixelWidth(const char* text); // text width (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
-void fn_8002F36C();
+void Setup2DColoredDepth();
 void fn_8002FFD4();
-void fn_8002F674(s16 x, s16 y, int z, u16 w, int h, int r, const Color* color); // a filled box (main.dol)
-void fn_8002F5A4(s16 x, s16 y, int z, u16 w, int h, const Color* color);        // a line (main.dol)
+void DrawFilledRectFadeBorder(s16 x, s16 y, int z, u16 w, int h, int r, const Color* color); // a filled box (main.dol)
+void DrawFilledRect(s16 x, s16 y, int z, u16 w, int h, const Color* color);        // a line (main.dol)
 extern s16 lbl_804D7CDC; // text layout (main.dol), placeholder
 extern s16 lbl_804D7CE6;
 extern TextColor lbl_804D919C; // item colour
@@ -59,8 +59,8 @@ void MenuStrategyStatus::DrawLabel(const char* text, const MenuPoint& pos) {
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     int width = TextPixelWidth(text);
-    fn_8002F36C();
-    fn_8002F674(pos.x, pos.y, 0, width, 0x14, 8, &sBox);
+    Setup2DColoredDepth();
+    DrawFilledRectFadeBorder(pos.x, pos.y, 0, width, 0x14, 8, &sBox);
     fn_8002FFD4();
     GXSetChanMatColor(4, lbl_804D5C88);
     fn_8002DF28(pos.x, pos.y, 0, text);
@@ -68,8 +68,8 @@ void MenuStrategyStatus::DrawLabel(const char* text, const MenuPoint& pos) {
 
 void MenuStrategyStatus::DrawLine(const MenuPoint& pos, int width) {
     static Color sLine(0x80, 0x80, 0x80, 0xFF);
-    fn_8002F36C();
-    fn_8002F5A4(pos.x, pos.y, 0, width, 4, &sLine);
+    Setup2DColoredDepth();
+    DrawFilledRect(pos.x, pos.y, 0, width, 4, &sLine);
 }
 
 void MenuStrategyStatus::SetColor(TextColor color) {

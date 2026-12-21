@@ -5,8 +5,8 @@
 #include "game/Angle.h"
 
 extern "C" {
-f32 fn_8000874C(const Vec2* from, const Vec2* to); // distance
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
+f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
 double ceil(double x);
 }
 
@@ -33,12 +33,12 @@ void MoveAlgorithmSlide::Enter() {}
 void MoveAlgorithmSlide::Update() {
     f32 x;
     f32 y;
-    f32 step = SlideStep(mOwner, fn_8000874C(&mOwner->mPos, &mPoint));
+    f32 step = SlideStep(mOwner, Vec2Distance(&mOwner->mPos, &mPoint));
     Angle angle;
     f32 dir;
     fn_800087E0(&dir, &mOwner->mPos, &mPoint);
     angle.value = dir;
-    fn_800088D0(&mOwner->mPos, &angle.value, step);
+    StepAlongAnglePtr(&mOwner->mPos, &angle.value, step);
     mOwner->mZone->Touch();
     SCreature* owner = mOwner;
 #ifdef MODULE_SERVER
@@ -62,7 +62,7 @@ void MoveAlgorithmSlide::Update() {
     SlideMoved(mOwner);
     SCreature* self = mOwner;
     f32 speed = self->Base()->WalkSpeed(0);
-    if ((int)(f32)ceil(fn_8000874C(&self->mPos, &mPoint) / speed) <= 8) {
+    if ((int)(f32)ceil(Vec2Distance(&self->mPos, &mPoint) / speed) <= 8) {
         mOwner->mPos = mPoint;
         mOwner->StartAction();
         ToNull();

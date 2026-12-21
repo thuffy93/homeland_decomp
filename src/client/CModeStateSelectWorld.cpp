@@ -14,11 +14,11 @@ extern "C" {
 int sprintf(char* s, const char* format, ...);
 char* strcpy(char* dst, const char* src);
 
-void fn_8002FF78();
-void fn_8002F488();
+void SetScreenProjection();
+void Setup2DColoredNoDepth();
 void fn_800309F4(int a);
-MenuStack* fn_80015538(int player);
-void fn_80015854(MenuStack* stack); // closes the menus
+MenuStack* MenuStackForPlayer(int player);
+void CloseAllMenus(MenuStack* stack); // closes the menus
 void fn_8000D6F4(const char* text, int buttons, void* ctx, void (*cb)()); // a message box
 void fn_8001B56C(int value, char* out); // a number's text
 void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
@@ -237,7 +237,7 @@ int CModeStateSelectWorld::GetStatus() {
 }
 
 void CModeStateSelectWorld::OpenFilter() {
-    new MenuWorldFilter(this, fn_80015538(0), OnWorldFilterApplied, OnWorldFilterLeft, &lbl_8017CC88);
+    new MenuWorldFilter(this, MenuStackForPlayer(0), OnWorldFilterApplied, OnWorldFilterLeft, &lbl_8017CC88);
     mState = 4;
 }
 
@@ -302,7 +302,7 @@ extern "C" void OnWorldPasswordEntered(int result) {
     } else {
         const char* entered = fn_8001C28C();
         strcpy(sList.mWorlds[sSelected].mPassword, entered);
-        fn_80015854(fn_80015538(0));
+        CloseAllMenus(MenuStackForPlayer(0));
         OnWorldChosen(sCurrent, sSelected);
         fn_8001BF98(0);
     }
@@ -337,7 +337,7 @@ extern "C" void fn_3_5F57C(CModeStateSelectWorld* state) {
 // Opens the world list.
 extern "C" void OpenWorldList(CModeStateSelectWorld* state) {
     sDesc.mGrid.mCount = sList.mCount;
-    new MenuSwitchScroll((const MenuPoint&)sListPos, state, fn_80015538(0), &sDesc, 0, 0, 40.0f);
+    new MenuSwitchScroll((const MenuPoint&)sListPos, state, MenuStackForPlayer(0), &sDesc, 0, 0, 40.0f);
     state->mComment = new FrameText(sCommentPos.x, sCommentPos.y, 0x26C, 0x3C, sEmpty);
     state->mComment->SetAutoSize(false);
 }
@@ -387,8 +387,8 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
         if (gClientFrame & 0x10) {
             t = 0x1F - (gClientFrame & 0x1F);
         }
-        fn_8002FF78();
-        fn_8002F488();
+        SetScreenProjection();
+        Setup2DColoredNoDepth();
         GXBegin(0xB0, 0, 13);
         u32 color = ((0xFF - t * 8) << 24) | ((u8)(0x80 - t * 4) << 16) | ((u8)(0x20 - t * 2) << 8) | 0xFF;
         for (int i = 0; i < 13; i++) {

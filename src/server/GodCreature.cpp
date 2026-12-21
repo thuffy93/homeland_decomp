@@ -14,9 +14,9 @@ static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 #define HANG() while (true) {}
 
 extern "C" {
-f32 fn_8000874C(const Vec2* from, const Vec2* to);              // the distance
+f32 Vec2Distance(const Vec2* from, const Vec2* to);              // the distance
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to); // the angle from one point to another
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);    // moves pos along an angle
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);    // moves pos along an angle
 void UpdateBalloonTimers(Balloon* b, SCreature* owner);                   // the server balloon's update
 void ClearBalloonLog(Balloon* b);
 void fn_4_923C(Balloon* b);
@@ -99,16 +99,16 @@ void GodCreature::Update() {
     Vec2 to(mCreature->mPos.x, mCreature->mPos.y);
     f32 x0 = mPos.x;
     f32 y0 = mPos.y;
-    f32 dist = fn_8000874C(&mPos, &to);
+    f32 dist = Vec2Distance(&mPos, &to);
     if (dist > 8.0f * mCreature->Base()->WalkSpeed(0)) {
         f32 angle;
         fn_800087E0(&angle, &mPos, &to);
-        fn_800088D0(&mPos, &angle, dist / 8.0f);
+        StepAlongAnglePtr(&mPos, &angle, dist / 8.0f);
     } else if (dist > mCreature->Base()->WalkSpeed(0)) {
         f32 speed = mCreature->Base()->WalkSpeed(0);
         f32 angle;
         fn_800087E0(&angle, &mPos, &to);
-        fn_800088D0(&mPos, &angle, speed);
+        StepAlongAnglePtr(&mPos, &angle, speed);
     } else {
         mPos.x = to.x;
         mPos.y = to.y;

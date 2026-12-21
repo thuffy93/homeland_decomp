@@ -5,8 +5,8 @@
 #include "game/StateCCP.h"
 
 extern "C" {
-void* fn_80015A68(void* menu); // the menu open on top, if any (main.dol)
-void fn_80015854(void* menu);  // close the open menus (main.dol)
+void* OpenMenuCount(void* menu); // the menu open on top, if any (main.dol)
+void CloseAllMenus(void* menu);  // close the open menus (main.dol)
 void fn_80029D18(int sound);   // play a system sound (main.dol)
 }
 extern int gInputLocked; // placeholder name
@@ -29,7 +29,7 @@ void StateCCPNormal::Update(CControllablePlayer* owner) {
     if (gInputLocked != 0) {
         return;
     }
-    if (!owner->IsBusy() && !fn_80015A68(owner->mMenu)) {
+    if (!owner->IsBusy() && !OpenMenuCount(owner->mMenu)) {
         fn_80021EEC(1, &owner->mPad);
         if (PadConfirmHeld(PadOf(owner))) {
             fn_80029D18(0x14);
@@ -58,7 +58,7 @@ void StateCCPNormal::Update(CControllablePlayer* owner) {
 }
 
 void StateCCPNormal::Exit(CControllablePlayer* owner) {
-    fn_80015854(owner->mMenu);
+    CloseAllMenus(owner->mMenu);
     owner->GetData()->mHud.Close();
 }
 

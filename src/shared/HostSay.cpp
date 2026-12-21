@@ -12,18 +12,6 @@
 #include "game/common.h"
 
 #ifdef MODULE_SERVER
-#define fn_2_A0888 fn_4_138F8
-#define fn_2_A0920 fn_4_139B0
-#define fn_2_A0924 fn_4_13A20
-#define fn_2_A09BC fn_4_13AD8
-#define fn_2_A09F0 fn_4_13B40
-#define fn_2_A0A24 fn_4_13B74
-#define fn_2_A0ABC fn_4_13C48
-#define fn_2_A0B54 fn_4_13D00
-#define fn_2_A0B58 fn_4_13D34
-#define fn_2_A0BD8 fn_4_13D38
-#define fn_2_A0C2C fn_4_13D98
-#define fn_2_A0C80 fn_4_13DF8
 #define lbl_2_bss_49B0C lbl_4_bss_30FC
 #define lbl_2_bss_49B10 lbl_4_bss_3100
 #define lbl_2_bss_49B14 lbl_4_bss_3104
@@ -112,7 +100,7 @@ void HostSay(const char* text, bool sheet, int color) {
 extern "C" {
 
 // A line to one player.
-void fn_2_A0888(SPlayer* player, const char* text, int color) {
+void HostSayToPlayer(SPlayer* player, const char* text, int color) {
     HostSendEscaped(player);
     u32 size = strlen(text) + 1;
     if (BeginHostMsg(0x171)) {
@@ -122,7 +110,7 @@ void fn_2_A0888(SPlayer* player, const char* text, int color) {
 }
 
 // A line for the host's own log (nothing in alone).
-void fn_2_A0920(const char* text, bool sheet, int color) {
+void HostLogLine(const char* text, bool sheet, int color) {
 #ifdef MODULE_SERVER
     if (sheet) {
         AddSheetLine((ChargeSheet*)gGodChargeSheet, strlen(text), text);
@@ -132,7 +120,7 @@ void fn_2_A0920(const char* text, bool sheet, int color) {
 }
 
 // A line to a zone.
-void fn_2_A0924(SZone* zone, const char* text, int color) {
+void HostSayToZone(SZone* zone, const char* text, int color) {
     zone->Touch();
     u32 size = strlen(text) + 1;
     if (BeginHostMsg(0x171)) {
@@ -142,7 +130,7 @@ void fn_2_A0924(SZone* zone, const char* text, int color) {
 }
 
 // Clears one player's text.
-void fn_2_A09BC(SPlayer* player) {
+void HostClearPlayerText(SPlayer* player) {
     HostSendEscaped(player);
     if (BeginHostMsg(0x173)) {
         EndHostMsg();
@@ -151,7 +139,7 @@ void fn_2_A09BC(SPlayer* player) {
 
 #ifdef MODULE_SERVER
 // Clears a zone's text.
-void fn_4_13B0C(SZone* zone) {
+void HostClearZoneText(SZone* zone) {
     zone->Touch();
     if (BeginHostMsg(0x173)) {
         EndHostMsg();
@@ -160,7 +148,7 @@ void fn_4_13B0C(SZone* zone) {
 #endif
 
 // Clears everyone's text.
-void fn_2_A09F0() {
+void HostClearAllText() {
     HostAddressAll();
     if (BeginHostMsg(0x173)) {
         EndHostMsg();
@@ -168,7 +156,7 @@ void fn_2_A09F0() {
 }
 
 // A line to everyone (and the server's log).
-void fn_2_A0A24(const char* text, int color) {
+void HostSayToAll(const char* text, int color) {
     u32 len = strlen(text);
     HostAddressAll();
     if (BeginHostMsg(0x171)) {
@@ -182,7 +170,7 @@ void fn_2_A0A24(const char* text, int color) {
 }
 
 // A line to one player (a second entry point).
-void fn_2_A0ABC(SPlayer* player, const char* text, int color) {
+void HostSayToPlayer2(SPlayer* player, const char* text, int color) {
     HostSendEscaped(player);
     u32 size = strlen(text) + 1;
     if (BeginHostMsg(0x171)) {
@@ -192,19 +180,19 @@ void fn_2_A0ABC(SPlayer* player, const char* text, int color) {
 }
 
 // A line for the server's log only (nothing in alone).
-void fn_2_A0B54(const char* text, int color) {
+void HostServerLogLine(const char* text, int color) {
 #ifdef MODULE_SERVER
     fn_8000C7D8(lbl_804D6FB8, text, color, 1);
 #endif
 }
 
 #ifndef MODULE_SERVER
-void fn_2_A0CD4();
+void HostResumeScriptAfterMessage();
 #endif
 
 // Shows a message in the player's window and starts a script thread when
 // it is read (alone only; the server cannot).
-void fn_2_A0B58(int a, int b) {
+void HostShowScriptMessage(int a, int b) {
 #ifdef MODULE_SERVER
     while (true) {
     }
@@ -217,12 +205,12 @@ void fn_2_A0B58(int a, int b) {
     lbl_2_bss_49B0C = sm->mThreads;
     lbl_2_bss_49B10 = sm->mThread;
     sm->m244 = 2;
-    fn_8000C9AC(lbl_804D6FB8, fn_2_A0CD4, 0, a, b);
+    fn_8000C9AC(lbl_804D6FB8, HostResumeScriptAfterMessage, 0, a, b);
 #endif
 }
 
 // A number to one player.
-void fn_2_A0BD8(SPlayer* player, u32 value) {
+void HostSendNumberToPlayer(SPlayer* player, u32 value) {
     HostSendEscaped(player);
     if (BeginHostMsg(0x174)) {
         HostWriteSize(value);
@@ -231,7 +219,7 @@ void fn_2_A0BD8(SPlayer* player, u32 value) {
 }
 
 // A number to a zone.
-void fn_2_A0C2C(SZone* zone, u32 value) {
+void HostSendNumberToZone(SZone* zone, u32 value) {
     zone->Touch();
     if (BeginHostMsg(0x174)) {
         HostWriteSize(value);
@@ -240,7 +228,7 @@ void fn_2_A0C2C(SZone* zone, u32 value) {
 }
 
 // A number to everyone.
-void fn_2_A0C80(u32 value) {
+void HostSendNumberToAll(u32 value) {
     HostAddressAll();
     if (BeginHostMsg(0x174)) {
         HostWriteSize(value);
@@ -250,7 +238,7 @@ void fn_2_A0C80(u32 value) {
 
 #ifndef MODULE_SERVER
 // The window was read: starts the saved script thread.
-void fn_2_A0CD4() {
+void HostResumeScriptAfterMessage() {
     if (lbl_2_bss_49B0C) {
         ScriptObj* obj = ScriptFind(lbl_2_bss_49B0C, lbl_2_bss_49B10);
         if (obj) {

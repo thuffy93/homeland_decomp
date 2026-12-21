@@ -38,7 +38,7 @@ extern int lbl_804D6D48; // boot mode
 extern UnkD6FB8* lbl_804D6FB8;
 void fn_8000586C(int, int);
 void fn_8000C980(UnkD6FB8*);
-void fn_8002D144(int);
+void StartLoadingScreen(int);
 void fn_8002D19C(void);
 }
 
@@ -78,7 +78,7 @@ void CModeGameInit::Enter() {
         default:
             HANG();
         }
-        fn_8002D144(n);
+        StartLoadingScreen(n);
         ChangeState(new (this) SModeStateInit(this));
     } else {
         ChangeState(new (this) CModeStateLoginServer(this));

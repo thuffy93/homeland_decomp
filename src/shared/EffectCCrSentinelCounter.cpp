@@ -2,7 +2,7 @@
 // turned to the reflect angle.
 #include "game/Effect.h"
 
-extern "C" void fn_80032628(void* model, const EffectScale* rotation); // set a model's rotation (main.dol)
+extern "C" void ModelGroupSetRot(void* model, const EffectScale* rotation); // set a model's rotation (main.dol)
 
 static const EffectSpec sSpec = {0x5D0, 0, 0, 1.0f, 0, 1, 2, 0, 1, 0};
 
@@ -19,6 +19,6 @@ u8 EffectCCrSentinelCounter::Draw(void* scene) {
     }
     EffectScale rotation = {0.0f, 0.0f, 0.0f};
     rotation.y = mAngle;
-    fn_80032628(mModel, &rotation);
+    ModelGroupSetRot(mModel, &rotation);
     return 1;
 }

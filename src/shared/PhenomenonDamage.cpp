@@ -217,19 +217,19 @@ int PhenomenonDamage::CalcDamage(int mode, u8 critical) {
     } else {
         switch (mElement) {
         case 0:
-            value = base + fn_8001ABB4(&lbl_801ACAA4, mode != 2, 1.0f + base / 20.0f);
+            value = base + RandomSpreadOrZero(&lbl_801ACAA4, mode != 2, 1.0f + base / 20.0f);
             break;
         case 1:
-            value = base + fn_8001ABB4(&lbl_801ACAA4, mode != 2, 1.0f + base / 30.0f);
+            value = base + RandomSpreadOrZero(&lbl_801ACAA4, mode != 2, 1.0f + base / 30.0f);
             break;
         case 2:
-            value = base + fn_8001ABB4(&lbl_801ACAA4, mode != 2, 1.0f + base / 12.0f);
+            value = base + RandomSpreadOrZero(&lbl_801ACAA4, mode != 2, 1.0f + base / 12.0f);
             break;
         case 3:
-            value = base + fn_8001ABB4(&lbl_801ACAA4, mode != 2, 1.0f + base / 6.0f);
+            value = base + RandomSpreadOrZero(&lbl_801ACAA4, mode != 2, 1.0f + base / 6.0f);
             break;
         case 4:
-            value = base + fn_8001ABB4(&lbl_801ACAA4, mode != 2, 1.0f + base / 20.0f);
+            value = base + RandomSpreadOrZero(&lbl_801ACAA4, mode != 2, 1.0f + base / 20.0f);
             break;
         }
     }

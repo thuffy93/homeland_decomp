@@ -242,11 +242,10 @@ extern int lbl_804D6DA4;              // online (main.dol)
 #ifdef MODULE_SERVER
 #define fn_2_101C24 fn_4_58428
 #define fn_2_B2D0 fn_4_9F84
-#define fn_2_B318 fn_4_9FCC
 #endif
 extern "C" void fn_2_101C24(SZone* zone);            // SZoneManager.cpp (placeholder)
 extern "C" void fn_2_B2D0(SZone* zone, u16 a, int b, int c); // (placeholder)
-extern "C" void fn_2_B318(SZone* zone);              // (placeholder)
+extern "C" void ClearUnlinkedRouteNodes(SZone* zone);              // (placeholder)
 
 // The creature table walked by kind (ObjectIters00B71C.cpp).
 struct KindRange {
@@ -869,7 +868,7 @@ SCreature* SZone::SpawnRandom(const Vec2* pos, int b) {
     if (count == 0) {
         return 0;
     }
-    u32 r = fn_8001A988(&lbl_801ACAA4, 1, count);
+    u32 r = RandomRangeU32(&lbl_801ACAA4, 1, count);
     for (int j = 0; j < 0x10; j++) {
         if (ready[j] && --r == 0) {
             return EventSpawnAt(&mEvents[j], pos, b);
@@ -1111,7 +1110,7 @@ void SZone::Send282(u16 a, int b, int c) {
     }
 }
 void SZone::Send283() {
-    fn_2_B318(this);
+    ClearUnlinkedRouteNodes(this);
     Touch();
     if (BeginHostMsg(0x283)) {
         EndHostMsg();

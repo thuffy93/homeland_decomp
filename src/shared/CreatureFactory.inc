@@ -34,8 +34,8 @@
 #define Msg163 Recv163
 #define Msg164 Recv164
 #define Msg165 Recv165
-#define FindSummonSpot fn_4_366B4
-#define SubPlayerJoined fn_4_35F14
+#define FindSummonSpot FindFreeSpotAround
+#define SubPlayerJoined SendSubPlayerInfo
 #else
 #define PLAYER_MAX 0x12
 #define CREATURE_MAX 0x6C
@@ -63,8 +63,8 @@
 #define Msg163 Recv163
 #define Msg164 Recv164
 #define Msg165 Recv165
-#define FindSummonSpot fn_2_C41F8
-#define SubPlayerJoined fn_2_C3B68
+#define FindSummonSpot FindFreeSpotAround
+#define SubPlayerJoined SendSubPlayerInfo
 #endif
 // The fellow with a given ID (it really takes the ID; its callers' symbol
 // has no parameters).
@@ -89,7 +89,7 @@ char* strcat(char* dst, const char* src);
 int sprintf(char* buf, const char* format, ...);
 struct Random;
 extern Random lbl_801ACAA4;                       // the game's random generator
-u16 fn_8001A8E0(Random* r, u16 lo, u16 hi);
+u16 RandomRangeU16(Random* r, u16 lo, u16 hi);
 void fn_8001B600(int n, char* buf, int size);     // a number as text
 int fn_80006BD0();                                // the local fellow's ID
 }
@@ -272,7 +272,7 @@ SAccountPlayer* NewNamedPlayer(int kind, const char* name) {
     }
     u16 id;
     do {
-        id = fn_8001A8E0(&lbl_801ACAA4, 0x1000, 0xFFFF);
+        id = RandomRangeU16(&lbl_801ACAA4, 0x1000, 0xFFFF);
     } while (FindPlayerByAccount(id));
     char text[0x15] = {0};
     if (name && strlen(name)) {

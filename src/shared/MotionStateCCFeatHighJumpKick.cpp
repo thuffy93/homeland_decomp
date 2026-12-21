@@ -15,7 +15,7 @@ void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positi
 void fn_80008E84(Vec3* out, const Vec2* in);                  // (x, 0, y) from a Vec2
 Vec2* fn_80008738(Vec2* out, const Vec3* in);                 // (x, z) of a Vec3
 f32 FacingAngleTo(const Vec3* from, const Vec3* to);            // angle from one point to another
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);  // move along an angle
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);  // move along an angle
 }
 f32 NormalizeAngle(f32 angle);
 f32 ReachDistance(CCreature* a, CCreature* b); // fn_3_86090; distance between the creatures' edges? (placeholder)
@@ -130,7 +130,7 @@ void MotionStateCCFeatHighJumpKick::Update(CCreature* owner) {
         Vec2 xz;
         xz.x = owner->mPos.x;
         xz.y = owner->mPos.y;
-        fn_800088D0(&xz, &dir, dist);
+        StepAlongAnglePtr(&xz, &dir, dist);
         Vec3 joint;
         target->mModel->GetJoint(&joint, 5);
         Vec3 at;

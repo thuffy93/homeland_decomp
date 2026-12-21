@@ -219,13 +219,13 @@ __declspec(weak) extern const u16 sEdgeRight = 8;
 
 struct TexRect;
 extern "C" {
-void fn_8002FF78();
-void fn_8002F36C();
-void fn_8002F108();
+void SetScreenProjection();
+void Setup2DColoredDepth();
+void Setup2DTexturedTinted();
 void fn_8002FFD4();
 void fn_8002FAA4(int count, int a, TextColor color);
-void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
-void fn_8002FC38();
+void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
+void EndPrims2D();
 int TextPixelWidth(const char* text); // its width
 int fn_8002DF28(s16 x, int y, int color, const char* format, ...);
 void GXSetTevOp(int stage, int mode);
@@ -250,12 +250,12 @@ extern "C" void DrawBalloonFrame(int x, int y, int w, int h, bool tail, const Te
 #define CAM(T, off) (*(T*)((u8*)&gCamera + CAM_OFS(off)))
 #ifndef MODULE_SERVER // (not in the server's copy)
 void Balloon::Draw(CCreature* owner, int height) {
-    fn_8002FF78();
-    fn_8002F36C();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DColoredDepth();
+    Setup2DTexturedTinted();
     GXSetTevOp(0, 0);
     GXSetAlphaCompare(7, 0, 0, 7, 0);
-    fn_8002F36C();
+    Setup2DColoredDepth();
     int lines = BalloonLinesInUse(this);
     int logs = 0;
     for (int i = 0; i < 3; i++) {
@@ -455,11 +455,11 @@ void Balloon::Draw(CCreature* owner, int height) {
     if (unk104 && (mFlags & 1) && mMode == 0) {
         bx = (left - 8.0f) + boxWidth / 2.0f;
         by = (top - 8.0f) + textH;
-        fn_8002FF78();
-        fn_8002F108();
+        SetScreenProjection();
+        Setup2DTexturedTinted();
         fn_8002FAA4(1, 3, sColorMark);
-        fn_8002FC3C(&lbl_800F47C8, bx - 12.0f, (by - 12.0f) + mBlinkFrame, 12.0f + bx, (12.0f + by) + mBlinkFrame, 0);
-        fn_8002FC38();
+        EmitTexQuadS16(&lbl_800F47C8, bx - 12.0f, (by - 12.0f) + mBlinkFrame, 12.0f + bx, (12.0f + by) + mBlinkFrame, 0);
+        EndPrims2D();
     }
 }
 #endif
@@ -496,47 +496,47 @@ extern "C" void DrawBalloonFrame(int x, int y, int w, int h, bool tail, const Te
     if (tabW > 0 && tabH > 0) {
         count += 5;
     }
-    fn_8002FF78();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DTexturedTinted();
     fn_8002FAA4(count, 3, *color);
     if (tabW <= 0 || tabH <= 0) {
-        fn_8002FC3C(&lbl_800F49E8, x, y, x + 8, y + 8, 0);
+        EmitTexQuadS16(&lbl_800F49E8, x, y, x + 8, y + 8, 0);
     }
     int right = x + w;
     int innerRight;
-    fn_8002FC3C(&lbl_800F4A28, x + 8, y, innerRight = right - 8, y + 8, 0);
-    fn_8002FC3C(&lbl_800F49F8, innerRight, y, right, y + 8, 0);
+    EmitTexQuadS16(&lbl_800F4A28, x + 8, y, innerRight = right - 8, y + 8, 0);
+    EmitTexQuadS16(&lbl_800F49F8, innerRight, y, right, y + 8, 0);
     int bottom = y + h;
     int innerBottom;
-    fn_8002FC3C(&lbl_800F4A48, x, y + 8, x + 8, innerBottom = bottom - 8, 0);
-    fn_8002FC3C(&lbl_800F4A78, x + 8, y + 8, innerRight, innerBottom, 0);
-    fn_8002FC3C(&lbl_800F4A58, innerRight, y + 8, right, innerBottom, 0);
-    fn_8002FC3C(&lbl_800F4A08, x, innerBottom, x + 8, bottom, 0);
-    fn_8002FC3C(&lbl_800F4A38, x + 8, innerBottom, innerRight, bottom, 0);
-    fn_8002FC3C(&lbl_800F4A18, innerRight, innerBottom, right, bottom, 0);
+    EmitTexQuadS16(&lbl_800F4A48, x, y + 8, x + 8, innerBottom = bottom - 8, 0);
+    EmitTexQuadS16(&lbl_800F4A78, x + 8, y + 8, innerRight, innerBottom, 0);
+    EmitTexQuadS16(&lbl_800F4A58, innerRight, y + 8, right, innerBottom, 0);
+    EmitTexQuadS16(&lbl_800F4A08, x, innerBottom, x + 8, bottom, 0);
+    EmitTexQuadS16(&lbl_800F4A38, x + 8, innerBottom, innerRight, bottom, 0);
+    EmitTexQuadS16(&lbl_800F4A18, innerRight, innerBottom, right, bottom, 0);
     if (tabW > 0 && tabH > 0) {
         int top;
         int edge;
         int tabBottom = y + 3;
         top = tabBottom - tabH;
         edge = top + 8;
-        fn_8002FC3C(&lbl_800F49E8, x, top, x + 8, edge, 0);
+        EmitTexQuadS16(&lbl_800F49E8, x, top, x + 8, edge, 0);
         int tabRight = x + tabW;
         int tabInner;
-        fn_8002FC3C(&lbl_800F4A28, x + 8, top, tabInner = tabRight - 8, edge, 0);
-        fn_8002FC3C(&lbl_800F49F8, tabInner, top, tabRight, edge, 0);
-        fn_8002FC3C(&lbl_800F4A48, x, edge, x + 8, y + 8, 0);
-        fn_8002FC3C(&lbl_800F4A78, x + 8, edge, tabInner, tabBottom, 0);
-        fn_8002FC3C(&lbl_800F4A58, tabInner, edge, tabRight, tabBottom, 0);
+        EmitTexQuadS16(&lbl_800F4A28, x + 8, top, tabInner = tabRight - 8, edge, 0);
+        EmitTexQuadS16(&lbl_800F49F8, tabInner, top, tabRight, edge, 0);
+        EmitTexQuadS16(&lbl_800F4A48, x, edge, x + 8, y + 8, 0);
+        EmitTexQuadS16(&lbl_800F4A78, x + 8, edge, tabInner, tabBottom, 0);
+        EmitTexQuadS16(&lbl_800F4A58, tabInner, edge, tabRight, tabBottom, 0);
     }
     if (tail) {
         if (tailX > w - 32) {
             tailX = w - 32;
         }
         int tx = x + tailX;
-        fn_8002FC3C(&lbl_800F4A68, tx, bottom - 4, tx + 0x18, bottom + 0xC, 0);
+        EmitTexQuadS16(&lbl_800F4A68, tx, bottom - 4, tx + 0x18, bottom + 0xC, 0);
     }
-    fn_8002FC38();
+    EndPrims2D();
 }
 
 // Counts down the shown time and the log's, blinks the wait mark, and
@@ -697,7 +697,7 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
     GXSetProjection(gTFHProjMtx, gTFHProjection);
     GXGetProjectionv(sProjection);
     GXGetViewportv(sViewport);
-    fn_8002FF78();
+    SetScreenProjection();
     Camera* cam = &gCamera;
     eye.x = cam->mFollow.mCur.mFocus.x;
     eye.y = cam->mFollow.mCur.mFocus.y;

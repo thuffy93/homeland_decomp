@@ -41,12 +41,12 @@ double ceil(double x);
 double floor(double x);
 s8 fn_80022B54(s8 dir);                 // the stick's direction, repeating (main.dol)
 s8 fn_80022A9C(s8 dir, PlayerPad* pad); // the d-pad's
-void fn_8002FF78();
-void fn_8002F108();
+void SetScreenProjection();
+void Setup2DTexturedTinted();
 void fn_8002FFD4();
-void fn_8002FC38();
-void fn_8002FA24(int a, int b);
-void fn_80030228(f32* uv, int a, const void* rect); // a texture rectangle's UVs
+void EndPrims2D();
+void BeginTexQuads(int a, int b);
+void PixelRectToUV(f32* uv, int a, const void* rect); // a texture rectangle's UVs
 void DrawWindowBackScaled(int a, const void* style, int b, const void* rect, f32 t); // a window (Frame.cpp)
 int TextPixelWidth(const char* text);
 int fn_8002DF28(int x, int y, int color, const char* format, ...);
@@ -396,7 +396,7 @@ struct HelpBox : HelpRect {
 };
 static inline SpiralUV TexUV(SpiralRect* r) {
     SpiralUV t;
-    fn_80030228(t.v, 3, r);
+    PixelRectToUV(t.v, 3, r);
     return t;
 }
 void MenuFrameSpiral::Draw() {
@@ -404,7 +404,7 @@ void MenuFrameSpiral::Draw() {
         return;
     }
     static SpiralRect sCursorRect(0x38, 0x98, 0x60, 0xB8);
-    fn_8002FF78();
+    SetScreenProjection();
     for (int i = mCount - 1; i >= 0; i--) {
         fn_3_7A18(this, i);
     }
@@ -428,13 +428,13 @@ void MenuFrameSpiral::Draw() {
     PSMTXRotRad(r, 'z', -mAngle);
     PSMTXConcat(m, r, m);
     PSMTXMultVecArray(m, (Vec3*)corners.p, (Vec3*)corners.p, 4);
-    fn_8002F108();
+    Setup2DTexturedTinted();
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
     GXSetBlendMode(1, 4, 5, 0);
     GXSetChanMatColor(4, color);
     GXSetTevOp(0, 0);
     SpiralUV uvs = TexUV(&sCursorRect);
-    fn_8002FA24(1, 3);
+    BeginTexQuads(1, 3);
     WGPIPE = corners.p[0][0];
     WGPIPE = corners.p[0][1];
     WGPIPE = uvs.v[0];
@@ -451,7 +451,7 @@ void MenuFrameSpiral::Draw() {
     WGPIPE = corners.p[3][1];
     WGPIPE = uvs.v[0];
     WGPIPE = uvs.v[3];
-    fn_8002FC38();
+    EndPrims2D();
     const char* help = mItems[mSel]->GetHelp(mUser);
     if (mHelpX >= 0 && mHelpY >= 0 && help) {
         f32 shown = 1.0f;
@@ -472,7 +472,7 @@ void MenuFrameSpiral::Draw() {
         lbl_804D7CE6 = 2;
         f32 w = TextPixelWidth(help) + 0x10;
         HelpBox box(mHelpX, mHelpY, w, 36.0f);
-        fn_8002F108();
+        Setup2DTexturedTinted();
         DrawWindowBackScaled(0, sHelpStyle, 0, &box, shown);
         if (1.0f == shown) {
             fn_8002FFD4();
@@ -493,8 +493,8 @@ double pow(double x, double y);
 double acos(double x);
 double sin(double x);
 double cos(double x);
-void fn_8003040C(f32 x, f32 y, f32 z, f32 sx, f32 sy, int a, const void* rect); // a scaled texture piece
-void fn_80030388(const void* box, int a, const void* rect, f32 z);             // a stretched one
+void DrawTexturePartScaled(f32 x, f32 y, f32 z, f32 sx, f32 sy, int a, const void* rect); // a scaled texture piece
+void DrawTexturePartInRect(const void* box, int a, const void* rect, f32 z);             // a stretched one
 void GXSetTevColorIn(int stage, int a, int b, int c, int d);
 void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
 }
@@ -648,14 +648,14 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     int font = size * f->mFontSize;
     lbl_804D7CDC = (s16)font << 4;
     lbl_804D7CE6 = 2;
-    fn_8002F108();
+    Setup2DTexturedTinted();
     GXSetBlendMode(1, 4, 5, 0);
     GXSetChanMatColor(4, *(Color*)&plate);
     GXSetTevOp(0, 0);
-    fn_8003040C(left, top, 900.0f, size, size, 3, &sPlateL);
-    fn_80030388(box, 3, &sPlateM, 900.0f);
+    DrawTexturePartScaled(left, top, 900.0f, size, size, 3, &sPlateL);
+    DrawTexturePartInRect(box, 3, &sPlateM, 900.0f);
     f32 right = left + 216.0f * size;
-    fn_8003040C(right, top, 900.0f, size, size, 3, &sPlateR);
+    DrawTexturePartScaled(right, top, 900.0f, size, size, 3, &sPlateR);
     bool lit = false;
     switch (f->mState) {
     case 0:
@@ -676,9 +676,9 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     GXSetChanMatColor(4, light);
     GXSetTevColorIn(0, 0xF, 0xF, 0xF, 0xA);
     GXSetTevAlphaIn(0, 7, 5, 4, 7);
-    fn_8003040C(left, top, 900.0f, size, size, 3, &sLightL);
-    fn_80030388(box, 3, &sLightM, 900.0f);
-    fn_8003040C(right, top, 900.0f, size, size, 3, &sLightR);
+    DrawTexturePartScaled(left, top, 900.0f, size, size, 3, &sLightL);
+    DrawTexturePartInRect(box, 3, &sLightM, 900.0f);
+    DrawTexturePartScaled(right, top, 900.0f, size, size, 3, &sLightR);
     const char* label = f->mItems[i]->GetLabel(f->mUser);
     fn_8002FFD4();
     GXSetChanMatColor(4, *(Color*)&text);

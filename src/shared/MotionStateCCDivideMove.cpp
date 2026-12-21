@@ -3,8 +3,8 @@
 #include "game/StateCC.h"
 
 void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed); // CCreature.cpp
-extern "C" f32 fn_8000874C(const Vec2* from, const Vec2* to);           // distance
-extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // move along an angle
+extern "C" f32 Vec2Distance(const Vec2* from, const Vec2* to);           // distance
+extern "C" void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // move along an angle
 
 void MotionStateCCDivideMove::Enter(CCreature* owner) {
     owner->mFlags36D |= 1;
@@ -36,7 +36,7 @@ void MotionStateCCDivideMove::Update(CCreature* owner) {
         f32 angle;
         fn_800087E0(&angle, &owner->mPos, &mTo);
         dir = angle;
-        fn_800088D0(&owner->mPos, &dir, fn_8000874C(&owner->mPos, &mTo) / mSteps);
+        StepAlongAnglePtr(&owner->mPos, &dir, Vec2Distance(&owner->mPos, &mTo) / mSteps);
         mSteps--;
     }
     mFrame++;

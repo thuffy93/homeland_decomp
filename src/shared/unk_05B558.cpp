@@ -25,19 +25,19 @@ public:
 
 TObjArray<CItem> gItemPool;
 
-extern "C" void fn_3_5B5C0();
+extern "C" void DeleteAllItems();
 
-extern "C" void fn_3_5B558() {
+extern "C" void CreateItemPool() {
     gItemPool.Create(2, 0x20, 0x10, (int)"CItemManager");
 }
 
-extern "C" void fn_3_5B594() {
-    fn_3_5B5C0();
+extern "C" void DestroyItemPool() {
+    DeleteAllItems();
     gItemPool.Release();
 }
 
 // Deletes every item.
-extern "C" void fn_3_5B5C0() {
+extern "C" void DeleteAllItems() {
     int i = gItemPool.mCount;
     while (i-- != 0) {
         if (gItemPool.mUsed[i]) {
@@ -48,7 +48,7 @@ extern "C" void fn_3_5B5C0() {
 }
 
 // Makes an item of the class its ID needs.
-extern "C" CItem* fn_3_5B640(u16 netId, int id) {
+extern "C" CItem* MakeItemForId(u16 netId, int id) {
     CItem* item = 0;
     if (id == 0x76) {
         item = new CBackpack(netId, 0);

@@ -25,7 +25,7 @@
 // The code is in src/shared/MsConnect.inc, shared with the server's
 // unk_0E1864.cpp.
 #define MS_SHOW_MESSAGE fn_3_42EC
-#define MS_SHOW_GUIDANCE fn_3_43BC
+#define MS_SHOW_GUIDANCE ShowErrorGuidance
 #define MS_ANNOUNCE_TITLE lbl_3_rodata_92F8
 
 #include "shared/MsConnect.inc"

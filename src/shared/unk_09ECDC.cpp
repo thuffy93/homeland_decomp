@@ -37,17 +37,17 @@ TCellArray<Spot>* fn_3_9ECDC(TCellArray<Spot>* pool) {
     return pool;
 }
 
-void* fn_3_9ED20(u32 size) {
+void* SpotAlloc(u32 size) {
     return sPool.Alloc(size);
 }
 
-void fn_3_9ED4C(void* p) {
+void SpotFree(void* p) {
     sPool.Free(sPool.IndexOf(p));
 }
 
-f32 fn_3_9EF1C(Spot* m);
+f32 SpotPulseHeight(Spot* m);
 
-Spot* fn_3_9ED94(Spot* m) {
+Spot* InitSpot(Spot* m) {
     m->mDone = 0;
     m->mHeight = m->m0 = m->m4 = m->m8 = 0.0f;
     m->mState = 0;
@@ -56,14 +56,14 @@ Spot* fn_3_9ED94(Spot* m) {
 }
 
 // Stops it (it shrinks away).
-void fn_3_9EE00(Spot* m) {
+void StopSpot(Spot* m) {
     m->mState = 2;
 }
 
-void fn_3_9EE0C(Spot* m) {
+void UpdateSpot(Spot* m) {
     switch (m->mState) {
     case 0: {
-        f32 top = fn_3_9EF1C(m);
+        f32 top = SpotPulseHeight(m);
         m->mHeight += 1.0f;
         if (m->mHeight >= top) {
             m->mHeight = top;
@@ -73,7 +73,7 @@ void fn_3_9EE0C(Spot* m) {
         break;
     }
     case 1:
-        m->mHeight = fn_3_9EF1C(m);
+        m->mHeight = SpotPulseHeight(m);
         m->mPhase += 0.69813174f;
         break;
     case 2:
@@ -87,7 +87,7 @@ void fn_3_9EE0C(Spot* m) {
 }
 
 // Ends it at once if it is shrinking.
-void fn_3_9EEF8(Spot* m) {
+void FinishSpotIfShrinking(Spot* m) {
     if (m->mState == 2) {
         m->mHeight = 0.0f;
         m->mDone = 1;
@@ -95,7 +95,7 @@ void fn_3_9EEF8(Spot* m) {
 }
 
 // The pulse's height (the sine is computed but not used).
-f32 fn_3_9EF1C(Spot* m) {
+f32 SpotPulseHeight(Spot* m) {
     sin(m->mPhase);
     return 8.0f;
 }

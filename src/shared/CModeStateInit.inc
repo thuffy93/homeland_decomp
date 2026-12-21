@@ -6,8 +6,8 @@
 
 extern "C" {
 #if defined(MODULE_ALONE)
-void fn_2_9260C(void); // CNetStartupTask.cpp
-#define NetStartupUpdate fn_2_9260C
+void AloneNetUpdate(void); // CNetStartupTask.cpp
+#define NetStartupUpdate AloneNetUpdate
 #elif defined(MODULE_CLIENT)
 void fn_3_74918(void); // CNetStartupTask.cpp
 #define NetStartupUpdate fn_3_74918

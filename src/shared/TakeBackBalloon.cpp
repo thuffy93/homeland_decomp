@@ -30,13 +30,13 @@ static const TextColor sMarkColor = {0x80, 0x80, 0x80, 0x80};
 struct TexRect;
 extern "C" {
 char* strcpy(char* dst, const char* src);
-void fn_8002FF78();
-void fn_8002F36C();
-void fn_8002F108();
+void SetScreenProjection();
+void Setup2DColoredDepth();
+void Setup2DTexturedTinted();
 void fn_8002FFD4();
 void fn_8002FAA4(int count, int a, TextColor color);
-void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
-void fn_8002FC38();
+void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
+void EndPrims2D();
 int TextPixelWidth(const char* text); // its width
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetTevOp(int stage, int mode);
@@ -77,12 +77,12 @@ extern "C" TakeBackBalloon lbl_3_bss_5C12C;
 
 // Draws it (a draw task).
 extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
-    fn_8002FF78();
-    fn_8002F36C();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DColoredDepth();
+    Setup2DTexturedTinted();
     GXSetTevOp(0, 0);
     GXSetAlphaCompare(7, 0, 0, 7, 0);
-    fn_8002F36C();
+    Setup2DColoredDepth();
     BalloonLinesInUse(b);
     int logs = 0;
     for (int i = 0; i < 3; i++) {
@@ -162,12 +162,12 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
     if (b->unk104 && (b->mFlags & 1) && b->mMode == 0) {
         f32 bx = left + boxW / 2.0f;
         f32 by = top + ((lines + logs) * 0x16 + 0x10);
-        fn_8002FF78();
-        fn_8002F108();
+        SetScreenProjection();
+        Setup2DTexturedTinted();
         fn_8002FAA4(1, 3, sMarkColor);
-        fn_8002FC3C(&lbl_800F47C8, (int)(bx - 12.0f), (int)((by - 12.0f) + b->mBlinkFrame), (int)(12.0f + bx),
+        EmitTexQuadS16(&lbl_800F47C8, (int)(bx - 12.0f), (int)((by - 12.0f) + b->mBlinkFrame), (int)(12.0f + bx),
                     (int)((12.0f + by) + b->mBlinkFrame), 0);
-        fn_8002FC38();
+        EndPrims2D();
     }
 }
 

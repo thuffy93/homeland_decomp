@@ -14,9 +14,9 @@ EffectModel* CreateModuleInstance(u32 id, int a, int b, int heap); // create a m
 void AddToDrawList(EffectModel* model);
 EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap); // create a model group
 void StartAnimGroup(EffectModelGroup* group);
-void fn_8003238C(EffectModelGroup* group);
-void fn_800325C4(EffectModelGroup* group, const Vec3* pos);       // place
-void fn_80032628(EffectModelGroup* group, const EffectScale* rot); // turn
+void ModelGroupLoadModels(EffectModelGroup* group);
+void ModelGroupSetPos(EffectModelGroup* group, const Vec3* pos);       // place
+void ModelGroupSetRot(EffectModelGroup* group, const EffectScale* rot); // turn
 void fn_80032728(EffectModelGroup* group, u8 variant);
 void fn_8003A418(EffectModel* model, u8 variant);
 }
@@ -71,7 +71,7 @@ u8 EffectScreen::Update() {
 void EffectScreen::Start() {
     mModel = CreateAnimGroup(mId, 0, 0, 4);
     if (mModel) {
-        fn_8003238C(mModel);
+        ModelGroupLoadModels(mModel);
         if (!mModel->mCount) {
             return;
         }
@@ -157,8 +157,8 @@ void EffectScreen::Place() {
         inst->mRot.y = WrapAngle(inst->mRot.y);
         inst->mRot.z = WrapAngle(inst->mRot.z);
     } else {
-        fn_800325C4(mModel, &pos);
-        fn_80032628(mModel, &rot);
+        ModelGroupSetPos(mModel, &pos);
+        ModelGroupSetRot(mModel, &rot);
     }
 }
 

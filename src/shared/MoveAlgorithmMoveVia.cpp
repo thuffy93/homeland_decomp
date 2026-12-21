@@ -4,7 +4,7 @@
 
 extern "C" {
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-f32 fn_8000874C(const Vec2* from, const Vec2* to); // distance
+f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
 }
 
 class MoveAlgorithmMoveVia : public MoveAlgorithm {
@@ -42,7 +42,7 @@ void MoveAlgorithmMoveVia::Update() {
     f32 dir;
     u32 frames = mOwner->mZone->mFrames;
     f32 step = (f32)frames * mOwner->Base()->WalkSpeed(0);
-    f32 dist = fn_8000874C(&mOwner->mPos, &mPoint);
+    f32 dist = Vec2Distance(&mOwner->mPos, &mPoint);
     distance = dist;
     bool passing = step > dist;
     fn_800087E0(&dir, &mOwner->mPos, &mPoint);
@@ -58,7 +58,7 @@ void MoveAlgorithmMoveVia::Update() {
     } else {
         mStuck++;
     }
-    if (passing || step > fn_8000874C(&mOwner->mPos, &mPoint) || mStuck > 10) {
+    if (passing || step > Vec2Distance(&mOwner->mPos, &mPoint) || mStuck > 10) {
         ToNull();
     }
 }

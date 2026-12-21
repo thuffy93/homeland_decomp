@@ -8,9 +8,9 @@ static const u32 sUnused[4] = {0, 0, 6, 0};
 // Whether another creature stands within a distance of a spot (Creature_2.cpp;
 // placeholder name).
 #ifdef MODULE_SERVER
-#define IsCrowded fn_4_E5F64
+#define IsCrowded IsFoeNear
 #else
-#define IsCrowded fn_2_1FE1C
+#define IsCrowded IsFoeNear
 #endif
 extern "C" u8 IsCrowded(CCreature* c, const Vec2* at, f32 distance);
 
@@ -90,7 +90,7 @@ void STechniqueFeatRetreat::ApplyTo(SCreature* owner, SCreature* target, Techniq
         }
     }
     if (n != 0) {
-        u8 i = fn_8001A830(&lbl_801ACAA4, 0, n - 1);
+        u8 i = RandomRangeU8(&lbl_801ACAA4, 0, n - 1);
         phenomenon = new PhenomenonRetreat(spots[i]);
     } else {
         phenomenon = new PhenomenonRetreat();

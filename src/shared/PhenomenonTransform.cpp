@@ -15,7 +15,7 @@
 #define fn_2_C9954 fn_4_145F4
 #endif
 extern "C" int fn_2_C9954(void); // the number of players (placeholder)
-extern "C" s16 fn_8001A888(Random* r, s16 lo, s16 hi); // lo..hi
+extern "C" s16 RandomRangeS16(Random* r, s16 lo, s16 hi); // lo..hi
 
 // The net objects, a kind at a time (CellIters00C77C.cpp).
 struct PoolView {
@@ -104,7 +104,7 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
             int count = fn_2_C9954();
             if (count) {
                 int i = 0;
-                s16 pick = fn_8001A888(&lbl_801ACAA4, 0, count - 1);
+                s16 pick = RandomRangeS16(&lbl_801ACAA4, 0, count - 1);
                 for (PoolIter it = PoolIter(&gNetObjects, 0, TRANSFORM_PLAYERS, 0x8011); it.mIndex < it.mEnd; it.Next()) {
                     SCreature* c = (SCreature*)it.Get();
                     if (i == pick) {
@@ -133,7 +133,7 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
                 mSource->mParams.Add11(0x7FFF);
                 SCreature* c;
                 for (int tries = 0; tries < 10; tries++) {
-                    u16 idx = fn_8001A888(&lbl_801ACAA4, 0, n - 1);
+                    u16 idx = RandomRangeS16(&lbl_801ACAA4, 0, n - 1);
                     if (idx >= ZONE_SLOTS) {
                         HANG();
                     }

@@ -69,20 +69,20 @@ extern UnkD6FB8Inner* lbl_804D6FB8;
 extern u32 lbl_804D758C;
 extern s8 lbl_804D78C4;
 extern int lbl_804D7984;
-void fn_80009894(void);
+void DeleteClosedMenus(void);
 void fn_8000A1A8(void);
-void fn_8000A24C(void);
+void DeleteClosedFrames(void);
 void fn_8000D768(void);
 void fn_800154E4(void);
 void fn_80021AF8(void);
-u8 fn_80023B08(void);
-u8 fn_80023DA8(void);
-void fn_800252E0(void);
+u8 UpdateDiscReads(void);
+u8 IsDiscDriveFatal(void);
+void UpdateMemoryCardOp(void);
 void fn_800295EC(int, int, int);
 void PrepareFrameDraw(void);
 int OSGetResetButtonState(void);
 #if defined(MODULE_ALONE)
-void fn_2_729CC(void);
+void UpdateLevelUpLog(void);
 void FadeOutMusic(int);
 void PlaySituationTune(void);
 void UpdateMusicPause(void);
@@ -210,7 +210,7 @@ void UpdateModeManager() {
     if (gCurrentMode->mId != MODE_ID_RESET) {
         fn_80021AF8();
 #if defined(MODULE_ALONE)
-        u8 r = fn_80023B08();
+        u8 r = UpdateDiscReads();
         if (!r && gModeUpdateType == 0) {
             SetModeUpdateType(2);
             FadeOutMusic(0);
@@ -218,12 +218,12 @@ void UpdateModeManager() {
             SetModeUpdateType(0);
             PlaySituationTune();
         }
-        fn_800252E0();
+        UpdateMemoryCardOp();
         UpdateZoneLoader__Fv();
         UpdateSaveWrite__Fv();
 #else
-        fn_80023B08();
-        fn_800252E0();
+        UpdateDiscReads();
+        UpdateMemoryCardOp();
 #if defined(MODULE_SERVER)
         UpdateZoneLoader__Fv();
         UpdateSaveWrite__Fv();
@@ -233,7 +233,7 @@ void UpdateModeManager() {
 
     static u8 sResetRequested = 0;
 
-    if (!fn_80023DA8()) {
+    if (!IsDiscDriveFatal()) {
         if (lbl_804D78C4) {
             sResetRequested = 1;
             lbl_804D78C4 = 0;
@@ -256,7 +256,7 @@ void UpdateModeManager() {
     case 4:
         if (lbl_804D7984 == 0) {
             lbl_804D6FB8->Unk0C();
-            fn_2_729CC();
+            UpdateLevelUpLog();
         }
         PrepareFrameDraw();
         fn_8000D768();
@@ -269,7 +269,7 @@ void UpdateModeManager() {
         if (lbl_804D7984 == 0) {
             fn_800154E4();
             fn_8000A1A8();
-            fn_2_729CC();
+            UpdateLevelUpLog();
         }
         PrepareFrameDraw();
         fn_8000D768();
@@ -317,8 +317,8 @@ void ApplyNextMode() {
                 gCurrentMode->Exit();
             }
             delete gCurrentMode;
-            fn_80009894();
-            fn_8000A24C();
+            DeleteClosedMenus();
+            DeleteClosedFrames();
         }
         gCurrentMode = sNextMode;
         gCurrentMode->Enter();

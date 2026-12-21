@@ -705,7 +705,7 @@ public:
     u16 GetId() const { return mId; }
     int Kind() const { return gCreatureKindTable[unk2]; }
     // The shown HP, power and maximum power (placeholder names; the gauge
-    // function fn_3_5919C only matches reading them through const calls).
+    // function DrawPlayerGauges only matches reading them through const calls).
     s16 GetDelayedHp() const { return mDelayedHp; }
     s16 GetDelayedPower() const { return mDelayedPower; }
     s16 GetDelayedMaxPower() const { return mDelayedMaxPower; }
@@ -724,7 +724,7 @@ public:
     f32 WalkSpeed(int a);                       // fn_3_87460 (placeholder)
     void SnapToGround();                        // fn_3_20E18 (placeholder)
     f32 GroundHeight();                         // fn_3_20F44 (placeholder)
-    f32 CenterHeight();                         // fn_3_21258 (placeholder)
+    f32 CenterHeight();                         // CreatureGroundYKeepCells (placeholder)
     // Stats (Creature_2.cpp; placeholders). The Base* getters exclude
     // equipment and effects.
     s16 GetMaxHp();          // fn_3_85544

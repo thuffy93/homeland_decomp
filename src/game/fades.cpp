@@ -47,11 +47,11 @@ void GXSetBlendMode(int type, int src, int dst, int op);
 // Colour interpolation (color.cpp).
 LayerColor fn_80007D08(LayerColor a, LayerColor b, f32 t);
 // 2D drawing (draw_2d.cpp).
-void fn_8002F108();
-void fn_8002F36C();
-void fn_8002F5A4(int a, int x0, int y0, int x1, int y1, const RGBA* color);
-void fn_8002F934(int a, int x0, int y0, int x1, int y1, const RGBA* color, int texture);
-void fn_8002FF78();
+void Setup2DTexturedTinted();
+void Setup2DColoredDepth();
+void DrawFilledRect(int a, int x0, int y0, int x1, int y1, const RGBA* color);
+void DrawTexturedRectColored(int a, int x0, int y0, int x1, int y1, const RGBA* color, int texture);
+void SetScreenProjection();
 
 extern u8 lbl_804D75A0; // clear the EFB on copy (video.cpp)
 
@@ -218,9 +218,9 @@ extern "C" void fn_80030C58(int i) {
 }
 
 extern "C" void fn_80030CA8(int i) {
-    fn_8002FF78();
-    fn_8002F36C();
-    fn_8002F5A4(0, 0, 0, 640, 480, &AS_RGBA(COLOR_BLACK));
+    SetScreenProjection();
+    Setup2DColoredDepth();
+    DrawFilledRect(0, 0, 0, 640, 480, &AS_RGBA(COLOR_BLACK));
 }
 
 extern "C" void fn_80030CE8(int i, int mode) {
@@ -241,8 +241,8 @@ extern "C" void fn_80030D6C(int i, LayerColor color) {
 
 extern "C" void fn_80030DA0(int i) {
     if (lbl_804605AC[i].mMode != 0 || lbl_804605AC[i].mColor.a != 0) {
-        fn_8002FF78();
-        fn_8002F36C();
+        SetScreenProjection();
+        Setup2DColoredDepth();
         switch (lbl_804605AC[i].mMode) {
         case 1:
             GXSetBlendMode(1, 1, 1, 0);
@@ -251,7 +251,7 @@ extern "C" void fn_80030DA0(int i) {
         default:
             break;
         }
-        fn_8002F5A4(0, 0, 0, 640, 480, (RGBA*)&lbl_804605AC[i].mColor);
+        DrawFilledRect(0, 0, 0, 640, 480, (RGBA*)&lbl_804605AC[i].mColor);
     }
 }
 
@@ -361,9 +361,9 @@ extern "C" void fn_8003129C(int i) {
     } else if (!(t <= 0.0f)) {
         f32 step = 1.0f / (f32)layer->mDuration;
         color.a = 255.0f * (step / ((1.0f - t) + step));
-        fn_8002FF78();
-        fn_8002F36C();
-        fn_8002F5A4(0, 0, 0, 640, 480, &color);
+        SetScreenProjection();
+        Setup2DColoredDepth();
+        DrawFilledRect(0, 0, 0, 640, 480, &color);
     }
     lbl_804D7D60 = 1;
     layer->mFrame++;
@@ -414,8 +414,8 @@ extern "C" void fn_800314A8(int i) {
     if (t <= 0.0f) {
         return;
     }
-    fn_8002FF78();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DTexturedTinted();
     f32 p = pow(1.0f - t, 2.0);
     f32 size = 0.5f * (layer->mScale * (960.0f * p));
     Mtx scale;
@@ -430,7 +430,7 @@ extern "C" void fn_800314A8(int i) {
     GXSetZCompLoc(0);
     GXSetAlphaCompare(6, 0x80, 0, 7, 0);
     RGBA color = AS_RGBA(COLOR_BLACK);
-    fn_8002F934(0, 0, 0, 640, 480, &color, sIrisTextures[layer->mTexture]);
+    DrawTexturedRectColored(0, 0, 0, 640, 480, &color, sIrisTextures[layer->mTexture]);
     GXSetZCompLoc(1);
     GXSetAlphaCompare(7, 0, 0, 7, 0);
 }

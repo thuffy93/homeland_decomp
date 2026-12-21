@@ -20,7 +20,7 @@ void DestroyInstance(struct Model* model);                         // destroy a 
 void fn_8003A888(struct Model* model, int a);                  // (main.dol)
 void TintSubstanceMaterials(struct Model* model, const struct Rgba* color);     // tint (main.dol)
 void fn_80031090(int layer, const Color* color, int frames);   // screen tint (main.dol)
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);   // move along an angle
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);   // move along an angle
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void fn_80008E84(Vec3* out, const Vec2* in);                   // (x, 0, y) from a Vec2
 }
@@ -136,7 +136,7 @@ void MotionStateCCSpellDoppelganger::Enter(CCreature* owner) {
     sFacing = mTargets[0].mMove.mAngle;
     sCenter = *(const Vec2*)mTargets[0].mMove.mPos;
     sOrigin = *(const Vec2*)mTargets[0].mMove.mPos;
-    fn_800088D0(&sOrigin, &sFacing, kRadius);
+    StepAlongAnglePtr(&sOrigin, &sFacing, kRadius);
 }
 
 void MotionStateCCSpellDoppelganger::Update(CCreature* owner) {
@@ -278,18 +278,18 @@ void MotionStateCCSpellDoppelganger::Spin(const Vec2& center) {
             int edge = along / side;
             f32 turn = 6.2831855f * (edge * 120) / 360.0f;
             Angle dir = NormalizeAngle(turn + facing);
-            fn_800088D0(&pos, &dir.value, kRadius);
+            StepAlongAnglePtr(&pos, &dir.value, kRadius);
             dir += 2.617994f;
-            fn_800088D0(&pos, &dir.value, along - edge * side);
+            StepAlongAnglePtr(&pos, &dir.value, along - edge * side);
         } else {
             f32 side = square;
             f32 along = fmod(sSpin + 4.0f * side / 12.0f * i, 4.0f * side);
             int edge = along / side;
             f32 turn = 6.2831855f * (edge * 90) / 360.0f;
             Angle dir = NormalizeAngle(turn + facing);
-            fn_800088D0(&pos, &dir.value, kRadius);
+            StepAlongAnglePtr(&pos, &dir.value, kRadius);
             dir += 2.3561945f;
-            fn_800088D0(&pos, &dir.value, along - edge * side);
+            StepAlongAnglePtr(&pos, &dir.value, along - edge * side);
         }
         Vec3 at;
         fn_80008E84(&at, &pos);

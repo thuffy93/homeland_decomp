@@ -28,8 +28,8 @@ SceneModel* CreateModuleInstance(u32 id, int a, int b, int heap); // creates a m
 void DestroyInstance(SceneModel* model);                      // frees a model
 void AddToDrawList(SceneModel* model);
 void fn_8003A9F4(SceneModel* model, int a);
-void fn_8002FF78();
-void fn_8002F36C();
+void SetScreenProjection();
+void Setup2DColoredDepth();
 void GXSetBlendMode(int type, int src, int dst, int op);
 void GXBegin(int type, int fmt, u16 count);
 void fn_3_178B4(CameraFollow* follow, f32 fov);
@@ -90,7 +90,7 @@ extern "C" {
 BindGroup* CreateAnimGroup(u32 id, int a, int b, int heap);
 void DestroyAnimGroup(BindGroup* group);
 void StartAnimGroup(BindGroup* group);
-int fn_800322AC(BindGroup* group, BindModel* model);
+int ModelGroupBind(BindGroup* group, BindModel* model);
 }
 
 struct BindView {
@@ -327,7 +327,7 @@ void PlaceBindViewMarker(BindView* v) {
     fn_8003A9F4((SceneModel*)v->mModel, 0);
     v->mGroup = CreateAnimGroup(ids[1], 0, 0, 4);
     StartAnimGroup(v->mGroup);
-    fn_800322AC(v->mGroup, v->mModel);
+    ModelGroupBind(v->mGroup, v->mModel);
     v->mGroup->mAnim->mPlaying = 0;
     TFHSubstNodeAnimation* anim = v->mGroup->mAnim;
     anim->mTime = 5.0f - (f32)(v->mLength - 4);
@@ -347,8 +347,8 @@ extern s8 lbl_3_bss_5F6C4;
 // Darkens the screen in two gradient bands.
 void DrawBindViewShade(BindView* v) {
     if (v->Running()) {
-        fn_8002FF78();
-        fn_8002F36C();
+        SetScreenProjection();
+        Setup2DColoredDepth();
         if (!lbl_3_bss_5F6C4) {
             lbl_3_bss_5F6C2 = 400;
             lbl_3_bss_5F6C4 = 1;
@@ -390,7 +390,7 @@ void DrawBindViewShade(BindView* v) {
         GXWGFifo.s16 = 480;
         GXWGFifo.s16 = 0;
         GXWGFifo.u32 = bottom;
-        fn_8002F36C();
+        Setup2DColoredDepth();
         GXSetBlendMode(1, 4, 5, 0);
     }
 }

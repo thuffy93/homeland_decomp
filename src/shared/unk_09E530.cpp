@@ -42,11 +42,11 @@ void GXSetTexCoordGen2(int dst, int func, int src, int mtx, u8 normalize, int pt
 void GXSetTevOrder(int stage, int coord, int map, int color);
 void GXSetTevOp(int stage, int mode);
 void GXBegin(int type, int fmt, u16 count);
-void fn_8002FF78();
-void fn_800300A0();
-void fn_8002EC24(int a);
-void fn_8002F36C();
-void fn_8002F5A4(int x, int y, int z, int w, int h, const Color* color);
+void SetScreenProjection();
+void ClearDepthToFar();
+void BindTexture2D(int a);
+void Setup2DColoredDepth();
+void DrawFilledRect(int x, int y, int z, int w, int h, const Color* color);
 extern s8 lbl_3_bss_5B78C;  // spots are drawn
 extern u8 lbl_3_bss_5B789;  // the field's shade
 extern u8* gLocalPlayer;
@@ -86,11 +86,11 @@ TCellArray<Spot> lbl_3_bss_5F728; // the spots
 #define sSpots lbl_3_bss_5F728
 
 extern "C" {
-void fn_3_9ED4C(Spot* s);  // frees it (unk_09ECDC)
-void fn_3_9EE0C(Spot* s);  // a frame
-void fn_3_9EEF8(Spot* s);  // stops it
+void SpotFree(Spot* s);  // frees it (unk_09ECDC)
+void UpdateSpot(Spot* s);  // a frame
+void FinishSpotIfShrinking(Spot* s);  // stops it
 
-void fn_3_9E530() {
+void CreateSpotSystem() {
 #ifdef MODULE_ALONE
     sSpots.Create(2, 0x1C, 0x30, (int)"SpotSystem"); // alone: room for 48
 #else
@@ -98,11 +98,11 @@ void fn_3_9E530() {
 #endif
 }
 
-void fn_3_9E56C() {
+void DestroySpotSystem() {
     if (sSpots.mFlags & CellArray::FLAG_INIT) {
         CellArrayIterator3 it(&sSpots);
         while (!it.IsEnd()) {
-            fn_3_9ED4C((Spot*)it.Get());
+            SpotFree((Spot*)it.Get());
             it.Next();
         }
         sSpots.Release();
@@ -111,32 +111,32 @@ void fn_3_9E56C() {
 
 void fn_3_9E5D8() {}
 
-void fn_3_9E5DC() {
+void FinishShrinkingSpots() {
     CellArray::Iterator it(&sSpots);
     while (!it.IsEnd()) {
         Spot* s = (Spot*)it.Get();
-        fn_3_9EEF8(s);
+        FinishSpotIfShrinking(s);
         if (s->mDone) {
-            fn_3_9ED4C(s);
+            SpotFree(s);
         }
         it.Next();
     }
 }
 
-void fn_3_9E650() {
+void UpdateSpots() {
     CellArray::Iterator it(&sSpots);
     while (!it.IsEnd()) {
         Spot* s = (Spot*)it.Get();
-        fn_3_9EE0C(s);
+        UpdateSpot(s);
         if (s->mDone) {
-            fn_3_9ED4C(s);
+            SpotFree(s);
         }
         it.Next();
     }
 }
 
 // Draws the spots as quads, then shades the field behind them.
-void fn_3_9E6C4() {
+void DrawSpots() {
     if (lbl_3_bss_5B78C) {
     u8 menu = 0;
     if (gLocalPlayer[0x72D] && *(u32*)(gLocalPlayer + 0x730) >= 4) {
@@ -144,9 +144,9 @@ void fn_3_9E6C4() {
     }
     switch (menu) {
     case 0:
-    fn_8002FF78();
-    fn_800300A0();
-    fn_8002FF78();
+    SetScreenProjection();
+    ClearDepthToFar();
+    SetScreenProjection();
     GXSetColorUpdate(0);
     GXSetAlphaUpdate(0);
     GXSetBlendMode(0, 4, 5, 0);
@@ -165,7 +165,7 @@ void fn_3_9E6C4() {
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevOrder(0, 0, 0, 0xFF);
     GXSetTevOp(0, 3);
-    fn_8002EC24(6);
+    BindTexture2D(6);
     SpotVec origin = {0.0f, 0.0f, 0.0f};
     Viewport* vp = &lbl_801ACACC;
     origin.x = (f32)(vp->mX - 0x28);
@@ -220,11 +220,11 @@ void fn_3_9E6C4() {
     GXSetAlphaUpdate(1);
     GXSetZCompLoc(1);
     GXSetAlphaCompare(7, 0, 0, 7, 0);
-    fn_8002F36C();
+    Setup2DColoredDepth();
     GXSetZMode(1, 3, 0);
     SpotColor shade = {0, 0, 0, 0};
     shade.a = lbl_3_bss_5B789;
-    fn_8002F5A4(0, 0, -0x46, 0x280, 0x1E0, (const Color*)&shade);
+    DrawFilledRect(0, 0, -0x46, 0x280, 0x1E0, (const Color*)&shade);
     break;
     }
     }

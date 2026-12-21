@@ -19,11 +19,11 @@ extern "C" {
 void* memcpy(void* dst, const void* src, unsigned long n);
 char* strcpy(char* dst, const char* src);
 int sprintf(char* s, const char* format, ...);
-MenuStack* fn_80015538(int player);
-void fn_8002538C(const char* name, CardCallback cb); // removes a save file
-void fn_8002531C(const char* name, MemoryCardStateFind::Callback cb); // lists the save files
-void fn_80025260(const char* name, int slot, void (*cb)(int result, mpsStream* s)); // reads a save file
-void fn_800253F8(CardCallback cb);   // formats the card
+MenuStack* MenuStackForPlayer(int player);
+void MemoryCardStartRemove(const char* name, CardCallback cb); // removes a save file
+void MemoryCardStartFind(const char* name, MemoryCardStateFind::Callback cb); // lists the save files
+void MemoryCardStartLoad(const char* name, int slot, void (*cb)(int result, mpsStream* s)); // reads a save file
+void MemoryCardStartFormat(CardCallback cb);   // formats the card
 u8 fn_80025620(s32 chan);            // a card is in the slot
 u8 HasRoomForSaveFile(s32 bytes);           // the card has room for bytes
 u8 fn_80006728(mpsStream* s);        // reads the save data's summary
@@ -31,7 +31,7 @@ void fn_80006AFC(const char* name);  // picks the save file
 void fn_80005D5C();
 void fn_80005F60();
 void FadeLayerOut(int i, s16 duration);
-void fn_8002EEC0(int texture);
+void SetTextureOverlay(int texture);
 void fn_80030E50(int a, int b, int frames); // starts a fade
 extern int lbl_804605AC;             // the fade state
 extern s8 lbl_804D798C;              // a card is in use
@@ -185,14 +185,14 @@ void ModeStartSelectPlayData::Enter() {
     if (lbl_804605AC != 0) {
         FadeLayerOut(0, 30);
     }
-    fn_8002EEC0(14);
+    SetTextureOverlay(14);
 }
 
 void ModeStartSelectPlayData::Exit() {
     mMenu = 0;
-    fn_80009644();
-    fn_8000A0E4();
-    fn_8002EEC0(0xFFFF);
+    DeleteAllMenus();
+    DeleteUserFrames();
+    SetTextureOverlay(0xFFFF);
 }
 
 void ModeStartSelectPlayData::Reset() {
@@ -238,7 +238,7 @@ void ModeStartSelectPlayData::Update() {
         Reset();
         BGMPlay(13, 100, 0);
         if (fn_80025620(lbl_804D7988)) {
-            fn_8002531C(lbl_800F4350, ModeStartSelectPlayData::OnFind);
+            MemoryCardStartFind(lbl_800F4350, ModeStartSelectPlayData::OnFind);
             mStep = 1;
         } else {
             mStep = 11;
@@ -252,7 +252,7 @@ void ModeStartSelectPlayData::Update() {
         mStep = 6;
         break;
     case 4:
-        fn_80025260(sFiles[mLoaded].mName, 0, ModeStartSelectPlayData::OnLoad);
+        MemoryCardStartLoad(sFiles[mLoaded].mName, 0, ModeStartSelectPlayData::OnLoad);
         lbl_804D79DC = 1;
         mStep = 5;
         break;
@@ -290,7 +290,7 @@ void ModeStartSelectPlayData::Update() {
             HANG();
         }
         sDesc.mGrid.Set(n, n, 1, 8, 20);
-        mMenu = new MenuSelectPlayData(sPos, this, fn_80015538(0), &sDesc);
+        mMenu = new MenuSelectPlayData(sPos, this, MenuStackForPlayer(0), &sDesc);
         if (mSel != -1) {
             ((MenuFrameView*)mMenu->mFrame)->SetCursor(mSel);
         }
@@ -343,14 +343,14 @@ void ModeStartSelectPlayData::Update() {
         Finish(2);
         break;
     case 16:
-        new MenuFix(sPos, this, fn_80015538(0), &sCardDesc);
+        new MenuFix(sPos, this, MenuStackForPlayer(0), &sCardDesc);
         mStep = 17;
         break;
     case 17:
         fn_80025620(lbl_804D7988);
         break;
     case 18:
-        fn_800253F8(ModeStartSelectPlayData::OnFormat);
+        MemoryCardStartFormat(ModeStartSelectPlayData::OnFormat);
         mStep = 19;
         break;
     case 22:
@@ -358,11 +358,11 @@ void ModeStartSelectPlayData::Update() {
         Finish(1);
         break;
     case 23:
-        new MenuYesNo(sAskPos, this, fn_80015538(0), ModeStartSelectPlayData::OnAskErase, 2, sAskErase, 1, 0);
+        new MenuYesNo(sAskPos, this, MenuStackForPlayer(0), ModeStartSelectPlayData::OnAskErase, 2, sAskErase, 1, 0);
         mStep = 24;
         break;
     case 25:
-        fn_8002538C(sFiles[mLoaded].mName, ModeStartSelectPlayData::OnErase);
+        MemoryCardStartRemove(sFiles[mLoaded].mName, ModeStartSelectPlayData::OnErase);
         mStep = 26;
         break;
     case 27:
@@ -560,7 +560,7 @@ int ModeStartSelectPlayData::OnOption(void* user, MenuFix* menu, int sel) {
     ModeStartSelectPlayData* self = (ModeStartSelectPlayData*)user;
     switch (sel) {
     case 0:
-        new MenuYesNo(sConfirmPos, user, fn_80015538(0), OnConfirm, 1, sConfirmText, 1, 0);
+        new MenuYesNo(sConfirmPos, user, MenuStackForPlayer(0), OnConfirm, 1, sConfirmText, 1, 0);
         self->mStep = 13;
         return 0;
     case 1:

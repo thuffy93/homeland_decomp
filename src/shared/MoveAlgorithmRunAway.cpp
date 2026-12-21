@@ -19,7 +19,7 @@
 #include "game/SCreature.h"
 #include "game/Angle.h"
 
-extern "C" f32 fn_8000874C(const Vec2* from, const Vec2* to); // distance
+extern "C" f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
 f32 NormalizeAngle(f32 angle);
 bool IsAngleNear(f32 a, f32 b, f32 tolerance);
 void AngleBetween(f32* angle, CCreature* from, CCreature* to);
@@ -106,7 +106,7 @@ void MoveAlgorithmRunAway::Update() {
     while (it.mCur < it.mEnd) {
         c = (SCreature*)*it.mCur;
         if (mOwner->IsEnemyOf(c)) {
-            f32 d = fn_8000874C(&mOwner->mPos, &c->mPos);
+            f32 d = Vec2Distance(&mOwner->mPos, &c->mPos);
             if (d1 > d) {
                 if (d2 > d1) {
                     d2 = d1;

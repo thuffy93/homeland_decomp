@@ -10,8 +10,6 @@
 
 #ifdef MODULE_SERVER
 #define fn_2_CA55C fn_4_3B804
-#define fn_2_CA5B4 fn_4_3B85C
-#define fn_2_CA618 fn_4_3B8C0
 #endif
 
 // SActionQueue's real shape (SCreature.h's ActionSlotList has its layout).
@@ -280,7 +278,7 @@ const IdPair* fn_2_CA55C(SActionQueue* queue, u16 id) {
 }
 
 // Whether someone other than b has queued an action on a.
-u8 fn_2_CA5B4(SActionQueue* queue, u16 a, u16 b) {
+u8 IsTargetedByOther(SActionQueue* queue, u16 a, u16 b) {
     for (ActionPool::Iterator it = Pool(queue)->Begin(); !it.IsEnd(); ++it) {
         if ((*it).a != b && (*it).b == a) {
             return 1;
@@ -290,7 +288,7 @@ u8 fn_2_CA5B4(SActionQueue* queue, u16 a, u16 b) {
 }
 
 // Whether one of ids has queued an action on id.
-u8 fn_2_CA618(SActionQueue* queue, u16 id, int count, const u16* ids) {
+u8 IsTargetedByAny(SActionQueue* queue, u16 id, int count, const u16* ids) {
     for (ActionPool::Iterator it = Pool(queue)->Begin(); !it.IsEnd(); ++it) {
         if ((*it).b == id) {
             for (int i = 0; i < count; i++) {

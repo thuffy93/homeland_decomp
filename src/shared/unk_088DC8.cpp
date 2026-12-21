@@ -9,11 +9,11 @@
 #include "game/common.h"
 
 extern "C" {
-int fn_3_33E0();                   // the current network error (0: none)
-int fn_3_3308(int code);           // an error's message
+int CheckDiscCardCable();                   // the current network error (0: none)
+int ErrorCodeMessage(int code);           // an error's message
 void fn_8001BFB8();
 void fn_8000D984(int a, int b);
-u8 fn_80023CDC();                  // the pad is free (main.dol)
+u8 AreDiscReadsDone();                  // the pad is free (main.dol)
 void fn_8000D6F4(int message, int buttons, void* arg, void (*onClose)(void*)); // a message box
 extern int lbl_804D70B4;
 extern s8 lbl_804D70B0;
@@ -73,7 +73,7 @@ extern "C" void fn_3_88E5C(NetLinkTask* w) {
 
 #ifdef MODULE_SERVER
 // Whether the error is being shown (server).
-extern "C" int fn_4_E104C(NetLinkTask* w) {
+extern "C" int NetLinkShowingError(NetLinkTask* w) {
     switch (w->mState) {
     case 2:
     case 3:
@@ -84,7 +84,7 @@ extern "C" int fn_4_E104C(NetLinkTask* w) {
 #endif
 
 extern "C" void fn_3_88EC8(NetLinkTask* w) {
-    w->mError = fn_3_33E0();
+    w->mError = CheckDiscCardCable();
     if (w->mError) {
 #ifndef MODULE_SERVER
         fn_8001BFB8();
@@ -104,8 +104,8 @@ extern "C" void fn_3_88EC8(NetLinkTask* w) {
 }
 
 extern "C" void fn_3_88F68(NetLinkTask* w) {
-    if (lbl_804D7984 == 0 && fn_80023CDC()) {
-        fn_8000D6F4(fn_3_3308(w->mError), 3, w, fn_3_88FD0);
+    if (lbl_804D7984 == 0 && AreDiscReadsDone()) {
+        fn_8000D6F4(ErrorCodeMessage(w->mError), 3, w, fn_3_88FD0);
         w->mState = 3;
     }
 }

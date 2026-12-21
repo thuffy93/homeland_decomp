@@ -19,7 +19,7 @@ EffectModel* CreateModuleInstance(u32 id, int a, int b, int heap); // create a m
 void AddToDrawList(EffectModel* model);
 EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap); // create a model group
 void StartAnimGroup(EffectModelGroup* group);
-void fn_8003238C(EffectModelGroup* group);
+void ModelGroupLoadModels(EffectModelGroup* group);
 void UseModelCamera(CameraFollow* f, EffectModel* model); // look through the model's camera
 void fn_3_17664(CameraFollow* f, EffectModel* model); // stop looking through it
 }
@@ -55,7 +55,7 @@ u8 EffectCamera::Update() {
 void EffectCamera::Start() {
     mModel = CreateAnimGroup(mId, 0, 0, 4);
     if (mModel) {
-        fn_8003238C(mModel);
+        ModelGroupLoadModels(mModel);
         if (!mModel->mCount) {
             return;
         }

@@ -61,7 +61,7 @@ extern UnkD6FB8* lbl_804D6FB8;
 extern u8 lbl_804D6DCC; // nonzero: connect by typed-in server IP
 void fn_8000586C(int, int);
 void fn_8000C980(UnkD6FB8*);
-void fn_8002D144(int);
+void StartLoadingScreen(int);
 void fn_8002D19C(void);
 // CNetStartupTask.cpp
 void fn_3_74820(CModeGameInit* ctx, void (*callback)(CModeGameInit*, bool));
@@ -92,17 +92,17 @@ void CModeGameInit::Enter() {
     switch (lbl_804D6D48) {
     case 14:
         if (!IsDirectIPMode()) {
-            fn_8002D144(6);
+            StartLoadingScreen(6);
         } else {
-            fn_8002D144(9);
+            StartLoadingScreen(9);
         }
         ChangeState(new (this) CModeStateInit(this));
         break;
     case 15:
         if (!IsDirectIPMode()) {
-            fn_8002D144(8);
+            StartLoadingScreen(8);
         } else {
-            fn_8002D144(11);
+            StartLoadingScreen(11);
         }
         ChangeState(new (this) CModeStateInit(this));
         break;
@@ -172,13 +172,13 @@ void CModeGameInit::UpdateFlowA() {
             }
             break;
         case 1: {
-            fn_8002D144(7);
+            StartLoadingScreen(7);
             int world = ((CModeStateSelectWorld*)state)->GetSelectedWorld();
             ChangeState(new (this) CModeStateWorldIn(this, world));
             break;
         }
         case 3:
-            fn_8002D144(10);
+            StartLoadingScreen(10);
             ChangeState(new (this) CModeStateWorldIn(this));
             break;
         case 2:
@@ -212,7 +212,7 @@ void CModeGameInit::UpdateFlowB() {
             }
             break;
         case 3:
-            fn_8002D144(12);
+            StartLoadingScreen(12);
             ChangeState(new (this) CModeStateLoginServer(this));
             break;
         case 4:

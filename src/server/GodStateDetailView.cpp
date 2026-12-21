@@ -59,15 +59,15 @@ extern int lbl_4_bss_5A158;
 
 
 extern "C" {
-u8 fn_80023CDC(void);
-void fn_800232C8(void);
-void fn_80023694(int file, void (*done)(int a, int b, void* data));
-void fn_8002EA54(int slot, void* data);
-void fn_8002EAC8(int slot);
+u8 AreDiscReadsDone(void);
+void BeginDiscReads(void);
+void QueueDiscReadHeap3(int file, void (*done)(int a, int b, void* data));
+void SetTexture2DPalette(int slot, void* data);
+void FreeTexture2D(int slot);
 void fn_80031268(void);
 void StartSpecialFade(int a);
 void fn_80030E50(int a, int b, int c);
-u32 fn_80015A68(int a);
+u32 OpenMenuCount(int a);
 void fn_80021EEC(int a, PlayerPad* pad);
 
 void fn_80029A78(int screen, int a, int b, int c, int d, int e);
@@ -84,7 +84,7 @@ extern "C" void* memcpy(void* dst, const void* src, u32 n);
 void GodShowMap(int map);
 void GodHide();
 void EffectTick();
-extern "C" void fn_4_A5CDC(const Vec2* pos, ScreenPos* out);
+extern "C" void GodMapToScreen(const Vec2* pos, ScreenPos* out);
 
 void GodStateDetailView::Enter(GodSystem* owner) {
     mPhase = 0;
@@ -100,9 +100,9 @@ static void OnMapLoaded(int a, int b, void* data);
 void GodStateDetailView::Update(GodSystem* owner) {
     switch (mPhase) {
     case 0:
-        if (fn_80023CDC()) {
-            fn_800232C8();
-            fn_80023694(GodMapValue(mZone), OnMapLoaded);
+        if (AreDiscReadsDone()) {
+            BeginDiscReads();
+            QueueDiscReadHeap3(GodMapValue(mZone), OnMapLoaded);
             mPhase = 1;
         }
         break;
@@ -117,7 +117,7 @@ void GodStateDetailView::Update(GodSystem* owner) {
 
 // The zone's map file is in.
 static void OnMapLoaded(int a, int b, void* data) {
-    fn_8002EA54(0x45, data);
+    SetTexture2DPalette(0x45, data);
     ((GodStateDetailView*)gActingList.mState)->Start();
 }
 
@@ -198,7 +198,7 @@ void GodStateDetailView::Frame1(GodSystem* owner) {
             PickNext(1);
         }
     }
-    if (fn_80015A68(*(int*)((u8*)owner + 0x1BC)) == 0 && !mFollowing && zone->mMap != 0x104) {
+    if (OpenMenuCount(*(int*)((u8*)owner + 0x1BC)) == 0 && !mFollowing && zone->mMap != 0x104) {
         HandleShortcuts();
     }
     UpdatePanels();
@@ -208,7 +208,7 @@ void GodStateDetailView::Frame1(GodSystem* owner) {
         pos.x = mPicked->mPos.x;
         pos.y = mPicked->mPos.y;
         ScreenPos sp;
-        fn_4_A5CDC(&pos, &sp);
+        GodMapToScreen(&pos, &sp);
         ShowLabel(mPicked->Label(), sp);
         *(int*)((u8*)mFrame + 0x120) = (int)mPicked->mCreature;
         return;
@@ -246,10 +246,10 @@ u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
     s16 oy;
     u8 keep = 0;
     int owner1BC = *(int*)((u8*)owner + 0x1BC);
-    if (fn_80015A68(owner1BC) == 0 || mFollowing) {
+    if (OpenMenuCount(owner1BC) == 0 || mFollowing) {
         ox = sCursor.x;
         oy = sCursor.y;
-        if (fn_80015A68(*(int*)((u8*)owner + 0x1BC)) == 0) {
+        if (OpenMenuCount(*(int*)((u8*)owner + 0x1BC)) == 0) {
             fn_80021EEC(1, pad);
         }
         fn_80022DE0(pad);
@@ -310,7 +310,7 @@ u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
             }
         }
     }
-    if (fn_80015A68(*(int*)((u8*)owner + 0x1BC)) == 0) {
+    if (OpenMenuCount(*(int*)((u8*)owner + 0x1BC)) == 0) {
         fn_80021EEC(1, pad);
         if (PadButton(pad, 8)) {
             if (Zone()->mMap != 0x104) {
@@ -367,7 +367,7 @@ void OnCancelDone(int a, int b, void* data) {
 static const u8 sFrameHidden2[1] = {0x40};
 
 void GodStateDetailView::Exit(GodSystem* owner) {
-    fn_8002EAC8(0x45);
+    FreeTexture2D(0x45);
     GodHide();
     GodState::Exit(owner);
     GodPanelsRelease();

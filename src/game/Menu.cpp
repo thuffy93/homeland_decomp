@@ -12,21 +12,21 @@ Menu::Menu(MenuStack* stack) {
     mFlags = 0xC;
     mStack = stack;
     mFrame = 0;
-    fn_800099E0(this);
-    fn_80015558(stack, this);
+    RegisterMenu(this);
+    PushMenu(stack, this);
 }
 
 Menu::~Menu() {
-    fn_800156A4(mStack, this);
-    fn_80009A98(this);
+    RemoveMenuFromStack(mStack, this);
+    UnregisterMenu(this);
 }
 
 extern "C" void* fn_80013694(unsigned long size) {
-    return fn_8000996C(size);
+    return MenuCellAlloc(size);
 }
 
 void Menu::operator delete(void* p) {
-    fn_80009998(p);
+    MenuCellFree(p);
 }
 
 void Menu::Update() {
@@ -48,11 +48,11 @@ void Menu::Update() {
         Close();
         break;
     case 2:
-        fn_800159E8(mStack, fn_80015AAC(mStack, this, -1));
+        CloseMenusFrom(mStack, MenuAtOffset(mStack, this, -1));
         Close();
         break;
     case 3:
-        fn_800158C4(mStack, this);
+        CloseMenusFromTop(mStack, this);
         break;
     }
 }

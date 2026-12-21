@@ -8,9 +8,9 @@
 
 extern "C" {
 double __frsqrte(double);
-f32 fn_80008950(const Vec2* v); // length (main.dol)
+f32 Vec2Length(const Vec2* v); // length (main.dol)
 f32 fn_8001AA98(Random* r, f32 lo, f32 hi); // lo..hi (main.dol)
-f32 fn_8001ABE4(Random* r);                  // 0..1 (main.dol)
+f32 RandomTowardOne(Random* r);                  // 0..1 (main.dol)
 }
 
 // sqrtf with the Newton constants as literals (pooled with this unit's
@@ -40,7 +40,7 @@ int CircleIntersect(Vec2* p1, Vec2* p2, const Vec2* c1, const Vec2* c2, f32 r1, 
     Vec2 d;
     d.y = c2->y - c1->y;
     d.x = c2->x - c1->x;
-    f32 dist = fn_80008950(&d);
+    f32 dist = Vec2Length(&d);
     if (!((f32)__fabs(r1 - r2) < dist && dist <= r1 + r2)) {
         return 0;
     }
@@ -89,12 +89,12 @@ void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* 
     f32 lo;
     f32 hi;
     if (fn_8001AA98(&lbl_801ACAA4, p0->x, p2->x) < p1->x) {
-        x = (p1->x - p0->x) * fn_8001ABE4(&lbl_801ACAA4);
+        x = (p1->x - p0->x) * RandomTowardOne(&lbl_801ACAA4);
         lo = p0->y + x * (p2->y - p0->y) / (p2->x - p0->x);
         hi = p0->y + x * (p1->y - p0->y) / (p1->x - p0->x);
         x += p0->x;
     } else {
-        f32 d = (p2->x - p1->x) * fn_8001ABE4(&lbl_801ACAA4);
+        f32 d = (p2->x - p1->x) * RandomTowardOne(&lbl_801ACAA4);
         x = p2->x - d;
         lo = p2->y - d * (p2->y - p0->y) / (p2->x - p0->x);
         hi = p2->y - d * (p2->y - p1->y) / (p2->x - p1->x);

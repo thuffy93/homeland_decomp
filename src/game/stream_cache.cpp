@@ -59,17 +59,17 @@ struct StreamReader {
 };
 
 extern "C" {
-void fn_8002C050(StreamCache* c);
+void StreamCacheClear(StreamCache* c);
 u32 fn_8002C06C(StreamCache* c);
-void fn_8002C080(StreamCache* c);
-StreamCache* fn_8002C0F4(const char* name);
+void StreamCacheLoadDone(StreamCache* c);
+StreamCache* FindStreamCache(const char* name);
 void fn_8002C264(StreamCache* c);
 void fn_8002C304();
 void fn_8002C368(s32 result, DVDFileInfo* info);
 void fn_8002C47C(u32 aramAddr);
-void fn_8002C4C4();
-void fn_8002C53C(StreamCache* c);
-void fn_8002C5AC(StreamCache* c);
+void StreamCacheStartNext();
+void StreamCacheRelease(StreamCache* c);
+void StreamCacheDetachReaders(StreamCache* c);
 void fn_8002C5EC(StreamReader* r);
 void fn_8002C824(u32 aramAddr);
 void fn_8002C8FC(s32 result, DVDFileInfo* info);
@@ -91,7 +91,7 @@ extern "C" void fn_8002BF6C() {
         sReaders[i] = 0;
     }
     for (int i = 0; i < 8; i++) {
-        fn_8002C050(&sCaches[i]);
+        StreamCacheClear(&sCaches[i]);
         sCaches[i].mIndex = i;
     }
     sLoading = 0;
@@ -102,7 +102,7 @@ extern "C" void fn_8002C020() {
     fn_80018378(sLoadBuffers[0]);
 }
 
-extern "C" void fn_8002C050(StreamCache* c) {
+extern "C" void StreamCacheClear(StreamCache* c) {
     c->mState = 0;
     c->mRelease = 0;
     c->mName[0] = 0;
@@ -115,10 +115,10 @@ extern "C" u32 fn_8002C06C(StreamCache* c) {
 }
 
 // A load finished: start the file asked for meanwhile, if any.
-extern "C" void fn_8002C080(StreamCache* c) {
+extern "C" void StreamCacheLoadDone(StreamCache* c) {
     if (c->mRelease) {
         c->mRelease = 0;
-        fn_8002C53C(c);
+        StreamCacheRelease(c);
     }
     if (c->mNext[0]) {
         strcpy(c->mName, c->mNext);
@@ -129,7 +129,7 @@ extern "C" void fn_8002C080(StreamCache* c) {
     }
 }
 
-extern "C" StreamCache* fn_8002C0F4(const char* name) {
+extern "C" StreamCache* FindStreamCache(const char* name) {
     for (int i = 0; i < 8; i++) {
         if (strcmp(sCaches[i].mName, name) == 0) {
             return &sCaches[i];
@@ -139,7 +139,7 @@ extern "C" StreamCache* fn_8002C0F4(const char* name) {
 }
 
 // Caches a file in slot index.
-extern "C" void fn_8002C168(const char* name, int index) {
+extern "C" void CacheStreamFile(const char* name, int index) {
     if (strlen(name) >= 0x40) {
         while (true) {}
     }
@@ -156,7 +156,7 @@ extern "C" void fn_8002C168(const char* name, int index) {
         strcpy(c->mNext, name);
         return;
     }
-    fn_8002C5AC(c);
+    StreamCacheDetachReaders(c);
     strcpy(c->mName, name);
     c->mState = 1;
     c->mIndex = index;
@@ -198,10 +198,10 @@ extern "C" void fn_8002C304() {
 extern "C" void fn_8002C368(s32 result, DVDFileInfo* info) {
     if (result < 0) {
         sLoading->mName[0] = 0;
-        fn_8002C080(sLoading);
+        StreamCacheLoadDone(sLoading);
         sLoading = 0;
         DiscClose(info);
-        fn_8002C4C4();
+        StreamCacheStartNext();
         return;
     }
     while (!sLoadReady) {
@@ -226,14 +226,14 @@ extern "C" void fn_8002C368(s32 result, DVDFileInfo* info) {
 extern "C" void fn_8002C47C(u32 aramAddr) {
     sLoadReady = 1;
     if (sLoadOffset >= sLoading->mSize) {
-        fn_8002C080(sLoading);
+        StreamCacheLoadDone(sLoading);
         sLoading = 0;
-        fn_8002C4C4();
+        StreamCacheStartNext();
     }
 }
 
 // Starts loading the next queued slot.
-extern "C" void fn_8002C4C4() {
+extern "C" void StreamCacheStartNext() {
     if (sLoading) {
         while (true) {}
     }
@@ -249,7 +249,7 @@ extern "C" void fn_8002C4C4() {
 }
 
 // Releases a slot (once it is no longer busy).
-extern "C" void fn_8002C53C(StreamCache* c) {
+extern "C" void StreamCacheRelease(StreamCache* c) {
     if (!c) {
         while (true) {}
     }
@@ -258,14 +258,14 @@ extern "C" void fn_8002C53C(StreamCache* c) {
         if (c->mState == 2 || c->mState == 3) {
             c->mRelease = 1;
         } else {
-            fn_8002C050(c);
-            fn_8002C5AC(c);
+            StreamCacheClear(c);
+            StreamCacheDetachReaders(c);
         }
     }
 }
 
 // Detaches the readers using a slot.
-extern "C" void fn_8002C5AC(StreamCache* c) {
+extern "C" void StreamCacheDetachReaders(StreamCache* c) {
     for (int i = 0; i < 4; i++) {
         StreamReader* r = sReaders[i];
         if (r && r->mCache == c) {
@@ -304,7 +304,7 @@ extern "C" u8 fn_8002C5FC(StreamReader* r, const char* path) {
         r->mState = -1;
         return 0;
     }
-    r->mCache = fn_8002C0F4(path);
+    r->mCache = FindStreamCache(path);
     sReaders[i] = r;
     r->mState = 1;
     return 1;
@@ -345,7 +345,7 @@ extern "C" void fn_8002C824(u32 aramAddr) {
                 r->mAramCallback(0, r);
                 if (r->mCache->mRelease) {
                     r->mCache->mRelease = 0;
-                    fn_8002C53C(r->mCache);
+                    StreamCacheRelease(r->mCache);
                 }
                 return;
             }

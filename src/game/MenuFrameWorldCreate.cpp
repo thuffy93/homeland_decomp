@@ -18,13 +18,13 @@ extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 extern TextColor lbl_804D5C90;
 // 2D drawing (draw_2d.cpp).
-void fn_8002F108();
-void fn_8002F36C();
-void fn_8002F5A4(s16 x, s16 y, s16 z, u16 width, u16 height, const Color& color);
+void Setup2DTexturedTinted();
+void Setup2DColoredDepth();
+void DrawFilledRect(s16 x, s16 y, s16 z, u16 width, u16 height, const Color& color);
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FC38();
-void fn_8002FC3C(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
-void fn_8002FF78();
+void EndPrims2D();
+void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
+void SetScreenProjection();
 extern u8 lbl_800F45B8[]; // cursor arrow
 extern u8 lbl_800F45C8[]; // bar, left end
 extern u8 lbl_800F45D8[]; // bar, right end
@@ -99,7 +99,7 @@ struct WindowRect {
 };
 
 static inline void DrawSprite(u8* tex, s16 x0, s16 y0, s16 x1, s16 y1) {
-    fn_8002FC3C(tex, x0, y0, x1, y1, 0);
+    EmitTexQuadS16(tex, x0, y0, x1, y1, 0);
 }
 
 struct MenuPosI : MenuPos {
@@ -153,8 +153,8 @@ void MenuFrameWorldCreate::Draw() {
     SetColor(lbl_804D5C8C);
     SetTextSize(mFontSize);
     static Color sLineColor(0x80, 0x80, 0x80, 0xFF);
-    fn_8002F36C();
-    fn_8002F5A4(mX + 16, mY + 35, 0, mRight - mX - 32, 3, sLineColor);
+    Setup2DColoredDepth();
+    DrawFilledRect(mX + 16, mY + 35, 0, mRight - mX - 32, 3, sLineColor);
     if (mOpenTimer != 0) {
         return;
     }
@@ -212,7 +212,7 @@ void MenuFrameWorldCreate::DrawCursor() {
 }
 
 void MenuFrameWorldCreate::DrawWindow() {
-    fn_8002FF78();
+    SetScreenProjection();
     if (mAnimate) {
         if (mOpenTimer != 0 && --mOpenTimer != 0) {
             int hw = labs(mRight - mX) / 8;
@@ -235,13 +235,13 @@ void MenuFrameWorldCreate::DrawWindow() {
         if (mShowArrow) {
             s16 x = (rect.v[0] + rect.v[2]) / 2;
             s16 y = rect.v[3] + 4;
-            fn_8002FF78();
-            fn_8002F108();
+            SetScreenProjection();
+            Setup2DTexturedTinted();
             static const TextColor arrow = {0xFF, 0xFF, 0xFF, 0xC8};
             fn_8002FAA4(1, 3, arrow);
             int ay = y + mArrowFrame;
-            fn_8002FC3C(lbl_800F47C8, x - 12, ay - 12, x + 12, ay + 12, 0);
-            fn_8002FC38();
+            EmitTexQuadS16(lbl_800F47C8, x - 12, ay - 12, x + 12, ay + 12, 0);
+            EndPrims2D();
         }
     }
     SetTextSize(mFontSize);
@@ -264,15 +264,15 @@ void MenuFrameWorldCreate::DrawArrow(const MenuPoint& pos) {
     }
     s16 x = p.x;
     s16 y = p.y;
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FAA4(1, 3, WindowColor(this));
     if (row != 2) {
-        fn_8002FC3C(lbl_800F45B8, x, y, x + mFontSize, y + mFontSize, 0);
+        EmitTexQuadS16(lbl_800F45B8, x, y, x + mFontSize, y + mFontSize, 0);
     } else {
-        fn_8002FC3C(lbl_800F45B8, x, y + mFontSize / 2, x + mFontSize,
+        EmitTexQuadS16(lbl_800F45B8, x, y + mFontSize / 2, x + mFontSize,
                     y + mFontSize + mFontSize / 2, 0);
     }
-    fn_8002FC38();
+    EndPrims2D();
 }
 
 void MenuFrameWorldCreate::DrawBar(const MenuPos& pos) {
@@ -298,30 +298,30 @@ void MenuFrameWorldCreate::DrawBar(const MenuPos& pos) {
     dim.g = c.g * k;
     dim.b = c.b * k;
     dim.a = c.a * k;
-    fn_8002F108();
+    Setup2DTexturedTinted();
     if (row == 2) {
         fn_8002FAA4(9, 3, dim);
         s16 x = p.x;
         h += mFontSize + 4;
-        fn_8002FC3C(lbl_800F4628, x, y0, x + mFontSize / 2, y0 + 11, 0);
-        fn_8002FC3C(lbl_800F4638, x, y0 + 11, x + mFontSize / 2, y0 + h - 11, 0);
-        fn_8002FC3C(lbl_800F4648, x, y0 + h - 11, x + mFontSize / 2, y0 + h, 0);
-        fn_8002FC3C(lbl_800F45F8, x + mFontSize / 2, y0, right, y0 + 4, 0);
-        fn_8002FC3C(lbl_800F4608, x + mFontSize / 2, y0 + 4, right, y0 + h - 4, 0);
-        fn_8002FC3C(lbl_800F4618, x + mFontSize / 2, y0 + h - 4, right, y0 + h, 0);
-        fn_8002FC3C(lbl_800F4658, right, y0, right + mFontSize / 2, y0 + 11, 0);
-        fn_8002FC3C(lbl_800F4668, right, y0 + 11, right + mFontSize / 2, y0 + h - 11, 0);
-        fn_8002FC3C(lbl_800F4678, right, y0 + h - 11, right + mFontSize / 2, y0 + h, 0);
+        EmitTexQuadS16(lbl_800F4628, x, y0, x + mFontSize / 2, y0 + 11, 0);
+        EmitTexQuadS16(lbl_800F4638, x, y0 + 11, x + mFontSize / 2, y0 + h - 11, 0);
+        EmitTexQuadS16(lbl_800F4648, x, y0 + h - 11, x + mFontSize / 2, y0 + h, 0);
+        EmitTexQuadS16(lbl_800F45F8, x + mFontSize / 2, y0, right, y0 + 4, 0);
+        EmitTexQuadS16(lbl_800F4608, x + mFontSize / 2, y0 + 4, right, y0 + h - 4, 0);
+        EmitTexQuadS16(lbl_800F4618, x + mFontSize / 2, y0 + h - 4, right, y0 + h, 0);
+        EmitTexQuadS16(lbl_800F4658, right, y0, right + mFontSize / 2, y0 + 11, 0);
+        EmitTexQuadS16(lbl_800F4668, right, y0 + 11, right + mFontSize / 2, y0 + h - 11, 0);
+        EmitTexQuadS16(lbl_800F4678, right, y0 + h - 11, right + mFontSize / 2, y0 + h, 0);
     } else {
         fn_8002FAA4(3, 3, dim);
         s16 x = p.x;
-        fn_8002FC3C(lbl_800F45C8, x, y0, x + mFontSize / 2, y0 + h, 0);
-        fn_8002FC3C(lbl_800F45E8, x + mFontSize / 2, y0, mRight - 8 - mFontSize / 2 - mBarInset,
+        EmitTexQuadS16(lbl_800F45C8, x, y0, x + mFontSize / 2, y0 + h, 0);
+        EmitTexQuadS16(lbl_800F45E8, x + mFontSize / 2, y0, mRight - 8 - mFontSize / 2 - mBarInset,
                     y0 + h, 0);
-        fn_8002FC3C(lbl_800F45D8, mRight - 8 - mFontSize / 2 - mBarInset, y0,
+        EmitTexQuadS16(lbl_800F45D8, mRight - 8 - mFontSize / 2 - mBarInset, y0,
                     mRight - 8 - mBarInset, y0 + h, 0);
     }
-    fn_8002FC38();
+    EndPrims2D();
 }
 
 MenuFrameWorldCreate::~MenuFrameWorldCreate() {}

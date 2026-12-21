@@ -1,8 +1,8 @@
 // main.dol 0x800317CC-0x800321D4: the message log: up to 15 lines of text on
 // screen that fade in one after another (or type out a character at a time)
 // and fade out together. Names are guesses.
-// NONMATCHING: fn_800318E0, fn_80031A0C and fn_80031D18 differ in register
-// allocation only (and one reload of lbl_804D7DB0 in fn_80031A0C).
+// NONMATCHING: AddMessageLogText, UpdateMessageLog and DrawMessageLog differ in register
+// allocation only (and one reload of lbl_804D7DB0 in UpdateMessageLog).
 #include "game/main/Frame.h"
 
 extern "C" {
@@ -20,12 +20,12 @@ int PutFontText(s16 x, s16 y, int color, const char* text);
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 // 2D drawing (unk_8002EF60).
-void fn_8002FF78();
+void SetScreenProjection();
 void fn_8002FFD4();
 
-void fn_80031860();
-void fn_800318A8();
-void fn_800320F4(u8 center, u8 middle, int lines, int spacing);
+void ClearMessageLogLines();
+void ResetMessageLog();
+void SetMessageLogLayout(u8 center, u8 middle, int lines, int spacing);
 }
 
 struct LogPos {
@@ -62,9 +62,9 @@ static inline void SetTextSize(s16 size) {
     lbl_804D7CDC = size << 4;
 }
 
-extern "C" void fn_800317CC() {
-    fn_800320F4(1, 1, 0, 0);
-    fn_800318A8();
+extern "C" void InitMessageLog() {
+    SetMessageLogLayout(1, 1, 0, 0);
+    ResetMessageLog();
     TextColor white = {0xFF, 0xFF, 0xFF, 0xFF};
     lbl_804D7DA4 = 0;
     lbl_804D7DA6 = 0;
@@ -80,7 +80,7 @@ extern "C" void fn_800317CC() {
     lbl_804D7DA8.a = white.a;
 }
 
-extern "C" void fn_80031860() {
+extern "C" void ClearMessageLogLines() {
     for (int i = 0; i < 15; i++) {
         for (int j = 0; j < 59; j++) {
             lbl_8046066C[i][j] = 0;
@@ -88,16 +88,16 @@ extern "C" void fn_80031860() {
     }
 }
 
-extern "C" void fn_800318A8() {
+extern "C" void ResetMessageLog() {
     lbl_804D7D98 = 0;
     lbl_804D7D9C = 0;
     lbl_804D7D95 = 0;
-    fn_80031860();
+    ClearMessageLogLines();
     lbl_804D7DB2 = lbl_804D7DA6;
 }
 
 // Adds text, wrapped into lines.
-extern "C" void fn_800318E0(const char* text) {
+extern "C" void AddMessageLogText(const char* text) {
     int len;
     int pos;
     char* dst;
@@ -139,14 +139,14 @@ extern "C" void fn_800318E0(const char* text) {
 }
 
 // Advances the fades.
-extern "C" void fn_80031A0C() {
+extern "C" void UpdateMessageLog() {
     if (lbl_804D7D95) {
         if (lbl_804D7DB2) {
             lbl_804D7DB2--;
             lbl_804D7DAE = 255.0f / lbl_804D7DA6 * lbl_804D7DB2;
         } else {
             lbl_804D7DAE = 0;
-            fn_80031860();
+            ClearMessageLogLines();
             lbl_804D7D95 = 0;
         }
         return;
@@ -204,14 +204,14 @@ extern "C" void fn_80031A0C() {
     }
 }
 
-extern "C" void fn_80031D18() {
+extern "C" void DrawMessageLog() {
     s16 y;
     s16 x;
     char* text;
     int count;
     int n;
     int line;
-    fn_8002FF78();
+    SetScreenProjection();
     fn_8002FFD4();
     count = 0;
     for (int i = 0; i < 15; i++) {
@@ -300,7 +300,7 @@ extern "C" void fn_80031D18() {
     }
 }
 
-extern "C" void fn_800320F4(u8 center, u8 middle, int lines, int spacing) {
+extern "C" void SetMessageLogLayout(u8 center, u8 middle, int lines, int spacing) {
     lbl_804D7D88 = center;
     lbl_804D7D89 = middle;
     lbl_804D7D8C = lines;

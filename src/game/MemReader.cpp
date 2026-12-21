@@ -8,7 +8,7 @@
 f32 NormalizeAngle(f32 a);
 
 extern "C" {
-void fn_800186B4(MemReader* reader);
+void CheckMemReaderBounds(MemReader* reader);
 void fn_8001878C(mpsStream* stream, u8* out, u32 size);
 void fn_800187B8(mpsStream* stream, u8* out, u32 size);
 }
@@ -20,11 +20,11 @@ void MemReader::Init(void* buf, int size) {
 }
 
 MemReader::~MemReader() {
-    fn_800186B4(this);
+    CheckMemReaderBounds(this);
 }
 
 // Hangs if the reader ran past the end of its buffer.
-extern "C" void fn_800186B4(MemReader* reader) {
+extern "C" void CheckMemReaderBounds(MemReader* reader) {
     if ((u32)(reader->mCursor - reader->mBase) > (u32)reader->mSize) {
         while (true) {
         }

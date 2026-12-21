@@ -1,4 +1,4 @@
-// NONMATCHING: fn_4_3C868 95%, fn_4_3C92C 92% (scheduling of the loop set-up).
+// NONMATCHING: GameLeaverWaitGone 95%, fn_4_3C92C 92% (scheduling of the loop set-up).
 // The server game mode's leave-and-save machine (SModeGame::mClock): it
 // collects the account players who may leave, waits until they are gone,
 // lets the god system finish its save, then reports their accounts to the
@@ -66,12 +66,12 @@ struct GameLeaver {
 
 extern "C" {
 
-void fn_4_3C774(GameLeaver* l);
-void fn_4_3C868(GameLeaver* l);
-void fn_4_3C910(GameLeaver* l);
+void GameLeaverSendOff(GameLeaver* l);
+void GameLeaverWaitGone(GameLeaver* l);
+void GameLeaverWaitSave(GameLeaver* l);
 void fn_4_3C92C(GameLeaver* l);
 
-void fn_4_3C700(GameLeaver* l) {
+void GameLeaverReset(GameLeaver* l) {
     l->mIds.mCount = 0;
     l->mState = 0;
 }
@@ -79,13 +79,13 @@ void fn_4_3C700(GameLeaver* l) {
 void fn_4_3C710(GameLeaver* l) {
     switch (l->mState) {
     case 0:
-        fn_4_3C774(l);
+        GameLeaverSendOff(l);
         break;
     case 1:
-        fn_4_3C868(l);
+        GameLeaverWaitGone(l);
         break;
     case 2:
-        fn_4_3C910(l);
+        GameLeaverWaitSave(l);
         break;
     case 3:
         fn_4_3C92C(l);
@@ -94,7 +94,7 @@ void fn_4_3C710(GameLeaver* l) {
 }
 
 // Sends off every account player who may leave.
-void fn_4_3C774(GameLeaver* l) {
+void GameLeaverSendOff(GameLeaver* l) {
     for (PoolIter it = PoolIter(gNetObjects, 0, 0x23, 0x8011); it.mIndex < it.mEnd; it.Next()) {
         SAccountPlayer* p = (SAccountPlayer*)it.Get();
         if (p->CanLeave()) {
@@ -106,7 +106,7 @@ void fn_4_3C774(GameLeaver* l) {
 }
 
 // Waits until they are all gone, then for the god system.
-void fn_4_3C868(GameLeaver* l) {
+void GameLeaverWaitGone(GameLeaver* l) {
     AccountIds* ids = &l->mIds;
     for (int i = 0; i < ids->mCount; i++) {
         if (fn_4_1485C(ids->Get(i))) {
@@ -123,7 +123,7 @@ void fn_4_3C868(GameLeaver* l) {
 }
 
 // Waits for the save to start.
-void fn_4_3C910(GameLeaver* l) {
+void GameLeaverWaitSave(GameLeaver* l) {
     if (lbl_804D7984) {
         l->mState = 3;
     }

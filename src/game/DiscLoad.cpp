@@ -6,22 +6,22 @@
 
 extern "C" {
 // disc_system.cpp: the disc system.
-void* fn_80023EE8(unsigned long size); // the request pool
+void* AllocDiscLoad(unsigned long size); // the request pool
 void fn_80023F10(void);
-void* fn_80023F44(void);
-u8 fn_80023CDC(void);
-void fn_80023320(void);
-u32 fn_80023334(int file);
-u32 fn_80023394(int file);
-int fn_800237F4(int file, void* buffer, void* request);
-int fn_80023908(int file, void* buffer, void* request, u32 size, u32 offset);
+void* PeekDiscQueue(void);
+u8 AreDiscReadsDone(void);
+void EndDiscReads(void);
+u32 DiscFileSize(int file);
+u32 DiscFileSizeAligned(int file);
+int StartDiscFileRead(int file, void* buffer, void* request);
+int StartDiscPartRead(int file, void* buffer, void* request, u32 size, u32 offset);
 extern int lbl_804D78B4;
 // heaps.cpp: the game heap.
 void* fn_800182A8(int heap, u32 size);
 void fn_80018378(void* p);
 extern u8 lbl_804D73E1;
 // AMemManager.cpp: decompression.
-void* fn_800248C8(void* data, u32 size);
+void* DecompressComp(void* data, u32 size);
 }
 
 #include "game/main/DiscLoad.h"
@@ -31,17 +31,17 @@ DiscQueue::DiscQueue() {
 }
 
 void* DiscLoad::operator new(unsigned long size) {
-    return fn_80023EE8(size);
+    return AllocDiscLoad(size);
 }
 
 void DiscLoad::operator delete(void* p) {
-    if (fn_80023F44() != p) {
+    if (PeekDiscQueue() != p) {
         while (true) {
         }
     }
     fn_80023F10();
-    if (fn_80023CDC()) {
-        fn_80023320();
+    if (AreDiscReadsDone()) {
+        EndDiscReads();
     }
 }
 
@@ -64,12 +64,12 @@ DiscLoad::~DiscLoad() {
 }
 
 u32 DiscLoad::GetFileSize() {
-    return fn_80023334(mFile);
+    return DiscFileSize(mFile);
 }
 
 u32 DiscLoad::GetLoadSize() {
     if (mSize == 0) {
-        return fn_80023394(mFile);
+        return DiscFileSizeAligned(mFile);
     }
     return mSize;
 }
@@ -88,16 +88,16 @@ int DiscLoad::Start() {
     }
     if (mBuffer) {
         if (mSize == 0) {
-            result = fn_800237F4(mFile, mBuffer, mRequest);
+            result = StartDiscFileRead(mFile, mBuffer, mRequest);
         } else {
-            result = fn_80023908(mFile, mBuffer, mRequest, mSize, mOffset);
+            result = StartDiscPartRead(mFile, mBuffer, mRequest, mSize, mOffset);
         }
     }
     return result;
 }
 
 void DiscLoad::Decompress() {
-    void* data = fn_800248C8(mBuffer, GetFileSize());
+    void* data = DecompressComp(mBuffer, GetFileSize());
     if (data != mBuffer) {
         fn_80018378(mBuffer);
     }

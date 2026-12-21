@@ -15,11 +15,11 @@ void GXSetChanMatColor(int chan, TextColor color);
 void GXSetNumTevStages(int n);
 void GXSetTevOrder(int stage, int coord, int map, int color);
 void GXSetTevOp(int stage, int mode);
-void fn_8002F108();
-void fn_8002FF78();
+void Setup2DTexturedTinted();
+void SetScreenProjection();
 void fn_8002F9C4(int a, int texture);
-void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
-void fn_8002FC38();
+void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
+void EndPrims2D();
 void fn_3_844CC(int volume, int fade); // the music volume (unk_08381C.cpp)
 void fn_3_84514(int fade);             // and back
 extern const TexRect lbl_800F4508;     // the map's parts (main.dol)
@@ -68,25 +68,25 @@ void MenuMap::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* fra
     static const TextColor sBlack = {0, 0, 0, 0xFF};
     TextColor color = sBlack;
     GXSetChanMatColor(4, color);
-    fn_8002F108();
-    fn_8002FF78();
+    Setup2DTexturedTinted();
+    SetScreenProjection();
     GXSetNumTevStages(2);
     GXSetTevOrder(0, 0, 0, 4);
     GXSetTevOrder(1, 0, 0, 6);
     GXSetTevOp(0, 0);
     GXSetTevOp(1, 1);
     fn_8002F9C4(2, 5);
-    fn_8002FC3C(&lbl_800F4508, 0x98, 0x88, 0xA8, 0x150, 0x384);
-    fn_8002FC3C(&lbl_800F4518, 0x1E4, 0x88, 0x1F4, 0x150, 0x384);
-    fn_8002FC38();
+    EmitTexQuadS16(&lbl_800F4508, 0x98, 0x88, 0xA8, 0x150, 0x384);
+    EmitTexQuadS16(&lbl_800F4518, 0x1E4, 0x88, 0x1F4, 0x150, 0x384);
+    EndPrims2D();
     fn_8002F9C4(1, 0xE);
-    fn_8002FC3C(&lbl_800F4508, 0xA5, 0x88, 0x1E7, 0x150, 0x384);
-    fn_8002FC38();
+    EmitTexQuadS16(&lbl_800F4508, 0xA5, 0x88, 0x1E7, 0x150, 0x384);
+    EndPrims2D();
     s16 x = mX - 0x10;
     s16 y = mY - 0x20;
     fn_8002F9C4(1, 3);
-    fn_8002FC3C(&lbl_800F47D8, x, y, x + 0x20, y + 0x20, 0x384);
-    fn_8002FC38();
+    EmitTexQuadS16(&lbl_800F47D8, x, y, x + 0x20, y + 0x20, 0x384);
+    EndPrims2D();
 }
 
 int MenuMap::Strategy::Input(int sel, PlayerPad* pad) {

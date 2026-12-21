@@ -10,9 +10,9 @@ bool IsAngleNear(f32 a, f32 b, f32 tolerance);
 
 extern "C" {
 double floor(double x);
-f32 fn_8000874C(const Vec2* a, const Vec2* b);
+f32 Vec2Distance(const Vec2* a, const Vec2* b);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
 }
 
 u32 PackCoord(f32 v) {
@@ -54,7 +54,7 @@ static inline Vec2 PosVec(u32 pos) {
 u32 MovePos(u32 pos, f32 angle, f32 distance) {
     Vec2 v = PosVec(pos);
     f32 a = NormalizeAngle(angle);
-    fn_800088D0(&v, &a, distance);
+    StepAlongAnglePtr(&v, &a, distance);
     return PackPos(v.x, v.y);
 }
 
@@ -69,7 +69,7 @@ f32 PosAngle(u32 from, u32 to) {
 f32 PosDistance(u32 a, u32 b) {
     Vec2 va = PosVec(a);
     Vec2 vb = PosVec(b);
-    return fn_8000874C(&va, &vb);
+    return Vec2Distance(&va, &vb);
 }
 
 u32 BlendPos(u32 a, u32 b, f32 t) {

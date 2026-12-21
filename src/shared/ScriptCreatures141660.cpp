@@ -5,7 +5,7 @@
 #include "types.h"
 #include "game/common.h"
 
-extern "C" f32 fn_8000874C(const Vec2* a, const Vec2* b); // distance (main.dol)
+extern "C" f32 Vec2Distance(const Vec2* a, const Vec2* b); // distance (main.dol)
 
 struct ScriptValue {
     ScriptValue() {}
@@ -323,7 +323,7 @@ void FilterByDistance(u32 pos, f32 range) {
     Vec2 center(PosX(pos), PosZ(pos));
     for (int i = 0; i < ScriptCount(obj); i++) {
         CCreature* c = (CCreature*)WorldLookup(ScriptValueText(&GetScriptElement(obj, i)));
-        if (fn_8000874C(&c->mPos, &center) <= range) {
+        if (Vec2Distance(&c->mPos, &center) <= range) {
             found[n++] = c;
         }
     }

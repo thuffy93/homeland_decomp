@@ -17,8 +17,8 @@ void fn_8001C018(EventMessage* msg);
 void fn_8001BF20(EventMessage* msg);
 void fn_8001BFB8();
 const char* fn_8001C28C();
-void* fn_80015538(int a);
-void fn_80015854(void* menu);
+void* MenuStackForPlayer(int a);
+void CloseAllMenus(void* menu);
 }
 
 static EventMessage sMessage;
@@ -54,7 +54,7 @@ void StateCCPEvent::Enter(CControllablePlayer* owner) {
         } else {
             fn_8001BFB8();
         }
-        fn_80015854(fn_80015538(3));
+        CloseAllMenus(MenuStackForPlayer(3));
     }
     mKeepCamera = 0;
 }

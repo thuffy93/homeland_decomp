@@ -381,14 +381,14 @@ int ScriptValueIsTrue(ScriptValue* v); // ScriptValue1204A8.cpp
 
 // ---- batch 12, part 7 ----
 
-extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // move along an angle (main.dol)
+extern "C" void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // move along an angle (main.dol)
 
 u8 IsBlockedAt(SCreature* c, Vec2* pos);                      // alone 0x1EB54 (Creature_2.cpp; placeholder)
 
 #ifdef MODULE_SERVER
-#define LevelForExp fn_4_E4448
+#define LevelForExp LevelForExpChange
 #else
-#define LevelForExp fn_2_1E0E4
+#define LevelForExp LevelForExpChange
 #endif
 extern "C" u8 LevelForExp(SCreature* c, u8 level, int oldExp, int newExp); // Creature_2.cpp (placeholder)
 
@@ -1220,7 +1220,7 @@ int DrainPlayers(SCreature* creature, u8 drain, u8 quiet) {
 }
 
 f32 GetDirAngle(s8 dir); // (main.dol)
-extern "C" f32 fn_8000874C(void* a, f32* b);
+extern "C" f32 Vec2Distance(void* a, f32* b);
 int FindFreePos(CCreature* c, Vec2* out, int a, int b, Vec2* pos, f32* facing, int c2, int d, f32 radius, f32 step, u16 e);
 
 
@@ -1298,9 +1298,9 @@ u8 SCreature::FindHandsPos(Vec2* mine, Vec2* theirs, SCreature* other, int side)
         Vec2 p;
         p.x = other->mPos.x;
         p.y = other->mPos.y;
-        fn_800088D0(&p, &a.value, dist);
+        StepAlongAnglePtr(&p, &a.value, dist);
         if (CanWalkTo(this, mZone, &p, mode) && !field->IsBlocked(&mPos, &p)) {
-            f32 d = fn_8000874C(&mPos, &p.x);
+            f32 d = Vec2Distance(&mPos, &p.x);
             if (best < 0.0f || best < d) {
                 best = d;
                 bx = p.x;
@@ -1593,7 +1593,7 @@ u8 SCreature::AttackNearby() {
         }
     }
     if (n != 0) {
-        int r = fn_8001A830(&lbl_801ACAA4, 0, n - 1);
+        int r = RandomRangeU8(&lbl_801ACAA4, 0, n - 1);
         Attack(found[r]->mId);
         return 1;
     }
@@ -2100,7 +2100,7 @@ void SCreature::OnHitSpecial(SCreature* by, s16 motion, int damage) {
     power = motion + 0x17;
     Phenomenon* p = 0;
     amount = 1.8f * damage;
-    switch (fn_8001A830(&lbl_801ACAA4, 0, 5)) {
+    switch (RandomRangeU8(&lbl_801ACAA4, 0, 5)) {
     case 0:
         p = new PhenomenonDamageNormal(0, amount, power);
         break;
@@ -2154,7 +2154,7 @@ u8 SCreature::FindEscapePos(Angle* dir, Vec2* out) {
         Vec2 p;
         p.x = mPos.x;
         p.y = mPos.y;
-        fn_800088D0(&p, &dir->value, d);
+        StepAlongAnglePtr(&p, &dir->value, d);
         if (VE0(&p)) {
             found = 1;
             out->x = p.x;
@@ -2673,7 +2673,7 @@ void SCreature::HurtByGround() {
     cond = &mParams;
     p = 0;
     if (ground == 11) {
-        u16 r = fn_8001A8E0(&lbl_801ACAA4, 0, 10);
+        u16 r = RandomRangeU16(&lbl_801ACAA4, 0, 10);
         damage = RoundS((r + 25) * GetResistRate(0));
         if (mResistFlags & 0x81) {
             damage /= 2;
@@ -2970,7 +2970,7 @@ u8 StepAside(SCreature* c, SCreature* other, f32* angle) {
     for (u32 i = 0; i < 2; i++) {
         if (FindFreePos(c->Base(), &spot, 1, c->V84(), &c->mPos, &dir.value, 4, 0, 6.0f, 0.17453294f, 0xFFFF)
             && !((Camera*)c->V84())->GetField()->IsBlocked(&c->mPos, &spot)
-            && (!found || fn_8000874C(&other->mPos, &spot.x) >= fn_8000874C(&other->mPos, &best.x))) {
+            && (!found || Vec2Distance(&other->mPos, &spot.x) >= Vec2Distance(&other->mPos, &best.x))) {
             found = 1;
             best.x = spot.x;
             best.y = spot.y;
@@ -3303,7 +3303,7 @@ u8 SCreature::V54(void* zone_, f32 step, f32* facing, f32* angle, f32* distance,
     if (Base()->Creature::V54((Camera*)zone, step, facing, angle, distance, a, b)) {
         if (V5C()) {
             Vec2 pos = mPos;
-            fn_800088D0(&pos, angle, *distance);
+            StepAlongAnglePtr(&pos, angle, *distance);
             if (!IsBlockedAt(this, &pos) && V58((void*)V84(), &pos)) {
                 return 1;
             }
@@ -3603,7 +3603,7 @@ void SCreature::ClearZone() {
     mZone = 0;
 }
 
-extern "C" f32 fn_8000874C(void* a, f32* b); // the distance between two points (main.dol)
+extern "C" f32 Vec2Distance(void* a, f32* b); // the distance between two points (main.dol)
 
 // Whether the creature could stand at pos: no other creature (except those
 // near it, and those of another group that cannot guard) is in the way.
@@ -3632,7 +3632,7 @@ u8 SCreature::IsSpotClear(SCreature* group, Vec2* pos) {
             continue;
         }
         f32 reach = Base()->mRadius + c->Base()->mRadius;
-        if (fn_8000874C(&c->mPos, (f32*)pos) < reach) {
+        if (Vec2Distance(&c->mPos, (f32*)pos) < reach) {
             return 0;
         }
     }
@@ -4377,7 +4377,7 @@ void CollectNear(SCreature* c, ScriptObject* out, u8 (*pred)(SCreature*, SCreatu
         }
         f32 ra = c->Base()->mRadius;
         f32 rb = other->Base()->mRadius;
-        f32 d = fn_8000874C(&pos, &other->mPos.x) - ra - rb;
+        f32 d = Vec2Distance(&pos, &other->mPos.x) - ra - rb;
         if (d > range) {
             continue;
         }

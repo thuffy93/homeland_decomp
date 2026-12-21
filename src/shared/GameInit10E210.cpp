@@ -41,7 +41,7 @@ Phenomenon* Host116C18();
 void HostA0188();
 
 extern "C" {
-void fn_8002EFF4(void);
+void InitDraw2D(void);
 void fn_8000C980(void* p);
 void fn_80029764(void);
 #ifdef MODULE_SERVER
@@ -55,8 +55,8 @@ void fn_4_72EC8(void);
 void fn_4_72F24(void);
 void fn_4_64CA8(void);
 void fn_4_956A4(void* list);
-void fn_4_A4860(void);
-void fn_4_A497C(void);
+void LoadGodMapTextures(void);
+void FreeGodMapTextures(void);
 u8 fn_4_69FD0(void);
 void fn_4_69EDC(void);
 #else
@@ -97,7 +97,7 @@ extern "C" void GameStart(void) {
     fn_80029510();
     fn_80028DB4(lbl_804D6DFC);
 #endif
-    fn_8002EFF4();
+    InitDraw2D();
     SBC_A00F8();
     ResetSave();
     ResetSaveWrite();
@@ -127,7 +127,7 @@ extern "C" void GameStart(void) {
     MusicInit();
     SOUND_COUNT = 0;
     fn_4_956A4(gActingList);
-    fn_4_A4860();
+    LoadGodMapTextures();
     gTaskProcessManager.Setup();
     gTaskDrawManager.Setup();
     lbl_804D78C2 = 0;
@@ -155,7 +155,7 @@ extern "C" void GameEnd(void) {
     fn_80029764();
     Host116C18()->ReleasePool();
 #ifdef MODULE_SERVER
-    fn_4_A497C();
+    FreeGodMapTextures();
 #endif
     SBC_C8F84();
     SBC_108930();
@@ -183,7 +183,7 @@ extern "C" void GameSuspend(void) {
     fn_80029764();
     fn_80029400();
     fn_8002953C();
-    fn_4_A497C();
+    FreeGodMapTextures();
     FlushCard();
 #endif
 }

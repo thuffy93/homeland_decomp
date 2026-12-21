@@ -78,7 +78,7 @@ int AddToDrawList(TFHModelSubstance* model);
 void DestroyInstance(TFHModelSubstance* model); // frees a model
 void DestroyAnimGroup(void* anim);               // frees an animation
 void fn_80036DA8(u32 key);
-void fn_8002EAC8(int texture);
+void FreeTexture2D(int texture);
 void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y) from a Vec2
 }
 
@@ -268,8 +268,8 @@ void FieldLoadSky(CameraField* f) {
 }
 
 void FieldFreeTextures() {
-    fn_8002EAC8(0xE);
-    fn_8002EAC8(0xF);
+    FreeTexture2D(0xE);
+    FreeTexture2D(0xF);
 }
 
 void CameraField::Release() {
@@ -811,9 +811,9 @@ TFHSubstNode* FindSubstanceNode(TFHModelSubstance* m, int type);
 void fn_8003A9F4(TFHModelSubstance* m, int a);
 FieldAnim* CreateAnimGroup(u32 id, void* buffer, u32 size, int align);
 void StartAnimGroup(FieldAnim* anim);
-void fn_800322AC(FieldAnim* anim, TFHModelSubstance* model);
+void ModelGroupBind(FieldAnim* anim, TFHModelSubstance* model);
 void StopAnimGroup(FieldAnim* anim);
-f32 fn_8001A9D8(Random* r, int lo, int hi);
+f32 RandomRangeFrac(Random* r, int lo, int hi);
 }
 
 // The models drawn (TFHModelSubstance.cpp's list).
@@ -991,14 +991,14 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
                     total += a->mSize;
                 }
                 StartAnimGroup(a);
-                fn_800322AC((FieldAnim*)o->mAnim, o->mModel);
+                ModelGroupBind((FieldAnim*)o->mAnim, o->mModel);
                 if (animated) {
                     ((FieldAnim*)o->mAnim)->mNode->mLoop = 0;
                 } else {
                     ((FieldAnim*)o->mAnim)->mNode->mLoop = 1;
                 }
                 if (flags & 1) {
-                    f32 t = fn_8001A9D8(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14))) / 1000.0f;
+                    f32 t = RandomRangeFrac(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14))) / 1000.0f;
                     TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
                     n->mTime = t;
                     n->WrapTime();
@@ -1351,7 +1351,7 @@ void FieldShowObject(CameraField* f, u16 i, u8 setTime, int time) {
     if (o->mAnim != 0) {
         StartAnimGroup((FieldAnim*)o->mAnim);
         if (o->mFlags & 1) {
-            f32 ms = fn_8001A9D8(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14)));
+            f32 ms = RandomRangeFrac(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14)));
             TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
             n->mTime = ms / 1000.0f;
             n->WrapTime();
@@ -1641,10 +1641,10 @@ u8 RouteAtSpot(CameraField* f, u16 spot, const Vec2* pos);
 f32 GetDirAngle(s8 dir);
 bool IsAngleNear(f32 a, f32 b, f32 tolerance);
 extern "C" {
-void fn_8000884C(Vec2* pos, f32 angle, f32 distance);
+void StepAlongAngle(Vec2* pos, f32 angle, f32 distance);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-u8 fn_80008A24(const Vec2* a, const Vec2* b, const Vec2* c, const Vec2* d, Vec2* out);
-f32 fn_8000874C(const Vec2* from, const Vec2* to);
+u8 SegmentIntersection(const Vec2* a, const Vec2* b, const Vec2* c, const Vec2* d, Vec2* out);
+f32 Vec2Distance(const Vec2* from, const Vec2* to);
 }
 
 // Walks the gates from pos in direction dir.
@@ -1685,7 +1685,7 @@ u16 RouteNextGate(CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8
         case 1: {
             ahead = *from;
             if (dir != -1) {
-                fn_8000884C(&ahead, GetDirAngle(dir), reach);
+                StepAlongAngle(&ahead, GetDirAngle(dir), reach);
             }
             if (RouteCrossesMarker(f, index, from, &ahead, &hit)) {
                 if (gates->Find(i) < 0) {
@@ -1702,8 +1702,8 @@ u16 RouteNextGate(CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8
                         tol = 0.5235988f;
                     }
                     if (IsAngleNear(facing.value, GetDirAngle(dir), tol)) {
-                        f32 len = fn_8000874C(&a, &b);
-                        *t = fn_8000874C(&a, &hit) / len;
+                        f32 len = Vec2Distance(&a, &b);
+                        *t = Vec2Distance(&a, &hit) / len;
                         gates->Add(i);
                         return i;
                     }
@@ -1856,7 +1856,7 @@ u8 RouteAtSpot(CameraField* f, u16 spot, const Vec2* pos) {
     Vec2 c;
     c.x = s->x;
     c.y = s->y;
-    return fn_8000874C(&c, pos) <= s->z;
+    return Vec2Distance(&c, pos) <= s->z;
 }
 
 u8 RouteCrossesMarker(CameraField* f, u16 marker, const Vec2* from, const Vec2* to, Vec2* hit) {
@@ -1866,7 +1866,7 @@ u8 RouteCrossesMarker(CameraField* f, u16 marker, const Vec2* from, const Vec2* 
     a.y = m->m04;
     b.x = m->m08;
     b.y = m->m0C;
-    return fn_80008A24(from, to, &a, &b, hit) != 0;
+    return SegmentIntersection(from, to, &a, &b, hit) != 0;
 }
 
 u8 RouteInArea(CameraField* f, u16 area, const Vec2* pos) {
@@ -1892,7 +1892,7 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
         Vec2 q;
         q.x = verts[edges[i * 2 + 1]].x;
         q.y = verts[edges[i * 2 + 1]].z;
-        if (fn_80008A24(&a, &b, &p, &q, &hit)) {
+        if (SegmentIntersection(&a, &b, &p, &q, &hit)) {
             return 1;
         }
     }
@@ -1928,13 +1928,13 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
                 Vec2 c2;
                 c2.x = wv[i2].x;
                 c2.y = wv[i2].y;
-                if (fn_80008A24(&a, &b, &c0, &c1, &hit)) {
+                if (SegmentIntersection(&a, &b, &c0, &c1, &hit)) {
                     return 1;
                 }
-                if (fn_80008A24(&a, &b, &c1, &c2, &hit)) {
+                if (SegmentIntersection(&a, &b, &c1, &c2, &hit)) {
                     return 1;
                 }
-                if (fn_80008A24(&a, &b, &c2, &c0, &hit)) {
+                if (SegmentIntersection(&a, &b, &c2, &c0, &hit)) {
                     return 1;
                 }
             }
@@ -1945,9 +1945,9 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
 #pragma pop
 
 void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* c);
-extern "C" f32 fn_8001ABE4(Random* r); // 0..1
+extern "C" f32 RandomTowardOne(Random* r); // 0..1
 extern "C" f32 fn_8001AA98(Random* r, f32 lo, f32 hi);
-extern "C" u16 fn_8001A8E0(Random* r, u16 lo, u16 hi);
+extern "C" u16 RandomRangeU16(Random* r, u16 lo, u16 hi);
 
 // Twice the signed area of a triangle (x/y plane).
 static inline f32 TriCross(const Vec2* a, const Vec2* b, const Vec2* c) {
@@ -2004,7 +2004,7 @@ void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
 // A random point in a spot's circle.
 void RouteSpotRandomPoint(Vec3* spot, Vec2* out) {
     f32 a, r, s, c;
-    r = spot->z * fn_8001ABE4(&lbl_801ACAA4);
+    r = spot->z * RandomTowardOne(&lbl_801ACAA4);
     a = fn_8001AA98(&lbl_801ACAA4, 0.0f, 6.2831855f);
     s = sin(a);
     out->x = spot->x + r * s;
@@ -2043,7 +2043,7 @@ u8 RouteRandomAreaPoint(CameraField* f, Vec2* out) {
         return 0;
     }
     u16 node = f->mRoute.mPointCount + f->mRoute.mMarkerCount;
-    node += fn_8001A8E0(&lbl_801ACAA4, 0, n - 1);
+    node += RandomRangeU16(&lbl_801ACAA4, 0, n - 1);
     u16 i;
     if (RouteNodeKind(f, node, &i) != 2) {
         HANG();

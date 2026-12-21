@@ -12,7 +12,7 @@
 extern "C" {
 int sprintf(char* s, const char* format, ...);
 void* memset(void* dst, int c, u32 n);
-MenuStack* fn_80015538(int player);
+MenuStack* MenuStackForPlayer(int player);
 }
 
 typedef void (*IpInputCallback)(void* user, int ok, u32 address);
@@ -156,7 +156,7 @@ extern "C" void fn_3_89AE8(IpInput* in) {
         }
     }
     sByte.mValue = in->mAddress[in->mCursor];
-    MenuStack* stack = fn_80015538(0);
+    MenuStack* stack = MenuStackForPlayer(0);
     new MenuNumber(sBytePos[in->mCursor], in, stack, &sByte);
     in->mState = 4;
 }

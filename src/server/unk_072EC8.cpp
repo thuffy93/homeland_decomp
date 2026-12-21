@@ -37,7 +37,7 @@ void fn_4_72F24(void) {
 }
 
 // The account's record, made if it has none (0 if the pool is full).
-ClientDelayLog* fn_4_72F58(int account) {
+ClientDelayLog* ClientDelayLogFor(int account) {
     for (CellArray::Iterator it(&lbl_4_bss_5707C); !it.IsEnd(); it.Next()) {
         ClientDelayLog* log = (ClientDelayLog*)it.Get();
         if (log->mAccount == account) {

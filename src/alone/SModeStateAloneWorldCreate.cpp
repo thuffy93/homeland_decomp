@@ -18,7 +18,7 @@ struct ScriptValue {
 
 extern "C" {
 void fn_2_A0ED4(); // the network layer's frame (placeholder)
-void fn_8002D1BC(int a);
+void AddLoadingProgress(int a);
 SZone* fn_2_1018F8(s16 map);                     // the zone of a map (placeholder)
 void fn_2_101E68(ZoneEntry* entry);              // the start zone (placeholder)
 SCreature* fn_2_C92AC(int index);                // a creature by its object index (placeholder)
@@ -128,7 +128,7 @@ void SModeStateAloneWorldCreate::LoadShared() {
 // Sets up the creatures the shared zone's map texts list.
 void SModeStateAloneWorldCreate::SetUpShared() {
     if (ZoneReady()) {
-        fn_8002D1BC(10);
+        AddLoadingProgress(10);
         MapTextIter begin;
         BeginMapTexts(&begin);
         int index = 2;
@@ -193,7 +193,7 @@ void SModeStateAloneWorldCreate::CreatePlayers() {
 // Moves the first player to the start point.
 void SModeStateAloneWorldCreate::PlacePlayer() {
     if (ZoneReady()) {
-        fn_8002D1BC(10);
+        AddLoadingProgress(10);
         SAccountPlayer* p = FirstAccountPlayer();
         StartList4(*(SZone**)((u8*)p + 0x110), mEntry.mMap, 1, 0);
         AddToListHere((SCreature*)p, mEntry.mPoint, 0.5f);

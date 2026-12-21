@@ -92,7 +92,7 @@ f32 NormalizeAngle(f32 angle);
 extern "C" {
 int fn_8001A938(void* rng, int lo, int hi); // a random int in [lo, hi]
 f32 fn_8001AA98(void* rng, f32 lo, f32 hi); // a random float
-f32 fn_8000874C(const Vec2* from, const Vec2* to); // the distance
+f32 Vec2Distance(const Vec2* from, const Vec2* to); // the distance
 #ifdef MODULE_SERVER
 u8 fn_4_E5B24(PlaceArgs* args, SpotState* st, f32 size);
 #define FindSpawnPlace fn_4_E5B24
@@ -240,14 +240,14 @@ void EventTrySpawn(ZoneEvent* ev) {
         team = TeamCall1173DC(*(int*)((u8*)ev->mZone + ZONE_MAP));
     }
 #ifndef MODULE_SERVER
-    if (!SaveIdle() && fn_8000874C(&pos, &sEntries[0].mPos) <= 50.0f) {
+    if (!SaveIdle() && Vec2Distance(&pos, &sEntries[0].mPos) <= 50.0f) {
         return;
     }
 #endif
     ObjectRange r = ObjectRange(ev->mZone, 0, PLAYER_MAX);
     for (; r.mCur < r.mEnd; r.Next()) {
         u8* c = (u8*)*r.mCur;
-        if (*(void**)(c + 0x4EC) != 0 && fn_8000874C(&pos, (Vec2*)(c + 0x28)) <= 50.0f) {
+        if (*(void**)(c + 0x4EC) != 0 && Vec2Distance(&pos, (Vec2*)(c + 0x28)) <= 50.0f) {
             if ((u32)(team + 2) <= 1 || team != (s8)c[0x4C]) {
                 return;
             }

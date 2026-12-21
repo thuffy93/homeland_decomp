@@ -83,18 +83,18 @@ static DiscQueue sQueue;
 #pragma pop
 
 extern "C" {
-void fn_80023320(void);
-u32 fn_80023334(int file);
-u32 fn_80023394(int file);
-u32 fn_800233BC(const char* name);
-void fn_80023720(s32 result, DVDFileInfo* fileInfo);
-u8 fn_80023B08(void);
-u8 fn_80023C10(s32 status);
-u8 fn_80023CDC(void);
-u8 fn_80023DA8(void);
+void EndDiscReads(void);
+u32 DiscFileSize(int file);
+u32 DiscFileSizeAligned(int file);
+u32 DiscNamedFileSizeAligned(const char* name);
+void DiscReadDoneCallback(s32 result, DVDFileInfo* fileInfo);
+u8 UpdateDiscReads(void);
+u8 ShowDiscDriveError(s32 status);
+u8 AreDiscReadsDone(void);
+u8 IsDiscDriveFatal(void);
 }
 
-extern "C" void fn_8002327C(void) {
+extern "C" void InitDiscSystem(void) {
     lbl_804D78C0 = 1;
     lbl_804D78C1 = 0;
     lbl_804D78C2 = 1;
@@ -107,7 +107,7 @@ extern "C" void fn_8002327C(void) {
     fn_8000D598();
 }
 
-extern "C" void fn_800232C8(void) {
+extern "C" void BeginDiscReads(void) {
     if (lbl_804D78C1) {
         HANG();
     }
@@ -119,26 +119,26 @@ extern "C" void fn_800232C8(void) {
     sQueue.Clear();
 }
 
-extern "C" void fn_80023320(void) {
+extern "C" void EndDiscReads(void) {
     lbl_804D78C1 = 0;
     lbl_804D78BC = 0;
     lbl_804D78B8 = 0;
 }
 
 // A file's size.
-extern "C" u32 fn_80023334(int file) {
+extern "C" u32 DiscFileSize(int file) {
     if ((u32)file >= NUM_PACKED) {
-        return fn_800233BC((const char*)lbl_8016C460[file - NUM_PACKED]);
+        return DiscNamedFileSizeAligned((const char*)lbl_8016C460[file - NUM_PACKED]);
     }
     return kFileOffsets[file + 1] - kFileOffsets[file];
 }
 
 // ... rounded up to 32 bytes.
-extern "C" u32 fn_80023394(int file) {
-    return (fn_80023334(file) + 0x1F) & ~0x1F;
+extern "C" u32 DiscFileSizeAligned(int file) {
+    return (DiscFileSize(file) + 0x1F) & ~0x1F;
 }
 
-extern "C" u32 fn_800233BC(const char* name) {
+extern "C" u32 DiscNamedFileSizeAligned(const char* name) {
     DVDFileInfo info;
     if (!DiscOpen(name, &info)) {
         return 0;
@@ -149,14 +149,14 @@ extern "C" u32 fn_800233BC(const char* name) {
 }
 
 // Queues a read into buffer.
-extern "C" int fn_80023414(int file, void* buffer, DiscLoad::Callback callback, u8 heap) {
+extern "C" int QueueDiscRead(int file, void* buffer, DiscLoad::Callback callback, u8 heap) {
     DiscLoad* d = new DiscLoad(file, buffer, callback, heap);
     return d ? 1 : 0;
 }
 
 // Queues a read into a block of heap 1.
-extern "C" void* fn_80023480(int file, DiscLoad::Callback callback) {
-    void* buffer = fn_800182A8(1, fn_80023394(file));
+extern "C" void* QueueDiscReadHeap1(int file, DiscLoad::Callback callback) {
+    void* buffer = fn_800182A8(1, DiscFileSizeAligned(file));
     if (buffer) {
         if (!new DiscLoad(file, buffer, callback, 1)) {
             fn_80018378(buffer);
@@ -168,10 +168,10 @@ extern "C" void* fn_80023480(int file, DiscLoad::Callback callback) {
 
 // Queues a read of size bytes at offset (the whole file if 0), into buffer or
 // a block of heap 2.
-extern "C" void* fn_8002350C(int file, DiscLoad::Callback callback, void* buffer, u32 size, u32 offset) {
+extern "C" void* QueueDiscReadPartHeap2(int file, DiscLoad::Callback callback, void* buffer, u32 size, u32 offset) {
     void* p = buffer;
     if (!buffer) {
-        p = fn_800182A8(2, size == 0 ? fn_80023394(file) : size);
+        p = fn_800182A8(2, size == 0 ? DiscFileSizeAligned(file) : size);
     }
     if (p) {
         if (!new DiscLoad(file, p, callback, 2, size, offset)) {
@@ -185,10 +185,10 @@ extern "C" void* fn_8002350C(int file, DiscLoad::Callback callback, void* buffer
 }
 
 // The same into heap 4.
-extern "C" void* fn_800235D0(int file, DiscLoad::Callback callback, void* buffer, u32 size, u32 offset) {
+extern "C" void* QueueDiscReadPartHeap4(int file, DiscLoad::Callback callback, void* buffer, u32 size, u32 offset) {
     void* p = buffer;
     if (!buffer) {
-        p = fn_800182A8(4, size == 0 ? fn_80023394(file) : size);
+        p = fn_800182A8(4, size == 0 ? DiscFileSizeAligned(file) : size);
     }
     if (p) {
         if (!new DiscLoad(file, p, callback, 4, size, offset)) {
@@ -202,8 +202,8 @@ extern "C" void* fn_800235D0(int file, DiscLoad::Callback callback, void* buffer
 }
 
 // Queues a read into a block of heap 3.
-extern "C" void* fn_80023694(int file, DiscLoad::Callback callback) {
-    void* buffer = fn_800182A8(3, fn_80023394(file));
+extern "C" void* QueueDiscReadHeap3(int file, DiscLoad::Callback callback) {
+    void* buffer = fn_800182A8(3, DiscFileSizeAligned(file));
     if (buffer) {
         if (!new DiscLoad(file, buffer, callback, 3)) {
             fn_80018378(buffer);
@@ -214,7 +214,7 @@ extern "C" void* fn_80023694(int file, DiscLoad::Callback callback) {
 }
 
 // The DVD callback: the read is done; start the next one.
-extern "C" void fn_80023720(s32 result, DVDFileInfo* fileInfo) {
+extern "C" void DiscReadDoneCallback(s32 result, DVDFileInfo* fileInfo) {
     if (sCurrent) {
         sCurrent->mState = 4;
     }
@@ -245,10 +245,10 @@ static inline u8 Reading() {
 }
 
 // Starts reading a whole file.
-extern "C" int fn_800237F4(int file, void* buffer, DVDFileInfo* info) {
+extern "C" int StartDiscFileRead(int file, void* buffer, DVDFileInfo* info) {
     fn_8002D210(0);
     s32 offset = 0;
-    fn_80023394(file);
+    DiscFileSizeAligned(file);
     if (Reading() != 1) {
         HANG();
     }
@@ -265,14 +265,14 @@ extern "C" int fn_800237F4(int file, void* buffer, DVDFileInfo* info) {
             HANG();
         }
     }
-    if (DiscReadAsync(info, buffer, fn_80023394(file), offset, fn_80023720) < 0) {
+    if (DiscReadAsync(info, buffer, DiscFileSizeAligned(file), offset, DiscReadDoneCallback) < 0) {
         HANG();
     }
     return 1;
 }
 
 // Starts reading size bytes at offset of a file.
-extern "C" int fn_80023908(int file, void* buffer, DVDFileInfo* info, s32 size, s32 offset) {
+extern "C" int StartDiscPartRead(int file, void* buffer, DVDFileInfo* info, s32 size, s32 offset) {
     fn_8002D210(0);
     if (Reading() != 1) {
         HANG();
@@ -290,14 +290,14 @@ extern "C" int fn_80023908(int file, void* buffer, DVDFileInfo* info, s32 size, 
             HANG();
         }
     }
-    if (DiscReadAsync(info, buffer, size, offset, fn_80023720) < 0) {
+    if (DiscReadAsync(info, buffer, size, offset, DiscReadDoneCallback) < 0) {
         HANG();
     }
     return 1;
 }
 
 // Runs frames until the reads are done.
-extern "C" void fn_80023A14(void) {
+extern "C" void WaitDiscReads(void) {
     if (!lbl_804D78C2) {
         HANG();
     }
@@ -305,7 +305,7 @@ extern "C" void fn_80023A14(void) {
         if (OSGetResetButtonState()) {
             lbl_804D78C4 = 1;
         }
-        fn_80023B08();
+        UpdateDiscReads();
         fn_80030AB0();
         fn_8002CBE4();
         fn_8000D768();
@@ -314,11 +314,11 @@ extern "C" void fn_80023A14(void) {
         fn_8002CBF4();
         fn_8000D818();
         EndFrame();
-    } while (!fn_80023CDC());
+    } while (!AreDiscReadsDone());
 }
 
 // The same, drawing only while the system frames run.
-extern "C" void fn_80023A8C(void) {
+extern "C" void WaitDiscReadsSystemDraw(void) {
     if (!lbl_804D78C2) {
         HANG();
     }
@@ -326,7 +326,7 @@ extern "C" void fn_80023A8C(void) {
         if (OSGetResetButtonState()) {
             lbl_804D78C4 = 1;
         }
-        fn_80023B08();
+        UpdateDiscReads();
         if (lbl_804D70B0) {
             fn_80030AB0();
             fn_8000D768();
@@ -335,18 +335,18 @@ extern "C" void fn_80023A8C(void) {
             fn_8000D818();
             EndFrame();
         }
-    } while (!fn_80023CDC());
+    } while (!AreDiscReadsDone());
 }
 
 // The frame update: finishes the reads that are done and starts the next.
-extern "C" u8 fn_80023B08(void) {
+extern "C" u8 UpdateDiscReads(void) {
     if (lbl_804D78C5) {
-        fn_80023C10(DiscGetDriveStatus());
+        ShowDiscDriveError(DiscGetDriveStatus());
     }
-    if (fn_80023CDC()) {
+    if (AreDiscReadsDone()) {
         return 1;
     }
-    if (fn_80023DA8()) {
+    if (IsDiscDriveFatal()) {
         return 0;
     }
     DiscLoad* d;
@@ -373,7 +373,7 @@ extern "C" u8 fn_80023B08(void) {
 }
 
 // Shows the drive's error, if any.
-extern "C" u8 fn_80023C10(s32 status) {
+extern "C" u8 ShowDiscDriveError(s32 status) {
     switch (status) {
     case 5:
         fn_8000D6C4(lbl_804D95DC, 1, 0, 0);
@@ -397,16 +397,16 @@ extern "C" u8 fn_80023C10(s32 status) {
 }
 
 // Whether the reads are all done.
-extern "C" u8 fn_80023CDC(void) {
+extern "C" u8 AreDiscReadsDone(void) {
     if (sQueue.Count() == 0) {
-        fn_80023320();
+        EndDiscReads();
         return 1;
     }
     return 0;
 }
 
 // Cancels every read.
-extern "C" void fn_80023D1C(void) {
+extern "C" void CancelDiscReads(void) {
     if (sQueue.Count() != 0) {
         lbl_804D78C0 = 0;
         for (;;) {
@@ -424,12 +424,12 @@ extern "C" void fn_80023D1C(void) {
     }
 }
 
-extern "C" u8 fn_80023DA8(void) {
+extern "C" u8 IsDiscDriveFatal(void) {
     return DiscGetDriveStatus() == -1;
 }
 
 // Whether the drive is in an error state.
-extern "C" u8 fn_80023DD4(void) {
+extern "C" u8 IsDiscDriveError(void) {
     switch (DiscGetDriveStatus()) {
     case -1:
     case 4:
@@ -448,15 +448,15 @@ extern "C" u8 fn_80023DD4(void) {
 }
 
 // The time since the reads began, in timer ticks.
-extern "C" u32 fn_80023E2C(void) {
-    if (fn_80023CDC()) {
+extern "C" u32 DiscReadElapsedTime(void) {
+    if (AreDiscReadsDone()) {
         return 0;
     }
     return ((u32)OSGetTime() - lbl_804D78BC) / (*(u32*)0x800000F8 / 4);
 }
 
 // Whether the disc is the game's (its game and maker codes).
-extern "C" bool fn_80023E78(const char* maker, const char* game) {
+extern "C" bool IsGameDisc(const char* maker, const char* game) {
     const char* id = (const char*)DiscGetID();
     if (strncmp(id, game, 4) != 0) {
         return 0;
@@ -464,7 +464,7 @@ extern "C" bool fn_80023E78(const char* maker, const char* game) {
     return !strncmp(id + 4, maker, 2);
 }
 
-extern "C" void* fn_80023EE8(unsigned long size) {
+extern "C" void* AllocDiscLoad(unsigned long size) {
     return sQueue.Alloc();
 }
 
@@ -473,7 +473,7 @@ extern "C" void fn_80023F10(void) {
     sQueue.PopHead();
 }
 
-extern "C" void* fn_80023F44(void) {
+extern "C" void* PeekDiscQueue(void) {
     return sQueue.PeekHead();
 }
 

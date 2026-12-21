@@ -31,7 +31,7 @@ extern void* lbl_804D6FB8; // the message window
 extern int lbl_804D6DA4;
 }
 #ifdef MODULE_SERVER
-extern "C" void fn_4_13B0C(int owner);
+extern "C" void HostClearZoneText(int owner);
 #endif
 
 static char sText[0x40];
@@ -103,7 +103,7 @@ void Script131FE0() {
     u32 mgr = ScriptMgr();
     u32 owner;
     if (mgr != 0 && (owner = RunningOwner(mgr)) != 0) {
-        fn_4_13B0C(owner);
+        HostClearZoneText(owner);
     } else
 #endif
     SBC_8000C980((int)lbl_804D6FB8);

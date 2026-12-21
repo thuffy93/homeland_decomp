@@ -45,8 +45,8 @@ void fn_8002B1C8(BgmStream* s);
 void fn_8002B284(BgmStream* s);
 u8 fn_8002B330(BgmStream* s, Bgm* owner, const char* path, u8 volume, int pan);
 void fn_8002B3AC(BgmStream* s);
-void fn_8002B41C(BgmStream* s, u8 volume);
-u8 fn_8002B458(BgmStream* s, BgmStream* other);
+void BgmStreamSetVolume(BgmStream* s, u8 volume);
+u8 BgmStreamSameFormat(BgmStream* s, BgmStream* other);
 u8 fn_8002B4C8(BgmStream* s);
 void fn_8002BD3C(BgmStream* s);
 
@@ -136,8 +136,8 @@ extern "C" void SetBgmVolume(Bgm* bgm, u8 volume) {
     } else {
         bgm->mStopAfterFade = 0;
         bgm->mVolume.Set(volume);
-        fn_8002B41C(&bgm->mLeft, volume);
-        fn_8002B41C(&bgm->mRight, volume);
+        BgmStreamSetVolume(&bgm->mLeft, volume);
+        BgmStreamSetVolume(&bgm->mRight, volume);
     }
 }
 
@@ -177,11 +177,11 @@ extern "C" void fn_8002ABD0(Bgm* bgm) {
     if (bgm->mVolume.mLeft != 0) {
         int volume = fn_8002CA8C(&bgm->mVolume);
         if (lbl_804D7B6A) {
-            fn_8002B41C(&bgm->mLeft, 0);
-            fn_8002B41C(&bgm->mRight, 0);
+            BgmStreamSetVolume(&bgm->mLeft, 0);
+            BgmStreamSetVolume(&bgm->mRight, 0);
         } else {
-            fn_8002B41C(&bgm->mLeft, volume);
-            fn_8002B41C(&bgm->mRight, volume);
+            BgmStreamSetVolume(&bgm->mLeft, volume);
+            BgmStreamSetVolume(&bgm->mRight, volume);
         }
         if (bgm->mVolume.mLeft == 0) {
             if (volume == 0 && bgm->mStopAfterFade) {
@@ -192,11 +192,11 @@ extern "C" void fn_8002ABD0(Bgm* bgm) {
     } else if (bgm->mMuted != lbl_804D7B6A) {
         bgm->mMuted = lbl_804D7B6A;
         if (bgm->mMuted) {
-            fn_8002B41C(&bgm->mLeft, 0);
-            fn_8002B41C(&bgm->mRight, 0);
+            BgmStreamSetVolume(&bgm->mLeft, 0);
+            BgmStreamSetVolume(&bgm->mRight, 0);
         } else {
-            fn_8002B41C(&bgm->mLeft, bgm->mVolume.mValue);
-            fn_8002B41C(&bgm->mRight, bgm->mVolume.mValue);
+            BgmStreamSetVolume(&bgm->mLeft, bgm->mVolume.mValue);
+            BgmStreamSetVolume(&bgm->mRight, bgm->mVolume.mValue);
         }
     }
 }
@@ -301,7 +301,7 @@ extern "C" u8 OnBgmStreamState(Bgm* bgm, BgmStream* stream, int state) {
     switch (state) {
     case 2:
         if (same) {
-            if (!fn_8002B458(stream, other)) {
+            if (!BgmStreamSameFormat(stream, other)) {
                 while (true) {
                 }
             }

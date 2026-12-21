@@ -8,7 +8,7 @@
 extern "C" void* memcpy(void* dst, const void* src, u32 n);
 
 extern "C" {
-void fn_80015854(void* menu);                            // close the open menus (main.dol)
+void CloseAllMenus(void* menu);                            // close the open menus (main.dol)
 void fn_8000C728(void* window, const char* text, int a); // show a message (main.dol)
 extern void* lbl_804D6FB8;                               // the message window (main.dol)
 }
@@ -109,9 +109,9 @@ void StateCCPWindMigration::Exit(CControllablePlayer* owner) {
             NetMsgWriteS32(choice);
             NetMsgEnd();
         }
-        fn_80015854(ToMyPlayer(owner)->mRemoteMenu);
+        CloseAllMenus(ToMyPlayer(owner)->mRemoteMenu);
     } else {
-        fn_80015854(owner->mMenu);
+        CloseAllMenus(owner->mMenu);
     }
 }
 

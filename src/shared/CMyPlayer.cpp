@@ -207,7 +207,7 @@ void DeleteCreatures();
 void StopMotion(CPlayer* player); // (CPlayer.cpp)
 extern "C" {
 void fn_8001BFB8();                                         // (main.dol)
-void* fn_80017DDC(unsigned long size, void* buf, unsigned long cap); // placement new with a check (main.dol)
+void* PlacementAlloc(unsigned long size, void* buf, unsigned long cap); // placement new with a check (main.dol)
 void* memset(void* dst, int c, unsigned long n);
 }
 // The creatures kept across a zone change (CZone.cpp). Placeholder.
@@ -250,7 +250,7 @@ struct ReflectSlots {
     /* 0x04 */ ReflectSlot mSlots[8];
 };
 struct ReflectSet {
-    static void* operator new(unsigned long size, void* buf, unsigned long cap) { return fn_80017DDC(size, buf, cap); }
+    static void* operator new(unsigned long size, void* buf, unsigned long cap) { return PlacementAlloc(size, buf, cap); }
     ReflectSet(CCreature* owner) : mOwner(owner) {}
 
     /* 0x00 */ CCreature* mOwner;
@@ -467,16 +467,16 @@ extern "C" void fn_3_292A8(CControllablePlayer* p) {
 }
 
 extern "C" {
-void fn_8002FF78();                     // begins text drawing (main.dol)
+void SetScreenProjection();                     // begins text drawing (main.dol)
 void fn_8002FFD4();                     // (main.dol)
-void fn_8002F36C();                     // begins box drawing (main.dol)
-void fn_8002F674(int x, int y, int a, u16 w, int h, int r, const TextColor* color); // a box (main.dol)
+void Setup2DColoredDepth();                     // begins box drawing (main.dol)
+void DrawFilledRectFadeBorder(int x, int y, int a, u16 w, int h, int r, const TextColor* color); // a box (main.dol)
 int TextPixelWidth(const char* text);      // a text's width (main.dol)
 void ProjectToScreen(void* pos);            // projects a point to the screen (main.dol)
 void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(u32 chan, TextColor color);
-u8 fn_3_55D5C(void* settings);          // whether icons are on (placeholder)
-void fn_3_59D98(int x, int y, CCreature* player, int alpha, int a); // a player's icon (placeholder)
+u8 TargetingHasMarked(void* settings);          // whether icons are on (placeholder)
+void DrawSmallHpPowerBars(int x, int y, CCreature* player, int alpha, int a); // a player's icon (placeholder)
 extern s16 lbl_804D7CDC;                // the font size << 4
 extern s16 lbl_804D7CE6;
 extern TextColor lbl_804D5C88;          // white
@@ -496,12 +496,12 @@ static TextColor sNameBack = {0, 0, 0x40, 0xFF};
 #pragma opt_propagation off
 void DrawNames() {
     static TextColor sHighlight = lbl_804D5CA0;
-    fn_8002FF78();
+    SetScreenProjection();
     lbl_804D7CDC = 20 << 4;
     lbl_804D7CE6 = 2;
     u8 icons = 0;
     u8* list = (u8*)((CControllablePlayer*)gLocalPlayer)->GetData() + 0x820;
-    if (list && fn_3_55D5C(list)) {
+    if (list && TargetingHasMarked(list)) {
         icons = 1;
     }
     ObjectRange range = ObjectRange(&gCamera);
@@ -548,9 +548,9 @@ void DrawNames() {
                 pos.x += 320.0f;
                 pos.y += 240.0f;
                 sNameBack.a = 0.5019608f * alpha;
-                fn_8002F36C();
+                Setup2DColoredDepth();
                 int halfWidth = width / 2;
-                fn_8002F674(pos.x - halfWidth, pos.y - 10.0f, 0, width, 20, 8, &sNameBack);
+                DrawFilledRectFadeBorder(pos.x - halfWidth, pos.y - 10.0f, 0, width, 20, 8, &sNameBack);
                 fn_8002FFD4();
                 TextColor color = lbl_804D5C88;
                 CCreature* remote = c->mType == 0x4013 ? c : 0;
@@ -567,7 +567,7 @@ void DrawNames() {
                     // Two tests of the same flag, as the original has them (the
                     // first branch is always taken when 0x413 is set).
                     if ((((s8*)remote)[0x413] && lbl_804D6DA4 == 0) || lbl_804D6DA4 != 0) {
-                        fn_3_59D98(pos.x - halfWidth - 10.0f, pos.y - 32.0, remote, (f32)(alpha * 0.7), 0);
+                        DrawSmallHpPowerBars(pos.x - halfWidth - 10.0f, pos.y - 32.0, remote, (f32)(alpha * 0.7), 0);
                     }
                 }
             }
@@ -578,7 +578,7 @@ void DrawNames() {
 #pragma pop
 
 extern "C" {
-void fn_3_1F720(CCreature* c, int a, int b, int c2, f32 d, f32 e, int f); // the status (CCreature.cpp)
+void ApplyNewCreatureHostState(CCreature* c, int a, int b, int c2, f32 d, f32 e, int f); // the status (CCreature.cpp)
 void GuardNow(CCreature* c);           // (CCreature.cpp)
 void fn_3_24880(CCreature* c);           // (CCreature.cpp)
 void SetShaking(CCreature* c, u8 a);     // (CCreature.cpp)
@@ -617,7 +617,7 @@ extern "C" void PsOn_017C(const u8* msg) {
         while (true) {
         }
     }
-    fn_3_1F720(p, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), 0);
+    ApplyNewCreatureHostState(p, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), 0);
     p->mBuffs = *(const u32*)(msg + 0x30);
     *(int*)((u8*)p + 0x77C) = *(const int*)(msg + 0x84);
     *(s16*)((u8*)p + 0x780) = *(const s16*)(msg + 0x88);
@@ -691,7 +691,7 @@ extern "C" void PsOn_017D(const u8* msg) {
         while (true) {
         }
     }
-    fn_3_1F720(p, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), 12);
+    ApplyNewCreatureHostState(p, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), 12);
     p->mCondition.SetMask(*(const int*)(msg + 0x58));
     UpdateShownConditions(p, 0);
     ChangeState(p, new (p) StateCCPNormal);
@@ -744,7 +744,7 @@ extern "C" void PsOn_017E(const u8* msg) {
         }
     }
     p->unk48 = msg[0x56];
-    fn_3_1F720(p, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
+    ApplyNewCreatureHostState(p, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
     if (hold) {
         p->VFC((const f32*)(msg + 0xC));
     }
@@ -787,7 +787,7 @@ extern "C" void PsOn_017F(const u8* msg) {
         while (true) {
         }
     }
-    fn_3_1F720(m, msg[0x1C], ((const s8*)msg)[0x1D], ((const s8*)msg)[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
+    ApplyNewCreatureHostState(m, msg[0x1C], ((const s8*)msg)[0x1D], ((const s8*)msg)[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
     if (((const s8*)msg)[0x30]) {
         GuardNow(m);
     }
@@ -809,7 +809,7 @@ extern "C" void PsOn_0180(const u8* msg) {
         while (true) {
         }
     }
-    fn_3_1F720(c, msg[0x1C], ((const s8*)msg)[0x1D], ((const s8*)msg)[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
+    ApplyNewCreatureHostState(c, msg[0x1C], ((const s8*)msg)[0x1D], ((const s8*)msg)[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
     c->m3E = *(const u16*)(msg + 0x2C);
     if (((const s8*)msg)[0x37]) {
         SetSunk(c, 1, 0);
@@ -830,7 +830,7 @@ extern "C" void PsOn_0181(const u8* msg) {
         while (true) {
         }
     }
-    fn_3_1F720(t, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
+    ApplyNewCreatureHostState(t, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
 }
 
 // Creates an abio from the host's message.
@@ -841,7 +841,7 @@ extern "C" void PsOn_0182(const u8* msg) {
         while (true) {
         }
     }
-    fn_3_1F720(a, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
+    ApplyNewCreatureHostState(a, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
     a->m3E = *(const u16*)(msg + 0x26);
 }
 

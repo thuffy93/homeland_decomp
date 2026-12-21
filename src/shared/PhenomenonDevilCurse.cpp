@@ -7,7 +7,7 @@
 #include "game/StateS.h"
 #include "game/Random.h"
 
-extern "C" f32 fn_8001AB40(Random* r, f32 range);
+extern "C" f32 RandomSpreadF32(Random* r, f32 range);
 extern "C" double pow(double x, double y);
 extern "C" double floor(double x);
 extern "C" double ceil(double x);
@@ -57,7 +57,7 @@ void PhenomenonDevilCurse::Curse(PhenomenonResult* out) {
     u16 id;
 #endif
     if (mSource) {
-        f32 spread = fn_8001AB40(&lbl_801ACAA4, 2.0f);
+        f32 spread = RandomSpreadF32(&lbl_801ACAA4, 2.0f);
         f32 p = pow((f32)BestOfMindAgility(mSource) / (f32)BestOfMindAgility(mTarget), 0.8f);
         f32 v = 23.0f * p + spread;
         int n = v >= 0.0f ? FloorF(0.5f + v) : CeilF(v - 0.5f);

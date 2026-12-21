@@ -4,8 +4,8 @@
 #include "game/StateCC.h"
 
 void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed); // CCreature.cpp
-extern "C" f32 fn_8000874C(const Vec2* from, const Vec2* to);             // distance
-extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);   // move along an angle
+extern "C" f32 Vec2Distance(const Vec2* from, const Vec2* to);             // distance
+extern "C" void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);   // move along an angle
 
 class MotionStateCCFeatThroughWall : public MotionStateCCTechnique {
 public:
@@ -31,7 +31,7 @@ void MotionStateCCFeatThroughWall::Enter(CCreature* owner) {
         owner->mFacing = angle;
     }
     f32 speed = owner->WalkSpeed(0);
-    mSteps = fn_8000874C(&owner->mPos, &to) / speed;
+    mSteps = Vec2Distance(&owner->mPos, &to) / speed;
 }
 
 void MotionStateCCFeatThroughWall::Update(CCreature* owner) {
@@ -54,7 +54,7 @@ void MotionStateCCFeatThroughWall::Update(CCreature* owner) {
     f32 angle;
     fn_800087E0(&angle, &owner->mPos, &to);
     dir = angle;
-    fn_800088D0(&owner->mPos, &dir, fn_8000874C(&owner->mPos, &to) / mSteps);
+    StepAlongAnglePtr(&owner->mPos, &dir, Vec2Distance(&owner->mPos, &to) / mSteps);
     if (owner->mMover.mActive) {
         owner->ToIdleMotion();
         return;

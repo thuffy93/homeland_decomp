@@ -115,15 +115,7 @@ static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x400
 
 // The server's names for the alone address names used here.
 #ifdef MODULE_SERVER
-#define fn_2_110970 fn_4_74B9C
-#define fn_2_110DE8 fn_4_75020
-#define fn_2_110EE4 fn_4_7511C
 #define fn_2_1D6DC fn_4_E3A70
-#define fn_2_1E580 fn_4_E48E4
-#define fn_2_223B8 fn_4_E7110
-#define fn_2_2255C fn_4_E72FC
-#define fn_2_22884 fn_4_E7718
-#define fn_2_229F8 fn_4_E7798
 #define fn_2_A01CC fn_4_13234
 #define fn_2_B5118 fn_4_26404
 #define fn_2_B53A8 fn_4_26694
@@ -133,8 +125,6 @@ static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x400
 #define fn_2_B98EC fn_4_2ACD8
 #define fn_2_BDB0 fn_4_A970
 #define fn_2_C9CD0 fn_4_14C78
-#define fn_2_CA5B4 fn_4_3B85C
-#define fn_2_CA618 fn_4_3B8C0
 #define fn_2_102250 fn_4_58AC8
 #define fn_2_476BC fn_4_25CB0
 #define fn_2_47714 fn_4_25D08
@@ -153,7 +143,7 @@ static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x400
 #endif
 
 extern "C" {
-void* fn_80017DDC(u32 size, void* buf, u32 cap); // placement allocation with a size check (main.dol)
+void* PlacementAlloc(u32 size, void* buf, u32 cap); // placement allocation with a size check (main.dol)
 u8 SameTeam(SCreature* a, SCreature* b);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void* memcpy(void* dst, const void* src, u32 n);
@@ -161,7 +151,7 @@ void fn_8001B72C(char* dst, const char* src, int size); // a bounded copy (main.
 void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*));
 int fn_2_C9CD0(SPlayer* p);                 // its slot in the zone (placeholder)
 void ForgetTechniques9DToAF(void* list);                // clears a technique list
-void fn_2_2255C(void* list, int n, const u8* ids); // sets it
+void AddTechniques(void* list, int n, const u8* ids); // sets it
 Vec3* fn_80008E84(Vec3* out, const Vec2* pos);
 int fn_2_476BC(int id); // the equipment stats (CMyPlayer_2.cpp)
 int fn_2_47714(int id);
@@ -715,7 +705,7 @@ void TellPlayer(SCreature* c, int cause) {
         if (p) {
             ForgetTechniques9DToAF(p->m490);
             if (c == p) {
-                fn_2_2255C(p->m490, n, ids);
+                AddTechniques(p->m490, n, ids);
             }
             u32 flags = all;
             if (m == c) {
@@ -1471,8 +1461,8 @@ extern "C" void fn_2_B5D0C(SPlayer* p, u8 kind) {
 f32 ReachDistance(CCreature* a, CCreature* b);
 int CircleIntersect(Vec2* out1, Vec2* out2, const Vec2* c1, const Vec2* c2, f32 r1, f32 r2);
 extern "C" {
-f32 fn_8000874C(const Vec2* a, const Vec2* b); // distance (main.dol)
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
+f32 Vec2Distance(const Vec2* a, const Vec2* b); // distance (main.dol)
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
 void SendEncounter(SPlayer* p, SMonster* m);
 }
 f32 NormalizeAngle(f32 angle);
@@ -1684,13 +1674,13 @@ static int MeetBoth(SCreature* a, SCreature* b) {
     Vec2 pb = b->mPos;
     Vec2 oldA = pa;
     Vec2 oldB = pb;
-    f32 half = fn_8000874C(&pa, &pb) / 2.0f;
+    f32 half = Vec2Distance(&pa, &pb) / 2.0f;
     f32 angle;
     fn_800087E0(&angle, &pa, &oldB);
-    fn_800088D0(&pa, &angle, (half - a->Base()->mRadius) - 1.0f);
+    StepAlongAnglePtr(&pa, &angle, (half - a->Base()->mRadius) - 1.0f);
     f32 angle2;
     fn_800087E0(&angle2, &pb, &oldA);
-    fn_800088D0(&pb, &angle2, (half - b->Base()->mRadius) - 1.0f);
+    StepAlongAnglePtr(&pb, &angle2, (half - b->Base()->mRadius) - 1.0f);
     a->mPos = pa;
     b->mPos = pb;
     if (a->IsSpotClear(b, &pa) && b->IsSpotClear(a, &pb) && !field->IsBlocked(&pa, &pb) &&
@@ -1732,7 +1722,7 @@ static int MeetBeside(SCreature* a, SCreature* b) {
     while (offset < limit) {
         dir = NormalizeAngle(base + NormalizeAngle(offset));
         Vec2 at = to;
-        fn_800088D0(&at, &dir, distance);
+        StepAlongAnglePtr(&at, &dir, distance);
         a->mPos = at;
         if (a->IsSpotClear(b, &a->mPos) && b->IsSpotClear(a, &b->mPos) && !field->IsBlocked(&from, &at) &&
             !field->IsBlocked(&at, &to)) {
@@ -1818,8 +1808,8 @@ static int MeetAlly(SCreature* c, SCreature* other, u8 free) {
             if (n == 1) {
                 c->mPos = hit1;
             } else if (n == 2) {
-                f32 d2 = fn_8000874C(&c->mPos, &hit2);
-                if (fn_8000874C(&c->mPos, &hit1) < d2) {
+                f32 d2 = Vec2Distance(&c->mPos, &hit2);
+                if (Vec2Distance(&c->mPos, &hit1) < d2) {
                     c->mPos = hit1;
                 } else {
                     c->mPos = hit2;
@@ -2088,7 +2078,7 @@ public:
 };
 
 extern "C" {
-u8 fn_2_CA5B4(SActionQueue* queue, u16 a, u16 b); // a turn is queued (placeholder)
+u8 IsTargetedByOther(SActionQueue* queue, u16 a, u16 b); // a turn is queued (placeholder)
 }
 u8 CriticalChance(CCreature* creature);
 
@@ -2161,7 +2151,7 @@ u8 SPlayer::IsTurnWaitDone() {
     }
     SZone* zone = mZone;
     if (zone) {
-        return fn_2_CA5B4(&zone->mActions, mId, mId);
+        return IsTargetedByOther(&zone->mActions, mId, mId);
     }
     return 0;
 }
@@ -2288,11 +2278,11 @@ u8 IsAngleNear(f32 a, f32 b, f32 range);
 void PlayerEventEnd(SPlayer* p);
 class StateSCreatureEvent;
 StateSCreatureEvent* CreatureEvent(SCreature* creature);
-extern "C" void fn_2_1E580(CCreature* c);
+extern "C" void ResetKindSpeed(CCreature* c);
 #ifdef MODULE_SERVER
-#define PlayerInit490 fn_4_E7110
+#define PlayerInit490 SyncTechniquesToLevel
 #else
-#define PlayerInit490 fn_2_223B8
+#define PlayerInit490 SyncTechniquesToLevel
 #endif
 extern "C" void PlayerInit490(void* p, SCreature* owner, int a);
 
@@ -2354,7 +2344,7 @@ u16* SPlayer::V48() {
 // Walks to a point unless that leaves its hands' leader too far behind.
 u8 SPlayer::VE0(Vec2* to) {
     SCreature* leader = GetHandsLeader();
-    if (leader && fn_8000874C(to, &leader->mPos) > 14.0f) {
+    if (leader && Vec2Distance(to, &leader->mPos) > 14.0f) {
         return 0;
     }
     return SCreature::VE0(to);
@@ -2426,7 +2416,7 @@ void SPlayer::VA0() {
     u8 tell = 0;
     if (unk2 == 1 && unk14 >= 10 && !(mResistFlags & 0x3F)) {
         tell = 1;
-        mResistFlags |= 1 << fn_8001A830(&lbl_801ACAA4, 0, 5);
+        mResistFlags |= 1 << RandomRangeU8(&lbl_801ACAA4, 0, 5);
     }
     u8 linked = 0;
     if (V74() || V78()) {
@@ -2488,7 +2478,7 @@ void PlayerEventLeave(SPlayer* p) {
         }
         p->mFlags22 &= ~4;
         p->mFlags21 &= ~0x80;
-        fn_2_1E580(p->Base());
+        ResetKindSpeed(p->Base());
         p->m44 = 0xFF;
         p->m161 = -1;
         // Its speed (0x1F8); the modules order the reads differently.
@@ -2951,7 +2941,7 @@ ScriptObject* ScriptObjArrayAlloc(void* pool);
 void SetScriptElement(ScriptObject* obj, int index, ScriptValue value);
 ScriptValue GetScriptSlot(ScriptObject* obj, int index);
 void ScriptCall11E770(ScriptObject* obj);
-extern "C" u8 fn_2_CA618(SActionQueue* queue, u16 id, int count, const u16* ids);
+extern "C" u8 IsTargetedByAny(SActionQueue* queue, u16 id, int count, const u16* ids);
 
 // The group of hands-holding creatures (ChainGather0BDD60.cpp). The ring has
 // a constructor and the iterator part is a base: the original copies a
@@ -3066,7 +3056,7 @@ void SPlayer::CollectTroubled(ScriptObject* list) {
         }
     }
     int n = 0;
-    if (AnySlotElapsedFor(this) && !fn_2_CA618(&mZone->mActions, mId, count, ids)) {
+    if (AnySlotElapsedFor(this) && !IsTargetedByAny(&mZone->mActions, mId, count, ids)) {
         SetScriptElement(list, n++, ScriptValue::Make(ScriptRawOf(ScriptSelf())));
     }
     if (mLeader) {
@@ -3074,7 +3064,7 @@ void SPlayer::CollectTroubled(ScriptObject* list) {
         while (it2.mIterIndex < (int)it2.mIter->mCount) {
             SCreature* m = it2.mIter->At(it2.mIterIndex);
             if (this != m && CreatureDistance(Base(), m->Base()) < 36.0f && m->AnySlotElapsedFor(this) &&
-                !fn_2_CA618(&mZone->mActions, m->mId, count, ids)) {
+                !IsTargetedByAny(&mZone->mActions, m->mId, count, ids)) {
                 SetScriptElement(list, n++, ScriptValue::Make(ScriptRawOf(m->ScriptSelf())));
             }
             if (it2.mIterIndex < (int)it2.mIter->mCount) {
@@ -3169,12 +3159,12 @@ void SPlayer::SendJumpPoints(s8 a) {
 extern "C" {
 void fn_8001878C(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)
 void fn_800187B8(mpsStream* s, void* out, u32 size);
-int fn_2_229F8(const u8* ids);              // the number of techniques in a saved list
-void fn_2_22884(void* list, u8* out);       // saves a technique list
+int SavedTechniqueCount(const u8* ids);              // the number of techniques in a saved list
+void SaveTechniqueList(void* list, u8* out);       // saves a technique list
 void fn_2_BDB0(void* slots, mpsStream* s);  // saves the equipment slots
-void fn_2_110970(SBag* bag);                // (SBackpack.cpp)
-void fn_2_110DE8(SBag* bag, mpsStream* out);
-void fn_2_110EE4(SBag* bag, mpsStream* in);
+void DeleteUsedSpecialItems(SBag* bag);                // (SBackpack.cpp)
+void WriteBagItems(SBag* bag, mpsStream* out);
+void ReadBagItems(SBag* bag, mpsStream* in);
 }
 void HostBE20(s8* slots, void* s);
 void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
@@ -3199,7 +3189,7 @@ void SPlayer::V174(mpsStream* s) {
     s->ReadU8(&m160);
     u8 techniques[0x2E];
     fn_800187B8(s, techniques, 0x2E);
-    fn_2_2255C(m490, fn_2_229F8(techniques), techniques);
+    AddTechniques(m490, SavedTechniqueCount(techniques), techniques);
     ForgetTechniques9DToAF(m490);
     s->ReadU32(&mResistFlags);
     u8 look4[4];
@@ -3209,7 +3199,7 @@ void SPlayer::V174(mpsStream* s) {
     if (V88()) {
         HostBE20((s8*)V88(), s);
     }
-    fn_2_110EE4(GetBag(), s);
+    ReadBagItems(GetBag(), s);
     if (mHp <= 0) {
         AliveStateSCreatureHPZero* state = new (this) AliveStateSCreatureHPZero(0);
         SetAliveState(state);
@@ -3241,7 +3231,7 @@ void SPlayer::V178(mpsStream* s) {
     s->WriteS16(m24);
     s->WriteU8(m160);
     u8 techniques[0x2E];
-    fn_2_22884(m490, techniques);
+    SaveTechniqueList(m490, techniques);
     s->WriteData(techniques, 0x2E);
     s->WriteU32(mResistFlags & 0x3F);
     u8 look4[4];
@@ -3251,7 +3241,7 @@ void SPlayer::V178(mpsStream* s) {
     if (V88()) {
         fn_2_BDB0(V88(), s);
     }
-    fn_2_110DE8(GetBag(), s);
+    WriteBagItems(GetBag(), s);
 }
 
 void SPlayer::V94() {
@@ -3279,10 +3269,10 @@ void SPlayer::V94() {
     }
     TickTimers();
     if (!m4EC && mActive49) {
-        fn_2_110970(GetBag());
+        DeleteUsedSpecialItems(GetBag());
     }
     if (Base()->IsUndead() && ActionId(this) != 2) {
-        fn_2_110970(GetBag());
+        DeleteUsedSpecialItems(GetBag());
     }
 }
 
@@ -3330,7 +3320,7 @@ int SPlayer::CollectChain(u8 withSelf, int max, NearEntry* out, f32 range) {
         if (withSelf || c != this) {
             f32 r = Base()->mRadius;
             f32 rc = c->Base()->mRadius;
-            f32 d = (fn_8000874C(&pos, &c->mPos) - r) - rc;
+            f32 d = (Vec2Distance(&pos, &c->mPos) - r) - rc;
             if (!(range > 0.0f) || !(d > range)) {
                 out[n].mCreature = c;
                 out[n].mDistance = d;
@@ -3352,7 +3342,7 @@ int SPlayer::CollectChain(u8 withSelf, int max, NearEntry* out, f32 range) {
         SCreature* partner = account->Partner();
         if (partner && partner->AliveStateId() != 2) {
             out[n].mCreature = partner;
-            out[n].mDistance = fn_8000874C(&pos, &partner->mPos);
+            out[n].mDistance = Vec2Distance(&pos, &partner->mPos);
             n++;
         }
     }
@@ -3458,7 +3448,7 @@ void SPlayer::NearParty(ScriptObject* list) {
         if (c != this) {
             NearEntry* h = &hands[m];
             h->mCreature = c;
-            h->mDistance = fn_8000874C(&pos, &c->mPos);
+            h->mDistance = Vec2Distance(&pos, &c->mPos);
             m++;
             SPlayer* p = c->mType == 0x8011 ? (SPlayer*)c : 0;
             if (p) {

@@ -11,9 +11,9 @@ struct FileGroup {
 extern "C" {
 extern const FileGroup lbl_800E2EF8[];
 extern int lbl_804D78B4;
-u8 fn_80023CDC(void); // disc ready
-void fn_800232C8(void);
-void fn_80023414(int file, int, u32, u32);
+u8 AreDiscReadsDone(void); // disc ready
+void BeginDiscReads(void);
+void QueueDiscRead(int file, int, u32, u32);
 }
 
 #define HANG() while (true) {}
@@ -27,7 +27,7 @@ void PackDiscLoader::Start() {
     if (mPack == NULL) {
         HANG();
     }
-    if (!fn_80023CDC()) {
+    if (!AreDiscReadsDone()) {
         HANG();
     }
     mIndex = 0;
@@ -39,7 +39,7 @@ void PackDiscLoader::Update() {
     if (mPack == NULL) {
         HANG();
     }
-    if (fn_80023CDC()) {
+    if (AreDiscReadsDone()) {
         if (mIndex >= mPack->count) {
             mDone = 1;
             OnFinished();
@@ -55,13 +55,13 @@ void PackDiscLoader::LoadNext() {
     int group = mIndex + mPack->base;
     if (ShouldLoad(group, mIndex)) {
         const FileGroup* g = &lbl_800E2EF8[group];
-        if (!fn_80023CDC()) {
+        if (!AreDiscReadsDone()) {
             HANG();
         }
-        fn_800232C8();
+        BeginDiscReads();
         lbl_804D78B4 = 0;
         for (int i = 0; i < g->count; i++) {
-            fn_80023414(g->first + i, 0, mPack->params[mIndex].a, mPack->params[mIndex].b);
+            QueueDiscRead(g->first + i, 0, mPack->params[mIndex].a, mPack->params[mIndex].b);
         }
     }
     mIndex++;

@@ -17,11 +17,11 @@ struct TexRect {
 };
 
 extern "C" {
-void fn_8002FF78(void);
-void fn_8002F108(void);
+void SetScreenProjection(void);
+void Setup2DTexturedTinted(void);
 void fn_8002FAA4(int n, int texture, GXColor color);
-void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
-void fn_8002FC38(void);
+void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
+void EndPrims2D(void);
 int fn_8002DFF0(s16 x, s16 y, int value); // draws a number
 extern TextColor lbl_804D5C8C;
 // The team badges (main.dol).
@@ -42,7 +42,7 @@ public:
 FrameJintoriPoint::FrameJintoriPoint(s16 x, s16 y, const char* text) : FrameText(x, y, text) {}
 
 void FrameJintoriPoint::Draw() {
-    fn_8002FF78();
+    SetScreenProjection();
     mRight = mX + 0x78;
     mBottom = mY + 0x92;
     BeginDraw();
@@ -52,10 +52,10 @@ void FrameJintoriPoint::Draw() {
         fn_8002DFF0(mX + 0x48, mY + 8 + y, points);
     }
     TexRect badges[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FAA4(5, 3, sBadgeColor);
     for (int i = 0, y2 = 0; i < 5; i++, y2 += 0x1A) {
-        fn_8002FC3C(&badges[i], mX + 8, mY + y2 + 8, mX + 0x20, mY + y2 + 0x20, 0);
+        EmitTexQuadS16(&badges[i], mX + 8, mY + y2 + 8, mX + 0x20, mY + y2 + 0x20, 0);
     }
-    fn_8002FC38();
+    EndPrims2D();
 }

@@ -73,12 +73,12 @@ void GXSetTevAlphaOp(int stage, int op, int bias, int scale, int clamp, int reg)
 void GXSetAlphaCompare(int comp0, int ref0, int op, int comp1, int ref1);
 void GXSetTevColor(int reg, GXColor color);
 void GXSetChanMatColor(int chan, GXColor color);
-void fn_8002F108(void);
-void fn_8002FF78(void);
+void Setup2DTexturedTinted(void);
+void SetScreenProjection(void);
 void fn_8002F9C4(int n, int texture);
-void fn_8002FC38(void);
-void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
-void fn_4_A5CDC(const Vec2* world, ScreenPos* out); // the point on the screen
+void EndPrims2D(void);
+void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
+void GodMapToScreen(const Vec2* world, ScreenPos* out); // the point on the screen
 }
 
 static EffectFrame sFramesA[30] = {
@@ -362,8 +362,8 @@ void EffectTick() {
 // Draws the slots of a layer.
 void EffectDraw(int layer) {
     GXColor color = {0, 0, 0, 0};
-    fn_8002F108();
-    fn_8002FF78();
+    Setup2DTexturedTinted();
+    SetScreenProjection();
     GXSetBlendMode(0, 4, 5, 0);
     for (int i = 0; i < 10; i++) {
         ServerCell1C* s = &sSlots[i];
@@ -413,7 +413,7 @@ void EffectDraw(int layer) {
         world.x = sOrigin.x;
         world.y = sOrigin.y;
         ScreenPos p;
-        fn_4_A5CDC(&world, &p);
+        GodMapToScreen(&world, &p);
         p.x += s->mPos.x;
         p.y += s->mPos.y;
         color.a = invert ? 0xFF - f->alpha : f->alpha;
@@ -422,8 +422,8 @@ void EffectDraw(int layer) {
         fn_8002F9C4(1, 0xF);
         int y = p.y + f->dy;
         int x = p.x + f->dx;
-        fn_8002FC3C(&f->sprite.rect, x, y, f->sprite.w + x, f->sprite.h + y, 900);
-        fn_8002FC38();
+        EmitTexQuadS16(&f->sprite.rect, x, y, f->sprite.w + x, f->sprite.h + y, 900);
+        EndPrims2D();
         if (frame >= s->mCount) {
             EffectStop(i);
         }

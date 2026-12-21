@@ -55,10 +55,10 @@ struct ZoneFiles {
 typedef void (*DiscCallback)(int a, int b, void* data);
 
 extern "C" {
-void fn_800232C8(void);
-u8 fn_80023CDC(void);                                         // the disc is free
-void fn_80023414(int file, int a, DiscCallback done, int b); // reads a file
-u32 fn_80023394(void);                                        // the size read
+void BeginDiscReads(void);
+u8 AreDiscReadsDone(void);                                         // the disc is free
+void QueueDiscRead(int file, int a, DiscCallback done, int b); // reads a file
+u32 DiscFileSizeAligned(void);                                        // the size read
 void* fn_80019178(CellArray* array, int index);               // CellArray::Get
 }
 extern CellArray sZones;
@@ -194,7 +194,7 @@ void UpdateZoneLoader() {
         case 0:
             break;
         case 1:
-            if (fn_80023CDC()) {
+            if (AreDiscReadsDone()) {
                 StartZoneLoad();
             }
             break;
@@ -240,7 +240,7 @@ void OnZoneFile(int a, int b, void* data);
 void OnZoneFileSkipped(int a, int b, void* data);
 
 void StartZoneLoad() {
-    fn_800232C8();
+    BeginDiscReads();
     sZone = (SZone*)fn_80019178(&sZones, (s8)sQueue.mItems[sQueue.mHead]);
     int map = *(int*)((u8*)sZone + 0xC0 + ZONE_MAP_DELTA);
     if (map == -1) {
@@ -252,24 +252,24 @@ void StartZoneLoad() {
     for (int i = 0; i < sTotal; i++) {
         switch (i) {
         case 0:
-            fn_80023414(files->mFirst + i, 0, OnZoneHeader, 3);
+            QueueDiscRead(files->mFirst + i, 0, OnZoneHeader, 3);
             break;
         case 1:
             if (lbl_804D6DA4 == 0) {
-                fn_80023414(files->mFirst + i, 0, OnZoneFile1, 3);
+                QueueDiscRead(files->mFirst + i, 0, OnZoneFile1, 3);
             } else {
-                fn_80023414(files->mFirst + i, 0, OnZoneFileSkipped, 3);
+                QueueDiscRead(files->mFirst + i, 0, OnZoneFileSkipped, 3);
             }
             break;
         case 2:
             if (lbl_804D6DA4 == 1) {
-                fn_80023414(files->mFirst + i, 0, OnZoneFile1, 3);
+                QueueDiscRead(files->mFirst + i, 0, OnZoneFile1, 3);
             } else {
-                fn_80023414(files->mFirst + i, 0, OnZoneFileSkipped, 3);
+                QueueDiscRead(files->mFirst + i, 0, OnZoneFileSkipped, 3);
             }
             break;
         default:
-            fn_80023414(files->mFirst + i, 0, OnZoneFile, 3);
+            QueueDiscRead(files->mFirst + i, 0, OnZoneFile, 3);
             break;
         }
     }
@@ -334,7 +334,7 @@ void OnZoneFile1(int a, int b, void* data) {
 }
 
 void OnZoneFile(int a, int b, void* data) {
-    SerLoaderLinear loader(data, fn_80023394());
+    SerLoaderLinear loader(data, DiscFileSizeAligned());
     CameraField* map = (CameraField*)((u8*)sZone + 0xC4 + ZONE_MAP_DELTA);
     (map->*sFileLoaders[sLoaded - 3])(&loader, 3);
     fn_80018378(data);

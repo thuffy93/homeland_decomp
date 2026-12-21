@@ -1,4 +1,4 @@
-// NONMATCHING: fn_2_22884 99% (the count's register).
+// NONMATCHING: SaveTechniqueList 99% (the count's register).
 // A player's technique list on the host (alone unk_0223B8, server
 // unk_0E7110; SPlayer+0x490): client unk_08BDC4's TechniqueArray with the
 // host's additions, which tell the clients what was learnt or forgotten
@@ -12,17 +12,9 @@
 #include "game/HostMsg.h"
 
 #ifdef MODULE_SERVER
-#define fn_2_223B8 fn_4_E7110
-#define fn_2_2255C fn_4_E72FC
-#define fn_2_225F0 fn_4_E7390
-#define fn_2_226CC fn_4_E74A4
-#define fn_2_22760 fn_4_E7538
-#define fn_2_22884 fn_4_E7718
 #define TechniquesLearnedBetween TechniquesBetweenLevels // stripped by the server link
-#define fn_2_229F8 fn_4_E7798
 #define fn_2_22A54 fn_4_E77C4
 #define fn_2_22ACC fn_4_E783C
-#define fn_2_22B90 fn_4_E78B4
 #define lbl_2_rodata_A3E4 lbl_4_rodata_A04C
 #endif
 
@@ -40,12 +32,12 @@ extern "C" const LearnedTechnique* const lbl_2_rodata_A3E4[0x26];
 extern "C" {
 u8 fn_2_22A54(TechniqueArray* a, u8 id);
 u8 fn_2_22ACC(TechniqueArray* a, u8 id);
-void fn_2_22B90(TechniqueArray* a);
+void NotifyTechniquesChanged(TechniqueArray* a);
 
 // Brings the list up to the owner's kind and level: learns the techniques
 // of the levels reached and forgets the others, telling the clients of
 // each one if send is set. Whether anything changed.
-u8 fn_2_223B8(TechniqueArray* a, SPlayer* owner, u8 send) {
+u8 SyncTechniquesToLevel(TechniqueArray* a, SPlayer* owner, u8 send) {
     CCreature* c = owner->Base();
     int kind = c->unk2;
     int lv = c->mLevel;
@@ -108,13 +100,13 @@ u8 fn_2_223B8(TechniqueArray* a, SPlayer* owner, u8 send) {
         }
     }
     if (changed) {
-        fn_2_22B90(a);
+        NotifyTechniquesChanged(a);
     }
     return changed;
 }
 
 // Adds count techniques; whether all were new.
-bool fn_2_2255C(TechniqueArray* a, int count, const u8* ids) {
+bool AddTechniques(TechniqueArray* a, int count, const u8* ids) {
     int changed = 0;
     int failed = 0;
     for (u32 i = 0; i < (u32)count; i++) {
@@ -127,16 +119,16 @@ bool fn_2_2255C(TechniqueArray* a, int count, const u8* ids) {
         }
     }
     if (changed > 0) {
-        fn_2_22B90(a);
+        NotifyTechniquesChanged(a);
     }
     return failed == 0;
 }
 
 // Adds them and tells the clients (message 0x205, kind 0).
-bool fn_2_225F0(TechniqueArray* a, SPlayer* owner, int count, const u8* ids, int flag) {
+bool AddTechniquesAndSend(TechniqueArray* a, SPlayer* owner, int count, const u8* ids, int flag) {
     u16 player;
     bool ok;
-    ok = fn_2_2255C(a, count, ids);
+    ok = AddTechniques(a, count, ids);
     owner->mZone->Touch();
     player = owner->Base()->mId;
     if (BeginHostMsg(0x205)) {
@@ -151,7 +143,7 @@ bool fn_2_225F0(TechniqueArray* a, SPlayer* owner, int count, const u8* ids, int
 }
 
 // Removes count techniques; whether all were there.
-bool fn_2_226CC(TechniqueArray* a, int count, const u8* ids) {
+bool RemoveTechniques(TechniqueArray* a, int count, const u8* ids) {
     int changed = 0;
     int failed = 0;
     for (u32 i = 0; i < (u32)count; i++) {
@@ -164,16 +156,16 @@ bool fn_2_226CC(TechniqueArray* a, int count, const u8* ids) {
         }
     }
     if (changed > 0) {
-        fn_2_22B90(a);
+        NotifyTechniquesChanged(a);
     }
     return failed == 0;
 }
 
 // Removes them and tells the clients (message 0x205, kind 1).
-bool fn_2_22760(TechniqueArray* a, SPlayer* owner, int count, const u8* ids) {
+bool RemoveTechniquesAndSend(TechniqueArray* a, SPlayer* owner, int count, const u8* ids) {
     u16 player;
     bool ok;
-    ok = fn_2_226CC(a, count, ids);
+    ok = RemoveTechniques(a, count, ids);
     HostSendEscaped(owner);
     player = owner->Base()->mId;
     if (BeginHostMsg(0x205)) {
@@ -197,7 +189,7 @@ static inline u8 TechniqueAt(TechniqueArray* a, int i) {
 
 #ifdef MODULE_SERVER
 // Forgets every technique but 3 and 4, telling the clients.
-void fn_4_E7648(TechniqueArray* a, SPlayer* owner) {
+void ForgetTechniquesBut3And4(TechniqueArray* a, SPlayer* owner) {
     u8 ids[0x30];
     int n = 0;
     for (u32 i = 0; i < (u32)a->mCount; i++) {
@@ -206,7 +198,7 @@ void fn_4_E7648(TechniqueArray* a, SPlayer* owner) {
             ids[n++] = id;
         }
     }
-    fn_2_22760(a, owner, n, ids);
+    RemoveTechniquesAndSend(a, owner, n, ids);
 }
 #endif
 
@@ -216,11 +208,11 @@ void ForgetTechniques9DToAF(TechniqueArray* a) {
     for (int i = 0; i < 0x13; i++) {
         ids[i] = 0x9D + i;
     }
-    fn_2_226CC(a, 0x13, ids);
+    RemoveTechniques(a, 0x13, ids);
 }
 
 // Copies the list to out (0x2E bytes, zero-filled); returns the count.
-int fn_2_22884(TechniqueArray* a, u8* out) {
+int SaveTechniqueList(TechniqueArray* a, u8* out) {
     int count = a->mCount;
     int i;
     int n = 0;
@@ -273,7 +265,7 @@ int TechniquesLearnedBetween(u8* out, int kind, u8 from, u8 to) {
 #endif
 
 // The number of techniques in a saved list.
-int fn_2_229F8(const u8* ids) {
+int SavedTechniqueCount(const u8* ids) {
     int n = 0;
     for (int i = 0; i < 0x2E; i++) {
         if (!ids[i]) {
@@ -354,7 +346,7 @@ void TechniqueArray::RemoveObserver(TechniqueArrayObserver* observer) {
     mObserver = 0;
 }
 
-extern "C" void fn_2_22B90(TechniqueArray* a) {
+extern "C" void NotifyTechniquesChanged(TechniqueArray* a) {
     if (a->mObserver) {
         a->mObserver->OnChanged(a);
     }

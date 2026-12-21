@@ -33,13 +33,13 @@ extern int lbl_804D6DB8;         // guidance count
 extern s16 gSocketRetryWait;
 s64 OSGetTime();
 int LoginVersionByte();               // version/region byte
-u8 fn_80023CDC();
+u8 AreDiscReadsDone();
 void fn_8002D210(int);
 void fn_8000D6F4(const char* text, int buttons, void* ctx, void (*cb)(SSocketMS*));
 void fn_8000C728(void* frame, const char* text, int a);
 char* strcpy(char* dst, const char* src); // strcpy
 void OSYieldThread();
-const char* fn_4_3250(int code);
+const char* ErrorCodeMessage(int code);
 int fn_4_145F4();                 // registered player count
 void* memset(void* p, int c, u32 n);
 int sprintf(char* buf, const char* fmt, ...);
@@ -227,7 +227,7 @@ void SSocketMS::StateOnline() {
 }
 
 void SSocketMS::StateFailed() {
-    if (lbl_804D7984 == 0 && fn_80023CDC()) {
+    if (lbl_804D7984 == 0 && AreDiscReadsDone()) {
         ShowFailure();
     }
 }
@@ -253,13 +253,13 @@ void SSocketMS::ShowFailure() {
     }
     mState = 7;
     if (mUnk148 == 0) {
-        fn_8000D6F4(fn_4_3250(mError), 3, this, OnFailureClosed);
+        fn_8000D6F4(ErrorCodeMessage(mError), 3, this, OnFailureClosed);
     } else {
         if (mError == 0x41C) {
-            const char* text = fn_4_3250(mError);
+            const char* text = ErrorCodeMessage(mError);
             fn_8000C728(lbl_804D6FB8, text, 1);
         } else {
-            const char* text = fn_4_3250(0x41B);
+            const char* text = ErrorCodeMessage(0x41B);
             fn_8000C728(lbl_804D6FB8, text, 1);
         }
         FinishFailure();

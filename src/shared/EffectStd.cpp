@@ -15,9 +15,9 @@
 extern "C" EffectModel* CreateModuleInstance(u32 id, int a, int b, int c);       // create a model (main.dol)
 extern "C" void AddToDrawList(EffectModel* model);                        // (main.dol)
 extern "C" EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int c);  // create a model group (main.dol)
-extern "C" void fn_8003238C(EffectModelGroup* group);                   // (main.dol)
+extern "C" void ModelGroupLoadModels(EffectModelGroup* group);                   // (main.dol)
 extern "C" void StartAnimGroup(EffectModelGroup* group);                   // (main.dol)
-extern "C" void fn_800325C4(EffectModelGroup* group, const Vec3* pos);  // place (main.dol)
+extern "C" void ModelGroupSetPos(EffectModelGroup* group, const Vec3* pos);  // place (main.dol)
 extern "C" void fn_80032728(EffectModelGroup* group, u8 variant);       // (main.dol)
 extern "C" void fn_8003A418(EffectModel* model, u8 variant);            // (main.dol)
 
@@ -66,12 +66,12 @@ void EffectStd::Start(const Vec3* pos) {
     scale.z = mScale.z;
     mModel = CreateAnimGroup(mId, 0, 0, 4);
     if (mModel) {
-        fn_8003238C(mModel);
+        ModelGroupLoadModels(mModel);
         if (!mModel->mCount) {
             return;
         }
         StartAnimGroup(mModel);
-        fn_800325C4(mModel, pos);
+        ModelGroupSetPos(mModel, pos);
         fn_80032728(mModel, mVariant);
         for (u32 i = 0; i < mModel->mCount; i++) {
             EffectModel* part = mModel->Part(i);

@@ -8,8 +8,6 @@
 #include "game/main/mpsStream.h"
 
 #ifdef MODULE_ALONE
-#define fn_4_17A7C fn_2_A7494
-#define fn_4_17C9C fn_2_A76B4
 #define fn_4_17CC8 fn_2_A76E0
 #endif
 
@@ -45,7 +43,7 @@ SAbioBoxStable::SAbioBoxStable(int a, u8 box, s8 kind, u16 count) : SAbioBox(a) 
 }
 
 // A new game: every box shut.
-extern "C" void fn_4_17A7C() {
+extern "C" void ResetBoxStates() {
     for (int i = 0; i < 250; i++) {
         gBoxStates[i] = 0;
     }
@@ -104,7 +102,7 @@ void SAbioBoxStable::Close() {
 }
 
 // The table, loaded and saved with the game.
-extern "C" void fn_4_17C9C(mpsStream* s) {
+extern "C" void SerializeBoxStates(mpsStream* s) {
     fn_800187B8(s, gBoxStates, 250);
 }
 

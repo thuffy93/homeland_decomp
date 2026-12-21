@@ -5,7 +5,7 @@
 
 extern "C" {
 void* memset(void* dst, int c, u32 n);
-void fn_800186B4(MemReader* reader); // hangs past the end
+void CheckMemReaderBounds(MemReader* reader); // hangs past the end
 }
 
 #define HANG() while (true) {}
@@ -60,7 +60,7 @@ u8 MsgQueue::BeginRead(MemReader** out, u32* size) {
     if (mReading) {
         HANG();
     }
-    fn_800186B4(&mReader);
+    CheckMemReaderBounds(&mReader);
     ((mpsStream*)&mReader)->ReadU32(size);
     if (*size == 0) {
         Reset();

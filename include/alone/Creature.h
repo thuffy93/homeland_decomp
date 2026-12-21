@@ -1,7 +1,6 @@
 // The alone names of the client names src/shared/Creature.cpp uses
 // (build/scratch/twinport.py). Include under MODULE_ALONE.
 #define fn_3_84C70 fn_2_1CDAC
-#define fn_3_84CF4 fn_2_1CE30
 #define fn_3_84D7C TechniqueFilterKind__Fi
 
 #define lbl_3_rodata_4AB78 lbl_2_rodata_319E0

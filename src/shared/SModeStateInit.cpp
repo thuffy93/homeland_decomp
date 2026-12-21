@@ -17,9 +17,9 @@ struct GridData;
 #endif
 extern "C" {
 void fn_4_6A12C(); // the network layer's frame (placeholder)
-void fn_800232C8();
-void fn_8002350C(int id, void (*done)(int, int, void*), int a, int b, int c); // loads a file by id
-void fn_8002D1BC(int a);
+void BeginDiscReads();
+void QueueDiscReadPartHeap2(int id, void (*done)(int, int, void*), int a, int b, int c); // loads a file by id
+void AddLoadingProgress(int a);
 void fn_80018378(void* p); // frees a block
 extern s32 lbl_804D6DA4;   // nonzero: two players
 }
@@ -95,20 +95,20 @@ void SModeStateInit::OnConnected(void* ctx, bool ok) {
 }
 
 void SModeStateInit::LoadFiles() {
-    fn_800232C8();
-    fn_8002350C((lbl_804D6DA4 ? 0 : -1) + 0x39A2, OnScript, 0, 0, 0);
-    fn_8002350C(0x39A3, OnGrid, 0, 0, 0);
+    BeginDiscReads();
+    QueueDiscReadPartHeap2((lbl_804D6DA4 ? 0 : -1) + 0x39A2, OnScript, 0, 0, 0);
+    QueueDiscReadPartHeap2(0x39A3, OnGrid, 0, 0, 0);
     mStep = 2;
 }
 
 void SModeStateInit::OnScript(int id, int size, void* data) {
     LoadScriptImage((u8*)data);
-    fn_8002D1BC(10);
+    AddLoadingProgress(10);
     fn_80018378(data);
 }
 
 void SModeStateInit::OnGrid(int id, int size, void* data) {
     SetCurrentGrid((GridData*)data);
-    fn_8002D1BC(10);
+    AddLoadingProgress(10);
     sInstance->mStep = 3;
 }

@@ -5,14 +5,14 @@
 
 // The kind's creature class (client Creature_2.cpp).
 #if defined(MODULE_ALONE)
-extern "C" int fn_2_1D610(int kind);
-#define KindClass fn_2_1D610
+extern "C" int CreatureKindClass(int kind);
+#define KindClass CreatureKindClass
 #elif defined(MODULE_SERVER)
-extern "C" int fn_4_E39A4(int kind);
-#define KindClass fn_4_E39A4
+extern "C" int CreatureKindClass(int kind);
+#define KindClass CreatureKindClass
 #else
-extern "C" int fn_3_85440(int kind);
-#define KindClass fn_3_85440
+extern "C" int CreatureKindClass(int kind);
+#define KindClass CreatureKindClass
 #endif
 
 struct LevelStats {

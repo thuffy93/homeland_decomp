@@ -11,16 +11,16 @@
 #include "game/main/Menu.h"
 
 extern "C" {
-void* fn_80009DEC(unsigned long size); // the frame heap (FrameManager.cpp)
+void* FrameCellAlloc(unsigned long size); // the frame heap (FrameManager.cpp)
 // Draws a window background (Frame.cpp).
 void DrawWindowBack(int a, TextColor color, int style, const int* rect);
 // 2D drawing (Font.cpp, unk_8002EF60).
 void InitFontCaption(int a, int width, int height);
-void fn_8002F108();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FC38();
-void fn_8002FC3C(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
-void fn_8002FF78();
+void EndPrims2D();
+void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
+void SetScreenProjection();
 long labs(long x);
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
@@ -55,7 +55,7 @@ MenuFrame::~MenuFrame() {
 }
 
 void* MenuFrame::operator new(unsigned long size) {
-    return fn_80009DEC(size);
+    return FrameCellAlloc(size);
 }
 
 void MenuFrame::Init(const MenuPoint& pos, const MenuPoint& size, Menu* menu,
@@ -79,7 +79,7 @@ void MenuFrame::Init(const MenuPoint& pos, const MenuPoint& size, Menu* menu,
 }
 
 void MenuFrame::DrawWindow() {
-    fn_8002FF78();
+    SetScreenProjection();
     if (mAnimate) {
         if (mOpenTimer != 0 && --mOpenTimer != 0) {
             int hw = labs(mRight - mX) / 8;
@@ -102,13 +102,13 @@ void MenuFrame::DrawWindow() {
         if (mShowArrow) {
             s16 x = (mX + mRight) / 2;
             s16 y = mBottom + 4;
-            fn_8002FF78();
-            fn_8002F108();
+            SetScreenProjection();
+            Setup2DTexturedTinted();
             static const TextColor arrow = {0xFF, 0xFF, 0xFF, 0xC8};
             fn_8002FAA4(1, 3, arrow);
             int ay = y + mArrowFrame;
-            fn_8002FC3C(lbl_800F47C8, x - 12, ay - 12, x + 12, ay + 12, 0);
-            fn_8002FC38();
+            EmitTexQuadS16(lbl_800F47C8, x - 12, ay - 12, x + 12, ay + 12, 0);
+            EndPrims2D();
         }
     }
     SetTextSize(mFontSize);
@@ -123,10 +123,10 @@ void MenuFrame::BeginText() const {
 }
 
 void MenuFrame::DrawIcon(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags) {
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FAA4(1, 3, WindowColor(this));
-    fn_8002FC3C(texture, x0, y0, x1, y1, flags);
-    fn_8002FC38();
+    EmitTexQuadS16(texture, x0, y0, x1, y1, flags);
+    EndPrims2D();
 }
 
 void MenuFrame::SetTimeout(s16 frames, s8 fixed) {

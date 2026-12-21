@@ -11,7 +11,7 @@
 extern "C" {
 void fn_8002D19C();
 void fn_80006350(void (*done)(int result)); // saves (main.dol)
-MenuStack* fn_80015538(int player);
+MenuStack* MenuStackForPlayer(int player);
 extern const char* lbl_804D9670; // the title
 extern const char* lbl_804D9674; // the question
 }
@@ -145,7 +145,7 @@ static void OnAddressSaved(int result) {
 }
 
 void CModeStateInputServerIP::AskBack() {
-    MenuStack* stack = fn_80015538(0);
+    MenuStack* stack = MenuStackForPlayer(0);
     new MenuYesNo(sPos, this, stack, OnBack, 1, sQuestion, 1, 0);
     mState = 4;
 }

@@ -20,7 +20,7 @@ void fn_80028E48(int id, int slot);           // loads a tune
 void fn_800297D8(int id, int volume, int frames); // sets a tune's volume
 void fn_80028E1C();
 void fn_800295C0(u8 on);
-u8 fn_80023DD4();                             // the game is paused
+u8 IsDiscDriveError();                             // the game is paused
 void fn_80029A78(int id, int a, int b, s16 d, u8 c, u8 e); // plays a sound
 void fn_8002A3F8(int id, const Vec3& pos, int volume, int delay, int a);
 void fn_80029D50(int id);
@@ -400,7 +400,7 @@ extern "C" void PlaySituationTune() {
 // Stops the music while paused.
 extern "C" void UpdateMusicPause() {
     u8 resume = 0;
-    if (fn_80023DD4()) {
+    if (IsDiscDriveError()) {
         if (!sPaused) {
             sPaused = 1;
             fn_3_83908(sPlaying);

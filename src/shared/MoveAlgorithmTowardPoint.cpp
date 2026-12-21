@@ -5,7 +5,7 @@
 
 extern "C" {
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-f32 fn_8000874C(const Vec2* from, const Vec2* to); // distance
+f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
 }
 
 // A script value (as in RandomScript145948.cpp).
@@ -50,7 +50,7 @@ void MoveAlgorithmTowardPoint::Update() {
     if (!((Camera*)mOwner->mZone)->GetField()) {
         HANG();
     }
-    f32 dist = fn_8000874C(&mOwner->mPos, &mPoint);
+    f32 dist = Vec2Distance(&mOwner->mPos, &mPoint);
     f32 distance = dist;
     if (dist <= 0.5f) {
         f32 angle;

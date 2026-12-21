@@ -798,8 +798,8 @@ extern "C" void ApplyKind0C(ActionTarget* t, CCreature* actor, int frame, const 
 extern "C" {
 void fn_3_2C568(CMyPlayer* p, int amount, int delay); // sets the money (CMyPlayer_2.cpp)
 void TakeOffItem(CMyPlayer* p, Item* item, int frames); // takes an item off (CMyPlayer_2.cpp)
-CNetPlayer* fn_3_33654(CCreature* c);                  // as a remote player (CNetPlayer.cpp)
-void fn_3_33318(CNetPlayer* p, int item, int frames);  // takes an item off (CNetPlayer.cpp)
+CNetPlayer* ToNetPlayer(CCreature* c);                  // as a remote player (CNetPlayer.cpp)
+void NetPlayerUnequip(CNetPlayer* p, int item, int frames);  // takes an item off (CNetPlayer.cpp)
 }
 CMyPlayer* ToMyPlayer(CControllablePlayer* player);
 
@@ -859,8 +859,8 @@ extern "C" void ApplyKind0F(ActionTarget* t, CCreature* actor, int frame, const 
             Item* item = me->GetEquipped(r.mSlot);
             TakeOffItem(me, item, frame);
         } else if (target->mType == 0x4013) {
-            CNetPlayer* other = fn_3_33654(target);
-            fn_3_33318(other, ((u16*)((CCreature*)other)->GetWeapon())[r.mSlot], frame);
+            CNetPlayer* other = ToNetPlayer(target);
+            NetPlayerUnequip(other, ((u16*)((CCreature*)other)->GetWeapon())[r.mSlot], frame);
         } else {
             while (true) {
             }
@@ -1577,7 +1577,7 @@ extern const int lbl_3_rodata_26DF4;
 extern const int lbl_3_rodata_2695C;
 extern const char* const gMsgFieldReflectEnd;
 extern "C" {
-int fn_3_3A794(u8 condition, const ActionParam* param);     // (placeholder)
+int ConditionName(u8 condition, const ActionParam* param);     // (placeholder)
 void fn_3_108B0(ActionTarget* t, CCreature* actor, int frame, int b);
 }
 
@@ -1707,7 +1707,7 @@ extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, int frame, const 
             break;
         case 1:
             e.mId = 0x64;
-            e.unk8 = fn_3_3A794(TD(t, u8, 0x8), param);
+            e.unk8 = ConditionName(TD(t, u8, 0x8), param);
             target->StartEffect(&e);
             break;
         case 2:

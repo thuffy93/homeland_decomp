@@ -18,7 +18,7 @@ void fn_8001B56C(int n, char* out); // formats a number (main.dol)
 extern TextColor lbl_804D5C8C;      // label colour
 extern TextColor lbl_804D5C98;      // gain colour
 extern MenuPoint lbl_804D91A8;      // a window border's size (main.dol), placeholder
-MenuStack* fn_80015538(int player); // the player's menu stack (main.dol)
+MenuStack* MenuStackForPlayer(int player); // the player's menu stack (main.dol)
 }
 extern CCreature* gLocalPlayer;
 
@@ -128,7 +128,7 @@ MenuLevelUp::~MenuLevelUp() {
     if (gLocalPlayer) {
         ((CMenuOwner*)gLocalPlayer)->UnlockMenus();
     } else {
-        u8* stack = (u8*)fn_80015538(0);
+        u8* stack = (u8*)MenuStackForPlayer(0);
         stack[0x84] = 1; // menus unlocked
     }
     if (mTechFrame) {

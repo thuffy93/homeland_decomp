@@ -17,7 +17,7 @@
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
-void fn_2_223B8(void* obj, SCreature* owner, int a); // the object at SPlayer+0x490 (placeholder)
+void SyncTechniquesToLevel(void* obj, SCreature* owner, int a); // the object at SPlayer+0x490 (placeholder)
 void StopFollowingLeader(SPlayer* p);                          // (SPlayer.cpp; placeholder)
 SZone* fn_2_1017EC(int map);                          // the zone of a map (placeholder)
 extern int lbl_804D6DA4;
@@ -50,7 +50,7 @@ SFellow::SFellow(int name) : SPlayer(0x8014, name, CitizenName(name)) {
     if (lbl_804D6DA4 != 0) {
         HANG();
     }
-    fn_2_223B8(m490, this, 0);
+    SyncTechniquesToLevel(m490, this, 0);
 }
 
 SFellow::~SFellow() {

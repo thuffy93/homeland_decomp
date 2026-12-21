@@ -9,8 +9,8 @@
 #include "game/Effect.h"
 
 extern "C" {
-bool fn_3_93CD0(void* o);   // add to the object list (0: it is full)
-void fn_3_93DB0(void* o); // remove from the object list
+bool AddPooledObject(void* o);   // add to the object list (0: it is full)
+void RemovePooledObject(void* o); // remove from the object list
 void DestroyInstance(EffectModel* model);
 void DestroyAnimGroup(EffectModelGroup* group);
 }
@@ -23,13 +23,13 @@ Effect::Effect() {
     mTime = 0;
     mPlain = 0;
     mModel = 0;
-    if (!fn_3_93CD0(this)) {
+    if (!AddPooledObject(this)) {
         mAlive = 0;
     }
 }
 
 Effect::~Effect() {
-    fn_3_93DB0(this);
+    RemovePooledObject(this);
     if (mPlain) {
         DestroyInstance(mPlain);
         mPlain = 0;

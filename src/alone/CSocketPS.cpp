@@ -4,8 +4,8 @@
 // (tools/gen_ps_readers.py --alone). NONMATCHING: PsOn_0171 as in client.
 // alone.rel helpers used by the shared code
 #define PS_FIND_OBJECT fn_2_44538
-#define PS_GET_NET_STATE fn_2_92A10
-#define PS_ON_MODE11 fn_2_90FAC
+#define PS_GET_NET_STATE SocketStatus
+#define PS_ON_MODE11 GameModeOnSaveSettings
 #define PS_SYSTEM_TEXTS lbl_2_data_1AFB8
 #define PS_WAIT_FRAME_TIME lbl_2_rodata_3AA24
 

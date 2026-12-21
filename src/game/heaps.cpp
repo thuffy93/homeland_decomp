@@ -20,20 +20,20 @@ void OSFreeToHeap(OSHeapHandle heap, void* ptr);
 long OSReferentCellSize(void* ptr);
 
 void* fn_80017D84(void);
-void* fn_80017DDC(u32 size, void* buffer, u32 bufferSize);
+void* PlacementAlloc(u32 size, void* buffer, u32 bufferSize);
 void fn_80017E38(void* p);
 void fn_80017E58(void);
 u8 fn_80017F44(void);
-void fn_80017F5C(int layout);
-int fn_80018048(int heap, u32 size);
-int fn_8001818C(int heap, u8 clearTable);
-u8 fn_80018224(void* p, int heap);
+void RelayoutHeaps(int layout);
+int CreateArenaHeap(int heap, u32 size);
+int DestroyArenaHeap(int heap, u8 clearTable);
+u8 IsInHeap(void* p, int heap);
 void* fn_800182A8(int heap, u32 size);
 void fn_80018378(void* p);
-void fn_80018438(void);
+void ClearTrackedAllocs(void);
 void fn_80018460(void* p);
 void fn_800184C0(void* p);
-bool fn_80018544(void* p);
+bool IsTrackedAlloc(void* p);
 }
 
 #define HEAP_COUNT 6
@@ -66,7 +66,7 @@ void* operator new(unsigned long size, int heap) {
 }
 
 // Placement allocation into a caller's buffer.
-extern "C" void* fn_80017DDC(u32 size, void* buffer, u32 bufferSize) {
+extern "C" void* PlacementAlloc(u32 size, void* buffer, u32 bufferSize) {
     if (buffer) {
         if (size > bufferSize) {
             while (true) {
@@ -92,18 +92,18 @@ extern "C" void fn_80017E58(void) {
             sHeapLo[i] = 0;
             sHeapHi[i] = 0;
         }
-        fn_80018438();
+        ClearTrackedAllocs();
         void* lo = OSGetArenaLo();
         void* hi = OSGetArenaHi();
         if ((u32)hi > ARENA_END) {
             hi = (void*)ARENA_END;
         }
         OSSetArenaLo(OSInitAlloc(lo, hi, HEAP_COUNT));
-        fn_80018048(0, 0x100);
-        fn_80018048(1, 0xA0000);
-        fn_80018048(2, 0xE10000);
-        fn_80018048(3, 0x64000);
-        fn_80018048(4, 0xFFFFFFFF);
+        CreateArenaHeap(0, 0x100);
+        CreateArenaHeap(1, 0xA0000);
+        CreateArenaHeap(2, 0xE10000);
+        CreateArenaHeap(3, 0x64000);
+        CreateArenaHeap(4, 0xFFFFFFFF);
         sInitialized = 1;
     }
 }
@@ -113,27 +113,27 @@ extern "C" u8 fn_80017F44(void) {
 }
 
 // Re-lays out heaps 2-4.
-extern "C" void fn_80017F5C(int layout) {
+extern "C" void RelayoutHeaps(int layout) {
     switch (layout) {
     case 0x3C0F:
-        fn_80018048(2, 0x120000);
-        fn_80018048(3, 0);
-        fn_80018048(4, 0xFFFFFFFF);
+        CreateArenaHeap(2, 0x120000);
+        CreateArenaHeap(3, 0);
+        CreateArenaHeap(4, 0xFFFFFFFF);
         break;
     case 0x3C10:
-        fn_80018048(2, 0xE10000);
-        fn_80018048(3, 0x64000);
-        fn_80018048(4, 0xFFFFFFFF);
+        CreateArenaHeap(2, 0xE10000);
+        CreateArenaHeap(3, 0x64000);
+        CreateArenaHeap(4, 0xFFFFFFFF);
         break;
     case 0x3C11:
-        fn_80018048(2, 0xD80000);
-        fn_80018048(3, 0);
-        fn_80018048(4, 0xFFFFFFFF);
+        CreateArenaHeap(2, 0xD80000);
+        CreateArenaHeap(3, 0);
+        CreateArenaHeap(4, 0xFFFFFFFF);
         break;
     case 0x3C12:
-        fn_80018048(2, 0x1080000);
-        fn_80018048(3, 0xFFFFFFFF);
-        fn_80018048(4, 0);
+        CreateArenaHeap(2, 0x1080000);
+        CreateArenaHeap(3, 0xFFFFFFFF);
+        CreateArenaHeap(4, 0);
         break;
     default:
         while (true) {
@@ -142,7 +142,7 @@ extern "C" void fn_80017F5C(int layout) {
 }
 
 // Creates the heap from the arena (size 0xFFFFFFFF: all of it).
-extern "C" int fn_80018048(int heap, u32 size) {
+extern "C" int CreateArenaHeap(int heap, u32 size) {
     if (sHeaps[heap] != -1) {
         return 0;
     }
@@ -187,12 +187,12 @@ extern "C" int fn_80018048(int heap, u32 size) {
 }
 
 // Destroys the heap, which must be the last one carved from the arena.
-extern "C" int fn_8001818C(int heap, u8 clearTable) {
+extern "C" int DestroyArenaHeap(int heap, u8 clearTable) {
     if (sHeaps[heap] == -1) {
         return 0;
     }
     if (clearTable) {
-        fn_80018438();
+        ClearTrackedAllocs();
     }
     if (sHeapHi[heap] == (u32)OSGetArenaLo()) {
         OSDestroyHeap(sHeaps[heap]);
@@ -206,8 +206,8 @@ extern "C" int fn_8001818C(int heap, u8 clearTable) {
 }
 
 // Whether p belongs to the heap.
-extern "C" u8 fn_80018224(void* p, int heap) {
-    if (fn_80018544(p)) {
+extern "C" u8 IsInHeap(void* p, int heap) {
+    if (IsTrackedAlloc(p)) {
         return heap == TRACKED_HEAP;
     }
     u8 in = 0;
@@ -269,7 +269,7 @@ extern "C" void fn_80018378(void* p) {
     }
 }
 
-extern "C" void fn_80018438(void) {
+extern "C" void ClearTrackedAllocs(void) {
     for (int i = 0; i < TABLE_SIZE; i++) {
         sTracked[i] = 0;
     }
@@ -299,7 +299,7 @@ extern "C" void fn_800184C0(void* p) {
     }
 }
 
-extern "C" bool fn_80018544(void* p) {
+extern "C" bool IsTrackedAlloc(void* p) {
     for (int i = 0; i < TABLE_SIZE; i++) {
         if (sTracked[i] == p) {
             return true;

@@ -9,12 +9,12 @@
 #include "game/Random.h"
 
 extern "C" {
-f32 fn_8000874C(const Vec2* from, const Vec2* to); // distance
+f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
 void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y)
-s16 fn_8001A888(Random* r, s16 lo, s16 hi);  // lo..hi
-f32 fn_8001AB40(Random* r, f32 range);       // a spread in -range..range
+s16 RandomRangeS16(Random* r, s16 lo, s16 hi);  // lo..hi
+f32 RandomSpreadF32(Random* r, f32 range);       // a spread in -range..range
 }
 f32 NormalizeAngle(f32 angle);
 bool IsAngleNear(f32 a, f32 b, f32 tolerance);
@@ -199,15 +199,15 @@ void MoveAlgorithmWandering::Update() {
     }
     if (mTimer <= 0) {
         if ((mOwner->mType & 0x20) && fn_8001A740(&lbl_801ACAA4, 0x16) && !mRested) {
-            mRest = fn_8001A888(&lbl_801ACAA4, 0x3C, 0x96);
+            mRest = RandomRangeS16(&lbl_801ACAA4, 0x3C, 0x96);
             mOwner->StartAction();
             return;
         }
         mRested = 0;
         angle.value = AngleTo(&mOwner->mPos, &mHome);
-        angle += fn_8001AB40(&lbl_801ACAA4, 1.5707964f);
+        angle += RandomSpreadF32(&lbl_801ACAA4, 1.5707964f);
         mTarget = mHome;
-        fn_800088D0(&mTarget, &angle.value, mRadius);
+        StepAlongAnglePtr(&mTarget, &angle.value, mRadius);
         Retarget();
         direct = 1;
         moved = 1;
@@ -225,7 +225,7 @@ void MoveAlgorithmWandering::Update() {
     if (!((Camera*)zone)->GetField()) {
         HANG();
     }
-    fn_800088D0(&pos, &mOwner->mFacing, step);
+    StepAlongAnglePtr(&pos, &mOwner->mFacing, step);
     fn_80008E84(&at, &pos);
     SCreature* owner = mOwner;
     if (!Blocked4(zone, &at, &owner->mArea, owner->Base()->mRadius)) {
@@ -257,7 +257,7 @@ void MoveAlgorithmWandering::Update() {
         mStuck = 0;
         if (moved) {
             if (direct) {
-                fn_800088D0(&mOwner->mPos, &facing, distance);
+                StepAlongAnglePtr(&mOwner->mPos, &facing, distance);
                 mOwner->mZone->Touch();
                 SendWalk(mOwner, &facing, &mVia);
                 SlideMoved(mOwner);
@@ -265,7 +265,7 @@ void MoveAlgorithmWandering::Update() {
                 MoveBy(&facing, distance);
             }
         } else {
-            fn_800088D0(&mOwner->mPos, &facing, distance);
+            StepAlongAnglePtr(&mOwner->mPos, &facing, distance);
         }
         return;
     }
@@ -283,7 +283,7 @@ void MoveAlgorithmWandering::Update() {
 // Picks a new target time and a waypoint on the way (a blocked way ends the
 // waypoint early).
 void MoveAlgorithmWandering::Retarget() {
-    f32 distance = fn_8000874C(&mOwner->mPos, &mTarget);
+    f32 distance = Vec2Distance(&mOwner->mPos, &mTarget);
     Angle angle;
     f32 dir;
     fn_800087E0(&dir, &mOwner->mPos, &mTarget);
@@ -293,7 +293,7 @@ void MoveAlgorithmWandering::Retarget() {
         distance = 45.0f * distance / mTimer;
         mViaTimer = distance / mOwner->Base()->WalkSpeed(0);
         mVia = mOwner->mPos;
-        fn_800088D0(&mVia, &angle.value, distance);
+        StepAlongAnglePtr(&mVia, &angle.value, distance);
     } else {
         mViaTimer = mTimer;
         mVia = mTarget;
@@ -301,12 +301,12 @@ void MoveAlgorithmWandering::Retarget() {
     int frames = mOwner->mZone->mFrames;
     f32 step = mOwner->Base()->WalkSpeed(0);
     step *= frames;
-    f32 far = fn_8000874C(&mOwner->mPos, &mVia);
+    f32 far = Vec2Distance(&mOwner->mPos, &mVia);
     if (far >= 2.0f * step) {
         Vec2 p = mOwner->mPos;
         Vec2 last = p;
         for (;;) {
-            fn_800088D0(&p, &angle.value, step);
+            StepAlongAnglePtr(&p, &angle.value, step);
             if (!mOwner->V58(mOwner->mZone, &p)) {
                 Vec2* pos = &mOwner->mPos;
                 bool same = 0;
@@ -317,12 +317,12 @@ void MoveAlgorithmWandering::Retarget() {
                     mViaTimer = mTimer;
                     mVia = mTarget;
                 } else {
-                    mViaTimer = fn_8000874C(pos, &last) / step;
+                    mViaTimer = Vec2Distance(pos, &last) / step;
                     mVia = last;
                 }
                 break;
             }
-            if (far < fn_8000874C(&mOwner->mPos, &p)) {
+            if (far < Vec2Distance(&mOwner->mPos, &p)) {
                 break;
             }
             last = p;
@@ -337,7 +337,7 @@ void MoveAlgorithmWandering::Retarget() {
 // script's "behave".
 void MoveAlgorithmWandering::GiveUp() {
     SMonster* monster = AsMonster(mOwner);
-    if (monster && fn_8000874C(&monster->mPos, &monster->mHome) > 2.5f * mRadius) {
+    if (monster && Vec2Distance(&monster->mPos, &monster->mHome) > 2.5f * mRadius) {
         monster->mHome = monster->mPos;
         monster->mStayHome = 1;
         SetHome();
@@ -361,9 +361,9 @@ static void FindOpenDir(Angle* out, MoveAlgorithmWandering* self, f32 step) {
             sign = -1;
         }
         angle += 0.34906587f * (f32)((i / 2 + 1) * sign);
-        fn_800088D0(&p, &angle.value, step);
+        StepAlongAnglePtr(&p, &angle.value, step);
         fn_80008E84(&at, &p);
-        if (fn_8000874C(&p, &self->mHome) > self->mRadius) {
+        if (Vec2Distance(&p, &self->mHome) > self->mRadius) {
             continue;
         }
         if (!WalkTo(self->mOwner, (int)zone, &self->mOwner->mPos, &p, 0)) {

@@ -14,11 +14,11 @@
 #include "game/TargetFilter.h"
 
 extern "C" {
-f32 fn_8000874C(const Vec2* from, const Vec2* to); // distance
+f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
 void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y)
-f32 fn_80008CAC(const Vec2* p, const Vec2* a, const Vec2* b); // distance from a segment (placeholder)
+f32 DistanceToSegment(const Vec2* p, const Vec2* a, const Vec2* b); // distance from a segment (placeholder)
 }
 f32 NormalizeAngle(f32 angle);
 bool IsAngleNear(f32 a, f32 b, f32 tolerance);
@@ -33,12 +33,12 @@ void SlideMoved(SCreature* creature);             // alone 0xAD5D0 (placeholder)
 int BrainKind(void* brain);                       // alone 0xC7B7C (placeholder)
 #ifdef MODULE_SERVER
 #define TeamMates fn_4_E3A70
-#define CreatureAt fn_4_E4C48
+#define CreatureAt IsCreatureWayBlocked
 #else
 #define TeamMates fn_2_1D6DC
-#define CreatureAt fn_2_1EB00
+#define CreatureAt IsCreatureWayBlocked
 #endif
-// Creature_2.cpp's fn_3_8550C (same team) and fn_2_1EB00 (a creature there).
+// Creature_2.cpp's fn_3_8550C (same team) and IsCreatureWayBlocked (a creature there).
 extern "C" u8 TeamMates(CCreature* a, CCreature* b);
 extern "C" u8 CreatureAt(CCreature* c, const Vec2* to);
 extern s8 gWorldFlagA;
@@ -101,7 +101,7 @@ static inline void FaceAngle(SCreature* owner, f32 angle) {
 
 // One of 16 directions at random.
 static inline void TurnRandom(MoveAlgorithm* m) {
-    u8 n = fn_8001A830(&lbl_801ACAA4, 0, 15);
+    u8 n = RandomRangeU8(&lbl_801ACAA4, 0, 15);
     f32 a = 6.2831855f * n;
     a *= 0.0625f;
     f32 angle = NormalizeAngle(a);
@@ -141,7 +141,7 @@ void MoveAlgorithm::Sidestep() {
     u32 frames = mOwner->mZone->mFrames;
     f32 speed = SpeedOf(mOwner);
     Vec2 to = mOwner->mPos;
-    fn_800088D0(&to, &mOwner->mFacing, speed * frames);
+    StepAlongAnglePtr(&to, &mOwner->mFacing, speed * frames);
     if (CanWalkTo(mOwner, mOwner->mZone, &to, 0) && !IsBlockedAt(mOwner, &to)) {
         mOwner->mPos = to;
         SendPos();
@@ -150,7 +150,7 @@ void MoveAlgorithm::Sidestep() {
     to = mOwner->mPos;
     Vec2 p = to;
     for (u32 i = 0; i < frames; i++) {
-        fn_800088D0(&p, &mOwner->mFacing, speed);
+        StepAlongAnglePtr(&p, &mOwner->mFacing, speed);
         if (CanWalkTo(mOwner, mOwner->mZone, &p, 0) && !CreatureAt(mOwner->Base(), &p)) {
             to = p;
         } else {
@@ -180,7 +180,7 @@ void MoveAlgorithm::Walk() {
     f32 step = mOwner->Base()->WalkSpeed(0);
     step *= frames;
     Vec2 to = mOwner->mPos;
-    fn_800088D0(&to, &mOwner->mFacing, step);
+    StepAlongAnglePtr(&to, &mOwner->mFacing, step);
     mWalked += (u32)step;
     if ((u32)mWalked > 30) {
         int mode = 1;
@@ -236,7 +236,7 @@ void MoveAlgorithm::OnConfused() {
         SCreature* c = (SCreature*)*it.mCur;
         if (!TeamMates(mOwner->Base(), c->Base()) && SameSide(mOwner->Base(), c->Base()) && c->mHp > 0
             && c != mOwner && c->GetMark(&mark)) {
-            f32 d = fn_8000874C(&mOwner->mPos, &mark);
+            f32 d = Vec2Distance(&mOwner->mPos, &mark);
             if (d < best) {
                 best = d;
                 bestPos = mark;
@@ -261,7 +261,7 @@ void MoveAlgorithm::MoveBy(const f32* angle, f32 distance) {
     if (!(owner->mFlags23 & 0x10)) {
         owner->mFacing = *angle;
     }
-    fn_800088D0(&mOwner->mPos, angle, distance);
+    StepAlongAnglePtr(&mOwner->mPos, angle, distance);
     SendPos();
 }
 
@@ -361,7 +361,7 @@ SCreature* MoveAlgorithm::FindWatched(SCreature* owner, f32 range) {
         found[count] = c;
         hidden[count] = 0;
         for (int j = 0; j < i; j++) {
-            f32 d = fn_80008CAC(&near[j]->mPos, &pos, &cp);
+            f32 d = DistanceToSegment(&near[j]->mPos, &pos, &cp);
             if (d >= 0.0f && d < radius + near[j]->Base()->mRadius) {
                 hidden[count] = 1;
                 break;
@@ -415,7 +415,7 @@ int MoveAlgorithm::SortByReach(SCreature* c, SCreature** out, f32 range) {
 
 void MoveAlgorithm::MoveToward(const Vec2* to, f32 margin, int flag) {
     SZone* zone = mOwner->mZone;
-    f32 distance = fn_8000874C(&mOwner->mPos, to) - margin;
+    f32 distance = Vec2Distance(&mOwner->mPos, to) - margin;
     Angle dir;
     f32 d;
     fn_800087E0(&d, &mOwner->mPos, to);
@@ -473,9 +473,9 @@ u8 MoveAlgorithm::Steer(Angle dir, int flag, Vec2* to, f32 step, f32 distance) {
     }
     if (mOwner->V54(mOwner->mZone, step, &dir.value, &dir.value, &distance, mode, flag)) {
         Vec2 p = mOwner->mPos;
-        fn_800088D0(&p, &dir.value, distance);
-        f32 now = fn_8000874C(&mOwner->mPos, to);
-        if (fn_8000874C(&p, to) < now) {
+        StepAlongAnglePtr(&p, &dir.value, distance);
+        f32 now = Vec2Distance(&mOwner->mPos, to);
+        if (Vec2Distance(&p, to) < now) {
             if ((distance > 1.0 && mode == 0) || mode == 2) {
                 MoveBy(&dir.value, distance);
                 m8 = 0;
@@ -517,9 +517,9 @@ u8 MoveAlgorithm::Steer(Angle dir, int flag, Vec2* to, f32 step, f32 distance) {
 u8 MoveAlgorithm::Straight(Angle dir, int flag, Vec2* to, f32 step, f32 distance) {
     if (mOwner->V54(mOwner->mZone, step, &dir.value, &dir.value, &distance, 2, flag)) {
         Vec2 p = mOwner->mPos;
-        fn_800088D0(&p, &dir.value, distance);
-        f32 now = fn_8000874C(&mOwner->mPos, to);
-        if (fn_8000874C(&p, to) < now) {
+        StepAlongAnglePtr(&p, &dir.value, distance);
+        f32 now = Vec2Distance(&mOwner->mPos, to);
+        if (Vec2Distance(&p, to) < now) {
             MoveBy(&dir.value, distance);
             m8 = 0;
             mA = 0;
@@ -541,7 +541,7 @@ u8 MoveAlgorithm::HitWall(f32 distance) {
     SZone* zone = mOwner->mZone;
     f32 step = SlideStep(mOwner, distance);
     Vec2 p = mOwner->mPos;
-    fn_800088D0(&p, &mOwner->mFacing, step);
+    StepAlongAnglePtr(&p, &mOwner->mFacing, step);
     Vec3 at;
     fn_80008E84(&at, &p);
     SCreature* owner = mOwner;

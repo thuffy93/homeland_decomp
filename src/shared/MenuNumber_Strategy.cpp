@@ -15,9 +15,9 @@ static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 
 extern "C" {
 int sprintf(char* s, const char* format, ...);
-void fn_8002F36C();
+void Setup2DColoredDepth();
 void fn_8002FFD4();
-void fn_8002F5A4(s16 x, s16 y, int z, u16 w, u16 h, const TextColor* color);
+void DrawFilledRect(s16 x, s16 y, int z, u16 w, u16 h, const TextColor* color);
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 double pow(double x, double y);
@@ -99,8 +99,8 @@ int MenuNumber::Strategy::Input(int sel, PlayerPad* pad) {
 void MenuNumber::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     static const TextColor sCursor = {0xFF, 0x64, 0x64, 0xC8};
     TextColor cursor = sCursor;
-    fn_8002F36C();
-    fn_8002F5A4(pos.x + 0.45f * (f32)(int)(mFontSize * (mInput.mCount - mInput.mCursor)), pos.y, 0,
+    Setup2DColoredDepth();
+    DrawFilledRect(pos.x + 0.45f * (f32)(int)(mFontSize * (mInput.mCount - mInput.mCursor)), pos.y, 0,
                 0.5f * mFontSize, mFontSize, &cursor);
     fn_8002FFD4();
     lbl_804D7CDC = (s16)mFontSize << 4;

@@ -148,14 +148,14 @@ u32 strlen(const char* s);
 char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
 void* memcpy(void* dst, const void* src, u32 n);
-void fn_4_99890(GodState* s, const char* text);
+void GodShowMessage(GodState* s, const char* text);
 void AttractWanderingMonsters(SCreature* c);
-int fn_8001AB0C(Random* r, int range);
+int RandomSpreadInt(Random* r, int range);
 int fn_8001BCF4(int a, int port, void (*change)(void), void (*done)(void), int b, int c, int d, int e);
 const char* fn_8001C28C(void);
-void fn_4_9CE34(const char* text, char* out); // GodCmiRingChase
-void fn_4_138F8(void* to, const char* b, int c, int d);
-void fn_4_139B0(const char* text, int a, int b, int c);
+void FormatHostSpeech(const char* text, char* out); // GodCmiRingChase
+void HostSayToPlayer(void* to, const char* b, int c, int d);
+void HostLogLine(const char* text, int a, int b, int c);
 u8 fn_4_6D3A8(int a);
 void fn_4_6D424(void);
 void fn_8001BF98(int port);
@@ -339,7 +339,7 @@ int StartMiracle(u32 i, MenuStack* stack) {
     case 3:
         break;
     case 2:
-        fn_4_99890((GodState*)gActingList.mState, lbl_4_rodata_26334);
+        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_26334);
         break;
     case 6:
         return 0;
@@ -469,7 +469,7 @@ int ConfirmMiracle(Menu* menu) {
         text = lbl_4_rodata_26368;
         break;
     }
-    fn_4_99890((GodState*)gActingList.mState, text);
+    GodShowMessage((GodState*)gActingList.mState, text);
     fn_80029D18(0x11);
     return 0;
 }
@@ -796,7 +796,7 @@ int CastLightning(int i) {
     }
     k = &kinds[i - 2];
     effect = k->mEffect;
-    amount = k->mBase + fn_8001AB0C(&lbl_801ACAA4, k->mRange);
+    amount = k->mBase + RandomSpreadInt(&lbl_801ACAA4, k->mRange);
     kind = c->unk2;
     PhenomenonLightning p(3, amount, VariantA(0x75, kind) + VariantB(0xA4, kind), 0, AttackInfo(0x384, 1, 0, 0, 0, 0));
     TechniqueMsg msg;
@@ -979,15 +979,15 @@ static void OnWhisperDone() {
     if (strlen(fn_8001C28C()) != 0) {
         char text[0x74];
         char line[0x74];
-        fn_4_9CE34(fn_8001C28C(), text);
+        FormatHostSpeech(fn_8001C28C(), text);
         if (sWhisperTo != 0xFFFF) {
             SPlayer* p = (SPlayer*)FindPlayer(sWhisperTo);
             if (p != 0) {
-                fn_4_138F8(p, lbl_4_rodata_2639C, 0, 1);
-                fn_4_138F8(p, text, 0, 0);
+                HostSayToPlayer(p, lbl_4_rodata_2639C, 0, 1);
+                HostSayToPlayer(p, text, 0, 0);
                 sprintf(line, lbl_4_rodata_263A0, ((SCreature*)p)->GetName());
-                fn_4_139B0(line, 0, 0, 1);
-                fn_4_139B0(text, 0, 0, 1);
+                HostLogLine(line, 0, 0, 1);
+                HostLogLine(text, 0, 0, 1);
                 if (((GodState*)gActingList.mState)->GetId() == 3) {
                     Vec2 at = ((SCreature*)p)->mPos;
                     StartEffect(0xA, &at);
@@ -1044,7 +1044,7 @@ void ShowChase(u8 send, SPlayer* to) {
         HANG();
     }
     if (n == 0) {
-        fn_4_99890((GodState*)gActingList.mState, lbl_4_rodata_26348);
+        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_26348);
         return;
     }
     for (int i = 0; i < n; i++) {
@@ -1084,24 +1084,24 @@ int OnChase(void* user, MenuGodTechChase* menu) {
     }
     SCreature* c = (SCreature*)fn_8001983C(gNetObjects, menu->mStrategy.SelectedId());
     if (c == 0) {
-        fn_4_99890((GodState*)gActingList.mState, lbl_4_rodata_26318);
+        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_26318);
         return 1;
     }
     if (c->mFlags48 != 0) {
-        fn_4_99890((GodState*)gActingList.mState, lbl_4_rodata_2631C);
+        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_2631C);
         return 0;
     }
     GodZone* zone = (GodZone*)c->mZone;
     if (zone == 0) {
-        fn_4_99890((GodState*)gActingList.mState, lbl_4_rodata_2631C);
+        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_2631C);
         return 0;
     }
     if (zone->mState != 3) {
-        fn_4_99890((GodState*)gActingList.mState, lbl_4_rodata_2631C);
+        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_2631C);
         return 0;
     }
     if (GodMapValue(zone->mMap) == 0xFFFFFFFF) {
-        fn_4_99890((GodState*)gActingList.mState, lbl_4_rodata_26320);
+        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_26320);
         return 0;
     }
     GodStateDetailView* s = new (&gActingList) GodStateDetailView;
@@ -1130,7 +1130,7 @@ int UnlockOption(int i) {
         return 2;
     }
     gActingList.SetFlag(i);
-    fn_4_139B0(lbl_4_rodata_26374, 0, 0, 1);
+    HostLogLine(lbl_4_rodata_26374, 0, 0, 1);
     HostAddressAll();
     int size = strlen(lbl_4_rodata_26378) + 1;
     if (fn_4_6D3A8(0x171)) {

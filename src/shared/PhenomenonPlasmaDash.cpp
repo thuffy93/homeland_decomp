@@ -4,11 +4,11 @@
 #include "game/Phenomenon.h"
 
 #if defined(MODULE_ALONE)
-#define StepClear fn_2_1E59C
+#define StepClear IsStepFreeOfCreatures
 #define CreatureSpeed fn_2_1E508
 #define RouteWalk fn_2_16ECC
 #else
-#define StepClear fn_4_E4900
+#define StepClear IsStepFreeOfCreatures
 #define CreatureSpeed fn_4_E486C
 #define RouteWalk fn_4_11730
 #endif
@@ -26,7 +26,7 @@ struct RouteGates {
 };
 
 extern "C" {
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves pos along angle
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // moves pos along angle
 // How far the way along angle is clear, up to range (Creature_2.cpp).
 u8 StepClear(CCreature* self, Camera* area, const Vec2* from, const f32* angle, f32* outDist, CCreature** outHit,
              int mode, u8 skipAllies, f32 range);
@@ -72,7 +72,7 @@ void PhenomenonPlasmaDash::Apply(PhenomenonResult* out) {
                 }
                 Vec2 from = mTarget->mPos;
                 Vec2 to = from;
-                fn_800088D0(&to, &mTarget->mFacing, s);
+                StepAlongAnglePtr(&to, &mTarget->mFacing, s);
                 CameraField* field = ((Camera*)mTarget->mZone)->GetField();
                 RouteGates gates;
                 gates.mCount = 0;

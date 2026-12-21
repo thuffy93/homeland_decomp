@@ -38,7 +38,7 @@ extern void* gClientsActive; // the network connection set
 #define NetCapacity fn_4_EAC2C
 #define NetDisconnect fn_4_EB34C
 #define NetAddress fn_4_EB29C
-#define ClientStatsFor fn_4_72F58
+#define ClientStatsFor ClientDelayLogFor
 #define gClientTimeout lbl_804D9578
 #define gClientLateMs lbl_804D9574
 #define ClientMode Get__9SModeGameFv

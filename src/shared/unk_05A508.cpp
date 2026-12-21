@@ -13,14 +13,14 @@
 #include "game/common.h"
 
 extern "C" {
-u8 fn_8002E97C(int texture);    // whether the texture is loaded (main.dol)
-void* fn_8002ED08(int texture); // its GX object
+u8 IsTexture2DLoaded(int texture);    // whether the texture is loaded (main.dol)
+void* Texture2DObj(int texture); // its GX object
 u16 GXGetTexObjWidth(void* obj);
 u16 GXGetTexObjHeight(void* obj);
-void fn_8002FF78();
-void fn_8002F230();
+void SetScreenProjection();
+void Setup2DTexturedWhite();
 void GXSetChanMatColor(int chan, TextColor color);
-void fn_8003040C(f32 x, f32 y, f32 z, f32 sx, f32 sy, int texture, const void* rect); // a scaled texture piece
+void DrawTexturePartScaled(f32 x, f32 y, f32 z, f32 sx, f32 sy, int texture, const void* rect); // a scaled texture piece
 extern int lbl_3_bss_5B790; // the map last entered (unk_07FD90.cpp)
 }
 
@@ -76,12 +76,12 @@ extern "C" void fn_3_5A52C() {
 }
 
 extern "C" void fn_3_5A678() {
-    if (fn_8002E97C(15) && sState) {
-        void* tex = fn_8002ED08(15);
+    if (IsTexture2DLoaded(15) && sState) {
+        void* tex = Texture2DObj(15);
         f32 w = GXGetTexObjWidth(tex);
         f32 h = GXGetTexObjHeight(tex);
-        fn_8002FF78();
-        fn_8002F230();
+        SetScreenProjection();
+        Setup2DTexturedWhite();
         static const TextColor sWhite = {0xFF, 0xFF, 0xFF, 0};
         TextColor color = sWhite;
         color.a = 255.0f * sAlpha;
@@ -91,7 +91,7 @@ extern "C" void fn_3_5A678() {
         rect.y0 = 0;
         rect.x1 = w;
         rect.y1 = h;
-        fn_8003040C(320.0f - w, 120.0f - h, 900.0f, 2.0f, 2.0f, 15, &rect);
+        DrawTexturePartScaled(320.0f - w, 120.0f - h, 900.0f, 2.0f, 2.0f, 15, &rect);
     }
 }
 

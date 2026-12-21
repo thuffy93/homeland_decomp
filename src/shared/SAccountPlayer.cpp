@@ -31,7 +31,7 @@
 //   loads mMap into r0 instead of r3 (99.86 -> 99.71).
 // - Recv132: reading the id after data and size makes the server copy exact
 //   but costs alone its match (100 -> 99.7).
-// - fn_4_33750 (server): exact when the connection's id reaches fn_4_EB34C
+// - KickAccountPlayer (server): exact when the connection's id reaches fn_4_EB34C
 //   through an inline taking const u16&. mpsPlayerServerSystem::Disconnect
 //   is not that inline: with const u16& three exact functions of
 //   mpsPlayerServerSystem_2.cpp no longer match.
@@ -79,11 +79,11 @@ void GiftPrepare(SCreature* owner); // alone 0xF526C (placeholder)
 
 // Other lanes' functions, by address name.
 #ifdef MODULE_SERVER
-#define PlayerInit490 fn_4_E7110
-#define AccountOf fn_4_74FAC
+#define PlayerInit490 SyncTechniquesToLevel
+#define AccountOf BagMoneyItem
 #else
-#define PlayerInit490 fn_2_223B8
-#define AccountOf fn_2_110D74
+#define PlayerInit490 SyncTechniquesToLevel
+#define AccountOf BagMoneyItem
 #endif
 extern "C" {
 void PlayerInit490(void* p, SCreature* owner, int a); // the object at SPlayer+0x490 (placeholder)
@@ -101,12 +101,12 @@ struct LookPart {
 #define sLookParts lbl_4_rodata_3AE0
 #define PLAYER_MAX 0x23
 #define kSlotFreedText lbl_4_rodata_26408
-#define SayTo fn_4_138F8
+#define SayTo HostSayToPlayer
 #else
 #define sLookParts lbl_2_rodata_3AE8
 #define PLAYER_MAX 0x12
 #define kSlotFreedText lbl_2_rodata_5EE18
-#define SayTo fn_2_A0888
+#define SayTo HostSayToPlayer
 #endif
 extern "C" {
 extern const LookPart sLookParts[];
@@ -312,11 +312,11 @@ public:
 };
 #ifdef MODULE_SERVER
 #define PlayerSendState SendEquipCharge
-#define PlayerSet490 fn_4_E7538
+#define PlayerSet490 RemoveTechniquesAndSend
 #define kSlotGivenText lbl_4_rodata_26404
 #else
 #define PlayerSendState SendEquipCharge
-#define PlayerSet490 fn_2_22760
+#define PlayerSet490 RemoveTechniquesAndSend
 #define kSlotGivenText lbl_2_rodata_5EE14
 #endif
 extern "C" {
@@ -452,9 +452,9 @@ struct Item;
 Item* ItemIterGet(ItemArrayIter* it); // ItemList.cpp
 
 #ifdef MODULE_SERVER
-#define Player490Save fn_4_E7718
+#define Player490Save SaveTechniqueList
 #else
-#define Player490Save fn_2_22884
+#define Player490Save SaveTechniqueList
 #endif
 extern "C" {
 void Player490Save(void* obj, void* out);       // the object at SPlayer+0x490 (placeholder)
@@ -1318,7 +1318,7 @@ public:
 };
 extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
 extern "C" {
-void fn_4_139B0(const char* text, int a, int b, int c); // a log line (placeholder)
+void HostLogLine(const char* text, int a, int b, int c); // a log line (placeholder)
 }
 #endif
 
@@ -1336,7 +1336,7 @@ void SAccountPlayer::InitAccount() {
     lbl_4_bss_54548.Request2015(1, (s32*)&m5B8);
     char buf[0x100];
     sprintf(buf, "%s\x82\xB3\x82\xF1\x82\xAA \x82\xB9\x82\xA9\x82\xA2\x82\xC9 \x82\xC9\x82\xE3\x82\xA4\x82\xB6\x82\xE5\x82\xA4\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", GetName()); // "%s joined the world."
-    fn_4_139B0(buf, 1, 0, 1);
+    HostLogLine(buf, 1, 0, 1);
     SItem* item = MakeItem(0x91);
     if (item) {
         BagAdd((SBag*)m4C8, item, 0);
@@ -1744,10 +1744,10 @@ void SAccountPlayer::UpdateBusy() {
 }
 
 #ifdef MODULE_SERVER
-#define PlayerSet490Ex fn_4_E7390
+#define PlayerSet490Ex AddTechniquesAndSend
 #define PlayerDropFollowers fn_4_2ACD8
 #else
-#define PlayerSet490Ex fn_2_225F0
+#define PlayerSet490Ex AddTechniquesAndSend
 #define PlayerDropFollowers fn_2_B98EC
 #endif
 extern "C" {
@@ -1884,7 +1884,7 @@ extern void* gClientsActive;                   // the network connection set
 extern const char* const lbl_4_rodata_263B8[]; // "%s (%s) was kicked" (unk_094DC4.cpp)
 
 // Kicks a player off the server (MenuGodGame; placeholder name).
-extern "C" u8 fn_4_33750(SAccountPlayer* p) {
+extern "C" u8 KickAccountPlayer(SAccountPlayer* p) {
     char buf[0x100];
     char id[0x100];
     if (!p->m4EC) {
@@ -1895,7 +1895,7 @@ extern "C" u8 fn_4_33750(SAccountPlayer* p) {
     char* out = id;
     FormatFullWidthLetters(&out, p->m5B8);
     sprintf(buf, lbl_4_rodata_263B8[0], p->GetName(), id);
-    fn_4_139B0(buf, 0, 0, 1);
+    HostLogLine(buf, 0, 0, 1);
     return 1;
 }
 #endif
@@ -2639,7 +2639,7 @@ void SAccountPlayer::Recv12F(const void* msg) {
 
 #ifdef MODULE_SERVER
 extern "C" {
-void fn_4_99890(TState<GodSystem>* state, const char* text); // a message on the screen (placeholder)
+void GodShowMessage(TState<GodSystem>* state, const char* text); // a message on the screen (placeholder)
 extern const char* const lbl_4_rodata_263B0[];
 }
 static inline const char* Label263B0() { return lbl_4_rodata_263B0[0]; }
@@ -2648,7 +2648,7 @@ static inline const char* Label263B0() { return lbl_4_rodata_263B0[0]; }
 // Message 0x130: the server shows a message on the god screen.
 void SAccountPlayer::Recv130(const void* msg) {
 #ifdef MODULE_SERVER
-    fn_4_99890(gActingList.mState, Label263B0());
+    GodShowMessage(gActingList.mState, Label263B0());
 #endif
 }
 

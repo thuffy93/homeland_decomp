@@ -131,27 +131,27 @@ typedef TPoolList<PooledObject*, 100> ObjectList;
 static ObjectList sObjects;
 
 // Empties the list (CModeGame::Enter).
-extern "C" void fn_3_93C78() {
+extern "C" void ClearPooledObjects() {
     sObjects.Clear();
 }
 
-extern "C" void fn_3_93E70();
+extern "C" void DeletePooledObjects();
 
 // Deletes them all (leaving the game).
-extern "C" void fn_3_93CB0() {
-    fn_3_93E70();
+extern "C" void PooledObjectsOnLeave() {
+    DeletePooledObjects();
 }
 
 // Adds an object (0: the list is full).
-extern "C" bool fn_3_93CD0(PooledObject* o) {
+extern "C" bool AddPooledObject(PooledObject* o) {
     return sObjects.PushBack(o).mNode != 0;
 }
 
-extern "C" void fn_3_93DB0(PooledObject* o) {
+extern "C" void RemovePooledObject(PooledObject* o) {
     sObjects.Erase(sObjects.Find(o));
 }
 
-extern "C" void fn_3_93E70() {
+extern "C" void DeletePooledObjects() {
     for (ObjectList::Iterator it = sObjects.Begin(); it.mNode;) {
         PooledObject* o = *it;
         ++it;
@@ -160,7 +160,7 @@ extern "C" void fn_3_93E70() {
 }
 
 // A frame: the done objects are deleted.
-extern "C" void fn_3_93EDC() {
+extern "C" void UpdatePooledObjects() {
     for (ObjectList::Iterator it = sObjects.Begin(); it.mNode;) {
         PooledObject* o = *it;
         ++it;

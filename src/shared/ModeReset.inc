@@ -14,7 +14,7 @@ void StartSpecialFade(int);
 void fn_80031268(void);
 extern int lbl_804605AC;
 #if defined(MODULE_START)
-void fn_1_7594(void);
+void ShutdownMoviePlayer(void);
 u8 fn_1_75B4(void);
 #elif defined(MODULE_CLIENT)
 void fn_3_74360(void); // CNetStartupTask.cpp
@@ -40,7 +40,7 @@ void ModeReset::Enter() {
     gTaskDrawManager.MarkAllEntries();
     gTaskDrawManager.SetupResetTasks();
 #if defined(MODULE_START)
-    fn_1_7594();
+    ShutdownMoviePlayer();
 #endif
     fn_80029A04(5);
     fn_80029DE0();

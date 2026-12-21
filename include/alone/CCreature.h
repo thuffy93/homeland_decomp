@@ -2,22 +2,13 @@
 // client address names the shared source uses. Include under MODULE_ALONE.
 #define fn_3_10944 fn_2_10B84
 #define fn_3_14048 fn_2_14984
-#define fn_3_19BC4 fn_2_35ABC
-#define fn_3_1EFB0 fn_2_3AAB8
-#define fn_3_1F720 fn_2_3B1D4
-#define fn_3_20210 fn_2_3BCC4
-#define fn_3_203C0 fn_2_3BE74
-#define fn_3_203D8 fn_2_3BE8C
 #define fn_3_203F0 fn_2_3BEA4
 #define fn_3_206C0 fn_2_3C174
 #define fn_3_206D8 fn_2_3C18C
-#define fn_3_21258 fn_2_3CD0C
 #define fn_3_22EC0 fn_2_3E974
 #define fn_3_23068 fn_2_3EB1C
 #define fn_3_2324C fn_2_3ED00
 #define fn_3_23390 fn_2_3EE44
-#define fn_3_239A4 fn_2_3F458
-#define fn_3_24074 fn_2_3FB28
 #define fn_3_243FC fn_2_3FEA0
 #define fn_3_2469C fn_2_40140
 #define fn_3_24880 fn_2_40324
@@ -26,14 +17,8 @@
 #define fn_3_285B8 SetBaseValue__FPvii
 #define fn_3_285F4 fn_2_43DEC
 #define fn_3_290B8 fn_2_448B0
-#define fn_3_3D50C fn_2_587FC
-#define fn_3_3D6B0 fn_2_589A0
-#define fn_3_3D8C0 fn_2_58BB0
 #define fn_3_48028 fn_2_69CF0
 #define fn_3_73700 fn_2_8A318
-#define fn_3_85308 fn_2_1D4D8
-#define fn_3_85DF4 fn_2_1E0E4
-#define fn_3_871F0 fn_2_20310
 #define fn_3_8BC4 fn_2_7E40
 #define fn_3_B0A0 fn_2_A368
 #define lbl_3_bss_5B78C lbl_2_bss_49378

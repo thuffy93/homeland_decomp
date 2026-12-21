@@ -134,10 +134,10 @@ void* fn_800182A8(int heap, void* p);
 void fn_80018378(void* p);
 void OSYieldThread(void);
 void fn_8002D210(int);
-void fn_8002F108(void);
+void Setup2DTexturedTinted(void);
 void fn_8002FAA4(int, int, Color);
-void fn_8002FC38(void);
-void fn_8002FC3C(u8* p, s16 x, s16 y, s16 w, s16 h, int);
+void EndPrims2D(void);
+void EmitTexQuadS16(u8* p, s16 x, s16 y, s16 w, s16 h, int);
 
 void fn_4_E9C6C(MpsServerConfig* config);   // the defaults
 u8 fn_4_E9654(MpsServerConfig* config);     // configures the layer
@@ -163,7 +163,7 @@ u8 Listen__21mpsPlayerServerSystemFUsUcUc(mpsPlayerServerSystem* sys, u16 port, 
 void fn_4_E0F94(NetLinkTask* task, void* ctx, void (*callback)(void* ctx, bool ok));
 void fn_4_E0F7C(NetLinkTask* task);
 void fn_4_E0FE0(NetLinkTask* task);
-u8 fn_4_E104C(NetLinkTask* task);
+u8 NetLinkShowingError(NetLinkTask* task);
 }
 void ResetHostMsg();
 void ResetHostMsg2();
@@ -350,7 +350,7 @@ static void LoadStatic(NetSettings* settings) {
 
 void NetUpdate() {
     fn_4_E0FE0(&sNetLinkTask);
-    if (!fn_4_E104C(&sNetLinkTask)) {
+    if (!NetLinkShowingError(&sNetLinkTask)) {
         Update__21mpsPlayerServerSystemFv(gClientsActive);
     }
     sNetStartupTask.Update();
@@ -359,10 +359,10 @@ void NetUpdate() {
 }
 
 void NetDrawStatus() {
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FAA4(1, 3, lbl_804D9948);
-    fn_8002FC3C(lbl_800F4BE8, lbl_804D958C, lbl_804D9590, lbl_804D9594, lbl_804D9598, 0);
-    fn_8002FC38();
+    EmitTexQuadS16(lbl_800F4BE8, lbl_804D958C, lbl_804D9590, lbl_804D9594, lbl_804D9598, 0);
+    EndPrims2D();
 }
 
 void NetLinkStart(void* ctx, void (*callback)(void* ctx, bool ok)) {

@@ -11,7 +11,7 @@ void STechniqueFeatStealItem::Execute(SCreature* owner, s16* time) {
     TechniqueMsg msg;
     SCreature* target = owner->mZone->Find(mTarget);
     owner->OnTechniqueTarget(target);
-    u16 bonus = fn_8001A8E0(&lbl_801ACAA4, 0, 5);
+    u16 bonus = RandomRangeU16(&lbl_801ACAA4, 0, 5);
     PhenomenonStealItem phenomenon(StealChance(owner->Base()->GetAgility(), bonus));
     PhenomenonResult result;
     result.mFlags = 0;

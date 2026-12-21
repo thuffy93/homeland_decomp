@@ -12,7 +12,7 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_8002EFF4();
+void InitDraw2D();
 void fn_8000C980(int a);
 void fn_80029564();
 void fn_80028CE0(u8 a);
@@ -39,13 +39,13 @@ void fn_3_82588(); // CZone.cpp
 void fn_3_83008(); // unk_083008.cpp
 void fn_3_8381C(); // unk_08381C.cpp
 void fn_3_83878();
-void fn_3_5B558(); // the item manager (unk_05B558.cpp)
-void fn_3_5B594();
-void fn_3_9E530(); // unk_09E530.cpp
-void fn_3_9E56C();
-void fn_3_9E5DC();
+void CreateItemPool(); // the item manager (unk_05B558.cpp)
+void DestroyItemPool();
+void CreateSpotSystem(); // unk_09E530.cpp
+void DestroySpotSystem();
+void FinishShrinkingSpots();
 void FreeStaticPack(); // CStaticDiscLoader.cpp
-void fn_3_93CB0(); // unk_093C34.cpp
+void PooledObjectsOnLeave(); // unk_093C34.cpp
 extern int lbl_804D6FB8;
 extern u8 lbl_804D6E00;
 extern u8 lbl_804D6E01;
@@ -106,7 +106,7 @@ static inline void WaitNetError() {
 #endif
 
 extern "C" void fn_3_5CA5C() {
-    fn_8002EFF4();
+    InitDraw2D();
     fn_8000C980(lbl_804D6FB8);
     fn_80029564();
     fn_80028CE0(lbl_804D6E00);
@@ -124,9 +124,9 @@ extern "C" void fn_3_5CA5C() {
         fn_80006C14();
     }
     InitCreatures();
-    fn_3_5B558();
+    CreateItemPool();
     AppearanceCCreature::InitHeaps();
-    fn_3_9E530();
+    CreateSpotSystem();
     gTaskProcessManager.Setup();
     gTaskDrawManager.Setup();
 }
@@ -137,8 +137,8 @@ extern "C" void fn_3_5CB18() {
     fn_80029400();
     fn_80029594();
     ReleaseCreatures();
-    fn_3_5B594();
-    fn_3_9E56C();
+    DestroyItemPool();
+    DestroySpotSystem();
     FreeStaticPack();
 #ifndef MODULE_ALONE
     WaitNetError();
@@ -161,8 +161,8 @@ extern "C" void fn_3_5CC1C(int mode) {
     fn_3_80260();
     fn_80036EAC(5);
     SetScreenFade(0.0f);
-    fn_3_93CB0();
-    fn_3_9E5DC();
+    PooledObjectsOnLeave();
+    FinishShrinkingSpots();
     fn_80030938();
     fn_3_83878();
 }

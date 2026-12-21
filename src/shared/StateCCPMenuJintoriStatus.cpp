@@ -5,7 +5,7 @@
 #include "game/NetMsg.h"
 
 extern "C" void* fn_80013694(u32 size); // menu object allocator (main.dol)
-extern "C" void fn_80015854(void* menu); // close the open menus (main.dol)
+extern "C" void CloseAllMenus(void* menu); // close the open menus (main.dol)
 
 typedef void (*MenuCallback)(void* user);
 
@@ -44,7 +44,7 @@ void StateCCPMenuJintoriStatus::Enter(CControllablePlayer* owner) {
 void StateCCPMenuJintoriStatus::Update(CControllablePlayer* owner) {}
 
 void StateCCPMenuJintoriStatus::Exit(CControllablePlayer* owner) {
-    fn_80015854(owner->mMenu);
+    CloseAllMenus(owner->mMenu);
 }
 
 void StateCCPMenuJintoriStatus::OpenWindow(CControllablePlayer* owner, int a, int b) {

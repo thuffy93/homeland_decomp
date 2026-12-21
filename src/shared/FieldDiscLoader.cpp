@@ -64,13 +64,13 @@ struct FieldHeader {
 
 extern "C" {
 void* fn_800182A8(int heap, u32 size);
-void fn_800232C8(void);
-u8 fn_80023CDC(void);                                         // the disc is free
-void fn_80023414(int file, int a, DiscCallback done, int b); // reads a file
-u32 fn_80023394(int file);                                    // its size
-u32 fn_80023334(int file); // the file's size
-void fn_8002D1BC(int n);
-void fn_8002EA54(int texture, void* data);
+void BeginDiscReads(void);
+u8 AreDiscReadsDone(void);                                         // the disc is free
+void QueueDiscRead(int file, int a, DiscCallback done, int b); // reads a file
+u32 DiscFileSizeAligned(int file);                                    // its size
+u32 DiscFileSize(int file); // the file's size
+void AddLoadingProgress(int n);
+void SetTexture2DPalette(int texture, void* data);
 void LoadModuleFile(int file, int b, void* data, int heap, int a);
 void* LoadModule(u32 key, void* loader, void* buffer, int size, int align, int flag);
 void fn_800397FC(int mode); // hangs unless mode is 0 or 2-7
@@ -159,7 +159,7 @@ void SetFieldLoaded() {
 
 void StartFieldLoad(int map) {
     lbl_804D78C3 = 0;
-    if (!fn_80023CDC()) {
+    if (!AreDiscReadsDone()) {
         HANG();
     }
     sMap = map;
@@ -171,7 +171,7 @@ void StartFieldLoad(int map) {
 }
 
 void UpdateFieldLoad() {
-    if (fn_80023CDC()) {
+    if (AreDiscReadsDone()) {
         if (sStep == 7) {
             sDone = 1;
             FinishFieldLoad();
@@ -193,17 +193,17 @@ void FinishFieldLoad() {
 }
 
 void ReadNextStep() {
-    if (!fn_80023CDC()) {
+    if (!AreDiscReadsDone()) {
         HANG();
     }
-    fn_800232C8();
+    BeginDiscReads();
     FileRange* files = &lbl_800E2EF8[sMap * 7 + sStep];
     lbl_804D78B4 = 0;
     for (int i = 0; i < files->mCount; i++) {
-        fn_80023414(files->mFirst + i, 0, sSteps[sStep], 4);
+        QueueDiscRead(files->mFirst + i, 0, sSteps[sStep], 4);
     }
     sStep++;
-    fn_8002D1BC(1);
+    AddLoadingProgress(1);
 }
 
 void OnHeader(int file, int b, void* data) {
@@ -239,12 +239,12 @@ void OnHeader(int file, int b, void* data) {
 }
 
 void OnPackFile(int file, int b, void* data) {
-    LoadModelPack(data, fn_80023394(file), 1);
+    LoadModelPack(data, DiscFileSizeAligned(file), 1);
     fn_80018378(data);
 }
 
 void OnModels(int file, int b, void* data) {
-    SerLoaderLinear loader(data, fn_80023394(file));
+    SerLoaderLinear loader(data, DiscFileSizeAligned(file));
     u32 key;
     SerLoader& l = loader;
     l.Read(&key, 4);
@@ -258,22 +258,22 @@ void OnFile(int file, u32 b, void* data) {
         HANG();
     }
     if (b <= 2 || b == 3) {
-        SerLoaderLinear* loader = new SerLoaderLinear(data, fn_80023394(file));
+        SerLoaderLinear* loader = new SerLoaderLinear(data, DiscFileSizeAligned(file));
         (FIELD->*sFileLoaders[b])(loader, 5);
         delete loader;
         fn_80018378(data);
     } else if (b == 4) {
         fn_3_9CAC4(data);
-        fn_3_9CEE0(fn_80023334(file));
+        fn_3_9CEE0(DiscFileSize(file));
     } else if (b == 5) {
         if (lbl_804D6DA4 == 0) {
-            fn_8002EA54(0xE, data);
+            SetTexture2DPalette(0xE, data);
         } else {
             fn_80018378(data);
         }
     } else if (b == 6) {
         if (lbl_804D6DA4 != 0) {
-            fn_8002EA54(0xE, data);
+            SetTexture2DPalette(0xE, data);
         } else {
             fn_80018378(data);
         }
@@ -281,7 +281,7 @@ void OnFile(int file, u32 b, void* data) {
 }
 
 void OnData6(int file, int b, void* data) {
-    fn_8002EA54(0xF, data);
+    SetTexture2DPalette(0xF, data);
 }
 
 void OnData3(int file, int b, void* data) {

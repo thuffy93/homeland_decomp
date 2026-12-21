@@ -12,8 +12,8 @@
 #include "game/common.h"
 
 extern "C" {
-Menu* fn_80015AAC(MenuStack* stack, Menu* menu, s16 offset); // the menu offset places above (main.dol)
-void fn_800159E8(MenuStack* stack, Menu* menu);                // closes menus down to menu (main.dol)
+Menu* MenuAtOffset(MenuStack* stack, Menu* menu, s16 offset); // the menu offset places above (main.dol)
+void CloseMenusFrom(MenuStack* stack, Menu* menu);                // closes menus down to menu (main.dol)
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 extern TextColor lbl_804D919C; // item colour
@@ -55,9 +55,9 @@ void MenuTechnique::Strategy::OnChanged(TechniqueArray* techs) {
     if (found != -1) {
         mMenu->mFrame->SetCursor(found);
     } else {
-        Menu* above = fn_80015AAC(mMenu->mStack, mMenu, 1);
+        Menu* above = MenuAtOffset(mMenu->mStack, mMenu, 1);
         if (above) {
-            fn_800159E8(mMenu->mStack, above);
+            CloseMenusFrom(mMenu->mStack, above);
         }
     }
 }

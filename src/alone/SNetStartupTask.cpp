@@ -34,7 +34,7 @@ int fn_2_1B2A8(LocalLink* link, const NetConfig* config);  // opens it
 int fn_2_1B2C0(LocalLink* link, const NetConfig* config);  // (blocking)
 void fn_2_1B2D8(LocalLink* link);                          // closes it
 int fn_2_1B2E8(LocalLink* link);                           // polls it
-void fn_2_1B2F0(LocalLink* link);                          // its frame
+void UpdateLocalLink(LocalLink* link);                          // its frame
 }
 void ResetHostMsg();
 void ResetHostMsg2();
@@ -83,7 +83,7 @@ void NetStart(int a, int b, int c) {
 }
 
 void NetUpdate() {
-    fn_2_1B2F0(gClientsActive);
+    UpdateLocalLink(gClientsActive);
     sNetStartupTask.Update();
     OSYieldThread();
 }

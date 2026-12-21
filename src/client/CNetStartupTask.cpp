@@ -132,26 +132,26 @@ void* fn_800182A8(int heap, void* p);
 void fn_80018378(void* p);
 void OSYieldThread(void);
 void fn_8002D210(int);
-void fn_8002F108(void);
+void Setup2DTexturedTinted(void);
 void fn_8002FAA4(int, int, Color);
-void fn_8002FC38(void);
-void fn_8002FC3C(u8* p, s16 x, s16 y, s16 w, s16 h, int);
+void EndPrims2D(void);
+void EmitTexQuadS16(u8* p, s16 x, s16 y, s16 w, s16 h, int);
 u8 fn_3_8BCD0(u16);
 
-void fn_3_A05A0(MpsConfig* config);
-u8 fn_3_A036C(MpsConfig* config);
+void MpsGetConfig(MpsConfig* config);
+u8 MpsSetupLibrary(MpsConfig* config);
 void fn_3_A1B8C(int);
-void* fn_3_A034C(void);
-u8 fn_3_A02B4(void* heap, void* p);
-u8 fn_3_A0030(void);
+void* MpsLibraryHeapSize(void);
+u8 MpsSetLibraryHeap(void* heap, void* p);
+u8 MpsCreateSessions(void);
 u8 fn_3_A1B04(void);
 void fn_3_A1AA0(void);
-void fn_3_9FEA8(void);
-int fn_3_9FBE4(NetConfig* config);
-void fn_3_9FD60(NetConfig* config);
-void fn_3_9FB40(void);
+void MpsTerminateLibrary(void);
+int MpsStartLink(NetConfig* config);
+void MpsStartLinkBlocking(NetConfig* config);
+void MpsStopLink(void);
 void fn_3_9FD34(void);
-int fn_3_9FB6C(void);
+int MpsPollLinkStart(void);
 int fn_3_9FD14(void);
 }
 
@@ -220,7 +220,7 @@ static u8 NetSetup() {
     sCallback.fn = NULL;
     sHeap = NULL;
     memset(&sMpsConfig, 0, sizeof(sMpsConfig));
-    fn_3_A05A0(&sMpsConfig);
+    MpsGetConfig(&sMpsConfig);
     sMpsConfig.mode = fn_80021388(&lbl_8017C848);
     sMpsConfig.unk4 = lbl_804D9558;
     sMpsConfig.buffers = &lbl_3_bss_57F40;
@@ -253,11 +253,11 @@ static u8 NetSetup() {
     lbl_3_bss_57F58.unk2C = 0;
     lbl_3_bss_57F58.unk30 = 0;
     lbl_3_bss_57F58.unk34 = 0;
-    if (!fn_3_A036C(&sMpsConfig)) {
+    if (!MpsSetupLibrary(&sMpsConfig)) {
         return 0;
     }
     fn_3_A1B8C(0x32);
-    void* p = fn_3_A034C();
+    void* p = MpsLibraryHeapSize();
     if (p == NULL) {
         return 0;
     }
@@ -265,10 +265,10 @@ static u8 NetSetup() {
     if (sHeap == NULL) {
         HANG();
     }
-    if (!fn_3_A02B4(sHeap, p)) {
+    if (!MpsSetLibraryHeap(sHeap, p)) {
         HANG();
     }
-    if (!fn_3_A0030()) {
+    if (!MpsCreateSessions()) {
         HANG();
     }
     if (!fn_3_A1B04()) {
@@ -281,7 +281,7 @@ void NetShutdown() {
     if (sStarted) {
         sNetStartupTask.Stop();
         fn_3_A1AA0();
-        fn_3_9FEA8();
+        MpsTerminateLibrary();
         sStarted = 0;
     }
     for (int i = 0; i < 100; i++) {
@@ -391,22 +391,22 @@ void NetDrawStatus() {
     if (lbl_3_bss_54BE0.mState == 5 && fn_3_8BCD0((u32)lbl_3_bss_54BE0.mRtt)) {
         color = lbl_804D9948;
     }
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FAA4(1, 3, color);
-    fn_8002FC3C(lbl_800F4BE8, lbl_804D958C, lbl_804D9590, lbl_804D9594, lbl_804D9598, 0);
-    fn_8002FC38();
+    EmitTexQuadS16(lbl_800F4BE8, lbl_804D958C, lbl_804D9590, lbl_804D9594, lbl_804D9598, 0);
+    EndPrims2D();
 }
 
 int CNetStartupTask::Unk08() {
-    return fn_3_9FBE4(&sNetConfig);
+    return MpsStartLink(&sNetConfig);
 }
 
 void CNetStartupTask::Unk0C() {
-    fn_3_9FD60(&sNetConfig);
+    MpsStartLinkBlocking(&sNetConfig);
 }
 
 void CNetStartupTask::Unk10() {
-    fn_3_9FB40();
+    MpsStopLink();
 }
 
 void CNetStartupTask::Unk14() {
@@ -414,7 +414,7 @@ void CNetStartupTask::Unk14() {
 }
 
 int CNetStartupTask::Unk18() {
-    return fn_3_9FB6C();
+    return MpsPollLinkStart();
 }
 
 int CNetStartupTask::Unk1C() {

@@ -74,7 +74,7 @@ CAbio::CAbio(u16 id, int a, int b, int c, int d, u16 flags) : CCreature(id, 0x40
 }
 
 // The look of a hit (3) or of its end (4).
-extern "C" void fn_3_1952C(CAbio* c, int look) {
+extern "C" void SetAbioHitLook(CAbio* c, int look) {
     switch (look) {
     case 3:
         c->mAnimOverride = 2;
@@ -92,8 +92,8 @@ extern "C" void fn_3_1952C(CAbio* c, int look) {
 }
 
 // Hit: one charge less (it flashes while some are left).
-extern "C" void fn_3_195E4(CAbio* c) {
-    fn_3_1952C(c, 3);
+extern "C" void AbioOnHit(CAbio* c) {
+    SetAbioHitLook(c, 3);
     c->mCharges--;
     if (c->mCharges > 0) {
         c->mFlash = 30;
@@ -104,7 +104,7 @@ void CAbio::VDC() {
     CCreature::VDC();
     if (mType == 0x4081 && mFlash != 0) {
         if (--mFlash == 0) {
-            fn_3_1952C(this, 4);
+            SetAbioHitLook(this, 4);
         }
     }
     UpdateModel();
@@ -138,7 +138,7 @@ extern "C" void PsOn_0272(CAbio* c, const u8* msg) {
             sprintf(text, lbl_3_rodata_26C04, gItemNames[*(const u16*)(msg + 4)]);
             { FloatText* ft = &user->mFloatText; ft->ShowDefault(text); }
         }
-        fn_3_195E4(c);
+        AbioOnHit(c);
         break;
     case 1:
         sprintf(text, lbl_3_rodata_26C08, gItemNames[*(const u16*)(msg + 4)]);
@@ -147,7 +147,7 @@ extern "C" void PsOn_0272(CAbio* c, const u8* msg) {
         break;
     case 2:
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C30); }
-        fn_3_195E4(c);
+        AbioOnHit(c);
         break;
     }
 }
@@ -159,7 +159,7 @@ extern "C" void PsOn_0273(CAbio* c, const u8* msg) {
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C28); }
     }
     c->mCharges = 1;
-    fn_3_195E4(c);
+    AbioOnHit(c);
 }
 
 extern "C" void PsOn_0274(CAbio* c, const u8* msg) {
@@ -169,10 +169,10 @@ extern "C" void PsOn_0274(CAbio* c, const u8* msg) {
     char text[0x80];
     sprintf(text, lbl_3_rodata_26C2C, count);
     { FloatText* ft = &user->mFloatText; ft->ShowDefault(text); }
-    fn_3_195E4(c);
+    AbioOnHit(c);
 }
 
-extern "C" void fn_3_19BC4(ActionTarget* dst, const ActionTarget* src);
+extern "C" void CopyActionTarget(ActionTarget* dst, const ActionTarget* src);
 // Room for an ActionTarget that its copy fills in (as in CCreature.cpp).
 struct ActionTargetRaw {
     u32 w[7];
@@ -219,9 +219,9 @@ extern "C" void PsOn_0275(CAbio* c, mpsStream* s) {
         param.a = 6;
         param.b = 0;
         ActionTargetRaw target; // built by the copy alone (no default constructor)
-        fn_3_19BC4((ActionTarget*)&target, &targets[0]);
+        CopyActionTarget((ActionTarget*)&target, &targets[0]);
         ((ActionTarget*)&target)->Apply(c, 0, &param);
-        fn_3_195E4(c);
+        AbioOnHit(c);
     } else {
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C24); }
     }
@@ -234,7 +234,7 @@ struct ActionTargetBlock {
 
 // The original assigns every variant of the kind data's union in turn.
 #define COPY(T, off) (*(T*)((u8*)dst + (off)) = *(const T*)((const u8*)src + (off)))
-extern "C" void fn_3_19BC4(ActionTarget* dst, const ActionTarget* src) {
+extern "C" void CopyActionTarget(ActionTarget* dst, const ActionTarget* src) {
     COPY(u32, 0x0);
     COPY(u16, 0x4);
     COPY(u8, 0x6);

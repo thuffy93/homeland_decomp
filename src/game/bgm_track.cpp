@@ -3,7 +3,7 @@
 // the task list (the REL sources name it by address). Names are guesses.
 
 extern "C" {
-u8 fn_80023DD4(void);                          // the disc needs attention
+u8 IsDiscDriveError(void);                          // the disc needs attention
 void fn_8002998C(int track, int fade);         // stops a track
 void fn_80029868(int track, u8 volume, int fade, int arg); // starts a track
 void fn_800297D8(int track, u8 volume, int fade); // sets a track's volume
@@ -25,7 +25,7 @@ void BGMStop() {
 }
 
 extern "C" void fn_8002A708(void) {
-    if (fn_80023DD4()) {
+    if (IsDiscDriveError()) {
         BGMFadeOut(0);
     }
 }

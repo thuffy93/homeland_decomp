@@ -10,7 +10,7 @@
 
 void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay); // placeholder name
 extern "C" CCreature* fn_8001983C(void* objects, u16 id);            // object by ID (main.dol)
-extern "C" void* fn_80017DDC(u32 size, void* buffer, u32 bufferSize); // placement allocation (main.dol)
+extern "C" void* PlacementAlloc(u32 size, void* buffer, u32 bufferSize); // placement allocation (main.dol)
 extern CellArray gObjectTable;
 int TotalAbsorbed(const ActionTargetList* targets); // MotionStateCCSpellAbsorb.cpp
 
@@ -165,7 +165,7 @@ void MotionStateCCFieldReflect::Start(CCreature* owner, int technique, CCreature
     }
     int index = gObjectTable.IndexOf(owner);
     owner->EndFieldReflect();
-    owner->mReflect = new (fn_80017DDC(0x1C, sPool[index], 0x1C))
+    owner->mReflect = new (PlacementAlloc(0x1C, sPool[index], 0x1C))
         MotionStateCCFieldReflect(owner, kind, technique, caster, show, targets);
     owner->mReflect->Enter(owner);
 }

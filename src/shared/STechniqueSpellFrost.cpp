@@ -8,7 +8,7 @@
 
 // The damage (an inline: the conversions are its own temporaries).
 static inline int FrostDamage(f32 base, u8 mind, f32 scale, u16 range, u8 middle) {
-    int value = (int)base + mind * (int)scale / 0xFF + fn_8001AB7C(&lbl_801ACAA4, -range, range, middle);
+    int value = (int)base + mind * (int)scale / 0xFF + RandomRangeOrMiddle(&lbl_801ACAA4, -range, range, middle);
     return value & ~(value >> 31);
 }
 

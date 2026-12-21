@@ -25,7 +25,7 @@
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves a point along an angle
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // moves a point along an angle
 }
 f32 GetDirAngle(s8 dir);
 f32 NormalizeAngle(f32 angle);
@@ -275,7 +275,7 @@ extern "C" void LetOutOfJail(SAbio* a, SCreature* who) {
             Vec2 to;
             to.x = who->mPos.x;
             to.y = who->mPos.y;
-            fn_800088D0(&to, &facing, 8.0f);
+            StepAlongAnglePtr(&to, &facing, 8.0f);
             if (CanWalkTo(who, who->mZone, &to, 3) && zone->SetTimer(c->mSlot, 30)) {
                 who->mPos.x = to.x;
                 who->mPos.y = to.y;

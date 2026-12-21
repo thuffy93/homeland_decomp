@@ -20,12 +20,12 @@ static const u32 sRodataHead6[2] = {6, 0};
 
 struct PlayerData;
 extern "C" {
-ModelSkeleton* fn_3_37C64(PlayerData* data); // the HUD's aim model, shown
-void fn_3_37D34(PlayerData* data);           // and hidden
+ModelSkeleton* PlayerDataShowAimModel(PlayerData* data); // the HUD's aim model, shown
+void PlayerDataHideAimModel(PlayerData* data);           // and hidden
 void fn_8002200C(PlayerPad* pad);
 s8 fn_80022728(s8 x, s8 y); // the stick's direction (-1: none)
-void fn_80015CE0(MenuStack* stack);
-void fn_80015D04(MenuStack* stack);
+void HideStackMenus(MenuStack* stack);
+void ShowStackMenus(MenuStack* stack);
 }
 f32 GroundYAt(const Vec2* pos);
 f32 GetDirAngle(s8 dir);
@@ -94,12 +94,12 @@ MenuDirSelect::Strategy::Strategy(void* user, const DirSelectDesc* desc, CContro
     mOnCancel = desc->mOnCancel;
     mMenu = menu;
     mAngle = mPlayer->mFacing;
-    mModel = fn_3_37C64(mPlayer->GetData());
+    mModel = PlayerDataShowAimModel(mPlayer->GetData());
     Place();
 }
 
 MenuDirSelect::Strategy::~Strategy() {
-    fn_3_37D34(mPlayer->GetData());
+    PlayerDataHideAimModel(mPlayer->GetData());
 }
 
 int MenuDirSelect::Strategy::Input(int sel, PlayerPad* pad) {
@@ -161,9 +161,9 @@ MenuDirSelect::MenuDirSelect(void* user, MenuStack* stack, const DirSelectDesc* 
     : Menu(stack), mStrategy(user, desc, player, this) {
     mFrame = new MenuFrame(MenuPoint(0, 0), this, &mStrategy, 0x14, 0);
     Show();
-    fn_80015CE0(mStack);
+    HideStackMenus(mStack);
 }
 
 MenuDirSelect::~MenuDirSelect() {
-    fn_80015D04(mStack);
+    ShowStackMenus(mStack);
 }

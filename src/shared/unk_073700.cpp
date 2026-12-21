@@ -1,7 +1,7 @@
 // The text that floats over a creature (client and alone): three lines
 // that fade, a new one pushing the others up; numbers pop in bigger; drawn
 // for the creatures near the player. Placeholder names.
-// NONMATCHING: fn_3_73F64 (99.9%): only the float registers around the two
+// NONMATCHING: DrawNearbyFloatText (99.9%): only the float registers around the two
 // __fabs calls differ (the original puts dz in the register of the loaded
 // mPos.y and takes the fabs of dx in place). Tried without effect or worse:
 // __fabsf, fabs folded into the declarations, separate names for the absolute
@@ -39,11 +39,11 @@ char* strncpy(char* dst, const char* src, unsigned long n);
 unsigned long strlen(const char* s);
 int sprintf(char* out, const char* format, ...);
 void fn_8001B56C(int value, char* out);
-void fn_8002FF78();
-void fn_8002F36C();
-void fn_8002F108();
+void SetScreenProjection();
+void Setup2DColoredDepth();
+void Setup2DTexturedTinted();
 void fn_8002FFD4();
-void fn_8002F934(s16 x, s16 y, int z, u16 w, u16 h, struct RGBA color, int r); // a rounded box (main.dol)
+void DrawTexturedRectColored(s16 x, s16 y, int z, u16 w, u16 h, struct RGBA color, int r); // a rounded box (main.dol)
 int fn_8002E214(int x, int y, int color, const char* format, ...);              // outlined text (main.dol)
 void GXSetTevOp(int stage, int mode);
 void GXSetTevColorIn(int stage, int a, int b, int c, int d);
@@ -65,7 +65,7 @@ extern u8 lbl_3_bss_5B748;
 extern const char* const lbl_3_rodata_268C8; // "%s" with the damage mark
 extern const char* const lbl_3_rodata_268D0; // "MISS"
 extern const char* const lbl_3_rodata_268D4; // the guard text
-void fn_3_73768(FloatText* t);
+void UpdateFloatText(FloatText* t);
 }
 extern f32 gTFHViewMtx[3][4];
 extern f32 gTFHProjMtx[4][4];
@@ -107,7 +107,7 @@ void FloatText::Clear() {
 }
 
 // A frame: the delays count down and the lines fade.
-extern "C" void fn_3_73768(FloatText* t) {
+extern "C" void UpdateFloatText(FloatText* t) {
     if (t->unk90) {
         t->unk90--;
     }
@@ -220,7 +220,7 @@ void FloatText::ShowNumber(int value, int kind) {
 }
 
 // Draws a creature's lines over it.
-extern "C" void fn_3_73B30(FloatText* t) {
+extern "C" void DrawFloatText(FloatText* t) {
     // Unused, as in the original: its {0, 0, 0, 0} template is the unreferenced
     // zero word before the box colour in .rodata.
     RGBA unused0 = {0, 0, 0, 0};
@@ -247,12 +247,12 @@ extern "C" void fn_3_73B30(FloatText* t) {
             int x = sx - (f32)(grow * 4);
             int y = (sy - (f32)(i * 0x12)) - (f32)(grow * 2);
             lbl_804D7CE6 = 2;
-            fn_8002FF78();
-            fn_8002F36C();
-            fn_8002F108();
+            SetScreenProjection();
+            Setup2DColoredDepth();
+            Setup2DTexturedTinted();
             GXSetTevOp(0, 0);
             GXSetAlphaCompare(6, 0x80, 0, 7, 0);
-            fn_8002F934(x - size, y - size, 0, half + size * 2, size + size * 2, box, 10);
+            DrawTexturedRectColored(x - size, y - size, 0, half + size * 2, size + size * 2, box, 10);
             fn_8002FFD4();
             GXSetTevOp(0, 0);
             GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
@@ -278,11 +278,11 @@ extern "C" void fn_3_73B30(FloatText* t) {
 }
 
 // Every creature's text, a frame on.
-extern "C" void fn_3_73EF0() {
+extern "C" void UpdateAllFloatText() {
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
         r.Next();
-        fn_3_73768(&c->mFloatText);
+        UpdateFloatText(&c->mFloatText);
     }
 }
 
@@ -308,7 +308,7 @@ struct FloatTextEntry {
 
 // Draws the text of the creatures within 50 of the player (or the free
 // camera's target).
-extern "C" void fn_3_73F64() {
+extern "C" void DrawNearbyFloatText() {
     f32 x;
     f32 z;
     u32 count = 0;
@@ -350,14 +350,14 @@ extern "C" void fn_3_73F64() {
         GXSetProjection(gTFHProjMtx, gTFHProjection);
         GXGetProjectionv(sProjection);
         GXGetViewportv(sViewport);
-        fn_8002FF78();
+        SetScreenProjection();
         fn_8002FFD4();
         GXSetTevOp(0, 0);
         GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
         GXSetTevColorOp(0, 0, 0, 1, 1, 0);
         GXSetBlendMode(1, 4, 5, 0);
         for (u32 i = 0; i < count; i++) {
-            fn_3_73B30(entries[i].mText);
+            DrawFloatText(entries[i].mText);
         }
     }
 }

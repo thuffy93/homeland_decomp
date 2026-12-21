@@ -8,10 +8,10 @@
 extern "C" {
 long labs(long x);
 // 2D drawing (unk_8002EF60).
-void fn_8002F108();
+void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FC38();
-void fn_8002FC3C(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
+void EndPrims2D();
+void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
 void GXSetScissorBoxOffset(s32 x, s32 y);
 // The cursor textures.
@@ -155,10 +155,10 @@ void MenuFrameRowCol::DrawArrow(const MenuPoint& pos) {
     }
     s16 x = p.x;
     s16 y = p.y;
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FAA4(1, 3, WindowColor(this));
-    fn_8002FC3C(lbl_800F45B8, x, y, x + mFontSize, y + mFontSize, 0);
-    fn_8002FC38();
+    EmitTexQuadS16(lbl_800F45B8, x, y, x + mFontSize, y + mFontSize, 0);
+    EndPrims2D();
 }
 
 int MenuFrameRowCol::Input(PlayerPad* pad) {
@@ -309,11 +309,11 @@ void MenuFrameRowCol::DrawBar(const MenuPos& pos) {
     dim.g = c.g * k;
     dim.b = c.b * k;
     dim.a = c.a * k;
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FAA4(3, 3, dim);
     s16 x = p.x;
-    fn_8002FC3C(lbl_800F45C8, x, y0, x + mFontSize / 2, y0 + h, 0);
-    fn_8002FC3C(lbl_800F45E8, x + mFontSize / 2, y0, mRight - 8 - mFontSize / 2 - mBarInset, y0 + h, 0);
-    fn_8002FC3C(lbl_800F45D8, mRight - 8 - mFontSize / 2 - mBarInset, y0, mRight - 8 - mBarInset, y0 + h, 0);
-    fn_8002FC38();
+    EmitTexQuadS16(lbl_800F45C8, x, y0, x + mFontSize / 2, y0 + h, 0);
+    EmitTexQuadS16(lbl_800F45E8, x + mFontSize / 2, y0, mRight - 8 - mFontSize / 2 - mBarInset, y0 + h, 0);
+    EmitTexQuadS16(lbl_800F45D8, mRight - 8 - mFontSize / 2 - mBarInset, y0, mRight - 8 - mBarInset, y0 + h, 0);
+    EndPrims2D();
 }

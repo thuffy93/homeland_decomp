@@ -76,8 +76,8 @@ extern "C" {
 SZone* fn_4_580B0(int map);      // the zone of a map
 int fn_4_145F4();                // registered player count
 int fn_4_14688();                // the world is open
-void fn_4_139B0(const char* text, int a, int b, int c); // a log line (placeholder)
-void fn_4_E7648(void* a, SAccountPlayer* player);
+void HostLogLine(const char* text, int a, int b, int c); // a log line (placeholder)
+void ForgetTechniquesBut3And4(void* a, SAccountPlayer* player);
 void fn_80030E50(int a, int b, int frames); // starts a fade (main.dol)
 void fn_8000586C(int a, int b);
 extern const int lbl_804D959C; // the countdown window's position (main.dol)
@@ -372,7 +372,7 @@ void fn_4_654F8() {
         p->SetHome(0x102, 0, "\x82\xCD\x82\xB1\x82\xD4\x82\xCB", 0);
         BagCall110B48(p->GetBag(), 1);
         BagDuplicate(p->GetBag(), 0x91);
-        fn_4_E7648(p->m490, p);
+        ForgetTechniquesBut3And4(p->m490, p);
     }
     lbl_4_bss_53FAC = 9;
 }
@@ -419,7 +419,7 @@ void fn_4_65758() {
         }
     }
     if (lbl_4_bss_53FAC == 10 && fn_4_14688() == 0) {
-        fn_4_139B0(lbl_4_rodata_26328, 0, 0, 1);
+        HostLogLine(lbl_4_rodata_26328, 0, 0, 1);
         lbl_4_bss_53FAC = 11;
     }
     if (lbl_4_bss_53FAC == 11) {

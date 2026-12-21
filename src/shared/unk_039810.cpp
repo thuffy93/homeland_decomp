@@ -21,17 +21,17 @@ static const u32 sRodataHead6[2] = {6, 0};
 extern "C" {
 void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
 Vec2* fn_80008738(Vec2* out, const void* in);           // (x, z) of a Vec3
-f32 fn_8000874C(const Vec2* a, const Vec2* b);          // the distance between two points
-void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // move along an angle
+f32 Vec2Distance(const Vec2* a, const Vec2* b);          // the distance between two points
+void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // move along an angle
 f32 Distance__5AngleCFRC5Angle(const f32* a, const f32* b);
 f32 ReachDistance__FP9CCreatureP9CCreature(CCreature* a, CCreature* b);
 f32 NormalizeAngle__Ff(f32 angle);
 u8 IsLineClearGround(const Vec2* from, const f32* angle, f32 length, s16 cell); // clear ground ahead
-void fn_3_39B58(PlayerHud* hud, struct HudCandidate* best);
+void HudScanFrontCreatures(PlayerHud* hud, struct HudCandidate* best);
 void fn_3_39D74(PlayerHud* hud, struct HudCandidate* best);
-void fn_3_39EE8(PlayerHud* hud, const HudTarget* target, struct HudCandidate* best, f32 distance, f32 angle);
-void fn_3_39FB8(PlayerHud* hud);
-u8 fn_3_3A02C(PlayerHud* hud, CCreature* c);
+void HudKeepBetterTarget(PlayerHud* hud, const HudTarget* target, struct HudCandidate* best, f32 distance, f32 angle);
+void HudClearNamedCreature(PlayerHud* hud);
+u8 HudCreatureShowsName(PlayerHud* hud, CCreature* c);
 }
 extern u8 gObjectTable[];
 
@@ -113,15 +113,15 @@ void PlayerHud::Update() {
     }
     HudCandidate best;
     best.mTarget.mMode = 0;
-    fn_3_39B58(this, &best);
+    HudScanFrontCreatures(this, &best);
     fn_3_39D74(this, &best);
     switch (best.mTarget.mMode) {
     case 1: {
         CCreature* c = GetObject(best.mTarget.mId);
         fn_3_19160(&mMarker, c);
         if (mTarget.mMode != 1 || mTarget.mId != c->mBeamNode) {
-            fn_3_39FB8(this);
-            if (fn_3_3A02C(this, c)) {
+            HudClearNamedCreature(this);
+            if (HudCreatureShowsName(this, c)) {
                 if (c->m36B < 0xFF) {
                     c->m36B++;
                 }
@@ -132,7 +132,7 @@ void PlayerHud::Update() {
         break;
     }
     case 2:
-        fn_3_39FB8(this);
+        HudClearNamedCreature(this);
         mTarget = best.mTarget;
         fn_3_191C8(&mMarker, &GetPlace(mTarget.mIndex)->mPos);
         break;
@@ -144,12 +144,12 @@ void PlayerHud::Update() {
 
 void PlayerHud::Close() {
     HideHudMarker(&mMarker);
-    fn_3_39FB8(this);
+    HudClearNamedCreature(this);
     mTarget.mMode = 0;
 }
 
 // The creatures in front of the player.
-extern "C" void fn_3_39B58(PlayerHud* hud, HudCandidate* best) {
+extern "C" void HudScanFrontCreatures(PlayerHud* hud, HudCandidate* best) {
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd; r.Next()) {
         CCreature* c = *r.mCur;
         if (c == hud->mOwner) {
@@ -188,7 +188,7 @@ extern "C" void fn_3_39B58(PlayerHud* hud, HudCandidate* best) {
         }
         if (d > 1.0f && d >= 2.0f) {
             Vec2 pos = hud->mOwner->mPos;
-            fn_800088D0(&pos, &angle, hud->mOwner->mRadius);
+            StepAlongAnglePtr(&pos, &angle, hud->mOwner->mRadius);
             if (!IsLineClearGround(&pos, &angle, d, hud->mOwner->mCells[0])) {
                 continue;
             }
@@ -196,7 +196,7 @@ extern "C" void fn_3_39B58(PlayerHud* hud, HudCandidate* best) {
         HudTarget t;
         t.mMode = 1;
         t.mId = c->mBeamNode;
-        fn_3_39EE8(hud, &t, best, d, off);
+        HudKeepBetterTarget(hud, &t, best, d, off);
     }
 }
 
@@ -211,7 +211,7 @@ extern "C" void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
         Vec2 at;
         fn_80008738(&at, p);
         f32 radius = hud->mOwner->mRadius;
-        f32 d = fn_8000874C(&pos, &at) - radius;
+        f32 d = Vec2Distance(&pos, &at) - radius;
         if (d < p->mRadius) {
             f32 limit = hud->mTarget.mMode == 2 && p->mId != hud->mTarget.mPlace ? 0.7853982f : 1.5707964f;
             f32 a;
@@ -223,7 +223,7 @@ extern "C" void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
                 t.mMode = 2;
                 t.mPlace = p->mId;
                 t.mIndex = i;
-                fn_3_39EE8(hud, &t, best, d, off);
+                HudKeepBetterTarget(hud, &t, best, d, off);
             }
         }
     }
@@ -232,7 +232,7 @@ extern "C" void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
 
 // Keeps the better of a target and the best so far: the nearer when
 // they're within 10 degrees of each other, else the one more ahead.
-extern "C" void fn_3_39EE8(PlayerHud* hud, const HudTarget* target, HudCandidate* best, f32 distance, f32 angle) {
+extern "C" void HudKeepBetterTarget(PlayerHud* hud, const HudTarget* target, HudCandidate* best, f32 distance, f32 angle) {
     if (best->mTarget.mMode != 0) {
         u8 better;
         if (NormalizeAngle__Ff(best->mAngle - angle) < 0.17453294f) {
@@ -250,7 +250,7 @@ extern "C" void fn_3_39EE8(PlayerHud* hud, const HudTarget* target, HudCandidate
 }
 
 // Stops showing the pointed-at creature's name.
-extern "C" void fn_3_39FB8(PlayerHud* hud) {
+extern "C" void HudClearNamedCreature(PlayerHud* hud) {
     if (hud->mTarget.mMode == 1) {
         CCreature* c = GetObject(hud->mNamed);
         if (c && c->m36B) {
@@ -262,7 +262,7 @@ extern "C" void fn_3_39FB8(PlayerHud* hud) {
 }
 
 // Whether a creature's name shows when pointed at.
-extern "C" u8 fn_3_3A02C(PlayerHud* hud, CCreature* c) {
+extern "C" u8 HudCreatureShowsName(PlayerHud* hud, CCreature* c) {
     u8 shows = 0;
     if (c->mType & 0x10) {
         shows = 1;

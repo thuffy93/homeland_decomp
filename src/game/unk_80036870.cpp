@@ -667,7 +667,7 @@ int SortBackToFront(TFHPolyEntry** a, TFHPolyEntry** b);
 void LoadRequiredModuleFile(int file, int b, void* data);
 void LoadModulePack(int file, int b, u32* pack, int heap, u8 must);
 TFHModule* LoadModuleFile(int file, int b, void* data, int heap, u8 must);
-u32 fn_80023394(int file); // the size read
+u32 DiscFileSizeAligned(int file); // the size read
 void CallQueuedNodes(void (TFHSubstNode::*f)());
 void UpdateQueuedNodes();
 bool QueueNodeResubmit(TFHSubstNode* node);
@@ -676,7 +676,7 @@ bool StopAnimGroup(TFHAnimGroup* g);
 int StartAnimGroup(TFHAnimGroup* g);
 int AddToDrawList(void* item);
 void UpdateAnimGroups();
-void fn_80032794(TFHAnimGroup* g);
+void ModelGroupUpdateAnim(TFHAnimGroup* g);
 void fn_8003A458(void* model);
 void fn_8003A4B4(void* model);
 u32 LoadMaskSpecularLights(u8 mask, const Vec* eye, f32 shininess);
@@ -705,14 +705,14 @@ extern u32 lbl_801703D0[3]; // the work buffers' word counts (defined below)
 extern GXColor lbl_804D8210;
 extern GXColor lbl_804D820C;
 extern void* gTFHCamera;
-void fn_8003246C(TFHAnimGroup* g);
-void fn_800324D0(TFHAnimGroup* g);
+void ModelGroupAddToDraw(TFHAnimGroup* g);
+void ModelGroupRemoveFromLive(TFHAnimGroup* g);
 u32 AnimGroupSize(TFHModule* m, u32* sizes);
 void DestroyAnimGroup(TFHAnimGroup* g);
 TFHAnimGroup* CreateAnimGroup(u32 id, void* buffer, u32 size, int heap);
 TFHAnimGroup* fn_800321D4(TFHAnimGroup* g, TFHModule* m, u32* heap);
 void fn_80032258(TFHAnimGroup* g, int flags);
-void fn_80032930(u32* sizes, TFHModule* m);
+void ModelGroupAnimHeapSize(u32* sizes, TFHModule* m);
 u32 InstanceSize(TFHModule* m, u32* sizes);
 void DestroyInstance(TFHModelSubstance* s);
 TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, u32 size, int heap);
@@ -865,9 +865,9 @@ s32 __dl__FPv(void *);
 s32 __dt__9CellArrayFv(s32, s32 *);
 s32 __ptmf_scall(s32 *);
 s32 __register_global_object(s32 **, void *(*)(void *, s16), s32 *);
-u8 fn_80018224(void *, s32);
-s32 fn_8002FF78();
-s32 fn_800300A0();
+u8 IsInHeap(void *, s32);
+s32 SetScreenProjection();
+s32 ClearDepthToFar();
 void AddSubstanceHeapSize(u32* size, TFHModule* module);
 void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*));
 double tan(double x);
@@ -1029,7 +1029,7 @@ void fn_80036EAC(int heap) {
     CellArray::Iterator it(&lbl_80461DC8);
     while (!it.IsEnd()) {
         TFHResEntry* e = (TFHResEntry*)it.Get();
-        if (fn_80018224(e->mModule, heap)) {
+        if (IsInHeap(e->mModule, heap)) {
             UnloadModule(e);
         }
         it.Next();
@@ -1171,7 +1171,7 @@ int StartAnimGroup(TFHAnimGroup* g) {
     if (!lbl_80464CDC.PushBack(g)) {
         return -1;
     }
-    fn_8003246C(g);
+    ModelGroupAddToDraw(g);
     return 0;
 }
 // Stops an animation group (whether it was running).
@@ -1179,7 +1179,7 @@ bool StopAnimGroup(TFHAnimGroup* g) {
     const TFHAnimList::It& it = lbl_80464CDC.Find(g);
     bool ok = lbl_80464CDC.Remove(it);
     if (ok) {
-        fn_800324D0(g);
+        ModelGroupRemoveFromLive(g);
     }
     return ok;
 }
@@ -1191,7 +1191,7 @@ u32 AnimGroupSize(TFHModule* m, u32* sizes) {
     }
     sizes[0] = 0x64;
     sizes[1] = 0;
-    fn_80032930(sizes, m);
+    ModelGroupAnimHeapSize(sizes, m);
     sizes[0] = (sizes[0] + 0x1F) & ~0x1F;
     return sizes[0] + sizes[1];
 }
@@ -1214,7 +1214,7 @@ void UpdateAnimGroups() {
     }
     TFHIter<TFHAnimList> it2(lbl_80464CDC.mHead);
     while (!it2.IsEnd()) {
-        fn_80032794(it2.Get()->mItem);
+        ModelGroupUpdateAnim(it2.Get()->mItem);
         it2.Next();
     }
 }
@@ -1447,8 +1447,8 @@ void fn_80037E6C() {
     fn_800389A0(0, 1, 1);
     for (u32 pass = 0; pass < 3; pass++) {
         if (pass == 2 && lbl_8048668C[pass] != 0) {
-            fn_8002FF78();
-            fn_800300A0();
+            SetScreenProjection();
+            ClearDepthToFar();
             GXSetProjection((const f32(*)[4])gTFHProjMtx, gTFHProjection);
             fn_800389A0(0, 1, 1);
         }
@@ -1629,7 +1629,7 @@ void LoadFieldModules() {
 }
 // Loads a module from a file read into memory (frees the file's block).
 TFHModule* LoadModuleFile(int file, int b, void* data, int heap, u8 must) {
-    SerLoaderLinear loader(data, fn_80023394(file));
+    SerLoaderLinear loader(data, DiscFileSizeAligned(file));
     u32 id;
     SerLoader& l = loader;
     l.Read(&id, 4);
@@ -2135,7 +2135,7 @@ void SetScreenFade(f32 fade) {
 // then darkened (two full-screen quads).
 void DrawScreenFade() {
     if (!(lbl_804D824C <= 0.0f)) {
-        fn_8002FF78();
+        SetScreenProjection();
         GXColor white = {0, 0, 0, 0};
         u8 v = 255.0f * lbl_804D824C;
         white.r = v;

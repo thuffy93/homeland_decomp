@@ -12,14 +12,14 @@
 class CCreature;
 
 extern "C" {
-void* fn_3_5EB6C();               // the play mode (placeholder)
-void fn_3_5E74C(void* mode);      // leaves it
+void* CurrentGameMode();               // the play mode (placeholder)
+void GameModeQuit(void* mode);      // leaves it
 void fn_3_72D60(MenuStack* stack, void* user, int (*done)(int result)); // saves
 void fn_3_72470(MenuStack* stack); // the config menu (unk_072470.cpp)
-u8 fn_3_39510();                   // whether the player may go home (AmiRingSingleCS.cpp)
+u8 CanGoHome();                   // whether the player may go home (AmiRingSingleCS.cpp)
 int fn_3_39544(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
 void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log (main.dol)
-void fn_80012418(void* frame);
+void PlaceRingCaption(void* frame);
 extern int lbl_804D6DA4;
 extern int lbl_804D6D48;
 extern int lbl_3_bss_5BC14; // saving is off
@@ -74,7 +74,7 @@ class MIRingGameRetreat : public MenuItemRing {
 public:
     MIRingGameRetreat() : mRetreat(0) {}
     virtual void Update(void* user, Menu* menu) {
-        if (!fn_3_39510()) {
+        if (!CanGoHome()) {
             mRetreat = 0;
             return;
         }
@@ -120,7 +120,7 @@ public:
         } else {
             MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), OnReturnAsked, 1, 0,
                                                  Point(0, 0), lbl_804D96E8[0]);
-            fn_80012418(m->mFrame);
+            PlaceRingCaption(m->mFrame);
         }
         return 0;
     }
@@ -185,7 +185,7 @@ int OnReturnAsked(void* user, int choice, MenuRingYesNo* menu) {
         if (lbl_3_bss_5BC14 == 0) {
             fn_3_72D60(menu->mStack, user, OnSaved);
         } else {
-            fn_3_5E74C(fn_3_5EB6C());
+            GameModeQuit(CurrentGameMode());
         }
         return 1;
     case 2:
@@ -196,7 +196,7 @@ int OnReturnAsked(void* user, int choice, MenuRingYesNo* menu) {
 
 static int OnSaved(int result) {
     if (!result) {
-        fn_3_5E74C(fn_3_5EB6C());
+        GameModeQuit(CurrentGameMode());
     }
     return 3;
 }

@@ -81,9 +81,9 @@ s32 fn_80021F5C(u8 *);
 s32 DrawCharCode(s16, s16, s32, u16);
 s32 PutFontText(s16, s16, s32, const char*);
 s32 SetFontBlendMode(s32);
-s32 fn_8002F36C();
+s32 Setup2DColoredDepth();
 struct KGXColor;
-s32 fn_8002F5A4(s16 x, s16 y, s32 z, s32 w, s32 h, const KGXColor* color); // a filled box
+s32 DrawFilledRect(s16 x, s16 y, s32 z, s32 w, s32 h, const KGXColor* color); // a filled box
 s32 fn_8002FFD4();
 // prototypes of the written functions (build/scratch/kproto.py)
 void fn_8001BCF4(int maxLen, u8 port, s32 (*change)(u16*), s32 (*done)(s32), int kana, u8* text, int mode, int e);
@@ -172,12 +172,12 @@ void fn_80022D90(u8* pad);
 u8 fn_80022DE0(u8* pad);
 void fn_80029D18(int sound);
 int FullWidthCharsWidth(int n);
-void fn_8002F108(void);
+void Setup2DTexturedTinted(void);
 void fn_8002FBA4(int a, Color color);
-void fn_8002FC08(int a);
-void fn_8002FC38(void);
-void fn_8002FC3C(const KTexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
-void fn_8002FF78(void);
+void BeginQuads2D(int a);
+void EndPrims2D(void);
+void EmitTexQuadS16(const KTexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
+void SetScreenProjection(void);
 extern u8 lbl_804D7610[4]; // the editor's storage
 extern KHira* lbl_804D7614;
 extern s16 lbl_804D7636;
@@ -1747,8 +1747,8 @@ loop_5:
 }
 #endif
 void fn_8001E708(void* ctx) {
-    fn_8002FF78();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DTexturedTinted();
     fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
     lbl_804D7CDC = 0x180;
     lbl_804D7CE6 = 2;
@@ -1763,7 +1763,7 @@ void fn_8001E708(void* ctx) {
     if (!lbl_804D7638) {
         DrawKtieColumnChars(ctx);
     }
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
     if (lbl_804D7638) {
         if (((KtieEditor*)ctx)->GetReelWidth() == 1) {
@@ -1805,21 +1805,21 @@ void DrawKtieFrame(void* ctx) {
     corner[2] = *(u32*)&c10;
     Color c11(0xFF, 0xE9, 0x9E, 0xFF);
     corner[3] = *(u32*)&c11;
-    fn_8002F36C();
-    fn_8002F5A4(lbl_804D58A8 + 0xA, lbl_804D58AA + 0xA, 0, 0x62, 0x62, (const KGXColor*)&face[lbl_804D58A0]);
-    fn_8002F5A4(lbl_804D58A8 + 0xA, lbl_804D58AA + 0x22, 0, 0x62, 0x18, (const KGXColor*)&side[lbl_804D58A0]);
-    fn_8002F5A4(lbl_804D58A8 + 0x3A, lbl_804D58AA + 0xA, 0, 0x18, 0x62, (const KGXColor*)&side[lbl_804D58A0]);
-    fn_8002F5A4(lbl_804D58A8 + 0x3A, lbl_804D58AA + 0x22, 0, 0x18, 0x18, (const KGXColor*)&corner[lbl_804D58A0]);
-    fn_8002F108();
+    Setup2DColoredDepth();
+    DrawFilledRect(lbl_804D58A8 + 0xA, lbl_804D58AA + 0xA, 0, 0x62, 0x62, (const KGXColor*)&face[lbl_804D58A0]);
+    DrawFilledRect(lbl_804D58A8 + 0xA, lbl_804D58AA + 0x22, 0, 0x62, 0x18, (const KGXColor*)&side[lbl_804D58A0]);
+    DrawFilledRect(lbl_804D58A8 + 0x3A, lbl_804D58AA + 0xA, 0, 0x18, 0x62, (const KGXColor*)&side[lbl_804D58A0]);
+    DrawFilledRect(lbl_804D58A8 + 0x3A, lbl_804D58AA + 0x22, 0, 0x18, 0x18, (const KGXColor*)&corner[lbl_804D58A0]);
+    Setup2DTexturedTinted();
     fn_8002FBA4(4, sTextColor);
-    fn_8002FC08(2);
+    BeginQuads2D(2);
     KTexRect uv = *(const KTexRect*)&lbl_800E2888;
-    fn_8002FC3C(&uv, lbl_804D58A8, lbl_804D58AA, lbl_804D58A8 + 0x78, lbl_804D58AA + 0x40, 0);
+    EmitTexQuadS16(&uv, lbl_804D58A8, lbl_804D58AA, lbl_804D58A8 + 0x78, lbl_804D58AA + 0x40, 0);
     uv.u0 = 0.46875f;
     uv.u1 = 0.9375f;
     uv.v1 = 0.21875f;
-    fn_8002FC3C(&uv, lbl_804D58A8, lbl_804D58AA + 0x3E, lbl_804D58A8 + 0x78, lbl_804D58AA + 0x76, 0);
-    fn_8002FC38();
+    EmitTexQuadS16(&uv, lbl_804D58A8, lbl_804D58AA + 0x3E, lbl_804D58A8 + 0x78, lbl_804D58AA + 0x76, 0);
+    EndPrims2D();
     fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
 }
 // Draws the mode panel: its face for the current layout, the lower right
@@ -1833,35 +1833,35 @@ void fn_8001EB9C(void* ctx) {
     int y = lbl_804D58AA + 0xB;
     int x = lbl_804D58A8 + 0xB;
     KTexRect mark;
-    fn_8002FC08(2);
+    BeginQuads2D(2);
     face.u0 = t.e[lbl_804D58A0].u;
     face.v0 = t.e[lbl_804D58A0].v;
     face.u1 = 0.375f + face.u0;
     face.v1 = 0.28125f + face.v0;
-    fn_8002FC3C(&face, x, y, x + 0x60, y + 0x48, 0);
+    EmitTexQuadS16(&face, x, y, x + 0x60, y + 0x48, 0);
     lower.u0 = 0.1875f + face.u0;
     lower.v0 = 0.28125f + face.v0;
     lower.u1 = 0.1875f + lower.u0;
     lower.v1 = 0.09375f + lower.v0;
-    fn_8002FC3C(&lower, x + 0x30, y + 0x48, x + 0x60, y + 0x60, 0);
-    fn_8002FC38();
+    EmitTexQuadS16(&lower, x + 0x30, y + 0x48, x + 0x60, y + 0x60, 0);
+    EndPrims2D();
     if (gKtieModeConfig[1] != -1) {
         mark.u0 = t.e[gKtieModeConfig[1]].u;
         mark.v0 = 0.28125f + t.e[gKtieModeConfig[1]].v;
         mark.u1 = 0.09375f + mark.u0;
         mark.v1 = 0.09375f + mark.v0;
-        fn_8002FC08(1);
-        fn_8002FC3C(&mark, x, y + 0x48, x + 0x18, y + 0x60, 0);
-        fn_8002FC38();
+        BeginQuads2D(1);
+        EmitTexQuadS16(&mark, x, y + 0x48, x + 0x18, y + 0x60, 0);
+        EndPrims2D();
     }
     if (gKtieModeConfig[2] != -1) {
         mark.u0 = t.e[gKtieModeConfig[2]].u;
         mark.v0 = 0.28125f + t.e[gKtieModeConfig[2]].v;
         mark.u1 = 0.09375f + mark.u0;
         mark.v1 = 0.09375f + mark.v0;
-        fn_8002FC08(1);
-        fn_8002FC3C(&mark, x + 0x18, y + 0x48, x + 0x30, y + 0x60, 0);
-        fn_8002FC38();
+        BeginQuads2D(1);
+        EmitTexQuadS16(&mark, x + 0x18, y + 0x48, x + 0x30, y + 0x60, 0);
+        EndPrims2D();
     }
 }
 #pragma pop
@@ -1872,11 +1872,11 @@ void fn_8001EDC8(void* ctx) {
     fn_8001EEE4(ctx, &x, &y);
     x += fn_8001EEBC(ctx) + lbl_804D58A8;
     y += fn_8001EED0(ctx) + lbl_804D58AA;
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
-    fn_8002FC08(1);
-    fn_8002FC3C(&uv, x, y, x + 0x20, y + 0x20, 0);
-    fn_8002FC38();
+    BeginQuads2D(1);
+    EmitTexQuadS16(&uv, x, y, x + 0x20, y + 0x20, 0);
+    EndPrims2D();
 }
 s16 fn_8001EEBC(void* ctx) {
     return lbl_804D7640 * lbl_804D763E;
@@ -1932,23 +1932,23 @@ void DrawKtieReelCursor(void* ctx) {
     x += lbl_804D7635 * 0x18;
     x += fn_8001EEBC(ctx);
     y += fn_8001EED0(ctx);
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
-    fn_8002FC08(1);
-    fn_8002FC3C(&uv, x, y, x + 0x20, y + 0x20, 0);
-    fn_8002FC38();
+    BeginQuads2D(1);
+    EmitTexQuadS16(&uv, x, y, x + 0x20, y + 0x20, 0);
+    EndPrims2D();
 }
 // Draws the selected reel's cells (the first one highlighted), then the
 // cells of the selected character's alternatives, then the cursor.
 void DrawKtieReelCells(void* ctx) {
     int n = fn_8001E634((KtieEditor*)ctx);
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FBA4(4, sTextColor);
     KTexRect uv = lbl_800E28D8;
     s16 x;
     s16 y;
     fn_8001FC88(ctx, &x, &y);
-    fn_8002FC08(n);
+    BeginQuads2D(n);
     for (int i = 0, dy = 0; i < n; i++, dy += 0x18) {
         int top = y + dy;
         if (i == 0) {
@@ -1958,21 +1958,21 @@ void DrawKtieReelCells(void* ctx) {
             uv.v0 = 0.375f;
             uv.v1 = 0.5f;
         }
-        fn_8002FC3C(&uv, x, top, x + 0x20, top + 0x20, 0);
+        EmitTexQuadS16(&uv, x, top, x + 0x20, top + 0x20, 0);
     }
-    fn_8002FC38();
+    EndPrims2D();
     n = KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
     if (n > 1) {
         uv.v0 = 0.25f;
         uv.v1 = 0.375f;
-        fn_8002FC08(n - 1);
+        BeginQuads2D(n - 1);
         int top = y + lbl_804D7634 * 0x18;
         int bottom = top + 0x20;
         for (int i = 1, dx = 0x18; i < n; i++, dx += 0x18) {
             s16 left = x + dx;
-            fn_8002FC3C(&uv, left, top, left + 0x20, bottom, 0);
+            EmitTexQuadS16(&uv, left, top, left + 0x20, bottom, 0);
         }
-        fn_8002FC38();
+        EndPrims2D();
     }
     DrawKtieReelCursor(ctx);
 }
@@ -1985,23 +1985,23 @@ void DrawKtieWordRows(void* ctx) {
     KTexRect left = rects[0];
     KTexRect mid = rects[1];
     KTexRect right = rects[2];
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FBA4(4, sTextColor);
-    fn_8002FC08(n * 3);
+    BeginQuads2D(n * 3);
     s16 x;
     s16 y;
     fn_8001FD24(ctx, &x, &y);
     for (int i = 0; i < n; i++) {
-        fn_8002FC3C(&left, x, y, x + 0xF, y + 0x20, 0);
-        fn_8002FC3C(&mid, x + 0xF, y, width - 7 + x, y + 0x20, 0);
-        fn_8002FC3C(&right, width + x - 7, y, width + x + 8, y + 0x20, 0);
+        EmitTexQuadS16(&left, x, y, x + 0xF, y + 0x20, 0);
+        EmitTexQuadS16(&mid, x + 0xF, y, width - 7 + x, y + 0x20, 0);
+        EmitTexQuadS16(&right, width + x - 7, y, width + x + 8, y + 0x20, 0);
         if (i == 0) {
             left.v0 = mid.v0 = right.v0 = 0.375f;
             left.v1 = mid.v1 = right.v1 = 0.5f;
         }
         y += 0x18;
     }
-    fn_8002FC38();
+    EndPrims2D();
     DrawKtieWordCursor(ctx);
 }
 // Draws the frame over the selected word (left cap, middle, right cap).
@@ -2018,18 +2018,18 @@ void DrawKtieWordCursor(void* ctx) {
     x += lbl_804D7635 * 0x18;
     x += fn_8001EEBC(ctx);
     y += fn_8001EED0(ctx);
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
-    fn_8002FC08(3);
-    fn_8002FC3C(&left, x, y, x + 0xF, y + 0x20, 0);
-    fn_8002FC3C(&mid, x + 0xF, y, width - 7 + x, y + 0x20, 0);
-    fn_8002FC3C(&right, width + x - 7, y, width + x + 8, y + 0x20, 0);
-    fn_8002FC38();
+    BeginQuads2D(3);
+    EmitTexQuadS16(&left, x, y, x + 0xF, y + 0x20, 0);
+    EmitTexQuadS16(&mid, x + 0xF, y, width - 7 + x, y + 0x20, 0);
+    EmitTexQuadS16(&right, width + x - 7, y, width + x + 8, y + 0x20, 0);
+    EndPrims2D();
 }
 // Draws the backgrounds of the history column (beside the selected row while
 // it has the cursor) and of the frequency column, one cell per word.
 void DrawKtieColumnBacks(void* ctx) {
-    fn_8002F108();
+    Setup2DTexturedTinted();
     fn_8002FBA4(4, sTextColor);
     s16 x = lbl_804D58A8;
     s16 y = lbl_804D58AA;
@@ -2046,18 +2046,18 @@ void DrawKtieColumnBacks(void* ctx) {
         if (lbl_804D7658[k] == 0) {
             break;
         }
-        fn_8002FC08(1);
+        BeginQuads2D(1);
         if (i == 0) {
-            fn_8002FC3C(&uv, left0, y + 3, right, y + 0x2B, 0);
+            EmitTexQuadS16(&uv, left0, y + 3, right, y + 0x2B, 0);
             y += 0x1B;
             uv.u1 = 0.875f;
             uv.v0 = 0.6875f;
             uv.v1 = 0.8125f;
         } else {
-            fn_8002FC3C(&uv, left1, y + 3, right, y + 0x23, 0);
+            EmitTexQuadS16(&uv, left1, y + 3, right, y + 0x23, 0);
             y += 0x18;
         }
-        fn_8002FC38();
+        EndPrims2D();
         i++;
         k++;
     } while (i < 4);
@@ -2074,17 +2074,17 @@ void DrawKtieColumnBacks(void* ctx) {
         if (lbl_804D7650[k] == 0) {
             break;
         }
-        fn_8002FC08(1);
+        BeginQuads2D(1);
         if (i == 0) {
-            fn_8002FC3C(&uv, left2, y2 + 3, right2, y2 + 0x2B, 0);
+            EmitTexQuadS16(&uv, left2, y2 + 3, right2, y2 + 0x2B, 0);
             y2 += 0x1B;
             uv.v0 = 0.40625f;
             uv.v1 = 0.53125f;
         } else {
-            fn_8002FC3C(&uv, left2, y2 + 3, right2, y2 + 0x23, 0);
+            EmitTexQuadS16(&uv, left2, y2 + 3, right2, y2 + 0x23, 0);
             y2 += 0x18;
         }
-        fn_8002FC38();
+        EndPrims2D();
         i++;
         k++;
     } while (i < 4);

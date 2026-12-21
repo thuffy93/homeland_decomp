@@ -39,7 +39,7 @@ static char sText2[0x104];
 static char sFormat[] = "\x83\x47\x83\x89\x81\x5B\x83\x52\x81\x5B\x83\x68:[%d]\n%s";
 
 // The message of an error code.
-extern "C" const char* fn_3_3308(int code) {
+extern "C" const char* ErrorCodeMessage(int code) {
     int shown = 0;
     const char* text = 0;
     if (code >= 1000) {
@@ -69,7 +69,7 @@ extern "C" const char* fn_3_3308(int code) {
 
 #ifndef MODULE_ALONE
 // The disc, memory card and network cable check (0: fine).
-extern "C" int fn_3_33E0() {
+extern "C" int CheckDiscCardCable() {
     DiscCheck();
     switch (DiscGetDriveStatus()) {
     case 5:

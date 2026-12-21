@@ -54,7 +54,7 @@ void Host115B1C(void* s);
 extern "C" {
 void fn_80026330(mpsStream* s, const char* tag); // a section starts
 void fn_80026350(mpsStream* s);                  // a section ends
-MsgWriter fn_8002517C(int slot);                 // a writer over the slot
+MsgWriter MemoryCardSlotWriter(int slot);                 // a writer over the slot
 void fn_80006350(void* done);                    // writes the card
 #ifdef MODULE_SERVER
 void fn_80017490(void* p, mpsStream* s);
@@ -163,7 +163,7 @@ void StartSave(SaveCallback done) {
     if (lbl_4_bss_53FAC != 0 && lbl_4_bss_53FAC != 6) {
         HANG();
     }
-    MsgWriter w = fn_8002517C(3);
+    MsgWriter w = MemoryCardSlotWriter(3);
 #else
     if (lbl_804D6DA4 == 0) {
         SetHomePoint__14SAccountPlayerFv(FirstAccountPlayer());
@@ -177,7 +177,7 @@ void StartSave(SaveCallback done) {
     if (lbl_804D6DA4 != 0) {
         mode = 2;
     }
-    MsgWriter w = fn_8002517C(mode);
+    MsgWriter w = MemoryCardSlotWriter(mode);
 #endif
     WriteSave((mpsStream*)&w);
     sWriteDone = done;

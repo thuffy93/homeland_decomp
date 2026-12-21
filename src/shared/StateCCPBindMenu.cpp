@@ -11,9 +11,9 @@ struct PadInfo {
     u8 unk0[2];
     u8 mFlags; // bit 1: camera mode
 };
-PadInfo* fn_8000A330(int a);                      // (main.dol)
-void* fn_80015A68(void* menu);                    // the menu open on top, if any (main.dol)
-void fn_80015854(void* menu);                     // close the open menus (main.dol)
+PadInfo* FindFrameById(int a);                      // (main.dol)
+void* OpenMenuCount(void* menu);                    // the menu open on top, if any (main.dol)
+void CloseAllMenus(void* menu);                     // close the open menus (main.dol)
 extern u8 lbl_801ACAA4[];                         // random generator (main.dol)
 u8 fn_8001A740(void* rng, int percent);           // chance (main.dol)
 int fn_8001A938(void* rng, int lo, int hi);       // random in range (main.dol)
@@ -76,8 +76,8 @@ void StateCCPBindMenu::Update(CControllablePlayer* owner) {
     if (gInputLocked != 0) {
         return;
     }
-    if (fn_8000A330(3) != 0) {
-        u8 mode = (fn_8000A330(3)->mFlags >> 1) & 1;
+    if (FindFrameById(3) != 0) {
+        u8 mode = (FindFrameById(3)->mFlags >> 1) & 1;
         if (mode != mCameraMode && mode != 0 && owner->mType == 0x4011 && CanControlCamera(owner)) {
             CMyPlayer* local = (CMyPlayer*)gLocalPlayer;
             bool busy = false;
@@ -122,14 +122,14 @@ void StateCCPBindMenu::Update(CControllablePlayer* owner) {
         }
         return;
     }
-    if (!fn_80015A68(owner->mMenu)) {
+    if (!OpenMenuCount(owner->mMenu)) {
         owner->V128();
     }
 }
 
 void StateCCPBindMenu::Enter(CControllablePlayer* owner) {
-    if (fn_8000A330(3) != 0) {
-        mCameraMode = (fn_8000A330(3)->mFlags >> 1) & 1;
+    if (FindFrameById(3) != 0) {
+        mCameraMode = (FindFrameById(3)->mFlags >> 1) & 1;
     } else {
         mCameraMode = 0;
     }
@@ -147,7 +147,7 @@ void StateCCPBindMenu::Enter(CControllablePlayer* owner) {
 }
 
 void StateCCPBindMenu::Exit(CControllablePlayer* owner) {
-    fn_80015854(owner->mMenu);
+    CloseAllMenus(owner->mMenu);
 }
 
 int StateCCPBindMenu::GetId() {

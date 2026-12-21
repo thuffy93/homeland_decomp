@@ -4,7 +4,7 @@
 // an owned figure plays a short "taken" animation before returning to the
 // game (lbl_804D6DD8 holds the figure picked, 0xFF for none).
 //
-// NONMATCHING: Take, UpdateMarker, Setup, DrawLabels, fn_2_8C35C.
+// NONMATCHING: Take, UpdateMarker, Setup, DrawLabels, FigureDrawBackdrop.
 // - Take and Setup copy a shelf position into a model instance with the
 //   loads running ahead of the stores (lfs x; lfs y; stfs x; lfs z; ...),
 //   as if the compiler knew the two don't alias. Plain member copies, a
@@ -21,7 +21,7 @@
 // - DrawLabels: the Rect constructor's float-to-int temporaries take y's
 //   slot below x's in the original; reordering the constructor's stores,
 //   b[] initialisation or the x/y locals doesn't move them.
-// - fn_2_8C35C: only the angle and the cosine swap FPRs; declaration
+// - FigureDrawBackdrop: only the angle and the cosine swap FPRs; declaration
 //   order, casts and operand order don't change it.
 // rsearch (1500 iterations each) found nothing for any of these.
 #include "types.h"
@@ -58,9 +58,9 @@ void fn_80029A78(int sound, int volume, int pan, int a, int b, int c);
 void fn_80030E50(int a, int b, int c); // start a fade
 void fn_80031268(void);
 void fn_80030964(int a);
-void fn_8002FF78();
-void fn_8002F36C();
-void fn_8002F230();
+void SetScreenProjection();
+void Setup2DColoredDepth();
+void Setup2DTexturedWhite();
 void fn_8002FFD4();
 void DrawWindowBackScaled(int a, const void* style, int b, const void* rect, f32 t); // a window
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
@@ -78,8 +78,8 @@ void DestroyInstance(EffectModel* model); // free a model
 EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap); // create a model group
 void StartAnimGroup(EffectModelGroup* group);
 void DestroyAnimGroup(EffectModelGroup* group); // free a model group
-void fn_8003238C(EffectModelGroup* group);
-void fn_800322AC(EffectModelGroup* group, EffectModel* model); // animate the model
+void ModelGroupLoadModels(EffectModelGroup* group);
+void ModelGroupBind(EffectModelGroup* group, EffectModel* model); // animate the model
 void fn_80036EAC(int heap);
 void TintSubstanceMaterials(EffectModel* model, TFHColor* color); // tint (TFHModelSubstance.cpp)
 void fn_80029D18(int sound);
@@ -393,9 +393,9 @@ static inline f32 SqrtD(double x) {
 #define GX_FIFO_U32 (*(volatile u32*)0xCC008000)
 
 // The backdrop: a disc of light behind the shelf (a draw task).
-extern "C" void fn_2_8C35C() {
-    fn_8002FF78();
-    fn_8002F36C();
+extern "C" void FigureDrawBackdrop() {
+    SetScreenProjection();
+    Setup2DColoredDepth();
     f32 r = 10.0f + SqrtD(320.0 * 320.0 + 240.0 * 240.0);
     GXBegin(0xA0, 0, 38);
     GX_FIFO_S16 = 320;
@@ -415,7 +415,7 @@ extern "C" void fn_2_8C35C() {
 }
 
 // The labels (a draw task).
-extern "C" void fn_2_8C534() {
+extern "C" void FigureDrawLabelsTask() {
     Mode* m = gCurrentMode;
     m = m->mId == 13 ? m : NULL;
     if (!m) {
@@ -432,8 +432,8 @@ void CModeGameFigure::DrawLabels() {
     }
     if (shown > 0.0f) {
         Pos2* label = &sFigures[mCursor].mLabel;
-        fn_8002FF78();
-        fn_8002F230();
+        SetScreenProjection();
+        Setup2DTexturedWhite();
         const char* name = FigureName(mCursor);
         lbl_804D7CDC = 320;
         lbl_804D7CE6 = 2;
@@ -450,8 +450,8 @@ void CModeGameFigure::DrawLabels() {
             fn_8002DF28(box.mX0 + 8, box.mY0 + 8, 0, name);
         }
     }
-    fn_8002FF78();
-    fn_8002F230();
+    SetScreenProjection();
+    Setup2DTexturedWhite();
     const f32* center = sBoxCenters[1];
     f32 by = center[1] - 38.0f;
     f32 bx = center[0] - 268.0f;
@@ -551,7 +551,7 @@ void CModeGameFigure::Setup() {
         inst->mScale.y = s;
         inst->mScale.z = s;
         inst->mShown = mOwned.Get(i);
-        fn_800322AC(mAnims[i], mFigures[i]);
+        ModelGroupBind(mAnims[i], mFigures[i]);
         mAnims[i]->mAnim->mLoop = true;
     }
     mTaken = NULL;
@@ -625,7 +625,7 @@ void CModeGameFigure::Setup() {
     inst->mScale.x = 3.0f;
     inst->mScale.y = 3.0f;
     inst->mScale.z = 3.0f;
-    fn_800322AC(mMarkerAnim, mMarker);
+    ModelGroupBind(mMarkerAnim, mMarker);
     mMarkerAnim->mAnim->mLoop = true;
     UpdateMarker(0);
 
@@ -866,7 +866,7 @@ void CModeGameFigure::Take() {
         if (mTakeTime == 0) {
             EffectModelGroup* sparkle = CreateAnimGroup(0x5CE, 0, 0, 5);
             if (sparkle) {
-                fn_8003238C(sparkle);
+                ModelGroupLoadModels(sparkle);
                 ((u8*)sparkle)[0x61] = 1;
                 StartAnimGroup(sparkle);
                 EffectModelInstance* inst = sparkle->Part(0)->Instance();

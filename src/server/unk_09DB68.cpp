@@ -15,15 +15,15 @@ static const u32 sRodataHead6[2] = {6, 0};
 #include "game/main/Frame.h"
 
 extern "C" {
-void fn_4_A5CDC(const Vec2* pos, ScreenPos* out); // a map point on the screen (unk_0A4860)
+void GodMapToScreen(const Vec2* pos, ScreenPos* out); // a map point on the screen (unk_0A4860)
 int BalloonLinesInUse(Balloon* b);                        // its line count (the server's Balloon)
 u16 ClampBalloonToScreen(f32* x, f32* y, u8* visible);       // keeps a point on the screen
 void DrawBalloonFrame(int x, int y, u32 width, u32 height, u8 tail, const TextColor* color, int tabW, int tabH,
                int tailX);                        // draws the box
 int TextPixelWidth(const char* text);                // a text's width
-void fn_8002FF78(void);
-void fn_8002F36C(void);
-void fn_8002F108(void);
+void SetScreenProjection(void);
+void Setup2DColoredDepth(void);
+void Setup2DTexturedTinted(void);
 void fn_8002FFD4(void);
 void GXSetTevOp(int stage, int mode);
 void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
@@ -63,10 +63,10 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     ScreenPos cursor;
     ((GodState*)gActingList.mState)->GetCursor(&cursor);
     Vec2 cursorF(cursor.x, cursor.y);
-    fn_4_A5CDC(&cursorF, &cursor);
+    GodMapToScreen(&cursorF, &cursor);
     Vec2 p = *pos;
     ScreenPos at;
-    fn_4_A5CDC(&p, &at);
+    GodMapToScreen(&p, &at);
     f32 dx = __fabs(cursor.x - at.x);
     f32 dy = __fabs(cursor.y - at.y);
     f32 t = Max(0.0f, Min(1.0f, (SqrtF(dx * dx + dy * dy) - 100.0f) / 250.0f));
@@ -81,12 +81,12 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     int height = size;
     b->mF8 = height;
     lbl_804D7CDC = height;
-    fn_8002FF78();
-    fn_8002F36C();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DColoredDepth();
+    Setup2DTexturedTinted();
     GXSetTevOp(0, 0);
     GXSetAlphaCompare(7, 0, 0, 7, 0);
-    fn_8002F36C();
+    Setup2DColoredDepth();
     int lines = BalloonLinesInUse(b);
     int logs = 0;
     for (int i = 0; i < 3; i++) {
@@ -203,9 +203,9 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
         }
         k = (k + 1) % 3;
     }
-    fn_8002FF78();
-    fn_8002F36C();
-    fn_8002F108();
+    SetScreenProjection();
+    Setup2DColoredDepth();
+    Setup2DTexturedTinted();
     GXSetTevOp(0, 0);
 }
 #pragma pop

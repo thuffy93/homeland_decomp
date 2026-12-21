@@ -15,7 +15,7 @@ int fn_3_84644(int group);             // the group's first world (unk_084644.cp
 u32 fn_3_8469C(int group);             // its world count
 const char* fn_3_8473C(int world);     // a world's name
 const char* fn_3_84774(int group);     // a group's name
-Menu* fn_80015AAC(MenuStack* stack, Menu* menu, int offset); // a menu beside it on the stack (main.dol)
+Menu* MenuAtOffset(MenuStack* stack, Menu* menu, int offset); // a menu beside it on the stack (main.dol)
 }
 
 class MenuScroll;
@@ -48,7 +48,7 @@ extern "C" {
 int fn_3_5E64(void* user, MenuScroll* menu, int sel);
 int fn_3_5F80(void* user, MenuScroll* menu);
 int fn_3_5F98(void* user, MenuScroll* menu, int sel);
-int fn_3_5FE8(MenuScroll* menu);
+int SelectedWorld(MenuScroll* menu);
 }
 
 static MenuScroll::Item sGroups[0x31];
@@ -93,14 +93,14 @@ extern "C" int fn_3_5F80(void* user, MenuScroll* menu) {
 }
 
 extern "C" int fn_3_5F98(void* user, MenuScroll* menu, int sel) {
-    int choice = fn_3_5FE8(menu);
+    int choice = SelectedWorld(menu);
     sCallback(user, choice);
     return 2;
 }
 
 // The world chosen in the world menu (its group from the menu below).
-extern "C" int fn_3_5FE8(MenuScroll* menu) {
-    MenuScroll* groups = (MenuScroll*)fn_80015AAC(menu->mStack, menu, -1);
+extern "C" int SelectedWorld(MenuScroll* menu) {
+    MenuScroll* groups = (MenuScroll*)MenuAtOffset(menu->mStack, menu, -1);
     if (!groups) {
         while (true) {
         }

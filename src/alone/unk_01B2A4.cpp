@@ -65,7 +65,7 @@ static int sFrame = -1;
 
 // Once a frame: the host receives the queued messages and follows the
 // link's state.
-extern "C" void fn_2_1B2F0(LocalLink* link) {
+extern "C" void UpdateLocalLink(LocalLink* link) {
     int frame = GetModeFrameCount();
     if (sFrame == frame) {
         return;
@@ -95,7 +95,7 @@ extern "C" void fn_2_1B2F0(LocalLink* link) {
 }
 
 // Queues a message to the client (when the first listed client is 0).
-extern "C" void fn_2_1B4F8(void* user, u16* clients, u16 count, LocalMessage* msg) {
+extern "C" void LocalLinkQueueToClient(void* user, u16* clients, u16 count, LocalMessage* msg) {
     MsgQueue* q = &lbl_2_bss_69F4;
     while (count-- != 0) {
         if (clients[count] == 0) {

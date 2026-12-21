@@ -9,7 +9,6 @@
 #include "game/HostMsg.h"
 
 #ifdef MODULE_ALONE
-#define fn_4_3B1D0 fn_2_C8DB4
 #endif
 
 extern "C" void* memcpy(void* dst, const void* src, u32 n);
@@ -80,7 +79,7 @@ void SThoughtBeing::Escape() {
 }
 
 // Starts its onTouch with the toucher.
-extern "C" void fn_4_3B1D0(SCreature* being, void* toucher) {
+extern "C" void ThoughtBeingOnTouch(SCreature* being, void* toucher) {
     ScriptValue arg = ScriptValue::Make(ScriptRawOf((u8*)toucher + 0x60));
     being->StartOwnScript("onTouch", 1, &arg);
 }
@@ -89,6 +88,6 @@ extern "C" void fn_4_3B1D0(SCreature* being, void* toucher) {
 extern "C" void Recv162(SCreature* player, const u16* msg) {
     SCreature* being = player->mZone->Find(msg[1]);
     if (being) {
-        fn_4_3B1D0(player, WorldKeyB(being));
+        ThoughtBeingOnTouch(player, WorldKeyB(being));
     }
 }

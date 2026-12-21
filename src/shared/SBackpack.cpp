@@ -13,11 +13,6 @@
 #include "game/main/mpsStream.h"
 
 #ifdef MODULE_ALONE
-#define fn_4_74B9C fn_2_110970
-#define fn_4_74CC0 fn_2_110A94
-#define fn_4_74FAC fn_2_110D74
-#define fn_4_75020 fn_2_110DE8
-#define fn_4_7511C fn_2_110EE4
 #endif
 
 // Walks an item array, forwards or backwards (CBackpack.cpp).
@@ -156,7 +151,7 @@ u8 BagTake(SBag* bag, SItem* item) {
 #pragma pop
 
 // Deletes the items used through UseSpecial (flag 0x80).
-extern "C" void fn_4_74B9C(SBag* bag) {
+extern "C" void DeleteUsedSpecialItems(SBag* bag) {
     gItemNotice = 1;
     ItemArrayIter it = ItemArrayIter((SItem**)ListOf(bag)->mItems, ListOf(bag)->mCount, 1);
     while (!it.IsEnd()) {
@@ -175,7 +170,7 @@ void SBag::Discard(u16 id) {
 }
 
 // Removes the first item of an ID.
-extern "C" u8 fn_4_74CC0(SBag* bag, int id) {
+extern "C" u8 RemoveBagItemById(SBag* bag, int id) {
     ItemArrayIter it = ItemArrayIter((SItem**)ListOf(bag)->mItems, ListOf(bag)->mCount, 1);
     while (!it.IsEnd()) {
         SItem* item = (SItem*)ItemIterGet(&it);
@@ -242,7 +237,7 @@ u32 BagHasRoom(SBag* bag) {
 // The money item (made when there is none).
 #pragma push
 #pragma opt_common_subs off
-extern "C" SItem* fn_4_74FAC(SBag* bag) {
+extern "C" SItem* BagMoneyItem(SBag* bag) {
     int index = ListIndexOf(ListOf(bag), 0x77, 0);
     if (index != -1) {
         return (SItem*)ItemAt(ListOf(bag), index);
@@ -256,7 +251,7 @@ extern "C" SItem* fn_4_74FAC(SBag* bag) {
 // Saves the contents (ID and, for money, the amount) and the equipped slots.
 #pragma push
 #pragma opt_loop_invariants off
-extern "C" void fn_4_75020(SBag* bag, mpsStream* out) {
+extern "C" void WriteBagItems(SBag* bag, mpsStream* out) {
     for (int i = 0; i < 14; i++) {
         SItem* item = (SItem*)ItemAt(ListOf(bag), i);
         if (item) {
@@ -285,10 +280,10 @@ extern "C" void fn_4_75020(SBag* bag, mpsStream* out) {
 }
 #pragma pop
 
-// Loads what fn_4_75020 saved.
+// Loads what WriteBagItems saved.
 #pragma push
 #pragma opt_loop_invariants off
-extern "C" void fn_4_7511C(SBag* bag, mpsStream* in) {
+extern "C" void ReadBagItems(SBag* bag, mpsStream* in) {
     for (int i = 0; i < 14; i++) {
         u16 id;
         u32 amount;
@@ -297,7 +292,7 @@ extern "C" void fn_4_7511C(SBag* bag, mpsStream* in) {
         if (id != 0) {
             switch (id) {
             case 0x77:
-                ((SMoneyItem*)fn_4_74FAC(bag))->SetAmount(amount);
+                ((SMoneyItem*)BagMoneyItem(bag))->SetAmount(amount);
                 break;
             default: {
                 SItem* item = MakeItem(id);

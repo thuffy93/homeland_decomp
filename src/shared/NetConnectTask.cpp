@@ -73,9 +73,9 @@ void PasswordAsk(void* in, void* user, PasswordCallback callback);
 void PasswordRetry(void* in, void* user, PasswordCallback callback);
 void FindConnection(NetConnectTask* task, FindCallback callback, int arg);
 void* fn_80013694(u32 size);
-MenuStack* fn_80015538(int player);
+MenuStack* MenuStackForPlayer(int player);
 void fn_80029A78(int sound, int volume, int pan, int a, int b, int c);
-void fn_8002D1BC(int n);
+void AddLoadingProgress(int n);
 void fn_800309F4(int i);
 extern NetSettings lbl_8017C848;
 extern s8 lbl_804D6D58;   // already connected
@@ -170,7 +170,7 @@ void NetConnectTask::Update() {
 int OnAnswer(void* user, int answer);
 
 void Ask(NetConnectTask* task) {
-    MenuStack* stack = fn_80015538(0);
+    MenuStack* stack = MenuStackForPlayer(0);
     fn_80029A78(0x14, 100, 0x40, 0, 0, 0);
     new ConnectQuestion(sQuestionPos, task, stack, OnAnswer, 1, sQuestion, 1, 0);
     task->mState = 1;
@@ -235,7 +235,7 @@ void Connect(NetConnectTask* task) {
 
 void OnConnected(void* ctx, int result) {
     if (result == 0) {
-        fn_8002D1BC(1);
+        AddLoadingProgress(1);
         Finish(sTask, 1);
     } else {
         Finish(sTask, 0);

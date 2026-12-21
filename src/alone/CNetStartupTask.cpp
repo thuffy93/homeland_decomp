@@ -14,7 +14,7 @@ struct LocalClient {
 };
 
 extern "C" {
-void fn_2_1B72C(); // opens the local link (unk_01B72C.cpp)
+void OpenLocalLink(); // opens the local link (unk_01B72C.cpp)
 void fn_2_1B784(); // closes it
 int fn_2_1A960(LocalClient* c);
 int fn_2_1A978(LocalClient* c);
@@ -48,7 +48,7 @@ extern "C" u8 fn_2_9255C();
 extern "C" void fn_2_92580();
 
 // NetInit.
-extern "C" void fn_2_924FC() {
+extern "C" void AloneNetInit() {
     sStarted = fn_2_9255C();
     if (sStarted) {
         lbl_2_bss_46A00.Init();
@@ -56,12 +56,12 @@ extern "C" void fn_2_924FC() {
 }
 
 // NetTerm.
-extern "C" void fn_2_9253C() {
+extern "C" void AloneNetTerm() {
     fn_2_92580();
 }
 
 extern "C" u8 fn_2_9255C() {
-    fn_2_1B72C();
+    OpenLocalLink();
     return 1;
 }
 
@@ -71,7 +71,7 @@ extern "C" void fn_2_92580() {
 }
 
 // NetStart (NetConnectTask.cpp).
-extern "C" void fn_2_925AC(void* ctx, void (*callback)(void* ctx, int result), int arg) {
+extern "C" void AloneNetStart(void* ctx, void (*callback)(void* ctx, int result), int arg) {
     if (sTask.mState != 0) {
         HANG();
     }
@@ -82,13 +82,13 @@ extern "C" void fn_2_925AC(void* ctx, void (*callback)(void* ctx, int result), i
 }
 
 // NetUpdate (fn_3_74918 in client).
-extern "C" void fn_2_9260C() {
+extern "C" void AloneNetUpdate() {
     sTask.Update();
     lbl_2_bss_46A00.Update();
 }
 
 // NetDrawStatus.
-extern "C" void fn_2_92640() {}
+extern "C" void AloneNetDrawStatus() {}
 
 int CNetStartupTask::Unk08() {
     return fn_2_1A960(&sClient);

@@ -34,10 +34,10 @@ public:
 
 extern s8 sShowBalloons; // unk_097D98
 extern "C" {
-void fn_80015CE0(MenuStack* stack);
-void fn_80015D04(MenuStack* stack);
+void HideStackMenus(MenuStack* stack);
+void ShowStackMenus(MenuStack* stack);
 void fn_80021EEC(int a, PlayerPad* pad);
-Menu* fn_80015AAC(MenuStack* stack, Menu* menu, s16 offset); // a menu below this one on the stack
+Menu* MenuAtOffset(MenuStack* stack, Menu* menu, s16 offset); // a menu below this one on the stack
 }
 // The god menu (main.dol's MenuRing; only this here).
 class MenuRing : public Menu {
@@ -52,7 +52,7 @@ MenuGodTargetSelect::MenuGodTargetSelect(MenuStack* stack, const char* text) : M
     MenuFrame* frame = new MenuFrame(MenuPoint(0, 0), this, &mStrategy, 0x14, 0);
     mFrame = frame;
     Show();
-    fn_80015CE0(mStack);
+    HideStackMenus(mStack);
     if (((GodState*)gActingList.mState)->GetId() != 3) {
         HANG();
     }
@@ -64,7 +64,7 @@ MenuGodTargetSelect::MenuGodTargetSelect(MenuStack* stack, const char* text) : M
 
 MenuGodTargetSelect::~MenuGodTargetSelect() {
     sShowBalloons = 1;
-    fn_80015D04(mStack);
+    ShowStackMenus(mStack);
     GodStateHandler* h = &gActingList;
     if (h != 0 && h->mState != 0 && ((GodState*)h->mState)->GetId() == 3) {
         ((GodStateDetailView*)gActingList.mState)->mFollowing = 0;
@@ -83,7 +83,7 @@ int MenuGodTargetSelectStrategy::Input(int sel, PlayerPad* pad) {
     ((GodStateDetailView*)gActingList.mState)->Scroll((GodSystem*)&gActingList, pad);
     if (PadCancelHeld(pad)) {
         fn_80029D18(3);
-        MenuRing* ring = (MenuRing*)fn_80015AAC(mMenu->mStack, mMenu, -2);
+        MenuRing* ring = (MenuRing*)MenuAtOffset(mMenu->mStack, mMenu, -2);
         if (ring != 0 && gActingList.mState != 0) {
             ring->SetCenter(RingCenter((GodState*)gActingList.mState));
         }
