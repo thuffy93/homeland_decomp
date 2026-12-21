@@ -6,8 +6,8 @@
 // game/ScriptBuiltinCallees.h. Names are placeholders.
 // NONMATCHING: the zone-move creators (MoveZone, MoveMaps, MovePlayers,
 // MoveAll: 91-95%) and CommitMove (99.5%); ZoneOf (96%), StartList (97%),
-// PlaceNode (98%), UpdateLists, CommitList and state 3 (99%+): register
-// and stack-slot order. Alone's .data counts the weak PlayerNetIDArray
+// PlaceNode, CommitList and state 3 (99%+): register and stack-slot order
+// (PlaceNode: the node's list and point swap registers). Alone's .data counts the weak PlayerNetIDArray
 // vtable copy as extra (the linker kept SNetStartupTask's).
 // The move creators: the original evaluates the serial and the Angle copy
 // before the other constructor arguments (a `const int&` serial ahead of
@@ -274,6 +274,8 @@ f32 NormalizeAngle(f32 angle);
 class SZone {
 public:
     Vec2 Place(PlaceObject* obj, const Vec2* pos);
+    Vec2 PlaceAt(PlaceObject* obj, int point);
+    u8 PickPos(int kind, u16 entry, int flag, Vec2* out);
     bool IsFreeSpot(Vec2* pos, int a, f32 size);
     void Unlock();
     void EnterPlayers(SCreature** players, int count, int kind, u8 a, const char* event);
@@ -952,8 +954,9 @@ void UpdateListsDone();
 // Runs every object list through its states.
 void UpdateLists() {
     UpdateMoves();
+    List10C* list;
     for (int i = 0; i < sListPool.mCells.mCount; i++) {
-        List10C* list = (List10C*)fn_80019178(&sListPool.mCells, i);
+        list = (List10C*)fn_80019178(&sListPool.mCells, i);
         if (list != 0) {
             int state;
             do {
@@ -1517,22 +1520,22 @@ void PlaceNode(ListNode10C* node) {
     if (!C_KEEPS_ANGLE(c)) {
         C_ANGLE(c) = GetDirAngle(0);
     }
-    u8 info[4];
-    switch (SBC_16C9C(field, point, info)) {
+    u16 info;
+    switch (SBC_16C9C(field, point, &info)) {
     case 0: {
-        Vec2 pos;
-        SBC_1033EC(&pos, zone, c, point);
+        Vec2 pos = zone->PlaceAt((PlaceObject*)c, point);
         C_X(c) = pos.x;
         C_Y(c) = pos.y;
         break;
     }
     case 1: {
-        Vec2 to;
         Vec2 from;
+        Vec2 to;
         SBC_16D98(field, point, &from, &to);
+        f32 dir;
         f32 angle;
         fn_800087E0(&angle, &from, &to);
-        f32 dir = angle;
+        dir = angle;
         f32 a = NormalizeAngle(dir - NormalizeAngle(1.5707964f));
         if (!C_KEEPS_ANGLE(c)) {
             C_ANGLE(c) = a;
@@ -1564,7 +1567,7 @@ void PlaceNode(ListNode10C* node) {
     case 2:
     case 3: {
         Vec2 pos;
-        SBC_1032B4(zone, *(u16*)((u8*)c + 2), point, 1, &pos);
+        zone->PickPos(*(u16*)((u8*)c + 2), point, 1, &pos);
         C_X(c) = pos.x;
         C_Y(c) = pos.y;
         break;
