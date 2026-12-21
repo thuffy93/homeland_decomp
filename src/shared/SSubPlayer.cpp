@@ -8,9 +8,16 @@
 //   SAccountPlayer::ClearPartner takes an unused SCreature* (a header and
 //   SAccountPlayer.cpp change, not made here).
 // - SendSubPlayerInfo: m162 goes to HostWriteS8 unextended (the s8 field
-//   question in SMonster's and SAbio's notes) and the saved registers are in
-//   another order; the server loads kind and id right after hp. Sending
-//   through an inline with the values as arguments is worse (alone 94.1).
+//   question in SMonster's and SAbio's notes). The original copies the
+//   facing to 8(r1) after the calls and reads it back for the write: a
+//   Facing argument by value does that and gets the stack layout, but drops
+//   (alone 96.81, server 93.00); here the inline reads mFacing itself. The
+//   saved registers still differ: the original colours mind, mask, active,
+//   then power, hp (and a, b before x, y), not in argument order. Named
+//   locals for power, hp, x and y get those registers but load them before
+//   the calls. Locals for every value (the older form) keep a copy of the
+//   GetMask result through r0 (alone 97.56, server 94.57). The server loads
+//   kind and id right after hp.
 // - VAC: the original loads mHp first (into r0), then stores busy's own
 //   register through the incoming r4 (li r31,0; stw r31,0(r4)). u8/int busy,
 //   *reason = busy = 0, hp as s16/int/none, optimization_level 1-3 and
@@ -103,6 +110,34 @@ SSubPlayer::~SSubPlayer() {
     mPartner->ClearPartner();
 }
 
+// Message 0x17D: a sub player appears. The GetMask and GetBaseMind results
+// go straight into saved registers (no copy through r0), so they are passed
+// as arguments.
+static inline void HostSendSubPlayer(u16 id, f32 x, f32 y, const f32* facing, u16 kind, u32 look, u8 m44,
+                                     s8 d, s8 c, f32 a, f32 b, s16 hp, s16 power, u8 mind, u8* state,
+                                     u32 mask, s8 active) {
+    if (BeginHostMsg(0x17D)) {
+        HostWriteU16(id);
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(*facing);
+        HostWriteU16(kind);
+        HostWriteU32(look);
+        HostWriteU8(m44);
+        HostWriteS8(d);
+        HostWriteS8(c);
+        HostWriteFloat(a);
+        HostWriteFloat(b);
+        HostWriteS16(hp);
+        HostWriteS16(power);
+        HostWriteU8(mind);
+        HostWriteData(state, 0x2E);
+        HostWriteU32(mask);
+        HostWriteS8(active);
+        EndHostMsg();
+    }
+}
+
 // Tells the clients about it (SPlayer.cpp calls this).
 extern "C" void SendSubPlayerInfo(SSubPlayer* p) {
     u32 look = 0;
@@ -113,43 +148,9 @@ extern "C" void SendSubPlayerInfo(SSubPlayer* p) {
     if (!leader) {
         HANG();
     }
-    s8 active = p->mActive49;
-    u32 mask = p->mParams.GetMask();
-    u8 mind = leader->Base()->GetBaseMind();
-    u8 m44 = p->m44;
-    s16 m1A = *(s16*)((u8*)p + 0x1A);
-    s16 hp = p->mHp;
-    Facing facing = *(const Facing*)&p->mFacing;
-    f32 a;
-    f32 b = p->m5C;
-    a = p->m58;
-    u8 c = p->m162;
-    s8 d = p->m161;
-    u32 lookWord = look;
-    u16 kind = p->unk2;
-    f32 x = p->mPos.x;
-    f32 y = p->mPos.y;
-    u16 id = p->mId;
-    if (BeginHostMsg(0x17D)) {
-        HostWriteU16(id);
-        HostWriteFloat(x);
-        HostWriteFloat(y);
-        HostWriteFloat(facing.v);
-        HostWriteU16(kind);
-        HostWriteU32(lookWord);
-        HostWriteU8(m44);
-        HostWriteS8(d);
-        HostWriteS8(c);
-        HostWriteFloat(a);
-        HostWriteFloat(b);
-        HostWriteS16(hp);
-        HostWriteS16(m1A);
-        HostWriteU8(mind);
-        HostWriteData(state, 0x2E);
-        HostWriteU32(mask);
-        HostWriteS8(active);
-        EndHostMsg();
-    }
+    HostSendSubPlayer(p->mId, p->mPos.x, p->mPos.y, &p->mFacing, p->unk2, look, p->m44, p->m161, p->m162,
+                      p->m58, p->m5C, p->mHp, p->mPower, leader->Base()->GetBaseMind(), state,
+                      p->mParams.GetMask(), p->mActive49);
     if (WorldQuery1()) {
         s8 team = p->mTeam4C;
         u16 id2 = p->mId;
