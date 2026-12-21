@@ -2,7 +2,6 @@
 // player does not own yet, greyed out when unaffordable. The focused one's
 // description and the money (minus its price once chosen) are shown;
 // buying asks for confirmation. Placeholder names.
-// NONMATCHING: draft.
 #include "game/RelMenu.h"
 #include "game/RelFrame.h"
 #include "game/main/Pad.h"
@@ -40,20 +39,39 @@ struct AccessoryInfo {
 };
 extern "C" const AccessoryInfo lbl_2_rodata_3AE8[60];
 
-static inline const AccessoryInfo& Accessory(u32 id) {
+// An accessory's fields, each through a bounds-checked accessor that
+// returns the value: the original indexes the table again at every read
+// (as in MenuFigureBuyStrategy).
+static inline const char* Name(u32 id) {
     if (id >= 60) {
         while (true) {
         }
     }
-    return lbl_2_rodata_3AE8[id];
+    return lbl_2_rodata_3AE8[id].mName;
+}
+
+static inline const char* Desc(u32 id) {
+    if (id >= 60) {
+        while (true) {
+        }
+    }
+    return lbl_2_rodata_3AE8[id].mDesc;
+}
+
+static inline int Price(u32 id) {
+    if (id >= 60) {
+        while (true) {
+        }
+    }
+    return lbl_2_rodata_3AE8[id].mPrice;
+}
+
+static inline MenuStack* StackOf(Menu* menu) {
+    return menu->mStack;
 }
 
 static inline void SetColor(const TextColor& color) {
     GXSetChanMatColor(4, color);
-}
-
-static inline bool IsBuyable(int id) {
-    return fn_80006CA8(id) && !fn_80006C40(id);
 }
 
 static char sEmpty[4] = "";
@@ -65,7 +83,7 @@ static const u8 sHidden = 0x20;
 class MenuAccessoryBuyStrategy : public MenuStrategy {
 public:
     MenuAccessoryBuyStrategy(Menu* menu, BackpackOwner* owner);
-    virtual ~MenuAccessoryBuyStrategy();
+    ~MenuAccessoryBuyStrategy(); // not virtual: the original vtable has no slot for it
     virtual int Input(int sel, PlayerPad* pad);
     virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
 
@@ -89,9 +107,10 @@ public:
 
 MenuAccessoryBuy::MenuAccessoryBuy(MenuStack* stack, BackpackOwner* owner) : Menu(stack), mStrategy(this, owner) {
     MenuPoint pos(0x14, 0x8C);
-    u16 count = 0;
-    for (int i = 0; i < 60; i++) {
-        if (IsBuyable(i)) {
+    int i;
+    int count;
+    for (i = 0, count = 0; i < 60; i++) {
+        if (fn_80006CA8(i) && !fn_80006C40(i)) {
             count++;
         }
     }
@@ -113,9 +132,10 @@ MenuAccessoryBuyStrategy::MenuAccessoryBuyStrategy(Menu* menu, BackpackOwner* ow
     for (int i = 0; i < 60; i++) {
         mAccessories[i] = 0xFF;
     }
-    int count = 0;
-    for (int i = 0; i < 60; i++) {
-        if (IsBuyable(i)) {
+    int i;
+    int count;
+    for (i = 0, count = 0; i < 60; i++) {
+        if (fn_80006CA8(i) && !fn_80006C40(i)) {
             mAccessories[count++] = i;
         }
     }
@@ -151,20 +171,20 @@ void MenuAccessoryBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFra
     if (index == -1) {
         return;
     }
-    u32 id = mAccessories[index];
+    int id = mAccessories[index];
     if (id == 0xFF) {
         return;
     }
-    const AccessoryInfo& f = Accessory(id);
+    int price = Price(id);
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
-    if (lbl_804D6DB0 >= f.mPrice && (mMenu->mFlags & 1)) {
+    if (lbl_804D6DB0 >= price && (mMenu->mFlags & 1)) {
         SetColor(lbl_804D919C);
     } else {
         SetColor(lbl_804D91A0);
     }
-    fn_8002DF28(pos.x, pos.y, 0, Accessory(id).mName);
-    fn_8002DFF0(pos.x + 0x103, pos.y, Accessory(id).mPrice);
+    fn_8002DF28(pos.x, pos.y, 0, Name(id));
+    fn_8002DFF0(pos.x + 0x103, pos.y, Price(id));
 }
 
 int MenuAccessoryBuyStrategy::Input(int sel, PlayerPad* pad) {
@@ -177,19 +197,22 @@ int MenuAccessoryBuyStrategy::Input(int sel, PlayerPad* pad) {
     if (id != 0xFF) {
         if (mDesc) {
             mDesc->mFlags &= ~0x20;
-            mDesc->SetCode((int)Accessory(id).mDesc);
+            mDesc->SetCode((int)Desc(id));
         }
     } else if (mDesc) {
         mDesc->mFlags |= sHidden;
     }
     if (PadConfirmHeld(pad)) {
-        if (id != 0xFF && lbl_804D6DB0 >= Accessory(id).mPrice) {
-            fn_80029D18(0x10);
-            mResult = sel;
-            Confirm();
-            MoneyText(text, Accessory(id).mPrice);
-            mMoney->SetCode((int)text);
-            return 0;
+        if (id != 0xFF) {
+            int money = lbl_804D6DB0; // read before the price's bounds check
+            if (money >= Price(id)) {
+                fn_80029D18(0x10);
+                mResult = sel;
+                Confirm();
+                MoneyText(text, Price(id));
+                mMoney->SetCode((int)text);
+                return 0;
+            }
         }
         fn_80029D18(0x12);
     } else if (PadCancelHeld(pad)) {
@@ -201,26 +224,25 @@ int MenuAccessoryBuyStrategy::Input(int sel, PlayerPad* pad) {
     return 0;
 }
 
+// Defined after Confirm, where the original has it.
+static int CancelAccessoryBuy(void* user, MenuScrollVariable* menu);
+
 // Buys the chosen accessory.
 static int BuyAccessory(void* user, MenuScrollVariable* menu) {
     MenuAccessoryBuyStrategy* s = (MenuAccessoryBuyStrategy*)user;
     u32 id = s->mAccessories[s->mResult];
     fn_80006C78(id);
-    if (id >= 60) { // Accessory(id) inline here: a reference keeps the table last in the add
-        while (true) {
-        }
-    }
-    fn_80006A80(-lbl_2_rodata_3AE8[id].mPrice);
+    fn_80006A80(-Price(id));
     fn_2_4B4FC(s->mOwner, id);
     return 3;
-}
-
-static int CancelAccessoryBuy(void* user, MenuScrollVariable* menu) {
-    return 1;
 }
 
 void MenuAccessoryBuyStrategy::Confirm() {
     static MenuScrollVariableStrategy::Item sItems[1] = {{lbl_2_rodata_3A9E8, 0, BuyAccessory}};
     static const MenuScrollVariable::Desc sDesc = {{1, 0x14, 0x9C, 0x27, 1, 1}, sItems, CancelAccessoryBuy};
-    new MenuScrollVariable(MenuPoint(0x140, 0x8C), this, mMenu->mStack, &sDesc);
+    new MenuScrollVariable(MenuPoint(0x140, 0x8C), this, StackOf(mMenu), &sDesc);
+}
+
+static int CancelAccessoryBuy(void* user, MenuScrollVariable* menu) {
+    return 1;
 }
