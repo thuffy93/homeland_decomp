@@ -6,17 +6,28 @@
 // the clients and passed on to the subclass. MonsterItem picks a monster's
 // drop by weight. Placeholder names.
 // NONMATCHING: what is left.
-// - Configure/TryOpen switch on the kind with no extsb: mKind (and the
-//   parameter) look unsigned, a header change.
-// - V90: the original keeps the look word in a register (a copy local does
-//   that but is a redundant assignment), ORs the stunned flag without a
-//   clrlwi, and passes m162 to HostWriteS8 unextended (an s8 field would).
-//   int/u32 state, s8 or cast views of m162 and an inline look helper are
-//   all worse.
-// - TryOpen's 0x188 block: id loaded before facing/x/y gains in server and
-//   loses in alone (the modules differ there, as in SCreature's senders).
-// - alone AbioBoxGiveItem/A6B60 and AbioBoxSpawn: who/id (or the spawned creature)
-//   in swapped saved registers; the alone order loses in server.
+// - Configure/TryOpen: the original switches on the kind with no extsb.
+//   mKind is a u8 (TryOpen reads it with a plain lbz) and the kind
+//   parameter an int (Configure compares r4 as passed in; Setup,
+//   SAbioBoxStable's constructor and MakeBoxStable pass it on unextended):
+//   header changes, not made here.
+// - V90: m162 goes to HostWriteS8 unextended (an s8 field with an s8 local
+//   would do that; a header change). The server copy loads kind and id
+//   right after m44 (id in its own register), alone loads id last (in
+//   this's register): written in alone's order (the server's order gives
+//   alone 96.5, server 98.1).
+// - TryOpen: the 0x188 block written as an inline gets the original's
+//   stack slots (facing below AngleTo's angle) but swaps the FPRs of away
+//   and step (alone 99.17, server 98.37); with id read first in it, server
+//   99.30, alone 97.27.
+// - MonsterItem: upTo's narrowed and full values swap r3/r4, and the second
+//   loop's At recomputes (u8)i where ours reuses the loop test's. At(u8),
+//   At(u16), one i for both loops, an int upTo or none: no better.
+// - alone AbioBoxGiveItem/AddScore and AbioBoxSpawn: who/id (or the spawned
+//   creature) in swapped saved registers; declaring id before who makes the
+//   alone copies exact but drops the server ones (99.80, 99.67).
+// - WorldStateQuery13C: the jump target lands in r7 (the original r0); the
+//   default inside the switch or other case orders: no better.
 #ifdef MODULE_ALONE
 #define lbl_4_rodata_17A58 lbl_2_rodata_50650 // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
@@ -38,7 +49,7 @@ extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // moves a point along an angle
 void ResetBoxStates();        // clears the stable boxes' opened table (SAbioBoxStable.cpp)
-u8 fn_4_118C(u16 item);   // the item can drop (placeholder)
+u8 fn_4_118C(int item);   // the item can drop (Item.cpp, placeholder)
 }
 f32 NormalizeAngle(f32 angle);
 void AngleBetween(f32* angle, CCreature* from, CCreature* to);
@@ -69,33 +80,48 @@ SAbioBox::SAbioBox(int a) : SAbio(a, 0x8081) {
     Init();
 }
 
-// Tells the clients about it (its state, and whether it is stunned).
+// Tells the clients about it (its state, and whether it is stunned). The
+// locals are declared first, in the order that gives the original's
+// registers.
 void SAbioBox::V90(int noWarp) {
-    u16 state = (mState & 0xF) | 0x8000;
-    if (*((u8*)this + 0x16F) == 5) {
-        state |= sStunnedFlag[0];
+    u16 kind;
+    u32 lookWord;
+    u8 m44;
+    s8 d;
+    u8 c;
+    u16 m3E;
+    u16 state;
+    f32 a;
+    f32 b;
+    f32 x;
+    f32 y;
+    u16 id;
+    state = (mState & 0xF) | 0x8000;
+    if (mParams.mSlots[3] == 5) {
+        const u16* flag = sStunnedFlag;
+        state |= *flag;
     }
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    u16 kind = unk2;
-    u8 m44 = this->m44;
-    u16 id = mId;
+    m44 = this->m44;
     Facing facing = *(const Facing*)&mFacing;
-    u16 m3E = this->m3EU;
-    f32 a;
-    f32 b = m5C;
+    m3E = this->m3EU;
+    b = m5C;
     a = m58;
-    u8 c = m162;
-    s8 d = m161;
-    f32 x = mPos.x;
-    f32 y = mPos.y;
+    c = m162;
+    d = m161;
+    lookWord = look;
+    kind = unk2;
+    x = mPos.x;
+    y = mPos.y;
+    id = mId;
     if (BeginHostMsg(0x182)) {
         HostWriteU16(id);
         HostWriteFloat(x);
         HostWriteFloat(y);
         HostWriteFloat(facing.v);
         HostWriteU16(kind);
-        HostWriteU32(look);
+        HostWriteU32(lookWord);
         HostWriteU8(m44);
         HostWriteS8(d);
         HostWriteS8(c);
@@ -515,7 +541,7 @@ u16 MonsterItem(int monster) {
         if (m->mDrops[i].mSkip) {
             break;
         }
-        u16 item = m->mDrops[i].mItem;
+        int item = m->mDrops[i].mItem;
         if (fn_4_118C(item)) {
             DropChoice c = {0};
             u8 upTo = total + m->mDrops[i].mWeight - prev;
@@ -529,15 +555,11 @@ u16 MonsterItem(int monster) {
     if (list.mCount == 0) {
         return 0;
     }
-    u8 roll = RandomRangeU8(&lbl_801ACAA4, 0, total - 1);
+    int roll = RandomRangeU8(&lbl_801ACAA4, 0, total - 1);
     for (u8 i = 0; i < list.mCount; i++) {
         if (roll < list.At(i).mUpTo) {
             return list.At(i).mItem;
         }
     }
-    // No return here: the original falls off the end (the roll is always
-    // below the last running weight, so it never gets here).
-    // NONMATCHING: the drop's item lands in r31 (r26 in the original) and
-    // the roll compare is cmplw (cmpw); the open-coded copy under
-    // opt_dead_assignments off scored 96.3 but kept a dead local.
+    HANG(); // (as the original: the roll is always below the last running weight)
 }
