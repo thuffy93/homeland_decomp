@@ -3,7 +3,21 @@
 // with message 0x17D (its stats, its partner's mind and its state block),
 // and when it stays more than 20 away from its leader for 150 frames one of
 // the two is placed next to the other (message 0x214). Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: what is left.
+// - ~SSubPlayer: the original passes this to ClearPartner (mr r4,r30), so
+//   SAccountPlayer::ClearPartner takes an unused SCreature* (a header and
+//   SAccountPlayer.cpp change, not made here).
+// - SendSubPlayerInfo: m162 goes to HostWriteS8 unextended (the s8 field
+//   question in SMonster's and SAbio's notes) and the saved registers are in
+//   another order; the server loads kind and id right after hp. Sending
+//   through an inline with the values as arguments is worse (alone 94.1).
+// - VAC: the original loads mHp first (into r0), then stores busy's own
+//   register through the incoming r4 (li r31,0; stw r31,0(r4)). u8/int busy,
+//   *reason = busy = 0, hp as s16/int/none, optimization_level 1-3 and
+//   opt_propagation off: no better.
+// - KeepUp (server): the server loads the id before x and y, alone after
+//   (alone is exact with this order; the server's order, id as the last
+//   SendPlaced argument, gives server 99.93 and alone 96.25).
 #include "types.h"
 #include "game/SCreature.h"
 #include "game/StateS.h"
@@ -47,8 +61,12 @@ struct Facing {
     f32 v;
 };
 
-static inline f32 Radius(SCreature* c) {
-    return *(f32*)((u8*)c + 8);
+// The angle from one point to another, returned as a struct (KeepUp's
+// stack has the angle's slot below its copy, as for an inline's local).
+static inline Facing AngleTo(const Vec2* from, const Vec2* to) {
+    Facing a;
+    fn_800087E0(&a.v, from, to);
+    return a;
 }
 
 // A citizen name (checked).
@@ -113,11 +131,11 @@ extern "C" void SendSubPlayerInfo(SSubPlayer* p) {
     f32 y = p->mPos.y;
     u16 id = p->mId;
     if (BeginHostMsg(0x17D)) {
-        HostWriteS16(id);
+        HostWriteU16(id);
         HostWriteFloat(x);
         HostWriteFloat(y);
         HostWriteFloat(facing.v);
-        HostWriteS16(kind);
+        HostWriteU16(kind);
         HostWriteU32(lookWord);
         HostWriteU8(m44);
         HostWriteS8(d);
@@ -136,7 +154,7 @@ extern "C" void SendSubPlayerInfo(SSubPlayer* p) {
         s8 team = p->mTeam4C;
         u16 id2 = p->mId;
         if (BeginHostMsg(0x1F4)) {
-            HostWriteS16(id2);
+            HostWriteU16(id2);
             HostWriteS8(team);
             EndHostMsg();
         }
@@ -185,6 +203,17 @@ void SSubPlayer::V94() {
     KeepUp();
 }
 
+// Message 0x214: a creature placed.
+static inline void SendPlaced(u16 id, f32 x, f32 y, Facing facing) {
+    if (BeginHostMsg(0x214)) {
+        HostWriteU16(id);
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(facing.v);
+        EndHostMsg();
+    }
+}
+
 // When it has been more than 20 from its leader for 150 frames, one of the
 // two (the one that can move) is placed next to the other.
 void SSubPlayer::KeepUp() {
@@ -195,37 +224,31 @@ void SSubPlayer::KeepUp() {
     if (CreatureDistance(this, other) > 20.0f) {
         mApartTime += mZone->mFrames;
         if (mApartTime > 150) {
+            f32 x;
+            f32 y;
             SCreature* mover;
+            SCreature* stay;
             if (CanGuard() && !other->CanGuard()) {
                 mover = other;
-                other = this;
+                stay = this;
             } else {
                 mover = this;
+                stay = other;
             }
             if (mover->CanGuard()) {
                 mover->OnEscaped();
             }
-            f32 size = Radius(mover) + Radius(other);
+            f32 size = mover->mRadius + stay->mRadius;
             Vec2 pos;
-            if (FindFreePos(mover->Base(), &pos, 1, V84(), &other->mPos, &other->mFacing, 16, 0, size, 0.19634955f, 0xFFFF) <= 0) {
-                FindFreePos(mover->Base(), &pos, 1, V84(), &other->mPos, &other->mFacing, 16, 3, size, 0.19634955f, 0xFFFF);
+            if (FindFreePos(mover->Base(), &pos, 1, V84(), &stay->mPos, &stay->mFacing, 16, 0, size, 0.19634955f, 0xFFFF) <= 0) {
+                FindFreePos(mover->Base(), &pos, 1, V84(), &stay->mPos, &stay->mFacing, 16, 3, size, 0.19634955f, 0xFFFF);
             }
             mZone->Touch();
-            f32 angle;
-            fn_800087E0(&angle, &pos, &other->mPos);
-            Facing facing = *(const Facing*)&angle;
-            f32 x = pos.x;
-            f32 y = pos.y;
-            u16 id = mover->mId;
-            if (BeginHostMsg(0x214)) {
-                HostWriteU16(id);
-                HostWriteFloat(x);
-                HostWriteFloat(y);
-                HostWriteFloat(facing.v);
-                EndHostMsg();
-            }
-            mover->mPos.x = pos.x;
-            mover->mPos.y = pos.y;
+            Facing facing = AngleTo(&pos, &stay->mPos);
+            x = pos.x;
+            y = pos.y;
+            SendPlaced(mover->mId, x, y, facing);
+            mover->mPos = pos;
         }
     } else {
         mApartTime = 0;
@@ -240,21 +263,16 @@ extern "C" u8 FindFreeSpotAround(Vec2* out, SZone* zone, const Vec2* center, con
     if (zone->IsFreeSpot(out, 0, size) && !((Camera*)zone)->GetField()->IsBlocked(center, out)) {
         return 1;
     }
-    f32 base = *angle;
-    f32 cy = center->y;
-    f32 cx = center->x;
     for (u32 i = 1; i <= tries; i++) {
-        out->x = cx;
-        out->y = cy;
+        *out = *center;
         f32 turn = step * (f32)i;
-        f32 a = NormalizeAngle(base + NormalizeAngle(turn));
+        f32 a = NormalizeAngle(*angle + NormalizeAngle(turn));
         StepAlongAnglePtr(out, &a, dist);
         if (zone->IsFreeSpot(out, 0, size) && !((Camera*)zone)->GetField()->IsBlocked(center, out)) {
             return 1;
         }
-        out->x = cx;
-        out->y = cy;
-        f32 b = NormalizeAngle(base - NormalizeAngle(turn));
+        *out = *center;
+        f32 b = NormalizeAngle(*angle - NormalizeAngle(turn));
         StepAlongAnglePtr(out, &b, dist);
         if (zone->IsFreeSpot(out, 0, size) && !((Camera*)zone)->GetField()->IsBlocked(center, out)) {
             return 1;
