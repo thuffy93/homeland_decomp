@@ -12,7 +12,6 @@
 #define fn_3_19DD4 fn_2_35CCC
 #define fn_3_19EE4 fn_2_35DDC
 #define fn_3_1A3FC fn_2_35F04
-#define fn_3_20AD4 fn_2_3C588
 #define lbl_3_rodata_26C04 lbl_2_rodata_3A720
 #define lbl_3_rodata_26C08 lbl_2_rodata_3A724
 #define lbl_3_rodata_26C0C lbl_2_rodata_3A728

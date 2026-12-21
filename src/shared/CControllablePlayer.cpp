@@ -77,7 +77,7 @@ extern u8 lbl_801ACAA4[];                     // the game's random generator
 CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at, int level); // the creature in the way
 u8 fn_3_875F4(CCreature* creature, CCreature* other);
 void fn_3_1DE74(CControllablePlayer* player, const Vec2* to); // (placeholder)
-void fn_3_21004(CCreature* creature);         // (CCreature.cpp)
+void ClampHeldFacing(CCreature* creature);         // (CCreature.cpp)
 CCreature* fn_3_22EC0(CCreature* creature, int a); // the creature holding it
 extern const char* const lbl_3_rodata_26B08;
 }
@@ -247,7 +247,7 @@ extern "C" {
 void fn_3_2F6D8(CControllablePlayer* player); // (CMyPlayer_2.cpp)
 void fn_3_2F828(CControllablePlayer* player); // (CMyPlayer_2.cpp)
 void fn_3_1EDF4(CControllablePlayer* player); // (placeholder)
-const char* fn_3_205EC();                     // why it can't (CCreature.cpp)
+const char* CantActText();                     // why it can't (CCreature.cpp)
 u8 fn_3_84C70(const int* cls);                // whether the class needs a target menu
 CCreature* fn_3_84CF4(const int* cls, CControllablePlayer* player); // the default target
 void fn_80012418(void* frame);                // (main.dol)
@@ -717,7 +717,7 @@ u8 CControllablePlayer::CanWalk() {
                 if (walked) {
                     WalkTo(&to, mWalkMode);
                 } else {
-                    fn_3_21004(this);
+                    ClampHeldFacing(this);
                     SetControlLater(0, mWalkMode);
                 }
             }
@@ -1408,7 +1408,7 @@ extern "C" int fn_3_1CFB0(CControllablePlayer* player, MenuTechnique* menu, u8 t
             return 0;
         }
         {
-            const char* text = fn_3_205EC();
+            const char* text = CantActText();
             FloatText* ft = &player->mFloatText;
             ft->ShowColored(text, gFloatTextColor);
         }
@@ -1421,7 +1421,7 @@ extern "C" int fn_3_1CFB0(CControllablePlayer* player, MenuTechnique* menu, u8 t
             return 0;
         }
         {
-            const char* text = fn_3_205EC();
+            const char* text = CantActText();
             FloatText* ft = &player->mFloatText;
             ft->ShowColored(text, gFloatTextColor);
         }
@@ -1767,7 +1767,7 @@ extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
             }
         }
     }
-    fn_3_21004(player);
+    ClampHeldFacing(player);
     for (u32 j = 1; j < count; j++) {
         CCreature* link = chain[j];
         u8 moved = 0;
@@ -1779,7 +1779,7 @@ extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
         } else {
             link->SetModelFlag(0);
         }
-        fn_3_21004(link);
+        ClampHeldFacing(link);
     }
     if (escape != 0xFFFF) {
         player->SetControl(1, 0, 0, 0);

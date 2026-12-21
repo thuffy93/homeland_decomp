@@ -24,7 +24,7 @@ f32 fn_8000874C(const Vec2* a, const Vec2* b);                 // the distance b
 void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);  // move along an angle
 u8 fn_3_871F0(CCreature* creature, Camera* camera, const Vec2* pos, int level);
 u8 fn_3_206D8(CCreature* c, const Vec2* pos, int level); // whether it can stand there
-f32 fn_3_20644(CCreature* c);                             // its walking speed
+f32 EffectiveWalkSpeed(CCreature* c);                             // its walking speed
 CControllablePlayer* fn_3_1EFB0(CCreature* c);
 }
 f32 NormalizeAngle(f32 angle);
@@ -198,5 +198,5 @@ f32 CreatureMover::Speed(CCreature* creature) {
     if (mSpeed != 0.0f) {
         return mSpeed;
     }
-    return fn_3_20644(creature);
+    return EffectiveWalkSpeed(creature);
 }

@@ -31,8 +31,6 @@
 #define fn_3_1EFB0 fn_2_3AAB8
 #define fn_3_1EFD8 fn_2_3AAE0
 #define fn_3_1F99C fn_2_3B450
-#define fn_3_205EC fn_2_3C0A0
-#define fn_3_21004 fn_2_3CAB8
 #define fn_3_22EC0 fn_2_3E974
 #define fn_3_23390 fn_2_3EE44
 #define fn_3_29248 fn_2_44A40

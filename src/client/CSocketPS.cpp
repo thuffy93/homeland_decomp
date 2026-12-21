@@ -2142,8 +2142,8 @@ void fn_3_1EC18();
 void fn_3_1EC3C();
 void fn_3_1ED68();
 void fn_3_1EDB8();
-void fn_3_24474();
-void fn_3_24534();
+void StartGuard();
+void EndGuard();
 void fn_3_24988();
 void fn_3_249A8();
 void fn_3_249F0();
@@ -2584,8 +2584,8 @@ PsMessageEntry sPsMessages[384] = {
     {2, PsRead_01B2, (PsHandler)fn_3_254A4}, // 0x1b2
     {2, PsRead_01B3, (PsHandler)fn_3_254D0}, // 0x1b3
     {2, PsRead_01B4, (PsHandler)fn_3_26360}, // 0x1b4
-    {2, PsRead_01B5, (PsHandler)fn_3_24474}, // 0x1b5
-    {2, PsRead_01B6, (PsHandler)fn_3_24534}, // 0x1b6
+    {2, PsRead_01B5, (PsHandler)StartGuard}, // 0x1b5
+    {2, PsRead_01B6, (PsHandler)EndGuard}, // 0x1b6
     {2, PsRead_01B7, (PsHandler)fn_3_266D0}, // 0x1b7
     {2, PsRead_01B8, (PsHandler)fn_3_267C0}, // 0x1b8
     {2, PsRead_01B9, (PsHandler)fn_3_26830}, // 0x1b9

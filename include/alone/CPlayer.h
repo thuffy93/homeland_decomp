@@ -6,7 +6,6 @@
 #define fn_3_1F99C fn_2_3B450
 #define fn_3_1F9F8 fn_2_3B4AC
 #define fn_3_203F0 fn_2_3BEA4
-#define fn_3_2070C fn_2_3C1C0
 #define fn_3_27A50 fn_2_43248
 #define fn_3_2CEAC fn_2_4857C
 #define fn_3_2CF58 fn_2_48628

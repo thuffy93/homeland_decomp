@@ -147,7 +147,7 @@ void fn_8000C728(void* log, const char* text, int a); // adds a line to the mess
 extern void* lbl_804D6FB8;                            // the message log
 u8 fn_3_871F0(CCreature* creature, Camera* camera, const Vec2* pos, int level);
 void fn_3_3D8C0(void* motion);    // (placeholder)
-void fn_3_2070C(CCreature* creature); // (CCreature.cpp)
+void ResetSentControl(CCreature* creature); // (CCreature.cpp)
 void fn_3_176C0(CameraFollow* f); // the camera takes up its followed point (unk_0172C4.cpp)
 int sprintf(char* buf, const char* format, ...);
 extern const char* const lbl_3_rodata_26C90; // "learned %s" (placeholder)
@@ -806,7 +806,7 @@ extern "C" void fn_3_35B80(CPlayer* player, const MsgPosition* msg) {
     if (!(player->mFlags23 & 0x10)) {
         player->mFacing2E8 = player->mFacing;
     }
-    fn_3_2070C(player);
+    ResetSentControl(player);
     if (player->mType == 0x4011) {
         CameraFollow* follow = &gCamera.mFollow;
         f32 ground;

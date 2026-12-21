@@ -27,10 +27,10 @@ void fn_3_60F74(ModeState* state);
 void fn_3_5E794(Mode* mode);
 void fn_3_5E7C4(Mode* mode);
 void fn_3_2CDD8(CMyPlayer* p);
-void fn_3_21A24(CCreature* c, int kind);
-void fn_3_21B78(CCreature* c, int kind);
+void LeaveByExit(CCreature* c, int kind);
+void ArriveByEntrance(CCreature* c, int kind);
 }
-extern "C" void fn_3_1F6C8(CCreature* creature); // deletes a creature (CCreature.cpp)
+extern "C" void DeleteCreature(CCreature* creature); // deletes a creature (CCreature.cpp)
 CCreature* FindCreature(u16 id);
 extern Mode* gCurrentMode;
 extern CCreature* gLocalPlayer;
@@ -198,7 +198,7 @@ extern "C" void fn_3_82758(const KeepMsg* msg) {
         CPlayer* p = (CPlayer*)c;
         p->V108();
         p->unk48 |= 1;
-        fn_3_21A24(p, msg->mKind);
+        LeaveByExit(p, msg->mKind);
     }
     IdSetAssign(&lbl_3_bss_5BB68, msg->mIds, n);
     ZoneScene<int>::sId = msg->mScene;
@@ -272,7 +272,7 @@ extern "C" void fn_3_82B0C() {
             while (true) {
             }
         }
-        fn_3_21B78(c, lbl_3_bss_5BBB8);
+        ArriveByEntrance(c, lbl_3_bss_5BBB8);
         if (i >= keep->mCount) {
             while (true) {
             }
@@ -330,7 +330,7 @@ static inline CCreature* FindNpc(u16 id) {
 extern "C" void fn_3_82CE8(const KindMsg* msg) {
     for (int i = 0; i < msg->mCount; i++) {
         CCreature* c = FindNpc(msg->mIds[i]);
-        fn_3_21A24(c, msg->mKind);
+        LeaveByExit(c, msg->mKind);
         c->unk48 |= 1;
     }
 }
@@ -338,14 +338,14 @@ extern "C" void fn_3_82CE8(const KindMsg* msg) {
 extern "C" void fn_3_82D74(const IdsMsg* msg) {
     int n = msg->mCount;
     for (int i = 0; i < n; i++) {
-        fn_3_1F6C8(FindNpc(msg->mIds[i]));
+        DeleteCreature(FindNpc(msg->mIds[i]));
     }
 }
 
 extern "C" void fn_3_82DF0(const KindMsg* msg) {
     int n = msg->mCount;
     for (int i = 0; i < n; i++) {
-        fn_3_21B78(FindNpc(msg->mIds[i]), msg->mKind);
+        ArriveByEntrance(FindNpc(msg->mIds[i]), msg->mKind);
     }
 }
 

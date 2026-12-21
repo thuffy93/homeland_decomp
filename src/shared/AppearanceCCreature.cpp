@@ -193,7 +193,7 @@ void* __nw__FUli(unsigned long size, int heap); // operator new(size, heap) (mai
 void* fn_800182A8(int heap, u32 size);          // allocates from a heap (main.dol)
 void fn_80036DA8(u32 key);                      // (main.dol)
 }
-extern "C" bool fn_3_2114C(CCreature* creature); // (CCreature.cpp)
+extern "C" bool FacingInArc(CCreature* creature); // (CCreature.cpp)
 
 // A linear heap of N bytes (mBase is the next free byte) holding the keys
 // of up to K models loaded into it.
@@ -392,7 +392,7 @@ static inline bool NoneSet(const s8* flags, int count) {
 }
 
 extern "C" {
-f32 fn_3_20644(CCreature* creature);  // the creature's walking speed (placeholder)
+f32 EffectiveWalkSpeed(CCreature* creature);  // the creature's walking speed (placeholder)
 }
 extern "C" double cos(double);
 extern "C" double floor(double);
@@ -487,7 +487,7 @@ double sin(double);
 int abs(int);
 }
 CCreature* fn_3_22EC0(CCreature* creature, int a);
-extern "C" u8 fn_3_22F28(CCreature* creature); // hidden from the local player (CCreature.cpp, placeholder)
+extern "C" u8 HiddenFromLocal(CCreature* creature); // hidden from the local player (CCreature.cpp, placeholder)
 u8 CanSeeHidden(CCreature* player); // (CCreature.cpp, placeholder)
 u8 IsDrawn(CCreature* creature);    // (CCreature.cpp, placeholder)
 extern CCreature* gLocalPlayer;
@@ -796,7 +796,7 @@ void AppearanceCCreature::PlayAnim(int mode, int anim, u8 priority, bool hold, i
         *(s8*)&mAnim->mNode->mLoop = 0;
     }
     if (mode == 2) {
-        if (fn_3_2114C(mOwner)) {
+        if (FacingInArc(mOwner)) {
             mode = 0;
         } else {
             mode = 1;
@@ -989,7 +989,7 @@ void AppearanceCCreature::UpdateIdle() {
             if (mOwner->mMover.mActive) {
                 v = mOwner->mMover.Speed(mOwner);
             } else {
-                v = fn_3_20644(mOwner);
+                v = EffectiveWalkSpeed(mOwner);
             }
             f32 rate = 0.5f * (f32)floor((v / gModelInfo[mOwner->unk2].mWalkSpeed + 0.25f) / 0.5f);
             speed = 3.0f;
@@ -1318,7 +1318,7 @@ void AppearanceCCreature::V18() {
 
         // the tint of the conditions, cycled through
         CCreature* local = gLocalPlayer;
-        if (mOwner != local && fn_3_22F28(mOwner)) {
+        if (mOwner != local && HiddenFromLocal(mOwner)) {
             m50 = 5;
             mBC54 = 0;
         } else if (mBC54 == 0) {

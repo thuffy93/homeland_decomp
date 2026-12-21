@@ -823,7 +823,7 @@ public:
     /* 0x360 */ s16 mShakeFrames; // -1: until stopped
     /* 0x362 */ s16 mHoldCount;   // counts down from 60 while held
     /* 0x364 */ s8 mBinds; // bind flags (SetFlagPair)
-    /* 0x365 */ s8 mSunk;  // sunk into the ground (fn_3_213D4)
+    /* 0x365 */ s8 mSunk;  // sunk into the ground (SetSunk)
     /* 0x366 */ s8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ s8 mTurnFree; // cleared while a feat spins the model (placeholder)
     /* 0x368 */ s8 unk368;

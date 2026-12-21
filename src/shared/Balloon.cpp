@@ -233,8 +233,8 @@ void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
 void GXSetChanMatColor(int chan, TextColor color);
 void GXProject(f32 x, f32 y, f32 z, const f32 mtx[3][4], const f32* pm, const f32* vp, f32* sx, f32* sy, f32* sz);
 void PSVECScale(const void* src, void* dst, f32 scale);
-u8 fn_3_21618(CCreature* c);
-int fn_3_1F9BC(CCreature* c); // its side: 0 neutral, 1 enemy, 2 other
+u8 WearsAreaCostume(CCreature* c);
+int HurtLook(CCreature* c); // its side: 0 neutral, 1 enemy, 2 other
 u16 fn_3_B714(f32* x, f32* y, u8* visible);
 extern s16 lbl_804D7CDC; // text size (main.dol)
 extern s16 lbl_804D7CE6;
@@ -396,10 +396,10 @@ void Balloon::Draw(CCreature* owner, int height) {
         TextColor color;
         if (owner->unk2 == 0x249) {
             color = sColorAlly;
-        } else if (owner->unk2 == 8 && fn_3_21618(owner)) {
+        } else if (owner->unk2 == 8 && WearsAreaCostume(owner)) {
             color = sColorAlly;
         } else {
-            switch (fn_3_1F9BC(owner)) {
+            switch (HurtLook(owner)) {
             case 0:
                 color = sColorNeutral;
                 break;
@@ -427,7 +427,7 @@ void Balloon::Draw(CCreature* owner, int height) {
                   tabW, tabH, tailX);
     }
     fn_8002FFD4();
-    if (owner->unk2 == 8 && fn_3_21618(owner)) {
+    if (owner->unk2 == 8 && WearsAreaCostume(owner)) {
         GXSetChanMatColor(4, lbl_804D5C94);
     } else {
         GXSetChanMatColor(4, lbl_804D5C8C);

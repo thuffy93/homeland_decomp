@@ -407,7 +407,7 @@ extern "C" int fn_3_5599C(TechniqueTargeting* t, PlayerPad* pad) {
 
 extern "C" {
 f32 PSVECMag(const Vec3* v);
-u8 fn_3_22F28(CCreature* c); // hidden from the local player (CCreature.cpp)
+u8 HiddenFromLocal(CCreature* c); // hidden from the local player (CCreature.cpp)
 extern f32 lbl_3_data_11968; // the aim's easing threshold
 extern f32 lbl_3_data_1196C; // the cursor's easing threshold
 }
@@ -644,7 +644,7 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
             if (c == t->mActor) {
                 continue;
             }
-            if ((c->mType & 0x80) || ((u8*)c->GetStatus())[0xB] == 0x10 || fn_3_22F28(c)) {
+            if ((c->mType & 0x80) || ((u8*)c->GetStatus())[0xB] == 0x10 || HiddenFromLocal(c)) {
                 ((Appearance*)c->mModel)->SetColor(0, &COLOR_WHITE);
             } else if (Contains(*list, c)) {
                 ((Appearance*)c->mModel)->SetColor(0, &COLOR_WHITE);

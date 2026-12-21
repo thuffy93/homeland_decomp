@@ -1786,7 +1786,7 @@ struct MenuCallbacks {
 
 extern "C" {
 void fn_80012418(void* frame);                 // (main.dol)
-const char* fn_3_205EC();                      // why it can't (CCreature.cpp)
+const char* CantActText();                      // why it can't (CCreature.cpp)
 extern s8 lbl_3_data_1B0F0;                    // (placeholder)
 u8 fn_3_84C70(const int* cls);                 // whether the class needs a target menu
 void fn_3_6B458(void* menu, CControllablePlayer* player, void* stack, const void* callback, const int* a,
@@ -1837,7 +1837,7 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
                 fn_80012418(m->mFrame);
                 return 0;
             }
-            const char* text = fn_3_205EC();
+            const char* text = CantActText();
             FloatText* ft = &p->mFloatText;
             ft->ShowColored(text, gFloatTextColor);
             return 0;
@@ -1849,7 +1849,7 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
                 fn_80012418(m->mFrame);
                 return 0;
             }
-            const char* text = fn_3_205EC();
+            const char* text = CantActText();
             FloatText* ft = &p->mFloatText;
             ft->ShowColored(text, gFloatTextColor);
             return 0;

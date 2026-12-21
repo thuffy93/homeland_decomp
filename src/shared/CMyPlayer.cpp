@@ -199,7 +199,7 @@ CCreature* gLocalPlayer;
 CCreature* gSubPlayer;
 extern "C" {
 CCreature* fn_80019178(ObjArray* table, int index); // the object in a cell (main.dol)
-void fn_3_1F6C8(CCreature* creature);              // deletes a creature (CCreature.cpp)
+void DeleteCreature(CCreature* creature);              // deletes a creature (CCreature.cpp)
 void OSYieldThread();
 }
 
@@ -274,7 +274,7 @@ void DeleteCreatures() {
     ObjArray* table = &gObjectTable;
     for (int i = table->mCount; i--;) {
         if (table->mUsed[i]) {
-            fn_3_1F6C8(fn_80019178(table, i));
+            DeleteCreature(fn_80019178(table, i));
         }
     }
 }
@@ -288,7 +288,7 @@ void UpdateCreatures() {
         range.Next();
         c->VDC();
         if (c->m369) {
-            fn_3_1F6C8(c);
+            DeleteCreature(c);
         }
         OSYieldThread();
     }
@@ -386,7 +386,7 @@ void ClearCreatures(int mode) {
     while (range.mCur < range.mEnd) {
         CCreature* c = *range.mCur;
         if (mode == 1 || mode == 3) {
-            fn_3_1F6C8(c);
+            DeleteCreature(c);
         } else {
             if (keep->IndexOf(c->GetId()) >= 0) {
                 if (!(c->mType & 0x10)) {
@@ -403,7 +403,7 @@ void ClearCreatures(int mode) {
                     while (true) {
                     }
                 }
-                fn_3_1F6C8(c);
+                DeleteCreature(c);
             }
         }
         range.Next();
@@ -579,12 +579,12 @@ void DrawNames() {
 
 extern "C" {
 void fn_3_1F720(CCreature* c, int a, int b, int c2, f32 d, f32 e, int f); // the status (CCreature.cpp)
-void fn_3_243A8(CCreature* c);           // (CCreature.cpp)
+void GuardNow(CCreature* c);           // (CCreature.cpp)
 void fn_3_24880(CCreature* c);           // (CCreature.cpp)
-void fn_3_245F0(CCreature* c, u8 a);     // (CCreature.cpp)
-void fn_3_1FCA8(CCreature* c, int a);    // (CCreature.cpp)
-void fn_3_214B8(CCreature* c, int a);    // (CCreature.cpp)
-void fn_3_213D4(CCreature* c, int a, int b); // (CCreature.cpp)
+void SetShaking(CCreature* c, u8 a);     // (CCreature.cpp)
+void UpdateShownConditions(CCreature* c, int a);    // (CCreature.cpp)
+void SetDisguise(CCreature* c, int a);    // (CCreature.cpp)
+void SetSunk(CCreature* c, int a, int b); // (CCreature.cpp)
 extern int lbl_804D6D48;                 // the game mode (main.dol)
 extern int lbl_804D6DD8;                 // (main.dol)
 extern int lbl_8017C838[4];              // parts (main.dol)
@@ -629,13 +629,13 @@ extern "C" void fn_3_29804(const u8* msg) {
         p->Knockback(((const s8*)msg)[0x1A], -1, *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20));
     }
     if (((const s8*)msg)[0x7F]) {
-        fn_3_243A8(p);
+        GuardNow(p);
     }
     p->SetRank(msg[0x90]);
     *p->GetCharge() = *(const int*)(msg + 0x94);
-    fn_3_245F0(p, msg[0x80]);
+    SetShaking(p, msg[0x80]);
     p->mCondition.SetMask(*(const int*)(msg + 0x68));
-    fn_3_1FCA8(p, 0);
+    UpdateShownConditions(p, 0);
     p->mCondition.SetLetters((const u16*)(msg + 0x6C), (const s8*)(msg + 0x7C));
     p->mActive49 = msg[0x8E];
     *((u8*)p + 0x782) = msg[0x8F];
@@ -646,7 +646,7 @@ extern "C" void fn_3_29804(const u8* msg) {
                 while (true) {
                 }
             }
-            fn_3_214B8(p, disguise == 14 ? 0x1F3 : disguise + 1);
+            SetDisguise(p, disguise == 14 ? 0x1F3 : disguise + 1);
             if ((u8)disguise >= 15) {
                 while (true) {
                 }
@@ -669,7 +669,7 @@ extern "C" void fn_3_29804(const u8* msg) {
     p->mModel->SetScale(1.0f);
     p->unk48 |= 2;
     if (((const s8*)msg)[0x8D]) {
-        fn_3_213D4(p, 1, 0);
+        SetSunk(p, 1, 0);
     }
     if (p->mHp > 0) {
         ChangeState(p, new (p) StateCCPNormal);
@@ -693,7 +693,7 @@ extern "C" void fn_3_29B20(const u8* msg) {
     }
     fn_3_1F720(p, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), 12);
     p->mCondition.SetMask(*(const int*)(msg + 0x58));
-    fn_3_1FCA8(p, 0);
+    UpdateShownConditions(p, 0);
     ChangeState(p, new (p) StateCCPNormal);
     p->mActive49 = msg[0x5C];
 }
@@ -749,15 +749,15 @@ extern "C" void fn_3_29C0C(const u8* msg) {
         p->VFC((const f32*)(msg + 0xC));
     }
     if (f3) {
-        fn_3_243A8(p);
+        GuardNow(p);
     }
     if (f4) {
         fn_3_24880(p);
     }
     p->SetRank(msg[0x55]);
-    fn_3_245F0(p, msg[0x50]);
+    SetShaking(p, msg[0x50]);
     p->mCondition.SetMask(*(const int*)(msg + 0x4C));
-    fn_3_1FCA8(p, 0);
+    UpdateShownConditions(p, 0);
     *p->GetCharge() = *(const int*)(msg + 0x44);
     if (!ApplyTransform(p, msg[0x54], *(const u16*)(msg + 0x52))) {
         for (u32 i = 0; i < 4; i++) {
@@ -767,7 +767,7 @@ extern "C" void fn_3_29C0C(const u8* msg) {
     p->mModel->SetScale(1.0f);
     p->mActive49 = active;
     if (f5) {
-        fn_3_213D4(p, 1, 0);
+        SetSunk(p, 1, 0);
     }
     if (p->unk48 & 1) {
         p->mFlags36D |= 1;
@@ -789,14 +789,14 @@ extern "C" void fn_3_2A088(const u8* msg) {
     }
     fn_3_1F720(m, msg[0x1C], ((const s8*)msg)[0x1D], ((const s8*)msg)[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
     if (((const s8*)msg)[0x30]) {
-        fn_3_243A8(m);
+        GuardNow(m);
     }
     if (((const s8*)msg)[0x31]) {
         fn_3_24880(m);
     }
-    fn_3_245F0(m, msg[0x32]);
+    SetShaking(m, msg[0x32]);
     m->mCondition.SetMask(*(const int*)(msg + 0x2C));
-    fn_3_1FCA8(m, 0);
+    UpdateShownConditions(m, 0);
     ApplyTransform(m, msg[0x36], *(const u16*)(msg + 0x34));
     m->mActive49 = msg[0x37];
 }
@@ -812,7 +812,7 @@ extern "C" void fn_3_2A16C(const u8* msg) {
     fn_3_1F720(c, msg[0x1C], ((const s8*)msg)[0x1D], ((const s8*)msg)[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
     c->m3E = *(const u16*)(msg + 0x2C);
     if (((const s8*)msg)[0x37]) {
-        fn_3_213D4(c, 1, 0);
+        SetSunk(c, 1, 0);
     }
     c->mCondition.SetMask(*(const int*)(msg + 0x30));
     ApplyTransform(c, msg[0x36], *(const u16*)(msg + 0x34));

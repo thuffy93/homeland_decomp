@@ -29,7 +29,7 @@ extern "C" {
 void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
 void fn_8001B56C(int n, char* out); // formats a count
 int sprintf(char* buf, const char* format, ...);
-void fn_3_20AD4(CCreature* c, const f32* angle);
+void FaceAndLock(CCreature* c, const f32* angle);
 CCreature* fn_3_22EC0(CCreature* c, int which);
 extern const u32 gFloatTextColor;
 }
@@ -338,7 +338,7 @@ extern "C" void fn_3_19DD4(CAbio* c, const u8* msg) {
 // Put at a point, facing a way, and held there.
 extern "C" void fn_3_19EE4(CAbio* c, const u8* msg) {
     c->mPos = *(const Vec2*)(msg + 4);
-    fn_3_20AD4(c, (const f32*)(msg + 0xC));
+    FaceAndLock(c, (const f32*)(msg + 0xC));
     c->mFlags23 |= 8;
     c->mFlags22 |= 4;
 }

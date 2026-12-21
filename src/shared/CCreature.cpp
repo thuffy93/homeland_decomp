@@ -1,6 +1,7 @@
 // A creature on the client (alone and client): its construction, stats as
 // shown, model, motions, effects, conditions and the host's messages about
-// it. Placeholder names throughout.
+// it. Placeholder names throughout: the plain ones (HurtLook, StartGuard,
+// ...) describe what the function does and are not original.
 // NONMATCHING: draft, in progress.
 #ifdef MODULE_ALONE
 #include "alone/CCreature.h"
@@ -38,10 +39,10 @@ void fn_3_29108(CCreature* c); // its reflect buffer (CMyPlayer.cpp)
 void fn_3_29200(CCreature* c);
 void fn_3_290B8(CCreature* c);
 u16 fn_800197F8(CellArray* table, void* object); // the object's index (main.dol)
-void fn_3_2070C(CCreature* c);
-void fn_3_21B78(CCreature* c, int frames);
+void ResetSentControl(CCreature* c);
+void ArriveByEntrance(CCreature* c, int frames);
 u8 fn_3_85DF4(CCreature* c, int level, int oldExp, int exp); // the level for the experience
-void fn_3_1FAE8(CCreature* c, int levels, s16 frame);
+void GainLevels(CCreature* c, int levels, s16 frame);
 }
 extern u8 lbl_3_bss_5C12C[]; // the shared balloon (placeholder)
 extern u16 lbl_3_data_1B298; // the creature using it (0xFFFF: none)
@@ -109,7 +110,7 @@ CCreature::CCreature(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f)
         ((SlotTable65*)&gCamera)->Add(this, CAMERA_PLAYER_SLOTS, CAMERA_SLOTS);
     }
     mHeight = 0.0f;
-    fn_3_2070C(this);
+    ResetSentControl(this);
     mSunk = 0;
     mDodgeFree = 1;
     mTurnFree = 1;
@@ -134,7 +135,7 @@ CCreature::~CCreature() {
 }
 
 // Deletes the creature.
-extern "C" void fn_3_1F6C8(CCreature* c) {
+extern "C" void DeleteCreature(CCreature* c) {
     c->V90();
     delete c;
 }
@@ -149,7 +150,7 @@ extern "C" void fn_3_1F720(CCreature* c, int anim, int expression, int knockback
         c->Knockback(knockback, -1, distance, power);
     }
     DropFrames(frames);
-    fn_3_21B78(c, frames);
+    ArriveByEntrance(c, frames);
 }
 
 // Leaving the world: the field reflect ends, the buffers are freed, the
@@ -214,7 +215,7 @@ extern "C" void fn_3_1F99C(CCreature* c, s16 power, int frames) {
 }
 
 // How hurt it looks: 0 above half HP, 2 at a fifth or less, else 1.
-extern "C" int fn_3_1F9BC(CCreature* c) {
+extern "C" int HurtLook(CCreature* c) {
     s16 max = c->mDelayedMaxHp;
     s16 shown = c->mDelayedHp;
     if (shown > max / 2) {
@@ -236,7 +237,7 @@ extern "C" void fn_3_1F9F8(CCreature* c, int exp, s16 frames) {
     s16 later = frames + 3;
     u8 now = fn_3_85DF4(c, level, old, c->mExp);
     if (now != c->mLevel) {
-        fn_3_1FAE8(c, now - c->mLevel, later);
+        GainLevels(c, now - c->mLevel, later);
     }
     if (c->mLevel != level) {
         c->mLevelDelay = later;
@@ -244,13 +245,13 @@ extern "C" void fn_3_1F9F8(CCreature* c, int exp, s16 frames) {
 }
 
 // The experience set now (the level follows; the shown level too).
-extern "C" void fn_3_1FA80(CCreature* c, int exp) {
+extern "C" void SetExpNow(CCreature* c, int exp) {
     int old = c->mExp;
     c->mExp = exp;
     c->mDelayedExp = exp;
     u8 now = fn_3_85DF4(c, c->mLevel, old, c->mExp);
     if (now != c->mLevel) {
-        fn_3_1FAE8(c, now - c->mLevel, -1);
+        GainLevels(c, now - c->mLevel, -1);
     }
     c->mDelayedLevel = c->mLevel;
 }
@@ -258,7 +259,7 @@ extern "C" void fn_3_1FA80(CCreature* c, int exp) {
 extern "C" u8 fn_3_285B8(u8* level, u8 max, int delta); // raises or lowers a level within 1..max
 
 // Levels gained: players get their stats.
-extern "C" void fn_3_1FAE8(CCreature* c, int levels, s16 frame) {
+extern "C" void GainLevels(CCreature* c, int levels, s16 frame) {
     if (c->mType & 0x10) {
         u8 old = c->mLevel;
         fn_3_285B8(&c->mLevel, 50, levels);
@@ -305,14 +306,14 @@ void CLevelUpCreature::GetLevelUp(LevelUpInfo* out, u8 from, u8 to) {
     out->mTechCount = fn_3_8BF38(out->mTechs, kind, from, to);
 }
 
-extern "C" void fn_3_1FCA8(CCreature* c, u8 effects);
+extern "C" void UpdateShownConditions(CCreature* c, u8 effects);
 
 // Per frame: the shown HP, power and experience catch up after their delays.
-extern "C" void fn_3_1FC20(CCreature* c) {
+extern "C" void UpdateShownStats(CCreature* c) {
     if (c->mHpDelay <= 0) {
         c->mDelayedHp = c->mHp;
         c->mDelayedPower = c->mPower;
-        fn_3_1FCA8(c, 1);
+        UpdateShownConditions(c, 1);
     }
     if (c->mHpDelay >= 0) {
         c->mHpDelay--;
@@ -349,7 +350,7 @@ extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 att
 
 // The conditions shown catch up with the real ones: the new ones start
 // their effects and sounds, and the shown set becomes the real one.
-extern "C" void fn_3_1FCA8(CCreature* c, u8 effects) {
+extern "C" void UpdateShownConditions(CCreature* c, u8 effects) {
     CCondition* real = (CCondition*)&c->mCondition;
     if (effects) {
         for (u32 i = 0; i < 11; i++) {
@@ -423,7 +424,7 @@ void CCreature::SetRank(s8 a) {
 }
 
 // Per frame: the shown level catches up after its delay.
-extern "C" void fn_3_1FFE4(CCreature* c) {
+extern "C" void UpdateShownLevel(CCreature* c) {
     if (c->mLevelDelay <= 0) {
         if (c->mLevel == c->mDelayedLevel) {
             return;
@@ -621,7 +622,7 @@ extern const char* const lbl_3_rodata_26B18;
 extern const char* const lbl_3_rodata_26B1C;
 
 // Why an action can't be done (0-2).
-extern "C" const char* fn_3_205EC(int reason) {
+extern "C" const char* CantActText(int reason) {
     switch (reason) {
     case 2:
         return lbl_3_rodata_26B14;
@@ -636,7 +637,7 @@ extern "C" const char* fn_3_205EC(int reason) {
 extern "C" CCreature* fn_3_8754C(CCreature* c); // the creature holding it (placeholder)
 
 // The walk speed (a held creature moves at its holder's).
-extern "C" f32 fn_3_20644(CCreature* c) {
+extern "C" f32 EffectiveWalkSpeed(CCreature* c) {
     if (c->V74() && !(c->mFlags21 & 0x80)) {
         c = fn_3_8754C(c);
     }
@@ -662,7 +663,7 @@ extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a) {
 }
 
 // The control last sent: none, at the creature's place and facing.
-extern "C" void fn_3_2070C(CCreature* c) {
+extern "C" void ResetSentControl(CCreature* c) {
     c->m386 = 0;
     c->mSentPos.x = c->mPos.x;
     c->mSentPos.y = c->mPos.y;
@@ -803,7 +804,7 @@ done:
 }
 
 // Faces an angle and locks the facing.
-extern "C" void fn_3_20AD4(CCreature* c, const f32* angle) {
+extern "C" void FaceAndLock(CCreature* c, const f32* angle) {
     c->mFlags23 &= ~0x10;
     if (!(c->mFlags23 & 0x10)) {
         c->mFacing = *angle;
@@ -821,12 +822,12 @@ struct Angle {
     f32 Direction(const Angle& other) const;
 };
 f32 NormalizeAngle(f32 angle);
-extern "C" f32 fn_3_20C50(CCreature* c);
+extern "C" f32 TurnSpeed(CCreature* c);
 
 // Turns the shown facing toward the facing at the turn speed (or over a
 // set number of frames).
-extern "C" void fn_3_20B18(CCreature* c) {
-    f32 speed = fn_3_20C50(c);
+extern "C" void TurnShownFacing(CCreature* c) {
+    f32 speed = TurnSpeed(c);
     c->m385 = c->mTurning;
     f32 left = ((Angle*)&c->mFacing)->Distance(*(Angle*)&c->mFacing2E8);
     s16 frames = c->mTurnFrames;
@@ -862,7 +863,7 @@ extern "C" void fn_3_20B18(CCreature* c) {
 
 
 // The turn speed: set, or by kind (players and held creatures turn faster).
-extern "C" f32 fn_3_20C50(CCreature* c) {
+extern "C" f32 TurnSpeed(CCreature* c) {
     f32 speed = c->mTurnSpeed;
     if (0.0f != speed) {
         return speed;
@@ -951,7 +952,7 @@ f32 CCreature::GroundHeight() {
     return h;
 }
 
-extern "C" void fn_3_2360C(CCreature* c);
+extern "C" void SetHeldFacingArc(CCreature* c);
 
 static inline bool NoneSet(const s8* flags, int count) {
     while (count--) {
@@ -963,7 +964,7 @@ static inline bool NoneSet(const s8* flags, int count) {
 }
 
 // Keeps a held or holding creature's facing within its allowed arc.
-extern "C" void fn_3_21004(CCreature* c) {
+extern "C" void ClampHeldFacing(CCreature* c) {
     u8 bound = 0;
     if (c->V74() || c->V78()) {
         bound = 1;
@@ -975,7 +976,7 @@ extern "C" void fn_3_21004(CCreature* c) {
     if (!free) {
         return;
     }
-    fn_3_2360C(c);
+    SetHeldFacingArc(c);
     if (31.415928f == c->mFacingLo) {
         return;
     }
@@ -991,8 +992,8 @@ extern "C" void fn_3_21004(CCreature* c) {
 }
 
 // Whether the facing is within the allowed arc.
-extern "C" bool fn_3_2114C(CCreature* c) {
-    fn_3_2360C(c);
+extern "C" bool FacingInArc(CCreature* c) {
+    SetHeldFacingArc(c);
     if (31.415928f != c->mFacingLo) {
         Angle a;
         a.value = c->mFacing;
@@ -1062,7 +1063,7 @@ f32 GroundYAt(const Vec2* pos) {
 void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed);
 
 // Sinks into the ground (or rises): the shadow and a player's shield follow.
-extern "C" void fn_3_213D4(CCreature* c, u8 on, u8 sound) {
+extern "C" void SetSunk(CCreature* c, u8 on, u8 sound) {
     if (on) {
         CreatureEffect(c, 10, 2, 1, 0, 0, 1);
         c->mSunk = 1;
@@ -1084,7 +1085,7 @@ extern "C" void fn_3_213D4(CCreature* c, u8 on, u8 sound) {
 }
 
 // A disguise: another model.
-extern "C" void fn_3_214B8(CCreature* c, int model) {
+extern "C" void SetDisguise(CCreature* c, int model) {
     c->VBC();
     c->InitModel(model, 0);
 }
@@ -1121,7 +1122,7 @@ void CCreature::SetCostume(int on) {
 }
 
 // Whether the creature wears the area's costume.
-extern "C" u8 fn_3_21618(CCreature* c) {
+extern "C" u8 WearsAreaCostume(CCreature* c) {
     if (!lbl_3_bss_5B78C) {
         return 0;
     }
@@ -1245,7 +1246,7 @@ public:
 extern "C" u8 fn_3_2469C(CCreature* c);
 
 // Leaving by a kind of exit: warp, cyclone, hole, or thrown out.
-extern "C" void fn_3_21A24(CCreature* c, int kind) {
+extern "C" void LeaveByExit(CCreature* c, int kind) {
     switch (kind) {
     case 1:
     case 6:
@@ -1298,7 +1299,7 @@ MOTION_CLASS(MotionStateCCUseItemBigBraveSwordNormal, 0x3F4, (int item, const Ac
 MOTION_CLASS(MotionStateCCUseItemShieldBigBrave, 0x3F4, (int item, const ActionTargetList* targets))
 
 // Arriving by a kind of entrance.
-extern "C" void fn_3_21B78(CCreature* c, int kind) {
+extern "C" void ArriveByEntrance(CCreature* c, int kind) {
     switch (kind) {
     case 1:
     case 2:
@@ -1344,7 +1345,7 @@ struct ActionTargetRaw {
 };
 
 // Using an item: its motion by item.
-extern "C" void fn_3_21D84(CCreature* c, int item, const ActionTargetList* targets) {
+extern "C" void StartItemMotion(CCreature* c, int item, const ActionTargetList* targets) {
     switch (item) {
     case 0x93:
     case 0x94:
@@ -1526,7 +1527,7 @@ public:
 #define CHANGE(expr) c->ChangeMotion(expr)
 
 // Doing a technique: its motion by technique.
-extern "C" void fn_3_220CC(CCreature* c, int technique, const ActionTargetList* targets) {
+extern "C" void StartTechniqueMotion(CCreature* c, int technique, const ActionTargetList* targets) {
     switch (technique) {
     case 0x5:
     case 0x6:
@@ -1868,7 +1869,7 @@ u8 CanSeeHidden(CCreature* c) {
 }
 
 // Whether the creature is hidden from the local player.
-extern "C" u8 fn_3_22F28(CCreature* c) {
+extern "C" u8 HiddenFromLocal(CCreature* c) {
     u8 hidden = 0;
     CCreature* me = gLocalPlayer;
     if ((!me || !CanSeeHidden(me)) && c->mShownCondition.mSlots[3] == 5) {
@@ -2082,11 +2083,11 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
-extern "C" void fn_3_2385C(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f32 b0, f32 b1);
+extern "C" void IntersectArcs(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f32 b0, f32 b1);
 
 // The facing arc a held or holding creature may turn within (none: the
 // 31.415928 sentinel).
-extern "C" void fn_3_2360C(CCreature* c) {
+extern "C" void SetHeldFacingArc(CCreature* c) {
     f32 holdLo = 31.415928f;
     f32 holdHi = holdLo;
     f32 heldLo = holdLo;
@@ -2106,7 +2107,7 @@ extern "C" void fn_3_2360C(CCreature* c) {
         heldHi = WrapAngle(2.3561945f + a);
     }
     if (31.415928f != holdLo || 31.415928f != heldLo) {
-        fn_3_2385C(c, &c->mFacingLo, &c->mFacingHi, holdLo, holdHi, heldLo, heldHi);
+        IntersectArcs(c, &c->mFacingLo, &c->mFacingHi, holdLo, holdHi, heldLo, heldHi);
         if (31.415928f == c->mFacingLo) {
             f32 mid = WrapAngle(0.5f * (heldHi + holdLo + (heldHi > holdLo ? 6.2831855f : 0.0f)));
             c->mFacingHi = mid;
@@ -2119,7 +2120,7 @@ extern "C" void fn_3_2360C(CCreature* c) {
 }
 
 // Intersects the arcs [a0, a1] and [b0, b1] (either may be none).
-extern "C" void fn_3_2385C(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f32 b0, f32 b1) {
+extern "C" void IntersectArcs(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f32 b0, f32 b1) {
     if (31.415928f == a0 || 31.415928f == a1) {
         *lo = b0;
         *hi = b1;
@@ -2274,12 +2275,12 @@ int CCreature::V84() {
 }
 
 extern "C" {
-void fn_3_1FC20(CCreature* c);
-void fn_3_24408(CCreature* c);
+void UpdateShownStats(CCreature* c);
+void UpdateGuardLook(CCreature* c);
 void fn_3_3D6B0(void* p);
 void fn_800398CC(f32 sight); // (main.dol, placeholder)
-void fn_3_21004(CCreature* c);
-void fn_3_20B18(CCreature* c);
+void ClampHeldFacing(CCreature* c);
+void TurnShownFacing(CCreature* c);
 }
 
 // Per frame: stats, moving, motions, facing, blinking, the local
@@ -2287,9 +2288,9 @@ void fn_3_20B18(CCreature* c);
 #pragma push
 #pragma opt_common_subs off
 void CCreature::VDC() {
-    fn_3_1FC20(this);
-    fn_3_1FFE4(this);
-    fn_3_24408(this);
+    UpdateShownStats(this);
+    UpdateShownLevel(this);
+    UpdateGuardLook(this);
     mMover.Update(this);
     if (!mMover.mActive) {
         unk368 = 0;
@@ -2301,8 +2302,8 @@ void CCreature::VDC() {
     if (mReflect) {
         mReflect->Update(this);
     }
-    fn_3_21004(this);
-    fn_3_20B18(this);
+    ClampHeldFacing(this);
+    TurnShownFacing(this);
     if (mBlink) {
         mBlink--;
     }
@@ -2438,7 +2439,7 @@ void CCreature::VB4(const f32* facing) {
 
 
 // Guards (shown at once).
-extern "C" void fn_3_243A8(CCreature* c) {
+extern "C" void GuardNow(CCreature* c) {
     fn_3_243FC(c, 1, -1);
     CreatureEffect(c, 4, 2, 1, 0, 0, 1);
 }
@@ -2449,7 +2450,7 @@ extern "C" void fn_3_243FC(CCreature* c, int guarding, int frames) {
 }
 
 // Per frame: the guard's look ends with its time.
-extern "C" void fn_3_24408(CCreature* c) {
+extern "C" void UpdateGuardLook(CCreature* c) {
     if (c->mGuardFrames == 0 && !(s8)c->unk4A && (int)*((u8*)c->mModel + 0xBC48) == 4) {
         c->StopMotionEffect();
     }
@@ -2465,7 +2466,7 @@ public:
 };
 
 // Guards (with its motion).
-extern "C" void fn_3_24474(CCreature* c) {
+extern "C" void StartGuard(CCreature* c) {
     fn_3_243FC(c, 1, -1);
     c->mMotions.Change(new (c) MotionStateCCGuardStart);
 }
@@ -2473,7 +2474,7 @@ extern "C" void fn_3_24474(CCreature* c) {
 extern const char* const lbl_3_rodata_26A28; // (placeholder)
 
 // Stops guarding; a broken guard says so.
-extern "C" void fn_3_24534(CCreature* c, const u8* msg) {
+extern "C" void EndGuard(CCreature* c, const u8* msg) {
     fn_3_243FC(c, 0, -1);
     if ((int)*((u8*)c->mModel + 0xBC48) == 4) {
         c->StopMotionEffect();
@@ -2485,7 +2486,7 @@ extern "C" void fn_3_24534(CCreature* c, const u8* msg) {
 }
 
 // Shakes (a kind-6 creature to the end).
-extern "C" void fn_3_245F0(CCreature* c, int on) {
+extern "C" void SetShaking(CCreature* c, int on) {
     if (on) {
         if (c->unk2 == 6) {
             c->mModel->PlayAnim(1, 7, 2, 0, -1, 1);
@@ -2584,10 +2585,10 @@ void CCreature::EndFieldReflect() {
     }
 }
 
-extern "C" void fn_3_1F6C8(CCreature* c);
+extern "C" void DeleteCreature(CCreature* c);
 
 extern "C" void fn_3_24988(CCreature* c) {
-    fn_3_1F6C8(c);
+    DeleteCreature(c);
 }
 
 // The host's move messages: to a point with a facing (+4, +0xC).
@@ -2865,10 +2866,10 @@ extern "C" void fn_3_25538(CCreature* c, const u8* msg) {
     fn_3_85F64(c, *(const s16*)(msg + 2));
 }
 
-extern "C" void fn_3_1FA80(CCreature* c, int exp);
+extern "C" void SetExpNow(CCreature* c, int exp);
 
 extern "C" void fn_3_2555C(CCreature* c, const u8* msg) {
-    fn_3_1FA80(c, *(const int*)(msg + 4));
+    SetExpNow(c, *(const int*)(msg + 4));
     c->SetHp(*(const s16*)(msg + 8));
     fn_3_85F64(c, *(const s16*)(msg + 0xA));
 }
@@ -2957,10 +2958,10 @@ extern "C" void fn_3_25744(CCreature* c, const u8* msg) {
     c->mTurnSpeed = *(const f32*)(msg + 8);
 }
 
-extern "C" void fn_3_20AD4(CCreature* c, const f32* angle);
+extern "C" void FaceAndLock(CCreature* c, const f32* angle);
 
 extern "C" void fn_3_25838(CCreature* c, const u8* msg) {
-    fn_3_20AD4(c, (const f32*)(msg + 4));
+    FaceAndLock(c, (const f32*)(msg + 4));
 }
 
 extern "C" void fn_3_2585C(CCreature* c) {
@@ -3022,7 +3023,7 @@ extern "C" void fn_3_25964(CCreature* c, mpsStream* s) {
         ActionTargetList targets;
         ReadActionTargets(&targets, s->mCur, size);
         CToolItem::ShowGot(item, c, FindCreature(from));
-        fn_3_21D84(c, item, &targets);
+        StartItemMotion(c, item, &targets);
         fn_3_85F64(c, power);
     } else {
         ActionTargetList none;
@@ -3053,7 +3054,7 @@ extern "C" void fn_3_25BCC(CCreature* c, mpsStream* s) {
     s->ReadU32(&size);
     ReadActionTargets(&targets, s->mCur, size);
     fn_3_85F64(c, power);
-    fn_3_220CC(c, technique, &targets);
+    StartTechniqueMotion(c, technique, &targets);
     if (c->mType == 0x4011) {
         return;
     }
@@ -3085,7 +3086,7 @@ extern "C" void fn_3_25D34(CCreature* c, const u8* msg) {
     c->ChangeMotion(new (c) MotionStateCCMissCast(0x89, msg[4], msg[5]));
 }
 
-extern "C" const char* fn_3_205EC(int reason);
+extern "C" const char* CantActText(int reason);
 extern const char* const lbl_3_rodata_26B20; // (placeholders)
 extern const char* const lbl_3_rodata_26B24;
 extern const char* const lbl_3_rodata_26B28;
@@ -3100,7 +3101,7 @@ extern "C" void fn_3_25DA0(CCreature* c, const u8* msg) {
     }
     switch (msg[2]) {
     case 1:
-        { const char* t = fn_3_205EC(((const s8*)msg)[3]); FloatText* ft = &c->mFloatText; ft->ShowDefault(t); }
+        { const char* t = CantActText(((const s8*)msg)[3]); FloatText* ft = &c->mFloatText; ft->ShowDefault(t); }
         break;
     case 7:
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B34); }
@@ -3794,11 +3795,11 @@ extern "C" void fn_3_27B1C(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_27BF0(CCreature* c, const u8* msg) {
-    fn_3_213D4(c, 1, ((const s8*)msg)[2] != 0);
+    SetSunk(c, 1, ((const s8*)msg)[2] != 0);
 }
 
 extern "C" void fn_3_27C2C(CCreature* c, const u8* msg) {
-    fn_3_213D4(c, 0, ((const s8*)msg)[2] != 0);
+    SetSunk(c, 0, ((const s8*)msg)[2] != 0);
 }
 
 extern const char* const lbl_3_rodata_26BE8; // (placeholder)
@@ -3987,11 +3988,11 @@ extern "C" void fn_3_28314(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_28380(CCreature* c, const u8* msg) {
-    fn_3_21B78(c, msg[2]);
+    ArriveByEntrance(c, msg[2]);
 }
 
 extern "C" void fn_3_283A4(CCreature* c, const u8* msg) {
-    fn_3_21A24(c, msg[2]);
+    LeaveByExit(c, msg[2]);
 }
 
 extern "C" void fn_3_283C8(CCreature* c, const u8* msg) {

@@ -67,7 +67,7 @@ void fn_8002F5A4(s16 x, s16 y, int z, u16 w, u16 h, const Color* color);       /
 int fn_8001B4AC(int value, s8* digits);                                          // the digits of a number
 void GXSetTevOp(int stage, int mode);
 void GXSetLineWidth(u8 width, int fmt);
-int fn_3_1F9BC(CCreature* c);  // its side: 0 neutral, 1 enemy, 2 other
+int HurtLook(CCreature* c);  // its side: 0 neutral, 1 enemy, 2 other
 u8 fn_3_87740(CCreature* c);   // CCreature::IsUndead
 int fn_3_85644(CCreature* c);  // 2: weakened (placeholder)
 void fn_3_2C308(CCreature* p);
@@ -137,9 +137,9 @@ extern "C" void fn_3_5919C(CControllablePlayer* p) {
     s8 powerDigits[4];
     int powerCount = fn_8001B4AC(p->GetDelayedPower(), powerDigits);
     int i;
-    int side = fn_3_1F9BC(p);
+    int side = HurtLook(p);
     u8 undead = fn_3_87740(p);
-    fn_3_1F9BC(p);
+    HurtLook(p);
     int sub = p->mType == 0x4011 ? 0 : 1;
     int hpLength = fn_3_59D1C(p->mDelayedMaxHp);
     int hpFill = hpLength * p->mShownHp / p->mDelayedMaxHp;
