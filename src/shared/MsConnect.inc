@@ -31,6 +31,16 @@ struct StatEntry {
     s32 b;
 };
 struct StatRing {
+    StatEntry& At(const int& i) {
+        if (i >= count) {
+            HANG();
+        }
+        u32 idx = start + i;
+        if (idx >= 35) {
+            idx -= 35;
+        }
+        return entries[idx];
+    }
     /* 0x000 */ StatEntry entries[35];
     /* 0x118 */ u32 start;
     /* 0x11C */ int count;
@@ -43,21 +53,17 @@ struct StatLog {
     /* 0x4 */ StatRing ring;
 };
 
+// The walk over the ring, as SModeStateWorldClear.cpp (StatRingIter) has it:
+// with its destructor the iterator lives on the stack, as in the original.
 struct StatIter {
     StatRing* ring;
     int i;
 
-    int HasNext() { return i < ring->count; }
-    StatEntry* Get() {
-        if (i >= ring->count) {
-            HANG();
-        }
-        u32 idx = ring->start + i;
-        if (idx >= 35) {
-            idx -= 35;
-        }
-        return &ring->entries[idx];
-    }
+    StatIter(StatRing* r) : ring(r), i(0) {}
+    ~StatIter() {}
+
+    bool HasNext() const { return i < ring->count; }
+    StatEntry& Get() { return ring->At(i); }
     void Next() {
         if (i < ring->count) {
             i++;
@@ -585,13 +591,9 @@ void MsConnect::State2011() {
     if (!log->enabled) {
         mState = 14;
     } else {
-        StatIter it;
-        it.ring = &log->ring;
-        it.i = 0;
-        while (it.HasNext()) {
-            StatEntry* e = it.Get();
-            mMs->Request2011(e->a, log->a, e->b, log->b, log->c);
-            it.Next();
+        for (StatIter it(&log->ring); it.HasNext(); it.Next()) {
+            StatEntry& e = it.Get();
+            mMs->Request2011(e.a, log->a, e.b, log->b, log->c);
         }
         mMs->Request2005(this, (MsResultCallback)On2005, 1);
         mState = 21;

@@ -2,20 +2,27 @@
 // to the master server, follow the 0x2009 redirect, log in, then run the
 // requests the game has queued. Protocol notes: docs/NETWORK.md.
 //
-// NONMATCHING draft: 37/50 functions match. Open differences:
-// - StateConnect, StateJoin, State2007, StateRejoin: the original evaluates
-//   the call's arguments right to left (struct/global loads before the
-//   callback address); local temps and &cb did not change ours.
+// NONMATCHING draft: 39/50 functions match. Open differences:
 // - Start/StartJoin: the epilogue's `addi r11` is scheduled earlier.
 // - OnJoin, On2012: the original loads every reply field before storing
 //   (struct copy vs. our interleaved copy).
-// - OnLogin, OnMatchingServer, OnRelogin, OnRejoin, State2011: register
-//   choice / reloads of reply->result.
-// - State2011: in the original the StatIter lives on the stack (its address
-//   is taken somewhere) and Get() reloads i but reuses the loop test's
-//   count; a dead `StatIter* p = &it;` gets 0.93, so the real shape differs.
-// The server's unk_0E1864.cpp is the same code with module differences, so
-// this should become a shared src/shared/*.inc once it matches.
+// - OnMatchingServer: register choice (reply->result is loaded first).
+// - State2011 (98.1%): the iterator with SModeStateWorldClear's shape (a
+//   destructor) puts it on the stack. Left: the original's Get() reloads i
+//   but reuses the loop test's count (SModeStateWorldClear WaitLeft has the
+//   same miss). Not it: At(int) vs At(const int&), const HasNext/Get, a
+//   while loop, `ring->count > i`, a u32 index, a Count() getter.
+// - StateJoin, State2007, StateRejoin: the original loads the
+//   u16 token (SavedWorld.token, Pending2007.b) before the s32 next to it.
+//   Any widening of that one argument matches all three ((int) cast, an int
+//   local, `& 0xFFFF`), but the call with the u16 member mToken must not be
+//   widened, so the callee's prototype is not it (CSocketMS::JoinWorld has no
+//   clrlwi either). Not it: s16 or u32 fields, locals of the field types,
+//   a SavedWorld* alias, a callback local.
+// - OnLogin, OnRelogin: the original's error path reloads reply->result
+//   (OnMatchingServer's reuses it).
+// The code is in src/shared/MsConnect.inc, shared with the server's
+// unk_0E1864.cpp.
 #define MS_SHOW_MESSAGE fn_3_42EC
 #define MS_SHOW_GUIDANCE fn_3_43BC
 #define MS_ANNOUNCE_TITLE lbl_3_rodata_92F8
