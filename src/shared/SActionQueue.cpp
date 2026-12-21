@@ -1,5 +1,15 @@
 // NONMATCHING: Add/AddFor/IsTurn/Remove 88-98% (scheduling of the node
 // stores and the pair's loads); the rest exact.
+// Tried (2026-12-21), no net gain: every order of Insert's mUsed / value
+// copy / mNext / *p stores, copied by struct, by member or through T v
+// (the order here is best); a user-declared IdPair::operator= or a
+// by-value operator== (header); Insert walking Node* p = (Node*)this as
+// unk_093C34 does. Leads: in Add the ret Iterator's stores fall after the
+// value copy only when the pair's halves get a=r5/r3, b=r0 as in the
+// original (Insert's value copy after mUsed = 1 gives AddFor 94.3 but Add
+// 86.0); `pos.mNode = node; return pos;` gives Add 94.5, AddFor 94.9 but
+// reloads pos.mList where the original uses this. Find copying b before
+// a gives IsTurn 99.9 but drops AddFor/Remove.
 // The zone's turn queue of actions (SZone::mActions; alone unk_0CA068,
 // server unk_03B364): a pool list (game/main/PoolList.inc) of who acts on
 // whom, and the queries the action states make of it. Placeholder names.
