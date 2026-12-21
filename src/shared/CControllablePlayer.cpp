@@ -423,16 +423,14 @@ public:
 
 // Takes the action-state buffer not in use.
 void* operator new(u32 size, CControllablePlayer* owner) {
-    u8* a = owner->mStates.mBufA;
-    u8* b = owner->mStates.BufB();
-    if (size > (u32)(b - a)) {
+    if (size > (u32)(owner->mStates.BufB() - owner->mStates.mBufA)) {
         while (true) {
         }
     }
-    if ((u8*)owner->mStates.mState == a) {
-        return b;
+    if ((u8*)owner->mStates.mState != owner->mStates.mBufA) {
+        return owner->mStates.mBufA;
     }
-    return a;
+    return owner->mStates.BufB();
 }
 
 CControllablePlayer::CControllablePlayer(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f,
@@ -615,16 +613,17 @@ u8 CControllablePlayer::CanWalk() {
             SetControlLater(0, mWalkMode);
             CancelInput();
         } else {
-            f32 facing = GetDirAngle(dir);
-            m434 = facing;
+            Angle facing;
+            facing.value = GetDirAngle(dir);
+            m434 = facing.value;
             if (!(mFlags23 & 0x10)) {
-                mFacing = facing;
+                mFacing = facing.value;
             }
             u8 bound = 0;
             if (V74() || V78()) {
                 bound = 1;
             }
-            if (!bound && !IsAngleNear(facing, mFacing2E8, 1.2217306f)) {
+            if (!bound && !IsAngleNear(facing.value, mFacing2E8, 1.2217306f)) {
                 mTurning = 1;
                 SetControl(0, 0, 0, 0);
             } else {
@@ -635,15 +634,15 @@ u8 CControllablePlayer::CanWalk() {
                 if (mBlocked <= 3 || mBlockedFacing != mFacing) {
                     f32 distance;
                     f32 turn;
-                    if (V54(&gCamera, speed, &facing, &turn, &distance, 1, level)) {
+                    if (V54(&gCamera, speed, &facing.value, &turn, &distance, 1, level)) {
                         mWalkFlag = (int)(0.19634955f + 16.0f * turn / 6.2831855f) % 16;
                         fn_800088D0(&to, &turn, distance);
                         mBlocked = 0;
                         walked = 1;
-                    } else if (V54(&gCamera, speed, &facing, &turn, &distance, 1, 3)) {
+                    } else if (V54(&gCamera, speed, &facing.value, &turn, &distance, 1, 3)) {
                         mBlocked = 0;
                         to = mPos;
-                        fn_800088D0(&to, &facing, speed);
+                        fn_800088D0(&to, &facing.value, speed);
                         Vec2 at = to;
                         CCreature* other = fn_3_BDB8(&gCamera, this, &at, level);
                         if (other && !other->mMover.mActive) {
@@ -668,11 +667,11 @@ u8 CControllablePlayer::CanWalk() {
                                     mBumpTimer = 0;
                                     if (mType == 0x4011) {
                                         u16 otherId = other->mId;
-                                        f32 angle = facing;
+                                        Angle angle = facing;
                                         u16 id = mId;
                                         if (NetMsgBegin(0x13C)) {
                                             NetMsgWriteU16(id);
-                                            NetMsgWriteFloatPtr(&angle);
+                                            NetMsgWriteFloatPtr(&angle.value);
                                             NetMsgWriteU16(otherId);
                                             NetMsgEnd();
                                         }
@@ -696,7 +695,8 @@ u8 CControllablePlayer::CanWalk() {
                     }
                 }
                 f32 near = AreaDistance(&mPos);
-                if (walked && near >= 14.0f && AreaDistance(&to) > near) {
+                // not "near >= 14": the original branches on near < 14 (NaN goes on)
+                if (walked && !(near < 14.0f) && AreaDistance(&to) > near) {
                     walked = 0;
                 }
                 if (walked) {
@@ -1679,6 +1679,7 @@ extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
         while (true) {
         }
     }
+    u32 i;
     Vec2 old[CAMERA_SLOTS];
     CCreature* chain[CAMERA_SLOTS];
     u32 n = 0;
@@ -1699,7 +1700,6 @@ extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
     if (count < 2) {
         return;
     }
-    u32 i;
     u16 blocker = 0xFFFF;
     u16 escape = 0xFFFF;
     int result;
