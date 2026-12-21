@@ -2,7 +2,6 @@
 // queries (category, subtype, the technique an item teaches, power cost),
 // and ItemFormat, the printf the game's messages go through (%I an item's
 // name, %D a number with separators). Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_SERVER
 #include "server/Item.h"
@@ -34,8 +33,6 @@ struct ItemTechniquePair {
     u8 mTechnique;
 };
 static const ItemTechniquePair sItemTechniques[4] = {{0x1C, 0xF1}, {0x1A, 0xF2}, {0x2F, 0xF3}, {0x16, 0xF4}};
-
-static const int sKindsA[7] = {0xB, 8, 1, 3, 7, 9, 0x13};
 
 Item::Item(int id) {
     unk8 = -1;
@@ -274,12 +271,15 @@ extern "C" void ItemFormat(char* buf, u32 size, const char* format, ...) {
     }
 }
 
-const char* Item::GetName() {
-    return gItemNames[mId];
-}
-
+// These two are compiled at optimization level 0 with scheduling off.
 #pragma push
 #pragma optimization_level 0
+#pragma scheduling off
+const char* Item::GetName() {
+    int id = mId;
+    return gItemNames[id];
+}
+
 u8 Item::IsFlag0() const {
     return mFlags & 1;
 }
