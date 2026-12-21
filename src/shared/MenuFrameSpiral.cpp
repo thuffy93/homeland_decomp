@@ -10,12 +10,19 @@
 //   a by-value or by-reference inline setter and a SpiralLayout local all
 //   keep the loads serialised (or add dead stack stores); scalar locals read
 //   after mUser = user fix the saved registers (73-81%) only with an odd
-//   statement order, so not kept.
+//   statement order, so not kept. Also no help (2026-12-20): memcpy of the
+//   12 bytes as MenuFrameRing does (stays a call), a 12-byte word-array
+//   block copy (pairs the loads, this moves to r28), the Slot() inline for
+//   mAngle, and a random statement-order search with the scalar locals
+//   (best 78%, all with scrambled orders). The register swap (dbgvar.py):
+//   layout (30 neighbours) is coloured right after b and a, ahead of this;
+//   with the scalar locals it is coloured after this (71.7%).
 // - fn_3_7A18: ad = __fabs(d) goes straight into ad's register (the original
 //   has a temp), angle shares f29 with base (the original keeps it in f26),
 //   and the int/float conversion temps use other stack slots. __fabsf,
 //   fabs(), an Abs inline, a ternary base and moving angle's declaration
-//   don't help.
+//   don't help; neither do base + sign * bend (same code) or declaring ad
+//   after fade (99.7%).
 #include "game/RelMenu.h"
 #include "game/main/Pad.h"
 #include "game/common.h"
