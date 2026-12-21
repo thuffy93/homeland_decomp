@@ -203,25 +203,31 @@ u8 mpsCipherManager::Accept(const u8* in, u32 size, u8* out, u32* outSize) {
 }
 
 u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
+    u16 checksum;
+    u16 length;
+    u16 length2;
+    u8* p;
+    u8* echo;
+    u32 rest;
     u32 n = mBufferSize;
     if (!mKey->Decrypt(in, size, mBuffer, &n)) {
         return 0;
     }
-    u8* p = mBuffer;
+    p = mBuffer;
     if (n < 2) {
         return 0;
     }
-    u16 checksum = *(u16*)p;
+    checksum = *(u16*)p;
     if (n - 2 < 2) {
         return 0;
     }
-    u16 length = *(u16*)(p + 2);
-    u32 rest = n - 4;
+    length = *(u16*)(p + 2);
+    rest = n - 4;
     p += 4;
     if (rest < length) {
         return 0;
     }
-    u8* echo = p;
+    echo = p;
     p += length;
     rest -= length;
     u16 keyLength = mKeyBufferSize;
@@ -238,7 +244,7 @@ u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     if (rest < 2) {
         return 0;
     }
-    u16 length2 = *(u16*)p;
+    length2 = *(u16*)p;
     rest -= 2;
     p += 2;
     if (rest < length2) {
