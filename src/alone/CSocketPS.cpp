@@ -2217,7 +2217,7 @@ void PsOn_01E7();
 void PsOn_01EA();
 void PsOn_01EB();
 void PsOn_01E8();
-void fn_2_4397C();
+void PsOn_01E9();
 void PsOn_01EC();
 void PsOn_01ED();
 void PsOn_01EE();
@@ -2608,7 +2608,7 @@ PsMessageEntry sPsMessages[384] = {
     {2, PsRead_01E6, (PsHandler)PsOn_01E6}, // 0x1e6
     {2, PsRead_01E7, (PsHandler)PsOn_01E7}, // 0x1e7
     {2, PsRead_01E8, (PsHandler)PsOn_01E8}, // 0x1e8
-    {2, PsRead_01E9, (PsHandler)fn_2_4397C}, // 0x1e9
+    {2, PsRead_01E9, (PsHandler)PsOn_01E9}, // 0x1e9
     {2, PsRead_01EA, (PsHandler)PsOn_01EA}, // 0x1ea
     {2, PsRead_01EB, (PsHandler)PsOn_01EB}, // 0x1eb
     {2, PsRead_01EC, (PsHandler)PsOn_01EC}, // 0x1ec

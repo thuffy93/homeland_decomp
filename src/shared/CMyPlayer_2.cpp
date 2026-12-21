@@ -916,7 +916,7 @@ extern "C" void PutOnItem(CMyPlayer* p, Item* item, s16 frames) {
 }
 
 // Takes off an item.
-extern "C" void fn_3_2CF58(CMyPlayer* p, Item* item, s16 frames) {
+extern "C" void TakeOffItem(CMyPlayer* p, Item* item, s16 frames) {
     CEquipment* const e = ToEquipment(item);
     int slot = EquipSlot(e);
     if (e->mState & 1) {

@@ -194,7 +194,7 @@ Balloon* CCreature::GetBalloon() {
 }
 
 // The HP set, shown after frames (now if 0).
-extern "C" void fn_3_1F928(CCreature* c, s16 hp, int frames) {
+extern "C" void SetHpShown(CCreature* c, s16 hp, int frames) {
     if (c->mHpDelay > 0) {
         c->mDelayedHp = c->mHp;
     }
@@ -206,7 +206,7 @@ extern "C" void fn_3_1F928(CCreature* c, s16 hp, int frames) {
 }
 
 // The power set, shown after frames (now if 0).
-extern "C" void fn_3_1F99C(CCreature* c, s16 power, int frames) {
+extern "C" void SetPowerShown(CCreature* c, s16 power, int frames) {
     c->mPower = power;
     c->mHpDelay = frames;
     if (c->mHpDelay == 0) {
@@ -229,7 +229,7 @@ extern "C" int HurtLook(CCreature* c) {
 }
 
 // The experience set: the level follows (shown after frames + 3).
-extern "C" void fn_3_1F9F8(CCreature* c, int exp, s16 frames) {
+extern "C" void SetExpShown(CCreature* c, int exp, s16 frames) {
     int old = c->mExp;
     c->mExp = exp;
     c->mExpDelay = frames;
@@ -541,7 +541,7 @@ u8 CCreature::IsFriendOf(Creature* other_) {
 extern "C" void fn_3_243FC(CCreature* c, int a, int frame);
 
 // An element taken on (shown from the frame); fire and ice stop a burning one.
-extern "C" void fn_3_20310(CCreature* c, int element, int frame) {
+extern "C" void TakeElement(CCreature* c, int element, int frame) {
     c->mCondition.Add(element);
     c->mHpDelay = frame;
     if ((element == 4 || element == 3) && (s8)c->unk4A) {
@@ -2381,12 +2381,12 @@ extern "C" CCreature* fn_3_24074(CCreature* c, int kind) {
     return FindKind(c->VA4(1), kind);
 }
 
-extern "C" void fn_3_1F928(CCreature* c, s16 hp, int frames);
+extern "C" void SetHpShown(CCreature* c, s16 hp, int frames);
 extern const int lbl_3_rodata_26C94; // (placeholder)
 
 // HP taken (shown after a delay); a zombie's charm glows.
-extern "C" void fn_3_24114(CCreature* c, int a, int amount, s16 hp, int frames) {
-    fn_3_1F928(c, hp, frames);
+extern "C" void TakeHp(CCreature* c, int a, int amount, s16 hp, int frames) {
+    SetHpShown(c, hp, frames);
     if (((u8*)c->GetStatus())[0xB] == 0x21 && c->mHp > 0 && c->GetWeapon() &&
         *(u16*)((u8*)c->GetWeapon() + 4) == 0x66) {
         EffectParam param(0x63, 0x21);
@@ -3450,7 +3450,7 @@ extern "C" void PsOn_01BD(CCreature* c, mpsStream* s) {
 
 // Elements and conditions the host sets.
 extern "C" void PsOn_01C6(CCreature* c, const u8* msg) {
-    fn_3_20310(c, msg[2], 0);
+    TakeElement(c, msg[2], 0);
     c->mCondition.Play(msg[2], 0);
 }
 
@@ -3778,7 +3778,7 @@ extern "C" void PsOn_01DB(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_1F99C(CCreature* c, s16 power, int frames);
+extern "C" void SetPowerShown(CCreature* c, s16 power, int frames);
 extern const char* const lbl_3_rodata_26B58; // (placeholder)
 
 // A new level (the local player is told when it rises).
@@ -3787,8 +3787,8 @@ extern "C" void PsOn_01DC(CCreature* c, const u8* msg) {
     // source likely read it some other way.)
     int old = (s8)*(volatile s8*)&c->m20;
     c->SetRank(((const s8*)msg)[2]);
-    fn_3_1F928(c, *(const s16*)(msg + 4), 0);
-    fn_3_1F99C(c, *(const s16*)(msg + 6), 0);
+    SetHpShown(c, *(const s16*)(msg + 4), 0);
+    SetPowerShown(c, *(const s16*)(msg + 6), 0);
     if ((((const s8*)msg)[8] & (c->mType == 0x4011)) && ((const s8*)msg)[2] > old) {
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B58); }
     }
@@ -3954,7 +3954,7 @@ extern "C" void PsOn_01E8(CCreature* c, const JumpMsg* msg) {
     c->ChangeMotion(new (c) MotionStateCCJump(msg->mHeight, msg->mFrames, Vec2(msg->mTo)));
 }
 
-extern "C" void fn_3_28184(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01E9(CCreature* c, const u8* msg) {
     c->mMover.Stop(c);
     c->ChangeMotion(new (c) MotionStateCCYMove(*(const f32*)(msg + 4), *(const s16*)(msg + 8), *(const f32*)(msg + 0xC),
                                                 *(const f32*)(msg + 0x10), ((const s8*)msg)[0x14] != 0, msg[0x15]));
@@ -4044,7 +4044,7 @@ extern "C" void PsOn_01F8(CCreature* c, const u8* msg) {
 }
 
 extern "C" void PsOn_01F9(CCreature* c, const u8* msg) {
-    fn_3_1F928(c, *(const s16*)(msg + 2), 0);
+    SetHpShown(c, *(const s16*)(msg + 2), 0);
 }
 
 // A level raised or lowered within 1..max.

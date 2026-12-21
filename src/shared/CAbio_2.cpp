@@ -9,7 +9,7 @@
 // - fn_3_10944: testing flags & 4 twice instead of `end` leaves only the order
 //   of the first block's stores, but scores lower (95.7).
 // - fn_3_DC14, fn_3_DEDC, Apply: every order of the record's first stores.
-// - fn_3_EE84: exact if fn_3_1F99C takes an s16 frame, but five functions
+// - fn_3_EE84: exact if SetPowerShown takes an s16 frame, but five functions
 //   here that are exact need the int.
 // - fn_3_F50C: a result view with mValues[3] and mArgs[3] gives the original's
 //   instructions with other registers (93.7); no declaration order fixes them.
@@ -361,9 +361,9 @@ void ActionTarget::Trigger(CCreature* actor) const {
 }
 
 extern "C" {
-void fn_3_1F928(CCreature* c, s16 a, int frame);                          // (CCreature.cpp)
-void fn_3_24114(CCreature* c, CCreature* actor, int shown, s16 amount, int frame, int a); // takes the damage
-void fn_3_20310(CCreature* c, int element, int frame);                     // the element's effect
+void SetHpShown(CCreature* c, s16 a, int frame);                          // (CCreature.cpp)
+void TakeHp(CCreature* c, CCreature* actor, int shown, s16 amount, int frame, int a); // takes the damage
+void TakeElement(CCreature* c, int element, int frame);                     // the element's effect
 }
 
 // The damage figure's effect (kind 0x61), shown value and element filled in
@@ -406,9 +406,9 @@ static inline void InitDamage(EffectParam& e) {
 
 // The damage taken: the creature takes it, and its element shows.
 static inline void TakeDamage(ActionTarget* t, CCreature* target, CCreature* actor, int frame) {
-    fn_3_24114(target, actor, t->unkA.unk8, (s16)t->unkA.unk4, frame, 1);
+    TakeHp(target, actor, t->unkA.unk8, (s16)t->unkA.unk4, frame, 1);
     if (t->unkA.unkC != 0x21) {
-        fn_3_20310(target, t->unkA.unkC, frame);
+        TakeElement(target, t->unkA.unkC, frame);
     }
 }
 
@@ -419,7 +419,7 @@ static inline void StartBound(CCreature* target, int frame) {
     InitCondition(e);
     e.unk8 = 0xD8;
     target->StartEffect(&e);
-    fn_3_1F928(target, 0, (s16)(frame + 20));
+    SetHpShown(target, 0, (s16)(frame + 20));
 }
 
 static inline void StartUnbound(CCreature* target, int frame) {
@@ -440,7 +440,7 @@ extern "C" void fn_3_DB18(ActionTarget* t, CCreature* actor, int frame, const Ac
             StartUnbound(target, frame);
         }
     } else if (*(s8*)((u8*)t + 8)) {
-        fn_3_1F928(target, 0, frame);
+        SetHpShown(target, 0, frame);
     }
 }
 
@@ -711,7 +711,7 @@ extern "C" void fn_3_E578(ActionTarget* t, CCreature* actor, int frame, const Ac
     if (TD(t, s8, 0xE)) {
         e.unkC = lbl_3_rodata_2691C;
         e.unk10 = TD(t, int, 0x8);
-        fn_3_24114(target, actor, TD(t, int, 0x8), TD(t, s16, 0xC), frame, 1);
+        TakeHp(target, actor, TD(t, int, 0x8), TD(t, s16, 0xC), frame, 1);
     } else {
         e.unkC = lbl_3_rodata_268DC;
     }
@@ -729,8 +729,8 @@ extern "C" void fn_3_E640(ActionTarget* t, CCreature* actor, int frame, const Ac
         e.unk8 = 0xC4;
         e.unkC = lbl_3_rodata_2691C;
         e.unk10 = r.mAmount;
-        fn_3_24114(target, actor, r.mAmount, r.mTargetValue, frame, 1);
-        fn_3_1F928(FindCreature(r.mSourceId), r.mSourceValue, frame);
+        TakeHp(target, actor, r.mAmount, r.mTargetValue, frame, 1);
+        SetHpShown(FindCreature(r.mSourceId), r.mSourceValue, frame);
     } else {
         e.unk8 = 0xDF;
         e.unkC = lbl_3_rodata_268DC;
@@ -759,11 +759,11 @@ extern "C" void fn_3_E724(ActionTarget* t, CCreature* actor, int frame, const Ac
     e.unk4 = frame;
     e.unkC = (int)"\x83\x89\x83\x43\x83\x74\x82\xaa \x82\xa2\x82\xea\x82\xa9\x82\xed\x82\xc1\x82\xbd\x81\x49";
     target->StartEffect(&e);
-    fn_3_1F928(target, r.mTargetHp, frame);
+    SetHpShown(target, r.mTargetHp, frame);
     target = FindCreature(r.mSourceId);
     SetCompareKind(e, r.mSourceHp, r.mOldSourceHp);
     target->StartEffect(&e);
-    fn_3_1F928(target, r.mSourceHp, frame);
+    SetHpShown(target, r.mSourceHp, frame);
 }
 
 extern const int lbl_3_rodata_26920; // (placeholder)
@@ -797,7 +797,7 @@ extern "C" void fn_3_E848(ActionTarget* t, CCreature* actor, int frame, const Ac
 
 extern "C" {
 void fn_3_2C568(CMyPlayer* p, int amount, int delay); // sets the money (CMyPlayer_2.cpp)
-void fn_3_2CF58(CMyPlayer* p, Item* item, int frames); // takes an item off (CMyPlayer_2.cpp)
+void TakeOffItem(CMyPlayer* p, Item* item, int frames); // takes an item off (CMyPlayer_2.cpp)
 CNetPlayer* fn_3_33654(CCreature* c);                  // as a remote player (CNetPlayer.cpp)
 void fn_3_33318(CNetPlayer* p, int item, int frames);  // takes an item off (CNetPlayer.cpp)
 }
@@ -857,7 +857,7 @@ extern "C" void fn_3_EA78(ActionTarget* t, CCreature* actor, int frame, const Ac
         if (target->mType == 0x4011) {
             CMyPlayer* me = ToMyPlayer((CControllablePlayer*)target);
             Item* item = me->GetEquipped(r.mSlot);
-            fn_3_2CF58(me, item, frame);
+            TakeOffItem(me, item, frame);
         } else if (target->mType == 0x4013) {
             CNetPlayer* other = fn_3_33654(target);
             fn_3_33318(other, ((u16*)((CCreature*)other)->GetWeapon())[r.mSlot], frame);
@@ -895,14 +895,14 @@ extern "C" void fn_3_EBF4(ActionTarget* t, CCreature* actor, int frame, const Ac
         e.unkC = lbl_3_rodata_26C7C;
         e.unk10 = r.mAmount;
         target->StartEffect(&e);
-        fn_3_1F928(target, (s16)r.mTotal, frame);
+        SetHpShown(target, (s16)r.mTotal, frame);
     } else {
         InitDamage(e);
         e.unk8 = 0xAA;
         e.unkC = -value;
         e.unk4 = frame;
         target->StartEffect(&e);
-        fn_3_24114(target, actor, -r.mAmount, (s16)r.mTotal, frame, 1);
+        TakeHp(target, actor, -r.mAmount, (s16)r.mTotal, frame, 1);
     }
 }
 
@@ -915,7 +915,7 @@ extern "C" void fn_3_ED38(ActionTarget* t, CCreature* actor, int frame, const Ac
     e.unk8 = 0xC3;
     e.unkC = lbl_3_rodata_26C80;
     target->StartEffect(&e);
-    fn_3_1F928(target, (s16)r.mTotal, frame);
+    SetHpShown(target, (s16)r.mTotal, frame);
 }
 
 extern const int lbl_3_rodata_26918; // (placeholders)
@@ -926,8 +926,8 @@ extern const int lbl_3_rodata_26C94;
 extern const int lbl_3_rodata_26C98;
 extern const int lbl_3_rodata_26C9C;
 extern "C" {
-void fn_3_1F99C(CCreature* c, s16 value, int frame); // (CCreature.cpp)
-void fn_3_1F9F8(CCreature* c, int value, int frame); // (CCreature.cpp)
+void SetPowerShown(CCreature* c, s16 value, int frame); // (CCreature.cpp)
+void SetExpShown(CCreature* c, int value, int frame); // (CCreature.cpp)
 }
 
 // Kind 0x12: HP and power restored.
@@ -939,8 +939,8 @@ extern "C" void fn_3_EDD4(ActionTarget* t, CCreature* actor, int frame, const Ac
     e.unk8 = 0xC3;
     e.unkC = lbl_3_rodata_26C84;
     target->StartEffect(&e);
-    fn_3_1F928(target, (s16)r.mTotal, frame);
-    fn_3_1F99C(target, (s16)r.mPower, frame);
+    SetHpShown(target, (s16)r.mTotal, frame);
+    SetPowerShown(target, (s16)r.mPower, frame);
 }
 
 // Kind 0x13: experience gained or lost.
@@ -978,10 +978,10 @@ extern "C" void fn_3_EE84(ActionTarget* t, CCreature* actor, int frame, const Ac
         return;
     }
     target->StartEffect(&e);
-    fn_3_1F9F8(target, r.mTotalExp, frame);
+    SetExpShown(target, r.mTotalExp, frame);
     int later = (s16)frame + 3;
-    fn_3_1F928(target, r.mHp, (s16)later);
-    fn_3_1F99C(target, r.mPower, later);
+    SetHpShown(target, r.mHp, (s16)later);
+    SetPowerShown(target, r.mPower, later);
 }
 
 // Kind 0x14: experience and money gained, with the new totals.
@@ -994,12 +994,12 @@ extern "C" void fn_3_F038(ActionTarget* t, CCreature* actor, int frame, const Ac
     e.unk8 = r.mExp;
     e.unkC = r.mMoney;
     target->StartEffect(&e);
-    fn_3_1F9F8(target, r.mTotalExp, frame);
+    SetExpShown(target, r.mTotalExp, frame);
     if (target->mType == 0x4011) {
         fn_3_2C568((CMyPlayer*)target, r.mTotalMoney, frame);
     }
-    fn_3_1F928(target, r.mHp, (s16)(frame + 3));
-    fn_3_1F99C(target, r.mPower, frame);
+    SetHpShown(target, r.mHp, (s16)(frame + 3));
+    SetPowerShown(target, r.mPower, frame);
 }
 
 // Kinds 0x19 and 0x1A: 0x6B, or 0xDF when it failed.
@@ -1032,7 +1032,7 @@ extern "C" void fn_3_F19C(ActionTarget* t, CCreature* actor, int frame, const Ac
     e.unkC = lbl_3_rodata_26C88;
     e.unk10 = r.mAmount;
     target->StartEffect(&e);
-    fn_3_1F99C(target, (s16)r.mTotal, frame);
+    SetPowerShown(target, (s16)r.mTotal, frame);
 }
 
 // Kind 0x16: power set.
@@ -1044,7 +1044,7 @@ extern "C" void fn_3_F26C(ActionTarget* t, CCreature* actor, int frame, const Ac
     e.unk8 = 0xBE;
     e.unkC = lbl_3_rodata_26C80;
     target->StartEffect(&e);
-    fn_3_1F99C(target, (s16)r.mTotal, frame);
+    SetPowerShown(target, (s16)r.mTotal, frame);
 }
 
 // Kind 0x17: power drained (0xC0; 0xDF for the 0x10 technique).
@@ -1060,7 +1060,7 @@ extern "C" void fn_3_F308(ActionTarget* t, CCreature* actor, int frame, const Ac
     e.unkC = lbl_3_rodata_26C8C;
     e.unk10 = r.mAmount;
     target->StartEffect(&e);
-    fn_3_1F99C(target, (s16)r.mTotal, frame);
+    SetPowerShown(target, (s16)r.mTotal, frame);
 }
 
 extern const int lbl_3_rodata_26B3C; // (placeholder)
@@ -1163,7 +1163,7 @@ extern "C" void fn_3_F6E8(ActionTarget* t, CCreature* actor, int frame, const Ac
         e.unk8 = 0xAE;
         e.unkC = 0;
         e.unk14 = 9;
-        fn_3_20310(target, 9, frame);
+        TakeElement(target, 9, frame);
         target->mCondition.Seal(r.mSealed);
     }
     e.unk4 = frame;
@@ -1244,9 +1244,9 @@ extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const Ac
         target->StartEffect(&e);
     }
     if (hurt) {
-        fn_3_24114(target, actor, r.mDamage, r.mHp, frame, 1);
+        TakeHp(target, actor, r.mDamage, r.mHp, frame, 1);
         if (r.mCondition != 0x21) {
-            fn_3_20310(target, r.mCondition, frame);
+            TakeElement(target, r.mCondition, frame);
         }
     }
 }
@@ -1309,9 +1309,9 @@ extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const Ac
         target->StartEffect(&e);
     }
     if (hurt) {
-        fn_3_24114(target, actor, r.mDamage, r.mHp, frame, 1);
+        TakeHp(target, actor, r.mDamage, r.mHp, frame, 1);
         if (r.mCondition != 0x21) {
-            fn_3_20310(target, r.mCondition, frame);
+            TakeElement(target, r.mCondition, frame);
         }
     }
 }
@@ -1446,7 +1446,7 @@ extern "C" void fn_3_FE80(ActionTarget* t, CCreature* actor, int frame, const Ac
     if ((int)((u8*)actor->GetStatus())[0xC] != 0x21) {
         actor->mCondition.Drop(((u8*)actor->GetStatus())[0xC]);
     }
-    fn_3_20310(actor, t->mField.mKind, frame);
+    TakeElement(actor, t->mField.mKind, frame);
 }
 #pragma pop
 
@@ -1641,7 +1641,7 @@ extern "C" void fn_3_102A0(ActionTarget* t, CCreature* actor, int frame, const A
         show = 1;
         break;
     case 6:
-        fn_3_1F99C(actor, (s16)TD(t, int, 0x10), frame);
+        SetPowerShown(actor, (s16)TD(t, int, 0x10), frame);
         e.unk8 = 0xBE;
         e.unkC = lbl_3_rodata_26C88;
         e.unk10 = TD(t, int, 0xC);
@@ -1703,7 +1703,7 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
                 e.unk8 = 0xCC;
             }
             target->StartEffect(&e);
-            fn_3_20310(target, TD(t, u8, 0x8), frame);
+            TakeElement(target, TD(t, u8, 0x8), frame);
             break;
         case 1:
             e.mId = 0x64;
@@ -1831,7 +1831,7 @@ extern "C" void fn_3_108B0(ActionTarget* t, CCreature* actor, int frame, int b) 
         e.unkC = TD(t, u8, 0x8);
         e.unk4 = frame;
         target->StartEffect(&e);
-        fn_3_20310(target, TD(t, u8, 0x8), frame);
+        TakeElement(target, TD(t, u8, 0x8), frame);
         break;
     }
     }

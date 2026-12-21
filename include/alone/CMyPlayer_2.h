@@ -22,7 +22,6 @@
 #define fn_3_2C568 fn_2_47C38
 #define fn_3_2C5B0 fn_2_47C80
 #define fn_3_2CDD8 fn_2_484A8
-#define fn_3_2CF58 fn_2_48628
 #define fn_3_2D0CC fn_2_4879C
 #define fn_3_2D7D0 fn_2_48EA0
 #define fn_3_2D8A8 fn_2_48F78

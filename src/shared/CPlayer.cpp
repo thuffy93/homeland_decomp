@@ -55,7 +55,7 @@ void* fn_3_33654(CCreature* player);                    // the remote player (CN
 void fn_3_332B4(void* player, int item, int a);         // equips (CNetPlayer.cpp)
 void fn_3_33318(void* player, int item, int a);         // unequips (CNetPlayer.cpp)
 void PutOnItem(CMyPlayer* player, CItem* item, int a); // equips (CMyPlayer_2.cpp)
-void fn_3_2CF58(CMyPlayer* player, CItem* item, int a); // unequips (CMyPlayer_2.cpp)
+void TakeOffItem(CMyPlayer* player, CItem* item, int a); // unequips (CMyPlayer_2.cpp)
 unsigned long strlen(const char* s);
 extern const char* const lbl_3_rodata_26B08;
 extern const char* const lbl_3_rodata_26B64;
@@ -95,9 +95,9 @@ struct FlagAndValue {
 CItem* FindItem(u16 id); // (placeholder)
 f32 GetDirAngle(s8 dir);
 extern "C" {
-void fn_3_1F9F8(CCreature* creature, int value, int frames); // (CCreature.cpp)
-void fn_3_1F928(CCreature* creature, s16 value, int frames); // (CCreature.cpp)
-void fn_3_1F99C(CCreature* creature, s16 value, int frames); // (CCreature.cpp)
+void SetExpShown(CCreature* creature, int value, int frames); // (CCreature.cpp)
+void SetHpShown(CCreature* creature, s16 value, int frames); // (CCreature.cpp)
+void SetPowerShown(CCreature* creature, s16 value, int frames); // (CCreature.cpp)
 extern const char* const lbl_3_rodata_26CC8;
 }
 class ActionTargetReader {
@@ -1059,7 +1059,7 @@ extern "C" void PsOn_020B(CControllablePlayer* player, const MsgEquip* msg) {
         if (msg->mEquip) {
             PutOnItem(me, item, 0);
         } else {
-            fn_3_2CF58(me, item, 0);
+            TakeOffItem(me, item, 0);
         }
     } else if (player->mType == 0x4013) {
         void* other = fn_3_33654(player);
@@ -1161,9 +1161,9 @@ extern "C" void PsOn_0216(CCreature* player, const u8* msg) {
     ActionTarget target;
     ActionTargetReader reader((void*)(msg + 8), *(const u32*)(msg + 4));
     reader.Next(&target);
-    fn_3_1F9F8(player, *(int*)&target.mRaw[4], 30);
-    fn_3_1F928(player, *(s16*)&target.mRaw[8], 30);
-    fn_3_1F99C(player, *(s16*)&target.mRaw[0xA], 30);
+    SetExpShown(player, *(int*)&target.mRaw[4], 30);
+    SetHpShown(player, *(s16*)&target.mRaw[8], 30);
+    SetPowerShown(player, *(s16*)&target.mRaw[0xA], 30);
 }
 
 // Flashes (message 0x218).

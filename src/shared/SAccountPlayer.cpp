@@ -1928,9 +1928,9 @@ struct PlayerSpot {
 int RouteNodeKind(CameraField* f, u16 id, u16* index); // SerLoader.cpp
 u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how); // SerLoader.cpp
 #ifdef MODULE_SERVER
-#define PlayerPutAt fn_4_2DA74
+#define PlayerPutAt Recv138
 #else
-#define PlayerPutAt fn_2_BC31C
+#define PlayerPutAt Recv138
 #endif
 extern "C" void PlayerPutAt(SPlayer* p, PlayerSpot* spot); // (SPlayer.cpp; placeholder)
 

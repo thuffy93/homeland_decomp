@@ -5,11 +5,7 @@
 #define fn_3_19BC4 fn_2_35ABC
 #define fn_3_1EFB0 fn_2_3AAB8
 #define fn_3_1F720 fn_2_3B1D4
-#define fn_3_1F928 fn_2_3B3DC
-#define fn_3_1F99C fn_2_3B450
-#define fn_3_1F9F8 fn_2_3B4AC
 #define fn_3_20210 fn_2_3BCC4
-#define fn_3_20310 fn_2_3BDC4
 #define fn_3_203C0 fn_2_3BE74
 #define fn_3_203D8 fn_2_3BE8C
 #define fn_3_203F0 fn_2_3BEA4
@@ -22,13 +18,11 @@
 #define fn_3_23390 fn_2_3EE44
 #define fn_3_239A4 fn_2_3F458
 #define fn_3_24074 fn_2_3FB28
-#define fn_3_24114 fn_2_3FBC8
 #define fn_3_243FC fn_2_3FEA0
 #define fn_3_2469C fn_2_40140
 #define fn_3_24880 fn_2_40324
 #define fn_3_248D0 fn_2_40374
 #define fn_3_2492C fn_2_403D0
-#define fn_3_28184 fn_2_4397C
 #define fn_3_285B8 SetBaseValue__FPvii
 #define fn_3_285F4 fn_2_43DEC
 #define fn_3_29058 fn_2_44850

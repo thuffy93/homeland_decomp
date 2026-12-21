@@ -424,7 +424,7 @@ its direct callees), the quickest hint of what a message does.
 | 0x01e6 | 2 | (none) | `PsOn_01E6 (CCreature.cpp)` | unk_0CAEA0 |  |
 | 0x01e7 | 2 | u32@0x4, s16@0x8, s16@0xa, f32@0xc, u8@0x10, u8@0x11, u8@0x12, u8@0x13, s8@0x14, s8@0x15 | `PsOn_01E7 (CCreature.cpp)` | SCitizen, unk_0CAEA0 |  |
 | 0x01e8 | 2 | f32@0x4, f32@0x8, f32@0xc, s16@0x10, s8@0x12 | `PsOn_01E8 (CCreature.cpp)` | SCreature |  |
-| 0x01e9 | 2 | f32@0x4, s16@0x8, f32@0xc, f32@0x10, s8@0x14, u8@0x15 | `fn_3_28184 (CCreature.cpp)` | SCreature |  |
+| 0x01e9 | 2 | f32@0x4, s16@0x8, f32@0xc, f32@0x10, s8@0x14, u8@0x15 | `PsOn_01E9 (CCreature.cpp)` | SCreature |  |
 | 0x01ea | 2 | f32@0x4 | `PsOn_01EA (CCreature.cpp)` | unk_0CAEA0 |  |
 | 0x01eb | 2 | s32@0x4, f32@0x8, f32@0xc | `PsOn_01EB (CCreature.cpp)` | unk_0CAEA0 |  |
 | 0x01ec | 2 | f32@0x4, f32@0x8, s16@0xc | `PsOn_01EC (CCreature.cpp)` | unk_0CAEA0 |  |
@@ -746,7 +746,7 @@ direct calls (virtual calls not followed; "-" may just mean that).
 | 0x0135 | 2 | u8@0x2 | `Recv135__14SAccountPlayerFPC7MsgByte` (SAccountPlayer.cpp) | - |  | 0x0217 |
 | 0x0136 | 2 | (none) | `Recv136__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | StateCCPMeditate |  | 0x01c3 |
 | 0x0137 | 2 | (none) | `Recv137__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | - |  | - |
-| 0x0138 | 3 | u8@0x2, f32@0x4, f32@0x8, angle@0xc | `fn_4_2DA74` (SPlayer_2.cpp) | CCreature (from CControllablePlayer) |  | 0x018a |
+| 0x0138 | 3 | u8@0x2, f32@0x4, f32@0x8, angle@0xc | `Recv138` (SPlayer_2.cpp) | CCreature (from CControllablePlayer) |  | 0x018a |
 | 0x0139 | 3 | (none) | `fn_4_2DBF8` (SPlayer_2.cpp) | - |  | 0x0210, 0x0268 |
 | 0x013a | 3 | u8@0x2, f32@0x4, f32@0x8, angle@0xc | `fn_4_2DD88` (SPlayer_2.cpp) | CCreature (from CControllablePlayer) |  | 0x0188 |
 | 0x013b | 3 | (none) | `fn_4_2DF0C` (SPlayer_2.cpp) | - |  | - |

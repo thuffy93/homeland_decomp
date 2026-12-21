@@ -131,7 +131,7 @@ void Recv134__14SAccountPlayerFPCv();
 void Recv135__14SAccountPlayerFPC7MsgByte();
 void Recv136__14SAccountPlayerFPCv();
 void Recv137__14SAccountPlayerFPCv();
-void fn_2_BC31C();
+void Recv138();
 void Recv139();
 void Recv13A();
 void Recv13B();
@@ -276,7 +276,7 @@ PsMessageEntry sHostPsMessages[107] = {
     {2, PsRead_0135, (PsHandler)Recv135__14SAccountPlayerFPC7MsgByte}, // 0x135
     {2, PsRead_0136, (PsHandler)Recv136__14SAccountPlayerFPCv}, // 0x136
     {2, PsRead_0137, (PsHandler)Recv137__14SAccountPlayerFPCv}, // 0x137
-    {3, PsRead_0138, (PsHandler)fn_2_BC31C}, // 0x138
+    {3, PsRead_0138, (PsHandler)Recv138}, // 0x138
     {3, 0, (PsHandler)Recv139}, // 0x139
     {3, PsRead_013A, (PsHandler)Recv13A}, // 0x13a
     {3, 0, (PsHandler)Recv13B}, // 0x13b

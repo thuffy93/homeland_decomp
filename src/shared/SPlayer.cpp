@@ -4,7 +4,7 @@
 // four) and leader, and its turn wait; it announces itself with message
 // 0x17E. Placeholder names.
 // NONMATCHING: draft (in progress).
-// V134 and fn_2_BC31C/BC464/BC5F4/BC73C return early (HP gone, or warp
+// V134 and Recv138/BC464/BC5F4/BC73C return early (HP gone, or warp
 // turns left): the original skips over an unconditional branch to the
 // epilogue (bgt .+8; b end) where ours folds it into one ble/bgt. Tried:
 // return, nested if, else return, do/while(0) with break, goto end, and
@@ -139,7 +139,6 @@ static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x400
 #define fn_2_B9C38 fn_4_2B03C
 #define fn_2_B9EAC fn_4_2B34C
 #define fn_2_BC208 fn_4_2D93C
-#define fn_2_BC31C fn_4_2DA74
 #define fn_2_BCD7C fn_4_2E67C
 #define fn_2_BDB0 fn_4_A970
 #define fn_2_C9CD0 fn_4_14C78
@@ -3785,7 +3784,7 @@ static inline void SendPosition(int type, u16 id, u8 mode, f32 x, f32 y, Facing 
     }
 }
 
-extern "C" void fn_2_BC31C(SPlayer* p, const PsPutAt* msg) {
+extern "C" void Recv138(SPlayer* p, const PsPutAt* msg) {
     if (!p->CanGuard()) {
         if (p->mNoWarp > 0) {
             return;

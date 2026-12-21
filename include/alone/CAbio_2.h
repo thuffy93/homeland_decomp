@@ -10,13 +10,7 @@
 #define fn_3_108B0 fn_2_10AF0
 #define fn_3_10944 fn_2_10B84
 #define fn_3_10AB8 fn_2_10CF8
-#define fn_3_1F928 fn_2_3B3DC
-#define fn_3_1F99C fn_2_3B450
-#define fn_3_1F9F8 fn_2_3B4AC
-#define fn_3_20310 fn_2_3BDC4
-#define fn_3_24114 fn_2_3FBC8
 #define fn_3_2C568 fn_2_47C38
-#define fn_3_2CF58 fn_2_48628
 #define fn_3_33318 fn_2_4E5C4
 #define fn_3_33654 fn_2_4E9AC
 #define fn_3_3A794 fn_2_55A84
