@@ -3633,18 +3633,21 @@ u8 SCreature::IsSpotClear(SCreature* group, Vec2* pos) {
     return 1;
 }
 
-#pragma push
-#pragma opt_common_subs off
-u8 SCreature::V68(int model) {
-    const SCreatureList& watchers = GetWatchers(1);
-    for (int i = 0; i < watchers.mCount; i++) {
-        if (model == ((SCreatureList&)watchers)[i]->unk2) {
+// Whether a creature of the list has the model (placeholder name). V68's
+// loop sits in an inline: the original copies the counter into the offset
+// register (`mr`), which a loop written in V68 itself does not give.
+static inline u8 HasModel(const SCreatureList& list, int model) {
+    for (int i = 0; i < list.mCount; i++) {
+        if (model == ((SCreatureList&)list)[i]->unk2) {
             return 1;
         }
     }
     return 0;
 }
-#pragma pop
+
+u8 SCreature::V68(int model) {
+    return HasModel(GetWatchers(1), model);
+}
 
 #pragma push
 #pragma optimization_level 2
