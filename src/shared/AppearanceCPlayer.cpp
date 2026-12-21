@@ -6,11 +6,16 @@
 // - up to four models attached for motions, and one held model;
 // - a 60-frame flash between two model variants.
 // Names are placeholders.
-// NONMATCHING (alone and client): 24/28 functions match. Close:
-// - LoadSlot 98.9%, UpdateTrail 97.6% (register choice);
-// - V18 90.8% (visibility flags);
-// - RefreshSlot 96% (a dead `b; b` pair after the item load, not reproduced
-//   by loops, gotos or an inline getter).
+// NONMATCHING (alone and client): 26/28 functions match. Close:
+// - LoadSlot 98.9% (scheduling around the gItemModels index; slot*2 lands in
+//   r0 not r6). Tried: a pointer/reference to the entry, int model, the
+//   mSlotItems store before/after both loads, --item; declorder and tricks.
+// - UpdateTrail 97.6% (register choice: root r29 not r25, loop registers
+//   shifted; the tip/base subtractions are scheduled x,y,z where the original
+//   interleaves tip.x, base.x, ...). All 720 orders of the six subtractions
+//   tried (none better); grouping by component gives the original order but
+//   reverses tip's FP registers. Aggregate initialisers, hoisting the clamps
+//   out of the k loop, clamping in place: all worse.
 #include "game/CCreature.h"
 #include "game/main/CellArray.h"
 #include "game/main/TFHFCurve.h"
@@ -255,26 +260,10 @@ void AppearanceCPlayer::V18() {
             shown = true;
         }
         if (mSlotModels[0]) {
-            bool on = false;
-            bool wanted = false;
-            if (mWeaponVisible && shown) {
-                wanted = true;
-            }
-            if (wanted && !hidden) {
-                on = true;
-            }
-            Root(mSlotModels[0])->mVisible = on;
+            Root(mSlotModels[0])->mVisible = mWeaponVisible && shown && !hidden;
         }
         if (mSlotModels[1]) {
-            bool on = false;
-            bool wanted = false;
-            if (mShieldVisible && shown) {
-                wanted = true;
-            }
-            if (wanted && !hidden) {
-                on = true;
-            }
-            Root(mSlotModels[1])->mVisible = on;
+            Root(mSlotModels[1])->mVisible = mShieldVisible && shown && !hidden;
         }
         for (int i = 0; i < 4; i++) {
             if (mMotionModels[i]) {
@@ -379,24 +368,24 @@ void AppearanceCPlayer::UpdateSlotTimers() {
     }
 }
 
-#pragma push
-#pragma scheduling off
 void AppearanceCPlayer::RefreshSlot(int slot) {
+    int item;
     if (mOwner->GetWeapon()) {
-        int item = ((u16*)mOwner->GetWeapon())[slot];
-        if (mSlotItems[slot] != item) {
-            if (item != 0) {
-                if (mSlotItems[slot] != 0) {
-                    FreeSlot(slot);
-                }
-                LoadSlot(item);
-            } else {
+        item = ((u16*)mOwner->GetWeapon())[slot];
+    } else {
+        return;
+    }
+    if (mSlotItems[slot] != item) {
+        if (item != 0) {
+            if (mSlotItems[slot] != 0) {
                 FreeSlot(slot);
             }
+            LoadSlot(item);
+        } else {
+            FreeSlot(slot);
         }
     }
 }
-#pragma pop
 
 void AppearanceCPlayer::SetWeaponShow(int show) {
     if (show >= 3) {
