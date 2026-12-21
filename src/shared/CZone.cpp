@@ -2,7 +2,20 @@
 // "keep" messages: the players listed are held still (and later let go)
 // while the zone plays a scene. gInputLocked says how far along it is.
 // Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: five functions open.
+// - fn_3_825B0: the original's switch keeps an empty `case 3` (cmpwi 3, beq
+//   end, bge, cmpwi 5); ours drops it. Tried case 3 with return, braces,
+//   an empty if, default, case order, a named switch value, every
+//   optimizer pragma: no change or worse.
+// - PsOn_02C4, fn_3_82900, PsOn_02C9: the original loads the mode into r3
+//   and copies it (mr r28,r3) into the saved register; ours loads straight
+//   into it (the load and `mode` coalesce in regalloc; the load is a
+//   frontend CSE temp with a higher @ number than `mode`). Tried ModeIf by
+//   value, by reference, as a template, with if/else or two returns, a
+//   null-check helper, the body in an inline, every optimizer pragma.
+// - fn_3_82B0C: 98.6%, i and the set pointer swap r28/r29 (the set's
+//   address is a CSE temp, declared after i). Tried decl orders, Count(),
+//   a reference, a kind parameter (worse).
 #ifdef MODULE_ALONE
 #define gClientFrame gAloneFrame // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
@@ -221,9 +234,10 @@ extern "C" void PsOn_02C6() {
     }
 }
 
-extern "C" void fn_3_82900() {
-    Mode* mode = PlayMode(11);
-    CPlayerNetIDArray* keep = &lbl_3_bss_5BB68;
+// Each kept player is let go. The loops over the kept players sit in
+// helpers: inlined, they start the index offset as a copy of i, as the
+// original does.
+static inline void ReleaseAll(CPlayerNetIDArray* keep) {
     for (int i = 0; i < keep->mCount; i++) {
         CPlayer* p = ToPlayer(FindCreature((*keep)[i]));
         if (!p) {
@@ -236,6 +250,11 @@ extern "C" void fn_3_82900() {
             }
         }
     }
+}
+
+extern "C" void fn_3_82900() {
+    Mode* mode = PlayMode(11);
+    ReleaseAll(&lbl_3_bss_5BB68);
     GameModeMoveZone(mode);
     gInputLocked = 1;
 }
@@ -260,8 +279,8 @@ extern "C" void PsOn_02C8(const KindMsg* msg) {
     }
 }
 
-extern "C" void fn_3_82B0C() {
-    CPlayerNetIDArray* keep = &lbl_3_bss_5BB68;
+// Each kept player arrives by the entrance of the stored kind.
+static inline void ArriveAll(CPlayerNetIDArray* keep) {
     for (int i = 0; i < keep->mCount; i++) {
         CCreature* c = FindCreature((*keep)[i]);
         if (!c) {
@@ -278,12 +297,15 @@ extern "C" void fn_3_82B0C() {
             }
         }
     }
+}
+
+extern "C" void fn_3_82B0C() {
+    ArriveAll(&lbl_3_bss_5BB68);
     gInputLocked = 2;
 }
 
-extern "C" void PsOn_02C9() {
-    Mode* mode = PlayMode(11);
-    CPlayerNetIDArray* keep = &lbl_3_bss_5BB68;
+// Each kept player is freed and returns to normal control.
+static inline void FreeAll(CPlayerNetIDArray* keep) {
     for (int i = 0; i < keep->mCount; i++) {
         CCreature* c = FindCreature((*keep)[i]);
         c->unk48 &= ~1;
@@ -306,6 +328,11 @@ extern "C" void PsOn_02C9() {
             }
         }
     }
+}
+
+extern "C" void PsOn_02C9() {
+    Mode* mode = PlayMode(11);
+    FreeAll(&lbl_3_bss_5BB68);
     GameModeEnteredZone(mode);
     gInputLocked = 6;
 }
