@@ -182,6 +182,15 @@ struct SortEntry {
 
 static int CompareSortEntries(const void* pa, const void* pb);
 
+// NONMATCHING (73%): the original reloads list->mItems and list->mCount in
+// both loops and uses no CTR loop, as ItemListErase does; MWCC only hoists
+// them here because the parameter is const (a cast to a non-const local
+// doesn't help). With a non-const ItemList* parameter (the placeholder
+// symbol, header and three caller declarations renamed to
+// SortItems__FP8ItemList) and `Item* item = list->mItems[i];` stored as a
+// separate statement, it scores 99.87% in all three modules; the one miss
+// is (key + 4) << 16 built through r0 where the original reuses the key's
+// register. Not landed: it changes a shared signature (2026-12-20).
 void SortItems(const ItemList* list) {
     SortEntry entries[14];
     int i;
