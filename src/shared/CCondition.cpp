@@ -4,10 +4,16 @@
 // NONMATCHING: Play only (91%). The original copies amount to r0 with a
 // plain mr and sign-extends it at every use; ours extends once where n is
 // set, which frees r0 and shifts the registers of the whole table setup.
-// Writing (s8)n at the first compare and the first ItemFormat argument
-// reaches 98.5% (only that mr/extsb left), but those casts do nothing on an
-// s8, so they are not kept. An int copy with (s8) casts at each use, the
-// casts on amount itself, char, and moving lowered first all score lower.
+// That is the code MWCC makes for a char parameter: declared
+// `void Play(int id, s8 amount)` (amount used directly, set to 0 for -0x80),
+// Play is exact in alone and client (2026-12-21; the callers already pass
+// (s8) values). It needs Condition.h changed and the symbol renamed to
+// Play__10CConditionFiSc in both symbols.txt, so it is a proposal for now.
+// With the int parameter: (s8)n at the first compare and the first
+// ItemFormat argument reaches 98.5% (only that mr/extsb left), but those
+// casts do nothing on an s8, so they are not kept. An int copy with (s8)
+// casts at each use, the casts on amount itself, char, and moving lowered
+// first all score lower.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/CCondition.h"
