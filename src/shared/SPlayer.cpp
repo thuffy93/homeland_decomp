@@ -2802,10 +2802,13 @@ u8 CanFollowCheck(SCreature* a, SCreature* b) {
 #ifdef MODULE_SERVER
     SAccountPlayer* pa = a->mType == 0x8011 ? (SAccountPlayer*)a : 0;
     SAccountPlayer* pb = b->mType == 0x8011 ? (SAccountPlayer*)b : 0;
-    if (!pa || !pb || pa->CanJumpTo(pb)) {
+    if (!pa || !pb) {
         return 1;
     }
-    return pb->CanJumpTo(pa) != 0;
+    if (pa->CanJumpTo(b)) {
+        return 1;
+    }
+    return pb->CanJumpTo(a) != 0;
 #else
     return 1;
 #endif
@@ -3467,8 +3470,9 @@ void SPlayer::NearParty(ScriptObject* list) {
     int n = leader->CollectChain(0, NEAR_PARTY_MAX, all, 0.0f);
     Vec2 pos = leader->mPos;
     NearEntry hands[NEAR_PARTY_MAX];
-    int m = 0;
-    for (SCreature* c = ResolveFirst(leader); c; c = c->GetLinked(1)) {
+    int m;
+    SCreature* c;
+    for (c = ResolveFirst(leader), m = 0; c; c = c->GetLinked(1)) {
         if (c != this) {
             NearEntry* h = &hands[m];
             h->mCreature = c;
@@ -3498,7 +3502,7 @@ void SPlayer::NearParty(ScriptObject* list) {
     if (n > 0x28) {
         n = 0x28;
     }
-    SetScriptSlot(list, 0, ScriptValue::Make((n << 2) | 1));
+    SetScriptCount(list, n);
     for (int i = 0; i < n; i++) {
         SetScriptElement(list, i, ScriptValue::Make(ScriptRawOf(all[i].mCreature->ScriptSelf())));
     }
