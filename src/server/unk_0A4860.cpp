@@ -9,11 +9,11 @@
 // the exp result in f0 and 198.0f in f1. Tried: t inlined into both exp
 // calls, `198.0f < x`, if/else and a named result for color.r, the digits
 // declared at the top or at each declaration, the digit loop as a static
-// inline, an early return for level 0. GodDrawCreature (99.2%): in the hit
-// branch the original computes mHitTimer - 1 before the colour constants
-// (every order of the five statements tried, a copied timer, a GXColor
-// literal), and `top` and `x0` swap registers (declaration orders and the
-// size/texture assignment orders tried).
+// inline, an early return for level 0. GodDrawCreature (99.8%): `top` and
+// `x0` swap registers (the original sign-extends y before h). Tried every
+// order of the four quad locals, bottom as y - h + 0x10, a named w / 2, s16
+// or int locals, int x/y, the size/texture assignment orders; only
+// `top = y; top -= h;` scores higher (99.84), not taken.
 #include "types.h"
 #include "game/common.h"
 
@@ -393,8 +393,8 @@ void GodDrawCreature(SCreature* c, ScreenPos* at) {
         color.b = 0x80;
         color.a = 0x60;
     } else if (c->mHitTimer != 0) {
+        c->mHitTimer = c->mHitTimer - 1;
         color.r = 0xFF;
-        c->mHitTimer--;
         color.b = 0x40;
         color.g = 0x40;
         color.a = 0xFF;
