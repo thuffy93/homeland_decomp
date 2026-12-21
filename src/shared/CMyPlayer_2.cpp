@@ -1,5 +1,5 @@
 // CMyPlayer: the local player (client). Placeholder names.
-// NONMATCHING: all 197 functions written (.text 92%); about 111 match.
+// NONMATCHING: all 197 functions written (.text 92%); about 173 match.
 // The .data and .bss layout is partly modeled: the item ring classes'
 // methods sit in the next split (CNetPlayer.cpp), and the shared menu
 // item vtables differ. The ring menu constructor calls are the furthest
@@ -18,6 +18,17 @@
 // - fn_3_30F00: ItemListFree's result is narrowed to u8 before the call
 //   (clrlwi in the argument registers); an inline u8 helper does not help.
 // - fn_3_2C22C (alone): from/to registers swap; declaration orders tried.
+// Dead ends (2026-12-20):
+// - PointedPlace (fn_3_2D31C, fn_3_2D5DC): the original keeps the HUD place in
+//   a temporary and copies it (mr) before the 0xFFFF test; a ternary, an early
+//   return, a HudPlace inline, a second local and pragmas all fold the copy.
+// - ImbibeItem, fn_3_2F998: id/target/item registers rotate; declaration
+//   orders, const, chained assignment, a shared send inline and pragmas tried.
+// - MIRingAme::Run, TmiSpiral::GetLabel: the original schedules a load ahead
+//   of a prologue store; local, order and optimization-level forms don't.
+// - fn_3_2C880: the facing is copied as a word (lwz/stw), like GetColor.
+// - StateCCPEvent (fn_3_317D4): the flag's two registers swap; member reads,
+//   a bool parameter and call-site locals are worse.
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer_2.h"
 #endif
