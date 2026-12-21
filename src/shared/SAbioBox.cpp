@@ -20,12 +20,13 @@
 //   stack slots (facing below AngleTo's angle) but swaps the FPRs of away
 //   and step (alone 99.17, server 98.37); with id read first in it, server
 //   99.30, alone 97.27.
-// - MonsterItem: upTo's narrowed and full values swap r3/r4, and the second
-//   loop's At recomputes (u8)i where ours reuses the loop test's. At(u8),
-//   At(u16), one i for both loops, an int upTo or none: no better.
-// - alone AbioBoxGiveItem/AddScore and AbioBoxSpawn: who/id (or the spawned
-//   creature) in swapped saved registers; declaring id before who makes the
-//   alone copies exact but drops the server ones (99.80, 99.67).
+// - MonsterItem: the second loop's At recomputes (u8)i where ours reuses
+//   the loop test's, and the roll sits in r6 (r3). At(u8), At(u16), a
+//   reference to the choice, one i for both loops, a while loop or the roll
+//   declared first: no better.
+// - alone AbioBoxGiveItem/AddScore/Spawn: who and id in swapped saved
+//   registers. Declaring id before who makes each alone copy exact but
+//   drops its server copy (99.80, 99.67, 99.68), which is exact this way.
 // - WorldStateQuery13C: the jump target lands in r7 (the original r0); the
 //   default inside the switch or other case orders: no better.
 #ifdef MODULE_ALONE
@@ -381,10 +382,12 @@ SBag* SPlayer::GetBag() {
 
 // Spawns a creature near it for the opener (0x273).
 extern "C" u8 AbioBoxSpawn(SAbioBox* box, SCreature* by) {
+    u16 who;
+    u16 id;
     SCreature* spawned = by->mZone->SpawnRandom(&box->mPos, 9);
     box->mZone->Touch();
-    u16 who = by->mId;
-    u16 id = box->mId;
+    who = by->mId;
+    id = box->mId;
     if (BeginHostMsg(0x273)) {
         HostWriteU16(id);
         HostWriteU16(who);
@@ -544,11 +547,10 @@ u16 MonsterItem(int monster) {
         int item = m->mDrops[i].mItem;
         if (fn_4_118C(item)) {
             DropChoice c = {0};
-            u8 upTo = total + m->mDrops[i].mWeight - prev;
             c.mItem = item;
-            c.mUpTo = upTo;
+            c.mUpTo = total + m->mDrops[i].mWeight - prev;
             list.Add(c);
-            total = upTo;
+            total = c.mUpTo;
         }
         prev = (u8)m->mDrops[i].mWeight;
     }
