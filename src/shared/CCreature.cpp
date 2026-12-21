@@ -3472,7 +3472,7 @@ extern "C" void PsOn_01C7(CCreature* c, const u8* msg) {
         }
     }
     reaction->mParams[kind - 0xD] = level;
-    reaction->Play(kind, (s8)msg[4]);
+    reaction->Play(kind, msg[4]);
 }
 
 
