@@ -4,15 +4,13 @@
 // an owned figure plays a short "taken" animation before returning to the
 // game (lbl_804D6DD8 holds the figure picked, 0xFF for none).
 //
-// NONMATCHING: Take, UpdateMarker, Setup, DrawLabels, FigureDrawBackdrop.
-// - Take and Setup copy a shelf position into a model instance with the
-//   loads running ahead of the stores (lfs x; lfs y; stfs x; lfs z; ...),
-//   as if the compiler knew the two don't alias. Plain member copies, a
-//   pointer local (const or not), a reference, x/y/z locals, a Pos3 or Vec3
-//   local and small copy inlines (by pointer, reference or value) all keep
-//   each load after the previous store, or reorder the loads.
-//   Take: a `t / 5.0f` inline used at both scale ramps gives 91.8 -> 97.9,
-//   but it came from an identity-wrapper search and has no evidence.
+// NONMATCHING: UpdateMarker, Setup, DrawLabels, FigureDrawBackdrop.
+// - sFigures is const (it stays in .data in the original too): that lets
+//   the shelf position copies load ahead of their stores, as the original
+//   does in Take and Setup.
+// - Setup (99.6): the second "already out" figure index takes r24 where
+//   the original has r25, and one li moves in the owned test. int, u32 and
+//   const for shown/out don't change it.
 // - UpdateMarker: the original reloads mCursor after reading the marker's
 //   position, and range-checks it twice before the tint's mOwned.Get (one
 //   compare, two branches). A file-local IsOwned inline with its own check
@@ -21,6 +19,11 @@
 // - DrawLabels: the Rect constructor's float-to-int temporaries take y's
 //   slot below x's in the original; reordering the constructor's stores,
 //   b[] initialisation or the x/y locals doesn't move them.
+//   The comment box: the original points at sBoxCenters[1] (base + 8) and
+//   reads y through it and x from the base; ours keeps the array base and
+//   adds 8 and 12. sBoxCenters[1][i] directly, &sBoxCenters[1][0], a Pos2
+//   array (pointer, + 1, copy) and a centred-rect inline for both boxes
+//   (which also reorders the .rodata pool) don't give it.
 // - FigureDrawBackdrop: only the angle and the cosine swap FPRs; declaration
 //   order, casts and operand order don't change it.
 // rsearch (1500 iterations each) found nothing for any of these.
@@ -240,6 +243,16 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
+// Turns a model, each angle wrapped into [0, 2pi].
+static inline void SetRot(EffectModelInstance* inst, f32 x, f32 y, f32 z) {
+    inst->mRot.x = x;
+    inst->mRot.y = y;
+    inst->mRot.z = z;
+    inst->mRot.x = WrapAngle(inst->mRot.x);
+    inst->mRot.y = WrapAngle(inst->mRot.y);
+    inst->mRot.z = WrapAngle(inst->mRot.z);
+}
+
 // The system state is a fade or reset (main.dol's checks, inlined).
 static inline bool Fading45(int s) {
     bool r = true;
@@ -305,7 +318,7 @@ struct PackLoad {
 static PackLoad sPackLoads[1] = {{LoadDone, 4}};
 static PackInfo sPack = {0x8EE, 1, (PackInfo::Param*)sPackLoads};
 
-static FigureSpot sFigures[15] = {
+static const FigureSpot sFigures[15] = {
     {0xA18, 0xA19, {-0.031f, 7.722f, -3.613f}, {0.0f, 7.3f, -3.8f}, 0.0f, 0.88f, {320.0f, 255.0f}, lbl_2_rodata_3AA28[0]},
     {0xA09, 0xA0A, {-14.11f, 9.16f, -10.746f}, {-14.0f, 9.75f, -10.5f}, 0.0f, 0.71f, {80.0f, 180.0f}, lbl_2_rodata_3AA2C[0]},
     {0xA0C, 0xA0D, {0.02f, 5.617f, 3.368f}, {0.0f, 5.85f, 3.35f}, 0.0f, 0.99f, {320.0f, 335.0f}, lbl_2_rodata_3AA30[0]},
@@ -431,7 +444,7 @@ void CModeGameFigure::DrawLabels() {
         shown = 1.0f;
     }
     if (shown > 0.0f) {
-        Pos2* label = &sFigures[mCursor].mLabel;
+        const Pos2* label = &sFigures[mCursor].mLabel;
         SetScreenProjection();
         Setup2DTexturedWhite();
         const char* name = FigureName(mCursor);
@@ -523,33 +536,26 @@ void CModeGameFigure::Setup() {
     inst->mPos.y = 0.0f;
     inst->mPos.z = 0.0f;
     for (u32 i = 0; i < 15; i++) {
-        FigureSpot* spot = &sFigures[i];
-        mFigures[i] = CreateModuleInstance(spot->mModel, 0, 0, 5);
+        mFigures[i] = CreateModuleInstance(sFigures[i].mModel, 0, 0, 5);
         if (!mFigures[i]) {
             while (true) {
             }
         }
         AddToDrawList(mFigures[i]);
-        mAnims[i] = CreateAnimGroup(spot->mAnim, 0, 0, 5);
+        mAnims[i] = CreateAnimGroup(sFigures[i].mAnim, 0, 0, 5);
         if (!mAnims[i]) {
             while (true) {
             }
         }
         StartAnimGroup(mAnims[i]);
         inst = mFigures[i]->Instance();
-        inst->mPos.x = spot->mPos.x;
-        inst->mPos.y = spot->mPos.y;
-        inst->mPos.z = spot->mPos.z;
-        inst->mRot.x = 0.0f;
-        inst->mRot.y = spot->mAngle;
-        inst->mRot.z = 0.0f;
-        inst->mRot.x = WrapAngle(inst->mRot.x);
-        inst->mRot.y = WrapAngle(inst->mRot.y);
-        inst->mRot.z = WrapAngle(inst->mRot.z);
-        f32 s = spot->mScale;
-        inst->mScale.x = s;
-        inst->mScale.y = s;
-        inst->mScale.z = s;
+        inst->mPos.x = sFigures[i].mPos.x;
+        inst->mPos.y = sFigures[i].mPos.y;
+        inst->mPos.z = sFigures[i].mPos.z;
+        SetRot(inst, 0.0f, sFigures[i].mAngle, 0.0f);
+        inst->mScale.x = sFigures[i].mScale;
+        inst->mScale.y = sFigures[i].mScale;
+        inst->mScale.z = sFigures[i].mScale;
         inst->mShown = mOwned.Get(i);
         ModelGroupBind(mAnims[i], mFigures[i]);
         mAnims[i]->mAnim->mLoop = true;
@@ -564,12 +570,9 @@ void CModeGameFigure::Setup() {
         }
         AddToDrawList(mGone[0]);
         inst = mGone[0]->Instance();
-        f32 x = sFigures[shown].mPos.x;
-        f32 y = sFigures[shown].mPos.y;
-        inst->mPos.x = x;
-        f32 z = sFigures[shown].mPos.z;
-        inst->mPos.y = y;
-        inst->mPos.z = z;
+        inst->mPos.x = sFigures[shown].mPos.x;
+        inst->mPos.y = sFigures[shown].mPos.y;
+        inst->mPos.z = sFigures[shown].mPos.z;
     } else {
         mGone[0] = NULL;
     }
@@ -582,12 +585,9 @@ void CModeGameFigure::Setup() {
         }
         AddToDrawList(mGone[1]);
         inst = mGone[1]->Instance();
-        f32 x = sFigures[out].mPos.x;
-        f32 y = sFigures[out].mPos.y;
-        inst->mPos.x = x;
-        f32 z = sFigures[out].mPos.z;
-        inst->mPos.y = y;
-        inst->mPos.z = z;
+        inst->mPos.x = sFigures[out].mPos.x;
+        inst->mPos.y = sFigures[out].mPos.y;
+        inst->mPos.z = sFigures[out].mPos.z;
     } else {
         mGone[1] = NULL;
     }
@@ -599,12 +599,9 @@ void CModeGameFigure::Setup() {
         }
         AddToDrawList(mGone[2]);
         inst = mGone[2]->Instance();
-        f32 x = sFigures[14].mPos.x;
-        f32 y = sFigures[14].mPos.y;
-        inst->mPos.x = x;
-        f32 z = sFigures[14].mPos.z;
-        inst->mPos.y = y;
-        inst->mPos.z = z;
+        inst->mPos.x = sFigures[14].mPos.x;
+        inst->mPos.y = sFigures[14].mPos.y;
+        inst->mPos.z = sFigures[14].mPos.z;
     } else {
         mGone[2] = NULL;
     }
@@ -819,7 +816,7 @@ void CModeGameFigure::Input() {
     if (dir != -1) {
         int best = mCursor;
         f32 bestDist = -1.0f;
-        Pos3* p = &sFigures[best].mPos;
+        const Pos3* p = &sFigures[best].mPos;
         Pos3 from;
         from.x = p->x;
         from.y = p->y;
@@ -870,7 +867,7 @@ void CModeGameFigure::Take() {
                 ((u8*)sparkle)[0x61] = 1;
                 StartAnimGroup(sparkle);
                 EffectModelInstance* inst = sparkle->Part(0)->Instance();
-                Pos3* p = &sFigures[mCursor].mPos;
+                const Pos3* p = &sFigures[mCursor].mPos;
                 inst->mPos.x = p->x;
                 inst->mPos.y = p->y;
                 inst->mPos.z = p->z;
@@ -886,7 +883,7 @@ void CModeGameFigure::Take() {
             }
             AddToDrawList(mTaken);
             EffectModelInstance* inst = mTaken->Instance();
-            Pos3* p = &sFigures[mCursor].mPos;
+            const Pos3* p = &sFigures[mCursor].mPos;
             inst->mPos.x = p->x;
             inst->mPos.y = p->y;
             inst->mPos.z = p->z;
@@ -895,7 +892,8 @@ void CModeGameFigure::Take() {
         }
         if (mTakeTime >= 5) {
             if (mTakeTime < 10) {
-                f32 s = sFigures[mCursor].mScale * (1.0f - (mTakeTime - 5) / 5.0f);
+                f32 full = sFigures[mCursor].mScale;
+                f32 s = full * (1.0f - (mTakeTime - 5) / 5.0f);
                 EffectModelInstance* inst = mFigures[mCursor]->Instance();
                 inst->mScale.x = s;
                 inst->mScale.y = s;
@@ -923,14 +921,14 @@ void CModeGameFigure::UpdateMarker(u8 smooth) {
     EffectScale pos = mMarker->Instance()->mPos;
     f32 x, y, z, h;
     if (mOwned.Get(mCursor)) {
-        Pos3* p = &sFigures[mCursor].mPos;
+        const Pos3* p = &sFigures[mCursor].mPos;
         x = p->x;
         y = p->y;
         z = p->z;
         h = sFigures[mCursor].mScale * CreatureKindInfoOf(model)->mHeadY;
     } else {
         h = 5.0f;
-        Pos3* p = &sFigures[mCursor].mEmpty;
+        const Pos3* p = &sFigures[mCursor].mEmpty;
         x = p->x;
         y = p->y;
         z = p->z;
@@ -948,12 +946,7 @@ void CModeGameFigure::UpdateMarker(u8 smooth) {
     }
     mMarker->Instance()->mPos = pos;
     EffectModelInstance* inst = mMarker->Instance();
-    inst->mRot.x = 1.5707964f;
-    inst->mRot.y = 0.0f;
-    inst->mRot.z = 0.0f;
-    inst->mRot.x = WrapAngle(inst->mRot.x);
-    inst->mRot.y = WrapAngle(inst->mRot.y);
-    inst->mRot.z = WrapAngle(inst->mRot.z);
+    SetRot(inst, 1.5707964f, 0.0f, 0.0f);
     TFHColor c = *(const TFHColor*)&COLOR_WHITE;
     if (!mOwned.Get(mCursor)) {
         *(Color*)&c = Color(0x80, 0x80, 0x80, 0xFF);
