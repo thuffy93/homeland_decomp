@@ -325,8 +325,6 @@ static inline int getDeltaDC(VideoState* ws, BitBufferWithTree* dcval, BitBuffer
 
 #pragma push
 #pragma optimization_level 3
-#pragma push
-#pragma opt_loop_invariants off
 static void IpicDcvDec(VideoState* ws)
 {
   int c;
@@ -334,15 +332,12 @@ static void IpicDcvDec(VideoState* ws)
   _tagHVQData* prev;
   int run;
   int pred;
-  int h_block, v_block;
+  u16 h_block;
+  int v_block;
   int nblocks_hb;
   int i, j;
-  BitBufferWithTree* dcval;
-  BitBufferWithTree* dcrun;
 
   for (c = 0; c < HVQM_PLANE_COUNT; c++) {
-    dcval      = &ws->dcval[c];
-    dcrun      = &ws->dcrun[c];
     h_block    = ws->pln[c].nblocks_h;
     v_block    = ws->pln[c].nblocks_v;
     nblocks_hb = ws->pln[c].nblocks_hb;
@@ -357,7 +352,7 @@ static void IpicDcvDec(VideoState* ws)
         u8 curr_dcv;
         u8 prev_dcv;
 
-        curr_dcv = pred + getDeltaDC(ws, dcval, dcrun, &run);
+        curr_dcv = pred + getDeltaDC(ws, &ws->dcval[c], &ws->dcrun[c], &run);
         prev++;
         prev_dcv    = prev->dcv;
         curr++->dcv = curr_dcv;
@@ -369,7 +364,6 @@ static void IpicDcvDec(VideoState* ws)
     }
   }
 }
-#pragma pop
 #pragma pop
 
 static void MakeNest(VideoState* ws, int x, int y)
@@ -960,8 +954,8 @@ static void IpicPlaneDec(VideoState* ws, int p, u8* outbuf)
   int nblocks_hb;
   int downblock;
   int j;
-  int imgWidth;
-  int h_block;
+  u16 imgWidth;
+  u16 h_block;
 
   imgWidth = ws->pln[p].plane_width;
   downblock = imgWidth * 4;
@@ -2015,7 +2009,6 @@ static void MCBlockDecMCNest(VideoState* ws, MCHandler* mch, int tx, int ty)
       u8 nbasis  = pmc->data[j].bnm & 0xF;
       // cP is a 4x4 region
       u8* cP = pmc->blk_top + offset;
-      !nbasis;
       if (nbasis == 6) {
         OrgBlock(ws, cP, sip->plane_width, c);
       } else {
