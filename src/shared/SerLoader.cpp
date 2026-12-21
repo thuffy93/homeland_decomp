@@ -17,7 +17,14 @@
 // product as an inline (arguments evaluated last to first) and total set
 // before the size check it is at 98.8, volatile registers only.
 // FieldBlocked's wall loop has the same lfsx vertex loads, but CSE off breaks
-// its Min3/Max3 value reuse and the pts loop (84-85%); not kept.
+// its Min3/Max3 value reuse (the original keeps v[0].z/v[1].z in registers
+// and reloads v[2].z) and the pts loop (84-85%, 91% with a Vec3* p for
+// pts[i]); not kept. With CSE on, `verts[tri[k]].x/.y` gives the lfsx shape
+// but loads tri[1], tri[2] after the first store (90.2); f32 or f32[2] views,
+// int/u32/u16 index locals and byte offsets don't give both. Writing the
+// four pts[] edge points one at a time (= or +=) doesn't move the prologue.
+// IsBlocked's prologue: a/b copies by constructor, by assignment or by
+// fields and every order of the five opening locals score the same or lower.
 // Tried 2026-12-14, no gain:
 // - RouteAtSpot and RouteCrossesMarker: the original loads the field's array
 //   pointer before saving lr (RouteInArea, exact, doesn't). Pointer locals,
