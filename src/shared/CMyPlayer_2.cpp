@@ -2529,25 +2529,23 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
     if (followed) {
         f32 z = followed->mModel->Position().z;
         AppearanceCCreature* model = followed->mModel;
-        f32 ground = p->GroundHeight();
-        f32 y = model->Position().y - ground;
-        f32 x = followed->mModel->Position().x;
+        Vec3 to(followed->mModel->Position().x, model->Position().y - p->GroundHeight(), z);
         if (f->mCur.mMode != 3) {
             f32* at = LookAt(f);
-            at[0] = x;
-            at[1] = y;
-            at[2] = z;
+            at[0] = to.x;
+            at[1] = to.y;
+            at[2] = to.z;
         }
     } else if ((u8)f->mCur.mMode != 3 && (u8)f->mCur.mMode != 2) {
         Vec3 pos = p->GetPosition();
         f32 x = pos.x;
         f32 y = pos.y;
         f32 z = pos.z;
-        f32 ground = p->GroundHeight();
+        y -= p->GroundHeight();
         if (f->mCur.mMode != 3) {
             f32* at = LookAt(f);
             at[0] = x;
-            at[1] = y - ground;
+            at[1] = y;
             at[2] = z;
         }
     }
