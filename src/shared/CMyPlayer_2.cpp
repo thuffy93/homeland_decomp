@@ -2665,7 +2665,7 @@ struct BackpackMsg {
 extern "C" {
 Item* fn_3_5B640(u16 netId, u16 id); // creates an item (placeholder)
 }
-void SortItems(const ItemList* list); // (Item.cpp)
+void SortItems(ItemList* list); // (Item.cpp)
 CItem* FindItem(u16 id);              // (placeholder)
 
 // Deletes the bag and clears the pointer. PsOn_021F tests the pointer

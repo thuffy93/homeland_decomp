@@ -287,7 +287,7 @@ void EndTechnique(SCreature* creature);
 void BagDuplicate(SBag* bag, int item);
 void BagRemove(SBag* bag, SItem* item);
 struct ItemList;
-void SortItems(const ItemList* list); // (Item.cpp)
+void SortItems(ItemList* list); // (Item.cpp)
 void ReplyU16149460(Request* r, int value);
 extern "C" SItem* ValuableAt(const ItemList* list, int index); // valuable by position (main.dol Item.cpp)
 

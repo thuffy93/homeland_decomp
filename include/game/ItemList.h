@@ -33,7 +33,7 @@ int ItemListCountId(const ItemList* list, int id);  // not in the client
 extern "C" int ValuableCount(const ItemList* list);
 int ItemListFree(const ItemList* list);             // the free slots
 Item* ItemIterGet(ItemArrayIter* it);
-void SortItems(const ItemList* list);               // money first, then by kind
+void SortItems(ItemList* list);               // money first, then by kind
 void ItemListMoveToSecond(ItemList* list, Item* item);
 
 #endif

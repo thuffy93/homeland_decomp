@@ -28,7 +28,7 @@ extern TextColor lbl_804D5CAC; // "end" colour with a basket
 }
 
 Item* FindItem(u16 netId);                                         // (CItem)
-void SortItems(const ItemList* list);                              // (Item.cpp)
+void SortItems(ItemList* list);                              // (Item.cpp)
 void SellItems(BackpackOwner* owner, u8 count, u16* netIds, int total); // CMyPlayer (placeholder)
 
 class CMyPlayer {
