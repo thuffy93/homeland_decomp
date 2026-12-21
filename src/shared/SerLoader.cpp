@@ -9,6 +9,15 @@
 // NONMATCHING: register allocation in FieldBlocked, LoadFile4-6,
 // LoadObjects, IsBlocked and the area pickers; FieldDirOffset's
 // last integer register swap (dir vs the pool base).
+// 2026-12-20: IsBlocked is built with opt_common_subs off (its vertex loads
+// index with lfsx at index*8 + 4, which only CSE off gives; 87.8 -> 95.5,
+// the prologue copies of from/to are still scheduled differently).
+// RouteAreaRandomPoint is built with opt_loop_invariants off and reads the
+// triangle list as rows of three (i*6 + j*2 not hoisted); with the cross
+// product as an inline (arguments evaluated last to first) and total set
+// before the size check it is at 98.8, volatile registers only.
+// FieldBlocked's wall loop has the same lfsx vertex loads, but CSE off breaks
+// its Min3/Max3 value reuse and the pts loop (84-85%); not kept.
 // Tried 2026-12-14, no gain:
 // - RouteAtSpot and RouteCrossesMarker: the original loads the field's array
 //   pointer before saving lr (RouteInArea, exact, doesn't). Pointer locals,
@@ -17,7 +26,8 @@
 //   (i*6 + j*2). `&tris[i * 3]`, pointer arithmetic and a {u16 v[3]} struct
 //   all score lower; reusing verts/tris in the second loop gains 0.4.
 //   (2026-12-16: the original loads verts/tris afresh before the second
-//   loop, as the scoped locals now do; the i*6 + j*2 indexing remains.)
+//   loop, as the scoped locals now do. 2026-12-20: the i*6 + j*2 indexing
+//   comes from rows of three under opt_loop_invariants off, see above.)
 // - IsBlocked: the original loads a wall triangle's three indices before
 //   the first store but then indexes with lfsx (index*8 + 4); index locals
 //   give the early loads but add+lfs. Inline tri[k], const, f32* views and
@@ -1859,6 +1869,8 @@ u8 RouteInArea(CameraField* f, u16 area, const Vec2* pos) {
 
 
 // Whether the line from -> to crosses the ground mesh's edge or a wall.
+#pragma push
+#pragma opt_common_subs off
 u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
     Vec2 a = *from;
     u16* edges = mEdges;
@@ -1883,7 +1895,8 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
         FieldObject* objs = mObjects;
         u32 wallCount = mWallInfo.mWallCount;
         for (u32 i = 0; i < wallCount; i++) {
-            u16 o = walls[i].mObject;
+            FieldWall* w = &walls[i];
+            u16 o = w->mObject;
             if (objs == 0) {
                 HANG();
             }
@@ -1893,9 +1906,9 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
             if (!objs[o].HasWalls()) {
                 continue;
             }
-            for (int t = 0; t < walls[i].mTriCount; t++) {
-                u16* tri = &walls[i].mTris[t * 3];
-                Vec2* wv = walls[i].mVerts;
+            for (int t = 0; t < w->mTriCount; t++) {
+                u16* tri = &w->mTris[t * 3];
+                Vec2* wv = w->mVerts;
                 int i0 = tri[0];
                 int i1 = tri[1];
                 int i2 = tri[2];
@@ -1922,35 +1935,39 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
     }
     return 0;
 }
+#pragma pop
 
 void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* c);
 extern "C" f32 fn_8001ABE4(Random* r); // 0..1
 extern "C" f32 fn_8001AA98(Random* r, f32 lo, f32 hi);
 extern "C" u16 fn_8001A8E0(Random* r, u16 lo, u16 hi);
 
+// Twice the signed area of a triangle (x/y plane).
+static inline f32 TriCross(const Vec2* a, const Vec2* b, const Vec2* c) {
+    return (c->x - a->x) * (b->y - a->y) - (b->x - a->x) * (c->y - a->y);
+}
+
 // A random point in an area (its triangles weighted by their size).
+#pragma push
+#pragma opt_loop_invariants off
 void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
     f32 weights[256];
     Vec2 tri[3];
     const Vec2* v[3];
     int n = a->mTriCount;
+    f32 total = 0.0f;
     if (n > 0xFF) {
         HANG();
     }
-    f32 total = 0.0f;
     {
         Vec2* verts = a->mVerts;
-        u16* tris = a->mTris;
+        u16 (*tris)[3] = (u16 (*)[3])a->mTris;
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < 3; j++) {
-                v[j] = &verts[tris[i * 3 + j]];
+                v[j] = &verts[tris[i][j]];
             }
-            f32 cross = (v[2]->x - v[0]->x) * (v[1]->y - v[0]->y) - (v[1]->x - v[0]->x) * (v[2]->y - v[0]->y);
-            if (cross >= 0.0f) {
-                weights[i] = cross / 2.0f;
-            } else {
-                weights[i] = cross / -2.0f;
-            }
+            f32 cross = TriCross(v[0], v[1], v[2]);
+            weights[i] = cross >= 0.0f ? cross / 2.0f : cross / -2.0f;
             total += weights[i];
         }
     }
@@ -1967,14 +1984,15 @@ void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
     }
     {
         Vec2* verts = a->mVerts;
-        u16* tris = a->mTris;
+        u16 (*tris)[3] = (u16 (*)[3])a->mTris;
         for (int j = 0; j < 3; j++) {
-            tri[j].x = verts[tris[i * 3 + j]].x;
-            tri[j].y = verts[tris[i * 3 + j]].y;
+            tri[j].x = verts[tris[i][j]].x;
+            tri[j].y = verts[tris[i][j]].y;
         }
     }
     RandomPointInTriangle(out, &tri[0], &tri[1], &tri[2]);
 }
+#pragma pop
 
 // A random point in a spot's circle.
 void RouteSpotRandomPoint(Vec3* spot, Vec2* out) {
