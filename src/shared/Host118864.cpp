@@ -4,9 +4,17 @@
 // this unit's .rodata (referenced by their labels for now). Callees without
 // stable names go through game/ScriptBuiltinCallees.h. Names are
 // placeholders.
-// NONMATCHING: WorldCallG (99.7%: the map set's Add swaps the added value and
-// its result between r9 and r10) and FindCaptureTarget (97.7%: register
-// numbering). The .rodata is generated (Host118864.rodata.inc) and matches.
+// NONMATCHING: WorldCallG (99.7%) and FindCaptureTarget (98.6%), register
+// numbering only. WorldCallG: the zone list's Add gets the added value and its
+// result in r10/r9 where the original has r9/r10; tricks.py's identity wrapper
+// on the argument (zones.Add(Id(CAPTURE_ZONES[i]))) makes it exact, so the
+// value reached Add through some inline. Not found: u8 Add (the MapSet of
+// ZoneManager1088DC.cpp), const T& parameters, a named value or result, a
+// pointer walk. FindCaptureTarget: c should be coloured before field, pt and
+// i; wrapping both FieldMark calls in an inline (field, pt->mArea, &c->mPos)
+// gives 99.1% but nothing in the code shows such a helper. Declaring the
+// locals at the top in other orders did not help. The .rodata is generated
+// (Host118864.rodata.inc) and matches.
 #include "types.h"
 #include "game/common.h"
 #include "game/TeamPool.h"
@@ -118,6 +126,7 @@ f32 GetDirAngle(s8 dir);
 bool IsAngleNear(f32 a, f32 b, f32 tolerance);
 class CCreature;
 void AngleBetween(f32* out, CCreature* from, CCreature* to);
+u8 FieldMark(CameraField* field, u16 node, Vec2* pos); // SerLoader.cpp
 
 // A capture setting (rodata 5F9F0, indexed by gHostValue).
 struct HostEntry {
@@ -287,32 +296,6 @@ static inline void ApplySwitch(u32 i, SZone* zone) {
     }
 }
 
-void WorldCallG(void* a) {
-    if ((u32)gHostValue < 3) {
-        CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
-        for (; it.mIndex < it.mEnd; it.Next()) {
-            SCreature* player = (SCreature*)it.Get();
-            player->mParams.ClearAll();
-            player->mParams.ShowCC1C0();
-        }
-        UniqueList<int, 40> zones;
-        for (int i = 0; i < 10; i++) {
-            if (!zones.Add(CAPTURE_ZONES[i])) {
-                HANG();
-            }
-        }
-        SBC_109580(zones.mItems, CAPTURE_SETTINGS[gHostValue].m0, 0, 0, 1, CAPTURE_SETTINGS[gHostValue].m4, 0);
-        ClearDoorFlags();
-        ResetCapture();
-        for (int j = 0; j < 10; j++) {
-            SZone* zone = (SZone*)SBC_1017EC((void*)CAPTURE_ZONES[j]);
-            if (zone != 0) {
-                zone->SetFlag538();
-            }
-        }
-    }
-}
-
 void ReadState(mpsStream* s) {
     for (int i = 0; i < 4; i++) {
         SBC_8001878C(s, &sPrisonerNames[i], sizeof(RandomName));
@@ -394,28 +377,30 @@ const CaptureTarget* GetCaptureTarget(u32 i) {
     return &CAPTURE_TARGETS[i];
 }
 
-void* FindCaptureTarget(void* self) {
-    int field = (int)(*(Camera**)((u8*)self + 0x110))->GetField();
-    const CaptureTarget* t = GetCaptureTarget(*(int*)((u8*)self + 0x480));
+void* FindCaptureTarget(void* p) {
+    SCitizen* self = (SCitizen*)p;
+    CameraField* field = ((Camera*)self->mZone)->GetField();
+    const CaptureTarget* t = GetCaptureTarget(self->mCapture);
     TargetPoint* pt = t->mPoints;
     for (u32 i = 0; i < t->mCount; i++, pt++) {
-        f32 dir = GetDirAngle(pt->mDir);
-        if (IsAngleNear(*(f32*)((u8*)self + 0x50), dir, *(const f32*)&sJail5F9A0)) {
+        Angle dir;
+        dir.value = GetDirAngle(pt->mDir);
+        if (IsAngleNear(self->mFacing, dir.value, *(const f32*)&sJail5F9A0)) {
             if (pt->mDoor == -1 || pt->mDoorOpen != sDoorBits.Test(pt->mDoor)) {
-                CreatureIter it = CreatureIter(*(void**)((u8*)self + 0x110), 0, PLAYER_MAX);
+                CreatureIter it = CreatureIter(self->mZone, 0, PLAYER_MAX);
                 for (; it.mCur < it.mEnd; it.Next()) {
-                    u8* c = (u8*)*it.mCur;
-                    if (SBC_17AD0(field, pt->mArea, (int*)(c + 0x28))) {
+                    CCreature* c = (CCreature*)*it.mCur;
+                    if (FieldMark(field, pt->mArea, &c->mPos)) {
                         u32 k;
                         for (k = 0; k < pt->mPartnerCount; k++) {
-                            u8* other = (u8*)FindPrisoner(*(Camera**)((u8*)self + 0x110), pt->mPartners[k]);
+                            CCreature* other = (CCreature*)FindPrisoner((Camera*)self->mZone, pt->mPartners[k]);
                             if (other == 0) {
                                 HANG();
                             }
-                            if (other != 0 && SBC_17AD0(field, pt->mArea, (int*)(other + 0x28))) {
+                            if (other != 0 && FieldMark(field, pt->mArea, &other->mPos)) {
                                 f32 angle;
-                                AngleBetween(&angle, (CCreature*)other, (CCreature*)c);
-                                if (IsAngleNear(angle, dir, *(const f32*)&sJail5F9A4)) {
+                                AngleBetween(&angle, other, c);
+                                if (IsAngleNear(angle, dir.value, *(const f32*)&sJail5F9A4)) {
                                     break;
                                 }
                             }
@@ -492,6 +477,32 @@ void CaptureDone() {
 void CallCaptureSub(SZone* zone) {
     if (zone->mState == SZone::kStateRunning) {
         zone->CallScript("onJailbreakCaptureSub", 0, 0, 2);
+    }
+}
+
+void WorldCallG(void* a) {
+    if ((u32)gHostValue < 3) {
+        CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
+        for (; it.mIndex < it.mEnd; it.Next()) {
+            SCreature* player = (SCreature*)it.Get();
+            player->mParams.ClearAll();
+            player->mParams.ShowCC1C0();
+        }
+        UniqueList<int, 40> zones;
+        for (int i = 0; i < 10; i++) {
+            if (!zones.Add(CAPTURE_ZONES[i])) {
+                HANG();
+            }
+        }
+        SBC_109580(zones.mItems, CAPTURE_SETTINGS[gHostValue].m0, 0, 0, 1, CAPTURE_SETTINGS[gHostValue].m4, 0);
+        ClearDoorFlags();
+        ResetCapture();
+        for (int j = 0; j < 10; j++) {
+            SZone* zone = (SZone*)SBC_1017EC((void*)CAPTURE_ZONES[j]);
+            if (zone != 0) {
+                zone->SetFlag538();
+            }
+        }
     }
 }
 
