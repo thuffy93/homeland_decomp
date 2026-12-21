@@ -2356,11 +2356,18 @@ u8 SCreature::InReach(SCreature* other) {
     return ReachDistance(Base(), other->Base()) <= 18.0f;
 }
 
+// NONMATCHING (95.6%): the original copies the counter into the offset
+// register (`mr`), as for a loop inside an inline. The whole body moved into
+// a file-local inline (self, count, out; `int i` declared before list) is
+// exact in both modules, but CollectTargetedAllies is then only a wrapper
+// around it, so it is left as a lead. STechnique::Started has the same loop.
 void SCreature::CollectTargetedAllies(s8* count, SCreature** out) {
+    int i;
     *count = 0;
     SCreatureIdList* list = &mTargeted;
-    for (int i = 0; i < list->mCount; i++) {
-        SCreature* c = mZone->Find(list->At(i));
+    for (i = 0; i < list->mCount; i++) {
+        SZone* zone = mZone;
+        SCreature* c = zone->Find(list->At(i));
         if (c && SameSide(Base(), c->Base()) && !V64(c) &&
             (!(c->mType & 0x20) || !CreatureCallC7BAC(c->Base())->V130(this))) {
             out[*count] = c;
