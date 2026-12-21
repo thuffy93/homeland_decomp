@@ -14,8 +14,12 @@
 // before HostWriteS8, and the server copy keeps id/data in the other
 // registers (declaring data first fixes server, breaks alone). fn_2_BC208's
 // alone copy and fn_2_BC8A4 want a different local order per module. The
-// ChainRing loops re-read the index for At's check (getter on ChainIter: no
-// change). MakeAttack: the original passes GetAttack's int and the int
+// ChainRing loops re-read the index for At's check but keep the count
+// (getters on ChainIter: More/Get/Next, an At taking const int&: no change;
+// #pragma opt_propagation off keeps the index and re-reads the count instead,
+// which scores higher (AnyChainSlotElapsed 97.94 -> 99.43, AnyChainBound
+// 97.58 -> 99.10, CollectChain 98.82 -> 99.49, CollectTroubled lower) but is
+// not the original's shape, so it is left out). MakeAttack: the original passes GetAttack's int and the int
 // flags to SWeapon::MakeDamage (s16, u8) without narrowing. VA0 calls
 // GetMaxHp before GetMaxPower and extends its result at each use (an int
 // return), but making GetMaxHp int lowers VA0 and three exact functions.
@@ -2989,8 +2993,11 @@ struct ChainIter {
     ChainRing5* mIter;
     int mIterIndex;
 };
+// Gather (ChainGather0BDD60.cpp) fills a ring in place; the callers here
+// take it as a returned value (the same call: the result's address goes in
+// r3), which puts the gathered ring in a temporary below the walk's copy.
 struct ChainRing : ChainIter {
-    void Gather(ChainCreature* c);
+    static ChainRing Gather(ChainCreature* c);
     ChainRing5 mRing;
 };
 
@@ -3048,9 +3055,7 @@ void SPlayer::TickTrouble() {
 #pragma pop
 
 u8 SPlayer::AnyChainSlotElapsed(int extra) {
-    ChainRing chain;
-    chain.Gather((ChainCreature*)this);
-    ChainRing it = chain;
+    ChainRing it = ChainRing::Gather((ChainCreature*)this);
     while (it.mIterIndex < (int)it.mIter->mCount) {
         if (it.mIter->At(it.mIterIndex)->AnySlotElapsed(extra)) {
             return 1;
@@ -3067,25 +3072,20 @@ void SPlayer::CollectTroubled(ScriptObject* list) {
     int count = 0;
     int k = 0;
     u16 ids[5];
-    ChainRing chain;
-    chain.Gather((ChainCreature*)this);
-    ChainRing it = chain;
+    ChainRing it = ChainRing::Gather((ChainCreature*)this);
     while (it.mIterIndex < (int)it.mIter->mCount) {
-        count++;
         ids[k++] = it.mIter->At(it.mIterIndex)->mId;
+        count++;
         if (it.mIterIndex < (int)it.mIter->mCount) {
             it.mIterIndex++;
         }
     }
     int n = 0;
     if (AnySlotElapsedFor(this) && !fn_2_CA618(&mZone->mActions, mId, count, ids)) {
-        n = 1;
-        SetScriptElement(list, 0, ScriptValue::Make(ScriptRawOf(ScriptSelf())));
+        SetScriptElement(list, n++, ScriptValue::Make(ScriptRawOf(ScriptSelf())));
     }
     if (mLeader) {
-        ChainRing chain2;
-        chain2.Gather((ChainCreature*)this);
-        ChainRing it2 = chain2;
+        ChainRing it2 = ChainRing::Gather((ChainCreature*)this);
         while (it2.mIterIndex < (int)it2.mIter->mCount) {
             SCreature* m = it2.mIter->At(it2.mIterIndex);
             if (this != m && CreatureDistance(Base(), m->Base()) < 36.0f && m->AnySlotElapsedFor(this) &&
@@ -3339,9 +3339,7 @@ void SPlayer::SortByKind(int n, NearEntry* e) {
 int SPlayer::CollectChain(u8 withSelf, int max, NearEntry* out, f32 range) {
     Vec2 pos = mPos;
     int n = 0;
-    ChainRing chain;
-    chain.Gather((ChainCreature*)this);
-    ChainRing it = chain;
+    ChainRing it = ChainRing::Gather((ChainCreature*)this);
     while (it.mIterIndex < (int)it.mIter->mCount) {
         SCreature* c = it.mIter->At(it.mIterIndex);
         if (withSelf || c != this) {
@@ -3732,9 +3730,7 @@ void SPlayer::CheckLukiRevert() {
 }
 
 u8 SPlayer::AnyChainBound() {
-    ChainRing chain;
-    chain.Gather((ChainCreature*)this);
-    ChainRing it = chain;
+    ChainRing it = ChainRing::Gather((ChainCreature*)this);
     while (it.mIterIndex < (int)it.mIter->mCount) {
         if (it.mIter->At(it.mIterIndex)->CanGuard()) {
             return 1;
