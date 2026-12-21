@@ -7,9 +7,11 @@
 // member (by-value arguments, assignments), as fades.cpp's LayerColor. The
 // header's Color has implicit copy members: mwcc copies arguments with them by
 // words and defers every function that uses them to the end of the TU, where
-// the original keeps these functions in source order. Both functions return
-// their colour through out with one word copy (the REL callers see a Color
-// returned by value, which is the same call).
+// the original keeps these functions in source order. Giving Color itself
+// these copy members loses 15 exact functions in 13 other units (KtieEditor,
+// MenuFrameSpiral, ...; measured 2026-12-20), so those rely on Color's
+// implicit copies. Both functions return their colour through out with one
+// word copy (the REL callers see a Color returned by value: the same call).
 struct LerpColor {
     LerpColor() {}
     LerpColor(const LerpColor& o) : r(o.r), g(o.g), b(o.b), a(o.a) {}
