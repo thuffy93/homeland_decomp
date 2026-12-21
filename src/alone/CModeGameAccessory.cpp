@@ -4,6 +4,19 @@
 // picking one wears it on that part (picking it again or the clear spot
 // takes it off), "remove all" asks first, and leaving saves the parts
 // worn to lbl_8017C838. L and R turn the figure.
+// NONMATCHING: DrawScreen, UpdateView.
+// - DrawScreen (99.9): only the label Rect's float-to-int temporaries
+//   differ (the original has y's in the stack slot above x's, and the FPRs
+//   swapped), the same miss as CModeGameFigure::DrawLabels. Constructor
+//   store orders, int parameters, x/y argument locals and an assigned
+//   temporary don't move it.
+// - UpdateView (98.9): registers only. The original compares
+//   mShown[i] != mWorn[i] (it loads mShown first and stores mWorn's
+//   register), but that order alone scores lower (98.94 -> 98.89): the
+//   original colours the mWorn[i] row pointer first (r30, later shared with
+//   the pose) where ours gets it last (r25). int i, split declarations for
+//   pose and info, no model local and a pointer to mShown[i] don't change
+//   that. tricks.py on the unit (2026-12-21): no wins.
 #include "types.h"
 
 static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
