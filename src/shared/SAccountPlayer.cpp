@@ -6,18 +6,29 @@
 // - SendAppear: alone reads id, pos, facing, kind, hp, power, level, exp and
 //   resist before GetCharge, the server after GetMask. Reading them in the
 //   call through getters gives server 96.9 but alone 93.3; as plain fields,
-//   alone loses more. The bag count is masked to a byte once, before the
-//   three arrays are written; not reproduced.
-// - Recv10F: fetching the player's item through an inline (a wrapper around
-//   fn_8001983C) removes the last extra copy (97.9 -> 98.5); the rest is
-//   the registers of this, msg and itemId.
+//   alone loses more. With HostSendAppear taking const Vec2& pos and
+//   const f32& facing, bound to by-value getter results, the server gets
+//   97.6 and alone 95.7 (the alone symbol name changes too); alone then
+//   reads kind first and copies facing as a float where the original
+//   copies a word. The bag count is written as a byte and then masked twice
+//   more for the array sizes ((u8)n * 2, (u8)n); a u8/u16/s16 count or
+//   parameter, or (u8) casts, make MWCC drop every mask instead (it knows
+//   the lbz result is zero-extended).
+// - Recv10F: fetching the items through a typed lookup inline,
+//   SItem* IdItem(u16 id) { return (SItem*)fn_8001983C(gIdObjects, id); },
+//   at mine and the two BagAdd calls gives alone 99.81, server 99.75 (from
+//   97.9); rsearch found it as an identity wrapper, so it is not used. Nested
+//   ifs for the && chains and an int myKind change nothing.
 // - CollectParty, PartyReady: PartyIter's copy-initialised form (WarpTo)
 //   makes the FollowerIter loops worse.
 // - PayRequest, V15C, Recv11B: one pair of registers swapped; VAC: a compare
 //   and a store in the other order. Local, operand and declaration order
 //   changes do not help.
 // - SetHandsLeader: the original sign-extends the team byte; an int local or
-//   an int-returning getter does not reproduce it.
+//   an int-returning getter does not reproduce it, nor do an s8 or int
+//   setter parameter or (u8)/(s16) casts (no change at all).
+// - V15C: list->mB != mZone->mMap gives the original operand order but
+//   loads mMap into r0 instead of r3 (99.86 -> 99.71).
 // - Recv132: reading the id after data and size makes the server copy exact
 //   but costs alone its match (100 -> 99.7).
 // - fn_4_33750 (server): exact when the connection's id reaches fn_4_EB34C
