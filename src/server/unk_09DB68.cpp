@@ -34,7 +34,7 @@ extern s16 lbl_804D7CDC; // the text size
 extern TextColor lbl_804D5C8C;
 extern TextColor lbl_804D5C9C;
 }
-int ConditionKind(SCreature* c);
+int HurtLevel(SCreature* c);
 
 static inline f32 SqrtF(f32 x) {
     volatile f32 y;
@@ -163,7 +163,7 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
         if (owner->unk2 == 0x249) {
             color = green;
         } else {
-            switch (ConditionKind(owner)) {
+            switch (HurtLevel(owner)) {
             case 0:
                 color = grey;
                 break;

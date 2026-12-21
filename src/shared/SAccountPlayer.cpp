@@ -899,7 +899,7 @@ void SAccountPlayer::WarpHere(int map, int a, int b, u16 point, f32 f) {
     CommitList();
 }
 
-u8 IsNearCreature(SCreature* a, SCreature* b); // Creature_2.cpp
+u8 IsInChainOf(SCreature* a, SCreature* b); // Creature_2.cpp
 
 // The creatures that move along with this player: its leader (or itself),
 // the partner and followers, and in a two-player game the linked players
@@ -940,7 +940,7 @@ void SAccountPlayer::CollectParty(PlayerParty* party) {
         if (p->m4EC) {
             party->Add(p);
             for (FollowerIter it((FollowerQueue*)&p->mFollowers); it.Valid(); it.Next()) {
-                if (!IsNearCreature(leader, it.Get())) {
+                if (!IsInChainOf(leader, it.Get())) {
                     party->Add(it.Get());
                 }
             }

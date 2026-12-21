@@ -1201,7 +1201,7 @@ public:
     /* 0x460 */ ZoneJump mZoneJump; // GetZoneJump; mId 0xFFFF: none
     /* 0x474 */ u16 m474; // 0xFFFF at first
     /* 0x476 */ s16 m476; // frames until onHelped (placeholder)
-    /* 0x478 */ int m478; // the low-HP state UpdateB0A80 last saw (ConditionKind: 1, 2; 0 none)
+    /* 0x478 */ int m478; // the low-HP state UpdateB0A80 last saw (HurtLevel: 1, 2; 0 none)
     /* 0x47C */ s16 mDangerTimer; // frames until the next onDangerHP call (TickB0B14)
 };
 

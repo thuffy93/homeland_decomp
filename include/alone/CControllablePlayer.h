@@ -13,7 +13,7 @@
 #define fn_3_6B458 fn_2_82718
 #define fn_3_84C70 fn_2_1CDAC
 #define fn_3_875A0 ResolveFirst__FP9SCreature
-#define fn_3_875F4 IsNearCreature__FP9SCreatureP9SCreature
+#define IsInChainOf__FP9CCreatureP9CCreature IsInChainOf__FP9SCreatureP9SCreature
 #define fn_3_876C0 fn_2_2080C
 #define fn_3_BDB8 fn_2_B3A4
 #define lbl_3_data_1B0F0 lbl_2_data_218C8

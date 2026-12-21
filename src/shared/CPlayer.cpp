@@ -50,7 +50,7 @@ extern "C" const u32 lbl_3_rodata_367D0;         // its colour (placeholder)
 extern const char* gMsgMonsterEscaped;
 extern "C" {
 void LearnTechniques(CControllablePlayer* player, int a, const void* b, u8 c); // (CControllablePlayer.cpp)
-u8 fn_3_875F4(CCreature* creature, CCreature* other);   // (placeholder)
+u8 IsInChainOf__FP9CCreatureP9CCreature(CCreature* creature, CCreature* other);   // (placeholder)
 void* ToNetPlayer(CCreature* player);                    // the remote player (CNetPlayer.cpp)
 void NetPlayerEquip(void* player, int item, int a);         // equips (CNetPlayer.cpp)
 void NetPlayerUnequip(void* player, int item, int a);         // unequips (CNetPlayer.cpp)
@@ -1038,7 +1038,7 @@ extern "C" void PsOn_0209(CPlayer* player) {
 // message 0x20A
 extern "C" void PsOn_020A(CPlayer* player, const u16* msg) {
     CCreature* target = FindCreature(msg[1]);
-    if (!fn_3_875F4(player, target)) {
+    if (!IsInChainOf__FP9CCreatureP9CCreature(player, target)) {
         { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26B08, gFloatTextColor); }
     }
 }

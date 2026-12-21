@@ -75,7 +75,7 @@ f32 Vec2Distance(const Vec2* a, const Vec2* b); // the distance (main.dol)
 u8 RandomRangeU8(void* rng, u8 lo, u8 hi);      // a random number (main.dol)
 extern u8 lbl_801ACAA4[];                     // the game's random generator
 CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at, int level); // the creature in the way
-u8 fn_3_875F4(CCreature* creature, CCreature* other);
+u8 IsInChainOf__FP9CCreatureP9CCreature(CCreature* creature, CCreature* other);
 void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* to); // (placeholder)
 void ClampHeldFacing(CCreature* creature);         // (CCreature.cpp)
 CCreature* fn_3_22EC0(CCreature* creature, int a); // the creature holding it
@@ -671,7 +671,7 @@ u8 CControllablePlayer::CanWalk() {
                                 }
                                 if (!(other->mFlags22 & 2) &&
                                     (mPushTimer >= 90 ||
-                                     (mPushTimer >= 45 && ((other->mType & 0x10) || fn_3_875F4(this, other))))) {
+                                     (mPushTimer >= 45 && ((other->mType & 0x10) || IsInChainOf__FP9CCreatureP9CCreature(this, other))))) {
                                     to = mPos;
                                     StepAlongAnglePtr(&to, &turn, distance);
                                     walked = 1;

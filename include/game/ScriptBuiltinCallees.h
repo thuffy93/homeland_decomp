@@ -168,8 +168,8 @@ u8 IsFreeSpot__5SZoneFP4Vec2if(int, f32*, u8, f32);
 #define SBC_2015C IsFreeSpot__5SZoneFP4Vec2if
 int ResolveFirst__FP9SCreature(int);
 #define SBC_206C0 ResolveFirst__FP9SCreature
-int IsNearCreature__FP9SCreatureP9SCreature(int, int);
-#define SBC_20714 IsNearCreature__FP9SCreatureP9SCreature
+int IsInChainOf__FP9SCreatureP9SCreature(int, int);
+#define SBC_20714 IsInChainOf__FP9SCreatureP9SCreature
 u8 fn_4_E67D8(void*);
 #define SBC_20770 fn_4_E67D8
 bool fn_4_E6848(void*);
@@ -3337,8 +3337,8 @@ u8 IsFreeSpot__5SZoneFP4Vec2if(int, f32*, u8, f32);
 #define SBC_2015C IsFreeSpot__5SZoneFP4Vec2if
 int ResolveFirst__FP9SCreature(int);
 #define SBC_206C0 ResolveFirst__FP9SCreature
-int IsNearCreature__FP9SCreatureP9SCreature(int, int);
-#define SBC_20714 IsNearCreature__FP9SCreatureP9SCreature
+int IsInChainOf__FP9SCreatureP9SCreature(int, int);
+#define SBC_20714 IsInChainOf__FP9SCreatureP9SCreature
 u8 fn_2_20770(void*);
 #define SBC_20770 fn_2_20770
 bool fn_2_207E0(void*);

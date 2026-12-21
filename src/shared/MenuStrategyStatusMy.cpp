@@ -724,7 +724,7 @@ int fn_8001B514(int value, char* out);             // a number as text: its leng
 int TextPixelWidth(const char* text);                 // its width (main.dol)
 int FullWidthCharsWidth(int length);                       // the width of length digits (main.dol)
 int sprintf(char* out, const char* format, ...);
-int fn_3_85644(CCreature* c);                      // how hurt (Creature_2.cpp)
+int HurtLevel__FP9CCreature(CCreature* c);                      // how hurt (Creature_2.cpp)
 void DrawSmallHpPowerBars(int x, int y, CCreature* c, int alpha, MenuFrame* frame); // an HP bar
 void StatusMyDrawConditions(const MenuStrategyStatusMy* s, const MenuPoint& pos);
 void fn_3_6DAA0(const MenuStrategyStatusMy* s, const MenuPoint& pos);
@@ -964,7 +964,7 @@ extern "C" void StatusMyDrawPartyRow(const MenuStrategyStatusMy* s, const MenuPo
     fn_8002FFD4();
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
-    if (fn_3_85644(c) == 2) {
+    if (HurtLevel__FP9CCreature(c) == 2) {
         ((MenuStrategyStatus*)s)->SetColor(*(const TextColor*)&COLOR_DARK_RED);
     } else {
         ((MenuStrategyStatus*)s)->SetColor(lbl_804D5C8C);

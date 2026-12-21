@@ -25,7 +25,7 @@ void fn_8002FAA4(int n, int texture, TextColor color);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void EndPrims2D(void);
 }
-int ConditionKind(SCreature* c);
+int HurtLevel(SCreature* c);
 
 FrameGodNameText::FrameGodNameText(s16 x, s16 y, const char* text) : FrameText(x, y, text) {
     mCreature = 0;
@@ -50,7 +50,7 @@ void FrameGodNameText::Draw() {
     }
     SetScreenProjection();
     TextColor color;
-    switch (ConditionKind(mCreature)) {
+    switch (HurtLevel(mCreature)) {
     case 0:
         color = grey;
         break;

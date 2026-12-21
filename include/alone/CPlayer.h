@@ -3,7 +3,7 @@
 #define fn_3_176C0 fn_2_18BEC
 #define fn_3_203F0 fn_2_3BEA4
 #define fn_3_27A50 fn_2_43248
-#define fn_3_875F4 IsNearCreature__FP9SCreatureP9SCreature
+#define IsInChainOf__FP9CCreatureP9CCreature IsInChainOf__FP9SCreatureP9SCreature
 #define lbl_3_data_8F20 lbl_2_data_F3C8
 #define lbl_3_rodata_26910 lbl_2_rodata_3A430
 #define lbl_3_rodata_26978 lbl_2_rodata_3A498

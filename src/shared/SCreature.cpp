@@ -153,7 +153,7 @@ SCreature* ResolveRoot(SCreature* c);   // alone 0x2066C (Creature_2.cpp; placeh
 
 SCreature* ResolveFirst(SCreature* c);  // alone 0x206C0 (Creature_2.cpp; placeholder)
 
-u8 IsNearCreature(SCreature* c, SCreature* other); // alone 0x20714 (Creature_2.cpp; placeholder)
+u8 IsInChainOf(SCreature* c, SCreature* other); // alone 0x20714 (Creature_2.cpp; placeholder)
 
 void TellPlayer(SCreature* player, int a);          // alone 0xB3BE4 (SPlayer.cpp; placeholder)
 
@@ -245,7 +245,7 @@ public:
     virtual int GetId() { return 1; }
 };
 
-int ConditionKind(SCreature* c);            // alone 0x1D814 (Creature_2.cpp; placeholder)
+int HurtLevel(SCreature* c);            // alone 0x1D814 (Creature_2.cpp; placeholder)
 
 int AddHp(SCreature* c, s16 amount);         // alone 0x1D910 (Creature_2.cpp; placeholder)
 
@@ -785,7 +785,7 @@ void SCreature::TickTimers() {
 
 void SCreature::SetHp(s16 hp) {
     Base()->CCreature::SetHp(hp);
-    if ((ConditionKind(this) == 1 || ConditionKind(this) == 2) && mHp > 0) {
+    if ((HurtLevel(this) == 1 || HurtLevel(this) == 2) && mHp > 0) {
         SetSlot(1, 0);
     } else {
         ClearSlot(1);
@@ -1168,7 +1168,7 @@ u8 SCreature::IsNear(u16 id) {
     }
     SCreature* other = mZone->FindCreature(id);
     if (other) {
-        return IsNearCreature(this, other);
+        return IsInChainOf(this, other);
     }
     return 0;
 }
@@ -3621,7 +3621,7 @@ u8 SCreature::IsSpotClear(SCreature* group, Vec2* pos) {
         if (!c->V60()) {
             continue;
         }
-        if (IsNearCreature(this, c)) {
+        if (IsInChainOf(this, c)) {
             continue;
         }
         guard = false;
@@ -3843,7 +3843,7 @@ void SCreature::ClearM478() {
 }
 
 void SCreature::UpdateB0A80(int a) {
-    int kind = ConditionKind(this);
+    int kind = HurtLevel(this);
     if (kind != m478) {
         switch (kind) {
         case 1:
@@ -3886,7 +3886,7 @@ void SCreature::TickB0B14() {
     time -= mZone->mFrames;
     if (time <= 0) {
         CallMethod("onDangerHP", 0, 0);
-        switch (ConditionKind(this)) {
+        switch (HurtLevel(this)) {
         case 1:
             time = 180;
             break;

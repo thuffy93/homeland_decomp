@@ -67,6 +67,6 @@
 #define SetPower__9CCreatureFi SetPower__9CCreatureFi // (by hand: not paired by the generator)
 #define FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs // (by hand: not paired by the generator)
 #define fn_3_87148 CanWalkTo__FP9SCreatureP5SZoneP4Vec2i // (by hand: not paired by the generator)
-#define fn_3_8754C ResolveRoot__FP9SCreature // (by hand: not paired by the generator)
-#define fn_3_875F4 IsNearCreature__FP9SCreatureP9SCreature // (by hand: not paired by the generator)
+#define ResolveRoot__FP9CCreature ResolveRoot__FP9SCreature // (by hand: not paired by the generator)
+#define IsInChainOf__FP9CCreatureP9CCreature IsInChainOf__FP9SCreatureP9SCreature // (by hand: not paired by the generator)
 #define fn_3_8C00 fn_2_7E7C // (by hand: not paired by the generator)

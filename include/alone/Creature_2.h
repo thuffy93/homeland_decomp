@@ -7,12 +7,12 @@ struct Vec3;
 unsigned char FieldBlocked(CameraField* field, Vec3* at, short* cells, int flags, float radius);
 #define fn_3_139D4(field, radius, at, cells, flags) FieldBlocked(field, (Vec3*)(at), (short*)(cells), flags, radius)
 #define fn_3_13FC4 fn_2_14900
-#define fn_3_85644 ConditionKind__FP9SCreature
-#define fn_3_86564 IsBlockedAt__FP9SCreatureP4Vec2
+#define HurtLevel__FP9CCreature HurtLevel__FP9SCreature
+#define IsBlockedAt__FP9CCreaturePC4Vec2 IsBlockedAt__FP9SCreatureP4Vec2
 #define fn_3_87148 CanWalkTo__FP9SCreatureP5SZoneP4Vec2i
-#define fn_3_8754C ResolveRoot__FP9SCreature
+#define ResolveRoot__FP9CCreature ResolveRoot__FP9SCreature
 #define fn_3_875A0 ResolveFirst__FP9SCreature
-#define fn_3_875F4 IsNearCreature__FP9SCreatureP9SCreature
+#define IsInChainOf__FP9CCreatureP9CCreature IsInChainOf__FP9SCreatureP9SCreature
 #define fn_3_87650 fn_2_20770
 #define fn_3_876C0 fn_2_2080C
 #define fn_3_87740 IsUndead__9CCreatureFv

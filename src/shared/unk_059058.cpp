@@ -69,7 +69,7 @@ void GXSetTevOp(int stage, int mode);
 void GXSetLineWidth(u8 width, int fmt);
 int HurtLook(CCreature* c);  // its side: 0 neutral, 1 enemy, 2 other
 u8 fn_3_87740(CCreature* c);   // CCreature::IsUndead
-int fn_3_85644(CCreature* c);  // 2: weakened (placeholder)
+int HurtLevel__FP9CCreature(CCreature* c);  // 2: weakened (placeholder)
 void UpdateShownCharge(CCreature* p);
 void DrawPlayerGauges(CControllablePlayer* p);
 int GaugeLength(int max);
@@ -323,7 +323,7 @@ extern "C" void DrawSmallHpPowerBars(int x, int y, CCreature* c, u8 alpha, MenuF
         Tint(&power, frame);
         Tint(&powerBack, frame);
     }
-    DrawGaugeBar(x, y + 3, 0, hpLength, hpFill, 10, &border, fn_3_85644(c) == 2 ? &weak : &hp, &hpBack);
+    DrawGaugeBar(x, y + 3, 0, hpLength, hpFill, 10, &border, HurtLevel__FP9CCreature(c) == 2 ? &weak : &hp, &hpBack);
     if ((s16)c->GetMaxPower() > 0) {
         DrawGaugeBar(x, y + 0x11, 0, powerLength, powerFill, 3, &border, &power, &powerBack);
     }

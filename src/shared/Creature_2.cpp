@@ -6,14 +6,14 @@
 // without the small virtuals its copy lacks (include/server/Creature_2.h
 // maps the client names, generated through the alone ones).
 // NONMATCHING: draft. Notes from the 2026-12-16 pass:
-// - GetMaxHp, ConditionKind (fn_3_85644), GetBaseForce/Agility/Mind and
+// - GetMaxHp, HurtLevel (HurtLevel__FP9CCreature), GetBaseForce/Agility/Mind and
 //   GetAgility/GetMind: the original schedules the first load into the
 //   prologue (before stw r31 / mr r31,r3, or before the stb of the local);
 //   ours keeps it after. A wrapper for the first read, a local copy of this,
 //   restructured ifs, and optimize_for_size off / scheduling 603 / 750 did
 //   not move it.
 // - Client text and .rodata order: ours emits GroundType__FP9CCreature, IsStepFreeOfCreatures and
-//   fn_3_86564 late (after the next functions, last first), which puts 0.1f
+//   IsBlockedAt__FP9CCreaturePC4Vec2 late (after the next functions, last first), which puts 0.1f
 //   after FindFreeStepAngles's constants and shifts FindFreeStepAngles's pool offsets by 4.
 //   They are extern "C" here; with C++ linkage (as alone's names
 //   GroundType__FP9CCreature and IsBlockedAt__FP9SCreatureP4Vec2 show) the
@@ -192,7 +192,7 @@ void Creature::SetHp(s16 hp) {
 // How hurt the creature is: 0 fine, 1 hurt, 2 badly.
 #pragma push
 #pragma optimization_level 2
-extern "C" int fn_3_85644(CCreature* c) {
+extern "C" int HurtLevel__FP9CCreature(CCreature* c) {
     s16 hp = c->mHp;
     if (hp > 0.5f * (s16)c->GetMaxHp()) {
         return 0;
@@ -595,7 +595,7 @@ Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in);                // (x, z) (main.do
 #ifndef CREATURE_HOST
 u8 fn_3_139D4(CameraField* field, f32 radius, const Vec3* to, void* at, int flags);
 #endif
-u8 fn_3_875F4(CCreature* a, CCreature* b);
+u8 IsInChainOf__FP9CCreatureP9CCreature(CCreature* a, CCreature* b);
 }
 
 // The square root of a positive value (the caller checks).
@@ -634,7 +634,7 @@ extern "C" u8 IsStepFreeOfCreatures(CCreature* self, Camera* area, const Vec2* f
         if (!c->V60()) {
             continue;
         }
-        if (skipAllies && fn_3_875F4(self, c)) {
+        if (skipAllies && IsInChainOf__FP9CCreatureP9CCreature(self, c)) {
             continue;
         }
         switch (mode) {
@@ -707,7 +707,7 @@ extern "C" u8 IsCreatureWayBlocked(CCreature* c, const Vec2* to) {
 
 // Whether the way to a point is blocked and the creature can't stand
 // at either end.
-extern "C" bool fn_3_86564(CCreature* c, const Vec2* to) {
+extern "C" bool IsBlockedAt__FP9CCreaturePC4Vec2(CCreature* c, const Vec2* to) {
     CameraField* field = c->GetCamera()->GetField();
     if (!field->IsBlocked(&c->mPos, to)) {
         return 0;
@@ -847,7 +847,7 @@ u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, 
             *turn = *facing;
             *distance = range;
             if (!fn_3_87148((CCreature*)this, area, &mPos, 3) || ((CCreature*)this)->GetCamera()->GetField()->IsBlocked(&mPos, &back)) {
-                if (!fn_3_86564((CCreature*)this, &ahead)) {
+                if (!IsBlockedAt__FP9CCreaturePC4Vec2((CCreature*)this, &ahead)) {
                     return 1;
                 }
             }
@@ -1221,7 +1221,7 @@ u8 fn_3_16A18(CameraField* field, u16 cell, const Vec2* to); // (placeholder)
 bool fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode);
 u8 IsCreatureInWayAt(CCreature* c, Camera* area, const Vec2* to, int mode);
 u8 IsCreatureBlockingAt(CCreature* self, const Vec2* to, CCreature* other, int mode);
-CCreature* fn_3_8754C(CCreature* c);
+CCreature* ResolveRoot__FP9CCreature(CCreature* c);
 u8 fn_3_1644(u16 item);
 extern u16 lbl_3_data_1B298;
 }
@@ -1341,7 +1341,7 @@ u8 CCreature::UseAltSwing() {
 f32 CCreature::WalkSpeed(int mode) {
     CCreature* c = this;
     if (c->V74() && !(c->mFlags21 & 0x80)) {
-        c = fn_3_8754C(c);
+        c = ResolveRoot__FP9CCreature(c);
     }
     if (c->mFlags22 & 0x10) {
         if (!CreatureLinked(c)) {
@@ -1355,7 +1355,7 @@ f32 CCreature::WalkSpeed(int mode) {
 }
 
 // The creature at the root of what it is part of.
-extern "C" CCreature* fn_3_8754C(CCreature* c) {
+extern "C" CCreature* ResolveRoot__FP9CCreature(CCreature* c) {
     CCreature* next;
     while ((next = c->V7C(0)) != 0) {
         c = next;
@@ -1377,9 +1377,9 @@ struct CreatureRef2 {
 };
 
 // Whether b is a's root or one of its parts.
-extern "C" u8 fn_3_875F4(CCreature* a, CCreature* b) {
+extern "C" u8 IsInChainOf__FP9CCreatureP9CCreature(CCreature* a, CCreature* b) {
     CreatureRef2 ref;
-    ref.mCreature = fn_3_8754C(a);
+    ref.mCreature = ResolveRoot__FP9CCreature(a);
     for (; ref.mCreature; ref.Refresh()) {
         if (ref.mCreature == b) {
             return 1;

@@ -16,4 +16,4 @@
 #define lbl_3_rodata_26EC8 lbl_2_rodata_3AA00
 #define lbl_3_rodata_26ECC lbl_2_rodata_3AA04
 #define lbl_3_rodata_26ED0 lbl_2_rodata_3AA08
-#define fn_3_85644 ConditionKind__FP9SCreature // (by hand: not paired by the generator)
+#define HurtLevel__FP9CCreature HurtLevel__FP9SCreature // (by hand: not paired by the generator)

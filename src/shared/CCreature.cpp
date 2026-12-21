@@ -442,7 +442,7 @@ extern "C" void UpdateShownLevel(CCreature* c) {
 extern CCreature* gLocalPlayer;
 u8 CanSeeHidden(CCreature* c);
 extern "C" {
-u8 fn_3_875F4(CCreature* c, CCreature* viewer); // sees through its invisibility (placeholder)
+u8 IsInChainOf__FP9CCreatureP9CCreature(CCreature* c, CCreature* viewer); // sees through its invisibility (placeholder)
 u8 IsShownInBindView(void* view, CCreature* c);         // in the local player's view (placeholder)
 u8 IsCreatureDrawnNow(CCreature* c);
 }
@@ -471,7 +471,7 @@ u8 IsDrawn(CCreature* c) {
     }
     CCreature* me = gLocalPlayer;
     if (!CanSeeHidden(me)) {
-        if (!IsLocalPlayer(c) && c->mShownCondition.mSlots[3] == 5 && !fn_3_875F4(c, me)) {
+        if (!IsLocalPlayer(c) && c->mShownCondition.mSlots[3] == 5 && !IsInChainOf__FP9CCreatureP9CCreature(c, me)) {
             return 0;
         }
         u8 blink = c->mBlink;
@@ -634,12 +634,12 @@ extern "C" const char* CantActText(int reason) {
     return 0;
 }
 
-extern "C" CCreature* fn_3_8754C(CCreature* c); // the creature holding it (placeholder)
+extern "C" CCreature* ResolveRoot__FP9CCreature(CCreature* c); // the creature holding it (placeholder)
 
 // The walk speed (a held creature moves at its holder's).
 extern "C" f32 EffectiveWalkSpeed(CCreature* c) {
     if (c->V74() && !(c->mFlags21 & 0x80)) {
-        c = fn_3_8754C(c);
+        c = ResolveRoot__FP9CCreature(c);
     }
     return c->WalkSpeed(c->mWalkMode);
 }
