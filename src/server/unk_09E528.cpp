@@ -19,6 +19,19 @@
 // lower than the u16 one. OnChase (99.46%): only c and s swap registers
 // (declaration orders, sys/h, named id or position refs tried); an inline
 // ScreenPos(s16, s16) constructor would give the same order as its x, y locals.
+// Round 14 (2026-12-21): CanTarget/CanCast load gActingList's address into
+// r3 where the original uses r4 (the pre-RA scheduler puts our lis before
+// the parameter copy); sys pointer/reference locals, declaration orders,
+// tricks.py and rsearch change nothing. CastHeal: inline hp accessors and
+// SameHp(int, int)/(SCreature*, s16) shapes all score lower. CastLightning:
+// declaring effect/amount/kind at first use scores lower; declorder and
+// rsearch find nothing. ShowChase: naming Get()'s result before the cast
+// puts c's copy after the virtual-call load as in the original; the
+// original passes the raw (unextended) n to MenuGodTechChase where we reuse
+// the extsh'd copy (an s16 count parameter changes nothing). CastRevive:
+// an inline Curve(range, t, lo), a split `f + 12.0f`, a static const
+// 16988.0f (folded back into the pool) don't keep 16988 in f31; a double
+// 2.3 / double multiply scores higher (93.5) but changes the math and pool.
 #include "types.h"
 #define HOSTRODATA_TABLE_ONLY
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
@@ -888,7 +901,7 @@ int CastStrength() {
         new PhenomenonTemporaryAddStr(0.25f * (f32)c->Base()->GetBaseForce(),
                                       30.0f * (14.0f + 5.0f * ((f32)(u8)c->Base()->GetMind() / 255.0f)));
     p->mTarget = c;
-    int now = *(s8*)((u8*)c + 0x18E);
+    s8 now = *(u8*)((u8*)c + 0x18E); // a u8 byte kept as s8 (WorldApi13689C reads it so too)
     if (now < p->GetAmount(1)) {
         TechniqueMsg msg;
         PhenomenonResult result;
@@ -1024,7 +1037,8 @@ void ShowChase(u8 send, SPlayer* to) {
     PoolIter it = PoolIter(gNetObjects, 0, 0x23, 0x8011);
     s16 n = 0;
     for (; it.mIndex < it.mEnd; it.Next()) {
-        SCreature* c = (SCreature*)it.Get();
+        void* o = it.Get();
+        SCreature* c = (SCreature*)o;
         const char* name = c->GetName();
         ChaseEntry* e = &entries[n];
         strcpy(e->mName, name);
