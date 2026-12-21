@@ -29,7 +29,13 @@ static inline u32 max_size() { return (u32)-2; }
 #pragma pool_data off
 // (The terminators written. NONMATCHING: the original has them after the
 // vtables, as if created while instantiating a template; MWCC emits these
-// in definition order.)
+// in definition order. They look like the constant temporaries MWCC puts in
+// .data when a constant is bound to a const char& (one 1-byte object per use
+// site, as with a char_traits-style assign(c1, char())): written that way here
+// they land between sError and the RTTI, and only inside a class template
+// member, instantiated at the end of the TU, do they follow the vtable (checked
+// with a test TU). So mtString was probably basic_string<char>; .data scores
+// worse with the temporaries alone, so the statics stay.)
 #pragma explicit_zero_data on
 static char sEos0 = 0;
 static char sEos1 = 0;
