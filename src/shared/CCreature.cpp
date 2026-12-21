@@ -1878,6 +1878,9 @@ extern "C" u8 fn_3_22F28(CCreature* c) {
 }
 
 // Holds another creature.
+// VC8 (96%) passes the int effect to Hold with no clrlwi, but Hold taking an
+// int (2026-12-20) drops Hold itself from 100 to 99.6: Hold narrows it, so
+// the u8 parameter stays.
 void CCreature::VC8(CCreature* other, int effect) {
     const u16 node = other->mBeamNode;
     VC4(1, node);
