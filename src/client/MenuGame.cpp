@@ -60,11 +60,12 @@ class MIRingGameLog : public MenuItemRing {
 public:
     virtual const char* GetLabel(void* user) { return lbl_804D96C0; }
     virtual int Run(void* user, Menu* menu) {
-        if (gSysMsgSheet.mHead == 0) {
+        int n = gSysMsgSheet.mHead;
+        if (n == 0) {
             fn_8000C728(lbl_804D6FB8, lbl_804D96A4, 0);
             return 3;
         }
-        OpenChargeSheet((int)this, menu->mStack, &gSysMsgSheet);
+        OpenChargeSheet(n, menu->mStack, &gSysMsgSheet);
         return 0;
     }
 };
