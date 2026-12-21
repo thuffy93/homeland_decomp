@@ -125,6 +125,17 @@ static inline BindNode* NodeOf(BindModel* m) {
     return m->mNode ? *m->mNode : 0;
 }
 
+// The followed point, unless the camera is in mode 3. An inline: the original
+// loads all three coordinates (z, y, x) before it tests the mode, at both
+// calls; CPlayer.cpp's PsOn_0203 has the same guarded store.
+static inline void SetFollowPos(CameraFollow* f, f32 x, f32 y, f32 z) {
+    if (f->mCur.mMode != 3) {
+        f->mFollowPos.x = x;
+        f->mFollowPos.y = y;
+        f->mFollowPos.z = z;
+    }
+}
+
 static inline CameraFollow* Follow() {
     return &gCamera.mFollow;
 }
@@ -145,14 +156,7 @@ void UpdateBindView(BindView* v) {
             f->mSaved.mTarget.x = f->mCur.mTarget.x;
             f->mSaved.mTarget.y = f->mCur.mTarget.y;
             f->mSaved.mTarget.z = f->mCur.mTarget.z;
-            if (f->mCur.mMode != 3) {
-                f32 x = v->mEye[0];
-                f32 y = v->mEye[1];
-                f32 z = v->mEye[2];
-                f->mFollowPos.x = x;
-                f->mFollowPos.y = y;
-                f->mFollowPos.z = z;
-            }
+            SetFollowPos(f, v->mEye[0], v->mEye[1], v->mEye[2]);
             fn_3_178B4(f, 10.0f);
             f->SetDistance(90.0f, 0, 0);
             f->SetPitch(-4.0f, 0, 0);
@@ -177,15 +181,7 @@ void UpdateBindView(BindView* v) {
                 EndBindView(v, v->mSource);
                 return;
             }
-            CameraFollow* f = Follow();
-            if (f->mCur.mMode != 3) {
-                f32 x = v->mEye[0];
-                f32 y = v->mEye[1];
-                f32 z = v->mEye[2];
-                f->mFollowPos.x = x;
-                f->mFollowPos.y = y;
-                f->mFollowPos.z = z;
-            }
+            SetFollowPos(Follow(), v->mEye[0], v->mEye[1], v->mEye[2]);
         }
     }
 }
@@ -225,9 +221,9 @@ void StartBindView(BindView* v, CCreature* source, const f32* eye, const f32* at
             v->mActive = 1;
             v->mFrame = 0;
         }
-        CCreature* s = v->mSource;
-        Vec2 pos = s->mPos;
-        v->mCell = fn_3_13FC4(gCamera.GetField(), &pos, s->mCells);
+        s16* cells = v->mSource->mCells;
+        Vec2 pos = v->mSource->mPos;
+        v->mCell = fn_3_13FC4(gCamera.GetField(), &pos, cells);
         v->mBound = gLocalPlayer;
         v->mBinder = 0;
         ObjectRange range = ObjectRange(&gCamera);
@@ -249,10 +245,12 @@ void EndBindView(BindView* v, CCreature* source) {
         DestroyAnimGroup(v->mGroup);
         v->mModel = 0;
         v->mGroup = 0;
-        u8 zoomed = Follow()->mZoomed;
-        Follow()->Release();
+        u8 zoomed;
+        CameraFollow* f = Follow();
+        zoomed = f->mZoomed;
+        f->Release();
         if (gLocalPlayer->VA0() && zoomed) {
-            fn_3_183B0(Follow());
+            fn_3_183B0(f);
         }
         fn_3_82088();
         fn_3_17074(gCamera.GetField(), 0.0f);
