@@ -1,4 +1,7 @@
 // m2c draft (build/scratch/tfhconv.py)
+// The renderer: modules, instances, animation groups, node queues, lights,
+// fog and the screen fade. The function names (LoadModule, SubmitLight, ...)
+// are descriptive, from what each does; not original.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/CellArray.h"
@@ -649,38 +652,38 @@ extern "C" {
 // --- hand prototypes ---
 void fn_800390B0();
 void fn_80037E6C();
-Vec* fn_80039B68(Vec* p);
+Vec* ProjectToScreen(Vec* p);
 struct TFHRenderMode { u32 mTvMode; u16 mFbWidth; u16 mEfbHeight; u16 mXfbHeight; u16 mViXOrigin; u16 mViYOrigin; }; // GXRenderModeObj's head
 extern TFHRenderMode lbl_801ACACC; // the render mode
 #define FIFO_F32 (*(volatile f32*)0xCC008000) // the GX write-gather pipe
-void fn_800398FC();
-void fn_80037C14(TFHSubstNode* node, int where);
-void fn_80037900(TFHSubstNode* node, int where);
-void fn_80039820(s8 on);
+void DrawScreenFade();
+void QueueNodeUpdate(TFHSubstNode* node, int where);
+void QueueVisibleNodeUpdate(TFHSubstNode* node, int where);
+void SetRenderFog(s8 on);
 extern s8 lbl_804D8248; // the fog is on
 extern GXColor lbl_804D8244; // the fog colour
-int fn_80039CDC(TFHPolyEntry** a, TFHPolyEntry** b);
-int fn_80039CA0(TFHPolyEntry** a, TFHPolyEntry** b);
-void fn_80038F34(int file, int b, void* data);
-void fn_80038E44(int file, int b, u32* pack, int heap, u8 must);
-TFHModule* fn_80038CFC(int file, int b, void* data, int heap, u8 must);
+int SortByLayer(TFHPolyEntry** a, TFHPolyEntry** b);
+int SortBackToFront(TFHPolyEntry** a, TFHPolyEntry** b);
+void LoadRequiredModuleFile(int file, int b, void* data);
+void LoadModulePack(int file, int b, u32* pack, int heap, u8 must);
+TFHModule* LoadModuleFile(int file, int b, void* data, int heap, u8 must);
 u32 fn_80023394(int file); // the size read
-void fn_80037D90(void (TFHSubstNode::*f)());
-void fn_80037B40();
-bool fn_80037A88(TFHSubstNode* node);
-void fn_800376C0();
-bool fn_80037494(TFHAnimGroup* g);
-int fn_800373BC(TFHAnimGroup* g);
-int fn_80037130(void* item);
-void fn_800375F4();
+void CallQueuedNodes(void (TFHSubstNode::*f)());
+void UpdateQueuedNodes();
+bool QueueNodeResubmit(TFHSubstNode* node);
+void PrepareFrameDraw();
+bool StopAnimGroup(TFHAnimGroup* g);
+int StartAnimGroup(TFHAnimGroup* g);
+int AddToDrawList(void* item);
+void UpdateAnimGroups();
 void fn_80032794(TFHAnimGroup* g);
 void fn_8003A458(void* model);
 void fn_8003A4B4(void* model);
-u32 fn_800388C8(u8 mask, const Vec* eye, f32 shininess);
-u32 fn_8003880C(u8 mask);
-void fn_800387AC(const GXColor* color, u8 mask);
-GXColor* fn_80038784(u8 mask);
-int fn_80038748(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light);
+u32 LoadMaskSpecularLights(u8 mask, const Vec* eye, f32 shininess);
+u32 LoadMaskLights(u8 mask);
+void SetMaskAmbients(const GXColor* color, u8 mask);
+GXColor* MaskAmbient(u8 mask);
+int SubmitLight(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light);
 int fn_8003870C(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* polygon);
 extern u32 lbl_804D821C; // how many
 extern u32 lbl_804D8218; // the GX lights it loaded
@@ -692,8 +695,8 @@ extern u32 lbl_804D81FC; // their count
 extern TFHPolyEntry lbl_8046AAC0[7100]; // the polygons submitted this frame
 void GXLoadLightObjIndx(u32 index, u32 light);
 SerLoader* fn_80038F68(TFHSource* src, u32 id);
-void fn_80038C58();
-void fn_80036870();
+void LoadFieldModules();
+void InitRenderer();
 extern TFHSource lbl_8016D418[]; // the field modules' sources
 extern Mtx gTFHViewMtx;
 extern u8 lbl_80460C28[]; // the module cells
@@ -704,23 +707,23 @@ extern GXColor lbl_804D820C;
 extern void* gTFHCamera;
 void fn_8003246C(TFHAnimGroup* g);
 void fn_800324D0(TFHAnimGroup* g);
-u32 fn_8003758C(TFHModule* m, u32* sizes);
-void fn_80037360(TFHAnimGroup* g);
-TFHAnimGroup* fn_80037250(u32 id, void* buffer, u32 size, int heap);
+u32 AnimGroupSize(TFHModule* m, u32* sizes);
+void DestroyAnimGroup(TFHAnimGroup* g);
+TFHAnimGroup* CreateAnimGroup(u32 id, void* buffer, u32 size, int heap);
 TFHAnimGroup* fn_800321D4(TFHAnimGroup* g, TFHModule* m, u32* heap);
 void fn_80032258(TFHAnimGroup* g, int flags);
 void fn_80032930(u32* sizes, TFHModule* m);
-u32 fn_800371E8(TFHModule* m, u32* sizes);
-void fn_800370C8(TFHModelSubstance* s);
-TFHModelSubstance* fn_80036FB8(u32 id, void* buffer, u32 size, int heap);
-void fn_80036F30();
+u32 InstanceSize(TFHModule* m, u32* sizes);
+void DestroyInstance(TFHModelSubstance* s);
+TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, u32 size, int heap);
+void UnloadNonFieldModules();
 void fn_80036EAC(int heap);
-TFHModule* fn_80036B6C(u32 id, DataStream* stream, void* buffer, u32 size, int heap, u8 must);
+TFHModule* LoadModule(u32 id, DataStream* stream, void* buffer, u32 size, int heap, u8 must);
 extern u8 lbl_804D73E1; // allocate from the tail of the heap
 void fn_80036E58();
-void fn_80036DD4(TFHResEntry* e);
+void UnloadModule(TFHResEntry* e);
 void fn_80036DA8(u32 id);
-TFHResEntry* fn_80036D2C(u32 id);
+TFHResEntry* FindModule(u32 id);
 void fn_80036ACC();
 extern void* lbl_804D81F8;
 extern void* lbl_80486680[3]; // the three work buffers
@@ -873,10 +876,10 @@ void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 s32 LoadSpecular__23TFHSubstNodeObjectLightFP21TFHSubstNodeTransformfUlPC3Vec(void);
 void fn_800389A0(s32 arg0, s8 arg1, u8 arg2);
 void fn_800397FC(int arg0);
-void fn_800398CC(f32 farg0);
+void SetScreenFade(f32 farg0);
 // Sets the renderer up: the module table, the lists, the work buffers, the
 // view matrix, the colours and the two textures.
-void fn_80036870() {
+void InitRenderer() {
     lbl_80461DC8.Init(lbl_80460C28, 8, 500, (int)"ModuleInfo");
     lbl_80461DEC.Clear();
     lbl_80464CDC.Clear();
@@ -907,7 +910,7 @@ void fn_80036870() {
     lbl_804D8238 = 0;
     lbl_804D824C = 0.0f;
     lbl_804D822C = 0;
-    fn_80038C58();
+    LoadFieldModules();
 }
 void fn_80036ACC() {
     fn_80036E58();
@@ -928,12 +931,12 @@ void fn_80036ACC() {
 }
 // Loads a module from a stream (once: a loaded one is returned), into the
 // given buffer or a block of heap. Hangs if must and nothing was loaded.
-TFHModule* fn_80036B6C(u32 id, DataStream* stream, void* buffer, u32 size, int heap, u8 must) {
+TFHModule* LoadModule(u32 id, DataStream* stream, void* buffer, u32 size, int heap, u8 must) {
     if (stream == 0) {
         while (true) {
         }
     }
-    TFHResEntry* e = fn_80036D2C(id);
+    TFHResEntry* e = FindModule(id);
     if (e != 0) {
         return e->mModule;
     }
@@ -984,7 +987,7 @@ TFHModule* fn_80036B6C(u32 id, DataStream* stream, void* buffer, u32 size, int h
     return e->mModule;
 }
 // The loaded module with this id (the 0x40000000 bit ignored).
-TFHResEntry* fn_80036D2C(u32 id) {
+TFHResEntry* FindModule(u32 id) {
     CellArray::Iterator it(&lbl_80461DC8);
     id &= ~0x40000000;
     while (!it.IsEnd()) {
@@ -997,13 +1000,13 @@ TFHResEntry* fn_80036D2C(u32 id) {
     return 0;
 }
 void fn_80036DA8(u32 id) {
-    TFHResEntry* e = fn_80036D2C(id);
+    TFHResEntry* e = FindModule(id);
     if (e != 0) {
-        fn_80036DD4(e);
+        UnloadModule(e);
     }
 }
 // Unloads a module (freeing its block if it owns it).
-void fn_80036DD4(TFHResEntry* e) {
+void UnloadModule(TFHResEntry* e) {
     if (e != 0) {
         e->mModule->~TFHModule();
         if (e->mOwned) {
@@ -1015,7 +1018,7 @@ void fn_80036DD4(TFHResEntry* e) {
 void fn_80036E58() {
     CellArrayIterator3 it(&lbl_80461DC8);
     while (!it.IsEnd()) {
-        fn_80036DD4((TFHResEntry*)it.Get());
+        UnloadModule((TFHResEntry*)it.Get());
         it.Next();
     }
 }
@@ -1027,33 +1030,33 @@ void fn_80036EAC(int heap) {
     while (!it.IsEnd()) {
         TFHResEntry* e = (TFHResEntry*)it.Get();
         if (fn_80018224(e->mModule, heap)) {
-            fn_80036DD4(e);
+            UnloadModule(e);
         }
         it.Next();
     }
 }
 #pragma pop
 // Unloads the modules except ids 0x70000005-0x7000000A (the field's).
-void fn_80036F30() {
+void UnloadNonFieldModules() {
     CellArray::Iterator it(&lbl_80461DC8);
     while (!it.IsEnd()) {
         TFHResEntry* e = (TFHResEntry*)it.Get();
         u32 id = e->mModule->mId;
         if (id < 0x70000005 || id >= 0x7000000B) {
-            fn_80036DD4(e);
+            UnloadModule(e);
         }
         it.Next();
     }
 }
 // Makes an instance of a loaded module (in the buffer or a block of heap).
-TFHModelSubstance* fn_80036FB8(u32 id, void* buffer, u32 size, int heap) {
-    TFHResEntry* e = fn_80036D2C(id);
+TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, u32 size, int heap) {
+    TFHResEntry* e = FindModule(id);
     TFHModule* m = e != 0 ? e->mModule : 0;
     if (m == 0) {
         return 0;
     }
     u32 sizes[2];
-    u32 total = fn_800371E8(m, sizes);
+    u32 total = InstanceSize(m, sizes);
     u32 mem[2];
     if (buffer == 0) {
         mem[0] = (u32)fn_800182A8(heap, total);
@@ -1076,7 +1079,7 @@ TFHModelSubstance* fn_80036FB8(u32 id, void* buffer, u32 size, int heap) {
                 s->m14 = 0;
             }
             if (s->mModule == 0) {
-                fn_800370C8(s);
+                DestroyInstance(s);
                 return 0;
             }
         }
@@ -1086,7 +1089,7 @@ TFHModelSubstance* fn_80036FB8(u32 id, void* buffer, u32 size, int heap) {
     return s;
 }
 // Destroys an instance (freeing its block if it owns it).
-void fn_800370C8(TFHModelSubstance* s) {
+void DestroyInstance(TFHModelSubstance* s) {
     u8 owned = (s8)s->m14 != 0;
     s->~TFHModelSubstance();
     if (owned) {
@@ -1095,11 +1098,11 @@ void fn_800370C8(TFHModelSubstance* s) {
 }
 // Adds an instance to the draw list (0, or -1 when the list is full).
 // Adds an instance to the draw list (0, or -1 when the list is full).
-int fn_80037130(void* item) {
+int AddToDrawList(void* item) {
     return lbl_80461DEC.PushBack((TFHModelSubstance*)item) ? 0 : -1;
 }
 // The bytes an instance of the module needs (sizes: the object's, its data's).
-u32 fn_800371E8(TFHModule* m, u32* sizes) {
+u32 InstanceSize(TFHModule* m, u32* sizes) {
     u32 local[2];
     if (sizes == 0) {
         sizes = local;
@@ -1111,14 +1114,14 @@ u32 fn_800371E8(TFHModule* m, u32* sizes) {
     return sizes[0] + sizes[1];
 }
 // Makes an animation group of a loaded module (in the buffer or heap).
-TFHAnimGroup* fn_80037250(u32 id, void* buffer, u32 size, int heap) {
-    TFHResEntry* e = fn_80036D2C(id);
+TFHAnimGroup* CreateAnimGroup(u32 id, void* buffer, u32 size, int heap) {
+    TFHResEntry* e = FindModule(id);
     TFHModule* m = e != 0 ? e->mModule : 0;
     if (m == 0) {
         return 0;
     }
     u32 sizes[2];
-    u32 total = fn_8003758C(m, sizes);
+    u32 total = AnimGroupSize(m, sizes);
     u32 mem[2];
     if (buffer == 0) {
         mem[0] = (u32)fn_800182A8(heap, total);
@@ -1145,7 +1148,7 @@ TFHAnimGroup* fn_80037250(u32 id, void* buffer, u32 size, int heap) {
                 g->mOwned = 0;
             }
             if (g->mModule == 0) {
-                fn_80037360(g);
+                DestroyAnimGroup(g);
                 return 0;
             }
         }
@@ -1155,7 +1158,7 @@ TFHAnimGroup* fn_80037250(u32 id, void* buffer, u32 size, int heap) {
     return g;
 }
 // Destroys an animation group (freeing its block if it owns it).
-void fn_80037360(TFHAnimGroup* g) {
+void DestroyAnimGroup(TFHAnimGroup* g) {
     u8 owned = g->mOwned != 0;
     fn_80032258(g, -1);
     if (owned) {
@@ -1164,7 +1167,7 @@ void fn_80037360(TFHAnimGroup* g) {
 }
 // Starts an animation group (0, or -1 when the list is full).
 // Starts an animation group (0, or -1 when the list is full).
-int fn_800373BC(TFHAnimGroup* g) {
+int StartAnimGroup(TFHAnimGroup* g) {
     if (!lbl_80464CDC.PushBack(g)) {
         return -1;
     }
@@ -1172,7 +1175,7 @@ int fn_800373BC(TFHAnimGroup* g) {
     return 0;
 }
 // Stops an animation group (whether it was running).
-bool fn_80037494(TFHAnimGroup* g) {
+bool StopAnimGroup(TFHAnimGroup* g) {
     const TFHAnimList::It& it = lbl_80464CDC.Find(g);
     bool ok = lbl_80464CDC.Remove(it);
     if (ok) {
@@ -1181,7 +1184,7 @@ bool fn_80037494(TFHAnimGroup* g) {
     return ok;
 }
 // The bytes an animation group of the module needs.
-u32 fn_8003758C(TFHModule* m, u32* sizes) {
+u32 AnimGroupSize(TFHModule* m, u32* sizes) {
     u32 local[2];
     if (sizes == 0) {
         sizes = local;
@@ -1193,7 +1196,7 @@ u32 fn_8003758C(TFHModule* m, u32* sizes) {
     return sizes[0] + sizes[1];
 }
 // Updates the running animation groups (destroying the finished auto ones).
-void fn_800375F4() {
+void UpdateAnimGroups() {
     TFHIter<TFHAnimList> it(lbl_80464CDC.mHead);
     while (!it.IsEnd()) {
         TFHAnimGroup* g = it.Get()->mItem;
@@ -1205,7 +1208,7 @@ void fn_800375F4() {
                 done = 1;
             }
             if (done) {
-                fn_80037360(g);
+                DestroyAnimGroup(g);
             }
         }
     }
@@ -1219,7 +1222,7 @@ void fn_800375F4() {
 // their polygons and lights (models added while submitting go round again).
 // Prepares the frame's drawing: updates the models, then lets them submit
 // their polygons and lights (nodes queued while submitting go round again).
-void fn_800376C0() {
+void PrepareFrameDraw() {
     if (gTFHCamera == 0) {
         return;
     }
@@ -1235,7 +1238,7 @@ void fn_800376C0() {
     TFHIter<TFHModelList> it2(lbl_80461DEC.mHead);
     while (!it2.IsEnd()) {
         fn_8003A4B4(it2.Get()->mItem);
-        fn_80037B40();
+        UpdateQueuedNodes();
         it2.Next();
     }
     u32 n;
@@ -1244,11 +1247,11 @@ void fn_800376C0() {
             lbl_80467BCC.Insert(lbl_80467BCC.End(), *lbl_8046934C.Begin());
             lbl_8046934C.Erase(lbl_8046934C.Begin());
         }
-        fn_80037B40();
+        UpdateQueuedNodes();
     }
 }
 // Queues a node to update (0: first, 1: last), unless it is hidden.
-void fn_80037900(TFHSubstNode* node, int where) {
+void QueueVisibleNodeUpdate(TFHSubstNode* node, int where) {
     if (!(((u8*)node)[4] & 2)) {
         TFHNodeList* r = 0;
         switch (where) {
@@ -1267,12 +1270,12 @@ void fn_80037900(TFHSubstNode* node, int where) {
 }
 // Queues a node to submit again (false when the queue is full).
 // Queues a node to submit again (false when the queue is full).
-bool fn_80037A88(TFHSubstNode* node) {
+bool QueueNodeResubmit(TFHSubstNode* node) {
     return lbl_8046934C.PushBack(node);
 }
 // Updates the queued nodes, emptying the queue.
 // Updates the queued nodes, emptying the queue.
-void fn_80037B40() {
+void UpdateQueuedNodes() {
     TFHNodeList::It b;
     while ((b = lbl_80467BCC.Begin()).mNode != 0) {
         lbl_80467BCC.Erase(b);
@@ -1280,7 +1283,7 @@ void fn_80037B40() {
     }
 }
 // Queues a node to update (0: first, 1: last).
-void fn_80037C14(TFHSubstNode* node, int where) {
+void QueueNodeUpdate(TFHSubstNode* node, int where) {
     TFHNodeList* r = 0;
     switch (where) {
     case 0:
@@ -1297,7 +1300,7 @@ void fn_80037C14(TFHSubstNode* node, int where) {
 }
 // Calls a method on each queued node, emptying the queue.
 // Calls a method on each queued node, emptying the queue.
-void fn_80037D90(void (TFHSubstNode::*f)()) {
+void CallQueuedNodes(void (TFHSubstNode::*f)()) {
     TFHNodeList::It b;
     while ((b = lbl_80467BCC.Begin()).mNode != 0) {
         lbl_80467BCC.Erase(b);
@@ -1427,9 +1430,9 @@ void fn_80037E6C() {
             }
         }
     }
-    qsort(lbl_80486680[0], lbl_8048668C[0], 4, (int (*)(const void*, const void*))fn_80039CA0);
-    qsort(lbl_80486680[1], lbl_8048668C[1], 4, (int (*)(const void*, const void*))fn_80039CDC);
-    qsort(lbl_80486680[2], lbl_8048668C[2], 4, (int (*)(const void*, const void*))fn_80039CDC);
+    qsort(lbl_80486680[0], lbl_8048668C[0], 4, (int (*)(const void*, const void*))SortBackToFront);
+    qsort(lbl_80486680[1], lbl_8048668C[1], 4, (int (*)(const void*, const void*))SortByLayer);
+    qsort(lbl_80486680[2], lbl_8048668C[2], 4, (int (*)(const void*, const void*))SortByLayer);
     GXSetProjection((const f32(*)[4])gTFHProjMtx, gTFHProjection);
     for (u32 i = 0; i < lbl_804D8208; i++) {
         TFHLightEntry* l = &lbl_80486698[i];
@@ -1458,8 +1461,8 @@ void fn_80037E6C() {
             p->mPolygon->Draw(pass);
         }
     }
-    fn_80039820(0);
-    fn_800398FC();
+    SetRenderFog(0);
+    DrawScreenFade();
     fn_800389A0(1, 0, 1);
 }
 #pragma pop
@@ -1478,7 +1481,7 @@ int fn_8003870C(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* pol
 }
 #pragma pop
 // Submits a light for this frame (-1 when full).
-int fn_80038748(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light) {
+int SubmitLight(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light) {
     if (lbl_804D8208 >= 8) {
         return -1;
     }
@@ -1489,7 +1492,7 @@ int fn_80038748(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light
     return 0;
 }
 // The ambient colour of a light mask (bit 0 or 1; else none).
-GXColor* fn_80038784(u8 mask) {
+GXColor* MaskAmbient(u8 mask) {
     if (mask & 1) {
         return &lbl_804D820C;
     }
@@ -1499,7 +1502,7 @@ GXColor* fn_80038784(u8 mask) {
     return &lbl_804D8210;
 }
 // Sets the ambient colour of light mask bits 0 and 1.
-void fn_800387AC(const GXColor* color, u8 mask) {
+void SetMaskAmbients(const GXColor* color, u8 mask) {
     if (mask & 1) {
         lbl_804D820C = *color;
     }
@@ -1508,7 +1511,7 @@ void fn_800387AC(const GXColor* color, u8 mask) {
     }
 }
 // Loads the lights of a mask into GX (at most four); the GX lights used.
-u32 fn_8003880C(u8 mask) {
+u32 LoadMaskLights(u8 mask) {
     if (lbl_804D8214 != mask) {
         lbl_804D8214 = mask;
         u32 bit = 1;
@@ -1529,7 +1532,7 @@ u32 fn_8003880C(u8 mask) {
     return lbl_804D8218;
 }
 // Loads the specular lights of a mask after the diffuse ones; the GX lights used.
-u32 fn_800388C8(u8 mask, const Vec* eye, f32 shininess) {
+u32 LoadMaskSpecularLights(u8 mask, const Vec* eye, f32 shininess) {
     u32 used = 0;
     u32 n = 0;
     u32 bit = 1 << lbl_804D821C;
@@ -1612,45 +1615,45 @@ void fn_800389A0(s32 arg0, s8 arg1, u8 arg2) {
             var_r31 = 0;
             break;
         }
-        fn_80039820(var_r31);
+        SetRenderFog(var_r31);
     }
 }
 // Loads the six field modules (0x70000005-0x7000000A) from the disc.
-void fn_80038C58() {
+void LoadFieldModules() {
     for (u32 i = 0; i < 6; i++) {
         u32 id = 0x70000005 + i;
         SerLoader* s = fn_80038F68(&lbl_8016D418[i], id);
-        fn_80036B6C(id, (DataStream*)s, 0, 0, 2, 1);
+        LoadModule(id, (DataStream*)s, 0, 0, 2, 1);
         delete s;
     }
 }
 // Loads a module from a file read into memory (frees the file's block).
-TFHModule* fn_80038CFC(int file, int b, void* data, int heap, u8 must) {
+TFHModule* LoadModuleFile(int file, int b, void* data, int heap, u8 must) {
     SerLoaderLinear loader(data, fn_80023394(file));
     u32 id;
     SerLoader& l = loader;
     l.Read(&id, 4);
     loader.Seek(0, 1);
-    TFHModule* m = fn_80036B6C(id, (DataStream*)&loader, 0, 0, heap, must);
+    TFHModule* m = LoadModule(id, (DataStream*)&loader, 0, 0, heap, must);
     fn_80018378(data);
     return m;
 }
 // Loads every module of a pack read into memory (a count, then each
 // module's offset; a module starts with its big-endian id). Frees the pack.
-void fn_80038E44(int file, int b, u32* pack, int heap, u8 must) {
+void LoadModulePack(int file, int b, u32* pack, int heap, u8 must) {
     u32 count = pack[0];
     u32* offsets = pack + 1;
     for (u32 i = 0; i < count; i++) {
         u8* p = (u8*)pack + offsets[i];
         u32 id = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
         SerLoaderLinear loader(p, offsets[i + 1] - offsets[i]);
-        fn_80036B6C(id, (DataStream*)&loader, 0, 0, heap, must);
+        LoadModule(id, (DataStream*)&loader, 0, 0, heap, must);
     }
     fn_80018378(pack);
 }
 // Loads a module from a file read into memory (heap 2; it must load).
-void fn_80038F34(int file, int b, void* data) {
-    if (fn_80038CFC(file, b, data, 2, 1) == 0) {
+void LoadRequiredModuleFile(int file, int b, void* data) {
+    if (LoadModuleFile(file, b, data, 2, 1) == 0) {
         while (true) {
         }
     }
@@ -2107,7 +2110,7 @@ loop_3:
     lbl_804D8238 = arg0;
 }
 // Turns the fog on (with the camera's near and far) or off.
-void fn_80039820(s8 on) {
+void SetRenderFog(s8 on) {
     if (lbl_804D8238 != 0 && lbl_804D8248 != on) {
         lbl_804D8248 = on;
         if (on) {
@@ -2123,14 +2126,14 @@ void fn_80039820(s8 on) {
     }
 }
 // Sets the screen fade (clamped to 0-1).
-void fn_800398CC(f32 fade) {
+void SetScreenFade(f32 fade) {
     fade = fade < 1.0f ? fade : 1.0f;
     fade = fade > 0.0f ? fade : 0.0f;
     lbl_804D824C = fade;
 }
 // Draws the screen fade: the screen inverted toward white by the fade,
 // then darkened (two full-screen quads).
-void fn_800398FC() {
+void DrawScreenFade() {
     if (!(lbl_804D824C <= 0.0f)) {
         fn_8002FF78();
         GXColor white = {0, 0, 0, 0};
@@ -2185,7 +2188,7 @@ void fn_800398FC() {
     }
 }
 // Projects a world point to the screen (in place).
-Vec* fn_80039B68(Vec* p) {
+Vec* ProjectToScreen(Vec* p) {
     Vec origin = {0.0f, 0.0f, 0.0f};
     origin.x = (int)(lbl_801ACACC.mViXOrigin - 40);
     origin.y = (int)lbl_801ACACC.mViYOrigin;
@@ -2196,7 +2199,7 @@ Vec* fn_80039B68(Vec* p) {
     return p;
 }
 // Sorts polygons back to front.
-int fn_80039CA0(TFHPolyEntry** a, TFHPolyEntry** b) {
+int SortBackToFront(TFHPolyEntry** a, TFHPolyEntry** b) {
     f32 d = (*b)->mDepth - (*a)->mDepth;
     if (d > 0.0f) {
         return 1;
@@ -2207,7 +2210,7 @@ int fn_80039CA0(TFHPolyEntry** a, TFHPolyEntry** b) {
     return 0;
 }
 // Sorts polygons by their transform's layer, then front to back.
-int fn_80039CDC(TFHPolyEntry** a, TFHPolyEntry** b) {
+int SortByLayer(TFHPolyEntry** a, TFHPolyEntry** b) {
     TFHPolyEntry* pa = *a;
     TFHPolyEntry* pb = *b;
     int lb = *(int*)((u8*)pb->mTransform + 0x10C);

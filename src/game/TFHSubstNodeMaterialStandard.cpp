@@ -31,10 +31,10 @@ struct TFHDrawEntry {
     /* 0xC */ u32 mC;
 };
 extern "C" {
-void fn_80037C14(TFHSubstNode* node, int arg);
-u32 fn_8003880C(u8 mask);
-u32 fn_800388C8(u8 mask, Vec* pos, f32 range);
-Color* fn_80038784(u8 mask);
+void QueueNodeUpdate(TFHSubstNode* node, int arg);
+u32 LoadMaskLights(u8 mask);
+u32 LoadMaskSpecularLights(u8 mask, Vec* pos, f32 range);
+Color* MaskAmbient(u8 mask);
 extern const int lbl_800F4E50[]; // TEV mode of each texture blend mode
 extern TFHDrawEntry lbl_8046AAC0[];
 extern u32 lbl_804D81FC;
@@ -308,7 +308,7 @@ void TFHSubstNodeMaterialStandard::SetupTev(TFHTevState* state) {
     } else {
         amb = GetNode()->mAmbColors;
     }
-    Color* scene = fn_80038784(lights);
+    Color* scene = MaskAmbient(lights);
     Color ambient;
     ambient.r = scene->r * amb->r / 255;
     ambient.g = scene->g * amb->g / 255;
@@ -317,7 +317,7 @@ void TFHSubstNodeMaterialStandard::SetupTev(TFHTevState* state) {
     GXSetNumChans(1);
     u32 mask = 0;
     if (GetNode()->mLit) {
-        mask = fn_8003880C(lights);
+        mask = LoadMaskLights(lights);
     }
     if (GetNode()->mLit) {
         GXSetChanAmbColor(4, GXColorOf(ambient));
@@ -368,7 +368,7 @@ void TFHSubstNodeMaterialStandard::SetupTev(TFHTevState* state) {
         pos.x = m[0][3];
         pos.y = m[1][3];
         pos.z = m[2][3];
-        u32 specMask = fn_800388C8(lights, &pos, GetNode()->mSpecRange);
+        u32 specMask = LoadMaskSpecularLights(lights, &pos, GetNode()->mSpecRange);
         if (specMask != 0) {
             GXSetNumChans(2);
             GXSetChanAmbColor(5, sSpecularAmbient);
@@ -487,17 +487,17 @@ void TFHSubstNodeMaterialStandard::Update() {}
 
 void TFHSubstNodeMaterialStandard::Vfunc24() {
     if (mLayerC != 0 && mLayerC->mTex != 0) {
-        fn_80037C14(mLayerC->mTex, 0);
+        QueueNodeUpdate(mLayerC->mTex, 0);
     }
     if (mTexB != 0 && mTexB->mTex != 0) {
-        fn_80037C14(mTexB->mTex, 0);
+        QueueNodeUpdate(mTexB->mTex, 0);
     }
     if (mLayerA != 0 && mLayerA->mTex != 0) {
-        fn_80037C14(mLayerA->mTex, 0);
+        QueueNodeUpdate(mLayerA->mTex, 0);
     }
     for (int i = GetNode()->mSlotCount - 1; i >= 0; i--) {
         if (mSlots[i].mTex != 0) {
-            fn_80037C14(mSlots[i].mTex, 0);
+            QueueNodeUpdate(mSlots[i].mTex, 0);
         }
     }
 }

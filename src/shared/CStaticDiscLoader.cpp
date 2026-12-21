@@ -14,10 +14,10 @@
 
 extern "C" {
 void fn_8002D1BC(int n); // the progress (main.dol)
-void fn_80038CFC(int file, int b, void* data, int heap, int a);
-void fn_80038F34(int file, int b, void* data);
-void* fn_80036B6C(u32 key, SerLoader* loader, void* buffer, int size, int align, int flag);
-void fn_80036F30();
+void LoadModuleFile(int file, int b, void* data, int heap, int a);
+void LoadRequiredModuleFile(int file, int b, void* data);
+void* LoadModule(u32 key, SerLoader* loader, void* buffer, int size, int align, int flag);
+void UnloadNonFieldModules();
 extern int lbl_804D6DA4;         // nonzero: two players
 extern SerMemSegment lbl_8016EDA4[]; // main.dol's built-in resource blocks
 extern SerMemSegment lbl_8016EDFC[];
@@ -48,8 +48,8 @@ void fn_3_617A0(int file, int b, void* data);
 }
 
 static PackInfo::Param sParams[8] = {
-    {(u32)fn_3_61748, 4}, {(u32)fn_3_61748, 4}, {(u32)fn_3_61748, 4}, {(u32)fn_80038F34, 4},
-    {(u32)fn_80038F34, 4}, {(u32)fn_3_61770, 4}, {(u32)fn_3_617A0, 4}, {(u32)fn_80038F34, 4},
+    {(u32)fn_3_61748, 4}, {(u32)fn_3_61748, 4}, {(u32)fn_3_61748, 4}, {(u32)LoadRequiredModuleFile, 4},
+    {(u32)LoadRequiredModuleFile, 4}, {(u32)fn_3_61770, 4}, {(u32)fn_3_617A0, 4}, {(u32)LoadRequiredModuleFile, 4},
 };
 static PackInfo sPack = {0x8EF, 8, sParams};
 
@@ -69,22 +69,22 @@ void CStaticDiscLoader::Start() {
 // Frees the static pack (leaving the game).
 extern "C" void fn_3_61568() {
     AppearanceCCreature::ReleaseHeaps();
-    fn_80036F30();
+    UnloadNonFieldModules();
     sLoaded = 0;
 }
 
 void CStaticDiscLoader::OnFinished() {
     {
         SerLoaderMem loader(lbl_8016EDA4);
-        fn_80036B6C(0x70000001, &loader, 0, 0, 2, 1);
+        LoadModule(0x70000001, &loader, 0, 0, 2, 1);
     }
     {
         SerLoaderMem loader(lbl_8016EDFC);
-        fn_80036B6C(0x70000002, &loader, 0, 0, 2, 1);
+        LoadModule(0x70000002, &loader, 0, 0, 2, 1);
     }
     {
         SerLoaderMem loader(lbl_8016EE54);
-        fn_80036B6C(0x70000003, &loader, 0, 0, 2, 1);
+        LoadModule(0x70000003, &loader, 0, 0, 2, 1);
     }
     sLoaded = 1;
 }
@@ -109,7 +109,7 @@ extern "C" void fn_3_61748(int file, int b, void* data) {
 }
 
 extern "C" void fn_3_61770(int file, int b, void* data) {
-    fn_80038CFC(file, b, data, 2, 1);
+    LoadModuleFile(file, b, data, 2, 1);
     fn_8002D1BC(5);
 }
 
@@ -117,7 +117,7 @@ extern "C" void fn_3_617A0(int file, int b, void* data) {
     if (!lbl_804D6DA4) {
         fn_80018378(data);
     } else {
-        fn_80038CFC(file, b, data, 2, 1);
+        LoadModuleFile(file, b, data, 2, 1);
     }
     fn_8002D1BC(5);
 }

@@ -6,9 +6,9 @@ extern "C" f32 PSVECMag(const Vec3* v);
 
 extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
-extern "C" EffectModel* fn_80036FB8(u32 id, int a, int b, int c); // create a model (main.dol)
-extern "C" void fn_80037130(EffectModel* model);                  // (main.dol)
-extern "C" void fn_800370C8(EffectModel* model);                  // free a model (main.dol)
+extern "C" EffectModel* CreateModuleInstance(u32 id, int a, int b, int c); // create a model (main.dol)
+extern "C" void AddToDrawList(EffectModel* model);                  // (main.dol)
+extern "C" void DestroyInstance(EffectModel* model);                  // free a model (main.dol)
 extern "C" void fn_8003A4E8(EffectModel* model, u32 flags, int a, EffectModelInstance* inst); // attach (main.dol)
 
 static const u8 sUnused[8] = {0xEB, 0xEB, 0xEB, 0xE6, 0x10, 0x10, 0x10, 0x10};
@@ -22,17 +22,17 @@ EffectCCrBeam::EffectCCrBeam(const EffectSpec* spec, CCreature* from, u16 target
 
 EffectCCrBeam::~EffectCCrBeam() {
     if (mBeam) {
-        fn_800370C8(mBeam);
+        DestroyInstance(mBeam);
         mBeam = 0;
     }
 }
 
 u8 EffectCCrBeam::Draw(void* scene) {
-    mBeam = fn_80036FB8(0x70000009, 0, 0, 4);
+    mBeam = CreateModuleInstance(0x70000009, 0, 0, 4);
     if (!mBeam) {
         return 0;
     }
-    fn_80037130(mBeam);
+    AddToDrawList(mBeam);
     mBeam->Instance()->mShown = 0;
     if (!EffectCCr::Draw(scene)) {
         return 0;

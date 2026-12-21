@@ -15,8 +15,8 @@ void fn_8001C124(void);
 void fn_8002A708(void);
 void fn_8002CBE4(void);
 void fn_80030AB0(void);
-void fn_800375F4(void);
-void fn_800376C0(void);
+void UpdateAnimGroups(void);
+void PrepareFrameDraw(void);
 }
 #define TASK_COUNT 10
 
@@ -25,8 +25,8 @@ static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_8001C124, NULL, 0xD3, 2},
     {(void*)fn_800154E4, NULL, 0xC8, 2},
     {(void*)fn_8000A1A8, NULL, 0xD2, 2},
-    {(void*)fn_800375F4, NULL, 0xDC, 2},
-    {(void*)fn_800376C0, NULL, 0xEB, 2},
+    {(void*)UpdateAnimGroups, NULL, 0xDC, 2},
+    {(void*)PrepareFrameDraw, NULL, 0xEB, 2},
     {(void*)fn_80030AB0, NULL, 0xEF, 2},
     {(void*)fn_8002CBE4, NULL, 0xF0, 2},
     {(void*)fn_8000D768, NULL, 0xF1, 2},
@@ -50,8 +50,8 @@ void fn_8001C124(void);
 void fn_8002CBE4(void);
 void fn_80030AB0(void);
 void fn_80031A0C(void);
-void fn_800375F4(void);
-void fn_800376C0(void);
+void UpdateAnimGroups(void);
+void PrepareFrameDraw(void);
 }
 #define TASK_COUNT 19
 
@@ -68,9 +68,9 @@ static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_2_76184, NULL, 0xC4, 2},
     {(void*)fn_800154E4, NULL, 0xC8, 2},
     {(void*)fn_8000A1A8, NULL, 0xD2, 2},
-    {(void*)fn_800375F4, NULL, 0xDC, 2},
+    {(void*)UpdateAnimGroups, NULL, 0xDC, 2},
     {(void*)AppearanceCCreature::UpdateAll, NULL, 0xE6, 2},
-    {(void*)fn_800376C0, NULL, 0xEB, 2},
+    {(void*)PrepareFrameDraw, NULL, 0xEB, 2},
     {(void*)fn_80030AB0, NULL, 0xEF, 2},
     {(void*)fn_8002CBE4, NULL, 0xF0, 2},
     {(void*)fn_8000D768, NULL, 0xF1, 2},
@@ -94,8 +94,8 @@ void fn_8001C124(void);
 void fn_8002CBE4(void);
 void fn_80030AB0(void);
 void fn_80031A0C(void);
-void fn_800375F4(void);
-void fn_800376C0(void);
+void UpdateAnimGroups(void);
+void PrepareFrameDraw(void);
 }
 #define TASK_COUNT 19
 
@@ -112,9 +112,9 @@ static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_3_5A52C, NULL, 0xC4, 2},
     {(void*)fn_800154E4, NULL, 0xC8, 2},
     {(void*)fn_8000A1A8, NULL, 0xD2, 2},
-    {(void*)fn_800375F4, NULL, 0xDC, 2},
+    {(void*)UpdateAnimGroups, NULL, 0xDC, 2},
     {(void*)AppearanceCCreature::UpdateAll, NULL, 0xE6, 2},
-    {(void*)fn_800376C0, NULL, 0xEB, 2},
+    {(void*)PrepareFrameDraw, NULL, 0xEB, 2},
     {(void*)fn_80030AB0, NULL, 0xEF, 2},
     {(void*)fn_8002CBE4, NULL, 0xF0, 2},
     {(void*)fn_8000D768, NULL, 0xF1, 2},

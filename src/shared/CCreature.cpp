@@ -2278,7 +2278,7 @@ extern "C" {
 void UpdateShownStats(CCreature* c);
 void UpdateGuardLook(CCreature* c);
 void fn_3_3D6B0(void* p);
-void fn_800398CC(f32 sight); // (main.dol, placeholder)
+void SetScreenFade(f32 sight); // (main.dol, placeholder)
 void ClampHeldFacing(CCreature* c);
 void TurnShownFacing(CCreature* c);
 }
@@ -2319,7 +2319,7 @@ void CCreature::VDC() {
                 mFadeStep = 0.0f;
             }
         }
-        fn_800398CC(mFade);
+        SetScreenFade(mFade);
     }
     if (mFlags21 & 0x10) {
         mFlags36D |= 2;

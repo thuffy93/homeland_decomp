@@ -14,9 +14,9 @@ extern "C" {
 double fmod(double x, double y);
 void* fn_800182A8(int heap, u32 size);                         // heap block (main.dol)
 void fn_80018378(void* block);                                 // free a heap block (main.dol)
-struct Model* fn_80036FB8(int id, void* block, u32 size, int a); // load a model (main.dol)
-void fn_80037130(struct Model* model);                         // (main.dol)
-void fn_800370C8(struct Model* model);                         // destroy a model (main.dol)
+struct Model* CreateModuleInstance(int id, void* block, u32 size, int a); // load a model (main.dol)
+void AddToDrawList(struct Model* model);                         // (main.dol)
+void DestroyInstance(struct Model* model);                         // destroy a model (main.dol)
 void fn_8003A888(struct Model* model, int a);                  // (main.dol)
 void fn_8003A8D0(struct Model* model, const struct Rgba* color);     // tint (main.dol)
 void fn_80031090(int layer, const Color* color, int frames);   // screen tint (main.dol)
@@ -213,12 +213,12 @@ void MotionStateCCSpellDoppelganger::Update(CCreature* owner) {
 
 void MotionStateCCSpellDoppelganger::Exit(CCreature* owner) {
     if (sMainModel) {
-        fn_800370C8(sMainModel);
+        DestroyInstance(sMainModel);
         sMainModel = 0;
     }
     for (u32 i = 0; i < 40; i++) {
         if (sModels[i]) {
-            fn_800370C8(sModels[i]);
+            DestroyInstance(sModels[i]);
             sModels[i] = 0;
         }
     }
@@ -233,21 +233,21 @@ void MotionStateCCSpellDoppelganger::CreateModels(CCreature* owner) {
     sTick = 0;
     Rgba tint = Tint();
     for (u32 i = 0; i < 40; i++) {
-        Model* model = fn_80036FB8(0x69C, sBlocks[i], 0x400, 4);
+        Model* model = CreateModuleInstance(0x69C, sBlocks[i], 0x400, 4);
         if (!model) {
             HANG();
         }
-        fn_80037130(model);
+        AddToDrawList(model);
         sModels[i] = model;
         model->Instance()->mShown = 0;
         fn_8003A888(model, 1);
         fn_8003A8D0(model, &tint);
     }
-    sMainModel = fn_80036FB8(0x69C, sMainBlock, 0x400, 4);
+    sMainModel = CreateModuleInstance(0x69C, sMainBlock, 0x400, 4);
     if (!sMainModel) {
         HANG();
     }
-    fn_80037130(sMainModel);
+    AddToDrawList(sMainModel);
     sMainModel->Instance()->mShown = 0;
 }
 

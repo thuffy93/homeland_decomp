@@ -18,9 +18,9 @@ double atan2(double y, double x);
 
 // The renderer (unk_80036870).
 extern "C" {
-void fn_80037900(TFHSubstNode* node, int arg); // updates node
-bool fn_80037A88(TFHSubstNode* node);          // queues node again
-void fn_80037C14(TFHSubstNode* node, int arg);
+void QueueVisibleNodeUpdate(TFHSubstNode* node, int arg); // updates node
+bool QueueNodeResubmit(TFHSubstNode* node);          // queues node again
+void QueueNodeUpdate(TFHSubstNode* node, int arg);
 }
 extern TFHSubstNodeObjectCamera* gTFHCamera;
 extern Mtx gTFHViewMtx;
@@ -321,18 +321,18 @@ void TFHSubstNodeTransform::Update() {
     SetUpdated();
     for (int i = mNode->mRefCountA - 1; i >= 0; i--) {
         if (mChildren[i] != 0) {
-            fn_80037900(mChildren[i], 0);
+            QueueVisibleNodeUpdate(mChildren[i], 0);
         }
     }
     if (mObject != 0) {
-        fn_80037900(mObject, 0);
+        QueueVisibleNodeUpdate(mObject, 0);
     }
 }
 
 bool TFHSubstNodeTransform::Defer() {
     if (mRetries < 10) {
         mRetries++;
-        return fn_80037A88(this);
+        return QueueNodeResubmit(this);
     }
     return false;
 }
@@ -340,11 +340,11 @@ bool TFHSubstNodeTransform::Defer() {
 void TFHSubstNodeTransform::Vfunc24() {
     for (int i = mNode->mRefCountA - 1; i >= 0; i--) {
         if (mChildren[i] != 0) {
-            fn_80037C14(mChildren[i], 0);
+            QueueNodeUpdate(mChildren[i], 0);
         }
     }
     if (mObject != 0) {
-        fn_80037C14(mObject, 0);
+        QueueNodeUpdate(mObject, 0);
     }
 }
 

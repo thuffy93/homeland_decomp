@@ -157,21 +157,21 @@ s64 OSGetTime();
 double sin(double);
 double cos(double);
 MenuStack* fn_80015538(int player);
-void fn_80038E44(int file, int b, void* pack, int heap, u8 must);
-void fn_80038CFC(int file, int b, void* data, int heap, u8 must);
-void* fn_80036B6C(u32 id, DataStream* stream, void* buffer, u32 size, int heap, u8 must);
-SceneModel* fn_80036FB8(u32 id, int a, int b, int heap); // creates a model
-void fn_80037130(SceneModel* model);
-void fn_800370C8(SceneModel* model); // frees a model
-SceneModelGroup* fn_80037250(u32 id, int a, int b, int heap);
-void fn_800373BC(SceneModelGroup* group);
-void fn_80037360(SceneModelGroup* group);
+void LoadModulePack(int file, int b, void* pack, int heap, u8 must);
+void LoadModuleFile(int file, int b, void* data, int heap, u8 must);
+void* LoadModule(u32 id, DataStream* stream, void* buffer, u32 size, int heap, u8 must);
+SceneModel* CreateModuleInstance(u32 id, int a, int b, int heap); // creates a model
+void AddToDrawList(SceneModel* model);
+void DestroyInstance(SceneModel* model); // frees a model
+SceneModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap);
+void StartAnimGroup(SceneModelGroup* group);
+void DestroyAnimGroup(SceneModelGroup* group);
 void fn_800322AC(SceneModelGroup* group, SceneModel* model);
 void fn_80036EAC(int heap);
 void fn_8003A888(SceneModel* model, int a);
 void fn_8003A9F4(SceneModel* model, int a);
 void fn_8003A8D0(SceneModel* model, RGBA* color);
-void fn_80039B68(void* pos); // to the screen
+void ProjectToScreen(void* pos); // to the screen
 Color fn_80007D08(const Color& a, const Color& b, f32 t); // colour lerp
 void fn_8003052C(int texture, const void* uv, f32 x, f32 y, f32 z);
 void fn_8002FF78();
@@ -255,11 +255,11 @@ static f32 sYawBoy = -59.65f;
 static f32 sYawGirl = 59.65f;
 
 static void LoadPackA(int file, int b, void* pack) {
-    fn_80038E44(file, b, pack, 5, 1);
+    LoadModulePack(file, b, pack, 5, 1);
 }
 
 static void LoadPackB(int file, int b, void* data) {
-    fn_80038CFC(file, b, data, 5, 1);
+    LoadModuleFile(file, b, data, 5, 1);
 }
 
 struct PackLoad {
@@ -350,7 +350,7 @@ void ModeStartCreatePlayData::Enter() {
     gTaskDrawManager.SetState(4, 1);
     {
         SerLoaderMem loader(lbl_8016EF28);
-        fn_80036B6C(0x70000004, (DataStream*)&loader, 0, 0, 5, 1);
+        LoadModule(0x70000004, (DataStream*)&loader, 0, 0, 5, 1);
     }
     sprintf(mFileName, "%s%010u", lbl_800F4350, (u32)(OSGetTime() & 0xFFFFFFFF));
     memset(mName, 0, 0xD);
@@ -392,7 +392,7 @@ extern "C" void fn_1_35F8() {
     if (m->mCamera && m->mNameFade > 0.0f) {
         u8 alpha = 255.0f * m->mNameFade;
         Pos3 pos = m->mChars[m->mGender]->Instance()->mPos;
-        fn_80039B68(&pos);
+        ProjectToScreen(&pos);
         pos.y += 40.0f;
         fn_8002FF78();
         lbl_804D7CDC = 320;
@@ -516,60 +516,60 @@ void ModeStartCreatePlayData::Setup() {
     mCamPitch = -16.1f;
     mCamYaw = 0.0f;
     mSlide = 0.0f;
-    mCamera = fn_80036FB8(0x70000007, 0, 0, 5);
+    mCamera = CreateModuleInstance(0x70000007, 0, 0, 5);
     if (!mCamera) {
         HANG();
     }
-    fn_80037130(mCamera);
+    AddToDrawList(mCamera);
     gTFHCamera = mCamera->Part(4);
     Pos3 lightPos = {0.0f, 10000.0f, 10000.0f};
-    mLights[0] = fn_80036FB8(0x70000005, 0, 0, 5);
+    mLights[0] = CreateModuleInstance(0x70000005, 0, 0, 5);
     if (!mLights[0]) {
         HANG();
     }
-    fn_80037130(mLights[0]);
+    AddToDrawList(mLights[0]);
     SceneInst* inst = mLights[0]->Instance();
     inst->mPos.x = lightPos.x;
     inst->mPos.y = lightPos.y;
     inst->mPos.z = lightPos.z;
-    mLights[1] = fn_80036FB8(0x70000006, 0, 0, 5);
+    mLights[1] = CreateModuleInstance(0x70000006, 0, 0, 5);
     if (!mLights[1]) {
         HANG();
     }
-    fn_80037130(mLights[1]);
+    AddToDrawList(mLights[1]);
     mLights[0]->Part(2)->mKind = 1;
     mLights[1]->Part(1)->mKind = 1;
     mLights[0]->Part(2)->mColor = sLightDark;
     mLights[1]->Part(1)->mColor = sLightGrey;
-    mLights[2] = fn_80036FB8(0x70000005, 0, 0, 5);
+    mLights[2] = CreateModuleInstance(0x70000005, 0, 0, 5);
     if (!mLights[2]) {
         HANG();
     }
-    fn_80037130(mLights[2]);
+    AddToDrawList(mLights[2]);
     inst = mLights[2]->Instance();
     inst->mPos.x = lightPos.x;
     inst->mPos.y = lightPos.y;
     inst->mPos.z = lightPos.z;
-    mLights[3] = fn_80036FB8(0x70000006, 0, 0, 5);
+    mLights[3] = CreateModuleInstance(0x70000006, 0, 0, 5);
     if (!mLights[3]) {
         HANG();
     }
-    fn_80037130(mLights[3]);
+    AddToDrawList(mLights[3]);
     mLights[2]->Part(2)->mKind = 2;
     mLights[3]->Part(1)->mKind = 2;
     mLights[2]->Part(2)->mColor = sLightDark;
     mLights[3]->Part(1)->mColor = sLightGrey;
-    mLights[4] = fn_80036FB8(0x70000005, 0, 0, 5);
+    mLights[4] = CreateModuleInstance(0x70000005, 0, 0, 5);
     if (!mLights[4]) {
         HANG();
     }
-    fn_80037130(mLights[4]);
+    AddToDrawList(mLights[4]);
     mLights[4]->Part(2)->mKind = 1;
-    mStage = fn_80036FB8(0x13D4, 0, 0, 5);
+    mStage = CreateModuleInstance(0x13D4, 0, 0, 5);
     if (!mStage) {
         HANG();
     }
-    fn_80037130(mStage);
+    AddToDrawList(mStage);
     inst = mStage->Instance();
     inst->mPos.x = 0.0f;
     inst->mPos.y = 0.0f;
@@ -577,11 +577,11 @@ void ModeStartCreatePlayData::Setup() {
     mStage->mShow = 2;
     for (u32 i = 0; i < 2; i++) {
         const CharSpec* spec = &sChars[i];
-        mChars[i] = fn_80036FB8(spec->mModel, 0, 0, 5);
+        mChars[i] = CreateModuleInstance(spec->mModel, 0, 0, 5);
         if (!mChars[i]) {
             HANG();
         }
-        fn_80037130(mChars[i]);
+        AddToDrawList(mChars[i]);
         inst = mChars[i]->Instance();
         inst->mPos.x = spec->mPos.x;
         inst->mPos.y = spec->mPos.y;
@@ -596,11 +596,11 @@ void ModeStartCreatePlayData::Setup() {
         mChars[i]->mScale = lbl_1_rodata_48[spec->mKind].mScale;
         mChars[i]->m20 = 1.0f;
         mAnims[i] = 0;
-        mStands[i] = fn_80036FB8(spec->mStand, 0, 0, 5);
+        mStands[i] = CreateModuleInstance(spec->mStand, 0, 0, 5);
         if (!mStands[i]) {
             HANG();
         }
-        fn_80037130(mStands[i]);
+        AddToDrawList(mStands[i]);
         inst = mStands[i]->Instance();
         inst->mPos.x = spec->mStandPos.x;
         inst->mPos.y = spec->mStandPos.y;
@@ -622,44 +622,44 @@ void ModeStartCreatePlayData::Teardown() {
         mText = 0;
     }
     if (mCamera) {
-        fn_800370C8(mCamera);
+        DestroyInstance(mCamera);
         mCamera = 0;
     }
     if (mLights[0]) {
-        fn_800370C8(mLights[0]);
+        DestroyInstance(mLights[0]);
         mLights[0] = 0;
     }
     if (mLights[1]) {
-        fn_800370C8(mLights[1]);
+        DestroyInstance(mLights[1]);
         mLights[1] = 0;
     }
     if (mLights[2]) {
-        fn_800370C8(mLights[2]);
+        DestroyInstance(mLights[2]);
         mLights[2] = 0;
     }
     if (mLights[3]) {
-        fn_800370C8(mLights[3]);
+        DestroyInstance(mLights[3]);
         mLights[3] = 0;
     }
     if (mLights[4]) {
-        fn_800370C8(mLights[4]);
+        DestroyInstance(mLights[4]);
         mLights[4] = 0;
     }
     if (mStage) {
-        fn_800370C8(mStage);
+        DestroyInstance(mStage);
         mStage = 0;
     }
     for (u32 i = 0; i < 2; i++) {
         if (mChars[i]) {
-            fn_800370C8(mChars[i]);
+            DestroyInstance(mChars[i]);
             mChars[i] = 0;
         }
         if (mAnims[i]) {
-            fn_80037360(mAnims[i]);
+            DestroyAnimGroup(mAnims[i]);
             mAnims[i] = 0;
         }
         if (mStands[i]) {
-            fn_800370C8(mStands[i]);
+            DestroyInstance(mStands[i]);
             mStands[i] = 0;
         }
     }
@@ -701,14 +701,14 @@ void ModeStartCreatePlayData::Input() {
 void ModeStartCreatePlayData::SetAnims() {
     for (u32 i = 0; i < 2; i++) {
         if (mAnims[i]) {
-            fn_80037360(mAnims[i]);
+            DestroyAnimGroup(mAnims[i]);
             mAnims[i] = 0;
         }
-        mAnims[i] = fn_80037250(i == mGender ? sChars[i].mPickedAnim : sChars[i].mAnim, 0, 0, 5);
+        mAnims[i] = CreateAnimGroup(i == mGender ? sChars[i].mPickedAnim : sChars[i].mAnim, 0, 0, 5);
         if (!mAnims[i]) {
             HANG();
         }
-        fn_800373BC(mAnims[i]);
+        StartAnimGroup(mAnims[i]);
         fn_800322AC(mAnims[i], mChars[i]);
         mAnims[i]->mAnim->mLoop = 1;
     }

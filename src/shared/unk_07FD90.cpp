@@ -120,7 +120,7 @@ void fn_8001878C(mpsStream* s, void* out, u32 size);
 void fn_800320F4(bool a, bool b, int c, int d); // u8 in main.dol; this caller passes the bools unmasked
 Color fn_8002E7E0(u16 a);
 void fn_800397FC(int a);
-void fn_80039B68(Vec3* pos); // to the screen (main.dol)
+void ProjectToScreen(Vec3* pos); // to the screen (main.dol)
 void fn_3_158C8(void* map, u16 id, u8 a, int b);
 void fn_3_15764(void* map, u16 id);
 void FieldSetAnimSpeed__FP11CameraFieldUsf(CameraField* field, u16 id, f32 a);
@@ -728,7 +728,7 @@ extern "C" void PsOn_02AD(const void* msg) {
     }
     Vec3 joint;
     model->GetJoint(&joint, M(u8, 0xC));
-    fn_80039B68(&joint);
+    ProjectToScreen(&joint);
     TexPoint at((int)joint.x, (int)joint.y);
     fn_800313DC(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
@@ -742,7 +742,7 @@ extern "C" void PsOn_02AE(const void* msg) {
     }
     Vec3 joint;
     model->GetJoint(&joint, M(u8, 0xC));
-    fn_80039B68(&joint);
+    ProjectToScreen(&joint);
     TexPoint at((int)joint.x, (int)joint.y);
     fn_800313DC(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
@@ -751,7 +751,7 @@ extern "C" void PsOn_02AF(const void* msg) {
     Vec2 p;
     RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 0xA), &p);
     EffectScale w = {p.x, 0.0f, p.y}; // (plain data: its template is in .rodata)
-    fn_80039B68((Vec3*)&w);
+    ProjectToScreen((Vec3*)&w);
     TexPoint at((int)w.x, (int)w.y);
     fn_800313DC(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
@@ -760,7 +760,7 @@ extern "C" void PsOn_02B0(const void* msg) {
     Vec2 p;
     RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 0xA), &p);
     EffectScale w = {p.x, 0.0f, p.y}; // (plain data: its template is in .rodata)
-    fn_80039B68((Vec3*)&w);
+    ProjectToScreen((Vec3*)&w);
     TexPoint at((int)w.x, (int)w.y);
     fn_800313DC(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }

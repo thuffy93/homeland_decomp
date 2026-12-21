@@ -83,7 +83,7 @@ public:
 
 extern TFHModelList lbl_80461DEC;
 
-// A three-word argument block for fn_80037D90 (unk_80036870).
+// A three-word argument block for CallQueuedNodes (unk_80036870).
 struct TFHRenderArgs {
     u32 m0;
     u32 m4;
@@ -93,9 +93,9 @@ struct TFHRenderArgs {
 static TFHRenderArgs sRenderArgs = {0, 0x20, 0};
 
 extern "C" {
-void fn_80037900(TFHSubstNode* node, int arg);
-void fn_80037C14(TFHSubstNode* node, int arg);
-void fn_80037D90(TFHRenderArgs* args);
+void QueueVisibleNodeUpdate(TFHSubstNode* node, int arg);
+void QueueNodeUpdate(TFHSubstNode* node, int arg);
+void CallQueuedNodes(TFHRenderArgs* args);
 
 int fn_8003A618(TFHModelSubstance* m, TFHModule* module, u32* heap);
 void fn_8003A7B8(TFHModelSubstance* m);
@@ -149,15 +149,15 @@ extern "C" void fn_8003A418(TFHModelSubstance* m, u32 variant) {
 
 extern "C" void fn_8003A458(TFHModelSubstance* m) {
     if (m->mNodes) {
-        fn_80037C14(m->mNodes[0], 0);
+        QueueNodeUpdate(m->mNodes[0], 0);
         TFHRenderArgs args = sRenderArgs;
-        fn_80037D90(&args);
+        CallQueuedNodes(&args);
     }
 }
 
 extern "C" void fn_8003A4B4(TFHModelSubstance* m) {
     if (m->mNodes) {
-        fn_80037900(m->mNodes[0], 0);
+        QueueVisibleNodeUpdate(m->mNodes[0], 0);
     }
 }
 

@@ -13,11 +13,11 @@
 extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
 extern "C" {
-EffectModel* fn_80036FB8(u32 id, int a, int b, int c);      // create a model (main.dol)
-void fn_80037130(EffectModel* model);                       // (main.dol)
-EffectModelGroup* fn_80037250(u32 id, int a, int b, int c); // create a model group (main.dol)
+EffectModel* CreateModuleInstance(u32 id, int a, int b, int c);      // create a model (main.dol)
+void AddToDrawList(EffectModel* model);                       // (main.dol)
+EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int c); // create a model group (main.dol)
 void fn_8003238C(EffectModelGroup* group);
-void fn_800373BC(EffectModelGroup* group);
+void StartAnimGroup(EffectModelGroup* group);
 void fn_8003A418(EffectModel* model, int layer);
 void fn_8003A8D0(EffectModel* model, Color* color, int additive);
 }
@@ -95,13 +95,13 @@ u8 EffectCCr::Draw(void* scene) {
     GetRotation(&rot);
     EffectScale scale;
     GetScale(&scale);
-    mModel = fn_80037250(mId, 0, 0, 4);
+    mModel = CreateAnimGroup(mId, 0, 0, 4);
     if (mModel) {
         fn_8003238C(mModel);
         if (!mModel->mCount) {
             return 0;
         }
-        fn_800373BC(mModel);
+        StartAnimGroup(mModel);
         if (mPersist) {
             TFHSubstNodeAnimation* anim = mModel->mAnim;
             anim->mTime = *(f32*)((u8*)anim->mNode + 0x14);
@@ -112,11 +112,11 @@ u8 EffectCCr::Draw(void* scene) {
             mModel->mAnim->mLoop = 1;
         }
     } else {
-        mPlain = fn_80036FB8(mId, 0, 0, 4);
+        mPlain = CreateModuleInstance(mId, 0, 0, 4);
         if (!mPlain) {
             return 0;
         }
-        fn_80037130(mPlain);
+        AddToDrawList(mPlain);
     }
     EffectModelRef it = EffectModelRef(this);
     f32 pz, py, px;

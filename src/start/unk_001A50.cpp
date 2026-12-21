@@ -5,7 +5,7 @@
 #include "game/TaskManager.h"
 
 extern "C" {
-void fn_80036870(u32 size, int count); // the model heap (main.dol)
+void InitRenderer(u32 size, int count); // the model heap (main.dol)
 void fn_80036ACC();
 void fn_8002E9A8(int slot, int id, int a); // loads a texture (main.dol)
 void fn_8002EAC8(int slot);                // frees it
@@ -15,7 +15,7 @@ void BGMInit();
 void BGMStop();
 
 extern "C" void fn_1_1A50() {
-    fn_80036870(0xC00000, 10000);
+    InitRenderer(0xC00000, 10000);
     fn_8002E9A8(0xE, 0x3B53, 2);
     gTaskProcessManager.Setup();
     gTaskDrawManager.Setup();

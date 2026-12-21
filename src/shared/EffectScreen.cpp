@@ -10,10 +10,10 @@ double __frsqrte(double);
 double atan2(double y, double x);
 double tan(double x);
 void PSVECScale(const Vec* src, Vec* dst, f32 scale);
-EffectModel* fn_80036FB8(u32 id, int a, int b, int heap); // create a model
-void fn_80037130(EffectModel* model);
-EffectModelGroup* fn_80037250(u32 id, int a, int b, int heap); // create a model group
-void fn_800373BC(EffectModelGroup* group);
+EffectModel* CreateModuleInstance(u32 id, int a, int b, int heap); // create a model
+void AddToDrawList(EffectModel* model);
+EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap); // create a model group
+void StartAnimGroup(EffectModelGroup* group);
 void fn_8003238C(EffectModelGroup* group);
 void fn_800325C4(EffectModelGroup* group, const Vec3* pos);       // place
 void fn_80032628(EffectModelGroup* group, const EffectScale* rot); // turn
@@ -69,13 +69,13 @@ u8 EffectScreen::Update() {
 }
 
 void EffectScreen::Start() {
-    mModel = fn_80037250(mId, 0, 0, 4);
+    mModel = CreateAnimGroup(mId, 0, 0, 4);
     if (mModel) {
         fn_8003238C(mModel);
         if (!mModel->mCount) {
             return;
         }
-        fn_800373BC(mModel);
+        StartAnimGroup(mModel);
         fn_80032728(mModel, mVariant);
         for (u32 i = 0; i < mModel->mCount; i++) {
             mModel->Part(i)->mFlag15 = 1;
@@ -90,11 +90,11 @@ void EffectScreen::Start() {
             mModel->mAnim->mLoop = true;
         }
     } else {
-        mPlain = fn_80036FB8(mId, 0, 0, 4);
+        mPlain = CreateModuleInstance(mId, 0, 0, 4);
         if (!mPlain) {
             return;
         }
-        fn_80037130(mPlain);
+        AddToDrawList(mPlain);
         fn_8003A418(mPlain, mVariant);
         mPlain->mFlag15 = 1;
     }

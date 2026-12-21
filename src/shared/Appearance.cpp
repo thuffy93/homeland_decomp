@@ -3,7 +3,7 @@
 #include "game/CCreature.h"
 
 extern "C" {
-void fn_800370C8(ModelSkeleton* skeleton);                     // frees a skeleton (main.dol)
+void DestroyInstance(ModelSkeleton* skeleton);                     // frees a skeleton (main.dol)
 void fn_8003A888(ModelSkeleton* skeleton);                     // (main.dol)
 void fn_8003A8D0(ModelSkeleton* skeleton, const Color* color); // tints a skeleton (main.dol)
 }
@@ -28,7 +28,7 @@ static inline void PlaceBone(ModelBone* bone, f32 x, f32 y, f32 z) {
 
 Appearance::~Appearance() {
     if (mSkeleton) {
-        fn_800370C8(mSkeleton);
+        DestroyInstance(mSkeleton);
         mSkeleton = 0;
     }
 }

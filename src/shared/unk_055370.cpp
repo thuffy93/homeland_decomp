@@ -64,12 +64,12 @@ double asin(double x);
 double sin(double x);
 double cos(double x);
 double pow(double x, double y);
-ModelSkeleton* fn_80036FB8(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
-int fn_80037130(ModelSkeleton* model);
-void fn_800370C8(ModelSkeleton* model);                         // frees a model
-void* fn_80037250(int id, void* buffer, int size, int align);   // loads an animation
-void fn_800373BC(void* anim);
-void fn_80037360(void* anim);                                   // frees an animation
+ModelSkeleton* CreateModuleInstance(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
+int AddToDrawList(ModelSkeleton* model);
+void DestroyInstance(ModelSkeleton* model);                         // frees a model
+void* CreateAnimGroup(int id, void* buffer, int size, int align);   // loads an animation
+void StartAnimGroup(void* anim);
+void DestroyAnimGroup(void* anim);                                   // frees an animation
 void fn_800322AC(void* anim, ModelSkeleton* model);
 void fn_8003A888(ModelSkeleton* model, int mode);
 void fn_8003A8D0(ModelSkeleton* model, const Color& color);
@@ -272,19 +272,19 @@ extern "C" void fn_3_553C4(TechniqueTargeting* t, CCreature* actor, const int* t
     Color color;
     *(u32*)&color = *(const u32*)&fn_3_56BF0(t); // a word copy, as the original
     for (u32 i = 0; i < 40; i++) {
-        ModelSkeleton* m = fn_80036FB8(0x69C, t->mMarkerBuffers[i], 0x400, 4);
+        ModelSkeleton* m = CreateModuleInstance(0x69C, t->mMarkerBuffers[i], 0x400, 4);
         if (!m) {
             while (true) {
             }
         }
-        fn_80037130(m);
+        AddToDrawList(m);
         t->mMarkers[i] = m;
         Root(m)->mVisible = 0;
         fn_8003A888(m, 1);
         fn_8003A8D0(m, color);
     }
-    t->mCursor = fn_80036FB8(0x69C, t->mCursorBuffer, 0x400, 4);
-    t->mCursorAnim = fn_80037250(0x69D, t->mCursorAnimBuffer, 0x400, 4);
+    t->mCursor = CreateModuleInstance(0x69C, t->mCursorBuffer, 0x400, 4);
+    t->mCursorAnim = CreateAnimGroup(0x69D, t->mCursorAnimBuffer, 0x400, 4);
     if (!t->mCursor) {
         while (true) {
         }
@@ -293,8 +293,8 @@ extern "C" void fn_3_553C4(TechniqueTargeting* t, CCreature* actor, const int* t
         while (true) {
         }
     }
-    fn_80037130(t->mCursor);
-    fn_800373BC(t->mCursorAnim);
+    AddToDrawList(t->mCursor);
+    StartAnimGroup(t->mCursorAnim);
     Root(t->mCursor)->mVisible = 0;
     fn_800322AC(t->mCursorAnim, t->mCursor);
     (*(u8**)((u8*)t->mCursorAnim + 4))[0x18] = 1;
@@ -313,16 +313,16 @@ extern "C" void fn_3_55784(TechniqueTargeting* t) {
     fn_3_575A4(t);
     fn_3_37D34(DataOf(t->mActor));
     if (t->mCursorAnim) {
-        fn_80037360(t->mCursorAnim);
+        DestroyAnimGroup(t->mCursorAnim);
         t->mCursorAnim = 0;
     }
     if (t->mCursor) {
-        fn_800370C8(t->mCursor);
+        DestroyInstance(t->mCursor);
         t->mCursor = 0;
     }
     for (u32 i = 0; i < 40; i++) {
         if (t->mMarkers[i]) {
-            fn_800370C8(t->mMarkers[i]);
+            DestroyInstance(t->mMarkers[i]);
             t->mMarkers[i] = 0;
         }
     }

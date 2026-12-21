@@ -45,12 +45,12 @@ void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
 void PSMTXMultVec(const f32 m[3][4], const Vec3* src, Vec3* dst);
 u8 fn_80006C40(int accessory); // the accessory is owned
 void fn_80021EEC(int a, PlayerPad* pad);
-EffectModel* fn_80036FB8(u32 id, int a, int b, int heap); // create a model
-void fn_80037130(EffectModel* model);
-void fn_800370C8(EffectModel* model); // free a model
-EffectModelGroup* fn_80037250(u32 id, int a, int b, int heap); // create a model group
-void fn_800373BC(EffectModelGroup* group);
-void fn_80037360(EffectModelGroup* group); // free a model group
+EffectModel* CreateModuleInstance(u32 id, int a, int b, int heap); // create a model
+void AddToDrawList(EffectModel* model);
+void DestroyInstance(EffectModel* model); // free a model
+EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap); // create a model group
+void StartAnimGroup(EffectModelGroup* group);
+void DestroyAnimGroup(EffectModelGroup* group); // free a model group
 void fn_800322AC(EffectModelGroup* group, EffectModel* model); // animate the model
 void fn_80036EAC(int heap);
 void fn_8003A570(EffectModel* model, EffectModel* parent, u32 flags); // attach to a skeleton
@@ -570,12 +570,12 @@ void CModeGameAccessory::Setup() {
     mCamFov = 10.0f;
     mCamPitch = -40.0f;
     mCamYaw = 0.0f;
-    mCamera = fn_80036FB8(0x70000007, 0, 0, 5);
+    mCamera = CreateModuleInstance(0x70000007, 0, 0, 5);
     if (!mCamera) {
         while (true) {
         }
     }
-    fn_80037130(mCamera);
+    AddToDrawList(mCamera);
     SceneCamera* cam = (SceneCamera*)mCamera->Part(4);
     gTFHCamera = cam;
     Pos3 eye = {0.0f, 0.0f, 0.0f};
@@ -601,42 +601,42 @@ void CModeGameAccessory::Setup() {
     cam->mFov = 6.2831855f * mCamFov / 360.0f;
 
     Pos3 light = {-10000.0f, 10000.0f, 10000.0f};
-    mLights[0] = fn_80036FB8(0x70000005, 0, 0, 5);
+    mLights[0] = CreateModuleInstance(0x70000005, 0, 0, 5);
     if (!mLights[0]) {
         while (true) {
         }
     }
-    fn_80037130(mLights[0]);
+    AddToDrawList(mLights[0]);
     inst = mLights[0]->Instance();
     inst->mPos.x = light.x;
     inst->mPos.y = light.y;
     inst->mPos.z = light.z;
-    mLights[1] = fn_80036FB8(0x70000006, 0, 0, 5);
+    mLights[1] = CreateModuleInstance(0x70000006, 0, 0, 5);
     if (!mLights[1]) {
         while (true) {
         }
     }
-    fn_80037130(mLights[1]);
+    AddToDrawList(mLights[1]);
     ((SceneLight*)mLights[0]->Part(2))->mKind = 1;
     ((SceneLight*)mLights[1]->Part(1))->mKind = 1;
     ((SceneLight*)mLights[0]->Part(2))->mColor = COLOR_WHITE;
     ((SceneLight*)mLights[1]->Part(1))->mColor = COLOR_WHITE;
-    mLights[2] = fn_80036FB8(0x70000005, 0, 0, 5);
+    mLights[2] = CreateModuleInstance(0x70000005, 0, 0, 5);
     if (!mLights[2]) {
         while (true) {
         }
     }
-    fn_80037130(mLights[2]);
+    AddToDrawList(mLights[2]);
     inst = mLights[2]->Instance();
     inst->mPos.x = light.x;
     inst->mPos.y = light.y;
     inst->mPos.z = light.z;
-    mLights[3] = fn_80036FB8(0x70000006, 0, 0, 5);
+    mLights[3] = CreateModuleInstance(0x70000006, 0, 0, 5);
     if (!mLights[3]) {
         while (true) {
         }
     }
-    fn_80037130(mLights[3]);
+    AddToDrawList(mLights[3]);
     ((SceneLight*)mLights[2]->Part(2))->mKind = 2;
     ((SceneLight*)mLights[3]->Part(1))->mKind = 2;
     ((SceneLight*)mLights[2]->Part(2))->mColor = COLOR_WHITE;
@@ -651,37 +651,37 @@ void CModeGameAccessory::Setup() {
 
 void CModeGameAccessory::Teardown() {
     if (mCamera) {
-        fn_800370C8(mCamera);
+        DestroyInstance(mCamera);
         mCamera = NULL;
     }
     if (mLights[0]) {
-        fn_800370C8(mLights[0]);
+        DestroyInstance(mLights[0]);
         mLights[0] = NULL;
     }
     if (mLights[1]) {
-        fn_800370C8(mLights[1]);
+        DestroyInstance(mLights[1]);
         mLights[1] = NULL;
     }
     if (mLights[2]) {
-        fn_800370C8(mLights[2]);
+        DestroyInstance(mLights[2]);
         mLights[2] = NULL;
     }
     if (mLights[3]) {
-        fn_800370C8(mLights[3]);
+        DestroyInstance(mLights[3]);
         mLights[3] = NULL;
     }
     for (u32 i = 0; i < 4; i++) {
         if (mParts[i]) {
-            fn_800370C8(mParts[i]);
+            DestroyInstance(mParts[i]);
             mParts[i] = NULL;
         }
     }
     if (mFigure) {
-        fn_800370C8(mFigure);
+        DestroyInstance(mFigure);
         mFigure = NULL;
     }
     if (mFigureAnim) {
-        fn_80037360(mFigureAnim);
+        DestroyAnimGroup(mFigureAnim);
         mFigureAnim = NULL;
     }
     fn_80036EAC(5);
@@ -877,17 +877,17 @@ void CModeGameAccessory::UpdateView(u8 a) {
             if (mWorn[i] != mShown[i]) {
                 mShown[i] = mWorn[i];
                 if (mParts[i]) {
-                    fn_800370C8(mParts[i]);
+                    DestroyInstance(mParts[i]);
                     mParts[i] = NULL;
                 }
                 if (mShown[i] != 0xFF) {
                     const PlayerMotionInfo* info = GetPlayerMotion(mShown[i]);
-                    mParts[i] = fn_80036FB8(info->mModel, 0, 0, 5);
+                    mParts[i] = CreateModuleInstance(info->mModel, 0, 0, 5);
                     if (!mParts[i]) {
                         while (true) {
                         }
                     }
-                    fn_80037130(mParts[i]);
+                    AddToDrawList(mParts[i]);
                     fn_8003A570(mParts[i], mFigure, 0x80000003);
                     const PlayerMotionPose* pose = GetPlayerMotionPose(mShown[i], FigureKind(lbl_804D6DD8));
                     EffectModel* model = mParts[i];
@@ -935,33 +935,33 @@ static inline bool HasParts(int i) {
 void CModeGameAccessory::LoadFigure() {
     for (u32 i = 0; i < 4; i++) {
         if (mParts[i]) {
-            fn_800370C8(mParts[i]);
+            DestroyInstance(mParts[i]);
             mParts[i] = NULL;
         }
         mShown[i] = 0xFF;
     }
     if (mFigure) {
-        fn_800370C8(mFigure);
+        DestroyInstance(mFigure);
         mFigure = NULL;
     }
     if (mFigureAnim) {
-        fn_80037360(mFigureAnim);
+        DestroyAnimGroup(mFigureAnim);
         mFigureAnim = NULL;
     }
     if (HasParts(lbl_804D6DD8)) {
         const FigureModel* spec = &sFigureModels[lbl_804D6DD8];
-        mFigure = fn_80036FB8(spec->mModel, 0, 0, 5);
+        mFigure = CreateModuleInstance(spec->mModel, 0, 0, 5);
         if (!mFigure) {
             while (true) {
             }
         }
-        fn_80037130(mFigure);
-        mFigureAnim = fn_80037250(spec->mAnim, 0, 0, 5);
+        AddToDrawList(mFigure);
+        mFigureAnim = CreateAnimGroup(spec->mAnim, 0, 0, 5);
         if (!mFigureAnim) {
             while (true) {
             }
         }
-        fn_800373BC(mFigureAnim);
+        StartAnimGroup(mFigureAnim);
         EffectModelInstance* inst = mFigure->Instance();
         inst->mPos.x = 0.0f;
         inst->mPos.y = 0.0f;

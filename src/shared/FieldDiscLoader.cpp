@@ -71,8 +71,8 @@ u32 fn_80023394(int file);                                    // its size
 u32 fn_80023334(int file); // the file's size
 void fn_8002D1BC(int n);
 void fn_8002EA54(int texture, void* data);
-void fn_80038CFC(int file, int b, void* data, int heap, int a);
-void* fn_80036B6C(u32 key, void* loader, void* buffer, int size, int align, int flag);
+void LoadModuleFile(int file, int b, void* data, int heap, int a);
+void* LoadModule(u32 key, void* loader, void* buffer, int size, int align, int flag);
 void fn_800397FC(int mode); // hangs unless mode is 0 or 2-7
 void fn_3_7FEF4(int map);
 void fn_3_9CF10(const char* name);
@@ -249,7 +249,7 @@ void OnModels(int file, int b, void* data) {
     SerLoader& l = loader;
     l.Read(&key, 4);
     loader.Seek(0, 1);
-    fn_80036B6C(key, &loader, 0, 0, 5, 1);
+    LoadModule(key, &loader, 0, 0, 5, 1);
     fn_80018378(data);
 }
 
@@ -285,5 +285,5 @@ void OnData6(int file, int b, void* data) {
 }
 
 void OnData3(int file, int b, void* data) {
-    fn_80038CFC(file, b, data, 5, 0);
+    LoadModuleFile(file, b, data, 5, 0);
 }

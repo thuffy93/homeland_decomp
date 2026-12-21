@@ -24,9 +24,9 @@ static const u32 sRodataHead6[2] = {6, 0};
 struct SceneModel;
 
 extern "C" {
-SceneModel* fn_80036FB8(u32 id, int a, int b, int heap); // creates a model
-void fn_800370C8(SceneModel* model);                      // frees a model
-void fn_80037130(SceneModel* model);
+SceneModel* CreateModuleInstance(u32 id, int a, int b, int heap); // creates a model
+void DestroyInstance(SceneModel* model);                      // frees a model
+void AddToDrawList(SceneModel* model);
 void fn_8003A9F4(SceneModel* model, int a);
 void fn_8002FF78();
 void fn_8002F36C();
@@ -87,9 +87,9 @@ struct BindModel {
 };
 
 extern "C" {
-BindGroup* fn_80037250(u32 id, int a, int b, int heap);
-void fn_80037360(BindGroup* group);
-void fn_800373BC(BindGroup* group);
+BindGroup* CreateAnimGroup(u32 id, int a, int b, int heap);
+void DestroyAnimGroup(BindGroup* group);
+void StartAnimGroup(BindGroup* group);
 int fn_800322AC(BindGroup* group, BindModel* model);
 }
 
@@ -216,8 +216,8 @@ void fn_3_9DBD4(BindView* v, CCreature* source, const f32* eye, const f32* at, s
         v->mMiddle = middle;
         v->mBottom = bottom;
         if (v->Running()) {
-            fn_800370C8((SceneModel*)v->mModel);
-            fn_80037360(v->mGroup);
+            DestroyInstance((SceneModel*)v->mModel);
+            DestroyAnimGroup(v->mGroup);
             v->mModel = 0;
             v->mGroup = 0;
             v->mFrame = 3;
@@ -245,8 +245,8 @@ void fn_3_9DBD4(BindView* v, CCreature* source, const f32* eye, const f32* at, s
 void fn_3_9DE0C(BindView* v, CCreature* source) {
     if (source == v->mSource) {
         v->mActive = 0;
-        fn_800370C8((SceneModel*)v->mModel);
-        fn_80037360(v->mGroup);
+        DestroyInstance((SceneModel*)v->mModel);
+        DestroyAnimGroup(v->mGroup);
         v->mModel = 0;
         v->mGroup = 0;
         u8 zoomed = Follow()->mZoomed;
@@ -279,8 +279,8 @@ void fn_3_9DED4(BindView* v) {
             f->mCur.mPitch = pitch < 0.0f ? -89.9f : 89.9f;
         }
     }
-    v->mModel = (BindModel*)fn_80036FB8(ids[0], 0, 0, 4);
-    fn_80037130((SceneModel*)v->mModel);
+    v->mModel = (BindModel*)CreateModuleInstance(ids[0], 0, 0, 4);
+    AddToDrawList((SceneModel*)v->mModel);
     Vec3 at(v->mAt[0], v->mAt[1], v->mAt[2]);
     BindNode* n = NodeOf(v->mModel);
     n->mPos[0] = at.x;
@@ -325,8 +325,8 @@ void fn_3_9DED4(BindView* v) {
     n->mScale[1] = 1.0f;
     n->mScale[2] = 1.0f;
     fn_8003A9F4((SceneModel*)v->mModel, 0);
-    v->mGroup = fn_80037250(ids[1], 0, 0, 4);
-    fn_800373BC(v->mGroup);
+    v->mGroup = CreateAnimGroup(ids[1], 0, 0, 4);
+    StartAnimGroup(v->mGroup);
     fn_800322AC(v->mGroup, v->mModel);
     v->mGroup->mAnim->mPlaying = 0;
     TFHSubstNodeAnimation* anim = v->mGroup->mAnim;
@@ -399,10 +399,10 @@ void fn_3_9E208(BindView* v) {
 void fn_3_9E374(BindView* v) {
     v->mActive = 0;
     if (v->mModel) {
-        fn_800370C8((SceneModel*)v->mModel);
+        DestroyInstance((SceneModel*)v->mModel);
     }
     if (v->mGroup) {
-        fn_80037360(v->mGroup);
+        DestroyAnimGroup(v->mGroup);
     }
     v->mModel = 0;
     v->mGroup = 0;

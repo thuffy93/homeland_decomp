@@ -10,13 +10,13 @@
 #include "game/common.h"
 
 extern "C" {
-ModelSkeleton* fn_80036FB8(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
-void* fn_80037250(int id, void* buffer, int size, int align);          // loads an animation
+ModelSkeleton* CreateModuleInstance(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
+void* CreateAnimGroup(int id, void* buffer, int size, int align);          // loads an animation
 void fn_800322AC(void* anim, ModelSkeleton* model);
-void fn_800370C8(ModelSkeleton* model); // frees a model
-void fn_80037360(void* anim);           // frees an animation
-int fn_80037130(ModelSkeleton* model);  // shows a model
-void fn_800373BC(void* anim);           // starts an animation
+void DestroyInstance(ModelSkeleton* model); // frees a model
+void DestroyAnimGroup(void* anim);           // frees an animation
+int AddToDrawList(ModelSkeleton* model);  // shows a model
+void StartAnimGroup(void* anim);           // starts an animation
 }
 
 PlayerData::PlayerData() : mAimModel(0), mAimAnim(0) {}
@@ -57,8 +57,8 @@ extern "C" ModelSkeleton* fn_3_37C64(PlayerData* data) {
         while (true) {
         }
     }
-    data->mAimModel = fn_80036FB8(0xF1, data->mAimModelBuffer, 0x400, 4);
-    data->mAimAnim = fn_80037250(0xF2, data->mAimAnimBuffer, 0x400, 4);
+    data->mAimModel = CreateModuleInstance(0xF1, data->mAimModelBuffer, 0x400, 4);
+    data->mAimAnim = CreateAnimGroup(0xF2, data->mAimAnimBuffer, 0x400, 4);
     if (!data->mAimModel) {
         while (true) {
         }
@@ -70,19 +70,19 @@ extern "C" ModelSkeleton* fn_3_37C64(PlayerData* data) {
     data->mAimModel->mShown15 = 1;
     fn_800322AC(data->mAimAnim, data->mAimModel);
     ((u8*)((void**)data->mAimAnim)[1])[0x18] = 1;
-    fn_80037130(data->mAimModel);
-    fn_800373BC(data->mAimAnim);
+    AddToDrawList(data->mAimModel);
+    StartAnimGroup(data->mAimAnim);
     return data->mAimModel;
 }
 
 // Hides it.
 extern "C" void fn_3_37D34(PlayerData* data) {
     if (data->mAimModel) {
-        fn_800370C8(data->mAimModel);
+        DestroyInstance(data->mAimModel);
         data->mAimModel = 0;
     }
     if (data->mAimAnim) {
-        fn_80037360(data->mAimAnim);
+        DestroyAnimGroup(data->mAimAnim);
         data->mAimAnim = 0;
     }
 }

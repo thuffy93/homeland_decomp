@@ -73,10 +73,10 @@ f32 PlaneHeight(const Vec3* pos, const Vec3* a, const Vec3* b, const Vec3* c);
 
 extern "C" {
 void* fn_800182A8(int heap, u32 size); // heap alloc
-TFHModelSubstance* fn_80036FB8(u32 id, void* block, u32 size, int a); // loads a model
-int fn_80037130(TFHModelSubstance* model);
-void fn_800370C8(TFHModelSubstance* model); // frees a model
-void fn_80037360(void* anim);               // frees an animation
+TFHModelSubstance* CreateModuleInstance(u32 id, void* block, u32 size, int a); // loads a model
+int AddToDrawList(TFHModelSubstance* model);
+void DestroyInstance(TFHModelSubstance* model); // frees a model
+void DestroyAnimGroup(void* anim);               // frees an animation
 void fn_80036DA8(u32 key);
 void fn_8002EAC8(int texture);
 void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y) from a Vec2
@@ -239,30 +239,30 @@ static inline u8* NodeOf(TFHModelSubstance* m, u32 i) {
 }
 
 void FieldLoadSky(CameraField* f) {
-    f->CF_MODELS[0] = fn_80036FB8(0x70000005, 0, 0, 5);
+    f->CF_MODELS[0] = CreateModuleInstance(0x70000005, 0, 0, 5);
     if (f->CF_MODELS[0] == 0) {
         HANG();
     }
-    fn_80037130(f->CF_MODELS[0]);
+    AddToDrawList(f->CF_MODELS[0]);
     FollowSetup(f, 0.0f);
-    f->CF_MODELS[1] = fn_80036FB8(0x70000006, 0, 0, 5);
+    f->CF_MODELS[1] = CreateModuleInstance(0x70000006, 0, 0, 5);
     if (f->CF_MODELS[1] == 0) {
         HANG();
     }
-    fn_80037130(f->CF_MODELS[1]);
+    AddToDrawList(f->CF_MODELS[1]);
     NodeOf(f->CF_MODELS[0], 2)[0x10] = 1;
     NodeOf(f->CF_MODELS[1], 1)[0x10] = 1;
-    f->CF_MODELS[2] = fn_80036FB8(0x70000005, 0, 0, 5);
+    f->CF_MODELS[2] = CreateModuleInstance(0x70000005, 0, 0, 5);
     if (f->CF_MODELS[2] == 0) {
         HANG();
     }
-    fn_80037130(f->CF_MODELS[2]);
+    AddToDrawList(f->CF_MODELS[2]);
     FollowSetup2(f);
-    f->CF_MODELS[3] = fn_80036FB8(0x70000006, 0, 0, 5);
+    f->CF_MODELS[3] = CreateModuleInstance(0x70000006, 0, 0, 5);
     if (f->CF_MODELS[3] == 0) {
         HANG();
     }
-    fn_80037130(f->CF_MODELS[3]);
+    AddToDrawList(f->CF_MODELS[3]);
     NodeOf(f->CF_MODELS[2], 2)[0x10] = 2;
     NodeOf(f->CF_MODELS[3], 1)[0x10] = 2;
 }
@@ -305,11 +305,11 @@ void CameraField::Release() {
     if (mObjects != 0) {
         for (u32 i = 0; i < mHead.mObjectCount; i++) {
             if (mObjects[i].mModel != 0) {
-                fn_800370C8(mObjects[i].mModel);
+                DestroyInstance(mObjects[i].mModel);
                 mObjects[i].mModel = 0;
             }
             if (mObjects[i].mAnim != 0) {
-                fn_80037360(mObjects[i].mAnim);
+                DestroyAnimGroup(mObjects[i].mAnim);
                 mObjects[i].mAnim = 0;
             }
         }
@@ -326,19 +326,19 @@ void CameraField::Release() {
     }
     mHead.mObjectCount = 0;
     if (CF_MODELS[0] != 0) {
-        fn_800370C8(CF_MODELS[0]);
+        DestroyInstance(CF_MODELS[0]);
         CF_MODELS[0] = 0;
     }
     if (CF_MODELS[1] != 0) {
-        fn_800370C8(CF_MODELS[1]);
+        DestroyInstance(CF_MODELS[1]);
         CF_MODELS[1] = 0;
     }
     if (CF_MODELS[2] != 0) {
-        fn_800370C8(CF_MODELS[2]);
+        DestroyInstance(CF_MODELS[2]);
         CF_MODELS[2] = 0;
     }
     if (CF_MODELS[3] != 0) {
-        fn_800370C8(CF_MODELS[3]);
+        DestroyInstance(CF_MODELS[3]);
         CF_MODELS[3] = 0;
     }
     CF_MODELS[0] = 0;
@@ -788,7 +788,7 @@ void CameraField::LoadFile3(SerLoader* loader, int heap) {
     }
 }
 
-// A loaded resource (fn_80036D2C): its data and the data's size.
+// A loaded resource (FindModule): its data and the data's size.
 struct ResData {
     u8 unk0[0x10];
     u32 mSize;
@@ -797,7 +797,7 @@ struct ResEntry {
     ResData* mData;
 };
 
-// An object's animation (fn_80037250).
+// An object's animation (CreateAnimGroup).
 struct FieldAnim {
     u8 unk0[4];
     TFHSubstNodeAnimation* mNode;
@@ -806,13 +806,13 @@ struct FieldAnim {
 };
 
 extern "C" {
-ResEntry* fn_80036D2C(u32 id);
+ResEntry* FindModule(u32 id);
 TFHSubstNode* fn_8003AA38(TFHModelSubstance* m, int type);
 void fn_8003A9F4(TFHModelSubstance* m, int a);
-FieldAnim* fn_80037250(u32 id, void* buffer, u32 size, int align);
-void fn_800373BC(FieldAnim* anim);
+FieldAnim* CreateAnimGroup(u32 id, void* buffer, u32 size, int align);
+void StartAnimGroup(FieldAnim* anim);
 void fn_800322AC(FieldAnim* anim, TFHModelSubstance* model);
-void fn_80037494(FieldAnim* anim);
+void StopAnimGroup(FieldAnim* anim);
 f32 fn_8001A9D8(Random* r, int lo, int hi);
 }
 
@@ -880,13 +880,13 @@ struct TFHModelList {
 extern TFHModelList<TFHModelSubstance*, 1> lbl_80461DEC;
 
 static inline u32 ResSize(u32 id) {
-    ResEntry* e = fn_80036D2C(id);
+    ResEntry* e = FindModule(id);
     ResData* d = e != 0 ? e->mData : 0;
     return d->mSize;
 }
 
 static inline ResData* ResOf(u32 id) {
-    ResEntry* e = fn_80036D2C(id);
+    ResEntry* e = FindModule(id);
     return e != 0 ? e->mData : 0;
 }
 
@@ -941,7 +941,7 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
         }
         o->mModelId = model;
         o->mAnimId = anim;
-        o->mModel = fn_80036FB8(model, 0, 0, 5);
+        o->mModel = CreateModuleInstance(model, 0, 0, 5);
         u8 animated = 0;
         if (o->mModel != 0 && fn_8003AA38(o->mModel, 2) != 0) {
             animated = 1;
@@ -963,7 +963,7 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
         if (newAnim && ResOf(anim) != 0) {
             total += ResSize(anim);
         }
-        if (o->mModel == 0 || fn_80037130(o->mModel) < 0) {
+        if (o->mModel == 0 || AddToDrawList(o->mModel) < 0) {
             continue;
         }
         total += *(u32*)((u8*)o->mModel + 0x10);
@@ -984,13 +984,13 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
         layer -= 1000;
         RootOf(o->mModel)->SetLayer(layer);
         if (anim != 0xFFFFFFFF) {
-            o->mAnim = fn_80037250(anim, 0, 0, 5);
+            o->mAnim = CreateAnimGroup(anim, 0, 0, 5);
             FieldAnim* a = (FieldAnim*)o->mAnim;
             if (a != 0) {
                 if (newAnim) {
                     total += a->mSize;
                 }
-                fn_800373BC(a);
+                StartAnimGroup(a);
                 fn_800322AC((FieldAnim*)o->mAnim, o->mModel);
                 if (animated) {
                     ((FieldAnim*)o->mAnim)->mNode->mLoop = 0;
@@ -1014,7 +1014,7 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
                 lbl_80461DEC.Remove(o->mModel);
             }
             if (o->mAnim != 0) {
-                fn_80037494((FieldAnim*)o->mAnim);
+                StopAnimGroup((FieldAnim*)o->mAnim);
             }
         }
     }
@@ -1331,7 +1331,7 @@ void FieldHideObject(CameraField* f, u16 i) {
         }
     }
     if (o->mAnim != 0) {
-        fn_80037494((FieldAnim*)o->mAnim);
+        StopAnimGroup((FieldAnim*)o->mAnim);
     }
     o->mFlags |= 0x14;
 }
@@ -1343,13 +1343,13 @@ void FieldShowObject(CameraField* f, u16 i, u8 setTime, int time) {
         return;
     }
     if (o->mModel != 0) {
-        fn_80037130(o->mModel);
+        AddToDrawList(o->mModel);
         if (fn_8003AA38(o->mModel, 2) != 0) {
             FollowAdd(&f->mHead.mFollow, o->mModel);
         }
     }
     if (o->mAnim != 0) {
-        fn_800373BC((FieldAnim*)o->mAnim);
+        StartAnimGroup((FieldAnim*)o->mAnim);
         if (o->mFlags & 1) {
             f32 ms = fn_8001A9D8(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14)));
             TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;

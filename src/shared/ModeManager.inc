@@ -79,7 +79,7 @@ u8 fn_80023B08(void);
 u8 fn_80023DA8(void);
 void fn_800252E0(void);
 void fn_800295EC(int, int, int);
-void fn_800376C0(void);
+void PrepareFrameDraw(void);
 int OSGetResetButtonState(void);
 #if defined(MODULE_ALONE)
 void fn_2_729CC(void);
@@ -258,7 +258,7 @@ void UpdateModeManager() {
             lbl_804D6FB8->Unk0C();
             fn_2_729CC();
         }
-        fn_800376C0();
+        PrepareFrameDraw();
         fn_8000D768();
         fn_2_9FC40();
         break;
@@ -271,7 +271,7 @@ void UpdateModeManager() {
             fn_8000A1A8();
             fn_2_729CC();
         }
-        fn_800376C0();
+        PrepareFrameDraw();
         fn_8000D768();
         fn_2_9FC40();
         break;

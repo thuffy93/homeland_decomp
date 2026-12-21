@@ -46,7 +46,7 @@ def main():
     pairs = [p.split('=') for p in args]
     block = {(ROOT / b).resolve() for b in (open(a.block_file).read().split() if a.block_file else [])}
     srcs = {p: p.read_bytes() for p in files()}
-    syms = {p: p.read_bytes() for p in (ROOT / 'config/GHEE91').glob('*/symbols.txt')}
+    syms = {p: p.read_bytes() for p in [ROOT / 'config/GHEE91/symbols.txt', *(ROOT / 'config/GHEE91').glob('*/symbols.txt')]}
 
     twice = [n for n, k in collections.Counter(n for _, n in pairs).items() if k > 1]
     if twice:

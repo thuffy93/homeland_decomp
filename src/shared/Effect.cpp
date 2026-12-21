@@ -11,8 +11,8 @@
 extern "C" {
 bool fn_3_93CD0(void* o);   // add to the object list (0: it is full)
 void fn_3_93DB0(void* o); // remove from the object list
-void fn_800370C8(EffectModel* model);
-void fn_80037360(EffectModelGroup* group);
+void DestroyInstance(EffectModel* model);
+void DestroyAnimGroup(EffectModelGroup* group);
 }
 
 static const u32 sUnused[2] = {0, 0};
@@ -31,11 +31,11 @@ Effect::Effect() {
 Effect::~Effect() {
     fn_3_93DB0(this);
     if (mPlain) {
-        fn_800370C8(mPlain);
+        DestroyInstance(mPlain);
         mPlain = 0;
     }
     if (mModel) {
-        fn_80037360(mModel);
+        DestroyAnimGroup(mModel);
         mModel = 0;
     }
 }

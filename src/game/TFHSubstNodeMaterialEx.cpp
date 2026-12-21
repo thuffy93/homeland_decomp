@@ -32,10 +32,10 @@ struct TFHDrawEntry {
     /* 0xC */ u32 mC;
 };
 extern "C" {
-void fn_80037C14(TFHSubstNode* node, int arg);
-u32 fn_8003880C(u8 mask);                      // the lights in mask
-u32 fn_800388C8(u8 mask, Vec* pos, f32 range); // ... near pos
-Color* fn_80038784(u8 mask);                   // the ambient color
+void QueueNodeUpdate(TFHSubstNode* node, int arg);
+u32 LoadMaskLights(u8 mask);                      // the lights in mask
+u32 LoadMaskSpecularLights(u8 mask, Vec* pos, f32 range); // ... near pos
+Color* MaskAmbient(u8 mask);                   // the ambient color
 extern TFHDrawEntry lbl_8046AAC0[];
 extern u32 lbl_804D81FC;
 extern u32 lbl_804D8200;
@@ -106,7 +106,7 @@ void TFHSubstNodeMaterialEx::Update() {}
 void TFHSubstNodeMaterialEx::Vfunc24() {
     for (int i = GetNode()->mTexCount - 1; i >= 0; i--) {
         if (mTextures[i].mTex != 0) {
-            fn_80037C14(mTextures[i].mTex, 0);
+            QueueNodeUpdate(mTextures[i].mTex, 0);
         }
     }
 }
@@ -261,7 +261,7 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
         TFHMatExA* chan = &GetNode()->mA[i];
         switch (chan->mLighting) {
         case 0:
-            GXSetChanCtrl(sChannels[i], 1, chan->mAmbSrc, chan->mMatSrc, fn_8003880C(lights), 2, 1);
+            GXSetChanCtrl(sChannels[i], 1, chan->mAmbSrc, chan->mMatSrc, LoadMaskLights(lights), 2, 1);
             break;
         case 1: {
             if (!(lbl_804D8200 < lbl_804D81FC)) {
@@ -272,7 +272,7 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
             pos.x = m[0][3];
             pos.y = m[1][3];
             pos.z = m[2][3];
-            GXSetChanCtrl(sChannels[i], 1, chan->mAmbSrc, chan->mMatSrc, fn_800388C8(lights, &pos, chan->mRange), 0,
+            GXSetChanCtrl(sChannels[i], 1, chan->mAmbSrc, chan->mMatSrc, LoadMaskSpecularLights(lights, &pos, chan->mRange), 0,
                           0);
             break;
         }
@@ -299,7 +299,7 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
         }
         Color color;
         if (chan->mSceneAmbient) {
-            Color* scene = fn_80038784(lights);
+            Color* scene = MaskAmbient(lights);
             color.r = scene->r * amb->r / 255;
             color.g = scene->g * amb->g / 255;
             color.b = scene->b * amb->b / 255;

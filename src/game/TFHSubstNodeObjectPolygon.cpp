@@ -21,7 +21,7 @@ void GXLoadNrmMtxImm(const Mtx m, u32 id);
 
 // The renderer's draw list (unk_80036870).
 extern "C" int fn_8003870C(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* mesh);
-extern "C" void fn_80037C14(TFHSubstNode* node, int arg);
+extern "C" void QueueNodeUpdate(TFHSubstNode* node, int arg);
 
 TFHSubstNodeObjectPolygon::TFHSubstNodeObjectPolygon(TFHNodeObjectPolygon* node, u32* heap, TFHModelSubstance* owner)
     : TFHSubstNodeObject(owner), mNode(node), mMaterials(0), mJoints(0), mPrims(0), mMorphWeights(0), mPositions(0),
@@ -295,7 +295,7 @@ int TFHSubstNodeObjectPolygon::Submit(TFHSubstNodeTransform* transform) {
 void TFHSubstNodeObjectPolygon::Vfunc24() {
     for (int i = mNode->mRefCountA - 1; i >= 0; i--) {
         if (mMaterials[i] != 0) {
-            fn_80037C14(mMaterials[i], 0);
+            QueueNodeUpdate(mMaterials[i], 0);
         }
     }
 }

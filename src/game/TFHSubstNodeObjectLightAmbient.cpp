@@ -5,10 +5,10 @@
 #include "game/main/TFHSubstNode.h"
 
 // Applies an ambient light color (unk_80036870).
-extern "C" void fn_800387AC(TFHColor* color, u8 kind);
+extern "C" void SetMaskAmbients(TFHColor* color, u8 kind);
 
 int TFHSubstNodeObjectLightAmbient::Submit(TFHSubstNodeTransform* transform) {
-    fn_800387AC(&mColor, mKind);
+    SetMaskAmbients(&mColor, mKind);
     return 0;
 }
 

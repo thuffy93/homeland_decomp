@@ -12,7 +12,7 @@ This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19
 
 ### Drafted, being polished (2026-11-28)
 - `KtieEditor.cpp` (KtieEditor): 18 KB, the chat word list and the soft-keyboard tables. 67/96 exact (50 before batch 45); `__sinit` matches. The rest are m2c-derived drafts: look for implicit arguments (calls the original makes with r3 left over, e.g. fn_8001E0EC takes none and fn_8001E628 takes the editor), wrong pointer widths, and leaf-function declaration order.
-- `unk_80036870`: the 14 KB TFH renderer, 36/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. fn_80037130/800373BC/80037A88 (99.9%) differ only in the stack slots of TCellArray::PushBack's temporaries.
+- `unk_80036870`: the 14 KB TFH renderer, 36/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. AddToDrawList/800373BC/80037A88 (99.9%) differ only in the stack slots of TCellArray::PushBack's temporaries.
 - `MenuFrameRing.cpp` (MenuFrameRing): 13/15. Input (96%) uses one more saved register (the ItemShown inline's `shown` locals don't share a register with a later call result as in the original); fn_800124D8 is at 92%.
 
 ### Near-misses
@@ -44,7 +44,7 @@ Found with `tools/mwcc_debug.sh`:
 - **Coloring order:** named variables first, then temporaries from the highest virtual register down. Values the front end's CSE reused are colored last.
 - **CSE'd values:** a swap involving a CSE'd value needs a source change that stops the CSE. Reordering declarations won't fix it.
 - **Leaf functions:** the first-declared local gets the lowest volatile register.
-- **Declaration-order search (2026-11-27):** `tools/codegen/declfit.py <unit> <symbol> [--perm N] [--dry]` reorders a function's leading plain declarations (swap hill-climb, or every order of the last N) and keeps the best odiff score. It works for any module's unit and follows wrappers and `source=` to the shared file; it skips declarations whose initializer calls a function. Run on 163 near-misses (90–99.99%) in main.dol, the server god units and the shared SerLoader/FieldDiscLoader/Host115628 sources: only 21 had two or more reorderable declarations. TFH renderer `fn_800388C8` (98.75 -> 100%) and `fn_80039CDC` (98.33 -> 100%) became exact; KtieEditor `fn_8001D22C` and `fn_8001E3A0` rose slightly. The other 17 (FrameSystemMessage::Draw, fn_80025928, fn_80029A78, GodAreaTile::Draw, CastSummon/CastBox, OnHeader, ...) are not declaration-order misses.
+- **Declaration-order search (2026-11-27):** `tools/codegen/declfit.py <unit> <symbol> [--perm N] [--dry]` reorders a function's leading plain declarations (swap hill-climb, or every order of the last N) and keeps the best odiff score. It works for any module's unit and follows wrappers and `source=` to the shared file; it skips declarations whose initializer calls a function. Run on 163 near-misses (90–99.99%) in main.dol, the server god units and the shared SerLoader/FieldDiscLoader/Host115628 sources: only 21 had two or more reorderable declarations. TFH renderer `LoadMaskSpecularLights` (98.75 -> 100%) and `SortByLayer` (98.33 -> 100%) became exact; KtieEditor `fn_8001D22C` and `fn_8001E3A0` rose slightly. The other 17 (FrameSystemMessage::Draw, fn_80025928, fn_80029A78, GodAreaTile::Draw, CastSummon/CastBox, OnHeader, ...) are not declaration-order misses.
 
 ### Codegen patterns from batch 45 (2026-11-28)
 - `c == 0x814A || c == 0x814B` is merged into a range check by our compiler but not in the original: compare `(u32)c`.

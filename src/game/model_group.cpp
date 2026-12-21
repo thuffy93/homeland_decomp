@@ -136,10 +136,10 @@ struct ModelList {
 extern ModelList lbl_80461DEC;
 
 extern "C" {
-TFHModelSubstance* fn_80036FB8(u32 id, void* block, u32 size, int a);
-void fn_800370C8(TFHModelSubstance* model);
-void fn_80037130(TFHModelSubstance* model);
-void fn_80037494(ModelGroup* group);
+TFHModelSubstance* CreateModuleInstance(u32 id, void* block, u32 size, int a);
+void DestroyInstance(TFHModelSubstance* model);
+void AddToDrawList(TFHModelSubstance* model);
+void StopAnimGroup(ModelGroup* group);
 void fn_8003A418(TFHModelSubstance* model, u8 variant);
 
 int fn_800327D0(ModelGroup* group, TFHAnimData* data, u32* heap);
@@ -161,7 +161,7 @@ extern "C" ModelGroup* fn_800321D4(ModelGroup* group, TFHAnimData* data, u32* he
 
 extern "C" ModelGroup* fn_80032258(ModelGroup* group, s16 del) {
     if (group) {
-        fn_80037494(group);
+        StopAnimGroup(group);
         fn_8003287C(group);
         if (del > 0) {
             while (true) {
@@ -206,7 +206,7 @@ extern "C" void fn_8003238C(ModelGroup* group) {
     u32 ids[10];
     group->mAnim->CollectUnbound(&count, ids, 10);
     for (u32 i = 0; i < count; i++) {
-        group->mParts[group->mCount] = fn_80036FB8(ids[i], 0, 0, 4);
+        group->mParts[group->mCount] = CreateModuleInstance(ids[i], 0, 0, 4);
         if (group->mParts[group->mCount]) {
             fn_800322AC(group, group->mParts[group->mCount]);
             group->mCount++;
@@ -217,7 +217,7 @@ extern "C" void fn_8003238C(ModelGroup* group) {
 extern "C" void fn_8003246C(ModelGroup* group) {
     for (u32 i = 0; i < group->mCount; i++) {
         if (group->mParts[i]) {
-            fn_80037130(group->mParts[i]);
+            AddToDrawList(group->mParts[i]);
         }
     }
 }
@@ -297,7 +297,7 @@ extern "C" int fn_800327D0(ModelGroup* group, TFHAnimData* data, u32* heap) {
 extern "C" void fn_8003287C(ModelGroup* group) {
     for (u32 i = 0; i < group->mCount; i++) {
         if (group->mParts[i]) {
-            fn_800370C8(group->mParts[i]);
+            DestroyInstance(group->mParts[i]);
             group->mParts[i] = 0;
         }
     }

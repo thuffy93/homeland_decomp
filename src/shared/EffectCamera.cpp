@@ -15,10 +15,10 @@
 #include "game/main/TFHSubstNode.h"
 
 extern "C" {
-EffectModel* fn_80036FB8(u32 id, int a, int b, int heap); // create a model
-void fn_80037130(EffectModel* model);
-EffectModelGroup* fn_80037250(u32 id, int a, int b, int heap); // create a model group
-void fn_800373BC(EffectModelGroup* group);
+EffectModel* CreateModuleInstance(u32 id, int a, int b, int heap); // create a model
+void AddToDrawList(EffectModel* model);
+EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap); // create a model group
+void StartAnimGroup(EffectModelGroup* group);
 void fn_8003238C(EffectModelGroup* group);
 void fn_3_1761C(CameraFollow* f, EffectModel* model); // look through the model's camera
 void fn_3_17664(CameraFollow* f, EffectModel* model); // stop looking through it
@@ -53,13 +53,13 @@ u8 EffectCamera::Update() {
 }
 
 void EffectCamera::Start() {
-    mModel = fn_80037250(mId, 0, 0, 4);
+    mModel = CreateAnimGroup(mId, 0, 0, 4);
     if (mModel) {
         fn_8003238C(mModel);
         if (!mModel->mCount) {
             return;
         }
-        fn_800373BC(mModel);
+        StartAnimGroup(mModel);
         if (mModel->mCount == 0) {
             while (true) {
             }
@@ -76,11 +76,11 @@ void EffectCamera::Start() {
             mModel->mAnim->mSpeed = -1.0f;
         }
     } else {
-        mPlain = fn_80036FB8(mId, 0, 0, 4);
+        mPlain = CreateModuleInstance(mId, 0, 0, 4);
         if (!mPlain) {
             return;
         }
-        fn_80037130(mPlain);
+        AddToDrawList(mPlain);
     }
     EffectModelRef it = EffectModelRef(this);
     if (it.Done() || it.HasNext()) {

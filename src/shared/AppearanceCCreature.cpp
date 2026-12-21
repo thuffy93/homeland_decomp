@@ -151,9 +151,9 @@ const AnimOverride* FindAnimOverride(int model, int anim);
 
 extern "C" {
 int fn_3_85440(int kind); // the kind's creature class (Creature_2.cpp)
-class TFHModelSubstance* fn_80036FB8(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
-int fn_80037130(class TFHModelSubstance* model);
-void fn_800370C8(class TFHModelSubstance* model); // frees a model
+class TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
+int AddToDrawList(class TFHModelSubstance* model);
+void DestroyInstance(class TFHModelSubstance* model); // frees a model
 }
 
 // A value with a set flag (unk_00C2A0.cpp).
@@ -188,7 +188,7 @@ struct LoadedModel {
 };
 
 extern "C" {
-void* fn_80036B6C(u32 key, int arg, void* buffer, int size, int align, int flag); // loads into a buffer (main.dol)
+void* LoadModule(u32 key, int arg, void* buffer, int size, int align, int flag); // loads into a buffer (main.dol)
 void* __nw__FUli(unsigned long size, int heap); // operator new(size, heap) (main.dol)
 void* fn_800182A8(int heap, u32 size);          // allocates from a heap (main.dol)
 void fn_80036DA8(u32 key);                      // (main.dol)
@@ -224,7 +224,7 @@ struct KeyHeap {
             }
         }
         LoadedModel* model =
-            (LoadedModel*)fn_80036B6C(key, (int)loader, mBase, N - ((u8*)mBase - (u8*)this), 4, 1);
+            (LoadedModel*)LoadModule(key, (int)loader, mBase, N - ((u8*)mBase - (u8*)this), 4, 1);
         if (!model) {
             while (true) {
             }
@@ -317,7 +317,7 @@ struct PoseOffset {
 };
 
 extern "C" {
-void fn_80037360(void* anim);  // frees an animation (main.dol)
+void DestroyAnimGroup(void* anim);  // frees an animation (main.dol)
 void fn_3_9EE00(void* object); // (unk_09ECDC)
 void* memcpy(void* dst, const void* src, unsigned long n);
 u32 fn_80023394(int a, int b); // reads a file (main.dol)
@@ -349,8 +349,8 @@ extern "C" {
 void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
 void fn_8003A4E8(ModelSkeleton* model, u32 flags, int anim, TFHSubstNodeTransform* node);
 void fn_8003A418(ModelSkeleton* model, int variant);
-void* fn_80037250(int id, void* buffer, int size, int align); // loads an animation (main.dol)
-void fn_800373BC(void* anim);
+void* CreateAnimGroup(int id, void* buffer, int size, int align); // loads an animation (main.dol)
+void StartAnimGroup(void* anim);
 void fn_800322AC(void* anim, ModelSkeleton* model);
 extern u8 gObjectTable[];
 extern int gAppearanceModelId; // the model of a creature without a kind (placeholder)
@@ -518,7 +518,7 @@ static inline void PlaceAt(TFHModelSubstance* model, const Vec3& pos) {
 
 extern "C" {
 void fn_80036DA8(u32 key);                                                          // (main.dol)
-void* fn_80036B6C(u32 key, int arg, void* buffer, int size, int align, int flag); // loads into a block (main.dol)
+void* LoadModule(u32 key, int arg, void* buffer, int size, int align, int flag); // loads into a block (main.dol)
 }
 
 AppearanceCCreature::AppearanceCCreature(CCreature* owner) {
@@ -555,15 +555,15 @@ AppearanceCCreature::~AppearanceCCreature() {
         }
     }
     if (mBC78) {
-        fn_800370C8(mBC78);
+        DestroyInstance(mBC78);
         mBC78 = 0;
     }
     if (mSkeleton) {
-        fn_800370C8((TFHModelSubstance*)mSkeleton);
+        DestroyInstance((TFHModelSubstance*)mSkeleton);
         mSkeleton = 0;
     }
     if (mAnim) {
-        fn_80037360(mAnim);
+        DestroyAnimGroup(mAnim);
         mAnim = 0;
     }
     if (mBC24) {
@@ -571,15 +571,15 @@ AppearanceCCreature::~AppearanceCCreature() {
         mBC24 = 0;
     }
     if (mEffectModel) {
-        fn_800370C8(mEffectModel);
+        DestroyInstance(mEffectModel);
         mEffectModel = 0;
     }
     if (mEffectAnim) {
-        fn_80037360(mEffectAnim);
+        DestroyAnimGroup(mEffectAnim);
         mEffectAnim = 0;
     }
     if (mBC34) {
-        fn_800370C8((TFHModelSubstance*)mBC34);
+        DestroyInstance((TFHModelSubstance*)mBC34);
         mBC34 = 0;
     }
     if (mMarker) {
@@ -587,11 +587,11 @@ AppearanceCCreature::~AppearanceCCreature() {
         mMarker = 0;
     }
     if (mBC38) {
-        fn_800370C8((TFHModelSubstance*)mBC38);
+        DestroyInstance((TFHModelSubstance*)mBC38);
         mBC38 = 0;
     }
     if (mBC3C) {
-        fn_80037360(mBC3C);
+        DestroyAnimGroup(mBC3C);
         mBC3C = 0;
     }
 }
@@ -614,12 +614,12 @@ u8 AppearanceCCreature::Setup(int kind, const Vec3* pos, int mode, f32 angle) {
             while (true) {
             }
         }
-        mSkeleton = (ModelSkeleton*)fn_80036FB8(id, mModelBuffer, 0x7000, 4);
+        mSkeleton = (ModelSkeleton*)CreateModuleInstance(id, mModelBuffer, 0x7000, 4);
         if (!mSkeleton) {
             while (true) {
             }
         }
-        if (fn_80037130((TFHModelSubstance*)mSkeleton) < 0) {
+        if (AddToDrawList((TFHModelSubstance*)mSkeleton) < 0) {
             while (true) {
             }
         }
@@ -641,23 +641,23 @@ u8 AppearanceCCreature::Setup(int kind, const Vec3* pos, int mode, f32 angle) {
             while (true) {
             }
         }
-        mSkeleton = (ModelSkeleton*)fn_80036FB8(gAppearanceModelId, mModelBuffer, 0x7000, 4);
+        mSkeleton = (ModelSkeleton*)CreateModuleInstance(gAppearanceModelId, mModelBuffer, 0x7000, 4);
         if (!mSkeleton) {
             while (true) {
             }
         }
-        if (fn_80037130((TFHModelSubstance*)mSkeleton) < 0) {
+        if (AddToDrawList((TFHModelSubstance*)mSkeleton) < 0) {
             while (true) {
             }
         }
         ((TFHModelSubstance*)mSkeleton)->mLightMask = 2;
         if (gAppearanceAnimId != 0xFFFFFFFF) {
-            mAnim = (ModelAnimSlot*)fn_80037250(gAppearanceAnimId, mAnimBuffer, 0x2800, 4);
+            mAnim = (ModelAnimSlot*)CreateAnimGroup(gAppearanceAnimId, mAnimBuffer, 0x2800, 4);
             if (!mAnim) {
                 while (true) {
                 }
             }
-            fn_800373BC(mAnim);
+            StartAnimGroup(mAnim);
             fn_800322AC(mAnim, mSkeleton);
             *(s8*)&mAnim->mNode->mLoop = 1;
         }
@@ -857,7 +857,7 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
         return;
     }
     if (mAnim) {
-        fn_80037360(mAnim);
+        DestroyAnimGroup(mAnim);
         mAnim = 0;
     }
     if (mBC24) {
@@ -897,11 +897,11 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
             }
         }
     }
-    mAnim = (ModelAnimSlot*)fn_80037250(id, mAnimBuffer, 0x2800, 4);
+    mAnim = (ModelAnimSlot*)CreateAnimGroup(id, mAnimBuffer, 0x2800, 4);
     if (!mAnim) {
         return;
     }
-    fn_800373BC(mAnim);
+    StartAnimGroup(mAnim);
     fn_800322AC(mAnim, mSkeleton);
     if ((u8)randomize) {
         u32 frames = mAnim->mNode->mNode->mEndTime;
@@ -1163,11 +1163,11 @@ void AppearanceCCreature::V14() {
     }
     mBC62 = shown;
     if (mEffectModel) {
-        fn_800370C8(mEffectModel);
+        DestroyInstance(mEffectModel);
         mEffectModel = 0;
     }
     if (mEffectAnim) {
-        fn_80037360(mEffectAnim);
+        DestroyAnimGroup(mEffectAnim);
         mEffectAnim = 0;
     }
     if (mBC62 == -1) {
@@ -1177,21 +1177,21 @@ void AppearanceCCreature::V14() {
     if (effect->mModel == 0xFFFFFFFF) {
         return;
     }
-    mEffectModel = fn_80036FB8(effect->mModel, mEffectBuffer, 0xC00, 4);
+    mEffectModel = CreateModuleInstance(effect->mModel, mEffectBuffer, 0xC00, 4);
     if (!mEffectModel) {
         return;
     }
     ((ModelSkeleton*)mEffectModel)->mShown15 = 1;
     fn_8003A418((ModelSkeleton*)mEffectModel, effect->mVariant);
-    fn_80037130(mEffectModel);
+    AddToDrawList(mEffectModel);
     if (effect->mAnim == 0xFFFFFFFF) {
         return;
     }
-    mEffectAnim = (ModelAnimSlot*)fn_80037250(effect->mAnim, mEffectAnimBuffer, 0x400, 4);
+    mEffectAnim = (ModelAnimSlot*)CreateAnimGroup(effect->mAnim, mEffectAnimBuffer, 0x400, 4);
     if (!mEffectAnim) {
         return;
     }
-    fn_800373BC(mEffectAnim);
+    StartAnimGroup(mEffectAnim);
     fn_800322AC(mEffectAnim, (ModelSkeleton*)mEffectModel);
     *(s8*)&mEffectAnim->mNode->mLoop = effect->mLoop != 0;
 }
@@ -1462,8 +1462,8 @@ void AppearanceCCreature::Hold(u16 target, u8 effect) {
     if (other->mType & 0x10) {
         ((AppearanceCPlayer*)other->mModel)->Release();
     }
-    mBC78 = fn_80036FB8(0x70000009, mHeldBuffer, 0x400, 4);
-    fn_80037130(mBC78);
+    mBC78 = CreateModuleInstance(0x70000009, mHeldBuffer, 0x400, 4);
+    AddToDrawList(mBC78);
     Root((ModelSkeleton*)mBC78)->mVisible = 0;
     if (mOwner->mType & 0x80) {
         while (true) {
@@ -1503,7 +1503,7 @@ void AppearanceCCreature::Detach(u16 held) {
         ((TFHSubstNodeTransform*)theirs->Bone(8))->SetAnimated(1);
     }
     if (mBC78) {
-        fn_800370C8(mBC78);
+        DestroyInstance(mBC78);
         mBC78 = 0;
     }
 }
@@ -1881,13 +1881,13 @@ f32 AppearanceCCreature::MassRatio() {
 void AppearanceCCreature::SetShadow(u8 on) {
     if (on) {
         if (!mBC34) {
-            mBC34 = fn_80036FB8(0xF6, 0, 0, 4);
+            mBC34 = CreateModuleInstance(0xF6, 0, 0, 4);
             if (mBC34) {
-                fn_80037130((TFHModelSubstance*)mBC34);
+                AddToDrawList((TFHModelSubstance*)mBC34);
             }
         }
     } else if (mBC34) {
-        fn_800370C8((TFHModelSubstance*)mBC34);
+        DestroyInstance((TFHModelSubstance*)mBC34);
         mBC34 = 0;
     }
 }
@@ -1980,7 +1980,7 @@ void* ModelCache::Load(u32 key, int arg) {
     }
     int index = IndexOf(block);
     mKeys[index] = key;
-    if (fn_80036B6C(key, arg, block, 0x7000, 4, 1) != block) {
+    if (LoadModule(key, arg, block, 0x7000, 4, 1) != block) {
         while (true) {
         }
     }

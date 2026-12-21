@@ -22,9 +22,9 @@ static const u32 sRodataHead6[2] = {6, 0};
 extern "C" {
 double sin(double x);
 double cos(double x);
-ModelSkeleton* fn_80036FB8(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
-int fn_80037130(ModelSkeleton* model);
-void fn_800370C8(ModelSkeleton* model); // frees a model
+ModelSkeleton* CreateModuleInstance(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
+int AddToDrawList(ModelSkeleton* model);
+void DestroyInstance(ModelSkeleton* model); // frees a model
 f32 fn_8001AA98(void* random, f32 lo, f32 hi); // a random number (main.dol)
 Vec2* fn_80008738(Vec2* out, const Vec3* in); // (x, z) (main.dol)
 f32 fn_8000874C(const Vec2* a, const Vec2* b);
@@ -87,14 +87,14 @@ CameraFollow::~CameraFollow() {
 #ifndef MODULE_SERVER
 extern "C" void fn_3_17340(CameraFollow* f) {
     if (!f->mModel) {
-        f->mModel = fn_80036FB8(0x70000007, 0, 0, 4);
+        f->mModel = CreateModuleInstance(0x70000007, 0, 0, 4);
         if (!f->mModel) {
             while (true) {
             }
         }
         if (f->mModel) {
             gTFHCamera = Bone(f->mModel, 4);
-            fn_80037130(f->mModel);
+            AddToDrawList(f->mModel);
         }
     }
     f->mOverride = 0;
@@ -116,7 +116,7 @@ extern "C" void fn_3_17340(CameraFollow* f) {
 extern "C" void fn_3_17424(CameraFollow* f) {
     if (f->mModel) {
         fn_3_17664(f, 0);
-        fn_800370C8(f->mModel);
+        DestroyInstance(f->mModel);
         f->mModel = 0;
     }
     f->mShaking = 0;

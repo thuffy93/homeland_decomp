@@ -17,9 +17,9 @@
 #include "game/main/TFHSubstNode.h"
 
 extern "C" {
-TFHModelSubstance* fn_80036FB8(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
-void fn_80037130(TFHModelSubstance* model);                                 // (main.dol)
-void fn_800370C8(TFHModelSubstance* model);                                 // frees a model (main.dol)
+TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
+void AddToDrawList(TFHModelSubstance* model);                                 // (main.dol)
+void DestroyInstance(TFHModelSubstance* model);                                 // frees a model (main.dol)
 void fn_8003A934(TFHModelSubstance* model, int anim);
 void fn_8003A570(TFHModelSubstance* model, ModelSkeleton* parent, u32 flags);
 void fn_8003A4E8(ModelSkeleton* model, u32 flags, int anim, TFHSubstNodeTransform* node);
@@ -174,22 +174,22 @@ AppearanceCPlayer::AppearanceCPlayer(CCreature* owner) : AppearanceCCreature(own
 AppearanceCPlayer::~AppearanceCPlayer() {
     for (u32 i = 0; i < 2; i++) {
         if (mSlotModels[i]) {
-            fn_800370C8(mSlotModels[i]);
+            DestroyInstance(mSlotModels[i]);
             mSlotModels[i] = 0;
         }
     }
     for (u32 i = 0; i < 4; i++) {
         if (mMotionModels[i]) {
-            fn_800370C8(mMotionModels[i]);
+            DestroyInstance(mMotionModels[i]);
             mMotionModels[i] = 0;
         }
     }
     if (mEffect) {
-        fn_800370C8(mEffect);
+        DestroyInstance(mEffect);
         mEffect = 0;
     }
     if (mHeld) {
-        fn_800370C8(mHeld);
+        DestroyInstance(mHeld);
         mHeld = 0;
     }
 }
@@ -319,14 +319,14 @@ void AppearanceCPlayer::LoadSlot(int item) {
     u32 model = gItemModels[item - 1].mModel;
     switch (slot) {
     case 0:
-        mSlotModels[slot] = fn_80036FB8(model, mSlotBuffers[0], 0x1400, 4);
+        mSlotModels[slot] = CreateModuleInstance(model, mSlotBuffers[0], 0x1400, 4);
         if (!mSlotModels[slot]) {
             while (true) {
             }
         }
         break;
     case 1:
-        mSlotModels[slot] = fn_80036FB8(model, mSlotBuffers[1], 0x1400, 4);
+        mSlotModels[slot] = CreateModuleInstance(model, mSlotBuffers[1], 0x1400, 4);
         if (!mSlotModels[slot]) {
             while (true) {
             }
@@ -336,7 +336,7 @@ void AppearanceCPlayer::LoadSlot(int item) {
         while (true) {
         }
     }
-    fn_80037130(mSlotModels[slot]);
+    AddToDrawList(mSlotModels[slot]);
     fn_8003A934(mSlotModels[slot], anim);
     fn_8003A570(mSlotModels[slot], mSkeleton, 0x80000003);
     int kind = gCreatureKindTable[mKind];
@@ -355,7 +355,7 @@ void AppearanceCPlayer::LoadSlot(int item) {
 void AppearanceCPlayer::FreeSlot(int slot) {
     if (slot != 2 && mSlotModels[slot]) {
         mSlotItems[slot] = 0;
-        fn_800370C8(mSlotModels[slot]);
+        DestroyInstance(mSlotModels[slot]);
         mSlotModels[slot] = 0;
     }
 }
@@ -414,7 +414,7 @@ void AppearanceCPlayer::SetShieldShow(int show) {
 void Appearance::EffectOn() {
     AppearanceCPlayer* self = (AppearanceCPlayer*)this;
     if (self->mEffect) {
-        fn_800370C8(self->mEffect);
+        DestroyInstance(self->mEffect);
         self->mEffect = 0;
     }
     if (!self->mSlotModels[0]) {
@@ -441,9 +441,9 @@ void Appearance::EffectOn() {
         id = 0x70000001;
         break;
     }
-    self->mEffect = fn_80036FB8(id, 0, 0, 4);
+    self->mEffect = CreateModuleInstance(id, 0, 0, 4);
     if (self->mEffect) {
-        fn_80037130(self->mEffect);
+        AddToDrawList(self->mEffect);
         fn_8003A8D0(self->mEffect, &trail->mColor);
     }
 }
@@ -451,7 +451,7 @@ void Appearance::EffectOn() {
 void Appearance::EffectOff() {
     AppearanceCPlayer* self = (AppearanceCPlayer*)this;
     if (self->mEffect) {
-        fn_800370C8(self->mEffect);
+        DestroyInstance(self->mEffect);
         self->mEffect = 0;
     }
 }
@@ -597,18 +597,18 @@ void AppearanceCPlayer::UpdateTint() {
 
 void AppearanceCPlayer::SetMotionModel(int slot, int motion) {
     if (mMotionModels[slot]) {
-        fn_800370C8(mMotionModels[slot]);
+        DestroyInstance(mMotionModels[slot]);
         mMotionModels[slot] = 0;
     }
     if (motion == 0xFF) {
         return;
     }
     const PlayerMotionInfo* info = GetPlayerMotion(motion);
-    mMotionModels[slot] = fn_80036FB8(info->mModel, mMotionBuffers[slot], 0x1400, 4);
+    mMotionModels[slot] = CreateModuleInstance(info->mModel, mMotionBuffers[slot], 0x1400, 4);
     if (!mMotionModels[slot]) {
         return;
     }
-    fn_80037130(mMotionModels[slot]);
+    AddToDrawList(mMotionModels[slot]);
     fn_8003A570(mMotionModels[slot], mSkeleton, 0x80000003);
     const PlayerMotionPose* pose = GetPlayerMotionPose(motion, mKind);
     TFHModelSubstance* model = mMotionModels[slot];
@@ -647,8 +647,8 @@ void AppearanceCPlayer::Hold(u8 which) {
         while (true) {
         }
     }
-    mHeld = fn_80036FB8(0x70000009, mHeldBuffer, 0x400, 4);
-    fn_80037130(mHeld);
+    mHeld = CreateModuleInstance(0x70000009, mHeldBuffer, 0x400, 4);
+    AddToDrawList(mHeld);
     mHeldKind = which;
     fn_8003A4E8(mSkeleton, 0x80000000, anim, Root(mHeld));
     hand->SetAnimated(0);
@@ -679,7 +679,7 @@ void AppearanceCPlayer::Release() {
     hand->ResetPose();
     mHeldKind = 0xFF;
     if (mHeld) {
-        fn_800370C8(mHeld);
+        DestroyInstance(mHeld);
         mHeld = 0;
     }
 }

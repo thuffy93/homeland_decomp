@@ -4,14 +4,14 @@
 // NONMATCHING: all 57 functions written (client .text 99.3%, 44 exact); the data and
 // the constants (placeholders, defined elsewhere for now) are not laid out.
 // Tried without success (2026-12-17):
-// - fn_3_10078 (92%), fn_3_10944: an inline that fills the whole record, with
+// - ApplyKind37 (92%), fn_3_10944: an inline that fills the whole record, with
 //   the text passed by reference or by value; every place for the frame in it.
 // - fn_3_10944: testing flags & 4 twice instead of `end` leaves only the order
 //   of the first block's stores, but scores lower (95.7).
-// - fn_3_DC14, fn_3_DEDC, Apply: every order of the record's first stores.
-// - fn_3_EE84: exact if SetPowerShown takes an s16 frame, but five functions
+// - AbioDamageShown, ApplyKind02, Apply: every order of the record's first stores.
+// - ApplyKind13: exact if SetPowerShown takes an s16 frame, but five functions
 //   here that are exact need the int.
-// - fn_3_F50C: a result view with mValues[3] and mArgs[3] gives the original's
+// - ApplyKind1E: a result view with mValues[3] and mArgs[3] gives the original's
 //   instructions with other registers (93.7); no declaration order fixes them.
 // - fn_3_108B0, PhenomenonResult::Write: no other optimizer pragma does better.
 // Tried without success (2026-12-20):
@@ -19,20 +19,20 @@
 //   go above the r31 save. It needs StateCC.h and the symbol name changed
 //   (Trigger__12ActionTargetCFP9CCreature), so it is a proposal, not done here.
 //   A const local, cast or inline reading the flag changes nothing.
-// - fn_3_10078: the original stores 0xD0 before the text and loads the text
+// - ApplyKind37: the original stores 0xD0 before the text and loads the text
 //   through addi + lwz 0 (its address made early). That store order alone
 //   scores 82; the text as a void*/const char* table entry, through an inline
 //   (by value or reference) or with any optimizer pragma never gives the addi.
 // - fn_3_10944: `int end` gives the original's cmpwi and leaves one lwz out of
 //   place, but scores lower (95.7); no order of StartReflect's stores helps.
-// - fn_3_FCBC: `else { return; }` gives the original's b/b shape but hoists
+// - ApplyKind2A: `else { return; }` gives the original's b/b shape but hoists
 //   &e above the branch (93.6); a switch or a u8 local is worse.
 // - Apply: the original stores 0xAF before the text; with that order only the
 //   0xAE register differs (99.62), in all 720 orders of the record's first stores.
-// - fn_3_F50C: the result view (93.7) under 34 declaration orders: 94.1 at best.
-// - fn_3_E724, fn_3_F038, fn_3_DEDC: two instructions scheduled apart; no
+// - ApplyKind1E: the result view (93.7) under 34 declaration orders: 94.1 at best.
+// - ApplyKind0B, ApplyKind14, ApplyKind02: two instructions scheduled apart; no
 //   statement order, temporary or InitDamage store order moves them.
-// - fn_3_DC14: regdiag says FaceActor's flag takes r3 in the original; writing
+// - AbioDamageShown: regdiag says FaceActor's flag takes r3 in the original; writing
 //   FaceActor out at the first site scores 98.0; the flag and missed types don't help.
 // Alone builds it as alone/CAbio (src/alone/CAbio.cpp includes this file):
 // the same 57 functions after one host one, PhenomenonResult::Write.
@@ -93,51 +93,51 @@ extern "C" {
 void fn_800187B8(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)
 int sprintf(char* buf, const char* format, ...);
 void fn_3_10944(u8 effect, CCreature* target, int frame); // (placeholder)
-void fn_3_DB18(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_DEDC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_DFF8(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_E240(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_E33C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_E438(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_E578(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_E640(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_E724(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_E848(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_E920(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_E9DC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_EA78(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_EBF4(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_ED38(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_EDD4(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_EE84(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_F038(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_F0EC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_F19C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_F26C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_F308(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_F3D8(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_F50C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_F680(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_F6E8(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_F7AC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_FBFC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_FCBC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_FD40(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_FD98(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_FE58(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_FE80(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_FF14(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_FF18(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_10078(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_10154(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_1029C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_102A0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_103CC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
-void fn_3_10228(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind01(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind02(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind05(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind04(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind06(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind03(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind08(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind0A(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind0B(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind0C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind0D(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind0E(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind0F(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind10(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind11(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind12(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind13(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind14(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind19(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind15(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind16(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind17(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind24(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind1B(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind1E(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind23(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind25(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind26(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind27(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind28(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind29(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind2A(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind2E(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind30(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind31(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind32(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind33(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind34(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind36(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind37(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind3A(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind3C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind3D(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind3E(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
+void ApplyKind3F(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param);
 }
 extern const char* const gMsgBoomerangMissed;
 extern const int lbl_3_rodata_268DC; // (placeholder)
@@ -191,75 +191,75 @@ void ActionTarget::Apply(CCreature* actor, int frame, const ActionParam* param) 
     }
     switch (mKind) {
     case 0x1:
-        fn_3_DB18(this, actor, frame, param);
+        ApplyKind01(this, actor, frame, param);
         break;
     case 0x2:
-        fn_3_DEDC(this, actor, frame, param);
+        ApplyKind02(this, actor, frame, param);
         break;
     case 0x5:
-        fn_3_DFF8(this, actor, frame, param);
+        ApplyKind05(this, actor, frame, param);
         break;
     case 0x4:
-        fn_3_E240(this, actor, frame, param);
+        ApplyKind04(this, actor, frame, param);
         break;
     case 0x6:
-        fn_3_E33C(this, actor, frame, param);
+        ApplyKind06(this, actor, frame, param);
         break;
     case 0x3:
-        fn_3_E438(this, actor, frame, param);
+        ApplyKind03(this, actor, frame, param);
         break;
     case 0x8:
     case 0x9:
-        fn_3_E578(this, actor, frame, param);
+        ApplyKind08(this, actor, frame, param);
         break;
     case 0xa:
-        fn_3_E640(this, actor, frame, param);
+        ApplyKind0A(this, actor, frame, param);
         break;
     case 0xb:
-        fn_3_E724(this, actor, frame, param);
+        ApplyKind0B(this, actor, frame, param);
         break;
     case 0xc:
-        fn_3_E848(this, actor, frame, param);
+        ApplyKind0C(this, actor, frame, param);
         break;
     case 0xd:
-        fn_3_E920(this, actor, frame, param);
+        ApplyKind0D(this, actor, frame, param);
         break;
     case 0xe:
-        fn_3_E9DC(this, actor, frame, param);
+        ApplyKind0E(this, actor, frame, param);
         break;
     case 0xf:
-        fn_3_EA78(this, actor, frame, param);
+        ApplyKind0F(this, actor, frame, param);
         break;
     case 0x10:
-        fn_3_EBF4(this, actor, frame, param);
+        ApplyKind10(this, actor, frame, param);
         break;
     case 0x11:
-        fn_3_ED38(this, actor, frame, param);
+        ApplyKind11(this, actor, frame, param);
         break;
     case 0x12:
-        fn_3_EDD4(this, actor, frame, param);
+        ApplyKind12(this, actor, frame, param);
         break;
     case 0x13:
-        fn_3_EE84(this, actor, frame, param);
+        ApplyKind13(this, actor, frame, param);
         break;
     case 0x14:
-        fn_3_F038(this, actor, frame, param);
+        ApplyKind14(this, actor, frame, param);
         break;
     case 0x19:
     case 0x1a:
-        fn_3_F0EC(this, actor, frame, param);
+        ApplyKind19(this, actor, frame, param);
         break;
     case 0x15:
-        fn_3_F19C(this, actor, frame, param);
+        ApplyKind15(this, actor, frame, param);
         break;
     case 0x16:
-        fn_3_F26C(this, actor, frame, param);
+        ApplyKind16(this, actor, frame, param);
         break;
     case 0x17:
-        fn_3_F308(this, actor, frame, param);
+        ApplyKind17(this, actor, frame, param);
         break;
     case 0x24:
-        fn_3_10454(this, actor, frame, param);
+        ApplyKind24(this, actor, frame, param);
         break;
     case 0x1b:
     case 0x1c:
@@ -267,71 +267,71 @@ void ActionTarget::Apply(CCreature* actor, int frame, const ActionParam* param) 
     case 0x1f:
     case 0x20:
     case 0x21:
-        fn_3_F3D8(this, actor, frame, param);
+        ApplyKind1B(this, actor, frame, param);
         break;
     case 0x1e:
     case 0x22:
-        fn_3_F50C(this, actor, frame, param);
+        ApplyKind1E(this, actor, frame, param);
         break;
     case 0x23:
-        fn_3_F680(this, actor, frame, param);
+        ApplyKind23(this, actor, frame, param);
         break;
     case 0x25:
-        fn_3_F6E8(this, actor, frame, param);
+        ApplyKind25(this, actor, frame, param);
         break;
     case 0x26:
-        fn_3_F7AC(this, actor, frame, param);
+        ApplyKind26(this, actor, frame, param);
         break;
     case 0x27:
-        fn_3_F7B0(this, actor, frame, param);
+        ApplyKind27(this, actor, frame, param);
         break;
     case 0x28:
-        fn_3_F998(this, actor, frame, param);
+        ApplyKind28(this, actor, frame, param);
         break;
     case 0x29:
-        fn_3_FBFC(this, actor, frame, param);
+        ApplyKind29(this, actor, frame, param);
         break;
     case 0x2a:
-        fn_3_FCBC(this, actor, frame, param);
+        ApplyKind2A(this, actor, frame, param);
         break;
     case 0x2e:
-        fn_3_FD40(this, actor, frame, param);
+        ApplyKind2E(this, actor, frame, param);
         break;
     case 0x30:
-        fn_3_FD98(this, actor, frame, param);
+        ApplyKind30(this, actor, frame, param);
         break;
     case 0x31:
-        fn_3_FE58(this, actor, frame, param);
+        ApplyKind31(this, actor, frame, param);
         break;
     case 0x32:
-        fn_3_FE80(this, actor, frame, param);
+        ApplyKind32(this, actor, frame, param);
         break;
     case 0x33:
-        fn_3_FF14(this, actor, frame, param);
+        ApplyKind33(this, actor, frame, param);
         break;
     case 0x34:
-        fn_3_FF18(this, actor, frame, param);
+        ApplyKind34(this, actor, frame, param);
         break;
     case 0x36:
-        fn_3_FFA0(this, actor, frame, param);
+        ApplyKind36(this, actor, frame, param);
         break;
     case 0x37:
-        fn_3_10078(this, actor, frame, param);
+        ApplyKind37(this, actor, frame, param);
         break;
     case 0x3a:
-        fn_3_10154(this, actor, frame, param);
+        ApplyKind3A(this, actor, frame, param);
         break;
     case 0x3c:
-        fn_3_1029C(this, actor, frame, param);
+        ApplyKind3C(this, actor, frame, param);
         break;
     case 0x3d:
-        fn_3_102A0(this, actor, frame, param);
+        ApplyKind3D(this, actor, frame, param);
         break;
     case 0x3e:
-        fn_3_103CC(this, actor, frame, param);
+        ApplyKind3E(this, actor, frame, param);
         break;
     case 0x3f:
-        fn_3_10228(this, actor, frame, param);
+        ApplyKind3F(this, actor, frame, param);
         break;
     default: {
         char text[0x100];
@@ -431,7 +431,7 @@ static inline void StartUnbound(CCreature* target, int frame) {
 }
 
 // The down flag is a signed byte at 0x8 (TD comes later in this file).
-extern "C" void fn_3_DB18(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind01(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     if (param->a == 2 && param->b == 0x33) {
         if (*(s8*)((u8*)t + 8)) {
@@ -461,7 +461,7 @@ static inline void FaceActor(CCreature* target, CCreature* actor) {
 }
 
 // The damage shown for a hit (or a miss, a dodge or a guard).
-extern "C" void fn_3_DC14(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void AbioDamageShown(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     u8 flags = t->unkA.unkD;
     int shown = t->unkA.unk8;
@@ -528,10 +528,10 @@ extern "C" void fn_3_DC14(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 2: a plain hit.
-extern "C" void fn_3_DEDC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind02(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     if (t->unkA.unk0 == 1) {
-        fn_3_DC14(t, actor, frame, param);
+        AbioDamageShown(t, actor, frame, param);
         return;
     }
     int shown = t->unkA.unk8;
@@ -556,9 +556,9 @@ extern "C" void fn_3_DEDC(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 5: a technique's hit, shown by the technique.
-extern "C" void fn_3_DFF8(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind05(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     if (t->unkA.unk0 == 1) {
-        fn_3_DC14(t, actor, frame, param);
+        AbioDamageShown(t, actor, frame, param);
         return;
     }
     int shown = t->unkA.unk8;
@@ -652,29 +652,29 @@ static inline void ShowHit(ActionTarget* t, CCreature* target, CCreature* actor,
     TakeDamage(t, target, actor, frame);
 }
 
-extern "C" void fn_3_E240(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind04(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     if (t->unkA.unk0 == 1) {
-        fn_3_DC14(t, actor, frame, param);
+        AbioDamageShown(t, actor, frame, param);
         return;
     }
     ShowHit(t, target, actor, frame, 0xA6);
 }
 
-extern "C" void fn_3_E33C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind06(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     if (t->unkA.unk0 == 1) {
-        fn_3_DC14(t, actor, frame, param);
+        AbioDamageShown(t, actor, frame, param);
         return;
     }
     ShowHit(t, target, actor, frame, 0xA5);
 }
 
 // Kind 3: a hit (0xA8 for techniques 0xB5-0xB9).
-extern "C" void fn_3_E438(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind03(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     if (t->unkA.unk0 == 1) {
-        fn_3_DC14(t, actor, frame, param);
+        AbioDamageShown(t, actor, frame, param);
         return;
     }
     int shown = t->unkA.unk8;
@@ -705,7 +705,7 @@ extern "C" void fn_3_E438(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kinds 8 and 9: a creature drained (0xC4).
-extern "C" void fn_3_E578(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind08(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     EffectParam e(0x63, 0x21);
     if (TD(t, s8, 0xE)) {
@@ -721,7 +721,7 @@ extern "C" void fn_3_E578(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0xA: a creature drained by another, which gains.
-extern "C" void fn_3_E640(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind0A(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     AbsorbResult& r = *(AbsorbResult*)t;
     EffectParam e(0x63, 0x21);
@@ -751,7 +751,7 @@ static inline void SetCompareKind(EffectParam& e, const s16& a, const s16& b) {
 }
 
 // Kind 0xB: two creatures' values swapped.
-extern "C" void fn_3_E724(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind0B(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     ExchangeLifeResult& r = *(ExchangeLifeResult*)t;
     EffectParam e(0x63, 0x21);
@@ -777,7 +777,7 @@ void fn_3_85F64(CCreature* c, s16 value); // (placeholder)
 }
 
 // Kind 0xC: two creatures' stats exchanged.
-extern "C" void fn_3_E848(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind0C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     AbsorbResult& r = *(AbsorbResult*)t;
     CCreature* other = FindCreature(r.mSourceId);
@@ -805,7 +805,7 @@ CMyPlayer* ToMyPlayer(CControllablePlayer* player);
 
 
 // Kind 0xD: money taken (0xB8; the local player's is set) or not (0xB9).
-extern "C" void fn_3_E920(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind0D(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     StealMoneyResult& r = *(StealMoneyResult*)t;
     EffectParam e(0x63, 0x21);
@@ -823,7 +823,7 @@ extern "C" void fn_3_E920(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0xE: 0xBA or 0xBB.
-extern "C" void fn_3_E9DC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind0E(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     StealItemResult& r = *(StealItemResult*)t;
     EffectParam e(0x63, 0x21);
@@ -838,7 +838,7 @@ extern "C" void fn_3_E9DC(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0xF: an equipped item knocked off (0xBC) or not (0xBD).
-extern "C" void fn_3_EA78(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind0F(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     DemilitarizeResult& r = *(DemilitarizeResult*)t;
     EffectParam e(0x63, 0x21);
@@ -880,7 +880,7 @@ CreatureWeapon* CNetPlayer::GetWeapon() {
 }
 
 // Kind 0x10: healed (0xC1; 0xC2 for the 0x33 technique), or hurt when negative.
-extern "C" void fn_3_EBF4(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind10(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     HealResult& r = *(HealResult*)t;
     int value = r.mAmount;
@@ -907,7 +907,7 @@ extern "C" void fn_3_EBF4(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x11: HP fully restored (0xC3).
-extern "C" void fn_3_ED38(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind11(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     HealCompleteResult& r = *(HealCompleteResult*)t;
     EffectParam e(0x63, 0x21);
@@ -931,7 +931,7 @@ void SetExpShown(CCreature* c, int value, int frame); // (CCreature.cpp)
 }
 
 // Kind 0x12: HP and power restored.
-extern "C" void fn_3_EDD4(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind12(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     HealCompleteResult& r = *(HealCompleteResult*)t;
     EffectParam e(0x63, 0x21);
@@ -944,7 +944,7 @@ extern "C" void fn_3_EDD4(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x13: experience gained or lost.
-extern "C" void fn_3_EE84(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind13(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     AddExpResult& r = *(AddExpResult*)t;
     EffectParam e(0x63, 0x21);
@@ -985,7 +985,7 @@ extern "C" void fn_3_EE84(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x14: experience and money gained, with the new totals.
-extern "C" void fn_3_F038(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind14(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     AddExpResult& r = *(AddExpResult*)t;
     EffectParam e;
@@ -1003,7 +1003,7 @@ extern "C" void fn_3_F038(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kinds 0x19 and 0x1A: 0x6B, or 0xDF when it failed.
-extern "C" void fn_3_F0EC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind19(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     SuccessResult& r = *(SuccessResult*)t;
     EffectParam e;
@@ -1020,7 +1020,7 @@ extern "C" void fn_3_F0EC(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x15: power gained (0xBE; 0xBF for the 0x33 technique).
-extern "C" void fn_3_F19C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind15(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     HealResult& r = *(HealResult*)t;
     EffectParam e(0x63, 0x21);
@@ -1036,7 +1036,7 @@ extern "C" void fn_3_F19C(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x16: power set.
-extern "C" void fn_3_F26C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind16(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     HealCompleteResult& r = *(HealCompleteResult*)t;
     EffectParam e(0x63, 0x21);
@@ -1048,7 +1048,7 @@ extern "C" void fn_3_F26C(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x17: power drained (0xC0; 0xDF for the 0x10 technique).
-extern "C" void fn_3_F308(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind17(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     HealResult& r = *(HealResult*)t;
     EffectParam e(0x63, 0x21);
@@ -1082,7 +1082,7 @@ static inline void SetConditionValue(CCondition* r, int condition, u8 value) {
 }
 
 // Kinds 0x1B-0x1D and 0x1F-0x21: a condition added.
-extern "C" void fn_3_F3D8(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind1B(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     int condition;
     int effect;
@@ -1105,7 +1105,7 @@ extern "C" void fn_3_F3D8(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kinds 0x1E and 0x22: three conditions added, a frame apart.
-extern "C" void fn_3_F50C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind1E(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     int kindsA[3] = {0x1B, 0x1C, 0x1D};
     int kindsB[3] = {0x1F, 0x20, 0x21};
@@ -1136,7 +1136,7 @@ extern "C" void fn_3_F50C(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x23: 0xD2 (must have succeeded).
-extern "C" void fn_3_F680(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind23(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     SuccessResult& r = *(SuccessResult*)t;
     CCreature* target = FindCreature(t->mId);
     if (!r.mSuccess) {
@@ -1151,7 +1151,7 @@ extern "C" void fn_3_F680(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x25: letters sealed (or none).
-extern "C" void fn_3_F6E8(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind25(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     SealLettersResult& r = *(SealLettersResult*)t;
     CCreature* target = FindCreature(t->mId);
     EffectParam e;
@@ -1170,7 +1170,7 @@ extern "C" void fn_3_F6E8(ActionTarget* t, CCreature* actor, int frame, const Ac
     target->StartEffect(&e);
 }
 
-extern "C" void fn_3_F7AC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
+extern "C" void ApplyKind26(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
 
 // A knockback's effect (kind 0x1D): where the creature is thrown to and the
 // damage it takes. Placeholder names.
@@ -1192,7 +1192,7 @@ struct KnockEffect {
 // Kind 0x27: knocked back (and hurt), dodged, or nothing.
 #pragma push
 #pragma opt_common_subs off
-extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind27(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     KnockResult& r = *(KnockResult*)t;
     u8 flags = r.mFlags;
@@ -1257,7 +1257,7 @@ extern const int lbl_3_rodata_26DDC; // (placeholder)
 // Kind 0x28: a blow that knocks back (and hurts), dodged, or only shown.
 #pragma push
 #pragma opt_common_subs off
-extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind28(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     BlowResult& r = *(BlowResult*)t;
     u8 flags = r.mDamageFlags;
@@ -1326,7 +1326,7 @@ struct MoveEffect {
 };
 
 // Kind 0x29: moved to a point, or blocked (1, 2).
-extern "C" void fn_3_FBFC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind29(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     MoveResult& r = *(MoveResult*)t;
     u32 result = r.mReason;
@@ -1357,7 +1357,7 @@ extern "C" void fn_3_FBFC(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x2A: moved to a point (0x1F), unless blocked.
-extern "C" void fn_3_FCBC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind2A(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     MoveResult& r = *(MoveResult*)t;
     EffectParam e;
@@ -1376,7 +1376,7 @@ extern "C" void fn_3_FCBC(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x2E: an item taken in (0x67 with the item).
-extern "C" void fn_3_FD40(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind2E(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     ImbibeItemResult& r = *(ImbibeItemResult*)t;
     CCreature* target = FindCreature(t->mId);
     EffectParam e;
@@ -1387,7 +1387,7 @@ extern "C" void fn_3_FD40(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x30: failed (0x64), or the actor gains a condition by item.
-extern "C" void fn_3_FD98(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind30(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     TransformResult& r = *(TransformResult*)t;
     if (r.mFailed) {
         CCreature* target = FindCreature(t->mId);
@@ -1417,7 +1417,7 @@ extern "C" void fn_3_FD98(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x31: the actor loses condition 0xB.
-extern "C" void fn_3_FE58(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind31(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     actor->mCondition.Remove(0xB);
 }
 
@@ -1442,7 +1442,7 @@ struct FlagAndValue {
 // Kind 0x32: the actor's element changes.
 #pragma push
 #pragma optimization_level 1
-extern "C" void fn_3_FE80(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind32(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     if ((int)((u8*)actor->GetStatus())[0xC] != 0x21) {
         actor->mCondition.Drop(((u8*)actor->GetStatus())[0xC]);
     }
@@ -1454,10 +1454,10 @@ SCreatureStatus* CCreature::GetStatus() {
     return (SCreatureStatus*)&mCondition;
 }
 
-extern "C" void fn_3_FF14(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
+extern "C" void ApplyKind33(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
 
 // Kind 0x34: 0xCF at a point.
-extern "C" void fn_3_FF18(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind34(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     PlasmaDashResult& r = *(PlasmaDashResult*)t;
     CCreature* target = FindCreature(t->mId);
     if (!target) {
@@ -1477,7 +1477,7 @@ extern "C" void fn_3_FF18(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x36: one of three results.
-extern "C" void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind36(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     GolemAceResult& r = *(GolemAceResult*)t;
     CCreature* target = FindCreature(t->mId);
     if (!target) {
@@ -1510,7 +1510,7 @@ extern "C" void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x37: 0xD0, and the creature's charge is set.
-extern "C" void fn_3_10078(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind37(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     DevilCurseResult& r = *(DevilCurseResult*)t;
     CCreature* target = FindCreature(t->mId);
     if (!target) {
@@ -1533,7 +1533,7 @@ FlagAndValue* Creature::V88() {
 }
 
 // Kind 0x3A: a teleport's result shown over the actor.
-extern "C" void fn_3_10154(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind3A(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     TeleTransportResult& r = *(TeleTransportResult*)t;
     switch (r.mResult) {
     case 1: {
@@ -1582,7 +1582,7 @@ void fn_3_108B0(ActionTarget* t, CCreature* actor, int frame, int b);
 }
 
 // Kind 0x3F: a message over the actor (items 0xE5-0xED).
-extern "C" void fn_3_10228(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind3F(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     int item = TD(t, u8, 0x8);
     switch (item) {
     case 0xE5:
@@ -1605,10 +1605,10 @@ extern "C" void fn_3_10228(ActionTarget* t, CCreature* actor, int frame, const A
     }
 }
 
-extern "C" void fn_3_1029C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
+extern "C" void ApplyKind3C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {}
 
 // Kind 0x3D: one of six results over the actor.
-extern "C" void fn_3_102A0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind3D(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     u8 show = 0;
     EffectParam e;
     e.mId = 0x63;
@@ -1654,7 +1654,7 @@ extern "C" void fn_3_102A0(ActionTarget* t, CCreature* actor, int frame, const A
 }
 
 // Kind 0x3E: the devil veil put on or taken off (a flag on the creature).
-extern "C" void fn_3_103CC(ActionTarget* t, CCreature* target, int frame, const ActionParam* param) {
+extern "C" void ApplyKind3E(ActionTarget* t, CCreature* target, int frame, const ActionParam* param) {
     SuccessResult& r = *(SuccessResult*)t;
     CCreature* c = FindCreature(t->mId);
     if (!c) {
@@ -1675,7 +1675,7 @@ extern "C" void fn_3_103CC(ActionTarget* t, CCreature* target, int frame, const 
 }
 
 // Kind 0x24: a field reflect raised, cured or failed.
-extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* const target = FindCreature(t->mId);
     int a = param->a;
     if (a == 4) {

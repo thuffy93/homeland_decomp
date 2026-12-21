@@ -11,7 +11,7 @@ void GXInitLightColor(GXLightObj* obj, TFHColor color);
 }
 
 // The renderer's light list and view matrix (unk_80036870).
-extern "C" int fn_80038748(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light);
+extern "C" int SubmitLight(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light);
 extern Mtx gTFHViewMtx;
 
 TFHSubstNodeObjectLightPoint::TFHSubstNodeObjectLightPoint(TFHNodeObjectLightPoint* node, u32* heap,
@@ -22,7 +22,7 @@ TFHSubstNodeObjectLightPoint::TFHSubstNodeObjectLightPoint(TFHNodeObjectLightPoi
 }
 
 int TFHSubstNodeObjectLightPoint::Submit(TFHSubstNodeTransform* transform) {
-    fn_80038748(transform, this);
+    SubmitLight(transform, this);
     return 0;
 }
 

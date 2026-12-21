@@ -13,14 +13,14 @@ static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 #include "game/common.h"
 
 extern "C" {
-ModelSkeleton* fn_80036FB8(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
-void* fn_80037250(int id, void* buffer, int size, int align);          // loads an animation
+ModelSkeleton* CreateModuleInstance(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
+void* CreateAnimGroup(int id, void* buffer, int size, int align);          // loads an animation
 void fn_800322AC(void* anim, ModelSkeleton* model);
-void fn_800370C8(ModelSkeleton* model); // frees a model
-void fn_80037360(void* anim);           // frees an animation
-int fn_80037130(ModelSkeleton* model);  // shows a model
-void fn_800373BC(void* anim);           // starts an animation
-void fn_80037494(void* anim);           // stops an animation
+void DestroyInstance(ModelSkeleton* model); // frees a model
+void DestroyAnimGroup(void* anim);           // frees an animation
+int AddToDrawList(ModelSkeleton* model);  // shows a model
+void StartAnimGroup(void* anim);           // starts an animation
+void StopAnimGroup(void* anim);           // stops an animation
 }
 
 // A model's root transform. Placeholder names.
@@ -110,8 +110,8 @@ struct TFHModelList {
 extern TFHModelList<ModelSkeleton*, 1> lbl_80461DEC;
 
 extern "C" HudMarker* fn_3_18F54(HudMarker* m) {
-    m->mModel = fn_80036FB8(0xF1, 0, 0, 2);
-    m->mAnim = fn_80037250(0xF2, 0, 0, 2);
+    m->mModel = CreateModuleInstance(0xF1, 0, 0, 2);
+    m->mAnim = CreateAnimGroup(0xF2, 0, 0, 2);
     if (!m->mModel) {
         while (true) {
         }
@@ -141,8 +141,8 @@ extern "C" HudMarker* fn_3_18F54(HudMarker* m) {
 extern "C" HudMarker* fn_3_19100(HudMarker* m, s16 flags) {
     if (m) {
         fn_3_19254(m);
-        fn_800370C8(m->mModel);
-        fn_80037360(m->mAnim);
+        DestroyInstance(m->mModel);
+        DestroyAnimGroup(m->mAnim);
         if (flags > 0) {
             ::operator delete(m);
         }
@@ -154,7 +154,7 @@ extern "C" HudMarker* fn_3_19100(HudMarker* m, s16 flags) {
 // reverse, and the original has fn_3_19160, fn_3_191C8, fn_3_19254.)
 extern "C" void fn_3_19254(HudMarker* m) {
     if (m->mShown) {
-        fn_80037494(m->mAnim);
+        StopAnimGroup(m->mAnim);
         lbl_80461DEC.Remove(m->mModel);
         m->mShown = 0;
     }
@@ -164,8 +164,8 @@ extern "C" void fn_3_191C8(HudMarker* m, const Vec3* pos) {
     Vec3 p(pos->x, 4.0f + pos->y, pos->z);
     Root(m->mModel)->mPos = p;
     if (!m->mShown) {
-        fn_80037130(m->mModel);
-        fn_800373BC(m->mAnim);
+        AddToDrawList(m->mModel);
+        StartAnimGroup(m->mAnim);
         m->mShown = 1;
     }
 }

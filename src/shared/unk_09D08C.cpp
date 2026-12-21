@@ -22,12 +22,12 @@ extern u8 lbl_801ACAA4[];                     // the random generator
 double sin(double x);
 f32 PSVECMag(const Vec3* v);
 void PSVECAdd(const Vec3* a, const Vec3* b, Vec3* out);
-SceneModel* fn_80036FB8(u32 id, int a, int b, int heap); // creates a model
-void fn_800370C8(SceneModel* model);                      // frees a model
-void fn_80037130(SceneModel* model);
-SceneModelGroup* fn_80037250(u32 id, int a, int b, int heap);
-void fn_80037360(SceneModelGroup* group);
-void fn_800373BC(SceneModelGroup* group);
+SceneModel* CreateModuleInstance(u32 id, int a, int b, int heap); // creates a model
+void DestroyInstance(SceneModel* model);                      // frees a model
+void AddToDrawList(SceneModel* model);
+SceneModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap);
+void DestroyAnimGroup(SceneModelGroup* group);
+void StartAnimGroup(SceneModelGroup* group);
 int fn_800322AC(SceneModelGroup* group, SceneModel* model);
 u32 fn_80032350(SceneModelGroup* group, u32* ids, u32 max);
 int fn_8003A3B0(SceneModel* model);
@@ -104,9 +104,9 @@ Particle* fn_3_9D144(Particle* d, const Vec3* pos, const DriftSpec* spec) {
     d->mSpec = spec;
     d->mGroup = 0;
     d->mAlive = 0;
-    d->mModel = (DriftModel*)fn_80036FB8(d->mSpec->mModel, 0, 0, 5);
+    d->mModel = (DriftModel*)CreateModuleInstance(d->mSpec->mModel, 0, 0, 5);
     if (!d->mModel) {
-        d->mGroup = fn_80037250(d->mSpec->mModel, 0, 0, 5);
+        d->mGroup = CreateAnimGroup(d->mSpec->mModel, 0, 0, 5);
         if (!d->mGroup) {
             return d;
         }
@@ -116,17 +116,17 @@ Particle* fn_3_9D144(Particle* d, const Vec3* pos, const DriftSpec* spec) {
             while (true) {
             }
         }
-        d->mModel = (DriftModel*)fn_80036FB8(id, 0, 0, 5);
+        d->mModel = (DriftModel*)CreateModuleInstance(id, 0, 0, 5);
         if (!d->mModel) {
             return d;
         }
         fn_800322AC(d->mGroup, (SceneModel*)d->mModel);
         d->mGroup->m4[0x18] = 1;
-        fn_800373BC(d->mGroup);
+        StartAnimGroup(d->mGroup);
     }
     d->mKind = fn_8003A3B0((SceneModel*)d->mModel);
     d->mAlpha = 0;
-    fn_80037130((SceneModel*)d->mModel);
+    AddToDrawList((SceneModel*)d->mModel);
     DriftNode* node = NodeOf(d->mModel);
     node->mPos.x = pos->x;
     node->mPos.y = pos->y;
@@ -149,11 +149,11 @@ Particle* fn_3_9D144(Particle* d, const Vec3* pos, const DriftSpec* spec) {
 Particle* fn_3_9D33C(Particle* d, s16 del) {
     if (d) {
         if (d->mModel) {
-            fn_800370C8((SceneModel*)d->mModel);
+            DestroyInstance((SceneModel*)d->mModel);
             d->mModel = 0;
         }
         if (d->mGroup) {
-            fn_80037360(d->mGroup);
+            DestroyAnimGroup(d->mGroup);
             d->mGroup = 0;
         }
         if (del > 0) {

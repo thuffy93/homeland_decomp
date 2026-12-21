@@ -472,7 +472,7 @@ void fn_8002FFD4();                     // (main.dol)
 void fn_8002F36C();                     // begins box drawing (main.dol)
 void fn_8002F674(int x, int y, int a, u16 w, int h, int r, const TextColor* color); // a box (main.dol)
 int fn_8002D72C(const char* text);      // a text's width (main.dol)
-void fn_80039B68(void* pos);            // projects a point to the screen (main.dol)
+void ProjectToScreen(void* pos);            // projects a point to the screen (main.dol)
 void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(u32 chan, TextColor color);
 u8 fn_3_55D5C(void* settings);          // whether icons are on (placeholder)
@@ -515,7 +515,7 @@ void DrawNames() {
                 pos.x = p.x;
                 pos.y = p.y;
                 pos.z = p.z;
-                fn_80039B68(&pos);
+                ProjectToScreen(&pos);
                 const char* name = c->GetName();
                 int width = fn_8002D72C(name);
                 f32 half = 8.0f + 0.5f * width;
