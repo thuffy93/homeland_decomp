@@ -13,7 +13,7 @@
 // Open (2026-12-16): SendJumpPoints sign-extends its s8 argument again
 // before HostWriteS8, and the server copy keeps id/data in the other
 // registers (declaring data first fixes server, breaks alone). fn_2_BC208's
-// alone copy and fn_2_BC8A4 want a different local order per module. The
+// alone copy and Recv13C want a different local order per module. The
 // ChainRing loops re-read the index for At's check but keep the count
 // (getters on ChainIter: More/Get/Next, an At taking const int&: no change;
 // #pragma opt_propagation off keeps the index and re-reads the count instead,
@@ -140,38 +140,7 @@ static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x400
 #define fn_2_B9EAC fn_4_2B34C
 #define fn_2_BC208 fn_4_2D93C
 #define fn_2_BC31C fn_4_2DA74
-#define fn_2_BC464 Recv139
-#define fn_2_BC5F4 Recv13A
-#define fn_2_BC73C Recv13B
-#define fn_2_BC8A4 Recv13C
-#define fn_2_BC94C Recv13D
-#define fn_2_BC9A4 Recv13E
-#define fn_2_BCA20 Recv13F
-#define fn_2_BCAB8 Recv141
-#define fn_2_BCB50 Recv140
-#define fn_2_BCBBC Recv142
-#define fn_2_BCC14 Recv143
 #define fn_2_BCD7C fn_4_2E67C
-#define fn_2_BCFC4 Recv144
-#define fn_2_BD01C Recv145
-#define fn_2_BD0B8 Recv147
-#define fn_2_BD158 Recv146
-#define fn_2_BD1B4 Recv148
-#define fn_2_BD24C Recv149
-#define fn_2_BD2F8 Recv14A
-#define fn_2_BD3A8 Recv14C
-#define fn_2_BD3CC Recv14D
-#define fn_2_BD3EC Recv14E
-#define fn_2_BD444 Recv14B
-#define fn_2_BD518 Recv14F
-#define fn_2_BD5B0 Recv150
-#define fn_2_BD5D8 Recv151
-#define fn_2_BD5F8 Recv152
-#define fn_2_BD61C Recv153
-#define fn_2_BD628 Recv154
-#define fn_2_BD76C Recv155
-#define fn_2_BD80C Recv156
-#define fn_2_BD810 Recv157
 #define fn_2_BDB0 fn_4_A970
 #define fn_2_C9CD0 fn_4_14C78
 #define fn_2_CA5B4 fn_4_3B85C
@@ -3853,7 +3822,7 @@ u8 StepAside(SCreature* c, SCreature* other, f32* angle);
 void HostAddressOthers(SPlayer* player);
 
 // 0x139: its hand-holding chain moved (0x18B).
-extern "C" void fn_2_BC464(SPlayer* p, mpsStream* in) {
+extern "C" void Recv139(SPlayer* p, mpsStream* in) {
     if (!p->CanGuard()) {
         if (p->mNoWarp > 0) {
             return;
@@ -3898,7 +3867,7 @@ extern "C" void fn_2_BC464(SPlayer* p, mpsStream* in) {
 }
 
 // 0x13A: it stopped somewhere (0x188).
-extern "C" void fn_2_BC5F4(SPlayer* p, const PsPutAt* msg) {
+extern "C" void Recv13A(SPlayer* p, const PsPutAt* msg) {
     p->ResetFollowers();
     if (!p->CanGuard()) {
         if (p->mNoWarp > 0) {
@@ -3931,7 +3900,7 @@ extern "C" void fn_2_BC5F4(SPlayer* p, const PsPutAt* msg) {
 }
 
 // 0x13B: its chain stopped (0x189).
-extern "C" void fn_2_BC73C(SPlayer* p, mpsStream* in) {
+extern "C" void Recv13B(SPlayer* p, mpsStream* in) {
     if (!p->CanGuard()) {
         if (p->mNoWarp > 0) {
             return;
@@ -3978,7 +3947,7 @@ struct PsStepAside {
 };
 
 // 0x13C: it asks another to step aside (0x20A when it cannot).
-extern "C" void fn_2_BC8A4(SPlayer* p, PsStepAside* msg) {
+extern "C" void Recv13C(SPlayer* p, PsStepAside* msg) {
     SCreature* c = p->mZone->Find(msg->mOther);
     if (c && !StepAside(c, p, &msg->mAngle)) {
         p->mZone->Touch();
@@ -3993,7 +3962,7 @@ extern "C" void fn_2_BC8A4(SPlayer* p, PsStepAside* msg) {
 }
 
 // 0x13D: (0x1FE).
-extern "C" void fn_2_BC94C(SPlayer* p) {
+extern "C" void Recv13D(SPlayer* p) {
     HostAddressParty(p);
     u16 id = p->mId;
     if (BeginHostMsg(0x1FE)) {
@@ -4025,7 +3994,7 @@ struct PsU16List {
 #pragma push
 #pragma optimization_level 1
 #endif
-extern "C" void fn_2_BC9A4(SPlayer* p, const PsU16* msg) {
+extern "C" void Recv13E(SPlayer* p, const PsU16* msg) {
     HostAddressParty(p);
 #ifdef MODULE_SERVER
     u16 value = msg->mValue;
@@ -4055,7 +4024,7 @@ extern "C" void fn_2_BC9A4(SPlayer* p, const PsU16* msg) {
 // 0x13F: (0x200).
 #pragma push
 #pragma optimization_level 1
-extern "C" void fn_2_BCA20(SPlayer* p, PsU16List* msg) {
+extern "C" void Recv13F(SPlayer* p, PsU16List* msg) {
     // Written twice: the declaration order differs by module.
 #ifdef MODULE_SERVER
     HostAddressParty(p);
@@ -4088,7 +4057,7 @@ extern "C" void fn_2_BCA20(SPlayer* p, PsU16List* msg) {
 // 0x141: (0x201).
 #pragma push
 #pragma optimization_level 1
-extern "C" void fn_2_BCAB8(SPlayer* p, PsU16List* msg) {
+extern "C" void Recv141(SPlayer* p, PsU16List* msg) {
     // The declaration order differs (the server's later calls keep msg live).
 #ifdef MODULE_SERVER
     PsU16List* list = msg;
@@ -4116,7 +4085,7 @@ extern "C" void fn_2_BCAB8(SPlayer* p, PsU16List* msg) {
 #pragma pop
 
 // 0x140: it marks where it stands (0x202).
-extern "C" void fn_2_BCB50(SPlayer* p) {
+extern "C" void Recv140(SPlayer* p) {
     HostAddressOthers(p);
     u16 id = p->mId;
     if (BeginHostMsg(0x202)) {
@@ -4130,7 +4099,7 @@ extern "C" void fn_2_BCB50(SPlayer* p) {
 }
 
 // 0x142: (0x1AE).
-extern "C" void fn_2_BCBBC(SPlayer* p) {
+extern "C" void Recv142(SPlayer* p) {
     HostAddressParty(p);
     u16 id = p->mId;
     if (BeginHostMsg(0x1AE)) {
@@ -4149,7 +4118,7 @@ struct PsMoveTo {
 };
 
 // 0x143: it walked up to a monster: they meet when one of its group is in reach.
-extern "C" void fn_2_BCC14(SPlayer* p, const PsMoveTo* msg) {
+extern "C" void Recv143(SPlayer* p, const PsMoveTo* msg) {
     SCreature* c = p->mZone->Find(msg->mMonster);
     if (c) {
         SMonster* m = CreatureCallC7BAC(c->Base());
@@ -4226,7 +4195,7 @@ extern "C" void fn_2_BCD7C(SPlayer* p, SMonster* m) {
 void HostAddressZone(SCreature* c);
 
 // 0x144: (0x20E).
-extern "C" void fn_2_BCFC4(SPlayer* p) {
+extern "C" void Recv144(SPlayer* p) {
     HostAddressZone(p);
     u16 id = p->mId;
     if (BeginHostMsg(0x20E)) {
@@ -4236,7 +4205,7 @@ extern "C" void fn_2_BCFC4(SPlayer* p) {
 }
 
 // 0x145: it attacks.
-extern "C" void fn_2_BD01C(SPlayer* p, const PsU16* msg) {
+extern "C" void Recv145(SPlayer* p, const PsU16* msg) {
     if (ActionId(p) != 2 && p->mHp > 0) {
         SCreature* c = p->mZone->Find(msg->mValue);
         if (c && !(c->mType & 0x20)) {
@@ -4247,14 +4216,14 @@ extern "C" void fn_2_BD01C(SPlayer* p, const PsU16* msg) {
 }
 
 // 0x147: it cannot act.
-extern "C" void fn_2_BD0B8(SPlayer* p, const PsU8* msg) {
+extern "C" void Recv147(SPlayer* p, const PsU8* msg) {
     if (ActionId(p) != 2 && p->mHp > 0) {
         p->SetAction(new (p) StateSCreatureCanNotAction(p, msg->mValue, 0xFFFF));
     }
 }
 
 // 0x146: it guards.
-extern "C" void fn_2_BD158(SPlayer* p) {
+extern "C" void Recv146(SPlayer* p) {
     if (ActionId(p) != 2) {
         p->Guard();
     }
@@ -4266,7 +4235,7 @@ struct PsAngle {
 };
 
 // 0x148: it escapes.
-extern "C" void fn_2_BD1B4(SPlayer* p, const PsAngle* msg) {
+extern "C" void Recv148(SPlayer* p, const PsAngle* msg) {
     if (ActionId(p) != 2 && p->mHp > 0) {
         p->SetAction(new (p) StateSCreatureEscape(p, msg->mAngle));
     }
@@ -4299,7 +4268,7 @@ struct PsUseItem {
 };
 
 // 0x149: it uses an item.
-extern "C" void fn_2_BD24C(SPlayer* p, const PsUseItem* msg) {
+extern "C" void Recv149(SPlayer* p, const PsUseItem* msg) {
     if (p->mFlags48) {
         HANG();
     }
@@ -4309,7 +4278,7 @@ extern "C" void fn_2_BD24C(SPlayer* p, const PsUseItem* msg) {
 }
 
 // 0x14A: it uses an item on a target.
-extern "C" void fn_2_BD2F8(SPlayer* p, const PsUseItem* msg) {
+extern "C" void Recv14A(SPlayer* p, const PsUseItem* msg) {
     if (p->mFlags48) {
         HANG();
     }
@@ -4318,19 +4287,19 @@ extern "C" void fn_2_BD2F8(SPlayer* p, const PsUseItem* msg) {
     }
 }
 
-extern "C" void fn_2_BD3A8(SPlayer* p) {
+extern "C" void Recv14C(SPlayer* p) {
     p->SendJumpPoints(0);
 }
 
 void SendTeamList(SPlayer* player);
 
-extern "C" void fn_2_BD3CC(SPlayer* p) {
+extern "C" void Recv14D(SPlayer* p) {
     SendTeamList(p);
 }
 
 extern "C" void fn_2_A59D4(SCreature* c, SPlayer* by); // (placeholder)
 
-extern "C" void fn_2_BD3EC(SPlayer* p, const PsU16* msg) {
+extern "C" void Recv14E(SPlayer* p, const PsU16* msg) {
     SCreature* c = p->mZone->Find(msg->mValue);
     c = (c->mType & 0x80) ? c : 0;
     if (c) {
@@ -4347,7 +4316,7 @@ struct PsTechnique {
 };
 
 // 0x14B?: it uses a technique (only Revive while down).
-extern "C" void fn_2_BD444(SPlayer* p, const PsTechnique* msg) {
+extern "C" void Recv14B(SPlayer* p, const PsTechnique* msg) {
     if (ActionId(p) != 2) {
         if (p->mHp <= 0 && msg->mTechnique != 0x34) {
             if (p->m4EC) {
@@ -4377,26 +4346,26 @@ public:
 };
 
 // It asks to hold hands.
-extern "C" void fn_2_BD518(SPlayer* p, const PsU16* msg) {
+extern "C" void Recv14F(SPlayer* p, const PsU16* msg) {
     if (ActionId(p) != 2 && p->mHp > 0) {
         p->SetAction(new (p) StateSPlayerRequestConnectHands(p, msg->mValue));
     }
 }
 
-extern "C" void fn_2_BD5B0(SPlayer* p) {
+extern "C" void Recv150(SPlayer* p) {
     p->Halt(0, 0);
 }
 
-extern "C" void fn_2_BD5D8(SPlayer* p) {
+extern "C" void Recv151(SPlayer* p) {
     fn_2_B3938(p);
 }
 
-extern "C" void fn_2_BD5F8(SPlayer* p) {
+extern "C" void Recv152(SPlayer* p) {
     PlayerStop(p, 0);
 }
 
 // A player id and a byte.
-extern "C" void fn_2_BD61C(SPlayer* p, const PsU8* msg) {
+extern "C" void Recv153(SPlayer* p, const PsU8* msg) {
     p->m48D = msg->mValue;
 }
 
@@ -4406,7 +4375,7 @@ struct PsCheat {
 };
 
 // The debug HP changes (0x1F9).
-extern "C" void fn_2_BD628(SPlayer* p, const PsCheat* msg) {
+extern "C" void Recv154(SPlayer* p, const PsCheat* msg) {
 #ifdef MODULE_SERVER
     s16 now;
     u16 id;
@@ -4445,7 +4414,7 @@ extern "C" void fn_2_BD628(SPlayer* p, const PsCheat* msg) {
 }
 
 // The debug power changes.
-extern "C" void fn_2_BD76C(SPlayer* p, const PsCheat* msg) {
+extern "C" void Recv155(SPlayer* p, const PsCheat* msg) {
     switch (msg->mKind) {
     case 0:
         p->GainPower(10);
@@ -4462,7 +4431,7 @@ extern "C" void fn_2_BD76C(SPlayer* p, const PsCheat* msg) {
     }
 }
 
-extern "C" void fn_2_BD80C() {
+extern "C" void Recv156() {
 }
 
 // A walk over the creatures of an area (ObjectIters00B71C.cpp).
@@ -4475,7 +4444,7 @@ struct CreatureIter {
 };
 
 // The debug: everyone with full power uses technique 200 (players) or 8.
-extern "C" void fn_2_BD810(SPlayer* p, const PsCheat* msg) {
+extern "C" void Recv157(SPlayer* p, const PsCheat* msg) {
     int kind = msg->mKind;
     switch (kind) {
     case 0:

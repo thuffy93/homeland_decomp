@@ -205,25 +205,20 @@ public:
 };
 #endif
 
-// The client message handlers (GameObject.cpp's table calls them by their
-// address names).
+// The client message handlers (GameObject.cpp's table calls the message
+// handlers Recv<id>).
 #ifdef MODULE_SERVER
 #define ClientQueued fn_4_70CF0
 #define ClientMayReceive fn_4_70FDC
+#else
+#define ClientQueued fn_2_A3E6C
+#define ClientMayReceive fn_2_A3FE8
+#endif
 #define ClientOnMsg108 Recv108
 #define ClientOnMsg109 Recv109
 #define ClientOnMsg10A Recv10A
 #define ClientOnMsg10B Recv10B
 #define ClientOnMsg10C Recv10C
-#else
-#define ClientQueued fn_2_A3E6C
-#define ClientMayReceive fn_2_A3FE8
-#define ClientOnMsg108 fn_2_A4260
-#define ClientOnMsg109 fn_2_A42B0
-#define ClientOnMsg10A fn_2_A431C
-#define ClientOnMsg10B fn_2_A4348
-#define ClientOnMsg10C fn_2_A434C
-#endif
 
 extern "C" {
 u32 ClientQueued(Client* client); // bytes waiting to be sent

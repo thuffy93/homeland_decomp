@@ -10,6 +10,9 @@ Renames C-linkage placeholder functions (fn_...) everywhere at once:
 It refuses NEW names already used in any symbols.txt or source, and refuses
 to edit any file listed (whitespace-separated) in --block-file (files another
 session is working in). Pairs can also be read from a file (@file).
+--reuse-from MODULE lets a function take the name its twin already has in
+another module (only that module's symbols.txt may have it; sources are left
+to the build and gate).
 Function scores are keyed by address, so the gate is unaffected by renames;
 run it anyway (it rebuilds and checks the five SHA-1s).
 """
@@ -34,6 +37,8 @@ def main():
     ap.add_argument('pairs', nargs='+')
     ap.add_argument('--block-file')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--reuse-from', metavar='MODULE',
+                    help='allow NEW names that only this other module\'s symbols.txt has: twins named alike')
     a = ap.parse_args()
     args = []
     for x in a.pairs:
@@ -57,7 +62,13 @@ def main():
                 names[m.group(2)] = names[m.group(1)]
     news = set(names.values())
     used = {}
+    # With --reuse-from, sources aren't checked (they hold the twin's alias
+    # lines, which this rename drops); the build and gate catch real clashes.
+    other = lambda p: a.reuse_from and (p == ROOT / f'config/GHEE91/{a.reuse_from}/symbols.txt'
+                                         or p.suffix != '.txt')
     for p, t in list(srcs.items()) + list(syms.items()):
+        if other(p):
+            continue
         for w in set(WORD.findall(t)) & news:
             used.setdefault(w, p)
     if used:

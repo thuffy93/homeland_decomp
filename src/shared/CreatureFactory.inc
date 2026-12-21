@@ -60,9 +60,9 @@
 #define LocalFellow fn_2_C9CAC
 #define CreatureIndex fn_2_C9CD0
 #define AllPlayersDead fn_2_C9E5C
-#define Msg163 fn_2_C9F54
-#define Msg164 fn_2_C9F58
-#define Msg165 fn_2_C9F5C
+#define Msg163 Recv163
+#define Msg164 Recv164
+#define Msg165 Recv165
 #define FindSummonSpot fn_2_C41F8
 #define SubPlayerJoined fn_2_C3B68
 #endif

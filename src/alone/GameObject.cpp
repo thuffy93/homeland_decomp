@@ -83,11 +83,11 @@ void CurClientSetB();
 void CurClientSetC();
 void CloseCurClient();
 void ClientManagerNop();
-void fn_2_A4260();
-void fn_2_A42B0();
-void fn_2_A431C();
-void fn_2_A4348();
-void fn_2_A434C();
+void Recv108();
+void Recv109();
+void Recv10A();
+void Recv10B();
+void Recv10C();
 void Recv10D__14SAccountPlayerFPCv();
 void Recv10E__14SAccountPlayerFPC7MsgGift();
 void Recv10F__14SAccountPlayerFPC7MsgGift();
@@ -132,37 +132,37 @@ void Recv135__14SAccountPlayerFPC7MsgByte();
 void Recv136__14SAccountPlayerFPCv();
 void Recv137__14SAccountPlayerFPCv();
 void fn_2_BC31C();
-void fn_2_BC464();
-void fn_2_BC5F4();
-void fn_2_BC73C();
-void fn_2_BC8A4();
-void fn_2_BC94C();
-void fn_2_BC9A4();
-void fn_2_BCA20();
-void fn_2_BCB50();
-void fn_2_BCAB8();
-void fn_2_BCBBC();
-void fn_2_BCC14();
-void fn_2_BCFC4();
-void fn_2_BD01C();
-void fn_2_BD158();
-void fn_2_BD0B8();
-void fn_2_BD1B4();
-void fn_2_BD24C();
-void fn_2_BD2F8();
-void fn_2_BD444();
-void fn_2_BD3A8();
-void fn_2_BD3CC();
-void fn_2_BD3EC();
-void fn_2_BD518();
-void fn_2_BD5B0();
-void fn_2_BD5D8();
-void fn_2_BD5F8();
-void fn_2_BD61C();
-void fn_2_BD628();
-void fn_2_BD76C();
-void fn_2_BD80C();
-void fn_2_BD810();
+void Recv139();
+void Recv13A();
+void Recv13B();
+void Recv13C();
+void Recv13D();
+void Recv13E();
+void Recv13F();
+void Recv140();
+void Recv141();
+void Recv142();
+void Recv143();
+void Recv144();
+void Recv145();
+void Recv146();
+void Recv147();
+void Recv148();
+void Recv149();
+void Recv14A();
+void Recv14B();
+void Recv14C();
+void Recv14D();
+void Recv14E();
+void Recv14F();
+void Recv150();
+void Recv151();
+void Recv152();
+void Recv153();
+void Recv154();
+void Recv155();
+void Recv156();
+void Recv157();
 void PsCancelEvent__9SCreatureFPC11CreatureMsg();
 void PsEventLeave__9SCreatureFPC11CreatureMsg();
 void PsTurnTo__9SCreatureFPC11CreatureMsg();
@@ -174,9 +174,9 @@ void PsSetFlag22x4__9SCreatureFPC11CreatureMsg();
 void SetScriptClass__9SCreatureFPC11CreatureMsg();
 void PsNop__9SCreatureFPC11CreatureMsg();
 void Recv162();
-void fn_2_C9F54();
-void fn_2_C9F58();
-void fn_2_C9F5C();
+void Recv163();
+void Recv164();
+void Recv165();
 void PsDebugScript__5SZoneFPC11CreatureMsg();
 void PsOpenDebugMenu__5SZoneFPC11CreatureMsg();
 }
@@ -228,11 +228,11 @@ PsMessageEntry sHostPsMessages[107] = {
     {0, PsRead_0105, (PsHandler)CurClientSetC}, // 0x105
     {0, PsRead_0106, (PsHandler)CloseCurClient}, // 0x106
     {0, PsRead_0107, (PsHandler)ClientManagerNop}, // 0x107
-    {1, PsRead_0108, (PsHandler)fn_2_A4260}, // 0x108
-    {1, PsRead_0109, (PsHandler)fn_2_A42B0}, // 0x109
-    {1, PsRead_010A, (PsHandler)fn_2_A431C}, // 0x10a
-    {1, PsRead_010B, (PsHandler)fn_2_A4348}, // 0x10b
-    {1, PsRead_010C, (PsHandler)fn_2_A434C}, // 0x10c
+    {1, PsRead_0108, (PsHandler)Recv108}, // 0x108
+    {1, PsRead_0109, (PsHandler)Recv109}, // 0x109
+    {1, PsRead_010A, (PsHandler)Recv10A}, // 0x10a
+    {1, PsRead_010B, (PsHandler)Recv10B}, // 0x10b
+    {1, PsRead_010C, (PsHandler)Recv10C}, // 0x10c
     {2, PsRead_010D, (PsHandler)Recv10D__14SAccountPlayerFPCv}, // 0x10d
     {2, PsRead_010E, (PsHandler)Recv10E__14SAccountPlayerFPC7MsgGift}, // 0x10e
     {2, PsRead_010F, (PsHandler)Recv10F__14SAccountPlayerFPC7MsgGift}, // 0x10f
@@ -277,37 +277,37 @@ PsMessageEntry sHostPsMessages[107] = {
     {2, PsRead_0136, (PsHandler)Recv136__14SAccountPlayerFPCv}, // 0x136
     {2, PsRead_0137, (PsHandler)Recv137__14SAccountPlayerFPCv}, // 0x137
     {3, PsRead_0138, (PsHandler)fn_2_BC31C}, // 0x138
-    {3, 0, (PsHandler)fn_2_BC464}, // 0x139
-    {3, PsRead_013A, (PsHandler)fn_2_BC5F4}, // 0x13a
-    {3, 0, (PsHandler)fn_2_BC73C}, // 0x13b
-    {3, PsRead_013C, (PsHandler)fn_2_BC8A4}, // 0x13c
-    {3, PsRead_013D, (PsHandler)fn_2_BC94C}, // 0x13d
-    {3, PsRead_013E, (PsHandler)fn_2_BC9A4}, // 0x13e
-    {3, PsRead_013F, (PsHandler)fn_2_BCA20}, // 0x13f
-    {3, PsRead_0140, (PsHandler)fn_2_BCB50}, // 0x140
-    {3, PsRead_0141, (PsHandler)fn_2_BCAB8}, // 0x141
-    {3, PsRead_0142, (PsHandler)fn_2_BCBBC}, // 0x142
-    {3, PsRead_0143, (PsHandler)fn_2_BCC14}, // 0x143
-    {3, PsRead_0144, (PsHandler)fn_2_BCFC4}, // 0x144
-    {3, PsRead_0145, (PsHandler)fn_2_BD01C}, // 0x145
-    {3, PsRead_0146, (PsHandler)fn_2_BD158}, // 0x146
-    {3, PsRead_0147, (PsHandler)fn_2_BD0B8}, // 0x147
-    {3, PsRead_0148, (PsHandler)fn_2_BD1B4}, // 0x148
-    {3, PsRead_0149, (PsHandler)fn_2_BD24C}, // 0x149
-    {3, PsRead_014A, (PsHandler)fn_2_BD2F8}, // 0x14a
-    {3, PsRead_014B, (PsHandler)fn_2_BD444}, // 0x14b
-    {3, PsRead_014C, (PsHandler)fn_2_BD3A8}, // 0x14c
-    {3, PsRead_014D, (PsHandler)fn_2_BD3CC}, // 0x14d
-    {3, PsRead_014E, (PsHandler)fn_2_BD3EC}, // 0x14e
-    {3, PsRead_014F, (PsHandler)fn_2_BD518}, // 0x14f
-    {3, PsRead_0150, (PsHandler)fn_2_BD5B0}, // 0x150
-    {3, PsRead_0151, (PsHandler)fn_2_BD5D8}, // 0x151
-    {3, PsRead_0152, (PsHandler)fn_2_BD5F8}, // 0x152
-    {3, PsRead_0153, (PsHandler)fn_2_BD61C}, // 0x153
-    {3, PsRead_0154, (PsHandler)fn_2_BD628}, // 0x154
-    {3, PsRead_0155, (PsHandler)fn_2_BD76C}, // 0x155
-    {3, PsRead_0156, (PsHandler)fn_2_BD80C}, // 0x156
-    {3, PsRead_0157, (PsHandler)fn_2_BD810}, // 0x157
+    {3, 0, (PsHandler)Recv139}, // 0x139
+    {3, PsRead_013A, (PsHandler)Recv13A}, // 0x13a
+    {3, 0, (PsHandler)Recv13B}, // 0x13b
+    {3, PsRead_013C, (PsHandler)Recv13C}, // 0x13c
+    {3, PsRead_013D, (PsHandler)Recv13D}, // 0x13d
+    {3, PsRead_013E, (PsHandler)Recv13E}, // 0x13e
+    {3, PsRead_013F, (PsHandler)Recv13F}, // 0x13f
+    {3, PsRead_0140, (PsHandler)Recv140}, // 0x140
+    {3, PsRead_0141, (PsHandler)Recv141}, // 0x141
+    {3, PsRead_0142, (PsHandler)Recv142}, // 0x142
+    {3, PsRead_0143, (PsHandler)Recv143}, // 0x143
+    {3, PsRead_0144, (PsHandler)Recv144}, // 0x144
+    {3, PsRead_0145, (PsHandler)Recv145}, // 0x145
+    {3, PsRead_0146, (PsHandler)Recv146}, // 0x146
+    {3, PsRead_0147, (PsHandler)Recv147}, // 0x147
+    {3, PsRead_0148, (PsHandler)Recv148}, // 0x148
+    {3, PsRead_0149, (PsHandler)Recv149}, // 0x149
+    {3, PsRead_014A, (PsHandler)Recv14A}, // 0x14a
+    {3, PsRead_014B, (PsHandler)Recv14B}, // 0x14b
+    {3, PsRead_014C, (PsHandler)Recv14C}, // 0x14c
+    {3, PsRead_014D, (PsHandler)Recv14D}, // 0x14d
+    {3, PsRead_014E, (PsHandler)Recv14E}, // 0x14e
+    {3, PsRead_014F, (PsHandler)Recv14F}, // 0x14f
+    {3, PsRead_0150, (PsHandler)Recv150}, // 0x150
+    {3, PsRead_0151, (PsHandler)Recv151}, // 0x151
+    {3, PsRead_0152, (PsHandler)Recv152}, // 0x152
+    {3, PsRead_0153, (PsHandler)Recv153}, // 0x153
+    {3, PsRead_0154, (PsHandler)Recv154}, // 0x154
+    {3, PsRead_0155, (PsHandler)Recv155}, // 0x155
+    {3, PsRead_0156, (PsHandler)Recv156}, // 0x156
+    {3, PsRead_0157, (PsHandler)Recv157}, // 0x157
     {4, PsRead_0158, (PsHandler)PsCancelEvent__9SCreatureFPC11CreatureMsg}, // 0x158
     {4, PsRead_0159, (PsHandler)PsEventLeave__9SCreatureFPC11CreatureMsg}, // 0x159
     {4, PsRead_015A, (PsHandler)PsTurnTo__9SCreatureFPC11CreatureMsg}, // 0x15a
@@ -319,9 +319,9 @@ PsMessageEntry sHostPsMessages[107] = {
     {4, PsRead_0160, (PsHandler)SetScriptClass__9SCreatureFPC11CreatureMsg}, // 0x160
     {4, PsRead_0161, (PsHandler)PsNop__9SCreatureFPC11CreatureMsg}, // 0x161
     {5, PsRead_0162, (PsHandler)Recv162}, // 0x162
-    {6, PsRead_0163, (PsHandler)fn_2_C9F54}, // 0x163
-    {6, PsRead_0164, (PsHandler)fn_2_C9F58}, // 0x164
-    {6, PsRead_0165, (PsHandler)fn_2_C9F5C}, // 0x165
+    {6, PsRead_0163, (PsHandler)Recv163}, // 0x163
+    {6, PsRead_0164, (PsHandler)Recv164}, // 0x164
+    {6, PsRead_0165, (PsHandler)Recv165}, // 0x165
     {7, PsRead_0166, (PsHandler)PsDebugScript__5SZoneFPC11CreatureMsg}, // 0x166
     {7, PsRead_0167, (PsHandler)PsOpenDebugMenu__5SZoneFPC11CreatureMsg}, // 0x167
     {8, 0, 0}, // 0x168
