@@ -406,11 +406,16 @@ void MsConnect::StateLoginNew() {
     mState = 13;
 }
 
+// The original reloads reply->result for the error path instead of keeping
+// the switch value: common subexpressions are off here.
+#pragma push
+#pragma opt_common_subs off
 void MsConnect::OnLogin(MsConnect* self, const MsLoginReplyData* reply) {
     switch (reply->result) {
     case 0:
         self->mSaved = 1;
-        if (fn_80005F9C() != reply->account) {
+        s32 saved = fn_80005F9C();
+        if (saved != reply->account) {
             lbl_804D6DBC = reply->account;
             memcpy(lbl_8017CCE0, reply->key, 0x10);
         }
@@ -447,6 +452,7 @@ void MsConnect::OnLogin(MsConnect* self, const MsLoginReplyData* reply) {
         break;
     }
 }
+#pragma pop
 
 void MsConnect::StateIdle() {
     switch (mPrevState) {
@@ -856,10 +862,14 @@ void MsConnect::StateRelogin() {
     mState = 41;
 }
 
+// As OnLogin: common subexpressions off, so the error path reloads the result.
+#pragma push
+#pragma opt_common_subs off
 void MsConnect::OnRelogin(MsConnect* self, const MsLoginReplyData* reply) {
-    if (reply->result == 0 && reply->status == 1) {
+    int result = reply->result;
+    if (result == 0 && reply->status == 1) {
         self->mSocket->OnError(0x419);
-    } else if (reply->result == 0 || reply->result == 23) {
+    } else if (result == 0 || result == 23) {
 #ifdef MODULE_SERVER
         // The server waits for the ping (StateWaitPing) before finishing.
         self->mState = 42;
@@ -871,6 +881,7 @@ void MsConnect::OnRelogin(MsConnect* self, const MsLoginReplyData* reply) {
         self->mSocket->OnError(fn_800214A8(reply->result));
     }
 }
+#pragma pop
 
 void MsConnect::StateWaitPing() {
     if (mMs->Unk24()) {

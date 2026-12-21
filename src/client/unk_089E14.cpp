@@ -2,7 +2,7 @@
 // to the master server, follow the 0x2009 redirect, log in, then run the
 // requests the game has queued. Protocol notes: docs/NETWORK.md.
 //
-// NONMATCHING draft: 39/50 functions match. Open differences:
+// NONMATCHING draft: 41/50 functions match. Open differences:
 // - Start/StartJoin: the epilogue's `addi r11` is scheduled earlier.
 // - OnJoin, On2012: the original loads every reply field before storing
 //   (struct copy vs. our interleaved copy).
@@ -19,8 +19,6 @@
 //   widened, so the callee's prototype is not it (CSocketMS::JoinWorld has no
 //   clrlwi either). Not it: s16 or u32 fields, locals of the field types,
 //   a SavedWorld* alias, a callback local.
-// - OnLogin, OnRelogin: the original's error path reloads reply->result
-//   (OnMatchingServer's reuses it).
 // The code is in src/shared/MsConnect.inc, shared with the server's
 // unk_0E1864.cpp.
 #define MS_SHOW_MESSAGE fn_3_42EC
