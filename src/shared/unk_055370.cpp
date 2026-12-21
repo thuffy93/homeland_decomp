@@ -7,18 +7,29 @@
 //   (gTechniqueClass + 4) + idx*8 (addi 4 + lhzx; also Creature fn_3_84C70).
 //   MWCC does that when the index is in two variables: in fn_3_574C4, masking
 //   gTechniqueClass[technique] and gTechniqueClass[t->mTechnique] separately
-//   (technique a local copy) gives all but the last test (85.9 -> 93.5). Not
+//   (technique a local copy; area and the switch through the copy, kind
+//   through t) gives 100% in both modules now that the end matches. Not
 //   used: no reason for the copy is known, and it does nothing in fn_3_553C4.
+//   Also no change: pointer, reference or table-pointer forms, u32/int flags,
+//   a byte-offset read, optimizer pragmas round either function.
 //   No change: an array, sub-struct or wrapped table, flag or technique
 //   classes, helpers taking the number by value or reference.
 // - fn_3_574C4's end: "int mode = 1; if (area == 0x1000) mode = 2;" gives the
-//   original's li/bnelr/li; ternaries and early returns fold to a compare.
+//   original's li/bnelr/li (used); ternaries and early returns fold to a compare.
 // - fn_3_56BF0: each table copies one white key through the stack. A helper
 //   returning the key by value gives 100% when only the first entry uses it
 //   (all three: 90.8, a bigger frame). Not used: nothing explains the mix.
 // - fn_3_55E64: n and the marked loops' offset swap r29/r31, and the angle
-//   helper's local is one slot low. Passing the dim colour by value to an
-//   inline (to move that slot) is worse (98.6).
+//   helper's local and the dim colour swap slots (0xC/0x8). Passing the dim
+//   colour by value to an inline (to move that slot) is worse (98.6); so are
+//   declaring the colour at the top, AngleBetween in place of AngleTo, u32 n.
+//   No change: n declared earlier or split from its init, i declared first.
+//   Its __fabs keeps the double in f2 where the original uses f0.
+// - fn_3_56CD8 (f26/f27 for the first pow): no change from declaration
+//   orders (declorder.py), along/across declared outside the loop, the
+//   pow results in their own statements or optimizer pragmas.
+// - fn_3_568D0 needs opt_propagation off (opt_dead_assignments off does the
+//   same); without it the table and t addresses swap r4/r5.
 // - The function order (and so the float offsets) depends on what each one
 //   uses first: MWCC emits a function late when it is the first to need an
 //   implicit copy. Without AreaKind, fn_3_55E64 comes out after fn_3_568D0.
@@ -489,7 +500,7 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
         TargetFilter::Clear(found.mItems);
         t->mFilter->Collect(all.mItems, 0);
         t->mFilter->FromList(found.mItems, all.mItems);
-        u16 ids[MAX_PLAYERS + 2]; // the players listed (size from the stack frame)
+        u16 ids[MAX_PLAYERS + 1]; // the players listed
         int n = 0;
         for (TargetIter it(*list); !it.IsDone(); it.Next()) {
             CCreature* c = TargetAt(it);
@@ -653,6 +664,8 @@ static inline u16 AreaKind(int technique) {
 }
 
 // The ring of markers round the player, spinning (for area techniques).
+#pragma push
+#pragma opt_propagation off
 extern "C" void fn_3_568D0(TechniqueTargeting* t) {
     f32 radius;
     f32 speed;
@@ -707,6 +720,7 @@ extern "C" void fn_3_568D0(TechniqueTargeting* t) {
     }
     t->mBlink = (t->mBlink + 1) % 60;
 }
+#pragma pop
 
 // A colour key of the markers' blink.
 struct ColorKey {
@@ -892,10 +906,11 @@ extern "C" int fn_3_574C4(TechniqueTargeting* t) {
         if (kind & 0x40) {
             return 1;
         }
+        int mode = 1;
         if (area == 0x1000) {
-            return 2;
+            mode = 2;
         }
-        return 1;
+        return mode;
     }
     return 1;
 }
