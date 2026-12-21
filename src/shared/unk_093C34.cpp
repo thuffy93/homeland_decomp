@@ -1,7 +1,6 @@
 // A list of up to 100 objects that run until they are done (client and
 // alone; the game's task objects): each frame the done ones are deleted;
 // leaving the game deletes them all. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_093C34.h"
@@ -73,10 +72,12 @@ public:
         return 0;
     }
 
-    Iterator PushBack(const T& value) {
+    Iterator End() { return Iterator(this, 0); }
+
+    Iterator Insert(Iterator pos, const T& value) {
         Node* p = (Node*)this;
         while (true) {
-            if (p->mNext == 0) {
+            if (p->mNext == pos.mNode) {
                 Node* n = Alloc();
                 if (!n) {
                     return Iterator(0, 0);
@@ -94,14 +95,12 @@ public:
         }
     }
 
+    void Remove(const T& value) { Erase(Find(value)); }
+
     Iterator Find(const T& value) {
-        for (Node* n = mHead; n; n = n->mNext) {
-            if (!n) {
-                while (true) {
-                }
-            }
-            if (n->mValue == value) {
-                return Iterator(this, n);
+        for (Iterator it = Begin(); it.mNode; ++it) {
+            if (*it == value) {
+                return it;
             }
         }
         return Iterator(0, 0);
@@ -130,28 +129,32 @@ public:
 typedef TPoolList<PooledObject*, 100> ObjectList;
 static ObjectList sObjects;
 
+// One extern "C" block: written as single extern "C" definitions, mwcc emits
+// these functions out of source order and the REL checksums fail.
+extern "C" {
+
 // Empties the list (CModeGame::Enter).
-extern "C" void ClearPooledObjects() {
+void ClearPooledObjects() {
     sObjects.Clear();
 }
 
-extern "C" void DeletePooledObjects();
+void DeletePooledObjects();
 
 // Deletes them all (leaving the game).
-extern "C" void PooledObjectsOnLeave() {
+void PooledObjectsOnLeave() {
     DeletePooledObjects();
 }
 
 // Adds an object (0: the list is full).
-extern "C" bool AddPooledObject(PooledObject* o) {
-    return sObjects.PushBack(o).mNode != 0;
+bool AddPooledObject(PooledObject* o) {
+    return sObjects.Insert(sObjects.End(), o).mList != 0;
 }
 
-extern "C" void RemovePooledObject(PooledObject* o) {
-    sObjects.Erase(sObjects.Find(o));
+void RemovePooledObject(PooledObject* o) {
+    sObjects.Remove(o);
 }
 
-extern "C" void DeletePooledObjects() {
+void DeletePooledObjects() {
     for (ObjectList::Iterator it = sObjects.Begin(); it.mNode;) {
         PooledObject* o = *it;
         ++it;
@@ -160,12 +163,14 @@ extern "C" void DeletePooledObjects() {
 }
 
 // A frame: the done objects are deleted.
-extern "C" void UpdatePooledObjects() {
+void UpdatePooledObjects() {
     for (ObjectList::Iterator it = sObjects.Begin(); it.mNode;) {
         PooledObject* o = *it;
         ++it;
-        if (o->IsDone() && o) {
+        if (o->IsDone()) {
             delete o;
         }
     }
 }
+
+} // extern "C"
