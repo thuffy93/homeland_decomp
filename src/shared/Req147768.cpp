@@ -6,15 +6,24 @@
 // NONMATCHING: SendChoice (99.4%: the original narrows the u8 a6 with a
 // clrlwi before WriteU8, where SendMessageBox passes its u8 as is; a (u8)
 // cast on it gives 100% but is a no-op cast, so it is left out; a u32 a6
-// matches too, but Host13E04C's call then gains a clrlwi), AskItems (96%: the original computes the
-// gItemFlags address straight into r30, ours copies it with an mr),
-// Notice147E20, Notice148E9C and ShowText (99.6%, alone only: len and id
-// swap registers; declaring id or p first fixes alone but breaks the exact
-// server copy), AskRecord (99%, the same kind of swap), AskPairs (99.9%,
-// server 98.7%: id's register) and AskTeamMembers (98.3%: the original
-// keeps (int)n from the HANG check in r25 for the send loop; an int count =
-// n copy gets 99.7% but has no other evidence, so it is left out). All
-// functions are written; the 8-byte .data and .rodata are not matched yet.
+// matches too, but Host13E04C's call then gains a clrlwi), AskItems (96%:
+// the original computes the gItemFlags address straight into a saved
+// register before SBC_A35EC, ours computes it into r0 and copies it with an
+// mr; passing gItemFlags straight to SEND_DATA (73%), &gItemFlags, a void*,
+// int or const local, an inline accessor, a SendPlayerData-style inline, or
+// the local declared before HostSendEscaped or at the top don't fix it;
+// declared before p, the server copy is only the mr away but alone swaps
+// id and flags), Notice147E20, Notice148E9C and ShowText (99.6%, alone
+// only: len and id swap registers; declaring id or p first fixes alone but
+// breaks the exact server copy), AskRecord (99%, the same kind of swap),
+// AskPairs (99.9%, server 98.7%: id's register; declorder, the arrays
+// first, r->mList set later and a running j index don't fix it) and
+// AskTeamMembers (98.3%: the original keeps (int)n from the HANG check in
+// r25 for the send loop; an int count = n copy gets 99.7% and an explicit
+// (int)n in the HANG check 99.3% (then only p and n swap registers), but
+// neither has other evidence, so they are left out; n >= 8, a s16 j, j < n
+// as n > j and answers[n++] don't help). All functions are written; the
+// 8-byte .data and .rodata are not matched yet.
 #include "types.h"
 #include "game/common.h"
 #include "game/ManualMsgSender.h"
